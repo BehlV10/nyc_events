@@ -197,11 +197,32 @@ class PoshNyc(unittest.TestCase):
 
 
 class PoshIsCrawledGently(unittest.TestCase):
-    def test_posh_pacing_and_daily_refresh(self):
+    def test_posh_pacing_and_snapshot_source(self):
         self.assertEqual(scrapers._host_policy("posh.vip"), (1, 4.0))
         src = next(v for v in scrapers.VENUES if v["name"] == "Posh NYC")
-        self.assertEqual(scrapers._get_venue_ttl(src["name"], v=src), scrapers.POSH_TTL)
-        self.assertGreaterEqual(scrapers.POSH_TTL, 12 * 3600)
+        self.assertIs(src["scraper"], scrapers.scrape_posh_snapshot)  # CI never calls Posh's API
+
+    def _write_snapshot(self, fetched_at, events):
+        import json, tempfile
+        fh = tempfile.NamedTemporaryFile("w", suffix=".json", delete=False)
+        json.dump({"fetched_at": fetched_at.isoformat(), "events": events}, fh)
+        fh.close()
+        self.addCleanup(os.unlink, fh.name)
+        return fh.name
+
+    def test_snapshot_is_read_and_filtered(self):
+        now = datetime.now(timezone.utc)
+        start = (now + timedelta(days=2)).replace(hour=22, minute=0, second=0, microsecond=0)
+        ev = lambda slug, venue: {"url": slug, "title": slug.title(), "venueName": venue, "startDate": start.isoformat(),
+                                  "timezone": "America/New_York", "groupName": "Crew", "minTicketPrice": 15}
+        path = self._write_snapshot(now - timedelta(hours=5), [ev("salsa", "San Antonios"), ev("rave", "Location given day of")])
+        evs = scrapers.scrape_posh_snapshot("https://posh.vip/", "ua", path=path)
+        self.assertEqual([(e["name"], e["url"], e["price"]) for e in evs], [("Salsa", "https://posh.vip/e/salsa", "$15+")])
+
+    def test_stale_snapshot_is_an_error(self):
+        path = self._write_snapshot(datetime.now(timezone.utc) - timedelta(days=9), [])
+        with self.assertRaises(RuntimeError):
+            scrapers.scrape_posh_snapshot("https://posh.vip/", "ua", path=path)
 
 
 class TwelveHourJsonLdTimes(unittest.TestCase):
