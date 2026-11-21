@@ -35,7 +35,7 @@ os.makedirs(CACHE_DIR, exist_ok=True)
 DEFAULT_VENUE_TTL = 3 * 3600    # 3 hours for standard venue feeds
 FAST_VENUE_TTL = 1 * 3600       # 1 hour for high-turnover feeds (Ticketmaster, SeatGeek, RA, Dice, DoNYC)
 SLOW_VENUE_TTL = 12 * 3600      # 12 hours for evergreen/slow feeds (NYC Parks XML, Trivia, Bookstores)
-POSH_TTL = 20 * 3600            # Posh's explore API is crawled about once a day (scrapes run twice daily)
+POSH_TTL = 0                    # CI reads the committed posh_snapshot.json (cheap, always fresh); the Mac job paces the API
 EVENTBRITE_TTL = 6 * 3600       # 6 hours for Eventbrite feeds to prevent Cloudflare bot blocking
 # The scrape runs twice a day, so every source that is past its TTL refreshes each run.
 # Throttle-sensitive hosts don't burst: their live fetches run on their own slow lanes
@@ -9873,6 +9873,30 @@ def scrape_posh_nyc(url, ua, get=None, max_pages=120):
         cursor = data.get("nextCursor")
         if cursor is None:
             break
+    return _posh_events_from_raw(raw)
+
+
+# Posh refuses datacenter IPs (403 from GitHub Actions on the first request), so CI reads a
+# snapshot taken from a home connection by scripts/snapshot_posh.py, run daily by launchd.
+POSH_SNAPSHOT_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "posh_snapshot.json")
+POSH_SNAPSHOT_MAX_AGE_DAYS = 7
+POSH_SNAPSHOT_FIELDS = ("url", "title", "venueName", "startDate", "timezone", "groupName", "minTicketPrice")
+
+
+def scrape_posh_snapshot(url, ua, path=None):
+    """Posh NYC parties from the committed snapshot (see POSH_SNAPSHOT_FILE). A snapshot older than
+    a week is reported as an error, so the source health summary shows the Mac job has stopped."""
+    with open(path or POSH_SNAPSHOT_FILE, encoding="utf-8") as fh:
+        snap = json.load(fh)
+    taken = datetime.fromisoformat(str(snap.get("fetched_at")).replace("Z", "+00:00"))
+    age = datetime.now(timezone.utc) - taken
+    if age > timedelta(days=POSH_SNAPSHOT_MAX_AGE_DAYS):
+        raise RuntimeError(f"Posh snapshot is {age.days} days old (scripts/snapshot_posh.py hasn't run)")
+    return _posh_events_from_raw(snap.get("events") or [])
+
+
+def _posh_events_from_raw(raw):
+    """Posh explore-API listings -> events (shared by the live reader and the snapshot)."""
     now = datetime.now(timezone.utc)
     horizon = now + timedelta(days=HORIZON_DAYS)
     by_group = collections.defaultdict(list)
@@ -11966,7 +11990,7 @@ _ALL_VENUES = [
     {"name": "SalsaVida NYC Socials (list)", "url": "https://www.salsavida.com/guides/new-york/new-york-city/calendar/", "ua": UA_CHROME, "scraper": scrape_html_cards, "default_category": "dance", "kwargs": {"link_re": "^/event/"}},
     {"name": "Dance/NYC Community Calendar", "url": "https://www.dance.nyc/for-audiences/community-calendar/", "ua": UA_CHROME, "scraper": scrape_dance_nyc, "default_category": "dance"},
     {"name": "IFPA Pinball Tournaments (NYC)", "url": "https://www.ifpapinball.com/calendar/search.php?type=near&latitude=40.7128&longitude=-74.0060&distance=15&distance_type=m", "ua": UA_CHROME, "scraper": scrape_ifpa_nearby, "default_category": "gaming"},
-    {"name": "Posh NYC", "url": "https://posh.vip/api/bff/v1/explore/events", "ua": UA_CHROME, "scraper": scrape_posh_nyc, "default_category": "party"},
+    {"name": "Posh NYC", "url": "https://posh.vip/", "ua": UA_CHROME, "scraper": scrape_posh_snapshot, "default_category": "party"},
     {"name": "Hot House Jazz Guide", "url": "https://www.hothousejazz.com/calendar", "ua": UA_CHROME, "scraper": scrape_hothouse_jazz, "default_category": "music"},
     {"name": "New York Transit Museum", "url": "https://www.nytransitmuseum.org/wp-json/tribe/events/v1/events?per_page=50", "ua": UA_CHROME, "scraper": scrape_tribe_events_api, "default_category": "family"},
     {"name": "Scandinavia House", "url": "https://www.scandinaviahouse.org/wp-json/tribe/events/v1/events?per_page=50", "ua": UA_CHROME, "scraper": scrape_tribe_events_api, "default_category": "art"},
