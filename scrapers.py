@@ -9877,7 +9877,7 @@ def scrape_posh_nyc(url, ua, get=None, max_pages=120):
 
 
 # Posh refuses datacenter IPs (403 from GitHub Actions on the first request), so CI reads a
-# snapshot taken from a home connection by scripts/snapshot_posh.py, run daily by launchd.
+# snapshot taken from a home connection by scripts/snapshot_posh.py, run Mondays and Thursdays by launchd.
 POSH_SNAPSHOT_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "posh_snapshot.json")
 POSH_SNAPSHOT_MAX_AGE_DAYS = 7
 POSH_SNAPSHOT_FIELDS = ("url", "title", "venueName", "startDate", "timezone", "groupName", "minTicketPrice")

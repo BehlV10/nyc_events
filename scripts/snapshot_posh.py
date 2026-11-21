@@ -2,7 +2,7 @@
 """Snapshot Posh's NYC explore listings into posh_snapshot.json, gently, from a home connection.
 
 Posh answers GitHub Actions with 403 (datacenter IPs), so the scrape reads this committed snapshot
-instead (scrapers.scrape_posh_snapshot). Run daily on the Mac by launchd (see
+instead (scrapers.scrape_posh_snapshot). Run twice a week (Mon/Thu) on the Mac by launchd (see
 scripts/launchd/com.nycfunevents.posh-snapshot.plist):
 
     python3 scripts/snapshot_posh.py            # write posh_snapshot.json
