@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <!--
-  Daily Posh snapshot from this Mac (Posh blocks GitHub Actions). Runs scripts/snapshot_posh.py in a
+  Twice-weekly Posh snapshot from this Mac (Posh blocks GitHub Actions). Runs scripts/snapshot_posh.py in a
   dedicated clone outside ~/Documents (macOS blocks background jobs from Documents), then commits
   posh_snapshot.json to main with [skip ci]; the 19:00 UTC scrape picks it up.
   Install:   scripts/launchd/install_posh_snapshot.sh
@@ -18,9 +18,14 @@
     <string>-c</string>
     <string>cd "$HOME/Library/Application Support/nycfunevents/posh-repo" &amp;&amp; git pull -q --rebase origin main &amp;&amp; /usr/bin/python3 -I scripts/snapshot_posh.py --commit</string>
   </array>
-  <!-- 12:30 local: before the 19:00 UTC (2 PM ET) scrape. A missed run (Mac asleep) runs on wake. -->
+  <!-- Mondays and Thursdays 12:30 local, before the 19:00 UTC (2 PM ET) scrape. Posh has no "since"
+       filter (every run pages the whole month), so twice a week keeps it light; the longest gap is
+       4 days, under the scrape's 7-day stale alarm. A missed run (Mac asleep) runs on wake. -->
   <key>StartCalendarInterval</key>
-  <dict><key>Hour</key><integer>12</integer><key>Minute</key><integer>30</integer></dict>
+  <array>
+    <dict><key>Weekday</key><integer>1</integer><key>Hour</key><integer>12</integer><key>Minute</key><integer>30</integer></dict>
+    <dict><key>Weekday</key><integer>4</integer><key>Hour</key><integer>12</integer><key>Minute</key><integer>30</integer></dict>
+  </array>
   <key>StandardOutPath</key><string>/tmp/nycfunevents-posh-snapshot.out</string>
   <key>StandardErrorPath</key><string>/tmp/nycfunevents-posh-snapshot.err</string>
   <key>LowPriorityIO</key><true/>

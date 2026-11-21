@@ -1,5 +1,5 @@
 #!/bin/sh
-# Install the daily Posh snapshot job: a dedicated clone + a launchd agent. Safe to re-run.
+# Install the twice-weekly Posh snapshot job: a dedicated clone + a launchd agent. Safe to re-run.
 set -e
 DIR="$HOME/Library/Application Support/nycfunevents"
 REPO="$DIR/posh-repo"
@@ -12,4 +12,4 @@ fi
 cp "$HERE/com.nycfunevents.posh-snapshot.plist" "$PLIST"
 launchctl bootout "gui/$(id -u)/com.nycfunevents.posh-snapshot" 2>/dev/null || true
 launchctl bootstrap "gui/$(id -u)" "$PLIST"
-echo "Installed. Runs daily at 12:30. Run now: launchctl kickstart gui/$(id -u)/com.nycfunevents.posh-snapshot"
+echo "Installed. Runs Mondays and Thursdays at 12:30. Run now: launchctl kickstart gui/$(id -u)/com.nycfunevents.posh-snapshot"
