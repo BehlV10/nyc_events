@@ -45,7 +45,10 @@ def _fever_page(name="Winter Lantern Festival (Snug Harbor)", city="new-york", d
             "defaultPlace": {"name": "Snug Harbor", "address": "1000 Richmond Terrace, Staten Island, 10301",
                              "latitude": "40.64425", "longitude": "-74.101504"}},
         "PlanService.getPlanSessionsForPlaceAndDate.7.1.x..": {"level": {"items": [{"value": sess}]}},
-        "PlanService.getPlanAvailabilityForPlace.7.1.x": {"dates": {"2026-11-19": {"minTicketPrice": 18.89}, "2026-11-20": {"minTicketPrice": 24.99}}},
+        "PlanService.getPlanAvailabilityForPlace.7.1.x": {"dates": {
+            start.date().isoformat(): {"minTicketPrice": 18.89},
+            (start.date() + timedelta(days=1)).isoformat(): {"minTicketPrice": 24.99},
+        }},
     }
     return f'<html><script id="serverapp-state" type="application/json">{json.dumps(state)}</script></html>', start
 

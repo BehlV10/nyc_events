@@ -1214,16 +1214,13 @@ class TestNYCEvents(unittest.TestCase):
 
     def test_seasonal_recurring_events(self):
         """Verify outdoor summer dance series (like Hudson River Park Sunset Salsa) automatically turn off in fall/winter and turn on next summer."""
-        from scrapers import _expand_manual_recurring
-
-        # Current late October date: outdoor summer salsa series must produce 0 events
-        winter_res = _expand_manual_recurring(weeks=8)
-        hrp_winter = next((v for v in winter_res if "Hudson River Park (Pier 45 & Pier 76)" in v["venue"]), None)
-        self.assertIsNotNone(hrp_winter)
-        self.assertEqual(len(hrp_winter["events"]), 0, "Outdoor Sunset Salsa must not generate dates during late fall/winter")
-
-        # Simulate June next summer: outdoor summer salsa series must generate weekly occurrences
         import scrapers
+
+        class MockWinterDateTime(datetime):
+            @classmethod
+            def now(cls, tz=None):
+                return datetime(2027, 1, 15, tzinfo=tz)
+
         class MockJuneDateTime(datetime):
             @classmethod
             def now(cls, tz=None):
@@ -1231,6 +1228,14 @@ class TestNYCEvents(unittest.TestCase):
 
         orig_dt = scrapers.datetime
         try:
+            # Winter date: outdoor summer salsa series must produce 0 events
+            scrapers.datetime = MockWinterDateTime
+            winter_res = scrapers._expand_manual_recurring(weeks=8)
+            hrp_winter = next((v for v in winter_res if "Hudson River Park (Pier 45 & Pier 76)" in v["venue"]), None)
+            self.assertIsNotNone(hrp_winter)
+            self.assertEqual(len(hrp_winter["events"]), 0, "Outdoor Sunset Salsa must not generate dates during late fall/winter")
+
+            # Summer date: outdoor summer salsa series must generate weekly occurrences
             scrapers.datetime = MockJuneDateTime
             summer_res = scrapers._expand_manual_recurring(weeks=8)
             hrp_summer = next((v for v in summer_res if "Hudson River Park (Pier 45 & Pier 76)" in v["venue"]), None)
@@ -1244,10 +1249,20 @@ class TestNYCEvents(unittest.TestCase):
 
     def test_curated_cultural_recurring_events(self):
         """Verify quintessential NYC recurring series (Grace Church, Juilliard, MCNY, Tomi Jazz, Gamestoria, etc.) are generated."""
-        from scrapers import _expand_manual_recurring
+        import scrapers
         from venues_geo import resolve_event_geo
 
-        venues = _expand_manual_recurring(weeks=4)
+        class MockFallDateTime(datetime):
+            @classmethod
+            def now(cls, tz=None):
+                return datetime(2027, 11, 15, tzinfo=tz)
+
+        orig_dt = scrapers.datetime
+        try:
+            scrapers.datetime = MockFallDateTime
+            venues = scrapers._expand_manual_recurring(weeks=4)
+        finally:
+            scrapers.datetime = orig_dt
         venue_dict = {v["venue"]: v["events"] for v in venues}
 
         # 1. Grace Church Bach at Noon

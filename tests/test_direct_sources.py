@@ -232,11 +232,12 @@ class DonycDetails(unittest.TestCase):
 
 class BoweryPresentsTests(unittest.TestCase):
     def test_parses_shows(self):
+        future = (datetime.now(scrapers.EASTERN) + timedelta(days=10)).replace(hour=20, minute=0, second=0, microsecond=0)
         sample = {
             "events": [
                 {
                     "title": {"eventTitleText": "The National"},
-                    "eventDateTimeISO": "2027-02-18T20:00:00-05:00",
+                    "eventDateTimeISO": future.isoformat(),
                     "ticketing": {"eventUrl": "https://www.axs.com/events/123/tickets"},
                     "ticketPriceLow": "$45",
                     "venue": {
@@ -260,6 +261,7 @@ class BoweryPresentsTests(unittest.TestCase):
 
 class AlamoDrafthouseTests(unittest.TestCase):
     def test_parses_sessions(self):
+        future_clt = (datetime.now(scrapers.EASTERN) + timedelta(days=10)).strftime("%Y-%m-%dT19:30:00")
         sample = {
             "data": {
                 "presentations": [{"slug": "parasite-2019", "show": {"title": "Parasite"}}],
@@ -272,7 +274,7 @@ class AlamoDrafthouseTests(unittest.TestCase):
                 "sessions": [{
                     "presentationSlug": "parasite-2019",
                     "cinemaId": "2101",
-                    "showTimeClt": "2027-02-18T19:30:00"
+                    "showTimeClt": future_clt
                 }]
             }
         }
