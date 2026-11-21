@@ -310,7 +310,227 @@ HUBS = {
               "subtitle": "Concerts, parks, and culture across the Bronx.", "badge": "THE BRONX", "query": "#city=bronx"},
     "staten-island": {"title": "Staten Island Events Calendar", "city": "staten_island",
                       "subtitle": "Greenbelt hikes, Snug Harbor, and local events on Staten Island.", "badge": "STATEN ISLAND", "query": "#city=staten_island"},
+    # Niche subpages (strict title/category/genre matching — no venue-name false positives)
+    "goth": {
+        "title": "Goth, Industrial & Darkwave Nights in NYC", "niche": "goth",
+        "subtitle": "Goth, darkwave, post-punk, EBM, coldwave, and industrial club nights across Brooklyn and Manhattan.",
+        "badge": "GOTH & DARKWAVE", "query": "#cat=Music+%26+nightlife&q=goth",
+    },
+    "lgbtq": {
+        "title": "LGBTQ+, Queer & Drag Events in NYC", "niche": "lgbtq",
+        "subtitle": "Queer parties, drag shows, sapphic nights, cabaret, and community events across all five boroughs.",
+        "badge": "LGBTQ+ & QUEER", "query": "#lgbtq=1",
+    },
+    "jazz": {
+        "title": "Live Jazz & Blues in NYC", "niche": "jazz",
+        "subtitle": "Live jazz and blues sets at Village Vanguard, Blue Note, Smalls, Mezzrow, Birdland, Smoke, Ornithology, and more.",
+        "badge": "JAZZ & BLUES", "query": "#cat=Music+%26+nightlife&q=jazz",
+    },
+    "film": {
+        "title": "Indie, Repertory & 35mm Film Screenings in NYC", "niche": "film",
+        "subtitle": "35mm/70mm revivals, Q&As, and indie screenings at Film Forum, IFC Center, Metrograph, Nitehawk, Anthology, and Lincoln Center.",
+        "badge": "INDIE & REP FILM", "query": "#cat=Arts+%26+culture&q=film",
+    },
+    "dance": {
+        "title": "Social Dance in NYC — Salsa, Bachata, Swing & Tango", "niche": "dance",
+        "subtitle": "Salsa, bachata, swing, lindy hop, tango, contra, and social dance nights across New York City.",
+        "badge": "SOCIAL DANCE", "query": "#cat=Music+%26+nightlife&q=dance",
+    },
+    "books": {
+        "title": "Book Talks, Author Readings & Poetry in NYC", "niche": "book",
+        "subtitle": "Author talks, book launches, and poetry readings at The Strand, McNally Jackson, Greenlight, Books Are Magic, and NYPL.",
+        "badge": "BOOKS & LITERARY", "query": "#cat=Arts+%26+culture",
+    },
+    "classical": {
+        "title": "Classical Music, Symphony & Opera in NYC", "niche": "classical",
+        "subtitle": "Orchestras, chamber music, recitals, and opera at Carnegie Hall, Lincoln Center, Juilliard, and historic NYC churches.",
+        "badge": "CLASSICAL & OPERA", "query": "#cat=Music+%26+nightlife",
+    },
+    "metal": {
+        "title": "Metal, Punk, Hardcore & Shoegaze Shows in NYC", "niche": "metal",
+        "subtitle": "Heavy metal, punk, hardcore, doom, and shoegaze shows at Saint Vitus, TV Eye, Brooklyn Monarch, The Meadows, and Le Poisson Rouge.",
+        "badge": "METAL & PUNK", "query": "#cat=Music+%26+nightlife",
+    },
+    "crafts": {
+        "title": "Crafts, Pottery, Knitting & Maker Workshops in NYC", "niche": "crafts",
+        "subtitle": "Pottery, knitting, embroidery, printmaking, paint & sip, and hands-on craft workshops across the five boroughs.",
+        "badge": "CRAFTS & WORKSHOPS", "query": "#cat=Arts+%26+culture",
+    },
+    "karaoke": {
+        "title": "Karaoke, Open Mics & Spoken Word in NYC", "niche": "karaoke",
+        "subtitle": "Live band karaoke, music and comedy open mics, poetry slams, and sing-alongs across NYC.",
+        "badge": "KARAOKE & OPEN MICS", "query": "#cat=Social+%26+community&q=karaoke",
+    },
+    "fitness": {
+        "title": "Run Clubs, Yoga, Hikes & Group Fitness in NYC", "niche": "fitness",
+        "subtitle": "Free run clubs, outdoor yoga, park hikes, group bike rides, kayaking, and fitness meetups across NYC.",
+        "badge": "FITNESS & OUTDOORS", "query": "#cat=Outdoors+%26+active",
+    },
+    "latin": {
+        "title": "Latin Nightlife, Reggaeton, Salsa & Bachata in NYC", "niche": "latin",
+        "subtitle": "Reggaeton, perreo, salsa, bachata, cumbia, and Latin jazz nights across Manhattan, Brooklyn, Queens, and the Bronx.",
+        "badge": "LATIN NIGHTLIFE", "query": "#cat=Music+%26+nightlife&q=latin",
+    },
 }
+
+
+# --- Strict niche matching (title, category, genre, and dedicated venues only) ---
+
+_GOTH_RE = re.compile(
+    r"\b(?:goth|gothic|goth-folk|darkwave|coldwave|ebm|post[- ]?punk|deathrock|dark rave|witch house|"
+    r"minimal synth|horrorpunk|batcave|goth/industrial|industrial (?:night|dance|music|club))\b",
+    re.IGNORECASE,
+)
+_GOTH_NIGHTS_RE = re.compile(
+    r"(?i)^(?:synthicide|svengali|defcon\b|black planet|red party|stimulate\b|vampire\s*freaks|"
+    r"karaoke noir|dark meet|nokturnal|resurrection:)"
+)
+_GOTH_CATS = {"music", "clubbing", "dance", "community", "other", "markets"}
+_GOTH_EXCLUDE_RE = re.compile(
+    r"\b(?:sawstop|table saw|woodworking|cabinet saw|industrial design|industrial arts|"
+    r"remembrance ceremony|graduation|award ceremony|tea ceremony|citizenship|"
+    r"real estate|manufacturing|safety training|architecture tour)\b",
+    re.IGNORECASE,
+)
+_JAZZ_RE = re.compile(
+    r"\b(?:jazz|blues|bebop|big band|swing band|ragtime|gypsy jazz|bossa nova)\b",
+    re.IGNORECASE,
+)
+_FILM_RE = re.compile(
+    r"\b(?:35mm|70mm|film festival|movie screening|film screening|short films?|silent film)\b",
+    re.IGNORECASE,
+)
+_DANCE_RE = re.compile(
+    r"\b(?:salsa|bachata|swing danc|lindy hop|contra danc|west coast swing|westie|"
+    r"tango|kizomba|zouk|ballroom danc|line danc|social danc|ceili|ceilidh|"
+    r"square danc|scottish country danc|folk danc)\b",
+    re.IGNORECASE,
+)
+_BOOK_RE = re.compile(
+    r"\b(?:author talk|book launch|book signing|book club|book reading|poetry reading|"
+    r"literary|storyteller|storytelling|in conversation with)\b",
+    re.IGNORECASE,
+)
+_CLASSICAL_RE = re.compile(
+    r"\b(?:symphon(?:y|ies|ic)|orchestras?|philharmonic|chamber music|string quartet|recital|"
+    r"concerto|sonata|choral|choir|opera|baroque|early music)\b",
+    re.IGNORECASE,
+)
+_METAL_RE = re.compile(
+    r"\b(?:metal|punk|hardcore|doom metal|thrash|deathcore|shoegaze|emo night|post[- ]?hardcore|"
+    r"sludge|grindcore|screamo|black metal|death metal|heavy metal|pop[- ]?punk|ska[- ]?punk|"
+    r"crust punk|noise rock|stoner rock)\b",
+    re.IGNORECASE,
+)
+_METAL_EXCLUDE_RE = re.compile(
+    r"\b(?:metalworking|sheet metal|welding|blacksmith|metalsmith|jewelry|foundry class|"
+    r"cnc|machining|fabrication|lathe)\b",
+    re.IGNORECASE,
+)
+_CRAFTS_RE = re.compile(
+    r"\b(?:pottery|ceramic|ceramics|knitting|knit night|crochet|sewing|embroidery|"
+    r"printmaking|glassblowing|stained glass|paint\s*(?:&|and)\s*sip|watercolor|"
+    r"weaving|woodworking|bookbinding|craft night|craft nite|craft workshop|"
+    r"maker workshop|quilting|macrame|calligraphy|linocut|terracotta|"
+    r"origami|wreath making|candle making|soap making|"
+    r"flower arranging|terrarium|floral workshop)\b",
+    re.IGNORECASE,
+)
+_KARAOKE_RE = re.compile(
+    r"\b(?:karaoke|open mic|poetry slam|poetry jam|spoken word|sing[- ]?along)\b",
+    re.IGNORECASE,
+)
+_FITNESS_RE = re.compile(
+    r"\b(?:run club|running club|5k|10k|half marathon|hike|hiking|trail walk|yoga|"
+    r"pilates|zumba|bike ride|cycling|bird walk|birding|kayak|"
+    r"paddleboard|(?:fitness|workout|outdoor)\s+boot\s*camp|group run|fun run|fitness|workout|stretch)\b",
+    re.IGNORECASE,
+)
+_LATIN_RE = re.compile(
+    r"\b(?:reggaeton|perreo|salsa|bachata|cumbia|merengue|latin night|bad bunny|"
+    r"dembow|noche latina|fiesta latina|latin jazz|afro[- ]?latin)\b",
+    re.IGNORECASE,
+)
+
+_JAZZ_VENUES = (
+    "village vanguard", "blue note", "smalls", "mezzrow", "birdland", "smoke jazz",
+    "dizzy's", "jazz at lincoln center", "zinc bar", "terra blues", "ornithology",
+    "bar lunatico", "tomi jazz", "the django", "nublu", "arthur's tavern", "iridium",
+)
+_FILM_VENUES = (
+    "ifc center", "film forum", "metrograph", "anthology film archives", "nitehawk",
+    "paris theater", "roxy cinema", "bam rose", "film at lincoln center",
+    "museum of the moving image", "alamo drafthouse", "quad cinema", "angelika",
+    "spectacle theater", "syndicated",
+)
+_BOOKSTORES = (
+    "strand book", "mcnally jackson", "greenlight bookstore", "books are magic",
+    "word bookstore", "powerhouse arena", "yu & me books", "bluestockings",
+    "book club bar", "center for fiction", "poetry project", "rizzoli bookstore",
+)
+_CRAFT_STUDIOS = ("brooklyn brainery", "textile arts center", "muse paintbar", "brooklyn clay")
+
+
+def matches_niche(niche, e):
+    """Title, category and genre decide; a venue counts only where it's all about the niche
+    (Village Vanguard for jazz), never because its name has a keyword ('Crystal Ballroom')."""
+    from lgbtq import is_lgbtq_event
+
+    cat = (e.get("category") or "other").lower()
+    genre = (e.get("music_genre") or e.get("genre") or "").lower()
+    title = e.get("title") or e.get("name") or ""
+    venue = f"{e.get('venue') or ''} {e.get('_source_venue') or ''}".lower()
+    kids = cat in ("kids", "family")
+
+    if niche == "goth":
+        if cat not in _GOTH_CATS:
+            return False
+        desc = e.get("desc") or e.get("description") or ""
+        if _GOTH_EXCLUDE_RE.search(f"{title} {desc}") or re.search(r"(?i)\b(?:tribute|britpop)\b", title):
+            return False
+        return bool(_GOTH_NIGHTS_RE.search(title.strip()) or _GOTH_RE.search(title) or _GOTH_RE.search(desc))
+    if niche == "lgbtq":
+        return bool(is_lgbtq_event(e))
+    if niche == "jazz":
+        if kids or cat in ("dance", "services") or re.search(r"(?i)\b(?:candlelight|open mic)\b", title):
+            return False
+        if cat in ("music", "clubbing") and any(v in venue for v in _JAZZ_VENUES):
+            return True
+        return bool(_JAZZ_RE.search(title)) or (genre == "jazz_blues" and cat in ("music", "clubbing"))
+    if niche == "film":
+        if kids:
+            return False
+        return (cat == "film" and any(v in venue for v in _FILM_VENUES + ("cinema", "film", "theatre", "theater"))) \
+            or bool(_FILM_RE.search(title))
+    if niche == "dance":
+        if kids:
+            return False
+        return (cat == "dance" and not re.search(r"(?i)\bnutcracker\b", title)) or bool(_DANCE_RE.search(title))
+    if niche == "book":
+        if re.search(r"(?i)\b(?:trivia|speed[- ]?dating|anniversary party|grades?\s*\d|ages\s*\d|children|kids|elementary|teens?)\b", title):
+            return False
+        return cat == "books" or bool(_BOOK_RE.search(title)) or (cat in ("talks", "community") and any(b in venue for b in _BOOKSTORES))
+    if niche == "classical":
+        if kids or cat in ("theater", "stage", "comedy", "talks", "dance", "film") or re.search(r"(?i)\bjazz\b", title):
+            return False
+        return genre == "classical" or cat == "classical" or bool(_CLASSICAL_RE.search(title))
+    if niche == "metal":
+        if kids or cat not in ("music", "clubbing") or _METAL_EXCLUDE_RE.search(title):
+            return False
+        if re.search(r"(?i)\b(?:broadway|tribute|drag|britpop|new wave)\b", title):
+            return False
+        return bool(_METAL_RE.search(title))
+    if niche == "crafts":
+        return bool(_CRAFTS_RE.search(title)) or (cat in ("services", "art", "arts") and any(v in venue for v in _CRAFT_STUDIOS))
+    if niche == "karaoke":
+        return not kids and bool(_KARAOKE_RE.search(title))
+    if niche == "fitness":
+        if kids or re.search(r"(?i)\b(?:meeting|committee|carousel)\b", title):
+            return False
+        return cat in ("outdoors", "fitness") or bool(_FITNESS_RE.search(title))
+    if niche == "latin":
+        return cat in ("music", "clubbing", "dance") and bool(_LATIN_RE.search(f"{title} {venue}"))
+    return False
 
 
 def hub_events(hub, dated, limit=None):
@@ -335,7 +555,7 @@ def hub_events(hub, dated, limit=None):
         if time_rule == "weekend" and d not in _weekend_dates(today):
             continue
         cat = e.get("category") or "other"
-        if cat in ("services", "dance class"):
+        if cat == "dance class" or (cat == "services" and hub.get("niche") != "crafts"):
             continue
         if cat == "family" and hub.get("bucket") != "Kids & Family" and not is_markets:
             continue
@@ -347,6 +567,9 @@ def hub_events(hub, dated, limit=None):
                 if not markets_hub._MARKET_TYPES[1][2].search(blob):
                     continue
             e = markets_hub._enrich_market_event(e)
+        elif hub.get("niche"):
+            if not matches_niche(hub["niche"], e):
+                continue
         else:
             if hub.get("style") == "edm" and not edm_hub.is_edm_event(e):
                 continue
