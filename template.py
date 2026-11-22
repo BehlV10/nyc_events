@@ -2901,6 +2901,8 @@ def render_page(results, split_deferred=False, context_out=None):
     if weather:
         weather_pill_html = f'<span class="pill-weather" title="{weather.get("label", "")} in NYC (Central Park)">{weather.get("icon", "🌤️")} {weather.get("temp", "--")}°F <span class="weather-label">{weather.get("label", "")}</span></span>'
 
+    highlights = _load_highlights()
+
     def is_recurring(e):
         return recurring_key(e) in recurring_keys
 
@@ -3054,15 +3056,23 @@ def render_page(results, split_deferred=False, context_out=None):
             extra_html += f" · {compare_html}"
         pres_attr = f' data-presenter="{escape(presenter)}"' if presenter else ''
         ev_id = _event_stable_id(e)
+        hl = _get_event_highlight(e, highlights)
+        hl_class = (" highlighted spotlight" if hl.get("spotlight") else " highlighted") if hl else ""
+        hl_attr = ' data-highlight="true"' if hl else ""
+        b_text = (hl.get("badge") or "Editor's Pick") if hl else ""
+        hl_badge = f'<span class="badge-highlight">✨ {escape(b_text)}</span>' if hl else ""
+        hl_note = f'<div class="curator-note"><span class="note-label">Why we picked it:</span> {escape(hl["note"])}</div>' if (hl and hl.get("note")) else ""
+        body_desc = hl_note or desc_html
+
         # Flags are emitted only when true (the page tests `=== 'true'`), and nothing that the
         # page can derive (subarea name, HH:MM) is repeated per event: deferred days are ~17k <li>s.
-        flag_attrs = (' data-soldout="true"' if avail else "") + (' data-free="true"' if free_flag == "true" else "") + (' data-free-catch="true"' if free_kind == "catch" else "") + (' data-guestlist="true"' if guestlist_flag == "true" else "") + (' data-lgbtq="true"' if is_lgbtq_event(e) else "")
-        li_class = "event soldout" if avail else "event"
+        flag_attrs = (' data-soldout="true"' if avail else "") + hl_attr + (' data-free="true"' if free_flag == "true" else "") + (' data-free-catch="true"' if free_kind == "catch" else "") + (' data-guestlist="true"' if guestlist_flag == "true" else "") + (' data-lgbtq="true"' if is_lgbtq_event(e) else "")
+        li_class = ("event soldout" if avail else "event") + hl_class
         return _compact_li(f'''<li class="{li_class}" data-cat="{escape(cat)}" data-bucket="{escape(bucket)}"{genre_attr} data-venue="{escape(source)}"{pres_attr} data-city="{escape(city)}" data-subarea="{escape(sub_slug)}" data-recur="{recur_flag}"{flag_attrs}{epoch_attr}{time_attr}{geo_attrs}>
           <div class="when">{escape(format_when(e))}{_other_times_html(e)}{_more_dates_html(e)}</div>
-          <div class="what"><button type="button" class="star-btn" aria-label="Add to My Schedule">☆</button>{link}{price_tag}{guestlist_badge}{recur_badge}
+          <div class="what"><button type="button" class="star-btn" aria-label="Add to My Schedule">☆</button>{link}{price_tag}{hl_badge}{guestlist_badge}{recur_badge}
             <div class="venue-tag">{cat_tag} · {venue_html}{extra_html}{cal_html}</div>
-            {desc_html}
+            {body_desc}
           </div>
         </li>''')
 
@@ -4220,11 +4230,55 @@ def render_page(results, split_deferred=False, context_out=None):
     color: var(--accent);
     font-weight: 700;
   }}
+  /* Highlighted / spotlight picks from highlights.json */
+  .event.highlighted {{
+    background: linear-gradient(135deg, rgba(255, 216, 102, 0.09), rgba(255, 184, 0, 0.04));
+    border-color: rgba(255, 196, 0, 0.28);
+  }}
+  .event.spotlight {{
+    background: linear-gradient(135deg, rgba(255, 216, 102, 0.20), rgba(255, 184, 0, 0.09));
+    border: 1px solid rgba(255, 196, 0, 0.55);
+    border-left: 4px solid #ffc400;
+    box-shadow: 0 0 14px rgba(255, 184, 0, 0.16);
+  }}
+  .event.spotlight:hover {{
+    background: linear-gradient(135deg, rgba(255, 216, 102, 0.27), rgba(255, 184, 0, 0.13));
+    border-color: rgba(255, 196, 0, 0.75);
+  }}
+  .badge-highlight {{
+    display: inline-block;
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 1px 7px;
+    margin-left: 6px;
+    border-radius: 999px;
+    background: rgba(255, 196, 0, 0.18);
+    border: 1px solid rgba(255, 196, 0, 0.48);
+    color: #ffd866;
+    vertical-align: middle;
+  }}
+  .curator-note {{
+    margin-top: 6px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: rgba(255, 196, 0, 0.09);
+    border-left: 2px solid #ffc400;
+    font-size: 12.5px;
+    line-height: 1.45;
+    color: #f3e8c8;
+  }}
+  .curator-note .note-label {{
+    font-weight: 700;
+    color: #ffca47;
+    margin-right: 5px;
+  }}
   /* Simple View: compact scan mode showing just time, title, and venue */
   body.simple-view li.event {{
     padding: 6px 10px;
   }}
   body.simple-view li.event .desc,
+  body.simple-view li.event .curator-note,
+  body.simple-view li.event .badge-highlight,
   body.simple-view li.event .alt-sources,
   body.simple-view li.event .also-on,
   body.simple-view li.event .also-listed,

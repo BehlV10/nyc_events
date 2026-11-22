@@ -1,0 +1,227 @@
+[
+  {
+    "id": "nov23-glassjaw-mhow",
+    "match": {"name_contains": "glassjaw", "venue_contains": "music hall of williamsburg"},
+    "badge": "Top Pick",
+    "spotlight": true,
+    "start_date": "2026-11-23",
+    "expires": "2026-11-24",
+    "note": "Long Island post-hardcore legends playing a rare, intimate 650-cap room in Williamsburg — Daryl Palumbo and Justin Beck's angular riffs hit completely differently up close than at a festival."
+  },
+  {
+    "id": "nov23-sombr-msg",
+    "match": {"name_contains": "sombr", "venue_contains": "madison square garden"},
+    "badge": "Top Pick",
+    "spotlight": true,
+    "start_date": "2026-11-23",
+    "expires": "2026-11-23",
+    "note": "Lower East Side-raised indie-pop breakout Shane Boose (sombr) returns for a hometown arena headliner at MSG behind his viral bedroom-pop-turned-widescreen-rock catalog."
+  },
+  {
+    "id": "nov23-pachelbel-rant-caveat",
+    "match": {"name_contains": "pachelbel rant", "venue_contains": "caveat"},
+    "badge": "Comedy Pick",
+    "spotlight": true,
+    "start_date": "2026-11-23",
+    "expires": "2026-11-23",
+    "note": "Comedian-cellist Rob Paravonian celebrates 20 years of his classic viral takedown of Pachelbel's Canon (and the four-chord pop songs that stole it) in the Lower East Side's nerdiest comedy cellar."
+  },
+  {
+    "id": "nov23-cast-party-birdland",
+    "match": {"name_contains": "cast party", "venue_contains": "birdland"},
+    "badge": "NYC Classic",
+    "spotlight": true,
+    "start_date": "2026-11-23",
+    "expires": "2026-11-23",
+    "note": "NYC's longest-running Monday-night showbiz open mic — Broadway belters, jazz ringers, and surprise celebrity drop-ins trade numbers backed by Billy Stritch's razor-sharp trio."
+  },
+  {
+    "id": "nov23-pasquale-grasso-mezzrow",
+    "match": {"name_contains": "pasquale grasso", "venue_contains": "mezzrow"},
+    "badge": "Jazz Pick",
+    "spotlight": true,
+    "start_date": "2026-11-23",
+    "expires": "2026-11-23",
+    "note": "Pat Metheny called Italian guitar virtuoso Pasquale Grasso the best guitarist he's heard in his lifetime — hearing his Bud Powell-inspired bebop lines in Mezzrow's tiny 60-seat West Village basement is unreal."
+  },
+  {
+    "id": "nov24-action-bronson-lpr",
+    "match": {"name_contains": "action bronson", "venue_contains": "poisson rouge"},
+    "badge": "Top Pick",
+    "spotlight": true,
+    "start_date": "2026-11-24",
+    "expires": "2026-11-24",
+    "note": "Flushing's own chef-turned-rapper brings his live band Human Growth Hormone to Bleecker Street for a sweaty, jazz-rap and psych-funk hometown throwdown before Thanksgiving."
+  },
+  {
+    "id": "nov24-jacqueline-novak-bell-house",
+    "match": {"name_contains": "jacqueline novak", "venue_contains": "bell house"},
+    "badge": "Comedy Pick",
+    "spotlight": true,
+    "start_date": "2026-11-24",
+    "expires": "2026-11-24",
+    "note": "Fresh off her acclaimed Off-Broadway and Netflix run of Get On Your Knees, one of the sharpest, most obsessively funny stand-ups working tests new material in Gowanus."
+  },
+  {
+    "id": "nov24-reuben-james-chris-dave-blue-note",
+    "match": {"name_contains": "reuben james", "venue_contains": "blue note"},
+    "badge": "Jazz Pick",
+    "spotlight": true,
+    "start_date": "2026-11-24",
+    "expires": "2026-11-24",
+    "note": "London neo-soul pianist Reuben James (collaborator with Sam Smith and Stormzy) teams up with drum legend Chris 'Daddy' Dave (D'Angelo, Robert Glasper) — a stacked pocket groove session for $20."
+  },
+  {
+    "id": "nov24-ghostwoman-bowery",
+    "match": {"name_contains": "ghostwoman", "venue_contains": "bowery ballroom"},
+    "badge": "Indie Pick",
+    "spotlight": true,
+    "start_date": "2026-11-24",
+    "expires": "2026-11-24",
+    "note": "Canadian psych-garage duo Evan Uschenko and Ille van Dessel bring fuzzy, hypnotic desert-rock riffs to one of Manhattan's best-sounding rooms."
+  },
+  {
+    "id": "nov24-adult-skate-xanadu",
+    "match": {"name_contains": "grown folks adult skate", "venue_contains": "xanadu"},
+    "badge": "Fun Night Out",
+    "spotlight": true,
+    "start_date": "2026-11-24",
+    "expires": "2026-11-24",
+    "note": "Bushwick's retro roller rink turns over the floor to classic R&B, house, and funk vinyl for an adults-only Tuesday skate session."
+  },
+  {
+    "id": "nov25-chief-adjuah-blue-note",
+    "match": {"name_contains": "chief adjuah", "venue_contains": "blue note"},
+    "badge": "Top Pick",
+    "spotlight": true,
+    "start_date": "2026-11-25",
+    "expires": "2026-11-26",
+    "note": "Two-time Edison Award-winning New Orleans trumpeter (formerly Christian Scott) blends modern jazz, West African percussion, and hip-hop grooves for a Thanksgiving-week residency in the Village."
+  },
+  {
+    "id": "nov25-ryan-elliott-nowadays",
+    "match": {"name_contains": "ryan elliott", "venue_contains": "nowadays"},
+    "badge": "Club Pick",
+    "spotlight": true,
+    "start_date": "2026-11-25",
+    "expires": "2026-11-25",
+    "note": "Berghain / Panorama Bar resident Ryan Elliott takes over Ridgewood's beloved wood-paneled dance floor from open to close on the biggest going-out night of the year."
+  },
+  {
+    "id": "nov25-sango-314-scholes",
+    "match": {"name_contains": "sango", "venue_contains": "314 scholes"},
+    "badge": "Club Pick",
+    "spotlight": true,
+    "start_date": "2026-11-25",
+    "expires": "2026-11-25",
+    "note": "Soulection beatmaker Sango brings his signature blend of baile funk, neo-soul, and future R&B to East Williamsburg for a high-energy Thanksgiving Eve set."
+  },
+  {
+    "id": "nov25-evolfo-toubin-alphaville",
+    "match": {"name_contains": "evolfo", "venue_contains": "alphaville"},
+    "badge": "Indie Pick",
+    "spotlight": true,
+    "start_date": "2026-11-25",
+    "expires": "2026-11-25",
+    "note": "Brooklyn psych-garage outfit Evolfo links up with New York Night Train's 45-RPM soul vinyl maestro Jonathan Toubin for a sweaty, unpretentious Bushwick Thanksgiving Eve party."
+  },
+  {
+    "id": "nov25-knicks-cavaliers-msg",
+    "match": {"name_contains": "knicks vs. cleveland cavaliers", "venue_contains": "madison square garden"},
+    "badge": "Sports Pick",
+    "spotlight": true,
+    "start_date": "2026-11-25",
+    "expires": "2026-11-25",
+    "note": "Prime-time Eastern Conference clash at the Garden on Thanksgiving Eve — expect playoff-level volume with the holiday crowd packed into MSG."
+  },
+  {
+    "id": "nov26-threeasfour-film-forum",
+    "match": {"name_contains": "threeasfour", "venue_contains": "film forum"},
+    "badge": "Film Pick",
+    "spotlight": true,
+    "start_date": "2026-11-26",
+    "expires": "2026-11-26",
+    "note": "Avant-garde NYC fashion collective threeASFOUR gets the documentary treatment at Film Forum, with an in-person Thanksgiving afternoon Q&A featuring filmmaker Sean Ono Lennon and the designers."
+  },
+  {
+    "id": "nov26-marilyn-maye-54-below",
+    "match": {"name_contains": "marilyn maye", "venue_contains": "54 below"},
+    "badge": "NYC Legend",
+    "spotlight": true,
+    "start_date": "2026-11-26",
+    "expires": "2026-11-26",
+    "note": "The 98-year-old cabaret icon — Johnny Carson's all-time favorite singer (76 Tonight Show appearances) — holds court in Times Square's supper club with effortless phrasing and razor wit."
+  },
+  {
+    "id": "nov26-winter-lantern-snug-harbor",
+    "match": {"name_contains": "winter lantern festival", "venue_contains": "snug harbor"},
+    "badge": "Holiday Pick",
+    "spotlight": true,
+    "start_date": "2026-11-26",
+    "expires": "2026-11-26",
+    "note": "Take the free Staten Island Ferry after Thanksgiving dinner to wander through acres of glowing, hand-crafted silk lanterns across Snug Harbor's historic botanical grounds."
+  },
+  {
+    "id": "nov26-le-bain-thanksgiving",
+    "match": {"name_contains": "le bain thanksgiving", "venue_contains": "le bain"},
+    "badge": "Nightlife Pick",
+    "spotlight": true,
+    "start_date": "2026-11-26",
+    "expires": "2026-11-26",
+    "note": "Skip the food coma and head to the 18th floor of The Standard, High Line for skyline views and late-night house and disco sets over the Meatpacking District."
+  },
+  {
+    "id": "nov26-vitamin-carry-bossa-nova",
+    "match": {"name_contains": "vitamin carry", "venue_contains": "bossa nova"},
+    "badge": "Club Pick",
+    "spotlight": true,
+    "start_date": "2026-11-26",
+    "expires": "2026-11-26",
+    "note": "Bushwick's fog-machine-drenched underground techno staple stays open on Thanksgiving night for locals looking to dance off dinner."
+  },
+  {
+    "id": "nov27-antibalas-brooklyn-bowl",
+    "match": {"name_contains": "antibalas", "venue_contains": "brooklyn bowl"},
+    "badge": "Top Pick",
+    "spotlight": true,
+    "start_date": "2026-11-27",
+    "expires": "2026-11-27",
+    "note": "Brooklyn's legendary 12-piece Afrobeat powerhouse — who practically built the modern NYC Afrobeat scene and served as the house band for Fela! on Broadway — brings horns, percussion, and non-stop grooves to Williamsburg."
+  },
+  {
+    "id": "nov27-dirty-circus-house-of-yes",
+    "match": {"name_contains": "dirty circus: stuffed", "venue_contains": "house of yes"},
+    "badge": "Variety Pick",
+    "spotlight": true,
+    "start_date": "2026-11-27",
+    "expires": "2026-11-27",
+    "note": "Bushwick's theatrical nightlife playground serves up a Thanksgiving-themed variety spectacle of aerialists, burlesque, fire, and comedy."
+  },
+  {
+    "id": "nov27-acemo-nowadays",
+    "match": {"name_contains": "acemo", "venue_contains": "nowadays"},
+    "badge": "Club Pick",
+    "spotlight": true,
+    "start_date": "2026-11-27",
+    "expires": "2026-11-27",
+    "note": "A stacked all-NYC underground lineup featuring AceMo's raw jungle/house energy, Swami Sound live, and PTP founder GENG on Nowadays' audiophile sound system."
+  },
+  {
+    "id": "nov27-welcome-to-chinatown-market",
+    "match": {"name_contains": "holiday market at the hub", "venue_contains": "welcome to chinatown"},
+    "badge": "Free Market",
+    "spotlight": true,
+    "start_date": "2026-11-27",
+    "expires": "2026-11-27",
+    "note": "Ditch big-box Black Friday malls for indie AAPI makers, local art prints, ceramics, and neighborhood snacks curated by Welcome to Chinatown."
+  },
+  {
+    "id": "nov27-seven-guitars-lincoln-center",
+    "match": {"name_contains": "seven guitars", "venue_contains": "lincoln center"},
+    "badge": "Theater Pick",
+    "spotlight": true,
+    "start_date": "2026-11-27",
+    "expires": "2026-11-27",
+    "note": "A Black Friday matinee of August Wilson's poetic, blues-drenched 1948 Pittsburgh classic in Lincoln Center's intimate thrust theater."
+  }
+]
