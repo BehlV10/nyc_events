@@ -654,15 +654,18 @@ _MIN_SPEND_RE = re.compile(
     re.I,
 )
 _NO_MIN_RE = re.compile(r"\bno\s+(?:\w+\s+){0,3}minimums?\b", re.I)
-# A free tier next to paid ones ("Free - $28.52", "No cover / $10"), or free only early in the night.
-_FREE_TIER_RE = re.compile(r"(?:free|no cover)\s*(?:[-–/]|or|to)\s*\$\s?[1-9]|free (?:entry )?(?:before|until|till) \d", re.I)
+# A free tier next to paid ones ("Free - $28.52", "No cover / $10"): most people will pay, so it isn't free.
+_FREE_TIER_RE = re.compile(r"(?:free|no cover)\s*(?:[-–/]|or|to)\s*\$\s?[1-9]", re.I)
+# Free only early in the night ("Free before 11PM").
+_FREE_EARLY_RE = re.compile(r"free (?:entry )?(?:before|until|till) \d", re.I)
 
 
 def _free_kind(e):
     """How free an event is:
     "free"     costs nothing to attend;
     "no_cover" no door charge at a bar or club (you get in for $0, but you're expected to order);
-    "catch"    free only with a drink/item minimum, before a set hour, or in the cheapest of several tiers;
+    "catch"    free, but only with a drink/item minimum or before a set hour (still counts as free);
+    "tier"     the cheapest of several ticket tiers ("Free - $28.52"), so not free;
     None       paid, unknown, or free only with paid admission.
     """
     price = (e.get("price") or "").strip()
@@ -673,6 +676,8 @@ def _free_kind(e):
     if not _free_signal(e):
         return None
     if _FREE_TIER_RE.search(price) or _FREE_TIER_RE.search(name) or (not price and _FREE_TIER_RE.search(desc)):
+        return "tier"
+    if _FREE_EARLY_RE.search(price) or _FREE_EARLY_RE.search(name) or (not price and _FREE_EARLY_RE.search(desc)):
         return "catch"
     # "Tickets: $40 at the door ... no cover charge to enjoy cocktails at the bar" is a paid show.
     if not price and not mentions_free(name) and admission_price(desc):
@@ -687,12 +692,12 @@ def _free_kind(e):
 
 
 _NO_COVER_TIP = "No cover: no charge at the door. It's a bar or club, so plan to buy a drink."
-_FREE_CATCH_TIP = "Free with a catch: a drink or item minimum, free only early, or a free tier among paid tickets."
+_FREE_CATCH_TIP = "Free with a catch: a drink or item minimum, or free only early. Check the listing."
 
 
 def _is_event_free(e):
-    """Free to get in with no strings: "free" or "no cover" (no door charge)."""
-    return _free_kind(e) in ("free", "no_cover")
+    """Free to get in: "free", "no cover" (no door charge), or free with a small catch (drink minimum, early entry)."""
+    return _free_kind(e) in ("free", "no_cover", "catch")
 
 
 _LUCKYSEAT_NOT_LOTTERY_RE = re.compile(r"brunch|dueling pianos?", re.I)
@@ -2961,7 +2966,7 @@ def render_page(results, split_deferred=False, context_out=None):
             if e.get("url") else title
         )
         free_kind = _free_kind(e)
-        is_free = free_kind in ("free", "no_cover")
+        is_free = free_kind in ("free", "no_cover", "catch")
         price_raw = escape(e["price"]) if e.get("price") else ""
         if free_kind == "free":
             price_tag = f'<span class="price free">{price_raw or "Free"}</span>'
@@ -3107,7 +3112,7 @@ def render_page(results, split_deferred=False, context_out=None):
 
         # Flags are emitted only when true (the page tests `=== 'true'`), and nothing that the
         # page can derive (subarea name, HH:MM) is repeated per event: deferred days are ~17k <li>s.
-        flag_attrs = (' data-soldout="true"' if avail else "") + hl_attr + (' data-free="true"' if free_flag == "true" else "") + (' data-free-catch="true"' if free_kind == "catch" else "") + (' data-guestlist="true"' if guestlist_flag == "true" else "") + (' data-lgbtq="true"' if is_lgbtq_event(e) else "")
+        flag_attrs = (' data-soldout="true"' if avail else "") + hl_attr + (' data-free="true"' if free_flag == "true" else "") + (' data-guestlist="true"' if guestlist_flag == "true" else "") + (' data-lgbtq="true"' if is_lgbtq_event(e) else "")
         li_class = ("event soldout" if avail else "event") + hl_class
         return _compact_li(f'''<li class="{li_class}" data-cat="{escape(cat)}" data-bucket="{escape(bucket)}"{genre_attr} data-venue="{escape(source)}"{pres_attr} data-city="{escape(city)}" data-subarea="{escape(sub_slug)}" data-recur="{recur_flag}"{flag_attrs}{epoch_attr}{time_attr}{geo_attrs}>
           <div class="when">{escape(format_when(e))}{_other_times_html(e)}{_more_dates_html(e)}</div>
@@ -3957,7 +3962,6 @@ def render_page(results, split_deferred=False, context_out=None):
   .price.free {{ background: var(--green-bg); color: var(--green); border: 1px solid var(--green-border); font-weight: 700; }}
   .price.free-catch {{ background: transparent; color: var(--green); border: 1px dashed var(--green-border); font-weight: 600; }}
   .price[title] {{ cursor: help; }}
-  .free-catch-toggle {{ margin-left: 22px; font-weight: 500; font-size: 11px; opacity: .9; }}
   .price.ticketed {{ background: rgba(139, 178, 255, 0.12); color: #8bb2ff; border: 1px solid rgba(139, 178, 255, 0.3); font-weight: 600; font-size: 10px; }}
   .avail {{ display:inline-block; margin-left: 6px; font-size: 11px; padding: 1px 6px; border-radius: 5px; border: 1px dashed var(--border-hover); color: var(--muted); cursor: help; }}
   .avail-sold-out, .avail-waitlist {{ color: var(--warn); border-color: currentColor; font-weight: 600; }}
@@ -6453,10 +6457,6 @@ def render_page(results, split_deferred=False, context_out=None):
           <input type="checkbox" id="free-only-chk">
           <span><span class="chip-icon">✨ </span>Free events only</span>
         </label>
-        <label class="free-toggle free-catch-toggle" for="free-catch-chk" title="{_FREE_CATCH_TIP}">
-          <input type="checkbox" id="free-catch-chk">
-          <span>+ free with a catch (drink minimums, free before 11, free RSVP tiers)</span>
-        </label>
         <label class="free-toggle" for="guestlist-only-chk" style="margin-top:6px;">
           <input type="checkbox" id="guestlist-only-chk">
           <span><span class="chip-icon">🎟️ </span>Free club guestlists only</span>
@@ -6896,7 +6896,6 @@ def render_page(results, split_deferred=False, context_out=None):
     const searchStatus = document.getElementById('search-status');
     const searchCount = document.getElementById('search-count');
     const freeOnlyChk = document.getElementById('free-only-chk');
-    const freeCatchChk = document.getElementById('free-catch-chk');
     const guestlistOnlyChk = document.getElementById('guestlist-only-chk');
     const lgbtqOnlyChk = document.getElementById('lgbtq-only-chk');
     const skipSoldoutChk = document.getElementById('skip-soldout-chk');
@@ -7856,7 +7855,7 @@ def render_page(results, split_deferred=False, context_out=None):
       const citiesDefault = isDefaultCities(Array.from(cityBoxes).filter(b => b.checked).map(b => b.value));
       const allRecurs = recurBoxes.length;
       const chkRecurs = Array.from(recurBoxes).filter(b => b.checked).length;
-      const isFree = (freeOnlyChk && freeOnlyChk.checked) || (freeCatchChk && freeCatchChk.checked);
+      const isFree = freeOnlyChk && freeOnlyChk.checked;
       const isGuestlist = guestlistOnlyChk && guestlistOnlyChk.checked;
       const isLgbtq = lgbtqOnlyChk && lgbtqOnlyChk.checked;
       const showsSoldout = skipSoldoutChk && !skipSoldoutChk.checked;
@@ -7915,7 +7914,7 @@ def render_page(results, split_deferred=False, context_out=None):
       const checkedVenues = Array.from(venueBoxes).filter(b => b.checked).map(b => b.value);
       if (checkedVenues.length > 0 && checkedVenues.length < allVenues.length) params.set('venues', checkedVenues.join(';'));
 
-      if (freeOnlyChk && freeOnlyChk.checked) params.set('free', (freeCatchChk && freeCatchChk.checked) ? '2' : '1');
+      if (freeOnlyChk && freeOnlyChk.checked) params.set('free', '1');
       if (guestlistOnlyChk && guestlistOnlyChk.checked) params.set('guestlist', '1');
       if (lgbtqOnlyChk && lgbtqOnlyChk.checked) params.set('lgbtq', '1');
       if (skipSoldoutChk && !skipSoldoutChk.checked) params.set('soldout', '1');
@@ -7946,7 +7945,6 @@ def render_page(results, split_deferred=False, context_out=None):
       if (params) {{
         if (params.has('q')) searchInput.value = params.get('q');
         if ((params.get('free') === '1' || params.get('free') === '2') && freeOnlyChk) freeOnlyChk.checked = true;
-        if (params.get('free') === '2' && freeCatchChk) freeCatchChk.checked = true;
         if (params.get('guestlist') === '1' && guestlistOnlyChk) guestlistOnlyChk.checked = true;
         if (params.get('lgbtq') === '1' && lgbtqOnlyChk) lgbtqOnlyChk.checked = true;
         if (params.get('soldout') === '1' && skipSoldoutChk) skipSoldoutChk.checked = false;
@@ -8090,7 +8088,6 @@ def render_page(results, split_deferred=False, context_out=None):
       // Searching or viewing saved events shows sold-out listings even while they're skipped.
       const skipSoldout = !!(skipSoldoutChk && skipSoldoutChk.checked) && !searchText && !starredOnly;
       const freeOnly = freeOnlyChk ? freeOnlyChk.checked : false;
-      const freeCatch = freeOnly && freeCatchChk ? freeCatchChk.checked : false;
       const guestlistOnly = guestlistOnlyChk ? guestlistOnlyChk.checked : false;
       const lgbtqOnly = lgbtqOnlyChk ? lgbtqOnlyChk.checked : false;
       const week = new Set(weekDates());
@@ -8216,7 +8213,6 @@ def render_page(results, split_deferred=False, context_out=None):
                   city: li.dataset.city,
                   subarea: li.dataset.subarea,
                   free: li.dataset.free === 'true',
-                  freeCatch: li.dataset.freeCatch === 'true',
                   guestlist: li.dataset.guestlist === 'true',
                   lgbtq: li.dataset.lgbtq === 'true',
                   soldout: li.dataset.soldout === 'true',
@@ -8231,7 +8227,7 @@ def render_page(results, split_deferred=False, context_out=None):
               const recurOk = recurs.has(m.recur);
               const cityOk = cities.has(m.city);
               const subareaOk = (activeSubarea === 'all') || (m.subarea === activeSubarea);
-              const freeOk = !freeOnly || m.free || (freeCatch && m.freeCatch);
+              const freeOk = !freeOnly || m.free;
               const guestlistOk = !guestlistOnly || m.guestlist;
               const lgbtqOk = !lgbtqOnly || m.lgbtq;
               const soldoutOk = !skipSoldout || !m.soldout;
@@ -8422,7 +8418,7 @@ def render_page(results, split_deferred=False, context_out=None):
             const recurOk = recurs.has(li.dataset.recur);
             const cityOk = cities.has(li.dataset.city);
             const subareaOk = (activeSubarea === 'all') || (li.dataset.subarea === activeSubarea);
-            const freeOk = !freeOnly || li.dataset.free === 'true' || (freeCatch && li.dataset.freeCatch === 'true');
+            const freeOk = !freeOnly || li.dataset.free === 'true';
             const guestlistOk = !guestlistOnly || li.dataset.guestlist === 'true';
             const lgbtqOk = !lgbtqOnly || li.dataset.lgbtq === 'true';
             const soldoutOk = !skipSoldout || li.dataset.soldout !== 'true';
@@ -8679,14 +8675,7 @@ def render_page(results, split_deferred=False, context_out=None):
       setAnchor(iso);
     }});
 
-    if (freeOnlyChk) freeOnlyChk.addEventListener('change', () => {{
-      if (!freeOnlyChk.checked && freeCatchChk) freeCatchChk.checked = false;
-      apply();
-    }});
-    if (freeCatchChk) freeCatchChk.addEventListener('change', () => {{
-      if (freeCatchChk.checked && freeOnlyChk) freeOnlyChk.checked = true;
-      apply();
-    }});
+    if (freeOnlyChk) freeOnlyChk.addEventListener('change', apply);
     catBoxes.forEach(b => b.addEventListener('change', () => {{
       if (b.value === MUSIC_BUCKET) genreBoxes.forEach(g => {{ g.checked = b.checked; }});
       syncSubgenreUI();
@@ -8760,7 +8749,6 @@ def render_page(results, split_deferred=False, context_out=None):
     function resetAllFilters() {{
       if (searchInput) searchInput.value = '';
       if (freeOnlyChk) freeOnlyChk.checked = false;
-      if (freeCatchChk) freeCatchChk.checked = false;
       if (guestlistOnlyChk) guestlistOnlyChk.checked = false;
       if (lgbtqOnlyChk) lgbtqOnlyChk.checked = false;
       if (skipSoldoutChk) skipSoldoutChk.checked = true;

@@ -137,10 +137,17 @@ class FreeKindTest(unittest.TestCase):
         for e in (
             self.ev("Open Mic", price="Free / 1-drink min"),
             self.ev("Comedy Mob Open Mic", description="FREE show (w/ one item minimum)."),
-            self.ev("Friday Party", price="Free - $28.52"),
             self.ev("Techno", price="Free before 11PM"),
         ):
             self.assertEqual(_free_kind(e), "catch", e)
+            self.assertTrue(_is_event_free(e), e)
+
+    def test_free_tier_among_paid_tickets_is_not_free(self):
+        for e in (
+            self.ev("Friday Party", price="Free - $28.52"),
+            self.ev("Club Night", price="No cover / $10"),
+        ):
+            self.assertEqual(_free_kind(e), "tier", e)
             self.assertFalse(_is_event_free(e), e)
 
     def test_not_free(self):
