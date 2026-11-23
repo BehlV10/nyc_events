@@ -692,6 +692,7 @@ MUSIC_VENUE_ANCHORS = {
     "terra blues": "jazz_blues", "arthur's tavern": "jazz_blues", "bar bayeux": "jazz_blues",
     "ornithology": "jazz_blues", "the jazz gallery": "jazz_blues", "swing 46": "jazz_blues",
     "fat cat": "jazz_blues", "cellar dog": "jazz_blues", "the owl music parlor": "jazz_blues",
+    "barbès": "jazz_blues", "close up": "jazz_blues", "dizzy's club": "jazz_blues", "fiction bar/cafe": "jazz_blues",
     # Folk & Trad
     "paddy reilly": "folk_trad", "mona's": "folk_trad", "the jalopy": "folk_trad", "jalopy theatre": "folk_trad",
     "rockwood music hall": "folk_trad", "postcrypt": "folk_trad", "american folk art": "folk_trad",
@@ -4159,8 +4160,8 @@ def scrape_tablelist(url, ua):
     return events
 
 
-def scrape_viewcy(url, ua, venue=None, address=None):
-    """Viewcy API scraper used by venues like The Red Pavilion."""
+def scrape_viewcy(url, ua, venue=None, address=None, category="theater"):
+    """Viewcy API scraper used by venues like The Red Pavilion, Barbès, and Close Up."""
     events = []
     now = datetime.now(timezone.utc)
     base_url = url.split("?")[0]
@@ -4174,7 +4175,7 @@ def scrape_viewcy(url, ua, venue=None, address=None):
             if not courses:
                 break
             for c in courses:
-                c_name = c.get("name") or ""
+                c_name = (c.get("name") or "").strip()
                 c_url = c.get("url") or ""
                 tickets = c.get("tickets") or []
                 min_price = None
@@ -4207,7 +4208,7 @@ def scrape_viewcy(url, ua, venue=None, address=None):
                         "venue": venue or "The Red Pavilion",
                         "address": address or "1241 Flushing Ave, Brooklyn, NY 11237",
                         "price": price_display,
-                        "category": "theater",
+                        "category": category,
                     })
             if not data.get("has_more") and len(courses) < 30:
                 break
@@ -10050,6 +10051,242 @@ def scrape_turntable(url, ua, venue=None, address=None):
     return _dedupe_future(events)
 
 
+# --- Barbès / Close Up (Viewcy), Dizzy's (jazz.org JSON-LD), Fiction, Eris Evolution: found by a Gemini pass (PR #152) ---
+
+_MONTH_ABBR = {
+    "jan": 1, "january": 1, "feb": 2, "february": 2, "mar": 3, "march": 3,
+    "apr": 4, "april": 4, "may": 5, "jun": 6, "june": 6, "jul": 7, "july": 7,
+    "aug": 8, "august": 8, "sep": 9, "sept": 9, "september": 9,
+    "oct": 10, "october": 10, "nov": 11, "november": 11, "dec": 12, "december": 12,
+}
+_WEEKDAY_IDX = {
+    "monday": 0, "mon": 0, "tuesday": 1, "tue": 1, "tues": 1,
+    "wednesday": 2, "wed": 2, "thursday": 3, "thu": 3, "thur": 3, "thurs": 3,
+    "friday": 4, "fri": 4, "saturday": 5, "sat": 5, "sunday": 6, "sun": 6,
+}
+
+
+def _parse_12h_time(text, default=(20, 0)):
+    """Extract the first 12-hour clock time (e.g. '8PM', '06:30 PM') from text."""
+    m = re.search(r"\b(1[0-2]|0?[1-9])(?::([0-5]\d))?\s*(am|pm)\b", text, re.I)
+    if not m:
+        return default
+    hour = int(m.group(1))
+    minute = int(m.group(2) or 0)
+    ampm = m.group(3).lower()
+    if ampm == "pm" and hour != 12:
+        hour += 12
+    elif ampm == "am" and hour == 12:
+        hour = 0
+    return (hour, minute)
+
+
+def _resolve_year(month, day, today):
+    """Resolve a month/day without a year relative to today, rolling into next year if needed."""
+    year = today.year
+    try:
+        cand = date(year, month, day)
+    except ValueError:
+        return None
+    if (today - cand).days > 60:
+        try:
+            cand = date(year + 1, month, day)
+        except ValueError:
+            return None
+    return cand
+
+
+def _decode_js_single_quoted(s):
+    """Decode a JS single-quoted string literal into a Python string."""
+    out = []
+    i = 0
+    n = len(s)
+    while i < n:
+        ch = s[i]
+        if ch == "\\" and i + 1 < n:
+            nxt = s[i + 1]
+            if nxt == "'":
+                out.append("'")
+            elif nxt == '"':
+                out.append('\\"')
+            elif nxt in ("\\", "/", "b", "f", "n", "r", "t", "u"):
+                out.append("\\" + nxt)
+            else:
+                out.append(nxt)
+            i += 2
+        elif ch == '"':
+            out.append('\\"')
+            i += 1
+        else:
+            out.append(ch)
+            i += 1
+    return json.loads('"' + "".join(out) + '"')
+
+
+_FICTION_SKIP_RE = re.compile(
+    r"^(happy\s+thanksgiving|merry\s+christmas|happy\s+new\s+year|happy\s+holidays|"
+    r"closed|private\s+(?:event|party)|no\s+(?:jazz|music|show)|tbd|tba)$",
+    re.I,
+)
+
+
+def scrape_fiction_bk(url, ua, venue="Fiction Bar/Cafe", address="308 Hooper St, Brooklyn, NY 11211"):
+    """Fiction Bar/Cafe (Williamsburg): embeds a monthly Canva jazz calendar on /jazz-calendar.
+    Reads the Canva bootstrap JSON and aligns each band text box with its calendar day cell."""
+    _status, page_html = fetch_text(url, headers={"User-Agent": ua}, timeout=15)
+    soup = BeautifulSoup(page_html, "html.parser")
+    page_text = soup.get_text(" ", strip=True)
+    hour, minute = _parse_12h_time(
+        re.search(r"sets?\s+at\s+[^|\n]+", page_text, re.I).group(0)
+        if re.search(r"sets?\s+at\s+[^|\n]+", page_text, re.I) else "",
+        default=(21, 0),
+    )
+    price = "Free" if re.search(r"free\s+admission|no\s+cover", page_text, re.I) else None
+
+    iframe = soup.find("iframe", src=re.compile(r"canva\.com/design/", re.I))
+    if not iframe or not iframe.get("src"):
+        return []
+    _status, canva_html = fetch_text(iframe["src"], headers={"User-Agent": ua}, timeout=15)
+    m = re.search(r"window\['bootstrap'\]\s*=\s*JSON\.parse\('((?:[^'\\]|\\.)*)'\)", canva_html, re.S)
+    if not m:
+        return []
+    try:
+        boot = json.loads(_decode_js_single_quoted(m.group(1)))
+    except Exception:
+        return []
+
+    nodes = []
+    def _walk(obj):
+        if isinstance(obj, dict):
+            if "A" in obj and "B" in obj and isinstance(obj.get("a"), dict):
+                c = obj["a"].get("C")
+                if isinstance(c, dict) and isinstance(c.get("A"), list):
+                    txt = re.sub(r"\s+", " ", "".join(str(x) for x in c["A"])).strip()
+                    if txt:
+                        try:
+                            nodes.append({
+                                "y": float(obj["A"]),
+                                "x": float(obj["B"]),
+                                "w": float(obj.get("D") or 0),
+                                "h": float(obj.get("C") or 0),
+                                "text": txt,
+                            })
+                        except (TypeError, ValueError):
+                            pass
+            for v in obj.values():
+                _walk(v)
+        elif isinstance(obj, list):
+            for v in obj:
+                _walk(v)
+    _walk(boot)
+
+    today = datetime.now(EASTERN).date()
+    month_num = None
+    year_num = None
+    days = []
+    bands = []
+    for nd in nodes:
+        t = nd["text"]
+        tl = t.lower()
+        if tl in _MONTH_ABBR and len(tl) >= 3:
+            month_num = _MONTH_ABBR[tl]
+        elif re.fullmatch(r"20\d{2}", t):
+            year_num = int(t)
+        elif tl in _WEEKDAY_IDX:
+            continue
+        elif re.fullmatch(r"\d{1,2}", t) and 1 <= int(t) <= 31:
+            days.append((int(t), nd))
+        else:
+            bands.append(nd)
+
+    if not month_num or not days:
+        return []
+    if not year_num:
+        year_num = today.year
+
+    events = []
+    for b in bands:
+        if _FICTION_SKIP_RE.match(b["text"]):
+            continue
+        bcx = b["x"] + b["w"] / 2.0
+        by = b["y"]
+        best_day = None
+        best_score = 1e9
+        for dnum, dnd in days:
+            dcx = dnd["x"] + dnd["w"] / 2.0
+            dx = abs(bcx - dcx)
+            y_diff = by - dnd["y"]
+            if dx <= max(dnd["w"], b["w"], 120.0) * 0.65 and -10.0 <= y_diff <= 220.0:
+                score = dx * 2.0 + abs(y_diff)
+                if score < best_score:
+                    best_score = score
+                    best_day = dnum
+        if best_day is None:
+            continue
+        try:
+            dt = datetime(year_num, month_num, best_day, hour, minute, tzinfo=EASTERN).astimezone(timezone.utc)
+        except ValueError:
+            continue
+        events.append({
+            "name": html.unescape(b["text"]),
+            "date": dt.isoformat(),
+            "url": url,
+            "venue": venue,
+            "address": address,
+            "price": price,
+            "category": "music",
+            "description": "Live jazz at 9:00 PM followed by open jam at 10:15 PM (free admission, 2-drink minimum).",
+        })
+    return _dedupe_future(events)
+
+
+def scrape_eris_evolution(url, ua, venue="Eris Evolution", address="167 Graham Ave, Brooklyn, NY 11206"):
+    """Eris Evolution (Williamsburg — Mainstage & Deep Space): `<td class="event">` cells
+    with `<b>Month Day, Year</b>, Time <font>[Comedy|Music]</font> <i>Title</i>`."""
+    soup = fetch_soup(url, ua=ua)
+    origin = "{0.scheme}://{0.netloc}".format(urlparse(url))
+    events = []
+    for td in soup.select("td.event"):
+        b_tag = td.find("b")
+        i_tag = td.find("i")
+        if not b_tag or not i_tag:
+            continue
+        title = re.sub(r"\s+", " ", i_tag.get_text(" ", strip=True)).strip()
+        if not title or re.match(r"^(thanksgiving|christmas|holiday)\s+break$", title, re.I):
+            continue
+        date_txt = b_tag.get_text(" ", strip=True)
+        dm = re.search(
+            r"(jan|feb|mar|apr|may|jun|jul|aug|sept?|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(20\d{2})",
+            date_txt, re.I,
+        )
+        if not dm:
+            continue
+        mnum = _MONTH_ABBR.get(dm.group(1).lower().rstrip("."))
+        if not mnum:
+            continue
+        try:
+            d = date(int(dm.group(3)), mnum, int(dm.group(2)))
+        except ValueError:
+            continue
+        full_txt = td.get_text(" ", strip=True)
+        hour, minute = _parse_12h_time(full_txt, default=(19, 0))
+        dt = datetime(d.year, d.month, d.day, hour, minute, tzinfo=EASTERN).astimezone(timezone.utc)
+        a = td.find("a", href=True)
+        href = a["href"] if a else ""
+        ev_url = f"{origin}{href}" if href.startswith("/") else (href or url)
+        cat = "music" if "[music]" in full_txt.lower() else "comedy"
+        events.append({
+            "name": html.unescape(title),
+            "date": dt.isoformat(),
+            "url": ev_url,
+            "venue": venue,
+            "address": address,
+            "price": None,
+            "category": cat,
+        })
+    return _dedupe_future(events)
+
+
 _PARKS_OD_CATEGORY_MAP = (
     (r"kids|family|teens|tots|children", "family"),
     (r"dance", "dance"),
@@ -13471,10 +13708,22 @@ DIRECT_CALENDARS = [
     # Jazz rooms, second round
     {"name": "Winnie's Jazz Club (own calendar)", "url": "https://winniesjazzclub.com/wp-json/tribe/events/v1/events?per_page=50", "ua": UA_CHROME, "scraper": scrape_winnies_jazz,
      "default_category": "music", "kwargs": {"venue": "Winnie's Jazz Club", "address": "63 W 38th St, New York, NY 10018"}},
+    {"name": "Winnie's Jazz Club (Turntable tickets)", "url": "https://winnies-jazz.turntabletickets.com/", "ua": UA_CHROME, "scraper": scrape_turntable,
+     "default_category": "music", "kwargs": {"venue": "Winnie's Jazz Club", "address": "63 W 38th St, New York, NY 10018"}},
     {"name": "Five Spot Jazz (own calendar)", "url": "https://www.fivespotjazz.com/upcomingshows", "ua": UA_CHROME, "scraper": scrape_five_spot,
      "default_category": "music", "kwargs": {"venue": "Five Spot Jazz", "address": "231 E 9th St, New York, NY 10003"}},
     {"name": "Cellar Dog (jazz calendar)", "url": "https://www.cellardog.net/calendar-link", "ua": UA_CHROME, "scraper": scrape_squarespace_calendar,
      "default_category": "music", "kwargs": {"venue": "Cellar Dog", "address": "75 Christopher St, New York, NY 10014"}},
+    {"name": "Barbès (own calendar)", "url": "https://www.viewcy.com/api/v1/schools/barbes/courses", "ua": UA_CHROME, "scraper": scrape_viewcy,
+     "default_category": "music", "kwargs": {"venue": "Barbès", "address": "376 9th St, Brooklyn, NY 11215", "category": "music"}},
+    {"name": "Close Up (own calendar)", "url": "https://www.viewcy.com/api/v1/schools/closeup/courses", "ua": UA_CHROME, "scraper": scrape_viewcy,
+     "default_category": "music", "kwargs": {"venue": "Close Up", "address": "154 Orchard St, New York, NY 10002", "category": "music"}},
+    {"name": "Dizzy's Club (own calendar)", "url": "https://jazz.org/dizzys/", "ua": UA_CURL, "scraper": scrape_jsonld,
+     "default_category": "music", "kwargs": {"venue": "Dizzy's Club", "address": "10 Columbus Circle, New York, NY 10019"}},
+    {"name": "Fiction Bar/Cafe (own calendar)", "url": "https://fictionbk.com/jazz-calendar", "ua": UA_CHROME, "scraper": scrape_fiction_bk,
+     "default_category": "music", "kwargs": {"venue": "Fiction Bar/Cafe", "address": "308 Hooper St, Brooklyn, NY 11211"}},
+    {"name": "Eris Evolution (own calendar)", "url": "https://www.erisevolution.com/events/", "ua": UA_CHROME, "scraper": scrape_eris_evolution,
+     "default_category": "comedy", "kwargs": {"venue": "Eris Evolution", "address": "167 Graham Ave, Brooklyn, NY 11206"}},
     {"name": "Nublu 151 (own calendar)", "url": "https://nublu.net/", "ua": UA_CHROME, "scraper": scrape_nublu,
      "default_category": "music", "kwargs": {"venue": "Nublu 151", "address": "151 Avenue C, New York, NY 10009"}},
     {"name": "Silvana NYC (own calendar)", "url": "https://www.silvana-nyc.com/", "ua": UA_CHROME, "scraper": scrape_silvana,
