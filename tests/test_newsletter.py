@@ -66,3 +66,15 @@ class SignupPageTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class NewsletterThemeTests(unittest.TestCase):
+    def test_page_follows_light_and_dark(self):
+        import newsletter
+        import seo
+        html = seo.render_newsletter_page("https://example.com/")
+        self.assertIn("nyc_events_theme", html)           # same saved choice as the main calendar
+        self.assertIn('id="hub-theme-toggle"', html)
+        self.assertIn(newsletter.HUBSPOT_FORM_ID, html)        # dark form by default
+        self.assertIn(newsletter.HUBSPOT_FORM_ID_LIGHT, html)  # light copy swapped in for light mode
+        self.assertNotIn(".nl-card { background:#fff", html)

@@ -22,6 +22,7 @@ import camps
 import camps_hub
 import edm_hub
 import film_hub
+import hub_theme
 import kids_hub
 import markets_hub
 import newsletter
@@ -957,13 +958,15 @@ def render_newsletter_page(site_url=None):
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 {meta}
-<style>{_HUB_CSS}{newsletter.PAGE_CSS}</style>
+{hub_theme.THEME_HEAD_JS}
+<style>{_HUB_CSS}{hub_theme.BASE_CSS}{newsletter.PAGE_CSS}</style>
 </head>
 <body>
 <header>
   <a href="../" class="logo"><span>NYC</span> Fun Events</a>
   <nav class="hub-nav">
     {_hub_nav(None)}
+    {hub_theme.THEME_TOGGLE_HTML}
   </nav>
 </header>
 <main>
@@ -971,6 +974,7 @@ def render_newsletter_page(site_url=None):
 </main>
 <footer><a href="../">{SITE_NAME}</a> · independent, ad-free calendar of New York City events ·
   <a href="../feed.xml">RSS</a> · <a href="../events.ics">Subscribe (iCal)</a></footer>
+{hub_theme.THEME_TOGGLE_JS}
 </body>
 </html>"""
 
