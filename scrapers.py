@@ -13845,6 +13845,80 @@ _ALL_VENUES += [
     for name, path in DICE_VENUE_PAGES
 ]
 
+# Venue calendars found by scripts/discover_venues.py. It writes finds to "pending"; only entries
+# a person moved to "sources" are scraped.
+DISCOVERED_SOURCES_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "discovered_sources.json")
+
+
+def scrape_ticketweb_venue(url, ua, pages=6):
+    """A venue's TicketWeb page (ticketweb.com/venue/<slug>/<id>): its whole schedule as schema.org
+    events with local start times and the address, ~20 a page (?page=N)."""
+    return scrape_jsonld_paged(url, ua, pages=pages)
+
+
+GENERIC_SCRAPERS = {
+    "ticketweb_venue": scrape_ticketweb_venue,
+    "tribe": scrape_tribe_events_api,
+    "squarespace": scrape_squarespace_calendar,
+    "jsonld": scrape_jsonld,
+    "ical": scrape_ical,
+    "html_cards": scrape_html_cards,
+    "dice_venue": scrape_dice_venue,
+    "eventbrite_org": scrape_eventbrite_organizer,
+    "venuepilot": scrape_venuepilot,
+    "wix": scrape_wix_events,
+    "elfsight": scrape_elfsight_calendar,
+}
+_DISCOVERED_KWARGS = {"venue", "address", "widget_id", "link_re"}
+
+
+def _discovered_scraper(scraper, venue_name=None, drop_re=None):
+    """Wrap a generic engine: name the venue for engines that can't be told it, and drop
+    entries that aren't events (a 'Thanksgiving' closure notice)."""
+    drop = re.compile(drop_re) if drop_re else None
+    if not (venue_name or drop):
+        return scraper
+
+    def run(url, ua, **kwargs):
+        out = []
+        for e in scraper(url, ua, **kwargs) or []:
+            if drop and drop.search(e.get("name") or ""):
+                continue
+            if venue_name:
+                e["venue"] = venue_name
+            out.append(e)
+        return out
+    run.__name__ = getattr(scraper, "__name__", "discovered")
+    return run
+
+
+def load_discovered_sources(path=DISCOVERED_SOURCES_FILE):
+    try:
+        with open(path, encoding="utf-8") as f:
+            data = json.load(f)
+    except (OSError, ValueError):
+        return []
+    rows = data.get("sources") if isinstance(data, dict) else data
+    out = []
+    for r in rows or []:
+        scraper = GENERIC_SCRAPERS.get(r.get("scraper"))
+        if not (scraper and r.get("name") and str(r.get("url", "")).startswith(("http://", "https://"))):
+            continue
+        try:
+            scraper = _discovered_scraper(scraper, r.get("venue_name"), r.get("drop_re"))
+        except re.error:
+            continue
+        entry = {"name": r["name"], "url": r["url"], "ua": UA_CHROME, "scraper": scraper,
+                 "default_category": r.get("default_category"), "_discovered": True}
+        kwargs = {k: v for k, v in (r.get("kwargs") or {}).items() if k in _DISCOVERED_KWARGS}
+        if kwargs:
+            entry["kwargs"] = kwargs
+        out.append(entry)
+    return out
+
+
+_ALL_VENUES += [v for v in load_discovered_sources() if v["name"].lower() not in _existing_source_names]
+
 VENUES = [v for v in _ALL_VENUES if not _is_eventbrite_search(v)]
 
 _NON_VENUE_CALENDAR_HOSTS = (
