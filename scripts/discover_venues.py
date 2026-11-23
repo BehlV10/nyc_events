@@ -192,11 +192,14 @@ def rank(sources, now=None, days=WINDOW_DAYS, known_domains=()):
             if not when or not (now <= when <= until):
                 continue
             v = c.setdefault(key, {"name": raw, "key": key, "seen": set(), "titles": set(), "aggregators": set(), "coords": [],
-                                   "outside": collections.Counter(),
+                                   "outside": collections.Counter(), "ticketweb_events": set(),
                                    "sample": [], "domains": collections.Counter(), "names": collections.Counter()})
             v["names"][raw] += 1
             v["aggregators"].add(s["venue"].split(":")[0].split(" (")[0])
             v["outside"][_address_outside_nyc(e.get("address"))] += 1
+            for u in (e.get("url"), e.get("ticket_url")):
+                if u and "ticketweb.com/event/" in u and len(v["ticketweb_events"]) < 3:
+                    v["ticketweb_events"].add(u.split("?")[0])
             if e.get("lat") and e.get("lng"):
                 v["coords"].append((float(e["lat"]), float(e["lng"])))
             ident = (norm(e.get("name")), when.date())
@@ -224,6 +227,7 @@ def rank(sources, now=None, days=WINDOW_DAYS, known_domains=()):
         v["events"] = len(v.pop("seen"))
         v["shows"] = len(v.pop("titles"))
         v["aggregators"] = sorted(v["aggregators"])
+        v["ticketweb_events"] = sorted(v["ticketweb_events"])
         # Distinct shows, not performances: a Broadway house running one show 8 times a week gains
         # nothing from its own site; a club with 30 different nights does.
         v["score"] = v["shows"] + 3 * len(v["aggregators"])
@@ -325,6 +329,48 @@ def find_website(cand, osm_idx):
     return None, None
 
 
+# --- ticket platforms: find a venue's page there from data we already have -------------------
+
+_TW_VENUE = re.compile(r"https?://(?:www\.)?ticketweb\.com/venue/[a-z0-9-]+/\d+")
+
+
+def ticketweb_venue_page(event_urls, ua):
+    """The TicketWeb venue page an event page links to ('venue/night-club-101-new-york-ny/686683')."""
+    import scrapers
+    for u in event_urls[:2]:
+        try:
+            r = scrapers._SESSION.get(u, headers={"User-Agent": ua}, timeout=12)
+        except Exception:
+            continue
+        m = re.search(r"ticketweb\.com/venue/([a-z0-9-]+/\d+)", r.text) if r.status_code == 200 else None
+        if m:
+            return f"https://www.ticketweb.com/venue/{m.group(1)}"
+    return None
+
+
+def dice_venues(ua, gap=1.0):
+    """{norm(name): (dice.fm/venue/<id>, name)} for every venue on Dice's NYC browse pages.
+    dice.fm/venue/<numeric id> serves the same page as the venue's slug URL."""
+    import scrapers
+    pages = [scrapers.DICE_NYC_BASE + f for f in scrapers.DICE_NYC_FILTERS]
+    try:
+        pages += [scrapers.DICE_NYC_BASE + f for f in scrapers._dice_genre_suffixes(ua)]
+    except Exception:
+        pass
+    out = {}
+    for page in dict.fromkeys(pages):
+        try:
+            events = scrapers._dice_events_from_page(page, ua)
+        except Exception:
+            continue
+        for ev in events:
+            for v in ev.get("venues") or []:
+                if v.get("id") and v.get("name"):
+                    out.setdefault(norm(v["name"]), (f"https://dice.fm/venue/{v['id']}", v["name"]))
+        time.sleep(gap)
+    return out
+
+
 # --- 3. probe --------------------------------------------------------------------------------
 
 def _engines():
@@ -398,6 +444,8 @@ def page_outside_nyc(text):
 def platforms(resp):
     """Ticketing/calendar widgets a page embeds that we have readers for: [(engine, url, kwargs)]."""
     t, out = resp.text, []
+    for m in dict.fromkeys(_TW_VENUE.findall(t)):
+        out.append(("ticketweb_venue", m, {}))
     for m in dict.fromkeys(_DICE_VENUE.findall(t)):
         out.append(("dice_venue", m, {}))
     for org in dict.fromkeys(_EB_ORG.findall(t)):
@@ -529,9 +577,11 @@ def verify(found, cand):
 def probe(cand, ua, now=None):
     engines = _engines()
     tried, pages = [], []
-    cands = candidates(cand["website"], ua, pages)
-    if pages and page_outside_nyc(pages[0]):
-        return {"found": False, "outside": True, "tried": ["home page address is outside NYC"]}
+    cands = list(cand.get("direct") or [])
+    if cand.get("website"):
+        cands += candidates(cand["website"], ua, pages)
+        if pages and page_outside_nyc(pages[0]):
+            return {"found": False, "outside": True, "tried": ["home page address is outside NYC"]}
     for key, url, extra in cands:
         kw = _kwargs(key, cand, extra)
         try:
@@ -576,12 +626,13 @@ def add_pending(results, path=DISCOVERED_FILE, today=None):
     added = 0
     for c in results:
         p = c.get("probe") or {}
-        if not p.get("found") or p["url"] in known or _domain(c["website"]) in known or p.get("outside"):
+        site = c.get("website") or p["url"]
+        if not p.get("found") or p["url"] in known or (c.get("website") and _domain(site) in known) or p.get("outside"):
             continue
         d["pending"].append({
             "name": f"{c['name']} (own calendar)", "venue": c["name"], "url": p["url"], "scraper": p["scraper"],
             "kwargs": p.get("kwargs") or {},
-            "default_category": None, "from_website": c["website"], "website_from": c["website_how"],
+            "default_category": None, "from_website": c.get("website"), "website_from": c.get("website_how"),
             "added": (today or datetime.now(timezone.utc).date()).isoformat(),
             "check": f"{p['own_events']} upcoming, {p['matched']} match aggregator listings, "
                      f"{p['extra']} not on aggregators, {p['with_description']} with descriptions, "
@@ -596,7 +647,7 @@ def add_pending(results, path=DISCOVERED_FILE, today=None):
 def report(results, ranked_total):
     results = [c for c in results if not (c.get("probe") or {}).get("outside")]
     hits = [c for c in results if (c.get("probe") or {}).get("found")]
-    nosite = [c for c in results if not c.get("website")]
+    nosite = [c for c in results if not c.get("website") and not (c.get("probe") or {}).get("found")]
     manual = [c for c in results if c.get("website") and not (c.get("probe") or {}).get("found")]
     lines = [f"# Venue discovery, {datetime.now().date()}", "",
              f"Ranked {ranked_total} venues listed only by aggregators; checked the top {len(results)}.", "",
@@ -662,8 +713,33 @@ def main(argv=None):
         for c, site in zip(missing, pool.map(lambda c: guess_website(c, scrapers.UA_CHROME), missing)):
             if site and _domain(site) not in known:
                 c["website"], c["website_how"] = site, "guessed from the name, checked against its home page"
-    todo = [c for c in top if c["website"]]
-    print(f"{len(todo)} with a website; probing...", flush=True)
+    # Ticket-platform pages, found from our own data rather than the venue's site
+    print("Looking up DICE venue ids and TicketWeb venue pages...", flush=True)
+    dice = dice_venues(scrapers.UA_CHROME)
+    known_urls = {(v.get("url") or "").rstrip("/") for v in scrapers._ALL_VENUES}
+    # Platform pages are cheap to find, so every ranked venue gets them, not just the top N
+    rest = [c for c in ranked[args.top:] if not (c.get("website") and _domain(c["website"]) in known)]
+    for c in rest:
+        c.setdefault("website", None)
+        c.setdefault("website_how", None)
+    for c in top + rest:
+        c["direct"] = []
+        if c["key"] in dice and dice[c["key"]][0] not in known_urls:
+            c["direct"].append(("dice_venue", dice[c["key"]][0], {}))
+    tw_todo = [c for c in top + rest if c["ticketweb_events"]]
+    with concurrent.futures.ThreadPoolExecutor(4) as pool:
+        for c, page in zip(tw_todo, pool.map(lambda c: ticketweb_venue_page(c["ticketweb_events"], scrapers.UA_CHROME),
+                                             tw_todo)):
+            if page and page.rstrip("/") not in known_urls:
+                c["direct"].insert(0, ("ticketweb_venue", page, {}))
+    print(f"  DICE pages for {sum(1 for c in top if any(k == 'dice_venue' for k, _, _ in c['direct']))}, "
+          f"TicketWeb pages for {sum(1 for c in top if any(k == 'ticketweb_venue' for k, _, _ in c['direct']))}", flush=True)
+    extra = [c for c in rest if c["direct"]]
+    for i, c in enumerate(extra, len(top) + 1):
+        c["rank"] = i
+    top = top + extra
+    todo = [c for c in top if c["website"] or c["direct"]]
+    print(f"{len(todo)} with a website or ticket-platform page; probing...", flush=True)
     with concurrent.futures.ThreadPoolExecutor(args.workers) as pool:
         futs = {pool.submit(probe, c, scrapers.UA_CHROME): c for c in todo}
         for n, fut in enumerate(concurrent.futures.as_completed(futs), 1):

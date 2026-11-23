@@ -45,6 +45,56 @@
       },
       "default_category": "music",
       "added": "2026-11-23"
+    },
+    {
+      "name": "Night Club 101 (TicketWeb)",
+      "venue": "Night Club 101",
+      "url": "https://www.ticketweb.com/venue/night-club-101-new-york-ny/686683",
+      "scraper": "ticketweb_venue",
+      "default_category": "music",
+      "added": "2026-11-23"
+    },
+    {
+      "name": "Wild Horses (TicketWeb)",
+      "venue": "Wild Horses",
+      "url": "https://www.ticketweb.com/venue/wild-horses-new-york-ny/740573",
+      "scraper": "ticketweb_venue",
+      "default_category": "music",
+      "added": "2026-11-23"
+    },
+    {
+      "name": "Hill Country Live (TicketWeb)",
+      "venue": "Hill Country Live",
+      "url": "https://www.ticketweb.com/venue/hill-country-live-new-york-ny/425605",
+      "scraper": "ticketweb_venue",
+      "default_category": "music",
+      "added": "2026-11-23"
+    },
+    {
+      "name": "Pacha New York (DICE)",
+      "venue": "Pacha New York",
+      "url": "https://dice.fm/venue/18148",
+      "scraper": "dice_venue",
+      "default_category": "clubbing",
+      "added": "2026-11-23"
+    },
+    {
+      "name": "Sea Wolf Bushwick (DICE)",
+      "venue": "Sea Wolf Bushwick",
+      "url": "https://dice.fm/venue/16987",
+      "scraper": "dice_venue",
+      "default_category": "clubbing",
+      "added": "2026-11-23",
+      "venue_name": "Sea Wolf Bushwick"
+    },
+    {
+      "name": "Unveiled (DICE)",
+      "venue": "Unveiled",
+      "url": "https://dice.fm/venue/14502",
+      "scraper": "dice_venue",
+      "default_category": "clubbing",
+      "added": "2026-11-23",
+      "venue_name": "Unveiled"
     }
   ],
   "pending": [
@@ -92,6 +142,22 @@
       "added": "2026-11-23",
       "check": "10 upcoming, 4 match aggregator listings, 6 not on aggregators, 0 with descriptions, 0 with prices",
       "note": "weekly club-night promos only"
+    },
+    {
+      "name": "BrownstoneJAZZ (TicketWeb)",
+      "venue": "BrownstoneJAZZ",
+      "url": "https://www.ticketweb.com/venue/brownstonejazz-brooklyn-ny/417015",
+      "scraper": "ticketweb_venue",
+      "added": "2026-11-23",
+      "note": "120 events, 94 not on aggregators, but every title is 'BrownstoneJAZZ FEST CONCERT SERIES'; needs the act names from each event page"
+    },
+    {
+      "name": "Magic Hour Rooftop (DICE)",
+      "venue": "Magic Hour Rooftop",
+      "url": "https://dice.fm/venue/15526",
+      "scraper": "dice_venue",
+      "added": "2026-11-23",
+      "note": "the same rooftop-party promo every night"
     }
   ],
   "excluded": [
@@ -114,6 +180,10 @@
       "url": "https://www.damballa.nyc/events-builder",
       "from_website": "https://www.damballa.nyc/",
       "reason": "same event list as Cafe Erzulie"
+    },
+    {
+      "url": "https://dice.fm/venue/20702",
+      "reason": "Ames Jewelry open-studio hours, not an outing"
     }
   ]
 }

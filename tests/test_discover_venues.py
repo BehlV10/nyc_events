@@ -137,6 +137,29 @@ class Probe(unittest.TestCase):
         self.assertIn(("eventbrite_org", "https://www.eventbrite.com/api/v3/organizers/12345678901/events/", {}), got)
         self.assertTrue(set(kinds) <= set(scrapers.GENERIC_SCRAPERS))
 
+    def test_ticketweb_venue_link_on_a_site(self):
+        html = '<a href="https://www.ticketweb.com/venue/night-club-101-new-york-ny/686683">Tickets</a>'
+        got = dv.platforms(SimpleNamespace(text=html, url="https://nightclub101.com/"))
+        self.assertEqual(got, [("ticketweb_venue", "https://www.ticketweb.com/venue/night-club-101-new-york-ny/686683", {})])
+
+    def test_ticketweb_venue_reads_the_paged_schedule(self):
+        calls = []
+        real = scrapers.scrape_jsonld
+        scrapers.scrape_jsonld = lambda url, ua: calls.append(url) or (
+            [{"name": f"Show {len(calls)}", "date": f"2026-12-0{len(calls)}T22:00", "url": f"https://tw.test/{len(calls)}"}]
+            if len(calls) < 3 else [])
+        try:
+            got = scrapers.scrape_ticketweb_venue("https://www.ticketweb.com/venue/x/1", "ua")
+        finally:
+            scrapers.scrape_jsonld = real
+        self.assertEqual([e["name"] for e in got], ["Show 1", "Show 2"])
+        self.assertEqual(calls[1], "https://www.ticketweb.com/venue/x/1?page=2")
+
+    def test_rank_keeps_ticketweb_event_links(self):
+        evs = [_ev("A", "Room", 2, url="https://www.ticketweb.com/event/a-room-tickets/123?ref=x")]
+        cand = next(c for c in dv.rank([_aggregator("DoNYC Citywide", evs)], now=NOW) if c["key"] == "room")
+        self.assertEqual(cand["ticketweb_events"], ["https://www.ticketweb.com/event/a-room-tickets/123"])
+
     def test_outbound_names_the_ticket_platform(self):
         pages = ['<a href="https://www.ticketweb.com/venue/night-club-101/1">t</a>',
                  '<script src="https://widgets.dice.fm/dice-event-list-widget.js"></script>']

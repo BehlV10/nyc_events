@@ -13848,7 +13848,16 @@ _ALL_VENUES += [
 # Venue calendars found by scripts/discover_venues.py. It writes finds to "pending"; only entries
 # a person moved to "sources" are scraped.
 DISCOVERED_SOURCES_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "discovered_sources.json")
+
+
+def scrape_ticketweb_venue(url, ua, pages=6):
+    """A venue's TicketWeb page (ticketweb.com/venue/<slug>/<id>): its whole schedule as schema.org
+    events with local start times and the address, ~20 a page (?page=N)."""
+    return scrape_jsonld_paged(url, ua, pages=pages)
+
+
 GENERIC_SCRAPERS = {
+    "ticketweb_venue": scrape_ticketweb_venue,
     "tribe": scrape_tribe_events_api,
     "squarespace": scrape_squarespace_calendar,
     "jsonld": scrape_jsonld,
