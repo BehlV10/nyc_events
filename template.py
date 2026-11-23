@@ -1257,6 +1257,9 @@ def _url_priority(url, source=None):
     if any(h in u for h in ("ticketnetwork.com", "vividseats.com", "stubhub.com", "edgetix.us", "tickpick.com",
                             "gametime.co", "viagogo.com", "ticketsmarter.com", "boxofficeticketsales.com")):
         return 1  # resale marketplaces: never the main link when anyone else lists the event
+    if any(h in u for h in ("hothousejazz.com", "thecomedybureau.com", "bandsintown.com", "jambase.com",
+                            "newyorktheatreguide.com")):
+        return 1  # show listings guides: the club's or theater's own page is the source
     if "meetup.com" in u or "meetup" in s:
         return 3
     if "eventbrite.com" in u or "eventbrite" in s:
@@ -1630,6 +1633,59 @@ def _prefer_primary_link(e):
 
 
 _prefer_ticketmaster = _prefer_primary_link
+
+
+_ACT_FILLER = {"trio", "quartet", "quintet", "sextet", "septet", "octet", "duo", "band", "jazz", "live", "music",
+               "orchestra", "ensemble", "group", "with", "the", "and", "feat", "new", "york", "nyc", "jam", "set"}
+
+
+def _same_act(t1, t2):
+    """Two titles naming the same act: a shared name word ("Tyla" / "TYLA - THE A*POP WORLD TOUR"),
+    not just "Trio" or "Jazz", or one title running into the other ("KES" / "KESmas")."""
+    w1 = _distinctive_words(t1) - _ACT_FILLER
+    w2 = _distinctive_words(t2) - _ACT_FILLER
+    if w1 & w2:
+        return True
+    squash = lambda t: re.sub(r"[^a-z0-9]+", "", _fold(t))
+    s1, s2 = squash(t1), squash(t2)
+    return len(min(s1, s2, key=len)) >= 3 and (s1 in s2 or s2 in s1)
+
+
+def _fold_guide_copies(cards):
+    """A guide or resale listing (Hot House, Songkick, SeatGeek, ...) left as its own card while the
+    venue's own calendar lists the same show under another title ("Tyla" / "TYLA - THE A*POP WORLD
+    TOUR", "KES" / "KESmas"): same venue, start within an hour, related titles. The guide's copy
+    becomes an "also on" link of the venue's card. Skipped when more than one card could be it."""
+    def guide(e):
+        u = e.get("url") or ""
+        return bool(_GUIDE_LINK_RE.search(u)) and "nycgovparks.org" not in u
+
+    aware = lambda t: t if t.tzinfo else t.replace(tzinfo=EASTERN)
+    by_word = {}
+    for c in cards:
+        if not guide(c) and c.get("name") and isinstance(c.get("_time"), datetime):
+            for w in _plain_venue_words(c.get("venue")):
+                by_word.setdefault(w, []).append(c)
+    drop = set()
+    for g in cards:
+        if not guide(g) or not g.get("name") or not isinstance(g.get("_time"), datetime):
+            continue
+        near = {id(c): c for w in _plain_venue_words(g.get("venue")) for c in by_word.get(w, ())}
+        found = [c for c in near.values() if abs((aware(c["_time"]) - aware(g["_time"])).total_seconds()) <= 3600
+                 and _same_act(g["name"], c["name"])]
+        if len(found) != 1:
+            continue
+        c = found[0]
+        src = g.get("_source_venue") or g.get("source") or "source"
+        alts = c.setdefault("_alt_sources", [])
+        for a in [{"venue": _source_display_label(src, g["url"]), "source": src, "url": g["url"], "price": g.get("price"),
+                   "name": g.get("name"), "event_venue": g.get("venue")}] + list(g.get("_alt_sources") or []):
+            if a.get("url") and a["url"] != c.get("url") and not any(x.get("url") == a["url"] for x in alts):
+                alts.append(a)
+        if not c.get("price") and g.get("price"):
+            c["price"] = g["price"]
+        drop.add(id(g))
+    return [e for e in cards if id(e) not in drop]
 
 
 def _titles_unrelated(t1, t2):
@@ -2403,6 +2459,7 @@ def _merge_duplicates(events, word_freq=None):
             urls = [ev.get("url") or ""] + [a.get("url") or "" for a in ev.get("_alt_sources") or []]
             if any(_RSVP_HOST_RE.search(u) for u in urls) and any(_TICKET_SELLER_RE.search(u) for u in urls):
                 ev["price"] = None
+    out = _fold_guide_copies(out)
     for ev in out:
         _prefer_primary_link(ev)
         ev.pop("_price_rank", None)
