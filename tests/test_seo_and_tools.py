@@ -97,7 +97,7 @@ class TestStructuredData(unittest.TestCase):
         dated = _dated(events)
         names = lambda slug: [e["name"] for e in seo.hub_events(seo.HUBS[slug], dated)]
         self.assertEqual(names("run-clubs-nyc"), ["Prospect Park Run Club"])
-        self.assertEqual(names("dj-techno-nights-nyc"), ["Bushwick Techno Night"])
+        self.assertEqual(names("edm"), ["Bushwick Techno Night"])
         self.assertIn("Free Jazz in the Park", names("free-events-nyc"))
         self.assertNotIn("Toddler Storytime", names("brooklyn"))
 

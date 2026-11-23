@@ -143,7 +143,7 @@ class DjHub(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         when = _day_at(2, 23)
-        cls.html = seo.render_hub_page("dj-techno-nights-nyc", _dated({"Nowadays": [
+        cls.html = seo.render_hub_page("edm", _dated({"Nowadays": [
             ("Hard Techno All Night", when, {"category": "clubbing", "venue": "Nowadays", "address": "56-06 Cooper Ave, Queens, NY 11385"}),
             ("Reggaeton Rooftop Fridays", when, {"category": "clubbing", "venue": "Elsewhere", "address": "599 Johnson Ave, Brooklyn, NY 11237"}),
             ("Comedy Open Mic", when, {"category": "comedy", "venue": "Elsewhere", "address": "599 Johnson Ave, Brooklyn, NY 11237"}),
@@ -244,3 +244,15 @@ class MergedCategory(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class HubRedirectTests(unittest.TestCase):
+    def test_old_dj_url_forwards_to_edm(self):
+        import tempfile, os
+        with tempfile.TemporaryDirectory() as d:
+            seo.write_seo_files(d, {}, 0, 0, site_url="https://example.com/")
+            html = open(os.path.join(d, "dj-techno-nights-nyc", "index.html")).read()
+            self.assertIn('url=../edm/', html)
+            self.assertIn('rel="canonical" href="https://example.com/edm/"', html)
+            self.assertTrue(os.path.exists(os.path.join(d, "edm", "index.html")))
+            self.assertNotIn("dj-techno-nights-nyc", open(os.path.join(d, "sitemap.xml")).read())
