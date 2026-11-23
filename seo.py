@@ -23,6 +23,7 @@ import camps_hub
 import edm_hub
 import film_hub
 import kids_hub
+import site_theme
 import markets_hub
 import newsletter
 from newsletter import newsletter_signup_html
@@ -870,6 +871,14 @@ def render_hub_page(slug, dated, site_url=None, max_events=120):
         extra_css, foot_js = markets_hub._MARKETS_CSS, markets_hub._HUB_MARKET_JS
         body_tag = '<body class="markets-hub">'
 
+    # Light/dark toggle on the plain guides. The styled guides (kids, camps, markets, EDM, film) keep
+    # their own fixed palettes, so they skip it.
+    themed = body_tag == "<body>"
+    theme_head = site_theme.THEME_HEAD_JS if themed else ""
+    theme_css = site_theme.THEME_CSS if themed else ""
+    theme_btn = site_theme.THEME_TOGGLE_HTML if themed else ""
+    theme_js = site_theme.THEME_TOGGLE_JS if themed else ""
+
     more_guides_html = ""
     if hub.get("style") in ("markets", "kids", "camps", "edm", "film"):
         more_guides_html = f"""<nav class="hub-more-guides" aria-label="Explore more NYC guides">
@@ -919,10 +928,11 @@ def render_hub_page(slug, dated, site_url=None, max_events=120):
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 {meta}
+{theme_head}
 {extra_head}
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
 <script type="application/ld+json">{json.dumps(crumbs, ensure_ascii=False)}</script>
-<style>{_HUB_CSS}{extra_css}</style>
+<style>{_HUB_CSS}{extra_css}{theme_css}</style>
 </head>
 {body_tag}
 <header>
@@ -930,6 +940,7 @@ def render_hub_page(slug, dated, site_url=None, max_events=120):
   <nav class="hub-nav">
     {_hub_nav(slug)}
   </nav>
+  {theme_btn}
 </header>
 <main>
   {hero}
@@ -942,6 +953,7 @@ def render_hub_page(slug, dated, site_url=None, max_events=120):
 <footer><a href="../">{SITE_NAME}</a> · independent, ad-free calendar of New York City events ·
   <a href="../feed.xml">RSS</a> · <a href="../events.ics">Subscribe (iCal)</a></footer>
 {foot_js}
+{theme_js}
 </body>
 </html>"""
 
@@ -957,7 +969,8 @@ def render_newsletter_page(site_url=None):
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 {meta}
-<style>{_HUB_CSS}{newsletter.PAGE_CSS}</style>
+{site_theme.THEME_HEAD_JS}
+<style>{_HUB_CSS}{newsletter.PAGE_CSS}{site_theme.THEME_CSS}</style>
 </head>
 <body>
 <header>
@@ -965,12 +978,14 @@ def render_newsletter_page(site_url=None):
   <nav class="hub-nav">
     {_hub_nav(None)}
   </nav>
+  {site_theme.THEME_TOGGLE_HTML}
 </header>
 <main>
   {newsletter.newsletter_page_main()}
 </main>
 <footer><a href="../">{SITE_NAME}</a> · independent, ad-free calendar of New York City events ·
   <a href="../feed.xml">RSS</a> · <a href="../events.ics">Subscribe (iCal)</a></footer>
+{site_theme.THEME_TOGGLE_JS}
 </body>
 </html>"""
 

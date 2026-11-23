@@ -59,12 +59,15 @@ PAGE_CSS = """
                  font-size:14px; transition:transform .15s ease, border-color .15s ease; }
   .nl-perks li:hover { transform:translateY(-2px) rotate(-1deg); border-color:var(--accent); }
   .nl-perks .ic { display:block; font-size:26px; margin-bottom:6px; }
-  .nl-card { background:#fff; color:#0c0e14; border-radius:20px; padding:22px 20px 10px; text-align:left;
+  /* Always dark, in light mode too: it frames HubSpot's form, which is styled dark in HubSpot's form
+     editor (one style for every visitor), so card and form read as one panel. */
+  .nl-card { background:#151a26; color:#eef1f8; border-radius:20px; padding:22px 20px 10px; text-align:left;
              box-shadow:0 18px 50px rgba(0,0,0,.35); border:3px solid var(--accent); }
   .nl-card h2 { margin:0 0 4px; font-size:20px; text-align:center; }
-  .nl-card .sub { margin:0 0 10px; font-size:13px; color:#5b6375; text-align:center; }
+  .nl-card .sub { margin:0 0 10px; font-size:13px; color:#8e96a8; text-align:center; }
   .nl-fallback { text-align:center; font-size:14px; padding:10px 0 14px; }
-  .nl-fallback a { color:#2f6fe0; font-weight:700; }
+  .nl-fallback a { color:#5d9bff; font-weight:700; }
+  [data-theme="light"] .nl-card { box-shadow:0 18px 50px rgba(15,23,42,.18); }
   .nl-fine { color:var(--muted); font-size:12px; margin-top:16px; }
 """
 
