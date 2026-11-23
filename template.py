@@ -1654,6 +1654,11 @@ _GUIDE_LINK_RE = re.compile(
     r"seatgeek\.com|stubhub\.com|vividseats\.com|tickpick\.com|ticketnetwork\.com|google\.com/search)(?:[/:?#]|$)")
 
 
+def _price_rank(ev):
+    """1 for a price from a ticket seller or the venue, 0 for one a guide or resale site printed."""
+    return 0 if _GUIDE_LINK_RE.search(ev.get("url") or "") else 1
+
+
 def _prefer_ticketmaster(e):
     """Make the same show's Ticketmaster / Live Nation / TicketWeb page the card's main link when
     the card points at a listing guide or resale page (_GUIDE_LINK_RE); that page moves to "also on".
@@ -2329,6 +2334,8 @@ def _merge_duplicates(events, word_freq=None):
                 if not any(a.get("url") == cand_t_url for a in match["_alt_sources"]):
                     match["_alt_sources"].append({"venue": t_label, "source": raw_src, "url": cand_t_url, "price": e.get("price")})
 
+            # Whose price the card shows: noted before the main link can change hands below
+            match.setdefault("_price_rank", _price_rank(match))
             # Upgrade primary source if newly arrived event has higher source specificity or URL priority
             cur_prio = _source_score(match)
             new_prio = _source_score(e)
@@ -2399,12 +2406,22 @@ def _merge_duplicates(events, word_freq=None):
             else:
                 match["_presenter"] = None
 
-            # The venue's own price beats a listings site's ("$5 + fee" over "Free").
-            if e.get("price") and (not match.get("price") or new_prio > cur_prio):
-                # A free Meetup/RSVP listing for a group outing doesn't make a ticketed show free.
+            # The venue's own price beats a listings site's ("$5 + fee" over "Free"). Between two
+            # amounts, a ticket seller's beats a guide's whichever link ranks higher: Hot House
+            # prints Blue Note's $20 minimum where TicketWeb has the $32 ticket. "Free" and other
+            # wording keep the old rule, so a merged $1,348 gala can't reprice a free tree lighting.
+            amount = lambda p: bool(re.search(r"[1-9]", str(p or ""))) and not re.search(r"\bfree\b", str(p or ""), re.I)
+            e_rank, m_rank = _price_rank(e), match["_price_rank"]
+            if e.get("price") and match.get("price") and e_rank != m_rank and amount(e["price"]) and amount(match["price"]):
+                take_price = e_rank > m_rank
+            else:
+                take_price = bool(e.get("price")) and (not match.get("price") or new_prio > cur_prio)
+            if take_price:
                 free_claim = bool(re.search(r"\bfree\b|^\$?0(\.00)?$", str(e["price"]).strip(), re.I))
+                # A free Meetup/RSVP listing for a group outing doesn't make a ticketed show free.
                 if not (free_claim and _TICKET_SELLER_RE.search(match.get("url") or "")):
                     match["price"] = e["price"]
+                    match["_price_rank"] = e_rank
                     _copy_availability(e, match)  # whether it's sold out comes with the price it belongs to
             if e.get("sold_out") and not match.get("sold_out") and not match.get("price"):
                 _copy_availability(e, match)
@@ -2446,6 +2463,7 @@ def _merge_duplicates(events, word_freq=None):
                 ev["price"] = None
     for ev in out:
         _prefer_ticketmaster(ev)
+        ev.pop("_price_rank", None)
     # One start time per card: "date" (labels, calendar links, .ics, schedule keys, guide pages)
     # always follows _time (sort order, data-epoch), whichever listing's time won above.
     for e in out:

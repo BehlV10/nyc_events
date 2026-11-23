@@ -81,7 +81,7 @@
     "spotlight": true,
     "start_date": "2026-11-23",
     "expires": "2026-11-23",
-    "note": "Pat Metheny called Italian guitar virtuoso Pasquale Grasso the best guitarist he's heard in his lifetime — hearing his Bud Powell-inspired bebop lines in Mezzrow's 60-seat West Village basement is unreal."
+    "note": "Pat Metheny called Italian guitar virtuoso Pasquale Grasso the best guitarist he's heard in his lifetime — hearing his Bud Powell-inspired bebop lines in Mezzrow's intimate West Village basement is unreal."
   },
   {
     "id": "nov23-07",
@@ -144,18 +144,6 @@
     "note": "The long-running, free Monday-night 'dirty gospel' funk institution in Williamsburg — sweaty, loud, and one of Brooklyn's best recurring live bands."
   },
   {
-    "id": "nov23-12",
-    "match": {
-      "name_contains": "winter lantern festival",
-      "venue_contains": "snug harbor"
-    },
-    "badge": "Holiday Pick",
-    "spotlight": true,
-    "start_date": "2026-11-23",
-    "expires": "2026-11-23",
-    "note": "Acres of glowing, hand-crafted silk lanterns illuminating Snug Harbor's historic botanical grounds — an easy ride from the free Staten Island Ferry."
-  },
-  {
     "id": "nov24-13",
     "match": {
       "name_contains": "action bronson",
@@ -201,7 +189,7 @@
     "spotlight": true,
     "start_date": "2026-11-24",
     "expires": "2026-11-24",
-    "note": "London neo-soul pianist Reuben James (collaborator with Sam Smith and Stormzy) teams up with drum legend Chris 'Daddy' Dave (D'Angelo, Robert Glasper) — a stacked pocket groove session for $20."
+    "note": "London neo-soul pianist Reuben James (collaborator with Sam Smith and Stormzy) brings his soul-jazz keys to the Blue Note — tickets from about $32 plus the club's $20 minimum."
   },
   {
     "id": "nov24-17",
@@ -225,7 +213,7 @@
     "spotlight": true,
     "start_date": "2026-11-24",
     "expires": "2026-11-24",
-    "note": "Beginner-friendly intro Lindy Hop lesson followed by a welcoming Tuesday-night swing dance social in Midtown."
+    "note": "Guided Lindy Hop practice with Midtown Swings — a welcoming, beginner-friendly Tuesday-night swing session."
   },
   {
     "id": "nov24-19",
@@ -528,18 +516,6 @@
     "note": "Free laid-back lofi jazz night at Staten Island's craft brewery taproom."
   },
   {
-    "id": "nov26-44",
-    "match": {
-      "name_contains": "threeasfour",
-      "venue_contains": "film forum"
-    },
-    "badge": "Film Pick",
-    "spotlight": true,
-    "start_date": "2026-11-26",
-    "expires": "2026-11-26",
-    "note": "Avant-garde NYC fashion collective threeASFOUR gets the documentary treatment at Film Forum, with an in-person Thanksgiving afternoon Q&A featuring filmmaker Sean Ono Lennon and the designers."
-  },
-  {
     "id": "nov26-45",
     "match": {
       "name_contains": "louis armstrong eternity band",
@@ -614,14 +590,14 @@
   {
     "id": "nov26-51",
     "match": {
-      "name_contains": "flushing meadows corona park",
-      "venue_contains": "flushing meadows"
+      "name_contains": "thanksgiving on the pitch",
+      "venue_contains": "frank principe"
     },
-    "badge": "Free Run",
+    "badge": "Holiday Pick",
     "spotlight": true,
     "start_date": "2026-11-26",
     "expires": "2026-11-26",
-    "note": "Free community-led 5K run through Flushing Meadows — earn your Thanksgiving pie."
+    "note": "Burn some calories before the feast: free, all-levels small-sided soccer games on Thanksgiving morning (9–11 AM) at Maspeth's Frank Principe Park."
   },
   {
     "id": "nov26-52",
