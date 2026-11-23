@@ -1651,6 +1651,19 @@ def _same_act(t1, t2):
     return len(min(s1, s2, key=len)) >= 3 and (s1 in s2 or s2 in s1)
 
 
+# A guide's stand-in title for a night it has no act for ("Live Music" at Winnie's, "Nightly Jazz"):
+# it is the same night as the one show the venue's own calendar has at that hour.
+_PLACEHOLDER_GUIDE_TITLE_RE = re.compile(r"^\s*(?:(?:live|nightly)\s+(?:music|jazz)|jazz|music)\s*$", re.I)
+_GENRE_VENUE_WORDS = {"jazz", "music", "live", "blue", "comedy", "supper"}
+
+
+def _placeholder_at(g, c):
+    """The guide's placeholder at the same named room ("Winnie's Jazz Bar" / "Winnie's Jazz Club"),
+    not just any other jazz club whose set starts at the same hour."""
+    return bool(_PLACEHOLDER_GUIDE_TITLE_RE.match(g["name"])
+                and (_plain_venue_words(g.get("venue")) - _GENRE_VENUE_WORDS) & _plain_venue_words(c.get("venue")))
+
+
 def _fold_guide_copies(cards):
     """A guide or resale listing (Hot House, Songkick, SeatGeek, ...) left as its own card while the
     venue's own calendar lists the same show under another title ("Tyla" / "TYLA - THE A*POP WORLD
@@ -1672,7 +1685,7 @@ def _fold_guide_copies(cards):
             continue
         near = {id(c): c for w in _plain_venue_words(g.get("venue")) for c in by_word.get(w, ())}
         found = [c for c in near.values() if abs((aware(c["_time"]) - aware(g["_time"])).total_seconds()) <= 3600
-                 and _same_act(g["name"], c["name"])]
+                 and (_same_act(g["name"], c["name"]) or _placeholder_at(g, c))]
         if len(found) != 1:
             continue
         c = found[0]
