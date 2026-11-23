@@ -24,7 +24,7 @@ from html import escape
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 # --- Per-site settings (the NYC copy of this file differs only here) ---
-NEWSLETTER = "NYC Weekly"
+NEWSLETTER = "NYC Fun Events Weekly"
 SITE_URL = "https://nycfunevents.com/"
 ACCENT = "#2563eb"
 # ---

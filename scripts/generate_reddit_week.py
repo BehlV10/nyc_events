@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Draft a weekly NYC post: things to do Monday–Sunday across the five boroughs.
+"""Draft a weekly NYC post: things to do Monday–Sunday across the five boroughs, or the
+Monday–Thursday and Friday–Sunday editions (each day broken down by borough, like Boston's).
 
 Day-by-day headliners as "Title @ Venue @ Time", a one-line blurb on the notable ones, an "all
 week" section for runs, plus free picks, kids & family, ways to meet people, prices and
@@ -9,8 +10,11 @@ Built from the site's merged, deduplicated events, so times and prices match the
 
     python3 scripts/generate_reddit_week.py              # next Monday–Sunday
     python3 scripts/generate_reddit_week.py 2026-11-09   # the week starting that Monday
+    python3 scripts/generate_reddit_week.py --weekday    # Mon–Thu (from Friday on, next week's)
+    python3 scripts/generate_reddit_week.py --weekend    # the coming Fri–Sun
+    python3 scripts/generate_reddit_week.py --weekend 2026-11-27
 
-Writes reddit/week-of-YYYY-MM-DD.md (title in the first line) and lists the headliners that
+Writes reddit/week-of-YYYY-MM-DD.md (or weekday-/weekend-roundup-YYYY-MM-DD.md) (title in the first line) and lists the headliners that
 have no blurb yet; write a blurb for each by hand, then read the post through and check
 the subreddit's self-promotion rules before posting. Picks are automatic.
 """
@@ -41,6 +45,11 @@ FREE_PICKS = 12
 KIDS_PICKS = 10
 SOCIAL_PICKS = 8
 PER_VENUE_WEEK = 2
+# Weekday and weekend editions: each day broken down by borough, like Boston's city sections
+EDITION_DAYS = {"week": 7, "weekday": 4, "weekend": 3}
+BOROUGH_CAPS = {"manhattan": 7, "brooklyn": 5, "queens": 3, "bronx": 2, "staten_island": 2}
+BOROUGH_HEADINGS = {"manhattan": "🗽 MANHATTAN", "brooklyn": "🌉 BROOKLYN", "queens": "🚇 QUEENS",
+                    "bronx": "⚾ THE BRONX", "staten_island": "⛴️ STATEN ISLAND"}
 SKIP_BUCKETS = {"Classes & Services", "Deals & Specials", "Tech & Startups"}
 STAGE = "Theater"
 
@@ -68,6 +77,24 @@ SKIP_TITLE_RE = re.compile(
     r"pre-?show|q&a ticket|vip|parking|upgrade|recital|seminar|prep|students?|member morning|"
     r"members? only|camp|courtyard & historic|general admission|vision board(?:ing)?|"
     r"preliminary round|contest round|semifinal|figure drawing)\b")
+# Listings that aren't an outing: store sales, stadium and arena tours, open mics and open decks,
+# restaurant promos, door times, and campus-only or clinic sessions
+NOT_AN_OUTING_RE = re.compile(
+    r"(?i)\b(?:sale|open mics?|open decks|check[- ]in|bottle (?:packages|specials)|hookah|ayce|bar vibe|classic tour|"
+    r"glimpse of greatness|(?:stadium|center|arena) tours?|alumni|finals week|study sessions|resed|"
+    r"senior|grisly pear|min\.? to perform|show up,? go up|sign-?up list|midnight breakfast|monday mania|"
+    r"scene presentations|scene study|\d-day ticket|\d+% discount|teen parents|in-person only|"
+    r"zumba|fitness|interval walking|cardio|body in motion|ballet programming|info session|blood drive)\b")
+# A club's standing nightly show with no performers named ("New York Comedy Club Presents",
+# "Stand Up Comedy In The Heart Of NYC", "Comedy Cellar Showcase")
+GENERIC_SHOW_RE = re.compile(
+    r"(?i)^[^:,&]*\b(?:presents|showcase|comedy club|comedy(?: show tickets)?(?: in [\w .]+)?|comedy)[.!]?$")
+NAMED_ACTS_RE = re.compile(r"(?i)\b(?:w/|with|ft\.?|feat\.?|featuring|starring)\b")
+# Meetup and Eventbrite pins land suburbs in a borough; these are outside the five boroughs
+OUTSIDE_NYC_RE = re.compile(
+    r"(?i)\b(?:long island|new hyde park|seaford|hicksville|jericho|garden city|mineola|great neck|"
+    r"yonkers|white plains|hoboken|jersey city|montclair|westchester|nassau)\b|,\s*NJ\b")
+NOT_PUBLIC_VENUE_RE = re.compile(r"(?i)neighborhood health action center")
 
 
 def _week_start(arg):
@@ -78,10 +105,23 @@ def _week_start(arg):
     return today + timedelta(days=(7 - today.weekday()) or 7)  # next Monday
 
 
+def _edition_start(edition, arg=None, today=None):
+    """First day of the edition: Monday for week/weekday, Friday for weekend. The weekday edition
+    is this week's Mon–Thu until Thursday, then next week's; the weekend one is the coming Fri–Sun
+    (this one while it's still on)."""
+    if edition == "week":
+        return _week_start(arg)
+    d = date.fromisoformat(arg) if arg else (today or datetime.now(EASTERN).date())
+    monday = d - timedelta(days=d.weekday())
+    if edition == "weekday":
+        return monday + timedelta(days=7) if not arg and d.weekday() >= 4 else monday
+    return monday + timedelta(days=4)
+
+
 def _clean_title(name):
     t = re.sub(r"\s+", " ", unescape(name or "")).strip()
     t = re.sub(r"^(?:The )?Bowery Presents:?\s+", "", t)
-    t = re.sub(r"\s+[-–]\s+New York\b.*$", "", t)
+    t = re.sub(r"\s+[-–]\s+(?:New York|Brooklyn)\b.*$", "", t)
     return t if len(t) <= 80 else t[:77].rstrip() + "…"
 
 
@@ -139,8 +179,12 @@ def _line(e, day_prefix=False, when=None):
     return s
 
 
+def _borough(e):
+    return _event_city(e.get("venue"), e.get("_source_venue"), geo=resolve_event_geo(e), event=e)
+
+
 def _in_area(e):
-    return _event_city(e.get("venue"), e.get("_source_venue"), geo=resolve_event_geo(e), event=e) in BOROUGHS
+    return _borough(e) in BOROUGHS
 
 
 def _is_kids(e):
@@ -163,14 +207,17 @@ def _is_major(e):
     return any(v in blob for v in MAJOR_VENUES)
 
 
-def build(week_start):
+def build(week_start, edition="week"):
+    """(title, body, needs_blurb) for the week from week_start, or the "weekday" (Mon–Thu) or
+    "weekend" (Fri–Sun, week_start = the Friday) edition."""
     with open(os.path.join(ROOT, "events.json"), encoding="utf-8") as f:
         venues = json.load(f)["venues"]
     dated, _, _ = group_by_date(copy.deepcopy(venues))
     dated = [(d.date() if isinstance(d, datetime) else d, evs) for d, evs in dated]
     recurring = compute_recurring(dated)
     highlights = _load_highlights()
-    week = [week_start + timedelta(days=i) for i in range(7)]
+    short = edition != "week"
+    week = [week_start + timedelta(days=i) for i in range(EDITION_DAYS[edition])]
     by_day = {d: evs for d, evs in dated if d in week}
     total = sum(len(v) for v in by_day.values())
 
@@ -187,8 +234,18 @@ def build(week_start):
             key = re.sub(r"\s+[-–]\s+new york\b.*$", "", e["name"].lower())   # "Hadestown - New York"
             runs[(re.sub(r"\W+", " ", key).strip(), _venue(e).lower())].append(e)
 
+    def base_title(e):
+        t = re.sub(r"\s*\((?:moved|rescheduled)[^)]*\)", "", _clean_title(e["name"]), flags=re.I)
+        return re.sub(r"\W+", " ", t.lower().strip(' "“”')).strip()
+
+    moved = {base_title(e) for evs in runs.values() for e in evs if re.search(r"(?i)\((?:moved|rescheduled)", e["name"])}
+    seen_titles = set()
     pool, run_pool = [], []
-    for evs in runs.values():
+    for evs in sorted(runs.values(), key=lambda evs: not re.search(r"(?i)\(moved|\(rescheduled", evs[0]["name"])):
+        bt = (base_title(evs[0]), evs[0]["_time"].date())
+        if bt in seen_titles or (bt[0] in moved and not re.search(r"(?i)\((?:moved|rescheduled)", evs[0]["name"])):
+            continue
+        seen_titles.add(bt)
         e = evs[0]
         nights = sorted({x["_time"].date() for x in evs})
         e["_nights"] = nights
@@ -200,6 +257,12 @@ def build(week_start):
         hl = _get_event_highlight(e, highlights)
         e["_highlight"] = None if (hl or {}).get("auto") else hl
         t = e["_time"]
+        blob = f"{e['name']} {e.get('venue') or ''} {e.get('_source_venue') or ''} {e.get('address') or ''}"
+        if (OUTSIDE_NYC_RE.search(blob) or NOT_AN_OUTING_RE.search(e["name"]) or NOT_PUBLIC_VENUE_RE.search(blob)
+                or NOT_AN_OUTING_RE.search((e.get("description") or "")[:300])
+                or (GENERIC_SHOW_RE.search(_clean_title(e["name"])) and not NAMED_ACTS_RE.search(e["name"]))
+                or _clean_title(e["name"]).lower() == _venue(e).lower()):   # "Q.E.D. Astoria" @ Q.E.D. Astoria
+            continue
         if not e["_highlight"]:
             if SKIP_TITLE_RE.search(e["name"]) or TECH_EVENT_RE.search(e["name"]) or OUT_OF_TOWN_RE.search(e["name"]):
                 continue
@@ -269,16 +332,18 @@ def build(week_start):
 
     days = {}
     for d in week:
-        picks, per_bucket = [], Counter()
+        picks, per_bucket, per_borough = [], Counter(), Counter()
         for e in pool:
-            if len(picks) >= PER_DAY:
+            if len(picks) >= (sum(BOROUGH_CAPS.values()) if short else PER_DAY):
                 break
             if e["_time"].date() != d or id(e) in used or _is_library(e) or e["_kids"] or _is_social(e):
                 continue
-            cap = 5 if e["_bucket"] == "Music & nightlife" else 3
+            cap = (7 if short else 5) if e["_bucket"] == "Music & nightlife" else (4 if short else 3)
             if per_bucket[e["_bucket"]] >= cap or not ok_venue(e):
                 continue
-            picks.append(e); take(e); per_bucket[e["_bucket"]] += 1
+            if short and per_borough[_borough(e)] >= BOROUGH_CAPS.get(_borough(e), 0):
+                continue
+            picks.append(e); take(e); per_bucket[e["_bucket"]] += 1; per_borough[_borough(e)] += 1
         days[d] = sorted(picks, key=lambda e: e["_time"])
 
     free_pick, free_kind = [], Counter()
@@ -293,29 +358,40 @@ def build(week_start):
 
     end = week[-1]
     span = f"{week_start.strftime('%b %-d')}–{end.strftime('%-d') if end.month == week_start.month else end.strftime('%b %-d')}"
-    title = f"Things to do in NYC this week ({span}): concerts, comedy, free stuff, kids & more"
+    when = {"week": "this week", "weekday": "Monday to Thursday", "weekend": "this weekend"}[edition]
+    period = "weekend" if edition == "weekend" else "week"
+    title = f"Things to do in NYC {when} ({span}): concerts, comedy, free stuff, kids & more"
 
     def nights_label(e):
         ds = e["_nights"]
         return f"{ds[0].strftime('%a')}–{ds[-1].strftime('%a')}" if len(ds) > 1 else ds[0].strftime("%a")
 
+    span_words = f"{week_start.strftime('%A %b %-d')} through {end.strftime('%A %b %-d')}"
     out = [
-        f"Hi New York! Here's what's on **Monday {week_start.strftime('%b %-d')} through Sunday "
-        f"{end.strftime('%b %-d')}** across the five boroughs: the big shows, plus free stuff, kids' "
-        f"events and ways to meet people. Please add anything I missed below!",
+        f"Hi New York! Here's what's on **{span_words}** across the five boroughs"
+        + (", day by day and broken down by borough" if short else "")
+        + ": the big shows, plus free stuff, kids' events and ways to meet people. Please add anything I missed below!",
         "",
     ]
     for d in week:
-        if days[d]:
+        if not days[d]:
+            continue
+        if short:
+            out += [f"## 📅 {d.strftime('%A').upper()}, {d.strftime('%b %-d').upper()}", ""]
+            for b in BOROUGHS:
+                here = [e for e in days[d] if _borough(e) == b]
+                if here:
+                    out += [f"### {BOROUGH_HEADINGS[b]}"] + [_line(e) for e in here] + [""]
+        else:
             out += [f"**{d.strftime('%A').upper()}, {d.strftime('%b %-d').upper()}**", ""]
             out += [_line(e) for e in days[d]]
             out.append("")
     if runs_pick:
-        out += ["**🎭 RUNNING ALL WEEK**", ""]
+        out += [f"**🎭 RUNNING ALL {period.upper()}**", ""]
         out += [_line(e, when=nights_label(e)) for e in sorted(runs_pick, key=lambda e: e["_time"])]
         out.append("")
     if free_pick:
-        out += ["**🆓 FREE THIS WEEK**", ""]
+        out += [f"**🆓 FREE THIS {period.upper()}**", ""]
         out += [_line(e, day_prefix=True) for e in sorted(free_pick, key=lambda e: e["_time"])]
         out.append("")
     if kids_pick:
@@ -330,7 +406,7 @@ def build(week_start):
     out += [
         "---",
         "",
-        f"That's {shown} of the {total:,} events on this week. Everything else is searchable by "
+        f"That's {shown} of the {total:,} events on this {period}. Everything else is searchable by "
         f"borough, neighborhood, free or kids at **[NYC Fun Events]({page_url('')})** "
         f"(independent and ad-free; it pulls from 1,000 venue and community calendars and is updated twice a day).",
     ]
@@ -340,11 +416,14 @@ def build(week_start):
 
 
 def main():
-    week_start = _week_start(sys.argv[1] if len(sys.argv) > 1 else None)
-    title, body, needs_blurb = build(week_start)
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    edition = "weekday" if "--weekday" in sys.argv else "weekend" if "--weekend" in sys.argv else "week"
+    week_start = _edition_start(edition, args[0] if args else None)
+    title, body, needs_blurb = build(week_start, edition)
     out_dir = os.path.join(ROOT, "reddit")
     os.makedirs(out_dir, exist_ok=True)
-    path = os.path.join(out_dir, f"week-of-{week_start.isoformat()}.md")
+    name = f"week-of-{week_start.isoformat()}" if edition == "week" else f"{edition}-roundup-{week_start.isoformat()}"
+    path = os.path.join(out_dir, f"{name}.md")
     with open(path, "w", encoding="utf-8") as f:
         f.write(f"<!-- Title: {title} -->\n\n{body}")
     print(f"Title: {title}")
