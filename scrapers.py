@@ -691,6 +691,11 @@ MUSIC_VENUE_ANCHORS = {
     "terra blues": "jazz_blues", "arthur's tavern": "jazz_blues", "bar bayeux": "jazz_blues",
     "ornithology": "jazz_blues", "the jazz gallery": "jazz_blues", "swing 46": "jazz_blues",
     "fat cat": "jazz_blues", "cellar dog": "jazz_blues", "the owl music parlor": "jazz_blues",
+    "close up": "jazz_blues", "winnie's jazz bar": "jazz_blues", "winnie's": "jazz_blues",
+    "five spot jazz": "jazz_blues", "five spot": "jazz_blues",
+    "fiction bar/cafe": "jazz_blues", "fiction bk": "jazz_blues", "midnight blue": "jazz_blues",
+    "roxy bar": "jazz_blues", "the pocket jazz club": "jazz_blues", "the pocket": "jazz_blues",
+    "cafe ornithology": "jazz_blues", "the rum house": "jazz_blues",
     # Folk & Trad
     "paddy reilly": "folk_trad", "mona's": "folk_trad", "the jalopy": "folk_trad", "jalopy theatre": "folk_trad",
     "rockwood music hall": "folk_trad", "postcrypt": "folk_trad", "american folk art": "folk_trad",
@@ -4137,8 +4142,8 @@ def scrape_tablelist(url, ua):
     return events
 
 
-def scrape_viewcy(url, ua, venue=None, address=None):
-    """Viewcy API scraper used by venues like The Red Pavilion."""
+def scrape_viewcy(url, ua, venue=None, address=None, category="theater"):
+    """Viewcy API scraper used by venues like The Red Pavilion, Barbès, and Close Up."""
     events = []
     now = datetime.now(timezone.utc)
     base_url = url.split("?")[0]
@@ -4152,7 +4157,7 @@ def scrape_viewcy(url, ua, venue=None, address=None):
             if not courses:
                 break
             for c in courses:
-                c_name = c.get("name") or ""
+                c_name = (c.get("name") or "").strip()
                 c_url = c.get("url") or ""
                 tickets = c.get("tickets") or []
                 min_price = None
@@ -4185,7 +4190,7 @@ def scrape_viewcy(url, ua, venue=None, address=None):
                         "venue": venue or "The Red Pavilion",
                         "address": address or "1241 Flushing Ave, Brooklyn, NY 11237",
                         "price": price_display,
-                        "category": "theater",
+                        "category": category,
                     })
             if not data.get("has_more") and len(courses) < 30:
                 break
@@ -9228,6 +9233,559 @@ def scrape_turntable(url, ua, venue=None, address=None):
     return _dedupe_future(events)
 
 
+_MONTH_ABBR = {
+    "jan": 1, "january": 1, "feb": 2, "february": 2, "mar": 3, "march": 3,
+    "apr": 4, "april": 4, "may": 5, "jun": 6, "june": 6, "jul": 7, "july": 7,
+    "aug": 8, "august": 8, "sep": 9, "sept": 9, "september": 9,
+    "oct": 10, "october": 10, "nov": 11, "november": 11, "dec": 12, "december": 12,
+}
+_WEEKDAY_IDX = {
+    "monday": 0, "mon": 0, "tuesday": 1, "tue": 1, "tues": 1,
+    "wednesday": 2, "wed": 2, "thursday": 3, "thu": 3, "thur": 3, "thurs": 3,
+    "friday": 4, "fri": 4, "saturday": 5, "sat": 5, "sunday": 6, "sun": 6,
+}
+
+
+def _parse_12h_time(text, default=(20, 0)):
+    """Extract the first 12-hour clock time (e.g. '8PM', '06:30 PM') from text."""
+    m = re.search(r"\b(1[0-2]|0?[1-9])(?::([0-5]\d))?\s*(am|pm)\b", text, re.I)
+    if not m:
+        return default
+    hour = int(m.group(1))
+    minute = int(m.group(2) or 0)
+    ampm = m.group(3).lower()
+    if ampm == "pm" and hour != 12:
+        hour += 12
+    elif ampm == "am" and hour == 12:
+        hour = 0
+    return (hour, minute)
+
+
+def _resolve_year(month, day, today):
+    """Resolve a month/day without a year relative to today, rolling into next year if needed."""
+    year = today.year
+    try:
+        cand = date(year, month, day)
+    except ValueError:
+        return None
+    if (today - cand).days > 60:
+        try:
+            cand = date(year + 1, month, day)
+        except ValueError:
+            return None
+    return cand
+
+
+def scrape_five_spot(url, ua, venue="Five Spot Jazz", address="231 E 9th St, New York, NY 10003"):
+    """Five Spot Jazz (East Village): Squarespace text calendar at /upcomingshows with dated
+    entries ('NOV 24 (TUE.) [MARCELLO CARDILLO QUINTET]') and recurring weekly residencies."""
+    soup = fetch_soup(url, ua=ua)
+    main = soup.find("main") or soup
+    lines = []
+    for tag in main.find_all(["h1", "h2", "h3", "h4", "p"]):
+        t = re.sub(r"\s+", " ", tag.get_text(" ", strip=True)).strip()
+        if t:
+            lines.append(t)
+
+    dated_re = re.compile(
+        r"^(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEPT?|OCT|NOV|DEC)[A-Z]*\.?\s+(\d{1,2})\s*\([^)]+\)\s*(.+)$",
+        re.I,
+    )
+    weekly_re = re.compile(
+        r"^EVERY\s+(MONDAY|TUESDAY|WEDNESDAY|THURSDAY|FRIDAY|SATURDAY|SUNDAY)\s+(.+)$",
+        re.I,
+    )
+
+    # Group lines into show blocks starting at each dated or recurring header.
+    blocks = []
+    cur = None
+    for line in lines:
+        m_dated = dated_re.match(line)
+        m_weekly = weekly_re.match(line) if not m_dated else None
+        if m_dated:
+            cur = {"kind": "dated", "month": m_dated.group(1), "day": int(m_dated.group(2)),
+                   "raw_title": m_dated.group(3), "body": []}
+            blocks.append(cur)
+        elif m_weekly:
+            cur = {"kind": "weekly", "weekday": m_weekly.group(1).lower(),
+                   "raw_title": m_weekly.group(2), "body": []}
+            blocks.append(cur)
+        elif cur is not None:
+            if line.startswith("*Filming") or line.startswith("Filming & Photography"):
+                cur = None
+            else:
+                cur["body"].append(line)
+
+    today = datetime.now(EASTERN).date()
+    horizon = today + timedelta(days=HORIZON_DAYS)
+    events = []
+
+    def _clean_title(raw):
+        t = re.sub(r"\[([^\]]+)\]", r"\1", raw)
+        t = re.sub(r"\s+", " ", t).strip(" -–—:")
+        return html.unescape(t)
+
+    for b in blocks:
+        title = _clean_title(b["raw_title"])
+        if not title:
+            continue
+        body_text = " ".join(b["body"])
+        price = "Free" if re.search(r"no\s+music\s+charge|free\s+admission|no\s+cover", body_text, re.I) else None
+        if not price:
+            pm = re.search(r"\$\d+(?:\.\d{2})?", body_text)
+            if pm:
+                price = pm.group(0)
+
+        if b["kind"] == "dated":
+            mnum = _MONTH_ABBR.get(b["month"].lower().rstrip("."))
+            if not mnum:
+                continue
+            d = _resolve_year(mnum, b["day"], today)
+            if not d:
+                continue
+            # Prefer time line before "(Doors Open: ...)"
+            time_src = ""
+            for bl in b["body"]:
+                if re.search(r"\d\s*(?:am|pm)", bl, re.I):
+                    time_src = re.split(r"\(?\s*doors\s+open", bl, flags=re.I)[0]
+                    break
+            hour, minute = _parse_12h_time(time_src, default=(20, 0))
+            dt = datetime(d.year, d.month, d.day, hour, minute, tzinfo=EASTERN).astimezone(timezone.utc)
+            events.append({
+                "name": title,
+                "date": dt.isoformat(),
+                "url": url,
+                "venue": venue,
+                "address": address,
+                "price": price,
+                "category": "music",
+            })
+        elif b["kind"] == "weekly":
+            target_wd = _WEEKDAY_IDX.get(b["weekday"])
+            if target_wd is None:
+                continue
+            # Parse optional date-specific overrides ("Nov 23: 8:00 PM") and "Starting Nov 30: 7:00 PM"
+            overrides = {}
+            starting_after = None
+            starting_time = None
+            default_time = _parse_12h_time(body_text, default=(20, 0))
+            for sm in re.finditer(
+                r"(starting\s+)?(jan|feb|mar|apr|may|jun|jul|aug|sept?|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})\s*:\s*([^|]+)",
+                body_text, re.I,
+            ):
+                mnum = _MONTH_ABBR.get(sm.group(2).lower().rstrip("."))
+                dd = _resolve_year(mnum, int(sm.group(3)), today) if mnum else None
+                if dd:
+                    tm = _parse_12h_time(sm.group(4), default=default_time)
+                    if sm.group(1):
+                        starting_after = dd
+                        starting_time = tm
+                    else:
+                        overrides[dd] = tm
+            d = today
+            while d <= horizon:
+                if d.weekday() == target_wd:
+                    if d in overrides:
+                        hour, minute = overrides[d]
+                    elif starting_after and d >= starting_after and starting_time:
+                        hour, minute = starting_time
+                    else:
+                        hour, minute = default_time
+                    dt = datetime(d.year, d.month, d.day, hour, minute, tzinfo=EASTERN).astimezone(timezone.utc)
+                    events.append({
+                        "name": title,
+                        "date": dt.isoformat(),
+                        "url": url,
+                        "venue": venue,
+                        "address": address,
+                        "price": price,
+                        "category": "music",
+                    })
+                d += timedelta(days=1)
+
+    return _dedupe_future(events)
+
+
+def _decode_js_single_quoted(s):
+    """Decode a JS single-quoted string literal into a Python string."""
+    out = []
+    i = 0
+    n = len(s)
+    while i < n:
+        ch = s[i]
+        if ch == "\\" and i + 1 < n:
+            nxt = s[i + 1]
+            if nxt == "'":
+                out.append("'")
+            elif nxt == '"':
+                out.append('\\"')
+            elif nxt in ("\\", "/", "b", "f", "n", "r", "t", "u"):
+                out.append("\\" + nxt)
+            else:
+                out.append(nxt)
+            i += 2
+        elif ch == '"':
+            out.append('\\"')
+            i += 1
+        else:
+            out.append(ch)
+            i += 1
+    return json.loads('"' + "".join(out) + '"')
+
+
+_FICTION_SKIP_RE = re.compile(
+    r"^(happy\s+thanksgiving|merry\s+christmas|happy\s+new\s+year|happy\s+holidays|"
+    r"closed|private\s+(?:event|party)|no\s+(?:jazz|music|show)|tbd|tba)$",
+    re.I,
+)
+
+
+def scrape_fiction_bk(url, ua, venue="Fiction Bar/Cafe", address="308 Hooper St, Brooklyn, NY 11211"):
+    """Fiction Bar/Cafe (Williamsburg): embeds a monthly Canva jazz calendar on /jazz-calendar.
+    Reads the Canva bootstrap JSON and aligns each band text box with its calendar day cell."""
+    _status, page_html = fetch_text(url, headers={"User-Agent": ua}, timeout=15)
+    soup = BeautifulSoup(page_html, "html.parser")
+    page_text = soup.get_text(" ", strip=True)
+    hour, minute = _parse_12h_time(
+        re.search(r"sets?\s+at\s+[^|\n]+", page_text, re.I).group(0)
+        if re.search(r"sets?\s+at\s+[^|\n]+", page_text, re.I) else "",
+        default=(21, 0),
+    )
+    price = "Free" if re.search(r"free\s+admission|no\s+cover", page_text, re.I) else None
+
+    iframe = soup.find("iframe", src=re.compile(r"canva\.com/design/", re.I))
+    if not iframe or not iframe.get("src"):
+        return []
+    _status, canva_html = fetch_text(iframe["src"], headers={"User-Agent": ua}, timeout=15)
+    m = re.search(r"window\['bootstrap'\]\s*=\s*JSON\.parse\('((?:[^'\\]|\\.)*)'\)", canva_html, re.S)
+    if not m:
+        return []
+    try:
+        boot = json.loads(_decode_js_single_quoted(m.group(1)))
+    except Exception:
+        return []
+
+    nodes = []
+    def _walk(obj):
+        if isinstance(obj, dict):
+            if "A" in obj and "B" in obj and isinstance(obj.get("a"), dict):
+                c = obj["a"].get("C")
+                if isinstance(c, dict) and isinstance(c.get("A"), list):
+                    txt = re.sub(r"\s+", " ", "".join(str(x) for x in c["A"])).strip()
+                    if txt:
+                        try:
+                            nodes.append({
+                                "y": float(obj["A"]),
+                                "x": float(obj["B"]),
+                                "w": float(obj.get("D") or 0),
+                                "h": float(obj.get("C") or 0),
+                                "text": txt,
+                            })
+                        except (TypeError, ValueError):
+                            pass
+            for v in obj.values():
+                _walk(v)
+        elif isinstance(obj, list):
+            for v in obj:
+                _walk(v)
+    _walk(boot)
+
+    today = datetime.now(EASTERN).date()
+    month_num = None
+    year_num = None
+    days = []
+    bands = []
+    for nd in nodes:
+        t = nd["text"]
+        tl = t.lower()
+        if tl in _MONTH_ABBR and len(tl) >= 3:
+            month_num = _MONTH_ABBR[tl]
+        elif re.fullmatch(r"20\d{2}", t):
+            year_num = int(t)
+        elif tl in _WEEKDAY_IDX:
+            continue
+        elif re.fullmatch(r"\d{1,2}", t) and 1 <= int(t) <= 31:
+            days.append((int(t), nd))
+        else:
+            bands.append(nd)
+
+    if not month_num or not days:
+        return []
+    if not year_num:
+        year_num = today.year
+
+    events = []
+    for b in bands:
+        if _FICTION_SKIP_RE.match(b["text"]):
+            continue
+        bcx = b["x"] + b["w"] / 2.0
+        by = b["y"]
+        best_day = None
+        best_score = 1e9
+        for dnum, dnd in days:
+            dcx = dnd["x"] + dnd["w"] / 2.0
+            dx = abs(bcx - dcx)
+            y_diff = by - dnd["y"]
+            if dx <= max(dnd["w"], b["w"], 120.0) * 0.65 and -10.0 <= y_diff <= 220.0:
+                score = dx * 2.0 + abs(y_diff)
+                if score < best_score:
+                    best_score = score
+                    best_day = dnum
+        if best_day is None:
+            continue
+        try:
+            dt = datetime(year_num, month_num, best_day, hour, minute, tzinfo=EASTERN).astimezone(timezone.utc)
+        except ValueError:
+            continue
+        events.append({
+            "name": html.unescape(b["text"]),
+            "date": dt.isoformat(),
+            "url": url,
+            "venue": venue,
+            "address": address,
+            "price": price,
+            "category": "music",
+            "description": "Live jazz at 9:00 PM followed by open jam at 10:15 PM (free admission, 2-drink minimum).",
+        })
+    return _dedupe_future(events)
+
+
+def scrape_midnight_blue(url, ua, venue="Midnight Blue", address="106 E 19th St, New York, NY 10003"):
+    """Midnight Blue (Gramercy): discovers the weekly Carrd band schedule linked from
+    midnightbluegramercy.com and parses nightly jazz sets, times, and cover fees."""
+    schedule_url = url
+    if "carrd.co" not in url.lower():
+        try:
+            home_soup = fetch_soup(url, ua=ua)
+            link = home_soup.find("a", href=re.compile(r"carrd\.co", re.I))
+            schedule_url = link["href"] if link and link.get("href") else "https://midnightblue-band-schedule.carrd.co/"
+        except Exception:
+            schedule_url = "https://midnightblue-band-schedule.carrd.co/"
+
+    soup = fetch_soup(schedule_url, ua=ua)
+    home_sec = soup.find("section", id="home-section") or soup
+    home_text = home_sec.get_text(" ", strip=True)
+
+    # Parse week range like "Nov 18 - 21" or "Nov 30 - Dec 3"
+    rm = re.search(
+        r"\b(jan|feb|mar|apr|may|jun|jul|aug|sept?|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})\s*[-–—]\s*"
+        r"(?:(jan|feb|mar|apr|may|jun|jul|aug|sept?|oct|nov|dec)[a-z]*\.?\s+)?(\d{1,2})\b",
+        home_text, re.I,
+    )
+    if not rm:
+        return []
+
+    today = datetime.now(EASTERN).date()
+    m1 = _MONTH_ABBR.get(rm.group(1).lower().rstrip("."))
+    d1 = int(rm.group(2))
+    m2 = _MONTH_ABBR.get(rm.group(3).lower().rstrip(".")) if rm.group(3) else m1
+    d2 = int(rm.group(4))
+    start_d = _resolve_year(m1, d1, today)
+    if not start_d:
+        return []
+    end_year = start_d.year + (1 if m2 < m1 else 0)
+    try:
+        end_d = date(end_year, m2, d2)
+    except ValueError:
+        return []
+    if end_d < start_d or (end_d - start_d).days > 14:
+        return []
+
+    # Map weekday index -> exact date in this week's schedule
+    wd_to_date = {}
+    cur_d = start_d
+    while cur_d <= end_d:
+        wd_to_date[cur_d.weekday()] = cur_d
+        cur_d += timedelta(days=1)
+
+    # Extract cover fees by weekday from home_text (e.g., "WEDNESDAY ... Music fee $10", "THURSDAY to SATURDAY ... Music fee $20")
+    fees = {}
+    m_wed = re.search(r"wednesday[^$]{0,60}(\$\d+)", home_text, re.I)
+    if m_wed:
+        fees[2] = m_wed.group(1)
+    m_ts = re.search(r"thursday\s*(?:to|-|–)\s*saturday[^$]{0,60}(\$\d+)", home_text, re.I)
+    if m_ts:
+        for wd in (3, 4, 5):
+            fees[wd] = m_ts.group(1)
+
+    time_range_re = re.compile(
+        r"^(?:1[0-2]|[1-9])(?::[0-5]\d)?\s*(?:am|pm)\s*[-–—]\s*(?:(?:1[0-2]|[1-9])(?::[0-5]\d)?\s*(?:am|pm)|midnight)$",
+        re.I,
+    )
+    ignore_lines = {"venmo", "tip on venmo", "arrow up", "back to home", "regular bar service"}
+
+    events = []
+    for sec in soup.find_all("section"):
+        sid = (sec.get("id") or "").lower()
+        if sid in ("home-section", "mon-tue-section", ""):
+            continue
+        sec_lines = [re.sub(r"\s+", " ", s).strip() for s in sec.stripped_strings]
+        sec_lines = [s for s in sec_lines if s]
+        if not sec_lines:
+            continue
+        # First line is the weekday heading (e.g. "Wednesday", "Thursday")
+        wd = _WEEKDAY_IDX.get(sec_lines[0].lower())
+        if wd is None or wd not in wd_to_date:
+            continue
+        ev_date = wd_to_date[wd]
+        price = fees.get(wd)
+
+        pending_times = []
+        for line in sec_lines[1:]:
+            ll = line.lower()
+            if ll in ignore_lines or ll.startswith("jazz schedule resumes"):
+                continue
+            if time_range_re.match(line):
+                pending_times.append(line)
+            elif pending_times:
+                # Band name following a block of set times
+                hour, minute = _parse_12h_time(pending_times[0], default=(19, 0))
+                dt = datetime(ev_date.year, ev_date.month, ev_date.day, hour, minute, tzinfo=EASTERN).astimezone(timezone.utc)
+                events.append({
+                    "name": html.unescape(line),
+                    "date": dt.isoformat(),
+                    "url": schedule_url,
+                    "venue": venue,
+                    "address": address,
+                    "price": price,
+                    "category": "music",
+                    "description": f"Sets: {', '.join(pending_times)}",
+                })
+                pending_times = []
+
+    return _dedupe_future(events)
+
+
+def scrape_spothopper_events(url, ua, venue=None, address=None):
+    """SpotHopper restaurant/venue events pages (Ornithology Jazz Club, Cafe Ornithology):
+    each show sits in `.events-holder section` with `<h2>`, `.event-day`, `.event-time`."""
+    soup = fetch_soup(url, ua=ua)
+    today = datetime.now(EASTERN).date()
+    events = []
+    for sec in soup.select(".events-holder section"):
+        h2 = sec.find(["h2", "h3"])
+        day_el = sec.select_one(".event-day")
+        time_el = sec.select_one(".event-time")
+        if not h2 or not day_el:
+            continue
+        title = re.sub(r"\s+", " ", h2.get_text(" ", strip=True)).strip()
+        day_txt = re.sub(r"\s+", " ", day_el.get_text(" ", strip=True)).strip()
+        m = re.search(
+            r"\b(jan|feb|mar|apr|may|jun|jul|aug|sept?|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})(?:st|nd|rd|th)?\b",
+            day_txt, re.I,
+        )
+        if not title or not m:
+            continue
+        mnum = _MONTH_ABBR.get(m.group(1).lower().rstrip("."))
+        d = _resolve_year(mnum, int(m.group(2)), today) if mnum else None
+        if not d:
+            continue
+        time_txt = time_el.get_text(" ", strip=True) if time_el else ""
+        hour, minute = _parse_12h_time(time_txt, default=(20, 0))
+        dt = datetime(d.year, d.month, d.day, hour, minute, tzinfo=EASTERN).astimezone(timezone.utc)
+        info_el = sec.select_one(".event-info-text")
+        desc = re.sub(r"\s+", " ", info_el.get_text(" · ", strip=True)).strip() if info_el else ""
+        ev = {
+            "name": html.unescape(title),
+            "date": dt.isoformat(),
+            "url": url,
+            "venue": venue,
+            "address": address,
+            "price": None,
+            "category": "music",
+        }
+        if desc:
+            ev["description"] = desc[:250]
+        events.append(ev)
+    return _dedupe_future(events)
+
+
+def scrape_bentobox_events(url, ua, venue=None, address=None, default_hour=20, default_minute=30):
+    """BentoBox events listing pages (e.g. The Rum House): `<li class="card">` with
+    `<a class="card__btn" href="/event/...">` and `<h2 class="card__heading">Nov 23 | Band</h2>`."""
+    soup = fetch_soup(url, ua=ua)
+    origin = "{0.scheme}://{0.netloc}".format(urlparse(url))
+    today = datetime.now(EASTERN).date()
+    events = []
+    for card in soup.select("li.card"):
+        a = card.select_one("a.card__btn") or card.find("a", href=True)
+        h = card.select_one(".card__heading") or card.find(["h2", "h3"])
+        if not a or not h:
+            continue
+        heading = re.sub(r"\s+", " ", h.get_text(" ", strip=True)).strip()
+        m = re.match(
+            r"^(jan|feb|mar|apr|may|jun|jul|aug|sept?|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})\s*[|–—:-]\s*(.+)$",
+            heading, re.I,
+        )
+        if not m:
+            continue
+        mnum = _MONTH_ABBR.get(m.group(1).lower().rstrip("."))
+        d = _resolve_year(mnum, int(m.group(2)), today) if mnum else None
+        title = m.group(3).strip()
+        if not d or not title:
+            continue
+        href = a.get("href") or ""
+        ev_url = f"{origin}{href}" if href.startswith("/") else (href or url)
+        dt = datetime(d.year, d.month, d.day, default_hour, default_minute, tzinfo=EASTERN).astimezone(timezone.utc)
+        events.append({
+            "name": html.unescape(title),
+            "date": dt.isoformat(),
+            "url": ev_url,
+            "venue": venue,
+            "address": address,
+            "price": None,
+            "category": "music",
+        })
+    return _dedupe_future(events)
+
+
+def scrape_eris_evolution(url, ua, venue="Eris Evolution", address="167 Graham Ave, Brooklyn, NY 11206"):
+    """Eris Evolution (Williamsburg — Mainstage & Deep Space): `<td class="event">` cells
+    with `<b>Month Day, Year</b>, Time <font>[Comedy|Music]</font> <i>Title</i>`."""
+    soup = fetch_soup(url, ua=ua)
+    origin = "{0.scheme}://{0.netloc}".format(urlparse(url))
+    events = []
+    for td in soup.select("td.event"):
+        b_tag = td.find("b")
+        i_tag = td.find("i")
+        if not b_tag or not i_tag:
+            continue
+        title = re.sub(r"\s+", " ", i_tag.get_text(" ", strip=True)).strip()
+        if not title or re.match(r"^(thanksgiving|christmas|holiday)\s+break$", title, re.I):
+            continue
+        date_txt = b_tag.get_text(" ", strip=True)
+        dm = re.search(
+            r"(jan|feb|mar|apr|may|jun|jul|aug|sept?|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(20\d{2})",
+            date_txt, re.I,
+        )
+        if not dm:
+            continue
+        mnum = _MONTH_ABBR.get(dm.group(1).lower().rstrip("."))
+        if not mnum:
+            continue
+        try:
+            d = date(int(dm.group(3)), mnum, int(dm.group(2)))
+        except ValueError:
+            continue
+        full_txt = td.get_text(" ", strip=True)
+        hour, minute = _parse_12h_time(full_txt, default=(19, 0))
+        dt = datetime(d.year, d.month, d.day, hour, minute, tzinfo=EASTERN).astimezone(timezone.utc)
+        a = td.find("a", href=True)
+        href = a["href"] if a else ""
+        ev_url = f"{origin}{href}" if href.startswith("/") else (href or url)
+        cat = "music" if "[music]" in full_txt.lower() else "comedy"
+        events.append({
+            "name": html.unescape(title),
+            "date": dt.isoformat(),
+            "url": ev_url,
+            "venue": venue,
+            "address": address,
+            "price": None,
+            "category": cat,
+        })
+    return _dedupe_future(events)
+
+
 _PARKS_OD_CATEGORY_MAP = (
     (r"kids|family|teens|tots|children", "family"),
     (r"dance", "dance"),
@@ -12661,6 +13219,40 @@ DIRECT_CALENDARS = [
      "default_category": "music", "kwargs": {}},
     {"name": "Film at Lincoln Center (own calendar)", "url": "https://www.filmlinc.org/now-playing/", "ua": UA_CHROME, "scraper": scrape_html_cards,
      "default_category": "film", "kwargs": {"link_re": "^/films/", "venue": "Film at Lincoln Center", "address": "165 W 65th St, New York, NY 10023"}},
+    {"name": "Barbès (own calendar)", "url": "https://www.viewcy.com/api/v1/schools/barbes/courses", "ua": UA_CHROME, "scraper": scrape_viewcy,
+     "default_category": "music", "kwargs": {"venue": "Barbès", "address": "376 9th St, Brooklyn, NY 11215", "category": "music"}},
+    {"name": "Close Up (own calendar)", "url": "https://www.viewcy.com/api/v1/schools/closeup/courses", "ua": UA_CHROME, "scraper": scrape_viewcy,
+     "default_category": "music", "kwargs": {"venue": "Close Up", "address": "154 Orchard St, New York, NY 10002", "category": "music"}},
+    {"name": "Cellar Dog (own calendar)", "url": "https://www.cellardog.net/calendar-link", "ua": UA_CHROME, "scraper": scrape_squarespace_calendar,
+     "default_category": "music", "kwargs": {"venue": "Cellar Dog", "address": "75 Christopher St, New York, NY 10014"}},
+    {"name": "Winnie's Jazz Bar (own calendar)", "url": "https://winnies-jazz.turntabletickets.com/", "ua": UA_CHROME, "scraper": scrape_turntable,
+     "default_category": "music", "kwargs": {"venue": "Winnie's Jazz Bar", "address": "63 W 38th St, New York, NY 10018"}},
+    {"name": "Dizzy's Club (own calendar)", "url": "https://jazz.org/dizzys/", "ua": UA_CURL, "scraper": scrape_jsonld,
+     "default_category": "music", "kwargs": {"venue": "Dizzy's Club", "address": "10 Columbus Circle, New York, NY 10019"}},
+    {"name": "Five Spot Jazz (own calendar)", "url": "https://www.fivespotjazz.com/upcomingshows", "ua": UA_CHROME, "scraper": scrape_five_spot,
+     "default_category": "music", "kwargs": {"venue": "Five Spot Jazz", "address": "231 E 9th St, New York, NY 10003"}},
+    {"name": "Fiction Bar/Cafe (own calendar)", "url": "https://fictionbk.com/jazz-calendar", "ua": UA_CHROME, "scraper": scrape_fiction_bk,
+     "default_category": "music", "kwargs": {"venue": "Fiction Bar/Cafe", "address": "308 Hooper St, Brooklyn, NY 11211"}},
+    {"name": "Midnight Blue (own calendar)", "url": "https://www.midnightbluegramercy.com/", "ua": UA_CHROME, "scraper": scrape_midnight_blue,
+     "default_category": "music", "kwargs": {"venue": "Midnight Blue", "address": "106 E 19th St, New York, NY 10003"}},
+    {"name": "Roxy Bar (own calendar)", "url": "https://www.roxybarnyc.com/events/", "ua": UA_CHROME, "scraper": scrape_html_cards,
+     "default_category": "music", "kwargs": {"link_re": r"/events/[^/]+", "venue": "Roxy Bar", "address": "2 6th Ave, New York, NY 10013"}},
+    {"name": "Arthur's Tavern (own calendar)", "url": "https://arthurstavern.nyc/events/", "ua": UA_CHROME, "scraper": scrape_html_cards,
+     "default_category": "music", "kwargs": {"link_re": r"/events/[^/]+/", "venue": "Arthur's Tavern", "address": "57 Grove St, New York, NY 10014"}},
+    {"name": "Bar Bayeux (own calendar)", "url": "https://www.barbayeux.com/jazz", "ua": UA_CHROME, "scraper": scrape_squarespace_calendar,
+     "default_category": "music", "kwargs": {"venue": "Bar Bayeux", "address": "1066 Nostrand Ave, Brooklyn, NY 11225"}},
+    {"name": "The Jazz Gallery (own calendar)", "url": "https://jazzgallery.org/calendar", "ua": UA_CHROME, "scraper": scrape_squarespace_calendar,
+     "default_category": "music", "kwargs": {"venue": "The Jazz Gallery", "address": "1158 Broadway, New York, NY 10001"}},
+    {"name": "The Pocket Jazz Club (own calendar)", "url": "https://thepocketnyc.com/calendar/list", "ua": UA_CHROME, "scraper": scrape_html_cards,
+     "default_category": "music", "kwargs": {"link_re": r"/event/[^/]+/?$", "venue": "The Pocket Jazz Club", "address": "130 W 46th St, New York, NY 10036"}},
+    {"name": "Ornithology Jazz Club (own calendar)", "url": "https://ornithologyjazzclub.com/brooklyn-bushwick-williamsburg-ornithology-jazz-club-events", "ua": UA_CHROME, "scraper": scrape_spothopper_events,
+     "default_category": "music", "kwargs": {"venue": "Ornithology Jazz Club", "address": "6 Suydam St, Brooklyn, NY 11221"}},
+    {"name": "Cafe Ornithology (own calendar)", "url": "https://cafeornithology.com/brooklyn-bushwick-williamsburg-cafe-ornithology-events", "ua": UA_CHROME, "scraper": scrape_spothopper_events,
+     "default_category": "music", "kwargs": {"venue": "Cafe Ornithology", "address": "1037 Broadway, Brooklyn, NY 11221"}},
+    {"name": "The Rum House (own calendar)", "url": "https://www.therumhousenyc.com/events/", "ua": UA_CHROME, "scraper": scrape_bentobox_events,
+     "default_category": "music", "kwargs": {"venue": "The Rum House", "address": "228 W 47th St, New York, NY 10036"}},
+    {"name": "Eris Evolution (own calendar)", "url": "https://www.erisevolution.com/events/", "ua": UA_CHROME, "scraper": scrape_eris_evolution,
+     "default_category": "comedy", "kwargs": {"venue": "Eris Evolution", "address": "167 Graham Ave, Brooklyn, NY 11206"}},
 ]
 _ALL_VENUES += DIRECT_CALENDARS
 _ALL_VENUES += [
