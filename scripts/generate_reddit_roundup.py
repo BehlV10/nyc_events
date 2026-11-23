@@ -8,7 +8,7 @@ self-promotion rules before posting.
 
 Usage:
     python scripts/generate_reddit_roundup.py                    # upcoming Fri-Sun, by section
-    python scripts/generate_reddit_roundup.py --weekday          # Mon-Fri evenings, top picks per day
+    python scripts/generate_reddit_roundup.py --weekday          # Mon-Thu evenings, top picks per day
     python scripts/generate_reddit_roundup.py --borough brooklyn # a borough-only post (either mode)
     python scripts/generate_reddit_roundup.py --per-section 8
 
@@ -50,9 +50,9 @@ def weekend_dates(now):
 
 
 def weekday_dates(now):
-    """Monday to Friday of this week; the coming week once it's the weekend."""
-    monday = (now + timedelta(days=(7 - now.weekday()) % 7 if now.weekday() >= 5 else -now.weekday())).date()
-    return [monday + timedelta(days=i) for i in range(5)]
+    """Monday to Thursday of this week; from Friday (the weekend post's turn), next week's."""
+    monday = (now + timedelta(days=7 - now.weekday() if now.weekday() >= 4 else -now.weekday())).date()
+    return [monday + timedelta(days=i) for i in range(4)]
 
 
 NEWS_PATH = os.path.join(ROOT, "roundup_news.json")
@@ -192,7 +192,7 @@ def build_post(dated, per_section=6, now=None, mode="weekend", borough=None, per
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--per-section", type=int, default=6)
-    ap.add_argument("--weekday", action="store_true", help="Mon-Fri evenings, top picks per day")
+    ap.add_argument("--weekday", action="store_true", help="Mon-Thu evenings, top picks per day")
     ap.add_argument("--per-day", type=int, default=5)
     ap.add_argument("--borough", choices=["manhattan", "brooklyn", "queens", "bronx", "staten_island"])
     ap.add_argument("--events", default=os.path.join(ROOT, "events.json"))
