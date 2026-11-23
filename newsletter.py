@@ -7,7 +7,8 @@ hosted copy of the same form.
 """
 
 HUBSPOT_PORTAL_ID = "21877722"
-HUBSPOT_FORM_ID = "65446c3d-95c0-4913-9394-b90c4af4a6af"
+HUBSPOT_FORM_ID = "65446c3d-95c0-4913-9394-b90c4af4a6af"        # dark-styled (the default)
+HUBSPOT_FORM_ID_LIGHT = "7e9b4f83-918f-44c9-88ff-88590fa16aea"  # same form, light-styled copy
 HUBSPOT_REGION = "na1"
 HOSTED_FORM_URL = "https://d0wyi.share.hsforms.com/2ZURsPZXASROTlLkMSvSmrw"
 EMBED_SCRIPT_URL = f"https://js.hsforms.net/forms/embed/{HUBSPOT_PORTAL_ID}.js"
@@ -59,13 +60,14 @@ PAGE_CSS = """
                  font-size:14px; transition:transform .15s ease, border-color .15s ease; }
   .nl-perks li:hover { transform:translateY(-2px) rotate(-1deg); border-color:var(--accent); }
   .nl-perks .ic { display:block; font-size:26px; margin-bottom:6px; }
-  .nl-card { background:#fff; color:#0c0e14; border-radius:20px; padding:22px 20px 10px; text-align:left;
+  .nl-card { background:var(--card); color:var(--fg); border-radius:20px; padding:22px 20px 10px; text-align:left;
              box-shadow:0 18px 50px rgba(0,0,0,.35); border:3px solid var(--accent); }
   .nl-card h2 { margin:0 0 4px; font-size:20px; text-align:center; }
-  .nl-card .sub { margin:0 0 10px; font-size:13px; color:#5b6375; text-align:center; }
+  .nl-card .sub { margin:0 0 10px; font-size:13px; color:var(--muted); text-align:center; }
   .nl-fallback { text-align:center; font-size:14px; padding:10px 0 14px; }
-  .nl-fallback a { color:#2f6fe0; font-weight:700; }
+  .nl-fallback a { color:var(--accent); font-weight:700; }
   .nl-fine { color:var(--muted); font-size:12px; margin-top:16px; }
+  [data-theme="light"] .nl-card { box-shadow:0 18px 50px rgba(15,23,42,.12); }
 """
 
 
@@ -86,6 +88,13 @@ def newsletter_page_main():
     <h2>Join the list 💌</h2>
     <div class="hs-form-frame" data-region="{HUBSPOT_REGION}" data-form-id="{HUBSPOT_FORM_ID}"
          data-portal-id="{HUBSPOT_PORTAL_ID}"></div>
+    <script>
+      // HubSpot styles each form in HubSpot itself, so light mode embeds the light-styled copy.
+      if (document.documentElement.getAttribute('data-theme') === 'light')
+        document.querySelector('.hs-form-frame').setAttribute('data-form-id', '{HUBSPOT_FORM_ID_LIGHT}');
+      // The form is drawn once; after a light/dark switch, reload to draw the matching one.
+      document.addEventListener('hub-theme-change', function () {{ location.reload(); }});
+    </script>
     <p class="nl-fallback" id="nl-fallback" hidden>The form didn't load.
       <a href="{HOSTED_FORM_URL}" rel="noopener">Sign up here instead →</a></p>
     <noscript><p class="nl-fallback"><a href="{HOSTED_FORM_URL}" rel="noopener">Sign up here →</a></p></noscript>
