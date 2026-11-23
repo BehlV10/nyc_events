@@ -25,7 +25,9 @@ NOW = datetime(2030, 11, 11, 9, 0, tzinfo=EASTERN)
 
 class DateTests(unittest.TestCase):
     def test_weekday_dates(self):
-        self.assertEqual(R.weekday_dates(NOW), [MON + timedelta(days=i) for i in range(5)])
+        self.assertEqual(R.weekday_dates(NOW), [MON + timedelta(days=i) for i in range(4)])  # Mon-Thu
+        fri = datetime.combine(MON + timedelta(days=4), datetime.min.time())
+        self.assertEqual(R.weekday_dates(fri)[0], MON + timedelta(days=7))  # Friday looks ahead to next week
         sat = datetime(2030, 11, 16, 12, tzinfo=EASTERN)
         self.assertEqual(R.weekday_dates(sat)[0], date(2030, 11, 18))  # the weekend looks ahead to next week
         wed = datetime(2030, 11, 13, 12, tzinfo=EASTERN)
