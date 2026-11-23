@@ -8,7 +8,9 @@ hosted copy of the same form.
 
 HUBSPOT_PORTAL_ID = "21877722"
 HUBSPOT_FORM_ID = "65446c3d-95c0-4913-9394-b90c4af4a6af"        # dark-styled (the default)
-HUBSPOT_FORM_ID_LIGHT = "7e9b4f83-918f-44c9-88ff-88590fa16aea"  # same form, light-styled copy
+# Keep the two forms identical apart from styling (fields, Weekday/Weekend subscription checkboxes, automation):
+# edit the dark one, then re-clone it and restyle it light.
+HUBSPOT_FORM_ID_LIGHT = "b5b02fc1-ae9c-4942-a0fd-daf2d7ec7c4b"  # light-styled clone (same fields, subscriptions, automation)
 HUBSPOT_REGION = "na1"
 HOSTED_FORM_URL = "https://d0wyi.share.hsforms.com/2ZURsPZXASROTlLkMSvSmrw"
 EMBED_SCRIPT_URL = f"https://js.hsforms.net/forms/embed/{HUBSPOT_PORTAL_ID}.js"
