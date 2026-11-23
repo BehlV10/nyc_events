@@ -1,0 +1,119 @@
+{
+  "sources": [
+    {
+      "name": "UCB Theatre (own calendar)",
+      "venue": "Upright Citizens Brigade (UCB)",
+      "url": "https://ucbcomedy.com/shows/",
+      "scraper": "html_cards",
+      "kwargs": {
+        "venue": "UCB Theatre",
+        "address": "555 E 4th St, New York, NY 10009"
+      },
+      "default_category": "comedy",
+      "added": "2026-11-23"
+    },
+    {
+      "name": "Cafe Erzulie (own calendar)",
+      "venue": "Cafe Erzulie",
+      "url": "https://www.cafeerzulie.com/events",
+      "scraper": "squarespace",
+      "kwargs": {
+        "venue": "Cafe Erzulie",
+        "address": "894 Broadway, Brooklyn, NY 11206"
+      },
+      "default_category": "music",
+      "added": "2026-11-23",
+      "drop_re": "(?i)^(?:closed|thanksgiving|christmas(?: eve| day)?|new year'?s (?:eve|day)|holiday hours)$"
+    },
+    {
+      "name": "Market Hotel (own calendar)",
+      "venue": "Market Hotel",
+      "url": "https://www.markethotel.org/calendar",
+      "scraper": "venuepilot",
+      "default_category": "music",
+      "added": "2026-11-23",
+      "venue_name": "Market Hotel"
+    },
+    {
+      "name": "Oceana Theater (own calendar)",
+      "venue": "Oceana Theater",
+      "url": "https://oceanatheater.com/events/",
+      "scraper": "html_cards",
+      "kwargs": {
+        "venue": "Oceana Theater",
+        "address": "1029 Brighton Beach Ave, Brooklyn, NY 11235"
+      },
+      "default_category": "music",
+      "added": "2026-11-23"
+    }
+  ],
+  "pending": [
+    {
+      "name": "Palladium Times Square (own calendar)",
+      "venue": "Palladium Times Square",
+      "url": "https://www.palladiumtimessquare.com/event_cat/upcoming-events/",
+      "scraper": "html_cards",
+      "kwargs": {
+        "venue": "Palladium Times Square"
+      },
+      "default_category": null,
+      "from_website": "https://palladiumtimessquare.com/",
+      "website_from": "guessed from the name, checked against its home page",
+      "added": "2026-11-23",
+      "check": "30 upcoming, 4 match aggregator listings, 26 not on aggregators, 0 with descriptions, 0 with prices",
+      "note": "html_cards misreads it: titles come out as 'Palladium Times Square'; needs a hand-written scraper"
+    },
+    {
+      "name": "Hostos Center (own calendar)",
+      "venue": "450 Grand Concourse, The Bronx, NY, United States, New York 10451",
+      "url": "https://www.hostoscenter.org/events",
+      "scraper": "html_cards",
+      "kwargs": {
+        "venue": "450 Grand Concourse, The Bronx, NY, United States, New York 10451"
+      },
+      "default_category": null,
+      "from_website": "https://hostoscenter.org/",
+      "website_from": "linked from its listings",
+      "added": "2026-11-23",
+      "check": "5 upcoming, 3 match aggregator listings, 2 not on aggregators, 0 with descriptions, 1 with prices",
+      "note": "Hostos Center: html_cards takes the description as the title; needs a hand-written scraper"
+    },
+    {
+      "name": "BLEND LOUNGE (own calendar)",
+      "venue": "BLEND LOUNGE",
+      "url": "https://blendloungeny.com/event/",
+      "scraper": "html_cards",
+      "kwargs": {
+        "venue": "BLEND LOUNGE"
+      },
+      "default_category": null,
+      "from_website": "https://blendloungeny.com/",
+      "website_from": "guessed from the name, checked against its home page",
+      "added": "2026-11-23",
+      "check": "10 upcoming, 4 match aggregator listings, 6 not on aggregators, 0 with descriptions, 0 with prices",
+      "note": "weekly club-night promos only"
+    }
+  ],
+  "excluded": [
+    {
+      "url": "https://www.metlifestadium.com/events",
+      "from_website": "https://www.metlifestadium.com/",
+      "reason": "New Jersey"
+    },
+    {
+      "url": "https://www.theklein.org/buy-tickets/upcoming-events/",
+      "from_website": "https://www.theklein.org/",
+      "reason": "Bridgeport, CT"
+    },
+    {
+      "url": "https://arlohotels.com/wp-json/tribe/events/v1/events",
+      "from_website": "https://arlohotels.com/",
+      "reason": "hotel chain's promos, every location"
+    },
+    {
+      "url": "https://www.damballa.nyc/events-builder",
+      "from_website": "https://www.damballa.nyc/",
+      "reason": "same event list as Cafe Erzulie"
+    }
+  ]
+}
