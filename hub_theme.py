@@ -56,6 +56,8 @@ BASE_CSS = """
   .hub-theme-toggle .sun { display:none; }
   [data-theme="dark"] .hub-theme-toggle .sun { display:inline; }
   [data-theme="dark"] .hub-theme-toggle .moon { display:none; }
+  /* Newsletter box button: dark text is unreadable on the light palette's deeper blue */
+  [data-theme="light"] .nl-signup-btn { color:#ffffff !important; }
 """
 
 # Per-style overrides for the mode each styled guide wasn't designed in. Filled in below.
