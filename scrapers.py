@@ -13155,20 +13155,6 @@ DEAL_LINKS = [
     ("NYC Culture Pass (Free museums for NY library cardholders)", "https://www.culturepass.nyc/"),
 ]
 
-# Clubs and bars that are actually free to get into on at least some nights, checked against their
-# own listings (2026-11-09 audit). (name, url, what's free, area). Keep the "what's free" honest:
-# ticketed clubs with no free nights (Nebula, Superior Ingredients) don't belong here.
-GUESTLIST_LINKS = [
-    ("Bossa Nova Civic Club", "https://www.instagram.com/bossanovacivicclub/", "Free before 11 PM most nights", "Bushwick"),
-    ("Jupiter Disco", "https://www.jupiterdisco.com/", "No cover most nights", "Bushwick"),
-    ("The DL NYC", "https://thedl-nyc.com/", "Free RSVP on weekend nights", "Lower East Side"),
-    ("230 Fifth Rooftop", "https://www.230-fifth.com/", "No cover (igloos and tables are paid)", "Flatiron"),
-    ("Somewhere Nowhere NYC", "https://somewherenowherenyc.com/", "Some free RSVP nights; most are ticketed", "Chelsea"),
-    ("Harbor NYC Rooftop", "https://harbornewyorkcity.com/", "Free early RSVP on some nights", "Hell's Kitchen"),
-    ("Eventbrite NYC Guestlists", "https://www.eventbrite.com/d/ny--new-york/free-guestlist/", "Search free guestlist events", "Citywide"),
-]
-
-
 # --- Cache & Scraper Aggregator ---
 _last_known_good = {}
 _cache = {"ts": 0, "data": None}

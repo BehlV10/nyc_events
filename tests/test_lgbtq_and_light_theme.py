@@ -137,11 +137,12 @@ class FreeTiersOnThePage(unittest.TestCase):
         self.assertNotIn('data-free-catch', self.html)
         self.assertIn("params.set('free', '1')", self.html)
 
-    def test_deals_sidebar_has_only_vetted_clubs(self):
+    def test_deals_sidebar_is_lotteries_and_discounts_only(self):
         deals = self.html.split("<h3>Deals &amp; lotteries</h3>", 1)[1].split("</div>\n        </div>", 1)[0]
-        for gone in ("slatenyc.com", "nebulanewyork.com", "si-bk.com", "ferry.nyc", "Dueling Pianos"):
+        for gone in ("slatenyc.com", "nebulanewyork.com", "si-bk.com", "ferry.nyc", "Dueling Pianos",
+                     "Free club entry", "Bossa Nova Civic Club"):
             self.assertNotIn(gone, deals)
-        self.assertIn("Bossa Nova Civic Club", deals)
+        self.assertIn("Discounts &amp; free passes", deals)
         self.assertNotIn("ferry.nyc", self.html)
 
 

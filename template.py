@@ -17,7 +17,6 @@ from scrapers import (
     CATEGORY_BUCKETS,
     CATEGORY_STYLES,
     DEAL_LINKS,
-    GUESTLIST_LINKS,
     STATIC_LINKS,
     category_bucket,
     guess_category,
@@ -3227,11 +3226,11 @@ def render_page(results, split_deferred=False, context_out=None):
         deferred_tag = f'<template id="deferred-days">{deferred_html}</template>'
 
     useful_sidebar = ""
-    if STATIC_LINKS or DEAL_LINKS or GUESTLIST_LINKS:
+    if STATIC_LINKS or DEAL_LINKS:
         deals_block = ""
         # LuckySeat also sells dueling-piano brunches; only the theater lotteries belong here.
         lucky_shows = [s for s in fetch_luckyseat_nyc() if not _LUCKYSEAT_NOT_LOTTERY_RE.search(s.get("name") or "")]
-        if DEAL_LINKS or lucky_shows or GUESTLIST_LINKS:
+        if DEAL_LINKS or lucky_shows:
             lucky_html = ""
             if lucky_shows:
                 def _lucky_li(s):
@@ -3249,18 +3248,6 @@ def render_page(results, split_deferred=False, context_out=None):
             <div class="deals-sub-head"><a href="https://www.luckyseat.com/" target="_blank" rel="noopener">Ticket lotteries — LuckySeat (not free)</a></div>
             <ul class="deals-list">{lucky_items}</ul>
           </div>'''
-            gl_items = "".join(
-                f'<li><a href="{escape(u)}" target="_blank" rel="noopener">'
-                f'<span class="deal-name">{escape(n)}</span>'
-                f'<span class="deal-meta">{escape(m)} · {escape(loc)}</span>'
-                f'</a></li>'
-                for n, u, m, loc in GUESTLIST_LINKS
-            )
-            guestlist_deals_html = f'''
-          <div class="deals-sub">
-            <div class="deals-sub-head">🎟️ Free club entry &amp; guestlists</div>
-            <ul class="deals-list">{gl_items}</ul>
-          </div>''' if GUESTLIST_LINKS else ""
             others = [(n, u) for n, u in DEAL_LINKS if not (lucky_shows and "luckyseat" in u.lower())]
             other_deals_html = ""
             if others:
@@ -3276,7 +3263,6 @@ def render_page(results, split_deferred=False, context_out=None):
             deals_block = f'''
         <div class="useful-inner">
           <h3>Deals &amp; lotteries</h3>
-          {guestlist_deals_html}
           {lucky_html}
           {other_deals_html}
         </div>'''
