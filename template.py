@@ -10,7 +10,7 @@ from datetime import date, datetime, timedelta, timezone
 from functools import lru_cache
 import html
 from html import escape, unescape
-from urllib.parse import quote, quote_plus, urlparse
+from urllib.parse import quote, urlparse
 
 from scrapers import (
     EASTERN,
@@ -1230,82 +1230,6 @@ def _normalize_title_head(title, venue=None):
     return t
 
 
-def _clean_ticket_query(title):
-    if not title:
-        return ""
-    q = title
-    q = re.sub(r"^(?:broadway in nyc|presents|live nation presents|bowery presents):\s*", "", q, flags=re.IGNORECASE)
-    q = re.sub(r"^(?:nba\s+|mlb\s+|nhl\s+|nfl\s+|wnba\s+)?(?:preseason|rescheduled|postponed):\s*", "", q, flags=re.IGNORECASE)
-    q = re.sub(r"\s*[\(\[](?:18\+|21\+|all ages|sold out|matinee|late show|early show|touring|preseason)[^\)\]]*[\)\]]", "", q, flags=re.IGNORECASE)
-    if ":" in q:
-        head, _ = q.split(":", 1)
-        if len(head.strip()) >= 3 and not any(gen in head.lower() for gen in ["tour", "special", "an evening", "night", "live"]):
-            q = head.strip()
-    for q_sep in [" “", " \"", " - ", " – ", " — "]:
-        if q_sep in q:
-            head, _ = q.split(q_sep, 1)
-            if len(head.strip()) >= 4:
-                q = head.strip()
-                break
-    q = re.sub(r"\s*-\s*New York\b.*", "", q, flags=re.IGNORECASE)
-    q = re.sub(r"[\"“”]", "", q)
-    q = re.sub(r"\s+", " ", q).strip()
-    return q
-
-
-_MAJOR_SELLER_URL_RE = re.compile(
-    r"(?:ticketmaster|livenation|ticketweb|seatgeek|axs|telecharge)\.com",
-    re.I,
-)
-
-
-def _is_commercial_ticketed(e):
-    p = (e.get("price") or "").lower()
-    if "free" in p or p in ("$0", "0"):
-        return False
-    source = (e.get("_source_venue") or "").lower()
-    venue = (e.get("venue") or "").lower()
-    name = (e.get("name") or "").lower()
-    if any(ex in source or ex in venue for ex in EXCLUDE_VENUES_OR_SOURCES):
-        return False
-    if "fever" in source or "feverup.com" in (e.get("url") or "").lower():
-        return False
-    if "museum tour" in name or "walking tour" in name or "historical tour" in name:
-        return False
-    urls = [e.get("url") or "", e.get("ticket_url") or ""]
-    sources = [source]
-    for a in e.get("_alt_sources") or []:
-        urls.append(a.get("url") or "")
-        sources.append((a.get("source") or a.get("venue") or "").lower())
-    if any(_MAJOR_SELLER_URL_RE.search(u) for u in urls if u):
-        return True
-    if any(any(k in s for k in ("ticketmaster", "seatgeek", "axs", "telecharge")) for s in sources if s):
-        return True
-    return False
-
-
-def _build_compare_links(e, raw_title):
-    if not _is_commercial_ticketed(e):
-        return ""
-    q = _clean_ticket_query(raw_title)
-    if not q or len(q) < 3:
-        return ""
-    encoded_q = quote_plus(q)
-    primary_url = (e.get("url") or "").lower()
-    alts = e.get("_alt_sources") or []
-    has_seatgeek = "seatgeek.com" in primary_url or any("seatgeek.com" in (a.get("url") or "").lower() for a in alts)
-    links = []
-    if not has_seatgeek:
-        sg_url = f"https://seatgeek.com/search?search={encoded_q}"
-        links.append(f'<a href="{escape(sg_url)}" target="_blank" rel="noopener">SeatGeek</a>')
-    sh_url = f"https://www.stubhub.com/search?q={encoded_q}"
-    links.append(f'<a href="{escape(sh_url)}" target="_blank" rel="noopener">StubHub</a>')
-    tp_url = f"https://www.tickpick.com/search/?q={encoded_q}"
-    links.append(f'<a href="{escape(tp_url)}" target="_blank" rel="noopener">TickPick</a>')
-    label = "compare prices" if e.get("price") else "tickets"
-    return f'<span class="compare-tickets">{label}: {" · ".join(links)}</span>'
-
-
 def _url_priority(url, source=None):
     """Calculate priority score for selecting primary event link.
 
@@ -1664,13 +1588,15 @@ def _price_rank(ev):
     return 0 if _GUIDE_LINK_RE.search(ev.get("url") or "") else 1
 
 
-def _prefer_ticketmaster(e):
-    """Make the same show's Ticketmaster / Live Nation / TicketWeb page the card's main link when
-    the card points at a listing guide or resale page (_GUIDE_LINK_RE); that page moves to "also on".
+def _prefer_primary_link(e):
+    """Make the event's best real source the card's main link when the card points at a listing
+    guide or resale page (_GUIDE_LINK_RE): the venue's own page first, then Ticketmaster / TicketWeb,
+    Eventbrite, etc. (_url_priority). The guide page moves to the front of _alt_sources.
 
-    Only when the Ticketmaster listing names the same venue (a shared distinctive word) and a
-    related title: merges sometimes pair a club with its sister room's TicketWeb show (Smalls /
-    Mezzrow), or a book club's "A Christmas Carol" with a theater's. Returns True on a swap."""
+    Only when the other listing names the same venue (a shared distinctive word) and a related
+    title: merges sometimes pair a club with its sister room's show (Smalls / Mezzrow), or a book
+    club's "A Christmas Carol" with a theater's. Listings with no venue/name of their own are
+    another link from the same listing, so they qualify. Returns True on a swap."""
     url = e.get("url") or ""
     if not url or not _GUIDE_LINK_RE.search(url):
         return False
@@ -1678,21 +1604,32 @@ def _prefer_ticketmaster(e):
     if not venue_words:
         return False
     alts = e.get("_alt_sources") or []
+    best, best_score = None, 1
     for a in alts:
-        if not _TM_LINK_RE.search(a.get("url") or ""):
+        a_url = a.get("url") or ""
+        if not a_url or _GUIDE_LINK_RE.search(a_url) or "allevents." in a_url.lower() or _is_resale_link(a):
             continue
-        if not (venue_words & _plain_venue_words(a.get("event_venue"))) or _titles_unrelated(e.get("name"), a.get("name")):
+        if a.get("event_venue") and not (venue_words & _plain_venue_words(a.get("event_venue"))):
             continue
-        src = e.get("_source_venue") or e.get("source") or "source"
-        rest = [x for x in alts if x is not a and x.get("url") != url]
-        rest.insert(0, {"venue": _source_display_label(src, url), "source": src, "url": url, "price": e.get("price"),
-                        "name": e.get("name"), "event_venue": e.get("venue")})
-        e["url"] = a["url"]
-        e["_alt_sources"] = rest
-        if not e.get("price") and a.get("price"):
-            e["price"] = a["price"]
-        return True
-    return False
+        if _titles_unrelated(e.get("name"), a.get("name")):
+            continue
+        score = _url_priority(a_url, a.get("source"))
+        if score > best_score:
+            best, best_score = a, score
+    if best is None:
+        return False
+    src = e.get("_source_venue") or e.get("source") or "source"
+    rest = [x for x in alts if x is not best and x.get("url") != url]
+    rest.insert(0, {"venue": _source_display_label(src, url), "source": src, "url": url, "price": e.get("price"),
+                    "name": e.get("name"), "event_venue": e.get("venue")})
+    e["url"] = best["url"]
+    e["_alt_sources"] = rest
+    if not e.get("price") and best.get("price"):
+        e["price"] = best["price"]
+    return True
+
+
+_prefer_ticketmaster = _prefer_primary_link
 
 
 def _titles_unrelated(t1, t2):
@@ -2467,7 +2404,7 @@ def _merge_duplicates(events, word_freq=None):
             if any(_RSVP_HOST_RE.search(u) for u in urls) and any(_TICKET_SELLER_RE.search(u) for u in urls):
                 ev["price"] = None
     for ev in out:
-        _prefer_ticketmaster(ev)
+        _prefer_primary_link(ev)
         ev.pop("_price_rank", None)
     # One start time per card: "date" (labels, calendar links, .ics, schedule keys, guide pages)
     # always follows _time (sort order, data-epoch), whichever listing's time won above.
@@ -3007,10 +2944,11 @@ def render_page(results, split_deferred=False, context_out=None):
         recur_flag = "weekly" if recurring else "once"
         is_hourly = len(e.get("_tour_times") or []) > 1
         recur_badge = '<span class="recur">↻ hourly</span>' if is_hourly else ('<span class="recur">↻ weekly</span>' if recurring else "")
-        alt_html = also_listed_html = ""
-        # One link per provider label: the same listing reached through several topic feeds
-        # (Eventbrite run-club / 5K / outdoor searches) only needs to be offered once.
-        alts, other_titles, seen_alt_urls, seen_alt_labels = [], [], {_clean_event_url(e.get("url")) or e.get("url")}, set()
+        also_listed_html = ""
+        # Other listings of the same event aren't linked (one link per card), except one merged
+        # under a different title: maybe a different event (or a tour name vs the band), so its
+        # title is shown and it's never hidden.
+        other_titles, seen_alt_urls = [], {_clean_event_url(e.get("url")) or e.get("url")}
         for a in e.get("_alt_sources") or []:
             a_url = a.get("url")
             a_key = _clean_event_url(a_url) or a_url
@@ -3019,29 +2957,11 @@ def render_page(results, split_deferred=False, context_out=None):
             if "allevents." in a_url.lower() or str(a.get("venue") or "").lower().startswith("allevents") or _is_resale_link(a):
                 continue
             if _titles_unrelated(raw_title, a.get("name")):
-                # Merged as the same time and place but titled differently: maybe a different event
-                # (or a tour name vs the band). Show its title so it's never hidden.
                 seen_alt_urls.add(a_key)
                 other_titles.append(f'<a href="{escape(a_url)}" target="_blank" rel="noopener">{escape(a["name"])}</a>'
                                     f' <span class="also-src">({escape(a.get("venue") or "source")})</span>')
-                continue
-            label = (a.get("venue") or "").strip().lower()
-            if label in seen_alt_labels:
-                continue
-            seen_alt_urls.add(a_key)
-            seen_alt_labels.add(label)
-            alts.append(a)
-        if alts:
-            alt_links = " · ".join(
-                f'<a href="{escape(a["url"])}" target="_blank" rel="noopener">{escape(a["venue"])}</a>'
-                for a in alts
-            )
-            if alt_links:
-                alt_html = f'<span class="alt-sources">also on {alt_links}</span>'
         if other_titles:
             also_listed_html = f'<span class="also-listed">Also listed: {" · ".join(other_titles)}</span>'
-
-        compare_html = _build_compare_links(e, raw_title)
 
         presenter = e.get("_presenter") or ""
         if presenter and _is_aggregator_source(presenter):
@@ -3052,14 +2972,11 @@ def render_page(results, split_deferred=False, context_out=None):
             if s_clean not in v_clean and v_clean not in s_clean:
                 presenter = source
 
-        presenter_html = f' <span class="presenter-tag" title="Presented by {escape(presenter)}">presented by {escape(presenter)}</span>' if presenter else ""
         community_badge = ' <span class="badge-community" title="Community submitted event">👤 Community</span>' if e.get("_is_community") else ""
 
         if venue:
             maps_url = _maps_link(venue, city)
-            venue_html = f'<a class="venue-link" href="{escape(maps_url)}" target="_blank" rel="noopener">{escape(venue)}</a>{geo_btn}{presenter_html}{community_badge}{subarea_tag}'
-        elif presenter_html:
-            venue_html = f'{presenter_html}{community_badge}{subarea_tag}'
+            venue_html = f'<a class="venue-link" href="{escape(maps_url)}" target="_blank" rel="noopener">{escape(venue)}</a>{geo_btn}{community_badge}{subarea_tag}'
         else:
             venue_html = f'{community_badge}{subarea_tag}'.strip()
 
@@ -3093,11 +3010,9 @@ def render_page(results, split_deferred=False, context_out=None):
         else:
             time_attr = ' data-time-mins="-1"'
         # "also on" carries its own " · " so hiding it on phones takes the dot with it
-        extra_html = f'<span class="also-on"> · {alt_html}</span>' if alt_html else ""
-        if also_listed_html:
-            extra_html += also_listed_html if alt_html else f" · {also_listed_html}"
-        if compare_html:
-            extra_html += f" · {compare_html}"
+        # One link per card: other listings of the same event (guides, second sellers) aren't shown.
+        # "Also listed" stays: a differently titled merge might be a separate event.
+        extra_html = f" · {also_listed_html}" if also_listed_html else ""
         pres_attr = f' data-presenter="{escape(presenter)}"' if presenter else ''
         ev_id = _event_stable_id(e)
         hl = _get_event_highlight(e, highlights)
@@ -3953,9 +3868,6 @@ def render_page(results, split_deferred=False, context_out=None):
   .event.soldout .what > a {{ opacity: .7; }}
   .soldout-skip-toggle {{ display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 12px; font-weight: 600; cursor: pointer; color: var(--muted); user-select: none; }}
   .soldout-skip-toggle input {{ accent-color: var(--accent); width: 14px; height: 14px; cursor: pointer; margin: 0; }}
-  .compare-tickets {{ font-size: 11px; color: var(--muted); }}
-  .compare-tickets a {{ color: var(--accent); text-decoration: none; }}
-  .compare-tickets a:hover {{ text-decoration: underline; }}
   .cal-links {{ display: inline-flex; align-items: center; gap: 4px; margin-left: 4px; }}
   .cal-btn {{ background: rgba(255,255,255,0.04); border: 1px solid var(--border); color: var(--muted); padding: 2px 7px; border-radius: 5px; font-size: 10px; font-weight: 500; text-decoration: none; cursor: pointer; line-height: 1.3; display: inline-flex; align-items: center; gap: 3px; font-family: inherit; transition: all 0.15s ease; }}
   .cal-btn:hover {{ color: #fff; border-color: var(--accent); background: rgba(93,155,255,0.15); }}
@@ -4312,7 +4224,6 @@ def render_page(results, split_deferred=False, context_out=None):
   body.simple-view li.event .alt-sources,
   body.simple-view li.event .also-on,
   body.simple-view li.event .also-listed,
-  body.simple-view li.event .compare-tickets,
   body.simple-view li.event .badge-guestlist,
   body.simple-view li.event .badge-special,
   body.simple-view li.event .badge-community,

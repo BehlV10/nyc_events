@@ -71,5 +71,41 @@ class PreferTicketmaster(unittest.TestCase):
         self.assertTrue(any("hothousejazz.com" in a["url"] for a in cards[0]["_alt_sources"]))
 
 
+class PreferPrimaryLink(unittest.TestCase):
+    def test_venue_site_beats_ticketmaster_and_guides(self):
+        smalls = {"venue": "Smalls Jazz Club", "source": "Smalls Jazz Club", "url": "https://www.smallslive.com/events/1/",
+                  "name": "Thomas Linger Trio", "event_venue": "Smalls Jazz Club", "price": "$30"}
+        e = _card("https://www.hothousejazz.com/event_detail/1", venue="Smalls Jazz Club", name="Thomas Linger Trio",
+                  alts=[{"venue": "doNYC", "url": "https://donyc.com/events/1", "name": "Thomas Linger Trio"},
+                        _tm("https://www.ticketweb.com/event/thomas-linger-smalls/3", "Smalls Jazz Club", "Thomas Linger Trio"),
+                        smalls])
+        self.assertTrue(T._prefer_primary_link(e))
+        self.assertEqual(e["url"], "https://www.smallslive.com/events/1/")
+        self.assertEqual(e["_alt_sources"][0]["url"], "https://www.hothousejazz.com/event_detail/1")
+
+    def test_only_guides_and_resale_means_no_swap(self):
+        e = _card("https://www.hothousejazz.com/event_detail/1",
+                  alts=[{"venue": "doNYC", "url": "https://donyc.com/events/1"},
+                        {"venue": "StubHub", "url": "https://www.stubhub.com/x/1"},
+                        {"venue": "AllEvents", "url": "https://allevents.in/new-york/x/1"}])
+        self.assertFalse(T._prefer_primary_link(e))
+
+    def test_no_presented_by_or_also_on_on_cards(self):
+        when = (datetime.now(S.EASTERN) + timedelta(days=1)).replace(hour=20, minute=0, second=0, microsecond=0)
+        iso = when.astimezone(timezone.utc).isoformat()
+        html = T.render_page({"venues": [
+            {"venue": "Hot House Jazz Guide", "url": "https://www.hothousejazz.com/calendar", "events": [
+                {"name": "Maria Schneider Orchestra", "venue": "Birdland", "date": iso, "category": "music",
+                 "url": "https://www.hothousejazz.com/event_detail/181429"}]},
+            {"venue": "Ticketmaster NYC", "url": "https://www.ticketmaster.com", "events": [
+                {"name": "Maria Schneider Orchestra", "venue": "Birdland Jazz Club", "date": iso, "category": "music",
+                 "url": "https://www.ticketweb.com/event/maria-schneider-orchestra-birdland-jazz-club-tickets/1"}]},
+        ]})
+        card = html.split("Maria Schneider Orchestra</a>", 1)[0].rsplit("<li", 1)[1] + html.split("Maria Schneider Orchestra</a>", 1)[1].split("</li>", 1)[0]
+        self.assertIn("ticketweb.com/event/maria-schneider", card)
+        for gone in ("hothousejazz.com", "presented by", "also on", "compare prices"):
+            self.assertNotIn(gone, card)
+
+
 if __name__ == "__main__":
     unittest.main()

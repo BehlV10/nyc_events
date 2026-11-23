@@ -47,7 +47,8 @@ class TestFrontendUxPorts(unittest.TestCase):
 
     def test_mobile_cards_hide_desc_presenter_and_also_on(self):
         self.assertIn(".event .desc, .event .presenter-tag, .event .also-on { display: none; }", self.html)
-        self.assertIn('<span class="also-on">', self.html)
+        self.assertNotIn('<span class="also-on">', self.html)
+        self.assertNotIn('<span class="presenter-tag"', self.html)
 
     def test_banner_title_links_home_and_clears_saved_filters(self):
         self.assertIn('<h1 class="banner-title"><a href="/" class="banner-home" title="Back to all events">NYC Fun Events</a></h1>', self.html)

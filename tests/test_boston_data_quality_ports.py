@@ -142,8 +142,7 @@ class TestResaleAlsoOnDropped(unittest.TestCase):
         }
         html = T.render_page(payload)
         self.assertIn("https://www.axs.com/events/12345", html)
-        self.assertIn("also on", html)
-        self.assertIn("Ticketmaster", html)
+        self.assertNotIn("ticketmaster.com/event/abc", html)  # one link per card: no "also on"
         self.assertNotIn("seatgeek.com/japanese-breakfast-tickets/1", html)
 
 

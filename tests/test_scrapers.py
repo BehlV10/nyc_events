@@ -36,7 +36,6 @@ from template import (
     _normalize_title_head,
     _url_priority,
     _ticket_source_name,
-    _build_compare_links,
     group_by_date,
     EASTERN,
 )
@@ -679,28 +678,6 @@ class TestNYCEvents(unittest.TestCase):
         self.assertEqual(len(m4), 1)
         self.assertEqual(m4[0]["url"], "https://www.msg.com/events/knicks-celtics")
         self.assertTrue(any(a["url"] == "https://www.ticketmaster.com/event/222" for a in m4[0]["_alt_sources"]))
-
-    def test_compare_links_use_tickpick_and_stubhub(self):
-        """Compare links must use fast, reliable TickPick and StubHub, dropping Gametime."""
-        fut = (datetime.now(EASTERN) + timedelta(days=2)).replace(hour=20, minute=0, second=0, microsecond=0)
-        e = {
-            "name": "Radiohead Tribute Concert",
-            "date": fut.isoformat(),
-            "_time": fut,
-            "venue": "Brooklyn Steel",
-            "_source_venue": "The Bowery Presents",
-            "url": "https://www.ticketmaster.com/event/777",
-            "price": "$30",
-            "category": "music",
-        }
-        links_html = _build_compare_links(e, e["name"])
-        self.assertIn("TickPick", links_html)
-        self.assertIn("https://www.tickpick.com/search/?q=Radiohead+Tribute+Concert", links_html)
-        self.assertIn("StubHub", links_html)
-        self.assertIn("https://www.stubhub.com/search?q=Radiohead+Tribute+Concert", links_html)
-        self.assertIn("SeatGeek", links_html)
-        self.assertNotIn("Gametime", links_html)
-        self.assertNotIn("gametime.co", links_html)
 
     def test_meetup_and_eventbrite_scrapers(self):
         """Verify that Meetup and Eventbrite scrapers accurately parse physical in-person events."""

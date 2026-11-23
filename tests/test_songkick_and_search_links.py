@@ -11,6 +11,12 @@ import template as T  # noqa: E402
 DAY = "2030-01-08T18:00:00-05:00"
 
 
+def _future_iso():
+    from datetime import datetime, timedelta, timezone
+    when = (datetime.now(scrapers.EASTERN) + timedelta(days=1)).replace(hour=20, minute=0, second=0, microsecond=0)
+    return when.astimezone(timezone.utc).isoformat()
+
+
 def _cards(results):
     dated, _tba, _ong = T.group_by_date(results)
     return [e for _d, evs in dated for e in evs]
@@ -121,17 +127,13 @@ class TomorrowAuditFixes(unittest.TestCase):
         self.assertEqual(len(cards), 2)
         self.assertEqual(cards[0]["url"], "https://www.shrinenyc.com/calendar_main.php")
 
-    def test_compare_links_only_when_major_seller_lists_event(self):
-        donyc_only = {
-            "name": "Indie Band Night", "venue": "Bowery Ballroom", "_source_venue": "DoNYC Citywide",
-            "url": "https://www.boweryballroom.com/e/1", "price": "$25", "category": "music",
-        }
-        self.assertEqual(T._build_compare_links(donyc_only, donyc_only["name"]), "")
-        tm_ev = {
-            "name": "Indie Band Night", "venue": "Bowery Ballroom", "_source_venue": "Ticketmaster NYC",
-            "url": "https://www.ticketmaster.com/event/123", "price": "$25", "category": "music",
-        }
-        self.assertIn("StubHub", T._build_compare_links(tm_ev, tm_ev["name"]))
+    def test_no_resale_search_links_on_cards(self):
+        html = T.render_page({"venues": [{"venue": "Ticketmaster NYC", "url": "https://www.ticketmaster.com", "events": [
+            {"name": "Indie Band Night", "venue": "Bowery Ballroom", "date": _future_iso(), "category": "music",
+             "url": "https://www.ticketmaster.com/event/123", "price": "$25"}]}]})
+        self.assertIn("https://www.ticketmaster.com/event/123", html)
+        for gone in ("compare-tickets", "stubhub.com/search", "tickpick.com/search", "seatgeek.com/search"):
+            self.assertNotIn(gone, html)
 
     def test_daily_tours_sink_below_timed_events(self):
         results = [{"venue": "DoNYC Citywide", "url": "https://donyc.com/events", "events": [
