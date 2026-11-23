@@ -56,4 +56,200 @@ BASE_CSS = """
   .hub-theme-toggle .sun { display:none; }
   [data-theme="dark"] .hub-theme-toggle .sun { display:inline; }
   [data-theme="dark"] .hub-theme-toggle .moon { display:none; }
+  /* Newsletter box button: dark text is unreadable on the light palette's deeper blue */
+  [data-theme="light"] .nl-signup-btn { color:#ffffff !important; }
+"""
+
+# Per-style overrides for the mode each styled guide wasn't designed in. Filled in below.
+STYLE_CSS = {}
+
+# Kids & Family: designed light (cream paper, sky blue). Dark = a night-sky version with the same pastels.
+STYLE_CSS["kids"] = """
+  [data-theme="dark"] body.kids-hub {
+    --bg:#16151f; --card:#1f1d2b; --card-hover:#252334; --fg:#ece8f6; --muted:#a9a3bd; --accent:#6cb8f0;
+    --border:#34304a; --green:#5fd08e; --sky:#1d3550; --sky-deep:#3d6f99;
+    background:#16151f radial-gradient(#2a2740 1.2px, transparent 1.4px) 0 0 / 22px 22px;
+  }
+  [data-theme="dark"] .kids-hub header { background:#1b1a27e6; border-bottom-color:#34304a; }
+  [data-theme="dark"] .kids-hub .hub-nav a:hover { background:#252334; border-color:#34304a; }
+  [data-theme="dark"] .kids-hub .hub-nav a.active { background:#1d3550; border-color:#3d6f99; color:#cfe7fb; box-shadow:0 3px 0 #12263b; }
+  [data-theme="dark"] .kids-hub .hero { background:#1f1d2b; box-shadow:0 6px 0 #0f0e16, 0 14px 30px rgba(0,0,0,.35); }
+  [data-theme="dark"] .kids-hero-art { filter:brightness(.82) saturate(.95); }
+  [data-theme="dark"] .kids-hub .hero h1,
+  [data-theme="dark"] .kids-sidebar-title,
+  [data-theme="dark"] .kids-hub .hub-day { color:#9fd0f7; }
+  [data-theme="dark"] .kids-hub .hero h1 small { color:#e0b884; }
+  [data-theme="dark"] .kids-stat { color:#cfe7fb; }
+  [data-theme="dark"] .kids-stats a.kids-stat { background:#173a24 !important; color:#b9ecc9 !important; }
+  [data-theme="dark"] .kids-hub .cta-btn { box-shadow:0 4px 0 #174a72; }
+  [data-theme="dark"] .kids-sidebar { background:#1f1d2b; border-color:#34304a; box-shadow:0 4px 14px rgba(0,0,0,.25); }
+  [data-theme="dark"] .kids-filter-header { border-bottom-color:#34304a; }
+  [data-theme="dark"] .kid-reset-btn:hover { background:#3a2030; }
+  [data-theme="dark"] .kid-filter-label { color:#a9a3bd; }
+  [data-theme="dark"] .kid-select { background-color:#252334; border-color:#3a3652; }
+  [data-theme="dark"] .kid-select:hover { background-color:#2b2940; }
+  [data-theme="dark"] .kids-hub .hub-day::before {
+    background:radial-gradient(circle at 30% 60%, #c9d6e6 8px, transparent 9px), radial-gradient(circle at 62% 45%, #c9d6e6 9px, transparent 10px),
+               radial-gradient(circle at 82% 66%, #c9d6e6 7px, transparent 8px), var(--sky); }
+  [data-theme="dark"] .kids-hub .hub-day::after { border-bottom-color:#3a3652; }
+  [data-theme="dark"] .kid-city-section { background:#1b1a27; border-color:#2e2b42; box-shadow:0 3px 0 #0f0e16; }
+  [data-theme="dark"] .kid-city-head { border-bottom-color:#2e2b42; }
+  [data-theme="dark"] .kid-city-head .count { background:#252334; color:#a9a3bd; border-color:#34304a; }
+  [data-theme="dark"] .kids-hub .hub-card { border-color:#2e2b42; box-shadow:0 3px 0 #0f0e16; }
+  [data-theme="dark"] .kids-hub .hub-card:hover { box-shadow:0 6px 0 #0f0e16; border-color:#3d6f99; }
+  [data-theme="dark"] .kid-card-band { background:color-mix(in srgb, var(--band, #d6eefc) 55%, #1f1d2b); }
+  [data-theme="dark"] .kid-emoji { background:color-mix(in srgb, var(--band, #d6eefc) 28%, #1f1d2b); }
+  [data-theme="dark"] .kids-hub .hub-date { color:#6cb8f0; }
+  [data-theme="dark"] .kids-hub .hub-title a { color:#ece8f6; }
+  [data-theme="dark"] .kids-hub .hub-title a:hover, [data-theme="dark"] .kids-hub .hub-venue-link:hover { color:#9fd0f7; }
+  [data-theme="dark"] .kids-hub .hub-venue-link { color:#cdc6e2; border-bottom-color:#5a5478; }
+  [data-theme="dark"] .kids-hub .hub-desc { color:#a9a3bd; }
+  [data-theme="dark"] .kid-age { background:#3a2d14; color:#f2cf8a; border-color:#5a4520; }
+  [data-theme="dark"] .kids-hub .badge-free { background:#173a24; color:#b9ecc9; border-color:#3f9b62; }
+  [data-theme="dark"] .kids-hub .badge-price { background:#2b2940; color:#cdc6e2; }
+  [data-theme="dark"] .kids-hub footer { border-top-color:#34304a; }
+  [data-theme="dark"] .kids-hub .hub-theme-toggle { background:#252334; }
+"""
+
+# Summer Camps: designed light (sage paper, forest green). Dark = deep forest.
+STYLE_CSS["camps"] = """
+  [data-theme="dark"] .camps-hub {
+    --bg:#0f1611; --card:#16201a; --card-hover:#1b2720; --fg:#e4efe6; --muted:#9db3a3; --accent:#5fd08e;
+    --border:#2a3a2f; --amber-bg:#3a2d10; --amber-fg:#f2cf8a;
+  }
+  [data-theme="dark"] .camps-hub header { background:#121a14 !important; }
+  [data-theme="dark"] .camps-hub .logo { color:#bfe8cb !important; }
+  [data-theme="dark"] .camps-hub .logo span { color:#fb923c !important; }
+  [data-theme="dark"] .camps-hub .hub-nav a:hover { background:rgba(95,208,142,.10); }
+  [data-theme="dark"] .camps-hub .hub-nav a.active,
+  [data-theme="dark"] .camp-save[aria-pressed="true"],
+  [data-theme="dark"] .camp-view-btn.active { color:#0c1a10; }
+  [data-theme="dark"] .camps-hub .hero,
+  [data-theme="dark"] .camps-sidebar,
+  [data-theme="dark"] .camp-panel,
+  [data-theme="dark"] .camps-hub #hub-none,
+  [data-theme="dark"] .camp-card,
+  [data-theme="dark"] .camp-map-wrap { background:#16201a; box-shadow:none; }
+  [data-theme="dark"] .camps-hero-art { filter:brightness(.8); }
+  [data-theme="dark"] .camps-hub .hero h1,
+  [data-theme="dark"] .camps-sidebar-title,
+  [data-theme="dark"] .camp-panel h2,
+  [data-theme="dark"] .camp-date-when,
+  [data-theme="dark"] .camp-loc-header { color:#9fe0b4; }
+  [data-theme="dark"] .camps-hub .hero h1 small { color:#86b896; }
+  [data-theme="dark"] .camp-reset-btn { color:#fb923c; }
+  [data-theme="dark"] .camp-near-btn { background:#173a24; border-color:#2f7a4a; color:#c8f0d5; }
+  [data-theme="dark"] .camp-near-btn:hover { background:#5fd08e; border-color:#5fd08e; color:#0c1a10; }
+  [data-theme="dark"] .camp-near-info { color:#5fd08e; }
+  [data-theme="dark"] .camp-date-list li,
+  [data-theme="dark"] .camp-panel details,
+  [data-theme="dark"] .camp-foot { border-top-color:#2a3a2f; }
+  [data-theme="dark"] .camp-select, [data-theme="dark"] .camp-age-select { background-color:#1b2720; }
+  [data-theme="dark"] .camp-select:hover, [data-theme="dark"] .camp-age-select:hover { background-color:#213028; border-color:#5fd08e; }
+  [data-theme="dark"] .camp-card:hover { border-color:#3f6a4c; box-shadow:0 3px 10px rgba(0,0,0,.3); }
+  [data-theme="dark"] .camp-where a { color:#c8e6d0; border-bottom-color:#4f6d58; }
+  [data-theme="dark"] .camp-save { background:#1b2720; border-color:#35503d; }
+  [data-theme="dark"] .camp-season.y2027 { background:#173a24; color:#b9ecc9; }
+  [data-theme="dark"] .camp-badge-day { background:#3a2d10; color:#f2cf8a; border-color:#5a4520; }
+  [data-theme="dark"] .camp-badge-overnight { background:#2a2145; color:#d4c8ff; border-color:#43367a; }
+  [data-theme="dark"] .camp-dist-badge { background:#173a24; color:#b9ecc9; border-color:#2f7a4a; }
+  [data-theme="dark"] .camp-loc-header { border-bottom-color:#2a3a2f; }
+  [data-theme="dark"] .camp-loc-header .count { color:#c8e6d0; background:#22332a; }
+  [data-theme="dark"] .camp-saved-bar { background:#173a24; }
+  [data-theme="dark"] .camp-view-toggle { background:#1b2720; }
+  [data-theme="dark"] .camp-map-toolbar { background:#121a14; }
+"""
+
+# Markets (both market guides): designed light (kraft paper, brick red). Dark = market-at-night.
+STYLE_CSS["markets"] = """
+  [data-theme="dark"] .markets-hub {
+    --bg:#17120f; --card:#211a16; --card-hover:#28201b; --fg:#f1e7de; --muted:#b5a596; --accent:#f07a5f; --border:#3a2e26;
+  }
+  [data-theme="dark"] .markets-hub header { background:#1a1411 !important; }
+  [data-theme="dark"] .markets-hub .logo { color:#f1e7de !important; }
+  [data-theme="dark"] .markets-hub .hub-nav a.active,
+  [data-theme="dark"] .markets-hub .cta-btn,
+  [data-theme="dark"] .mk-view-btn.active { color:#1a0f0b; }
+  [data-theme="dark"] .markets-hub .hero { background:#211a16; box-shadow:0 10px 30px rgba(0,0,0,.4); }
+  [data-theme="dark"] .mk-hero-art { filter:brightness(.8); }
+  [data-theme="dark"] .markets-hub .hero h1 { color:#ffb49f; }
+  [data-theme="dark"] .markets-hub .hero h1 small { color:#e0a878; }
+  [data-theme="dark"] .mk-stat, [data-theme="dark"] .mk-kind { background:#3a2418; color:#ffcfae; border-color:#5a3a26; }
+  [data-theme="dark"] .mk-select, [data-theme="dark"] .mk-near-btn { background-color:#28201b; box-shadow:none; }
+  [data-theme="dark"] .mk-view-toggle { background:#2b221c; }
+  [data-theme="dark"] .mk-near-info, [data-theme="dark"] .mk-span { color:#7fd3a3; }
+  [data-theme="dark"] .mk-map-wrap { background:#211a16; box-shadow:none; }
+  [data-theme="dark"] .mk-map-toolbar { background:#1a1411; }
+  [data-theme="dark"] .markets-hub .hub-day { color:#f1e7de; border-bottom-color:#3a2e26; }
+  [data-theme="dark"] .mk-count { background:#2b221c; }
+  [data-theme="dark"] .markets-hub .mk-card { background:#211a16; box-shadow:none; }
+  [data-theme="dark"] .markets-hub .mk-card:hover { border-color:#5a4636; box-shadow:0 3px 10px rgba(0,0,0,.35); }
+  [data-theme="dark"] .mk-hours { color:#ff9a80; }
+  [data-theme="dark"] .markets-hub .mk-card .hub-title a { color:#f1e7de; }
+  [data-theme="dark"] .mk-k-farmers, [data-theme="dark"] .mk-dist-badge { background:#1b3326; color:#a6e3bf; border-color:#2f5a40; }
+  [data-theme="dark"] .mk-k-holiday { background:#3d1c16; color:#ffb4a3; }
+  [data-theme="dark"] .mk-k-flea { background:#2c2240; color:#d4c3f2; }
+  [data-theme="dark"] .mk-k-craft { background:#3a2d10; color:#f2cf8a; }
+  [data-theme="dark"] .mk-k-festival { background:#182b40; color:#a9cdf0; }
+  [data-theme="dark"] .markets-hub .badge-free { background:#173a24; color:#b9ecc9; border-color:#3f9b62; }
+  [data-theme="dark"] .markets-hub .badge-price { background:#2b221c; color:#d6c6b8; border-color:#4a3b30; }
+  [data-theme="dark"] .markets-hub .hub-venue-link { color:#e0cfc1; border-bottom-color:#6a5646; }
+  @media (max-width: 680px) { [data-theme="dark"] .mk-time-col { border-bottom-color:#3a2e26; } }
+"""
+
+# DJ & EDM: designed dark (neon club). Light = daylight rave: white surfaces, the neon deepened so it reads
+# on white. The hero art stays a dark stage.
+STYLE_CSS["edm"] = """
+  [data-theme="light"] .edm-hub {
+    --bg:#f4f6fb; --card:#ffffff; --card-hover:#f2f5fb; --fg:#0f1424; --muted:#556079;
+    --cyan:#0891b2; --pink:#db2777; --purple:#7c3aed; --lime:#059669; --yellow:#a16207;
+    --border:rgba(8,145,178,0.22);
+  }
+  [data-theme="light"] .edm-hub header { background:rgba(255,255,255,.92) !important; }
+  [data-theme="light"] .edm-hub .logo { color:#0f1424 !important; }
+  [data-theme="light"] .edm-hub .logo span { text-shadow:none; }
+  [data-theme="light"] .edm-hub .hub-nav a.active { color:#fff; box-shadow:0 2px 10px rgba(8,145,178,.35); }
+  [data-theme="light"] .edm-hub .hero { background:#ffffff; box-shadow:0 10px 30px rgba(15,20,36,.10); }
+  [data-theme="light"] .edm-hub .hero h1 { background:linear-gradient(135deg, #0f1424 30%, var(--cyan) 75%, var(--pink) 100%);
+    -webkit-background-clip:text; background-clip:text; }
+  [data-theme="light"] .edm-hub .hero h1 small { text-shadow:none; }
+  [data-theme="light"] .edm-stat { background:rgba(8,145,178,.08); color:#0e5a70; box-shadow:none; }
+  [data-theme="light"] .edm-hub .cta-btn { color:#fff; box-shadow:0 4px 14px rgba(8,145,178,.35); }
+  [data-theme="light"] .edm-sidebar { background:#ffffff; box-shadow:0 4px 16px rgba(15,20,36,.06); }
+  [data-theme="light"] .edm-sidebar-title, [data-theme="light"] .edm-hub .hub-day,
+  [data-theme="light"] .edm-card-title a { color:#0f1424; }
+  [data-theme="light"] .edm-reset-btn:hover { text-shadow:none; }
+  [data-theme="light"] .edm-select { background-color:#f6f8fc; color:#0f1424;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none' stroke='%230891b2' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E"); }
+  [data-theme="light"] .edm-select:hover, [data-theme="light"] .edm-select:focus { box-shadow:0 0 0 3px rgba(8,145,178,.15); }
+  [data-theme="light"] .edm-city-section { background:rgba(255,255,255,.7); border-color:rgba(15,20,36,.08); }
+  [data-theme="light"] .edm-city-pill.city-manhattan { color:#0e7490; }
+  [data-theme="light"] .edm-city-pill.city-brooklyn { color:#be185d; }
+  [data-theme="light"] .edm-city-pill.city-queens { color:#b45309; }
+  [data-theme="light"] .edm-city-pill.city-bronx { color:#047857; }
+  [data-theme="light"] .edm-city-pill.city-citywide { color:#6d28d9; }
+  [data-theme="light"] .edm-city-head .count { background:rgba(15,20,36,.06); }
+  [data-theme="light"] .hub-card.edm-card { background:#ffffff; border-color:rgba(15,20,36,.09); box-shadow:0 1px 3px rgba(15,20,36,.05); }
+  [data-theme="light"] .hub-card.edm-card:hover { box-shadow:0 6px 20px rgba(8,145,178,.18); }
+  [data-theme="light"] .edm-card-venue { color:#556079; }
+  [data-theme="light"] .edm-venue-link { color:#334060; }
+  [data-theme="light"] .edm-card-footer { border-top-color:rgba(15,20,36,.08); }
+  [data-theme="light"] .edm-ticket-btn { background:rgba(8,145,178,.08); color:#0e5a70; }
+  [data-theme="light"] .edm-ticket-btn:hover { color:#fff; }
+  [data-theme="light"] .edm-hub .badge-free { background:rgba(5,150,105,.10); color:#047857; border-color:#059669; }
+  [data-theme="light"] .edm-hub .badge-price { background:rgba(15,20,36,.06); }
+"""
+
+# Film: designed dark (cinema gold). It already uses the shared palette, so light mode only needs the
+# hard-coded dark borders and the gold deepened for white.
+STYLE_CSS["film"] = """
+  [data-theme="light"] body.film-hub { --film-gold:#a16207; --film-red:#dc2626; }
+  [data-theme="light"] .film-hero { background:radial-gradient(120% 140% at 0% 0%, #fdf0d5 0%, #ffffff 60%); border-color:var(--border); }
+  [data-theme="light"] .film-filters { border-bottom-color:var(--border); }
+  [data-theme="light"] .film-day-tab, [data-theme="light"] .film-search, [data-theme="light"] .film-chip,
+  [data-theme="light"] .film-kind, [data-theme="light"] .film-card, [data-theme="light"] .film-time { border-color:var(--border); }
+  [data-theme="light"] .film-day-tab.active { background:#fdf0d5; }
+  [data-theme="light"] .film-chip.active, [data-theme="light"] .film-kind.active { color:#fff; }
+  [data-theme="light"] .film-card.film-special { border-color:#e8c98a; }
+  [data-theme="light"] .film-tag { background:#fdf0d5; }
 """

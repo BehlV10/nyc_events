@@ -920,16 +920,18 @@ def render_hub_page(slug, dated, site_url=None, max_events=120):
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 {meta}
+{hub_theme.THEME_HEAD_JS}
 {extra_head}
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
 <script type="application/ld+json">{json.dumps(crumbs, ensure_ascii=False)}</script>
-<style>{_HUB_CSS}{extra_css}</style>
+<style>{_HUB_CSS}{hub_theme.BASE_CSS}{extra_css}{hub_theme.STYLE_CSS.get(hub.get("style"), "")}</style>
 </head>
 {body_tag}
 <header>
   <a href="../" class="logo"><span>NYC</span> Fun Events</a>
   <nav class="hub-nav">
     {_hub_nav(slug)}
+    {hub_theme.THEME_TOGGLE_HTML}
   </nav>
 </header>
 <main>
@@ -943,6 +945,7 @@ def render_hub_page(slug, dated, site_url=None, max_events=120):
 <footer><a href="../">{SITE_NAME}</a> · independent, ad-free calendar of New York City events ·
   <a href="../feed.xml">RSS</a> · <a href="../events.ics">Subscribe (iCal)</a></footer>
 {foot_js}
+{hub_theme.THEME_TOGGLE_JS}
 </body>
 </html>"""
 
