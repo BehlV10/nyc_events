@@ -7785,7 +7785,7 @@ _CLOCK_RE = re.compile(r"(\d{1,2})(?::(\d{2}))?\s*([AP])\.?M\b", re.I)
 _MONTHS3 = {m: i for i, m in enumerate(("jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"), 1)}
 
 
-def _clock(text):
+def _set_clock(text):
     """(hour, minute) of the first "7:30 PM" / "9PM" in text, or None."""
     m = _CLOCK_RE.search(text or "")
     if not m or not 1 <= int(m.group(1)) <= 12:
@@ -7815,7 +7815,7 @@ def _parse_smalls_upcoming(template_html):
             for a in group.select(".day-event a[href]"):
                 title_el = a.select_one(".day_event_title")
                 title = " ".join(title_el.get_text(" ", strip=True).split()) if title_el else ""
-                when = _clock(a.get_text(" ", strip=True))
+                when = _set_clock(a.get_text(" ", strip=True))
                 if not title or not when:
                     continue
                 show_day = day + timedelta(days=1) if when[0] < 5 else day  # a 12:30 AM set is the next morning
@@ -7948,7 +7948,7 @@ def scrape_roxy_bar(url, ua, venue="Roxy Bar", address=None):
             day = datetime.strptime(" ".join(date_el.get_text(" ", strip=True).split()), "%A, %B %d, %Y")
         except ValueError:
             continue
-        when = _clock(times[0].get_text(" ", strip=True) if times else "")
+        when = _set_clock(times[0].get_text(" ", strip=True) if times else "")
         if not when:
             continue
         dt = day.replace(hour=when[0], minute=when[1], tzinfo=EASTERN)
@@ -7984,7 +7984,7 @@ def scrape_arthurs_tavern(url, ua, venue="Arthur's Tavern", address=None, price=
             continue
         label = next((el.get_text(" ", strip=True) for el in card.select(".elementor-heading-title")
                       if re.search(r"\b\d{1,2}:\d{2}\s*[ap]m\b", el.get_text(" ", strip=True), re.I)), "")
-        when = _clock(label) or (lambda b: (int(b[:2]), int(b[3:5])) if re.match(r"\d{2}:\d{2}", b) else None)(q.get("begin", [""])[0])
+        when = _set_clock(label) or (lambda b: (int(b[:2]), int(b[3:5])) if re.match(r"\d{2}:\d{2}", b) else None)(q.get("begin", [""])[0])
         if not name or not when:
             continue
         dt = day.replace(hour=when[0], minute=when[1], tzinfo=EASTERN)
@@ -8249,6 +8249,111 @@ def scrape_bentobox_events(url, ua, venue=None, address=None):
     for e in events:
         e["name"] = _BENTO_DATE_PREFIX_RE.sub("", e["name"]).strip() or e["name"]
         e["category"] = "music"
+    return events
+
+# --- Jazz rooms, second round (Hot House copies of Winnie's, Five Spot, Cellar Dog) ------------
+
+def scrape_winnies_jazz(url, ua, venue="Winnie's Jazz Club", address=None):
+    """Winnie's Jazz Club (Midtown): The Events Calendar REST API. Its events carry no venue record,
+    so the club's name and address are filled in; start_date is the music time (doors are earlier)."""
+    events = scrape_tribe_events_api(url, ua)
+    for e in events:
+        e["venue"] = venue
+        e["category"] = "music"
+        if address:
+            e["address"] = address
+    return events
+
+
+_FIVE_SPOT_MONTHS = {m: i for i, m in enumerate(
+    ("jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"), 1)}
+_FIVE_SPOT_DAY_RE = re.compile(r"^([A-Z][a-z]{2})[a-z]*\.?\s+(\d{1,2})\s*\([A-Za-z]+\.?\)\s*\[(.+?)\]\s*(.*)$", re.I)
+_FIVE_SPOT_WEEKLY_RE = re.compile(r"^EVERY\s+(MONDAY|TUESDAY|WEDNESDAY|THURSDAY|FRIDAY|SATURDAY|SUNDAY)S?\s*\[(.+?)\]\s*(.*)$", re.I)
+_FIVE_SPOT_DATED_TIME_RE = re.compile(r"(Starting\s+)?([A-Z][a-z]{2})[a-z]*\.?\s+(\d{1,2})\s*:\s*(\d{1,2}(?::\d{2})?\s*[AP]\.?M)", re.I)
+
+
+def _five_spot_date(mon, day, today):
+    month = _FIVE_SPOT_MONTHS.get(mon[:3].lower())
+    if not month:
+        return None
+    year = today.year + (1 if month < today.month - 2 else 0)  # December page listing January shows
+    try:
+        return date(year, month, int(day))
+    except ValueError:
+        return None
+
+
+def _five_spot_title(raw, extra=""):
+    # "JUAN CHIAVASSA 'Three on Three' Album Release Show": capitalise only the all-caps words
+    title = re.sub(r"\b[A-Z][A-Z'’]+\b", lambda m: m.group(0)[0] + m.group(0)[1:].lower(), " ".join(raw.split()))
+    extra = " ".join(extra.split())
+    if extra and not extra.isupper():
+        title = f"{title} {extra}"
+    return title
+
+
+def scrape_five_spot(url, ua, venue="Five Spot Jazz", address=None):
+    """Five Spot Jazz (East Village): the /upcomingshows page is Squarespace text blocks, one per
+    night: "NOV 24 (TUE.) [MARCELLO CARDILLO QUINTET]", the lineup, then "8PM-10PM (Doors Open:
+    5:30PM)" and a Resy button for that date. A weekly residency is written "EVERY MONDAY [NAME]"
+    with "Nov 23: 8:00 PM … | Starting Nov 30: 7:00 PM …"; it is listed on each of those weekdays up
+    to the last dated show."""
+    soup = fetch_soup(url, ua)
+    root = soup.find("main") or soup
+    blocks = []
+    for el in root.find_all(["p", "h1", "h2", "h3", "h4", "a"]):
+        if el.name == "a":
+            if "resy.com" in el.get("href", ""):
+                blocks.append(("resy", el["href"]))
+        else:
+            blocks.append(("text", " ".join(el.get_text(" ", strip=True).split())))
+    today = datetime.now(EASTERN).date()
+    now = datetime.now(timezone.utc)
+    shows, weekly = [], []
+    for i, (kind, text) in enumerate(blocks):
+        if kind != "text":
+            continue
+        m = _FIVE_SPOT_DAY_RE.match(text)
+        w = None if m else _FIVE_SPOT_WEEKLY_RE.match(text)
+        if not m and not w:
+            continue
+        when, resy = None, None
+        for kind2, text2 in blocks[i + 1:i + 8]:
+            if kind2 == "text" and (_FIVE_SPOT_DAY_RE.match(text2) or _FIVE_SPOT_WEEKLY_RE.match(text2)):
+                break
+            if kind2 == "resy":
+                resy = resy or text2
+            elif m and when is None and not text2.lower().startswith("doors"):
+                when = _set_clock(text2.split("(")[0])
+            elif w and when is None and _FIVE_SPOT_DATED_TIME_RE.search(text2):
+                when = text2
+        if m:
+            day = _five_spot_date(m.group(1), m.group(2), today)
+            if day and when:
+                link = resy if resy and f"date={day.isoformat()}" in resy else url
+                shows.append((day, when, _five_spot_title(m.group(3), m.group(4)), link))
+        elif when:
+            weekly.append((_WEEKDAYS[w.group(1).lower()], _five_spot_title(w.group(2), w.group(3)), when))
+    last = max((s[0] for s in shows), default=today + timedelta(days=13))
+    for weekday, title, times in weekly:
+        fixed, starting = {}, []
+        for st, mon, dd, clock in _FIVE_SPOT_DATED_TIME_RE.findall(times):
+            day = _five_spot_date(mon, dd, today)
+            if day:
+                (starting.append((day, _set_clock(clock))) if st else fixed.__setitem__(day, _set_clock(clock)))
+        day = today + timedelta(days=(weekday - today.weekday()) % 7)
+        while day <= last:
+            hm = fixed.get(day) or next((c for d0, c in sorted(starting, reverse=True) if day >= d0), None)
+            if hm:
+                shows.append((day, hm, title, f"https://resy.com/cities/new-york-ny/venues/five-spot-jazz?date={day.isoformat()}&seats=2"))
+            day += timedelta(days=7)
+    events, seen = [], set()
+    for day, (hh, mm), title, link in sorted(shows):
+        dt = datetime(day.year, day.month, day.day, hh, mm, tzinfo=EASTERN)
+        if dt < now - timedelta(hours=2) or (title.lower(), dt) in seen:
+            continue
+        seen.add((title.lower(), dt))
+        events.append(_venue_entry(title, dt, link, venue, address))
     return events
 
 
@@ -13363,6 +13468,13 @@ DIRECT_CALENDARS = [
      "default_category": "music", "kwargs": {"spot_id": 492855, "venue": "Cafe Ornithology", "address": "1037 Broadway, Brooklyn, NY 11221"}},
     {"name": "Café Carlyle (own calendar)", "url": "https://www.rosewoodhotels.com/en/the-carlyle-new-york/experiences/calendar", "ua": UA_CHROME,
      "scraper": scrape_cafe_carlyle, "default_category": "music", "kwargs": {"venue": "Café Carlyle", "address": "35 E 76th St, New York, NY 10021"}},
+    # Jazz rooms, second round
+    {"name": "Winnie's Jazz Club (own calendar)", "url": "https://winniesjazzclub.com/wp-json/tribe/events/v1/events?per_page=50", "ua": UA_CHROME, "scraper": scrape_winnies_jazz,
+     "default_category": "music", "kwargs": {"venue": "Winnie's Jazz Club", "address": "63 W 38th St, New York, NY 10018"}},
+    {"name": "Five Spot Jazz (own calendar)", "url": "https://www.fivespotjazz.com/upcomingshows", "ua": UA_CHROME, "scraper": scrape_five_spot,
+     "default_category": "music", "kwargs": {"venue": "Five Spot Jazz", "address": "231 E 9th St, New York, NY 10003"}},
+    {"name": "Cellar Dog (jazz calendar)", "url": "https://www.cellardog.net/calendar-link", "ua": UA_CHROME, "scraper": scrape_squarespace_calendar,
+     "default_category": "music", "kwargs": {"venue": "Cellar Dog", "address": "75 Christopher St, New York, NY 10014"}},
     {"name": "Nublu 151 (own calendar)", "url": "https://nublu.net/", "ua": UA_CHROME, "scraper": scrape_nublu,
      "default_category": "music", "kwargs": {"venue": "Nublu 151", "address": "151 Avenue C, New York, NY 10009"}},
     {"name": "Silvana NYC (own calendar)", "url": "https://www.silvana-nyc.com/", "ua": UA_CHROME, "scraper": scrape_silvana,

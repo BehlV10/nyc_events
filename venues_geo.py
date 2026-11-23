@@ -126,6 +126,11 @@ VENUE_COORDINATES: Dict[str, Tuple[float, float, str, str, str]] = {
     "cafe ornithology": (40.6957, -73.9316, "Bushwick", "1037 Broadway, Brooklyn, NY", "Cafe Ornithology"),
     "café carlyle": (40.7744, -73.9633, "Upper East Side", "35 E 76th St, New York, NY", "Café Carlyle"),
     "cafe carlyle": (40.7744, -73.9633, "Upper East Side", "35 E 76th St, New York, NY", "Café Carlyle"),
+    # Jazz rooms, second round (Five Spot left Williamsburg for the East Village)
+    "winnie's jazz club": (40.7517, -73.9851, "Midtown", "63 W 38th St, New York, NY", "Winnie's Jazz Club"),
+    "winnie's jazz bar": (40.7517, -73.9851, "Midtown", "63 W 38th St, New York, NY", "Winnie's Jazz Club"),
+    "five spot jazz": (40.7292, -73.9877, "East Village", "231 E 9th St, New York, NY", "Five Spot Jazz"),
+    "five spot jazz nyc": (40.7292, -73.9877, "East Village", "231 E 9th St, New York, NY", "Five Spot Jazz"),
     "village vanguard": (40.7360, -74.0016, "Greenwich Village", "178 7th Ave S, New York, NY", "Village Vanguard"),
     "the bitter end": (40.7287, -73.9999, "Greenwich Village", "147 Bleecker St, New York, NY", "The Bitter End"),
     "bitter end": (40.7287, -73.9999, "Greenwich Village", "147 Bleecker St, New York, NY", "The Bitter End"),
