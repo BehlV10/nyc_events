@@ -7995,6 +7995,96 @@ def scrape_arthurs_tavern(url, ua, venue="Arthur's Tavern", address=None, price=
     return events
 
 
+# --- Venues found through their booking feeds (Ornithology's SpotHopper, The Carlyle's events JSON) ---
+
+def scrape_spothopper_events(url, ua, spot_id=None, venue=None, address=None, events_url=None):
+    """Venues whose site runs on SpotHopper (Ornithology Jazz Club, Cafe Ornithology): the events page
+    loads /api/spots/<id>/events, one entry per set with a local date + "HH:MM" start_time."""
+    resp = _SESSION.get(f"https://www.spothopperapp.com/api/spots/{spot_id}/events",
+                        headers={"User-Agent": ua or UA_CHROME}, timeout=15)
+    resp.raise_for_status()
+    return _parse_spothopper_events(resp.json(), venue, address, events_url or url)
+
+
+def _parse_spothopper_events(data, venue, address, link):
+    now = datetime.now(timezone.utc)
+    events, seen = [], set()
+    for ev in (data or {}).get("events") or []:
+        if ev.get("show_on_website") is False or ev.get("is_template") or ev.get("all_day"):
+            continue
+        name = " ".join(html.unescape(ev.get("name") or "").split())
+        m = re.match(r"(\d{4})-(\d{2})-(\d{2})", ev.get("event_date") or "")
+        t = re.match(r"(\d{1,2}):(\d{2})$", ev.get("start_time") or "")
+        if not name or not m or not t:
+            continue
+        dt = datetime(int(m[1]), int(m[2]), int(m[3]), int(t[1]), int(t[2]), tzinfo=EASTERN)
+        if dt < now or (name.lower(), dt) in seen:
+            continue
+        seen.add((name.lower(), dt))
+        lineup = " ".join((ev.get("text") or "").split())
+        events.append(_venue_entry(name, dt, link, venue, address, description=lineup or None))
+    return events
+
+
+_CARLYLE_EVENTS_JSON = ("https://www.rosewoodhotels.com/content/dam/rosewoodhotels/json/the-carlyle-new-york/"
+                        "experiences/en/rosewood-event-experiences.json")
+# "November 23 - 25, 2026", "December 18 - December 31, 2026", "Sunday, November 22"
+_CARLYLE_RANGE_RE = re.compile(r"(?:[A-Z][a-z]+day,\s+)?([A-Z][a-z]+)\s+(\d{1,2})(?:\s*[-–]\s*(?:([A-Z][a-z]+)\s+)?(\d{1,2}))?(?:,\s*(\d{4}))?")
+
+
+def _carlyle_nights(entry):
+    """Every show date of a Café Carlyle run. The display text names the real nights ("November
+    23 - 25, 2026 and November 27 - 28, 2026", skipping Thanksgiving); fall back to start-end dates."""
+    try:
+        first = datetime.strptime(entry.get("startDate") or "", "%Y-%m-%d").date()
+        last = datetime.strptime(entry.get("endDate") or "", "%Y-%m-%d").date()
+    except ValueError:
+        return []
+    if (last - first).days > 60:
+        return []  # "until 9999": a standing offer, not a run of shows
+    nights = []
+    for m in _CARLYLE_RANGE_RE.finditer(entry.get("occurrenceDisplayText") or ""):
+        year = int(m[5]) if m[5] else first.year
+        try:
+            a = datetime.strptime(f"{m[1]} {m[2]} {year}", "%B %d %Y").date()
+            b = datetime.strptime(f"{m[3] or m[1]} {m[4] or m[2]} {year}", "%B %d %Y").date()
+        except ValueError:
+            continue
+        nights += [a + timedelta(days=i) for i in range((b - a).days + 1)]
+    nights = sorted({d for d in nights if first <= d <= last})
+    return nights or [first + timedelta(days=i) for i in range((last - first).days + 1)]
+
+
+def scrape_cafe_carlyle(url, ua, venue="Café Carlyle", address=None):
+    """Café Carlyle (The Carlyle hotel): the hotel's events calendar reads one JSON file. Each Café
+    Carlyle run is one entry (artist, dates, "Performances begin at 8:45 pm"); one card per night."""
+    resp = _SESSION.get(_CARLYLE_EVENTS_JSON, headers={"User-Agent": ua or UA_CHROME}, timeout=15)
+    resp.raise_for_status()
+    return _parse_cafe_carlyle(resp.json(), venue, address)
+
+
+def _parse_cafe_carlyle(data, venue, address):
+    now = datetime.now(timezone.utc)
+    horizon = now + timedelta(days=HORIZON_DAYS)
+    events, seen = [], set()
+    for entry in (data or {}).get("eventExperiences") or []:
+        if str(entry.get("hidden")).lower() == "true" or not (entry.get("location") or "").strip().lower().startswith(("café carlyle", "cafe carlyle")):
+            continue
+        name = re.sub(r"\s+at\s+Caf[ée] Carlyle\s*$", "", " ".join((entry.get("name") or "").split()), flags=re.I)
+        show = re.search(r"perform\w*\s+(?:begins?\s+)?(?:at\s+)?(\d{1,2}(?::\d{2})?\s*[ap]\.?m)", entry.get("time") or "", re.I)
+        when = _clock(show[1] if show else (entry.get("time") or ""))
+        if not name or not when:
+            continue
+        link = urljoin("https://www.rosewoodhotels.com/en/", (entry.get("detailsCta") or "").lstrip("/")) if entry.get("detailsCta") else _CARLYLE_EVENTS_JSON
+        for night in _carlyle_nights(entry):
+            dt = datetime(night.year, night.month, night.day, when[0], when[1], tzinfo=EASTERN)
+            if dt < now or dt > horizon or (name.lower(), dt) in seen:
+                continue
+            seen.add((name.lower(), dt))
+            events.append(_venue_entry(name, dt, link, venue, address))
+    return events
+
+
 # "WED 8 & 9:30 - ", "TUES 8-11pm ", "Sat 6-7:30 - ", "Fri " before a band name (Bar Bayeux)
 _DAY_AND_SET_TIMES_PREFIX = (r"^\s*(?:mon|tues?|wed|thurs?|fri|sat|sun)[a-z]*\.?\s+"
                              r"(?:\d[\d:]*\s*(?:[ap]m)?\s*(?:[&\-–]\s*\d[\d:]*\s*(?:[ap]m)?\s*)?)?(?:[-–]\s*)?")
@@ -13266,6 +13356,13 @@ DIRECT_CALENDARS = [
      "default_category": "music", "kwargs": {"venue": "The Jazz Club at Aman New York", "address": "730 Fifth Ave, New York, NY 10019"}},
     {"name": "The Rum House (own calendar)", "url": "https://www.therumhousenyc.com/events/", "ua": UA_CHROME, "scraper": scrape_bentobox_events,
      "default_category": "music", "kwargs": {"venue": "The Rum House", "address": "228 W 47th St, New York, NY 10036"}},
+    {"name": "Ornithology Jazz Club (own calendar)", "url": "https://ornithologyjazzclub.com/brooklyn-bushwick-williamsburg-ornithology-jazz-club-events",
+     "ua": UA_CHROME, "scraper": scrape_spothopper_events, "default_category": "music",
+     "kwargs": {"spot_id": 491073, "venue": "Ornithology Jazz Club", "address": "6 Suydam St, Brooklyn, NY 11221"}},
+    {"name": "Cafe Ornithology (own calendar)", "url": "https://cafeornithology.com/", "ua": UA_CHROME, "scraper": scrape_spothopper_events,
+     "default_category": "music", "kwargs": {"spot_id": 492855, "venue": "Cafe Ornithology", "address": "1037 Broadway, Brooklyn, NY 11221"}},
+    {"name": "Café Carlyle (own calendar)", "url": "https://www.rosewoodhotels.com/en/the-carlyle-new-york/experiences/calendar", "ua": UA_CHROME,
+     "scraper": scrape_cafe_carlyle, "default_category": "music", "kwargs": {"venue": "Café Carlyle", "address": "35 E 76th St, New York, NY 10021"}},
     {"name": "Nublu 151 (own calendar)", "url": "https://nublu.net/", "ua": UA_CHROME, "scraper": scrape_nublu,
      "default_category": "music", "kwargs": {"venue": "Nublu 151", "address": "151 Avenue C, New York, NY 10009"}},
     {"name": "Silvana NYC (own calendar)", "url": "https://www.silvana-nyc.com/", "ua": UA_CHROME, "scraper": scrape_silvana,
