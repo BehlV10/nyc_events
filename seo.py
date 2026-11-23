@@ -266,10 +266,10 @@ HUBS = {
         "subtitle": "Concerts at Brooklyn Steel, Webster Hall, Terminal 5, jazz clubs, and indie rooms across the city.",
         "badge": "LIVE MUSIC", "query": "#cat=Music+%26+nightlife",
     },
-    "dj-techno-nights-nyc": {
-        "title": "DJ Nights, Techno & Dance Parties in NYC", "style": "edm", "limit": edm_hub.CARD_LIMIT,
+    "edm": {
+        "title": "EDM, Techno & DJ Nights in NYC", "style": "edm", "limit": edm_hub.CARD_LIMIT,
         "subtitle": "Techno, house, and dance parties at Nowadays, Elsewhere, Knockdown Center, Bossa Nova Civic Club, and more.",
-        "badge": "DJ & NIGHTLIFE", "query": "#cat=Music+%26+nightlife",
+        "badge": "EDM & DJ NIGHTS", "query": "#cat=Music+%26+nightlife",
     },
     "comedy-nyc": {
         "title": "Stand-Up Comedy Shows in NYC", "cats": {"comedy"},
@@ -655,7 +655,7 @@ _CORE_NAV_SLUGS = (
     ("christmas-markets-nyc", "Christmas Markets"),
     ("kids-family-events-nyc", "Kids & Family"),
     ("summer-camps", "Summer Camps"),
-    ("dj-techno-nights-nyc", "DJ & EDM"),
+    ("edm", "DJ & EDM"),
 )
 
 
@@ -889,7 +889,7 @@ def render_hub_page(slug, dated, site_url=None, max_events=120):
         <p>Day &amp; sleepaway camps with prices, ages &amp; sign-up dates</p>
       </div>
     </a>
-    <a href="../dj-techno-nights-nyc/" class="hub-guide-card{' active' if slug == 'dj-techno-nights-nyc' else ''}">
+    <a href="../edm/" class="hub-guide-card{' active' if slug == 'edm' else ''}">
       <span class="hub-guide-card-icon">⚡</span>
       <div class="hub-guide-card-info">
         <strong>DJ &amp; EDM Nights</strong>
@@ -985,6 +985,20 @@ def build_llms_txt(total_events, n_sources, site_url=None):
 """
 
 
+# Old hub URLs that moved; each gets a stub page that forwards to the new one.
+HUB_REDIRECTS = {"dj-techno-nights-nyc": "edm"}
+
+
+def render_redirect_page(new_slug, site_url=None):
+    url = page_url(f"{new_slug}/", site_url or get_site_url())
+    return (f'<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">'
+            f'<title>Moved</title><link rel="canonical" href="{escape(url)}">'
+            f'<meta name="robots" content="noindex">'
+            f'<meta http-equiv="refresh" content="0; url=../{new_slug}/">'
+            f'<script>location.replace("../{new_slug}/" + location.search + location.hash)</script>'
+            f'</head><body><a href="../{new_slug}/">This page moved here.</a></body></html>\n')
+
+
 def write_seo_files(base_dir, dated, total_events, n_sources, site_url=None):
     """Write hub pages, sitemap.xml, robots.txt, and llms.txt into base_dir."""
     site_url = site_url or get_site_url()
@@ -994,6 +1008,12 @@ def write_seo_files(base_dir, dated, total_events, n_sources, site_url=None):
         path = os.path.join(base_dir, slug, "index.html")
         with open(path, "w", encoding="utf-8") as f:
             f.write(render_hub_page(slug, dated, site_url))
+        written.append(path)
+    for old, new in HUB_REDIRECTS.items():
+        os.makedirs(os.path.join(base_dir, old), exist_ok=True)
+        path = os.path.join(base_dir, old, "index.html")
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(render_redirect_page(new, site_url))
         written.append(path)
     for name, content in (
         ("sitemap.xml", build_sitemap(site_url)),
