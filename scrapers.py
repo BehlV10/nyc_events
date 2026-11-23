@@ -1511,8 +1511,29 @@ def _donyc_detail(path, ua):
             "free": value("free_event") is True, "sold_out": value("tickets_sold_out") is True}
 
 
+_SLUG_FILLER = frozenset((
+    "tickets", "ticket", "event", "events", "show", "shows", "live", "night", "with", "presents",
+    "january", "february", "march", "april", "june", "july", "august", "september", "october",
+    "november", "december", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday",
+    "sunday", "brooklyn", "york", "manhattan", "queens", "bronx", "staten", "island", "nyc",
+))
+
+
+def _slug_contradicts_title(url, name):
+    """True when a link's page name is about something else: doNYC has paired Film Forum's
+    "threeASFOUR: FULL CIRCLE Q&A" with .../events/event/the-flowers-of-st-francis-november-26.
+    Only a wordy slug (two or more real words) that shares none of them with the title counts."""
+    slug = urlparse(url or "").path.rstrip("/").rsplit("/", 1)[-1].lower()
+    words = set(re.findall(r"[a-z]{4,}", slug)) - _SLUG_FILLER
+    if len(words) < 2:
+        return False
+    title = set(re.findall(r"[a-z]{4,}", (name or "").lower()))
+    return not words & title
+
+
 def _apply_donyc_detail(e, detail):
-    if detail.get("url") and "donyc.com" not in detail["url"]:
+    if (detail.get("url") and "donyc.com" not in detail["url"]
+            and not _slug_contradicts_title(detail["url"], e.get("name"))):
         e["url"] = e["ticket_url"] = detail["url"]
     if not e.get("price"):
         m = _DONYC_PRICE_RE.search(detail.get("info") or "")
@@ -5660,6 +5681,21 @@ def scrape_nyc_trivia_league(_url, ua):
     return events
 
 
+_PARKS_PAID_RE = re.compile(r"(?i)\b(admission|tickets?|prices?|cost|fee|entry)\b[^.$\n]{0,40}\$\s?(\d+(?:\.\d{2})?)")
+
+
+def _parks_price(description):
+    """The feed calls itself free, but partner events (Snug Harbor's lantern festival, house
+    museums) say "Admission: Ticket prices start at $18" in the description. "Free" otherwise,
+    and for a suggested donation."""
+    text = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", html.unescape(description or "")))
+    m = _PARKS_PAID_RE.search(text)
+    if not m or re.search(r"(?i)suggested donation|donations? (are )?(welcome|appreciated)", text[max(0, m.start() - 30):m.end()]):
+        return "Free"
+    amount = m.group(2).removesuffix(".00")
+    return f"From ${amount}" if re.search(r"(?i)\b(start|from|starting)\b", m.group(0)) else f"${amount}"
+
+
 def scrape_nyc_parks(url, ua):
     """NYC Parks Department official XML feed — 800+ free public events across all 5 boroughs."""
     events = []
@@ -5691,6 +5727,8 @@ def scrape_nyc_parks(url, ua):
             park = park_el.text.strip() if park_el is not None and park_el.text else "NYC Park"
             loc = loc_el.text.strip() if loc_el is not None and loc_el.text else park
             cats_raw = cat_el.text.strip() if cat_el is not None and cat_el.text else ""
+            desc_el = item.find("description")
+            price = _parks_price(desc_el.text if desc_el is not None else "")
 
             if not startdate:
                 continue
@@ -5742,7 +5780,7 @@ def scrape_nyc_parks(url, ua):
                 "date": dt.isoformat(),
                 "url": link,
                 "venue": venue_str,
-                "price": "Free",
+                "price": price,
                 "category": cat,
             })
     except Exception:
@@ -11437,8 +11475,8 @@ MANUAL_RECURRING_EVENTS = [
     ("Black Cat LES", "https://www.eventbrite.com/d/ny--new-york/baby-shoes/", "comedy", [
         ("Baby Shoes Stand-Up Comedy Show @ Black Cat LES", "https://www.eventbrite.com/d/ny--new-york/baby-shoes/", 2, 19, 0, "Free"),
     ]),
-    ("Kills Boro Brewing Company", "https://www.killsboro.com/", "music", [
-        ("Lofi Jazz Night @ Kills Boro Brewing Taproom (Staten Island)", "https://www.killsboro.com/", 2, 19, 0, "Free"),
+    ("Kills Boro Brewing Company", "https://www.killsboro.com/events", "music", [
+        ("Lofi Jazz Night @ Kills Boro Brewing Taproom (Staten Island)", "https://www.killsboro.com/events", 2, 19, 0, "Free"),
     ]),
     ("David Rubenstein Atrium", "https://www.lincolncenter.org/series/atrium-presents", "music", [
         ("David Rubenstein Atrium Free Live Performance @ Lincoln Center", "https://www.lincolncenter.org/series/atrium-presents", 2, 19, 30, "Free"),
