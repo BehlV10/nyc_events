@@ -96,7 +96,7 @@ def _line(e, free_note=False):
 def _footer():
     return [
         "---",
-        f"*Pulled from [NYC Events]({page_url('')}), a free, ad-free calendar of upcoming NYC events from 600+ venue "
+        f"*Pulled from [NYC Fun Events]({page_url('')}), a free, ad-free calendar of upcoming NYC events from 600+ venue "
         f"calendars and community feeds, updated twice a day. More: [this weekend]({page_url('things-to-do-nyc-this-weekend/')}) · "
         f"[free this weekend]({page_url('free-events-nyc-this-weekend/')}) · [run clubs]({page_url('run-clubs-nyc/')}) · "
         f"[DJ nights]({page_url('edm/')}).*",
@@ -205,6 +205,10 @@ def main(argv=None):
     with open(args.out, "w", encoding="utf-8") as f:
         f.write(post)
     print(f"wrote {args.out} ({len(post.splitlines())} lines) for {get_site_url()}")
+
+    # The same post, as the body of the weekly email (email/<name>.html)
+    from reddit_to_email import report as write_email_version
+    write_email_version(args.out)
 
 
 if __name__ == "__main__":
