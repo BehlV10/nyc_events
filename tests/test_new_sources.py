@@ -165,7 +165,19 @@ class PoshNyc(unittest.TestCase):
         for gone in ("Secret Rave", "Online Mixer", "Jersey Jam", "Old Party", "Harbor Cruise"):
             self.assertNotIn(gone, names)
         salsa = next(e for e in evs if e["name"] == "Salsa Night")
-        self.assertEqual((salsa["url"], salsa["price"], salsa["venue"]), ("https://posh.vip/e/a", "Free", "San Antonios"))
+        self.assertEqual((salsa["url"], salsa["price"], salsa["venue"]), ("https://posh.vip/e/a", None, "San Antonios"))
+        # $0 is only the cheapest tier ("Ladies free w/ RSVP"), so it isn't called free
+        self.assertEqual(next(e for e in evs if e["name"] == "Late One")["price"], "$20+")
+
+    def test_meetup_tickets_sold_elsewhere_are_not_free(self):
+        for desc in ("*Paid Event* ($125 per guest) To book, click here",
+                     "\\*GET TICKETS AT: (https://www.eventbrite.com/e/game-night-social-tickets-1)",
+                     "Two events for the price of one. A great way to make new connections",
+                     "RSVP here to secure your spot: (https://6077.eventbrite.com/) Meetup RSVPs don't guarantee entry"):
+            self.assertTrue(scrapers.meetup_paid_elsewhere(desc), desc)
+        for desc in ("Let's see old friends and make new ones. Bring a dish if you like.", None, "Free entry, all welcome",
+                     "We will hike 5 miles. Please be sure to register here on the club site"):
+            self.assertFalse(scrapers.meetup_paid_elsewhere(desc), desc)
 
     def test_nyc_places_with_out_of_town_words_are_kept(self):
         pages = [{"events": [self._ev("a", "LIC Rooftop", "Cavalli Long Island City"),

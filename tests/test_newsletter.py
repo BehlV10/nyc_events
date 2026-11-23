@@ -1,4 +1,4 @@
-"""Tests for the NYC Weekly sign-up page and the footer box that links to it."""
+"""Tests for the NYC Fun Events Weekly sign-up page and the footer box that links to it."""
 
 import os
 import sys

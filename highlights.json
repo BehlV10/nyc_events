@@ -790,5 +790,2082 @@
     "start_date": "2026-11-27",
     "expires": "2026-11-27",
     "note": "A stacked all-NYC underground lineup featuring AceMo's raw jungle/house energy, Swami Sound live, and PTP founder GENG on Nowadays' audiophile sound system."
+  },
+  {
+    "id": "nyc-wk48-000-tristan-bowling",
+    "match": {
+      "name_contains": "Tristan Bowling",
+      "venue_contains": "stand"
+    },
+    "badge": "Comedy Pick",
+    "note": "A Saturday lineup at The Stand's Union Square club with Tristan Bowling, Oscar Aydin, Mycal Dede and more.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-001-katie-hannigan",
+    "match": {
+      "name_contains": "Katie Hannigan",
+      "venue_contains": "stand west"
+    },
+    "badge": "Comedy Pick",
+    "note": "Katie Hannigan, Bonnie McFarlane and Sean Patton headline a stacked lineup at The Stand's West Side room.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-002-bells-are-ringing",
+    "match": {
+      "name_contains": "Bells Are Ringing",
+      "venue_contains": "moving image"
+    },
+    "badge": "Film Pick",
+    "note": "Vincente Minnelli's New York musical comedy with Judy Holliday as a nosy answering-service operator who falls for a client, opposite Dean Martin.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-003-post-thanksgiving-day-hike",
+    "match": {
+      "name_contains": "Post-Thanksgiving Day Hike",
+      "venue_contains": "van cortlandt"
+    },
+    "badge": "Outdoors Pick",
+    "note": "Work off the turkey with a free Urban Park Rangers hike through Van Cortlandt Park.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-004-running-group",
+    "match": {
+      "name_contains": "Running Group",
+      "venue_contains": "van cortlandt"
+    },
+    "badge": "Run Club",
+    "note": "Beginner-friendly walk/run intervals in Van Cortlandt Park, building step by step toward a 5K.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-005-proximity-exhibition",
+    "match": {
+      "name_contains": "Proximity Exhibition",
+      "venue_contains": "newhouse"
+    },
+    "badge": "Art Pick",
+    "note": "A group show of Snug Harbor's artists in residence, including Erin Butler, Linda Butti and Gayle Tanaka.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-006-winter-lantern-festival",
+    "match": {
+      "name_contains": "Winter Lantern Festival",
+      "venue_contains": "snug harbor"
+    },
+    "badge": "Holiday Pick",
+    "note": "Hundreds of glowing lanterns light up the grounds of Snug Harbor on Staten Island.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-007-bryant-park-outdoor-board-games",
+    "match": {
+      "name_contains": "Bryant Park Outdoor Board Games",
+      "venue_contains": "bryant park"
+    },
+    "badge": "Free Pick",
+    "note": "Free board games and ping pong tables out on the lawn side of Bryant Park, behind the main library.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-008-forever-ray",
+    "match": {
+      "name_contains": "Forever Ray",
+      "venue_contains": "blue note"
+    },
+    "badge": "Jazz Pick",
+    "note": "Kenny Brawner and Angela Workman lead a brunch-set tribute to the music of Ray Charles.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-009-ehud-asherie",
+    "match": {
+      "name_contains": "Ehud Asherie",
+      "venue_contains": "birdland"
+    },
+    "badge": "Jazz Pick",
+    "note": "Pianist Ehud Asherie, who draws on jazz from many eras, leads an early set at Birdland.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-010-stayofftherocks-fest",
+    "match": {
+      "name_contains": "Stayofftherocks Fest",
+      "venue_contains": "bowery ballroom"
+    },
+    "badge": "Indie Pick",
+    "note": "An 18+ indie bill: villagerrr, Mila Culpa, mer marcum, Babe City and Cooper Moore. $22 in advance.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-011-fork-n-film",
+    "match": {
+      "name_contains": "Fork n' Film",
+      "venue_contains": "city winery"
+    },
+    "badge": "Holiday Pick",
+    "note": "Elf on the big screen at City Vineyard on Pier 26, with a multi-course dinner inspired by the movie.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-012-rangers-vs-calgary",
+    "match": {
+      "name_contains": "Rangers vs. Calgary",
+      "venue_contains": "madison square garden"
+    },
+    "badge": "Sports Pick",
+    "note": "The Rangers host the Calgary Flames at the Garden.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-013-shaun-cassidy",
+    "match": {
+      "name_contains": "Shaun Cassidy",
+      "venue_contains": "town hall"
+    },
+    "badge": "Music Pick",
+    "note": "The 70s pop idol turned TV writer-producer (American Gothic) at The Town Hall.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-014-night-at-the-museum",
+    "match": {
+      "name_contains": "Night at the Museum",
+      "venue_contains": "nitehawk"
+    },
+    "badge": "Family Film",
+    "note": "Ben Stiller's museum-comes-alive comedy at Nitehawk's Williamsburg cinema, a morning show for families.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-015-tyla",
+    "match": {
+      "name_contains": "TYLA",
+      "venue_contains": "brooklyn paramount"
+    },
+    "badge": "Top Pick",
+    "note": "South African pop star Tyla, the Grammy winner behind \"Water,\" brings her A*Pop World Tour to Brooklyn Paramount.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-016-troyboi",
+    "match": {
+      "name_contains": "TroyBoi",
+      "venue_contains": "brooklyn steel"
+    },
+    "badge": "Club Pick",
+    "note": "London producer TroyBoi brings his trap- and bass-heavy set to Brooklyn Steel, with Ero808 opening.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-017-after-dark-friendsgiving",
+    "match": {
+      "name_contains": "AFTER DARK: FRIENDSgiving",
+      "venue_contains": "bogart"
+    },
+    "badge": "Party Pick",
+    "note": "A late-night Friendsgiving party running through R&B, dancehall and house.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-018-tromac",
+    "match": {
+      "name_contains": "TROMAC",
+      "venue_contains": "elsewhere"
+    },
+    "badge": "Club Pick",
+    "note": "Dickappointment hosts TROMAC with Kenni Javon and the Libby Brothers across Elsewhere's full venue.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-019-altiverse-brunch",
+    "match": {
+      "name_contains": "Altiverse Brunch",
+      "venue_contains": "sanger hall"
+    },
+    "badge": "Party Pick",
+    "note": "A daytime brunch party from the Out The Box series at Sanger Hall in Sunnyside.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-020-momi-after-dark",
+    "match": {
+      "name_contains": "MoMI After Dark",
+      "venue_contains": "moving image"
+    },
+    "badge": "Museum Night",
+    "note": "A lantern-lit tour of the museum's spookier side, with objects from The Exorcist and The Silence of the Lambs.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-021-lost-in-paradise",
+    "match": {
+      "name_contains": "LOST IN PARADISE",
+      "venue_contains": "lost in paradise"
+    },
+    "badge": "Party Pick",
+    "note": "A reggaeton night on the Lost in Paradise rooftop in Queens.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-022-queer-field-day",
+    "match": {
+      "name_contains": "Queer Field Day",
+      "venue_contains": "momentum"
+    },
+    "badge": "Meet People",
+    "note": "Queer Field Day in the Bronx, hosted by Momentum with Jada.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-023-public-gallery-tour",
+    "match": {
+      "name_contains": "Public Gallery Tour",
+      "venue_contains": "wave hill"
+    },
+    "badge": "Free Pick",
+    "note": "Gallery greeters lead a free tour of the Glyndor Gallery shows, which look at nature, culture and place.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-024-westerleigh-park",
+    "match": {
+      "name_contains": "Westerleigh Park"
+    },
+    "badge": "Volunteer",
+    "note": "Help the Westerleigh Parks Coalition clean up and plant in their Staten Island park.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-025-orienteering-fundamentals",
+    "match": {
+      "name_contains": "Orienteering Fundamentals",
+      "venue_contains": "greenbelt"
+    },
+    "badge": "Outdoors Pick",
+    "note": "Learn to find your way through the Staten Island Greenbelt with just a map and compass.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-026-harlem-gospel-choir",
+    "match": {
+      "name_contains": "Harlem Gospel Choir",
+      "venue_contains": "blue note"
+    },
+    "badge": "Music Pick",
+    "note": "The Harlem Gospel Choir brings its Sunday brunch set to the Blue Note.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-027-joie-bianco",
+    "match": {
+      "name_contains": "Joie Bianco",
+      "venue_contains": "birdland"
+    },
+    "badge": "Jazz Pick",
+    "note": "Staten Island jazz singer Joie Bianco, 24, whose warm tone draws on Ella Fitzgerald and Dinah Washington.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-028-neo-soul-favorites",
+    "match": {
+      "name_contains": "Neo-Soul Favorites",
+      "venue_contains": "sony hall"
+    },
+    "badge": "Music Pick",
+    "note": "A candlelit string-and-band set of neo-soul favorites, with songs by Prince and Childish Gambino.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-029-matt-maher",
+    "match": {
+      "name_contains": "Matt Maher",
+      "venue_contains": "carnegie"
+    },
+    "badge": "Holiday Pick",
+    "note": "Christian singer Matt Maher and The Chosen's Jonathan Roumie (who plays Jesus) host an Advent evening at Carnegie Hall.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-030-cuscampbell",
+    "match": {
+      "name_contains": "CusCampbell",
+      "venue_contains": "city winery"
+    },
+    "badge": "Music Pick",
+    "note": "R&B singer-songwriter and trombonist CusCampbell mixes smooth vocals with a live band.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-031-war-and-treaty",
+    "match": {
+      "name_contains": "War And Treaty",
+      "venue_contains": "blue note"
+    },
+    "badge": "Music Pick",
+    "note": "Husband-and-wife soul and Americana duo The War and Treaty in the Blue Note's small room.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-032-highly-suspicious",
+    "match": {
+      "name_contains": "Highly Suspicious",
+      "venue_contains": "comedy club"
+    },
+    "badge": "Comedy Pick",
+    "note": "Aaron Putnam, Kerryn Feehan and Zach Liss on the Upper West Side, a short walk from the Met.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-033-chus-ceballos",
+    "match": {
+      "name_contains": "Chus + Ceballos",
+      "venue_contains": "superior ingredients"
+    },
+    "badge": "Club Pick",
+    "note": "Spanish house duo Chus + Ceballos play a Sunday afternoon set at Superior Ingredients. 21+.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-034-gianmarco-soresi",
+    "match": {
+      "name_contains": "Gianmarco Soresi",
+      "venue_contains": "bell house"
+    },
+    "badge": "Comedy Pick",
+    "note": "Comedian Gianmarco Soresi, known for his crowd-work clips, headlines The Bell House.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-035-gone-fishing",
+    "match": {
+      "name_contains": "Gone Fishing",
+      "venue_contains": "union hall"
+    },
+    "badge": "Comedy Pick",
+    "note": "Wally Baram (What We Do in the Shadows) and Vikrant Sunderlal host, with guests Sabrina Wu and Rachel Kaly.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-036-good-comics",
+    "match": {
+      "name_contains": "Good Comics",
+      "venue_contains": "flop house"
+    },
+    "badge": "Comedy Pick",
+    "note": "A stand-up showcase in Flop House Comedy's Williamsburg room.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-037-justin-strauss",
+    "match": {
+      "name_contains": "Justin Strauss",
+      "venue_contains": "refuge"
+    },
+    "badge": "Club Pick",
+    "note": "Downtown DJ legend Justin Strauss plays classic house and disco at Refuge's Sunday Selectors.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-038-unplugged-nature-exploration",
+    "match": {
+      "name_contains": "Unplugged Nature Exploration",
+      "venue_contains": "cunningham"
+    },
+    "badge": "Outdoors Pick",
+    "note": "A slow, phone-free morning hike in Cunningham Park with the Urban Park Rangers.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-039-marine-mammals",
+    "match": {
+      "name_contains": "Marine Mammals",
+      "venue_contains": "rockaway"
+    },
+    "badge": "Outdoors Pick",
+    "note": "Learn about the whales and seals that have been showing up off Rockaway Beach, then go look for them.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-040-where-dere-s-a-will",
+    "match": {
+      "name_contains": "Where Dere's a Will",
+      "venue_contains": "jamaica performing"
+    },
+    "badge": "Theater Pick",
+    "note": "A Jamaican comedy by Oliver Samuels about a family fighting over a will, full of greed and twists.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-041-split-rock",
+    "match": {
+      "name_contains": "Split Rock",
+      "venue_contains": "pelham"
+    },
+    "badge": "Outdoors Pick",
+    "note": "A free ranger hike through Pelham Bay Park to historic Split Rock, looking for wildlife on the way.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-042-sayry",
+    "match": {
+      "name_contains": "Sayry",
+      "venue_contains": "walton"
+    },
+    "badge": "Meet People",
+    "note": "A Bronx Friendsgiving party. RSVP on Posh.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-043-upcycled-bags",
+    "match": {
+      "name_contains": "Upcycled Bags",
+      "venue_contains": "clay pit"
+    },
+    "badge": "Family Pick",
+    "note": "Bring an old shirt and turn it into a tote bag at Clay Pit Ponds on Staten Island.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-044-killmeyer",
+    "match": {
+      "name_contains": "Killmeyer",
+      "venue_contains": "killmeyer"
+    },
+    "badge": "Holiday Pick",
+    "note": "A German Christmas market with 30+ local vendors and Mrs. Claus at Killmeyer's beer garden on Staten Island.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-045-gazillion-bubble-show",
+    "match": {
+      "name_contains": "Gazillion Bubble Show",
+      "venue_contains": "new world stages"
+    },
+    "badge": "Family Pick",
+    "note": "The long-running bubble show where kids end up inside giant bubbles.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-046-jamie-allan",
+    "match": {
+      "name_contains": "Jamie Allan",
+      "venue_contains": "new world stages"
+    },
+    "badge": "Family Pick",
+    "note": "British magician Jamie Allan's high-tech illusion show.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-047-aladdin",
+    "match": {
+      "name_contains": "Aladdin",
+      "venue_contains": "new amsterdam"
+    },
+    "badge": "Broadway",
+    "note": "Disney's Aladdin, with \"Friend Like Me\" and the flying carpet, at the New Amsterdam.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-048-just-in-time",
+    "match": {
+      "name_contains": "Just In Time",
+      "venue_contains": "circle in the square"
+    },
+    "badge": "Broadway",
+    "note": "The Bobby Darin musical, staged in the round like a 60s supper club.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-049-little-shop-of-horrors",
+    "match": {
+      "name_contains": "Little Shop Of Horrors",
+      "venue_contains": "westside"
+    },
+    "badge": "Off-Broadway",
+    "note": "The cult musical about a man-eating plant, in its long off-Broadway revival.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-050-much-ado-about-nothing",
+    "match": {
+      "name_contains": "Much Ado About Nothing",
+      "venue_contains": "winter garden"
+    },
+    "badge": "Broadway",
+    "note": "Shakespeare's sparring-lovers comedy on Broadway at the Winter Garden.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-051-radio-city-rockettes",
+    "match": {
+      "name_contains": "Radio City Rockettes",
+      "venue_contains": "radio city"
+    },
+    "badge": "Holiday Pick",
+    "note": "The Rockettes' Christmas Spectacular, with the kick line and the parade of the wooden soldiers.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-052-elektra",
+    "match": {
+      "name_contains": "Elektra",
+      "venue_contains": "polonsky"
+    },
+    "badge": "Theater Pick",
+    "note": "Elektra at Theatre for a New Audience's Polonsky Shakespeare Center in Fort Greene.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-053-spring-awakening",
+    "match": {
+      "name_contains": "Spring Awakening",
+      "venue_contains": "seaview"
+    },
+    "badge": "Theater Pick",
+    "note": "The rock musical about teenagers in 1890s Germany, staged at Studio Seaview.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-054-west-village-drag-show",
+    "match": {
+      "name_contains": "West Village Drag Show",
+      "venue_contains": "pieces"
+    },
+    "badge": "Free Pick",
+    "note": "Free nightly drag at Pieces, a West Village gay dive bar since 1993.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-055-fraser-square",
+    "match": {
+      "name_contains": "Fraser Square",
+      "venue_contains": "fraser square"
+    },
+    "badge": "Volunteer",
+    "note": "Help Friends of Fraser Square clean up their Brooklyn park.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-056-kissena-park-forest-restoration",
+    "match": {
+      "name_contains": "Kissena Park Forest Restoration",
+      "venue_contains": "kissena"
+    },
+    "badge": "Volunteer",
+    "note": "Pitch in on forest restoration in Kissena Park, Queens.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-057-winter-village-at-bryant-park",
+    "match": {
+      "name_contains": "Winter Village at Bryant Park",
+      "venue_contains": "bryant park"
+    },
+    "badge": "Holiday Pick",
+    "note": "180+ holiday kiosks around the free-admission ice rink: gifts, ornaments and winter snacks.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-058-post-thanksgiving-day-super-hike",
+    "match": {
+      "name_contains": "Post-Thanksgiving Day Super Hike",
+      "venue_contains": "prospect park"
+    },
+    "badge": "Outdoors Pick",
+    "note": "A post-Thanksgiving scramble through Prospect Park with the rangers and your neighbors.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-059-minnie-evans",
+    "match": {
+      "name_contains": "Minnie Evans",
+      "venue_contains": "whitney"
+    },
+    "badge": "Art Pick",
+    "note": "A docent tour of the Whitney's show on Minnie Evans, the self-taught North Carolina artist known for her visionary drawings.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-060-nyrr-open-run-canarsie",
+    "match": {
+      "name_contains": "NYRR Open Run: Canarsie",
+      "venue_contains": "canarsie"
+    },
+    "badge": "Run Club",
+    "note": "A free, volunteer-led 5K that runs every week in Canarsie Park.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-061-small-business-saturday",
+    "match": {
+      "name_contains": "Small Business Saturday",
+      "venue_contains": "greenlight"
+    },
+    "badge": "Shop Local",
+    "note": "Shop local at Greenlight Bookstore and its stationery shop Yours Truly in Fort Greene.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-062-park-slope-tree-lighting",
+    "match": {
+      "name_contains": "Park Slope Tree Lighting",
+      "venue_contains": "park slope"
+    },
+    "badge": "Holiday Pick",
+    "note": "The tree goes on at 5:15, with kids' music from Rolie Polie Guacamole, Mexican hot chocolate and photos with Santa.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-063-jason-ewald",
+    "match": {
+      "name_contains": "Jason Ewald",
+      "venue_contains": "groove"
+    },
+    "badge": "Free Pick",
+    "note": "A free jazz trio set at Groove on MacDougal Street.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-064-freak2freak",
+    "match": {
+      "name_contains": "Freak2Freak",
+      "venue_contains": "mood ring"
+    },
+    "badge": "Club Pick",
+    "note": "A free 7–10pm happy hour of bass-heavy house, acid and garage at Mood Ring. 21+.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-065-reggaeton-on-ludlow",
+    "match": {
+      "name_contains": "Reggaeton on Ludlow",
+      "venue_contains": "mehanata"
+    },
+    "badge": "Party Pick",
+    "note": "Latin and reggaeton dance night at Mehanata on Ludlow Street.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-066-bluey",
+    "match": {
+      "name_contains": "Bluey",
+      "venue_contains": "pop-up"
+    },
+    "badge": "Family Pick",
+    "note": "A free giant \"sand globe\" pop-up at Hudson Yards, based on Bluey's Christmas episode \"Verandah Santa.\" Fri–Sun only.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-067-grateful-for-trees",
+    "match": {
+      "name_contains": "Grateful for Trees",
+      "venue_contains": "wave hill"
+    },
+    "badge": "Family Pick",
+    "note": "Print leaves onto a reusable canvas bag at Wave Hill, with family storytime at 11:30.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-068-weekend-kids-art-studio",
+    "match": {
+      "name_contains": "Weekend Kids Art Studio",
+      "venue_contains": "city of new york"
+    },
+    "badge": "Family Pick",
+    "note": "A drop-in art project for ages 3+ inspired by the Museum of the City of New York's collection.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-069-kids-session",
+    "match": {
+      "name_contains": "Kids Session",
+      "venue_contains": "skate space"
+    },
+    "badge": "Family Pick",
+    "note": "Free kids' skate session at Vans Skate Space 198 in Brooklyn.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-070-paw-patrol-paint",
+    "match": {
+      "name_contains": "Paw Patrol Paint",
+      "venue_contains": "partake"
+    },
+    "badge": "Family Pick",
+    "note": "Kids paint PAW Patrol pups; the ticket includes lunch and supplies.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-071-nature-puppet-show",
+    "match": {
+      "name_contains": "Nature Puppet Show",
+      "venue_contains": "crotona"
+    },
+    "badge": "Family Pick",
+    "note": "Kids write and stage their own puppet show about park animals at the Crotona Nature Center.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-072-bonnie-grubman",
+    "match": {
+      "name_contains": "BONNIE GRUBMAN",
+      "venue_contains": "books of wonder"
+    },
+    "badge": "Family Pick",
+    "note": "Author Bonnie Grubman reads her Hanukkah picture book, Harriet Hubbard and the Sold-Out Hanukkah.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-073-rock-and-roll-playhouse",
+    "match": {
+      "name_contains": "Rock And Roll Playhouse",
+      "venue_contains": "brooklyn bowl"
+    },
+    "badge": "Family Pick",
+    "note": "A Beatles sing-and-dance-along concert for kids at Brooklyn Bowl.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-074-cupcake-creations",
+    "match": {
+      "name_contains": "Cupcake Creations",
+      "venue_contains": "partake"
+    },
+    "badge": "Family Pick",
+    "note": "Kids frost and sprinkle their own cupcakes at Partake in Queens.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-075-art-of-muzic",
+    "match": {
+      "name_contains": "Art of Muzic",
+      "venue_contains": "s.o.b"
+    },
+    "badge": "Music Pick",
+    "note": "Connie Diiamond, Kyah Baby, JOETHEPOET and Scott Morris, hosted by Vee Henny and DJ Drewski.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-076-open-friendsgiving",
+    "match": {
+      "name_contains": "Open Friendsgiving",
+      "venue_contains": "ocabanon"
+    },
+    "badge": "Meet People",
+    "note": "The Free Thinker Institute's open Friendsgiving: bring a dish, a friend or just yourself. Free.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-077-blue-wave-love",
+    "match": {
+      "name_contains": "BLUE WAVE LOVE",
+      "venue_contains": "sour mouse"
+    },
+    "badge": "Meet People",
+    "note": "Speed dating for people in their 20s and 30s at Sour Mouse on the Lower East Side. Tickets on Eventbrite.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-078-leon-lewis",
+    "match": {
+      "name_contains": "Leon & Lewis",
+      "venue_contains": "joe's pub"
+    },
+    "badge": "Music Pick",
+    "note": "Leon & Lewis at Joe's Pub, hosted by Joél Leon.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-079-ages-60-to-77",
+    "match": {
+      "name_contains": "Ages 60 to 77",
+      "venue_contains": "wilson"
+    },
+    "badge": "Meet People",
+    "note": "Speed dating for singles 60 to 77 in Chelsea. Register on Eventbrite; Meetup RSVPs don't hold a spot.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-080-speed-dating-friendsgiving",
+    "match": {
+      "name_contains": "Speed Dating & Friendsgiving",
+      "venue_contains": "wilson"
+    },
+    "badge": "Meet People",
+    "note": "A few quick dates, then a Friendsgiving party with more singles in their 30s and 40s. $29.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-081-new-members-members-welcome",
+    "match": {
+      "name_contains": "New Members Members Welcome",
+      "venue_contains": "innside"
+    },
+    "badge": "Meet People",
+    "note": "New York Social Network's Friendsgiving and new-members party. Tickets on their site.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-082-pick-up-soccer",
+    "match": {
+      "name_contains": "Pick-up Soccer"
+    },
+    "badge": "Meet People",
+    "note": "Early Sunday pickup soccer in Long Island City; $1 to play.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-083-do-portugal-circus",
+    "match": {
+      "name_contains": "Do Portugal Circus",
+      "venue_contains": "staten island mall"
+    },
+    "badge": "Family Pick",
+    "note": "The Do Portugal Circus performs under its big top at the Staten Island Mall.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-084-david-finck",
+    "match": {
+      "name_contains": "David Finck",
+      "venue_contains": "birdland"
+    },
+    "badge": "Jazz Pick",
+    "note": "Bassist David Finck leads a quintet with Joe Locke on vibes, Sam Dillon on tenor and Dennis Mackrel on drums.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-085-amber-iman",
+    "match": {
+      "name_contains": "Amber Iman",
+      "venue_contains": "joe's pub"
+    },
+    "badge": "Music Pick",
+    "note": "Broadway singer Amber Iman in concert at Joe's Pub.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-086-future-of-jazz-orchestra",
+    "match": {
+      "name_contains": "Future of Jazz Orchestra",
+      "venue_contains": "dizzy"
+    },
+    "badge": "Jazz Pick",
+    "note": "A big band of rising young players at Dizzy's Club, overlooking Columbus Circle.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-087-rangers-vs-carolina",
+    "match": {
+      "name_contains": "Rangers vs. Carolina",
+      "venue_contains": "madison square garden"
+    },
+    "badge": "Sports Pick",
+    "note": "The Rangers host the Carolina Hurricanes at the Garden.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-088-little-black-book",
+    "match": {
+      "name_contains": "Little Black Book",
+      "venue_contains": "town hall"
+    },
+    "badge": "Music Pick",
+    "note": "A rock concert version of the concept album about Hollywood madam Heidi Fleiss, starring Broadway's ORFEH.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-089-zohar-adam",
+    "match": {
+      "name_contains": "Zohar & Adam",
+      "venue_contains": "blue note"
+    },
+    "badge": "Music Pick",
+    "note": "Zohar & Adam play an evening set at the Blue Note.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-090-nets-vs-oklahoma-city",
+    "match": {
+      "name_contains": "Nets vs. Oklahoma City",
+      "venue_contains": "barclays"
+    },
+    "badge": "Sports Pick",
+    "note": "The Nets host the Oklahoma City Thunder at Barclays.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-091-hearth",
+    "match": {
+      "name_contains": "Hearth",
+      "venue_contains": "union hall"
+    },
+    "badge": "Comedy Pick",
+    "note": "Part two of Charlie Bardey's three-part stand-up show, The Hearth's Promise.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-092-lcd-soundsystem",
+    "match": {
+      "name_contains": "LCD Soundsystem",
+      "venue_contains": "brooklyn steel"
+    },
+    "badge": "Top Pick",
+    "note": "James Murphy's LCD Soundsystem play Brooklyn Steel, one of several nights in the room this week.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-093-lucy-dacus",
+    "match": {
+      "name_contains": "Lucy Dacus",
+      "venue_contains": "music hall of williamsburg"
+    },
+    "badge": "Indie Pick",
+    "note": "Lucy Dacus (also of boygenius) in the intimate Music Hall of Williamsburg.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-094-stamptown",
+    "match": {
+      "name_contains": "Stamptown",
+      "venue_contains": "bell house"
+    },
+    "badge": "Comedy Pick",
+    "note": "Stamptown live at The Bell House.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-095-holiday-market",
+    "match": {
+      "name_contains": "Holiday Market",
+      "venue_contains": "queens county farm"
+    },
+    "badge": "Holiday Pick",
+    "note": "A holiday market at Queens County Farm, New York City's largest working farm.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-096-give-the-gift-of-queens",
+    "match": {
+      "name_contains": "Give the Gift of Queens",
+      "venue_contains": "queens historical"
+    },
+    "badge": "History Pick",
+    "note": "A Giving Tuesday open house at Kingsland Homestead, home of the Queens Historical Society.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-097-adult-spelling-bee",
+    "match": {
+      "name_contains": "Adult Spelling Bee",
+      "venue_contains": "q.e.d"
+    },
+    "badge": "Fun Night Out",
+    "note": "Comedians Calvin Cato (a former spelling bee champ) and Hannah Lieberman host a bee for grown-ups; every speller gets a prize.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-098-joe-lovano",
+    "match": {
+      "name_contains": "Joe Lovano",
+      "venue_contains": "birdland"
+    },
+    "badge": "Jazz Pick",
+    "note": "Saxophonist Joe Lovano leads a big band through his Streams of Expression suite.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-099-ava-duvernay",
+    "match": {
+      "name_contains": "Ava DuVernay",
+      "venue_contains": "town hall"
+    },
+    "badge": "Talk Pick",
+    "note": "Ava DuVernay discusses her new film 14th, on the history of the 14th Amendment, at a Public Theater forum.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-100-bossa-swings",
+    "match": {
+      "name_contains": "Bossa Swings",
+      "venue_contains": "dizzy"
+    },
+    "badge": "Jazz Pick",
+    "note": "Julian Lee's quartet and singer Mar Vilaseca mark the Jobim and Getz centennials with bossa nova.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-101-seven-guitars",
+    "match": {
+      "name_contains": "Seven Guitars",
+      "venue_contains": "newhouse"
+    },
+    "badge": "Theater Pick",
+    "note": "August Wilson's 1940s Pittsburgh play about a blues guitarist's last week, at Lincoln Center.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-102-beethoven-piano-sonatas",
+    "match": {
+      "name_contains": "Beethoven Piano Sonatas",
+      "venue_contains": "chamber music society"
+    },
+    "badge": "Classical Pick",
+    "note": "The third program in the Chamber Music Society's survey of Beethoven's piano sonatas.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-103-all-request-set",
+    "match": {
+      "name_contains": "All Request Set",
+      "venue_contains": "webster hall"
+    },
+    "badge": "Indie Pick",
+    "note": "Lucy Dacus plays an all-request set, with Infinity Song and comedian Julio Torres.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-104-syd",
+    "match": {
+      "name_contains": "Syd",
+      "venue_contains": "brooklyn paramount"
+    },
+    "badge": "Music Pick",
+    "note": "R&B singer Syd, of The Internet, on her Beard Tour at Brooklyn Paramount.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-105-brain-rot-sip",
+    "match": {
+      "name_contains": "Brain Rot Sip",
+      "venue_contains": "flop house"
+    },
+    "badge": "Comedy Pick",
+    "note": "Brain Rot Sip & Act at Flop House Comedy's Williamsburg room.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-106-jeff-scheen",
+    "match": {
+      "name_contains": "Jeff Scheen",
+      "venue_contains": "littlefield"
+    },
+    "badge": "Comedy Pick",
+    "note": "Jeff Scheen tapes a stand-up special at Littlefield, with Jeff Arcuri.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-107-cowboy-hunters",
+    "match": {
+      "name_contains": "Cowboy Hunters",
+      "venue_contains": "brooklyn steel"
+    },
+    "badge": "Top Pick",
+    "note": "Another night of LCD Soundsystem's Brooklyn Steel run, with Cowboy Hunters opening.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-108-loveislove",
+    "match": {
+      "name_contains": "LOVEisLOVE",
+      "venue_contains": "music hall of williamsburg"
+    },
+    "badge": "Music Pick",
+    "note": "LOVEisLOVE late show at Music Hall of Williamsburg.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-109-spill-the-t",
+    "match": {
+      "name_contains": "Spill the T",
+      "venue_contains": "35-11"
+    },
+    "badge": "Meet People",
+    "note": "The Q-Center's monthly trans and non-binary social in Astoria, with World AIDS Day trivia.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-110-astoria-board-game-club",
+    "match": {
+      "name_contains": "Astoria Board Game Club",
+      "venue_contains": "q.e.d"
+    },
+    "badge": "Meet People",
+    "note": "Bring a game or play one of theirs at QED's free board game night.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-111-office-epic-trivia",
+    "match": {
+      "name_contains": "Office Epic Trivia",
+      "venue_contains": "boske"
+    },
+    "badge": "Trivia",
+    "note": "Free trivia on The Office at Boské in Queens.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-112-doomscroll",
+    "match": {
+      "name_contains": "Doomscroll",
+      "venue_contains": "pregones"
+    },
+    "badge": "Theater Pick",
+    "note": "A new interactive forum-theater play about mental health from Pregones in the Bronx.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-113-men-s-basketball-vs-boston-university",
+    "match": {
+      "name_contains": "Men's Basketball vs Boston University",
+      "venue_contains": "fordham"
+    },
+    "badge": "Sports Pick",
+    "note": "Fordham men's basketball hosts Boston University at the Rose Hill Gym.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-114-walk-with-a-doc",
+    "match": {
+      "name_contains": "Walk with a Doc",
+      "venue_contains": "willowbrook"
+    },
+    "badge": "Outdoors Pick",
+    "note": "A free group walk in Willowbrook Park led by a local doctor.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-115-tot-time",
+    "match": {
+      "name_contains": "Tot Time",
+      "venue_contains": "clay pit"
+    },
+    "badge": "Family Pick",
+    "note": "Tot Time Tuesdays for little ones at Clay Pit Ponds State Park Preserve on Staten Island.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-116-gilles-vonsattel",
+    "match": {
+      "name_contains": "Gilles Vonsattel",
+      "venue_contains": "chamber music society"
+    },
+    "badge": "Classical Pick",
+    "note": "Pianist Gilles Vonsattel plays a late-morning recital for the Chamber Music Society.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-117-turnover",
+    "match": {
+      "name_contains": "Turnover",
+      "venue_contains": "irving plaza"
+    },
+    "badge": "Indie Pick",
+    "note": "Dream-pop band Turnover's Down On Earth tour, moved from Brooklyn Paramount to Irving Plaza.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-118-nate-smith",
+    "match": {
+      "name_contains": "Nate Smith",
+      "venue_contains": "poisson rouge"
+    },
+    "badge": "Jazz Pick",
+    "note": "Drummer and producer Nate Smith, known for his groove-heavy band Kinfolk, at Le Poisson Rouge.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-119-nutcracker",
+    "match": {
+      "name_contains": "Nutcracker",
+      "venue_contains": "koch"
+    },
+    "badge": "Holiday Pick",
+    "note": "New York City Ballet's Balanchine Nutcracker, with its growing tree and dozens of kids from the School of American Ballet.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-120-jeff-dye",
+    "match": {
+      "name_contains": "Jeff Dye",
+      "venue_contains": "stand west"
+    },
+    "badge": "Comedy Pick",
+    "note": "Jeff Dye headlines The Stand West.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-121-helene-grimaud",
+    "match": {
+      "name_contains": "Helene Grimaud",
+      "venue_contains": "carnegie"
+    },
+    "badge": "Classical Pick",
+    "note": "French pianist Hélène Grimaud in recital at Carnegie Hall.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-122-poly-diaz",
+    "match": {
+      "name_contains": "Poly Diaz",
+      "venue_contains": "stand"
+    },
+    "badge": "Comedy Pick",
+    "note": "A late show with comedian Poly Diaz at The Stand.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-123-pupsies",
+    "match": {
+      "name_contains": "Pupsies",
+      "venue_contains": "elsewhere"
+    },
+    "badge": "Indie Pick",
+    "note": "Pupsies and Astrid in Elsewhere's Zone One.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-124-toronto-north",
+    "match": {
+      "name_contains": "Toronto North",
+      "venue_contains": "barclays"
+    },
+    "badge": "Sports Pick",
+    "note": "The New York Empire host Toronto North in World Team Tennis at Barclays.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-125-gay-men-speed-dating",
+    "match": {
+      "name_contains": "Gay Men Speed Dating",
+      "venue_contains": "lovejoys"
+    },
+    "badge": "Meet People",
+    "note": "Speed dating for gay men at Lovejoys in Brooklyn.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-126-sapphic-speed-dating",
+    "match": {
+      "name_contains": "Sapphic Speed Dating",
+      "venue_contains": "good judy"
+    },
+    "badge": "Meet People",
+    "note": "Speed dating for queer women and the LGBTQ+ community at Good Judy in Park Slope.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-127-human",
+    "match": {
+      "name_contains": "HUMAN",
+      "venue_contains": "bam"
+    },
+    "badge": "Theater Pick",
+    "note": "A puppetry show set deep in the ocean about what it means to be human, at BAM.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-128-paint-sip-with-pride",
+    "match": {
+      "name_contains": "Paint & Sip with Pride",
+      "venue_contains": "queens hall"
+    },
+    "badge": "Meet People",
+    "note": "Queens College's LGBTQIA+ programs host a free paint night with food and a raffle.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-129-sin-pelos-en-la-lengua",
+    "match": {
+      "name_contains": "Sin Pelos en la Lengua",
+      "venue_contains": "35-11"
+    },
+    "badge": "Meet People",
+    "note": "A Spanish-language social at the Q-Center in Astoria.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-130-blood-rave",
+    "match": {
+      "name_contains": "Blood Rave",
+      "venue_contains": "tv eye"
+    },
+    "badge": "Club Pick",
+    "note": "Blood Rave, BEHOR and Hostility Index at TV Eye in Ridgewood.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-131-woodlawn-wednesdays",
+    "match": {
+      "name_contains": "Woodlawn Wednesdays",
+      "venue_contains": "van cortlandt"
+    },
+    "badge": "Volunteer",
+    "note": "Help restore Van Cortlandt Park's Woodlawn forest; tools provided, no experience needed.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-132-women-s-basketball-vs-davidson",
+    "match": {
+      "name_contains": "Women's Basketball vs Davidson",
+      "venue_contains": "fordham"
+    },
+    "badge": "Sports Pick",
+    "note": "Fordham women's basketball hosts Davidson at Rose Hill.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-133-silver-lake-park",
+    "match": {
+      "name_contains": "Silver Lake Park",
+      "venue_contains": "staten island museum"
+    },
+    "badge": "Outdoors Pick",
+    "note": "Staten Island Museum naturalists look for migrating waterfowl around the Silver Lake reservoir.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-134-basketball-v-iona",
+    "match": {
+      "name_contains": "Basketball v Iona",
+      "venue_contains": "wagner"
+    },
+    "badge": "Sports Pick",
+    "note": "Wagner women's basketball hosts Iona on Grymes Hill.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-135-gods-of-new-york",
+    "match": {
+      "name_contains": "Gods of New York",
+      "venue_contains": "bryant park"
+    },
+    "badge": "Talk Pick",
+    "note": "Borough President Brad Hoylman-Sigal and author Jonathan Mahler discuss The Gods of New York at the borough book club.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-136-no-guest-list-fest",
+    "match": {
+      "name_contains": "No Guest List Fest",
+      "venue_contains": "bowery ballroom"
+    },
+    "badge": "Music Pick",
+    "note": "A music-industry holiday party where people from the business play cover sets of favorite artists. $15.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-137-rangers-vs-san-jose",
+    "match": {
+      "name_contains": "Rangers vs. San Jose",
+      "venue_contains": "madison square garden"
+    },
+    "badge": "Sports Pick",
+    "note": "The Rangers host the San Jose Sharks at the Garden.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-138-ingrid-michaelson",
+    "match": {
+      "name_contains": "Ingrid Michaelson",
+      "venue_contains": "webster hall"
+    },
+    "badge": "Holiday Pick",
+    "note": "Ingrid Michaelson's 20th annual Holiday Hop, with A Great Big World.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-139-lolo-zoua",
+    "match": {
+      "name_contains": "Lolo Zoua",
+      "venue_contains": "blue note"
+    },
+    "badge": "Music Pick",
+    "note": "French-American singer Lolo Zouaï in the Blue Note's small room.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-140-renee-fleming",
+    "match": {
+      "name_contains": "Renee Fleming",
+      "venue_contains": "carnegie"
+    },
+    "badge": "Classical Pick",
+    "note": "Soprano Renée Fleming and banjo great Béla Fleck share the stage at Carnegie Hall.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-141-2-comics-on-a-bench",
+    "match": {
+      "name_contains": "2 Comics On A Bench",
+      "venue_contains": "stand west"
+    },
+    "badge": "Comedy Pick",
+    "note": "Perry Strong and Greer Barnes bring 2 Comics On A Bench live to The Stand West.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-142-static-dress",
+    "match": {
+      "name_contains": "Static Dress",
+      "venue_contains": "elsewhere"
+    },
+    "badge": "Club Pick",
+    "note": "Post-hardcore band Static Dress with I Promised The World and Septemberistheonlytimeidontthinkofyou.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-143-melodybloom",
+    "match": {
+      "name_contains": "melodybloom",
+      "venue_contains": "elsewhere"
+    },
+    "badge": "Indie Pick",
+    "note": "melodybloom celebrates a new single in Elsewhere's Zone One.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-144-ania-magliano",
+    "match": {
+      "name_contains": "ANIA MAGLIANO",
+      "venue_contains": "bell house"
+    },
+    "badge": "Comedy Pick",
+    "note": "Comedian Ania Magliano brings her show Peach Fuzz to The Bell House.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-145-darius",
+    "match": {
+      "name_contains": "Darius",
+      "venue_contains": "elsewhere"
+    },
+    "badge": "Club Pick",
+    "note": "French producer Darius plays a DJ set at Elsewhere.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-146-cupping-at-joe",
+    "match": {
+      "name_contains": "Cupping at Joe",
+      "venue_contains": "joe coffee"
+    },
+    "badge": "Food Pick",
+    "note": "Taste coffees the way roasters do at Joe's roastery in Long Island City.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-147-momi-lab",
+    "match": {
+      "name_contains": "MoMI LAB",
+      "venue_contains": "moving image"
+    },
+    "badge": "Free Pick",
+    "note": "A free public tour of MoMI LAB at the Museum of the Moving Image.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-148-full-metal-jacket",
+    "match": {
+      "name_contains": "Full Metal Jacket",
+      "venue_contains": "moving image"
+    },
+    "badge": "Film Pick",
+    "note": "Kubrick's Vietnam drama, with stars Vincent D'Onofrio and Matthew Modine there in person.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-149-two-mixed-quintets",
+    "match": {
+      "name_contains": "Two Mixed Quintets",
+      "venue_contains": "lehman"
+    },
+    "badge": "Classical Pick",
+    "note": "A free lunchtime concert of quintets by Fibich and Kramer at Lehman College.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-150-richmond-road-holiday-spectacular",
+    "match": {
+      "name_contains": "Richmond Road Holiday Spectacular",
+      "venue_contains": "richmond"
+    },
+    "badge": "Holiday Pick",
+    "note": "A holiday night on Richmond Road in Staten Island.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-151-vertical-video",
+    "match": {
+      "name_contains": "Vertical Video",
+      "venue_contains": "maker space"
+    },
+    "badge": "Workshop",
+    "note": "Geoff Celis, head of photography for Impractical Jokers, teaches shooting vertical video. $15.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-152-chicago",
+    "match": {
+      "name_contains": "Chicago",
+      "venue_contains": "ambassador"
+    },
+    "badge": "Broadway",
+    "note": "Chicago, Broadway's longest-running American musical, at the Ambassador.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-153-live-stand-up-comedy-every-night",
+    "match": {
+      "name_contains": "Live Stand-Up Comedy Every Night",
+      "venue_contains": "tiny cupboard"
+    },
+    "badge": "Comedy Pick",
+    "note": "Two to four stand-up shows every night at The Tiny Cupboard in Bushwick.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-154-free-movie-night",
+    "match": {
+      "name_contains": "Free Movie Night",
+      "venue_contains": "tiny cupboard"
+    },
+    "badge": "Free Pick",
+    "note": "The crowd picks the movie at The Tiny Cupboard's free film night.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-155-does-this-taste-funny",
+    "match": {
+      "name_contains": "Does This Taste Funny",
+      "venue_contains": "lehman"
+    },
+    "badge": "Art Pick",
+    "note": "A free show on humor in contemporary art at Lehman College Art Gallery.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-156-how-to-love-this-world",
+    "match": {
+      "name_contains": "How to Love This World",
+      "venue_contains": "textile art"
+    },
+    "badge": "Art Pick",
+    "note": "Quilts and mixed-media works by Julie Sevilla Drake about joy and loss.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-157-a-few-good-men",
+    "match": {
+      "name_contains": "A Few Good Men",
+      "venue_contains": "beaumont"
+    },
+    "badge": "Theater Pick",
+    "note": "Aaron Sorkin's courtroom drama, revived at Lincoln Center's Vivian Beaumont.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-158-fad-market",
+    "match": {
+      "name_contains": "FAD Market",
+      "venue_contains": "empire stores"
+    },
+    "badge": "Holiday Pick",
+    "note": "FAD Market's holiday pop-up of independent makers inside the old Empire Stores warehouse on the DUMBO waterfront.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-159-erin-napier",
+    "match": {
+      "name_contains": "ERIN NAPIER",
+      "venue_contains": "books of wonder"
+    },
+    "badge": "Family Pick",
+    "note": "HGTV's Erin Napier reads her new holiday picture book.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-160-vinyl-after-hours",
+    "match": {
+      "name_contains": "Vinyl After Hours",
+      "venue_contains": "mezzrow"
+    },
+    "badge": "Jazz Pick",
+    "note": "Late-night records at Mezzrow, the West Village piano room.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-161-adam-ray",
+    "match": {
+      "name_contains": "Adam Ray",
+      "venue_contains": "smalls"
+    },
+    "badge": "Jazz Pick",
+    "note": "The famous late-night jam session at Smalls, hosted by Adam Ray.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-162-columbus-circle-holiday-market",
+    "match": {
+      "name_contains": "Columbus Circle Holiday Market",
+      "venue_contains": "columbus circle"
+    },
+    "badge": "Holiday Pick",
+    "note": "100+ booths of gifts plus glühwein and hot chocolate at the edge of Central Park.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-163-holiday-tree-lighting",
+    "match": {
+      "name_contains": "Holiday Tree Lighting",
+      "venue_contains": "seaport"
+    },
+    "badge": "Holiday Pick",
+    "note": "The Seaport lights its tree with live music, Santa and holiday shopping.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-164-yohji-yamamoto",
+    "match": {
+      "name_contains": "Yohji Yamamoto",
+      "venue_contains": "rizzoli"
+    },
+    "badge": "Talk Pick",
+    "note": "A Rizzoli event on designer Yohji Yamamoto's drawings.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-165-place-envy",
+    "match": {
+      "name_contains": "Place Envy",
+      "venue_contains": "jewish history"
+    },
+    "badge": "Talk Pick",
+    "note": "A book talk on Place Envy at the Center for Jewish History.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-166-merchant-s-house",
+    "match": {
+      "name_contains": "Merchant's House",
+      "venue_contains": "merchant"
+    },
+    "badge": "Holiday Pick",
+    "note": "A Christmas Carol performed by candlelight in the 1830s parlor of the Merchant's House Museum.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-167-rockefeller-center-christmas-tree",
+    "match": {
+      "name_contains": "Rockefeller Center Christmas Tree",
+      "venue_contains": "rockefeller"
+    },
+    "badge": "Holiday Pick",
+    "note": "This year's 76-foot Norway spruce, from West Edmeston, NY, gets lit at the annual ceremony.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-168-consciousness-reality",
+    "match": {
+      "name_contains": "Consciousness, Reality",
+      "venue_contains": "nook"
+    },
+    "badge": "Talk Pick",
+    "note": "A Wisdom Bar talk on the science of consciousness, in a Bushwick bar.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-169-lounge-sessions",
+    "match": {
+      "name_contains": "Lounge Sessions",
+      "venue_contains": "silo"
+    },
+    "badge": "Club Pick",
+    "note": "Free-with-RSVP DJ night in SILO's main room.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-170-fergie-baby",
+    "match": {
+      "name_contains": "Fergie Baby",
+      "venue_contains": "gramercy"
+    },
+    "badge": "Music Pick",
+    "note": "Fergie Baby at the Gramercy Theatre.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-171-ida-metsberg",
+    "match": {
+      "name_contains": "Ida Metsberg",
+      "venue_contains": "children's museum"
+    },
+    "badge": "Family Pick",
+    "note": "Holiday sing-alongs in English, Finnish and Swedish at the Children's Museum of Manhattan.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-172-wooden-cottage",
+    "match": {
+      "name_contains": "Wooden Cottage",
+      "venue_contains": "children's museum"
+    },
+    "badge": "Family Pick",
+    "note": "Kids turn a wooden house into a snowy mini cottage scene.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-173-snowy-city-collage",
+    "match": {
+      "name_contains": "Snowy City Collage",
+      "venue_contains": "children's museum"
+    },
+    "badge": "Family Pick",
+    "note": "A snowy-city collage made from recycled picture books.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-174-read-the-room",
+    "match": {
+      "name_contains": "READ THE ROOM",
+      "venue_contains": "pinkfrog"
+    },
+    "badge": "Fun Night Out",
+    "note": "A live game show about reading strangers; the winner gets a $200 gift card.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-175-le-moyne",
+    "match": {
+      "name_contains": "Le Moyne",
+      "venue_contains": "manhattan university"
+    },
+    "badge": "Sports Pick",
+    "note": "Manhattan women's basketball hosts Le Moyne on Kids Day.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-176-paint-and-sip",
+    "match": {
+      "name_contains": "Paint and Sip",
+      "venue_contains": "williamsbridge"
+    },
+    "badge": "Free Pick",
+    "note": "A free paint-and-sip at the Williamsbridge Oval Rec Center.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-177-mood-boards",
+    "match": {
+      "name_contains": "Mood Boards",
+      "venue_contains": "cooper hewitt"
+    },
+    "badge": "Teen Pick",
+    "note": "A free design workshop for high schoolers on making a professional mood board.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-178-baby-wants-candy",
+    "match": {
+      "name_contains": "Baby Wants Candy",
+      "venue_contains": "ucb"
+    },
+    "badge": "Comedy Pick",
+    "note": "A completely improvised full-band musical, a New York Times Critics' Pick.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-179-voodoo-baby-aliens",
+    "match": {
+      "name_contains": "Voodoo Baby Aliens",
+      "venue_contains": "nublu"
+    },
+    "badge": "Music Pick",
+    "note": "Voodoo Baby Aliens and bassist Ciara Moser at Nublu.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-180-word-games-and-cooperative-games",
+    "match": {
+      "name_contains": "Word games and cooperative games",
+      "venue_contains": "bryant park"
+    },
+    "badge": "Free Pick",
+    "note": "Free word games and co-op games in Bryant Park.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-181-clean-creatives",
+    "match": {
+      "name_contains": "Clean Creatives",
+      "venue_contains": "farm.one"
+    },
+    "badge": "Meet People",
+    "note": "Clean Creatives' end-of-year happy hour at Farm.One, an indoor farm and brewery.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-182-writing-group",
+    "match": {
+      "name_contains": "Writing Group",
+      "venue_contains": "crystal lake"
+    },
+    "badge": "Meet People",
+    "note": "Writers meet for happy hour at 6, then read their work at 7.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-183-quant-fusion",
+    "match": {
+      "name_contains": "Quant Fusion",
+      "venue_contains": "fontainhas"
+    },
+    "badge": "Meet People",
+    "note": "An AI, quant and finance mixer over chai and drinks in DUMBO.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-184-speed-friending",
+    "match": {
+      "name_contains": "Speed-Friending",
+      "venue_contains": "threes"
+    },
+    "badge": "Meet People",
+    "note": "LGBTQIA+ speed-friending at Threes Brewing: you're paired up to actually talk to people.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-185-this-is-happening",
+    "match": {
+      "name_contains": "This Is Happening",
+      "venue_contains": "arlene"
+    },
+    "badge": "Music Pick",
+    "note": "The Vinyl Word plays LCD Soundsystem's album This Is Happening start to finish.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-186-botanical-mixology",
+    "match": {
+      "name_contains": "Botanical Mixology",
+      "venue_contains": "festival cafe"
+    },
+    "badge": "Workshop",
+    "note": "A hands-on cocktail class with botanical ingredients. $125 per guest.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-187-table-for-two-at-inine",
+    "match": {
+      "name_contains": "Table for Two at iNine",
+      "venue_contains": "inine"
+    },
+    "badge": "Fun Night Out",
+    "note": "A live dating show: one table, four featured men, rotating dates, and the crowd decides keep or dump. 21+; show at 8.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "nyc-wk48-188-mexican-mixology",
+    "match": {
+      "name_contains": "Mexican Mixology",
+      "venue_contains": "la contenta"
+    },
+    "badge": "Workshop",
+    "note": "A hands-on Mexican cocktail class at La Contenta. $125 per guest.",
+    "start_date": "2026-11-27",
+    "expires": "2026-12-03"
   }
 ]

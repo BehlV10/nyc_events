@@ -1,4 +1,4 @@
-"""NYC Weekly email: the /newsletter/ sign-up page and the footer box that links to it.
+"""NYC Fun Events Weekly email: the /newsletter/ sign-up page and the footer box that links to it.
 
 The sign-up page embeds the HubSpot form. The footer box on every other page is a
 plain link to /newsletter/, so HubSpot's script only ever loads on the sign-up page.
@@ -16,7 +16,7 @@ HOSTED_FORM_URL = "https://d0wyi.share.hsforms.com/2ZURsPZXASROTlLkMSvSmrw"
 EMBED_SCRIPT_URL = f"https://js.hsforms.net/forms/embed/{HUBSPOT_PORTAL_ID}.js"
 
 PAGE_SLUG = "newsletter"
-PAGE_TITLE = "Get the NYC Weekly email · NYC Fun Events"
+PAGE_TITLE = "Get the NYC Fun Events Weekly email"
 PAGE_DESCRIPTION = ("A free weekly email with the best things to do in New York City: concerts, comedy, "
                     "markets, free events and more. One email a week, unsubscribe anytime.")
 
@@ -101,7 +101,7 @@ def newsletter_page_main():
       <a href="{HOSTED_FORM_URL}" rel="noopener">Sign up here instead →</a></p>
     <noscript><p class="nl-fallback"><a href="{HOSTED_FORM_URL}" rel="noopener">Sign up here →</a></p></noscript>
   </div>
-  <p class="nl-fine">We only use your email to send NYC Weekly. No spam, no selling your info.</p>
+  <p class="nl-fine">We only use your email to send NYC Fun Events Weekly. No spam, no selling your info.</p>
 </div>
 <script src="{EMBED_SCRIPT_URL}" defer onerror="document.getElementById('nl-fallback').hidden=false"></script>
 <script>

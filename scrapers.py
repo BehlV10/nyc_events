@@ -6188,6 +6188,20 @@ def scrape_meetup_windows(url, ua):
         print(f"  Meetup: {len(failures)}/{fetches} windows failed for {url[:90]}: {failures[0]}")
     return events
 
+# Meetup calls anything without a Meetup fee free, but many groups sell the actual tickets
+# elsewhere ("Get tickets at eventbrite...", "*Paid Event* ($125 per guest)", "Two events for the
+# price of one", "$12 suggested donation"). Free sign-ups elsewhere ("register here") don't count.
+_MEETUP_PAID_RE = re.compile(
+    r"(?i)\b(?:get (?:your )?tickets?|tickets? (?:at|here)|buy (?:your )?tickets?|paid event|price of|"
+    r"rsvp here to secure|ticket price)\b|\$\s?\d|"
+    r"eventbrite\.|evbuc\.com|leisurelyapp\.|newyorksocialnetwork\.com")
+
+
+def meetup_paid_elsewhere(description):
+    """True when a Meetup event's description says the tickets are paid or sold on another site."""
+    return bool(_MEETUP_PAID_RE.search(description or ""))
+
+
 def scrape_meetup(url, ua):
     """Meetup.com — in-person community events (search pages and direct group pages)."""
     events = []
@@ -6328,6 +6342,8 @@ def scrape_meetup(url, ua):
                         if p and p not in ["0", "0.00", "0.0"]:
                             price = f"${p}"
 
+                    if price == "Free" and meetup_paid_elsewhere(ev.get("description")):
+                        price = None
                     desc = (ev.get("description") or "").strip()[:250]
                     event_url = ev.get("url") or url
 
@@ -6412,6 +6428,8 @@ def scrape_meetup(url, ua):
                     if isinstance(fee, dict) and fee.get("amount"):
                         price = f"${fee['amount']}"
 
+                    if price == "Free" and meetup_paid_elsewhere(ev.get("description")):
+                        price = None
                     desc = (ev.get("description") or "").strip()[:250]
                     event_url = ev.get("eventUrl") or url
 
@@ -10989,7 +11007,10 @@ def _posh_events_from_raw(raw):
                 p = None if e.get("minTicketPrice") is None else float(e["minTicketPrice"])
             except (TypeError, ValueError):
                 p = None
-            price = None if p is None else ("Free" if p == 0 else f"${p:g}+")
+            # The explore API only gives the cheapest ticket tier, and on Posh a $0 tier is usually
+            # "Ladies free w/ RSVP" or "Free before 11pm" next to a paid general admission. So $0 says
+            # nothing about what most people pay: leave the price blank rather than call it free.
+            price = None if not p else f"${p:g}+"
             events.append({
                 "name": " ".join((e.get("title") or "").split()),
                 "date": start.isoformat(),
