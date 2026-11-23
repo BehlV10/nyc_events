@@ -2567,9 +2567,20 @@ def _cinema_title_key(name):
     return re.sub(r"[^a-z0-9]+", " ", t.lower()).strip()
 
 
-def _drop_regular_cinema_runs(buckets):
-    """At a cinema, drop a title that plays on 3+ days within a week or has multiple showtimes
-    in one day, keeping one-off screenings."""
+_SPECIAL_SCREENING_RE = re.compile(
+    r"(?i)\b(q\s?&\s?a|premiere|festival|35\s?mm|70\s?mm|16\s?mm|in person|director|discussion|talkback|"
+    r"sneak|preview|party|sing-?along|quote-?along|marathon|introduced|intro by|conversation)\b")
+
+
+def is_special_screening(e):
+    """A screening worth the main calendar: a Q&A, 35mm print, premiere, festival or party."""
+    return bool(_SPECIAL_SCREENING_RE.search(f"{e.get('name') or ''} {e.get('film_note') or ''}"))
+
+
+def _mark_regular_cinema_runs(buckets):
+    """At a cinema, a title that plays on 3+ days within a week or has multiple showtimes in one
+    day is a regular run: mark it `film_only` (shown on /film/, not the main calendar), keeping
+    one-off and special screenings everywhere."""
     days_by_film = {}
     day_showtimes = {}
     for day, evs in buckets.items():
@@ -2588,18 +2599,13 @@ def _drop_regular_cinema_runs(buckets):
         key for key, days in days_by_film.items()
         if any(sum(1 for d2 in days if 0 <= (d2 - d1).days < 7) >= 3 for d1 in days)
     }
-    for day, evs in list(buckets.items()):
-        keep = []
+    for day, evs in buckets.items():
         for e in evs:
             ck = _cinema_key(e)
-            if ck:
+            if ck and not e.get("film_only") and not is_special_screening(e):
                 tk = _cinema_title_key(e.get("name"))
                 if (ck, tk) in drop_films or day_showtimes.get((ck, tk, day), 0) >= 2:
-                    continue
-            keep.append(e)
-        buckets[day] = keep
-    for day in [d for d, evs in buckets.items() if not evs]:
-        del buckets[day]
+                    e["film_only"] = True
 
 
 def _is_date_only_feed(events):
@@ -2710,7 +2716,9 @@ def _detect_event_date_span(entry, start_date):
     return None
 
 
-def group_by_date(results):
+def group_by_date(results, include_film_only=False):
+    """Events by day, plus date-less (tba) and ongoing listings. Regular movie showtimes
+    (`film_only`) belong on the /film/ page alone, so they're left out unless asked for."""
     today = datetime.now(EASTERN).date()
     buckets = {}
     tba = []
@@ -2815,10 +2823,20 @@ def group_by_date(results):
     word_freq = title_word_freq([e for evs in buckets.values() for e in evs])
     for date_key, events in list(buckets.items()):
         events.sort(key=lambda e: e.get("_time", datetime.min.replace(tzinfo=EASTERN)))
+        # Showtime listings (one film, one cinema, one day) never merge: a guide's post about a
+        # special screening must not vanish into a regular run that only /film/ shows.
+        showings = [e for e in events if e.get("film_only")]
+        events = [e for e in events if not e.get("film_only")]
         # Merging can give a listing a real time, so the day's final order is set afterwards.
-        buckets[date_key] = sorted(_merge_duplicates(events, word_freq), key=_day_order)
+        buckets[date_key] = sorted(_merge_duplicates(events, word_freq) + showings, key=_day_order)
     _drop_allevents_off_nights(buckets)
-    _drop_regular_cinema_runs(buckets)
+    _mark_regular_cinema_runs(buckets)
+    if not include_film_only:
+        for day in list(buckets):
+            buckets[day] = [e for e in buckets[day] if not e.get("film_only")]
+            if not buckets[day]:
+                del buckets[day]
+        tba = [e for e in tba if not e.get("film_only")]
     # Closing soonest first, so a show about to end is near the top
     ongoing.sort(key=lambda e: (e.get("ends") or "9999", e.get("venue") or "", e.get("name") or ""))
     return sorted(buckets.items()), tba, ongoing
@@ -2896,7 +2914,10 @@ def render_page(results, split_deferred=False, context_out=None):
         venue_list = results.get("venues", [])
     else:
         venue_list = results or []
-    dated, tba, ongoing = group_by_date(venue_list)
+    dated_all, tba, ongoing = group_by_date(venue_list, include_film_only=True)
+    # Regular movie showtimes are for /film/ only; the main calendar, feeds and other guides skip them.
+    dated = [(d, kept) for d, evs in dated_all if (kept := [e for e in evs if not e.get("film_only")])]
+    tba = [e for e in tba if not e.get("film_only")]
     recurring_keys = compute_recurring(dated)
     total = sum(len(v) for _, v in dated) + len(tba)
     seasonal_key, seasonal_icon, seasonal_label = get_seasonal_theme(datetime.now(EASTERN))
@@ -2912,7 +2933,7 @@ def render_page(results, split_deferred=False, context_out=None):
     seo_directory_html = seo.build_seo_directory_html()
     newsletter_html = newsletter_signup_html()
     if isinstance(context_out, dict):
-        context_out.update({"dated": dated, "total": total, "n_sources": len(venue_list), "site_url": site_url})
+        context_out.update({"dated": dated, "dated_all": dated_all, "total": total, "n_sources": len(venue_list), "site_url": site_url})
     failed = [r for r in venue_list if r.get("error")]
     all_venue_names = sorted(list({r["venue"] for r in venue_list if r.get("venue")}))
 

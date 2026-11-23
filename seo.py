@@ -21,6 +21,7 @@ from html import escape
 import camps
 import camps_hub
 import edm_hub
+import film_hub
 import kids_hub
 import markets_hub
 import newsletter
@@ -329,9 +330,12 @@ HUBS = {
         "badge": "JAZZ & BLUES", "query": "#cat=Music+%26+nightlife&q=jazz",
     },
     "film": {
-        "title": "Indie, Repertory & 35mm Film Screenings in NYC", "niche": "film",
-        "subtitle": "35mm/70mm revivals, Q&As, and indie screenings at Film Forum, IFC Center, Metrograph, Nitehawk, Anthology, and Lincoln Center.",
-        "badge": "INDIE & REP FILM", "query": "#cat=Arts+%26+culture&q=film",
+        "title": "NYC Movie Showtimes & Film Screenings", "niche": "film", "style": "film",
+        "limit": film_hub.CARD_LIMIT,
+        "subtitle": "Every showtime we can find across the five boroughs: new releases, indie and foreign films, "
+                    "35mm/70mm revivals, Q&As and festivals at Film Forum, IFC Center, Metrograph, Quad, Anthology, "
+                    "Nitehawk, Alamo Drafthouse, Museum of the Moving Image and neighborhood cinemas.",
+        "badge": "MOVIES & FILM", "query": "#cat=Arts+%26+culture&q=film",
     },
     "dance": {
         "title": "Social Dance in NYC — Salsa, Bachata, Swing & Tango", "niche": "dance",
@@ -463,7 +467,8 @@ _FILM_VENUES = (
     "ifc center", "film forum", "metrograph", "anthology film archives", "nitehawk",
     "paris theater", "roxy cinema", "bam rose", "film at lincoln center",
     "museum of the moving image", "alamo drafthouse", "quad cinema", "angelika",
-    "spectacle theater", "syndicated",
+    "spectacle theater", "syndicated", "cinemart", "kew gardens cinemas", "williamsburg cinemas",
+    "cobble hill cinemas", "cinema village", "village east",
 )
 _BOOKSTORES = (
     "strand book", "mcnally jackson", "greenlight bookstore", "books are magic",
@@ -547,7 +552,10 @@ def hub_events(hub, dated, limit=None):
     keywords = tuple(k.lower() for k in hub.get("keywords") or ())
     is_markets = hub.get("style") == "markets"
     out = []
+    is_film = hub.get("style") == "film"
     for e in _upcoming(dated, include_tba=is_markets):
+        if e.get("film_only") and not is_film:  # regular movie showtimes live on /film/ only
+            continue
         if listing_sold_out(e):  # guide pages list what you can still go to
             continue
         t = e.get("_time")
@@ -570,7 +578,7 @@ def hub_events(hub, dated, limit=None):
                     continue
             e = markets_hub._enrich_market_event(e)
         elif hub.get("niche"):
-            if not matches_niche(hub["niche"], e):
+            if not ((is_film and e.get("film_only")) or matches_niche(hub["niche"], e)):
                 continue
         else:
             if hub.get("style") == "edm" and not edm_hub.is_edm_event(e):
@@ -751,7 +759,7 @@ def render_hub_page(slug, dated, site_url=None, max_events=120):
     is_camps = hub.get("style") == "camps"
     events = hub_events(hub, dated)
     city_of = lambda e: _event_city(e.get("venue"), e.get("_source_venue"), geo=resolve_event_geo(e), event=e)
-    if hub.get("style") in ("kids", "edm", "markets"):
+    if hub.get("style") in ("kids", "edm", "markets", "film"):
         events = [e for e in events if city_of(e) != "other"]  # the page is laid out by borough
     if hub.get("collapse_series"):
         events = _collapse_series(events)
@@ -853,13 +861,17 @@ def render_hub_page(slug, dated, site_url=None, max_events=120):
         hero, filters, body = edm_hub.render_body(events, city_of, _is_event_free, hub["query"], hub["title"], hub["subtitle"], CITY_LABELS)
         extra_head, extra_css, foot_js = edm_hub._EDM_FONTS, edm_hub._EDM_CSS, edm_hub._EDM_FILTER_JS
         body_tag = '<body class="edm-hub">'
+    elif hub.get("style") == "film":
+        hero, filters, body = film_hub.render_body(events, city_of, hub["query"], hub["title"], hub["subtitle"], CITY_LABELS)
+        extra_head, extra_css, foot_js = film_hub.FILM_FONTS, film_hub.FILM_CSS, film_hub.FILM_JS
+        body_tag = '<body class="film-hub">'
     elif hub.get("style") == "markets":
         hero, filters, body = markets_hub.render_body(events, city_of, _is_event_free, hub["query"], hub["title"], hub["subtitle"], CITY_LABELS)
         extra_css, foot_js = markets_hub._MARKETS_CSS, markets_hub._HUB_MARKET_JS
         body_tag = '<body class="markets-hub">'
 
     more_guides_html = ""
-    if hub.get("style") in ("markets", "kids", "camps", "edm"):
+    if hub.get("style") in ("markets", "kids", "camps", "edm", "film"):
         more_guides_html = f"""<nav class="hub-more-guides" aria-label="Explore more NYC guides">
   <h2>Explore More NYC Guides</h2>
   <div class="hub-more-guides-grid">
