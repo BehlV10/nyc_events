@@ -50,6 +50,7 @@ from scrapers import (
 )
 from holiday_themes import HOLIDAYS, HOLIDAY_KEYS, greeting_html, holiday_calendar, holiday_on, holiday_theme_css
 from lgbtq import is_lgbtq_event
+from newsletter import newsletter_signup_html
 from light_theme import LIGHT_THEME_CSS
 from scrapers import theater_only_by_lookalike  # noqa: E402
 from scrapers import _MARKET_OVERRIDABLE, admission_price, is_market_or_festival, keep_music_venue_category, mentions_free
@@ -2909,6 +2910,7 @@ def render_page(results, split_deferred=False, context_out=None):
     seo_head = seo.build_seo_meta_tags(description=seo.default_description(total), site_url=site_url)
     json_ld = seo.build_json_ld(dated, total, site_url=site_url)
     seo_directory_html = seo.build_seo_directory_html()
+    newsletter_html = newsletter_signup_html()
     if isinstance(context_out, dict):
         context_out.update({"dated": dated, "total": total, "n_sources": len(venue_list), "site_url": site_url})
     failed = [r for r in venue_list if r.get("error")]
@@ -6586,6 +6588,7 @@ def render_page(results, split_deferred=False, context_out=None):
     {useful_sidebar}
   </div>
   <footer>
+    {newsletter_html}
     <p>NYC Events · Live local music, comedy, arts, outdoors &amp; community events across New York City.</p>
     <p id="pwa-install-wrap" hidden style="margin-top:6px; font-size:11px;"><button type="button" class="footer-pwa-btn" id="pwa-install-btn">Add NYC Events to your home screen</button></p>
     <p style="margin-top:6px; font-size:11px; opacity:0.85;">Data compiled directly from venue calendars and official local community feeds. Not affiliated with any commercial ticketing broker.</p>

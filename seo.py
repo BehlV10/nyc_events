@@ -23,6 +23,7 @@ import camps_hub
 import edm_hub
 import kids_hub
 import markets_hub
+from newsletter import newsletter_signup_html
 from scrapers import EASTERN, category_bucket
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -924,6 +925,7 @@ def render_hub_page(slug, dated, site_url=None, max_events=120):
   {body}
   {more_guides_html}
 </main>
+{newsletter_signup_html()}
 <footer><a href="../">{SITE_NAME}</a> · independent, ad-free calendar of New York City events ·
   <a href="../feed.xml">RSS</a> · <a href="../events.ics">Subscribe (iCal)</a></footer>
 {foot_js}
