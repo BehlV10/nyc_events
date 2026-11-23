@@ -68,10 +68,14 @@ class LgbtqFilter(unittest.TestCase):
     def test_checkbox_follows_free_events_only(self):
         self.assertLess(self.html.index('id="free-only-chk"'), self.html.index('id="lgbtq-only-chk"'))
 
-    def test_filter_is_wired_everywhere_guestlist_is(self):
+    def test_filter_is_wired_everywhere_free_is(self):
         self.assertIn("params.set('lgbtq', '1')", self.html)
         self.assertIn("params.get('lgbtq') === '1'", self.html)
-        self.assertEqual(self.html.count("guestlistOk && lgbtqOk"), 2, "both filter passes")
+        self.assertEqual(self.html.count("freeOk && lgbtqOk"), 2, "both filter passes")
+
+    def test_no_guestlist_filter(self):
+        self.assertNotIn("guestlist-only-chk", self.html)
+        self.assertNotIn("guestlistOk", self.html)
         self.assertIn("if (lgbtqOnlyChk) lgbtqOnlyChk.checked = false;", self.html)
 
 
