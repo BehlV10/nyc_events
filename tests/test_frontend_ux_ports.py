@@ -50,7 +50,7 @@ class TestFrontendUxPorts(unittest.TestCase):
         self.assertIn('<span class="also-on">', self.html)
 
     def test_banner_title_links_home_and_clears_saved_filters(self):
-        self.assertIn('<h1 class="banner-title"><a href="/" class="banner-home" title="Back to all events">NYC Events</a></h1>', self.html)
+        self.assertIn('<h1 class="banner-title"><a href="/" class="banner-home" title="Back to all events">NYC Fun Events</a></h1>', self.html)
         self.assertIn("localStorage.removeItem('nyc_saved_venues')", self.html)
 
     def test_simple_view_button_css_and_js(self):
