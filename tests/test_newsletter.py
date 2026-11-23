@@ -1,0 +1,68 @@
+"""Tests for the NYC Weekly sign-up page and the footer box that links to it."""
+
+import os
+import sys
+import tempfile
+import unittest
+from datetime import datetime, timedelta, timezone
+
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if BASE_DIR not in sys.path:
+    sys.path.insert(0, BASE_DIR)
+
+import newsletter  # noqa: E402
+import seo  # noqa: E402
+from scrapers import EASTERN  # noqa: E402
+
+
+def _dated():
+    d = (datetime.now(EASTERN) + timedelta(days=1)).date()
+    t = datetime(d.year, d.month, d.day, 20, tzinfo=EASTERN)
+    ev = {"name": "Free Jazz Night", "venue": "Elsewhere Brooklyn", "_source_venue": "Elsewhere Brooklyn",
+          "category": "music", "_time": t, "date": t.astimezone(timezone.utc).isoformat(),
+          "url": "https://x.com/jazz", "price": "Free"}
+    return [(d, [ev])]
+
+
+class FooterBoxTests(unittest.TestCase):
+    def test_box_links_to_on_site_signup_page(self):
+        self.assertIn('href="newsletter/"', newsletter.newsletter_signup_html())
+        self.assertIn('href="../newsletter/"', newsletter.newsletter_signup_html("../"))
+
+    def test_box_loads_no_third_party_script(self):
+        html = newsletter.newsletter_signup_html()
+        self.assertNotIn("hsforms", html)
+        self.assertNotIn("<script", html)
+
+    def test_hub_pages_include_box_before_footer(self):
+        page = seo.render_hub_page("free-events-nyc", _dated())
+        self.assertIn('href="../newsletter/"', page)
+        self.assertLess(page.index('class="nl-signup"'), page.index("<footer>"))
+
+
+class SignupPageTests(unittest.TestCase):
+    def test_page_embeds_hubspot_form(self):
+        page = seo.render_newsletter_page("https://nycfunevents.com/")
+        self.assertIn(f'src="{newsletter.EMBED_SCRIPT_URL}"', page)
+        self.assertIn(f'data-form-id="{newsletter.HUBSPOT_FORM_ID}"', page)
+        self.assertIn(f'data-portal-id="{newsletter.HUBSPOT_PORTAL_ID}"', page)
+        self.assertIn('<link rel="canonical" href="https://nycfunevents.com/newsletter/">', page)
+
+    def test_page_has_fallback_link_to_hosted_form(self):
+        page = seo.render_newsletter_page("https://nycfunevents.com/")
+        self.assertIn(f'href="{newsletter.HOSTED_FORM_URL}"', page)
+        self.assertIn("<noscript>", page)
+
+    def test_page_does_not_link_to_itself_in_footer_box(self):
+        page = seo.render_newsletter_page("https://nycfunevents.com/")
+        self.assertNotIn('class="nl-signup"', page)
+
+    def test_written_and_in_sitemap(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            written = seo.write_seo_files(tmp, _dated(), 1, 1, "https://nycfunevents.com/")
+            self.assertIn(os.path.join(tmp, "newsletter", "index.html"), written)
+        self.assertIn("https://nycfunevents.com/newsletter/", seo.build_sitemap("https://nycfunevents.com/"))
+
+
+if __name__ == "__main__":
+    unittest.main()

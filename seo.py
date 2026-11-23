@@ -23,6 +23,8 @@ import camps_hub
 import edm_hub
 import kids_hub
 import markets_hub
+import newsletter
+from newsletter import newsletter_signup_html
 from scrapers import EASTERN, category_bucket
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -912,7 +914,7 @@ def render_hub_page(slug, dated, site_url=None, max_events=120):
 </head>
 {body_tag}
 <header>
-  <a href="../" class="logo"><span>NYC</span> Events</a>
+  <a href="../" class="logo"><span>NYC</span> Fun Events</a>
   <nav class="hub-nav">
     {_hub_nav(slug)}
   </nav>
@@ -924,9 +926,39 @@ def render_hub_page(slug, dated, site_url=None, max_events=120):
   {body}
   {more_guides_html}
 </main>
+{newsletter_signup_html("../")}
 <footer><a href="../">{SITE_NAME}</a> · independent, ad-free calendar of New York City events ·
   <a href="../feed.xml">RSS</a> · <a href="../events.ics">Subscribe (iCal)</a></footer>
 {foot_js}
+</body>
+</html>"""
+
+
+def render_newsletter_page(site_url=None):
+    """The /newsletter/ sign-up page, in the same shell as the hub pages."""
+    site_url = site_url or get_site_url()
+    meta = build_seo_meta_tags(newsletter.PAGE_TITLE, newsletter.PAGE_DESCRIPTION,
+                               f"{newsletter.PAGE_SLUG}/", site_url=site_url)
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+{meta}
+<style>{_HUB_CSS}{newsletter.PAGE_CSS}</style>
+</head>
+<body>
+<header>
+  <a href="../" class="logo"><span>NYC</span> Fun Events</a>
+  <nav class="hub-nav">
+    {_hub_nav(None)}
+  </nav>
+</header>
+<main>
+  {newsletter.newsletter_page_main()}
+</main>
+<footer><a href="../">{SITE_NAME}</a> · independent, ad-free calendar of New York City events ·
+  <a href="../feed.xml">RSS</a> · <a href="../events.ics">Subscribe (iCal)</a></footer>
 </body>
 </html>"""
 
@@ -947,6 +979,7 @@ def build_sitemap(site_url=None, lastmod=None):
     site_url = site_url or get_site_url()
     lastmod = lastmod or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S+00:00")
     urls = [("", "hourly", "1.0")] + [(f"{s}/", "hourly", "0.9" if HUBS[s].get("time") else "0.8") for s in HUBS]
+    urls.append((f"{newsletter.PAGE_SLUG}/", "monthly", "0.6"))
     rows = "\n".join(
         f"  <url><loc>{escape(page_url(p, site_url))}</loc><lastmod>{lastmod}</lastmod>"
         f"<changefreq>{cf}</changefreq><priority>{pr}</priority></url>"
@@ -1015,6 +1048,11 @@ def write_seo_files(base_dir, dated, total_events, n_sources, site_url=None):
         with open(path, "w", encoding="utf-8") as f:
             f.write(render_redirect_page(new, site_url))
         written.append(path)
+    os.makedirs(os.path.join(base_dir, newsletter.PAGE_SLUG), exist_ok=True)
+    path = os.path.join(base_dir, newsletter.PAGE_SLUG, "index.html")
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(render_newsletter_page(site_url))
+    written.append(path)
     for name, content in (
         ("sitemap.xml", build_sitemap(site_url)),
         ("robots.txt", build_robots(site_url)),
