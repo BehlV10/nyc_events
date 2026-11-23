@@ -1,7 +1,8 @@
-"""Tests for the weekly-email sign-up box in page footers."""
+"""Tests for the NYC Weekly sign-up page and the footer box that links to it."""
 
 import os
 import sys
+import tempfile
 import unittest
 from datetime import datetime, timedelta, timezone
 
@@ -14,30 +15,53 @@ import seo  # noqa: E402
 from scrapers import EASTERN  # noqa: E402
 
 
-class NewsletterSignupTests(unittest.TestCase):
-    def test_box_links_to_hosted_signup_page_without_js(self):
-        html = newsletter.newsletter_signup_html()
-        self.assertIn(f'href="{newsletter.SIGNUP_URL}"', html)
-        self.assertTrue(newsletter.SIGNUP_URL.startswith("https://"))
+def _dated():
+    d = (datetime.now(EASTERN) + timedelta(days=1)).date()
+    t = datetime(d.year, d.month, d.day, 20, tzinfo=EASTERN)
+    ev = {"name": "Free Jazz Night", "venue": "Elsewhere Brooklyn", "_source_venue": "Elsewhere Brooklyn",
+          "category": "music", "_time": t, "date": t.astimezone(timezone.utc).isoformat(),
+          "url": "https://x.com/jazz", "price": "Free"}
+    return [(d, [ev])]
 
-    def test_hubspot_script_not_loaded_up_front(self):
-        html = newsletter.newsletter_signup_html()
-        # The embed script URL may only appear as a data attribute read on click,
-        # never as a <script src=...> that loads on page view.
-        self.assertNotIn(f'<script src="{newsletter.EMBED_SCRIPT_URL}"', html)
-        self.assertIn(f'data-src="{newsletter.EMBED_SCRIPT_URL}"', html)
-        self.assertIn(f'data-form-id="{newsletter.HUBSPOT_FORM_ID}"', html)
-        self.assertIn(f'data-portal-id="{newsletter.HUBSPOT_PORTAL_ID}"', html)
 
-    def test_hub_pages_include_signup_box(self):
-        d = (datetime.now(EASTERN) + timedelta(days=1)).date()
-        t = datetime(d.year, d.month, d.day, 20, tzinfo=EASTERN)
-        ev = {"name": "Free Jazz Night", "venue": "Elsewhere Brooklyn", "_source_venue": "Elsewhere Brooklyn",
-              "category": "music", "_time": t, "date": t.astimezone(timezone.utc).isoformat(),
-              "url": "https://x.com/jazz", "price": "Free"}
-        page = seo.render_hub_page("free-events-nyc", [(d, [ev])])
-        self.assertIn('id="nl-signup-btn"', page)
+class FooterBoxTests(unittest.TestCase):
+    def test_box_links_to_on_site_signup_page(self):
+        self.assertIn('href="newsletter/"', newsletter.newsletter_signup_html())
+        self.assertIn('href="../newsletter/"', newsletter.newsletter_signup_html("../"))
+
+    def test_box_loads_no_third_party_script(self):
+        html = newsletter.newsletter_signup_html()
+        self.assertNotIn("hsforms", html)
+        self.assertNotIn("<script", html)
+
+    def test_hub_pages_include_box_before_footer(self):
+        page = seo.render_hub_page("free-events-nyc", _dated())
+        self.assertIn('href="../newsletter/"', page)
         self.assertLess(page.index('class="nl-signup"'), page.index("<footer>"))
+
+
+class SignupPageTests(unittest.TestCase):
+    def test_page_embeds_hubspot_form(self):
+        page = seo.render_newsletter_page("https://nycfunevents.com/")
+        self.assertIn(f'src="{newsletter.EMBED_SCRIPT_URL}"', page)
+        self.assertIn(f'data-form-id="{newsletter.HUBSPOT_FORM_ID}"', page)
+        self.assertIn(f'data-portal-id="{newsletter.HUBSPOT_PORTAL_ID}"', page)
+        self.assertIn('<link rel="canonical" href="https://nycfunevents.com/newsletter/">', page)
+
+    def test_page_has_fallback_link_to_hosted_form(self):
+        page = seo.render_newsletter_page("https://nycfunevents.com/")
+        self.assertIn(f'href="{newsletter.HOSTED_FORM_URL}"', page)
+        self.assertIn("<noscript>", page)
+
+    def test_page_does_not_link_to_itself_in_footer_box(self):
+        page = seo.render_newsletter_page("https://nycfunevents.com/")
+        self.assertNotIn('class="nl-signup"', page)
+
+    def test_written_and_in_sitemap(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            written = seo.write_seo_files(tmp, _dated(), 1, 1, "https://nycfunevents.com/")
+            self.assertIn(os.path.join(tmp, "newsletter", "index.html"), written)
+        self.assertIn("https://nycfunevents.com/newsletter/", seo.build_sitemap("https://nycfunevents.com/"))
 
 
 if __name__ == "__main__":

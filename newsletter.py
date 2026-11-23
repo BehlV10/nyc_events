@@ -1,64 +1,102 @@
-"""Weekly email sign-up box (HubSpot form) shown in page footers.
+"""NYC Weekly email: the /newsletter/ sign-up page and the footer box that links to it.
 
-The box is a plain link to HubSpot's hosted sign-up page, so it works with no
-JavaScript. With JS, clicking it loads the HubSpot form inline instead. The
-HubSpot script is only fetched on that click, so visitors who never click the
-box never load any third-party code.
+The sign-up page embeds the HubSpot form. The footer box on every other page is a
+plain link to /newsletter/, so HubSpot's script only ever loads on the sign-up page.
+If the script can't load (blocked or offline), the page shows a link to HubSpot's
+hosted copy of the same form.
 """
 
 HUBSPOT_PORTAL_ID = "21877722"
 HUBSPOT_FORM_ID = "65446c3d-95c0-4913-9394-b90c4af4a6af"
 HUBSPOT_REGION = "na1"
-SIGNUP_URL = "https://d0wyi.share.hsforms.com/2ZURsPZXASROTlLkMSvSmrw"
+HOSTED_FORM_URL = "https://d0wyi.share.hsforms.com/2ZURsPZXASROTlLkMSvSmrw"
 EMBED_SCRIPT_URL = f"https://js.hsforms.net/forms/embed/{HUBSPOT_PORTAL_ID}.js"
 
-_CSS = """
-.nl-signup { max-width:560px; margin:0 auto 18px; padding:16px 18px; border:1px solid var(--border, #333);
-             border-radius:14px; background:var(--card, transparent); text-align:center; }
-.nl-signup h2 { font-size:17px; margin:0 0 4px; color:var(--fg, inherit); }
-.nl-signup p { margin:0 0 12px; font-size:13px; color:var(--muted, #999); }
-.nl-signup-btn { display:inline-block; padding:9px 18px; border-radius:999px; background:var(--accent, #f5a623);
-                 color:#111 !important; font-weight:600; font-size:14px; text-decoration:none !important; }
-.nl-signup-btn:hover { filter:brightness(1.08); }
-.nl-signup-form { text-align:left; margin-top:10px; background:#fff; border-radius:10px; padding:8px; }
-"""
+PAGE_SLUG = "newsletter"
+PAGE_TITLE = "Get the NYC Weekly email · NYC Fun Events"
+PAGE_DESCRIPTION = ("A free weekly email with the best things to do in New York City: concerts, comedy, "
+                    "markets, free events and more. One email a week, unsubscribe anytime.")
 
-_JS = """
-(function () {
-  var btn = document.getElementById('nl-signup-btn');
-  if (!btn) return;
-  btn.addEventListener('click', function (ev) {
-    var box = document.getElementById('nl-signup-form');
-    if (!box) return;
-    ev.preventDefault();
-    if (box.getAttribute('data-loaded')) return;
-    box.setAttribute('data-loaded', '1');
-    box.hidden = false;
-    btn.hidden = true;
-    var frame = document.createElement('div');
-    frame.className = 'hs-form-frame';
-    frame.setAttribute('data-region', box.getAttribute('data-region'));
-    frame.setAttribute('data-form-id', box.getAttribute('data-form-id'));
-    frame.setAttribute('data-portal-id', box.getAttribute('data-portal-id'));
-    box.appendChild(frame);
-    var s = document.createElement('script');
-    s.src = box.getAttribute('data-src');
-    s.defer = true;
-    s.onerror = function () { window.location.href = btn.href; };
-    document.body.appendChild(s);
-  });
-})();
+# --- Footer box (every page) ---
+
+_BOX_CSS = """
+.nl-signup { max-width:600px; margin:0 auto 22px; padding:18px 20px; border-radius:18px; text-align:center;
+             background:linear-gradient(135deg, rgba(93,155,255,.16), rgba(255,216,102,.12));
+             border:1px solid rgba(93,155,255,.35); }
+.nl-signup h2 { font-size:18px; margin:0 0 4px; color:var(--fg, #eef1f8); }
+.nl-signup p { margin:0 0 12px; font-size:13px; color:var(--muted, #8e96a8); }
+.nl-signup-btn { display:inline-block; padding:10px 20px; border-radius:999px; background:var(--accent, #5d9bff);
+                 color:#0c0e14 !important; font-weight:700; font-size:14px; text-decoration:none !important;
+                 transition:transform .15s ease; }
+.nl-signup-btn:hover { transform:translateY(-1px) rotate(-1deg); }
 """
 
 
-def newsletter_signup_html():
-    """Footer sign-up box: CSS, markup, and click-to-load script in one string."""
-    return f"""<style>{_CSS}</style>
+def newsletter_signup_html(prefix=""):
+    """Footer box linking to the sign-up page. `prefix` is the path back to the site root ("" or "../")."""
+    return f"""<style>{_BOX_CSS}</style>
 <section class="nl-signup" aria-labelledby="nl-signup-title">
-  <h2 id="nl-signup-title">📬 Get NYC's best events in your inbox every week</h2>
-  <p>Concerts, comedy, markets and free things to do, once a week. Unsubscribe anytime.</p>
-  <a class="nl-signup-btn" id="nl-signup-btn" href="{SIGNUP_URL}" target="_blank" rel="noopener">Get the weekly email</a>
-  <div class="nl-signup-form" id="nl-signup-form" hidden data-region="{HUBSPOT_REGION}"
-       data-form-id="{HUBSPOT_FORM_ID}" data-portal-id="{HUBSPOT_PORTAL_ID}" data-src="{EMBED_SCRIPT_URL}"></div>
-</section>
-<script>{_JS}</script>"""
+  <h2 id="nl-signup-title">📬 Never miss a good weekend again</h2>
+  <p>The best of NYC in your inbox every week: shows, markets, free stuff and hidden gems.</p>
+  <a class="nl-signup-btn" href="{prefix}{PAGE_SLUG}/">Get the weekly email ✨</a>
+</section>"""
+
+
+# --- Sign-up page (/newsletter/) ---
+
+PAGE_CSS = """
+  .nl-page { max-width:720px; margin:0 auto; text-align:center; }
+  .nl-stamp { font-size:56px; line-height:1; display:inline-block; animation:nl-bob 3s ease-in-out infinite; }
+  @keyframes nl-bob { 0%,100% { transform:translateY(0) rotate(-4deg); } 50% { transform:translateY(-6px) rotate(4deg); } }
+  @media (prefers-reduced-motion: reduce) { .nl-stamp { animation:none; } }
+  .nl-page h1 { font-size:clamp(28px,6vw,42px); line-height:1.15; margin:12px 0 10px; }
+  .nl-page h1 .hl { background:linear-gradient(90deg, var(--accent), var(--gold)); -webkit-background-clip:text;
+                    background-clip:text; color:transparent; }
+  .nl-lede { color:var(--muted); font-size:17px; max-width:560px; margin:0 auto 26px; }
+  .nl-perks { display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:10px; margin:0 0 28px;
+              padding:0; list-style:none; }
+  .nl-perks li { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:14px 12px;
+                 font-size:14px; transition:transform .15s ease, border-color .15s ease; }
+  .nl-perks li:hover { transform:translateY(-2px) rotate(-1deg); border-color:var(--accent); }
+  .nl-perks .ic { display:block; font-size:26px; margin-bottom:6px; }
+  .nl-card { background:#fff; color:#0c0e14; border-radius:20px; padding:22px 20px 10px; text-align:left;
+             box-shadow:0 18px 50px rgba(0,0,0,.35); border:3px solid var(--accent); }
+  .nl-card h2 { margin:0 0 4px; font-size:20px; text-align:center; }
+  .nl-card .sub { margin:0 0 10px; font-size:13px; color:#5b6375; text-align:center; }
+  .nl-fallback { text-align:center; font-size:14px; padding:10px 0 14px; }
+  .nl-fallback a { color:#2f6fe0; font-weight:700; }
+  .nl-fine { color:var(--muted); font-size:12px; margin-top:16px; }
+"""
+
+
+def newsletter_page_main():
+    """The <main> contents of /newsletter/."""
+    return f"""<div class="nl-page">
+  <div class="nl-stamp" aria-hidden="true">🗽</div>
+  <h1>Your week in NYC, <span class="hl">sorted.</span></h1>
+  <p class="nl-lede">One fun email a week with the best things to do in New York City: picked from
+  20,000+ events so you don't have to dig.</p>
+  <ul class="nl-perks">
+    <li><span class="ic">🎸</span>Concerts &amp; DJ nights</li>
+    <li><span class="ic">😂</span>Comedy shows</li>
+    <li><span class="ic">🎄</span>Markets &amp; pop-ups</li>
+    <li><span class="ic">🆓</span>Free stuff to do</li>
+  </ul>
+  <div class="nl-card">
+    <h2>Join the list 💌</h2>
+    <div class="hs-form-frame" data-region="{HUBSPOT_REGION}" data-form-id="{HUBSPOT_FORM_ID}"
+         data-portal-id="{HUBSPOT_PORTAL_ID}"></div>
+    <p class="nl-fallback" id="nl-fallback" hidden>The form didn't load.
+      <a href="{HOSTED_FORM_URL}" rel="noopener">Sign up here instead →</a></p>
+    <noscript><p class="nl-fallback"><a href="{HOSTED_FORM_URL}" rel="noopener">Sign up here →</a></p></noscript>
+  </div>
+  <p class="nl-fine">We only use your email to send NYC Weekly. No spam, no selling your info.</p>
+</div>
+<script src="{EMBED_SCRIPT_URL}" defer onerror="document.getElementById('nl-fallback').hidden=false"></script>
+<script>
+  // If the HubSpot form hasn't rendered after 8s (e.g. a blocker ate it), show the fallback link.
+  setTimeout(function () {{
+    var f = document.querySelector('.hs-form-frame');
+    if (f && !f.querySelector('iframe')) document.getElementById('nl-fallback').hidden = false;
+  }}, 8000);
+</script>"""

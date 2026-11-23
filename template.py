@@ -6390,7 +6390,7 @@ def render_page(results, split_deferred=False, context_out=None):
     <div class="banner-inner">
       <div class="banner-top-tag"><span class="live-pulse"></span> NYC LIVE EVENTS &amp; SHOWS</div>
       {greeting_html()}
-      <h1 class="banner-title"><a href="/" class="banner-home" title="Back to all events">NYC Events</a></h1>
+      <h1 class="banner-title"><a href="/" class="banner-home" title="Back to all events">NYC Fun Events</a></h1>
       <div class="banner-meta-pill">
         {weather_pill_html}
         <span class="pill-dot">·</span>
