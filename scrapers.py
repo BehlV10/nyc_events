@@ -5587,8 +5587,9 @@ def _squarespace_price(item):
     return admission_price(text) or ("Free" if mentions_free(text) else None)
 
 
-def scrape_squarespace_calendar(url, ua, venue=None, address=None):
-    """Squarespace native JSON calendar API scraper."""
+def scrape_squarespace_calendar(url, ua, venue=None, address=None, title_strip_re=None):
+    """Squarespace native JSON calendar API scraper. title_strip_re: a regex for text a club puts
+    before every title ("WED 8 & 9:30 - Band"), removed so the title matches other listings."""
     events = []
     now = datetime.now(timezone.utc)
     try:
@@ -5598,6 +5599,8 @@ def scrape_squarespace_calendar(url, ua, venue=None, address=None):
         data = resp.json()
         for item in data.get("upcoming", []) or data.get("items", []):
             title = html.unescape(item.get("title") or "").strip()
+            if title_strip_re:
+                title = " ".join(re.sub(title_strip_re, "", title, flags=re.I).split()) or title
             start_ms = item.get("startDate")
             if not title or not start_ms:
                 continue
@@ -7752,8 +7755,11 @@ def scrape_symphony_space(url, ua):
 _SMALLSLIVE_ROOMS = {
     "smalls": {"venue": "Smalls Jazz Club (West Village)", "lat": 40.7344, "lng": -74.0033,
                "address": "183 W 10th St, New York, NY", "neighborhood": "Greenwich Village"},
-    "mezzrow": {"venue": "Mezzrow", "address": "163 W 10th St, New York, NY 10014", "neighborhood": "Greenwich Village"},
-    "jazzcultural": {"venue": "Jazzcultural"},
+    "mezzrow": {"venue": "Mezzrow", "address": "163 W 10th St, New York, NY 10014", "neighborhood": "Greenwich Village",
+                "lat": 40.7346, "lng": -74.0019},
+    # Hell's Kitchen (TicketWeb's pin). Without its own pin the listing took Smalls' from the source
+    # name, landed "far" from the guide's copy of the same show and never merged with it.
+    "jazzcultural": {"venue": "Jazzcultural", "lat": 40.7608, "lng": -73.9897, "neighborhood": "Hell's Kitchen"},
 }
 
 
@@ -7774,8 +7780,78 @@ def _smalls_card(a):
     return None, None
 
 
+_SMALLSLIVE_UPCOMING = "https://www.smallslive.com/search/upcoming-ajax/?"
+_CLOCK_RE = re.compile(r"(\d{1,2})(?::(\d{2}))?\s*([AP])\.?M\b", re.I)
+_MONTHS3 = {m: i for i, m in enumerate(("jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"), 1)}
+
+
+def _clock(text):
+    """(hour, minute) of the first "7:30 PM" / "9PM" in text, or None."""
+    m = _CLOCK_RE.search(text or "")
+    if not m or not 1 <= int(m.group(1)) <= 12:
+        return None
+    return int(m.group(1)) % 12 + (12 if m.group(3).upper() == "P" else 0), int(m.group(2) or 0)
+
+
+def _parse_smalls_upcoming(template_html):
+    """Shows from SmallsLIVE's schedule (the HTML its upcoming-ajax call returns): one block per
+    day ("Nov. 23, 2026"), one group per room, each show "7:30 PM & 9:00 PM" + title."""
+    soup = BeautifulSoup(template_html or "", "html.parser")
+    events, seen = [], set()
+    for day_el in soup.select(".day-list"):
+        head = day_el.select_one(".title1[data-date]")
+        parts = re.findall(r"[A-Za-z]+|\d+", head.get("data-date") if head else "")
+        if len(parts) != 3 or parts[0][:3].lower() not in _MONTHS3:
+            continue
+        try:
+            day = date(int(parts[2]), _MONTHS3[parts[0][:3].lower()], int(parts[1]))
+        except ValueError:
+            continue
+        for group in day_el.select(".venue-group"):
+            label = group.find("div").get_text(" ", strip=True).lower() if group.find("div") else ""
+            room = next((k for k in _SMALLSLIVE_ROOMS if k in label.replace(" ", "")), None)
+            if not room:
+                continue
+            for a in group.select(".day-event a[href]"):
+                title_el = a.select_one(".day_event_title")
+                title = " ".join(title_el.get_text(" ", strip=True).split()) if title_el else ""
+                when = _clock(a.get_text(" ", strip=True))
+                if not title or not when:
+                    continue
+                show_day = day + timedelta(days=1) if when[0] < 5 else day  # a 12:30 AM set is the next morning
+                dt = datetime(show_day.year, show_day.month, show_day.day, when[0], when[1], tzinfo=EASTERN)
+                key = (a["href"], dt)
+                if key in seen:
+                    continue
+                seen.add(key)
+                events.append({
+                    "name": f"Smalls Jazz: {title}" if room == "smalls" else title,
+                    "date": dt.astimezone(timezone.utc).isoformat(),
+                    "url": urljoin("https://www.smallslive.com/", a["href"]),
+                    "price": None,
+                    "category": "music",
+                    **_SMALLSLIVE_ROOMS[room],
+                })
+    return events
+
+
 def scrape_smalls_live(url, ua):
-    """Smalls Jazz Club, Mezzrow & Jazzcultural — the SmallsLIVE schedule, each show at its own room."""
+    """Smalls Jazz Club, Mezzrow & Jazzcultural — the SmallsLIVE schedule, each show at its own room.
+    The schedule call the site's own calendar makes covers the next ~15 days; the home page (a
+    few days) is the fallback."""
+    try:
+        resp = _SESSION.get(_SMALLSLIVE_UPCOMING, headers={"User-Agent": ua or UA_CHROME, "X-Requested-With": "XMLHttpRequest"},
+                            timeout=15)
+        if resp.status_code == 200:
+            now = datetime.now(timezone.utc)
+            upcoming = [e for e in _parse_smalls_upcoming((resp.json() or {}).get("template"))
+                        if datetime.fromisoformat(e["date"]) > now - timedelta(hours=3)]
+            if upcoming:
+                return upcoming
+    except SiteRefused:
+        raise
+    except Exception as e:
+        print(f"SmallsLIVE schedule call failed, reading the home page: {e}")
     events = []
     target_url = url or "https://www.smallslive.com/"
     now = datetime.now(EASTERN)
@@ -7838,6 +7914,251 @@ def scrape_smalls_live(url, ua):
             })
     except Exception as e:
         print(f"Error scraping Smalls Live: {e}")
+    return events
+
+
+# --- Jazz rooms that only reached the site through the Hot House guide ------------------------
+# Each reads the club's own calendar so the card links the club (or its ticket page), not the guide.
+
+def _venue_entry(name, dt, url, venue, address=None, price=None, **extra):
+    entry = {"name": name, "date": dt.astimezone(timezone.utc).isoformat(), "url": url, "venue": venue,
+             "price": price, "category": "music"}
+    if address:
+        entry["address"] = address
+    entry.update({k: v for k, v in extra.items() if v is not None})
+    return entry
+
+
+_ROXY_TITLE_TRIM_RE = re.compile(r"^\s*Roxy Bar Presents:\s*|\s+LIVE\s+at\s+(?:the\s+)?Roxy Bar\s*$", re.I)
+
+
+def scrape_roxy_bar(url, ua, venue="Roxy Bar", address=None):
+    """Roxy Bar (Roxy Hotel, Tribeca): server-rendered schedule cards. The card's data-datetime is an
+    hour off in winter, so the printed date and first set time are read instead."""
+    soup = fetch_soup(url, ua)
+    now = datetime.now(timezone.utc)
+    events, seen = [], set()
+    for card in soup.select("article.event_card"):
+        title_el, date_el = card.select_one(".event__title"), card.select_one(".event__date")
+        times = card.select(".event__times span")
+        link = card.select_one("a.event__cta[href*='/events/']")
+        if not title_el or not date_el:
+            continue
+        try:
+            day = datetime.strptime(" ".join(date_el.get_text(" ", strip=True).split()), "%A, %B %d, %Y")
+        except ValueError:
+            continue
+        when = _clock(times[0].get_text(" ", strip=True) if times else "")
+        if not when:
+            continue
+        dt = day.replace(hour=when[0], minute=when[1], tzinfo=EASTERN)
+        name = _ROXY_TITLE_TRIM_RE.sub("", " ".join(title_el.get_text(" ", strip=True).split())).strip()
+        if not name or dt < now or (name.lower(), dt) in seen:
+            continue
+        seen.add((name.lower(), dt))
+        events.append(_venue_entry(name, dt, link["href"] if link else url, venue, address))
+    return events
+
+
+def scrape_arthurs_tavern(url, ua, venue="Arthur's Tavern", address=None, price=None):
+    """Arthur's Tavern (West Village): the /events/ page lists every set for the next few weeks, each
+    with a link carrying its date (…/?id=9458&date=2026-11-19&begin=17:00:00) and a printed
+    "November 19, 05:00 pm". The printed time is the one the club shows; the link's begin= is
+    sometimes a copy of another set's."""
+    soup = fetch_soup(url, ua)
+    now = datetime.now(timezone.utc)
+    events, seen = [], set()
+    for a in soup.find_all("a", href=re.compile(r"/events/[^/?]+/?\?.*\bdate=\d{4}-\d{2}-\d{2}")):
+        card = a
+        for _ in range(6):
+            card = card.parent
+            if card is None or card.find("h3"):
+                break
+        if card is None or not card.find("h3"):
+            continue
+        name = " ".join(card.find("h3").get_text(" ", strip=True).split())
+        q = parse_qs(urlparse(a["href"]).query)
+        try:
+            day = datetime.strptime(q["date"][0], "%Y-%m-%d")
+        except (KeyError, ValueError):
+            continue
+        label = next((el.get_text(" ", strip=True) for el in card.select(".elementor-heading-title")
+                      if re.search(r"\b\d{1,2}:\d{2}\s*[ap]m\b", el.get_text(" ", strip=True), re.I)), "")
+        when = _clock(label) or (lambda b: (int(b[:2]), int(b[3:5])) if re.match(r"\d{2}:\d{2}", b) else None)(q.get("begin", [""])[0])
+        if not name or not when:
+            continue
+        dt = day.replace(hour=when[0], minute=when[1], tzinfo=EASTERN)
+        if dt < now or (name.lower(), dt) in seen:
+            continue
+        seen.add((name.lower(), dt))
+        events.append(_venue_entry(name, dt, a["href"], venue, address, price))
+    return events
+
+
+# "WED 8 & 9:30 - ", "TUES 8-11pm ", "Sat 6-7:30 - ", "Fri " before a band name (Bar Bayeux)
+_DAY_AND_SET_TIMES_PREFIX = (r"^\s*(?:mon|tues?|wed|thurs?|fri|sat|sun)[a-z]*\.?\s+"
+                             r"(?:\d[\d:]*\s*(?:[ap]m)?\s*(?:[&\-–]\s*\d[\d:]*\s*(?:[ap]m)?\s*)?)?(?:[-–]\s*)?")
+_ELFSIGHT_DAYS = {"mo": 0, "tu": 1, "we": 2, "th": 3, "fr": 4, "sa": 5, "su": 6}
+
+
+def _elfsight_dates(ev, first, last):
+    """Dates in [first, last] on which an Elfsight Event Calendar entry happens. Handles single
+    dates and the repeat rules the widget offers: daily / weekly (on given weekdays) / monthly (same
+    date or same nth weekday) / yearly, every N, ending never, on a date or after N times."""
+    try:
+        start = date.fromisoformat(ev["start"]["date"])
+    except (KeyError, TypeError, ValueError):
+        return []
+    period = ev.get("repeatPeriod") or "noRepeat"
+    if period == "noRepeat":
+        return [start] if first <= start <= last else []
+    freq, interval = ev.get("repeatFrequency") or "weekly", max(1, int(ev.get("repeatInterval") or 1))
+    days = {_ELFSIGHT_DAYS[d] for d in ev.get("repeatWeeklyOnDays") or [] if d in _ELFSIGHT_DAYS}
+    nth = False
+    if period in ("daily",):
+        freq, interval = "daily", 1
+    elif period in ("weekly", "weeklyOn"):
+        freq, interval, days = "weekly", 1, {start.weekday()}
+    elif period in ("weekdays", "everyWeekday"):
+        freq, interval, days = "weekly", 1, {0, 1, 2, 3, 4}
+    elif period in ("monthly", "sameDayInMonth"):
+        freq, interval = "monthly", 1
+    elif period == "nthDayInMonth":
+        freq, interval, nth = "monthly", 1, True
+    elif period in ("yearly", "annually"):
+        freq, interval = "yearly", 1
+    elif period == "custom":
+        nth = ev.get("repeatMonthlyOnDay") == "nthDay"
+    else:
+        return [start] if first <= start <= last else []
+    if freq == "weekly" and not days:
+        days = {start.weekday()}
+    ends, until, max_count = ev.get("repeatEnds") or "never", last, None
+    if ends == "onDate":
+        try:
+            until = min(last, date.fromisoformat((ev.get("repeatEndsDate") or {}).get("date")))
+        except (TypeError, ValueError):
+            pass
+    elif ends == "after":
+        max_count = max(1, int(ev.get("repeatEndsOccurrences") or 1))
+    out, count, d = [], 0, start
+    week0 = start - timedelta(days=start.weekday())
+    while d <= until:
+        months = (d.year - start.year) * 12 + d.month - start.month
+        if freq == "daily":
+            hit = (d - start).days % interval == 0
+        elif freq == "weekly":
+            hit = d.weekday() in days and ((d - week0).days // 7) % interval == 0
+        elif freq == "monthly":
+            if nth:
+                hit = (d.weekday() == start.weekday() and (d.day - 1) // 7 == (start.day - 1) // 7
+                       and months % interval == 0)
+            else:
+                hit = d.day == start.day and months % interval == 0
+        else:
+            hit = (d.month, d.day) == (start.month, start.day) and (d.year - start.year) % interval == 0
+        if hit:
+            count += 1
+            if max_count and count > max_count:
+                break
+            if d >= first:
+                out.append(d)
+        d += timedelta(days=1)
+    return out
+
+
+def scrape_elfsight_calendar(url, ua, widget_id=None, venue=None, address=None, lat=None, lng=None,
+                             location_names=None, days=35):
+    """An Elfsight Event Calendar widget, read from the same public settings call the widget makes
+    in the browser (core.service.elfsight.com/p/boot). Repeating entries are expanded over the next
+    `days`; dates the club skipped are left out. `location_names` maps the widget's location names
+    to ours (one widget covering two rooms); otherwise every entry is at `venue`."""
+    resp = _SESSION.get("https://core.service.elfsight.com/p/boot/", params={"page": url.split("#")[0], "w": widget_id},
+                        headers={"User-Agent": ua or UA_CHROME, "Referer": url.split("#")[0]}, timeout=20)
+    resp.raise_for_status()
+    widget = (((resp.json() or {}).get("data") or {}).get("widgets") or {}).get(widget_id) or {}
+    settings = (widget.get("data") or {}).get("settings") or {}
+    if not settings.get("events") and widget.get("status") != 1:
+        raise RuntimeError(f"Elfsight widget {widget_id} not served")
+    places = {loc.get("id"): loc for loc in settings.get("locations") or [] if isinstance(loc, dict)}
+    today = datetime.now(EASTERN).date()
+    now = datetime.now(timezone.utc)
+    events, seen = [], set()
+    for ev in settings.get("events") or []:
+        name = html.unescape(" ".join(str(ev.get("name") or "").split()))
+        if not name or ev.get("isAllDay") or re.search(r"\bclosed\b", name, re.I):
+            continue  # "CLOSED FOR PRIVATE EVENT"
+        tz = EASTERN
+        try:
+            tz = ZoneInfo(ev.get("timeZone") or "America/New_York")
+        except Exception:
+            pass
+        hh, mm = (int(x) for x in ((ev.get("start") or {}).get("time") or "20:00").split(":")[:2])
+        skipped = {int(x.get("originalDate") or 0) for x in ev.get("exceptions") or [] if x.get("type") == "skip"}
+        place_venue, place_address = venue, address
+        loc_ids = ev.get("location") or []
+        if location_names and loc_ids and loc_ids[0] in places:
+            loc = places[loc_ids[0]]
+            place_venue = location_names.get((loc.get("name") or "").strip().lower())
+            if not place_venue:
+                continue  # a room this source doesn't cover
+            place_address = loc.get("address") or address
+        link = next((a.get("link", {}).get("value") for a in ev.get("actions") or []
+                     if isinstance(a, dict) and isinstance(a.get("link"), dict) and str(a["link"].get("value", "")).startswith("http")), None)
+        for d in _elfsight_dates(ev, today, today + timedelta(days=days)):
+            dt = datetime(d.year, d.month, d.day, hh, mm, tzinfo=tz)
+            if int(dt.timestamp() * 1000) in skipped or dt < now or (name.lower(), dt, place_venue) in seen:
+                continue
+            seen.add((name.lower(), dt, place_venue))
+            events.append(_venue_entry(name, dt, url, place_venue, place_address, lat=lat, lng=lng,
+                                       ticket_url=link if link and "opentable" not in link and "reserv" not in link else None))
+    return events
+
+
+def scrape_aman_jazz_club(url, ua, venue="The Jazz Club at Aman New York", address=None):
+    """The Jazz Club at Aman New York: the programming page's Next.js data holds one entry per night,
+    each with its sets ("18:30 - 20:30", performer). Each set is a listing under the performer's name."""
+    soup = fetch_soup(url, ua)
+    tag = soup.find("script", id="__NEXT_DATA__")
+    text = tag.string if tag and tag.string else ""
+    at = text.find('"acf_fc_layout":"events_list"')
+    start = text.find('"events":[', at) if at >= 0 else -1
+    if start < 0:
+        raise RuntimeError("Aman programming list not found")
+    nights, _end = json.JSONDecoder().raw_decode(text, start + len('"events":'))
+    now = datetime.now(timezone.utc)
+    events, seen = [], set()
+    for night in nights:
+        info = ((night.get("acf") or {}).get("information") or {}).get("times") or {}
+        try:
+            day = date.fromisoformat(info.get("date") or "")
+        except ValueError:
+            continue
+        for s in info.get("times") or []:
+            name = " ".join(str(s.get("textLeft") or "").split())
+            m = re.match(r"\s*(\d{1,2}):(\d{2})", s.get("timeInText") or "")
+            if not name or not m:
+                continue  # "Closed in observance of Thanksgiving"
+            hour, minute = int(m.group(1)), int(m.group(2))
+            show_day = day + timedelta(days=1) if hour < 5 else day
+            dt = datetime(show_day.year, show_day.month, show_day.day, hour, minute, tzinfo=EASTERN)
+            if dt < now or (name.lower(), dt) in seen:
+                continue
+            seen.add((name.lower(), dt))
+            events.append(_venue_entry(name, dt, night.get("link") or url, venue, address))
+    return events
+
+
+_BENTO_DATE_PREFIX_RE = re.compile(r"^\s*(?:[A-Z][a-z]{2,8}\.?\s+\d{1,2})\s*[|:\-–]\s*")
+
+
+def scrape_bentobox_events(url, ua, venue=None, address=None):
+    """A BentoBox restaurant site's events page: links to /event/… pages whose JSON-LD has the date
+    (no time). Titles carry the date ("Nov 23 | Band"), which is dropped."""
+    events = scrape_jsonld_crawl(url, ua, link_re=r"^/event/[^/]+/?$", max_pages=30, venue=venue, address=address)
+    for e in events:
+        e["name"] = _BENTO_DATE_PREFIX_RE.sub("", e["name"]).strip() or e["name"]
+        e["category"] = "music"
     return events
 
 
@@ -8695,7 +9016,7 @@ def scrape_jsonld(url, ua, venue_prefix=None, address_fallback=None, venue=None,
     ("NYC - Tribeca", "New York  NY")."""
     soup = fetch_soup(url, ua)
     events = []
-    seen = set()
+    seen = {}
     now = datetime.now(timezone.utc)
     card_times = _allevents_card_times(soup) if "allevents.in" in url else {}
     for ev in _extract_jsonld_events(soup, url):
@@ -8727,17 +9048,27 @@ def scrape_jsonld(url, ua, venue_prefix=None, address_fallback=None, venue=None,
             entry["address"] = address
         key = (entry["name"].lower(), entry["date"])
         if key in seen:
+            _widen_price(seen[key], entry.get("price"))
             continue
-        seen.add(key)
+        seen[key] = entry
         events.append(entry)
     return events
 
 
-def scrape_jsonld_crawl(url, ua, link_re=r"^/shows/[^/?#]+$", max_pages=150):
+def _widen_price(entry, other):
+    """One show listed once per ticket tier (VIP $55 / table $45 / rail $35): show the range."""
+    prices = [str(p or "").strip() for p in (entry.get("price"), other)]
+    if all(re.fullmatch(r"\$\d+(?:\.\d+)?(?:\s*[-–]\s*\$?\d+(?:\.\d+)?)?", p) for p in prices):
+        amounts = [float(x) for p in prices for x in re.findall(r"\d+(?:\.\d+)?", p)]
+        lo, hi = min(amounts), max(amounts)
+        entry["price"] = _format_price_range(lo, hi if hi > lo else None)
+
+
+def scrape_jsonld_crawl(url, ua, link_re=r"^/shows/[^/?#]+$", max_pages=150, venue=None, address=None):
     """Crawl a listing page's detail links and read the schema.org Event JSON-LD on each.
 
     For sites whose listing is client-rendered but whose per-show pages are server-rendered
-    (e.g. West Side Comedy Club's Punchup-powered Nuxt site)."""
+    (e.g. West Side Comedy Club's Punchup-powered Nuxt site). venue / address: as scrape_jsonld."""
     soup = fetch_soup(url, ua)
     pat = re.compile(link_re)
     links = []
@@ -8752,7 +9083,7 @@ def scrape_jsonld_crawl(url, ua, link_re=r"^/shows/[^/?#]+$", max_pages=150):
 
     def _one(link):
         try:
-            return scrape_jsonld(link, ua)
+            return scrape_jsonld(link, ua, venue=venue, address=address)
         except Exception:
             return []
 
@@ -11529,15 +11860,7 @@ MANUAL_RECURRING_EVENTS = [
         ("The EarRegulars Classic Sunday Jazz Session", "https://theearinn.com/", 6, 20, 0, "No Cover"),
         ("Wednesday Night Live Roots & Blues @ The Ear", "https://theearinn.com/", 2, 20, 0, "No Cover"),
     ]),
-    ("Arthur's Tavern", "https://arthurstavern.nyc/", "music", [
-        ("Arthur's Historic Live Jazz & Blues Hang", "https://arthurstavern.nyc/", 0, 19, 0, "No Cover"),
-        ("Arthur's Historic Live Jazz & Blues Hang", "https://arthurstavern.nyc/", 1, 19, 0, "No Cover"),
-        ("Arthur's Historic Live Jazz & Blues Hang", "https://arthurstavern.nyc/", 2, 19, 0, "No Cover"),
-        ("Arthur's Historic Live Jazz & Blues Hang", "https://arthurstavern.nyc/", 3, 19, 0, "No Cover"),
-        ("Arthur's Historic Live Jazz & Blues Hang", "https://arthurstavern.nyc/", 4, 19, 0, "No Cover"),
-        ("Arthur's Historic Live Jazz & Blues Hang", "https://arthurstavern.nyc/", 5, 19, 0, "No Cover"),
-        ("Arthur's Historic Live Jazz & Blues Hang", "https://arthurstavern.nyc/", 6, 19, 0, "No Cover"),
-    ]),
+    # Arthur's Tavern: read from its own calendar now (scrape_arthurs_tavern), with each night's bands.
 
     # === GROWNYC NEIGHBORHOOD GREENMARKETS ===
 
@@ -12918,6 +13241,31 @@ DIRECT_CALENDARS = [
      "default_category": "theater", "kwargs": {"venue": "The Red Pavilion", "address": "1241 Flushing Ave, Brooklyn, NY 11237"}},
     {"name": "Bar LunÀtico (own calendar)", "url": "https://www.barlunatico.com/calendar", "ua": UA_CHROME, "scraper": scrape_squarespace_calendar,
      "default_category": "music", "kwargs": {"venue": "Bar LunÀtico", "address": "486 Halsey St, Brooklyn, NY 11233"}},
+    # Jazz rooms that reached the site only through the Hot House guide (its link was the card's link)
+    {"name": "Roxy Bar (own calendar)", "url": "https://www.roxybarnyc.com/events/", "ua": UA_CHROME, "scraper": scrape_roxy_bar,
+     "default_category": "music", "kwargs": {"venue": "Roxy Bar", "address": "2 Avenue of the Americas, New York, NY 10013"}},
+    {"name": "Arthur's Tavern (own calendar)", "url": "https://arthurstavern.nyc/events/", "ua": UA_CHROME, "scraper": scrape_arthurs_tavern,
+     "default_category": "music", "kwargs": {"venue": "Arthur's Tavern", "address": "57 Grove St, New York, NY 10014", "price": "No Cover"}},
+    {"name": "The Flatiron Room NoMad (own calendar)", "url": "https://www.theflatironroom.com/calendar#nomad", "ua": UA_CHROME, "scraper": scrape_elfsight_calendar,
+     "default_category": "music", "kwargs": {"widget_id": "37a80710-aeb6-4589-8153-83f70b603bb0", "venue": "The Flatiron Room NoMad",
+                                              "address": "37 W 26th St, New York, NY 10010", "lat": 40.7442, "lng": -73.9897}},
+    {"name": "The Flatiron Room Murray Hill (own calendar)", "url": "https://www.theflatironroom.com/calendar#murrayhill", "ua": UA_CHROME, "scraper": scrape_elfsight_calendar,
+     "default_category": "music", "kwargs": {"widget_id": "5047c4c3-5297-4ef7-8ce1-1ecbc66f0ade", "venue": "The Flatiron Room Murray Hill",
+                                              "address": "9 E 37th St, New York, NY 10016", "lat": 40.7503, "lng": -73.9819}},
+    {"name": "Red Rooster Harlem (own calendar)", "url": "https://www.redroosterharlem.com/music-schedule", "ua": UA_CHROME, "scraper": scrape_elfsight_calendar,
+     "default_category": "music", "kwargs": {"widget_id": "22590b9f-1050-4fcc-bf49-b8448d12120a", "venue": "Red Rooster Harlem",
+                                              "address": "310 Lenox Ave, New York, NY 10027", "lat": 40.8081, "lng": -73.9447,
+                                              "location_names": {"red rooster harlem": "Red Rooster Harlem", "ginny's supper club": "Ginny's Supper Club"}}},
+    {"name": "Bar Bayeux (own calendar)", "url": "https://www.barbayeux.com/jazz", "ua": UA_CHROME, "scraper": scrape_squarespace_calendar,
+     "default_category": "music", "kwargs": {"venue": "Bar Bayeux", "address": "1066 Nostrand Ave, Brooklyn, NY 11225",
+                                              "title_strip_re": _DAY_AND_SET_TIMES_PREFIX}},
+    {"name": "The Pocket Jazz Club (own calendar)", "url": "https://thepocketnyc.com/calendar/list/", "ua": UA_CHROME, "scraper": scrape_jsonld_crawl,
+     "default_category": "music", "kwargs": {"link_re": r"^/event/[^/]+/?$", "max_pages": 40, "venue": "The Pocket Jazz Club",
+                                              "address": "130 W 46th St, New York, NY 10036"}},
+    {"name": "The Jazz Club at Aman (own calendar)", "url": "https://www.thejazzclub.com/programming-schedule", "ua": UA_CHROME, "scraper": scrape_aman_jazz_club,
+     "default_category": "music", "kwargs": {"venue": "The Jazz Club at Aman New York", "address": "730 Fifth Ave, New York, NY 10019"}},
+    {"name": "The Rum House (own calendar)", "url": "https://www.therumhousenyc.com/events/", "ua": UA_CHROME, "scraper": scrape_bentobox_events,
+     "default_category": "music", "kwargs": {"venue": "The Rum House", "address": "228 W 47th St, New York, NY 10036"}},
     {"name": "Nublu 151 (own calendar)", "url": "https://nublu.net/", "ua": UA_CHROME, "scraper": scrape_nublu,
      "default_category": "music", "kwargs": {"venue": "Nublu 151", "address": "151 Avenue C, New York, NY 10009"}},
     {"name": "Silvana NYC (own calendar)", "url": "https://www.silvana-nyc.com/", "ua": UA_CHROME, "scraper": scrape_silvana,

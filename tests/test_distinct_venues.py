@@ -59,7 +59,7 @@ class SmallsLiveRooms(unittest.TestCase):
         self.assertEqual(got["3-kenny-davis-quartet"], ("Mezzrow", "Kenny Davis Quartet", "18:00"))
         mezz = next(e for e in evs if e["venue"] == "Mezzrow")
         self.assertIn("163 W 10th", mezz["address"])
-        self.assertNotIn("lat", mezz)  # not Smalls' pin
+        self.assertNotEqual((mezz.get("lat"), mezz.get("lng")), (40.7344, -74.0033))  # not Smalls' pin
 
 
 if __name__ == "__main__":
