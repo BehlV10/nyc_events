@@ -4761,6 +4761,7 @@ def scrape_nitehawk_cinema(url, ua):
 
     events = []
     seen = set()
+    regular_rows = []
     for durl in date_links:
         m_date = re.search(r"/(\d{4}-\d{2}-\d{2})/", durl)
         day_str = m_date.group(1) if m_date else datetime.now(EASTERN).strftime("%Y-%m-%d")
@@ -4778,13 +4779,12 @@ def scrape_nitehawk_cinema(url, ua):
                 for p in sc.select(".pill-container a.pill")
                 if p.get_text(" ", strip=True).lower() not in ("all ages", "open captions", "oc")
             ]
-            if not pills:
-                continue  # skip normal first-run theatrical showings; keep Brunch, 35mm, Q&As, etc.
             m_a = sc.find("a", href=lambda h: h and "/movies/" in h)
             title = m_a.text.strip() if m_a else None
             if not title:
                 continue
-            tag_label = pills[0]
+            # Untagged showings are the regular run (/film/ only); Brunch, 35mm, Q&As etc. are specials.
+            tag_label = pills[0] if pills else None
             for btn in sc.select(".showtime-button-row a"):
                 time_txt = btn.text.strip().split("\n")[0].strip()
                 tix_url = btn.get("href") or durl
@@ -4806,6 +4806,8 @@ def scrape_nitehawk_cinema(url, ua):
                     iso = dt.astimezone(timezone.utc).isoformat()
                 except Exception:
                     continue
+                if not tag_label:
+                    continue  # the regular run comes from the movie pages below
                 key = (title.lower(), iso)
                 if key in seen:
                     continue
@@ -4819,7 +4821,40 @@ def scrape_nitehawk_cinema(url, ua):
                     "price": None,
                     "category": "film",
                 })
-    return events
+    # Every showtime of every film: each movie page carries ScreeningEvent JSON-LD for its whole
+    # run. Repertory ticket types mark revival screenings; the rest are the regular run.
+    special_urls = {e["url"] for e in events}
+    movie_urls = list(dict.fromkeys(
+        a["href"] for a in soup.find_all("a", href=True)
+        if re.search(r"/movies/[\w-]+/?$", a["href"]) and base_url.rstrip("/") in a["href"]))[:30]
+    for murl in movie_urls:
+        time.sleep(0.5)
+        try:
+            r_m = _SESSION.get(murl, headers={"User-Agent": ua or UA_CHROME}, timeout=12)
+            if r_m.status_code != 200:
+                continue
+        except Exception:
+            continue
+        for block in re.findall(r'<script type="application/ld\+json"[^>]*>(.*?)</script>', r_m.text, re.S):
+            try:
+                data = json.loads(block)
+            except ValueError:
+                continue
+            graph = data.get("@graph", [data]) if isinstance(data, dict) else []
+            film = next((g.get("name") for g in graph if g.get("@type") == "Movie"), None)
+            for g in graph:
+                if g.get("@type") != "ScreeningEvent" or not g.get("startDate") or g.get("url") in special_urls:
+                    continue
+                try:
+                    dt = datetime.fromisoformat(g["startDate"])
+                except ValueError:
+                    continue
+                offers = " ".join(o.get("name") or "" for o in g.get("offers") or [] if isinstance(o, dict))
+                rep_show = "repertory" in offers.lower()
+                regular_rows.append({"title": film or re.sub(r"\s+-\s+\d.*$", "", g.get("name") or ""),
+                                     "dt": dt, "url": g.get("url") or murl, "regular": not rep_show,
+                                     "note": "repertory" if rep_show else ""})
+    return events + _cinema_listings(regular_rows, venue_name, address)
 
 
 def scrape_apollo_theater(url, ua):
