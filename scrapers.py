@@ -471,7 +471,8 @@ CINEMA_VENUES = (
     "film society of lincoln center", "film at lincoln center", "walter reade theater",
     "film forum", "ifc center", "metrograph", "nitehawk cinema", "alamo drafthouse",
     "angelika film center", "paris theater", "quad cinema", "cinema village",
-    "roxy cinema", "anthology film archives", "bam rose cinemas",
+    "roxy cinema", "anthology film archives", "bam rose cinemas", "cinemart", "syndicated bar theater",
+    "kew gardens cinemas", "williamsburg cinemas", "cobble hill cinemas", "village east",
 )
 
 CATEGORY_KEYWORDS = [
@@ -4486,8 +4487,8 @@ def scrape_bowery_presents(url, ua):
 
 
 def scrape_alamo_drafthouse(url, ua):
-    """Alamo Drafthouse NYC — special screenings, Movie Parties, Live Q&As, and repertory
-    showings only (skips normal first-run theatrical showtimes)."""
+    """Alamo Drafthouse NYC: Movie Parties, Q&As, special events and repertory showings as
+    calendar events; normal first-run showtimes folded per film/cinema/day as `film_only`."""
     u = url or "https://drafthouse.com/s/mother/v2/schedule/market/nyc"
     events = []
     seen = set()
@@ -4508,11 +4509,9 @@ def scrape_alamo_drafthouse(url, ua):
             et_title = et.get("title") if isinstance(et, dict) else ""
             # Skip regular theatrical releases; keep Movie Parties, Q&As, Special Events, and Alamo Exclusives.
             is_special = bool(et or p.get("event") or ("alamo-exclusive" in attrs) or ("first-run" not in attrs))
-            if not is_special:
-                continue
-            if et_title and et_title.lower() not in title.lower() and et_title.lower() != "special event":
+            if is_special and et_title and et_title.lower() not in title.lower() and et_title.lower() != "special event":
                 title = f"{title} ({et_title})"
-            p_map[slug] = title
+            p_map[slug] = (title, is_special)
         c_map = {}
         for m in (data.get("market") or []):
             for c in m.get("cinemas", []):
@@ -4520,14 +4519,24 @@ def scrape_alamo_drafthouse(url, ua):
                 c_name = f"Alamo Drafthouse ({c.get('name')})"
                 c_addr = f"{c.get('street1', '')}, {c.get('city', '')}, {c.get('state', '')} {c.get('postalCode', '')}".strip(", ")
                 c_map[c_id] = (c_name, c_addr)
+        regular_rows = {}
         for s in data.get("sessions", []):
             p_slug = s.get("presentationSlug")
             c_id = s.get("cinemaId")
             show_time = s.get("showTimeClt")
             if not p_slug or not c_id or not show_time or p_slug not in p_map:
                 continue
-            title = p_map[p_slug]
+            title, is_special = p_map[p_slug]
             c_info = c_map.get(c_id) or ("Alamo Drafthouse NYC", "New York, NY")
+            if not is_special:
+                try:
+                    local = datetime.fromisoformat(show_time).replace(tzinfo=EASTERN)
+                except ValueError:
+                    continue
+                regular_rows.setdefault(c_info, []).append({
+                    "title": title, "dt": local, "regular": True,
+                    "url": f"https://drafthouse.com/nyc/show/{p_slug}?cinemaId={c_id}"})
+                continue
             try:
                 dt = datetime.fromisoformat(show_time).replace(tzinfo=EASTERN).astimezone(timezone.utc)
             except ValueError:
@@ -4547,6 +4556,8 @@ def scrape_alamo_drafthouse(url, ua):
                     "price": None,
                     "category": "film",
                 })
+        for (c_name, c_addr), rows in regular_rows.items():
+            events.extend(_cinema_listings(rows, c_name, c_addr))
     except Exception:
         pass
     return events
@@ -7795,55 +7806,267 @@ def scrape_smalls_live(url, ua):
     return events
 
 
+# --- Cinema showtimes -----------------------------------------------------------------------
+# Regular showtimes become one listing per film, per cinema, per day, with every start time in
+# `showtimes` and `film_only` set: they fill the /film/ page without crowding the main calendar.
+# Special screenings (Q&As, 35mm, premieres, repertory series) stay ordinary events.
+
+def _cinema_listings(rows, venue, address, lat=None, lng=None, price=None, borough=None):
+    """rows: dicts with title, dt (aware), url, regular (bool), optional note/description.
+    Regular rows are folded per (title, day); the rest become one event per showing."""
+    now = datetime.now(timezone.utc)
+    horizon = now + timedelta(days=HORIZON_DAYS)
+    base = {"venue": venue, "address": address, "price": price, "category": "film"}
+    if lat is not None and lng is not None:
+        base.update(lat=lat, lng=lng)
+    if borough:
+        base["borough"] = borough
+    events, folded, seen = [], {}, set()
+    for r in sorted(rows, key=lambda r: r["dt"]):
+        dt = r["dt"].astimezone(timezone.utc)
+        if dt < now - timedelta(hours=3) or dt > horizon:
+            continue
+        title = re.sub(r"\s+", " ", html.unescape(r["title"] or "")).strip()
+        if not title:
+            continue
+        note = (r.get("note") or "").strip()
+        if r.get("regular") and not _SPECIAL_MOVIE_RE.search(f"{title} {note}"):
+            key = (title.lower(), r["dt"].astimezone(EASTERN).date())
+            ev = folded.get(key)
+            if ev is None:
+                ev = folded[key] = dict(base, name=title, date=dt.isoformat(), url=r.get("url"),
+                                        film_only=True, showtimes=[])
+                if r.get("description"):
+                    ev["description"] = r["description"]
+                events.append(ev)
+            iso = dt.isoformat()
+            if iso not in ev["showtimes"]:
+                ev["showtimes"].append(iso)
+            continue
+        key = (title.lower(), dt.isoformat())
+        if key in seen:
+            continue
+        seen.add(key)
+        ev = dict(base, name=title, date=dt.isoformat(), url=r.get("url"))
+        if note:
+            ev["film_note"] = note
+        if r.get("description"):
+            ev["description"] = r["description"]
+        events.append(ev)
+    return events
+
+
+def _day_from_month_day(day_of_month, today=None):
+    """The next date (today or later, within ~5 weeks) falling on this day of the month."""
+    today = today or datetime.now(EASTERN).date()
+    for add in range(0, 40):
+        d = today + timedelta(days=add)
+        if d.day == day_of_month:
+            return d
+    return None
+
+
+def _clock(text, ampm=None):
+    """'7.30pm' / '7:30 PM' / '12:30' -> (hour, minute) in 24h, or None. Bare times with no
+    am/pm are cinema times: 12 is noon and 1-9 are evening."""
+    m = re.search(r"(\d{1,2})[:.](\d{2})\s*([ap])?\.?\s*m?\.?", text or "", re.I)
+    if not m:
+        return None
+    h, mi = int(m.group(1)), int(m.group(2))
+    ap = (m.group(3) or ampm or "").lower()
+    if ap == "p" and h != 12:
+        h += 12
+    elif ap == "a" and h == 12:
+        h = 0
+    elif not ap and 1 <= h <= 9:
+        h += 12
+    if h > 23 or mi > 59:
+        return None
+    return h, mi
+
+
 def scrape_film_forum(url, ua):
-    """Film Forum — Official Greenwich Village repertory cinema and filmmaker event schedule."""
-    events = []
+    """Film Forum: the week's showtime grid on /films/now_playing (one tab per day, today first,
+    the day of the month in a comment) plus its special events. New releases are regular runs;
+    films in a repertory series (a series link above the title) are special screenings."""
     target_url = url or "https://filmforum.org/films/now_playing"
-    now = datetime.now(EASTERN)
-    month_map = {"jan": 1, "feb": 2, "mar": 3, "apr": 4, "may": 5, "jun": 6, "jul": 7, "aug": 8, "sep": 9, "oct": 10, "nov": 11, "dec": 12}
-    seen = set()
+    rows = []
     try:
-        resp = _SESSION.get(target_url, headers={"User-Agent": ua or UA_CHROME}, timeout=12)
+        resp = _SESSION.get(target_url, headers={"User-Agent": ua or UA_CHROME}, timeout=15)
         if resp.status_code != 200:
             return []
         soup = BeautifulSoup(resp.text, "html.parser")
-        for a in soup.find_all("a", href=re.compile(r"/events/event/[^/]+")):
-            href = a["href"]
-            txt = a.get_text(" ", strip=True)
-            if not txt or len(txt) < 3:
+        for tab in soup.select("div[id^=tabs-]"):
+            m = re.match(r"\s*<!--\s*(\d{1,2})\s*-->", tab.decode_contents())
+            if not m:
                 continue
-            m_slug = re.search(r"/events/event/(.+)-(january|february|march|april|may|june|july|august|september|october|november|december)-(\d{1,2})", href, re.I)
-            if m_slug:
-                slug_title = m_slug.group(1).replace("-", " ").title()
-                mon = month_map.get(m_slug.group(2).lower()[:3])
-                if not mon:
+            day = _day_from_month_day(int(m.group(1)))
+            if not day:
+                continue
+            for p in tab.find_all("p"):
+                strong = p.find("strong")
+                link = strong.find("a", href=True) if strong else None
+                if not link:
                     continue
-                day = int(m_slug.group(3))
-                yr = now.year
-                try:
-                    dt = datetime(yr, mon, day, 19, 0, tzinfo=EASTERN)
-                except Exception:
-                    continue
-                title = txt.split("Post-film")[0].split("Introduced")[0].strip() or slug_title
-                key = (title.lower(), dt.date().isoformat())
-                if key in seen:
-                    continue
-                seen.add(key)
-                events.append({
-                    "name": f"Film Forum: {title}",
-                    "date": dt.isoformat(),
-                    "url": f"https://filmforum.org{href}" if href.startswith("/") else href,
-                    "venue": "Film Forum (Greenwich Village)",
-                    "price": "$17",
-                    "category": "film",
-                    "lat": 40.7283,
-                    "lng": -74.0039,
-                    "address": "209 W Houston St, New York, NY",
-                    "neighborhood": "Greenwich Village",
-                })
+                series = [a.get_text(" ", strip=True) for a in p.find_all("a", href=re.compile(r"/series/"))]
+                times = [s.get_text(" ", strip=True) for s in p.find_all("span")]
+                clocks = [_clock(t) for t in times]
+                for i, (raw, c) in enumerate(zip(times, clocks)):
+                    if not c:
+                        continue
+                    h, mi = c
+                    # A bare 10:00/11:00 is a morning show when later times follow it, else a late show
+                    if h in (10, 11) and not any(x for x in clocks[i + 1:]):
+                        h += 12
+                    rows.append({
+                        "title": link.get_text(" ", strip=True), "url": link["href"],
+                        "dt": datetime(day.year, day.month, day.day, h, mi, tzinfo=EASTERN),
+                        "regular": not series,
+                        "note": " ".join(series + (["open captions"] if "(OC)" in raw else [])),
+                    })
     except Exception as e:
         print(f"Error scraping Film Forum: {e}")
+    events = _cinema_listings(rows, "Film Forum", "209 W Houston St, New York, NY 10014",
+                              40.7283, -74.0039, price="$17", borough="manhattan")
+    for e in events:
+        e["neighborhood"] = "Greenwich Village"
     return events
+
+
+def scrape_quad_cinema(url, ua):
+    """Quad Cinema (34 W 13th St): the homepage's day-by-day Now Playing grid. Films tied to a
+    program (a repertory series) are special screenings; the rest are regular runs."""
+    rows = []
+    try:
+        resp = _SESSION.get(url or "https://quadcinema.com/", headers={"User-Agent": ua or UA_CHROME}, timeout=15)
+        if resp.status_code != 200:
+            return []
+        soup = BeautifulSoup(resp.text, "html.parser")
+        for wrap in soup.select("div.day-wrap"):
+            m = re.search(r"\bdate-(\d{1,2})\b", " ".join(wrap.get("class") or []))
+            day = _day_from_month_day(int(m.group(1))) if m else None
+            if not day:
+                continue
+            for item in wrap.select(".grid-item"):
+                a = item.select_one("h4 a[href]")
+                if not a:
+                    continue
+                program = [x.get_text(" ", strip=True) for x in item.select(".related-program a")]
+                for li in item.select("ul.showtimes-list li"):
+                    c = _clock(li.get_text(" ", strip=True))
+                    if not c:
+                        continue
+                    rows.append({"title": a.get_text(" ", strip=True), "url": a["href"],
+                                 "dt": datetime(day.year, day.month, day.day, c[0], c[1], tzinfo=EASTERN),
+                                 "regular": not program, "note": " ".join(program)})
+    except Exception as e:
+        print(f"Error scraping Quad Cinema: {e}")
+    return _cinema_listings(rows, "Quad Cinema", "34 W 13th St, New York, NY 10011", 40.7357, -73.9963,
+                            borough="manhattan")
+
+
+def scrape_showtimes_rel_grid(url, ua, venue=None, address=None, lat=None, lng=None, borough=None):
+    """Cinemas on the 'Now-Playing' site platform (Cinemart): /showtimes/ lists two weeks of
+    showtimes as <span class="movie-time-selection" rel="ID|YYYYMMDDHHMM|..."> under each film."""
+    rows = []
+    base = re.match(r"https?://[^/]+", url).group(0)
+    try:
+        resp = _SESSION.get(url, headers={"User-Agent": ua or UA_CHROME}, timeout=15)
+        if resp.status_code != 200:
+            return []
+        soup = BeautifulSoup(resp.text, "html.parser")
+        for li in soup.select(".shows-list li"):
+            t = li.select_one("a.ttl")
+            if not t:
+                continue
+            title = t.get_text(" ", strip=True)
+            slug = re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")
+            # "MOVIE OPEN CAPTION (ON-SCREEN SUBTITLES)" is the same film with captions
+            captions = re.search(r"(?i)\s*open caption.*$", title)
+            if captions:
+                title = title[:captions.start()].strip()
+            for span in li.select("span.movie-time-selection[rel]"):
+                m = re.search(r"\|(\d{12})\|", span["rel"])
+                if not m:
+                    continue
+                dt = datetime.strptime(m.group(1), "%Y%m%d%H%M").replace(tzinfo=EASTERN)
+                rows.append({"title": title, "dt": dt, "regular": True,
+                             "url": f"{base}/Now-Playing/{slug}.html#tickets"})
+    except Exception as e:
+        print(f"Error scraping {venue}: {e}")
+    return _cinema_listings(rows, venue, address, lat, lng, borough=borough)
+
+
+
+def scrape_veezi_sessions(url, ua, venue=None, address=None, lat=None, lng=None, borough=None, regular=False):
+    """A Veezi box office's public sessions page (ticketing.*.veezi.com/sessions/?siteToken=...):
+    each .film lists dates ('Monday 23, November') and times linking to the purchase page."""
+    rows = []
+    today = datetime.now(EASTERN).date()
+    try:
+        resp = _SESSION.get(url, headers={"User-Agent": ua or UA_CHROME}, timeout=15)
+        if resp.status_code != 200:
+            return []
+        soup = BeautifulSoup(resp.text, "html.parser")
+        for film in soup.select("div.film"):
+            h = film.select_one("h3.title")
+            if not h:
+                continue
+            title = h.get_text(" ", strip=True)
+            for dc in film.select(".date-container"):
+                m = re.search(r"(\d{1,2}),?\s+([A-Za-z]+)", dc.select_one(".date").get_text(" ", strip=True) if dc.select_one(".date") else "")
+                if not m:
+                    continue
+                try:
+                    mon = datetime.strptime(m.group(2)[:3], "%b").month
+                except ValueError:
+                    continue
+                year = today.year + (1 if mon < today.month - 6 else 0)
+                for a in dc.select("ul.session-times a"):
+                    c = _clock(a.get_text(" ", strip=True))
+                    if c:
+                        rows.append({"title": title, "url": a.get("href") or url, "regular": regular,
+                                     "dt": datetime(year, mon, int(m.group(1)), c[0], c[1], tzinfo=EASTERN)})
+    except Exception as e:
+        print(f"Error scraping {venue}: {e}")
+    return _cinema_listings(rows, venue, address, lat, lng, borough=borough)
+
+
+def scrape_anthology_calendar(url, ua):
+    """Anthology Film Archives: the monthly calendar grid (td.calendar_day > span.day + li.calendar_event
+    '3:30 PM <a>TITLE</a>'), this month and next."""
+    rows = []
+    now = datetime.now(EASTERN)
+    months = [(now.year, now.month)]
+    months.append((now.year + (now.month == 12), now.month % 12 + 1))
+    for year, month in months:
+        page = f"https://www.anthologyfilmarchives.org/film_screenings/calendar?month={month}&year={year}"
+        try:
+            resp = _SESSION.get(page, headers={"User-Agent": ua or UA_CHROME}, timeout=15)
+            if resp.status_code != 200:
+                continue
+            soup = BeautifulSoup(resp.text, "html.parser")
+            for td in soup.select("td.calendar_day"):
+                d = td.select_one("span.day")
+                if not d or not d.get_text(strip=True).isdigit():
+                    continue
+                day = int(d.get_text(strip=True))
+                for li in td.select("li.calendar_event"):
+                    a = li.find("a", href=True)
+                    c = _clock(li.get_text(" ", strip=True))
+                    if not a or not c:
+                        continue
+                    title = a.get_text(" ", strip=True)
+                    try:
+                        dt = datetime(year, month, day, c[0], c[1], tzinfo=EASTERN)
+                    except ValueError:
+                        continue
+                    rows.append({"title": title, "dt": dt, "regular": False,
+                                 "url": "https://www.anthologyfilmarchives.org" + a["href"] if a["href"].startswith("/") else a["href"]})
+        except Exception as e:
+            print(f"Error scraping Anthology Film Archives: {e}")
+    return _cinema_listings(rows, "Anthology Film Archives", "32 2nd Ave, New York, NY 10003", 40.7245, -73.9905,
+                            borough="manhattan")
 
 
 def scrape_qed_astoria(url, ua):
@@ -11996,7 +12219,12 @@ _ALL_VENUES = [
     {"name": "Feinstein's/54 Below", "url": "https://54below.org/", "ua": UA_CHROME, "scraper": scrape_html_cards, "default_category": "music", "kwargs": {"link_re": "^/events/(?!livestream)[^/]+/?$", "venue": "Feinstein's/54 Below", "address": "254 W 54th St, New York, NY 10019"}},
     {"name": "Metrograph", "url": "https://metrograph.com/calendar/", "ua": UA_CHROME, "scraper": scrape_html_cards, "default_category": "film", "kwargs": {"link_re": "^/film/", "venue": "Metrograph", "address": "7 Ludlow St, New York, NY 10002"}},
     {"name": "IFC Center (own calendar)", "url": "https://www.ifccenter.com/", "ua": UA_CHROME, "scraper": scrape_html_cards, "default_category": "film", "kwargs": {"link_re": "^/films/", "venue": "IFC Center", "address": "323 6th Ave, New York, NY 10014"}},
-    {"name": "Anthology Film Archives", "url": "https://www.anthologyfilmarchives.org/film_screenings/calendar", "ua": UA_CHROME, "scraper": scrape_html_cards, "default_category": "film", "kwargs": {"venue": "Anthology Film Archives", "address": "32 2nd Ave, New York, NY 10003"}},
+    {"name": "Anthology Film Archives", "url": "https://www.anthologyfilmarchives.org/film_screenings/calendar", "ua": UA_CHROME, "scraper": scrape_anthology_calendar, "default_category": "film"},
+    {"name": "Quad Cinema", "url": "https://quadcinema.com/", "ua": UA_CHROME, "scraper": scrape_quad_cinema, "default_category": "film"},
+    {"name": "Cinemart Cinemas (Forest Hills)", "url": "https://www.cinemartcinemas.com/showtimes/", "ua": UA_CHROME, "scraper": scrape_showtimes_rel_grid, "default_category": "film",
+     "kwargs": {"venue": "Cinemart Cinemas", "address": "106-03 Metropolitan Ave, Forest Hills, NY 11375", "lat": 40.7099, "lng": -73.8459, "borough": "queens"}},
+    {"name": "Syndicated Bar Theater Kitchen", "url": "https://ticketing.useast.veezi.com/sessions/?siteToken=dxdq5wzbef6bz2sjqt83ytzn1c", "ua": UA_CHROME, "scraper": scrape_veezi_sessions, "default_category": "film",
+     "kwargs": {"venue": "Syndicated Bar Theater Kitchen", "address": "40 Bogart St, Brooklyn, NY 11206", "lat": 40.7051, "lng": -73.9338, "borough": "brooklyn"}},
     {"name": "Cinema Village", "url": "https://www.cinemavillage.com/", "ua": UA_CHROME, "scraper": scrape_html_cards, "default_category": "film", "kwargs": {"link_re": "^/Now-Playing/", "venue": "Cinema Village", "address": "22 E 12th St, New York, NY 10003"}},
     {"name": "Roxy Cinema (Q&As & Events)", "url": "https://www.roxycinemanewyork.com/", "ua": UA_CHROME, "scraper": scrape_html_cards, "default_category": "film", "kwargs": {"link_re": "^/events/[^/]+/?$", "venue": "Roxy Cinema", "address": "2 6th Ave, New York, NY 10013"}},
     {"name": "Rooftop Cinema Club (Midtown)", "url": "https://rooftopcinemaclub.com/new-york/", "ua": UA_CHROME, "scraper": scrape_html_cards, "default_category": "film", "kwargs": {"link_re": "/screenings/", "venue": "Rooftop Cinema Club Midtown"}},
@@ -13065,6 +13293,8 @@ def _clean_scraped_events(events):
         if e.get("url"):
             e["url"] = fix_doubled_url(e["url"])
         key = (n_low, e.get("date") or "")
+        if e.get("film_only"):  # the same film at two cinemas can share a first showtime
+            key += (v_low,)
         if key in seen:
             continue
         seen.add(key)
