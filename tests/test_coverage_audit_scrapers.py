@@ -166,6 +166,55 @@ class TestCoverageAuditScrapers(unittest.TestCase):
         self.assertEqual(evs[0]["name"], "Noche Tipico")
         self.assertEqual(evs[0]["url"], "https://www.thelaststopbar.com/store/event/noche-tipico/")
 
+    def test_nybg_united_palace_bronx_music_hall_and_jmih(self):
+        nybg_html = """
+        <button data-bs-target="#nav-Tuesday">Tuesday Nov. 24</button>
+        <div id="nav-Tuesday">
+          <a href="https://www.nybg.org/event/holiday-train-show-2026/">Holiday Train Show ®</a>
+          <a href="https://www.nybg.org/event/bloomberg_connects_app/">Bloomberg Connects App</a>
+        </div>
+        """
+        with patch.object(scrapers._SESSION, "get", return_value=_mock_resp(nybg_html)):
+            evs = scrapers.scrape_nybg("https://www.nybg.org/whats-on/", scrapers.UA_CHROME)
+        self.assertEqual(len(evs), 1)
+        self.assertEqual(evs[0]["name"], "Holiday Train Show ®")
+
+        up_html = """
+        <div class="event" onclick="location.href='./ntg/89970/';">
+          <p class="event-date-time">Saturday, November 28, 2026<br/>Doors: 6:30pm | Show: 8:00pm</p>
+          <h2 class="event-name">NTG - El Nuevo Norte</h2>
+        </div>
+        """
+        with patch.object(scrapers, "fetch_soup", return_value=scrapers.BeautifulSoup(up_html, "html.parser")):
+            evs = scrapers.scrape_united_palace("https://unitedpalace.boletosexpress.com/", scrapers.UA_CHROME)
+        self.assertEqual(len(evs), 1)
+        self.assertEqual(evs[0]["name"], "NTG - El Nuevo Norte")
+        self.assertEqual(evs[0]["url"], "https://unitedpalace.boletosexpress.com/ntg/89970/")
+
+        bmh_html = """
+        <div>
+          <a href="https://ci.ovationtix.com/36821/production/1285360">Tickets</a>
+          <div class="bmh-card-body">
+            <div class="bmh-card-date">December 6, 2026 · 3:00 PM</div>
+            <h3 class="bmh-card-title">Sunday Salon: Woody Guthrie</h3>
+          </div>
+        </div>
+        """
+        with patch.object(scrapers, "fetch_soup", return_value=scrapers.BeautifulSoup(bmh_html, "html.parser")):
+            evs = scrapers.scrape_bronx_music_hall("https://bronxmusichall.org/", scrapers.UA_CHROME)
+        self.assertEqual(len(evs), 1)
+        self.assertEqual(evs[0]["name"], "Sunday Salon: Woody Guthrie")
+
+        jmih_html = """
+        <table><tr><td>December 2026</td><td>
+          <div class="event-item">3 Thu <a href="/event/critics-roundtable/">Year in Jazz Critics Roundtable</a></div>
+        </td></tr></table>
+        """
+        with patch.object(scrapers, "fetch_soup", return_value=scrapers.BeautifulSoup(jmih_html, "html.parser")):
+            evs = scrapers.scrape_jmih("https://jmih.org/calendar/list/", scrapers.UA_CHROME)
+        self.assertEqual(len(evs), 1)
+        self.assertEqual(evs[0]["name"], "Year in Jazz Critics Roundtable")
+
 
 if __name__ == "__main__":
     unittest.main()
