@@ -402,11 +402,11 @@ def mentions_free(text):
 # A dollar amount that is the price of getting in ("$10 cover", "Tickets: $15", "$5 Tickets",
 # "$10 CASH OR VENMO", "$15.00 + fee"), not a prize, a menu price or a fundraising total.
 # One amount or a run of them: "$15", "$40 & $30", "$20 - $30", "$10/$15".
-_PRICE_GROUP = r"\$\s?\d{1,3}(?:\.\d{2})?(?![\d,])(?:\s*(?:&|/|-|–|or|and)\s*\$?\s?\d{1,3}(?:\.\d{2})?(?![\d,]))*"
+_PRICE_GROUP = r"\$\s?\d{1,3}(?:\.\d{2})?(?!(?:\d|,\d))(?:\s*(?:&|/|-|–|or|and)\s*\$?\s?\d{1,3}(?:\.\d{2})?(?!(?:\d|,\d)))*"
 _ADMISSION_PRICE_RE = re.compile(
     r"(" + _PRICE_GROUP + r")(?=\s+to (?:enter|attend|play|join|register)\b|[^.!?\n$]{0,20}?(?<!\w)(?:cover|tickets?|"
-    r"admission|entry|entrance|at the door|doors?|cash|venmo|\+\s*fees?|fees?|in advance|advance|adv|per person)\b)"
-    r"|(?<!\w)(?:cover(?: charge)?|tickets?|admission|entry|entrance|cost|price)\b[^.!?\n$\d]{0,15}(" + _PRICE_GROUP + r")",
+    r"admission|entry|entrance|at the door|doors?|cash|venmo|zelle|\+\s*fees?|fees?|in advance|advance|adv|per person|per guest)\b)"
+    r"|(?<!\w)(?:cover(?: charge)?|tickets?|admission|entry|entrance|cost(?: to (?:attend|participate|enter|join))?|price|paid event)\b[^.!?\n$\d]{0,18}(" + _PRICE_GROUP + r")",
     re.I,
 )
 
@@ -6192,7 +6192,8 @@ def scrape_meetup_windows(url, ua):
 # elsewhere ("Get tickets at eventbrite...", "*Paid Event* ($125 per guest)", "Two events for the
 # price of one", "$12 suggested donation"). Free sign-ups elsewhere ("register here") don't count.
 _MEETUP_PAID_RE = re.compile(
-    r"(?i)\b(?:get (?:your )?tickets?|tickets? (?:at|here)|buy (?:your )?tickets?|paid event|price of|"
+    r"(?i)\b(?:get (?:your )?tickets?|tickets? (?:at|here|required)|buy (?:your |a )?tickets?|"
+    r"grab a ticket|need (?:a )?tickets?|purchase (?:a )?tickets?|paid event|price of|"
     r"rsvp here to secure|ticket price)\b|\$\s?\d|"
     r"eventbrite\.|evbuc\.com|leisurelyapp\.|newyorksocialnetwork\.com")
 
@@ -6200,6 +6201,19 @@ _MEETUP_PAID_RE = re.compile(
 def meetup_paid_elsewhere(description):
     """True when a Meetup event's description says the tickets are paid or sold on another site."""
     return bool(_MEETUP_PAID_RE.search(description or ""))
+
+
+def _meetup_price(base_price, name, description):
+    """Resolve Meetup's default 'Free' when the listing names an admission price or sells tickets elsewhere."""
+    if base_price != "Free":
+        return base_price
+    desc = description or ""
+    extracted = admission_price(f"{name or ''} {desc}")
+    if extracted:
+        return extracted
+    if meetup_paid_elsewhere(desc):
+        return None
+    return "Free"
 
 
 def scrape_meetup(url, ua):
@@ -6342,8 +6356,7 @@ def scrape_meetup(url, ua):
                         if p and p not in ["0", "0.00", "0.0"]:
                             price = f"${p}"
 
-                    if price == "Free" and meetup_paid_elsewhere(ev.get("description")):
-                        price = None
+                    price = _meetup_price(price, name, ev.get("description"))
                     desc = (ev.get("description") or "").strip()[:250]
                     event_url = ev.get("url") or url
 
@@ -6428,8 +6441,7 @@ def scrape_meetup(url, ua):
                     if isinstance(fee, dict) and fee.get("amount"):
                         price = f"${fee['amount']}"
 
-                    if price == "Free" and meetup_paid_elsewhere(ev.get("description")):
-                        price = None
+                    price = _meetup_price(price, name, ev.get("description"))
                     desc = (ev.get("description") or "").strip()[:250]
                     event_url = ev.get("eventUrl") or url
 

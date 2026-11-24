@@ -2836,17 +2836,6 @@
     "expires": "2026-12-03"
   },
   {
-    "id": "nyc-wk48-186-botanical-mixology",
-    "match": {
-      "name_contains": "Botanical Mixology",
-      "venue_contains": "festival cafe"
-    },
-    "badge": "Workshop",
-    "note": "A hands-on cocktail class with botanical ingredients. $125 per guest.",
-    "start_date": "2026-11-27",
-    "expires": "2026-12-03"
-  },
-  {
     "id": "nyc-wk48-187-table-for-two-at-inine",
     "match": {
       "name_contains": "Table for Two at iNine",
@@ -2854,17 +2843,6 @@
     },
     "badge": "Fun Night Out",
     "note": "A live dating show: one table, four featured men, rotating dates, and the crowd decides keep or dump. 21+; show at 8.",
-    "start_date": "2026-11-27",
-    "expires": "2026-12-03"
-  },
-  {
-    "id": "nyc-wk48-188-mexican-mixology",
-    "match": {
-      "name_contains": "Mexican Mixology",
-      "venue_contains": "la contenta"
-    },
-    "badge": "Workshop",
-    "note": "A hands-on Mexican cocktail class at La Contenta. $125 per guest.",
     "start_date": "2026-11-27",
     "expires": "2026-12-03"
   }

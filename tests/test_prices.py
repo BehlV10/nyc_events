@@ -8,8 +8,8 @@ from unittest import mock
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import scrapers  # noqa: E402
-from scrapers import EASTERN, _partiful_price, admission_price, mentions_free  # noqa: E402
-from template import _free_kind, _is_event_free, _is_event_guestlist, _merge_duplicates  # noqa: E402
+from scrapers import EASTERN, _meetup_price, _partiful_price, admission_price, mentions_free  # noqa: E402
+from template import _effective_price, _free_kind, _is_event_free, _is_event_guestlist, _merge_duplicates  # noqa: E402
 
 
 class PriceTextTest(unittest.TestCase):
@@ -23,13 +23,20 @@ class PriceTextTest(unittest.TestCase):
             "$40 & $30 + fee": "$30–$40",
             "Admission: $12.50": "$12.50",
             "$10 to enter": "$10",
+            r"\*Paid Event\* ($125 per guest) To book + learn more": "$125",
+            "Ticket is $29 (value night)": "$29",
+            "The cost to participate is $10, which supports our leader.": "$10",
+            "🎟️$8 via ZELLE": "$8",
         }
         for text, want in cases.items():
             self.assertEqual(admission_price(text), want, text)
 
     def test_amounts_that_are_not_admission(self):
         for text in ("Bring $3 for bag check", "Win $100 in prizes, free to play", "We raised $5,000",
-                     "$1 Oysters", "$10 Pizza Night", "Free admission"):
+                     "$1 Oysters", "$10 Pizza Night", "Free admission",
+                     "Prizes for Top 4: 1st Place — $40 Store Credit",
+                     "Suggested donation of $5",
+                     "there is a $15 minimum food/drink order per person."):
             self.assertIsNone(admission_price(text), text)
 
     def test_mentions_free_needs_the_word(self):
@@ -165,3 +172,54 @@ class FreeKindTest(unittest.TestCase):
         self.assertFalse(_is_event_guestlist(self.ev("Carlo Lio", venue="Superior Ingredients",
                                                      source="Superior Ingredients")))
         self.assertTrue(_is_event_guestlist(self.ev("Friday Nights", venue="The DL", price="Free RSVP")))
+
+    def test_stale_free_overridden_when_description_is_paid(self):
+        mixology = self.ev(
+            "Botanical Mixology",
+            url="https://www.meetup.com/nyc-foodies/events/317347954/",
+            price="Free",
+            description=r"\*Paid Event\* ($125 per guest) \*Take 10% off your 1st booking",
+        )
+        self.assertEqual(_effective_price(mixology), "$125")
+        self.assertIsNone(_free_kind(mixology))
+        self.assertFalse(_is_event_free(mixology))
+
+        off_platform = self.ev(
+            "Skip the Small Talk",
+            url="https://www.meetup.com/ccccc-nyc/events/316810023/",
+            price="Free",
+            description="Even if you RSVP on Meetup, you will need to grab a ticket here https://example.com/tickets",
+        )
+        self.assertEqual(_effective_price(off_platform), "")
+        self.assertIsNone(_free_kind(off_platform))
+        self.assertFalse(_is_event_free(off_platform))
+
+        min_spend = self.ev(
+            "Tuesday Night Game Night",
+            url="https://www.meetup.com/boardgames/events/123/",
+            price="Free",
+            description="To support the venue, there is a $15 minimum food/drink order per person.",
+        )
+        self.assertEqual(_effective_price(min_spend), "Free")
+        self.assertEqual(_free_kind(min_spend), "catch")
+
+        prize = self.ev(
+            "Trivia Night",
+            price="Free",
+            description="Win $100 in prizes, free to play!",
+        )
+        self.assertEqual(_effective_price(prize), "Free")
+        self.assertEqual(_free_kind(prize), "free")
+
+
+class MeetupPriceTest(unittest.TestCase):
+    def test_meetup_price_extracts_paid_amount_or_clears_free(self):
+        self.assertEqual(
+            _meetup_price("Free", "Botanical Mixology", r"\*Paid Event\* ($125 per guest) To book click leisurelyapp.co"),
+            "$125",
+        )
+        self.assertIsNone(
+            _meetup_price("Free", "Skip the Small Talk", "Even if you RSVP on Meetup, you will need to grab a ticket here"),
+        )
+        self.assertEqual(_meetup_price("Free", "Central Park Walk", "Meet at the fountain, all welcome!"), "Free")
+        self.assertEqual(_meetup_price("$25", "Paid Workshop", "Fun class"), "$25")

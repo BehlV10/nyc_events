@@ -52,7 +52,7 @@ from lgbtq import is_lgbtq_event
 from newsletter import newsletter_signup_html
 from light_theme import LIGHT_THEME_CSS
 from scrapers import theater_only_by_lookalike  # noqa: E402
-from scrapers import _MARKET_OVERRIDABLE, admission_price, is_market_or_festival, keep_music_venue_category, mentions_free
+from scrapers import _MARKET_OVERRIDABLE, admission_price, is_market_or_festival, keep_music_venue_category, meetup_paid_elsewhere, mentions_free
 from venues_geo import resolve_event_geo
 from markets_hub import (
     is_market,
@@ -594,7 +594,7 @@ _FREE_DESC_PHRASES = [
 
 def _free_signal(e):
     """True when the listing says getting in costs nothing (before any catch is weighed)."""
-    price = (e.get("price") or "").strip().lower()
+    price = _effective_price(e).lower()
     if price:
         if any(k in price for k in ["free", "no cover", "complimentary", "pay what you can"]):
             return True
@@ -649,7 +649,7 @@ _NOT_FREE_RE = re.compile(
 # Free to get in, but you must buy something ("1-drink min", "FREE show (w/ one item minimum)").
 _MIN_SPEND_RE = re.compile(
     r"\b(?:(?:\d|one|two)[- ]?(?:drink|item)|drink|food|item|bar)\s+min(?:imum|\.|\b)|"
-    r"\b(?:\d|one|two)[- ]?(?:drink|item)\s+min|minimum (?:purchase|spend)|purchase required",
+    r"\b(?:\d|one|two)[- ]?(?:drink|item)\s+min|minimum (?:purchase|spend|food|drink)|purchase required",
     re.I,
 )
 _NO_MIN_RE = re.compile(r"\bno\s+(?:\w+\s+){0,3}minimums?\b", re.I)
@@ -657,6 +657,21 @@ _NO_MIN_RE = re.compile(r"\bno\s+(?:\w+\s+){0,3}minimums?\b", re.I)
 _FREE_TIER_RE = re.compile(r"(?:free|no cover)\s*(?:[-–/]|or|to)\s*\$\s?[1-9]", re.I)
 # Free only early in the night ("Free before 11PM").
 _FREE_EARLY_RE = re.compile(r"free (?:entry )?(?:before|until|till) \d", re.I)
+
+
+def _effective_price(e):
+    """Display price for an event, correcting stale 'Free' labels contradicted by the description."""
+    price = (e.get("price") or "").strip()
+    if price.lower() == "free":
+        desc = e.get("description") or ""
+        name = e.get("name") or ""
+        if not _MIN_SPEND_RE.search(_NO_MIN_RE.sub(" ", f"{name} {desc}")):
+            extracted = admission_price(desc)
+            if extracted and not mentions_free(name):
+                return extracted
+            if "meetup.com" in (e.get("url") or "").lower() and meetup_paid_elsewhere(desc):
+                return ""
+    return price
 
 
 def _free_kind(e):
@@ -667,7 +682,7 @@ def _free_kind(e):
     "tier"     the cheapest of several ticket tiers ("Free - $28.52"), so not free;
     None       paid, unknown, or free only with paid admission.
     """
-    price = (e.get("price") or "").strip()
+    price = _effective_price(e)
     desc = e.get("description") or ""
     name = e.get("name") or ""
     if _NOT_FREE_RE.search(price) or (not price and _NOT_FREE_RE.search(f"{name} {desc}")):
@@ -2973,7 +2988,8 @@ def render_page(results, split_deferred=False, context_out=None):
         )
         free_kind = _free_kind(e)
         is_free = free_kind in ("free", "no_cover", "catch")
-        price_raw = escape(e["price"]) if e.get("price") else ""
+        eff_price = _effective_price(e)
+        price_raw = escape(eff_price) if eff_price else ""
         if free_kind == "free":
             price_tag = f'<span class="price free">{price_raw or "Free"}</span>'
         elif free_kind == "no_cover":
