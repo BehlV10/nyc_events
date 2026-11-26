@@ -1,0 +1,119 @@
+"""Fixes from a desktop + mobile pass over every page type of the live site."""
+import os
+import re
+import sys
+import unittest
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+import camps_hub  # noqa: E402
+import roundup_guide  # noqa: E402
+import scrapers  # noqa: E402
+import seo  # noqa: E402
+import template as T  # noqa: E402
+from tests.test_hubs import _dated, _day_at  # noqa: E402
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+class PriceRangeCents(unittest.TestCase):
+    def test_cents_keep_two_digits(self):
+        self.assertEqual(scrapers._format_price_range(12.51, 55.2), "$12.51–55.20")
+        self.assertEqual(scrapers._format_price_range(60.54, 87.21), "$60.54–87.21")
+
+    def test_whole_dollars_drop_cents(self):
+        self.assertEqual(scrapers._format_price_range(25.0, 40.0), "$25–40")
+        self.assertEqual(scrapers._format_price_range(None, 30), "$30")
+
+
+class MojibakeTitles(unittest.TestCase):
+    def test_lost_apostrophe_dash_and_emoji(self):
+        fix = scrapers._repair_mojibake
+        self.assertEqual(fix("Rouvali Conducts Schubert???s Great Symphony"), "Rouvali Conducts Schubert’s Great Symphony")
+        self.assertEqual(fix("New York Philharmonic: Handel???s Messiah"), "New York Philharmonic: Handel’s Messiah")
+        self.assertEqual(fix("Rave Jesus ??? Rave Revival Fall Tour"), "Rave Jesus – Rave Revival Fall Tour")
+        self.assertEqual(fix("A Pole In It – December ?????? Edition"), "A Pole In It – December Edition")
+
+    def test_real_question_marks_stay(self):
+        for t in ("Who Did It???", "What??? Really", "Trivia?? Night", "Name That Tune?"):
+            self.assertEqual(scrapers._repair_mojibake(t), t)
+
+    def test_applied_when_cleaning_a_source(self):
+        out = scrapers._clean_scraped_events([{"name": "Handel???s Messiah", "date": "2026-12-10T19:30:00"}])
+        self.assertEqual(out[0]["name"], "Handel’s Messiah")
+
+
+class HubHeaderAndFooter(unittest.TestCase):
+    def setUp(self):
+        self.dated = _dated({"Some Bookshop": [("Author Talk: A Novel", _day_at(1, 19), {})]})
+
+    def test_desktop_header_keeps_toggle_on_the_nav_row(self):
+        css = seo._HUB_CSS
+        m = re.search(r"@media \(min-width:761px\) \{(.*?)\n  \}", css, re.S)
+        self.assertIsNotNone(m, "desktop header rules missing")
+        self.assertIn("header { flex-wrap:nowrap; }", m.group(1))
+        self.assertIn("text-overflow:ellipsis", m.group(1))
+        self.assertIn(".hub-nav { min-width:0; flex-wrap:nowrap;", m.group(1))
+
+    def test_one_footer_link_set(self):
+        hub = seo.render_hub_page("books", self.dated)
+        news = seo.render_newsletter_page()
+        for page in (hub, news):
+            foot = page[page.rindex("<footer"):]
+            for href in ('href="../venues/"', 'href="../newsletter/"', 'href="../feed.xml"', 'href="../events.ics"'):
+                self.assertIn(href, foot)
+
+    def test_styled_hub_has_no_contradicting_generic_count(self):
+        dated = _dated({"Comedy Cellar": [(f"Stand-Up Night {i}", _day_at(1 + i % 5, 20), {}) for i in range(5)]})
+        page = seo.render_hub_page("comedy", dated)
+        self.assertNotRegex(page, r'class="count">[^<]*upcoming listings')
+
+
+class WeekendAlias(unittest.TestCase):
+    def test_weekend_points_at_the_keyword_page(self):
+        dated = _dated({"Club": [("Saturday Party", _day_at(2, 22), {})]})
+        page = seo.render_hub_page("weekend", dated)
+        self.assertIn('rel="canonical" href="https://nycfunevents.com/things-to-do-nyc-this-weekend/"', page)
+
+    def test_alias_left_out_of_sitemap(self):
+        sm = seo.build_sitemap(site_url="https://nycfunevents.com")
+        self.assertNotIn("<loc>https://nycfunevents.com/weekend/</loc>", sm)
+        self.assertIn("<loc>https://nycfunevents.com/things-to-do-nyc-this-weekend/</loc>", sm)
+
+
+class GuideDayPills(unittest.TestCase):
+    def test_pills_use_the_theme_card_colour(self):
+        # --card-2 is not defined in the light palette, so the pills fell back to a dark
+        # background under dark text: unreadable.
+        rule = re.search(r"\.jump-bar a \{([^}]*)\}", roundup_guide.GUIDE_CSS).group(1)
+        self.assertNotIn("--card-2", rule)
+        self.assertIn("var(--card", rule)
+
+
+class CampsDatesOnPhones(unittest.TestCase):
+    def test_date_rows_stack_under_560px(self):
+        m = re.search(r"@media \(max-width: 560px\) \{(.*?)\n  \}", camps_hub._CAMPS_CSS, re.S)
+        self.assertIsNotNone(m)
+        self.assertIn(".camp-date-list li { grid-template-columns: minmax(0, 1fr)", m.group(1))
+        self.assertIn("white-space: normal", m.group(1))
+
+
+class OneSiteName(unittest.TestCase):
+    def test_schedule_page_and_homepage_footer_say_nyc_fun_events(self):
+        with open(os.path.join(ROOT, "schedule", "index.html"), encoding="utf-8") as f:
+            sched = f.read()
+        self.assertNotRegex(sched, r"NYC Events(?!\w)")
+        self.assertIn('class="brand" href="../">NYC Fun Events<', sched)
+        with open(os.path.join(ROOT, "template.py"), encoding="utf-8") as f:
+            src = f.read()
+        self.assertNotIn("<p>NYC Events ·", src)
+        self.assertNotIn("Add NYC Events to your home screen", src)
+
+    def test_homepage_theme_pills_are_tappable_on_phones(self):
+        with open(os.path.join(ROOT, "template.py"), encoding="utf-8") as f:
+            src = f.read()
+        self.assertRegex(src, r"\.theme-pill-btn \{\{ padding: 6px 8px; font-size: 13px; min-width: 32px; \}\}")
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -427,7 +427,9 @@ def _format_price_range(lo, hi, curr="USD"):
     def _fmt(val):
         if val is None:
             return None
-        return f"{val:.2f}".rstrip("0").rstrip(".")
+        # Cents stay two digits ("55.20", not "55.2"); whole dollars drop them ("55").
+        s = f"{float(val):.2f}"
+        return s[:-3] if s.endswith(".00") else s
     lo_s = _fmt(lo)
     hi_s = _fmt(hi)
     if lo_s is None and hi_s is None:
@@ -14533,6 +14535,24 @@ _SOLD_OUT_PREFIX_RE = re.compile(r"^\s*[\[(*]{0,3}\s*sold[\s-]*out\s*[\])*!]{0,3
 _SOLD_OUT_BARE_RE = re.compile(r"\s+SOLD[\s-]*OUT!*\s*$")
 
 
+# A feed that lost its non-ASCII characters on the way in turns each one into "?" runs:
+# "Schubert???s Great Symphony" (curly apostrophe), "Rave Jesus ??? Rave Revival" (dash),
+# "December ?????? Edition" (an emoji: four or more).
+_MOJIBAKE_APOS_RE = re.compile(r"(?<=\w)\?{2,3}(?=(?:s|t|re|ll|ve|d|m)\b)")
+_MOJIBAKE_SPACED_RE = re.compile(r"\s\?{3}(?=\s)")
+
+
+def _repair_mojibake(name):
+    """"Schubert???s" -> "Schubert’s", "A ??? B" -> "A – B", a mid-title run of 4+ "?" (a lost
+    emoji) is dropped. Titles that end in a genuine "???" ("Who Did It???") keep it."""
+    if "??" not in name:
+        return name
+    fixed = _MOJIBAKE_APOS_RE.sub("\u2019", name)
+    fixed = _MOJIBAKE_SPACED_RE.sub(" \u2013", fixed)
+    fixed = re.sub(r"\s*\?{4,}(?=\s+\w)", "", fixed)
+    return re.sub(r"\s{2,}", " ", fixed).strip()
+
+
 def _tidy_sold_out(e, name):
     """"[SOLD OUT] Show" -> "Show" with the event flagged sold out, so a sold-out early show and its
     late show read as two times of one event."""
@@ -14609,7 +14629,7 @@ def _clean_scraped_events(events):
             continue
         if is_early_nye_promo(name, e.get("date")):
             continue
-        name = _tidy_sold_out(e, name)
+        name = _tidy_sold_out(e, _repair_mojibake(name))
         e["name"] = name
         v_low = (e.get("venue") or "").strip().lower()
         n_low = name.lower()

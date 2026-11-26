@@ -176,8 +176,7 @@ def _shell(meta, ld_blocks, main_html, footer_lead, prefix):
 </main>
 {newsletter_signup_html(prefix)}
 <footer>{footer_lead}
-  <a href="{prefix}">{seo.SITE_NAME}</a> · independent, ad-free calendar of New York City events ·
-  <a href="{prefix}venues/">Venues</a> · <a href="{prefix}feed.xml">All events RSS</a> · <a href="{prefix}events.ics">All events (iCal)</a></footer>
+  {seo.site_footer_links(prefix)}</footer>
 {hub_theme.THEME_TOGGLE_JS}
 </body>
 </html>"""

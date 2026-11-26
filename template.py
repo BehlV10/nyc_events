@@ -828,7 +828,7 @@ def _build_gcal_link(e, title, venue, city):
             loc = venue
         else:
             loc = f"{venue}, {label}, NY"
-    details = f"Details & Tickets: {e.get('url') or ''}\n\nDiscovered on NYC Events"
+    details = f"Details & Tickets: {e.get('url') or ''}\n\nDiscovered on NYC Fun Events"
     return f"https://calendar.google.com/calendar/render?action=TEMPLATE&text={quote(title)}&dates={start_str}/{end_str}&details={quote(details)}&location={quote(loc)}"
 
 
@@ -5556,6 +5556,8 @@ def render_page(results, split_deferred=False, context_out=None):
   .holiday-pill-label {{ font-size: 11px; letter-spacing: 0.01em; white-space: nowrap; }}
   @media (max-width: 520px) {{
     .holiday-pill-label {{ display: none; }}
+    /* 28x19 pills were too small to tap reliably; keep them near a 32px touch target. */
+    .theme-pill-btn {{ padding: 6px 8px; font-size: 13px; min-width: 32px; }}
   }}
 
   [data-theme="light"] {{
@@ -6676,8 +6678,8 @@ def render_page(results, split_deferred=False, context_out=None):
   </div>
   <footer>
     {newsletter_html}
-    <p>NYC Events · Live local music, comedy, arts, outdoors &amp; community events across New York City.</p>
-    <p id="pwa-install-wrap" hidden style="margin-top:6px; font-size:11px;"><button type="button" class="footer-pwa-btn" id="pwa-install-btn">Add NYC Events to your home screen</button></p>
+    <p>NYC Fun Events · Live local music, comedy, arts, outdoors &amp; community events across New York City.</p>
+    <p id="pwa-install-wrap" hidden style="margin-top:6px; font-size:11px;"><button type="button" class="footer-pwa-btn" id="pwa-install-btn">Add NYC Fun Events to your home screen</button></p>
     <p style="margin-top:6px; font-size:11px; opacity:0.85;">Data compiled directly from venue calendars and official local community feeds. Not affiliated with any commercial ticketing broker.</p>
     {seo_directory_html}
   </footer>
@@ -6711,7 +6713,7 @@ def render_page(results, split_deferred=False, context_out=None):
     <div class="modal-card" id="submit-modal-card">
       <div class="modal-header">
         <div>
-          <h2 class="modal-title" id="modal-submit-title">Add to NYC Events</h2>
+          <h2 class="modal-title" id="modal-submit-title">Add to NYC Fun Events</h2>
           <p class="modal-sub" id="modal-submit-sub">Share an event or suggest a new venue / space for automatic tracking.</p>
         </div>
         <button type="button" class="modal-close-btn" id="btn-close-submit-modal" aria-label="Close modal">✕</button>
@@ -9218,7 +9220,7 @@ def render_page(results, split_deferred=False, context_out=None):
         const end = toCalUTC(new Date(m.dt.getTime() + 2 * 3600 * 1000));
         const loc = `${{m.venue}}, ${{m.city.charAt(0).toUpperCase() + m.city.slice(1)}}, NY`;
         const nl = String.fromCharCode(10);
-        const details = `Details & Tickets: ${{m.url}}` + nl + nl + `Discovered on NYC Events`;
+        const details = `Details & Tickets: ${{m.url}}` + nl + nl + `Discovered on NYC Fun Events`;
         const gUrl = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${{encodeURIComponent(m.title)}}&dates=${{start}}/${{end}}&details=${{encodeURIComponent(details)}}&location=${{encodeURIComponent(loc)}}`;
         window.open(gUrl, '_blank', 'noopener');
         return;
@@ -9274,7 +9276,7 @@ def render_page(results, split_deferred=False, context_out=None):
         if (tabBtnVenue) {{ tabBtnVenue.classList.remove('active'); tabBtnVenue.setAttribute('aria-selected', 'false'); }}
         if (modalViewEvent) modalViewEvent.style.display = 'block';
         if (modalViewVenue) modalViewVenue.style.display = 'none';
-        if (modalSubmitTitle) modalSubmitTitle.textContent = 'Add an Event to NYC Events';
+        if (modalSubmitTitle) modalSubmitTitle.textContent = 'Add an Event to NYC Fun Events';
         if (modalSubmitSub) modalSubmitSub.textContent = 'Hosting a show, party, dance, meetup, or know of an event we missed? Submit it below.';
         const evInput = document.getElementById('ev-title');
         if (evInput) setTimeout(() => evInput.focus(), 60);
@@ -9629,7 +9631,7 @@ def render_page(results, split_deferred=False, context_out=None):
           }}
         }}
 
-        showVenueFormStatus('🎉 Venue suggestion received! Thank you for helping NYC Events grow.', 'success');
+        showVenueFormStatus('🎉 Venue suggestion received! Thank you for helping NYC Fun Events grow.', 'success');
 
         setTimeout(() => {{
           closeSubmitModal();
