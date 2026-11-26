@@ -2588,17 +2588,6 @@
     "expires": "2026-12-03"
   },
   {
-    "id": "nyc-wk48-004-running-group",
-    "match": {
-      "name_contains": "Running Group",
-      "venue_contains": "van cortlandt"
-    },
-    "badge": "Run Club",
-    "note": "Beginner-friendly walk/run intervals in Van Cortlandt Park, building step by step toward a 5K.",
-    "start_date": "2026-11-27",
-    "expires": "2026-12-03"
-  },
-  {
     "id": "nyc-wk48-005-proximity-exhibition",
     "match": {
       "name_contains": "Proximity Exhibition",
@@ -2793,17 +2782,6 @@
     },
     "badge": "Meet People",
     "note": "Queer Field Day in the Bronx, hosted by Momentum with Jada.",
-    "start_date": "2026-11-27",
-    "expires": "2026-12-03"
-  },
-  {
-    "id": "nyc-wk48-023-public-gallery-tour",
-    "match": {
-      "name_contains": "Public Gallery Tour",
-      "venue_contains": "wave hill"
-    },
-    "badge": "Free Pick",
-    "note": "Gallery greeters lead a free tour of the Glyndor Gallery shows, which look at nature, culture and place.",
     "start_date": "2026-11-27",
     "expires": "2026-12-03"
   },
@@ -3016,17 +2994,6 @@
     "expires": "2026-12-03"
   },
   {
-    "id": "nyc-wk48-043-upcycled-bags",
-    "match": {
-      "name_contains": "Upcycled Bags",
-      "venue_contains": "clay pit"
-    },
-    "badge": "Family Pick",
-    "note": "Bring an old shirt and turn it into a tote bag at Clay Pit Ponds on Staten Island.",
-    "start_date": "2026-11-27",
-    "expires": "2026-12-03"
-  },
-  {
     "id": "nyc-wk48-044-killmeyer",
     "match": {
       "name_contains": "Killmeyer",
@@ -3038,17 +3005,6 @@
     "expires": "2026-12-03"
   },
   {
-    "id": "nyc-wk48-045-gazillion-bubble-show",
-    "match": {
-      "name_contains": "Gazillion Bubble Show",
-      "venue_contains": "new world stages"
-    },
-    "badge": "Family Pick",
-    "note": "The long-running bubble show where kids end up inside giant bubbles.",
-    "start_date": "2026-11-27",
-    "expires": "2026-12-03"
-  },
-  {
     "id": "nyc-wk48-046-jamie-allan",
     "match": {
       "name_contains": "Jamie Allan",
@@ -3056,50 +3012,6 @@
     },
     "badge": "Family Pick",
     "note": "British magician Jamie Allan's high-tech illusion show.",
-    "start_date": "2026-11-27",
-    "expires": "2026-12-03"
-  },
-  {
-    "id": "nyc-wk48-047-aladdin",
-    "match": {
-      "name_contains": "Aladdin",
-      "venue_contains": "new amsterdam"
-    },
-    "badge": "Broadway",
-    "note": "Disney's Aladdin, with \"Friend Like Me\" and the flying carpet, at the New Amsterdam.",
-    "start_date": "2026-11-27",
-    "expires": "2026-12-03"
-  },
-  {
-    "id": "nyc-wk48-048-just-in-time",
-    "match": {
-      "name_contains": "Just In Time",
-      "venue_contains": "circle in the square"
-    },
-    "badge": "Broadway",
-    "note": "The Bobby Darin musical, staged in the round like a 60s supper club.",
-    "start_date": "2026-11-27",
-    "expires": "2026-12-03"
-  },
-  {
-    "id": "nyc-wk48-049-little-shop-of-horrors",
-    "match": {
-      "name_contains": "Little Shop Of Horrors",
-      "venue_contains": "westside"
-    },
-    "badge": "Off-Broadway",
-    "note": "The cult musical about a man-eating plant, in its long off-Broadway revival.",
-    "start_date": "2026-11-27",
-    "expires": "2026-12-03"
-  },
-  {
-    "id": "nyc-wk48-050-much-ado-about-nothing",
-    "match": {
-      "name_contains": "Much Ado About Nothing",
-      "venue_contains": "winter garden"
-    },
-    "badge": "Broadway",
-    "note": "Shakespeare's sparring-lovers comedy on Broadway at the Winter Garden.",
     "start_date": "2026-11-27",
     "expires": "2026-12-03"
   },
@@ -3280,50 +3192,6 @@
     "expires": "2026-12-03"
   },
   {
-    "id": "nyc-wk48-067-grateful-for-trees",
-    "match": {
-      "name_contains": "Grateful for Trees",
-      "venue_contains": "wave hill"
-    },
-    "badge": "Family Pick",
-    "note": "Print leaves onto a reusable canvas bag at Wave Hill, with family storytime at 11:30.",
-    "start_date": "2026-11-27",
-    "expires": "2026-12-03"
-  },
-  {
-    "id": "nyc-wk48-068-weekend-kids-art-studio",
-    "match": {
-      "name_contains": "Weekend Kids Art Studio",
-      "venue_contains": "city of new york"
-    },
-    "badge": "Family Pick",
-    "note": "A drop-in art project for ages 3+ inspired by the Museum of the City of New York's collection.",
-    "start_date": "2026-11-27",
-    "expires": "2026-12-03"
-  },
-  {
-    "id": "nyc-wk48-069-kids-session",
-    "match": {
-      "name_contains": "Kids Session",
-      "venue_contains": "skate space"
-    },
-    "badge": "Family Pick",
-    "note": "Free kids' skate session at Vans Skate Space 198 in Brooklyn.",
-    "start_date": "2026-11-27",
-    "expires": "2026-12-03"
-  },
-  {
-    "id": "nyc-wk48-070-paw-patrol-paint",
-    "match": {
-      "name_contains": "Paw Patrol Paint",
-      "venue_contains": "partake"
-    },
-    "badge": "Family Pick",
-    "note": "Kids paint PAW Patrol pups; the ticket includes lunch and supplies.",
-    "start_date": "2026-11-27",
-    "expires": "2026-12-03"
-  },
-  {
     "id": "nyc-wk48-071-nature-puppet-show",
     "match": {
       "name_contains": "Nature Puppet Show",
@@ -3353,17 +3221,6 @@
     },
     "badge": "Family Pick",
     "note": "A Beatles sing-and-dance-along concert for kids at Brooklyn Bowl.",
-    "start_date": "2026-11-27",
-    "expires": "2026-12-03"
-  },
-  {
-    "id": "nyc-wk48-074-cupcake-creations",
-    "match": {
-      "name_contains": "Cupcake Creations",
-      "venue_contains": "partake"
-    },
-    "badge": "Family Pick",
-    "note": "Kids frost and sprinkle their own cupcakes at Partake in Queens.",
     "start_date": "2026-11-27",
     "expires": "2026-12-03"
   },
@@ -3763,17 +3620,6 @@
     "expires": "2026-12-03"
   },
   {
-    "id": "nyc-wk48-111-office-epic-trivia",
-    "match": {
-      "name_contains": "Office Epic Trivia",
-      "venue_contains": "boske"
-    },
-    "badge": "Trivia",
-    "note": "Free trivia on The Office at Boské in Queens.",
-    "start_date": "2026-11-27",
-    "expires": "2026-12-03"
-  },
-  {
     "id": "nyc-wk48-112-doomscroll",
     "match": {
       "name_contains": "Doomscroll",
@@ -3803,17 +3649,6 @@
     },
     "badge": "Outdoors Pick",
     "note": "A free group walk in Willowbrook Park led by a local doctor.",
-    "start_date": "2026-11-27",
-    "expires": "2026-12-03"
-  },
-  {
-    "id": "nyc-wk48-115-tot-time",
-    "match": {
-      "name_contains": "Tot Time",
-      "venue_contains": "clay pit"
-    },
-    "badge": "Family Pick",
-    "note": "Tot Time Tuesdays for little ones at Clay Pit Ponds State Park Preserve on Staten Island.",
     "start_date": "2026-11-27",
     "expires": "2026-12-03"
   },
@@ -4203,50 +4038,6 @@
     "expires": "2026-12-03"
   },
   {
-    "id": "nyc-wk48-151-vertical-video",
-    "match": {
-      "name_contains": "Vertical Video",
-      "venue_contains": "maker space"
-    },
-    "badge": "Workshop",
-    "note": "Geoff Celis, head of photography for Impractical Jokers, teaches shooting vertical video. $15.",
-    "start_date": "2026-11-27",
-    "expires": "2026-12-03"
-  },
-  {
-    "id": "nyc-wk48-152-chicago",
-    "match": {
-      "name_contains": "Chicago",
-      "venue_contains": "ambassador"
-    },
-    "badge": "Broadway",
-    "note": "Chicago, Broadway's longest-running American musical, at the Ambassador.",
-    "start_date": "2026-11-27",
-    "expires": "2026-12-03"
-  },
-  {
-    "id": "nyc-wk48-153-live-stand-up-comedy-every-night",
-    "match": {
-      "name_contains": "Live Stand-Up Comedy Every Night",
-      "venue_contains": "tiny cupboard"
-    },
-    "badge": "Comedy Pick",
-    "note": "Two to four stand-up shows every night at The Tiny Cupboard in Bushwick.",
-    "start_date": "2026-11-27",
-    "expires": "2026-12-03"
-  },
-  {
-    "id": "nyc-wk48-154-free-movie-night",
-    "match": {
-      "name_contains": "Free Movie Night",
-      "venue_contains": "tiny cupboard"
-    },
-    "badge": "Free Pick",
-    "note": "The crowd picks the movie at The Tiny Cupboard's free film night.",
-    "start_date": "2026-11-27",
-    "expires": "2026-12-03"
-  },
-  {
     "id": "nyc-wk48-155-does-this-taste-funny",
     "match": {
       "name_contains": "Does This Taste Funny",
@@ -4298,17 +4089,6 @@
     },
     "badge": "Family Pick",
     "note": "HGTV's Erin Napier reads her new holiday picture book.",
-    "start_date": "2026-11-27",
-    "expires": "2026-12-03"
-  },
-  {
-    "id": "nyc-wk48-160-vinyl-after-hours",
-    "match": {
-      "name_contains": "Vinyl After Hours",
-      "venue_contains": "mezzrow"
-    },
-    "badge": "Jazz Pick",
-    "note": "Late-night records at Mezzrow, the West Village piano room.",
     "start_date": "2026-11-27",
     "expires": "2026-12-03"
   },
@@ -4401,17 +4181,6 @@
     "expires": "2026-12-03"
   },
   {
-    "id": "nyc-wk48-169-lounge-sessions",
-    "match": {
-      "name_contains": "Lounge Sessions",
-      "venue_contains": "silo"
-    },
-    "badge": "Club Pick",
-    "note": "Free-with-RSVP DJ night in SILO's main room.",
-    "start_date": "2026-11-27",
-    "expires": "2026-12-03"
-  },
-  {
     "id": "nyc-wk48-170-fergie-baby",
     "match": {
       "name_contains": "Fergie Baby",
@@ -4419,39 +4188,6 @@
     },
     "badge": "Music Pick",
     "note": "Fergie Baby at the Gramercy Theatre.",
-    "start_date": "2026-11-27",
-    "expires": "2026-12-03"
-  },
-  {
-    "id": "nyc-wk48-171-ida-metsberg",
-    "match": {
-      "name_contains": "Ida Metsberg",
-      "venue_contains": "children's museum"
-    },
-    "badge": "Family Pick",
-    "note": "Holiday sing-alongs in English, Finnish and Swedish at the Children's Museum of Manhattan.",
-    "start_date": "2026-11-27",
-    "expires": "2026-12-03"
-  },
-  {
-    "id": "nyc-wk48-172-wooden-cottage",
-    "match": {
-      "name_contains": "Wooden Cottage",
-      "venue_contains": "children's museum"
-    },
-    "badge": "Family Pick",
-    "note": "Kids turn a wooden house into a snowy mini cottage scene.",
-    "start_date": "2026-11-27",
-    "expires": "2026-12-03"
-  },
-  {
-    "id": "nyc-wk48-173-snowy-city-collage",
-    "match": {
-      "name_contains": "Snowy City Collage",
-      "venue_contains": "children's museum"
-    },
-    "badge": "Family Pick",
-    "note": "A snowy-city collage made from recycled picture books.",
     "start_date": "2026-11-27",
     "expires": "2026-12-03"
   },
@@ -4474,28 +4210,6 @@
     },
     "badge": "Sports Pick",
     "note": "Manhattan women's basketball hosts Le Moyne on Kids Day.",
-    "start_date": "2026-11-27",
-    "expires": "2026-12-03"
-  },
-  {
-    "id": "nyc-wk48-176-paint-and-sip",
-    "match": {
-      "name_contains": "Paint and Sip",
-      "venue_contains": "williamsbridge"
-    },
-    "badge": "Free Pick",
-    "note": "A free paint-and-sip at the Williamsbridge Oval Rec Center.",
-    "start_date": "2026-11-27",
-    "expires": "2026-12-03"
-  },
-  {
-    "id": "nyc-wk48-177-mood-boards",
-    "match": {
-      "name_contains": "Mood Boards",
-      "venue_contains": "cooper hewitt"
-    },
-    "badge": "Teen Pick",
-    "note": "A free design workshop for high schoolers on making a professional mood board.",
     "start_date": "2026-11-27",
     "expires": "2026-12-03"
   },
@@ -4533,28 +4247,6 @@
     "expires": "2026-12-03"
   },
   {
-    "id": "nyc-wk48-181-clean-creatives",
-    "match": {
-      "name_contains": "Clean Creatives",
-      "venue_contains": "farm.one"
-    },
-    "badge": "Meet People",
-    "note": "Clean Creatives' end-of-year happy hour at Farm.One, an indoor farm and brewery.",
-    "start_date": "2026-11-27",
-    "expires": "2026-12-03"
-  },
-  {
-    "id": "nyc-wk48-182-writing-group",
-    "match": {
-      "name_contains": "Writing Group",
-      "venue_contains": "crystal lake"
-    },
-    "badge": "Meet People",
-    "note": "Writers meet for happy hour at 6, then read their work at 7.",
-    "start_date": "2026-11-27",
-    "expires": "2026-12-03"
-  },
-  {
     "id": "nyc-wk48-183-quant-fusion",
     "match": {
       "name_contains": "Quant Fusion",
@@ -4566,17 +4258,6 @@
     "expires": "2026-12-03"
   },
   {
-    "id": "nyc-wk48-184-speed-friending",
-    "match": {
-      "name_contains": "Speed-Friending",
-      "venue_contains": "threes"
-    },
-    "badge": "Meet People",
-    "note": "LGBTQIA+ speed-friending at Threes Brewing: you're paired up to actually talk to people.",
-    "start_date": "2026-11-27",
-    "expires": "2026-12-03"
-  },
-  {
     "id": "nyc-wk48-185-this-is-happening",
     "match": {
       "name_contains": "This Is Happening",
@@ -4584,39 +4265,6 @@
     },
     "badge": "Music Pick",
     "note": "The Vinyl Word plays LCD Soundsystem's album This Is Happening start to finish.",
-    "start_date": "2026-11-27",
-    "expires": "2026-12-03"
-  },
-  {
-    "id": "nyc-wk48-186-botanical-mixology",
-    "match": {
-      "name_contains": "Botanical Mixology",
-      "venue_contains": "festival cafe"
-    },
-    "badge": "Workshop",
-    "note": "A hands-on cocktail class with botanical ingredients. $125 per guest.",
-    "start_date": "2026-11-27",
-    "expires": "2026-12-03"
-  },
-  {
-    "id": "nyc-wk48-187-table-for-two-at-inine",
-    "match": {
-      "name_contains": "Table for Two at iNine",
-      "venue_contains": "inine"
-    },
-    "badge": "Fun Night Out",
-    "note": "A live dating show: one table, four featured men, rotating dates, and the crowd decides keep or dump. 21+; show at 8.",
-    "start_date": "2026-11-27",
-    "expires": "2026-12-03"
-  },
-  {
-    "id": "nyc-wk48-188-mexican-mixology",
-    "match": {
-      "name_contains": "Mexican Mixology",
-      "venue_contains": "la contenta"
-    },
-    "badge": "Workshop",
-    "note": "A hands-on Mexican cocktail class at La Contenta. $125 per guest.",
     "start_date": "2026-11-27",
     "expires": "2026-12-03"
   },
