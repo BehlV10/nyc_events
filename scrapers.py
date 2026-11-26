@@ -13243,7 +13243,7 @@ def scrape_knickerbocker_jazz(url, ua, default_category="music"):
     """Scrape Knickerbocker Bar & Grill's dated weekend jazz schedule (/music)."""
     events = []
     try:
-        resp = requests.get(url, headers={"User-Agent": ua}, timeout=15)
+        resp = _SESSION.get(url, headers={"User-Agent": ua}, timeout=15)  # polite gate (robots.txt, pacing)
         resp.raise_for_status()
     except Exception as e:
         print(f"Knickerbocker fetch error: {e}")
