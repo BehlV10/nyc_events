@@ -168,6 +168,12 @@ class LayoutAndScripts(unittest.TestCase):
         self.assertNotIn("auto-fill, minmax(320px", film_hub.FILM_CSS)
         self.assertIn("grid-template-columns:78px minmax(0,1fr)", seo._HUB_CSS)
 
+    def test_maps_use_keyless_tiles(self):
+        import comedy_hub, tech_hub
+        for mod in (comedy_hub, tech_hub):
+            self.assertNotIn("cartocdn", open(mod.__file__).read(), mod.__name__)
+            self.assertIn("tile.openstreetmap.org/{z}/{x}/{y}.png", getattr(mod, "COMEDY_JS", None) or mod.TECH_JS)
+
     def test_no_hub_prints_its_javascript(self):
         import re
         dated = _sample()

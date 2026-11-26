@@ -629,9 +629,18 @@ COMEDY_JS = f"""<script>
     var el = document.getElementById('ch-map');
     if (!el) return;
     map = L.map(el, {{ scrollWheelZoom: false }}).setView([40.728, -73.988], 11);
-    L.tileLayer('https://{{s}}.basemaps.cartocdn.com/rastertiles/voyager/{{z}}/{{x}}/{{y}}{{r}}.png', {{
-      attribution: '&copy; OSM &copy; CARTO', maxZoom: 18
-    }}).addTo(map);
+    // OpenStreetMap tiles, like the main calendar's map (CARTO basemaps now need an API key and
+    // serve an "API KEY REQUIRED" placeholder tile without one).
+    var tiles = L.tileLayer('https://tile.openstreetmap.org/{{z}}/{{x}}/{{y}}.png', {{
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors',
+      maxZoom: 19
+    }});
+    tiles.on('tileerror', function (err) {{
+      if (err.tile && err.tile.src && err.tile.src.indexOf('tile.openstreetmap.org') !== -1) {{
+        err.tile.src = err.tile.src.replace('tile.openstreetmap.org', 'tile.openstreetmap.de');
+      }}
+    }});
+    tiles.addTo(map);
     layer = L.layerGroup().addTo(map);
   }}
 
