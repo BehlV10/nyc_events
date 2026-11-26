@@ -215,7 +215,7 @@ def render_highlights_page(dated=None, site_url=None, today=None, days=None):
         sections.append(
             f'<section class="day" data-date="{d.isoformat()}"{hidden}>'
             f'<h2><span class="day-name">{d.strftime("%A")}</span> {d.strftime("%B %-d")}'
-            f'<span class="day-count">{len(day["picks"])} picks{f" · {curated} ✨" if curated else ""}</span></h2>'
+            f'<span class="day-count">{len(day["picks"])} picks{f" · ✨ {curated} hand-picked" if curated else ""}</span></h2>'
             f'{items}</section>'
         )
 
@@ -287,8 +287,8 @@ def render_highlights_page(dated=None, site_url=None, today=None, days=None):
   <p class="empty-range" id="empty" hidden>Nothing matches these filters. Try more dates or all boroughs.</p>
 </main>
 {newsletter_signup_html("../")}
-<footer><a href="../">{seo.SITE_NAME}</a> · updated {escape(built)} ·
-  <a href="../feed.xml">RSS</a> · <a href="../events.ics">Subscribe (iCal)</a></footer>
+<footer>Updated {escape(built)}.<br>
+  {seo.site_footer_links("../")}</footer>
 <script>
 (function () {{
   var MAX = {MAX_DAYS}, DAY = 864e5;
@@ -323,7 +323,7 @@ def render_highlights_page(dated=None, site_url=None, today=None, days=None):
         g.hidden = !g.querySelector('.pick:not([hidden])');
       }});
       var dc = sec.querySelector('.day-count');
-      if (dc) dc.textContent = n + ' pick' + (n === 1 ? '' : 's') + (c ? ' · ' + c + ' ✨' : '');
+      if (dc) dc.textContent = n + ' pick' + (n === 1 ? '' : 's') + (c ? ' · ✨ ' + c + ' hand-picked' : '');
       sec.hidden = !inRange || n === 0;
       if (!sec.hidden) {{ shown += n; nd++; }}
     }});

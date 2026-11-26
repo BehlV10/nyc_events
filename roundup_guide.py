@@ -74,8 +74,8 @@ GUIDE_CSS = """
     border-radius: 999px; padding: 5px 12px; font: inherit; font-size: 13px; cursor: pointer; }
   .chip[aria-pressed="true"] { background: var(--accent, #5d9bff); border-color: var(--accent, #5d9bff); color: #fff; }
   .jump-bar { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
-  .jump-bar a { background: var(--card-2, #1c202e); color: var(--fg, #eef1f8); border: 1px solid var(--border, rgba(255,255,255,.1));
-    border-radius: 999px; padding: 4px 11px; font-size: 12px; font-weight: 600; text-decoration: none; }
+  .jump-bar a { background: var(--card, #151822); color: var(--fg, #eef1f8); border: 1px solid var(--border, rgba(255,255,255,.1));
+    border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 600; text-decoration: none; }
   .jump-bar a:hover { border-color: var(--accent, #5d9bff); color: var(--accent, #5d9bff); }
   .status { font-size: 13px; color: var(--muted, #8e96a8); margin-top: 10px; }
   section.day { margin-top: 26px; }
@@ -352,8 +352,8 @@ def render_guide_page(slug, md_path, site_url=None):
   <p class="empty-range" id="empty" hidden>No picks for this borough in this guide.</p>
 </main>
 {newsletter_signup_html("../")}
-<footer><a href="../">{seo.SITE_NAME}</a> · updated {escape(built)} from {escape(os.path.basename(md_path))} ·
-  <a href="../feed.xml">RSS</a> · <a href="../events.ics">Subscribe (iCal)</a></footer>
+<footer>Updated {escape(built)}.<br>
+  {seo.site_footer_links("../")}</footer>
 <script>
 (function () {{
   var borough = 'all';

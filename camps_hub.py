@@ -342,6 +342,11 @@ _CAMPS_CSS = """
     .camps-sidebar { position: static; padding: 12px; margin-bottom: 12px; }
     .camps-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 8px; }
   }
+  @media (max-width: 560px) {
+    /* 190px date + name + calendar link overflow a phone: stack them instead. */
+    .camp-date-list li { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+    .camp-date-cal { white-space: normal; font-size: 14px; }
+  }
 """
 
 _CAMPS_FILTER_JS = """<script>

@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>My Schedule | NYC Events</title>
-<meta name="description" content="A plan for the weekend, made on NYC Events.">
+<title>My Schedule | NYC Fun Events</title>
+<meta name="description" content="A plan for the weekend, made on NYC Fun Events.">
 <meta name="robots" content="noindex">
 <meta property="og:title" content="See my schedule">
-<meta property="og:description" content="What I'm planning to do around New York, made on NYC Events.">
+<meta property="og:description" content="What I'm planning to do around New York, made on NYC Fun Events.">
 <meta property="og:image" content="https://behlv10.github.io/nyc_events/og-things-to-do-nyc-this-weekend.jpg">
 <meta property="og:type" content="website">
 <link rel="icon" href="../favicon.ico" sizes="48x48">
@@ -52,7 +52,7 @@
 <body>
 <main>
   <header>
-    <a class="brand" href="../">NYC Events</a>
+    <a class="brand" href="../">NYC Fun Events</a>
     <h1 id="title">My Schedule</h1>
     <p class="sub" id="sub"></p>
   </header>
@@ -146,7 +146,7 @@
   }
 
   function downloadIcs(events, name) {
-    var lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//NYC Events//My Schedule//EN'];
+    var lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//NYC Fun Events//My Schedule//EN'];
     events.forEach(function (ev, i) {
       var start = new Date(ev.epoch * 1000), end = new Date(start.getTime() + HOURS * 3600000);
       lines.push('BEGIN:VEVENT', 'UID:' + ev.epoch + '-' + i + '@behlv10.github.io', 'DTSTAMP:' + utc(new Date()));
@@ -186,7 +186,7 @@
     var kind = isWeekend(days, events) ? 'weekend' : 'schedule';
     var heading = name ? name + (/s$/i.test(name) ? "' " : "'s ") + kind : (kind === 'weekend' ? 'A weekend plan' : 'A schedule');
     document.getElementById('title').textContent = heading;
-    document.title = heading + ' | NYC Events';
+    document.title = heading + ' | NYC Fun Events';
     document.getElementById('sub').textContent = events.length + (events.length === 1 ? ' event' : ' events') +
       ' · ' + days[0].label + (days.length > 1 ? ' to ' + days[days.length - 1].label : '');
 

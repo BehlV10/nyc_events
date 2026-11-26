@@ -54,7 +54,7 @@ class PartifulTest(unittest.TestCase):
 class TicketmasterZeroTest(unittest.TestCase):
     def test_a_zero_range_is_no_price(self):
         self.assertIsNone(scrapers._format_price_range(0 or None, 0 or None))
-        self.assertEqual(scrapers._format_price_range(0 or None, 45.5), "$45.5")
+        self.assertEqual(scrapers._format_price_range(0 or None, 45.5), "$45.50")
 
 
 class IsEventFreeTest(unittest.TestCase):

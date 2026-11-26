@@ -232,10 +232,12 @@ def _weekday_dates(today):
 
 HUBS = {
     # High-intent time + intent pages
+    # Same page as things-to-do-nyc-this-weekend (kept for old links): it points search engines
+    # there and stays out of the sitemap, so the two don't compete as duplicate content.
     "weekend": {
         "title": "Things to Do in NYC This Weekend", "time": "weekend",
         "subtitle": "Concerts, comedy, DJ nights, markets, run clubs, and free events across all five boroughs this weekend.",
-        "badge": "THIS WEEKEND", "query": "#t=weekend",
+        "badge": "THIS WEEKEND", "query": "#t=weekend", "canonical": "things-to-do-nyc-this-weekend",
     },
     "weekdays": {
         "title": "Weekday Events in NYC (Mon–Thu)", "time": "weekdays",
@@ -653,6 +655,17 @@ _HUB_CSS = """
   .hub-nav a { color:var(--muted); text-decoration:none; padding:5px 12px; border-radius:999px; font-weight:600;
                white-space:nowrap; transition:all 0.15s ease; }
   .hub-nav a:hover, .hub-nav a.active { color:var(--accent); font-weight:700; }
+  @media (min-width:761px) {
+    /* One row on desktop: a long active hub label ("Crafts, Pottery, Knitting & Maker Workshops")
+       used to push the theme toggle onto a second line of its own. */
+    header { flex-wrap:nowrap; }
+    .logo { flex-shrink:0; }
+    .hub-nav { min-width:0; flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; }
+    .hub-nav::-webkit-scrollbar { display:none; }
+    .hub-nav a { flex-shrink:0; }
+    .hub-nav a.active { flex-shrink:1; min-width:4em; overflow:hidden; text-overflow:ellipsis; }
+    header .hub-theme-toggle { flex-shrink:0; }
+  }
   @media (max-width:760px) {
     header { padding:10px 14px; gap:8px 12px; }
     .logo { order:1; }
@@ -707,8 +720,15 @@ _HUB_CSS = """
   footer { border-top:1px solid var(--border); padding:22px 16px; text-align:center; font-size:12px; color:var(--muted); }
   footer .hub-subscribe { font-size:13px; margin:0 0 10px; }
   .card .venue a { color:inherit; text-decoration:underline; text-decoration-color:var(--border); text-underline-offset:2px; }
-  footer a { color:var(--accent); text-decoration:none; }
+  footer a { color:var(--accent); text-decoration:none; display:inline-block; padding:5px 2px; }
 """
+
+def site_footer_links(prefix="../"):
+    """The one link set every sub-page footer ends with (hubs, venues, guides, highlights, newsletter)."""
+    return (f'<a href="{prefix}">{SITE_NAME}</a> · independent, ad-free calendar of New York City events ·\n'
+            f'  <a href="{prefix}venues/">Venues</a> · <a href="{prefix}newsletter/">Newsletter</a> · '
+            f'<a href="{prefix}feed.xml">All events RSS</a> · <a href="{prefix}events.ics">All events (iCal)</a>')
+
 
 _CORE_NAV_SLUGS = (
     ("markets-festivals-nyc", "Markets & Festivals"),
@@ -865,8 +885,8 @@ def render_hub_page(slug, dated, site_url=None, max_events=120, info_out=None):
     meta = build_seo_meta_tags(
         title=f"{hub['title']} · {SITE_NAME}",
         description=f"{hub['subtitle']} {total_count:,} upcoming listings, updated twice a day.",
-        path=f"{slug}/",
-        image_path=f"og-{slug}.jpg",
+        path=f"{hub.get('canonical', slug)}/",
+        image_path=f"og-{hub.get('canonical', slug)}.jpg",
         site_url=site_url,
         noindex=thin,
         **({} if is_camps else {"feed_path": f"{slug}/feed.xml", "feed_title": f"{hub['title']} · {SITE_NAME}"}),
@@ -974,6 +994,10 @@ def render_hub_page(slug, dated, site_url=None, max_events=120, info_out=None):
         hero, filters, body = markets_hub.render_body(events, city_of, _is_event_free, hub["query"], hub["title"], hub["subtitle"], CITY_LABELS)
         extra_css, foot_js = markets_hub._MARKETS_CSS, markets_hub._HUB_MARKET_JS
         body_tag = '<body class="markets-hub">'
+    if hub.get("style"):
+        # Styled hubs draw their own list and count ("Showing 35 of 1,496 upcoming comedy shows");
+        # the generic "Showing 1,500 of 2,476 upcoming listings" above it contradicted that.
+        more = ""
 
     subscribe_html = "" if is_camps else f'<p class="hub-subscribe">{subscribe_links_html(slug + "/", site_url, hub["title"])}</p>'
     more_guides_html = ""
@@ -1048,8 +1072,7 @@ def render_hub_page(slug, dated, site_url=None, max_events=120, info_out=None):
 </main>
 {newsletter_signup_html("../")}
 <footer>{subscribe_html}
-  <a href="../">{SITE_NAME}</a> · independent, ad-free calendar of New York City events ·
-  <a href="../venues/">Venues</a> · <a href="../feed.xml">All events RSS</a> · <a href="../events.ics">All events (iCal)</a></footer>
+  {site_footer_links("../")}</footer>
 {foot_js}
 {hub_theme.THEME_TOGGLE_JS}
 </body>
@@ -1081,8 +1104,7 @@ def render_newsletter_page(site_url=None):
 <main>
   {newsletter.newsletter_page_main()}
 </main>
-<footer><a href="../">{SITE_NAME}</a> · independent, ad-free calendar of New York City events ·
-  <a href="../feed.xml">RSS</a> · <a href="../events.ics">Subscribe (iCal)</a></footer>
+<footer>{site_footer_links("../")}</footer>
 {hub_theme.THEME_TOGGLE_JS}
 </body>
 </html>"""
@@ -1107,7 +1129,7 @@ def build_sitemap(site_url=None, lastmod=None, exclude=(), extra=()):
     site_url = site_url or get_site_url()
     lastmod = lastmod or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S+00:00")
     urls = [("", "hourly", "1.0")] + [(f"{s}/", "hourly", "0.9" if HUBS[s].get("time") else "0.8")
-                                      for s in HUBS if s not in exclude]
+                                      for s in HUBS if s not in exclude and not HUBS[s].get("canonical")]
     urls.append(("nyc-event-highlights/", "daily", "0.9"))
     try:
         from roundup_guide import roundup_guide_paths
