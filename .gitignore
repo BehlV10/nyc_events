@@ -66,3 +66,6 @@ geocode_cache.json
 # Drafted posts
 /reddit/
 /email/
+
+!/weekend-guide/index.html
+!/weekday-guide/index.html
