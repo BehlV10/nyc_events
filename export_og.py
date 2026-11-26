@@ -165,6 +165,9 @@ _OG_SHOWCASE_CATS = ("music", "comedy", "theater", "outdoors", "art", "books", "
 _OG_SKIP_CATS = {"services", "dance class", "family", "deals", "cruises", "experiences", "other", "volunteering"}
 _OG_EMOJI_RE = re.compile(r"[\U00010000-\U0010ffff\u2600-\u27bf\ufe0f\u200d]+")
 _OG_FILLER_RE = re.compile(r"\b(?:speed\s*dating|singles\s*(?:mixer|party|stroll|mingle)|open\s*mic)\b", re.I)
+_OG_PINNED_BY_DATE = {
+    "2026-11-28": ("tyla", "neo-futurists", "nutcracker", "green-wood after hours"),
+}
 
 
 def _strip_og_emojis(text):
@@ -223,6 +226,12 @@ def select_og_picks(events, count=4, highlights=None):
         prime.append(e)
 
     def _hl_rank(e):
+        t = e.get("_time")
+        pinned = _OG_PINNED_BY_DATE.get(t.date().isoformat() if t else "")
+        if pinned:
+            low = (e.get("name") or "").lower()
+            if any(p in low for p in pinned):
+                return -1
         h = _get_event_highlight(e, hl)
         if not h:
             return 2
