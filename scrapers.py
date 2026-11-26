@@ -22,6 +22,7 @@ from requests.adapters import HTTPAdapter
 from bs4 import BeautifulSoup, XMLParsedAsHTMLWarning
 
 import nyc_geo
+import venues_geo
 
 warnings.filterwarnings("ignore", category=XMLParsedAsHTMLWarning)
 
@@ -1453,7 +1454,7 @@ def _parse_donyc_svelte(page, now):
                 ev["genre"] = g
         if district:
             ev["neighborhood"] = _js_unquote(district)
-        borough = _donyc_area_borough(_js_unquote(area) if area else "")
+        borough = _donyc_pin_borough(venue_name, _donyc_area_borough(_js_unquote(area) if area else ""))
         if borough:
             ev["borough"] = borough
         events.append(ev)
@@ -1463,6 +1464,19 @@ def _parse_donyc_svelte(page, now):
 _DONYC_MANHATTAN_AREAS = ("manhattan", "east village", "noho", "chelsea", "upper west side", "upper east side",
                           "greenwich village", "harlem", "washington heights", "soho", "tribeca", "lower east side",
                           "midtown", "flatiron", "gramercy", "murray hill", "inwood", "financial district")
+
+
+def _donyc_pin_borough(venue_name, area_borough):
+    """DoNYC files some venues under the wrong borough: Elsewhere (Bushwick) as Queens, UBS Arena
+    (Elmont, outside the city) as Queens. When its area names a borough and our venue pin puts the
+    venue somewhere else, the pin wins ("other" outside the city). Area labels that are already
+    "other" or missing are left alone: a pin for a common name ("Grace Church") could be the wrong one."""
+    if area_borough in (None, "other"):
+        return area_borough
+    geo = venues_geo.resolve_event_geo({"venue": venue_name or ""})
+    if not geo or geo.get("lat") is None:
+        return area_borough
+    return nyc_geo.borough_at(geo["lat"], geo["lng"]) or "other"
 
 
 def _donyc_area_borough(area):
@@ -9639,6 +9653,23 @@ def scrape_pit_calendar(url, ua, months=2):
 
 
 _IMPROV_ROOMS = {"brooklyn": ("Brooklyn Improv", "64 N 9th St, Brooklyn, NY 11249")}
+_IMPROV_CLOCK_RE = re.compile(r"\d{1,2}(?::\d\d)?\s*[ap]\.?m", re.I)
+
+
+def _improv_show_starts(url, ua):
+    """Every performance time on an Improv show page (its JSON-LD startDate values)."""
+    try:
+        _status, text = fetch_text(url, headers={"User-Agent": ua})
+    except Exception:
+        return []
+    out = []
+    for iso in dict.fromkeys(re.findall(r'"startDate"\s*:\s*"([^"]+)"', text or "")):
+        try:
+            dt = datetime.fromisoformat(iso)
+        except ValueError:
+            continue
+        out.append(dt if dt.tzinfo else dt.replace(tzinfo=EASTERN))
+    return out
 
 
 def scrape_improv_calendar(url, ua, months=3):
@@ -9648,6 +9679,7 @@ def scrape_improv_calendar(url, ua, months=3):
     club = m_club.group(1) if m_club else "brooklyn"
     venue_name, address = _IMPROV_ROOMS.get(club, (f"Improv {club.title()}", None))
     base = f"https://improv.com/{club}/calendar/"
+    show_starts = {}  # one fetch per show page, though its run spans several cards and months
 
     def _month(args):
         y, m = args
@@ -9666,15 +9698,27 @@ def scrape_improv_calendar(url, ua, months=3):
             room_el = a.select_one(".city")
             room = room_el.get_text(" ", strip=True).lstrip("@ ").strip() if room_el else ""
             times = [s.get_text(strip=True) for s in a.select(".times span")] or [""]
-            for t in times:
-                hh, mm = _parse_clock(t)
-                try:
-                    local = datetime(year, mon, day, hh, mm, tzinfo=EASTERN)
-                except ValueError:
+            href = urljoin(base, a.get("href") or "")
+            starts = []
+            if not all(_IMPROV_CLOCK_RE.search(t) for t in times):
+                # A run of dates on one card ("28-29 Sat-Sun", "2 shows") has no clock times: the
+                # show's own page lists every performance (JSON-LD startDate) at its real time.
+                if href not in show_starts:
+                    show_starts[href] = _improv_show_starts(href, ua)
+                starts = show_starts[href]
+                if not starts:
                     continue
+            else:
+                for t in times:
+                    hh, mm = _parse_clock(t)
+                    try:
+                        starts.append(datetime(year, mon, day, hh, mm, tzinfo=EASTERN))
+                    except ValueError:
+                        continue
+            for local in starts:
                 e = {
                     "name": h3.get_text(" ", strip=True), "date": local.astimezone(timezone.utc).isoformat(),
-                    "url": urljoin(base, a.get("href") or ""),
+                    "url": href,
                     "venue": f"{venue_name} ({room})" if room else venue_name, "price": None,
                 }
                 if address:
@@ -11104,8 +11148,12 @@ def scrape_grand_central_holiday_fair(url, ua):
     while cur <= end_d:
         if (cur.month, cur.day) != (11, 26):
             wd = cur.weekday()
-            open_h = 11 if wd == 6 else 10
-            close_h = 18 if (wd == 6 or (cur.month, cur.day) == (12, 24)) else 19
+            christmas_week = cur.month == 12 and 17 <= cur.day <= 23  # 10AM-8PM every day
+            open_h = 11 if (wd == 6 and not christmas_week) else 10
+            if christmas_week:
+                close_h = 20
+            else:
+                close_h = 18 if (wd == 6 or (cur.month, cur.day) == (12, 24)) else 19
             schedule.append((cur.replace(hour=open_h, minute=0), cur.replace(hour=close_h, minute=0)))
         cur += timedelta(days=1)
     return _scrape_holiday_market(
@@ -12682,22 +12730,13 @@ ANNUAL_LANDMARK_EVENTS = [
         "description": "Rock Without Borders and Gladiolus live indie rock and alternative band showcase across multiple floors at The Delancey in the Lower East Side.",
     },
     {
-        "name": "Macy's Thanksgiving Day Balloon Inflation Event",
-        "date": "2026-11-26T12:00:00-05:00",
-        "venue": "American Museum of Natural History (Upper West Side)",
-        "url": "https://www.macys.com/s/parade/",
-        "price": "Free",
-        "category": "community",
-        "description": "Watch giant character balloons come to life the afternoon before the parade around the Museum of Natural History (77th to 81st St).",
-    },
-    {
         "name": "100th Annual Macy's Thanksgiving Day Parade",
-        "date": "2026-11-27T08:30:00-05:00",
+        "date": "2026-11-28T08:30:00-05:00",  # moved from Thu Nov 26 for the storm (first postponement ever)
         "venue": "Upper West Side to Herald Square (6th Ave)",
         "url": "https://www.macys.com/s/parade/",
         "price": "Free",
         "category": "community",
-        "description": "The historic 100th anniversary of Macy's Thanksgiving Day Parade, stepping off at 77th & Central Park West down to 34th St.",
+        "description": "The 100th Macy's Thanksgiving Day Parade, moved from Thanksgiving to Saturday Nov 28 because of the storm, stepping off at 77th & Central Park West down to 34th St.",
     },
     {
         "name": "Rockefeller Center Christmas Tree Lighting Ceremony",
@@ -12763,6 +12802,41 @@ ANNUAL_LANDMARK_EVENTS = [
         "description": "The monumental annual civil rights march from 25th St down 5th Ave past the Stonewall National Monument to 16th St.",
     },
 ]
+
+
+# Events a weather call or the like moved after the feeds listed them: every source's listing of
+# the event itself (an exact title, so viewing parties and brunches aren't dragged along) on the
+# old local date moves to the new start. Drop entries once the new date has passed.
+MOVED_EVENTS = [
+    (re.compile(r"^(?:the\s+)?(?:100th\s+)?(?:annual\s+)?macy[\u2019']?s\s+thanksgiving\s+day\s+parade(?:\s+2026)?$", re.I),
+     date(2026, 11, 26), datetime(2026, 11, 28, 8, 30, tzinfo=EASTERN),
+     "Moved from Thursday Nov 26 to Saturday Nov 28 because of the storm."),
+]
+
+
+def _apply_moved_events(results, moved=None):
+    """Re-date listings of events that were moved (MOVED_EVENTS). Returns how many moved."""
+    moved = MOVED_EVENTS if moved is None else moved
+    n = 0
+    for r in results:
+        for e in r.get("events") or []:
+            name = re.sub(r"\s+", " ", (e.get("name") or "")).strip()
+            for name_re, old_day, new_start, note in moved:
+                if not name_re.match(name):
+                    continue
+                try:
+                    when = datetime.fromisoformat(str(e.get("date")).replace("Z", "+00:00"))
+                except ValueError:
+                    continue
+                if (when if when.tzinfo else when.replace(tzinfo=EASTERN)).astimezone(EASTERN).date() != old_day:
+                    continue
+                e["date"] = new_start.astimezone(timezone.utc).isoformat()
+                e.pop("end", None)  # the old end time belongs to the old date
+                desc = e.get("description") or ""
+                if note not in desc:
+                    e["description"] = f"{note} {desc}".strip()
+                n += 1
+    return n
 
 
 def _expand_manual_recurring(weeks=8):
@@ -13849,9 +13923,9 @@ _ALL_VENUES += [
     {"name": "Alamo Drafthouse NYC (Direct API)", "url": "https://drafthouse.com/s/mother/v2/schedule/market/nyc", "ua": UA_CHROME, "scraper": scrape_alamo_drafthouse, "default_category": "film"},
     # NYC Christmas & Holiday Markets (all 5 boroughs)
     {"name": "Bank of America Winter Village at Bryant Park", "url": "https://bryantpark.org/activities/holiday-shops", "ua": UA_CHROME, "scraper": scrape_bryant_park_winter_village, "default_category": "markets"},
-    {"name": "Union Square Holiday Market (Urbanspace)", "url": "https://www.urbanspacemarkets.com/union-square-holiday-market", "ua": UA_CHROME, "scraper": scrape_union_square_holiday_market, "default_category": "markets"},
-    {"name": "Columbus Circle Holiday Market (Urbanspace)", "url": "https://www.urbanspacemarkets.com/columbus-circle-holiday-market", "ua": UA_CHROME, "scraper": scrape_columbus_circle_holiday_market, "default_category": "markets"},
-    {"name": "Grand Central Holiday Fair", "url": "https://www.grandcentralterminal.com/event/grand-central-holiday-fair/", "ua": UA_CHROME, "scraper": scrape_grand_central_holiday_fair, "default_category": "markets"},
+    {"name": "Union Square Holiday Market (Urbanspace)", "url": "https://urbanspacemarkets.com/pages/union-square", "ua": UA_CHROME, "scraper": scrape_union_square_holiday_market, "default_category": "markets"},
+    {"name": "Columbus Circle Holiday Market (Urbanspace)", "url": "https://urbanspacemarkets.com/pages/columbus-circle", "ua": UA_CHROME, "scraper": scrape_columbus_circle_holiday_market, "default_category": "markets"},
+    {"name": "Grand Central Holiday Fair", "url": "https://grandcentralterminal.com/holiday-fair/", "ua": UA_CHROME, "scraper": scrape_grand_central_holiday_fair, "default_category": "markets"},
     {"name": "Macy's Holiday Square Market (Herald Square)", "url": "https://www.urbanspacemarkets.com/", "ua": UA_CHROME, "scraper": scrape_macys_holiday_square, "default_category": "markets"},
     {"name": "Holiday Market at The Oculus", "url": "https://www.officialworldtradecenter.com/", "ua": UA_CHROME, "scraper": scrape_oculus_holiday_market, "default_category": "markets"},
     {"name": "FAD Market Holiday Pop-Up at Empire Stores", "url": "https://fadmarket.co/empirestores-holiday-market", "ua": UA_CHROME, "scraper": scrape_fad_market_empire_stores, "default_category": "markets"},
@@ -15009,6 +15083,7 @@ def get_all_events(force=False, soft_deadline_secs=None, failures_path=None):
     # Cheap or cache-backed: these run even past the deadline.
     _run_pass("allevents_overlap", lambda: _report_allevents_overlap(results))
     _run_pass("geocodes", lambda: _apply_geocodes(results))
+    _run_pass("moved_events", lambda: _apply_moved_events(results))
 
     weather = _run_pass("weather", fetch_nyc_weather, default=None)
     luckyseat = _run_pass("luckyseat", fetch_luckyseat_nyc, default=[])

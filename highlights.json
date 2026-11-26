@@ -1,5 +1,65 @@
 [
   {
+    "id": "wknd-nov27-parade",
+    "match": {
+      "name_contains": "thanksgiving day parade",
+      "venue_contains": ""
+    },
+    "badge": "NYC Tradition",
+    "spotlight": true,
+    "start_date": "2026-11-28",
+    "expires": "2026-11-28",
+    "note": "Moved from Thursday because of the storm: the 100th Macy's parade, with giant balloons, floats and marching bands down Central Park West and Sixth Avenue from 8:30AM."
+  },
+  {
+    "id": "wknd-nov27-gct",
+    "match": {
+      "name_contains": "grand central holiday fair",
+      "venue_contains": "grand central"
+    },
+    "badge": "Holiday Pick",
+    "spotlight": true,
+    "start_date": "2026-11-27",
+    "expires": "2026-11-29",
+    "note": "Dozens of local makers set up under the chandeliers of Vanderbilt Hall, Grand Central's grand waiting room, for the city's longest-running indoor holiday fair."
+  },
+  {
+    "id": "wknd-nov27-frozenapple",
+    "match": {
+      "name_contains": "frozen apple",
+      "venue_contains": "madison square"
+    },
+    "badge": "Sports Pick",
+    "spotlight": true,
+    "start_date": "2026-11-28",
+    "expires": "2026-11-28",
+    "note": "College hockey at the Garden: Cornell takes on Maine in the Frozen Apple, with Cornell fans packing the Garden."
+  },
+  {
+    "id": "wknd-nov27-knicks-mia",
+    "match": {
+      "name_contains": "knicks vs. miami",
+      "venue_contains": "madison square"
+    },
+    "badge": "Sports Pick",
+    "spotlight": true,
+    "start_date": "2026-11-27",
+    "expires": "2026-11-27",
+    "note": "An NBA Cup group game against the Heat, the Knicks' Black Friday night at the Garden."
+  },
+  {
+    "id": "wknd-nov27-knicks-atl",
+    "match": {
+      "name_contains": "knicks vs. atlanta",
+      "venue_contains": "madison square"
+    },
+    "badge": "Sports Pick",
+    "spotlight": true,
+    "start_date": "2026-11-29",
+    "expires": "2026-11-29",
+    "note": "Sunday-evening Knicks basketball against the Hawks at the Garden."
+  },
+  {
     "id": "wknd-nov27-00",
     "match": {
       "name_contains": "union square holiday market",
@@ -382,18 +442,6 @@
     "start_date": "2026-11-28",
     "expires": "2026-11-28",
     "note": "Run-DMC's DMC signs his new album at Rough Trade in Rockefeller Center."
-  },
-  {
-    "id": "wknd-nov27-32",
-    "match": {
-      "name_contains": "george balanchine's the nutcracker",
-      "venue_contains": "koch"
-    },
-    "badge": "Holiday Pick",
-    "spotlight": true,
-    "start_date": "2026-11-28",
-    "expires": "2026-11-28",
-    "note": "NYC Ballet's Nutcracker, the city's holiday ballet tradition (Fri, Sat & Sun performances)."
   },
   {
     "id": "wknd-nov27-33",
@@ -910,18 +958,6 @@
     "start_date": "2026-11-29",
     "expires": "2026-11-29",
     "note": "A short guided tour of Snug Harbor's greenhouse ($10 and under)."
-  },
-  {
-    "id": "thu-nov26-76",
-    "match": {
-      "name_contains": "macy's thanksgiving day parade",
-      "venue_contains": ""
-    },
-    "badge": "NYC Tradition",
-    "spotlight": true,
-    "start_date": "2026-11-26",
-    "expires": "2026-11-26",
-    "note": "The 100th Macy's parade: giant balloons, floats and marching bands down Central Park West and Sixth Avenue from 8:30AM."
   },
   {
     "id": "thu-nov26-77",
