@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Find venues we only know through aggregators and check whether their own calendars can be scraped.
 
-Aggregators (DoNYC, Ticketmaster, Meetup, Posh, AllEvents...) give thin or wrong details: Posh
+Aggregators (Ticketmaster, Meetup, Posh, AllEvents...) give thin or wrong details: Posh
 reports only the cheapest tier, Meetup calls paid events Free, Ticketmaster has no descriptions.
 A venue's own calendar is better, so this works through the venues the aggregators list, busiest
 first:
@@ -25,8 +25,9 @@ usage:
   python3 scripts/discover_venues.py --top 300             # rank, find sites, probe, write report + pending
   python3 scripts/discover_venues.py --top 300 --dry-run   # same, but don't touch discovered_sources.json
   python3 scripts/discover_venues.py --rank-only --top 50  # just print the ranked venues
+  python3 scripts/discover_venues.py --top 300 --render 60  # also render the 60 busiest misses (needs playwright)
 
-The OpenStreetMap download (one Overpass query) is cached in .cache/osm_nyc_websites.json for a month.
+The OpenStreetMap download (one Overpass query) is cached in .cache/ (OSM_CACHE_NAME) for a month.
 """
 import argparse
 import collections
@@ -39,18 +40,46 @@ import sys
 import time
 import unicodedata
 from datetime import datetime, timedelta, timezone
+from types import SimpleNamespace
 from urllib.parse import urlparse
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
+# --- Per-site settings (the Boston copy of this file differs only here) ---------------------
+REGION_BBOX = "40.49,-74.26,40.92,-73.70"          # south,west,north,east
+OSM_CACHE_NAME = "osm_nyc_websites.json"
+HOME_STATES = {"NY", "New York"}
+_REGION_ZIP = re.compile(r"^(?:10[0-4]\d\d|11[1-46]\d\d|1100[45])$")   # the five boroughs
+_OUT_OF_STATE = re.compile(r",\s*(?:NJ|CT|PA|New Jersey|Connecticut)\b")
+_REGION_TEXT = re.compile(r"(?i)new york|brooklyn|queens|bronx|staten island|\bnyc\b|\bny\s+1[01]\d{3}")
+_PLACE_NAMES = r"new york|nyc|brooklyn|manhattan|queens|bronx|staten island|new york,? ny"
+_PLACE_WORDS = {"nyc", "ny", "new", "york", "brooklyn", "manhattan", "queens", "bronx", "bk"}
+_NAME_SUFFIX = re.compile(r"\s*-\s*ny$|\s+nyc?$")      # 'Ambassador Theatre-NY'
+GUESS_SUFFIXES = ("", "nyc", "bk", "brooklyn", "ny")
+GUESS_TLDS = (".com", ".nyc")
+LOCAL_LISTING_SITES = {"donyc.com", "hothousejazz.com", "danceus.org", "nycforfree.co"}
+DICE_BROWSE_ATTR = ("DICE_NYC_BASE", "DICE_NYC_FILTERS")   # scrapers attributes; None if no DICE reader
+EVENTBRITE_ORG_URL = "https://www.eventbrite.com/api/v3/organizers/{id}/events/"   # what scrape_eventbrite_organizer reads
+
+
+def _in_region(p):
+    """Inside the five boroughs, roughly: the bounding box minus New Jersey across the Hudson."""
+    s, w, n, e = (float(x) for x in REGION_BBOX.split(","))
+    lat, lng = p
+    if not (s <= lat <= n and w <= lng <= e):
+        return False
+    if lat > 40.65:  # north of Staten Island, the Hudson runs ~-74.02 at the Battery to ~-73.95 at Inwood
+        return lng > -74.025 + max(0.0, lat - 40.70) * 0.45
+    return True
+# ---------------------------------------------------------------------------------------------
+
 EVENTS_FILE = os.path.join(ROOT, "events.json")
 DISCOVERED_FILE = os.path.join(ROOT, "discovered_sources.json")
-OSM_CACHE = os.path.join(ROOT, ".cache", "osm_nyc_websites.json")
+OSM_CACHE = os.path.join(ROOT, ".cache", OSM_CACHE_NAME)
 OSM_MAX_AGE = 30 * 86400
-NYC_BBOX = "40.49,-74.26,40.92,-73.70"
 OVERPASS = "https://overpass-api.de/api/interpreter"
-UA_TOOL = "nycfunevents-venue-discovery/1.0"
+UA_TOOL = "events-venue-discovery/1.0"
 
 AGGREGATOR_MIN_VENUES = 15   # a source listing this many different venues is an aggregator
 SHARED_DOMAIN_VENUES = 4     # a domain linked from this many venues' events is a ticketing/listing site
@@ -66,26 +95,25 @@ NOT_A_VENUE_SITE = {
     "seetickets.us", "tixr.com", "universe.com", "showclix.com", "eventim.us", "fareharbor.com",
     "feverup.com", "allevents.in", "ra.co", "songkick.com", "bandsintown.com", "kyd.to", "venmo.com",
     "paypal.com", "squareup.com", "square.site", "tockify.com", "wix.com", "forms.gle",
-    "donyc.com", "hothousejazz.com", "danceus.org", "nycforfree.co", "tickettailor.com", "humanitix.com",
+    "tickettailor.com", "humanitix.com",
     "hunttickets.us", "myspace.com", "sofarsounds.com", "dostuffmedia.com", "ticketleap.com", "prekindle.com",
     "opendate.io", "holdmyticket.com", "venuepilot.co", "simpletix.com", "eventcreate.com", "zeffy.com",
     "withfriends.co", "shopify.com", "carrd.co", "spotify.com", "soundcloud.com", "bandcamp.com",
-}
+} | LOCAL_LISTING_SITES
 
 _GENERIC_VENUE = re.compile(
-    r"(?i)^(?:tba|tbd|online|virtual|various|multiple|see .*|private|secret|undisclosed|new york|nyc|"
-    r"brooklyn|manhattan|queens|bronx|staten island|new york,? ny|location .*|address .*|zoom|.*\brsvp\b.*)$")
-_SMALL = {"the", "a", "an", "and", "of", "at", "nyc", "ny", "new", "york", "brooklyn", "manhattan",
-          "queens", "bronx", "bk", "inc", "llc", "venue", "bar", "club"}
+    r"(?i)^(?:tba|tbd|online|virtual|various|multiple|see .*|private|secret|undisclosed|"
+    rf"{_PLACE_NAMES}|location .*|address .*|zoom|.*\brsvp\b.*)$")
+_SMALL = {"the", "a", "an", "and", "of", "at", "inc", "llc", "venue", "bar", "club"} | _PLACE_WORDS
 
 
 def norm(name):
-    """'The Bell House (Brooklyn)' -> 'bell house'; matching key for venue names."""
+    """'The Sinclair (Cambridge)' -> 'sinclair'; matching key for venue names."""
     t = unicodedata.normalize("NFKD", name or "").encode("ascii", "ignore").decode()
     t = t.lower().replace("&", " and ").replace("'", "").replace("\u2019", "")
     t = re.sub(r"\(.*?\)|\[.*?\]", " ", t)
     t = re.sub(r"\s+[-–—|,:]\s+.*$", "", t)          # 'Union Pool - Brooklyn', 'Venue, 123 Main St'
-    t = re.sub(r"\s*-\s*ny$|\s+nyc?$", "", t.strip())   # 'Ambassador Theatre-NY', 'Palace Theatre New York' stays
+    t = _NAME_SUFFIX.sub("", t.strip())
     t = re.sub(r"[^a-z0-9 ]+", " ", t)
     words = [w for w in t.split() if w not in ("the", "a", "an")]
     return " ".join(words)
@@ -113,30 +141,17 @@ def _km(a, b):
     return 6371 * math.hypot(x, math.radians(la2 - la1))
 
 
-def _in_nyc(p):
-    """Inside the five boroughs, roughly: the bounding box minus New Jersey across the Hudson."""
-    s, w, n, e = (float(x) for x in NYC_BBOX.split(","))
-    lat, lng = p
-    if not (s <= lat <= n and w <= lng <= e):
-        return False
-    if lat > 40.65:  # north of Staten Island, the Hudson runs ~-74.02 at the Battery to ~-73.95 at Inwood
-        return lng > -74.025 + max(0.0, lat - 40.70) * 0.45
-    return True
-
-
 _ZIP = re.compile(r"\b(\d{5})(?:-\d{4})?\b")
-_NYC_ZIP = re.compile(r"^(?:10[0-4]\d\d|11[1-46]\d\d|1100[45])$")
-_OUT_OF_STATE = re.compile(r",\s*(?:NJ|CT|PA|New Jersey|Connecticut)\b")
 
 
-def _address_outside_nyc(address):
+def _address_outside_region(address):
     """True/False when the address says, None when it doesn't."""
     if not address:
         return None
     if _OUT_OF_STATE.search(address):
         return True
     zips = _ZIP.findall(address)
-    return (not _NYC_ZIP.match(zips[-1])) if zips else None
+    return (not _REGION_ZIP.match(zips[-1])) if zips else None
 
 
 def _when(e):
@@ -161,7 +176,7 @@ def rank(sources, now=None, days=WINDOW_DAYS, known_domains=()):
     for s in sources:
         for e in s.get("events") or []:
             # An event that links to a calendar we already scrape came from the venue's own system
-            # (NYC Parks, a chain's site), whichever source carried it
+            # (a city parks calendar, a chain's site), whichever source carried it
             d = _domain(e.get("url"))
             if d in known_domains and not _skip_domain(d):
                 covered.add(norm(e.get("venue")))
@@ -196,7 +211,7 @@ def rank(sources, now=None, days=WINDOW_DAYS, known_domains=()):
                                    "sample": [], "domains": collections.Counter(), "names": collections.Counter()})
             v["names"][raw] += 1
             v["aggregators"].add(s["venue"].split(":")[0].split(" (")[0])
-            v["outside"][_address_outside_nyc(e.get("address"))] += 1
+            v["outside"][_address_outside_region(e.get("address"))] += 1
             for u in (e.get("url"), e.get("ticket_url")):
                 if u and "ticketweb.com/event/" in u and len(v["ticketweb_events"]) < 3:
                     v["ticketweb_events"].add(u.split("?")[0])
@@ -217,7 +232,7 @@ def rank(sources, now=None, days=WINDOW_DAYS, known_domains=()):
     for v in c.values():
         coords = v.pop("coords")
         outside = v.pop("outside")
-        if coords and sum(1 for p in coords if _in_nyc(p)) < len(coords) / 2:
+        if coords and sum(1 for p in coords if _in_region(p)) < len(coords) / 2:
             continue  # New Jersey, Long Island, Westchester
         if outside[True] > outside[False]:
             continue  # the address says so (no coordinates to go on)
@@ -238,17 +253,36 @@ def rank(sources, now=None, days=WINDOW_DAYS, known_domains=()):
 
 # --- 2. website ------------------------------------------------------------------------------
 
+def _overpass(query):
+    """The Overpass answer as text, or None. Falls back to curl: some Pythons' SSL can't reach it."""
+    import subprocess
+    try:
+        import requests
+        resp = requests.post(OVERPASS, data={"data": query}, headers={"User-Agent": UA_TOOL}, timeout=200)
+        resp.raise_for_status()
+        return resp.text
+    except Exception:
+        pass
+    try:
+        out = subprocess.run(["curl", "-sf", "-m", "200", "-A", UA_TOOL, "--data-urlencode", f"data={query}", OVERPASS],
+                             capture_output=True, text=True, timeout=220)
+        return out.stdout if out.returncode == 0 and out.stdout.startswith("{") else None
+    except (OSError, subprocess.SubprocessError):
+        return None
+
+
 def load_osm(path=OSM_CACHE, refresh=False):
     """{norm(name): [(website, (lat, lng))]} from OpenStreetMap, fetched once and cached."""
     if refresh or not os.path.exists(path) or time.time() - os.path.getmtime(path) > OSM_MAX_AGE:
-        import requests
-        q = (f'[out:json][timeout:170];(nwr["name"]["website"]({NYC_BBOX});'
-             f'nwr["name"]["contact:website"]({NYC_BBOX}););out center tags;')
-        resp = requests.post(OVERPASS, data={"data": q}, headers={"User-Agent": UA_TOOL}, timeout=200)
-        resp.raise_for_status()
+        q = (f'[out:json][timeout:170];(nwr["name"]["website"]({REGION_BBOX});'
+             f'nwr["name"]["contact:website"]({REGION_BBOX}););out center tags;')
+        text = _overpass(q)
+        if text is None:
+            print("OpenStreetMap download failed; finding websites without it", flush=True)
+            return {}
         os.makedirs(os.path.dirname(path), exist_ok=True)
         with open(path, "w", encoding="utf-8") as f:
-            f.write(resp.text)
+            f.write(text)
     with open(path, encoding="utf-8") as f:
         elements = json.load(f).get("elements") or []
     idx = collections.defaultdict(list)
@@ -267,7 +301,6 @@ def load_osm(path=OSM_CACHE, refresh=False):
 
 
 _PARKED = re.compile(r"(?i)domain (?:is|may be) for sale|buy this domain|parked free|godaddy|this domain|hugedomains|sedo")
-_NYC_TEXT = re.compile(r"(?i)new york|brooklyn|queens|bronx|staten island|\bnyc\b|\bny\s+1[01]\d{3}")
 
 
 def _guesses(cand):
@@ -276,10 +309,10 @@ def _guesses(cand):
         return []
     joined = "".join(words)
     stems = [joined] + ([joined[:-len(words[-1])]] if len(words) > 1 and words[-1] in
-                        ("bar", "club", "lounge", "theater", "theatre", "hall", "nyc", "brooklyn", "bk") else [])
+                        {"bar", "club", "lounge", "theater", "theatre", "hall"} | set(GUESS_SUFFIXES[1:]) else [])
     out = []
-    for tld in (".com", ".nyc"):
-        for suf in ("", "nyc", "bk", "brooklyn", "ny"):
+    for tld in GUESS_TLDS:
+        for suf in GUESS_SUFFIXES:
             for stem in stems:
                 if not (suf and stem.endswith(suf)):
                     out.append(f"https://{stem}{suf}{tld}/")
@@ -287,8 +320,8 @@ def _guesses(cand):
 
 
 def guess_website(cand, ua):
-    """A domain spelled from the name ('Sony Hall' -> sonyhall.com) whose home page names the venue
-    and an NYC place, and isn't parked."""
+    """A domain spelled from the name ('Club Passim' -> clubpassim.com) whose home page names the venue
+    and a local place, and isn't parked."""
     import scrapers
     need = [w for w in cand["key"].split() if w not in _SMALL and len(w) > 2] or cand["key"].split()
     for url in _guesses(cand):
@@ -308,7 +341,7 @@ def guess_website(cand, ua):
         low = re.sub(r"[^a-z0-9 ]+", " ", low.replace("'", "").replace("&#39;", "").replace("&#8217;", ""))
         if _PARKED.search(text[:20000]) or _skip_domain(_domain(r.url)):
             continue
-        if all(re.search(rf"\b{re.escape(w)}", low) for w in need) and _NYC_TEXT.search(text):
+        if all(re.search(rf"\b{re.escape(w)}", low) for w in need) and _REGION_TEXT.search(text):
             return f"https://{_domain(r.url)}/"
     return None
 
@@ -349,12 +382,15 @@ def ticketweb_venue_page(event_urls, ua):
 
 
 def dice_venues(ua, gap=1.0):
-    """{norm(name): (dice.fm/venue/<id>, name)} for every venue on Dice's NYC browse pages.
+    """{norm(name): (dice.fm/venue/<id>, name)} for every venue on the city's DICE browse pages.
     dice.fm/venue/<numeric id> serves the same page as the venue's slug URL."""
     import scrapers
-    pages = [scrapers.DICE_NYC_BASE + f for f in scrapers.DICE_NYC_FILTERS]
+    if not DICE_BROWSE_ATTR or not hasattr(scrapers, DICE_BROWSE_ATTR[0]):
+        return {}
+    base = getattr(scrapers, DICE_BROWSE_ATTR[0])
+    pages = [base + f for f in getattr(scrapers, DICE_BROWSE_ATTR[1], ("",))]
     try:
-        pages += [scrapers.DICE_NYC_BASE + f for f in scrapers._dice_genre_suffixes(ua)]
+        pages += [base + f for f in scrapers._dice_genre_suffixes(ua)]
     except Exception:
         pass
     out = {}
@@ -429,15 +465,16 @@ def outbound(texts):
     return [k for k, _ in c.most_common(3)]
 
 
-_STATE_ZIP = re.compile(r"\b(NY|NJ|CT|PA|New York|New Jersey|Connecticut)\.?,?\s+(\d{5})\b")
+_STATE_ZIP = re.compile(r"\b(NY|NJ|CT|PA|MA|NH|RI|VT|ME|New York|New Jersey|Connecticut|Massachusetts|"
+                        r"Rhode Island|New Hampshire)\.?,?\s+(\d{5})\b")
 
 
-def page_outside_nyc(text):
+def page_outside_region(text):
     """True when the addresses on a page are mostly outside the five boroughs."""
     hits = _STATE_ZIP.findall(text or "")
     if not hits:
         return False
-    out = sum(1 for st, z in hits if st not in ("NY", "New York") or not _NYC_ZIP.match(z))
+    out = sum(1 for st, z in hits if st not in HOME_STATES or not _REGION_ZIP.match(z))
     return out > len(hits) / 2
 
 
@@ -449,7 +486,7 @@ def platforms(resp):
     for m in dict.fromkeys(_DICE_VENUE.findall(t)):
         out.append(("dice_venue", m, {}))
     for org in dict.fromkeys(_EB_ORG.findall(t)):
-        out.append(("eventbrite_org", f"https://www.eventbrite.com/api/v3/organizers/{org}/events/", {}))
+        out.append(("eventbrite_org", EVENTBRITE_ORG_URL.format(id=org), {}))
     if "venuepilot" in t.lower() and re.search(r"accountIds\s*:\s*\[\s*\d+", t):
         out.append(("venuepilot", resp.url, {}))
     if re.search(r'\{\s*"events"\s*:\s*\{\s*"events"\s*:\s*\[', t):
@@ -509,23 +546,29 @@ def candidates(website, ua, seen_pages=None):
     out += [("squarespace", u, {}) for u in listing_pages]
     out += [("jsonld", u, {}) for u in listing_pages]
     out += [("html_cards", u, {}) for u in pages]  # only pages the site itself calls its calendar
+    engines = _engines()
     seen, uniq = set(), []
     for k, u, kw in out:
         ident = (k, u.rstrip("/"), tuple(sorted(kw.items())))
-        if ident not in seen:
+        if k in engines and ident not in seen:
             seen.add(ident)
             uniq.append((k, u, kw))
     return uniq
 
 
-VENUE_KWARG_ENGINES = ("squarespace", "jsonld", "html_cards", "elfsight")
-
-
 def _kwargs(key, cand, extra):
+    """Extra arguments for an engine: the venue name, under whatever name the engine calls it."""
+    import inspect
     kw = dict(extra)
-    if key in VENUE_KWARG_ENGINES:
-        kw["venue"] = cand["name"]
-    return kw
+    try:
+        params = inspect.signature(_engines()[key]).parameters
+    except (KeyError, TypeError, ValueError):
+        return kw
+    for name in ("venue", "default_venue"):
+        if name in params:
+            kw[name] = cand["name"]
+            break
+    return {k: v for k, v in kw.items() if k in params}
 
 
 def _upcoming(events, now=None):
@@ -574,15 +617,14 @@ def verify(found, cand):
             "with_price": sum(1 for e in found if e.get("price"))}
 
 
-def probe(cand, ua, now=None):
+def try_candidates(cands, cand, ua, now=None, tried=None):
+    """The first candidate whose events match the aggregators' listings: a hit dict, an
+    {"outside": True} dict, or None."""
     engines = _engines()
-    tried, pages = [], []
-    cands = list(cand.get("direct") or [])
-    if cand.get("website"):
-        cands += candidates(cand["website"], ua, pages)
-        if pages and page_outside_nyc(pages[0]):
-            return {"found": False, "outside": True, "tried": ["home page address is outside NYC"]}
+    tried = tried if tried is not None else []
     for key, url, extra in cands:
+        if key not in engines:
+            continue
         kw = _kwargs(key, cand, extra)
         try:
             found = _upcoming(engines[key](url, ua, **kw), now)
@@ -594,16 +636,146 @@ def probe(cand, ua, now=None):
             continue
         v = verify(found, cand)
         tried.append(f"{key} {url}: {len(found)} upcoming, {v['matched']} match")
-        where = collections.Counter(_address_outside_nyc(e.get("address")) for e in found)
+        where = collections.Counter(_address_outside_region(e.get("address")) for e in found)
         if where[True] > where[False]:
-            return {"found": False, "outside": True, "tried": tried + ["its events are outside NYC"]}
+            return {"found": False, "outside": True, "tried": tried + ["its events are outside the area"]}
         need = 2 if key == "html_cards" else 1
         if v["matched"] >= min(need, cand["events"]) and len(found) <= 400:
             found.sort(key=lambda e: e.get("date") or "")
             return {"found": True, "scraper": key, "url": url, "kwargs": kw, **v,
                     "sample": [{"name": e.get("name"), "date": e.get("date"), "price": e.get("price"),
                                 "url": e.get("url")} for e in found[:6]], "tried": tried}
-    return {"found": False, "tried": tried, "links_to": outbound(pages)}
+    return None
+
+
+def probe(cand, ua, now=None):
+    tried, pages = [], []
+    cands = list(cand.get("direct") or [])
+    if cand.get("website"):
+        cands += candidates(cand["website"], ua, pages)
+        if pages and page_outside_region(pages[0]):
+            return {"found": False, "outside": True, "tried": ["home page address is outside the area"]}
+    hit = try_candidates(cands, cand, ua, now, tried)
+    return hit or {"found": False, "tried": tried, "links_to": outbound(pages)}
+
+
+# --- 3b. render: sites whose calendar only appears after JavaScript runs ---------------------
+
+# Requests a page makes while it loads that point at a feed the regular scrape can read
+_FEED_REQUESTS = [
+    ("ical", re.compile(r"\.ics(?:\?|$)|[?&](?:ical|format=ical)=?1?|/ical/")),
+    ("tribe", re.compile(r"/wp-json/tribe/events/v1/events")),
+    ("eventbrite_org", re.compile(r"eventbrite\.com/api/v3/organizers/\d{6,14}")),
+]
+_ELFSIGHT_BOOT = re.compile(r"core\.service\.elfsight\.com/p/boot/.*?[?&]w=([0-9a-f-]{36})")
+_TW_EVENT = re.compile(r"https?://(?:www\.)?ticketweb\.com/event/[^\s\"'<>?#]+")
+_JSONLD_EVENT = re.compile(r'"@type"\s*:\s*"(?:\w*Event)"')
+
+
+def render_findings(page_url, html, requests_seen):
+    """What a rendered page reveals: [(engine, url, kwargs)] the regular scrape can read, TicketWeb
+    event links to resolve, and whether the events exist only in the rendered page."""
+    found = platforms(SimpleNamespace(text=html, url=page_url))
+    for u in requests_seen:
+        for key, rx in _FEED_REQUESTS:
+            if rx.search(u):
+                if key == "tribe":
+                    u = u.split("/wp-json/")[0] + "/wp-json/tribe/events/v1/events"
+                elif key == "eventbrite_org":
+                    u = EVENTBRITE_ORG_URL.format(id=re.search(r"organizers/(\d+)", u).group(1))
+                found.append((key, u, {}))
+        m = _ELFSIGHT_BOOT.search(u)
+        if m:
+            found.append(("elfsight", page_url.split("#")[0], {"widget_id": m.group(1)}))
+    seen, uniq = set(), []
+    for k, u, kw in found:
+        ident = (k, u.rstrip("/"), tuple(sorted(kw.items())))
+        if ident not in seen:
+            seen.add(ident)
+            uniq.append((k, u, kw))
+    return {"candidates": uniq, "ticketweb_events": list(dict.fromkeys(_TW_EVENT.findall(html)))[:3],
+            "jsonld_events": len(_JSONLD_EVENT.findall(html)), "links_to": outbound([html])}
+
+
+_TRACKING = re.compile(r"(?i)analytics|pixel|collect|ingest|eventbus|telemetry|beacon|track|_serverless|cee=no|"
+                       r"private-events|/formperma/|//capig\.")
+_FEED_PATH = re.compile(r"(?i)/(?:api/[^?]*)?(?:events?|calendar(?:-events)?|shows|schedule|performances|lineup)(?:/|\.json|$)")
+
+
+def _looks_like_event_api(url, content_type, page_url):
+    """A JSON response from the venue's own domain that is probably its event list
+    (backend.honeys.nyc/api/events/), not a tracker or another company's API."""
+    return ("json" in content_type and _base_domain(_domain(url)) == _base_domain(_domain(page_url))
+            and not _TRACKING.search(url) and bool(_FEED_PATH.search(urlparse(url).path)))
+
+
+class Renderer:
+    """One headless Chromium for the whole run; images, fonts and media are never loaded."""
+
+    def __init__(self, ua, timeout_ms=15000):
+        from playwright.sync_api import sync_playwright
+        self._pw = sync_playwright().start()
+        self._browser = self._pw.chromium.launch(headless=True)
+        self._ctx = self._browser.new_context(user_agent=ua, java_script_enabled=True)
+        self._ctx.route("**/*", lambda route: route.abort()
+                        if route.request.resource_type in ("image", "font", "media") else route.continue_())
+        self.timeout_ms = timeout_ms
+
+    def render(self, url):
+        """(final_url, html, [request urls], [JSON event-feed urls]) or None."""
+        page = self._ctx.new_page()
+        reqs, feeds = [], []
+        page.on("request", lambda r: reqs.append(r.url))
+        page.on("response", lambda r: feeds.append(r.url)
+                if any(_looks_like_event_api(r.url, r.headers.get("content-type", ""), p) for p in {url, page.url})
+                else None)
+        try:
+            page.goto(url, wait_until="domcontentloaded", timeout=self.timeout_ms)
+            try:
+                page.wait_for_load_state("networkidle", timeout=8000)
+            except Exception:
+                pass  # chat widgets and trackers keep some pages busy forever
+            return page.url, page.content(), reqs, list(dict.fromkeys(feeds))
+        except Exception:
+            return None
+        finally:
+            page.close()
+
+    def close(self):
+        self._ctx.close()
+        self._browser.close()
+        self._pw.stop()
+
+
+def render_probe(cand, renderer, ua, now=None):
+    """Render the venue's home page and the calendar pages it links to; try whatever they reveal."""
+    root = _site_root(cand["website"])
+    pages = [cand["website"]]
+    pages += [p for p in (_page_calendar_links(cand["website"], ua)[0] or [f"{root}/events"])][:2]
+    tried, needs_browser, links_to, cands, tw_events, event_apis = [], 0, [], [], [], []
+    for url in dict.fromkeys(pages):
+        got = renderer.render(url)
+        if not got:
+            tried.append(f"render {url}: failed")
+            continue
+        final, html, reqs, feeds = got
+        f = render_findings(final, html, reqs)
+        event_apis += feeds
+        tried.append(f"render {url}: {len(f['candidates'])} feeds/widgets, {f['jsonld_events']} JSON-LD events")
+        cands += f["candidates"]
+        tw_events += f["ticketweb_events"]
+        needs_browser = max(needs_browser, f["jsonld_events"])
+        links_to += f["links_to"]
+    if tw_events:
+        page = ticketweb_venue_page(tw_events, ua)
+        if page:
+            cands.insert(0, ("ticketweb_venue", page, {}))
+    hit = try_candidates(cands, cand, ua, now, tried)
+    if hit:
+        hit["found_by"] = "rendering"
+        return hit
+    return {"found": False, "tried": tried, "needs_browser": needs_browser,
+            "links_to": list(dict.fromkeys(links_to))[:3], "event_api": list(dict.fromkeys(event_apis))[:2]}
 
 
 # --- output ----------------------------------------------------------------------------------
@@ -629,19 +801,32 @@ def add_pending(results, path=DISCOVERED_FILE, today=None):
         site = c.get("website") or p["url"]
         if not p.get("found") or p["url"] in known or (c.get("website") and _domain(site) in known) or p.get("outside"):
             continue
-        d["pending"].append({
+        kw = p.get("kwargs") or {}
+        row = {
             "name": f"{c['name']} (own calendar)", "venue": c["name"], "url": p["url"], "scraper": p["scraper"],
-            "kwargs": p.get("kwargs") or {},
+            "kwargs": kw,
             "default_category": None, "from_website": c.get("website"), "website_from": c.get("website_how"),
             "added": (today or datetime.now(timezone.utc).date()).isoformat(),
             "check": f"{p['own_events']} upcoming, {p['matched']} match aggregator listings, "
                      f"{p['extra']} not on aggregators, {p['with_description']} with descriptions, "
-                     f"{p['with_price']} with prices"})
+                     f"{p['with_price']} with prices"}
+        if not {"venue", "default_venue"} & set(kw):
+            row["venue_name"] = c["name"]  # the scrape loop stamps it on each event
+        d["pending"].append(row)
         added += 1
     with open(path, "w", encoding="utf-8") as f:
         json.dump(d, f, indent=2, ensure_ascii=False)
         f.write("\n")
     return added
+
+
+def _tickets_via(p):
+    via = list(p.get("links_to") or [])
+    for u in p.get("event_api") or []:
+        via.append(f"its own JSON feed {u}")
+    if p.get("needs_browser"):
+        via.append(f"needs a browser ({p['needs_browser']} events once rendered)")
+    return ", ".join(via) or "-"
 
 
 def report(results, ranked_total):
@@ -655,17 +840,18 @@ def report(results, ranked_total):
              f"- **{len(manual)}** have a website but need a hand-written scraper",
              f"- **{len(nosite)}** have no website we could find", "",
              "## Readable calendars", "",
-             "| # | Venue | Shows (60d) | Engine | Matches | Not on aggregators | Descriptions | Prices | URL |",
+             "| # | Venue | Shows (60d) | Reader | Matches | Not on aggregators | Descriptions | Prices | URL |",
              "|---|---|---|---|---|---|---|---|---|"]
     for c in hits:
         p = c["probe"]
-        lines.append(f"| {c['rank']} | {c['name']} | {c['shows']} | {p['scraper']} | {p['matched']}/{p['own_events']} "
+        lines.append(f"| {c['rank']} | {c['name']} | {c['shows']} | {p['scraper']}{' (found by rendering)' if p.get('found_by') else ''} | {p['matched']}/{p['own_events']} "
                      f"| {p['extra']} | {p['with_description']} | {p['with_price']} | {p['url']} |")
     lines += ["", "## Needs a hand-written scraper (busiest first)", "",
               "| # | Venue | Shows (60d) | Listed by | Website | Tickets via | Found via |", "|---|---|---|---|---|---|---|"]
+    # 'needs a browser': the rendered page shows events as structured data, but nothing a plain fetch can read
     for c in manual:
         lines.append(f"| {c['rank']} | {c['name']} | {c['shows']} | {', '.join(c['aggregators'][:3])} "
-                     f"| {c['website']} | {', '.join(c['probe'].get('links_to') or []) or '-'} | {c['website_how']} |")
+                     f"| {c['website']} | {_tickets_via(c['probe'])} | {c['website_how']} |")
     lines += ["", "## No website found", "",
               "| # | Venue | Shows (60d) | Listed by |", "|---|---|---|---|"]
     for c in nosite:
@@ -680,6 +866,8 @@ def main(argv=None):
     ap.add_argument("--rank-only", action="store_true")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--workers", type=int, default=12)
+    ap.add_argument("--render", type=int, default=0, metavar="N",
+                    help="render the N busiest sites no reader could handle in headless Chromium (0 = off; needs playwright)")
     ap.add_argument("--report", default=os.path.join(ROOT, ".cache", "venue_discovery.md"))
     ap.add_argument("--json-out", default=os.path.join(ROOT, ".cache", "venue_discovery.json"))
     args = ap.parse_args(argv)
@@ -751,6 +939,31 @@ def main(argv=None):
             if c["probe"]["found"]:
                 print(f"  [{n}/{len(todo)}] #{c['rank']} {c['name']}: {c['probe']['scraper']} "
                       f"{c['probe']['matched']}/{c['probe']['own_events']} match", flush=True)
+
+    if args.render:
+        failed = sorted((c for c in todo if c.get("website") and not c["probe"].get("found")
+                         and not c["probe"].get("outside")), key=lambda c: c["rank"])[:args.render]
+        try:
+            renderer = Renderer(scrapers.UA_CHROME)
+        except Exception as ex:
+            print(f"Skipping the render step ({type(ex).__name__}: {ex}); pip install playwright && "
+                  f"python -m playwright install chromium", flush=True)
+            failed = []
+        if failed:
+            print(f"Rendering {len(failed)} sites in headless Chromium...", flush=True)
+        for n, c in enumerate(failed, 1):
+            try:
+                r = render_probe(c, renderer, scrapers.UA_CHROME)
+            except Exception as ex:
+                r = {"found": False, "tried": [f"render error: {type(ex).__name__}"]}
+            r["tried"] = c["probe"].get("tried", []) + r.get("tried", [])
+            r["links_to"] = r.get("links_to") or c["probe"].get("links_to")
+            c["probe"] = r
+            if r.get("found"):
+                print(f"  [{n}/{len(failed)}] #{c['rank']} {c['name']}: {r['scraper']} "
+                      f"{r['matched']}/{r['own_events']} match (after rendering)", flush=True)
+        if failed:
+            renderer.close()
 
     os.makedirs(os.path.dirname(args.report), exist_ok=True)
     with open(args.report, "w", encoding="utf-8") as f:
