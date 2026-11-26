@@ -13239,6 +13239,61 @@ def scrape_holiday_display(url, ua, name, venue, address, start, end, descriptio
     return [event]
 
 
+def scrape_knickerbocker_jazz(url, ua, default_category="music"):
+    """Scrape Knickerbocker Bar & Grill's dated weekend jazz schedule (/music)."""
+    events = []
+    try:
+        resp = requests.get(url, headers={"User-Agent": ua}, timeout=15)
+        resp.raise_for_status()
+    except Exception as e:
+        print(f"Knickerbocker fetch error: {e}")
+        return events
+    soup = BeautifulSoup(resp.text, "html.parser")
+    lines = [l.strip().strip("\u200b").strip() for l in soup.get_text("\n").splitlines()]
+    lines = [l for l in lines if l]
+    now = datetime.now(EASTERN)
+    months = {"january": 1, "february": 2, "march": 3, "april": 4, "may": 5, "june": 6,
+              "july": 7, "august": 8, "september": 9, "october": 10, "november": 11, "december": 12}
+    day_re = re.compile(r"^(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday),\s+([A-Za-z]+)\s+(\d{1,2})$", re.I)
+    i = 0
+    while i < len(lines):
+        m = day_re.match(lines[i])
+        if m and m.group(1).lower() in months:
+            mon = months[m.group(1).lower()]
+            day = int(m.group(2))
+            yr = now.year + (1 if mon < now.month - 1 else 0)
+            musicians = []
+            j = i + 1
+            while j < len(lines) and j < i + 5 and not day_re.match(lines[j]) and lines[j].upper() != "LOCATION":
+                if ":" in lines[j] and any(k in lines[j].lower() for k in ("piano", "bass", "guitar", "sax", "trumpet", "drums", "vocal")):
+                    musicians.append(lines[j])
+                j += 1
+            if musicians:
+                try:
+                    dt = datetime(yr, mon, day, 21, 0, tzinfo=EASTERN)
+                except ValueError:
+                    i = j
+                    continue
+                if dt.date() >= now.date():
+                    short_names = [x.split(":", 1)[1].strip() for x in musicians if ":" in x]
+                    title = "Weekend Jazz: " + " & ".join(short_names)
+                    events.append({
+                        "name": title,
+                        "date": dt.isoformat(),
+                        "venue": "Knickerbocker Bar & Grill",
+                        "address": "33 University Place, New York, NY 10003",
+                        "url": url,
+                        "price": "$3.50",
+                        "category": default_category,
+                        "description": " · ".join(musicians) + " (9PM–11PM, $3.50 music charge)",
+                        "source": "Knickerbocker Bar & Grill",
+                    })
+            i = j
+        else:
+            i += 1
+    return events
+
+
 _ALL_VENUES = [
     # Megasites & Aggregators
     {"name": "DoNYC Citywide", "url": "https://donyc.com/events", "ua": UA_CHROME, "scraper": scrape_donyc_calendar, "default_category": None},
@@ -13396,6 +13451,7 @@ _ALL_VENUES = [
     {"name": "Dance/NYC Community Calendar", "url": "https://www.dance.nyc/for-audiences/community-calendar/", "ua": UA_CHROME, "scraper": scrape_dance_nyc, "default_category": "dance"},
     {"name": "IFPA Pinball Tournaments (NYC)", "url": "https://www.ifpapinball.com/calendar/search.php?type=near&latitude=40.7128&longitude=-74.0060&distance=15&distance_type=m", "ua": UA_CHROME, "scraper": scrape_ifpa_nearby, "default_category": "gaming"},
     {"name": "Posh NYC", "url": "https://posh.vip/", "ua": UA_CHROME, "scraper": scrape_posh_snapshot, "default_category": "party"},
+    {"name": "Knickerbocker Bar & Grill (own calendar)", "url": "https://www.knickerbockerbarandgrill.com/music", "ua": UA_CHROME, "scraper": scrape_knickerbocker_jazz, "default_category": "music"},
     {"name": "New York Transit Museum", "url": "https://www.nytransitmuseum.org/wp-json/tribe/events/v1/events?per_page=50", "ua": UA_CHROME, "scraper": scrape_tribe_events_api, "default_category": "family"},
     {"name": "Scandinavia House", "url": "https://www.scandinaviahouse.org/wp-json/tribe/events/v1/events?per_page=50", "ua": UA_CHROME, "scraper": scrape_tribe_events_api, "default_category": "art"},
     {"name": "Ukrainian Institute of America", "url": "https://ukrainianinstitute.org/wp-json/tribe/events/v1/events?per_page=50", "ua": UA_CHROME, "scraper": scrape_tribe_events_api, "default_category": "art"},
