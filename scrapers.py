@@ -13193,6 +13193,79 @@ def scrape_bbg_lightscape(url, ua):
     return [event]
 
 
+def scrape_garysguide(url, ua, default_category="tech"):
+    """Scrape upcoming NYC tech, AI, and startup events from Gary's Guide (garysguide.com/events)."""
+    events = []
+    try:
+        resp = requests.get(url, headers={"User-Agent": ua}, timeout=15); resp.raise_for_status(); html = resp.text
+    except Exception as e:
+        print(f"Gary's Guide fetch error: {e}")
+        return events
+    soup = BeautifulSoup(html, "html.parser")
+    now = datetime.now(EASTERN)
+    seen = set()
+    date_re = re.compile(r"^(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+(\d{1,2})$", re.I)
+    time_re = re.compile(r"^(\d{1,2}:\d{2}\s*[ap]m)$", re.I)
+    months = {"jan": 1, "feb": 2, "mar": 3, "apr": 4, "may": 5, "jun": 6,
+              "jul": 7, "aug": 8, "sep": 9, "oct": 10, "nov": 11, "dec": 12}
+    for a in soup.find_all("a", href=re.compile(r"/events/[a-z0-9]+/")):
+        href = (a.get("href") or "").strip()
+        if href.startswith("/"):
+            href = "https://www.garysguide.com" + href
+        title = a.get_text(" ", strip=True)
+        if not title or href in seen:
+            continue
+        inner_tbl = a.find_parent("table")
+        outer_tr = inner_tbl.find_parent("tr") if inner_tbl else None
+        if not outer_tr:
+            continue
+        parts = [p.strip() for p in outer_tr.get_text(" | ", strip=True).split(" | ") if p.strip()]
+        dm = next((date_re.match(p) for p in parts[:3] if date_re.match(p)), None)
+        if not dm:
+            continue
+        mon = months[dm.group(1).lower()]
+        day = int(dm.group(2))
+        yr = now.year + (1 if mon < now.month - 1 else 0)
+        tm = next((time_re.match(p) for p in parts[:4] if time_re.match(p)), None)
+        try:
+            if tm:
+                dt = datetime.strptime(f"{yr}-{mon:02d}-{day:02d} {tm.group(1).lower()}", "%Y-%m-%d %I:%M%p").replace(tzinfo=EASTERN)
+            else:
+                dt = datetime(yr, mon, day, 18, 0, tzinfo=EASTERN)
+        except ValueError:
+            continue
+        if dt.date() < now.date() or (dt.date() - now.date()).days > 90:
+            continue
+        price = next((p for p in parts[:5] if p.lower() == "free" or p.startswith("$")), "")
+        # Extract venue & speaker note from after the title
+        try:
+            t_idx = parts.index(title)
+            tail = parts[t_idx + 1:]
+        except ValueError:
+            tail = []
+        venue_raw = tail[0] if tail else ""
+        addr_raw = tail[1].lstrip(", ").strip() if len(tail) > 1 else ""
+        if venue_raw.lower() in ("venue", "tba", "to be announced", ""):
+            venue_name = addr_raw if addr_raw and "announced" not in addr_raw.lower() else "NYC (TBA)"
+        elif addr_raw and "announced" not in addr_raw.lower():
+            venue_name = f"{venue_raw} ({addr_raw})"
+        else:
+            venue_name = venue_raw
+        desc = " ".join(tail[2:])[:240] if len(tail) > 2 else ""
+        seen.add(href)
+        events.append({
+            "name": title,
+            "date": dt.isoformat(),
+            "venue": venue_name,
+            "url": href,
+            "price": price,
+            "category": default_category,
+            "description": desc,
+            "source": "Gary's Guide",
+        })
+    return events
+
+
 _ALL_VENUES = [
     # Megasites & Aggregators
     {"name": "DoNYC Citywide", "url": "https://donyc.com/events", "ua": UA_CHROME, "scraper": scrape_donyc_calendar, "default_category": None},
@@ -13505,7 +13578,10 @@ _ALL_VENUES = [
     {"name": "Meetup: NYC Board Game Nights", "url": "https://www.meetup.com/find/?keywords=board%20games&location=us--ny--New%20York&source=EVENTS", "ua": UA_CHROME, "scraper": scrape_meetup, "default_category": "gaming"},
     {"name": "Meetup: Tabletop & RPG Games", "url": "https://www.meetup.com/find/?keywords=tabletop%20games&location=us--ny--New%20York&source=EVENTS", "ua": UA_CHROME, "scraper": scrape_meetup, "default_category": "gaming"},
     {"name": "Meetup: NYC Bar Trivia Nights", "url": "https://www.meetup.com/find/?keywords=trivia&location=us--ny--New%20York&source=EVENTS", "ua": UA_CHROME, "scraper": scrape_meetup, "default_category": "gaming"},
-    {"name": "Meetup: NYC Tech, AI & Developer Meetups", "url": "https://www.meetup.com/find/?keywords=tech&location=us--ny--New%20York&source=EVENTS", "ua": UA_CHROME, "scraper": scrape_meetup, "default_category": "community"},
+    {"name": "Meetup: NYC Tech, AI & Developer Meetups", "url": "https://www.meetup.com/find/?keywords=tech&location=us--ny--New%20York&source=EVENTS", "ua": UA_CHROME, "scraper": scrape_meetup, "default_category": "tech"},
+    {"name": "Gary's Guide (NYC Tech)", "url": "https://www.garysguide.com/events", "ua": UA_CHROME, "scraper": scrape_garysguide, "default_category": "tech"},
+    {"name": "Meetup: NYC AI & Machine Learning", "url": "https://www.meetup.com/find/?keywords=artificial%20intelligence&location=us--ny--New%20York&source=EVENTS", "ua": UA_CHROME, "scraper": scrape_meetup, "default_category": "tech"},
+    {"name": "Meetup: NYC Startups & Hackathons", "url": "https://www.meetup.com/find/?keywords=startup%20hackathon&location=us--ny--New%20York&source=EVENTS", "ua": UA_CHROME, "scraper": scrape_meetup, "default_category": "tech"},
     {"name": "Luma NYC", "url": "https://lu.ma/nyc", "ua": UA_CHROME, "scraper": scrape_luma, "default_category": "community"},
     {"name": "Luma Calendars", "url": "https://lu.ma/discover", "ua": UA_CHROME, "scraper": scrape_luma_calendars, "default_category": "community"},
     {"name": "Meetup: NYC Language Exchange & Polyglot Socials", "url": "https://www.meetup.com/find/?keywords=language%20exchange&location=us--ny--New%20York&source=EVENTS", "ua": UA_CHROME, "scraper": scrape_meetup, "default_category": "community"},

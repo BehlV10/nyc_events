@@ -27,6 +27,7 @@ import hub_theme
 import kids_hub
 import markets_hub
 import newsletter
+import tech_hub
 from newsletter import newsletter_signup_html
 from scrapers import EASTERN, category_bucket
 
@@ -298,6 +299,12 @@ HUBS = {
         "limit": comedy_hub.CARD_LIMIT,
         "subtitle": "Stand-up, improv, and open mics at the Comedy Cellar, The Stand, Caveat, The Bell House, and more.",
         "badge": "COMEDY", "query": "#cat=Arts+%26+culture",
+    },
+    "tech": {
+        "title": "NYC Tech, AI & Startup Events", "cats": {"tech"}, "style": "tech",
+        "limit": tech_hub.CARD_LIMIT,
+        "subtitle": "AI meetups, startup founder mixers, hackathons, demos, and tech conferences across New York City.",
+        "badge": "TECH & AI", "query": "#cat=Tech+%26+Startups",
     },
     "theater-nyc": {
         "title": "Broadway, Off-Broadway & Theater in NYC", "bucket": "Theater",
@@ -898,6 +905,10 @@ def render_hub_page(slug, dated, site_url=None, max_events=120):
         hero, filters, body = comedy_hub.render_body(events, city_of, _is_event_free, hub["query"], hub["title"], hub["subtitle"], CITY_LABELS)
         extra_head, extra_css, foot_js = comedy_hub.COMEDY_HEAD, comedy_hub.COMEDY_CSS, comedy_hub.COMEDY_JS
         body_tag = '<body class="comedy-hub">'
+    elif hub.get("style") == "tech":
+        hero, filters, body = tech_hub.render_body(events, city_of, _is_event_free, hub["query"], hub["title"], hub["subtitle"], CITY_LABELS)
+        extra_head, extra_css, foot_js = tech_hub.TECH_HEAD, tech_hub.TECH_CSS, tech_hub.TECH_JS
+        body_tag = '<body class="tech-hub">'
     elif hub.get("style") == "film":
         hero, filters, body = film_hub.render_body(events, city_of, hub["query"], hub["title"], hub["subtitle"], CITY_LABELS)
         extra_head, extra_css, foot_js = film_hub.FILM_FONTS, film_hub.FILM_CSS, film_hub.FILM_JS
