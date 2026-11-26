@@ -365,9 +365,6 @@ _KIDS_CSS = """
     grid-template-columns: minmax(0, 1fr);
     gap: 12px;
   }
-  @media (min-width: 640px) {
-    .kid-city-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  }
   .kids-hub .hub-card {
     background: var(--card);
     display: flex;
@@ -572,7 +569,7 @@ def render_body(events, city_of, is_free, query, title, subtitle, city_labels):
     <div class="kid-card-main">
       <div class="hub-card-head"><time class="hub-date">{when}</time><div class="hub-badges">{badge}</div></div>
       <h3 class="hub-title"><a href="{escape(e.get('url') or '../')}" target="_blank" rel="noopener">{escape(e.get('name') or 'Event')}</a></h3>
-      <div class="hub-meta"><a class="hub-venue hub-venue-link" href="{gmaps_url}" target="_blank" rel="noopener" title="Open {escape(raw_venue)} in Google Maps">📍 {escape(raw_venue)}</a></div>
+      <div class="hub-meta">{(f'<a class="hub-venue hub-venue-link" href="../venues/{e["_venue_slug"]}/" title="Upcoming events at {escape(raw_venue)}">📍 {escape(raw_venue)}</a>' if e.get("_venue_slug") else f'<a class="hub-venue hub-venue-link" href="{gmaps_url}" target="_blank" rel="noopener" title="Open {escape(raw_venue)} in Google Maps">📍 {escape(raw_venue)}</a>')}</div>
       {desc_html}
       <div class="kid-ages">{pills_html}</div>
     </div>

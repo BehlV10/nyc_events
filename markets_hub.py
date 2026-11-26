@@ -474,7 +474,7 @@ def _render_market_card(e, day_attr, city_of=None, is_free=None, city_labels=Non
         <span class="mk-dist-badge" hidden></span>
       </div>
     </div>
-    <div class="hub-meta"><a class="hub-venue hub-venue-link" href="{gmaps_url}" target="_blank" rel="noopener" title="Open {venue} in Google Maps">📍 {venue}</a> <span class="hub-city">({place})</span></div>
+    <div class="hub-meta">{(f'<a class="hub-venue hub-venue-link" href="../venues/{e["_venue_slug"]}/" title="Upcoming events at {venue}">📍 {venue}</a>' if e.get("_venue_slug") else f'<a class="hub-venue hub-venue-link" href="{gmaps_url}" target="_blank" rel="noopener" title="Open {venue} in Google Maps">📍 {venue}</a>')} <span class="hub-city">({place})</span></div>
     {desc_html}
   </div>
 </article>"""

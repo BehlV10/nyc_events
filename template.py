@@ -2988,6 +2988,12 @@ def render_page(results, split_deferred=False, context_out=None):
     # Regular movie showtimes are for /film/ only; the main calendar, feeds and other guides skip them.
     dated = [(d, kept) for d, evs in dated_all if (kept := [e for e in evs if not e.get("film_only")])]
     tba = [e for e in tba if not e.get("film_only")]
+    try:  # tags each event that is on a venue page with e["_venue_slug"], before any card is drawn
+        import venue_pages
+        venue_index = venue_pages.venue_index(dated_all)
+    except Exception as exc:  # noqa: BLE001 - venue links are extra; never block the page
+        print(f"Warning: venue index failed: {exc}")
+        venue_index = None
     recurring_keys = compute_recurring(dated)
     total = sum(len(v) for _, v in dated) + len(tba)
     seasonal_key, seasonal_icon, seasonal_label = get_seasonal_theme(datetime.now(EASTERN))
@@ -3003,7 +3009,8 @@ def render_page(results, split_deferred=False, context_out=None):
     seo_directory_html = seo.build_seo_directory_html()
     newsletter_html = newsletter_signup_html()
     if isinstance(context_out, dict):
-        context_out.update({"dated": dated, "dated_all": dated_all, "total": total, "n_sources": len(venue_list), "site_url": site_url})
+        context_out.update({"dated": dated, "dated_all": dated_all, "total": total, "n_sources": len(venue_list), "site_url": site_url,
+                            "venue_index": venue_index})
     failed = [r for r in venue_list if r.get("error")]
     all_venue_names = sorted(list({r["venue"] for r in venue_list if r.get("venue")}))
 
@@ -3104,7 +3111,10 @@ def render_page(results, split_deferred=False, context_out=None):
 
         community_badge = ' <span class="badge-community" title="Community submitted event">👤 Community</span>' if e.get("_is_community") else ""
 
-        if venue:
+        if venue and e.get("_venue_slug"):
+            venue_html = (f'<a class="venue-link" href="venues/{e["_venue_slug"]}/" title="Upcoming events at {escape(venue)}">'
+                          f'{escape(venue)}</a>{geo_btn}{community_badge}{subarea_tag}')
+        elif venue:
             maps_url = _maps_link(venue, city)
             venue_html = f'<a class="venue-link" href="{escape(maps_url)}" target="_blank" rel="noopener">{escape(venue)}</a>{geo_btn}{community_badge}{subarea_tag}'
         else:

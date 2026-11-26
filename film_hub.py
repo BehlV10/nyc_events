@@ -253,7 +253,7 @@ FILM_CSS = """
   .film-th-opt input { accent-color:var(--film-gold); }
   .film-day { display:none; } .film-day.active { display:block; }
   .film-day-title { font-size:18px; margin:6px 0 12px; color:var(--muted); font-weight:600; }
-  .film-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(320px, 1fr)); gap:12px; }
+  .film-grid { display:flex; flex-direction:column; gap:12px; }
   .film-card { background:var(--card); border:1px solid #232838; border-radius:12px; padding:12px 14px; }
   .film-card.film-special { border-color:#5a4521; box-shadow: inset 3px 0 0 var(--film-gold); }
   .film-head { display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 8px; }

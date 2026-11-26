@@ -671,15 +671,18 @@ _HUB_CSS = """
   .cta { display:inline-block; background:var(--accent); color:#0c0e14; padding:10px 20px; border-radius:999px;
          font-weight:700; font-size:14px; text-decoration:none; }
   h2.day { font-size:13px; text-transform:uppercase; letter-spacing:.08em; color:var(--accent); margin:26px 0 10px; }
-  .grid { display:grid; grid-template-columns:minmax(0,1fr); gap:10px; }
-  @media (min-width:640px) { .grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
-  .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:12px 14px; min-width:0; }
+  .grid { display:flex; flex-direction:column; gap:8px; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:10px 14px; min-width:0;
+          display:grid; grid-template-columns:78px minmax(0,1fr); column-gap:12px; align-items:start; }
+  .card > .meta { grid-row:1 / span 3; flex-direction:column; justify-content:flex-start; align-items:flex-start; gap:6px; padding-top:2px; }
+  .card > :not(.meta) { grid-column:2; }
+  @media (max-width:520px) { .card { grid-template-columns:64px minmax(0,1fr); column-gap:10px; } }
   .card:hover { background:var(--card-hover); }
   .meta { display:flex; justify-content:space-between; gap:8px; font-size:12px; color:var(--muted); }
   .badge { font-size:11px; padding:1px 8px; border-radius:999px; font-weight:600; white-space:nowrap; }
   .free { background:rgba(74,222,128,.16); color:var(--green); border:1.5px solid var(--green); }
   .price { background:rgba(255,255,255,.08); }
-  .card h3 { font-size:15px; margin:6px 0 4px; line-height:1.35; overflow-wrap:anywhere; }
+  .card h3 { font-size:15px; margin:0 0 3px; line-height:1.35; overflow-wrap:anywhere; }
   .card h3 a { color:var(--fg); text-decoration:none; }
   .card h3 a:hover { color:var(--accent); text-decoration:underline; }
   .venue { font-size:12.5px; color:var(--muted); overflow-wrap:anywhere; }
@@ -826,10 +829,10 @@ def subscribe_links_html(path, site_url, label="this page"):
             f'<a href="feed.xml">RSS</a>')
 
 
-def render_hub_page(slug, dated, site_url=None, max_events=120, info_out=None, venue_links=None):
+def render_hub_page(slug, dated, site_url=None, max_events=120, info_out=None):
     """A hub's landing page. info_out, when given, is filled with {"thin": bool, "feed_events": list or
-    None} for write_seo_files. venue_links maps venue_pages.venue_slug() keys to their page slugs, so
-    venues that have a page of their own are linked from the cards."""
+    None} for write_seo_files. Venue names link to their venue page when venue_pages.venue_index has
+    tagged the event (write_seo_files runs it first)."""
     import venue_pages
     from template import CITY_LABELS, _event_city, _is_event_free
     from venues_geo import resolve_event_geo
@@ -908,9 +911,9 @@ def render_hub_page(slug, dated, site_url=None, max_events=120, info_out=None, v
             geo = resolve_event_geo(e)
             city = _event_city(e.get("venue"), e.get("_source_venue"), geo=geo, event=e)
             where = escape(e.get("venue") or e.get("_source_venue") or "")
-            vslug = venue_links.get(venue_pages.venue_key(e)) if venue_links else None
-            if vslug:
-                where = f'<a href="../venues/{vslug}/">{where}</a>'
+            vhref = venue_pages.venue_href(e)
+            if vhref:
+                where = f'<a href="{vhref}">{where}</a>'
             if city not in ("other", "citywide"):
                 where = f"{where} · {escape(CITY_LABELS.get(city, ''))}"
             if _is_event_free(e):
@@ -1168,16 +1171,16 @@ def render_redirect_page(new_slug, site_url=None):
             f'</head><body><a href="../{new_slug}/">This page moved here.</a></body></html>\n')
 
 
-def write_seo_files(base_dir, dated, total_events, n_sources, site_url=None):
+def write_seo_files(base_dir, dated, total_events, n_sources, site_url=None, venues=None):
     """Write hub pages, sitemap.xml, robots.txt, and llms.txt into base_dir."""
     import venue_pages
     from export_feeds import write_page_feeds
 
     site_url = site_url or get_site_url()
-    written, thin, venue_sitemap, venue_links = [], set(), [], {}
+    written, thin, venue_sitemap = [], set(), []
     try:
-        venues = venue_pages.venue_index(dated)
-        venue_links = {key: v["slug"] for key, v in venues.items()}
+        if venues is None:  # render_page usually built it already (context_out["venue_index"])
+            venues = venue_pages.venue_index(dated)
         vw, venue_sitemap = venue_pages.write_venue_pages(base_dir, venues, site_url)
         written.extend(vw)
     except Exception as e:  # noqa: BLE001 - venue pages are extra; never block the hubs
@@ -1187,7 +1190,7 @@ def write_seo_files(base_dir, dated, total_events, n_sources, site_url=None):
         path = os.path.join(base_dir, slug, "index.html")
         info = {}
         with open(path, "w", encoding="utf-8") as f:
-            f.write(render_hub_page(slug, dated, site_url, info_out=info, venue_links=venue_links))
+            f.write(render_hub_page(slug, dated, site_url, info_out=info))
         written.append(path)
         if info.get("thin"):
             thin.add(slug)

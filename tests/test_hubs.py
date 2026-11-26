@@ -152,7 +152,7 @@ class DjHub(unittest.TestCase):
     def test_uses_the_neon_design_with_filters(self):
         self.assertIn('<body class="edm-hub">', self.html)
         self.assertIn('class="edm-filters"', self.html)
-        self.assertIn('https://www.google.com/maps/search/?api=1&amp;query=', self.html)
+        self.assertIn('class="edm-venue-link" href="../venues/nowadays/"', self.html)  # pinned clubs link their venue page
         self.assertNotIn("BOSTON", self.html.upper().replace("BOSTON_EVENTS", ""))
 
     def test_vibes_include_nyc_club_styles(self):

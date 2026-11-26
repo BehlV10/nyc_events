@@ -398,11 +398,6 @@ _EDM_CSS = """
     grid-template-columns: minmax(0, 1fr);
     gap: 14px;
   }
-  @media (min-width: 640px) {
-    .edm-city-cards {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
   .hub-card.edm-card {
     background: #0d1020;
     border: 1px solid rgba(255, 255, 255, 0.08);
@@ -715,7 +710,7 @@ def render_body(events, city_of, is_free, query, title, subtitle, city_labels):
       <div class="hub-badges">{badge}</div>
     </div>
     <h3 class="edm-card-title"><a href="{url}" target="_blank" rel="noopener">{escape(e.get('name') or 'Event')}</a></h3>
-    <div class="edm-card-venue"><a class="edm-venue-link" href="{gmaps_url}" target="_blank" rel="noopener" title="Open {escape(raw_venue)} in Google Maps">📍 {escape(raw_venue)}</a></div>
+    <div class="edm-card-venue">{(f'<a class="edm-venue-link" href="../venues/{e["_venue_slug"]}/" title="Upcoming events at {escape(raw_venue)}">📍 {escape(raw_venue)}</a>' if e.get("_venue_slug") else f'<a class="edm-venue-link" href="{gmaps_url}" target="_blank" rel="noopener" title="Open {escape(raw_venue)} in Google Maps">📍 {escape(raw_venue)}</a>')}</div>
     {desc_html}
     <div class="edm-card-footer">
       <time class="hub-date">{when}</time>
