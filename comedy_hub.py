@@ -1,38 +1,53 @@
 """The /comedy/ hub: ComedyRadar-inspired live comedy guide for New York City.
 
-Features:
-- Dark comedy-club brick-wall hero with a horizontal Featured Shows carousel (Editor's Picks &
-  flagship club headliners, stacking multiple showtimes per card)
-- Sticky filter bar: live search, quick date pills (Today / Tomorrow / This Weekend / Next 7 Days /
-  All Dates), time-of-day filter, borough-grouped venue dropdown, style pills (Stand-Up / Improv /
-  Open Mic / Free), and Available Only toggle
-- 2-column split view: crisp show feed on the left (red CTA ticket buttons, amber showtimes,
-  clickable venue links, share button, pagination) + sticky interactive Leaflet club map on the right
+- Dark comedy-club brick-wall hero with a Featured Shows carousel for major theaters, touring
+  headliners, and advance-booking shows (filtering out generic daily club showcases)
+- Clean left sidebar filters (search, date, borough, style, club, time, free/available) +
+  embedded interactive Leaflet club map
+- Main feed grouped chronologically by Date -> Borough, with crisp cards and red ticket CTAs
 """
 import json
 import re
-from datetime import datetime, timedelta
+from datetime import datetime
 from html import escape
 
 from scrapers import EASTERN
 from venues_geo import resolve_event_geo
 
 CARD_LIMIT = 1500
-INITIAL_PAGE_SIZE = 25
+INITIAL_PAGE_SIZE = 35
 
-FLAGSHIP_CLUBS = (
-    "comedy cellar", "village underground", "fat black pussycat", "the stand",
-    "gotham comedy", "new york comedy club", "the bell house", "caveat",
-    "union hall", "littlefield", "ucb", "upright citizens", "second city",
-    "asylum nyc", "magnet theater", "pit ", "peoples improv", "carolines",
-    "west side comedy", "eastville", "st. marks comedy", "grisly pear",
-    "tiny cupboard", "q.e.d.", "qed", "grove 34", "beacon theatre",
-    "town hall", "symphony space", "gramercy theatre", "irving plaza",
+# Major theaters & marquee rooms where touring headliners book in advance
+MAJOR_THEATERS = (
+    "madison square garden", "radio city", "beacon theatre", "town hall",
+    "carnegie hall", "kings theatre", "brooklyn paramount", "the bell house",
+    "bell house", "irving plaza", "gramercy theatre", "symphony space",
+    "apollo theater", "bam ", "brooklyn academy of music", "city winery",
+    "carolines", "webster hall", "terminal 5", "lincoln center",
+    "united palace", "st. george theatre", "lehman center", "copper union",
+)
+
+# Generic recurring club showcases excluded from the Featured carousel
+_GENERIC_SHOWCASE_RE = re.compile(
+    r"\b(showcase|open mic|open-mic|every night|late night|early show|late show|"
+    r"happy hour|new talent|pro-am|bring your|bucket pull|free comedy|comedy night|"
+    r"stand-?up comedy at|comedy cellar|macdougal|village underground|fat black pussycat)\b",
+    re.I,
 )
 
 _IMPROV_RE = re.compile(r"\b(improv|sketch|asssscat|harold|ucb|magnet|second city|musical improv|crowd work)\b", re.I)
 _OPENMIC_RE = re.compile(r"\b(open mic|open-mic|mic night|bucket pull|sign[- ]?up mic)\b", re.I)
 _PRICE_NUM_RE = re.compile(r"\$\s*(\d+(?:\.\d{2})?)")
+
+BOROUGH_ORDER = ("manhattan", "brooklyn", "queens", "bronx", "staten_island", "citywide")
+BOROUGH_DISPLAY = {
+    "manhattan": "🗽 Manhattan",
+    "brooklyn": "🌉 Brooklyn",
+    "queens": "🚇 Queens",
+    "bronx": "🏙️ The Bronx",
+    "staten_island": "⛴️ Staten Island",
+    "citywide": "📍 NYC",
+}
 
 COMEDY_HEAD = (
     '<link rel="preconnect" href="https://fonts.googleapis.com">\n'
@@ -42,7 +57,6 @@ COMEDY_HEAD = (
     '<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>'
 )
 
-# Subtle brick-wall SVG data URI for the comedy-club hero
 _BRICK_SVG = (
     "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='40' viewBox='0 0 80 40'%3E"
     "%3Crect width='80' height='40' fill='%23120b0c'/%3E"
@@ -55,7 +69,7 @@ body.comedy-hub {{
   --c-red: #E72C21;
   --c-red-hover: #C91F1A;
   --c-amber: #F59E0B;
-  --c-amber-text: #D97706;
+  --c-amber-text: #F59E0B;
   --c-bg: #0f1117;
   --c-surface: #171a24;
   --c-surface-2: #1f2433;
@@ -75,266 +89,192 @@ html[data-theme="light"] body.comedy-hub {{
   --c-muted: #64748b;
   --c-amber-text: #b45309;
 }}
-body.comedy-hub main {{
-  max-width: none;
-  padding: 0 0 48px;
-}}
+body.comedy-hub main {{ max-width: none; padding: 0 0 56px; }}
+
+/* Brick-Wall Hero */
 .ch-hero {{
   background-color: #120b0c;
   background-image:
     radial-gradient(ellipse 65% 80% at 50% 0%, rgba(231,44,33,0.28) 0%, rgba(245,158,11,0.09) 42%, rgba(12,8,9,0.92) 100%),
     url("{_BRICK_SVG}");
   color: #fff;
-  padding: 28px 20px 30px;
+  padding: 28px 20px 28px;
   border-bottom: 1px solid rgba(255,255,255,0.08);
 }}
-.ch-hero-inner {{ max-width: 1280px; margin: 0 auto; }}
-.ch-hero-top {{ text-align: center; margin-bottom: 22px; }}
+.ch-hero-inner {{ max-width: 1260px; margin: 0 auto; }}
+.ch-hero-top {{ text-align: center; margin-bottom: 20px; }}
 .ch-hero h1 {{
   font-family: 'Fredoka', system-ui, -apple-system, sans-serif;
-  font-size: clamp(26px, 4vw, 38px);
-  font-weight: 700;
-  margin: 0 0 6px;
-  color: #fff;
-  letter-spacing: -0.01em;
+  font-size: clamp(26px, 4vw, 38px); font-weight: 700; margin: 0 0 6px; color: #fff;
 }}
-.ch-stats {{
-  font-size: 14px;
-  color: rgba(255,255,255,0.78);
-  margin: 0;
-}}
-.ch-carousel-head {{
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 10px;
-}}
-.ch-eyebrow {{
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: .1em;
-  text-transform: uppercase;
-  color: rgba(255,255,255,0.72);
-}}
+.ch-stats {{ font-size: 14px; color: rgba(255,255,255,0.78); margin: 0; }}
+.ch-carousel-head {{ display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }}
+.ch-eyebrow {{ font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: rgba(255,255,255,0.75); }}
 .ch-arrows {{ display: flex; gap: 6px; }}
 .ch-arrow {{
-  width: 30px; height: 30px; border-radius: 50%;
-  border: 1px solid rgba(255,255,255,0.22);
-  background: rgba(0,0,0,0.45);
-  color: #fff; font-size: 16px; line-height: 1;
-  cursor: pointer; display: grid; place-items: center;
+  width: 32px; height: 32px; border-radius: 50%;
+  border: 1px solid rgba(255,255,255,0.24); background: rgba(0,0,0,0.5);
+  color: #fff; font-size: 18px; line-height: 1; cursor: pointer; display: grid; place-items: center;
 }}
 .ch-arrow:hover {{ background: var(--c-red); border-color: var(--c-red); }}
 .ch-carousel {{
-  display: flex;
-  gap: 12px;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
-  padding-bottom: 4px;
+  display: flex; gap: 12px; overflow-x: auto; scroll-behavior: smooth;
+  scroll-snap-type: x mandatory; scrollbar-width: none; padding-bottom: 4px;
 }}
 .ch-carousel::-webkit-scrollbar {{ display: none; }}
 .ch-feat {{
-  flex: 0 0 230px;
-  scroll-snap-align: start;
-  background: rgba(18,18,24,0.82);
-  backdrop-filter: blur(8px);
-  border: 1px solid rgba(255,255,255,0.12);
-  border-radius: 12px;
-  padding: 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+  flex: 0 0 245px; scroll-snap-align: start;
+  background: rgba(18,18,24,0.85); backdrop-filter: blur(8px);
+  border: 1px solid rgba(255,255,255,0.13); border-radius: 12px; padding: 14px;
+  display: flex; flex-direction: column; gap: 6px;
   transition: transform .15s ease, border-color .15s ease;
 }}
 .ch-feat:hover {{ transform: translateY(-2px); border-color: rgba(245,158,11,0.55); }}
 .ch-feat-top {{ display: flex; justify-content: space-between; align-items: center; gap: 6px; }}
 .ch-date-pill {{
-  display: inline-block; font-size: 11px; font-weight: 700;
-  background: rgba(0,0,0,0.65); color: #fff;
-  border: 1px solid rgba(255,255,255,0.16);
-  border-radius: 999px; padding: 2px 8px;
+  font-size: 11px; font-weight: 700; background: rgba(0,0,0,0.65); color: #fff;
+  border: 1px solid rgba(255,255,255,0.16); border-radius: 999px; padding: 2px 8px;
 }}
 .ch-pick-pill {{
-  font-size: 10px; font-weight: 700; color: #F59E0B;
-  background: rgba(245,158,11,0.14); border: 1px solid rgba(245,158,11,0.35);
+  font-size: 10.5px; font-weight: 700; color: #F59E0B;
+  background: rgba(245,158,11,0.15); border: 1px solid rgba(245,158,11,0.35);
   border-radius: 999px; padding: 2px 7px;
 }}
 .ch-feat-title {{
   font-weight: 700; font-size: 15px; line-height: 1.25; color: #fff;
-  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
-  min-height: 38px;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 38px;
 }}
-.ch-feat-venue {{ font-size: 12.5px; color: rgba(255,255,255,0.68); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }}
+.ch-feat-venue {{ font-size: 12.5px; color: rgba(255,255,255,0.7); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }}
 .ch-feat-times {{ margin-top: auto; padding-top: 6px; display: flex; flex-direction: column; gap: 4px; }}
-.ch-feat-time {{
-  font-size: 12.5px; font-weight: 700; color: #F59E0B; text-decoration: none;
-  display: inline-flex; align-items: center; gap: 4px;
-}}
+.ch-feat-time {{ font-size: 12.5px; font-weight: 700; color: #F59E0B; text-decoration: none; }}
 .ch-feat-time:hover {{ color: #fbbf24; text-decoration: underline; }}
 
-/* Sticky filter bar */
-.ch-filter-bar {{
-  position: sticky; top: 0; z-index: 20;
-  background: var(--c-surface);
-  border-bottom: 1px solid var(--c-border);
-  box-shadow: 0 2px 10px rgba(0,0,0,0.06);
-  padding: 12px 20px;
+/* Sidebar + Feed Layout */
+.ch-layout {{
+  max-width: 1260px; margin: 22px auto 0; padding: 0 20px;
+  display: grid; grid-template-columns: 270px minmax(0, 1fr);
+  gap: 24px; align-items: start;
 }}
-.ch-filter-inner {{
-  max-width: 1280px; margin: 0 auto;
-  display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+.ch-mob-bar {{ display: none; padding: 12px 14px 0; max-width: 1260px; margin: 0 auto; }}
+.ch-mob-btn {{
+  width: 100%; padding: 10px 14px; border-radius: 10px;
+  border: 1px solid var(--c-border); background: var(--c-surface); color: var(--c-fg);
+  font: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
+  display: flex; justify-content: space-between; align-items: center;
 }}
-.ch-search-wrap {{ position: relative; flex: 1 1 210px; min-width: 180px; max-width: 300px; }}
-.ch-search {{
-  width: 100%; padding: 8px 12px 8px 32px;
-  border-radius: 999px; border: 1px solid var(--c-border);
-  background: var(--c-surface-2); color: var(--c-fg);
+.ch-sidebar {{
+  position: sticky; top: 16px;
+  background: var(--c-surface); border: 1px solid var(--c-border); border-radius: 14px;
+  padding: 16px; display: flex; flex-direction: column; gap: 16px;
+  max-height: calc(100vh - 32px); overflow-y: auto;
+}}
+.ch-fg {{ display: flex; flex-direction: column; gap: 7px; }}
+.ch-fg-title {{
+  font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--c-muted); margin: 0;
+}}
+.ch-input, .ch-select {{
+  width: 100%; padding: 8px 10px; border-radius: 8px;
+  border: 1px solid var(--c-border); background: var(--c-surface-2); color: var(--c-fg);
   font: inherit; font-size: 13.5px; outline: none;
 }}
-.ch-search:focus {{ border-color: var(--c-red); box-shadow: 0 0 0 2px rgba(231,44,33,0.18); }}
-.ch-search-ic {{ position: absolute; left: 11px; top: 50%; transform: translateY(-50%); font-size: 13px; opacity: .6; pointer-events: none; }}
-.ch-pill {{
-  padding: 7px 13px; border-radius: 999px;
-  border: 1px solid var(--c-border);
-  background: var(--c-surface); color: var(--c-fg);
-  font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
-  white-space: nowrap; transition: all .12s ease;
+.ch-input:focus, .ch-select:focus {{ border-color: var(--c-red); }}
+.ch-chk {{
+  display: flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--c-fg); cursor: pointer;
 }}
-.ch-pill:hover {{ border-color: var(--c-red); color: var(--c-red); }}
-.ch-pill[aria-pressed="true"] {{ background: var(--c-red); border-color: var(--c-red); color: #fff; }}
-.ch-select {{
-  padding: 7px 12px; border-radius: 999px;
-  border: 1px solid var(--c-border);
-  background: var(--c-surface); color: var(--c-fg);
-  font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
-  max-width: 210px;
+.ch-chk input {{ accent-color: var(--c-red); width: 15px; height: 15px; }}
+.ch-reset {{
+  width: 100%; padding: 7px 10px; border-radius: 8px;
+  border: 1px solid var(--c-border); background: transparent; color: var(--c-muted);
+  font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer;
 }}
-.ch-sep {{ width: 1px; height: 22px; background: var(--c-border); margin: 0 2px; }}
+.ch-reset:hover {{ border-color: var(--c-red); color: var(--c-red); }}
+.ch-map-wrap {{ border-radius: 10px; overflow: hidden; border: 1px solid var(--c-border); height: 220px; background: var(--c-surface-2); }}
+#ch-map {{ width: 100%; height: 100%; }}
+.ch-pin {{
+  background: #E72C21; color: #fff; font-weight: 800; font-size: 11px;
+  border: 2px solid #fff; border-radius: 50%; box-shadow: 0 2px 6px rgba(0,0,0,0.35);
+  display: flex; align-items: center; justify-content: center;
+}}
 
-/* 2-column split view */
-.ch-split {{
-  max-width: 1280px; margin: 20px auto 0; padding: 0 20px;
-  display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(320px, 0.85fr);
-  gap: 20px; align-items: start;
-}}
+/* Grouped Feed */
 .ch-feed-head {{
   display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px;
-  margin-bottom: 12px;
+  margin-bottom: 10px;
 }}
-.ch-feed-label {{ font-size: 11px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: var(--c-muted); }}
-.ch-feed-count {{ font-size: 13px; color: var(--c-muted); }}
-.ch-active-venue {{
-  display: inline-flex; align-items: center; gap: 6px;
-  background: rgba(231,44,33,0.12); color: var(--c-red);
-  border: 1px solid rgba(231,44,33,0.3); border-radius: 999px;
-  padding: 3px 10px; font-size: 12px; font-weight: 700; margin-bottom: 10px;
+.ch-feed-count {{ font-size: 13.5px; color: var(--c-muted); font-weight: 600; }}
+.ch-day-hdr {{
+  font-family: 'Fredoka', system-ui, sans-serif;
+  font-size: 20px; font-weight: 700; margin: 24px 0 10px; padding-bottom: 6px;
+  border-bottom: 2px solid var(--c-border); color: var(--c-fg);
 }}
-.ch-active-venue button {{
-  background: none; border: 0; color: inherit; font-weight: 800; cursor: pointer; padding: 0 2px;
+.ch-day-hdr:first-child {{ margin-top: 0; }}
+.ch-boro-hdr {{
+  font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--c-muted); margin: 14px 0 8px;
 }}
-.ch-list {{ display: flex; flex-direction: column; gap: 12px; }}
+.ch-cards {{ display: flex; flex-direction: column; gap: 10px; }}
 .ch-card {{
-  background: var(--c-surface);
-  border: 1px solid var(--c-border);
-  border-radius: 14px;
-  padding: 16px 18px;
-  transition: border-color .15s ease, box-shadow .15s ease;
+  background: var(--c-surface); border: 1px solid var(--c-border); border-radius: 12px;
+  padding: 14px 16px; transition: border-color .14s ease;
 }}
-.ch-card:hover {{ border-color: rgba(231,44,33,0.4); box-shadow: 0 4px 16px rgba(0,0,0,0.06); }}
-.ch-card-top {{
-  display: flex; justify-content: space-between; align-items: flex-start; gap: 14px;
-}}
+.ch-card:hover {{ border-color: rgba(231,44,33,0.45); }}
+.ch-card-top {{ display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; }}
 .ch-card-main {{ min-width: 0; flex: 1; }}
-.ch-card-title {{
-  font-size: 17px; font-weight: 700; line-height: 1.25; margin: 0 0 5px;
-}}
+.ch-card-title {{ font-size: 16px; font-weight: 700; line-height: 1.25; margin: 0 0 4px; }}
 .ch-card-title a {{ color: var(--c-fg); text-decoration: none; }}
 .ch-card-title a:hover {{ color: var(--c-red); }}
-.ch-card-time {{
-  font-size: 13.5px; font-weight: 700; color: var(--c-amber-text); margin: 0 0 3px;
-}}
-.ch-card-venue {{
-  font-size: 13.5px; color: var(--c-muted); margin: 0;
-}}
+.ch-card-meta {{ font-size: 13px; color: var(--c-muted); margin: 0; }}
+.ch-card-time {{ font-weight: 700; color: var(--c-amber-text); }}
 .ch-venue-btn {{
-  background: none; border: 0; padding: 0; font: inherit; color: var(--c-fg);
-  font-weight: 600; cursor: pointer; text-align: left;
+  background: none; border: 0; padding: 0; font: inherit; color: var(--c-fg); font-weight: 600; cursor: pointer;
 }}
 .ch-venue-btn:hover {{ color: var(--c-red); text-decoration: underline; }}
-.ch-card-actions {{
-  display: flex; align-items: center; gap: 6px; flex-shrink: 0;
-}}
+.ch-card-actions {{ display: flex; align-items: center; gap: 6px; flex-shrink: 0; }}
 .ch-cta {{
-  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
-  min-width: 158px; padding: 9px 14px; border-radius: 8px;
-  background: var(--c-red); color: #fff !important;
-  font-size: 13.5px; font-weight: 700; text-decoration: none !important;
-  transition: background .12s ease; white-space: nowrap;
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 148px; padding: 8px 13px; border-radius: 8px;
+  background: var(--c-red); color: #fff !important; font-size: 13px; font-weight: 700;
+  text-decoration: none !important; white-space: nowrap;
 }}
 .ch-cta:hover {{ background: var(--c-red-hover); }}
-.ch-cta.soldout {{
-  background: var(--c-surface-2); color: var(--c-muted) !important;
-  border: 1px solid var(--c-border); pointer-events: none;
-}}
+.ch-cta.soldout {{ background: var(--c-surface-2); color: var(--c-muted) !important; border: 1px solid var(--c-border); pointer-events: none; }}
 .ch-share {{
-  width: 36px; height: 36px; border-radius: 8px;
-  border: 1px solid var(--c-border); background: var(--c-surface);
-  color: var(--c-muted); cursor: pointer; display: grid; place-items: center;
-  font-size: 15px;
+  width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--c-border);
+  background: var(--c-surface); color: var(--c-muted); cursor: pointer; display: grid; place-items: center;
 }}
 .ch-share:hover {{ border-color: var(--c-red); color: var(--c-red); }}
-.ch-tags {{ display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }}
+.ch-tags {{ display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }}
 .ch-tag {{
-  font-size: 11.5px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+  font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
   background: var(--c-surface-2); color: var(--c-muted); border: 1px solid var(--c-border);
 }}
 .ch-tag.pick {{ background: rgba(245,158,11,0.14); color: var(--c-amber-text); border-color: rgba(245,158,11,0.35); }}
 .ch-tag.free {{ background: rgba(16,185,129,0.14); color: #10b981; border-color: rgba(16,185,129,0.35); }}
 .ch-desc {{
-  margin: 9px 0 0; font-size: 13.5px; line-height: 1.48; color: var(--c-muted);
+  margin: 7px 0 0; font-size: 13px; line-height: 1.45; color: var(--c-muted);
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }}
-.ch-more-wrap {{ text-align: center; margin-top: 18px; }}
+.ch-more-wrap {{ text-align: center; margin-top: 20px; }}
 .ch-more-btn {{
   padding: 10px 26px; border-radius: 999px; border: 0;
-  background: var(--c-red); color: #fff; font: inherit; font-size: 14px; font-weight: 700;
-  cursor: pointer;
+  background: var(--c-red); color: #fff; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
 }}
 .ch-more-btn:hover {{ background: var(--c-red-hover); }}
-.ch-disclaimer {{ text-align: center; font-size: 12px; color: var(--c-muted); font-style: italic; margin-top: 10px; }}
 .ch-empty {{
-  background: var(--c-surface); border: 1px solid var(--c-border); border-radius: 14px;
-  padding: 32px 20px; text-align: center; color: var(--c-muted);
+  background: var(--c-surface); border: 1px solid var(--c-border); border-radius: 12px;
+  padding: 28px 18px; text-align: center; color: var(--c-muted);
 }}
+.ch-disclaimer {{ text-align: center; font-size: 12px; color: var(--c-muted); font-style: italic; margin-top: 12px; }}
 
-/* Sticky Map */
-.ch-map-col {{ position: sticky; top: 72px; }}
-.ch-map-box {{
-  border-radius: 14px; overflow: hidden;
-  border: 1px solid var(--c-border);
-  height: calc(100vh - 104px); min-height: 440px; max-height: 760px;
-  background: var(--c-surface-2);
-}}
-#ch-map {{ width: 100%; height: 100%; }}
-.ch-pin {{
-  background: #E72C21; color: #fff; font-weight: 800; font-size: 12px;
-  border: 2px solid #fff; border-radius: 50%;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.35);
-  display: flex; align-items: center; justify-content: center;
-}}
-.ch-mob-map-btn {{ display: none; }}
-
-@media (max-width: 960px) {{
-  .ch-split {{ grid-template-columns: 1fr; padding: 0 14px; }}
-  .ch-map-col {{ position: static; display: none; }}
-  .ch-map-col.open {{ display: block; margin-bottom: 14px; }}
-  .ch-map-box {{ height: 340px; min-height: 300px; }}
-  .ch-mob-map-btn {{ display: inline-flex; }}
+@media (max-width: 900px) {{
+  .ch-mob-bar {{ display: block; }}
+  .ch-layout {{ grid-template-columns: 1fr; padding: 0 14px; margin-top: 12px; }}
+  .ch-sidebar {{ display: none; position: static; max-height: none; }}
+  .ch-sidebar.open {{ display: flex; }}
   .ch-card-top {{ flex-direction: column; }}
   .ch-card-actions {{ width: 100%; }}
   .ch-cta {{ flex: 1; }}
-  .ch-filter-bar {{ position: static; padding: 10px 14px; }}
 }}
 """
 
@@ -355,21 +295,31 @@ def _classify_style(e):
     return "standup"
 
 
+def _price_num(price):
+    m = _PRICE_NUM_RE.search(price or "")
+    if not m:
+        return None
+    try:
+        return float(m.group(1))
+    except ValueError:
+        return None
+
+
 def _cta_label(price, is_free, soldout):
     if soldout:
         return "Sold Out"
     if is_free:
         return "Free · Info →"
-    m = _PRICE_NUM_RE.search(price or "")
-    if m:
-        amt = m.group(1).removesuffix(".00")
-        return f"Tickets from ${amt} →"
+    num = _price_num(price)
+    if num is not None:
+        s = f"{num:.0f}" if num.is_integer() else f"{num:.2f}"
+        return f"Tickets from ${s} →"
     return "Get Tickets →"
 
 
-def _is_flagship(venue):
+def _is_major_theater(venue):
     low = (venue or "").lower()
-    return any(k in low for k in FLAGSHIP_CLUBS)
+    return any(k in low for k in MAJOR_THEATERS)
 
 
 def _fmt_time(t):
@@ -381,33 +331,42 @@ def _fmt_time(t):
 
 
 def _build_featured_cards(rows):
-    """Group top Editor's Picks & flagship club headliners into up to 14 carousel cards."""
-    candidates = [r for r in rows if not r["soldout"] and (r["pick"] or r["flagship"])]
-    candidates.sort(key=lambda r: (not r["pick"], r["date"], r["hour"], r["title"]))
-    grouped = {}
-    order = []
-    for r in candidates:
-        key = (r["date"], r["title"].lower(), r["venue"].lower())
+    """Select only major theater headliners, Editor's Picks, or higher-ticket advance-booking shows."""
+    candidates = []
+    for r in rows:
+        if r["soldout"] or r["style"] == "openmic":
+            continue
+        if _GENERIC_SHOWCASE_RE.search(r["title"]):
+            continue
+        pnum = r["price_num"] or 0
+        is_big = r["major"] or r["pick"] or pnum >= 35
+        if is_big:
+            score = (3 if r["major"] else 0) + (2 if r["pick"] else 0) + (1 if pnum >= 35 else 0)
+            candidates.append((score, r))
+    candidates.sort(key=lambda x: (-x[0], x[1]["date"], x[1]["hour"], x[1]["title"]))
+    grouped, order = {}, []
+    for _score, r in candidates:
+        key = (r["title"].lower(), r["venue"].lower())
         if key not in grouped:
-            if len(order) >= 14:
+            if len(order) >= 12:
                 continue
             grouped[key] = {
                 "date_lbl": r["date_short"],
                 "title": r["title"],
                 "venue": r["venue"],
-                "pick": r["pick"],
+                "tag": "✨ Editor's Pick" if r["pick"] else ("Theater" if r["major"] else (f"${int(r['price_num'])}+" if r["price_num"] else "")),
                 "times": [],
             }
             order.append(key)
-        slot = (r["time_lbl"], r["url"])
-        if slot not in grouped[key]["times"] and len(grouped[key]["times"]) < 3:
+        slot = (f"{r['date_short']} · {r['time_lbl']}", r["url"])
+        if slot not in grouped[key]["times"] and len(grouped[key]["times"]) < 2:
             grouped[key]["times"].append(slot)
     cards = []
     for k in order:
         c = grouped[k]
-        badge = '<span class="ch-pick-pill">✨ Pick</span>' if c["pick"] else ""
+        badge = f'<span class="ch-pick-pill">{escape(c["tag"])}</span>' if c["tag"] else ""
         t_links = "".join(
-            f'<a class="ch-feat-time" href="{escape(u)}" target="_blank" rel="noopener">{escape(tl)} · Tickets →</a>'
+            f'<a class="ch-feat-time" href="{escape(u)}" target="_blank" rel="noopener">{escape(tl)} →</a>'
             if u else f'<span class="ch-feat-time">{escape(tl)}</span>'
             for tl, u in c["times"]
         )
@@ -429,7 +388,8 @@ def render_body(events, city_of, is_free_fn, query, title, subtitle, city_labels
     highlights = _load_highlights()
     today = datetime.now(EASTERN).date()
     rows = []
-    venue_groups = {}  # borough -> {venue: count}
+    venue_groups = {}
+    borough_counts = {}
     for e in events[:CARD_LIMIT]:
         t = e.get("_time")
         if not t:
@@ -447,50 +407,41 @@ def render_body(events, city_of, is_free_fn, query, title, subtitle, city_labels
         desc = (hl.get("note") if hl and hl.get("note") else (e.get("description") or "")).strip()
         desc = re.sub(r"\s+", " ", desc)[:220]
         price = (e.get("price") or "").strip()
-        lat = geo.get("lat")
-        lng = geo.get("lng")
-        row = {
+        lat, lng = geo.get("lat"), geo.get("lng")
+        rows.append({
             "title": (e.get("name") or "").strip(),
             "url": (e.get("url") or "").strip(),
             "venue": venue,
             "area": (geo.get("neighborhood") or b_label).strip(),
             "borough": borough,
-            "b_label": b_label,
             "date": d.isoformat(),
+            "date_hdr": d.strftime("%A, %B %-d"),
             "date_short": d.strftime("%a, %b %-d"),
             "time_lbl": time_lbl,
             "hour": hour,
             "price": price,
+            "price_num": _price_num(price),
             "free": is_free,
             "soldout": soldout,
             "cta": _cta_label(price, is_free, soldout),
             "style": style,
             "pick": bool(hl and not hl.get("auto")),
-            "flagship": _is_flagship(venue),
+            "major": _is_major_theater(venue),
             "desc": desc,
             "lat": round(float(lat), 5) if isinstance(lat, (int, float)) else None,
             "lng": round(float(lng), 5) if isinstance(lng, (int, float)) else None,
-        }
-        rows.append(row)
+        })
         venue_groups.setdefault(b_label, {})[venue] = venue_groups.get(b_label, {}).get(venue, 0) + 1
+        borough_counts[borough] = borough_counts.get(borough, 0) + 1
 
     unique_venues = sum(len(v) for v in venue_groups.values())
     feat_html, feat_count = _build_featured_cards(rows)
-
-    # Venue <optgroup> options grouped by borough
-    optgroups = []
-    for b_label in sorted(venue_groups):
-        opts = "".join(
-            f'<option value="{escape(v)}">{escape(v)} ({cnt})</option>'
-            for v, cnt in sorted(venue_groups[b_label].items(), key=lambda kv: (-kv[1], kv[0]))
-        )
-        optgroups.append(f'<optgroup label="{escape(b_label)}">{opts}</optgroup>')
 
     carousel_block = ""
     if feat_html:
         carousel_block = (
             '<div class="ch-carousel-head">'
-            '<span class="ch-eyebrow">Featured Shows</span>'
+            '<span class="ch-eyebrow">Headliners &amp; Big Theater Shows (Book Ahead)</span>'
             '<div class="ch-arrows">'
             '<button type="button" class="ch-arrow" id="ch-prev" aria-label="Scroll left">‹</button>'
             '<button type="button" class="ch-arrow" id="ch-next" aria-label="Scroll right">›</button>'
@@ -503,68 +454,98 @@ def render_body(events, city_of, is_free_fn, query, title, subtitle, city_labels
         '<div class="ch-hero-top">'
         '<h1>Find live comedy shows in New York City</h1>'
         f'<p class="ch-stats">{len(rows):,} upcoming shows · {unique_venues} venues'
-        f'{f" · {feat_count} featured" if feat_count else ""}</p>'
+        f'{f" · {feat_count} featured headliners" if feat_count else ""}</p>'
         '</div>'
         f'{carousel_block}'
         '</div></section>'
     )
 
-    filters = (
-        '<div class="ch-filter-bar" role="region" aria-label="Filter comedy shows">'
-        '<div class="ch-filter-inner">'
-        '<div class="ch-search-wrap"><span class="ch-search-ic">🔍</span>'
-        '<input type="search" id="ch-search" class="ch-search" placeholder="Search comics, shows, clubs…" autocomplete="off"></div>'
-        '<button type="button" class="ch-pill" data-date="today" aria-pressed="false">Today</button>'
-        '<button type="button" class="ch-pill" data-date="tomorrow" aria-pressed="false">Tomorrow</button>'
-        '<button type="button" class="ch-pill" data-date="weekend" aria-pressed="false">This Weekend</button>'
-        '<button type="button" class="ch-pill" data-date="all" aria-pressed="true">All Dates</button>'
-        '<select id="ch-time" class="ch-select" aria-label="Start time">'
-        '<option value="all">🕐 All Times</option>'
+    optgroups = []
+    for b_label in sorted(venue_groups):
+        opts = "".join(
+            f'<option value="{escape(v)}">{escape(v)} ({cnt})</option>'
+            for v, cnt in sorted(venue_groups[b_label].items(), key=lambda kv: (-kv[1], kv[0]))
+        )
+        optgroups.append(f'<optgroup label="{escape(b_label)}">{opts}</optgroup>')
+
+    boro_chks = "".join(
+        f'<label class="ch-chk"><input type="checkbox" class="ch-boro-chk" value="{b}" checked>'
+        f'<span>{escape(BOROUGH_DISPLAY.get(b, b.title()))} ({borough_counts[b]})</span></label>'
+        for b in BOROUGH_ORDER if b in borough_counts
+    )
+
+    sidebar = (
+        '<aside class="ch-sidebar" id="ch-sidebar" aria-label="Filter comedy shows">'
+        '<div class="ch-fg"><p class="ch-fg-title">Search</p>'
+        '<input type="search" id="ch-search" class="ch-input" placeholder="Comics, shows, clubs…" autocomplete="off"></div>'
+        '<div class="ch-fg"><p class="ch-fg-title">When</p>'
+        '<select id="ch-date" class="ch-select">'
+        '<option value="all">All Upcoming Dates</option>'
+        '<option value="today">Today</option>'
+        '<option value="tomorrow">Tomorrow</option>'
+        '<option value="weekend">This Weekend</option>'
+        '<option value="week">Next 7 Days</option>'
+        '</select>'
+        '<select id="ch-time" class="ch-select">'
+        '<option value="all">Any Start Time</option>'
         '<option value="matinee">Matinee (before 5 PM)</option>'
         '<option value="early">Early (5–8 PM)</option>'
         '<option value="late">Late (8 PM+)</option>'
-        '</select>'
-        f'<select id="ch-venue" class="ch-select" aria-label="All venues"><option value="all">📍 All Venues ({unique_venues})</option>{"".join(optgroups)}</select>'
-        '<span class="ch-sep" aria-hidden="true"></span>'
-        '<button type="button" class="ch-pill" data-style="standup" aria-pressed="false">Stand-Up</button>'
-        '<button type="button" class="ch-pill" data-style="improv" aria-pressed="false">Improv</button>'
-        '<button type="button" class="ch-pill" data-style="openmic" aria-pressed="false">Open Mic</button>'
-        '<button type="button" class="ch-pill" id="ch-free" aria-pressed="false">Free</button>'
-        '<button type="button" class="ch-pill" id="ch-avail" aria-pressed="true">Available Only</button>'
-        '<button type="button" class="ch-pill ch-mob-map-btn" id="ch-mob-map" aria-pressed="false">🗺️ Map</button>'
-        '</div></div>'
+        '</select></div>'
+        f'<div class="ch-fg"><p class="ch-fg-title">Borough</p>{boro_chks}</div>'
+        '<div class="ch-fg"><p class="ch-fg-title">Club / Venue</p>'
+        f'<select id="ch-venue" class="ch-select"><option value="all">All Venues ({unique_venues})</option>{"".join(optgroups)}</select></div>'
+        '<div class="ch-fg"><p class="ch-fg-title">Style</p>'
+        '<label class="ch-chk"><input type="checkbox" class="ch-style-chk" value="standup" checked><span>Stand-Up</span></label>'
+        '<label class="ch-chk"><input type="checkbox" class="ch-style-chk" value="improv" checked><span>Improv &amp; Sketch</span></label>'
+        '<label class="ch-chk"><input type="checkbox" class="ch-style-chk" value="openmic" checked><span>Open Mic</span></label>'
+        '</div>'
+        '<div class="ch-fg"><p class="ch-fg-title">Options</p>'
+        '<label class="ch-chk"><input type="checkbox" id="ch-free"><span>Free shows only</span></label>'
+        '<label class="ch-chk"><input type="checkbox" id="ch-avail" checked><span>Hide sold-out shows</span></label>'
+        '</div>'
+        '<button type="button" class="ch-reset" id="ch-reset">↺ Reset filters</button>'
+        '<div class="ch-fg"><p class="ch-fg-title">Club Map</p>'
+        '<div class="ch-map-wrap"><div id="ch-map" aria-label="Comedy clubs map"></div></div></div>'
+        '</aside>'
     )
 
-    data_json = json.dumps({"today": today.isoformat(), "shows": rows}, ensure_ascii=False).replace("</", "<\\/")
-    body = (
-        '<div class="ch-split">'
-        '<div class="ch-feed-col">'
-        '<div class="ch-feed-head">'
-        '<span class="ch-feed-label">All Upcoming Shows</span>'
-        '<span class="ch-feed-count" id="ch-count"></span>'
+    data_json = json.dumps(
+        {"today": today.isoformat(), "boroOrder": list(BOROUGH_ORDER), "boroDisplay": BOROUGH_DISPLAY, "shows": rows},
+        ensure_ascii=False,
+    ).replace("</", "<\\/")
+
+    filters = (
+        '<div class="ch-mob-bar">'
+        '<button type="button" class="ch-mob-btn" id="ch-mob-toggle"><span>⚙️ Filter Comedy Shows</span><span id="ch-mob-status">All</span></button>'
         '</div>'
-        '<div id="ch-venue-chip"></div>'
-        '<div class="ch-list" id="ch-list"></div>'
+    )
+
+    body = (
+        '<div class="ch-layout">'
+        f'{sidebar}'
+        '<div class="ch-feed-col">'
+        '<div class="ch-feed-head"><span class="ch-feed-count" id="ch-count"></span></div>'
+        '<div id="ch-list"></div>'
         '<div class="ch-more-wrap" id="ch-more-wrap" hidden>'
-        '<button type="button" class="ch-more-btn" id="ch-more">More Shows</button>'
+        '<button type="button" class="ch-more-btn" id="ch-more">Load More Shows</button>'
         '</div>'
         '<p class="ch-disclaimer">*Lineups and showtimes are subject to change. Click through to confirm with the club.</p>'
         '</div>'
-        '<aside class="ch-map-col" id="ch-map-col">'
-        '<div class="ch-map-box"><div id="ch-map" aria-label="Comedy clubs map"></div></div>'
-        '</aside>'
         '</div>'
         f'<script id="ch-data" type="application/json">{data_json}</script>'
     )
     return hero, filters, body
 
 
-COMEDY_JS = f"""
+COMEDY_JS = f"""<script>
 (function () {{
   var rawEl = document.getElementById('ch-data');
   if (!rawEl) return;
   var payload = JSON.parse(rawEl.textContent);
   var SHOWS = payload.shows || [];
+  var BORO_ORDER = payload.boroOrder || [];
+  var BORO_DISPLAY = payload.boroDisplay || {{}};
   var PAGE = {INITIAL_PAGE_SIZE};
   var shownLimit = PAGE;
 
@@ -577,39 +558,54 @@ COMEDY_JS = f"""
     return d.toISOString().slice(0, 10);
   }}
   var tomorrow = addDays(today, 1);
+  var next7 = addDays(today, 7);
   var wd = new Date(today + 'T12:00:00Z').getUTCDay();
   var fri = addDays(today, wd === 0 ? -2 : (wd === 6 ? -1 : 5 - wd));
   var sun = addDays(fri, 2);
 
-  var state = {{ q: '', date: 'all', time: 'all', venue: 'all', style: 'all', free: false, avail: true }};
+  var searchIn = document.getElementById('ch-search');
+  var dateSel = document.getElementById('ch-date');
+  var timeSel = document.getElementById('ch-time');
+  var venueSel = document.getElementById('ch-venue');
+  var freeChk = document.getElementById('ch-free');
+  var availChk = document.getElementById('ch-avail');
+  var boroChks = [].slice.call(document.querySelectorAll('.ch-boro-chk'));
+  var styleChks = [].slice.call(document.querySelectorAll('.ch-style-chk'));
   var listEl = document.getElementById('ch-list');
   var countEl = document.getElementById('ch-count');
   var moreWrap = document.getElementById('ch-more-wrap');
-  var moreBtn = document.getElementById('ch-more');
-  var venueSel = document.getElementById('ch-venue');
-  var venueChip = document.getElementById('ch-venue-chip');
 
   function esc(s) {{
     return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
   }}
 
-  // Carousel arrows
+  // Featured carousel scroll arrows
   var car = document.getElementById('ch-carousel');
   var prev = document.getElementById('ch-prev'), next = document.getElementById('ch-next');
   if (car && prev && next) {{
-    prev.addEventListener('click', function () {{ car.scrollBy({{ left: -480, behavior: 'smooth' }}); }});
-    next.addEventListener('click', function () {{ car.scrollBy({{ left: 480, behavior: 'smooth' }}); }});
+    prev.addEventListener('click', function () {{ car.scrollBy({{ left: -520, behavior: 'smooth' }}); }});
+    next.addEventListener('click', function () {{ car.scrollBy({{ left: 520, behavior: 'smooth' }}); }});
   }}
 
-  // Leaflet map
+  // Mobile sidebar toggle
+  var mobBtn = document.getElementById('ch-mob-toggle');
+  var sidebar = document.getElementById('ch-sidebar');
+  if (mobBtn && sidebar) {{
+    mobBtn.addEventListener('click', function () {{
+      sidebar.classList.toggle('open');
+      setTimeout(function () {{ if (map) map.invalidateSize(); }}, 120);
+    }});
+  }}
+
+  // Leaflet club map
   var map = null, layer = null;
   function initMap() {{
     if (map || typeof L === 'undefined') return;
     var el = document.getElementById('ch-map');
     if (!el) return;
-    map = L.map(el, {{ scrollWheelZoom: false }}).setView([40.728, -73.988], 12);
+    map = L.map(el, {{ scrollWheelZoom: false }}).setView([40.728, -73.988], 11);
     L.tileLayer('https://{{s}}.basemaps.cartocdn.com/rastertiles/voyager/{{z}}/{{x}}/{{y}}{{r}}.png', {{
-      attribution: '&copy; OpenStreetMap &copy; CARTO', maxZoom: 18
+      attribution: '&copy; OSM &copy; CARTO', maxZoom: 18
     }}).addTo(map);
     layer = L.layerGroup().addTo(map);
   }}
@@ -626,19 +622,11 @@ COMEDY_JS = f"""
     }});
     Object.keys(byVenue).forEach(function (k) {{
       var v = byVenue[k];
-      var sz = v.count >= 10 ? 32 : 26;
-      var icon = L.divIcon({{
-        className: 'ch-pin',
-        html: String(v.count),
-        iconSize: [sz, sz],
-        iconAnchor: [sz / 2, sz / 2]
-      }});
-      var m = L.marker([v.lat, v.lng], {{ icon: icon }});
-      m.bindPopup(
-        '<strong>' + esc(v.venue) + '</strong><br>' + esc(v.area) + ' · ' + v.count + ' show' + (v.count === 1 ? '' : 's') +
-        '<br><a href="#" data-filter-venue="' + esc(v.venue) + '" style="color:#E72C21;font-weight:700;">Filter to this club →</a>'
-      );
-      m.addTo(layer);
+      var sz = v.count >= 10 ? 28 : 22;
+      var icon = L.divIcon({{ className: 'ch-pin', html: String(v.count), iconSize: [sz, sz], iconAnchor: [sz/2, sz/2] }});
+      L.marker([v.lat, v.lng], {{ icon: icon }})
+        .bindPopup('<strong>' + esc(v.venue) + '</strong><br>' + esc(v.area) + ' · ' + v.count + ' shows<br><a href="#" data-filter-venue="' + esc(v.venue) + '" style="color:#E72C21;font-weight:700;">Filter club →</a>')
+        .addTo(layer);
     }});
   }}
 
@@ -646,17 +634,14 @@ COMEDY_JS = f"""
     var fv = ev.target.closest('[data-filter-venue]');
     if (fv) {{
       ev.preventDefault();
-      state.venue = fv.getAttribute('data-filter-venue');
-      if (venueSel) venueSel.value = state.venue;
-      shownLimit = PAGE;
-      render();
-      window.scrollTo({{ top: 0, behavior: 'smooth' }});
+      venueSel.value = fv.getAttribute('data-filter-venue');
+      shownLimit = PAGE; render();
     }}
     var sh = ev.target.closest('.ch-share');
     if (sh) {{
       var u = sh.getAttribute('data-url') || location.href;
       var t = sh.getAttribute('data-title') || document.title;
-      if (navigator.share) {{ navigator.share({{ title: t, url: u }}).catch(function () {{}}); }}
+      if (navigator.share) navigator.share({{ title: t, url: u }}).catch(function () {{}});
       else if (navigator.clipboard) {{
         navigator.clipboard.writeText(u);
         sh.textContent = '✓';
@@ -664,25 +649,6 @@ COMEDY_JS = f"""
       }}
     }}
   }});
-
-  function matches(s) {{
-    if (s.date < today) return false;
-    if (state.avail && s.soldout) return false;
-    if (state.free && !s.free) return false;
-    if (state.style !== 'all' && s.style !== state.style) return false;
-    if (state.venue !== 'all' && s.venue !== state.venue) return false;
-    if (state.date === 'today' && s.date !== today) return false;
-    if (state.date === 'tomorrow' && s.date !== tomorrow) return false;
-    if (state.date === 'weekend' && (s.date < fri || s.date > sun)) return false;
-    if (state.time === 'matinee' && s.hour >= 17) return false;
-    if (state.time === 'early' && (s.hour < 17 || s.hour >= 20)) return false;
-    if (state.time === 'late' && s.hour < 20) return false;
-    if (state.q) {{
-      var hay = (s.title + ' ' + s.venue + ' ' + s.area + ' ' + s.desc).toLowerCase();
-      if (hay.indexOf(state.q) === -1) return false;
-    }}
-    return true;
-  }}
 
   function cardHtml(s) {{
     var styleLabel = s.style === 'improv' ? 'Improv' : (s.style === 'openmic' ? 'Open Mic' : 'Stand-Up');
@@ -701,10 +667,10 @@ COMEDY_JS = f"""
       '<article class="ch-card">' +
       '<div class="ch-card-top">' +
       '<div class="ch-card-main">' +
-      '<h2 class="ch-card-title">' + titleHtml + '</h2>' +
-      '<p class="ch-card-time">' + esc(s.date_short) + ' · ' + esc(s.time_lbl) + '</p>' +
-      '<p class="ch-card-venue"><button type="button" class="ch-venue-btn" data-filter-venue="' + esc(s.venue) + '">' +
-      esc(s.venue) + '</button> · ' + esc(s.area) + '</p>' +
+      '<h3 class="ch-card-title">' + titleHtml + '</h3>' +
+      '<p class="ch-card-meta"><span class="ch-card-time">' + esc(s.time_lbl) + '</span> · ' +
+      '<button type="button" class="ch-venue-btn" data-filter-venue="' + esc(s.venue) + '">' + esc(s.venue) + '</button>' +
+      (s.area ? ' · ' + esc(s.area) : '') + '</p>' +
       '</div>' +
       '<div class="ch-card-actions">' + cta +
       '<button type="button" class="ch-share" title="Share show" aria-label="Share show" data-url="' + esc(s.url) + '" data-title="' + esc(s.title) + '">⤴</button>' +
@@ -716,73 +682,80 @@ COMEDY_JS = f"""
   }}
 
   function render() {{
-    var filtered = SHOWS.filter(matches);
+    var q = (searchIn.value || '').trim().toLowerCase();
+    var df = dateSel.value, tf = timeSel.value, vf = venueSel.value;
+    var freeOnly = freeChk.checked, availOnly = availChk.checked;
+    var activeBoros = new Set(boroChks.filter(function (c) {{ return c.checked; }}).map(function (c) {{ return c.value; }}));
+    var activeStyles = new Set(styleChks.filter(function (c) {{ return c.checked; }}).map(function (c) {{ return c.value; }}));
+
+    var filtered = SHOWS.filter(function (s) {{
+      if (s.date < today) return false;
+      if (availOnly && s.soldout) return false;
+      if (freeOnly && !s.free) return false;
+      if (!activeBoros.has(s.borough)) return false;
+      if (!activeStyles.has(s.style)) return false;
+      if (vf !== 'all' && s.venue !== vf) return false;
+      if (df === 'today' && s.date !== today) return false;
+      if (df === 'tomorrow' && s.date !== tomorrow) return false;
+      if (df === 'weekend' && (s.date < fri || s.date > sun)) return false;
+      if (df === 'week' && s.date > next7) return false;
+      if (tf === 'matinee' && s.hour >= 17) return false;
+      if (tf === 'early' && (s.hour < 17 || s.hour >= 20)) return false;
+      if (tf === 'late' && s.hour < 20) return false;
+      if (q && (s.title + ' ' + s.venue + ' ' + s.area + ' ' + s.desc).toLowerCase().indexOf(q) === -1) return false;
+      return true;
+    }});
+
     var slice = filtered.slice(0, shownLimit);
     countEl.textContent = filtered.length
-      ? 'Viewing ' + slice.length + ' of ' + filtered.length.toLocaleString() + ' shows'
+      ? 'Showing ' + slice.length + ' of ' + filtered.length.toLocaleString() + ' upcoming comedy shows'
       : '0 matching shows';
-    venueChip.innerHTML = state.venue !== 'all'
-      ? '<span class="ch-active-venue">📍 ' + esc(state.venue) + ' <button type="button" id="ch-clear-venue" aria-label="Clear venue">✕</button></span>'
-      : '';
-    var cv = document.getElementById('ch-clear-venue');
-    if (cv) cv.addEventListener('click', function () {{ state.venue = 'all'; venueSel.value = 'all'; shownLimit = PAGE; render(); }});
 
-    listEl.innerHTML = slice.length
-      ? slice.map(cardHtml).join('')
-      : '<div class="ch-empty">No comedy shows match those filters. Try widening the date or clearing search.</div>';
+    if (!slice.length) {{
+      listEl.innerHTML = '<div class="ch-empty">No comedy shows match these filters. Try resetting filters or widening the date.</div>';
+    }} else {{
+      // Group by Date -> Borough
+      var byDate = {{}}, dateOrder = [];
+      slice.forEach(function (s) {{
+        if (!byDate[s.date]) {{ byDate[s.date] = {{ hdr: s.date_hdr, boros: {{}} }}; dateOrder.push(s.date); }}
+        if (!byDate[s.date].boros[s.borough]) byDate[s.date].boros[s.borough] = [];
+        byDate[s.date].boros[s.borough].push(s);
+      }});
+      var out = [];
+      dateOrder.forEach(function (d) {{
+        var day = byDate[d];
+        out.push('<h2 class="ch-day-hdr">' + esc(day.hdr) + '</h2>');
+        BORO_ORDER.forEach(function (b) {{
+          var items = day.boros[b];
+          if (!items || !items.length) return;
+          out.push('<h3 class="ch-boro-hdr">' + esc(BORO_DISPLAY[b] || b) + '</h3>');
+          out.push('<div class="ch-cards">' + items.map(cardHtml).join('') + '</div>');
+        }});
+      }});
+      listEl.innerHTML = out.join('');
+    }}
     moreWrap.hidden = slice.length >= filtered.length;
     updateMap(filtered);
   }}
 
-  document.getElementById('ch-search').addEventListener('input', function (ev) {{
-    state.q = ev.target.value.trim().toLowerCase();
-    shownLimit = PAGE;
-    render();
-  }});
-  document.querySelectorAll('[data-date]').forEach(function (b) {{
-    b.addEventListener('click', function () {{
-      state.date = b.getAttribute('data-date');
-      document.querySelectorAll('[data-date]').forEach(function (x) {{ x.setAttribute('aria-pressed', String(x === b)); }});
-      shownLimit = PAGE;
-      render();
-    }});
-  }});
-  document.getElementById('ch-time').addEventListener('change', function (ev) {{
-    state.time = ev.target.value; shownLimit = PAGE; render();
-  }});
-  venueSel.addEventListener('change', function (ev) {{
-    state.venue = ev.target.value; shownLimit = PAGE; render();
-  }});
-  document.querySelectorAll('[data-style]').forEach(function (b) {{
-    b.addEventListener('click', function () {{
-      var val = b.getAttribute('data-style');
-      state.style = state.style === val ? 'all' : val;
-      document.querySelectorAll('[data-style]').forEach(function (x) {{
-        x.setAttribute('aria-pressed', String(x.getAttribute('data-style') === state.style));
-      }});
-      shownLimit = PAGE;
-      render();
-    }});
-  }});
-  document.getElementById('ch-free').addEventListener('click', function (ev) {{
-    state.free = !state.free; ev.currentTarget.setAttribute('aria-pressed', String(state.free));
+  function onChange() {{ shownLimit = PAGE; render(); }}
+  searchIn.addEventListener('input', onChange);
+  dateSel.addEventListener('change', onChange);
+  timeSel.addEventListener('change', onChange);
+  venueSel.addEventListener('change', onChange);
+  freeChk.addEventListener('change', onChange);
+  availChk.addEventListener('change', onChange);
+  boroChks.forEach(function (c) {{ c.addEventListener('change', onChange); }});
+  styleChks.forEach(function (c) {{ c.addEventListener('change', onChange); }});
+  document.getElementById('ch-reset').addEventListener('click', function () {{
+    searchIn.value = ''; dateSel.value = 'all'; timeSel.value = 'all'; venueSel.value = 'all';
+    freeChk.checked = false; availChk.checked = true;
+    boroChks.forEach(function (c) {{ c.checked = true; }});
+    styleChks.forEach(function (c) {{ c.checked = true; }});
     shownLimit = PAGE; render();
   }});
-  document.getElementById('ch-avail').addEventListener('click', function (ev) {{
-    state.avail = !state.avail; ev.currentTarget.setAttribute('aria-pressed', String(state.avail));
-    shownLimit = PAGE; render();
-  }});
-  moreBtn.addEventListener('click', function () {{ shownLimit += PAGE; render(); }});
-  var mobBtn = document.getElementById('ch-mob-map');
-  var mapCol = document.getElementById('ch-map-col');
-  if (mobBtn && mapCol) {{
-    mobBtn.addEventListener('click', function () {{
-      var open = mapCol.classList.toggle('open');
-      mobBtn.setAttribute('aria-pressed', String(open));
-      if (open) {{ initMap(); setTimeout(function () {{ if (map) map.invalidateSize(); }}, 150); }}
-    }});
-  }}
+  document.getElementById('ch-more').addEventListener('click', function () {{ shownLimit += PAGE; render(); }});
 
   render();
 }})();
-"""
+</script>"""
