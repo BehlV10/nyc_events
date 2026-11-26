@@ -1,5 +1,77 @@
 [
   {
+    "id": "wknd-nov27-christmas",
+    "match": {
+      "name_contains": "christmas carol at the merchant",
+      "venue_contains": "merchant"
+    },
+    "badge": "Theater Pick",
+    "spotlight": true,
+    "start_date": "2026-11-27",
+    "expires": "2026-11-29",
+    "note": "Charles Dickens (well, an actor playing him) performs A Christmas Carol by candlelight in the parlor of an 1832 rowhouse, the way he did on his 1867 New York tour."
+  },
+  {
+    "id": "wknd-nov27-seven",
+    "match": {
+      "name_contains": "seven guitars",
+      "venue_contains": "lincoln center"
+    },
+    "badge": "Theater Pick",
+    "spotlight": true,
+    "start_date": "2026-11-27",
+    "expires": "2026-11-29",
+    "note": "Lincoln Center Theater's revival of August Wilson's 1940s Pittsburgh drama about a blues singer with one shot at a record deal (Fri & Sat 2 & 8PM, Sun 3PM)."
+  },
+  {
+    "id": "wknd-nov27-muppet",
+    "match": {
+      "name_contains": "muppet christmas carol",
+      "venue_contains": "moving image"
+    },
+    "badge": "Family Pick",
+    "spotlight": true,
+    "start_date": "2026-11-27",
+    "expires": "2026-11-27",
+    "note": "The Muppets' Dickens, with Michael Caine as Scrooge, in its uncut version as part of MoMI's Jim Henson series."
+  },
+  {
+    "id": "wknd-nov27-momi",
+    "match": {
+      "name_contains": "momi after dark",
+      "venue_contains": "moving image"
+    },
+    "badge": "Fun Pick",
+    "spotlight": true,
+    "start_date": "2026-11-28",
+    "expires": "2026-11-28",
+    "note": "A lantern-lit tour of the museum with the lights off, focused on its spookiest objects (The Exorcist, The Silence of the Lambs), with a drink first."
+  },
+  {
+    "id": "wknd-nov27-anthony",
+    "match": {
+      "name_contains": "anthony linell",
+      "venue_contains": "public records"
+    },
+    "badge": "Club Pick",
+    "spotlight": true,
+    "start_date": "2026-11-27",
+    "expires": "2026-11-27",
+    "note": "Swedish techno producer Anthony Linell (Abdulla Rashim) on Public Records' superb sound system, with Jin Synth, Trailcam and more."
+  },
+  {
+    "id": "wknd-nov27-eli",
+    "match": {
+      "name_contains": "eli escobar",
+      "venue_contains": "public records"
+    },
+    "badge": "Club Pick",
+    "spotlight": true,
+    "start_date": "2026-11-29",
+    "expires": "2026-11-29",
+    "note": "A Sunday-afternoon disco and house session in the Public Records atrium with NYC's Eli Escobar and Jennifer Cardini."
+  },
+  {
     "id": "wknd-nov27-parade",
     "match": {
       "name_contains": "thanksgiving day parade",
@@ -480,18 +552,6 @@
     "note": "Mexican rock godfather Alex Lora and El Tri share a bill with Monterrey's El Gran Silencio."
   },
   {
-    "id": "wknd-nov27-36",
-    "match": {
-      "name_contains": "joe dwet file",
-      "venue_contains": "terminal 5"
-    },
-    "badge": "Concert Pick",
-    "spotlight": true,
-    "start_date": "2026-11-28",
-    "expires": "2026-11-28",
-    "note": "Haitian kompa star Joé Dwèt Filé headlines Terminal 5."
-  },
-  {
     "id": "wknd-nov27-37",
     "match": {
       "name_contains": "garbage day",
@@ -717,7 +777,7 @@
     "spotlight": true,
     "start_date": "2026-11-28",
     "expires": "2026-11-28",
-    "note": "A free tour of the gallery at Wave Hill, the Hudson-view garden estate."
+    "note": "A tour of the gallery at Wave Hill, the Hudson-view garden estate (free, but grounds admission is only free on Thursdays)."
   },
   {
     "id": "wknd-nov27-56",
@@ -777,7 +837,7 @@
     "spotlight": true,
     "start_date": "2026-11-29",
     "expires": "2026-11-29",
-    "note": "Central Park Swings' season-finale swing dance, if the weather holds."
+    "note": "Central Park Swings' season-finale swing dance by Turtle Pond, 3–5:30PM. It only runs if it's above 50°F and clear, so check centralparkswings.com before you go."
   },
   {
     "id": "wknd-nov27-61",
@@ -837,7 +897,7 @@
     "spotlight": true,
     "start_date": "2026-11-29",
     "expires": "2026-11-29",
-    "note": "UCB's long-running flagship improv show, free on Sunday nights."
+    "note": "UCB's long-running flagship improv show, free on Sunday nights at the new 14th St theater (reserve online and arrive by 8:25PM)."
   },
   {
     "id": "wknd-nov27-66",
@@ -861,7 +921,7 @@
     "spotlight": true,
     "start_date": "2026-11-29",
     "expires": "2026-11-29",
-    "note": "Ride vintage subway cars on the Transit Museum's annual holiday Nostalgia Train, for the price of a regular fare."
+    "note": "Vintage 1930s subway cars run between 2 Av–Houston St (uptown F platform) and 96 St–2 Av (Q line), 10AM–5PM, for the price of a regular fare."
   },
   {
     "id": "wknd-nov27-68",

@@ -101,6 +101,13 @@ class VenuePinTest(unittest.TestCase):
         geo = venues_geo.resolve_event_geo({"venue": "Brooklyn Society for Ethical Culture"})
         self.assertEqual(geo["venue"], "Brooklyn Society for Ethical Culture")
 
+    def test_ucb_is_on_14th_street(self):
+        # The Hell's Kitchen theater closed; UCB New York reopened at 242 E 14th St in 2024.
+        for name in ("Upright Citizens Brigade (UCB)", "UCB Theatre"):
+            geo = venues_geo.resolve_event_geo({"venue": name})
+            self.assertEqual(geo["address"], "242 E 14th St, New York, NY")
+            self.assertEqual(geo["neighborhood"], "East Village")
+
 
 class HolidayMarketTest(unittest.TestCase):
     def test_market_sources_use_current_pages(self):
