@@ -49,7 +49,7 @@ from scrapers import (
 )
 from holiday_themes import HOLIDAYS, HOLIDAY_KEYS, greeting_html, holiday_calendar, holiday_on, holiday_theme_css
 from lgbtq import is_lgbtq_event
-from newsletter import newsletter_signup_html
+from newsletter import PAGE_SLUG as NEWSLETTER_SLUG, newsletter_signup_html
 from light_theme import LIGHT_THEME_CSS
 from scrapers import theater_only_by_lookalike  # noqa: E402
 from scrapers import _MARKET_OVERRIDABLE, admission_price, is_market_or_festival, keep_music_venue_category, mentions_free
@@ -2954,6 +2954,7 @@ def render_page(results, split_deferred=False, context_out=None):
         weather_pill_html = f'<span class="pill-weather" title="{weather.get("label", "")} in NYC (Central Park)">{weather.get("icon", "🌤️")} {weather.get("temp", "--")}°F <span class="weather-label">{weather.get("label", "")}</span></span>'
 
     highlights = _load_highlights()
+    newsletter_url = f"{site_url}/{NEWSLETTER_SLUG}/"
 
     def is_recurring(e):
         return recurring_key(e) in recurring_keys
@@ -3090,7 +3091,8 @@ def render_page(results, split_deferred=False, context_out=None):
         hl_attr = ' data-highlight="true"' if hl else ""
         b_text = (hl.get("badge") or "Editor's Pick") if hl else ""
         hl_badge = f'<span class="badge-highlight">✨ {escape(b_text)}</span>' if hl else ""
-        hl_note = f'<div class="curator-note"><span class="note-label">Why we picked it:</span> {escape(hl["note"])}</div>' if (hl and hl.get("note")) else ""
+        hl_note = (f'<div class="curator-note"><span class="note-label">Why we picked it:</span> {escape(hl["note"])}'
+                   f' <a class="note-nl" href="{newsletter_url}">📬 Get picks like these weekly</a></div>') if (hl and hl.get("note")) else ""
         body_desc = hl_note or desc_html
 
         # Flags are emitted only when true (the page tests `=== 'true'`), and nothing that the
@@ -4283,6 +4285,14 @@ def render_page(results, split_deferred=False, context_out=None):
     font-weight: 700;
     color: #ffca47;
     margin-right: 5px;
+  }}
+  .curator-note .note-nl {{
+    display: inline-block;
+    margin-left: 4px;
+    font-weight: 700;
+    font-size: 11.5px;
+    color: #ffca47;
+    white-space: nowrap;
   }}
   /* Simple View: compact scan mode showing just time, title, and venue */
   body.simple-view li.event {{
