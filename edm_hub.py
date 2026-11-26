@@ -27,11 +27,7 @@ _EDM_SUBGENRE_PATTERNS = [
     ('club', '🪩 DJ Sets & Dance', '🪩', re.compile(r'(?i)\b(dj\s+(set|night|party|session|lineup|residency)|dance\s+party|club\s+night|all-night\s+dance|rave\b|boiler\s+room|turntablism|guest\s+dj|resident\s+dj)\b')),
 ]
 
-_EDM_FONTS = (
-    '<link rel="preconnect" href="https://fonts.googleapis.com">'
-    '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
-    '<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800;900&family=Syne:wght@700;800;900&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">'
-)
+_EDM_FONTS = ""  # system font, like the rest of the site
 
 _EDM_HERO_ART = """<svg class="edm-hero-art" viewBox="0 0 900 200" aria-hidden="true" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
   <defs>
@@ -118,7 +114,7 @@ _EDM_HERO_ART = """<svg class="edm-hero-art" viewBox="0 0 900 200" aria-hidden="
     <rect x="-135" y="-12" width="270" height="24" rx="12" fill="#04060e" stroke="#00f0ff" stroke-width="1.4" opacity="0.95"/>
     <circle cx="-118" cy="0" r="4" fill="#00f0ff" filter="url(#glow-neon)"/>
     <circle cx="118" cy="0" r="4" fill="#ff007f" filter="url(#glow-neon)"/>
-    <text x="0" y="4" text-anchor="middle" font-family="'Orbitron', -apple-system, sans-serif" font-size="10" font-weight="800" fill="#00f0ff" letter-spacing="1.4">⚡ NYC UNDERGROUND &amp; CLUBS</text>
+    <text x="0" y="4" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="10" font-weight="800" fill="#00f0ff" letter-spacing="1.4">⚡ NYC UNDERGROUND &amp; CLUBS</text>
   </g>
 </svg>"""
 
@@ -143,8 +139,8 @@ _EDM_CSS = """
     background: var(--bg) !important;
     color: var(--fg) !important;
   }
-  .edm-hub h1, .edm-hub h2, .edm-hub h3, .edm-hub .logo, .edm-hub .edm-chip, .edm-hub .cta-btn, .edm-hub .edm-card-subgenre, .edm-filter-label {
-    font-family: "Syne", "Orbitron", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  .edm-hub h1, .edm-hub h2, .edm-hub h3, .edm-hub .logo, .edm-hub .edm-chip, .edm-hub .cta-btn, .edm-filter-label {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   }
   .edm-hub header {
     background: rgba(7, 8, 15, 0.92) !important;
@@ -394,29 +390,24 @@ _EDM_CSS = """
     border-radius: 999px;
   }
   .edm-city-cards {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 14px;
-  }
-  .hub-card.edm-card {
-    background: #0d1020;
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 14px;
-    overflow: hidden;
-    position: relative;
     display: flex;
     flex-direction: column;
-    transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    gap: 6px;
+  }
+  .hub-card.edm-card {
+    display: grid;
+    grid-template-columns: 78px minmax(0, 1fr);
+    gap: 12px;
+    padding: 10px 14px;
+    background: #0d1020;
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 10px;
+    box-shadow: inset 3px 0 0 var(--edm-band);
+    transition: border-color 0.15s ease, background 0.15s ease;
   }
   .hub-card.edm-card:hover {
-    transform: translateY(-2px);
-    border-color: var(--edm-band);
-    box-shadow: 0 0 18px rgba(0, 240, 255, 0.18), 0 8px 24px rgba(0,0,0,0.4);
-  }
-  .edm-card-band {
-    height: 3px;
-    background: var(--edm-band);
-    box-shadow: 0 0 8px var(--edm-band);
+    background: #111527;
+    border-color: rgba(0, 240, 255, 0.28);
   }
   .edm-k-techno { --edm-band: var(--cyan); }
   .edm-k-house { --edm-band: var(--pink); }
@@ -425,34 +416,24 @@ _EDM_CSS = """
   .edm-k-latin { --edm-band: #ff8c00; }
   .edm-k-hiphop { --edm-band: #a855f7; }
   .edm-k-club { --edm-band: var(--yellow); }
-  .edm-card-body {
-    padding: 14px 16px;
+  .edm-row-when {
     display: flex;
     flex-direction: column;
-    gap: 8px;
-    flex: 1;
+    align-items: flex-start;
+    gap: 5px;
+    padding-top: 2px;
+    font-size: 12px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
   }
-  .edm-card-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-  }
-  .edm-card-subgenre {
-    font-size: 11px;
-    font-weight: 800;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--edm-band);
-    display: flex;
-    align-items: center;
-    gap: 4px;
-  }
+  .edm-row-when .badge { white-space: normal; max-width: 100%; overflow-wrap: break-word; line-height: 1.3; padding: 2px 6px; }
+  .edm-row-main { min-width: 0; }
   .edm-card-title {
-    margin: 0;
-    font-size: 17px;
-    font-weight: 700;
-    line-height: 1.25;
+    margin: 0 0 3px;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
   }
   .edm-card-title a {
     color: #fff;
@@ -463,54 +444,31 @@ _EDM_CSS = """
     text-decoration: underline;
   }
   .edm-card-venue {
-    font-size: 13px;
+    font-size: 12.5px;
     color: #a4b3c9;
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 4px 10px;
     flex-wrap: wrap;
   }
   .edm-venue-link {
     color: #b8c7dd;
     text-decoration: none;
     border-bottom: 1px dotted rgba(0, 240, 255, 0.35);
-    font-weight: 600;
   }
   .edm-venue-link:hover {
     color: var(--cyan);
     border-bottom-color: var(--cyan);
   }
-  .edm-card-desc {
-    font-size: 12.5px;
-    color: var(--muted);
-    line-height: 1.45;
-    margin: 2px 0 6px;
-    overflow-wrap: anywhere;
-  }
-  .edm-card-footer {
-    margin-top: auto;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding-top: 10px;
-    border-top: 1px solid rgba(255,255,255,0.06);
-  }
-  .edm-ticket-btn {
-    background: linear-gradient(135deg, rgba(0, 240, 255, 0.15), rgba(168, 85, 247, 0.2));
-    border: 1px solid rgba(0, 240, 255, 0.4);
-    color: #fff;
+  .edm-card-subgenre {
     font-size: 12px;
-    font-weight: 700;
-    padding: 5px 12px;
-    border-radius: 6px;
-    text-decoration: none;
-    transition: all 0.15s ease;
+    color: var(--edm-band);
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
   }
-  .edm-ticket-btn:hover {
-    background: var(--cyan);
-    color: #07080f;
-    box-shadow: 0 0 12px rgba(0, 240, 255, 0.5);
-    text-decoration: none;
+  @media (max-width: 520px) {
+    .hub-card.edm-card { grid-template-columns: 64px minmax(0, 1fr); gap: 10px; }
   }
   @media (max-width: 860px) {
     .edm-layout { grid-template-columns: 1fr; gap: 16px; }
@@ -699,23 +657,17 @@ def render_body(events, city_of, is_free, query, title, subtitle, city_labels):
             badge = f'<span class="badge badge-price">{escape(str(e["price"]))[:24]}</span>'
         else:
             badge = ""
-        desc = re.sub(r"\s+", " ", str(e.get("description") or "")).strip()
-        desc_html = f'<p class="edm-card-desc">{escape(desc[:160] + ("…" if len(desc) > 160 else ""))}</p>' if desc else ""
         url = escape(e.get("url") or "../")
+        if e.get("_venue_slug"):
+            venue_html = f'<a class="edm-venue-link" href="../venues/{e["_venue_slug"]}/" title="Upcoming events at {escape(raw_venue)}">{escape(raw_venue)}</a>'
+        else:
+            venue_html = f'<a class="edm-venue-link" href="{gmaps_url}" target="_blank" rel="noopener" title="Open {escape(raw_venue)} in Google Maps">{escape(raw_venue)}</a>'
+        # A row like the main calendar: time and price on the left, title, venue and style beside them.
         return f"""<article class="hub-card edm-card edm-k-{key}" data-city="{city}" data-day="{t.date().isoformat()}" data-genre="{key}" data-area="{city}" data-when="{_when_tag(t)}" data-free="{0 if paid else 1}">
-  <div class="edm-card-band"></div>
-  <div class="edm-card-body">
-    <div class="edm-card-top">
-      <div class="edm-card-subgenre"><span aria-hidden="true">{emoji}</span> {escape(label)}</div>
-      <div class="hub-badges">{badge}</div>
-    </div>
+  <div class="edm-row-when"><time class="hub-date">{when}</time>{badge}</div>
+  <div class="edm-row-main">
     <h3 class="edm-card-title"><a href="{url}" target="_blank" rel="noopener">{escape(e.get('name') or 'Event')}</a></h3>
-    <div class="edm-card-venue">{(f'<a class="edm-venue-link" href="../venues/{e["_venue_slug"]}/" title="Upcoming events at {escape(raw_venue)}">📍 {escape(raw_venue)}</a>' if e.get("_venue_slug") else f'<a class="edm-venue-link" href="{gmaps_url}" target="_blank" rel="noopener" title="Open {escape(raw_venue)} in Google Maps">📍 {escape(raw_venue)}</a>')}</div>
-    {desc_html}
-    <div class="edm-card-footer">
-      <time class="hub-date">{when}</time>
-      <a href="{url}" target="_blank" rel="noopener" class="edm-ticket-btn">Tickets / Info →</a>
-    </div>
+    <div class="edm-card-venue">{venue_html}<span class="edm-card-subgenre"><span aria-hidden="true">{emoji}</span> {escape(label)}</span></div>
   </div>
 </article>"""
 
