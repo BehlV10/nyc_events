@@ -672,6 +672,13 @@ def _free_kind(e):
     name = e.get("name") or ""
     if _NOT_FREE_RE.search(price) or (not price and _NOT_FREE_RE.search(f"{name} {desc}")):
         return None
+    # A bare "Free" from a feed that calls everything free (NYC Parks) loses to the listing's own
+    # words ("Free with admission to the grounds") and to another listing's ticket price ("$35").
+    if price.lower() in ("free", "free!"):
+        if _NOT_FREE_RE.search(desc) or any(
+                re.match(r"\s*(?:from\s+)?\$\s?[1-9]", a.get("price") or "", re.I)
+                for a in e.get("_alt_sources") or []):
+            return None
     if not _free_signal(e):
         return None
     if _FREE_TIER_RE.search(price) or _FREE_TIER_RE.search(name) or (not price and _FREE_TIER_RE.search(desc)):
@@ -1703,6 +1710,55 @@ def _fold_guide_copies(cards):
     return [e for e in cards if id(e) not in drop]
 
 
+_DIRECTORY_HOST_RE = re.compile(r"(?i)^https?://(?:[\w-]+\.)*(?:songkick\.com|bandsintown\.com|jambase\.com)(?:[/:?#]|$)")
+
+
+def _drop_contradicted_directory_cards(cards):
+    """Concert directories (Songkick, Bandsintown, JamBase) keep tour dates that were moved or
+    dropped: Songkick still had Joé Dwèt Filé at Terminal 5 on a night the venue sold Song Dongye.
+    A card that only a directory lists is dropped when the same venue has a card from anyone else
+    for a different act within 30 minutes of it. If the directory's act were real, the venue's
+    calendar or ticket seller would list it too, and _fold_guide_copies would have merged them."""
+    aware = lambda t: t if t.tzinfo else t.replace(tzinfo=EASTERN)
+
+    def directory_only(e):
+        urls = [e.get("url") or ""] + [a.get("url") or "" for a in e.get("_alt_sources") or []]
+        return all(_DIRECTORY_HOST_RE.search(u) for u in urls if u) and bool(e.get("url"))
+
+    by_word = {}
+    for c in cards:
+        if not directory_only(c) and c.get("name") and isinstance(c.get("_time"), datetime) and not c.get("_time_unknown"):
+            for w in _plain_venue_words(c.get("venue")):
+                by_word.setdefault(w, []).append(c)
+    drop = set()
+    for g in cards:
+        if not directory_only(g) or not g.get("name") or not isinstance(g.get("_time"), datetime) or g.get("_time_unknown"):
+            continue
+        near = {id(c): c for w in _plain_venue_words(g.get("venue")) for c in by_word.get(w, ())}
+        if any(abs((aware(c["_time"]) - aware(g["_time"])).total_seconds()) <= 1800
+               and _same_venue_strict(g, c) and _is_seller_or_venue_card(c)
+               and _titles_unrelated(g["name"], c["name"]) and not _same_act(g["name"], c["name"])
+               for c in near.values()):
+            drop.add(id(g))
+    return [e for e in cards if id(e) not in drop]
+
+
+def _same_venue_strict(a, b):
+    """One room, not just a shared word: "Plaza Hotel" is not "Irving Plaza", and a hotel's rooftop
+    bar is not its ballroom. Same map pin (within ~70 m), or the same distinctive venue words."""
+    g1, g2 = _cached_geo(a), _cached_geo(b)
+    if g1 and g2:
+        return abs(g1["lat"] - g2["lat"]) < 0.0007 and abs(g1["lng"] - g2["lng"]) < 0.0007
+    w1, w2 = _plain_venue_words(a.get("venue")), _plain_venue_words(b.get("venue"))
+    return bool(w1) and w1 == w2
+
+
+def _is_seller_or_venue_card(c):
+    """A listing from the venue's own calendar or a ticket seller (Ticketmaster, DICE, AXS, ...),
+    not a community or keyword feed (Meetup, AllEvents) that could be anything at that address."""
+    return _url_priority(c.get("url"), c.get("_source_venue") or c.get("source")) >= 8
+
+
 def _titles_unrelated(t1, t2):
     """No meaningful word in common, and not just a spacing/punctuation variant ("half•alive"/"halfalive")."""
     if not t1 or not t2:
@@ -2475,6 +2531,7 @@ def _merge_duplicates(events, word_freq=None):
             if any(_RSVP_HOST_RE.search(u) for u in urls) and any(_TICKET_SELLER_RE.search(u) for u in urls):
                 ev["price"] = None
     out = _fold_guide_copies(out)
+    out = _drop_contradicted_directory_cards(out)
     for ev in out:
         _prefer_primary_link(ev)
         ev.pop("_price_rank", None)
