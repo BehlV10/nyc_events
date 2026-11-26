@@ -27,7 +27,7 @@ class GuideThemes(unittest.TestCase):
             self.assertIn(hub_theme.BASE_CSS, html.split(hub_theme.STYLE_CSS[style])[0], slug)
 
     def test_plain_guides_get_no_styled_overrides(self):
-        html = seo.render_hub_page("comedy-nyc", [])
+        html = seo.render_hub_page("comedy", [])
         for css in hub_theme.STYLE_CSS.values():
             self.assertNotIn(css, html)
 

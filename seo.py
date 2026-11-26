@@ -20,6 +20,7 @@ from html import escape
 
 import camps
 import camps_hub
+import comedy_hub
 import edm_hub
 import film_hub
 import hub_theme
@@ -292,8 +293,9 @@ HUBS = {
         "subtitle": "Techno, house, and dance parties at Nowadays, Elsewhere, Knockdown Center, Bossa Nova Civic Club, and more.",
         "badge": "EDM & DJ NIGHTS", "query": "#cat=Music+%26+nightlife",
     },
-    "comedy-nyc": {
-        "title": "Stand-Up Comedy Shows in NYC", "cats": {"comedy"},
+    "comedy": {
+        "title": "Stand-Up Comedy Shows in NYC", "cats": {"comedy"}, "style": "comedy",
+        "limit": comedy_hub.CARD_LIMIT,
         "subtitle": "Stand-up, improv, and open mics at the Comedy Cellar, The Stand, Caveat, The Bell House, and more.",
         "badge": "COMEDY", "query": "#cat=Arts+%26+culture",
     },
@@ -892,6 +894,10 @@ def render_hub_page(slug, dated, site_url=None, max_events=120):
         hero, filters, body = edm_hub.render_body(events, city_of, _is_event_free, hub["query"], hub["title"], hub["subtitle"], CITY_LABELS)
         extra_head, extra_css, foot_js = edm_hub._EDM_FONTS, edm_hub._EDM_CSS, edm_hub._EDM_FILTER_JS
         body_tag = '<body class="edm-hub">'
+    elif hub.get("style") == "comedy":
+        hero, filters, body = comedy_hub.render_body(events, city_of, _is_event_free, hub["query"], hub["title"], hub["subtitle"], CITY_LABELS)
+        extra_head, extra_css, foot_js = comedy_hub.COMEDY_HEAD, comedy_hub.COMEDY_CSS, comedy_hub.COMEDY_JS
+        body_tag = '<body class="comedy-hub">'
     elif hub.get("style") == "film":
         hero, filters, body = film_hub.render_body(events, city_of, hub["query"], hub["title"], hub["subtitle"], CITY_LABELS)
         extra_head, extra_css, foot_js = film_hub.FILM_FONTS, film_hub.FILM_CSS, film_hub.FILM_JS
@@ -1075,7 +1081,7 @@ def build_llms_txt(total_events, n_sources, site_url=None):
 
 
 # Old hub URLs that moved; each gets a stub page that forwards to the new one.
-HUB_REDIRECTS = {"dj-techno-nights-nyc": "edm"}
+HUB_REDIRECTS = {"dj-techno-nights-nyc": "edm", "comedy-nyc": "comedy"}
 
 
 def render_redirect_page(new_slug, site_url=None):

@@ -104,11 +104,11 @@ class TestStructuredData(unittest.TestCase):
 
     def test_hub_page_renders_json_ld(self):
         dated = _dated([_ev("Comedy Cellar Showcase", _at(1, 20), venue="Comedy Cellar", category="comedy")])
-        page = seo.render_hub_page("comedy-nyc", dated, "https://nycevents.example")
+        page = seo.render_hub_page("comedy", dated, "https://nycevents.example")
         blocks = [json.loads(b) for b in re.findall(r'<script type="application/ld\+json">(.*?)</script>', page, re.S)]
         self.assertEqual([b["@type"] for b in blocks], ["ItemList", "BreadcrumbList"])
         self.assertEqual(blocks[0]["itemListElement"][0]["item"]["name"], "Comedy Cellar Showcase")
-        self.assertIn('href="https://nycevents.example/comedy-nyc/"', page)
+        self.assertIn('href="https://nycevents.example/comedy/"', page)
 
 
 class TestFeeds(unittest.TestCase):
