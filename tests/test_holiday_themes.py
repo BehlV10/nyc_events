@@ -89,6 +89,19 @@ class HolidayPage(unittest.TestCase):
 
     def test_greetings_rendered(self):
         self.assertEqual(self.html.count('class="holiday-greeting"'), len(H.HOLIDAYS))
+        self.assertIn('data-for="thanksgiving" data-lines="2"', self.html)
+        self.assertIn("Happy Thanksgiving, New York!", self.html)
+        self.assertIn("Macy&#x27;s Parade moved to Saturday", self.html)
+
+    def test_mobile_banner_and_view_bar_layout(self):
+        # Add Event sits in the top-right banner-theme-slot; Refresh link is gone
+        slot_start = self.html.index('class="banner-theme-slot"')
+        meta_start = self.html.index('class="banner-meta-pill"')
+        self.assertIn('id="btn-open-submit-modal"', self.html[slot_start:meta_start])
+        self.assertNotIn('?refresh=1', self.html)
+        # Map venue count sits in the map header rather than crowding .view-actions
+        map_header_start = self.html.index('class="map-header-title"')
+        self.assertIn('id="map-venue-stat"', self.html[map_header_start:map_header_start + 350])
 
 
 class Icons(unittest.TestCase):
