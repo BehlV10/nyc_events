@@ -262,7 +262,8 @@ def render_highlights_page(dated=None, site_url=None, today=None, days=None):
   <h1>NYC Event Highlights</h1>
   <p class="lede">The standout things to do each day across all five boroughs for the next two to three weeks.
   <strong>✨ Hand-picked highlights</strong> (in gold) carry our written notes on why they're worth going to.
-  For everything happening across the city, see the <a href="../">full calendar</a>.</p>
+  For everything happening across the city, see the <a href="../">full calendar</a>, or the
+  <a href="../weekend-guide/">weekend</a> and <a href="../weekday-guide/">weekday</a> guides.</p>
 
   <div class="controls" role="region" aria-label="Choose dates">
     <div class="range">
