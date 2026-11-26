@@ -218,8 +218,24 @@ def _weekend_dates(today):
     return {fri, fri + timedelta(days=1), fri + timedelta(days=2)}
 
 
+def _weekday_dates(today):
+    wd = today.weekday()
+    mon = today - timedelta(days=wd) if wd <= 3 else today + timedelta(days=7 - wd)
+    return {mon + timedelta(days=i) for i in range(4)}
+
+
 HUBS = {
     # High-intent time + intent pages
+    "weekend": {
+        "title": "Things to Do in NYC This Weekend", "time": "weekend",
+        "subtitle": "Concerts, comedy, DJ nights, markets, run clubs, and free events across all five boroughs this weekend.",
+        "badge": "THIS WEEKEND", "query": "#t=weekend",
+    },
+    "weekdays": {
+        "title": "Weekday Events in NYC (Mon–Thu)", "time": "weekdays",
+        "subtitle": "Monday through Thursday concerts, comedy, trivia, run clubs, talks, and free things to do across all five boroughs.",
+        "badge": "WEEKDAYS (MON–THU)", "query": "",
+    },
     "things-to-do-nyc-this-weekend": {
         "title": "Things to Do in NYC This Weekend", "time": "weekend",
         "subtitle": "Concerts, comedy, DJ nights, markets, run clubs, and free events across all five boroughs this weekend.",
@@ -565,6 +581,8 @@ def hub_events(hub, dated, limit=None):
         if time_rule == "today" and d != today:
             continue
         if time_rule == "weekend" and d not in _weekend_dates(today):
+            continue
+        if time_rule == "weekdays" and d not in _weekday_dates(today):
             continue
         cat = e.get("category") or "other"
         if cat == "dance class" or (cat == "services" and hub.get("niche") != "crafts"):
