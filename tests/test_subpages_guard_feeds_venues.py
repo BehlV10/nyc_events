@@ -168,6 +168,21 @@ class LayoutAndScripts(unittest.TestCase):
         self.assertNotIn("auto-fill, minmax(320px", film_hub.FILM_CSS)
         self.assertIn("grid-template-columns:78px minmax(0,1fr)", seo._HUB_CSS)
 
+    def test_edm_is_plain_text_rows(self):
+        import edm_hub
+        self.assertEqual(edm_hub._EDM_FONTS, "")
+        for font in ("Orbitron", "Syne", "Space Grotesk", "fonts.googleapis"):
+            self.assertNotIn(font, open(edm_hub.__file__).read(), font)
+        self.assertIn("grid-template-columns: 78px minmax(0, 1fr)", edm_hub._EDM_CSS)
+        html = seo.render_hub_page("edm", _dated({"Club Feed": [
+            ("Hard Techno All Night", _day_at(1, 23), {"category": "clubbing", "venue": "Nowadays", "description": "Long blurb"})]}), SITE)
+        card = html[html.index('<article class="hub-card edm-card'):]
+        card = card[:card.index("</article>")]
+        self.assertIn('class="edm-row-when"', card)
+        self.assertIn("Hard Techno All Night", card)
+        self.assertNotIn("Long blurb", card)
+        self.assertNotIn("edm-ticket-btn", card)
+
     def test_maps_use_keyless_tiles(self):
         import comedy_hub, tech_hub
         for mod in (comedy_hub, tech_hub):

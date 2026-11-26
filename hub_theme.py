@@ -229,13 +229,10 @@ STYLE_CSS["edm"] = """
   [data-theme="light"] .edm-city-pill.city-bronx { color:#047857; }
   [data-theme="light"] .edm-city-pill.city-citywide { color:#6d28d9; }
   [data-theme="light"] .edm-city-head .count { background:rgba(15,20,36,.06); }
-  [data-theme="light"] .hub-card.edm-card { background:#ffffff; border-color:rgba(15,20,36,.09); box-shadow:0 1px 3px rgba(15,20,36,.05); }
-  [data-theme="light"] .hub-card.edm-card:hover { box-shadow:0 6px 20px rgba(8,145,178,.18); }
+  [data-theme="light"] .hub-card.edm-card { background:#ffffff; border-color:rgba(15,20,36,.09); }
+  [data-theme="light"] .hub-card.edm-card:hover { background:#f6f9fc; border-color:rgba(8,145,178,.35); }
   [data-theme="light"] .edm-card-venue { color:#556079; }
   [data-theme="light"] .edm-venue-link { color:#334060; }
-  [data-theme="light"] .edm-card-footer { border-top-color:rgba(15,20,36,.08); }
-  [data-theme="light"] .edm-ticket-btn { background:rgba(8,145,178,.08); color:#0e5a70; }
-  [data-theme="light"] .edm-ticket-btn:hover { color:#fff; }
   [data-theme="light"] .edm-hub .badge-free { background:rgba(5,150,105,.10); color:#047857; border-color:#059669; }
   [data-theme="light"] .edm-hub .badge-price { background:rgba(15,20,36,.06); }
 """

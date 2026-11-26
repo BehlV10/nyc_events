@@ -676,6 +676,7 @@ _HUB_CSS = """
           display:grid; grid-template-columns:78px minmax(0,1fr); column-gap:12px; align-items:start; }
   .card > .meta { grid-row:1 / span 3; flex-direction:column; justify-content:flex-start; align-items:flex-start; gap:6px; padding-top:2px; }
   .card > :not(.meta) { grid-column:2; }
+  .card > .meta .badge { white-space:normal; max-width:100%; overflow-wrap:break-word; line-height:1.3; padding:1px 6px; }
   @media (max-width:520px) { .card { grid-template-columns:64px minmax(0,1fr); column-gap:10px; } }
   .card:hover { background:var(--card-hover); }
   .meta { display:flex; justify-content:space-between; gap:8px; font-size:12px; color:var(--muted); }
