@@ -4170,6 +4170,7 @@ def render_page(results, split_deferred=False, context_out=None):
   /* View Switcher */
   .view-switch-bar {{
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 10px;
@@ -4897,13 +4898,40 @@ def render_page(results, split_deferred=False, context_out=None):
   }}
   @media (max-width: 860px) {{
     .banner-title {{ font-size: 28px; }}
-    .banner {{ min-height: 190px; padding: 24px 16px 16px; width: 100%; max-width: 100vw; }}
+    .banner {{ min-height: 190px; padding: 76px 16px 16px; width: 100%; max-width: 100vw; }}
     .banner-meta-pill {{
       border-radius: var(--radius-md);
       font-size: 12px;
       padding: 6px 12px;
       gap: 6px 10px;
       max-width: 100%;
+    }}
+    .view-switch-bar {{
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 6px 8px;
+    }}
+    .view-toggle {{
+      flex: 1 1 auto;
+      min-width: 0;
+    }}
+    .view-btn {{
+      padding: 5px 10px;
+      font-size: 11.5px;
+      white-space: nowrap;
+      flex: 1 1 auto;
+      justify-content: center;
+    }}
+    .view-actions {{
+      gap: 6px;
+      margin-left: auto;
+    }}
+    .map-toggle-btn,
+    .simple-view-btn {{
+      padding: 5px 11px;
+      font-size: 12px;
+      min-width: 0;
+      white-space: nowrap;
     }}
     .layout {{
       grid-template-columns: minmax(0, 1fr);
@@ -5414,7 +5442,16 @@ def render_page(results, split_deferred=False, context_out=None):
     margin-top: 4px;
   }}
   /* ---- Visual themes (ported from Boston events) ---- */
-  .banner-theme-slot {{ position: absolute; top: 14px; right: 16px; z-index: 5; }}
+  .banner-theme-slot {{
+    position: absolute;
+    top: 14px;
+    right: 16px;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+  }}
   .theme-toggle-wrap {{
     display: inline-flex;
     align-items: center;
@@ -6385,6 +6422,9 @@ def render_page(results, split_deferred=False, context_out=None):
           <button type="button" class="theme-pill-btn" data-theme="anime" role="radio" aria-checked="false" title="Anime theme">🌸</button>
         </div>
       </div>
+      <button type="button" class="pill-submit-btn" id="btn-open-submit-modal" aria-haspopup="dialog" aria-expanded="false">
+        <span>＋ Add Event</span>
+      </button>
     </div>
     <div class="banner-svg-wrap">
       {BANNER_SVG}
@@ -6398,12 +6438,6 @@ def render_page(results, split_deferred=False, context_out=None):
         {weather_pill_html}
         <span class="pill-dot">·</span>
         <span class="pill-stat"><strong>{total:,}</strong> events · <strong>{len(venue_list)}</strong> venues &amp; feeds</span>
-        <span class="pill-dot">·</span>
-        <button type="button" class="pill-submit-btn" id="btn-open-submit-modal" aria-haspopup="dialog" aria-expanded="false">
-          <span>＋ Add Event</span>
-        </button>
-        <span class="pill-dot">·</span>
-        <a href="?refresh=1" class="pill-refresh" title="Force refresh live feeds">↻ Refresh</a>
       </div>
     </div>
   </div>
@@ -6475,9 +6509,6 @@ def render_page(results, split_deferred=False, context_out=None):
           </button>
         </div>
         <div class="view-actions">
-          <span id="map-venue-stat" class="map-venue-stat" style="display: none;">
-            <strong id="map-venue-count">0</strong> venues
-          </span>
           <button type="button" class="map-toggle-btn" id="btn-view-map" title="Toggle interactive venue map">
             <span id="map-btn-label">Map</span>
           </button>
@@ -6540,6 +6571,7 @@ def render_page(results, split_deferred=False, context_out=None):
           <div class="map-header-title">
             <span class="live-pulse"></span>
             <strong>NYC Live Map</strong>
+            <span id="map-venue-stat" class="map-venue-stat" style="display: none;">· <strong id="map-venue-count">0</strong> venues</span>
             <span class="map-hint">· OpenStreetMap · Pins update with your date &amp; filters</span>
           </div>
           <div class="map-header-actions">
