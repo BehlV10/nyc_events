@@ -6732,11 +6732,19 @@ def _remember_luma_calendar(cal):
         _LUMA_DISCOVERED[api_id] = name
 
 
+_NYC_HIDDEN_LOC_RE = re.compile(r"\b(new york|manhattan|brooklyn|queens|bronx|staten island|nyc|soho|tribeca|flatiron|midtown|williamsburg|dumbo|chelsea|east village|west village|lower east side)\b", re.I)
+_ONLINE_LOC_RE = re.compile(r"\b(online|virtual|zoom|webinar|livestream|remote)\b", re.I)
+
+
 def _near_nyc(ev, km=40):
     import math
     lat, lng = ev.get("lat"), ev.get("lng")
     if lat is None or lng is None:
-        return False  # online or hidden-location: can't tell it's local
+        # Keep in-person NYC events whose exact street address is hidden until RSVP
+        loc = f"{ev.get('venue') or ''} {ev.get('neighborhood') or ''} {ev.get('address') or ''}"
+        if _ONLINE_LOC_RE.search(loc) or _ONLINE_LOC_RE.search(ev.get("name") or ""):
+            return False
+        return bool(_NYC_HIDDEN_LOC_RE.search(loc))
     dy = (float(lat) - _NYC_CENTER[0]) * 111.0
     dx = (float(lng) - _NYC_CENTER[1]) * 111.0 * math.cos(math.radians(_NYC_CENTER[0]))
     return math.hypot(dx, dy) <= km
