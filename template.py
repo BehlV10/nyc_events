@@ -1240,7 +1240,7 @@ def _url_priority(url, source=None):
        8 = Ticketmaster / Live Nation / Ticketweb / Universe official ticketing
        5 = Eventbrite
        3 = Meetup
-       2 = SeatGeek (resale / secondary aggregator)
+       2 = SeatGeek (resale / secondary aggregator), any link that came from a DoNYC listing
        1 = Aggregators / search fallbacks (doNYC, AllEvents, Songkick, google search)
        0 = Blank / missing
     """
@@ -1250,6 +1250,8 @@ def _url_priority(url, source=None):
     s = (source or "").lower()
     if "donyc.com" in u or "google.com/search" in u or "allevents." in u or s.startswith("allevents"):
         return 1
+    if s.startswith("donyc"):
+        return 2  # a link DoNYC handed us (sometimes the wrong show's page): any other listing's link wins
     if "songkick.com" in u or s.startswith("songkick"):
         return 1  # a concert directory: the venue or ticket seller it points to is the source
     if "seatgeek.com" in u or "seatgeek" in s:
