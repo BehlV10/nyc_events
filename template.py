@@ -4313,14 +4313,8 @@ def render_page(results, split_deferred=False, context_out=None):
     color: var(--accent);
     font-weight: 700;
   }}
-  /* Highlighted / spotlight picks from highlights.json */
-  .event.highlighted, .event.spotlight {{
-    border-left: 3px solid rgba(255, 196, 0, 0.55);
-  }}
-  .event.spotlight:hover {{
-    background: linear-gradient(135deg, rgba(255, 216, 102, 0.27), rgba(255, 184, 0, 0.13));
-    border-color: rgba(255, 196, 0, 0.75);
-  }}
+  /* Highlighted / spotlight picks from highlights.json: a plain row like any other event (as on the
+     Boston site); the gold badge and the "Why we picked it" note are what mark a pick. */
   .badge-highlight {{
     display: inline-block;
     font-size: 10.5px;

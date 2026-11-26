@@ -33,10 +33,6 @@ PAGE_CSS = """
   main { max-width: 860px; margin: 0 auto; padding: 28px 16px 60px; }
   main h1 { font-size: clamp(26px, 5vw, 36px); line-height: 1.15; margin: 0 0 8px; letter-spacing: -0.01em; }
   .lede { color: var(--muted, #8e96a8); margin: 0 0 18px; max-width: 680px; line-height: 1.5; }
-  .guide-links { display: flex; gap: 10px; flex-wrap: wrap; margin: 0 0 18px; }
-  .guide-links a { display: inline-block; background: var(--card, #151822); border: 1px solid var(--border, rgba(255,255,255,.1));
-    border-radius: 999px; padding: 6px 13px; font-size: 13px; font-weight: 600; color: var(--fg, #eef1f8); text-decoration: none; }
-  .guide-links a:hover { border-color: var(--accent, #5d9bff); color: var(--accent, #5d9bff); }
   .controls { position: sticky; top: 0; z-index: 5; background: var(--bg, #0c0e14); padding: 12px 0 14px;
     border-bottom: 1px solid var(--border, rgba(255,255,255,.1)); margin-bottom: 8px; }
   .range { display: flex; gap: 10px; align-items: end; flex-wrap: wrap; }
@@ -266,12 +262,8 @@ def render_highlights_page(dated=None, site_url=None, today=None, days=None):
   <h1>NYC Event Highlights</h1>
   <p class="lede">The standout things to do each day across all five boroughs for the next two to three weeks.
   <strong>✨ Hand-picked highlights</strong> (in gold) carry our written notes on why they're worth going to.
-  For everything happening across the city, see the <a href="../">full calendar</a>.</p>
-  <div class="guide-links">
-    <a href="../weekend-guide/">Weekend Guide →</a>
-    <a href="../weekday-guide/">Weekday Guide →</a>
-    <a href="../">Full Live Calendar</a>
-  </div>
+  For everything happening across the city, see the <a href="../">full calendar</a>, or the
+  <a href="../weekend-guide/">weekend</a> and <a href="../weekday-guide/">weekday</a> guides.</p>
 
   <div class="controls" role="region" aria-label="Choose dates">
     <div class="range">
