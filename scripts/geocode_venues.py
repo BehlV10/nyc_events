@@ -118,6 +118,13 @@ def nominatim(name, sess):
     return None
 
 
+def _site_lock(site):
+    """The shared one-run-per-site lock (scripts/home_lock.py), so two home crawls of one site never overlap."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from home_lock import site_lock
+    return site_lock(site)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("events_json")
@@ -136,6 +143,19 @@ def main():
     print(f"{len(names)} unmapped NYC-looking venue names; {len(todo)} to look up", flush=True)
     sess = requests.Session()
     sess.headers["User-Agent"] = UA
+    hits = 0
+    # OpenStreetMap allows 1 request/s per IP: one geocoding run on this Mac at a time.
+    with _site_lock("nominatim"):
+        hits = _look_up(todo, pins, sess)
+    print(f"{hits} pinned, {len(todo) - hits} not found")
+    if not args.dry_run:
+        with open(PINS_FILE, "w", encoding="utf-8") as f:
+            json.dump(pins, f, indent=1, ensure_ascii=False, sort_keys=True)
+            f.write("\n")
+
+
+def _look_up(todo, pins, sess):
+    """Look each name up once; record hits in pins["pins"], misses in pins["misses"]. Returns hits."""
     hits = 0
     try:
         for n in todo:
@@ -159,11 +179,7 @@ def main():
                 pins["misses"][n.lower()] = date.today().isoformat()
     except KeyboardInterrupt:
         pass
-    print(f"{hits} pinned, {len(todo) - hits} not found")
-    if not args.dry_run:
-        with open(PINS_FILE, "w", encoding="utf-8") as f:
-            json.dump(pins, f, indent=1, ensure_ascii=False, sort_keys=True)
-            f.write("\n")
+    return hits
 
 
 if __name__ == "__main__":

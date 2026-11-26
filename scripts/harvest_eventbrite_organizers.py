@@ -58,7 +58,11 @@ def main():
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--limit", type=int, default=0, help="look up at most this many events")
     args = ap.parse_args()
+    with disc._site_lock("eventbrite"):  # never alongside discover_eventbrite.py or Boston's copy
+        harvest(args)
 
+
+def harvest(args):
     path = scrapers.EVENTBRITE_ORGANIZERS_FILE
     with open(path, encoding="utf-8") as f:
         data = json.load(f)
@@ -97,7 +101,7 @@ def main():
         json.dump(sorted(seen), open(seen_path, "w"))
     print(f"{looked} looked up -> {len(orgs)} new organizers to verify", flush=True)
 
-    added = []
+    added, pending = [], []
     try:
         for oid, (name, cats) in orgs.items():
             try:
@@ -108,18 +112,26 @@ def main():
             if res is None:
                 print("Eventbrite refused the feed request; stopping.", flush=True)
                 break
-            upcoming, vname = res
+            upcoming, vname, titles = res
             name = vname or name
             if upcoming >= 2 and name:
                 cat = collections.Counter(cats).most_common(1)[0][0]
-                added.append({"id": oid, "kind": "organizer", "name": name, "category": cat,
-                              "added": date.today().isoformat(), "upcoming_when_added": upcoming})
-                print(f"  + {oid:>14} {upcoming:3} upcoming {cat:9} {name}", flush=True)
+                entry = {"id": oid, "kind": "organizer", "name": name, "category": cat,
+                         "added": date.today().isoformat(), "upcoming_when_added": upcoming}
+                reasons = scrapers.vendor_signals(name, titles)
+                if reasons:  # tour operators, cruises, daily promos: held for a look, as discover_eventbrite does
+                    entry["reasons"] = reasons
+                    entry["sample_titles"] = list(dict.fromkeys(titles))[:5]
+                    pending.append(entry)
+                    print(f"  ? {oid:>14} {upcoming:3} upcoming  held: {name} ({'; '.join(reasons)})", flush=True)
+                else:
+                    added.append(entry)
+                    print(f"  + {oid:>14} {upcoming:3} upcoming {cat:9} {name}", flush=True)
             time.sleep(disc.API_GAP)
     except KeyboardInterrupt:
         print("Interrupted; saving what was verified so far.")
     finally:
-        disc.save(data, added, path, args.dry_run)
+        disc.save(data, added, pending, path, args.dry_run)
 
 
 if __name__ == "__main__":

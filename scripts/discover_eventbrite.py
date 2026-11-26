@@ -211,7 +211,19 @@ def main():
     if args.audit:
         audit(args.audit, data)
         return
+    with _site_lock("eventbrite"):  # one Eventbrite crawl from this Mac at a time (NYC and Boston)
+        discover(args, data, path)
 
+
+def _site_lock(site):
+    """The shared one-run-per-site lock (scripts/home_lock.py), so two home crawls of one site never overlap."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from home_lock import site_lock
+    return site_lock(site)
+
+
+def discover(args, data, path):
+    """Crawl (or reuse --rows), verify new candidates through their feeds, and save the keepers."""
     if args.rows:
         rows = [json.loads(line) for line in open(args.rows, encoding="utf-8") if line.strip()]
     else:
