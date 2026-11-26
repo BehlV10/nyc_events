@@ -4132,6 +4132,13 @@ DICE_VENUE_PAGES = (
     ('Pianos NYC', 'pianos-new-york-e27w'),
     ('Basement NY', 'basement-e776'),
     ('Marquee New York', 'marquee-new-york-qqwy'),
+    # dice.fm/venue/<numeric id> serves the venue page too (found by scripts/discover_venues.py)
+    ('99 Scott', '2202'),
+    ('Marquee Skydeck at Edge', '18245'),
+    ('The Onyx Room at House of Yes', '14518'),
+    ('NIKU X Rooftop', '20417'),
+    ('Slate NY', '5747'),
+    ('Magic Hour Rooftop', '15526'),
 )
 
 
@@ -8166,6 +8173,84 @@ def _parse_cafe_carlyle(data, venue, address):
                 continue
             seen.add((name.lower(), dt))
             events.append(_venue_entry(name, dt, link, venue, address))
+    return events
+
+
+# --- Venues whose sites read their own event APIs (found by scripts/discover_venues.py's render step) ---
+
+# Red Eye sells its own nights through redeyetickets.com, which also lists other cities' and Fire
+# Island parties. Nude/fetish nights are left out, as with adults-only revues elsewhere.
+_REDEYE_ADULT_RE = re.compile(r"(?i)\bnaked\b|\bnude\b|underwear|jockstrap|\bfist|\bslut|\bxxx|\bxxtra\b|fetish")
+_REDEYE_CATEGORIES = (("comedy", "comedy"), ("film", "film"), ("drag", "theater"), ("theater", "theater"),
+                      ("musical", "theater"), ("salsa", "dance"), ("dance-class", "dance"))
+_NYC_ZIP_RE = re.compile(r"^(?:10[0-4]\d\d|11[1-46]\d\d|1100[45])$")
+
+
+def scrape_redeye_tickets(url, ua):
+    """Red Eye NY (355 W 41st St) and the rooms it runs: redeyetickets.com's public events API,
+    soonest first. Only New York City addresses are kept."""
+    resp = _SESSION.get(url, headers={"User-Agent": ua or UA_CHROME, "Accept": "application/json"}, timeout=15)
+    resp.raise_for_status()
+    return _parse_redeye_events(resp.json())
+
+
+def _parse_redeye_events(data, now=None):
+    now = now or datetime.now(timezone.utc)
+    horizon = now + timedelta(days=HORIZON_DAYS)
+    events, seen = [], set()
+    for ev in (data or {}).get("data") or []:
+        name = " ".join((ev.get("name") or "").split())
+        if (not name or ev.get("private_event") or ev.get("status") not in (None, "approved")
+                or not _NYC_ZIP_RE.match(str(ev.get("venue_postal_code") or ev.get("venue_zip") or ""))
+                or _REDEYE_ADULT_RE.search(name)):
+            continue
+        try:
+            dt = datetime.fromisoformat((ev.get("first_performance_start_at") or "").replace("Z", "+00:00"))
+        except ValueError:
+            continue
+        if dt < now or dt > horizon or (name.lower(), dt) in seen:
+            continue
+        seen.add((name.lower(), dt))
+        tags = {str(t).lower() for t in ev.get("tags") or []}
+        category = next((c for tag, c in _REDEYE_CATEGORIES if tag in tags), "clubbing")
+        desc = BeautifulSoup(ev.get("description") or "", "html.parser").get_text(" ", strip=True)[:400] or None
+        address = ", ".join(x for x in (ev.get("venue_address_line_1"), ev.get("venue_city") or ev.get("venue_locality"),
+                                        f"{ev.get('venue_state') or 'NY'} {ev.get('venue_postal_code') or ''}".strip()) if x)
+        entry = _venue_entry(name, dt, f"https://redeyetickets.com/events/{ev.get('slug')}", ev.get("venue") or "Red Eye NY",
+                             address, description=desc)
+        entry["category"] = category
+        events.append(entry)
+    return events
+
+
+def scrape_honeys(url, ua, venue="Honey's", address="93 Scott Ave, Brooklyn, NY 11237"):
+    """Honey's (Bushwick mead bar and club): its site reads backend.honeys.nyc/api/events/, past and
+    upcoming together; each event links to wherever it sells (RA, Posh, Partiful)."""
+    resp = _SESSION.get(url, headers={"User-Agent": ua or UA_CHROME, "Accept": "application/json"}, timeout=15)
+    resp.raise_for_status()
+    return _parse_honeys_events(resp.json(), venue, address)
+
+
+def _parse_honeys_events(data, venue, address, now=None):
+    now = now or datetime.now(timezone.utc)
+    horizon = now + timedelta(days=HORIZON_DAYS)
+    events, seen = [], set()
+    for ev in data if isinstance(data, list) else []:
+        name = " ".join((ev.get("name") or "").split())
+        if not name or ev.get("hasEventPassed") or ev.get("visible") is False or (ev.get("visibility") or "public") != "public":
+            continue
+        try:
+            dt = datetime.fromisoformat((ev.get("dateTime") or "").replace("Z", "+00:00"))
+        except ValueError:
+            continue
+        if dt < now or dt > horizon or (name.lower(), dt) in seen:
+            continue
+        seen.add((name.lower(), dt))
+        desc = " ".join((ev.get("description") or "").split())[:400] or None
+        link = ev.get("ticketUrl") or f"https://honeys.nyc/events/{ev.get('slug') or ''}".rstrip("/")
+        entry = _venue_entry(name, dt, link, venue, address, description=desc)
+        entry["category"] = "clubbing"
+        events.append(entry)
     return events
 
 
@@ -13916,6 +14001,19 @@ DIRECT_CALENDARS = [
      "default_category": "music", "kwargs": {}},
     {"name": "Film at Lincoln Center (own calendar)", "url": "https://www.filmlinc.org/now-playing/", "ua": UA_CHROME, "scraper": scrape_html_cards,
      "default_category": "film", "kwargs": {"link_re": "^/films/", "venue": "Film at Lincoln Center", "address": "165 W 65th St, New York, NY 10023"}},
+    # Found by scripts/discover_venues.py (2026-11-25): venues listed only by aggregators
+    {"name": "The People's Forum (own calendar)", "url": "https://peoplesforum.org/wp-json/tribe/events/v1/events?per_page=50", "ua": UA_CHROME,
+     "scraper": scrape_tribe_events_api, "default_category": "community", "kwargs": {}},
+    {"name": "New York City Center (own calendar)", "url": "https://www.nycitycenter.org/", "ua": UA_CHROME, "scraper": scrape_jsonld_crawl,
+     "default_category": "theater", "kwargs": {"link_re": r"^/events/\d{4}-\d{4}-[^/?#]+/?$", "max_pages": 30,
+                                              "venue": "New York City Center", "address": "131 W 55th St, New York, NY 10019"}},
+    {"name": "Stone Circle Theatre (own calendar)", "url": "https://stonecircletheatre.org/events", "ua": UA_CHROME, "scraper": scrape_jsonld_crawl,
+     "default_category": "music", "kwargs": {"link_re": r"^/events/[^/?#.]+/?$", "max_pages": 40,
+                                            "venue": "Stone Circle Theatre", "address": "59-14 70th Ave, Queens, NY 11385"}},
+    {"name": "Red Eye NY (own calendar)", "url": "https://api.redeyetickets.com/api/v1/events?status=approved&paginate=true&page=1&per_page=100&sort=soonest",
+     "ua": UA_CHROME, "scraper": scrape_redeye_tickets, "default_category": "clubbing", "kwargs": {}},
+    {"name": "Honey's (own calendar)", "url": "https://backend.honeys.nyc/api/events/?preset=marketing", "ua": UA_CHROME,
+     "scraper": scrape_honeys, "default_category": "clubbing", "kwargs": {}},
 ]
 _ALL_VENUES += DIRECT_CALENDARS
 _ALL_VENUES += [
@@ -14044,6 +14142,13 @@ def load_discovered_sources(path=DISCOVERED_SOURCES_FILE):
     return out
 
 
+# Venues whose whole schedule is a TicketWeb venue page (found by scripts/discover_venues.py)
+_ALL_VENUES += [
+    {"name": "Iridium (TicketWeb)", "url": "https://www.ticketweb.com/venue/iridium-new-york-ny/10153", "ua": UA_CHROME,
+     "scraper": scrape_ticketweb_venue, "default_category": "music"},
+    {"name": "Berlin (TicketWeb)", "url": "https://www.ticketweb.com/venue/berlin-new-york-ny/435925", "ua": UA_CHROME,
+     "scraper": scrape_ticketweb_venue, "default_category": "music"},
+]
 _ALL_VENUES += [v for v in load_discovered_sources() if v["name"].lower() not in _existing_source_names]
 
 VENUES = [v for v in _ALL_VENUES if not _is_eventbrite_search(v)]
