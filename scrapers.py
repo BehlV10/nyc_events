@@ -2180,6 +2180,22 @@ def _discover_eventbrite_organizers(results, details_path=None, path=None, scrap
     return added
 
 
+def _report_pin_disagreements(results, limit=10):
+    """Print the curated venue pins that listings from two or more feeds contradict (a stale
+    address, a second location sharing one name). The pins are hand-kept, so this only reports;
+    fix them in venues_geo.py. scripts/audit_venue_pins.py prints the full list from events.json."""
+    import venues_geo
+    rows = venues_geo.audit_venue_pins(results)
+    if not rows:
+        return rows
+    print(f"venue pins the feeds disagree with: {len(rows)}")
+    for r in rows[:limit]:
+        ex = r["examples"][0]
+        print(f"  {r['venue']} (pin: {r['address']}): {r['listings']} listings from {', '.join(r['sources'][:4])}; "
+              f"e.g. {ex['name']!r}: {ex['why']}")
+    return rows
+
+
 def _report_allevents_overlap(results):
     """How much of AllEvents the direct sources already cover, by Eventbrite event id, so AllEvents can
     be dropped once its listings mostly come from elsewhere (followed organizers, venue feeds)."""
@@ -3396,6 +3412,7 @@ def scrape_ticketmaster_nyc(_url, _ua):
                 events.append({
                     "name": ev.get("name"),
                     "date": iso,
+                    "time_unknown": _tm_time_unknown(start),
                     "url": ev.get("url"),
                     "venue": venue,
                     "lat": lat,
@@ -3504,6 +3521,7 @@ def scrape_carnegie_hall_tm(_url, _ua):
             events.append({
                 "name": name,
                 "date": iso,
+                "time_unknown": _tm_time_unknown(start),
                 "url": ev.get("url") or "https://www.carnegiehall.org/",
                 "venue": vname,
                 "lat": lat,
@@ -3810,6 +3828,7 @@ def scrape_seatgeek_nyc(_url, _ua):
                 events.append({
                     "name": title,
                     "date": iso,
+                    "time_unknown": bool(ev.get("time_tbd") or ev.get("date_tbd")),  # SeatGeek parks these at 3:30AM
                     "url": ev.get("url"),
                     "venue": venue,
                     "lat": lat,
@@ -4302,6 +4321,7 @@ def scrape_nublu(url, ua, venue=None, address=None):
                     "address": address or "151 Avenue C, New York, NY 10009",
                     "price": None,
                     "category": "music",
+                    "time_unknown": not m_t,  # 8PM is a guess when the card gives no time
                 })
     return events
 
@@ -4352,6 +4372,7 @@ def scrape_silvana(url, ua, venue=None, address=None):
                     "address": address or "300 W 116th St, New York, NY 10026",
                     "price": "Free",
                     "category": "music",
+                    "time_unknown": not m_time,
                 })
             except Exception:
                 pass
@@ -4704,6 +4725,7 @@ def scrape_brooklyn_bowl(url, ua, venue=None, address=None):
                         "address": address or "61 Wythe Ave, Brooklyn, NY 11249",
                         "price": None,
                         "category": "music",
+                        "time_unknown": not m_time,
                     })
     except Exception:
         pass
@@ -5059,6 +5081,7 @@ def scrape_le_poisson_rouge(url, ua):
                 "address": "158 Bleecker St, New York, NY 10012",
                 "category": "music",
                 "price": None,
+                "time_unknown": not m_time,
             })
     return events
 
@@ -5100,6 +5123,7 @@ def parse_palladium_times_square(html, today=None):
             "name": title[:90], "date": iso, "url": a["href"],
             "venue": "Palladium Times Square", "address": "1515 Broadway, New York, NY 10036",
             "category": "music", "price": None, "description": desc[:300] or None,
+            "time_unknown": not t,
         })
     return events
 
@@ -5806,12 +5830,32 @@ def scrape_nyc_trivia_league(_url, ua):
 _PARKS_PAID_RE = re.compile(r"(?i)\b(admission|tickets?|prices?|cost|fee|entry)\b[^.$\n]{0,40}\$\s?(\d+(?:\.\d{2})?)")
 
 
-def _parks_price(description):
+# Parks partner sites the feed lists as free although getting in costs money. Wave Hill's own
+# event pages say "Cost: Free with admission to the grounds"; the Merchant's House sells every
+# Christmas Carol seat, but only some of its feed descriptions carry the price.
+_PARKS_ADMISSION_SITES = (
+    (re.compile(r"(?i)\bwave hill\b"), "Free with admission to the grounds"),
+    (re.compile(r"(?i)\bmerchant'?s house\b"), None),
+)
+_PARKS_WITH_ADMISSION_RE = re.compile(
+    r"(?i)\bfree with (?:paid |general |museum )?admission\b|\bincluded with (?:paid |general )?admission\b|"
+    r"\badmission to the grounds\b")
+
+
+def _parks_price(description, site=""):
     """The feed calls itself free, but partner events (Snug Harbor's lantern festival, house
-    museums) say "Admission: Ticket prices start at $18" in the description. "Free" otherwise,
+    museums) say "Admission: Ticket prices start at $18" in the description. "Free with
+    admission" stays that way rather than turning into Free, and so do the partner sites in
+    _PARKS_ADMISSION_SITES (matched against `site`: park, location and title). "Free" otherwise,
     and for a suggested donation."""
     text = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", html.unescape(description or "")))
     m = _PARKS_PAID_RE.search(text)
+    if not m:
+        if _PARKS_WITH_ADMISSION_RE.search(text):
+            return "Free with admission"
+        for site_re, price in _PARKS_ADMISSION_SITES:
+            if site_re.search(site or ""):
+                return price
     if not m or re.search(r"(?i)suggested donation|donations? (are )?(welcome|appreciated)", text[max(0, m.start() - 30):m.end()]):
         return "Free"
     amount = m.group(2).removesuffix(".00")
@@ -5850,7 +5894,7 @@ def scrape_nyc_parks(url, ua):
             loc = loc_el.text.strip() if loc_el is not None and loc_el.text else park
             cats_raw = cat_el.text.strip() if cat_el is not None and cat_el.text else ""
             desc_el = item.find("description")
-            price = _parks_price(desc_el.text if desc_el is not None else "")
+            price = _parks_price(desc_el.text if desc_el is not None else "", f"{park} {loc} {title}")
 
             if not startdate:
                 continue
@@ -7005,6 +7049,7 @@ def scrape_thisweekinswingnyc(url, ua):
                     "price": price,
                     "description": desc,
                     "category": "dance",
+                    "time_unknown": not time_m,  # 7PM is a guess when the post gives no time
                 })
     except Exception:
         pass
@@ -7094,6 +7139,7 @@ def scrape_sobs(url, ua):
                     "name": title,
                     "date": dt_utc.isoformat(),
                     "url": event_url or "https://sobs.com/calendar/",
+                    "time_unknown": not m_time,
                     "venue": "S.O.B.'s",
                     "lat": 40.7282,
                     "lng": -74.0049,
@@ -8957,7 +9003,7 @@ def scrape_tribe_events_api(url, ua, only_nyc=False, max_pages=4):
 
             ev_url = (item.get("url") or url).strip()
             cost = BeautifulSoup(html.unescape(str(item.get("cost") or "")), "html.parser").get_text(" ", strip=True)
-            if cost.lower() in ("free", "$0", "0", "$0.00", "free with admission"):
+            if cost.lower() in ("free", "$0", "0", "$0.00"):  # "Free with admission" stays as written
                 price = "Free"
             else:
                 price = cost or None
@@ -9530,7 +9576,7 @@ def _next_months(n=2):
     return out
 
 
-def _parse_clock(text, default=(20, 0)):
+def _show_clock(text, default=(20, 0)):
     """'7:30pm' / '9 PM' / '6:00pm - $10' -> (hour, minute)."""
     m = re.search(r"(\d{1,2})(?::(\d\d))?\s*([ap])\.?m", text or "", re.I)
     if not m:
@@ -9666,11 +9712,12 @@ def scrape_magnet_theater(url, ua, months=2):
                 name = title_el.get_text(" ", strip=True)
                 t_el = ev.select_one(".time")
                 t_txt = t_el.get_text(" ", strip=True) if t_el else ""
-                hh, mm = _parse_clock(t_txt)
+                hh, mm = _show_clock(t_txt)
                 try:
                     local = datetime(y, m, int(day_txt), hh, mm, tzinfo=EASTERN)
                 except ValueError:
                     continue
+                guessed = not _has_clock(t_txt)
                 pm = re.search(r"\$\s?(\d+(?:\.\d\d)?)", t_txt)
                 price = None
                 if pm:
@@ -9680,7 +9727,7 @@ def scrape_magnet_theater(url, ua, months=2):
                 out.append({
                     "name": name, "date": local.astimezone(timezone.utc).isoformat(),
                     "url": urljoin(base, a["href"]), "venue": "Magnet Theater",
-                    "address": _MAGNET_ADDRESS, "price": price,
+                    "address": _MAGNET_ADDRESS, "price": price, "time_unknown": guessed,
                 })
         return out
 
@@ -9717,7 +9764,7 @@ def scrape_pit_calendar(url, ua, months=2):
                 name = t_el.get_text(" ", strip=True)
                 for perf in li.select("li.performance") or [li]:
                     tm = perf.select_one(".action__time")
-                    hh, mm = _parse_clock(tm.get_text(" ", strip=True) if tm else "")
+                    hh, mm = _show_clock(tm.get_text(" ", strip=True) if tm else "")
                     room_el = perf.select_one(".venue__title")
                     room = room_el.get_text(" ", strip=True) if room_el else "The PIT"
                     local = datetime(d.year, d.month, d.day, hh, mm, tzinfo=EASTERN)
@@ -9725,6 +9772,7 @@ def scrape_pit_calendar(url, ua, months=2):
                         "name": name, "date": local.astimezone(timezone.utc).isoformat(),
                         "url": a["href"], "venue": room if "pit" in room.lower() else f"The PIT ({room})",
                         "address": "154 W 29th St, New York, NY 10001", "price": None,
+                        "time_unknown": not _has_clock(tm.get_text(" ", strip=True) if tm else ""),
                     })
         return out
 
@@ -9795,7 +9843,7 @@ def scrape_improv_calendar(url, ua, months=3):
                     continue
             else:
                 for t in times:
-                    hh, mm = _parse_clock(t)
+                    hh, mm = _show_clock(t)
                     try:
                         starts.append(datetime(year, mon, day, hh, mm, tzinfo=EASTERN))
                     except ValueError:
@@ -10264,9 +10312,22 @@ _WEEKDAY_IDX = {
 }
 
 
+_CLOCK_12H_RE = re.compile(r"\b(1[0-2]|0?[1-9])(?::([0-5]\d))?\s*(am|pm)\b", re.I)
+
+
+def _has_clock(text):
+    """True when text states a 12-hour clock time, i.e. the default of a clock parser wasn't used."""
+    return bool(_CLOCK_12H_RE.search(text or ""))
+
+
+def _tm_time_unknown(start):
+    """Ticketmaster's start block has no dateTime (or says TBA) when only the day is known."""
+    return bool(not start.get("dateTime") or start.get("timeTBA") or start.get("noSpecificTime"))
+
+
 def _parse_12h_time(text, default=(20, 0)):
     """Extract the first 12-hour clock time (e.g. '8PM', '06:30 PM') from text."""
-    m = re.search(r"\b(1[0-2]|0?[1-9])(?::([0-5]\d))?\s*(am|pm)\b", text, re.I)
+    m = _CLOCK_12H_RE.search(text)
     if not m:
         return default
     hour = int(m.group(1))
@@ -10481,6 +10542,7 @@ def scrape_eris_evolution(url, ua, venue="Eris Evolution", address="167 Graham A
             "address": address,
             "price": None,
             "category": cat,
+            "time_unknown": not _has_clock(full_txt),
         })
     return _dedupe_future(events)
 
@@ -10518,7 +10580,8 @@ def scrape_nyc_parks_opendata(url, ua):
         link = (r.get("link") or {}).get("url") if isinstance(r.get("link"), dict) else r.get("link")
         e = {
             "name": title, "date": dt.isoformat(), "url": (link or "https://www.nycgovparks.org/events").replace("http://", "https://"),
-            "venue": loc or park or "NYC Parks", "price": "Free", "category": guess_category(title, cat, venue=loc),
+            "venue": loc or park or "NYC Parks", "category": guess_category(title, cat, venue=loc),
+            "price": _parks_price(r.get("description") or "", f"{park} {loc} {title}"),
         }
         boro = {"M": "New York", "B": "Brooklyn", "Q": "Queens", "X": "Bronx", "R": "Staten Island"}.get(
             (r.get("parkids") or "?")[:1].upper(), "New York")
@@ -15189,6 +15252,7 @@ def get_all_events(force=False, soft_deadline_secs=None, failures_path=None):
     _run_pass("allevents_overlap", lambda: _report_allevents_overlap(results))
     _run_pass("geocodes", lambda: _apply_geocodes(results))
     _run_pass("moved_events", lambda: _apply_moved_events(results))
+    _run_pass("pin_audit", lambda: _report_pin_disagreements(results))
 
     weather = _run_pass("weather", fetch_nyc_weather, default=None)
     luckyseat = _run_pass("luckyseat", fetch_luckyseat_nyc, default=[])

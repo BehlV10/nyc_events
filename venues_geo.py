@@ -1451,3 +1451,109 @@ def resolve_event_geo(event: Dict[str, Any]) -> Optional[Dict[str, Any]]:
         return {"lat": park[0], "lng": park[1], "venue": venue_raw, "neighborhood": "", "address": ""}
 
     return None
+
+
+def _pin_of(event):
+    """(canonical name, pin) when a curated pin or name needle would place this event, else None.
+    Same order resolve_event_geo uses, without falling back to the event's own coordinates."""
+    v_lower = (event.get("venue") or "").strip().lower()
+    if not v_lower:
+        return None
+    hit = _curated(v_lower)
+    if not hit:
+        text = f"{v_lower} {(event.get('address') or '').lower()}"
+        if nyc_geo.outside_nyc_text(text):
+            return None
+        target = f"{v_lower.split('(')[0].strip() or v_lower} {(event.get('_source_venue') or '').lower()}"
+        named = _named_borough(text)
+        hit = next((pin for needle, pin in VENUE_RULES if needle in target), None)
+        if hit and named and nyc_geo.borough_at(hit[0], hit[1]) not in (None, named):
+            return None
+    return (hit[4], hit) if hit else None
+
+
+def _km(lat1, lng1, lat2, lng2):
+    import math
+    dy = (lat1 - lat2) * 111.0
+    dx = (lng1 - lng2) * 111.0 * math.cos(math.radians((lat1 + lat2) / 2))
+    return (dx * dx + dy * dy) ** 0.5
+
+
+_ORDINAL_WORDS = {"first": "1", "second": "2", "third": "3", "fourth": "4", "fifth": "5", "sixth": "6",
+                  "seventh": "7", "eighth": "8", "ninth": "9", "tenth": "10", "eleventh": "11", "twelfth": "12",
+                  "saint": "st", "st.": "st"}
+
+
+def _addr_parts(addr):
+    """(house numbers it could mean, first street word) for comparing two addresses. "31-83" is
+    a Queens number (3183) or a range starting at 31; both readings are kept."""
+    m = nyc_geo._ADDR_RE.search(addr or "")
+    if not m:
+        return None
+    street = " ".join(_ORDINAL_WORDS.get(w, w) for w in m.group(2).lower().split())
+    key = nyc_geo._street_key(re.sub(r"^st\s+", "saint ", street))
+    a, _, b = m.group(1).partition("-")
+    return {int(a + b), int(a)}, (key[0] if key else "")
+
+
+def _same_address(want, got):
+    return want[1] == got[1] and any(abs(x - y) <= 40 for x in want[0] for y in got[0])
+
+
+def _pin_disagreement(event, pin, min_km):
+    """Why this listing's own location contradicts the pin, or None."""
+    lat, lng, _neigh, pin_addr, _name = pin
+    try:
+        flat, flng = float(event.get("lat")), float(event.get("lng"))
+    except (TypeError, ValueError):
+        flat = flng = None
+    if flat is not None and nyc_geo.in_nyc(flat, flng) and not nyc_geo.is_placeholder(flat, flng):
+        km = _km(lat, lng, flat, flng)
+        if km > min_km:
+            return f"feed pin {km:.1f} km away ({flat:.4f}, {flng:.4f})"
+    want = _addr_parts(pin_addr)
+    got = _addr_parts(nyc_geo.extract_address(event.get("address") or "") or "")
+    if want and got and not _same_address(want, got):
+        return f"feed address {event.get('address')!r} vs pin {pin_addr!r}"
+    named = _named_borough(f"{(event.get('address') or '').lower()} {(event.get('neighborhood') or '').lower()}")
+    at = nyc_geo.borough_at(lat, lng)
+    if named and at and named != at:
+        return f"feed says {named.replace('_', ' ')}, pin is in {at.replace('_', ' ')}"
+    return None
+
+
+_FEED_FAMILIES = {"meetup", "luma", "allevents", "danceus", "eventbrite", "resident", "seatgeek", "ticketmaster", "dice.fm"}
+
+
+def _source_family(source):
+    """"Meetup: NYC Hikes" and "Meetup group …" are one feed for counting agreement."""
+    base = re.split(r"[:(]", source or "", maxsplit=1)[0].strip()
+    first = (base.split() or [""])[0]
+    return first if first.lower() in _FEED_FAMILIES else (base or source)
+
+
+def audit_venue_pins(results, min_km=1.2, min_sources=2):
+    """Curated venue pins that the feeds' own coordinates or street addresses contradict.
+
+    `results` is the scrape's list of {"venue": source, "events": [...]}. A pin is reported when
+    listings from at least `min_sources` different feeds (all Meetup groups count as one) disagree with it, which is how the
+    stale UCB pin (Hell's Kitchen, while every feed said 242 E 14th St) would have surfaced.
+    Returns [{"venue", "pin", "address", "sources", "listings", "examples"}], most sources first."""
+    found = {}
+    for res in results:
+        source = res.get("venue") or ""
+        for e in res.get("events") or []:
+            hit = _pin_of(e)
+            if not hit:
+                continue
+            why = _pin_disagreement(e, hit[1], min_km)
+            if not why:
+                continue
+            row = found.setdefault(hit[0], {"venue": hit[0], "pin": (hit[1][0], hit[1][1]), "address": hit[1][3],
+                                            "sources": set(), "listings": 0, "examples": []})
+            row["sources"].add(_source_family(source))
+            row["listings"] += 1
+            if len(row["examples"]) < 3:
+                row["examples"].append({"source": source, "name": e.get("name"), "why": why})
+    out = [dict(r, sources=sorted(r["sources"])) for r in found.values() if len(r["sources"]) >= min_sources]
+    return sorted(out, key=lambda r: (-len(r["sources"]), -r["listings"], r["venue"]))
