@@ -615,11 +615,22 @@ _HUB_CSS = """
          font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; }
   header { background:var(--card); border-bottom:1px solid var(--border); padding:14px 20px;
            display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px 16px; }
-  .logo { font-weight:800; color:var(--fg); text-decoration:none; font-size:17px; white-space:nowrap; }
+  .logo { font-weight:800; color:var(--fg); text-decoration:none; font-size:17px; white-space:nowrap; margin-right:auto; }
   .logo span { color:var(--accent); }
-  .hub-nav { display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:13.5px; margin:0; }
-  .hub-nav a { color:var(--muted); text-decoration:none; padding:5px 12px; border-radius:999px; font-weight:600; transition:all 0.15s ease; }
+  .hub-nav { display:flex; align-items:center; gap:6px; flex-wrap:wrap; font-size:13.5px; margin:0; }
+  .hub-nav a { color:var(--muted); text-decoration:none; padding:5px 12px; border-radius:999px; font-weight:600;
+               white-space:nowrap; transition:all 0.15s ease; }
   .hub-nav a:hover, .hub-nav a.active { color:var(--accent); font-weight:700; }
+  @media (max-width:760px) {
+    header { padding:10px 14px; gap:8px 12px; }
+    .logo { order:1; }
+    header .hub-theme-toggle { order:2; margin-left:0; flex-shrink:0; }
+    .hub-nav { order:3; flex:1 0 100%; max-width:100%; flex-wrap:nowrap; overflow-x:auto;
+               -webkit-overflow-scrolling:touch; scrollbar-width:none; gap:6px; padding:2px 0; font-size:13px; }
+    .hub-nav::-webkit-scrollbar { display:none; }
+    .hub-nav a { flex-shrink:0; padding:5px 11px; border:1px solid var(--border); background:var(--bg); }
+    .hub-nav a.active { border-color:var(--accent); }
+  }
   main { max-width:980px; margin:0 auto; padding:28px 16px 56px; }
   .hero { text-align:center; padding-bottom:22px; margin-bottom:22px; border-bottom:1px solid var(--border); }
   .hero h1 { font-size:clamp(24px,5vw,32px); margin:0 0 8px; }
@@ -931,8 +942,8 @@ def render_hub_page(slug, dated, site_url=None, max_events=120):
   <a href="../" class="logo"><span>NYC</span> Fun Events</a>
   <nav class="hub-nav">
     {_hub_nav(slug)}
-    {hub_theme.THEME_TOGGLE_HTML}
   </nav>
+  {hub_theme.THEME_TOGGLE_HTML}
 </header>
 <main>
   {hero}
@@ -969,8 +980,8 @@ def render_newsletter_page(site_url=None):
   <a href="../" class="logo"><span>NYC</span> Fun Events</a>
   <nav class="hub-nav">
     {_hub_nav(None)}
-    {hub_theme.THEME_TOGGLE_HTML}
   </nav>
+  {hub_theme.THEME_TOGGLE_HTML}
 </header>
 <main>
   {newsletter.newsletter_page_main()}
