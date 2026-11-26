@@ -3,6 +3,9 @@
 feed.xml   the next upcoming events for feed readers
 events.ics subscribable calendar of the next week's events for Apple / Google / Outlook
 
+Every guide page and venue page also gets its own pair in its folder (write_page_feeds), so
+"subscribe to NYC run clubs" or "subscribe to The Bell House" is one click.
+
 Both are built from group_by_date()'s deduplicated events, so every entry has a real local
 start time. iCal UIDs are derived from the event itself (not Python's per-process hash()),
 so subscribed calendars update entries in place instead of duplicating them each refresh.
@@ -31,7 +34,8 @@ def feed_events(dated, days=7, limit=150):
     return upcoming[:limit]
 
 
-def build_rss(events, site_url=None):
+def build_rss(events, site_url=None, title=None, description=None, path=""):
+    """path is the page folder the feed belongs to ("" for the whole site, "comedy/" for a guide)."""
     site_url = site_url or get_site_url()
     now = format_datetime(datetime.now(timezone.utc))
     items = []
@@ -39,13 +43,13 @@ def build_rss(events, site_url=None):
         t = e["_time"]
         venue = e.get("venue") or e.get("_source_venue") or "New York"
         when = "time TBA" if e.get("_time_unknown") else t.strftime("%-I:%M %p")
-        title = f"{e.get('name')} — {venue} ({t.strftime('%a %b')} {t.day}, {when})"
+        item_title = f"{e.get('name')} — {venue} ({t.strftime('%a %b')} {t.day}, {when})"
         desc = e.get("description") or f"{e.get('name')} at {venue}."
         price = price_with_availability(e)
         if price:
             desc = f"{desc} Price: {price}."
         items.append(f"""    <item>
-      <title>{escape(title)}</title>
+      <title>{escape(item_title)}</title>
       <link>{escape(e.get('url') or page_url('', site_url))}</link>
       <guid isPermaLink="false">{_event_uid(e)}</guid>
       <pubDate>{format_datetime(t.astimezone(timezone.utc))}</pubDate>
@@ -55,13 +59,13 @@ def build_rss(events, site_url=None):
     return f"""<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>{SITE_NAME} · upcoming events</title>
-    <link>{page_url('', site_url)}</link>
-    <description>Notable concerts, DJ nights, comedy, theater, run clubs, and free events coming up in New York City.</description>
+    <title>{escape(f"{title} · {SITE_NAME}" if title else f"{SITE_NAME} · upcoming events")}</title>
+    <link>{page_url(path, site_url)}</link>
+    <description>{escape(description or "Notable concerts, DJ nights, comedy, theater, run clubs, and free events coming up in New York City.")}</description>
     <language>en-us</language>
     <ttl>30</ttl>
     <lastBuildDate>{now}</lastBuildDate>
-    <atom:link href="{page_url('feed.xml', site_url)}" rel="self" type="application/rss+xml" />
+    <atom:link href="{page_url(path + 'feed.xml', site_url)}" rel="self" type="application/rss+xml" />
 {chr(10).join(items)}
   </channel>
 </rss>
@@ -89,15 +93,16 @@ def _ics_fold(line):
     return "\r\n ".join(parts)
 
 
-def build_ics(events, site_url=None):
+def build_ics(events, site_url=None, title=None, description=None):
     site_url = site_url or get_site_url()
     host = site_url.split("://", 1)[-1].split("/")[0]
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     lines = [
         "BEGIN:VCALENDAR", "VERSION:2.0", f"PRODID:-//{SITE_NAME}//Live Calendar//EN",
-        "CALSCALE:GREGORIAN", "METHOD:PUBLISH", f"X-WR-CALNAME:{SITE_NAME} events",
+        "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
+        f"X-WR-CALNAME:{_ics_text(f'{title} · {SITE_NAME}' if title else f'{SITE_NAME} events')}",
         "X-WR-TIMEZONE:America/New_York", "REFRESH-INTERVAL;VALUE=DURATION:PT6H",
-        "X-WR-CALDESC:Notable upcoming concerts\\, comedy\\, nightlife\\, and free events in NYC.",
+        f"X-WR-CALDESC:{_ics_text(description or 'Notable upcoming concerts, comedy, nightlife, and free events in NYC.')}",
     ]
     for e in events:
         t = e["_time"]
@@ -133,4 +138,25 @@ def write_feeds(base_dir, dated, site_url=None):
         with open(path, "w", encoding="utf-8", newline="") as f:
             f.write(content)
         out.append(path)
+    return out
+
+
+PAGE_FEED_DAYS = 60
+PAGE_FEED_LIMIT = 200
+
+
+def write_page_feeds(page_dir, events, path, title, description=None, site_url=None):
+    """feed.xml + events.ics for one guide or venue page, from the events that page lists. Covers the
+    next PAGE_FEED_DAYS days, so a subscribed calendar doesn't fill up with a nightly showtime a
+    season ahead."""
+    end = datetime.now(EASTERN) + timedelta(days=PAGE_FEED_DAYS)
+    evs = sorted((e for e in events if e.get("_time") and e["_time"] <= end), key=lambda e: e["_time"])[:PAGE_FEED_LIMIT]
+    os.makedirs(page_dir, exist_ok=True)
+    out = []
+    for name, content in (("feed.xml", build_rss(evs, site_url, title, description, path)),
+                          ("events.ics", build_ics(evs, site_url, title, description))):
+        fp = os.path.join(page_dir, name)
+        with open(fp, "w", encoding="utf-8", newline="") as f:
+            f.write(content)
+        out.append(fp)
     return out
