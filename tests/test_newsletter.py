@@ -78,3 +78,11 @@ class NewsletterThemeTests(unittest.TestCase):
         self.assertIn(newsletter.HUBSPOT_FORM_ID, html)        # dark form by default
         self.assertIn(newsletter.HUBSPOT_FORM_ID_LIGHT, html)  # light copy swapped in for light mode
         self.assertNotIn(".nl-card { background:#fff", html)
+
+    def test_mobile_header_keeps_toggle_with_logo_and_scrolls_nav(self):
+        import seo
+        html = seo.render_newsletter_page("https://example.com/")
+        # Theme toggle sits outside .hub-nav so mobile can place it beside the logo while nav scrolls in one row.
+        self.assertLess(html.index("</nav>"), html.index('id="hub-theme-toggle"'))
+        self.assertIn("overflow-x:auto;", html)
+        self.assertIn("flex-wrap:nowrap;", html)
