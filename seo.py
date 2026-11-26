@@ -17,6 +17,7 @@ import os
 import re
 from datetime import datetime, timedelta, timezone
 from html import escape
+from urllib.parse import quote
 
 import camps
 import camps_hub
@@ -74,18 +75,21 @@ def default_description(total_events):
     return DEFAULT_DESCRIPTION.format(count=_rounded_count(total_events) if total_events else "thousands of")
 
 
-def build_seo_meta_tags(title=None, description=None, path="", image_path="og-image.jpg", site_url=None):
-    """<title>, description, canonical, OpenGraph and Twitter card tags."""
+def build_seo_meta_tags(title=None, description=None, path="", image_path="og-image.jpg", site_url=None,
+                        noindex=False, feed_path="feed.xml", feed_title=None):
+    """<title>, description, canonical, OpenGraph and Twitter card tags. noindex keeps a page out of
+    search (see is_thin) while still letting crawlers follow its links."""
     site_url = site_url or get_site_url()
     canonical = page_url(path, site_url)
     img = f"{page_url(image_path, site_url)}?v={_OG_IMAGE_VERSION}"
     t = escape(title or DEFAULT_TITLE)
     d = escape(description or default_description(0))
+    robots = "noindex, follow" if noindex else "index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1"
     return f"""<title>{t}</title>
 <meta name="description" content="{d}">
-<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
+<meta name="robots" content="{robots}">
 <link rel="canonical" href="{escape(canonical)}">
-<link rel="alternate" type="application/rss+xml" title="{SITE_NAME} — upcoming events" href="{escape(page_url('feed.xml', site_url))}">
+<link rel="alternate" type="application/rss+xml" title="{escape(feed_title or f'{SITE_NAME} — upcoming events')}" href="{escape(page_url(feed_path, site_url))}">
 <meta property="og:locale" content="en_US">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="{SITE_NAME}">
@@ -697,6 +701,8 @@ _HUB_CSS = """
   .hub-guide-card-info strong { display:block; font-size:14px; margin-bottom:2px; }
   .hub-guide-card-info p { margin:0; font-size:12px; color:var(--muted); line-height:1.35; }
   footer { border-top:1px solid var(--border); padding:22px 16px; text-align:center; font-size:12px; color:var(--muted); }
+  footer .hub-subscribe { font-size:13px; margin:0 0 10px; }
+  .card .venue a { color:inherit; text-decoration:underline; text-decoration-color:var(--border); text-underline-offset:2px; }
   footer a { color:var(--accent); text-decoration:none; }
 """
 
@@ -709,16 +715,16 @@ _CORE_NAV_SLUGS = (
 )
 
 
-def _hub_nav(active_slug):
-    links = ['<a href="../">All Events</a>']
+def _hub_nav(active_slug, prefix="../"):
+    links = [f'<a href="{prefix}">All Events</a>']
     seen = set()
     for slug, label in _CORE_NAV_SLUGS:
         seen.add(slug)
         cls = ' class="active"' if slug == active_slug else ""
-        links.append(f'<a href="../{slug}/"{cls}>{escape(label)}</a>')
+        links.append(f'<a href="{prefix}{slug}/"{cls}>{escape(label)}</a>')
     if active_slug and active_slug not in seen and active_slug in HUBS:
         label = HUBS[active_slug]["title"].replace(" in NYC", "").replace(" Calendar", "")
-        links.append(f'<a href="../{active_slug}/" class="active">{escape(label)}</a>')
+        links.append(f'<a href="{prefix}{active_slug}/" class="active">{escape(label)}</a>')
     return "\n    ".join(links)
 
 
@@ -790,7 +796,41 @@ _HUB_CITY_JS = """<script>
 </script>"""
 
 
-def render_hub_page(slug, dated, site_url=None, max_events=120):
+# A generated page has to earn its place in search. Pages with next to nothing on them (a
+# Christmas-markets page in July, a niche hub with one listing) are what search engines treat as
+# thin, auto-generated content, and enough of them drags down the whole domain. Such a page still
+# renders, so links and bookmarks keep working, but it is marked noindex and left out of the
+# sitemap and llms.txt until it fills up again.
+THIN_MIN_EVENTS = 3
+THIN_MIN_VENUES = 2
+
+
+def _place_key(e):
+    return " ".join((e.get("venue") or e.get("_source_venue") or e.get("name") or "").lower().split())
+
+
+def is_thin(events, min_events=THIN_MIN_EVENTS, min_venues=THIN_MIN_VENUES):
+    """True when a page has fewer than min_events listings or they come from fewer than min_venues places."""
+    return len(events) < min_events or len({_place_key(e) for e in events}) < min_venues
+
+
+def subscribe_links_html(path, site_url, label="this page"):
+    """Footer links to a page's own RSS and iCal feeds (path is the page's folder, e.g. "comedy/").
+    webcal:// makes Apple Calendar and Outlook subscribe rather than import once; Google Calendar
+    takes the same address through its add-by-URL link."""
+    ics = page_url(f"{path}events.ics", site_url)
+    webcal = "webcal://" + ics.split("://", 1)[-1]
+    google = "https://calendar.google.com/calendar/render?cid=" + quote(webcal, safe="")
+    return (f'Follow {escape(label)}: <a href="{escape(webcal)}">Subscribe in your calendar</a> · '
+            f'<a href="{escape(google)}" target="_blank" rel="noopener">Google Calendar</a> · '
+            f'<a href="feed.xml">RSS</a>')
+
+
+def render_hub_page(slug, dated, site_url=None, max_events=120, info_out=None, venue_links=None):
+    """A hub's landing page. info_out, when given, is filled with {"thin": bool, "feed_events": list or
+    None} for write_seo_files. venue_links maps venue_pages.venue_slug() keys to their page slugs, so
+    venues that have a page of their own are linked from the cards."""
+    import venue_pages
     from template import CITY_LABELS, _event_city, _is_event_free
     from venues_geo import resolve_event_geo
 
@@ -801,6 +841,14 @@ def render_hub_page(slug, dated, site_url=None, max_events=120):
     city_of = lambda e: _event_city(e.get("venue"), e.get("_source_venue"), geo=resolve_event_geo(e), event=e)
     if hub.get("style") in ("kids", "edm", "markets", "film"):
         events = [e for e in events if city_of(e) != "other"]  # the page is laid out by borough
+    if is_camps:
+        thin = is_thin(events["camps"])
+        feed_events = None  # camps are sign-ups, not dated events
+    else:
+        thin = is_thin(events)  # before series collapse: one market's 10 dates are still one venue
+        feed_events = [e for e in events if e.get("_time")]
+    if info_out is not None:
+        info_out.update({"thin": thin, "feed_events": feed_events})
     if hub.get("collapse_series"):
         events = _collapse_series(events)
     max_events = hub.get("limit", 300 if hub.get("time") == "weekend" else max_events)
@@ -816,6 +864,8 @@ def render_hub_page(slug, dated, site_url=None, max_events=120):
         path=f"{slug}/",
         image_path=f"og-{slug}.jpg",
         site_url=site_url,
+        noindex=thin,
+        **({} if is_camps else {"feed_path": f"{slug}/feed.xml", "feed_title": f"{hub['title']} · {SITE_NAME}"}),
     )
     if is_camps:
         items = [
@@ -857,9 +907,12 @@ def render_hub_page(slug, dated, site_url=None, max_events=120):
                 cur_day = d
             geo = resolve_event_geo(e)
             city = _event_city(e.get("venue"), e.get("_source_venue"), geo=geo, event=e)
-            where = e.get("venue") or e.get("_source_venue") or ""
+            where = escape(e.get("venue") or e.get("_source_venue") or "")
+            vslug = venue_links.get(venue_pages.venue_key(e)) if venue_links else None
+            if vslug:
+                where = f'<a href="../venues/{vslug}/">{where}</a>'
             if city not in ("other", "citywide"):
-                where = f"{where} · {CITY_LABELS.get(city, '')}"
+                where = f"{where} · {escape(CITY_LABELS.get(city, ''))}"
             if _is_event_free(e):
                 badge = '<span class="badge free">Free</span>'
             elif e.get("price"):
@@ -870,7 +923,7 @@ def render_hub_page(slug, dated, site_url=None, max_events=120):
             cards.append(
                 f'<article class="card" data-city="{city}" data-day="{d.isoformat()}"><div class="meta"><time datetime="{e["_time"].isoformat()}">{when}</time>'
                 f'<span>{badge}</span></div><h3><a href="{escape(e.get("url") or "../")}" target="_blank" rel="noopener">'
-                f'{escape(e.get("name") or "Event")}</a></h3><div class="venue">{escape(where)}</div>'
+                f'{escape(e.get("name") or "Event")}</a></h3><div class="venue">{where}</div>'
                 + (f'<div class="also">{escape(e["_also"])}</div>' if e.get("_also") else "") + "</article>"
             )
         if cards:
@@ -918,6 +971,7 @@ def render_hub_page(slug, dated, site_url=None, max_events=120):
         extra_css, foot_js = markets_hub._MARKETS_CSS, markets_hub._HUB_MARKET_JS
         body_tag = '<body class="markets-hub">'
 
+    subscribe_html = "" if is_camps else f'<p class="hub-subscribe">{subscribe_links_html(slug + "/", site_url, hub["title"])}</p>'
     more_guides_html = ""
     if hub.get("style") in ("markets", "kids", "camps", "edm", "film"):
         more_guides_html = f"""<nav class="hub-more-guides" aria-label="Explore more NYC guides">
@@ -989,8 +1043,9 @@ def render_hub_page(slug, dated, site_url=None, max_events=120):
   {more_guides_html}
 </main>
 {newsletter_signup_html("../")}
-<footer><a href="../">{SITE_NAME}</a> · independent, ad-free calendar of New York City events ·
-  <a href="../feed.xml">RSS</a> · <a href="../events.ics">Subscribe (iCal)</a></footer>
+<footer>{subscribe_html}
+  <a href="../">{SITE_NAME}</a> · independent, ad-free calendar of New York City events ·
+  <a href="../venues/">Venues</a> · <a href="../feed.xml">All events RSS</a> · <a href="../events.ics">All events (iCal)</a></footer>
 {foot_js}
 {hub_theme.THEME_TOGGLE_JS}
 </body>
@@ -1035,16 +1090,20 @@ def build_seo_directory_html():
     return f"""<nav class="seo-directory" aria-label="NYC event guides">
   <h2>NYC event guides</h2>
   <p>{links}</p>
+  <p><a href="venues/">Every NYC venue we list</a></p>
   <p class="seo-feeds"><a href="feed.xml">RSS feed</a> · <a href="events.ics">Subscribe in your calendar (iCal)</a> · <a href="events.json">JSON data</a></p>
 </nav>"""
 
 
 # --- Crawler files ---
 
-def build_sitemap(site_url=None, lastmod=None):
+def build_sitemap(site_url=None, lastmod=None, exclude=(), extra=()):
+    """exclude: hub slugs left out (thin pages, see is_thin). extra: more (path, changefreq, priority)
+    rows, such as the venue pages."""
     site_url = site_url or get_site_url()
     lastmod = lastmod or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S+00:00")
-    urls = [("", "hourly", "1.0")] + [(f"{s}/", "hourly", "0.9" if HUBS[s].get("time") else "0.8") for s in HUBS]
+    urls = [("", "hourly", "1.0")] + [(f"{s}/", "hourly", "0.9" if HUBS[s].get("time") else "0.8")
+                                      for s in HUBS if s not in exclude]
     urls.append(("nyc-event-highlights/", "daily", "0.9"))
     try:
         from roundup_guide import roundup_guide_paths
@@ -1053,6 +1112,7 @@ def build_sitemap(site_url=None, lastmod=None):
     except Exception:
         pass
     urls.append((f"{newsletter.PAGE_SLUG}/", "monthly", "0.6"))
+    urls.extend(extra)
     rows = "\n".join(
         f"  <url><loc>{escape(page_url(p, site_url))}</loc><lastmod>{lastmod}</lastmod>"
         f"<changefreq>{cf}</changefreq><priority>{pr}</priority></url>"
@@ -1073,9 +1133,10 @@ def build_robots(site_url=None):
     return f"User-agent: *\nAllow: /\n\n{agents}\n\nSitemap: {page_url('sitemap.xml', site_url)}\n"
 
 
-def build_llms_txt(total_events, n_sources, site_url=None):
+def build_llms_txt(total_events, n_sources, site_url=None, exclude=()):
     site_url = site_url or get_site_url()
-    hubs = "\n".join(f"- [{h['title']}]({page_url(s + '/', site_url)}): {h['subtitle']}" for s, h in HUBS.items())
+    hubs = "\n".join(f"- [{h['title']}]({page_url(s + '/', site_url)}): {h['subtitle']}"
+                     for s, h in HUBS.items() if s not in exclude)
     return f"""# {SITE_NAME}
 
 > Independent, ad-free live calendar of {_rounded_count(total_events)} upcoming New York City events — concerts, DJ nights, comedy, theater, run clubs, hikes, meetups, and free events across all five boroughs — aggregated from {n_sources}+ venue calendars and community feeds and refreshed twice a day. Listings link to the venue's or organizer's own page.
@@ -1085,6 +1146,8 @@ def build_llms_txt(total_events, n_sources, site_url=None):
 - [events.json]({page_url('events.json', site_url)}): machine-readable export of every listing with venue, time, price, and coordinates.
 - [RSS feed]({page_url('feed.xml', site_url)}): the next week of upcoming events.
 - [iCalendar feed]({page_url('events.ics', site_url)}): subscribe in Apple, Google, or Outlook calendar.
+- Every guide below and every venue page has its own feed.xml and events.ics in its folder.
+- [Venues]({page_url('venues/', site_url)}): a page per NYC venue with its upcoming events, address, and feeds.
 
 ## Guides
 {hubs}
@@ -1107,14 +1170,32 @@ def render_redirect_page(new_slug, site_url=None):
 
 def write_seo_files(base_dir, dated, total_events, n_sources, site_url=None):
     """Write hub pages, sitemap.xml, robots.txt, and llms.txt into base_dir."""
+    import venue_pages
+    from export_feeds import write_page_feeds
+
     site_url = site_url or get_site_url()
-    written = []
+    written, thin, venue_sitemap, venue_links = [], set(), [], {}
+    try:
+        venues = venue_pages.venue_index(dated)
+        venue_links = {key: v["slug"] for key, v in venues.items()}
+        vw, venue_sitemap = venue_pages.write_venue_pages(base_dir, venues, site_url)
+        written.extend(vw)
+    except Exception as e:  # noqa: BLE001 - venue pages are extra; never block the hubs
+        print(f"Warning: failed to write venue pages: {e}")
     for slug in HUBS:
         os.makedirs(os.path.join(base_dir, slug), exist_ok=True)
         path = os.path.join(base_dir, slug, "index.html")
+        info = {}
         with open(path, "w", encoding="utf-8") as f:
-            f.write(render_hub_page(slug, dated, site_url))
+            f.write(render_hub_page(slug, dated, site_url, info_out=info, venue_links=venue_links))
         written.append(path)
+        if info.get("thin"):
+            thin.add(slug)
+        if info.get("feed_events") is not None:
+            written.extend(write_page_feeds(os.path.join(base_dir, slug), info["feed_events"], f"{slug}/",
+                                            HUBS[slug]["title"], HUBS[slug]["subtitle"], site_url))
+    if thin:
+        print(f"Thin hubs (noindex, out of the sitemap): {', '.join(sorted(thin))}")
     for old, new in HUB_REDIRECTS.items():
         os.makedirs(os.path.join(base_dir, old), exist_ok=True)
         path = os.path.join(base_dir, old, "index.html")
@@ -1137,9 +1218,9 @@ def write_seo_files(base_dir, dated, total_events, n_sources, site_url=None):
     except Exception as e:
         print(f"Warning: failed to write weekend/weekday guide pages: {e}")
     for name, content in (
-        ("sitemap.xml", build_sitemap(site_url)),
+        ("sitemap.xml", build_sitemap(site_url, exclude=thin, extra=venue_sitemap)),
         ("robots.txt", build_robots(site_url)),
-        ("llms.txt", build_llms_txt(total_events, n_sources, site_url)),
+        ("llms.txt", build_llms_txt(total_events, n_sources, site_url, exclude=thin)),
     ):
         path = os.path.join(base_dir, name)
         with open(path, "w", encoding="utf-8") as f:
