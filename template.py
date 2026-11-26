@@ -2970,8 +2970,11 @@ def event_genre(e):
 
 
 DEFERRED_CHUNK_DAYS = 7
-INLINE_DAYS = 2
-DEFERRED_SINGLE_DAYS = 5
+# One inline day: tomorrow inline doubled the page (Black Friday alone was 1,133 hidden cards,
+# 1.5 MB). Tomorrow is prefetched on idle, and a page loaded after midnight fetches its new
+# "today" from deferred_days_1.html (see ensureDeferredDaysHydrated).
+INLINE_DAYS = 1
+DEFERRED_SINGLE_DAYS = 6
 
 
 def render_page(results, split_deferred=False, context_out=None):
