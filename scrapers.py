@@ -8444,8 +8444,8 @@ def scrape_ra_venue(url, ua, venue=None, address=None):
     return events
 
 
-def scrape_tickeri_venue(url, ua, venue=None, address=None):
-    """Tickeri venue page (tickeri.com/venues/<uuid>): Next.js __NEXT_DATA__ apolloState Event:*."""
+def scrape_tickeri_venue(url, ua, venue=None, address=None, only_nyc=False):
+    """Tickeri venue or search page: Next.js __NEXT_DATA__ apolloState Event:*."""
     soup = fetch_soup(url, ua)
     nd = soup.find("script", id="__NEXT_DATA__")
     if not nd or not nd.string:
@@ -8456,6 +8456,11 @@ def scrape_tickeri_venue(url, ua, venue=None, address=None):
         return []
     apollo = ((data.get("props") or {}).get("pageProps") or {}).get("apolloState") or {}
     now = datetime.now(timezone.utc)
+    nyc_cities = {
+        "new york", "bronx", "the bronx", "brooklyn", "queens", "staten island", "manhattan",
+        "woodside", "astoria", "long island city", "flushing", "jamaica", "inwood", "harlem",
+        "corona", "jackson heights", "elmhurst", "ridgewood", "bushwick", "williamsburg",
+    }
     events, seen = [], set()
     for k, ev in apollo.items():
         if not k.startswith("Event:") or not isinstance(ev, dict):
@@ -8469,6 +8474,23 @@ def scrape_tickeri_venue(url, ua, venue=None, address=None):
             continue
         dt = _local_iso_to_utc(raw_dt)
         if dt is None or dt < now:
+            continue
+        ev_venue = venue
+        ev_addr = address
+        vref = (ev.get("venue") or {}).get("__ref") if isinstance(ev.get("venue"), dict) else None
+        vobj = apollo.get(vref) if vref else None
+        if isinstance(vobj, dict):
+            vaddr = vobj.get("address") or {}
+            city = (vaddr.get("city") or "").strip()
+            state = (vaddr.get("regionShort") or vaddr.get("state") or "").strip().upper()
+            if only_nyc and (state != "NY" or city.lower() not in nyc_cities):
+                continue
+            if not ev_venue:
+                ev_venue = (vobj.get("name") or "").strip() or None
+            if not ev_addr:
+                parts = [p for p in (vaddr.get("street"), city, state, vaddr.get("postal")) if p]
+                ev_addr = ", ".join(parts) if parts else None
+        elif only_nyc:
             continue
         ev_url = ev.get("url") or url
         key = (title.lower(), dt.isoformat())
@@ -8487,12 +8509,12 @@ def scrape_tickeri_venue(url, ua, venue=None, address=None):
             "name": title[:120],
             "date": dt.isoformat(),
             "url": ev_url,
-            "venue": venue,
+            "venue": ev_venue,
             "price": price,
             "category": "music",
         }
-        if address:
-            e["address"] = address
+        if ev_addr:
+            e["address"] = ev_addr
         events.append(e)
     return events
 
@@ -9178,6 +9200,163 @@ def scrape_jmih(url, ua, venue="National Jazz Museum in Harlem", address="58 W 1
             })
     return events
 
+
+def scrape_heylo_club(url, ua, community_id, api_key, venue=None, address=None, category="fitness"):
+    """Heylo run-club embed API (e.g. Harlem Run)."""
+    resp = _SESSION.post(
+        "https://us-central1-piccup-82257.cloudfunctions.net/events-fetchEmbedUpcomingEvents",
+        json={"communityId": community_id, "apiKey": api_key},
+        headers={"User-Agent": ua or UA_CHROME, "Content-Type": "application/json"},
+        timeout=15,
+    )
+    resp.raise_for_status()
+    rows = (resp.json() or {}).get("result") or []
+    now = datetime.now(timezone.utc)
+    events, seen = [], set()
+    for ev in rows:
+        title = html.unescape((ev.get("name") or "").strip())
+        ts = ev.get("timestamp")
+        if not title or not ts:
+            continue
+        try:
+            dt = datetime.fromtimestamp(float(ts) / 1000.0, tz=timezone.utc)
+        except (TypeError, ValueError):
+            continue
+        if dt < now:
+            continue
+        ev_url = urljoin("https://www.heylo.com", ev["deepLink"]) if ev.get("deepLink") else url
+        key = (title.lower(), dt.isoformat())
+        if key in seen:
+            continue
+        seen.add(key)
+        e = {
+            "name": title[:120],
+            "date": dt.isoformat(),
+            "url": ev_url,
+            "venue": venue,
+            "price": "Free",
+            "category": category,
+        }
+        if address:
+            e["address"] = address
+        events.append(e)
+    return events
+
+
+def scrape_davis_center(url, ua, venue="Davis Center at the Harlem Meer", address="1067 Fifth Ave, New York, NY 10029"):
+    """Davis Center at the Harlem Meer (Central Park Conservancy): 2-week HTML calendar."""
+    now = datetime.now(timezone.utc)
+    today = now.astimezone(EASTERN).date()
+    events, seen = [], set()
+    for week_offset in (0, 7):
+        d_q = (today + timedelta(days=week_offset)).isoformat()
+        page_url = f"{url}?view=week&date={d_q}"
+        try:
+            soup = fetch_soup(page_url, ua)
+        except Exception:
+            continue
+        cur_date = None
+        for el in soup.find_all(["h2", "article"]):
+            if el.name == "h2":
+                m = re.search(
+                    r"\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+(\d{1,2})\b",
+                    el.get_text(" ", strip=True),
+                    re.I,
+                )
+                if m and "–" not in el.get_text():
+                    try:
+                        mo = datetime.strptime(m.group(1)[:3], "%b").month
+                        day = int(m.group(2))
+                        yr = today.year + (1 if mo < today.month - 2 else 0)
+                        cur_date = date(yr, mo, day)
+                    except ValueError:
+                        cur_date = None
+                continue
+            if el.name == "article" and "tour-card" in (el.get("class") or []) and cur_date:
+                a = el.find("a", href=True)
+                if not a:
+                    continue
+                txt = el.get_text(" | ", strip=True)
+                # Extract start time e.g. "7:00am" or "5:00pm"
+                mt = re.search(r"(\d{1,2})(?::(\d{2}))?\s*([ap]m)", txt, re.I)
+                hr, mn = 12, 0
+                if mt:
+                    hr = int(mt.group(1))
+                    mn = int(mt.group(2) or 0)
+                    ap = mt.group(3).lower()
+                    if ap == "pm" and hr != 12:
+                        hr += 12
+                    elif ap == "am" and hr == 12:
+                        hr = 0
+                dt = datetime(cur_date.year, cur_date.month, cur_date.day, hr, mn, tzinfo=EASTERN).astimezone(timezone.utc)
+                if dt < now:
+                    continue
+                h3 = el.find(["h3", "h4"])
+                title = html.unescape((h3.get_text(" ", strip=True) if h3 else a.get_text(" ", strip=True)).strip())
+                if not title or title.lower() in ("register", "learn more"):
+                    continue
+                ev_url = urljoin(url, a["href"])
+                key = (title.lower(), dt.isoformat())
+                if key in seen:
+                    continue
+                seen.add(key)
+                events.append({
+                    "name": title[:120],
+                    "date": dt.isoformat(),
+                    "url": ev_url,
+                    "venue": venue,
+                    "address": address,
+                    "price": None,
+                    "category": "outdoors",
+                })
+    return events
+
+
+def scrape_nyc_bird_alliance(url, ua):
+    """NYC Bird Alliance (NeonCRM Vercel proxy): reads pagination.totalPages and fetches final 2 pages."""
+    resp = _SESSION.get(f"{url}?pageSize=200&page=1", headers={"User-Agent": ua or UA_CHROME}, timeout=15)
+    resp.raise_for_status()
+    tp = ((resp.json() or {}).get("pagination") or {}).get("totalPages") or 1
+    now = datetime.now(timezone.utc)
+    today_s = now.astimezone(EASTERN).strftime("%Y-%m-%d")
+    events, seen = [], set()
+    for pg in range(max(1, tp - 1), tp + 1):
+        try:
+            r = _SESSION.get(f"{url}?pageSize=200&page={pg}", headers={"User-Agent": ua or UA_CHROME}, timeout=15)
+            r.raise_for_status()
+            rows = (r.json() or {}).get("events") or []
+        except Exception:
+            continue
+        for ev in rows:
+            sd = (ev.get("startDate") or "").strip()
+            title = html.unescape((ev.get("name") or "").strip())
+            if not title or not sd or sd < today_s:
+                continue
+            st = (ev.get("startTime") or "09:00:00").strip()
+            try:
+                y, mo, d = (int(x) for x in sd.split("-")[:3])
+                hms = [int(x) for x in st.split(":")[:2]]
+                dt = datetime(y, mo, d, hms[0], hms[1], tzinfo=EASTERN).astimezone(timezone.utc)
+            except Exception:
+                continue
+            if dt < now:
+                continue
+            ev_url = ev.get("url") or f"https://nycbirdalliance.app.neoncrm.com/np/clients/nycbirdalliance/event.jsp?event={ev.get('id')}"
+            vname = (ev.get("locationName") or "").strip() or "NYC Bird Alliance"
+            key = (title.lower(), dt.isoformat())
+            if key in seen:
+                continue
+            seen.add(key)
+            events.append({
+                "name": title[:120],
+                "date": dt.isoformat(),
+                "url": ev_url,
+                "venue": vname,
+                "price": "Free" if ev.get("isFree") else None,
+                "category": "outdoors",
+            })
+    return events
+
 # --- Jazz rooms, second round (Hot House copies of Winnie's, Five Spot, Cellar Dog) ------------
 
 def scrape_winnies_jazz(url, ua, venue="Winnie's Jazz Club", address=None):
@@ -9650,10 +9829,12 @@ _TRIBE_VENUE_DEFAULTS = {
     "oberon.nyc": ("Oberon", "196 N 10th St, Brooklyn, NY 11211", "Williamsburg", 40.7185, -73.9562, "clubbing"),
     "rwnewyork.com": ("Resorts World New York City", "110-00 Rockaway Blvd, Jamaica, NY 11420", "South Ozone Park", 40.6725, -73.8318, "music"),
     "vancortlandt.org": ("Van Cortlandt Park", "80 Van Cortlandt Park South, Bronx, NY 10463", "Riverdale / Kingsbridge", 40.8972, -73.8861, "outdoors"),
+    "forttryonparktrust.org": ("Fort Tryon Park", "Margaret Corbin Circle, New York, NY 10040", "Washington Heights", 40.8626, -73.9313, "outdoors"),
+    "randallsisland.org": ("Randall's Island Park", "20 Randall's Island Park, New York, NY 10035", "Randall's Island", 40.7932, -73.9213, "outdoors"),
 }
 
 
-def scrape_tribe_events_api(url, ua, only_nyc=False, max_pages=4):
+def scrape_tribe_events_api(url, ua, only_nyc=False, max_pages=4, add_start_date=True):
     """Scrape WordPress Tribe Events v1 REST API endpoints (/wp-json/tribe/events/v1/events).
 
     only_nyc: multi-city chains (e.g. Sid Gold's) -- keep events whose venue address is in NYC."""
@@ -9661,7 +9842,7 @@ def scrape_tribe_events_api(url, ua, only_nyc=False, max_pages=4):
     seen = set()
     now_et = datetime.now(EASTERN)
     req_url = url
-    if "start_date=" not in req_url:
+    if add_start_date and "start_date=" not in req_url:
         sep = "&" if "?" in req_url else "?"
         req_url = f"{req_url}{sep}start_date={now_et.strftime('%Y-%m-%d')}"
 
@@ -14765,6 +14946,45 @@ DIRECT_CALENDARS = [
      "default_category": "art", "kwargs": {}},
     {"name": "National Jazz Museum in Harlem (own calendar)", "url": "https://jmih.org/calendar/list/", "ua": UA_CHROME, "scraper": scrape_jmih,
      "default_category": "music", "kwargs": {}},
+    # Salsa & Latin dance lessons/socials, Uptown/Bronx outdoors & run clubs, and local bars
+    {"name": "Salsa Vida NYC", "url": "https://www.salsavida.com/guides/new-york/new-york-city/", "ua": UA_CHROME, "scraper": scrape_jsonld,
+     "default_category": "dance", "kwargs": {}},
+    {"name": "Sabaki Dance NYC (Salsa & Bachata)", "url": "https://sabaki.dance/events/New-York", "ua": UA_CHROME, "scraper": scrape_jsonld,
+     "default_category": "dance", "kwargs": {}},
+    {"name": "Sabaki Dance Bronx (Salsa & Bachata)", "url": "https://sabaki.dance/events/Bronx", "ua": UA_CHROME, "scraper": scrape_jsonld,
+     "default_category": "dance", "kwargs": {}},
+    {"name": "FindBachata NYC", "url": "https://findbachata.com/cities/new-york", "ua": UA_CHROME, "scraper": scrape_jsonld,
+     "default_category": "dance", "kwargs": {}},
+    {"name": "Eventbrite: NYC Salsa", "url": "https://www.eventbrite.com/d/ny--new-york/salsa/", "ua": UA_CHROME, "scraper": scrape_eventbrite_jsonld,
+     "default_category": "dance", "kwargs": {}},
+    {"name": "Eventbrite: NYC Bachata", "url": "https://www.eventbrite.com/d/ny--new-york/bachata/", "ua": UA_CHROME, "scraper": scrape_eventbrite_jsonld,
+     "default_category": "dance", "kwargs": {}},
+    {"name": "Joel Salsa NYC (Lessons)", "url": "https://joelsalsa.punchpass.com/classes", "ua": UA_CHROME, "scraper": scrape_jsonld,
+     "default_category": "dance", "kwargs": {"venue": "Joel Salsa NYC", "address": "38 W 32nd St, New York, NY 10001"}},
+    {"name": "Pride Salsa NYC (Lessons)", "url": "https://pridesalsa.punchpass.com/classes", "ua": UA_CHROME, "scraper": scrape_jsonld,
+     "default_category": "dance", "kwargs": {"venue": "Pride Salsa NYC"}},
+    {"name": "Somos Candela NYC (Lessons)", "url": "https://somoscandela.punchpass.com/classes", "ua": UA_CHROME, "scraper": scrape_jsonld,
+     "default_category": "dance", "kwargs": {"venue": "Somos Candela NYC", "address": "500 8th Ave, New York, NY 10018"}},
+    {"name": "Empire Dance Studio NYC / Empire Mambo", "url": "https://www.tickettailor.com/events/empiredancestudionyc", "ua": UA_CHROME, "scraper": scrape_jsonld_crawl,
+     "default_category": "dance", "kwargs": {"link_re": r"/events/empiredancestudionyc/\d+", "max_pages": 15, "venue": "Empire Dance Studio NYC", "address": "224 W 35th St, New York, NY 10001"}},
+    {"name": "Fort Tryon Park Trust (own calendar)", "url": "https://www.forttryonparktrust.org/wp-json/tribe/events/v1/events?per_page=50", "ua": UA_CURL, "scraper": scrape_tribe_events_api,
+     "default_category": "outdoors", "kwargs": {"max_pages": 3, "add_start_date": False}},
+    {"name": "Randall's Island Park Alliance (own calendar)", "url": "https://randallsisland.org/wp-json/tribe/events/v1/events?per_page=50", "ua": UA_CHROME, "scraper": scrape_tribe_events_api,
+     "default_category": "outdoors", "kwargs": {}},
+    {"name": "Dyckman Run Club (own calendar)", "url": "https://www.dyckmanrunclub.org/events", "ua": UA_CHROME, "scraper": scrape_squarespace_calendar,
+     "default_category": "fitness", "kwargs": {"venue": "Dyckman Run Club", "address": "Quisqueya Plaza, Dyckman St & Broadway, New York, NY 10040"}},
+    {"name": "Harlem Run (Heylo)", "url": "https://www.heylo.com/g/5b9db4eb-7d82-4461-a023-611fa585fd77", "ua": UA_CHROME, "scraper": scrape_heylo_club,
+     "default_category": "fitness", "kwargs": {"community_id": "5b9db4eb-7d82-4461-a023-611fa585fd77", "api_key": "5a424074-c231-4e21-9c00-248fe6c1341f", "venue": "Harlem Run", "address": "18 Mt Morris Park W, New York, NY 10027"}},
+    {"name": "Bartow-Pell Mansion Museum (own calendar)", "url": "https://www.bartowpellmansionmuseum.org/events.ics", "ua": UA_CURL, "scraper": scrape_ical,
+     "default_category": "outdoors", "kwargs": {}},
+    {"name": "Davis Center at the Harlem Meer (own calendar)", "url": "https://daviscenter.centralparknyc.org/calendar", "ua": UA_CHROME, "scraper": scrape_davis_center,
+     "default_category": "outdoors", "kwargs": {}},
+    {"name": "NYC Bird Alliance (own calendar)", "url": "https://neon-calendar-widget.vercel.app/api/events", "ua": UA_CHROME, "scraper": scrape_nyc_bird_alliance,
+     "default_category": "outdoors", "kwargs": {}},
+    {"name": "Tickeri Bronx Nightlife", "url": "https://www.tickeri.com/search?q=bronx", "ua": UA_CHROME, "scraper": scrape_tickeri_venue,
+     "default_category": "music", "kwargs": {"only_nyc": True}},
+    {"name": "Eventbrite: Harlem Nightlife", "url": "https://www.eventbrite.com/d/ny--new-york/harlem-nightlife/", "ua": UA_CHROME, "scraper": scrape_eventbrite_jsonld,
+     "default_category": "clubbing", "kwargs": {}},
 ]
 _ALL_VENUES += DIRECT_CALENDARS
 _ALL_VENUES += [

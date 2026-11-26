@@ -128,20 +128,20 @@ class TestCoverageAuditScrapers(unittest.TestCase):
     def test_blend_lounge_and_joyces_tavern_and_last_stop(self):
         blend_html = """
         <div class="short-content">
-          <h4 class="event-name">SPOTLIGHT FRIDAYS – Nov. 27</h4>
-          <p><b>Date: </b>November 27, 2026</p>
+          <h4 class="event-name">SPOTLIGHT FRIDAYS – Dec. 18</h4>
+          <p><b>Date: </b>December 18, 2027</p>
           <p><b>Time: </b>10:00 pm - 4:00 am</p>
         </div>
         """
         with patch.object(scrapers, "fetch_soup", return_value=scrapers.BeautifulSoup(blend_html, "html.parser")):
             evs = scrapers.scrape_blend_lounge("https://blendloungeny.com/event/", scrapers.UA_CHROME)
         self.assertEqual(len(evs), 1)
-        self.assertEqual(evs[0]["name"], "SPOTLIGHT FRIDAYS – Nov. 27")
+        self.assertEqual(evs[0]["name"], "SPOTLIGHT FRIDAYS – Dec. 18")
 
         joyce_html = """
         <div class="section-group section-group-c2 section-cls-display-rows">
           <div><h3>Anthony Causi</h3></div>
-          <div class="module-alias-loopDescription">Wednesday Nov 25th 9 :00pm (Thanksgiving Eve)</div>
+          <div class="module-alias-loopDescription">Friday Dec 18th 9 :00pm</div>
         </div>
         """
         with patch.object(scrapers, "fetch_soup", return_value=scrapers.BeautifulSoup(joyce_html, "html.parser")):
@@ -153,7 +153,7 @@ class TestCoverageAuditScrapers(unittest.TestCase):
         <li class="card">
           <a class="card__btn" href="/store/event/noche-tipico/">
             <h3 class="card__heading">Noche Tipico</h3>
-            <h2 class="card__subheading">11/25 08:00 PM</h2>
+            <h2 class="card__subheading">12/18/2027 08:00 PM</h2>
             <p>$25 adv, $50 door</p>
           </a>
         </li>
