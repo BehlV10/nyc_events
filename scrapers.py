@@ -5042,6 +5042,57 @@ def scrape_le_poisson_rouge(url, ua):
     return events
 
 
+def parse_palladium_times_square(html, today=None):
+    """Event cards on palladiumtimessquare.com/event_cat/upcoming-events/: title link, "MM/DD/YYYY"
+    date and a "Doors: 6:00 pm" line (the only time it gives), plus a one-paragraph excerpt."""
+    soup = BeautifulSoup(html, "html.parser")
+    today = today or datetime.now(EASTERN).date()
+    events, seen = [], set()
+    for box in soup.select(".event-list-box-in"):
+        a = box.select_one("h3 a[href]")
+        date_el = box.select_one(".event-date")
+        if not (a and date_el):
+            continue
+        title = re.sub(r"\s+", " ", a.get_text(" ", strip=True))
+        title = re.sub(r"^[^:]{3,40}\bPresents?:\s*", "", title)  # "Sean Healy Presents: ..."
+        txt = date_el.get_text(" ", strip=True)
+        m = re.search(r"(\d{1,2})/(\d{1,2})/(\d{4})", txt)
+        if not (title and m):
+            continue
+        try:
+            d = date(int(m.group(3)), int(m.group(1)), int(m.group(2)))
+        except ValueError:
+            continue
+        if d < today:
+            continue
+        hr, mn = 19, 0
+        t = re.search(r"Doors:\s*(\d{1,2})(?::(\d{2}))?\s*(am|pm)", txt, re.I)
+        if t:
+            hr, mn = int(t.group(1)) % 12 + (12 if t.group(3).lower() == "pm" else 0), int(t.group(2) or 0)
+        iso = datetime(d.year, d.month, d.day, hr, mn, tzinfo=EASTERN).astimezone(timezone.utc).isoformat()
+        if (a["href"], iso) in seen:
+            continue
+        seen.add((a["href"], iso))
+        ex = box.select_one(".event-list-box-excerpt")
+        desc = re.sub(r"\s+", " ", ex.get_text(" ", strip=True)).strip() if ex else ""
+        events.append({
+            "name": title[:90], "date": iso, "url": a["href"],
+            "venue": "Palladium Times Square", "address": "1515 Broadway, New York, NY 10036",
+            "category": "music", "price": None, "description": desc[:300] or None,
+        })
+    return events
+
+
+def scrape_palladium_times_square(url, ua):
+    """Palladium Times Square's own calendar: concerts mostly not on the aggregators."""
+    try:
+        resp = _SESSION.get(url, headers={"User-Agent": ua or UA_CHROME}, timeout=15)
+        resp.raise_for_status()
+    except Exception:
+        return []
+    return parse_palladium_times_square(resp.text)
+
+
 def scrape_nyc_ballet(url, ua):
     """New York City Ballet official season schedule and direct tickets."""
     try:
@@ -13785,6 +13836,8 @@ DIRECT_CALENDARS = [
      "default_category": "music", "kwargs": {}},
     {"name": "New York City Ballet (own calendar)", "url": "https://www.nycballet.com/season-and-tickets/events/", "ua": UA_CHROME, "scraper": scrape_nyc_ballet,
      "default_category": "dance", "kwargs": {}},
+    {"name": "Palladium Times Square (own calendar)", "url": "https://www.palladiumtimessquare.com/event_cat/upcoming-events/", "ua": UA_CHROME,
+     "scraper": scrape_palladium_times_square, "default_category": "music", "kwargs": {}},
     {"name": "Arlene's Grocery (own calendar)", "url": "https://aftontickets.com/api/get-events?key=7ef789c3602916d884a0b4d41896d674", "ua": UA_CHROME, "scraper": scrape_arlenes_grocery,
      "default_category": "music", "kwargs": {}},
     {"name": "Film at Lincoln Center (own calendar)", "url": "https://www.filmlinc.org/now-playing/", "ua": UA_CHROME, "scraper": scrape_html_cards,

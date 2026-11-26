@@ -99,21 +99,6 @@
   ],
   "pending": [
     {
-      "name": "Palladium Times Square (own calendar)",
-      "venue": "Palladium Times Square",
-      "url": "https://www.palladiumtimessquare.com/event_cat/upcoming-events/",
-      "scraper": "html_cards",
-      "kwargs": {
-        "venue": "Palladium Times Square"
-      },
-      "default_category": null,
-      "from_website": "https://palladiumtimessquare.com/",
-      "website_from": "guessed from the name, checked against its home page",
-      "added": "2026-11-23",
-      "check": "30 upcoming, 4 match aggregator listings, 26 not on aggregators, 0 with descriptions, 0 with prices",
-      "note": "html_cards misreads it: titles come out as 'Palladium Times Square'; needs a hand-written scraper"
-    },
-    {
       "name": "Hostos Center (own calendar)",
       "venue": "450 Grand Concourse, The Bronx, NY, United States, New York 10451",
       "url": "https://www.hostoscenter.org/events",
@@ -126,7 +111,7 @@
       "website_from": "linked from its listings",
       "added": "2026-11-23",
       "check": "5 upcoming, 3 match aggregator listings, 2 not on aggregators, 0 with descriptions, 1 with prices",
-      "note": "Hostos Center: html_cards takes the description as the title; needs a hand-written scraper"
+      "note": "Hostos Center: html_cards takes the description as the title; needs a hand-written scraper (the page is a hand-built Wix layout, not Wix Events; 5 shows, tickets via mpv.tickets.com)"
     },
     {
       "name": "BLEND LOUNGE (own calendar)",
@@ -141,7 +126,7 @@
       "website_from": "guessed from the name, checked against its home page",
       "added": "2026-11-23",
       "check": "10 upcoming, 4 match aggregator listings, 6 not on aggregators, 0 with descriptions, 0 with prices",
-      "note": "weekly club-night promos only"
+      "note": "weekly club-night promos only; a hand-written scrape_blend_lounge is on the add-coverage-audit-scrapers branch, so drop this once that merges"
     },
     {
       "name": "BrownstoneJAZZ (TicketWeb)",
@@ -149,15 +134,7 @@
       "url": "https://www.ticketweb.com/venue/brownstonejazz-brooklyn-ny/417015",
       "scraper": "ticketweb_venue",
       "added": "2026-11-23",
-      "note": "120 events, 94 not on aggregators, but every title is 'BrownstoneJAZZ FEST CONCERT SERIES'; needs the act names from each event page"
-    },
-    {
-      "name": "Magic Hour Rooftop (DICE)",
-      "venue": "Magic Hour Rooftop",
-      "url": "https://dice.fm/venue/15526",
-      "scraper": "dice_venue",
-      "added": "2026-11-23",
-      "note": "the same rooftop-party promo every night"
+      "note": "120 events, 94 not on aggregators, but every title is 'BrownstoneJAZZ FEST CONCERT SERIES'; needs the act names from each event page; TicketWeb answered 506 from a home connection on 2026-11-25"
     }
   ],
   "excluded": [
@@ -184,6 +161,10 @@
     {
       "url": "https://dice.fm/venue/20702",
       "reason": "Ames Jewelry open-studio hours, not an outing"
+    },
+    {
+      "url": "https://dice.fm/venue/15526",
+      "reason": "the same rooftop-party promo every night"
     }
   ]
 }
