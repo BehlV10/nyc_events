@@ -38,6 +38,12 @@ def venue_slug(name):
     return re.sub(r"[^a-z0-9]+", "-", s).strip("-")
 
 
+def venue_href(e, prefix="../"):
+    """Link to the event's venue page (see venue_index), or None."""
+    slug = e.get("_venue_slug")
+    return f"{prefix}venues/{slug}/" if slug else None
+
+
 def venue_key(e):
     """The venue page slug an event belongs to, or None when its venue has no hand-checked pin."""
     from venues_geo import _pin_of
@@ -48,7 +54,9 @@ def venue_key(e):
 
 def venue_index(dated):
     """{slug: venue} for every pinned NYC venue with upcoming events, events in start order.
-    A venue is {"slug", "name", "address", "neighborhood", "city", "lat", "lng", "events"}."""
+    A venue is {"slug", "name", "address", "neighborhood", "city", "lat", "lng", "events"}.
+    Each event listed on a venue page is tagged e["_venue_slug"], so the calendar and the guides
+    link a venue name to its page only when that page exists and lists the event."""
     from template import _event_city, listing_sold_out
     from venues_geo import _pin_of
 
@@ -73,6 +81,7 @@ def venue_index(dated):
             v = out[slug] = {"slug": slug, "name": name, "address": addr or "", "neighborhood": neigh or "",
                              "city": city, "lat": lat, "lng": lng, "events": []}
         v["events"].append(e)
+        e["_venue_slug"] = slug
     return out
 
 

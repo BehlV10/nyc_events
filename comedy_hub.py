@@ -241,6 +241,8 @@ body.comedy-hub main {{ max-width: none; padding: 0 0 56px; }}
   background: none; border: 0; padding: 0; font: inherit; color: var(--c-fg); font-weight: 600; cursor: pointer;
 }}
 .ch-venue-btn:hover {{ color: var(--c-red); text-decoration: underline; }}
+.ch-venue-page {{ color: var(--c-muted); font-size: 12.5px; text-decoration: underline; text-underline-offset: 2px; }}
+.ch-venue-page:hover {{ color: var(--c-red); }}
 .ch-card-actions {{ display: flex; align-items: center; gap: 6px; flex-shrink: 0; }}
 .ch-cta {{
   display: inline-flex; align-items: center; justify-content: center;
@@ -433,6 +435,7 @@ def render_body(events, city_of, is_free_fn, query, title, subtitle, city_labels
             "title": (e.get("name") or "").strip(),
             "url": (e.get("url") or "").strip(),
             "venue": venue,
+            "vpage": f"../venues/{e['_venue_slug']}/" if e.get("_venue_slug") else "",
             "area": clean_area,
             "image": img_url,
             "borough": borough,
@@ -626,9 +629,18 @@ COMEDY_JS = f"""<script>
     var el = document.getElementById('ch-map');
     if (!el) return;
     map = L.map(el, {{ scrollWheelZoom: false }}).setView([40.728, -73.988], 11);
-    L.tileLayer('https://{{s}}.basemaps.cartocdn.com/rastertiles/voyager/{{z}}/{{x}}/{{y}}{{r}}.png', {{
-      attribution: '&copy; OSM &copy; CARTO', maxZoom: 18
-    }}).addTo(map);
+    // OpenStreetMap tiles, like the main calendar's map (CARTO basemaps now need an API key and
+    // serve an "API KEY REQUIRED" placeholder tile without one).
+    var tiles = L.tileLayer('https://tile.openstreetmap.org/{{z}}/{{x}}/{{y}}.png', {{
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors',
+      maxZoom: 19
+    }});
+    tiles.on('tileerror', function (err) {{
+      if (err.tile && err.tile.src && err.tile.src.indexOf('tile.openstreetmap.org') !== -1) {{
+        err.tile.src = err.tile.src.replace('tile.openstreetmap.org', 'tile.openstreetmap.de');
+      }}
+    }});
+    tiles.addTo(map);
     layer = L.layerGroup().addTo(map);
   }}
 
@@ -692,7 +704,8 @@ COMEDY_JS = f"""<script>
       '<h3 class="ch-card-title">' + titleHtml + '</h3>' +
       '<p class="ch-card-meta"><span class="ch-card-time">' + esc(s.time_lbl) + '</span> · ' +
       '<button type="button" class="ch-venue-btn" data-filter-venue="' + esc(s.venue) + '">' + esc(s.venue) + '</button>' +
-      (s.area ? ' · ' + esc(s.area) : '') + '</p>' +
+      (s.area ? ' · ' + esc(s.area) : '') +
+      (s.vpage ? ' · <a class="ch-venue-page" href="' + esc(s.vpage) + '">Venue info</a>' : '') + '</p>' +
       '</div>' +
       '<div class="ch-card-actions">' + cta +
       '<button type="button" class="ch-share" title="Share show" aria-label="Share show" data-url="' + esc(s.url) + '" data-title="' + esc(s.title) + '">⤴</button>' +
