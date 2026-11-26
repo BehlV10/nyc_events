@@ -128,6 +128,7 @@ def render_body(events, city_of, query, title, subtitle, city_labels):
     days = group_showings(events, city_of)
     day_keys = sorted(d for d in days if d >= today)[:MAX_DAYS]
     films_all, theaters_all, n_times, cities = set(), set(), 0, set()
+    theater_cities = {}
     sections, tabs = [], []
     for i, d in enumerate(day_keys):
         films = days[d]
@@ -138,13 +139,14 @@ def render_body(events, city_of, query, title, subtitle, city_labels):
             rows = []
             for th, r in sorted(f["theaters"].items(), key=lambda kv: (_CITY_ORDER.index(kv[1]["city"]) if kv[1]["city"] in _CITY_ORDER else 9, kv[0].lower())):
                 theaters_all.add(th)
+                theater_cities.setdefault(th, r["city"])
                 cities.add(r["city"])
                 n_times += len(r["times"])
                 times = "".join(
                     f'<a class="film-time" href="{escape(url or "#")}" target="_blank" rel="noopener">{_when(t)}</a>'
                     for _hm, (t, url) in sorted(r["times"].items()))
                 rows.append(
-                    f'<li class="film-row" data-city="{r["city"]}" data-kind="{"special" if r["special"] else "regular"}">'
+                    f'<li class="film-row" data-city="{r["city"]}" data-theater="{escape(th)}" data-kind="{"special" if r["special"] else "regular"}">'
                     f'<span class="film-theater">{escape(th)}<span class="film-boro"> · {escape(_CITY_SHORT.get(r["city"], city_labels.get(r["city"], "")))}</span></span>'
                     f'<span class="film-times">{times}</span></li>')
             tags = "".join(f'<span class="film-tag">{escape(x)}</span>' for x in f["tags"][:3])
@@ -173,10 +175,36 @@ def render_body(events, city_of, query, title, subtitle, city_labels):
   </div>"""
     chips = "".join(f'<button type="button" class="film-chip" data-city="{c}">{_CITY_SHORT[c]}</button>'
                     for c in _CITY_ORDER if c in cities)
+    by_boro = {}
+    for th, c in theater_cities.items():
+        by_boro.setdefault(c, []).append(th)
+    th_groups = []
+    for c in _CITY_ORDER:
+        if c not in by_boro:
+            continue
+        lbl = _CITY_SHORT.get(c, c.title())
+        items = "".join(
+            f'<label class="film-th-opt"><input type="checkbox" class="film-th-chk" value="{escape(th)}" checked><span>{escape(th)}</span></label>'
+            for th in sorted(by_boro[c], key=str.lower)
+        )
+        th_groups.append(f'<div class="film-th-grp"><div class="film-th-boro">{escape(lbl)}</div>{items}</div>')
+    theater_picker = (
+        '<div class="film-th-wrap">'
+        f'<button type="button" class="film-th-btn" id="film-th-btn" aria-expanded="false">🎬 Theaters <span id="film-th-badge">All ({len(theaters_all)})</span> ▾</button>'
+        '<div class="film-th-panel" id="film-th-panel" hidden>'
+        '<div class="film-th-actions">'
+        '<button type="button" class="film-th-act" id="film-th-all">Select all</button>'
+        '<button type="button" class="film-th-act" id="film-th-none">Clear</button>'
+        '<button type="button" class="film-th-act" id="film-th-done">Done</button>'
+        '</div>'
+        f'<div class="film-th-list">{"".join(th_groups)}</div>'
+        '</div></div>'
+    ) if theaters_all else ""
     filters = f"""<div class="film-filters">
     <div class="film-days" role="tablist" aria-label="Pick a day">{"".join(tabs)}</div>
     <div class="film-controls">
       <input type="search" class="film-search" placeholder="Search a movie or theater…" aria-label="Search movies or theaters">
+      {theater_picker}
       <div class="film-chip-row" role="group" aria-label="Kind of screening">
         <button type="button" class="film-kind active" data-kind="all">All showtimes</button>
         <button type="button" class="film-kind" data-kind="special">Special screenings</button>
@@ -211,6 +239,18 @@ FILM_CSS = """
   .film-chip-row { display:flex; flex-wrap:wrap; gap:6px; }
   .film-chip, .film-kind { padding:5px 12px; border-radius:999px; border:1px solid #2a2f3d; background:var(--card); color:var(--muted); cursor:pointer; font:inherit; font-size:13px; }
   .film-chip.active, .film-kind.active { background:var(--film-gold); border-color:var(--film-gold); color:#1a1206; font-weight:600; }
+  .film-th-wrap { position:relative; }
+  .film-th-btn { padding:6px 13px; border-radius:999px; border:1px solid #2a2f3d; background:var(--card); color:var(--fg); cursor:pointer; font:inherit; font-size:13px; font-weight:600; }
+  .film-th-btn.filtered { border-color:var(--film-gold); color:var(--film-gold); }
+  .film-th-panel { position:absolute; left:0; top:calc(100% + 6px); z-index:30; width:min(340px, 88vw); max-height:380px; display:flex; flex-direction:column;
+    background:var(--card); border:1px solid #2f3546; border-radius:12px; box-shadow:0 14px 36px rgba(0,0,0,.45); overflow:hidden; }
+  .film-th-actions { display:flex; gap:6px; padding:8px 10px; border-bottom:1px solid #232838; }
+  .film-th-act { padding:4px 10px; border-radius:6px; border:1px solid #2f3546; background:transparent; color:var(--fg); font:inherit; font-size:12px; cursor:pointer; }
+  .film-th-act:last-child { margin-left:auto; background:var(--film-gold); border-color:var(--film-gold); color:#1a1206; font-weight:700; }
+  .film-th-list { overflow-y:auto; padding:8px 10px 10px; display:flex; flex-direction:column; gap:10px; }
+  .film-th-boro { font-size:11px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin-bottom:4px; }
+  .film-th-opt { display:flex; align-items:center; gap:8px; padding:4px 2px; font-size:13px; color:var(--fg); cursor:pointer; }
+  .film-th-opt input { accent-color:var(--film-gold); }
   .film-day { display:none; } .film-day.active { display:block; }
   .film-day-title { font-size:18px; margin:6px 0 12px; color:var(--muted); font-weight:600; }
   .film-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(320px, 1fr)); gap:12px; }
@@ -235,9 +275,38 @@ FILM_CSS = """
 
 FILM_JS = """<script>
 (function () {
-  var state = { day: null, city: 'all', kind: 'all', q: '' };
+  var state = { day: null, city: 'all', kind: 'all', q: '', theaters: null };
+  var STORE_KEY = 'nycfun_film_theaters_v1';
   var tabs = document.querySelectorAll('.film-day-tab');
   var days = document.querySelectorAll('.film-day');
+  var thBtn = document.getElementById('film-th-btn');
+  var thPanel = document.getElementById('film-th-panel');
+  var thBadge = document.getElementById('film-th-badge');
+  var thChks = [].slice.call(document.querySelectorAll('.film-th-chk'));
+
+  function syncTheaters(save) {
+    if (!thChks.length) return;
+    var checked = thChks.filter(function (c) { return c.checked; }).map(function (c) { return c.value; });
+    var allOn = checked.length === thChks.length;
+    state.theaters = allOn ? null : new Set(checked);
+    if (thBadge) thBadge.textContent = allOn ? ('All (' + thChks.length + ')') : (checked.length + ' of ' + thChks.length);
+    if (thBtn) thBtn.classList.toggle('filtered', !allOn);
+    if (save) {
+      try {
+        if (allOn) localStorage.removeItem(STORE_KEY);
+        else localStorage.setItem(STORE_KEY, JSON.stringify(checked));
+      } catch (e) {}
+    }
+  }
+  try {
+    var saved = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
+    if (Array.isArray(saved) && thChks.length) {
+      var set = new Set(saved);
+      thChks.forEach(function (c) { c.checked = set.has(c.value); });
+      syncTheaters(false);
+    }
+  } catch (e) {}
+
   function apply() {
     days.forEach(function (sec) {
       var on = sec.getAttribute('data-day') === state.day;
@@ -248,7 +317,8 @@ FILM_JS = """<script>
         var rows = 0;
         card.querySelectorAll('.film-row').forEach(function (r) {
           var ok = (state.city === 'all' || r.getAttribute('data-city') === state.city) &&
-                   (state.kind === 'all' || r.getAttribute('data-kind') === state.kind);
+                   (state.kind === 'all' || r.getAttribute('data-kind') === state.kind) &&
+                   (!state.theaters || state.theaters.has(r.getAttribute('data-theater')));
           r.hidden = !ok; if (ok) rows++;
         });
         var ok = rows > 0 && (!state.q || card.getAttribute('data-q').indexOf(state.q) !== -1);
@@ -257,6 +327,25 @@ FILM_JS = """<script>
       var empty = sec.querySelector('.film-empty'); if (empty) empty.hidden = shown > 0;
     });
     tabs.forEach(function (t) { t.classList.toggle('active', t.getAttribute('data-day') === state.day); });
+  }
+  if (thBtn && thPanel) {
+    thBtn.addEventListener('click', function () {
+      var open = thPanel.hidden;
+      thPanel.hidden = !open;
+      thBtn.setAttribute('aria-expanded', String(open));
+    });
+    document.addEventListener('click', function (ev) {
+      if (!thPanel.hidden && !ev.target.closest('.film-th-wrap')) {
+        thPanel.hidden = true; thBtn.setAttribute('aria-expanded', 'false');
+      }
+    });
+    thChks.forEach(function (c) { c.addEventListener('change', function () { syncTheaters(true); apply(); }); });
+    var bAll = document.getElementById('film-th-all');
+    var bNone = document.getElementById('film-th-none');
+    var bDone = document.getElementById('film-th-done');
+    if (bAll) bAll.addEventListener('click', function () { thChks.forEach(function (c) { c.checked = true; }); syncTheaters(true); apply(); });
+    if (bNone) bNone.addEventListener('click', function () { thChks.forEach(function (c) { c.checked = false; }); syncTheaters(true); apply(); });
+    if (bDone) bDone.addEventListener('click', function () { thPanel.hidden = true; thBtn.setAttribute('aria-expanded', 'false'); });
   }
   function group(sel, key, attr) {
     document.querySelectorAll(sel).forEach(function (b) {
