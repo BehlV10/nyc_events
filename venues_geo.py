@@ -31,8 +31,8 @@ VENUE_COORDINATES: Dict[str, Tuple[float, float, str, str, str]] = {
     "pangea": (40.7305, -73.9866, "East Village", "178 2nd Ave, New York, NY", "Pangea"),
     "mona's": (40.7297, -73.9788, "East Village", "224 Ave B, New York, NY", "Mona's"),
     "monas": (40.7297, -73.9788, "East Village", "224 Ave B, New York, NY", "Mona's"),
-    "cucala dance": (40.7247, -73.9851, "East Village", "47 Ave A, New York, NY", "Cucala Dance Company"),
-    "cucala dance company": (40.7247, -73.9851, "East Village", "47 Ave A, New York, NY", "Cucala Dance Company"),
+    "cucala dance": (40.7426, -73.9335, "Long Island City", "47-10 32nd Pl, Long Island City, NY", "Cucala Dance Company"),
+    "cucala dance company": (40.7426, -73.9335, "Long Island City", "47-10 32nd Pl, Long Island City, NY", "Cucala Dance Company"),
     "caveat": (40.7206, -73.9847, "Lower East Side", "21A Clinton St, New York, NY", "Caveat NYC"),
     "caveat nyc": (40.7206, -73.9847, "Lower East Side", "21A Clinton St, New York, NY", "Caveat NYC"),
     "st. marks comedy": (40.7290, -73.9891, "East Village", "12 St Marks Pl, New York, NY", "St. Marks Comedy Club"),
@@ -310,8 +310,8 @@ VENUE_COORDINATES: Dict[str, Tuple[float, float, str, str, str]] = {
     "merkin concert hall": (40.7749, -73.9829, "Upper West Side", "129 W 67th St, New York, NY", "Merkin Concert Hall"),
     "chamber music society": (40.7735, -73.9825, "Upper West Side", "1941 Broadway, New York, NY", "Chamber Music Society of Lincoln Center"),
     "chamber music society of lincoln center": (40.7735, -73.9825, "Upper West Side", "1941 Broadway, New York, NY", "Chamber Music Society of Lincoln Center"),
-    "new york public library for the performing arts": (40.7725, -73.9840, "Lincoln Square", "40 Amsterdam Ave, New York, NY", "The New York Public Library for the Performing Arts"),
-    "nypl performing arts": (40.7725, -73.9840, "Lincoln Square", "40 Amsterdam Ave, New York, NY", "The New York Public Library for the Performing Arts"),
+    "new york public library for the performing arts": (40.7736, -73.9845, "Lincoln Square", "40 Lincoln Center Plaza, New York, NY", "The New York Public Library for the Performing Arts"),
+    "nypl performing arts": (40.7736, -73.9845, "Lincoln Square", "40 Lincoln Center Plaza, New York, NY", "The New York Public Library for the Performing Arts"),
     "lincoln center theater": (40.7725, -73.9835, "Upper West Side", "150 W 65th St, New York, NY", "Lincoln Center Theater"),
     "grand bazaar nyc": (40.7806, -73.9767, "Upper West Side", "100 W 77th St, New York, NY", "Grand Bazaar NYC"),
     "grand bazaar": (40.7806, -73.9767, "Upper West Side", "100 W 77th St, New York, NY", "Grand Bazaar NYC"),
@@ -342,6 +342,8 @@ VENUE_COORDINATES: Dict[str, Tuple[float, float, str, str, str]] = {
     "apollo theater": (40.8100, -73.9501, "Harlem", "253 W 125th St, New York, NY", "Apollo Theater"),
     "apollo": (40.8100, -73.9501, "Harlem", "253 W 125th St, New York, NY", "Apollo Theater"),
     "united palace": (40.8466, -73.9378, "Washington Heights", "4140 Broadway, New York, NY", "United Palace"),
+    "united palace theatre": (40.8466, -73.9378, "Washington Heights", "4140 Broadway, New York, NY", "United Palace"),
+    "united palace theater": (40.8466, -73.9378, "Washington Heights", "4140 Broadway, New York, NY", "United Palace"),
     "gw bridge": (40.8491, -73.9377, "Washington Heights", "4211 Broadway, New York, NY", "George Washington Bridge Bus Terminal"),
     "george washington bridge": (40.8491, -73.9377, "Washington Heights", "4211 Broadway, New York, NY", "George Washington Bridge Bus Terminal"),
     "brookfield place": (40.7127, -74.0147, "Battery Park City", "230 Vesey St, New York, NY", "Brookfield Place"),
@@ -361,6 +363,14 @@ VENUE_COORDINATES: Dict[str, Tuple[float, float, str, str, str]] = {
     "union pool": (40.7150, -73.9517, "Williamsburg", "484 Union Ave, Brooklyn, NY", "Union Pool"),
     "brooklyn comedy collective": (40.7099, -73.9442, "Williamsburg", "167 Graham Ave, Brooklyn, NY", "Brooklyn Comedy Collective"),
     "brooklyn bowl": (40.7219, -73.9575, "Williamsburg", "61 Wythe Ave, Brooklyn, NY", "Brooklyn Bowl"),
+    "nitehawk cinema prospect park": (40.6616, -73.9797, "Park Slope", "188 Prospect Park W, Brooklyn, NY", "Nitehawk Cinema Prospect Park"),
+    "nitehawk cinema - prospect park": (40.6616, -73.9797, "Park Slope", "188 Prospect Park W, Brooklyn, NY", "Nitehawk Cinema Prospect Park"),
+    "nitehawk cinema-prospect park": (40.6616, -73.9797, "Park Slope", "188 Prospect Park W, Brooklyn, NY", "Nitehawk Cinema Prospect Park"),
+    "nitehawk prospect park": (40.6616, -73.9797, "Park Slope", "188 Prospect Park W, Brooklyn, NY", "Nitehawk Cinema Prospect Park"),
+    "the grisly pear midtown": (40.7646, -73.9832, "Hell's Kitchen", "243 W 54th St, New York, NY", "The Grisly Pear Midtown"),
+    "the grisly pear - midtown": (40.7646, -73.9832, "Hell's Kitchen", "243 W 54th St, New York, NY", "The Grisly Pear Midtown"),
+    "grisly pear midtown": (40.7646, -73.9832, "Hell's Kitchen", "243 W 54th St, New York, NY", "The Grisly Pear Midtown"),
+    "city vineyard": (40.7213, -74.0124, "Tribeca", "233 West St, New York, NY", "City Vineyard"),
     "nitehawk cinema": (40.7163, -73.9626, "Williamsburg", "136 Metropolitan Ave, Brooklyn, NY", "Nitehawk Cinema"),
     "nitehawk": (40.7163, -73.9626, "Williamsburg", "136 Metropolitan Ave, Brooklyn, NY", "Nitehawk Cinema"),
     "domino park": (40.7158, -73.9678, "Williamsburg", "15 River St, Brooklyn, NY", "Domino Park"),
@@ -404,7 +414,7 @@ VENUE_COORDINATES: Dict[str, Tuple[float, float, str, str, str]] = {
     "nowadays": (40.6925, -73.9022, "Ridgewood / Bushwick", "56-06 Cooper Ave, Queens, NY", "Nowadays"),
     "h0l0": (40.6974, -73.9038, "Ridgewood", "1090 Wyckoff Ave, Ridgewood, NY", "H0L0"),
     "paragon": (40.6989, -73.9332, "Bed-Stuy", "990 Broadway, Brooklyn, NY", "Paragon"),
-    "gabriela": (40.7093, -73.9339, "East Williamsburg", "25 Bogart St, Brooklyn, NY", "Gabriela"),
+    "gabriela": (40.7218, -73.9583, "Williamsburg", "90 Wythe Ave, Brooklyn, NY", "Gabriela"),
     "mood ring": (40.6997, -73.9298, "Bushwick", "1260 Myrtle Ave, Brooklyn, NY", "Mood Ring"),
     "honey's": (40.7107, -73.9280, "East Williamsburg", "93 Scott Ave, Brooklyn, NY", "Honey's"),
     "honeys": (40.7107, -73.9280, "East Williamsburg", "93 Scott Ave, Brooklyn, NY", "Honey's"),
@@ -419,8 +429,8 @@ VENUE_COORDINATES: Dict[str, Tuple[float, float, str, str, str]] = {
     "jupiter disco": (40.7076, -73.9261, "Bushwick", "1237 Flushing Ave, Brooklyn, NY", "Jupiter Disco"),
     "wonderville": (40.6924, -73.9298, "Bushwick", "1186 Broadway, Brooklyn, NY", "Wonderville"),
     "smashville": (40.6924, -73.9298, "Bushwick", "1186 Broadway, Brooklyn, NY", "Wonderville (Smashville)"),
-    "the tiny cupboard": (40.6818, -73.9102, "Bushwick", "1717 Broadway, Brooklyn, NY", "The Tiny Cupboard"),
-    "tiny cupboard": (40.6818, -73.9102, "Bushwick", "1717 Broadway, Brooklyn, NY", "The Tiny Cupboard"),
+    "the tiny cupboard": (40.6836, -73.9112, "Bushwick", "10 Cooper St, Brooklyn, NY", "The Tiny Cupboard"),
+    "tiny cupboard": (40.6836, -73.9112, "Bushwick", "10 Cooper St, Brooklyn, NY", "The Tiny Cupboard"),
     "the keep": (40.7029, -73.9103, "Bushwick", "205 Cypress Ave, Brooklyn, NY", "The Keep"),
     "alphaville": (40.7013, -73.9287, "Bushwick", "140 Wilson Ave, Brooklyn, NY", "Alphaville"),
     "the broadway": (40.6908, -73.9264, "Bushwick", "1272 Broadway, Brooklyn, NY", "The Broadway"),
@@ -556,8 +566,8 @@ VENUE_COORDINATES: Dict[str, Tuple[float, float, str, str, str]] = {
     "queens farm": (40.7478, -73.7244, "Floral Park / Glen Oaks", "73-50 Little Neck Pkwy, Queens, NY", "Queens County Farm Museum"),
     "louis armstrong house museum": (40.7556, -73.8614, "Corona", "34-56 107th St, Queens, NY", "Louis Armstrong House Museum"),
     "louis armstrong house": (40.7556, -73.8614, "Corona", "34-56 107th St, Queens, NY", "Louis Armstrong House Museum"),
-    "kupferberg center for the arts": (40.7367, -73.8202, "Flushing / Kew Gardens Hills", "153-49 Reeves Ave, Queens, NY", "Kupferberg Center for the Arts"),
-    "kupferberg center": (40.7367, -73.8202, "Flushing / Kew Gardens Hills", "153-49 Reeves Ave, Queens, NY", "Kupferberg Center for the Arts"),
+    "kupferberg center for the arts": (40.7372, -73.8163, "Flushing / Kew Gardens Hills", "65-30 Kissena Blvd, Queens, NY", "Kupferberg Center for the Arts"),
+    "kupferberg center": (40.7372, -73.8163, "Flushing / Kew Gardens Hills", "65-30 Kissena Blvd, Queens, NY", "Kupferberg Center for the Arts"),
     "jamaica center for arts & learning": (40.7037, -73.7984, "Jamaica", "161-04 Jamaica Ave, Queens, NY", "Jamaica Center for Arts & Learning (JCAL)"),
     "jcal": (40.7037, -73.7984, "Jamaica", "161-04 Jamaica Ave, Queens, NY", "Jamaica Center for Arts & Learning (JCAL)"),
     "forest hills stadium": (40.7202, -73.8447, "Forest Hills", "1 Tennis Pl, Queens, NY", "Forest Hills Stadium"),
@@ -1003,7 +1013,7 @@ VENUE_RULES = [
     ("summerstage", (40.7724, -73.9715, "Central Park", "Central Park, New York, NY", "Central Park SummerStage")),
     ("apollo", (40.8100, -73.9501, "Harlem", "253 W 125th St, New York, NY", "Apollo Theater")),
     ("symphony space", (40.7946, -73.9723, "Upper West Side", "2537 Broadway, New York, NY", "Symphony Space")),
-    ("library for the performing arts", (40.7725, -73.9840, "Lincoln Square", "40 Amsterdam Ave, New York, NY", "The New York Public Library for the Performing Arts")),
+    ("library for the performing arts", (40.7736, -73.9845, "Lincoln Square", "40 Lincoln Center Plaza, New York, NY", "The New York Public Library for the Performing Arts")),
     ("lincoln center", (40.7725, -73.9835, "Upper West Side", "10 Lincoln Center Plaza, New York, NY", "Lincoln Center")),
     ("beacon theatre", (40.7803, -73.9814, "Upper West Side", "2124 Broadway, New York, NY", "Beacon Theatre")),
     ("radio city", (40.7599, -73.9799, "Midtown", "1260 6th Ave, New York, NY", "Radio City Music Hall")),
@@ -1074,6 +1084,8 @@ VENUE_RULES = [
     ("miller theatre", (40.8080, -73.9634, "Morningside Heights", "2960 Broadway, New York, NY", "Miller Theatre at Columbia University")),
     ("shrine", (40.8143, -73.9443, "Harlem", "2271 Adam Clayton Powell Jr Blvd, New York, NY", "Shrine Harlem")),
     ("silvana", (40.8049, -73.9548, "Harlem", "300 W 116th St, New York, NY", "Silvana NYC")),
+    ("united palace theatre", (40.8466, -73.9378, "Washington Heights", "4140 Broadway, New York, NY", "United Palace")),
+    ("united palace theater", (40.8466, -73.9378, "Washington Heights", "4140 Broadway, New York, NY", "United Palace")),
     ("united palace", (40.8466, -73.9378, "Washington Heights", "4140 Broadway, New York, NY", "United Palace")),
     ("columbus circle", (40.7681, -73.9819, "Columbus Circle", "Columbus Circle & Broadway, New York, NY", "Columbus Circle")),
     ("governors island", (40.6908, -74.0169, "Governors Island", "Governors Island, New York, NY", "Governors Island")),
@@ -1119,13 +1131,14 @@ VENUE_RULES = [
     ("union pool", (40.7150, -73.9517, "Williamsburg", "484 Union Ave, Brooklyn, NY", "Union Pool")),
     ("wonderville", (40.6924, -73.9298, "Bushwick", "1186 Broadway, Brooklyn, NY", "Wonderville")),
     ("smashville", (40.6924, -73.9298, "Bushwick", "1186 Broadway, Brooklyn, NY", "Wonderville (Smashville)")),
-    ("tiny cupboard", (40.6818, -73.9102, "Bushwick", "1717 Broadway, Brooklyn, NY", "The Tiny Cupboard")),
+    ("tiny cupboard", (40.6836, -73.9112, "Bushwick", "10 Cooper St, Brooklyn, NY", "The Tiny Cupboard")),
     ("the keep", (40.7029, -73.9103, "Bushwick", "205 Cypress Ave, Brooklyn, NY", "The Keep")),
     ("the bell house", (40.6738, -73.9928, "Gowanus", "149 7th St, Brooklyn, NY", "The Bell House")),
     ("bell house", (40.6738, -73.9928, "Gowanus", "149 7th St, Brooklyn, NY", "The Bell House")),
     ("littlefield", (40.6806, -73.9859, "Gowanus", "635 Sackett St, Brooklyn, NY", "Littlefield")),
     ("union hall", (40.6760, -73.9796, "Park Slope", "702 Union St, Brooklyn, NY", "Union Hall")),
     ("young ethel", (40.6679, -73.9863, "Park Slope", "506 5th Ave, Brooklyn, NY", "Young Ethel's")),
+    ("young ethels", (40.6679, -73.9863, "Park Slope", "506 5th Ave, Brooklyn, NY", "Young Ethel's")),
     ("salsa salsa", (40.6823, -73.9818, "Park Slope", "55 4th Ave, Brooklyn, NY", "Salsa Salsa Dance Studio")),
     ("265 4th ave", (40.6763, -73.9850, "Park Slope", "265 4th Ave, Brooklyn, NY", "Prospect Park Board Gaming")),
     ("prospect park board", (40.6763, -73.9850, "Park Slope", "265 4th Ave, Brooklyn, NY", "Prospect Park Board Gaming")),
@@ -1141,6 +1154,13 @@ VENUE_RULES = [
     ("barclays", (40.6826, -73.9754, "Prospect Heights", "620 Atlantic Ave, Brooklyn, NY", "Barclays Center")),
     ("kings theatre", (40.6457, -73.9583, "Flatbush", "1027 Flatbush Ave, Brooklyn, NY", "Kings Theatre")),
     ("brooklyn bowl", (40.7219, -73.9575, "Williamsburg", "61 Wythe Ave, Brooklyn, NY", "Brooklyn Bowl")),
+    ("nitehawk cinema prospect park", (40.6616, -73.9797, "Park Slope", "188 Prospect Park W, Brooklyn, NY", "Nitehawk Cinema Prospect Park")),
+    ("nitehawk cinema-prospect park", (40.6616, -73.9797, "Park Slope", "188 Prospect Park W, Brooklyn, NY", "Nitehawk Cinema Prospect Park")),
+    ("nitehawk cinema - prospect park", (40.6616, -73.9797, "Park Slope", "188 Prospect Park W, Brooklyn, NY", "Nitehawk Cinema Prospect Park")),
+    ("nitehawk prospect park", (40.6616, -73.9797, "Park Slope", "188 Prospect Park W, Brooklyn, NY", "Nitehawk Cinema Prospect Park")),
+    ("grisly pear midtown", (40.7646, -73.9832, "Hell's Kitchen", "243 W 54th St, New York, NY", "The Grisly Pear Midtown")),
+    ("grisly pear - midtown", (40.7646, -73.9832, "Hell's Kitchen", "243 W 54th St, New York, NY", "The Grisly Pear Midtown")),
+    ("city vineyard", (40.7213, -74.0124, "Tribeca", "233 West St, New York, NY", "City Vineyard")),
     ("nitehawk", (40.7163, -73.9626, "Williamsburg", "136 Metropolitan Ave, Brooklyn, NY", "Nitehawk Cinema")),
     ("pioneer works", (40.6797, -74.0116, "Red Hook", "159 Pioneer St, Brooklyn, NY", "Pioneer Works")),
     ("industry city", (40.6558, -74.0083, "Sunset Park", "220 36th St, Brooklyn, NY", "Industry City")),
@@ -1253,7 +1273,7 @@ VENUE_RULES = [
     ("queens county farm", (40.7478, -73.7244, "Floral Park / Glen Oaks", "73-50 Little Neck Pkwy, Queens, NY", "Queens County Farm Museum")),
     ("queens farm", (40.7478, -73.7244, "Floral Park / Glen Oaks", "73-50 Little Neck Pkwy, Queens, NY", "Queens County Farm Museum")),
     ("louis armstrong", (40.7556, -73.8614, "Corona", "34-56 107th St, Queens, NY", "Louis Armstrong House Museum")),
-    ("kupferberg", (40.7367, -73.8202, "Flushing / Kew Gardens Hills", "153-49 Reeves Ave, Queens, NY", "Kupferberg Center for the Arts")),
+    ("kupferberg", (40.7372, -73.8163, "Flushing / Kew Gardens Hills", "65-30 Kissena Blvd, Queens, NY", "Kupferberg Center for the Arts")),
     ("jamaica center for arts", (40.7037, -73.7984, "Jamaica", "161-04 Jamaica Ave, Queens, NY", "Jamaica Center for Arts & Learning (JCAL)")),
     ("jcal", (40.7037, -73.7984, "Jamaica", "161-04 Jamaica Ave, Queens, NY", "Jamaica Center for Arts & Learning (JCAL)")),
     ("forest hills stadium", (40.7202, -73.8447, "Forest Hills", "1 Tennis Pl, Queens, NY", "Forest Hills Stadium")),
@@ -1354,6 +1374,26 @@ _BOROUGH_WORDS = (
 )
 
 
+_NEEDLE_RES = None
+
+
+def _needle_pin(name, source=""):
+    """The VENUE_RULES entry for a venue name: needles match whole words only ("the stand" is not
+    "The Standard Biergarten", "os nyc" is not "Active Studios NYC"), and the longest matching
+    needle wins ("united palace" over "palace theatre", "nitehawk prospect park" over "nitehawk")."""
+    global _NEEDLE_RES
+    if _NEEDLE_RES is None:
+        _NEEDLE_RES = [(re.compile(r"(?<![\w])" + re.escape(n) + r"(?![\w])"), n, pin) for n, pin in VENUE_RULES]
+    for target in (name, f"{name} {source}"):  # the venue's own name first, then the source's
+        best = None
+        for rx, needle, pin in _NEEDLE_RES:
+            if (best is None or len(needle) > len(best[0])) and rx.search(target):
+                best = (needle, pin)
+        if best:
+            return best
+    return None
+
+
 def _named_borough(text):
     t = f" {text} "
     for borough, words in _BOROUGH_WORDS:
@@ -1441,12 +1481,12 @@ def resolve_event_geo(event: Dict[str, Any]) -> Optional[Dict[str, Any]]:
         return None
     name_part = v_lower.split("(")[0].strip() or v_lower
     named = _named_borough(text)
-    target = f"{name_part} {source_raw.lower()}"
-    for needle, (lat, lng, neigh, addr, cname) in VENUE_RULES:
-        if needle in target:
-            if named and nyc_geo.borough_at(lat, lng) not in (None, named):
-                return None  # e.g. "Flushing Town Hall" must not take The Town Hall's Midtown pin
-            return {"lat": lat, "lng": lng, "venue": cname, "neighborhood": neigh, "address": addr}
+    hit = _needle_pin(name_part, source_raw.lower())
+    if hit:
+        needle, (lat, lng, neigh, addr, cname) = hit
+        if named and nyc_geo.borough_at(lat, lng) not in (None, named):
+            return None  # e.g. "Flushing Town Hall" must not take The Town Hall's Midtown pin
+        return {"lat": lat, "lng": lng, "venue": cname, "neighborhood": neigh, "address": addr}
 
     # 4. A park named in the venue (official NYC Parks properties)
     park = nyc_geo.park_pin(name_part, text)
@@ -1467,9 +1507,8 @@ def _pin_of(event):
         text = f"{v_lower} {(event.get('address') or '').lower()}"
         if nyc_geo.outside_nyc_text(text):
             return None
-        target = f"{v_lower.split('(')[0].strip() or v_lower} {(event.get('_source_venue') or '').lower()}"
         named = _named_borough(text)
-        hit = next((pin for needle, pin in VENUE_RULES if needle in target), None)
+        hit = (_needle_pin(v_lower.split('(')[0].strip() or v_lower, (event.get('_source_venue') or '').lower()) or (None, None))[1]
         if hit and named and nyc_geo.borough_at(hit[0], hit[1]) not in (None, named):
             return None
     return (hit[4], hit) if hit else None

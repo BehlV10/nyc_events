@@ -12308,6 +12308,11 @@ def scrape_ical(url, ua):
             }
             if location:
                 entry["address"] = location
+                # "City Vineyard, 233 West Street" in City Winery's feed is its Pier 26 sister venue,
+                # not a room at Pier 57: name it so the card doesn't take the feed's own venue pin.
+                place = location.split(",")[0].strip()
+                if place and venues_geo._curated(place.lower()):
+                    entry["venue"] = place
             events.append(entry)
     return events
 
