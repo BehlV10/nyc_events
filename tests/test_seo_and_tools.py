@@ -65,7 +65,8 @@ class TestSiteUrl(unittest.TestCase):
         site = "https://nycevents.example"
         sitemap = ET.fromstring(seo.build_sitemap(site))
         locs = [el.text for el in sitemap.iter("{http://www.sitemaps.org/schemas/sitemap/0.9}loc")]
-        self.assertEqual(len(locs), 2 + len(seo.HUBS))  # home + hubs + newsletter
+        from roundup_guide import roundup_guide_paths
+        self.assertEqual(len(locs), 3 + len(seo.HUBS) + len(roundup_guide_paths()))  # home + hubs + highlights + guides + newsletter
         self.assertIn(f"{site}/run-clubs-nyc/", locs)
         self.assertIn(f"Sitemap: {site}/sitemap.xml", seo.build_robots(site))
         self.assertIn(f"{site}/events.ics", seo.build_llms_txt(12345, 600, site))

@@ -6530,6 +6530,10 @@ def render_page(results, split_deferred=False, context_out=None):
           <input type="checkbox" id="lgbtq-only-chk">
           <span><span class="chip-icon">🏳️‍🌈 </span>LGBTQ+ events only</span>
         </label>
+        <label class="free-toggle" for="picks-only-chk">
+          <input type="checkbox" id="picks-only-chk">
+          <span><span class="chip-icon">⭐ </span>Highlights only</span>
+        </label>
         <label class="soldout-skip-toggle" for="skip-soldout-chk" title="Hides sold-out shows, waitlists and full RSVPs. Searching or viewing My Schedule still shows them.">
           <input type="checkbox" id="skip-soldout-chk" checked>
           <span><span class="chip-icon">🚫 </span>Skip sold-out events</span>
@@ -6960,6 +6964,7 @@ def render_page(results, split_deferred=False, context_out=None):
     const searchCount = document.getElementById('search-count');
     const freeOnlyChk = document.getElementById('free-only-chk');
     const lgbtqOnlyChk = document.getElementById('lgbtq-only-chk');
+    const picksOnlyChk = document.getElementById('picks-only-chk');
     const skipSoldoutChk = document.getElementById('skip-soldout-chk');
 
     const locChips = document.querySelectorAll('#location-chips .loc-chip');
@@ -7919,10 +7924,11 @@ def render_page(results, split_deferred=False, context_out=None):
       const chkRecurs = Array.from(recurBoxes).filter(b => b.checked).length;
       const isFree = freeOnlyChk && freeOnlyChk.checked;
       const isLgbtq = lgbtqOnlyChk && lgbtqOnlyChk.checked;
+      const isPicks = picksOnlyChk && picksOnlyChk.checked;
       const showsSoldout = skipSoldoutChk && !skipSoldoutChk.checked;
       const isTimeFiltered = (timeFrom !== null || timeTo !== null);
       const isGenreFiltered = Array.from(genreBoxes).some(b => !b.checked);
-      const isFiltered = isCatFiltered || isGenreFiltered || (chkVenues < allVenues) || !citiesDefault || (chkRecurs < allRecurs) || isFree || isLgbtq || showsSoldout || starredOnly || isTimeFiltered || (activeSubarea !== 'all') || (searchInput && !!searchInput.value.trim());
+      const isFiltered = isCatFiltered || isGenreFiltered || (chkVenues < allVenues) || !citiesDefault || (chkRecurs < allRecurs) || isFree || isLgbtq || isPicks || showsSoldout || starredOnly || isTimeFiltered || (activeSubarea !== 'all') || (searchInput && !!searchInput.value.trim());
 
       if (mobileBadge) {{
         mobileBadge.textContent = isFiltered ? 'Active' : 'All';
@@ -7977,6 +7983,7 @@ def render_page(results, split_deferred=False, context_out=None):
 
       if (freeOnlyChk && freeOnlyChk.checked) params.set('free', '1');
       if (lgbtqOnlyChk && lgbtqOnlyChk.checked) params.set('lgbtq', '1');
+      if (picksOnlyChk && picksOnlyChk.checked) params.set('picks', '1');
       if (skipSoldoutChk && !skipSoldoutChk.checked) params.set('soldout', '1');
       if (starredOnly) params.set('saved', '1');
       if (timeFrom !== null || timeTo !== null) {{
@@ -8006,6 +8013,7 @@ def render_page(results, split_deferred=False, context_out=None):
         if (params.has('q')) searchInput.value = params.get('q');
         if ((params.get('free') === '1' || params.get('free') === '2') && freeOnlyChk) freeOnlyChk.checked = true;
         if (params.get('lgbtq') === '1' && lgbtqOnlyChk) lgbtqOnlyChk.checked = true;
+        if (params.get('picks') === '1' && picksOnlyChk) picksOnlyChk.checked = true;
         if (params.get('soldout') === '1' && skipSoldoutChk) skipSoldoutChk.checked = false;
         if (params.get('saved') === '1') starredOnly = true;
         if (params.get('past') === '1') showPastToday = true;
@@ -8148,6 +8156,7 @@ def render_page(results, split_deferred=False, context_out=None):
       const skipSoldout = !!(skipSoldoutChk && skipSoldoutChk.checked) && !searchText && !starredOnly;
       const freeOnly = freeOnlyChk ? freeOnlyChk.checked : false;
       const lgbtqOnly = lgbtqOnlyChk ? lgbtqOnlyChk.checked : false;
+      const picksOnly = picksOnlyChk ? picksOnlyChk.checked : false;
       const week = new Set(weekDates());
 
       const nowEpoch = Math.floor(Date.now() / 1000);
@@ -8286,6 +8295,7 @@ def render_page(results, split_deferred=False, context_out=None):
               const subareaOk = (activeSubarea === 'all') || (m.subarea === activeSubarea);
               const freeOk = !freeOnly || m.free;
               const lgbtqOk = !lgbtqOnly || m.lgbtq;
+              const picksOk = !picksOnly || li.dataset.highlight === 'true';
               const soldoutOk = !skipSoldout || !m.soldout;
               const starOk = !starredOnly || starredEvents.has(eventKey(li));
               const searchOk = !searchText || (m.text || (m.text = li.textContent.toLowerCase())).includes(searchText);
@@ -8312,7 +8322,7 @@ def render_page(results, split_deferred=False, context_out=None):
               }}
 
               const genreOk = genreOkFor(m.bucket, m.genre);
-              const isVisible = genreOk && venueOk && recurOk && cityOk && subareaOk && searchOk && freeOk && lgbtqOk && soldoutOk && starOk && todOk && timePastOk;
+              const isVisible = genreOk && venueOk && recurOk && cityOk && subareaOk && searchOk && freeOk && lgbtqOk && picksOk && soldoutOk && starOk && todOk && timePastOk;
               if (m.hidden === isVisible) {{ m.hidden = !isVisible; li.classList.toggle('hidden', !isVisible); }}
               if (isVisible) {{
                 bucketVisible++;
@@ -8476,10 +8486,11 @@ def render_page(results, split_deferred=False, context_out=None):
             const subareaOk = (activeSubarea === 'all') || (li.dataset.subarea === activeSubarea);
             const freeOk = !freeOnly || li.dataset.free === 'true';
             const lgbtqOk = !lgbtqOnly || li.dataset.lgbtq === 'true';
+            const picksOk = !picksOnly || li.dataset.highlight === 'true';
             const soldoutOk = !skipSoldout || li.dataset.soldout !== 'true';
             const searchOk = !searchText || li.textContent.toLowerCase().includes(searchText);
             const genreOk = genreOkFor(li.dataset.bucket, li.dataset.genre);
-            const isVisible = catOk && genreOk && venueOk && recurOk && cityOk && subareaOk && searchOk && freeOk && lgbtqOk && soldoutOk;
+            const isVisible = catOk && genreOk && venueOk && recurOk && cityOk && subareaOk && searchOk && freeOk && lgbtqOk && picksOk && soldoutOk;
             li.classList.toggle('hidden', !isVisible);
           }});
         }}
@@ -8603,6 +8614,7 @@ def render_page(results, split_deferred=False, context_out=None):
     }}
 
     if (lgbtqOnlyChk) lgbtqOnlyChk.addEventListener('change', apply);
+    if (picksOnlyChk) picksOnlyChk.addEventListener('change', apply);
     if (skipSoldoutChk) skipSoldoutChk.addEventListener('change', apply);
 
     document.addEventListener('keydown', (e) => {{
@@ -8804,6 +8816,7 @@ def render_page(results, split_deferred=False, context_out=None):
       if (searchInput) searchInput.value = '';
       if (freeOnlyChk) freeOnlyChk.checked = false;
       if (lgbtqOnlyChk) lgbtqOnlyChk.checked = false;
+      if (picksOnlyChk) picksOnlyChk.checked = false;
       if (skipSoldoutChk) skipSoldoutChk.checked = true;
       starredOnly = false;
       clearRange();

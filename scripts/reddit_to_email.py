@@ -305,8 +305,7 @@ def trim_for_email(body, budget=EMAIL_BUDGET_BYTES, weather_html="", is_weekend=
     items = _items(lines)
     dropped = set()
     trimmed = body
-    while len(body_to_html(trimmed, weather_html=weather_html, is_weekend=is_weekend, is_weekdays=is_weekdays,
-                           kept=len(items) - len(dropped), total=len(items)).encode("utf-8")) > budget and len(dropped) < len(items):
+    while len(body_to_html(trimmed, weather_html=weather_html, is_weekend=is_weekend, is_weekdays=is_weekdays).encode("utf-8")) > budget and len(dropped) < len(items):
         sizes = {}
         for k, it in enumerate(items):
             if k not in dropped:
