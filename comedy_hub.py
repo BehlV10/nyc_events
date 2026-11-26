@@ -124,13 +124,24 @@ body.comedy-hub main {{ max-width: none; padding: 0 0 56px; }}
 .ch-carousel::-webkit-scrollbar {{ display: none; }}
 .ch-feat {{
   flex: 0 0 245px; scroll-snap-align: start;
-  background: rgba(18,18,24,0.85); backdrop-filter: blur(8px);
-  border: 1px solid rgba(255,255,255,0.13); border-radius: 12px; padding: 14px;
-  display: flex; flex-direction: column; gap: 6px;
+  background: rgba(18,18,24,0.88); backdrop-filter: blur(8px);
+  border: 1px solid rgba(255,255,255,0.13); border-radius: 12px; overflow: hidden;
+  display: flex; flex-direction: column;
   transition: transform .15s ease, border-color .15s ease;
 }}
 .ch-feat:hover {{ transform: translateY(-2px); border-color: rgba(245,158,11,0.55); }}
-.ch-feat-top {{ display: flex; justify-content: space-between; align-items: center; gap: 6px; }}
+.ch-feat-media {{
+  position: relative; width: 100%; aspect-ratio: 16 / 10;
+  background: radial-gradient(circle at 50% 25%, rgba(231,44,33,0.42), rgba(245,158,11,0.16) 45%, #16131a 100%);
+  display: flex; align-items: center; justify-content: center; overflow: hidden;
+}}
+.ch-feat-media img {{ width: 100%; height: 100%; object-fit: cover; display: block; }}
+.ch-feat-mic {{ font-size: 36px; opacity: .78; filter: drop-shadow(0 4px 12px rgba(0,0,0,0.6)); }}
+.ch-feat-top {{
+  position: absolute; top: 8px; left: 8px; right: 8px;
+  display: flex; justify-content: space-between; align-items: center; gap: 6px;
+}}
+.ch-feat-body {{ padding: 12px 13px 13px; display: flex; flex-direction: column; gap: 5px; flex: 1; }}
 .ch-date-pill {{
   font-size: 11px; font-weight: 700; background: rgba(0,0,0,0.65); color: #fff;
   border: 1px solid rgba(255,255,255,0.16); border-radius: 999px; padding: 2px 8px;
@@ -354,10 +365,13 @@ def _build_featured_cards(rows):
                 "date_lbl": r["date_short"],
                 "title": r["title"],
                 "venue": r["venue"],
+                "image": r.get("image") or "",
                 "tag": "✨ Editor's Pick" if r["pick"] else ("Theater" if r["major"] else (f"${int(r['price_num'])}+" if r["price_num"] else "")),
                 "times": [],
             }
             order.append(key)
+        elif not grouped[key]["image"] and r.get("image"):
+            grouped[key]["image"] = r["image"]
         slot = (f"{r['date_short']} · {r['time_lbl']}", r["url"])
         if slot not in grouped[key]["times"] and len(grouped[key]["times"]) < 2:
             grouped[key]["times"].append(slot)
@@ -365,6 +379,10 @@ def _build_featured_cards(rows):
     for k in order:
         c = grouped[k]
         badge = f'<span class="ch-pick-pill">{escape(c["tag"])}</span>' if c["tag"] else ""
+        media = (
+            f'<img src="{escape(c["image"])}" alt="" loading="lazy">'
+            if c["image"] else '<span class="ch-feat-mic" aria-hidden="true">🎤</span>'
+        )
         t_links = "".join(
             f'<a class="ch-feat-time" href="{escape(u)}" target="_blank" rel="noopener">{escape(tl)} →</a>'
             if u else f'<span class="ch-feat-time">{escape(tl)}</span>'
@@ -372,10 +390,10 @@ def _build_featured_cards(rows):
         )
         cards.append(
             '<article class="ch-feat">'
-            f'<div class="ch-feat-top"><span class="ch-date-pill">{escape(c["date_lbl"])}</span>{badge}</div>'
-            f'<div class="ch-feat-title">{escape(c["title"])}</div>'
+            f'<div class="ch-feat-media">{media}<div class="ch-feat-top"><span class="ch-date-pill">{escape(c["date_lbl"])}</span>{badge}</div></div>'
+            f'<div class="ch-feat-body"><div class="ch-feat-title">{escape(c["title"])}</div>'
             f'<div class="ch-feat-venue">{escape(c["venue"])}</div>'
-            f'<div class="ch-feat-times">{t_links}</div>'
+            f'<div class="ch-feat-times">{t_links}</div></div>'
             '</article>'
         )
     return "".join(cards), len(order)
@@ -408,11 +426,15 @@ def render_body(events, city_of, is_free_fn, query, title, subtitle, city_labels
         desc = re.sub(r"\s+", " ", desc)[:220]
         price = (e.get("price") or "").strip()
         lat, lng = geo.get("lat"), geo.get("lng")
+        raw_area = (geo.get("neighborhood") or b_label).strip()
+        clean_area = "" if raw_area.lower().startswith("citywide") else raw_area
+        img_url = e.get("image") if isinstance(e.get("image"), str) and e.get("image").startswith("http") else ""
         rows.append({
             "title": (e.get("name") or "").strip(),
             "url": (e.get("url") or "").strip(),
             "venue": venue,
-            "area": (geo.get("neighborhood") or b_label).strip(),
+            "area": clean_area,
+            "image": img_url,
             "borough": borough,
             "date": d.isoformat(),
             "date_hdr": d.strftime("%A, %B %-d"),

@@ -3409,10 +3409,17 @@ def scrape_ticketmaster_nyc(_url, _ua):
                     continue
                 seen.add(key)
 
+                imgs = ev.get("images") or []
+                best_img = next(
+                    (im.get("url") for im in imgs if im.get("ratio") in ("16_9", "4_3", "3_2") and (im.get("width") or 0) >= 500 and im.get("url")),
+                    None,
+                ) or next((im.get("url") for im in imgs if im.get("url")), None)
+
                 events.append({
                     "name": ev.get("name"),
                     "date": iso,
                     "time_unknown": _tm_time_unknown(start),
+                    "image": best_img,
                     "url": ev.get("url"),
                     "venue": venue,
                     "lat": lat,
@@ -13389,7 +13396,6 @@ _ALL_VENUES = [
     {"name": "Dance/NYC Community Calendar", "url": "https://www.dance.nyc/for-audiences/community-calendar/", "ua": UA_CHROME, "scraper": scrape_dance_nyc, "default_category": "dance"},
     {"name": "IFPA Pinball Tournaments (NYC)", "url": "https://www.ifpapinball.com/calendar/search.php?type=near&latitude=40.7128&longitude=-74.0060&distance=15&distance_type=m", "ua": UA_CHROME, "scraper": scrape_ifpa_nearby, "default_category": "gaming"},
     {"name": "Posh NYC", "url": "https://posh.vip/", "ua": UA_CHROME, "scraper": scrape_posh_snapshot, "default_category": "party"},
-    {"name": "Hot House Jazz Guide", "url": "https://www.hothousejazz.com/calendar", "ua": UA_CHROME, "scraper": scrape_hothouse_jazz, "default_category": "music"},
     {"name": "New York Transit Museum", "url": "https://www.nytransitmuseum.org/wp-json/tribe/events/v1/events?per_page=50", "ua": UA_CHROME, "scraper": scrape_tribe_events_api, "default_category": "family"},
     {"name": "Scandinavia House", "url": "https://www.scandinaviahouse.org/wp-json/tribe/events/v1/events?per_page=50", "ua": UA_CHROME, "scraper": scrape_tribe_events_api, "default_category": "art"},
     {"name": "Ukrainian Institute of America", "url": "https://ukrainianinstitute.org/wp-json/tribe/events/v1/events?per_page=50", "ua": UA_CHROME, "scraper": scrape_tribe_events_api, "default_category": "art"},
