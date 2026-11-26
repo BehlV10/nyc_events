@@ -206,6 +206,17 @@ class DiscoveredFile(unittest.TestCase):
                 pending = json.load(f)["pending"]
         self.assertEqual([p["venue"] for p in pending], ["New"])
         self.assertEqual(pending[0]["kwargs"], {"venue": "New"})
+        self.assertNotIn("venue_name", pending[0])  # the reader is told the venue itself
+
+    def test_add_pending_names_the_venue_for_readers_that_cant_be_told(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "discovered_sources.json")
+            hit = {"found": True, "url": "https://new.test/cal.ics", "scraper": "ical", "kwargs": {},
+                   "matched": 3, "own_events": 5, "extra": 2, "with_description": 1, "with_price": 0}
+            dv.add_pending([{"name": "New", "website": "https://new.test/", "website_how": "OpenStreetMap",
+                             "probe": hit}], path)
+            with open(path) as f:
+                self.assertEqual(json.load(f)["pending"][0]["venue_name"], "New")
 
 
 class RepoFile(unittest.TestCase):
@@ -252,6 +263,15 @@ class Render(unittest.TestCase):
         self.assertFalse(dv._looks_like_event_api("https://honeys.nyc/_serverless/analytics-reporter/facebook/event",
                                                   "application/json", page))
         self.assertFalse(dv._looks_like_event_api("https://spothero.com/v1/events/?destination_id=1", "application/json", page))
+        self.assertFalse(dv._looks_like_event_api("https://capig.acehotel.com/events/abc", "application/json",
+                                                  "https://acehotel.com/"))
+
+    def test_eventbrite_organizer_url_is_what_this_repos_reader_takes(self):
+        self.assertIn("{id}", dv.EVENTBRITE_ORG_URL)
+        f = dv.render_findings("https://club.test/", "<html></html>",
+                               ["https://www.eventbrite.com/api/v3/organizers/12345678901/events/?status=live"])
+        self.assertEqual([u for k, u, _ in f["candidates"] if k == "eventbrite_org"],
+                         [dv.EVENTBRITE_ORG_URL.format(id="12345678901")])
 
     def test_report_says_what_a_person_should_do(self):
         self.assertEqual(dv._tickets_via({"links_to": ["DICE"], "event_api": ["https://x.test/api/events/"],
