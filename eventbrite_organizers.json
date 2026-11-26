@@ -2669,14 +2669,6 @@
    "upcoming_when_added": 1
   },
   {
-   "id": "13954839845",
-   "kind": "organizer",
-   "name": "Tinna L.",
-   "category": "outdoors",
-   "added": "2026-11-25",
-   "upcoming_when_added": 50
-  },
-  {
    "id": "13794689586",
    "kind": "organizer",
    "name": "CocuSocial",
@@ -3456,6 +3448,13 @@
    "name": "NYC Speed Dating & Singles Events",
    "reason": "mostly online mixers",
    "added": "2026-11-25"
+  },
+  {
+   "id": "13954839845",
+   "kind": "organizer",
+   "name": "Tinna L.",
+   "reason": "tour reseller: mostly Statue of Liberty sightseeing cruises from Pier 36",
+   "added": "2026-11-26"
   }
  ],
  "pending": [
