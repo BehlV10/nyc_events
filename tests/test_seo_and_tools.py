@@ -308,6 +308,22 @@ class TestScripts(unittest.TestCase):
             ["Holiday Night Market", "Off-Broadway Play", "Standup Showcase", "Second Concert"],
         )
 
+    def test_select_og_picks_prefers_highlights_and_strips_emojis(self):
+        from export_og import _clean_og_title, select_og_picks
+
+        self.assertEqual(_clean_og_title("🎉 Jazz Night | Sat, Nov 28 @8PM"), "Jazz Night")
+        events = [
+            _ev("🎉 Speed Dating for Singles (Ages 60+)", _at(0, 19), venue="The Wilson", category="outdoors"),
+            _ev("Saturday Night Open Mic", _at(0, 19), venue="Bushwick Comedy Club", category="comedy"),
+            _ev("Regular Show", _at(0, 19), venue="Bowery Ballroom", category="music", _alt_sources=[{"url": "a"}]),
+            _ev("Curated Headliner", _at(0, 20), venue="Brooklyn Paramount", category="music"),
+            _ev("Todd Barry", _at(0, 20), venue="New York Comedy Club", category="comedy"),
+        ]
+        hl = [{"match": {"name_contains": "curated headliner", "venue_contains": "paramount"}, "spotlight": True}]
+        picks = select_og_picks(events, count=2, highlights=hl)
+        names = [e["name"] for e in picks]
+        self.assertEqual(names, ["Curated Headliner", "Todd Barry"])
+
 
 if __name__ == "__main__":
     unittest.main()

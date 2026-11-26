@@ -163,21 +163,30 @@ def render_hub_card(path, badge, title, subtitle, count_label, site_label):
 
 _OG_SHOWCASE_CATS = ("music", "comedy", "theater", "outdoors", "art", "books", "dance", "clubbing", "markets")
 _OG_SKIP_CATS = {"services", "dance class", "family", "deals", "cruises", "experiences", "other", "volunteering"}
+_OG_EMOJI_RE = re.compile(r"[\U00010000-\U0010ffff\u2600-\u27bf\ufe0f\u200d]+")
+_OG_FILLER_RE = re.compile(r"\b(?:speed\s*dating|singles\s*(?:mixer|party|stroll|mingle)|open\s*mic)\b", re.I)
+
+
+def _strip_og_emojis(text):
+    return re.sub(r"\s+", " ", _OG_EMOJI_RE.sub("", text or "")).strip()
 
 
 def _clean_og_venue(venue):
-    return re.sub(r"\s*\(.*$", "", (venue or "").strip()).strip()
+    return _strip_og_emojis(re.sub(r"\s*\(.*$", "", (venue or "").strip()).strip())
 
 
 def _clean_og_title(name):
-    # Strip trailing "| Day, Month Nth @Time" boilerplate from Eventbrite/comedy titles
-    return re.sub(r"\s*\|\s*(?:mon|tue|tues|wed|thu|thur|thurs|fri|sat|sun)\b.*$", "", (name or "").strip(), flags=re.I).strip()
+    # Strip trailing "| Day, Month Nth @Time" boilerplate from Eventbrite/comedy titles and emojis
+    cleaned = re.sub(r"\s*\|\s*(?:mon|tue|tues|wed|thu|thur|thurs|fri|sat|sun)\b.*$", "", (name or "").strip(), flags=re.I)
+    return _strip_og_emojis(cleaned)
 
 
-def select_og_picks(events, count=4):
+def select_og_picks(events, count=4, highlights=None):
     """Pick up to `count` varied, prime-time NYC events across distinct categories for og-image.jpg."""
-    from template import _event_city
+    from template import _event_city, _get_event_highlight, _load_highlights
     from venues_geo import resolve_event_geo
+
+    hl = _load_highlights() if highlights is None else highlights
 
     deduped = []
     seen = set()
@@ -197,6 +206,8 @@ def select_og_picks(events, count=4):
         cat = (e.get("category") or "").lower()
         if cat in _OG_SKIP_CATS:
             continue
+        if _OG_FILLER_RE.search(e.get("name") or ""):
+            continue
         t = e["_time"]
         if not (11 <= t.hour <= 22):
             continue
@@ -211,8 +222,15 @@ def select_og_picks(events, count=4):
             continue
         prime.append(e)
 
-    # Sort prime candidates so multi-source corroborated events and evening prime-time shows lead
+    def _hl_rank(e):
+        h = _get_event_highlight(e, hl)
+        if not h:
+            return 2
+        return 0 if h.get("spotlight") else 1
+
+    # Sort prime candidates so curated highlights, corroborated events, and evening prime-time shows lead
     prime.sort(key=lambda e: (
+        _hl_rank(e),
         -(len(e.get("_alt_sources") or [])),
         0 if 17 <= e["_time"].hour <= 21 else 1,
         e["_time"],
@@ -252,7 +270,7 @@ def write_og_images(base_dir, dated, total_events, site_url):
     out = []
     main = os.path.join(base_dir, "og-image.jpg")
     # Prefer upcoming Saturday's events (within the next 4 days) for the main preview card.
-    candidates = feed_events(dated, days=4, limit=2500)
+    candidates = feed_events(dated, days=4, limit=10000)
     sat_candidates = [e for e in candidates if e.get("_time") and e["_time"].weekday() == 5]
     picks = select_og_picks(sat_candidates, count=4) if len(sat_candidates) >= 4 else []
     if len(picks) < 4:
