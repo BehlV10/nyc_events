@@ -1028,6 +1028,13 @@ def build_sitemap(site_url=None, lastmod=None):
     site_url = site_url or get_site_url()
     lastmod = lastmod or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S+00:00")
     urls = [("", "hourly", "1.0")] + [(f"{s}/", "hourly", "0.9" if HUBS[s].get("time") else "0.8") for s in HUBS]
+    urls.append(("nyc-event-highlights/", "daily", "0.9"))
+    try:
+        from roundup_guide import roundup_guide_paths
+        for gp in roundup_guide_paths():
+            urls.append((gp, "daily", "0.9"))
+    except Exception:
+        pass
     urls.append((f"{newsletter.PAGE_SLUG}/", "monthly", "0.6"))
     rows = "\n".join(
         f"  <url><loc>{escape(page_url(p, site_url))}</loc><lastmod>{lastmod}</lastmod>"
@@ -1102,6 +1109,16 @@ def write_seo_files(base_dir, dated, total_events, n_sources, site_url=None):
     with open(path, "w", encoding="utf-8") as f:
         f.write(render_newsletter_page(site_url))
     written.append(path)
+    try:
+        from highlights_page import write_highlights_page
+        written.append(write_highlights_page(base_dir, dated=dated, site_url=site_url))
+    except Exception as e:
+        print(f"Warning: failed to write nyc-event-highlights page: {e}")
+    try:
+        from roundup_guide import write_roundup_guides
+        written.extend(write_roundup_guides(base_dir, site_url=site_url))
+    except Exception as e:
+        print(f"Warning: failed to write weekend/weekday guide pages: {e}")
     for name, content in (
         ("sitemap.xml", build_sitemap(site_url)),
         ("robots.txt", build_robots(site_url)),

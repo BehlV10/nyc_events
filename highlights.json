@@ -4619,5 +4619,605 @@
     "note": "A hands-on Mexican cocktail class at La Contenta. $125 per guest.",
     "start_date": "2026-11-27",
     "expires": "2026-12-03"
+  },
+  {
+    "id": "nov27-whitney-free-friday-nigh",
+    "match": {
+      "name_contains": "whitney free friday nights (5–10 pm)",
+      "venue_contains": "whitney museum of american art"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-11-27",
+    "expires": "2026-11-27",
+    "note": "The Whitney is free every Friday night, and the Roy Lichtenstein show is a good reason to go."
+  },
+  {
+    "id": "nov27-peter-bernstein-quartet",
+    "match": {
+      "name_contains": "peter bernstein quartet featuring sullivan fortner",
+      "venue_contains": "smoke jazz club"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-11-27",
+    "expires": "2026-11-27",
+    "note": "Guitarist Peter Bernstein with Sullivan Fortner on piano, all weekend at the Upper West Side's best jazz supper club."
+  },
+  {
+    "id": "nov27-the-jinkx-dela-holiday-s",
+    "match": {
+      "name_contains": "the jinkx & dela holiday show",
+      "venue_contains": "new york city center"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-11-27",
+    "expires": "2026-11-27",
+    "note": "Drag Race winners Jinkx Monsoon and BenDeLaCreme bring their campy, queer holiday variety show to City Center (last show of the run)."
+  },
+  {
+    "id": "nov27-ny-phil-rouvali-conducts",
+    "match": {
+      "name_contains": "rouvali conducts schubert’s great symphony",
+      "venue_contains": "new york philharmonic"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-11-27",
+    "expires": "2026-11-27",
+    "note": "Santtu-Matias Rouvali leads the NY Phil in Schubert's 'Great' Symphony, also Saturday."
+  },
+  {
+    "id": "nov27-chief-adjuah",
+    "match": {
+      "name_contains": "chief adjuah",
+      "venue_contains": "blue note jazz club"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-11-27",
+    "expires": "2026-11-27",
+    "note": "Trumpeter Chief Xian aTunde Adjuah (formerly Christian Scott) at the Blue Note, 8 and 10:30PM through Saturday."
+  },
+  {
+    "id": "nov27-isaac-mizrahi-a-holiday",
+    "match": {
+      "name_contains": "isaac mizrahi",
+      "venue_contains": "café carlyle at carlyle hotel"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-11-27",
+    "expires": "2026-11-27",
+    "note": "The designer does his cabaret act (songs, stories, jokes) in the Carlyle's swanky supper club, Fri & Sat."
+  },
+  {
+    "id": "nov27-aitana",
+    "match": {
+      "name_contains": "aitana",
+      "venue_contains": "brooklyn paramount"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-11-27",
+    "expires": "2026-11-27",
+    "note": "Spanish pop star Aitana brings her arena-size pop to the Paramount."
+  },
+  {
+    "id": "nov27-los-hacheros-feat-papote",
+    "match": {
+      "name_contains": "los hacheros feat. papote jimenez",
+      "venue_contains": "the sultan room (new york)"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-11-27",
+    "expires": "2026-11-27",
+    "note": "Old-school salsa and son montuno from the Brooklyn band, with Papote Jiménez on vocals."
+  },
+  {
+    "id": "nov27-rhythm-blades-2-year-ann",
+    "match": {
+      "name_contains": "rhythm & blades",
+      "venue_contains": "xanadu (new york)"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-11-27",
+    "expires": "2026-11-27",
+    "note": "A skate-all-night roller disco with a Blackout theme for the party's second anniversary."
+  },
+  {
+    "id": "nov27-antibalas",
+    "match": {
+      "name_contains": "antibalas",
+      "venue_contains": "brooklyn bowl"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-11-27",
+    "expires": "2026-11-27",
+    "note": "Brooklyn's flagship Afrobeat big band plays two nights at the Bowl."
+  },
+  {
+    "id": "nov27-red-baraat",
+    "match": {
+      "name_contains": "red baraat",
+      "venue_contains": "barbès ny"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-11-27",
+    "expires": "2026-11-27",
+    "note": "The Brooklyn bhangra-brass party band in the tiny back room of Barbès, which means everyone dances."
+  },
+  {
+    "id": "nov27-the-muppet-christmas-car",
+    "match": {
+      "name_contains": "the muppet christmas carol",
+      "venue_contains": "museum of the moving image"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-11-27",
+    "expires": "2026-11-27",
+    "note": "The Muppets' Dickens, with Michael Caine as Scrooge, in its uncut version as part of MoMI's Jim Henson series."
+  },
+  {
+    "id": "nov27-barry-lyndon",
+    "match": {
+      "name_contains": "barry lyndon",
+      "venue_contains": "museum of the moving image"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-11-27",
+    "expires": "2026-11-27",
+    "note": "Kubrick's candlelit 18th-century epic on the big screen at the Museum of the Moving Image."
+  },
+  {
+    "id": "nov27-acemo-swami-sound-live",
+    "match": {
+      "name_contains": "club night",
+      "venue_contains": "nowadays"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-11-27",
+    "expires": "2026-11-27",
+    "note": "Brooklyn house and breakbeat favorite AceMo plus a live set from Swami Sound at Nowadays."
+  },
+  {
+    "id": "nov27-freshkills-park-black-fr",
+    "match": {
+      "name_contains": "freshkills park black friday",
+      "venue_contains": "freshkills park (staten island"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-11-27",
+    "expires": "2026-11-27",
+    "note": "Skip the mall: a nature walk across the former landfill that's becoming a park three times the size of Central Park."
+  },
+  {
+    "id": "nov28-evacuation-day-1783-hist",
+    "match": {
+      "name_contains": "celebrating evacuation day 1783",
+      "venue_contains": "barnes and noble - union squar"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-11-28",
+    "expires": "2026-11-28",
+    "note": "A free walking tour marking Evacuation Day (Nov. 25, 1783), when the British left NYC, once a bigger holiday here than Thanksgiving."
+  },
+  {
+    "id": "nov28-darryl-dmc-mcdaniels-alb",
+    "match": {
+      "name_contains": "darryl dmc mcdaniels album signing",
+      "venue_contains": "rough trade below (new york)"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-11-28",
+    "expires": "2026-11-28",
+    "note": "Run-DMC's DMC signs his new album at Rough Trade in Rockefeller Center."
+  },
+  {
+    "id": "nov28-romy-michele-s-afternoon",
+    "match": {
+      "name_contains": "romy & michele's afternoon tea dance",
+      "venue_contains": "club cumming"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-11-28",
+    "expires": "2026-11-28",
+    "note": "A Romy and Michele's High School Reunion-themed afternoon tea dance at Alan Cumming's bar."
+  },
+  {
+    "id": "nov28-garbage-day-worst-things",
+    "match": {
+      "name_contains": "garbage day",
+      "venue_contains": "caveat (new york, ny)"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-11-28",
+    "expires": "2026-11-28",
+    "note": "Katie Notopoulos and the Garbage Day newsletter team rank the 10 worst things on the internet in 2026, with help from the crowd."
+  },
+  {
+    "id": "nov28-the-last-waltz",
+    "match": {
+      "name_contains": "the last waltz",
+      "venue_contains": "le poisson rouge"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-11-28",
+    "expires": "2026-11-28",
+    "note": "A tribute to The Band's farewell concert, which happened on Thanksgiving 1976, so this is the weekend for it."
+  },
+  {
+    "id": "nov28-alex-lora-el-tri-el-gran",
+    "match": {
+      "name_contains": "alex lora \"el tri\" + el gran silencio",
+      "venue_contains": "palladium times square"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-11-28",
+    "expires": "2026-11-28",
+    "note": "Mexican rock godfather Alex Lora and El Tri share a bill with Monterrey's El Gran Silencio."
+  },
+  {
+    "id": "nov28-the-neo-futurists-the-in",
+    "match": {
+      "name_contains": "the new york neo-futurists",
+      "venue_contains": "asylum nyc"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-11-28",
+    "expires": "2026-11-28",
+    "note": "The Neo-Futurists race through 30 tiny plays in 60 minutes, in an order the audience picks (Fri & Sat)."
+  },
+  {
+    "id": "nov28-divertimento-mozart-beet",
+    "match": {
+      "name_contains": "“divertimento”",
+      "venue_contains": "bargemusic"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-11-28",
+    "expires": "2026-11-28",
+    "note": "Mozart and Beethoven string trios on a floating concert hall, with the Manhattan skyline in the windows (also Sunday)."
+  },
+  {
+    "id": "nov28-the-second-city-rudolph",
+    "match": {
+      "name_contains": "the second city presents",
+      "venue_contains": "brooklyn improv (the main room"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-11-28",
+    "expires": "2026-11-28",
+    "note": "The Second City's family-friendly holiday show of songs, sketches and improv, for kids and grown-ups."
+  },
+  {
+    "id": "nov28-integrity-indecision-dea",
+    "match": {
+      "name_contains": "integrity, indecision, deadguy, neolithic",
+      "venue_contains": "saint vitus (new york)"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-11-28",
+    "expires": "2026-11-28",
+    "note": "A heavy hardcore bill with Integrity, Indecision and Deadguy, two nights at Saint Vitus (different openers Sunday)."
+  },
+  {
+    "id": "nov28-john-summit",
+    "match": {
+      "name_contains": "john summit",
+      "venue_contains": "barclays center"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-11-28",
+    "expires": "2026-11-28",
+    "note": "Chicago house DJ John Summit headlines Barclays Saturday and Sunday."
+  },
+  {
+    "id": "nov28-green-wood-after-hours",
+    "match": {
+      "name_contains": "green-wood after hours",
+      "venue_contains": "green-wood cemetery"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-11-28",
+    "expires": "2026-11-28",
+    "note": "A rare chance to wander the 1838 cemetery's hills and mausoleums after dark."
+  },
+  {
+    "id": "nov28-xanadu-54-skate-night-wi",
+    "match": {
+      "name_contains": "\"xanadu 54\" starring rich medina (skate)",
+      "venue_contains": "xanadu (new york)"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-11-28",
+    "expires": "2026-11-28",
+    "note": "A Studio 54-themed skate night with DJ Rich Medina on the decks."
+  },
+  {
+    "id": "nov28-craic-mor-irish-fest",
+    "match": {
+      "name_contains": "craic mór irish fest",
+      "venue_contains": "industry city"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-11-28",
+    "expires": "2026-11-28",
+    "note": "An Irish festival at Industry City with trad music, dancing and plenty of pints."
+  },
+  {
+    "id": "nov28-galcher-lustwerk-live-ac",
+    "match": {
+      "name_contains": "galcher lustwerk (live). acemo, lauren flax, devoy",
+      "venue_contains": "signal (new york)"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-11-28",
+    "expires": "2026-11-28",
+    "note": "Galcher Lustwerk's smoky deep house played live, plus AceMo, Lauren Flax and Devoye."
+  },
+  {
+    "id": "nov28-curiouser-curiouser-feli",
+    "match": {
+      "name_contains": "curiouser & curiouser",
+      "venue_contains": "house of yes"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-11-28",
+    "expires": "2026-11-28",
+    "note": "Chicago house legend Felix Da Housecat headlines Curiouser & Curiouser at House of Yes."
+  },
+  {
+    "id": "nov28-jeff-the-brotherhood-she",
+    "match": {
+      "name_contains": "jeff the brotherhood",
+      "venue_contains": "tv eye"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-11-28",
+    "expires": "2026-11-28",
+    "note": "Nashville's fuzzed-out garage-rock brothers with Shellshag at TV Eye."
+  },
+  {
+    "id": "nov28-mph-new-york-forever",
+    "match": {
+      "name_contains": "mph – new york, forever with honey bun & home room",
+      "venue_contains": "knockdown center (new york)"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-11-28",
+    "expires": "2026-11-28",
+    "note": "UK garage favorite MPH takes over Knockdown Center with Honey Bun and Home Room."
+  },
+  {
+    "id": "nov28-livwutang-all-night",
+    "match": {
+      "name_contains": "livwutang all night",
+      "venue_contains": "nowadays"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-11-28",
+    "expires": "2026-11-28",
+    "note": "livwutang plays all night on Nowadays' famous sound system."
+  },
+  {
+    "id": "nov28-anthony-rodia-insanely-f",
+    "match": {
+      "name_contains": "anthony rodia",
+      "venue_contains": "st. george theatre (staten isl"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-11-28",
+    "expires": "2026-11-28",
+    "note": "Toronto-Italian comic Anthony Rodia brings his Insanely Funny Tour to the gorgeous 1929 St. George Theatre (also Sunday)."
+  },
+  {
+    "id": "nov29-holiday-nostalgia-train",
+    "match": {
+      "name_contains": "holiday nostalgia rides",
+      "venue_contains": "new york transit museum (off-s"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-11-29",
+    "expires": "2026-11-29",
+    "note": "Vintage 1930s subway cars run between 2 Av–Houston St (uptown F platform) and 96 St–2 Av (Q line) every Sunday, for the price of a regular fare."
+  },
+  {
+    "id": "nov29-silent-clowns-film-serie",
+    "match": {
+      "name_contains": "silent clowns film series silent clowns film serie",
+      "venue_contains": "symphony space (upper west sid"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-11-29",
+    "expires": "2026-11-29",
+    "note": "The Silent Clowns Film Series digs into the comedies of Roscoe \"Fatty\" Arbuckle on the big screen."
+  },
+  {
+    "id": "nov29-the-bronte-sisterz-crapp",
+    "match": {
+      "name_contains": "the brontë sisterz' crappy holidays",
+      "venue_contains": "caveat (new york, ny)"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-11-29",
+    "expires": "2026-11-29",
+    "note": "The Brontë Sisterz comedy troupe sets out to finally settle the War on Christmas."
+  },
+  {
+    "id": "nov29-knicks-vs-atlanta-hawks",
+    "match": {
+      "name_contains": "new york knicks vs. atlanta hawks",
+      "venue_contains": "madison square garden"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-11-29",
+    "expires": "2026-11-29",
+    "note": "Sunday-evening Knicks basketball against the Hawks at the Garden."
+  },
+  {
+    "id": "nov29-lea-salonga",
+    "match": {
+      "name_contains": "lea salonga",
+      "venue_contains": "feinstein's/54 below"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-11-29",
+    "expires": "2026-11-29",
+    "note": "Tony winner Lea Salonga (Miss Saigon) up close in the 54 Below supper club."
+  },
+  {
+    "id": "nov29-dragonforce-inhuman-ramp",
+    "match": {
+      "name_contains": "dragonforce",
+      "venue_contains": "palladium times square"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-11-29",
+    "expires": "2026-11-29",
+    "note": "The speed-metal guitar heroes play Inhuman Rampage (\"Through the Fire and Flames\") for its 20th anniversary."
+  },
+  {
+    "id": "nov29-asssscat-free",
+    "match": {
+      "name_contains": "*free* asssscat ny",
+      "venue_contains": "upright citizens brigade (ucb)"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-11-29",
+    "expires": "2026-11-29",
+    "note": "UCB's long-running flagship improv show, free on Sunday nights at the new 14th St theater (reserve online and arrive by 8:25PM)."
+  },
+  {
+    "id": "nov29-jane-ira-bloom-trio-w-ma",
+    "match": {
+      "name_contains": "jane ira bloom trio with mark helias & matt wilson",
+      "venue_contains": "soapbox gallery"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-11-29",
+    "expires": "2026-11-29",
+    "note": "Soprano sax great Jane Ira Bloom with Mark Helias and Matt Wilson in an intimate gallery room."
+  },
+  {
+    "id": "nov29-lady-bunny-s-disco-tea-d",
+    "match": {
+      "name_contains": "lady bunny's disco tea dance",
+      "venue_contains": "c'mon everybody (new york)"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-11-29",
+    "expires": "2026-11-29",
+    "note": "Drag legend Lady Bunny spins disco at her Sunday tea dance."
+  },
+  {
+    "id": "nov29-nola-swing-with-konstant",
+    "match": {
+      "name_contains": "nola swing with konstantin & the konstellation",
+      "venue_contains": "st mazie bar and supper club ("
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-11-29",
+    "expires": "2026-11-29",
+    "note": "New Orleans swing from Konstantin & The Konstellation in a candlelit Williamsburg bar."
+  },
+  {
+    "id": "nov29-theo-parrish-all-day",
+    "match": {
+      "name_contains": "theo parrish all day",
+      "venue_contains": "nowadays"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-11-29",
+    "expires": "2026-11-29",
+    "note": "Detroit house legend Theo Parrish plays all day on Sunday, which is the Nowadays experience at its best."
+  },
+  {
+    "id": "nov29-gremlins",
+    "match": {
+      "name_contains": "gremlins",
+      "venue_contains": "museum of the moving image"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-11-29",
+    "expires": "2026-11-29",
+    "note": "Joe Dante's Christmas creature feature on the big screen."
+  },
+  {
+    "id": "nov29-a-charlie-brown-christma",
+    "match": {
+      "name_contains": "lehman center for the performing arts presents a c",
+      "venue_contains": "lehman center for the performi"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-11-29",
+    "expires": "2026-11-29",
+    "note": "A stage version of the Peanuts special for the family."
+  },
+  {
+    "id": "nov29-los-tucanes-de-tijuana",
+    "match": {
+      "name_contains": "los tucanes de tijuana",
+      "venue_contains": "loew's paradise theater"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-11-29",
+    "expires": "2026-11-29",
+    "note": "Norteño giants Los Tucanes de Tijuana in the restored 1929 Loew's Paradise movie palace."
+  },
+  {
+    "id": "nov29-glass-house-tour",
+    "match": {
+      "name_contains": "glass house tour",
+      "venue_contains": "snug harbor cultural center & "
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-11-29",
+    "expires": "2026-11-29",
+    "note": "A short guided tour of Snug Harbor's greenhouse ($10 and under)."
   }
 ]
