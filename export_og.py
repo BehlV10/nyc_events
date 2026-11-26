@@ -1,4 +1,4 @@
-"""NYC Events — OpenGraph (social preview) images, 1200x630 JPEG, rendered with Pillow.
+"""NYC Fun Events — OpenGraph (social preview) images, 1200x630 JPEG, rendered with Pillow.
 
 og-image.jpg      main card: brand, live listing count, and the next few upcoming events
 og-<hub>.jpg      one card per landing page in seo.HUBS (badge, title, subtitle, listing count)
@@ -93,7 +93,7 @@ def _frame(draw):
 def _footer(draw, site_label):
     f = _font(20, bold=True)
     x = 70
-    for text, col in (("NYC EVENTS", "#f8fafc"), ("  ·  ", "#475569"), (site_label, ACCENT)):
+    for text, col in (("NYC FUN EVENTS", "#f8fafc"), ("  ·  ", "#475569"), (site_label, ACCENT)):
         draw.text((x, 568), text, fill=col, font=f)
         x += draw.textlength(text, font=f)
 
@@ -113,7 +113,7 @@ def render_main_card(path, count_label, picks, site_label):
     f_pill = _font(19, bold=True)
     x = _pill(d, (70, 56), "● LIVE · UPDATED TWICE DAILY", "#34d399", "#06261f", "#10b981", f_pill)
     _pill(d, (x + 14, 56), f"{count_label} EVENTS", GOLD, "#1c1708", "#806600", f_pill)
-    d.text((70, 120), "NYC Events", fill="#ffffff", font=_font(78, bold=True))
+    d.text((70, 120), "NYC Fun Events", fill="#ffffff", font=_font(78, bold=True))
     sub = "Concerts, DJ nights, comedy, theater, run clubs, hikes & free things to do — all five boroughs."
     y = 216
     for line in _wrap(d, sub, _font(27), 1060, 2):
@@ -251,7 +251,12 @@ def write_og_images(base_dir, dated, total_events, site_url):
     site_label = site_url.split("://", 1)[-1].rstrip("/")
     out = []
     main = os.path.join(base_dir, "og-image.jpg")
-    picks = select_og_picks(feed_events(dated, days=3, limit=500), count=4)
+    # Prefer upcoming Saturday's events (within the next 4 days) for the main preview card.
+    candidates = feed_events(dated, days=4, limit=2500)
+    sat_candidates = [e for e in candidates if e.get("_time") and e["_time"].weekday() == 5]
+    picks = select_og_picks(sat_candidates, count=4) if len(sat_candidates) >= 4 else []
+    if len(picks) < 4:
+        picks = select_og_picks(feed_events(dated, days=3, limit=500), count=4)
     render_main_card(main, _rounded_count(total_events), picks, site_label)
     out.append(main)
     for slug, hub in HUBS.items():
