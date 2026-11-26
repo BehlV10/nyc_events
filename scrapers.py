@@ -13213,6 +13213,25 @@ def scrape_bbg_lightscape(url, ua):
     return [event]
 
 
+def scrape_holiday_display(url, ua, name, venue, address, start, end, description, price=None, category="art"):
+    """A hand-maintained seasonal display (a museum's holiday tree and the like), for venues whose own
+    sites block scripts (AMNH answers with a CAPTCHA, the Met with a Vercel security checkpoint), so
+    nothing is fetched: the run comes from the source's kwargs and has to be updated each season.
+    Before opening it sits on opening day; while it runs it goes in "On view now" until the last day;
+    after that it returns nothing."""
+    start_d, end_d = date.fromisoformat(start), date.fromisoformat(end)
+    today = datetime.now(EASTERN).date()
+    if end_d < today:
+        return []
+    event = {"name": name, "url": url, "venue": venue, "address": address, "category": category,
+             "price": price, "description": description}
+    if start_d > today:
+        event["date"] = datetime(start_d.year, start_d.month, start_d.day, tzinfo=EASTERN).astimezone(timezone.utc).isoformat()
+    else:
+        event.update({"date": None, "ends": end_d.isoformat(), "_exhibition": True})
+    return [event]
+
+
 _ALL_VENUES = [
     # Megasites & Aggregators
     {"name": "DoNYC Citywide", "url": "https://donyc.com/events", "ua": UA_CHROME, "scraper": scrape_donyc_calendar, "default_category": None},
@@ -13270,6 +13289,15 @@ _ALL_VENUES = [
     {"name": "Whitney Museum of American Art", "url": "https://whitney.org/events", "ua": UA_CHROME, "scraper": scrape_html_cards, "default_category": "art", "kwargs": {"link_re": "^/events/[^/]+$", "venue": "Whitney Museum", "address": "99 Gansevoort St, New York, NY 10014"}},
     {"name": "Brooklyn Botanic Garden", "url": "https://www.bbg.org/visit/calendar", "ua": UA_CHROME, "scraper": scrape_html_cards, "default_category": "outdoors", "kwargs": {"link_re": "/(event|classes)/", "venue": "Brooklyn Botanic Garden", "address": "990 Washington Ave, Brooklyn, NY 11225"}},
     {"name": "BBG Lightscape", "url": "https://www.bbg.org/lightscape", "ua": UA_CHROME, "scraper": scrape_bbg_lightscape, "default_category": "outdoors"},
+    # Hand-maintained: both museums' sites block scripts. Update the dates each season.
+    {"name": "AMNH Origami Holiday Tree", "url": "https://www.amnh.org/exhibitions/origami-holiday-tree", "ua": UA_CHROME, "scraper": scrape_holiday_display, "default_category": "art",
+     "kwargs": {"name": "The Origami Holiday Tree", "venue": "American Museum of Natural History", "address": "200 Central Park West, New York, NY 10024",
+                "start": "2026-11-23", "end": "2027-01-20", "price": "With museum admission",
+                "description": "The Museum's holiday tree in the Futter Gallery, decorated with thousands of hand-folded origami models. Included with general admission."}},
+    {"name": "Met Christmas Tree and Neapolitan Baroque Creche", "url": "https://www.metmuseum.org/exhibitions/christmas-tree-and-neapolitan-baroque-creche", "ua": UA_CHROME, "scraper": scrape_holiday_display, "default_category": "art",
+     "kwargs": {"name": "Christmas Tree and Neapolitan Baroque Cr\u00e8che", "venue": "The Metropolitan Museum of Art", "address": "1000 5th Ave, New York, NY 10028",
+                "start": "2026-11-24", "end": "2027-01-06", "price": "With museum admission",
+                "description": "The Met's annual tree and 18th-century Neapolitan Nativity scene in the Medieval Sculpture Hall (Gallery 305), in front of the Valladolid Cathedral choir screen. Included with Museum admission."}},
     {"name": "Brooklyn Bridge Park (Official Calendar)", "url": "https://brooklynbridgepark.org/events/", "ua": UA_CHROME, "scraper": scrape_html_cards, "default_category": "outdoors", "kwargs": {"link_re": "/event/", "venue": "Brooklyn Bridge Park", "address": "334 Furman St, Brooklyn, NY 11201"}},
     {"name": "Hudson Yards Events", "url": "https://www.hudsonyardsnewyork.com/events", "ua": UA_CHROME, "scraper": scrape_html_cards, "default_category": "community", "kwargs": {"link_re": "^/events/[^/]+$", "venue": "Hudson Yards", "address": "20 Hudson Yards, New York, NY 10001"}},
     {"name": "Wave Hill", "url": "https://www.wavehill.org/calendar", "ua": UA_CHROME, "scraper": scrape_html_cards, "default_category": "outdoors", "kwargs": {"link_re": "^/calendar/[^/?]+$", "venue": "Wave Hill", "address": "4900 Independence Ave, Bronx, NY 10471"}},
