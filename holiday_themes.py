@@ -173,8 +173,8 @@ HOLIDAYS = [
      "palette": {"sky": ["#070d1f", "#1b2d5c", "#c9874a"], "skyline": "#070b18", "water": "#13213f",
                  "accent": "#d4af37", "accent2": "#b91c1c"}},
     {"key": "thanksgiving", "label": "Thanksgiving", "emoji": "🦃", "css": "custom", "motif": "leaves",
-     "greeting": "Happy Thanksgiving, New York! Macy's Parade this morning", "dates": lambda y: [_thanksgiving(y) - timedelta(days=1), _thanksgiving(y)],
      "banner_pos": "center 92%", "banner_pos_mobile": "center 95%",
+     "greeting": "Happy Thanksgiving, New York!\nMacy's Parade moved to Saturday", "dates": lambda y: [_thanksgiving(y) - timedelta(days=1), _thanksgiving(y)],
      "palette": {"sky": ["#2a1408", "#8a3a14", "#f0a040"], "skyline": "#170b05", "water": "#3a1c0c",
                  "accent": "#ea580c", "accent2": "#be123c"}},
     {"key": "blackfriday", "label": "Black Friday", "emoji": "🏷️", "css": "custom", "motif": "confetti",
@@ -262,6 +262,9 @@ def holiday_theme_css():
         ".holiday-greeting { align-self: flex-start; align-items: center; gap: 8px; padding: 6px 14px;"
         " border-radius: 999px; font-size: 14px; font-weight: 700; color: #fff;"
         " background: rgba(0, 0, 0, 0.42); border: 1px solid var(--accent); backdrop-filter: blur(6px); }",
+        '.holiday-greeting[data-lines="2"] { border-radius: 16px; padding: 8px 14px; }',
+        ".holiday-greeting-lines { display: flex; flex-direction: column; line-height: 1.3; }",
+        ".holiday-greeting-sub { font-size: 12.5px; font-weight: 600; opacity: 0.92; }",
     ]
     for h in HOLIDAYS:
         k = h["key"]
@@ -273,7 +276,7 @@ def holiday_theme_css():
             if os.path.exists(full_b):
                 b_url = f"{b_url}?v={int(os.path.getmtime(full_b))}"
             pos = h.get("banner_pos", "center 40%")
-            pos_mobile = h.get("banner_pos_mobile", "center 45%")
+            pos_mobile = h.get("banner_pos_mobile", h.get("banner_pos", "center 45%"))
             rules.append(
                 f"{sel} .banner {{ min-height: 360px; background-image: linear-gradient(180deg, rgba(0,0,0,0.15) 0%, "
                 f"rgba(0,0,0,0.05) 30%, rgba(0,0,0,0.35) 62%, rgba(12,14,20,0.92) 100%), url('{b_url}'); "
@@ -321,6 +324,18 @@ def holiday_theme_css():
 
 def greeting_html():
     from html import escape
-    return "".join(
-        f'<div class="holiday-greeting" data-for="{h["key"]}">{h["emoji"]} {escape(h["greeting"])}</div>'
-        for h in HOLIDAYS)
+    out = []
+    for h in HOLIDAYS:
+        lines = h["greeting"].split("\n")
+        if len(lines) > 1:
+            body = (
+                f'<span>{h["emoji"]}</span>'
+                f'<span class="holiday-greeting-lines">'
+                f'<span>{escape(lines[0])}</span>'
+                f'<span class="holiday-greeting-sub">{escape(lines[1])}</span>'
+                f'</span>'
+            )
+            out.append(f'<div class="holiday-greeting" data-for="{h["key"]}" data-lines="2">{body}</div>')
+        else:
+            out.append(f'<div class="holiday-greeting" data-for="{h["key"]}">{h["emoji"]} {escape(h["greeting"])}</div>')
+    return "".join(out)
