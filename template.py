@@ -3150,8 +3150,7 @@ def render_page(results, split_deferred=False, context_out=None):
         hl_attr = ' data-highlight="true"' if hl else ""
         b_text = (hl.get("badge") or "Editor's Pick") if hl else ""
         hl_badge = f'<span class="badge-highlight">✨ {escape(b_text)}</span>' if hl else ""
-        hl_note = (f'<div class="curator-note"><span class="note-label">Why we picked it:</span> {escape(hl["note"])}'
-                   f' <a class="note-nl" href="{newsletter_url}">📬 Get picks like these weekly</a></div>') if (hl and hl.get("note")) else ""
+        hl_note = f'<div class="curator-note"><span class="note-label">Why we picked it:</span> {escape(hl["note"])}</div>' if (hl and hl.get("note")) else ""
         body_desc = hl_note or desc_html
 
         # Flags are emitted only when true (the page tests `=== 'true'`), and nothing that the
@@ -4305,15 +4304,8 @@ def render_page(results, split_deferred=False, context_out=None):
     font-weight: 700;
   }}
   /* Highlighted / spotlight picks from highlights.json */
-  .event.highlighted {{
-    background: linear-gradient(135deg, rgba(255, 216, 102, 0.09), rgba(255, 184, 0, 0.04));
-    border-color: rgba(255, 196, 0, 0.28);
-  }}
-  .event.spotlight {{
-    background: linear-gradient(135deg, rgba(255, 216, 102, 0.20), rgba(255, 184, 0, 0.09));
-    border: 1px solid rgba(255, 196, 0, 0.55);
-    border-left: 4px solid #ffc400;
-    box-shadow: 0 0 14px rgba(255, 184, 0, 0.16);
+  .event.highlighted, .event.spotlight {{
+    border-left: 3px solid rgba(255, 196, 0, 0.55);
   }}
   .event.spotlight:hover {{
     background: linear-gradient(135deg, rgba(255, 216, 102, 0.27), rgba(255, 184, 0, 0.13));
