@@ -8009,6 +8009,14 @@ def render_page(results, split_deferred=False, context_out=None):
       const hash = location.hash.slice(1);
       const params = hash ? new URLSearchParams(hash) : null;
 
+      if (window.__DEFAULT_HIGHLIGHTS__ && !(params && params.has('picks'))) {{
+        if (picksOnlyChk) picksOnlyChk.checked = true;
+        if (!(params && params.has('t'))) {{
+          timeFilter = 'all';
+          showAll = true;
+        }}
+      }}
+
       if (params) {{
         if (params.has('q')) searchInput.value = params.get('q');
         if ((params.get('free') === '1' || params.get('free') === '2') && freeOnlyChk) freeOnlyChk.checked = true;

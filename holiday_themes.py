@@ -280,12 +280,21 @@ def holiday_theme_css():
                 b_url = f"{b_url}?v={int(os.path.getmtime(full_b))}"
             pos = h.get("banner_pos", "center 40%")
             pos_mobile = h.get("banner_pos_mobile", h.get("banner_pos", "center 45%"))
+            grad = ("linear-gradient(180deg, rgba(0,0,0,0.15) 0%, "
+                    "rgba(0,0,0,0.05) 30%, rgba(0,0,0,0.35) 62%, rgba(12,14,20,0.92) 100%)")
             rules.append(
-                f"{sel} .banner {{ min-height: 360px; background-image: linear-gradient(180deg, rgba(0,0,0,0.15) 0%, "
-                f"rgba(0,0,0,0.05) 30%, rgba(0,0,0,0.35) 62%, rgba(12,14,20,0.92) 100%), url('{b_url}'); "
+                f"{sel} .banner {{ min-height: 360px; background-image: {grad}, url('{b_url}'); "
                 f"background-position: {pos}; background-size: cover; }}"
             )
-            rules.append(f"@media (max-width: 860px) {{ {sel} .banner {{ min-height: 300px; background-position: {pos_mobile}; }} }}")
+            mob_rel = f"static/holidays/{k}_mobile.jpg"
+            mob_full = os.path.join(_ROOT, mob_rel)
+            if os.path.exists(mob_full):
+                mob_url = f"{mob_rel}?v={int(os.path.getmtime(mob_full))}"
+                rules.append(
+                    f"@media (max-width: 860px) {{ {sel} .banner {{ min-height: 340px; "
+                    f"background-image: {grad}, url('{mob_url}'); background-position: center top; }} }}")
+            else:
+                rules.append(f"@media (max-width: 860px) {{ {sel} .banner {{ min-height: 300px; background-position: {pos_mobile}; }} }}")
             rules.append(f"{sel} .banner-svg-wrap {{ display: none !important; }}")
             rules.append(f"{sel} .banner-gradient-overlay {{ display: none !important; }}")
         p = h.get("palette")
