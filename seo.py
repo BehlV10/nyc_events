@@ -30,9 +30,10 @@ from newsletter import newsletter_signup_html
 from scrapers import EASTERN, category_bucket
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
-SITE_NAME = "NYC Events"
+SITE_NAME = "NYC Fun Events"
 GITHUB_PAGES_URL = "https://behlv10.github.io/nyc_events"
-DEFAULT_TITLE = "NYC Events · Concerts, DJ Nights, Comedy, Theater, Run Clubs & Free Things to Do in New York"
+DEFAULT_TITLE = "NYC Fun Events · Concerts, DJ Nights, Comedy, Theater, Run Clubs & Free Things to Do in New York"
+_OG_IMAGE_VERSION = datetime.now(EASTERN).strftime("%Y%m%d%H")
 DEFAULT_DESCRIPTION = (
     "Live calendar of {count} concerts, DJ nights, comedy, theater, run clubs, hikes, meetups, and free "
     "events across Manhattan, Brooklyn, Queens, the Bronx, and Staten Island. Updated twice a day."
@@ -75,7 +76,7 @@ def build_seo_meta_tags(title=None, description=None, path="", image_path="og-im
     """<title>, description, canonical, OpenGraph and Twitter card tags."""
     site_url = site_url or get_site_url()
     canonical = page_url(path, site_url)
-    img = page_url(image_path, site_url)
+    img = f"{page_url(image_path, site_url)}?v={_OG_IMAGE_VERSION}"
     t = escape(title or DEFAULT_TITLE)
     d = escape(description or default_description(0))
     return f"""<title>{t}</title>

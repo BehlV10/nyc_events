@@ -58,7 +58,7 @@ class TestSiteUrl(unittest.TestCase):
         tags = seo.build_seo_meta_tags(title="T & U", description="D", path="comedy-nyc/",
                                        image_path="og-comedy-nyc.jpg", site_url="https://nycevents.example")
         self.assertIn('<link rel="canonical" href="https://nycevents.example/comedy-nyc/">', tags)
-        self.assertIn('content="https://nycevents.example/og-comedy-nyc.jpg"', tags)
+        self.assertRegex(tags, r'content="https://nycevents\.example/og-comedy-nyc\.jpg(?:\?v=\d+)?"')
         self.assertIn("<title>T &amp; U</title>", tags)
 
     def test_crawler_files(self):
