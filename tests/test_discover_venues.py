@@ -46,22 +46,22 @@ class Names(unittest.TestCase):
 
 class Location(unittest.TestCase):
     def test_hudson_separates_new_jersey(self):
-        self.assertTrue(dv._in_nyc((40.7209, -74.0007)))    # SoHo
-        self.assertTrue(dv._in_nyc((40.8676, -73.9212)))    # Inwood
-        self.assertTrue(dv._in_nyc((40.5795, -74.1502)))    # Staten Island
-        self.assertFalse(dv._in_nyc((40.7178, -74.0431)))   # Jersey City
-        self.assertFalse(dv._in_nyc((40.7357, -74.1724)))   # Newark
-        self.assertFalse(dv._in_nyc((40.8500, -73.9700)))   # Fort Lee
+        self.assertTrue(dv._in_region((40.7209, -74.0007)))    # SoHo
+        self.assertTrue(dv._in_region((40.8676, -73.9212)))    # Inwood
+        self.assertTrue(dv._in_region((40.5795, -74.1502)))    # Staten Island
+        self.assertFalse(dv._in_region((40.7178, -74.0431)))   # Jersey City
+        self.assertFalse(dv._in_region((40.7357, -74.1724)))   # Newark
+        self.assertFalse(dv._in_region((40.8500, -73.9700)))   # Fort Lee
 
     def test_addresses(self):
-        self.assertTrue(dv._address_outside_nyc("1 Center St, Newark, NJ 07102"))
-        self.assertTrue(dv._address_outside_nyc("2400 Hempstead Tpke, Elmont, NY 11003"))
-        self.assertTrue(dv._address_outside_nyc("13 Main St, Tarrytown, NY 10591"))
-        self.assertFalse(dv._address_outside_nyc("149 7th St, Brooklyn, NY 11215"))
-        self.assertFalse(dv._address_outside_nyc("31-01 Vernon Blvd, Astoria, NY 11106"))
-        self.assertIsNone(dv._address_outside_nyc("Brooklyn"))
-        self.assertTrue(dv.page_outside_nyc("910 Fairfield Ave, Bridgeport, CT 06605"))
-        self.assertFalse(dv.page_outside_nyc("555 E 4th St, New York, NY 10009"))
+        self.assertTrue(dv._address_outside_region("1 Center St, Newark, NJ 07102"))
+        self.assertTrue(dv._address_outside_region("2400 Hempstead Tpke, Elmont, NY 11003"))
+        self.assertTrue(dv._address_outside_region("13 Main St, Tarrytown, NY 10591"))
+        self.assertFalse(dv._address_outside_region("149 7th St, Brooklyn, NY 11215"))
+        self.assertFalse(dv._address_outside_region("31-01 Vernon Blvd, Astoria, NY 11106"))
+        self.assertIsNone(dv._address_outside_region("Brooklyn"))
+        self.assertTrue(dv.page_outside_region("910 Fairfield Ave, Bridgeport, CT 06605"))
+        self.assertFalse(dv.page_outside_region("555 E 4th St, New York, NY 10009"))
 
 
 class Rank(unittest.TestCase):
@@ -206,6 +206,17 @@ class DiscoveredFile(unittest.TestCase):
                 pending = json.load(f)["pending"]
         self.assertEqual([p["venue"] for p in pending], ["New"])
         self.assertEqual(pending[0]["kwargs"], {"venue": "New"})
+        self.assertNotIn("venue_name", pending[0])  # the reader is told the venue itself
+
+    def test_add_pending_names_the_venue_for_readers_that_cant_be_told(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "discovered_sources.json")
+            hit = {"found": True, "url": "https://new.test/cal.ics", "scraper": "ical", "kwargs": {},
+                   "matched": 3, "own_events": 5, "extra": 2, "with_description": 1, "with_price": 0}
+            dv.add_pending([{"name": "New", "website": "https://new.test/", "website_how": "OpenStreetMap",
+                             "probe": hit}], path)
+            with open(path) as f:
+                self.assertEqual(json.load(f)["pending"][0]["venue_name"], "New")
 
 
 class RepoFile(unittest.TestCase):
@@ -215,6 +226,58 @@ class RepoFile(unittest.TestCase):
         self.assertEqual(len(scrapers.load_discovered_sources()), len(data["sources"]))
         names = [v["name"] for v in scrapers.VENUES if v.get("_discovered")]
         self.assertEqual(len(names), len(set(names)))
+
+
+class Render(unittest.TestCase):
+    """What a page reveals once its JavaScript has run (no browser needed for these checks)."""
+
+    def test_requests_that_point_at_readable_feeds(self):
+        reqs = ["https://club.test/wp-json/tribe/events/v1/events?page=2&per_page=10",
+                "https://calendar.google.com/calendar/ical/abc%40group.calendar.google.com/public/basic.ics",
+                "https://core.service.elfsight.com/p/boot/?page=https%3A%2F%2Fclub.test&w=37a80710-aeb6-4589-8153-83f70b603bb0",
+                "https://www.eventbrite.com/api/v3/organizers/12345678901/events/?status=live",
+                "https://www.google-analytics.com/g/collect?v=2"]
+        f = dv.render_findings("https://club.test/calendar", "<html></html>", reqs)
+        got = {(k, u) for k, u, _ in f["candidates"]}
+        self.assertIn(("tribe", "https://club.test/wp-json/tribe/events/v1/events"), got)
+        self.assertIn(("ical", reqs[1]), got)
+        self.assertIn(("elfsight", "https://club.test/calendar"), got)
+        self.assertIn(("eventbrite_org", "https://www.eventbrite.com/api/v3/organizers/12345678901/events/"), got)
+        self.assertEqual(len(f["candidates"]), 4)
+
+    def test_rendered_html_links_and_structured_data(self):
+        html = ('<a href="https://www.ticketweb.com/event/band-room-tickets/14284444">t</a>'
+                '<script type="application/ld+json">{"@type" : "MusicEvent", "name": "Band"}</script>')
+        f = dv.render_findings("https://club.test/", html, [])
+        self.assertEqual(f["ticketweb_events"], ["https://www.ticketweb.com/event/band-room-tickets/14284444"])
+        self.assertEqual(f["jsonld_events"], 1)
+        self.assertIn("TicketWeb", f["links_to"])
+
+    def test_spots_a_sites_own_event_feed(self):
+        page = "https://honeys.nyc/"
+        self.assertTrue(dv._looks_like_event_api("https://backend.honeys.nyc/api/events/?preset=marketing", "application/json", page))
+        self.assertTrue(dv._looks_like_event_api("https://club.test/api/calendar-events?calId=x", "application/json", "https://club.test/"))
+        self.assertFalse(dv._looks_like_event_api("https://backend.honeys.nyc/api/wines/", "application/json", page))
+        self.assertFalse(dv._looks_like_event_api("https://backend.honeys.nyc/api/events/", "text/html", page))
+        self.assertFalse(dv._looks_like_event_api("https://mpc2-prod-28.a.run.app/events?cee=no", "application/json", page))
+        self.assertFalse(dv._looks_like_event_api("https://honeys.nyc/_serverless/analytics-reporter/facebook/event",
+                                                  "application/json", page))
+        self.assertFalse(dv._looks_like_event_api("https://spothero.com/v1/events/?destination_id=1", "application/json", page))
+        self.assertFalse(dv._looks_like_event_api("https://capig.acehotel.com/events/abc", "application/json",
+                                                  "https://acehotel.com/"))
+
+    def test_eventbrite_organizer_url_is_what_this_repos_reader_takes(self):
+        self.assertIn("{id}", dv.EVENTBRITE_ORG_URL)
+        f = dv.render_findings("https://club.test/", "<html></html>",
+                               ["https://www.eventbrite.com/api/v3/organizers/12345678901/events/?status=live"])
+        self.assertEqual([u for k, u, _ in f["candidates"] if k == "eventbrite_org"],
+                         [dv.EVENTBRITE_ORG_URL.format(id="12345678901")])
+
+    def test_report_says_what_a_person_should_do(self):
+        self.assertEqual(dv._tickets_via({"links_to": ["DICE"], "event_api": ["https://x.test/api/events/"],
+                                          "needs_browser": 12}),
+                         "DICE, its own JSON feed https://x.test/api/events/, needs a browser (12 events once rendered)")
+        self.assertEqual(dv._tickets_via({}), "-")
 
 
 if __name__ == "__main__":
