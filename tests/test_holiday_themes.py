@@ -59,6 +59,11 @@ class HolidayCss(unittest.TestCase):
             self.assertGreater(os.path.getsize(full_path), 5000, f"Banner file too small: {full_path}")
             self.assertIn(f'[data-theme="{key}"] .banner', css)
 
+    def test_thanksgiving_banner_position_override(self):
+        css = H.holiday_theme_css()
+        self.assertRegex(css, r'\[data-theme="thanksgiving"\] \.banner \{[^}]*background-position: center 0%;')
+        self.assertRegex(css, r'@media \(max-width: 860px\) \{ \[data-theme="thanksgiving"\] \.banner \{ min-height: 300px; background-position: center 5%; \} \}')
+
 
 class HolidayPage(unittest.TestCase):
     @classmethod

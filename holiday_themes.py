@@ -173,6 +173,7 @@ HOLIDAYS = [
      "palette": {"sky": ["#070d1f", "#1b2d5c", "#c9874a"], "skyline": "#070b18", "water": "#13213f",
                  "accent": "#d4af37", "accent2": "#b91c1c"}},
     {"key": "thanksgiving", "label": "Thanksgiving", "emoji": "🦃", "css": "custom", "motif": "leaves",
+     "banner_pos": "center 0%", "banner_pos_mobile": "center 5%",
      "greeting": "Happy Thanksgiving, New York! Macy's Parade this morning", "dates": lambda y: [_thanksgiving(y) - timedelta(days=1), _thanksgiving(y)],
      "palette": {"sky": ["#2a1408", "#8a3a14", "#f0a040"], "skyline": "#170b05", "water": "#3a1c0c",
                  "accent": "#ea580c", "accent2": "#be123c"}},
@@ -271,12 +272,14 @@ def holiday_theme_css():
             full_b = os.path.join(_ROOT, b_url)
             if os.path.exists(full_b):
                 b_url = f"{b_url}?v={int(os.path.getmtime(full_b))}"
+            pos = h.get("banner_pos", "center 40%")
+            pos_mobile = h.get("banner_pos_mobile", h.get("banner_pos", "center 45%"))
             rules.append(
                 f"{sel} .banner {{ min-height: 360px; background-image: linear-gradient(180deg, rgba(0,0,0,0.15) 0%, "
                 f"rgba(0,0,0,0.05) 30%, rgba(0,0,0,0.35) 62%, rgba(12,14,20,0.92) 100%), url('{b_url}'); "
-                f"background-position: center 40%; background-size: cover; }}"
+                f"background-position: {pos}; background-size: cover; }}"
             )
-            rules.append(f"@media (max-width: 860px) {{ {sel} .banner {{ min-height: 300px; background-position: center 45%; }} }}")
+            rules.append(f"@media (max-width: 860px) {{ {sel} .banner {{ min-height: 300px; background-position: {pos_mobile}; }} }}")
             rules.append(f"{sel} .banner-svg-wrap {{ display: none !important; }}")
             rules.append(f"{sel} .banner-gradient-overlay {{ display: none !important; }}")
         p = h.get("palette")
