@@ -75,7 +75,8 @@ class MarketsHub(unittest.TestCase):
 
     def test_is_listed_with_the_other_hubs(self):
         self.assertIn("markets-festivals-nyc", seo.HUBS)
-        self.assertIn("christmas-markets-nyc", seo.HUBS)
+        self.assertNotIn("christmas-markets-nyc", seo.HUBS)  # folded into markets; redirects there
+        self.assertIn("holiday", seo.HUBS)
         self.assertIn("kids-family-events-nyc", seo.HUBS)
 
 

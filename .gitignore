@@ -55,6 +55,11 @@ __pycache__/
 /karaoke/
 /fitness/
 /latin/
+/holiday/
+/art/
+/food-drink/
+/trivia/
+/talks/
 
 # Generated every scrape and deployed via the Pages artifact; the latest events.json and the
 # geocode cache live on the `data` branch (git fetch origin data && git show FETCH_HEAD:events.json)

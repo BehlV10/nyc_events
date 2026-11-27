@@ -719,7 +719,7 @@ FEATURED_GUIDES = [
     ]),
     ("🛍️", "Markets & Festivals", "#b23a26", [
         ("markets-festivals-nyc/", "Farmers markets, fleas & craft fairs"),
-        ("christmas-markets-nyc/", "Christmas & holiday markets in NYC"),
+        ("markets-festivals-nyc/#type=holiday", "Christmas & holiday markets in NYC"),
     ]),
     ("⚡", "DJ & Electronic", "#00f0ff", [("edm/", "Techno, house & dance parties")]),
     ("🎤", "Comedy", "#e0483e", [("comedy/", "Stand-up, improv & open mics")]),
