@@ -3455,30 +3455,19 @@
    "name": "Tinna L.",
    "reason": "tour reseller: mostly Statue of Liberty sightseeing cruises from Pier 36",
    "added": "2026-11-26"
-  }
- ],
- "pending": [
+  },
   {
    "id": "10804382946",
    "kind": "organizer",
    "name": "THE EMBASSY FOR DANCERS NYC",
-   "category": "community",
-   "added": "2026-11-25",
-   "upcoming_when_added": 19,
-   "reasons": [
-    "same 1-2 listings repeated (79% of 19), 100% tours/cruises/classes/happy hours"
-   ]
+   "reason": "repeating dance classes (79% the same 1-2 listings); held by vendor check, rejected on review"
   },
   {
    "id": "12252626178",
    "kind": "organizer",
    "name": "The Renee & Chaim Gross Foundation",
-   "category": "community",
-   "added": "2026-11-25",
-   "upcoming_when_added": 18,
-   "reasons": [
-    "same 1-2 listings repeated (94% of 18), 83% tours/cruises/classes/happy hours"
-   ]
+   "reason": "repeating studio tours (94% the same 1-2 listings); held by vendor check, rejected on review"
   }
- ]
+ ],
+ "pending": []
 }
