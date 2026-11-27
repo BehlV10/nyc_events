@@ -24,6 +24,7 @@ import camps_hub
 import comedy_hub
 import edm_hub
 import film_hub
+import holiday_hub
 import hub_theme
 import kids_hub
 import markets_hub
@@ -284,10 +285,13 @@ HUBS = {
         "subtitle": "Flea markets, night markets, greenmarkets, holiday markets and bazaars, craft and vintage fairs, food fests and street fairs.",
         "badge": "MARKETS & FESTIVALS", "query": "#cat=Markets+%26+Festivals",
     },
-    "christmas-markets-nyc": {
-        "title": "Christmas & Holiday Markets in NYC", "bucket": "Markets & Festivals", "style": "markets", "holiday_only": True, "limit": markets_hub.CARD_LIMIT,
-        "subtitle": "Winter villages, open-air European Christmas markets, holiday craft fairs, museum bazaars, and indie pop-ups across Manhattan, Brooklyn, Queens, the Bronx, and Staten Island.",
-        "badge": "CHRISTMAS & HOLIDAY MARKETS", "query": "#cat=Markets+%26+Festivals&q=holiday",
+    # Christmas, Hanukkah, Kwanzaa and New Year's: the markets layout with holiday kinds (holiday_hub.py).
+    # Holiday markets are also a kind on markets-festivals-nyc; /christmas-markets-nyc/ redirects there.
+    "holiday": {
+        "title": "NYC Holiday Events: Christmas Markets, Lights, Shows & New Year's Eve", "style": "markets", "holiday": True,
+        "limit": holiday_hub.CARD_LIMIT,
+        "subtitle": "Holiday markets and winter villages, tree lightings and Dyker Heights lights, the Nutcracker, Christmas Spectacular and holiday concerts, Santa visits, menorah lightings, Kwanzaa and solstice celebrations, pop-up holiday bars and New Year's Eve parties across the five boroughs.",
+        "badge": "HOLIDAY SEASON", "query": "#q=holiday",
     },
     # Activity guides
     "live-music-nyc": {
@@ -410,6 +414,29 @@ HUBS = {
         "subtitle": "Reggaeton, perreo, salsa, bachata, cumbia, and Latin jazz nights across Manhattan, Brooklyn, Queens, and the Bronx.",
         "badge": "LATIN NIGHTLIFE", "query": "#cat=Music+%26+nightlife&q=latin",
     },
+    "art": {
+        "title": "Art Exhibitions, Gallery Openings & Museum Events in NYC", "niche": "art",
+        "collapse_series": True, "window_days": 45, "limit": 200,
+        "subtitle": "Exhibition openings, gallery talks, museum late nights and free days, open studios and figure drawing at MoMA, the Met, the Whitney, the Guggenheim, the Brooklyn Museum and galleries across the five boroughs.",
+        "badge": "ART & MUSEUMS", "query": "#cat=Arts+%26+culture",
+    },
+    "food-drink": {
+        "title": "Food & Drink Events in NYC: Tastings, Wine Classes & Chef Dinners", "niche": "food",
+        "collapse_series": True, "window_days": 45, "limit": 200,
+        "subtitle": "Wine and beer tastings, cooking classes, supper clubs and chef dinners, distillery and brewery tours, food tours and festivals across New York City.",
+        "badge": "FOOD & DRINK", "query": "#q=tasting",
+    },
+    "trivia": {
+        "title": "Trivia Nights in NYC", "niche": "trivia", "window_days": 14, "limit": 300,
+        "subtitle": "Bar trivia every night of the week: Geeks Who Drink, themed movie and TV trivia, music bingo and Name That Tune at bars and breweries across the five boroughs.",
+        "badge": "TRIVIA NIGHTS", "query": "#q=trivia",
+    },
+    "talks": {
+        "title": "Lectures, Talks & Panels in NYC", "niche": "talks",
+        "collapse_series": True, "window_days": 45, "limit": 200,
+        "subtitle": "Public lectures, gallery talks, panels, speaker series and conversations at NYPL, the 92nd Street Y, museums, universities and bars. Author events at bookstores are on the books page.",
+        "badge": "TALKS & LECTURES", "query": "#q=lecture",
+    },
 }
 
 
@@ -510,6 +537,80 @@ _BOOKSTORES = (
 )
 _CRAFT_STUDIOS = ("brooklyn brainery", "textile arts center", "muse paintbar", "brooklyn clay")
 
+# /art/: exhibitions, openings, gallery and museum talks, figure drawing. Hands-on craft classes
+# are /crafts/, paint-and-sips too. Kept in step with boston_events/template.py.
+_ART_RE = re.compile(
+    r"\b(?:exhibitions?|exhibits?|galler(?:y|ies)|opening\s+reception|artists?'?\s+(?:talk|reception|lecture)|"
+    r"on\s+view|open\s+studios?|figure\s+drawing|life\s+drawing|figure\s+(?:session|sketch)|sketch(?:ing)?\s+(?:night|session|in)|"
+    r"drawing\s+(?:session|night|group|in\s+the)|art\s+(?:walk|opening|crawl|night|show|fair|talk|tour)|vernissage|"
+    r"spotlight\s+tour|curator|retrospective|installation|biennial|sculpture|photography\s+show|museum\s+of\s+fine\s+arts)\b",
+    re.IGNORECASE,
+)
+_ART_VENUES = ("moma", "museum of modern art", "metropolitan museum", "the met ", "met fifth", "met cloisters",
+               "whitney museum", "guggenheim", "brooklyn museum", "new museum", "the frick", "frick collection",
+               "neue galerie", "noguchi museum", "drawing center", "studio museum", "bronx museum",
+               "queens museum", "the shed", "dia chelsea", "society of illustrators", "art students league",
+               "spring studios", "socrates sculpture", "storm king", "jewish museum", "rubin museum",
+               "asia society", "morgan library", "cooper hewitt", "museum of arts and design", "el museo del barrio",
+               "international center of photography", "poster house", "fotografiska", "moma ps1", "ps1")
+_NOT_ART_RE = re.compile(
+    r"\b(?:closed|closure|closing\s+early|museums?\s+closed|member\s+hours|members?\s+only|paint\s*(?:&|and|n'?)\s*sip|"
+    r"paint\s+night|sip\s+(?:&|and)\s+paint|storytime|story\s+time|toddler|ages?\s+\d|camp|vacation\s+week|"
+    r"field\s+trip|homeschool|volunteer|job|career|hiring|art\s+play|story\s+hour|discovery\s+cart|family|families|"
+    r"kids?|online|virtual|rave|concert|piano|(?<!drawing\s)(?<!figure\s)workshop|collage|art\s+making|maker\s+night)\b",
+    re.IGNORECASE,
+)
+# /food-drink/: tastings, wine classes, beer and food festivals, chef dinners, cooking classes.
+_FOOD_RE = re.compile(
+    r"\b(?:tastings?|tasting\s+menu|wine\s+(?:class|dinner|pairing|tasting|101|night|flight|school|fest\w*)|wines?|"
+    r"sommelier|beer\s+(?:dinner|tasting|fest\w*|garden|release|pairing|school|class)|brewfest|brew\s*fest|"
+    r"tap\s+takeover|can\s+release|bottle\s+release|cider\s+(?:tasting|fest\w*)|whiske?y|bourbon|tequila|mezcal|"
+    r"sake|cocktail\s+(?:class|workshop|making)|mixology|distillery\s+tour|brewery\s+tour|spirits\s+tasting|"
+    r"(?:chef'?s?|supper|wine|beer|pop[- ]?up|tasting|harvest|holiday)\s+(?:dinner|table|club|brunch)|supper\s+club|"
+    r"chef|cooking\s+(?:class|demo|workshop|lesson)|baking\s+(?:class|workshop)|pasta\s+(?:class|making)|"
+    r"dumpling\s+(?:class|making|workshop)|sushi\s+(?:class|making)|food\s+(?:festival|fest|tour|crawl|truck\s+festival|hall)|"
+    r"food\s+(?:and|&)\s+(?:wine|drink)|restaurant\s+week|oysters?|dim\s+sum|high\s+tea|afternoon\s+tea|tea\s+(?:tasting|service|party)|"
+    r"chocolate\s+(?:tasting|making|class)|cheese\s+(?:tasting|class|pairing)|charcuterie|pairings?|"
+    r"brunch|bottomless|crawfish|clambake|lobster\s+bake|pig\s+roast|bbq\s+(?:fest\w*|class)|chili\s+cook[- ]?off|"
+    r"bake[- ]?off|cook[- ]?off|taco\s+(?:fest\w*|tuesday)|pizza\s+(?:class|making|fest\w*)|food\s+tour)\b",
+    re.IGNORECASE,
+)
+_NOT_FOOD_RE = re.compile(
+    r"\b(?:trivia|quiz|karaoke|bingo|open\s+mic|run\s+club|yoga|pilates|paint|vinyl|dj|comedy|improv|drag\s+(?:show|brunch)|"
+    r"food\s+(?:drive|pantry|bank|distribution|rescue)|donation|volunteer|closed|closing\s+early|job\s+fair|"
+    r"storytime|toddler|ages?\s+\d|kids?|knit\w*|crochet|craft|game\s+night|board\s+games?|book\s+club|"
+    r"networking|meetup\s+for|decoupage|card\s+making|charm|painting|glass\s+etching|candle|terrarium|"
+    r"wreath|ornament|cmo|eoy|whiteboards|founders?|startup)\b",
+    re.IGNORECASE,
+)
+# /trivia/: pub trivia, quiz nights, music bingo and Name That Tune
+_TRIVIA_RE = re.compile(
+    r"\b(?:trivia|pub\s+quiz|quiz(?:zo|\s+night)?|music\s+bingo|name\s+that\s+tune|jeopardy|geeks\s+who\s+drink|"
+    r"stump\s+trivia|bingo\s+night|drag\s+bingo|bar\s+bingo)\b",
+    re.IGNORECASE,
+)
+# /talks/: public lectures, panels and conversations. Department seminars and thesis defenses
+# are left out: they're open but meant for the department.
+_TALKS_RE = re.compile(
+    r"\b(?:lectures?|lectures\s+on\s+tap|talks?|in\s+conversation|conversation\s+with|a\s+conversation|panel(?:\s+discussion)?|"
+    r"symposium|fireside\s+chat|keynote|speaker\s+series|speakers?|forum|colloquium|tedx?\w*|science\s+on\s+tap|"
+    r"nerd\s+nite|pub\s+science|salon|debate|discussion|q\s*&\s*a\s+with|presentation|author\s+event|book\s+talk|"
+    r"gallery\s+talk|artist\s+talk|history\s+talk|walking\s+talk|lunch\s*(?:&|and)\s*learn|teach[- ]?in)\b",
+    re.IGNORECASE,
+)
+_NOT_TALKS_RE = re.compile(
+    r"\b(?:dissertation|thesis|defen[cs]e|graduate\s+student\s+talk|grad\s+student|office\s+hours|drop[- ]?in|"
+    r"seminar\s+series|lab\s+meeting|journal\s+club|small\s+talk|pillow\s+talk|talk\s+show|talkback|talk[- ]?back|"
+    r"comedy|stand[- ]?up|improv|open\s+mic|networking|speed\s+dating|singles|storytime|toddler|ages?\s+\d|"
+    r"info(?:rmation)?\s+session|orientation|webinar|virtual|online|zoom|closed|cancel+ed|"
+    r"conversation\s+(?:circle|club|group|table|hour|cafe|café)|language\s+exchange|esl|english\s+conversation|"
+    r"book\s+(?:discussion|club|group|signing)|club\s+de\s+lecture|release\s+party|meet\s*(?:&|and)\s*greet|coffee\s+talk)\b",
+    re.IGNORECASE,
+)
+# "Professor Yang Xu, University College, London": a department's visiting-speaker seminar
+_SEMINAR_TITLE_RE = re.compile(r"^(?:professor|prof\.|dr\.)\s+[^,]+,\s+[^,]*(?:university|college|institute|school)", re.IGNORECASE)
+
+
 
 def matches_niche(niche, e):
     """Title, category and genre decide; a venue counts only where it's all about the niche
@@ -570,6 +671,30 @@ def matches_niche(niche, e):
         return cat in ("outdoors", "fitness") or bool(_FITNESS_RE.search(title))
     if niche == "latin":
         return cat in ("music", "clubbing", "dance") and bool(_LATIN_RE.search(f"{title} {venue}"))
+    if niche == "art":
+        if kids or cat in ("music", "clubbing", "comedy", "film", "theater", "stage", "dance", "sports", "services", "tech"):
+            return False
+        if _NOT_ART_RE.search(title) or _CRAFTS_RE.search(title) or _KARAOKE_RE.search(title):
+            return False
+        if _ART_RE.search(title):
+            return True
+        return cat in ("art", "arts") and any(v in venue for v in _ART_VENUES)
+    if niche == "food":
+        if kids or cat in ("music", "clubbing", "comedy", "theater", "stage", "dance", "sports", "tech", "film"):
+            return False
+        if _NOT_FOOD_RE.search(title) or markets_hub.is_market(e):
+            return False
+        return bool(_FOOD_RE.search(title))
+    if niche == "trivia":
+        return not kids and bool(_TRIVIA_RE.search(title)) and not re.search(r"(?i)\b(?:kids?|teens?|family|ages?\s*\d)\b", title)
+    if niche == "talks":
+        if kids or cat in ("music", "clubbing", "comedy", "theater", "stage", "dance", "sports", "film", "tech", "gaming"):
+            return False
+        if _NOT_TALKS_RE.search(title) or _SEMINAR_TITLE_RE.search(title):
+            return False
+        if any(b in venue for b in _BOOKSTORES):  # bookstore author events are /books/'s
+            return False
+        return cat == "talks" or bool(_TALKS_RE.search(title))
     return False
 
 
@@ -604,13 +729,15 @@ def hub_events(hub, dated, limit=None):
             continue
         if cat == "family" and hub.get("bucket") != "Kids & Family" and not is_markets:
             continue
-        if is_markets:
+        if hub.get("window_days") and d and d > today + timedelta(days=hub["window_days"]):
+            continue
+        if hub.get("holiday"):
+            if not (holiday_hub.is_holiday_event(e) and holiday_hub.in_season(e, today)):
+                continue
+            e = markets_hub._enrich_market_event(e)
+        elif is_markets:
             if not (markets_hub.is_market(e) or markets_hub.is_vendor_festival(e)):
                 continue
-            if hub.get("holiday_only") and markets_hub.market_type(e) != "holiday":
-                blob = f"{e.get('name') or ''} {e.get('description') or ''}"
-                if not markets_hub._MARKET_TYPES[1][2].search(blob):
-                    continue
             e = markets_hub._enrich_market_event(e)
         elif hub.get("niche"):
             if not ((is_film and e.get("film_only")) or matches_niche(hub["niche"], e)):
@@ -732,7 +859,6 @@ def site_footer_links(prefix="../"):
 
 _CORE_NAV_SLUGS = (
     ("markets-festivals-nyc", "Markets & Festivals"),
-    ("christmas-markets-nyc", "Christmas Markets"),
     ("kids-family-events-nyc", "Kids & Family"),
     ("summer-camps", "Summer Camps"),
     ("edm", "DJ & EDM"),
@@ -991,7 +1117,8 @@ def render_hub_page(slug, dated, site_url=None, max_events=120, info_out=None):
         extra_head, extra_css, foot_js = film_hub.FILM_FONTS, film_hub.FILM_CSS, film_hub.FILM_JS
         body_tag = '<body class="film-hub">'
     elif hub.get("style") == "markets":
-        hero, filters, body = markets_hub.render_body(events, city_of, _is_event_free, hub["query"], hub["title"], hub["subtitle"], CITY_LABELS)
+        hero, filters, body = markets_hub.render_body(events, city_of, _is_event_free, hub["query"], hub["title"], hub["subtitle"], CITY_LABELS,
+                                                      holiday=bool(hub.get("holiday")))
         extra_css, foot_js = markets_hub._MARKETS_CSS, markets_hub._HUB_MARKET_JS
         body_tag = '<body class="markets-hub">'
     if hub.get("style"):
@@ -1010,13 +1137,6 @@ def render_hub_page(slug, dated, site_url=None, max_events=120, info_out=None):
       <div class="hub-guide-card-info">
         <strong>Markets &amp; Festivals</strong>
         <p>Greenmarkets, craft fairs, vintage fleas &amp; street fairs</p>
-      </div>
-    </a>
-    <a href="../christmas-markets-nyc/" class="hub-guide-card{' active' if slug == 'christmas-markets-nyc' else ''}">
-      <span class="hub-guide-card-icon">🎄</span>
-      <div class="hub-guide-card-info">
-        <strong>Christmas Markets</strong>
-        <p>Bryant Park, Union Square, Grand Central &amp; borough holiday bazaars</p>
       </div>
     </a>
     <a href="../kids-family-events-nyc/" class="hub-guide-card{' active' if slug == 'kids-family-events-nyc' else ''}">
@@ -1181,16 +1301,21 @@ def build_llms_txt(total_events, n_sources, site_url=None, exclude=()):
 
 
 # Old hub URLs that moved; each gets a stub page that forwards to the new one.
-HUB_REDIRECTS = {"dj-techno-nights-nyc": "edm", "comedy-nyc": "comedy"}
+# old slug -> new slug, optionally with a #fragment the page opens at (used when the old URL had none)
+HUB_REDIRECTS = {"dj-techno-nights-nyc": "edm", "comedy-nyc": "comedy",
+                 # Christmas markets are the "Holiday & Winter" kind on the markets page now
+                 "christmas-markets-nyc": "markets-festivals-nyc#type=holiday"}
 
 
 def render_redirect_page(new_slug, site_url=None):
+    new_slug, _, frag = new_slug.partition("#")
+    frag_js = f' || "#{frag}"' if frag else ""
     url = page_url(f"{new_slug}/", site_url or get_site_url())
     return (f'<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">'
             f'<title>Moved</title><link rel="canonical" href="{escape(url)}">'
             f'<meta name="robots" content="noindex">'
-            f'<meta http-equiv="refresh" content="0; url=../{new_slug}/">'
-            f'<script>location.replace("../{new_slug}/" + location.search + location.hash)</script>'
+            f'<script>location.replace("../{new_slug}/" + location.search + (location.hash{frag_js}))</script>'
+            f'<meta http-equiv="refresh" content="0; url=../{new_slug}/{"#" + frag if frag else ""}">'
             f'</head><body><a href="../{new_slug}/">This page moved here.</a></body></html>\n')
 
 

@@ -128,6 +128,17 @@ class DonycLinkMustBeAboutTheEvent(unittest.TestCase):
             self.assertEqual(e["url"], url)
 
 
+    def test_jazz_org_ticket_links_go_to_ticketing_host(self):
+        # doNYC's jazz.org/<id>/<id> links 404; ticketing.jazz.org serves the same path.
+        e = {"name": "Future of Jazz Orchestra"}
+        S._apply_donyc_detail(e, {"url": "https://jazz.org/21753/21754"})
+        self.assertEqual(e["url"], "https://ticketing.jazz.org/21753/21754")
+        self.assertEqual(e["ticket_url"], e["url"])
+        self.assertEqual(S._fix_ticket_link("https://www.jazz.org/21998/"), "https://ticketing.jazz.org/21998/")
+        for keep in ("https://jazz.org/dizzys/", "https://ticketing.jazz.org/21900/21903",
+                     "https://www.ticketmaster.com/event/Z7r9jZ1A708PI", None):
+            self.assertEqual(S._fix_ticket_link(keep), keep)
+
 class KillsBoroLinksItsCalendar(unittest.TestCase):
     def test_lofi_jazz_links_events_page(self):
         entries = [x for x in S.MANUAL_RECURRING_EVENTS if x[0] == "Kills Boro Brewing Company"]

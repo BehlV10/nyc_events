@@ -188,19 +188,21 @@ class MarketsPage(unittest.TestCase):
 
 
 class ChristmasMarketsPage(unittest.TestCase):
-    def test_christmas_markets_subpage_filters_to_holiday_markets(self):
+    def test_christmas_markets_url_redirects_to_holiday_kind_on_markets_page(self):
+        self.assertNotIn("christmas-markets-nyc", seo.HUBS)
+        page = seo.render_redirect_page(seo.HUB_REDIRECTS["christmas-markets-nyc"], "https://example.com")
+        self.assertIn('location.replace("../markets-festivals-nyc/" + location.search + (location.hash || "#type=holiday"))', page)
+        self.assertIn('href="https://example.com/markets-festivals-nyc/"', page)
+
+    def test_markets_page_tags_christmas_markets_as_holiday(self):
         events = [
             _ev("Union Square Holiday Market", 2, venue="Union Square Park"),
             _ev("Bank of America Winter Village at Bryant Park", 2, venue="Bryant Park"),
             _ev("Union Square Greenmarket", 2, venue="Union Square Park"),
-            _ev("Smorgasburg Williamsburg", 3, venue="Smorgasburg Williamsburg"),
         ]
-        html = seo.render_hub_page("christmas-markets-nyc", events, site_url="https://example.com")
-        self.assertIn("Christmas &amp; Holiday Markets in NYC", html)
-        self.assertIn("Union Square Holiday Market", html)
-        self.assertIn("Bank of America Winter Village at Bryant Park", html)
-        self.assertNotIn("Union Square Greenmarket", html)
-        self.assertNotIn("Smorgasburg Williamsburg", html)
+        html = seo.render_hub_page("markets-festivals-nyc", events, site_url="https://example.com")
+        self.assertIn('data-mtype="holiday"', html)
+        self.assertIn("Union Square Greenmarket", html)
 
     def test_skint_venue_is_mapped_to_specific_spot_with_google_maps_link(self):
         events = [
@@ -208,7 +210,7 @@ class ChristmasMarketsPage(unittest.TestCase):
             _ev("Swedish Christmas Fair (Julmarknad)", 3, venue="The Skint"),
             _ev("Trance, Bro! Winter Festival (21+)", 2, venue="NYC / The Skint", category="community"),
         ]
-        html = seo.render_hub_page("christmas-markets-nyc", events, site_url="https://example.com")
+        html = seo.render_hub_page("markets-festivals-nyc", events, site_url="https://example.com")
         self.assertNotIn("The Skint", html)
         self.assertNotIn("Trance, Bro!", html)
         self.assertIn("Norwegian Seamen&#x27;s Church", html)

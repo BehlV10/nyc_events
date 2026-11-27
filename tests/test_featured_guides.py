@@ -24,7 +24,7 @@ class FeaturedGuidesTests(unittest.TestCase):
         pages = set(seo.HUBS) | set(roundup_guide.GUIDES) | {"nyc-event-highlights"}
         for _icon, _label, _color, links in T.FEATURED_GUIDES:
             for href, _text in links:
-                self.assertIn(href.rstrip("/"), pages, href)
+                self.assertIn(href.split("#")[0].rstrip("/"), pages, href)
 
 
 if __name__ == "__main__":
