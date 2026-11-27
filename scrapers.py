@@ -5180,7 +5180,7 @@ def scrape_nyc_ballet(url, ua):
             "url": tix,
             "venue": "David H. Koch Theater (Lincoln Center)",
             "address": "20 Lincoln Center Plaza, New York, NY 10023",
-            "category": "dance",
+            "category": "theater",
             "price": None,
         })
     return events
