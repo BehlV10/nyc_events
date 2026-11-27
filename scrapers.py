@@ -1410,6 +1410,30 @@ def _js_unquote(s):
         return s
 
 
+def _extract_image_url(val):
+    """Return a clean http(s) image URL from a string, JSON-LD list, or dict."""
+    if not val:
+        return None
+    if isinstance(val, str):
+        u = val.strip()
+        return u if u.startswith(("http://", "https://")) else None
+    if isinstance(val, list):
+        for item in val:
+            u = _extract_image_url(item)
+            if u:
+                return u
+        return None
+    if isinstance(val, dict):
+        for k in ("url", "contentUrl", "src", "landscape", "square", "portrait"):
+            u = _extract_image_url(val.get(k))
+            if u:
+                return u
+        orig = val.get("original")
+        if isinstance(orig, dict):
+            return _extract_image_url(orig.get("url"))
+    return None
+
+
 def _parse_donyc_svelte(page, now):
     """DoNYC's 2026 SvelteKit pages embed their event list as a JS object literal
     (id, title, permalink, tz_adjusted_begin_time, category, genres, venue{title, district})."""
@@ -1459,6 +1483,9 @@ def _parse_donyc_svelte(page, now):
         borough = _donyc_pin_borough(venue_name, _donyc_area_borough(_js_unquote(area) if area else ""))
         if borough:
             ev["borough"] = borough
+        img_m = re.search(r'(?:image|poster|thumbnail|photo_url):"(https?://[^"]+)"', body)
+        if img_m:
+            ev["image"] = _js_unquote(img_m.group(1))
         events.append(ev)
     return events
 
@@ -3182,6 +3209,7 @@ def scrape_flophouse(url, ua):
                 show_info = show_item.get("show") or {}
                 title = (show_info.get("title") or "Flop House Comedy").replace("^", "'")
                 desc = show_info.get("description") or ""
+                show_img = _extract_image_url(show_info.get("squareImageUrl") or show_info.get("imageUrl") or show_info.get("image"))
                 for ev in show_item.get("events") or []:
                     start_ms = ev.get("startTime")
                     if not start_ms:
@@ -3200,6 +3228,8 @@ def scrape_flophouse(url, ua):
                             "price": "$15 - $20",
                             "category": "comedy",
                         }
+                        if show_img:
+                            ev_obj["image"] = show_img
                         if _is_within_horizon(ev_obj):
                             events.append(ev_obj)
         except Exception:
@@ -3686,7 +3716,7 @@ def scrape_bell_house(url, ua):
                     if key in seen:
                         continue
                     seen.add(key)
-                    events.append({
+                    ev_dict = {
                         "name": name,
                         "date": dt.isoformat(),
                         "url": event_url,
@@ -3695,7 +3725,11 @@ def scrape_bell_house(url, ua):
                         "lng": -73.9897,
                         "price": None,
                         "category": guess_category(name, "comedy", venue="The Bell House"),
-                    })
+                    }
+                    img_url = _extract_image_url(data.get("image"))
+                    if img_url:
+                        ev_dict["image"] = img_url
+                    events.append(ev_dict)
             except Exception:
                 continue
     except Exception:
@@ -3732,7 +3766,7 @@ def scrape_tiny_cupboard(url, ua):
                         if key in seen:
                             continue
                         seen.add(key)
-                        events.append({
+                        ev_dict = {
                             "name": name,
                             "date": dt.isoformat(),
                             "url": event_url,
@@ -3741,7 +3775,11 @@ def scrape_tiny_cupboard(url, ua):
                             "lng": -73.9098,
                             "price": None,
                             "category": "comedy",
-                        })
+                        }
+                        img_url = _extract_image_url(it.get("image"))
+                        if img_url:
+                            ev_dict["image"] = img_url
+                        events.append(ev_dict)
             except Exception:
                 continue
     except Exception:
@@ -4065,6 +4103,9 @@ def _dice_entry(ev, default_cat, fallback_url):
     }
     if vobj.get("address"):
         entry["address"] = vobj["address"]
+    img_url = _extract_image_url(ev.get("images") or ev.get("image"))
+    if img_url:
+        entry["image"] = img_url
     return entry
 
 
@@ -5394,6 +5435,9 @@ def scrape_eventbrite_jsonld(url, ua):
                         ev_dict["address"] = addr_str
                     if neigh_str:
                         ev_dict["neighborhood"] = neigh_str
+                    img_url = _extract_image_url(item.get("image"))
+                    if img_url:
+                        ev_dict["image"] = img_url
                     events.append(ev_dict)
         except Exception:
             continue
@@ -5553,6 +5597,9 @@ def scrape_eventbrite_organizer(url, ua, max_pages=4):
             }
             if address:
                 e["address"] = address
+            img_url = _extract_image_url(ev.get("logo") or ev.get("image"))
+            if img_url:
+                e["image"] = img_url
             _apply_sold_out(e, _eb_availability(ev))
             events.append(e)
         pag = data.get("pagination") or {}
@@ -8922,7 +8969,7 @@ def scrape_qed_astoria(url, ua):
             if desc_html:
                 desc = BeautifulSoup(desc_html, "html.parser").get_text(" ", strip=True)[:240]
 
-            events.append({
+            ev_dict = {
                 "name": title,
                 "date": dt.astimezone(timezone.utc).isoformat(),
                 "url": ev_url,
@@ -8934,7 +8981,11 @@ def scrape_qed_astoria(url, ua):
                 "lng": -73.9118,
                 "address": "27-16 23rd Ave, Queens, NY",
                 "neighborhood": "Astoria",
-            })
+            }
+            img_url = _extract_image_url(item.get("image") or src_data.get("image") or src_data.get("featured_image"))
+            if img_url:
+                ev_dict["image"] = img_url
+            events.append(ev_dict)
     except Exception as e:
         print(f"Error scraping Q.E.D. Astoria: {e}")
     return events
@@ -9387,6 +9438,9 @@ def _jsonld_event_to_entry(ev, base_url=None):
     desc = ev.get("description")
     if isinstance(desc, str) and desc.strip():
         entry["description"] = clean_description(html.unescape(desc[:600]))
+    img_url = _extract_image_url(ev.get("image"))
+    if img_url:
+        entry["image"] = img_url
     return entry
 
 

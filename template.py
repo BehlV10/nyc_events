@@ -2509,6 +2509,9 @@ def _merge_duplicates(events, word_freq=None):
                     match["category"] = "theater"
             if not match.get("description") and e.get("description"):
                 match["description"] = e["description"]
+
+            if not match.get("image") and e.get("image"):
+                match["image"] = e["image"]
             if not match.get("genre") and e.get("genre"):
                 match["genre"] = e["genre"]
         else:

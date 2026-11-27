@@ -131,11 +131,12 @@ body.comedy-hub main {{ max-width: none; padding: 0 0 56px; }}
 }}
 .ch-feat:hover {{ transform: translateY(-2px); border-color: rgba(245,158,11,0.55); }}
 .ch-feat-media {{
-  position: relative; width: 100%; aspect-ratio: 16 / 10;
+  position: relative; width: 100%; aspect-ratio: 16 / 10; text-decoration: none; color: inherit;
   background: radial-gradient(circle at 50% 25%, rgba(231,44,33,0.42), rgba(245,158,11,0.16) 45%, #16131a 100%);
   display: flex; align-items: center; justify-content: center; overflow: hidden;
 }}
-.ch-feat-media img {{ width: 100%; height: 100%; object-fit: cover; display: block; }}
+.ch-feat-media img {{ width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .2s ease; }}
+a.ch-feat-media:hover img {{ transform: scale(1.03); }}
 .ch-feat-mic {{ font-size: 36px; opacity: .78; filter: drop-shadow(0 4px 12px rgba(0,0,0,0.6)); }}
 .ch-feat-top {{
   position: absolute; top: 8px; left: 8px; right: 8px;
@@ -155,6 +156,8 @@ body.comedy-hub main {{ max-width: none; padding: 0 0 56px; }}
   font-weight: 700; font-size: 15px; line-height: 1.25; color: #fff;
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 38px;
 }}
+.ch-feat-title a {{ color: inherit; text-decoration: none; }}
+.ch-feat-title a:hover {{ color: #fbbf24; }}
 .ch-feat-venue {{ font-size: 12.5px; color: rgba(255,255,255,0.7); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }}
 .ch-feat-times {{ margin-top: auto; padding-top: 6px; display: flex; flex-direction: column; gap: 4px; }}
 .ch-feat-time {{ font-size: 12.5px; font-weight: 700; color: #F59E0B; text-decoration: none; }}
@@ -231,6 +234,9 @@ body.comedy-hub main {{ max-width: none; padding: 0 0 56px; }}
 }}
 .ch-card:hover {{ border-color: rgba(231,44,33,0.45); }}
 .ch-card-top {{ display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; }}
+.ch-card-lead {{ display: flex; align-items: flex-start; gap: 12px; min-width: 0; flex: 1; }}
+.ch-thumb {{ flex: 0 0 88px; width: 88px; height: 64px; border-radius: 8px; overflow: hidden; background: var(--c-surface-2); border: 1px solid var(--c-border); display: block; }}
+.ch-thumb img {{ width: 100%; height: 100%; object-fit: cover; display: block; }}
 .ch-card-main {{ min-width: 0; flex: 1; }}
 .ch-card-title {{ font-size: 16px; font-weight: 700; line-height: 1.25; margin: 0 0 4px; }}
 .ch-card-title a {{ color: var(--c-fg); text-decoration: none; }}
@@ -286,6 +292,7 @@ body.comedy-hub main {{ max-width: none; padding: 0 0 56px; }}
   .ch-sidebar {{ display: none; position: static; max-height: none; }}
   .ch-sidebar.open {{ display: flex; }}
   .ch-card-top {{ flex-direction: column; }}
+  .ch-thumb {{ flex: 0 0 64px; width: 64px; height: 64px; }}
   .ch-card-actions {{ width: 100%; }}
   .ch-cta {{ flex: 1; }}
 }}
@@ -380,10 +387,23 @@ def _build_featured_cards(rows):
     cards = []
     for k in order:
         c = grouped[k]
+        first_url = next((u for _, u in c["times"] if u), "")
         badge = f'<span class="ch-pick-pill">{escape(c["tag"])}</span>' if c["tag"] else ""
-        media = (
-            f'<img src="{escape(c["image"])}" alt="" loading="lazy">'
+        media_inner = (
+            f'<img src="{escape(c["image"])}" alt="{escape(c["title"])}" loading="lazy" '
+            f'onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{{className:\'ch-feat-mic\',textContent:\'🎤\'}}))">'
             if c["image"] else '<span class="ch-feat-mic" aria-hidden="true">🎤</span>'
+        )
+        media_box = (
+            f'<a class="ch-feat-media" href="{escape(first_url)}" target="_blank" rel="noopener">'
+            f'{media_inner}<div class="ch-feat-top"><span class="ch-date-pill">{escape(c["date_lbl"])}</span>{badge}</div></a>'
+            if first_url else
+            f'<div class="ch-feat-media">{media_inner}'
+            f'<div class="ch-feat-top"><span class="ch-date-pill">{escape(c["date_lbl"])}</span>{badge}</div></div>'
+        )
+        title_html = (
+            f'<a href="{escape(first_url)}" target="_blank" rel="noopener">{escape(c["title"])}</a>'
+            if first_url else escape(c["title"])
         )
         t_links = "".join(
             f'<a class="ch-feat-time" href="{escape(u)}" target="_blank" rel="noopener">{escape(tl)} →</a>'
@@ -392,8 +412,8 @@ def _build_featured_cards(rows):
         )
         cards.append(
             '<article class="ch-feat">'
-            f'<div class="ch-feat-media">{media}<div class="ch-feat-top"><span class="ch-date-pill">{escape(c["date_lbl"])}</span>{badge}</div></div>'
-            f'<div class="ch-feat-body"><div class="ch-feat-title">{escape(c["title"])}</div>'
+            f'{media_box}'
+            f'<div class="ch-feat-body"><div class="ch-feat-title">{title_html}</div>'
             f'<div class="ch-feat-venue">{escape(c["venue"])}</div>'
             f'<div class="ch-feat-times">{t_links}</div></div>'
             '</article>'
@@ -696,17 +716,21 @@ COMEDY_JS = f"""<script>
     var titleHtml = s.url
       ? '<a href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(s.title) + '</a>'
       : esc(s.title);
+    var thumbHtml = s.image ? (s.url
+      ? '<a class="ch-thumb" href="' + esc(s.url) + '" target="_blank" rel="noopener"><img src="' + esc(s.image) + '" alt="" loading="lazy" onerror="this.parentNode.remove()"></a>'
+      : '<span class="ch-thumb"><img src="' + esc(s.image) + '" alt="" loading="lazy" onerror="this.parentNode.remove()"></span>') : '';
     var descHtml = s.desc ? '<p class="ch-desc">' + esc(s.desc) + '</p>' : '';
     return (
       '<article class="ch-card">' +
       '<div class="ch-card-top">' +
+      '<div class="ch-card-lead">' + thumbHtml +
       '<div class="ch-card-main">' +
       '<h3 class="ch-card-title">' + titleHtml + '</h3>' +
       '<p class="ch-card-meta"><span class="ch-card-time">' + esc(s.time_lbl) + '</span> · ' +
       '<button type="button" class="ch-venue-btn" data-filter-venue="' + esc(s.venue) + '">' + esc(s.venue) + '</button>' +
       (s.area ? ' · ' + esc(s.area) : '') +
       (s.vpage ? ' · <a class="ch-venue-page" href="' + esc(s.vpage) + '">Venue info</a>' : '') + '</p>' +
-      '</div>' +
+      '</div></div>' +
       '<div class="ch-card-actions">' + cta +
       '<button type="button" class="ch-share" title="Share show" aria-label="Share show" data-url="' + esc(s.url) + '" data-title="' + esc(s.title) + '">⤴</button>' +
       '</div></div>' +
