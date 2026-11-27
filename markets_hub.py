@@ -401,7 +401,7 @@ def _place_label(city, e, city_labels, geo=None):
     return city_label
 
 
-def _render_market_card(e, day_attr, city_of=None, is_free=None, city_labels=None, today=None):
+def _render_market_card(e, day_attr, city_of=None, is_free=None, city_labels=None, today=None, kind_of=None, label_of=None):
     from venues_geo import resolve_event_geo
 
     e = _enrich_market_event(e)
@@ -423,7 +423,7 @@ def _render_market_card(e, day_attr, city_of=None, is_free=None, city_labels=Non
     place = escape(raw_place)
     gmaps_query = e.get("_gmaps_query") or f"{raw_venue}, {raw_place}, NY"
     gmaps_url = escape(f"https://www.google.com/maps/search/?api=1&query={quote_plus(gmaps_query)}")
-    kind = market_type(e)
+    kind = (kind_of or market_type)(e)
     price_txt = str(e.get("price") or "").strip()
     if re.fullmatch(r"\d+(?:\.\d+)?", price_txt):
         price_txt = "$" + price_txt
@@ -431,7 +431,7 @@ def _render_market_card(e, day_attr, city_of=None, is_free=None, city_labels=Non
         price_badge = '<span class="badge badge-free">Free</span>'
     else:
         price_badge = f'<span class="badge badge-price">{escape(price_txt)}</span>' if price_txt else ""
-    kind_label = _market_kind_label(kind)
+    kind_label = (label_of or _market_kind_label)(kind)
     kind_badge = f'<span class="mk-kind mk-k-{kind}">{escape(kind_label)}</span>' if kind_label else ""
 
     lat = str(geo["lat"]) if geo and "lat" in geo else (str(e.get("lat")) if e.get("lat") else "")
@@ -461,6 +461,8 @@ def _render_market_card(e, day_attr, city_of=None, is_free=None, city_labels=Non
     if e.get("description"):
         d_txt = re.sub(r"\s+", " ", str(e["description"])).strip()
         desc_html = f'<p class="hub-desc">{escape(d_txt[:160] + ("…" if len(d_txt) > 160 else ""))}</p>'
+    if e.get("_also"):
+        desc_html += f'<p class="hub-desc mk-also">{escape(e["_also"])}</p>'
     return f"""<article class="hub-card mk-card mk-k-{kind}" data-city="{escape(city)}" data-day="{day_attr}" data-mtype="{kind}" data-lat="{lat}" data-lng="{lng}" data-title="{title}" data-venue="{venue}" data-gmaps="{gmaps_url}" data-url="{url}" data-when="{escape(raw_when)}">
   <div class="mk-time-col">
     <div class="mk-when">{time_html}</div>
@@ -501,7 +503,8 @@ _HUB_CITY_CHIPS = (
 )
 
 
-def _render_market_sections(daily, dated, card_limit, city_of=None, is_free=None, city_labels=None, today=None):
+def _render_market_sections(daily, dated, card_limit, city_of=None, is_free=None, city_labels=None, today=None,
+                            kind_of=None, label_of=None, daily_head="✨ Open every day"):
     """HTML for the "Open every day" strip, then each day, split by borough."""
     from venues_geo import resolve_event_geo
 
@@ -519,7 +522,7 @@ def _render_market_sections(daily, dated, card_limit, city_of=None, is_free=None
     out = []
     if daily:
         out.append('<section class="mk-daily" data-day="daily">')
-        out.append(f'<h2 class="hub-day mk-daily-head" id="daily" data-day="daily">✨ Open every day <span class="mk-count">{len(daily)}</span></h2>')
+        out.append(f'<h2 class="hub-day mk-daily-head" id="daily" data-day="daily">{daily_head} <span class="mk-count">{len(daily)}</span></h2>')
         by_daily_city = {}
         for e in daily:
             by_daily_city.setdefault(_ev_city(e), []).append(e)
@@ -532,7 +535,7 @@ def _render_market_sections(daily, dated, card_limit, city_of=None, is_free=None
                 f'<div class="mk-city" data-city="{city}" data-day="daily">'
                 f'<h3 class="mk-city-head"><span class="mk-city-pill mk-c-{city}">{escape(pill_label)}</span></h3>'
                 '<div class="mk-grid">' + "".join(
-                    _render_market_card(e, "daily", city_of, is_free, city_labels, today) for e in cevs
+                    _render_market_card(e, "daily", city_of, is_free, city_labels, today, kind_of, label_of) for e in cevs
                 ) + "</div></div>"
             )
         out.append('<div class="mk-day-dist-grid mk-grid" hidden></div>')
@@ -560,7 +563,7 @@ def _render_market_sections(daily, dated, card_limit, city_of=None, is_free=None
                 f'<div class="mk-city" data-city="{city}" data-day="{day_iso}">'
                 f'<h3 class="mk-city-head"><span class="mk-city-pill mk-c-{city}">{escape(pill_label)}</span></h3>'
                 '<div class="mk-grid">' + "".join(
-                    _render_market_card(e, day_iso, city_of, is_free, city_labels, today) for e in cevs
+                    _render_market_card(e, day_iso, city_of, is_free, city_labels, today, kind_of, label_of) for e in cevs
                 ) + "</div></div>"
             )
         out.append('<div class="mk-day-dist-grid mk-grid" hidden></div>')
@@ -1194,20 +1197,33 @@ _HUB_MARKET_JS = """<script>
 </script>"""
 
 
-def render_body(events, city_of, is_free, query, title, subtitle, city_labels, today=None):
-    """Return (hero_html, filters_html, body_html) for a markets-style hub."""
+def render_body(events, city_of, is_free, query, title, subtitle, city_labels, today=None, holiday=False):
+    """Return (hero_html, filters_html, body_html) for a markets-style hub. holiday=True is /holiday/:
+    the same layout with holiday_hub's kinds (lights, shows, Santa, NYE...) instead of market kinds."""
     from venues_geo import resolve_event_geo
 
     today = today or datetime.now(EASTERN).date()
     mk_daily, mk_dated = _markets_split(events)
-    cards_html = _render_market_sections(mk_daily, mk_dated, CARD_LIMIT, city_of, is_free, city_labels, today=today)
+    if holiday:  # a nightly Christmas Carol is one card with its other dates, not 20
+        import holiday_hub
+        mk_dated = holiday_hub.collapse_runs(mk_dated, _series_key)
+    kind_of = label_of = None
+    if holiday:
+        import holiday_hub
+        kind_of = lambda e: holiday_hub.holiday_kind(e, lambda x: is_market(x) or is_vendor_festival(x))
+        label_of = holiday_hub.holiday_kind_label
+    cards_html = _render_market_sections(mk_daily, mk_dated, holiday_hub.CARD_LIMIT if holiday else CARD_LIMIT,
+                                         city_of, is_free, city_labels, today=today, kind_of=kind_of, label_of=label_of,
+                                         daily_head="✨ On all season" if holiday else "✨ Open every day")
     joined = "".join(cards_html)
 
     present = {c for c, _ in _HUB_CITY_CHIPS if c != "all" and f'data-city="{c}"' in joined}
-    kinds = [(k, lbl) for k, lbl, _rx in _MARKET_TYPES] + [_FESTIVAL_TYPE, _MARKET_OTHER]
+    kinds = (list(holiday_hub.HOLIDAY_KINDS) if holiday
+             else [(k, lbl) for k, lbl, _rx in _MARKET_TYPES] + [_FESTIVAL_TYPE, _MARKET_OTHER])
     counts = {k: joined.count(f'data-mtype="{k}"') for k, _ in kinds}
+    all_icon = "🎄" if holiday else "🛍️"
     kind_options = (
-        '<option class="hub-city-chip hub-type-chip active" data-mtype="all" value="all">🛍️ All Types</option>'
+        f'<option class="hub-city-chip hub-type-chip active" data-mtype="all" value="all">{all_icon} All Types</option>'
         + "".join(
             f'<option class="hub-city-chip hub-type-chip" data-mtype="{k}" value="{k}">{lbl} ({counts[k]})</option>'
             for k, lbl in kinds if counts[k]
@@ -1223,7 +1239,7 @@ def render_body(events, city_of, is_free, query, title, subtitle, city_labels, t
 
     filters_html = ""
     if cards_html:
-        filters_html = f"""<div class="mk-controls-bar" role="group" aria-label="Filter markets and festivals">
+        filters_html = (f"<style>{holiday_hub.HOLIDAY_CSS}</style>" if holiday else "") + f"""<div class="mk-controls-bar" role="group" aria-label="Filter markets and festivals">
   <div class="mk-filters-row">
     <select id="mk-kind-select" class="mk-select" aria-label="Filter by kind of market or festival">
       {kind_options}
@@ -1270,13 +1286,14 @@ def render_body(events, city_of, is_free, query, title, subtitle, city_labels, t
         for e in mk_daily + mk_dated
     }
 
+    hero_art = _MARKETS_HERO_ART.replace("MARKETS &amp; FESTIVALS", "HOLIDAY SEASON") if holiday else _MARKETS_HERO_ART
     hero_html = f"""<div class="hero">
-    {_MARKETS_HERO_ART}
+    {hero_art}
     <div class="mk-hero-copy">
       <h1>{escape(title)}<small>Manhattan · Brooklyn · Queens · The Bronx · Staten Island</small></h1>
       <p>{escape(subtitle)}</p>
       <div class="mk-hero-bar">
-        <div class="mk-stats"><span class="mk-stat">🛍️ {this_week} this week</span>{f'<span class="mk-stat">☀️ {open_today} open today</span>' if open_today else ''}<span class="mk-stat">📍 {len(places)} neighborhoods &amp; boroughs</span></div>
+        <div class="mk-stats"><span class="mk-stat">{all_icon} {this_week} this week</span>{f'<span class="mk-stat">☀️ {open_today} open today</span>' if open_today else ''}<span class="mk-stat">📍 {len(places)} neighborhoods &amp; boroughs</span></div>
         <a href="../{query}" class="cta-btn">Full calendar →</a>
       </div>
     </div>
