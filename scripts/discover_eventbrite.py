@@ -95,6 +95,21 @@ def _server_data(html):
         return {}
 
 
+def page_results(server_data):
+    """The events a search page lists. Keyword and format pages (/d/ny--new-york/nightlife--events/)
+    keep them in search_data; category pages (/d/ny--new-york/music--events/) redirect to a browse page
+    (/b/ny--new-york/music/, 8 a page) that keeps them in event_data.category_search."""
+    for path in (("search_data", "events"), ("event_data", "category_search", "events"),
+                 ("event_data", "active_search", "events")):
+        node = server_data
+        for key in path:
+            node = node.get(key) if isinstance(node, dict) else None
+        results = (node or {}).get("results") if isinstance(node, dict) else None
+        if results:
+            return results
+    return []
+
+
 def crawl(urls, gap, out_path):
     """Yield one row per event listed on each search page; rows are also appended to out_path."""
     strikes = 0
@@ -115,7 +130,7 @@ def crawl(urls, gap, out_path):
                 time.sleep(600)
                 continue
             strikes = 0
-            results = (((_server_data(r.text).get("search_data") or {}).get("events") or {}).get("results")) or []
+            results = page_results(_server_data(r.text))
             for e in results:
                 pv = e.get("primary_venue") or {}
                 addr = pv.get("address") or {}
