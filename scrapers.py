@@ -1576,10 +1576,21 @@ def _slug_contradicts_title(url, name):
     return not words & title
 
 
+# doNYC lists Jazz at Lincoln Center (Dizzy's, Rose Theater, Appel Room) tickets as
+# jazz.org/<production>/<performance>, which 404s; the same path works on ticketing.jazz.org.
+_JAZZ_ORG_TICKET_RE = re.compile(r"^https?://(?:www\.)?jazz\.org/(\d+(?:/\d+)?/?(?:[?#].*)?)$")
+
+
+def _fix_ticket_link(url):
+    """A ticket link with a known dead pattern rewritten to the page that works."""
+    m = _JAZZ_ORG_TICKET_RE.match(url or "")
+    return f"https://ticketing.jazz.org/{m.group(1)}" if m else url
+
+
 def _apply_donyc_detail(e, detail):
     if (detail.get("url") and "donyc.com" not in detail["url"]
             and not _slug_contradicts_title(detail["url"], e.get("name"))):
-        e["url"] = e["ticket_url"] = detail["url"]
+        e["url"] = e["ticket_url"] = _fix_ticket_link(detail["url"])
     if not e.get("price"):
         m = _DONYC_PRICE_RE.search(detail.get("info") or "")
         e["price"] = "Free" if detail.get("free") else (m.group(0).replace(" ", "") if m else None)
