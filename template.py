@@ -1179,6 +1179,7 @@ def _normalize_title_head(title, venue=None):
                 break
 
     # 2. Strip leading generic words and prefixes
+    t = re.sub(r"^(?:george balanchine(?:'s|’s)?|new york city ballet(?:'s|’s)?)\s*(?:[-–—:]\s*)?", "", t, flags=re.I)
     t = re.sub(r"^(?:an evening with|an evening of|a night with|in conversation with)\s+", "", t, flags=re.I)
     t = re.sub(r"^(?:no cover\s+(?:drag\s+)?|free\s+)", "", t, flags=re.I)
     t = re.sub(r"^(?:live|traditional|weekly|annual)\s+", "", t, flags=re.I)
@@ -1961,6 +1962,8 @@ def _distinct_venues(v1_low, v2_low, e1, e2):
     "Brooklyn Comedy Collective") share a pin, so they still merge."""
     w1, w2 = _plain_venue_words(v1_low), _plain_venue_words(v2_low)
     if not w1 or not w2 or (w1 & w2):
+        return False
+    if ("chocolate" in v1_low and "70 scott" in v2_low) or ("chocolate" in v2_low and "70 scott" in v1_low):
         return False
     sq = lambda t: re.sub(r"[^a-z0-9]", "", re.sub(r"\(.*?\)", "", t))
     s1, s2 = sq(v1_low), sq(v2_low)
@@ -2811,7 +2814,12 @@ def group_by_date(results, include_film_only=False):
             n_low = (e.get("name") or "").lower()
             if _ONLINE_TITLE_RE.search(n_low) and not re.search(r"in[- ]person|hybrid|\birl\b", n_low):
                 continue
+            if re.search(r"\bmerch(?:andise)?\s+(?:bundle|pre-?order)\b", n_low):
+                continue
             entry = _normalize_sold_out_price({"venue_url": r.get("url", ""), **e, "_source_venue": r.get("venue", "")})
+            if (entry.get("category") or "") in ("dance", "community") and re.search(
+                    r"\b(?:nutcracker|new york city ballet|american ballet theatre|swan lake|once upon a ballet)\b", n_low):
+                entry["category"] = "theater"
             entry["url"] = sanitize_event_url(fix_doubled_url(entry.get("url")), fallback=r.get("url") or None)
             entry["venue"] = e.get("venue") or r.get("venue", "")
             if (entry.get("venue") or "").strip().lower() == "dance/nyc community calendar":
