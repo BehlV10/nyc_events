@@ -71,6 +71,8 @@ jobs:
         env:
           # Set this repository secret to a fresh key, then delete the fallback key in scrapers.py.
           TICKETMASTER_API_KEY: ${{ secrets.TICKETMASTER_API_KEY }}
+          # Chain cinema showtimes for /film/ (searches twice a week; skipped while unset).
+          SERPAPI_KEY: ${{ secrets.SERPAPI_KEY }}
           # Soft budget (40m) so slow/stalled enrichment tracks still write events.json and deploy;
           # any recorded failures fail the workflow at the very end via `check-failures`.
           SCRAPE_SOFT_DEADLINE_SECS: "2400"
@@ -124,7 +126,7 @@ jobs:
       - name: Commit small state files to main if changed
         if: steps.restore.outputs.scrape == 'true'
         run: |
-          git add luckyseat_shows.json
+          git add luckyseat_shows.json $(ls serpapi_showtimes.json 2>/dev/null)
           if git diff --staged --quiet; then
             echo "no changes"
           else
