@@ -159,6 +159,20 @@
   .empty-range { margin-top: 26px; color: var(--muted, #8e96a8); }
   [hidden] { display: none !important; }
   @media (max-width: 520px) { .controls { position: static; } }
+/* header-align-patch */  /* Tablets and up: one header row. The nav is centred on the logo and toggle (it used to stretch to the
+     toggle's height with its text stuck at the top), the logo never wraps, and when the links don't fit
+     they scroll sideways with the toggle pinned at the end instead of wrapping onto a second row. */
+  @media (min-width: 761px) {
+    body > header { align-items:center !important; flex-wrap:nowrap !important; gap:16px; }
+    body > header .logo { white-space:nowrap; flex-shrink:0; }
+    body > header .hub-nav { align-items:center !important; flex-wrap:nowrap !important; flex:0 1 auto !important; min-width:0;
+      overflow-x:auto; scrollbar-width:none; }
+    body > header .hub-nav::-webkit-scrollbar { display:none; }
+    body > header .hub-nav a { white-space:nowrap; flex-shrink:0; }
+    body > header .hub-nav .hub-theme-toggle { position:sticky; right:0; }
+    body > header > .hub-theme-toggle { flex-shrink:0; }
+  }
+/* end header-align-patch */
 </style>
 </head>
 <body>

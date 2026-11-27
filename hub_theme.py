@@ -42,6 +42,19 @@ THEME_TOGGLE_JS = """<script>
 
 # Shared shell (header, cards, chips, footer) in light mode. The dark palette is the default in _HUB_CSS.
 BASE_CSS = """
+  /* Tablets and up: one header row. The nav is centred on the logo and toggle (it used to stretch to the
+     toggle's height with its text stuck at the top), the logo never wraps, and when the links don't fit
+     they scroll sideways with the toggle pinned at the end instead of wrapping onto a second row. */
+  @media (min-width: 761px) {
+    body > header { align-items:center !important; flex-wrap:nowrap !important; gap:16px; }
+    body > header .logo { white-space:nowrap; flex-shrink:0; }
+    body > header .hub-nav { align-items:center !important; flex-wrap:nowrap !important; flex:0 1 auto !important; min-width:0;
+      overflow-x:auto; scrollbar-width:none; }
+    body > header .hub-nav::-webkit-scrollbar { display:none; }
+    body > header .hub-nav a { white-space:nowrap; flex-shrink:0; }
+    body > header .hub-nav .hub-theme-toggle { position:sticky; right:0; }
+    body > header > .hub-theme-toggle { flex-shrink:0; }
+  }
   [data-theme="dark"] { color-scheme: dark; }
   [data-theme="light"] { color-scheme: light; --bg:#f5f6fa; --card:#ffffff; --card-hover:#f0f2f8; --fg:#161a24;
     --muted:#5b6475; --accent:#2563eb; --border:rgba(15,23,42,0.12); --green:#15803d; --gold:#b45309; }
