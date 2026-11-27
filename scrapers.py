@@ -8698,6 +8698,50 @@ def _cinema_listings(rows, venue, address, lat=None, lng=None, price=None, borou
     return events
 
 
+# Chain cinemas (AMC, Regal, Angelika) from Google's showtimes box through SerpApi (SERPAPI_KEY): one
+# search per cinema, twice a week, kept in serpapi_showtimes.json so daily builds reuse it
+# (serpapi_showtimes.py has the schedule and the budget guards shared with the Boston site).
+SERPAPI_SHOWTIMES_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "serpapi_showtimes.json")
+SERPAPI_LOCATION = "New York, New York, United States"
+SERPAPI_CINEMAS = (
+    {"name": "AMC Empire 25", "address": "234 W 42nd St, New York, NY 10036",
+     "url": "https://www.amctheatres.com/movie-theatres/new-york-city/amc-empire-25"},
+    {"name": "AMC Lincoln Square 13", "address": "1998 Broadway, New York, NY 10023",
+     "url": "https://www.amctheatres.com/movie-theatres/new-york-city/amc-lincoln-square-13"},
+    {"name": "AMC 34th Street 14", "address": "312 W 34th St, New York, NY 10001",
+     "url": "https://www.amctheatres.com/movie-theatres/new-york-city/amc-34th-street-14"},
+    {"name": "AMC Kips Bay 15", "address": "570 2nd Ave, New York, NY 10016",
+     "url": "https://www.amctheatres.com/movie-theatres/new-york-city/amc-kips-bay-15"},
+    {"name": "AMC 19th St. East 6", "address": "890 Broadway, New York, NY 10003",
+     "url": "https://www.amctheatres.com/movie-theatres/new-york-city/amc-19th-st-east-6"},
+    {"name": "AMC 84th Street 6", "address": "2310 Broadway, New York, NY 10024",
+     "url": "https://www.amctheatres.com/movie-theatres/new-york-city/amc-84th-street-6"},
+    {"name": "Regal Union Square", "address": "850 Broadway, New York, NY 10003", "url": "https://www.regmovies.com/"},
+    {"name": "Regal Essex Crossing", "address": "115 Delancey St, New York, NY 10002", "url": "https://www.regmovies.com/"},
+    {"name": "Regal Times Square", "address": "247 W 42nd St, New York, NY 10036", "url": "https://www.regmovies.com/"},
+    {"name": "Regal Battery Park", "address": "102 North End Ave, New York, NY 10282", "url": "https://www.regmovies.com/"},
+    {"name": "Angelika Film Center", "address": "18 W Houston St, New York, NY 10012",
+     "url": "https://angelikafilmcenter.com/nyc"},
+    {"name": "Village East by Angelika", "address": "181 2nd Ave, New York, NY 10003",
+     "url": "https://angelikafilmcenter.com/villageeast"},
+)
+
+
+def scrape_serpapi_showtimes(url, ua, path=None, now=None):
+    """Chain cinemas from the SerpApi snapshot, refreshing it first when a refresh is due."""
+    import serpapi_showtimes as sst
+    path = path or SERPAPI_SHOWTIMES_FILE
+    snap = sst.refresh(list(SERPAPI_CINEMAS), path, SERPAPI_LOCATION, EASTERN, now=now)
+    by_cinema = {}
+    for r in sst.snapshot_rows(snap, SERPAPI_CINEMAS, now=now):
+        by_cinema.setdefault(r["theatre"], []).append(dict(r, regular=True))
+    addresses = {c["name"]: c["address"] for c in SERPAPI_CINEMAS}
+    events = []
+    for name, rows in by_cinema.items():
+        events += _cinema_listings(rows, name, addresses[name], borough="manhattan")
+    return events
+
+
 def _day_from_month_day(day_of_month, today=None):
     """The next date (today or later, within ~5 weeks) falling on this day of the month."""
     today = today or datetime.now(EASTERN).date()
@@ -13613,6 +13657,8 @@ _ALL_VENUES = [
 
     # Indie Cinemas, Micro-Theaters & Film Programs
     {"name": "Film Forum", "url": "https://filmforum.org/films/now_playing", "ua": UA_CHROME, "scraper": scrape_film_forum, "default_category": "film"},
+    {"name": "Cinema showtimes (SerpApi)", "url": "https://serpapi.com/showtimes-results", "ua": UA_CHROME,
+     "scraper": scrape_serpapi_showtimes, "default_category": "film", "requires_env": "SERPAPI_KEY"},
     {"name": "NYC Indie Film & Screenings", "url": "https://www.eventbrite.com/d/ny--new-york/indie-film/", "ua": UA_CHROME, "scraper": scrape_eventbrite_jsonld, "default_category": "film"},
     {"name": "Rooftop Films & Outdoor Cinema", "url": "https://www.eventbrite.com/d/ny--new-york/rooftop-films/", "ua": UA_CHROME, "scraper": scrape_eventbrite_jsonld, "default_category": "film"},
     {"name": "Union Hall Brooklyn", "url": "https://www.eventbrite.com/api/v3/organizers/17899496497/events/?order_by=start_asc", "ua": UA_CHROME, "scraper": scrape_eventbrite_organizer, "default_category": "comedy"},
@@ -14389,7 +14435,8 @@ _ALL_VENUES += [
 ]
 _ALL_VENUES += [v for v in load_discovered_sources() if v["name"].lower() not in _existing_source_names]
 
-VENUES = [v for v in _ALL_VENUES if not _is_eventbrite_search(v)]
+VENUES = [v for v in _ALL_VENUES if not _is_eventbrite_search(v)
+          and (not v.get("requires_env") or os.environ.get(v["requires_env"]))]
 
 _NON_VENUE_CALENDAR_HOSTS = (
     "donyc.com", "allevents.in", "eventbrite.", "ticketmaster.com", "seatgeek.com",
