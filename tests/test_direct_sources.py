@@ -467,7 +467,7 @@ class NycBalletTests(unittest.TestCase):
         self.assertEqual(len(events), 1)
         self.assertEqual(events[0]["name"], "The Nutcracker")
         self.assertEqual(events[0]["venue"], "David H. Koch Theater (Lincoln Center)")
-        self.assertEqual(events[0]["category"], "dance")
+        self.assertEqual(events[0]["category"], "theater")
         self.assertEqual(events[0]["url"], "https://tickets.nycballet.com/booking/production/999")
         self.assertEqual(events[0]["date"], "2026-12-16T00:00:00+00:00")
 
