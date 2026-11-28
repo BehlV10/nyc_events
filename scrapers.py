@@ -4615,7 +4615,10 @@ def scrape_alamo_drafthouse(url, ua):
             is_special = bool(et or p.get("event") or ("alamo-exclusive" in attrs) or ("first-run" not in attrs))
             if is_special and et_title and et_title.lower() not in title.lower() and et_title.lower() != "special event":
                 title = f"{title} ({et_title})"
-            p_map[slug] = (title, is_special)
+            show = p.get("show") if isinstance(p.get("show"), dict) else {}
+            image = ((show.get("landscapeHeroImage") or {}).get("uri")
+                     or (show.get("portraitHeroImage") or {}).get("uri") or "")
+            p_map[slug] = (title, is_special, image if image.startswith("http") else "")
         c_map = {}
         for m in (data.get("market") or []):
             for c in m.get("cinemas", []):
@@ -4630,7 +4633,7 @@ def scrape_alamo_drafthouse(url, ua):
             show_time = s.get("showTimeClt")
             if not p_slug or not c_id or not show_time or p_slug not in p_map:
                 continue
-            title, is_special = p_map[p_slug]
+            title, is_special, image = p_map[p_slug]
             c_info = c_map.get(c_id) or ("Alamo Drafthouse NYC", "New York, NY")
             if not is_special:
                 try:
@@ -4638,7 +4641,7 @@ def scrape_alamo_drafthouse(url, ua):
                 except ValueError:
                     continue
                 regular_rows.setdefault(c_info, []).append({
-                    "title": title, "dt": local, "regular": True,
+                    "title": title, "dt": local, "regular": True, "image": image,
                     "url": f"https://drafthouse.com/nyc/show/{p_slug}?cinemaId={c_id}"})
                 continue
             try:
@@ -4659,6 +4662,7 @@ def scrape_alamo_drafthouse(url, ua):
                     "address": c_info[1],
                     "price": None,
                     "category": "film",
+                    **({"image": image} if image else {}),
                 })
         for (c_name, c_addr), rows in regular_rows.items():
             events.extend(_cinema_listings(rows, c_name, c_addr))
@@ -8692,6 +8696,8 @@ def _cinema_listings(rows, venue, address, lat=None, lng=None, price=None, borou
                 if r.get("description"):
                     ev["description"] = r["description"]
                 events.append(ev)
+            if r.get("image") and not ev.get("image"):
+                ev["image"] = r["image"]
             iso = dt.isoformat()
             if iso not in ev["showtimes"]:
                 ev["showtimes"].append(iso)
@@ -8701,6 +8707,8 @@ def _cinema_listings(rows, venue, address, lat=None, lng=None, price=None, borou
             continue
         seen.add(key)
         ev = dict(base, name=title, date=dt.isoformat(), url=r.get("url"))
+        if r.get("image"):
+            ev["image"] = r["image"]
         if note:
             ev["film_note"] = note
         if r.get("description"):
@@ -8732,7 +8740,7 @@ SERPAPI_CINEMAS = (
     {"name": "Regal Times Square", "address": "247 W 42nd St, New York, NY 10036", "url": "https://www.regmovies.com/"},
     {"name": "Regal Battery Park", "address": "102 North End Ave, New York, NY 10282", "url": "https://www.regmovies.com/"},
     {"name": "Angelika Film Center", "address": "18 W Houston St, New York, NY 10012",
-     "url": "https://angelikafilmcenter.com/nyc"},
+     "url": "https://angelikafilmcenter.com/nyc", "query": "Angelika Film Center New York showtimes"},
     {"name": "Village East by Angelika", "address": "181 2nd Ave, New York, NY 10003",
      "url": "https://angelikafilmcenter.com/villageeast"},
 )
@@ -8793,6 +8801,10 @@ def scrape_film_forum(url, ua):
         if resp.status_code != 200:
             return []
         soup = BeautifulSoup(resp.text, "html.parser")
+        # The page's film thumbnails, by the film page they link to (only some films have one)
+        images = {}
+        for img in soup.select("a[href] img[src*='client-uploads']"):
+            images.setdefault(img.find_parent("a", href=True)["href"], urljoin(target_url, img["src"]))
         for tab in soup.select("div[id^=tabs-]"):
             m = re.match(r"\s*<!--\s*(\d{1,2})\s*-->", tab.decode_contents())
             if not m:
@@ -8817,6 +8829,7 @@ def scrape_film_forum(url, ua):
                         h += 12
                     rows.append({
                         "title": link.get_text(" ", strip=True), "url": link["href"],
+                        "image": images.get(link["href"], ""),
                         "dt": datetime(day.year, day.month, day.day, h, mi, tzinfo=EASTERN),
                         "regular": not series,
                         "note": " ".join(series + (["open captions"] if "(OC)" in raw else [])),
