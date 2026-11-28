@@ -8,6 +8,7 @@ from datetime import datetime
 from html import escape
 from urllib.parse import quote_plus
 
+import feature_carousel as _fc
 from scrapers import EASTERN
 
 _EDM_NON_WORDS = re.compile(
@@ -117,6 +118,12 @@ _EDM_HERO_ART = """<svg class="edm-hero-art" viewBox="0 0 900 200" aria-hidden="
     <text x="0" y="4" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="10" font-weight="800" fill="#00f0ff" letter-spacing="1.4">⚡ NYC UNDERGROUND &amp; CLUBS</text>
   </g>
 </svg>"""
+
+# Rooms where a touring DJ or a big one-off night plays (the "Big shows" carousel).
+BIG_ROOMS = ("avant gardner", "brooklyn mirage", "kings hall", "the great hall", "knockdown center", "brooklyn storehouse",
+             "terminal 5", "brooklyn steel", "hammerstein", "webster hall", "nebula", "marquee",
+             "superior ingredients", "under the k bridge", "pier 17", "barclays center", "madison square garden",
+             "brooklyn paramount", "forest hills stadium", "racket", "palladium")
 
 _EDM_CSS = """
   .hub-card[hidden], .hub-day[hidden], .edm-city-section[hidden] { display: none !important; }
@@ -480,6 +487,7 @@ _EDM_CSS = """
     .edm-hub .hub-nav { font-size: 12px; gap: 6px 8px; }
   }
 """
+_EDM_CSS += _fc.FC_CSS
 
 _EDM_FILTER_JS = """<script>
 (function () {
@@ -737,6 +745,11 @@ def render_body(events, city_of, is_free, query, title, subtitle, city_labels):
   </aside>"""
 
     n_cards = sum(vibes.values())
+    today = datetime.now(EASTERN).date()
+    carousel = _fc.render(
+        _fc.pick(events, lambda e: e["_time"].astimezone(EASTERN) if isinstance(e.get("_time"), datetime) else None,
+                 lambda v: any(k in v.lower() for k in BIG_ROOMS), today),
+        "Big shows · next three weeks", today)
     hero = f"""<div class="hero">
     {_EDM_HERO_ART}
     <div class="edm-hero-copy">
@@ -746,6 +759,7 @@ def render_body(events, city_of, is_free, query, title, subtitle, city_labels):
         <div class="edm-stats"><span class="edm-stat">⚡ {n_cards} shows &amp; club nights</span><span class="edm-stat">💛 {free} free / no cover</span><span class="edm-stat">📍 {len(places)} venues</span></div>
         <a href="../{query}" class="cta-btn">Full calendar →</a>
       </div>
+      {carousel}
     </div>
   </div>"""
     body_list = "\n".join(sections) or '<p class="no-hub-events">No club nights are listed right now.</p>'
