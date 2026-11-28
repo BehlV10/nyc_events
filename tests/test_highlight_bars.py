@@ -27,9 +27,9 @@ class HighlightBars(unittest.TestCase):
         self.assertNotIn("guide-links", html)
         self.assertNotIn("Weekday Guide →", html)
         self.assertIn("full calendar</a>", html)
-        # The guides' only links on the site: keep them, as plain text in the intro.
-        self.assertIn('<a href="../weekend-guide/">weekend</a>', html)
-        self.assertIn('<a href="../weekday-guide/">weekday</a>', html)
+        # The weekend/weekday guides redirect to /highlights/ now, so the intro doesn't link them.
+        self.assertNotIn("weekend-guide/", html)
+        self.assertNotIn("weekday-guide/", html)
 
 
 if __name__ == "__main__":
