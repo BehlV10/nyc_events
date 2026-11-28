@@ -841,11 +841,13 @@ _HUB_CSS = """
 def site_footer_links(prefix="../"):
     """The one link set every sub-page footer ends with (hubs, venues, guides, highlights, newsletter)."""
     return (f'<a href="{prefix}">{SITE_NAME}</a> · independent, ad-free calendar of New York City events ·\n'
-            f'  <a href="{prefix}venues/">Venues</a> · <a href="{prefix}newsletter/">Newsletter</a> · '
+            f'  <a href="{prefix}things-to-do-nyc/">Things to Do in NYC: Visitor\'s Guide</a> · '
+            f'<a href="{prefix}venues/">Venues</a> · <a href="{prefix}newsletter/">Newsletter</a> · '
             f'<a href="{prefix}feed.xml">All events RSS</a> · <a href="{prefix}events.ics">All events (iCal)</a>')
 
 
 _CORE_NAV_SLUGS = (
+    ("things-to-do-nyc", "Things to Do"),
     ("markets-festivals-nyc", "Markets & Festivals"),
     ("comedy", "Comedy"),
     ("film", "Film"),
@@ -1220,6 +1222,65 @@ def render_newsletter_page(site_url=None):
 </html>"""
 
 
+GUIDE_SLUG = "things-to-do-nyc"
+GUIDE_TITLE = "Things to Do in NYC: A Visitor's Guide"
+GUIDE_DESCRIPTION = ("A thorough guide to New York City: what to see in each neighborhood, the big museums, "
+                     "Broadway and live music, cheap tickets (TKTS, lotteries, rush), museum deals, where to eat, "
+                     "getting around, and tips from locals.")
+
+
+def render_visitor_guide_page(site_url=None):
+    """The /things-to-do-nyc/ year-round visitor's guide, in the hub-page shell."""
+    import visitor_guide as vg
+    site_url = site_url or get_site_url()
+    meta = build_seo_meta_tags(GUIDE_TITLE, GUIDE_DESCRIPTION, f"{GUIDE_SLUG}/", site_url=site_url)
+    extra = [("this-week", "This week's events")]
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+{meta}
+{hub_theme.THEME_HEAD_JS}
+<style>{_HUB_CSS}{hub_theme.BASE_CSS}{vg.CSS}
+  .vg-main {{ max-width:860px; margin:0 auto; padding:16px 16px 40px; }}
+  .vg-main h1 {{ font-size:2rem; margin:12px 0 8px; }}
+  .vg-lede {{ color:var(--muted); font-size:1.05rem; line-height:1.55; }}
+</style>
+</head>
+<body>
+<header>
+  <a href="../" class="logo"><span>NYC</span> Fun Events</a>
+  <nav class="hub-nav">
+    {_hub_nav(GUIDE_SLUG)}
+  </nav>
+  {hub_theme.THEME_TOGGLE_HTML}
+</header>
+<main class="vg-main">
+  <h1>Things to Do in NYC</h1>
+  <p class="vg-lede">A visitor's guide to New York: the classic sights, what to see and eat in each neighborhood,
+  museums, Broadway and live music, how to get cheap tickets, and how to get around. Looking for something
+  specific this week? Jump to <a href="#this-week">this week's events</a>.</p>
+  {vg.toc_html(vg.GUIDE, extra)}
+  {vg.sections_html(vg.GUIDE)}
+  <section class="vg-section" id="this-week">
+    <h2>This week's events</h2>
+    <p>Our calendar lists thousands of events across the five boroughs, updated every day.</p>
+    <ul>
+      <li><a href="../nyc-event-highlights/">Highlights</a>: our picks for each day.</li>
+      <li><a href="../things-to-do-nyc-this-weekend/">Things to do this weekend</a></li>
+      <li><a href="../free-events-nyc/">Free events</a></li>
+      <li><a href="../">The full calendar</a></li>
+    </ul>
+  </section>
+  <p class="vg-reviewed">Guide last reviewed {vg.LAST_REVIEWED}. Prices, hours and programs change, so check each link before you go.</p>
+</main>
+<footer>{site_footer_links("../")}</footer>
+{hub_theme.THEME_TOGGLE_JS}
+</body>
+</html>"""
+
+
 def build_seo_directory_html():
     """Crawlable footer links to every landing page (internal linking for search engines)."""
     links = " · ".join(f'<a href="{slug}/">{escape(h["title"])}</a>' for slug, h in HUBS.items())
@@ -1248,6 +1309,7 @@ def build_sitemap(site_url=None, lastmod=None, exclude=(), extra=()):
     except Exception:
         pass
     urls.append((f"{newsletter.PAGE_SLUG}/", "monthly", "0.6"))
+    urls.append((f"{GUIDE_SLUG}/", "monthly", "0.8"))
     urls.extend(extra)
     rows = "\n".join(
         f"  <url><loc>{escape(page_url(p, site_url))}</loc><lastmod>{lastmod}</lastmod>"
@@ -1351,6 +1413,11 @@ def write_seo_files(base_dir, dated, total_events, n_sources, site_url=None, ven
     path = os.path.join(base_dir, newsletter.PAGE_SLUG, "index.html")
     with open(path, "w", encoding="utf-8") as f:
         f.write(render_newsletter_page(site_url))
+    written.append(path)
+    os.makedirs(os.path.join(base_dir, GUIDE_SLUG), exist_ok=True)
+    path = os.path.join(base_dir, GUIDE_SLUG, "index.html")
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(render_visitor_guide_page(site_url))
     written.append(path)
     try:
         from highlights_page import write_highlights_page
