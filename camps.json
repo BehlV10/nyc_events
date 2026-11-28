@@ -723,33 +723,934 @@
       "lat": 41.9881,
       "lng": -74.5254,
       "residents": null
+    },
+    {
+      "id": "central-park-zoo-camp",
+      "name": "Central Park Zoo Summer Camp (WCS)",
+      "town": "Central Park, Manhattan",
+      "area": "manhattan",
+      "kind": "museum",
+      "focus": "Animals, wildlife & conservation",
+      "type": "Day",
+      "ages": null,
+      "age_min": null,
+      "age_max": null,
+      "price": null,
+      "week_low": null,
+      "week_high": null,
+      "sliding": false,
+      "aid": null,
+      "dates": null,
+      "hours": null,
+      "residents": null,
+      "signup": "Online through the WCS Parent Dashboard (account required)",
+      "events": [
+        {
+          "label": "Summer Camp 2027 launch date",
+          "kind": "info",
+          "season": 2027,
+          "when": "Not posted yet"
+        }
+      ],
+      "note": "2026 registration is closed; the zoo says the 2027 launch date will be posted this winter.",
+      "season": 2026,
+      "url": "https://centralparkzoo.com/learn/children-and-family-programs/summer-camp",
+      "sources": [
+        "https://centralparkzoo.com/learn/children-and-family-programs/summer-camp"
+      ],
+      "checked": "2026-11-28"
+    },
+    {
+      "id": "prospect-park-zoo-camp",
+      "name": "Prospect Park Zoo Summer Camp (WCS)",
+      "town": "Prospect Park, Brooklyn",
+      "area": "brooklyn",
+      "kind": "museum",
+      "focus": "Animals, wildlife & conservation",
+      "type": "Day",
+      "ages": null,
+      "age_min": null,
+      "age_max": null,
+      "price": null,
+      "week_low": null,
+      "week_high": null,
+      "sliding": false,
+      "aid": null,
+      "dates": null,
+      "hours": null,
+      "residents": null,
+      "signup": "Online through the WCS Parent Dashboard (account required)",
+      "events": [
+        {
+          "label": "Summer Camp 2027 launch date",
+          "kind": "info",
+          "season": 2027,
+          "when": "Not posted yet"
+        }
+      ],
+      "note": "2026 registration is closed; the zoo says the 2027 launch date will be posted this winter.",
+      "season": 2026,
+      "url": "https://prospectparkzoo.com/learn/camps",
+      "sources": [
+        "https://prospectparkzoo.com/learn/camps"
+      ],
+      "checked": "2026-11-28"
+    },
+    {
+      "id": "queens-zoo-camp",
+      "name": "Queens Zoo Summer Camp (WCS)",
+      "town": "Flushing Meadows Corona Park, Queens",
+      "area": "queens",
+      "kind": "museum",
+      "focus": "Animals, wildlife & conservation",
+      "type": "Day",
+      "ages": null,
+      "age_min": null,
+      "age_max": null,
+      "price": null,
+      "week_low": null,
+      "week_high": null,
+      "sliding": false,
+      "aid": null,
+      "dates": null,
+      "hours": null,
+      "residents": null,
+      "signup": "Online through the WCS Parent Dashboard (account required)",
+      "events": [
+        {
+          "label": "Summer Camp 2027 launch date",
+          "kind": "info",
+          "season": 2027,
+          "when": "Not posted yet"
+        }
+      ],
+      "note": "2026 registration is closed; the zoo says the 2027 launch date will be posted this winter.",
+      "season": 2026,
+      "url": "https://queenszoo.com/learn/children/summer-camp",
+      "sources": [
+        "https://queenszoo.com/learn/children/summer-camp"
+      ],
+      "checked": "2026-11-28"
+    },
+    {
+      "id": "nybg-summer-camps",
+      "name": "New York Botanical Garden Summer Day Camps",
+      "town": "Bronx Park, The Bronx",
+      "area": "bronx",
+      "kind": "nature",
+      "focus": "Nature, science & gardening camps across the 250-acre garden",
+      "type": "Day",
+      "ages": "Entering Pre-K–8th grade (fall 2027)",
+      "age_min": 4,
+      "age_max": 13,
+      "price": "Session 1: $1,540 ($1,386 members); Session 2: $1,650 ($1,485 members). 5% off for Bronx, Washington Heights and Inwood zip codes.",
+      "week_low": null,
+      "week_high": null,
+      "sliding": false,
+      "aid": null,
+      "dates": "Session 1: Jul 6–23, 2027; Session 2: Aug 2–20, 2027",
+      "hours": "9 AM–3 PM; early drop-off 8 AM and pickup to 5 or 6 PM for a fee",
+      "residents": null,
+      "signup": "Online now",
+      "events": [],
+      "note": "Camps: Nature Camp (Pre-K–K), Green Thumbs Gardening and Science Camp (grades 1–6), Summer Field Science (grades 7–8).",
+      "season": 2027,
+      "url": "https://www.nybg.org/education/childrens-education/kids-teens/camps/",
+      "sources": [
+        "https://www.nybg.org/education/childrens-education/kids-teens/camps/"
+      ],
+      "checked": "2026-11-28"
+    },
+    {
+      "id": "brooklyn-museum-art-camp",
+      "name": "Brooklyn Museum Summer Art Camp",
+      "town": "Prospect Heights, Brooklyn",
+      "area": "brooklyn",
+      "kind": "museum",
+      "focus": "Art-making inspired by the museum's exhibitions",
+      "type": "Day",
+      "ages": "8–13 (groups 8–10 and 11–13)",
+      "age_min": 8,
+      "age_max": 13,
+      "price": "$700/week ($630 members); After Camp $110 ($99 members)",
+      "week_low": 630,
+      "week_high": 700,
+      "sliding": false,
+      "aid": "Limited scholarships by application",
+      "dates": "Weekly, Jul 6–Aug 14, 2026",
+      "hours": "9 AM–4 PM; After Camp 4–6 PM",
+      "residents": null,
+      "signup": null,
+      "events": [
+        {
+          "label": "2027 camp dates",
+          "kind": "info",
+          "season": 2027,
+          "when": "Not posted yet"
+        }
+      ],
+      "note": "Campers bring their own lunch and snacks. Each week ends with an Open Studio.",
+      "season": 2026,
+      "url": "https://www.brooklynmuseum.org/event-series/summer-art-camp",
+      "sources": [
+        "https://www.brooklynmuseum.org/event-series/summer-art-camp"
+      ],
+      "checked": "2026-11-28"
+    },
+    {
+      "id": "si-childrens-museum-camp",
+      "name": "Staten Island Children's Museum Summer Camp",
+      "town": "Snug Harbor, Staten Island",
+      "area": "staten_island",
+      "kind": "museum",
+      "focus": "Themed weeks: STEAM, art, cooking, exhibits & outdoor play",
+      "type": "Day",
+      "ages": "4–8 (half-day kindergarten option for 4–5)",
+      "age_min": 4,
+      "age_max": 8,
+      "price": "$450/week or $100/day ($360/$80 members); half day $55/day ($44 members)",
+      "week_low": 360,
+      "week_high": 450,
+      "sliding": false,
+      "aid": null,
+      "dates": "Jun 29–Sep 4, 2026",
+      "hours": "9 AM–4 PM (half day 9 AM–12 PM); extended care 8–9 AM and 4–5:30 PM, $15/session",
+      "residents": null,
+      "signup": null,
+      "events": [
+        {
+          "label": "2027 camp schedule and rates",
+          "kind": "info",
+          "season": 2027,
+          "when": "Not posted yet"
+        }
+      ],
+      "note": "Read from the museum's March 2026 announcement; 2027 details aren't posted yet.",
+      "season": 2026,
+      "url": "https://sichildrensmuseum.org/summer-camps-at-the-staten-island-childrens-museum-offer-a-variety-of-adventures-for-kids/",
+      "sources": [
+        "https://sichildrensmuseum.org/summer-camps-at-the-staten-island-childrens-museum-offer-a-variety-of-adventures-for-kids/"
+      ],
+      "checked": "2026-11-28"
+    },
+    {
+      "id": "lehman-college-summer-camp",
+      "name": "Lehman College Summer Camp",
+      "town": "Bedford Park, The Bronx",
+      "area": "bronx",
+      "kind": "nonprofit",
+      "focus": "General day camp on a college campus",
+      "type": "Day",
+      "ages": "5–13",
+      "age_min": 5,
+      "age_max": 13,
+      "price": "6 weeks $4,200; 4 weeks $3,000; 2 weeks $1,550 (15% off through Dec 31, 2026)",
+      "week_low": 595,
+      "week_high": 775,
+      "sliding": false,
+      "aid": null,
+      "dates": "Jul 5–Aug 13, 2027",
+      "hours": "8 AM–6 PM",
+      "residents": null,
+      "signup": "Online; deposit non-refundable; registration closes Jun 1, 2027",
+      "events": [
+        {
+          "label": "Super early-bird discount ends",
+          "kind": "deadline",
+          "season": 2027,
+          "date": "2026-12-31"
+        },
+        {
+          "label": "Registration closes",
+          "kind": "deadline",
+          "season": 2027,
+          "date": "2027-06-01"
+        }
+      ],
+      "note": null,
+      "season": 2027,
+      "url": "https://lehman.edu/summer-camp/",
+      "sources": [
+        "https://lehman.edu/summer-camp/"
+      ],
+      "checked": "2026-11-28"
+    },
+    {
+      "id": "childrens-aid-wagon-road",
+      "name": "Children's Aid Wagon Road Camp",
+      "town": "Chappaqua, NY (bus from Children's Aid sites)",
+      "area": "away",
+      "kind": "nonprofit",
+      "focus": "Wooded day camp: swim, trails, fields & activities",
+      "type": "Day",
+      "ages": "6–13",
+      "age_min": 6,
+      "age_max": 13,
+      "price": "$5,000 full session (6 weeks); $2,500 per 3-week half; $833/week",
+      "week_low": 833,
+      "week_high": 833,
+      "sliding": false,
+      "aid": null,
+      "dates": "Jul 6–Aug 14, 2026",
+      "hours": "Camp 9 AM–4 PM; bus drop-off 7:30 AM, pickup 5:15 PM at assigned Children's Aid site",
+      "residents": null,
+      "signup": null,
+      "events": [
+        {
+          "label": "2027 dates and fees",
+          "kind": "info",
+          "season": 2027,
+          "when": "Not posted yet"
+        }
+      ],
+      "note": "52-acre campus. Campers ride air-conditioned school buses from designated NYC pickup sites.",
+      "season": 2026,
+      "url": "https://www.childrensaidnyc.org/programs/wagon-road-camp",
+      "sources": [
+        "https://www.childrensaidnyc.org/programs/wagon-road-camp",
+        "https://www.childrensaidnyc.org/sites/default/files/document/WRC%20Summer%20Day%20Camp%20Fees%202026_Revised.pdf"
+      ],
+      "checked": "2026-11-28"
+    },
+    {
+      "id": "bronx-house-day-camp",
+      "name": "Bronx House Day Camp",
+      "town": "Henry Kaufmann Campgrounds, Rockland County (bus)",
+      "area": "away",
+      "kind": "ymca",
+      "focus": "Outdoor day camp: two swims a day, boating, archery, ropes & trips",
+      "type": "Day",
+      "ages": "Entering 1st–10th grade",
+      "age_min": 6,
+      "age_max": 15,
+      "price": "Full summer $3,850 members / $4,050 community; half session $2,375 / $2,460; weekly from $595 / $650 after a 2-week minimum",
+      "week_low": 481,
+      "week_high": 650,
+      "sliding": false,
+      "aid": "Scholarships for those who qualify",
+      "dates": "Jun 28–Aug 20, 2027 (sessions Jun 28–Jul 23 and Jul 26–Aug 20)",
+      "hours": "7:35 AM–5:45 PM (depends on bus)",
+      "residents": null,
+      "signup": "Online, by phone (718-792-1800) or in person",
+      "events": [
+        {
+          "label": "Black Friday $500 off full or half session ends",
+          "kind": "deadline",
+          "season": 2027,
+          "date": "2026-11-29"
+        }
+      ],
+      "note": "Bronx House (990 Pelham Parkway South) runs this camp at the 100-acre Henry Kaufmann Campgrounds. Kindergarten is in the in-building Summer Fun camp.",
+      "season": 2027,
+      "url": "https://bronxhouse.org/camp/",
+      "sources": [
+        "https://bronxhouse.org/camp/"
+      ],
+      "checked": "2026-11-28"
+    },
+    {
+      "id": "riverdale-y-camp",
+      "name": "Riverdale Y Summer Camps",
+      "town": "Riverdale, The Bronx",
+      "area": "bronx",
+      "kind": "ymca",
+      "focus": "Swim, sports, dance, drama & early-childhood camp",
+      "type": "Day",
+      "ages": "2–15",
+      "age_min": 2,
+      "age_max": 15,
+      "price": null,
+      "week_low": null,
+      "week_high": null,
+      "sliding": false,
+      "aid": null,
+      "dates": "Ten weeks; End of Summer camps Aug 17–28",
+      "hours": null,
+      "residents": null,
+      "signup": null,
+      "events": [
+        {
+          "label": "2027 dates and prices",
+          "kind": "info",
+          "season": 2027,
+          "when": "Not posted yet"
+        }
+      ],
+      "note": null,
+      "season": 2026,
+      "url": "https://riverdaley.org/youth/camp/",
+      "sources": [
+        "https://riverdaley.org/youth/camp/"
+      ],
+      "checked": "2026-11-28"
+    },
+    {
+      "id": "14th-street-y-new-country",
+      "name": "14th Street Y New Country Day Camp",
+      "town": "Staten Island Greenbelt (run by the 14th Street Y, Manhattan)",
+      "area": "staten_island",
+      "kind": "ymca",
+      "focus": "Outdoor day camp on 75 acres; LGBTQ+ Pride Camp option",
+      "type": "Day",
+      "ages": "Grades K–8 (Pride Camp K–6)",
+      "age_min": 5,
+      "age_max": 13,
+      "price": null,
+      "week_low": null,
+      "week_high": null,
+      "sliding": false,
+      "aid": null,
+      "dates": null,
+      "hours": null,
+      "residents": null,
+      "signup": null,
+      "events": [
+        {
+          "label": "2027 dates and prices",
+          "kind": "info",
+          "season": 2027,
+          "when": "Not posted yet"
+        }
+      ],
+      "note": "The 14th Street Y also runs camp for ages 2–5.",
+      "season": 2026,
+      "url": "https://www.14streety.org/camps/",
+      "sources": [
+        "https://www.14streety.org/camps/"
+      ],
+      "checked": "2026-11-28"
+    },
+    {
+      "id": "commonpoint-queens-camps",
+      "name": "Commonpoint Queens Day Camps",
+      "town": "Forest Hills, Little Neck & Alley Pond Park, Queens",
+      "area": "queens",
+      "kind": "ymca",
+      "focus": "Day camps, arts & sports, tennis, nursery and specialty camps",
+      "type": "Day",
+      "ages": "2–16 (varies by camp)",
+      "age_min": 2,
+      "age_max": 16,
+      "price": null,
+      "week_low": null,
+      "week_high": null,
+      "sliding": false,
+      "aid": null,
+      "dates": null,
+      "hours": null,
+      "residents": null,
+      "signup": null,
+      "events": [
+        {
+          "label": "2027 dates and prices",
+          "kind": "info",
+          "season": 2027,
+          "when": "Not posted yet"
+        }
+      ],
+      "note": "Includes Explorer Day Camp (4–14), Summer of Arts & Sports in Forest Hills (6–11), SF Day Camp in Little Neck (K–8), tennis camp (4–15) and Nursery Camp (2–5).",
+      "season": 2026,
+      "url": "https://www.commonpoint.org/youth-family/camp",
+      "sources": [
+        "https://www.commonpoint.org/youth-family/camp"
+      ],
+      "checked": "2026-11-28"
+    },
+    {
+      "id": "queens-county-farm-camp",
+      "name": "Queens County Farm Museum Farm Camp",
+      "town": "73-50 Little Neck Pkwy, Queens",
+      "area": "queens",
+      "kind": "nature",
+      "focus": "Hands-on farm and outdoor learning",
+      "type": "Day",
+      "ages": "5–12",
+      "age_min": 5,
+      "age_max": 12,
+      "price": "$525/week; $495/week per sibling",
+      "week_low": 495,
+      "week_high": 525,
+      "sliding": false,
+      "aid": null,
+      "dates": "Jun 29–Aug 21 (year not stated)",
+      "hours": "8:30 AM–3:30 PM",
+      "residents": null,
+      "signup": null,
+      "events": [
+        {
+          "label": "2027 dates",
+          "kind": "info",
+          "season": 2027,
+          "when": "Not posted yet"
+        }
+      ],
+      "note": null,
+      "season": 2026,
+      "url": "https://www.queensfarm.org/farm-camp/",
+      "sources": [
+        "https://www.queensfarm.org/farm-camp/"
+      ],
+      "checked": "2026-11-28"
+    },
+    {
+      "id": "jcc-brooklyn-day-camp",
+      "name": "JCC Brooklyn Summer Day Camp",
+      "town": "Bay Ridge, Brooklyn (bus from Windsor Terrace & Park Slope)",
+      "area": "brooklyn",
+      "kind": "ymca",
+      "focus": "General day camp",
+      "type": "Day",
+      "ages": null,
+      "age_min": null,
+      "age_max": null,
+      "price": "$925 for 1 week up to $5,195 for the full 8 weeks; $100 deposit; bus $100/week",
+      "week_low": 649,
+      "week_high": 925,
+      "sliding": false,
+      "aid": null,
+      "dates": "Weekly, Jun 29–Aug 20, 2027 (extended week Aug 23–27)",
+      "hours": "Early stay from 7:45 AM; late stay to 5:30 PM (fees apply)",
+      "residents": null,
+      "signup": "Online; paid in full by Jun 1, 2027. Early-bird, sibling, friend and returning-camper discounts.",
+      "events": [
+        {
+          "label": "Payment due in full",
+          "kind": "deadline",
+          "season": 2027,
+          "date": "2027-06-01"
+        }
+      ],
+      "note": null,
+      "season": 2027,
+      "url": "https://www.jcc-brooklyn.org/summer-day-camp/summer-camp-dates-rates/",
+      "sources": [
+        "https://www.jcc-brooklyn.org/summer-day-camp/summer-camp-dates-rates/"
+      ],
+      "checked": "2026-11-28"
+    },
+    {
+      "id": "jcc-brooklyn-blind-low-vision-camp",
+      "name": "JCC Brooklyn Camp for Children Who Are Blind or Have Low Vision",
+      "town": "Brooklyn (free bus from all five boroughs)",
+      "area": "brooklyn",
+      "kind": "ymca",
+      "focus": "Inclusive day camp for blind and low-vision youth",
+      "type": "Day",
+      "ages": "4–17",
+      "age_min": 4,
+      "age_max": 17,
+      "price": "Free (refundable $100 registration fee)",
+      "week_low": 0,
+      "week_high": 0,
+      "sliding": false,
+      "aid": null,
+      "dates": "Two 2-week sessions: Jun 29–Jul 9 and Aug 9–20, 2027",
+      "hours": "9 AM–4 PM at camp; bus 8–9 AM and 4–5 PM",
+      "residents": null,
+      "signup": null,
+      "events": [],
+      "note": "The $100 fee is refunded after Sept 1, 2027 with full attendance.",
+      "season": 2027,
+      "url": "https://www.jcc-brooklyn.org/program/camp-for-children-who-are-blind-or-have-low-vision/",
+      "sources": [
+        "https://www.jcc-brooklyn.org/program/camp-for-children-who-are-blind-or-have-low-vision/"
+      ],
+      "checked": "2026-11-28"
+    },
+    {
+      "id": "goddard-riverside-camp",
+      "name": "Goddard Riverside Summer Day Camp (Lincoln Square)",
+      "town": "Upper West Side, Manhattan",
+      "area": "manhattan",
+      "kind": "nonprofit",
+      "focus": "Arts, STEM, trips & group challenges",
+      "type": "Day",
+      "ages": "Entering K–7th grade (4–13)",
+      "age_min": 4,
+      "age_max": 13,
+      "price": null,
+      "week_low": null,
+      "week_high": null,
+      "sliding": false,
+      "aid": null,
+      "dates": "Jul 1–Aug 14, 2026",
+      "hours": "8 AM–5 PM; extended to 5:45 PM Mon–Thu for a fee",
+      "residents": null,
+      "signup": "Application emailed to LSNCyouth@goddard.org",
+      "events": [
+        {
+          "label": "2027 enrollment",
+          "kind": "info",
+          "season": 2027,
+          "when": "Not posted yet"
+        }
+      ],
+      "note": "Goddard Riverside also runs a free Summer Rising camp at MS 258 (register through MySchools).",
+      "season": 2026,
+      "url": "https://goddard.org/programs/children-and-youth/summer-camp/",
+      "sources": [
+        "https://goddard.org/programs/children-and-youth/summer-camp/"
+      ],
+      "checked": "2026-11-28"
+    },
+    {
+      "id": "hudson-guild-camp",
+      "name": "Hudson Guild Summer Camp",
+      "town": "Chelsea, Manhattan",
+      "area": "manhattan",
+      "kind": "nonprofit",
+      "focus": "Seven-week community day camp",
+      "type": "Day",
+      "ages": null,
+      "age_min": null,
+      "age_max": null,
+      "price": null,
+      "week_low": null,
+      "week_high": null,
+      "sliding": false,
+      "aid": null,
+      "dates": "Jul 1–Aug 14, 2026 (all 7 weeks required, at least 3 days a week)",
+      "hours": "8 AM–5:45 PM",
+      "residents": null,
+      "signup": "Through Discover DYCD; families selected by email",
+      "events": [
+        {
+          "label": "2027 registration",
+          "kind": "info",
+          "season": 2027,
+          "when": "Not posted yet"
+        }
+      ],
+      "note": null,
+      "season": 2026,
+      "url": "https://hudsonguild.org/Summer-Camp",
+      "sources": [
+        "https://hudsonguild.org/Summer-Camp"
+      ],
+      "checked": "2026-11-28"
+    },
+    {
+      "id": "pal-summer-day-camps",
+      "name": "Police Athletic League (PAL) Summer Day Camps",
+      "town": "PAL centers citywide",
+      "area": "manhattan",
+      "kind": "nonprofit",
+      "focus": "Free day camp: academics, arts, sports & field trips",
+      "type": "Day",
+      "ages": "5–13",
+      "age_min": 5,
+      "age_max": 13,
+      "price": "Free",
+      "week_low": 0,
+      "week_high": 0,
+      "sliding": false,
+      "aid": null,
+      "dates": "Seven weeks in summer",
+      "hours": null,
+      "residents": "Children in communities facing high rates of poverty and crime",
+      "signup": null,
+      "events": [
+        {
+          "label": "2027 enrollment",
+          "kind": "info",
+          "season": 2027,
+          "when": "Not posted yet"
+        }
+      ],
+      "note": null,
+      "season": 2026,
+      "url": "https://palnyc.org/summer-camp",
+      "sources": [
+        "https://palnyc.org/summer-camp"
+      ],
+      "checked": "2026-11-28"
+    },
+    {
+      "id": "aviator-sports-camp",
+      "name": "Aviator Sports Summer Day Camp",
+      "town": "Floyd Bennett Field, Brooklyn",
+      "area": "brooklyn",
+      "kind": "private",
+      "focus": "Multi-sport day camp with rotating activities",
+      "type": "Day",
+      "ages": "4–15",
+      "age_min": 4,
+      "age_max": 15,
+      "price": null,
+      "week_low": null,
+      "week_high": null,
+      "sliding": false,
+      "aid": null,
+      "dates": null,
+      "hours": "9 AM–5 PM",
+      "residents": null,
+      "signup": "Online; register for bus service by April 30 for a custom stop",
+      "events": [
+        {
+          "label": "2027 dates and prices",
+          "kind": "info",
+          "season": 2027,
+          "when": "Not posted yet"
+        }
+      ],
+      "note": null,
+      "season": 2026,
+      "url": "https://www.aviatorsports.com/camps/summer-day-camps/",
+      "sources": [
+        "https://www.aviatorsports.com/camps/summer-day-camps/"
+      ],
+      "checked": "2026-11-28"
+    },
+    {
+      "id": "poly-prep-summer",
+      "name": "Poly Prep Summer Programs",
+      "town": "Dyker Heights, Brooklyn",
+      "area": "brooklyn",
+      "kind": "private",
+      "focus": "Multi-week day camp and performing arts camp",
+      "type": "Day",
+      "ages": "Kindergarten and up",
+      "age_min": null,
+      "age_max": null,
+      "price": "$5,095 (6-week program); $4,150 (5-week program)",
+      "week_low": 830,
+      "week_high": 849,
+      "sliding": false,
+      "aid": null,
+      "dates": "Jun 29–Aug 6 (year not stated)",
+      "hours": null,
+      "residents": null,
+      "signup": null,
+      "events": [
+        {
+          "label": "2027 registration",
+          "kind": "info",
+          "season": 2027,
+          "when": "Not posted yet"
+        }
+      ],
+      "note": "Daily lunch and snack included.",
+      "season": 2026,
+      "url": "https://www.polysummer.org/",
+      "sources": [
+        "https://www.polysummer.org/"
+      ],
+      "checked": "2026-11-28"
+    },
+    {
+      "id": "shorefront-y-camp",
+      "name": "Shorefront Y Summer Camp",
+      "town": "Brighton Beach, Brooklyn",
+      "area": "brooklyn",
+      "kind": "ymca",
+      "focus": "Day camp with weekly trips around the city",
+      "type": "Day",
+      "ages": "Entering K–9th grade",
+      "age_min": 5,
+      "age_max": 14,
+      "price": null,
+      "week_low": null,
+      "week_high": null,
+      "sliding": false,
+      "aid": null,
+      "dates": null,
+      "hours": null,
+      "residents": null,
+      "signup": null,
+      "events": [
+        {
+          "label": "2027 registration",
+          "kind": "info",
+          "season": 2027,
+          "when": "Coming soon"
+        }
+      ],
+      "note": null,
+      "season": 2026,
+      "url": "https://www.shorefronty.org/summer-camp/summer-camp",
+      "sources": [
+        "https://www.shorefronty.org/summer-camp/summer-camp"
+      ],
+      "checked": "2026-11-28"
+    },
+    {
+      "id": "surprise-lake-camp",
+      "name": "Surprise Lake Camp",
+      "town": "Cold Spring, NY",
+      "area": "away",
+      "kind": "nonprofit",
+      "focus": "Jewish overnight camp",
+      "type": "Overnight",
+      "ages": "Entering K–10th grade",
+      "age_min": 5,
+      "age_max": 15,
+      "price": null,
+      "week_low": null,
+      "week_high": null,
+      "sliding": false,
+      "aid": null,
+      "dates": null,
+      "hours": null,
+      "residents": null,
+      "signup": null,
+      "events": [
+        {
+          "label": "Virtual tour",
+          "kind": "info",
+          "season": 2027,
+          "date": "2026-12-02",
+          "time": "19:00"
+        },
+        {
+          "label": "Virtual tour",
+          "kind": "info",
+          "season": 2027,
+          "date": "2027-01-06",
+          "time": "19:00"
+        }
+      ],
+      "note": null,
+      "season": 2027,
+      "url": "https://surpriselake.org/",
+      "sources": [
+        "https://surpriselake.org/"
+      ],
+      "checked": "2026-11-28"
+    },
+    {
+      "id": "camp-ramapo",
+      "name": "Camp Ramapo (Ramapo for Children)",
+      "town": "Rhinebeck, NY",
+      "area": "away",
+      "kind": "nonprofit",
+      "focus": "Overnight camp for children with social, emotional and learning needs",
+      "type": "Overnight",
+      "ages": null,
+      "age_min": null,
+      "age_max": null,
+      "price": null,
+      "week_low": null,
+      "week_high": null,
+      "sliding": false,
+      "aid": null,
+      "dates": "One- to eight-week sessions, Jun 27–Aug 28, 2027",
+      "hours": null,
+      "residents": null,
+      "signup": "2027 dates and rates are online now",
+      "events": [],
+      "note": null,
+      "season": 2027,
+      "url": "https://ramapoforchildren.org/services-programs/camp-ramapo/",
+      "sources": [
+        "https://ramapoforchildren.org/services-programs/camp-ramapo/"
+      ],
+      "checked": "2026-11-28"
+    },
+    {
+      "id": "usdan-camp",
+      "name": "Usdan Summer Camp for the Arts",
+      "town": "Wheatley Heights, NY (Long Island)",
+      "area": "away",
+      "kind": "nonprofit",
+      "focus": "Arts summer camp",
+      "type": "Day",
+      "ages": "Grades K–12",
+      "age_min": 5,
+      "age_max": 18,
+      "price": null,
+      "week_low": null,
+      "week_high": null,
+      "sliding": false,
+      "aid": "Scholarships offered",
+      "dates": "1-, 4- or 8-week sessions, Jun 28–Aug 20, 2027",
+      "hours": null,
+      "residents": null,
+      "signup": "Priority enrollment open now",
+      "events": [],
+      "note": null,
+      "season": 2027,
+      "url": "https://usdan.org/",
+      "sources": [
+        "https://usdan.org/"
+      ],
+      "checked": "2026-11-28"
+    },
+    {
+      "id": "dec-summer-camps",
+      "name": "NYS DEC Summer Camps (Camp DeBruce and others)",
+      "town": "Catskills & upstate NY",
+      "area": "away",
+      "kind": "city",
+      "focus": "Environmental education, canoeing, fishing & overnight trips",
+      "type": "Overnight",
+      "ages": "11–17",
+      "age_min": 11,
+      "age_max": 17,
+      "price": "$350 per week",
+      "week_low": 350,
+      "week_high": 350,
+      "sliding": false,
+      "aid": "Many campers are sponsored by local conservation, sporting and community groups",
+      "dates": null,
+      "hours": "Sunday afternoon to Friday afternoon",
+      "residents": null,
+      "signup": null,
+      "events": [
+        {
+          "label": "2027 registration",
+          "kind": "info",
+          "season": 2027,
+          "when": "Not posted yet"
+        }
+      ],
+      "note": "Four state-run overnight camps: Colby, DeBruce (southern Catskills), Rushford and Pack Forest.",
+      "season": 2026,
+      "url": "https://dec.ny.gov/things-to-do/summer-camps",
+      "sources": [
+        "https://dec.ny.gov/things-to-do/summer-camps"
+      ],
+      "checked": "2026-11-28"
+    },
+    {
+      "id": "si-sunrise-day-camp",
+      "name": "Sunrise Day Camp – Staten Island (JCC of Staten Island)",
+      "town": "Staten Island",
+      "area": "staten_island",
+      "kind": "ymca",
+      "focus": "Day camp for children with cancer and their siblings",
+      "type": "Day",
+      "ages": null,
+      "age_min": null,
+      "age_max": null,
+      "price": "Free",
+      "week_low": 0,
+      "week_high": 0,
+      "sliding": false,
+      "aid": null,
+      "dates": null,
+      "hours": null,
+      "residents": null,
+      "signup": null,
+      "events": [],
+      "note": null,
+      "season": 2026,
+      "url": "https://www.sijcc.org/camps-after-school",
+      "sources": [
+        "https://www.sijcc.org/camps-after-school"
+      ],
+      "checked": "2026-11-28"
     }
   ],
   "leads": [
-    {
-      "name": "Central Park Zoo Summer Camp (WCS)",
-      "town": "Manhattan",
-      "url": "https://centralparkzoo.com/learn/camps"
-    },
-    {
-      "name": "Queens Zoo Summer Camp (WCS)",
-      "town": "Flushing Meadows, Queens",
-      "url": "https://queenszoo.com/learn/camps"
-    },
-    {
-      "name": "Prospect Park Zoo Summer Camp (WCS)",
-      "town": "Prospect Park, Brooklyn",
-      "url": "https://prospectparkzoo.com/learn/camps"
-    },
     {
       "name": "Intrepid Museum Camp Intrepid",
       "town": "Hell's Kitchen (Pier 86), Manhattan",
       "url": "https://intrepidmuseum.org/education/camp-intrepid"
     },
     {
-      "name": "Brooklyn Children's Museum Summer Camp",
+      "name": "Brooklyn Children's Museum (Summer Rising site)",
       "town": "Crown Heights, Brooklyn",
-      "url": "https://www.brooklynkids.org/"
+      "url": "https://www.brooklynkids.org/summer-camp/"
     },
     {
       "name": "Museum of the Moving Image Media Camp",
@@ -765,6 +1666,26 @@
       "name": "Queens Botanical Garden Kids Programs",
       "town": "Flushing, Queens",
       "url": "https://queensbotanical.org/kidsprograms/"
+    },
+    {
+      "name": "Children's Museum of the Arts Summer Camp",
+      "town": "Hudson Square, Manhattan",
+      "url": "https://www.cmany.org/camps/"
+    },
+    {
+      "name": "AileyCamp New York",
+      "town": "Hell's Kitchen, Manhattan",
+      "url": "https://ailey.org/community/aileycamp"
+    },
+    {
+      "name": "Manhattan Youth Downtown Day Camp",
+      "town": "Tribeca, Manhattan",
+      "url": "https://www.manhattanyouth.org/camps"
+    },
+    {
+      "name": "Camp Coding Space",
+      "town": "Manhattan",
+      "url": "https://www.thecodingspace.com/programs/camps-at-the-coding-space/"
     }
   ],
   "towns": [
