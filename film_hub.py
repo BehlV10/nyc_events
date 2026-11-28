@@ -286,7 +286,7 @@ def render_body(events, city_of=None, query="", title="Movies & Film in NYC", su
     hero = f"""<div class="film-hero"><div class="film-hero-inner">
     <div class="film-hero-top">
       <h1>{escape(title)}</h1>
-      <p class="film-sub">{escape(subtitle)}</p>
+      {f'<p class="film-sub">{escape(subtitle)}</p>' if subtitle else ""}
       <div class="film-stats"><span><strong>{len(films_all):,}</strong> films</span><span><strong>{len(theaters_all):,}</strong> theaters</span><span><strong>{n_times:,}</strong> showtimes</span><span><strong>{len(feats)}</strong> special screenings</span></div>
     </div>
     {carousel}

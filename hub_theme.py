@@ -254,7 +254,8 @@ STYLE_CSS["edm"] = """
 # hard-coded dark borders and the gold deepened for white.
 STYLE_CSS["film"] = """
   [data-theme="light"] body.film-hub { --film-gold:#a16207; --film-red:#dc2626; }
-  [data-theme="light"] .film-hero { background:radial-gradient(120% 140% at 0% 0%, #fdf0d5 0%, #ffffff 60%); border-color:var(--border); }
+  /* The hero (heading, stats, special-screenings carousel) stays a dark marquee band in light mode too:
+     its text is white, so a light background made it unreadable. Same as Boston's film page. */
   [data-theme="light"] .film-filters { border-bottom-color:var(--border); }
   [data-theme="light"] .film-day-tab, [data-theme="light"] .film-search, [data-theme="light"] .film-chip,
   [data-theme="light"] .film-kind, [data-theme="light"] .film-card, [data-theme="light"] .film-time { border-color:var(--border); }

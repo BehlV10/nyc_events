@@ -107,7 +107,8 @@ body.comedy-hub main {{ max-width: none; padding: 0 0 56px; }}
   font-family: 'Fredoka', system-ui, -apple-system, sans-serif;
   font-size: clamp(26px, 4vw, 38px); font-weight: 700; margin: 0 0 6px; color: #fff;
 }}
-.ch-stats {{ font-size: 14px; color: rgba(255,255,255,0.78); margin: 0; }}
+.ch-stats {{ display: flex; justify-content: center; flex-wrap: wrap; gap: 8px 20px; font-size: 14px; color: rgba(255,255,255,0.7); margin: 0; }}
+.ch-stats strong {{ color: #fff; font-size: 18px; }}
 .ch-carousel-head {{ display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }}
 .ch-eyebrow {{ font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: rgba(255,255,255,0.75); }}
 .ch-arrows {{ display: flex; gap: 6px; }}
@@ -501,9 +502,9 @@ def render_body(events, city_of, is_free_fn, query, title, subtitle, city_labels
     hero = (
         '<section class="ch-hero"><div class="ch-hero-inner">'
         '<div class="ch-hero-top">'
-        '<h1>Find live comedy shows in New York City</h1>'
-        f'<p class="ch-stats">{len(rows):,} upcoming shows · {unique_venues} venues'
-        f'{f" · {feat_count} featured headliners" if feat_count else ""}</p>'
+        '<h1>Comedy Shows</h1>'
+        f'<div class="ch-stats"><span><strong>{len(rows):,}</strong> shows</span><span><strong>{unique_venues}</strong> venues</span>'
+        f'{f"<span><strong>{feat_count}</strong> featured headliners</span>" if feat_count else ""}</div>'
         '</div>'
         f'{carousel_block}'
         '</div></section>'
