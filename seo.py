@@ -233,18 +233,6 @@ def _weekday_dates(today):
 
 HUBS = {
     # High-intent time + intent pages
-    # Same page as things-to-do-nyc-this-weekend (kept for old links): it points search engines
-    # there and stays out of the sitemap, so the two don't compete as duplicate content.
-    "weekend": {
-        "title": "Things to Do in NYC This Weekend", "time": "weekend",
-        "subtitle": "Concerts, comedy, DJ nights, markets, run clubs, and free events across all five boroughs this weekend.",
-        "badge": "THIS WEEKEND", "query": "#t=weekend", "canonical": "things-to-do-nyc-this-weekend",
-    },
-    "weekdays": {
-        "title": "Weekday Events in NYC (Mon–Thu)", "time": "weekdays",
-        "subtitle": "Monday through Thursday concerts, comedy, trivia, run clubs, talks, and free things to do across all five boroughs.",
-        "badge": "WEEKDAYS (MON–THU)", "query": "",
-    },
     "things-to-do-nyc-this-weekend": {
         "title": "Things to Do in NYC This Weekend", "time": "weekend",
         "subtitle": "Concerts, comedy, DJ nights, markets, run clubs, and free events across all five boroughs this weekend.",
@@ -859,6 +847,8 @@ def site_footer_links(prefix="../"):
 
 _CORE_NAV_SLUGS = (
     ("markets-festivals-nyc", "Markets & Festivals"),
+    ("comedy", "Comedy"),
+    ("film", "Film"),
     ("kids-family-events-nyc", "Kids & Family"),
     ("summer-camps", "Summer Camps"),
     ("edm", "DJ & EDM"),
@@ -870,11 +860,11 @@ def _hub_nav(active_slug, prefix="../"):
     seen = set()
     for slug, label in _CORE_NAV_SLUGS:
         seen.add(slug)
-        cls = ' class="active"' if slug == active_slug else ""
+        cls = ' class="active" aria-current="page"' if slug == active_slug else ""
         links.append(f'<a href="{prefix}{slug}/"{cls}>{escape(label)}</a>')
     if active_slug and active_slug not in seen and active_slug in HUBS:
         label = HUBS[active_slug]["title"].replace(" in NYC", "").replace(" Calendar", "")
-        links.append(f'<a href="{prefix}{active_slug}/" class="active">{escape(label)}</a>')
+        links.append(f'<a href="{prefix}{active_slug}/" class="active" aria-current="page">{escape(label)}</a>')
     return "\n    ".join(links)
 
 
@@ -1304,7 +1294,11 @@ def build_llms_txt(total_events, n_sources, site_url=None, exclude=()):
 # old slug -> new slug, optionally with a #fragment the page opens at (used when the old URL had none)
 HUB_REDIRECTS = {"dj-techno-nights-nyc": "edm", "comedy-nyc": "comedy",
                  # Christmas markets are the "Holiday & Winter" kind on the markets page now
-                 "christmas-markets-nyc": "markets-festivals-nyc#type=holiday"}
+                 "christmas-markets-nyc": "markets-festivals-nyc#type=holiday",
+                 # The weekend/weekday hubs and guides were date slices of the same picks as Highlights.
+                 # Their URLs stay alive for the weekly email and old Reddit posts.
+                 "weekend": "highlights", "weekdays": "highlights",
+                 "weekend-guide": "highlights", "weekday-guide": "highlights"}
 
 
 def render_redirect_page(new_slug, site_url=None):
@@ -1367,7 +1361,7 @@ def write_seo_files(base_dir, dated, total_events, n_sources, site_url=None, ven
         from roundup_guide import write_roundup_guides
         written.extend(write_roundup_guides(base_dir, site_url=site_url))
     except Exception as e:
-        print(f"Warning: failed to write weekend/weekday guide pages: {e}")
+        print(f"Warning: failed to write highlights page: {e}")
     for name, content in (
         ("sitemap.xml", build_sitemap(site_url, exclude=thin, extra=venue_sitemap)),
         ("robots.txt", build_robots(site_url)),

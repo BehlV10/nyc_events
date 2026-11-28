@@ -69,25 +69,26 @@ class HubHeaderAndFooter(unittest.TestCase):
         self.assertNotRegex(page, r'class="count">[^<]*upcoming listings')
 
 
-class WeekendAlias(unittest.TestCase):
-    def test_weekend_points_at_the_keyword_page(self):
-        dated = _dated({"Club": [("Saturday Party", _day_at(2, 22), {})]})
-        page = seo.render_hub_page("weekend", dated)
-        self.assertIn('rel="canonical" href="https://nycfunevents.com/things-to-do-nyc-this-weekend/"', page)
+class OldGuideUrlsRedirect(unittest.TestCase):
+    """/weekend/, /weekdays/ and the weekend/weekday guides were folded into /highlights/ (as in Boston)."""
 
-    def test_alias_left_out_of_sitemap(self):
+    def test_old_urls_forward_to_highlights(self):
+        import tempfile
+        for slug in ("weekend", "weekdays", "weekend-guide", "weekday-guide"):
+            self.assertEqual(seo.HUB_REDIRECTS[slug], "highlights")
+            self.assertNotIn(slug, seo.HUBS)
+        page = seo.render_redirect_page("highlights", "https://nycfunevents.com")
+        self.assertIn('location.replace("../highlights/"', page)
+        with tempfile.TemporaryDirectory() as d:
+            self.assertEqual(len(roundup_guide.write_roundup_guides(d, "https://nycfunevents.com")), 1)
+            self.assertEqual(sorted(os.listdir(d)), ["highlights"])
+
+    def test_sitemap_has_highlights_not_the_old_urls(self):
         sm = seo.build_sitemap(site_url="https://nycfunevents.com")
-        self.assertNotIn("<loc>https://nycfunevents.com/weekend/</loc>", sm)
+        for slug in ("weekend", "weekdays", "weekend-guide", "weekday-guide"):
+            self.assertNotIn(f"<loc>https://nycfunevents.com/{slug}/</loc>", sm)
+        self.assertIn("<loc>https://nycfunevents.com/highlights/</loc>", sm)
         self.assertIn("<loc>https://nycfunevents.com/things-to-do-nyc-this-weekend/</loc>", sm)
-
-
-class GuideDayPills(unittest.TestCase):
-    def test_pills_use_the_theme_card_colour(self):
-        # --card-2 is not defined in the light palette, so the pills fell back to a dark
-        # background under dark text: unreadable.
-        rule = re.search(r"\.jump-bar a \{([^}]*)\}", roundup_guide.GUIDE_CSS).group(1)
-        self.assertNotIn("--card-2", rule)
-        self.assertIn("var(--card", rule)
 
 
 class CampsDatesOnPhones(unittest.TestCase):
