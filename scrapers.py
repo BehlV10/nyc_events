@@ -13792,6 +13792,12 @@ _ALL_VENUES = [
     {"name": "The Studio Museum in Harlem (events)", "url": "https://www.studiomuseum.org/events", "ua": UA_CHROME, "scraper": scrape_studio_museum_events, "default_category": "art"},
     {"name": "The Second City New York (own calendar)", "url": "https://www.secondcity.com/shows/new-york", "ua": UA_CHROME, "scraper": scrape_second_city_ny, "default_category": "comedy"},
     {"name": "Bronx Little Italy / Arthur Avenue (Belmont BID)", "url": "https://bronxlittleitaly.com/events/", "ua": UA_CHROME, "scraper": scrape_bronx_little_italy, "default_category": "community"},
+    # Organizers' own sites, replacing their Eventbrite feeds (Nov 2026 audit: same or more events).
+    {"name": "THE DL (own calendar)", "url": "https://www.thedl-nyc.com/events", "ua": UA_CHROME, "scraper": scrape_jsonld, "default_category": "party"},
+    {"name": "Mozart for Munchkins (own calendar)", "url": "https://mozartformunchkins.com/wp-json/tribe/events/v1/events?per_page=50", "ua": UA_CHROME, "scraper": scrape_tribe_events_api, "default_category": "family"},
+    {"name": "NY Minute Dating (own calendar)", "url": "https://www.nyminutedating.com/events", "ua": UA_CHROME, "scraper": scrape_jsonld, "default_category": "community"},
+    {"name": "The Billie Holiday Theatre (own calendar)", "url": "https://thebillieholidaytheatre.org/wp-json/tribe/events/v1/events?per_page=50", "ua": UA_CHROME, "scraper": scrape_tribe_events_api, "default_category": "theater"},
+    {"name": "Jumpin Entertainment (own calendar)", "url": "https://jumpinentertainment.com/wp-json/tribe/events/v1/events?per_page=50", "ua": UA_CHROME, "scraper": scrape_tribe_events_api, "default_category": "dance"},
     {"name": "New York Transit Museum", "url": "https://www.nytransitmuseum.org/wp-json/tribe/events/v1/events?per_page=50", "ua": UA_CHROME, "scraper": scrape_tribe_events_api, "default_category": "family"},
     {"name": "Scandinavia House", "url": "https://www.scandinaviahouse.org/wp-json/tribe/events/v1/events?per_page=50", "ua": UA_CHROME, "scraper": scrape_tribe_events_api, "default_category": "art"},
     {"name": "Ukrainian Institute of America", "url": "https://ukrainianinstitute.org/wp-json/tribe/events/v1/events?per_page=50", "ua": UA_CHROME, "scraper": scrape_tribe_events_api, "default_category": "art"},
@@ -13908,12 +13914,11 @@ _ALL_VENUES = [
     {"name": "Tight Pants Comedy", "url": "https://www.eventbrite.com/api/v3/organizers/58671695943/events/?order_by=start_asc", "ua": UA_CHROME, "scraper": scrape_eventbrite_organizer, "default_category": "comedy"},
     {"name": "Broadway Comedy Club", "url": "https://www.eventbrite.com/api/v3/organizers/20163541646/events/", "ua": UA_CHROME, "scraper": scrape_eventbrite_organizer, "default_category": "comedy"},
     {"name": "Greenwich Village Comedy Club", "url": "https://www.eventbrite.com/api/v3/organizers/30712345978/events/", "ua": UA_CHROME, "scraper": scrape_eventbrite_organizer, "default_category": "comedy"},
-    {"name": "The Grisly Pear Comedy Club", "url": "https://www.eventbrite.com/api/v3/organizers/67868093233/events/", "ua": UA_CHROME, "scraper": scrape_eventbrite_organizer, "default_category": "comedy"},
+    {"name": "The Grisly Pear Comedy Club (own calendar)", "url": "https://www.grislypearstandup.com/", "ua": UA_CHROME, "scraper": scrape_jsonld, "default_category": "comedy"},  # both clubs; replaced the Eventbrite organizer feed (Nov 2026)
     {"name": "St. Marks Comedy Club", "url": "https://www.eventbrite.com/api/v3/organizers/34303274747/events/", "ua": UA_CHROME, "scraper": scrape_eventbrite_organizer, "default_category": "comedy"},
     {"name": "Q.E.D. Astoria (Comedy & Arts)", "url": "https://qedastoria.com/apps/events/calendar", "ua": UA_CHROME, "scraper": scrape_qed_astoria, "default_category": "comedy"},
     {"name": "New York Comedy Club", "url": "https://www.eventbrite.com/d/ny--new-york/new-york-comedy-club/", "ua": UA_CHROME, "scraper": scrape_eventbrite_jsonld, "default_category": "comedy"},
     {"name": "The Tiny Cupboard (Bushwick Rooftop Comedy)", "url": "https://www.thetinycupboard.com/calendar", "ua": UA_CHROME, "scraper": scrape_tiny_cupboard, "default_category": "comedy"},
-    {"name": "Brooklyn Comedy Collective (Eris Mainstage)", "url": "https://www.eventbrite.com/api/v3/organizers/27620063469/events/?order_by=start_asc", "ua": UA_CHROME, "scraper": scrape_eventbrite_organizer, "default_category": "comedy"},
 
     # Free Events Aggregators & Citywide Parks
     {"name": "NYC Parks Free Public Events", "url": "https://www.nycgovparks.org/xml/events_300_rss.xml", "ua": UA_CHROME, "scraper": scrape_nyc_parks, "default_category": "outdoors"},

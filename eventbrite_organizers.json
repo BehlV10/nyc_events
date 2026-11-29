@@ -582,28 +582,12 @@
    "upcoming_when_added": 50
   },
   {
-   "id": "68977253383",
-   "kind": "organizer",
-   "name": "THE DL",
-   "category": "party",
-   "added": "2026-11-05",
-   "upcoming_when_added": 16
-  },
-  {
    "id": "35169766023",
    "kind": "organizer",
    "name": "Cafe Wha?",
    "category": "music",
    "added": "2026-11-05",
    "upcoming_when_added": 50
-  },
-  {
-   "id": "120060484321",
-   "kind": "organizer",
-   "name": "Mozart for Munchkins",
-   "category": "family",
-   "added": "2026-11-05",
-   "upcoming_when_added": 6
   },
   {
    "id": "34738528343",
@@ -684,14 +668,6 @@
    "category": "family",
    "added": "2026-11-05",
    "upcoming_when_added": 11
-  },
-  {
-   "id": "12958050825",
-   "kind": "organizer",
-   "name": "NY Minute Dating",
-   "category": "community",
-   "added": "2026-11-05",
-   "upcoming_when_added": 14
   },
   {
    "id": "18898315629",
@@ -828,14 +804,6 @@
    "category": "books",
    "added": "2026-11-05",
    "upcoming_when_added": 9
-  },
-  {
-   "id": "121391640642",
-   "kind": "organizer",
-   "name": "Upper East Side Comedy Club",
-   "category": "comedy",
-   "added": "2026-11-05",
-   "upcoming_when_added": 25
   },
   {
    "id": "121111679537",
@@ -1004,14 +972,6 @@
    "category": "music",
    "added": "2026-11-05",
    "upcoming_when_added": 5
-  },
-  {
-   "id": "13546564786",
-   "kind": "organizer",
-   "name": "The Billie Holiday Theatre",
-   "category": "theater",
-   "added": "2026-11-05",
-   "upcoming_when_added": 4
   },
   {
    "id": "121095834392",
@@ -1300,14 +1260,6 @@
    "category": "party",
    "added": "2026-11-05",
    "upcoming_when_added": 15
-  },
-  {
-   "id": "120447424071",
-   "kind": "organizer",
-   "name": "Brooklyn Navy Yard",
-   "category": "community",
-   "added": "2026-11-05",
-   "upcoming_when_added": 3
   },
   {
    "id": "61570043343",
@@ -1748,14 +1700,6 @@
    "category": "community",
    "added": "2026-11-05",
    "upcoming_when_added": 11
-  },
-  {
-   "id": "13227280331",
-   "kind": "organizer",
-   "name": "Cooper Union for the Advancement of Science & Art",
-   "category": "music",
-   "added": "2026-11-05",
-   "upcoming_when_added": 5
   },
   {
    "id": "18018805857",
@@ -2781,14 +2725,6 @@
    "upcoming_when_added": 8
   },
   {
-   "id": "33126418015",
-   "kind": "organizer",
-   "name": "Club Cumming",
-   "category": "theater",
-   "added": "2026-11-25",
-   "upcoming_when_added": 13
-  },
-  {
    "id": "10706971808",
    "kind": "organizer",
    "name": "KinKa",
@@ -2987,14 +2923,6 @@
    "category": "party",
    "added": "2026-11-25",
    "upcoming_when_added": 20
-  },
-  {
-   "id": "44821438083",
-   "kind": "organizer",
-   "name": "Jumpin Entertainment",
-   "category": "dance",
-   "added": "2026-11-25",
-   "upcoming_when_added": 2
   },
   {
    "id": "19162951201",
@@ -3467,6 +3395,60 @@
    "kind": "organizer",
    "name": "The Renee & Chaim Gross Foundation",
    "reason": "repeating studio tours (94% the same 1-2 listings); held by vendor check, rejected on review"
+  },
+  {
+   "id": "68977253383",
+   "kind": "organizer",
+   "name": "THE DL",
+   "reason": "replaced by its own calendar (https://www.thedl-nyc.com/events): same or more events (Nov 2026 audit)"
+  },
+  {
+   "id": "120060484321",
+   "kind": "organizer",
+   "name": "Mozart for Munchkins",
+   "reason": "replaced by its own calendar (https://mozartformunchkins.com/): same or more events (Nov 2026 audit)"
+  },
+  {
+   "id": "12958050825",
+   "kind": "organizer",
+   "name": "NY Minute Dating",
+   "reason": "replaced by its own calendar (https://www.nyminutedating.com/events): same or more events (Nov 2026 audit)"
+  },
+  {
+   "id": "13546564786",
+   "kind": "organizer",
+   "name": "The Billie Holiday Theatre",
+   "reason": "replaced by its own calendar (https://thebillieholidaytheatre.org/events/): same or more events (Nov 2026 audit)"
+  },
+  {
+   "id": "44821438083",
+   "kind": "organizer",
+   "name": "Jumpin Entertainment",
+   "reason": "replaced by its own calendar (https://jumpinentertainment.com/events/): same or more events (Nov 2026 audit)"
+  },
+  {
+   "id": "121391640642",
+   "kind": "organizer",
+   "name": "Upper East Side Comedy Club",
+   "reason": "duplicate of the direct source \"Upper East Side Comedy Club (own calendar)\" (97-100% of its events already there, Nov 2026 audit)"
+  },
+  {
+   "id": "33126418015",
+   "kind": "organizer",
+   "name": "Club Cumming",
+   "reason": "duplicate of the direct source \"Club Cumming (own calendar)\" (97-100% of its events already there, Nov 2026 audit)"
+  },
+  {
+   "id": "120447424071",
+   "kind": "organizer",
+   "name": "Brooklyn Navy Yard",
+   "reason": "duplicate of the direct source \"Wallabout Wonderland Holiday Market (Brooklyn Navy Yard)\" (97-100% of its events already there, Nov 2026 audit)"
+  },
+  {
+   "id": "13227280331",
+   "kind": "organizer",
+   "name": "Cooper Union for the Advancement of Science & Art",
+   "reason": "duplicate of the direct source \"Cooper Union Public Programs\" (all of its events already there, Nov 2026 audit)"
   }
  ],
  "pending": []
