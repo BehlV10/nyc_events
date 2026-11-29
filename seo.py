@@ -1107,6 +1107,11 @@ def render_hub_page(slug, dated, site_url=None, max_events=120, info_out=None):
         extra_head, extra_css, foot_js = tech_hub.TECH_HEAD, tech_hub.TECH_CSS, tech_hub.TECH_JS
         body_tag = '<body class="tech-hub">'
     elif hub.get("style") == "film":
+        import film_posters
+        try:
+            film_posters.refresh(events)   # look up posters for new picture-less titles (cached in film_posters.json)
+        except Exception as err:
+            print(f"  Film posters skipped: {err}")
         hero, filters, body = film_hub.render_body(events, city_of, hub["query"], "Film, Indie Movies & 35mm", "", CITY_LABELS)
         extra_head, extra_css, foot_js = film_hub.FILM_FONTS, film_hub.FILM_CSS, film_hub.FILM_JS
         body_tag = '<body class="film-hub">'
