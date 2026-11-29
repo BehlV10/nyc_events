@@ -53,7 +53,7 @@ from newsletter import PAGE_SLUG as NEWSLETTER_SLUG, newsletter_signup_html
 from light_theme import LIGHT_THEME_CSS
 from scrapers import theater_only_by_lookalike  # noqa: E402
 from scrapers import _MARKET_OVERRIDABLE, admission_price, is_market_or_festival, keep_music_venue_category, mentions_free
-from venues_geo import resolve_event_geo
+from venues_geo import _named_borough, resolve_event_geo
 from markets_hub import (
     is_market,
     is_vendor_festival,
@@ -173,7 +173,7 @@ CITY_RULES = [
         "the slipper room", "slipper room", "bibliotheque", "the shed", "hudson yards",
         "metrograph", "roxy cinema", "angelika", "le bain", "skip the small talk",
         "village vanguard", "dizzy's",
-        "comedy cellar", "central park", "summerstage", "the skint",
+        "comedy cellar", "central park", "summerstage",
         "union square greenmarket", "union square", "grand bazaar nyc", "grand bazaar",
         "the met", "metropolitan museum", "moma", "whitney", "guggenheim",
         "high line", "pier 17", "pier 57", "little island", "chelsea market",
@@ -494,14 +494,48 @@ def _event_city_from(venue, source, geo=None, event=None):
     if zc:
         return zc
     # 3. Match borough needle rules
+    hit = _match_city_rules(hay)
+    bare_city = hit and hit[1] == "new york, ny" and not re.search(r"\d", hay)  # "New York, NY", no street or ZIP
+    if hit and (hit[1] in _GENERIC_NYC_NEEDLES or bare_city) and event:
+        # Only "NYC" / "New York" matched: that's usually a feed's own name standing in for the venue
+        # ("The Skint NYC (Ongoing)", "BlkTivity NYC", "CourseHorse NYC Classes"), not a Manhattan
+        # address. A specific place in the title wins: "Shop Small Greenpoint Fall Crawl",
+        # "Pickleball (Brooklyn)", "Roebling Rink at Brooklyn Bridge Park".
+        named = _title_borough((event.get("name") or "").lower())
+        if named and named != "manhattan":
+            return named
+    if hit:
+        return hit[0]
+    return "citywide"  # in NYC as far as we know, borough unknown
+
+
+# Needles that only say "somewhere in New York City" (feed names, "New York, NY" addresses).
+# "Manhattan" and a "New York, NY" address are real location info, so they aren't in this set.
+_GENERIC_NYC_NEEDLES = frozenset(("new york city", "new york", "nyc"))
+
+
+def _title_borough(title):
+    """Outer borough a title names by place (whole words: a borough, neighborhood or park), else None.
+    Venue names aren't used: "Sip & Play Friday's" at a lounge isn't the Park Slope café."""
+    named = _named_borough(title)
+    if named:
+        return named
+    for city, words in _EXTRA_CITY_NEEDLES.items():
+        if any(re.search(r"\b" + re.escape(w) + r"\b", title) for w in words):
+            return city
+    return None
+
+
+def _match_city_rules(hay):
+    """(borough, needle) for the first CITY_RULES needle in hay, else None."""
     for city, needles in CITY_RULES:
         for n in needles:
             if len(n) <= 4:
                 if re.search(r"\b" + re.escape(n) + r"\b", hay):
-                    return city
+                    return city, n
             elif n in hay:
-                return city
-    return "citywide"  # in NYC as far as we know, borough unknown
+                return city, n
+    return None
 
 
 def _maps_link(venue, city):
