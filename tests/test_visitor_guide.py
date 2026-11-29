@@ -18,11 +18,15 @@ class VisitorGuideTests(unittest.TestCase):
     def test_deals_and_nav(self):
         for needle in ("tdf.org/tkts", "luckyseat.com", "culturepass.nyc", "Katz"):
             self.assertIn(needle, self.html)
-        self.assertIn('href="../things-to-do-nyc/" class="active"', self.html)
+        self.assertIn('href="../things-to-do/" class="active"', self.html)
+
+    def test_old_address_redirects(self):
+        self.assertEqual(seo.HUB_REDIRECTS["things-to-do-nyc"], "things-to-do")
+        self.assertIn("<h1>Things to Do</h1>", self.html)
 
     def test_in_sitemap_and_footer(self):
-        self.assertIn("things-to-do-nyc/</loc>", seo.build_sitemap("https://example.com/"))
-        self.assertIn("things-to-do-nyc/", seo.site_footer_links("../"))
+        self.assertIn("things-to-do/</loc>", seo.build_sitemap("https://example.com/"))
+        self.assertIn("things-to-do/", seo.site_footer_links("../"))
 
 
 if __name__ == "__main__":
