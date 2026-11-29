@@ -87,3 +87,14 @@ test("errors: bad city is a tool error, unknown method is a JSON-RPC error", asy
   const missing = (await rpc(e, { jsonrpc: "2.0", id: 7, method: "tools/call", params: { name: "get_event", arguments: { city: "nyc", id: "zzz" } } })).body.result;
   assert.equal(missing.isError, true);
 });
+
+test("REST day files for non-MCP clients", async () => {
+  const e = env(new Date());
+  const idx = await worker.fetch(new Request("https://mcp.test/v1/nyc/index.json"), e);
+  assert.equal(idx.status, 200);
+  assert.equal((await idx.json()).city, "nyc");
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(new Date());
+  const d = await worker.fetch(new Request(`https://mcp.test/v1/nyc/days/${today}.json`), e);
+  assert.equal((await d.json()).events.length, 2);
+  assert.equal((await worker.fetch(new Request("https://mcp.test/v1/la/index.json"), e)).status, 404);
+});

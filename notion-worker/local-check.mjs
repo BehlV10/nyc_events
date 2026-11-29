@@ -1,0 +1,11 @@
+import worker from "./dist/index.js";
+console.log("capabilities:", worker.capabilities.map((c) => `${c._tag}:${c.key}`).join(", "));
+console.log("databases:", worker.manifest.databases.map((d) => d.config.initialTitle).join(" | "));
+const t = await worker.run("searchEvents", { city: "nyc", when: "tonight", area: "brooklyn", category: "comedy", free_only: null, max_price: 20, query: null, limit: 3 });
+console.log("searchEvents ->", (t.summary || JSON.stringify(t)).slice(0, 600));
+const n = await worker.run("eventsNear", { city: "boston", near: "Harvard Square", when: "this weekend", radius_miles: 0.5, limit: 3 });
+console.log("eventsNear ->", (n.summary || JSON.stringify(n)).slice(0, 500));
+const s = await worker.run("nycEventsSync", undefined);
+console.log("nycEventsSync -> rows:", s.changes.length, "hasMore:", s.hasMore, "nextState:", JSON.stringify(s.nextState));
+const b = await worker.run("bostonEventsSync", { state: { day: 2 } }).catch((e) => ({ err: String(e).slice(0, 200) }));
+console.log("bostonEventsSync day 2 ->", b.err || `rows: ${b.changes.length}, hasMore: ${b.hasMore}`);

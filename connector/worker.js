@@ -326,6 +326,13 @@ export default {
       return json({ name: SERVER_INFO.title, mcp_endpoint: `${url.origin}/mcp`, transport: "streamable-http", tools: TOOLS.map((t) => t.name),
         cities: CITIES, docs: "Add this URL as a custom connector in Claude (Settings > Connectors) or any MCP client." });
     }
+    // Plain read-only JSON for non-MCP clients (the Notion Worker sync):
+    // /v1/<city>/index.json and /v1/<city>/days/YYYY-MM-DD.json
+    const rest = url.pathname.match(/^\/v1\/(nyc|boston)\/(?:(index)|days\/(\d{4}-\d{2}-\d{2}))\.json$/);
+    if (rest && request.method === "GET") {
+      const value = await kvJson(env, rest[2] ? `${rest[1]}:index` : `${rest[1]}:day:${rest[3]}`);
+      return value ? json(value, 200, { "Cache-Control": "public, max-age=300" }) : json({ error: "not found" }, 404);
+    }
     if (url.pathname !== "/mcp") return json({ error: "not found" }, 404);
     if (request.method === "GET") return json({ error: "This server does not open an SSE stream; POST JSON-RPC to /mcp." }, 405, { Allow: "POST" });
     if (request.method === "DELETE") return new Response(null, { status: 204, headers: CORS });
