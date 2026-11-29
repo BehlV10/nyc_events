@@ -72,6 +72,16 @@ class TestSiteUrl(unittest.TestCase):
         self.assertIn(f"Sitemap: {site}/sitemap.xml", seo.build_robots(site))
         self.assertIn(f"{site}/events.ics", seo.build_llms_txt(12345, 600, site))
 
+    def test_robots_allows_search_crawlers_and_blocks_training_crawlers(self):
+        from urllib.robotparser import RobotFileParser
+        site = "https://nycevents.example"
+        rp = RobotFileParser()
+        rp.parse(seo.build_robots(site).splitlines())
+        for bot in ("Googlebot", "Bingbot", "OAI-SearchBot", "ChatGPT-User", "PerplexityBot", "Claude-User", "SomeBrowser"):
+            self.assertTrue(rp.can_fetch(bot, f"{site}/comedy/"), bot)
+        for bot in ("GPTBot", "ClaudeBot", "CCBot", "Google-Extended", "Applebot-Extended", "Bytespider"):
+            self.assertFalse(rp.can_fetch(bot, f"{site}/comedy/"), bot)
+
     def test_every_hub_output_is_gitignored(self):
         with open(os.path.join(BASE_DIR, ".gitignore")) as f:
             ignored = f.read()

@@ -158,6 +158,18 @@ def export_json(dest="events.json"):
     print(f"wrote {dest}: {new_total} events across {len(data.get('venues', []))} venues")
 
 
+def _write_api_files(base_dir, ctx):
+    """api/v1 day files (see export_api) from the same de-duplicated listings the page shows."""
+    import template
+    from export_api import write_api
+    events = [e for _, evs in ctx["dated"] for e in evs]
+
+    def area(e, geo):
+        return template._event_city(e.get("venue"), e.get("_source_venue"), geo, e)
+
+    return write_api(base_dir, events, "nyc", ctx["site_url"], area_fn=area, geo_fn=template._cached_geo)
+
+
 def export_html(dest="index.html", source_json="events.json"):
     data = None
     if os.path.exists(source_json):
@@ -199,6 +211,7 @@ def export_html(dest="index.html", source_json="events.json"):
             ("landing pages & crawler files", lambda: seo.write_seo_files(base_dir, ctx.get("dated_all") or ctx["dated"], ctx["total"], ctx["n_sources"], ctx["site_url"], venues=ctx.get("venue_index"))),
             ("RSS & iCal feeds", lambda: write_feeds(base_dir, ctx["dated"], ctx["site_url"])),
             ("OpenGraph images", lambda: write_og_images(base_dir, ctx["dated"], ctx["total"], ctx["site_url"])),
+            ("API data files", lambda: _write_api_files(base_dir, ctx)),
         )
         for label, fn in steps:
             try:

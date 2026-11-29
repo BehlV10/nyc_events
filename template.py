@@ -2018,6 +2018,21 @@ def _distinct_venues(v1_low, v2_low, e1, e2):
     return abs(g1["lat"] - g2["lat"]) > DISTINCT_PIN_DEG or abs(g1["lng"] - g2["lng"]) > DISTINCT_PIN_DEG
 
 
+_GENERIC_VENUES = {"new york city", "nyc", "new york", "new york, ny", "brooklyn", "manhattan", "queens", "bronx",
+                   "staten island", "various locations", "tba", "tbd"}
+
+
+def _venue_from_address(e):
+    """An aggregator that couldn't find a venue says "New York City" while its address names the
+    place ("Dumbo Archway + Plaza, Brooklyn, 11201"). Use that place as the venue so the listing can
+    match the venue's own (The Skint's "Brooklyn flea holiday market" vs Brooklyn Flea's)."""
+    if (e.get("venue") or "").strip().lower() not in _GENERIC_VENUES:
+        return
+    place = (e.get("address") or "").split(",")[0].strip()
+    if len(place) >= 4 and not re.match(r"^\d", place) and place.lower() not in _GENERIC_VENUES:
+        e["venue"] = place
+
+
 def _merge_duplicates(events, word_freq=None):
     """Collapse events sharing a normalized name or head title within the same day bucket.
 
@@ -2026,6 +2041,9 @@ def _merge_duplicates(events, word_freq=None):
     showtimes from the same primary source (e.g. 7:00 PM and 9:30 PM performances),
     while merging cross-source postings of the same show.
     """
+    for ev in events:
+        if isinstance(ev, dict):
+            _venue_from_address(ev)
     seen_exact = {}
     seen_head = {}
     seen_url = {}
@@ -2144,6 +2162,8 @@ def _merge_duplicates(events, word_freq=None):
             "brewing", "cafe", "café", "center", "hall", "club", "studio", "house", "room",
             # every library shares these; branches are told apart by their own names
             "public", "library", "branch", "main", "central", "square", "sq", "arena", "stadium",
+            # markets share these: "Artists & Fleas Williamsburg" is not the "Brooklyn Flea"
+            "flea", "market",
         }
         # len >= 2: the "s" of "Rudy's" / "Lou's" is not a shared venue word
         w1 = {re.sub(r"s$", "", w) for w in re.findall(r"\w+", v1_low) if len(w) >= 2} - generic_vwords

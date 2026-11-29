@@ -1319,16 +1319,27 @@ def build_sitemap(site_url=None, lastmod=None, exclude=(), extra=()):
     return f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{rows}\n</urlset>\n'
 
 
-AI_CRAWLERS = ("GPTBot", "ChatGPT-User", "OAI-SearchBot", "ClaudeBot", "Claude-User", "PerplexityBot",
-               "Applebot", "Applebot-Extended", "Google-Extended", "Bingbot", "Googlebot")
+# Search & AI answer crawlers index pages to cite and link them: allowed.
+SEARCH_CRAWLERS = ("Googlebot", "Bingbot", "OAI-SearchBot", "ChatGPT-User", "PerplexityBot", "Perplexity-User",
+                   "Claude-SearchBot", "Claude-User", "Applebot")
+# Model-training crawlers: event listings are stale long before a model ships, so opt out. These are
+# also blocked at the Cloudflare firewall; Google-Extended and Applebot-Extended are robots.txt-only
+# opt-outs that don't affect Google Search or Apple search.
+TRAINING_CRAWLERS = ("GPTBot", "ClaudeBot", "anthropic-ai", "Google-Extended", "Applebot-Extended", "CCBot",
+                     "Bytespider", "meta-externalagent", "cohere-ai", "cohere-training-data-crawler")
 
 
 def build_robots(site_url=None):
     """Note: crawlers only read robots.txt at a host's root, so this takes effect once the site
     is on its own domain (on github.io the sitemap is submitted via Search Console instead)."""
     site_url = site_url or get_site_url()
-    agents = "\n\n".join(f"User-agent: {a}\nAllow: /" for a in AI_CRAWLERS)
-    return f"User-agent: *\nAllow: /\n\n{agents}\n\nSitemap: {page_url('sitemap.xml', site_url)}\n"
+    allowed = "\n\n".join(f"User-agent: {a}\nAllow: /" for a in SEARCH_CRAWLERS)
+    blocked = "\n\n".join(f"User-agent: {a}\nDisallow: /" for a in TRAINING_CRAWLERS)
+    # Blocked groups first: parsers that take the first group whose name is contained in the bot's
+    # name (Python's urllib.robotparser) would otherwise read Applebot-Extended as Applebot.
+    # Google and Apple pick the most specific group, so the order doesn't change what they do.
+    return (f"User-agent: *\nAllow: /\n\n{blocked}\n\n{allowed}\n\n"
+            f"Sitemap: {page_url('sitemap.xml', site_url)}\n")
 
 
 def build_llms_txt(total_events, n_sources, site_url=None, exclude=()):
