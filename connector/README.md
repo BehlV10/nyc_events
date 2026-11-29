@@ -33,3 +33,11 @@ event's own page; text output asks the model to share the link and credit the si
 
 `node --test` (fake KV; MCP handshake, every tool, date logic).
 Verified live with the official MCP Python SDK client (`mcp` 2.3.0, streamable HTTP).
+
+## Directory listings (Claude and ChatGPT)
+
+`listing/LISTING.md` has the copy, test cases and steps for both directories. `listing/openai-plugin/` is
+the ChatGPT plugin package (zip its contents). Public pages the listings point to: `/privacy/`, `/terms/`
+and `/support/` on both sites (`policy_pages.py`). For ChatGPT's domain check, store the portal's token
+with `npx wrangler secret put OPENAI_APPS_CHALLENGE`; the Worker serves it at
+`/.well-known/openai-apps-challenge`. Every tool is annotated read-only, non-destructive and idempotent.

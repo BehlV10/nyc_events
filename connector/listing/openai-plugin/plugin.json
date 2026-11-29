@@ -1,0 +1,88 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "nyc-boston-events",
+  "version": "1.0.0",
+  "description": "Search thousands of upcoming events in New York City and the Boston area (concerts, comedy, nightlife, theater, markets, family and free events), gathered daily from hundreds of venue calendars. Every answer links to the event's own page.",
+  "author": { "name": "NYC Fun Events", "email": "hello@nycfunevents.com", "url": "https://nycfunevents.com" },
+  "homepage": "https://nycfunevents.com/support/#assistant",
+  "keywords": ["events", "things to do", "new york", "nyc", "boston", "cambridge", "concerts", "comedy", "free events", "nightlife"],
+  "extensions": {
+    "com.openai": {
+      "auth": { "type": "none" },
+      "interface": {
+        "displayName": "NYC & Boston Events",
+        "shortDescription": "Find things to do tonight",
+        "longDescription": "Find out what's on in New York City and the Boston area. Ask for comedy, live music, DJ nights, theater, film, markets, family events, free events and more, by date (today, tonight, this weekend or a specific day), borough or city, neighborhood, category, price and start time, or ask what's happening near a neighborhood or venue.\n\nListings come from NYC Fun Events (nycfunevents.com) and Wicked Boston Events (wickedbostonevents.com), independent, ad-free calendars that gather events from hundreds of venue and organizer calendars and refresh at least twice a day. Results cover the next two weeks and include the time, venue, area, price and a link to each event's own page so you can check details and get tickets from the venue.\n\nRead-only and free: no sign-in, and it never sees your chats or account.",
+        "developerName": "NYC Fun Events",
+        "category": "Lifestyle",
+        "capabilities": [
+          "Search events by date, area, category, price and keywords",
+          "Find events near a neighborhood, venue or location",
+          "Look up one event's full listing",
+          "List event categories and areas with counts"
+        ],
+        "websiteURL": "https://nycfunevents.com",
+        "supportURL": "https://nycfunevents.com/support/",
+        "privacyPolicyURL": "https://nycfunevents.com/privacy/",
+        "termsOfServiceURL": "https://nycfunevents.com/terms/",
+        "defaultPrompt": [
+          "What free comedy is on in Brooklyn tonight?",
+          "Find live jazz near the West Village this weekend.",
+          "What's happening in Cambridge, MA on Saturday?"
+        ],
+        "brandColor": "#2F6FE0",
+        "brandColorDark": "#61A0FF",
+        "composerIcon": "./assets/icon.png",
+        "logo": "./assets/icon.png"
+      },
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Search by date, borough, category and price",
+              "prompt": "What free comedy is on in Brooklyn tonight?",
+              "tools_triggered": "search_events",
+              "expected_behavior": "Calls search_events with city nyc, when tonight, area brooklyn, category comedy and free_only true, then lists the free comedy shows in Brooklyn tonight with time, venue, neighborhood and a link to each event's page, or says none were found."
+            },
+            {
+              "description": "Events near a neighborhood",
+              "prompt": "Find live jazz near the West Village this weekend.",
+              "tools_triggered": "events_near",
+              "expected_behavior": "Calls events_near with city nyc, near West Village, when this weekend and a jazz/music filter, then lists nearby jazz events, nearest first, with day, time, venue, distance and links."
+            },
+            {
+              "description": "Boston-area city search",
+              "prompt": "What's happening in Cambridge, MA on Saturday?",
+              "tools_triggered": "search_events",
+              "expected_behavior": "Calls search_events with city boston, area cambridge and when Saturday, then summarizes a selection of events in Cambridge that day across categories, with times, venues and links."
+            },
+            {
+              "description": "Search, then fetch one full listing",
+              "prompt": "Find a trivia night in Manhattan this Tuesday and give me the full details for one of them.",
+              "tools_triggered": "search_events, get_event",
+              "expected_behavior": "Calls search_events (city nyc, area manhattan, query trivia, when Tuesday), picks one result and calls get_event with its id, then gives that event's full listing: title, date and time, venue and address, price and link."
+            },
+            {
+              "description": "Browse what's available",
+              "prompt": "What kinds of events are on in Boston over the next few weeks, and which areas have the most?",
+              "tools_triggered": "list_categories, list_areas",
+              "expected_behavior": "Calls list_categories and list_areas with city boston and summarizes the main categories and the areas (Boston, Cambridge, Somerville and others) with their event counts."
+            }
+          ],
+          "negative": [
+            { "description": "Ticket purchases aren't supported (read-only listings)", "prompt": "Buy me two tickets to a Knicks game tonight." },
+            { "description": "Cities outside NYC and the Boston area aren't covered", "prompt": "What concerts are happening in Los Angeles this weekend?" },
+            { "description": "Unrelated request that shouldn't call the app", "prompt": "Write a short poem about autumn in New York." }
+          ]
+        },
+        "demo_recording_url": "REPLACE_WITH_DEMO_VIDEO_URL",
+        "commerce": false,
+        "commerce_description": "This plugin does not sell products or process payments. It only links to venues' and organizers' own event pages."
+      },
+      "publication": {
+        "countries": ["US"],
+        "release_notes": "Initial release: search NYC and Boston-area events by date, area, category, price and location, look up single events, and browse categories and areas."
+      }
+    }
+  }
+}

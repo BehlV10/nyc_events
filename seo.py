@@ -29,6 +29,7 @@ import hub_theme
 import kids_hub
 import markets_hub
 import newsletter
+import policy_pages
 import tech_hub
 from newsletter import newsletter_signup_html
 from scrapers import EASTERN, category_bucket
@@ -843,7 +844,8 @@ def site_footer_links(prefix="../"):
     return (f'<a href="{prefix}">{SITE_NAME}</a> · independent, ad-free calendar of New York City events ·\n'
             f'  <a href="{prefix}things-to-do/">Things to Do in NYC: Visitor\'s Guide</a> · '
             f'<a href="{prefix}venues/">Venues</a> · <a href="{prefix}newsletter/">Newsletter</a> · '
-            f'<a href="{prefix}feed.xml">All events RSS</a> · <a href="{prefix}events.ics">All events (iCal)</a>')
+            f'<a href="{prefix}feed.xml">All events RSS</a> · <a href="{prefix}events.ics">All events (iCal)</a> · '
+            f'{policy_pages.footer_links_html(prefix)}')
 
 
 _CORE_NAV_SLUGS = (
@@ -1310,6 +1312,7 @@ def build_sitemap(site_url=None, lastmod=None, exclude=(), extra=()):
         pass
     urls.append((f"{newsletter.PAGE_SLUG}/", "monthly", "0.6"))
     urls.append((f"{GUIDE_SLUG}/", "monthly", "0.8"))
+    urls.extend((f"{p}/", "yearly", "0.3") for p in policy_pages.PAGES)
     urls.extend(extra)
     rows = "\n".join(
         f"  <url><loc>{escape(page_url(p, site_url))}</loc><lastmod>{lastmod}</lastmod>"
@@ -1426,6 +1429,7 @@ def write_seo_files(base_dir, dated, total_events, n_sources, site_url=None, ven
     with open(path, "w", encoding="utf-8") as f:
         f.write(render_newsletter_page(site_url))
     written.append(path)
+    written.extend(policy_pages.write_policy_pages(base_dir, site_url))
     os.makedirs(os.path.join(base_dir, GUIDE_SLUG), exist_ok=True)
     path = os.path.join(base_dir, GUIDE_SLUG, "index.html")
     with open(path, "w", encoding="utf-8") as f:

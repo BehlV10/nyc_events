@@ -6779,6 +6779,7 @@ def render_page(results, split_deferred=False, context_out=None):
     <p>NYC Fun Events · Live local music, comedy, arts, outdoors &amp; community events across New York City.</p>
     <p id="pwa-install-wrap" hidden style="margin-top:6px; font-size:11px;"><button type="button" class="footer-pwa-btn" id="pwa-install-btn">Add NYC Fun Events to your home screen</button></p>
     <p style="margin-top:6px; font-size:11px; opacity:0.85;">Data compiled directly from venue calendars and official local community feeds. Not affiliated with any commercial ticketing broker.</p>
+    <p class="footer-legal" style="margin-top:6px; font-size:11px;"><a href="privacy/">Privacy</a> · <a href="terms/">Terms</a> · <a href="support/">Help &amp; contact</a> · <a href="support/#assistant">Use in Claude or ChatGPT</a></p>
     {seo_directory_html}
   </footer>
 

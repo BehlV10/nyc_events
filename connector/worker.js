@@ -147,35 +147,35 @@ export const TOOLS = [
     title: "Search events",
     description: "Find upcoming events in NYC or the Boston area by date, area, category, price or keywords. Use for questions like 'free comedy in Brooklyn tonight' or 'family events in Cambridge this weekend'.",
     inputSchema: { type: "object", properties: { city: CITY_PARAM, when: WHEN_PARAM, area: { type: "string", description: "NYC borough (manhattan, brooklyn, queens, bronx, staten_island) or Boston-area city (boston, cambridge, somerville). See list_areas." }, neighborhood: { type: "string", description: "Neighborhood name to match, e.g. 'Williamsburg', 'Lower East Side', 'Jamaica Plain'." }, after_hour: { type: "integer", minimum: 0, maximum: 23, description: "Only events starting at or after this local hour (e.g. 18 for evening)." }, ...FILTERS }, required: ["city"] },
-    annotations: { readOnlyHint: true, openWorldHint: false },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   },
   {
     name: "events_near",
     title: "Events near a place",
     description: "Find events near a point (lat/lng) or a neighborhood name, sorted by distance. Use for 'what's on near me / near Prospect Park / near Harvard Square'.",
     inputSchema: { type: "object", properties: { city: CITY_PARAM, lat: { type: "number" }, lng: { type: "number" }, near: { type: "string", description: "Neighborhood or venue name to center on when lat/lng aren't known." }, radius_miles: { type: "number", description: "Default 1, max 5." }, when: WHEN_PARAM, ...FILTERS }, required: ["city"] },
-    annotations: { readOnlyHint: true, openWorldHint: false },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   },
   {
     name: "get_event",
     title: "Get event",
     description: "Full listing for one event by its id (from search results), within the next two weeks.",
     inputSchema: { type: "object", properties: { city: CITY_PARAM, id: { type: "string" }, date: { type: "string", description: "YYYY-MM-DD the event is on, if known (faster)." } }, required: ["city", "id"] },
-    annotations: { readOnlyHint: true, openWorldHint: false },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   },
   {
     name: "list_categories",
     title: "List categories",
     description: "Event categories with counts for the next three weeks.",
     inputSchema: { type: "object", properties: { city: CITY_PARAM }, required: ["city"] },
-    annotations: { readOnlyHint: true, openWorldHint: false },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   },
   {
     name: "list_areas",
     title: "List areas",
     description: "Areas (NYC boroughs, or Boston/Cambridge/Somerville) with event counts for the next three weeks.",
     inputSchema: { type: "object", properties: { city: CITY_PARAM }, required: ["city"] },
-    annotations: { readOnlyHint: true, openWorldHint: false },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   },
 ];
 
@@ -322,9 +322,17 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
+    // ChatGPT app directory domain check: the token from OpenAI's portal, as plain text. Set it with
+    //   npx wrangler secret put OPENAI_APPS_CHALLENGE
+    if (url.pathname === "/.well-known/openai-apps-challenge" && request.method === "GET") {
+      return env.OPENAI_APPS_CHALLENGE
+        ? new Response(String(env.OPENAI_APPS_CHALLENGE).trim(), { headers: { "Content-Type": "text/plain; charset=utf-8", ...CORS } })
+        : json({ error: "not found" }, 404);
+    }
     if (url.pathname === "/" && request.method === "GET") {
       return json({ name: SERVER_INFO.title, mcp_endpoint: `${url.origin}/mcp`, transport: "streamable-http", tools: TOOLS.map((t) => t.name),
-        cities: CITIES, docs: "Add this URL as a custom connector in Claude (Settings > Connectors) or any MCP client." });
+        cities: CITIES, docs: "https://nycfunevents.com/support/#assistant", privacy_policy: "https://nycfunevents.com/privacy/",
+        terms_of_service: "https://nycfunevents.com/terms/", contact: "hello@nycfunevents.com" });
     }
     // Plain read-only JSON for non-MCP clients (the Notion Worker sync):
     // /v1/<city>/index.json and /v1/<city>/days/YYYY-MM-DD.json
