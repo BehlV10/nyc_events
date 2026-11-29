@@ -98,3 +98,19 @@ test("REST day files for non-MCP clients", async () => {
   assert.equal((await d.json()).events.length, 2);
   assert.equal((await worker.fetch(new Request("https://mcp.test/v1/la/index.json"), e)).status, 404);
 });
+
+test("directory review: every tool has a title and explicit read-only annotations", () => {
+  for (const t of TOOLS) {
+    assert.ok(t.title && t.description, t.name);
+    assert.deepEqual(t.annotations, { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false }, t.name);
+  }
+});
+
+test("OpenAI domain check serves the token as plain text, 404 when unset", async () => {
+  const path = "https://mcp.test/.well-known/openai-apps-challenge";
+  assert.equal((await worker.fetch(new Request(path), env(new Date()))).status, 404);
+  const res = await worker.fetch(new Request(path), { ...env(new Date()), OPENAI_APPS_CHALLENGE: "tok123\n" });
+  assert.equal(res.status, 200);
+  assert.match(res.headers.get("Content-Type"), /^text\/plain/);
+  assert.equal(await res.text(), "tok123");
+});
