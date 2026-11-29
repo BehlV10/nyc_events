@@ -140,3 +140,78 @@ class DedupeFixesTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Batch1JsonSourcesTest(unittest.TestCase):
+    """Caveat, PlentyofParties, Refuge, The Delancey and eventscalendar.co (Sugar/Sour Mouse)."""
+
+    def _get(self, payload):
+        text = payload if isinstance(payload, str) else json.dumps(payload)
+        resp = FakeResp(text)
+        resp.json = lambda: json.loads(text)
+        return patch.object(S._SESSION, "get", return_value=resp)
+
+    def test_caveat(self):
+        data = {"records": [{"fields": {"Event": "Celebrity Debate Club", "Event start date and time": "2099-11-29T02:30:00.000Z",
+                                        "Tickets advance": 15.0, "Tickets door": 20.0, "Ticket URL": "https://caveat.nyc/events/x",
+                                        "Short description": "Drag debate"}},
+                            {"fields": {"Event": "Old", "Event start date and time": "2000-01-01T00:00:00.000Z"}}]}
+        with self._get(data):
+            ev = S.scrape_caveat("https://caveat.nyc/api/events/listings", "ua")
+        self.assertEqual(len(ev), 1)
+        self.assertEqual((ev[0]["price"], ev[0]["venue"], ev[0]["url"]), ("$15", "Caveat", "https://caveat.nyc/events/x"))
+
+    def test_plentyofparties_local_time_and_venue(self):
+        data = [{"event_name_long": "Sapphic Speed Dating", "event_date": "2099-12-02T19:00:00", "event_cost": 20.0, "event_city": "NYC",
+                 "custom_url": "https://www.eventbrite.com/e/1", "event_age_range": "Over 21",
+                 "venue": {"venue_name": "Good Judy", "venue_address": "563 5th Ave", "venue_city": "Brooklyn", "venue_zip_code": "11215 "}},
+                {"event_name_long": "Private", "event_date": "2099-12-02T19:00:00", "isPrivate": True, "venue": {}}]
+        with self._get(data):
+            ev = S.scrape_plentyofparties("https://api.plentyofparties.com/api/POP/events", "ua")
+        self.assertEqual(len(ev), 1)
+        e = ev[0]
+        self.assertEqual(e["date"], "2099-12-03T00:00:00+00:00")  # 7 PM Eastern
+        self.assertEqual(e["name"], "Sapphic Speed Dating @ Good Judy")
+        self.assertEqual(e["address"], "563 5th Ave, Brooklyn, NY, 11215")
+        self.assertEqual(e["price"], "$20")
+
+    def test_refuge_price_range(self):
+        data = {"events": [{"name": "Refuge Friday: Skream", "start": "2099-12-05T03:00:00Z", "minPrice": "$25", "maxPrice": "$65",
+                            "venue": {"name": "Refuge", "address": "366 Ten Eyck, Brooklyn, NY"}, "url": "https://x/e/1", "isSoldOut": "True"}]}
+        with self._get(data):
+            ev = S.scrape_refuge("https://refuge.nyc/api/events", "ua")
+        self.assertEqual(ev[0]["price"], "$25–$65")
+        self.assertTrue(ev[0]["sold_out"])
+
+    def test_delancey_events_js(self):
+        js = '''/* comment */
+window.DELANCEY_EVENTS = [
+  { date: "2099-12-05", time: "10 PM", title: "Saturdays @ The Delancey", sub: "DJ A", room: "Rooftop", type: "Nightlife", link: "https://posh.vip/e/sat" },
+  { date: "2099-12-05", time: "1 AM", title: "Late Set", type: "Live Bands", link: "https://posh.vip/e/late" },
+  { date: "2000-01-01", time: "10 PM", title: "Old", link: "x" }
+];
+window.DELANCEY_GIGS = [
+  { name: "Rock Without Borders", start: "2099-11-15T19:00:00", url: "https://fb/1", cta: "$20 at the door" }
+];'''
+        with self._get(js):
+            ev = S.scrape_delancey("https://thedelancey.com/events.js", "ua")
+        got = {e["name"]: e for e in ev}
+        self.assertEqual(set(got), {"Saturdays @ The Delancey", "Late Set", "Rock Without Borders"})
+        self.assertEqual(got["Saturdays @ The Delancey"]["date"], "2099-12-06T03:00:00+00:00")
+        self.assertEqual(got["Late Set"]["date"], "2099-12-06T06:00:00+00:00")  # 1 AM after the 5th
+        self.assertEqual(got["Late Set"]["category"], "music")
+        self.assertEqual(got["Rock Without Borders"]["price"], "$20")
+
+    def test_eventscalendar_co_skips_private_and_far_future(self):
+        data = {"events": [
+            {"title": "LIVE MUSIC: Scaries Cover Band", "start_time": "2099-11-28T22:00:00-05:00", "allday": False, "location": "Sugar Mouse, 47 3rd Ave"},
+            {"title": "Private Event", "start_time": "2099-11-29T22:00:00-05:00", "allday": False},
+            {"title": "Closed for Thanksgiving", "start_time": "2099-11-26T10:00:00-05:00", "allday": True},
+        ]}
+        with self._get(data), patch.object(S, "datetime", wraps=datetime) as dt:
+            dt.now.side_effect = lambda tz=None: datetime(2099, 11, 20, tzinfo=timezone.utc)
+            ev = S.scrape_eventscalendar_co("https://broker.eventscalendar.co/api/google/next?user=u", "ua",
+                                            venue="Sugar Mouse", address="47 3rd Ave, New York, NY 10003", link="https://www.sugarmousenyc.com/events")
+        self.assertEqual([e["name"] for e in ev], ["LIVE MUSIC: Scaries Cover Band"])
+        self.assertEqual(ev[0]["url"], "https://www.sugarmousenyc.com/events")
+        self.assertEqual(ev[0]["date"], "2099-11-29T03:00:00+00:00")

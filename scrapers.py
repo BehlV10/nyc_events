@@ -13576,6 +13576,244 @@ def scrape_bronx_little_italy(url, ua, default_category="community", max_pages=1
     return out
 
 
+CAVEAT = ("Caveat", "21A Clinton St, New York, NY 10002")
+
+
+def scrape_caveat(url, ua, default_category="comedy"):
+    """Caveat (LES comedy, science and storytelling venue) from its own listings API."""
+    events = []
+    try:
+        resp = _SESSION.get(url, headers={"User-Agent": ua}, timeout=15)
+        resp.raise_for_status()
+        records = resp.json().get("records") or []
+    except Exception as e:
+        print(f"Caveat fetch error: {e}")
+        return events
+    now = datetime.now(timezone.utc)
+    for rec in records:
+        f = rec.get("fields") or rec
+        name = (f.get("Event") or "").strip()
+        start = (f.get("Event start date and time") or "").replace("Z", "+00:00")
+        try:
+            dt = datetime.fromisoformat(start)
+        except ValueError:
+            continue
+        if not name or dt < now - timedelta(hours=3):
+            continue
+        prices = [f.get(k) for k in ("Tickets advance", "Tickets door", "Tickets Livestream") if isinstance(f.get(k), (int, float))]
+        low = min(prices) if prices else None
+        e = {
+            "name": name,
+            "date": dt.astimezone(timezone.utc).isoformat(),
+            "venue": CAVEAT[0],
+            "address": CAVEAT[1],
+            "url": f.get("Ticket URL") or f.get("Stellar URL") or "https://caveat.nyc/events",
+            "price": "Free" if low == 0 else (f"${low:g}" if low else None),
+            "category": guess_category(f"{name} {f.get('Short description') or ''}", default_category, venue=CAVEAT[0]),
+            "description": (f.get("Short description") or "")[:300],
+            "source": "Caveat",
+        }
+        if str(f.get("Sold out") or "").lower() in ("true", "1", "yes"):
+            e["sold_out"] = True
+        events.append(e)
+    return events
+
+
+def scrape_plentyofparties(url, ua, default_category="party"):
+    """PlentyofParties (speed dating, singles and themed parties) from its events API. One API
+    record covers what Eventbrite lists as up to four separate organizer feeds."""
+    events = []
+    try:
+        resp = _SESSION.get(url, headers={"User-Agent": ua}, timeout=15)
+        resp.raise_for_status()
+        items = resp.json()
+    except Exception as e:
+        print(f"PlentyofParties fetch error: {e}")
+        return events
+    now = datetime.now(EASTERN)
+    for it in items if isinstance(items, list) else []:
+        if it.get("isPrivate") or it.get("isClosed") or (it.get("event_city") or "NYC").upper() != "NYC":
+            continue
+        try:
+            dt = datetime.fromisoformat(it.get("event_date") or "").replace(tzinfo=EASTERN)
+        except ValueError:
+            continue
+        if dt < now - timedelta(hours=3):
+            continue
+        v = it.get("venue") or {}
+        addr = ", ".join(x.strip() for x in (v.get("venue_address"), v.get("venue_city"), "NY", (v.get("venue_zip_code") or "").strip()) if x and x.strip())
+        name = (it.get("event_name_long") or it.get("event_name") or "").strip()
+        venue = (v.get("venue_name") or "").strip() or "PlentyofParties"
+        cost = it.get("event_cost")
+        e = {
+            "name": f"{name} @ {venue}" if venue and venue.lower() not in name.lower() else name,
+            "date": dt.astimezone(timezone.utc).isoformat(),
+            "venue": venue,
+            "address": addr or None,
+            "url": it.get("custom_url") or it.get("link") or "https://plentyofparties.com/events",
+            "price": "Free" if cost == 0 else (f"${cost:g}" if isinstance(cost, (int, float)) else None),
+            "category": guess_category(name, default_category, venue=venue),
+            "description": " · ".join(x for x in (it.get("event_age_range"), it.get("event_notes")) if x),
+            "source": "PlentyofParties",
+        }
+        if it.get("isSoldOut"):
+            e["sold_out"] = True
+        events.append(e)
+    return events
+
+
+def scrape_refuge(url, ua, default_category="clubbing"):
+    """Refuge Hi-Def Dance Club (East Williamsburg) from its own events API."""
+    events = []
+    try:
+        resp = _SESSION.get(url, headers={"User-Agent": ua}, timeout=15)
+        resp.raise_for_status()
+        items = resp.json().get("events") or []
+    except Exception as e:
+        print(f"Refuge fetch error: {e}")
+        return events
+    now = datetime.now(timezone.utc)
+    for it in items:
+        try:
+            dt = datetime.fromisoformat((it.get("start") or "").replace("Z", "+00:00"))
+        except ValueError:
+            continue
+        if dt < now - timedelta(hours=3):
+            continue
+        v = it.get("venue") if isinstance(it.get("venue"), dict) else {}
+        lo, hi = it.get("minPrice"), it.get("maxPrice")
+        e = {
+            "name": (it.get("name") or "").strip(),
+            "date": dt.isoformat(),
+            "venue": v.get("name") or "Refuge",
+            "address": v.get("address") or "366 Ten Eyck St, Brooklyn, NY 11206",
+            "url": it.get("url") or "https://refuge.nyc/#/events",
+            "price": (f"{lo}–{hi}" if lo and hi and lo != hi else lo) or None,
+            "category": default_category,
+            "description": (it.get("description") or "")[:300],
+            "source": "Refuge",
+        }
+        if str(it.get("isSoldOut")).lower() == "true":
+            e["sold_out"] = True
+        if e["name"]:
+            events.append(e)
+    return events
+
+
+def _js_object_list(text, var):
+    """Entries of a hand-written `window.VAR = [ {key: "value", ...}, ... ];` list."""
+    m = re.search(r"window\." + re.escape(var) + r"\s*=\s*\[(.*?)\];", text, re.S)
+    if not m:
+        return []
+    out = []
+    for obj in re.findall(r"\{(.*?)\}", m.group(1), re.S):
+        out.append({k: v for k, v in re.findall(r'(\w+)\s*:\s*"((?:[^"\\]|\\.)*)"', obj)})
+    return out
+
+
+def _ampm_clock(text):
+    """'10 PM' / '9:30 pm' -> (22, 0) / (21, 30), else None."""
+    m = re.search(r"(\d{1,2})(?::(\d{2}))?\s*([AaPp])\.?\s*[Mm]", text or "")
+    if not m:
+        return None
+    h = int(m.group(1)) % 12 + (12 if m.group(3).lower() == "p" else 0)
+    return h, int(m.group(2) or 0)
+
+
+def scrape_delancey(url, ua, default_category="clubbing"):
+    """The Delancey (LES rooftop and club): the venue keeps its nights in a hand-edited events.js
+    (DELANCEY_EVENTS, local date + time; DELANCEY_GIGS, local ISO start)."""
+    events = []
+    try:
+        resp = _SESSION.get(url, headers={"User-Agent": ua}, timeout=15)
+        resp.raise_for_status()
+    except Exception as e:
+        print(f"Delancey fetch error: {e}")
+        return events
+    today = datetime.now(EASTERN).date()
+    venue, addr = "The Delancey", "168 Delancey St, New York, NY 10002"
+    for it in _js_object_list(resp.text, "DELANCEY_EVENTS"):
+        hm = _ampm_clock(it.get("time"))
+        try:
+            d = date.fromisoformat(it.get("date") or "")
+        except ValueError:
+            continue
+        if d < today or not it.get("title"):
+            continue
+        dt = datetime(d.year, d.month, d.day, *(hm or (21, 0)), tzinfo=EASTERN)
+        if hm and hm[0] < 6:  # "1 AM" on a night's listing belongs to the next morning
+            dt += timedelta(days=1)
+        events.append({
+            "name": html.unescape(it["title"]),
+            "date": dt.astimezone(timezone.utc).isoformat(),
+            "venue": venue, "address": addr,
+            "url": it.get("link") or "https://thedelancey.com/events",
+            "category": "music" if "band" in (it.get("type") or "").lower() else default_category,
+            "description": " · ".join(x for x in (html.unescape(it.get("sub") or ""), it.get("room")) if x),
+            "source": "The Delancey",
+        })
+    for it in _js_object_list(resp.text, "DELANCEY_GIGS"):
+        try:
+            dt = datetime.fromisoformat(it.get("start") or "").replace(tzinfo=EASTERN)
+        except ValueError:
+            continue
+        if dt.date() < today or not it.get("name"):
+            continue
+        price = re.search(r"\$\d+", it.get("cta") or "")
+        events.append({
+            "name": html.unescape(it["name"]),
+            "date": dt.astimezone(timezone.utc).isoformat(),
+            "venue": venue, "address": addr,
+            "url": it.get("url") or "https://thedelancey.com/events",
+            "price": price.group(0) if price else None,
+            "category": "music",
+            "source": "The Delancey",
+        })
+    return events
+
+
+def scrape_eventscalendar_co(url, ua, venue=None, address=None, link=None, default_category="music", days=60):
+    """Venues whose site embeds the eventscalendar.co widget over a Google Calendar (Sugar Mouse,
+    Sour Mouse). `url` is the widget's broker URL (user, project and calendar ids). Recurring
+    nights expand to hundreds of rows, so only the next `days` days are kept."""
+    events = []
+    now = datetime.now(timezone.utc)
+    sep = "&" if "?" in url else "?"
+    target = url if "from=" in url else f"{url}{sep}from={int(now.timestamp() * 1000)}"
+    try:
+        resp = _SESSION.get(target, headers={"User-Agent": ua}, timeout=20)
+        resp.raise_for_status()
+        items = resp.json().get("events") or []
+    except Exception as e:
+        print(f"eventscalendar.co fetch error ({venue}): {e}")
+        return events
+    horizon = now + timedelta(days=days)
+    for it in items:
+        if it.get("allday"):
+            continue
+        try:
+            dt = datetime.fromisoformat(it.get("start_time") or "")
+        except ValueError:
+            continue
+        if dt < now - timedelta(hours=3) or dt > horizon:
+            continue
+        title = html.unescape((it.get("title") or "").strip())
+        if not title or re.search(r"\b(closed|private event|private party|buyout)\b", title, re.I):
+            continue
+        loc = (it.get("location") or "").strip()
+        events.append({
+            "name": title,
+            "date": dt.astimezone(timezone.utc).isoformat(),
+            "venue": venue or (loc.split(",")[0] if loc else None),
+            "address": address or (", ".join(loc.split(",")[1:]).strip() or None),
+            "url": link or url,
+            "category": guess_category(title, default_category, venue=venue),
+            "description": re.sub(r"<[^>]+>", " ", it.get("description") or "")[:300].strip(),
+            "source": venue or "eventscalendar.co",
+        })
+    return events
+
+
 def scrape_knickerbocker_jazz(url, ua, default_category="music"):
     """Scrape Knickerbocker Bar & Grill's dated weekend jazz schedule (/music)."""
     events = []
@@ -13798,6 +14036,17 @@ _ALL_VENUES = [
     {"name": "NY Minute Dating (own calendar)", "url": "https://www.nyminutedating.com/events", "ua": UA_CHROME, "scraper": scrape_jsonld, "default_category": "community"},
     {"name": "The Billie Holiday Theatre (own calendar)", "url": "https://thebillieholidaytheatre.org/wp-json/tribe/events/v1/events?per_page=50", "ua": UA_CHROME, "scraper": scrape_tribe_events_api, "default_category": "theater"},
     {"name": "Jumpin Entertainment (own calendar)", "url": "https://jumpinentertainment.com/wp-json/tribe/events/v1/events?per_page=50", "ua": UA_CHROME, "scraper": scrape_tribe_events_api, "default_category": "dance"},
+    # Venues' own data feeds (Nov 2026 batch 1). Caveat, Refuge and PlentyofParties replace their
+    # Eventbrite feeds; The Delancey and Sugar/Sour Mouse run alongside theirs (each lists some
+    # ticketed nights only on Eventbrite) and duplicates merge.
+    {"name": "Caveat (own calendar)", "url": "https://caveat.nyc/api/events/listings", "ua": UA_CHROME, "scraper": scrape_caveat, "default_category": "comedy"},
+    {"name": "PlentyofParties (own calendar)", "url": "https://api.plentyofparties.com/api/POP/events?source=Default", "ua": UA_CHROME, "scraper": scrape_plentyofparties, "default_category": "party"},
+    {"name": "Refuge (own calendar)", "url": "https://refuge.nyc/api/events", "ua": UA_CHROME, "scraper": scrape_refuge, "default_category": "clubbing"},
+    {"name": "The Delancey (own calendar)", "url": "https://thedelancey.com/events.js", "ua": UA_CHROME, "scraper": scrape_delancey, "default_category": "clubbing"},
+    {"name": "Sugar Mouse (own calendar)", "url": "https://broker.eventscalendar.co/api/google/next?count=500&user=user_kEoPpXv9Wv8W475oQKnyK&project=proj_lUVhYHVR9bmwEg4OG0qGf&calendar=d56c6ce412b1c23422d4410d97243a68f6750ca61a2c46472d4a6c4fe4fd9015%40group.calendar.google.com", "ua": UA_CHROME, "scraper": scrape_eventscalendar_co, "default_category": "music",
+     "kwargs": {"venue": "Sugar Mouse", "address": "47 3rd Ave, New York, NY 10003", "link": "https://www.sugarmousenyc.com/events"}},
+    {"name": "Sour Mouse (own calendar)", "url": "https://broker.eventscalendar.co/api/google/next?count=800&user=user_cSQw40zkNOHY8FsjTOyaR&project=proj_M9awxUFY6uvHHJg5dRFaP&calendar=4f9ai9hf6b57datt4i9hma5e3s%40group.calendar.google.com", "ua": UA_CHROME, "scraper": scrape_eventscalendar_co, "default_category": "music",
+     "kwargs": {"venue": "Sour Mouse", "address": "110 Delancey St, New York, NY 10002", "link": "https://www.sourmousenyc.com/events"}},
     {"name": "New York Transit Museum", "url": "https://www.nytransitmuseum.org/wp-json/tribe/events/v1/events?per_page=50", "ua": UA_CHROME, "scraper": scrape_tribe_events_api, "default_category": "family"},
     {"name": "Scandinavia House", "url": "https://www.scandinaviahouse.org/wp-json/tribe/events/v1/events?per_page=50", "ua": UA_CHROME, "scraper": scrape_tribe_events_api, "default_category": "art"},
     {"name": "Ukrainian Institute of America", "url": "https://ukrainianinstitute.org/wp-json/tribe/events/v1/events?per_page=50", "ua": UA_CHROME, "scraper": scrape_tribe_events_api, "default_category": "art"},

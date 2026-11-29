@@ -502,14 +502,6 @@
    "upcoming_when_added": 50
   },
   {
-   "id": "109511595401",
-   "kind": "organizer",
-   "name": "Refuge.NYC",
-   "category": "party",
-   "added": "2026-11-05",
-   "upcoming_when_added": 14
-  },
-  {
    "id": "65148790433",
    "kind": "organizer",
    "name": "Brooklyn Art Haus (Eventbrite)",
@@ -548,14 +540,6 @@
    "category": "theater",
    "added": "2026-11-05",
    "upcoming_when_added": 12
-  },
-  {
-   "id": "13580085802",
-   "kind": "organizer",
-   "name": "Caveat",
-   "category": "comedy",
-   "added": "2026-11-05",
-   "upcoming_when_added": 50
   },
   {
    "id": "25188472653",
@@ -1142,14 +1126,6 @@
    "upcoming_when_added": 5
   },
   {
-   "id": "18245241891",
-   "kind": "organizer",
-   "name": "PlentyofParties - Speed Dating, Mixers & Parties",
-   "category": "party",
-   "added": "2026-11-05",
-   "upcoming_when_added": 23
-  },
-  {
    "id": "30828107677",
    "kind": "organizer",
    "name": "Shirley Chisholm Environmental Education Team",
@@ -1494,14 +1470,6 @@
    "upcoming_when_added": 3
   },
   {
-   "id": "17630541902",
-   "kind": "organizer",
-   "name": "PlentyofParties - Themed Events & Parties",
-   "category": "party",
-   "added": "2026-11-05",
-   "upcoming_when_added": 23
-  },
-  {
    "id": "7491100189",
    "kind": "organizer",
    "name": "PUB CRAWL NEW YORK",
@@ -1676,14 +1644,6 @@
    "category": "theater",
    "added": "2026-11-05",
    "upcoming_when_added": 24
-  },
-  {
-   "id": "18200405216",
-   "kind": "organizer",
-   "name": "PlentyofParties - New York City Parties",
-   "category": "party",
-   "added": "2026-11-05",
-   "upcoming_when_added": 22
   },
   {
    "id": "17386711957",
@@ -2797,14 +2757,6 @@
    "upcoming_when_added": 9
   },
   {
-   "id": "18245171401",
-   "kind": "organizer",
-   "name": "PlentyofParties - Speed Dating, Networking, & More",
-   "category": "party",
-   "added": "2026-11-25",
-   "upcoming_when_added": 11
-  },
-  {
    "id": "14207635111",
    "kind": "organizer",
    "name": "DJ E.M.",
@@ -3449,6 +3401,42 @@
    "kind": "organizer",
    "name": "Cooper Union for the Advancement of Science & Art",
    "reason": "duplicate of the direct source \"Cooper Union Public Programs\" (all of its events already there, Nov 2026 audit)"
+  },
+  {
+   "id": "109511595401",
+   "kind": "organizer",
+   "name": "Refuge.NYC",
+   "reason": "replaced by its own calendar refuge.nyc/api/events (all of its Eventbrite events) (Nov 2026)"
+  },
+  {
+   "id": "13580085802",
+   "kind": "organizer",
+   "name": "Caveat",
+   "reason": "replaced by its own calendar caveat.nyc/api/events/listings (98% of its Eventbrite events, plus more) (Nov 2026)"
+  },
+  {
+   "id": "18245241891",
+   "kind": "organizer",
+   "name": "PlentyofParties - Speed Dating, Mixers & Parties",
+   "reason": "replaced by its own calendar api.plentyofparties.com (one record per night covers all four PlentyofParties organizer feeds; 92% matched) (Nov 2026)"
+  },
+  {
+   "id": "17630541902",
+   "kind": "organizer",
+   "name": "PlentyofParties - Themed Events & Parties",
+   "reason": "replaced by its own calendar api.plentyofparties.com (one record per night covers all four PlentyofParties organizer feeds; 92% matched) (Nov 2026)"
+  },
+  {
+   "id": "18200405216",
+   "kind": "organizer",
+   "name": "PlentyofParties - New York City Parties",
+   "reason": "replaced by its own calendar api.plentyofparties.com (one record per night covers all four PlentyofParties organizer feeds; 92% matched) (Nov 2026)"
+  },
+  {
+   "id": "18245171401",
+   "kind": "organizer",
+   "name": "PlentyofParties - Speed Dating, Networking, & More",
+   "reason": "replaced by its own calendar api.plentyofparties.com (one record per night covers all four PlentyofParties organizer feeds; 92% matched) (Nov 2026)"
   }
  ],
  "pending": []
