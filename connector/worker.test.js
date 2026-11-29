@@ -114,3 +114,108 @@ test("OpenAI domain check serves the token as plain text, 404 when unset", async
   assert.match(res.headers.get("Content-Type"), /^text\/plain/);
   assert.equal(await res.text(), "tok123");
 });
+
+// ---------- MCP 2026-07-28 + skills ----------
+import { createHash } from "node:crypto";
+import { SKILLS } from "./skills.js";
+
+const META = { "io.modelcontextprotocol/protocolVersion": "2026-07-28", "io.modelcontextprotocol/clientInfo": { name: "t", version: "1" }, "io.modelcontextprotocol/clientCapabilities": {} };
+async function modern(e, method, params = {}, headers = {}) {
+  const res = await worker.fetch(new Request("https://mcp.test/mcp", { method: "POST",
+    headers: { "Content-Type": "application/json", "MCP-Protocol-Version": "2026-07-28", "Mcp-Method": method, ...headers },
+    body: JSON.stringify({ jsonrpc: "2.0", id: 7, method, params: { ...params, _meta: META } }) }), e);
+  return { status: res.status, body: res.status === 202 ? null : await res.json() };
+}
+
+test("server/discover declares tools, resources and the skills extension", async () => {
+  const { status, body } = await modern(env(new Date()), "server/discover");
+  assert.equal(status, 200);
+  const r = body.result;
+  assert.equal(r.resultType, "complete");
+  assert.ok(r.supportedVersions.includes("2026-07-28") && r.supportedVersions.includes("2025-06-18"));
+  assert.deepEqual(r.capabilities.extensions, { "io.modelcontextprotocol/skills": {} });
+  assert.ok(r.capabilities.tools && r.capabilities.resources);
+  assert.equal(r._meta["io.modelcontextprotocol/serverInfo"].name, "nyc-boston-events");
+  assert.ok(r.ttlMs > 0 && r.cacheScope === "public");
+});
+
+test("modern tools/list and tools/call carry resultType; list results are cacheable", async () => {
+  const e = env(new Date());
+  const list = (await modern(e, "tools/list")).body.result;
+  assert.equal(list.resultType, "complete");
+  assert.ok(list.ttlMs > 0);
+  assert.equal(list.tools.length, TOOLS.length);
+  const call = await modern(e, "tools/call", { name: "list_areas", arguments: { city: "nyc" } }, { "Mcp-Name": "list_areas" });
+  assert.equal(call.body.result.resultType, "complete");
+  assert.ok(call.body.result.content[0].text.includes("manhattan"));
+  assert.equal(call.body.result.ttlMs, undefined);
+  const bad = await modern(e, "tools/call", { name: "search_events", arguments: { city: "la" } }, { "Mcp-Name": "search_events" });
+  assert.equal(bad.body.result.isError, true);
+});
+
+test("skills/list and skills/get describe events-concierge with a correct digest", async () => {
+  const e = env(new Date());
+  const text = SKILLS["events-concierge"];
+  const digest = "sha256:" + createHash("sha256").update(text, "utf8").digest("hex");
+  const { body } = await modern(e, "skills/list");
+  assert.equal(body.result.resultType, "complete");
+  const [skill] = body.result.skills;
+  assert.equal(skill.uri, "skill://events-concierge/SKILL.md");
+  assert.equal(skill.frontmatter.name, "events-concierge");
+  assert.ok(skill.frontmatter.description.length > 50);
+  assert.deepEqual(skill.resources, [{ uri: skill.uri, digest, size: Buffer.byteLength(text, "utf8") }]);
+  const got = await modern(e, "skills/get", { uri: skill.uri });
+  assert.deepEqual(got.body.result.skill, skill);
+  const missing = await modern(e, "skills/get", { uri: "skill://nope/SKILL.md" });
+  assert.equal(missing.body.error.code, -32602);
+});
+
+test("the skill's SKILL.md is readable as a resource and starts with frontmatter", async () => {
+  const e = env(new Date());
+  const list = (await modern(e, "resources/list")).body.result.resources;
+  assert.deepEqual(list.map((r) => r.uri), ["skill://events-concierge/SKILL.md"]);
+  const read = await modern(e, "resources/read", { uri: list[0].uri }, { "Mcp-Name": list[0].uri });
+  const [c] = read.body.result.contents;
+  assert.equal(c.mimeType, "text/markdown");
+  assert.match(c.text, /^---\nname: events-concierge\ndescription: .+\n---\n/);
+  assert.equal((await modern(e, "resources/read", { uri: "skill://x/SKILL.md" }, { "Mcp-Name": "skill://x/SKILL.md" })).body.error.code, -32602);
+});
+
+test("skill guidance only names real tools and parameters", () => {
+  const text = SKILLS["events-concierge"];
+  for (const t of ["search_events", "events_near", "get_event", "list_categories", "list_areas"]) assert.ok(text.includes(t), t);
+  const params = new Set(TOOLS.flatMap((t) => Object.keys(t.inputSchema.properties)));
+  for (const p of ["city", "when", "area", "neighborhood", "after_hour", "start_date", "end_date", "category", "free_only", "max_price", "query", "near", "lat", "lng", "id"]) {
+    assert.ok(params.has(p), `skill mentions unknown parameter ${p}`);
+  }
+});
+
+test("modern errors: unsupported version, header mismatch, unknown method, notifications", async () => {
+  const e = env(new Date());
+  const res = await worker.fetch(new Request("https://mcp.test/mcp", { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list", params: { _meta: { ...META, "io.modelcontextprotocol/protocolVersion": "2099-01-01" } } }) }), e);
+  assert.equal(res.status, 400);
+  const err = (await res.json()).error;
+  assert.equal(err.code, -32022);
+  assert.equal(err.data.requested, "2099-01-01");
+  assert.ok(err.data.supported.includes("2026-07-28"));
+  const mismatch = await modern(e, "tools/list", {}, { "Mcp-Method": "tools/call" });
+  assert.equal(mismatch.status, 400);
+  assert.equal(mismatch.body.error.code, -32020);
+  const unknown = await modern(e, "ping/forever");
+  assert.equal(unknown.status, 404);
+  assert.equal(unknown.body.error.code, -32601);
+  const note = await worker.fetch(new Request("https://mcp.test/mcp", { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ jsonrpc: "2.0", method: "notifications/cancelled", params: { _meta: META } }) }), e);
+  assert.equal(note.status, 202);
+});
+
+test("legacy clients are unchanged: initialize works and results have no modern fields", async () => {
+  const e = env(new Date());
+  const init = await rpc(e, { jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "t", version: "1" } } });
+  assert.equal(init.body.result.protocolVersion, "2025-06-18");
+  assert.equal(init.body.result.resultType, undefined);
+  const list = await rpc(e, { jsonrpc: "2.0", id: 2, method: "tools/list" });
+  assert.equal(list.body.result.resultType, undefined);
+  assert.equal(list.body.result.ttlMs, undefined);
+});

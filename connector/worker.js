@@ -7,8 +7,14 @@
 // Tools (all read-only): search_events, events_near, get_event, list_categories, list_areas.
 // Results are the short public listing with a link back to each event's own page.
 
+import { SKILLS } from "./skills.js";
+
 const SERVER_INFO = { name: "nyc-boston-events", title: "NYC Fun Events & Wicked Boston Events", version: "1.0.0" };
-const PROTOCOL_VERSIONS = ["2025-06-18", "2025-03-26", "2024-11-05"];
+const PROTOCOL_VERSIONS = ["2025-06-18", "2025-03-26", "2024-11-05"];   // legacy era: initialize handshake
+const MODERN_VERSIONS = ["2026-07-28"];                                    // stateless: server/discover, per-request _meta
+const ALL_VERSIONS = [...MODERN_VERSIONS, ...PROTOCOL_VERSIONS];
+const CACHEABLE = { ttlMs: 5 * 60 * 1000, cacheScope: "public" };
+const SKILLS_EXT = "io.modelcontextprotocol/skills";
 const CITIES = {
   nyc: { label: "New York City", site: "https://nycfunevents.com" },
   boston: { label: "Boston area (Boston, Cambridge, Somerville and nearby)", site: "https://www.wickedbostonevents.com" },
@@ -272,7 +278,7 @@ class ToolError extends Error {}
 const CORS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "GET, POST, DELETE, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type, Accept, Authorization, Mcp-Session-Id, Mcp-Protocol-Version, Last-Event-ID",
+  "Access-Control-Allow-Headers": "Content-Type, Accept, Authorization, Mcp-Session-Id, Mcp-Protocol-Version, Mcp-Method, Mcp-Name, Last-Event-ID",
   "Access-Control-Expose-Headers": "Mcp-Session-Id",
 };
 
@@ -318,6 +324,111 @@ export async function handleRpc(env, msg) {
   }
 }
 
+// ---------- MCP 2026-07-28 (stateless) + the skills extension ----------
+// Requests carry their revision in params._meta (and the MCP-Protocol-Version header). Legacy clients
+// keep the initialize handshake above; nothing here changes their responses.
+
+const skillUri = (name) => `skill://${name}/SKILL.md`;
+
+function skillFrontmatter(text) {
+  const m = text.match(/^---\n([\s\S]*?)\n---/);
+  const out = {};
+  for (const line of (m ? m[1] : "").split("\n")) {
+    const kv = line.match(/^([A-Za-z_][\w-]*):\s*(.*)$/);
+    if (kv) out[kv[1]] = kv[2].trim();
+  }
+  return out;
+}
+
+const skillCache = new Map();
+async function skillEntry(name) {
+  if (!skillCache.has(name)) {
+    const text = SKILLS[name];
+    const bytes = new TextEncoder().encode(text);
+    const hash = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
+    const hex = Array.from(hash, (b) => b.toString(16).padStart(2, "0")).join("");
+    skillCache.set(name, { uri: skillUri(name), frontmatter: skillFrontmatter(text),
+      resources: [{ uri: skillUri(name), digest: `sha256:${hex}`, size: bytes.length }] });
+  }
+  return skillCache.get(name);
+}
+
+const skillByUri = (uri) => Object.keys(SKILLS).find((n) => skillUri(n) === uri);
+
+export function requestVersion(msg) {
+  const meta = msg && msg.params && msg.params._meta;
+  return meta ? meta["io.modelcontextprotocol/protocolVersion"] : undefined;
+}
+
+// Returns { status, body } for one modern-era JSON-RPC message (null body for notifications).
+export async function handleModernRpc(env, msg) {
+  const { id, method, params = {} } = msg || {};
+  const done = (result, cacheable = false) => ({ status: 200, body: { jsonrpc: "2.0", id, result: { resultType: "complete", ...result, ...(cacheable ? CACHEABLE : {}) } } });
+  const fail = (status, code, message, data) => ({ status, body: { jsonrpc: "2.0", id: id ?? null, error: { code, message, ...(data ? { data } : {}) } } });
+  if (!msg || msg.jsonrpc !== "2.0" || typeof method !== "string") return fail(400, -32600, "Invalid Request");
+  const version = requestVersion(msg);
+  if (!MODERN_VERSIONS.includes(version)) {
+    return fail(400, -32022, "Unsupported protocol version", { supported: ALL_VERSIONS, requested: version ?? null });
+  }
+  if (id === undefined || id === null) return { status: 202, body: null };
+  try {
+    switch (method) {
+      case "server/discover":
+        return done({ supportedVersions: ALL_VERSIONS,
+          capabilities: { tools: {}, resources: {}, extensions: { [SKILLS_EXT]: {} } },
+          instructions: INSTRUCTIONS, _meta: { "io.modelcontextprotocol/serverInfo": SERVER_INFO } }, true);
+      case "tools/list":
+        return done({ tools: TOOLS }, true);
+      case "tools/call": {
+        if (!TOOLS.some((t) => t.name === params.name)) return fail(200, -32602, `Unknown tool: ${params.name}`);
+        try {
+          return done(await callTool(env, params.name, params.arguments || {}));
+        } catch (e) {
+          if (e instanceof ToolError) return done({ content: [{ type: "text", text: e.message }], isError: true });
+          throw e;
+        }
+      }
+      case "resources/list":
+        return done({ resources: Object.keys(SKILLS).map((n) => ({ uri: skillUri(n), name: `${n}/SKILL.md`,
+          title: `Skill: ${n}`, mimeType: "text/markdown" })) }, true);
+      case "resources/read": {
+        const name = skillByUri(params.uri);
+        if (!name) return fail(200, -32602, `Resource not found: ${params.uri}`);
+        return done({ contents: [{ uri: params.uri, mimeType: "text/markdown", text: SKILLS[name] }] }, true);
+      }
+      case "skills/list":
+        return done({ skills: await Promise.all(Object.keys(SKILLS).map(skillEntry)) }, true);
+      case "skills/get": {
+        const name = skillByUri(params.uri);
+        if (!name) return fail(200, -32602, `Skill not found: ${params.uri}`);
+        return done({ skill: await skillEntry(name) }, true);
+      }
+      default:
+        return fail(404, -32601, `Method not found: ${method}`);
+    }
+  } catch (e) {
+    console.log("rpc error", method, String(e && e.stack || e));
+    return fail(200, -32603, "Internal error");
+  }
+}
+
+// Standard headers must agree with the body when present (the body is the source of truth).
+function headerMismatch(request, msg) {
+  const h = (k) => request.headers.get(k);
+  const version = requestVersion(msg);
+  if (h("MCP-Protocol-Version") && version && h("MCP-Protocol-Version") !== version) return "MCP-Protocol-Version";
+  if (h("Mcp-Method") && h("Mcp-Method") !== msg.method) return "Mcp-Method";
+  const name = msg.params && (msg.method === "resources/read" ? msg.params.uri : msg.params.name);
+  if (h("Mcp-Name") && ["tools/call", "resources/read", "prompts/get"].includes(msg.method) && h("Mcp-Name") !== name) return "Mcp-Name";
+  return null;
+}
+
+function isModern(request, msg) {
+  if (!msg || Array.isArray(msg) || msg.method === "initialize") return false;
+  const v = requestVersion(msg) || request.headers.get("MCP-Protocol-Version");
+  return Boolean(v) && !PROTOCOL_VERSIONS.includes(v);
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -347,6 +458,12 @@ export default {
     if (request.method !== "POST") return json({ error: "method not allowed" }, 405);
     let body;
     try { body = await request.json(); } catch { return json({ jsonrpc: "2.0", id: null, error: { code: -32700, message: "Parse error" } }, 400); }
+    if (isModern(request, body)) {
+      const bad = headerMismatch(request, body);
+      if (bad) return json({ jsonrpc: "2.0", id: body.id ?? null, error: { code: -32020, message: `${bad} header does not match the request body` } }, 400);
+      const { status, body: out } = await handleModernRpc(env, body);
+      return out ? json(out, status) : new Response(null, { status: 202, headers: CORS });
+    }
     if (Array.isArray(body)) {
       const out = (await Promise.all(body.map((m) => handleRpc(env, m)))).filter(Boolean);
       return out.length ? json(out) : new Response(null, { status: 202, headers: CORS });
