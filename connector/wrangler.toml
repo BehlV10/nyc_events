@@ -1,0 +1,13 @@
+# MCP connector for NYC Fun Events and Wicked Boston Events.
+# Deploy from this folder: npx wrangler deploy   (custom domains are already attached in Cloudflare)
+name = "events-mcp"
+main = "worker.js"
+compatibility_date = "2025-01-01"
+workers_dev = true
+
+[[kv_namespaces]]
+binding = "EVENTS"
+id = "fca3e9db46694a69a7661f36d6f26e0f"   # EVENTS_API, filled by scripts/publish_api_kv.py
+
+[observability]
+enabled = true

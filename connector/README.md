@@ -1,0 +1,35 @@
+# NYC Fun Events & Wicked Boston Events MCP connector
+
+A public, read-only [MCP](https://modelcontextprotocol.io) server that lets Claude, ChatGPT,
+Cursor and other MCP clients search upcoming events in New York City and the Boston area.
+
+**Endpoint:** `https://mcp.nycfunevents.com/mcp` (also `https://mcp.wickedbostonevents.com/mcp`)
+Transport: Streamable HTTP, JSON responses, no auth.
+
+## Add it to Claude
+
+Settings → Connectors → **Add custom connector** → paste the endpoint URL. Then ask things like
+"free comedy in Brooklyn tonight" or "family events in Cambridge this weekend".
+
+## Tools
+
+| Tool | What it does |
+| --- | --- |
+| `search_events` | Date words (today, tonight, this weekend, a weekday, YYYY-MM-DD) + area, neighborhood, category, free/max price, keywords |
+| `events_near` | Events within a radius of lat/lng or a neighborhood/venue name, nearest first |
+| `get_event` | One listing by id |
+| `list_categories` / `list_areas` | Counts for the next three weeks |
+
+Results are short listings (title, time, venue, area, price, category) with a link to each
+event's own page; text output asks the model to share the link and credit the site.
+
+## Data flow
+
+1. Each site's build writes `api/v1/days/*.json` (`export_api.py`).
+2. `scripts/publish_api_kv.py --city nyc|boston` pushes them to the `EVENTS_API` KV namespace.
+3. This Worker reads KV (cached a few minutes per isolate).
+
+## Tests
+
+`node --test` (fake KV; MCP handshake, every tool, date logic).
+Verified live with the official MCP Python SDK client (`mcp` 2.3.0, streamable HTTP).
