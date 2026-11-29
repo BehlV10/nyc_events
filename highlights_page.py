@@ -262,8 +262,7 @@ def render_highlights_page(dated=None, site_url=None, today=None, days=None):
   <h1>NYC Event Highlights</h1>
   <p class="lede">The standout things to do each day across all five boroughs for the next two to three weeks.
   <strong>✨ Hand-picked highlights</strong> (in gold) carry our written notes on why they're worth going to.
-  For everything happening across the city, see the <a href="../">full calendar</a>, or the
-  <a href="../weekend-guide/">weekend</a> and <a href="../weekday-guide/">weekday</a> guides.</p>
+  For everything happening across the city, see the <a href="../">full calendar</a>.</p>
 
   <div class="controls" role="region" aria-label="Choose dates">
     <div class="range">
@@ -277,8 +276,6 @@ def render_highlights_page(dated=None, site_url=None, today=None, days=None):
       <button class="chip" data-preset="21" aria-pressed="false">Next 3 weeks</button>
       <span class="chip-sep" aria-hidden="true"></span>
       {borough_chips}
-      <span class="chip-sep" aria-hidden="true"></span>
-      <button class="chip" id="curated" aria-pressed="false">✨ Hand-picked only</button>
     </div>
     <div class="status" id="status" aria-live="polite">{total} picks over {min(DEFAULT_DAYS, len(days))} days</div>
   </div>
@@ -295,7 +292,7 @@ def render_highlights_page(dated=None, site_url=None, today=None, days=None):
   var from = document.getElementById('from'), to = document.getElementById('to');
   var days = [].slice.call(document.querySelectorAll('.day'));
   var status = document.getElementById('status'), empty = document.getElementById('empty');
-  var borough = 'all', curatedOnly = false;
+  var borough = 'all';
   function iso(d) {{ return d.toISOString().slice(0, 10); }}
   function parse(s) {{ return new Date(s + 'T12:00:00Z'); }}
   function add(s, n) {{ return iso(new Date(parse(s).getTime() + n * DAY)); }}
@@ -316,7 +313,7 @@ def render_highlights_page(dated=None, site_url=None, today=None, days=None):
     days.forEach(function (sec) {{
       var d = sec.dataset.date, inRange = d >= a && d <= b, n = 0, c = 0;
       sec.querySelectorAll('.pick').forEach(function (li) {{
-        var ok = (borough === 'all' || li.dataset.borough === borough) && (!curatedOnly || li.dataset.curated === '1');
+        var ok = borough === 'all' || li.dataset.borough === borough;
         li.hidden = !ok; if (ok) {{ n++; if (li.dataset.curated === '1') c++; }}
       }});
       sec.querySelectorAll('.city-group').forEach(function (g) {{
@@ -339,7 +336,6 @@ def render_highlights_page(dated=None, site_url=None, today=None, days=None):
         setRange(fri < lo ? lo : fri, add(fri, 2));
       }} else setRange(lo, add(lo, +b.dataset.preset - 1));
     }} else if (b.dataset.borough) {{ borough = b.dataset.borough; press('[data-borough]', b); apply(); }}
-    else if (b.id === 'curated') {{ curatedOnly = !curatedOnly; b.setAttribute('aria-pressed', String(curatedOnly)); apply(); }}
   }});
   function manual() {{ press('[data-preset]', null); setRange(from.value || lo, to.value || from.value || lo); }}
   from.addEventListener('change', manual); to.addEventListener('change', manual);

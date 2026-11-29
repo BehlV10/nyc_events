@@ -233,18 +233,6 @@ def _weekday_dates(today):
 
 HUBS = {
     # High-intent time + intent pages
-    # Same page as things-to-do-nyc-this-weekend (kept for old links): it points search engines
-    # there and stays out of the sitemap, so the two don't compete as duplicate content.
-    "weekend": {
-        "title": "Things to Do in NYC This Weekend", "time": "weekend",
-        "subtitle": "Concerts, comedy, DJ nights, markets, run clubs, and free events across all five boroughs this weekend.",
-        "badge": "THIS WEEKEND", "query": "#t=weekend", "canonical": "things-to-do-nyc-this-weekend",
-    },
-    "weekdays": {
-        "title": "Weekday Events in NYC (Mon–Thu)", "time": "weekdays",
-        "subtitle": "Monday through Thursday concerts, comedy, trivia, run clubs, talks, and free things to do across all five boroughs.",
-        "badge": "WEEKDAYS (MON–THU)", "query": "",
-    },
     "things-to-do-nyc-this-weekend": {
         "title": "Things to Do in NYC This Weekend", "time": "weekend",
         "subtitle": "Concerts, comedy, DJ nights, markets, run clubs, and free events across all five boroughs this weekend.",
@@ -853,12 +841,16 @@ _HUB_CSS = """
 def site_footer_links(prefix="../"):
     """The one link set every sub-page footer ends with (hubs, venues, guides, highlights, newsletter)."""
     return (f'<a href="{prefix}">{SITE_NAME}</a> · independent, ad-free calendar of New York City events ·\n'
-            f'  <a href="{prefix}venues/">Venues</a> · <a href="{prefix}newsletter/">Newsletter</a> · '
+            f'  <a href="{prefix}things-to-do-nyc/">Things to Do in NYC: Visitor\'s Guide</a> · '
+            f'<a href="{prefix}venues/">Venues</a> · <a href="{prefix}newsletter/">Newsletter</a> · '
             f'<a href="{prefix}feed.xml">All events RSS</a> · <a href="{prefix}events.ics">All events (iCal)</a>')
 
 
 _CORE_NAV_SLUGS = (
+    ("things-to-do-nyc", "Things to Do"),
     ("markets-festivals-nyc", "Markets & Festivals"),
+    ("comedy", "Comedy"),
+    ("film", "Film"),
     ("kids-family-events-nyc", "Kids & Family"),
     ("summer-camps", "Summer Camps"),
     ("edm", "DJ & EDM"),
@@ -870,11 +862,11 @@ def _hub_nav(active_slug, prefix="../"):
     seen = set()
     for slug, label in _CORE_NAV_SLUGS:
         seen.add(slug)
-        cls = ' class="active"' if slug == active_slug else ""
+        cls = ' class="active" aria-current="page"' if slug == active_slug else ""
         links.append(f'<a href="{prefix}{slug}/"{cls}>{escape(label)}</a>')
     if active_slug and active_slug not in seen and active_slug in HUBS:
         label = HUBS[active_slug]["title"].replace(" in NYC", "").replace(" Calendar", "")
-        links.append(f'<a href="{prefix}{active_slug}/" class="active">{escape(label)}</a>')
+        links.append(f'<a href="{prefix}{active_slug}/" class="active" aria-current="page">{escape(label)}</a>')
     return "\n    ".join(links)
 
 
@@ -1113,7 +1105,7 @@ def render_hub_page(slug, dated, site_url=None, max_events=120, info_out=None):
         extra_head, extra_css, foot_js = tech_hub.TECH_HEAD, tech_hub.TECH_CSS, tech_hub.TECH_JS
         body_tag = '<body class="tech-hub">'
     elif hub.get("style") == "film":
-        hero, filters, body = film_hub.render_body(events, city_of, hub["query"], hub["title"], hub["subtitle"], CITY_LABELS)
+        hero, filters, body = film_hub.render_body(events, city_of, hub["query"], "Film, Indie Movies & 35mm", "", CITY_LABELS)
         extra_head, extra_css, foot_js = film_hub.FILM_FONTS, film_hub.FILM_CSS, film_hub.FILM_JS
         body_tag = '<body class="film-hub">'
     elif hub.get("style") == "markets":
@@ -1230,6 +1222,65 @@ def render_newsletter_page(site_url=None):
 </html>"""
 
 
+GUIDE_SLUG = "things-to-do-nyc"
+GUIDE_TITLE = "Things to Do in NYC: A Visitor's Guide"
+GUIDE_DESCRIPTION = ("A thorough guide to New York City: what to see in each neighborhood, the big museums, "
+                     "Broadway and live music, cheap tickets (TKTS, lotteries, rush), museum deals, where to eat, "
+                     "getting around, and tips from locals.")
+
+
+def render_visitor_guide_page(site_url=None):
+    """The /things-to-do-nyc/ year-round visitor's guide, in the hub-page shell."""
+    import visitor_guide as vg
+    site_url = site_url or get_site_url()
+    meta = build_seo_meta_tags(GUIDE_TITLE, GUIDE_DESCRIPTION, f"{GUIDE_SLUG}/", site_url=site_url)
+    extra = [("this-week", "This week's events")]
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+{meta}
+{hub_theme.THEME_HEAD_JS}
+<style>{_HUB_CSS}{hub_theme.BASE_CSS}{vg.CSS}
+  .vg-main {{ max-width:860px; margin:0 auto; padding:16px 16px 40px; }}
+  .vg-main h1 {{ font-size:2rem; margin:12px 0 8px; }}
+  .vg-lede {{ color:var(--muted); font-size:1.05rem; line-height:1.55; }}
+</style>
+</head>
+<body>
+<header>
+  <a href="../" class="logo"><span>NYC</span> Fun Events</a>
+  <nav class="hub-nav">
+    {_hub_nav(GUIDE_SLUG)}
+  </nav>
+  {hub_theme.THEME_TOGGLE_HTML}
+</header>
+<main class="vg-main">
+  <h1>Things to Do in NYC</h1>
+  <p class="vg-lede">A visitor's guide to New York: the classic sights, what to see and eat in each neighborhood,
+  museums, Broadway and live music, how to get cheap tickets, and how to get around. Looking for something
+  specific this week? Jump to <a href="#this-week">this week's events</a>.</p>
+  {vg.toc_html(vg.GUIDE, extra)}
+  {vg.sections_html(vg.GUIDE)}
+  <section class="vg-section" id="this-week">
+    <h2>This week's events</h2>
+    <p>Our calendar lists thousands of events across the five boroughs, updated every day.</p>
+    <ul>
+      <li><a href="../nyc-event-highlights/">Highlights</a>: our picks for each day.</li>
+      <li><a href="../things-to-do-nyc-this-weekend/">Things to do this weekend</a></li>
+      <li><a href="../free-events-nyc/">Free events</a></li>
+      <li><a href="../">The full calendar</a></li>
+    </ul>
+  </section>
+  <p class="vg-reviewed">Guide last reviewed {vg.LAST_REVIEWED}. Prices, hours and programs change, so check each link before you go.</p>
+</main>
+<footer>{site_footer_links("../")}</footer>
+{hub_theme.THEME_TOGGLE_JS}
+</body>
+</html>"""
+
+
 def build_seo_directory_html():
     """Crawlable footer links to every landing page (internal linking for search engines)."""
     links = " · ".join(f'<a href="{slug}/">{escape(h["title"])}</a>' for slug, h in HUBS.items())
@@ -1258,6 +1309,7 @@ def build_sitemap(site_url=None, lastmod=None, exclude=(), extra=()):
     except Exception:
         pass
     urls.append((f"{newsletter.PAGE_SLUG}/", "monthly", "0.6"))
+    urls.append((f"{GUIDE_SLUG}/", "monthly", "0.8"))
     urls.extend(extra)
     rows = "\n".join(
         f"  <url><loc>{escape(page_url(p, site_url))}</loc><lastmod>{lastmod}</lastmod>"
@@ -1312,7 +1364,11 @@ def build_llms_txt(total_events, n_sources, site_url=None, exclude=()):
 # old slug -> new slug, optionally with a #fragment the page opens at (used when the old URL had none)
 HUB_REDIRECTS = {"dj-techno-nights-nyc": "edm", "comedy-nyc": "comedy",
                  # Christmas markets are the "Holiday & Winter" kind on the markets page now
-                 "christmas-markets-nyc": "markets-festivals-nyc#type=holiday"}
+                 "christmas-markets-nyc": "markets-festivals-nyc#type=holiday",
+                 # The weekend/weekday hubs and guides were date slices of the same picks as Highlights.
+                 # Their URLs stay alive for the weekly email and old Reddit posts.
+                 "weekend": "highlights", "weekdays": "highlights",
+                 "weekend-guide": "highlights", "weekday-guide": "highlights"}
 
 
 def render_redirect_page(new_slug, site_url=None):
@@ -1366,6 +1422,11 @@ def write_seo_files(base_dir, dated, total_events, n_sources, site_url=None, ven
     with open(path, "w", encoding="utf-8") as f:
         f.write(render_newsletter_page(site_url))
     written.append(path)
+    os.makedirs(os.path.join(base_dir, GUIDE_SLUG), exist_ok=True)
+    path = os.path.join(base_dir, GUIDE_SLUG, "index.html")
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(render_visitor_guide_page(site_url))
+    written.append(path)
     try:
         from highlights_page import write_highlights_page
         written.append(write_highlights_page(base_dir, dated=dated, site_url=site_url))
@@ -1375,7 +1436,7 @@ def write_seo_files(base_dir, dated, total_events, n_sources, site_url=None, ven
         from roundup_guide import write_roundup_guides
         written.extend(write_roundup_guides(base_dir, site_url=site_url))
     except Exception as e:
-        print(f"Warning: failed to write weekend/weekday guide pages: {e}")
+        print(f"Warning: failed to write highlights page: {e}")
     for name, content in (
         ("sitemap.xml", build_sitemap(site_url, exclude=thin, extra=venue_sitemap)),
         ("robots.txt", build_robots(site_url)),

@@ -713,9 +713,7 @@ _LUCKYSEAT_NOT_LOTTERY_RE = re.compile(r"brunch|dueling pianos?", re.I)
 # date and borough headings. Generic keyword listings (jazz/, books/, ...) aren't listed here.
 FEATURED_GUIDES = [
     ("✨", "Curated picks", "#f5c35b", [
-        ("nyc-event-highlights/", "Highlights: the best picks each day"),
-        ("weekend-guide/", "This weekend, borough by borough"),
-        ("weekday-guide/", "Weeknights, borough by borough"),
+        ("highlights/", "Highlights: the best picks each day"),
     ]),
     ("🛍️", "Markets & Festivals", "#b23a26", [
         ("markets-festivals-nyc/", "Farmers markets, fleas & craft fairs"),
