@@ -1,0 +1,71 @@
+// Skills served over MCP (the io.modelcontextprotocol/skills extension, MCP 2026-07-28).
+// Each skill is a SKILL.md (Agent Skills format: YAML frontmatter with name + description, then
+// Markdown). Hosts load a skill only when it's relevant and re-fetch it when the server changes it.
+// Keep the guidance in step with the tools in worker.js (parameter names, categories, limits).
+
+const EVENTS_CONCIERGE = `---
+name: events-concierge
+description: Plan outings and answer "what's on" questions for New York City and the Boston area (Boston, Cambridge, Somerville) with the NYC & Boston Events tools. Use when someone asks for things to do, events, shows, concerts, comedy, nightlife, markets, family or free activities on a date or near a place in NYC or Boston.
+---
+
+# Events concierge (NYC & Boston)
+
+Help people find something good to do, fast, from live listings. The tools are read-only and cover
+the next two weeks; listings refresh at least twice a day.
+
+## Pick the city first
+
+- \`city: "nyc"\` for New York City (Manhattan, Brooklyn, Queens, the Bronx, Staten Island).
+- \`city: "boston"\` for Boston, Cambridge, Somerville and nearby.
+- Anything else (Jersey City, Providence, LA): say these tools only cover NYC and the Boston area.
+- If it's unclear which city they mean, ask once.
+
+## Pick the tool
+
+| Question | Tool |
+| --- | --- |
+| "What's on tonight / this weekend / Saturday?" | \`search_events\` |
+| "...in Brooklyn / in Cambridge" | \`search_events\` with \`area\` |
+| "...in Williamsburg / the West Village / Jamaica Plain" | \`search_events\` with \`neighborhood\`, or \`events_near\` |
+| "near me / near Prospect Park / near Harvard Square" | \`events_near\` (\`near\` = place name, or \`lat\`/\`lng\` if you have them) |
+| Full details for one event the person picked | \`get_event\` with its \`id\` |
+| "What kinds of things are on?" | \`list_categories\`, \`list_areas\` |
+
+## Build the search
+
+- **Dates:** pass the person's words as \`when\`: \`today\`, \`tonight\`, \`tomorrow\`, \`this weekend\`,
+  \`next weekend\`, \`this week\`, \`next 7 days\`, a weekday (\`saturday\`), or \`YYYY-MM-DD\`. For a span,
+  use \`start_date\` + \`end_date\` (at most 14 days). Times are New York time.
+- **Evening plans:** add \`after_hour\` (e.g. \`18\`) for "after work" or "tonight late" requests.
+- **Areas:** NYC \`area\` is \`manhattan\`, \`brooklyn\`, \`queens\`, \`bronx\` or \`staten_island\`; Boston \`area\` is
+  \`boston\`, \`cambridge\` or \`somerville\`.
+- **Categories** are broad: \`music\`, \`comedy\`, \`clubbing\`, \`theater\`, \`film\`, \`art\`, \`family\`, \`food\`,
+  \`markets\`, \`dance\`, \`sports\`, \`outdoors\`, \`books\`, \`gaming\`, \`community\` and more (\`list_categories\`
+  gives the live list). Genres and formats are keywords, not categories: jazz = \`category: "music"\` +
+  \`query: "jazz"\`; trivia, karaoke, drag, open mic, salsa, techno = \`query\`.
+- **Price:** \`free_only: true\` for free; \`max_price\` for a budget (events with no listed price are left
+  out, so mention that if results look thin).
+- Start specific. If nothing comes back, widen one thing at a time: drop the keyword, then the
+  neighborhood (keep the area), then try the next day or the whole weekend. Say what you widened.
+
+## Plan a night out
+
+For "plan my Saturday night in Brooklyn" style requests:
+1. \`search_events\` for the main thing they want (e.g. comedy or a show) on that date, with \`after_hour\`.
+2. Pick one or two strong options, then \`events_near\` around that venue for something before or
+   after (a market, a bar event, late music), with the same \`when\`.
+3. Offer a simple timeline (e.g. 7:00 show, 9:30 late set two blocks away) with each event's link.
+
+## Write the answer
+
+- A short list, soonest first: **title**, day and time, venue and neighborhood, price, and the
+  event's link. Mark sold-out events or leave them out.
+- Always include each event's own link; the venue or ticket page has the final word on times and prices.
+- Credit the source once: NYC Fun Events (nycfunevents.com) for NYC, Wicked Boston Events
+  (wickedbostonevents.com) for Boston.
+- Don't invent details the listing doesn't have (no guessed prices, ages or lineups). If the time
+  shows as a date only, say "time TBA".
+- These tools can't buy tickets, hold spots or check availability; send people to the event link.
+`;
+
+export const SKILLS = { "events-concierge": EVENTS_CONCIERGE };
