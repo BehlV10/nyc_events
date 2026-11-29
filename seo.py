@@ -841,13 +841,13 @@ _HUB_CSS = """
 def site_footer_links(prefix="../"):
     """The one link set every sub-page footer ends with (hubs, venues, guides, highlights, newsletter)."""
     return (f'<a href="{prefix}">{SITE_NAME}</a> · independent, ad-free calendar of New York City events ·\n'
-            f'  <a href="{prefix}things-to-do-nyc/">Things to Do in NYC: Visitor\'s Guide</a> · '
+            f'  <a href="{prefix}things-to-do/">Things to Do in NYC: Visitor\'s Guide</a> · '
             f'<a href="{prefix}venues/">Venues</a> · <a href="{prefix}newsletter/">Newsletter</a> · '
             f'<a href="{prefix}feed.xml">All events RSS</a> · <a href="{prefix}events.ics">All events (iCal)</a>')
 
 
 _CORE_NAV_SLUGS = (
-    ("things-to-do-nyc", "Things to Do"),
+    ("things-to-do", "Things to Do"),
     ("markets-festivals-nyc", "Markets & Festivals"),
     ("comedy", "Comedy"),
     ("film", "Film"),
@@ -1222,7 +1222,7 @@ def render_newsletter_page(site_url=None):
 </html>"""
 
 
-GUIDE_SLUG = "things-to-do-nyc"
+GUIDE_SLUG = "things-to-do"
 GUIDE_TITLE = "Things to Do in NYC: A Visitor's Guide"
 GUIDE_DESCRIPTION = ("A thorough guide to New York City: what to see in each neighborhood, the big museums, "
                      "Broadway and live music, cheap tickets (TKTS, lotteries, rush), museum deals, where to eat, "
@@ -1230,7 +1230,7 @@ GUIDE_DESCRIPTION = ("A thorough guide to New York City: what to see in each nei
 
 
 def render_visitor_guide_page(site_url=None):
-    """The /things-to-do-nyc/ year-round visitor's guide, in the hub-page shell."""
+    """The /things-to-do/ year-round visitor's guide, in the hub-page shell."""
     import visitor_guide as vg
     site_url = site_url or get_site_url()
     meta = build_seo_meta_tags(GUIDE_TITLE, GUIDE_DESCRIPTION, f"{GUIDE_SLUG}/", site_url=site_url)
@@ -1257,7 +1257,7 @@ def render_visitor_guide_page(site_url=None):
   {hub_theme.THEME_TOGGLE_HTML}
 </header>
 <main class="vg-main">
-  <h1>Things to Do in NYC</h1>
+  <h1>Things to Do</h1>
   <p class="vg-lede">A visitor's guide to New York: the classic sights, what to see and eat in each neighborhood,
   museums, Broadway and live music, how to get cheap tickets, and how to get around. Looking for something
   specific this week? Jump to <a href="#this-week">this week's events</a>.</p>
@@ -1371,7 +1371,8 @@ HUB_REDIRECTS = {"dj-techno-nights-nyc": "edm", "comedy-nyc": "comedy",
                  # The weekend/weekday hubs and guides were date slices of the same picks as Highlights.
                  # Their URLs stay alive for the weekly email and old Reddit posts.
                  "weekend": "highlights", "weekdays": "highlights",
-                 "weekend-guide": "highlights", "weekday-guide": "highlights"}
+                 "weekend-guide": "highlights", "weekday-guide": "highlights",
+                 "things-to-do-nyc": "things-to-do"}  # the visitor's guide's first address
 
 
 def render_redirect_page(new_slug, site_url=None):
