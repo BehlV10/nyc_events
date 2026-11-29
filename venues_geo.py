@@ -1432,6 +1432,25 @@ def _curated(v_lower):
     return VENUE_COORDINATES.get(name) or VENUE_COORDINATES.get(re.sub(r"[^\w\s]", "", name).strip())
 
 
+def _zip_borough(text):
+    """Borough of the first NYC ZIP code in text, else None."""
+    m = re.search(r"\b(1\d{4})\b", text or "")
+    if not m:
+        return None
+    z = int(m.group(1))
+    if 10001 <= z <= 10282:
+        return "manhattan"
+    if 10301 <= z <= 10314:
+        return "staten_island"
+    if 10451 <= z <= 10475:
+        return "bronx"
+    if 11201 <= z <= 11256:
+        return "brooklyn"
+    if 11004 <= z <= 11697:
+        return "queens"
+    return None
+
+
 def resolve_event_geo(event: Dict[str, Any]) -> Optional[Dict[str, Any]]:
     """Resolve latitude, longitude, neighborhood, and venue name for an event.
 
@@ -1451,8 +1470,13 @@ def resolve_event_geo(event: Dict[str, Any]) -> Optional[Dict[str, Any]]:
             or re.match(r"(online|virtual|zoom)\b", v_lower):
         return None
 
-    # 1. Exact curated match
+    # 1. Exact curated match, unless the event's own ZIP is in another borough: one "Alamo Drafthouse"
+    # pin (Downtown Brooklyn) must not take "Alamo Drafthouse (Lower Manhattan)", 28 Liberty St 10005.
     curated = _curated(v_lower)
+    if curated:
+        zb = _zip_borough(f"{v_lower} {event.get('address') or ''}")
+        if zb and nyc_geo.borough_at(curated[0], curated[1]) not in (None, zb):
+            curated = None
     if curated:
         lat, lng, neigh, addr, cname = curated
         return {"lat": lat, "lng": lng, "venue": cname, "neighborhood": event.get("neighborhood") or neigh,
