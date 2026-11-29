@@ -51,6 +51,13 @@ class CinemaListingsTests(unittest.TestCase):
                                        dict(base, venue="Alamo Drafthouse (Staten Island)")])
         self.assertEqual(len(out), 2)
 
+    def test_chain_film_only_showtimes_kept_but_plain_multiplex_dropped(self):
+        base = {"name": "Wicked", "date": _iso(_at(1, 19)), "category": "film"}
+        out = S._clean_scraped_events([dict(base, venue="AMC Empire 25", film_only=True),
+                                       dict(base, venue="Regal Union Square", film_only=True),
+                                       dict(base, venue="AMC Kips Bay 15")])
+        self.assertEqual(sorted(e["venue"] for e in out), ["AMC Empire 25", "Regal Union Square"])
+
 
 class FilmOnlyPlacementTests(unittest.TestCase):
     def _venues(self):

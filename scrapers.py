@@ -15242,8 +15242,10 @@ def _clean_scraped_events(events):
         # listings like "Writing Workshop (In-Person & Online)".
         if _ONLINE_TITLE_RE.search(n_low) and not re.search(r"in[- ]person|hybrid|\birl\b", n_low):
             continue
-        # Drop normal multiplex / Meetup "Film - <Movie>" showings unless marked special.
-        if (n_low.startswith("film - ") or v_low.startswith(("amc ", "regal ", "cinemark "))) and not _SPECIAL_MOVIE_RE.search(n_low):
+        # Drop normal multiplex / Meetup "Film - <Movie>" showings unless marked special. Chain
+        # showtimes from SerpApi are film_only (they go to /film/, not the calendar), so they stay.
+        if (n_low.startswith("film - ") or v_low.startswith(("amc ", "regal ", "cinemark "))) \
+                and not _SPECIAL_MOVIE_RE.search(n_low) and not e.get("film_only"):
             continue
         if _BOAT_CRUISE_RE.search(f"{n_low} {v_low} {(e.get('_source_venue') or '').lower()}"):
             e["category"] = "cruises"
