@@ -1335,7 +1335,10 @@ def build_robots(site_url=None):
     site_url = site_url or get_site_url()
     allowed = "\n\n".join(f"User-agent: {a}\nAllow: /" for a in SEARCH_CRAWLERS)
     blocked = "\n\n".join(f"User-agent: {a}\nDisallow: /" for a in TRAINING_CRAWLERS)
-    return (f"User-agent: *\nAllow: /\n\n{allowed}\n\n{blocked}\n\n"
+    # Blocked groups first: parsers that take the first group whose name is contained in the bot's
+    # name (Python's urllib.robotparser) would otherwise read Applebot-Extended as Applebot.
+    # Google and Apple pick the most specific group, so the order doesn't change what they do.
+    return (f"User-agent: *\nAllow: /\n\n{blocked}\n\n{allowed}\n\n"
             f"Sitemap: {page_url('sitemap.xml', site_url)}\n")
 
 
