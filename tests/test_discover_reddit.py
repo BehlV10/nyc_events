@@ -8,7 +8,7 @@ from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-sys.path.insert(0, os.path.join(ROOT, "scripts"))
+sys.path.append(os.path.join(ROOT, "scripts"))  # after the repo, so scripts/ never shadows tests/
 
 import discover_reddit as R  # noqa: E402
 
@@ -140,6 +140,67 @@ class MainTest(unittest.TestCase):
     def test_needs_api_credentials(self):
         with mock.patch.dict(os.environ, {}, clear=True):
             self.assertEqual(R.main(["--report", os.devnull, "--json-out", os.devnull]), 2)
+
+
+class FakeNotion:
+    rows = []
+    calls = []
+
+    def __init__(self, token, session=None, pause=0.35):
+        pass
+
+    def query_all(self, database_id, filter_=None):
+        FakeNotion.calls.append(("query", filter_))
+        return FakeNotion.rows
+
+    def call(self, method, path, body=None):
+        FakeNotion.calls.append((method, path, body))
+        return {}
+
+
+class NotionTest(unittest.TestCase):
+    def setUp(self):
+        FakeNotion.calls = []
+        FakeNotion.rows = [{"id": "page-1", "properties": {"Key": {"rich_text": [
+            {"plain_text": "site:smallbasementjazz.nyc"}]}}}]
+
+    def test_adds_new_rows_and_updates_existing_without_touching_status(self):
+        leads = R.rank(R.links(DUMP), {})
+        with mock.patch("notion_failure_log.Notion", FakeNotion):
+            added, updated = R.to_notion(leads, "tok", "db", today="2026-11-30")
+        self.assertEqual((added, updated), (len(leads) - 1, 1))
+        self.assertEqual(FakeNotion.calls[0][1]["select"]["equals"], R.SITE_NAME)
+        patch = [c for c in FakeNotion.calls if c[0] == "PATCH"][0]
+        self.assertEqual(patch[1], "/pages/page-1")
+        self.assertNotIn("Status", patch[2]["properties"])
+        self.assertNotIn("First seen", patch[2]["properties"])
+        self.assertEqual(patch[2]["properties"]["Posts"]["number"], 2)
+        self.assertTrue(patch[2]["properties"]["Reddit post 1"]["url"].startswith("https://www.reddit.com/r/"))
+        posts = [c for c in FakeNotion.calls if c[0] == "POST"]
+        props = posts[0][2]["properties"]
+        self.assertEqual(posts[0][2]["parent"], {"database_id": "db"})
+        self.assertEqual(props["Status"]["select"]["name"], "New")
+        self.assertEqual(props["First seen"]["date"]["start"], "2026-11-30")
+        self.assertIn(props["Kind"]["select"]["name"], set(R._KIND_LABEL.values()))
+        self.assertIsNone(props["Reddit post 2"]["url"])
+
+    def test_max_new(self):
+        FakeNotion.rows = []
+        with mock.patch("notion_failure_log.Notion", FakeNotion):
+            added, _ = R.to_notion(R.rank(R.links(DUMP), {}), "tok", "db", max_new=2)
+        self.assertEqual(added, 2)
+
+    def test_notion_flag_needs_token(self):
+        with tempfile.TemporaryDirectory() as d:
+            dump = os.path.join(d, "dump.json")
+            with open(dump, "w") as f:
+                json.dump({**DUMP, "errors": ["r/gone: HTTPError"]}, f)
+            md = os.path.join(d, "r.md")
+            with mock.patch.object(R, "covered", return_value={}), mock.patch.dict(os.environ, {}, clear=True):
+                self.assertEqual(R.main(["--from-json", dump, "--report", md, "--json-out", os.devnull,
+                                         "--notion"]), 2)
+            with open(md) as f:
+                self.assertIn("Couldn't read: r/gone", f.read())
 
 
 if __name__ == "__main__":
