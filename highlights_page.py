@@ -254,7 +254,7 @@ def render_highlights_page(dated=None, site_url=None, today=None, days=None):
 <header>
   <a href="../" class="logo"><span>NYC</span> Fun Events</a>
   <nav class="hub-nav">
-    {seo._hub_nav(None)}
+    {seo._hub_nav(SLUG)}
   </nav>
   {hub_theme.THEME_TOGGLE_HTML}
 </header>

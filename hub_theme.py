@@ -222,10 +222,6 @@ STYLE_CSS["edm"] = """
   [data-theme="light"] .edm-hub .logo { color:#0f1424 !important; }
   [data-theme="light"] .edm-hub .logo span { text-shadow:none; }
   [data-theme="light"] .edm-hub .hub-nav a.active { color:#fff; box-shadow:0 2px 10px rgba(8,145,178,.35); }
-  [data-theme="light"] .edm-hub .hero { background:#ffffff; box-shadow:0 10px 30px rgba(15,20,36,.10); }
-  [data-theme="light"] .edm-hub .hero h1 { background:linear-gradient(135deg, #0f1424 30%, var(--cyan) 75%, var(--pink) 100%);
-    -webkit-background-clip:text; background-clip:text; }
-  [data-theme="light"] .edm-hub .hero h1 small { text-shadow:none; }
   [data-theme="light"] .edm-stat { background:rgba(8,145,178,.08); color:#0e5a70; box-shadow:none; }
   [data-theme="light"] .edm-hub .cta-btn { color:#fff; box-shadow:0 4px 14px rgba(8,145,178,.35); }
   [data-theme="light"] .edm-sidebar { background:#ffffff; box-shadow:0 4px 16px rgba(15,20,36,.06); }

@@ -848,15 +848,24 @@ def site_footer_links(prefix="../"):
             f'{policy_pages.footer_links_html(prefix)}')
 
 
+# The same bar, in the same order, on every subpage (matches the Boston site).
 _CORE_NAV_SLUGS = (
+    ("event-highlights", "Highlights"),
     ("things-to-do", "Things to Do"),
-    ("markets-festivals", "Markets & Festivals"),
+    ("music", "Music"),
+    ("edm", "EDM"),
     ("comedy", "Comedy"),
+    ("theater", "Theater"),
     ("film", "Film"),
+    ("markets-festivals", "Markets & Festivals"),
     ("kids-family", "Kids & Family"),
     ("summer-camps", "Summer Camps"),
-    ("edm", "DJ & EDM"),
 )
+
+# Short names for other pages when they are the one open (the bar stays one row).
+_NAV_CURRENT_LABELS = {"tech": "Tech", "free": "Free", "today": "Today", "this-weekend": "This Weekend",
+                       "free-this-weekend": "Free This Weekend", "privacy": "Privacy", "terms": "Terms",
+                       "support": "Help"}
 
 
 def _hub_nav(active_slug, prefix="../"):
@@ -866,8 +875,8 @@ def _hub_nav(active_slug, prefix="../"):
         seen.add(slug)
         cls = ' class="active" aria-current="page"' if slug == active_slug else ""
         links.append(f'<a href="{prefix}{slug}/"{cls}>{escape(label)}</a>')
-    if active_slug and active_slug not in seen and active_slug in HUBS:
-        label = HUBS[active_slug]["title"].replace(" in NYC", "").replace(" Calendar", "")
+    if active_slug and active_slug not in seen and (active_slug in HUBS or active_slug in _NAV_CURRENT_LABELS):
+        label = _NAV_CURRENT_LABELS.get(active_slug) or HUBS[active_slug]["title"].replace(" in NYC", "").replace(" Calendar", "")
         links.append(f'<a href="{prefix}{active_slug}/" class="active" aria-current="page">{escape(label)}</a>')
     return "\n    ".join(links)
 
@@ -1488,7 +1497,7 @@ def write_seo_files(base_dir, dated, total_events, n_sources, site_url=None, ven
     with open(path, "w", encoding="utf-8") as f:
         f.write(render_newsletter_page(site_url))
     written.append(path)
-    written.extend(policy_pages.write_policy_pages(base_dir, site_url))
+    written.extend(policy_pages.write_policy_pages(base_dir, site_url, nav_for=lambda page: _hub_nav(page)))
     os.makedirs(os.path.join(base_dir, GUIDE_SLUG), exist_ok=True)
     path = os.path.join(base_dir, GUIDE_SLUG, "index.html")
     with open(path, "w", encoding="utf-8") as f:
