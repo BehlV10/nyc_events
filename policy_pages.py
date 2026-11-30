@@ -225,7 +225,35 @@ _TITLES = {
 }
 
 
-def render_policy_page(page, site_url=None):
+# The shared header bar (seo._hub_nav), styled like the guide pages' header with this page's colours.
+_SHARED_HEADER_CSS = """
+  header { flex-wrap:wrap; gap:10px 16px; }
+  .logo { margin-right:auto; white-space:nowrap; }
+  .hub-nav { display:flex; align-items:center; gap:6px; font-size:13.5px; min-width:0; flex-wrap:nowrap;
+             overflow-x:auto; scrollbar-width:none; }
+  .hub-nav::-webkit-scrollbar { display:none; }
+  .hub-nav a { color:var(--muted); text-decoration:none; padding:5px 12px; border-radius:999px; font-weight:600;
+               white-space:nowrap; flex-shrink:0; margin:0; }
+  .hub-nav a:hover, .hub-nav a.active { color:var(--accent); font-weight:700; }
+  .hub-theme-toggle { flex-shrink:0; width:34px; height:34px; border-radius:999px; border:1px solid var(--line);
+    background:var(--card); cursor:pointer; font-size:16px; line-height:1; display:inline-flex; align-items:center;
+    justify-content:center; padding:0; }
+  .hub-theme-toggle .sun { display:none; }
+  [data-theme="dark"] .hub-theme-toggle .sun { display:inline; }
+  [data-theme="dark"] .hub-theme-toggle .moon { display:none; }
+  @media (min-width:761px) { header { flex-wrap:nowrap; } .logo { flex-shrink:0; } }
+  @media (max-width:760px) {
+    .logo { order:1; } .hub-theme-toggle { order:2; }
+    .hub-nav { order:3; flex:1 0 100%; max-width:100%; font-size:13px; }
+    .hub-nav a { padding:5px 11px; border:1px solid var(--line); background:var(--bg); }
+    .hub-nav a.active { border-color:var(--accent); }
+  }
+"""
+
+
+def render_policy_page(page, site_url=None, nav_html=None):
+    """nav_html: the links of the site's shared header bar (seo._hub_nav); without it the page shows
+    its own Privacy · Terms · Help links."""
     site_url = (site_url or SITE_URL).rstrip("/")
     title, desc = _TITLES[page]
     desc = desc.format(site=SITE_NAME)
@@ -243,15 +271,17 @@ def render_policy_page(page, site_url=None):
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <script>try{{var t=localStorage.getItem('{CITY_PARAM}_events_theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}}catch(e){{}}</script>
-<style>{_CSS}</style>
+<style>{_CSS}{_SHARED_HEADER_CSS if nav_html else ""}</style>
+{__import__("hub_theme").THEME_HEAD_JS if nav_html else ""}
 </head>
 <body>
 <header>
   <a class="logo" href="../">{LOGO_HTML}</a>
-  <nav>{nav}</nav>
+  {f'<nav class="hub-nav">{nav_html}</nav>' + _theme().THEME_TOGGLE_HTML if nav_html else f"<nav>{nav}</nav>"}
 </header>
 <main>{main}</main>
 <footer><a href="../">{escape(SITE_NAME)}</a> · <a href="../privacy/">Privacy</a> · <a href="../terms/">Terms</a> · <a href="../support/">Help &amp; contact</a> · {_mail()}</footer>
+{_theme().THEME_TOGGLE_JS if nav_html else ""}
 </body>
 </html>
 """
@@ -263,13 +293,19 @@ def footer_links_html(prefix=""):
             f'<a href="{prefix}support/">Help &amp; contact</a>')
 
 
-def write_policy_pages(base_dir, site_url=None):
+def _theme():
+    import hub_theme
+    return hub_theme
+
+
+def write_policy_pages(base_dir, site_url=None, nav_for=None):
+    """nav_for(page) -> the shared header bar's links, so these pages match every other subpage."""
     written = []
     for page in PAGES:
         d = os.path.join(base_dir, page)
         os.makedirs(d, exist_ok=True)
         path = os.path.join(d, "index.html")
         with open(path, "w", encoding="utf-8") as f:
-            f.write(render_policy_page(page, site_url))
+            f.write(render_policy_page(page, site_url, nav_for(page) if nav_for else None))
         written.append(path)
     return written

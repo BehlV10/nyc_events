@@ -1,0 +1,39 @@
+"""Every NYC subpage carries the same header bar, in the same order (Music and EDM included)."""
+import os
+import re
+import sys
+import unittest
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+
+import policy_pages  # noqa: E402
+import seo  # noqa: E402
+
+BAR = ["../", "../event-highlights/", "../things-to-do/", "../music/", "../edm/", "../comedy/", "../theater/",
+       "../film/", "../markets-festivals/", "../kids-family/", "../summer-camps/"]
+
+
+def links(nav):
+    return re.findall(r'href="([^"]+)"', nav)
+
+
+class SharedHeader(unittest.TestCase):
+    def test_same_bar_on_every_page(self):
+        for slug in (None, "music", "edm", "theater", "jazz", "tech", "kids-family"):
+            self.assertEqual(links(seo._hub_nav(slug))[:len(BAR)], BAR, slug)
+
+    def test_edm_label_is_short(self):
+        self.assertIn('href="../edm/" class="active" aria-current="page">EDM</a>', seo._hub_nav("edm"))
+        self.assertNotIn("DJ &amp; EDM", seo._hub_nav(None))
+
+    def test_policy_pages_use_the_bar(self):
+        html = policy_pages.render_policy_page("privacy", "https://example.com", seo._hub_nav("privacy"))
+        self.assertIn('<nav class="hub-nav">', html)
+        for href in BAR:
+            self.assertIn(f'href="{href}"', html)
+        self.assertIn('aria-current="page">Privacy</a>', html)
+        self.assertIn("hub-theme-toggle", html)
+
+
+if __name__ == "__main__":
+    unittest.main()

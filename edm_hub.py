@@ -30,95 +30,6 @@ _EDM_SUBGENRE_PATTERNS = [
 
 _EDM_FONTS = ""  # system font, like the rest of the site
 
-_EDM_HERO_ART = """<svg class="edm-hero-art" viewBox="0 0 900 200" aria-hidden="true" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
-  <defs>
-    <linearGradient id="edm-sky" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#02040a"/>
-      <stop offset="40%" stop-color="#070b1f"/>
-      <stop offset="80%" stop-color="#111638"/>
-      <stop offset="100%" stop-color="#1b1033"/>
-    </linearGradient>
-    <linearGradient id="beam-cyan" x1="0" y1="1" x2="0.5" y2="0">
-      <stop offset="0%" stop-color="#00f0ff" stop-opacity="0.75"/>
-      <stop offset="60%" stop-color="#00f0ff" stop-opacity="0.2"/>
-      <stop offset="100%" stop-color="#00f0ff" stop-opacity="0"/>
-    </linearGradient>
-    <linearGradient id="beam-pink" x1="1" y1="1" x2="0.3" y2="0">
-      <stop offset="0%" stop-color="#ff007f" stop-opacity="0.7"/>
-      <stop offset="60%" stop-color="#ff007f" stop-opacity="0.2"/>
-      <stop offset="100%" stop-color="#ff007f" stop-opacity="0"/>
-    </linearGradient>
-    <linearGradient id="beam-lime" x1="0" y1="1" x2="0.7" y2="0">
-      <stop offset="0%" stop-color="#00ff88" stop-opacity="0.55"/>
-      <stop offset="60%" stop-color="#00ff88" stop-opacity="0.15"/>
-      <stop offset="100%" stop-color="#00ff88" stop-opacity="0"/>
-    </linearGradient>
-    <linearGradient id="beam-purple" x1="0.5" y1="1" x2="0.5" y2="0">
-      <stop offset="0%" stop-color="#b026ff" stop-opacity="0.65"/>
-      <stop offset="60%" stop-color="#b026ff" stop-opacity="0.2"/>
-      <stop offset="100%" stop-color="#b026ff" stop-opacity="0"/>
-    </linearGradient>
-    <linearGradient id="bar-grad" x1="0" y1="1" x2="0" y2="0">
-      <stop offset="0%" stop-color="#00f0ff" stop-opacity="0.25"/>
-      <stop offset="40%" stop-color="#00f0ff" stop-opacity="0.8"/>
-      <stop offset="75%" stop-color="#b026ff"/>
-      <stop offset="100%" stop-color="#ff007f"/>
-    </linearGradient>
-    <radialGradient id="nebula-center" cx="50%" cy="60%" r="45%">
-      <stop offset="0%" stop-color="#b026ff" stop-opacity="0.35"/>
-      <stop offset="50%" stop-color="#00f0ff" stop-opacity="0.12"/>
-      <stop offset="100%" stop-color="#02040a" stop-opacity="0"/>
-    </radialGradient>
-    <linearGradient id="water-grad" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#060815" stop-opacity="0.95"/>
-      <stop offset="100%" stop-color="#030409"/>
-    </linearGradient>
-    <filter id="glow-neon" x="-20%" y="-20%" width="140%" height="140%">
-      <feGaussianBlur stdDeviation="4" result="blur"/>
-      <feMerge>
-        <feMergeNode in="blur"/>
-        <feMergeNode in="SourceGraphic"/>
-      </feMerge>
-    </filter>
-  </defs>
-  <rect width="900" height="200" fill="url(#edm-sky)"/>
-  <rect width="900" height="200" fill="url(#nebula-center)"/>
-  <g opacity="0.85">
-    <polygon points="450,165 40,0 85,0" fill="url(#beam-cyan)"/>
-    <polygon points="450,165 815,0 860,0" fill="url(#beam-pink)"/>
-    <polygon points="450,165 240,0 275,0" fill="url(#beam-lime)"/>
-    <polygon points="450,165 625,0 660,0" fill="url(#beam-purple)"/>
-    <polygon points="450,165 435,0 465,0" fill="url(#beam-cyan)" opacity="0.6"/>
-  </g>
-  <g stroke-linecap="round" opacity="0.75" filter="url(#glow-neon)">
-    <line x1="450" y1="165" x2="60" y2="0" stroke="#00f0ff" stroke-width="1.5"/>
-    <line x1="450" y1="165" x2="840" y2="0" stroke="#ff007f" stroke-width="1.5"/>
-    <line x1="450" y1="165" x2="255" y2="0" stroke="#00ff88" stroke-width="1"/>
-    <line x1="450" y1="165" x2="645" y2="0" stroke="#b026ff" stroke-width="1"/>
-  </g>
-  <g fill="url(#bar-grad)">
-    <rect x="30" y="118" width="6" height="36" rx="2"/><rect x="40" y="98" width="6" height="56" rx="2"/>
-    <rect x="50" y="128" width="6" height="26" rx="2"/><rect x="60" y="78" width="6" height="76" rx="2"/>
-    <rect x="70" y="106" width="6" height="48" rx="2"/><rect x="80" y="62" width="6" height="92" rx="2"/>
-    <rect x="90" y="88" width="6" height="66" rx="2"/><rect x="100" y="116" width="6" height="38" rx="2"/>
-    <rect x="110" y="74" width="6" height="80" rx="2"/><rect x="120" y="102" width="6" height="52" rx="2"/>
-    <rect x="130" y="58" width="6" height="96" rx="2"/><rect x="140" y="92" width="6" height="62" rx="2"/>
-    <rect x="734" y="82" width="6" height="72" rx="2"/><rect x="744" y="124" width="6" height="30" rx="2"/>
-    <rect x="754" y="92" width="6" height="62" rx="2"/><rect x="764" y="58" width="6" height="96" rx="2"/>
-    <rect x="774" y="102" width="6" height="52" rx="2"/><rect x="784" y="74" width="6" height="80" rx="2"/>
-    <rect x="794" y="116" width="6" height="38" rx="2"/><rect x="804" y="88" width="6" height="66" rx="2"/>
-    <rect x="814" y="62" width="6" height="92" rx="2"/><rect x="824" y="106" width="6" height="48" rx="2"/>
-    <rect x="834" y="78" width="6" height="76" rx="2"/><rect x="844" y="128" width="6" height="26" rx="2"/>
-  </g>
-  <rect x="0" y="154" width="900" height="46" fill="url(#water-grad)"/>
-  <g transform="translate(450, 24)">
-    <rect x="-135" y="-12" width="270" height="24" rx="12" fill="#04060e" stroke="#00f0ff" stroke-width="1.4" opacity="0.95"/>
-    <circle cx="-118" cy="0" r="4" fill="#00f0ff" filter="url(#glow-neon)"/>
-    <circle cx="118" cy="0" r="4" fill="#ff007f" filter="url(#glow-neon)"/>
-    <text x="0" y="4" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="10" font-weight="800" fill="#00f0ff" letter-spacing="1.4">⚡ NYC UNDERGROUND &amp; CLUBS</text>
-  </g>
-</svg>"""
-
 # Rooms where a touring DJ or a big one-off night plays (the "Big shows" carousel).
 BIG_ROOMS = ("avant gardner", "brooklyn mirage", "kings hall", "the great hall", "knockdown center", "brooklyn storehouse",
              "terminal 5", "brooklyn steel", "hammerstein", "webster hall", "nebula", "marquee",
@@ -188,36 +99,11 @@ _EDM_CSS = """
     font-weight: 800;
   }
   .edm-hub main { max-width: 1120px; padding-top: 22px; }
-  .edm-hub .hero {
-    border: 1px solid var(--border);
-    background: #090b16;
-    border-radius: 24px;
-    overflow: hidden;
-    box-shadow: 0 0 30px rgba(0, 240, 255, 0.08), 0 12px 40px rgba(0,0,0,0.6);
-    margin-bottom: 22px;
-  }
-  .edm-hero-art { display: block; width: 100%; height: 190px; }
-  .edm-hero-copy { padding: 20px 24px 26px; text-align: left; }
-  .edm-hub .hero h1 {
-    font-size: clamp(28px, 5.5vw, 44px);
-    font-weight: 900;
-    margin: 0 0 8px;
-    letter-spacing: -0.02em;
-    background: linear-gradient(135deg, #fff 30%, var(--cyan) 75%, var(--pink) 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-  }
-  .edm-hub .hero h1 small {
-    display: block;
-    font-size: 0.42em;
-    color: var(--cyan);
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    margin-top: 6px;
-    -webkit-text-fill-color: var(--cyan);
-    text-shadow: 0 0 8px rgba(0, 240, 255, 0.4);
-  }
+  /* Plain text heading like the Music / Comedy / Film pages (no banner art or boxed hero). */
+  .edm-hub .hero { text-align:left; padding-bottom:18px; margin-bottom:22px; border-bottom:1px solid var(--border); }
+  .edm-hero-copy { padding:0; }
+  .edm-hub .hero h1 { font-size:clamp(26px,5vw,34px); font-weight:800; margin:0 0 6px; letter-spacing:-0.01em; }
+  .edm-hub .hero h1 small { display:block; font-size:0.45em; color:var(--muted); font-weight:600; margin-top:4px; }
   .edm-hub .hero p {
     color: var(--muted);
     font-size: 15px;
@@ -483,7 +369,6 @@ _EDM_CSS = """
     .edm-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 8px; }
   }
   @media (max-width: 640px) {
-    .edm-hero-art { height: 130px; }
     .edm-hub .hub-nav { font-size: 12px; gap: 6px 8px; }
   }
 """
@@ -751,7 +636,6 @@ def render_body(events, city_of, is_free, query, title, subtitle, city_labels):
                  lambda v: any(k in v.lower() for k in BIG_ROOMS), today),
         "Big shows · next three weeks", today)
     hero = f"""<div class="hero">
-    {_EDM_HERO_ART}
     <div class="edm-hero-copy">
       <h1>{escape(title)}<small>Warehouses, rooftops &amp; basements across the five boroughs</small></h1>
       <p>{escape(subtitle)}</p>
