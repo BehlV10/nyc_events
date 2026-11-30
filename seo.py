@@ -970,6 +970,30 @@ def subscribe_links_html(path, site_url, label="this page"):
             f'<a href="feed.xml">RSS</a>')
 
 
+# Plain hubs with a "big shows" carousel above the listings: slug -> (big-room venue name fragments,
+# eyebrow, placeholder icon, keep multi-night runs as one card)
+BROADWAY_HOUSES = ("gershwin theatre", "neil simon", "minskoff", "lena horne", "eugene o'neill", "richard rodgers",
+                   "broadhurst", "winter garden theatre", "gerald schoenfeld", "james earl jones", "new amsterdam",
+                   "lunt-fontanne", "imperial theatre", "walter kerr", "circle in the square", "al hirschfeld",
+                   "lyceum theatre", "bernard b. jacobs", "john golden", "st. james theatre", "ambassador theatre",
+                   "lyric theatre", "august wilson", "marquis theatre", "studio 54", "barrymore theatre",
+                   "booth theatre", "music box theatre", "broadway theatre", "nederlander theatre", "belasco",
+                   "palace theatre", "hudson theatre", "shubert theatre", "vivian beaumont", "hayes theater",
+                   "samuel j. friedman", "stephen sondheim", "longacre", "majestic theatre", "todd haimes",
+                   "david h. koch", "metropolitan opera", "new york city center", "radio city music hall",
+                   "perelman performing arts", "beacon theatre", "kings theatre", "apollo theater")
+NYC_MUSIC_BIG_ROOMS = ("madison square garden", "barclays center", "ubs arena", "forest hills stadium", "brooklyn steel",
+                       "brooklyn paramount", "webster hall", "terminal 5", "bowery ballroom", "irving plaza",
+                       "kings theatre", "beacon theatre", "radio city music hall", "the town hall", "carnegie hall",
+                       "hammerstein", "apollo theater", "sony hall", "le poisson rouge", "brooklyn bowl",
+                       "music hall of williamsburg", "warsaw", "racket", "brooklyn made", "blue note", "village vanguard",
+                       "jazz at lincoln center", "united palace", "pier 17", "summerstage")
+LIST_HUB_CAROUSELS = {
+    "theater-nyc": (BROADWAY_HOUSES, "On stage · next three weeks", "🎭", True),
+    "live-music-nyc": (NYC_MUSIC_BIG_ROOMS, "Big concerts · next three weeks", "🎵", False),
+}
+
+
 def render_hub_page(slug, dated, site_url=None, max_events=120, info_out=None):
     """A hub's landing page. info_out, when given, is filled with {"thin": bool, "feed_events": list or
     None} for write_seo_files. Venue names link to their venue page when venue_pages.venue_index has
@@ -1120,6 +1144,17 @@ def render_hub_page(slug, dated, site_url=None, max_events=120, info_out=None):
                                                       holiday=bool(hub.get("holiday")))
         extra_css, foot_js = markets_hub._MARKETS_CSS, markets_hub._HUB_MARKET_JS
         body_tag = '<body class="markets-hub">'
+    if slug in LIST_HUB_CAROUSELS and not hub.get("style"):
+        import feature_carousel as _fc
+        rooms, eyebrow, icon, runs = LIST_HUB_CAROUSELS[slug]
+        _today = datetime.now(EASTERN).date()
+        carousel = _fc.render(
+            _fc.pick(events, lambda e: e["_time"].astimezone(EASTERN) if isinstance(e.get("_time"), datetime) else None,
+                     lambda v: any(k in v.lower() for k in rooms), _today, runs=runs, big_tag="", limit=18),
+            eyebrow, _today, variant="list", icon=icon)
+        if carousel:
+            hero += carousel
+            extra_css += _fc.FC_CSS
     if hub.get("style"):
         # Styled hubs draw their own list and count ("Showing 35 of 1,496 upcoming comedy shows");
         # the generic "Showing 1,500 of 2,476 upcoming listings" above it contradicted that.
