@@ -22,13 +22,22 @@ class FeaturedGuidesTests(unittest.TestCase):
 
     def test_every_featured_link_is_a_built_page(self):
         pages = set(seo.HUBS) | {p.rstrip("/") for p in roundup_guide.roundup_guide_paths()} | {"nyc-event-highlights"}
-        for _icon, _label, _color, links in T.FEATURED_GUIDES:
+        from datetime import date
+        for _icon, _label, _color, links in T._featured_guides(date(2026, 12, 1)):
             for href, _text in links:
                 self.assertIn(href.split("#")[0].rstrip("/"), pages, href)
 
     def test_curated_picks_is_just_highlights(self):
         # Matches Boston: the weekend/weekday guides redirect to /highlights/ and left the sidebar.
         self.assertEqual([h for h, _ in T.FEATURED_GUIDES[0][3]], ["highlights/"])
+
+    def test_holiday_guide_only_in_season(self):
+        from datetime import date
+        hrefs = lambda d: [h for g in T._featured_guides(d) for h, _ in g[3]]  # noqa: E731
+        self.assertIn("holiday/", hrefs(date(2026, 11, 29)))
+        self.assertIn("holiday/", hrefs(date(2027, 1, 3)))
+        self.assertNotIn("holiday/", hrefs(date(2027, 1, 6)))
+        self.assertNotIn("holiday/", hrefs(date(2027, 8, 1)))
 
 
 class HeaderBar(unittest.TestCase):
