@@ -1240,7 +1240,7 @@ def render_hub_page(slug, dated, site_url=None, max_events=120, info_out=None):
 <main>
   {hero}
   {filters}
-  <div class="count">{more} Updated {datetime.now(EASTERN).strftime('%b %-d, %-I:%M %p')} ET.</div>
+  {f'<div class="count">{more}</div>' if more else ''}
   {body}
   {more_guides_html}
 </main>

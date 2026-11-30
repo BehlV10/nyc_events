@@ -231,7 +231,6 @@ def render_highlights_page(dated=None, site_url=None, today=None, days=None):
         "isPartOf": {"@type": "WebSite", "name": seo.SITE_NAME, "url": f"{site_url}/"},
     }
     ld_json = json.dumps(ld).replace("</", "<\\/")
-    built = datetime.now(EASTERN).strftime("%b %-d, %-I:%M %p")
     borough_chips = (
         '<button class="chip" data-borough="all" aria-pressed="true">All boroughs</button>'
         + "".join(
@@ -284,8 +283,7 @@ def render_highlights_page(dated=None, site_url=None, today=None, days=None):
   <p class="empty-range" id="empty" hidden>Nothing matches these filters. Try more dates or all boroughs.</p>
 </main>
 {newsletter_signup_html("../")}
-<footer>Updated {escape(built)}.<br>
-  {seo.site_footer_links("../")}</footer>
+<footer>{seo.site_footer_links("../")}</footer>
 <script>
 (function () {{
   var MAX = {MAX_DAYS}, DAY = 864e5;
