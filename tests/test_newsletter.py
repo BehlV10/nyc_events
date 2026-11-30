@@ -35,7 +35,7 @@ class FooterBoxTests(unittest.TestCase):
         self.assertNotIn("<script", html)
 
     def test_hub_pages_include_box_before_footer(self):
-        page = seo.render_hub_page("free-events-nyc", _dated())
+        page = seo.render_hub_page("free", _dated())
         self.assertIn('href="../newsletter/"', page)
         self.assertLess(page.index('class="nl-signup"'), page.index("<footer>"))
 

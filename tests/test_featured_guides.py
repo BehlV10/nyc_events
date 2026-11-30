@@ -21,7 +21,7 @@ class FeaturedGuidesTests(unittest.TestCase):
             self.assertLess(featured, aside.index("Deals &amp; lotteries"))
 
     def test_every_featured_link_is_a_built_page(self):
-        pages = set(seo.HUBS) | {p.rstrip("/") for p in roundup_guide.roundup_guide_paths()} | {"nyc-event-highlights"}
+        pages = set(seo.HUBS) | {p.rstrip("/") for p in roundup_guide.roundup_guide_paths()} | {"event-highlights"}
         from datetime import date
         for _icon, _label, _color, links in T._featured_guides(date(2026, 12, 1)):
             for href, _text in links:

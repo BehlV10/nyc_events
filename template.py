@@ -749,15 +749,15 @@ FEATURED_GUIDES = [
     ("✨", "Curated picks", "#f5c35b", [
         ("highlights/", "Highlights: the best picks each day"),
     ]),
-    ("💛", "Free", "#e3b23c", [("free-events-nyc/", "Free events this week")]),
+    ("💛", "Free", "#e3b23c", [("free/", "Free events this week")]),
     ("🎵", "Music & shows", "#a78bfa", [
-        ("live-music-nyc/", "Live music & concerts"),
-        ("theater-nyc/", "Broadway, off-Broadway & theater"),
+        ("music/", "Live music & concerts"),
+        ("theater/", "Broadway, off-Broadway & theater"),
         ("comedy/", "Stand-up, improv & open mics"),
         ("film/", "Film: showtimes, 35mm & special screenings"),
     ]),
     ("⚡", "DJ & Electronic", "#00f0ff", [("edm/", "Techno, house & dance parties")]),
-    ("🛍️", "Markets & Festivals", "#b23a26", [("markets-festivals-nyc/", "Farmers markets, fleas & craft fairs")]),
+    ("🛍️", "Markets & Festivals", "#b23a26", [("markets-festivals/", "Farmers markets, fleas & craft fairs")]),
     ("🎨", "Art & ideas", "#e8833a", [
         ("art/", "Exhibitions, openings & museum nights"),
         ("talks/", "Lectures, author talks & panels"),
@@ -768,7 +768,7 @@ FEATURED_GUIDES = [
     ]),
     ("💻", "Tech & Startups", "#f07b2a", [("tech/", "AI meetups, founder events & hackathons")]),
     ("👪", "For parents", "#f27e9a", [
-        ("kids-family-events-nyc/", "Kids & family events"),
+        ("kids-family/", "Kids & family events"),
         ("summer-camps/", "Summer camps in NYC"),
     ]),
 ]

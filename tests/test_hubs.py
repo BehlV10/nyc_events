@@ -67,17 +67,17 @@ class MarketsHub(unittest.TestCase):
         daily_rows = [("Union Square Holiday Market", _day_at(d, 11), {"category": "markets", "venue": "Union Square Park"}) for d in range(1, 10)]
         weekly_rows = [("Union Square Greenmarket", _day_at(d, 8), {"category": "food", "venue": "Union Square"}) for d in (2, 9)]
         dated = _dated({"GrowNYC": daily_rows + weekly_rows})
-        html = seo.render_hub_page("markets-festivals-nyc", dated)
+        html = seo.render_hub_page("markets-festivals", dated)
         self.assertIn('<body class="markets-hub">', html)
         self.assertIn('class="mk-daily"', html)
         self.assertEqual(html.count(">Union Square Holiday Market<"), 1)
         self.assertEqual(html.count(">Union Square Greenmarket<"), 2)
 
     def test_is_listed_with_the_other_hubs(self):
-        self.assertIn("markets-festivals-nyc", seo.HUBS)
+        self.assertIn("markets-festivals", seo.HUBS)
         self.assertNotIn("christmas-markets-nyc", seo.HUBS)  # folded into markets; redirects there
         self.assertIn("holiday", seo.HUBS)
-        self.assertIn("kids-family-events-nyc", seo.HUBS)
+        self.assertIn("kids-family", seo.HUBS)
 
 
 class KidTags(unittest.TestCase):
@@ -96,7 +96,7 @@ class KidsHub(unittest.TestCase):
     def setUpClass(cls):
         when = _day_at(2, 10, 30)
         family = {"category": "family"}
-        cls.html = seo.render_hub_page("kids-family-events-nyc", _dated({"Brooklyn Children's Museum": [
+        cls.html = seo.render_hub_page("kids-family", _dated({"Brooklyn Children's Museum": [
             ("Toddler Tales (ages 1.5-3)", when, dict(family, venue="Brooklyn Children's Museum", address="145 Brooklyn Ave, Brooklyn, NY 11213")),
             ("Family Night Hike and Owl Prowl", when, dict(family, venue="Prospect Park Audubon Center", address="Prospect Park, Brooklyn, NY 11215", price="Free")),
             ("Puppet Show in Hoboken", when, dict(family, venue="Hoboken Library", address="500 Park Ave, Hoboken, NJ 07030")),
@@ -204,7 +204,7 @@ class GuidePages(unittest.TestCase):
         ]})
 
     def test_citywide_guides_get_borough_buttons_for_what_they_list(self):
-        html = seo.render_hub_page("live-music-nyc", self._dated_boroughs())
+        html = seo.render_hub_page("music", self._dated_boroughs())
         self.assertIn('class="hub-city-chip" data-city="brooklyn"', html)
         self.assertIn('class="hub-city-chip" data-city="queens"', html)
         self.assertNotIn('class="hub-city-chip" data-city="bronx"', html)
@@ -241,6 +241,22 @@ class MergedCategory(unittest.TestCase):
         ])
         self.assertEqual(len(out), 1)
         self.assertEqual(out[0]["category"], "music")
+
+
+
+class RedirectedFolders(unittest.TestCase):
+    def test_old_city_named_addresses_redirect_and_leftovers_are_removed(self):
+        import tempfile
+        import seo as _seo
+        rules = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "_redirects")).read()
+        self.assertIn("/live-music-nyc/* /music/:splat 301", rules)
+        for slug in ("music", "theater", "free", "markets-festivals", "kids-family"):
+            self.assertIn(slug, _seo.HUBS)
+        with tempfile.TemporaryDirectory() as d:
+            os.makedirs(os.path.join(d, "live-music-nyc"))
+            os.makedirs(os.path.join(d, "music"))
+            self.assertEqual(_seo.remove_redirected_folders(d), ["live-music-nyc"])
+            self.assertTrue(os.path.isdir(os.path.join(d, "music")))
 
 
 if __name__ == "__main__":

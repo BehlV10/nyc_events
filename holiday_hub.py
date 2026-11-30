@@ -5,7 +5,7 @@ day sections split by town, a kind filter, Near Me and a map), with kinds for th
 rather than just markets: holiday markets, lights and tree lightings, shows and concerts, Santa and
 family events, Hanukkah/Kwanzaa and other traditions, and New Year's Eve.
 
-Holiday markets also stay on /markets-festivals-nyc/ (its "Holiday & Winter" kind); the old
+Holiday markets also stay on /markets-festivals/ (its "Holiday & Winter" kind); the old
 /christmas-markets-nyc/ page redirects there. Kept in step with boston_events' holiday_hub.py.
 """
 
