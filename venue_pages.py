@@ -235,7 +235,7 @@ def render_venue_page(v, venues, site_url=None):
     <h1>{escape(v['name'])}</h1>
     {where_html}
   </div>
-  <div class="count">{more} Updated {datetime.now(EASTERN).strftime('%b %-d, %-I:%M %p')} ET.</div>
+  {f'<div class="count">{more}</div>' if more else ''}
   {_day_sections(shown)}
   {nearby_html}"""
     lead = f'<p class="hub-subscribe">{seo.subscribe_links_html(path, site_url, v["name"])}</p>'
