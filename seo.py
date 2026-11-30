@@ -1144,6 +1144,17 @@ def render_hub_page(slug, dated, site_url=None, max_events=120, info_out=None):
                                                       holiday=bool(hub.get("holiday")))
         extra_css, foot_js = markets_hub._MARKETS_CSS, markets_hub._HUB_MARKET_JS
         body_tag = '<body class="markets-hub">'
+    if slug == "theater":
+        # Broadway schedules + rush / lottery / SRO / TodayTix (theater_deals.json, refreshed by the build)
+        try:
+            import theater_deals
+            board = theater_deals.render("nyc", datetime.now(EASTERN).date())
+        except Exception as e:  # noqa: BLE001 - the page still works without the board
+            print(f"Warning: theater deals board failed: {e}")
+            board = ""
+        if board:
+            hero += board
+            extra_css += theater_deals.CSS
     if slug in LIST_HUB_CAROUSELS and not hub.get("style"):
         import feature_carousel as _fc
         rooms, eyebrow, icon, runs = LIST_HUB_CAROUSELS[slug]
@@ -1456,6 +1467,11 @@ def write_seo_files(base_dir, dated, total_events, n_sources, site_url=None, ven
     site_url = site_url or get_site_url()
     written, thin, venue_sitemap = [], set(), []
     remove_redirected_folders(base_dir)
+    try:  # theater deals snapshot for /theater/ (keeps the last good copy when a source can't be reached)
+        import theater_deals
+        theater_deals.refresh("nyc")
+    except Exception as e:  # noqa: BLE001
+        print(f"Warning: theater deals refresh failed: {e}")
     try:
         if venues is None:  # render_page usually built it already (context_out["venue_index"])
             venues = venue_pages.venue_index(dated)
