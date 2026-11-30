@@ -126,7 +126,7 @@ jobs:
       - name: Commit small state files to main if changed
         if: steps.restore.outputs.scrape == 'true'
         run: |
-          git add luckyseat_shows.json $(ls serpapi_showtimes.json film_posters.json 2>/dev/null)
+          git add luckyseat_shows.json theater_deals.json $(ls serpapi_showtimes.json film_posters.json 2>/dev/null)
           if git diff --staged --quiet; then
             echo "no changes"
           else

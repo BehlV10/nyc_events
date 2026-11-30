@@ -1,0 +1,3152 @@
+{
+ "todaytix": [
+  {
+   "name": "& Juliet",
+   "venue": "Stephen Sondheim Theatre",
+   "price": 100,
+   "lottery": null,
+   "category": "Musicals",
+   "url": "https://www.todaytix.com/nyc/shows/25598-and-juliet-on-broadway"
+  },
+  {
+   "name": "2:22 - A Ghost Story",
+   "venue": "Lucille Lortel Theatre",
+   "price": 42,
+   "lottery": null,
+   "category": "Plays",
+   "url": "https://www.todaytix.com/nyc/shows/47218-2-22-a-ghost-story"
+  },
+  {
+   "name": "A Christmas Carol",
+   "venue": "Perelman Performing Arts Center (PAC NYC)",
+   "price": 45,
+   "lottery": null,
+   "category": "Plays",
+   "url": "https://www.todaytix.com/nyc/shows/18743-a-christmas-carol"
+  },
+  {
+   "name": "A Few Good Men",
+   "venue": "Vivian Beaumont Theater - Lincoln Center Theater",
+   "price": 223,
+   "lottery": null,
+   "category": "Plays",
+   "url": "https://www.todaytix.com/nyc/shows/47264-a-few-good-men"
+  },
+  {
+   "name": "Aladdin",
+   "venue": "New Amsterdam Theatre",
+   "price": 62,
+   "lottery": null,
+   "category": "Musicals",
+   "url": "https://www.todaytix.com/nyc/shows/105-aladdin-on-broadway"
+  },
+  {
+   "name": "AMAZE Magic",
+   "venue": "New World Stages",
+   "price": 58,
+   "lottery": null,
+   "category": "Plays",
+   "url": "https://www.todaytix.com/nyc/shows/44453-amaze-magic"
+  },
+  {
+   "name": "Buena Vista Social Club",
+   "venue": "Gerald Schoenfeld Theatre ",
+   "price": 62,
+   "lottery": null,
+   "category": "Musicals",
+   "url": "https://www.todaytix.com/nyc/shows/31351-buena-vista-social-club"
+  },
+  {
+   "name": "Chicago",
+   "venue": "Ambassador Theatre",
+   "price": 73,
+   "lottery": null,
+   "category": "Musicals",
+   "url": "https://www.todaytix.com/nyc/shows/22-chicago"
+  },
+  {
+   "name": "Dirty Dancing",
+   "venue": "Lena Horne Theatre",
+   "price": 82,
+   "lottery": null,
+   "category": "Musicals",
+   "url": "https://www.todaytix.com/nyc/shows/48329-dirty-dancing"
+  },
+  {
+   "name": "DOLLY: A True Original Musical",
+   "venue": "St James Theatre",
+   "price": 68,
+   "lottery": null,
+   "category": "Musicals",
+   "url": "https://www.todaytix.com/nyc/shows/41212-dolly-an-original-musical-on-broadway"
+  },
+  {
+   "name": "Downstate",
+   "venue": "Booth Theatre",
+   "price": 55,
+   "lottery": null,
+   "category": "Plays",
+   "url": "https://www.todaytix.com/nyc/shows/47978-downstate-on-broadway"
+  },
+  {
+   "name": "Galileo",
+   "venue": "Shubert Theatre",
+   "price": 49,
+   "lottery": null,
+   "category": "Musicals",
+   "url": "https://www.todaytix.com/nyc/shows/46289-galileo-on-broadway"
+  },
+  {
+   "name": "Hadestown",
+   "venue": "Walter Kerr Theatre ",
+   "price": 59,
+   "lottery": null,
+   "category": "Musicals",
+   "url": "https://www.todaytix.com/nyc/shows/14748-hadestown"
+  },
+  {
+   "name": "Hamilton",
+   "venue": "Richard Rodgers Theatre",
+   "price": 112,
+   "lottery": null,
+   "category": "Musicals",
+   "url": "https://www.todaytix.com/nyc/shows/384-hamilton"
+  },
+  {
+   "name": "Harry Potter and the Cursed Child",
+   "venue": "Lyric Theatre",
+   "price": 59,
+   "lottery": 40,
+   "category": "Plays",
+   "url": "https://www.todaytix.com/nyc/shows/13709-harry-potter-and-the-cursed-child-on-broadway"
+  },
+  {
+   "name": "Here There Are Blueberries",
+   "venue": "Barrymore Theatre",
+   "price": 53,
+   "lottery": null,
+   "category": "Plays",
+   "url": "https://www.todaytix.com/nyc/shows/47840-here-there-are-blueberries"
+  },
+  {
+   "name": "Inter Alia",
+   "venue": "Music Box Theatre",
+   "price": 63,
+   "lottery": null,
+   "category": "Plays",
+   "url": "https://www.todaytix.com/nyc/shows/46738-inter-alia-on-broadway"
+  },
+  {
+   "name": "It’s A Wonderful Life: A Live Radio Play",
+   "venue": "Broadhurst Theatre",
+   "price": 62,
+   "lottery": null,
+   "category": "Plays",
+   "url": "https://www.todaytix.com/nyc/shows/48284-its-a-wonderful-life-the-live-radio-play"
+  },
+  {
+   "name": "Just in Time",
+   "venue": "Circle In The Square Theater",
+   "price": 67,
+   "lottery": null,
+   "category": "Musicals",
+   "url": "https://www.todaytix.com/nyc/shows/42905-just-in-time-on-broadway"
+  },
+  {
+   "name": "Little Shop of Horrors",
+   "venue": "Westside Theatre",
+   "price": 55,
+   "lottery": null,
+   "category": "Musicals",
+   "url": "https://www.todaytix.com/nyc/shows/24608-little-shop-of-horrors"
+  },
+  {
+   "name": "Masquerade",
+   "venue": "Masquerade",
+   "price": 199,
+   "lottery": null,
+   "category": "Musicals",
+   "url": "https://www.todaytix.com/nyc/shows/44745-masquerade"
+  },
+  {
+   "name": "Maybe Happy Ending",
+   "venue": "Belasco Theatre",
+   "price": 59,
+   "lottery": null,
+   "category": "Musicals",
+   "url": "https://www.todaytix.com/nyc/shows/41018-maybe-happy-ending-on-broadway"
+  },
+  {
+   "name": "Midnight",
+   "venue": "Daryl Roth Theatre",
+   "price": 58,
+   "lottery": null,
+   "category": "Musicals",
+   "url": "https://www.todaytix.com/nyc/shows/47251-midnight"
+  },
+  {
+   "name": "MJ The Musical",
+   "venue": "Neil Simon Theatre",
+   "price": 69,
+   "lottery": null,
+   "category": "Musicals",
+   "url": "https://www.todaytix.com/nyc/shows/23379-mj-the-musical-on-broadway"
+  },
+  {
+   "name": "Much Ado About Nothing",
+   "venue": "Winter Garden Theatre",
+   "price": 107,
+   "lottery": null,
+   "category": "Plays",
+   "url": "https://www.todaytix.com/nyc/shows/46347-much-ado-about-nothing-on-broadway"
+  },
+  {
+   "name": "Now You See Me Live",
+   "venue": "Al Hirschfeld Theatre",
+   "price": 58,
+   "lottery": null,
+   "category": "Plays",
+   "url": "https://www.todaytix.com/nyc/shows/48040-now-you-see-me-live"
+  },
+  {
+   "name": "Operation Mincemeat",
+   "venue": "Golden Theatre",
+   "price": 63,
+   "lottery": null,
+   "category": "Musicals",
+   "url": "https://www.todaytix.com/nyc/shows/42735-operation-mincemeat-on-broadway"
+  },
+  {
+   "name": "Paddington The Musical",
+   "venue": "Al Hirschfeld Theatre",
+   "price": 84,
+   "lottery": null,
+   "category": "Musicals",
+   "url": "https://www.todaytix.com/nyc/shows/47209-paddington-the-musical"
+  },
+  {
+   "name": "Paranormal Activity ",
+   "venue": "August Wilson Theatre",
+   "price": 59,
+   "lottery": null,
+   "category": "Plays",
+   "url": "https://www.todaytix.com/nyc/shows/46971-paranormal-activity"
+  },
+  {
+   "name": "Schmigadoon!",
+   "venue": "Nederlander Theatre",
+   "price": 60,
+   "lottery": null,
+   "category": "Musicals",
+   "url": "https://www.todaytix.com/nyc/shows/45429-schmigadoon-on-broadway"
+  },
+  {
+   "name": "SIX",
+   "venue": "Lena Horne Theatre",
+   "price": 82,
+   "lottery": null,
+   "category": "Musicals",
+   "url": "https://www.todaytix.com/nyc/shows/20737-six-on-broadway"
+  },
+  {
+   "name": "Spring Awakening",
+   "venue": "Studio Seaview",
+   "price": 104,
+   "lottery": 40,
+   "category": "Musicals",
+   "url": "https://www.todaytix.com/nyc/shows/14428-spring-awakening"
+  },
+  {
+   "name": "Stranger Things: The First Shadow",
+   "venue": "Marquis Theatre",
+   "price": 72,
+   "lottery": null,
+   "category": "Plays",
+   "url": "https://www.todaytix.com/nyc/shows/41967-stranger-things-the-first-shadow-on-broadway"
+  },
+  {
+   "name": "The Book of Mormon",
+   "venue": "Eugene O'Neill Theatre",
+   "price": 59,
+   "lottery": null,
+   "category": "Musicals",
+   "url": "https://www.todaytix.com/nyc/shows/127-the-book-of-mormon"
+  },
+  {
+   "name": "The Fantasticks",
+   "venue": "Hayes Theater",
+   "price": 59,
+   "lottery": 30,
+   "category": "Musicals",
+   "url": "https://www.todaytix.com/nyc/shows/47137-the-fantasticks-on-broadway"
+  },
+  {
+   "name": "The Great Gatsby",
+   "venue": "Broadway Theatre",
+   "price": 61,
+   "lottery": null,
+   "category": "Musicals",
+   "url": "https://www.todaytix.com/nyc/shows/38749-the-great-gatsby-on-broadway"
+  },
+  {
+   "name": "The Lion King",
+   "venue": "Minskoff Theatre",
+   "price": 127,
+   "lottery": null,
+   "category": "Musicals",
+   "url": "https://www.todaytix.com/nyc/shows/42-the-lion-king-on-broadway"
+  },
+  {
+   "name": "The Lost Boys",
+   "venue": "Palace Theatre",
+   "price": 58,
+   "lottery": null,
+   "category": "Musicals",
+   "url": "https://www.todaytix.com/nyc/shows/43812-the-lost-boys-on-broadway"
+  },
+  {
+   "name": "The Odd Couple",
+   "venue": "Stephen Sondheim Theatre",
+   "price": 161,
+   "lottery": null,
+   "category": "Plays",
+   "url": "https://www.todaytix.com/nyc/shows/48587-the-odd-couple"
+  },
+  {
+   "name": "The Rocky Horror Show",
+   "venue": "Studio 54",
+   "price": 66,
+   "lottery": 30,
+   "category": "Musicals",
+   "url": "https://www.todaytix.com/nyc/shows/43905-the-rocky-horror-show-on-broadway"
+  },
+  {
+   "name": "Wanted",
+   "venue": "James Earl Jones Theatre",
+   "price": 63,
+   "lottery": null,
+   "category": "Musicals",
+   "url": "https://www.todaytix.com/nyc/shows/44366-wanted"
+  },
+  {
+   "name": "Wicked",
+   "venue": "Gershwin Theatre",
+   "price": 82,
+   "lottery": null,
+   "category": "Musicals",
+   "url": "https://www.todaytix.com/nyc/shows/1-wicked"
+  }
+ ],
+ "fetched_at": "2026-11-30T02:48:04+00:00",
+ "broadway": {
+  "week_of": "2026-11-23",
+  "shows": [
+   {
+    "title": "& Juliet",
+    "theater": "Stephen Sondheim Theatre",
+    "link": "https://andjulietbroadway.com/",
+    "level": "broadway",
+    "start": "2022-10-28",
+    "open": "2022-11-17",
+    "end": "2027-01-03",
+    "note": "",
+    "week": [
+     [],
+     [
+      "14:00",
+      "19:30"
+     ],
+     [
+      "14:00"
+     ],
+     [],
+     [
+      "14:00",
+      "20:00"
+     ],
+     [
+      "14:00",
+      "20:00"
+     ],
+     [
+      "15:00"
+     ]
+    ],
+    "rush": [
+     {
+      "price": "$49",
+      "type": "in-person",
+      "fee": "",
+      "note": "",
+      "link": "https://www.instagram.com/p/DHjRb04thZ6/"
+     },
+     {
+      "price": "$49",
+      "type": "mobile",
+      "fee": "",
+      "note": "",
+      "link": "https://www.todaytix.com/nyc/shows/25598-&-juliet-on-broadway"
+     }
+    ],
+    "lottery": [],
+    "sro": [
+     {
+      "price": "$45",
+      "type": "",
+      "fee": "",
+      "note": "",
+      "link": ""
+     }
+    ],
+    "special": []
+   },
+   {
+    "title": "10 Things I Hate About You",
+    "theater": "Unannounced Broadway Theatre",
+    "link": "https://10thingsbroadway.com",
+    "level": "broadway",
+    "start": "2027-08-17",
+    "open": "2027-08-17",
+    "end": null,
+    "note": "",
+    "week": [
+     [],
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    "rush": [],
+    "lottery": [],
+    "sro": [],
+    "special": []
+   },
+   {
+    "title": "860",
+    "theater": "Imperial Theatre",
+    "link": "https://www.billycrystal860.com/",
+    "level": "broadway",
+    "start": "2026-10-01",
+    "open": "2026-10-21",
+    "end": "2027-02-14",
+    "note": "",
+    "week": [
+     [],
+     [
+      "14:00",
+      "19:00"
+     ],
+     [
+      "14:00"
+     ],
+     [],
+     [
+      "20:00"
+     ],
+     [
+      "14:00",
+      "20:00"
+     ],
+     [
+      "15:00"
+     ]
+    ],
+    "rush": [
+     {
+      "price": "$59",
+      "type": "digital",
+      "fee": "",
+      "note": "",
+      "link": "https://my.socialtoaster.com/st/rush_select/?key=BROADWAY&source=iframe"
+     },
+     {
+      "price": "$59",
+      "type": "in-person",
+      "fee": "",
+      "note": "",
+      "link": "https://www.instagram.com/p/Dd7fyFqFxPn/"
+     }
+    ],
+    "lottery": [
+     {
+      "price": "$59",
+      "type": "digital",
+      "fee": "",
+      "note": "",
+      "link": "https://my.socialtoaster.com/st/lottery_select/?key=BROADWAY"
+     }
+    ],
+    "sro": [],
+    "special": []
+   },
+   {
+    "title": "A Few Good Men",
+    "theater": "Vivian Beaumont Theatre",
+    "link": "https://www.lct.org/",
+    "level": "broadway",
+    "start": "2026-10-08",
+    "open": "2026-10-29",
+    "end": "2027-01-10",
+    "note": "",
+    "week": [
+     [],
+     [
+      "19:00"
+     ],
+     [
+      "14:00",
+      "20:00"
+     ],
+     [],
+     [
+      "14:00",
+      "20:00"
+     ],
+     [
+      "14:00",
+      "20:00"
+     ],
+     [
+      "15:00"
+     ]
+    ],
+    "rush": [
+     {
+      "price": "$32",
+      "type": "student",
+      "fee": "",
+      "note": "",
+      "link": "https://www.instagram.com/p/DeKwa_jl6bX/"
+     }
+    ],
+    "lottery": [
+     {
+      "price": "$49",
+      "type": "digital",
+      "fee": "",
+      "note": "",
+      "link": "https://my.socialtoaster.com/st/lottery_select/?key=BROADWAY"
+     }
+    ],
+    "sro": [],
+    "special": [
+     {
+      "price": "$35.5",
+      "type": "linctix",
+      "fee": "fee",
+      "note": "",
+      "link": "https://www.lct.org/linctix/"
+     }
+    ]
+   },
+   {
+    "title": "Aladdin",
+    "theater": "New Amsterdam Theatre",
+    "link": "https://aladdinthemusical.com/",
+    "level": "broadway",
+    "start": "2014-02-26",
+    "open": "2014-03-20",
+    "end": null,
+    "note": "",
+    "week": [
+     [],
+     [
+      "19:00"
+     ],
+     [
+      "13:00",
+      "19:00"
+     ],
+     [],
+     [
+      "14:00",
+      "19:30"
+     ],
+     [
+      "14:00",
+      "19:30"
+     ],
+     [
+      "15:00"
+     ]
+    ],
+    "rush": [],
+    "lottery": [
+     {
+      "price": "$35",
+      "type": "digital",
+      "fee": "",
+      "note": "",
+      "link": "https://lottery.broadwaydirect.com/show/aladdin/"
+     }
+    ],
+    "sro": [],
+    "special": []
+   },
+   {
+    "title": "All My Sons",
+    "theater": "August Wilson Theatre",
+    "link": "https://allmysonsbroadway.com/",
+    "level": "broadway",
+    "start": "2027-03-30",
+    "open": "2027-04-13",
+    "end": "2027-06-27",
+    "note": "",
+    "week": [
+     [],
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    "rush": [],
+    "lottery": [],
+    "sro": [],
+    "special": []
+   },
+   {
+    "title": "Annie",
+    "theater": "Unannounced Broadway Theatre",
+    "link": "https://anniebroadway.com/",
+    "level": "broadway",
+    "start": "2027 Fall TBA",
+    "open": null,
+    "end": null,
+    "note": "",
+    "week": [
+     [],
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    "rush": [],
+    "lottery": [],
+    "sro": [],
+    "special": []
+   },
+   {
+    "title": "Awake and Sing!",
+    "theater": "Samuel J. Friedman Theatre",
+    "link": "https://www.manhattantheatreclub.com/shows/2026-27-season/clifford-odets-awake-and-sing/",
+    "level": "broadway",
+    "start": "2026-12-15",
+    "open": "2027-01-07",
+    "end": "2027-02-07",
+    "note": "",
+    "week": [
+     [],
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    "rush": [],
+    "lottery": [],
+    "sro": [],
+    "special": [
+     {
+      "price": "$0",
+      "type": "college student",
+      "fee": "",
+      "note": "nyc only",
+      "link": "https://www.manhattantheatreclub.com/_old-join/college-students/"
+     },
+     {
+      "price": "$35",
+      "type": "mtc35",
+      "fee": "",
+      "note": "",
+      "link": "https://www.manhattantheatreclub.com/_old-join/mtc35/"
+     }
+    ]
+   },
+   {
+    "title": "Birthright",
+    "theater": "Hudson Theatre",
+    "link": "https://birthrightbroadway.com/",
+    "level": "broadway",
+    "start": "2027-02-23",
+    "open": "2027-03-15",
+    "end": "2027-07-11",
+    "note": "",
+    "week": [
+     [],
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    "rush": [],
+    "lottery": [],
+    "sro": [],
+    "special": []
+   },
+   {
+    "title": "Blue Man Group: A New Holiday Surprise",
+    "theater": "Lunt-Fontanne Theatre",
+    "link": "https://www.blueman.com/holiday-tour",
+    "level": "broadway",
+    "start": "2026-11-12",
+    "open": "2026-11-17",
+    "end": "2027-01-03",
+    "note": "",
+    "week": [
+     [],
+     [
+      "19:00"
+     ],
+     [
+      "19:00"
+     ],
+     [],
+     [
+      "15:00",
+      "19:30"
+     ],
+     [
+      "15:00",
+      "19:30"
+     ],
+     [
+      "15:00"
+     ]
+    ],
+    "rush": [
+     {
+      "price": "$40",
+      "type": "in-person",
+      "fee": "",
+      "note": "",
+      "link": ""
+     }
+    ],
+    "lottery": [
+     {
+      "price": "$35",
+      "type": "digital",
+      "fee": "",
+      "note": "",
+      "link": "https://lottery.broadwaydirect.com/show/blue-man-group-ny/"
+     }
+    ],
+    "sro": [],
+    "special": []
+   },
+   {
+    "title": "Buena Vista Social Club",
+    "theater": "Gerald Schoenfeld Theatre",
+    "link": "https://buenavistamusical.com/",
+    "level": "broadway",
+    "start": "2025-02-21",
+    "open": "2025-03-19",
+    "end": "2027-01-17",
+    "note": "",
+    "week": [
+     [],
+     [
+      "19:00"
+     ],
+     [
+      "14:00",
+      "19:30"
+     ],
+     [],
+     [
+      "14:00",
+      "19:30"
+     ],
+     [
+      "14:00",
+      "19:30"
+     ],
+     [
+      "15:00"
+     ]
+    ],
+    "rush": [
+     {
+      "price": "$45",
+      "type": "in-person",
+      "fee": "",
+      "note": "",
+      "link": "https://www.instagram.com/p/DGQvaVSJBRY/"
+     }
+    ],
+    "lottery": [
+     {
+      "price": "$49",
+      "type": "digital",
+      "fee": "",
+      "note": "",
+      "link": "https://my.socialtoaster.com/st/lottery_select/?key=BROADWAY"
+     }
+    ],
+    "sro": [],
+    "special": []
+   },
+   {
+    "title": "Chicago",
+    "theater": "Ambassador Theatre",
+    "link": "https://chicagothemusical.com/",
+    "level": "broadway",
+    "start": "1996-10-23",
+    "open": "1996-11-14",
+    "end": null,
+    "note": "",
+    "week": [
+     [
+      "19:00"
+     ],
+     [
+      "19:00"
+     ],
+     [
+      "19:00"
+     ],
+     [
+      "19:00"
+     ],
+     [
+      "14:30",
+      "20:00"
+     ],
+     [
+      "14:30",
+      "20:00"
+     ],
+     []
+    ],
+    "rush": [
+     {
+      "price": "$49",
+      "type": "in-person",
+      "fee": "",
+      "note": "",
+      "link": ""
+     }
+    ],
+    "lottery": [],
+    "sro": [
+     {
+      "price": "$49",
+      "type": "",
+      "fee": "",
+      "note": "",
+      "link": ""
+     }
+    ],
+    "special": []
+   },
+   {
+    "title": "Damn Yankees",
+    "theater": "Marquis Theatre",
+    "link": "https://damnyankeesbroadway.com/",
+    "level": "broadway",
+    "start": "2027-03-24",
+    "open": "2027-04-20",
+    "end": null,
+    "note": "",
+    "week": [
+     [],
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    "rush": [],
+    "lottery": [],
+    "sro": [],
+    "special": []
+   },
+   {
+    "title": "Dirty Dancing",
+    "theater": "Lena Horne Theatre",
+    "link": "https://www.ddmusical.com/",
+    "level": "broadway",
+    "start": "2027-02-12",
+    "open": "2027-03-14",
+    "end": "2027-09-05",
+    "note": "",
+    "week": [
+     [],
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    "rush": [],
+    "lottery": [],
+    "sro": [],
+    "special": []
+   },
+   {
+    "title": "Dolly: A True Original Musical",
+    "theater": "St. James Theatre",
+    "link": "https://www.dollymusical.com/",
+    "level": "broadway",
+    "start": "2026-12-07",
+    "open": "2027-01-19",
+    "end": null,
+    "note": "",
+    "week": [
+     [],
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    "rush": [],
+    "lottery": [],
+    "sro": [],
+    "special": []
+   },
+   {
+    "title": "Downstate",
+    "theater": "Booth Theatre",
+    "link": "https://downstateonbroadway.com/",
+    "level": "broadway",
+    "start": "2026-10-22",
+    "open": "2026-11-15",
+    "end": "2027-02-14",
+    "note": "",
+    "week": [
+     [
+      "19:00"
+     ],
+     [
+      "19:00"
+     ],
+     [
+      "14:00"
+     ],
+     [],
+     [
+      "14:00",
+      "19:00"
+     ],
+     [
+      "14:00",
+      "20:00"
+     ],
+     [
+      "15:00"
+     ]
+    ],
+    "rush": [
+     {
+      "price": "$49",
+      "type": "in-person",
+      "fee": "",
+      "note": "",
+      "link": "https://downstateonbroadway.com/#:~:text=in%2Dperson%20rush"
+     }
+    ],
+    "lottery": [
+     {
+      "price": "$49",
+      "type": "digital",
+      "fee": "",
+      "note": "",
+      "link": "https://my.socialtoaster.com/st/lottery_select/?key=BROADWAY&source=iframe"
+     }
+    ],
+    "sro": [],
+    "special": []
+   },
+   {
+    "title": "Evita",
+    "theater": "Winter Garden Theatre",
+    "link": "https://broadway.evitathemusical.com/",
+    "level": "broadway",
+    "start": "2027-02-27",
+    "open": "2027-03-25",
+    "end": null,
+    "note": "",
+    "week": [
+     [],
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    "rush": [],
+    "lottery": [],
+    "sro": [],
+    "special": []
+   },
+   {
+    "title": "Galileo",
+    "theater": "Shubert Theatre",
+    "link": "https://www.galileothemusical.com/",
+    "level": "broadway",
+    "start": "2026-11-10",
+    "open": "2026-12-06",
+    "end": null,
+    "note": "",
+    "week": [
+     [
+      "20:00"
+     ],
+     [
+      "20:00"
+     ],
+     [
+      "20:00"
+     ],
+     [],
+     [
+      "14:00",
+      "20:00"
+     ],
+     [
+      "14:00",
+      "20:00"
+     ],
+     [
+      "15:00"
+     ]
+    ],
+    "rush": [
+     {
+      "price": "$45",
+      "type": "in-person",
+      "fee": "",
+      "note": "",
+      "link": "https://www.instagram.com/p/DfaCusIF6Ef/?img_index=1"
+     }
+    ],
+    "lottery": [
+     {
+      "price": "$45",
+      "type": "digital",
+      "fee": "",
+      "note": "",
+      "link": "https://my.socialtoaster.com/st/lottery_select/?key=BROADWAY&source=iframe"
+     }
+    ],
+    "sro": [],
+    "special": []
+   },
+   {
+    "title": "Gloria",
+    "theater": "Hayes Theater",
+    "link": "https://2st.com/shows/gloria",
+    "level": "broadway",
+    "start": "2027-03-17",
+    "open": "2027-04-05",
+    "end": "2027-06-13",
+    "note": "",
+    "week": [
+     [],
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    "rush": [
+     {
+      "price": "$25",
+      "type": "student",
+      "fee": "",
+      "note": "",
+      "link": ""
+     }
+    ],
+    "lottery": [],
+    "sro": [],
+    "special": [
+     {
+      "price": "$30",
+      "type": "30 under 30",
+      "fee": "",
+      "note": "",
+      "link": "https://2st.com/shows/gloria#calendar"
+     }
+    ]
+   },
+   {
+    "title": "Hadestown",
+    "theater": "Walter Kerr Theatre",
+    "link": "https://hadestown.com/",
+    "level": "broadway",
+    "start": "2019-03-22",
+    "open": "2019-04-17",
+    "end": null,
+    "note": "",
+    "week": [
+     [
+      "19:00"
+     ],
+     [
+      "19:00"
+     ],
+     [
+      "14:00",
+      "19:30"
+     ],
+     [],
+     [
+      "14:00",
+      "19:30"
+     ],
+     [
+      "14:00",
+      "19:30"
+     ],
+     []
+    ],
+    "rush": [],
+    "lottery": [
+     {
+      "price": "$49",
+      "type": "digital",
+      "fee": "",
+      "note": "",
+      "link": "https://www.luckyseat.com/dash/shows/hadestown-newyork"
+     }
+    ],
+    "sro": [
+     {
+      "price": "$39",
+      "type": "",
+      "fee": "",
+      "note": "",
+      "link": ""
+     }
+    ],
+    "special": []
+   },
+   {
+    "title": "Hamilton",
+    "theater": "Richard Rodgers Theatre",
+    "link": "https://hamiltonmusical.com/new-york/",
+    "level": "broadway",
+    "start": "2015-07-13",
+    "open": "2015-08-06",
+    "end": null,
+    "note": "",
+    "week": [
+     [
+      "19:00"
+     ],
+     [
+      "19:00"
+     ],
+     [
+      "13:00",
+      "19:00"
+     ],
+     [],
+     [
+      "13:00",
+      "19:00"
+     ],
+     [
+      "13:00",
+      "19:00"
+     ],
+     []
+    ],
+    "rush": [],
+    "lottery": [
+     {
+      "price": "$10",
+      "type": "mobile",
+      "fee": "",
+      "note": "",
+      "link": "https://hamiltonmusical.com/new-york/tickets/#lottery"
+     }
+    ],
+    "sro": [
+     {
+      "price": "$40",
+      "type": "",
+      "fee": "",
+      "note": "",
+      "link": ""
+     }
+    ],
+    "special": []
+   },
+   {
+    "title": "Harry Potter and the Cursed Child",
+    "theater": "Lyric Theatre",
+    "link": "https://broadway.harrypottertheplay.com/",
+    "level": "broadway",
+    "start": "2018-03-16",
+    "open": "2018-04-22",
+    "end": null,
+    "note": "",
+    "week": [
+     [],
+     [
+      "19:00"
+     ],
+     [
+      "13:00",
+      "19:00"
+     ],
+     [],
+     [
+      "14:00",
+      "20:00"
+     ],
+     [
+      "14:00",
+      "20:00"
+     ],
+     [
+      "15:00"
+     ]
+    ],
+    "rush": [],
+    "lottery": [
+     {
+      "price": "$40",
+      "type": "mobile",
+      "fee": "",
+      "note": "",
+      "link": "https://www.todaytix.com/nyc/shows/13709-harry-potter-and-the-cursed-child"
+     }
+    ],
+    "sro": [],
+    "special": []
+   },
+   {
+    "title": "Here There Are Blueberries",
+    "theater": "Ethel Barrymore Theatre",
+    "link": "https://www.herethereareblueberries.com/",
+    "level": "broadway",
+    "start": "2026-11-02",
+    "open": "2026-11-09",
+    "end": "2027-01-10",
+    "note": "",
+    "week": [
+     [],
+     [
+      "14:00",
+      "19:00"
+     ],
+     [
+      "14:00",
+      "19:00"
+     ],
+     [],
+     [
+      "19:00"
+     ],
+     [
+      "14:00",
+      "19:00"
+     ],
+     [
+      "15:00"
+     ]
+    ],
+    "rush": [
+     {
+      "price": "$49",
+      "type": "digital",
+      "fee": "",
+      "note": "",
+      "link": "https://my.socialtoaster.com/st/rush_select/?key=BROADWAY&source=iframe"
+     }
+    ],
+    "lottery": [
+     {
+      "price": "$49",
+      "type": "digital",
+      "fee": "",
+      "note": "",
+      "link": "https://my.socialtoaster.com/st/lottery_select/?key=BROADWAY"
+     }
+    ],
+    "sro": [],
+    "special": [
+     {
+      "price": "$10",
+      "type": "student",
+      "fee": "",
+      "note": "",
+      "link": ""
+     }
+    ]
+   },
+   {
+    "title": "Inter Alia",
+    "theater": "Music Box Theatre",
+    "link": "https://interaliabroadway.com/",
+    "level": "broadway",
+    "start": "2026-11-11",
+    "open": "2026-12-01",
+    "end": "2027-02-21",
+    "note": "",
+    "week": [
+     [
+      "19:30"
+     ],
+     [
+      "19:30"
+     ],
+     [
+      "13:00",
+      "19:30"
+     ],
+     [],
+     [
+      "19:30"
+     ],
+     [
+      "13:00",
+      "19:30"
+     ],
+     [
+      "14:00"
+     ]
+    ],
+    "rush": [
+     {
+      "price": "$45",
+      "type": "in-person",
+      "fee": "",
+      "note": "",
+      "link": "https://interaliabroadway.com/tickets/#:~:text=in%2Dperson%20rush"
+     }
+    ],
+    "lottery": [
+     {
+      "price": "$45",
+      "type": "digital",
+      "fee": "",
+      "note": "",
+      "link": "https://my.socialtoaster.com/st/lottery_select/?key=BROADWAY&source=iframe"
+     }
+    ],
+    "sro": [],
+    "special": []
+   },
+   {
+    "title": "It's a Wonderful Life",
+    "theater": "Broadhurst Theatre",
+    "link": "https://itsawonderfullifebway.com/",
+    "level": "broadway",
+    "start": "2026-11-04",
+    "open": "2026-11-18",
+    "end": "2027-01-03",
+    "note": "",
+    "week": [
+     [],
+     [
+      "19:00"
+     ],
+     [
+      "13:00",
+      "19:00"
+     ],
+     [],
+     [
+      "13:00",
+      "19:00"
+     ],
+     [
+      "13:00",
+      "19:00"
+     ],
+     [
+      "14:00"
+     ]
+    ],
+    "rush": [
+     {
+      "price": "$49",
+      "type": "digital",
+      "fee": "",
+      "note": "",
+      "link": "https://my.socialtoaster.com/st/rush_select/?key=BROADWAY&source=iframe"
+     },
+     {
+      "price": "$49",
+      "type": "in-person",
+      "fee": "",
+      "note": "",
+      "link": "https://www.instagram.com/p/DfP2pqUlRii/?img_index=1"
+     }
+    ],
+    "lottery": [
+     {
+      "price": "$49",
+      "type": "digital",
+      "fee": "",
+      "note": "",
+      "link": "https://my.socialtoaster.com/st/lottery_select/?key=BROADWAY&source=iframe"
+     }
+    ],
+    "sro": [],
+    "special": []
+   },
+   {
+    "title": "Just in Time",
+    "theater": "Circle in the Square",
+    "link": "https://justintimebroadway.com/",
+    "level": "broadway",
+    "start": "2025-03-31",
+    "open": "2025-04-26",
+    "end": null,
+    "note": "",
+    "week": [
+     [],
+     [
+      "19:00"
+     ],
+     [
+      "14:00",
+      "20:00"
+     ],
+     [],
+     [
+      "14:00",
+      "20:00"
+     ],
+     [
+      "14:00",
+      "20:00"
+     ],
+     [
+      "14:00"
+     ]
+    ],
+    "rush": [
+     {
+      "price": "$40",
+      "type": "in-person",
+      "fee": "",
+      "note": "",
+      "link": "https://www.instagram.com/p/DHwiN4szetZ"
+     }
+    ],
+    "lottery": [
+     {
+      "price": "$49",
+      "type": "digital",
+      "fee": "",
+      "note": "",
+      "link": "https://my.socialtoaster.com/st/lottery_select/?key=BROADWAY"
+     }
+    ],
+    "sro": [
+     {
+      "price": "$69",
+      "type": "",
+      "fee": "",
+      "note": "",
+      "link": ""
+     }
+    ],
+    "special": []
+   },
+   {
+    "title": "Lost Lear",
+    "theater": "Booth Theatre",
+    "link": "https://lostlearbroadway.com/",
+    "level": "broadway",
+    "start": "2027-03-29",
+    "open": "2027-04-23",
+    "end": "2027-07-18",
+    "note": "",
+    "week": [
+     [],
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    "rush": [],
+    "lottery": [],
+    "sro": [],
+    "special": []
+   },
+   {
+    "title": "Maybe Happy Ending",
+    "theater": "Belasco Theatre",
+    "link": "https://www.maybehappyending.com/",
+    "level": "broadway",
+    "start": "2024-10-16",
+    "open": "2024-11-12",
+    "end": null,
+    "note": "",
+    "week": [
+     [],
+     [
+      "19:00"
+     ],
+     [
+      "14:00",
+      "19:00"
+     ],
+     [],
+     [
+      "14:00",
+      "19:00"
+     ],
+     [
+      "14:00",
+      "19:00"
+     ],
+     [
+      "14:00"
+     ]
+    ],
+    "rush": [
+     {
+      "price": "$49",
+      "type": "digital",
+      "fee": "",
+      "note": "",
+      "link": "https://my.socialtoaster.com/st/rush_select/?key=BROADWAY&source=iframe"
+     },
+     {
+      "price": "$49",
+      "type": "in-person",
+      "fee": "",
+      "note": "",
+      "link": "https://www.instagram.com/p/DBMKjtMuCxj"
+     }
+    ],
+    "lottery": [
+     {
+      "price": "$20.64",
+      "type": "club 2064",
+      "fee": "",
+      "note": "",
+      "link": "https://my.socialtoaster.com/st/lottery_select/?key=BROADWAY&source=iframe"
+     }
+    ],
+    "sro": [
+     {
+      "price": "$49",
+      "type": "",
+      "fee": "",
+      "note": "",
+      "link": ""
+     }
+    ],
+    "special": []
+   },
+   {
+    "title": "Mix and Master",
+    "theater": "Todd Haimes Theatre",
+    "link": "https://www.roundabouttheatre.org/get-tickets/20262027-season/mix-and-master",
+    "level": "broadway",
+    "start": "2027-01-05",
+    "open": "2027-01-27",
+    "end": "2027-02-28",
+    "note": "",
+    "week": [
+     [],
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    "rush": [
+     {
+      "price": "50% off",
+      "type": "student",
+      "fee": "",
+      "note": "",
+      "link": "https://www.roundabouttheatre.org/get-tickets/access-roundabout#e248"
+     }
+    ],
+    "lottery": [],
+    "sro": [],
+    "special": [
+     {
+      "price": "$30",
+      "type": "hiptix",
+      "fee": "",
+      "note": "",
+      "link": "https://www.roundabouttheatre.org/get-tickets/hiptix/"
+     },
+     {
+      "price": "40% off",
+      "type": "military",
+      "fee": "",
+      "note": "",
+      "link": "https://www.roundabouttheatre.org/get-tickets/access-roundabout#e246"
+     }
+    ]
+   },
+   {
+    "title": "MJ",
+    "theater": "Neil Simon Theatre",
+    "link": "https://newyork.mjthemusical.com/",
+    "level": "broadway",
+    "start": "2021-12-06",
+    "open": "2022-02-01",
+    "end": null,
+    "note": "",
+    "week": [
+     [],
+     [
+      "19:00"
+     ],
+     [
+      "13:00",
+      "19:00"
+     ],
+     [],
+     [
+      "13:00",
+      "19:00"
+     ],
+     [
+      "14:00",
+      "20:00"
+     ],
+     [
+      "15:00"
+     ]
+    ],
+    "rush": [],
+    "lottery": [
+     {
+      "price": "$49",
+      "type": "digital",
+      "fee": "",
+      "note": "",
+      "link": "https://lottery.broadwaydirect.com/show/mj-ny/"
+     }
+    ],
+    "sro": [
+     {
+      "price": "$35",
+      "type": "",
+      "fee": "",
+      "note": "",
+      "link": "https://mjthemusical.com/faq/#does-mj-sell-rush-lottery-or-standing-room-tickets"
+     }
+    ],
+    "special": []
+   },
+   {
+    "title": "Montauk",
+    "theater": "Samuel J. Friedman Theatre",
+    "link": "https://www.manhattantheatreclub.com/shows/2026-27-season/montauk/",
+    "level": "broadway",
+    "start": "2027-03-30",
+    "open": "2027-04-19",
+    "end": "2027-05-23",
+    "note": "",
+    "week": [
+     [],
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    "rush": [],
+    "lottery": [],
+    "sro": [],
+    "special": [
+     {
+      "price": "$0",
+      "type": "college student",
+      "fee": "",
+      "note": "nyc only",
+      "link": "https://www.manhattantheatreclub.com/_old-join/college-students/"
+     },
+     {
+      "price": "$35",
+      "type": "mtc35",
+      "fee": "",
+      "note": "",
+      "link": "https://www.manhattantheatreclub.com/_old-join/mtc35/"
+     }
+    ]
+   },
+   {
+    "title": "Much Ado About Nothing",
+    "theater": "Winter Garden Theatre",
+    "link": "https://muchadobroadway.com/",
+    "level": "broadway",
+    "start": "2026-10-31",
+    "open": "2026-11-19",
+    "end": "2027-01-10",
+    "note": "",
+    "week": [
+     [],
+     [
+      "19:00"
+     ],
+     [
+      "14:00",
+      "19:30"
+     ],
+     [],
+     [
+      "14:00",
+      "19:30"
+     ],
+     [
+      "14:00",
+      "20:00"
+     ],
+     [
+      "15:00"
+     ]
+    ],
+    "rush": [],
+    "lottery": [
+     {
+      "price": "$49",
+      "type": "digital",
+      "fee": "",
+      "note": "",
+      "link": "https://my.socialtoaster.com/st/lottery_select/?key=BROADWAY&source=iframe"
+     }
+    ],
+    "sro": [
+     {
+      "price": "$40",
+      "type": "",
+      "fee": "",
+      "note": "post-opening",
+      "link": ""
+     }
+    ],
+    "special": [
+     {
+      "price": "$25",
+      "type": "student",
+      "fee": "",
+      "note": "",
+      "link": "https://www.telecharge.com/Much-Ado-About-Nothing-tickets?MC=JLCSTUDENT"
+     }
+    ]
+   },
+   {
+    "title": "Now You See Me Live",
+    "theater": "Al Hirschfeld Theatre",
+    "link": "https://nowyouseemelive.com/",
+    "level": "broadway",
+    "start": "2026-11-11",
+    "open": "2026-11-11",
+    "end": "2027-01-03",
+    "note": "",
+    "week": [
+     [],
+     [
+      "19:00"
+     ],
+     [
+      "19:00"
+     ],
+     [],
+     [
+      "15:00",
+      "19:30"
+     ],
+     [
+      "15:00",
+      "19:30"
+     ],
+     [
+      "15:00"
+     ]
+    ],
+    "rush": [
+     {
+      "price": "$42",
+      "type": "in-person",
+      "fee": "",
+      "note": "",
+      "link": "https://www.instagram.com/p/DfaiYNuJKQe/"
+     },
+     {
+      "price": "$42",
+      "type": "mobile",
+      "fee": "",
+      "note": "",
+      "link": "https://www.todaytix.com/nyc/shows/48040-now-you-see-me-live"
+     }
+    ],
+    "lottery": [
+     {
+      "price": "$42",
+      "type": "digital",
+      "fee": "",
+      "note": "",
+      "link": "https://www.luckyseat.com/shows/nowyouseemelive-newyork-2026Oct"
+     }
+    ],
+    "sro": [],
+    "special": []
+   },
+   {
+    "title": "Oh, Mary!",
+    "theater": "Lyceum Theatre",
+    "link": "https://www.ohmaryplay.com/",
+    "level": "broadway",
+    "start": "2024-06-26",
+    "open": "2024-07-11",
+    "end": null,
+    "note": "",
+    "week": [
+     [],
+     [
+      "19:30"
+     ],
+     [
+      "15:00",
+      "19:30"
+     ],
+     [],
+     [
+      "17:00",
+      "20:30"
+     ],
+     [
+      "17:00",
+      "20:30"
+     ],
+     [
+      "15:00"
+     ]
+    ],
+    "rush": [
+     {
+      "price": "$43",
+      "type": "in-person",
+      "fee": "",
+      "note": "",
+      "link": "https://www.instagram.com/p/C8p7DyWOA8Q"
+     }
+    ],
+    "lottery": [
+     {
+      "price": "$47",
+      "type": "digital",
+      "fee": "",
+      "note": "",
+      "link": "https://my.socialtoaster.com/st/lottery_select/?key=BROADWAY&source=iframe"
+     }
+    ],
+    "sro": [],
+    "special": []
+   },
+   {
+    "title": "Operation Mincemeat",
+    "theater": "John Golden Theatre",
+    "link": "https://operationbroadway.com/",
+    "level": "broadway",
+    "start": "2025-02-15",
+    "open": "2025-03-20",
+    "end": "2027-07-04",
+    "note": "",
+    "week": [
+     [],
+     [
+      "19:00"
+     ],
+     [
+      "14:00",
+      "19:30"
+     ],
+     [],
+     [
+      "14:00",
+      "19:30"
+     ],
+     [
+      "14:00",
+      "19:30"
+     ],
+     [
+      "14:00"
+     ]
+    ],
+    "rush": [
+     {
+      "price": "$49",
+      "type": "in-person",
+      "fee": "",
+      "note": "",
+      "link": "https://operationbroadway.com/tickets/"
+     },
+     {
+      "price": "$59",
+      "type": "digital",
+      "fee": "",
+      "note": "",
+      "link": "https://my.socialtoaster.com/st/rush_select/?key=BROADWAY&source=iframe"
+     }
+    ],
+    "lottery": [
+     {
+      "price": "$59",
+      "type": "digital",
+      "fee": "",
+      "note": "",
+      "link": "https://my.socialtoaster.com/st/lottery_select/?key=BROADWAY&source=iframe"
+     }
+    ],
+    "sro": [],
+    "special": []
+   },
+   {
+    "title": "Other Desert Cities",
+    "theater": "Hudson Theatre",
+    "link": "https://otherdesertcitiesbroadway.com/",
+    "level": "broadway",
+    "start": "2026-09-29",
+    "open": "2026-10-18",
+    "end": "2027-01-17",
+    "note": "",
+    "week": [
+     [],
+     [
+      "19:00"
+     ],
+     [
+      "13:00",
+      "19:00"
+     ],
+     [],
+     [
+      "13:00",
+      "19:00"
+     ],
+     [
+      "14:00",
+      "20:00"
+     ],
+     [
+      "15:00"
+     ]
+    ],
+    "rush": [
+     {
+      "price": "$49",
+      "type": "mobile",
+      "fee": "",
+      "note": "",
+      "link": "https://www.todaytix.com/nyc/shows/47066-other-desert-cities"
+     }
+    ],
+    "lottery": [
+     {
+      "price": "$49",
+      "type": "digital",
+      "fee": "",
+      "note": "",
+      "link": "https://www.luckyseat.com/shows/otherdesertcities-newyork-2026Sep"
+     }
+    ],
+    "sro": [],
+    "special": []
+   },
+   {
+    "title": "Paddington",
+    "theater": "Al Hirschfeld Theatre",
+    "link": "https://broadway.paddingtonthemusical.com/",
+    "level": "broadway",
+    "start": "2027-03-30",
+    "open": "2027-04-18",
+    "end": null,
+    "note": "",
+    "week": [
+     [],
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    "rush": [],
+    "lottery": [],
+    "sro": [],
+    "special": []
+   },
+   {
+    "title": "Paranormal Activity",
+    "theater": "August Wilson Theatre",
+    "link": "https://paranormalbroadway.com/",
+    "level": "broadway",
+    "start": "2026-08-14",
+    "open": "2026-08-25",
+    "end": "2027-02-28",
+    "note": "",
+    "week": [
+     [
+      "19:00"
+     ],
+     [
+      "19:00"
+     ],
+     [
+      "19:00"
+     ],
+     [],
+     [
+      "14:00",
+      "20:00"
+     ],
+     [
+      "14:00",
+      "20:00"
+     ],
+     [
+      "14:00"
+     ]
+    ],
+    "rush": [
+     {
+      "price": "$40",
+      "type": "in-person",
+      "fee": "",
+      "note": "",
+      "link": "https://www.instagram.com/p/Db9FS5VJY8_/"
+     },
+     {
+      "price": "$40",
+      "type": "mobile",
+      "fee": "",
+      "note": "",
+      "link": "https://www.todaytix.com/nyc/shows/46971-paranormal-activity"
+     }
+    ],
+    "lottery": [
+     {
+      "price": "$13",
+      "type": "in-person",
+      "fee": "",
+      "note": "on 11/13 5PM",
+      "link": "https://www.instagram.com/p/Dfpb1jqpV7T/"
+     },
+     {
+      "price": "$40",
+      "type": "digital",
+      "fee": "",
+      "note": "",
+      "link": "https://www.luckyseat.com/shows/paranormalactivity-newyork-2026Jul"
+     }
+    ],
+    "sro": [],
+    "special": []
+   },
+   {
+    "title": "Purple Rain",
+    "theater": "Majestic Theatre",
+    "link": "https://purplerainbroadway.com/",
+    "level": "broadway",
+    "start": "2027-03-12",
+    "open": "2027-04-12",
+    "end": null,
+    "note": "",
+    "week": [
+     [],
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    "rush": [],
+    "lottery": [],
+    "sro": [],
+    "special": []
+   },
+   {
+    "title": "Rhinoceros",
+    "theater": "Todd Haimes Theatre",
+    "link": "https://www.roundabouttheatre.org/production/2026-2027-season/rhinoceros/",
+    "level": "broadway",
+    "start": "2027-04-07",
+    "open": "2027-04-25",
+    "end": "2027-06-13",
+    "note": "",
+    "week": [
+     [],
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    "rush": [
+     {
+      "price": "?",
+      "type": "in-person",
+      "fee": "",
+      "note": "",
+      "link": "https://www.roundabouttheatre.org/shows/access-and-affordability/#:~:text=General%20Rush,Subject%20to%20availability"
+     },
+     {
+      "price": "50% off",
+      "type": "student",
+      "fee": "",
+      "note": "",
+      "link": ""
+     }
+    ],
+    "lottery": [],
+    "sro": [],
+    "special": [
+     {
+      "price": "$10",
+      "type": "Hiptix High",
+      "fee": "",
+      "note": "",
+      "link": ""
+     },
+     {
+      "price": "$30",
+      "type": "Hiptix",
+      "fee": "",
+      "note": "",
+      "link": ""
+     },
+     {
+      "price": "40% off",
+      "type": "military",
+      "fee": "",
+      "note": "",
+      "link": ""
+     }
+    ]
+   },
+   {
+    "title": "Schmigadoon!",
+    "theater": "Nederlander Theatre",
+    "link": "https://schmigadoonbroadway.com/",
+    "level": "broadway",
+    "start": "2026-04-04",
+    "open": "2026-04-20",
+    "end": null,
+    "note": "",
+    "week": [
+     [],
+     [
+      "19:00"
+     ],
+     [
+      "14:00",
+      "19:30"
+     ],
+     [],
+     [
+      "14:00",
+      "19:30"
+     ],
+     [
+      "14:00",
+      "19:30"
+     ],
+     [
+      "15:00"
+     ]
+    ],
+    "rush": [
+     {
+      "price": "$40",
+      "type": "in-person",
+      "fee": "",
+      "note": "",
+      "link": "https://schmigadoonbroadway.com/tickets/"
+     }
+    ],
+    "lottery": [
+     {
+      "price": "$45",
+      "type": "digital",
+      "fee": "",
+      "note": "",
+      "link": "https://lottery.broadwaydirect.com/show/schmigadoon-ny"
+     }
+    ],
+    "sro": [],
+    "special": []
+   },
+   {
+    "title": "Six",
+    "theater": "Lena Horne Theatre",
+    "link": "https://sixonbroadway.com/",
+    "level": "broadway",
+    "start": "2020-02-13",
+    "open": "2021-10-03",
+    "end": "2027-01-03",
+    "note": "",
+    "week": [
+     [
+      "19:00"
+     ],
+     [
+      "19:00"
+     ],
+     [
+      "14:00",
+      "19:00"
+     ],
+     [],
+     [
+      "14:00",
+      "19:00"
+     ],
+     [
+      "15:00",
+      "20:00"
+     ],
+     []
+    ],
+    "rush": [
+     {
+      "price": "$35",
+      "type": "student",
+      "fee": "",
+      "note": "",
+      "link": "https://www.instagram.com/p/DAitTktONZY/"
+     }
+    ],
+    "lottery": [
+     {
+      "price": "$45",
+      "type": "digital",
+      "fee": "",
+      "note": "",
+      "link": "https://lottery.broadwaydirect.com/show/six-ny"
+     }
+    ],
+    "sro": [
+     {
+      "price": "$49",
+      "type": "",
+      "fee": "",
+      "note": "",
+      "link": "https://sixonbroadway.com/lottery.php"
+     }
+    ],
+    "special": []
+   },
+   {
+    "title": "Small Mouth Sounds",
+    "theater": "Ethel Barrymore Theatre",
+    "link": "http://smallmouthsoundsbroadway.com/",
+    "level": "broadway",
+    "start": "2027-02-10",
+    "open": "2027-03-11",
+    "end": "2027-06-17",
+    "note": "",
+    "week": [
+     [],
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    "rush": [],
+    "lottery": [],
+    "sro": [],
+    "special": []
+   },
+   {
+    "title": "Stranger Things: The First Shadow",
+    "theater": "Marquis Theatre",
+    "link": "https://broadway.strangerthingsonstage.com",
+    "level": "broadway",
+    "start": "2025-03-28",
+    "open": "2025-04-22",
+    "end": "2027-01-03",
+    "note": "",
+    "week": [
+     [
+      "19:00"
+     ],
+     [
+      "19:00"
+     ],
+     [
+      "19:00"
+     ],
+     [],
+     [
+      "13:00",
+      "19:00"
+     ],
+     [
+      "13:00",
+      "19:00"
+     ],
+     [
+      "13:00"
+     ]
+    ],
+    "rush": [
+     {
+      "price": "$40",
+      "type": "in-person",
+      "fee": "",
+      "note": "",
+      "link": "https://www.instagram.com/p/DHtZk4luWS4/"
+     }
+    ],
+    "lottery": [
+     {
+      "price": "$40",
+      "type": "digital",
+      "fee": "",
+      "note": "",
+      "link": "https://lottery.broadwaydirect.com/show/st-nyc/"
+     }
+    ],
+    "sro": [],
+    "special": []
+   },
+   {
+    "title": "The Amish Project",
+    "theater": "Broadhurst Theatre",
+    "link": "https://www.amishprojectbroadway.com/",
+    "level": "broadway",
+    "start": "2027-02-10",
+    "open": "2027-03-10",
+    "end": "2027-05-02",
+    "note": "",
+    "week": [
+     [],
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    "rush": [],
+    "lottery": [],
+    "sro": [],
+    "special": []
+   },
+   {
+    "title": "The Book of Mormon",
+    "theater": "Eugene O'Neill Theatre",
+    "link": "https://bookofmormonbroadway.com",
+    "level": "broadway",
+    "start": "2011-02-24",
+    "open": "2011-03-24",
+    "end": null,
+    "note": "",
+    "week": [
+     [],
+     [
+      "19:00"
+     ],
+     [
+      "14:00",
+      "19:00"
+     ],
+     [],
+     [
+      "14:00",
+      "19:00"
+     ],
+     [
+      "14:00",
+      "19:00"
+     ],
+     [
+      "15:00"
+     ]
+    ],
+    "rush": [
+     {
+      "price": "$53",
+      "type": "mobile",
+      "fee": "",
+      "note": "",
+      "link": "https://www.todaytix.com/nyc/shows/127-the-book-of-mormon-on-broadway"
+     }
+    ],
+    "lottery": [
+     {
+      "price": "$15",
+      "type": "15th anniv.",
+      "fee": "",
+      "note": "",
+      "link": "https://bookofmormonbroadway.com/15-lottery"
+     },
+     {
+      "price": "$49",
+      "type": "digital",
+      "fee": "",
+      "note": "",
+      "link": "https://www.luckyseat.com/dash/shows/thebookofmormon-newyork"
+     }
+    ],
+    "sro": [],
+    "special": []
+   },
+   {
+    "title": "The Comedy about Spies",
+    "theater": "Music Box Theatre",
+    "link": "https://spiescomedybroadway.com/",
+    "level": "broadway",
+    "start": "2027-03-27",
+    "open": "2027-04-14",
+    "end": "2027-07-25",
+    "note": "",
+    "week": [
+     [],
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    "rush": [],
+    "lottery": [],
+    "sro": [],
+    "special": []
+   },
+   {
+    "title": "The Fantasticks",
+    "theater": "Hayes Theater",
+    "link": "https://2st.com/shows/the-fantasticks",
+    "level": "broadway",
+    "start": "2026-10-22",
+    "open": "2026-11-16",
+    "end": "2027-02-07",
+    "note": "",
+    "week": [
+     [],
+     [
+      "19:00"
+     ],
+     [
+      "14:00",
+      "19:00"
+     ],
+     [],
+     [
+      "14:00",
+      "19:00"
+     ],
+     [
+      "14:00",
+      "19:00"
+     ],
+     [
+      "14:00"
+     ]
+    ],
+    "rush": [
+     {
+      "price": "$25",
+      "type": "student",
+      "fee": "",
+      "note": "",
+      "link": "https://2st.com/visit/rush-30-under-30#:~:text=student%20access"
+     },
+     {
+      "price": "$45",
+      "type": "mobile",
+      "fee": "",
+      "note": "",
+      "link": "https://www.todaytix.com/nyc/shows/47137-the-fantasticks-on-broadway"
+     }
+    ],
+    "lottery": [
+     {
+      "price": "$30",
+      "type": "mobile",
+      "fee": "",
+      "note": "",
+      "link": "https://www.todaytix.com/nyc/shows/47137-the-fantasticks-on-broadway"
+     }
+    ],
+    "sro": [],
+    "special": [
+     {
+      "price": "$30",
+      "type": "30 under 30",
+      "fee": "",
+      "note": "",
+      "link": "https://2st.com/visit/rush-30-under-30#:~:text=age%2030"
+     }
+    ]
+   },
+   {
+    "title": "The Great Gatsby",
+    "theater": "Broadway Theatre",
+    "link": "https://broadwaygatsby.com/",
+    "level": "broadway",
+    "start": "2024-03-29",
+    "open": "2024-04-25",
+    "end": null,
+    "note": "",
+    "week": [
+     [
+      "19:00"
+     ],
+     [
+      "19:00"
+     ],
+     [
+      "14:00",
+      "20:00"
+     ],
+     [],
+     [
+      "19:00"
+     ],
+     [
+      "14:00",
+      "20:00"
+     ],
+     [
+      "15:00"
+     ]
+    ],
+    "rush": [
+     {
+      "price": "$25",
+      "type": "student",
+      "fee": "",
+      "note": "",
+      "link": "https://www.instagram.com/p/C48RZvUtnNy/?img_index=2"
+     },
+     {
+      "price": "$40",
+      "type": "in-person",
+      "fee": "",
+      "note": "",
+      "link": "https://www.instagram.com/p/C48RZvUtnNy/?img_index=2"
+     },
+     {
+      "price": "$49",
+      "type": "digital",
+      "fee": "",
+      "note": "",
+      "link": "https://my.socialtoaster.com/st/rush_select/?key=BROADWAY&source=iframe"
+     }
+    ],
+    "lottery": [
+     {
+      "price": "$45",
+      "type": "digital",
+      "fee": "",
+      "note": "",
+      "link": "https://my.socialtoaster.com/st/lottery_select/?key=BROADWAY&source=iframe"
+     }
+    ],
+    "sro": [],
+    "special": []
+   },
+   {
+    "title": "The Lion King",
+    "theater": "Minskoff Theatre",
+    "link": "https://lionking.com/",
+    "level": "broadway",
+    "start": "1997-10-15",
+    "open": "1997-11-13",
+    "end": null,
+    "note": "",
+    "week": [
+     [],
+     [
+      "19:00"
+     ],
+     [
+      "14:00",
+      "19:00"
+     ],
+     [],
+     [
+      "14:00",
+      "19:30"
+     ],
+     [
+      "14:00",
+      "19:30"
+     ],
+     [
+      "15:00"
+     ]
+    ],
+    "rush": [],
+    "lottery": [
+     {
+      "price": "$35",
+      "type": "digital",
+      "fee": "",
+      "note": "",
+      "link": "https://lottery.broadwaydirect.com/show/the-lion-king/"
+     }
+    ],
+    "sro": [],
+    "special": []
+   },
+   {
+    "title": "The Lost Boys",
+    "theater": "Palace Theatre",
+    "link": "https://www.lostboysmusical.com/",
+    "level": "broadway",
+    "start": "2026-03-27",
+    "open": "2026-04-26",
+    "end": null,
+    "note": "",
+    "week": [
+     [],
+     [
+      "19:00"
+     ],
+     [
+      "14:00",
+      "19:30"
+     ],
+     [],
+     [
+      "14:00",
+      "19:30"
+     ],
+     [
+      "14:00",
+      "19:30"
+     ],
+     [
+      "15:00"
+     ]
+    ],
+    "rush": [
+     {
+      "price": "$45",
+      "type": "in-person",
+      "fee": "",
+      "note": "",
+      "link": "https://www.instagram.com/p/DWT9KtsjDNI/?img_index=2"
+     }
+    ],
+    "lottery": [
+     {
+      "price": "$45",
+      "type": "digital",
+      "fee": "",
+      "note": "",
+      "link": "https://lottery.broadwaydirect.com/show/lost-boys/"
+     }
+    ],
+    "sro": [],
+    "special": []
+   },
+   {
+    "title": "The Odd Couple",
+    "theater": "Stephen Sondheim Theatre",
+    "link": "https://oddcouplebroadway.com/",
+    "level": "broadway",
+    "start": "2027-03-03",
+    "open": "2027-03-23",
+    "end": "2027-06-12",
+    "note": "",
+    "week": [
+     [],
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    "rush": [],
+    "lottery": [],
+    "sro": [],
+    "special": []
+   },
+   {
+    "title": "The Outsiders",
+    "theater": "Bernard B. Jacobs Theatre",
+    "link": "https://outsidersmusical.com",
+    "level": "broadway",
+    "start": "2024-03-16",
+    "open": "2024-04-11",
+    "end": null,
+    "note": "",
+    "week": [
+     [],
+     [
+      "19:00"
+     ],
+     [
+      "14:00",
+      "19:30"
+     ],
+     [],
+     [
+      "14:00",
+      "19:30"
+     ],
+     [
+      "14:00",
+      "20:00"
+     ],
+     [
+      "15:00"
+     ]
+    ],
+    "rush": [
+     {
+      "price": "$30",
+      "type": "30 under 30",
+      "fee": "",
+      "note": "",
+      "link": "https://www.instagram.com/p/C4jJkQYOk6Z/?img_index=3"
+     },
+     {
+      "price": "$45",
+      "type": "in-person",
+      "fee": "",
+      "note": "",
+      "link": "https://www.instagram.com/p/C4jJkQYOk6Z/?img_index=2"
+     }
+    ],
+    "lottery": [
+     {
+      "price": "$49",
+      "type": "digital",
+      "fee": "",
+      "note": "",
+      "link": "https://my.socialtoaster.com/st/lottery_select/?key=BROADWAY&source=iframe"
+     }
+    ],
+    "sro": [
+     {
+      "price": "$45",
+      "type": "",
+      "fee": "",
+      "note": "",
+      "link": ""
+     }
+    ],
+    "special": [
+     {
+      "price": "$79",
+      "type": "ponyboy seat",
+      "fee": "",
+      "note": "",
+      "link": ""
+     }
+    ]
+   },
+   {
+    "title": "The Rocky Horror Show",
+    "theater": "Studio 54",
+    "link": "https://rockyhorrorshowbroadway.com/",
+    "level": "broadway",
+    "start": "2026-03-26",
+    "open": "2026-04-23",
+    "end": "2027-05-30",
+    "note": "",
+    "week": [
+     [],
+     [
+      "19:00"
+     ],
+     [
+      "14:00",
+      "19:00"
+     ],
+     [],
+     [
+      "14:00",
+      "19:00"
+     ],
+     [
+      "15:00",
+      "20:00"
+     ],
+     [
+      "15:00"
+     ]
+    ],
+    "rush": [
+     {
+      "price": "$30",
+      "type": "in-person",
+      "fee": "",
+      "note": "",
+      "link": "https://www.instagram.com/p/DWPYJ07F4Pr/"
+     },
+     {
+      "price": "50% off",
+      "type": "student",
+      "fee": "",
+      "note": "",
+      "link": "https://www.roundabouttheatre.org/get-tickets/access-roundabout#e248"
+     }
+    ],
+    "lottery": [
+     {
+      "price": "$30",
+      "type": "mobile",
+      "fee": "",
+      "note": "",
+      "link": "https://www.todaytix.com/nyc/shows/43905-the-rocky-horror-show-on-broadway"
+     }
+    ],
+    "sro": [],
+    "special": [
+     {
+      "price": "$30",
+      "type": "hiptix",
+      "fee": "",
+      "note": "",
+      "link": "https://www.roundabouttheatre.org/get-tickets/hiptix/"
+     },
+     {
+      "price": "40% off",
+      "type": "military",
+      "fee": "",
+      "note": "",
+      "link": "https://www.roundabouttheatre.org/get-tickets/access-roundabout#e246"
+     }
+    ]
+   },
+   {
+    "title": "The Sound of Music",
+    "theater": "Vivian Beaumont Theatre",
+    "link": "https://www.lct.org/",
+    "level": "broadway",
+    "start": "2027-03-23",
+    "open": "2027-04-15",
+    "end": "2027-07-18",
+    "note": "",
+    "week": [
+     [],
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    "rush": [
+     {
+      "price": "$32",
+      "type": "student",
+      "fee": "",
+      "note": "",
+      "link": "https://www.lct.org/about/faq/"
+     }
+    ],
+    "lottery": [],
+    "sro": [],
+    "special": [
+     {
+      "price": "$16",
+      "type": "bo opening",
+      "fee": "",
+      "note": "only on 9/17",
+      "link": "https://www.instagram.com/p/DdT4q5nO4OL/"
+     },
+     {
+      "price": "$35.5",
+      "type": "linctix",
+      "fee": "fee",
+      "note": "",
+      "link": "https://www.lct.org/linctix/"
+     }
+    ]
+   },
+   {
+    "title": "This World of Tomorrow",
+    "theater": "Unannounced Broadway Theatre",
+    "link": "https://thisworldoftomorrowbway.com/",
+    "level": "broadway",
+    "start": "2027 Fall TBA",
+    "open": null,
+    "end": null,
+    "note": "",
+    "week": [
+     [],
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    "rush": [],
+    "lottery": [],
+    "sro": [],
+    "special": []
+   },
+   {
+    "title": "Three Days of Rain",
+    "theater": "Longacre Theatre",
+    "link": "https://www.threedaysofrain.com/",
+    "level": "broadway",
+    "start": "2027-01-30",
+    "open": "2027-03-01",
+    "end": "2027-05-23",
+    "note": "",
+    "week": [
+     [],
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    "rush": [],
+    "lottery": [],
+    "sro": [],
+    "special": []
+   },
+   {
+    "title": "Two Strangers (Carry a Cake Across New York)",
+    "theater": "Longacre Theatre",
+    "link": "https://twostrangersmusical.com/",
+    "level": "broadway",
+    "start": "2025-11-01",
+    "open": "2025-11-20",
+    "end": "2026-11-29",
+    "note": "",
+    "week": [
+     [],
+     [
+      "19:30"
+     ],
+     [
+      "14:00",
+      "19:30"
+     ],
+     [],
+     [
+      "14:00",
+      "19:30"
+     ],
+     [
+      "14:00",
+      "20:00"
+     ],
+     [
+      "15:00"
+     ]
+    ],
+    "rush": [
+     {
+      "price": "$42",
+      "type": "in-person",
+      "fee": "",
+      "note": "",
+      "link": "https://twostrangersmusical.com/tickets#three-ways"
+     }
+    ],
+    "lottery": [
+     {
+      "price": "$48",
+      "type": "digital",
+      "fee": "",
+      "note": "",
+      "link": "https://my.socialtoaster.com/st/lottery_select/?key=BROADWAY&source=iframe"
+     }
+    ],
+    "sro": [],
+    "special": []
+   },
+   {
+    "title": "Wanted",
+    "theater": "James Earl Jones Theatre",
+    "link": "https://wantedmusical.com/",
+    "level": "broadway",
+    "start": "2026-10-15",
+    "open": "2026-11-08",
+    "end": null,
+    "note": "",
+    "week": [
+     [],
+     [
+      "19:00"
+     ],
+     [
+      "14:00",
+      "19:30"
+     ],
+     [],
+     [
+      "14:00",
+      "20:00"
+     ],
+     [
+      "14:00",
+      "20:00"
+     ],
+     [
+      "15:00"
+     ]
+    ],
+    "rush": [],
+    "lottery": [
+     {
+      "price": "$30",
+      "type": "digital",
+      "fee": "",
+      "note": "",
+      "link": "https://my.socialtoaster.com/st/lottery_select/?key=BROADWAY&source=iframe"
+     },
+     {
+      "price": "$35",
+      "type": "digital",
+      "fee": "",
+      "note": "",
+      "link": "https://my.socialtoaster.com/st/lottery_select/?key=BROADWAY&source=iframe"
+     }
+    ],
+    "sro": [],
+    "special": []
+   },
+   {
+    "title": "Warriors",
+    "theater": "Lunt-Fontanne Theatre",
+    "link": "https://warriorsmusical.com/",
+    "level": "broadway",
+    "start": "2027-03-09",
+    "open": "2027-04-08",
+    "end": null,
+    "note": "",
+    "week": [
+     [],
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    "rush": [],
+    "lottery": [
+     {
+      "price": "$19.79",
+      "type": "",
+      "fee": "",
+      "note": "front rows",
+      "link": "https://www.instagram.com/p/DeuG0BWjJmC/"
+     },
+     {
+      "price": "$79",
+      "type": "digital",
+      "fee": "",
+      "note": "",
+      "link": "https://lottery.broadwaydirect.com/"
+     }
+    ],
+    "sro": [],
+    "special": []
+   },
+   {
+    "title": "Wicked",
+    "theater": "Gershwin Theatre",
+    "link": "https://wickedthemusical.com/",
+    "level": "broadway",
+    "start": "2003-10-08",
+    "open": "2003-10-30",
+    "end": null,
+    "note": "",
+    "week": [
+     [],
+     [
+      "19:00"
+     ],
+     [
+      "14:00",
+      "19:00"
+     ],
+     [],
+     [
+      "14:00",
+      "19:00"
+     ],
+     [
+      "14:00",
+      "20:00"
+     ],
+     [
+      "15:00"
+     ]
+    ],
+    "rush": [
+     {
+      "price": "$45",
+      "type": "in-person",
+      "fee": "",
+      "note": "",
+      "link": "https://www.instagram.com/p/DbqdruND2aF/"
+     },
+     {
+      "price": "$45",
+      "type": "student",
+      "fee": "",
+      "note": "",
+      "link": "https://www.instagram.com/p/DX7lqqdiZ22/"
+     }
+    ],
+    "lottery": [
+     {
+      "price": "$55/65",
+      "type": "digital",
+      "fee": "",
+      "note": "",
+      "link": "https://lottery.broadwaydirect.com/show/wicked/"
+     }
+    ],
+    "sro": [],
+    "special": [
+     {
+      "price": "$69",
+      "type": "student",
+      "fee": "",
+      "note": "tue-thu only",
+      "link": "https://wickedthemusical.com/broadway-faq/#are-there-student-rates-available"
+     },
+     {
+      "price": "$79",
+      "type": "military",
+      "fee": "",
+      "note": "",
+      "link": "https://wickedthemusical.com/broadway-faq/#are-there-military-rates-available"
+     }
+    ]
+   }
+  ]
+ }
+}
