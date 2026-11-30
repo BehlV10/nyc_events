@@ -110,7 +110,7 @@ GUIDE = [
               ("Central Park", "https://www.centralparknyc.org/", "Enter at 59th Street and walk north past the Pond, the Mall, Bethesda Fountain and the Bow Bridge."),
               ("The Met or MoMA", "", "The Met is on the park at 82nd Street; MoMA is in Midtown on 53rd. Pick one per day."),
               ("Grand Central & the New York Public Library", "", "Both free: the main concourse's ceiling and the Rose Main Reading Room."),
-              ("A Broadway show", "../theater-nyc/", "See Cheap tickets below for TKTS, lotteries and rush."),
+              ("A Broadway show", "../theater/", "See Cheap tickets below for TKTS, lotteries and rush."),
           ]},
          {"title": "Or a day on the West Side",
           "items": [
@@ -167,7 +167,7 @@ GUIDE = [
          {"title": "East Village & the Lower East Side",
           "items": [
               ("Tenement Museum", "https://www.tenement.org/", "Guided tours of restored immigrant apartments on Orchard Street."),
-              ("Bars and music", "../live-music-nyc/", "Small rock clubs like the Bowery Ballroom and Mercury Lounge, and blocks of bars."),
+              ("Bars and music", "../music/", "Small rock clubs like the Bowery Ballroom and Mercury Lounge, and blocks of bars."),
               ("Eat: Katz's Delicatessen", "https://katzsdelicatessen.com/", "Pastrami on rye since 1888. Hold on to your ticket."),
               ("Eat: Russ & Daughters", "https://www.russanddaughters.com/", "Bagels with lox and smoked fish from an appetizing shop open since 1914."),
               ("Eat: Veselka", "https://www.veselka.com/", "Ukrainian pierogi and borscht on Second Avenue, since 1954."),
@@ -187,7 +187,7 @@ GUIDE = [
           ]},
          {"title": "Midtown & Times Square",
           "items": [
-              ("Times Square & the Theater District", "../theater-nyc/", "See it once at night. Most Broadway theaters are on the side streets from 41st to 54th."),
+              ("Times Square & the Theater District", "../theater/", "See it once at night. Most Broadway theaters are on the side streets from 41st to 54th."),
               ("Rockefeller Center", "", "Top of the Rock's observation deck, the skating rink and the tree in December."),
               ("Grand Central Terminal", "", "The main concourse, the Whispering Gallery and the Campbell bar."),
               ("New York Public Library", "https://www.nypl.org/", "The Stephen A. Schwarzman Building on Fifth Avenue, with Bryant Park behind it."),
@@ -218,7 +218,7 @@ GUIDE = [
               ("Bedford Avenue", "", "Vintage shops, record stores and cafes, one L stop from Manhattan."),
               ("Domino Park", "", "A waterfront park with Manhattan views by the old sugar refinery."),
               ("Smorgasburg", "https://www.smorgasburg.com/", "The open-air food market on summer weekends."),
-              ("Live music", "../live-music-nyc/", "Brooklyn Steel, Music Hall of Williamsburg and a long list of smaller rooms."),
+              ("Live music", "../music/", "Brooklyn Steel, Music Hall of Williamsburg and a long list of smaller rooms."),
               ("Eat: Peter Luger", "https://peterluger.com/", "The steakhouse under the Williamsburg Bridge since 1887."),
           ]},
          {"title": "DUMBO, Brooklyn Heights & Park Slope",
@@ -266,7 +266,7 @@ GUIDE = [
      "parts": [
          {"title": "Theater",
           "items": [
-              ("Broadway", "../theater-nyc/", "41 theaters around Times Square. Musicals sell out first; plays are easier to get into."),
+              ("Broadway", "../theater/", "41 theaters around Times Square. Musicals sell out first; plays are easier to get into."),
               ("Off-Broadway", "", "Smaller theaters downtown and in Midtown, often with the next season's Broadway hits."),
               ("Shakespeare in the Park", "https://publictheater.org/", "Free summer Shakespeare at the Delacorte Theater in Central Park."),
           ]},
@@ -275,7 +275,7 @@ GUIDE = [
               ("Lincoln Center", "https://www.lincolncenter.org/", "The Met Opera, the New York Philharmonic and New York City Ballet's Nutcracker in December."),
               ("Carnegie Hall", "https://www.carnegiehall.org/", "Orchestras and soloists from around the world."),
               ("BAM", "https://www.bam.org/", "The Brooklyn Academy of Music: experimental theater, dance and film."),
-              ("Big concert rooms", "../live-music-nyc/", "Madison Square Garden, Barclays Center, Radio City, Terminal 5 and Brooklyn Steel."),
+              ("Big concert rooms", "../music/", "Madison Square Garden, Barclays Center, Radio City, Terminal 5 and Brooklyn Steel."),
               ("Jazz", "../jazz/", "The Village Vanguard, Blue Note, Smalls and Jazz at Lincoln Center."),
               ("Clubs & DJs", "../edm/", "Brooklyn warehouses and clubs from Avant Gardner to Nowadays."),
           ]},
@@ -319,7 +319,7 @@ GUIDE = [
               ("Central Park, the High Line, Little Island and Brooklyn Bridge Park", "", ""),
               ("Grand Central, the New York Public Library and the 9/11 Memorial pools", "", ""),
               ("Chelsea's galleries", "", ""),
-              ("Free events", "../free-events-nyc/", "Concerts, museum nights, talks and festivals, updated daily."),
+              ("Free events", "../free/", "Concerts, museum nights, talks and festivals, updated daily."),
           ]},
      ]},
 
@@ -346,7 +346,7 @@ GUIDE = [
      "parts": [
          {"items": [
              ("Spring", "", "Cherry blossoms at the Brooklyn Botanic Garden, the Tribeca Festival in June, and outdoor dining returns."),
-             ("Summer", "../markets-festivals-nyc/", "SummerStage concerts in Central Park, Shakespeare in the Park, Macy's Fourth of July fireworks, Coney Island and the Rockaways, and the US Open."),
+             ("Summer", "../markets-festivals/", "SummerStage concerts in Central Park, Shakespeare in the Park, Macy's Fourth of July fireworks, Coney Island and the Rockaways, and the US Open."),
              ("Fall", "", "The Village Halloween Parade, the New York City Marathon and the Macy's Thanksgiving Day Parade."),
              ("Winter", "../holiday/", "The Rockefeller Center tree, holiday windows on Fifth Avenue, the Bryant Park Winter Village, skating and the ball drop in Times Square."),
          ]},

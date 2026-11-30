@@ -157,7 +157,7 @@ class MarketsPage(unittest.TestCase):
             _ev("Chelsea Market Food Tour", 2, venue="Chelsea Market", category="community"),
             _ev("Queens Autumn Harvest Fest", 5, venue="Bohemian Hall & Beer Garden", category="community"),
         ]
-        self.html = template.render_hub_page("markets-festivals-nyc", events, site_url="https://example.com")
+        self.html = template.render_hub_page("markets-festivals", events, site_url="https://example.com")
 
     def test_lists_markets_and_stall_festivals_and_nothing_else(self):
         self.assertIn("Kids Holiday Market", self.html)
@@ -191,8 +191,8 @@ class ChristmasMarketsPage(unittest.TestCase):
     def test_christmas_markets_url_redirects_to_holiday_kind_on_markets_page(self):
         self.assertNotIn("christmas-markets-nyc", seo.HUBS)
         page = seo.render_redirect_page(seo.HUB_REDIRECTS["christmas-markets-nyc"], "https://example.com")
-        self.assertIn('location.replace("../markets-festivals-nyc/" + location.search + (location.hash || "#type=holiday"))', page)
-        self.assertIn('href="https://example.com/markets-festivals-nyc/"', page)
+        self.assertIn('location.replace("../markets-festivals/" + location.search + (location.hash || "#type=holiday"))', page)
+        self.assertIn('href="https://example.com/markets-festivals/"', page)
 
     def test_markets_page_tags_christmas_markets_as_holiday(self):
         events = [
@@ -200,7 +200,7 @@ class ChristmasMarketsPage(unittest.TestCase):
             _ev("Bank of America Winter Village at Bryant Park", 2, venue="Bryant Park"),
             _ev("Union Square Greenmarket", 2, venue="Union Square Park"),
         ]
-        html = seo.render_hub_page("markets-festivals-nyc", events, site_url="https://example.com")
+        html = seo.render_hub_page("markets-festivals", events, site_url="https://example.com")
         self.assertIn('data-mtype="holiday"', html)
         self.assertIn("Union Square Greenmarket", html)
 
@@ -210,7 +210,7 @@ class ChristmasMarketsPage(unittest.TestCase):
             _ev("Swedish Christmas Fair (Julmarknad)", 3, venue="The Skint"),
             _ev("Trance, Bro! Winter Festival (21+)", 2, venue="NYC / The Skint", category="community"),
         ]
-        html = seo.render_hub_page("markets-festivals-nyc", events, site_url="https://example.com")
+        html = seo.render_hub_page("markets-festivals", events, site_url="https://example.com")
         self.assertNotIn("The Skint", html)
         self.assertNotIn("Trance, Bro!", html)
         self.assertIn("Norwegian Seamen&#x27;s Church", html)
@@ -238,7 +238,7 @@ class DailyAndHours(unittest.TestCase):
         daily, dated = template._markets_split(events)
         self.assertEqual(len(daily), 2)
         self.assertEqual([e["name"] for e in dated], ["Union Square Greenmarket"] * 2)
-        html = template.render_hub_page("markets-festivals-nyc", events, site_url="https://example.com")
+        html = template.render_hub_page("markets-festivals", events, site_url="https://example.com")
         self.assertEqual(html.count(">Union Square Holiday Market<"), 1)
         self.assertLess(html.index('class="mk-daily"'), html.index(">Union Square Greenmarket<"))
         daily_slice = html[html.index('class="mk-daily"'):html.index(">Union Square Greenmarket<")]
@@ -272,7 +272,7 @@ class NearMeAndGeocoding(unittest.TestCase):
         ev1.update(_time=t1, date=t1.isoformat())
         ev2 = _ev("Brooklyn Flea Holiday Market", 3, venue="Brooklyn Flea", category="markets")
         ev2.update(_time=t2, date=t2.isoformat())
-        html = template.render_hub_page("markets-festivals-nyc", [ev1, ev2], site_url="https://example.com")
+        html = template.render_hub_page("markets-festivals", [ev1, ev2], site_url="https://example.com")
 
         self.assertIn("Midtown / Bryant Park", html)
         self.assertIn("40.7536,-73.9832", html)
@@ -302,7 +302,7 @@ class NearMeAndGeocoding(unittest.TestCase):
         dated_ev.update(_time=t, date=t.isoformat())
         tba_ev = _ev("Future Holiday Market TBA", 0, venue="Bryant Park", category="markets")
         tba_ev.update(_time=None, date=None)
-        html = template.render_hub_page("markets-festivals-nyc", [dated_ev, tba_ev], site_url="https://example.com")
+        html = template.render_hub_page("markets-festivals", [dated_ev, tba_ev], site_url="https://example.com")
         self.assertIn('id="tba"', html)
         self.assertIn("Date TBA", html)
         self.assertLess(html.index(">Tomorrow Greenmarket<"), html.index(">Future Holiday Market TBA<"))

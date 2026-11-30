@@ -234,17 +234,17 @@ def _weekday_dates(today):
 
 HUBS = {
     # High-intent time + intent pages
-    "things-to-do-nyc-this-weekend": {
+    "this-weekend": {
         "title": "Things to Do in NYC This Weekend", "time": "weekend",
         "subtitle": "Concerts, comedy, DJ nights, markets, run clubs, and free events across all five boroughs this weekend.",
         "badge": "THIS WEEKEND", "query": "#t=weekend",
     },
-    "free-events-nyc-this-weekend": {
+    "free-this-weekend": {
         "title": "Free Events in NYC This Weekend", "time": "weekend", "free": True,
         "subtitle": "Free concerts, park programs, gallery openings, guestlists, and community events this weekend.",
         "badge": "FREE THIS WEEKEND", "query": "#t=weekend&free=1",
     },
-    "nyc-events-today": {
+    "today": {
         "title": "NYC Events Today & Tonight", "time": "today",
         "subtitle": "What's happening in New York City today and tonight: shows, parties, comedy, and free things to do.",
         "badge": "TODAY IN NYC", "query": "",
@@ -254,12 +254,12 @@ HUBS = {
         "subtitle": "Tonight in Brooklyn: live music, DJ sets, comedy, and parties from Williamsburg to Bushwick to Park Slope.",
         "badge": "BROOKLYN TONIGHT", "query": "#city=brooklyn",
     },
-    "free-events-nyc": {
+    "free": {
         "title": "Free Events & Things to Do in NYC", "free": True,
         "subtitle": "Free concerts, NYC Parks programs, museum nights, library talks, open mics, and club guestlists.",
         "badge": "FREE EVENTS", "query": "#free=1",
     },
-    "kids-family-events-nyc": {
+    "kids-family": {
         "title": "Kids & Family Events in NYC", "bucket": "Kids & Family", "style": "kids", "limit": kids_hub.CARD_LIMIT,
         "subtitle": "Storytimes, puppet shows, museum days, nature walks, music classes and free family programs. Filter by age and activity.",
         "badge": "KIDS & FAMILY", "query": "#cat=Kids+%26+Family",
@@ -269,13 +269,13 @@ HUBS = {
         "subtitle": "NYC day and sleepaway camps across Manhattan, Brooklyn, Queens, the Bronx, Staten Island, and the Hudson Valley — with ages, prices, financial aid, and 2027 sign-up dates.",
         "badge": "SUMMER CAMPS", "query": "#cat=Kids+%26+Family",
     },
-    "markets-festivals-nyc": {
+    "markets-festivals": {
         "title": "Markets, Fairs & Festivals in NYC", "bucket": "Markets & Festivals", "style": "markets", "limit": markets_hub.CARD_LIMIT,
         "subtitle": "Flea markets, night markets, greenmarkets, holiday markets and bazaars, craft and vintage fairs, food fests and street fairs.",
         "badge": "MARKETS & FESTIVALS", "query": "#cat=Markets+%26+Festivals",
     },
     # Christmas, Hanukkah, Kwanzaa and New Year's: the markets layout with holiday kinds (holiday_hub.py).
-    # Holiday markets are also a kind on markets-festivals-nyc; /christmas-markets-nyc/ redirects there.
+    # Holiday markets are also a kind on markets-festivals; /christmas-markets-nyc/ redirects there.
     "holiday": {
         "title": "NYC Holiday Events: Christmas Markets, Lights, Shows & New Year's Eve", "style": "markets", "holiday": True,
         "limit": holiday_hub.CARD_LIMIT,
@@ -283,7 +283,7 @@ HUBS = {
         "badge": "HOLIDAY SEASON", "query": "#q=holiday",
     },
     # Activity guides
-    "live-music-nyc": {
+    "music": {
         "title": "Live Music & Concerts in NYC", "bucket": "Music & nightlife", "cats": {"music"},
         "subtitle": "Concerts at Brooklyn Steel, Webster Hall, Terminal 5, jazz clubs, and indie rooms across the city.",
         "badge": "LIVE MUSIC", "query": "#cat=Music+%26+nightlife",
@@ -305,24 +305,24 @@ HUBS = {
         "subtitle": "AI meetups, startup founder mixers, hackathons, demos, and tech conferences across New York City.",
         "badge": "TECH & AI", "query": "#cat=Tech+%26+Startups",
     },
-    "theater-nyc": {
+    "theater": {
         "title": "Broadway, Off-Broadway & Theater in NYC", "bucket": "Theater",
         "subtitle": "Broadway and off-Broadway performances, cabaret, drag, and dance across New York City.",
         "badge": "THEATER", "query": "#cat=Theater",
     },
-    "run-clubs-nyc": {
+    "run-clubs": {
         "title": "Run Clubs & Group Runs in NYC",
         "keywords": ("run club", "running club", "group run", "social run", "5k", "10k", "half marathon", "runners", "track club"),
         "subtitle": "Free social run clubs, track nights, and races in Central Park, Prospect Park, and along the waterfront.",
         "badge": "RUN CLUBS", "query": "#q=run",
     },
-    "hiking-outdoors-nyc": {
+    "outdoors": {
         "title": "Hikes, Nature Walks & Outdoor Events in NYC", "cats": {"outdoors"},
         "keywords": ("hike", "hiking", "nature walk", "birding", "kayak", "urban park ranger", "trail"),
         "subtitle": "Urban Park Ranger hikes, birding walks, kayaking, and outdoor adventures across the five boroughs.",
         "badge": "OUTDOORS", "query": "#cat=Outdoors+%26+active",
     },
-    "board-games-trivia-nyc": {
+    "board-games": {
         "title": "Board Game Nights & Bar Trivia in NYC", "cats": {"gaming"},
         "keywords": ("trivia", "board game", "game night", "tabletop", "chess", "d&d"),
         "subtitle": "Weekly bar trivia, board game cafés, tabletop meetups, and arcade nights.",
@@ -850,10 +850,10 @@ def site_footer_links(prefix="../"):
 
 _CORE_NAV_SLUGS = (
     ("things-to-do", "Things to Do"),
-    ("markets-festivals-nyc", "Markets & Festivals"),
+    ("markets-festivals", "Markets & Festivals"),
     ("comedy", "Comedy"),
     ("film", "Film"),
-    ("kids-family-events-nyc", "Kids & Family"),
+    ("kids-family", "Kids & Family"),
     ("summer-camps", "Summer Camps"),
     ("edm", "DJ & EDM"),
 )
@@ -989,8 +989,8 @@ NYC_MUSIC_BIG_ROOMS = ("madison square garden", "barclays center", "ubs arena", 
                        "music hall of williamsburg", "warsaw", "racket", "brooklyn made", "blue note", "village vanguard",
                        "jazz at lincoln center", "united palace", "pier 17", "summerstage")
 LIST_HUB_CAROUSELS = {
-    "theater-nyc": (BROADWAY_HOUSES, "On stage · next three weeks", "🎭", True),
-    "live-music-nyc": (NYC_MUSIC_BIG_ROOMS, "Big concerts · next three weeks", "🎵", False),
+    "theater": (BROADWAY_HOUSES, "On stage · next three weeks", "🎭", True),
+    "music": (NYC_MUSIC_BIG_ROOMS, "Big concerts · next three weeks", "🎵", False),
 }
 
 
@@ -1166,14 +1166,14 @@ def render_hub_page(slug, dated, site_url=None, max_events=120, info_out=None):
         more_guides_html = f"""<nav class="hub-more-guides" aria-label="Explore more NYC guides">
   <h2>Explore More NYC Guides</h2>
   <div class="hub-more-guides-grid">
-    <a href="../markets-festivals-nyc/" class="hub-guide-card{' active' if slug == 'markets-festivals-nyc' else ''}">
+    <a href="../markets-festivals/" class="hub-guide-card{' active' if slug == 'markets-festivals' else ''}">
       <span class="hub-guide-card-icon">🛍️</span>
       <div class="hub-guide-card-info">
         <strong>Markets &amp; Festivals</strong>
         <p>Greenmarkets, craft fairs, vintage fleas &amp; street fairs</p>
       </div>
     </a>
-    <a href="../kids-family-events-nyc/" class="hub-guide-card{' active' if slug == 'kids-family-events-nyc' else ''}">
+    <a href="../kids-family/" class="hub-guide-card{' active' if slug == 'kids-family' else ''}">
       <span class="hub-guide-card-icon">🎨</span>
       <div class="hub-guide-card-info">
         <strong>Kids &amp; Family</strong>
@@ -1309,9 +1309,9 @@ def render_visitor_guide_page(site_url=None):
     <h2>This week's events</h2>
     <p>Our calendar lists thousands of events across the five boroughs, updated every day.</p>
     <ul>
-      <li><a href="../nyc-event-highlights/">Highlights</a>: our picks for each day.</li>
-      <li><a href="../things-to-do-nyc-this-weekend/">Things to do this weekend</a></li>
-      <li><a href="../free-events-nyc/">Free events</a></li>
+      <li><a href="../event-highlights/">Highlights</a>: our picks for each day.</li>
+      <li><a href="../this-weekend/">Things to do this weekend</a></li>
+      <li><a href="../free/">Free events</a></li>
       <li><a href="../">The full calendar</a></li>
     </ul>
   </section>
@@ -1343,7 +1343,7 @@ def build_sitemap(site_url=None, lastmod=None, exclude=(), extra=()):
     lastmod = lastmod or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S+00:00")
     urls = [("", "hourly", "1.0")] + [(f"{s}/", "hourly", "0.9" if HUBS[s].get("time") else "0.8")
                                       for s in HUBS if s not in exclude and not HUBS[s].get("canonical")]
-    urls.append(("nyc-event-highlights/", "daily", "0.9"))
+    urls.append(("event-highlights/", "daily", "0.9"))
     try:
         from roundup_guide import roundup_guide_paths
         for gp in roundup_guide_paths():
@@ -1410,7 +1410,7 @@ def build_llms_txt(total_events, n_sources, site_url=None, exclude=()):
 # old slug -> new slug, optionally with a #fragment the page opens at (used when the old URL had none)
 HUB_REDIRECTS = {"dj-techno-nights-nyc": "edm", "comedy-nyc": "comedy",
                  # Christmas markets are the "Holiday & Winter" kind on the markets page now
-                 "christmas-markets-nyc": "markets-festivals-nyc#type=holiday",
+                 "christmas-markets-nyc": "markets-festivals#type=holiday",
                  # The weekend/weekday hubs and guides were date slices of the same picks as Highlights.
                  # Their URLs stay alive for the weekly email and old Reddit posts.
                  "weekend": "highlights", "weekdays": "highlights",
@@ -1430,6 +1430,24 @@ def render_redirect_page(new_slug, site_url=None):
             f'</head><body><a href="../{new_slug}/">This page moved here.</a></body></html>\n')
 
 
+def remove_redirected_folders(base_dir):
+    """Delete leftover output folders for addresses _redirects now sends elsewhere (/live-music-nyc/ ->
+    /music/), so an old local build can't publish a stale copy next to the redirect."""
+    import re as _re
+    import shutil
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "_redirects")
+    if not os.path.exists(path):
+        return []
+    removed = []
+    for line in open(path, encoding="utf-8"):
+        m = _re.match(r"/([a-z0-9-]+)/\*\s", line)
+        d = os.path.join(base_dir, m.group(1)) if m else ""
+        if d and os.path.isdir(d):
+            shutil.rmtree(d)
+            removed.append(m.group(1))
+    return removed
+
+
 def write_seo_files(base_dir, dated, total_events, n_sources, site_url=None, venues=None):
     """Write hub pages, sitemap.xml, robots.txt, and llms.txt into base_dir."""
     import venue_pages
@@ -1437,6 +1455,7 @@ def write_seo_files(base_dir, dated, total_events, n_sources, site_url=None, ven
 
     site_url = site_url or get_site_url()
     written, thin, venue_sitemap = [], set(), []
+    remove_redirected_folders(base_dir)
     try:
         if venues is None:  # render_page usually built it already (context_out["venue_index"])
             venues = venue_pages.venue_index(dated)
@@ -1479,7 +1498,7 @@ def write_seo_files(base_dir, dated, total_events, n_sources, site_url=None, ven
         from highlights_page import write_highlights_page
         written.append(write_highlights_page(base_dir, dated=dated, site_url=site_url))
     except Exception as e:
-        print(f"Warning: failed to write nyc-event-highlights page: {e}")
+        print(f"Warning: failed to write event-highlights page: {e}")
     try:
         from roundup_guide import write_roundup_guides
         written.extend(write_roundup_guides(base_dir, site_url=site_url))

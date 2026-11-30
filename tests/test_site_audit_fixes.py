@@ -88,7 +88,7 @@ class OldGuideUrlsRedirect(unittest.TestCase):
         for slug in ("weekend", "weekdays", "weekend-guide", "weekday-guide"):
             self.assertNotIn(f"<loc>https://nycfunevents.com/{slug}/</loc>", sm)
         self.assertIn("<loc>https://nycfunevents.com/highlights/</loc>", sm)
-        self.assertIn("<loc>https://nycfunevents.com/things-to-do-nyc-this-weekend/</loc>", sm)
+        self.assertIn("<loc>https://nycfunevents.com/this-weekend/</loc>", sm)
 
 
 class CampsDatesOnPhones(unittest.TestCase):

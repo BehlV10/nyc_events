@@ -1,4 +1,4 @@
-"""The public NYC highlights page (/nyc-event-highlights/): the best events each day for the next 2–3 weeks.
+"""The public NYC highlights page (/event-highlights/): the best events each day for the next 2–3 weeks.
 
 Shows every hand-written / synced highlights.json pick (with its note and badge), grouped by day and
 borough, plus date presets (This weekend, Next 7 days, Next 2 weeks, Next 3 weeks) and borough filters.
@@ -13,7 +13,7 @@ from newsletter import newsletter_signup_html
 from scrapers import EASTERN
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
-SLUG = "nyc-event-highlights"
+SLUG = "event-highlights"
 DEFAULT_DAYS = 14
 MAX_DAYS = 21
 BOROUGH_LABELS = [

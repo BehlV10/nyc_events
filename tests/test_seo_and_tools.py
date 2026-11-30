@@ -68,7 +68,7 @@ class TestSiteUrl(unittest.TestCase):
         from roundup_guide import roundup_guide_paths
         hubs = [s for s in seo.HUBS if not seo.HUBS[s].get("canonical")]  # aliases point elsewhere
         self.assertEqual(len(locs), 7 + len(hubs) + len(roundup_guide_paths()))  # home + hubs + highlights + guides + newsletter + visitor guide + privacy/terms/support
-        self.assertIn(f"{site}/run-clubs-nyc/", locs)
+        self.assertIn(f"{site}/run-clubs/", locs)
         self.assertIn(f"Sitemap: {site}/sitemap.xml", seo.build_robots(site))
         self.assertIn(f"{site}/events.ics", seo.build_llms_txt(12345, 600, site))
 
@@ -108,9 +108,9 @@ class TestStructuredData(unittest.TestCase):
         ]
         dated = _dated(events)
         names = lambda slug: [e["name"] for e in seo.hub_events(seo.HUBS[slug], dated)]
-        self.assertEqual(names("run-clubs-nyc"), ["Prospect Park Run Club"])
+        self.assertEqual(names("run-clubs"), ["Prospect Park Run Club"])
         self.assertEqual(names("edm"), ["Bushwick Techno Night"])
-        self.assertIn("Free Jazz in the Park", names("free-events-nyc"))
+        self.assertIn("Free Jazz in the Park", names("free"))
         self.assertNotIn("Toddler Storytime", names("brooklyn"))
 
     def test_hub_page_renders_json_ld(self):
