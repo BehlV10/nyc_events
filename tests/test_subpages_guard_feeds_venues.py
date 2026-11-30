@@ -54,7 +54,7 @@ class ThinGuard(unittest.TestCase):
 
     def test_full_hub_is_indexed(self):
         info = {}
-        html = seo.render_hub_page("live-music-nyc", _sample(), SITE, info_out=info)
+        html = seo.render_hub_page("music", _sample(), SITE, info_out=info)
         self.assertFalse(info["thin"])
         self.assertNotIn("noindex", html)
 
@@ -63,19 +63,19 @@ class PageFeeds(unittest.TestCase):
     def test_hub_gets_its_own_feeds_and_links_them(self):
         with tempfile.TemporaryDirectory() as d:
             seo.write_seo_files(d, _sample(), 4, 3, SITE)
-            rss = ET.parse(os.path.join(d, "live-music-nyc", "feed.xml")).getroot()
+            rss = ET.parse(os.path.join(d, "music", "feed.xml")).getroot()
             titles = [i.findtext("title") for i in rss.iter("item")]
             self.assertTrue(any("Show A" in t for t in titles))
             self.assertIn("Live Music", rss.find("channel").findtext("title"))
-            self.assertEqual(rss.find("channel").findtext("link"), "https://nycfunevents.com/live-music-nyc/")
-            ics = open(os.path.join(d, "live-music-nyc", "events.ics"), newline="").read()
+            self.assertEqual(rss.find("channel").findtext("link"), "https://nycfunevents.com/music/")
+            ics = open(os.path.join(d, "music", "events.ics"), newline="").read()
             self.assertIn("X-WR-CALNAME:Live Music", ics)
             self.assertIn("SUMMARY:Show A", ics)
             self.assertTrue(all(line.endswith("\r") or not line for line in ics.split("\n")))
-            html = open(os.path.join(d, "live-music-nyc", "index.html")).read()
-            self.assertIn("webcal://nycfunevents.com/live-music-nyc/events.ics", html)
-            self.assertIn("calendar.google.com/calendar/render?cid=webcal%3A%2F%2Fnycfunevents.com%2Flive-music-nyc", html)
-            self.assertIn('href="https://nycfunevents.com/live-music-nyc/feed.xml"', html)
+            html = open(os.path.join(d, "music", "index.html")).read()
+            self.assertIn("webcal://nycfunevents.com/music/events.ics", html)
+            self.assertIn("calendar.google.com/calendar/render?cid=webcal%3A%2F%2Fnycfunevents.com%2Fmusic", html)
+            self.assertIn('href="https://nycfunevents.com/music/feed.xml"', html)
             self.assertFalse(os.path.exists(os.path.join(d, "summer-camps", "events.ics")), "camps aren't dated events")
 
     def test_sitewide_feeds_unchanged(self):
@@ -120,7 +120,7 @@ class VenuePages(unittest.TestCase):
             directory = open(os.path.join(d, "venues", "index.html")).read()
             self.assertIn('href="bowery-ballroom/"', directory)
             self.assertNotIn("mercury-lounge", directory)
-            hub = open(os.path.join(d, "live-music-nyc", "index.html")).read()
+            hub = open(os.path.join(d, "music", "index.html")).read()
             self.assertIn('href="../venues/bowery-ballroom/"', hub)
             self.assertIn('href="../venues/mercury-lounge/"', hub, "thin venue pages exist, so link them")
 

@@ -83,3 +83,17 @@ geocode_cache.json
 /tech/
 /weekend-guide/
 /weekday-guide/
+
+# Short page addresses (old city-named ones above redirect here via _redirects)
+/this-weekend/
+/free-this-weekend/
+/today/
+/free/
+/kids-family/
+/markets-festivals/
+/music/
+/theater/
+/run-clubs/
+/outdoors/
+/board-games/
+/event-highlights/

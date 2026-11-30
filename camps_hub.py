@@ -980,7 +980,7 @@ def render_body(today=None):
     <details><summary>Free NYC citywide summer programs</summary><ul>{towns_html}</ul></details>
     <details><summary>Drop-in summer reading &amp; library programs</summary><ul>{not_camps}</ul></details>
   </section>
-  <p><a href="../kids-family-events-nyc/">See year-round NYC kids and family events →</a></p>
+  <p><a href="../kids-family/">See year-round NYC kids and family events →</a></p>
 </div>"""
 
     return hero_html, "", body_html

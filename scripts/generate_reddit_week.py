@@ -397,7 +397,7 @@ def build(week_start, edition="week"):
     if kids_pick:
         out += ["**👶 KIDS & FAMILIES**", ""]
         out += [_line(e, day_prefix=True) for e in sorted(kids_pick, key=lambda e: e["_time"])]
-        out += ["", f"Story times, playgroups & more: [kids & family calendar]({page_url('kids-family-events-nyc/')})", ""]
+        out += ["", f"Story times, playgroups & more: [kids & family calendar]({page_url('kids-family/')})", ""]
     if social_pick:
         out += ["**🤝 MEET PEOPLE**", ""]
         out += [_line(e, day_prefix=True) for e in sorted(social_pick, key=lambda e: e["_time"])]
