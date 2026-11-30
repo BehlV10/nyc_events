@@ -26,6 +26,11 @@ usage:
   python3 scripts/discover_reddit.py                       # read the API, write the report
   python3 scripts/discover_reddit.py --probe 20            # ...and try readers on the top 20 sites
   python3 scripts/discover_reddit.py --from-json dump.json # read saved API responses instead (offline)
+  python3 scripts/discover_reddit.py --notion              # also add/update rows in Notion "Reddit Leads"
+  python3 scripts/discover_reddit.py --subreddits nycevents,AskNYC   # read other subreddits this run
+
+--notion needs NOTION_TOKEN (the Sites Ops integration); rows are matched on their Key, so
+reruns update "Last seen", post counts and Reddit links, and never touch Status or Notes.
 
 The report (.cache/reddit_discovery.md and .json) is rebuilt on every run and never committed,
 so links from deleted posts don't linger.
@@ -47,7 +52,8 @@ sys.path.insert(0, os.path.join(ROOT, "scripts"))
 import discover_venues as dv  # noqa: E402
 
 # --- Per-site settings (the Boston copy of this file differs only here) ---------------------
-SUBREDDITS = ("nyc", "AskNYC", "Brooklyn", "Queens", "bronx", "statenisland", "NYCbitcheswithtaste")
+SITE_NAME = "NYC Fun Events"       # the "Site" option in the Notion Reddit Leads database
+SUBREDDITS = ("nycevents", "whatshappeningnyc", "NYCbitcheswithtaste")   # event-focused subreddits first
 # ---------------------------------------------------------------------------------------------
 
 EVENT_THREAD = re.compile(r"(?i)\b(?:this weekend|weekend plans|things to do|what'?s happening|"
@@ -102,12 +108,13 @@ class RedditAPI:
 
 def read_reddit(api, subreddits=SUBREDDITS, posts=POSTS_PER_SUB, max_threads=MAX_THREADS):
     """Raw API responses: [{"sub", "listing"}] and [{"sub", "thread"}], the same shape --from-json reads."""
-    listings, threads = [], []
+    listings, threads, errors = [], [], []
     for sub in subreddits:
         try:
             listing = api.get(f"/r/{sub}/new", limit=min(posts, 100))
         except Exception as ex:  # private, banned or renamed subreddits shouldn't stop the run
             print(f"r/{sub}: {type(ex).__name__}: {ex}", file=sys.stderr)
+            errors.append(f"r/{sub}: {type(ex).__name__}")
             continue
         listings.append({"sub": sub, "listing": listing})
     for sub, post in pick_threads(listings, max_threads):
@@ -115,7 +122,7 @@ def read_reddit(api, subreddits=SUBREDDITS, posts=POSTS_PER_SUB, max_threads=MAX
             threads.append({"sub": sub, "thread": api.get(f"/comments/{post['id']}", limit=500, depth=4)})
         except Exception as ex:
             print(f"thread {post['id']}: {type(ex).__name__}", file=sys.stderr)
-    return {"listings": listings, "threads": threads}
+    return {"listings": listings, "threads": threads, "errors": errors}
 
 
 def _children(listing):
@@ -300,11 +307,13 @@ _HOW = {
 }
 
 
-def report(leads, n_links, n_posts, probed=None):
+def report(leads, n_links, n_posts, probed=None, errors=()):
     probed = probed or {}
     lines = [f"# Reddit source discovery ({datetime.now(timezone.utc):%Y-%m-%d})", "",
              f"{n_links} links from {n_posts} posts and threads; {len(leads)} uncovered leads.",
              "Reddit is evidence only: add each lead from its own calendar, never from the post.", ""]
+    if errors:
+        lines += ["Couldn't read: " + "; ".join(errors) + " (private, renamed or missing).", ""]
     by_kind = collections.defaultdict(list)
     for L in leads:
         by_kind[L["kind"]].append(L)
@@ -322,12 +331,80 @@ def report(leads, n_links, n_posts, probed=None):
     return "\n".join(lines)
 
 
+# --- 5. Notion ------------------------------------------------------------------------------
+
+NOTION_LEADS_DB = "42856156924f81559210ebe10f1f4acb"   # Sites Ops -> Reddit Leads
+NOTION_MAX_NEW = 100                                    # new rows per run, most-mentioned first
+_KIND_LABEL = {"site": "Website", "eventbrite_organizer": "Eventbrite organizer",
+               "eventbrite_event": "Eventbrite event", "dice_venue": "DICE venue", "ra_club": "RA club",
+               "luma_calendar": "Luma calendar", "partiful_host": "Partiful host"}
+
+
+def _check_text(p, probed_here):
+    if p:
+        return f"{p['scraper']}: {p['upcoming']} upcoming" + (
+            f", {p['outside_area']} outside the area" if p.get("outside_area") else "")
+    return "no reader found events" if probed_here else ""
+
+
+def notion_properties(L, today, probe_result=None, probed_here=False, new=True):
+    """Notion property values for one lead (a new row also gets First seen and Status New)."""
+    from notion_failure_log import _text
+    props = {
+        "Lead": {"title": _text(L["key"] if L["kind"] == "site" else f"{_KIND_LABEL[L['kind']]} {L['key']}")},
+        "Key": {"rich_text": _text(f"{L['kind']}:{L['key']}")},
+        "Site": {"select": {"name": SITE_NAME}},
+        "Kind": {"select": {"name": _KIND_LABEL[L["kind"]]}},
+        "Link": {"url": L["url"]},
+        "Posts": {"number": L["posts"]},
+        "Subreddits": {"multi_select": [{"name": f"r/{s}"} for s in L["subs"]][:10]},
+        "Last seen": {"date": {"start": today}},
+    }
+    for i in range(3):
+        props[f"Reddit post {i + 1}"] = {"url": L["permalinks"][i] if i < len(L["permalinks"]) else None}
+    check = _check_text(probe_result, probed_here)
+    if check:
+        props["Calendar check"] = {"rich_text": _text(check)}
+    if new:
+        props["First seen"] = {"date": {"start": today}}
+        props["Status"] = {"select": {"name": "New"}}
+    return props
+
+
+def to_notion(leads, token, database_id=NOTION_LEADS_DB, probed=None, session=None, today=None,
+              max_new=NOTION_MAX_NEW):
+    """Add new leads and refresh ones already in the database. Returns (added, updated)."""
+    from notion_failure_log import Notion
+    probed = probed or {}
+    today = today or datetime.now(timezone.utc).date().isoformat()
+    n = Notion(token, session=session)
+    existing = {}
+    for page in n.query_all(database_id, {"property": "Site", "select": {"equals": SITE_NAME}}):
+        key = "".join(t.get("plain_text", "") for t in page["properties"].get("Key", {}).get("rich_text", []))
+        if key:
+            existing[key] = page["id"]
+    added = updated = 0
+    for L in leads:
+        ident = (L["kind"], L["key"])
+        page_id = existing.get(f"{L['kind']}:{L['key']}")
+        props = notion_properties(L, today, probed.get(ident), ident in probed, new=page_id is None)
+        if page_id:
+            n.call("PATCH", f"/pages/{page_id}", {"properties": props})
+            updated += 1
+        elif added < max_new:
+            n.call("POST", "/pages", {"parent": {"database_id": database_id}, "properties": props})
+            added += 1
+    return added, updated
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--from-json", help="read saved API responses ({listings, threads}) instead of the API")
     ap.add_argument("--save-json", help="also save the API responses here (for --from-json later)")
     ap.add_argument("--probe", type=int, default=0, metavar="N", help="try calendar readers on the top N new sites")
     ap.add_argument("--min-posts", type=int, default=MIN_POSTS)
+    ap.add_argument("--subreddits", help="comma-separated subreddits to read instead of SUBREDDITS")
+    ap.add_argument("--notion", action="store_true", help="add/update rows in the Notion Reddit Leads database")
     ap.add_argument("--report", default=os.path.join(ROOT, ".cache", "reddit_discovery.md"))
     ap.add_argument("--json-out", default=os.path.join(ROOT, ".cache", "reddit_discovery.json"))
     args = ap.parse_args(argv)
@@ -342,7 +419,10 @@ def main(argv=None):
             print(f"Missing {', '.join(missing)}: this needs an approved Reddit API app (see the docstring), "
                   "or --from-json with saved responses.", file=sys.stderr)
             return 2
-        dump = read_reddit(RedditAPI(env["REDDIT_CLIENT_ID"], env["REDDIT_CLIENT_SECRET"], env["REDDIT_USER_AGENT"]))
+        subs = tuple(x.strip().removeprefix("r/") for x in args.subreddits.split(",") if x.strip()) \
+            if args.subreddits else SUBREDDITS
+        dump = read_reddit(RedditAPI(env["REDDIT_CLIENT_ID"], env["REDDIT_CLIENT_SECRET"], env["REDDIT_USER_AGENT"]),
+                           subreddits=subs)
         if args.save_json:
             with open(args.save_json, "w", encoding="utf-8") as f:
                 json.dump(dump, f)
@@ -356,10 +436,20 @@ def main(argv=None):
     n_posts = len({(s, p) for _, s, p, _, _ in found})
     os.makedirs(os.path.dirname(args.report), exist_ok=True)
     with open(args.report, "w", encoding="utf-8") as f:
-        f.write(report(leads, len(found), n_posts, probed))
+        f.write(report(leads, len(found), n_posts, probed, dump.get("errors") or ()))
     with open(args.json_out, "w", encoding="utf-8") as f:
         json.dump([{**L, "probe": probed.get((L["kind"], L["key"]))} for L in leads], f, indent=1)
     print(f"{len(leads)} leads from {len(found)} links in {n_posts} posts -> {args.report}")
+    if dump.get("errors"):
+        print("Couldn't read: " + "; ".join(dump["errors"]))
+    if args.notion:
+        token = os.environ.get("NOTION_TOKEN")
+        if not token:
+            print("--notion needs NOTION_TOKEN", file=sys.stderr)
+            return 2
+        added, updated = to_notion(leads, token, os.environ.get("NOTION_REDDIT_LEADS_DB") or NOTION_LEADS_DB,
+                                   probed)
+        print(f"Notion Reddit Leads: {added} added, {updated} updated")
     return 0
 
 
