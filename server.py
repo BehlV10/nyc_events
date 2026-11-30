@@ -212,6 +212,11 @@ def export_html(dest="index.html", source_json="events.json"):
             ("RSS & iCal feeds", lambda: write_feeds(base_dir, ctx["dated"], ctx["site_url"])),
             ("OpenGraph images", lambda: write_og_images(base_dir, ctx["dated"], ctx["total"], ctx["site_url"])),
             ("API data files", lambda: _write_api_files(base_dir, ctx)),
+            # Last, after every page folder exists: a real 404 (otherwise Pages serves the home page for
+            # unknown paths and its relative links stack onto the wrong address)
+            ("404 page", lambda: [__import__("not_found").write(base_dir, "NYC Fun Events", [
+                ("/live-music-nyc/", "Live music"), ("/comedy/", "Comedy"), ("/film/", "Film"),
+                ("/theater-nyc/", "Theater"), ("/free-events-nyc/", "Free events"), ("/highlights/", "Highlights")])]),
         )
         for label, fn in steps:
             try:
