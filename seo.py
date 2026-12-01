@@ -284,7 +284,8 @@ HUBS = {
     },
     # Activity guides
     "music": {
-        "title": "Live Music & Concerts in NYC", "bucket": "Music & nightlife", "cats": {"music"},
+        "title": "Live Music & Concerts in NYC", "bucket": "Music & nightlife", "cats": {"music"}, "style": "music",
+        "limit": 3000,  # ~10 days of concerts; the page ships the first 35 and loads the rest after
         "subtitle": "Concerts at Brooklyn Steel, Webster Hall, Terminal 5, jazz clubs, and indie rooms across the city.",
         "badge": "LIVE MUSIC", "query": "#cat=Music+%26+nightlife",
     },
@@ -1127,16 +1128,15 @@ def render_hub_page(slug, dated, site_url=None, max_events=120, info_out=None):
         hero, filters, body = camps_hub.render_body()
         extra_head, extra_css, foot_js = kids_hub._KIDS_FONTS, camps_hub._CAMPS_CSS, camps_hub._CAMPS_FILTER_JS
         body_tag = '<body class="camps-hub">'
-    elif hub.get("style") == "edm":
-        hero, filters, body = edm_hub.render_body(events, city_of, _is_event_free, hub["query"], hub["title"], hub["subtitle"], CITY_LABELS)
-        extra_head, extra_css, foot_js = edm_hub._EDM_FONTS, edm_hub._EDM_CSS, edm_hub._EDM_FILTER_JS
-        body_tag = '<body class="edm-hub">'
-    elif hub.get("style") == "comedy":
+    elif hub.get("style") in comedy_hub.PROFILES:  # comedy, music, edm: one layout (comedy_hub.py)
         files_out = info_out.setdefault("files", {}) if info_out is not None else None
-        hero, filters, body = comedy_hub.render_body(events, city_of, _is_event_free, hub["query"], hub["title"],
-                                                     hub["subtitle"], CITY_LABELS, files_out=files_out)
+        kind = hub["style"]
+        hero, filters, body = comedy_hub.render_body(
+            events, city_of, _is_event_free, hub["query"], hub["title"], hub["subtitle"], CITY_LABELS,
+            files_out=files_out, kind=kind, big_rooms=NYC_MUSIC_BIG_ROOMS if kind == "music" else None,
+            limit=max_events)
         extra_head, extra_css, foot_js = comedy_hub.COMEDY_HEAD, comedy_hub.COMEDY_CSS, comedy_hub.COMEDY_JS
-        body_tag = '<body class="comedy-hub">'
+        body_tag = f'<body class="comedy-hub ch-{kind}">'
     elif hub.get("style") == "tech":
         hero, filters, body = tech_hub.render_body(events, city_of, _is_event_free, hub["query"], hub["title"], hub["subtitle"], CITY_LABELS)
         extra_head, extra_css, foot_js = tech_hub.TECH_HEAD, tech_hub.TECH_CSS, tech_hub.TECH_JS

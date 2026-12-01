@@ -1,4 +1,6 @@
-"""The /comedy/ hub: ComedyRadar-inspired live comedy guide for New York City.
+"""The /comedy/, /music/ and /edm/ hubs: one layout, a profile per page (PROFILES).
+
+Started as the ComedyRadar-inspired comedy guide; Live Music and EDM share it now.
 
 - Dark comedy-club brick-wall hero with a Featured Shows carousel for major theaters, touring
   headliners, and advance-booking shows (filtering out generic daily club showcases)
@@ -19,7 +21,6 @@ CARD_LIMIT = 1500
 INITIAL_PAGE_SIZE = 35
 DATA_FILE = "shows.json"   # written next to the page; the first page of shows is in the HTML itself
 DESC_MAX = 160             # cards clamp descriptions to two lines, so longer text is never seen
-STYLE_CODE = {"standup": "s", "improv": "i", "openmic": "o"}
 NEAR_RADII = (("0.5", "½ mi"), ("1", "1 mi"), ("2", "2 mi"), ("5", "5 mi"))
 
 # Major theaters & marquee rooms where touring headliners book in advance
@@ -53,6 +54,80 @@ BOROUGH_DISPLAY = {
     "staten_island": "⛴️ Staten Island",
     "citywide": "📍 NYC",
 }
+
+_COMEDY_STYLES = (("standup", "Stand-Up", "🎤"), ("improv", "Improv & Sketch", "🎭"), ("openmic", "Open Mic", "🎙️"))
+_MUSIC_STYLES = (("rock_indie", "Rock & Indie", "🎸"), ("jazz_blues", "Jazz & Blues", "🎷"), ("pop", "Pop", "🎤"),
+                 ("hiphop_rnb", "Hip-Hop & R&B", "🎧"), ("electronic", "Electronic & Club", "🎛️"),
+                 ("folk_trad", "Folk & Trad", "🪕"), ("latin_global", "Latin & Global", "🪇"),
+                 ("classical", "Classical", "🎻"), ("other", "Other Live Music", "🎵"))
+
+
+def _music_style(e):
+    from template import event_genre
+    g = event_genre(e)
+    return g if g in dict((k, 1) for k, _l, _e in _MUSIC_STYLES) else "other"
+
+
+def _edm_styles():
+    import edm_hub
+    out = [(k, label.split(" ", 1)[1], emoji) for k, label, emoji, _rx in edm_hub._EDM_SUBGENRE_PATTERNS]
+    if "club" not in {k for k, _l, _e in out}:
+        out.append(("club", "DJ Sets & Dance", "🪩"))
+    return tuple(out)
+
+
+def _edm_style(e):
+    import edm_hub
+    return edm_hub._vibe(e)[0]
+
+
+# What differs between the pages that share this layout. Everything else (sidebar filters, map,
+# Near me, first page in the HTML, the rest from DATA_FILE) is the same.
+PROFILES = {
+    "comedy": {
+        "h1": "Comedy Shows", "noun": "comedy shows", "unit": "shows", "place": "club",
+        "styles": _COMEDY_STYLES, "style_title": "Style",
+        "eyebrow": "Headliners &amp; Big Theater Shows (Book Ahead)", "feat_label": "featured headliners",
+        "big_rooms": None, "big_tag": "Theater", "feat_price": 35, "feat_skip_style": "openmic",
+        "search_ph": "Comics, shows, clubs…", "venue_title": "Club / Venue", "map_title": "Club Map",
+        "mob": "Filter Comedy Shows", "fallback_venue": "NYC Comedy Club", "more": "Load More Shows",
+        "disclaimer": "*Lineups and showtimes are subject to change. Click through to confirm with the club.",
+        "free_lbl": "Free shows only", "soldout_lbl": "Hide sold-out shows",
+    },
+    "music": {
+        "h1": "Live Music &amp; Concerts", "noun": "concerts &amp; shows", "unit": "shows", "place": "venue",
+        "styles": _MUSIC_STYLES, "style_title": "Genre",
+        "eyebrow": "Big Concerts · Next Three Weeks", "feat_label": "big concerts",
+        "big_rooms": None, "big_tag": "Big room", "feat_price": None, "feat_skip_style": None,
+        "search_ph": "Artists, venues, genres…", "venue_title": "Venue", "map_title": "Venue Map",
+        "mob": "Filter Concerts", "fallback_venue": "NYC Venue", "more": "Load More Shows",
+        "disclaimer": "*Lineups and set times change. Click through to confirm with the venue.",
+        "free_lbl": "Free shows only", "soldout_lbl": "Hide sold-out shows",
+    },
+    "edm": {
+        "h1": "EDM, Techno &amp; DJ Nights", "noun": "club nights &amp; shows", "unit": "nights", "place": "venue",
+        "styles": None, "style_title": "Music Style",
+        "eyebrow": "Big Shows · Next Three Weeks", "feat_label": "big shows",
+        "big_rooms": None, "big_tag": "Big room", "feat_price": None, "feat_skip_style": None,
+        "search_ph": "DJs, parties, clubs…", "venue_title": "Club / Venue", "map_title": "Club Map",
+        "mob": "Filter DJ Nights", "fallback_venue": "NYC Club", "more": "Load More",
+        "disclaimer": "*Lineups and set times change. Click through to confirm with the venue.",
+        "free_lbl": "Free / no cover only", "soldout_lbl": "Hide sold-out nights",
+    },
+}
+
+
+def _profile(kind):
+    prof = dict(PROFILES[kind])
+    if kind == "comedy":
+        prof["style_of"], prof["big_rooms"], prof["feat_skip_re"] = _classify_style, MAJOR_THEATERS, _GENERIC_SHOWCASE_RE
+    elif kind == "music":
+        prof["style_of"] = _music_style
+    else:
+        import edm_hub
+        prof["styles"], prof["style_of"], prof["big_rooms"] = _edm_styles(), _edm_style, edm_hub.BIG_ROOMS
+    return prof
+
 
 COMEDY_HEAD = (
     '<link rel="preconnect" href="https://fonts.googleapis.com">\n'
@@ -95,6 +170,16 @@ html[data-theme="light"] body.comedy-hub {{
   --c-amber-text: #b45309;
 }}
 body.comedy-hub main {{ max-width: none; padding: 0 0 56px; }}
+
+/* Same layout, own accent: Live Music (violet) and EDM (magenta) */
+body.comedy-hub.ch-music {{ --c-red: #6d4aff; --c-red-hover: #5835ee; --c-accent-rgb: 109,74,255; }}
+body.comedy-hub.ch-edm {{ --c-red: #c026d3; --c-red-hover: #a21caf; --c-accent-rgb: 192,38,211; }}
+.ch-music .ch-hero {{
+  background: radial-gradient(ellipse 70% 90% at 50% 0%, rgba(109,74,255,0.32) 0%, rgba(236,72,153,0.10) 45%, #0c0a16 100%);
+}}
+.ch-edm .ch-hero {{
+  background: radial-gradient(ellipse 70% 90% at 50% 0%, rgba(192,38,211,0.30) 0%, rgba(6,182,212,0.12) 45%, #080a14 100%);
+}}
 
 /* Brick-Wall Hero */
 .ch-hero {{
@@ -305,13 +390,13 @@ a.ch-feat-media:hover img {{ transform: scale(1.03); }}
 }}
 .ch-near-lbl {{ overflow: hidden; text-overflow: ellipsis; min-width: 0; }}
 .ch-near:hover {{ border-color: var(--c-red); }}
-.ch-near.on {{ background: rgba(231,44,33,0.12); border-color: rgba(231,44,33,0.5); color: var(--c-red); }}
+.ch-near.on {{ background: rgba(var(--c-accent-rgb, 231,44,33),0.12); border-color: rgba(var(--c-accent-rgb, 231,44,33),0.5); color: var(--c-red); }}
 .ch-radius {{ width: auto; padding: 4px 8px; font-size: 12.5px; border-radius: 999px; }}
 .ch-near-note {{ font-size: 12.5px; color: var(--c-muted); margin: -4px 0 10px; }}
 .ch-near-note:empty {{ display: none; }}
 .ch-dist {{ font-weight: 700; color: var(--c-fg); }}
 .ch-you {{ width: 14px; height: 14px; border-radius: 50%; background: #2563eb; border: 3px solid #fff; box-shadow: 0 0 0 2px rgba(37,99,235,0.35); }}
-.ch-pop-links a {{ color: #E72C21; font-weight: 700; }}
+.ch-pop-links a {{ color: var(--c-red); font-weight: 700; }}
 
 @media (max-width: 900px) {{
   .ch-mob-bar {{ display: block; }}
@@ -326,11 +411,16 @@ a.ch-feat-media:hover img {{ transform: scale(1.03); }}
 """
 
 
-def _clean_venue(e):
+_LISTING_SOURCES = ("nyc / the skint", "the skint", "nyc / secret nyc", "secret nyc")
+
+
+def _clean_venue(e, fallback="NYC Comedy Club"):
     v = (e.get("venue") or e.get("_source_venue") or "").strip()
     v = re.sub(r"\s*\((?=[^)]*\d)[^)]*\)\s*$", "", v)
     v = re.sub(r"(?i)\s*\(own calendar\)$", "", v)
-    return v or "NYC Comedy Club"
+    if v.lower() in _LISTING_SOURCES:  # a listings site, not a place
+        v = ""
+    return v or fallback
 
 
 def _classify_style(e):
@@ -364,9 +454,9 @@ def _cta_label(price, is_free, soldout):
     return "Get Tickets →"
 
 
-def _is_major_theater(venue):
+def _is_major_theater(venue, rooms=MAJOR_THEATERS):
     low = (venue or "").lower()
-    return any(k in low for k in MAJOR_THEATERS)
+    return any(k in low for k in rooms)
 
 
 def _fmt_time(t):
@@ -377,23 +467,30 @@ def _fmt_time(t):
     return (f"{h}:{t.minute:02d} {ampm}" if t.minute else f"{h}:00 {ampm}"), t.hour
 
 
-def _build_featured_cards(rows):
-    """Select only major theater headliners, Editor's Picks, or higher-ticket advance-booking shows."""
+_FEAT_KEY_RE = re.compile(r"\s*(?:[|:–—(]| - | w/ | with | feat\.? | ft\.? )")
+
+
+def _build_featured_cards(rows, prof=None):
+    """Big rooms, Editor's Picks and (comedy) higher-ticket advance-booking shows."""
+    prof = prof or _profile("comedy")
+    min_price = prof["feat_price"]
+    emoji = prof["styles"][0][2]
     candidates = []
     for r in rows:
-        if r["soldout"] or r["style"] == "openmic":
+        if r["soldout"] or (prof["feat_skip_style"] and r["style"] == prof["feat_skip_style"]):
             continue
-        if _GENERIC_SHOWCASE_RE.search(r["title"]):
+        if prof.get("feat_skip_re") and prof["feat_skip_re"].search(r["title"]):
             continue
         pnum = r["price_num"] or 0
-        is_big = r["major"] or r["pick"] or pnum >= 35
-        if is_big:
-            score = (3 if r["major"] else 0) + (2 if r["pick"] else 0) + (1 if pnum >= 35 else 0)
+        pricey = bool(min_price) and pnum >= min_price
+        if r["major"] or r["pick"] or pricey:
+            score = (3 if r["major"] else 0) + (2 if r["pick"] else 0) + (1 if pricey else 0)
             candidates.append((score, r))
     candidates.sort(key=lambda x: (-x[0], x[1]["date"], x[1]["hour"], x[1]["title"]))
     grouped, order = {}, []
     for _score, r in candidates:
-        key = (r["title"].lower(), r["venue"].lower())
+        # One card per act and room: "LCD Soundsystem | Live @ Brooklyn Steel" and "LCD Soundsystem w/ ..." match.
+        key = (_FEAT_KEY_RE.split(r["title"].lower(), 1)[0].strip()[:40], r["venue"].lower())
         if key not in grouped:
             if len(order) >= 12:
                 continue
@@ -402,7 +499,7 @@ def _build_featured_cards(rows):
                 "title": r["title"],
                 "venue": r["venue"],
                 "image": r.get("image") or "",
-                "tag": "✨ Editor's Pick" if r["pick"] else ("Theater" if r["major"] else (f"${int(r['price_num'])}+" if r["price_num"] else "")),
+                "tag": "✨ Editor's Pick" if r["pick"] else (prof["big_tag"] if r["major"] else (f"${int(r['price_num'])}+" if r["price_num"] else "")),
                 "times": [],
             }
             order.append(key)
@@ -418,8 +515,8 @@ def _build_featured_cards(rows):
         badge = f'<span class="ch-pick-pill">{escape(c["tag"])}</span>' if c["tag"] else ""
         media_inner = (
             f'<img src="{escape(c["image"])}" alt="{escape(c["title"])}" loading="lazy" '
-            f'onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{{className:\'ch-feat-mic\',textContent:\'🎤\'}}))">'
-            if c["image"] else '<span class="ch-feat-mic" aria-hidden="true">🎤</span>'
+            f'onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{{className:\'ch-feat-mic\',textContent:\'{emoji}\'}}))">'
+            if c["image"] else f'<span class="ch-feat-mic" aria-hidden="true">{emoji}</span>'
         )
         media_box = (
             f'<a class="ch-feat-media" href="{escape(first_url)}" target="_blank" rel="noopener">'
@@ -448,22 +545,30 @@ def _build_featured_cards(rows):
     return "".join(cards), len(order)
 
 
-def render_body(events, city_of, is_free_fn, query, title, subtitle, city_labels, files_out=None):
-    """Return (hero_html, filters_html, body_html) for seo.render_hub_page(). With files_out (a dict),
-    the show data goes there as DATA_FILE for the caller to write next to the page."""
+def render_body(events, city_of, is_free_fn, query, title, subtitle, city_labels, files_out=None,
+                kind="comedy", big_rooms=None, limit=CARD_LIMIT):
+    """Return (hero_html, filters_html, body_html) for seo.render_hub_page(). kind picks a PROFILES entry;
+    big_rooms overrides its venue list for the carousel. With files_out (a dict), the show data goes there
+    as DATA_FILE for the caller to write next to the page."""
     from template import _get_event_highlight, _load_highlights, sold_out_state
+
+    prof = _profile(kind)
+    if big_rooms:
+        prof["big_rooms"] = big_rooms
+    styles = prof["styles"]
+    style_keys = {k for k, _l, _e in styles}
 
     highlights = _load_highlights()
     today = datetime.now(EASTERN).date()
     rows = []
     venue_groups = {}
     borough_counts = {}
-    for e in events[:CARD_LIMIT]:
+    for e in events[:limit]:
         t = e.get("_time")
         if not t:
             continue
         d = t.date()
-        venue = _clean_venue(e)
+        venue = _clean_venue(e, prof["fallback_venue"])
         geo = resolve_event_geo(e) or {}
         borough = city_of(e) or "manhattan"
         b_label = city_labels.get(borough, borough.replace("_", " ").title())
@@ -471,7 +576,8 @@ def render_body(events, city_of, is_free_fn, query, title, subtitle, city_labels
         is_free = bool(is_free_fn(e))
         soldout = bool(sold_out_state(e))
         hl = _get_event_highlight(e, highlights)
-        style = _classify_style(e)
+        style = prof["style_of"](e)
+        style = style if style in style_keys else styles[-1][0]
         desc = (hl.get("note") if hl and hl.get("note") else (e.get("description") or "")).strip()
         desc = re.sub(r"\s+", " ", desc)[:220]
         price = (e.get("price") or "").strip()
@@ -499,7 +605,7 @@ def render_body(events, city_of, is_free_fn, query, title, subtitle, city_labels
             "cta": _cta_label(price, is_free, soldout),
             "style": style,
             "pick": bool(hl and not hl.get("auto")),
-            "major": _is_major_theater(venue),
+            "major": _is_major_theater(venue, prof["big_rooms"]),
             "desc": desc,
             "lat": round(float(lat), 5) if isinstance(lat, (int, float)) else None,
             "lng": round(float(lng), 5) if isinstance(lng, (int, float)) else None,
@@ -508,13 +614,16 @@ def render_body(events, city_of, is_free_fn, query, title, subtitle, city_labels
         borough_counts[borough] = borough_counts.get(borough, 0) + 1
 
     unique_venues = sum(len(v) for v in venue_groups.values())
-    feat_html, feat_count = _build_featured_cards(rows)
+    feat_html, feat_count = _build_featured_cards(rows, prof)
+    style_counts = {}
+    for r in rows:
+        style_counts[r["style"]] = style_counts.get(r["style"], 0) + 1
 
     carousel_block = ""
     if feat_html:
         carousel_block = (
             '<div class="ch-carousel-head">'
-            '<span class="ch-eyebrow">Headliners &amp; Big Theater Shows (Book Ahead)</span>'
+            f'<span class="ch-eyebrow">{prof["eyebrow"]}</span>'
             '<div class="ch-arrows">'
             '<button type="button" class="ch-arrow" id="ch-prev" aria-label="Scroll left">‹</button>'
             '<button type="button" class="ch-arrow" id="ch-next" aria-label="Scroll right">›</button>'
@@ -522,12 +631,13 @@ def render_body(events, city_of, is_free_fn, query, title, subtitle, city_labels
             f'<div class="ch-carousel" id="ch-carousel">{feat_html}</div>'
         )
 
+    feat_stat = f'<span><strong>{feat_count}</strong> {prof["feat_label"]}</span>' if feat_count else ""
     hero = (
         '<section class="ch-hero"><div class="ch-hero-inner">'
         '<div class="ch-hero-top">'
-        '<h1>Comedy Shows</h1>'
-        f'<div class="ch-stats"><span><strong>{len(rows):,}</strong> shows</span><span><strong>{unique_venues}</strong> venues</span>'
-        f'{f"<span><strong>{feat_count}</strong> featured headliners</span>" if feat_count else ""}</div>'
+        f'<h1>{prof["h1"]}</h1>'
+        f'<div class="ch-stats"><span><strong>{len(rows):,}</strong> {prof["unit"]}</span><span><strong>{unique_venues}</strong> venues</span>'
+        f'{feat_stat}</div>'
         '</div>'
         f'{carousel_block}'
         '</div></section>'
@@ -547,10 +657,15 @@ def render_body(events, city_of, is_free_fn, query, title, subtitle, city_labels
         for b in BOROUGH_ORDER if b in borough_counts
     )
 
+    style_chks = "".join(
+        f'<label class="ch-chk"><input type="checkbox" class="ch-style-chk" value="{k}" checked>'
+        f'<span>{escape(lbl)}{f" ({style_counts[k]:,})" if kind != "comedy" else ""}</span></label>'
+        for k, lbl, _e in styles if style_counts.get(k)
+    )
     sidebar = (
-        '<aside class="ch-sidebar" id="ch-sidebar" aria-label="Filter comedy shows">'
+        f'<aside class="ch-sidebar" id="ch-sidebar" aria-label="Filter {prof["noun"]}">'
         '<div class="ch-fg"><p class="ch-fg-title">Search</p>'
-        '<input type="search" id="ch-search" class="ch-input" placeholder="Comics, shows, clubs…" autocomplete="off"></div>'
+        f'<input type="search" id="ch-search" class="ch-input" placeholder="{prof["search_ph"]}" autocomplete="off"></div>'
         '<div class="ch-fg"><p class="ch-fg-title">When</p>'
         '<select id="ch-date" class="ch-select">'
         '<option value="all">All Upcoming Dates</option>'
@@ -566,26 +681,23 @@ def render_body(events, city_of, is_free_fn, query, title, subtitle, city_labels
         '<option value="late">Late (8 PM+)</option>'
         '</select></div>'
         f'<div class="ch-fg"><p class="ch-fg-title">Borough</p>{boro_chks}</div>'
-        '<div class="ch-fg"><p class="ch-fg-title">Club / Venue</p>'
+        f'<div class="ch-fg"><p class="ch-fg-title">{prof["venue_title"]}</p>'
         f'<select id="ch-venue" class="ch-select"><option value="all">All Venues ({unique_venues})</option>{"".join(optgroups)}</select></div>'
-        '<div class="ch-fg"><p class="ch-fg-title">Style</p>'
-        '<label class="ch-chk"><input type="checkbox" class="ch-style-chk" value="standup" checked><span>Stand-Up</span></label>'
-        '<label class="ch-chk"><input type="checkbox" class="ch-style-chk" value="improv" checked><span>Improv &amp; Sketch</span></label>'
-        '<label class="ch-chk"><input type="checkbox" class="ch-style-chk" value="openmic" checked><span>Open Mic</span></label>'
-        '</div>'
+        f'<div class="ch-fg"><p class="ch-fg-title">{prof["style_title"]}</p>{style_chks}</div>'
         '<div class="ch-fg"><p class="ch-fg-title">Options</p>'
-        '<label class="ch-chk"><input type="checkbox" id="ch-free"><span>Free shows only</span></label>'
-        '<label class="ch-chk"><input type="checkbox" id="ch-avail" checked><span>Hide sold-out shows</span></label>'
+        f'<label class="ch-chk"><input type="checkbox" id="ch-free"><span>{prof["free_lbl"]}</span></label>'
+        f'<label class="ch-chk"><input type="checkbox" id="ch-avail" checked><span>{prof["soldout_lbl"]}</span></label>'
         '</div>'
         '<button type="button" class="ch-reset" id="ch-reset">↺ Reset filters</button>'
-        '<div class="ch-fg"><p class="ch-fg-title">Club Map</p>'
-        '<div class="ch-map-wrap"><div id="ch-map" aria-label="Comedy clubs map"></div></div></div>'
+        f'<div class="ch-fg"><p class="ch-fg-title">{prof["map_title"]}</p>'
+        f'<div class="ch-map-wrap"><div id="ch-map" aria-label="{prof["map_title"]}"></div></div></div>'
         '</aside>'
     )
 
-    payload = compact_payload(rows, today)
+    payload = compact_payload(rows, today, styles)
     data_json = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
     first_html, first_count, total_default = initial_list_html(payload)
+    noun = prof["noun"]
     if files_out is not None:
         files_out[DATA_FILE] = data_json
         version = hashlib.sha1(data_json.encode("utf-8")).hexdigest()[:10]
@@ -594,13 +706,13 @@ def render_body(events, city_of, is_free_fn, query, title, subtitle, city_labels
         data_attr = ""
         inline = data_json.replace("</", "<\\/")
         data_tag = f'<script id="ch-data" type="application/json">{inline}</script>'
-    count_text = (f"Showing {first_count} of {total_default:,} upcoming comedy shows" if total_default
-                  else "0 matching shows")
+    count_text = (f"Showing {first_count} of {total_default:,} upcoming {noun}" if total_default
+                  else f"0 matching {noun}")
     radius_opts = "".join(f'<option value="{v}"{" selected" if v == "1" else ""}>{lbl}</option>' for v, lbl in NEAR_RADII)
 
     filters = (
         '<div class="ch-mob-bar">'
-        '<button type="button" class="ch-mob-btn" id="ch-mob-toggle"><span>⚙️ Filter Comedy Shows</span><span id="ch-mob-status">All</span></button>'
+        f'<button type="button" class="ch-mob-btn" id="ch-mob-toggle"><span>⚙️ {prof["mob"]}</span><span id="ch-mob-status">All</span></button>'
         '</div>'
     )
 
@@ -614,11 +726,11 @@ def render_body(events, city_of, is_free_fn, query, title, subtitle, city_labels
         f'<select id="ch-radius" class="ch-select ch-radius" aria-label="Distance" hidden>{radius_opts}</select>'
         '</div></div>'
         '<p class="ch-near-note" id="ch-near-note" role="status"></p>'
-        f'<div id="ch-list" data-today="{today.isoformat()}"{data_attr}>{first_html}</div>'
+        f'<div id="ch-list" data-today="{today.isoformat()}" data-noun="{noun}" data-place="{prof["place"]}"{data_attr}>{first_html}</div>'
         f'<div class="ch-more-wrap" id="ch-more-wrap"{"" if total_default > first_count else " hidden"}>'
-        '<button type="button" class="ch-more-btn" id="ch-more">Load More Shows</button>'
+        f'<button type="button" class="ch-more-btn" id="ch-more">{prof["more"]}</button>'
         '</div>'
-        '<p class="ch-disclaimer">*Lineups and showtimes are subject to change. Click through to confirm with the club.</p>'
+        f'<p class="ch-disclaimer">{prof["disclaimer"]}</p>'
         '</div>'
         '</div>'
         f'{data_tag}'
@@ -634,11 +746,12 @@ def _trim(text, limit=DESC_MAX):
     return (cut or text[:limit]) + "…"
 
 
-def compact_payload(rows, today):
+def compact_payload(rows, today, styles=_COMEDY_STYLES):
     """The page's data, small: each venue once (name, area, venue page, pin) and short keys per show.
     Only what the cards, filters and map use; flags are present only when true."""
     venues, vidx = [], {}
     shows = []
+    style_idx = {k: i for i, (k, _l, _e) in enumerate(styles)}
     for r in rows:
         name = r["venue"]
         if name not in vidx:
@@ -649,7 +762,7 @@ def compact_payload(rows, today):
             v["la"], v["lo"] = r["lat"], r["lng"]
         s = {"t": r["title"], "u": r["url"], "v": vidx[name], "d": r["date"], "tm": r["time_lbl"], "h": r["hour"],
              "b": BOROUGH_ORDER.index(r["borough"]) if r["borough"] in BOROUGH_ORDER else len(BOROUGH_ORDER) - 1,
-             "s": STYLE_CODE.get(r["style"], "s"), "c": r["cta"]}
+             "s": style_idx.get(r["style"], len(styles) - 1), "c": r["cta"]}
         if r["area"] != v["a"]:
             s["a"] = r["area"]
         if r["image"]:
@@ -667,25 +780,23 @@ def compact_payload(rows, today):
         if not v["p"]:
             del v["p"]
     return {"today": today.isoformat(), "boroOrder": list(BOROUGH_ORDER), "boroDisplay": BOROUGH_DISPLAY,
-            "venues": venues, "shows": shows}
+            "styles": [[k, lbl, emo] for k, lbl, emo in styles], "venues": venues, "shows": shows}
 
 
 def _h(s):
     return escape(str(s or ""), quote=True)
 
 
-def card_html(s, v):
+def card_html(s, v, styles=_COMEDY_STYLES):
     """One show card. Mirrors cardHtml() in COMEDY_JS: the first page is built here, the rest in the browser."""
-    style = s.get("s", "s")
-    style_label = {"i": "Improv", "o": "Open Mic"}.get(style, "Stand-Up")
-    ph = {"i": "🎭", "o": "🎙️"}.get(style, "🎤")
+    _k, style_label, ph = styles[s.get("s", 0)]
     url, title = s.get("u") or "", s.get("t") or ""
     tags = ""
     if s.get("pk"):
         tags += '<span class="ch-tag pick">✨ Editor\'s Pick</span>'
     if s.get("f"):
         tags += '<span class="ch-tag free">Free</span>'
-    tags += f'<span class="ch-tag">{style_label}</span>'
+    tags += f'<span class="ch-tag">{_h(style_label)}</span>'
     cta = ('<span class="ch-cta soldout">Sold Out</span>' if s.get("so")
            else f'<a class="ch-cta" href="{_h(url or "#")}" target="_blank" rel="noopener">{_h(s.get("c"))}</a>')
     title_html = f'<a href="{_h(url)}" target="_blank" rel="noopener">{_h(title)}</a>' if url else _h(title)
@@ -718,7 +829,7 @@ def initial_list_html(payload, limit=INITIAL_PAGE_SIZE):
     default = [s for s in payload["shows"] if s["d"] >= today and not s.get("so")]
     page = default[:limit]
     if not page:
-        return ('<div class="ch-empty">No comedy shows match these filters. Try resetting filters or widening the date.</div>',
+        return ('<div class="ch-empty">Nothing matches these filters. Try resetting filters or widening the date.</div>',
                 0, 0)
     order = payload["boroOrder"]
     out, by_date = [], {}
@@ -731,7 +842,8 @@ def initial_list_html(payload, limit=INITIAL_PAGE_SIZE):
             if not items:
                 continue
             out.append(f'<h3 class="ch-boro-hdr">{_h(payload["boroDisplay"].get(order[b], order[b]))}</h3>')
-            out.append('<div class="ch-cards">' + "".join(card_html(s, payload["venues"][s["v"]]) for s in items) + "</div>")
+            out.append('<div class="ch-cards">' + "".join(card_html(s, payload["venues"][s["v"]], payload["styles"])
+                                                          for s in items) + "</div>")
     return "".join(out), len(page), len(default)
 
 
@@ -743,7 +855,9 @@ COMEDY_JS = """<script>
   var PAGE = __PAGE__;
   var shownLimit = PAGE;
   var SHOWS = null, VENUES = [], BORO_ORDER = [], BORO_DISPLAY = {};
-  var STYLE_NAME = { s: 'standup', i: 'improv', o: 'openmic' };
+  var STYLES = [];               // [key, label, emoji] per style index
+  var NOUN = listEl.getAttribute('data-noun') || 'shows';
+  var PLACE = listEl.getAttribute('data-place') || 'venue';
   var pending = false;          // a filter changed before the data arrived
   var near = null;              // { lat, lng, label } while "Near me" / "near here" is on; never stored or sent
   var distByVenue = null;
@@ -840,7 +954,7 @@ COMEDY_JS = """<script>
       var icon = L.divIcon({ className: 'ch-pin', html: String(n), iconSize: [sz, sz], iconAnchor: [sz/2, sz/2] });
       L.marker([v.la, v.lo], { icon: icon })
         .bindPopup('<strong>' + esc(v.n) + '</strong><br>' + esc(v.a) + ' · ' + n + (n === 1 ? ' show' : ' shows') +
-          '<div class="ch-pop-links"><a href="#" data-filter-venue="' + esc(v.n) + '">Shows at this club →</a><br>' +
+          '<div class="ch-pop-links"><a href="#" data-filter-venue="' + esc(v.n) + '">Shows at this ' + PLACE + ' →</a><br>' +
           '<a href="#" data-near-venue="' + k + '">Shows near here →</a></div>')
         .addTo(layer);
     });
@@ -917,8 +1031,8 @@ COMEDY_JS = """<script>
   // Mirrors card_html() in comedy_hub.py, which builds the first page into the HTML.
   function cardHtml(s) {
     var v = VENUES[s.v] || { n: '' };
-    var style = s.s || 's';
-    var styleLabel = style === 'i' ? 'Improv' : (style === 'o' ? 'Open Mic' : 'Stand-Up');
+    var st = STYLES[s.s || 0] || ['', '', '🎵'];
+    var styleLabel = esc(st[1]);
     var tags = '';
     if (s.pk) tags += '<span class="ch-tag pick">✨ Editor\\'s Pick</span>';
     if (s.f) tags += '<span class="ch-tag free">Free</span>';
@@ -929,7 +1043,7 @@ COMEDY_JS = """<script>
     var titleHtml = s.u
       ? '<a href="' + esc(s.u) + '" target="_blank" rel="noopener">' + esc(s.t) + '</a>'
       : esc(s.t);
-    var ph = style === 'i' ? '🎭' : (style === 'o' ? '🎙️' : '🎤');
+    var ph = st[2];
     var phErr = ' onerror="this.parentNode.classList.add(\\'ch-thumb-ph\\');this.remove()"';
     var thumbHtml = s.i ? (s.u
       ? '<a class="ch-thumb" data-ph="' + ph + '" href="' + esc(s.u) + '" target="_blank" rel="noopener"><img src="' + esc(s.i) + '" alt="" loading="lazy"' + phErr + '></a>'
@@ -969,7 +1083,7 @@ COMEDY_JS = """<script>
       if (availOnly && s.so) return false;
       if (freeOnly && !s.f) return false;
       if (!activeBoros.has(BORO_ORDER[s.b])) return false;
-      if (!activeStyles.has(STYLE_NAME[s.s] || 'standup')) return false;
+      if (!activeStyles.has((STYLES[s.s || 0] || [])[0])) return false;
       if (vf !== 'all' && v.n !== vf) return false;
       if (df === 'today' && s.d !== today) return false;
       if (df === 'tomorrow' && s.d !== tomorrow) return false;
@@ -986,13 +1100,13 @@ COMEDY_JS = """<script>
     var slice = filtered.slice(0, shownLimit);
     var where = near ? ' within ' + radiusSel.options[radiusSel.selectedIndex].text + (near.you ? ' of you' : ' of ' + near.label) : '';
     countEl.textContent = filtered.length
-      ? 'Showing ' + slice.length + ' of ' + filtered.length.toLocaleString() + ' upcoming comedy shows' + where
-      : '0 matching shows' + where;
+      ? 'Showing ' + slice.length + ' of ' + filtered.length.toLocaleString() + ' upcoming ' + NOUN + where
+      : '0 matching ' + NOUN + where;
 
     if (!slice.length) {
       listEl.innerHTML = '<div class="ch-empty">' + (near
-        ? 'No comedy shows this close with these filters. Try a wider distance.'
-        : 'No comedy shows match these filters. Try resetting filters or widening the date.') + '</div>';
+        ? 'Nothing this close with these filters. Try a wider distance.'
+        : 'Nothing matches these filters. Try resetting filters or widening the date.') + '</div>';
     } else {
       // Group by Date -> Borough
       var byDate = {}, dateOrder = [];
@@ -1041,7 +1155,7 @@ COMEDY_JS = """<script>
       styleChks.every(function (c) { return c.checked; });
   }
   function ready(payload) {
-    SHOWS = payload.shows || []; VENUES = payload.venues || [];
+    SHOWS = payload.shows || []; VENUES = payload.venues || []; STYLES = payload.styles || [];
     BORO_ORDER = payload.boroOrder || []; BORO_DISPLAY = payload.boroDisplay || {};
     if (pending || today !== buildToday || !isDefault()) render();  // browsers can restore form state on Back
     else updateMap(SHOWS.filter(function (s) { return s.d >= today && !s.so; }));

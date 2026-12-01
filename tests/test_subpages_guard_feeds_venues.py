@@ -152,8 +152,8 @@ class VenueLinksEverywhere(unittest.TestCase):
         venue_pages.venue_index(dated)  # what write_seo_files / render_page do first
         e = next(e for _d, evs in dated for e in evs if e["name"] == "Show A")
         self.assertEqual(venue_pages.venue_href(e), "../venues/bowery-ballroom/")
-        import edm_hub, kids_hub, markets_hub, comedy_hub
-        for mod in (kids_hub, edm_hub, markets_hub):
+        import kids_hub, markets_hub, comedy_hub
+        for mod in (kids_hub, markets_hub):
             src = open(mod.__file__).read()
             self.assertIn('href="../venues/{e["_venue_slug"]}/"', src, mod.__name__)
         self.assertIn('"vpage"', open(comedy_hub.__file__).read())
@@ -161,27 +161,22 @@ class VenueLinksEverywhere(unittest.TestCase):
 
 class LayoutAndScripts(unittest.TestCase):
     def test_cards_are_single_column_rows(self):
-        import edm_hub, film_hub, kids_hub
-        for name, css in (("hubs", seo._HUB_CSS), ("kids", kids_hub._KIDS_CSS), ("edm", edm_hub._EDM_CSS),
+        import film_hub, kids_hub
+        for name, css in (("hubs", seo._HUB_CSS), ("kids", kids_hub._KIDS_CSS),
                           ("film", film_hub.FILM_CSS), ("venues", venue_pages._VENUE_CSS)):
             self.assertNotIn("repeat(2", css, name)
         self.assertNotIn("auto-fill, minmax(320px", film_hub.FILM_CSS)
         self.assertIn("grid-template-columns:78px minmax(0,1fr)", seo._HUB_CSS)
 
-    def test_edm_is_plain_text_rows(self):
-        import edm_hub
-        self.assertEqual(edm_hub._EDM_FONTS, "")
-        for font in ("Orbitron", "Syne", "Space Grotesk", "fonts.googleapis"):
-            self.assertNotIn(font, open(edm_hub.__file__).read(), font)
-        self.assertIn("grid-template-columns: 78px minmax(0, 1fr)", edm_hub._EDM_CSS)
+    def test_edm_uses_the_shared_listing_layout(self):
+        """/edm/ is drawn by comedy_hub (profile "edm"): single-column cards, descriptions trimmed."""
         html = seo.render_hub_page("edm", _dated({"Club Feed": [
             ("Hard Techno All Night", _day_at(1, 23), {"category": "clubbing", "venue": "Nowadays", "description": "Long blurb"})]}), SITE)
-        card = html[html.index('<article class="hub-card edm-card'):]
+        card = html[html.index('<article class="ch-card">'):]
         card = card[:card.index("</article>")]
-        self.assertIn('class="edm-row-when"', card)
         self.assertIn("Hard Techno All Night", card)
-        self.assertNotIn("Long blurb", card)
-        self.assertNotIn("edm-ticket-btn", card)
+        self.assertIn('<span class="ch-tag">Techno</span>', card)
+        self.assertNotIn("Orbitron", html)
 
     def test_maps_use_keyless_tiles(self):
         import comedy_hub, tech_hub

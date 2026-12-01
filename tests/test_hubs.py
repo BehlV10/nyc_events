@@ -150,22 +150,23 @@ class DjHub(unittest.TestCase):
             ("Comedy Open Mic", when, {"category": "comedy", "venue": "Elsewhere", "address": "599 Johnson Ave, Brooklyn, NY 11237"}),
         ]}))
 
-    def test_uses_the_neon_design_with_filters(self):
-        self.assertIn('<body class="edm-hub">', self.html)
-        self.assertIn('class="edm-filters"', self.html)
-        self.assertIn('class="edm-venue-link" href="../venues/nowadays/"', self.html)  # pinned clubs link their venue page
+    def test_uses_the_shared_listing_layout_with_filters(self):
+        self.assertIn('<body class="comedy-hub ch-edm">', self.html)  # same layout as /comedy/ and /music/
+        self.assertIn('id="ch-sidebar"', self.html)
+        self.assertIn('id="ch-near"', self.html)
+        self.assertIn('href="../venues/nowadays/">Venue info', self.html)  # pinned clubs link their venue page
         self.assertNotIn("BOSTON", self.html.upper().replace("BOSTON_EVENTS", ""))
 
     def test_vibes_include_nyc_club_styles(self):
-        self.assertIn('data-genre="techno" data-area="queens"', self.html)
-        self.assertIn('data-genre="latin" data-area="brooklyn"', self.html)
+        self.assertIn('class="ch-style-chk" value="techno"', self.html)
+        self.assertIn('class="ch-style-chk" value="latin"', self.html)
 
     def test_comedy_stays_out(self):
         self.assertNotIn("Comedy Open Mic", self.html)
 
     def test_area_chips_only_for_boroughs_with_events(self):
-        self.assertIn('data-group="area" data-val="queens"', self.html)
-        self.assertNotIn('data-group="area" data-val="bronx"', self.html)
+        self.assertIn('class="ch-boro-chk" value="queens"', self.html)
+        self.assertNotIn('class="ch-boro-chk" value="bronx"', self.html)
 
     def test_what_counts(self):
         self.assertTrue(edm_hub.is_edm_event({"name": "Some Party", "category": "clubbing"}))
@@ -199,12 +200,12 @@ class GuidePages(unittest.TestCase):
     def _dated_boroughs(self):
         when = _day_at(2, 19)
         return _dated({"Feed": [
-            ("Brooklyn Show", when, {"category": "music", "venue": "Elsewhere", "address": "599 Johnson Ave, Brooklyn, NY 11237"}),
-            ("Queens Show", when, {"category": "music", "venue": "Knockdown Center", "address": "52-19 Flushing Ave, Queens, NY 11378"}),
+            ("Brooklyn Show", when, {"category": "music", "venue": "Elsewhere", "address": "599 Johnson Ave, Brooklyn, NY 11237", "price": "Free"}),
+            ("Queens Show", when, {"category": "music", "venue": "Knockdown Center", "address": "52-19 Flushing Ave, Queens, NY 11378", "price": "Free"}),
         ]})
 
     def test_citywide_guides_get_borough_buttons_for_what_they_list(self):
-        html = seo.render_hub_page("music", self._dated_boroughs())
+        html = seo.render_hub_page("free", self._dated_boroughs())  # music has its own layout now
         self.assertIn('class="hub-city-chip" data-city="brooklyn"', html)
         self.assertIn('class="hub-city-chip" data-city="queens"', html)
         self.assertNotIn('class="hub-city-chip" data-city="bronx"', html)

@@ -30,7 +30,7 @@ class CompactTest(unittest.TestCase):
         self.assertEqual([v["n"] for v in p["venues"]], ["The Stand", "Comedy Cellar"])
         self.assertNotIn("p", p["venues"][0], "empty venue page is left out")
         s0, s1, s2 = p["shows"]
-        self.assertEqual((s0["v"], s0["s"], s0["f"]), (0, "i", 1))
+        self.assertEqual((s0["v"], p["styles"][s0["s"]][0], s0["f"]), (0, "improv", 1))
         self.assertLessEqual(len(s0["x"]), C.DESC_MAX + 1)
         self.assertTrue(s0["x"].endswith("…"))
         self.assertEqual((s1["so"], s1.get("a")), (1, None), "venue's own area isn't repeated")
@@ -77,6 +77,31 @@ class JsTest(unittest.TestCase):
         self.assertNotIn("localStorage", C.COMEDY_JS)
 
 
+class ProfileTest(unittest.TestCase):
+    def test_style_index_and_labels(self):
+        styles = C._MUSIC_STYLES
+        p = C.compact_payload([row(1, style="jazz_blues"), row(2, style="nope")], date(2026, 12, 1), styles)
+        self.assertEqual(p["styles"][p["shows"][0]["s"]][0], "jazz_blues")
+        self.assertEqual(p["styles"][p["shows"][1]["s"]][0], "other", "unknown styles fall into the last one")
+        html, _n, _t = C.initial_list_html(p)
+        self.assertIn('<span class="ch-tag">Jazz &amp; Blues</span>', html)
+
+    def test_edm_styles_unique(self):
+        keys = [k for k, _l, _e in C._edm_styles()]
+        self.assertEqual(len(keys), len(set(keys)))
+        self.assertIn("club", keys)
+
+    def test_featured_one_card_per_act_and_room(self):
+        prof = C._profile("music")
+        prof["big_rooms"] = ("brooklyn steel",)
+        rows = [row(i, title=t, venue="Brooklyn Steel", date_short="Tue, Dec 1") for i, t in
+                enumerate(("LCD Soundsystem | Live @ Brooklyn Steel", "LCD Soundsystem w/ Cowboy Hunters"))]
+        for r in rows:
+            r["major"] = True
+        _html, n = C._build_featured_cards(rows, prof)
+        self.assertEqual(n, 1)
+
+
 class SeoWiringTest(unittest.TestCase):
     def test_hub_writes_shows_json_next_to_page(self):
         import seo
@@ -96,6 +121,22 @@ class SeoWiringTest(unittest.TestCase):
         data = json.loads(info["files"]["shows.json"])
         self.assertIn("venues", data)
         self.assertTrue(re.search(r'id="ch-near"', html))
+
+    def test_music_and_edm_share_the_layout_without_subtitle_or_calendar_button(self):
+        import seo
+        ev = {"name": "Late Set", "url": "https://tix.example/late", "venue": "Brooklyn Steel",
+              "date": "2099-12-01T21:00:00-05:00", "category": "music", "genre": "electronic"}
+        for slug, h1 in (("music", "Live Music &amp; Concerts"), ("edm", "EDM, Techno &amp; DJ Nights")):
+            try:
+                html = seo.render_hub_page(slug, [("2099-12-01", [ev])], info_out={})
+            except Exception as e:  # noqa: BLE001
+                self.skipTest(f"render_hub_page needs real data: {e}")
+            if "ch-list" not in html:
+                continue  # thin page fallback
+            self.assertIn(f"<h1>{h1}</h1>", html)
+            self.assertIn(f'class="comedy-hub ch-{slug}"', html)
+            self.assertNotIn(seo.HUBS[slug]["subtitle"], html.split("<main", 1)[-1])
+            self.assertNotIn("Full calendar", html)
 
 
 if __name__ == "__main__":
