@@ -255,3 +255,34 @@ class OneTimePerCard(unittest.TestCase):
         self.assertTrue(cards)
         for mins, h, m, ap in cards:
             self.assertEqual(int(mins), (int(h) % 12 + (12 if ap == "PM" else 0)) * 60 + int(m))
+
+
+class GenrePriorityOnMerge(unittest.TestCase):
+    """Performer/ticketing genres (Ticketmaster, SeatGeek) beat DoNYC's aggregator tags during dedup."""
+
+    def test_seatgeek_genre_overrides_donyc(self):
+        t = _day_at(2, 20, 0)
+        out = _merge([
+            _ev("Lucy Dacus All Request Set", "DoNYC Citywide", "Webster Hall", t,
+                url="https://axs.com/?c=axs&e=21269401647829563", genre="electronic"),
+            _ev("Lucy Dacus", "SeatGeek NYC", "Webster Hall (New York, NY)", t,
+                url="https://seatgeek.com/lucy-dacus-tickets/18658863", genre="rock_indie"),
+            _ev("Lucy Dacus All Request Set with Infinity Song", "The Bowery Presents", "Webster Hall", t,
+                url="https://www.axs.com/events/1612163/lucy-dacus-all-request-set-tickets"),
+        ])
+        self.assertEqual(len(out), 1)
+        self.assertEqual(out[0]["genre"], "rock_indie")
+        self.assertIn("axs.com", out[0]["url"])
+
+    def test_ticketmaster_genre_overrides_seatgeek_and_donyc(self):
+        t = _day_at(3, 20, 0)
+        out = _merge([
+            _ev("Artist Live", "DoNYC Citywide", "Webster Hall", t,
+                url="https://donyc.com/events/2026/12/3/artist", genre="electronic"),
+            _ev("Artist Live", "SeatGeek NYC", "Webster Hall (New York, NY)", t,
+                url="https://seatgeek.com/artist-tickets/1", genre="pop"),
+            _ev("Artist Live", "Ticketmaster NYC", "Webster Hall", t,
+                url="https://www.ticketmaster.com/event/123", genre="folk_trad"),
+        ])
+        self.assertEqual(len(out), 1)
+        self.assertEqual(out[0]["genre"], "folk_trad")

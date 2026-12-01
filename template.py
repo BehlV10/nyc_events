@@ -1701,6 +1701,19 @@ def _price_rank(ev):
     return 0 if _GUIDE_LINK_RE.search(ev.get("url") or "") else 1
 
 
+def _genre_rank(ev):
+    """Genre authority during dedup: Ticketmaster (3) > SeatGeek performer genres (2) > direct sources (1) > DoNYC aggregator (0)."""
+    src = (ev.get("_source_venue") or "").lower()
+    url = (ev.get("url") or "").lower()
+    if "ticketmaster" in src or "ticketmaster.com" in url:
+        return 3
+    if "seatgeek" in src or "seatgeek.com" in url:
+        return 2
+    if "donyc" in src or "donyc.com" in url or ev.get("_donyc_path"):
+        return 0
+    return 1
+
+
 def _prefer_primary_link(e):
     """Make the event's best real source the card's main link when the card points at a listing
     guide or resale page (_GUIDE_LINK_RE): the venue's own page first, then Ticketmaster / TicketWeb,
@@ -1807,6 +1820,12 @@ def _fold_guide_copies(cards):
                 alts.append(a)
         if not c.get("price") and g.get("price"):
             c["price"] = g["price"]
+        if g.get("genre"):
+            g_rank = g.get("_genre_rank", _genre_rank(g))
+            c_rank = c.get("_genre_rank", _genre_rank(c) if c.get("genre") else -1)
+            if not c.get("genre") or g_rank > c_rank:
+                c["genre"] = g["genre"]
+                c["_genre_rank"] = g_rank
         drop.add(id(g))
     return [e for e in cards if id(e) not in drop]
 
@@ -2526,8 +2545,9 @@ def _merge_duplicates(events, word_freq=None):
                 if not any(a.get("url") == cand_t_url for a in match["_alt_sources"]):
                     match["_alt_sources"].append({"venue": t_label, "source": raw_src, "url": cand_t_url, "price": e.get("price")})
 
-            # Whose price the card shows: noted before the main link can change hands below
+            # Whose price/genre the card shows: noted before the main link can change hands below
             match.setdefault("_price_rank", _price_rank(match))
+            match.setdefault("_genre_rank", _genre_rank(match) if match.get("genre") else -1)
             # Upgrade primary source if newly arrived event has higher source specificity or URL priority
             cur_prio = _source_score(match)
             new_prio = _source_score(e)
@@ -2632,8 +2652,11 @@ def _merge_duplicates(events, word_freq=None):
 
             if not match.get("image") and e.get("image"):
                 match["image"] = e["image"]
-            if not match.get("genre") and e.get("genre"):
-                match["genre"] = e["genre"]
+            if e.get("genre"):
+                g_rank = _genre_rank(e)
+                if not match.get("genre") or g_rank > match["_genre_rank"]:
+                    match["genre"] = e["genre"]
+                    match["_genre_rank"] = g_rank
         else:
             if curl:
                 seen_url.setdefault(curl, []).append(e)
@@ -2661,6 +2684,7 @@ def _merge_duplicates(events, word_freq=None):
     for ev in out:
         _prefer_primary_link(ev)
         ev.pop("_price_rank", None)
+        ev.pop("_genre_rank", None)
     # One start time per card: "date" (labels, calendar links, .ics, schedule keys, guide pages)
     # always follows _time (sort order, data-epoch), whichever listing's time won above.
     for e in out:
