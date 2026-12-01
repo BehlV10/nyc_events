@@ -81,6 +81,58 @@ def _edm_style(e):
     return edm_hub._vibe(e)[0]
 
 
+def _markets_styles():
+    import markets_hub
+    out = []
+    for k, lbl in [(k, lbl) for k, lbl, _rx in markets_hub._MARKET_TYPES] + [markets_hub._FESTIVAL_TYPE, markets_hub._MARKET_OTHER]:
+        parts = lbl.split(" ", 1)
+        out.append((k, parts[1] if len(parts) > 1 else lbl, parts[0] if len(parts) > 1 else "🛍️"))
+    return tuple(out)
+
+
+def _markets_style(e):
+    import markets_hub
+    return markets_hub.market_type(e)
+
+
+def _kids_styles():
+    import kids_hub
+    return tuple((k, lbl, emo) for k, lbl, emo, _pat in kids_hub._KID_KINDS) + (kids_hub._KID_OTHER,)
+
+
+def _kids_style(e):
+    import kids_hub
+    return kids_hub._kid_tags(e)[1]
+
+
+_THEATER_STYLES = (
+    ("broadway", "Broadway & Musicals", "🎭"),
+    ("dance", "Dance & Ballet", "🩰"),
+    ("opera", "Opera & Classical", "🎼"),
+    ("cabaret", "Cabaret & Drag", "✨"),
+    ("plays", "Plays & Off-Broadway", "🎬"),
+    ("other", "Other Stage", "🎟️"),
+)
+_TH_DANCE_RE = re.compile(r"\b(ballet|nutcracker|dance|choreograph|alvin ailey|nycb|abt|flamenco|tango)\b", re.I)
+_TH_OPERA_RE = re.compile(r"\b(opera|metropolitan opera|symphony|philharmonic|oratorio|operetta|chamber)\b", re.I)
+_TH_CABARET_RE = re.compile(r"\b(cabaret|drag|burlesque|variety|circus|magic|illusion|puppet)\b", re.I)
+_TH_MUSICAL_RE = re.compile(r"\b(musical|broadway|rockettes|spectacular|wicked|hamilton|lion king|aladdin|chicago|moulin rouge|book of mormon|hadestown|mj\b|gatsby|outsiders|little shop)\b", re.I)
+
+
+def _theater_style(e):
+    blob = f'{e.get("name") or ""} {e.get("venue") or ""} {e.get("description") or ""}'
+    cat = (e.get("category") or "").lower()
+    if cat == "dance" or _TH_DANCE_RE.search(blob):
+        return "dance"
+    if _TH_OPERA_RE.search(blob):
+        return "opera"
+    if _TH_CABARET_RE.search(blob):
+        return "cabaret"
+    if _TH_MUSICAL_RE.search(blob):
+        return "broadway"
+    return "plays"
+
+
 # What differs between the pages that share this layout. Everything else (sidebar filters, map,
 # Near me, first page in the HTML, the rest from DATA_FILE) is the same.
 PROFILES = {
@@ -114,7 +166,50 @@ PROFILES = {
         "disclaimer": "*Lineups and set times change. Click through to confirm with the venue.",
         "free_lbl": "Free / no cover only", "soldout_lbl": "Hide sold-out nights",
     },
+    "markets": {
+        "h1": "Markets, Fairs &amp; Festivals", "noun": "markets &amp; festivals", "unit": "events", "place": "market",
+        "styles": None, "style_title": "Market Type",
+        "eyebrow": "Featured Markets &amp; Fairs", "feat_label": "featured markets",
+        "big_rooms": None, "big_tag": "Market", "feat_price": None, "feat_skip_style": None,
+        "search_ph": "Markets, fleas, craft fairs…", "venue_title": "Location / Market", "map_title": "Market Map",
+        "mob": "Filter Markets", "fallback_venue": "NYC Market", "more": "Load More Markets",
+        "disclaimer": "*Hours and vendor lineups can change with weather. Click through to confirm.",
+        "free_lbl": "Free entry only", "soldout_lbl": "Hide sold-out events",
+    },
+    "kids": {
+        "h1": "Kids &amp; Family Events", "noun": "family events", "unit": "events", "place": "venue",
+        "styles": None, "style_title": "Activity",
+        "eyebrow": "Featured Family Events", "feat_label": "featured picks",
+        "big_rooms": None, "big_tag": "Featured", "feat_price": None, "feat_skip_style": None,
+        "search_ph": "Storytimes, museums, parks…", "venue_title": "Venue / Library", "map_title": "Family Map",
+        "mob": "Filter Family Events", "fallback_venue": "NYC Family Venue", "more": "Load More Events",
+        "disclaimer": "*Times and age ranges can change. Click through to confirm with the venue.",
+        "free_lbl": "Free events only", "soldout_lbl": "Hide sold-out events",
+    },
+    "theater": {
+        "h1": "Broadway, Off-Broadway &amp; Theater", "noun": "shows", "unit": "shows", "place": "theater",
+        "styles": _THEATER_STYLES, "style_title": "Type",
+        "eyebrow": "On Stage · Next Three Weeks", "feat_label": "featured shows",
+        "big_rooms": None, "big_tag": "Stage", "feat_price": None, "feat_skip_style": None,
+        "search_ph": "Shows, musicals, theaters…", "venue_title": "Theater / Venue", "map_title": "Theater Map",
+        "mob": "Filter Theater Shows", "fallback_venue": "NYC Theater", "more": "Load More Shows",
+        "disclaimer": "*Showtimes and casting are subject to change. Click through to confirm with the box office.",
+        "free_lbl": "Free shows only", "soldout_lbl": "Hide sold-out shows",
+    },
 }
+
+
+MAJOR_MARKETS = (
+    "bryant park", "union square", "columbus circle", "grand central", "empire stores",
+    "brooklyn flea", "smorgasburg", "queens night market", "grand bazaar", "queens county farm",
+    "chelsea flea", "hester street", "fad market", "renegade craft", "wallabout",
+)
+MAJOR_KIDS_VENUES = (
+    "children's museum of manhattan", "brooklyn children's museum", "staten island children's museum",
+    "american museum of natural history", "new york hall of science", "bronx zoo", "central park zoo",
+    "prospect park zoo", "new york botanical garden", "brooklyn botanic garden", "new victory theater",
+    "new york transit museum", "intrepid museum", "lincoln center", "bam ",
+)
 
 
 def _profile(kind):
@@ -123,9 +218,15 @@ def _profile(kind):
         prof["style_of"], prof["big_rooms"], prof["feat_skip_re"] = _classify_style, MAJOR_THEATERS, _GENERIC_SHOWCASE_RE
     elif kind == "music":
         prof["style_of"] = _music_style
-    else:
+    elif kind == "edm":
         import edm_hub
         prof["styles"], prof["style_of"], prof["big_rooms"] = _edm_styles(), _edm_style, edm_hub.BIG_ROOMS
+    elif kind == "markets":
+        prof["styles"], prof["style_of"], prof["big_rooms"] = _markets_styles(), _markets_style, MAJOR_MARKETS
+    elif kind == "kids":
+        prof["styles"], prof["style_of"], prof["big_rooms"] = _kids_styles(), _kids_style, MAJOR_KIDS_VENUES
+    elif kind == "theater":
+        prof["style_of"] = _theater_style
     return prof
 
 
@@ -171,14 +272,26 @@ html[data-theme="light"] body.comedy-hub {{
 }}
 body.comedy-hub main {{ max-width: none; padding: 0 0 56px; }}
 
-/* Same layout, own accent: Live Music (violet) and EDM (magenta) */
+/* Same layout, own accent per hub */
 body.comedy-hub.ch-music {{ --c-red: #6d4aff; --c-red-hover: #5835ee; --c-accent-rgb: 109,74,255; }}
 body.comedy-hub.ch-edm {{ --c-red: #c026d3; --c-red-hover: #a21caf; --c-accent-rgb: 192,38,211; }}
+body.comedy-hub.ch-markets {{ --c-red: #c2410c; --c-red-hover: #9a3412; --c-accent-rgb: 194,65,12; }}
+body.comedy-hub.ch-kids {{ --c-red: #0284c7; --c-red-hover: #0369a1; --c-accent-rgb: 2,132,199; }}
+body.comedy-hub.ch-theater {{ --c-red: #be123c; --c-red-hover: #9f1239; --c-accent-rgb: 190,18,60; }}
 .ch-music .ch-hero {{
   background: radial-gradient(ellipse 70% 90% at 50% 0%, rgba(109,74,255,0.32) 0%, rgba(236,72,153,0.10) 45%, #0c0a16 100%);
 }}
 .ch-edm .ch-hero {{
   background: radial-gradient(ellipse 70% 90% at 50% 0%, rgba(192,38,211,0.30) 0%, rgba(6,182,212,0.12) 45%, #080a14 100%);
+}}
+.ch-markets .ch-hero {{
+  background: radial-gradient(ellipse 70% 90% at 50% 0%, rgba(234,88,12,0.30) 0%, rgba(245,158,11,0.12) 45%, #120d0a 100%);
+}}
+.ch-kids .ch-hero {{
+  background: radial-gradient(ellipse 70% 90% at 50% 0%, rgba(2,132,199,0.32) 0%, rgba(56,189,248,0.12) 45%, #0a101a 100%);
+}}
+.ch-theater .ch-hero {{
+  background: radial-gradient(ellipse 70% 90% at 50% 0%, rgba(190,18,60,0.34) 0%, rgba(245,158,11,0.10) 45%, #14090d 100%);
 }}
 
 /* Brick-Wall Hero */
@@ -455,6 +568,8 @@ def _cta_label(price, is_free, soldout):
 
 
 def _is_major_theater(venue, rooms=MAJOR_THEATERS):
+    if not rooms:
+        return False
     low = (venue or "").lower()
     return any(k in low for k in rooms)
 

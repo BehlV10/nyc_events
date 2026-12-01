@@ -752,6 +752,7 @@ FEATURED_GUIDES = [
     ("💛", "Free", "#e3b23c", [("free/", "Free events this week")]),
     ("🎵", "Music & shows", "#a78bfa", [
         ("music/", "Live music & concerts"),
+        ("jazz/", "Live jazz & blues"),
         ("theater/", "Broadway, off-Broadway & theater"),
         ("comedy/", "Stand-up, improv & open mics"),
         ("film/", "Film: showtimes, 35mm & special screenings"),
@@ -762,9 +763,14 @@ FEATURED_GUIDES = [
         ("art/", "Exhibitions, openings & museum nights"),
         ("talks/", "Lectures, author talks & panels"),
     ]),
-    ("🍷", "Food, drink & trivia", "#d9467a", [
+    ("🍷", "Food, drink & games", "#d9467a", [
         ("food-drink/", "Tastings, pop-ups & food festivals"),
         ("trivia/", "Trivia nights"),
+        ("board-games/", "Board game nights & tabletop"),
+    ]),
+    ("🏃", "Outdoors & active", "#34d399", [
+        ("run-clubs/", "Run clubs & group runs"),
+        ("outdoors/", "Hikes, nature walks & kayaking"),
     ]),
     ("💻", "Tech & Startups", "#f07b2a", [("tech/", "AI meetups, founder events & hackathons")]),
     ("👪", "For parents", "#f27e9a", [
@@ -3263,6 +3269,8 @@ def render_page(results, split_deferred=False, context_out=None):
         desc_html = f'<div class="desc">{escape(desc)}</div>' if desc else ""
         is_guestlist = _is_event_guestlist(e)
         guestlist_badge = '<span class="badge-guestlist" title="Free club guestlist or RSVP entry">🎟️ Guestlist</span>' if is_guestlist else ""
+        is_meetup = "meetup.com" in (e.get("url") or "").lower()
+        meetup_badge = '<span class="badge-meetup" title="Meetup group event">Meetup</span>' if is_meetup else ""
         special = special_note(f'{e.get("name") or ""} {e.get("description") or ""}') if cat != "deals" else None
         if special:
             guestlist_badge += f'<span class="badge-special" title="Special: {escape(special)}">🏷 {escape(special)}</span>'
@@ -3297,7 +3305,7 @@ def render_page(results, split_deferred=False, context_out=None):
         li_class = ("event soldout" if avail else "event") + hl_class
         return _compact_li(f'''<li class="{li_class}" data-cat="{escape(cat)}" data-bucket="{escape(bucket)}"{genre_attr} data-venue="{escape(source)}"{pres_attr} data-city="{escape(city)}" data-subarea="{escape(sub_slug)}" data-recur="{recur_flag}"{flag_attrs}{epoch_attr}{time_attr}{geo_attrs}>
           <div class="when">{escape(format_when(e))}{_other_times_html(e)}{_more_dates_html(e)}</div>
-          <div class="what"><button type="button" class="star-btn" aria-label="Add to My Schedule">☆</button>{link}{price_tag}{hl_badge}{guestlist_badge}{recur_badge}
+          <div class="what"><button type="button" class="star-btn" aria-label="Add to My Schedule">☆</button>{link}{price_tag}{hl_badge}{guestlist_badge}{meetup_badge}{recur_badge}
             <div class="venue-tag">{cat_tag} · {venue_html}{extra_html}{cal_html}</div>
             {body_desc}
           </div>
@@ -4487,6 +4495,7 @@ def render_page(results, split_deferred=False, context_out=None):
   body.simple-view li.event .badge-guestlist,
   body.simple-view li.event .badge-special,
   body.simple-view li.event .badge-community,
+  body.simple-view li.event .badge-meetup,
   body.simple-view li.event .recur,
   body.simple-view li.event .cal-links,
   body.simple-view li.event .cat-pill,
@@ -5297,6 +5306,27 @@ def render_page(results, split_deferred=False, context_out=None):
     border: 1px solid rgba(93, 155, 255, 0.3);
     color: #5d9bff;
     vertical-align: middle;
+  }}
+
+  /* Meetup Source Badge */
+  .badge-meetup {{
+    display: inline-flex;
+    align-items: center;
+    margin-left: 6px;
+    padding: 1px 6px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    background: rgba(246, 64, 96, 0.14);
+    border: 1px solid rgba(246, 64, 96, 0.32);
+    color: #f65873;
+    vertical-align: middle;
+  }}
+  [data-theme="light"] .badge-meetup {{
+    background: rgba(225, 29, 72, 0.09);
+    border-color: rgba(225, 29, 72, 0.28);
+    color: #be123c;
   }}
 
   .footer-pwa-btn {{ background: none; border: none; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; padding: 0; }}

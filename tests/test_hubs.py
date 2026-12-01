@@ -63,15 +63,16 @@ class MarketClassification(unittest.TestCase):
 
 
 class MarketsHub(unittest.TestCase):
-    def test_daily_market_is_one_card_up_top_and_weekly_shows_on_each_day(self):
-        daily_rows = [("Union Square Holiday Market", _day_at(d, 11), {"category": "markets", "venue": "Union Square Park"}) for d in range(1, 10)]
+    def test_markets_hub_uses_shared_comedy_layout(self):
+        daily_rows = [("Union Square Holiday Market", _day_at(d, 11), {"category": "markets", "venue": "Union Square Park"}) for d in range(1, 5)]
         weekly_rows = [("Union Square Greenmarket", _day_at(d, 8), {"category": "food", "venue": "Union Square"}) for d in (2, 9)]
         dated = _dated({"GrowNYC": daily_rows + weekly_rows})
         html = seo.render_hub_page("markets-festivals", dated)
-        self.assertIn('<body class="markets-hub">', html)
-        self.assertIn('class="mk-daily"', html)
-        self.assertEqual(html.count(">Union Square Holiday Market<"), 1)
-        self.assertEqual(html.count(">Union Square Greenmarket<"), 2)
+        self.assertIn('<body class="comedy-hub ch-markets">', html)
+        self.assertIn('class="ch-sidebar"', html)
+        self.assertIn('id="ch-near"', html)
+        self.assertIn("Union Square Holiday Market", html)
+        self.assertIn("Union Square Greenmarket", html)
 
     def test_is_listed_with_the_other_hubs(self):
         self.assertIn("markets-festivals", seo.HUBS)
@@ -102,28 +103,37 @@ class KidsHub(unittest.TestCase):
             ("Puppet Show in Hoboken", when, dict(family, venue="Hoboken Library", address="500 Park Ave, Hoboken, NJ 07030")),
         ]}))
 
-    def test_uses_the_kids_design_with_filters(self):
-        self.assertIn('<body class="kids-hub">', self.html)
-        self.assertIn('class="kids-filters"', self.html)
-        self.assertIn('https://www.google.com/maps/search/?api=1&amp;query=', self.html)
-        self.assertIn('../summer-camps/', self.html)
+    def test_uses_the_shared_comedy_layout_with_filters(self):
+        self.assertIn('<body class="comedy-hub ch-kids">', self.html)
+        self.assertIn('class="ch-sidebar"', self.html)
+        self.assertIn('id="ch-near"', self.html)
+        self.assertIn('class="ch-card"', self.html)
 
-    def test_cards_carry_what_the_filters_need(self):
-        self.assertRegex(self.html, r'data-age="toddler" data-kind="story" data-price="paid"')
-        self.assertRegex(self.html, r'data-age="family" data-kind="nature" data-price="free"')
-
-    def test_chips_only_for_what_exists(self):
-        self.assertIn('data-val="toddler"', self.html)
-        self.assertNotIn('data-val="bigkid"', self.html)
-        self.assertIn('data-val="brooklyn"', self.html)
-        self.assertNotIn('data-val="manhattan"', self.html)
+    def test_style_filters_only_for_what_exists(self):
+        self.assertIn('class="ch-style-chk" value="story"', self.html)
+        self.assertIn('class="ch-style-chk" value="nature"', self.html)
+        self.assertIn('class="ch-boro-chk" value="brooklyn"', self.html)
+        self.assertNotIn('class="ch-boro-chk" value="manhattan"', self.html)
 
     def test_outside_nyc_is_left_out_so_the_counts_agree(self):
         self.assertNotIn("Puppet Show in Hoboken", self.html)
-        self.assertIn("2 activities", self.html)
+        self.assertIn("<strong>2</strong> events", self.html)
 
-    def test_filter_script_runs_after_the_cards(self):
-        self.assertLess(self.html.rindex('class="hub-card'), self.html.index("var chips = document.querySelectorAll('.kid-chip')"))
+    def test_meetup_badge_and_sidebar_links_on_main_page(self):
+        when = _day_at(2, 19)
+        html = T.render_page({"generated_at": datetime.now(timezone.utc).isoformat(), "venues": [
+            {"venue": "Meetup NYC", "url": "https://www.meetup.com/", "error": None, "events": [
+                {"name": "NYC Board Games Social", "date": when.astimezone(timezone.utc).isoformat(),
+                 "url": "https://www.meetup.com/nyc-board-games/events/123/", "venue": "Hex & Co"},
+                {"name": "Indie Concert", "date": when.astimezone(timezone.utc).isoformat(),
+                 "url": "https://boweryballroom.com/show/1", "venue": "Bowery Ballroom"},
+            ]},
+        ]})
+        self.assertIn('<span class="badge-meetup" title="Meetup group event">Meetup</span>', html)
+        self.assertEqual(html.count('class="badge-meetup"'), 1)
+        for href in ('href="music/"', 'href="edm/"', 'href="theater/"', 'href="comedy/"',
+                     'href="markets-festivals/"', 'href="kids-family/"', 'href="run-clubs/"', 'href="outdoors/"'):
+            self.assertIn(href, html)
 
 
 class SummerCampsHub(unittest.TestCase):
