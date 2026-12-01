@@ -6,9 +6,10 @@
   embedded interactive Leaflet club map
 - Main feed grouped chronologically by Date -> Borough, with crisp cards and red ticket CTAs
 """
+import hashlib
 import json
 import re
-from datetime import datetime
+from datetime import date, datetime
 from html import escape
 
 from scrapers import EASTERN
@@ -16,6 +17,10 @@ from venues_geo import resolve_event_geo
 
 CARD_LIMIT = 1500
 INITIAL_PAGE_SIZE = 35
+DATA_FILE = "shows.json"   # written next to the page; the first page of shows is in the HTML itself
+DESC_MAX = 160             # cards clamp descriptions to two lines, so longer text is never seen
+STYLE_CODE = {"standup": "s", "improv": "i", "openmic": "o"}
+NEAR_RADII = (("0.5", "½ mi"), ("1", "1 mi"), ("2", "2 mi"), ("5", "5 mi"))
 
 # Major theaters & marquee rooms where touring headliners book in advance
 MAJOR_THEATERS = (
@@ -291,6 +296,23 @@ a.ch-feat-media:hover img {{ transform: scale(1.03); }}
 }}
 .ch-disclaimer {{ text-align: center; font-size: 12px; color: var(--c-muted); font-style: italic; margin-top: 12px; }}
 
+/* Near me: one quiet chip; the radius picker only appears once it's on */
+.ch-near-wrap {{ display: flex; align-items: center; gap: 6px; }}
+.ch-near {{
+  padding: 5px 11px; border-radius: 999px; border: 1px solid var(--c-border);
+  background: var(--c-surface); color: var(--c-fg); font: inherit; font-size: 12.5px; font-weight: 600;
+  cursor: pointer; white-space: nowrap; max-width: 240px; display: inline-flex; align-items: center; gap: 6px;
+}}
+.ch-near-lbl {{ overflow: hidden; text-overflow: ellipsis; min-width: 0; }}
+.ch-near:hover {{ border-color: var(--c-red); }}
+.ch-near.on {{ background: rgba(231,44,33,0.12); border-color: rgba(231,44,33,0.5); color: var(--c-red); }}
+.ch-radius {{ width: auto; padding: 4px 8px; font-size: 12.5px; border-radius: 999px; }}
+.ch-near-note {{ font-size: 12.5px; color: var(--c-muted); margin: -4px 0 10px; }}
+.ch-near-note:empty {{ display: none; }}
+.ch-dist {{ font-weight: 700; color: var(--c-fg); }}
+.ch-you {{ width: 14px; height: 14px; border-radius: 50%; background: #2563eb; border: 3px solid #fff; box-shadow: 0 0 0 2px rgba(37,99,235,0.35); }}
+.ch-pop-links a {{ color: #E72C21; font-weight: 700; }}
+
 @media (max-width: 900px) {{
   .ch-mob-bar {{ display: block; }}
   .ch-layout {{ grid-template-columns: 1fr; padding: 0 14px; margin-top: 12px; }}
@@ -426,8 +448,9 @@ def _build_featured_cards(rows):
     return "".join(cards), len(order)
 
 
-def render_body(events, city_of, is_free_fn, query, title, subtitle, city_labels):
-    """Return (hero_html, filters_html, body_html) for seo.render_hub_page()."""
+def render_body(events, city_of, is_free_fn, query, title, subtitle, city_labels, files_out=None):
+    """Return (hero_html, filters_html, body_html) for seo.render_hub_page(). With files_out (a dict),
+    the show data goes there as DATA_FILE for the caller to write next to the page."""
     from template import _get_event_highlight, _load_highlights, sold_out_state
 
     highlights = _load_highlights()
@@ -560,10 +583,20 @@ def render_body(events, city_of, is_free_fn, query, title, subtitle, city_labels
         '</aside>'
     )
 
-    data_json = json.dumps(
-        {"today": today.isoformat(), "boroOrder": list(BOROUGH_ORDER), "boroDisplay": BOROUGH_DISPLAY, "shows": rows},
-        ensure_ascii=False,
-    ).replace("</", "<\\/")
+    payload = compact_payload(rows, today)
+    data_json = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
+    first_html, first_count, total_default = initial_list_html(payload)
+    if files_out is not None:
+        files_out[DATA_FILE] = data_json
+        version = hashlib.sha1(data_json.encode("utf-8")).hexdigest()[:10]
+        data_attr, data_tag = f' data-src="{DATA_FILE}?v={version}"', ""
+    else:  # no file to write next to the page (tests, previews): keep the data inline
+        data_attr = ""
+        inline = data_json.replace("</", "<\\/")
+        data_tag = f'<script id="ch-data" type="application/json">{inline}</script>'
+    count_text = (f"Showing {first_count} of {total_default:,} upcoming comedy shows" if total_default
+                  else "0 matching shows")
+    radius_opts = "".join(f'<option value="{v}"{" selected" if v == "1" else ""}>{lbl}</option>' for v, lbl in NEAR_RADII)
 
     filters = (
         '<div class="ch-mob-bar">'
@@ -575,43 +608,166 @@ def render_body(events, city_of, is_free_fn, query, title, subtitle, city_labels
         '<div class="ch-layout">'
         f'{sidebar}'
         '<div class="ch-feed-col">'
-        '<div class="ch-feed-head"><span class="ch-feed-count" id="ch-count"></span></div>'
-        '<div id="ch-list"></div>'
-        '<div class="ch-more-wrap" id="ch-more-wrap" hidden>'
+        f'<div class="ch-feed-head"><span class="ch-feed-count" id="ch-count">{count_text}</span>'
+        '<div class="ch-near-wrap">'
+        '<button type="button" class="ch-near" id="ch-near" aria-pressed="false">📍 Near me</button>'
+        f'<select id="ch-radius" class="ch-select ch-radius" aria-label="Distance" hidden>{radius_opts}</select>'
+        '</div></div>'
+        '<p class="ch-near-note" id="ch-near-note" role="status"></p>'
+        f'<div id="ch-list" data-today="{today.isoformat()}"{data_attr}>{first_html}</div>'
+        f'<div class="ch-more-wrap" id="ch-more-wrap"{"" if total_default > first_count else " hidden"}>'
         '<button type="button" class="ch-more-btn" id="ch-more">Load More Shows</button>'
         '</div>'
         '<p class="ch-disclaimer">*Lineups and showtimes are subject to change. Click through to confirm with the club.</p>'
         '</div>'
         '</div>'
-        f'<script id="ch-data" type="application/json">{data_json}</script>'
+        f'{data_tag}'
     )
     return hero, filters, body
 
 
-COMEDY_JS = f"""<script>
-(function () {{
-  var rawEl = document.getElementById('ch-data');
-  if (!rawEl) return;
-  var payload = JSON.parse(rawEl.textContent);
-  var SHOWS = payload.shows || [];
-  var BORO_ORDER = payload.boroOrder || [];
-  var BORO_DISPLAY = payload.boroDisplay || {{}};
-  var PAGE = {INITIAL_PAGE_SIZE};
-  var shownLimit = PAGE;
+def _trim(text, limit=DESC_MAX):
+    text = re.sub(r"\s+", " ", text or "").strip()
+    if len(text) <= limit:
+        return text
+    cut = text[:limit].rsplit(" ", 1)[0].rstrip(",;:-–— ")
+    return (cut or text[:limit]) + "…"
 
+
+def compact_payload(rows, today):
+    """The page's data, small: each venue once (name, area, venue page, pin) and short keys per show.
+    Only what the cards, filters and map use; flags are present only when true."""
+    venues, vidx = [], {}
+    shows = []
+    for r in rows:
+        name = r["venue"]
+        if name not in vidx:
+            vidx[name] = len(venues)
+            venues.append({"n": name, "a": r["area"], "p": r["vpage"], "la": r["lat"], "lo": r["lng"]})
+        v = venues[vidx[name]]
+        if v["la"] is None and r["lat"] is not None:
+            v["la"], v["lo"] = r["lat"], r["lng"]
+        s = {"t": r["title"], "u": r["url"], "v": vidx[name], "d": r["date"], "tm": r["time_lbl"], "h": r["hour"],
+             "b": BOROUGH_ORDER.index(r["borough"]) if r["borough"] in BOROUGH_ORDER else len(BOROUGH_ORDER) - 1,
+             "s": STYLE_CODE.get(r["style"], "s"), "c": r["cta"]}
+        if r["area"] != v["a"]:
+            s["a"] = r["area"]
+        if r["image"]:
+            s["i"] = r["image"]
+        desc = _trim(r["desc"])
+        if desc:
+            s["x"] = desc
+        for key, flag in (("f", "free"), ("so", "soldout"), ("pk", "pick")):
+            if r[flag]:
+                s[key] = 1
+        shows.append(s)
+    for v in venues:
+        if v["la"] is None:
+            del v["la"], v["lo"]
+        if not v["p"]:
+            del v["p"]
+    return {"today": today.isoformat(), "boroOrder": list(BOROUGH_ORDER), "boroDisplay": BOROUGH_DISPLAY,
+            "venues": venues, "shows": shows}
+
+
+def _h(s):
+    return escape(str(s or ""), quote=True)
+
+
+def card_html(s, v):
+    """One show card. Mirrors cardHtml() in COMEDY_JS: the first page is built here, the rest in the browser."""
+    style = s.get("s", "s")
+    style_label = {"i": "Improv", "o": "Open Mic"}.get(style, "Stand-Up")
+    ph = {"i": "🎭", "o": "🎙️"}.get(style, "🎤")
+    url, title = s.get("u") or "", s.get("t") or ""
+    tags = ""
+    if s.get("pk"):
+        tags += '<span class="ch-tag pick">✨ Editor\'s Pick</span>'
+    if s.get("f"):
+        tags += '<span class="ch-tag free">Free</span>'
+    tags += f'<span class="ch-tag">{style_label}</span>'
+    cta = ('<span class="ch-cta soldout">Sold Out</span>' if s.get("so")
+           else f'<a class="ch-cta" href="{_h(url or "#")}" target="_blank" rel="noopener">{_h(s.get("c"))}</a>')
+    title_html = f'<a href="{_h(url)}" target="_blank" rel="noopener">{_h(title)}</a>' if url else _h(title)
+    ph_err = ' onerror="this.parentNode.classList.add(\'ch-thumb-ph\');this.remove()"'
+    img = s.get("i")
+    if img:
+        inner = f'<img src="{_h(img)}" alt="" loading="lazy"{ph_err}>'
+        thumb = (f'<a class="ch-thumb" data-ph="{ph}" href="{_h(url)}" target="_blank" rel="noopener">{inner}</a>' if url
+                 else f'<span class="ch-thumb" data-ph="{ph}">{inner}</span>')
+    else:
+        thumb = (f'<a class="ch-thumb ch-thumb-ph" data-ph="{ph}" href="{_h(url)}" target="_blank" rel="noopener" '
+                 'aria-hidden="true" tabindex="-1"></a>' if url
+                 else f'<span class="ch-thumb ch-thumb-ph" data-ph="{ph}" aria-hidden="true"></span>')
+    area = s.get("a", v.get("a") or "")
+    meta = (f'<span class="ch-card-time">{_h(s.get("tm"))}</span> · '
+            f'<button type="button" class="ch-venue-btn" data-filter-venue="{_h(v["n"])}">{_h(v["n"])}</button>'
+            + (f" · {_h(area)}" if area else "")
+            + (f' · <a class="ch-venue-page" href="{_h(v["p"])}">Venue info</a>' if v.get("p") else ""))
+    desc = f'<p class="ch-desc">{_h(s["x"])}</p>' if s.get("x") else ""
+    return ('<article class="ch-card"><div class="ch-card-top"><div class="ch-card-lead">' + thumb
+            + f'<div class="ch-card-main"><h3 class="ch-card-title">{title_html}</h3><p class="ch-card-meta">{meta}</p>'
+            + '</div></div><div class="ch-card-actions">' + cta
+            + f'<button type="button" class="ch-share" title="Share show" aria-label="Share show" data-url="{_h(url)}" '
+            + f'data-title="{_h(title)}">⤴</button></div></div><div class="ch-tags">{tags}</div>{desc}</article>')
+
+
+def initial_list_html(payload, limit=INITIAL_PAGE_SIZE):
+    """(html, shown, total) for the default view (upcoming, not sold out), grouped like render() in COMEDY_JS."""
+    today = payload["today"]
+    default = [s for s in payload["shows"] if s["d"] >= today and not s.get("so")]
+    page = default[:limit]
+    if not page:
+        return ('<div class="ch-empty">No comedy shows match these filters. Try resetting filters or widening the date.</div>',
+                0, 0)
+    order = payload["boroOrder"]
+    out, by_date = [], {}
+    for s in page:
+        by_date.setdefault(s["d"], {}).setdefault(s["b"], []).append(s)
+    for d, boros in by_date.items():
+        out.append(f'<h2 class="ch-day-hdr">{_h(date.fromisoformat(d).strftime("%A, %B %-d"))}</h2>')
+        for b in range(len(order)):
+            items = boros.get(b)
+            if not items:
+                continue
+            out.append(f'<h3 class="ch-boro-hdr">{_h(payload["boroDisplay"].get(order[b], order[b]))}</h3>')
+            out.append('<div class="ch-cards">' + "".join(card_html(s, payload["venues"][s["v"]]) for s in items) + "</div>")
+    return "".join(out), len(page), len(default)
+
+
+# Plain string (not an f-string): braces are JavaScript's own. __PAGE__ is filled in below.
+COMEDY_JS = """<script>
+(function () {
+  var listEl = document.getElementById('ch-list');
+  if (!listEl) return;
+  var PAGE = __PAGE__;
+  var shownLimit = PAGE;
+  var SHOWS = null, VENUES = [], BORO_ORDER = [], BORO_DISPLAY = {};
+  var STYLE_NAME = { s: 'standup', i: 'improv', o: 'openmic' };
+  var pending = false;          // a filter changed before the data arrived
+  var near = null;              // { lat, lng, label } while "Near me" / "near here" is on; never stored or sent
+  var distByVenue = null;
+
+  var buildToday = listEl.getAttribute('data-today');
   var today;
-  try {{ today = new Intl.DateTimeFormat('en-CA', {{ timeZone: 'America/New_York' }}).format(new Date()); }}
-  catch (e) {{ today = payload.today; }}
-  function addDays(iso, n) {{
+  try { today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date()); }
+  catch (e) { today = buildToday; }
+  function addDays(iso, n) {
     var d = new Date(iso + 'T12:00:00Z');
     d.setUTCDate(d.getUTCDate() + n);
     return d.toISOString().slice(0, 10);
-  }}
+  }
   var tomorrow = addDays(today, 1);
   var next7 = addDays(today, 7);
   var wd = new Date(today + 'T12:00:00Z').getUTCDay();
   var fri = addDays(today, wd === 0 ? -2 : (wd === 6 ? -1 : 5 - wd));
   var sun = addDays(fri, 2);
+  var hdrCache = {};
+  function dayHdr(iso) {
+    if (!hdrCache[iso]) hdrCache[iso] = new Date(iso + 'T12:00:00Z').toLocaleDateString('en-US',
+      { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' });
+    return hdrCache[iso];
+  }
 
   var searchIn = document.getElementById('ch-search');
   var dateSel = document.getElementById('ch-date');
@@ -621,210 +777,280 @@ COMEDY_JS = f"""<script>
   var availChk = document.getElementById('ch-avail');
   var boroChks = [].slice.call(document.querySelectorAll('.ch-boro-chk'));
   var styleChks = [].slice.call(document.querySelectorAll('.ch-style-chk'));
-  var listEl = document.getElementById('ch-list');
   var countEl = document.getElementById('ch-count');
   var moreWrap = document.getElementById('ch-more-wrap');
+  var nearBtn = document.getElementById('ch-near');
+  var radiusSel = document.getElementById('ch-radius');
+  var nearNote = document.getElementById('ch-near-note');
 
-  function esc(s) {{
-    return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-  }}
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
 
   // Featured carousel scroll arrows
   var car = document.getElementById('ch-carousel');
   var prev = document.getElementById('ch-prev'), next = document.getElementById('ch-next');
-  if (car && prev && next) {{
-    prev.addEventListener('click', function () {{ car.scrollBy({{ left: -520, behavior: 'smooth' }}); }});
-    next.addEventListener('click', function () {{ car.scrollBy({{ left: 520, behavior: 'smooth' }}); }});
-  }}
+  if (car && prev && next) {
+    prev.addEventListener('click', function () { car.scrollBy({ left: -520, behavior: 'smooth' }); });
+    next.addEventListener('click', function () { car.scrollBy({ left: 520, behavior: 'smooth' }); });
+  }
 
   // Mobile sidebar toggle
   var mobBtn = document.getElementById('ch-mob-toggle');
   var sidebar = document.getElementById('ch-sidebar');
-  if (mobBtn && sidebar) {{
-    mobBtn.addEventListener('click', function () {{
+  if (mobBtn && sidebar) {
+    mobBtn.addEventListener('click', function () {
       sidebar.classList.toggle('open');
-      setTimeout(function () {{ if (map) map.invalidateSize(); }}, 120);
-    }});
-  }}
+      setTimeout(function () { if (map) map.invalidateSize(); }, 120);
+    });
+  }
 
   // Leaflet club map
-  var map = null, layer = null;
-  function initMap() {{
+  var map = null, layer = null, nearLayer = null, fitNear = false;
+  function initMap() {
     if (map || typeof L === 'undefined') return;
     var el = document.getElementById('ch-map');
     if (!el) return;
-    map = L.map(el, {{ scrollWheelZoom: false }}).setView([40.728, -73.988], 11);
-    // OpenStreetMap tiles, like the main calendar's map (CARTO basemaps now need an API key and
-    // serve an "API KEY REQUIRED" placeholder tile without one).
-    var tiles = L.tileLayer('https://tile.openstreetmap.org/{{z}}/{{x}}/{{y}}.png', {{
+    map = L.map(el, { scrollWheelZoom: false }).setView([40.728, -73.988], 11);
+    // OpenStreetMap tiles, like the main calendar's map (CARTO basemaps now need an API key).
+    var tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors',
       maxZoom: 19
-    }});
-    tiles.on('tileerror', function (err) {{
-      if (err.tile && err.tile.src && err.tile.src.indexOf('tile.openstreetmap.org') !== -1) {{
+    });
+    tiles.on('tileerror', function (err) {
+      if (err.tile && err.tile.src && err.tile.src.indexOf('tile.openstreetmap.org') !== -1) {
         err.tile.src = err.tile.src.replace('tile.openstreetmap.org', 'tile.openstreetmap.de');
-      }}
-    }});
+      }
+    });
     tiles.addTo(map);
     layer = L.layerGroup().addTo(map);
-  }}
+    nearLayer = L.layerGroup().addTo(map);
+  }
 
-  function updateMap(filtered) {{
+  function updateMap(filtered) {
     if (!map) initMap();
     if (!layer) return;
     layer.clearLayers();
-    var byVenue = {{}};
-    filtered.forEach(function (s) {{
-      if (s.lat == null || s.lng == null) return;
-      if (!byVenue[s.venue]) byVenue[s.venue] = {{ venue: s.venue, area: s.area, lat: s.lat, lng: s.lng, count: 0 }};
-      byVenue[s.venue].count++;
-    }});
-    Object.keys(byVenue).forEach(function (k) {{
-      var v = byVenue[k];
-      var sz = v.count >= 10 ? 28 : 22;
-      var icon = L.divIcon({{ className: 'ch-pin', html: String(v.count), iconSize: [sz, sz], iconAnchor: [sz/2, sz/2] }});
-      L.marker([v.lat, v.lng], {{ icon: icon }})
-        .bindPopup('<strong>' + esc(v.venue) + '</strong><br>' + esc(v.area) + ' · ' + v.count + ' shows<br><a href="#" data-filter-venue="' + esc(v.venue) + '" style="color:#E72C21;font-weight:700;">Filter club →</a>')
+    var counts = {};
+    filtered.forEach(function (s) { counts[s.v] = (counts[s.v] || 0) + 1; });
+    Object.keys(counts).forEach(function (k) {
+      var v = VENUES[k];
+      if (!v || v.la == null) return;
+      var n = counts[k], sz = n >= 10 ? 28 : 22;
+      var icon = L.divIcon({ className: 'ch-pin', html: String(n), iconSize: [sz, sz], iconAnchor: [sz/2, sz/2] });
+      L.marker([v.la, v.lo], { icon: icon })
+        .bindPopup('<strong>' + esc(v.n) + '</strong><br>' + esc(v.a) + ' · ' + n + (n === 1 ? ' show' : ' shows') +
+          '<div class="ch-pop-links"><a href="#" data-filter-venue="' + esc(v.n) + '">Shows at this club →</a><br>' +
+          '<a href="#" data-near-venue="' + k + '">Shows near here →</a></div>')
         .addTo(layer);
-    }});
-  }}
+    });
+    nearLayer.clearLayers();
+    if (near) {
+      var r = parseFloat(radiusSel.value) * 1609.34;
+      var circle = L.circle([near.lat, near.lng], { radius: r, color: '#2563eb', weight: 1, fillOpacity: 0.06 }).addTo(nearLayer);
+      if (near.you) L.marker([near.lat, near.lng], { icon: L.divIcon({ className: 'ch-you', iconSize: [14, 14] }), interactive: false }).addTo(nearLayer);
+      if (fitNear) { map.fitBounds(circle.getBounds(), { padding: [10, 10] }); fitNear = false; }
+    }
+  }
 
-  document.addEventListener('click', function (ev) {{
+  // Near me: distances are worked out here in the browser; the location never leaves the page.
+  function miles(aLat, aLng, bLat, bLng) {
+    var R = 3958.8, toR = Math.PI / 180;
+    var dLat = (bLat - aLat) * toR, dLng = (bLng - aLng) * toR;
+    var h = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(aLat * toR) * Math.cos(bLat * toR) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+    return 2 * R * Math.asin(Math.sqrt(h));
+  }
+  function setNear(pt) {
+    near = pt; fitNear = !!pt;
+    distByVenue = pt ? VENUES.map(function (v) { return v.la == null ? null : miles(pt.lat, pt.lng, v.la, v.lo); }) : null;
+    nearBtn.classList.toggle('on', !!pt);
+    nearBtn.setAttribute('aria-pressed', pt ? 'true' : 'false');
+    if (pt) nearBtn.innerHTML = '<span class="ch-near-lbl">📍 ' + esc(pt.you ? 'Near you' : 'Near ' + pt.label) + '</span><span aria-hidden="true">✕</span>';
+    else nearBtn.textContent = '📍 Near me';
+    nearBtn.title = pt ? 'Stop filtering by distance' : '';
+    radiusSel.hidden = !pt;
+    if (pt) nearNote.textContent = '';
+    onChange();
+  }
+  nearBtn.addEventListener('click', function () {
+    if (near) { setNear(null); return; }
+    if (!navigator.geolocation) { nearNote.textContent = 'Location isn\\'t available here. Tap a club on the map and choose “Shows near here”.'; return; }
+    nearBtn.textContent = '📍 Finding you…';
+    navigator.geolocation.getCurrentPosition(function (pos) {
+      setNear({ lat: pos.coords.latitude, lng: pos.coords.longitude, you: true });
+    }, function () {
+      nearBtn.textContent = '📍 Near me';
+      nearNote.textContent = 'Couldn\\'t get your location. Tap a club on the map and choose “Shows near here”.';
+    }, { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 });
+  });
+  radiusSel.addEventListener('change', function () { fitNear = true; onChange(); });
+
+  document.addEventListener('click', function (ev) {
     var fv = ev.target.closest('[data-filter-venue]');
-    if (fv) {{
+    if (fv) {
       ev.preventDefault();
       venueSel.value = fv.getAttribute('data-filter-venue');
-      shownLimit = PAGE; render();
-    }}
+      if (map) map.closePopup();
+      onChange();
+    }
+    var nv = ev.target.closest('[data-near-venue]');
+    if (nv) {
+      ev.preventDefault();
+      var v = VENUES[+nv.getAttribute('data-near-venue')];
+      if (map) map.closePopup();
+      if (v) setNear({ lat: v.la, lng: v.lo, label: v.n });
+    }
     var sh = ev.target.closest('.ch-share');
-    if (sh) {{
+    if (sh) {
       var u = sh.getAttribute('data-url') || location.href;
       var t = sh.getAttribute('data-title') || document.title;
-      if (navigator.share) navigator.share({{ title: t, url: u }}).catch(function () {{}});
-      else if (navigator.clipboard) {{
+      if (navigator.share) navigator.share({ title: t, url: u }).catch(function () {});
+      else if (navigator.clipboard) {
         navigator.clipboard.writeText(u);
         sh.textContent = '✓';
-        setTimeout(function () {{ sh.textContent = '⤴'; }}, 1200);
-      }}
-    }}
-  }});
+        setTimeout(function () { sh.textContent = '⤴'; }, 1200);
+      }
+    }
+  });
 
-  function cardHtml(s) {{
-    var styleLabel = s.style === 'improv' ? 'Improv' : (s.style === 'openmic' ? 'Open Mic' : 'Stand-Up');
+  // Mirrors card_html() in comedy_hub.py, which builds the first page into the HTML.
+  function cardHtml(s) {
+    var v = VENUES[s.v] || { n: '' };
+    var style = s.s || 's';
+    var styleLabel = style === 'i' ? 'Improv' : (style === 'o' ? 'Open Mic' : 'Stand-Up');
     var tags = '';
-    if (s.pick) tags += '<span class="ch-tag pick">✨ Editor\\'s Pick</span>';
-    if (s.free) tags += '<span class="ch-tag free">Free</span>';
+    if (s.pk) tags += '<span class="ch-tag pick">✨ Editor\\'s Pick</span>';
+    if (s.f) tags += '<span class="ch-tag free">Free</span>';
     tags += '<span class="ch-tag">' + styleLabel + '</span>';
-    var cta = s.soldout
+    var cta = s.so
       ? '<span class="ch-cta soldout">Sold Out</span>'
-      : '<a class="ch-cta" href="' + esc(s.url || '#') + '" target="_blank" rel="noopener">' + esc(s.cta) + '</a>';
-    var titleHtml = s.url
-      ? '<a href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(s.title) + '</a>'
-      : esc(s.title);
-    var ph = s.style === 'improv' ? '🎭' : (s.style === 'openmic' ? '🎙️' : '🎤');
+      : '<a class="ch-cta" href="' + esc(s.u || '#') + '" target="_blank" rel="noopener">' + esc(s.c) + '</a>';
+    var titleHtml = s.u
+      ? '<a href="' + esc(s.u) + '" target="_blank" rel="noopener">' + esc(s.t) + '</a>'
+      : esc(s.t);
+    var ph = style === 'i' ? '🎭' : (style === 'o' ? '🎙️' : '🎤');
     var phErr = ' onerror="this.parentNode.classList.add(\\'ch-thumb-ph\\');this.remove()"';
-    var thumbHtml = s.image ? (s.url
-      ? '<a class="ch-thumb" data-ph="' + ph + '" href="' + esc(s.url) + '" target="_blank" rel="noopener"><img src="' + esc(s.image) + '" alt="" loading="lazy"' + phErr + '></a>'
-      : '<span class="ch-thumb" data-ph="' + ph + '"><img src="' + esc(s.image) + '" alt="" loading="lazy"' + phErr + '></span>')
-      : (s.url
-        ? '<a class="ch-thumb ch-thumb-ph" data-ph="' + ph + '" href="' + esc(s.url) + '" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"></a>'
+    var thumbHtml = s.i ? (s.u
+      ? '<a class="ch-thumb" data-ph="' + ph + '" href="' + esc(s.u) + '" target="_blank" rel="noopener"><img src="' + esc(s.i) + '" alt="" loading="lazy"' + phErr + '></a>'
+      : '<span class="ch-thumb" data-ph="' + ph + '"><img src="' + esc(s.i) + '" alt="" loading="lazy"' + phErr + '></span>')
+      : (s.u
+        ? '<a class="ch-thumb ch-thumb-ph" data-ph="' + ph + '" href="' + esc(s.u) + '" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"></a>'
         : '<span class="ch-thumb ch-thumb-ph" data-ph="' + ph + '" aria-hidden="true"></span>');
-    var descHtml = s.desc ? '<p class="ch-desc">' + esc(s.desc) + '</p>' : '';
+    var area = s.a != null ? s.a : (v.a || '');
+    var dist = distByVenue && distByVenue[s.v] != null ? ' · <span class="ch-dist">' + fmtMi(distByVenue[s.v]) + '</span>' : '';
     return (
-      '<article class="ch-card">' +
-      '<div class="ch-card-top">' +
-      '<div class="ch-card-lead">' + thumbHtml +
-      '<div class="ch-card-main">' +
-      '<h3 class="ch-card-title">' + titleHtml + '</h3>' +
-      '<p class="ch-card-meta"><span class="ch-card-time">' + esc(s.time_lbl) + '</span> · ' +
-      '<button type="button" class="ch-venue-btn" data-filter-venue="' + esc(s.venue) + '">' + esc(s.venue) + '</button>' +
-      (s.area ? ' · ' + esc(s.area) : '') +
-      (s.vpage ? ' · <a class="ch-venue-page" href="' + esc(s.vpage) + '">Venue info</a>' : '') + '</p>' +
-      '</div></div>' +
-      '<div class="ch-card-actions">' + cta +
-      '<button type="button" class="ch-share" title="Share show" aria-label="Share show" data-url="' + esc(s.url) + '" data-title="' + esc(s.title) + '">⤴</button>' +
-      '</div></div>' +
-      '<div class="ch-tags">' + tags + '</div>' +
-      descHtml +
-      '</article>'
+      '<article class="ch-card"><div class="ch-card-top"><div class="ch-card-lead">' + thumbHtml +
+      '<div class="ch-card-main"><h3 class="ch-card-title">' + titleHtml + '</h3><p class="ch-card-meta">' +
+      '<span class="ch-card-time">' + esc(s.tm) + '</span> · ' +
+      '<button type="button" class="ch-venue-btn" data-filter-venue="' + esc(v.n) + '">' + esc(v.n) + '</button>' +
+      (area ? ' · ' + esc(area) : '') + dist +
+      (v.p ? ' · <a class="ch-venue-page" href="' + esc(v.p) + '">Venue info</a>' : '') + '</p>' +
+      '</div></div><div class="ch-card-actions">' + cta +
+      '<button type="button" class="ch-share" title="Share show" aria-label="Share show" data-url="' + esc(s.u) + '" data-title="' + esc(s.t) + '">⤴</button>' +
+      '</div></div><div class="ch-tags">' + tags + '</div>' +
+      (s.x ? '<p class="ch-desc">' + esc(s.x) + '</p>' : '') + '</article>'
     );
-  }}
+  }
+  function fmtMi(d) { return d < 0.1 ? '<0.1 mi' : (d < 10 ? d.toFixed(1) : Math.round(d)) + ' mi'; }
 
-  function render() {{
+  function render() {
+    if (!SHOWS) { pending = true; return; }
     var q = (searchIn.value || '').trim().toLowerCase();
     var df = dateSel.value, tf = timeSel.value, vf = venueSel.value;
     var freeOnly = freeChk.checked, availOnly = availChk.checked;
-    var activeBoros = new Set(boroChks.filter(function (c) {{ return c.checked; }}).map(function (c) {{ return c.value; }}));
-    var activeStyles = new Set(styleChks.filter(function (c) {{ return c.checked; }}).map(function (c) {{ return c.value; }}));
+    var activeBoros = new Set(boroChks.filter(function (c) { return c.checked; }).map(function (c) { return c.value; }));
+    var activeStyles = new Set(styleChks.filter(function (c) { return c.checked; }).map(function (c) { return c.value; }));
+    var radius = near ? parseFloat(radiusSel.value) : 0;
 
-    var filtered = SHOWS.filter(function (s) {{
-      if (s.date < today) return false;
-      if (availOnly && s.soldout) return false;
-      if (freeOnly && !s.free) return false;
-      if (!activeBoros.has(s.borough)) return false;
-      if (!activeStyles.has(s.style)) return false;
-      if (vf !== 'all' && s.venue !== vf) return false;
-      if (df === 'today' && s.date !== today) return false;
-      if (df === 'tomorrow' && s.date !== tomorrow) return false;
-      if (df === 'weekend' && (s.date < fri || s.date > sun)) return false;
-      if (df === 'week' && s.date > next7) return false;
-      if (tf === 'matinee' && s.hour >= 17) return false;
-      if (tf === 'early' && (s.hour < 17 || s.hour >= 20)) return false;
-      if (tf === 'late' && s.hour < 20) return false;
-      if (q && (s.title + ' ' + s.venue + ' ' + s.area + ' ' + s.desc).toLowerCase().indexOf(q) === -1) return false;
+    var filtered = SHOWS.filter(function (s) {
+      var v = VENUES[s.v] || {};
+      if (s.d < today) return false;
+      if (availOnly && s.so) return false;
+      if (freeOnly && !s.f) return false;
+      if (!activeBoros.has(BORO_ORDER[s.b])) return false;
+      if (!activeStyles.has(STYLE_NAME[s.s] || 'standup')) return false;
+      if (vf !== 'all' && v.n !== vf) return false;
+      if (df === 'today' && s.d !== today) return false;
+      if (df === 'tomorrow' && s.d !== tomorrow) return false;
+      if (df === 'weekend' && (s.d < fri || s.d > sun)) return false;
+      if (df === 'week' && s.d > next7) return false;
+      if (tf === 'matinee' && s.h >= 17) return false;
+      if (tf === 'early' && (s.h < 17 || s.h >= 20)) return false;
+      if (tf === 'late' && s.h < 20) return false;
+      if (near && !(distByVenue[s.v] != null && distByVenue[s.v] <= radius)) return false;
+      if (q && (s.t + ' ' + v.n + ' ' + (s.a || v.a || '') + ' ' + (s.x || '')).toLowerCase().indexOf(q) === -1) return false;
       return true;
-    }});
+    });
 
     var slice = filtered.slice(0, shownLimit);
+    var where = near ? ' within ' + radiusSel.options[radiusSel.selectedIndex].text + (near.you ? ' of you' : ' of ' + near.label) : '';
     countEl.textContent = filtered.length
-      ? 'Showing ' + slice.length + ' of ' + filtered.length.toLocaleString() + ' upcoming comedy shows'
-      : '0 matching shows';
+      ? 'Showing ' + slice.length + ' of ' + filtered.length.toLocaleString() + ' upcoming comedy shows' + where
+      : '0 matching shows' + where;
 
-    if (!slice.length) {{
-      listEl.innerHTML = '<div class="ch-empty">No comedy shows match these filters. Try resetting filters or widening the date.</div>';
-    }} else {{
+    if (!slice.length) {
+      listEl.innerHTML = '<div class="ch-empty">' + (near
+        ? 'No comedy shows this close with these filters. Try a wider distance.'
+        : 'No comedy shows match these filters. Try resetting filters or widening the date.') + '</div>';
+    } else {
       // Group by Date -> Borough
-      var byDate = {{}}, dateOrder = [];
-      slice.forEach(function (s) {{
-        if (!byDate[s.date]) {{ byDate[s.date] = {{ hdr: s.date_hdr, boros: {{}} }}; dateOrder.push(s.date); }}
-        if (!byDate[s.date].boros[s.borough]) byDate[s.date].boros[s.borough] = [];
-        byDate[s.date].boros[s.borough].push(s);
-      }});
+      var byDate = {}, dateOrder = [];
+      slice.forEach(function (s) {
+        if (!byDate[s.d]) { byDate[s.d] = {}; dateOrder.push(s.d); }
+        (byDate[s.d][s.b] = byDate[s.d][s.b] || []).push(s);
+      });
       var out = [];
-      dateOrder.forEach(function (d) {{
-        var day = byDate[d];
-        out.push('<h2 class="ch-day-hdr">' + esc(day.hdr) + '</h2>');
-        BORO_ORDER.forEach(function (b) {{
-          var items = day.boros[b];
+      dateOrder.forEach(function (d) {
+        out.push('<h2 class="ch-day-hdr">' + esc(dayHdr(d)) + '</h2>');
+        BORO_ORDER.forEach(function (b, bi) {
+          var items = byDate[d][bi];
           if (!items || !items.length) return;
           out.push('<h3 class="ch-boro-hdr">' + esc(BORO_DISPLAY[b] || b) + '</h3>');
           out.push('<div class="ch-cards">' + items.map(cardHtml).join('') + '</div>');
-        }});
-      }});
+        });
+      });
       listEl.innerHTML = out.join('');
-    }}
+    }
     moreWrap.hidden = slice.length >= filtered.length;
     updateMap(filtered);
-  }}
+  }
 
-  function onChange() {{ shownLimit = PAGE; render(); }}
+  function onChange() { shownLimit = PAGE; render(); }
   searchIn.addEventListener('input', onChange);
   dateSel.addEventListener('change', onChange);
   timeSel.addEventListener('change', onChange);
   venueSel.addEventListener('change', onChange);
   freeChk.addEventListener('change', onChange);
   availChk.addEventListener('change', onChange);
-  boroChks.forEach(function (c) {{ c.addEventListener('change', onChange); }});
-  styleChks.forEach(function (c) {{ c.addEventListener('change', onChange); }});
-  document.getElementById('ch-reset').addEventListener('click', function () {{
+  boroChks.forEach(function (c) { c.addEventListener('change', onChange); });
+  styleChks.forEach(function (c) { c.addEventListener('change', onChange); });
+  document.getElementById('ch-reset').addEventListener('click', function () {
     searchIn.value = ''; dateSel.value = 'all'; timeSel.value = 'all'; venueSel.value = 'all';
     freeChk.checked = false; availChk.checked = true;
-    boroChks.forEach(function (c) {{ c.checked = true; }});
-    styleChks.forEach(function (c) {{ c.checked = true; }});
-    shownLimit = PAGE; render();
-  }});
-  document.getElementById('ch-more').addEventListener('click', function () {{ shownLimit += PAGE; render(); }});
+    boroChks.forEach(function (c) { c.checked = true; });
+    styleChks.forEach(function (c) { c.checked = true; });
+    if (near) setNear(null); else onChange();
+  });
+  document.getElementById('ch-more').addEventListener('click', function () { shownLimit += PAGE; render(); });
 
-  render();
-}})();
-</script>"""
+  // The first page is already in the HTML; the full list arrives after.
+  function isDefault() {
+    return !searchIn.value && dateSel.value === 'all' && timeSel.value === 'all' && venueSel.value === 'all' &&
+      !freeChk.checked && availChk.checked && boroChks.every(function (c) { return c.checked; }) &&
+      styleChks.every(function (c) { return c.checked; });
+  }
+  function ready(payload) {
+    SHOWS = payload.shows || []; VENUES = payload.venues || [];
+    BORO_ORDER = payload.boroOrder || []; BORO_DISPLAY = payload.boroDisplay || {};
+    if (pending || today !== buildToday || !isDefault()) render();  // browsers can restore form state on Back
+    else updateMap(SHOWS.filter(function (s) { return s.d >= today && !s.so; }));
+  }
+  var inline = document.getElementById('ch-data');
+  if (inline) ready(JSON.parse(inline.textContent));
+  else fetch(listEl.getAttribute('data-src'))
+    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(ready)
+    .catch(function () { countEl.textContent += ' · reload to filter'; });
+})();
+</script>""".replace("__PAGE__", str(INITIAL_PAGE_SIZE))

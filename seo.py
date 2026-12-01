@@ -1132,7 +1132,9 @@ def render_hub_page(slug, dated, site_url=None, max_events=120, info_out=None):
         extra_head, extra_css, foot_js = edm_hub._EDM_FONTS, edm_hub._EDM_CSS, edm_hub._EDM_FILTER_JS
         body_tag = '<body class="edm-hub">'
     elif hub.get("style") == "comedy":
-        hero, filters, body = comedy_hub.render_body(events, city_of, _is_event_free, hub["query"], hub["title"], hub["subtitle"], CITY_LABELS)
+        files_out = info_out.setdefault("files", {}) if info_out is not None else None
+        hero, filters, body = comedy_hub.render_body(events, city_of, _is_event_free, hub["query"], hub["title"],
+                                                     hub["subtitle"], CITY_LABELS, files_out=files_out)
         extra_head, extra_css, foot_js = comedy_hub.COMEDY_HEAD, comedy_hub.COMEDY_CSS, comedy_hub.COMEDY_JS
         body_tag = '<body class="comedy-hub">'
     elif hub.get("style") == "tech":
@@ -1495,6 +1497,11 @@ def write_seo_files(base_dir, dated, total_events, n_sources, site_url=None, ven
         with open(path, "w", encoding="utf-8") as f:
             f.write(render_hub_page(slug, dated, site_url, info_out=info))
         written.append(path)
+        for name, content in info.get("files", {}).items():  # e.g. /comedy/shows.json, loaded after the page
+            fpath = os.path.join(base_dir, slug, name)
+            with open(fpath, "w", encoding="utf-8") as f:
+                f.write(content)
+            written.append(fpath)
         if info.get("thin"):
             thin.add(slug)
         if info.get("feed_events") is not None:
