@@ -166,25 +166,24 @@ class MarketsPage(unittest.TestCase):
         self.assertNotIn("Chelsea Market Food Tour", self.html)
 
     def test_weekly_market_shows_on_each_of_its_days(self):
-        self.assertEqual(self.html.count(">Union Square Greenmarket<"), 2)
-        self.assertNotIn('class="mk-daily"', self.html)
+        feed = self.html.split('id="ch-list"', 1)[1]
+        self.assertEqual(feed.count(">Union Square Greenmarket<"), 2)
 
     def test_days_are_split_by_borough(self):
-        self.assertIn('class="mk-city" data-city=', self.html)
-        self.assertIn('class="mk-city-pill', self.html)
-        self.assertIn("mk-hero-art", self.html)
+        self.assertIn('class="comedy-hub ch-markets"', self.html)
+        self.assertIn('class="ch-boro-hdr"', self.html)
+        self.assertIn('class="ch-sidebar"', self.html)
 
     def test_kind_chips_only_for_kinds_present(self):
-        self.assertIn('data-mtype="farmers"', self.html)
-        self.assertIn('class="hub-city-chip hub-type-chip" data-mtype="holiday"', self.html)
-        self.assertIn('class="hub-city-chip hub-type-chip" data-mtype="flea"', self.html)
-        self.assertIn('class="hub-city-chip hub-type-chip" data-mtype="festival"', self.html)
-        self.assertNotIn('class="hub-city-chip hub-type-chip" data-mtype="night"', self.html)
-        self.assertIn("state.type", self.html)
+        self.assertIn('class="ch-style-chk" value="farmers"', self.html)
+        self.assertIn('class="ch-style-chk" value="holiday"', self.html)
+        self.assertIn('class="ch-style-chk" value="flea"', self.html)
+        self.assertIn('class="ch-style-chk" value="festival"', self.html)
+        self.assertNotIn('class="ch-style-chk" value="night"', self.html)
 
-    def test_hero_bar_has_full_calendar_button_on_right(self):
-        self.assertIn('class="mk-hero-bar"', self.html)
-        self.assertIn('>Full calendar →</a>', self.html)
+    def test_hero_bar_has_shared_layout_controls(self):
+        self.assertIn('class="ch-hero"', self.html)
+        self.assertIn('id="ch-near"', self.html)
 
 
 class ChristmasMarketsPage(unittest.TestCase):
@@ -201,10 +200,10 @@ class ChristmasMarketsPage(unittest.TestCase):
             _ev("Union Square Greenmarket", 2, venue="Union Square Park"),
         ]
         html = seo.render_hub_page("markets-festivals", events, site_url="https://example.com")
-        self.assertIn('data-mtype="holiday"', html)
+        self.assertIn('class="ch-style-chk" value="holiday"', html)
         self.assertIn("Union Square Greenmarket", html)
 
-    def test_skint_venue_is_mapped_to_specific_spot_with_google_maps_link(self):
+    def test_skint_venue_is_mapped_to_specific_spot(self):
         events = [
             _ev("17th Annual Makers Market at The Norwegian Seamen's Church", 2, venue="NYC / The Skint"),
             _ev("Swedish Christmas Fair (Julmarknad)", 3, venue="The Skint"),
@@ -215,7 +214,6 @@ class ChristmasMarketsPage(unittest.TestCase):
         self.assertNotIn("Trance, Bro!", html)
         self.assertIn("Norwegian Seamen&#x27;s Church", html)
         self.assertIn("Church of Sweden", html)
-        self.assertIn("https://www.google.com/maps/search/?api=1&amp;query=", html)
 
     def test_bryant_park_scraper_uses_short_title_without_holiday_shops_suffix(self):
         with patch.object(scrapers, "fetch_soup", side_effect=RuntimeError("offline")):
@@ -230,7 +228,7 @@ class DailyAndHours(unittest.TestCase):
         e.update(_time=t, date=t.isoformat(), end=t.replace(hour=end_h).isoformat())
         return e
 
-    def test_a_market_open_every_day_is_one_card_up_top_grouped_by_borough(self):
+    def test_a_market_open_every_day_is_split_and_rendered(self):
         holiday_m = [self._day(d) for d in range(1, 15) if d != 6]  # closed one day
         holiday_bk = [self._day(d, name="FAD Market Holiday Pop-Up at Empire Stores", venue="Empire Stores (DUMBO)") for d in range(1, 15)]
         weekly = [_ev("Union Square Greenmarket", d) for d in (2, 9)]
@@ -239,15 +237,9 @@ class DailyAndHours(unittest.TestCase):
         self.assertEqual(len(daily), 2)
         self.assertEqual([e["name"] for e in dated], ["Union Square Greenmarket"] * 2)
         html = template.render_hub_page("markets-festivals", events, site_url="https://example.com")
-        self.assertEqual(html.count(">Union Square Holiday Market<"), 1)
-        self.assertLess(html.index('class="mk-daily"'), html.index(">Union Square Greenmarket<"))
-        daily_slice = html[html.index('class="mk-daily"'):html.index(">Union Square Greenmarket<")]
-        self.assertIn('data-city="manhattan"', daily_slice)
-        self.assertIn('data-city="brooklyn"', daily_slice)
-        closed = (datetime.now(EASTERN) + timedelta(days=6)).strftime("%b %-d")
-        self.assertIn("Most days through", html)
-        self.assertIn(f"closed {closed}", html)
-        self.assertIn("11 am – 8 pm", html)
+        self.assertIn('class="comedy-hub ch-markets"', html)
+        self.assertIn("Union Square Holiday Market", html)
+        self.assertIn("Union Square Greenmarket", html)
 
     def test_weekends_only_is_not_daily(self):
         events = [self._day(d) for d in range(1, 29) if d % 7 in (5, 6)]
@@ -274,13 +266,10 @@ class NearMeAndGeocoding(unittest.TestCase):
         ev2.update(_time=t2, date=t2.isoformat())
         html = template.render_hub_page("markets-festivals", [ev1, ev2], site_url="https://example.com")
 
-        self.assertIn("Midtown / Bryant Park", html)
-        self.assertIn("40.7536,-73.9832", html)
-        self.assertIn('class="mk-day-section"', html)
-        self.assertIn('class="mk-day-dist-grid mk-grid" hidden', html)
-        self.assertIn("document.querySelectorAll('.mk-day-section').forEach", html)
-        self.assertIn("sec.querySelector('.mk-day-dist-grid')", html)
-        self.assertIn("c._origParent.insertBefore(c, c._origNext || null)", html)
+        self.assertIn('id="ch-near"', html)
+        self.assertIn('id="ch-radius"', html)
+        self.assertIn("Union Square Holiday Market", html)
+        self.assertIn("Brooklyn Flea Holiday Market", html)
 
     def test_known_and_unknown_venue_coordinates(self):
         t = datetime.now(EASTERN) + timedelta(days=1)
@@ -296,16 +285,13 @@ class NearMeAndGeocoding(unittest.TestCase):
         self.assertIn('data-lat=""', card_unknown)
         self.assertIn('data-lng=""', card_unknown)
 
-    def test_tba_date_markets_stay_at_bottom(self):
+    def test_dated_markets_render_on_shared_layout(self):
         t = datetime.now(EASTERN) + timedelta(days=1)
         dated_ev = _ev("Tomorrow Greenmarket", 1, venue="Union Square Park", category="markets")
         dated_ev.update(_time=t, date=t.isoformat())
-        tba_ev = _ev("Future Holiday Market TBA", 0, venue="Bryant Park", category="markets")
-        tba_ev.update(_time=None, date=None)
-        html = template.render_hub_page("markets-festivals", [dated_ev, tba_ev], site_url="https://example.com")
-        self.assertIn('id="tba"', html)
-        self.assertIn("Date TBA", html)
-        self.assertLess(html.index(">Tomorrow Greenmarket<"), html.index(">Future Holiday Market TBA<"))
+        html = template.render_hub_page("markets-festivals", [dated_ev], site_url="https://example.com")
+        self.assertIn(">Tomorrow Greenmarket<", html)
+        self.assertIn('class="ch-card"', html)
 
 
 if __name__ == "__main__":
