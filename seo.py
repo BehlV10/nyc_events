@@ -277,7 +277,7 @@ HUBS = {
     # Christmas, Hanukkah, Kwanzaa and New Year's: the markets layout with holiday kinds (holiday_hub.py).
     # Holiday markets are also a kind on markets-festivals; /christmas-markets-nyc/ redirects there.
     "holiday": {
-        "title": "NYC Holiday Events: Christmas Markets, Lights, Shows & New Year's Eve", "style": "markets", "holiday": True,
+        "title": "NYC Holiday Events: Christmas Markets, Lights, Shows & New Year's Eve", "style": "holiday", "holiday": True,
         "limit": holiday_hub.CARD_LIMIT,
         "subtitle": "Holiday markets and winter villages, tree lightings and Dyker Heights lights, the Nutcracker, Christmas Spectacular and holiday concerts, Santa visits, menorah lightings, Kwanzaa and solstice celebrations, pop-up holiday bars and New Year's Eve parties across the five boroughs.",
         "badge": "HOLIDAY SEASON", "query": "#q=holiday",
@@ -307,7 +307,8 @@ HUBS = {
         "badge": "TECH & AI", "query": "#cat=Tech+%26+Startups",
     },
     "theater": {
-        "title": "Broadway, Off-Broadway & Theater in NYC", "bucket": "Theater",
+        "title": "Broadway, Off-Broadway & Theater in NYC", "bucket": "Theater", "style": "theater",
+        "limit": 2000,
         "subtitle": "Broadway and off-Broadway performances, cabaret, drag, and dance across New York City.",
         "badge": "THEATER", "query": "#cat=Theater",
     },
@@ -699,9 +700,10 @@ def hub_events(hub, dated, limit=None):
     time_rule = hub.get("time")
     keywords = tuple(k.lower() for k in hub.get("keywords") or ())
     is_markets = hub.get("style") == "markets"
+    is_holiday = bool(hub.get("holiday"))
     out = []
     is_film = hub.get("style") == "film"
-    for e in _upcoming(dated, include_tba=is_markets):
+    for e in _upcoming(dated, include_tba=is_markets or is_holiday):
         if e.get("film_only") and not is_film:  # regular movie showtimes live on /film/ only
             continue
         if listing_sold_out(e):  # guide pages list what you can still go to
@@ -717,7 +719,7 @@ def hub_events(hub, dated, limit=None):
         cat = e.get("category") or "other"
         if cat == "dance class" or (cat == "services" and hub.get("niche") != "crafts"):
             continue
-        if cat == "family" and hub.get("bucket") != "Kids & Family" and not is_markets:
+        if cat == "family" and hub.get("bucket") != "Kids & Family" and not (is_markets or is_holiday):
             continue
         if hub.get("window_days") and d and d > today + timedelta(days=hub["window_days"]):
             continue
@@ -1017,7 +1019,7 @@ def render_hub_page(slug, dated, site_url=None, max_events=120, info_out=None):
     is_camps = hub.get("style") == "camps"
     events = hub_events(hub, dated)
     city_of = lambda e: _event_city(e.get("venue"), e.get("_source_venue"), geo=resolve_event_geo(e), event=e)
-    if hub.get("style") in ("kids", "edm", "markets", "film"):
+    if hub.get("style") in ("kids", "edm", "markets", "holiday", "film", "theater"):
         events = [e for e in events if city_of(e) != "other"]  # the page is laid out by borough
     if is_camps:
         thin = is_thin(events["camps"])
@@ -1120,21 +1122,17 @@ def render_hub_page(slug, dated, site_url=None, max_events=120, info_out=None):
         chips = "".join(f'<button type="button" class="hub-city-chip" data-city="{k}">{lbl}</button>'
                         for k, lbl in (("all", "All"),) + _HUB_BOROUGHS if k == "all" or k in present)
         filters, foot_js = f'<div class="hub-city-chips" role="group" aria-label="Filter by borough">{chips}</div>', _HUB_CITY_JS
-    if hub.get("style") == "kids":
-        hero, filters, body = kids_hub.render_body(events, city_of, _is_event_free, hub["query"], hub["title"], hub["subtitle"], CITY_LABELS)
-        extra_head, extra_css, foot_js = kids_hub._KIDS_FONTS, kids_hub._KIDS_CSS, kids_hub._KIDS_FILTER_JS
-        body_tag = '<body class="kids-hub">'
-    elif hub.get("style") == "camps":
+    if hub.get("style") == "camps":
         hero, filters, body = camps_hub.render_body()
         extra_head, extra_css, foot_js = kids_hub._KIDS_FONTS, camps_hub._CAMPS_CSS, camps_hub._CAMPS_FILTER_JS
         body_tag = '<body class="camps-hub">'
-    elif hub.get("style") in comedy_hub.PROFILES:  # comedy, music, edm: one layout (comedy_hub.py)
+    elif hub.get("style") in comedy_hub.PROFILES:  # comedy, music, edm, markets, kids, theater: one layout (comedy_hub.py)
         files_out = info_out.setdefault("files", {}) if info_out is not None else None
         kind = hub["style"]
+        big_rooms = NYC_MUSIC_BIG_ROOMS if kind == "music" else (BROADWAY_HOUSES if kind == "theater" else None)
         hero, filters, body = comedy_hub.render_body(
             events, city_of, _is_event_free, hub["query"], hub["title"], hub["subtitle"], CITY_LABELS,
-            files_out=files_out, kind=kind, big_rooms=NYC_MUSIC_BIG_ROOMS if kind == "music" else None,
-            limit=max_events)
+            files_out=files_out, kind=kind, big_rooms=big_rooms, limit=max_events)
         extra_head, extra_css, foot_js = comedy_hub.COMEDY_HEAD, comedy_hub.COMEDY_CSS, comedy_hub.COMEDY_JS
         body_tag = f'<body class="comedy-hub ch-{kind}">'
     elif hub.get("style") == "tech":
@@ -1150,9 +1148,9 @@ def render_hub_page(slug, dated, site_url=None, max_events=120, info_out=None):
         hero, filters, body = film_hub.render_body(events, city_of, hub["query"], "Film, Indie Movies & 35mm", "", CITY_LABELS)
         extra_head, extra_css, foot_js = film_hub.FILM_FONTS, film_hub.FILM_CSS, film_hub.FILM_JS
         body_tag = '<body class="film-hub">'
-    elif hub.get("style") == "markets":
+    elif hub.get("style") == "holiday":
         hero, filters, body = markets_hub.render_body(events, city_of, _is_event_free, hub["query"], hub["title"], hub["subtitle"], CITY_LABELS,
-                                                      holiday=bool(hub.get("holiday")))
+                                                      holiday=True)
         extra_css, foot_js = markets_hub._MARKETS_CSS, markets_hub._HUB_MARKET_JS
         body_tag = '<body class="markets-hub">'
     if slug == "theater":
@@ -1184,10 +1182,38 @@ def render_hub_page(slug, dated, site_url=None, max_events=120, info_out=None):
 
     subscribe_html = "" if is_camps else f'<p class="hub-subscribe">{subscribe_links_html(slug + "/", site_url, hub["title"])}</p>'
     more_guides_html = ""
-    if hub.get("style") in ("markets", "kids", "camps", "edm", "film"):
+    if hub.get("style") in (*comedy_hub.PROFILES, "camps", "film", "holiday"):
         more_guides_html = f"""<nav class="hub-more-guides" aria-label="Explore more NYC guides">
   <h2>Explore More NYC Guides</h2>
   <div class="hub-more-guides-grid">
+    <a href="../music/" class="hub-guide-card{' active' if slug == 'music' else ''}">
+      <span class="hub-guide-card-icon">🎵</span>
+      <div class="hub-guide-card-info">
+        <strong>Live Music &amp; Concerts</strong>
+        <p>Concerts, jazz clubs &amp; indie rooms across all five boroughs</p>
+      </div>
+    </a>
+    <a href="../comedy/" class="hub-guide-card{' active' if slug == 'comedy' else ''}">
+      <span class="hub-guide-card-icon">🎤</span>
+      <div class="hub-guide-card-info">
+        <strong>Stand-Up Comedy</strong>
+        <p>Headliners, improv &amp; club showcases every night</p>
+      </div>
+    </a>
+    <a href="../theater/" class="hub-guide-card{' active' if slug == 'theater' else ''}">
+      <span class="hub-guide-card-icon">🎭</span>
+      <div class="hub-guide-card-info">
+        <strong>Broadway &amp; Theater</strong>
+        <p>Broadway, off-Broadway, ballet, opera &amp; rush deals</p>
+      </div>
+    </a>
+    <a href="../edm/" class="hub-guide-card{' active' if slug == 'edm' else ''}">
+      <span class="hub-guide-card-icon">⚡</span>
+      <div class="hub-guide-card-info">
+        <strong>DJ &amp; EDM Nights</strong>
+        <p>Techno, house &amp; warehouse parties across the five boroughs</p>
+      </div>
+    </a>
     <a href="../markets-festivals/" class="hub-guide-card{' active' if slug == 'markets-festivals' else ''}">
       <span class="hub-guide-card-icon">🛍️</span>
       <div class="hub-guide-card-info">
@@ -1200,20 +1226,6 @@ def render_hub_page(slug, dated, site_url=None, max_events=120, info_out=None):
       <div class="hub-guide-card-info">
         <strong>Kids &amp; Family</strong>
         <p>Storytimes, puppet shows, museum days &amp; nature walks</p>
-      </div>
-    </a>
-    <a href="../summer-camps/" class="hub-guide-card{' active' if slug == 'summer-camps' else ''}">
-      <span class="hub-guide-card-icon">⛺</span>
-      <div class="hub-guide-card-info">
-        <strong>Summer Camps</strong>
-        <p>Day &amp; sleepaway camps with prices, ages &amp; sign-up dates</p>
-      </div>
-    </a>
-    <a href="../edm/" class="hub-guide-card{' active' if slug == 'edm' else ''}">
-      <span class="hub-guide-card-icon">⚡</span>
-      <div class="hub-guide-card-info">
-        <strong>DJ &amp; EDM Nights</strong>
-        <p>Techno, house &amp; warehouse parties across the five boroughs</p>
       </div>
     </a>
   </div>
