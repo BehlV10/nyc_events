@@ -325,6 +325,11 @@ class _PoliteSession(requests.Session):
             HOST_GATE.acquire(host)
             try:
                 resp = super().request(method, url, *args, **kwargs)
+            except (requests.exceptions.ConnectionError, requests.exceptions.ReadTimeout):
+                if attempt == 1 and str(method).upper() == "GET":
+                    time.sleep(2)
+                    continue
+                raise
             finally:
                 HOST_GATE.release(host)
             status = resp.status_code
@@ -3255,7 +3260,7 @@ def scrape_sesh_comedy(url, ua):
     seen = set()
     now = datetime.now(EASTERN)
     try:
-        resp = _SESSION.get("https://seshcomedy.com/showcases.php", headers={"User-Agent": ua}, timeout=10)
+        resp = _SESSION.get("https://seshcomedy.com/showcases.php", headers={"User-Agent": ua}, timeout=25)
         if not resp.ok:
             raise RuntimeError(f"HTTP {resp.status_code}")
         soup = BeautifulSoup(resp.content, "html.parser")
@@ -4048,7 +4053,7 @@ DICE_NYC_FILTERS = (
 
 
 def _dice_page_props(page_url, ua):
-    resp = _SESSION.get(page_url, headers={"User-Agent": ua or UA_CHROME}, timeout=12)
+    resp = _SESSION.get(page_url, headers={"User-Agent": ua or UA_CHROME}, timeout=20)
     resp.raise_for_status()
     tag = BeautifulSoup(resp.text, "html.parser").find("script", id="__NEXT_DATA__")
     if not tag or not tag.string:
@@ -5562,7 +5567,7 @@ def scrape_eventbrite_organizer(url, ua, max_pages=4):
         if page_no:
             time.sleep(EVENTBRITE_API_GAP)
         target = api_url + (f"&continuation={continuation}" if continuation else "")
-        resp = _SESSION.get(target, headers=headers, timeout=12)
+        resp = _SESSION.get(target, headers=headers, timeout=20)
         resp.raise_for_status()
         data = resp.json()
         for ev in data.get("events") or []:
@@ -6407,7 +6412,7 @@ def scrape_meetup(url, ua):
                 "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
                 "Accept-Language": "en-US,en;q=0.9",
             },
-            timeout=15,
+            timeout=25,
         )
         resp.raise_for_status()
         soup = BeautifulSoup(resp.text, "html.parser")
@@ -13898,14 +13903,13 @@ _ALL_VENUES = [
     {"name": "NYC Parks Hikes, Rangers & Outdoor Programs", "url": "https://www.nycgovparks.org/events/hiking", "ua": UA_CHROME, "scraper": scrape_nyc_parks_categories, "default_category": "outdoors"},
     {"name": "Riverside Park Conservancy", "url": "https://riversideparknyc.org/wp-json/tribe/events/v1/events?per_page=50", "ua": UA_CHROME, "scraper": scrape_tribe_events_api, "default_category": "outdoors"},
     {"name": "Prospect Park Alliance", "url": "https://www.prospectpark.org/wp-json/tribe/events/v1/events?per_page=50", "ua": UA_CHROME, "scraper": scrape_tribe_events_api, "default_category": "outdoors"},
-    {"name": "Brooklyn Paramount (Official Calendar)", "url": "https://www.brooklynparamount.com/shows", "ua": UA_CHROME, "scraper": scrape_jsonld, "default_category": "music"},
 
     # Brooklyn Music & Nightlife
     {"name": "Elsewhere Brooklyn", "url": "https://www.elsewherebrooklyn.com/calendar", "ua": UA_CHROME, "scraper": scrape_elsewhere_brooklyn, "default_category": "clubbing"},
     {"name": "The Bell House", "url": "https://www.thebellhouseny.com/shows", "ua": UA_CHROME, "scraper": scrape_bell_house, "default_category": "comedy"},
     {"name": "Littlefield Brooklyn", "url": "https://www.eventbrite.com/api/v3/organizers/18046024060/events/?order_by=start_asc", "ua": UA_CHROME, "scraper": scrape_eventbrite_organizer, "default_category": "comedy"},
     {"name": "Warsaw Brooklyn", "url": "https://www.warsawconcerts.com/", "ua": UA_CHROME, "scraper": scrape_warsaw, "default_category": "music"},
-    {"name": "Brooklyn Paramount", "url": "https://www.bklynparamount.com/", "ua": UA_CHROME, "scraper": scrape_jsonld, "default_category": "music"},
+    # Brooklyn Paramount is a Live Nation room whose own domains 429 scripts; Ticketmaster NYC covers its full calendar.
     {"name": "The Broadway (Bushwick)", "url": "https://www.thebroadway.nyc/showcalendar", "ua": UA_CHROME, "scraper": scrape_squarespace_calendar, "default_category": "music"},
     {"name": "Mama Tried", "url": "https://mamatriedbk.com/upcoming-events", "ua": UA_CHROME, "scraper": scrape_squarespace_calendar, "default_category": "music"},
 
@@ -13916,7 +13920,8 @@ _ALL_VENUES = [
     {"name": "Comedy in Harlem", "url": "https://www.comedyinharlem.com/", "ua": UA_CHROME, "scraper": scrape_jsonld, "default_category": "comedy"},
     {"name": "New York Comedy Club (all locations)", "url": "https://newyorkcomedyclub.com/calendar", "ua": UA_CHROME, "scraper": scrape_jsonld_months, "default_category": "comedy"},
     {"name": "Eastville Comedy Club", "url": "https://www.eastvillecomedy.com/", "ua": UA_CHROME, "scraper": scrape_jsonld, "default_category": "comedy"},
-    {"name": "Stand Up NY", "url": "https://standupny.com/", "ua": UA_CHROME, "scraper": scrape_venuepilot, "default_category": "comedy"},
+    {"name": "Stand Up NY", "url": "https://standupny.com/", "ua": UA_CHROME, "scraper": scrape_venuepilot, "default_category": "comedy",
+     "kwargs": {"account_id": 2535}},
     {"name": "West Side Comedy Club", "url": "https://westsidecomedyclub.com/shows", "ua": UA_CHROME, "scraper": scrape_jsonld_crawl, "default_category": "comedy"},
     {"name": "The Stand West", "url": "https://thestandwest.com/shows", "ua": UA_CHROME, "scraper": scrape_the_stand_west, "default_category": "comedy"},
     {"name": "The PIT (People's Improv Theater)", "url": "https://thepit-nyc.com/calendar/", "ua": UA_CHROME, "scraper": scrape_pit_calendar, "default_category": "comedy"},
@@ -15297,7 +15302,12 @@ def _run_scraper(v):
     key = _host_key(v.get("url"))
     if key is None:
         return v["scraper"](v["url"], v["ua"], **v.get("kwargs", {}))
+    host = _host_of(v.get("url"))
+    if host in HOST_GATE.refused:
+        raise SiteRefused(f"{host} refused us earlier this run ({HOST_GATE.refused[host]})")
     with _HOST_SEMAPHORES[key]:
+        if host in HOST_GATE.refused:
+            raise SiteRefused(f"{host} refused us earlier this run ({HOST_GATE.refused[host]})")
         with _host_failures_lock:
             limit = _HOST_FAILURE_LIMITS.get(key, HOST_FAILURE_LIMIT)
             tripped = _host_failures.get(key, 0) >= limit
@@ -15305,6 +15315,8 @@ def _run_scraper(v):
             raise RuntimeError(f"skipped: {key} failed {limit}+ times in a row this run")
         try:
             result = v["scraper"](v["url"], v["ua"], **v.get("kwargs", {}))
+        except SiteRefused:
+            raise
         except Exception:
             with _host_failures_lock:
                 _host_failures[key] = _host_failures.get(key, 0) + 1
@@ -15564,6 +15576,15 @@ def _run_with_lanes(venues, worker, live, workers=24):
             lane_idx[host].append(i)
         else:
             pool_idx.append(i)
+
+    # Drain each rotated lane stalest-first (uncached first, then oldest cache) so the tail of a
+    # large list like Eventbrite organizers isn't starved if the host stops answering partway.
+    for host, idxs in lane_idx.items():
+        if len(idxs) > 1:
+            def _staleness(idx):
+                cached = _load_venue_cache(venues[idx]["name"], max_age=None)
+                return (cached is not None, cached.get("ts", 0) if cached else 0, idx)
+            idxs.sort(key=_staleness)
 
     results = [None] * len(venues)
 

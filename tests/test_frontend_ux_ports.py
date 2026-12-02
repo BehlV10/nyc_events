@@ -68,6 +68,9 @@ class TestFrontendUxPorts(unittest.TestCase):
         self.assertIn("width: 100%;", popover_css)
         self.assertIn("box-sizing: border-box;", popover_css)
         self.assertIn("padding: 4px 7px;", self.html)
+        # Active #timeframe-toggle-btn must inherit .week-nav button.active dark text on accent bg,
+        # not override color back to var(--accent) (invisible blue-on-blue text).
+        self.assertNotIn("#timeframe-toggle-btn.active", self.html)
 
     def test_boroughs_and_categories_collapsible_on_click(self):
         self.assertIn(".city-section.collapsed > .buckets { display: none; }", self.html)

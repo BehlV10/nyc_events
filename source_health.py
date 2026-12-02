@@ -55,15 +55,32 @@ def _when(e):
         return None
 
 
+def _is_active_ongoing(e, today):
+    """True for undated ongoing/exhibition items (e.g. The Skint Ongoing, museum shows) whose
+    `ends` date is still today or later."""
+    if e.get("date") is not None:
+        return False
+    raw_end = e.get("ends") or e.get("end")
+    if not raw_end:
+        return False
+    try:
+        return datetime.fromisoformat(str(raw_end).replace("Z", "+00:00")).date() >= today
+    except (TypeError, ValueError):
+        return False
+
+
 def source_status(venues, refused=None, now=None, days=WINDOW_DAYS):
     """One row per source: events overall, in the next `days`, the next event, and a status."""
     now = now or datetime.now(timezone.utc)
+    today = now.date()
     soon = now + timedelta(days=days)
     refused = refused or {}
     rows = []
     for v in venues:
-        times = sorted(t for t in (_when(e) for e in v.get("events") or []) if t and t >= now - timedelta(hours=6))
-        near = sum(1 for t in times if t <= soon)
+        ev_list = v.get("events") or []
+        times = sorted(t for t in (_when(e) for e in ev_list) if t and t >= now - timedelta(hours=6))
+        ongoing = sum(1 for e in ev_list if _is_active_ongoing(e, today))
+        near = sum(1 for t in times if t <= soon) + ongoing
         host = urlparse(v.get("url") or "").netloc.lower()
         refusal = next((r for h, r in refused.items() if host == h or host.endswith("." + h) or h.endswith("." + host)), None)
         if v.get("error"):

@@ -4568,10 +4568,6 @@ def render_page(results, split_deferred=False, context_out=None):
     border-color: var(--accent);
     color: var(--accent);
   }}
-  #timeframe-toggle-btn.active {{
-    border-color: var(--accent);
-    color: var(--accent);
-  }}
   /* Phones: simpler event cards (hide scraped description, presenter, and "also on" clutter) */
   @media (max-width: 640px) {{
     .event .desc, .event .presenter-tag, .event .also-on {{ display: none; }}
