@@ -642,13 +642,15 @@ def _build_featured_cards(rows, prof=None):
             score = (3 if r["major"] else 0) + (2 if r["pick"] else 0) + (1 if pricey else 0)
             candidates.append((score, r))
     candidates.sort(key=lambda x: (-x[0], x[1]["date"], x[1]["hour"], x[1]["title"]))
-    grouped, order = {}, []
+    grouped, order, per_venue = {}, [], {}
     for _score, r in candidates:
         # One card per act and room: "LCD Soundsystem | Live @ Brooklyn Steel" and "LCD Soundsystem w/ ..." match.
-        key = (_FEAT_KEY_RE.split(r["title"].lower(), 1)[0].strip()[:40], r["venue"].lower())
+        vlow = r["venue"].lower()
+        key = (_FEAT_KEY_RE.split(r["title"].lower(), 1)[0].strip()[:40], vlow)
         if key not in grouped:
-            if len(order) >= 12:
+            if len(order) >= 50 or per_venue.get(vlow, 0) >= 10:
                 continue
+            per_venue[vlow] = per_venue.get(vlow, 0) + 1
             grouped[key] = {
                 "date_lbl": r["date_short"],
                 "title": r["title"],
@@ -1166,12 +1168,20 @@ COMEDY_JS = """<script>
     return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
   }
 
-  // Featured carousel scroll arrows
+  // Featured carousel scroll arrows (advance by one full visible page of cards)
   var car = document.getElementById('ch-carousel');
   var prev = document.getElementById('ch-prev'), next = document.getElementById('ch-next');
   if (car && prev && next) {
-    prev.addEventListener('click', function () { car.scrollBy({ left: -520, behavior: 'smooth' }); });
-    next.addEventListener('click', function () { car.scrollBy({ left: 520, behavior: 'smooth' }); });
+    function pageStep() {
+      var cards = car.querySelectorAll('.ch-feat');
+      if (cards.length < 2) return car.clientWidth || 520;
+      var step = cards[1].offsetLeft - cards[0].offsetLeft;
+      if (step <= 0) return car.clientWidth || 520;
+      var perPage = Math.max(1, Math.floor((car.clientWidth + 16) / step));
+      return perPage * step;
+    }
+    prev.addEventListener('click', function () { car.scrollBy({ left: -pageStep(), behavior: 'smooth' }); });
+    next.addEventListener('click', function () { car.scrollBy({ left: pageStep(), behavior: 'smooth' }); });
   }
 
   // Mobile sidebar toggle
