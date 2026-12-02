@@ -170,6 +170,36 @@ class RefusedSourceKeepsDataTest(unittest.TestCase):
         self.assertEqual(len(res["events"]), 1)
         save.assert_not_called()
 
+    def test_site_refused_does_not_trip_circuit_breaker(self):
+        scrapers._reset_host_breakers()
+        HOST_GATE.reset()
+        v = {"name": "EB Org", "url": "https://www.eventbrite.com/api/v3/organizers/123/events/", "ua": "UA",
+             "scraper": lambda u, ua: (_ for _ in ()).throw(SiteRefused("403"))}
+        for _ in range(4):
+            with self.assertRaises(SiteRefused):
+                scrapers._run_scraper(v)
+        HOST_GATE.reset()
+        scrapers._reset_host_breakers()
+
+    def test_get_retries_once_on_transient_connection_error(self):
+        HOST_GATE.reset()
+        ok_resp = mock.Mock(status_code=200)
+        with mock.patch("requests.Session.request", side_effect=[scrapers.requests.exceptions.ConnectionError("reset"), ok_resp]) as req, \
+                mock.patch("scrapers.time.sleep"):
+            got = scrapers._SESSION.get("https://retry.example/page", timeout=5)
+        self.assertIs(got, ok_resp)
+        self.assertEqual(req.call_count, 2)
+        HOST_GATE.reset()
+
+    def test_post_does_not_retry_on_connection_error(self):
+        HOST_GATE.reset()
+        with mock.patch("requests.Session.request", side_effect=scrapers.requests.exceptions.ConnectionError("reset")) as req, \
+                mock.patch("scrapers.time.sleep"):
+            with self.assertRaises(scrapers.requests.exceptions.ConnectionError):
+                scrapers._SESSION.post("https://retry.example/graphql", timeout=5)
+        self.assertEqual(req.call_count, 1)
+        HOST_GATE.reset()
+
 
 class CacheCodeHashTest(unittest.TestCase):
     def test_fresh_cache_from_other_code_is_ignored_but_fallback_keeps_it(self):
@@ -215,6 +245,18 @@ class SourceHealthTests(unittest.TestCase):
         self.assertEqual(got, {"Broken": ("error", 0, None), "Blocked": ("refused", 1, "2026-11-08"),
                                "Seasonal": ("empty", 0, "2026-12-20"), "Good": ("ok", 1, "2026-11-08")})
         self.assertEqual([r["source"] for r in rows], ["Broken", "Blocked", "Seasonal", "Good"])
+
+    def test_ongoing_undated_events_count_as_ok_until_end_date(self):
+        now = datetime(2026, 12, 2, 17, 0, tzinfo=timezone.utc)
+        venues = [
+            {"venue": "Skint Ongoing", "url": "https://www.theskint.com/ongoing-events/",
+             "events": [{"name": "Holiday Market", "date": None, "ends": "2026-12-24", "_exhibition": True}]},
+            {"venue": "Expired Ongoing", "url": "https://old.example/",
+             "events": [{"name": "Past Show", "date": None, "ends": "2026-11-30", "_exhibition": True}]},
+        ]
+        rows = source_health.source_status(venues, now=now)
+        got = {r["source"]: (r["status"], r["next_two_weeks"]) for r in rows}
+        self.assertEqual(got, {"Skint Ongoing": ("ok", 1), "Expired Ongoing": ("empty", 0)})
 
     def test_report_written_to_cache_and_summary(self):
         import tempfile
