@@ -17,6 +17,14 @@
    "url": "https://www.todaytix.com/nyc/shows/47264-a-few-good-men"
   },
   {
+   "name": "A View from the Bridge",
+   "venue": "La MaMa Experimental Theatre Club",
+   "price": 119,
+   "lottery": 10,
+   "category": "Plays",
+   "url": "https://www.todaytix.com/nyc/shows/46495-a-view-from-the-bridge"
+  },
+  {
    "name": "Aladdin",
    "venue": "New Amsterdam Theatre",
    "price": 62,
@@ -43,7 +51,7 @@
   {
    "name": "Buena Vista Social Club",
    "venue": "Gerald Schoenfeld Theatre ",
-   "price": 61,
+   "price": 62,
    "lottery": null,
    "category": "Musicals",
    "url": "https://www.todaytix.com/nyc/shows/31351-buena-vista-social-club"
@@ -55,14 +63,6 @@
    "lottery": null,
    "category": "Musicals",
    "url": "https://www.todaytix.com/nyc/shows/22-chicago"
-  },
-  {
-   "name": "Damn Yankees",
-   "venue": "Marquis Theatre",
-   "price": 82,
-   "lottery": null,
-   "category": "Musicals",
-   "url": "https://www.todaytix.com/nyc/shows/48253-damn-yankees"
   },
   {
    "name": "Dirty Dancing",
@@ -99,7 +99,7 @@
   {
    "name": "Hadestown",
    "venue": "Walter Kerr Theatre ",
-   "price": 62,
+   "price": 59,
    "lottery": null,
    "category": "Musicals",
    "url": "https://www.todaytix.com/nyc/shows/14748-hadestown"
@@ -177,6 +177,14 @@
    "url": "https://www.todaytix.com/nyc/shows/41018-maybe-happy-ending-on-broadway"
   },
   {
+   "name": "Midnight",
+   "venue": "Daryl Roth Theatre",
+   "price": 70,
+   "lottery": null,
+   "category": "Musicals",
+   "url": "https://www.todaytix.com/nyc/shows/47251-midnight"
+  },
+  {
    "name": "MJ The Musical",
    "venue": "Neil Simon Theatre",
    "price": 81,
@@ -235,7 +243,7 @@
   {
    "name": "Spring Awakening",
    "venue": "Studio Seaview",
-   "price": 104,
+   "price": 139,
    "lottery": 40,
    "category": "Musicals",
    "url": "https://www.todaytix.com/nyc/shows/14428-spring-awakening"
@@ -289,14 +297,6 @@
    "url": "https://www.todaytix.com/nyc/shows/43812-the-lost-boys-on-broadway"
   },
   {
-   "name": "The Magic Flute - Holiday Presentation",
-   "venue": "Metropolitan Opera House",
-   "price": 45,
-   "lottery": null,
-   "category": "Opera",
-   "url": "https://www.todaytix.com/nyc/shows/31926-mozarts-the-magic-flute-holiday-presentation"
-  },
-  {
    "name": "The Odd Couple",
    "venue": "Stephen Sondheim Theatre",
    "price": 161,
@@ -313,12 +313,12 @@
    "url": "https://www.todaytix.com/nyc/shows/43905-the-rocky-horror-show-on-broadway"
   },
   {
-   "name": "Three Days of Rain",
-   "venue": "Longacre Theatre",
-   "price": 49,
+   "name": "The Visitors",
+   "venue": "The Irene Diamond Stage at the Pershing Square Signature Center",
+   "price": 34,
    "lottery": null,
    "category": "Plays",
-   "url": "https://www.todaytix.com/nyc/shows/47295-three-days-of-rain"
+   "url": "https://www.todaytix.com/nyc/shows/47139-the-visitors"
   },
   {
    "name": "Wanted",
@@ -331,13 +331,13 @@
   {
    "name": "Wicked",
    "venue": "Gershwin Theatre",
-   "price": 89,
+   "price": 80,
    "lottery": null,
    "category": "Musicals",
    "url": "https://www.todaytix.com/nyc/shows/1-wicked"
   }
  ],
- "fetched_at": "2026-12-02T07:35:36+00:00",
+ "fetched_at": "2026-12-02T21:02:05+00:00",
  "broadway": {
   "week_of": "2026-11-30",
   "shows": [
