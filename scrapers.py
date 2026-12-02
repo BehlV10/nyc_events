@@ -3464,7 +3464,7 @@ def scrape_ticketmaster_nyc(_url, _ua):
                     None,
                 ) or next((im.get("url") for im in imgs if im.get("url")), None)
 
-                events.append({
+                ev_dict = {
                     "name": ev.get("name"),
                     "date": iso,
                     "time_unknown": _tm_time_unknown(start),
@@ -3476,7 +3476,9 @@ def scrape_ticketmaster_nyc(_url, _ua):
                     "price": price,
                     "category": guess_category(ev.get("name"), cat, venue=venue),
                     "genre": _tm_native_genre(ev),
-                })
+                }
+                ev_dict.update(_tm_sales_info(ev))
+                events.append(ev_dict)
         except Exception as exc:
             failures += 1
             print(f"  Ticketmaster window {win_start} failed: {exc}")
@@ -4582,7 +4584,7 @@ def scrape_bowery_presents(url, ua):
                 k = (name.lower(), dt.isoformat(), v_title.lower())
                 if k not in seen:
                     seen.add(k)
-                    events.append({
+                    ev_dict = {
                         "name": name[:100],
                         "date": dt.isoformat(),
                         "url": t_url,
@@ -4590,10 +4592,87 @@ def scrape_bowery_presents(url, ua):
                         "address": v_addr,
                         "price": price,
                         "category": "music",
-                    })
+                    }
+                    ev_dict.update(_aeg_sales_info(ev, now=now))
+                    events.append(ev_dict)
         except Exception:
             pass
     return events
+
+
+def _tm_sales_info(ev, now=None):
+    """Extract upcoming/recent public on-sale and presale info from a Ticketmaster Discovery event."""
+    sales = ev.get("sales") or {}
+    pub = sales.get("public") or {}
+    pub_start = pub.get("startDateTime")
+    if not pub_start or pub.get("startTBD"):
+        return {}
+    now_utc = now or datetime.now(timezone.utc)
+    try:
+        pub_dt = datetime.fromisoformat(pub_start.replace("Z", "+00:00"))
+    except Exception:
+        return {}
+    if (now_utc - pub_dt).total_seconds() > 3 * 86400:
+        return {}
+    out = {"onsale": pub_start}
+    presales = sales.get("presales") or []
+    valid_starts = []
+    for p in presales:
+        ps = p.get("startDateTime")
+        pe = p.get("endDateTime")
+        if not ps:
+            continue
+        try:
+            ps_dt = datetime.fromisoformat(ps.replace("Z", "+00:00"))
+            pe_dt = datetime.fromisoformat(pe.replace("Z", "+00:00")) if pe else None
+        except Exception:
+            continue
+        if pe_dt is None or pe_dt > now_utc:
+            valid_starts.append((ps_dt, ps))
+    if valid_starts:
+        valid_starts.sort(key=lambda x: x[0])
+        out["presale"] = valid_starts[0][1]
+    if presales:
+        out["presale_count"] = len(presales)
+    return out
+
+
+def _aeg_sales_info(ev, now=None):
+    """Extract upcoming/recent AXS/AEG public on-sale and presale info from a Bowery Presents event."""
+    now_utc = now or datetime.now(timezone.utc)
+    ons_raw = ev.get("onsaleDateTimeUTC") or ev.get("onsaleDateTime")
+    if not ons_raw:
+        return {}
+    try:
+        ons_dt = datetime.fromisoformat(str(ons_raw).replace("Z", "+00:00"))
+        if ons_dt.tzinfo is None:
+            ons_dt = ons_dt.replace(tzinfo=timezone.utc if ev.get("onsaleDateTimeUTC") else EASTERN)
+        ons_utc = ons_dt.astimezone(timezone.utc)
+    except Exception:
+        return {}
+    if (now_utc - ons_utc).total_seconds() > 3 * 86400:
+        return {}
+    out = {"onsale": ons_utc.strftime("%Y-%m-%dT%H:%M:%SZ")}
+    pre_raw = ev.get("presaleDateTimeUTC") or ev.get("presaleDateTime")
+    pre_end_raw = ev.get("presaleEndDateTimeUTC") or ev.get("presaleEndDateTime")
+    if pre_raw:
+        try:
+            pre_dt = datetime.fromisoformat(str(pre_raw).replace("Z", "+00:00"))
+            if pre_dt.tzinfo is None:
+                pre_dt = pre_dt.replace(tzinfo=timezone.utc if ev.get("presaleDateTimeUTC") else EASTERN)
+            pre_utc = pre_dt.astimezone(timezone.utc)
+            end_utc = None
+            if pre_end_raw:
+                end_dt = datetime.fromisoformat(str(pre_end_raw).replace("Z", "+00:00"))
+                if end_dt.tzinfo is None:
+                    end_dt = end_dt.replace(tzinfo=timezone.utc if ev.get("presaleEndDateTimeUTC") else EASTERN)
+                end_utc = end_dt.astimezone(timezone.utc)
+            if end_utc is None or end_utc > now_utc:
+                out["presale"] = pre_utc.strftime("%Y-%m-%dT%H:%M:%SZ")
+                out["presale_count"] = 1
+        except Exception:
+            pass
+    return out
 
 
 def scrape_alamo_drafthouse(url, ua):
