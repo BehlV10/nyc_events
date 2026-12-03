@@ -11,7 +11,7 @@
   {
    "name": "A Few Good Men",
    "venue": "Vivian Beaumont Theater - Lincoln Center Theater",
-   "price": 166,
+   "price": 201,
    "lottery": null,
    "category": "Plays",
    "url": "https://www.todaytix.com/nyc/shows/47264-a-few-good-men"
@@ -177,12 +177,12 @@
    "url": "https://www.todaytix.com/nyc/shows/41018-maybe-happy-ending-on-broadway"
   },
   {
-   "name": "Midnight",
-   "venue": "Daryl Roth Theatre",
-   "price": 70,
+   "name": "Mix and Master",
+   "venue": "Todd Haimes Theatre",
+   "price": 53,
    "lottery": null,
-   "category": "Musicals",
-   "url": "https://www.todaytix.com/nyc/shows/47251-midnight"
+   "category": "Plays",
+   "url": "https://www.todaytix.com/nyc/shows/46813-mix-and-master"
   },
   {
    "name": "MJ The Musical",
@@ -195,7 +195,7 @@
   {
    "name": "Much Ado About Nothing",
    "venue": "Winter Garden Theatre",
-   "price": 97,
+   "price": 122,
    "lottery": null,
    "category": "Plays",
    "url": "https://www.todaytix.com/nyc/shows/46347-much-ado-about-nothing-on-broadway"
@@ -297,6 +297,14 @@
    "url": "https://www.todaytix.com/nyc/shows/43812-the-lost-boys-on-broadway"
   },
   {
+   "name": "The Magic Flute - Holiday Presentation",
+   "venue": "Metropolitan Opera House",
+   "price": 45,
+   "lottery": null,
+   "category": "Opera",
+   "url": "https://www.todaytix.com/nyc/shows/31926-mozarts-the-magic-flute-holiday-presentation"
+  },
+  {
    "name": "The Odd Couple",
    "venue": "Stephen Sondheim Theatre",
    "price": 161,
@@ -311,14 +319,6 @@
    "lottery": 30,
    "category": "Musicals",
    "url": "https://www.todaytix.com/nyc/shows/43905-the-rocky-horror-show-on-broadway"
-  },
-  {
-   "name": "The Visitors",
-   "venue": "The Irene Diamond Stage at the Pershing Square Signature Center",
-   "price": 34,
-   "lottery": null,
-   "category": "Plays",
-   "url": "https://www.todaytix.com/nyc/shows/47139-the-visitors"
   },
   {
    "name": "Wanted",
@@ -337,7 +337,7 @@
    "url": "https://www.todaytix.com/nyc/shows/1-wicked"
   }
  ],
- "fetched_at": "2026-12-02T21:02:05+00:00",
+ "fetched_at": "2026-12-03T12:20:35+00:00",
  "broadway": {
   "week_of": "2026-11-30",
   "shows": [
@@ -669,7 +669,7 @@
       "type": "MTC35",
       "fee": "",
       "note": "",
-      "link": "https://www.manhattantheatreclub.com/_old-join/mtc35/"
+      "link": "https://www.telecharge.com/Awake-And-Sing-Tickets"
      }
     ]
    },
@@ -1096,7 +1096,7 @@
     "special": [
      {
       "price": "$30",
-      "type": "30 under 30",
+      "type": "30 Under 30",
       "fee": "",
       "note": "",
       "link": "https://2st.com/shows/gloria#calendar"
@@ -1703,13 +1703,6 @@
       "fee": "",
       "note": "nyc only",
       "link": "https://www.manhattantheatreclub.com/_old-join/college-students/"
-     },
-     {
-      "price": "$35",
-      "type": "MTC35",
-      "fee": "",
-      "note": "",
-      "link": "https://www.manhattantheatreclub.com/_old-join/mtc35/"
      }
     ]
    },
@@ -2148,13 +2141,6 @@
     "sro": [],
     "special": [
      {
-      "price": "$10",
-      "type": "Hiptix High",
-      "fee": "",
-      "note": "",
-      "link": ""
-     },
-     {
       "price": "$30",
       "type": "Hiptix",
       "fee": "",
@@ -2261,7 +2247,7 @@
       "type": "student",
       "fee": "",
       "note": "",
-      "link": "https://www.instagram.com/p/DAitTktONZY/"
+      "link": ""
      }
     ],
     "lottery": [
@@ -2279,7 +2265,7 @@
       "type": "",
       "fee": "",
       "note": "",
-      "link": "https://sixonbroadway.com/lottery.php"
+      "link": ""
      }
     ],
     "special": []
@@ -2504,7 +2490,7 @@
       "type": "student",
       "fee": "",
       "note": "",
-      "link": "https://2st.com/visit/rush-30-under-30#:~:text=student%20access"
+      "link": ""
      },
      {
       "price": "$45",
@@ -2527,10 +2513,10 @@
     "special": [
      {
       "price": "$30",
-      "type": "30 under 30",
+      "type": "30 Under 30",
       "fee": "",
       "note": "",
-      "link": "https://2st.com/visit/rush-30-under-30#:~:text=age%2030"
+      "link": "https://cart.2st.com/events/6334"
      }
     ]
    },
@@ -2572,7 +2558,7 @@
       "type": "student",
       "fee": "",
       "note": "",
-      "link": "https://www.instagram.com/p/C48RZvUtnNy/?img_index=2"
+      "link": ""
      },
      {
       "price": "$40",
@@ -2760,7 +2746,7 @@
       "type": "30 under 30",
       "fee": "",
       "note": "",
-      "link": "https://www.instagram.com/p/C4jJkQYOk6Z/?img_index=3"
+      "link": ""
      },
      {
       "price": "$45",
@@ -3100,7 +3086,7 @@
       "type": "student",
       "fee": "",
       "note": "",
-      "link": "https://www.instagram.com/p/DX7lqqdiZ22/"
+      "link": ""
      }
     ],
     "lottery": [
@@ -3119,7 +3105,7 @@
       "type": "student",
       "fee": "",
       "note": "tue-thu only",
-      "link": "https://wickedthemusical.com/broadway-faq/#are-there-student-rates-available"
+      "link": ""
      },
      {
       "price": "$79",
