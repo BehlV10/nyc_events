@@ -1,0 +1,8 @@
+{
+  "_note": "Hand-entered pictures for featured-row cards whose ticket pages block scripts (403 / Cloudflare challenge on AXS, SeatGeek, RA, GrowNYC). Key: the full show title, lowercase, single spaces; or just the act part (before ' - ', ':', '|', ' with '). Value: the picture URL, looked up by hand on the venue's or promoter's own page.",
+  "carl craig": "https://imgproxy.ra.co/_/rt:fill/h:630/w:1200/quality:50/aHR0cHM6Ly9pbWFnZXMucmEuY28vYTRkY2E2MDlhNmQxZGNlMjYyYWViZWI2ZTA5MmJhMGJkNDQ4OWQyMS5qcGc=",
+  "ian asher": "https://images.discovery-prod.axs.com/2026/10/ian-asher-tickets_12-31-26_18_6ac9488221592.jpg",
+  "the dj amsal experience": "https://images.discovery-prod.axs.com/2026/10/uploadedimage_6ae1039504d38.jpg",
+  "union square greenmarket": "https://d2ixq7o8tltffw.cloudfront.net/wp-content/uploads/2026/01/24154018/Union_Square_Greenmarket_AmandaGentilePhoto_24-54-1024x683.jpg",
+  "zarna garg": "https://platform-assets.msg.com/event-engine/261231_BT_Zarna_Garg_EDP-VLP_1024x576_1776780223380.jpg"
+}
