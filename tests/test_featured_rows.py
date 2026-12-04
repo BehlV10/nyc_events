@@ -148,11 +148,23 @@ class OtherRows(unittest.TestCase):
                _ev("Brett Goldstein Personalized Signed Tour Poster", "Beacon Theatre", 3),
                _ev("Red Christmas Truck Paint Night (Sketched)", "City Winery", 4),
                _ev("Hunger Games Trivia Night", "Symphony Space", 5),
+               _ev("Holiday Cookie Decorating for Adults", "Q.E.D. Astoria", 5),
                _ev("Godfrey", "Town Hall", 6)]
         hero = _render(evs, "comedy")
-        for gone in ("VIP M&amp;G", "Signed Tour Poster", "Paint Night", "Trivia"):
+        for gone in ("VIP M&amp;G", "Signed Tour Poster", "Paint Night", "Trivia", "Cookie"):
             self.assertNotIn(gone, hero)
         self.assertIn("Godfrey", hero)
+
+    def test_comedy_row_is_comedy_and_not_nightly_lineups(self):
+        evs = [_ev("Jessica Kirson Live in New York", "Gotham Comedy Club", 2, image="https://i/1.jpg"),
+               _ev("Marina Franklin, Dante Nero, Sam Morril, Mark Normand", "Comedy Cellar", 2, image="https://i/2.jpg"),
+               _ev("New York Comedy Club Presents", "New York Comedy Club", 3, image="https://i/3.jpg"),
+               _ev("Winter Gala Benefit", "Brooklyn Museum", 4, image="https://i/4.jpg"),
+               _ev("John Oliver & Seth Meyers", "Beacon Theatre", 5, image="https://i/5.jpg"),
+               _ev("The Moth StorySLAM", "Housing Works Bookstore", 6, image="https://i/6.jpg")]
+        hero = _render(evs, "comedy")
+        self.assertEqual(_titles(hero), ["Jessica Kirson Live in New York", "John Oliver &amp; Seth Meyers",
+                                         "The Moth StorySLAM"])
 
     def test_theater_and_music_rows_use_the_same_rules(self):
         evs = [_ev("Hamilton Merch Bundle Add-on", "Richard Rodgers Theatre", 3),

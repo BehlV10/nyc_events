@@ -54,6 +54,25 @@ _EDM_FEAT_NOISE_RE = re.compile(
 )
 _PROMO_EMOJI_RE = re.compile("[\u2600-\u27bf\u303d\U0001F300-\U0001FAFF]")
 
+# For the headliners row: a comedy show, not something else a source filed under comedy (a gala, a
+# workshop, a book-club meeting), and not a club's nightly lineup ("Marina Franklin, Dante Nero, ...").
+_COMEDY_WORDS_RE = re.compile(r"(?i)\b(comed\w*|comic|stand-?up|improv|sketch|roast|laugh\w*|funny|jokes?|"
+                              r"storyslam|the moth|punderdome|crowd work|satire)\b")
+_COMEDY_ROOM_RE = re.compile(r"(?i)\b(comedy|improv|laugh|caveat|the stand|gotham|eastville|creek and the cave|"
+                             r"littlefield|the pit|asssscat|ucb|magnet theater|union hall|bell house)\b")
+_LINEUP_RE = re.compile(r"^[^,]+(?:,[^,]+){3,}$|^new york comedy club presents$", re.I)
+
+
+def _is_comedy_headliner(e, big_room=False):
+    title = e.get("name") or ""
+    if _LINEUP_RE.search(title.strip()):
+        return False
+    if big_room:
+        return True
+    venue = f"{e.get('venue') or ''} {e.get('_source_venue') or ''}"
+    return bool(_COMEDY_WORDS_RE.search(f"{title} {(e.get('description') or '')[:200]}") or _COMEDY_ROOM_RE.search(venue))
+
+
 _IMPROV_RE = re.compile(r"\b(improv|sketch|asssscat|harold|ucb|magnet|second city|musical improv|crowd work)\b", re.I)
 _OPENMIC_RE = re.compile(r"\b(open mic|open-mic|mic night|bucket pull|sign[- ]?up mic)\b", re.I)
 _PRICE_NUM_RE = re.compile(r"\$\s*(\d+(?:\.\d{2})?)")
@@ -235,6 +254,7 @@ def _profile(kind):
     prof["kind"] = kind
     if kind == "comedy":
         prof["style_of"], prof["big_rooms"], prof["feat_skip_re"] = _classify_style, MAJOR_THEATERS, _GENERIC_SHOWCASE_RE
+        prof["on_topic"] = _is_comedy_headliner
     elif kind == "music":
         prof["style_of"] = _music_style
     elif kind == "edm":
@@ -650,7 +670,7 @@ _FEAT_ADDON_RE = re.compile(r"(?i)\b(?:add-?on|(?:personali[sz]ed )?signed (?:to
                             r"merch(?:andise)? (?:bundle|package)|parking|vip (?:package|upgrade)|gift card|"
                             r"meet (?:&|and) greet (?:package|upgrade)|vip m&g|pre-?show dinner|seat upgrade|"
                             r"paint night|whiske?y tasting|wine tasting|cheese tasting|cask curation|trivia|"
-                            r"in conversation)\b")
+                            r"in conversation|cookie decorating|lectures? on tap)\b")
 
 
 def _feat_key(title):
