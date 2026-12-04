@@ -282,6 +282,13 @@ HUBS = {
         "subtitle": "Holiday markets and winter villages, tree lightings and Dyker Heights lights, the Nutcracker, Christmas Spectacular and holiday concerts, Santa visits, menorah lightings, Kwanzaa and solstice celebrations, pop-up holiday bars and New Year's Eve parties across the five boroughs.",
         "badge": "HOLIDAY SEASON", "query": "#q=holiday",
     },
+    # Editor's picks and top listings on the shared hub layout (comedy_hub "highlights"), as on Boston's
+    # /highlights/. The old /event-highlights/ day list redirects here.
+    "highlights": {
+        "title": "NYC Event Highlights: The Best Things to Do", "style": "highlights", "limit": 1000,
+        "subtitle": "Hand-picked concerts, theater, comedy, film, markets, and standout events across Manhattan, Brooklyn, Queens, the Bronx and Staten Island.",
+        "badge": "EVENT HIGHLIGHTS", "query": "#picks=1&t=all",
+    },
     # Activity guides
     "music": {
         "title": "Live Music & Concerts in NYC", "bucket": "Music & nightlife", "cats": {"music"}, "style": "music",
@@ -693,9 +700,10 @@ def hub_events(hub, dated, limit=None):
     """Deduplicated upcoming events matching a hub's filters, in start order."""
     if hub.get("style") == "camps":
         return camps.load_camps()
-    from template import _event_city, _is_event_free, listing_sold_out
+    from template import _event_city, _get_event_highlight, _is_event_free, _load_highlights, listing_sold_out
     from venues_geo import resolve_event_geo
 
+    highlights = _load_highlights() if hub.get("style") == "highlights" else None
     today = datetime.now(EASTERN).date()
     time_rule = hub.get("time")
     keywords = tuple(k.lower() for k in hub.get("keywords") or ())
@@ -718,6 +726,12 @@ def hub_events(hub, dated, limit=None):
             continue
         cat = e.get("category") or "other"
         if cat == "dance class" or (cat == "services" and hub.get("niche") != "crafts"):
+            continue
+        if hub.get("style") == "highlights":   # every pick, whatever its category
+            if _get_event_highlight(e, highlights):
+                out.append(e)
+                if limit and len(out) >= limit:
+                    break
             continue
         if cat == "family" and hub.get("bucket") != "Kids & Family" and not (is_markets or is_holiday):
             continue
@@ -853,8 +867,8 @@ def site_footer_links(prefix="../"):
 
 # The same bar, in the same order, on every subpage (matches the Boston site).
 _CORE_NAV_SLUGS = (
-    ("event-highlights", "Highlights"),
     ("things-to-do", "Things to Do"),
+    ("highlights", "Highlights"),
     ("music", "Music"),
     ("edm", "EDM"),
     ("comedy", "Comedy"),
@@ -1019,7 +1033,7 @@ def render_hub_page(slug, dated, site_url=None, max_events=120, info_out=None):
     is_camps = hub.get("style") == "camps"
     events = hub_events(hub, dated)
     city_of = lambda e: _event_city(e.get("venue"), e.get("_source_venue"), geo=resolve_event_geo(e), event=e)
-    if hub.get("style") in ("kids", "edm", "markets", "holiday", "film", "theater"):
+    if hub.get("style") in ("kids", "edm", "markets", "holiday", "film", "theater", "highlights"):
         events = [e for e in events if city_of(e) != "other"]  # the page is laid out by borough
     if is_camps:
         thin = is_thin(events["camps"])
@@ -1129,7 +1143,8 @@ def render_hub_page(slug, dated, site_url=None, max_events=120, info_out=None):
     elif hub.get("style") in comedy_hub.PROFILES:  # comedy, music, edm, markets, kids, theater: one layout (comedy_hub.py)
         files_out = info_out.setdefault("files", {}) if info_out is not None else None
         kind = hub["style"]
-        big_rooms = NYC_MUSIC_BIG_ROOMS if kind == "music" else (BROADWAY_HOUSES if kind == "theater" else None)
+        big_rooms = {"music": NYC_MUSIC_BIG_ROOMS, "theater": BROADWAY_HOUSES,
+                     "highlights": NYC_MUSIC_BIG_ROOMS + BROADWAY_HOUSES + comedy_hub.MAJOR_THEATERS}.get(kind)
         hero, filters, body = comedy_hub.render_body(
             events, city_of, _is_event_free, hub["query"], hub["title"], hub["subtitle"], CITY_LABELS,
             files_out=files_out, kind=kind, big_rooms=big_rooms, limit=max_events)
@@ -1343,7 +1358,7 @@ def render_visitor_guide_page(site_url=None):
     <h2>This week's events</h2>
     <p>Our calendar lists thousands of events across the five boroughs, updated every day.</p>
     <ul>
-      <li><a href="../event-highlights/">Highlights</a>: our picks for each day.</li>
+      <li><a href="../highlights/">Highlights</a>: our picks for each day.</li>
       <li><a href="../this-weekend/">Things to do this weekend</a></li>
       <li><a href="../free/">Free events</a></li>
       <li><a href="../">The full calendar</a></li>
@@ -1377,13 +1392,6 @@ def build_sitemap(site_url=None, lastmod=None, exclude=(), extra=()):
     lastmod = lastmod or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S+00:00")
     urls = [("", "hourly", "1.0")] + [(f"{s}/", "hourly", "0.9" if HUBS[s].get("time") else "0.8")
                                       for s in HUBS if s not in exclude and not HUBS[s].get("canonical")]
-    urls.append(("event-highlights/", "daily", "0.9"))
-    try:
-        from roundup_guide import roundup_guide_paths
-        for gp in roundup_guide_paths():
-            urls.append((gp, "daily", "0.9"))
-    except Exception:
-        pass
     urls.append((f"{newsletter.PAGE_SLUG}/", "monthly", "0.6"))
     urls.append((f"{GUIDE_SLUG}/", "monthly", "0.8"))
     urls.extend((f"{p}/", "yearly", "0.3") for p in policy_pages.PAGES)
@@ -1449,7 +1457,8 @@ HUB_REDIRECTS = {"dj-techno-nights-nyc": "edm", "comedy-nyc": "comedy",
                  # Their URLs stay alive for the weekly email and old Reddit posts.
                  "weekend": "highlights", "weekdays": "highlights",
                  "weekend-guide": "highlights", "weekday-guide": "highlights",
-                 "things-to-do-nyc": "things-to-do"}  # the visitor's guide's first address
+                 "things-to-do-nyc": "things-to-do",
+                 "event-highlights": "highlights"}   # the old day-by-day list; the hub replaced it  # the visitor's guide's first address
 
 
 def render_redirect_page(new_slug, site_url=None):
@@ -1538,16 +1547,7 @@ def write_seo_files(base_dir, dated, total_events, n_sources, site_url=None, ven
     with open(path, "w", encoding="utf-8") as f:
         f.write(render_visitor_guide_page(site_url))
     written.append(path)
-    try:
-        from highlights_page import write_highlights_page
-        written.append(write_highlights_page(base_dir, dated=dated, site_url=site_url))
-    except Exception as e:
-        print(f"Warning: failed to write event-highlights page: {e}")
-    try:
-        from roundup_guide import write_roundup_guides
-        written.extend(write_roundup_guides(base_dir, site_url=site_url))
-    except Exception as e:
-        print(f"Warning: failed to write highlights page: {e}")
+    # /highlights/ is a hub above; /event-highlights/ and the old guide URLs forward to it (HUB_REDIRECTS).
     for name, content in (
         ("sitemap.xml", build_sitemap(site_url, exclude=thin, extra=venue_sitemap)),
         ("robots.txt", build_robots(site_url)),

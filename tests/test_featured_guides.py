@@ -6,7 +6,6 @@ from datetime import datetime, timezone
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-import roundup_guide  # noqa: E402
 import seo  # noqa: E402
 import template as T  # noqa: E402
 
@@ -21,7 +20,7 @@ class FeaturedGuidesTests(unittest.TestCase):
             self.assertLess(featured, aside.index("Deals &amp; lotteries"))
 
     def test_every_featured_link_is_a_built_page(self):
-        pages = set(seo.HUBS) | {p.rstrip("/") for p in roundup_guide.roundup_guide_paths()} | {"event-highlights", seo.GUIDE_SLUG}
+        pages = set(seo.HUBS) | {seo.GUIDE_SLUG}
         from datetime import date
         for _icon, _label, _color, links in T._featured_guides(date(2026, 12, 1)):
             for href, _text in links:

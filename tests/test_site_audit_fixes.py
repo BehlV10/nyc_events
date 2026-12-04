@@ -7,7 +7,6 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import camps_hub  # noqa: E402
-import roundup_guide  # noqa: E402
 import scrapers  # noqa: E402
 import seo  # noqa: E402
 import template as T  # noqa: E402
@@ -73,19 +72,16 @@ class OldGuideUrlsRedirect(unittest.TestCase):
     """/weekend/, /weekdays/ and the weekend/weekday guides were folded into /highlights/ (as in Boston)."""
 
     def test_old_urls_forward_to_highlights(self):
-        import tempfile
-        for slug in ("weekend", "weekdays", "weekend-guide", "weekday-guide"):
+        for slug in ("event-highlights", "weekend", "weekdays", "weekend-guide", "weekday-guide"):
             self.assertEqual(seo.HUB_REDIRECTS[slug], "highlights")
             self.assertNotIn(slug, seo.HUBS)
         page = seo.render_redirect_page("highlights", "https://nycfunevents.com")
         self.assertIn('location.replace("../highlights/"', page)
-        with tempfile.TemporaryDirectory() as d:
-            self.assertEqual(len(roundup_guide.write_roundup_guides(d, "https://nycfunevents.com")), 1)
-            self.assertEqual(sorted(os.listdir(d)), ["highlights"])
+        self.assertEqual(seo.HUBS["highlights"]["style"], "highlights")
 
     def test_sitemap_has_highlights_not_the_old_urls(self):
         sm = seo.build_sitemap(site_url="https://nycfunevents.com")
-        for slug in ("weekend", "weekdays", "weekend-guide", "weekday-guide"):
+        for slug in ("event-highlights", "weekend", "weekdays", "weekend-guide", "weekday-guide"):
             self.assertNotIn(f"<loc>https://nycfunevents.com/{slug}/</loc>", sm)
         self.assertIn("<loc>https://nycfunevents.com/highlights/</loc>", sm)
         self.assertIn("<loc>https://nycfunevents.com/this-weekend/</loc>", sm)

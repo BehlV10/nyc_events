@@ -1,4 +1,5 @@
-"""The /comedy/, /music/ and /edm/ hubs: one layout, a profile per page (PROFILES).
+"""The /comedy/, /music/, /edm/, /theater/, /markets-festivals/, /kids-family/ and /highlights/ hubs:
+one layout, a profile per page (PROFILES).
 
 Started as the ComedyRadar-inspired comedy guide; Live Music and EDM share it now.
 
@@ -165,6 +166,34 @@ def _theater_style(e):
     return "plays"
 
 
+_HIGHLIGHTS_STYLES = (
+    ("music", "Live Music & DJs", "🎵"),
+    ("theater", "Theater & Dance", "🎭"),
+    ("comedy", "Comedy", "🎤"),
+    ("film_art", "Film & Art", "🎬"),
+    ("markets", "Markets & Food", "🛍️"),
+    ("talks", "Talks & Books", "📚"),
+    ("community", "Community & Sports", "✨"),
+)
+
+
+def _highlights_style(e):
+    cat = (e.get("category") or "").lower()
+    if cat in ("music", "classical", "clubbing", "party"):
+        return "music"
+    if cat in ("theater", "stage", "dance"):
+        return "theater"
+    if cat == "comedy":
+        return "comedy"
+    if cat in ("film", "art"):
+        return "film_art"
+    if cat in ("markets", "food"):
+        return "markets"
+    if cat in ("talks", "books", "tech"):
+        return "talks"
+    return "community"
+
+
 # What differs between the pages that share this layout. Everything else (sidebar filters, map,
 # Near me, first page in the HTML, the rest from DATA_FILE) is the same.
 PROFILES = {
@@ -233,6 +262,16 @@ PROFILES = {
         "disclaimer": "*Showtimes and casting are subject to change. Click through to confirm with the box office.",
         "free_lbl": "Free shows only", "soldout_lbl": "Hide sold-out shows",
     },
+    "highlights": {
+        "h1": "NYC Event Highlights", "noun": "highlights", "unit": "picks", "place": "venue",
+        "styles": _HIGHLIGHTS_STYLES, "style_title": "Category",
+        "eyebrow": "Top Editor's Picks · Upcoming", "feat_label": "top picks",
+        "big_rooms": None, "big_tag": "Highlight", "feat_price": None, "feat_skip_style": None,
+        "search_ph": "Concerts, theater, comedy, markets…", "venue_title": "Venue", "map_title": "Highlights Map",
+        "mob": "Filter Highlights", "fallback_venue": "NYC Venue", "more": "Load More Highlights",
+        "disclaimer": "*Lineups, times, and ticket availability can change. Click through to confirm with the venue.",
+        "free_lbl": "Free picks only", "soldout_lbl": "Hide sold-out events",
+    },
 }
 
 
@@ -268,6 +307,8 @@ def _profile(kind):
         prof["styles"], prof["style_of"], prof["big_rooms"] = _kids_styles(), _kids_style, MAJOR_KIDS_VENUES
     elif kind == "theater":
         prof["style_of"] = _theater_style
+    elif kind == "highlights":   # big_rooms: seo passes the music, Broadway and comedy room lists
+        prof["style_of"], prof["big_rooms"] = _highlights_style, MAJOR_THEATERS
     return prof
 
 
@@ -319,6 +360,7 @@ body.comedy-hub.ch-edm {{ --c-red: #c026d3; --c-red-hover: #a21caf; --c-accent-r
 body.comedy-hub.ch-markets {{ --c-red: #c2410c; --c-red-hover: #9a3412; --c-accent-rgb: 194,65,12; }}
 body.comedy-hub.ch-kids {{ --c-red: #0284c7; --c-red-hover: #0369a1; --c-accent-rgb: 2,132,199; }}
 body.comedy-hub.ch-theater {{ --c-red: #be123c; --c-red-hover: #9f1239; --c-accent-rgb: 190,18,60; }}
+body.comedy-hub.ch-highlights {{ --c-red: #d97706; --c-red-hover: #b45309; --c-accent-rgb: 217,119,6; }}
 .ch-music .ch-hero {{
   background: radial-gradient(ellipse 70% 90% at 50% 0%, rgba(109,74,255,0.32) 0%, rgba(236,72,153,0.10) 45%, #0c0a16 100%);
 }}
@@ -330,6 +372,9 @@ body.comedy-hub.ch-theater {{ --c-red: #be123c; --c-red-hover: #9f1239; --c-acce
 }}
 .ch-kids .ch-hero {{
   background: radial-gradient(ellipse 70% 90% at 50% 0%, rgba(2,132,199,0.32) 0%, rgba(56,189,248,0.12) 45%, #0a101a 100%);
+}}
+.ch-highlights .ch-hero {{
+  background: radial-gradient(ellipse 70% 90% at 50% 0%, rgba(245,158,11,0.34) 0%, rgba(217,119,6,0.12) 45%, #141008 100%);
 }}
 .ch-theater .ch-hero {{
   background: radial-gradient(ellipse 70% 90% at 50% 0%, rgba(190,18,60,0.34) 0%, rgba(245,158,11,0.10) 45%, #14090d 100%);
