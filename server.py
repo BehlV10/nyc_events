@@ -204,7 +204,9 @@ def export_html(dest="index.html", source_json="events.json"):
     # Each step is independent so one failure never blocks publishing the main page.
     base_dir = os.path.dirname(os.path.abspath(dest))
     if ctx.get("dated") is not None:
+        import comedy_hub
         import seo
+        comedy_hub.FETCH_FEATURED_IMAGES = True   # featured cards without a picture look up their ticket page
         from export_feeds import write_feeds
         from export_og import write_og_images
         steps = (
