@@ -4867,5 +4867,1289 @@
     "start_date": "2026-11-29",
     "expires": "2026-11-29",
     "note": "A short guided tour of Snug Harbor's greenhouse ($10 and under)."
+  },
+  {
+    "id": "dec04-columbus-circle-holiday",
+    "match": {
+      "name_contains": "columbus circle holiday market",
+      "venue_contains": "columbus circle"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-04",
+    "expires": "2026-12-06",
+    "note": "Over 100 booths of local artisans, hot cider, and winter bites right at the southwest entrance to Central Park."
+  },
+  {
+    "id": "dec04-union-square-holiday-mar",
+    "match": {
+      "name_contains": "union square holiday market",
+      "venue_contains": "union square park"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-04",
+    "expires": "2026-12-06",
+    "note": "One of the city's flagship open-air holiday markets packed with handmade gifts, jewelry, and global street food."
+  },
+  {
+    "id": "dec04-bank-of-america-winter-v",
+    "match": {
+      "name_contains": "bank of america winter village at bryant park",
+      "venue_contains": "bryant park"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-04",
+    "expires": "2026-12-06",
+    "note": "European-style holiday shops ringing the free-admission skating rink (skate rental extra) with cozy lodge bites."
+  },
+  {
+    "id": "dec04-church-of-sweden-christm",
+    "match": {
+      "name_contains": "church of sweden christmas market (julbutik)",
+      "venue_contains": "church of sweden new york"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-04",
+    "expires": "2026-12-06",
+    "note": "Warm glögg, saffron buns, Scandinavian sweets, and handcrafted ornaments inside Midtown's Swedish sanctuary."
+  },
+  {
+    "id": "dec04-fad-market-holiday-pop-u",
+    "match": {
+      "name_contains": "fad market holiday pop-up at empire stores",
+      "venue_contains": "empire stores"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-04",
+    "expires": "2026-12-06",
+    "note": "Rotating roster of independent Brooklyn makers, ceramicists, and jewelers inside the historic waterfront warehouse."
+  },
+  {
+    "id": "dec04-lightscape",
+    "match": {
+      "name_contains": "lightscape",
+      "venue_contains": "brooklyn botanic garden"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-04",
+    "expires": "2026-12-06",
+    "note": "Illuminated after-dark winter trail winding through glowing light sculptures and music-synced gardens."
+  },
+  {
+    "id": "dec04-winter-lantern-festival",
+    "match": {
+      "name_contains": "illuminate the farm",
+      "venue_contains": "queens county farm museum"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-04",
+    "expires": "2026-12-06",
+    "note": "Hundreds of towering, hand-crafted glowing lanterns lighting up New York's historic working farm."
+  },
+  {
+    "id": "dec04-holiday-train-show",
+    "match": {
+      "name_contains": "holiday train show",
+      "venue_contains": "new york botanical garden"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-04",
+    "expires": "2026-12-06",
+    "note": "Model trains zipping past 190+ NYC landmark replicas crafted entirely from bark, leaves, and natural botanicals."
+  },
+  {
+    "id": "dec04-bronx-zoo-holiday-lights",
+    "match": {
+      "name_contains": "bronx zoo holiday lights",
+      "venue_contains": "bronx zoo"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-04",
+    "expires": "2026-12-06",
+    "note": "Miles of glowing animal lanterns, light tunnels, and festive seasonal displays across the zoo's trails after dark."
+  },
+  {
+    "id": "dec04-winter-lantern-festival-2",
+    "match": {
+      "name_contains": "winter lantern festival",
+      "venue_contains": "snug harbor"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-04",
+    "expires": "2026-12-06",
+    "note": "Glowing silk lantern installations transforming Snug Harbor's botanical grounds into a nighttime wonderland."
+  },
+  {
+    "id": "dec04-first-friday-the-nutcrac",
+    "match": {
+      "name_contains": "first friday",
+      "venue_contains": "poster house"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-04",
+    "expires": "2026-12-04",
+    "note": "Free admission all day with curatorial tours and drop-in holiday workshops (the in-person RSVP list for the Paris Opera Ballet *Nutcracker* screening is already full)."
+  },
+  {
+    "id": "dec04-crafts-at-the-cathedral",
+    "match": {
+      "name_contains": "crafts at the cathedral holiday fair",
+      "venue_contains": "cathedral of st. john the divi"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-04",
+    "expires": "2026-12-04",
+    "note": "Shop fine ceramics, textiles, and jewelry from independent makers under the soaring Gothic arches of the cathedral."
+  },
+  {
+    "id": "dec04-grand-army-plaza-menorah",
+    "match": {
+      "name_contains": "grand army plaza menorah lighting",
+      "venue_contains": "prospect park"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-04",
+    "expires": "2026-12-04",
+    "note": "Gather at Brooklyn's giant menorah for the festive Hanukkah lighting ceremony with live music and warm latkes."
+  },
+  {
+    "id": "dec04-center-of-attention-akar",
+    "match": {
+      "name_contains": "center of attention",
+      "venue_contains": "noguchi museum"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-04",
+    "expires": "2026-12-04",
+    "note": "Free First Friday guided look at Isamu Noguchi's iconic glowing Akari paper light sculptures."
+  },
+  {
+    "id": "dec04-tree-lighting-at-histori",
+    "match": {
+      "name_contains": "tree lighting at historic richmond town",
+      "venue_contains": "historic richmond town"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-04",
+    "expires": "2026-12-04",
+    "note": "Free old-fashioned holiday tree lighting in Staten Island's historic village with carols and seasonal charm."
+  },
+  {
+    "id": "dec04-a-rock-n-holiday-spectac",
+    "match": {
+      "name_contains": "a rock'n holiday spectacular",
+      "venue_contains": "st. george theatre"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-04",
+    "expires": "2026-12-04",
+    "note": "Classic oldies and holiday favorites featuring Jay and the Americans and Brooklyn Bridge inside the gilded St. George Theatre."
+  },
+  {
+    "id": "dec05-hall-of-fame-nyc-st-john",
+    "match": {
+      "name_contains": "hall of fame new york city, presented by motrin",
+      "venue_contains": "madison square garden"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-05",
+    "expires": "2026-12-05",
+    "note": "Marquee college basketball clash at the World's Most Famous Arena as Rick Pitino's Red Storm face powerhouse Arizona."
+  },
+  {
+    "id": "dec05-new-york-holiday-swing-w",
+    "match": {
+      "name_contains": "new york holiday swing",
+      "venue_contains": "blue note jazz club"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-05",
+    "expires": "2026-12-05",
+    "note": "Joyful afternoon hot-jazz and holiday swing matinee in the heart of the Village."
+  },
+  {
+    "id": "dec05-amica-insurance-women-s",
+    "match": {
+      "name_contains": "amica insurance women's champions classic",
+      "venue_contains": "barclays center"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-05",
+    "expires": "2026-12-05",
+    "note": "Women's college basketball doubleheader: Michigan vs. Oklahoma at 2PM, then Maryland vs. UConn at 4:30PM."
+  },
+  {
+    "id": "dec05-2026-native-american-mar",
+    "match": {
+      "name_contains": "2026 native american market & social",
+      "venue_contains": "flushing town hall"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-05",
+    "expires": "2026-12-05",
+    "note": "Indigenous artists, beadwork, jewelry, live music, and cultural social dancing celebrating Native heritage in Queens."
+  },
+  {
+    "id": "dec05-anitomo-nye-anime-rewind",
+    "match": {
+      "name_contains": "anitomo nye anime rewind 2026",
+      "venue_contains": "museum of the moving image"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-05",
+    "expires": "2026-12-05",
+    "note": "Celebrate the year in anime with a creator panel, a cosplay competition, a big-screen *Bleach* watch party, and a New Year's-style countdown at MoMI."
+  },
+  {
+    "id": "dec05-christmas-in-historic-ri",
+    "match": {
+      "name_contains": "christmas in historic richmond town*",
+      "venue_contains": "historic richmond town"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-05",
+    "expires": "2026-12-05",
+    "note": "Victorian holiday village festivities with historic house tours, costumed craft demonstrations, and seasonal treats."
+  },
+  {
+    "id": "dec06-wallace-gromit-the-class",
+    "match": {
+      "name_contains": "wallace & gromit",
+      "venue_contains": "metrograph"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-06",
+    "expires": "2026-12-06",
+    "note": "Cozy Sunday-morning claymation joy on the big screen with Nick Park's beloved British animated shorts."
+  },
+  {
+    "id": "dec06-the-world-famous-harlem",
+    "match": {
+      "name_contains": "the world famous harlem gospel choir",
+      "venue_contains": "blue note jazz club"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-06",
+    "expires": "2026-12-06",
+    "note": "Uplifting Sunday gospel matinee shaking the rafters of the Blue Note with soaring harmonies."
+  },
+  {
+    "id": "dec06-new-york-philharmonic-en",
+    "match": {
+      "name_contains": "new york philharmonic ensembles",
+      "venue_contains": "new york philharmonic"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-06",
+    "expires": "2026-12-06",
+    "note": "Philharmonic musicians step out of the symphony hall for an intimate Sunday afternoon of chamber music."
+  },
+  {
+    "id": "dec06-the-rock-roll-playhouse",
+    "match": {
+      "name_contains": "the rock & roll playhouse presents",
+      "venue_contains": "brooklyn bowl"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-06",
+    "expires": "2026-12-06",
+    "note": "Family-friendly live concert mashing up Vince Guaraldi's *Charlie Brown Christmas* with Grateful Dead jams for kids and parents."
+  },
+  {
+    "id": "dec06-becca-bastos-is-syncing",
+    "match": {
+      "name_contains": "becca bastos is syncing",
+      "venue_contains": "the bell house"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-06",
+    "expires": "2026-12-06",
+    "note": "High-energy Sunday comedy and musical chaos at Gowanus's favorite comedy room (the 7:30PM show is sold out)."
+  },
+  {
+    "id": "dec06-gunpla-builders-day",
+    "match": {
+      "name_contains": "gunpla builders day",
+      "venue_contains": "museum of the moving image"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-06",
+    "expires": "2026-12-06",
+    "note": "Model-kit builders and Gundam fans gather at MoMI for guided build sessions, a Gundam Planet pop-up shop, and fan-build displays."
+  },
+  {
+    "id": "dec06-desperately-seeking-susa",
+    "match": {
+      "name_contains": "desperately seeking susan",
+      "venue_contains": "museum of the moving image"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-06",
+    "expires": "2026-12-06",
+    "note": "Celebrate the 1985 downtown-NYC classic on the big screen with director Susan Seidelman appearing in person for a Q&A."
+  },
+  {
+    "id": "dec04-44th-annual-wreath-inter",
+    "match": {
+      "name_contains": "44th annual wreath interpretations at the arsenal",
+      "venue_contains": "arsenal"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-04",
+    "expires": "2026-12-04",
+    "note": "Artists, designers, and gardeners reinvent the classic holiday wreath using unexpected, whimsical materials."
+  },
+  {
+    "id": "dec04-all-of-a-sudden-w-star-t",
+    "match": {
+      "name_contains": "all of a sudden q&a",
+      "venue_contains": "film forum"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-04",
+    "expires": "2026-12-04",
+    "note": "Special screening at Film Forum featuring an in-person Q&A with star Tao Okamoto."
+  },
+  {
+    "id": "dec04-a-fox-under-a-pink-moon",
+    "match": {
+      "name_contains": "a fox under a pink moon",
+      "venue_contains": "ifc center"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-04",
+    "expires": "2026-12-04",
+    "note": "Independent cinema screening at Greenwich Village's premier arthouse theater."
+  },
+  {
+    "id": "dec04-angel-du-t-live-signing",
+    "match": {
+      "name_contains": "angel du$t live + signing",
+      "venue_contains": "rough trade below"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-04",
+    "expires": "2026-12-04",
+    "note": "High-energy melodic hardcore-pop from Baltimore's Angel Du$t plus an in-store record signing."
+  },
+  {
+    "id": "dec04-a-christmas-carol-at-the",
+    "match": {
+      "name_contains": "a christmas carol at the merchant's house",
+      "venue_contains": "merchant's house museum"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-04",
+    "expires": "2026-12-04",
+    "note": "Candlelit solo staging of Dickens's classic inside an intact 1832 rowhouse parlor."
+  },
+  {
+    "id": "dec04-arguments-and-grievances",
+    "match": {
+      "name_contains": "arguments and grievances",
+      "venue_contains": "caveat"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-04",
+    "expires": "2026-12-04",
+    "note": "Comedians go head-to-head debating hilariously petty hill-to-die-on grievances at LES's nerd-comedy club."
+  },
+  {
+    "id": "dec04-alvin-ailey-american-dan",
+    "match": {
+      "name_contains": "alvin ailey american dance theater",
+      "venue_contains": "new york city center"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-04",
+    "expires": "2026-12-04",
+    "note": "The iconic modern dance company's winter season featuring *Revelations* and bold new repertory works."
+  },
+  {
+    "id": "dec04-august-wilson-s-seven-gu",
+    "match": {
+      "name_contains": "august wilson's seven guitars",
+      "venue_contains": "lincoln center - mitzi e. newh"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-04",
+    "expires": "2026-12-04",
+    "note": "Lincoln Center Theater's acclaimed revival of August Wilson's 1940s Pittsburgh drama."
+  },
+  {
+    "id": "dec04-a-christmas-carol",
+    "match": {
+      "name_contains": "a christmas carol",
+      "venue_contains": "perelman performing arts cente"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-04",
+    "expires": "2026-12-04",
+    "note": "Festive theatrical staging of *A Christmas Carol* inside Lower Manhattan's glowing marble cube."
+  },
+  {
+    "id": "dec04-2-22-a-ghost-story",
+    "match": {
+      "name_contains": "2:22",
+      "venue_contains": "lucille lortel theatre"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-04",
+    "expires": "2026-12-04",
+    "note": "Spine-tingling West End supernatural thriller unfolding over a tense dinner party in the Village."
+  },
+  {
+    "id": "dec04-100-above-gian-paul-dayn",
+    "match": {
+      "name_contains": "100 above",
+      "venue_contains": "marquee skydeck at edge hudson"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-04",
+    "expires": "2026-12-04",
+    "note": "Late-night house beats 100 stories above Manhattan with panoramic skyline views."
+  },
+  {
+    "id": "dec04-apocalypse-mas",
+    "match": {
+      "name_contains": "apocalypse-mas!",
+      "venue_contains": "the bell house"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-04",
+    "expires": "2026-12-04",
+    "note": "End-of-the-world holiday comedy and variety chaos in Gowanus's favorite comedy room."
+  },
+  {
+    "id": "dec04-daily-bread-w-probcause",
+    "match": {
+      "name_contains": "daily bread",
+      "venue_contains": "brooklyn steel"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-04",
+    "expires": "2026-12-04",
+    "note": "Atlanta beatmaker Daily Bread brings soulful hip-hop-inflected electro-funk to Brooklyn Steel."
+  },
+  {
+    "id": "dec04-brownstonejazz-fest-conc",
+    "match": {
+      "name_contains": "brownstonejazz fest concert series",
+      "venue_contains": "brownstonejazz"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-04",
+    "expires": "2026-12-04",
+    "note": "Intimate acoustic jazz inside a historic 19th-century Bedford-Stuyvesant brownstone parlor."
+  },
+  {
+    "id": "dec04-breaking-sound-nyc-at-ba",
+    "match": {
+      "name_contains": "breaking sound nyc bar bedford 12/04",
+      "venue_contains": "bar bedford at moxy williamsbu"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-04",
+    "expires": "2026-12-04",
+    "note": "Emerging NYC indie and pop artists curated in a cozy Williamsburg cocktail lounge."
+  },
+  {
+    "id": "dec04-brazilian-forro-dance-pa",
+    "match": {
+      "name_contains": "brazilian forró dance party at sunset stoop",
+      "venue_contains": "sunset stoop"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-04",
+    "expires": "2026-12-04",
+    "note": "Warm, joyful Northeastern Brazilian forró partner dancing and live rhythms."
+  },
+  {
+    "id": "dec04-birthday-behavior-ft-dj",
+    "match": {
+      "name_contains": "birthday behavior",
+      "venue_contains": "xanadu"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-04",
+    "expires": "2026-12-04",
+    "note": "Sagittarius-edition roller disco night under the mirrorball at Bushwick's retro skating rink."
+  },
+  {
+    "id": "dec04-club-night-linska-w-drey",
+    "match": {
+      "name_contains": "club night",
+      "venue_contains": "99 scott - main room"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-04",
+    "expires": "2026-12-04",
+    "note": "Peak-time warehouse house and techno inside Bushwick's soaring brick courtyard club."
+  },
+  {
+    "id": "dec04-bijou-sangarang-soluna-k",
+    "match": {
+      "name_contains": "bijou / sangarang / soluna / kaden meza b2b zack c",
+      "venue_contains": "silo brooklyn"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-04",
+    "expires": "2026-12-04",
+    "note": "Late-night electronic showcase on SILO's crisp sound system."
+  },
+  {
+    "id": "dec04-free-first-friday",
+    "match": {
+      "name_contains": "free first friday",
+      "venue_contains": "noguchi museum"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-04",
+    "expires": "2026-12-04",
+    "note": "Free admission to Isamu Noguchi's serene indoor-outdoor sculpture garden (plus the 11:30AM *Akari* lantern talk)."
+  },
+  {
+    "id": "dec04-ames-jewelry-open-studio",
+    "match": {
+      "name_contains": "ames jewelry open studio",
+      "venue_contains": "ames jewelry"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-04",
+    "expires": "2026-12-04",
+    "note": "Peek inside an independent LIC jewelry studio for holiday browsing and handmade pieces."
+  },
+  {
+    "id": "dec04-18th-century-tavern-nigh",
+    "match": {
+      "name_contains": "18th century tavern night",
+      "venue_contains": "queens county farm museum"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-04",
+    "expires": "2026-12-04",
+    "note": "Historic candlelit tavern evening with period fare, drinks, and live Colonial-era music at the farmhouse."
+  },
+  {
+    "id": "dec04-crush3d-nyc-debut",
+    "match": {
+      "name_contains": "crush3d (nyc debut)",
+      "venue_contains": "trans-pecos"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-04",
+    "expires": "2026-12-04",
+    "note": "Late-night NYC debut from Crush3d with 4ever, Eev Frances, Sh4dows and Alex Diamond at Ridgewood's DIY music room."
+  },
+  {
+    "id": "dec04-classic-tour-at-yankee-s",
+    "match": {
+      "name_contains": "classic tour at yankee stadium",
+      "venue_contains": "yankee stadium"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-04",
+    "expires": "2026-12-04",
+    "note": "Behind-the-scenes tour of Monument Park, the Yankees Museum, and the dugout."
+  },
+  {
+    "id": "dec04-proximity-exhibition",
+    "match": {
+      "name_contains": "proximity exhibition",
+      "venue_contains": "newhouse center for contempora"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-04",
+    "expires": "2026-12-04",
+    "note": "Contemporary visual art exhibition inside Snug Harbor's historic gallery complex."
+  },
+  {
+    "id": "dec05-a-g-s-carol-a-live-radio",
+    "match": {
+      "name_contains": "a g&s carol",
+      "venue_contains": "symphony space"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-05",
+    "expires": "2026-12-05",
+    "note": "Witty Gilbert & Sullivan holiday mashup performed live as a vintage radio broadcast."
+  },
+  {
+    "id": "dec05-ace-presents-day-night-d",
+    "match": {
+      "name_contains": "ace presents",
+      "venue_contains": "metrograph"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-05",
+    "expires": "2026-12-05",
+    "note": "Rare big-screen screening of Julia Loktev's taut, mesmerizing Times Square thriller."
+  },
+  {
+    "id": "dec05-art-bath",
+    "match": {
+      "name_contains": "art bath",
+      "venue_contains": "lincoln center presents"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-05",
+    "expires": "2026-12-05",
+    "note": "Immersive multidisciplinary salon blending live chamber music, visual art, and dance."
+  },
+  {
+    "id": "dec05-a-christmas-carol-at-the",
+    "match": {
+      "name_contains": "a christmas carol at the merchant's house",
+      "venue_contains": "merchant's house museum"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-05",
+    "expires": "2026-12-05",
+    "note": "Candlelit solo staging of Dickens's holiday tale inside an intact 1832 rowhouse parlor."
+  },
+  {
+    "id": "dec05-a-christmas-carol",
+    "match": {
+      "name_contains": "a christmas carol",
+      "venue_contains": "perelman performing arts cente"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-05",
+    "expires": "2026-12-05",
+    "note": "Festive theatrical staging inside Lower Manhattan's glowing marble cube."
+  },
+  {
+    "id": "dec05-alvin-ailey-american-dan",
+    "match": {
+      "name_contains": "alvin ailey american dance theater",
+      "venue_contains": "new york city center"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-05",
+    "expires": "2026-12-05",
+    "note": "The iconic modern dance company's winter season featuring *Revelations*."
+  },
+  {
+    "id": "dec05-a-night-of-inspiration",
+    "match": {
+      "name_contains": "a night of inspiration",
+      "venue_contains": "stern auditorium / perelman st"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-05",
+    "expires": "2026-12-05",
+    "note": "Uplifting annual gospel and orchestral concert filling Carnegie Hall's main stage."
+  },
+  {
+    "id": "dec05-a-few-good-men",
+    "match": {
+      "name_contains": "a few good men",
+      "venue_contains": "lincoln center - vivian beaumo"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-05",
+    "expires": "2026-12-05",
+    "note": "Aaron Sorkin's crackling military courtroom drama on Broadway's grand thrust stage."
+  },
+  {
+    "id": "dec05-2-22-a-ghost-story",
+    "match": {
+      "name_contains": "2:22",
+      "venue_contains": "lucille lortel theatre"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-05",
+    "expires": "2026-12-05",
+    "note": "Spine-tingling supernatural thriller unfolding over a tense dinner party in the Village."
+  },
+  {
+    "id": "dec05-a-very-hoodless-hanukkah",
+    "match": {
+      "name_contains": "a very hoodless hanukkah",
+      "venue_contains": "bowery palace"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-05",
+    "expires": "2026-12-05",
+    "note": "Raucous downtown Hanukkah comedy and variety party on the Bowery."
+  },
+  {
+    "id": "dec05-100-above-kanykei",
+    "match": {
+      "name_contains": "100 above",
+      "venue_contains": "marquee skydeck at edge hudson"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-05",
+    "expires": "2026-12-05",
+    "note": "Late-night DJ set 100 stories above Manhattan with panoramic skyline views."
+  },
+  {
+    "id": "dec05-bargemusic-concerts",
+    "match": {
+      "name_contains": "bargemusic concerts",
+      "venue_contains": "brooklyn bridge park"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-05",
+    "expires": "2026-12-05",
+    "note": "Intimate chamber music performed aboard a floating concert hall on the East River."
+  },
+  {
+    "id": "dec05-lightscape",
+    "match": {
+      "name_contains": "brooklyn botanical garden",
+      "venue_contains": "jersey city – exact spot in de"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-05",
+    "expires": "2026-12-05",
+    "note": "After-dark illuminated winter trail through glowing sculptures and music-synced gardens."
+  },
+  {
+    "id": "dec05-brownstonejazz-fest-conc",
+    "match": {
+      "name_contains": "brownstonejazz fest concert series",
+      "venue_contains": "brownstonejazz"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-05",
+    "expires": "2026-12-05",
+    "note": "Intimate acoustic jazz inside a historic 19th-century Bedford-Stuyvesant brownstone parlor."
+  },
+  {
+    "id": "dec05-bbymutha-w-megagonefree",
+    "match": {
+      "name_contains": "bbymutha",
+      "venue_contains": "purgatory"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-05",
+    "expires": "2026-12-05",
+    "note": "Sharp, fearless Southern rap icon Bbymutha tears up Bushwick's sweaty underground room."
+  },
+  {
+    "id": "dec05-bear-belly-bear-tea-danc",
+    "match": {
+      "name_contains": "bear belly • bear tea dance",
+      "venue_contains": "c'mon everybody"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-05",
+    "expires": "2026-12-05",
+    "note": "Welcoming queer tea dance and disco grooves in Bed-Stuy's beloved neighborhood club."
+  },
+  {
+    "id": "dec05-the-big-gay-skate-w-colo",
+    "match": {
+      "name_contains": "\"the big gay skate\"",
+      "venue_contains": "xanadu"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-05",
+    "expires": "2026-12-05",
+    "note": "Queer roller-disco party spinning house and disco classics on Bushwick's glowing rink."
+  },
+  {
+    "id": "dec05-club-stars-kim-ann-foxma",
+    "match": {
+      "name_contains": "club stars",
+      "venue_contains": "paragon"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-05",
+    "expires": "2026-12-05",
+    "note": "Stacked queer underground house and techno lineup on Paragon's booming sound system."
+  },
+  {
+    "id": "dec05-afrojam-first-saturday",
+    "match": {
+      "name_contains": "afrojam first saturday",
+      "venue_contains": "acoustik garden lounge"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-05",
+    "expires": "2026-12-05",
+    "note": "Afrobeats, amapiano, and dancehall rhythms all night in Crown Heights."
+  },
+  {
+    "id": "dec05-ames-jewelry-open-studio",
+    "match": {
+      "name_contains": "ames jewelry open studio",
+      "venue_contains": "ames jewelry"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-05",
+    "expires": "2026-12-05",
+    "note": "Peek inside an independent LIC jewelry studio for holiday browsing and handmade pieces."
+  },
+  {
+    "id": "dec05-colonial-culinary-coloni",
+    "match": {
+      "name_contains": "colonial culinary",
+      "venue_contains": "queens county farm museum"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-05",
+    "expires": "2026-12-05",
+    "note": "Hands-on historic holiday baking workshop using 18th-century recipes at the farm."
+  },
+  {
+    "id": "dec05-brainiac-pal-blank-accou",
+    "match": {
+      "name_contains": "brainiac, pal, blank account",
+      "venue_contains": "tv eye"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-05",
+    "expires": "2026-12-05",
+    "note": "Cult '90s Dayton synth-punk pioneers Brainiac headline Ridgewood's favorite indie rock room."
+  },
+  {
+    "id": "dec05-bonobo-dj-set",
+    "match": {
+      "name_contains": "bonobo (dj set)",
+      "venue_contains": "knockdown center"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-05",
+    "expires": "2026-12-05",
+    "note": "After his Brooklyn Paramount live show, Bonobo heads to Knockdown Center for an extended late-night warehouse DJ set."
+  },
+  {
+    "id": "dec05-artisan-market-at-wave-h",
+    "match": {
+      "name_contains": "artisan market",
+      "venue_contains": "wave hill"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-05",
+    "expires": "2026-12-05",
+    "note": "Curated holiday artisan market featuring local ceramics, textiles, and botanical gifts overlooking the Hudson."
+  },
+  {
+    "id": "dec05-charles-dickens-s-a-chri",
+    "match": {
+      "name_contains": "charles dickens' \"a christmas carol\"",
+      "venue_contains": "van cortlandt house museum"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-05",
+    "expires": "2026-12-05",
+    "note": "Free dramatic reading of Dickens's classic inside the Bronx's oldest surviving 1748 manor house."
+  },
+  {
+    "id": "dec05-gather-around-the-campfi",
+    "match": {
+      "name_contains": "gather around the campfire",
+      "venue_contains": "van cortlandt nature center"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-05",
+    "expires": "2026-12-05",
+    "note": "Free outdoor winter campfire with Urban Park Rangers, nature stories, and cozy park vibes."
+  },
+  {
+    "id": "dec05-docent-led-tours-of-the",
+    "match": {
+      "name_contains": "docent led tours of the historic conference house",
+      "venue_contains": "conference house museum"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-05",
+    "expires": "2026-12-05",
+    "note": "Free guided tours of the 1680 waterfront stone manor where the 1776 peace conference took place."
+  },
+  {
+    "id": "dec06-birding-winter-waterfowl",
+    "match": {
+      "name_contains": "birding",
+      "venue_contains": "entrance - 85th street and cen"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-06",
+    "expires": "2026-12-06",
+    "note": "Free guided Urban Park Rangers walk spotting winter ducks and migratory waterfowl on the Reservoir."
+  },
+  {
+    "id": "dec06-a-g-s-carol-a-live-radio",
+    "match": {
+      "name_contains": "a g&s carol",
+      "venue_contains": "symphony space"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-06",
+    "expires": "2026-12-06",
+    "note": "Witty Gilbert & Sullivan holiday mashup performed live as a vintage radio broadcast."
+  },
+  {
+    "id": "dec06-alvin-ailey-american-dan",
+    "match": {
+      "name_contains": "alvin ailey american dance theater",
+      "venue_contains": "new york city center"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-06",
+    "expires": "2026-12-06",
+    "note": "Iconic modern dance season featuring *Revelations* and bold new repertory works."
+  },
+  {
+    "id": "dec06-all-of-a-sudden-w-star-t",
+    "match": {
+      "name_contains": "all of a sudden q&a",
+      "venue_contains": "film forum"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-06",
+    "expires": "2026-12-06",
+    "note": "Special screening at Film Forum featuring an in-person Q&A with star Tao Okamoto."
+  },
+  {
+    "id": "dec06-a-christmas-carol-at-the",
+    "match": {
+      "name_contains": "a christmas carol at the merchant's house",
+      "venue_contains": "merchant's house museum"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-06",
+    "expires": "2026-12-06",
+    "note": "Candlelit solo staging of Dickens's holiday tale inside an intact 1832 rowhouse parlor."
+  },
+  {
+    "id": "dec06-2dead-boyz-x-the-underac",
+    "match": {
+      "name_contains": "2dead boyz x the underachievers",
+      "venue_contains": "gramercy theatre"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-06",
+    "expires": "2026-12-06",
+    "note": "Flatbush rap duo The Underachievers join 2Dead Boyz for an energetic Sunday-night hip-hop show."
+  },
+  {
+    "id": "dec06-christian-mcbride-quarte",
+    "match": {
+      "name_contains": "christian mcbride quartet",
+      "venue_contains": "village vanguard"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-06",
+    "expires": "2026-12-06",
+    "note": "Bass titan Christian McBride closes out his week-long stand with legendary drummer Roy McCurdy in the Vanguard's basement."
+  },
+  {
+    "id": "dec06-buster-williams-quartet",
+    "match": {
+      "name_contains": "buster williams quartet",
+      "venue_contains": "jazzcultural"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-06",
+    "expires": "2026-12-06",
+    "note": "Legendary jazz bassist Buster Williams leads a powerhouse quartet in an intimate Village listening room."
+  },
+  {
+    "id": "dec06-austin-nasso-jack-finneg",
+    "match": {
+      "name_contains": "austin nasso, jack finnegan, kunal c. arora, terry",
+      "venue_contains": "new york comedy club"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-06",
+    "expires": "2026-12-06",
+    "note": "Stacked Sunday stand-up lineup featuring sharp New York club regulars."
+  },
+  {
+    "id": "dec06-arklight-adeline-is-in-a",
+    "match": {
+      "name_contains": "arklight",
+      "venue_contains": "berlin"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-06",
+    "expires": "2026-12-06",
+    "note": "Local indie and alternative rock triple bill in Avenue A's subterranean live room."
+  },
+  {
+    "id": "dec06-grateful-dead-night-neve",
+    "match": {
+      "name_contains": "(grateful) dead night",
+      "venue_contains": "wild horses"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-06",
+    "expires": "2026-12-06",
+    "note": "Cosmic Sunday-night Grateful Dead jams and sing-alongs."
+  },
+  {
+    "id": "dec06-birdwatching-first-sunda",
+    "match": {
+      "name_contains": "birdwatching",
+      "venue_contains": "prospect park"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-06",
+    "expires": "2026-12-06",
+    "note": "Free First Sunday birding walk through Prospect Park's woods and lakeside trails."
+  },
+  {
+    "id": "dec06-bargemusic-concerts",
+    "match": {
+      "name_contains": "bargemusic concerts",
+      "venue_contains": "brooklyn bridge park"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-06",
+    "expires": "2026-12-06",
+    "note": "Intimate chamber music performed aboard a floating concert hall on the East River."
+  },
+  {
+    "id": "dec06-brownstonejazz-sunday-af",
+    "match": {
+      "name_contains": "brownstonejazz  sunday after brunch trio",
+      "venue_contains": "brownstonejazz"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-06",
+    "expires": "2026-12-06",
+    "note": "Warm acoustic jazz trio inside a historic 19th-century Bedford-Stuyvesant brownstone parlor."
+  },
+  {
+    "id": "dec06-brooklyn-bridge-soiree-s",
+    "match": {
+      "name_contains": "brooklyn bridge soirée sunset series",
+      "venue_contains": "1 hotel brooklyn bridge"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-06",
+    "expires": "2026-12-06",
+    "note": "Sunset house beats with sweeping views of the Brooklyn Bridge and Lower Manhattan skyline."
+  },
+  {
+    "id": "dec06-buckaroo",
+    "match": {
+      "name_contains": "buckaroo",
+      "venue_contains": "desert 5 spot ny"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-06",
+    "expires": "2026-12-06",
+    "note": "Honky-tonk vibes, country DJs, and cold drinks at Williamsburg's retro Western saloon."
+  },
+  {
+    "id": "dec06-dj-monay",
+    "match": {
+      "name_contains": "dj monay",
+      "venue_contains": "ernest records"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-06",
+    "expires": "2026-12-06",
+    "note": "Intimate all-vinyl listening-bar session spinning deep grooves and soul cuts."
+  },
+  {
+    "id": "dec06-astoria-holiday-market-a",
+    "match": {
+      "name_contains": "astoria holiday market at bohemian hall",
+      "venue_contains": "new york"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-06",
+    "expires": "2026-12-06",
+    "note": "Queens' beloved annual holiday craft market featuring local makers, vintage goods, and Czech beer-hall warmth."
+  },
+  {
+    "id": "dec06-family-holiday-celebrati",
+    "match": {
+      "name_contains": "family holiday celebration at the castle in fort t",
+      "venue_contains": "bayside historical society"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-06",
+    "expires": "2026-12-06",
+    "note": "Historic castle holiday festivities with crafts, music, and family cheer on the Queens waterfront."
+  },
+  {
+    "id": "dec06-fallow-frames-biennial-b",
+    "match": {
+      "name_contains": "fallow frames biennial",
+      "venue_contains": "flushing town hall"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-06",
+    "expires": "2026-12-06",
+    "note": "Independent film screening and art book launch highlighting fresh voices in Queens visual culture."
+  },
+  {
+    "id": "dec06-brainiac-pal-95-bulls",
+    "match": {
+      "name_contains": "brainiac, pal, 95 bulls",
+      "venue_contains": "tv eye"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-06",
+    "expires": "2026-12-06",
+    "note": "Second night of cult '90s synth-punk pioneers Brainiac tearing up Ridgewood's premier rock club."
+  },
+  {
+    "id": "dec06-artisan-market-at-wave-h",
+    "match": {
+      "name_contains": "artisan market",
+      "venue_contains": "wave hill"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-06",
+    "expires": "2026-12-06",
+    "note": "Curated holiday artisan market featuring local ceramics, textiles, and botanical gifts overlooking the Hudson."
+  },
+  {
+    "id": "dec06-birding-owls-and-owl-pel",
+    "match": {
+      "name_contains": "birding",
+      "venue_contains": "van cortlandt nature center"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-06",
+    "expires": "2026-12-06",
+    "note": "Free family-friendly wildlife program exploring native NYC owls with Urban Park Rangers."
+  },
+  {
+    "id": "dec06-conference-house-colonia",
+    "match": {
+      "name_contains": "conference house colonial christmas",
+      "venue_contains": "the conference house"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-06",
+    "expires": "2026-12-06",
+    "note": "Historic 18th-century holiday open house with period decor, hearth cooking, and colonial crafts."
+  },
+  {
+    "id": "dec06-holiday-hop-at-snug-harb",
+    "match": {
+      "name_contains": "holiday hop",
+      "venue_contains": "snug harbor cultural center"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-06",
+    "expires": "2026-12-06",
+    "note": "Free campus-wide holiday stroll across Snug Harbor's museums, galleries, and holiday vendors."
+  },
+  {
+    "id": "dec06-conference-house-grand-i",
+    "match": {
+      "name_contains": "conference house grand illumination",
+      "venue_contains": "the conference house"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-06",
+    "expires": "2026-12-06",
+    "note": "Festive evening lighting of the historic 1680 waterfront manor house and grounds."
   }
 ]
