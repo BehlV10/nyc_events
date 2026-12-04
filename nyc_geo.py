@@ -87,7 +87,7 @@ OUTSIDE_AREAS = {
         "long island", "nassau county", "suffolk county", "huntington", "garden city", "hempstead",
         "patchogue", "babylon", "montauk", "hamptons", "riverhead", "westbury, ny",
         "mineola", "rockville centre", "nassau coliseum", "tilles center", "stephen talkhouse", "amagansett",
-        "woodmere", "wantagh", "jericho turnpike",
+        "woodmere", "wantagh", "jericho turnpike", "new hyde park", "great neck", "manhasset",
     ),
 }
 TRISTATE_NEEDLES = tuple(n for needles in OUTSIDE_AREAS.values() for n in needles)

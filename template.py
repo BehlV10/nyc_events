@@ -32,6 +32,7 @@ from scrapers import (
     is_dropin_dance_class,
     _FEVER_ATTRACTION_RE,
     fever_category,
+    is_daily_attraction,
     _BOAT_CRUISE_RE,
     _ONLINE_TITLE_RE,
     is_utility_event,
@@ -453,7 +454,18 @@ def _city_from_zip(hay):
     return None
 
 
+# A title that names a town outside the city outright: "Pottery Party! [Westfield, NJ]",
+# "Holiday Party at Stagehouse Tavern, Mountainside, NJ", "Long Island Speed Dating".
+_TITLE_OUTSIDE_RE = re.compile(r"(?i),\s*(?:nj|ct)\b|\bnew jersey\b(?!\s+devils)|^long\s+island\b(?!\s+(?:city|iced|university))")
+
+
 def _event_city(venue, source, geo=None, event=None):
+    if event and _TITLE_OUTSIDE_RE.search(event.get("name") or ""):
+        return "other"
+    return _event_city_inner(venue, source, geo, event)
+
+
+def _event_city_inner(venue, source, geo=None, event=None):
     """Borough for an event. A map pin decides it when there is one (point-in-polygon against
     the borough boundaries; a pin outside the city is "other"). Without a pin, the event's own
     venue/address/neighborhood text is matched first and the source's name only as a last
@@ -2718,8 +2730,48 @@ _CITY_ONLY_VENUE_RE = re.compile(
     r"^\s*(new york( city)?|nyc|manhattan|brooklyn|queens|(the )?bronx|staten island)\s*(,\s*(n\.?\s?y\.?|new york)\s*)?(,?\s*(usa?|united states))?\s*$", re.I)
 
 
+_AIRPORT_VENUE_RE = re.compile(r"(?i)international airport|\bjfk airport\b|laguardia airport|newark liberty")
+
+
 def _is_allevents_only(e):
     return "allevents." in (e.get("url") or "").lower()
+
+
+_PROMO_CATEGORIES = ("clubbing", "party", "dance")
+_STOPWORDS_VENUE = {"the", "nyc", "new", "york", "bar", "club", "lounge", "rooftop", "brooklyn", "queens", "parties", "party", "events"}
+
+
+def _venue_key(v):
+    v = re.sub(r"\s*\(.*", "", (v or "").lower())
+    return re.sub(r"[^a-z0-9]+", " ", v).strip()[:24]
+
+
+def _collapse_promoter_repeats(buckets):
+    """Eventbrite party promoters post one night under a dozen titles ("Remix Fridays at Kimoto
+    Rooftop", "#bestbirthdayspecials every Friday at Kimoto Rooftop", ...). Keep one card per
+    promoter, venue and night. A venue's own organizer page (The Delancey's Fridays and its
+    reggaeton room) books several real nights and is left alone."""
+    for day, evs in buckets.items():
+        seen = {}
+        keep = []
+        for e in sorted(evs, key=lambda x: (x.get("_time") or datetime.max.replace(tzinfo=EASTERN), len(x.get("name") or ""))):
+            src = e.get("_source_venue") or ""
+            if "/organizers/" not in (e.get("venue_url") or "") or (e.get("category") or "") not in _PROMO_CATEGORIES:
+                keep.append(e)
+                continue
+            vk = _venue_key(e.get("venue"))
+            src_words = set(re.findall(r"[a-z0-9]+", src.lower())) - _STOPWORDS_VENUE
+            if not vk or src_words & set(vk.split()):
+                keep.append(e)
+                continue
+            key = (src, vk)
+            if key in seen:
+                continue
+            seen[key] = e
+            keep.append(e)
+        if len(keep) != len(evs):
+            kept = {id(x) for x in keep}
+            buckets[day] = [x for x in evs if id(x) in kept]
 
 
 def _drop_allevents_off_nights(buckets, window_days=7):
@@ -2951,6 +3003,8 @@ def group_by_date(results, include_film_only=False):
             if str(r.get("venue") or "").lower().startswith("allevents") and any(
                     _ALLEVENTS_ELSEWHERE_RE.search(str(e.get(k) or "")) for k in ("venue", "address")):
                 continue
+            if _AIRPORT_VENUE_RE.search(str(e.get("venue") or "")):
+                continue  # travel packages that "depart" from JFK, whatever the feed
             n_low = (e.get("name") or "").lower()
             if _ONLINE_TITLE_RE.search(n_low) and not re.search(r"in[- ]person|hybrid|\birl\b", n_low):
                 continue
@@ -2994,7 +3048,9 @@ def group_by_date(results, include_film_only=False):
                                    venue=entry["venue"], source_url=deal_src),
                     existing_cat, e.get("description"))
             # At render time, so listings cached before this category existed fill the Markets page
-            if entry["category"] in _MARKET_OVERRIDABLE and is_market_or_festival(e.get("name"), r.get("venue")):
+            if is_daily_attraction(e.get("name")):
+                entry["category"] = "experiences"
+            elif entry["category"] in _MARKET_OVERRIDABLE and is_market_or_festival(e.get("name"), r.get("venue")):
                 entry["category"] = "markets"
             elif _BOAT_CRUISE_RE.search(f"{e.get('name') or ''} {entry['venue']} {r.get('venue') or ''}"):
                 entry["category"] = "cruises"
@@ -3048,6 +3104,7 @@ def group_by_date(results, include_film_only=False):
         # Merging can give a listing a real time, so the day's final order is set afterwards.
         buckets[date_key] = sorted(_merge_duplicates(events, word_freq) + showings, key=_day_order)
     _drop_allevents_off_nights(buckets)
+    _collapse_promoter_repeats(buckets)
     _mark_regular_cinema_runs(buckets)
     if not include_film_only:
         for day in list(buckets):

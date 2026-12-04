@@ -10337,6 +10337,36 @@ _FEVER_KEEP_RE = re.compile(r"^candlelight\b|^luminiscence\b|^broadway sings\b|\
 _CRUISE_RE = re.compile(r"\b(?:cruise|yacht|boat party|harbor sail|sail(?:ing)? (?:party|tour))\b", re.I)
 
 
+# Day tickets every source lists, re-dated daily: observation-deck shows, building and stadium
+# tours, holiday pop-up bars sold by the time slot, and standing donation drives. They go in the
+# opt-in "experiences" bucket instead of reading as tonight's events (Percy Jackson at the Empire
+# State Building deck turned up each morning, filed by AllEvents as clubbing).
+_DAILY_ATTRACTION_RE = re.compile(
+    r"\bobservation\s+deck\b|\b(?:one\s+world|empire\s+state)\s+observatory\b|\btop\s+of\s+the\s+rock\b|\bsummit\s+one\b|"
+    r"(?:^|\bat\s+)edge\s+nyc\b|"
+    r"\b(?:stadium|arena|music\s+hall|center)\s+tours\b|\bstadium\s+tour\s+(?:experience|ticket)|\bmuseum\s+tour\b(?=\s*$)|\bclassic\s+tour\s+at\b|\bvip\s+tours\b|"
+    r"\btour\s+experience\b|\btours\s+of\s+(?:carnegie|radio\s+city|lincoln|the\s+met\b)|"
+    r"\b(?:christmas|holiday|xmas|santa'?s?)\s+(?:pop[- ]?up\s+)?bar\b(?!\s*(?:crawl|hop|night|party|takeover))|\bpop[- ]?up\s+(?:christmas|holiday)\s+bar\b|"
+    r"\bmiracle\s+on\s+\w+\s+street\b|\bsippin'?\s+santa\b|"
+    r"\b(?:coat|clothing|toy|food|book|blood)\s+drive\b|\bgiving\s+tuesday\b|\bgive\s+the\s+gift\s+of\b",
+    re.I,
+)
+# A party or show that also collects coats/toys is still a night out.
+_DRIVE_BUT_EVENT_RE = re.compile(r"\b(?:party|concert|show|gala|night|jam|social|mixer|crawl|rave|raiser|vs\.?|game|basketball|football|hockey|match|"
+    r"giveaway|festival|fair|screening|reading|workshop|class|brunch|dinner|celebration|feat|ft|slamboree|event|networking|hangout|dance|potluck)\b", re.I)
+
+
+def is_daily_attraction(name):
+    """A day ticket or standing campaign re-listed every day, not a dated event."""
+    name = name or ""
+    m = _DAILY_ATTRACTION_RE.search(name)
+    if not m:
+        return False
+    if re.search(r"(?i)drive|giving|gift", m.group(0)) and _DRIVE_BUT_EVENT_RE.search(name):
+        return False
+    return True
+
+
 def fever_category(name):
     """The category for a Fever listing, or None to keep the usual guess (concert series)."""
     if _CRUISE_RE.search(name or ""):

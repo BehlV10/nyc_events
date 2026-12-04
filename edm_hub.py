@@ -9,6 +9,16 @@ _EDM_NON_WORDS = re.compile(
 _EDM_TITLE_EXCLUSIONS = re.compile(
     r'(?i)\b(open mic|comedy|podcast|tribute band|karaoke|jazz night|blues jam|acoustic session|open jam)\b'
 )
+# Socials, crawls and food/art evenings that feeds file as "clubbing" because they say "party".
+# They stay on the main calendar; the EDM page is DJ and dance nights only.
+_EDM_NOT_A_CLUB_NIGHT = re.compile(
+    r'(?i)\b(speed[- ]?dating|singles|mix\s*(?:&|and)\s*mingle|mixer|meetup|(?:bar|pub|club|santa|sweater)\s+crawl|'
+    r'crawl\b|tasting|raclette|cheese|cocktail\s+(?:party|evening)|art\s+and\s+cocktail|dinner\s+party|'
+    r'pottery|paint\s*(?:&|and)\s*(?:sip|vibe)|sip\s*(?:&|and)\s*paint|pj\s+party|pajama|volunteers?|clothing\s+swap|'
+    r'walk|end\s+of\s+year\s+party|members\s+welcome|peer\s+mentor)\b'
+)
+# Malls, museums and kids' venues don't host club nights, whatever the feed's category says.
+_EDM_NOT_CLUB_VENUES = re.compile(r'(?i)\b(museum|moma|shopping\s+center|kings\s+plaza|mall|cheese\s+shop|caterers)\b')
 
 _EDM_SUBGENRE_PATTERNS = [
     ('techno', '⚡ Techno', '⚡', re.compile(r'(?i)\b(techno|acid\s+techno|hard\s+techno|industrial(\s+dance|\s+techno)?|ebm\b|dark\s+techno|minimal\s+techno)\b')),
@@ -37,7 +47,8 @@ _EDM_VENUES = (
     "gabriela", "musica", "market hotel", "trans-pecos", "jupiter disco", "c'mon everybody",
     "the sultan room", "mood ring",
 )
-_NOT_EDM_CATEGORIES = ("comedy", "family", "theater", "sports", "books", "art", "markets", "services", "dance class", "tech", "deals")
+_NOT_EDM_CATEGORIES = ("comedy", "family", "theater", "sports", "books", "art", "markets", "services", "dance class", "tech", "deals",
+                       "experiences")
 _NOT_EDM_GENRES = ("jazz_blues", "folk_trad", "classical")
 CARD_LIMIT = 1500  # about three weeks of the 35-day calendar
 
@@ -49,6 +60,8 @@ def is_edm_event(e):
     if cat in _NOT_EDM_CATEGORIES or _EDM_NON_WORDS.search(title) or _EDM_TITLE_EXCLUSIONS.search(title):
         return False
     if e.get("genre") in _NOT_EDM_GENRES:
+        return False
+    if e.get("genre") != "electronic" and (_EDM_NOT_A_CLUB_NIGHT.search(title) or _EDM_NOT_CLUB_VENUES.search(venue)):
         return False
     if e.get("genre") == "electronic" or cat == "clubbing":
         return True
