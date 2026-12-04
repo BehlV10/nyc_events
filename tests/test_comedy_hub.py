@@ -84,9 +84,15 @@ class InitialHtmlTest(unittest.TestCase):
 class JsTest(unittest.TestCase):
     def test_page_size_filled_in(self):
         self.assertIn(f"var PAGE = {C.INITIAL_PAGE_SIZE}, ", C.COMEDY_JS)
-        self.assertIn(f"FIRST_MAX = {C.FIRST_PAGE_MAX}, ENDED_AFTER = {C.ENDED_AFTER_HOURS};", C.COMEDY_JS)
+        self.assertIn(f"FIRST_MAX = {C.FIRST_PAGE_MAX};", C.COMEDY_JS)
         self.assertNotRegex(C.COMEDY_JS, r"__[A-Z_]+__")
         self.assertNotIn("{{", C.COMEDY_JS)
+
+    def test_started_shows_drop_off_only_on_show_pages(self):
+        # Comedy, music and EDM hide today's shows that started hours ago; all-day markets and kids events stay.
+        for kind in ("comedy", "music", "edm", "markets", "kids", "theater", "highlights"):
+            _h, _f, body = C.render_body([], lambda e: "manhattan", lambda e: False, "", "t", "s", {}, kind=kind)
+            self.assertEqual(f'data-ended="{C.ENDED_AFTER_HOURS}"' in body, kind in C.ENDED_KINDS, kind)
 
     def test_location_is_never_sent(self):
         # The only request the script makes is for the show data; the position stays in the page.

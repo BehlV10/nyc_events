@@ -25,7 +25,8 @@ from venues_geo import resolve_event_geo
 CARD_LIMIT = 1500
 INITIAL_PAGE_SIZE = 35     # "Load More" step, and the smallest first page
 FIRST_PAGE_MAX = 500       # the first page holds the whole first day (late shows too); a busy music Friday is ~430
-ENDED_AFTER_HOURS = 2      # in the browser, today's shows that started this many hours ago drop off
+ENDED_AFTER_HOURS = 2      # in the browser, today's shows that started this many hours ago drop off...
+ENDED_KINDS = ("comedy", "music", "edm")   # ...on these pages only: markets and kids events run all day
 DATA_FILE = "shows.json"   # written next to the page; the first page of shows is in the HTML itself
 DESC_MAX = 160             # cards clamp descriptions to two lines, so longer text is never seen
 NEAR_RADII = (("0.5", "½ mi"), ("1", "1 mi"), ("2", "2 mi"), ("5", "5 mi"))
@@ -1199,6 +1200,7 @@ def render_body(events, city_of, is_free_fn, query, title, subtitle, city_labels
         data_attr = ""
         inline = data_json.replace("</", "<\\/")
         data_tag = f'<script id="ch-data" type="application/json">{inline}</script>'
+    ended_attr = f' data-ended="{ENDED_AFTER_HOURS}"' if kind in ENDED_KINDS else ""
     count_text = (f"Showing {first_count} of {total_default:,} upcoming {noun}" if total_default
                   else f"0 matching {noun}")
     radius_opts = "".join(f'<option value="{v}"{" selected" if v == "1" else ""}>{lbl}</option>' for v, lbl in NEAR_RADII)
@@ -1219,7 +1221,7 @@ def render_body(events, city_of, is_free_fn, query, title, subtitle, city_labels
         f'<select id="ch-radius" class="ch-select ch-radius" aria-label="Distance" hidden>{radius_opts}</select>'
         '</div></div>'
         '<p class="ch-near-note" id="ch-near-note" role="status"></p>'
-        f'<div id="ch-list" data-today="{today.isoformat()}" data-noun="{noun}" data-place="{prof["place"]}"{data_attr}>{first_html}</div>'
+        f'<div id="ch-list" data-today="{today.isoformat()}" data-noun="{noun}" data-place="{prof["place"]}"{data_attr}{ended_attr}>{first_html}</div>'
         f'<div class="ch-more-wrap" id="ch-more-wrap"{"" if total_default > first_count else " hidden"}>'
         f'<button type="button" class="ch-more-btn" id="ch-more">{prof["more"]}</button>'
         '</div>'
@@ -1354,7 +1356,8 @@ COMEDY_JS = """<script>
 (function () {
   var listEl = document.getElementById('ch-list');
   if (!listEl) return;
-  var PAGE = __PAGE__, FIRST_MAX = __FIRST_MAX__, ENDED_AFTER = __ENDED_AFTER__;
+  var PAGE = __PAGE__, FIRST_MAX = __FIRST_MAX__;
+  var ENDED_AFTER = parseInt(listEl.getAttribute('data-ended') || '0', 10);  // 0: started shows stay listed
   var shownLimit = 0;            // 0 = the first page: all of the first day shown (firstPage)
   var SHOWS = null, VENUES = [], BORO_ORDER = [], BORO_DISPLAY = {};
   var STYLES = [];               // [key, label, emoji] per style index
@@ -1379,7 +1382,7 @@ COMEDY_JS = """<script>
     nowHour = parseInt(new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', hourCycle: 'h23' })
       .format(new Date()), 10) % 24;
   } catch (e) {}
-  function ended(s) { return s.d === today && s.tm !== 'TBA' && s.h <= nowHour - ENDED_AFTER; }
+  function ended(s) { return ENDED_AFTER > 0 && s.d === today && s.tm !== 'TBA' && s.h <= nowHour - ENDED_AFTER; }
   function firstPage(list) {
     if (!list.length) return 0;
     var n = 0, d0 = list[0].d;
@@ -1696,5 +1699,4 @@ COMEDY_JS = """<script>
     .then(ready)
     .catch(function () { countEl.textContent += ' · reload to filter'; });
 })();
-</script>""".replace("__PAGE__", str(INITIAL_PAGE_SIZE)).replace("__FIRST_MAX__", str(FIRST_PAGE_MAX)) \
-    .replace("__ENDED_AFTER__", str(ENDED_AFTER_HOURS))
+</script>""".replace("__PAGE__", str(INITIAL_PAGE_SIZE)).replace("__FIRST_MAX__", str(FIRST_PAGE_MAX))
