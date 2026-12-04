@@ -11,7 +11,7 @@
   {
    "name": "A Few Good Men",
    "venue": "Vivian Beaumont Theater - Lincoln Center Theater",
-   "price": 201,
+   "price": 62,
    "lottery": null,
    "category": "Plays",
    "url": "https://www.todaytix.com/nyc/shows/47264-a-few-good-men"
@@ -123,7 +123,7 @@
   {
    "name": "It’s A Wonderful Life: A Live Radio Play",
    "venue": "Broadhurst Theatre",
-   "price": 62,
+   "price": 72,
    "lottery": null,
    "category": "Plays",
    "url": "https://www.todaytix.com/nyc/shows/48284-its-a-wonderful-life-the-live-radio-play"
@@ -161,12 +161,12 @@
    "url": "https://www.todaytix.com/nyc/shows/41018-maybe-happy-ending-on-broadway"
   },
   {
-   "name": "Mix and Master",
-   "venue": "Todd Haimes Theatre",
-   "price": 53,
+   "name": "Midnight",
+   "venue": "Daryl Roth Theatre",
+   "price": 70,
    "lottery": null,
-   "category": "Plays",
-   "url": "https://www.todaytix.com/nyc/shows/46813-mix-and-master"
+   "category": "Musicals",
+   "url": "https://www.todaytix.com/nyc/shows/47251-midnight"
   },
   {
    "name": "MJ The Musical",
@@ -323,7 +323,7 @@
   {
    "name": "Wanted",
    "venue": "James Earl Jones Theatre",
-   "price": 63,
+   "price": 50,
    "lottery": null,
    "category": "Musicals",
    "url": "https://www.todaytix.com/nyc/shows/44366-wanted"
@@ -337,7 +337,7 @@
    "url": "https://www.todaytix.com/nyc/shows/1-wicked"
   }
  ],
- "fetched_at": "2026-12-04T05:31:37+00:00",
+ "fetched_at": "2026-12-04T18:44:38+00:00",
  "broadway": {
   "week_of": "2026-11-30",
   "shows": [
@@ -1351,6 +1351,13 @@
      ]
     ],
     "rush": [
+     {
+      "price": "$45",
+      "type": "digital",
+      "fee": "",
+      "note": "",
+      "link": "https://my.socialtoaster.com/st/rush_select/?key=BROADWAY&source=iframe"
+     },
      {
       "price": "$45",
       "type": "in-person",
@@ -2797,6 +2804,13 @@
     ],
     "special": [
      {
+      "price": "Up to 24% off",
+      "type": "military",
+      "fee": "",
+      "note": "",
+      "link": "https://offers.govx.com/public-offers/64c339b3-db61-4530-f852-08ddd0369fb1"
+     },
+     {
       "price": "$79",
       "type": "ponyboy seat",
       "fee": "",
@@ -3014,7 +3028,7 @@
       "link": "https://my.socialtoaster.com/st/lottery_select/?key=BROADWAY&source=iframe"
      },
      {
-      "price": "$35",
+      "price": "$45",
       "type": "digital",
       "fee": "",
       "note": "",
