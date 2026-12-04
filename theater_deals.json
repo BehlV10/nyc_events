@@ -17,14 +17,6 @@
    "url": "https://www.todaytix.com/nyc/shows/47264-a-few-good-men"
   },
   {
-   "name": "A View from the Bridge",
-   "venue": "La MaMa Experimental Theatre Club",
-   "price": 119,
-   "lottery": 10,
-   "category": "Plays",
-   "url": "https://www.todaytix.com/nyc/shows/46495-a-view-from-the-bridge"
-  },
-  {
    "name": "Aladdin",
    "venue": "New Amsterdam Theatre",
    "price": 62,
@@ -39,14 +31,6 @@
    "lottery": null,
    "category": "Plays",
    "url": "https://www.todaytix.com/nyc/shows/44453-amaze-magic"
-  },
-  {
-   "name": "Blue Man Group “A New Holiday Surprise”",
-   "venue": "Lunt-Fontanne Theatre",
-   "price": 62,
-   "lottery": null,
-   "category": "Plays",
-   "url": "https://www.todaytix.com/nyc/shows/48213-blue-man-group-a-new-holiday-surprise"
   },
   {
    "name": "Buena Vista Social Club",
@@ -195,7 +179,7 @@
   {
    "name": "Much Ado About Nothing",
    "venue": "Winter Garden Theatre",
-   "price": 122,
+   "price": 97,
    "lottery": null,
    "category": "Plays",
    "url": "https://www.todaytix.com/nyc/shows/46347-much-ado-about-nothing-on-broadway"
@@ -227,7 +211,7 @@
   {
    "name": "Schmigadoon!",
    "venue": "Nederlander Theatre",
-   "price": 60,
+   "price": 62,
    "lottery": null,
    "category": "Musicals",
    "url": "https://www.todaytix.com/nyc/shows/45429-schmigadoon-on-broadway"
@@ -239,6 +223,14 @@
    "lottery": null,
    "category": "Musicals",
    "url": "https://www.todaytix.com/nyc/shows/20737-six-on-broadway"
+  },
+  {
+   "name": "Slam Frank",
+   "venue": "Orpheum Theatre",
+   "price": 72,
+   "lottery": null,
+   "category": "Musicals",
+   "url": "https://www.todaytix.com/nyc/shows/47340-slam-frank"
   },
   {
    "name": "Spring Awakening",
@@ -283,7 +275,7 @@
   {
    "name": "The Lion King",
    "venue": "Minskoff Theatre",
-   "price": 127,
+   "price": 122,
    "lottery": null,
    "category": "Musicals",
    "url": "https://www.todaytix.com/nyc/shows/42-the-lion-king-on-broadway"
@@ -297,20 +289,28 @@
    "url": "https://www.todaytix.com/nyc/shows/43812-the-lost-boys-on-broadway"
   },
   {
-   "name": "The Magic Flute - Holiday Presentation",
-   "venue": "Metropolitan Opera House",
-   "price": 45,
-   "lottery": null,
-   "category": "Opera",
-   "url": "https://www.todaytix.com/nyc/shows/31926-mozarts-the-magic-flute-holiday-presentation"
-  },
-  {
    "name": "The Odd Couple",
    "venue": "Stephen Sondheim Theatre",
    "price": 161,
    "lottery": null,
    "category": "Plays",
    "url": "https://www.todaytix.com/nyc/shows/48587-the-odd-couple"
+  },
+  {
+   "name": "The Outsiders",
+   "venue": "Bernard B. Jacobs Theatre",
+   "price": 79,
+   "lottery": null,
+   "category": "Musicals",
+   "url": "https://www.todaytix.com/nyc/shows/34093-the-outsiders"
+  },
+  {
+   "name": "The Play That Goes Wrong",
+   "venue": "New World Stages",
+   "price": 86,
+   "lottery": null,
+   "category": "Plays",
+   "url": "https://www.todaytix.com/nyc/shows/14790-the-play-that-goes-wrong"
   },
   {
    "name": "The Rocky Horror Show",
@@ -337,7 +337,7 @@
    "url": "https://www.todaytix.com/nyc/shows/1-wicked"
   }
  ],
- "fetched_at": "2026-12-03T12:20:35+00:00",
+ "fetched_at": "2026-12-04T05:31:37+00:00",
  "broadway": {
   "week_of": "2026-11-30",
   "shows": [
@@ -431,7 +431,7 @@
     "level": "broadway",
     "start": "2026-10-01",
     "open": "2026-10-21",
-    "end": "2027-02-14",
+    "end": "2027-02-28",
     "note": "",
     "week": [
      [],
@@ -521,7 +521,7 @@
       "type": "student",
       "fee": "",
       "note": "",
-      "link": "https://www.instagram.com/p/DeKwa_jl6bX/"
+      "link": ""
      }
     ],
     "lottery": [
@@ -536,11 +536,11 @@
     "sro": [],
     "special": [
      {
-      "price": "$35.5",
+      "price": "$35",
       "type": "LincTix",
       "fee": "fee",
       "note": "",
-      "link": "https://www.lct.org/linctix/"
+      "link": "https://ltx.insiteticketing.com/lctlinctix.aspx"
      }
     ]
    },
@@ -663,6 +663,13 @@
       "fee": "",
       "note": "nyc only",
       "link": "https://www.manhattantheatreclub.com/_old-join/college-students/"
+     },
+     {
+      "price": "30% off",
+      "type": "military",
+      "fee": "",
+      "note": "",
+      "link": "https://www.telecharge.com/Awake-And-Sing-Tickets"
      },
      {
       "price": "$35",
@@ -1703,6 +1710,20 @@
       "fee": "",
       "note": "nyc only",
       "link": "https://www.manhattantheatreclub.com/_old-join/college-students/"
+     },
+     {
+      "price": "30% off",
+      "type": "military",
+      "fee": "",
+      "note": "",
+      "link": ""
+     },
+     {
+      "price": "$35",
+      "type": "MTC35",
+      "fee": "",
+      "note": "",
+      "link": ""
      }
     ]
    },
@@ -2883,7 +2904,7 @@
       "type": "student",
       "fee": "",
       "note": "",
-      "link": "https://www.lct.org/about/faq/"
+      "link": ""
      }
     ],
     "lottery": [],
@@ -2894,14 +2915,14 @@
       "type": "bo opening",
       "fee": "",
       "note": "only on 9/17",
-      "link": "https://www.instagram.com/p/DdT4q5nO4OL/"
+      "link": ""
      },
      {
-      "price": "$35.5",
+      "price": "$35",
       "type": "LincTix",
       "fee": "fee",
       "note": "",
-      "link": "https://www.lct.org/linctix/"
+      "link": "https://ltx.insiteticketing.com/lctlinctix.aspx"
      }
     ]
    },
@@ -3028,7 +3049,7 @@
       "type": "",
       "fee": "",
       "note": "front rows",
-      "link": "https://www.instagram.com/p/DeuG0BWjJmC/"
+      "link": ""
      },
      {
       "price": "$79",
@@ -3112,7 +3133,7 @@
       "type": "military",
       "fee": "",
       "note": "",
-      "link": "https://wickedthemusical.com/broadway-faq/#are-there-military-rates-available"
+      "link": ""
      }
     ]
    }

@@ -746,33 +746,22 @@ _LUCKYSEAT_NOT_LOTTERY_RE = re.compile(r"brunch|dueling pianos?", re.I)
 # Sidebar "Featured Guides": only full guide pages whose listings run one per row under
 # date and borough headings. Generic keyword listings (jazz/, books/, ...) aren't listed here.
 FEATURED_GUIDES = [
+    # Only curated pages: the shared carousel hubs (comedy_hub PROFILES), film, highlights, the
+    # visitor's guide and the checked summer-camps list. The plain list hubs (free, jazz, art, talks,
+    # food-drink, trivia, board-games, run-clubs, outdoors, tech) stay up but aren't featured until
+    # they get a carousel page. Kept in step with boston_events.
     ("✨", "Curated picks", "#f5c35b", [
         ("highlights/", "Highlights: the best picks each day"),
+        ("things-to-do/", "Things to do in NYC: visitor's guide"),
     ]),
-    ("💛", "Free", "#e3b23c", [("free/", "Free events this week")]),
     ("🎵", "Music & shows", "#a78bfa", [
         ("music/", "Live music & concerts"),
-        ("jazz/", "Live jazz & blues"),
         ("theater/", "Broadway, off-Broadway & theater"),
         ("comedy/", "Stand-up, improv & open mics"),
         ("film/", "Film: showtimes, 35mm & special screenings"),
     ]),
     ("⚡", "DJ & Electronic", "#00f0ff", [("edm/", "Techno, house & dance parties")]),
     ("🛍️", "Markets & Festivals", "#b23a26", [("markets-festivals/", "Farmers markets, fleas & craft fairs")]),
-    ("🎨", "Art & ideas", "#e8833a", [
-        ("art/", "Exhibitions, openings & museum nights"),
-        ("talks/", "Lectures, author talks & panels"),
-    ]),
-    ("🍷", "Food, drink & games", "#d9467a", [
-        ("food-drink/", "Tastings, pop-ups & food festivals"),
-        ("trivia/", "Trivia nights"),
-        ("board-games/", "Board game nights & tabletop"),
-    ]),
-    ("🏃", "Outdoors & active", "#34d399", [
-        ("run-clubs/", "Run clubs & group runs"),
-        ("outdoors/", "Hikes, nature walks & kayaking"),
-    ]),
-    ("💻", "Tech & Startups", "#f07b2a", [("tech/", "AI meetups, founder events & hackathons")]),
     ("👪", "For parents", "#f27e9a", [
         ("kids-family/", "Kids & family events"),
         ("summer-camps/", "Summer camps in NYC"),

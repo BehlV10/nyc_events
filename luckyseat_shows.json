@@ -6,6 +6,12 @@
     "url": "https://www.luckyseat.com/shows/bigapplecircus-newyork-2026Nov"
   },
   {
+    "name": "DOLLY: A True Original Musical",
+    "venue": "St. James Theatre",
+    "price": 45.0,
+    "url": "https://www.luckyseat.com/shows/dolly-newyork-2026Nov"
+  },
+  {
     "name": "Dueling Pianos Boozy Brunch",
     "venue": "Burgerology Midtown",
     "price": 24.0,
@@ -28,6 +34,12 @@
     "venue": "Walter Kerr Theatre",
     "price": 49.0,
     "url": "https://www.luckyseat.com/shows/hadestown-newyork"
+  },
+  {
+    "name": "New Year's Rockin' Eve",
+    "venue": "Volume NYC",
+    "price": 149.0,
+    "url": "https://www.luckyseat.com/shows/newyearsrockineve-newyork-2026Dec"
   },
   {
     "name": "Now You See Me Live",
