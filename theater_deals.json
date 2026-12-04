@@ -323,7 +323,7 @@
   {
    "name": "Wanted",
    "venue": "James Earl Jones Theatre",
-   "price": 53,
+   "price": 63,
    "lottery": null,
    "category": "Musicals",
    "url": "https://www.todaytix.com/nyc/shows/44366-wanted"
@@ -337,7 +337,7 @@
    "url": "https://www.todaytix.com/nyc/shows/1-wicked"
   }
  ],
- "fetched_at": "2026-12-04T16:05:33+00:00",
+ "fetched_at": "2026-12-04T05:31:37+00:00",
  "broadway": {
   "week_of": "2026-11-30",
   "shows": [
@@ -1351,13 +1351,6 @@
      ]
     ],
     "rush": [
-     {
-      "price": "$45",
-      "type": "digital",
-      "fee": "",
-      "note": "",
-      "link": "https://my.socialtoaster.com/st/rush_select/?key=BROADWAY&source=iframe"
-     },
      {
       "price": "$45",
       "type": "in-person",
@@ -2804,13 +2797,6 @@
     ],
     "special": [
      {
-      "price": "Up to 24% off",
-      "type": "military",
-      "fee": "",
-      "note": "",
-      "link": "https://offers.govx.com/public-offers/64c339b3-db61-4530-f852-08ddd0369fb1"
-     },
-     {
       "price": "$79",
       "type": "ponyboy seat",
       "fee": "",
@@ -3028,7 +3014,7 @@
       "link": "https://my.socialtoaster.com/st/lottery_select/?key=BROADWAY&source=iframe"
      },
      {
-      "price": "$45",
+      "price": "$35",
       "type": "digital",
       "fee": "",
       "note": "",
