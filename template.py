@@ -33,6 +33,10 @@ from scrapers import (
     _FEVER_ATTRACTION_RE,
     fever_category,
     is_daily_attraction,
+    is_commercial_trip,
+    is_gallery_run,
+    is_paid_class,
+    is_santa_visit,
     _BOAT_CRUISE_RE,
     _ONLINE_TITLE_RE,
     is_utility_event,
@@ -53,7 +57,7 @@ from lgbtq import is_lgbtq_event
 from newsletter import PAGE_SLUG as NEWSLETTER_SLUG, newsletter_signup_html
 from light_theme import LIGHT_THEME_CSS
 from scrapers import theater_only_by_lookalike  # noqa: E402
-from scrapers import _MARKET_OVERRIDABLE, admission_price, is_market_or_festival, keep_music_venue_category, mentions_free
+from scrapers import _TRIP_RE, _MARKET_OVERRIDABLE, admission_price, is_market_or_festival, keep_music_venue_category, mentions_free
 from venues_geo import _named_borough, resolve_event_geo
 from markets_hub import (
     is_market,
@@ -3010,6 +3014,8 @@ def group_by_date(results, include_film_only=False):
                 continue
             if re.search(r"\bmerch(?:andise)?\s+(?:bundle|pre-?order)\b", n_low):
                 continue
+            if is_commercial_trip(e.get("name"), r.get("venue")):
+                continue
             entry = _normalize_sold_out_price({"venue_url": r.get("url", ""), **e, "_source_venue": r.get("venue", "")})
             if (entry.get("category") or "") in ("dance", "community") and re.search(
                     r"\b(?:nutcracker|new york city ballet|american ballet theatre|swan lake|once upon a ballet)\b", n_low):
@@ -3050,7 +3056,12 @@ def group_by_date(results, include_film_only=False):
             # At render time, so listings cached before this category existed fill the Markets page
             if is_daily_attraction(e.get("name")):
                 entry["category"] = "experiences"
-            elif entry["category"] in _MARKET_OVERRIDABLE and is_market_or_festival(e.get("name"), r.get("venue")):
+            elif is_santa_visit(e.get("name")):
+                entry["category"] = "family"
+            elif is_paid_class(e.get("name")):
+                entry["category"] = "services"
+            elif (entry["category"] in _MARKET_OVERRIDABLE and is_market_or_festival(e.get("name"), r.get("venue"))) \
+                    or re.fullmatch(r"(?i)(?:holiday|christmas|winter)\s+(?:market|bazaar)", (e.get("name") or "").strip()):
                 entry["category"] = "markets"
             elif _BOAT_CRUISE_RE.search(f"{e.get('name') or ''} {entry['venue']} {r.get('venue') or ''}"):
                 entry["category"] = "cruises"
@@ -3071,14 +3082,15 @@ def group_by_date(results, include_film_only=False):
                         entry["_time_unknown"] = True  # a bare noon from a feed with no real times
                 except (TypeError, ValueError):
                     pass
-            if e.get("_exhibition"):
+            if e.get("_exhibition") or is_gallery_run(e.get("name"), r.get("venue")):
                 ongoing.append(entry)
             elif key is None:
                 tba.append(entry)
             elif key < today:
                 ongoing.append(entry)
             else:
-                span_end = _detect_event_date_span(entry, key) if not e.get("_time_guess") else None
+                # A group trip (Grand Canyon week, a ski weekend) shows on the day it leaves, not every day away.
+                span_end = _detect_event_date_span(entry, key) if not (e.get("_time_guess") or _TRIP_RE.search(e.get("name") or "")) else None
                 if span_end:
                     span_days = (span_end - key).days + 1
                     for i in range(span_days):
@@ -3113,6 +3125,16 @@ def group_by_date(results, include_film_only=False):
                 del buckets[day]
         tba = [e for e in tba if not e.get("film_only")]
     # Closing soonest first, so a show about to end is near the top
+    # A gallery show a feed lists daily is one "On view now" entry
+    seen_on_view = set()
+    deduped = []
+    for e in ongoing:
+        k = ((e.get("name") or "").strip().lower(), (e.get("venue") or "").strip().lower())
+        if k in seen_on_view:
+            continue
+        seen_on_view.add(k)
+        deduped.append(e)
+    ongoing = deduped
     ongoing.sort(key=lambda e: (e.get("ends") or "9999", e.get("venue") or "", e.get("name") or ""))
     return sorted(buckets.items()), tba, ongoing
 

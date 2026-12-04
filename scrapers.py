@@ -1156,7 +1156,10 @@ _SERVICE_AD_TITLE_RE = re.compile(
     r"\bshop\s*[+&]\s*support\b|\bcashmere\s+sale\b|"
     r"\b(?:(?:madison\s+square\s+garden|radio\s+city\s+music\s+hall)\s+tour\s+experience|"
     r"nyc\s+free\s+tour\s+for\s+midtown|"
-    r"catacombs\s+by\s+candlelight\s+tour|all[- ]day\s+happy\s+hour|riseny:\s*a\s+soaring\s+journey)\b",
+    r"catacombs\s+by\s+candlelight\s+tour|all[- ]day\s+happy\s+hour|riseny:\s*a\s+soaring\s+journey)\b|"
+    r"\bprivate\s+charter\b|\b(?:boat|yacht)\s+(?:&\s+yacht\s+)?rentals?\b|"
+    r"\bopen\s+call\s+(?:to|for)\s+(?:artists|vendors|entries|submissions)\b|\bvendor\s+applications?\b|"
+    r"^meet\s+for\s+a\s+happy\s+hour$",
     re.I,
 )
 
@@ -10347,7 +10350,8 @@ _DAILY_ATTRACTION_RE = re.compile(
     r"\b(?:stadium|arena|music\s+hall|center)\s+tours\b|\bstadium\s+tour\s+(?:experience|ticket)|\bmuseum\s+tour\b(?=\s*$)|\bclassic\s+tour\s+at\b|\bvip\s+tours\b|"
     r"\btour\s+experience\b|\btours\s+of\s+(?:carnegie|radio\s+city|lincoln|the\s+met\b)|"
     r"\b(?:christmas|holiday|xmas|santa'?s?)\s+(?:pop[- ]?up\s+)?bar\b(?!\s*(?:crawl|hop|night|party|takeover))|\bpop[- ]?up\s+(?:christmas|holiday)\s+bar\b|"
-    r"\bmiracle\s+on\s+\w+\s+street\b|\bsippin'?\s+santa\b|"
+    r"\bmiracle\s+on\s+\w+\s+street\b|\bsippin'?\s+santa\b|\bfoxtail'?.?s\s+holiday\s+hideaway\b|"
+    r"^le\s+carrousel\b|\bglimpse\s+of\s+greatness\b|"
     r"\b(?:coat|clothing|toy|food|book|blood)\s+drive\b|\bgiving\s+tuesday\b|\bgive\s+the\s+gift\s+of\b",
     re.I,
 )
@@ -10365,6 +10369,57 @@ def is_daily_attraction(name):
     if re.search(r"(?i)drive|giving|gift", m.group(0)) and _DRIVE_BUT_EVENT_RE.search(name):
         return False
     return True
+
+
+# Santa visits at malls and stores are a kids' stop, not a night out: Kids & Family (opt-in).
+_SANTA_VISIT_RE = re.compile(
+    r"\b(?:photos?|pictures?|selfies?|visit|breakfast|cookies|brunch|skate|storytime)\s+(?:with|w/)\s+santa\b|"
+    r"\bsanta\s+(?:photos?|snow\s+show)\b|\bmeet\s+santa\b|\bhere\s+comes\s+santa\b|\bdear\s+santa\b|"
+    r"\bsanta\s+and\s+his\s+elf\b", re.I)
+
+
+def is_santa_visit(name):
+    return bool(_SANTA_VISIT_RE.search(name or ""))
+
+
+# Paid classes from studios and vendors that run the same session most days: Classes & Services.
+# One-off workshops (wreath making, fix-your-bike nights) keep their category.
+_PAID_CLASS_RE = re.compile(
+    r"\b(?:cocktail|sundae|ice\s+cream|wine(?:\s+tasting)?|cake\s+decorating|mosaic\s+pottery|dumplings?|pasta|sushi)\s+(?:class|workshop)\b|"
+    r"\btasting\s+class\b|\bin-person\s+class:|\brunway\s+walking\s+class\b|\bcomp\s+card\b|\bexam\s+prep\b|"
+    r"\bcertification\s+program\b|\binfo(?:rmation)?\s+session\b", re.I)
+
+
+def is_paid_class(name):
+    return bool(_PAID_CLASS_RE.search(name or ""))
+
+
+# Tour-operator trips sold from the city ("Philadelphia Christmas Village Bus Trip from NYC").
+# A Meetup or Partiful group's own trip ("DAY Trip to Philly!", a hiking weekend) is a real outing.
+_COMMERCIAL_TRIP_RE = re.compile(r"\b(?:bus|day)\s+trip\s+from\s+(?:nyc|new\s+york|brooklyn|manhattan|queens)\b", re.I)
+_TRIP_RE = re.compile(r"\btrip\b", re.I)
+
+
+def is_commercial_trip(name, source=""):
+    if re.search(r"(?i)\bmeetup\b|partiful", source or ""):
+        return False
+    return bool(_COMMERCIAL_TRIP_RE.search(name or ""))
+
+
+# A gallery show listed as a new event every day ("Proximity Exhibition", "On display | ...",
+# "... Run of Show"): it belongs in "On view now", once. Openings, tours, talks and group
+# outings to a show are dated events and stay.
+_GALLERY_RUN_RE = re.compile(r"\b(?:exhibition|exhibit|on\s+display|on\s+view|run\s+of\s+show)\b", re.I)
+_GALLERY_EVENT_RE = re.compile(
+    r"\b(?:opening|reception|closing|tours?|walkthrough|walk-through|talk|party|launch|night|workshop|brunch|"
+    r"performance|celebration|events?|field\s*trip|panel|screening|preview|meetup|visit(?!\s+the\s+exhibition)|bake-?off)\b", re.I)
+
+
+def is_gallery_run(name, source=""):
+    name = name or ""
+    if re.search(r"(?i)\bmeetup\b|partiful|posh", source or ""):
+        return False  # a group visiting a show on a set day
+    return bool(_GALLERY_RUN_RE.search(name)) and not _GALLERY_EVENT_RE.search(name)
 
 
 def fever_category(name):
@@ -15242,7 +15297,7 @@ _init_warm_cache()
 
 
 _ONLINE_TITLE_RE = re.compile(
-    r"\bonline\b|\bvirtual\b(?!\s+reality)|\b(?:on|via|over)\s+zoom\b|\bzoom\s+(?:meeting|call|session|meetup|class(?:es)?|workshop|dance(?:\s+class(?:es)?)?)\b", re.I)
+    r"\bonline\b|\bvirtual\b(?!\s+reality)|\bwebinar\b|\blive\s*stream|\b(?:on|via|over)\s+zoom\b|\bzoom\s+(?:meeting|call|session|meetup|class(?:es)?|workshop|dance(?:\s+class(?:es)?)?)\b", re.I)
 _VIRTUAL_VENUES = {"online", "online event", "virtual", "zoom", "virtual event", "livestream", "online only"}
 
 
@@ -15288,7 +15343,7 @@ _BOAT_CRUISE_RE = re.compile(
     r"(?i)\b(?:booze\s+cruise|boat\s+party|party\s+cruise|yacht\s+party|sunset\s+party\s+cruise|"
     r"midnight\s+(?:yacht|boat)\s+party|latin\s+boat\s+party|hip[- ]hop\s+(?:boat|yacht)\s+party|"
     r"(?:prosecco|aperol\s+spritz|sightseeing|dinner|brunch|holiday\s+cocoa|cocoa|sunset|statue\s+&\s+skyline)\s+(?:and\s+\w+\s+)?cruise|"
-    r"sunset\s+cruise\s+on\s+yacht|"
+    r"sunset\s+cruise\s+on\s+yacht|boat\s+tours?|(?:holiday|jazz|christmas|carols)\s+cruise|"
     r"iboatnyc|iclubnyc)\b"
 )
 _SPECIAL_MOVIE_RE = re.compile(r"(?i)\b(q&a|premiere|festival|35mm|70mm|director|discussion|talkback|sneak|preview|party)\b")
