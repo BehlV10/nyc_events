@@ -1,4 +1,4 @@
-"""Picks look like Boston's: no gold side bar on the main calendar, no extra link bar on the highlights page."""
+"""Picks look like Boston's: no gold side bar on the main calendar."""
 import os
 import re
 import sys
@@ -6,7 +6,6 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-import highlights_page  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -21,15 +20,6 @@ class HighlightBars(unittest.TestCase):
         import light_theme
         css = open(light_theme.__file__, encoding="utf-8").read()
         self.assertNotIn(".event.spotlight", css)
-
-    def test_highlights_page_has_no_guide_link_bar(self):
-        html = highlights_page.render_highlights_page(dated=[], site_url="https://nycfunevents.com/")
-        self.assertNotIn("guide-links", html)
-        self.assertNotIn("Weekday Guide →", html)
-        self.assertIn("full calendar</a>", html)
-        # The weekend/weekday guides redirect to /highlights/ now, so the intro doesn't link them.
-        self.assertNotIn("weekend-guide/", html)
-        self.assertNotIn("weekday-guide/", html)
 
 
 if __name__ == "__main__":

@@ -32,6 +32,9 @@
 /board-games-trivia-nyc /board-games/ 301
 /board-games-trivia-nyc/ /board-games/ 301
 /board-games-trivia-nyc/* /board-games/:splat 301
-/nyc-event-highlights /event-highlights/ 301
-/nyc-event-highlights/ /event-highlights/ 301
-/nyc-event-highlights/* /event-highlights/:splat 301
+/nyc-event-highlights /highlights/ 301
+/nyc-event-highlights/ /highlights/ 301
+/nyc-event-highlights/* /highlights/:splat 301
+/event-highlights /highlights/ 301
+/event-highlights/ /highlights/ 301
+/event-highlights/* /highlights/:splat 301

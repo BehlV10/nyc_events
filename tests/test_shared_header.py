@@ -9,7 +9,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import policy_pages  # noqa: E402
 import seo  # noqa: E402
 
-BAR = ["../", "../event-highlights/", "../things-to-do/", "../music/", "../edm/", "../comedy/", "../theater/",
+BAR = ["../", "../things-to-do/", "../highlights/", "../music/", "../edm/", "../comedy/", "../theater/",
        "../film/", "../markets-festivals/", "../kids-family/", "../summer-camps/"]
 
 
