@@ -59,6 +59,22 @@ class InitialHtmlTest(unittest.TestCase):
         self.assertIn('<h2 class="ch-day-hdr">Tuesday, December 1</h2>', html)
         self.assertIn('href="/venues/comedy-cellar/">Venue info', html)
 
+    def test_first_page_holds_the_whole_first_day(self):
+        # 120 shows on Dec 1 (afternoon to late night), more after: the late shows are on the first page.
+        rows = [row(i, date="2026-12-01", hour=12 + i // 12, time_lbl="x") for i in range(120)]
+        rows += [row(200 + i, date="2026-12-02") for i in range(40)]
+        html, shown, total = C.initial_list_html(C.compact_payload(rows, date(2026, 12, 1)))
+        self.assertEqual((shown, total), (120, 160))
+        self.assertIn(">Show 119<", html)
+        self.assertNotIn("Wednesday, December 2", html)
+
+    def test_first_page_size_rules(self):
+        days = lambda *n: [{"d": f"2026-12-{i + 1:02d}"} for i, k in enumerate(n) for _ in range(k)]
+        self.assertEqual(C.first_page_size(days(5, 50)), C.INITIAL_PAGE_SIZE, "a quiet day still fills a page")
+        self.assertEqual(C.first_page_size(days(90, 50)), 90)
+        self.assertEqual(C.first_page_size(days(700)), C.FIRST_PAGE_MAX)
+        self.assertEqual(C.first_page_size([]), 0)
+
     def test_empty(self):
         html, shown, total = C.initial_list_html(C.compact_payload([], date(2026, 12, 1)))
         self.assertIn("ch-empty", html)
@@ -67,9 +83,16 @@ class InitialHtmlTest(unittest.TestCase):
 
 class JsTest(unittest.TestCase):
     def test_page_size_filled_in(self):
-        self.assertIn(f"var PAGE = {C.INITIAL_PAGE_SIZE};", C.COMEDY_JS)
-        self.assertNotIn("__PAGE__", C.COMEDY_JS)
+        self.assertIn(f"var PAGE = {C.INITIAL_PAGE_SIZE}, ", C.COMEDY_JS)
+        self.assertIn(f"FIRST_MAX = {C.FIRST_PAGE_MAX};", C.COMEDY_JS)
+        self.assertNotRegex(C.COMEDY_JS, r"__[A-Z_]+__")
         self.assertNotIn("{{", C.COMEDY_JS)
+
+    def test_started_shows_drop_off_only_on_show_pages(self):
+        # Comedy, music and EDM hide today's shows that started hours ago; all-day markets and kids events stay.
+        for kind in ("comedy", "music", "edm", "markets", "kids", "theater", "highlights"):
+            _h, _f, body = C.render_body([], lambda e: "manhattan", lambda e: False, "", "t", "s", {}, kind=kind)
+            self.assertEqual(f'data-ended="{C.ENDED_AFTER_HOURS}"' in body, kind in C.ENDED_KINDS, kind)
 
     def test_location_is_never_sent(self):
         # The only request the script makes is for the show data; the position stays in the page.
