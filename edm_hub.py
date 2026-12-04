@@ -24,6 +24,9 @@ BIG_ROOMS = ("avant gardner", "brooklyn mirage", "kings hall", "the great hall",
              "terminal 5", "brooklyn steel", "hammerstein", "webster hall", "nebula", "marquee",
              "superior ingredients", "under the k bridge", "pier 17", "barclays center", "madison square garden",
              "brooklyn paramount", "forest hills stadium", "racket", "palladium")
+# Nightclubs on that list: they book big DJs but also nightly regulars, so a night there makes the
+# "Big Shows" row only with a picture and a $25+ ticket (comedy_hub PROFILES["edm"]["feat_small_room_price"]).
+CLUB_ROOMS = ("nebula", "marquee", "superior ingredients")
 
 
 # Rooms that only book this kind of night
@@ -51,6 +54,24 @@ def is_edm_event(e):
         return True
     text = f"{title} {e.get('description') or ''}"
     return any(rx.search(text) for k, _l, _e, rx in _EDM_SUBGENRE_PATTERNS if k not in ("latin", "hiphop")) or any(v in venue for v in _EDM_VENUES)
+
+
+_DJ_WORDS = re.compile(r"(?i)\b(dj|b2b|djs|all night long|extended set)\b")
+
+
+def is_dj_night(e, big_room=False):
+    """For the "Big Shows" row: a DJ or electronic show, not something else that landed on /edm/ (a museum
+    cocktail evening, a jazz set at a listening bar, a talk). A non-electronic genre is out; with no genre,
+    a big room, one of the EDM-only rooms or DJ words in the title will do."""
+    genre = e.get("genre")
+    if genre:
+        return genre == "electronic"
+    if big_room:
+        return True
+    title = e.get("name") or ""
+    venue = (e.get("venue") or e.get("_source_venue") or "").lower()
+    return (bool(_DJ_WORDS.search(title)) or any(v in venue for v in _EDM_VENUES)
+            or any(rx.search(title) for k, _l, _e, rx in _EDM_SUBGENRE_PATTERNS if k not in ("latin", "hiphop")))
 
 
 def _vibe(e):
