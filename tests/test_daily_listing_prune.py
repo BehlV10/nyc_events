@@ -37,6 +37,8 @@ class DailyAttractions(unittest.TestCase):
             "Spread Love Brooklyn: Winter Clothing Drive at Time Out Market",
             "This Giving Tuesday, Give the Gift of Queens, NYC History!",
             "Christmas Toy Drive",
+            "Mariah Carey's Holiday Bar",
+            "Winter Coat Drive",
         ):
             self.assertTrue(S.is_daily_attraction(name), name)
 
@@ -50,6 +52,9 @@ class DailyAttractions(unittest.TestCase):
             "Research Seminar | Towards the Development of a Public Climate Observatory",
             "Horizon's Edge NYC New Years Eve Party Cruise",
             "Kim Petras De-Tour",
+            "Slipknot: (sic)est Stadium Tour",
+            "Real Estate Networking Event & Toy Drive",
+            "Holiday Hangout & Toy Drive",
             "Rave Jesus – Rave Revival Fall Tour",
             "Brooklyn Botanic Garden Tours",
             "Jim Henson Exhibition Guided Tours",

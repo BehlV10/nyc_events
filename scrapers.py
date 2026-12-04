@@ -10344,7 +10344,7 @@ _CRUISE_RE = re.compile(r"\b(?:cruise|yacht|boat party|harbor sail|sail(?:ing)? 
 _DAILY_ATTRACTION_RE = re.compile(
     r"\bobservation\s+deck\b|\b(?:one\s+world|empire\s+state)\s+observatory\b|\btop\s+of\s+the\s+rock\b|\bsummit\s+one\b|"
     r"(?:^|\bat\s+)edge\s+nyc\b|"
-    r"\b(?:stadium|arena|music\s+hall|center)\s+tours?\b|\bclassic\s+tour\s+at\b|\bvip\s+tours\b|"
+    r"\b(?:stadium|arena|music\s+hall|center)\s+tours\b|\bstadium\s+tour\s+(?:experience|ticket)|\bmuseum\s+tour\b(?=\s*$)|\bclassic\s+tour\s+at\b|\bvip\s+tours\b|"
     r"\btour\s+experience\b|\btours\s+of\s+(?:carnegie|radio\s+city|lincoln|the\s+met\b)|"
     r"\b(?:christmas|holiday|xmas|santa'?s?)\s+(?:pop[- ]?up\s+)?bar\b(?!\s*(?:crawl|hop|night|party|takeover))|\bpop[- ]?up\s+(?:christmas|holiday)\s+bar\b|"
     r"\bmiracle\s+on\s+\w+\s+street\b|\bsippin'?\s+santa\b|"
@@ -10353,7 +10353,7 @@ _DAILY_ATTRACTION_RE = re.compile(
 )
 # A party or show that also collects coats/toys is still a night out.
 _DRIVE_BUT_EVENT_RE = re.compile(r"\b(?:party|concert|show|gala|night|jam|social|mixer|crawl|rave|raiser|vs\.?|game|basketball|football|hockey|match|"
-    r"giveaway|festival|fair|screening|reading|workshop|class|brunch|dinner|celebration|feat|ft|slamboree)\b", re.I)
+    r"giveaway|festival|fair|screening|reading|workshop|class|brunch|dinner|celebration|feat|ft|slamboree|event|networking|hangout|dance|potluck)\b", re.I)
 
 
 def is_daily_attraction(name):
