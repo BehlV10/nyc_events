@@ -1240,6 +1240,37 @@ def compute_recurring(dated):
     return recurring
 
 
+# A show listed on this many dates in the next RUN_WINDOW_DAYS is a run (a Broadway show, a daily tour,
+# a seasonal market), not something special to one day.
+RUN_MIN_DATES = 4
+RUN_WINDOW_DAYS = 14
+# Ids that event_roundups' sync gives a post's picks (scripts/sync_post_highlights.py): "dec05-<slug>".
+_POST_SYNC_ID_RE = re.compile(r"^[a-z]{3}\d{2}-")
+
+
+def run_key(e):
+    return ((e.get("name") or "").strip().lower(), (e.get("venue") or "").strip().lower())
+
+
+def compute_runs(dated, today=None, window_days=RUN_WINDOW_DAYS):
+    """run_key()s of events listed on RUN_MIN_DATES+ distinct dates in the next window_days."""
+    today = today or datetime.now(EASTERN).date()
+    end = today + timedelta(days=window_days)
+    dates = defaultdict(set)
+    for _, events in dated:
+        for e in events:
+            t = e.get("_time")
+            if isinstance(t, datetime) and today <= t.date() < end:
+                dates[run_key(e)].add(t.date())
+    return {k for k, ds in dates.items() if k[0] and len(ds) >= RUN_MIN_DATES}
+
+
+def is_post_sync_highlight(h):
+    """A one-day pick copied from a roundup post by the sync, rather than a highlight written by hand.
+    A long run that a post once picked shouldn't stay a highlight on the days it was picked."""
+    return bool(h) and h.get("start_date") == h.get("expires") and bool(_POST_SYNC_ID_RE.match(h.get("id") or ""))
+
+
 GENERIC_HEADS = {
     "trivia", "story hour", "open mic", "board games", "run club", "farmers market",
     "salsa", "bachata", "yoga", "live music", "comedy night", "book club",
