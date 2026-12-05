@@ -7651,5 +7651,65 @@
     "start_date": "2026-12-10",
     "expires": "2026-12-10",
     "note": "An afternoon walk among the evergreens on Snug Harbor's grounds."
+  },
+  {
+    "id": "dec09-threeasfour-full-circle",
+    "match": {
+      "name_contains": "threeasfour",
+      "venue_contains": "film forum"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-09",
+    "expires": "2026-12-09",
+    "note": "Sean Ono Lennon introduces his documentary about the avant-garde fashion collective threeASFOUR, with designers Gabi Asfour, Angela Donhauser and Adi Gil in person."
+  },
+  {
+    "id": "dec10-van-cortlandt-by-candlel",
+    "match": {
+      "name_contains": "van cortlandt by candlelight",
+      "venue_contains": "van cortlandt house museum"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-10",
+    "expires": "2026-12-10",
+    "note": "Tour the Bronx's oldest house by candlelight, decorated for an 18th-century holiday, for just $5."
+  },
+  {
+    "id": "dec08-christian-mcbride-inside",
+    "match": {
+      "name_contains": "christian mcbride & inside straight",
+      "venue_contains": "village vanguard"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-08",
+    "expires": "2026-12-10",
+    "note": "Bass titan Christian McBride's hard-swinging quintet plays a residency in the most storied basement in jazz."
+  },
+  {
+    "id": "dec07-winter-lantern-festival",
+    "match": {
+      "name_contains": "winter lantern festival",
+      "venue_contains": "snug harbor"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-07",
+    "expires": "2026-12-10",
+    "note": "Giant glowing silk dragons, animals and tunnels of light fill Snug Harbor's gardens, worth the ferry ride."
+  },
+  {
+    "id": "dec10-lcd-soundsystem-with-vic",
+    "match": {
+      "name_contains": "lcd soundsystem",
+      "venue_contains": "knockdown center"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-10",
+    "expires": "2026-12-10",
+    "note": "James Murphy's dance-punk heroes take over a cavernous former door factory in Queens for a multi-night run starting Thursday."
   }
 ]
