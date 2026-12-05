@@ -6679,5 +6679,185 @@
     "start_date": "2026-12-06",
     "expires": "2026-12-06",
     "note": "The Bronx Arts Ensemble's holiday readings and carols."
+  },
+  {
+    "id": "dec07-saving-big-cats",
+    "match": {
+      "name_contains": "saving big cats",
+      "venue_contains": "the explorers club"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-07",
+    "expires": "2026-12-07",
+    "note": "Wildlife photographer Steve Winter and writer Sharon Guynup share stories and images from their new book, *Big Cats*."
+  },
+  {
+    "id": "dec07-elephants-in-the-fog-new",
+    "match": {
+      "name_contains": "elephants in the fog",
+      "venue_contains": "tribeca screening room"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-07",
+    "expires": "2026-12-07",
+    "note": "A free screening hosted by Elliot Page and Isabel Sandoval, presented with NewFest; register on the page."
+  },
+  {
+    "id": "dec07-the-new-york-city-sci-fi",
+    "match": {
+      "name_contains": "the new york city sci-fi/fantasy meetup group dece",
+      "venue_contains": "food gallery 32"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-07",
+    "expires": "2026-12-07",
+    "note": "The long-running sci-fi and fantasy fan group's monthly get-together; RSVP either way."
+  },
+  {
+    "id": "dec07-young-m-a-w-tsu-surf-koc",
+    "match": {
+      "name_contains": "young m.a",
+      "venue_contains": "le poisson rouge"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-07",
+    "expires": "2026-12-07",
+    "note": "The Brooklyn rapper behind \"OOOUUU\" in a small room."
+  },
+  {
+    "id": "dec07-holidays-the-ted-nash-bi",
+    "match": {
+      "name_contains": "holidays, the ted nash big band featuring special",
+      "venue_contains": "dizzy's club"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-07",
+    "expires": "2026-12-07",
+    "note": "Ted Nash's big band plays holiday arrangements with vocalist Kristen Lee Sergeant."
+  },
+  {
+    "id": "dec07-new-york-rangers-vs-new",
+    "match": {
+      "name_contains": "new york rangers vs. new jersey devils",
+      "venue_contains": "madison square garden"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-07",
+    "expires": "2026-12-07",
+    "note": "The Hudson River rivalry at the Garden."
+  },
+  {
+    "id": "dec07-good-eggs-ft-mark-norman",
+    "match": {
+      "name_contains": "good eggs ft",
+      "venue_contains": "new york comedy club upper wes"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-07",
+    "expires": "2026-12-07",
+    "note": "Mark Normand co-hosts this lineup of the show Time Out NY called one of the city's best weekly shows."
+  },
+  {
+    "id": "dec07-leslie-odom-jr",
+    "match": {
+      "name_contains": "leslie odom jr.",
+      "venue_contains": "stern auditorium / perelman st"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-07",
+    "expires": "2026-12-07",
+    "note": "The *Hamilton* Tony winner sings at Carnegie Hall."
+  },
+  {
+    "id": "dec07-new-york-festival-of-son",
+    "match": {
+      "name_contains": "new york festival of song",
+      "venue_contains": "the theater at 150 w 17th stre"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-07",
+    "expires": "2026-12-07",
+    "note": "NYFOS's holiday cabaret of Christmas songs written by Jewish songwriters."
+  },
+  {
+    "id": "dec07-disintegration-33-1-3-an",
+    "match": {
+      "name_contains": "disintegration 33 1/3",
+      "venue_contains": "culture"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-07",
+    "expires": "2026-12-07",
+    "note": "A talk on the new book about the Cure's *Disintegration*."
+  },
+  {
+    "id": "dec07-10-years-of-6lack-tour",
+    "match": {
+      "name_contains": "10 years of 6lack tour",
+      "venue_contains": "brooklyn paramount"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-07",
+    "expires": "2026-12-07",
+    "note": "6LACK marks a decade of releases."
+  },
+  {
+    "id": "dec07-bella-kay-matt-quinn-mt",
+    "match": {
+      "name_contains": "bella kay, matt quinn (mt. joy) & taylor meier (ca",
+      "venue_contains": "brooklyn bowl"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-07",
+    "expires": "2026-12-07",
+    "note": "Frontmen from Mt. Joy and Caamp share a bill with Bella Kay."
+  },
+  {
+    "id": "dec07-while-you-were-screening",
+    "match": {
+      "name_contains": "while you were screening",
+      "venue_contains": "littlefield"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-07",
+    "expires": "2026-12-07",
+    "note": "The cast and crew of two new shorts hold their NYC screening, with standup; 21+."
+  },
+  {
+    "id": "dec07-nyc-ferments-december-me",
+    "match": {
+      "name_contains": "nyc ferments",
+      "venue_contains": "rockaway brewing company"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-07",
+    "expires": "2026-12-07",
+    "note": "Swap tastings, techniques and questions with the city's home-fermentation group."
+  },
+  {
+    "id": "dec07-merry-and-bright-a-night",
+    "match": {
+      "name_contains": "merry and bright",
+      "venue_contains": "q.e.d. astoria"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-07",
+    "expires": "2026-12-07",
+    "note": "An evening of new holiday short plays."
   }
 ]
