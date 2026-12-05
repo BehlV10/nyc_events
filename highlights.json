@@ -7123,5 +7123,245 @@
     "start_date": "2026-12-08",
     "expires": "2026-12-08",
     "note": "The Staten Island Hiking Meetup's daytime group walk around the park's lakes."
+  },
+  {
+    "id": "dec09-monthly-nature-explorati",
+    "match": {
+      "name_contains": "monthly nature exploration hike series",
+      "venue_contains": "west 218th street and indian r"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-09",
+    "expires": "2026-12-09",
+    "note": "A free Parks Department nature hike through Manhattan's last natural forest."
+  },
+  {
+    "id": "dec09-cosmic-symphony-a-screen",
+    "match": {
+      "name_contains": "“cosmic symphony”",
+      "venue_contains": "the juilliard school"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-09",
+    "expires": "2026-12-09",
+    "note": "A screening and talk with composer Laura Karpman, moderated by fellow composers Nicholas Britell and David Serkin Ludwig."
+  },
+  {
+    "id": "dec09-curator-tour-frederic-ch",
+    "match": {
+      "name_contains": "curator tour",
+      "venue_contains": "cooper hewitt, smithsonian des"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-09",
+    "expires": "2026-12-09",
+    "note": "A free curator-led walk through the museum's show on Hudson River School painter Frederic Church's time in Jamaica."
+  },
+  {
+    "id": "dec09-free-late-night-wednesda",
+    "match": {
+      "name_contains": "free late-night wednesdays",
+      "venue_contains": "museum of the city of new york"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-09",
+    "expires": "2026-12-09",
+    "note": "Free evening entry to the museum all about NYC itself, a nice after-work wander."
+  },
+  {
+    "id": "dec09-works-process-presents-t",
+    "match": {
+      "name_contains": "works & process presents the return of princess lo",
+      "venue_contains": "the solomon r. guggenheim muse"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-09",
+    "expires": "2026-12-09",
+    "note": "Princess Lockerooo's waacking spin on The Nutcracker returns for one night in the Guggenheim's Works & Process series."
+  },
+  {
+    "id": "dec09-amanda-seales-radical-rh",
+    "match": {
+      "name_contains": "amanda seales radical rhythms experience",
+      "venue_contains": "comedy in harlem"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-09",
+    "expires": "2026-12-09",
+    "note": "Comedian Amanda Seales headlines a one-night show uptown."
+  },
+  {
+    "id": "dec09-trio-with-ikue-mori-yuka",
+    "match": {
+      "name_contains": "trio (ikue mori (electronics) yuka honda (elec)",
+      "venue_contains": "the stone"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-09",
+    "expires": "2026-12-09",
+    "note": "Electronics players Ikue Mori and Yuka Honda in a trio set at John Zorn's experimental-music room."
+  },
+  {
+    "id": "dec09-alden-hellmuth-mary-halv",
+    "match": {
+      "name_contains": "alden hellmuth",
+      "venue_contains": "close up"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-09",
+    "expires": "2026-12-09",
+    "note": "A late set with guitarist Mary Halvorson in an intimate LES jazz bar, a great nightcap."
+  },
+  {
+    "id": "dec09-lightscape-at-brooklyn-b",
+    "match": {
+      "name_contains": "lightscape display at brooklyn botanic garden! 🌲🔆",
+      "venue_contains": "990 washington avenue"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-09",
+    "expires": "2026-12-09",
+    "note": "Meet up with a friendly group to walk the garden's glowing holiday light trail together."
+  },
+  {
+    "id": "dec09-word-play-social-naughty",
+    "match": {
+      "name_contains": "word play social",
+      "venue_contains": "somethin' else"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-09",
+    "expires": "2026-12-09",
+    "note": "A free holiday-themed word-game night where you can show up and play with new people."
+  },
+  {
+    "id": "dec09-the-velocipastor-2-w-q-a",
+    "match": {
+      "name_contains": "the velocipastor 2 (w/q&a)",
+      "venue_contains": "syndicated bar theater kitchen"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-09",
+    "expires": "2026-12-09",
+    "note": "The sequel to the cult B-movie favourite, with a Q&A after the screening."
+  },
+  {
+    "id": "dec09-the-great-chanukah-dough",
+    "match": {
+      "name_contains": "the great chanukah doughnut duel 2026",
+      "venue_contains": "moxy brooklyn williamsburg"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-09",
+    "expires": "2026-12-09",
+    "note": "A free Chanukah sufganiyot showdown, i.e. an excuse to eat a lot of doughnuts with fellow New Yorkers."
+  },
+  {
+    "id": "dec09-advance-base-karima-walk",
+    "match": {
+      "name_contains": "advance base, karima walker, bobbie",
+      "venue_contains": "public records"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-09",
+    "expires": "2026-12-09",
+    "note": "Owen Ashworth's tender lo-fi project Advance Base with Karima Walker and bobbie, in one of Brooklyn's best-sounding rooms."
+  },
+  {
+    "id": "dec09-radio-free-brooklyn-holi",
+    "match": {
+      "name_contains": "radio free brooklyn holiday bash",
+      "venue_contains": "sleepwalk"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-09",
+    "expires": "2026-12-09",
+    "note": "A free holiday party thrown by the borough's community radio station."
+  },
+  {
+    "id": "dec09-brooklyn-maqam-presents",
+    "match": {
+      "name_contains": "brooklyn maqam presents",
+      "venue_contains": "barbès"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-09",
+    "expires": "2026-12-09",
+    "note": "KELEPOÚRI plays the Brooklyn Maqam series at Park Slope's beloved global-music bar."
+  },
+  {
+    "id": "dec09-the-legendary-holiday-li",
+    "match": {
+      "name_contains": "the legendary holiday lights of dyker heights & op",
+      "venue_contains": "luliano’s"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-09",
+    "expires": "2026-12-09",
+    "note": "A group walk through the over-the-top Dyker Heights Christmas displays, with an optional dinner beforehand."
+  },
+  {
+    "id": "dec09-the-moth-mainstage-tight",
+    "match": {
+      "name_contains": "the moth mainstage",
+      "venue_contains": "st. ann & the holy trinity chu"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-09",
+    "expires": "2026-12-09",
+    "note": "The Moth's flagship night of true stories told live, on the theme \"Tightrope,\" in a landmark church."
+  },
+  {
+    "id": "dec09-nourished-by-time",
+    "match": {
+      "name_contains": "nourished by time",
+      "venue_contains": "stone circle theatre"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-09",
+    "expires": "2026-12-09",
+    "note": "The left-field R&B project Nourished by Time plays a one-off Queens show."
+  },
+  {
+    "id": "dec09-aim-for-the-bushes-skeet",
+    "match": {
+      "name_contains": "aim for the bushes, skeeter de milo, pair of sloth",
+      "venue_contains": "tv eye"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-09",
+    "expires": "2026-12-09",
+    "note": "A cheap four-band bill of local acts at Ridgewood's go-to rock bar."
+  },
+  {
+    "id": "dec09-symphony-superstars-with",
+    "match": {
+      "name_contains": "symphony superstars",
+      "venue_contains": "great kills library"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-09",
+    "expires": "2026-12-09",
+    "note": "A Mozart for Munchkins live-music program for little kids at the local library."
   }
 ]
