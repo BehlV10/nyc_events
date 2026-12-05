@@ -701,7 +701,7 @@ def hub_events(hub, dated, limit=None):
     if hub.get("style") == "camps":
         return camps.load_camps()
     from template import (_event_city, _get_event_highlight, _is_event_free, _load_highlights, compute_runs,
-                          is_post_sync_highlight, listing_sold_out, run_key)
+                          is_dropped_run_pick, listing_sold_out)
     from venues_geo import resolve_event_geo
 
     highlights = _load_highlights() if hub.get("style") == "highlights" else None
@@ -731,9 +731,9 @@ def hub_events(hub, dated, limit=None):
             continue
         if hub.get("style") == "highlights":   # every pick, whatever its category
             hl = _get_event_highlight(e, highlights)
-            # ...except a show that runs every day which a roundup post once picked (2:22 on Broadway):
-            # it isn't a highlight of that day. Hand-written picks of a run stay.
-            if hl and not (is_post_sync_highlight(hl) and run_key(e) in runs):
+            # ...except a show that runs every day which a roundup post picked (2:22 on Broadway): it isn't
+            # a highlight of that day or weekend. Hand-written picks and seasonal runs (Lightscape) stay.
+            if hl and not is_dropped_run_pick(e, hl, runs):
                 out.append(e)
                 if limit and len(out) >= limit:
                     break
