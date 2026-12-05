@@ -1616,7 +1616,7 @@
     "badge": "Family Pick",
     "spotlight": true,
     "start_date": "2026-12-11",
-    "expires": "2026-12-11",
+    "expires": "2026-12-13",
     "note": "The Met's abridged, English-language holiday Magic Flute, a family-friendly first opera."
   },
   {
@@ -7711,5 +7711,533 @@
     "start_date": "2026-12-10",
     "expires": "2026-12-10",
     "note": "James Murphy's dance-punk heroes take over a cavernous former door factory in Queens for a multi-night run starting Thursday."
+  },
+  {
+    "id": "dec11-kim-david-smith-s-a-wery",
+    "match": {
+      "name_contains": "kim david smith's \"a wery weimar christmas\"",
+      "venue_contains": "club cumming"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-11",
+    "expires": "2026-12-11",
+    "note": "Cabaret star Kim David Smith gives the holidays a sly, Weimar-flavored twist in Alan Cumming's intimate bar."
+  },
+  {
+    "id": "dec11-different-images-lebert",
+    "match": {
+      "name_contains": "different images (lebert bethune in person!)",
+      "venue_contains": "anthology film archives"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-11",
+    "expires": "2026-12-11",
+    "note": "Filmmaker Lebert Bethune appears in person, a rare chance to see his work with the artist in the room."
+  },
+  {
+    "id": "dec11-the-sugar-plum-ball-fabu",
+    "match": {
+      "name_contains": "the sugar plum ball",
+      "venue_contains": "museum of the city of new york"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-11",
+    "expires": "2026-12-11",
+    "note": "Waacking dancers face off in a festive, high-energy battle inside the museum."
+  },
+  {
+    "id": "dec11-in-her-own-words-joy-biv",
+    "match": {
+      "name_contains": "in her own words",
+      "venue_contains": "schomburg center for research "
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-11",
+    "expires": "2026-12-11",
+    "note": "Schomburg director Joy Bivins sits down with historian and artist Nell Irvin Painter for an evening conversation."
+  },
+  {
+    "id": "dec11-michael-winograd-the-hon",
+    "match": {
+      "name_contains": "michael winograd & the honorable mentshn",
+      "venue_contains": "barbès"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-11",
+    "expires": "2026-12-11",
+    "note": "Klezmer clarinetist Michael Winograd's band teams up with special guest Socalled for a late-night Hanukkah-season party in a tiny back room."
+  },
+  {
+    "id": "dec11-darmstadt-at-80-anthony",
+    "match": {
+      "name_contains": "darmstadt at 80 festival",
+      "venue_contains": "roulette"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-11",
+    "expires": "2026-12-11",
+    "note": "The International Contemporary Ensemble and Tri-Centric play Braxton's Thunder Music, and GBSR Duo tackles Stockhausen's landmark Kontakte."
+  },
+  {
+    "id": "dec11-guli-w-baauer-machinedru",
+    "match": {
+      "name_contains": "karachi community radio presents",
+      "venue_contains": "314 scholes"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-11",
+    "expires": "2026-12-11",
+    "note": "Karachi Community Radio's party brings together Baauer and Machinedrum on one bill."
+  },
+  {
+    "id": "dec11-kein-klub-marie-davidson",
+    "match": {
+      "name_contains": "kein klub",
+      "venue_contains": "h0l0"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-11",
+    "expires": "2026-12-11",
+    "note": "Montreal's Marie Davidson goes back-to-back with Danny Daze in Ridgewood's sweaty underground club."
+  },
+  {
+    "id": "dec11-candlelight-tours",
+    "match": {
+      "name_contains": "candlelight tours",
+      "venue_contains": "historic richmond town"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-11",
+    "expires": "2026-12-11",
+    "note": "See the restored historic village by candlelight on an atmospheric evening tour."
+  },
+  {
+    "id": "dec12-world-s-biggest-saxophon",
+    "match": {
+      "name_contains": "world's biggest saxophone meetup. holiday edition.",
+      "venue_contains": "washington square park"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-12",
+    "expires": "2026-12-12",
+    "note": "Bring your sax, or just your ears, for a mass holiday saxophone gathering in the park."
+  },
+  {
+    "id": "dec12-fidi-winter-pinball-open",
+    "match": {
+      "name_contains": "fidi winter pinball open",
+      "venue_contains": "10 cortlandt st"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-12",
+    "expires": "2026-12-12",
+    "note": "This is a ranked IFPA pinball tournament where downtown flipper fiends battle for the win."
+  },
+  {
+    "id": "dec12-emmet-cohen-trio-feat-ro",
+    "match": {
+      "name_contains": "emmet cohen trio",
+      "venue_contains": "birdland"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-12",
+    "expires": "2026-12-12",
+    "note": "On the final night of the run, young pianist Emmet Cohen shares the stage with bass legend Ron Carter."
+  },
+  {
+    "id": "dec12-daniil-trifonov",
+    "match": {
+      "name_contains": "daniil trifonov",
+      "venue_contains": "stern auditorium / perelman st"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-12",
+    "expires": "2026-12-12",
+    "note": "Dazzling pianist Daniil Trifonov takes Carnegie's main stage."
+  },
+  {
+    "id": "dec12-rules-to-live-by-with-ji",
+    "match": {
+      "name_contains": "rules to live by",
+      "venue_contains": "the explorers club"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-12",
+    "expires": "2026-12-12",
+    "note": "Climber and Free Solo filmmaker Jimmy Chin speaks at the storied explorers' clubhouse."
+  },
+  {
+    "id": "dec12-new-school-afro-cuban-ja",
+    "match": {
+      "name_contains": "new school afro-cuban jazz orchestra conducted by",
+      "venue_contains": "tishman auditorium, the new sc"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-12",
+    "expires": "2026-12-12",
+    "note": "Bobby Sanabria conducts the big band for its 30th-anniversary celebration."
+  },
+  {
+    "id": "dec12-dyker-heights-christmas",
+    "match": {
+      "name_contains": "dyker heights",
+      "venue_contains": "starbucks coffee company"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-12",
+    "expires": "2026-12-12",
+    "note": "Join a group stroll through Brooklyn's most over-the-top holiday light displays."
+  },
+  {
+    "id": "dec12-myrtle-ave-christmas-car",
+    "match": {
+      "name_contains": "myrtle ave christmas carol crawl",
+      "venue_contains": "myrtle avenue"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-12",
+    "expires": "2026-12-12",
+    "note": "Sing carols as you hop between neighborhood bars along Myrtle Avenue."
+  },
+  {
+    "id": "dec12-it-s-a-wonderful-life-80",
+    "match": {
+      "name_contains": "it’s a wonderful life 80th anniversary + book even",
+      "venue_contains": "museum of the moving image"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-12",
+    "expires": "2026-12-12",
+    "note": "Celebrate 80 years of the holiday classic with a screening and a book event."
+  },
+  {
+    "id": "dec12-the-clock-introduced-by",
+    "match": {
+      "name_contains": "the clock (introduced by karina longworth)",
+      "venue_contains": "museum of the moving image"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-12",
+    "expires": "2026-12-12",
+    "note": "Film historian Karina Longworth, host of You Must Remember This, introduces the screening."
+  },
+  {
+    "id": "dec12-american-hagwon-a-conver",
+    "match": {
+      "name_contains": "american hagwon",
+      "venue_contains": "kupferberg center for the arts"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-12",
+    "expires": "2026-12-12",
+    "note": "Pachinko author Min Jin Lee discusses American Hagwon."
+  },
+  {
+    "id": "dec12-calpulli-s-navidad",
+    "match": {
+      "name_contains": "calpulli's navidad",
+      "venue_contains": "flushing town hall"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-12",
+    "expires": "2026-12-12",
+    "note": "Calpulli brings Mexican holiday traditions to the stage in a festive afternoon show."
+  },
+  {
+    "id": "dec12-family-day-winter-wonder",
+    "match": {
+      "name_contains": "family day december 2026",
+      "venue_contains": "bronx museum of the arts"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-12",
+    "expires": "2026-12-12",
+    "note": "A winter-themed family afternoon at the museum."
+  },
+  {
+    "id": "dec12-a-bronx-holiday-sing-alo",
+    "match": {
+      "name_contains": "bronx arts ensemble and courtney’s stars of tomorr",
+      "venue_contains": "church of the holy rosary"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-12",
+    "expires": "2026-12-12",
+    "note": "The Bronx Arts Ensemble and Courtney's Stars of Tomorrow lead a free community carol sing."
+  },
+  {
+    "id": "dec12-conference-house-holiday",
+    "match": {
+      "name_contains": "conference house holiday splendor",
+      "venue_contains": "the conference house"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-12",
+    "expires": "2026-12-12",
+    "note": "Celebrate the holidays at the historic house at the southern tip of the city."
+  },
+  {
+    "id": "dec13-christian-mcbride-inside",
+    "match": {
+      "name_contains": "christian mcbride & inside straight",
+      "venue_contains": "village vanguard"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-13",
+    "expires": "2026-12-13",
+    "note": "Bassist Christian McBride's acoustic quintet closes its run at the hallowed basement club."
+  },
+  {
+    "id": "dec13-cecile-mclorin-salvant",
+    "match": {
+      "name_contains": "cécile mclorin salvant",
+      "venue_contains": "the pocket jazz club"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-13",
+    "expires": "2026-12-13",
+    "note": "It's the final night of one of jazz's most inventive singers up close."
+  },
+  {
+    "id": "dec13-bettye-lavette",
+    "match": {
+      "name_contains": "bettye lavette",
+      "venue_contains": "le poisson rouge"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-13",
+    "expires": "2026-12-13",
+    "note": "Soul survivor Bettye LaVette brings her raw, commanding voice to LPR."
+  },
+  {
+    "id": "dec13-bill-murray",
+    "match": {
+      "name_contains": "bill murray",
+      "venue_contains": "café carlyle"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-13",
+    "expires": "2026-12-13",
+    "note": "Bill Murray takes the stage at the classic Upper East Side supper club (also other dates)."
+  },
+  {
+    "id": "dec13-comedians-interview-expe",
+    "match": {
+      "name_contains": "comedians interview experts",
+      "venue_contains": "caveat"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-13",
+    "expires": "2026-12-13",
+    "note": "Comedian Brian Furey quizzes dolphin-cognition scientist Diana Reiss in a funny, nerdy show."
+  },
+  {
+    "id": "dec13-a-ceremony-of-carols",
+    "match": {
+      "name_contains": "a ceremony of carols",
+      "venue_contains": "st. paul's chapel"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-13",
+    "expires": "2026-12-13",
+    "note": "A free evening of holiday carols in Manhattan's oldest surviving church."
+  },
+  {
+    "id": "dec13-unsilent-night-2026",
+    "match": {
+      "name_contains": "unsilent night 2026 in nyc",
+      "venue_contains": "the arch at washington square "
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-13",
+    "expires": "2026-12-13",
+    "note": "The 35th annual soundwalk, a crowd carrying speakers playing Phil Kline's piece through the streets."
+  },
+  {
+    "id": "dec13-holiday-nostalgia-rides",
+    "match": {
+      "name_contains": "holiday nostalgia rides🚂\ndyker heights christmas l",
+      "venue_contains": "q train station at 96th street"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-13",
+    "expires": "2026-12-13",
+    "note": "Meet the group for a vintage holiday train ride and an evening among the Dyker Heights lights."
+  },
+  {
+    "id": "dec13-elektra",
+    "match": {
+      "name_contains": "elektra",
+      "venue_contains": "polonsky shakespeare center"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-13",
+    "expires": "2026-12-13",
+    "note": "This is the closing performance of Theatre for a New Audience's staging of the Greek tragedy."
+  },
+  {
+    "id": "dec13-brooklyn-nets-v-boston-c",
+    "match": {
+      "name_contains": "brooklyn nets v. boston celtics (kids day)",
+      "venue_contains": "barclays center"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-13",
+    "expires": "2026-12-13",
+    "note": "Catch an afternoon rivalry game with a Kids Day theme for families."
+  },
+  {
+    "id": "dec13-holiday-market-and-pinba",
+    "match": {
+      "name_contains": "holiday market and pinball extravaganza",
+      "venue_contains": "coney island usa"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-13",
+    "expires": "2026-12-13",
+    "note": "Shop a holiday market and play pinball at Coney's off-season home of weirdness."
+  },
+  {
+    "id": "dec13-lcd-soundsystem-with-vic",
+    "match": {
+      "name_contains": "lcd soundsystem",
+      "venue_contains": "knockdown center"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-13",
+    "expires": "2026-12-13",
+    "note": "It's the final night of James Murphy's dance-punk heroes' Knockdown Center run."
+  },
+  {
+    "id": "dec13-astoria-market-holiday-a",
+    "match": {
+      "name_contains": "astoria market holiday artisan fair at bohemian ha",
+      "venue_contains": "bohemian hall & beer garden"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-13",
+    "expires": "2026-12-13",
+    "note": "Shop local makers' gifts inside Astoria's century-old Czech beer hall."
+  },
+  {
+    "id": "dec13-astronomy-geminids-meteo",
+    "match": {
+      "name_contains": "astronomy",
+      "venue_contains": "entrance - beach 44th street a"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-13",
+    "expires": "2026-12-13",
+    "note": "Watch the year's best meteor shower over the dark Atlantic with NYC Parks."
+  },
+  {
+    "id": "dec13-birding-owls",
+    "match": {
+      "name_contains": "birding",
+      "venue_contains": "palisade avenue and spaulding "
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-13",
+    "expires": "2026-12-13",
+    "note": "Go owl-spotting in the woods above the Hudson on a free guided bird walk."
+  },
+  {
+    "id": "dec13-astronomy-geminids-meteo-2",
+    "match": {
+      "name_contains": "astronomy",
+      "venue_contains": "pelham bay nature center"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-13",
+    "expires": "2026-12-13",
+    "note": "Look for shooting stars in the city's largest park on a free Parks sky-watch."
+  },
+  {
+    "id": "dec13-gather-around-the-winter",
+    "match": {
+      "name_contains": "gather around the winter campfire",
+      "venue_contains": "potter avenue and royal oak ro"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-13",
+    "expires": "2026-12-13",
+    "note": "Warm up by a free Parks campfire on a winter Sunday morning."
+  },
+  {
+    "id": "dec11-bank-of-america-winter-v",
+    "match": {
+      "name_contains": "bank of america winter village at bryant park",
+      "venue_contains": "bryant park"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-11",
+    "expires": "2026-12-13",
+    "note": "Browse the holiday shops and food stalls of Midtown's classic winter market."
+  },
+  {
+    "id": "dec11-illuminate-the-farm",
+    "match": {
+      "name_contains": "illuminate the farm",
+      "venue_contains": "queens county farm museum"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-11",
+    "expires": "2026-12-13",
+    "note": "Walk a historic working farm lit up for the holidays."
+  },
+  {
+    "id": "dec11-winter-lantern-festival",
+    "match": {
+      "name_contains": "winter lantern festival",
+      "venue_contains": "snug harbor"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-11",
+    "expires": "2026-12-13",
+    "note": "Giant illuminated lanterns fill Snug Harbor's grounds after dark."
   }
 ]
