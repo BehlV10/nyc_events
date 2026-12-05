@@ -700,10 +700,12 @@ def hub_events(hub, dated, limit=None):
     """Deduplicated upcoming events matching a hub's filters, in start order."""
     if hub.get("style") == "camps":
         return camps.load_camps()
-    from template import _event_city, _get_event_highlight, _is_event_free, _load_highlights, listing_sold_out
+    from template import (_event_city, _get_event_highlight, _is_event_free, _load_highlights, compute_runs,
+                          is_post_sync_highlight, listing_sold_out, run_key)
     from venues_geo import resolve_event_geo
 
     highlights = _load_highlights() if hub.get("style") == "highlights" else None
+    runs = compute_runs(dated) if highlights else set()
     today = datetime.now(EASTERN).date()
     time_rule = hub.get("time")
     keywords = tuple(k.lower() for k in hub.get("keywords") or ())
@@ -728,7 +730,10 @@ def hub_events(hub, dated, limit=None):
         if cat == "dance class" or (cat == "services" and hub.get("niche") != "crafts"):
             continue
         if hub.get("style") == "highlights":   # every pick, whatever its category
-            if _get_event_highlight(e, highlights):
+            hl = _get_event_highlight(e, highlights)
+            # ...except a show that runs every day which a roundup post once picked (2:22 on Broadway):
+            # it isn't a highlight of that day. Hand-written picks of a run stay.
+            if hl and not (is_post_sync_highlight(hl) and run_key(e) in runs):
                 out.append(e)
                 if limit and len(out) >= limit:
                     break
@@ -1144,7 +1149,8 @@ def render_hub_page(slug, dated, site_url=None, max_events=120, info_out=None):
         files_out = info_out.setdefault("files", {}) if info_out is not None else None
         kind = hub["style"]
         big_rooms = {"music": NYC_MUSIC_BIG_ROOMS, "theater": BROADWAY_HOUSES,
-                     "highlights": NYC_MUSIC_BIG_ROOMS + BROADWAY_HOUSES + comedy_hub.MAJOR_THEATERS}.get(kind)
+                     # No Broadway houses here: a nightly show there isn't a highlight for being in a big room.
+                     "highlights": NYC_MUSIC_BIG_ROOMS + comedy_hub.MAJOR_THEATERS}.get(kind)
         hero, filters, body = comedy_hub.render_body(
             events, city_of, _is_event_free, hub["query"], hub["title"], hub["subtitle"], CITY_LABELS,
             files_out=files_out, kind=kind, big_rooms=big_rooms, limit=max_events)

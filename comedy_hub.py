@@ -14,6 +14,7 @@ import hashlib
 import json
 import os
 import re
+import zlib
 import unicodedata
 from datetime import date, datetime, timedelta, timezone
 from html import escape
@@ -835,7 +836,8 @@ def _build_featured_cards(rows, prof=None):
             score = (3 if r["major"] else 0) + (2 if r["pick"] else 0) + (1 if pricey else 0) \
                 + (1 if prof.get("feat_prefer_image") and r.get("image") else 0)
             candidates.append((score, r))
-    candidates.sort(key=lambda x: (-x[0], x[1]["date"], x[1]["hour"], x[1]["title"]))
+    # Ties go to a title hash, not the alphabet: with a capped row, "A ..." titles used to win every tie.
+    candidates.sort(key=lambda x: (-x[0], x[1]["date"], x[1]["hour"], zlib.crc32(x[1]["title"].encode())))
     grouped, order, per_venue, per_act = {}, [], {}, {}
     for _score, r in candidates:
         # One card per act and room: "LCD Soundsystem | Live @ Brooklyn Steel" and "LCD Soundsystem w/ ..." match.
