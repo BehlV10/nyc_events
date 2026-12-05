@@ -6151,5 +6151,257 @@
     "start_date": "2026-12-06",
     "expires": "2026-12-06",
     "note": "Festive evening lighting of the historic 1680 waterfront manor house and grounds."
+  },
+  {
+    "id": "dec05-holiday-craft-fair-2026",
+    "match": {
+      "name_contains": "holiday craft fair 2026",
+      "venue_contains": "society of illustrators"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-05",
+    "expires": "2026-12-05",
+    "note": "One-day holiday fair at the Society's townhouse; no timed entry, so come and go as you like."
+  },
+  {
+    "id": "dec05-ny-public-library-ttrpg",
+    "match": {
+      "name_contains": "ny public library ttrpg open tables",
+      "venue_contains": "new york public library - 53rd"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-05",
+    "expires": "2026-12-05",
+    "note": "The Dice Goblins run three one-shot tabletop adventures for players of every level; just show up and roll."
+  },
+  {
+    "id": "dec05-make-a-short-film-togeth",
+    "match": {
+      "name_contains": "make a short film together! 🎥🖊️🎶",
+      "venue_contains": "180 maiden lane"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-05",
+    "expires": "2026-12-05",
+    "note": "Borough Hoppers make a short film together in one afternoon; no experience needed, and you're welcome to bring friends or a camera."
+  },
+  {
+    "id": "dec05-illegal-rave-flyers-of-t",
+    "match": {
+      "name_contains": "illegal",
+      "venue_contains": "printed matter"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-05",
+    "expires": "2026-12-05",
+    "note": "DJ DB signs his 536-page archive of early rave flyers and ephemera at its New York launch."
+  },
+  {
+    "id": "dec05-human-library-nyc",
+    "match": {
+      "name_contains": "cross-post",
+      "venue_contains": "pier 57"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-05",
+    "expires": "2026-12-05",
+    "note": "\"Borrow\" a person instead of a book and hear their story first-hand in a one-on-one conversation."
+  },
+  {
+    "id": "dec05-a-mariah-carey-tea-dance",
+    "match": {
+      "name_contains": "a mariah carey tea dance",
+      "venue_contains": "club cumming"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-05",
+    "expires": "2026-12-05",
+    "note": "Bright Light Bright Light's Romy & Michele-themed afternoon dance party goes all Mariah this week; no cover."
+  },
+  {
+    "id": "dec05-new-york-rangers-vs-colo",
+    "match": {
+      "name_contains": "new york rangers vs. colorado avalanche",
+      "venue_contains": "madison square garden"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-05",
+    "expires": "2026-12-05",
+    "note": "Saturday-night hockey as the Rangers host the Avalanche."
+  },
+  {
+    "id": "dec05-the-love-tour-countess-c",
+    "match": {
+      "name_contains": "the love tour",
+      "venue_contains": "the town hall"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-05",
+    "expires": "2026-12-05",
+    "note": "The Real Housewives' Countess Luann brings her all-new cabaret show to Town Hall."
+  },
+  {
+    "id": "dec05-benny-benassi",
+    "match": {
+      "name_contains": "benny benassi",
+      "venue_contains": "marquee new york"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-05",
+    "expires": "2026-12-05",
+    "note": "The Italian DJ behind \"Satisfaction\" headlines a late club night."
+  },
+  {
+    "id": "dec05-smith-street-festival-d",
+    "match": {
+      "name_contains": "smith street festival d'hiver & book fair",
+      "venue_contains": "80 clinton street"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-05",
+    "expires": "2026-12-05",
+    "note": "A winter fair with books, food and festive activities."
+  },
+  {
+    "id": "dec05-sinterklaas-saint-nichol",
+    "match": {
+      "name_contains": "sinterklaas",
+      "venue_contains": "the wyckoff house museum"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-05",
+    "expires": "2026-12-05",
+    "note": "The museum's 24th annual St. Nicholas celebration at the Dutch farmhouse that is NYC's oldest building."
+  },
+  {
+    "id": "dec05-the-12th-annual-fort-gre",
+    "match": {
+      "name_contains": "the 12th annual fort greene tree lighting",
+      "venue_contains": "fort greene park – myrtle & st"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-05",
+    "expires": "2026-12-05",
+    "note": "Free hot chocolate, letters to Santa, live holiday music and free books from Brooklyn Book Bodega; bring a new toy for the drive."
+  },
+  {
+    "id": "dec05-dyker-heights-holiday-li",
+    "match": {
+      "name_contains": "dyker heights holiday lights! 🏡🤶",
+      "venue_contains": "dyker heights"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-05",
+    "expires": "2026-12-05",
+    "note": "Borough Hoppers' group walk past the famous over-the-top light displays on 83rd through 86th Streets; join anytime, but the start is best."
+  },
+  {
+    "id": "dec05-throwdini-and-butchie-s",
+    "match": {
+      "name_contains": "throwdini and butchie’s circus birthday showdown",
+      "venue_contains": "coney island usa"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-05",
+    "expires": "2026-12-05",
+    "note": "A one-night circus birthday showdown at Coney Island USA's sideshow theater."
+  },
+  {
+    "id": "dec05-love-actually-in-concert",
+    "match": {
+      "name_contains": "love actually in concert",
+      "venue_contains": "kings theatre"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-05",
+    "expires": "2026-12-05",
+    "note": "The holiday rom-com on the big screen with its score played live."
+  },
+  {
+    "id": "dec05-queens-baseball-conventi",
+    "match": {
+      "name_contains": "queens baseball convention 2026",
+      "venue_contains": "four points by sheraton flushi"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-05",
+    "expires": "2026-12-05",
+    "note": "A fan-run offseason convention of Mets talk, panels and memorabilia."
+  },
+  {
+    "id": "dec05-astoria-lic-food-crawl-b",
+    "match": {
+      "name_contains": "astoria/lic food crawl (bangladeshi + burmese + mo",
+      "venue_contains": "nyc tri-state asian outdoors, "
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-05",
+    "expires": "2026-12-05",
+    "note": "A meetup group eats its way through four cuisines in one afternoon."
+  },
+  {
+    "id": "dec05-rains-over-babel-with-fi",
+    "match": {
+      "name_contains": "rains over babel (llueve sobre babel)",
+      "venue_contains": "museum of the moving image"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-05",
+    "expires": "2026-12-05",
+    "note": "A queer tropical-punk riff on Dante's Inferno set in a dive bar that doubles as purgatory, followed by a Q&A with director Gala del Sol."
+  },
+  {
+    "id": "dec05-bronx-little-italy-chris",
+    "match": {
+      "name_contains": "bronx little italy christmas tree lighting ceremon",
+      "venue_contains": "2426 hughes avenue, the bronx"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-05",
+    "expires": "2026-12-05",
+    "note": "The Belmont BID lights Arthur Avenue's tree to kick off the season."
+  },
+  {
+    "id": "dec05-concourse-counterpoint-f",
+    "match": {
+      "name_contains": "concourse counterpoint concerts presents",
+      "venue_contains": "andrew freedman home"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-05",
+    "expires": "2026-12-05",
+    "note": "Jazz bassist Hilliard Greene plays music drawn from the borough's many communities; no RSVP needed."
+  },
+  {
+    "id": "dec05-snug-harbor-holiday-hop",
+    "match": {
+      "name_contains": "snug harbor holiday hop & artisans market",
+      "venue_contains": "snug harbor cultural center"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-05",
+    "expires": "2026-12-05",
+    "note": "Over 150 artisan vendors across Snug Harbor's cultural groups, including the Art Lab's handcrafted holiday fair."
   }
 ]
