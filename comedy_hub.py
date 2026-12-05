@@ -33,6 +33,12 @@ DESC_MAX = 160             # cards clamp descriptions to two lines, so longer te
 NEAR_RADII = (("0.5", "½ mi"), ("1", "1 mi"), ("2", "2 mi"), ("5", "5 mi"))
 
 # Major theaters & marquee rooms where touring headliners book in advance
+# Arenas and big halls: on /music/ and /edm/ these outrank the other big rooms in the featured row
+# (port of boston_events#224). Folded, lower-case venue fragments.
+MUSIC_HEADLINE_ROOMS = ("madison square garden", "barclays center", "ubs arena", "forest hills stadium",
+                        "radio city music hall", "beacon theatre", "kings theatre", "brooklyn paramount",
+                        "hammerstein", "united palace", "carnegie hall", "pier 17", "apollo theater")
+
 MAJOR_THEATERS = (
     "madison square garden", "radio city", "beacon theatre", "town hall",
     "carnegie hall", "kings theatre", "brooklyn paramount", "the bell house",
@@ -218,7 +224,7 @@ PROFILES = {
         "h1": "Live Music &amp; Concerts", "noun": "concerts &amp; shows", "unit": "shows", "place": "venue",
         "styles": _MUSIC_STYLES, "style_title": "Genre",
         "eyebrow": "Big Concerts · Next Three Weeks", "feat_label": "big concerts",
-        "big_rooms": None, "big_tag": "Big room", "feat_price": None, "feat_skip_style": None,
+        "big_rooms": None, "big_tag": "", "feat_price": None, "feat_skip_style": None,
         "feat_prefer_image": True,
         "search_ph": "Artists, venues, genres…", "venue_title": "Venue", "map_title": "Venue Map",
         "mob": "Filter Concerts", "fallback_venue": "NYC Venue", "more": "Load More Shows",
@@ -229,7 +235,7 @@ PROFILES = {
         "h1": "EDM, Techno &amp; DJ Nights", "noun": "club nights &amp; shows", "unit": "nights", "place": "venue",
         "styles": None, "style_title": "Music Style",
         "eyebrow": "Big Shows · Next Three Weeks", "feat_label": "big shows",
-        "big_rooms": None, "big_tag": "Big room", "feat_price": None, "feat_skip_style": None,
+        "big_rooms": None, "big_tag": "", "feat_price": None, "feat_skip_style": None,
         # The row looks 60 days out (the listing stops at its first `limit` nights, ~3 weeks). A show outside
         # the big rooms (Nowadays, Elsewhere, Le Bain...) needs a picture and a $25+ ticket to make the row,
         # and weekly nights stay in the listing.
@@ -303,11 +309,12 @@ def _profile(kind):
         prof["style_of"], prof["big_rooms"], prof["feat_skip_re"] = _classify_style, MAJOR_THEATERS, _GENERIC_SHOWCASE_RE
         prof["on_topic"] = _is_comedy_headliner
     elif kind == "music":
-        prof["style_of"] = _music_style
+        prof["style_of"], prof["headline_rooms"] = _music_style, MUSIC_HEADLINE_ROOMS
     elif kind == "edm":
         import edm_hub
         prof["styles"], prof["style_of"], prof["big_rooms"] = _edm_styles(), _edm_style, edm_hub.BIG_ROOMS
         prof["feat_skip_re"], prof["club_rooms"] = _EDM_FEAT_NOISE_RE, edm_hub.CLUB_ROOMS
+        prof["headline_rooms"] = edm_hub.HEADLINE_ROOMS
         prof["on_topic"] = edm_hub.is_dj_night
     elif kind == "markets":
         prof["styles"], prof["style_of"], prof["big_rooms"] = _markets_styles(), _markets_style, MAJOR_MARKETS
@@ -833,7 +840,8 @@ def _build_featured_cards(rows, prof=None):
             continue
         small = bool(small_bar) and not r["major"] and not r["pick"] and ticketed
         if r["major"] or r["pick"] or pricey or small:
-            score = (3 if r["major"] else 0) + (2 if r["pick"] else 0) + (1 if pricey else 0) \
+            headline = r["major"] and any(k in _fold(r["venue"]) for k in prof.get("headline_rooms") or ())
+            score = (4 if headline else (3 if r["major"] else 0)) + (2 if r["pick"] else 0) + (1 if pricey else 0) \
                 + (1 if prof.get("feat_prefer_image") and r.get("image") else 0)
             candidates.append((score, r))
     # Ties go to a title hash, not the alphabet: with a capped row, "A ..." titles used to win every tie.

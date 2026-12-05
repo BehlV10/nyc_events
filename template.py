@@ -1750,9 +1750,11 @@ def _price_rank(ev):
 
 
 def _genre_rank(ev):
-    """Genre authority during dedup: Ticketmaster (3) > SeatGeek performer genres (2) > direct sources (1) > DoNYC aggregator (0)."""
+    """Genre authority during dedup: Resident Advisor electronic (4) > Ticketmaster (3) > SeatGeek performer genres (2) > direct sources (1) > DoNYC aggregator (0)."""
     src = (ev.get("_source_venue") or "").lower()
     url = (ev.get("url") or "").lower()
+    if ev.get("genre") == "electronic" and ("resident advisor" in src or "ra.co/" in url):
+        return 4   # RA lists only electronic nights: keep them on /edm/ (port of boston_events#224)
     if "ticketmaster" in src or "ticketmaster.com" in url:
         return 3
     if "seatgeek" in src or "seatgeek.com" in url:
@@ -3028,6 +3030,29 @@ def _detect_event_date_span(entry, start_date):
     return None
 
 
+def multiday_day_end_epoch(e):
+    """When one day of a multi-day run ends: the run's own end if it falls on that day, else midnight
+    (port of boston_events#254, which keeps convention days listed until they close)."""
+    t = e["_time"]
+    local = t.astimezone(EASTERN) if t.tzinfo else t.replace(tzinfo=EASTERN)
+    day_end = datetime.combine(local.date() + timedelta(days=1), datetime.min.time(), tzinfo=EASTERN)
+    try:
+        end = datetime.fromisoformat(str(e.get("end") or e.get("end_date") or ""))
+        end = end.astimezone(EASTERN) if end.tzinfo else end.replace(tzinfo=EASTERN)
+        if local < end < day_end:
+            day_end = end
+    except ValueError:
+        pass
+    return int(day_end.timestamp())
+
+
+def event_sort_key(e):
+    """Order within a day: timed events by start, then "Time TBA" ones (their time is a placeholder),
+    then any without a time at all (port of boston_events#254)."""
+    t = e.get("_time")
+    return (t is None, bool(e.get("_time_unknown")), t or datetime.max.replace(tzinfo=EASTERN))
+
+
 def group_by_date(results, include_film_only=False):
     """Events by day, plus date-less (tba) and ongoing listings. Regular movie showtimes
     (`film_only`) belong on the /film/ page alone, so they're left out unless asked for."""
@@ -3151,7 +3176,7 @@ def group_by_date(results, include_film_only=False):
     _drop_misdated_aggregator_listings(buckets)
     word_freq = title_word_freq([e for evs in buckets.values() for e in evs])
     for date_key, events in list(buckets.items()):
-        events.sort(key=lambda e: e.get("_time", datetime.min.replace(tzinfo=EASTERN)))
+        events.sort(key=event_sort_key)
         # Showtime listings (one film, one cinema, one day) never merge: a guide's post about a
         # special screening must not vanish into a regular run that only /film/ shows.
         showings = [e for e in events if e.get("film_only")]
@@ -3417,6 +3442,8 @@ def render_page(results, split_deferred=False, context_out=None):
         # No epoch for an unknown time: it would read as "started at midnight" and hide the event.
         epoch_attr = f' data-epoch="{int(e["_time"].timestamp())}"' if e.get("_time") and not e.get("_time_unknown") else ''
         t_obj = e.get("_time")
+        if epoch_attr and e.get("_multiday_span"):
+            epoch_attr += f' data-end-epoch="{multiday_day_end_epoch(e)}"'
         raw_date = e.get("date") or ""
         is_date_only = len(raw_date) == 10 or ("T00:00:00" in raw_date and not (t_obj and (t_obj.hour != 0 or t_obj.minute != 0)))
         if t_obj and not is_date_only and not e.get("_time_unknown"):
@@ -8862,6 +8889,7 @@ def render_page(results, split_deferred=False, context_out=None):
                   soldout: li.dataset.soldout === 'true',
                   timeMins: tm ? parseInt(tm, 10) : -1,
                   epoch: li.dataset.epoch ? parseInt(li.dataset.epoch, 10) : 0,
+                  endEpoch: li.dataset.endEpoch ? parseInt(li.dataset.endEpoch, 10) : 0,
                   text: null,
                   hidden: li.classList.contains('hidden'),
                   past: li.classList.contains('past-time'),
@@ -8888,7 +8916,8 @@ def render_page(results, split_deferred=False, context_out=None):
                 }}
               }}
 
-              const isPastTime = isToday && m.epoch > 0 && m.epoch < twoHoursAgoEpoch;
+              // One day of a multi-day run (a convention's Saturday) is on until that day ends, not 2h after it opens.
+              const isPastTime = isToday && m.epoch > 0 && (m.endEpoch > 0 ? m.endEpoch <= nowEpoch : m.epoch < twoHoursAgoEpoch);
               const isPast = isPastDay || isPastTime;
               if (isToday && m.epoch > 0) totalTodayEventsCount++;
               if (m.past !== isPast) {{ m.past = isPast; li.classList.toggle('past-time', isPast); }}

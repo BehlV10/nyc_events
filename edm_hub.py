@@ -23,17 +23,20 @@ _EDM_NOT_CLUB_VENUES = re.compile(r'(?i)\b(museum|moma|shopping\s+center|kings\s
 _EDM_SUBGENRE_PATTERNS = [
     ('techno', '⚡ Techno', '⚡', re.compile(r'(?i)\b(techno|acid\s+techno|hard\s+techno|industrial(\s+dance|\s+techno)?|ebm\b|dark\s+techno|minimal\s+techno)\b')),
     ('house', '🎛️ House', '🎛️', re.compile(r'(?i)\b(house\s+music|tech\s+house|deep\s+house|afro\s+house|acid\s+house|disco\s+house|prog(ressive)?\s+house|chicago\s+house|house\s+party)\b')),
-    ('bass', '🔊 Bass & D&B', '🔊', re.compile(r'(?i)\b(drum\s*(&|and)\s*bass|\bdnb\b|\bd&b\b|dubstep|riddim|breakbeat|bass\s+music|jungle|bass\s+house)\b')),
+    ('bass', '🔊 Bass & D&B', '🔊', re.compile(r'(?i)\b(drum\s*(&|and)\s*bass|\bdnb\b|\bd&b\b|dubstep|riddim|breakbeat|bass\s+music|jungle|bass\s+house|heavy\s+bass|bass[- ]filled|bass\s+drops?|future\s+bass|melodic\s+bass|midtempo|uk\s+garage|\bukg\b)\b')),
     ('synth', '🌌 Synth & Darkwave', '🌌', re.compile(r'(?i)\b(synthwave|darkwave|electro|electropop|modular\s+synth|synthesizer|vaporwave|ebm|cyberpunk)\b')),
     ('latin', '🌴 Latin & Reggaeton', '🌴', re.compile(r'(?i)\b(reggaeton|perreo|latin|salsa|bachata|dembow|cumbia|afrobeats?|amapiano|soca)\b')),
     ('hiphop', '🎤 Hip-Hop & R&B', '🎤', re.compile(r'(?i)\b(hip[- ]?hop|r&b|rnb|trap|drill)\b')),
-    ('club', '🪩 DJ Sets & Dance', '🪩', re.compile(r'(?i)\b(dj\s+(set|night|party|session|lineup|residency)|dance\s+party|club\s+night|all-night\s+dance|rave\b|boiler\s+room|turntablism|guest\s+dj|resident\s+dj)\b')),
+    ('club', '🪩 DJ Sets & Dance', '🪩', re.compile(r'(?i)\b(dj\s+(set|night|party|session|lineup|residency)|dance\s+party|club\s+night|all-night\s+dance|rave\b|boiler\s+room|turntablism|guest\s+dj|resident\s+dj|producer.{0,30}\bdj\b|\bdj\b.{0,30}producer|\bb2b\b|open\s+to\s+close)\b')),
 ]
 
 BIG_ROOMS = ("avant gardner", "brooklyn mirage", "kings hall", "the great hall", "knockdown center", "brooklyn storehouse",
              "terminal 5", "brooklyn steel", "hammerstein", "webster hall", "nebula", "marquee",
              "superior ingredients", "under the k bridge", "pier 17", "barclays center", "madison square garden",
              "brooklyn paramount", "forest hills stadium", "racket", "palladium")
+# The biggest of those rooms rank first in the "Big Shows" row (port of boston_events#224).
+HEADLINE_ROOMS = ("avant gardner", "brooklyn mirage", "kings hall", "knockdown center", "brooklyn storehouse",
+                  "brooklyn paramount", "barclays center", "madison square garden", "forest hills stadium", "pier 17")
 # Nightclubs on that list: they book big DJs but also nightly regulars, so a night there makes the
 # "Big Shows" row only with a picture and a $25+ ticket (comedy_hub PROFILES["edm"]["feat_small_room_price"]).
 CLUB_ROOMS = ("nebula", "marquee", "superior ingredients")
