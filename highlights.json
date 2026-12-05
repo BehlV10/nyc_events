@@ -7363,5 +7363,293 @@
     "start_date": "2026-12-09",
     "expires": "2026-12-09",
     "note": "A Mozart for Munchkins live-music program for little kids at the local library."
+  },
+  {
+    "id": "dec10-2026-holiday-market-at-t",
+    "match": {
+      "name_contains": "2026 holiday market at the hub",
+      "venue_contains": "welcome to chinatown"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-10",
+    "expires": "2026-12-10",
+    "note": "Week four of the Hub's free holiday market makes an easy midday stop for gift shopping."
+  },
+  {
+    "id": "dec10-a-birthday-salute-to-dic",
+    "match": {
+      "name_contains": "a birthday salute to dick van dyke",
+      "venue_contains": "the paley center for media"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-10",
+    "expires": "2026-12-10",
+    "note": "The Paley Center's curator hosts a birthday tribute to Dick Van Dyke, a warm afternoon of TV nostalgia."
+  },
+  {
+    "id": "dec10-master-class-with-lisett",
+    "match": {
+      "name_contains": "leontyne price master class series",
+      "venue_contains": "the juilliard school"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-10",
+    "expires": "2026-12-10",
+    "note": "Soprano Lisette Oropesa coaches Juilliard singers in public as part of the Leontyne Price Master Class Series."
+  },
+  {
+    "id": "dec10-jack-daniel-s-carols-by",
+    "match": {
+      "name_contains": "jack daniel’s carols by the barrels",
+      "venue_contains": "seaport district events"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-10",
+    "expires": "2026-12-10",
+    "note": "Holiday caroling at the Seaport is a festive after-work stop downtown."
+  },
+  {
+    "id": "dec10-mahjong-night-at-the-jew",
+    "match": {
+      "name_contains": "mahjong night at the jewish museum",
+      "venue_contains": "the jewish museum"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-10",
+    "expires": "2026-12-10",
+    "note": "Mahjong night with GOLDA is a social, hands-on way to spend an evening at the museum."
+  },
+  {
+    "id": "dec10-holiday-lights-photo-wal",
+    "match": {
+      "name_contains": "holiday lights photo walk through midtown manhatta",
+      "venue_contains": "bloomingdale's, lexington aven"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-10",
+    "expires": "2026-12-10",
+    "note": "A free group photo walk to shoot Midtown's holiday lights with fellow photographers."
+  },
+  {
+    "id": "dec10-lectures-on-tap-why-time",
+    "match": {
+      "name_contains": "lectures on tap",
+      "venue_contains": "caveat"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-10",
+    "expires": "2026-12-10",
+    "note": "A science talk over drinks on the neuroscience of time perception and why time seems to speed up."
+  },
+  {
+    "id": "dec10-the-flowers-of-st-franci",
+    "match": {
+      "name_contains": "the flowers of st. francis introduced by isabella",
+      "venue_contains": "film forum"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-10",
+    "expires": "2026-12-10",
+    "note": "Isabella and Tomasso Rossellini introduce a screening of Roberto Rossellini's The Flowers of St. Francis."
+  },
+  {
+    "id": "dec10-poxxa-ponnyou-s-christma",
+    "match": {
+      "name_contains": "poxxa ponnyou’s christmas variety spectacular",
+      "venue_contains": "ucb theatre"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-10",
+    "expires": "2026-12-10",
+    "note": "Poxxa Ponnyou hosts a one-night Christmas variety show at UCB."
+  },
+  {
+    "id": "dec10-tribe-presents-the-ny-ed",
+    "match": {
+      "name_contains": "tribe presents",
+      "venue_contains": "ace hotel brooklyn"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-10",
+    "expires": "2026-12-10",
+    "note": "A one-evening holiday market pop-up for some last-minute gift shopping."
+  },
+  {
+    "id": "dec10-the-great-gelt-drop-gran",
+    "match": {
+      "name_contains": "the great gelt drop & grand menorah lighting",
+      "venue_contains": "e 13 & kings highway brooklyn "
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-10",
+    "expires": "2026-12-10",
+    "note": "A Hanukkah menorah lighting with a gelt drop, a fun outing for families."
+  },
+  {
+    "id": "dec10-bad-reputation-the-histo",
+    "match": {
+      "name_contains": "bad reputation",
+      "venue_contains": "brooklyn brainery"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-10",
+    "expires": "2026-12-10",
+    "note": "A Brooklyn Brainery class on the history of the city's most maligned bird."
+  },
+  {
+    "id": "dec10-studio-ghibli-jazz-w-seo",
+    "match": {
+      "name_contains": "studio ghibli jazz",
+      "venue_contains": "the red pavilion"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-10",
+    "expires": "2026-12-10",
+    "note": "The Seoyeon Im Quartet plays jazz takes on Studio Ghibli music."
+  },
+  {
+    "id": "dec10-brooklyn-nets-v-new-orle",
+    "match": {
+      "name_contains": "brooklyn nets v. new orleans pelicans",
+      "venue_contains": "barclays center"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-10",
+    "expires": "2026-12-10",
+    "note": "The Nets host the Pelicans at Barclays."
+  },
+  {
+    "id": "dec10-ben-monder-w-adam-kolker",
+    "match": {
+      "name_contains": "ben monder w/adam kolker, jeremy stratton, adam ar",
+      "venue_contains": "bar bayeux"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-10",
+    "expires": "2026-12-10",
+    "note": "Guitarist Ben Monder leads a quartet with Adam Kolker, Jeremy Stratton and Adam Arruda, and it's free."
+  },
+  {
+    "id": "dec10-emma-ruth-rundle-cinder",
+    "match": {
+      "name_contains": "emma ruth rundle, cinder well",
+      "venue_contains": "saint vitus"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-10",
+    "expires": "2026-12-10",
+    "note": "Emma Ruth Rundle shares a bill with Cinder Well at Saint Vitus."
+  },
+  {
+    "id": "dec10-red-baraat",
+    "match": {
+      "name_contains": "red baraat",
+      "venue_contains": "barbès"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-10",
+    "expires": "2026-12-10",
+    "note": "Brooklyn's brass-and-dhol bhangra band Red Baraat plays a late-night set at Barbès."
+  },
+  {
+    "id": "dec10-curator-led-walkthrough",
+    "match": {
+      "name_contains": "curator-led walkthrough of \"hard art\" at moma ps1",
+      "venue_contains": "moma ps1"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-10",
+    "expires": "2026-12-10",
+    "note": "A curator leads a free walkthrough of the \"Hard Art\" exhibition."
+  },
+  {
+    "id": "dec10-artists-at-noguchi-marth",
+    "match": {
+      "name_contains": "artists at noguchi",
+      "venue_contains": "noguchi museum"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-10",
+    "expires": "2026-12-10",
+    "note": "The Martha Graham Dance Company appears at the Noguchi Museum as part of its Artists at Noguchi series."
+  },
+  {
+    "id": "dec10-nyc-magic-ensemble",
+    "match": {
+      "name_contains": "nyc magic ensemble!",
+      "venue_contains": "q.e.d. astoria"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-10",
+    "expires": "2026-12-10",
+    "note": "A $10 magic show from a group of NYC magicians."
+  },
+  {
+    "id": "dec10-holiday-tea",
+    "match": {
+      "name_contains": "holiday tea",
+      "venue_contains": "wave hill"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-10",
+    "expires": "2026-12-10",
+    "note": "Holiday tea at Wave Hill, the public garden overlooking the Hudson."
+  },
+  {
+    "id": "dec10-swan-lake",
+    "match": {
+      "name_contains": "swan lake",
+      "venue_contains": "lehman center for the performi"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-10",
+    "expires": "2026-12-10",
+    "note": "A Swan Lake performance makes a holiday-season night out in the Bronx."
+  },
+  {
+    "id": "dec10-fordham-men-s-basketball",
+    "match": {
+      "name_contains": "fordham university men's basketball vs bryant",
+      "venue_contains": "fordham university"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-10",
+    "expires": "2026-12-10",
+    "note": "Fordham hosts Bryant for its holiday-themed \"Very Merry Ram-mas\" game."
+  },
+  {
+    "id": "dec10-evergreen-walk",
+    "match": {
+      "name_contains": "evergreen walk",
+      "venue_contains": "snug harbor cultural center"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-10",
+    "expires": "2026-12-10",
+    "note": "An afternoon walk among the evergreens on Snug Harbor's grounds."
   }
 ]
