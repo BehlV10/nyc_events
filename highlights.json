@@ -6403,5 +6403,281 @@
     "start_date": "2026-12-05",
     "expires": "2026-12-05",
     "note": "Over 150 artisan vendors across Snug Harbor's cultural groups, including the Art Lab's handcrafted holiday fair."
+  },
+  {
+    "id": "dec06-winter-family-day-2026",
+    "match": {
+      "name_contains": "winter family day 2026",
+      "venue_contains": "poster house"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-06",
+    "expires": "2026-12-06",
+    "note": "A day of hands-on workshops for families, including silkscreen printing, button-making and an 11AM performance by the Thunderbird American Indian Dancers."
+  },
+  {
+    "id": "dec06-hanukkah-family-day",
+    "match": {
+      "name_contains": "hanukkah family day",
+      "venue_contains": "the jewish museum"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-06",
+    "expires": "2026-12-06",
+    "note": "Drop-in art-making and live concerts to celebrate the festival of lights."
+  },
+  {
+    "id": "dec06-washington-s-farewell-to",
+    "match": {
+      "name_contains": "washington's farewell to his officers reenactment",
+      "venue_contains": "fraunces tavern museum"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-06",
+    "expires": "2026-12-06",
+    "note": "Washington said goodbye to his officers here in December 1783; this open house restages it in the room where it happened, with Washington himself there to chat."
+  },
+  {
+    "id": "dec06-knit-picks-slice-stitch",
+    "match": {
+      "name_contains": "knit picks slice & stitch @ joe's pizza",
+      "venue_contains": "6 at @joespizzanyc for a slice"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-06",
+    "expires": "2026-12-06",
+    "note": "Bring your knitting for a slice and a stitch session at the classic Village pizzeria."
+  },
+  {
+    "id": "dec06-let-s-drink-beer-in-ugly",
+    "match": {
+      "name_contains": "let's drink beer in ugly holiday sweaters, part te",
+      "venue_contains": "new york city gay craft beer l"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-06",
+    "expires": "2026-12-06",
+    "note": "The group's tenth annual ugly-sweater beer crawl."
+  },
+  {
+    "id": "dec06-chanukah-menorah-lightin",
+    "match": {
+      "name_contains": "chanukah menorah lighting & celebration",
+      "venue_contains": "seaport district events"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-06",
+    "expires": "2026-12-06",
+    "note": "Latkes, hot cocoa, live music, crafts and a six-foot chocolate menorah; RSVP on the Seaport's site."
+  },
+  {
+    "id": "dec06-35th-annual-tompkins-squ",
+    "match": {
+      "name_contains": "35th annual tompkins square park tree lighting",
+      "venue_contains": "tompkins square park"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-06",
+    "expires": "2026-12-06",
+    "note": "The neighborhood's long-running tree lighting, now in its 35th year."
+  },
+  {
+    "id": "dec06-borough-hoppers-holiday",
+    "match": {
+      "name_contains": "borough hoppers holiday party at kaia! 🥳🎉",
+      "venue_contains": "kaia south african restaurant "
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-06",
+    "expires": "2026-12-06",
+    "note": "The Borough Hoppers meetup's holiday party; a friendly one to join if you're new to town."
+  },
+  {
+    "id": "dec06-home-alone-2-lost-in-new",
+    "match": {
+      "name_contains": "home alone 2",
+      "venue_contains": "united palace"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-06",
+    "expires": "2026-12-06",
+    "note": "The NYC Christmas classic on the big screen in a 1930s movie palace."
+  },
+  {
+    "id": "dec06-sun-kil-moon",
+    "match": {
+      "name_contains": "sun kil moon",
+      "venue_contains": "sony hall"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-06",
+    "expires": "2026-12-06",
+    "note": "Mark Kozelek's Sun Kil Moon plays Sony Hall."
+  },
+  {
+    "id": "dec06-tamer-nafar-3gs-a-night",
+    "match": {
+      "name_contains": "tamer nafar",
+      "venue_contains": "joe's pub"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-06",
+    "expires": "2026-12-06",
+    "note": "The Palestinian rapper behind DAM mixes songs and stories."
+  },
+  {
+    "id": "dec06-threes-brewing-holiday-m",
+    "match": {
+      "name_contains": "threes brewing holiday market",
+      "venue_contains": "threes brewing"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-06",
+    "expires": "2026-12-06",
+    "note": "Local vendors, live music, a raffle and drinks, in partnership with City Harvest."
+  },
+  {
+    "id": "dec06-2nd-annual-pushcart-juda",
+    "match": {
+      "name_contains": "2nd annual pushcart judaica hannukah market",
+      "venue_contains": "3 dollar bill"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-06",
+    "expires": "2026-12-06",
+    "note": "Over 30 vendors plus performances by Aviva Laviv and the JFREJ chorus."
+  },
+  {
+    "id": "dec06-light-it-up-bk-family-ha",
+    "match": {
+      "name_contains": "light it up bk! family hanukkah arts festival & sh",
+      "venue_contains": "hannah senesh community day sc"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-06",
+    "expires": "2026-12-06",
+    "note": "A family Hanukkah festival with arts and a holiday shuk (market)."
+  },
+  {
+    "id": "dec06-stern-army-s-rob-wong-in",
+    "match": {
+      "name_contains": "stern army's rwi (pinball tournament)",
+      "venue_contains": "560 5th ave"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-06",
+    "expires": "2026-12-06",
+    "note": "A monthly matchplay pinball tournament; beat one of Rob's scores and win an \"I beat the cat!\" T-shirt."
+  },
+  {
+    "id": "dec06-piece-by-piece-the-puzzl",
+    "match": {
+      "name_contains": "piece by piece",
+      "venue_contains": "ace hotel brooklyn"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-06",
+    "expires": "2026-12-06",
+    "note": "Meet people over jigsaw puzzles at a social mixer."
+  },
+  {
+    "id": "dec06-daine-eilish-constance",
+    "match": {
+      "name_contains": "daine, eilish constance",
+      "venue_contains": "elsewhere brooklyn"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-06",
+    "expires": "2026-12-06",
+    "note": "The Australian emo-pop singer daine plays the Hall."
+  },
+  {
+    "id": "dec06-zoe-keating",
+    "match": {
+      "name_contains": "zoë keating",
+      "venue_contains": "le poisson rouge"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-06",
+    "expires": "2026-12-06",
+    "note": "The looping cellist plays a church sanctuary (presented by LPR)."
+  },
+  {
+    "id": "dec06-sue-foley-ga-20",
+    "match": {
+      "name_contains": "sue foley & ga-20",
+      "venue_contains": "brooklyn bowl"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-06",
+    "expires": "2026-12-06",
+    "note": "Blues guitarist Sue Foley shares the bill with Boston blues trio GA-20."
+  },
+  {
+    "id": "dec06-pinball-with-director-na",
+    "match": {
+      "name_contains": "pinball (with director naveen chaubal in person)",
+      "venue_contains": "museum of the moving image"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-06",
+    "expires": "2026-12-06",
+    "note": "A coming-of-age portrait of an Iraqi refugee athlete in Louisville, with the director and producer in person."
+  },
+  {
+    "id": "dec06-holiday-festival-tree-li",
+    "match": {
+      "name_contains": "holiday festival & tree lighting celebration",
+      "venue_contains": "great lawn"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-06",
+    "expires": "2026-12-06",
+    "note": "Performances and the park's tree lighting."
+  },
+  {
+    "id": "dec06-ice-carving-demonstratio",
+    "match": {
+      "name_contains": "ice carving demonstration",
+      "venue_contains": "wave hill"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-06",
+    "expires": "2026-12-06",
+    "note": "A carver turns 300-pound blocks of ice into woodland creatures on the Great Lawn."
+  },
+  {
+    "id": "dec06-festival-of-lessons-and",
+    "match": {
+      "name_contains": "2026 festival of lessons and carols at fordham uni",
+      "venue_contains": "fordham university church – ro"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-06",
+    "expires": "2026-12-06",
+    "note": "The Bronx Arts Ensemble's holiday readings and carols."
   }
 ]
