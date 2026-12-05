@@ -95,6 +95,42 @@
       "default_category": "clubbing",
       "added": "2026-11-23",
       "venue_name": "Unveiled"
+    },
+    {
+      "name": "H0L0 (DICE)",
+      "venue": "H0L0",
+      "url": "https://dice.fm/venue/3747",
+      "scraper": "dice_venue",
+      "default_category": "clubbing",
+      "added": "2026-12-05",
+      "venue_name": "H0L0"
+    },
+    {
+      "name": "Madame X (DICE)",
+      "venue": "Madame X",
+      "url": "https://dice.fm/venue/20626",
+      "scraper": "dice_venue",
+      "default_category": "clubbing",
+      "added": "2026-12-05",
+      "venue_name": "Madame X"
+    },
+    {
+      "name": "The Drama Department (DICE)",
+      "venue": "The Drama Department",
+      "url": "https://dice.fm/venue/20740",
+      "scraper": "dice_venue",
+      "default_category": "music",
+      "added": "2026-12-05",
+      "venue_name": "The Drama Department"
+    },
+    {
+      "name": "LilliStar (DICE)",
+      "venue": "LilliStar",
+      "url": "https://dice.fm/venue/10328",
+      "scraper": "dice_venue",
+      "default_category": "clubbing",
+      "added": "2026-12-05",
+      "venue_name": "LilliStar"
     }
   ],
   "pending": [
