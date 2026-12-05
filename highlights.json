@@ -6859,5 +6859,269 @@
     "start_date": "2026-12-07",
     "expires": "2026-12-07",
     "note": "An evening of new holiday short plays."
+  },
+  {
+    "id": "dec08-menorah-lighting",
+    "match": {
+      "name_contains": "menorah lighting",
+      "venue_contains": "garibaldi plaza"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-08",
+    "expires": "2026-12-08",
+    "note": "A free outdoor menorah lighting in Washington Square Park for the fifth night of Hanukkah."
+  },
+  {
+    "id": "dec08-washington-square-park-t",
+    "match": {
+      "name_contains": "washington square park tree lighting",
+      "venue_contains": "washington square park"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-08",
+    "expires": "2026-12-08",
+    "note": "The park's tree lighting is an hour after the menorah lighting, so you can catch both."
+  },
+  {
+    "id": "dec08-lea-k-green-artist-talk",
+    "match": {
+      "name_contains": "lea k. green artist talk",
+      "venue_contains": "the studio museum in harlem"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-08",
+    "expires": "2026-12-08",
+    "note": "Artist Karon Davis talks about her work at the Studio Museum."
+  },
+  {
+    "id": "dec08-jimmy-v-classic",
+    "match": {
+      "name_contains": "jimmy v classic",
+      "venue_contains": "madison square garden"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-08",
+    "expires": "2026-12-08",
+    "note": "The annual college basketball showcase at the Garden, held in support of the V Foundation's cancer research."
+  },
+  {
+    "id": "dec08-holiday-lights-midtown-s",
+    "match": {
+      "name_contains": "holiday lights midtown social walk",
+      "venue_contains": "138 west 34th street"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-08",
+    "expires": "2026-12-08",
+    "note": "A group walk through Midtown's holiday lights and windows, which is more fun with company than alone."
+  },
+  {
+    "id": "dec08-toninho-horta-quintet",
+    "match": {
+      "name_contains": "toninho horta quintet",
+      "venue_contains": "jazzcultural"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-08",
+    "expires": "2026-12-08",
+    "note": "Brazilian guitarist and composer Toninho Horta leads his quintet in an intimate room."
+  },
+  {
+    "id": "dec08-sound-on-steve-reich-at",
+    "match": {
+      "name_contains": "sound on",
+      "venue_contains": "david geffen hall"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-08",
+    "expires": "2026-12-08",
+    "note": "A night of Steve Reich's music to mark the minimalist pioneer's 90th birthday year."
+  },
+  {
+    "id": "dec08-wreck-of-the-new-york-su",
+    "match": {
+      "name_contains": "wreck of the new york subways + subway city",
+      "venue_contains": "anthology film archives"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-08",
+    "expires": "2026-12-08",
+    "note": "A subway-themed double bill at Anthology, made for anyone who has spent too long on the platform."
+  },
+  {
+    "id": "dec08-tony-trischka-s-holiday",
+    "match": {
+      "name_contains": "tony trischka's holiday show",
+      "venue_contains": "joe's pub"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-08",
+    "expires": "2026-12-08",
+    "note": "Banjo great Tony Trischka's holiday show, a cozy late set after the early Lizz Wright show."
+  },
+  {
+    "id": "dec08-stand-up-on-the-spot-w-j",
+    "match": {
+      "name_contains": "stand-up on the spot",
+      "venue_contains": "new york comedy club on 4th st"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-08",
+    "expires": "2026-12-08",
+    "note": "A late-night improvised stand-up show with Josh Johnson leading the lineup, plus surprise guests."
+  },
+  {
+    "id": "dec08-history-happy-hour-remem",
+    "match": {
+      "name_contains": "history happy hour",
+      "venue_contains": "green-wood cemetery"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-08",
+    "expires": "2026-12-08",
+    "note": "Green-Wood looks back at the deadly 1876 Brooklyn Theatre fire, 150 years after it happened."
+  },
+  {
+    "id": "dec08-the-velocipastor-2-w-q-a",
+    "match": {
+      "name_contains": "the velocipastor 2 (w/q&a)",
+      "venue_contains": "syndicated bar theater kitchen"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-08",
+    "expires": "2026-12-08",
+    "note": "The sequel to the cult dino-priest B-movie, with a Q&A after the screening."
+  },
+  {
+    "id": "dec08-luna-starcleaner-reunion",
+    "match": {
+      "name_contains": "luna, starcleaner reunion, jimmy cicero",
+      "venue_contains": "elsewhere brooklyn"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-08",
+    "expires": "2026-12-08",
+    "note": "Dean Wareham's dream-pop band Luna headline Elsewhere's main room."
+  },
+  {
+    "id": "dec08-bcmc-gift-horse-record-r",
+    "match": {
+      "name_contains": "bcmc • gift horse *record release*",
+      "venue_contains": "union pool"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-08",
+    "expires": "2026-12-08",
+    "note": "Gift Horse celebrate a new record with a release show at Union Pool."
+  },
+  {
+    "id": "dec08-somi-in-conversation-wit",
+    "match": {
+      "name_contains": "somi in conversation",
+      "venue_contains": "bam"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-08",
+    "expires": "2026-12-08",
+    "note": "Singer Somi talks with poet Claudia Rankine and performer Helga Davis as part of her *Unworlding* project at BAM."
+  },
+  {
+    "id": "dec08-the-silver-lining-with-g",
+    "match": {
+      "name_contains": "the silver lining",
+      "venue_contains": "the bell house"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-08",
+    "expires": "2026-12-08",
+    "note": "Comedian Gianmarco Soresi hosts a one-night show at the Bell House."
+  },
+  {
+    "id": "dec08-lightscape-family-benefi",
+    "match": {
+      "name_contains": "lightscape family benefit",
+      "venue_contains": "brooklyn botanic garden"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-08",
+    "expires": "2026-12-08",
+    "note": "A benefit night at the garden's Lightscape holiday light trail."
+  },
+  {
+    "id": "dec08-the-story-collider",
+    "match": {
+      "name_contains": "the story collider",
+      "venue_contains": "pete's candy store"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-08",
+    "expires": "2026-12-08",
+    "note": "True personal stories about science, told in Pete's cozy back room."
+  },
+  {
+    "id": "dec08-jam-session-house-band-s",
+    "match": {
+      "name_contains": "jam session. house band set",
+      "venue_contains": "bar bayeux"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-08",
+    "expires": "2026-12-08",
+    "note": "Guitarist Gilad Hekselman leads the house band set before the jam, for free."
+  },
+  {
+    "id": "dec08-st-john-s-red-storm-men",
+    "match": {
+      "name_contains": "st. john's red storm men's basketball v. wagner",
+      "venue_contains": "carnesecca arena"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-08",
+    "expires": "2026-12-08",
+    "note": "A chance to see the Red Storm in their cozy on-campus arena instead of the Garden."
+  },
+  {
+    "id": "dec08-porcelain-my-wife-is-an",
+    "match": {
+      "name_contains": "porcelain, my wife is an angel, glocteau twins",
+      "venue_contains": "tv eye"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-08",
+    "expires": "2026-12-08",
+    "note": "A cheap three-band bill at one of Ridgewood's go-to rock rooms."
+  },
+  {
+    "id": "dec08-clove-lake-walk",
+    "match": {
+      "name_contains": "clove lake walk",
+      "venue_contains": "staten island hiking meetup"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-08",
+    "expires": "2026-12-08",
+    "note": "The Staten Island Hiking Meetup's daytime group walk around the park's lakes."
   }
 ]
