@@ -1265,10 +1265,22 @@ def compute_runs(dated, today=None, window_days=RUN_WINDOW_DAYS):
     return {k for k, ds in dates.items() if k[0] and len(ds) >= RUN_MIN_DATES}
 
 
+# Shows that play night after night (Broadway, Ailey, a comedy or DJ residency): picked by a roundup post,
+# they still aren't a highlight. Seasonal things a post picks (Lightscape, a holiday market) stay.
+SHOW_RUN_CATEGORIES = frozenset({"theater", "dance", "comedy", "music", "film", "clubbing", "party"})
+
+
 def is_post_sync_highlight(h):
-    """A one-day pick copied from a roundup post by the sync, rather than a highlight written by hand.
-    A long run that a post once picked shouldn't stay a highlight on the days it was picked."""
-    return bool(h) and h.get("start_date") == h.get("expires") and bool(_POST_SYNC_ID_RE.match(h.get("id") or ""))
+    """A pick copied from a roundup post by the sync (one day for a daily post, the days it's picked for a
+    weekday/weekend post), rather than a highlight written by hand."""
+    return (bool(h) and h.get("badge") == "\u2728 Editor's Pick"
+            and bool(_POST_SYNC_ID_RE.match(h.get("id") or "")))
+
+
+def is_dropped_run_pick(e, hl, runs):
+    """True for a post's pick of a show that runs every day: it stays off /highlights/."""
+    return (is_post_sync_highlight(hl) and run_key(e) in runs
+            and (e.get("category") or "").lower() in SHOW_RUN_CATEGORIES)
 
 
 GENERIC_HEADS = {

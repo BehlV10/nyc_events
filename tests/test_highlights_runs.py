@@ -33,6 +33,8 @@ class PostSyncHighlights(unittest.TestCase):
         self.assertTrue(template.is_post_sync_highlight(_synced("2-22", "2:22", "lortel", 1)))
         hand = {"id": "wknd-nov27-seven", "start_date": "2026-11-27", "expires": "2026-11-29", "badge": "Theater Pick"}
         self.assertFalse(template.is_post_sync_highlight(hand))
+        weekend = dict(_synced("lightscape", "lightscape", "", 0), expires=(TODAY + _dt.timedelta(days=2)).isoformat())
+        self.assertTrue(template.is_post_sync_highlight(weekend))
         self.assertFalse(template.is_post_sync_highlight({"id": "dec-12-04-00", "start_date": "2026-12-04",
                                                           "expires": "2026-12-04"}))
 
@@ -63,6 +65,22 @@ class HighlightsHubRuns(unittest.TestCase):
         with mock.patch("template._load_highlights", return_value=hand):
             got = seo.hub_events(seo.HUBS["highlights"], [("d", run)])
         self.assertEqual(len(got), 7)
+
+    def test_weekend_post_pick_of_a_nightly_show_is_left_out(self):
+        run = [_ev("Hamilton", "Richard Rodgers Theatre", i) for i in range(0, 8)]
+        pick = _synced("hamilton", "hamilton", "richard rodgers", 0)
+        pick["expires"] = (TODAY + _dt.timedelta(days=2)).isoformat()   # a weekend post's three-day pick
+        with mock.patch("template._load_highlights", return_value=[pick]):
+            got = seo.hub_events(seo.HUBS["highlights"], [("d", run)])
+        self.assertEqual(got, [])
+
+    def test_post_pick_of_a_seasonal_run_stays(self):
+        run = [_ev("Lightscape", "Brooklyn Botanic Garden", i, category="outdoors") for i in range(0, 8)]
+        pick = _synced("lightscape", "lightscape", "brooklyn botanic", 0)
+        pick["expires"] = (TODAY + _dt.timedelta(days=2)).isoformat()
+        with mock.patch("template._load_highlights", return_value=[pick]):
+            got = seo.hub_events(seo.HUBS["highlights"], [("d", run)])
+        self.assertEqual(len(got), 3)
 
     def test_broadway_houses_are_not_big_rooms_on_highlights(self):
         import inspect
