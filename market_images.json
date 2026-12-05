@@ -11,6 +11,10 @@
     "checked": "2026-12-04",
     "image": "https://caveat.nyc/og-image/in-bed-by-100-2026-12-31.jpg"
   },
+  "https://caveat.nyc/events/pretty-much-it-live-2026-12-23": {
+    "checked": "2026-12-05",
+    "image": "https://caveat.nyc/og-image/pretty-much-it-live-2026-12-23.jpg"
+  },
   "https://comedyvillage.com/event/new-years-eve-special-thurs-december-31st-8-pm/": {
     "checked": "2026-12-04",
     "image": ""
@@ -26,6 +30,10 @@
   "https://grandbazaarnyc.org/events/holiday-bazaar/": {
     "checked": "2026-12-04",
     "image": ""
+  },
+  "https://kyd.to/hPIH0LAm": {
+    "checked": "2026-12-05",
+    "image": "https://kydlabs.imgix.net/s/EV8deaae3a-5e77-4edc-a78a-9477fd875535/49d983fb-89bf-4830-9dca-969670c497e0.jpeg?auto=format,compress&q=40&h=1080"
   },
   "https://lincolncenter.org/series/lincoln-center-presents/art-bath-208": {
     "checked": "2026-12-04",
@@ -63,6 +71,10 @@
     "checked": "2026-12-04",
     "image": "https://partiful.imgix.net/external/user/Rlk9LuK4mcZ8FHytPP1W4GRpJCt1/3SqflRRDgW_wFbmWIg_rY?w=1000&h=1250&fit=clip"
   },
+  "https://qedastoria.com/products/merry-and-bright-a-night-of-festive-short-plays": {
+    "checked": "2026-12-05",
+    "image": "http://qedastoria.com/cdn/shop/files/Screenshot2026-11-04at7.15.06PM_grande.png?v=1793837964"
+  },
   "https://ra.co/events/2527683": {
     "checked": "2026-12-05",
     "image": ""
@@ -83,6 +95,10 @@
     "checked": "2026-12-04",
     "image": ""
   },
+  "https://www.3dollarbillbk.com/rsvp/2026/12/6/2nd-annual-pushcart-judaica-hannukah-market": {
+    "checked": "2026-12-05",
+    "image": "http://static1.squarespace.com/static/5b3c3b6c0dbda3f950daffd3/5b59fe1d6d2a73f4e99c8515/6af744964934cd38438245bf/1794590018859/2_20261112_213644_0001%2B-%2BOllie%2BSchwartz.png?format=1500w"
+  },
   "https://www.axs.com/events/1672934/disco-arabesquo-tickets": {
     "checked": "2026-12-04",
     "image": ""
@@ -90,6 +106,10 @@
   "https://www.axs.com/events/1726749/joe-mcginty-the-losers-lounge-present-the-bowie-birthday-party-tickets": {
     "checked": "2026-12-04",
     "image": ""
+  },
+  "https://www.boletosexpress.com/home-alone-2-lost-in-new-york-1992/89779/": {
+    "checked": "2026-12-05",
+    "image": "https://www.boletosexpress.com/events/897/89779.jpg"
   },
   "https://www.chelseaflea.com/": {
     "checked": "2026-12-04",
@@ -106,6 +126,10 @@
   "https://www.nycgovparks.org/events/2026/12/05/winter-lantern-festival": {
     "checked": "2026-12-05",
     "image": ""
+  },
+  "https://www.printedmatter.org/programs/events/2347": {
+    "checked": "2026-12-05",
+    "image": "https://d23eqwv5slm408.cloudfront.net/api/file/2R5tTqwRbWtle2UOdB5w?&fit=max"
   },
   "https://www.smorgasburg.com/": {
     "checked": "2026-12-04",
@@ -127,12 +151,20 @@
     "checked": "2026-12-04",
     "image": "https://assets.symphonyspace.org/images/_1200x630_crop_center-center_82_none/hot_sardines_search_2627.png?mtime=1785334520"
   },
+  "https://www.ticketmaster.com/demetri-martin-standup-comedy-for-christmas-brooklyn-new-york-12-05-2026/event/300065590AF51614": {
+    "checked": "2026-12-05",
+    "image": ""
+  },
   "https://www.uptowngrandcentral.org/events/halremnightmarketatlamarqeuta2025-k4bj6-4c4b9": {
     "checked": "2026-12-04",
     "image": "http://static1.squarespace.com/static/54d7b3d7e4b0ed57c730ed98/5f2f36bf9056f72a0cf63634/6b0f6c83a097e048d565bbca/1796173113953/HNM_SOCIAL.PNG?format=1500w"
   },
   "https://www.wavehill.org/calendar/artisan-market-2026-sat": {
     "checked": "2026-12-04",
+    "image": "https://www.wavehill.org/uploads/programs/_1200x630_crop_center-center_none/wave-hill_Winter-Haven-Artisan-Market_credit-Erica-Berger.jpg"
+  },
+  "https://www.wavehill.org/calendar/artisan-market-2026-sun": {
+    "checked": "2026-12-05",
     "image": "https://www.wavehill.org/uploads/programs/_1200x630_crop_center-center_none/wave-hill_Winter-Haven-Artisan-Market_credit-Erica-Berger.jpg"
   }
 }
