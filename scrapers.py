@@ -11977,6 +11977,113 @@ def scrape_the_town_hall(url, ua):
     return events
 
 
+# Annual conventions and expos (ported from Boston): one small site each, read for the next
+# edition's dates and, when the site lists them, each day's hours ("Saturday 10am - 7pm").
+# Keyed by the page read first; "pages" are all read and their text joined. The Javits Center's
+# own calendar refuses scripts (HTTP 429), so each show's site is read instead.
+JAVITS = ("Javits Center", "429 11th Ave, New York, NY 10001")
+CONVENTION_SITES = {
+    "https://www.newyorkcomiccon.com/": {
+        "name": "New York Comic Con", "pages": ["https://www.newyorkcomiccon.com/"],
+        "venue": JAVITS[0], "address": JAVITS[1], "category": "art",
+        "description": "The East Coast's biggest pop-culture convention: comics, film and TV panels, cosplay, artist alley and exclusives across the Javits Center.",
+    },
+    "https://animenyc.com/faq/": {
+        "name": "Anime NYC", "pages": ["https://animenyc.com/faq/"],
+        "venue": JAVITS[0], "address": JAVITS[1], "category": "art",
+        "description": "The East Coast's biggest anime convention: premieres, guests from Japan, concerts, cosplay and a huge exhibit hall at the Javits Center.",
+    },
+    "https://www.nyboatshow.com/show-info": {
+        "name": "New York Boat Show", "pages": ["https://www.nyboatshow.com/show-info"],
+        "venue": JAVITS[0], "address": JAVITS[1], "category": "community",
+        "description": "Hundreds of boats, from paddleboards to yachts, plus seminars and gear at the Javits Center.",
+    },
+}
+
+_CON_MONTH = r"(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?"
+# "October 08 - 11, 2026", "AUG. 26-29, 2027", "January 20-24, 2027", "March 30 - April 2, 2027"
+_CON_RANGE_RE = re.compile(
+    rf"\b({_CON_MONTH})\s+(\d{{1,2}})\s*(?:[-–—]|to|through|thru)\s*(?:({_CON_MONTH})\s+)?(\d{{1,2}}),?\s*(20\d\d)\b",
+    re.I)
+_CON_DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
+_CON_DAY = r"(mon|tue|wed|thu|fri|sat|sun)[a-z]*\.?"
+_CON_CLOCK = r"(\d{1,2})(?::(\d\d))?\s*([ap])\.?\s*m\.?"
+_CON_HOURS_RE = re.compile(
+    rf"\b{_CON_DAY}(?:\s*(?:[-–]|through|thru|to)\s*{_CON_DAY})?\s*:?\s*{_CON_CLOCK}\s*(?:[-–—]|to)\s*{_CON_CLOCK}",
+    re.I)
+
+
+def _con_month(word):
+    return ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"].index(word[:3].lower()) + 1
+
+
+def _con_minutes(h, m, ap):
+    return int(h) % 12 * 60 + (720 if ap.lower() == "p" else 0) + int(m or 0)
+
+
+def parse_convention_text(text, today=None):
+    """(first_day, last_day, {weekday: (open_min, close_min)}) for the next edition named in a
+    convention site's text, or None. The run is the first date range that hasn't ended yet."""
+    today = today or datetime.now(EASTERN).date()
+    run = None
+    for m in _CON_RANGE_RE.finditer(text):
+        mon1, d1, mon2, d2, yr = m.groups()
+        try:
+            start = date(int(yr), _con_month(mon1), int(d1))
+            end = date(int(yr), _con_month(mon2 or mon1), int(d2))
+        except ValueError:
+            continue
+        if end < start:
+            end = date(end.year + 1, end.month, end.day)
+        if end >= today and (end - start).days <= 10:
+            run = (start, end)
+            break
+    if not run:
+        return None
+    hours = {}
+    for m in _CON_HOURS_RE.finditer(text):
+        day1, day2, h1, m1, a1, h2, m2, a2 = m.groups()
+        i, j = _CON_DAYS.index(day1[:3].lower()), _CON_DAYS.index((day2 or day1)[:3].lower())
+        opens, closes = _con_minutes(h1, m1, a1), _con_minutes(h2, m2, a2)
+        if closes <= opens:
+            continue
+        for k in range(i, (j if j >= i else j + 7) + 1):
+            hours.setdefault(k % 7, (opens, closes))  # first listing wins (the page's main hours box)
+    return run[0], run[1], hours
+
+
+def scrape_convention_site(url, ua):
+    """The next edition of a convention as one listing from opening day to the last day's close,
+    which the calendar shows on each day ("thru Sun Oct 10" / "Final day")."""
+    conf = CONVENTION_SITES.get(url)
+    if not conf:
+        return []
+    texts = []
+    for page in conf["pages"]:
+        try:
+            texts.append(fetch_soup(page, ua).get_text(" "))
+        except Exception as err:
+            if page == url:
+                raise
+            print(f"  convention page skipped ({page}): {err}")
+    parsed = parse_convention_text(re.sub(r"\s+", " ", " ".join(texts)))
+    if not parsed:
+        return []
+    first, last, hours = parsed
+    opens, _ = hours.get(first.weekday(), (10 * 60, 0))
+    _, closes = hours.get(last.weekday(), (0, 18 * 60))
+    start = datetime(first.year, first.month, first.day, tzinfo=EASTERN) + timedelta(minutes=opens)
+    end = datetime(last.year, last.month, last.day, tzinfo=EASTERN) + timedelta(minutes=closes)
+    ev = {
+        "name": conf["name"], "venue": conf["venue"], "address": conf["address"], "url": url,
+        "category": conf["category"], "price": None, "description": conf.get("description"),
+        "date": start.isoformat(), "end": end.isoformat(),
+    }
+    if first.weekday() not in hours:
+        ev["time_unknown"] = True  # the site gave dates but no hours
+    return [ev]
+
+
 def scrape_ny_tattoo_convention(url, ua):
     """The New York Tattoo Convention (Duggal Greenhouse): one event per day, using the per-day
     hours and the schema.org Festival block on the official site, so next year's dates are picked up."""
@@ -15016,6 +15123,9 @@ _ALL_VENUES += [
     {"name": "NYU Events (Kimmel Center)", "url": "https://events.nyu.edu/live/json/events/paginate/50", "ua": UA_CHROME, "scraper": scrape_livewhale_json, "default_category": "community"},
     {"name": "The Town Hall", "url": "https://www.thetownhall.org/events", "ua": UA_CHROME, "scraper": scrape_the_town_hall, "default_category": "music"},
     {"name": "The New York Tattoo Convention", "url": "https://thenewyorktattooconvention.com/", "ua": UA_CHROME, "scraper": scrape_ny_tattoo_convention, "default_category": "art"},
+    {"name": "New York Comic Con", "url": "https://www.newyorkcomiccon.com/", "ua": UA_CHROME, "scraper": scrape_convention_site, "default_category": "art"},
+    {"name": "Anime NYC", "url": "https://animenyc.com/faq/", "ua": UA_CHROME, "scraper": scrape_convention_site, "default_category": "art"},
+    {"name": "New York Boat Show", "url": "https://www.nyboatshow.com/show-info", "ua": UA_CHROME, "scraper": scrape_convention_site, "default_category": "community"},
     {"name": "JAPAN Fes NYC", "url": "https://www.japanfes.com/events", "ua": UA_CHROME, "scraper": scrape_japan_fes, "default_category": "food"},
 ]
 _existing_source_names = {v["name"].lower() for v in _ALL_VENUES}
