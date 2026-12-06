@@ -38,3 +38,12 @@
 /event-highlights /highlights/ 301
 /event-highlights/ /highlights/ 301
 /event-highlights/* /highlights/:splat 301
+# Short links to the roundup neighbourhoods' pages, for posts and flyers (nycfunevents.com/astoria).
+/astoria /neighborhoods/astoria/ 301
+/astoria/ /neighborhoods/astoria/ 301
+/crown-heights /neighborhoods/crown-heights/ 301
+/crown-heights/ /neighborhoods/crown-heights/ 301
+/prospect-heights /neighborhoods/prospect-heights/ 301
+/prospect-heights/ /neighborhoods/prospect-heights/ 301
+/east-village /neighborhoods/east-village/ 301
+/east-village/ /neighborhoods/east-village/ 301

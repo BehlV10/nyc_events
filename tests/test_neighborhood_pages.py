@@ -148,6 +148,13 @@ class Pages(unittest.TestCase):
         self.assertEqual(len(shown), 1)
         self.assertIn("Also", shown[0]["_also"])
 
+    def test_short_links_redirect_to_each_page(self):
+        rules = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "_redirects")).read()
+        for slug in N.NEIGHBORHOODS:
+            self.assertIn(f"/{slug} /neighborhoods/{slug}/ 301", rules)
+            self.assertIn(f"/{slug}/ /neighborhoods/{slug}/ 301", rules)
+            self.assertNotIn(slug, seo.HUBS, "a short link must not shadow a guide")
+
     def test_pages_are_gitignored(self):
         with open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), ".gitignore")) as f:
             self.assertIn("/neighborhoods/", f.read())
