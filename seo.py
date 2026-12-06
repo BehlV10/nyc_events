@@ -1396,7 +1396,7 @@ def build_seo_directory_html():
     return f"""<nav class="seo-directory" aria-label="NYC event guides">
   <h2>NYC event guides</h2>
   <p>{links}</p>
-  <p><a href="venues/">Every NYC venue we list</a></p>
+  <p><a href="venues/">Every NYC venue we list</a> · <a href="neighborhoods/">This week by neighborhood</a></p>
   <p class="seo-feeds"><a href="feed.xml">RSS feed</a> · <a href="events.ics">Subscribe in your calendar (iCal)</a> · <a href="events.json">JSON data</a></p>
 </nav>"""
 
@@ -1529,6 +1529,14 @@ def write_seo_files(base_dir, dated, total_events, n_sources, site_url=None, ven
         written.extend(vw)
     except Exception as e:  # noqa: BLE001 - venue pages are extra; never block the hubs
         print(f"Warning: failed to write venue pages: {e}")
+    try:  # after the venue index, so neighbourhood cards link venue pages
+        import neighborhood_pages
+        hw, hood_sitemap = neighborhood_pages.write_neighborhood_pages(
+            base_dir, neighborhood_pages.neighborhood_index(dated), site_url)
+        written.extend(hw)
+        venue_sitemap = list(venue_sitemap) + hood_sitemap
+    except Exception as e:  # noqa: BLE001 - neighbourhood pages are extra; never block the hubs
+        print(f"Warning: failed to write neighborhood pages: {e}")
     for slug in HUBS:
         os.makedirs(os.path.join(base_dir, slug), exist_ok=True)
         path = os.path.join(base_dir, slug, "index.html")
