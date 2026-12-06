@@ -6847,6 +6847,8 @@ LUMA_CALENDAR_SEEDS = {
     "cal-W5OAThppwsCAxK3": "New York Coworking Friends",
     "cal-cv816PW6bxfYMVP": "OpenRouter Events",
     "cal-DJ6HihLbtzG3aak": "Pensar",
+    "cal-sU459DUvrKRvaSz": "Another World (629 Nostrand Ave, Crown Heights)",
+    "cal-E52X2gCs1vqOHxD": "The Salon (Salon on Kingston, Crown Heights)",
 }
 LUMA_CALENDARS_CACHE_PATH = os.path.join(CACHE_DIR, "luma_calendars.json")
 LUMA_LOCAL_CATEGORIES = {
