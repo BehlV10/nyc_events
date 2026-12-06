@@ -75,9 +75,10 @@ class HighlightsHubRuns(unittest.TestCase):
         self.assertEqual(got, [])
 
     def test_post_pick_of_a_seasonal_run_stays(self):
-        run = [_ev("Lightscape", "Brooklyn Botanic Garden", i, category="outdoors") for i in range(0, 8)]
-        pick = _synced("lightscape", "lightscape", "brooklyn botanic", 0)
-        pick["expires"] = (TODAY + _dt.timedelta(days=2)).isoformat()
+        # Starts tomorrow so tonight's 7 PM show having already ended can't change the count.
+        run = [_ev("Lightscape", "Brooklyn Botanic Garden", i, category="outdoors") for i in range(1, 9)]
+        pick = _synced("lightscape", "lightscape", "brooklyn botanic", 1)
+        pick["expires"] = (TODAY + _dt.timedelta(days=3)).isoformat()
         with mock.patch("template._load_highlights", return_value=[pick]):
             got = seo.hub_events(seo.HUBS["highlights"], [("d", run)])
         self.assertEqual(len(got), 3)

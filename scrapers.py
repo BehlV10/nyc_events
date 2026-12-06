@@ -22,6 +22,7 @@ import requests
 from requests.adapters import HTTPAdapter
 from bs4 import BeautifulSoup, XMLParsedAsHTMLWarning
 
+import notion_desk
 import nyc_geo
 import venues_geo
 
@@ -15792,6 +15793,25 @@ def _scrape_one(v, force=False, allow_live=True):
         }
 
 
+def _desk_results(desk):
+    """Source results for the Notion desk's Seasonal Displays and approved Event Suggestions."""
+    out = []
+    for kw in notion_desk.display_kwargs(desk):
+        kw = dict(kw)
+        url = kw.pop("url")
+        out.append({"venue": f"Seasonal display: {kw['name']}", "url": url, "error": None,
+                    "events": scrape_holiday_display(url, UA_CHROME, **kw)})
+    events = []
+    for e in notion_desk.suggestion_events(desk):
+        if is_placeholder_or_closed_event(e["name"]):
+            continue
+        e["category"] = e.get("category") or guess_category(e["name"], "community", venue=e["venue"])
+        events.append(e)
+    if events:
+        out.append({"venue": "Reader Suggestions", "url": "", "events": events, "error": None})
+    return out
+
+
 def _load_community_events():
     """Load community-submitted events from community_events.json."""
     path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "community_events.json")
@@ -16233,13 +16253,23 @@ def get_all_events(force=False, soft_deadline_secs=None, failures_path=None):
         allow = host not in live or v["name"] in live[host]
         return _scrape_one(v, force=force, allow_live=allow)
 
+    # The editor's desk in Notion (overrides, seasonal displays, approved suggestions). When it loads,
+    # its Seasonal Displays replace the hand-kept scrape_holiday_display entries below.
+    desk = _run_pass("notion_desk", notion_desk.load, default=None) or {"source": "none"}
+    venues = VENUES
+    if desk.get("source") != "none":
+        venues = [v for v in VENUES if v["scraper"] is not scrape_holiday_display]
+    print(f"notion desk: {desk.get('source')} ({len(desk.get('overrides') or [])} overrides, "
+          f"{len(desk.get('displays') or [])} displays, {len(desk.get('suggestions') or [])} approved suggestions)")
+
     t_lanes = time.monotonic()
-    results = _run_with_lanes(VENUES, _worker, live)
+    results = _run_with_lanes(venues, _worker, live)
     print(f"Scraped {len(results)} sources in {time.monotonic() - t_lanes:.1f}s")
 
     # Add recurring events (expanded for 8 weeks / 56 days)
     results.extend(_run_pass("manual_recurring", lambda: _expand_manual_recurring(weeks=8), default=[]) or [])
     results.extend(_run_pass("community_events", _load_community_events, default=[]) or [])
+    results.extend(_run_pass("notion_desk_events", lambda: _desk_results(desk), default=[]) or [])
 
     # Run independent enrichment tracks in parallel (they touch disjoint sources/hosts; HOST_GATE
     # still enforces per-host pacing). Track 3 appends newly discovered Eventbrite organizers to a
@@ -16291,6 +16321,11 @@ def get_all_events(force=False, soft_deadline_secs=None, failures_path=None):
     _run_pass("allevents_overlap", lambda: _report_allevents_overlap(results))
     _run_pass("geocodes", lambda: _apply_geocodes(results))
     _run_pass("moved_events", lambda: _apply_moved_events(results))
+    desk_hits = _run_pass("notion_overrides", lambda: notion_desk.apply_overrides(results, desk), default={}) or {}
+    if desk_hits:
+        print(f"notion desk: {len(desk_hits)} rules, {sum(desk_hits.values())} listings matched")
+        if desk.get("source") == "notion":
+            _run_pass("notion_overrides_report", lambda: notion_desk.report_matches(desk_hits))
     _run_pass("pin_audit", lambda: _report_pin_disagreements(results))
 
     weather = _run_pass("weather", fetch_nyc_weather, default=None)
