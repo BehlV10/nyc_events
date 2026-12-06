@@ -15056,6 +15056,8 @@ DIRECT_CALENDARS = [
      "default_category": "music", "kwargs": {"venue": "Cellar Dog", "address": "75 Christopher St, New York, NY 10014"}},
     {"name": "Barbès (own calendar)", "url": "https://www.viewcy.com/api/v1/schools/barbes/courses", "ua": UA_CHROME, "scraper": scrape_viewcy,
      "default_category": "music", "kwargs": {"venue": "Barbès", "address": "376 9th St, Brooklyn, NY 11215", "category": "music"}},
+    {"name": "Barzakh Café (own calendar)", "url": "https://www.viewcy.com/api/v1/schools/barzakhcafe/courses", "ua": UA_CHROME, "scraper": scrape_viewcy,
+     "default_category": "music", "kwargs": {"venue": "Barzakh Café", "address": "147 Utica Ave, Brooklyn, NY 11213", "category": "music"}},
     {"name": "Close Up (own calendar)", "url": "https://www.viewcy.com/api/v1/schools/closeup/courses", "ua": UA_CHROME, "scraper": scrape_viewcy,
      "default_category": "music", "kwargs": {"venue": "Close Up", "address": "154 Orchard St, New York, NY 10002", "category": "music"}},
     {"name": "Dizzy's Club (own calendar)", "url": "https://jazz.org/dizzys/", "ua": UA_CURL, "scraper": scrape_jsonld,

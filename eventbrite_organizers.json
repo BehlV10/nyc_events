@@ -3091,6 +3091,20 @@
    "category": "food",
    "added": "2026-11-25",
    "upcoming_when_added": 5
+  },
+  {
+   "id": "79316897773",
+   "kind": "organizer",
+   "name": "Comedy On Kingston",
+   "category": "comedy",
+   "added": "2026-12-06"
+  },
+  {
+   "id": "67515401553",
+   "kind": "organizer",
+   "name": "Best Standup Comedy In NYC (Post Moves Comedy)",
+   "category": "comedy",
+   "added": "2026-12-06"
   }
  ],
  "excluded": [
