@@ -18,6 +18,8 @@ VENUE_COORDINATES: Dict[str, Tuple[float, float, str, str, str]] = {
     "bowery ballroom": (40.7204, -73.9934, "Lower East Side", "6 Delancey St, New York, NY", "Bowery Ballroom"),
     "mercury lounge": (40.7224, -73.9868, "Lower East Side", "217 E Houston St, New York, NY", "Mercury Lounge"),
     "webster hall": (40.7317, -73.9891, "East Village", "125 E 11th St, New York, NY", "Webster Hall"),
+    # Its own calendar sometimes sends a Crown Heights point and no address
+    "oceana theater": (40.5786, -73.9583, "Brighton Beach", "1029 Brighton Beach Ave, Brooklyn, NY", "Oceana Theater"),
     "arlene's grocery": (40.7222, -73.9877, "Lower East Side", "95 Stanton St, New York, NY", "Arlene's Grocery"),
     "arlenes grocery": (40.7222, -73.9877, "Lower East Side", "95 Stanton St, New York, NY", "Arlene's Grocery"),
     "nublu": (40.7262, -73.9785, "Alphabet City", "151 Ave C, New York, NY", "Nublu 151"),
