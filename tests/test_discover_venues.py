@@ -188,6 +188,15 @@ class DiscoveredFile(unittest.TestCase):
         self.assertEqual(run("u", "ua"), [{"name": "Party", "venue": "Market Hotel"}])
         self.assertIs(scrapers._discovered_scraper(fake), fake)
 
+    def test_links_replace_the_feed_url(self):
+        feed = "https://calendar.google.com/calendar/ical/x/public/basic.ics"
+        fake = lambda url, ua: [{"name": "BS Classes in Prospect Heights", "url": feed},
+                                {"name": "Social", "url": feed},
+                                {"name": "Gala", "url": "https://venue.example/gala"}]
+        run = scrapers._discovered_scraper(fake, links={"Prospect Heights": "https://a.example/ph", "": "https://a.example/cal"})
+        self.assertEqual([e["url"] for e in run(feed, "ua")],
+                         ["https://a.example/ph", "https://a.example/cal", "https://venue.example/gala"])
+
     def test_add_pending_skips_known(self):
         with tempfile.TemporaryDirectory() as d:
             path = os.path.join(d, "discovered_sources.json")

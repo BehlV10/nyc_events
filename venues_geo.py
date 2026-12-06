@@ -123,6 +123,10 @@ VENUE_COORDINATES: Dict[str, Tuple[float, float, str, str, str]] = {
     "ginny's supper club": (40.8081, -73.9447, "Harlem", "310 Lenox Ave, New York, NY", "Ginny's Supper Club"),
     "bar bayeux": (40.6625, -73.9505, "Prospect Lefferts Gardens", "1066 Nostrand Ave, Brooklyn, NY", "Bar Bayeux"),
     "juna": (40.6771, -73.9412, "Crown Heights", "79 Kingston Ave, Brooklyn, NY", "Juna"),
+    # Brooklyn Swings' class rooms: its calendar's LOCATION names them ("LHG Creative, 964 Dean St")
+    "lhg creative": (40.6781, -73.9573, "Crown Heights", "964 Dean St, Brooklyn, NY", "Lisah Dance Company"),
+    "lisah dance company": (40.6781, -73.9573, "Crown Heights", "964 Dean St, Brooklyn, NY", "Lisah Dance Company"),
+    "gemini and scorpio loft": (40.6797, -73.9858, "Gowanus", "267 Douglass St, Brooklyn, NY", "Gemini & Scorpio Loft"),
     "salon on kingston": (40.6762, -73.9414, "Crown Heights", "105 Kingston Ave, Brooklyn, NY", "Salon on Kingston"),
     "barzakh cafe": (40.6738, -73.9304, "Crown Heights", "147 Utica Ave, Brooklyn, NY", "Barzakh Café"),
     "barzakh café": (40.6738, -73.9304, "Crown Heights", "147 Utica Ave, Brooklyn, NY", "Barzakh Café"),
