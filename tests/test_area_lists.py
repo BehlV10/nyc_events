@@ -68,7 +68,7 @@ class Pages(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             seo.write_seo_files(d, _sample(), 8, 1, SITE)
             page = open(os.path.join(d, "neighborhoods", "bedford-stuyvesant", "index.html")).read()
-            self.assertIn("<h1>Things to do in Bedford-Stuyvesant this week</h1>", page)
+            self.assertIn('<span class="name">Bedford-Stuyvesant</span>', page)
             self.assertIn('href="../../#city=brooklyn"', page)
             self.assertIn('href="../crown-heights/"', page)
             ch = open(os.path.join(d, "neighborhoods", "crown-heights", "index.html")).read()

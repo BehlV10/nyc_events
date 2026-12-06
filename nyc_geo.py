@@ -132,6 +132,42 @@ def areas_at(lat, lng, border_m=BORDER_M):
     return [home] + sorted(near)
 
 
+# Boroughs whose neighbourhoods meet on land (Bushwick and Ridgewood). Everywhere else two boroughs meet in
+# a river, and the city's areas run out to the borough line mid-river, so the East Village would "touch"
+# Williamsburg.
+_LAND_BOROUGHS = {frozenset(("brooklyn", "queens"))}
+
+
+@lru_cache(maxsize=1)
+def adjacent_areas(tol_m=60):
+    """{neighbourhood name: set of names sharing a border with it}. Two areas touch when at least two corners of
+    one lie within tol_m of the other's (the outlines are simplified to ~10 m, so shared edges keep matching
+    corners; a single corner meeting diagonally doesn't count). Across a river they don't (see _LAND_BOROUGHS)."""
+    boroughs = neighborhood_boroughs()
+    cell_y = tol_m / 110540
+    cell_x = tol_m / (111320 * math.cos(math.radians(40.7)))
+    grid, pts = {}, []
+    for name, _box, poly in _neighborhoods():
+        for x, y in poly[0]:
+            pts.append((name, x, y))
+            grid.setdefault((int(x // cell_x), int(y // cell_y)), []).append((name, x, y))
+    hits = {}
+    for name, x, y in pts:
+        cx, cy = int(x // cell_x), int(y // cell_y)
+        near = {other for dx in (-1, 0, 1) for dy in (-1, 0, 1)
+                for other, ox, oy in grid.get((cx + dx, cy + dy), ())
+                if other != name and math.hypot((ox - x) / cell_x, (oy - y) / cell_y) <= 1}
+        for other in near:
+            hits[(name, other)] = hits.get((name, other), 0) + 1
+    out = {name: set() for name in boroughs}
+    for (a, b), n in hits.items():
+        same = boroughs.get(a) == boroughs.get(b) or frozenset((boroughs.get(a), boroughs.get(b))) in _LAND_BOROUGHS
+        if same and (n >= 2 or hits.get((b, a), 0) >= 2):
+            out.setdefault(a, set()).add(b)
+            out.setdefault(b, set()).add(a)
+    return out
+
+
 @lru_cache(maxsize=50000)
 def neighborhood_at(lat, lng):
     """The NYC neighbourhood a coordinate is in ("Crown Heights", "East Village", "Astoria-Ditmars-Steinway"),
