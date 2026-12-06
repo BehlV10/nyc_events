@@ -220,6 +220,9 @@ def build_json_ld(dated, total_events, site_url=None, limit=60):
 
 # --- Landing pages ("hubs") for high-intent searches ---
 
+# Hubs that show travel_notes' "Before you go" box (rain on these days; subway work on weekend hubs).
+TRAVEL_NOTE_HUBS = {"this-weekend", "free-this-weekend", "outdoors", "markets-festivals"}
+
 def _weekend_dates(today):
     wd = today.weekday()
     fri = today + timedelta(days=(4 - wd) % 7) if wd <= 4 else today - timedelta(days=wd - 4)
@@ -1196,6 +1199,15 @@ def render_hub_page(slug, dated, site_url=None, max_events=120, info_out=None):
         if carousel:
             hero += carousel
             extra_css += _fc.FC_CSS
+    if slug in TRAVEL_NOTE_HUBS:
+        import travel_notes
+        _today = datetime.now(EASTERN).date()
+        weekend = hub.get("time") == "weekend"
+        days = _weekend_dates(_today) if weekend else {_today + timedelta(days=i) for i in range(7)}
+        box = travel_notes.box_html(travel_notes.load(), days, subway=weekend, today=_today)
+        if box:
+            hero += box
+            extra_css += travel_notes.CSS
     if hub.get("style"):
         # Styled hubs draw their own list and count ("Showing 35 of 1,496 upcoming comedy shows");
         # the generic "Showing 1,500 of 2,476 upcoming listings" above it contradicted that.

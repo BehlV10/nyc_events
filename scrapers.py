@@ -23,6 +23,7 @@ from requests.adapters import HTTPAdapter
 from bs4 import BeautifulSoup, XMLParsedAsHTMLWarning
 
 import nyc_geo
+import travel_notes
 import venues_geo
 
 warnings.filterwarnings("ignore", category=XMLParsedAsHTMLWarning)
@@ -9747,6 +9748,47 @@ def scrape_jsonld_crawl(url, ua, link_re=r"^/shows/[^/?#]+$", max_pages=150, ven
     return events
 
 
+JUILLIARD_ADDRESS = "60 Lincoln Center Plaza, New York, NY 10023"
+_JUILLIARD_ELSEWHERE = (  # performances the calendar lists off campus: (name needle, venue, address)
+    ("saint thomas church", "Saint Thomas Church", "1 W 53rd St, New York, NY 10019"),
+)
+
+
+def scrape_juilliard(url, ua, pages=3):
+    """Juilliard's public performance calendar: recitals, chamber music, orchestras, Rush Hour shows.
+
+    The listing is server-rendered (20 a page, ?page=N) and each event page carries MusicEvent
+    JSON-LD without a location, so venue and address are set here; the listing's filter query is
+    stripped from links. Most of these are free; prices aren't on the JSON-LD, so none is guessed."""
+    events, seen = [], set()
+    for n in range(pages):
+        page_url = url if n == 0 else f"{url}?page={n}"
+        try:
+            batch = scrape_jsonld_crawl(page_url, ua, link_re=r"^(https://www\.juilliard\.edu)?/event/\d+/",
+                                        max_pages=25, venue="The Juilliard School", address=JUILLIARD_ADDRESS)
+        except Exception:
+            if n == 0:
+                raise
+            break
+        new = 0
+        for e in batch:
+            e["url"] = (e.get("url") or "").split("?")[0]
+            key = (e["url"], e.get("date"))
+            if key in seen:
+                continue
+            seen.add(key)
+            low = (e.get("name") or "").lower()
+            for needle, venue, address in _JUILLIARD_ELSEWHERE:
+                if needle in low:
+                    e["venue"], e["address"] = venue, address
+            events.append(e)
+            new += 1
+        if not new:
+            break
+        time.sleep(1)
+    return events
+
+
 def scrape_venuepilot(url, ua, account_id=None):
     """VenuePilot's public widget GraphQL feed (the calendar widget clubs embed on their sites).
 
@@ -14269,6 +14311,7 @@ _ALL_VENUES = [
     {"name": "Flushing Town Hall (own calendar)", "url": "https://www.flushingtownhall.org/events", "ua": UA_CHROME, "scraper": scrape_html_cards, "default_category": "music", "kwargs": {"link_re": "^/show-details/", "venue": "Flushing Town Hall", "address": "137-35 Northern Blvd, Flushing, NY 11354"}},
     {"name": "Snug Harbor Botanical Garden & Classes", "url": "https://www.snug-harbor.org/botanical-garden/", "ua": UA_CHROME, "scraper": scrape_html_cards, "default_category": "outdoors", "kwargs": {"link_re": "^/(event|class)/", "venue": "Snug Harbor Cultural Center & Botanical Garden", "address": "1000 Richmond Terrace, Staten Island, NY 10301"}},
     {"name": "Pregones/PRTT", "url": "https://pregonesprtt.org/events/", "ua": UA_CHROME, "scraper": scrape_html_cards, "default_category": "theater", "kwargs": {"venue": "Pregones Theater", "address": "575 Walton Ave, Bronx, NY 10451"}},
+    {"name": "Juilliard Performance Calendar", "url": "https://www.juilliard.edu/stage-beyond/performance/calendar", "ua": UA_CHROME, "scraper": scrape_juilliard, "default_category": "classical"},
     {"name": "Lehman Center for the Performing Arts (own calendar)", "url": "https://www.lehmancenter.org/events", "ua": UA_CHROME, "scraper": scrape_html_cards, "default_category": "music", "kwargs": {"link_re": "^/events/[^/]+$", "venue": "Lehman Center for the Performing Arts", "address": "250 Bedford Park Blvd W, Bronx, NY 10468"}},
     {"name": "New York Botanical Garden", "url": "https://www.nybg.org/whats-on/", "ua": UA_CHROME, "scraper": scrape_html_cards, "default_category": "outdoors", "kwargs": {"link_re": "^/event/", "venue": "New York Botanical Garden", "address": "2900 Southern Blvd, Bronx, NY 10458"}},
     {"name": "Bartow-Pell Mansion Museum", "url": "https://www.bartowpellmansionmuseum.org/events", "ua": UA_CHROME, "scraper": scrape_html_cards, "default_category": "art", "kwargs": {"link_re": "^/events/[^/]+/?$", "venue": "Bartow-Pell Mansion Museum", "address": "895 Shore Rd, Bronx, NY 10464"}},
@@ -16294,6 +16337,7 @@ def get_all_events(force=False, soft_deadline_secs=None, failures_path=None):
     _run_pass("pin_audit", lambda: _report_pin_disagreements(results))
 
     weather = _run_pass("weather", fetch_nyc_weather, default=None)
+    _run_pass("travel_notes", travel_notes.refresh)   # rain + weekend subway work for the hub pages
     luckyseat = _run_pass("luckyseat", fetch_luckyseat_nyc, default=[])
 
     _write_run_failures(failures, path=failures_path)
