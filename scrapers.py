@@ -9,6 +9,7 @@ import re
 import ssl
 import threading
 import time
+import unicodedata
 import xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta, timezone
@@ -3594,6 +3595,193 @@ def scrape_carnegie_hall_tm(_url, _ua):
             })
     except Exception as exc:
         print(f"Error scraping Carnegie Hall TM: {exc}")
+    return events
+
+
+CARNEGIE_CALENDAR_URL = "https://www.carnegiehall.org/calendar"
+CARNEGIE_SITEMAP_URL = "https://www.carnegiehall.org/sitemap.xml"
+# One page per performance: /Calendar/2026/12/07/Leslie-Odom-Jr-0800PM (sub-pages like
+# .../Text-Notifications are skipped by the anchored end).
+_CARNEGIE_CAL_RE = re.compile(
+    r"^https?://(?:www\.)?carnegiehall\.org/calendar/(\d{4})/(\d{2})/(\d{2})/([^/?#]+?)-(\d{2})(\d{2})(AM|PM)/?$", re.I)
+_CARNEGIE_TITLE_STOP = {"the", "and", "with", "for", "of", "in", "at", "an", "a", "jr", "sr", "piano", "concert",
+                        "recital", "presents", "carnegie", "hall", "new", "york", "nyc", "evening"}
+
+
+# Rentals for music-competition winners and award ceremonies (several a week): not concerts a
+# reader would pick, and the hall's own page is all there is about them.
+_CARNEGIE_RENTAL_RE = re.compile(r"(?i)\b(?:competition|winners?\s+recital|awards?\s+ceremony|honor\s+society)\b")
+
+
+def _carnegie_slug_title(slug):
+    """'Bravitalia---I-Talenti-Musicali-Italiani' -> 'Bravitalia – I Talenti Musicali Italiani'."""
+    t = re.sub(r"-{2,}", " – ", unquote(slug))
+    return re.sub(r"\s+", " ", t.replace("-", " ")).strip()
+
+
+def _carnegie_words(title):
+    t = unicodedata.normalize("NFKD", html.unescape(title or "")).encode("ascii", "ignore").decode().lower()
+    return {w for w in re.findall(r"[a-z0-9]+", t) if len(w) > 2} - _CARNEGIE_TITLE_STOP
+
+
+def _carnegie_pages(ua, days=180):
+    """Every upcoming performance page in Carnegie Hall's public sitemap (robots.txt allows it; the
+    event pages themselves sit behind bot protection, so the sitemap is how a script sees them)."""
+    status, text = fetch_text(CARNEGIE_SITEMAP_URL, headers={"User-Agent": ua or UA_CHROME}, timeout=20)
+    if status != 200 or not text:
+        return []
+    today = datetime.now(EASTERN).date()
+    out, seen = [], set()
+    for loc in re.findall(r"<loc>\s*([^<\s]+)\s*</loc>", text):
+        loc = html.unescape(loc)
+        m = _CARNEGIE_CAL_RE.match(loc)
+        if not m:
+            continue
+        y, mo, d, slug, hh, mm, ap = m.groups()
+        try:
+            day = date(int(y), int(mo), int(d))
+        except ValueError:
+            continue
+        if not (today <= day <= today + timedelta(days=days)) or loc.lower() in seen:
+            continue
+        seen.add(loc.lower())
+        hour = int(hh) % 12 + (12 if ap.upper() == "PM" else 0)
+        start = datetime(day.year, day.month, day.day, hour, int(mm), tzinfo=EASTERN)
+        out.append({"title": _carnegie_slug_title(slug), "start": start, "url": loc})
+    return out
+
+
+def scrape_carnegie_hall(url, ua):
+    """Carnegie Hall, linked to carnegiehall.org. Carnegie sells its own tickets: the Ticketmaster
+    pages its Discovery listings point at are dead ("Page not found"), so every card links the
+    performance's own page from the public sitemap. Ticketmaster still supplies the proper title
+    (punctuation the URL slug drops), the hall name and a price where it matches a page."""
+    pages = _carnegie_pages(ua)
+    tm = scrape_carnegie_hall_tm(url, ua)
+
+    def _tm_start(ev):
+        try:
+            return datetime.fromisoformat(ev["date"].replace("Z", "+00:00"))
+        except (KeyError, ValueError):
+            return None
+
+    by_start = collections.defaultdict(list)
+    for ev in tm:
+        st = _tm_start(ev)
+        if st:
+            by_start[st.astimezone(timezone.utc)].append(ev)
+    used = set()
+    events = []
+    for p in pages:
+        if _CARNEGIE_RENTAL_RE.search(p["title"]):
+            continue
+        start_utc = p["start"].astimezone(timezone.utc)
+        cands = [ev for ev in by_start.get(start_utc, []) if id(ev) not in used]
+        words = _carnegie_words(p["title"])
+        match = next((ev for ev in cands if words & _carnegie_words(ev["name"])), None)
+        if match is None and len(cands) == 1 and sum(1 for q in pages if q["start"] == p["start"]) == 1:
+            match = cands[0]  # the only show at that hour on both lists
+        if match is not None:
+            used.add(id(match))
+        name = match["name"] if match else p["title"]
+        venue = match["venue"] if match else "Carnegie Hall"
+        events.append({
+            "name": name,
+            "date": start_utc.isoformat(),
+            "url": p["url"],
+            "venue": venue,
+            "address": "881 7th Ave, New York, NY 10019",
+            "lat": 40.7651,
+            "lng": -73.9799,
+            "price": match.get("price") if match else None,
+            "category": match["category"] if match else guess_category(name, "music", venue=venue),
+        })
+    # Listed by Ticketmaster but not (yet) in the sitemap: keep the show, but on Carnegie's calendar
+    for ev in tm:
+        if id(ev) in used:
+            continue
+        events.append({**ev, "url": CARNEGIE_CALENDAR_URL, "address": "881 7th Ave, New York, NY 10019"})
+    return events
+
+
+# --- JamBase venue pages (third-party concert directory, low tier) ----------------------------
+# Only for rooms our own sources cover thinly. Its show pages are a listing guide, so each card
+# links the ticket seller JamBase names (the venue's site, TicketWeb, VenuePilot, ...), and in
+# merges JamBase ranks below every other listing (template._merge_duplicates).
+JAMBASE_NYC_VENUES = (
+    "knockdown-center", "tv-eye", "market-hotel", "hammerstein-ballroom", "bowery-palace",
+    "city-winery-new-york", "joes-pub", "sony-hall", "kings-theatre", "united-palace-theatre", "drom",
+)
+_AFFILIATE_HOST_RE = re.compile(r"(?i)(?:^|\.)(?:evyy\.net|sjv\.io|pxf\.io|prf\.hn|go2cloud\.org|7eer\.net|ojrq\.net)$")
+_JAMBASE_TITLE_TAIL_RE = re.compile(r"\s+-\s+[^-]+\s+-\s+.+?\s+-\s+[A-Z][a-z]{2} \d{1,2}, \d{4}\s*$")
+
+
+def _unwrap_ticket_link(url):
+    """The seller's own URL: unwrap affiliate redirects (?u=<real url>) and drop utm_* tags."""
+    if not url:
+        return url
+    p = urlparse(url)
+    if _AFFILIATE_HOST_RE.search(p.netloc or ""):
+        inner = parse_qs(p.query).get("u") or parse_qs(p.query).get("url")
+        if inner and inner[0].startswith("http"):
+            return _unwrap_ticket_link(inner[0])
+    q = [(k, v) for k, v in parse_qsl(p.query, keep_blank_values=True)
+         if not k.lower().startswith("utm_") and "jambase" not in v.lower()]  # cid=usaffjambase, aff=...jambase
+    return urlunparse(p._replace(query=urlencode(q)))
+
+
+def _jambase_ticket_url(ev):
+    offers = ev.get("offers") or []
+    if isinstance(offers, dict):
+        offers = [offers]
+    offers = [o for o in offers if isinstance(o, dict) and str(o.get("url") or "").startswith("http")]
+    primary = next((o for o in offers if str(o.get("category") or "").lower() == "primary"), None)
+    pick = primary or (offers[0] if offers else None)
+    if not pick:
+        return None
+    url = _unwrap_ticket_link(pick["url"])
+    # A bare homepage isn't this show's page: JamBase's own show page is the better pointer then
+    return url if urlparse(url).path.strip("/") else None
+
+
+def scrape_jambase_venues(_url, ua, venues=JAMBASE_NYC_VENUES, pause=1.0):
+    events, seen = [], set()
+    now = datetime.now(timezone.utc)
+    for i, slug in enumerate(venues):
+        if i and pause:
+            time.sleep(pause)  # one venue page a second
+        page = f"https://www.jambase.com/venue/{slug}"
+        try:
+            status, text = fetch_text(page, headers={"User-Agent": ua or UA_CHROME, "Accept-Language": "en-US,en;q=0.9"})
+        except Exception as exc:
+            print(f"JamBase {slug}: {exc}")
+            continue
+        if status != 200 or not text:
+            continue
+        soup = BeautifulSoup(text, "html.parser")
+        for ev in _extract_jsonld_events(soup, page):
+            loc = ev.get("location") or {}
+            addr = (loc.get("address") or {}) if isinstance(loc, dict) else {}
+            if isinstance(addr, dict) and (addr.get("addressRegion") or "NY").upper() not in ("NY", "NEW YORK"):
+                continue
+            entry = _jsonld_event_to_entry(ev, page)
+            if not entry or not entry.get("name"):
+                continue
+            try:
+                if datetime.fromisoformat(entry["date"]) < now:
+                    continue
+            except ValueError:
+                continue
+            entry["name"] = _JAMBASE_TITLE_TAIL_RE.sub("", entry["name"]).strip()
+            show_page = entry.get("url")
+            entry["url"] = _jambase_ticket_url(ev) or show_page
+            key = (entry["name"].lower(), entry["date"][:10], (entry.get("venue") or "").lower())
+            if key in seen:
+                continue
+            seen.add(key)
+            entry["category"] = guess_category(entry["name"], "music", venue=entry.get("venue"))
+            entry.pop("description", None)  # JamBase boilerplate, not the show's own copy
+            events.append(entry)
     return events
 
 
@@ -14219,6 +14407,7 @@ _ALL_VENUES = [
     {"name": "Resident Advisor NYC", "url": "https://ra.co/events/us/newyorkcity", "ua": UA_CHROME, "scraper": scrape_resident_advisor, "default_category": "clubbing"},
     {"name": "Dice.fm NYC", "url": "https://dice.fm/browse/new_york-5bbf4db0f06331478e9b2c59", "ua": UA_CHROME, "scraper": scrape_dice_nyc, "default_category": "music"},
     {"name": "Songkick NYC Concerts", "url": "https://www.songkick.com/metro-areas/7644-us-new-york-nyc", "ua": UA_CHROME, "scraper": scrape_songkick_metro, "default_category": "music"},
+    {"name": "JamBase NYC", "url": "https://www.jambase.com/", "ua": UA_CHROME, "scraper": scrape_jambase_venues, "default_category": "music"},
     {"name": "Partiful NYC", "url": "https://partiful.com/explore/l/nyc/events", "ua": UA_CHROME, "scraper": scrape_partiful, "default_category": "community"},
     {"name": "NYC Parks Hikes, Rangers & Outdoor Programs", "url": "https://www.nycgovparks.org/events/hiking", "ua": UA_CHROME, "scraper": scrape_nyc_parks_categories, "default_category": "outdoors"},
     {"name": "Riverside Park Conservancy", "url": "https://riversideparknyc.org/wp-json/tribe/events/v1/events?per_page=50", "ua": UA_CHROME, "scraper": scrape_tribe_events_api, "default_category": "outdoors"},
@@ -14458,7 +14647,7 @@ _ALL_VENUES = [
     {"name": "Irving Plaza", "url": "https://www.irvingplaza.com/", "ua": UA_CHROME, "scraper": scrape_jsonld, "default_category": "music"},
     {"name": "Brooklyn Music Kitchen", "url": "https://brooklynmusickitchen.com/wp-json/tribe/events/v1/events?per_page=50", "ua": UA_CHROME, "scraper": scrape_tribe_events_api, "default_category": "music"},
     {"name": "Sugar Mouse NYC", "url": "https://www.eventbrite.com/api/v3/organizers/121119407255/events/?order_by=start_asc", "ua": UA_CHROME, "scraper": scrape_eventbrite_organizer, "default_category": "gaming"},
-    {"name": "Carnegie Hall", "url": "https://www.carnegiehall.org/Events", "ua": UA_CHROME, "scraper": scrape_carnegie_hall_tm, "default_category": "music"},
+    {"name": "Carnegie Hall", "url": "https://www.carnegiehall.org/calendar", "ua": UA_CHROME, "scraper": scrape_carnegie_hall, "default_category": "music"},
     {"name": "Gramercy Theatre", "url": "http://thegramercytheatre.com/shows", "ua": UA_CHROME, "scraper": scrape_jsonld, "default_category": "music"},
     {"name": "Bryant Park NYC", "url": "https://bryantpark.org/calendar", "ua": UA_CHROME, "scraper": scrape_bryant_park, "default_category": "outdoors"},
     {"name": "The Stone", "url": "http://thestonenyc.com/calendar.php", "ua": UA_CHROME, "scraper": scrape_the_stone, "default_category": "music"},
