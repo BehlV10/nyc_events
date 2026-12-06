@@ -1356,3 +1356,18 @@ class TestOvationtixCalendar(unittest.TestCase):
         self.assertEqual(evs[0]["url"], "https://ci.ovationtix.com/35441/production/1295441?performanceId=1")
         api_call = [c for c in get.call_args_list if "Production(1295441)" in c.args[0]][0]
         self.assertEqual(api_call.kwargs["headers"]["clientId"], "35441")
+
+
+class TestCardRangeStartTime(unittest.TestCase):
+    """html_cards: a range whose start has no a.m./p.m. ('5:30–8:30 p.m.', Brooklyn Botanic Garden) starts at 5:30 p.m."""
+
+    def test_ranges(self):
+        cases = {
+            "Thursday, December 10, 2026 | 5:30–8:30 p.m. | Preregistration Required": (17, 30),
+            "Tuesday, December 8, 2026 | 4:30–7:30 p.m.*": (16, 30),
+            "11–1 p.m.": (11, 0), "12–3 p.m.": (12, 0), "10 a.m.–8 p.m.": (10, 0), "9-11 pm": (21, 0),
+            "11–2 am": (23, 0), "Doors 7pm, show 8pm": (19, 0), "Dec 3 - 7 pm show": (19, 0), "12/3-7pm": (19, 0),
+            "no time": None,
+        }
+        for text, want in cases.items():
+            self.assertEqual(scrapers._card_time(text), want, text)
