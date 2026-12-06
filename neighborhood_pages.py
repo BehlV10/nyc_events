@@ -21,8 +21,14 @@ Tabulation Areas, nyc_neighborhoods.json; nyc_geo.areas_at). An event can be in 
 within nyc_geo.BORDER_M of another neighbourhood's edge is listed on both pages (a bar on Washington Ave is
 in Prospect Heights and Crown Heights). The four hand-drawn outlines above replace the city's area of the
 same name; areas_of(e) is the full list, neighborhood_of(e) only the hand-drawn one.
+
+The page is a list of rows (time, photo or a category tile, title, venue and street). Under the title, the
+neighbourhoods that touch this one (nyc_geo.adjacent_areas) are chips: plain links without script, and with it
+they add that area's events to the list in place, read from its week.json, and the URL keeps the choice
+(?with=bed-stuy). Day and category chips filter the list.
 """
 
+import json
 import os
 import re
 import shutil
@@ -293,51 +299,319 @@ def page_events(n):
     return seo._share_across_days(seo._collapse_series(n["events"]), PER_DAY * NEIGHBORHOOD_DAYS)
 
 
-def _card(e):
+# Category -> (icon, hue). The tile stands in for a photo (most listings don't have one); the hue keeps a
+# day of music, comedy and classes easy to scan.
+_KINDS = {
+    "music": ("music", 265), "clubbing": ("moon", 300), "nightlife": ("moon", 300), "party": ("moon", 300),
+    "comedy": ("mic", 20), "theater": ("ticket", 345), "film": ("film", 210), "art": ("palette", 40),
+    "books": ("book", 160), "talks": ("book", 160), "tech": ("book", 190), "community": ("people", 150),
+    "gaming": ("dice", 230), "sports": ("ball", 120), "outdoors": ("tree", 100), "family": ("balloon", 55),
+    "markets": ("bag", 30), "food": ("bag", 30), "dance": ("spark", 320), "dance class": ("spark", 320),
+    "experiences": ("spark", 190), "cruises": ("wave", 200),
+}
+_ICONS = {
+    "music": '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
+    "moon": '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+    "mic": '<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v4M8 21h8"/>',
+    "ticket": '<path d="M3 7a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-3a2 2 0 0 0 0-4z"/><path d="M14 5v2M14 11v2M14 17v2"/>',
+    "film": '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/>',
+    "palette": '<path d="M12 21a9 9 0 1 1 9-9c0 2-1.5 3-3.5 3H15a2 2 0 0 0-1.5 3.3A1.6 1.6 0 0 1 12 21z"/><circle cx="7.5" cy="10.5" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="16.5" cy="10.5" r="1"/>',
+    "book": '<path d="M4 19V5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2 2 2 0 0 0 2 2h14"/>',
+    "people": '<circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.5a5 5 0 0 1 5 5.5"/>',
+    "dice": '<rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1"/><circle cx="15" cy="15" r="1"/><circle cx="15" cy="9" r="1"/><circle cx="9" cy="15" r="1"/>',
+    "ball": '<circle cx="12" cy="12" r="9"/><path d="M3.5 9h17M3.5 15h17M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+    "tree": '<path d="M12 3l6 9h-3l4 6H5l4-6H6z"/><path d="M12 18v3"/>',
+    "balloon": '<path d="M12 3a6 6 0 0 1 6 6c0 4-3 7-6 7s-6-3-6-7a6 6 0 0 1 6-6z"/><path d="M12 16l-1 2h2l-1-2v5"/>',
+    "bag": '<path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
+    "spark": '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>',
+    "wave": '<path d="M3 15c2 0 2-2 4.5-2s2.5 2 4.5 2 2-2 4.5-2 2.5 2 4.5 2M3 19c2 0 2-2 4.5-2s2.5 2 4.5 2 2-2 4.5-2 2.5 2 4.5 2M12 3v9M12 3l5 6h-5"/>',
+    "calendar": '<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+}
+_SPRITE = ('<svg width="0" height="0" style="position:absolute" aria-hidden="true">'
+           + "".join(f'<symbol id="i-{k}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" '
+                     f'stroke-linecap="round" stroke-linejoin="round">{v}</symbol>' for k, v in _ICONS.items())
+           + "</svg>")
+# Filter chip labels for categories whose name isn't what a reader would look for.
+_CAT_LABELS = {"clubbing": "Nightlife", "dance class": "Dance classes", "books": "Books", "markets": "Markets",
+               "outdoors": "Outdoors", "experiences": "Experiences", "gaming": "Games & trivia"}
+
+
+def _kind(e):
+    return _KINDS.get((e.get("category") or "").lower(), ("calendar", 220))
+
+
+def _event_id(e):
+    import hashlib
+
+    key = f'{e.get("name")}|{e["_time"].isoformat()}|{e.get("venue")}|{e.get("url")}'
+    return hashlib.md5(key.encode("utf-8")).hexdigest()[:10]
+
+
+def _event_json(e):
+    """One event of week.json: what the page's script needs to draw the same row as _row."""
     from template import _is_event_free
 
     t = e["_time"]
-    when = t.strftime("%-I:%M %p") if (t.hour or t.minute) and not e.get("_time_unknown") else "All day"
+    timed = (t.hour or t.minute) and not e.get("_time_unknown")
+    icon, hue = _kind(e)
+    rec = {"id": _event_id(e), "d": t.date().isoformat(), "t": t.isoformat(),
+           "w": t.strftime("%-I:%M") if timed else "", "m": t.strftime("%p") if timed else "",
+           "n": e.get("name") or "Event", "u": e.get("url") or "", "v": venue_pages.display_venue(
+               e.get("venue") or e.get("_source_venue") or ""), "s": venue_pages.street_line(e),
+           "c": (e.get("category") or "").lower(), "k": icon, "h": hue}
     if _is_event_free(e):
-        badge = '<span class="badge free">Free</span>'
+        rec["f"] = 1
     elif e.get("price"):
-        badge = f'<span class="badge price">{escape(str(e["price"]))[:24]}</span>'
-    else:
-        badge = ""
-    venue = e.get("venue") or e.get("_source_venue") or ""
-    href = venue_pages.venue_href(e, "../../")
-    venue_html = (f'<a href="{escape(href)}">{escape(venue)}</a>' if href and venue else escape(venue))
-    cat = (e.get("category") or "").title()
-    line = " · ".join(x for x in (venue_html, escape(cat)) if x)
-    also = f'<div class="also">{escape(e["_also"])}</div>' if e.get("_also") else ""
-    return (f'<article class="card"><div class="meta"><time datetime="{t.isoformat()}">{when}</time><span>{badge}</span></div>'
-            f'<h3><a href="{escape(e.get("url") or "../../")}" target="_blank" rel="noopener">{escape(e.get("name") or "Event")}</a></h3>'
-            + (f'<div class="venue">{line}</div>' if line else "") + also + "</article>")
+        rec["p"] = str(e["price"])[:24]
+    for key, val in (("vh", venue_pages.venue_href(e, "")), ("i", e.get("image")), ("a", e.get("_also"))):
+        if val:
+            rec[key] = val
+    return rec
 
 
-def _day_sections(events):
-    sections, cards, cur = [], [], None
-    for e in events:
-        d = e["_time"].date()
-        if d != cur:
-            if cards:
-                sections.append(f'<div class="grid">{"".join(cards)}</div>')
-                cards = []
-            sections.append(f'<h2 class="day">{e["_time"].strftime("%A, %B")} {d.day}</h2>')
-            cur = d
-        cards.append(_card(e))
-    if cards:
-        sections.append(f'<div class="grid">{"".join(cards)}</div>')
-    return "\n".join(sections)
+def _row(r, prefix="../../", area=None):
+    """One listing: time, photo or category tile, title, venue and street, tags. The page script draws the same
+    markup from week.json (see _HOOD_JS's row()), so keep the two in step."""
+    url = escape(r["u"] or prefix)
+    when = (f'{escape(r["w"])}<small>{escape(r["m"])}</small>' if r["w"] else "All<small>day</small>")
+    img = (f'<img src="{escape(r["i"])}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" '
+           f'onerror="this.remove()">' if r.get("i") else "")
+    venue = escape(r["v"])
+    if r.get("vh") and venue:
+        venue = f'<a href="{escape(prefix + r["vh"])}">{venue}</a>'
+    where = " · ".join(x for x in (venue, escape(r["s"])) if x)
+    tags = ('<span class="tag free">Free</span>' if r.get("f") else
+            f'<span class="tag">{escape(r["p"])}</span>' if r.get("p") else "")
+    if area:
+        tags += f'<span class="tag area">{escape(area)}</span>'
+    extra = tags + (f'<span class="also">{escape(r["a"])}</span>' if r.get("a") else "")
+    return (f'<li class="ev" data-id="{r["id"]}" data-day="{r["d"]}" data-cat="{escape(r["c"])}"'
+            f'{" data-free" if r.get("f") else ""}><time class="ev-t" datetime="{r["t"]}">{when}</time>'
+            f'<a class="ev-img" href="{url}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true" '
+            f'style="--h:{r["h"]}"><svg><use href="#i-{r["k"]}"/></svg>{img}</a>'
+            f'<div class="ev-b"><h3><a href="{url}" target="_blank" rel="noopener">{escape(r["n"])}</a></h3>'
+            + (f'<p class="ev-v">{where}</p>' if where else "")
+            + (f'<p class="ev-x">{extra}</p>' if extra else "") + "</div></li>")
+
+
+def _day_sections(rows):
+    out, cur, items = [], None, []
+
+    def flush():
+        if items:
+            d = datetime.fromisoformat(cur)
+            out.append(f'<section class="day" data-day="{cur}"><h2>{d.strftime("%A")}<span>{d.strftime("%B")} {d.day}</span>'
+                       f'</h2><ul class="evs">{"".join(items)}</ul></section>')
+
+    for r in rows:
+        if r["d"] != cur:
+            flush()
+            cur, items = r["d"], []
+        items.append(_row(r))
+    flush()
+    return "\n".join(out)
+
+
+def neighbors_of(slug, hoods, limit=6):
+    """The neighbourhoods offered as "add nearby" chips: those sharing a border with this one (the city's
+    outlines; nyc_geo.adjacent_areas) or a listed event with it, busiest first."""
+    names = {venue_pages.venue_slug(n): n for n in nyc_geo.neighborhood_boroughs()}
+    touching = {venue_pages.venue_slug(o) for o in nyc_geo.adjacent_areas().get(names.get(slug), ())}
+    touching |= set(hoods.get(slug, {}).get("near", {}))
+    picks = sorted((s for s in touching if s != slug and s in hoods and area_info(s) and _listed(s, hoods)),
+                   key=lambda s: (-event_count(hoods[s]), s))
+    # "Prospect Park" is already in "Prospect Heights & Prospect Park" (and in its events)
+    full = [area_info(s)["name"] for s in picks + [slug]]
+    picks = [s for s in picks if not any(area_info(s)["name"] in f and area_info(s)["name"] != f for f in full)]
+    return picks[:limit]
+
+
+def page_rows(n):
+    """page_events as week.json records (worked out once: the page and its week.json both use them)."""
+    if "_rows" not in n:
+        n["_rows"] = [_event_json(e) for e in page_events(n)]
+    return n["_rows"]
+
+
+def _top_categories(rows, limit=5):
+    counts = {}
+    for r in rows:
+        if r["c"]:
+            counts[r["c"]] = counts.get(r["c"], 0) + 1
+    return [c for c, n in sorted(counts.items(), key=lambda kv: -kv[1]) if n >= 2][:limit]
 
 
 _HOOD_CSS = """
-  .hood-about { color:var(--muted); margin:8px 0 0; max-width:760px; }
-  .hood-cal { margin:10px 0 0; }
-  .hood-cal a { color:var(--accent); text-decoration:none; font-weight:600; }
-  .card .also { color:var(--muted); font-size:12px; margin-top:4px; }
-  .card .venue a { color:inherit; }
+  main { max-width:880px; }
+  #hood [hidden] { display:none !important; }
+  .hood-hero { padding:28px 0 6px; }
+  .hood-crumb { font-size:13px; color:var(--muted); margin:0 0 10px; }
+  .hood-crumb a { color:var(--muted); text-decoration:none; } .hood-crumb a:hover { color:var(--fg); }
+  .hood-hero h1 { margin:0; font-weight:400; line-height:1.05; }
+  .hood-hero h1 .pre, .hood-hero h1 .post { display:block; font-size:15px; color:var(--muted); letter-spacing:.01em;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; }
+  .hood-hero h1 .pre { margin-bottom:6px; } .hood-hero h1 .post { margin-top:8px; }
+  .hood-hero h1 .name { font-family:"Iowan Old Style","Palatino Linotype",Palatino,Charter,Georgia,serif;
+    font-size:clamp(40px,7vw,60px); letter-spacing:-.01em; }
+  .hood-meta { color:var(--muted); font-size:14px; margin:4px 0 0; }
+  .hood-meta a { color:var(--accent); text-decoration:none; }
+  .hood-bar { background:var(--bg); padding:12px 0 10px; margin:16px 0 0; border-bottom:1px solid var(--border); }
+  @media (min-width:900px) { .hood-bar { position:sticky; top:0; z-index:5; } }
+  .hood-top { display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin:0 0 10px; }
+  .hood-top .hood-crumb { margin:0; }
+  .hood-bar .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  .hood-bar .row + .row { margin-top:8px; }
+  .hood-bar .lbl { font-size:12px; color:var(--muted); margin:0 2px 0 6px; white-space:nowrap; }
+  .chip { display:inline-flex; align-items:center; gap:6px; padding:6px 12px; border-radius:999px; font:inherit;
+    font-size:13px; line-height:1.2; border:1px solid var(--border); background:transparent; color:var(--fg);
+    cursor:pointer; text-decoration:none; white-space:nowrap; }
+  .chip:hover { border-color:var(--muted); }
+  .chip span { color:var(--muted); font-size:12px; }
+  .chip.here { background:var(--fg); color:var(--bg); border-color:var(--fg); cursor:default; }
+  .chip.near[aria-pressed="true"] { background:color-mix(in srgb, var(--accent) 18%, transparent);
+    border-color:var(--accent); color:var(--fg); }
+  .chip.near[aria-pressed="true"] span { color:inherit; }
+  .chip.f[aria-pressed="true"] { background:var(--fg); color:var(--bg); border-color:var(--fg); }
+  .hood-search { margin-left:auto; }
+  .hood-search input { font:inherit; font-size:13px; padding:6px 12px; border-radius:999px; width:190px;
+    border:1px solid var(--border); background:var(--card); color:var(--fg); }
+  .js-only { display:none !important; } .hood-js .js-only { display:flex !important; }
+  .hood-js .hood-bar .row.js-only { display:flex !important; }
+  .hood-count { font-size:13px; color:var(--muted); margin:14px 0 0; min-height:1em; }
+  .day h2 { font-family:"Iowan Old Style","Palatino Linotype",Palatino,Charter,Georgia,serif; font-weight:400;
+    font-size:24px; margin:30px 0 4px; display:flex; gap:10px; align-items:baseline; }
+  .day h2 span { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; font-size:13px; color:var(--muted); }
+  .evs { list-style:none; margin:0; padding:0; }
+  .ev { display:grid; grid-template-columns:58px 64px minmax(0,1fr); gap:14px; align-items:start; padding:14px 0;
+    border-top:1px solid var(--border); }
+  .evs .ev:first-child { border-top:0; }
+  .ev-t { font-size:15px; font-weight:600; font-variant-numeric:tabular-nums; padding-top:2px; }
+  .ev-t small { display:block; font-size:11px; font-weight:400; color:var(--muted); text-transform:lowercase; }
+  .ev-img { position:relative; width:64px; height:64px; border-radius:10px; overflow:hidden; display:flex;
+    align-items:center; justify-content:center; background:hsl(var(--h) 55% 55% / .16); color:hsl(var(--h) 70% 72%); }
+  [data-theme="light"] .ev-img { background:hsl(var(--h) 60% 50% / .12); color:hsl(var(--h) 55% 34%); }
+  .ev-img svg { width:26px; height:26px; }
+  .ev-img img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+  .ev-b h3 { margin:0; font-size:16px; font-weight:600; line-height:1.3; }
+  .ev-b h3 a { color:var(--fg); text-decoration:none; } .ev-b h3 a:hover { text-decoration:underline; }
+  .ev-v { margin:3px 0 0; font-size:14px; color:var(--muted); }
+  .ev-v a { color:inherit; text-decoration:none; border-bottom:1px solid var(--border); }
+  .ev-x { margin:6px 0 0; font-size:12px; color:var(--muted); display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+  .tag { padding:1px 8px; border-radius:999px; background:var(--card); border:1px solid var(--border); color:var(--fg); }
+  .tag.free { background:color-mix(in srgb, var(--green) 16%, transparent); border-color:transparent; color:var(--green); }
+  .ev-x .also { color:var(--muted); }
+  .tag.area { background:color-mix(in srgb, var(--accent) 16%, transparent); border-color:transparent; color:var(--accent); }
+  .hood-empty { padding:28px 0; color:var(--muted); }
+  .hood-about { margin:36px 0 0; color:var(--muted); font-size:14px; }
+  .hood-about summary { cursor:pointer; color:var(--fg); }
+  .hood-about p { max-width:680px; }
+  .nearby { margin-top:28px; }
+  @media (max-width:640px) {
+    .ev { grid-template-columns:46px 52px minmax(0,1fr); gap:10px; }
+    .ev-img { width:52px; height:52px; }
+    .hood-search input { width:150px; }
+    .hood-bar .row { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; }
+  }
 """
+
+# The page works without this (rows, links to the nearby pages); with it the nearby chips add those areas'
+# events to the list in place (from their week.json), and the day and category chips filter.
+_HOOD_JS = r"""<script>
+(function(){
+var root=document.getElementById('hood'); if(!root) return;
+document.documentElement.classList.add('hood-js');
+var me=root.getAttribute('data-slug'), base=root.getAttribute('data-base');
+var list=document.getElementById('hood-list'), countEl=document.getElementById('hood-count');
+var serverHTML=list.innerHTML, on=[], day='week', cat='', free=false, cache={}, names={};
+document.querySelectorAll('.chip.near').forEach(function(a){names[a.getAttribute('data-slug')]=a.getAttribute('data-name');});
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function today(){return new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York'}).format(new Date());}
+function iso(d){return d.toISOString().slice(0,10);}
+function weekend(){var t=today(),d=new Date(t+'T12:00:00Z'),out={},n=0;
+  for(var i=0;i<8;i++){var w=d.getUTCDay(); if(w===5||w===6||w===0){out[iso(d)]=1;n++;} else if(n&&w===1) break; d.setUTCDate(d.getUTCDate()+1);} return out;}
+function row(r,area){
+  var url=esc(r.u||base), when=r.w?esc(r.w)+'<small>'+esc(r.m)+'</small>':'All<small>day</small>';
+  var img=r.i?'<img src="'+esc(r.i)+'" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">':'';
+  var v=esc(r.v); if(r.vh&&v) v='<a href="'+esc(base+r.vh)+'">'+v+'</a>';
+  var where=[v,esc(r.s)].filter(Boolean).join(' · ');
+  var tags=r.f?'<span class="tag free">Free</span>':(r.p?'<span class="tag">'+esc(r.p)+'</span>':'');
+  if(area) tags+='<span class="tag area">'+esc(area)+'</span>';
+  var extra=tags+(r.a?'<span class="also">'+esc(r.a)+'</span>':'');
+  return '<li class="ev" data-id="'+r.id+'" data-day="'+r.d+'" data-cat="'+esc(r.c)+'"'+(r.f?' data-free':'')+'><time class="ev-t" datetime="'+r.t+'">'+when+'</time>'
+   +'<a class="ev-img" href="'+url+'" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true" style="--h:'+r.h+'"><svg><use href="#i-'+r.k+'"/></svg>'+img+'</a>'
+   +'<div class="ev-b"><h3><a href="'+url+'" target="_blank" rel="noopener">'+esc(r.n)+'</a></h3>'
+   +(where?'<p class="ev-v">'+where+'</p>':'')+(extra?'<p class="ev-x">'+extra+'</p>':'')+'</div></li>';
+}
+function load(slug){
+  if(!cache[slug]) cache[slug]=fetch('../'+slug+'/week.json').then(function(r){return r.ok?r.json():[];}).catch(function(){return [];});
+  return cache[slug];
+}
+function draw(){
+  if(!on.length){list.innerHTML=serverHTML; apply(); return;}
+  var slugs=[me].concat(on);
+  Promise.all(slugs.map(load)).then(function(all){
+    var seen={},rows=[];
+    all.forEach(function(rs,i){rs.forEach(function(r){if(!seen[r.id]){seen[r.id]=1;rows.push([r,i?names[slugs[i]]:null]);}});});
+    rows.sort(function(a,b){return a[0].t<b[0].t?-1:a[0].t>b[0].t?1:(a[0].n<b[0].n?-1:1);});
+    var html='',cur=null,dt;
+    rows.forEach(function(x){var r=x[0]; if(r.d!==cur){ if(cur) html+='</ul></section>'; cur=r.d; dt=new Date(r.d+'T12:00:00Z');
+      html+='<section class="day" data-day="'+r.d+'"><h2>'+dt.toLocaleDateString('en-US',{weekday:'long',timeZone:'UTC'})
+        +'<span>'+dt.toLocaleDateString('en-US',{month:'long',day:'numeric',timeZone:'UTC'})+'</span></h2><ul class="evs">';}
+      html+=row(r,x[1]);});
+    if(cur) html+='</ul></section>';
+    list.innerHTML=html; apply();
+  });
+}
+function apply(){
+  var t=today(), we=day==='weekend'?weekend():null, n=0;
+  list.querySelectorAll('.day').forEach(function(sec){
+    var d=sec.getAttribute('data-day'), dayOk=d>=t&&(day==='week'||(day==='today'&&d===t)||(we&&we[d])), any=false;
+    sec.querySelectorAll('.ev').forEach(function(li){
+      var ok=dayOk&&(!cat||li.getAttribute('data-cat')===cat)&&(!free||li.hasAttribute('data-free'));
+      li.hidden=!ok; if(ok){any=true;n++;}
+    });
+    sec.hidden=!any;
+  });
+  var where=[root.getAttribute('data-name')].concat(on.map(function(s){return names[s];}));
+  var span={week:'in the next 7 days',weekend:'this weekend',today:'today'}[day];
+  var custom=on.length||day!=='week'||cat||free;
+  countEl.textContent=!custom?'':n?(n+' event'+(n===1?'':'s')+' '+span+' in '+(where.length>1?where.slice(0,-1).join(', ')+' and '+where[where.length-1]:where[0])):'';
+  var empty=document.getElementById('hood-empty'); empty.hidden=!!n;
+  var q=on.length?'?with='+on.join(','):location.pathname;
+  if(history.replaceState) history.replaceState(null,'',q+location.hash);
+}
+document.querySelectorAll('.chip.near').forEach(function(a){
+  a.setAttribute('role','button'); a.setAttribute('aria-pressed','false');
+  a.addEventListener('click',function(ev){ev.preventDefault(); var s=a.getAttribute('data-slug'), i=on.indexOf(s);
+    if(i<0) on.push(s); else on.splice(i,1); a.setAttribute('aria-pressed',i<0?'true':'false'); draw();});
+});
+document.querySelectorAll('.chip.f').forEach(function(b){
+  b.addEventListener('click',function(){
+    var k=b.getAttribute('data-k'), v=b.getAttribute('data-v');
+    if(k==='day'){day=v; document.querySelectorAll('.chip.f[data-k=day]').forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false');});}
+    else if(k==='free'){free=!free; b.setAttribute('aria-pressed',free?'true':'false');}
+    else {cat=cat===v?'':v; document.querySelectorAll('.chip.f[data-k=cat]').forEach(function(x){x.setAttribute('aria-pressed',x.getAttribute('data-v')===cat?'true':'false');});}
+    apply();
+  });
+});
+var input=document.getElementById('hood-q'), areas=null;
+if(input){
+  input.addEventListener('focus',function(){ if(areas) return; areas={};
+    fetch('../areas.json').then(function(r){return r.json();}).then(function(m){areas=m; var dl=document.getElementById('hood-dl');
+      dl.innerHTML=Object.keys(m).sort().map(function(k){return '<option value="'+esc(k)+'">';}).join('');}).catch(function(){});});
+  function go(){var v=input.value.trim().toLowerCase(); if(!areas) return;
+    for(var k in areas){ if(k.toLowerCase()===v){ location.href='../'+areas[k]+'/'; return; } } }
+  input.addEventListener('change',go); input.addEventListener('keydown',function(e){if(e.key==='Enter') go();});
+}
+var want=(new URLSearchParams(location.search).get('with')||'').split(',').filter(function(s){return names[s];});
+want.forEach(function(s){on.push(s); var a=document.querySelector('.chip.near[data-slug="'+s+'"]'); if(a) a.setAttribute('aria-pressed','true');});
+if(on.length) draw(); else apply();
+})();
+</script>"""
+
+
+def _cat_label(c):
+    return _CAT_LABELS.get(c) or c.title()
 
 
 def _borough_label(slug):
@@ -390,20 +664,41 @@ def render_neighborhood_page(n, hoods, site_url=None):
            "itemListElement": [{"@type": "ListItem", "position": i + 1, "item": s}
                                for i, s in enumerate(x for x in (seo.event_schema(e, site_url) for e in shown[:50]) if x)]}
     crumbs = venue_pages._crumbs(site_url, ("Neighborhoods", "neighborhoods/"), (h["name"], path))
-    if shown:
-        count = (f"{total:,} event{'s' if total != 1 else ''} in the next {NEIGHBORHOOD_DAYS} days"
-                 + (f"; the first {PER_DAY} each day are shown here, the calendar has them all" if total > len(shown) else "")
-                 + ".")
-        body = f'<div class="count">{count}</div>\n  {_day_sections(shown)}'
-    else:
-        body = '<div class="count">Nothing listed here in the next week yet. The calendar updates twice a day.</div>'
-    main_html = f"""  <div class="hero">
-    <h1>Things to do in {escape(h['place'])} this week</h1>
-    <p class="hood-about">{escape(borough)}{(": " + escape(h["about"])) if h.get("about") else ""}</p>
-    <p class="hood-cal"><a href="{escape(_calendar_href(slug))}">See it on the map and calendar →</a></p>
+    rows = page_rows(n)
+    near = neighbors_of(slug, hoods)
+    near_html = "".join(
+        f'<a class="chip near" href="../{s}/" data-slug="{s}" data-name="{escape(area_info(s)["name"])}">'
+        f'+ {escape(area_info(s)["name"])} <span>{event_count(hoods[s]):,}</span></a>' for s in near)
+    day_html = "".join(f'<button type="button" class="chip f" data-k="day" data-v="{v}" aria-pressed="{str(v == "week").lower()}">'
+                       f'{label}</button>' for v, label in (("today", "Today"), ("weekend", "This weekend"), ("week", "Next 7 days")))
+    cat_html = '<button type="button" class="chip f" data-k="free" aria-pressed="false">Free</button>' + "".join(
+        f'<button type="button" class="chip f" data-k="cat" data-v="{escape(c)}" aria-pressed="false">{escape(_cat_label(c))}</button>'
+        for c in _top_categories(rows))
+    more = (f" The busiest days show the first {PER_DAY}; the calendar has them all." if total > len(shown) else "")
+    count = (f"{total:,} event{'s' if total != 1 else ''} in the next {NEIGHBORHOOD_DAYS} days." if shown else
+             "Nothing listed here in the next week yet. The calendar updates twice a day.")
+    about = (f'<details class="hood-about"><summary>What counts as {escape(h["name"])}</summary>'
+             f'<p>{escape(h["about"])} Places within a block or two of the edge are listed on both neighborhoods\' pages.</p></details>'
+             if h.get("about") else "")
+    main_html = f"""  {_SPRITE}
+  <div id="hood" data-slug="{slug}" data-name="{escape(h['name'])}" data-base="../../">
+  <div class="hood-hero">
+    <div class="hood-top"><p class="hood-crumb"><a href="../">Neighborhoods</a> / {escape(borough)}</p>
+      <label class="hood-search js-only"><input id="hood-q" list="hood-dl" placeholder="Go to a neighborhood" aria-label="Go to another neighborhood"><datalist id="hood-dl"></datalist></label></div>
+    <h1><span class="pre">Things to do in</span><span class="name">{escape(h['place'])}</span><span class="post">this week</span></h1>
+    <p class="hood-meta">{count}{more} <a href="{escape(_calendar_href(slug))}">Map and full calendar</a></p>
   </div>
-  {body}
-  {_others_html(slug, hoods)}"""
+  <div class="hood-bar">
+    <div class="row"><span class="chip here">{escape(h['name'])}</span>{('<span class="lbl">Add nearby</span>' + near_html) if near_html else ""}</div>
+    <div class="row js-only">{day_html}<span class="lbl"></span>{cat_html}</div>
+  </div>
+  <p class="hood-count" id="hood-count" aria-live="polite"></p>
+  <div id="hood-list">{_day_sections(rows)}</div>
+  <p class="hood-empty" id="hood-empty" hidden>Nothing matches. Try the next 7 days, turn off a filter, or add a nearby neighborhood.</p>
+  {about}
+  {_others_html(slug, hoods)}
+  </div>
+{_HOOD_JS}"""
     lead = f'<p class="hub-subscribe">{seo.subscribe_links_html(path, site_url, h["name"])}</p>'
     return _shell(meta, [lst, crumbs], main_html, lead, "../../")
 
@@ -454,6 +749,11 @@ def write_neighborhood_pages(base_dir, hoods, site_url=None):
     with open(path, "w", encoding="utf-8") as f:
         f.write(render_neighborhood_directory(hoods, site_url))
     written.append(path)
+    path = os.path.join(root, "areas.json")  # {name: slug} for the "another neighborhood" box
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump({area_info(s)["name"]: s for s in hoods if area_info(s) and _listed(s, hoods)}, f,
+                  ensure_ascii=False, separators=(",", ":"))
+    written.append(path)
     for slug, n in hoods.items():
         h = area_info(slug)
         if not h:
@@ -463,6 +763,10 @@ def write_neighborhood_pages(base_dir, hoods, site_url=None):
         path = os.path.join(d, "index.html")
         with open(path, "w", encoding="utf-8") as f:
             f.write(render_neighborhood_page(n, hoods, site_url))
+        written.append(path)
+        path = os.path.join(d, "week.json")  # the page script reads a nearby area's events from here
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(page_rows(n), f, ensure_ascii=False, separators=(",", ":"))
         written.append(path)
         written.extend(write_page_feeds(d, n["events"], f"neighborhoods/{slug}/", h["name"],
                                         f"This week's events in {h['name']}, New York.", site_url))

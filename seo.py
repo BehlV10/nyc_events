@@ -1110,7 +1110,7 @@ def render_hub_page(slug, dated, site_url=None, max_events=120, info_out=None):
                 cur_day = d
             geo = resolve_event_geo(e)
             city = _event_city(e.get("venue"), e.get("_source_venue"), geo=geo, event=e)
-            where = escape(e.get("venue") or e.get("_source_venue") or "")
+            where = escape(venue_pages.display_venue(e.get("venue") or e.get("_source_venue") or ""))
             vhref = venue_pages.venue_href(e)
             if vhref:
                 where = f'<a href="{vhref}">{where}</a>'

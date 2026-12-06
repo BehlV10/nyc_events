@@ -44,6 +44,73 @@ def venue_href(e, prefix="../"):
     return f"{prefix}venues/{slug}/" if slug else None
 
 
+# Words that only say which city or borough a place is in ("Brooklyn, NY 11225 United States").
+_PLACE_WORDS = {"new", "york", "ny", "nyc", "city", "united", "states", "usa", "us", "of", "america", "manhattan",
+                "brooklyn", "queens", "bronx", "the", "staten", "island", "kings", "county", "richmond"}
+_STREET_END = re.compile(r"\b(?:st|street|ave|avenue|av|blvd|boulevard|rd|road|pl|place|pkwy|parkway|dr|drive|ln|lane|"
+                         r"way|ter|terrace|sq|square|plaza|hwy|highway|broadway|bowery)\.?$", re.I)
+_NUMBERED = re.compile(r"^\d+[a-z]?(?:-\d+)?\s+\S", re.I)
+_STREET_ABBR = (("avenue", "Ave"), ("street", "St"), ("place", "Pl"), ("road", "Rd"), ("boulevard", "Blvd"),
+                ("parkway", "Pkwy"), ("drive", "Dr"), ("lane", "Ln"), ("terrace", "Ter"))
+
+
+def _place_only(text):
+    words = re.findall(r"[a-z]+|\d+", text.lower())
+    return bool(words) and all(w in _PLACE_WORDS or re.fullmatch(r"\d{5}|\d{4}", w) for w in words)
+
+
+def _streetish(text):
+    t = text.strip()
+    return bool(_NUMBERED.match(t) or _STREET_END.search(t))
+
+
+def display_venue(name):
+    """A feed's venue name tidied for a listing: "Bar Bayeux (Brooklyn, NY)" -> "Bar Bayeux", "1561 Bedford Ave
+    Brooklyn, NY 11225 United States" -> "1561 Bedford Ave", "Salon on Kingston, Kingston Avenue, Brooklyn, NY,
+    USA" -> "Salon on Kingston", "THE BLUE ROOM BAR" -> "The Blue Room Bar". Parentheses that say something
+    ("in St. John's Park", "RSVP for address") stay."""
+    s = re.sub(r"\s+", " ", (name or "")).strip()
+    while True:
+        m = re.search(r"\s*\(([^()]*)\)\s*$", s)
+        if not m or m.start() == 0:
+            break
+        inner = m.group(1)
+        if not all(_place_only(p) or _streetish(p) for p in inner.split(",") if p.strip()):
+            break
+        s = s[:m.start()].strip()
+    segs = [p.strip() for p in s.split(",") if p.strip()]
+    while len(segs) > 1 and _place_only(segs[-1]):
+        segs.pop()
+    if len(segs) > 1 and not _NUMBERED.match(segs[0]):
+        segs = [segs[0]] + [p for p in segs[1:] if not _streetish(p)]
+    s = ", ".join(segs) or s
+    if _NUMBERED.match(s):  # an address standing in for the name: keep the street
+        s = re.sub(r"\s*#.*$", "", s)
+        words = s.split()
+        while len(words) > 2 and _place_only(words[-1]):
+            words.pop()
+        s = " ".join(words)
+    if s.isupper() and " " in s:
+        s = re.sub(r"\b([a-z])", lambda m: m.group(1).upper(), s.lower())
+    return s.rstrip(" ,") or (name or "").strip()
+
+
+def street_line(e):
+    """The street address of an event's venue for a listing ("1066 Nostrand Ave"), or "" when there is no
+    numbered street address or the venue name already is one."""
+    if _NUMBERED.match(display_venue(e.get("venue") or "")):
+        return ""
+    for seg in (e.get("address") or "").split(","):
+        seg = re.sub(r"\s*#.*$", "", seg.strip())
+        if _NUMBERED.match(seg) and _streetish(seg):
+            if seg.isupper():
+                seg = re.sub(r"\b([a-z])", lambda m: m.group(1).upper(), seg.lower())
+            for long, short in _STREET_ABBR:
+                seg = re.sub(rf"\b{long}\b\.?", short, seg, flags=re.I)
+            return seg
+    return ""
+
+
 def venue_key(e):
     """The venue page slug an event belongs to, or None when its venue has no hand-checked pin."""
     from venues_geo import _pin_of
