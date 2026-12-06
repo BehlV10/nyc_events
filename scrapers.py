@@ -12738,6 +12738,7 @@ def scrape_ical(url, ua):
         desc = clean_description(re.sub(r"<[^>]+>", " ", _ical_text(ev, "DESCRIPTION")))
         price = "Free" if re.search(r"\bfree\b", summary, re.I) else None
         location = _ical_text(ev, "LOCATION")
+        all_day = len(ev["DTSTART"][0][1].strip()) == 8  # DTSTART;VALUE=DATE: a date with no hour
         for dt in starts:
             dt_utc = dt.astimezone(timezone.utc)
             if dt_utc < now or dt_utc > cutoff:
@@ -12750,6 +12751,8 @@ def scrape_ical(url, ua):
                 "price": price,
                 "description": desc,
             }
+            if all_day:
+                entry["time_unknown"] = True
             if location:
                 entry["address"] = location
                 # "City Vineyard, 233 West Street" in City Winery's feed is its Pier 26 sister venue,

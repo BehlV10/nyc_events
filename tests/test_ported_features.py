@@ -254,6 +254,23 @@ class TestFeedScrapers(unittest.TestCase):
         self.assertEqual(days, [first.date(), (first + timedelta(days=14)).date()])
         self.assertEqual(events[0]["price"], "Free")
         self.assertEqual(events[0]["address"], "Pier 45, Hudson River Park")
+        self.assertNotIn("time_unknown", events[0])
+
+    def test_ical_all_day_event_has_no_time(self):
+        day = _future_local(3, 0)
+        ics = "\r\n".join([
+            "BEGIN:VCALENDAR", "BEGIN:VEVENT", "UID:trivia-1", "SUMMARY:Drag Trivia",
+            f"DTSTART;VALUE=DATE:{day.strftime('%Y%m%d')}", "END:VEVENT", "END:VCALENDAR"])
+        with patch("scrapers._SESSION.get", return_value=_resp(text=ics)):
+            events = scrapers.scrape_ical("https://example.com/cal.ics", UA_CHROME)
+        self.assertEqual([_local(e["date"]).date() for e in events], [day.date()])
+        self.assertTrue(events[0]["time_unknown"])
+
+    def test_discovered_drop_re_skips_private_entries(self):
+        run = scrapers._discovered_scraper(
+            lambda url, ua: [{"name": "Sarah Bday"}, {"name": "Holigay Brooklyn Piano Lounge"}, {"name": "BookClub"}],
+            "Branded Saloon", r"(?i)\b(?:b-?day|birthday|private|closed|staff|book ?club)\b|^\s*$")
+        self.assertEqual([(e["name"], e["venue"]) for e in run("u", "ua")], [("Holigay Brooklyn Piano Lounge", "Branded Saloon")])
 
 
 class TestDedup(unittest.TestCase):
