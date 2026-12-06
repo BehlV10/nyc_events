@@ -1403,7 +1403,11 @@ def _needle_pin(name, source=""):
     global _NEEDLE_RES
     if _NEEDLE_RES is None:
         _NEEDLE_RES = [(re.compile(r"(?<![\w])" + re.escape(n) + r"(?![\w])"), n, pin) for n, pin in VENUE_RULES]
-    for target in (name, f"{name} {source}"):  # the venue's own name first, then the source's
+    # The venue's own name first, then with the source's: a feed named for its venue ("Nitehawk Prospect
+    # Park") places an event that only says "Theater 1". A Meetup group's feed is named for its URL slug,
+    # which describes the group, not where it meets ("brooklyn-bulldog-poker-club-near-barclays-center").
+    targets = (name,) if source.strip().lower().startswith("meetup group:") else (name, f"{name} {source}")
+    for target in targets:
         best = None
         for rx, needle, pin in _NEEDLE_RES:
             if (best is None or len(needle) > len(best[0])) and rx.search(target):

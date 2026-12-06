@@ -33,6 +33,26 @@ class NeedleMatchingTest(unittest.TestCase):
         hit = geo("Connolly's Pub (Times Square)", _source_venue="This Week in Swing NYC")
         self.assertEqual(hit["venue"], "Connolly's Pub")
 
+    def test_meetup_group_slug_is_not_a_venue(self):
+        # The group's URL slug says what it's near, not where it meets (4th Ave & 9th St, Park Slope)
+        slug = "Meetup group: brooklyn-bulldog-poker-club-near-barclays-center"
+        self.assertIsNone(geo("Gowanus/Park Slope (4th and 9th R train stop, Brooklyn)", _source_venue=slug))
+        self.assertIsNone(venues_geo._pin_of({"venue": "Gowanus/Park Slope", "_source_venue": slug}))
+        self.assertEqual(geo("Barclays Center", _source_venue=slug)["venue"], "Barclays Center")
+        # A Meetup feed named for its group still places the group's runs
+        hit = geo("Skillman Avenue & 43rd Street (Queens)", _source_venue="Meetup: Woodside-Sunnyside Runners")
+        self.assertIsNotNone(hit)
+
+    def test_learned_pins_skip_the_meetup_group_slug(self):
+        # The same games also come through the general "Meetup: Poker" feed, which used to copy the
+        # group feed's Barclays pin onto them
+        venue = "Gowanus/Park Slope (4th and 9th R train stop, Brooklyn)"
+        res = [{"venue": "Meetup group: brooklyn-bulldog-poker-club-near-barclays-center",
+                "events": [{"venue": venue, "name": f"Poker {i}"} for i in range(3)]},
+               {"venue": "Meetup: Poker", "events": [{"venue": venue, "name": "Poker 0"}]}]
+        scrapers._apply_learned_pins(res)
+        self.assertTrue(all(e.get("lat") is None for r in res for e in r["events"]))
+
     def test_second_locations(self):
         self.assertEqual(geo("The Grisly Pear Midtown (New York, NY)")["address"], "243 W 54th St, New York, NY")
         self.assertEqual(geo("The Grisly Pear - Midtown (New York, NY)")["venue"], "The Grisly Pear Midtown")
