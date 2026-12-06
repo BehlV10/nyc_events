@@ -5779,63 +5779,62 @@ def scrape_lincoln_square_bid(url, ua):
     return events
 
 
+_PETES_DATE_RE = re.compile(r"(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{1,2})(?:st|nd|rd|th)?", re.I)
+_PETES_TIME_RE = re.compile(r"\b(\d{1,2})(?::(\d{2}))?\s*([ap])\.?m\b", re.I)
+
+
+def parse_petes_candy_store(page_html, now=None):
+    """Events from Pete's calendar page: a styledDate heading per day followed by that day's
+    event blocks (the day wrappers nest, so each event takes the nearest heading above it);
+    each event's own time is the first line under its title."""
+    now = now or datetime.now(timezone.utc)
+    today = now.astimezone(EASTERN).date()
+    soup = BeautifulSoup(page_html, "html.parser")
+    events, seen = [], set()
+    is_date = lambda c: c and "styledDate" in c
+    for ev in soup.find_all("div", class_=lambda c: c and c.endswith("__event")):
+        day = ev.find_previous("div", class_=is_date)
+        m = day and _PETES_DATE_RE.search(day.get_text(" ", strip=True))
+        if not m:
+            continue
+        d = _resolve_year(datetime.strptime(m.group(1)[:3], "%b").month, int(m.group(2)), today)
+        if not d:
+            continue
+        content = ev.find("div", class_=lambda c: c and "styledContentContainer" in c)
+        title_el = content and content.find(class_=lambda c: c and "styledTitle" in c)
+        title = title_el.get_text(" ", strip=True) if title_el else ""
+        if not title:
+            continue
+        first = content.find(class_=lambda c: c and "styledContent" in c and "Container" not in c)
+        tm = _PETES_TIME_RE.search(first.get_text(" ", strip=True) if first else "")
+        if tm:
+            hour = int(tm.group(1)) % 12 + (12 if tm.group(3).lower() == "p" else 0)
+            minute = int(tm.group(2) or 0)
+        else:
+            hour, minute = 20, 0
+        dt = datetime(d.year, d.month, d.day, hour, minute, tzinfo=EASTERN).astimezone(timezone.utc)
+        if dt < now or (title.lower(), dt) in seen:
+            continue
+        seen.add((title.lower(), dt))
+        events.append({
+            "name": title,
+            "date": dt.isoformat(),
+            "url": "https://www.petescandystore.com/calendar/",
+            "venue": "Pete's Candy Store",
+            "price": "Free / 1-drink min",
+            "category": "music",
+        })
+    return events
+
+
 def scrape_petes_candy_store(url, ua):
     """Pete's Candy Store — iconic Williamsburg backroom music, open mics, & comedy."""
-    events = []
-    now = datetime.now(timezone.utc)
     try:
         resp = _SESSION.get(url, headers={"User-Agent": ua}, timeout=12)
         resp.raise_for_status()
-        soup = BeautifulSoup(resp.text, "html.parser")
-        wrappers = soup.find_all("div", class_=lambda c: c and ("wrapper" in (c or "").lower() or "event" in (c or "").lower()))
-        for w in wrappers:
-            date_text = ""
-            for tag in w.find_all(["h2", "h3", "h4", "div", "span"]):
-                txt = tag.get_text(strip=True)
-                m = re.search(r"(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{1,2})(?:st|nd|rd|th)?", txt, re.IGNORECASE)
-                if m:
-                    date_text = m.group(0)
-                    break
-            content = w.find("div", class_=lambda c: c and "styledContentContainer" in c)
-            if not content:
-                continue
-            title_el = content.find(class_=lambda c: c and "styledTitle" in c)
-            title = title_el.get_text(strip=True) if title_el else ""
-            if not title:
-                continue
-            time_el = content.find(class_=lambda c: c and ("styledTime" in c or "time" in (c or "").lower()))
-            time_str = time_el.get_text(strip=True) if time_el else "8:00pm"
-            if not date_text:
-                cur = w.previous_sibling
-                while cur and not date_text:
-                    if hasattr(cur, "get_text"):
-                        m = re.search(r"(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{1,2})(?:st|nd|rd|th)?", cur.get_text(), re.IGNORECASE)
-                        if m:
-                            date_text = m.group(0)
-                    cur = cur.previous_sibling
-            if not date_text:
-                continue
-            cleaned_date = re.sub(r"(st|nd|rd|th)", "", date_text, flags=re.IGNORECASE)
-            now_dt = datetime.now(EASTERN)
-            year = now_dt.year
-            dt_str = f"{cleaned_date} {year} {time_str}"
-            try:
-                dt = datetime.strptime(dt_str, "%B %d %Y %I:%M%p").replace(tzinfo=EASTERN).astimezone(timezone.utc)
-                if dt < now:
-                    continue
-            except Exception:
-                continue
-            events.append({
-                "name": title,
-                "date": dt.isoformat(),
-                "url": "https://www.petescandystore.com/calendar/",
-                "venue": "Pete's Candy Store",
-                "price": "Free / 1-drink min",
-                "category": "music",
-            })
+        return parse_petes_candy_store(resp.text)
     except Exception:
-        pass
-    return events
+        return []
 
 
 def _squarespace_price(item):
