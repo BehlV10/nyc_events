@@ -15622,11 +15622,14 @@ GENERIC_SCRAPERS = {
 _DISCOVERED_KWARGS = {"venue", "address", "widget_id", "link_re"}
 
 
-def _discovered_scraper(scraper, venue_name=None, drop_re=None):
-    """Wrap a generic engine: name the venue for engines that can't be told it, and drop
-    entries that aren't events (a 'Thanksgiving' closure notice)."""
+def _discovered_scraper(scraper, venue_name=None, drop_re=None, links=None):
+    """Wrap a generic engine: name the venue for engines that can't be told it, drop
+    entries that aren't events (a 'Thanksgiving' closure notice), and give events whose only
+    link is the feed itself (a Google Calendar .ics) a page people can read: links maps a word
+    in the event's name to a page ("Prospect Heights" -> that class's page), "" is the default."""
     drop = re.compile(drop_re) if drop_re else None
-    if not (venue_name or drop):
+    links = {k: v for k, v in (links or {}).items() if str(v).startswith(("http://", "https://"))}
+    if not (venue_name or drop or links):
         return scraper
 
     def run(url, ua, **kwargs):
@@ -15636,6 +15639,11 @@ def _discovered_scraper(scraper, venue_name=None, drop_re=None):
                 continue
             if venue_name:
                 e["venue"] = venue_name
+            if links and (e.get("url") == url or _FEED_URL_RE.search(e.get("url") or "")):
+                name = (e.get("name") or "").lower()
+                page = next((v for k, v in links.items() if k and k.lower() in name), links.get(""))
+                if page:
+                    e["url"] = page
             out.append(e)
         return out
     run.__name__ = getattr(scraper, "__name__", "discovered")
@@ -15655,7 +15663,7 @@ def load_discovered_sources(path=DISCOVERED_SOURCES_FILE):
         if not (scraper and r.get("name") and str(r.get("url", "")).startswith(("http://", "https://"))):
             continue
         try:
-            scraper = _discovered_scraper(scraper, r.get("venue_name"), r.get("drop_re"))
+            scraper = _discovered_scraper(scraper, r.get("venue_name"), r.get("drop_re"), r.get("links"))
         except re.error:
             continue
         entry = {"name": r["name"], "url": r["url"], "ua": UA_CHROME, "scraper": scraper,

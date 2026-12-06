@@ -166,6 +166,12 @@
       "name": "Brooklyn Swings (own calendar)",
       "venue": "Brooklyn Swings",
       "url": "https://calendar.google.com/calendar/ical/j7kamrulatc9c7jalotgiccfvc%40group.calendar.google.com/public/basic.ics",
+      "links": {
+        "Prospect Heights": "https://www.brooklynswings.com/mondays-in-prospect-heights.html",
+        "Gowanus": "https://www.brooklynswings.com/tuesdays-in-gowanus.html",
+        "Bushwick": "https://www.brooklynswings.com/wednesdays-in-bushwick.html",
+        "": "https://www.brooklynswings.com/calendar.html"
+      },
       "scraper": "ical",
       "default_category": "dance",
       "added": "2026-12-06"
