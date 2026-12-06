@@ -131,6 +131,16 @@
       "default_category": "clubbing",
       "added": "2026-12-05",
       "venue_name": "LilliStar"
+    },
+    {
+      "name": "Branded Saloon (own calendar)",
+      "venue": "Branded Saloon",
+      "url": "https://calendar.google.com/calendar/ical/brandedsaloon%40gmail.com/public/basic.ics",
+      "scraper": "ical",
+      "venue_name": "Branded Saloon",
+      "default_category": "music",
+      "added": "2026-12-06",
+      "drop_re": "(?i)\\b(?:b-?day|birthday|private|closed|staff|book ?club)\\b|^\\s*$"
     }
   ],
   "pending": [

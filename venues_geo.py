@@ -471,6 +471,7 @@ VENUE_COORDINATES: Dict[str, Tuple[float, float, str, str, str]] = {
     "barclays center": (40.6826, -73.9754, "Prospect Heights", "620 Atlantic Ave, Brooklyn, NY", "Barclays Center"),
     "barclays": (40.6826, -73.9754, "Prospect Heights", "620 Atlantic Ave, Brooklyn, NY", "Barclays Center"),
     "brooklyn brainery": (40.6766, -73.9667, "Prospect Heights", "190 Underhill Ave, Brooklyn, NY", "Brooklyn Brainery"),
+    "branded saloon": (40.6786, -73.9686, "Prospect Heights", "603 Vanderbilt Ave, Brooklyn, NY", "Branded Saloon"),
     "vanderbilt open streets": (40.6784, -73.9688, "Prospect Heights", "Vanderbilt Ave, Brooklyn, NY", "Vanderbilt Ave Open Streets"),
     "transit museum": (40.6906, -73.9897, "Downtown Brooklyn", "99 Schermerhorn St, Brooklyn, NY", "New York Transit Museum"),
     "abolitionist place": (40.6917, -73.9853, "Downtown Brooklyn", "225 Duffield St, Brooklyn, NY", "Abolitionist Place Park"),
