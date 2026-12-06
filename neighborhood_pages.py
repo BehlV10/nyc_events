@@ -26,11 +26,13 @@ same name; areas_of(e) is the full list, neighborhood_of(e) only the hand-drawn 
 import os
 import re
 import shutil
+from datetime import datetime, timedelta
 from html import escape
 
 import nyc_geo
 import seo
 import venue_pages
+from scrapers import EASTERN
 
 NEIGHBORHOOD_DAYS = 7
 PER_DAY = 30
@@ -257,7 +259,12 @@ def neighborhood_index(dated, days=NEIGHBORHOOD_DAYS):
     from template import listing_sold_out
 
     out = {slug: {"slug": slug, "events": [], "near": {}} for slug in NEIGHBORHOODS}
-    for e in seo._upcoming(dated, days=days):
+    # Whole days: "the next 7 days" runs to midnight on the last one, so on a Sunday afternoon next Sunday
+    # evening's shows are listed too (they used to fall off at this time of day a week out).
+    last_day = (datetime.now(EASTERN) + timedelta(days=days)).date()
+    for e in seo._upcoming(dated, days=days + 1):
+        if e["_time"].date() > last_day:
+            continue
         if e.get("film_only") or (e.get("category") or "") in _SKIP_CATEGORIES or listing_sold_out(e):
             continue
         slugs = [s for s in areas_of(e) if area_info(s)]
