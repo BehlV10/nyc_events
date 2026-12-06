@@ -15,6 +15,12 @@ Repeating listings (a gallery show open every day) collapse to one card at their
 the guides. Fewer than seo.THIN_MIN_EVENTS events or seo.THIN_MIN_VENUES places keeps a page
 noindex and out of the sitemap, so a quiet week doesn't put a near-empty page in front of search
 engines. Each page also gets its own feed.xml and events.ics.
+
+Every other part of the city gets a page too, from the city's own neighbourhoods (2020 Neighborhood
+Tabulation Areas, nyc_neighborhoods.json; nyc_geo.areas_at). An event can be in more than one: a place
+within nyc_geo.BORDER_M of another neighbourhood's edge is listed on both pages (a bar on Washington Ave is
+in Prospect Heights and Crown Heights). The four hand-drawn outlines above replace the city's area of the
+same name; areas_of(e) is the full list, neighborhood_of(e) only the hand-drawn one.
 """
 
 import os
@@ -156,6 +162,58 @@ def neighborhood_at(lat, lng):
     return None
 
 
+def _near_outlines(lat, lng):
+    """Hand-drawn neighbourhoods whose outline holds the point or passes within nyc_geo.BORDER_M of it
+    (in the same borough), the one it is inside first."""
+    y, x = float(lat), float(lng)
+    borough = nyc_geo.borough_at(y, x)
+    inside = neighborhood_at(y, x)
+    out = [inside] if inside else []
+    for slug, ring in _RINGS.items():
+        if slug != inside and NEIGHBORHOODS[slug]["borough"] == borough \
+                and nyc_geo._dist_to_ring_m(x, y, ring + ring[:1]) <= nyc_geo.BORDER_M:
+            out.append(slug)
+    return out
+
+
+def city_areas():
+    """{slug: info} for the city's neighbourhoods that have no hand-drawn outline here."""
+    if not hasattr(city_areas, "_cache"):
+        city_areas._cache = {
+            venue_pages.venue_slug(name): {"name": name, "place": name, "short": name, "borough": borough}
+            for name, borough in nyc_geo.neighborhood_boroughs().items()
+            if venue_pages.venue_slug(name) not in NEIGHBORHOODS}
+    return city_areas._cache
+
+
+def area_info(slug):
+    return NEIGHBORHOODS.get(slug) or city_areas().get(slug)
+
+
+def areas_of(e, geo=None):
+    """Every neighbourhood page an event is listed on (slugs), the one it is in first. Pinned events: the
+    hand-drawn outlines (and their borders), then the city's areas around the pin, leaving out the city's
+    version of a hand-drawn one. Unpinned events: the feed's tag, for the hand-drawn four only."""
+    if "_hoods" in e and geo is None:
+        return e["_hoods"]
+    geo = _usable_geo(e, geo)
+    if geo is not None and geo.get("lat") is not None:
+        lat, lng = geo["lat"], geo["lng"]
+        drawn = _near_outlines(lat, lng)
+        city = [s for s in (venue_pages.venue_slug(n) for n in nyc_geo.areas_at(lat, lng)) if s not in NEIGHBORHOODS]
+        slugs = (drawn[:1] + city + drawn[1:]) if drawn and neighborhood_at(lat, lng) else city + drawn
+    else:
+        tag = _tag_slug(e)
+        slugs = [tag] if tag else []
+    e["_hoods"] = list(dict.fromkeys(slugs))
+    return e["_hoods"]
+
+
+def area_names(e, geo=None):
+    """areas_of as display names, for the API ("Crown Heights", "Prospect Heights & Prospect Park")."""
+    return [area_info(s)["name"] for s in areas_of(e, geo) if area_info(s)]
+
+
 def _area_only(e):
     """A venue that is only a borough or area name ("Manhattan (RSVP for address)", "Long Island City
     (Queens)"). Feeds pin those to an arbitrary point, so the pin says nothing about the neighbourhood."""
@@ -164,17 +222,20 @@ def _area_only(e):
     return bool(words) and all(w in nyc_geo._CITY_WORDS for w in words)
 
 
-def neighborhood_of(e, geo=None):
-    """The neighbourhood an event belongs to: by its pin when it has one, else by the feed's tag."""
+def _usable_geo(e, geo=None):
+    """The event's pin, or None when it has none or only an area-only venue's made-up point."""
     from venues_geo import _pin_of, resolve_event_geo
 
-    area = None
     if geo is None:
         geo = resolve_event_geo(e)
         if geo and _area_only(e) and not _pin_of(e):
-            geo, area = None, re.split(r"[(,]", e["venue"].lower())[0].strip()
-    if geo and geo.get("lat") is not None:
-        return neighborhood_at(geo["lat"], geo["lng"])
+            return None
+    return geo if geo and geo.get("lat") is not None else None
+
+
+def _tag_slug(e):
+    """A hand-drawn neighbourhood named by the feed's tag or by an area-only venue ("Astoria (RSVP...)")."""
+    area = re.split(r"[(,]", (e.get("venue") or "").lower())[0].strip() if _area_only(e) else None
     for tag in ((e.get("neighborhood") or "").strip().lower(), area):
         for slug, h in NEIGHBORHOODS.items():
             if tag and tag in h["tags"]:
@@ -182,17 +243,30 @@ def neighborhood_of(e, geo=None):
     return None
 
 
+def neighborhood_of(e, geo=None):
+    """The hand-drawn neighbourhood an event belongs to: by its pin when it has one, else by the feed's tag."""
+    geo = _usable_geo(e, geo)
+    if geo is not None:
+        return neighborhood_at(geo["lat"], geo["lng"])
+    return _tag_slug(e)
+
+
 def neighborhood_index(dated, days=NEIGHBORHOOD_DAYS):
-    """{slug: {"slug", "events"}} for every neighbourhood: its next `days` days of events, start order."""
+    """{slug: {"slug", "events", "near"}} for the hand-drawn neighbourhoods (always) and every city area with
+    events: the next `days` days, start order. "near" counts events shared with each other area (borders)."""
     from template import listing_sold_out
 
-    out = {slug: {"slug": slug, "events": []} for slug in NEIGHBORHOODS}
+    out = {slug: {"slug": slug, "events": [], "near": {}} for slug in NEIGHBORHOODS}
     for e in seo._upcoming(dated, days=days):
         if e.get("film_only") or (e.get("category") or "") in _SKIP_CATEGORIES or listing_sold_out(e):
             continue
-        slug = neighborhood_of(e)
-        if slug:
-            out[slug]["events"].append(e)
+        slugs = [s for s in areas_of(e) if area_info(s)]
+        for slug in slugs:
+            n = out.setdefault(slug, {"slug": slug, "events": [], "near": {}})
+            n["events"].append(e)
+            for other in slugs:
+                if other != slug:
+                    n["near"][other] = n["near"].get(other, 0) + 1
     return out
 
 
@@ -260,25 +334,37 @@ _HOOD_CSS = """
 def _borough_label(slug):
     from template import CITY_LABELS
 
-    return CITY_LABELS.get(NEIGHBORHOODS[slug]["borough"], "")
+    return CITY_LABELS.get(area_info(slug)["borough"], "")
 
 
 def _calendar_href(slug):
-    h = NEIGHBORHOODS[slug]
-    return f"../../#city={h['borough']}&sub={h['sub']}"
+    h = area_info(slug)
+    return f"../../#city={h['borough']}&sub={h['sub']}" if h.get("sub") else f"../../#city={h['borough']}"
 
 
-def _others_html(slug, hoods):
-    lis = "".join(f'<li><a href="../{o}/">{escape(NEIGHBORHOODS[o]["name"])}<span>{escape(_borough_label(o))} · '
-                  f'{event_count(hoods[o]):,} this week</span></a></li>'
-                  for o in NEIGHBORHOODS if o != slug)
-    return f'<nav class="nearby" aria-label="Other neighborhoods"><h2>Other neighborhoods</h2><ul>{lis}</ul></nav>'
+def _listed(slug, hoods):
+    """On the directory and in "nearby" lists: the hand-drawn four always, a city area when it isn't thin."""
+    return slug in NEIGHBORHOODS or (slug in hoods and not is_thin_neighborhood(hoods[slug]))
+
+
+def _others_html(slug, hoods, limit=10):
+    """Neighbourhoods sharing a border with this one (they share events), the roundup four, then the busiest
+    others in the same borough."""
+    near = sorted(hoods.get(slug, {}).get("near", {}).items(), key=lambda kv: -kv[1])
+    order = [s for s, _ in near] + list(NEIGHBORHOODS)
+    order += sorted((s for s in hoods if area_info(s) and area_info(s)["borough"] == area_info(slug)["borough"]),
+                    key=lambda s: -len(hoods[s]["events"]))
+    picks = [s for s in dict.fromkeys(order) if s != slug and _listed(s, hoods)][:limit]
+    lis = "".join(f'<li><a href="../{o}/">{escape(area_info(o)["name"])}<span>{escape(_borough_label(o))} · '
+                  f'{event_count(hoods[o]) if o in hoods else 0:,} this week</span></a></li>' for o in picks)
+    return (f'<nav class="nearby" aria-label="Other neighborhoods"><h2>Nearby and other neighborhoods</h2><ul>{lis}</ul>'
+            f'<p><a href="../">All neighborhoods</a></p></nav>')
 
 
 def render_neighborhood_page(n, hoods, site_url=None):
     site_url = site_url or seo.get_site_url()
     slug = n["slug"]
-    h = NEIGHBORHOODS[slug]
+    h = area_info(slug)
     path = f"neighborhoods/{slug}/"
     borough = _borough_label(slug)
     shown = page_events(n)
@@ -304,7 +390,7 @@ def render_neighborhood_page(n, hoods, site_url=None):
         body = '<div class="count">Nothing listed here in the next week yet. The calendar updates twice a day.</div>'
     main_html = f"""  <div class="hero">
     <h1>Things to do in {escape(h['place'])} this week</h1>
-    <p class="hood-about">{escape(borough)}: {escape(h['about'])}</p>
+    <p class="hood-about">{escape(borough)}{(": " + escape(h["about"])) if h.get("about") else ""}</p>
     <p class="hood-cal"><a href="{escape(_calendar_href(slug))}">See it on the map and calendar →</a></p>
   </div>
   {body}
@@ -317,19 +403,23 @@ def render_neighborhood_directory(hoods, site_url=None):
     from template import CITY_LABELS
 
     site_url = site_url or seo.get_site_url()
+    listed = [s for s in hoods if area_info(s) and _listed(s, hoods)]
     meta = seo.build_seo_meta_tags(
         title=f"NYC Neighborhoods: Things to Do This Week · {seo.SITE_NAME}",
-        description="This week's events neighborhood by neighborhood: "
-                    + ", ".join(h["name"] for h in NEIGHBORHOODS.values()) + ". Updated twice a day.",
+        description=f"This week's events neighborhood by neighborhood across {len(listed):,} New York City neighborhoods, "
+                    "including " + ", ".join(h["name"] for h in NEIGHBORHOODS.values()) + ". Updated twice a day.",
         path="neighborhoods/", site_url=site_url)
     groups = []
-    for city in dict.fromkeys(h["borough"] for h in NEIGHBORHOODS.values()):
-        lis = "".join(f'<li><a href="{s}/">{escape(h["name"])}<span>{event_count(hoods[s]):,} events this week</span></a></li>'
-                      for s, h in NEIGHBORHOODS.items() if h["borough"] == city)
+    for city in ("manhattan", "brooklyn", "queens", "bronx", "staten_island"):
+        slugs = sorted((s for s in listed if area_info(s)["borough"] == city), key=lambda s: area_info(s)["name"])
+        if not slugs:
+            continue
+        lis = "".join(f'<li><a href="{s}/">{escape(area_info(s)["name"])}<span>{event_count(hoods[s]):,} events this week'
+                      f'</span></a></li>' for s in slugs)
         groups.append(f'<h2>{escape(CITY_LABELS.get(city, city.title()))}</h2><ul>{lis}</ul>')
     main_html = f"""  <div class="hero">
     <h1>NYC Neighborhoods</h1>
-    <p>What's on this week, neighborhood by neighborhood. Each page lists the next {NEIGHBORHOOD_DAYS} days and has its own calendar feed.</p>
+    <p>What's on this week, neighborhood by neighborhood. Each page lists the next {NEIGHBORHOOD_DAYS} days and has its own calendar feed; places on a border are listed in both neighborhoods.</p>
   </div>
   <div class="venue-dir">{"".join(groups)}</div>"""
     return _shell(meta, [venue_pages._crumbs(site_url, ("Neighborhoods", "neighborhoods/"))], main_html, "", "../")
@@ -348,7 +438,7 @@ def write_neighborhood_pages(base_dir, hoods, site_url=None):
     root = os.path.join(base_dir, "neighborhoods")
     os.makedirs(root, exist_ok=True)
     for name in os.listdir(root):
-        if os.path.isdir(os.path.join(root, name)) and name not in NEIGHBORHOODS:
+        if os.path.isdir(os.path.join(root, name)) and name not in hoods:
             shutil.rmtree(os.path.join(root, name))
     written, sitemap = [], [("neighborhoods/", "daily", "0.7")]
     path = os.path.join(root, "index.html")
@@ -356,7 +446,9 @@ def write_neighborhood_pages(base_dir, hoods, site_url=None):
         f.write(render_neighborhood_directory(hoods, site_url))
     written.append(path)
     for slug, n in hoods.items():
-        h = NEIGHBORHOODS[slug]
+        h = area_info(slug)
+        if not h:
+            continue
         d = os.path.join(root, slug)
         os.makedirs(d, exist_ok=True)
         path = os.path.join(d, "index.html")
