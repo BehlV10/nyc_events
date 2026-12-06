@@ -124,6 +124,17 @@ class Pages(unittest.TestCase):
                 self.assertIn(f'href="{slug}/"', directory)
             self.assertIn('href="neighborhoods/"', seo.build_seo_directory_html())
 
+    def test_last_day_runs_to_midnight(self):
+        from datetime import datetime, timedelta
+        from scrapers import EASTERN
+        late = (datetime.now(EASTERN) + timedelta(days=N.NEIGHBORHOOD_DAYS)).replace(hour=23, minute=0, second=0, microsecond=0)
+        dated = [(late.date(), [{"name": "Late Show", "_time": late, "venue": "Webster Hall", "category": "music",
+                                 "url": "https://x.example/"}])]
+        self.assertEqual([e["name"] for e in N.neighborhood_index(dated)["east-village"]["events"]], ["Late Show"])
+        too_late = late + timedelta(hours=2)
+        dated = [(too_late.date(), [dict(dated[0][1][0], _time=too_late, name="Next Week")])]
+        self.assertEqual(N.neighborhood_index(dated)["east-village"]["events"], [])
+
     def test_repeating_listing_is_one_card(self):
         dated = _dated({"Gallery": [("Winter Show", _day_at(i + 1, 12), {"venue": "Webster Hall", "category": "art"})
                                     for i in range(5)]})
