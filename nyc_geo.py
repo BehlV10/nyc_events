@@ -61,6 +61,40 @@ def in_nyc(lat, lng):
     return borough_at(lat, lng) is not None
 
 
+_HOODS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "nyc_neighborhoods.json")
+
+
+@lru_cache(maxsize=1)
+def _neighborhoods():
+    try:
+        with open(_HOODS_PATH, "r", encoding="utf-8") as f:
+            raw = json.load(f)["neighborhoods"]
+    except (OSError, ValueError, KeyError):
+        return []
+    out = []
+    for name, entry in raw.items():
+        for poly in entry["polygons"]:
+            xs = [p[0] for p in poly[0]]
+            ys = [p[1] for p in poly[0]]
+            out.append((name, (min(xs), min(ys), max(xs), max(ys)), poly))
+    return out
+
+
+@lru_cache(maxsize=50000)
+def neighborhood_at(lat, lng):
+    """The NYC neighbourhood a coordinate is in ("Crown Heights", "East Village", "Astoria-Ditmars-Steinway"),
+    from the city's 2020 Neighborhood Tabulation Areas (nyc_neighborhoods.json), or None outside NYC."""
+    try:
+        y, x = float(lat), float(lng)
+    except (TypeError, ValueError):
+        return None
+    for name, (x0, y0, x1, y1), poly in _neighborhoods():
+        if x0 <= x <= x1 and y0 <= y <= y1 and _in_ring(x, y, poly[0]) \
+                and not any(_in_ring(x, y, hole) for hole in poly[1:]):
+            return name
+    return None
+
+
 # Out-of-city places that NYC feeds list (text markers; matched as substrings, lowercase).
 # Out-of-city places that NYC feeds list, by area (text markers; lowercase substrings).
 OUTSIDE_AREAS = {

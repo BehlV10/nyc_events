@@ -222,7 +222,7 @@ class TestFeedScrapers(unittest.TestCase):
         self.assertEqual(e["venue"], "High Rock Gate (High Rock Park)")
         self.assertEqual(e["price"], "Free")
         self.assertEqual(e["category"], "outdoors")
-        self.assertEqual(e["neighborhood"], "Staten Island")
+        self.assertEqual(e["neighborhood"], "Todt Hill-Emerson Hill-Lighthouse Hill-Manor Heights")  # the park's own neighbourhood, not the borough
         self.assertTrue(e["url"].startswith("https://www.nycgovparks.org/events/"))
 
     def test_partiful_public_is_not_free(self):

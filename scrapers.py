@@ -6297,6 +6297,26 @@ def _parks_price(description, site=""):
     return f"From ${amount}" if re.search(r"(?i)\b(start|from|starting)\b", m.group(0)) else f"${amount}"
 
 
+def _parks_place(entry, lat=None, lng=None, park=None):
+    """Pin a Parks event and name its neighbourhood from the city's boundaries ("Crown Heights", not the
+    feed's "Brooklyn"), so neighbourhood pages and roundups can find it. Coordinates come from the feed,
+    else from the park's own pin."""
+    try:
+        lat, lng = float(lat), float(lng)
+    except (TypeError, ValueError):
+        pin = nyc_geo.park_pin(park or "", entry.get("address") or "") if park else None
+        if not pin:
+            return entry
+        lat, lng = pin[0], pin[1]
+    hood = nyc_geo.neighborhood_at(lat, lng)
+    if not hood:
+        return entry
+    entry.setdefault("lat", lat)
+    entry.setdefault("lng", lng)
+    entry["neighborhood"] = hood
+    return entry
+
+
 def scrape_nyc_parks(url, ua):
     """NYC Parks Department official XML feed — 800+ free public events across all 5 boroughs."""
     events = []
@@ -6376,14 +6396,20 @@ def scrape_nyc_parks(url, ua):
             else:
                 cat = "outdoors"
 
-            events.append({
+            coord_el = item.find("event:coordinates", ns)
+            lat = lng = None
+            if coord_el is not None and coord_el.text:
+                parts = coord_el.text.split(";")[0].split(",")
+                if len(parts) == 2:
+                    lat, lng = parts[0].strip(), parts[1].strip()
+            events.append(_parks_place({
                 "name": title,
                 "date": dt.isoformat(),
                 "url": link,
                 "venue": venue_str,
                 "price": price,
                 "category": cat,
-            })
+            }, lat, lng, park if park != "NYC Park" else None))
     except Exception:
         pass
     return events
@@ -6478,7 +6504,7 @@ def scrape_nyc_parks_categories(url, ua, max_pages=4):
                     entry["address"] = address
                 if locality:
                     entry["neighborhood"] = locality.get_text(strip=True)
-                events.append(entry)
+                events.append(_parks_place(entry, park=park or venue))
             if reached_horizon:
                 break
             time.sleep(0.2)
