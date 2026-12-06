@@ -135,6 +135,11 @@ class Pages(unittest.TestCase):
         dated = [(too_late.date(), [dict(dated[0][1][0], _time=too_late, name="Next Week")])]
         self.assertEqual(N.neighborhood_index(dated)["east-village"]["events"], [])
 
+    def test_dance_classes_are_listed_services_are_not(self):
+        dated = _dated({"Studio": [("Swing Level I", _day_at(1, 19), {"venue": "Webster Hall", "category": "dance class"}),
+                                   ("Haircuts", _day_at(1, 12), {"venue": "Webster Hall", "category": "services"})]})
+        self.assertEqual([e["name"] for e in N.neighborhood_index(dated)["east-village"]["events"]], ["Swing Level I"])
+
     def test_repeating_listing_is_one_card(self):
         dated = _dated({"Gallery": [("Winter Show", _day_at(i + 1, 12), {"venue": "Webster Hall", "category": "art"})
                                     for i in range(5)]})

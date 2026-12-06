@@ -36,7 +36,9 @@ from scrapers import EASTERN
 
 NEIGHBORHOOD_DAYS = 7
 PER_DAY = 30
-_SKIP_CATEGORIES = ("services", "dance class", "deals")
+# Dance classes stay in: neighbourhood pages are short, and a local swing or salsa class is the kind of
+# thing a neighbour is looking for (the venue pages and guides still leave them out).
+_SKIP_CATEGORIES = ("services", "deals")
 
 # Outlines are (lat, lng) rings. Keep them in step with the roundups' footprints in
 # event_roundups/generate_roundup.py (the "about" line of each neighbourhood edition).
