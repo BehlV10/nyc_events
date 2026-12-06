@@ -73,6 +73,8 @@ jobs:
           TICKETMASTER_API_KEY: ${{ secrets.TICKETMASTER_API_KEY }}
           # Chain cinema showtimes for /film/ (searches twice a week; skipped while unset).
           SERPAPI_KEY: ${{ secrets.SERPAPI_KEY }}
+          # Reads the editor's desk in Notion (Site Overrides, Seasonal Displays, Event Suggestions).
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
           # Soft budget (40m) so slow/stalled enrichment tracks still write events.json and deploy;
           # any recorded failures are logged to Notion at the end by `log-failures` (the run still passes).
           SCRAPE_SOFT_DEADLINE_SECS: "2400"
