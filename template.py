@@ -1708,7 +1708,7 @@ _AGGREGATOR_SOURCE_NAMES = {
     "resident advisor nyc", "nyc parks department", "nyc parks free public events", "meetup nyc",
     "nyc broadway lotteries", "luckyseat nyc broadway lotteries", "songkick nyc concerts",
     "partiful nyc", "luma nyc", "nyc parks hikes, rangers & outdoor programs", "secret nyc",
-    "greenpointers brooklyn", "nyc for free (pop-ups & experiences)", "community submissions",
+    "greenpointers brooklyn", "nyc for free (pop-ups & experiences)", "community submissions", "jambase nyc",
 }
 
 
@@ -1806,6 +1806,39 @@ def _prefer_primary_link(e):
 
 
 _prefer_ticketmaster = _prefer_primary_link
+
+
+CARNEGIE_CALENDAR_URL = "https://www.carnegiehall.org/calendar"
+_CARNEGIE_VENUE_RE = re.compile(r"(?i)\bcarnegie hall\b|\bzankel hall\b|\bweill recital hall\b|\bstern auditorium\b")
+_CARNEGIE_URL_RE = re.compile(r"(?i)^https?://(?:www\.)?carnegiehall\.org/")
+
+
+def _carnegie_direct_link(e):
+    """Carnegie Hall sells its own tickets, and the Ticketmaster pages its shows are listed under
+    are dead. A card at Carnegie that points at Ticketmaster or a guide/resale page links the
+    performance's carnegiehall.org page instead (from a merged listing), else Carnegie's calendar.
+    Ticketmaster links are dropped from the card; guide and resale pages stay as "also on" links.
+    Returns True on a change."""
+    url = e.get("url") or ""
+    if not _CARNEGIE_VENUE_RE.search(e.get("venue") or ""):
+        return False
+    alts = e.get("_alt_sources") or []
+    if _CARNEGIE_URL_RE.search(url) or not (_TM_LINK_RE.search(url) or _GUIDE_LINK_RE.search(url)):
+        live = [a for a in alts if not _TM_LINK_RE.search(a.get("url") or "")]
+        if len(live) != len(alts):
+            e["_alt_sources"] = live
+        return len(live) != len(alts)
+    own = next((a for a in alts if _CARNEGIE_URL_RE.search(a.get("url") or "")), None)
+    rest = [a for a in alts if a is not own and not _TM_LINK_RE.search(a.get("url") or "")]
+    if not _TM_LINK_RE.search(url):
+        src = e.get("_source_venue") or e.get("source") or "source"
+        rest.insert(0, {"venue": _source_display_label(src, url), "source": src, "url": url, "price": e.get("price"),
+                        "name": e.get("name"), "event_venue": e.get("venue")})
+    e["url"] = own["url"] if own else CARNEGIE_CALENDAR_URL
+    e["_alt_sources"] = rest
+    if own and not e.get("price") and own.get("price"):
+        e["price"] = own["price"]
+    return True
 
 
 _ACT_FILLER = {"trio", "quartet", "quintet", "sextet", "septet", "octet", "duo", "band", "jazz", "live", "music",
@@ -2183,7 +2216,8 @@ def _merge_duplicates(events, word_freq=None):
     generic_sources = {
         "ticketmaster", "seatgeek", "donyc citywide", "the skint nyc",
         "ticketmaster nyc", "seatgeek nyc", "dice.fm nyc", "resident advisor nyc",
-        "nyc parks department", "meetup nyc", "nyc broadway lotteries", "luckyseat nyc broadway lotteries"
+        "nyc parks department", "meetup nyc", "nyc broadway lotteries", "luckyseat nyc broadway lotteries",
+        "jambase nyc",
     }
 
     def _is_generic_feed(ev):
@@ -2202,6 +2236,8 @@ def _merge_duplicates(events, word_freq=None):
     def _source_score(ev):
         spec = 0 if _is_generic_feed(ev) else 20
         prio = _url_priority(ev.get("url"), ev.get("_source_venue") or ev.get("source"))
+        if (ev.get("_source_venue") or ev.get("source") or "").strip().lower().startswith("jambase"):
+            return prio - 20  # a third-party directory: only shows nobody else lists take its title/link/time
         return spec + prio
 
     def _is_different_show(e1, e2):
@@ -2736,6 +2772,7 @@ def _merge_duplicates(events, word_freq=None):
     out = _fold_guide_copies(out)
     out = _drop_contradicted_directory_cards(out)
     for ev in out:
+        _carnegie_direct_link(ev)
         _prefer_primary_link(ev)
         ev.pop("_price_rank", None)
         ev.pop("_genre_rank", None)
