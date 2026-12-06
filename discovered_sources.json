@@ -169,6 +169,171 @@
       "scraper": "ical",
       "default_category": "dance",
       "added": "2026-12-06"
+    },
+    {
+      "name": "The Rabbit Hole Astoria (own calendar)",
+      "venue": "The Rabbit Hole Astoria",
+      "url": "https://www.therabbithole.nyc/events",
+      "scraper": "wix",
+      "venue_name": "The Rabbit Hole Astoria",
+      "default_category": "nightlife",
+      "added": "2026-12-06"
+    },
+    {
+      "name": "Chateau le Woof (own calendar)",
+      "venue": "Chateau le Woof",
+      "url": "https://www.chateaulewoof.com/pages/events",
+      "scraper": "html_cards",
+      "kwargs": {
+        "venue": "Chateau le Woof",
+        "address": "31-01 Vernon Blvd, Astoria, NY 11106"
+      },
+      "default_category": "community",
+      "added": "2026-12-06"
+    },
+    {
+      "name": "Centro Español de Queens (own calendar)",
+      "venue": "Centro Español de Queens",
+      "url": "https://centroespanoldequeens.org/en/events",
+      "scraper": "squarespace",
+      "kwargs": {
+        "venue": "Centro Español de Queens",
+        "address": "41-01 Broadway, Astoria, NY 11103"
+      },
+      "default_category": "community",
+      "added": "2026-12-06"
+    },
+    {
+      "name": "Brooklyn Community Pride Center (own calendar)",
+      "venue": "Brooklyn Community Pride Center",
+      "url": "https://www.lgbtbrooklyn.org/",
+      "scraper": "wix",
+      "venue_name": "Brooklyn Community Pride Center",
+      "default_category": "community",
+      "added": "2026-12-06"
+    },
+    {
+      "name": "JACK (own calendar)",
+      "venue": "JACK",
+      "url": "https://www.jackny.org/fall-2026-season",
+      "scraper": "html_cards",
+      "kwargs": {
+        "venue": "JACK",
+        "address": "505 1/2 Waverly Ave, Brooklyn, NY 11238"
+      },
+      "default_category": "theater",
+      "added": "2026-12-06"
+    },
+    {
+      "name": "Avant Garden (own calendar)",
+      "venue": "Avant Garden",
+      "url": "https://www.avantgardennyc.com/upcoming-events",
+      "scraper": "squarespace",
+      "kwargs": {
+        "venue": "Avant Garden",
+        "address": "95 Avenue A, New York, NY 10009"
+      },
+      "default_category": "food",
+      "added": "2026-12-06"
+    },
+    {
+      "name": "Boris & Horton (own calendar)",
+      "venue": "Boris & Horton",
+      "url": "https://calendar.google.com/calendar/ical/dogs%40borisandhorton.com/public/basic.ics",
+      "scraper": "ical",
+      "venue_name": "Boris & Horton",
+      "drop_re": "(?i)\\b(?:closed|private)\\b",
+      "default_category": "community",
+      "added": "2026-12-06"
+    },
+    {
+      "name": "Holographic Studios (own calendar)",
+      "venue": "Holographic Studios",
+      "url": "https://www.holostudios.nyc/events",
+      "scraper": "wix",
+      "venue_name": "Holographic Studios",
+      "default_category": "art",
+      "added": "2026-12-06"
+    },
+    {
+      "name": "Howl! Happening (own calendar)",
+      "venue": "Howl! Happening",
+      "url": "https://www.howlarts.org/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "default_category": "art",
+      "added": "2026-12-06"
+    },
+    {
+      "name": "The Ukrainian Museum (own calendar)",
+      "venue": "The Ukrainian Museum",
+      "url": "https://www.theukrainianmuseum.org/events/",
+      "scraper": "html_cards",
+      "kwargs": {
+        "venue": "The Ukrainian Museum",
+        "address": "222 E 6th St, New York, NY 10003"
+      },
+      "default_category": "art",
+      "added": "2026-12-06"
+    },
+    {
+      "name": "Soapbox Gallery (own calendar)",
+      "venue": "Soapbox Gallery",
+      "url": "https://www.soapboxgallery.org/calendar",
+      "scraper": "html_cards",
+      "kwargs": {
+        "venue": "Soapbox Gallery",
+        "address": "636 Dean St, Brooklyn, NY 11238"
+      },
+      "default_category": "music",
+      "added": "2026-12-06"
+    },
+    {
+      "name": "Brooklyn Music School (own calendar)",
+      "venue": "Brooklyn Music School",
+      "url": "https://www.brooklynmusicschool.org/calendar-and-events",
+      "scraper": "squarespace",
+      "kwargs": {
+        "venue": "Brooklyn Music School",
+        "address": "126 St Felix St, Brooklyn, NY 11217"
+      },
+      "default_category": "music",
+      "added": "2026-12-06"
+    },
+    {
+      "name": "Theater for the New City (OvationTix)",
+      "venue": "Theater for the New City",
+      "url": "https://web.ovationtix.com/trs/cal/35441",
+      "scraper": "ovationtix",
+      "kwargs": {
+        "venue": "Theater for the New City",
+        "address": "155 1st Ave, New York, NY 10003"
+      },
+      "default_category": "theater",
+      "added": "2026-12-06"
+    },
+    {
+      "name": "Performance Space New York (OvationTix)",
+      "venue": "Performance Space New York",
+      "url": "https://web.ovationtix.com/trs/cal/203",
+      "scraper": "ovationtix",
+      "kwargs": {
+        "venue": "Performance Space New York",
+        "address": "150 1st Ave, New York, NY 10009"
+      },
+      "default_category": "theater",
+      "added": "2026-12-06"
+    },
+    {
+      "name": "The Wild Project (OvationTix)",
+      "venue": "The Wild Project",
+      "url": "https://web.ovationtix.com/trs/cal/621",
+      "scraper": "ovationtix",
+      "kwargs": {
+        "venue": "The Wild Project",
+        "address": "195 E 3rd St, New York, NY 10009"
+      },
+      "default_category": "theater",
+      "added": "2026-12-06"
     }
   ],
   "pending": [
