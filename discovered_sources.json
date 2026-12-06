@@ -141,6 +141,34 @@
       "default_category": "music",
       "added": "2026-12-06",
       "drop_re": "(?i)\\b(?:b-?day|birthday|private|closed|staff|book ?club)\\b|^\\s*$"
+    },
+    {
+      "name": "Juna (own calendar)",
+      "venue": "Juna",
+      "url": "https://junabk.org/calendar",
+      "scraper": "squarespace",
+      "kwargs": {
+        "venue": "Juna",
+        "address": "79 Kingston Ave, Brooklyn, NY 11213"
+      },
+      "default_category": "music",
+      "added": "2026-12-06"
+    },
+    {
+      "name": "Street Lab (own calendar)",
+      "venue": "Street Lab",
+      "url": "https://www.streetlab.org/wp-json/tribe/events/v1/events?per_page=50",
+      "scraper": "tribe",
+      "default_category": "community",
+      "added": "2026-12-06"
+    },
+    {
+      "name": "Brooklyn Swings (own calendar)",
+      "venue": "Brooklyn Swings",
+      "url": "https://calendar.google.com/calendar/ical/j7kamrulatc9c7jalotgiccfvc%40group.calendar.google.com/public/basic.ics",
+      "scraper": "ical",
+      "default_category": "dance",
+      "added": "2026-12-06"
     }
   ],
   "pending": [
