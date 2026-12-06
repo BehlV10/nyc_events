@@ -10419,6 +10419,27 @@ _MONTHS_RE = r"(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|June?|July?
 _CARD_DATE_RE = re.compile(_MONTHS_RE + r"\.?\s+(\d{1,2})(?:st|nd|rd|th)?\b(?:,?\s+(20\d\d))?", re.I)
 _CARD_NUMDATE_RE = re.compile(r"\b(1[0-2]|0?[1-9])/([0-3]?\d)(?:/(20\d\d|\d\d))?\b")
 _CARD_TIME_RE = re.compile(r"\b(1[0-2]|0?[1-9])(?::([0-5]\d))?\s*([ap])\.?\s?m\.?\b", re.I)
+# "5:30–8:30 p.m.": a range whose start has no a.m./p.m. of its own
+_CARD_RANGE_RE = re.compile(r"\b(1[0-2]|0?[1-9])(?::([0-5]\d))?\s*(?:[–—-]|to)\s*(1[0-2]|0?[1-9])(?::([0-5]\d))?\s*([ap])\.?\s?m\.?\b", re.I)
+
+
+def _card_time(text):
+    """(hour, minute) of the first clock time in a card, or None. In a range like '5:30–8:30 p.m.' the start
+    takes the end's a.m./p.m. (5:30 p.m., not the 8:30 end), or the other one when the start is the larger
+    number ('11–1 p.m.' starts at 11 a.m.)."""
+    tm = _CARD_TIME_RE.search(text)
+    rg = _CARD_RANGE_RE.search(text)
+    if rg and re.search(_MONTHS_RE + r"\.?\s*$|/\s*$", text[:rg.start()], re.I):
+        rg = None   # 'Dec 3 - 7 pm' is a date, then a time
+    if rg and (not tm or rg.start() <= tm.start()):
+        sh, eh = int(rg.group(1)) % 12, int(rg.group(3)) % 12
+        pm = rg.group(5).lower() == "p"
+        if sh > eh:
+            pm = not pm
+        return sh + (12 if pm else 0), int(rg.group(2) or 0)
+    if tm:
+        return int(tm.group(1)) % 12 + (12 if tm.group(3).lower() == "p" else 0), int(tm.group(2) or 0)
+    return None
 _CARD_DEAD_TITLES = re.compile(r"cancel+ed|postponed|\bclosed\b|closure|deadline|sold out\b.*waitlist", re.I)
 _CARD_SKIP_TITLES = re.compile(r"^\W*(this class has \d+ more|team building|private events?|gift cards?|select seats|show page|now playing|on-sale|best availability|applications? open|today$|ics$|google calendar|contact\b|join our|subscribe|home\b|current\b|featured events|events at|buy|get|book|more|learn|read|view|see|details|tickets?|register|rsvp|info|share|add to|sign up|reserve|calendar|next|previous|load more|\W*$)", re.I)
 
@@ -10528,10 +10549,10 @@ def scrape_html_cards(url, ua, link_re=None, max_up=5, require_time=False, venue
                 or re.fullmatch(r"(\d{1,2}\+|all ages|pg(-13)?|r|nc-17|g|nr)", title, re.I)):
             continue
         seen_blocks.add(id(block))
-        tm = _CARD_TIME_RE.search(text)
+        tm = _card_time(text)
         if require_time and not tm:
             continue
-        hh, mm = (int(tm.group(1)) % 12 + (12 if tm.group(3).lower() == "p" else 0), int(tm.group(2) or 0)) if tm else (12, 0)
+        hh, mm = tm or (12, 0)
         local = datetime(d.year, d.month, d.day, hh, mm, tzinfo=EASTERN)
         e = {"name": title[:200], "date": local.astimezone(timezone.utc).isoformat(), "url": href, "venue": venue, "price": None}
         if not tm:
