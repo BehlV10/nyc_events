@@ -44,6 +44,15 @@ def _clean(text, limit):
     return re.sub(r"\s+", " ", str(text or "")).strip()[:limit] or None
 
 
+def _areas(e, geo):
+    """The neighbourhood pages the event is listed on (neighborhood_pages.areas_of), as names."""
+    try:
+        import neighborhood_pages
+        return neighborhood_pages.area_names(e) or None   # its own pin check: area-only venues don't count
+    except Exception:
+        return None
+
+
 def event_record(e, city, area_fn=None, geo_fn=None):
     """The public listing for one event, or None when it has no title/start/link."""
     start = _start(e)
@@ -74,6 +83,7 @@ def event_record(e, city, area_fn=None, geo_fn=None):
         "address": _clean(e.get("address") or (geo or {}).get("address"), 160),
         "area": area if area and area not in ("other", "citywide") else None,
         "neighborhood": _clean((geo or {}).get("neighborhood") or e.get("neighborhood"), 60),
+        "neighborhoods": _areas(e, geo),
         "lat": round(float(geo["lat"]), 5) if geo and geo.get("lat") is not None else None,
         "lng": round(float(geo["lng"]), 5) if geo and geo.get("lng") is not None else None,
         "price": _clean(e.get("price"), 40),

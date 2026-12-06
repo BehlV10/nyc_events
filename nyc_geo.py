@@ -6,6 +6,7 @@ City, Yonkers, Nassau) resolves to None. A lat/lng rectangle can't tell those ap
 """
 
 import json
+import math
 import os
 import re
 import time
@@ -78,6 +79,57 @@ def _neighborhoods():
             ys = [p[1] for p in poly[0]]
             out.append((name, (min(xs), min(ys), max(xs), max(ys)), poly))
     return out
+
+
+@lru_cache(maxsize=1)
+def neighborhood_boroughs():
+    """{neighbourhood name: borough slug} for every area in nyc_neighborhoods.json."""
+    try:
+        with open(_HOODS_PATH, "r", encoding="utf-8") as f:
+            return {name: entry["borough"] for name, entry in json.load(f)["neighborhoods"].items()}
+    except (OSError, ValueError, KeyError):
+        return {}
+
+
+BORDER_M = 150   # a place this close to another neighbourhood's edge is listed in both
+
+
+def _dist_to_ring_m(x, y, ring):
+    """Metres from (lng x, lat y) to the nearest edge of a ring (flat-earth; fine at city scale)."""
+    kx = 111320 * math.cos(math.radians(y))
+    ky = 110540
+    best = float("inf")
+    for (x1, y1), (x2, y2) in zip(ring, ring[1:]):
+        ax, ay = (x1 - x) * kx, (y1 - y) * ky
+        bx, by = (x2 - x) * kx, (y2 - y) * ky
+        dx, dy = bx - ax, by - ay
+        seg = dx * dx + dy * dy
+        t = 0.0 if not seg else max(0.0, min(1.0, -(ax * dx + ay * dy) / seg))
+        px, py = ax + t * dx, ay + t * dy
+        best = min(best, px * px + py * py)
+    return best ** 0.5
+
+
+@lru_cache(maxsize=50000)
+def areas_at(lat, lng, border_m=BORDER_M):
+    """Every neighbourhood a place belongs to: the one it is in first, then any other whose boundary is
+    within border_m (a bar on Washington Ave is in both Prospect Heights and Crown Heights). [] outside NYC."""
+    try:
+        y, x = round(float(lat), 5), round(float(lng), 5)
+    except (TypeError, ValueError):
+        return []
+    home = neighborhood_at(y, x)
+    if not home:
+        return []
+    pad_y = border_m / 110540
+    pad_x = border_m / (111320 * math.cos(math.radians(y)))
+    near = []
+    for name, (x0, y0, x1, y1), poly in _neighborhoods():
+        if name == home or name in near or not (x0 - pad_x <= x <= x1 + pad_x and y0 - pad_y <= y <= y1 + pad_y):
+            continue
+        if any(_dist_to_ring_m(x, y, ring) <= border_m for ring in poly[:1]):
+            near.append(name)
+    return [home] + sorted(near)
 
 
 @lru_cache(maxsize=50000)
