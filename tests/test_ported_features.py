@@ -1371,3 +1371,52 @@ class TestCardRangeStartTime(unittest.TestCase):
         }
         for text, want in cases.items():
             self.assertEqual(scrapers._card_time(text), want, text)
+
+
+class TestNycTriviaList(unittest.TestCase):
+    VENUE = {"_id": "c2288477-bc4f-4eb0-a45d-494941124ba0", "coordinates": {"_type": "geopoint", "lat": 40.6739, "lng": -73.9571},
+             "day": {"name": "Tuesday"}, "dayNote": None,
+             "location": {"city": "Brookyln", "state": "NY", "street": "724 Franklin Ave", "zipcode": "11238"},
+             "mixtape": None, "name": "The Crown Inn", "neighborhood": {"name": "Crown Heights"},
+             "slug": {"_type": "slug", "current": "the-crown-inn"}, "time": "7:30pm"}
+
+    def _page(self, venues):
+        flight = "8:[" + ",".join(json.dumps(v, separators=(",", ":")) for v in venues) + "]"
+        return "<html><script>self.__next_f.push(" + json.dumps([1, flight]) + ")</script></html>"
+
+    def test_weekly_quiz_nights(self):
+        monthly = dict(self.VENUE, _id="00000000-0000-0000-0000-000000000001", name="Monthly Bar", dayNote="Monthly",
+                       slug={"current": "monthly-bar"})
+        with patch("scrapers._SESSION.get", return_value=_resp(text=self._page([self.VENUE, monthly]))), \
+                patch("scrapers.open", side_effect=OSError, create=True):
+            evs = scrapers.scrape_nyc_trivia_list("x", "UA", weeks=2)
+        self.assertEqual({e["venue"] for e in evs}, {"The Crown Inn"})
+        self.assertEqual(len(evs), 2)
+        e = evs[0]
+        local = datetime.fromisoformat(e["date"]).astimezone(scrapers.EASTERN)
+        self.assertEqual((local.weekday(), local.hour, local.minute), (1, 19, 30))
+        self.assertEqual(e["name"], "Trivia Night at The Crown Inn")
+        self.assertEqual(e["address"], "724 Franklin Ave, Brooklyn, NY 11238")
+        self.assertEqual(e["neighborhood"], "Crown Heights")
+        self.assertEqual(e["url"], "https://www.nyctrivialist.com/venue/the-crown-inn")
+
+    def test_dates_notes_and_holidays(self):
+        from datetime import date as _d
+        tue = 1
+        self.assertEqual(scrapers._trivia_dates(tue, None, _d(2026, 12, 14), 3), [_d(2026, 12, 15), _d(2026, 12, 22), _d(2026, 12, 29)])
+        self.assertEqual(scrapers._trivia_dates(tue, "Last Tuesday of the month", _d(2026, 12, 14), 3), [_d(2026, 12, 29)])
+        self.assertEqual(scrapers._trivia_dates(tue, "Every other Tuesday", _d(2026, 12, 14), 3), [])
+        self.assertEqual(scrapers._trivia_dates(3, None, _d(2026, 12, 21), 2), [])   # Thu Dec 24 and 31
+        self.assertEqual(scrapers._trivia_dates(4, None, _d(2026, 12, 21), 3), [_d(2027, 1, 8)])   # Fri Dec 25, Jan 1 skipped
+
+    def test_refresh_picks_host_page_then_bar_site(self):
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "scripts"))
+        import refresh_trivia_links as r
+        page = ('<a href="https://www.instagram.com/crowninnbk/">instagram.com/crowninnbk/</a>'
+                '<a href="https://www.geekswhodrink.com/venues/2438424351/">Host Page</a>'
+                '<a href="https://www.geekswhodrink.com/">website</a>')
+        self.assertEqual(r.best_link(page), "https://www.geekswhodrink.com/venues/2438424351/")
+        page2 = ('<a href="https://www.instagram.com/x/">instagram.com/x/</a>'
+                 '<a href="https://www.thebarlowbk.com/">thebarlowbk.com</a><a href="https://brainytrivia.com/">website</a>')
+        self.assertEqual(r.best_link(page2), "https://www.thebarlowbk.com/")
+        self.assertIsNone(r.best_link('<a href="https://www.instagram.com/x/">instagram.com/x/</a>'))

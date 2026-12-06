@@ -6087,6 +6087,93 @@ _WEEKDAYS = {
 }
 
 
+TRIVIA_LINKS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "trivia_links.json")
+_TRIVIA_HOLIDAYS = {(12, 24), (12, 25), (12, 31), (1, 1)}   # bars often skip the quiz; the list wouldn't say
+_TRIVIA_CITY_FIX = {"brookyln": "Brooklyn", "queents": "Queens", "astoria": "Astoria", "bronx": "Bronx",
+                    "the bronx": "Bronx"}
+
+
+def nyc_trivia_list_venues(ua):
+    """Every venue on NYC Trivia List (nyctrivialist.com): name, day, time, dayNote, location, neighborhood,
+    coordinates, slug. The list page carries the whole citywide list in its Next.js data, so one request."""
+    try:
+        resp = _SESSION.get("https://www.nyctrivialist.com/venues/brooklyn", headers={"User-Agent": ua}, timeout=20)
+        resp.raise_for_status()
+    except Exception:
+        return []
+    chunks = []
+    for m in re.finditer(r"self\.__next_f\.push\((\[.*?\])\)</script>", resp.text, re.S):
+        try:
+            a = json.loads(m.group(1))
+        except ValueError:
+            continue
+        if len(a) > 1 and isinstance(a[1], str):
+            chunks.append(a[1])
+    data, dec, out, seen = "".join(chunks), json.JSONDecoder(), [], set()
+    for m in re.finditer(r'\{"_id":"[0-9a-f-]{36}","coordinates"', data):
+        try:
+            v, _ = dec.raw_decode(data, m.start())
+        except ValueError:
+            continue
+        if v.get("_id") not in seen and (v.get("slug") or {}).get("current"):
+            seen.add(v["_id"])
+            out.append(v)
+    return out
+
+
+def _trivia_dates(weekday, note, today, weeks):
+    """Dates of a venue's quiz in the next `weeks` weeks. Weekly unless the note says otherwise: 'last Tuesday
+    of the month' keeps the last one; monthly, every-other-week and 'check website' nights are skipped, since
+    the list doesn't say which week."""
+    note = (note or "").lower()
+    if re.search(r"monthly|every other|biweekly|check (?:the )?website|cancel|paused|hiatus", note) \
+            and not re.search(r"\blast\b", note):
+        return []
+    first = today + timedelta(days=(weekday - today.weekday()) % 7)
+    days = [first + timedelta(weeks=i) for i in range(weeks)]
+    if re.search(r"\blast\b", note):
+        days = [d for d in days if (d + timedelta(days=7)).month != d.month]
+    return [d for d in days if (d.month, d.day) not in _TRIVIA_HOLIDAYS]
+
+
+def scrape_nyc_trivia_list(_url, ua, weeks=3):
+    """Weekly pub quizzes from NYC Trivia List, ~300 bars citywide (Geeks Who Drink, Brainy Trivia...). The link
+    is the quiz host's page for that bar or the bar's website from trivia_links.json (scripts/
+    refresh_trivia_links.py), else NYC Trivia List's venue page."""
+    try:
+        with open(TRIVIA_LINKS_FILE, encoding="utf-8") as f:
+            links = json.load(f)
+    except (OSError, ValueError):
+        links = {}
+    today = datetime.now(EASTERN).date()
+    events = []
+    for v in nyc_trivia_list_venues(ua):
+        weekday = _WEEKDAYS.get(((v.get("day") or {}).get("name") or "").lower())
+        tm = re.match(r"\s*(\d{1,2})(?::(\d{2}))?\s*([ap])m", v.get("time") or "", re.I)
+        name = " ".join((v.get("name") or "").split())
+        if weekday is None or not tm or not name:
+            continue
+        hour = int(tm.group(1)) % 12 + (12 if tm.group(3).lower() == "p" else 0)
+        loc = v.get("location") or {}
+        city = loc.get("city") or ""
+        city = _TRIVIA_CITY_FIX.get(city.lower(), city)
+        address = ", ".join(x for x in (loc.get("street"), city, " ".join(x for x in ("NY", loc.get("zipcode")) if x)) if x)
+        coords = v.get("coordinates") or {}
+        slug = v["slug"]["current"]
+        for d in _trivia_dates(weekday, v.get("dayNote"), today, weeks):
+            dt = datetime(d.year, d.month, d.day, hour, int(tm.group(2) or 0), tzinfo=EASTERN)
+            e = {"name": f"Trivia Night at {name}", "date": dt.astimezone(timezone.utc).isoformat(),
+                 "url": links.get(slug) or f"https://www.nyctrivialist.com/venue/{slug}",
+                 "venue": name, "address": address, "price": None, "category": "gaming"}
+            if coords.get("lat") and coords.get("lng"):
+                e["lat"], e["lng"] = coords["lat"], coords["lng"]
+            hood = (v.get("neighborhood") or {}).get("name")
+            if hood:
+                e["neighborhood"] = hood
+            events.append(e)
+    return events
+
+
 def scrape_nyc_trivia_league(_url, ua):
     """NYC Trivia League — 70+ neighborhood pubs & breweries across 5 boroughs."""
     events = []
@@ -14693,6 +14780,7 @@ _ALL_VENUES = [
     {"name": "Pete's Candy Store", "url": "https://www.petescandystore.com/calendar/", "ua": UA_CHROME, "scraper": scrape_petes_candy_store, "default_category": "music"},
     {"name": "Skinny Dennis", "url": "https://skinnydennisbrooklyn.com/calendar?format=json", "ua": UA_CHROME, "scraper": scrape_squarespace_calendar, "default_category": "music"},
     {"name": "NYC Trivia League", "url": "https://nyctrivialeague.com/jm-ajax/get_listings/", "ua": UA_CHROME, "scraper": scrape_nyc_trivia_league, "default_category": "gaming"},
+    {"name": "NYC Trivia List", "url": "https://www.nyctrivialist.com/venues/brooklyn", "ua": UA_CHROME, "scraper": scrape_nyc_trivia_list, "default_category": "gaming"},
 
     # Indie Cinemas, Micro-Theaters & Film Programs
     {"name": "Film Forum", "url": "https://filmforum.org/films/now_playing", "ua": UA_CHROME, "scraper": scrape_film_forum, "default_category": "film"},
