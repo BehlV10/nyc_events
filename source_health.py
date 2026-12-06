@@ -83,7 +83,11 @@ def source_status(venues, refused=None, now=None, days=WINDOW_DAYS):
         near = sum(1 for t in times if t <= soon) + ongoing
         host = urlparse(v.get("url") or "").netloc.lower()
         refusal = next((r for h, r in refused.items() if host == h or host.endswith("." + h) or h.endswith("." + host)), None)
-        if v.get("error"):
+        if str(v.get("error") or "").startswith("skipped:"):
+            # Not tried: its site failed several times in a row earlier this run (often the network,
+            # not the source), so the scraper served this source's last good events instead.
+            status = "skipped"
+        elif v.get("error"):
             status = "error"
         elif refusal:
             status = "refused"
@@ -98,7 +102,7 @@ def source_status(venues, refused=None, now=None, days=WINDOW_DAYS):
             "error": (v.get("error") or refusal or "")[:200] or None,
             "from_cache": bool(v.get("cached")), "kept_last_good": bool(v.get("fallback")),
         })
-    order = {"error": 0, "refused": 1, "empty": 2, "ok": 3}
+    order = {"error": 0, "refused": 1, "skipped": 2, "empty": 3, "ok": 4}
     rows.sort(key=lambda r: (order[r["status"]], (r["source"] or "").lower()))
     return rows
 
@@ -125,7 +129,7 @@ def track_history(rows, path=HISTORY_PATH):
     fresh = []
     for r in rows:
         name = r.get("source")
-        if not name or r["status"] in ("error", "refused") or r.get("from_cache") or r.get("kept_last_good"):
+        if not name or r["status"] in ("error", "refused", "skipped") or r.get("from_cache") or r.get("kept_last_good"):
             continue  # those crawls say nothing about the source's real size
         h = history.setdefault(name, {"counts": [], "flagged": False})
         past = sorted(h["counts"])
@@ -153,8 +157,9 @@ def _markdown(rows):
     count = lambda s: sum(1 for r in rows if r["status"] == s)
     out = ["## Source health", "",
            f"{len(rows)} sources: **{count('ok')} OK**, {count('error')} errored, {count('refused')} refused us, "
-           f"{count('empty')} with nothing in the next {WINDOW_DAYS} days.", ""]
-    problems = [r for r in rows if r["status"] != "ok"]
+           f"{count('empty')} with nothing in the next {WINDOW_DAYS} days, "
+           f"{count('skipped')} skipped after their site kept failing (last good events kept).", ""]
+    problems = [r for r in rows if r["status"] not in ("ok", "skipped")]
     if problems:
         out += ["| Source | Status | Events | Next event | Note |", "|---|---|---|---|---|"]
         for r in problems:

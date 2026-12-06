@@ -80,6 +80,20 @@ def is_failure(row):
     return status == "refused" and not row.get("events")
 
 
+def skipped_note(rows):
+    """'1,019 sources skipped ... (meetup.com 640, eventbrite.com 379)', or "" when none were."""
+    skipped = [r for r in rows if r.get("status") == "skipped"]
+    if not skipped:
+        return ""
+    by_host = {}
+    for r in skipped:
+        host = platform_of(r.get("url")) or "unknown"
+        by_host[host] = by_host.get(host, 0) + 1
+    hosts = ", ".join(f"{h} {n:,}" for h, n in sorted(by_host.items(), key=lambda kv: -kv[1]))
+    return (f"{len(skipped):,} sources skipped after their site failed several times in a row this run "
+            f"(their last good events were kept): {hosts}.")
+
+
 def _text(value, limit=1900):
     return [{"type": "text", "text": {"content": str(value)[:limit]}}] if value else []
 
@@ -138,10 +152,10 @@ def run(status_path, site, where, deployed, token, runs_db, failures_db, dry_run
     now = now or datetime.now(timezone.utc)
     ran_at = report.get("generated_at") or now.isoformat()
     today = ran_at[:10]
-    counts = {k: sum(1 for r in rows if r.get("status") == k) for k in ("ok", "empty", "refused", "error")}
+    counts = {k: sum(1 for r in rows if r.get("status") == k) for k in ("ok", "empty", "refused", "error", "skipped")}
     failing = {r["source"]: r for r in rows if r.get("source") and is_failure(r)}
     summary = (f"{site}: {len(rows)} sources, {counts['ok']} ok, {counts['empty']} empty, "
-               f"{counts['refused']} refused, {counts['error']} errors; {len(failing)} failing")
+               f"{counts['refused']} refused, {counts['error']} errors, {counts['skipped']} skipped; {len(failing)} failing")
     print(summary)
     if dry_run:
         for name, r in sorted(failing.items()):
@@ -150,10 +164,16 @@ def run(status_path, site, where, deployed, token, runs_db, failures_db, dry_run
 
     n = Notion(token, session=session)
     stamp = datetime.fromisoformat(ran_at.replace("Z", "+00:00")).strftime("%Y-%m-%d %H:%M UTC")
+    run_title = f"{site.split()[0]} — {stamp}"
+    # A deploy-only run (no fresh scrape) still finds the last scrape's status file: log each scrape once.
+    if n.query_all(runs_db, {"and": [{"property": "Site", "select": {"equals": site}},
+                                     {"property": "Run", "title": {"equals": run_title}}]}):
+        print(f"Notion: {run_title} is already logged; nothing to add")
+        return {"failing": len(failing), "created": 0, "updated": 0, "recovered": 0, "already_logged": True}
     run_page = n.call("POST", "/pages", {
         "parent": {"database_id": runs_db},
         "properties": {
-            "Run": {"title": _text(f"{site.split()[0]} — {stamp}")},
+            "Run": {"title": _text(run_title)},
             "Site": {"select": {"name": site}},
             "Ran at": {"date": {"start": ran_at}},
             "Sources": {"number": len(rows)},
@@ -165,6 +185,7 @@ def run(status_path, site, where, deployed, token, runs_db, failures_db, dry_run
             "Deployed": {"checkbox": bool(deployed)},
             "Where": {"select": {"name": where}},
             "Reviewed": {"checkbox": False},
+            "Notes": {"rich_text": _text(skipped_note(rows))},
         },
     })
     run_id = run_page["id"]

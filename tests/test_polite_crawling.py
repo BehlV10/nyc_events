@@ -294,5 +294,21 @@ class SourceHealthTests(unittest.TestCase):
                 self.assertIsNone({r["source"]: r.get("shrunk_from") for r in rows}["Town Hall"])
 
 
+
+class SkippedSourcesHealth(unittest.TestCase):
+    """A source skipped because its site kept failing this run is "skipped", not an error."""
+
+    def test_breaker_skip_is_its_own_status(self):
+        import source_health
+        rows = source_health.source_status([
+            {"venue": "Meetup group: x", "url": "https://www.meetup.com/x/events/", "events": [],
+             "error": "skipped: meetup.com failed 6+ times in a row this run (serving stale cache)"},
+            {"venue": "Broken", "url": "https://b.test/", "events": [], "error": "HTTP 500"},
+        ])
+        self.assertEqual({r["source"]: r["status"] for r in rows}, {"Meetup group: x": "skipped", "Broken": "error"})
+        self.assertNotIn("Meetup group: x", source_health._markdown(rows))
+        self.assertIn("1 skipped after their site kept failing", source_health._markdown(rows))
+
+
 if __name__ == "__main__":
     unittest.main()
