@@ -1314,3 +1314,45 @@ class TestVenueScraperFixes(unittest.TestCase):
         self.assertEqual(sorted(e["name"] for e in events), ["Show 1", "Show 2", "Show 3"])
         self.assertEqual(urls[1], "https://club.example.com/page/2/")
         self.assertEqual(len(urls), 4)  # stops at the first page with nothing new
+
+
+class TestOvationtixCalendar(unittest.TestCase):
+    MONTH = """<select onChange="location.href='/trs/cal/621/'+this.value">
+<OPTION VALUE='1796101200000' SELECTED >December 2099</OPTION></select>
+<td valign='top' class='datePast' ><span class='numberPast'>05</span> <br></td>
+<td valign='top' class='date' ><span class='number'>07</span><br/><br/>
+ <div class="calendarProd"><div class="prodName">
+  <div class="superSubTitle superTitle">wild project presents</div>
+  Wild Works: Puppetry On The Edge</div>
+ <div style="width:100%;"><div class="perf">
+  <a href="https://ci.ovationtix.com/621/production/1271460?performanceId=11887546">7:00pm&nbsp;&raquo;</a>
+ </div></div></div>
+ <div class="calendarProd"><div class="prodName">Sold Out Thing</div>
+ <div style="width:100%;"><div class="perf"><img alt="none left"/> 9:30pm</div></div></div></td>"""
+    SERIES = """<td class="prod dates">Sun, Dec 6 - Sun, Dec 20</td>
+<td class="super"><div class="calendarProd1"><a href='https://ci.ovationtix.com/35441/production/1295441'></a></div></td>"""
+
+    def test_month_grid(self):
+        now = datetime(2099, 12, 1, tzinfo=scrapers.EASTERN)
+        evs = scrapers._ovationtix_month(self.MONTH, "https://web.ovationtix.com/trs/cal/621", "Wild Project", "195 E 3rd St", now)
+        self.assertEqual([(e["name"], e["date"][:16]) for e in evs],
+                         [("Wild Works: Puppetry On The Edge", "2099-12-07T19:00"), ("Sold Out Thing", "2099-12-07T21:30")])
+        self.assertIn("performanceId=11887546", evs[0]["url"])
+        self.assertNotIn("sold_out", evs[0])
+        self.assertTrue(evs[1]["sold_out"])
+        self.assertEqual(evs[0]["address"], "195 E 3rd St")
+
+    def test_series_list_reads_performances(self):
+        soon = (datetime.now(scrapers.EASTERN) + timedelta(days=3)).strftime("%Y-%m-%d") + " 20:00"
+        payload = {"productionName": "SantaCon: The Play", "performances": [
+            {"id": 1, "startDate": soon, "allDay": False, "ticketsAvailable": True},
+            {"id": 2, "startDate": "2001-01-01 20:00", "allDay": False, "ticketsAvailable": True}]}
+
+        def fake_get(url, **kw):
+            return _resp(text=self.SERIES) if "/trs/cal/" in url else _resp(payload=payload)
+        with patch("scrapers._SESSION.get", side_effect=fake_get) as get:
+            evs = scrapers.scrape_ovationtix_calendar("https://web.ovationtix.com/trs/cal/35441", "UA", venue="TNC")
+        self.assertEqual([e["name"] for e in evs], ["SantaCon: The Play"])
+        self.assertEqual(evs[0]["url"], "https://ci.ovationtix.com/35441/production/1295441?performanceId=1")
+        api_call = [c for c in get.call_args_list if "Production(1295441)" in c.args[0]][0]
+        self.assertEqual(api_call.kwargs["headers"]["clientId"], "35441")

@@ -6848,6 +6848,8 @@ LUMA_CALENDAR_SEEDS = {
     "cal-DJ6HihLbtzG3aak": "Pensar",
     "cal-sU459DUvrKRvaSz": "Another World (629 Nostrand Ave, Crown Heights)",
     "cal-E52X2gCs1vqOHxD": "The Salon (Salon on Kingston, Crown Heights)",
+    "cal-Q8l315UsVMWb6h6": "Reading Rhythms NYC (Kollectiv, Astoria)",
+    "cal-XcMpy1tLcMbeoah": "letters for later (The Rabbit Books and Bar)",
 }
 LUMA_CALENDARS_CACHE_PATH = os.path.join(CACHE_DIR, "luma_calendars.json")
 LUMA_LOCAL_CATEGORIES = {
@@ -15196,6 +15198,115 @@ def scrape_ticketweb_venue(url, ua, pages=6):
     return scrape_jsonld_paged(url, ua, pages=pages)
 
 
+def _ovationtix_month(text, base, venue, address, now):
+    """One month grid of an OvationTix calendar page (web.ovationtix.com/trs/cal/<client>)."""
+    m = re.search(r"<OPTION[^>]*SELECTED[^>]*>\s*([A-Za-z]+) (\d{4})", text, re.I)
+    if not m:
+        return []
+    try:
+        month = datetime.strptime(f"{m.group(1)} {m.group(2)}", "%B %Y")
+    except ValueError:
+        return []
+    events = []
+    cells = re.split(r"<td[^>]*class='date[^']*'[^>]*>", text)[1:]
+    for cell in cells:
+        day = re.match(r"\s*<span class='number(?:Today)?'>(\d{1,2})</span>", cell)
+        if not day:
+            continue  # past days use numberPast
+        for prod in cell.split('<div class="calendarProd">')[1:]:
+            pm = re.search(r'<div class="prodName">(.*?)<div style="width:100%;">', prod, re.S)
+            if not pm:
+                continue
+            name_html = pm.group(1)
+            ext = re.search(r"href='(https?://[^']+)'", name_html)
+            name_html = re.sub(r'<div class="superSubTitle.*?</div>', " ", name_html, flags=re.S)
+            title = " ".join(html.unescape(re.sub(r"<[^>]+>", " ", name_html)).split())
+            if not title:
+                continue
+            for perf in re.findall(r'<div class="perf">(.*?)</div>', prod, re.S):
+                tm = re.search(r"(\d{1,2}):(\d{2})\s*([ap])m", perf, re.I)
+                if not tm:
+                    continue
+                hour = int(tm.group(1)) % 12 + (12 if tm.group(3).lower() == "p" else 0)
+                dt = datetime(month.year, month.month, int(day.group(1)), hour, int(tm.group(2)), tzinfo=EASTERN)
+                if dt < now:
+                    continue
+                link = re.search(r'href="(https://ci\.ovationtix\.com/[^"]+)"', perf)
+                entry = {"name": title, "date": dt.isoformat(), "venue": venue,
+                         "url": html.unescape(link.group(1)) if link else (ext.group(1) if ext else base)}
+                if address:
+                    entry["address"] = address
+                if not link and not ext:
+                    entry["sold_out"] = True
+                events.append(entry)
+    return events
+
+
+def _ovationtix_series(text, base, ua, venue, address, now):
+    """Series-list layout (one row per production, a date range and no times): read each
+    production's performances from the OvationTix API the ticketing page itself calls."""
+    client = base.rsplit("/", 1)[-1]
+    horizon = now + timedelta(days=HORIZON_DAYS)
+    events = []
+    for pid in dict.fromkeys(re.findall(r"ci\.ovationtix\.com/%s/production/(\d+)" % re.escape(client), text)):
+        try:
+            resp = _SESSION.get(f"https://web.ovationtix.com/trs/api/rest/Production({pid})/performance?",
+                                headers={"User-Agent": ua, "clientId": client, "newCIRequest": "true"}, timeout=15)
+            resp.raise_for_status()
+            data = resp.json()
+        except Exception:
+            continue
+        title = " ".join(html.unescape(data.get("productionName") or "").split())
+        if not title:
+            continue
+        for perf in data.get("performances") or []:
+            try:
+                dt = datetime.strptime(perf.get("startDate") or "", "%Y-%m-%d %H:%M").replace(tzinfo=EASTERN)
+            except ValueError:
+                continue
+            if dt < now or dt > horizon:
+                continue
+            entry = {"name": title, "date": dt.isoformat(), "venue": venue,
+                     "url": f"https://ci.ovationtix.com/{client}/production/{pid}?performanceId={perf.get('id')}"}
+            if address:
+                entry["address"] = address
+            if perf.get("allDay"):
+                entry["time_unknown"] = True
+            if perf.get("ticketsAvailable") is False:
+                entry["sold_out"] = True
+            events.append(entry)
+    return events
+
+
+def scrape_ovationtix_calendar(url, ua, venue=None, address=None):
+    """OvationTix's public month calendar (web.ovationtix.com/trs/cal/<client id>): this month and next.
+    Theaters that sell through OvationTix (Theater for the New City, Performance Space, Wild Project)
+    have no other machine-readable listing."""
+    events = []
+    now = datetime.now(EASTERN)
+    base = url.rstrip("/")
+    first = datetime(now.year, now.month, 1, tzinfo=EASTERN)
+    nxt = datetime(now.year + (now.month == 12), now.month % 12 + 1, 1, tzinfo=EASTERN)
+    for i, start in enumerate((first, nxt)):
+        page = base if i == 0 else f"{base}/{int(start.timestamp() * 1000)}"
+        try:
+            resp = _SESSION.get(page, headers={"User-Agent": ua}, timeout=15)
+            resp.raise_for_status()
+        except Exception:
+            break
+        if 'class="prod dates"' in resp.text:  # client set to the series list: no times on the page
+            events = _ovationtix_series(resp.text, base, ua, venue, address, now)
+            break
+        events.extend(_ovationtix_month(resp.text, base, venue, address, now))
+    seen, out = set(), []
+    for e in events:
+        k = (e["name"], e["date"])
+        if k not in seen:
+            seen.add(k)
+            out.append(e)
+    return out
+
+
 GENERIC_SCRAPERS = {
     "ticketweb_venue": scrape_ticketweb_venue,
     "tribe": scrape_tribe_events_api,
@@ -15208,6 +15319,7 @@ GENERIC_SCRAPERS = {
     "venuepilot": scrape_venuepilot,
     "wix": scrape_wix_events,
     "elfsight": scrape_elfsight_calendar,
+    "ovationtix": scrape_ovationtix_calendar,
 }
 _DISCOVERED_KWARGS = {"venue", "address", "widget_id", "link_re"}
 
