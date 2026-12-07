@@ -15,10 +15,10 @@ LIGHT_THEME_CSS = """
   [data-theme="light"] .banner {
     background-color: #e9ecf3;
     background-image:
-      linear-gradient(180deg, rgba(245, 246, 250, 0.10) 0%, rgba(245, 246, 250, 0.72) 55%, rgba(245, 246, 250, 1) 100%),
+      linear-gradient(180deg, rgba(245, 246, 250, 0.06) 0%, rgba(245, 246, 250, 0.58) 62%, rgba(245, 246, 250, 1) 100%),
       url('banner.jpg');
     background-size: cover;
-    background-position: center 55%;
+    background-position: center 65%;
   }
   [data-theme="light"] .banner-gradient-overlay { display: none; }
   [data-theme="light"] .banner-title { color: #10131c; text-shadow: 0 1px 12px rgba(255, 255, 255, 0.7); }

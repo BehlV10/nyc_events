@@ -3378,6 +3378,10 @@ def render_page(results, split_deferred=False, context_out=None):
     failed = [r for r in venue_list if r.get("error")]
     all_venue_names = sorted(list({r["venue"] for r in venue_list if r.get("venue")}))
 
+    _banner_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), "banner.jpg")
+    banner_src = f"banner.jpg?v={int(os.path.getmtime(_banner_file))}" if os.path.exists(_banner_file) else "banner.jpg"
+    light_theme_css = LIGHT_THEME_CSS.replace("url('banner.jpg')", f"url('{banner_src}')")
+
     weather = fetch_nyc_weather()
     weather_pill_html = ""
     if weather:
@@ -3896,15 +3900,15 @@ def render_page(results, split_deferred=False, context_out=None):
   /* Modern Hero Banner */
   .banner {{
     position: relative;
-    min-height: 280px;
+    min-height: 340px;
     display: flex;
     align-items: flex-end;
     background-color: #0c0926;
     background-image:
-      linear-gradient(180deg, rgba(12, 14, 20, 0.18) 0%, rgba(12, 14, 20, 0.62) 58%, rgba(12, 14, 20, 0.98) 100%),
-      url('banner.jpg');
+      linear-gradient(180deg, rgba(12, 14, 20, 0.12) 0%, rgba(12, 14, 20, 0.08) 32%, rgba(12, 14, 20, 0.42) 66%, rgba(12, 14, 20, 0.95) 100%),
+      url('{banner_src}');
     background-size: cover;
-    background-position: center 55%;
+    background-position: center 65%;
     border-bottom: 1px solid var(--border);
     padding: 40px 24px 28px;
     overflow: hidden;
@@ -5337,7 +5341,7 @@ def render_page(results, split_deferred=False, context_out=None):
   }}
   @media (max-width: 860px) {{
     .banner-title {{ font-size: 28px; }}
-    .banner {{ min-height: 190px; padding: 76px 16px 16px; width: 100%; max-width: 100vw; }}
+    .banner {{ min-height: 240px; background-position: 62% 65%; padding: 76px 16px 16px; width: 100%; max-width: 100vw; }}
     .banner-meta-pill {{
       border-radius: var(--radius-md);
       font-size: 12px;
@@ -6074,11 +6078,11 @@ def render_page(results, split_deferred=False, context_out=None):
   [data-theme="indie"] .banner {{
     background-color: #0b0d11;
     background-image:
-      linear-gradient(180deg, rgba(11, 13, 17, 0.35) 0%, rgba(11, 13, 17, 0.82) 60%, rgba(11, 13, 17, 0.98) 100%),
-      url('banner.jpg');
+      linear-gradient(180deg, rgba(11, 13, 17, 0.22) 0%, rgba(11, 13, 17, 0.48) 58%, rgba(11, 13, 17, 0.96) 100%),
+      url('{banner_src}');
     background-size: cover;
-    background-position: center 55%;
-    min-height: 250px;
+    background-position: center 65%;
+    min-height: 300px;
     padding: 34px 24px 26px;
   }}
   [data-theme="indie"] .banner-top-tag {{
@@ -6281,10 +6285,10 @@ def render_page(results, split_deferred=False, context_out=None):
   [data-theme="anime"] .banner {{
     background-color: #110d28;
     background-image:
-      linear-gradient(180deg, rgba(30, 15, 60, 0.45) 0%, rgba(18, 12, 40, 0.78) 58%, rgba(13, 10, 28, 0.98) 100%),
-      url('banner.jpg');
+      linear-gradient(180deg, rgba(30, 15, 60, 0.32) 0%, rgba(18, 12, 40, 0.56) 58%, rgba(13, 10, 28, 0.96) 100%),
+      url('{banner_src}');
     background-size: cover;
-    background-position: center 55%;
+    background-position: center 65%;
     border-bottom: 2px solid rgba(255, 75, 147, 0.3);
     box-shadow: 0 4px 30px rgba(168, 85, 247, 0.18);
   }}
@@ -6869,7 +6873,7 @@ def render_page(results, split_deferred=False, context_out=None):
   {holiday_theme_css()}
 
   /* Light theme overrides (light_theme.py) */
-{LIGHT_THEME_CSS}
+{light_theme_css}
 </style>
 </head>
 <body>
