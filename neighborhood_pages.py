@@ -685,7 +685,7 @@ def render_neighborhood_page(n, hoods, site_url=None):
   <div class="hood-hero">
     <div class="hood-top"><p class="hood-crumb"><a href="../">Neighborhoods</a> / {escape(borough)}</p>
       <label class="hood-search js-only"><input id="hood-q" list="hood-dl" placeholder="Go to a neighborhood" aria-label="Go to another neighborhood"><datalist id="hood-dl"></datalist></label></div>
-    <h1><span class="pre">Things to do in</span><span class="name">{escape(h['place'])}</span><span class="post">this week</span></h1>
+    <h1><span class="pre">Things to do in</span><span class="name">{escape(h['name'])}</span><span class="post">this week</span></h1>
     <p class="hood-meta">{count}{more} <a href="{escape(_calendar_href(slug))}">Map and full calendar</a></p>
   </div>
   <div class="hood-bar">
