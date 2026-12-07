@@ -3326,6 +3326,17 @@ def scrape_sesh_comedy(url, ua):
 _TM_NON_EVENT_RE = re.compile(r"general admission|flex(i)?ticket|flex(ible)? (entry|admission)|\bparking\b|\bupgrade\b|vip package|hospitality package|suite rental|gift card|souvenir|merch(andise)? (pre-?order|bundle)|fast lane|premium seating add", re.I)
 
 
+# Venues that sell through their own box office (La MaMa: OvationTix). Ticketmaster and SeatGeek list their shows
+# anyway as resale shells whose pages say "Tickets for this event are not currently available", so those
+# listings are dropped; the venue's own source has the shows.
+_RESALE_ONLY_VENUES = ("la mama",)
+
+
+def _resale_only_venue(vname):
+    low = (vname or "").lower()
+    return any(v in low for v in _RESALE_ONLY_VENUES)
+
+
 def scrape_ticketmaster_nyc(_url, _ua):
     """Ticketmaster Discovery API for NYC venues (MSG, Barclays, Webster Hall, Bowery, etc.)."""
     api_key = os.environ.get("TICKETMASTER_API_KEY") or "oo1qd0wzLe7WJpm61ALQuUCTMXGK7U5z"
@@ -3395,6 +3406,8 @@ def scrape_ticketmaster_nyc(_url, _ua):
                 venues = ev.get("_embedded", {}).get("venues") or []
                 vobj = venues[0] if venues else {}
                 vname = vobj.get("name") or "NYC Venue"
+                if _resale_only_venue(vname):
+                    continue
                 city_name = (vobj.get("city") or {}).get("name") or ""
                 state_code = (vobj.get("state") or {}).get("stateCode") or ""
                 if state_code and state_code != "NY":
@@ -4054,7 +4067,7 @@ def scrape_seatgeek_nyc(_url, _ua):
                 vname = v_obj.get("name") or "NYC Venue"
                 city = v_obj.get("city")
                 state = v_obj.get("state")
-                if state and state != "NY":
+                if (state and state != "NY") or _resale_only_venue(vname):
                     continue
                 venue = f"{vname} ({city}, {state})" if city and city.lower() not in vname.lower() else vname
                 v_loc = v_obj.get("location") or {}
@@ -13997,6 +14010,119 @@ def scrape_bbg_lightscape(url, ua):
     return [event]
 
 
+_FULL_MONTHS_RE = r"(January|February|March|April|May|June|July|August|September|October|November|December)"
+_RUN_RE = re.compile(_FULL_MONTHS_RE + r"\s+(\d{1,2})(?:,\s*(\d{4}))?(?:\s*-\s*(?:" + _FULL_MONTHS_RE
+                     + r"\s+)?(\d{1,2}))?(?:,\s*(\d{4}))?")
+
+
+def _run_dates(text, today=None):
+    """(start, end) dates from a show card's run: "December 4-20, 2026", "November 11-December 6",
+    "December 3 - 6", "December 14". A missing year is the one that puts the run nearest today (a card
+    for "January 14-17" seen in December is next year's)."""
+    today = today or datetime.now(EASTERN).date()
+    m = _RUN_RE.search((text or "").replace("\u2013", "-").replace("\u2014", "-"))
+    if not m:
+        return None
+    m1, d1, y1, m2, d2, y2 = m.groups()
+    year = int(y2 or y1 or 0)
+    def make(mon, day, yr):
+        return datetime.strptime(f"{mon} {day} {yr}", "%B %d %Y").date()
+    try:
+        if year:
+            end = make(m2 or m1, d2 or d1, year)
+            start = make(m1, d1, int(y1) if y1 else year)
+            if start > end:  # "December 28-January 3, 2027"
+                start = make(m1, d1, year - 1)
+        else:
+            end = make(m2 or m1, d2 or d1, today.year)
+            if (today - end).days > 120:
+                end = make(m2 or m1, d2 or d1, today.year + 1)
+            start = make(m1, d1, end.year)
+            if start > end:
+                start = make(m1, d1, end.year - 1)
+    except ValueError:
+        return None
+    return start, end
+
+
+def scrape_lamama(url, ua, venue="La MaMa", address="66 E 4th St, New York, NY 10003"):
+    """La MaMa's Now Playing page: one card per production with its run ("December 4-20, 2026") and a "More
+    Information" link to the show's page. Performance times only live in the OvationTix box office, so like
+    Lightscape a production sits on its opening day before it opens and in "On view now" while it runs."""
+    soup = fetch_soup(url, ua)
+    today = datetime.now(EASTERN).date()
+    events, seen = [], set()
+    for a in soup.find_all("a", href=True):
+        if a.get_text(" ", strip=True).lower() != "more information":
+            continue
+        card = a
+        for _ in range(4):
+            card = card.parent
+            if card is None or card.find(re.compile(r"^h[1-6]$")):
+                break
+        heading = card.find(re.compile(r"^h[1-6]$")) if card is not None else None
+        if heading is None:
+            continue
+        name = heading.get_text(" ", strip=True)
+        text = card.get_text(" ", strip=True)
+        run = _run_dates(text, today)
+        href = urljoin(url, a["href"])
+        if not name or not run or href in seen:
+            continue
+        seen.add(href)
+        start, end = run
+        if end < today:
+            continue
+        img = card.find("img")
+        image = (img.get("data-src") or img.get("src")) if img else None
+        event = {"name": name, "url": href, "venue": venue, "address": address, "category": "theater",
+                 "image": urljoin(url, image) if image and not image.startswith("data:") else None}
+        if start > today:
+            event["date"] = datetime(start.year, start.month, start.day, tzinfo=EASTERN).astimezone(timezone.utc).isoformat()
+            if end > start:
+                event["description"] = f"Runs {start.strftime('%B')} {start.day} - {end.strftime('%B')} {end.day}."
+        else:
+            event.update({"date": None, "ends": end.isoformat(), "_exhibition": True})
+        events.append(event)
+    if not events and not soup.find(string=re.compile("More Information", re.I)):
+        raise RuntimeError("La MaMa: no show cards on the Now Playing page (layout changed?)")
+    try:  # a transfer in its own run ("A VIEW FROM THE BRIDGE can be seen at La MaMa through February 2027")
+        time.sleep(1)
+        home = fetch_soup(urljoin(url, "/"), ua)
+        events.extend(e for e in _lamama_banner_runs(str(home), venue, address, today) if e["url"] not in seen)
+    except Exception as exc:  # noqa: BLE001 - the Now Playing cards are the main source
+        print(f"La MaMa homepage: {exc}")
+    return events
+
+
+_HEADLINE_SMALL = {"a", "an", "and", "at", "by", "for", "from", "in", "of", "on", "or", "the", "to", "with"}
+
+
+def _headline_case(text):
+    words = text.lower().split()
+    return " ".join(w if i and w in _HEADLINE_SMALL else w[:1].upper() + w[1:] for i, w in enumerate(words))
+
+
+def _lamama_banner_runs(page, venue, address, today):
+    """Homepage banners for productions running at La MaMa but booked by someone else (not on Now Playing):
+    "<TITLE> can be seen at La MaMa through <Month> [<Year>]", with the show's own site behind LEARN MORE."""
+    events = []
+    for m in re.finditer(r"([A-Z0-9][A-Z0-9 '’&:!,.\-]{2,80}?)\s+can be seen at La\s?MaMa through\s+" + _FULL_MONTHS_RE
+                         + r"(?:\s+(\d{4}))?", page):
+        name = _headline_case(m.group(1).strip(" ,.-"))
+        month = datetime.strptime(m.group(2), "%B").month
+        year = int(m.group(3)) if m.group(3) else (today.year + (month < today.month))
+        last = (date(year + (month == 12), month % 12 + 1, 1) - timedelta(days=1))
+        if last < today:
+            continue
+        link = re.search(r'href="([^"]+)"[^>]*>\s*(?:<[^>]+>\s*)*LEARN MORE', page[m.end():m.end() + 4000], re.I)
+        href = html.unescape(link.group(1)).split("?")[0] if link else "https://lamama.org/"
+        events.append({"name": name, "url": href, "venue": venue, "address": address, "category": "theater",
+                       "date": None, "ends": last.isoformat(), "_exhibition": True,
+                       "description": f"Running at La MaMa through {m.group(2)} {year}."})
+    return events
+
+
 def scrape_holiday_display(url, ua, name, venue, address, start, end, description, price=None, category="art"):
     """A hand-maintained seasonal display (a museum's holiday tree and the like), for venues whose own
     sites block scripts (AMNH answers with a CAPTCHA, the Met with a Vercel security checkpoint), so
@@ -14607,7 +14733,8 @@ _ALL_VENUES = [
     {"name": "The Joyce Theater", "url": "https://www.joyce.org/performances", "ua": UA_CHROME, "scraper": scrape_html_cards, "default_category": "dance", "kwargs": {"link_re": "^/performances/[^/]+$", "venue": "The Joyce Theater", "address": "175 8th Ave, New York, NY 10011"}},
     {"name": "Seaport District Events", "url": "https://www.theseaport.nyc/events/", "ua": UA_CHROME, "scraper": scrape_html_cards, "default_category": "community", "kwargs": {"link_re": "^/events/[^/]+/?$"}},
     {"name": "The Jewish Museum", "url": "https://thejewishmuseum.org/calendar", "ua": UA_CHROME, "scraper": scrape_html_cards, "default_category": "art", "kwargs": {"link_re": "^/program/", "venue": "The Jewish Museum", "address": "1109 Fifth Ave, New York, NY 10128"}},
-    {"name": "La MaMa", "url": "https://www.lamama.org/calendar/", "ua": UA_CHROME, "scraper": scrape_html_cards, "default_category": "theater", "kwargs": {"venue": "La MaMa", "address": "66 E 4th St, New York, NY 10003"}},
+    # /calendar/ now redirects to the homepage (two cards); the season lives on Now Playing.
+    {"name": "La MaMa", "url": "https://lamama.org/now-playing/", "ua": UA_CHROME, "scraper": scrape_lamama, "default_category": "theater"},
     {"name": "Zinc Bar (Jazz)", "url": "https://www.zincbar.com/wp-json/tribe/events/v1/events?per_page=50", "ua": UA_CHROME, "scraper": scrape_tribe_events_api, "default_category": "music"},
     {"name": "Trans-Pecos", "url": "https://www.thetranspecos.com/", "ua": UA_CHROME, "scraper": scrape_venuepilot, "default_category": "music"},
     {"name": "Starr Bar (own calendar)", "url": "https://www.starrbar.com/events", "ua": UA_CHROME, "scraper": scrape_squarespace_calendar, "default_category": "music"},
