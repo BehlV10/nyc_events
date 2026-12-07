@@ -63,6 +63,10 @@ LIGHT_THEME_CSS = """
   /* Surfaces that were white-on-dark tints */
   [data-theme="light"] .event { background: transparent; border-color: rgba(15, 23, 42, 0.07); }
   [data-theme="light"] .event:hover { background: var(--card-hover); }
+  @media (max-width: 860px) {
+    [data-theme="light"] .bucket .event { border-left: 3px solid var(--accent); }
+    [data-theme="light"] .bucket .event.spotlight { border-left-color: #e0a800; }
+  }
   [data-theme="light"] .curator-note { color: #78350f; background: rgba(245, 158, 11, 0.10); }
   [data-theme="light"] .curator-note .note-label { color: #92400e; }
   [data-theme="light"] .curator-note .note-nl { color: #92400e; }
