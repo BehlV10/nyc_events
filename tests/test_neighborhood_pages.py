@@ -100,7 +100,7 @@ class Pages(unittest.TestCase):
             seo.write_seo_files(d, _sample(), 6, 5, SITE)
             self.assertFalse(os.path.exists(stale), "leftover folders are cleaned up")
             page = open(os.path.join(d, "neighborhoods", "east-village", "index.html")).read()
-            self.assertIn('<h1><span class="pre">Things to do in</span><span class="name">the East Village</span>'
+            self.assertIn('<h1><span class="pre">Things to do in</span><span class="name">East Village</span>'
                           '<span class="post">this week</span></h1>', page)
             self.assertIn("<title>Things to Do in the East Village This Week", page)
             self.assertIn("Webster Show 1", page)

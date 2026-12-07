@@ -1029,7 +1029,66 @@ LIST_HUB_CAROUSELS = {
 }
 
 
-def render_hub_page(slug, dated, site_url=None, max_events=120, info_out=None):
+# Hubs that list long runs ("On view now" on the calendar: a show with a run but no performance times) above
+# their dated listings, by category.
+RUNNING_NOW_HUBS = {"theater": ("theater",)}
+
+
+def running_now(ongoing, keep=lambda e: True):
+    """Long runs still open, one per show (two feeds listing one festival count once), closing soonest first."""
+    today = datetime.now(EASTERN).date().isoformat()
+    out = {}
+    for e in ongoing or []:
+        if (e.get("ends") and e["ends"] < today) or not keep(e):
+            continue
+        out.setdefault(_series_key(e)[0], e)
+    return sorted(out.values(), key=lambda e: (e.get("ends") or "9999", e.get("name") or ""))
+
+
+def _through(ends):
+    if not ends:
+        return "Ongoing"
+    try:
+        d = datetime.strptime(ends, "%Y-%m-%d").date()
+    except ValueError:
+        return ""
+    today = datetime.now(EASTERN).date()
+    if d == today:
+        return "Last day today"
+    return f"Through {d.strftime('%b')} {d.day}" + (f", {d.year}" if d.year != today.year else "")
+
+
+RUNNING_NOW_CSS = """
+  .run-now { margin:22px 0 6px; }
+  .run-now h2 { font-size:15px; font-weight:600; margin:0 0 2px; color:var(--c-fg, var(--fg)); }
+  .run-now .hint { font-size:13px; margin:0 0 10px; color:var(--c-muted, var(--muted)); }
+  .run-now ul { list-style:none; margin:0; padding:0; display:grid; gap:10px;
+    grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); }
+  .run-now li a { display:block; height:100%; box-sizing:border-box; padding:10px 14px; border-radius:12px; text-decoration:none;
+    border:1px solid var(--c-border, var(--border)); background:var(--c-surface, var(--card)); }
+  .run-now li a:hover { border-color:var(--c-muted, var(--muted)); }
+  .run-now .rn-name { display:block; font-weight:600; font-size:15px; line-height:1.3; color:var(--c-fg, var(--fg)); }
+  .run-now .rn-meta { display:block; font-size:13px; margin-top:3px; color:var(--c-muted, var(--muted)); }
+  .run-now .rn-end { color:var(--c-fg, var(--fg)); }
+"""
+
+
+def running_now_html(items, hint, limit=12):
+    """A strip of long runs (a show's whole run, a gallery show) for pages that otherwise list dated events."""
+    import venue_pages
+
+    if not items:
+        return ""
+    lis = "".join(
+        f'<li><a href="{escape(e.get("url") or "#")}" target="_blank" rel="noopener"><span class="rn-name">{escape(e.get("name") or "")}</span>'
+        f'<span class="rn-meta">{escape(venue_pages.display_venue(e.get("venue") or ""))}'
+        f'{" · " if e.get("venue") else ""}<span class="rn-end">{escape(_through(e.get("ends")))}</span></span></a></li>'
+        for e in items[:limit])
+    return (f'<section class="run-now" aria-label="Running now"><h2>Running now</h2><p class="hint">{escape(hint)}</p>'
+            f'<ul>{lis}</ul></section>')
+
+
+def render_hub_page(slug, dated, site_url=None, max_events=120, info_out=None, ongoing=None):
     """A hub's landing page. info_out, when given, is filled with {"thin": bool, "feed_events": list or
     None} for write_seo_files. Venue names link to their venue page when venue_pages.venue_index has
     tagged the event (write_seo_files runs it first)."""
@@ -1160,6 +1219,13 @@ def render_hub_page(slug, dated, site_url=None, max_events=120, info_out=None):
             files_out=files_out, kind=kind, big_rooms=big_rooms, limit=max_events)
         extra_head, extra_css, foot_js = comedy_hub.COMEDY_HEAD, comedy_hub.COMEDY_CSS, comedy_hub.COMEDY_JS
         body_tag = f'<body class="comedy-hub ch-{kind}">'
+        if slug in RUNNING_NOW_HUBS:
+            cats = RUNNING_NOW_HUBS[slug]
+            strip = running_now_html(running_now(ongoing, lambda e: (e.get("category") or "") in cats),
+                                     "Shows in the middle of a run, closing soonest first. Pick a date on the show's page.")
+            if strip:
+                body = strip + body
+                extra_css += RUNNING_NOW_CSS
     elif hub.get("style") == "tech":
         hero, filters, body = tech_hub.render_body(events, city_of, _is_event_free, hub["query"], hub["title"], hub["subtitle"], CITY_LABELS)
         extra_head, extra_css, foot_js = tech_hub.TECH_HEAD, tech_hub.TECH_CSS, tech_hub.TECH_JS
@@ -1510,7 +1576,7 @@ def remove_redirected_folders(base_dir):
     return removed
 
 
-def write_seo_files(base_dir, dated, total_events, n_sources, site_url=None, venues=None):
+def write_seo_files(base_dir, dated, total_events, n_sources, site_url=None, venues=None, ongoing=None):
     """Write hub pages, sitemap.xml, robots.txt, and llms.txt into base_dir."""
     import venue_pages
     from export_feeds import write_page_feeds
@@ -1533,7 +1599,7 @@ def write_seo_files(base_dir, dated, total_events, n_sources, site_url=None, ven
     try:  # after the venue index, so neighbourhood cards link venue pages
         import neighborhood_pages
         hw, hood_sitemap = neighborhood_pages.write_neighborhood_pages(
-            base_dir, neighborhood_pages.neighborhood_index(dated), site_url)
+            base_dir, neighborhood_pages.neighborhood_index(dated, ongoing=ongoing), site_url)
         written.extend(hw)
         venue_sitemap = list(venue_sitemap) + hood_sitemap
     except Exception as e:  # noqa: BLE001 - neighbourhood pages are extra; never block the hubs
@@ -1543,7 +1609,7 @@ def write_seo_files(base_dir, dated, total_events, n_sources, site_url=None, ven
         path = os.path.join(base_dir, slug, "index.html")
         info = {}
         with open(path, "w", encoding="utf-8") as f:
-            f.write(render_hub_page(slug, dated, site_url, info_out=info))
+            f.write(render_hub_page(slug, dated, site_url, info_out=info, ongoing=ongoing))
         written.append(path)
         for name, content in info.get("files", {}).items():  # e.g. /comedy/shows.json, loaded after the page
             fpath = os.path.join(base_dir, slug, name)
