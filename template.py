@@ -3345,7 +3345,7 @@ def render_page(results, split_deferred=False, context_out=None):
     newsletter_html = newsletter_signup_html()
     if isinstance(context_out, dict):
         context_out.update({"dated": dated, "dated_all": dated_all, "total": total, "n_sources": len(venue_list), "site_url": site_url,
-                            "venue_index": venue_index})
+                            "venue_index": venue_index, "ongoing": ongoing})
     failed = [r for r in venue_list if r.get("error")]
     all_venue_names = sorted(list({r["venue"] for r in venue_list if r.get("venue")}))
 
