@@ -3326,15 +3326,25 @@ def scrape_sesh_comedy(url, ua):
 _TM_NON_EVENT_RE = re.compile(r"general admission|flex(i)?ticket|flex(ible)? (entry|admission)|\bparking\b|\bupgrade\b|vip package|hospitality package|suite rental|gift card|souvenir|merch(andise)? (pre-?order|bundle)|fast lane|premium seating add", re.I)
 
 
-# Venues that sell through their own box office (La MaMa: OvationTix). Ticketmaster and SeatGeek list their shows
-# anyway as resale shells whose pages say "Tickets for this event are not currently available", so those
-# listings are dropped; the venue's own source has the shows.
-_RESALE_ONLY_VENUES = ("la mama",)
+# Venues that sell through their own box office (La MaMa: OvationTix). Ticketmaster and SeatGeek list their
+# performances as resale shells ("Tickets for this event are not currently available"), but with the right dates
+# and times, so the listings are kept with the resale link and price swapped for the venue's own page. When the
+# venue's own source has the show's page, group_by_date links that instead (template._link_runs_to_showtimes).
+_BOX_OFFICE_VENUES = {"la mama": "https://lamama.org/now-playing/"}
 
 
-def _resale_only_venue(vname):
+def _box_office_page(vname):
     low = (vname or "").lower()
-    return any(v in low for v in _RESALE_ONLY_VENUES)
+    return next((url for needle, url in _BOX_OFFICE_VENUES.items() if needle in low), None)
+
+
+def _use_box_office(ev, vname):
+    """A resale listing at a box-office venue, pointed at the venue: its page, no resale price."""
+    page = _box_office_page(vname)
+    if page:
+        ev.update({"url": page, "price": None, "ticket_url": None, "_box_office": True})
+        ev["name"] = re.sub(r"\s+-\s+New York$", "", ev.get("name") or "")
+    return ev
 
 
 def scrape_ticketmaster_nyc(_url, _ua):
@@ -3406,8 +3416,6 @@ def scrape_ticketmaster_nyc(_url, _ua):
                 venues = ev.get("_embedded", {}).get("venues") or []
                 vobj = venues[0] if venues else {}
                 vname = vobj.get("name") or "NYC Venue"
-                if _resale_only_venue(vname):
-                    continue
                 city_name = (vobj.get("city") or {}).get("name") or ""
                 state_code = (vobj.get("state") or {}).get("stateCode") or ""
                 if state_code and state_code != "NY":
@@ -3497,7 +3505,7 @@ def scrape_ticketmaster_nyc(_url, _ua):
                     "genre": _tm_native_genre(ev),
                 }
                 ev_dict.update(_tm_sales_info(ev))
-                events.append(ev_dict)
+                events.append(_use_box_office(ev_dict, vname))
         except Exception as exc:
             failures += 1
             print(f"  Ticketmaster window {win_start} failed: {exc}")
@@ -4067,7 +4075,7 @@ def scrape_seatgeek_nyc(_url, _ua):
                 vname = v_obj.get("name") or "NYC Venue"
                 city = v_obj.get("city")
                 state = v_obj.get("state")
-                if (state and state != "NY") or _resale_only_venue(vname):
+                if state and state != "NY":
                     continue
                 venue = f"{vname} ({city}, {state})" if city and city.lower() not in vname.lower() else vname
                 v_loc = v_obj.get("location") or {}
@@ -4097,7 +4105,7 @@ def scrape_seatgeek_nyc(_url, _ua):
                 if key in seen:
                     continue
                 seen.add(key)
-                events.append({
+                events.append(_use_box_office({
                     "name": title,
                     "date": iso,
                     "time_unknown": bool(ev.get("time_tbd") or ev.get("date_tbd")),  # SeatGeek parks these at 3:30AM
@@ -4108,7 +4116,7 @@ def scrape_seatgeek_nyc(_url, _ua):
                     "price": price,
                     "category": guess_category(title, cat, venue=venue),
                     "genre": next((g for p in ev.get("performers") or [] for gn in (p.get("genres") or []) for g in [map_native_genre(gn.get("name"))] if g), None),
-                })
+                }, vname))
         except Exception as exc:
             failures += 1
             print(f"  SeatGeek window {win_start} failed: {exc}")

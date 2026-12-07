@@ -66,12 +66,37 @@ class NowPlaying(unittest.TestCase):
         self.assertIn("now-playing", src["url"])
 
 
-class ResaleShells(unittest.TestCase):
-    def test_la_mama_listings_from_ticket_apis_are_dropped(self):
-        self.assertTrue(scrapers._resale_only_venue("La MaMa"))
-        self.assertTrue(scrapers._resale_only_venue("The Ellen Stewart Theatre at La Mama Experimental Theatre Club"))
-        self.assertFalse(scrapers._resale_only_venue("Mama Tried"))
-        self.assertFalse(scrapers._resale_only_venue("Brooklyn Steel"))
+class BoxOfficeVenues(unittest.TestCase):
+    def test_resale_listing_keeps_its_time_with_the_venue_link(self):
+        ev = scrapers._use_box_office({"name": "A View from the Bridge - New York", "date": "2026-12-09T00:30:00Z",
+                                       "url": "https://seatgeek.com/x", "price": "$54"},
+                                      "The Ellen Stewart Theatre at La Mama Experimental Theatre Club")
+        self.assertEqual(ev["name"], "A View from the Bridge")
+        self.assertEqual(ev["url"], "https://lamama.org/now-playing/")
+        self.assertIsNone(ev["price"])
+        self.assertEqual(ev["date"], "2026-12-09T00:30:00Z")
+        other = scrapers._use_box_office({"name": "Show", "url": "https://tm/x", "price": "$20"}, "Mama Tried")
+        self.assertEqual(other["url"], "https://tm/x")
+
+    def test_run_with_performances_is_shown_by_its_performances(self):
+        import template
+
+        today = datetime.now(scrapers.EASTERN).date()
+        when = (datetime.now(scrapers.EASTERN) + timedelta(days=2)).replace(hour=19, minute=30).isoformat()
+        results = [
+            {"venue": "La MaMa", "events": [
+                {"name": "A View from the Bridge", "date": None, "ends": (today + timedelta(days=60)).isoformat(),
+                 "_exhibition": True, "url": "https://viewfromthebridgeplay.com/", "venue": "La MaMa"},
+                {"name": "To The Playground", "date": None, "ends": (today + timedelta(days=10)).isoformat(),
+                 "_exhibition": True, "url": "https://lamama.org/to-the-playground/", "venue": "La MaMa"}]},
+            {"venue": "Ticketmaster NYC", "events": [scrapers._use_box_office(
+                {"name": "A View from the Bridge", "date": when, "url": "https://www.ticketmaster.com/event/Z7r9",
+                 "venue": "La MaMa (New York, NY)", "category": "theater"}, "La MaMa")]},
+        ]
+        dated, _tba, ongoing = template.group_by_date(results)
+        self.assertEqual([e["name"] for e in ongoing], ["To The Playground"])
+        (show,) = [e for _d, evs in dated for e in evs if e["name"] == "A View from the Bridge"]
+        self.assertEqual(show["url"], "https://viewfromthebridgeplay.com/")
 
 
 if __name__ == "__main__":

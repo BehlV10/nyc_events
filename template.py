@@ -3239,9 +3239,38 @@ def group_by_date(results, include_film_only=False):
             continue
         seen_on_view.add(k)
         deduped.append(e)
-    ongoing = deduped
+    ongoing = _link_runs_to_showtimes(deduped, buckets)
     ongoing.sort(key=lambda e: (e.get("ends") or "9999", e.get("venue") or "", e.get("name") or ""))
     return sorted(buckets.items()), tba, ongoing
+
+
+def _run_key(text):
+    words = re.findall(r"[a-z0-9]+", (text or "").lower())
+    words = [w for w in words if not re.fullmatch(r"20\d\d", w)]
+    while words[-2:] == ["new", "york"]:
+        words = words[:-2]
+    return " ".join(words)
+
+
+def _link_runs_to_showtimes(ongoing, buckets):
+    """A run ("On view now": dates but no showtimes) that another source lists performance by performance is
+    shown by its performances, in the day lists like everything else; the run listing goes. Performances that
+    only had a box-office fallback link (scrapers._use_box_office) take the run's link to the show's own page."""
+    by_name = {}
+    for evs in buckets.values():
+        for e in evs:
+            by_name.setdefault(_run_key(e.get("name")), []).append(e)
+    kept = []
+    for run in ongoing:
+        venue = _run_key(re.split(r"[(,]", run.get("venue") or "")[0])
+        shows = [e for e in by_name.get(_run_key(run.get("name")), []) if venue and venue in _run_key(e.get("venue"))]
+        if not shows:
+            kept.append(run)
+            continue
+        for e in shows:
+            if e.get("_box_office") and run.get("url"):
+                e["url"] = run["url"]
+    return kept
 
 
 def get_seasonal_theme(dt):
@@ -3345,7 +3374,7 @@ def render_page(results, split_deferred=False, context_out=None):
     newsletter_html = newsletter_signup_html()
     if isinstance(context_out, dict):
         context_out.update({"dated": dated, "dated_all": dated_all, "total": total, "n_sources": len(venue_list), "site_url": site_url,
-                            "venue_index": venue_index, "ongoing": ongoing})
+                            "venue_index": venue_index})
     failed = [r for r in venue_list if r.get("error")]
     all_venue_names = sorted(list({r["venue"] for r in venue_list if r.get("venue")}))
 

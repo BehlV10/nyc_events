@@ -210,7 +210,7 @@ def export_html(dest="index.html", source_json="events.json"):
         from export_feeds import write_feeds
         from export_og import write_og_images
         steps = (
-            ("landing pages & crawler files", lambda: seo.write_seo_files(base_dir, ctx.get("dated_all") or ctx["dated"], ctx["total"], ctx["n_sources"], ctx["site_url"], venues=ctx.get("venue_index"), ongoing=ctx.get("ongoing"))),
+            ("landing pages & crawler files", lambda: seo.write_seo_files(base_dir, ctx.get("dated_all") or ctx["dated"], ctx["total"], ctx["n_sources"], ctx["site_url"], venues=ctx.get("venue_index"))),
             ("RSS & iCal feeds", lambda: write_feeds(base_dir, ctx["dated"], ctx["site_url"])),
             ("OpenGraph images", lambda: write_og_images(base_dir, ctx["dated"], ctx["total"], ctx["site_url"])),
             ("API data files", lambda: _write_api_files(base_dir, ctx)),
