@@ -56,6 +56,21 @@ class Adjacent(unittest.TestCase):
         self.assertNotIn("Mott Haven-Port Morris", a["Harlem"])
 
 
+class DayCap(unittest.TestCase):
+    def test_busy_day_keeps_its_evening(self):
+        from datetime import datetime, timedelta
+        from scrapers import EASTERN
+
+        day = (datetime.now(EASTERN) + timedelta(days=1)).replace(hour=8, minute=0, second=0, microsecond=0)
+        events = [{"name": f"Show {i}", "venue": f"Room {i}", "_time": day + timedelta(minutes=6 * i)}
+                  for i in range(N.PER_DAY + 40)]
+        shown = N.page_events({"events": events})
+        self.assertEqual(len(shown), N.PER_DAY)
+        self.assertEqual(shown[0]["name"], "Show 0")
+        self.assertGreater(shown[-1]["_time"], events[N.PER_DAY]["_time"])  # not just the earliest PER_DAY
+        self.assertEqual([e["_time"] for e in shown], sorted(e["_time"] for e in shown))
+
+
 class Page(unittest.TestCase):
     def test_rows_chips_and_week_json(self):
         with tempfile.TemporaryDirectory() as d:

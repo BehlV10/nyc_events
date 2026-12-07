@@ -41,7 +41,9 @@ import venue_pages
 from scrapers import EASTERN
 
 NEIGHBORHOOD_DAYS = 7
-PER_DAY = 30
+# A day's listings on one page. The busiest areas (Midtown, the East Village) run 60-80 a day; capping at 30 used
+# to keep the earliest 30, so every evening show on a busy day was cut.
+PER_DAY = 100
 # Dance classes stay in: neighbourhood pages are short, and a local swing or salsa class is the kind of
 # thing a neighbour is looking for (the venue pages and guides still leave them out).
 _SKIP_CATEGORIES = ("services", "deals")
@@ -295,8 +297,18 @@ def is_thin_neighborhood(n):
 
 
 def page_events(n):
-    """What the page shows: repeating listings once, at most PER_DAY a day."""
-    return seo._share_across_days(seo._collapse_series(n["events"]), PER_DAY * NEIGHBORHOOD_DAYS)
+    """What the page shows: repeating listings once, at most PER_DAY a day. A day over the cap keeps listings
+    spread over the whole day (not just the earliest), in start order."""
+    by_day = {}
+    for e in seo._collapse_series(n["events"]):
+        by_day.setdefault(e["_time"].date(), []).append(e)
+    out = []
+    for evs in by_day.values():
+        if len(evs) > PER_DAY:
+            step = len(evs) / PER_DAY
+            evs = [evs[int(i * step)] for i in range(PER_DAY)]
+        out.extend(evs)
+    return out
 
 
 # Category -> (icon, hue). The tile stands in for a photo (most listings don't have one); the hue keeps a
