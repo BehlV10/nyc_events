@@ -261,7 +261,7 @@ def neighborhood_of(e, geo=None):
     return _tag_slug(e)
 
 
-def neighborhood_index(dated, days=NEIGHBORHOOD_DAYS, ongoing=None):
+def neighborhood_index(dated, days=NEIGHBORHOOD_DAYS):
     """{slug: {"slug", "events", "near"}} for the hand-drawn neighbourhoods (always) and every city area with
     events: the next `days` days, start order. "near" counts events shared with each other area (borders)."""
     from template import listing_sold_out
@@ -282,10 +282,6 @@ def neighborhood_index(dated, days=NEIGHBORHOOD_DAYS, ongoing=None):
             for other in slugs:
                 if other != slug:
                     n["near"][other] = n["near"].get(other, 0) + 1
-    # Long runs with no dated performances (a show's run, a gallery show): "Running now" on the page.
-    for e in seo.running_now(ongoing, lambda e: (e.get("category") or "") not in _SKIP_CATEGORIES):
-        for slug in (s for s in areas_of(e) if area_info(s)):
-            out.setdefault(slug, {"slug": slug, "events": [], "near": {}}).setdefault("running", []).append(e)
     return out
 
 
@@ -696,7 +692,6 @@ def render_neighborhood_page(n, hoods, site_url=None):
     <div class="row"><span class="chip here">{escape(h['name'])}</span>{('<span class="lbl">Add nearby</span>' + near_html) if near_html else ""}</div>
     <div class="row js-only">{day_html}<span class="lbl"></span>{cat_html}</div>
   </div>
-  {seo.running_now_html(n.get("running"), "Shows, festivals and exhibitions in the middle of a run, closing soonest first.")}
   <p class="hood-count" id="hood-count" aria-live="polite"></p>
   <div id="hood-list">{_day_sections(rows)}</div>
   <p class="hood-empty" id="hood-empty" hidden>Nothing matches. Try the next 7 days, turn off a filter, or add a nearby neighborhood.</p>
@@ -736,7 +731,7 @@ def render_neighborhood_directory(hoods, site_url=None):
 
 def _shell(meta, ld_blocks, main_html, footer_lead, prefix):
     html = venue_pages._shell(meta, ld_blocks, main_html, footer_lead, prefix)
-    return html.replace("</style>", _HOOD_CSS + seo.RUNNING_NOW_CSS + "</style>", 1)
+    return html.replace("</style>", _HOOD_CSS + "</style>", 1)
 
 
 def write_neighborhood_pages(base_dir, hoods, site_url=None):
