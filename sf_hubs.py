@@ -178,7 +178,7 @@ SF_HUBS = {
         "matcher": "tech",
         "subtitle": "AI meetups, hackathons, demo days, founder mixers, developer talks, and startup events across San Francisco and Silicon Valley.",
         "badge": "TECH & AI",
-        "query": "#q=tech",
+        "query": "#cat=Tech+%26+Startups",
         "group": "vibe",
         "icon": "💻",
     },
@@ -477,7 +477,7 @@ def sf_hub_events(hub, dated, limit=None):
     is_markets = hub.get("matcher") == "markets"
     out = []
 
-    for e in _sf_upcoming(dated, include_tba=is_markets):
+    for e in _sf_upcoming(dated, include_tba=False):
         if e.get("film_only") and not is_film:
             continue
         if listing_sold_out(e):
@@ -724,7 +724,7 @@ def render_sf_hub_page(slug, dated, site_url=None, max_events=120):
         if _is_event_free(e):
             badge = '<span class="badge free">Free</span>'
         elif e.get("price"):
-            badge = f'<span class="badge price">{escape(str(e["price"]))[:24]}</span>'
+            badge = f'<span class="badge price">{escape(str(e["price"])[:24])}</span>'
         else:
             badge = ""
         when = "All day" if (e.get("_time_unknown") or (t.hour == 0 and t.minute == 0)) else t.strftime("%-I:%M %p")
