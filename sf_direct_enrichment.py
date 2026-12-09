@@ -172,6 +172,30 @@ def extract_direct_link_from_lead(lead_url, ua=UA_CHROME):
     return candidates[0][1]
 
 
+_OG_IMAGE_RE = re.compile(
+    r'<meta[^>]+(?:property|name)=["\'](?:og:image(?::secure_url)?|twitter:image)["\'][^>]*content=["\']([^"\']+)'
+    r'|<meta[^>]+content=["\']([^"\']+)["\'][^>]*(?:property|name)=["\'](?:og:image(?::secure_url)?|twitter:image)["\']',
+    re.I)
+_SKIP_IMAGE_RE = re.compile(r"(?i)(?:favicon|sprite|spacer|pixel|1x1|\.svg(?:\?|$)|(?:/|_|-)logo[-_.])")
+
+
+def _image_url(val):
+    """An http(s) picture from a Schema.org image value (string, list or ImageObject), or None."""
+    if isinstance(val, list):
+        return next((u for u in (_image_url(v) for v in val) if u), None)
+    if isinstance(val, dict):
+        val = val.get("url") or val.get("contentUrl")
+    if isinstance(val, str) and val.strip().startswith(("http://", "https://")) and not _SKIP_IMAGE_RE.search(val):
+        return val.strip()
+    return None
+
+
+def og_image(html_text):
+    """The page's og:image / twitter:image, unless it is a logo, icon or tracking pixel."""
+    m = _OG_IMAGE_RE.search(html_text[:60000])
+    return _image_url((m.group(1) or m.group(2)).replace("&amp;", "&")) if m else None
+
+
 def parse_destination_jsonld(html_text):
     """Extract authoritative Schema.org Event fields from a destination page's HTML."""
     soup = BeautifulSoup(html_text, "html.parser")
@@ -226,6 +250,9 @@ def parse_destination_jsonld(html_text):
                         out["lng"] = float(geo["longitude"])
                     except (TypeError, ValueError):
                         pass
+            img = _image_url(it.get("image"))
+            if img:
+                out["image"] = img
             offers = it.get("offers")
             if isinstance(offers, list) and offers:
                 offers = offers[0]
@@ -257,6 +284,10 @@ def verify_destination_page(url, ua=UA_CHROME):
     if not meta and _CANCELLED_RE.search(text[:25000]):
         return {"ok": False, "reason": "ended_or_cancelled"}
     result = {"ok": True, "final_url": resp.url}
+    if not (meta or {}).get("image"):
+        img = og_image(text)   # pages without Schema.org Event data still share a picture
+        if img:
+            meta = dict(meta or {}, image=img)
     if meta:
         result["meta"] = meta
     return result
@@ -333,6 +364,8 @@ def resolve_lead_events(events, ua=UA_CHROME, max_fetches=MAX_LIVE_FETCHES_PER_R
             updated["lng"] = meta["lng"]
         if meta.get("price") and not updated.get("price"):
             updated["price"] = meta["price"]
+        if meta.get("image") and not updated.get("image"):
+            updated["image"] = meta["image"]
         return updated
 
     resolved = []
