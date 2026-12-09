@@ -3342,10 +3342,14 @@ def get_seasonal_theme(dt):
     return (h["key"], h["emoji"], h["label"]) if h else (None, None, None)
 
 
-def _load_highlights():
-    """Editor's picks from highlights.json (written by scripts/curate_highlights.py or by hand).
+def _load_highlights(filename=None):
+    """Editor's picks from highlights.json (written by scripts/curate_highlights.py or by hand), or from
+    the active city's own file (SF: sf_highlights.json) when a city page is rendering.
     Each entry: {"match": {"name_contains", "venue_contains"}, "badge", "note", "start_date", "expires"}."""
-    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "highlights.json")
+    if filename is None:
+        cfg = _active_city()
+        filename = cfg.highlights_file if cfg is not None else "highlights.json"
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), filename)
     try:
         with open(path, "r", encoding="utf-8") as f:
             data = json.load(f)
@@ -3815,12 +3819,16 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
         </div>'''
 
         useful_block = ""
+        top_guides_html = ""   # the city's own Featured Guides head the sidebar, as NYC's do
+        if cfg and cfg.key == "sf":
+            import sf_hubs
+            top_guides_html = f'''
+        <div class="useful-inner">
+          {sf_hubs.build_sf_featured_guides_html()}
+        </div>'''
         if active_static_links:
             if cfg:
                 sf_guides_html = ""
-                if cfg.key == "sf":
-                    import sf_hubs
-                    sf_guides_html = sf_hubs.build_sf_featured_guides_html()
                 link_items = "".join(
                     f'<li><a href="{escape(u)}" target="_blank" rel="noopener">{escape(n)}</a></li>'
                     for n, u in active_static_links
@@ -3853,7 +3861,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
         </div>'''
 
         useful_sidebar = f'''
-      <aside class="useful">{"" if cfg else _featured_guides_html()}{deals_block}{useful_block}
+      <aside class="useful">{top_guides_html if cfg else _featured_guides_html()}{deals_block}{useful_block}
       </aside>'''
 
     ongoing_section = ""

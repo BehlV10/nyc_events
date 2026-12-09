@@ -29,6 +29,7 @@ class HubArea:
     store_prefix: str = "nycfun_"   # localStorage keys
     rooms: dict = field(default_factory=dict)   # comedy_hub kind -> profile overrides (big_rooms, ...)
     neighborhood: Optional[Callable] = None     # (region, event, geo) -> label, when geo has none
+    highlights_file: str = "highlights.json"    # editor's picks (template._load_highlights)
 
     @property
     def is_default(self):
@@ -129,8 +130,11 @@ def _sf():
                     "club_rooms": SF_EDM_CLUB_ROOMS},
             "markets": {"big_rooms": SF_MAJOR_MARKETS},
             "theater": {"big_rooms": SF_THEATER_BIG_ROOMS},
+            "highlights": {"h1": "Event Highlights", "fallback_venue": "Bay Area venue",
+                           "big_rooms": SF_MUSIC_BIG_ROOMS + SF_THEATER_BIG_ROOMS + SF_COMEDY_BIG_ROOMS},
         },
         neighborhood=_sf_neighborhood,
+        highlights_file="sf_highlights.json",
     )
 
 

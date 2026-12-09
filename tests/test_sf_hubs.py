@@ -277,3 +277,51 @@ class TestSFHubs(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SFHighlightsTest(unittest.TestCase):
+    """/sanfrancisco/highlights/ lists the Bay Area editor's picks from sf_highlights.json, not NYC's."""
+
+    def test_picks_file_is_well_formed(self):
+        import json, os
+        path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "sf_highlights.json")
+        picks = json.load(open(path, encoding="utf-8"))
+        self.assertTrue(picks)
+        ids = [p["id"] for p in picks]
+        self.assertEqual(len(ids), len(set(ids)))
+        for p in picks:
+            self.assertTrue(p["match"].get("name_contains"), p["id"])
+            self.assertTrue(p.get("note") and p.get("badge"), p["id"])
+
+    def test_highlights_hub_uses_sf_picks(self):
+        from datetime import datetime, timedelta
+        from unittest import mock
+        import sf_hubs
+        from cities import PACIFIC
+        t = datetime.now(PACIFIC).replace(hour=20, minute=0, second=0, microsecond=0) + timedelta(days=1)
+        day = t.date().isoformat()
+        picked = {"name": "Primus", "venue": "Fox Theater - Oakland", "_time": t, "date": t.isoformat(), "category": "music", "url": "https://x/1"}
+        other = {"name": "Some Band", "venue": "Fox Theater - Oakland", "_time": t, "date": t.isoformat(), "category": "music", "url": "https://x/2"}
+        picks = [{"id": "p", "match": {"name_contains": "primus", "venue_contains": "fox"}, "badge": "Concert Pick",
+                  "note": "n", "start_date": day, "expires": day}]
+        with mock.patch("template._load_highlights", side_effect=lambda f=None: picks if f == "sf_highlights.json" else []):
+            got = sf_hubs.sf_hub_events(sf_hubs.SF_HUBS["highlights"], [picked, other])
+        self.assertEqual([e["name"] for e in got], ["Primus"])
+
+    def test_sf_guides_link_sf_highlights(self):
+        import sf_hubs
+        self.assertIn('href="/sanfrancisco/highlights/"', sf_hubs.build_sf_featured_guides_html())
+        self.assertEqual(sf_hubs.SF_HUBS["highlights"]["style"], "highlights")
+
+
+class SFSidebarOrderTest(unittest.TestCase):
+    def test_sf_featured_guides_head_the_sidebar(self):
+        import re
+        import template
+        from cities import SF_CONFIG
+        html = template.render_page({}, city_config=SF_CONFIG)
+        aside = html[html.index('<aside class="useful">'):]
+        aside = aside[:aside.index("</aside>")]
+        heads = re.findall(r"<h3[^>]*>(.*?)</h3>", aside)
+        self.assertEqual(heads[0], "Featured Guides")
+        self.assertEqual(aside.count("Featured Guides"), 1)

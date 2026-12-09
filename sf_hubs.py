@@ -59,6 +59,15 @@ SF_HUBS = {
         "group": "time",
         "icon": "🗓️",
     },
+    "highlights": {
+        "title": "SF Bay Area Event Highlights: The Best Things to Do",
+        "style": "highlights", "limit": 1000,
+        "subtitle": "Hand-picked concerts, comedy, theater, film, nightlife and holiday standouts across San Francisco, the East Bay, Peninsula, South Bay and North Bay.",
+        "badge": "EVENT HIGHLIGHTS",
+        "query": "#picks=1",
+        "group": "time",
+        "icon": "⭐",
+    },
     # Categories & Vibes
     "live-music": {
         "style": "music", "limit": 3000,
@@ -483,10 +492,11 @@ def _matches_sf_matcher(matcher, e):
 
 def sf_hub_events(hub, dated, limit=None):
     """Deduplicated upcoming Bay Area events matching an SF hub's filters, in start order."""
-    from template import _is_event_free, listing_sold_out
+    from template import _get_event_highlight, _is_event_free, _load_highlights, listing_sold_out
 
     today = datetime.now(cities.PACIFIC).date()
     time_rule = hub.get("time")
+    picks = _load_highlights(hub_area.SF.highlights_file) if hub.get("style") == "highlights" else None
     is_film = hub.get("matcher") == "film"
     is_markets = hub.get("matcher") == "markets"
     out = []
@@ -501,6 +511,13 @@ def sf_hub_events(hub, dated, limit=None):
         if time_rule == "today" and d != today:
             continue
         if time_rule == "weekend" and d not in seo._weekend_dates(today):
+            continue
+
+        if picks is not None:   # the editor's picks (sf_highlights.json), whatever their category
+            if _get_event_highlight(dict(e, _time=t), picks):
+                out.append(e)
+                if limit and len(out) >= limit:
+                    break
             continue
 
         cat = (e.get("category") or "other").lower()
@@ -643,6 +660,7 @@ def _sf_hub_nav(active_slug):
 
 
 _SF_MORE_GUIDES_CARDS = (
+    ("highlights", "⭐", "Highlights", "Our hand-picked standouts across the Bay"),
     ("this-weekend", "🗓️", "This Weekend", "Concerts, comedy, DJ nights & markets this weekend"),
     ("live-music", "🎸", "Live Music", "The Fillmore, Independent, Fox Theater & Bay venues"),
     ("edm", "⚡", "DJ & EDM Nights", "Techno, house & dance parties across the Bay"),
@@ -678,7 +696,7 @@ def _sf_more_guides_html(active_slug):
 
 
 # Styles drawn by comedy_hub's shared layout (the others: "tech", "film")
-_COMEDY_LAYOUT_STYLES = ("comedy", "music", "edm", "markets", "theater")
+_COMEDY_LAYOUT_STYLES = ("comedy", "music", "edm", "markets", "theater", "highlights")
 
 
 def _sf_region(e):
@@ -879,7 +897,7 @@ def write_sf_hub_pages(sf_dir, dated, dated_all, total_events, n_sources, site_u
 def build_sf_featured_guides_html():
     """Sidebar Featured Guides block for /sanfrancisco/ linking to SF hub subpages."""
     return """<h3>Featured Guides</h3>
-          <div class="useful-cat" style="margin-bottom:12px"><div class="useful-cat-head" style="color:#5d9bff"><span class="chip-icon">🗓️ </span>Right Now</div><ul><li><a href="/sanfrancisco/today/">Events today &amp; tonight</a></li><li><a href="/sanfrancisco/this-weekend/">This weekend in the Bay Area</a></li><li><a href="/sanfrancisco/free/">Free events &amp; things to do</a></li></ul></div>
+          <div class="useful-cat" style="margin-bottom:12px"><div class="useful-cat-head" style="color:#5d9bff"><span class="chip-icon">🗓️ </span>Right Now</div><ul><li><a href="/sanfrancisco/highlights/">Highlights: our best picks</a></li><li><a href="/sanfrancisco/today/">Events today &amp; tonight</a></li><li><a href="/sanfrancisco/this-weekend/">This weekend in the Bay Area</a></li><li><a href="/sanfrancisco/free/">Free events &amp; things to do</a></li></ul></div>
           <div class="useful-cat" style="margin-bottom:12px"><div class="useful-cat-head" style="color:#00d4ff"><span class="chip-icon">⚡ </span>Music &amp; Nightlife</div><ul><li><a href="/sanfrancisco/live-music/">Live music &amp; concerts</a></li><li><a href="/sanfrancisco/edm/">EDM, techno &amp; DJ nights</a></li><li><a href="/sanfrancisco/jazz/">Live jazz &amp; blues</a></li><li><a href="/sanfrancisco/dance/">Social dance (salsa, swing, tango)</a></li></ul></div>
           <div class="useful-cat" style="margin-bottom:12px"><div class="useful-cat-head" style="color:#f59e0b"><span class="chip-icon">🎭 </span>Arts, Comedy &amp; Culture</div><ul><li><a href="/sanfrancisco/comedy/">Stand-up comedy &amp; improv</a></li><li><a href="/sanfrancisco/film/">Movie showtimes &amp; film screenings</a></li><li><a href="/sanfrancisco/theater/">Theater &amp; performing arts</a></li><li><a href="/sanfrancisco/art/">Art exhibitions &amp; museums</a></li><li><a href="/sanfrancisco/books/">Book talks &amp; poetry</a></li></ul></div>
           <div class="useful-cat" style="margin-bottom:12px"><div class="useful-cat-head" style="color:#4ade80"><span class="chip-icon">🛍️ </span>Community &amp; More</div><ul><li><a href="/sanfrancisco/markets/">Markets, fleas &amp; festivals</a></li><li><a href="/sanfrancisco/tech/">Tech, AI &amp; startup events</a></li><li><a href="/sanfrancisco/lgbtq/">LGBTQ+, queer &amp; drag</a></li><li><a href="/sanfrancisco/trivia-board-games/">Trivia &amp; board games</a></li><li><a href="/sanfrancisco/karaoke/">Karaoke &amp; open mics</a></li><li><a href="/sanfrancisco/outdoors/">Hikes, run clubs &amp; outdoors</a></li></ul></div>

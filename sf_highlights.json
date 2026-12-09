@@ -1,0 +1,408 @@
+[
+ {
+  "id": "sf-dec-glow",
+  "match": {
+   "name_contains": "glow sf"
+  },
+  "badge": "Holiday Pick",
+  "spotlight": true,
+  "start_date": "2026-12-08",
+  "expires": "2026-12-13",
+  "note": "Downtown's free projection-art festival: animated light shows across landmark buildings after dark, through Dec 13."
+ },
+ {
+  "id": "sf-dec-bea-arthur",
+  "match": {
+   "name_contains": "bea arthur"
+  },
+  "badge": "Film Pick",
+  "spotlight": true,
+  "start_date": "2026-12-09",
+  "expires": "2026-12-09",
+  "note": "The Bea Arthur documentary at the Castro, with a live drag Golden Girls cast on stage."
+ },
+ {
+  "id": "sf-dec-jayhawks",
+  "match": {
+   "name_contains": "jayhawks",
+   "venue_contains": "fillmore"
+  },
+  "badge": "Concert Pick",
+  "spotlight": true,
+  "start_date": "2026-12-09",
+  "expires": "2026-12-09",
+  "note": "The Jayhawks' 40th-anniversary tour stops at the Fillmore."
+ },
+ {
+  "id": "sf-dec-rango",
+  "match": {
+   "name_contains": "rango",
+   "venue_contains": "castro"
+  },
+  "badge": "Film Pick",
+  "spotlight": true,
+  "start_date": "2026-12-10",
+  "expires": "2026-12-10",
+  "note": "Rango's 15th anniversary, projected on 35mm at the Castro."
+ },
+ {
+  "id": "sf-dec-silent-skate",
+  "match": {
+   "name_contains": "silent skate",
+   "venue_contains": "union square"
+  },
+  "badge": "Holiday Pick",
+  "spotlight": true,
+  "start_date": "2026-12-10",
+  "expires": "2026-12-10",
+  "note": "Silent disco on the Union Square holiday ice rink: headphones on, three DJ channels, skates laced."
+ },
+ {
+  "id": "sf-dec-grinch-orch",
+  "match": {
+   "name_contains": "grinch stole christmas",
+   "venue_contains": "davies"
+  },
+  "badge": "Holiday Pick",
+  "spotlight": true,
+  "start_date": "2026-12-11",
+  "expires": "2026-12-13",
+  "note": "How the Grinch Stole Christmas on the big screen with the orchestra playing the score live at Davies."
+ },
+ {
+  "id": "sf-dec-matteo-lane",
+  "match": {
+   "name_contains": "matteo lane",
+   "venue_contains": "masonic"
+  },
+  "badge": "Comedy Pick",
+  "spotlight": true,
+  "start_date": "2026-12-11",
+  "expires": "2026-12-11",
+  "note": "Matteo Lane's We Gotta Catch Up! tour at the Masonic."
+ },
+ {
+  "id": "sf-dec-axel-boman",
+  "match": {
+   "name_contains": "axel boman",
+   "venue_contains": "monarch"
+  },
+  "badge": "Nightlife Pick",
+  "spotlight": true,
+  "start_date": "2026-12-11",
+  "expires": "2026-12-11",
+  "note": "Axel Boman plays open to close at Monarch: one DJ, the whole night."
+ },
+ {
+  "id": "sf-dec-metalheadz",
+  "match": {
+   "name_contains": "metalheadz",
+   "venue_contains": "public works"
+  },
+  "badge": "Nightlife Pick",
+  "spotlight": true,
+  "start_date": "2026-12-12",
+  "expires": "2026-12-12",
+  "note": "Goldie and Photek bring the Metalheadz drum & bass label night to Public Works."
+ },
+ {
+  "id": "sf-dec-zine-fest",
+  "match": {
+   "name_contains": "zine fest",
+   "venue_contains": "brower"
+  },
+  "badge": "Market Pick",
+  "spotlight": true,
+  "start_date": "2026-12-12",
+  "expires": "2026-12-12",
+  "note": "East Bay Alternative Book & Zine Fest: small presses, zinesters and comics makers in Berkeley."
+ },
+ {
+  "id": "sf-dec-moving-image",
+  "match": {
+   "name_contains": "festival of the moving image",
+   "venue_contains": "roxie"
+  },
+  "badge": "Film Pick",
+  "spotlight": true,
+  "start_date": "2026-12-13",
+  "expires": "2026-12-13",
+  "note": "The Roxie's 14th annual Festival of the Moving Image."
+ },
+ {
+  "id": "sf-dec-jd-mcpherson",
+  "match": {
+   "name_contains": "jd mcpherson",
+   "venue_contains": "bimbo"
+  },
+  "badge": "Concert Pick",
+  "spotlight": true,
+  "start_date": "2026-12-13",
+  "expires": "2026-12-13",
+  "note": "JD McPherson's rock 'n' roll Christmas tour at Bimbo's 365."
+ },
+ {
+  "id": "sf-dec-swervedriver",
+  "match": {
+   "name_contains": "swervedriver",
+   "venue_contains": "independent"
+  },
+  "badge": "Concert Pick",
+  "spotlight": true,
+  "start_date": "2026-12-13",
+  "expires": "2026-12-13",
+  "note": "Shoegaze veterans Swervedriver mark 35 years of Raise at the Independent."
+ },
+ {
+  "id": "sf-dec-banff",
+  "match": {
+   "name_contains": "banff mountain film",
+   "venue_contains": "palace of fine arts"
+  },
+  "badge": "Film Pick",
+  "spotlight": true,
+  "start_date": "2026-12-14",
+  "expires": "2026-12-14",
+  "note": "The Banff Mountain Film Festival world tour: climbing, skiing and adventure shorts at the Palace of Fine Arts."
+ },
+ {
+  "id": "sf-dec-bjork",
+  "match": {
+   "name_contains": "vespertine",
+   "venue_contains": "envelop"
+  },
+  "badge": "Music Pick",
+  "spotlight": true,
+  "start_date": "2026-12-14",
+  "expires": "2026-12-14",
+  "note": "Björk's Vespertine played start to finish on Envelop SF's immersive sound system."
+ },
+ {
+  "id": "sf-dec-bernadette",
+  "match": {
+   "name_contains": "bernadette peters",
+   "venue_contains": "davies"
+  },
+  "badge": "Holiday Pick",
+  "spotlight": true,
+  "start_date": "2026-12-15",
+  "expires": "2026-12-15",
+  "note": "Bernadette Peters joins the San Francisco Symphony for a holiday concert."
+ },
+ {
+  "id": "sf-dec-kim-petras",
+  "match": {
+   "name_contains": "kim petras",
+   "venue_contains": "midway"
+  },
+  "badge": "Nightlife Pick",
+  "spotlight": true,
+  "start_date": "2026-12-16",
+  "expires": "2026-12-16",
+  "note": "Kim Petras' De-Tour club night at the Midway."
+ },
+ {
+  "id": "sf-dec-victoria-monet",
+  "match": {
+   "name_contains": "victoria mon",
+   "venue_contains": "bill graham"
+  },
+  "badge": "Concert Pick",
+  "spotlight": true,
+  "start_date": "2026-12-17",
+  "expires": "2026-12-17",
+  "note": "Victoria Monét at the Bill Graham Civic."
+ },
+ {
+  "id": "sf-dec-ben-harper",
+  "match": {
+   "name_contains": "ben harper",
+   "venue_contains": "uc theatre"
+  },
+  "badge": "Concert Pick",
+  "spotlight": true,
+  "start_date": "2026-12-17",
+  "expires": "2026-12-17",
+  "note": "Ben Harper and the Innocent Criminals at the UC Theatre in Berkeley."
+ },
+ {
+  "id": "sf-dec-sumo",
+  "match": {
+   "name_contains": "sumo + sushi",
+   "venue_contains": "palace of fine arts"
+  },
+  "badge": "Experience Pick",
+  "spotlight": true,
+  "start_date": "2026-12-17",
+  "expires": "2026-12-20",
+  "note": "Live sumo bouts by former pro wrestlers, with sushi, at the Palace of Fine Arts."
+ },
+ {
+  "id": "sf-dec-ali-wong",
+  "match": {
+   "name_contains": "ali wong",
+   "venue_contains": "masonic"
+  },
+  "badge": "Comedy Pick",
+  "spotlight": true,
+  "start_date": "2026-12-18",
+  "expires": "2026-12-18",
+  "note": "Bay Area native Ali Wong, live at the Masonic."
+ },
+ {
+  "id": "sf-dec-fort-mason-night",
+  "match": {
+   "name_contains": "fort mason night market",
+   "venue_contains": "fort mason"
+  },
+  "badge": "Market Pick",
+  "spotlight": true,
+  "start_date": "2026-12-18",
+  "expires": "2026-12-18",
+  "note": "Fort Mason's night market: food stalls, makers and holiday shopping on the waterfront."
+ },
+ {
+  "id": "sf-dec-death-angel",
+  "match": {
+   "name_contains": "death angel",
+   "venue_contains": "fillmore"
+  },
+  "badge": "Concert Pick",
+  "spotlight": true,
+  "start_date": "2026-12-18",
+  "expires": "2026-12-18",
+  "note": "Bay Area thrash legends Death Angel's annual Xmas show at the Fillmore."
+ },
+ {
+  "id": "sf-dec-oakland-ballet",
+  "match": {
+   "name_contains": "oakland ballet",
+   "venue_contains": "paramount"
+  },
+  "badge": "Theater Pick",
+  "spotlight": true,
+  "start_date": "2026-12-19",
+  "expires": "2026-12-20",
+  "note": "Oakland Ballet's Nutcracker in the art deco Paramount Theatre."
+ },
+ {
+  "id": "sf-dec-love-actually",
+  "match": {
+   "name_contains": "love actually live in concert",
+   "venue_contains": "san jose"
+  },
+  "badge": "Holiday Pick",
+  "spotlight": true,
+  "start_date": "2026-12-19",
+  "expires": "2026-12-19",
+  "note": "Love Actually on screen with the score played live in San Jose."
+ },
+ {
+  "id": "sf-dec-alyssa-edwards",
+  "match": {
+   "name_contains": "alyssa edwards",
+   "venue_contains": "castro"
+  },
+  "badge": "Theater Pick",
+  "spotlight": true,
+  "start_date": "2026-12-20",
+  "expires": "2026-12-20",
+  "note": "Alyssa Edwards' A Very Alyssa Christmas at the Castro."
+ },
+ {
+  "id": "sf-dec-rap-show",
+  "match": {
+   "name_contains": "the rap show live",
+   "venue_contains": "fox"
+  },
+  "badge": "Concert Pick",
+  "spotlight": true,
+  "start_date": "2026-12-20",
+  "expires": "2026-12-20",
+  "note": "E-40 and Too $hort talk and perform at the Fox in Oakland."
+ },
+ {
+  "id": "sf-dec-gospel-choir",
+  "match": {
+   "name_contains": "oakland interfaith gospel choir",
+   "venue_contains": "great american"
+  },
+  "badge": "Holiday Pick",
+  "spotlight": true,
+  "start_date": "2026-12-24",
+  "expires": "2026-12-24",
+  "note": "Oakland Interfaith Gospel Choir's Christmas Eve shows at Great American Music Hall."
+ },
+ {
+  "id": "sf-dec-jinkx-dela",
+  "match": {
+   "name_contains": "jinkx",
+   "venue_contains": "golden gate"
+  },
+  "badge": "Theater Pick",
+  "spotlight": true,
+  "start_date": "2026-12-27",
+  "expires": "2026-12-29",
+  "note": "Jinkx Monsoon and BenDeLaCreme's holiday show at the Golden Gate Theatre."
+ },
+ {
+  "id": "sf-dec-primus",
+  "match": {
+   "name_contains": "primus",
+   "venue_contains": "fox"
+  },
+  "badge": "Concert Pick",
+  "spotlight": true,
+  "start_date": "2026-12-30",
+  "expires": "2026-12-30",
+  "note": "Primus play their home turf at the Fox Theater in Oakland."
+ },
+ {
+  "id": "sf-dec-thievery",
+  "match": {
+   "name_contains": "thievery corporation",
+   "venue_contains": "independent"
+  },
+  "badge": "Concert Pick",
+  "spotlight": true,
+  "start_date": "2026-12-30",
+  "expires": "2026-12-30",
+  "note": "Thievery Corporation in the Independent's small room."
+ },
+ {
+  "id": "sf-dec-deltron",
+  "match": {
+   "name_contains": "deltron 3030",
+   "venue_contains": "warfield"
+  },
+  "badge": "NYE Pick",
+  "spotlight": true,
+  "start_date": "2026-12-31",
+  "expires": "2026-12-31",
+  "note": "Deltron 3030 perform their Bay Area hip-hop classic in full on New Year's Eve at the Warfield."
+ },
+ {
+  "id": "sf-dec-above-beyond",
+  "match": {
+   "name_contains": "above & beyond",
+   "venue_contains": "1015 folsom"
+  },
+  "badge": "NYE Pick",
+  "spotlight": true,
+  "start_date": "2026-12-31",
+  "expires": "2026-12-31",
+  "note": "Above & Beyond ring in the new year at 1015 Folsom."
+ },
+ {
+  "id": "sf-dec-steel-pulse",
+  "match": {
+   "name_contains": "steel pulse",
+   "venue_contains": "uc theatre"
+  },
+  "badge": "NYE Pick",
+  "spotlight": true,
+  "start_date": "2026-12-31",
+  "expires": "2026-12-31",
+  "note": "Reggae greats Steel Pulse on New Year's Eve at the UC Theatre."
+ }
+]

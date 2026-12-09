@@ -44,6 +44,7 @@ class CityConfig:
     include_luckyseat: bool = False
     include_seo_directory: bool = False
     include_highlights: bool = False
+    highlights_file: str = "highlights.json"   # editor's picks for this city
     banner_image: str = "banner.jpg"
 
     @property
@@ -429,7 +430,8 @@ SF_CONFIG = CityConfig(
     description_template="Live, daily-updated calendar of {total:,} upcoming SF Bay Area events — concerts, comedy, nightlife, free things to do, and cultural happenings across San Francisco, East Bay, Peninsula, South Bay, and North Bay.",
     include_luckyseat=False,
     include_seo_directory=False,
-    include_highlights=False,
+    include_highlights=True,
+    highlights_file="sf_highlights.json",
     banner_image="banner-sf.jpg",
 )
 
