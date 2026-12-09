@@ -1182,7 +1182,7 @@ def scrape_jsonld_sf(url, ua, venue=None, address=None, lat=None, lng=None, cate
             t = str(it.get("@type") or "")
             if "Event" not in t:
                 continue
-            name = (it.get("name") or "").strip()
+            name = html.unescape((it.get("name") or "").strip())
             sd = (it.get("startDate") or "").strip()
             if not name or not sd:
                 continue
@@ -1503,13 +1503,14 @@ def scrape_1015_folsom(url, ua):
 
 
 def scrape_public_works(url, ua):
-    """Public Works SF (Mission/SoMa club & event space) direct calendar (publicsf.com/calendar)."""
-    resp = _SESSION.get(url or "https://publicsf.com/calendar", headers={"User-Agent": ua or UA_CHROME}, timeout=15)
+    """Public Works SF (Mission/SoMa club & event space) direct calendar (publicsf.com)."""
+    base_url = url or "https://publicsf.com/"
+    resp = _SESSION.get(base_url, headers={"User-Agent": ua or UA_CHROME}, timeout=15)
     resp.raise_for_status()
     soup = BeautifulSoup(resp.text, "html.parser")
     now = datetime.now(timezone.utc)
     events, seen = [], set()
-    for card in soup.select(".event, .event-card, article"):
+    for card in soup.select(".event-item, .event, .event-card, article"):
         text = card.get_text(" | ", strip=True)
         m_mon = re.search(r"\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+(\d{1,2})\b", text, re.I)
         if not m_mon:
@@ -1529,12 +1530,17 @@ def scrape_public_works(url, ua):
         title_el = card.select_one("h2, h3, h4, .event-title, .title")
         title = title_el.get_text(" ", strip=True) if title_el else ""
         if not title:
-            parts = [p.strip() for p in text.split("|") if len(p.strip()) > 6 and p.strip().lower() not in ("tickets", "buy tickets")]
+            parts = [
+                p.strip() for p in text.split("|")
+                if len(p.strip()) > 6
+                and p.strip().lower() not in ("tickets", "buy tickets", "more info", "rsvp")
+                and not re.match(r"^(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun),?\s+[A-Z][a-z]+\s+\d+$", p.strip(), re.I)
+            ]
             title = parts[-1] if parts else ""
         if not title:
             continue
         a = card.select_one('a[href*="tixr.com"], a[href]')
-        ev_url = urljoin("https://publicsf.com", a["href"]) if a else "https://publicsf.com/calendar"
+        ev_url = urljoin("https://publicsf.com", a["href"]) if a else base_url
         key = (title.lower(), dt.date().isoformat())
         if key in seen:
             continue
@@ -1551,6 +1557,453 @@ def scrape_public_works(url, ua):
             "category": guess_category(title, "nightlife", venue="Public Works"),
             "genre": "electronic",
         })
+    return events
+
+
+def scrape_tockify_sf(url, ua, calname=None, venue="", address=None, lat=None, lng=None, category="music", max_events=60):
+    """Tockify JSON calendar API (used by El Rio, KALW Live, and other Bay Area venues)."""
+    if not calname:
+        return []
+    now = datetime.now(timezone.utc)
+    now_ms = int((now - timedelta(hours=6)).timestamp() * 1000)
+    api_url = f"https://tockify.com/api/ngevent?calname={calname}&startms={now_ms}&max={max_events}"
+    resp = _SESSION.get(api_url, headers={"User-Agent": ua or UA_CHROME, "Accept": "application/json"}, timeout=15)
+    resp.raise_for_status()
+    data = resp.json()
+    events, seen = [], set()
+    for ev in data.get("events") or []:
+        content = ev.get("content") or {}
+        when = ev.get("when") or {}
+        start = when.get("start") or {}
+        millis = start.get("millis")
+        title = html.unescape(((content.get("summary") or {}).get("text") or "").strip())
+        if not title or not millis:
+            continue
+        try:
+            dt = datetime.fromtimestamp(int(millis) / 1000.0, tz=timezone.utc)
+        except (TypeError, ValueError, OSError):
+            continue
+        if dt < now - timedelta(hours=6):
+            continue
+        desc = ((content.get("description") or {}).get("text") or "").strip()
+        ev_url = (content.get("customButtonLink") or "").strip()
+        if not ev_url or not ev_url.startswith(("http://", "https://")) or is_blocked_aggregator_url(ev_url):
+            ev_url = url
+        price = _extract_price(f"{title} {desc}")
+        if not price and re.search(r"\bfree\b|\bno cover\b", f"{title} {desc}", re.I):
+            price = "Free"
+        key = (title.lower(), dt.date().isoformat())
+        if key in seen:
+            continue
+        seen.add(key)
+        events.append({
+            "name": title[:120],
+            "date": dt.isoformat(),
+            "url": ev_url,
+            "venue": venue or "",
+            "address": address,
+            "lat": lat,
+            "lng": lng,
+            "price": price,
+            "category": guess_category(title, category, venue=venue or ""),
+        })
+    return events
+
+
+def scrape_ics_sf(url, ua, venue="", address=None, lat=None, lng=None, category="music", event_url=None):
+    """Direct iCalendar (.ics) venue calendar feed (e.g., Keys Jazz Bistro)."""
+    resp = _SESSION.get(url, headers={"User-Agent": ua or UA_CHROME}, timeout=15)
+    resp.raise_for_status()
+    raw = re.sub(r"\r?\n[ \t]", "", resp.text or "")
+    now = datetime.now(timezone.utc)
+    events, seen = [], set()
+    for block in re.findall(r"BEGIN:VEVENT(.*?)END:VEVENT", raw, re.S):
+        fields = {}
+        for line in block.splitlines():
+            if ":" not in line:
+                continue
+            k_part, val = line.split(":", 1)
+            k = k_part.split(";", 1)[0].strip().upper()
+            fields[k] = val.strip()
+        title = html.unescape(
+            fields.get("SUMMARY", "").replace(r"\,", ",").replace(r"\;", ";").replace(r"\n", " ")
+        ).strip()
+        dt_raw = fields.get("DTSTART", "")
+        if not title or not dt_raw:
+            continue
+        dt = None
+        for fmt, is_utc in (("%Y%m%dT%H%M%SZ", True), ("%Y%m%dT%H%M%S", False), ("%Y%m%d", False)):
+            try:
+                parsed = datetime.strptime(dt_raw, fmt)
+                if is_utc:
+                    dt = parsed.replace(tzinfo=timezone.utc)
+                else:
+                    if fmt == "%Y%m%d":
+                        parsed = parsed.replace(hour=19)
+                    dt = parsed.replace(tzinfo=PACIFIC).astimezone(timezone.utc)
+                break
+            except ValueError:
+                continue
+        if not dt or dt < now - timedelta(hours=6):
+            continue
+        desc = fields.get("DESCRIPTION", "").replace(r"\n", " ").replace(r"\,", ",")
+        ev_url = fields.get("URL") or event_url or url
+        if not ev_url.startswith(("http://", "https://")) or is_blocked_aggregator_url(ev_url):
+            ev_url = event_url or url
+        key = (title.lower(), dt.date().isoformat())
+        if key in seen:
+            continue
+        seen.add(key)
+        events.append({
+            "name": title[:120],
+            "date": dt.isoformat(),
+            "url": ev_url,
+            "venue": venue or "",
+            "address": address,
+            "lat": lat,
+            "lng": lng,
+            "price": _extract_price(f"{title} {desc}"),
+            "category": guess_category(title, category, venue=venue or ""),
+        })
+    return events
+
+
+def scrape_eventbrite_organizer_sf(
+    url, ua, venue=None, address=None, lat=None, lng=None, category="community", max_pages=2
+):
+    """Bay Area Eventbrite organizer feed via Eventbrite's public v3 JSON API.
+
+    Accepts organizer URLs like https://www.eventbrite.com/o/endgames-improv-1465732808
+    or https://www.eventbrite.com/api/v3/organizers/{id}/events/.
+    """
+    m = re.search(r"(?:organizers/|/o/(?:[a-z0-9-]+-)?)(\d+)", url or "", re.I)
+    if not m:
+        return []
+    org_id = m.group(1)
+    now = datetime.now(timezone.utc)
+    today_pt = datetime.now(PACIFIC).date()
+    end_pt = today_pt + timedelta(days=HORIZON_DAYS + 1)
+    api_url = (
+        f"https://www.eventbrite.com/api/v3/organizers/{org_id}/events/"
+        "?order_by=start_asc&status=live&expand=venue,ticket_availability"
+        f"&start_date.range_start={today_pt.isoformat()}T00:00:00"
+        f"&start_date.range_end={end_pt.isoformat()}T00:00:00"
+    )
+    headers = {"User-Agent": ua or UA_CHROME, "Accept": "application/json"}
+    events, seen = [], set()
+    continuation = None
+    for page_no in range(max_pages):
+        if page_no:
+            time.sleep(0.6)
+        target = api_url + (f"&continuation={continuation}" if continuation else "")
+        resp = _SESSION.get(target, headers=headers, timeout=15)
+        resp.raise_for_status()
+        data = resp.json()
+        for ev in data.get("events") or []:
+            if ev.get("online_event"):
+                continue
+            name = html.unescape(((ev.get("name") or {}).get("text") or "").strip())
+            start_utc = (ev.get("start") or {}).get("utc")
+            if not name or not start_utc:
+                continue
+            try:
+                dt = datetime.fromisoformat(start_utc.replace("Z", "+00:00")).astimezone(timezone.utc)
+            except ValueError:
+                continue
+            if dt < now - timedelta(hours=6):
+                continue
+            vobj = ev.get("venue") if isinstance(ev.get("venue"), dict) else None
+            ev_venue = venue
+            ev_addr = address
+            ev_lat = lat
+            ev_lng = lng
+            if vobj:
+                if vobj.get("name"):
+                    ev_venue = vobj["name"].strip()
+                aobj = vobj.get("address") or {}
+                if aobj.get("localized_address_display"):
+                    ev_addr = aobj["localized_address_display"].strip()
+                try:
+                    ev_lat = float(vobj.get("latitude") or aobj.get("latitude"))
+                    ev_lng = float(vobj.get("longitude") or aobj.get("longitude"))
+                except (TypeError, ValueError):
+                    pass
+            price = None
+            ta = ev.get("ticket_availability") if isinstance(ev.get("ticket_availability"), dict) else {}
+            if ev.get("is_free"):
+                price = "Free"
+            else:
+                min_p = (ta.get("minimum_ticket_price") or {}).get("major_value")
+                if min_p is not None:
+                    try:
+                        val = float(min_p)
+                        price = "Free" if val == 0 else f"${val:.0f}" if val.is_integer() else f"${val:.2f}"
+                    except (TypeError, ValueError):
+                        pass
+            ev_url = ev.get("url") or url
+            img = ((ev.get("logo") or {}).get("original") or {}).get("url")
+            key = (name.lower(), dt.date().isoformat())
+            if key in seen:
+                continue
+            seen.add(key)
+            entry = {
+                "name": name[:120],
+                "date": dt.isoformat(),
+                "url": ev_url,
+                "venue": ev_venue or "",
+                "address": ev_addr,
+                "lat": ev_lat,
+                "lng": ev_lng,
+                "price": price,
+                "category": guess_category(name, category, venue=ev_venue or ""),
+            }
+            if img:
+                entry["image"] = img
+            events.append(entry)
+        pag = data.get("pagination") or {}
+        if not pag.get("has_more_items") or not pag.get("continuation"):
+            break
+        continuation = pag["continuation"]
+    return events
+
+
+def scrape_make_out_room(url, ua):
+    """Make-Out Room (Mission District SF live music & DJ bar) direct calendar."""
+    base_url = url or "https://www.makeoutroom.com/events"
+    resp = _SESSION.get(base_url, headers={"User-Agent": ua or UA_CHROME}, timeout=15)
+    resp.raise_for_status()
+    soup = BeautifulSoup(resp.text, "html.parser")
+    now = datetime.now(timezone.utc)
+    events, seen = [], set()
+    for post in soup.select(".blog-post"):
+        full_text = post.get_text(" ", strip=True)
+        m_date = re.search(r"\b(\d{1,2})/(\d{1,2})/(202\d)\b", full_text)
+        if not m_date:
+            continue
+        mo, dy, yr = int(m_date.group(1)), int(m_date.group(2)), int(m_date.group(3))
+        # Each post can list 1-2 shows separated by paragraphs
+        paras = [p.get_text(" ", strip=True) for p in post.select("p, .paragraph") if p.get_text(" ", strip=True)]
+        blocks = [p for p in paras if re.search(r"\d{1,2}:\d{2}\s*(?:am|pm)|\$|\bfree\b", p, re.I)]
+        if not blocks:
+            blocks = [full_text]
+        eb_links = [
+            a["href"] for a in post.find_all("a", href=True)
+            if "eventbrite.com/e/" in a["href"].lower()
+        ]
+        for idx, blk in enumerate(blocks):
+            clean_blk = re.sub(r"\u200b", "", blk).strip()
+            # Extract title before first ~ or $ or time
+            title = re.split(r"\s*[~$]\s*|\b\d{1,2}:\d{2}\s*(?:am|pm)", clean_blk, maxsplit=1, flags=re.I)[0].strip(" -|:,")
+            if not title or len(title) < 3 or re.match(r"^(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)", title, re.I):
+                continue
+            h, mi, _ = _parse_pacific_time(clean_blk, default_hour=20, default_min=0)
+            try:
+                dt = datetime(yr, mo, dy, h, mi, tzinfo=PACIFIC).astimezone(timezone.utc)
+            except ValueError:
+                continue
+            if dt < now - timedelta(hours=6):
+                continue
+            price = _extract_price(clean_blk)
+            if not price and re.search(r"\bfree\b|\bno cover\b", clean_blk, re.I):
+                price = "Free"
+            ev_url = eb_links[idx] if idx < len(eb_links) else base_url
+            key = (title.lower(), dt.date().isoformat())
+            if key in seen:
+                continue
+            seen.add(key)
+            events.append({
+                "name": title[:120],
+                "date": dt.isoformat(),
+                "url": ev_url,
+                "venue": "Make-Out Room",
+                "address": "3225 22nd St, San Francisco, CA 94110",
+                "lat": 37.7553,
+                "lng": -122.4193,
+                "price": price,
+                "category": guess_category(title, "music", venue="Make-Out Room"),
+            })
+    return events
+
+
+def scrape_fox_theater_oakland(url, ua):
+    """Fox Theater Oakland direct concert listing (thefoxoakland.com/listing/)."""
+    base_url = url or "https://thefoxoakland.com/listing/"
+    resp = _SESSION.get(base_url, headers={"User-Agent": ua or UA_CHROME}, timeout=15)
+    resp.raise_for_status()
+    soup = BeautifulSoup(resp.text, "html.parser")
+    now = datetime.now(timezone.utc)
+    events, seen = [], set()
+    for a in soup.select('a[href*="ticketmaster.com"]'):
+        card = a.parent
+        for _ in range(4):
+            if card and card.parent and not re.search(r"\b202\d\b", card.get_text(" ", strip=True)):
+                card = card.parent
+            else:
+                break
+        if not card:
+            continue
+        text = card.get_text(" | ", strip=True)
+        m_date = re.search(
+            r"\b(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{1,2}),\s*(202\d)\b",
+            text,
+            re.I,
+        )
+        if not m_date:
+            continue
+        mo = datetime.strptime(m_date.group(1)[:3].title(), "%b").month
+        dy, yr = int(m_date.group(2)), int(m_date.group(3))
+        m_show = re.search(r"Show:\s*(\d{1,2}(?::\d{2})?\s*(?:am|pm))", text, re.I)
+        h, mi, _ = _parse_pacific_time(m_show.group(1) if m_show else text, default_hour=20, default_min=0)
+        try:
+            dt = datetime(yr, mo, dy, h, mi, tzinfo=PACIFIC).astimezone(timezone.utc)
+        except ValueError:
+            continue
+        if dt < now - timedelta(hours=6):
+            continue
+        title_el = card.select_one("h1, h2, h3, h4, .headliner, .event-title, a[href*='/events/']")
+        title = title_el.get_text(" ", strip=True) if title_el else ""
+        if not title:
+            parts = [p.strip() for p in text.split("|") if len(p.strip()) > 3]
+            for p in parts:
+                if not re.match(r"^(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec|\d{1,2}|Mon|Tue|Wed|Thu|Fri|Sat|Sun|Doors|Show|Buy|Sold|More)", p, re.I):
+                    title = p
+                    break
+        if not title:
+            continue
+        ev_url = a["href"]
+        key = (title.lower(), dt.date().isoformat())
+        if key in seen:
+            continue
+        seen.add(key)
+        events.append({
+            "name": title[:120],
+            "date": dt.isoformat(),
+            "url": ev_url,
+            "venue": "Fox Theater Oakland",
+            "address": "1807 Telegraph Ave, Oakland, CA 94612",
+            "lat": 37.8080,
+            "lng": -122.2704,
+            "price": _extract_price(text),
+            "category": guess_category(title, "music", venue="Fox Theater Oakland"),
+        })
+    return events
+
+
+def scrape_uc_theatre(url, ua):
+    """The UC Theatre (Berkeley) direct concert calendar (theuctheatre.org/events)."""
+    base_url = url or "https://theuctheatre.org/events"
+    resp = _SESSION.get(base_url, headers={"User-Agent": ua or UA_CHROME}, timeout=15)
+    resp.raise_for_status()
+    soup = BeautifulSoup(resp.text, "html.parser")
+    now = datetime.now(timezone.utc)
+    events, seen = [], set()
+    for card in soup.select(".shows-grid"):
+        text = card.get_text(" | ", strip=True)
+        m_mon = re.search(r"\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s*\|\s*(\d{1,2})\b", text, re.I)
+        if not m_mon:
+            m_mon = re.search(r"\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+(\d{1,2})\b", text, re.I)
+        if not m_mon:
+            continue
+        mo = datetime.strptime(m_mon.group(1)[:3].title(), "%b").month
+        dy = int(m_mon.group(2))
+        yr = _infer_year(mo, dy)
+        m_show = re.search(r"Show:\s*\|\s*(\d{1,2}:\d{2}\s*(?:am|pm))", text, re.I)
+        h, mi, _ = _parse_pacific_time(m_show.group(1) if m_show else text, default_hour=20, default_min=0)
+        try:
+            dt = datetime(yr, mo, dy, h, mi, tzinfo=PACIFIC).astimezone(timezone.utc)
+        except ValueError:
+            continue
+        if dt < now - timedelta(hours=6):
+            continue
+        a = card.select_one('a[href^="/shows/"]')
+        title_el = card.select_one(".name-listing, .show-title, .event-title")
+        title = title_el.get_text(" ", strip=True) if title_el else ""
+        if not title:
+            # Pick longest non-metadata segment
+            skip_re = re.compile(r"^(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec|Mon|Tue|Wed|Thu|Fri|Sat|Sun|\d+|BUY TICKETS|Doors:|Show:|Co-Presented|\$)", re.I)
+            cands = [p.strip() for p in text.split("|") if len(p.strip()) >= 4 and not skip_re.match(p.strip())]
+            title = max(cands, key=len) if cands else ""
+        if not title:
+            continue
+        ev_url = urljoin("https://theuctheatre.org", a["href"]) if a else base_url
+        key = (title.lower(), dt.date().isoformat())
+        if key in seen:
+            continue
+        seen.add(key)
+        events.append({
+            "name": title[:120],
+            "date": dt.isoformat(),
+            "url": ev_url,
+            "venue": "The UC Theatre",
+            "address": "2036 University Ave, Berkeley, CA 94704",
+            "lat": 37.8719,
+            "lng": -122.2704,
+            "price": _extract_price(text),
+            "category": guess_category(title, "music", venue="The UC Theatre"),
+        })
+    return events
+
+
+def scrape_sfpl_events(url, ua, max_pages=3):
+    """San Francisco Public Library direct events calendar (sfpl.org/events)."""
+    base_url = url or "https://sfpl.org/events"
+    now = datetime.now(timezone.utc)
+    events, seen = [], set()
+    for page in range(max_pages):
+        target = base_url if page == 0 else f"{base_url}?page={page}"
+        resp = _SESSION.get(target, headers={"User-Agent": ua or UA_CHROME}, timeout=15)
+        if resp.status_code != 200:
+            break
+        soup = BeautifulSoup(resp.text, "html.parser")
+        cards = soup.select(".event__details")
+        if not cards:
+            break
+        for card in cards:
+            a = card.select_one('a[href^="/events/202"]')
+            if not a:
+                continue
+            title = a.get_text(" ", strip=True)
+            if not title:
+                continue
+            text = card.get_text(" | ", strip=True)
+            m_date = re.search(r"\b(\d{1,2})/(\d{1,2})/(202\d)\b", text)
+            if not m_date:
+                continue
+            mo, dy, yr = int(m_date.group(1)), int(m_date.group(2)), int(m_date.group(3))
+            m_t = re.search(r"202\d,\s*(\d{1,2}):(\d{2})", text)
+            if m_t:
+                h, mi = int(m_t.group(1)), int(m_t.group(2))
+                # SFPL lists 12-hour times without am/pm; library hours are 10am-8pm
+                if 1 <= h <= 8:
+                    h += 12
+            else:
+                h, mi = 14, 0
+            try:
+                dt = datetime(yr, mo, dy, h, mi, tzinfo=PACIFIC).astimezone(timezone.utc)
+            except ValueError:
+                continue
+            if dt < now - timedelta(hours=6):
+                continue
+            # Last pipe segment is typically the branch name (e.g. "North Beach", "Main Library")
+            parts = [p.strip() for p in text.split("|") if p.strip()]
+            branch = parts[-1] if parts and parts[-1] not in ("Quick View", title) else "Main Library"
+            venue_name = f"SF Public Library - {branch}" if "library" not in branch.lower() else f"SFPL {branch}"
+            ev_url = urljoin("https://sfpl.org", a["href"])
+            key = (title.lower(), dt.date().isoformat(), branch.lower())
+            if key in seen:
+                continue
+            seen.add(key)
+            events.append({
+                "name": title[:120],
+                "date": dt.isoformat(),
+                "url": ev_url,
+                "venue": venue_name,
+                "address": "100 Larkin St, San Francisco, CA 94102",
+                "lat": 37.7790,
+                "lng": -122.4158,
+                "price": "Free",
+                "category": guess_category(title, "books", venue=venue_name),
+            })
     return events
 
 
@@ -2349,6 +2802,30 @@ SF_VENUES = [
     {"name": "Grace Cathedral (SF)", "url": "https://gracecathedral.org/wp-json/tribe/events/v1/events", "ua": UA_CHROME, "scraper": scrape_tribe_events_api, "kwargs": {"only_nyc": False, "tz": PACIFIC, "max_pages": 3}},
     {"name": "Mayes Oyster House (SF)", "url": "https://www.mayessf.com/upcoming-events", "ua": UA_CHROME, "scraper": scrape_squarespace_calendar, "kwargs": {"venue": "Mayes Oyster House", "address": "1233 Polk St, San Francisco, CA 94109"}},
     {"name": "Bay Area Farmers Markets", "url": "https://foodwise.org/markets/ferry-plaza-farmers-market/", "ua": UA_CHROME, "scraper": scrape_bay_area_farmers_markets},
+    # --- Wave 11: Direct Individual Bay Area Venues Extracted from DoTheBay & Funcheap ---
+    {"name": "Make-Out Room", "url": "https://www.makeoutroom.com/events", "ua": UA_CHROME, "scraper": scrape_make_out_room},
+    {"name": "El Rio", "url": "https://www.elriosf.com/", "ua": UA_CHROME, "scraper": scrape_tockify_sf, "kwargs": {"calname": "elriosf2", "venue": "El Rio", "address": "3158 Mission St, San Francisco, CA 94110", "lat": 37.7467, "lng": -122.4193, "category": "nightlife"}},
+    {"name": "Public Works", "url": "https://publicsf.com/", "ua": UA_CHROME, "scraper": scrape_public_works},
+    {"name": "The Midway", "url": "https://themidwaysf.com/events/", "ua": UA_CHROME, "scraper": scrape_jsonld_sf, "kwargs": {"venue": "The Midway", "address": "900 Marin St, San Francisco, CA 94124", "lat": 37.7489, "lng": -122.3858, "category": "nightlife"}},
+    {"name": "Fox Theater Oakland", "url": "https://thefoxoakland.com/listing/", "ua": UA_CHROME, "scraper": scrape_fox_theater_oakland},
+    {"name": "The UC Theatre (Berkeley)", "url": "https://theuctheatre.org/events", "ua": UA_CHROME, "scraper": scrape_uc_theatre},
+    {"name": "SF Public Library", "url": "https://sfpl.org/events", "ua": UA_CHROME, "scraper": scrape_sfpl_events, "kwargs": {"max_pages": 3}},
+    {"name": "Great Star Theater", "url": "https://www.greatstartheater.org/events", "ua": UA_CHROME, "scraper": scrape_jsonld_sf, "kwargs": {"venue": "Great Star Theater", "address": "636 Jackson St, San Francisco, CA 94133", "lat": 37.7960, "lng": -122.4060, "category": "theater"}},
+    {"name": "Verdi Club", "url": "https://verdiclub.net/calendar/", "ua": UA_CHROME, "scraper": scrape_jsonld_sf, "kwargs": {"venue": "Verdi Club", "address": "2424 Mariposa St, San Francisco, CA 94110", "lat": 37.7634, "lng": -122.4050, "category": "dance"}},
+    {"name": "Mr. Tipple's Jazz Club", "url": "https://mrtipplessf.com/wp-json/tribe/events/v1/events", "ua": UA_CHROME, "scraper": scrape_tribe_events_api, "kwargs": {"only_nyc": False, "tz": PACIFIC, "max_pages": 2}},
+    {"name": "Keys Jazz Bistro", "url": "https://keysjazzbistro.com/calendar/", "ua": UA_CHROME, "scraper": scrape_ics_sf, "kwargs": {"venue": "Keys Jazz Bistro", "address": "498 Broadway, San Francisco, CA 94133", "lat": 37.7980, "lng": -122.4054, "category": "music", "event_url": "https://keysjazzbistro.com/"}},
+    {"name": "Bird & Beckett Books & Records", "url": "https://birdbeckett.com/wp-json/tribe/events/v1/events", "ua": UA_CHROME, "scraper": scrape_tribe_events_api, "kwargs": {"only_nyc": False, "tz": PACIFIC, "max_pages": 2}},
+    {"name": "Ace Makerspace (Oakland)", "url": "https://www.acemakerspace.org/wp-json/tribe/events/v1/events", "ua": UA_CHROME, "scraper": scrape_tribe_events_api, "kwargs": {"only_nyc": False, "tz": PACIFIC, "max_pages": 2}},
+    {"name": "Hotel Utah Saloon", "url": "https://www.hotelutah.com/calendar", "ua": UA_CHROME, "scraper": scrape_seetickets_wp_sf, "kwargs": {"venue": "Hotel Utah Saloon", "address": "500 4th St, San Francisco, CA 94107", "lat": 37.7796, "lng": -122.3980, "category": "music"}},
+    {"name": "The Stud", "url": "https://www.studsf.com/calendar", "ua": UA_CHROME, "scraper": scrape_squarespace_calendar, "kwargs": {"venue": "The Stud", "address": "1123 Folsom St, San Francisco, CA 94103"}},
+    {"name": "Church of Clown", "url": "https://www.churchofclown.org/events", "ua": UA_CHROME, "scraper": scrape_sqsp_eventlist_sf, "kwargs": {"venue": "Church of Clown", "address": "2400 Bayshore Blvd, San Francisco, CA 94134", "lat": 37.7105, "lng": -122.4017, "category": "comedy"}},
+    {"name": "All Out Comedy Theater (Oakland)", "url": "https://www.alloutcomedytheater.com/calendarcomedyshowsandimprovclasses", "ua": UA_CHROME, "scraper": scrape_squarespace_calendar, "kwargs": {"venue": "All Out Comedy Theater", "address": "2550 Telegraph Ave, Oakland, CA 94612"}},
+    {"name": "Endgames Improv", "url": "https://www.eventbrite.com/o/endgames-improv-1465732808", "ua": UA_CHROME, "scraper": scrape_eventbrite_organizer_sf, "kwargs": {"venue": "Endgames Improv", "address": "2965 Mission St, San Francisco, CA 94110", "lat": 37.7497, "lng": -122.4184, "category": "comedy"}},
+    {"name": "BATS Improv", "url": "https://www.eventbrite.com/o/bats-improv-shows-120768857464", "ua": UA_CHROME, "scraper": scrape_eventbrite_organizer_sf, "kwargs": {"venue": "BATS Improv (Fort Mason)", "address": "2 Marina Blvd, Building B, San Francisco, CA 94123", "lat": 37.8066, "lng": -122.4316, "category": "comedy"}},
+    {"name": "The Function SF & HellaFunny", "url": "https://www.eventbrite.com/o/funcheap-474182202", "ua": UA_CHROME, "scraper": scrape_eventbrite_organizer_sf, "kwargs": {"venue": "The Function SF", "address": "1414 Market St, San Francisco, CA 94102", "lat": 37.7764, "lng": -122.4176, "category": "comedy"}},
+    {"name": "Manny's SF", "url": "https://www.eventbrite.com/o/mannys-15114280512", "ua": UA_CHROME, "scraper": scrape_eventbrite_organizer_sf, "kwargs": {"venue": "Manny's", "address": "3092 16th St, San Francisco, CA 94103", "lat": 37.7649, "lng": -122.4214, "category": "community"}},
+    {"name": "Montalvo Arts Center (Saratoga)", "url": "https://montalvoarts.org/events/", "ua": UA_CHROME, "scraper": scrape_jsonld_sf, "kwargs": {"venue": "Montalvo Arts Center", "address": "15400 Montalvo Rd, Saratoga, CA 95070", "lat": 37.2452, "lng": -122.0297, "category": "art"}},
+    {"name": "KALW Live", "url": "https://www.kalw.org/events", "ua": UA_CHROME, "scraper": scrape_tockify_sf, "kwargs": {"calname": "kalwevents", "venue": "KALW @ 220 Montgomery", "address": "220 Montgomery St, San Francisco, CA 94104", "lat": 37.7913, "lng": -122.4021, "category": "community"}},
 ]
 
 
