@@ -123,6 +123,7 @@ class TestSFCityConfig(unittest.TestCase):
         self.assertIn("sf_nyc_starred_events", html)
         self.assertIn("📍 All SF Bay Area", html)
         self.assertNotIn("📍 All Boroughs", html)
+        self.assertIn("/banner-sf.jpg", html)
         self.assertEqual(ctx["total"], 2)
         # The active city must be cleared after rendering so later NYC renders are unaffected
         self.assertIsNone(template._active_city())

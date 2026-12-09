@@ -44,6 +44,7 @@ class CityConfig:
     include_luckyseat: bool = False
     include_seo_directory: bool = False
     include_highlights: bool = False
+    banner_image: str = "banner.jpg"
 
     @property
     def tz(self):
@@ -429,6 +430,7 @@ SF_CONFIG = CityConfig(
     include_luckyseat=False,
     include_seo_directory=False,
     include_highlights=False,
+    banner_image="banner-sf.jpg",
 )
 
 
