@@ -302,3 +302,24 @@ class Covered(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class OsmKindsSkipsKnownFeeds(unittest.TestCase):
+    def test_hit_on_a_feed_we_already_read_is_not_reported(self):
+        from unittest import mock
+        place = {"name": "Book Shop", "website": "https://bookshop.example/", "coords": None}
+        feed = "https://www.eventbrite.com/api/v3/organizers/1/events/"
+        hit = {"found": True, "scraper": "eventbrite_org", "url": feed, "kwargs": {}, "own_events": 4,
+               "matched": 0, "extra": 4, "with_description": 0, "with_price": 0, "sample": [], "tried": []}
+        with tempfile.TemporaryDirectory() as tmp:
+            args = SimpleNamespace(osm_kinds="bookstores", top=10, workers=1, dry_run=True,
+                                   report=os.path.join(tmp, "r.md"), json_out=os.path.join(tmp, "r.json"))
+            with mock.patch.object(dv, "osm_kind_places", return_value=[place]), \
+                    mock.patch.object(dv, "_city_sources", return_value=[{"name": "Book Shop", "url": feed}]), \
+                    mock.patch.object(dv, "load_discovered", return_value={}), \
+                    mock.patch.object(dv, "probe_place", return_value=dict(hit)):
+                self.assertEqual(dv.main_osm_kinds(args), 0)
+            with open(args.json_out) as f:
+                out = json.load(f)
+        self.assertFalse(out[0]["probe"]["found"])
+        self.assertIn("already read", out[0]["probe"]["tried"][-1])

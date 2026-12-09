@@ -1030,7 +1030,7 @@ def osm_kind_places(kinds, refresh=False):
         addr = " ".join(x for x in (tags.get("addr:housenumber"), tags.get("addr:street")) if x)
         city = tags.get("addr:city")
         out.append({"name": tags["name"], "website": site, "coords": (lat, lng) if lat and lng else None,
-                    "address": ", ".join(x for x in (addr, city, "CA" if CITY == "sf" else None) if x) or None})
+                    "address": ", ".join(x for x in (addr, city, "CA" if CITY == "sf" else ("NY" if city else None)) if x) or None})
     return out
 
 
@@ -1077,6 +1077,7 @@ def main_osm_kinds(args):
         return 2
     known = {_domain(v.get("url")) for v in _city_sources() if v.get("url")}
     known |= {_domain(r.get("from_website") or r.get("url")) for rows in load_discovered().values() for r in rows}
+    known_urls = {v.get("url") for v in _city_sources()}
     places = [p for p in osm_kind_places(kinds) if _domain(p["website"]) not in known
               and (not p["coords"] or _in_region(p["coords"]))][:args.top]
     print(f"{len(places)} {'/'.join(kinds)} with a website we don't read yet; probing...", flush=True)
@@ -1089,6 +1090,8 @@ def main_osm_kinds(args):
                 r = fut.result()
             except Exception as ex:
                 r = {"found": False, "tried": [f"error: {ex}"]}
+            if r.get("found") and r.get("url") in known_urls:   # its feed is one we read already
+                r = {"found": False, "tried": r.get("tried", []) + [f"already read: {r['url']}"]}
             c = {"name": p["name"], "website": p["website"], "website_how": "OpenStreetMap", "probe": r,
                  "rank": n, "shows": 0, "aggregators": ["OpenStreetMap"], "domains": {}}
             results.append(c)
