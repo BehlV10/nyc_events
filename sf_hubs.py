@@ -3,6 +3,10 @@
 Provides the same rich category, vibe, time, and regional subpages as the main
 NYC site, tailored for the San Francisco Bay Area (America/Los_Angeles timezone,
 Bay Area regions, SF-specific venues, and zero NYC copy).
+
+Hubs with a "style" (music, EDM, comedy, markets, theater, tech, film) use the same page designs as
+the NYC hubs (comedy_hub.py, tech_hub.py, film_hub.py), given hub_area.SF for the Bay Area's regions,
+time zone, map and rooms. The rest are day-by-day lists, as on the NYC site.
 """
 
 import json
@@ -12,10 +16,14 @@ from datetime import datetime, timedelta
 from html import escape
 
 import cities
+import comedy_hub
 import edm_hub
+import film_hub
+import hub_area
 import hub_theme
 import markets_hub
 import seo
+import tech_hub
 from lgbtq import is_lgbtq_event
 from scrapers import category_bucket
 
@@ -53,6 +61,7 @@ SF_HUBS = {
     },
     # Categories & Vibes
     "live-music": {
+        "style": "music", "limit": 3000,
         "title": "Live Music & Concerts in SF Bay Area",
         "bucket": "Music & nightlife",
         "cats": {"music"},
@@ -63,6 +72,7 @@ SF_HUBS = {
         "icon": "🎸",
     },
     "edm": {
+        "style": "edm", "limit": edm_hub.CARD_LIMIT,
         "title": "EDM, Techno & DJ Nights in SF Bay Area",
         "matcher": "edm",
         "subtitle": "Techno, house, bass, and underground dance parties at The Midway, Public Works, 1015 Folsom, Audio, Halcyon, Monarch, DNA Lounge, and East Bay clubs.",
@@ -72,6 +82,7 @@ SF_HUBS = {
         "icon": "⚡",
     },
     "comedy": {
+        "style": "comedy", "limit": 1500,
         "title": "Stand-Up Comedy Shows in SF Bay Area",
         "matcher": "comedy",
         "subtitle": "Stand-up, improv, and comedy nights at Punch Line SF, Cobb's Comedy Club, Cheaper Than Therapy, The Function, San Jose Improv, and local showcases.",
@@ -102,7 +113,7 @@ SF_HUBS = {
         "title": "SF Bay Area Movie Showtimes & Film Screenings",
         "matcher": "film",
         "use_dated_all": True,
-        "limit": 300,
+        "style": "film", "limit": film_hub.CARD_LIMIT,
         "subtitle": "Indie films, 35mm revivals, Q&As, and showtimes at Roxie Theater, Castro Theatre, Alamo Drafthouse New Mission, Balboa, 4 Star, BAMPFA, Grand Lake, and more.",
         "badge": "MOVIES & FILM",
         "query": "#cat=Arts+%26+culture&q=film",
@@ -110,6 +121,7 @@ SF_HUBS = {
         "icon": "🎬",
     },
     "markets": {
+        "style": "markets", "limit": 600,
         "title": "Markets, Fairs & Festivals in SF Bay Area",
         "matcher": "markets",
         "subtitle": "Farmers markets, flea markets, night markets, craft fairs, vintage pop-ups, and street festivals across San Francisco and the Bay Area.",
@@ -146,6 +158,7 @@ SF_HUBS = {
         "icon": "🎲",
     },
     "theater": {
+        "style": "theater", "limit": 2000,
         "title": "Theater, Musicals & Performing Arts in SF Bay Area",
         "bucket": "Theater",
         "cats": {"theater", "stage"},
@@ -174,6 +187,7 @@ SF_HUBS = {
         "icon": "🏳️‍🌈",
     },
     "tech": {
+        "style": "tech", "limit": tech_hub.CARD_LIMIT,
         "title": "Tech, AI, Startups & Founder Events in SF Bay Area",
         "matcher": "tech",
         "subtitle": "AI meetups, hackathons, demo days, founder mixers, developer talks, and startup events across San Francisco and Silicon Valley.",
@@ -663,8 +677,42 @@ def _sf_more_guides_html(active_slug):
 </nav>"""
 
 
-def render_sf_hub_page(slug, dated, site_url=None, max_events=120):
-    """Render one SF Bay Area hub page as complete HTML."""
+# Styles drawn by comedy_hub's shared layout (the others: "tech", "film")
+_COMEDY_LAYOUT_STYLES = ("comedy", "music", "edm", "markets", "theater")
+
+
+def _sf_region(e):
+    return cities.sf_infer_city(e.get("venue"), e.get("_source_venue") or "", event=e)
+
+
+def _render_styled(hub, events, max_events, files_out):
+    """(hero, filters, body, extra_head, extra_css, foot_js, body_tag) for a hub with a "style", in the
+    NYC hub's design. Times are shown in Pacific time, so each event's _time is moved there first."""
+    from template import _is_event_free
+
+    style = hub["style"]
+    events = [dict(e, _time=_sf_time(e.get("_time"))) for e in events]
+    labels = cities.SF_CITY_LABELS
+    if style in _COMEDY_LAYOUT_STYLES:
+        hero, filters, body = comedy_hub.render_body(
+            events, _sf_region, _is_event_free, hub["query"], hub["title"], hub["subtitle"], labels,
+            files_out=files_out, kind=style, limit=max_events, area=hub_area.SF)
+        return (hero, filters, body, comedy_hub.COMEDY_HEAD, comedy_hub.COMEDY_CSS, comedy_hub.COMEDY_JS,
+                f'<body class="comedy-hub ch-{style}">')
+    if style == "tech":
+        hero, filters, body = tech_hub.render_body(events, _sf_region, _is_event_free, hub["query"], hub["title"],
+                                                   hub["subtitle"], labels, area=hub_area.SF)
+        return hero, filters, body, tech_hub.TECH_HEAD, tech_hub.TECH_CSS, tech_hub.TECH_JS, '<body class="tech-hub">'
+    if style == "film":
+        hero, filters, body = film_hub.render_body(events[:max_events], _sf_region, hub["query"],
+                                                   "Movies & Film in the SF Bay Area", "", labels, area=hub_area.SF)
+        return hero, filters, body, film_hub.FILM_FONTS, film_hub.FILM_CSS, film_hub.FILM_JS, '<body class="film-hub">'
+    raise ValueError(f"unknown SF hub style {style!r}")
+
+
+def render_sf_hub_page(slug, dated, site_url=None, max_events=120, files_out=None):
+    """Render one SF Bay Area hub page as complete HTML. A styled hub's show data goes in files_out
+    (a dict: file name -> text, for the caller to write next to the page) when given, else inline."""
     from template import _is_event_free
 
     hub = SF_HUBS[slug]
@@ -704,7 +752,7 @@ def render_sf_hub_page(slug, dated, site_url=None, max_events=120):
     sections = []
     cur_day = None
     cards = []
-    for e in shown:
+    for e in ([] if hub.get("style") else shown):
         t = _sf_time(e.get("_time"))
         if not t:
             continue
@@ -750,7 +798,8 @@ def render_sf_hub_page(slug, dated, site_url=None, max_events=120):
     <a class="cta" href="/{SF_PATH_PREFIX}/{hub['query']}">Open the interactive SF calendar &amp; map →</a>
   </div>"""
 
-    filters, foot_js = "", ""
+    filters, foot_js, extra_head, extra_css, body_tag = "", "", "", "", "<body>"
+    count_html = f'<div class="count">{more} Updated {{updated}} PT.</div>'
     present = set(re.findall(r'data-city="(\w+)"', "".join(sections)))
     if not hub.get("region") and len(present) > 1:
         chips = "".join(
@@ -761,8 +810,13 @@ def render_sf_hub_page(slug, dated, site_url=None, max_events=120):
         filters = f'<div class="hub-city-chips" role="group" aria-label="Filter by Bay Area region">{chips}</div>'
         foot_js = seo._HUB_CITY_JS
 
+    if hub.get("style"):
+        # The NYC design draws its own hero, filters, list and counts
+        hero, filters, body, extra_head, extra_css, foot_js, body_tag = _render_styled(hub, events, max_events, files_out)
+        count_html = ""
     more_guides_html = _sf_more_guides_html(slug)
     updated_str = datetime.now(cities.PACIFIC).strftime("%b %-d, %-I:%M %p")
+    count_html = count_html.replace("{updated}", updated_str)
 
     return f"""<!doctype html>
 <html lang="en">
@@ -771,11 +825,12 @@ def render_sf_hub_page(slug, dated, site_url=None, max_events=120):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 {meta}
 {hub_theme.THEME_HEAD_JS}
+{extra_head}
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
 <script type="application/ld+json">{json.dumps(crumbs, ensure_ascii=False)}</script>
-<style>{seo._HUB_CSS}{hub_theme.BASE_CSS}</style>
+<style>{seo._HUB_CSS}{hub_theme.BASE_CSS}{extra_css}{hub_theme.STYLE_CSS.get(hub.get("style"), "")}</style>
 </head>
-<body>
+{body_tag}
 <header>
   <a href="/{SF_PATH_PREFIX}/" class="logo"><span>SF</span> Bay Area Events</a>
   <nav class="hub-nav">
@@ -786,7 +841,7 @@ def render_sf_hub_page(slug, dated, site_url=None, max_events=120):
 <main>
   {hero}
   {filters}
-  <div class="count">{more} Updated {updated_str} PT.</div>
+  {count_html}
   {body}
   {more_guides_html}
 </main>
@@ -798,17 +853,20 @@ def render_sf_hub_page(slug, dated, site_url=None, max_events=120):
 
 
 def write_sf_hub_pages(sf_dir, dated, dated_all, total_events, n_sources, site_url=None):
-    """Write <sf_dir>/<slug>/index.html for every hub in SF_HUBS."""
+    """Write <sf_dir>/<slug>/index.html for every hub in SF_HUBS (and shows.json beside a styled one).
+    Returns the index.html paths."""
     site_url = (site_url or seo.get_site_url()).rstrip("/")
     written = []
     for slug, hub in SF_HUBS.items():
         source_dated = (dated_all if dated_all is not None else dated) if hub.get("use_dated_all") else dated
         hub_dir = os.path.join(sf_dir, slug)
         os.makedirs(hub_dir, exist_ok=True)
-        path = os.path.join(hub_dir, "index.html")
-        with open(path, "w", encoding="utf-8") as f:
-            f.write(render_sf_hub_page(slug, source_dated, site_url=site_url))
-        written.append(path)
+        files = {}
+        html = render_sf_hub_page(slug, source_dated, site_url=site_url, files_out=files)
+        for name, text in [("index.html", html)] + sorted(files.items()):   # files: a styled page's shows.json
+            with open(os.path.join(hub_dir, name), "w", encoding="utf-8") as f:
+                f.write(text)
+        written.append(os.path.join(hub_dir, "index.html"))
     return written
 
 

@@ -186,11 +186,11 @@ body.tech-hub main { max-width: none; padding: 0 0 56px; }
 """
 
 
-def _clean_venue(e):
+def _clean_venue(e, fallback="NYC"):
     v = (e.get("venue") or e.get("_source_venue") or "").strip()
     v = re.sub(r"\s*\((?=[^)]*\d)[^)]*\)\s*$", "", v)
     v = re.sub(r"(?i)\s*\(own calendar\)$", "", v)
-    return v or "NYC"
+    return v or fallback
 
 
 def _topics_for(e):
@@ -207,9 +207,12 @@ def _fmt_time(t):
     return f"{h}:{t.minute:02d} {ampm}" if t.minute else f"{h}:00 {ampm}"
 
 
-def render_body(events, city_of, is_free_fn, query, title, subtitle, city_labels):
-    """Return (hero_html, filters_html, body_html) for seo.render_hub_page()."""
-    today = datetime.now(EASTERN).date()
+def render_body(events, city_of, is_free_fn, query, title, subtitle, city_labels, area=None):
+    """Return (hero_html, filters_html, body_html) for seo.render_hub_page(). area (hub_area.HubArea) is
+    the city: NYC unless given."""
+    import hub_area
+    area = area or hub_area.NYC
+    today = datetime.now(area.tz).date()
     rows = []
     chan_counts = {k: 0 for k, *_ in CHANNELS}
     boro_counts = {}
@@ -220,10 +223,10 @@ def render_body(events, city_of, is_free_fn, query, title, subtitle, city_labels
         if not t:
             continue
         d = t.date()
-        venue = _clean_venue(e)
+        venue = _clean_venue(e, area.name)
         venues.add(venue)
-        geo = resolve_event_geo(e) or {}
-        borough = city_of(e) or "manhattan"
+        geo = (resolve_event_geo(e) if area.is_default else area.geo(e)) or {}
+        borough = city_of(e) or area.order[0]
         b_label = city_labels.get(borough, borough.replace("_", " ").title())
         is_free = bool(is_free_fn(e))
         topics = _topics_for(e)
@@ -237,7 +240,8 @@ def render_body(events, city_of, is_free_fn, query, title, subtitle, city_labels
             "title": (e.get("name") or "").strip(),
             "url": (e.get("url") or "").strip(),
             "venue": venue,
-            "area": (geo.get("neighborhood") or b_label).strip(),
+            "area": (geo.get("neighborhood") or (area.neighborhood(borough, e, geo) if area.neighborhood else "")
+                     or b_label).strip(),
             "borough": borough,
             "date": d.isoformat(),
             "day_hdr": d.strftime("%A, %B %-d"),
@@ -250,18 +254,19 @@ def render_body(events, city_of, is_free_fn, query, title, subtitle, city_labels
             "lng": round(float(lng), 5) if isinstance(lng, (int, float)) else None,
         })
 
+    kicker = escape(area.name.upper())
     hero = (
         '<section class="th-hero"><div class="th-hero-inner">'
-        '<p class="th-kicker">NYC · TECH &amp; STARTUP EVENTS</p>'
-        '<h1>New York Tech, AI &amp; Startup Events</h1>'
-        f'<p class="th-sub">{len(rows):,} upcoming conferences, AI meetups, hackathons, founder socials and demos across {len(venues)} NYC venues — pulled directly from Luma organizer calendars, Meetup &amp; Eventbrite.</p>'
+        f'<p class="th-kicker">{kicker} · TECH &amp; STARTUP EVENTS</p>'
+        f'<h1>{escape(area.long_name)} Tech, AI &amp; Startup Events</h1>'
+        f'<p class="th-sub">{len(rows):,} upcoming conferences, AI meetups, hackathons, founder socials and demos across {len(venues)} {escape(area.name)} venues — pulled directly from Luma organizer calendars, Meetup &amp; Eventbrite.</p>'
         '</div></section>'
     )
 
     boro_chks = "".join(
         f'<label class="th-chk"><input type="checkbox" class="th-boro-chk" value="{b}" checked>'
-        f'<span>{escape(BOROUGH_DISPLAY.get(b, b.title()))}</span><span class="th-chk-cnt">{boro_counts[b]}</span></label>'
-        for b in BOROUGH_ORDER if b in boro_counts
+        f'<span>{escape(area.display.get(b, b.title()))}</span><span class="th-chk-cnt">{boro_counts[b]}</span></label>'
+        for b in area.order if b in boro_counts
     )
     topic_chks = "".join(
         f'<label class="th-chk"><input type="checkbox" class="th-topic-chk" value="{k}" checked>'
@@ -281,13 +286,13 @@ def render_body(events, city_of, is_free_fn, query, title, subtitle, city_labels
         '<option value="weekend">This Weekend</option>'
         '<option value="week">Next 7 Days</option>'
         '</select></div>'
-        f'<div class="th-fg"><p class="th-fg-title">Borough</p>{boro_chks}</div>'
+        f'<div class="th-fg"><p class="th-fg-title">{area.filter_title}</p>{boro_chks}</div>'
         f'<div class="th-fg"><p class="th-fg-title">Topics</p>{topic_chks}</div>'
         '<div class="th-fg"><p class="th-fg-title">Options</p>'
         '<label class="th-chk"><input type="checkbox" id="th-free"><span>Free events only</span></label></div>'
         '<button type="button" class="th-reset" id="th-reset">↺ Reset filters</button>'
         '<div class="th-fg"><p class="th-fg-title">Event Map</p>'
-        '<div class="th-map-wrap"><div id="th-map" aria-label="NYC tech events map"></div></div></div>'
+        f'<div class="th-map-wrap"><div id="th-map" aria-label="{escape(area.name)} tech events map"></div></div></div>'
         '</aside>'
     )
 
@@ -298,10 +303,10 @@ def render_body(events, city_of, is_free_fn, query, title, subtitle, city_labels
     )
 
     topic_labels = {k: lbl.split(" &")[0] for k, lbl, *_ in CHANNELS}
-    data_json = json.dumps(
-        {"today": today.isoformat(), "labels": topic_labels, "boroOrder": list(BOROUGH_ORDER), "boroDisplay": BOROUGH_DISPLAY, "events": rows},
-        ensure_ascii=False,
-    ).replace("</", "<\\/")
+    payload = {"today": today.isoformat(), "labels": topic_labels, "boroOrder": list(area.order), "boroDisplay": area.display, "events": rows}
+    if not area.is_default:   # the page's JS reads these; NYC's are its defaults
+        payload.update(tz=area.tz_name, center=list(area.center))
+    data_json = json.dumps(payload, ensure_ascii=False).replace("</", "<\\/")
 
     body = (
         '<div class="th-layout">'
@@ -332,7 +337,7 @@ TECH_JS = f"""<script>
   var limit = PAGE;
 
   var today;
-  try {{ today = new Intl.DateTimeFormat('en-CA', {{ timeZone: 'America/New_York' }}).format(new Date()); }}
+  try {{ today = new Intl.DateTimeFormat('en-CA', {{ timeZone: payload.tz || 'America/New_York' }}).format(new Date()); }}
   catch (e) {{ today = payload.today; }}
   function addDays(iso, n) {{
     var d = new Date(iso + 'T12:00:00Z');
@@ -372,7 +377,8 @@ TECH_JS = f"""<script>
     if (map || typeof L === 'undefined') return;
     var el = document.getElementById('th-map');
     if (!el) return;
-    map = L.map(el, {{ scrollWheelZoom: false }}).setView([40.736, -73.992], 11);
+    var mc = payload.center || [40.736, -73.992, 11];
+    map = L.map(el, {{ scrollWheelZoom: false }}).setView([mc[0], mc[1]], mc[2]);
     // OpenStreetMap tiles, like the main calendar's map (CARTO basemaps now need an API key and
     // serve an "API KEY REQUIRED" placeholder tile without one).
     var tiles = L.tileLayer('https://tile.openstreetmap.org/{{z}}/{{x}}/{{y}}.png', {{
