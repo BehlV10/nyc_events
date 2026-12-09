@@ -3449,6 +3449,9 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
         )
         json_ld = ""
         seo_directory_html = ""
+        if cfg.key == "sf":
+            import sf_hubs
+            seo_directory_html = sf_hubs.build_sf_hub_directory_html()
     else:
         seo_head = seo.build_seo_meta_tags(description=seo.default_description(total), site_url=site_url)
         json_ld = seo.build_json_ld(dated, total, site_url=site_url)
@@ -3783,13 +3786,18 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
         useful_block = ""
         if active_static_links:
             if cfg:
+                sf_guides_html = ""
+                if cfg.key == "sf":
+                    import sf_hubs
+                    sf_guides_html = sf_hubs.build_sf_featured_guides_html()
                 link_items = "".join(
                     f'<li><a href="{escape(u)}" target="_blank" rel="noopener">{escape(n)}</a></li>'
                     for n, u in active_static_links
                 )
                 useful_block = f'''
         <div class="useful-inner">
-          <h3>Useful {escape(cfg.short_name)} links</h3>
+          {sf_guides_html}
+          <h3{' style="margin-top:16px;"' if sf_guides_html else ''}>Useful {escape(cfg.short_name)} links</h3>
           <ul class="deals-list">{link_items}</ul>
         </div>'''
             else:

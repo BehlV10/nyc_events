@@ -139,6 +139,24 @@ def sf_deferred_days_html(n):
     return send_from_directory(os.path.join(base, "sanfrancisco"), f"deferred_days_{n}.html")
 
 
+@app.get("/sanfrancisco/<path:subpath>")
+def sanfrancisco_subpath(subpath):
+    """Serve exported SF Bay Area hub subpages (/sanfrancisco/<slug>/) and static assets."""
+    if ".." in subpath:
+        return ("Not found", 404)
+    base = os.path.dirname(os.path.abspath(__file__))
+    sf_dir = os.path.join(base, "sanfrancisco")
+    rel = subpath.strip("/")
+    target = os.path.join(sf_dir, rel)
+    if os.path.isdir(target):
+        rel = os.path.join(rel, "index.html")
+    allowed = rel.endswith((".xml", ".ics", ".txt", ".jpg", ".json", ".html",
+                            ".ico", ".svg", ".png", ".webmanifest"))
+    if not allowed or not os.path.isfile(os.path.join(sf_dir, rel)):
+        return ("Not found", 404)
+    return send_from_directory(sf_dir, rel)
+
+
 @app.get("/api/events")
 def api_events():
     return jsonify(_get_events_nonblocking(force="refresh" in request.args))
@@ -348,6 +366,21 @@ def export_sf_html(dest="sanfrancisco/index.html", source_json="sf_events.json")
             print(f"wrote SF API data files: {len(written)} files")
         except Exception as exc:  # noqa: BLE001 - the page is already written
             print(f"Warning: failed to write SF API data files: {exc}")
+
+    if ctx.get("dated") is not None:
+        try:
+            import sf_hubs
+            written = sf_hubs.write_sf_hub_pages(
+                out_dir,
+                ctx["dated"],
+                ctx.get("dated_all") or ctx["dated"],
+                ctx.get("total", 0),
+                ctx.get("n_sources", 0),
+                site_url=ctx.get("site_url"),
+            )
+            print(f"wrote SF hub pages: {len(written)} files")
+        except Exception as exc:  # noqa: BLE001 - report and keep exporting
+            print(f"Warning: failed to write SF hub pages: {exc}")
 
 
 def run_diagnostics(filter_name=None):
