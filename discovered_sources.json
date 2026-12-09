@@ -340,6 +340,403 @@
       },
       "default_category": "theater",
       "added": "2026-12-06"
+    },
+    {
+      "name": "Anyone Comics (own calendar)",
+      "venue": "Anyone Comics",
+      "url": "https://www.anyonecomics.com/events",
+      "scraper": "squarespace",
+      "kwargs": {
+        "venue": "Anyone Comics"
+      },
+      "default_category": "gaming",
+      "added": "2026-12-09",
+      "found_via": "OpenStreetMap",
+      "drop_re": "(?i)^(?:closed|private (?:party|event)|.*\\bbooked\\b.*|thanksgiving|christmas(?: eve| day)?|holiday hours)$"
+    },
+    {
+      "name": "BAAD! Bronx Academy of Arts and Dance (own calendar)",
+      "venue": "BAAD! Bronx Academy of Arts and Dance",
+      "url": "https://www.eventbrite.com/api/v3/organizers/77920974233/events/",
+      "scraper": "eventbrite_org",
+      "default_category": "theater",
+      "added": "2026-12-09",
+      "found_via": "OpenStreetMap",
+      "venue_name": "BAAD! Bronx Academy of Arts and Dance",
+      "drop_re": "(?i)^(?:closed|private (?:party|event)|.*\\bbooked\\b.*|thanksgiving|christmas(?: eve| day)?|holiday hours)$"
+    },
+    {
+      "name": "BK Made Comedy (own calendar)",
+      "venue": "BK Made Comedy",
+      "url": "https://www.bkmadecomedy.com/event-list",
+      "scraper": "wix",
+      "default_category": "comedy",
+      "added": "2026-12-09",
+      "found_via": "OpenStreetMap",
+      "venue_name": "BK Made Comedy",
+      "drop_re": "(?i)^(?:closed|private (?:party|event)|.*\\bbooked\\b.*|thanksgiving|christmas(?: eve| day)?|holiday hours)$"
+    },
+    {
+      "name": "Dive Bar BK (own calendar)",
+      "venue": "Dive Bar BK",
+      "url": "https://www.divebarbk.com/",
+      "scraper": "wix",
+      "default_category": "clubbing",
+      "added": "2026-12-09",
+      "found_via": "OpenStreetMap",
+      "venue_name": "Dive Bar BK",
+      "drop_re": "(?i)^(?:closed|private (?:party|event)|.*\\bbooked\\b.*|thanksgiving|christmas(?: eve| day)?|holiday hours)$"
+    },
+    {
+      "name": "Dive Bar LIC (own calendar)",
+      "venue": "Dive Bar LIC",
+      "url": "https://divebarlic.com/events",
+      "scraper": "jsonld",
+      "kwargs": {
+        "venue": "Dive Bar LIC",
+        "address": "33-10 36th Avenue, Long Island City, NY"
+      },
+      "default_category": "clubbing",
+      "added": "2026-12-09",
+      "found_via": "OpenStreetMap",
+      "venue_name": "Dive Bar LIC",
+      "drop_re": "(?i)^(?:closed|private (?:party|event)|.*\\bbooked\\b.*|thanksgiving|christmas(?: eve| day)?|holiday hours)$"
+    },
+    {
+      "name": "Every Thing Goes Book Cafe (own calendar)",
+      "venue": "Every Thing Goes Book Cafe",
+      "url": "https://www.etgstores.com/events",
+      "scraper": "squarespace",
+      "kwargs": {
+        "venue": "Every Thing Goes Book Cafe",
+        "address": "208 Bay Street, Staten Island, NY"
+      },
+      "default_category": "books",
+      "added": "2026-12-09",
+      "found_via": "OpenStreetMap",
+      "drop_re": "(?i)^(?:closed|private (?:party|event)|.*\\bbooked\\b.*|thanksgiving|christmas(?: eve| day)?|holiday hours)$|^.*celebration of life"
+    },
+    {
+      "name": "Fred's Dog House (own calendar)",
+      "venue": "Fred's Dog House",
+      "url": "https://www.eventbrite.com/api/v3/organizers/64328629213/events/",
+      "scraper": "eventbrite_org",
+      "default_category": "music",
+      "added": "2026-12-09",
+      "found_via": "OpenStreetMap",
+      "venue_name": "Fred's Dog House",
+      "drop_re": "(?i)^(?:closed|private (?:party|event)|.*\\bbooked\\b.*|thanksgiving|christmas(?: eve| day)?|holiday hours)$"
+    },
+    {
+      "name": "Freddy's (own calendar)",
+      "venue": "Freddy's",
+      "url": "https://www.freddysbar.com/events",
+      "scraper": "squarespace",
+      "kwargs": {
+        "venue": "Freddy's"
+      },
+      "default_category": "music",
+      "added": "2026-12-09",
+      "found_via": "OpenStreetMap",
+      "drop_re": "(?i)^(?:closed|private (?:party|event)|.*\\bbooked\\b.*|thanksgiving|christmas(?: eve| day)?|holiday hours)$"
+    },
+    {
+      "name": "Ginger's Bar (own calendar)",
+      "venue": "Ginger's Bar",
+      "url": "https://www.gingersbarbk.com/events",
+      "scraper": "squarespace",
+      "kwargs": {
+        "venue": "Ginger's Bar",
+        "address": "363 5th Avenue, Brooklyn, NY"
+      },
+      "default_category": "clubbing",
+      "added": "2026-12-09",
+      "found_via": "OpenStreetMap",
+      "drop_re": "(?i)^(?:closed|private (?:party|event)|.*\\bbooked\\b.*|thanksgiving|christmas(?: eve| day)?|holiday hours)$"
+    },
+    {
+      "name": "Grace & Ruby's (own calendar)",
+      "venue": "Grace & Ruby's",
+      "url": "https://www.graceandrubysbk.com/events",
+      "scraper": "squarespace",
+      "kwargs": {
+        "venue": "Grace & Ruby's",
+        "address": "134 Kingsland Avenue, Brooklyn, NY"
+      },
+      "default_category": "community",
+      "added": "2026-12-09",
+      "found_via": "OpenStreetMap",
+      "drop_re": "(?i)^(?:closed|private (?:party|event)|.*\\bbooked\\b.*|thanksgiving|christmas(?: eve| day)?|holiday hours)$"
+    },
+    {
+      "name": "Hungarian House of New York (own calendar)",
+      "venue": "Hungarian House of New York",
+      "url": "https://www.hungarianhouse.org/event-list",
+      "scraper": "wix",
+      "default_category": "music",
+      "added": "2026-12-09",
+      "found_via": "OpenStreetMap",
+      "venue_name": "Hungarian House of New York",
+      "drop_re": "(?i)^(?:closed|private (?:party|event)|.*\\bbooked\\b.*|thanksgiving|christmas(?: eve| day)?|holiday hours)$"
+    },
+    {
+      "name": "IBeam Brooklyn (own calendar)",
+      "venue": "IBeam Brooklyn",
+      "url": "https://www.ibeambrooklyn.com",
+      "scraper": "squarespace",
+      "kwargs": {
+        "venue": "IBeam Brooklyn"
+      },
+      "default_category": "music",
+      "added": "2026-12-09",
+      "found_via": "OpenStreetMap",
+      "drop_re": "(?i)^(?:closed|private (?:party|event)|.*\\bbooked\\b.*|thanksgiving|christmas(?: eve| day)?|holiday hours)$"
+    },
+    {
+      "name": "Kato Sake Works (own calendar)",
+      "venue": "Kato Sake Works",
+      "url": "https://www.katosakeworks.com/events",
+      "scraper": "squarespace",
+      "kwargs": {
+        "venue": "Kato Sake Works",
+        "address": "379 Troutman Street, Brooklyn, NY"
+      },
+      "default_category": "food",
+      "added": "2026-12-09",
+      "found_via": "OpenStreetMap",
+      "drop_re": "(?i)^(?:closed|private (?:party|event)|.*\\bbooked\\b.*|thanksgiving|christmas(?: eve| day)?|holiday hours)$"
+    },
+    {
+      "name": "LIC Bar (own calendar)",
+      "venue": "LIC Bar",
+      "url": "https://www.licbar.com/",
+      "scraper": "wix",
+      "default_category": "music",
+      "added": "2026-12-09",
+      "found_via": "OpenStreetMap",
+      "venue_name": "LIC Bar",
+      "drop_re": "(?i)^(?:closed|private (?:party|event)|.*\\bbooked\\b.*|thanksgiving|christmas(?: eve| day)?|holiday hours)$"
+    },
+    {
+      "name": "Lowlands Bar (own calendar)",
+      "venue": "Lowlands Bar",
+      "url": "https://www.lowlandsbar.com/events",
+      "scraper": "squarespace",
+      "kwargs": {
+        "venue": "Lowlands Bar",
+        "address": "543 3rd Avenue, Brooklyn, NY"
+      },
+      "default_category": "music",
+      "added": "2026-12-09",
+      "found_via": "OpenStreetMap",
+      "drop_re": "(?i)^(?:closed|private (?:party|event)|.*\\bbooked\\b.*|thanksgiving|christmas(?: eve| day)?|holiday hours)$"
+    },
+    {
+      "name": "Madame X (own calendar)",
+      "venue": "Madame X",
+      "url": "https://www.madamex.com/events",
+      "scraper": "squarespace",
+      "kwargs": {
+        "venue": "Madame X"
+      },
+      "default_category": "clubbing",
+      "added": "2026-12-09",
+      "found_via": "OpenStreetMap",
+      "drop_re": "(?i)^(?:closed|private (?:party|event)|.*\\bbooked\\b.*|thanksgiving|christmas(?: eve| day)?|holiday hours)$"
+    },
+    {
+      "name": "Martin E. Segal Theatre Center (own calendar)",
+      "venue": "Martin E. Segal Theatre Center",
+      "url": "https://www.thesegalcenter.org/",
+      "scraper": "wix",
+      "default_category": "theater",
+      "added": "2026-12-09",
+      "found_via": "OpenStreetMap",
+      "venue_name": "Martin E. Segal Theatre Center",
+      "drop_re": "(?i)^(?:closed|private (?:party|event)|.*\\bbooked\\b.*|thanksgiving|christmas(?: eve| day)?|holiday hours)$"
+    },
+    {
+      "name": "Motel No Tell (own calendar)",
+      "venue": "Motel No Tell",
+      "url": "https://www.motelnotellnyc.com/events",
+      "scraper": "squarespace",
+      "kwargs": {
+        "venue": "Motel No Tell"
+      },
+      "default_category": "clubbing",
+      "added": "2026-12-09",
+      "found_via": "OpenStreetMap",
+      "drop_re": "(?i)^(?:closed|private (?:party|event)|.*\\bbooked\\b.*|thanksgiving|christmas(?: eve| day)?|holiday hours)$"
+    },
+    {
+      "name": "New York Irish Center (own calendar)",
+      "venue": "New York Irish Center",
+      "url": "https://www.newyorkirishcenter.org/events",
+      "scraper": "squarespace",
+      "kwargs": {
+        "venue": "New York Irish Center"
+      },
+      "default_category": "community",
+      "added": "2026-12-09",
+      "found_via": "OpenStreetMap",
+      "drop_re": "(?i)^(?:closed|private (?:party|event)|.*\\bbooked\\b.*|thanksgiving|christmas(?: eve| day)?|holiday hours)$"
+    },
+    {
+      "name": "Nurse Bettie (own calendar)",
+      "venue": "Nurse Bettie",
+      "url": "https://www.eventbrite.com/api/v3/organizers/12278781996/events/",
+      "scraper": "eventbrite_org",
+      "default_category": "theater",
+      "added": "2026-12-09",
+      "found_via": "OpenStreetMap",
+      "venue_name": "Nurse Bettie",
+      "drop_re": "(?i)^(?:closed|private (?:party|event)|.*\\bbooked\\b.*|thanksgiving|christmas(?: eve| day)?|holiday hours)$"
+    },
+    {
+      "name": "Forest Park Trust (own calendar)",
+      "venue": "Forest Park Trust",
+      "url": "https://forestparktrust.org/events",
+      "scraper": "squarespace",
+      "kwargs": {
+        "venue": "Forest Park Trust"
+      },
+      "default_category": "outdoors",
+      "added": "2026-12-09",
+      "found_via": "OpenStreetMap",
+      "drop_re": "(?i)^(?:closed|private (?:party|event)|.*\\bbooked\\b.*|thanksgiving|christmas(?: eve| day)?|holiday hours)$"
+    },
+    {
+      "name": "Open Source Gallery (own calendar)",
+      "venue": "Open Source Gallery",
+      "url": "https://open-source-gallery.org/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "default_category": "art",
+      "added": "2026-12-09",
+      "found_via": "OpenStreetMap",
+      "venue_name": "Open Source Gallery",
+      "drop_re": "(?i)^(?:closed|private (?:party|event)|.*\\bbooked\\b.*|thanksgiving|christmas(?: eve| day)?|holiday hours)$"
+    },
+    {
+      "name": "PubKey (own calendar)",
+      "venue": "PubKey",
+      "url": "https://pubkey.bar/events",
+      "scraper": "jsonld",
+      "kwargs": {
+        "venue": "PubKey",
+        "address": "85 Washington Place, New York, NY"
+      },
+      "default_category": "community",
+      "added": "2026-12-09",
+      "found_via": "OpenStreetMap",
+      "venue_name": "PubKey",
+      "drop_re": "(?i)^(?:closed|private (?:party|event)|.*\\bbooked\\b.*|thanksgiving|christmas(?: eve| day)?|holiday hours)$"
+    },
+    {
+      "name": "Resobox (own calendar)",
+      "venue": "Resobox",
+      "url": "https://resobox.com/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "default_category": "community",
+      "added": "2026-12-09",
+      "found_via": "OpenStreetMap",
+      "venue_name": "Resobox",
+      "drop_re": "(?i)^(?:closed|private (?:party|event)|.*\\bbooked\\b.*|thanksgiving|christmas(?: eve| day)?|holiday hours)$"
+    },
+    {
+      "name": "Resorts World NYC (own calendar)",
+      "venue": "Resorts World NYC",
+      "url": "https://rwnewyork.com/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "default_category": "music",
+      "added": "2026-12-09",
+      "found_via": "OpenStreetMap",
+      "venue_name": "Resorts World NYC",
+      "drop_re": "(?i)^(?:closed|private (?:party|event)|.*\\bbooked\\b.*|thanksgiving|christmas(?: eve| day)?|holiday hours)$"
+    },
+    {
+      "name": "Signal (own calendar)",
+      "venue": "Signal",
+      "url": "https://www.signalnyc.club/events",
+      "scraper": "squarespace",
+      "kwargs": {
+        "venue": "Signal",
+        "address": "175 Morgan Avenue, Brooklyn, NY"
+      },
+      "default_category": "clubbing",
+      "added": "2026-12-09",
+      "found_via": "OpenStreetMap",
+      "drop_re": "(?i)^(?:closed|private (?:party|event)|.*\\bbooked\\b.*|thanksgiving|christmas(?: eve| day)?|holiday hours)$"
+    },
+    {
+      "name": "Spoke the Hub (own calendar)",
+      "venue": "Spoke the Hub",
+      "url": "https://spokethehub.org/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "default_category": "dance",
+      "added": "2026-12-09",
+      "found_via": "OpenStreetMap",
+      "venue_name": "Spoke the Hub",
+      "drop_re": "(?i)^(?:closed|private (?:party|event)|.*\\bbooked\\b.*|thanksgiving|christmas(?: eve| day)?|holiday hours)$"
+    },
+    {
+      "name": "Sunset Stoop (own calendar)",
+      "venue": "Sunset Stoop",
+      "url": "https://www.sunsetstoop.com/events",
+      "scraper": "wix",
+      "default_category": "community",
+      "added": "2026-12-09",
+      "found_via": "OpenStreetMap",
+      "venue_name": "Sunset Stoop",
+      "drop_re": "(?i)^(?:closed|private (?:party|event)|.*\\bbooked\\b.*|thanksgiving|christmas(?: eve| day)?|holiday hours)$"
+    },
+    {
+      "name": "Talon Bar (own calendar)",
+      "venue": "Talon Bar",
+      "url": "https://www.talonbar.com/events",
+      "scraper": "squarespace",
+      "kwargs": {
+        "venue": "Talon Bar"
+      },
+      "default_category": "clubbing",
+      "added": "2026-12-09",
+      "found_via": "OpenStreetMap",
+      "drop_re": "(?i)^(?:closed|private (?:party|event)|.*\\bbooked\\b.*|thanksgiving|christmas(?: eve| day)?|holiday hours)$"
+    },
+    {
+      "name": "Terraza 7 (own calendar)",
+      "venue": "Terraza 7",
+      "url": "https://www.terraza7.com/",
+      "scraper": "wix",
+      "default_category": "music",
+      "added": "2026-12-09",
+      "found_via": "OpenStreetMap",
+      "venue_name": "Terraza 7",
+      "drop_re": "(?i)^(?:closed|private (?:party|event)|.*\\bbooked\\b.*|thanksgiving|christmas(?: eve| day)?|holiday hours)$"
+    },
+    {
+      "name": "The Carcosa Club (own calendar)",
+      "venue": "The Carcosa Club",
+      "url": "https://www.carcosaclub.com/events",
+      "scraper": "squarespace",
+      "kwargs": {
+        "venue": "The Carcosa Club",
+        "address": "982 Manhattan Avenue, Brooklyn, NY"
+      },
+      "default_category": "gaming",
+      "added": "2026-12-09",
+      "found_via": "OpenStreetMap",
+      "drop_re": "(?i)^(?:closed|private (?:party|event)|.*\\bbooked\\b.*|thanksgiving|christmas(?: eve| day)?|holiday hours)$"
+    },
+    {
+      "name": "UnionDocs (own calendar)",
+      "venue": "UnionDocs",
+      "url": "https://uniondocs.org/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "default_category": "film",
+      "added": "2026-12-09",
+      "found_via": "OpenStreetMap",
+      "venue_name": "UnionDocs",
+      "drop_re": "(?i)^(?:closed|private (?:party|event)|.*\\bbooked\\b.*|thanksgiving|christmas(?: eve| day)?|holiday hours)$"
     }
   ],
   "pending": [
@@ -410,6 +807,51 @@
     {
       "url": "https://dice.fm/venue/15526",
       "reason": "the same rooftop-party promo every night"
+    },
+    {
+      "url": "https://www.newyorkcitytheatre.com/shows",
+      "from_website": "http://www.august-wilson-theatre.com/",
+      "reason": "probe found a ticket-reseller listing site, not the theatre"
+    },
+    {
+      "url": "https://brooklyncenterstage.com/schedule",
+      "from_website": "https://brooklyncenterstage.com",
+      "reason": "dance-studio class timetable"
+    },
+    {
+      "url": "https://www.eastvillagebasement.com/calendar",
+      "from_website": "https://www.eastvillagebasement.com/",
+      "reason": "template placeholder events"
+    },
+    {
+      "url": "https://www.izakayajuraku.com/events",
+      "from_website": "https://www.izakayajuraku.com/",
+      "reason": "events are a touring Nutcracker show elsewhere (Fort Lee NJ)"
+    },
+    {
+      "url": "https://www.riverdaleonline.org/rnhcalendar",
+      "from_website": "https://www.riverdaleonline.org/",
+      "reason": "routine community-center schedule (pickleball, open houses)"
+    },
+    {
+      "url": "https://www.bcny.org/wp-json/tribe/events/v1/events",
+      "from_website": "https://www.bcny.org",
+      "reason": "members-only clubhouse calendar"
+    },
+    {
+      "url": "https://www.thewordischange.com/events",
+      "from_website": "https://www.thewordischange.com/",
+      "reason": "study groups and an 'Upcoming Events' placeholder"
+    },
+    {
+      "url": "https://www.livenation.com/venue/KovZpZAEAdaA/gramercy-theatre-events",
+      "from_website": "http://venue.thegramercytheatre.com/",
+      "reason": "Live Nation listing, already covered by Ticketmaster"
+    },
+    {
+      "url": "https://www.eventbrite.com/api/v3/organizers/6773721445/events/",
+      "from_website": "https://www.antuns.com/",
+      "reason": "banquet hall: senior luncheons and a ticketed NYE party"
     }
   ]
 }
