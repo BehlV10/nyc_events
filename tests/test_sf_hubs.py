@@ -269,7 +269,7 @@ class TestSFHubs(unittest.TestCase):
                     "The best of NYC in your inbox", 'href="privacy/"', 'href="schedule/"'):
             self.assertNotIn(nyc, html)
         self.assertIn("SF Bay Area Live Map", html)
-        self.assertIn("🗽 Switch to NYC", html)
+        self.assertNotIn("pill-refresh", html)   # no city switch: each city's page stands alone
         self.assertIn('href="/privacy/"', html)
         self.assertIn('<option value="east_bay">East Bay</option>', html)
         self.assertIn("SF Bay Area, CA", html)   # map popup "Open in Google Maps" search
@@ -325,3 +325,14 @@ class SFSidebarOrderTest(unittest.TestCase):
         heads = re.findall(r"<h3[^>]*>(.*?)</h3>", aside)
         self.assertEqual(heads[0], "Featured Guides")
         self.assertEqual(aside.count("Featured Guides"), 1)
+
+
+class NoCitySwitchTest(unittest.TestCase):
+    def test_nyc_page_has_no_city_switch_or_banner_rule(self):
+        import template
+        html = template.render_page({})
+        self.assertNotIn("pill-refresh\"", html)
+        self.assertNotIn('href="/sanfrancisco/" class=', html)
+        banner_css = html[html.index("  .banner {"):]
+        banner_css = banner_css[:banner_css.index("}")]
+        self.assertNotIn("border-bottom", banner_css)
