@@ -9501,13 +9501,47 @@ _TRIBE_VENUE_DEFAULTS = {
 }
 
 
-def scrape_tribe_events_api(url, ua, only_nyc=False, max_pages=4):
+def _tribe_item_tz(item):
+    """The event's own IANA timezone from a Tribe API item, or None.
+
+    UTC / bare offsets are skipped: a site left on WordPress's UTC default still types
+    local wall-clock times, so its start_date is local and its utc_start_date is wrong."""
+    name = str(item.get("timezone") or "").strip()
+    if "/" not in name or name.startswith("Etc/") or name.upper().startswith("UTC"):
+        return None
+    try:
+        return ZoneInfo(name)
+    except Exception:
+        return None
+
+
+def _tribe_item_dt(item, field, fallback_tz):
+    """Parse a Tribe item's start/end into an aware datetime in the event's local zone.
+
+    Prefers utc_<field> when the item names a real timezone; otherwise the naive <field>
+    is read as wall-clock time in that zone, or in fallback_tz (Eastern for NYC feeds)."""
+    item_tz = _tribe_item_tz(item)
+    local_tz = item_tz or fallback_tz
+    utc_str = item.get(f"utc_{field}") or ""
+    if item_tz and utc_str:
+        try:
+            return datetime.strptime(utc_str[:19], "%Y-%m-%d %H:%M:%S").replace(
+                tzinfo=timezone.utc).astimezone(local_tz)
+        except ValueError:
+            pass
+    raw = item.get(field) or ""
+    return datetime.strptime(raw[:19], "%Y-%m-%d %H:%M:%S").replace(tzinfo=local_tz)
+
+
+def scrape_tribe_events_api(url, ua, only_nyc=False, max_pages=4, tz=None):
     """Scrape WordPress Tribe Events v1 REST API endpoints (/wp-json/tribe/events/v1/events).
 
-    only_nyc: multi-city chains (e.g. Sid Gold's) -- keep events whose venue address is in NYC."""
+    only_nyc: multi-city chains (e.g. Sid Gold's) -- keep events whose venue address is in NYC.
+    tz: the feed's home timezone (default Eastern), used when an item names none of its own."""
     events = []
     seen = set()
-    now_et = datetime.now(EASTERN)
+    feed_tz = tz or EASTERN
+    now_et = datetime.now(feed_tz)
     req_url = url
     if "start_date=" not in req_url:
         sep = "&" if "?" in req_url else "?"
@@ -9545,12 +9579,10 @@ def scrape_tribe_events_api(url, ua, only_nyc=False, max_pages=4):
             if not title or is_placeholder_or_closed_event(title):
                 continue
 
-            start_str = item.get("start_date") or ""
-            if not start_str:
+            if not (item.get("start_date") or ""):
                 continue
             try:
-                dt_naive = datetime.strptime(start_str[:19], "%Y-%m-%d %H:%M:%S")
-                dt = dt_naive.replace(tzinfo=EASTERN)
+                dt = _tribe_item_dt(item, "start_date", feed_tz)
             except Exception:
                 continue
             if dt.hour == 0 and dt.minute == 0:
@@ -9605,7 +9637,7 @@ def scrape_tribe_events_api(url, ua, only_nyc=False, max_pages=4):
             if only_nyc and not re.search(r"\b(New York|Brooklyn|Queens|Bronx|Staten Island|NY 1[01]\d{3})\b", f"{ev_addr or ''} {v_name or ''}"):
                 continue
             try:
-                end_dt = datetime.strptime((item.get("end_date") or "")[:19], "%Y-%m-%d %H:%M:%S").replace(tzinfo=EASTERN)
+                end_dt = _tribe_item_dt(item, "end_date", feed_tz)
                 if end_dt > dt:
                     ev_dict["end"] = end_dt.astimezone(timezone.utc).isoformat()
             except ValueError:
