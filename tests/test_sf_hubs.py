@@ -363,3 +363,13 @@ class NoCitySwitchTest(unittest.TestCase):
         banner_css = html[html.index("  .banner {"):]
         banner_css = banner_css[:banner_css.index("}")]
         self.assertNotIn("border-bottom", banner_css)
+
+
+class EmptyStateTest(unittest.TestCase):
+    def test_empty_message_waits_for_loading_days(self):
+        import template
+        html = template.render_page({})
+        self.assertIn('id="no-events-text"', html)
+        self.assertIn("Loading events…", html)
+        self.assertIn("Check your filters", html)
+        self.assertIn("deferredChunks.some(c => c.state === 'loading')", html)
