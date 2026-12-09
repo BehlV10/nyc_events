@@ -1108,6 +1108,60 @@ class TestNYCEvents(unittest.TestCase):
         self.assertEqual(momi_evs[0]["neighborhood"], "Astoria")
         self.assertEqual(momi_evs[0]["price"], "$15")
 
+    def test_tribe_events_api_keeps_each_venues_local_time(self):
+        """Pacific Tribe feeds keep their wall-clock time; NYC feeds stay Eastern exactly as before."""
+        from scrapers import scrape_tribe_events_api
+        from sf_scrapers import PACIFIC
+        from unittest.mock import patch, MagicMock
+
+        day = (datetime.now(PACIFIC) + timedelta(days=3)).replace(hour=21, minute=30, second=0, microsecond=0)
+        local = day.strftime("%Y-%m-%d %H:%M:%S")
+        utc = day.astimezone(timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
+        end_local = (day + timedelta(hours=2)).strftime("%Y-%m-%d %H:%M:%S")
+
+        def run(events, url, **kw):
+            resp = MagicMock()
+            resp.json.return_value = {"events": events}
+            resp.raise_for_status = MagicMock()
+            with patch("scrapers._SESSION.get", return_value=resp) as get:
+                out = scrape_tribe_events_api(url, "TestUA", **kw)
+            return out, get.call_args[0][0]
+
+        def local_of(ev, tz):
+            return datetime.fromisoformat(ev["date"]).astimezone(tz)
+
+        # 1. Madrone-style item that names its timezone and gives utc_start_date
+        madrone = {"title": "Karaoke", "start_date": local, "utc_start_date": utc,
+                   "end_date": end_local, "timezone": "America/Los_Angeles",
+                   "url": "https://www.madroneartbar.com/event/karaoke/", "venue": {"venue": "Madrone Art Bar"}}
+        evs, _ = run([madrone], "https://www.madroneartbar.com/wp-json/tribe/events/v1/events",
+                     only_nyc=False, tz=PACIFIC)
+        self.assertEqual(len(evs), 1)
+        self.assertEqual(local_of(evs[0], PACIFIC).strftime("%H:%M"), "21:30")
+        self.assertEqual(datetime.fromisoformat(evs[0]["end"]).astimezone(PACIFIC).strftime("%H:%M"), "23:30")
+
+        # 2. Item with no timezone fields falls back to the feed's tz kwarg
+        bare = {"title": "Karaoke", "start_date": local, "url": "https://example.org/e/1"}
+        evs, req = run([bare], "https://www.madroneartbar.com/wp-json/tribe/events/v1/events",
+                       only_nyc=False, tz=PACIFIC)
+        self.assertEqual(local_of(evs[0], PACIFIC).strftime("%H:%M"), "21:30")
+        self.assertIn(f"start_date={datetime.now(PACIFIC).strftime('%Y-%m-%d')}", req)
+
+        # 3. A site left on WordPress's UTC default: start_date is still local wall-clock
+        utc_site = dict(bare, timezone="UTC", utc_start_date=local)
+        evs, _ = run([utc_site], "https://www.madroneartbar.com/wp-json/tribe/events/v1/events",
+                     only_nyc=False, tz=PACIFIC)
+        self.assertEqual(local_of(evs[0], PACIFIC).strftime("%H:%M"), "21:30")
+
+        # 4. NYC feed (no tz kwarg): naive and named-Eastern items both stay 21:30 ET
+        nyc_utc = day.replace(tzinfo=EASTERN).astimezone(timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
+        for item in ({"title": "Jazz Set", "start_date": local, "url": "https://example.org/e/2"},
+                     {"title": "Jazz Set", "start_date": local, "utc_start_date": nyc_utc,
+                      "timezone": "America/New_York", "url": "https://example.org/e/2"}):
+            evs, req = run([item], "https://example.org/wp-json/tribe/events/v1/events")
+            self.assertEqual(local_of(evs[0], EASTERN).strftime("%Y-%m-%d %H:%M"), day.strftime("%Y-%m-%d 21:30"))
+            self.assertIn(f"start_date={datetime.now(EASTERN).strftime('%Y-%m-%d')}", req)
+
     def test_meetup_apollo_and_brooklyn_brainery(self):
         """Verify Meetup __NEXT_DATA__ Apollo state scraping, Brooklyn Brainery scraper, and Brooklyn/Queens meetup classification."""
         from template import _event_city
