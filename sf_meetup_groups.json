@@ -1,0 +1,1045 @@
+{
+ "_doc": "Bay Area Meetup groups read from their own event pages (Meetup group: <slug> sources in sf_scrapers.py). Found 2026-12-09 from SF/Oakland Meetup keyword searches; kept groups with 2+ upcoming in-person Bay Area events. Edit freely.",
+ "groups": [
+  {
+   "slug": "come-dance-marin",
+   "category": "community"
+  },
+  {
+   "slug": "dance-classes-walnut-creek",
+   "category": "community"
+  },
+  {
+   "slug": "painting-and-drawing-lessons-meet-in-art-studio-in-sf",
+   "category": "community"
+  },
+  {
+   "slug": "east-bay-pickup-soccer",
+   "category": "outdoors"
+  },
+  {
+   "slug": "bay-area-dancing-for-singles-and-couples",
+   "category": "community"
+  },
+  {
+   "slug": "be-fit-hub",
+   "category": "community"
+  },
+  {
+   "slug": "sonoma-county-wanderers",
+   "category": "community"
+  },
+  {
+   "slug": "shutupandwritesfo",
+   "category": "community"
+  },
+  {
+   "slug": "refuse-refuse-san-francisco",
+   "category": "outdoors"
+  },
+  {
+   "slug": "noisebridge",
+   "category": "community"
+  },
+  {
+   "slug": "albany-area-walkers",
+   "category": "community"
+  },
+  {
+   "slug": "bay-area-outdoor-yoga",
+   "category": "sports"
+  },
+  {
+   "slug": "east-bay-donation-yoga",
+   "category": "sports"
+  },
+  {
+   "slug": "marin-pickleball-meetup-group-marincounty",
+   "category": "community"
+  },
+  {
+   "slug": "latin-ballroom-dance-classes-meetup-in-san-mateo",
+   "category": "dance"
+  },
+  {
+   "slug": "san-francisco-mindfulness-meetup",
+   "category": "community"
+  },
+  {
+   "slug": "hackerdojo",
+   "category": "gaming"
+  },
+  {
+   "slug": "bay-area-meditation-group",
+   "category": "community"
+  },
+  {
+   "slug": "queer-crush-norcal",
+   "category": "community"
+  },
+  {
+   "slug": "everythingsocialgroup",
+   "category": "community"
+  },
+  {
+   "slug": "bay-area-genx-boomers-social-meetup",
+   "category": "outdoors"
+  },
+  {
+   "slug": "milpitas-latin-dance-meetup-group",
+   "category": "food"
+  },
+  {
+   "slug": "sfweekdaysoccer",
+   "category": "sports"
+  },
+  {
+   "slug": "live-premium-project",
+   "category": "community"
+  },
+  {
+   "slug": "townflame",
+   "category": "community"
+  },
+  {
+   "slug": "rossiracquetclub",
+   "category": "community"
+  },
+  {
+   "slug": "walnut-creekactivefunfriends",
+   "category": "comedy"
+  },
+  {
+   "slug": "east-bay-over-60-social-club-meetup-group",
+   "category": "clubbing"
+  },
+  {
+   "slug": "salsa-bachata-group-classes-dance-party-in-san-mateo",
+   "category": "dance"
+  },
+  {
+   "slug": "universalchan",
+   "category": "community"
+  },
+  {
+   "slug": "sf-opera-attendee",
+   "category": "community"
+  },
+  {
+   "slug": "kiss-my-ace-tennis",
+   "category": "community"
+  },
+  {
+   "slug": "bay-area-active-social-20s-30s",
+   "category": "talks"
+  },
+  {
+   "slug": "southbaycomedy",
+   "category": "comedy"
+  },
+  {
+   "slug": "runbrc",
+   "category": "outdoors"
+  },
+  {
+   "slug": "singles-walks-social-club-by-lani",
+   "category": "community"
+  },
+  {
+   "slug": "marin-mahjong",
+   "category": "gaming"
+  },
+  {
+   "slug": "playgoldengate",
+   "category": "gaming"
+  },
+  {
+   "slug": "bay-area-mushroom-classes",
+   "category": "outdoors"
+  },
+  {
+   "slug": "pimd-lawn-bowling-bay-area",
+   "category": "community"
+  },
+  {
+   "slug": "sfbayarealanguagelovers",
+   "category": "comedy"
+  },
+  {
+   "slug": "ace-makerspace",
+   "category": "community"
+  },
+  {
+   "slug": "sf-55-neighborhood-walking-groups",
+   "category": "community"
+  },
+  {
+   "slug": "genuinepeoplesf",
+   "category": "comedy"
+  },
+  {
+   "slug": "sports-20",
+   "category": "community"
+  },
+  {
+   "slug": "americas-conscious-connections-singles",
+   "category": "community"
+  },
+  {
+   "slug": "boomer-women-with-time-sense-of-humor-pandemic-style",
+   "category": "community"
+  },
+  {
+   "slug": "the-north-beach-happy-hours-and-social-group",
+   "category": "comedy"
+  },
+  {
+   "slug": "christian-fun",
+   "category": "clubbing"
+  },
+  {
+   "slug": "socialwisedsf",
+   "category": "comedy"
+  },
+  {
+   "slug": "bay-area-hiking-walking-wellness-club",
+   "category": "community"
+  },
+  {
+   "slug": "danceenthusiasts",
+   "category": "dance"
+  },
+  {
+   "slug": "meetup-group-djkaiebw",
+   "category": "community"
+  },
+  {
+   "slug": "sanfranciscostartupfun",
+   "category": "comedy"
+  },
+  {
+   "slug": "norcalsports",
+   "category": "community"
+  },
+  {
+   "slug": "peninsula-pick-up-soccer-meetup-group",
+   "category": "sports"
+  },
+  {
+   "slug": "bayareasinglesdeterminated",
+   "category": "comedy"
+  },
+  {
+   "slug": "milos-ai-meetups",
+   "category": "community"
+  },
+  {
+   "slug": "sf-writers-in-their-20s-30s",
+   "category": "community"
+  },
+  {
+   "slug": "pacific-pipe-ropes",
+   "category": "sports"
+  },
+  {
+   "slug": "bayarea-conscious-breathing-and-eating",
+   "category": "community"
+  },
+  {
+   "slug": "sfgo-club",
+   "category": "community"
+  },
+  {
+   "slug": "lescopains",
+   "category": "community"
+  },
+  {
+   "slug": "palo-alto-blind-wine-society",
+   "category": "community"
+  },
+  {
+   "slug": "san-francisco-racquet-sports",
+   "category": "community"
+  },
+  {
+   "slug": "bay-area-roundnet",
+   "category": "community"
+  },
+  {
+   "slug": "san-francisco-volleyball-training-playing-meetup-group",
+   "category": "sports"
+  },
+  {
+   "slug": "downtowners20-40s",
+   "category": "community"
+  },
+  {
+   "slug": "zelo-chat",
+   "category": "community"
+  },
+  {
+   "slug": "south-bay-hiking-meetup",
+   "category": "community"
+  },
+  {
+   "slug": "sv-chess-community",
+   "category": "clubbing"
+  },
+  {
+   "slug": "salsacrazy",
+   "category": "dance"
+  },
+  {
+   "slug": "sf-fun-and-active-seniors-over-50",
+   "category": "theater"
+  },
+  {
+   "slug": "gist-irl",
+   "category": "community"
+  },
+  {
+   "slug": "http-www-sfbayareasingles-com",
+   "category": "community"
+  },
+  {
+   "slug": "sanfrancisco-startup-pitch-and-networking",
+   "category": "community"
+  },
+  {
+   "slug": "singles-over-40-and-fun",
+   "category": "community"
+  },
+  {
+   "slug": "east-bay-adventures-for-friendly-people-over-40",
+   "category": "music"
+  },
+  {
+   "slug": "theveg",
+   "category": "gaming"
+  },
+  {
+   "slug": "break-ke-baad-bkb-divorced-indians",
+   "category": "community"
+  },
+  {
+   "slug": "california-camping-music-festivals",
+   "category": "comedy"
+  },
+  {
+   "slug": "marin-county-millenials",
+   "category": "community"
+  },
+  {
+   "slug": "cac-outings",
+   "category": "outdoors"
+  },
+  {
+   "slug": "55-sir146-walnut-creek-mens-social-club-28-activities",
+   "category": "community"
+  },
+  {
+   "slug": "iwanttodothatsf",
+   "category": "community"
+  },
+  {
+   "slug": "goshine-holistic-practices-for-physical-mental-health",
+   "category": "sports"
+  },
+  {
+   "slug": "palo-alto-champagne-and-wine-meetup-group",
+   "category": "community"
+  },
+  {
+   "slug": "travel-hike-and-eat",
+   "category": "outdoors"
+  },
+  {
+   "slug": "irishdance",
+   "category": "community"
+  },
+  {
+   "slug": "east-bay-time-to-write",
+   "category": "community"
+  },
+  {
+   "slug": "bay-area-womens-hiking-group",
+   "category": "community"
+  },
+  {
+   "slug": "startups-and-tech-events-in-san-francisco",
+   "category": "community"
+  },
+  {
+   "slug": "active-lesbians-over-fifty",
+   "category": "books"
+  },
+  {
+   "slug": "sf-sketchers",
+   "category": "community"
+  },
+  {
+   "slug": "explorer-chicks-of-san-francisco",
+   "category": "community"
+  },
+  {
+   "slug": "lovebeginsatsf",
+   "category": "community"
+  },
+  {
+   "slug": "diablo-valley-adventures",
+   "category": "community"
+  },
+  {
+   "slug": "sf-bay-area-game-jamming-game-design",
+   "category": "community"
+  },
+  {
+   "slug": "baysocials",
+   "category": "gaming"
+  },
+  {
+   "slug": "marin-running-club",
+   "category": "outdoors"
+  },
+  {
+   "slug": "spanish-language-meetup",
+   "category": "community"
+  },
+  {
+   "slug": "san-francisco-bachata-classes-and-social-dancing",
+   "category": "dance"
+  },
+  {
+   "slug": "latin-jam-salsa-bachata-moves-club",
+   "category": "dance"
+  },
+  {
+   "slug": "latin-line-dancing-in-lafayette",
+   "category": "dance"
+  },
+  {
+   "slug": "sf-bay-burners",
+   "category": "community"
+  },
+  {
+   "slug": "california_camera_club",
+   "category": "community"
+  },
+  {
+   "slug": "berkeley-language-exchange",
+   "category": "community"
+  },
+  {
+   "slug": "san-francisco-japanese-language-exchange",
+   "category": "community"
+  },
+  {
+   "slug": "walnut-creek-learn-a-foreign-language-meetup-group",
+   "category": "community"
+  },
+  {
+   "slug": "oakland-creative-writers",
+   "category": "community"
+  },
+  {
+   "slug": "redwood-shores-cycling-meetup",
+   "category": "sports"
+  },
+  {
+   "slug": "sf-meditation",
+   "category": "music"
+  },
+  {
+   "slug": "improv-dojo-at-pan-theater",
+   "category": "comedy"
+  },
+  {
+   "slug": "oakland-dance-and-movement-meetup-group",
+   "category": "community"
+  },
+  {
+   "slug": "founders-running-club",
+   "category": "sports"
+  },
+  {
+   "slug": "nomad-new-york",
+   "category": "community"
+  },
+  {
+   "slug": "meetup-group-skkyltlm",
+   "category": "community"
+  },
+  {
+   "slug": "san-francisco-fiber-arts-makers-salon",
+   "category": "community"
+  },
+  {
+   "slug": "contra-costa-social-group",
+   "category": "community"
+  },
+  {
+   "slug": "livejazz",
+   "category": "community"
+  },
+  {
+   "slug": "anthemmusicacademy",
+   "category": "music"
+  },
+  {
+   "slug": "lakemerced",
+   "category": "outdoors"
+  },
+  {
+   "slug": "summon-the-dragon",
+   "category": "outdoors"
+  },
+  {
+   "slug": "bay-area-hike-on",
+   "category": "community"
+  },
+  {
+   "slug": "outdoor-yoga-group",
+   "category": "sports"
+  },
+  {
+   "slug": "fitnesssf",
+   "category": "sports"
+  },
+  {
+   "slug": "its-your-move-games-sunday-chess-club-meet-up",
+   "category": "gaming"
+  },
+  {
+   "slug": "pawn-shop-chess-club-sf",
+   "category": "gaming"
+  },
+  {
+   "slug": "french-and-spanish-at-jupiter-meetup-group",
+   "category": "community"
+  },
+  {
+   "slug": "bamahjong",
+   "category": "gaming"
+  },
+  {
+   "slug": "hakkanese",
+   "category": "community"
+  },
+  {
+   "slug": "veganfood-livemusic",
+   "category": "music"
+  },
+  {
+   "slug": "san-francisco-sociale-meetup-group",
+   "category": "gaming"
+  },
+  {
+   "slug": "montclair-tennis-association-meetup-group",
+   "category": "community"
+  },
+  {
+   "slug": "friendly-cricket-in-san-francisco",
+   "category": "community"
+  },
+  {
+   "slug": "join-catchup",
+   "category": "community"
+  },
+  {
+   "slug": "san-francisco-beach-volleyball",
+   "category": "sports"
+  },
+  {
+   "slug": "redwood-shores-city-grass-volleyball-meetup-group",
+   "category": "sports"
+  },
+  {
+   "slug": "volleyball-training-and-playing-mt-diablo-valley",
+   "category": "community"
+  },
+  {
+   "slug": "pleasanton-volleyball-beach-sand-doubles",
+   "category": "sports"
+  },
+  {
+   "slug": "betsyblakeslee-com",
+   "category": "music"
+  },
+  {
+   "slug": "menlo-park-womens-support-meetup-group",
+   "category": "film"
+  },
+  {
+   "slug": "bayareadining",
+   "category": "comedy"
+  },
+  {
+   "slug": "counter-culture-labs",
+   "category": "community"
+  },
+  {
+   "slug": "california-native-plant-society-bay-area-meetup-group",
+   "category": "community"
+  },
+  {
+   "slug": "mountain-view-together-date-or-friends",
+   "category": "outdoors"
+  },
+  {
+   "slug": "practical-philosophy-club-bay-area",
+   "category": "community"
+  },
+  {
+   "slug": "qigong",
+   "category": "community"
+  },
+  {
+   "slug": "artstechsf",
+   "category": "community"
+  },
+  {
+   "slug": "liketoplaygames",
+   "category": "community"
+  },
+  {
+   "slug": "argentine-tango-classes-weekly-in-san-mateo",
+   "category": "dance"
+  },
+  {
+   "slug": "slowrunnerssf",
+   "category": "community"
+  },
+  {
+   "slug": "missionfunruns",
+   "category": "sports"
+  },
+  {
+   "slug": "san-francisco-fitness-meetup-group",
+   "category": "community"
+  },
+  {
+   "slug": "eastbaysalsa",
+   "category": "dance"
+  },
+  {
+   "slug": "tango-practica-at-the-berkeley-city-club-dance-lessons",
+   "category": "dance"
+  },
+  {
+   "slug": "roaming-zen",
+   "category": "community"
+  },
+  {
+   "slug": "bikeways-for-fremont",
+   "category": "sports"
+  },
+  {
+   "slug": "acesofsf",
+   "category": "outdoors"
+  },
+  {
+   "slug": "sacramento-lgbtq-meetup-group",
+   "category": "community"
+  },
+  {
+   "slug": "have-fun-make-friends-sf",
+   "category": "community"
+  },
+  {
+   "slug": "the-board-walks-san-francisco",
+   "category": "talks"
+  },
+  {
+   "slug": "canoe-and-kayak-paddlers",
+   "category": "community"
+  },
+  {
+   "slug": "alameda-open-water-swimming-meetup-group",
+   "category": "community"
+  },
+  {
+   "slug": "sf-oakland-euchre",
+   "category": "community"
+  },
+  {
+   "slug": "san-mateo-exchange-meetup-group",
+   "category": "community"
+  },
+  {
+   "slug": "ux-wizards",
+   "category": "community"
+  },
+  {
+   "slug": "maringames",
+   "category": "gaming"
+  },
+  {
+   "slug": "dogpatchgames",
+   "category": "gaming"
+  },
+  {
+   "slug": "mosaic-erwin-mcmanus-la-perth-group",
+   "category": "community"
+  },
+  {
+   "slug": "oakland-beer-runners",
+   "category": "community"
+  },
+  {
+   "slug": "the-san-francisco-not-quite-a-book-club-book-club",
+   "category": "community"
+  },
+  {
+   "slug": "salsa-bachataeventsibayarea",
+   "category": "dance"
+  },
+  {
+   "slug": "bmv-singles-mindful-dating-meaningful-connections",
+   "category": "community"
+  },
+  {
+   "slug": "san-francisco-la-dolce-vita-meetup-group",
+   "category": "community"
+  },
+  {
+   "slug": "german-56",
+   "category": "community"
+  },
+  {
+   "slug": "meetup-group-nsiojbjg",
+   "category": "community"
+  },
+  {
+   "slug": "sanfranciscobay",
+   "category": "community"
+  },
+  {
+   "slug": "san-francisco-unicycle-meetup-group",
+   "category": "community"
+  },
+  {
+   "slug": "silicon-valley-startup-idea-to-ipo",
+   "category": "community"
+  },
+  {
+   "slug": "svsiaa",
+   "category": "community"
+  },
+  {
+   "slug": "whole-bay-area-lesbians-over-50",
+   "category": "community"
+  },
+  {
+   "slug": "together-date-and-friends",
+   "category": "outdoors"
+  },
+  {
+   "slug": "sketchboard-co",
+   "category": "community"
+  },
+  {
+   "slug": "sf-movie-club",
+   "category": "community"
+  },
+  {
+   "slug": "marin-acoustic-guitar-group",
+   "category": "community"
+  },
+  {
+   "slug": "irish-music-sessions-not-full-speed",
+   "category": "community"
+  },
+  {
+   "slug": "aeolian-yacht-club",
+   "category": "clubbing"
+  },
+  {
+   "slug": "san-ramon-social-and-professional-networking-meetup-group",
+   "category": "community"
+  },
+  {
+   "slug": "francophonesdesf",
+   "category": "community"
+  },
+  {
+   "slug": "sffoodies",
+   "category": "community"
+  },
+  {
+   "slug": "bay-area-millennials-and-gen-z-meetup-group",
+   "category": "talks"
+  },
+  {
+   "slug": "gay-asian-pacific-mens-chorus",
+   "category": "community"
+  },
+  {
+   "slug": "senior-singles-meet-and-greet-events",
+   "category": "community"
+  },
+  {
+   "slug": "burlingame-san-mateo-20s-30s-40s",
+   "category": "community"
+  },
+  {
+   "slug": "peninsulaboardgames",
+   "category": "gaming"
+  },
+  {
+   "slug": "backgammon-and-brews",
+   "category": "gaming"
+  },
+  {
+   "slug": "salsadancenow",
+   "category": "dance"
+  },
+  {
+   "slug": "live-latin-music-dancing",
+   "category": "dance"
+  },
+  {
+   "slug": "meetup-group-apeewpxn",
+   "category": "community"
+  },
+  {
+   "slug": "dvphoto",
+   "category": "community"
+  },
+  {
+   "slug": "east-bay-women-writers",
+   "category": "community"
+  },
+  {
+   "slug": "cawritersclub",
+   "category": "art"
+  },
+  {
+   "slug": "art-in-the-garden-at-hayes-valley-art-works",
+   "category": "outdoors"
+  },
+  {
+   "slug": "bay-area-midweek-women-hikers",
+   "category": "outdoors"
+  },
+  {
+   "slug": "urban-and-bay-hikers",
+   "category": "outdoors"
+  },
+  {
+   "slug": "weekly-hikes-at-redwood-regional-park",
+   "category": "outdoors"
+  },
+  {
+   "slug": "bicycletrailscouncil",
+   "category": "community"
+  },
+  {
+   "slug": "homoto-motorcycle-club",
+   "category": "clubbing"
+  },
+  {
+   "slug": "getvolunteering",
+   "category": "community"
+  },
+  {
+   "slug": "isha-yoga-inn-engineering-san-fransisco-yoga-meditation",
+   "category": "community"
+  },
+  {
+   "slug": "thursdayimprovclass",
+   "category": "comedy"
+  },
+  {
+   "slug": "belmont-improv-tuesday-evenings",
+   "category": "comedy"
+  },
+  {
+   "slug": "oakland-san-francisco-lesbian-mixers-events-activities",
+   "category": "community"
+  },
+  {
+   "slug": "queer-women-foodies",
+   "category": "food"
+  },
+  {
+   "slug": "east-bay-drink-and-draw",
+   "category": "community"
+  },
+  {
+   "slug": "berkeley-filmmaker-hangout",
+   "category": "film"
+  },
+  {
+   "slug": "moviemaking",
+   "category": "film"
+  },
+  {
+   "slug": "backhouse-films-the-bay-area-s-premiere-cult-movie-club",
+   "category": "community"
+  },
+  {
+   "slug": "girlfriends-of-the-eastbay",
+   "category": "food"
+  },
+  {
+   "slug": "walnut-creek-movies-brunch-group",
+   "category": "theater"
+  },
+  {
+   "slug": "san-francisco-ukulele-meetup",
+   "category": "community"
+  },
+  {
+   "slug": "san-jose-jam-sessions-meetup",
+   "category": "community"
+  },
+  {
+   "slug": "east-bay-fiber-arts",
+   "category": "community"
+  },
+  {
+   "slug": "berkeley-handmade-arts-crafts-meetup",
+   "category": "community"
+  },
+  {
+   "slug": "richmond-knit-crochet",
+   "category": "community"
+  },
+  {
+   "slug": "urban-hiking-happy-hour",
+   "category": "community"
+  },
+  {
+   "slug": "letshike",
+   "category": "community"
+  },
+  {
+   "slug": "east-bay-dipping-society-meetup-group",
+   "category": "community"
+  },
+  {
+   "slug": "video-game-book-club-san-francisco",
+   "category": "community"
+  },
+  {
+   "slug": "san-francisco-strategy-board-games-meetup-group",
+   "category": "gaming"
+  },
+  {
+   "slug": "asianfitnessfoodies",
+   "category": "gaming"
+  },
+  {
+   "slug": "eastbaypuzzling",
+   "category": "clubbing"
+  },
+  {
+   "slug": "techgirlssocial",
+   "category": "outdoors"
+  },
+  {
+   "slug": "first-unitarian-universalist-society-of-san-francisco",
+   "category": "community"
+  },
+  {
+   "slug": "san-francisco-softball-players",
+   "category": "sports"
+  },
+  {
+   "slug": "san-leandro-east-bay-weekend-soccer-co-ed",
+   "category": "community"
+  },
+  {
+   "slug": "twenties-thirties-social-club",
+   "category": "outdoors"
+  },
+  {
+   "slug": "north-bay-50-nature-and-outdoors",
+   "category": "outdoors"
+  },
+  {
+   "slug": "hikemarin",
+   "category": "community"
+  },
+  {
+   "slug": "undeniably-non-fiction-book-club",
+   "category": "community"
+  },
+  {
+   "slug": "stimulating-conversation-social-club",
+   "category": "community"
+  },
+  {
+   "slug": "sfbay-ai",
+   "category": "community"
+  },
+  {
+   "slug": "the-future-of-ai-entrepreneurship-venture",
+   "category": "community"
+  },
+  {
+   "slug": "ai-natives",
+   "category": "community"
+  },
+  {
+   "slug": "meetup-group-izengajf",
+   "category": "community"
+  },
+  {
+   "slug": "bay-area-social-networking-group",
+   "category": "community"
+  },
+  {
+   "slug": "oakland-stitch-sip",
+   "category": "community"
+  },
+  {
+   "slug": "510-run-to-beers",
+   "category": "community"
+  },
+  {
+   "slug": "atheon",
+   "category": "sports"
+  },
+  {
+   "slug": "sf-fun-run",
+   "category": "community"
+  },
+  {
+   "slug": "classic-literature-and-cafes",
+   "category": "community"
+  },
+  {
+   "slug": "south-bay-women-readers",
+   "category": "community"
+  },
+  {
+   "slug": "meetup-group-ufqkyalb",
+   "category": "outdoors"
+  },
+  {
+   "slug": "great-hikes-plus-one",
+   "category": "outdoors"
+  },
+  {
+   "slug": "hikes-and-tours-of-wonderful-places-in-the-sf-bay-area",
+   "category": "outdoors"
+  },
+  {
+   "slug": "san-francisco-speed-dating-singles",
+   "category": "party"
+  },
+  {
+   "slug": "bay-area-speed-dating-mixers-matchmaking",
+   "category": "party"
+  },
+  {
+   "slug": "singles-mingle-getting-people-together",
+   "category": "party"
+  },
+  {
+   "slug": "the-matchmaking-social",
+   "category": "party"
+  }
+ ]
+}

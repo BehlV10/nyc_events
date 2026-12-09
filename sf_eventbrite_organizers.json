@@ -1,0 +1,635 @@
+{
+ "sources": [
+  {
+   "id": "802314159",
+   "kind": "organizer",
+   "name": "Pre-Dating Speed Dating and Lock & Key Events",
+   "category": "party",
+   "added": "2026-12-09",
+   "upcoming_when_added": 5
+  },
+  {
+   "id": "3139203674",
+   "kind": "organizer",
+   "name": "Society of Single Professionals",
+   "category": "party",
+   "added": "2026-12-09",
+   "upcoming_when_added": 9
+  },
+  {
+   "id": "45664146033",
+   "kind": "organizer",
+   "name": "Bay Area Speed Dating, Mixers & Matchmaking",
+   "category": "party",
+   "added": "2026-12-09",
+   "upcoming_when_added": 9
+  },
+  {
+   "id": "112137478811",
+   "kind": "organizer",
+   "name": "ZELO",
+   "category": "community",
+   "added": "2026-12-09",
+   "upcoming_when_added": 10
+  },
+  {
+   "id": "108482884481",
+   "kind": "organizer",
+   "name": "San Jose Dance Theatre",
+   "category": "music",
+   "added": "2026-12-09",
+   "upcoming_when_added": 6
+  },
+  {
+   "id": "8251192852",
+   "kind": "organizer",
+   "name": "M Ride - SF Bay Area",
+   "category": "sports",
+   "added": "2026-12-09",
+   "upcoming_when_added": 8
+  },
+  {
+   "id": "90517869543",
+   "kind": "organizer",
+   "name": "Eataly Silicon Valley",
+   "category": "food",
+   "added": "2026-12-09",
+   "upcoming_when_added": 23
+  },
+  {
+   "id": "6735167443",
+   "kind": "organizer",
+   "name": "Retro Junkie Bar",
+   "category": "clubbing",
+   "added": "2026-12-09",
+   "upcoming_when_added": 28
+  },
+  {
+   "id": "50449651713",
+   "kind": "organizer",
+   "name": "SoulSearch",
+   "category": "community",
+   "added": "2026-12-09",
+   "upcoming_when_added": 2
+  },
+  {
+   "id": "18561533542",
+   "kind": "organizer",
+   "name": "15Utah",
+   "category": "music",
+   "added": "2026-12-09",
+   "upcoming_when_added": 3
+  },
+  {
+   "id": "27068567835",
+   "kind": "organizer",
+   "name": "OASIS",
+   "category": "theater",
+   "added": "2026-12-09",
+   "upcoming_when_added": 22
+  },
+  {
+   "id": "12425992305",
+   "kind": "organizer",
+   "name": "The Gregangelo Museum",
+   "category": "art",
+   "added": "2026-12-09",
+   "upcoming_when_added": 50
+  },
+  {
+   "id": "15569331728",
+   "kind": "organizer",
+   "name": "Little Gay Book",
+   "category": "party",
+   "added": "2026-12-09",
+   "upcoming_when_added": 3
+  },
+  {
+   "id": "121220910841",
+   "kind": "organizer",
+   "name": "Gray Bay Marketing",
+   "category": "gaming",
+   "added": "2026-12-09",
+   "upcoming_when_added": 13
+  },
+  {
+   "id": "31722333747",
+   "kind": "organizer",
+   "name": "D. Miles Jr.  The GodFather of Skate",
+   "category": "sports",
+   "added": "2026-12-09",
+   "upcoming_when_added": 41
+  },
+  {
+   "id": "107352778731",
+   "kind": "organizer",
+   "name": "Love on Tap",
+   "category": "party",
+   "added": "2026-12-09",
+   "upcoming_when_added": 3
+  },
+  {
+   "id": "39142693193",
+   "kind": "organizer",
+   "name": "Singles Bay Area",
+   "category": "party",
+   "added": "2026-12-09",
+   "upcoming_when_added": 8
+  },
+  {
+   "id": "31225596759",
+   "kind": "organizer",
+   "name": "Kitka",
+   "category": "music",
+   "added": "2026-12-09",
+   "upcoming_when_added": 5
+  },
+  {
+   "id": "16887986144",
+   "kind": "organizer",
+   "name": "Flux Vertical Theatre",
+   "category": "theater",
+   "added": "2026-12-09",
+   "upcoming_when_added": 3
+  },
+  {
+   "id": "16549088350",
+   "kind": "organizer",
+   "name": "MGD Productions",
+   "category": "party",
+   "added": "2026-12-09",
+   "upcoming_when_added": 9
+  },
+  {
+   "id": "66049461303",
+   "kind": "organizer",
+   "name": "High on Bolly (HOB)",
+   "category": "party",
+   "added": "2026-12-09",
+   "upcoming_when_added": 4
+  },
+  {
+   "id": "20218108962",
+   "kind": "organizer",
+   "name": "Club Fox",
+   "category": "music",
+   "added": "2026-12-09",
+   "upcoming_when_added": 10
+  },
+  {
+   "id": "4396877191",
+   "kind": "organizer",
+   "name": "Domenico Winery",
+   "category": "food",
+   "added": "2026-12-09",
+   "upcoming_when_added": 2
+  },
+  {
+   "id": "17594122740",
+   "kind": "organizer",
+   "name": "The Great Northern",
+   "category": "clubbing",
+   "added": "2026-12-09",
+   "upcoming_when_added": 6
+  },
+  {
+   "id": "29866861729",
+   "kind": "organizer",
+   "name": "SET UNDERGROUND",
+   "category": "music",
+   "added": "2026-12-09",
+   "upcoming_when_added": 2
+  },
+  {
+   "id": "25384628197",
+   "kind": "organizer",
+   "name": "The Valencia Room",
+   "category": "clubbing",
+   "added": "2026-12-09",
+   "upcoming_when_added": 25
+  },
+  {
+   "id": "57127119063",
+   "kind": "organizer",
+   "name": "Hump Events",
+   "category": "party",
+   "added": "2026-12-09",
+   "upcoming_when_added": 2
+  },
+  {
+   "id": "29446193521",
+   "kind": "organizer",
+   "name": "VIP Nightlife - Live the Best VIP Life.",
+   "category": "party",
+   "added": "2026-12-09",
+   "upcoming_when_added": 3
+  },
+  {
+   "id": "8106527232",
+   "kind": "organizer",
+   "name": "Dance Fridays, Saturdays, Mondays and More",
+   "category": "dance",
+   "added": "2026-12-09",
+   "upcoming_when_added": 17
+  },
+  {
+   "id": "4692820393",
+   "kind": "organizer",
+   "name": "Sammantha Arias and Bryon Stroud",
+   "category": "dance",
+   "added": "2026-12-09",
+   "upcoming_when_added": 3
+  },
+  {
+   "id": "39010272693",
+   "kind": "organizer",
+   "name": "United Irish Cultural Center",
+   "category": "community",
+   "added": "2026-12-09",
+   "upcoming_when_added": 9
+  },
+  {
+   "id": "10686714996",
+   "kind": "organizer",
+   "name": "Verdi Club (Eventbrite)",
+   "category": "food",
+   "added": "2026-12-09",
+   "upcoming_when_added": 2
+  },
+  {
+   "id": "88476156903",
+   "kind": "organizer",
+   "name": "The Center for Creative Exploration",
+   "category": "art",
+   "added": "2026-12-09",
+   "upcoming_when_added": 3
+  },
+  {
+   "id": "5573826567",
+   "kind": "organizer",
+   "name": "SocialSF",
+   "category": "party",
+   "added": "2026-12-09",
+   "upcoming_when_added": 13
+  },
+  {
+   "id": "110488163861",
+   "kind": "organizer",
+   "name": "SF Speed Dating & Singles Events",
+   "category": "party",
+   "added": "2026-12-09",
+   "upcoming_when_added": 25
+  },
+  {
+   "id": "34187314669",
+   "kind": "organizer",
+   "name": "Latin Jam",
+   "category": "dance",
+   "added": "2026-12-09",
+   "upcoming_when_added": 13
+  },
+  {
+   "id": "4465002755",
+   "kind": "organizer",
+   "name": "La Peña Cultural Center",
+   "category": "music",
+   "added": "2026-12-09",
+   "upcoming_when_added": 6
+  },
+  {
+   "id": "121191890108",
+   "kind": "organizer",
+   "name": "The Diamond Academy of Performing Arts",
+   "category": "music",
+   "added": "2026-12-09",
+   "upcoming_when_added": 2
+  },
+  {
+   "id": "7579275123",
+   "kind": "organizer",
+   "name": "Oakland Zoo",
+   "category": "family",
+   "added": "2026-12-09",
+   "upcoming_when_added": 12
+  },
+  {
+   "id": "50631666963",
+   "kind": "organizer",
+   "name": "The Museum of Art and Digital Entertainment (MADE)",
+   "category": "gaming",
+   "added": "2026-12-09",
+   "upcoming_when_added": 22
+  },
+  {
+   "id": "55647876343",
+   "kind": "organizer",
+   "name": "Jigsaw Dating",
+   "category": "food",
+   "added": "2026-12-09",
+   "upcoming_when_added": 2
+  },
+  {
+   "id": "115303658001",
+   "kind": "organizer",
+   "name": "Meg",
+   "category": "party",
+   "added": "2026-12-09",
+   "upcoming_when_added": 10
+  },
+  {
+   "id": "85184122853",
+   "kind": "organizer",
+   "name": "Earl Miller Presents",
+   "category": "party",
+   "added": "2026-12-09",
+   "upcoming_when_added": 3
+  },
+  {
+   "id": "32822694731",
+   "kind": "organizer",
+   "name": "Napa Regional Dance Company",
+   "category": "dance",
+   "added": "2026-12-09",
+   "upcoming_when_added": 3
+  },
+  {
+   "id": "9012563398",
+   "kind": "organizer",
+   "name": "NUMU | New Museum Los Gatos",
+   "category": "family",
+   "added": "2026-12-09",
+   "upcoming_when_added": 5
+  },
+  {
+   "id": "73114875403",
+   "kind": "organizer",
+   "name": "Nach Nachke",
+   "category": "dance",
+   "added": "2026-12-09",
+   "upcoming_when_added": 2
+  },
+  {
+   "id": "110488194071",
+   "kind": "organizer",
+   "name": "Bay Area Speed Dating & Singles Events",
+   "category": "party",
+   "added": "2026-12-09",
+   "upcoming_when_added": 25
+  },
+  {
+   "id": "7821631827",
+   "kind": "organizer",
+   "name": "Makers Market",
+   "category": "music",
+   "added": "2026-12-09",
+   "upcoming_when_added": 4
+  },
+  {
+   "id": "6560595937",
+   "kind": "organizer",
+   "name": "Best of Stand-up Comedy",
+   "category": "comedy",
+   "added": "2026-12-09",
+   "upcoming_when_added": 3
+  },
+  {
+   "id": "9423962171",
+   "kind": "organizer",
+   "name": "Lommori Productions",
+   "category": "music",
+   "added": "2026-12-09",
+   "upcoming_when_added": 2
+  },
+  {
+   "id": "71791425653",
+   "kind": "organizer",
+   "name": "Alameda Civic Ballet",
+   "category": "family",
+   "added": "2026-12-09",
+   "upcoming_when_added": 2
+  },
+  {
+   "id": "121206167354",
+   "kind": "organizer",
+   "name": "White Ring Christian Singles",
+   "category": "community",
+   "added": "2026-12-09",
+   "upcoming_when_added": 2
+  },
+  {
+   "id": "73844638233",
+   "kind": "organizer",
+   "name": "Marin Art and Garden Center",
+   "category": "art",
+   "added": "2026-12-09",
+   "upcoming_when_added": 50
+  }
+ ],
+ "pending": [
+  {
+   "id": "92157678413",
+   "kind": "organizer",
+   "name": "AllCPR",
+   "category": "community",
+   "added": "2026-12-09",
+   "upcoming_when_added": 20,
+   "reasons": [
+    "same 1-2 listings repeated (100% of 20), 100% tours/cruises/classes/happy hours"
+   ],
+   "sample_titles": [
+    "CPR/BLS Certification classes for Healthcare Providers (AHA) – San Jose"
+   ]
+  }
+ ],
+ "excluded": [
+  {
+   "id": "28257591141",
+   "kind": "organizer",
+   "name": "Jiaren Cafe",
+   "category": "food",
+   "added": "2026-12-09",
+   "upcoming_when_added": 50,
+   "reason": "paid craft/coffee workshops (class vendor)"
+  },
+  {
+   "id": "31749675811",
+   "kind": "organizer",
+   "name": "Stanford Children's Health- Pregnancy and Newborn",
+   "category": "family",
+   "added": "2026-12-09",
+   "upcoming_when_added": 31,
+   "reason": "hospital classes"
+  },
+  {
+   "id": "106004284891",
+   "kind": "organizer",
+   "name": "Studio Flora's",
+   "category": "community",
+   "added": "2026-12-09",
+   "upcoming_when_added": 50,
+   "reason": "paid craft workshops (class vendor)"
+  },
+  {
+   "id": "33356565851",
+   "kind": "organizer",
+   "name": "Bay Area Jazz & Arts at The Sound Room",
+   "category": "theater",
+   "added": "2026-12-09",
+   "upcoming_when_added": 16,
+   "reason": "already read from The Sound Room's own calendar"
+  },
+  {
+   "id": "78733441973",
+   "kind": "organizer",
+   "name": "Kapwa Wellness",
+   "category": "music",
+   "added": "2026-12-09",
+   "upcoming_when_added": 20,
+   "reason": "wellness sessions"
+  },
+  {
+   "id": "29898535907",
+   "kind": "organizer",
+   "name": "Stanford Medicine Children's Health",
+   "category": "community",
+   "added": "2026-12-09",
+   "upcoming_when_added": 5,
+   "reason": "hospital classes"
+  },
+  {
+   "id": "7828165243",
+   "kind": "organizer",
+   "name": "PubCrawls.com",
+   "category": "party",
+   "added": "2026-12-09",
+   "upcoming_when_added": 2,
+   "reason": "national pub-crawl vendor"
+  },
+  {
+   "id": "13794689586",
+   "kind": "organizer",
+   "name": "CocuSocial",
+   "category": "food",
+   "added": "2026-12-09",
+   "upcoming_when_added": 4,
+   "reason": "class vendor"
+  },
+  {
+   "id": "115705078411",
+   "kind": "organizer",
+   "name": "Jewish Community Center of San Francisco",
+   "category": "film",
+   "added": "2026-12-09",
+   "upcoming_when_added": 18,
+   "reason": "already read from JCCSF's own calendar"
+  },
+  {
+   "id": "4810383615",
+   "kind": "organizer",
+   "name": "Starting Arts",
+   "category": "music",
+   "added": "2026-12-09",
+   "upcoming_when_added": 9,
+   "reason": "kids classes"
+  },
+  {
+   "id": "51035504173",
+   "kind": "organizer",
+   "name": "Jiaren Yoga Studio",
+   "category": "sports",
+   "added": "2026-12-09",
+   "upcoming_when_added": 50,
+   "reason": "yoga studio classes"
+  },
+  {
+   "id": "52971119293",
+   "kind": "organizer",
+   "name": "Part-Time Artists Studio",
+   "category": "community",
+   "added": "2026-12-09",
+   "upcoming_when_added": 50,
+   "reason": "paid craft workshops (class vendor)"
+  },
+  {
+   "id": "17464673897",
+   "kind": "organizer",
+   "name": "Jessica Boehme-Flores",
+   "category": "family",
+   "added": "2026-12-09",
+   "upcoming_when_added": 8,
+   "reason": "individual's classes"
+  },
+  {
+   "id": "110877379431",
+   "kind": "organizer",
+   "name": "The Mind Heart Center",
+   "category": "community",
+   "added": "2026-12-09",
+   "upcoming_when_added": 8,
+   "reason": "therapy/wellness sessions"
+  },
+  {
+   "id": "33730386405",
+   "kind": "organizer",
+   "name": "Orinda Ballet Academy",
+   "category": "theater",
+   "added": "2026-12-09",
+   "upcoming_when_added": 5,
+   "reason": "dance school"
+  },
+  {
+   "id": "41070101263",
+   "kind": "organizer",
+   "name": "The Green Yogi",
+   "category": "sports",
+   "added": "2026-12-09",
+   "upcoming_when_added": 14,
+   "reason": "yoga studio classes"
+  },
+  {
+   "id": "20102430844",
+   "kind": "organizer",
+   "name": "LMUMC Connectional Ministries",
+   "category": "food",
+   "added": "2026-12-09",
+   "upcoming_when_added": 12,
+   "reason": "church ministry"
+  },
+  {
+   "id": "121163356763",
+   "kind": "organizer",
+   "name": "Charlotte Lister",
+   "category": "sports",
+   "added": "2026-12-09",
+   "upcoming_when_added": 3,
+   "reason": "individual's classes"
+  },
+  {
+   "id": "11081742970",
+   "kind": "organizer",
+   "name": "California Adaptive Aquatics",
+   "category": "sports",
+   "added": "2026-12-09",
+   "upcoming_when_added": 8,
+   "reason": "swim lessons"
+  },
+  {
+   "id": "17848762830",
+   "kind": "organizer",
+   "name": "Calliope: East Bay Music & Arts",
+   "category": "music",
+   "added": "2026-12-09",
+   "upcoming_when_added": 2,
+   "reason": "already read from Calliope's own calendar"
+  },
+  {
+   "id": "13199015855",
+   "kind": "organizer",
+   "name": "@CardioWithCarah",
+   "category": "party",
+   "added": "2026-12-09",
+   "upcoming_when_added": 4,
+   "reason": "fitness classes"
+  }
+ ]
+}

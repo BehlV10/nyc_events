@@ -10647,7 +10647,7 @@ def _title_from_slug(path):
 
 
 def scrape_html_cards(url, ua, link_re=None, max_up=5, require_time=False, venue=None, address=None,
-                      pages=1, page_path="page/{n}/"):
+                      pages=1, page_path="page/{n}/", tz=None):
     """Heuristic listing parser for server-rendered calendars with no structured data.
 
     For each in-site link, climb to the nearest ancestor block (<= max_up levels) whose text
@@ -10656,14 +10656,15 @@ def scrape_html_cards(url, ua, link_re=None, max_up=5, require_time=False, venue
     Nov 9' keep their first date, so ongoing exhibitions are filtered by the date check.
 
     pages > 1 follows paginated listings (WordPress /page/2/, Birdland shows ~15 sets a page)
-    until a page adds nothing new or passes the horizon."""
+    until a page adds nothing new or passes the horizon. tz: the calendar's zone (Eastern by default)."""
+    zone = tz or EASTERN
     if pages > 1:
         events, seen = [], set()
-        horizon = (datetime.now(EASTERN) + timedelta(days=HORIZON_DAYS)).date().isoformat()
+        horizon = (datetime.now(zone) + timedelta(days=HORIZON_DAYS)).date().isoformat()
         for n in range(1, pages + 1):
             page_url = url if n == 1 else urljoin(url if url.endswith("/") else url + "/", page_path.format(n=n))
             try:
-                batch = scrape_html_cards(page_url, ua, link_re, max_up, require_time, venue, address)
+                batch = scrape_html_cards(page_url, ua, link_re, max_up, require_time, venue, address, tz=tz)
             except Exception:
                 if n == 1:
                     raise
@@ -10678,7 +10679,7 @@ def scrape_html_cards(url, ua, link_re=None, max_up=5, require_time=False, venue
     soup = fetch_soup(url, ua)
     host = urlparse(url).netloc.replace("www.", "")
     pat = re.compile(link_re) if link_re else None
-    today = datetime.now(EASTERN).date()
+    today = datetime.now(zone).date()
     events, seen_blocks = [], set()
     for a in soup.find_all("a", href=True):
         href = urljoin(url, a["href"].split("#")[0])
@@ -10722,7 +10723,7 @@ def scrape_html_cards(url, ua, link_re=None, max_up=5, require_time=False, venue
         if require_time and not tm:
             continue
         hh, mm = tm or (12, 0)
-        local = datetime(d.year, d.month, d.day, hh, mm, tzinfo=EASTERN)
+        local = datetime(d.year, d.month, d.day, hh, mm, tzinfo=zone)
         e = {"name": title[:200], "date": local.astimezone(timezone.utc).isoformat(), "url": href, "venue": venue, "price": None}
         if not tm:
             e["time_unknown"] = True  # noon is a placeholder; _fill_missing_times reads the event's page
@@ -13045,20 +13046,22 @@ def _ical_events(text):
     return events
 
 
-def _ical_parse_dt(head, value):
+def _ical_parse_dt(head, value, default_tz=None):
+    """default_tz: the zone for dates and floating times (the site's city; Eastern by default)."""
+    default_tz = default_tz or EASTERN
     params = head.split(";")[1:]
     value = value.strip()
     if len(value) == 8:
-        return datetime.strptime(value, "%Y%m%d").replace(tzinfo=EASTERN)
+        return datetime.strptime(value, "%Y%m%d").replace(tzinfo=default_tz)
     if value.endswith("Z"):
         return datetime.strptime(value, "%Y%m%dT%H%M%SZ").replace(tzinfo=timezone.utc)
-    tz = EASTERN
+    tz = default_tz
     for p in params:
         if p.upper().startswith("TZID="):
             try:
                 tz = ZoneInfo(p[5:].strip('"'))
             except Exception:
-                tz = EASTERN
+                tz = default_tz
     return datetime.strptime(value, "%Y%m%dT%H%M%S").replace(tzinfo=tz)
 
 
@@ -13069,9 +13072,10 @@ def _ical_text(event, key):
     return vals[0][1].replace("\\n", " ").replace("\\,", ",").replace("\\;", ";").strip()
 
 
-def scrape_ical(url, ua):
+def scrape_ical(url, ua, tz=None):
     """Public iCal (.ics) feed — Google Calendar, Squarespace, WordPress, etc. Expands RRULEs
-    over the horizon and honors EXDATE / RECURRENCE-ID overrides and cancellations."""
+    over the horizon and honors EXDATE / RECURRENCE-ID overrides and cancellations.
+    tz: zone for floating times and all-day dates (Eastern by default)."""
     from dateutil.rrule import rrulestr
 
     resp = _SESSION.get(url, headers={"User-Agent": ua or UA_CHROME, "Accept": "text/calendar,*/*"}, timeout=15)
@@ -13085,7 +13089,7 @@ def scrape_ical(url, ua):
     for ev in vevents:
         if "RECURRENCE-ID" in ev:
             try:
-                rid = _ical_parse_dt(*ev["RECURRENCE-ID"][0])
+                rid = _ical_parse_dt(*ev["RECURRENCE-ID"][0], default_tz=tz)
             except ValueError:
                 continue
             overridden.setdefault(_ical_text(ev, "UID"), set()).add(rid.astimezone(timezone.utc))
@@ -13095,7 +13099,7 @@ def scrape_ical(url, ua):
         if not summary or "DTSTART" not in ev or _ical_text(ev, "STATUS").upper() == "CANCELLED":
             continue
         try:
-            start = _ical_parse_dt(*ev["DTSTART"][0])
+            start = _ical_parse_dt(*ev["DTSTART"][0], default_tz=tz)
         except ValueError:
             continue
         starts = [start]
@@ -13104,7 +13108,7 @@ def scrape_ical(url, ua):
             for head, val in ev.get("EXDATE", []):
                 for part in val.split(","):
                     try:
-                        excluded.add(_ical_parse_dt(head, part).astimezone(timezone.utc))
+                        excluded.add(_ical_parse_dt(head, part, default_tz=tz).astimezone(timezone.utc))
                     except ValueError:
                         continue
             try:
