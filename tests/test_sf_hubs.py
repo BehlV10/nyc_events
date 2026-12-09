@@ -313,6 +313,33 @@ class SFHighlightsTest(unittest.TestCase):
         self.assertIn('href="/sanfrancisco/highlights/"', sf_hubs.build_sf_featured_guides_html())
         self.assertEqual(sf_hubs.SF_HUBS["highlights"]["style"], "highlights")
 
+    def test_highlights_hub_deduplicates_same_pick_same_day(self):
+        from datetime import datetime, timedelta
+        from unittest import mock
+        import sf_hubs
+        from cities import PACIFIC
+        t1 = datetime.now(PACIFIC).replace(hour=18, minute=30, second=0, microsecond=0) + timedelta(days=1)
+        t2 = t1.replace(hour=19, minute=30)
+        day = t1.date().isoformat()
+        short_ev = {"name": "Rango", "venue": "The Castro", "_time": t1, "date": t1.isoformat(), "category": "film", "url": "https://x/1"}
+        full_ev = {"name": "RANGO 15th Anniversary in 35MM", "venue": "The Castro Theatre", "_time": t2, "date": t2.isoformat(), "category": "film", "url": "https://x/2"}
+        picks = [{"id": "sf-dec-rango", "match": {"name_contains": "rango", "venue_contains": "castro"}, "badge": "Film Pick",
+                  "note": "n", "start_date": day, "expires": day}]
+        with mock.patch("template._load_highlights", side_effect=lambda f=None: picks if f == "sf_highlights.json" else []):
+            got = sf_hubs.sf_hub_events(sf_hubs.SF_HUBS["highlights"], [short_ev, full_ev])
+        self.assertEqual([e["name"] for e in got], ["RANGO 15th Anniversary in 35MM"])
+
+    def test_no_everyday_glow_pick_and_rango_pick_is_specific(self):
+        import json, os
+        path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "sf_highlights.json")
+        picks = json.load(open(path, encoding="utf-8"))
+        ids = {p["id"]: p for p in picks}
+        self.assertNotIn("sf-dec-glow", ids)
+        self.assertIn("sf-dec-rango", ids)
+        nc = ids["sf-dec-rango"]["match"]["name_contains"].lower()
+        self.assertIn("15th anniversary", nc)
+        self.assertNotIn(nc, "rango")
+
 
 class SFSidebarOrderTest(unittest.TestCase):
     def test_sf_featured_guides_head_the_sidebar(self):

@@ -1,16 +1,5 @@
 [
  {
-  "id": "sf-dec-glow",
-  "match": {
-   "name_contains": "glow sf"
-  },
-  "badge": "Holiday Pick",
-  "spotlight": true,
-  "start_date": "2026-12-08",
-  "expires": "2026-12-13",
-  "note": "Downtown's free projection-art festival: animated light shows across landmark buildings after dark, through Dec 13."
- },
- {
   "id": "sf-dec-bea-arthur",
   "match": {
    "name_contains": "bea arthur"
@@ -36,7 +25,7 @@
  {
   "id": "sf-dec-rango",
   "match": {
-   "name_contains": "rango",
+   "name_contains": "rango 15th anniversary",
    "venue_contains": "castro"
   },
   "badge": "Film Pick",
