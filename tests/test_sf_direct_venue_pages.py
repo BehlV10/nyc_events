@@ -1,7 +1,8 @@
 """Unit tests for live-verified direct SF venue-page scrapers."""
 
+import re
 import unittest
-from datetime import datetime
+from datetime import datetime, timedelta
 from unittest.mock import MagicMock, patch
 from zoneinfo import ZoneInfo
 
@@ -109,6 +110,76 @@ class TestSFDirectVenuePages(unittest.TestCase):
                     match_pattern=r"trivia",
                 )
             self.assertEqual(events, [])
+
+    def _scrape(self, body, weekdays, match_pattern=r"trivia", **extra):
+        with patch.object(sdvp._SESSION, "get", return_value=_mock_response(200, body)):
+            return sdvp.scrape_verified_venue_page(
+                url="https://example.com/calendar",
+                ua="TestUA",
+                event_name="Bar Trivia",
+                venue="Example Bar",
+                address="123 Market St, San Francisco, CA",
+                lat=37.7749,
+                lng=-122.4194,
+                weekdays=weekdays,
+                hour=20,
+                minute=0,
+                match_pattern=match_pattern,
+                **extra,
+            )
+
+    def test_unrelated_cancellation_on_calendar_page_keeps_series(self):
+        filler = " ".join(["Happy hour 4-6pm daily with rotating taps and small plates."] * 6)
+        body = (
+            "<html><body><p>Tuesdays: Trivia Night at 8pm, every week!</p>"
+            f"<p>{filler}</p>"
+            "<p>Saturday's DJ set with Jane Doe has been cancelled. Sorry!</p></body></html>"
+        )
+        self.assertGreaterEqual(len(self._scrape(body, weekdays=[1])), 3)
+
+    def test_dated_cancellation_skips_only_that_date(self):
+        today = datetime.now(PACIFIC).date()
+        target = today + timedelta(days=8)  # always inside the 28-day horizon, never today
+        notice = f"Trivia on {target.strftime('%b')} {target.day} is cancelled for the holiday."
+        body = f"<html><body><p>Weekly trivia every week at 8pm.</p><p>{notice}</p></body></html>"
+        events = self._scrape(body, weekdays=[target.weekday()])
+        dates = {datetime.fromisoformat(e["date"]).astimezone(PACIFIC).date() for e in events}
+        self.assertNotIn(target, dates)
+        self.assertGreaterEqual(len(dates), 2)
+
+    def test_numeric_dated_cancellation_skips_only_that_date(self):
+        target = datetime.now(PACIFIC).date() + timedelta(days=15)
+        body = f"<html><body><p>Trivia every week! No trivia {target.month}/{target.day} - event cancelled.</p></body></html>"
+        events = self._scrape(body, weekdays=[target.weekday()])
+        dates = {datetime.fromisoformat(e["date"]).astimezone(PACIFIC).date() for e in events}
+        self.assertNotIn(target, dates)
+        self.assertGreaterEqual(len(dates), 2)
+
+    def test_ended_series_page_returns_empty(self):
+        body = "<html><body><h1>Trivia Tuesdays At Example Bar</h1><p>Sales ended</p></body></html>"
+        self.assertEqual(self._scrape(body, weekdays=[1], match_pattern=r"Trivia Tuesdays"), [])
+
+    def test_hours_by_weekday_overrides_start_time(self):
+        body = "<html><body><p>Farmers market Saturday 8am, Tuesday &amp; Thursday 10am.</p></body></html>"
+        events = self._scrape(body, weekdays=[1, 3, 5], match_pattern=r"farmers market", hours_by_weekday={5: (8, 0)})
+        for ev in events:
+            dt = datetime.fromisoformat(ev["date"]).astimezone(PACIFIC)
+            self.assertEqual((dt.hour, dt.minute), (8, 0) if dt.weekday() == 5 else (20, 0))
+        self.assertIn(5, {datetime.fromisoformat(e["date"]).astimezone(PACIFIC).weekday() for e in events})
+
+    def test_direct_sources_dont_duplicate_hardcoded_lists(self):
+        generic = {"brewing", "company", "street", "market", "farmers", "lounge", "tavern"}
+
+        def words(v):
+            return set(re.findall(r"[a-z]{4,}", v.lower())) - generic
+
+        direct_venues = {s["kwargs"]["venue"] for s in sdvp.SF_DIRECT_VENUE_PAGE_SOURCES}
+        hardcoded = [row[4] for row in sf_scrapers._BAY_AREA_TRIVIA] + [row[3] for row in sf_scrapers._BAY_AREA_FARMERS_MARKETS]
+        for venue in hardcoded:
+            for dv in direct_venues:
+                a, b = words(venue), words(dv)
+                self.assertFalse(a and b and (a <= b or b <= a),
+                                 f"{venue!r} is listed both by a hardcoded list and a direct source ({dv!r})")
 
     def test_unique_source_names_and_no_blocked_urls(self):
         self.assertGreater(len(sdvp.SF_DIRECT_VENUE_PAGE_SOURCES), 0)

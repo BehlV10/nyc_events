@@ -5,9 +5,10 @@ official webpage (never an aggregator like orangewalrus.com, funcheap.com, or do
 At scrape time, `scrape_verified_venue_page` fetches the live URL and verifies:
   1. HTTP status is 200.
   2. The visible page text still matches `match_pattern` (case-insensitive regex).
-  3. The page does not indicate the event/venue is cancelled or permanently closed.
+  3. The venue is not permanently closed, and no cancellation/ended notice sits next to the
+     event's own text. A notice that names a date drops only that date.
 
-If any check fails, it returns `[]` so stale or removed events automatically disappear.
+If a check fails, it returns `[]` so stale or removed events automatically disappear.
 """
 
 import re
@@ -21,18 +22,75 @@ from scrapers import UA_CHROME, _SESSION
 PACIFIC = ZoneInfo("America/Los_Angeles")
 OCCURRENCE_HORIZON_DAYS = 28
 
-_CLOSED_OR_CANCELLED_RE = re.compile(
-    r"\b("
-    r"permanently\s+closed|"
-    r"has\s+permanently\s+closed|"
-    r"this\s+venue\s+is\s+closed|"
+# Venue-level closure: anywhere on the page, it ends every occurrence.
+_VENUE_CLOSED_RE = re.compile(
+    r"\b(?:has\s+)?permanently\s+closed\b|\bthis\s+venue\s+is\s+closed\b",
+    re.I,
+)
+
+# Series-level cancellation or end. Only counts when it sits near the event's own text
+# (CANCEL_CONTEXT_CHARS of `match_pattern`), so a full calendar page that cancels some
+# other show doesn't drop this series. With a date in that window, only that date is skipped.
+_SERIES_CANCELLED_RE = re.compile(
+    r"\b(?:"
     r"(?:event\s+|is\s+|was\s+|has\s+been\s+)cancell?ed|"
     r"no\s+longer\s+(?:held|hosted|happening|running|taking\s+place)|"
     r"on\s+indefinite\s+hiatus|"
-    r"event\s+discontinued"
+    r"event\s+discontinued|"
+    r"(?:this\s+)?event\s+(?:has\s+)?ended|"
+    r"sales\s+(?:have\s+)?ended"
     r")\b",
     re.I,
 )
+CANCEL_CONTEXT_CHARS = 160
+
+_MONTHS = {
+    m: i for i, names in enumerate((
+        (), ("jan", "january"), ("feb", "february"), ("mar", "march"), ("apr", "april"),
+        ("may",), ("jun", "june"), ("jul", "july"), ("aug", "august"),
+        ("sep", "sept", "september"), ("oct", "october"), ("nov", "november"), ("dec", "december"),
+    )) for m in names
+}
+_MONTH_DAY_RE = re.compile(
+    r"\b(" + "|".join(sorted(_MONTHS, key=len, reverse=True)) + r")\.?\s+(\d{1,2})(?:st|nd|rd|th)?\b",
+    re.I,
+)
+_NUMERIC_DATE_RE = re.compile(r"\b(\d{1,2})/(\d{1,2})(?:/(\d{2,4}))?\b")
+
+
+def _dates_in(snippet, today):
+    """Calendar dates (within the occurrence horizon) mentioned in `snippet`."""
+    found = set()
+    pairs = [(_MONTHS[m.group(1).lower()], int(m.group(2)), None) for m in _MONTH_DAY_RE.finditer(snippet)]
+    pairs += [(int(m.group(1)), int(m.group(2)), m.group(3)) for m in _NUMERIC_DATE_RE.finditer(snippet)]
+    for month, day, year in pairs:
+        if year:
+            years = [int(year) + (2000 if len(year) == 2 else 0)]
+        else:
+            years = [today.year, today.year + 1]
+        for y in years:
+            try:
+                d = datetime(y, month, day).date()
+            except ValueError:
+                continue
+            if 0 <= (d - today).days < OCCURRENCE_HORIZON_DAYS:
+                found.add(d)
+    return found
+
+
+def _cancellations(text, match_pattern, today):
+    """(series_cancelled, skip_dates) from cancellation notices near the event's own text."""
+    hits = [m.start() for m in re.finditer(match_pattern, text, re.I)]
+    skip = set()
+    for c in _SERIES_CANCELLED_RE.finditer(text):
+        if not any(abs(h - c.start()) <= CANCEL_CONTEXT_CHARS for h in hits):
+            continue  # about some other event on the page
+        window = text[max(0, c.start() - CANCEL_CONTEXT_CHARS):c.end() + CANCEL_CONTEXT_CHARS]
+        dates = _dates_in(window, today)
+        if not dates:
+            return True, set()
+        skip |= dates
+    return False, skip
 
 
 def _extract_visible_text(html_body):
@@ -59,10 +117,12 @@ def scrape_verified_venue_page(
     match_pattern,
     price=None,
     category="community",
+    hours_by_weekday=None,
 ):
     """Fetch `url` live, verify `match_pattern` and active status, and emit 28-day occurrences."""
     if not url or not match_pattern or not weekdays:
         return []
+    default_hour, default_minute = hour, minute
 
     resp = _SESSION.get(url, headers={"User-Agent": ua or UA_CHROME}, timeout=12)
     if resp.status_code != 200:
@@ -71,7 +131,7 @@ def scrape_verified_venue_page(
     text = _extract_visible_text(resp.text)
     if not text:
         return []
-    if _CLOSED_OR_CANCELLED_RE.search(text):
+    if _VENUE_CLOSED_RE.search(text):
         return []
     if not re.search(match_pattern, text, re.I):
         return []
@@ -79,12 +139,18 @@ def scrape_verified_venue_page(
     day_set = {int(w) % 7 for w in weekdays}
     now_utc = datetime.now(timezone.utc)
     today_pt = datetime.now(PACIFIC).date()
+    series_cancelled, skip_dates = _cancellations(text, match_pattern, today_pt)
+    if series_cancelled:
+        return []
+    # Per-weekday start times, e.g. {5: (8, 0)} when Saturday starts earlier than the other days.
+    hour_overrides = {int(k) % 7: v for k, v in (hours_by_weekday or {}).items()}
 
     events = []
     for offset in range(OCCURRENCE_HORIZON_DAYS):
         cand_date = today_pt + timedelta(days=offset)
-        if cand_date.weekday() not in day_set:
+        if cand_date.weekday() not in day_set or cand_date in skip_dates:
             continue
+        hour, minute = hour_overrides.get(cand_date.weekday(), (default_hour, default_minute))
         dt_utc = datetime(
             cand_date.year,
             cand_date.month,
@@ -123,6 +189,7 @@ def _venue_source(
     match_pattern,
     price=None,
     category="community",
+    hours_by_weekday=None,
 ):
     return {
         "name": source_name,
@@ -141,6 +208,7 @@ def _venue_source(
             "match_pattern": match_pattern,
             "price": price,
             "category": category,
+            "hours_by_weekday": dict(hours_by_weekday or {}),
         },
     }
 
@@ -157,7 +225,7 @@ SF_DIRECT_VENUE_PAGE_SOURCES = [
         weekdays=[1],
         hour=19,
         minute=30,
-        match_pattern=r"beer & bingo",
+        match_pattern=r"Beer & Bingo Every Tuesday",
         price="Free",
         category="games",
     ),
@@ -172,7 +240,7 @@ SF_DIRECT_VENUE_PAGE_SOURCES = [
         weekdays=[1],
         hour=18,
         minute=0,
-        match_pattern=r"bar bingo",
+        match_pattern=r"Tue\s+Bar Bingo!?\s*6\s*pm",
         price="Free",
         category="games",
     ),
@@ -187,22 +255,7 @@ SF_DIRECT_VENUE_PAGE_SOURCES = [
         weekdays=[1],
         hour=19,
         minute=0,
-        match_pattern=r"bar bingo",
-        price="Free",
-        category="games",
-    ),
-    _venue_source(
-        source_name="Question Mark Tavern Bingo",
-        url="https://www.questionmarksf.com/calendar",
-        event_name="Bingo Night",
-        venue="Question Mark Tavern",
-        address="312 Harriet St, San Francisco, CA 94103, USA",
-        lat=37.7753615,
-        lng=-122.4028323,
-        weekdays=[1],
-        hour=18,
-        minute=0,
-        match_pattern=r"bingo",
+        match_pattern=r"BAR BINGO!?\s*-\s*TUESDAY",
         price="Free",
         category="games",
     ),
@@ -217,7 +270,7 @@ SF_DIRECT_VENUE_PAGE_SOURCES = [
         weekdays=[1],
         hour=21,
         minute=0,
-        match_pattern=r"tupelo tuesdays",
+        match_pattern=r"Tupelo Tuesdays.{0,30}?9\s*pm",
         price="Free",
         category="karaoke",
     ),
@@ -232,7 +285,8 @@ SF_DIRECT_VENUE_PAGE_SOURCES = [
         weekdays=[1, 3, 5],
         hour=10,
         minute=0,
-        match_pattern=r"ferry plaza farmers market",
+        hours_by_weekday={5: (8, 0)},  # Saturday 8 am; Tuesday & Thursday 10 am
+        match_pattern=r"Saturday\s*\(8\s*am.{0,40}?Tuesday\s*&\s*Thursday\s*\(10\s*am",
         price="Free",
         category="markets",
     ),
@@ -247,7 +301,7 @@ SF_DIRECT_VENUE_PAGE_SOURCES = [
         weekdays=[1],
         hour=20,
         minute=0,
-        match_pattern=r"general trivia",
+        match_pattern=r"Tuesdays\s+General Trivia",
         price="Free",
         category="games",
     ),
@@ -262,84 +316,9 @@ SF_DIRECT_VENUE_PAGE_SOURCES = [
         weekdays=[1],
         hour=19,
         minute=0,
-        match_pattern=r"jeopardy bar league",
+        match_pattern=r"Jeopardy Bar League\s+Tuesday,",
         price="Free",
         category="games",
-    ),
-    _venue_source(
-        source_name="K-BOX Karaoke",
-        url="https://www.k-box-karaoke.com/",
-        event_name="Karaoke",
-        venue="K-BOX Karaoke",
-        address="1660 Geary Blvd Unit B, San Francisco, CA 94115, USA",
-        lat=37.7848787,
-        lng=-122.4305926,
-        weekdays=[0, 1, 2, 3, 4, 5, 6],
-        hour=15,
-        minute=0,
-        match_pattern=r"karaoke",
-        price=None,
-        category="karaoke",
-    ),
-    _venue_source(
-        source_name="Pandora Karaoke & Bar",
-        url="https://pandorakaraoke.com/",
-        event_name="Karaoke",
-        venue="Pandora Karaoke & Bar",
-        address="50 Mason St, San Francisco, CA 94102, USA",
-        lat=37.7841768,
-        lng=-122.4091005,
-        weekdays=[0, 1, 2, 3, 4, 5],
-        hour=18,
-        minute=0,
-        match_pattern=r"karaoke",
-        price=None,
-        category="karaoke",
-    ),
-    _venue_source(
-        source_name="The Mint Karaoke Lounge",
-        url="https://themint.net/",
-        event_name="Karaoke",
-        venue="The Mint Karaoke Lounge",
-        address="1942 Market St, San Francisco, CA 94102, USA",
-        lat=37.7702898,
-        lng=-122.4258098,
-        weekdays=[0, 2, 3, 4, 5, 6],
-        hour=17,
-        minute=0,
-        match_pattern=r"karaoke",
-        price="Free",
-        category="karaoke",
-    ),
-    _venue_source(
-        source_name="Festa Karaoke Lounge",
-        url="https://festalounge.com/",
-        event_name="Karaoke",
-        venue="Festa Wine & Cocktail Lounge - Karaoke",
-        address="1825 Post St #210, San Francisco, CA 94115, USA",
-        lat=37.7851477,
-        lng=-122.4317188,
-        weekdays=[0, 1, 2, 3, 4, 5, 6],
-        hour=18,
-        minute=30,
-        match_pattern=r"karaoke",
-        price=None,
-        category="karaoke",
-    ),
-    _venue_source(
-        source_name="Silver Cloud Karaoke",
-        url="https://silvercloudsf.com/",
-        event_name="Karaoke",
-        venue="Silver Cloud Restaurant & Karaoke Bar",
-        address="1994 Lombard St, San Francisco, CA 94123, USA",
-        lat=37.8003636,
-        lng=-122.4342891,
-        weekdays=[0, 1, 2, 3, 4, 5, 6],
-        hour=21,
-        minute=0,
-        match_pattern=r"karaoke",
-        price="Free",
-        category="karaoke",
     ),
     _venue_source(
         source_name="The Rumpus Room Karaoke Night",
@@ -352,22 +331,7 @@ SF_DIRECT_VENUE_PAGE_SOURCES = [
         weekdays=[1],
         hour=21,
         minute=0,
-        match_pattern=r"karaoke night",
-        price="Free",
-        category="karaoke",
-    ),
-    _venue_source(
-        source_name="Madrone Art Bar Karaoke",
-        url="https://madroneartbar.com/calendar/",
-        event_name="Karaoke With host Lauren Yellow Music",
-        venue="Madrone Art Bar",
-        address="500 Divisadero St, San Francisco, CA 94117, USA",
-        lat=37.7742011,
-        lng=-122.4373746,
-        weekdays=[1],
-        hour=21,
-        minute=30,
-        match_pattern=r"karaoke",
+        match_pattern=r"KARAOKE NIGHT.{0,200}?Every Tuesday",
         price="Free",
         category="karaoke",
     ),
@@ -382,24 +346,9 @@ SF_DIRECT_VENUE_PAGE_SOURCES = [
         weekdays=[1],
         hour=20,
         minute=0,
-        match_pattern=r"live comedy open mic",
+        match_pattern=r"Tuesday\s+Live Comedy Open Mic\s+8\s*pm",
         price="Free",
         category="comedy",
-    ),
-    _venue_source(
-        source_name="Madrone Art Bar Live Model Sketch",
-        url="https://madroneartbar.com/calendar/",
-        event_name="Live Model Sketch",
-        venue="Madrone Art Bar",
-        address="500 Divisadero St, San Francisco, CA 94117, USA",
-        lat=37.7742011,
-        lng=-122.4373746,
-        weekdays=[1],
-        hour=18,
-        minute=30,
-        match_pattern=r"live model tuesday sketch",
-        price="$15",
-        category="community",
     ),
     _venue_source(
         source_name="The Hub RWC Open Mic & Band Jam",
@@ -412,24 +361,9 @@ SF_DIRECT_VENUE_PAGE_SOURCES = [
         weekdays=[1],
         hour=18,
         minute=30,
-        match_pattern=r"music open mic",
+        match_pattern=r"MUSIC OPEN MIC\s+Every Tuesday",
         price="Free",
         category="music",
-    ),
-    _venue_source(
-        source_name="Half Moon Bay Brewing Pub Trivia",
-        url="https://www.hmbbrewingco.com/events",
-        event_name="Pub Trivia",
-        venue="Half Moon Bay Brewing Company",
-        address="390 Capistrano Rd, Half Moon Bay, CA 94019, USA",
-        lat=37.5040885,
-        lng=-122.485559,
-        weekdays=[1],
-        hour=18,
-        minute=30,
-        match_pattern=r"trivia nights",
-        price="Free",
-        category="games",
     ),
     _venue_source(
         source_name="East Brother Beer Rec Room Trivia",
@@ -442,7 +376,7 @@ SF_DIRECT_VENUE_PAGE_SOURCES = [
         weekdays=[1],
         hour=18,
         minute=0,
-        match_pattern=r"trivia tuesday",
+        match_pattern=r"TRIVIA TUESDAY at Rec Room.{0,10}?Every Tuesday",
         price="Free",
         category="games",
     ),
@@ -457,7 +391,7 @@ SF_DIRECT_VENUE_PAGE_SOURCES = [
         weekdays=[1],
         hour=19,
         minute=30,
-        match_pattern=r"TRIVIA\s+TUESDAY",
+        match_pattern=r"TRIVIA\s+TUESDAY.{0,40}?TRIVIA\s*@\s*7:30",
         price="Free",
         category="games",
     ),
@@ -472,7 +406,7 @@ SF_DIRECT_VENUE_PAGE_SOURCES = [
         weekdays=[1],
         hour=19,
         minute=0,
-        match_pattern=r"Barebottle Brewing Co\.",
+        match_pattern=r"Bernal Heights, San Francisco Taproom, Tuesdays\s*@\s*7\s*pm",
         price="Free",
         category="games",
     ),
@@ -487,7 +421,7 @@ SF_DIRECT_VENUE_PAGE_SOURCES = [
         weekdays=[1],
         hour=19,
         minute=0,
-        match_pattern=r"Trivia Night at Drake",
+        match_pattern=r"Tue\s+\d{1,2}\s+7:00\s*pm\s*-\s*9:00\s*pm\s+Trivia Night at Drake",
         price="Free",
         category="games",
     ),
@@ -517,7 +451,7 @@ SF_DIRECT_VENUE_PAGE_SOURCES = [
         weekdays=[1],
         hour=19,
         minute=30,
-        match_pattern=r"Trivia Tuesdays",
+        match_pattern=r"Trivia Tuesdays.{0,30}?7:30",
         price="Free",
         category="games",
     ),
@@ -532,7 +466,7 @@ SF_DIRECT_VENUE_PAGE_SOURCES = [
         weekdays=[1],
         hour=20,
         minute=0,
-        match_pattern=r"TUESDAYS\s+TRIVIA NIGHT",
+        match_pattern=r"TUESDAYS\s+TRIVIA NIGHT\s*//\s*8\s*PM",
         price="Free",
         category="games",
     ),
@@ -547,7 +481,7 @@ SF_DIRECT_VENUE_PAGE_SOURCES = [
         weekdays=[1],
         hour=19,
         minute=30,
-        match_pattern=r"Laughing Monk Brewing\s+Tuesdays",
+        match_pattern=r"Laughing Monk Brewing\s+Tuesdays,\s*7:30",
         price="Free",
         category="games",
     ),
@@ -592,7 +526,7 @@ SF_DIRECT_VENUE_PAGE_SOURCES = [
         weekdays=[1],
         hour=19,
         minute=0,
-        match_pattern=r"Trivia at Pitt's Pub",
+        match_pattern=r"Every Tuesday Starts at 7:00 PM.{0,80}?Trivia at Pitt's Pub",
         price="Free",
         category="games",
     ),
@@ -622,7 +556,7 @@ SF_DIRECT_VENUE_PAGE_SOURCES = [
         weekdays=[1],
         hour=19,
         minute=0,
-        match_pattern=r"Tuesday Trivia at The Temple bar",
+        match_pattern=r"Tuesday Trivia at The Temple bar 7\s*pm",
         price="Free",
         category="games",
     ),
@@ -637,7 +571,7 @@ SF_DIRECT_VENUE_PAGE_SOURCES = [
         weekdays=[1],
         hour=19,
         minute=0,
-        match_pattern=r"Trivia!.*Tues",
+        match_pattern=r"Trivia!.{0,40}?Tues\s*-\s*7",
         price="Free",
         category="games",
     ),
@@ -652,22 +586,7 @@ SF_DIRECT_VENUE_PAGE_SOURCES = [
         weekdays=[1],
         hour=19,
         minute=30,
-        match_pattern=r"Tequila Trivia Tuesdays",
-        price="Free",
-        category="games",
-    ),
-    _venue_source(
-        source_name="The Dubliner",
-        url="https://www.dublinerbarsf.com/events",
-        event_name="Trivia Night at The Dubliner",
-        venue="The Dubliner",
-        address="3838 24th St, San Francisco, CA 94114",
-        lat=37.7518112,
-        lng=-122.4283501,
-        weekdays=[1],
-        hour=20,
-        minute=0,
-        match_pattern=r"The Dubliner Events: Trivia Night",
+        match_pattern=r"Tequila Trivia Tuesdays\s+Every Tuesday\s*@\s*7:30\s*PM",
         price="Free",
         category="games",
     ),
@@ -682,7 +601,7 @@ SF_DIRECT_VENUE_PAGE_SOURCES = [
         weekdays=[1],
         hour=19,
         minute=0,
-        match_pattern=r"Trivia Night - Every Tuesday",
+        match_pattern=r"Trivia Night - Every Tuesday at 7:00 PM",
         price="Free",
         category="games",
     ),
@@ -697,7 +616,7 @@ SF_DIRECT_VENUE_PAGE_SOURCES = [
         weekdays=[1],
         hour=18,
         minute=0,
-        match_pattern=r"Brainstormer Trivia Tuesday",
+        match_pattern=r"Brainstormer Trivia Tuesday.{0,10}?Every Tuesday",
         price="Free",
         category="games",
     ),
@@ -712,7 +631,7 @@ SF_DIRECT_VENUE_PAGE_SOURCES = [
         weekdays=[1],
         hour=19,
         minute=0,
-        match_pattern=r"Trivia Tuesdays",
+        match_pattern=r"Every Tuesday we host Trivia",
         price="Free",
         category="games",
     ),
@@ -727,7 +646,22 @@ SF_DIRECT_VENUE_PAGE_SOURCES = [
         weekdays=[1],
         hour=19,
         minute=30,
-        match_pattern=r"Tuesdays Board Game Night",
+        match_pattern=r"Tuesdays Board Game Night 7:30",
+        price="Free",
+        category="games",
+    ),
+    _venue_source(
+        source_name="The Detour Thursday Trivia",
+        url="https://www.detoursf.com/",
+        event_name="Thursday Trivia Night at The Detour",
+        venue="The Detour",
+        address="2200A Market St, San Francisco, CA 94114",
+        lat=37.7658439,
+        lng=-122.4314434,
+        weekdays=[3],
+        hour=19,
+        minute=30,
+        match_pattern=r"Thursdays Trivia Night 7:30",
         price="Free",
         category="games",
     ),
