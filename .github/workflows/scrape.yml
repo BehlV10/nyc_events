@@ -55,6 +55,7 @@ jobs:
         id: restore
         run: |
           echo "scrape=true" >> "$GITHUB_OUTPUT"
+          echo "scrape_sf=true" >> "$GITHUB_OUTPUT"
           if git fetch -q --depth=1 origin data; then
             git show FETCH_HEAD:geocode_cache.json > geocode_cache.json || true
             if [ "${{ github.event_name }}" = "push" ] && git show FETCH_HEAD:events.json > events.json.snapshot \
@@ -63,8 +64,14 @@ jobs:
               echo "scrape=false" >> "$GITHUB_OUTPUT"
               echo "Push to main: rebuilding the site from the last data snapshot (no scrape)."
             fi
+            if [ "${{ github.event_name }}" = "push" ] && git show FETCH_HEAD:sf_events.json > sf_events.json.snapshot \
+               && [ "$(wc -c < sf_events.json.snapshot)" -gt 50000 ]; then
+              mv sf_events.json.snapshot sf_events.json
+              echo "scrape_sf=false" >> "$GITHUB_OUTPUT"
+              echo "Push to main: rebuilding /sanfrancisco from the last SF data snapshot."
+            fi
           fi
-          rm -f events.json.snapshot
+          rm -f events.json.snapshot sf_events.json.snapshot
 
       - name: Scrape events
         if: steps.restore.outputs.scrape == 'true'
@@ -91,10 +98,20 @@ jobs:
           if [ -f .cache/source_alerts.md ]; then
             gh issue create --title "Sources returning far fewer events ($(date -u +%Y-%m-%d))" --body-file .cache/source_alerts.md
           fi
+      - name: Scrape SF Bay Area events
+        if: steps.restore.outputs.scrape_sf == 'true'
+        continue-on-error: true
+        env:
+          TICKETMASTER_API_KEY: ${{ secrets.TICKETMASTER_API_KEY }}
+        run: python -u server.py export sf json sf_events.json
+
       # Also writes landing pages, sitemap/robots/llms.txt, RSS/iCal feeds, and OG images,
       # which ship in the Pages artifact below without being committed.
       - run: python server.py export html index.html
       - run: cp index.html events.html
+      - name: Export SF Bay Area subpage (/sanfrancisco/)
+        continue-on-error: true
+        run: python server.py export sf html sanfrancisco/index.html
 
       - name: Check output
         run: |
@@ -118,6 +135,9 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           rm -rf "$RUNNER_TEMP/data" && mkdir -p "$RUNNER_TEMP/data"
           cp events.json geocode_cache.json "$RUNNER_TEMP/data/"
+          if [ -s sf_events.json ]; then
+            cp sf_events.json "$RUNNER_TEMP/data/"
+          fi
           export GIT_INDEX_FILE="$RUNNER_TEMP/data.index"
           git --work-tree="$RUNNER_TEMP/data" add -A .
           tree=$(git write-tree)

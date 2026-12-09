@@ -5,6 +5,7 @@ import json
 import os
 import re
 import unicodedata
+from contextvars import ContextVar
 from collections import Counter, defaultdict
 from datetime import date, datetime, timedelta, timezone
 from functools import lru_cache
@@ -77,6 +78,41 @@ from nyc_geo import TRISTATE_NEEDLES, borough_at, outside_area
 # Buckets hidden until the visitor opts in (library ESL classes, job fairs, toddler storytimes,
 # Fever's ad-like "experiences").
 DEFAULT_UNCHECKED_BUCKETS = {"Dance Classes", "Classes & Services", "Kids & Family", "Deals & Specials", "Tech & Startups", "Boat Parties & Cruises", "Ticketed Experiences"}
+
+# Active CityConfig while rendering a non-NYC city subpage (e.g. /sanfrancisco/); None = NYC default.
+# A ContextVar (not a module global) so concurrent renders on the threaded dev server can't mix cities.
+_CITY: ContextVar = ContextVar("active_city", default=None)
+
+
+def _active_city():
+    return _CITY.get()
+
+
+def _tz():
+    city = _active_city()
+    return city.tz if city is not None else EASTERN
+
+
+def _resolve_geo(e):
+    """Resolve event coordinates. For non-NYC cities, use the event's own lat/lng rather than NYC venue lookup."""
+    city = _active_city()
+    if city is not None:
+        lat, lng = e.get("lat"), e.get("lng")
+        if lat is not None and lng is not None:
+            try:
+                la, ln = float(lat), float(lng)
+                if not city.outside_area(lat=la, lng=ln):
+                    return {
+                        "lat": la,
+                        "lng": ln,
+                        "venue": e.get("venue") or "",
+                        "neighborhood": e.get("neighborhood") or "",
+                        "address": e.get("address") or "",
+                    }
+            except (TypeError, ValueError):
+                pass
+        return None
+    return resolve_event_geo(e)
 
 
 CITY_RULES = [
@@ -334,6 +370,8 @@ _OUTSIDE_LABELS = {slug: name for slug, name, _ in SUBAREAS_BY_CITY["other"]}
 
 
 def resolve_subarea(city, event, geo=None):
+    if (_cfg := _active_city()) is not None:
+        return _cfg.resolve_subarea(city, event, geo=geo)
     if not geo:
         geo = resolve_event_geo(event)
     vn = (event.get("venue") or "").lower()
@@ -475,6 +513,8 @@ def _event_city_inner(venue, source, geo=None, event=None):
     venue/address/neighborhood text is matched first and the source's name only as a last
     resort (a feed called "NYC Parks ..." used to put every unaddressed park event in
     Manhattan via the "nyc" needle)."""
+    if (_cfg := _active_city()) is not None:
+        return _cfg.infer_city(venue, source, geo=geo, event=event)
     if geo and geo.get("lat") is not None and geo.get("lng") is not None:
         own = f"{venue or ''} {(event or {}).get('address') or ''}".lower()
         if not _is_tristate(own):
@@ -555,6 +595,8 @@ def _match_city_rules(hay):
 
 
 def _maps_link(venue, city):
+    if (_cfg := _active_city()) is not None:
+        return _cfg.maps_link(venue, city)
     if not venue:
         return ""
     if city in _NO_BOROUGH:
@@ -791,7 +833,7 @@ HOLIDAY_GUIDE = ("🎄", "Holiday season", "#2f9e5b", [
 def _featured_guides(today=None):
     """FEATURED_GUIDES, with the holiday guide second from November until its season ends."""
     import holiday_hub
-    today = today or datetime.now(EASTERN).date()
+    today = today or datetime.now(_tz()).date()
     if today.month in (11, 12) or (today.month == 1 and today <= holiday_hub.season_end(today)):
         return FEATURED_GUIDES[:1] + [HOLIDAY_GUIDE] + FEATURED_GUIDES[1:]
     return FEATURED_GUIDES
@@ -1131,7 +1173,7 @@ def format_time(s):
         dt = datetime.fromisoformat(s.replace("Z", "+00:00"))
     except (TypeError, ValueError):
         return s
-    return dt.astimezone(EASTERN).strftime("%-I:%M %p")
+    return dt.astimezone(_tz()).strftime("%-I:%M %p")
 
 
 def format_when(e):
@@ -1142,7 +1184,7 @@ def format_when(e):
     if not span or not isinstance(t, datetime):
         return base
     start_d, end_d = span
-    cur = t.astimezone(EASTERN).date()
+    cur = t.astimezone(_tz()).date()
     if cur < end_d:
         return f"{base} · thru {end_d.strftime('%a %b %-d')}"
     return f"{base} · Final day" if cur == end_d else base
@@ -1153,7 +1195,7 @@ def _format_when_base(e):
         return "Time TBA"
     if isinstance(e.get("_time"), datetime):
         # The same value the card is sorted by (data-epoch, data-time-mins), so they can't disagree.
-        return e["_time"].astimezone(EASTERN).strftime("%-I:%M %p")
+        return e["_time"].astimezone(_tz()).strftime("%-I:%M %p")
     if not e.get("date") and e.get("ends"):
         try:
             end = datetime.strptime(e["ends"], "%Y-%m-%d")
@@ -1191,7 +1233,7 @@ def _other_times_html(e):
 
 
 def format_date_heading(date_obj):
-    today = datetime.now(EASTERN).date()
+    today = datetime.now(_tz()).date()
     delta = (date_obj - today).days
     if delta == 0:
         prefix = "Today"
@@ -1254,7 +1296,7 @@ def run_key(e):
 
 def compute_runs(dated, today=None, window_days=RUN_WINDOW_DAYS):
     """run_key()s of events listed on RUN_MIN_DATES+ distinct dates in the next window_days."""
-    today = today or datetime.now(EASTERN).date()
+    today = today or datetime.now(_tz()).date()
     end = today + timedelta(days=window_days)
     dates = defaultdict(set)
     for _, events in dated:
@@ -1690,7 +1732,7 @@ def _event_local_time(e):
             return None
     if t is None:
         return None
-    t = t.replace(tzinfo=EASTERN) if t.tzinfo is None else t.astimezone(EASTERN)
+    t = t.replace(tzinfo=_tz()) if t.tzinfo is None else t.astimezone(_tz())
     e["_time"] = t
     return t
 
@@ -1879,7 +1921,7 @@ def _fold_guide_copies(cards):
         u = e.get("url") or ""
         return bool(_GUIDE_LINK_RE.search(u)) and "nycgovparks.org" not in u
 
-    aware = lambda t: t if t.tzinfo else t.replace(tzinfo=EASTERN)
+    aware = lambda t: t if t.tzinfo else t.replace(tzinfo=_tz())
     by_word = {}
     for c in cards:
         if not guide(c) and c.get("name") and isinstance(c.get("_time"), datetime):
@@ -1922,7 +1964,7 @@ def _drop_contradicted_directory_cards(cards):
     A card that only a directory lists is dropped when the same venue has a card from anyone else
     for a different act within 30 minutes of it. If the directory's act were real, the venue's
     calendar or ticket seller would list it too, and _fold_guide_copies would have merged them."""
-    aware = lambda t: t if t.tzinfo else t.replace(tzinfo=EASTERN)
+    aware = lambda t: t if t.tzinfo else t.replace(tzinfo=_tz())
 
     def directory_only(e):
         urls = [e.get("url") or ""] + [a.get("url") or "" for a in e.get("_alt_sources") or []]
@@ -2071,12 +2113,12 @@ def _pill_css():
 def _other_start_times(e):
     """Start times other calendars give for this card, 15+ minutes from its own: doors, or an
     early/late set the card's source doesn't list. Placeholders (midnight, noon) aren't times."""
-    own = e["_time"].astimezone(EASTERN)
+    own = e["_time"].astimezone(_tz())
     if _is_attraction_tour(e):
         return []
     out = []
     for t in e.get("_times_seen") or []:
-        t = t.astimezone(EASTERN)
+        t = t.astimezone(_tz())
         if t.date() != own.date() or (t.hour, t.minute) in ((0, 0), (12, 0)):
             continue
         if abs((t - own).total_seconds()) > 3 * 3600:
@@ -2256,13 +2298,13 @@ def _merge_duplicates(events, word_freq=None):
         if not t1 or not t2:
             return False
         if t1.tzinfo is None:
-            t1 = t1.replace(tzinfo=EASTERN)
+            t1 = t1.replace(tzinfo=_tz())
         else:
-            t1 = t1.astimezone(EASTERN)
+            t1 = t1.astimezone(_tz())
         if t2.tzinfo is None:
-            t2 = t2.replace(tzinfo=EASTERN)
+            t2 = t2.replace(tzinfo=_tz())
         else:
-            t2 = t2.astimezone(EASTERN)
+            t2 = t2.astimezone(_tz())
         if (t1.hour == 0 and t1.minute == 0) or (t2.hour == 0 and t2.minute == 0):
             return False
         # Noon vs an evening show is a broker's untimed placeholder (e.g. SeatGeek 12 PM default)
@@ -2840,7 +2882,7 @@ def _collapse_promoter_repeats(buckets):
     for day, evs in buckets.items():
         seen = {}
         keep = []
-        for e in sorted(evs, key=lambda x: (x.get("_time") or datetime.max.replace(tzinfo=EASTERN), len(x.get("name") or ""))):
+        for e in sorted(evs, key=lambda x: (x.get("_time") or datetime.max.replace(tzinfo=_tz()), len(x.get("name") or ""))):
             src = e.get("_source_venue") or ""
             if "/organizers/" not in (e.get("venue_url") or "") or (e.get("category") or "") not in _PROMO_CATEGORIES:
                 keep.append(e)
@@ -2965,7 +3007,7 @@ def _is_date_only_feed(events):
     total = midnight = 0
     for e in events:
         try:
-            t = datetime.fromisoformat(str(e.get("date")).replace("Z", "+00:00")).astimezone(EASTERN)
+            t = datetime.fromisoformat(str(e.get("date")).replace("Z", "+00:00")).astimezone(_tz())
         except (TypeError, ValueError):
             continue
         total += 1
@@ -2977,7 +3019,7 @@ def _day_order(e):
     """Timed events by start time, then daily/attraction tours, then events with no known time."""
     t = e.get("_time")
     is_tour = _is_attraction_tour(e) or bool(e.get("_tour_times"))
-    return (bool(e.get("_time_unknown")), is_tour, t or datetime.max.replace(tzinfo=EASTERN), (e.get("name") or "").lower())
+    return (bool(e.get("_time_unknown")), is_tour, t or datetime.max.replace(tzinfo=_tz()), (e.get("name") or "").lower())
 
 
 _SPAN_MONTH_DAYS_RE = re.compile(
@@ -3007,7 +3049,7 @@ def _detect_event_date_span(entry, start_date):
             clean = raw_end.replace("Z", "+00:00")
             if "T" in clean or " " in clean:
                 dt_end = datetime.fromisoformat(clean)
-                dt_end = (dt_end if dt_end.tzinfo else dt_end.replace(tzinfo=EASTERN)).astimezone(EASTERN)
+                dt_end = (dt_end if dt_end.tzinfo else dt_end.replace(tzinfo=_tz())).astimezone(_tz())
                 # A night that runs past midnight (a party ending at 6 AM, a late show) is one night,
                 # not two days: anything under 16 hours long stays on its start day.
                 t0 = entry.get("_time")
@@ -3071,11 +3113,11 @@ def multiday_day_end_epoch(e):
     """When one day of a multi-day run ends: the run's own end if it falls on that day, else midnight
     (port of boston_events#254, which keeps convention days listed until they close)."""
     t = e["_time"]
-    local = t.astimezone(EASTERN) if t.tzinfo else t.replace(tzinfo=EASTERN)
-    day_end = datetime.combine(local.date() + timedelta(days=1), datetime.min.time(), tzinfo=EASTERN)
+    local = t.astimezone(_tz()) if t.tzinfo else t.replace(tzinfo=_tz())
+    day_end = datetime.combine(local.date() + timedelta(days=1), datetime.min.time(), tzinfo=_tz())
     try:
         end = datetime.fromisoformat(str(e.get("end") or e.get("end_date") or ""))
-        end = end.astimezone(EASTERN) if end.tzinfo else end.replace(tzinfo=EASTERN)
+        end = end.astimezone(_tz()) if end.tzinfo else end.replace(tzinfo=_tz())
         if local < end < day_end:
             day_end = end
     except ValueError:
@@ -3087,13 +3129,13 @@ def event_sort_key(e):
     """Order within a day: timed events by start, then "Time TBA" ones (their time is a placeholder),
     then any without a time at all (port of boston_events#254)."""
     t = e.get("_time")
-    return (t is None, bool(e.get("_time_unknown")), t or datetime.max.replace(tzinfo=EASTERN))
+    return (t is None, bool(e.get("_time_unknown")), t or datetime.max.replace(tzinfo=_tz()))
 
 
 def group_by_date(results, include_film_only=False):
     """Events by day, plus date-less (tba) and ongoing listings. Regular movie showtimes
     (`film_only`) belong on the /film/ page alone, so they're left out unless asked for."""
-    today = datetime.now(EASTERN).date()
+    today = datetime.now(_tz()).date()
     buckets = {}
     tba = []
     ongoing = []
@@ -3176,7 +3218,7 @@ def group_by_date(results, include_film_only=False):
             key = None
             if raw:
                 try:
-                    dt = datetime.fromisoformat(raw.replace("Z", "+00:00")).astimezone(EASTERN)
+                    dt = datetime.fromisoformat(raw.replace("Z", "+00:00")).astimezone(_tz())
                     key = dt.date()
                     entry["_time"] = dt
                     if e.get("time_unknown"):
@@ -3289,7 +3331,7 @@ def _load_highlights():
             data = json.load(f)
     except (OSError, ValueError):
         return []
-    today = datetime.now(EASTERN).date().isoformat()
+    today = datetime.now(_tz()).date().isoformat()
     return [h for h in data if isinstance(h, dict) and not (h.get("expires") and h["expires"] < today)] if isinstance(data, list) else []
 
 
@@ -3338,12 +3380,34 @@ INLINE_DAYS = 1
 DEFERRED_SINGLE_DAYS = 6
 
 
-def render_page(results, split_deferred=False, context_out=None):
+def render_page(results, split_deferred=False, context_out=None, city_config=None):
     """Render the full page. If context_out is a dict, it receives the deduplicated `dated`
     events plus totals, so the exporter can build SEO pages and feeds without re-merging. With split_deferred=True, days beyond the first week are left
     out of the HTML and returned separately as (page_html, [(filename, html), ...]), one file per
     week of days; the page fetches
     them from deferred_days.html after first paint, keeping index.html small."""
+    token = _CITY.set(city_config)
+    try:
+        return _render_page_impl(results, split_deferred=split_deferred, context_out=context_out, city_config=city_config)
+    finally:
+        _CITY.reset(token)
+
+
+def _render_page_impl(results, split_deferred=False, context_out=None, city_config=None):
+    cfg = city_config
+    tz = cfg.tz if cfg else EASTERN
+    site_tz = cfg.tz_name if cfg else "America/New_York"
+    city_labels = cfg.city_labels if cfg else CITY_LABELS
+    city_colors = cfg.city_colors if cfg else CITY_COLORS
+    default_cities = cfg.default_cities if cfg else DEFAULT_CITIES
+    default_view_cities = cfg.default_view_cities if cfg else DEFAULT_VIEW_CITIES
+    subareas_by_city = cfg.subarea_defs if cfg else SUBAREAS_BY_CITY
+    city_day_order_cfg = list(city_labels.keys()) if cfg else ["manhattan", "brooklyn", "queens", "bronx", "staten_island", "citywide", "other"]
+    asset_prefix = cfg.asset_prefix if cfg else ""
+    map_lat, map_lng = cfg.map_center if cfg else (40.7300, -73.9900)
+    map_zoom = cfg.map_zoom if cfg else 12
+    storage_prefix = cfg.storage_prefix if cfg else ""
+
     if isinstance(results, dict):
         venue_list = results.get("venues", [])
     else:
@@ -3360,7 +3424,7 @@ def render_page(results, split_deferred=False, context_out=None):
         venue_index = None
     recurring_keys = compute_recurring(dated)
     total = sum(len(v) for _, v in dated) + len(tba)
-    seasonal_key, seasonal_icon, seasonal_label = get_seasonal_theme(datetime.now(EASTERN))
+    seasonal_key, seasonal_icon, seasonal_label = get_seasonal_theme(datetime.now(tz))
     default_theme = seasonal_key or "classic"
     seasonal_btn_html = (
         f'<button type="button" class="theme-pill-btn theme-pill-holiday{" active" if seasonal_key else ""}" id="theme-pill-holiday" data-theme="{seasonal_key or ""}" role="radio" '
@@ -3368,9 +3432,27 @@ def render_page(results, split_deferred=False, context_out=None):
     )
     import seo  # local import: seo lazily imports template helpers
     site_url = seo.get_site_url()
-    seo_head = seo.build_seo_meta_tags(description=seo.default_description(total), site_url=site_url)
-    json_ld = seo.build_json_ld(dated, total, site_url=site_url)
-    seo_directory_html = seo.build_seo_directory_html()
+    if cfg:
+        sub_url = f"{site_url.rstrip('/')}/{cfg.slug}/"
+        desc_text = cfg.description_template.format(total=total) if cfg.description_template else f"Live calendar of {total:,} upcoming {cfg.short_name} events."
+        seo_head = (
+            f'<title>{escape(cfg.title)} — Live Calendar of Things to Do</title>\n'
+            f'<meta name="description" content="{escape(desc_text)}">\n'
+            f'<link rel="canonical" href="{escape(sub_url)}">\n'
+            f'<link rel="icon" href="/favicon.svg" type="image/svg+xml">\n'
+            f'<link rel="icon" href="/favicon.ico" sizes="any">\n'
+            f'<link rel="apple-touch-icon" href="/apple-touch-icon.png">\n'
+            f'<meta property="og:title" content="{escape(cfg.title)}">\n'
+            f'<meta property="og:description" content="{escape(desc_text)}">\n'
+            f'<meta property="og:type" content="website">\n'
+            f'<meta property="og:url" content="{escape(sub_url)}">'
+        )
+        json_ld = ""
+        seo_directory_html = ""
+    else:
+        seo_head = seo.build_seo_meta_tags(description=seo.default_description(total), site_url=site_url)
+        json_ld = seo.build_json_ld(dated, total, site_url=site_url)
+        seo_directory_html = seo.build_seo_directory_html()
     newsletter_html = newsletter_signup_html()
     if isinstance(context_out, dict):
         context_out.update({"dated": dated, "dated_all": dated_all, "total": total, "n_sources": len(venue_list), "site_url": site_url,
@@ -3379,15 +3461,16 @@ def render_page(results, split_deferred=False, context_out=None):
     all_venue_names = sorted(list({r["venue"] for r in venue_list if r.get("venue")}))
 
     _banner_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), "banner.jpg")
-    banner_src = f"banner.jpg?v={int(os.path.getmtime(_banner_file))}" if os.path.exists(_banner_file) else "banner.jpg"
+    banner_src = f"{asset_prefix}banner.jpg?v={int(os.path.getmtime(_banner_file))}" if os.path.exists(_banner_file) else f"{asset_prefix}banner.jpg"
     light_theme_css = LIGHT_THEME_CSS.replace("url('banner.jpg')", f"url('{banner_src}')")
 
-    weather = fetch_nyc_weather()
+    weather = (results.get("weather") if isinstance(results, dict) else None) if cfg else fetch_nyc_weather()
+    weather_city_label = cfg.weather_label if cfg else "NYC (Central Park)"
     weather_pill_html = ""
     if weather:
-        weather_pill_html = f'<span class="pill-weather" title="{weather.get("label", "")} in NYC (Central Park)">{weather.get("icon", "🌤️")} {weather.get("temp", "--")}°F <span class="weather-label">{weather.get("label", "")}</span></span>'
+        weather_pill_html = f'<span class="pill-weather" title="{weather.get("label", "")} in {escape(weather_city_label)}">{weather.get("icon", "🌤️")} {weather.get("temp", "--")}°F <span class="weather-label">{weather.get("label", "")}</span></span>'
 
-    highlights = _load_highlights()
+    highlights = _load_highlights() if (not cfg or cfg.include_highlights) else []
     newsletter_url = f"{site_url}/{NEWSLETTER_SLUG}/"
 
     def is_recurring(e):
@@ -3435,7 +3518,7 @@ def render_page(results, split_deferred=False, context_out=None):
             cat_tag = f'<span class="cat-pill pc-c-{_pill_slug(cat if cat in CATEGORY_STYLES else "other")}"><span class="chip-icon">{icon} </span>{escape(cat)}</span>'
         venue = e.get("venue") or ""
         source = e.get("_source_venue") or ""
-        geo = resolve_event_geo(e)
+        geo = _resolve_geo(e)
         geo_attrs = ""
         geo_btn = ""
         if geo:
@@ -3548,7 +3631,7 @@ def render_page(results, split_deferred=False, context_out=None):
         </li>''')
 
     bucket_name_order = [b for b, _ in CATEGORY_BUCKETS]
-    city_day_order = ["manhattan", "brooklyn", "queens", "bronx", "staten_island", "citywide", "other"]
+    city_day_order = city_day_order_cfg
 
     def _render_buckets(events):
         by_bucket = {b: [] for b in bucket_name_order}
@@ -3575,13 +3658,13 @@ def render_page(results, split_deferred=False, context_out=None):
             </div>''')
         return "".join(bucket_blocks)
 
-    today = datetime.now(EASTERN).date()
+    today = datetime.now(tz).date()
     today_iso = today.isoformat()
 
     def _render_day_section(heading_html, events, date_attr=""):
         by_city = {c: [] for c in city_day_order}
         for e in events:
-            geo = resolve_event_geo(e)
+            geo = _resolve_geo(e)
             c = _event_city(e.get("venue"), e.get("_source_venue"), geo=geo, event=e)
             by_city.setdefault(c, []).append(e)
         city_blocks = []
@@ -3591,7 +3674,7 @@ def render_page(results, split_deferred=False, context_out=None):
                 continue
             city_blocks.append(f'''
           <div class="city-section" data-city="{escape(cname)}">
-            <h3 class="city-head"><span class="city-pill"><span class="city-dot"></span>{escape(CITY_LABELS[cname])}</span><span class="count">{len(city_events)}</span></h3>
+            <h3 class="city-head"><span class="city-pill"><span class="city-dot"></span>{escape(city_labels[cname])}</span><span class="count">{len(city_events)}</span></h3>
             <div class="buckets">{_render_buckets(city_events)}</div>
           </div>''')
         is_today = (date_attr == today_iso)
@@ -3653,11 +3736,13 @@ def render_page(results, split_deferred=False, context_out=None):
         deferred_tag = f'<template id="deferred-days">{deferred_html}</template>'
 
     useful_sidebar = ""
-    if STATIC_LINKS or DEAL_LINKS:
+    active_deal_links = cfg.deal_links if cfg else DEAL_LINKS
+    active_static_links = cfg.static_links if cfg else STATIC_LINKS
+    if active_static_links or active_deal_links:
         deals_block = ""
         # LuckySeat also sells dueling-piano brunches; only the theater lotteries belong here.
-        lucky_shows = [s for s in fetch_luckyseat_nyc() if not _LUCKYSEAT_NOT_LOTTERY_RE.search(s.get("name") or "")]
-        if DEAL_LINKS or lucky_shows:
+        lucky_shows = [] if (cfg and not cfg.include_luckyseat) else [s for s in fetch_luckyseat_nyc() if not _LUCKYSEAT_NOT_LOTTERY_RE.search(s.get("name") or "")]
+        if active_deal_links or lucky_shows:
             lucky_html = ""
             if lucky_shows:
                 def _lucky_li(s):
@@ -3675,7 +3760,7 @@ def render_page(results, split_deferred=False, context_out=None):
             <div class="deals-sub-head"><a href="https://www.luckyseat.com/" target="_blank" rel="noopener">Ticket lotteries — LuckySeat (not free)</a></div>
             <ul class="deals-list">{lucky_items}</ul>
           </div>'''
-            others = [(n, u) for n, u in DEAL_LINKS if not (lucky_shows and "luckyseat" in u.lower())]
+            others = [(n, u) for n, u in active_deal_links if not (lucky_shows and "luckyseat" in u.lower())]
             other_deals_html = ""
             if others:
                 other_items = "".join(
@@ -3689,27 +3774,38 @@ def render_page(results, split_deferred=False, context_out=None):
           </div>'''
             deals_block = f'''
         <div class="useful-inner">
-          <h3>Deals &amp; lotteries</h3>
+          <h3>{"Deals &amp; free passes" if cfg else "Deals &amp; lotteries"}</h3>
           {lucky_html}
           {other_deals_html}
         </div>'''
 
         useful_block = ""
-        if STATIC_LINKS:
-            by_cat = {}
-            for cat, name, link in STATIC_LINKS:
-                by_cat.setdefault(cat, []).append((name, link))
-            parts = []
-            for cat, pairs in by_cat.items():
-                color, icon = CATEGORY_STYLES.get(cat, CATEGORY_STYLES["other"])
+        if active_static_links:
+            if cfg:
                 link_items = "".join(
                     f'<li><a href="{escape(u)}" target="_blank" rel="noopener">{escape(n)}</a></li>'
-                    for n, u in pairs
+                    for n, u in active_static_links
                 )
-                parts.append(
-                    f'<div class="useful-cat"><div class="useful-cat-head" style="color:{color}">{icon} {escape(cat)}</div><ul>{link_items}</ul></div>'
-                )
-            useful_block = f'''
+                useful_block = f'''
+        <div class="useful-inner">
+          <h3>Useful {escape(cfg.short_name)} links</h3>
+          <ul class="deals-list">{link_items}</ul>
+        </div>'''
+            else:
+                by_cat = {}
+                for cat, name, link in active_static_links:
+                    by_cat.setdefault(cat, []).append((name, link))
+                parts = []
+                for cat, pairs in by_cat.items():
+                    color, icon = CATEGORY_STYLES.get(cat, CATEGORY_STYLES["other"])
+                    link_items = "".join(
+                        f'<li><a href="{escape(u)}" target="_blank" rel="noopener">{escape(n)}</a></li>'
+                        for n, u in pairs
+                    )
+                    parts.append(
+                        f'<div class="useful-cat"><div class="useful-cat-head" style="color:{color}">{icon} {escape(cat)}</div><ul>{link_items}</ul></div>'
+                    )
+                useful_block = f'''
         <div class="useful-inner">
           <h3>Useful links</h3>
           <p class="hint">Venues without a scrapable calendar.</p>
@@ -3805,19 +3901,51 @@ def render_page(results, split_deferred=False, context_out=None):
         for v in sorted(all_venue_names, key=lambda name: name.lower())
     )
 
-    city_order = ["manhattan", "brooklyn", "queens", "bronx", "staten_island", "citywide", "other"]
+    city_order = city_day_order_cfg
     city_counts = {c: 0 for c in city_order}
     for e in all_events_flat:
-        geo = resolve_event_geo(e)
+        geo = _resolve_geo(e)
         c = _event_city(e.get("venue"), e.get("_source_venue"), geo=geo, event=e)
         city_counts[c] = city_counts.get(c, 0) + 1
 
     city_boxes = "\n".join(
         f'''<label class="chk">
-            <input type="checkbox" class="city-chk" value="{escape(c)}"{" checked" if c in DEFAULT_VIEW_CITIES else ""}>
-            <span><span class="city-swatch" style="background:{CITY_COLORS[c]}"></span>{escape(CITY_LABELS[c])} <span class="count">{city_counts.get(c, 0)}</span></span>
+            <input type="checkbox" class="city-chk" value="{escape(c)}"{" checked" if c in default_view_cities else ""}>
+            <span><span class="city-swatch" style="background:{city_colors[c]}"></span>{escape(city_labels[c])} <span class="count">{city_counts.get(c, 0)}</span></span>
           </label>'''
         for c in city_order
+    )
+
+    if cfg:
+        banner_top_tag = f'{escape(cfg.short_name.upper())} LIVE EVENTS &amp; SHOWS'
+        banner_title_text = escape(cfg.title)
+        banner_home_href = f"/{cfg.slug}/"
+        area_heading = "Bay Area Region"
+        all_areas_label = f"📍 All {escape(cfg.short_name)}"
+        loc_chip_items = [f'<button type="button" class="loc-chip active" data-city="all">{all_areas_label}</button>']
+        for c in city_order:
+            if c == "citywide":
+                continue
+            loc_chip_items.append(
+                f'<button type="button" class="loc-chip" data-city="{escape(c)}"><span class="city-dot" style="background:{city_colors[c]}"></span>{escape(city_labels[c])}</button>'
+            )
+        location_chips_html = "\n        ".join(loc_chip_items)
+    else:
+        banner_top_tag = 'NYC LIVE EVENTS &amp; SHOWS'
+        banner_title_text = 'NYC Fun Events'
+        banner_home_href = '/'
+        area_heading = "Borough / Area"
+        location_chips_html = '''<button type="button" class="loc-chip" data-city="all">📍 All Boroughs</button>
+        <button type="button" class="loc-chip active" data-city="manhattan"><span class="city-dot" style="background:#5d9bff"></span>Manhattan</button>
+        <button type="button" class="loc-chip" data-city="brooklyn"><span class="city-dot" style="background:#e05a6b"></span>Brooklyn</button>
+        <button type="button" class="loc-chip" data-city="queens"><span class="city-dot" style="background:#f29e4c"></span>Queens</button>
+        <button type="button" class="loc-chip" data-city="bronx"><span class="city-dot" style="background:#4ade80"></span>The Bronx</button>
+        <button type="button" class="loc-chip" data-city="staten_island"><span class="city-dot" style="background:#a78bfa"></span>Staten Island</button>
+        <button type="button" class="loc-chip" data-city="other" title="New Jersey, Long Island, Westchester &amp; more"><span class="city-dot" style="background:#9aa3b2"></span>Outside NYC</button>'''
+    city_switcher_html = (
+        f'<span class="pill-dot">·</span>'
+        f'<a href="{"/" if cfg else "/sanfrancisco/"}" class="pill-refresh" title="Switch city">'
+        f'{"🗽 NYC" if cfg else "🌉 SF Bay Area"}</a>'
     )
 
     page_html = f"""<!doctype html>
@@ -3829,7 +3957,7 @@ def render_page(results, split_deferred=False, context_out=None):
 {json_ld}
 <script>
   // Seasonal themes switch on automatically unless the visitor picked one today.
-  var HOLIDAY_CALENDAR = {json.dumps(holiday_calendar(datetime.now(EASTERN).date() - timedelta(days=2), 400))};
+  var HOLIDAY_CALENDAR = {json.dumps(holiday_calendar(datetime.now(tz).date() - timedelta(days=2), 400))};
   var HOLIDAY_KEYS = {json.dumps(HOLIDAY_KEYS)};
   var HOLIDAY_META = {json.dumps({h["key"]: {"label": h["label"], "emoji": h["emoji"]} for h in HOLIDAYS}, ensure_ascii=False)};
   var BASE_THEMES = ['classic', 'light', 'indie', 'anime'];
@@ -6962,13 +7090,14 @@ def render_page(results, split_deferred=False, context_out=None):
     </div>
     <div class="banner-gradient-overlay"></div>
     <div class="banner-inner">
-      <div class="banner-top-tag"><span class="live-pulse"></span> NYC LIVE EVENTS &amp; SHOWS</div>
+      <div class="banner-top-tag"><span class="live-pulse"></span> {banner_top_tag}</div>
       {greeting_html()}
-      <h1 class="banner-title"><a href="/" class="banner-home" title="Back to all events">NYC Fun Events</a></h1>
+      <h1 class="banner-title"><a href="{banner_home_href}" class="banner-home" title="Back to all events">{banner_title_text}</a></h1>
       <div class="banner-meta-pill">
         {weather_pill_html}
         <span class="pill-dot">·</span>
         <span class="pill-stat"><strong>{total:,}</strong> events · <strong>{len(venue_list)}</strong> venues &amp; feeds</span>
+        {city_switcher_html}
       </div>
     </div>
   </div>
@@ -7018,7 +7147,7 @@ def render_page(results, split_deferred=False, context_out=None):
         <div class="chk-grid">{bucket_boxes}</div>
       </div>
       <div class="filter-group">
-        <h3>Borough / Area <span class="spacer"></span> <button type="button" id="city-all">all</button> <button type="button" id="city-none">none</button></h3>
+        <h3>{area_heading} <span class="spacer"></span> <button type="button" id="city-all">all</button> <button type="button" id="city-none">none</button></h3>
         <div class="chk-grid">{city_boxes}</div>
       </div>
       <div class="filter-group">
@@ -7053,13 +7182,7 @@ def render_page(results, split_deferred=False, context_out=None):
         </div>
       </div>
       <div class="location-chips-bar" id="location-chips">
-        <button type="button" class="loc-chip" data-city="all">📍 All Boroughs</button>
-        <button type="button" class="loc-chip active" data-city="manhattan"><span class="city-dot" style="background:#5d9bff"></span>Manhattan</button>
-        <button type="button" class="loc-chip" data-city="brooklyn"><span class="city-dot" style="background:#e05a6b"></span>Brooklyn</button>
-        <button type="button" class="loc-chip" data-city="queens"><span class="city-dot" style="background:#f29e4c"></span>Queens</button>
-        <button type="button" class="loc-chip" data-city="bronx"><span class="city-dot" style="background:#4ade80"></span>The Bronx</button>
-        <button type="button" class="loc-chip" data-city="staten_island"><span class="city-dot" style="background:#a78bfa"></span>Staten Island</button>
-        <button type="button" class="loc-chip" data-city="other" title="New Jersey, Long Island, Westchester &amp; more"><span class="city-dot" style="background:#9aa3b2"></span>Outside NYC</button>
+        {location_chips_html}
       </div>
       <div class="subarea-chips-bar" id="subarea-chips-bar" style="display: none;"></div>
       <div class="week-nav" id="week-nav">
@@ -7418,8 +7541,8 @@ def render_page(results, split_deferred=False, context_out=None):
     const recurBoxes = document.querySelectorAll('.recur-chk');
     const cityBoxes = document.querySelectorAll('.city-chk');
     // Manhattan is the default initial view; "All Boroughs" selects all five boroughs + citywide.
-    const DEFAULT_CITIES = new Set({json.dumps(list(DEFAULT_VIEW_CITIES))});
-    const ALL_BOROUGH_CITIES = new Set({json.dumps(list(DEFAULT_CITIES))});
+    const DEFAULT_CITIES = new Set({json.dumps(list(default_view_cities))});
+    const ALL_BOROUGH_CITIES = new Set({json.dumps(list(default_cities))});
     function isDefaultCities(checked) {{
       return checked.length === DEFAULT_CITIES.size && checked.every(c => DEFAULT_CITIES.has(c));
     }}
@@ -7444,12 +7567,12 @@ def render_page(results, split_deferred=False, context_out=None):
 
     const locChips = document.querySelectorAll('#location-chips .loc-chip');
     const subareaBar = document.getElementById('subarea-chips-bar');
-    const SUBAREAS_DATA = {json.dumps(SUBAREAS_BY_CITY)};
+    const SUBAREAS_DATA = {json.dumps(subareas_by_city)};
     function subareaLabel(li) {{
       const hit = (SUBAREAS_DATA[li.dataset.city] || []).find(s => s[0] === li.dataset.subarea);
       return hit ? hit[1] : '';
     }}
-    const CITY_LABELS_MAP = {json.dumps(CITY_LABELS)};
+    const CITY_LABELS_MAP = {json.dumps(city_labels)};
     let activeSubarea = 'all';
     let renderedSubareaCity = null;
     // My Schedule: starred cards, kept in this browser. Keys are built from the card itself
@@ -7912,7 +8035,7 @@ def render_page(results, split_deferred=False, context_out=None):
     function getEasternTodayISO() {{
       try {{
         const formatter = new Intl.DateTimeFormat('en-CA', {{
-          timeZone: 'America/New_York',
+          timeZone: '{site_tz}',
           year: 'numeric',
           month: '2-digit',
           day: '2-digit'
@@ -7989,7 +8112,7 @@ def render_page(results, split_deferred=False, context_out=None):
       try {{
         const now = new Date();
         const parts = new Intl.DateTimeFormat('en-US', {{
-          timeZone: 'America/New_York',
+          timeZone: '{site_tz}',
           hour12: false,
           hour: 'numeric',
           minute: 'numeric',
@@ -8325,9 +8448,9 @@ def render_page(results, split_deferred=False, context_out=None):
       if (mapEngine === 'gl' && window.maplibregl) {{ initGlMap(mapEl); return; }}
 
       leafletMap = L.map(mapEl, {{
-        center: [40.7300, -73.9900],
-        zoom: 12,
-        minZoom: 10,
+        center: [{map_lat}, {map_lng}],
+        zoom: {map_zoom},
+        minZoom: 9,
         maxZoom: 18,
       }});
 
@@ -8821,7 +8944,7 @@ def render_page(results, split_deferred=False, context_out=None):
           const vals = new Set(rawVenues);
           venueBoxes.forEach(b => {{ b.checked = vals.has(b.value); }});
           try {{
-            localStorage.setItem('nyc_saved_venues', JSON.stringify(Array.from(vals)));
+            localStorage.setItem('{storage_prefix}nyc_saved_venues', JSON.stringify(Array.from(vals)));
           }} catch (_) {{}}
         }}
 
@@ -8861,7 +8984,7 @@ def render_page(results, split_deferred=False, context_out=None):
       // doesn't mention, such as a category added since, keep their default.
       if (!params || !params.has('cat')) {{
         try {{
-          const savedCats = JSON.parse(localStorage.getItem('nyc_saved_cats') || 'null');
+          const savedCats = JSON.parse(localStorage.getItem('{storage_prefix}nyc_saved_cats') || 'null');
           if (savedCats && Array.isArray(savedCats.on) && Array.isArray(savedCats.off)) {{
             const on = new Set(savedCats.on), off = new Set(savedCats.off);
             catBoxes.forEach(b => {{ if (on.has(b.value)) b.checked = true; else if (off.has(b.value)) b.checked = false; }});
@@ -8871,7 +8994,7 @@ def render_page(results, split_deferred=False, context_out=None):
 
       if (!params || !params.has('venues')) {{
         try {{
-          const saved = JSON.parse(localStorage.getItem('nyc_saved_venues') || 'null');
+          const saved = JSON.parse(localStorage.getItem('{storage_prefix}nyc_saved_venues') || 'null');
           if (Array.isArray(saved) && saved.length > 0 && saved.length < venueBoxes.length) {{
             const savedSet = new Set(saved);
             venueBoxes.forEach(b => {{ b.checked = savedSet.has(b.value); }});
@@ -8903,7 +9026,7 @@ def render_page(results, split_deferred=False, context_out=None):
       const twoHoursAgoEpoch = nowEpoch - 7200;
       const cutoffDate = new Date(Date.now() - 7200 * 1000);
       const cutoffTimeStr = cutoffDate.toLocaleTimeString('en-US', {{
-        timeZone: 'America/New_York',
+        timeZone: '{site_tz}',
         hour: 'numeric',
         minute: '2-digit'
       }});
@@ -9275,11 +9398,11 @@ def render_page(results, split_deferred=False, context_out=None):
       const checkedVenuesList = Array.from(venueBoxes).filter(b => b.checked).map(b => b.value);
       if (checkedVenuesList.length > 0 && checkedVenuesList.length < allVenues) {{
         try {{
-          localStorage.setItem('nyc_saved_venues', JSON.stringify(checkedVenuesList));
+          localStorage.setItem('{storage_prefix}nyc_saved_venues', JSON.stringify(checkedVenuesList));
         }} catch (_) {{}}
       }} else if (checkedVenuesList.length === allVenues) {{
         try {{
-          localStorage.removeItem('nyc_saved_venues');
+          localStorage.removeItem('{storage_prefix}nyc_saved_venues');
         }} catch (_) {{}}
       }}
 
@@ -9547,10 +9670,10 @@ def render_page(results, split_deferred=False, context_out=None):
       try {{
         if (isCatFilteredFn()) {{
           const boxes = Array.from(catBoxes);
-          localStorage.setItem('nyc_saved_cats', JSON.stringify({{
+          localStorage.setItem('{storage_prefix}nyc_saved_cats', JSON.stringify({{
             on: boxes.filter(b => b.checked).map(b => b.value), off: boxes.filter(b => !b.checked).map(b => b.value) }}));
         }} else {{
-          localStorage.removeItem('nyc_saved_cats');
+          localStorage.removeItem('{storage_prefix}nyc_saved_cats');
         }}
       }} catch (_) {{}}
     }}
@@ -9568,7 +9691,7 @@ def render_page(results, split_deferred=False, context_out=None):
     document.getElementById('cat-none').addEventListener('click', () => {{ catBoxes.forEach(b => b.checked = false); genreBoxes.forEach(g => g.checked = false); syncSubgenreUI(); apply(); }});
     document.getElementById('venue-all').addEventListener('click', () => {{
       venueBoxes.forEach(b => b.checked = true);
-      try {{ localStorage.removeItem('nyc_saved_venues'); }} catch (_) {{}}
+      try {{ localStorage.removeItem('{storage_prefix}nyc_saved_venues'); }} catch (_) {{}}
       apply();
     }});
     document.getElementById('venue-none').addEventListener('click', () => {{ venueBoxes.forEach(b => b.checked = false); apply(); }});
@@ -9595,7 +9718,7 @@ def render_page(results, split_deferred=False, context_out=None):
       setDefaultCities();
       recurBoxes.forEach(b => b.checked = true);
       venueBoxes.forEach(b => b.checked = true);
-      try {{ localStorage.removeItem('nyc_saved_venues'); localStorage.removeItem('nyc_saved_cats'); }} catch (_) {{}}
+      try {{ localStorage.removeItem('{storage_prefix}nyc_saved_venues'); localStorage.removeItem('{storage_prefix}nyc_saved_cats'); }} catch (_) {{}}
       apply();
     }}
 
@@ -9725,7 +9848,7 @@ def render_page(results, split_deferred=False, context_out=None):
     // The title goes to "/" with no #filters; also clear saved venue/category picks so it resets to the default view
     const bannerHome = document.querySelector('.banner-home');
     if (bannerHome) bannerHome.addEventListener('click', () => {{
-      try {{ localStorage.removeItem('nyc_saved_venues'); localStorage.removeItem('nyc_saved_cats'); }} catch (_) {{}}
+      try {{ localStorage.removeItem('{storage_prefix}nyc_saved_venues'); localStorage.removeItem('{storage_prefix}nyc_saved_cats'); }} catch (_) {{}}
     }});
 
     if (quickCustomTimeChip) {{
@@ -9790,7 +9913,7 @@ def render_page(results, split_deferred=False, context_out=None):
     const mapRecenterBtn = document.getElementById('map-recenter-btn');
     if (mapRecenterBtn) {{
       mapRecenterBtn.addEventListener('click', () => {{
-        mapSetView(40.7300, -73.9900, 12);
+        mapSetView({map_lat:.4f}, {map_lng:.4f}, {map_zoom});
       }});
     }}
 
@@ -10461,9 +10584,9 @@ def render_page(results, split_deferred=False, context_out=None):
     const scheduleCopy = document.getElementById('schedule-share-copy');
     const scheduleSend = document.getElementById('schedule-share-send');
     const scheduleOpen = document.getElementById('schedule-share-open');
-    const STARRED_KEY = 'nyc_starred_events';
-    const SCHEDULE_DETAILS_KEY = 'nyc_schedule_events';
-    const SCHEDULE_NAME_KEY = 'nyc_schedule_name';
+    const STARRED_KEY = '{storage_prefix}nyc_starred_events';
+    const SCHEDULE_DETAILS_KEY = '{storage_prefix}nyc_schedule_events';
+    const SCHEDULE_NAME_KEY = '{storage_prefix}nyc_schedule_name';
     let scheduleEvents = [];
 
     function eventKey(li) {{
