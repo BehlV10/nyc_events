@@ -4681,6 +4681,14 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     font-size: 14px;
     color: var(--fg);
   }}
+  .no-events-msg p.no-events-hint {{ margin-top: -8px; font-size: 13px; color: var(--muted); }}
+  .no-events-msg.loading p {{ margin: 0; color: var(--muted); }}
+  .no-events-msg.loading p::before {{
+    content: ""; display: inline-block; width: 12px; height: 12px; margin-right: 8px; vertical-align: -1px;
+    border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%;
+    animation: no-events-spin 0.8s linear infinite;
+  }}
+  @keyframes no-events-spin {{ to {{ transform: rotate(360deg); }} }}
 
   /* Past Events Filter Banner */
   .past-events-banner {{
@@ -7292,9 +7300,10 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
           <ul id="panel-events-list" class="panel-events"></ul>
         </div>
       </div>
-      <div id="no-events-msg" class="no-events-msg" style="display: none;">
-        <p>No events found for this selection.</p>
-        <div style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap;">
+      <div id="no-events-msg" class="no-events-msg" style="display: none;" aria-live="polite">
+        <p id="no-events-text">No events match this selection.</p>
+        <p id="no-events-hint" class="no-events-hint">Check your filters (area, category, date or search), or try another day.</p>
+        <div id="no-events-actions" style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap;">
           <button type="button" class="chip" id="no-events-week-btn">📅 View Next 7 Days</button>
           <button type="button" class="chip" id="no-events-all-btn">All Upcoming</button>
           <button type="button" class="chip" id="no-events-reset-btn" style="display: none;">↺ Reset All Filters</button>
@@ -9414,7 +9423,18 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
       const visibleDays = daySections.filter(d => !d.classList.contains('out-of-week') && !d.classList.contains('empty')).length;
       const noEventsEl = document.getElementById('no-events-msg');
       if (noEventsEl) {{
+        // Days this view needs may still be on their way (deferred_days_N.html): say so, and only
+        // call it empty once every fetch has landed (apply() runs again as each one arrives).
+        const loadingDays = !deferredHydrated && deferredChunks.some(c => c.state === 'loading');
+        const isLoading = visibleDays === 0 && loadingDays;
         noEventsEl.style.display = (visibleDays === 0) ? 'block' : 'none';
+        noEventsEl.classList.toggle('loading', isLoading);
+        const txt = document.getElementById('no-events-text');
+        if (txt) txt.textContent = isLoading ? 'Loading events…' : 'No events match this selection.';
+        const hint = document.getElementById('no-events-hint');
+        if (hint) hint.style.display = isLoading ? 'none' : '';
+        const actions = document.getElementById('no-events-actions');
+        if (actions) actions.style.display = isLoading ? 'none' : 'flex';
       }}
 
       renderCal();

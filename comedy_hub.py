@@ -1621,7 +1621,7 @@ COMEDY_JS = """<script>
   function fmtMi(d) { return d < 0.1 ? '<0.1 mi' : (d < 10 ? d.toFixed(1) : Math.round(d)) + ' mi'; }
 
   function render() {
-    if (!SHOWS) { pending = true; return; }
+    if (!SHOWS) { pending = true; countEl.textContent = 'Loading ' + NOUN + '…'; return; }   // ready() re-renders
     var q = (searchIn.value || '').trim().toLowerCase();
     var df = dateSel.value, tf = timeSel.value, vf = venueSel.value;
     var freeOnly = freeChk.checked, availOnly = availChk.checked;
