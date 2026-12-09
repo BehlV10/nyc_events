@@ -373,3 +373,11 @@ class EmptyStateTest(unittest.TestCase):
         self.assertIn("Loading events…", html)
         self.assertIn("Check your filters", html)
         self.assertIn("deferredChunks.some(c => c.state === 'loading')", html)
+
+
+class BottomWeekNavTest(unittest.TestCase):
+    def test_bottom_date_label_is_not_squeezed(self):
+        import template
+        html = template.render_page({})
+        self.assertNotIn(".week-nav.bottom #week-label-b { flex: 0;", html)
+        self.assertIn(".week-nav.bottom #week-label-b { flex: 0 1 auto;", html)
