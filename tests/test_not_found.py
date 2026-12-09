@@ -1,4 +1,7 @@
 import os
+import re
+import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -21,6 +24,22 @@ class NotFoundPage(unittest.TestCase):
         self.assertIn('<meta name="robots" content="noindex">', html)
         self.assertIn('href="/"', html)            # root-absolute, so nothing stacks from here
         self.assertIn('<a href="/film/">Film</a>', html)
+
+    @unittest.skipUnless(shutil.which("node"), "needs node")
+    def test_section_paths_stay_in_their_section(self):
+        html = not_found.render("Test", ["highlights", "comedy", "sanfrancisco"], [],
+                                sections={"sanfrancisco": ["comedy", "edm"]})
+        script = re.search(r"<script>(.*?)</script>", html, re.S).group(1)
+
+        def dest(path):
+            js = ("var went=null; var location={pathname:%r, hash:'', replace:function(u){went=u;}};"
+                  % path) + script + "\nconsole.log(String(went));"
+            return subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout.strip()
+
+        self.assertEqual(dest("/sanfrancisco/highlights/"), "/sanfrancisco/")      # not NYC's /highlights/
+        self.assertEqual(dest("/sanfrancisco/comedy/edm/"), "/sanfrancisco/edm/")  # stacked SF path
+        self.assertEqual(dest("/sanfrancisco/"), "null")                           # never loops
+        self.assertEqual(dest("/foo/highlights/"), "/highlights/")                 # main site unchanged
 
 
 if __name__ == "__main__":

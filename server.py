@@ -287,7 +287,8 @@ def export_html(dest="index.html", source_json="events.json"):
             # unknown paths and its relative links stack onto the wrong address)
             ("404 page", lambda: [__import__("not_found").write(base_dir, "NYC Fun Events", [
                 ("/music/", "Live music"), ("/comedy/", "Comedy"), ("/film/", "Film"),
-                ("/theater/", "Theater"), ("/free/", "Free events"), ("/highlights/", "Highlights")])]),
+                ("/theater/", "Theater"), ("/free/", "Free events"), ("/highlights/", "Highlights")],
+                sections={"sanfrancisco": sorted(__import__("sf_hubs").SF_HUBS)})]),
         )
         for label, fn in steps:
             try:

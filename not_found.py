@@ -6,6 +6,9 @@ another folder onto the path (/markets-festivals-boston/edm/comedy/...).
 
 With it, an unknown address gets a real 404. When the path contains one of the site's pages (a
 stacked path, or a page under a wrong prefix), the script sends the visitor straight to that page.
+A section with its own pages (sections={"sanfrancisco": [...]}) keeps visitors inside it: a
+missing /sanfrancisco/<page>/ goes to that section's page of that name, else to /sanfrancisco/,
+never to the main site's page of the same name.
 """
 import json
 import os
@@ -21,8 +24,9 @@ def page_slugs(base_dir):
     return out
 
 
-def render(brand, slugs, links=()):
-    """links: [(href, label)] shown on the page, e.g. [("/comedy/", "Comedy")]."""
+def render(brand, slugs, links=(), sections=None):
+    """links: [(href, label)] shown on the page, e.g. [("/comedy/", "Comedy")]. sections: {folder: [page
+    slugs under it]} for parts of the site with their own pages (the SF Bay Area under /sanfrancisco/)."""
     items = "".join(f'<a href="{escape(h)}">{escape(lbl)}</a>' for h, lbl in links)
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -35,7 +39,16 @@ def render(brand, slugs, links=()):
 (function () {{
   // A stacked or mis-prefixed path that contains one of our pages: go to the last one named.
   var pages = {json.dumps(slugs)};
+  var sections = {json.dumps(sections or {}, sort_keys=True)};
   var segs = location.pathname.split('/').filter(Boolean);
+  if (segs.length && sections.hasOwnProperty(segs[0])) {{
+    var base = '/' + segs[0] + '/', own = sections[segs[0]], dest = base;
+    for (var j = segs.length - 1; j > 0; j--) {{
+      if (own.indexOf(segs[j]) !== -1) {{ dest = base + segs[j] + '/'; break; }}
+    }}
+    if (dest !== location.pathname) location.replace(dest + location.hash);
+    return;
+  }}
   for (var i = segs.length - 1; i >= 0; i--) {{
     if (pages.indexOf(segs[i]) !== -1) {{
       var target = '/' + segs[i] + '/';
@@ -72,8 +85,8 @@ def render(brand, slugs, links=()):
 """
 
 
-def write(base_dir, brand, links=()):
+def write(base_dir, brand, links=(), sections=None):
     path = os.path.join(base_dir, "404.html")
     with open(path, "w", encoding="utf-8") as f:
-        f.write(render(brand, page_slugs(base_dir), links))
+        f.write(render(brand, page_slugs(base_dir), links, sections))
     return path
