@@ -4409,6 +4409,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     font-weight: 700;
     box-shadow: 0 2px 10px var(--accent-glow);
   }}
+  .vt-time {{ display: none; }}
   .when-alt {{ display: block; font-size: 10px; line-height: 1.25; font-weight: 500; color: var(--muted); cursor: help; overflow-wrap: anywhere; }}
   .badge-special {{ display:inline-block; margin-left: 6px; font-size: 10px; padding: 1px 6px; border-radius: 5px; color: #c678dd; border: 1px solid rgba(198,120,221,.35); white-space: nowrap; }}
   .badge-guestlist {{
@@ -5685,8 +5686,34 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
       background: rgba(127, 127, 127, 0.12);
       border: 1px solid var(--border);
     }}
-    .event.on-hour-only .when {{
+    /* Each card's time sits in small text at the start of its venue line (filled in by
+       applyFilters), so a card keeps its time once the hour chip has scrolled away.
+       "also 9:30" / "more dates" notes come along, so the .when line goes. */
+    .event.vt-only .when {{
       display: none;
+    }}
+    .vt-time {{
+      display: inline;
+      font-weight: 600;
+      color: var(--fg);
+      opacity: 0.75;
+      font-variant-numeric: tabular-nums;
+    }}
+    .vt-time .when-alt {{
+      font-weight: 500;
+      color: var(--muted);
+    }}
+    .vt-time::after {{
+      content: " ·";
+      font-weight: 400;
+      color: var(--muted);
+    }}
+    .event.past-time .vt-time::after {{
+      content: " (earlier) ·";
+    }}
+    body.simple-view li.event .vt-time {{
+      font-size: 11px;
+      margin-right: 4px;
     }}
     .when {{
       font-size: 11px;
@@ -9190,7 +9217,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
                   endEpoch: li.dataset.endEpoch ? parseInt(li.dataset.endEpoch, 10) : 0,
                   hasAltTime: !!li.querySelector('.when-alt, .also-on'),
                   hourHead: '',
-                  onHourOnly: false,
+                  vt: false,
                   text: null,
                   hidden: li.classList.contains('hidden'),
                   past: li.classList.contains('past-time'),
@@ -9236,7 +9263,6 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
                 bucketVisible++;
                 if (isToday && !isPast) visibleTonightCount++;
                 const hKey = m.timeMins >= 0 ? Math.floor(m.timeMins / 60) : -1;
-                const onHourOnly = m.timeMins >= 0 && (m.timeMins % 60) === 0 && !m.hasAltTime;
                 if (hKey !== lastHourKey) {{
                   lastHourKey = hKey;
                   const hLabel = hKey < 0 ? 'All Day / TBA' : (hKey === 0 ? '12 AM' : hKey < 12 ? `${{hKey}} AM` : hKey === 12 ? '12 PM' : `${{hKey - 12}} PM`);
@@ -9245,9 +9271,20 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
                   m.hourHead = '';
                   li.removeAttribute('data-hour-head');
                 }}
-                if (m.onHourOnly !== onHourOnly) {{
-                  m.onHourOnly = onHourOnly;
-                  li.classList.toggle('on-hour-only', onHourOnly);
+                if (!m.vt) {{
+                  // Copy the card's time into its venue line (shown on phones only). Done here,
+                  // once per card as it first shows, rather than in the HTML: ~17k cards a page.
+                  m.vt = true;
+                  const w = li.querySelector('.when'), vtag = li.querySelector('.venue-tag');
+                  const tn = w && w.firstChild;
+                  if (vtag && tn && tn.nodeType === 3 && tn.nodeValue.trim()) {{
+                    const vt = document.createElement('span');
+                    vt.className = 'vt-time';
+                    vt.textContent = tn.nodeValue.trim();
+                    w.querySelectorAll('.when-alt').forEach(a => vt.append(' ', a.cloneNode(true)));
+                    vtag.prepend(vt);
+                    li.classList.add('vt-only');
+                  }}
                 }}
               }} else if (m.hourHead) {{
                 m.hourHead = '';
