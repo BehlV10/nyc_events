@@ -922,14 +922,14 @@ def _build_featured_cards(rows, prof=None):
     return "".join(cards), len(order)
 
 
-def _gcal_onsale_url(title, venue, onsale_dt, ticket_url):
+def _gcal_onsale_url(title, venue, onsale_dt, ticket_url, tz=EASTERN):
     """Google Calendar reminder 15 minutes before tickets go on sale."""
     start = (onsale_dt - timedelta(minutes=15)).astimezone(timezone.utc)
     end = onsale_dt.astimezone(timezone.utc)
     fmt = "%Y%m%dT%H%M%SZ"
     text = quote(f"Tickets on sale: {title}")
     loc = quote(venue or "")
-    details = quote(f"Public tickets go on sale at {onsale_dt.astimezone(EASTERN).strftime('%a, %b %-d at %-I:%M %p %Z')}.\n\n{ticket_url}")
+    details = quote(f"Public tickets go on sale at {onsale_dt.astimezone(tz).strftime('%a, %b %-d at %-I:%M %p %Z')}.\n\n{ticket_url}")
     return f"https://calendar.google.com/calendar/render?action=TEMPLATE&text={text}&dates={start.strftime(fmt)}/{end.strftime(fmt)}&location={loc}&details={details}"
 
 
@@ -938,6 +938,7 @@ def _build_onsale_strip(rows, prof, now_utc=None):
     if prof.get("kind") not in ("comedy", "music", "edm"):
         return ""
     now_u = now_utc or datetime.now(timezone.utc)
+    tz = prof.get("tz") or EASTERN
     horizon = now_u + timedelta(days=60)
     picked = []
     for r in rows:
@@ -967,7 +968,7 @@ def _build_onsale_strip(rows, prof, now_utc=None):
             break
     cards = []
     for dt, r in items:
-        loc_dt = dt.astimezone(EASTERN)
+        loc_dt = dt.astimezone(tz)
         when_lbl = f"On sale {loc_dt.strftime('%a, %b %-d · %-I%p' if loc_dt.minute == 0 else '%a, %b %-d · %-I:%M%p').replace('AM', ' AM').replace('PM', ' PM')}"
         pre_badge = ""
         pre_raw = r.get("presale") or ""
@@ -977,14 +978,14 @@ def _build_onsale_strip(rows, prof, now_utc=None):
                 if pre_dt <= now_u:
                     pre_badge = '<span class="ch-onsale-pre">Presale live</span>'
                 elif pre_dt < dt:
-                    p_loc = pre_dt.astimezone(EASTERN)
+                    p_loc = pre_dt.astimezone(tz)
                     pre_badge = f'<span class="ch-onsale-pre">Presale {escape(p_loc.strftime("%a %-I%p").replace("AM", " AM").replace("PM", " PM"))}</span>'
             except Exception:
                 pass
         url = r.get("url") or ""
         title_html = (f'<a href="{escape(url)}" target="_blank" rel="noopener">{escape(r["title"])}</a>'
                       if url else escape(r["title"]))
-        remind_url = _gcal_onsale_url(r["title"], r["venue"], dt, url)
+        remind_url = _gcal_onsale_url(r["title"], r["venue"], dt, url, tz=tz)
         tix_link = (f'<a class="ch-onsale-link" href="{escape(url)}" target="_blank" rel="noopener">Tickets →</a>'
                     if url else "")
         cards.append(
@@ -1009,20 +1010,29 @@ def _build_onsale_strip(rows, prof, now_utc=None):
 
 
 def render_body(events, city_of, is_free_fn, query, title, subtitle, city_labels, files_out=None,
-                kind="comedy", big_rooms=None, limit=CARD_LIMIT):
+                kind="comedy", big_rooms=None, limit=CARD_LIMIT, area=None):
     """Return (hero_html, filters_html, body_html) for seo.render_hub_page(). kind picks a PROFILES entry;
     big_rooms overrides its venue list for the carousel. With files_out (a dict), the show data goes there
-    as DATA_FILE for the caller to write next to the page."""
+    as DATA_FILE for the caller to write next to the page. area (hub_area.HubArea) is the city: NYC
+    unless given; another city brings its own regions, time zone, map view and room lists."""
+    import hub_area
     from template import _get_event_highlight, _load_highlights, sold_out_state
 
+    area = area or hub_area.NYC
     prof = _profile(kind)
+    if not area.is_default:
+        prof.update(area.rooms.get(kind, {}))
+        if area.fallback_venue:
+            prof["fallback_venue"] = area.fallback_venue
+        prof["h1"] += area.h1_suffix
     if big_rooms:
         prof["big_rooms"] = big_rooms
+    prof["tz"] = area.tz
     styles = prof["styles"]
     style_keys = {k for k, _l, _e in styles}
 
     highlights = _load_highlights()
-    today = datetime.now(EASTERN).date()
+    today = datetime.now(area.tz).date()
     rows = []
     venue_groups = {}
     borough_counts = {}
@@ -1032,8 +1042,8 @@ def render_body(events, city_of, is_free_fn, query, title, subtitle, city_labels
             continue
         d = t.date()
         venue = _clean_venue(e, prof["fallback_venue"])
-        geo = resolve_event_geo(e) or {}
-        borough = city_of(e) or "manhattan"
+        geo = (resolve_event_geo(e) if area.is_default else area.geo(e)) or {}
+        borough = city_of(e) or area.order[0]
         b_label = city_labels.get(borough, borough.replace("_", " ").title())
         time_lbl, hour = _fmt_time(t)
         is_free = bool(is_free_fn(e))
@@ -1045,14 +1055,15 @@ def render_body(events, city_of, is_free_fn, query, title, subtitle, city_labels
         desc = re.sub(r"\s+", " ", desc)[:220]
         price = (e.get("price") or "").strip()
         lat, lng = geo.get("lat"), geo.get("lng")
-        raw_area = (geo.get("neighborhood") or b_label).strip()
+        raw_area = (geo.get("neighborhood") or (area.neighborhood(borough, e, geo) if area.neighborhood else "")
+                    or b_label).strip()
         clean_area = "" if raw_area.lower().startswith("citywide") else raw_area
         img_url = e.get("image") if isinstance(e.get("image"), str) and e.get("image").startswith("http") else ""
         rows.append({
             "title": (e.get("name") or "").strip(),
             "url": (e.get("url") or "").strip(),
             "venue": venue,
-            "vpage": f"../venues/{e['_venue_slug']}/" if e.get("_venue_slug") else "",
+            "vpage": f"../venues/{e['_venue_slug']}/" if e.get("_venue_slug") and area.venue_pages else "",
             "area": clean_area,
             "image": img_url,
             "borough": borough,
@@ -1120,7 +1131,7 @@ def render_body(events, city_of, is_free_fn, query, title, subtitle, city_labels
         if not e.get("onsale"):
             continue
         t = e.get("_time")
-        d = t.astimezone(EASTERN).date() if isinstance(t, datetime) else None
+        d = t.astimezone(area.tz).date() if isinstance(t, datetime) else None
         if not d:
             continue
         v = _clean_venue(e, prof["fallback_venue"])
@@ -1157,8 +1168,8 @@ def render_body(events, city_of, is_free_fn, query, title, subtitle, city_labels
 
     boro_chks = "".join(
         f'<label class="ch-chk"><input type="checkbox" class="ch-boro-chk" value="{b}" checked>'
-        f'<span>{escape(BOROUGH_DISPLAY.get(b, b.title()))} ({borough_counts[b]})</span></label>'
-        for b in BOROUGH_ORDER if b in borough_counts
+        f'<span>{escape(area.display.get(b, b.title()))} ({borough_counts[b]})</span></label>'
+        for b in area.order if b in borough_counts
     )
 
     style_chks = "".join(
@@ -1184,7 +1195,7 @@ def render_body(events, city_of, is_free_fn, query, title, subtitle, city_labels
         '<option value="early">Early (5–8 PM)</option>'
         '<option value="late">Late (8 PM+)</option>'
         '</select></div>'
-        f'<div class="ch-fg"><p class="ch-fg-title">Borough</p>{boro_chks}</div>'
+        f'<div class="ch-fg"><p class="ch-fg-title">{area.filter_title}</p>{boro_chks}</div>'
         f'<div class="ch-fg"><p class="ch-fg-title">{prof["venue_title"]}</p>'
         f'<select id="ch-venue" class="ch-select"><option value="all">All Venues ({unique_venues})</option>{"".join(optgroups)}</select></div>'
         f'<div class="ch-fg"><p class="ch-fg-title">{prof["style_title"]}</p>{style_chks}</div>'
@@ -1198,7 +1209,7 @@ def render_body(events, city_of, is_free_fn, query, title, subtitle, city_labels
         '</aside>'
     )
 
-    payload = compact_payload(rows, today, styles)
+    payload = compact_payload(rows, today, styles, area=area)
     data_json = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
     first_html, first_count, total_default = initial_list_html(payload)
     noun = prof["noun"]
@@ -1211,6 +1222,8 @@ def render_body(events, city_of, is_free_fn, query, title, subtitle, city_labels
         inline = data_json.replace("</", "<\\/")
         data_tag = f'<script id="ch-data" type="application/json">{inline}</script>'
     ended_attr = f' data-ended="{ENDED_AFTER_HOURS}"' if kind in ENDED_KINDS else ""
+    if not area.is_default:   # the page's JS reads these; NYC's are its defaults
+        ended_attr += f' data-tz="{area.tz_name}" data-center="{area.center[0]},{area.center[1]},{area.center[2]}"'
     count_text = (f"Showing {first_count} of {total_default:,} upcoming {noun}" if total_default
                   else f"0 matching {noun}")
     radius_opts = "".join(f'<option value="{v}"{" selected" if v == "1" else ""}>{lbl}</option>' for v, lbl in NEAR_RADII)
@@ -1251,12 +1264,13 @@ def _trim(text, limit=DESC_MAX):
     return (cut or text[:limit]) + "…"
 
 
-def compact_payload(rows, today, styles=_COMEDY_STYLES):
+def compact_payload(rows, today, styles=_COMEDY_STYLES, area=None):
     """The page's data, small: each venue once (name, area, venue page, pin) and short keys per show.
     Only what the cards, filters and map use; flags are present only when true."""
     venues, vidx = [], {}
     shows = []
     style_idx = {k: i for i, (k, _l, _e) in enumerate(styles)}
+    order, display = (area.order, area.display) if area else (BOROUGH_ORDER, BOROUGH_DISPLAY)
     for r in rows:
         name = r["venue"]
         if name not in vidx:
@@ -1266,7 +1280,7 @@ def compact_payload(rows, today, styles=_COMEDY_STYLES):
         if v["la"] is None and r["lat"] is not None:
             v["la"], v["lo"] = r["lat"], r["lng"]
         s = {"t": r["title"], "u": r["url"], "v": vidx[name], "d": r["date"], "tm": r["time_lbl"], "h": r["hour"],
-             "b": BOROUGH_ORDER.index(r["borough"]) if r["borough"] in BOROUGH_ORDER else len(BOROUGH_ORDER) - 1,
+             "b": order.index(r["borough"]) if r["borough"] in order else len(order) - 1,
              "s": style_idx.get(r["style"], len(styles) - 1), "c": r["cta"]}
         if r["area"] != v["a"]:
             s["a"] = r["area"]
@@ -1284,7 +1298,7 @@ def compact_payload(rows, today, styles=_COMEDY_STYLES):
             del v["la"], v["lo"]
         if not v["p"]:
             del v["p"]
-    return {"today": today.isoformat(), "boroOrder": list(BOROUGH_ORDER), "boroDisplay": BOROUGH_DISPLAY,
+    return {"today": today.isoformat(), "boroOrder": list(order), "boroDisplay": display,
             "styles": [[k, lbl, emo] for k, lbl, emo in styles], "venues": venues, "shows": shows}
 
 
@@ -1368,6 +1382,7 @@ COMEDY_JS = """<script>
   if (!listEl) return;
   var PAGE = __PAGE__, FIRST_MAX = __FIRST_MAX__;
   var ENDED_AFTER = parseInt(listEl.getAttribute('data-ended') || '0', 10);  // 0: started shows stay listed
+  var TZ = listEl.getAttribute('data-tz') || 'America/New_York';
   var shownLimit = 0;            // 0 = the first page: all of the first day shown (firstPage)
   var SHOWS = null, VENUES = [], BORO_ORDER = [], BORO_DISPLAY = {};
   var STYLES = [];               // [key, label, emoji] per style index
@@ -1379,7 +1394,7 @@ COMEDY_JS = """<script>
 
   var buildToday = listEl.getAttribute('data-today');
   var today;
-  try { today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date()); }
+  try { today = new Intl.DateTimeFormat('en-CA', { timeZone: TZ }).format(new Date()); }
   catch (e) { today = buildToday; }
   function addDays(iso, n) {
     var d = new Date(iso + 'T12:00:00Z');
@@ -1389,7 +1404,7 @@ COMEDY_JS = """<script>
   // Today's shows that started ENDED_AFTER+ hours ago are over: they drop off instead of filling the top.
   var nowHour = -1;
   try {
-    nowHour = parseInt(new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', hourCycle: 'h23' })
+    nowHour = parseInt(new Intl.DateTimeFormat('en-US', { timeZone: TZ, hour: 'numeric', hourCycle: 'h23' })
       .format(new Date()), 10) % 24;
   } catch (e) {}
   function ended(s) { return ENDED_AFTER > 0 && s.d === today && s.tm !== 'TBA' && s.h <= nowHour - ENDED_AFTER; }
@@ -1461,7 +1476,8 @@ COMEDY_JS = """<script>
     if (map || typeof L === 'undefined') return;
     var el = document.getElementById('ch-map');
     if (!el) return;
-    map = L.map(el, { scrollWheelZoom: false }).setView([40.728, -73.988], 11);
+    var mc = (listEl.getAttribute('data-center') || '40.728,-73.988,11').split(',').map(Number);
+    map = L.map(el, { scrollWheelZoom: false }).setView([mc[0], mc[1]], mc[2]);
     // OpenStreetMap tiles, like the main calendar's map (CARTO basemaps now need an API key).
     var tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors',

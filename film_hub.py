@@ -67,11 +67,11 @@ def display_title(name):
     return t
 
 
-def theater_name(e):
+def theater_name(e, fallback="NYC cinema"):
     v = (e.get("venue") or e.get("_source_venue") or "").strip()
     v = re.sub(r"\s*\((?=[^)]*\d)[^)]*\)\s*$", "", v)
     v = re.sub(r"(?i)\s*\((?:own calendar|events)\)$", "", v)
-    return v or "NYC cinema"
+    return v or fallback
 
 
 def _is_cinema(theater):
@@ -91,27 +91,27 @@ def special_tags(e):
     return tags
 
 
-def _start(e):
+def _start(e, tz=EASTERN):
     t = e.get("_time")
     if isinstance(t, datetime):
-        return t.astimezone(EASTERN) if t.tzinfo else t.replace(tzinfo=EASTERN)
+        return t.astimezone(tz) if t.tzinfo else t.replace(tzinfo=tz)
     try:
-        return datetime.fromisoformat(str(e.get("date")).replace("Z", "+00:00")).astimezone(EASTERN)
+        return datetime.fromisoformat(str(e.get("date")).replace("Z", "+00:00")).astimezone(tz)
     except (TypeError, ValueError):
         return None
 
 
-def _times(e):
+def _times(e, tz=EASTERN):
     """Every start time of a listing: the `showtimes` list, else the 'Showtimes on ...' line, else its date."""
     out = []
     for raw in e.get("showtimes") or []:
         try:
-            out.append(datetime.fromisoformat(str(raw).replace("Z", "+00:00")).astimezone(EASTERN))
+            out.append(datetime.fromisoformat(str(raw).replace("Z", "+00:00")).astimezone(tz))
         except (TypeError, ValueError):
             continue
     if out:
         return sorted(out)
-    start = _start(e)
+    start = _start(e, tz)
     if not start:
         return []
     m = _SHOWTIMES_RE.search(str(e.get("description") or ""))
@@ -130,12 +130,13 @@ def _when(t):
     return t.strftime("%-I:%M%p").lower().replace(":00", "")
 
 
-def _city(e, city_of):
+def _city(e, city_of, short=None):
+    short = short or _CITY_SHORT
     c = city_of(e) if city_of else "citywide"
-    return c if c in _CITY_SHORT else "citywide"
+    return c if c in short else "citywide"
 
 
-def group_showings(events, city_of=None):
+def group_showings(events, city_of=None, area=None):
     """{day: {film_key: {"title", "special", "tags", "desc", "image", "theaters": {theater: {...}}}}}."""
     days = {}
     # One picture per film, from whichever cinema has one (Alamo's poster also fronts the AMC rows)
@@ -143,13 +144,15 @@ def group_showings(events, city_of=None):
     for e in events:
         if str(e.get("image") or "").startswith("http"):
             images.setdefault(film_key(e.get("name")), e["image"])
+    tz, short = (area.tz, area.short) if area else (EASTERN, _CITY_SHORT)
+    fallback = f"{area.name} cinema" if area else "NYC cinema"
     for e in events:
-        times = _times(e)
+        times = _times(e, tz)
         k = film_key(e.get("name"))
         if not times or not k:
             continue
-        theater = theater_name(e)
-        city = _city(e, city_of)
+        theater = theater_name(e, fallback)
+        city = _city(e, city_of, short)
         tags = special_tags(e)
         special = bool(tags) or not e.get("film_only")
         for t in times:
@@ -171,15 +174,15 @@ def group_showings(events, city_of=None):
     return days
 
 
-def featured_screenings(events, today=None, limit=FEATURED_MAX):
+def featured_screenings(events, today=None, limit=FEATURED_MAX, tz=EASTERN):
     """The next two weeks' special screenings at cinemas (or tagged anywhere), one card per film."""
-    today = today or datetime.now(EASTERN).date()
+    today = today or datetime.now(tz).date()
     horizon = today + timedelta(days=FEATURED_DAYS)
     picked = {}
     for e in events:
         if e.get("film_only"):
             continue
-        t = _start(e)
+        t = _start(e, tz)
         k = film_key(e.get("name"))
         if not t or not k or not (today <= t.date() <= horizon):
             continue
@@ -227,12 +230,17 @@ def _day_label(d, today):
     return d.strftime("%a"), d.strftime("%b %-d")
 
 
-def render_body(events, city_of=None, query="", title="Movies & Film in NYC", subtitle="", city_labels=None, today=None):
-    today = today or datetime.now(EASTERN).date()
+def render_body(events, city_of=None, query="", title="Movies & Film in NYC", subtitle="", city_labels=None, today=None,
+                area=None):
+    """area (hub_area.HubArea) is the city: NYC unless given."""
+    import hub_area
+    area = area or hub_area.NYC
+    region_order, short = area.order, area.short
+    today = today or datetime.now(area.tz).date()
     events = [dict(e) for e in events[:CARD_LIMIT]]
     import film_posters
     film_posters.fill(events)   # Wikipedia posters for listings without a picture (cached lookups only)
-    days = group_showings(events, city_of)
+    days = group_showings(events, city_of, area=area)
     day_keys = sorted(d for d in days if d >= today)[:MAX_DAYS]
     films_all, theaters_all, n_times, cities = set(), set(), 0, set()
     theater_cities = {}
@@ -246,7 +254,7 @@ def render_body(events, city_of=None, query="", title="Movies & Film in NYC", su
         for k, f in order:
             films_all.add(k)
             rows = []
-            for th, r in sorted(f["theaters"].items(), key=lambda kv: (_CITY_ORDER.index(kv[1]["city"]), kv[0].lower())):
+            for th, r in sorted(f["theaters"].items(), key=lambda kv: (region_order.index(kv[1]["city"]), kv[0].lower())):
                 theaters_all.add(th)
                 theater_cities.setdefault(th, r["city"])
                 cities.add(r["city"])
@@ -256,7 +264,7 @@ def render_body(events, city_of=None, query="", title="Movies & Film in NYC", su
                     for _hm, (t, url) in sorted(r["times"].items()))
                 rows.append(
                     f'<li class="film-row" data-city="{r["city"]}" data-theater="{escape(th)}" data-kind="{"special" if r["special"] else "regular"}">'
-                    f'<span class="film-theater">{escape(th)}<span class="film-boro"> · {escape(_CITY_SHORT[r["city"]])}</span></span>'
+                    f'<span class="film-theater">{escape(th)}<span class="film-boro"> · {escape(short[r["city"]])}</span></span>'
                     f'<span class="film-times">{times}</span></li>')
             tags = "".join(f'<span class="film-tag">{escape(x)}</span>' for x in f["tags"][:3])
             n_th = len(f["theaters"])
@@ -279,7 +287,7 @@ def render_body(events, city_of=None, query="", title="Movies & Film in NYC", su
                         f'<div class="film-grid">{"".join(blocks)}</div>'
                         f'<p class="film-empty" hidden>Nothing matches these filters on this day.</p></section>')
 
-    feats = featured_screenings(events, today)
+    feats = featured_screenings(events, today, tz=area.tz)
     carousel = ""
     if feats:
         carousel = f"""<div class="fh-carousel-head"><span class="fh-eyebrow">Special screenings · next two weeks</span>
@@ -294,22 +302,22 @@ def render_body(events, city_of=None, query="", title="Movies & Film in NYC", su
     {carousel}
   </div></div>"""
 
-    chips = "".join(f'<button type="button" class="film-chip" data-city="{c}">{_CITY_SHORT[c]}</button>'
-                    for c in _CITY_ORDER if c in cities)
+    chips = "".join(f'<button type="button" class="film-chip" data-city="{c}">{short[c]}</button>'
+                    for c in region_order if c in cities)
     by_city = {}
     for th, c in theater_cities.items():
         by_city.setdefault(c, []).append(th)
     th_groups = []
-    for c in _CITY_ORDER:
+    for c in region_order:
         if c not in by_city:
             continue
         items = "".join(
             f'<label class="film-th-opt"><input type="checkbox" class="film-th-chk" value="{escape(th)}" checked><span>{escape(th)}</span></label>'
             for th in sorted(by_city[c], key=str.lower))
-        th_groups.append(f'<div class="film-th-grp"><div class="film-th-boro">{escape(_CITY_SHORT[c])}</div>{items}</div>')
+        th_groups.append(f'<div class="film-th-grp"><div class="film-th-boro">{escape(short[c])}</div>{items}</div>')
     theater_picker = (
         '<div class="film-th-wrap">'
-        f'<button type="button" class="film-th-btn" id="film-th-btn" aria-expanded="false">🎬 Theaters <span id="film-th-badge">All ({len(theaters_all)})</span> ▾</button>'
+        f'<button type="button" class="film-th-btn" id="film-th-btn"{"" if area.is_default else f' data-store="{area.store_prefix}film_theaters_v1"'} aria-expanded="false">🎬 Theaters <span id="film-th-badge">All ({len(theaters_all)})</span> ▾</button>'
         '<div class="film-th-panel" id="film-th-panel" hidden><div class="film-th-actions">'
         '<button type="button" class="film-th-act" id="film-th-all">Select all</button>'
         '<button type="button" class="film-th-act" id="film-th-none">Clear</button>'
@@ -447,7 +455,7 @@ FILM_JS = """<script>
     b.addEventListener('click', function () { if (car) car.scrollBy({ left: (+b.dataset.dir) * car.clientWidth * 0.85, behavior: 'smooth' }); });
   });
   var state = { day: null, city: 'all', kind: 'all', q: '', theaters: null };
-  var STORE_KEY = 'nycfun_film_theaters_v1';
+  var STORE_KEY = ((document.getElementById('film-th-btn') || {}).dataset || {}).store || 'nycfun_film_theaters_v1';
   var tabs = document.querySelectorAll('.film-day-tab');
   var days = document.querySelectorAll('.film-day');
   var thBtn = document.getElementById('film-th-btn');
