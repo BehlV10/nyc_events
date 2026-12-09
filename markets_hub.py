@@ -134,7 +134,7 @@ def _series_key(e):
     return " ".join(name.split()), (venue.split() or [""])[0]
 
 
-def _markets_split(events):
+def _markets_split(events, tz=EASTERN):
     """(daily, dated): series open (nearly) every day become one entry each in `daily`, with
     `_daily_dates` (its open days, in order) and `_daily_hours` (date -> event); everything
     else stays one card per day it's on, in `dated`. Events must be date-sorted."""
@@ -151,7 +151,8 @@ def _markets_split(events):
         for e in groups[k]:
             t = e.get("_time")
             if isinstance(t, datetime):
-                by_day.setdefault(t.date(), e)
+                d = (t.astimezone(tz) if t.tzinfo else t).date()
+                by_day.setdefault(d, e)
         days = sorted(by_day)
         if len(days) >= MARKET_DAILY_MIN_DATES and \
                 len(days) / ((days[-1] - days[0]).days + 1) >= MARKET_DAILY_MIN_SHARE:
@@ -164,7 +165,7 @@ def _markets_split(events):
         if k not in dated_keys:
             continue
         t = e.get("_time")
-        day = t.date() if isinstance(t, datetime) else None
+        day = (t.astimezone(tz) if t.tzinfo else t).date() if isinstance(t, datetime) else None
         if (k, day) in seen:
             continue  # two sources' copies of one market day
         seen.add((k, day))
@@ -177,19 +178,19 @@ def _short_clock(dt):
     return dt.strftime("%-I %p" if dt.minute == 0 else "%-I:%M %p").lower()
 
 
-def _market_hours(e):
+def _market_hours(e, tz=EASTERN):
     """"10 am – 4 pm" when the end is known, "10 am" otherwise, "Time TBA"/"All day" as on other hubs."""
     t = e.get("_time")
     if not isinstance(t, datetime):
         return ""
     if e.get("_time_unknown") or re.fullmatch(r"\d{4}-\d{2}-\d{2}", e.get("date") or ""):
         return "Time TBA"
-    start = t.astimezone(EASTERN)
+    start = (t if t.tzinfo else t.replace(tzinfo=tz)).astimezone(tz)
     end = None
     try:
         if e.get("end"):
             end = datetime.fromisoformat(str(e["end"]).replace("Z", "+00:00"))
-            end = (end if end.tzinfo else end.replace(tzinfo=EASTERN)).astimezone(EASTERN)
+            end = (end if end.tzinfo else end.replace(tzinfo=tz)).astimezone(tz)
     except ValueError:
         end = None
     if (start.hour, start.minute) == (0, 0) and not end:
@@ -347,7 +348,7 @@ _AT_SPOT_RE = re.compile(
 )
 
 
-def _enrich_market_event(e):
+def _enrich_market_event(e, city_config=None):
     """Resolve generic/aggregator venue names ('NYC / The Skint', 'New York', etc.) to their
     specific physical spot and attach a Google Maps search URL."""
     raw_venue = (e.get("venue") or e.get("_source_venue") or "").strip()
@@ -356,44 +357,50 @@ def _enrich_market_event(e):
     combined = f"{title} {raw_venue} {desc}"
 
     is_generic = not raw_venue or bool(_GENERIC_VENUE_RE.match(raw_venue))
-    for rx, spot_name, gmaps_q, city, lat, lng, neigh in _KNOWN_MARKET_SPOTS:
-        if rx.search(combined):
-            ev = dict(e)
-            if is_generic or raw_venue.lower() in ("greenmarket (new york, ny)", "fad market", "brooklyn flea"):
-                ev["venue"] = spot_name
-            ev.setdefault("lat", lat)
-            ev.setdefault("lng", lng)
-            ev.setdefault("neighborhood", neigh)
-            ev["_resolved_city"] = city
-            ev["_gmaps_query"] = gmaps_q
-            return ev
+    if city_config is None:
+        for rx, spot_name, gmaps_q, city, lat, lng, neigh in _KNOWN_MARKET_SPOTS:
+            if rx.search(combined):
+                ev = dict(e)
+                if is_generic or raw_venue.lower() in ("greenmarket (new york, ny)", "fad market", "brooklyn flea"):
+                    ev["venue"] = spot_name
+                ev.setdefault("lat", lat)
+                ev.setdefault("lng", lng)
+                ev.setdefault("neighborhood", neigh)
+                ev["_resolved_city"] = city
+                ev["_gmaps_query"] = gmaps_q
+                return ev
 
     if is_generic:
         ev = dict(e)
+        city_suffix = f"{city_config.short_name}, {city_config.state_code}" if city_config else "New York, NY"
+        default_title = f"{city_config.short_name} Market" if city_config else "New York Market"
         m = _AT_SPOT_RE.search(title) or _AT_SPOT_RE.search(desc)
         if m:
             cand = m.group(1).strip(" -–—,.")
             if cand and not _GENERIC_VENUE_RE.match(cand):
                 ev["venue"] = cand
-                ev["_gmaps_query"] = f"{cand}, New York, NY"
+                ev["_gmaps_query"] = f"{cand}, {city_suffix}"
                 return ev
-        # Fall back to specific market title + NYC so Google Maps still pinpoints the market
-        clean_title = re.sub(r"\s*\([^)]*\)\s*", " ", title).strip() or "New York Market"
+        # Fall back to specific market title + city so Google Maps still pinpoints the market
+        clean_title = re.sub(r"\s*\([^)]*\)\s*", " ", title).strip() or default_title
         ev["venue"] = clean_title
-        ev["_gmaps_query"] = f"{clean_title}, New York, NY"
+        ev["_gmaps_query"] = f"{clean_title}, {city_suffix}"
         return ev
 
     return e
 
 
-def _place_label(city, e, city_labels, geo=None):
+def _place_label(city, e, city_labels, geo=None, city_config=None):
     city_label = city_labels.get(city, city.replace("_", " ").title())
     neigh = (geo or {}).get("neighborhood") or e.get("neighborhood") or ""
     if neigh and neigh.lower() != city_label.lower():
         return f"{neigh}, {city_label}"
     try:
-        from template import resolve_subarea
-        sub, _ = resolve_subarea(city, e, geo=geo)
+        if city_config is not None:
+            sub, _ = city_config.resolve_subarea(city, e, geo=geo)
+        else:
+            from template import resolve_subarea
+            sub, _ = resolve_subarea(city, e, geo=geo)
         if sub and not sub.startswith("Other ") and sub != city_label:
             return f"{sub}, {city_label}"
     except Exception:
@@ -401,29 +408,36 @@ def _place_label(city, e, city_labels, geo=None):
     return city_label
 
 
-def _render_market_card(e, day_attr, city_of=None, is_free=None, city_labels=None, today=None, kind_of=None, label_of=None):
+def _render_market_card(e, day_attr, city_of=None, is_free=None, city_labels=None, today=None, city_config=None):
     from venues_geo import resolve_event_geo
 
-    e = _enrich_market_event(e)
+    tz = city_config.tz if city_config else EASTERN
+    e = _enrich_market_event(e, city_config=city_config)
     if city_of is None or is_free is None or city_labels is None:
         from template import CITY_LABELS, _event_city, _is_event_free
-        city_labels = city_labels or CITY_LABELS
+        city_labels = city_labels or (city_config.city_labels if city_config else CITY_LABELS)
         is_free = is_free or _is_event_free
         if city_of is None:
-            city_of = lambda ev: ev.get("_resolved_city") or _event_city(ev.get("venue"), ev.get("_source_venue"), geo=resolve_event_geo(ev), event=ev)
+            if city_config is not None:
+                city_of = lambda ev: ev.get("_resolved_city") or city_config.infer_city(ev.get("venue"), ev.get("_source_venue") or "", event=ev)
+            else:
+                city_of = lambda ev: ev.get("_resolved_city") or _event_city(ev.get("venue"), ev.get("_source_venue"), geo=resolve_event_geo(ev), event=ev)
 
     raw_title = e.get("title") or e.get("name") or "Event"
     raw_venue = (e.get("venue") or e.get("_source_venue") or "Venue").strip()
     title = escape(raw_title)
     venue = escape(raw_venue)
     url = escape(e.get("url") or e.get("link") or "#")
-    geo = resolve_event_geo(e)
+    geo = None if city_config is not None else resolve_event_geo(e)
     city = e.get("_resolved_city") or city_of(e)
-    raw_place = _place_label(city, e, city_labels, geo=geo)
+    raw_place = _place_label(city, e, city_labels, geo=geo, city_config=city_config)
     place = escape(raw_place)
-    gmaps_query = e.get("_gmaps_query") or f"{raw_venue}, {raw_place}, NY"
-    gmaps_url = escape(f"https://www.google.com/maps/search/?api=1&query={quote_plus(gmaps_query)}")
-    kind = (kind_of or market_type)(e)
+    if city_config is not None and not e.get("_gmaps_query"):
+        gmaps_url = escape(city_config.maps_link(raw_venue, city))
+    else:
+        gmaps_query = e.get("_gmaps_query") or f"{raw_venue}, {raw_place}, {city_config.state_code if city_config else 'NY'}"
+        gmaps_url = escape(f"https://www.google.com/maps/search/?api=1&query={quote_plus(gmaps_query)}")
+    kind = market_type(e)
     price_txt = str(e.get("price") or "").strip()
     if re.fullmatch(r"\d+(?:\.\d+)?", price_txt):
         price_txt = "$" + price_txt
@@ -431,7 +445,7 @@ def _render_market_card(e, day_attr, city_of=None, is_free=None, city_labels=Non
         price_badge = '<span class="badge badge-free">Free</span>'
     else:
         price_badge = f'<span class="badge badge-price">{escape(price_txt)}</span>' if price_txt else ""
-    kind_label = (label_of or _market_kind_label)(kind)
+    kind_label = _market_kind_label(kind)
     kind_badge = f'<span class="mk-kind mk-k-{kind}">{escape(kind_label)}</span>' if kind_label else ""
 
     lat = str(geo["lat"]) if geo and "lat" in geo else (str(e.get("lat")) if e.get("lat") else "")
@@ -443,26 +457,24 @@ def _render_market_card(e, day_attr, city_of=None, is_free=None, city_labels=Non
         through = dates[-1].strftime("%b %-d")
         closed = [d for d in (dates[0] + timedelta(days=i) for i in range((dates[-1] - dates[0]).days + 1)) if d not in hours]
         span = f"Daily through {through}" if not closed else f"Most days through {through}"
-        today = today or datetime.now(EASTERN).date()
+        today = today or datetime.now(tz).date()
         if today in hours:
-            when = f"Today {_market_hours(hours[today])}"
+            when = f"Today {_market_hours(hours[today], tz=tz)}"
         else:
             nxt = next((d for d in dates if d >= today), dates[0])
-            when = f"Opens {nxt.strftime('%a, %b %-d')} · {_market_hours(hours[nxt])}"
+            when = f"Opens {nxt.strftime('%a, %b %-d')} · {_market_hours(hours[nxt], tz=tz)}"
         if closed:
             when += f" · closed {', '.join(d.strftime('%b %-d') for d in closed[:3])}"
         time_html = f'<span class="mk-hours">{escape(when)}</span><span class="mk-span">{escape(span)}</span>'
         raw_when = f"{span} · {when}"
     else:
-        hrs = _market_hours(e)
+        hrs = _market_hours(e, tz=tz)
         time_html = f'<span class="mk-hours">{escape(hrs)}</span>'
         raw_when = hrs
     desc_html = ""
     if e.get("description"):
         d_txt = re.sub(r"\s+", " ", str(e["description"])).strip()
         desc_html = f'<p class="hub-desc">{escape(d_txt[:160] + ("…" if len(d_txt) > 160 else ""))}</p>'
-    if e.get("_also"):
-        desc_html += f'<p class="hub-desc mk-also">{escape(e["_also"])}</p>'
     return f"""<article class="hub-card mk-card mk-k-{kind}" data-city="{escape(city)}" data-day="{day_attr}" data-mtype="{kind}" data-lat="{lat}" data-lng="{lng}" data-title="{title}" data-venue="{venue}" data-gmaps="{gmaps_url}" data-url="{url}" data-when="{escape(raw_when)}">
   <div class="mk-time-col">
     <div class="mk-when">{time_html}</div>
@@ -476,7 +488,7 @@ def _render_market_card(e, day_attr, city_of=None, is_free=None, city_labels=Non
         <span class="mk-dist-badge" hidden></span>
       </div>
     </div>
-    <div class="hub-meta">{(f'<a class="hub-venue hub-venue-link" href="../venues/{e["_venue_slug"]}/" title="Upcoming events at {venue}">📍 {venue}</a>' if e.get("_venue_slug") else f'<a class="hub-venue hub-venue-link" href="{gmaps_url}" target="_blank" rel="noopener" title="Open {venue} in Google Maps">📍 {venue}</a>')} <span class="hub-city">({place})</span></div>
+    <div class="hub-meta"><a class="hub-venue hub-venue-link" href="{gmaps_url}" target="_blank" rel="noopener" title="Open {venue} in Google Maps">📍 {venue}</a> <span class="hub-city">({place})</span></div>
     {desc_html}
   </div>
 </article>"""
@@ -503,39 +515,45 @@ _HUB_CITY_CHIPS = (
 )
 
 
-def _render_market_sections(daily, dated, card_limit, city_of=None, is_free=None, city_labels=None, today=None,
-                            kind_of=None, label_of=None, daily_head="✨ Open every day"):
-    """HTML for the "Open every day" strip, then each day, split by borough."""
+def _render_market_sections(daily, dated, card_limit, city_of=None, is_free=None, city_labels=None, today=None, city_config=None):
+    """HTML for the "Open every day" strip, then each day, split by borough/region."""
     from venues_geo import resolve_event_geo
 
+    tz = city_config.tz if city_config else EASTERN
     if city_of is None or is_free is None or city_labels is None:
         from template import CITY_LABELS, _event_city, _is_event_free
-        city_labels = city_labels or CITY_LABELS
+        city_labels = city_labels or (city_config.city_labels if city_config else CITY_LABELS)
         is_free = is_free or _is_event_free
         if city_of is None:
-            city_of = lambda ev: ev.get("_resolved_city") or _event_city(ev.get("venue"), ev.get("_source_venue"), geo=resolve_event_geo(ev), event=ev)
+            if city_config is not None:
+                city_of = lambda ev: ev.get("_resolved_city") or city_config.infer_city(ev.get("venue"), ev.get("_source_venue") or "", event=ev)
+            else:
+                city_of = lambda ev: ev.get("_resolved_city") or _event_city(ev.get("venue"), ev.get("_source_venue"), geo=resolve_event_geo(ev), event=ev)
+
+    city_order = (tuple(city_config.default_cities) + ("other",)) if city_config is not None else _MARKET_CITY_ORDER
+    city_pill_labels = city_config.city_labels if city_config is not None else _MARKET_CITY_LABELS
 
     def _ev_city(ev):
-        enriched = _enrich_market_event(ev)
+        enriched = _enrich_market_event(ev, city_config=city_config)
         return enriched.get("_resolved_city") or city_of(enriched)
 
     out = []
     if daily:
         out.append('<section class="mk-daily" data-day="daily">')
-        out.append(f'<h2 class="hub-day mk-daily-head" id="daily" data-day="daily">{daily_head} <span class="mk-count">{len(daily)}</span></h2>')
+        out.append(f'<h2 class="hub-day mk-daily-head" id="daily" data-day="daily">✨ Open every day <span class="mk-count">{len(daily)}</span></h2>')
         by_daily_city = {}
         for e in daily:
             by_daily_city.setdefault(_ev_city(e), []).append(e)
-        for city in _MARKET_CITY_ORDER:
+        for city in city_order:
             cevs = by_daily_city.get(city)
             if not cevs:
                 continue
-            pill_label = _MARKET_CITY_LABELS.get(city, city.title())
+            pill_label = city_pill_labels.get(city, city.title())
             out.append(
                 f'<div class="mk-city" data-city="{city}" data-day="daily">'
                 f'<h3 class="mk-city-head"><span class="mk-city-pill mk-c-{city}">{escape(pill_label)}</span></h3>'
                 '<div class="mk-grid">' + "".join(
-                    _render_market_card(e, "daily", city_of, is_free, city_labels, today, kind_of, label_of) for e in cevs
+                    _render_market_card(e, "daily", city_of, is_free, city_labels, today, city_config=city_config) for e in cevs
                 ) + "</div></div>"
             )
         out.append('<div class="mk-day-dist-grid mk-grid" hidden></div>')
@@ -543,7 +561,8 @@ def _render_market_sections(daily, dated, card_limit, city_of=None, is_free=None
     by_day = {}
     for e in dated[:card_limit]:
         t = e.get("_time")
-        by_day.setdefault(t.date() if isinstance(t, datetime) else None, []).append(e)
+        day_val = (t.astimezone(tz) if t.tzinfo else t).date() if isinstance(t, datetime) else None
+        by_day.setdefault(day_val, []).append(e)
     for day in sorted((d for d in by_day if d), key=lambda d: d) + ([None] if None in by_day else []):
         day_iso = day.isoformat() if day else "tba"
         label = day.strftime("%A, %B %-d") if day else "Date TBA"
@@ -553,17 +572,17 @@ def _render_market_sections(daily, dated, card_limit, city_of=None, is_free=None
         by_city = {}
         for e in evs:
             by_city.setdefault(_ev_city(e), []).append(e)
-        for city in _MARKET_CITY_ORDER:
+        for city in city_order:
             cevs = by_city.get(city)
             if not cevs:
                 continue
-            cevs.sort(key=lambda ev: ev.get("_time") or datetime.max.replace(tzinfo=EASTERN))
-            pill_label = _MARKET_CITY_LABELS.get(city, city.title())
+            cevs.sort(key=lambda ev: ev.get("_time") or datetime.max.replace(tzinfo=tz))
+            pill_label = city_pill_labels.get(city, city.title())
             out.append(
                 f'<div class="mk-city" data-city="{city}" data-day="{day_iso}">'
                 f'<h3 class="mk-city-head"><span class="mk-city-pill mk-c-{city}">{escape(pill_label)}</span></h3>'
                 '<div class="mk-grid">' + "".join(
-                    _render_market_card(e, day_iso, city_of, is_free, city_labels, today, kind_of, label_of) for e in cevs
+                    _render_market_card(e, day_iso, city_of, is_free, city_labels, today, city_config=city_config) for e in cevs
                 ) + "</div></div>"
             )
         out.append('<div class="mk-day-dist-grid mk-grid" hidden></div>')
@@ -747,9 +766,9 @@ _MARKETS_CSS = """
   .mk-city-head { margin: 10px 0 6px; font-size: 13px; }
   .mk-city-pill { display: inline-block; padding: 2px 10px; border-radius: 999px; font-weight: 800; color: #fff;
     letter-spacing: 0.02em; font-size: 12px; }
-  .mk-c-manhattan { background: #2d5d8a; } .mk-c-brooklyn { background: #b23a26; }
-  .mk-c-queens { background: #2f6f4f; } .mk-c-bronx { background: #8a5a10; }
-  .mk-c-staten_island { background: #5d3f8a; } .mk-c-citywide, .mk-c-other { background: #8a6a3a; }
+  .mk-c-manhattan, .mk-c-sf { background: #2d5d8a; } .mk-c-brooklyn, .mk-c-east_bay { background: #b23a26; }
+  .mk-c-queens, .mk-c-peninsula { background: #2f6f4f; } .mk-c-bronx, .mk-c-south_bay { background: #8a5a10; }
+  .mk-c-staten_island, .mk-c-north_bay { background: #5d3f8a; } .mk-c-citywide, .mk-c-other { background: #8a6a3a; }
 
   /* Streamlined List Layout */
   .mk-grid { display: flex; flex-direction: column; gap: 6px; }
@@ -953,7 +972,13 @@ _HUB_MARKET_JS = """<script>
     }
     var mapEl = document.getElementById('mk-leaflet-map');
     if (!mapEl) return;
-    leafletMap = L.map(mapEl, { center: [40.7359, -73.9911], zoom: 12 });
+    var mapLat = parseFloat(mapEl.getAttribute('data-map-lat'));
+    var mapLng = parseFloat(mapEl.getAttribute('data-map-lng'));
+    var mapZoom = parseInt(mapEl.getAttribute('data-map-zoom'), 10);
+    leafletMap = L.map(mapEl, {
+      center: (!isNaN(mapLat) && !isNaN(mapLng)) ? [mapLat, mapLng] : [40.7359, -73.9911],
+      zoom: !isNaN(mapZoom) ? mapZoom : 12
+    });
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors',
       maxZoom: 19
@@ -1031,6 +1056,9 @@ _HUB_MARKET_JS = """<script>
   }
 
   function activateNear(val) {
+    var defaultOrigin = (originSelect && originSelect.getAttribute('data-default-origin')) || '40.7536,-73.9832';
+    var defaultOriginLabel = (originSelect && originSelect.getAttribute('data-default-origin-label')) || 'Midtown / Bryant Park';
+    var defaultCity = (originSelect && originSelect.getAttribute('data-default-city')) || 'New York City';
     if (originSelect) originSelect.hidden = false;
     if (val === 'here') {
       if (navigator.geolocation) {
@@ -1043,20 +1071,21 @@ _HUB_MARKET_JS = """<script>
             show();
           },
           function () {
-            lastCoords = { lat: 40.7536, lng: -73.9832 };
-            if (originSelect) originSelect.value = '40.7536,-73.9832';
-            sortByDistance(lastCoords.lat, lastCoords.lng, 'Midtown / Bryant Park');
+            var dp = defaultOrigin.split(',');
+            lastCoords = { lat: parseFloat(dp[0]), lng: parseFloat(dp[1]) };
+            if (originSelect) originSelect.value = defaultOrigin;
+            sortByDistance(lastCoords.lat, lastCoords.lng, defaultOriginLabel);
             show();
           },
           { timeout: 7000 }
         );
         return;
       }
-      val = '40.7536,-73.9832';
+      val = defaultOrigin;
     }
     var parts = val.split(',');
     var lat = parseFloat(parts[0]), lng = parseFloat(parts[1]);
-    var label = 'New York City';
+    var label = defaultCity;
     if (originSelect && originSelect.selectedIndex >= 0) {
       label = originSelect.options[originSelect.selectedIndex].text;
     }
@@ -1197,65 +1226,110 @@ _HUB_MARKET_JS = """<script>
 </script>"""
 
 
-def render_body(events, city_of, is_free, query, title, subtitle, city_labels, today=None, holiday=False):
-    """Return (hero_html, filters_html, body_html) for a markets-style hub. holiday=True is /holiday/:
-    the same layout with holiday_hub's kinds (lights, shows, Santa, NYE...) instead of market kinds."""
+_SF_ORIGIN_OPTIONS = (
+    ("37.7955,-122.3937", "Ferry Building / Embarcadero"),
+    ("37.7599,-122.4148", "Mission District"),
+    ("37.7749,-122.4194", "Civic Center / Hayes Valley"),
+    ("37.8044,-122.2712", "Downtown Oakland / Lake Merritt"),
+    ("37.8716,-122.2727", "Downtown Berkeley"),
+    ("37.3382,-121.8863", "Downtown San Jose"),
+)
+
+_NYC_ORIGIN_OPTIONS = (
+    ("40.7536,-73.9832", "Midtown / Bryant Park"),
+    ("40.7359,-73.9911", "Union Square / Downtown"),
+    ("40.7181,-73.9571", "Williamsburg / Greenpoint"),
+    ("40.7032,-73.9892", "Downtown Brooklyn / DUMBO"),
+    ("40.7644,-73.9235", "Astoria / Long Island City"),
+    ("40.7812,-73.9745", "Upper West Side / Harlem"),
+)
+
+
+def render_body(events, city_of, is_free, query, title, subtitle, city_labels, today=None, city_config=None):
+    """Return (hero_html, filters_html, body_html) for a markets-style hub."""
     from venues_geo import resolve_event_geo
 
-    today = today or datetime.now(EASTERN).date()
-    mk_daily, mk_dated = _markets_split(events)
-    if holiday:  # a nightly Christmas Carol is one card with its other dates, not 20
-        import holiday_hub
-        mk_dated = holiday_hub.collapse_runs(mk_dated, _series_key)
-    kind_of = label_of = None
-    if holiday:
-        import holiday_hub
-        kind_of = lambda e: holiday_hub.holiday_kind(e, lambda x: is_market(x) or is_vendor_festival(x))
-        label_of = holiday_hub.holiday_kind_label
-    cards_html = _render_market_sections(mk_daily, mk_dated, holiday_hub.CARD_LIMIT if holiday else CARD_LIMIT,
-                                         city_of, is_free, city_labels, today=today, kind_of=kind_of, label_of=label_of,
-                                         daily_head="✨ On all season" if holiday else "✨ Open every day")
+    tz = city_config.tz if city_config else EASTERN
+    if city_config is not None:
+        city_labels = city_labels or city_config.city_labels
+        if city_of is None:
+            city_of = lambda ev: ev.get("_resolved_city") or city_config.infer_city(ev.get("venue"), ev.get("_source_venue") or "", event=ev)
+        city_chips = (("all", "All Regions"),) + tuple(
+            (k, city_labels.get(k, k.replace("_", " ").title())) for k in city_config.default_cities
+        )
+        city_all_label = "📍 All Regions"
+        city_select_aria = "Filter by region"
+        origin_opts = _SF_ORIGIN_OPTIONS if city_config.key == "sf" else _NYC_ORIGIN_OPTIONS
+        default_origin, default_origin_label = origin_opts[0]
+        origin_attrs = (
+            f' data-default-origin="{default_origin}"'
+            f' data-default-origin-label="{escape(default_origin_label)}"'
+            f' data-default-city="{escape(city_config.short_name)}"'
+        )
+        map_attrs = (
+            f' data-map-lat="{city_config.map_center[0]}"'
+            f' data-map-lng="{city_config.map_center[1]}"'
+            f' data-map-zoom="{city_config.map_zoom}"'
+        )
+        hero_regions = " · ".join(
+            city_labels.get(k, k.replace("_", " ").title())
+            for k in city_config.default_cities if k != "citywide"
+        )
+        places_unit = "neighborhoods &amp; regions"
+        home_href = f"/{city_config.slug}/" if city_config.slug else "../"
+    else:
+        city_chips = _HUB_CITY_CHIPS
+        city_all_label = "📍 All Boroughs"
+        city_select_aria = "Filter by borough"
+        origin_opts = _NYC_ORIGIN_OPTIONS
+        origin_attrs = ""
+        map_attrs = ""
+        hero_regions = "Manhattan · Brooklyn · Queens · The Bronx · Staten Island"
+        places_unit = "neighborhoods &amp; boroughs"
+        home_href = "../"
+
+    today = today or datetime.now(tz).date()
+    mk_daily, mk_dated = _markets_split(events, tz=tz)
+    cards_html = _render_market_sections(
+        mk_daily, mk_dated, CARD_LIMIT, city_of, is_free, city_labels, today=today, city_config=city_config
+    )
     joined = "".join(cards_html)
 
-    present = {c for c, _ in _HUB_CITY_CHIPS if c != "all" and f'data-city="{c}"' in joined}
-    kinds = (list(holiday_hub.HOLIDAY_KINDS) if holiday
-             else [(k, lbl) for k, lbl, _rx in _MARKET_TYPES] + [_FESTIVAL_TYPE, _MARKET_OTHER])
+    present = {c for c, _ in city_chips if c != "all" and f'data-city="{c}"' in joined}
+    kinds = [(k, lbl) for k, lbl, _rx in _MARKET_TYPES] + [_FESTIVAL_TYPE, _MARKET_OTHER]
     counts = {k: joined.count(f'data-mtype="{k}"') for k, _ in kinds}
-    all_icon = "🎄" if holiday else "🛍️"
     kind_options = (
-        f'<option class="hub-city-chip hub-type-chip active" data-mtype="all" value="all">{all_icon} All Types</option>'
+        '<option class="hub-city-chip hub-type-chip active" data-mtype="all" value="all">🛍️ All Types</option>'
         + "".join(
             f'<option class="hub-city-chip hub-type-chip" data-mtype="{k}" value="{k}">{lbl} ({counts[k]})</option>'
             for k, lbl in kinds if counts[k]
         )
     )
     city_options = (
-        '<option class="hub-city-chip active" data-city="all" value="all">📍 All Boroughs</option>'
+        f'<option class="hub-city-chip active" data-city="all" value="all">{city_all_label}</option>'
         + "".join(
-            f'<option class="hub-city-chip" data-city="{k}" value="{k}">{lbl}</option>'
-            for k, lbl in _HUB_CITY_CHIPS if k != "all" and k in present
+            f'<option class="hub-city-chip" data-city="{k}" value="{k}">{escape(lbl)}</option>'
+            for k, lbl in city_chips if k != "all" and k in present
         )
+    )
+    origin_options_html = "\n      ".join(
+        f'<option value="{val}">{escape(lbl)}</option>' for val, lbl in origin_opts
     )
 
     filters_html = ""
     if cards_html:
-        filters_html = (f"<style>{holiday_hub.HOLIDAY_CSS}</style>" if holiday else "") + f"""<div class="mk-controls-bar" role="group" aria-label="Filter markets and festivals">
+        filters_html = f"""<div class="mk-controls-bar" role="group" aria-label="Filter markets and festivals">
   <div class="mk-filters-row">
     <select id="mk-kind-select" class="mk-select" aria-label="Filter by kind of market or festival">
       {kind_options}
     </select>
-    <select id="mk-city-select" class="mk-select" aria-label="Filter by borough">
+    <select id="mk-city-select" class="mk-select" aria-label="{city_select_aria}">
       {city_options}
     </select>
     <button type="button" id="mk-near-btn" class="mk-near-btn" title="Sort by distance from your location">📍 Near Me</button>
-    <select id="mk-origin-select" class="mk-select mk-origin-select" aria-label="Choose starting point" hidden>
+    <select id="mk-origin-select" class="mk-select mk-origin-select" aria-label="Choose starting point"{origin_attrs} hidden>
       <option value="here">📍 My Current Location</option>
-      <option value="40.7536,-73.9832">Midtown / Bryant Park</option>
-      <option value="40.7359,-73.9911">Union Square / Downtown</option>
-      <option value="40.7181,-73.9571">Williamsburg / Greenpoint</option>
-      <option value="40.7032,-73.9892">Downtown Brooklyn / DUMBO</option>
-      <option value="40.7644,-73.9235">Astoria / Long Island City</option>
-      <option value="40.7812,-73.9745">Upper West Side / Harlem</option>
+      {origin_options_html}
     </select>
     <div class="mk-view-toggle" role="group" aria-label="View mode">
       <button type="button" id="mk-view-list" class="mk-view-btn active" aria-pressed="true">📋 List</button>
@@ -1269,32 +1343,35 @@ def render_body(events, city_of, is_free, query, title, subtitle, city_labels, t
       <span id="mk-map-status" class="mk-map-status">📍 Loading markets map...</span>
       <button type="button" id="mk-map-close" class="mk-map-close-btn" aria-label="Close Map">✕ Close Map</button>
     </div>
-    <div id="mk-leaflet-map" class="mk-leaflet-map" style="height:440px; width:100%;"></div>
+    <div id="mk-leaflet-map" class="mk-leaflet-map"{map_attrs} style="height:440px; width:100%;"></div>
   </div>
 </div>"""
 
     week_end = today + timedelta(days=7)
+    def _ev_date(ev):
+        t = ev.get("_time")
+        return (t.astimezone(tz) if t.tzinfo else t).date() if isinstance(t, datetime) else None
+
     open_today = sum(1 for e in mk_daily if today in e["_daily_hours"]) + sum(
-        1 for e in mk_dated if isinstance(e.get("_time"), datetime) and e["_time"].date() == today
+        1 for e in mk_dated if _ev_date(e) == today
     )
     this_week = len(mk_daily) + len({
         _series_key(e) for e in mk_dated
-        if isinstance(e.get("_time"), datetime) and e["_time"].date() < week_end
+        if (_ev_date(e) is not None and _ev_date(e) < week_end)
     })
     places = {
-        _place_label(city_of(e), e, city_labels, geo=resolve_event_geo(e))
+        _place_label(city_of(e), e, city_labels, geo=(None if city_config is not None else resolve_event_geo(e)), city_config=city_config)
         for e in mk_daily + mk_dated
     }
 
-    hero_art = _MARKETS_HERO_ART.replace("MARKETS &amp; FESTIVALS", "HOLIDAY SEASON") if holiday else _MARKETS_HERO_ART
     hero_html = f"""<div class="hero">
-    {hero_art}
+    {_MARKETS_HERO_ART}
     <div class="mk-hero-copy">
-      <h1>{escape(title)}<small>Manhattan · Brooklyn · Queens · The Bronx · Staten Island</small></h1>
+      <h1>{escape(title)}<small>{escape(hero_regions)}</small></h1>
       <p>{escape(subtitle)}</p>
       <div class="mk-hero-bar">
-        <div class="mk-stats"><span class="mk-stat">{all_icon} {this_week} this week</span>{f'<span class="mk-stat">☀️ {open_today} open today</span>' if open_today else ''}<span class="mk-stat">📍 {len(places)} neighborhoods &amp; boroughs</span></div>
-        <a href="../{query}" class="cta-btn">Full calendar →</a>
+        <div class="mk-stats"><span class="mk-stat">🛍️ {this_week} this week</span>{f'<span class="mk-stat">☀️ {open_today} open today</span>' if open_today else ''}<span class="mk-stat">📍 {len(places)} {places_unit}</span></div>
+        <a href="{home_href}{query}" class="cta-btn">Full calendar →</a>
       </div>
     </div>
   </div>"""

@@ -1,7 +1,4 @@
-"""The /comedy/, /music/, /edm/, /theater/, /markets-festivals/, /kids-family/ and /highlights/ hubs:
-one layout, a profile per page (PROFILES).
-
-Started as the ComedyRadar-inspired comedy guide; Live Music and EDM share it now.
+"""The /comedy/ hub: ComedyRadar-inspired live comedy guide for New York City.
 
 - Dark comedy-club brick-wall hero with a Featured Shows carousel for major theaters, touring
   headliners, and advance-booking shows (filtering out generic daily club showcases)
@@ -9,36 +6,18 @@ Started as the ComedyRadar-inspired comedy guide; Live Music and EDM share it no
   embedded interactive Leaflet club map
 - Main feed grouped chronologically by Date -> Borough, with crisp cards and red ticket CTAs
 """
-import difflib
-import hashlib
 import json
-import os
 import re
-import zlib
-import unicodedata
-from datetime import date, datetime, timedelta, timezone
+from datetime import datetime
 from html import escape
-from urllib.parse import quote
 
 from scrapers import EASTERN
 from venues_geo import resolve_event_geo
 
 CARD_LIMIT = 1500
-INITIAL_PAGE_SIZE = 35     # "Load More" step, and the smallest first page
-FIRST_PAGE_MAX = 500       # the first page holds the whole first day (late shows too); a busy music Friday is ~430
-ENDED_AFTER_HOURS = 2      # in the browser, today's shows that started this many hours ago drop off...
-ENDED_KINDS = ("comedy", "music", "edm")   # ...on these pages only: markets and kids events run all day
-DATA_FILE = "shows.json"   # written next to the page; the first page of shows is in the HTML itself
-DESC_MAX = 160             # cards clamp descriptions to two lines, so longer text is never seen
-NEAR_RADII = (("0.5", "½ mi"), ("1", "1 mi"), ("2", "2 mi"), ("5", "5 mi"))
+INITIAL_PAGE_SIZE = 35
 
 # Major theaters & marquee rooms where touring headliners book in advance
-# Arenas and big halls: on /music/ and /edm/ these outrank the other big rooms in the featured row
-# (port of boston_events#224). Folded, lower-case venue fragments.
-MUSIC_HEADLINE_ROOMS = ("madison square garden", "barclays center", "ubs arena", "forest hills stadium",
-                        "radio city music hall", "beacon theatre", "kings theatre", "brooklyn paramount",
-                        "hammerstein", "united palace", "carnegie hall", "pier 17", "apollo theater")
-
 MAJOR_THEATERS = (
     "madison square garden", "radio city", "beacon theatre", "town hall",
     "carnegie hall", "kings theatre", "brooklyn paramount", "the bell house",
@@ -48,6 +27,25 @@ MAJOR_THEATERS = (
     "united palace", "st. george theatre", "lehman center", "copper union",
 )
 
+SF_MAJOR_THEATERS = (
+    "the masonic", "nob hill masonic", "the warfield", "the fillmore",
+    "chase center", "sap center", "fox theater", "paramount theatre",
+    "greek theatre", "orpheum theatre", "golden gate theatre", "curran theatre",
+    "palace of fine arts", "sydney goldstein", "herbst theatre", "castro theatre",
+    "san jose civic", "mountain winery", "regency ballroom", "bimbo's 365",
+    "great american music hall", "guild theatre", "luther burbank", "uptown theatre",
+    "cobb's comedy", "cobbs comedy", "punch line", "san jose improv",
+)
+
+_REGION_ICONS = {
+    "sf": "🌉",
+    "east_bay": "🌳",
+    "peninsula": "🌿",
+    "south_bay": "☀️",
+    "north_bay": "🍷",
+    "citywide": "📍",
+}
+
 # Generic recurring club showcases excluded from the Featured carousel
 _GENERIC_SHOWCASE_RE = re.compile(
     r"\b(showcase|open mic|open-mic|every night|late night|early show|late show|"
@@ -55,35 +53,6 @@ _GENERIC_SHOWCASE_RE = re.compile(
     r"stand-?up comedy at|comedy cellar|macdougal|village underground|fat black pussycat)\b",
     re.I,
 )
-
-# Promoter spam and recurring club nights kept out of the EDM "Big Shows" row (they stay in the listing)
-_EDM_FEAT_NOISE_RE = re.compile(
-    r"\b(weekly|every (?:mon|tue|wed|thu|fri|sat|sun)\w*|open format|happy hour|"
-    r"bottle service|ladies night|college night|industry night|guest ?list|"
-    r"free+ entry|rsvp|over 30'?s|daytime clubbing|day party|card show|"
-    r"(?:mon|tues?|wednes|thurs|fri|satur|sun)days|(?:mon|tues?|wednes|thurs|fri|satur|sun)day['’]s)\b",
-    re.I,
-)
-_PROMO_EMOJI_RE = re.compile("[\u2600-\u27bf\u303d\U0001F300-\U0001FAFF]")
-
-# For the headliners row: a comedy show, not something else a source filed under comedy (a gala, a
-# workshop, a book-club meeting), and not a club's nightly lineup ("Marina Franklin, Dante Nero, ...").
-_COMEDY_WORDS_RE = re.compile(r"(?i)\b(comed\w*|comic|stand-?up|improv|sketch|roast|laugh\w*|funny|jokes?|"
-                              r"storyslam|the moth|punderdome|crowd work|satire)\b")
-_COMEDY_ROOM_RE = re.compile(r"(?i)\b(comedy|improv|laugh|caveat|the stand|gotham|eastville|creek and the cave|"
-                             r"littlefield|the pit|asssscat|ucb|magnet theater|union hall|bell house)\b")
-_LINEUP_RE = re.compile(r"^[^,]+(?:,[^,]+){3,}$|^new york comedy club presents$", re.I)
-
-
-def _is_comedy_headliner(e, big_room=False):
-    title = e.get("name") or ""
-    if _LINEUP_RE.search(title.strip()):
-        return False
-    if big_room:
-        return True
-    venue = f"{e.get('venue') or ''} {e.get('_source_venue') or ''}"
-    return bool(_COMEDY_WORDS_RE.search(f"{title} {(e.get('description') or '')[:200]}") or _COMEDY_ROOM_RE.search(venue))
-
 
 _IMPROV_RE = re.compile(r"\b(improv|sketch|asssscat|harold|ucb|magnet|second city|musical improv|crowd work)\b", re.I)
 _OPENMIC_RE = re.compile(r"\b(open mic|open-mic|mic night|bucket pull|sign[- ]?up mic)\b", re.I)
@@ -98,234 +67,6 @@ BOROUGH_DISPLAY = {
     "staten_island": "⛴️ Staten Island",
     "citywide": "📍 NYC",
 }
-
-_COMEDY_STYLES = (("standup", "Stand-Up", "🎤"), ("improv", "Improv & Sketch", "🎭"), ("openmic", "Open Mic", "🎙️"))
-_MUSIC_STYLES = (("rock_indie", "Rock & Indie", "🎸"), ("jazz_blues", "Jazz & Blues", "🎷"), ("pop", "Pop", "🎤"),
-                 ("hiphop_rnb", "Hip-Hop & R&B", "🎧"), ("electronic", "Electronic & Club", "🎛️"),
-                 ("folk_trad", "Folk & Trad", "🪕"), ("latin_global", "Latin & Global", "🪇"),
-                 ("classical", "Classical", "🎻"), ("other", "Other Live Music", "🎵"))
-
-
-def _music_style(e):
-    from template import event_genre
-    g = event_genre(e)
-    return g if g in dict((k, 1) for k, _l, _e in _MUSIC_STYLES) else "other"
-
-
-def _edm_styles():
-    import edm_hub
-    out = [(k, label.split(" ", 1)[1], emoji) for k, label, emoji, _rx in edm_hub._EDM_SUBGENRE_PATTERNS]
-    if "club" not in {k for k, _l, _e in out}:
-        out.append(("club", "DJ Sets & Dance", "🪩"))
-    return tuple(out)
-
-
-def _edm_style(e):
-    import edm_hub
-    return edm_hub._vibe(e)[0]
-
-
-def _markets_styles():
-    import markets_hub
-    out = []
-    for k, lbl in [(k, lbl) for k, lbl, _rx in markets_hub._MARKET_TYPES] + [markets_hub._FESTIVAL_TYPE, markets_hub._MARKET_OTHER]:
-        parts = lbl.split(" ", 1)
-        out.append((k, parts[1] if len(parts) > 1 else lbl, parts[0] if len(parts) > 1 else "🛍️"))
-    return tuple(out)
-
-
-def _markets_style(e):
-    import markets_hub
-    return markets_hub.market_type(e)
-
-
-def _kids_styles():
-    import kids_hub
-    return tuple((k, lbl, emo) for k, lbl, emo, _pat in kids_hub._KID_KINDS) + (kids_hub._KID_OTHER,)
-
-
-def _kids_style(e):
-    import kids_hub
-    return kids_hub._kid_tags(e)[1]
-
-
-_THEATER_STYLES = (
-    ("broadway", "Broadway & Musicals", "🎭"),
-    ("dance", "Dance & Ballet", "🩰"),
-    ("opera", "Opera & Classical", "🎼"),
-    ("cabaret", "Cabaret & Drag", "✨"),
-    ("plays", "Plays & Off-Broadway", "🎬"),
-    ("other", "Other Stage", "🎟️"),
-)
-_TH_DANCE_RE = re.compile(r"\b(ballet|nutcracker|dance|choreograph|alvin ailey|nycb|abt|flamenco|tango)\b", re.I)
-_TH_OPERA_RE = re.compile(r"\b(opera|metropolitan opera|symphony|philharmonic|oratorio|operetta|chamber)\b", re.I)
-_TH_CABARET_RE = re.compile(r"\b(cabaret|drag|burlesque|variety|circus|magic|illusion|puppet)\b", re.I)
-_TH_MUSICAL_RE = re.compile(r"\b(musical|broadway|rockettes|spectacular|wicked|hamilton|lion king|aladdin|chicago|moulin rouge|book of mormon|hadestown|mj\b|gatsby|outsiders|little shop)\b", re.I)
-
-
-def _theater_style(e):
-    blob = f'{e.get("name") or ""} {e.get("venue") or ""} {e.get("description") or ""}'
-    cat = (e.get("category") or "").lower()
-    if cat == "dance" or _TH_DANCE_RE.search(blob):
-        return "dance"
-    if _TH_OPERA_RE.search(blob):
-        return "opera"
-    if _TH_CABARET_RE.search(blob):
-        return "cabaret"
-    if _TH_MUSICAL_RE.search(blob):
-        return "broadway"
-    return "plays"
-
-
-_HIGHLIGHTS_STYLES = (
-    ("music", "Live Music & DJs", "🎵"),
-    ("theater", "Theater & Dance", "🎭"),
-    ("comedy", "Comedy", "🎤"),
-    ("film_art", "Film & Art", "🎬"),
-    ("markets", "Markets & Food", "🛍️"),
-    ("talks", "Talks & Books", "📚"),
-    ("community", "Community & Sports", "✨"),
-)
-
-
-def _highlights_style(e):
-    cat = (e.get("category") or "").lower()
-    if cat in ("music", "classical", "clubbing", "party"):
-        return "music"
-    if cat in ("theater", "stage", "dance"):
-        return "theater"
-    if cat == "comedy":
-        return "comedy"
-    if cat in ("film", "art"):
-        return "film_art"
-    if cat in ("markets", "food"):
-        return "markets"
-    if cat in ("talks", "books", "tech"):
-        return "talks"
-    return "community"
-
-
-# What differs between the pages that share this layout. Everything else (sidebar filters, map,
-# Near me, first page in the HTML, the rest from DATA_FILE) is the same.
-PROFILES = {
-    "comedy": {
-        "h1": "Comedy Shows", "noun": "comedy shows", "unit": "shows", "place": "club",
-        "styles": _COMEDY_STYLES, "style_title": "Style",
-        "eyebrow": "Headliners &amp; Big Theater Shows (Book Ahead)", "feat_label": "featured headliners",
-        "big_rooms": None, "big_tag": "Theater", "feat_price": 35, "feat_skip_style": "openmic",
-        "feat_days": 120,   # headliners tour months out; the row looks that far even if the listing stops sooner
-        "feat_prefer_image": True,
-        "search_ph": "Comics, shows, clubs…", "venue_title": "Club / Venue", "map_title": "Club Map",
-        "mob": "Filter Comedy Shows", "fallback_venue": "NYC Comedy Club", "more": "Load More Shows",
-        "disclaimer": "*Lineups and showtimes are subject to change. Click through to confirm with the club.",
-        "free_lbl": "Free shows only", "soldout_lbl": "Hide sold-out shows",
-    },
-    "music": {
-        "h1": "Live Music &amp; Concerts", "noun": "concerts &amp; shows", "unit": "shows", "place": "venue",
-        "styles": _MUSIC_STYLES, "style_title": "Genre",
-        "eyebrow": "Big Concerts · Next Three Weeks", "feat_label": "big concerts",
-        "big_rooms": None, "big_tag": "", "feat_price": None, "feat_skip_style": None,
-        "feat_prefer_image": True,
-        "search_ph": "Artists, venues, genres…", "venue_title": "Venue", "map_title": "Venue Map",
-        "mob": "Filter Concerts", "fallback_venue": "NYC Venue", "more": "Load More Shows",
-        "disclaimer": "*Lineups and set times change. Click through to confirm with the venue.",
-        "free_lbl": "Free shows only", "soldout_lbl": "Hide sold-out shows",
-    },
-    "edm": {
-        "h1": "EDM, Techno &amp; DJ Nights", "noun": "club nights &amp; shows", "unit": "nights", "place": "venue",
-        "styles": None, "style_title": "Music Style",
-        "eyebrow": "Big Shows · Next Three Weeks", "feat_label": "big shows",
-        "big_rooms": None, "big_tag": "", "feat_price": None, "feat_skip_style": None,
-        # The row looks 60 days out (the listing stops at its first `limit` nights, ~3 weeks). A show outside
-        # the big rooms (Nowadays, Elsewhere, Le Bain...) needs a picture and a $25+ ticket to make the row,
-        # and weekly nights stay in the listing.
-        "feat_days": 60, "feat_small_room_price": 25, "feat_skip_weekly": True, "feat_prefer_image": True,
-        "search_ph": "DJs, parties, clubs…", "venue_title": "Club / Venue", "map_title": "Club Map",
-        "mob": "Filter DJ Nights", "fallback_venue": "NYC Club", "more": "Load More",
-        "disclaimer": "*Lineups and set times change. Click through to confirm with the venue.",
-        "free_lbl": "Free / no cover only", "soldout_lbl": "Hide sold-out nights",
-    },
-    "markets": {
-        "h1": "Markets, Fairs &amp; Festivals", "noun": "markets &amp; festivals", "unit": "events", "place": "market",
-        "styles": None, "style_title": "Market Type",
-        "eyebrow": "Featured Markets &amp; Fairs", "feat_label": "featured markets",
-        "big_rooms": None, "big_tag": "Market", "feat_price": None, "feat_skip_style": None,
-        "search_ph": "Markets, fleas, craft fairs…", "venue_title": "Location / Market", "map_title": "Market Map",
-        "mob": "Filter Markets", "fallback_venue": "NYC Market", "more": "Load More Markets",
-        "disclaimer": "*Hours and vendor lineups can change with weather. Click through to confirm.",
-        "free_lbl": "Free entry only", "soldout_lbl": "Hide sold-out events",
-    },
-    "kids": {
-        "h1": "Kids &amp; Family Events", "noun": "family events", "unit": "events", "place": "venue",
-        "styles": None, "style_title": "Activity",
-        "eyebrow": "Featured Family Events", "feat_label": "featured picks",
-        "big_rooms": None, "big_tag": "Featured", "feat_price": None, "feat_skip_style": None,
-        "search_ph": "Storytimes, museums, parks…", "venue_title": "Venue / Library", "map_title": "Family Map",
-        "mob": "Filter Family Events", "fallback_venue": "NYC Family Venue", "more": "Load More Events",
-        "disclaimer": "*Times and age ranges can change. Click through to confirm with the venue.",
-        "free_lbl": "Free events only", "soldout_lbl": "Hide sold-out events",
-    },
-    "theater": {
-        "h1": "Broadway, Off-Broadway &amp; Theater", "noun": "shows", "unit": "shows", "place": "theater",
-        "styles": _THEATER_STYLES, "style_title": "Type",
-        "eyebrow": "On Stage · Next Three Weeks", "feat_label": "featured shows",
-        "big_rooms": None, "big_tag": "Stage", "feat_price": None, "feat_skip_style": None,
-        "feat_prefer_image": True,
-        "search_ph": "Shows, musicals, theaters…", "venue_title": "Theater / Venue", "map_title": "Theater Map",
-        "mob": "Filter Theater Shows", "fallback_venue": "NYC Theater", "more": "Load More Shows",
-        "disclaimer": "*Showtimes and casting are subject to change. Click through to confirm with the box office.",
-        "free_lbl": "Free shows only", "soldout_lbl": "Hide sold-out shows",
-    },
-    "highlights": {
-        "h1": "NYC Event Highlights", "noun": "highlights", "unit": "picks", "place": "venue",
-        "styles": _HIGHLIGHTS_STYLES, "style_title": "Category",
-        "eyebrow": "Top Editor's Picks · Upcoming", "feat_label": "top picks",
-        "big_rooms": None, "big_tag": "Highlight", "feat_price": None, "feat_skip_style": None, "feat_prefer_image": True,
-        "search_ph": "Concerts, theater, comedy, markets…", "venue_title": "Venue", "map_title": "Highlights Map",
-        "mob": "Filter Highlights", "fallback_venue": "NYC Venue", "more": "Load More Highlights",
-        "disclaimer": "*Lineups, times, and ticket availability can change. Click through to confirm with the venue.",
-        "free_lbl": "Free picks only", "soldout_lbl": "Hide sold-out events",
-    },
-}
-
-
-MAJOR_MARKETS = (
-    "bryant park", "union square", "columbus circle", "grand central", "empire stores",
-    "brooklyn flea", "smorgasburg", "queens night market", "grand bazaar", "queens county farm",
-    "chelsea flea", "hester street", "fad market", "renegade craft", "wallabout",
-)
-MAJOR_KIDS_VENUES = (
-    "children's museum of manhattan", "brooklyn children's museum", "staten island children's museum",
-    "american museum of natural history", "new york hall of science", "bronx zoo", "central park zoo",
-    "prospect park zoo", "new york botanical garden", "brooklyn botanic garden", "new victory theater",
-    "new york transit museum", "intrepid museum", "lincoln center", "bam ",
-)
-
-
-def _profile(kind):
-    prof = dict(PROFILES[kind])
-    prof["kind"] = kind
-    if kind == "comedy":
-        prof["style_of"], prof["big_rooms"], prof["feat_skip_re"] = _classify_style, MAJOR_THEATERS, _GENERIC_SHOWCASE_RE
-        prof["on_topic"] = _is_comedy_headliner
-    elif kind == "music":
-        prof["style_of"], prof["headline_rooms"] = _music_style, MUSIC_HEADLINE_ROOMS
-    elif kind == "edm":
-        import edm_hub
-        prof["styles"], prof["style_of"], prof["big_rooms"] = _edm_styles(), _edm_style, edm_hub.BIG_ROOMS
-        prof["feat_skip_re"], prof["club_rooms"] = _EDM_FEAT_NOISE_RE, edm_hub.CLUB_ROOMS
-        prof["headline_rooms"] = edm_hub.HEADLINE_ROOMS
-        prof["on_topic"] = edm_hub.is_dj_night
-    elif kind == "markets":
-        prof["styles"], prof["style_of"], prof["big_rooms"] = _markets_styles(), _markets_style, MAJOR_MARKETS
-    elif kind == "kids":
-        prof["styles"], prof["style_of"], prof["big_rooms"] = _kids_styles(), _kids_style, MAJOR_KIDS_VENUES
-    elif kind == "theater":
-        prof["style_of"] = _theater_style
-    elif kind == "highlights":   # big_rooms: seo passes the music, Broadway and comedy room lists
-        prof["style_of"], prof["big_rooms"] = _highlights_style, MAJOR_THEATERS
-    return prof
-
 
 COMEDY_HEAD = (
     '<link rel="preconnect" href="https://fonts.googleapis.com">\n'
@@ -369,32 +110,6 @@ html[data-theme="light"] body.comedy-hub {{
 }}
 body.comedy-hub main {{ max-width: none; padding: 0 0 56px; }}
 
-/* Same layout, own accent per hub */
-body.comedy-hub.ch-music {{ --c-red: #6d4aff; --c-red-hover: #5835ee; --c-accent-rgb: 109,74,255; }}
-body.comedy-hub.ch-edm {{ --c-red: #c026d3; --c-red-hover: #a21caf; --c-accent-rgb: 192,38,211; }}
-body.comedy-hub.ch-markets {{ --c-red: #c2410c; --c-red-hover: #9a3412; --c-accent-rgb: 194,65,12; }}
-body.comedy-hub.ch-kids {{ --c-red: #0284c7; --c-red-hover: #0369a1; --c-accent-rgb: 2,132,199; }}
-body.comedy-hub.ch-theater {{ --c-red: #be123c; --c-red-hover: #9f1239; --c-accent-rgb: 190,18,60; }}
-body.comedy-hub.ch-highlights {{ --c-red: #d97706; --c-red-hover: #b45309; --c-accent-rgb: 217,119,6; }}
-.ch-music .ch-hero {{
-  background: radial-gradient(ellipse 70% 90% at 50% 0%, rgba(109,74,255,0.32) 0%, rgba(236,72,153,0.10) 45%, #0c0a16 100%);
-}}
-.ch-edm .ch-hero {{
-  background: radial-gradient(ellipse 70% 90% at 50% 0%, rgba(192,38,211,0.30) 0%, rgba(6,182,212,0.12) 45%, #080a14 100%);
-}}
-.ch-markets .ch-hero {{
-  background: radial-gradient(ellipse 70% 90% at 50% 0%, rgba(234,88,12,0.30) 0%, rgba(245,158,11,0.12) 45%, #120d0a 100%);
-}}
-.ch-kids .ch-hero {{
-  background: radial-gradient(ellipse 70% 90% at 50% 0%, rgba(2,132,199,0.32) 0%, rgba(56,189,248,0.12) 45%, #0a101a 100%);
-}}
-.ch-highlights .ch-hero {{
-  background: radial-gradient(ellipse 70% 90% at 50% 0%, rgba(245,158,11,0.34) 0%, rgba(217,119,6,0.12) 45%, #141008 100%);
-}}
-.ch-theater .ch-hero {{
-  background: radial-gradient(ellipse 70% 90% at 50% 0%, rgba(190,18,60,0.34) 0%, rgba(245,158,11,0.10) 45%, #14090d 100%);
-}}
-
 /* Brick-Wall Hero */
 .ch-hero {{
   background-color: #120b0c;
@@ -411,8 +126,7 @@ body.comedy-hub.ch-highlights {{ --c-red: #d97706; --c-red-hover: #b45309; --c-a
   font-family: 'Fredoka', system-ui, -apple-system, sans-serif;
   font-size: clamp(26px, 4vw, 38px); font-weight: 700; margin: 0 0 6px; color: #fff;
 }}
-.ch-stats {{ display: flex; justify-content: center; flex-wrap: wrap; gap: 8px 20px; font-size: 14px; color: rgba(255,255,255,0.7); margin: 0; }}
-.ch-stats strong {{ color: #fff; font-size: 18px; }}
+.ch-stats {{ font-size: 14px; color: rgba(255,255,255,0.78); margin: 0; }}
 .ch-carousel-head {{ display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }}
 .ch-eyebrow {{ font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: rgba(255,255,255,0.75); }}
 .ch-arrows {{ display: flex; gap: 6px; }}
@@ -436,12 +150,11 @@ body.comedy-hub.ch-highlights {{ --c-red: #d97706; --c-red-hover: #b45309; --c-a
 }}
 .ch-feat:hover {{ transform: translateY(-2px); border-color: rgba(245,158,11,0.55); }}
 .ch-feat-media {{
-  position: relative; width: 100%; aspect-ratio: 16 / 10; text-decoration: none; color: inherit;
+  position: relative; width: 100%; aspect-ratio: 16 / 10;
   background: radial-gradient(circle at 50% 25%, rgba(231,44,33,0.42), rgba(245,158,11,0.16) 45%, #16131a 100%);
   display: flex; align-items: center; justify-content: center; overflow: hidden;
 }}
-.ch-feat-media img {{ width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .2s ease; }}
-a.ch-feat-media:hover img {{ transform: scale(1.03); }}
+.ch-feat-media img {{ width: 100%; height: 100%; object-fit: cover; display: block; }}
 .ch-feat-mic {{ font-size: 36px; opacity: .78; filter: drop-shadow(0 4px 12px rgba(0,0,0,0.6)); }}
 .ch-feat-top {{
   position: absolute; top: 8px; left: 8px; right: 8px;
@@ -461,50 +174,10 @@ a.ch-feat-media:hover img {{ transform: scale(1.03); }}
   font-weight: 700; font-size: 15px; line-height: 1.25; color: #fff;
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 38px;
 }}
-.ch-feat-title a {{ color: inherit; text-decoration: none; }}
-.ch-feat-title a:hover {{ color: #fbbf24; }}
 .ch-feat-venue {{ font-size: 12.5px; color: rgba(255,255,255,0.7); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }}
 .ch-feat-times {{ margin-top: auto; padding-top: 6px; display: flex; flex-direction: column; gap: 4px; }}
 .ch-feat-time {{ font-size: 12.5px; font-weight: 700; color: #F59E0B; text-decoration: none; }}
 .ch-feat-time:hover {{ color: #fbbf24; text-decoration: underline; }}
-
-/* Compact Going On Sale Soon strip */
-.ch-onsale-wrap {{ margin-top: 16px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.1); }}
-.ch-onsale-head {{ display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }}
-.ch-onsale-sub {{ font-size: 12px; color: rgba(255,255,255,0.62); }}
-.ch-onsale-strip {{
-  display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x proximity;
-  padding-bottom: 4px; scrollbar-width: none;
-}}
-.ch-onsale-strip::-webkit-scrollbar {{ display: none; }}
-.ch-onsale-card {{
-  flex: 0 0 250px; scroll-snap-align: start;
-  background: rgba(255,255,255,0.055); border: 1px solid rgba(245,158,11,0.28);
-  border-radius: 11px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px;
-}}
-.ch-onsale-card:hover {{ border-color: rgba(245,158,11,0.6); background: rgba(255,255,255,0.08); }}
-.ch-onsale-badges {{ display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }}
-.ch-onsale-when {{
-  font-size: 11px; font-weight: 700; color: #111; background: #F59E0B;
-  border-radius: 999px; padding: 1px 8px;
-}}
-.ch-onsale-pre {{
-  font-size: 10.5px; font-weight: 700; color: #fde68a;
-  background: rgba(245,158,11,0.18); border: 1px solid rgba(245,158,11,0.35);
-  border-radius: 999px; padding: 1px 7px;
-}}
-.ch-onsale-title {{
-  font-size: 13.5px; font-weight: 700; color: #fff;
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-}}
-.ch-onsale-title a {{ color: inherit; text-decoration: none; }}
-.ch-onsale-title a:hover {{ color: #fbbf24; }}
-.ch-onsale-meta {{ font-size: 11.5px; color: rgba(255,255,255,0.68); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }}
-.ch-onsale-actions {{ display: flex; align-items: center; gap: 10px; margin-top: 2px; font-size: 11.5px; font-weight: 700; }}
-.ch-onsale-remind {{ color: #fbbf24; text-decoration: none; }}
-.ch-onsale-remind:hover {{ text-decoration: underline; }}
-.ch-onsale-link {{ color: rgba(255,255,255,0.8); text-decoration: none; margin-left: auto; }}
-.ch-onsale-link:hover {{ color: #fff; text-decoration: underline; }}
 
 /* Sidebar + Feed Layout */
 .ch-layout {{
@@ -577,13 +250,6 @@ a.ch-feat-media:hover img {{ transform: scale(1.03); }}
 }}
 .ch-card:hover {{ border-color: rgba(231,44,33,0.45); }}
 .ch-card-top {{ display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; }}
-.ch-card-lead {{ display: flex; align-items: flex-start; gap: 12px; min-width: 0; flex: 1; }}
-.ch-thumb {{ flex: 0 0 88px; width: 88px; height: 64px; border-radius: 8px; overflow: hidden; background: var(--c-surface-2); border: 1px solid var(--c-border); display: block; }}
-.ch-thumb img {{ width: 100%; height: 100%; object-fit: cover; display: block; }}
-.ch-thumb-ph {{ display: flex; align-items: center; justify-content: center; text-decoration: none;
-  background: radial-gradient(circle at 50% 18%, rgba(255,210,140,0.42), rgba(255,210,140,0) 62%), linear-gradient(160deg, #4a1f1b 0%, #24120f 100%);
-  border-color: rgba(231,44,33,0.28); }}
-.ch-thumb-ph::after {{ content: attr(data-ph); font-size: 26px; line-height: 1; filter: drop-shadow(0 3px 8px rgba(0,0,0,0.55)); }}
 .ch-card-main {{ min-width: 0; flex: 1; }}
 .ch-card-title {{ font-size: 16px; font-weight: 700; line-height: 1.25; margin: 0 0 4px; }}
 .ch-card-title a {{ color: var(--c-fg); text-decoration: none; }}
@@ -594,8 +260,6 @@ a.ch-feat-media:hover img {{ transform: scale(1.03); }}
   background: none; border: 0; padding: 0; font: inherit; color: var(--c-fg); font-weight: 600; cursor: pointer;
 }}
 .ch-venue-btn:hover {{ color: var(--c-red); text-decoration: underline; }}
-.ch-venue-page {{ color: var(--c-muted); font-size: 12.5px; text-decoration: underline; text-underline-offset: 2px; }}
-.ch-venue-page:hover {{ color: var(--c-red); }}
 .ch-card-actions {{ display: flex; align-items: center; gap: 6px; flex-shrink: 0; }}
 .ch-cta {{
   display: inline-flex; align-items: center; justify-content: center;
@@ -633,46 +297,23 @@ a.ch-feat-media:hover img {{ transform: scale(1.03); }}
 }}
 .ch-disclaimer {{ text-align: center; font-size: 12px; color: var(--c-muted); font-style: italic; margin-top: 12px; }}
 
-/* Near me: one quiet chip; the radius picker only appears once it's on */
-.ch-near-wrap {{ display: flex; align-items: center; gap: 6px; }}
-.ch-near {{
-  padding: 5px 11px; border-radius: 999px; border: 1px solid var(--c-border);
-  background: var(--c-surface); color: var(--c-fg); font: inherit; font-size: 12.5px; font-weight: 600;
-  cursor: pointer; white-space: nowrap; max-width: 240px; display: inline-flex; align-items: center; gap: 6px;
-}}
-.ch-near-lbl {{ overflow: hidden; text-overflow: ellipsis; min-width: 0; }}
-.ch-near:hover {{ border-color: var(--c-red); }}
-.ch-near.on {{ background: rgba(var(--c-accent-rgb, 231,44,33),0.12); border-color: rgba(var(--c-accent-rgb, 231,44,33),0.5); color: var(--c-red); }}
-.ch-radius {{ width: auto; padding: 4px 8px; font-size: 12.5px; border-radius: 999px; }}
-.ch-near-note {{ font-size: 12.5px; color: var(--c-muted); margin: -4px 0 10px; }}
-.ch-near-note:empty {{ display: none; }}
-.ch-dist {{ font-weight: 700; color: var(--c-fg); }}
-.ch-you {{ width: 14px; height: 14px; border-radius: 50%; background: #2563eb; border: 3px solid #fff; box-shadow: 0 0 0 2px rgba(37,99,235,0.35); }}
-.ch-pop-links a {{ color: var(--c-red); font-weight: 700; }}
-
 @media (max-width: 900px) {{
   .ch-mob-bar {{ display: block; }}
   .ch-layout {{ grid-template-columns: 1fr; padding: 0 14px; margin-top: 12px; }}
   .ch-sidebar {{ display: none; position: static; max-height: none; }}
   .ch-sidebar.open {{ display: flex; }}
   .ch-card-top {{ flex-direction: column; }}
-  .ch-thumb {{ flex: 0 0 64px; width: 64px; height: 64px; }}
   .ch-card-actions {{ width: 100%; }}
   .ch-cta {{ flex: 1; }}
 }}
 """
 
 
-_LISTING_SOURCES = ("nyc / the skint", "the skint", "nyc / secret nyc", "secret nyc")
-
-
-def _clean_venue(e, fallback="NYC Comedy Club"):
+def _clean_venue(e, default_venue="NYC Comedy Club"):
     v = (e.get("venue") or e.get("_source_venue") or "").strip()
     v = re.sub(r"\s*\((?=[^)]*\d)[^)]*\)\s*$", "", v)
     v = re.sub(r"(?i)\s*\(own calendar\)$", "", v)
-    if v.lower() in _LISTING_SOURCES:  # a listings site, not a place
-        v = ""
-    return v or fallback
+    return v or default_venue
 
 
 def _classify_style(e):
@@ -706,11 +347,9 @@ def _cta_label(price, is_free, soldout):
     return "Get Tickets →"
 
 
-def _is_major_theater(venue, rooms=MAJOR_THEATERS):
-    if not rooms:
-        return False
+def _is_major_theater(venue, theaters=MAJOR_THEATERS):
     low = (venue or "").lower()
-    return any(k in low for k in rooms)
+    return any(k in low for k in theaters)
 
 
 def _fmt_time(t):
@@ -721,154 +360,32 @@ def _fmt_time(t):
     return (f"{h}:{t.minute:02d} {ampm}" if t.minute else f"{h}:00 {ampm}"), t.hour
 
 
-_FEAT_KEY_RE = re.compile(r"\s*(?:[|:–—(]| - | w/ | with | feat\.? | ft\.? )")
-# Featured cards missing a picture may look up the ticket page's og:image. Off by default (tests,
-# previews); the site build (server.export_html) turns it on.
-FETCH_FEATURED_IMAGES = False
-_FEAT_MAX = 50       # a ceiling, not a target: the row is only as long as the shows that earn a card
-_FEAT_PER_ROOM = 10
-_FEAT_PER_ACT = 2    # one act touring several rooms gets two cards at most
-# Add-ons sold as their own listings, and non-shows that land in a hub's category
-_FEAT_ADDON_RE = re.compile(r"(?i)\b(?:add-?on|(?:personali[sz]ed )?signed (?:tour )?poster|tour experience|"
-                            r"merch(?:andise)? (?:bundle|package)|parking|vip (?:package|upgrade)|gift card|"
-                            r"meet (?:&|and) greet (?:package|upgrade)|vip m&g|pre-?show dinner|seat upgrade|"
-                            r"paint night|whiske?y tasting|wine tasting|cheese tasting|cask curation|trivia|"
-                            r"in conversation|cookie decorating|lectures? on tap)\b")
-
-
-def _load_hand_images():
-    try:
-        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "featured_images.json"), encoding="utf-8") as f:
-            return {k: v for k, v in json.load(f).items() if not k.startswith("_") and str(v).startswith("http")}
-    except (OSError, ValueError):
-        return {}
-
-
-# Hand-entered pictures (featured_images.json) for shows whose ticket pages the build can't read
-_HAND_IMAGES = _load_hand_images()
-
-
-def _hand_image(title):
-    t = " ".join((title or "").lower().split())
-    return _HAND_IMAGES.get(t) or _HAND_IMAGES.get(_feat_key(title))
-
-
-def _feat_key(title):
-    """The act part of a title: "LCD Soundsystem | Live @ Brooklyn Steel" -> "lcd soundsystem"."""
-    return _FEAT_KEY_RE.split((title or "").lower(), 1)[0].strip()[:40]
-
-
-def _fold(text):
-    """Lowercase without accents: "Mémoire" -> "memoire"."""
-    return "".join(c for c in unicodedata.normalize("NFKD", (text or "").lower()) if not unicodedata.combining(c))
-
-
-def _room_key(venue, prof):
-    """One name per room, so "Brooklyn Steel", "Brooklyn Steel (Brooklyn)" and "Brooklyn Steel - NYC" share a
-    per-room cap and dedupe as one place. Falls back to the folded venue name for rooms on no list."""
-    v = _fold(venue).strip()
-    for k in sorted({_fold(r).strip() for r in (prof.get("big_rooms") or ())}, key=len, reverse=True):
-        if k and k in v:
-            return k
-    return v
-
-
-def _same_show(a, b):
-    """Two title keys at the same room on the same night name one show: a typo ("Pateice"/"Patrice
-    Roberts") or one title inside the other ("Costa" / "DJ Costa's XMAS Party")."""
-    a, b = re.sub(r"^dj\s+", "", a), re.sub(r"^dj\s+", "", b)
-    if a == b or difflib.SequenceMatcher(None, a, b).ratio() >= 0.85:
-        return True
-    short, long_ = sorted((a, b), key=len)
-    return len(short) >= 4 and re.search(r"\b" + re.escape(short) + r"\b", long_) is not None
-
-
-def _feat_row(e, prof, highlight_of, style_keys, sold_out_of):
-    """The few fields _build_featured_cards reads, for a show past the listing's cutoff (it is not listed)."""
-    t = e.get("_time")
-    if not isinstance(t, datetime):
-        return None
-    d = t.date()
-    venue = _clean_venue(e, prof["fallback_venue"])
-    price = (e.get("price") or "").strip()
-    hl = highlight_of(e)
-    time_lbl, hour = _fmt_time(t)
-    style = prof["style_of"](e)
-    img = e.get("image") if isinstance(e.get("image"), str) and e.get("image").startswith("http") else ""
-    return {
-        "title": (e.get("name") or "").strip(), "url": (e.get("url") or "").strip(),
-        "venue": venue, "image": img, "date": d.isoformat(), "date_short": d.strftime("%a, %b %-d"),
-        "time_lbl": time_lbl, "hour": hour, "price_num": _price_num(price), "soldout": bool(sold_out_of(e)),
-        "style": style if style in style_keys else prof["styles"][-1][0], "pick": bool(hl and not hl.get("auto")),
-        "major": _is_major_theater(venue, prof["big_rooms"]),
-        "on_topic": prof["on_topic"](e, _is_major_theater(venue, prof["big_rooms"])) if prof.get("on_topic") else True,
-    }
-
-
-def _build_featured_cards(rows, prof=None):
-    """Big rooms, Editor's Picks and (comedy) higher-ticket advance-booking shows."""
-    prof = prof or _profile("comedy")
-    min_price = prof["feat_price"]
-    emoji = prof["styles"][0][2]
+def _build_featured_cards(rows):
+    """Select only major theater headliners, Editor's Picks, or higher-ticket advance-booking shows."""
     candidates = []
-    seen = {}
-    if prof.get("feat_skip_weekly"):
-        for r in rows:
-            k = (_feat_key(r["title"]), _room_key(r["venue"], prof))
-            seen[k] = seen.get(k, 0) + 1
-    small_bar = prof.get("feat_small_room_price")
     for r in rows:
-        if seen and not r["pick"] and seen.get((_feat_key(r["title"]), _room_key(r["venue"], prof)), 0) >= 3:
-            continue   # the same title 3+ times at one room is a weekly night, not a big show
-        if r["soldout"] or (prof["feat_skip_style"] and r["style"] == prof["feat_skip_style"]):
+        if r["soldout"] or r["style"] == "openmic":
             continue
-        if prof.get("feat_skip_re") and prof["feat_skip_re"].search(r["title"]):
+        if _GENERIC_SHOWCASE_RE.search(r["title"]):
             continue
-        if _FEAT_ADDON_RE.search(r["title"]) or not r.get("on_topic", True):
-            continue   # add-ons, non-shows, and (EDM) listings that aren't a DJ night
-        if prof.get("kind") == "edm" and len(_PROMO_EMOJI_RE.findall(r["title"])) >= 2:
-            continue
-        if not r.get("image") and (prof.get("img_by_title") or _HAND_IMAGES):
-            r = dict(r, image=_hand_image(r["title"]) or (prof.get("img_by_title") or {}).get(_feat_key(r["title"]), ""))
         pnum = r["price_num"] or 0
-        pricey = bool(min_price) and pnum >= min_price
-        # A small club (a nightclub on the big-room list, or a room on no list): only a ticketed show with
-        # a picture, never a regular night.
-        club = r["major"] and any(k in _fold(r["venue"]) for k in prof.get("club_rooms") or ())
-        ticketed = bool(r.get("image")) and pnum >= (small_bar or 0)
-        if small_bar and club and not r["pick"] and not ticketed:
-            continue
-        small = bool(small_bar) and not r["major"] and not r["pick"] and ticketed
-        if r["major"] or r["pick"] or pricey or small:
-            headline = r["major"] and any(k in _fold(r["venue"]) for k in prof.get("headline_rooms") or ())
-            score = (4 if headline else (3 if r["major"] else 0)) + (2 if r["pick"] else 0) + (1 if pricey else 0) \
-                + (1 if prof.get("feat_prefer_image") and r.get("image") else 0)
+        is_big = r["major"] or r["pick"] or pnum >= 35
+        if is_big:
+            score = (3 if r["major"] else 0) + (2 if r["pick"] else 0) + (1 if pnum >= 35 else 0)
             candidates.append((score, r))
-    # Ties go to a title hash, not the alphabet: with a capped row, "A ..." titles used to win every tie.
-    candidates.sort(key=lambda x: (-x[0], x[1]["date"], x[1]["hour"], zlib.crc32(x[1]["title"].encode())))
-    grouped, order, per_venue, per_act = {}, [], {}, {}
+    candidates.sort(key=lambda x: (-x[0], x[1]["date"], x[1]["hour"], x[1]["title"]))
+    grouped, order = {}, []
     for _score, r in candidates:
-        # One card per act and room: "LCD Soundsystem | Live @ Brooklyn Steel" and "LCD Soundsystem w/ ..." match.
-        vlow = _room_key(r["venue"], prof)
-        key = (_feat_key(r["title"]), vlow)
+        key = (r["title"].lower(), r["venue"].lower())
         if key not in grouped:
-            twin = next((k for k in order if k[1] == vlow and grouped[k]["date"] == r["date"] and _same_show(k[0], key[0])), None)
-            if twin:
-                key = twin
-        if key not in grouped:
-            if len(order) >= _FEAT_MAX or per_venue.get(vlow, 0) >= _FEAT_PER_ROOM \
-                    or per_act.get(key[0], 0) >= _FEAT_PER_ACT:
+            if len(order) >= 12:
                 continue
-            per_venue[vlow] = per_venue.get(vlow, 0) + 1
-            per_act[key[0]] = per_act.get(key[0], 0) + 1
             grouped[key] = {
-                "date": r["date"],
-                "hour": r["hour"],
                 "date_lbl": r["date_short"],
                 "title": r["title"],
                 "venue": r["venue"],
                 "image": r.get("image") or "",
-                "tag": "✨ Editor's Pick" if r["pick"] else (prof["big_tag"] if r["major"] else (f"${int(r['price_num'])}+" if r["price_num"] else "")),
+                "tag": "✨ Editor's Pick" if r["pick"] else ("Theater" if r["major"] else (f"${int(r['price_num'])}+" if r["price_num"] else "")),
                 "times": [],
             }
             order.append(key)
@@ -877,34 +394,13 @@ def _build_featured_cards(rows, prof=None):
         slot = (f"{r['date_short']} · {r['time_lbl']}", r["url"])
         if slot not in grouped[key]["times"] and len(grouped[key]["times"]) < 2:
             grouped[key]["times"].append(slot)
-    # Shown in date order, so the row reads left to right through the coming weeks.
-    order.sort(key=lambda k: (grouped[k]["date"], grouped[k]["hour"], grouped[k]["title"]))
-    if prof.get("feat_prefer_image") or prof.get("kind") == "markets":
-        try:   # og:image from the ticket page for cards still without one (cached in market_images.json)
-            import market_images as _mi
-            _mi.fill_featured_images([grouped[k] for k in order], fetch=bool(prof.get("feat_fetch")))
-        except Exception:
-            pass
     cards = []
     for k in order:
         c = grouped[k]
-        first_url = next((u for _, u in c["times"] if u), "")
         badge = f'<span class="ch-pick-pill">{escape(c["tag"])}</span>' if c["tag"] else ""
-        media_inner = (
-            f'<img src="{escape(c["image"])}" alt="{escape(c["title"])}" loading="lazy" '
-            f'onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{{className:\'ch-feat-mic\',textContent:\'{emoji}\'}}))">'
-            if c["image"] else f'<span class="ch-feat-mic" aria-hidden="true">{emoji}</span>'
-        )
-        media_box = (
-            f'<a class="ch-feat-media" href="{escape(first_url)}" target="_blank" rel="noopener">'
-            f'{media_inner}<div class="ch-feat-top"><span class="ch-date-pill">{escape(c["date_lbl"])}</span>{badge}</div></a>'
-            if first_url else
-            f'<div class="ch-feat-media">{media_inner}'
-            f'<div class="ch-feat-top"><span class="ch-date-pill">{escape(c["date_lbl"])}</span>{badge}</div></div>'
-        )
-        title_html = (
-            f'<a href="{escape(first_url)}" target="_blank" rel="noopener">{escape(c["title"])}</a>'
-            if first_url else escape(c["title"])
+        media = (
+            f'<img src="{escape(c["image"])}" alt="" loading="lazy">'
+            if c["image"] else '<span class="ch-feat-mic" aria-hidden="true">🎤</span>'
         )
         t_links = "".join(
             f'<a class="ch-feat-time" href="{escape(u)}" target="_blank" rel="noopener">{escape(tl)} →</a>'
@@ -913,8 +409,8 @@ def _build_featured_cards(rows, prof=None):
         )
         cards.append(
             '<article class="ch-feat">'
-            f'{media_box}'
-            f'<div class="ch-feat-body"><div class="ch-feat-title">{title_html}</div>'
+            f'<div class="ch-feat-media">{media}<div class="ch-feat-top"><span class="ch-date-pill">{escape(c["date_lbl"])}</span>{badge}</div></div>'
+            f'<div class="ch-feat-body"><div class="ch-feat-title">{escape(c["title"])}</div>'
             f'<div class="ch-feat-venue">{escape(c["venue"])}</div>'
             f'<div class="ch-feat-times">{t_links}</div></div>'
             '</article>'
@@ -922,137 +418,64 @@ def _build_featured_cards(rows, prof=None):
     return "".join(cards), len(order)
 
 
-def _gcal_onsale_url(title, venue, onsale_dt, ticket_url):
-    """Google Calendar reminder 15 minutes before tickets go on sale."""
-    start = (onsale_dt - timedelta(minutes=15)).astimezone(timezone.utc)
-    end = onsale_dt.astimezone(timezone.utc)
-    fmt = "%Y%m%dT%H%M%SZ"
-    text = quote(f"Tickets on sale: {title}")
-    loc = quote(venue or "")
-    details = quote(f"Public tickets go on sale at {onsale_dt.astimezone(EASTERN).strftime('%a, %b %-d at %-I:%M %p %Z')}.\n\n{ticket_url}")
-    return f"https://calendar.google.com/calendar/render?action=TEMPLATE&text={text}&dates={start.strftime(fmt)}/{end.strftime(fmt)}&location={loc}&details={details}"
-
-
-def _build_onsale_strip(rows, prof, now_utc=None):
-    """Compact horizontal strip of major shows going on sale within the next 60 days."""
-    if prof.get("kind") not in ("comedy", "music", "edm"):
-        return ""
-    now_u = now_utc or datetime.now(timezone.utc)
-    horizon = now_u + timedelta(days=60)
-    picked = []
-    for r in rows:
-        raw = r.get("onsale") or ""
-        if not raw:
-            continue
-        if not (r.get("major") or (r.get("presale_count") or 0) >= 2):
-            continue
-        try:
-            dt = datetime.fromisoformat(raw.replace("Z", "+00:00"))
-        except Exception:
-            continue
-        if not (now_u < dt <= horizon):
-            continue
-        picked.append((dt, -(r.get("presale_count") or 0), r))
-    if not picked:
-        return ""
-    picked.sort(key=lambda x: (x[0], x[1], x[2]["title"]))
-    seen, items = set(), []
-    for dt, _neg_pre, r in picked:
-        key = (_FEAT_KEY_RE.split(r["title"].lower(), 1)[0].strip()[:40], r["venue"].lower())
-        if key in seen:
-            continue
-        seen.add(key)
-        items.append((dt, r))
-        if len(items) >= 24:
-            break
-    cards = []
-    for dt, r in items:
-        loc_dt = dt.astimezone(EASTERN)
-        when_lbl = f"On sale {loc_dt.strftime('%a, %b %-d · %-I%p' if loc_dt.minute == 0 else '%a, %b %-d · %-I:%M%p').replace('AM', ' AM').replace('PM', ' PM')}"
-        pre_badge = ""
-        pre_raw = r.get("presale") or ""
-        if pre_raw:
-            try:
-                pre_dt = datetime.fromisoformat(pre_raw.replace("Z", "+00:00"))
-                if pre_dt <= now_u:
-                    pre_badge = '<span class="ch-onsale-pre">Presale live</span>'
-                elif pre_dt < dt:
-                    p_loc = pre_dt.astimezone(EASTERN)
-                    pre_badge = f'<span class="ch-onsale-pre">Presale {escape(p_loc.strftime("%a %-I%p").replace("AM", " AM").replace("PM", " PM"))}</span>'
-            except Exception:
-                pass
-        url = r.get("url") or ""
-        title_html = (f'<a href="{escape(url)}" target="_blank" rel="noopener">{escape(r["title"])}</a>'
-                      if url else escape(r["title"]))
-        remind_url = _gcal_onsale_url(r["title"], r["venue"], dt, url)
-        tix_link = (f'<a class="ch-onsale-link" href="{escape(url)}" target="_blank" rel="noopener">Tickets →</a>'
-                    if url else "")
-        cards.append(
-            '<article class="ch-onsale-card">'
-            f'<div class="ch-onsale-badges"><span class="ch-onsale-when">{escape(when_lbl)}</span>{pre_badge}</div>'
-            f'<div class="ch-onsale-title">{title_html}</div>'
-            f'<div class="ch-onsale-meta">{escape(r["venue"])} · Show {escape(r["date_short"])}</div>'
-            f'<div class="ch-onsale-actions">'
-            f'<a class="ch-onsale-remind" href="{escape(remind_url)}" target="_blank" rel="noopener">🔔 + Remind me</a>'
-            f'{tix_link}</div>'
-            '</article>'
-        )
-    return (
-        '<div class="ch-onsale-wrap">'
-        '<div class="ch-onsale-head">'
-        f'<span class="ch-eyebrow">🎟️ Going On Sale Soon ({len(cards)})</span>'
-        '<span class="ch-onsale-sub">High-demand drops · set a reminder before tickets open</span>'
-        '</div>'
-        f'<div class="ch-onsale-strip">{"".join(cards)}</div>'
-        '</div>'
-    )
-
-
-def render_body(events, city_of, is_free_fn, query, title, subtitle, city_labels, files_out=None,
-                kind="comedy", big_rooms=None, limit=CARD_LIMIT):
-    """Return (hero_html, filters_html, body_html) for seo.render_hub_page(). kind picks a PROFILES entry;
-    big_rooms overrides its venue list for the carousel. With files_out (a dict), the show data goes there
-    as DATA_FILE for the caller to write next to the page."""
+def render_body(events, city_of, is_free_fn, query, title, subtitle, city_labels, city_config=None):
+    """Return (hero_html, filters_html, body_html) for seo.render_hub_page() / sf_hubs."""
     from template import _get_event_highlight, _load_highlights, sold_out_state
 
-    prof = _profile(kind)
-    if big_rooms:
-        prof["big_rooms"] = big_rooms
-    styles = prof["styles"]
-    style_keys = {k for k, _l, _e in styles}
+    tz = city_config.tz if city_config else EASTERN
+    if city_config is not None:
+        city_labels = city_labels or city_config.city_labels
+        if city_of is None:
+            city_of = lambda ev: city_config.infer_city(ev.get("venue"), ev.get("_source_venue") or "", event=ev)
+        borough_order = tuple(city_config.default_cities)
+        borough_display = {
+            b: f"{_REGION_ICONS.get(b, '📍')} {city_labels.get(b, b.replace('_', ' ').title())}"
+            for b in borough_order
+        }
+        default_borough = borough_order[0] if borough_order else "citywide"
+        default_venue = f"{city_config.short_name} Comedy Club"
+        major_theaters = SF_MAJOR_THEATERS if city_config.key == "sf" else MAJOR_THEATERS
+        highlights = _load_highlights() if city_config.include_highlights else {}
+    else:
+        borough_order = BOROUGH_ORDER
+        borough_display = BOROUGH_DISPLAY
+        default_borough = "manhattan"
+        default_venue = "NYC Comedy Club"
+        major_theaters = MAJOR_THEATERS
+        highlights = _load_highlights()
 
-    highlights = _load_highlights()
-    today = datetime.now(EASTERN).date()
+    today = datetime.now(tz).date()
     rows = []
     venue_groups = {}
     borough_counts = {}
-    for e in events[:limit]:
+    for e in events[:CARD_LIMIT]:
         t = e.get("_time")
         if not t:
             continue
+        if isinstance(t, datetime) and t.tzinfo is not None:
+            t = t.astimezone(tz)
         d = t.date()
-        venue = _clean_venue(e, prof["fallback_venue"])
-        geo = resolve_event_geo(e) or {}
-        borough = city_of(e) or "manhattan"
+        venue = _clean_venue(e, default_venue=default_venue)
+        geo = {} if city_config is not None else (resolve_event_geo(e) or {})
+        borough = city_of(e) or default_borough
         b_label = city_labels.get(borough, borough.replace("_", " ").title())
         time_lbl, hour = _fmt_time(t)
         is_free = bool(is_free_fn(e))
         soldout = bool(sold_out_state(e))
-        hl = _get_event_highlight(e, highlights)
-        style = prof["style_of"](e)
-        style = style if style in style_keys else styles[-1][0]
+        hl = _get_event_highlight(e, highlights) if highlights else None
+        style = _classify_style(e)
         desc = (hl.get("note") if hl and hl.get("note") else (e.get("description") or "")).strip()
         desc = re.sub(r"\s+", " ", desc)[:220]
         price = (e.get("price") or "").strip()
-        lat, lng = geo.get("lat"), geo.get("lng")
-        raw_area = (geo.get("neighborhood") or b_label).strip()
-        clean_area = "" if raw_area.lower().startswith("citywide") else raw_area
+        lat = geo.get("lat") if geo.get("lat") is not None else e.get("lat")
+        lng = geo.get("lng") if geo.get("lng") is not None else e.get("lng")
+        raw_area = (geo.get("neighborhood") or e.get("neighborhood") or b_label).strip()
+        clean_area = "" if raw_area.lower().startswith("citywide") or raw_area.lower() == "bay area" else raw_area
         img_url = e.get("image") if isinstance(e.get("image"), str) and e.get("image").startswith("http") else ""
         rows.append({
             "title": (e.get("name") or "").strip(),
             "url": (e.get("url") or "").strip(),
             "venue": venue,
-            "vpage": f"../venues/{e['_venue_slug']}/" if e.get("_venue_slug") else "",
             "area": clean_area,
             "image": img_url,
             "borough": borough,
@@ -1068,45 +491,22 @@ def render_body(events, city_of, is_free_fn, query, title, subtitle, city_labels
             "cta": _cta_label(price, is_free, soldout),
             "style": style,
             "pick": bool(hl and not hl.get("auto")),
-            "major": _is_major_theater(venue, prof["big_rooms"]),
-            "on_topic": prof["on_topic"](e, _is_major_theater(venue, prof["big_rooms"])) if prof.get("on_topic") else True,
+            "major": _is_major_theater(venue, theaters=major_theaters),
             "desc": desc,
             "lat": round(float(lat), 5) if isinstance(lat, (int, float)) else None,
             "lng": round(float(lng), 5) if isinstance(lng, (int, float)) else None,
-            "onsale": e.get("onsale") or "",
-            "presale": e.get("presale") or "",
-            "presale_count": e.get("presale_count") or 0,
         })
         venue_groups.setdefault(b_label, {})[venue] = venue_groups.get(b_label, {}).get(venue, 0) + 1
         borough_counts[borough] = borough_counts.get(borough, 0) + 1
 
     unique_venues = sum(len(v) for v in venue_groups.values())
-    prof["feat_fetch"] = FETCH_FEATURED_IMAGES
-    if prof.get("feat_prefer_image"):
-        prof["img_by_title"] = {}   # a show listed without a picture borrows one from another listing of it
-        for e in events:
-            img = e.get("image")
-            if isinstance(img, str) and img.startswith("http"):
-                k = _feat_key(e.get("name"))
-                if len(k) >= 5:   # not "y2k" or "costa" alone: too likely to be a different show
-                    prof["img_by_title"].setdefault(k, img)
-    feat_rows = rows
-    if prof.get("feat_days") and len(events) > limit:
-        # The listing stops at `limit` shows; the featured row keeps looking for big shows further out.
-        last = (today + timedelta(days=prof["feat_days"])).isoformat()
-        feat_rows = rows + [fr for fr in (_feat_row(e, prof, lambda x: _get_event_highlight(x, highlights), style_keys,
-                                                    sold_out_state) for e in events[limit:])
-                            if fr and fr["date"] <= last]
-    feat_html, feat_count = _build_featured_cards(feat_rows, prof)
-    style_counts = {}
-    for r in rows:
-        style_counts[r["style"]] = style_counts.get(r["style"], 0) + 1
+    feat_html, feat_count = _build_featured_cards(rows)
 
     carousel_block = ""
     if feat_html:
         carousel_block = (
             '<div class="ch-carousel-head">'
-            f'<span class="ch-eyebrow">{prof["eyebrow"]}</span>'
+            '<span class="ch-eyebrow">Headliners &amp; Big Theater Shows (Book Ahead)</span>'
             '<div class="ch-arrows">'
             '<button type="button" class="ch-arrow" id="ch-prev" aria-label="Scroll left">‹</button>'
             '<button type="button" class="ch-arrow" id="ch-next" aria-label="Scroll right">›</button>'
@@ -1114,36 +514,18 @@ def render_body(events, city_of, is_free_fn, query, title, subtitle, city_labels
             f'<div class="ch-carousel" id="ch-carousel">{feat_html}</div>'
         )
 
-    feat_stat = f'<span><strong>{feat_count}</strong> {prof["feat_label"]}</span>' if feat_count else ""
-    onsale_rows = list(rows)
-    for e in events[limit:]:
-        if not e.get("onsale"):
-            continue
-        t = e.get("_time")
-        d = t.astimezone(EASTERN).date() if isinstance(t, datetime) else None
-        if not d:
-            continue
-        v = _clean_venue(e, prof["fallback_venue"])
-        onsale_rows.append({
-            "title": (e.get("title") or e.get("name") or "").strip(),
-            "url": (e.get("url") or "").strip(),
-            "venue": v,
-            "date_short": d.strftime("%a, %b %-d"),
-            "major": _is_major_theater(v, prof["big_rooms"]),
-            "onsale": e.get("onsale") or "",
-            "presale": e.get("presale") or "",
-            "presale_count": e.get("presale_count") or 0,
-        })
-    onsale_block = _build_onsale_strip(onsale_rows, prof)
+    hero_h1 = (
+        f'Find live comedy shows in {escape(city_config.short_name)}'
+        if city_config is not None else 'Find live comedy shows in New York City'
+    )
     hero = (
         '<section class="ch-hero"><div class="ch-hero-inner">'
         '<div class="ch-hero-top">'
-        f'<h1>{prof["h1"]}</h1>'
-        f'<div class="ch-stats"><span><strong>{len(rows):,}</strong> {prof["unit"]}</span><span><strong>{unique_venues}</strong> venues</span>'
-        f'{feat_stat}</div>'
+        f'<h1>{hero_h1}</h1>'
+        f'<p class="ch-stats">{len(rows):,} upcoming shows · {unique_venues} venues'
+        f'{f" · {feat_count} featured headliners" if feat_count else ""}</p>'
         '</div>'
         f'{carousel_block}'
-        f'{onsale_block}'
         '</div></section>'
     )
 
@@ -1157,19 +539,15 @@ def render_body(events, city_of, is_free_fn, query, title, subtitle, city_labels
 
     boro_chks = "".join(
         f'<label class="ch-chk"><input type="checkbox" class="ch-boro-chk" value="{b}" checked>'
-        f'<span>{escape(BOROUGH_DISPLAY.get(b, b.title()))} ({borough_counts[b]})</span></label>'
-        for b in BOROUGH_ORDER if b in borough_counts
+        f'<span>{escape(borough_display.get(b, b.title()))} ({borough_counts[b]})</span></label>'
+        for b in borough_order if b in borough_counts
     )
+    area_heading = "Region" if city_config is not None else "Borough"
 
-    style_chks = "".join(
-        f'<label class="ch-chk"><input type="checkbox" class="ch-style-chk" value="{k}" checked>'
-        f'<span>{escape(lbl)}{f" ({style_counts[k]:,})" if kind != "comedy" else ""}</span></label>'
-        for k, lbl, _e in styles if style_counts.get(k)
-    )
     sidebar = (
-        f'<aside class="ch-sidebar" id="ch-sidebar" aria-label="Filter {prof["noun"]}">'
+        '<aside class="ch-sidebar" id="ch-sidebar" aria-label="Filter comedy shows">'
         '<div class="ch-fg"><p class="ch-fg-title">Search</p>'
-        f'<input type="search" id="ch-search" class="ch-input" placeholder="{prof["search_ph"]}" autocomplete="off"></div>'
+        '<input type="search" id="ch-search" class="ch-input" placeholder="Comics, shows, clubs…" autocomplete="off"></div>'
         '<div class="ch-fg"><p class="ch-fg-title">When</p>'
         '<select id="ch-date" class="ch-select">'
         '<option value="all">All Upcoming Dates</option>'
@@ -1184,40 +562,39 @@ def render_body(events, city_of, is_free_fn, query, title, subtitle, city_labels
         '<option value="early">Early (5–8 PM)</option>'
         '<option value="late">Late (8 PM+)</option>'
         '</select></div>'
-        f'<div class="ch-fg"><p class="ch-fg-title">Borough</p>{boro_chks}</div>'
-        f'<div class="ch-fg"><p class="ch-fg-title">{prof["venue_title"]}</p>'
+        f'<div class="ch-fg"><p class="ch-fg-title">{area_heading}</p>{boro_chks}</div>'
+        '<div class="ch-fg"><p class="ch-fg-title">Club / Venue</p>'
         f'<select id="ch-venue" class="ch-select"><option value="all">All Venues ({unique_venues})</option>{"".join(optgroups)}</select></div>'
-        f'<div class="ch-fg"><p class="ch-fg-title">{prof["style_title"]}</p>{style_chks}</div>'
+        '<div class="ch-fg"><p class="ch-fg-title">Style</p>'
+        '<label class="ch-chk"><input type="checkbox" class="ch-style-chk" value="standup" checked><span>Stand-Up</span></label>'
+        '<label class="ch-chk"><input type="checkbox" class="ch-style-chk" value="improv" checked><span>Improv &amp; Sketch</span></label>'
+        '<label class="ch-chk"><input type="checkbox" class="ch-style-chk" value="openmic" checked><span>Open Mic</span></label>'
+        '</div>'
         '<div class="ch-fg"><p class="ch-fg-title">Options</p>'
-        f'<label class="ch-chk"><input type="checkbox" id="ch-free"><span>{prof["free_lbl"]}</span></label>'
-        f'<label class="ch-chk"><input type="checkbox" id="ch-avail" checked><span>{prof["soldout_lbl"]}</span></label>'
+        '<label class="ch-chk"><input type="checkbox" id="ch-free"><span>Free shows only</span></label>'
+        '<label class="ch-chk"><input type="checkbox" id="ch-avail" checked><span>Hide sold-out shows</span></label>'
         '</div>'
         '<button type="button" class="ch-reset" id="ch-reset">↺ Reset filters</button>'
-        f'<div class="ch-fg"><p class="ch-fg-title">{prof["map_title"]}</p>'
-        f'<div class="ch-map-wrap"><div id="ch-map" aria-label="{prof["map_title"]}"></div></div></div>'
+        '<div class="ch-fg"><p class="ch-fg-title">Club Map</p>'
+        '<div class="ch-map-wrap"><div id="ch-map" aria-label="Comedy clubs map"></div></div></div>'
         '</aside>'
     )
 
-    payload = compact_payload(rows, today, styles)
-    data_json = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
-    first_html, first_count, total_default = initial_list_html(payload)
-    noun = prof["noun"]
-    if files_out is not None:
-        files_out[DATA_FILE] = data_json
-        version = hashlib.sha1(data_json.encode("utf-8")).hexdigest()[:10]
-        data_attr, data_tag = f' data-src="{DATA_FILE}?v={version}"', ""
-    else:  # no file to write next to the page (tests, previews): keep the data inline
-        data_attr = ""
-        inline = data_json.replace("</", "<\\/")
-        data_tag = f'<script id="ch-data" type="application/json">{inline}</script>'
-    ended_attr = f' data-ended="{ENDED_AFTER_HOURS}"' if kind in ENDED_KINDS else ""
-    count_text = (f"Showing {first_count} of {total_default:,} upcoming {noun}" if total_default
-                  else f"0 matching {noun}")
-    radius_opts = "".join(f'<option value="{v}"{" selected" if v == "1" else ""}>{lbl}</option>' for v, lbl in NEAR_RADII)
+    payload_obj = {
+        "today": today.isoformat(),
+        "boroOrder": list(borough_order),
+        "boroDisplay": borough_display,
+        "shows": rows,
+    }
+    if city_config is not None:
+        payload_obj["tz"] = city_config.tz_name
+        payload_obj["mapCenter"] = list(city_config.map_center)
+        payload_obj["mapZoom"] = city_config.map_zoom
+    data_json = json.dumps(payload_obj, ensure_ascii=False).replace("</", "<\\/")
 
     filters = (
         '<div class="ch-mob-bar">'
-        f'<button type="button" class="ch-mob-btn" id="ch-mob-toggle"><span>⚙️ {prof["mob"]}</span><span id="ch-mob-status">All</span></button>'
+        '<button type="button" class="ch-mob-btn" id="ch-mob-toggle"><span>⚙️ Filter Comedy Shows</span><span id="ch-mob-status">All</span></button>'
         '</div>'
     )
 
@@ -1225,191 +602,43 @@ def render_body(events, city_of, is_free_fn, query, title, subtitle, city_labels
         '<div class="ch-layout">'
         f'{sidebar}'
         '<div class="ch-feed-col">'
-        f'<div class="ch-feed-head"><span class="ch-feed-count" id="ch-count">{count_text}</span>'
-        '<div class="ch-near-wrap">'
-        '<button type="button" class="ch-near" id="ch-near" aria-pressed="false">📍 Near me</button>'
-        f'<select id="ch-radius" class="ch-select ch-radius" aria-label="Distance" hidden>{radius_opts}</select>'
-        '</div></div>'
-        '<p class="ch-near-note" id="ch-near-note" role="status"></p>'
-        f'<div id="ch-list" data-today="{today.isoformat()}" data-noun="{noun}" data-place="{prof["place"]}"{data_attr}{ended_attr}>{first_html}</div>'
-        f'<div class="ch-more-wrap" id="ch-more-wrap"{"" if total_default > first_count else " hidden"}>'
-        f'<button type="button" class="ch-more-btn" id="ch-more">{prof["more"]}</button>'
+        '<div class="ch-feed-head"><span class="ch-feed-count" id="ch-count"></span></div>'
+        '<div id="ch-list"></div>'
+        '<div class="ch-more-wrap" id="ch-more-wrap" hidden>'
+        '<button type="button" class="ch-more-btn" id="ch-more">Load More Shows</button>'
         '</div>'
-        f'<p class="ch-disclaimer">{prof["disclaimer"]}</p>'
+        '<p class="ch-disclaimer">*Lineups and showtimes are subject to change. Click through to confirm with the club.</p>'
         '</div>'
         '</div>'
-        f'{data_tag}'
+        f'<script id="ch-data" type="application/json">{data_json}</script>'
     )
     return hero, filters, body
 
 
-def _trim(text, limit=DESC_MAX):
-    text = re.sub(r"\s+", " ", text or "").strip()
-    if len(text) <= limit:
-        return text
-    cut = text[:limit].rsplit(" ", 1)[0].rstrip(",;:-–— ")
-    return (cut or text[:limit]) + "…"
+COMEDY_JS = f"""<script>
+(function () {{
+  var rawEl = document.getElementById('ch-data');
+  if (!rawEl) return;
+  var payload = JSON.parse(rawEl.textContent);
+  var SHOWS = payload.shows || [];
+  var BORO_ORDER = payload.boroOrder || [];
+  var BORO_DISPLAY = payload.boroDisplay || {{}};
+  var PAGE = {INITIAL_PAGE_SIZE};
+  var shownLimit = PAGE;
 
-
-def compact_payload(rows, today, styles=_COMEDY_STYLES):
-    """The page's data, small: each venue once (name, area, venue page, pin) and short keys per show.
-    Only what the cards, filters and map use; flags are present only when true."""
-    venues, vidx = [], {}
-    shows = []
-    style_idx = {k: i for i, (k, _l, _e) in enumerate(styles)}
-    for r in rows:
-        name = r["venue"]
-        if name not in vidx:
-            vidx[name] = len(venues)
-            venues.append({"n": name, "a": r["area"], "p": r["vpage"], "la": r["lat"], "lo": r["lng"]})
-        v = venues[vidx[name]]
-        if v["la"] is None and r["lat"] is not None:
-            v["la"], v["lo"] = r["lat"], r["lng"]
-        s = {"t": r["title"], "u": r["url"], "v": vidx[name], "d": r["date"], "tm": r["time_lbl"], "h": r["hour"],
-             "b": BOROUGH_ORDER.index(r["borough"]) if r["borough"] in BOROUGH_ORDER else len(BOROUGH_ORDER) - 1,
-             "s": style_idx.get(r["style"], len(styles) - 1), "c": r["cta"]}
-        if r["area"] != v["a"]:
-            s["a"] = r["area"]
-        if r["image"]:
-            s["i"] = r["image"]
-        desc = _trim(r["desc"])
-        if desc:
-            s["x"] = desc
-        for key, flag in (("f", "free"), ("so", "soldout"), ("pk", "pick")):
-            if r[flag]:
-                s[key] = 1
-        shows.append(s)
-    for v in venues:
-        if v["la"] is None:
-            del v["la"], v["lo"]
-        if not v["p"]:
-            del v["p"]
-    return {"today": today.isoformat(), "boroOrder": list(BOROUGH_ORDER), "boroDisplay": BOROUGH_DISPLAY,
-            "styles": [[k, lbl, emo] for k, lbl, emo in styles], "venues": venues, "shows": shows}
-
-
-def _h(s):
-    return escape(str(s or ""), quote=True)
-
-
-def card_html(s, v, styles=_COMEDY_STYLES):
-    """One show card. Mirrors cardHtml() in COMEDY_JS: the first page is built here, the rest in the browser."""
-    _k, style_label, ph = styles[s.get("s", 0)]
-    url, title = s.get("u") or "", s.get("t") or ""
-    tags = ""
-    if s.get("pk"):
-        tags += '<span class="ch-tag pick">✨ Editor\'s Pick</span>'
-    if s.get("f"):
-        tags += '<span class="ch-tag free">Free</span>'
-    tags += f'<span class="ch-tag">{_h(style_label)}</span>'
-    cta = ('<span class="ch-cta soldout">Sold Out</span>' if s.get("so")
-           else f'<a class="ch-cta" href="{_h(url or "#")}" target="_blank" rel="noopener">{_h(s.get("c"))}</a>')
-    title_html = f'<a href="{_h(url)}" target="_blank" rel="noopener">{_h(title)}</a>' if url else _h(title)
-    ph_err = ' onerror="this.parentNode.classList.add(\'ch-thumb-ph\');this.remove()"'
-    img = s.get("i")
-    if img:
-        inner = f'<img src="{_h(img)}" alt="" loading="lazy"{ph_err}>'
-        thumb = (f'<a class="ch-thumb" data-ph="{ph}" href="{_h(url)}" target="_blank" rel="noopener">{inner}</a>' if url
-                 else f'<span class="ch-thumb" data-ph="{ph}">{inner}</span>')
-    else:
-        thumb = (f'<a class="ch-thumb ch-thumb-ph" data-ph="{ph}" href="{_h(url)}" target="_blank" rel="noopener" '
-                 'aria-hidden="true" tabindex="-1"></a>' if url
-                 else f'<span class="ch-thumb ch-thumb-ph" data-ph="{ph}" aria-hidden="true"></span>')
-    area = s.get("a", v.get("a") or "")
-    meta = (f'<span class="ch-card-time">{_h(s.get("tm"))}</span> · '
-            f'<button type="button" class="ch-venue-btn" data-filter-venue="{_h(v["n"])}">{_h(v["n"])}</button>'
-            + (f" · {_h(area)}" if area else "")
-            + (f' · <a class="ch-venue-page" href="{_h(v["p"])}">Venue info</a>' if v.get("p") else ""))
-    desc = f'<p class="ch-desc">{_h(s["x"])}</p>' if s.get("x") else ""
-    return ('<article class="ch-card"><div class="ch-card-top"><div class="ch-card-lead">' + thumb
-            + f'<div class="ch-card-main"><h3 class="ch-card-title">{title_html}</h3><p class="ch-card-meta">{meta}</p>'
-            + '</div></div><div class="ch-card-actions">' + cta
-            + f'<button type="button" class="ch-share" title="Share show" aria-label="Share show" data-url="{_h(url)}" '
-            + f'data-title="{_h(title)}">⤴</button></div></div><div class="ch-tags">{tags}</div>{desc}</article>')
-
-
-def first_page_size(shows, step=INITIAL_PAGE_SIZE, cap=FIRST_PAGE_MAX):
-    """How many date-sorted shows the first page holds: all of the first day, at least `step`, at most `cap`.
-    Mirrors firstPage() in COMEDY_JS. A fixed count cut the day off at early evening, before the late shows."""
-    if not shows:
-        return 0
-    first_day = sum(1 for s in shows if s["d"] == shows[0]["d"])
-    return min(max(step, first_day), cap)
-
-
-def initial_list_html(payload, limit=None):
-    """(html, shown, total) for the default view (upcoming, not sold out), grouped like render() in COMEDY_JS."""
-    today = payload["today"]
-    default = [s for s in payload["shows"] if s["d"] >= today and not s.get("so")]
-    page = default[:first_page_size(default) if limit is None else limit]
-    if not page:
-        return ('<div class="ch-empty">Nothing matches these filters. Try resetting filters or widening the date.</div>',
-                0, 0)
-    order = payload["boroOrder"]
-    out, by_date = [], {}
-    for s in page:
-        by_date.setdefault(s["d"], {}).setdefault(s["b"], []).append(s)
-    for d, boros in by_date.items():
-        out.append(f'<h2 class="ch-day-hdr">{_h(date.fromisoformat(d).strftime("%A, %B %-d"))}</h2>')
-        for b in range(len(order)):
-            items = boros.get(b)
-            if not items:
-                continue
-            out.append(f'<h3 class="ch-boro-hdr">{_h(payload["boroDisplay"].get(order[b], order[b]))}</h3>')
-            out.append('<div class="ch-cards">' + "".join(card_html(s, payload["venues"][s["v"]], payload["styles"])
-                                                          for s in items) + "</div>")
-    return "".join(out), len(page), len(default)
-
-
-# Plain string (not an f-string): braces are JavaScript's own. __PAGE__ is filled in below.
-COMEDY_JS = """<script>
-(function () {
-  var listEl = document.getElementById('ch-list');
-  if (!listEl) return;
-  var PAGE = __PAGE__, FIRST_MAX = __FIRST_MAX__;
-  var ENDED_AFTER = parseInt(listEl.getAttribute('data-ended') || '0', 10);  // 0: started shows stay listed
-  var shownLimit = 0;            // 0 = the first page: all of the first day shown (firstPage)
-  var SHOWS = null, VENUES = [], BORO_ORDER = [], BORO_DISPLAY = {};
-  var STYLES = [];               // [key, label, emoji] per style index
-  var NOUN = listEl.getAttribute('data-noun') || 'shows';
-  var PLACE = listEl.getAttribute('data-place') || 'venue';
-  var pending = false;          // a filter changed before the data arrived
-  var near = null;              // { lat, lng, label } while "Near me" / "near here" is on; never stored or sent
-  var distByVenue = null;
-
-  var buildToday = listEl.getAttribute('data-today');
   var today;
-  try { today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date()); }
-  catch (e) { today = buildToday; }
-  function addDays(iso, n) {
+  try {{ today = new Intl.DateTimeFormat('en-CA', {{ timeZone: payload.tz || 'America/New_York' }}).format(new Date()); }}
+  catch (e) {{ today = payload.today; }}
+  function addDays(iso, n) {{
     var d = new Date(iso + 'T12:00:00Z');
     d.setUTCDate(d.getUTCDate() + n);
     return d.toISOString().slice(0, 10);
-  }
-  // Today's shows that started ENDED_AFTER+ hours ago are over: they drop off instead of filling the top.
-  var nowHour = -1;
-  try {
-    nowHour = parseInt(new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', hourCycle: 'h23' })
-      .format(new Date()), 10) % 24;
-  } catch (e) {}
-  function ended(s) { return ENDED_AFTER > 0 && s.d === today && s.tm !== 'TBA' && s.h <= nowHour - ENDED_AFTER; }
-  function firstPage(list) {
-    if (!list.length) return 0;
-    var n = 0, d0 = list[0].d;
-    for (var i = 0; i < list.length && list[i].d === d0; i++) n++;
-    return Math.min(Math.max(PAGE, n), FIRST_MAX);
-  }
+  }}
   var tomorrow = addDays(today, 1);
   var next7 = addDays(today, 7);
   var wd = new Date(today + 'T12:00:00Z').getUTCDay();
   var fri = addDays(today, wd === 0 ? -2 : (wd === 6 ? -1 : 5 - wd));
   var sun = addDays(fri, 2);
-  var hdrCache = {};
-  function dayHdr(iso) {
-    if (!hdrCache[iso]) hdrCache[iso] = new Date(iso + 'T12:00:00Z').toLocaleDateString('en-US',
-      { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' });
-    return hdrCache[iso];
-  }
 
   var searchIn = document.getElementById('ch-search');
   var dateSel = document.getElementById('ch-date');
@@ -1419,294 +648,191 @@ COMEDY_JS = """<script>
   var availChk = document.getElementById('ch-avail');
   var boroChks = [].slice.call(document.querySelectorAll('.ch-boro-chk'));
   var styleChks = [].slice.call(document.querySelectorAll('.ch-style-chk'));
+  var listEl = document.getElementById('ch-list');
   var countEl = document.getElementById('ch-count');
   var moreWrap = document.getElementById('ch-more-wrap');
-  var nearBtn = document.getElementById('ch-near');
-  var radiusSel = document.getElementById('ch-radius');
-  var nearNote = document.getElementById('ch-near-note');
 
-  function esc(s) {
-    return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-  }
+  function esc(s) {{
+    return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }}
 
-  // Featured carousel scroll arrows (advance by one full visible page of cards)
+  // Featured carousel scroll arrows
   var car = document.getElementById('ch-carousel');
   var prev = document.getElementById('ch-prev'), next = document.getElementById('ch-next');
-  if (car && prev && next) {
-    function pageStep() {
-      var cards = car.querySelectorAll('.ch-feat');
-      if (cards.length < 2) return car.clientWidth || 520;
-      var step = cards[1].offsetLeft - cards[0].offsetLeft;
-      if (step <= 0) return car.clientWidth || 520;
-      var perPage = Math.max(1, Math.floor((car.clientWidth + 16) / step));
-      return perPage * step;
-    }
-    prev.addEventListener('click', function () { car.scrollBy({ left: -pageStep(), behavior: 'smooth' }); });
-    next.addEventListener('click', function () { car.scrollBy({ left: pageStep(), behavior: 'smooth' }); });
-  }
+  if (car && prev && next) {{
+    prev.addEventListener('click', function () {{ car.scrollBy({{ left: -520, behavior: 'smooth' }}); }});
+    next.addEventListener('click', function () {{ car.scrollBy({{ left: 520, behavior: 'smooth' }}); }});
+  }}
 
   // Mobile sidebar toggle
   var mobBtn = document.getElementById('ch-mob-toggle');
   var sidebar = document.getElementById('ch-sidebar');
-  if (mobBtn && sidebar) {
-    mobBtn.addEventListener('click', function () {
+  if (mobBtn && sidebar) {{
+    mobBtn.addEventListener('click', function () {{
       sidebar.classList.toggle('open');
-      setTimeout(function () { if (map) map.invalidateSize(); }, 120);
-    });
-  }
+      setTimeout(function () {{ if (map) map.invalidateSize(); }}, 120);
+    }});
+  }}
 
   // Leaflet club map
-  var map = null, layer = null, nearLayer = null, fitNear = false;
-  function initMap() {
+  var map = null, layer = null;
+  function initMap() {{
     if (map || typeof L === 'undefined') return;
     var el = document.getElementById('ch-map');
     if (!el) return;
-    map = L.map(el, { scrollWheelZoom: false }).setView([40.728, -73.988], 11);
-    // OpenStreetMap tiles, like the main calendar's map (CARTO basemaps now need an API key).
-    var tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors',
-      maxZoom: 19
-    });
-    tiles.on('tileerror', function (err) {
-      if (err.tile && err.tile.src && err.tile.src.indexOf('tile.openstreetmap.org') !== -1) {
-        err.tile.src = err.tile.src.replace('tile.openstreetmap.org', 'tile.openstreetmap.de');
-      }
-    });
-    tiles.addTo(map);
+    map = L.map(el, {{ scrollWheelZoom: false }}).setView(payload.mapCenter || [40.728, -73.988], payload.mapZoom || 11);
+    L.tileLayer('https://{{s}}.basemaps.cartocdn.com/rastertiles/voyager/{{z}}/{{x}}/{{y}}{{r}}.png', {{
+      attribution: '&copy; OSM &copy; CARTO', maxZoom: 18
+    }}).addTo(map);
     layer = L.layerGroup().addTo(map);
-    nearLayer = L.layerGroup().addTo(map);
-  }
+  }}
 
-  function updateMap(filtered) {
+  function updateMap(filtered) {{
     if (!map) initMap();
     if (!layer) return;
     layer.clearLayers();
-    var counts = {};
-    filtered.forEach(function (s) { counts[s.v] = (counts[s.v] || 0) + 1; });
-    Object.keys(counts).forEach(function (k) {
-      var v = VENUES[k];
-      if (!v || v.la == null) return;
-      var n = counts[k], sz = n >= 10 ? 28 : 22;
-      var icon = L.divIcon({ className: 'ch-pin', html: String(n), iconSize: [sz, sz], iconAnchor: [sz/2, sz/2] });
-      L.marker([v.la, v.lo], { icon: icon })
-        .bindPopup('<strong>' + esc(v.n) + '</strong><br>' + esc(v.a) + ' · ' + n + (n === 1 ? ' show' : ' shows') +
-          '<div class="ch-pop-links"><a href="#" data-filter-venue="' + esc(v.n) + '">Shows at this ' + PLACE + ' →</a><br>' +
-          '<a href="#" data-near-venue="' + k + '">Shows near here →</a></div>')
+    var byVenue = {{}};
+    filtered.forEach(function (s) {{
+      if (s.lat == null || s.lng == null) return;
+      if (!byVenue[s.venue]) byVenue[s.venue] = {{ venue: s.venue, area: s.area, lat: s.lat, lng: s.lng, count: 0 }};
+      byVenue[s.venue].count++;
+    }});
+    Object.keys(byVenue).forEach(function (k) {{
+      var v = byVenue[k];
+      var sz = v.count >= 10 ? 28 : 22;
+      var icon = L.divIcon({{ className: 'ch-pin', html: String(v.count), iconSize: [sz, sz], iconAnchor: [sz/2, sz/2] }});
+      L.marker([v.lat, v.lng], {{ icon: icon }})
+        .bindPopup('<strong>' + esc(v.venue) + '</strong><br>' + esc(v.area) + ' · ' + v.count + ' shows<br><a href="#" data-filter-venue="' + esc(v.venue) + '" style="color:#E72C21;font-weight:700;">Filter club →</a>')
         .addTo(layer);
-    });
-    nearLayer.clearLayers();
-    if (near) {
-      var r = parseFloat(radiusSel.value) * 1609.34;
-      var circle = L.circle([near.lat, near.lng], { radius: r, color: '#2563eb', weight: 1, fillOpacity: 0.06 }).addTo(nearLayer);
-      if (near.you) L.marker([near.lat, near.lng], { icon: L.divIcon({ className: 'ch-you', iconSize: [14, 14] }), interactive: false }).addTo(nearLayer);
-      if (fitNear) { map.fitBounds(circle.getBounds(), { padding: [10, 10] }); fitNear = false; }
-    }
-  }
+    }});
+  }}
 
-  // Near me: distances are worked out here in the browser; the location never leaves the page.
-  function miles(aLat, aLng, bLat, bLng) {
-    var R = 3958.8, toR = Math.PI / 180;
-    var dLat = (bLat - aLat) * toR, dLng = (bLng - aLng) * toR;
-    var h = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-      Math.cos(aLat * toR) * Math.cos(bLat * toR) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
-    return 2 * R * Math.asin(Math.sqrt(h));
-  }
-  function setNear(pt) {
-    near = pt; fitNear = !!pt;
-    distByVenue = pt ? VENUES.map(function (v) { return v.la == null ? null : miles(pt.lat, pt.lng, v.la, v.lo); }) : null;
-    nearBtn.classList.toggle('on', !!pt);
-    nearBtn.setAttribute('aria-pressed', pt ? 'true' : 'false');
-    if (pt) nearBtn.innerHTML = '<span class="ch-near-lbl">📍 ' + esc(pt.you ? 'Near you' : 'Near ' + pt.label) + '</span><span aria-hidden="true">✕</span>';
-    else nearBtn.textContent = '📍 Near me';
-    nearBtn.title = pt ? 'Stop filtering by distance' : '';
-    radiusSel.hidden = !pt;
-    if (pt) nearNote.textContent = '';
-    onChange();
-  }
-  nearBtn.addEventListener('click', function () {
-    if (near) { setNear(null); return; }
-    if (!navigator.geolocation) { nearNote.textContent = 'Location isn\\'t available here. Tap a club on the map and choose “Shows near here”.'; return; }
-    nearBtn.textContent = '📍 Finding you…';
-    navigator.geolocation.getCurrentPosition(function (pos) {
-      setNear({ lat: pos.coords.latitude, lng: pos.coords.longitude, you: true });
-    }, function () {
-      nearBtn.textContent = '📍 Near me';
-      nearNote.textContent = 'Couldn\\'t get your location. Tap a club on the map and choose “Shows near here”.';
-    }, { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 });
-  });
-  radiusSel.addEventListener('change', function () { fitNear = true; onChange(); });
-
-  document.addEventListener('click', function (ev) {
+  document.addEventListener('click', function (ev) {{
     var fv = ev.target.closest('[data-filter-venue]');
-    if (fv) {
+    if (fv) {{
       ev.preventDefault();
       venueSel.value = fv.getAttribute('data-filter-venue');
-      if (map) map.closePopup();
-      onChange();
-    }
-    var nv = ev.target.closest('[data-near-venue]');
-    if (nv) {
-      ev.preventDefault();
-      var v = VENUES[+nv.getAttribute('data-near-venue')];
-      if (map) map.closePopup();
-      if (v) setNear({ lat: v.la, lng: v.lo, label: v.n });
-    }
+      shownLimit = PAGE; render();
+    }}
     var sh = ev.target.closest('.ch-share');
-    if (sh) {
+    if (sh) {{
       var u = sh.getAttribute('data-url') || location.href;
       var t = sh.getAttribute('data-title') || document.title;
-      if (navigator.share) navigator.share({ title: t, url: u }).catch(function () {});
-      else if (navigator.clipboard) {
+      if (navigator.share) navigator.share({{ title: t, url: u }}).catch(function () {{}});
+      else if (navigator.clipboard) {{
         navigator.clipboard.writeText(u);
         sh.textContent = '✓';
-        setTimeout(function () { sh.textContent = '⤴'; }, 1200);
-      }
-    }
-  });
+        setTimeout(function () {{ sh.textContent = '⤴'; }}, 1200);
+      }}
+    }}
+  }});
 
-  // Mirrors card_html() in comedy_hub.py, which builds the first page into the HTML.
-  function cardHtml(s) {
-    var v = VENUES[s.v] || { n: '' };
-    var st = STYLES[s.s || 0] || ['', '', '🎵'];
-    var styleLabel = esc(st[1]);
+  function cardHtml(s) {{
+    var styleLabel = s.style === 'improv' ? 'Improv' : (s.style === 'openmic' ? 'Open Mic' : 'Stand-Up');
     var tags = '';
-    if (s.pk) tags += '<span class="ch-tag pick">✨ Editor\\'s Pick</span>';
-    if (s.f) tags += '<span class="ch-tag free">Free</span>';
+    if (s.pick) tags += '<span class="ch-tag pick">✨ Editor\\'s Pick</span>';
+    if (s.free) tags += '<span class="ch-tag free">Free</span>';
     tags += '<span class="ch-tag">' + styleLabel + '</span>';
-    var cta = s.so
+    var cta = s.soldout
       ? '<span class="ch-cta soldout">Sold Out</span>'
-      : '<a class="ch-cta" href="' + esc(s.u || '#') + '" target="_blank" rel="noopener">' + esc(s.c) + '</a>';
-    var titleHtml = s.u
-      ? '<a href="' + esc(s.u) + '" target="_blank" rel="noopener">' + esc(s.t) + '</a>'
-      : esc(s.t);
-    var ph = st[2];
-    var phErr = ' onerror="this.parentNode.classList.add(\\'ch-thumb-ph\\');this.remove()"';
-    var thumbHtml = s.i ? (s.u
-      ? '<a class="ch-thumb" data-ph="' + ph + '" href="' + esc(s.u) + '" target="_blank" rel="noopener"><img src="' + esc(s.i) + '" alt="" loading="lazy"' + phErr + '></a>'
-      : '<span class="ch-thumb" data-ph="' + ph + '"><img src="' + esc(s.i) + '" alt="" loading="lazy"' + phErr + '></span>')
-      : (s.u
-        ? '<a class="ch-thumb ch-thumb-ph" data-ph="' + ph + '" href="' + esc(s.u) + '" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"></a>'
-        : '<span class="ch-thumb ch-thumb-ph" data-ph="' + ph + '" aria-hidden="true"></span>');
-    var area = s.a != null ? s.a : (v.a || '');
-    var dist = distByVenue && distByVenue[s.v] != null ? ' · <span class="ch-dist">' + fmtMi(distByVenue[s.v]) + '</span>' : '';
+      : '<a class="ch-cta" href="' + esc(s.url || '#') + '" target="_blank" rel="noopener">' + esc(s.cta) + '</a>';
+    var titleHtml = s.url
+      ? '<a href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(s.title) + '</a>'
+      : esc(s.title);
+    var descHtml = s.desc ? '<p class="ch-desc">' + esc(s.desc) + '</p>' : '';
     return (
-      '<article class="ch-card"><div class="ch-card-top"><div class="ch-card-lead">' + thumbHtml +
-      '<div class="ch-card-main"><h3 class="ch-card-title">' + titleHtml + '</h3><p class="ch-card-meta">' +
-      '<span class="ch-card-time">' + esc(s.tm) + '</span> · ' +
-      '<button type="button" class="ch-venue-btn" data-filter-venue="' + esc(v.n) + '">' + esc(v.n) + '</button>' +
-      (area ? ' · ' + esc(area) : '') + dist +
-      (v.p ? ' · <a class="ch-venue-page" href="' + esc(v.p) + '">Venue info</a>' : '') + '</p>' +
-      '</div></div><div class="ch-card-actions">' + cta +
-      '<button type="button" class="ch-share" title="Share show" aria-label="Share show" data-url="' + esc(s.u) + '" data-title="' + esc(s.t) + '">⤴</button>' +
-      '</div></div><div class="ch-tags">' + tags + '</div>' +
-      (s.x ? '<p class="ch-desc">' + esc(s.x) + '</p>' : '') + '</article>'
+      '<article class="ch-card">' +
+      '<div class="ch-card-top">' +
+      '<div class="ch-card-main">' +
+      '<h3 class="ch-card-title">' + titleHtml + '</h3>' +
+      '<p class="ch-card-meta"><span class="ch-card-time">' + esc(s.time_lbl) + '</span> · ' +
+      '<button type="button" class="ch-venue-btn" data-filter-venue="' + esc(s.venue) + '">' + esc(s.venue) + '</button>' +
+      (s.area ? ' · ' + esc(s.area) : '') + '</p>' +
+      '</div>' +
+      '<div class="ch-card-actions">' + cta +
+      '<button type="button" class="ch-share" title="Share show" aria-label="Share show" data-url="' + esc(s.url) + '" data-title="' + esc(s.title) + '">⤴</button>' +
+      '</div></div>' +
+      '<div class="ch-tags">' + tags + '</div>' +
+      descHtml +
+      '</article>'
     );
-  }
-  function fmtMi(d) { return d < 0.1 ? '<0.1 mi' : (d < 10 ? d.toFixed(1) : Math.round(d)) + ' mi'; }
+  }}
 
-  function render() {
-    if (!SHOWS) { pending = true; return; }
+  function render() {{
     var q = (searchIn.value || '').trim().toLowerCase();
     var df = dateSel.value, tf = timeSel.value, vf = venueSel.value;
     var freeOnly = freeChk.checked, availOnly = availChk.checked;
-    var activeBoros = new Set(boroChks.filter(function (c) { return c.checked; }).map(function (c) { return c.value; }));
-    var activeStyles = new Set(styleChks.filter(function (c) { return c.checked; }).map(function (c) { return c.value; }));
-    var radius = near ? parseFloat(radiusSel.value) : 0;
+    var activeBoros = new Set(boroChks.filter(function (c) {{ return c.checked; }}).map(function (c) {{ return c.value; }}));
+    var activeStyles = new Set(styleChks.filter(function (c) {{ return c.checked; }}).map(function (c) {{ return c.value; }}));
 
-    var filtered = SHOWS.filter(function (s) {
-      var v = VENUES[s.v] || {};
-      if (s.d < today || ended(s)) return false;
-      if (availOnly && s.so) return false;
-      if (freeOnly && !s.f) return false;
-      if (!activeBoros.has(BORO_ORDER[s.b])) return false;
-      if (!activeStyles.has((STYLES[s.s || 0] || [])[0])) return false;
-      if (vf !== 'all' && v.n !== vf) return false;
-      if (df === 'today' && s.d !== today) return false;
-      if (df === 'tomorrow' && s.d !== tomorrow) return false;
-      if (df === 'weekend' && (s.d < fri || s.d > sun)) return false;
-      if (df === 'week' && s.d > next7) return false;
-      if (tf === 'matinee' && s.h >= 17) return false;
-      if (tf === 'early' && (s.h < 17 || s.h >= 20)) return false;
-      if (tf === 'late' && s.h < 20) return false;
-      if (near && !(distByVenue[s.v] != null && distByVenue[s.v] <= radius)) return false;
-      if (q && (s.t + ' ' + v.n + ' ' + (s.a || v.a || '') + ' ' + (s.x || '')).toLowerCase().indexOf(q) === -1) return false;
+    var filtered = SHOWS.filter(function (s) {{
+      if (s.date < today) return false;
+      if (availOnly && s.soldout) return false;
+      if (freeOnly && !s.free) return false;
+      if (!activeBoros.has(s.borough)) return false;
+      if (!activeStyles.has(s.style)) return false;
+      if (vf !== 'all' && s.venue !== vf) return false;
+      if (df === 'today' && s.date !== today) return false;
+      if (df === 'tomorrow' && s.date !== tomorrow) return false;
+      if (df === 'weekend' && (s.date < fri || s.date > sun)) return false;
+      if (df === 'week' && s.date > next7) return false;
+      if (tf === 'matinee' && s.hour >= 17) return false;
+      if (tf === 'early' && (s.hour < 17 || s.hour >= 20)) return false;
+      if (tf === 'late' && s.hour < 20) return false;
+      if (q && (s.title + ' ' + s.venue + ' ' + s.area + ' ' + s.desc).toLowerCase().indexOf(q) === -1) return false;
       return true;
-    });
+    }});
 
-    if (!shownLimit) shownLimit = firstPage(filtered);
     var slice = filtered.slice(0, shownLimit);
-    var where = near ? ' within ' + radiusSel.options[radiusSel.selectedIndex].text + (near.you ? ' of you' : ' of ' + near.label) : '';
     countEl.textContent = filtered.length
-      ? 'Showing ' + slice.length + ' of ' + filtered.length.toLocaleString() + ' upcoming ' + NOUN + where
-      : '0 matching ' + NOUN + where;
+      ? 'Showing ' + slice.length + ' of ' + filtered.length.toLocaleString() + ' upcoming comedy shows'
+      : '0 matching shows';
 
-    if (!slice.length) {
-      listEl.innerHTML = '<div class="ch-empty">' + (near
-        ? 'Nothing this close with these filters. Try a wider distance.'
-        : 'Nothing matches these filters. Try resetting filters or widening the date.') + '</div>';
-    } else {
+    if (!slice.length) {{
+      listEl.innerHTML = '<div class="ch-empty">No comedy shows match these filters. Try resetting filters or widening the date.</div>';
+    }} else {{
       // Group by Date -> Borough
-      var byDate = {}, dateOrder = [];
-      slice.forEach(function (s) {
-        if (!byDate[s.d]) { byDate[s.d] = {}; dateOrder.push(s.d); }
-        (byDate[s.d][s.b] = byDate[s.d][s.b] || []).push(s);
-      });
+      var byDate = {{}}, dateOrder = [];
+      slice.forEach(function (s) {{
+        if (!byDate[s.date]) {{ byDate[s.date] = {{ hdr: s.date_hdr, boros: {{}} }}; dateOrder.push(s.date); }}
+        if (!byDate[s.date].boros[s.borough]) byDate[s.date].boros[s.borough] = [];
+        byDate[s.date].boros[s.borough].push(s);
+      }});
       var out = [];
-      dateOrder.forEach(function (d) {
-        out.push('<h2 class="ch-day-hdr">' + esc(dayHdr(d)) + '</h2>');
-        BORO_ORDER.forEach(function (b, bi) {
-          var items = byDate[d][bi];
+      dateOrder.forEach(function (d) {{
+        var day = byDate[d];
+        out.push('<h2 class="ch-day-hdr">' + esc(day.hdr) + '</h2>');
+        BORO_ORDER.forEach(function (b) {{
+          var items = day.boros[b];
           if (!items || !items.length) return;
           out.push('<h3 class="ch-boro-hdr">' + esc(BORO_DISPLAY[b] || b) + '</h3>');
           out.push('<div class="ch-cards">' + items.map(cardHtml).join('') + '</div>');
-        });
-      });
+        }});
+      }});
       listEl.innerHTML = out.join('');
-    }
+    }}
     moreWrap.hidden = slice.length >= filtered.length;
     updateMap(filtered);
-  }
+  }}
 
-  function onChange() { shownLimit = 0; render(); }
+  function onChange() {{ shownLimit = PAGE; render(); }}
   searchIn.addEventListener('input', onChange);
   dateSel.addEventListener('change', onChange);
   timeSel.addEventListener('change', onChange);
   venueSel.addEventListener('change', onChange);
   freeChk.addEventListener('change', onChange);
   availChk.addEventListener('change', onChange);
-  boroChks.forEach(function (c) { c.addEventListener('change', onChange); });
-  styleChks.forEach(function (c) { c.addEventListener('change', onChange); });
-  document.getElementById('ch-reset').addEventListener('click', function () {
+  boroChks.forEach(function (c) {{ c.addEventListener('change', onChange); }});
+  styleChks.forEach(function (c) {{ c.addEventListener('change', onChange); }});
+  document.getElementById('ch-reset').addEventListener('click', function () {{
     searchIn.value = ''; dateSel.value = 'all'; timeSel.value = 'all'; venueSel.value = 'all';
     freeChk.checked = false; availChk.checked = true;
-    boroChks.forEach(function (c) { c.checked = true; });
-    styleChks.forEach(function (c) { c.checked = true; });
-    if (near) setNear(null); else onChange();
-  });
-  document.getElementById('ch-more').addEventListener('click', function () { shownLimit += PAGE; render(); });
+    boroChks.forEach(function (c) {{ c.checked = true; }});
+    styleChks.forEach(function (c) {{ c.checked = true; }});
+    shownLimit = PAGE; render();
+  }});
+  document.getElementById('ch-more').addEventListener('click', function () {{ shownLimit += PAGE; render(); }});
 
-  // The first page is already in the HTML; the full list arrives after.
-  function isDefault() {
-    return !searchIn.value && dateSel.value === 'all' && timeSel.value === 'all' && venueSel.value === 'all' &&
-      !freeChk.checked && availChk.checked && boroChks.every(function (c) { return c.checked; }) &&
-      styleChks.every(function (c) { return c.checked; });
-  }
-  function ready(payload) {
-    SHOWS = payload.shows || []; VENUES = payload.venues || []; STYLES = payload.styles || [];
-    BORO_ORDER = payload.boroOrder || []; BORO_DISPLAY = payload.boroDisplay || {};
-    // Re-draw when browsers restored form state on Back, or the built page holds shows that are over by now.
-    if (pending || today !== buildToday || !isDefault() || SHOWS.some(ended)) render();
-    else {
-      var shown = SHOWS.filter(function (s) { return s.d >= today && !s.so; });
-      shownLimit = firstPage(shown);  // so "Load More" continues from the built first page
-      updateMap(shown);
-    }
-  }
-  var inline = document.getElementById('ch-data');
-  if (inline) ready(JSON.parse(inline.textContent));
-  else fetch(listEl.getAttribute('data-src'))
-    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-    .then(ready)
-    .catch(function () { countEl.textContent += ' · reload to filter'; });
-})();
-</script>""".replace("__PAGE__", str(INITIAL_PAGE_SIZE)).replace("__FIRST_MAX__", str(FIRST_PAGE_MAX))
+  render();
+}})();
+</script>"""

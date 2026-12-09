@@ -12,10 +12,13 @@ from datetime import datetime, timedelta
 from html import escape
 
 import cities
+import comedy_hub
 import edm_hub
+import film_hub
 import hub_theme
 import markets_hub
 import seo
+import tech_hub
 from lgbtq import is_lgbtq_event
 from scrapers import category_bucket
 
@@ -65,6 +68,8 @@ SF_HUBS = {
     "edm": {
         "title": "EDM, Techno & DJ Nights in SF Bay Area",
         "matcher": "edm",
+        "style": "edm",
+        "limit": edm_hub.CARD_LIMIT,
         "subtitle": "Techno, house, bass, and underground dance parties at The Midway, Public Works, 1015 Folsom, Audio, Halcyon, Monarch, DNA Lounge, and East Bay clubs.",
         "badge": "EDM & DJ NIGHTS",
         "query": "#cat=Music+%26+nightlife",
@@ -74,6 +79,8 @@ SF_HUBS = {
     "comedy": {
         "title": "Stand-Up Comedy Shows in SF Bay Area",
         "matcher": "comedy",
+        "style": "comedy",
+        "limit": comedy_hub.CARD_LIMIT,
         "subtitle": "Stand-up, improv, and comedy nights at Punch Line SF, Cobb's Comedy Club, Cheaper Than Therapy, The Function, San Jose Improv, and local showcases.",
         "badge": "COMEDY",
         "query": "#cat=Arts+%26+culture",
@@ -101,8 +108,9 @@ SF_HUBS = {
     "film": {
         "title": "SF Bay Area Movie Showtimes & Film Screenings",
         "matcher": "film",
+        "style": "film",
         "use_dated_all": True,
-        "limit": 300,
+        "limit": film_hub.CARD_LIMIT,
         "subtitle": "Indie films, 35mm revivals, Q&As, and showtimes at Roxie Theater, Castro Theatre, Alamo Drafthouse New Mission, Balboa, 4 Star, BAMPFA, Grand Lake, and more.",
         "badge": "MOVIES & FILM",
         "query": "#cat=Arts+%26+culture&q=film",
@@ -112,6 +120,8 @@ SF_HUBS = {
     "markets": {
         "title": "Markets, Fairs & Festivals in SF Bay Area",
         "matcher": "markets",
+        "style": "markets",
+        "limit": markets_hub.CARD_LIMIT,
         "subtitle": "Farmers markets, flea markets, night markets, craft fairs, vintage pop-ups, and street festivals across San Francisco and the Bay Area.",
         "badge": "MARKETS & FESTIVALS",
         "query": "#cat=Markets+%26+Festivals",
@@ -176,9 +186,11 @@ SF_HUBS = {
     "tech": {
         "title": "Tech, AI, Startups & Founder Events in SF Bay Area",
         "matcher": "tech",
+        "style": "tech",
+        "limit": tech_hub.CARD_LIMIT,
         "subtitle": "AI meetups, hackathons, demo days, founder mixers, developer talks, and startup events across San Francisco and Silicon Valley.",
         "badge": "TECH & AI",
-        "query": "#cat=Tech+%26+Startups",
+        "query": "#q=tech",
         "group": "vibe",
         "icon": "💻",
     },
@@ -477,7 +489,7 @@ def sf_hub_events(hub, dated, limit=None):
     is_markets = hub.get("matcher") == "markets"
     out = []
 
-    for e in _sf_upcoming(dated, include_tba=False):
+    for e in _sf_upcoming(dated, include_tba=is_markets):
         if e.get("film_only") and not is_film:
             continue
         if listing_sold_out(e):
@@ -514,6 +526,9 @@ def sf_hub_events(hub, dated, limit=None):
             )
             if not cat_ok:
                 continue
+
+        if is_markets:
+            e = markets_hub._enrich_market_event(e, city_config=cities.SF_CONFIG)
 
         out.append(e)
         if limit and len(out) >= limit:
@@ -606,8 +621,101 @@ _SF_CORE_NAV = (
     ("comedy", "Comedy"),
     ("free", "Free"),
     ("film", "Film"),
+    ("markets", "Markets"),
     ("tech", "Tech"),
 )
+
+
+_SF_STANDARD_FILTER_CSS = """
+  .hub-filter-bar { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:8px; margin:0 auto 14px; max-width:760px; }
+  .hub-search-input { flex:1 1 220px; max-width:340px; padding:7px 14px; border-radius:999px; border:1px solid var(--border);
+    background:var(--card); color:var(--fg); font:inherit; font-size:13.5px; outline:none; transition:border-color 0.15s ease; }
+  .hub-search-input::placeholder { color:var(--muted); }
+  .hub-search-input:focus { border-color:var(--accent); }
+  .hub-free-chip { background:transparent; color:var(--fg); border:1px solid var(--border); border-radius:999px; padding:6px 14px;
+    font:inherit; font-size:13px; font-weight:600; cursor:pointer; transition:all 0.15s ease; }
+  .hub-free-chip:hover { border-color:var(--green); color:var(--green); }
+  .hub-free-chip.active { background:rgba(74,222,128,.16); border-color:var(--green); color:var(--green); }
+  .hub-filter-empty { text-align:center; padding:28px 16px; color:var(--muted); background:var(--card); border:1px solid var(--border);
+    border-radius:12px; margin:16px 0; }
+  .hub-filter-empty button { margin-top:10px; background:var(--accent); color:#0c0e14; border:none; border-radius:999px;
+    padding:7px 16px; font:inherit; font-size:13px; font-weight:700; cursor:pointer; }
+  [data-theme="light"] .hub-filter-empty button { color:#ffffff; }
+"""
+
+_SF_HUB_FILTER_JS = """<script>
+(function () {
+  var chips = document.querySelectorAll('.hub-city-chip');
+  var searchEl = document.getElementById('hub-search');
+  var freeBtn = document.getElementById('hub-free-toggle');
+  var resetBtn = document.getElementById('hub-filter-reset');
+  var emptyEl = document.getElementById('hub-filter-empty');
+  var countEl = document.getElementById('hub-count-text');
+  var cards = document.querySelectorAll('.card[data-city]');
+  var heads = document.querySelectorAll('h2.day');
+  if (!cards.length) return;
+  var baseCountText = countEl ? countEl.textContent : '';
+  var activeCity = 'all';
+  var freeOnly = false;
+
+  function apply() {
+    var q = searchEl ? searchEl.value.trim().toLowerCase() : '';
+    var days = {};
+    var visible = 0;
+    cards.forEach(function (c) {
+      var cityOk = activeCity === 'all' || c.dataset.city === activeCity;
+      var freeOk = !freeOnly || c.dataset.free === '1';
+      var qOk = !q || (c.dataset.search || '').indexOf(q) !== -1;
+      var on = cityOk && freeOk && qOk;
+      c.hidden = !on;
+      if (on) {
+        days[c.dataset.day] = 1;
+        visible += 1;
+      }
+    });
+    heads.forEach(function (h) { h.hidden = !days[h.dataset.day]; });
+    chips.forEach(function (b) { b.classList.toggle('active', b.dataset.city === activeCity); });
+    if (freeBtn) {
+      freeBtn.classList.toggle('active', freeOnly);
+      freeBtn.setAttribute('aria-pressed', freeOnly ? 'true' : 'false');
+    }
+    if (emptyEl) emptyEl.hidden = visible > 0;
+    if (countEl) {
+      var filtered = activeCity !== 'all' || freeOnly || !!q;
+      countEl.textContent = filtered ? ('Showing ' + visible.toLocaleString() + ' matching listings.') : baseCountText;
+    }
+  }
+
+  chips.forEach(function (b) {
+    b.addEventListener('click', function () {
+      activeCity = b.dataset.city;
+      apply();
+      history.replaceState(null, '', activeCity === 'all' ? location.pathname : '#city=' + activeCity);
+    });
+  });
+  if (searchEl) searchEl.addEventListener('input', apply);
+  if (freeBtn) {
+    freeBtn.addEventListener('click', function () {
+      freeOnly = !freeOnly;
+      apply();
+    });
+  }
+  if (resetBtn) {
+    resetBtn.addEventListener('click', function () {
+      activeCity = 'all';
+      freeOnly = false;
+      if (searchEl) searchEl.value = '';
+      apply();
+      history.replaceState(null, '', location.pathname);
+    });
+  }
+  var m = location.hash.match(/city=(\\w+)/);
+  if (m && document.querySelector('.hub-city-chip[data-city="' + m[1] + '"]')) {
+    activeCity = m[1];
+  }
+  apply();
+})();
+</script>"""
 
 
 def _sf_hub_nav(active_slug):
@@ -701,68 +809,146 @@ def render_sf_hub_page(slug, dated, site_url=None, max_events=120):
         ],
     }
 
-    sections = []
-    cur_day = None
-    cards = []
-    for e in shown:
-        t = _sf_time(e.get("_time"))
-        if not t:
-            continue
-        d = t.date()
-        if d != cur_day:
-            if cards:
-                sections.append(f'<div class="grid">{"".join(cards)}</div>')
-                cards = []
-            sections.append(f'<h2 class="day" data-day="{d.isoformat()}">{t.strftime("%A, %B")} {d.day}</h2>')
-            cur_day = d
-        region = cities.sf_infer_city(e.get("venue"), e.get("_source_venue") or "", event=e)
-        where = e.get("venue") or e.get("_source_venue") or ""
-        if region not in ("other", "citywide"):
-            reg_label = cities.SF_CITY_LABELS.get(region, "")
-            if reg_label and reg_label.lower() not in where.lower():
-                where = f"{where} · {reg_label}" if where else reg_label
-        if _is_event_free(e):
-            badge = '<span class="badge free">Free</span>'
-        elif e.get("price"):
-            badge = f'<span class="badge price">{escape(str(e["price"])[:24])}</span>'
-        else:
-            badge = ""
-        when = "All day" if (e.get("_time_unknown") or (t.hour == 0 and t.minute == 0)) else t.strftime("%-I:%M %p")
-        cards.append(
-            f'<article class="card" data-city="{region}" data-day="{d.isoformat()}"><div class="meta">'
-            f'<time datetime="{t.isoformat()}">{when}</time>'
-            f'<span>{badge}</span></div><h3><a href="{escape(e.get("url") or f"/{SF_PATH_PREFIX}/")}" target="_blank" rel="noopener">'
-            f'{escape(e.get("name") or "Event")}</a></h3><div class="venue">{escape(where)}</div></article>'
-        )
-    if cards:
-        sections.append(f'<div class="grid">{"".join(cards)}</div>')
-
-    body = "\n".join(sections) or "<p>No upcoming listings match right now — the full SF Bay Area calendar has everything.</p>"
+    style = hub.get("style")
+    city_of = lambda e: cities.sf_infer_city(e.get("venue"), e.get("_source_venue") or "", event=e)
     more = (
         f"Showing {len(shown):,} of {total_count:,} upcoming listings."
         if total_count > len(shown)
         else f"{total_count:,} upcoming listings."
     )
+    updated_str = datetime.now(cities.PACIFIC).strftime("%b %-d, %-I:%M %p")
 
-    hero = f"""<div class="hero">
+    extra_head, extra_css, body_tag, filters, foot_js = "", "", "<body>", "", ""
+    count_html = f'<div class="count"><span id="hub-count-text">{more}</span> Updated {updated_str} PT.</div>'
+
+    if style == "comedy":
+        hero, filters, body = comedy_hub.render_body(
+            events, city_of, _is_event_free, hub["query"], hub["title"], hub["subtitle"],
+            cities.SF_CITY_LABELS, city_config=cities.SF_CONFIG,
+        )
+        extra_head, extra_css, foot_js = comedy_hub.COMEDY_HEAD, comedy_hub.COMEDY_CSS, comedy_hub.COMEDY_JS
+        extra_css += "\nbody.comedy-hub .hub-more-guides { max-width:1260px; margin-left:auto; margin-right:auto; padding-left:20px; padding-right:20px; }\n"
+        body_tag = '<body class="comedy-hub">'
+        count_html = ""
+    elif style == "edm":
+        hero, filters, body = edm_hub.render_body(
+            events, city_of, _is_event_free, hub["query"], hub["title"], hub["subtitle"],
+            cities.SF_CITY_LABELS, city_config=cities.SF_CONFIG,
+        )
+        extra_head, extra_css, foot_js = edm_hub._EDM_FONTS, edm_hub._EDM_CSS, edm_hub._EDM_FILTER_JS
+        body_tag = '<body class="edm-hub">'
+    elif style == "film":
+        hero, filters, body = film_hub.render_body(
+            events, city_of, hub["query"], hub["title"], hub["subtitle"],
+            cities.SF_CITY_LABELS, city_config=cities.SF_CONFIG,
+        )
+        extra_head, extra_css, foot_js = film_hub.FILM_FONTS, film_hub.FILM_CSS, film_hub.FILM_JS
+        body_tag = '<body class="film-hub">'
+    elif style == "markets":
+        hero, filters, body = markets_hub.render_body(
+            events, city_of, _is_event_free, hub["query"], hub["title"], hub["subtitle"],
+            cities.SF_CITY_LABELS, city_config=cities.SF_CONFIG,
+        )
+        extra_css, foot_js = markets_hub._MARKETS_CSS, markets_hub._HUB_MARKET_JS
+        body_tag = '<body class="markets-hub">'
+    elif style == "tech":
+        hero, filters, body = tech_hub.render_body(
+            events, city_of, _is_event_free, hub["query"], hub["title"], hub["subtitle"],
+            cities.SF_CITY_LABELS, city_config=cities.SF_CONFIG,
+        )
+        extra_head, extra_css, foot_js = tech_hub.TECH_HEAD, tech_hub.TECH_CSS, tech_hub.TECH_JS
+        extra_css += "\nbody.tech-hub .hub-more-guides { max-width:1240px; margin-left:auto; margin-right:auto; padding-left:20px; padding-right:20px; }\n"
+        body_tag = '<body class="tech-hub">'
+        count_html = ""
+    else:
+        sections = []
+        cur_day = None
+        cards = []
+        has_free = False
+        for e in shown:
+            t = _sf_time(e.get("_time"))
+            if not t:
+                continue
+            d = t.date()
+            if d != cur_day:
+                if cards:
+                    sections.append(f'<div class="grid">{"".join(cards)}</div>')
+                    cards = []
+                sections.append(f'<h2 class="day" data-day="{d.isoformat()}">{t.strftime("%A, %B")} {d.day}</h2>')
+                cur_day = d
+            region = city_of(e)
+            where = e.get("venue") or e.get("_source_venue") or ""
+            if region not in ("other", "citywide"):
+                reg_label = cities.SF_CITY_LABELS.get(region, "")
+                if reg_label and reg_label.lower() not in where.lower():
+                    where = f"{where} · {reg_label}" if where else reg_label
+            is_free = _is_event_free(e)
+            if is_free:
+                has_free = True
+                badge = '<span class="badge free">Free</span>'
+            elif e.get("price"):
+                badge = f'<span class="badge price">{escape(str(e["price"]))[:24]}</span>'
+            else:
+                badge = ""
+            when = "All day" if (e.get("_time_unknown") or (t.hour == 0 and t.minute == 0)) else t.strftime("%-I:%M %p")
+            ev_name = e.get("name") or "Event"
+            search_blob = f"{ev_name} {where}".lower()
+            also_html = f'<div class="also">{escape(e["_also"])}</div>' if e.get("_also") else ""
+            cards.append(
+                f'<article class="card" data-city="{region}" data-day="{d.isoformat()}" '
+                f'data-free="{"1" if is_free else "0"}" data-search="{escape(search_blob)}"><div class="meta">'
+                f'<time datetime="{t.isoformat()}">{when}</time>'
+                f'<span>{badge}</span></div><h3><a href="{escape(e.get("url") or f"/{SF_PATH_PREFIX}/")}" target="_blank" rel="noopener">'
+                f'{escape(ev_name)}</a></h3><div class="venue">{escape(where)}</div>{also_html}</article>'
+            )
+        if cards:
+            sections.append(f'<div class="grid">{"".join(cards)}</div>')
+
+        empty_filter_box = (
+            '<div id="hub-filter-empty" class="hub-filter-empty" hidden>'
+            'No events match your current filters.'
+            '<div><button type="button" id="hub-filter-reset">Reset filters</button></div>'
+            '</div>'
+        )
+        body = (
+            "\n".join(sections) + "\n" + empty_filter_box
+            if sections
+            else "<p>No upcoming listings match right now — the full SF Bay Area calendar has everything.</p>"
+        )
+
+        hero = f"""<div class="hero">
     <h1>{escape(hub['title'])}</h1>
     <p>{escape(hub['subtitle'])}</p>
     <a class="cta" href="/{SF_PATH_PREFIX}/{hub['query']}">Open the interactive SF calendar &amp; map →</a>
   </div>"""
 
-    filters, foot_js = "", ""
-    present = set(re.findall(r'data-city="(\w+)"', "".join(sections)))
-    if not hub.get("region") and len(present) > 1:
-        chips = "".join(
-            f'<button type="button" class="hub-city-chip" data-city="{k}">{lbl}</button>'
-            for k, lbl in (("all", "All"),) + _SF_REGIONS
-            if k == "all" or k in present
-        )
-        filters = f'<div class="hub-city-chips" role="group" aria-label="Filter by Bay Area region">{chips}</div>'
-        foot_js = seo._HUB_CITY_JS
+        filter_parts = []
+        if sections:
+            free_btn = (
+                '<button type="button" class="hub-free-chip" id="hub-free-toggle" aria-pressed="false">Free only</button>'
+                if (has_free and not hub.get("free"))
+                else ""
+            )
+            filter_parts.append(
+                '<div class="hub-filter-bar" role="search" aria-label="Filter events">'
+                '<input type="search" id="hub-search" class="hub-search-input" placeholder="Search events or venues..." aria-label="Search events or venues">'
+                f'{free_btn}'
+                '</div>'
+            )
+        present = set(re.findall(r'data-city="(\w+)"', "".join(sections)))
+        if not hub.get("region") and len(present) > 1:
+            chips = "".join(
+                f'<button type="button" class="hub-city-chip" data-city="{k}">{lbl}</button>'
+                for k, lbl in (("all", "All"),) + _SF_REGIONS
+                if k == "all" or k in present
+            )
+            filter_parts.append(f'<div class="hub-city-chips" role="group" aria-label="Filter by Bay Area region">{chips}</div>')
+        filters = "\n  ".join(filter_parts)
+        extra_css = _SF_STANDARD_FILTER_CSS
+        foot_js = _SF_HUB_FILTER_JS if sections else ""
 
     more_guides_html = _sf_more_guides_html(slug)
-    updated_str = datetime.now(cities.PACIFIC).strftime("%b %-d, %-I:%M %p")
+    theme_style_css = hub_theme.STYLE_CSS.get(style, "") if style else ""
 
     return f"""<!doctype html>
 <html lang="en">
@@ -771,13 +957,14 @@ def render_sf_hub_page(slug, dated, site_url=None, max_events=120):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 {meta}
 {hub_theme.THEME_HEAD_JS}
+{extra_head}
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
 <script type="application/ld+json">{json.dumps(crumbs, ensure_ascii=False)}</script>
-<style>{seo._HUB_CSS}{hub_theme.BASE_CSS}</style>
+<style>{seo._HUB_CSS}{hub_theme.BASE_CSS}{extra_css}{theme_style_css}</style>
 </head>
-<body>
+{body_tag}
 <header>
-  <a href="/{SF_PATH_PREFIX}/" class="logo"><span>SF</span> Bay Area Events</a>
+  <a href="/{SF_PATH_PREFIX}/" class="logo"><span>SF</span> Bay Area Fun Events</a>
   <nav class="hub-nav">
     {_sf_hub_nav(slug)}
   </nav>
@@ -786,7 +973,7 @@ def render_sf_hub_page(slug, dated, site_url=None, max_events=120):
 <main>
   {hero}
   {filters}
-  <div class="count">{more} Updated {updated_str} PT.</div>
+  {count_html}
   {body}
   {more_guides_html}
 </main>
