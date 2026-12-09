@@ -500,6 +500,7 @@ def sf_hub_events(hub, dated, limit=None):
     is_film = hub.get("matcher") == "film"
     is_markets = hub.get("matcher") == "markets"
     out = []
+    seen_pick_days = {}
 
     for e in _sf_upcoming(dated, include_tba=False):
         if e.get("film_only") and not is_film:
@@ -514,10 +515,20 @@ def sf_hub_events(hub, dated, limit=None):
             continue
 
         if picks is not None:   # the editor's picks (sf_highlights.json), whatever their category
-            if _get_event_highlight(dict(e, _time=t), picks):
-                out.append(e)
-                if limit and len(out) >= limit:
-                    break
+            hl = _get_event_highlight(dict(e, _time=t), picks)
+            if hl:
+                # One card per pick per day: prevents overlapping listings from different sources
+                # (e.g. "Rango" vs "RANGO 15th Anniversary in 35MM" at the same venue/day).
+                pk = (hl.get("id") or id(hl), d)
+                if pk in seen_pick_days:
+                    prev_idx = seen_pick_days[pk]
+                    if len(e.get("name") or "") > len(out[prev_idx].get("name") or ""):
+                        out[prev_idx] = e
+                else:
+                    seen_pick_days[pk] = len(out)
+                    out.append(e)
+                    if limit and len(out) >= limit:
+                        break
             continue
 
         cat = (e.get("category") or "other").lower()
