@@ -8299,5 +8299,53 @@
     "start_date": "2026-12-09",
     "expires": "2026-12-09",
     "note": "Grown-ups read their actual teenage diaries, letters and poems out loud on stage."
+  },
+  {
+    "id": "dec12-gta-vi-jason-duval-looka",
+    "match": {
+      "name_contains": "gta vi",
+      "venue_contains": "times square"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-12",
+    "expires": "2026-12-12",
+    "note": "Contestants compete in the city's latest lookalike contest by channeling Grand Theft Auto VI's Jason Duval."
+  },
+  {
+    "id": "dec12-stephan-crump-s-passerin",
+    "match": {
+      "name_contains": "stephan crump’s passerine *album release show* w/c",
+      "venue_contains": "bar bayeux"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-12",
+    "expires": "2026-12-12",
+    "note": "Bassist Stephan Crump celebrates his new album Passerine with an all-star band at a free show."
+  },
+  {
+    "id": "dec13-unsilent-night-35th-annu",
+    "match": {
+      "name_contains": "unsilent night (35th annual)",
+      "venue_contains": "washington square park"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-13",
+    "expires": "2026-12-13",
+    "note": "The free 35th annual edition of this beloved holiday tradition gathers in Washington Square Park on Sunday evening."
+  },
+  {
+    "id": "dec13-hahahahaha-comedy-magazi",
+    "match": {
+      "name_contains": "hahahahaha comedy magazine launch",
+      "venue_contains": "starr bar"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-13",
+    "expires": "2026-12-13",
+    "note": "Celebrate the launch of the new comedy magazine HAHAHAHAHA at Bushwick's Starr Bar."
   }
 ]
