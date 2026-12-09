@@ -3342,10 +3342,14 @@ def get_seasonal_theme(dt):
     return (h["key"], h["emoji"], h["label"]) if h else (None, None, None)
 
 
-def _load_highlights():
-    """Editor's picks from highlights.json (written by scripts/curate_highlights.py or by hand).
+def _load_highlights(filename=None):
+    """Editor's picks from highlights.json (written by scripts/curate_highlights.py or by hand), or from
+    the active city's own file (SF: sf_highlights.json) when a city page is rendering.
     Each entry: {"match": {"name_contains", "venue_contains"}, "badge", "note", "start_date", "expires"}."""
-    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "highlights.json")
+    if filename is None:
+        cfg = _active_city()
+        filename = cfg.highlights_file if cfg is not None else "highlights.json"
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), filename)
     try:
         with open(path, "r", encoding="utf-8") as f:
             data = json.load(f)

@@ -1031,7 +1031,7 @@ def render_body(events, city_of, is_free_fn, query, title, subtitle, city_labels
     styles = prof["styles"]
     style_keys = {k for k, _l, _e in styles}
 
-    highlights = _load_highlights()
+    highlights = _load_highlights(area.highlights_file)
     today = datetime.now(area.tz).date()
     rows = []
     venue_groups = {}
