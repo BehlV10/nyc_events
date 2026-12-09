@@ -369,7 +369,9 @@ def export_sf_html(dest="sanfrancisco/index.html", source_json="sf_events.json")
 
     if ctx.get("dated") is not None:
         try:
+            import comedy_hub
             import sf_hubs
+            comedy_hub.FETCH_FEATURED_IMAGES = True   # featured cards without a picture look up their ticket page
             written = sf_hubs.write_sf_hub_pages(
                 out_dir,
                 ctx["dated"],

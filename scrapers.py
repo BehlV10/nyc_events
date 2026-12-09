@@ -7150,6 +7150,9 @@ def _luma_entry_to_event(entry, now, default_category="community"):
         ev_dict["address"] = address
     if neighborhood:
         ev_dict["neighborhood"] = neighborhood
+    cover = ev.get("cover_url") or ev.get("social_image_url")
+    if isinstance(cover, str) and cover.startswith("http"):
+        ev_dict["image"] = cover
 
     return ev_dict
 

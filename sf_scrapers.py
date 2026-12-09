@@ -121,6 +121,20 @@ def _near_bay_area(ev):
     return not cities.sf_outside_area(text=blob)
 
 
+def _tm_best_image(imgs):
+    """A Ticketmaster event's picture: a wide one at least 500px across, else the first (NYC scraper's rule)."""
+    imgs = [im for im in (imgs or []) if isinstance(im, dict) and str(im.get("url") or "").startswith("http")]
+    wide = next((im["url"] for im in imgs if im.get("ratio") in ("16_9", "4_3", "3_2") and (im.get("width") or 0) >= 500), None)
+    return wide or (imgs[0]["url"] if imgs else None)
+
+
+def _ra_flyer(imgs):
+    """Resident Advisor's front flyer, else any image it lists."""
+    imgs = [im for im in (imgs or []) if isinstance(im, dict) and str(im.get("filename") or "").startswith("http")]
+    front = next((im["filename"] for im in imgs if (im.get("type") or "").upper() == "FLYERFRONT"), None)
+    return front or (imgs[0]["filename"] if imgs else None)
+
+
 def scrape_ticketmaster_sf(_url, _ua):
     """Ticketmaster Discovery API for wider SF Bay Area (45 mi radius around SF)."""
     api_key = os.environ.get("TICKETMASTER_API_KEY") or "oo1qd0wzLe7WJpm61ALQuUCTMXGK7U5z"
@@ -237,6 +251,7 @@ def scrape_ticketmaster_sf(_url, _ua):
                     "price": price,
                     "category": guess_category(name, cat, venue=venue),
                     "genre": map_native_genre(gen) or map_native_genre(sub),
+                    "image": _tm_best_image(ev.get("images")),
                 })
         except Exception as exc:
             failures += 1
@@ -362,6 +377,10 @@ def scrape_resident_advisor_sf(_url, ua):
             startTime
             cost
             contentUrl
+            images {
+              filename
+              type
+            }
             venue {
               id
               name
@@ -437,6 +456,7 @@ def scrape_resident_advisor_sf(_url, ua):
                 events.append({
                     "name": title,
                     "date": dt_utc.isoformat(),
+                    "image": _ra_flyer(ev.get("images")),
                     "url": ev_url,
                     "venue": vname,
                     "address": vaddr or None,
@@ -782,7 +802,10 @@ def scrape_alamo_sf(url, ua):
             is_special = bool(et or p.get("event") or ("alamo-exclusive" in attrs) or ("first-run" not in attrs))
             if is_special and et_title and et_title.lower() not in title.lower() and et_title.lower() != "special event":
                 title = f"{title} ({et_title})"
-            p_map[slug] = (title, is_special)
+            show = p.get("show") if isinstance(p.get("show"), dict) else {}
+            image = ((show.get("landscapeHeroImage") or {}).get("uri")
+                     or (show.get("portraitHeroImage") or {}).get("uri") or "")
+            p_map[slug] = (title, is_special, image if image.startswith("http") else "")
         c_map = {}
         for m in (data.get("market") or []):
             for c in m.get("cinemas", []):
@@ -797,7 +820,7 @@ def scrape_alamo_sf(url, ua):
             show_time = s.get("showTimeClt")
             if not p_slug or not c_id or not show_time or p_slug not in p_map:
                 continue
-            title, is_special = p_map[p_slug]
+            title, is_special, image = p_map[p_slug]
             c_info = c_map.get(c_id) or ("Alamo Drafthouse New Mission", "2550 Mission St, San Francisco, CA 94110")
             try:
                 local = datetime.fromisoformat(show_time).replace(tzinfo=PACIFIC)
@@ -805,7 +828,7 @@ def scrape_alamo_sf(url, ua):
                 continue
             if not is_special:
                 regular_rows.setdefault(c_info, []).append({
-                    "title": title, "dt": local, "regular": True,
+                    "title": title, "dt": local, "regular": True, "image": image,
                     "url": f"https://drafthouse.com/sf/show/{p_slug}?cinemaId={c_id}",
                 })
                 continue
@@ -823,6 +846,7 @@ def scrape_alamo_sf(url, ua):
                     "address": c_info[1],
                     "price": None,
                     "category": "film",
+                    **({"image": image} if image else {}),
                 })
         for (c_name, c_addr), rows in regular_rows.items():
             events.extend(_cinema_listings(rows, c_name, c_addr))

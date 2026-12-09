@@ -704,6 +704,12 @@ def _render_styled(hub, events, max_events, files_out):
                                                    hub["subtitle"], labels, area=hub_area.SF)
         return hero, filters, body, tech_hub.TECH_HEAD, tech_hub.TECH_CSS, tech_hub.TECH_JS, '<body class="tech-hub">'
     if style == "film":
+        if comedy_hub.FETCH_FEATURED_IMAGES:   # real builds only (tests and previews never fetch)
+            import film_posters
+            try:
+                film_posters.refresh(events)   # Wikipedia posters for new picture-less titles (cached)
+            except Exception as err:  # noqa: BLE001 - the page works without posters
+                print(f"  SF film posters skipped: {err}")
         hero, filters, body = film_hub.render_body(events[:max_events], _sf_region, hub["query"],
                                                    "Movies & Film in the SF Bay Area", "", labels, area=hub_area.SF)
         return hero, filters, body, film_hub.FILM_FONTS, film_hub.FILM_CSS, film_hub.FILM_JS, '<body class="film-hub">'
