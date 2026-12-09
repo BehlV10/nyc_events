@@ -312,3 +312,16 @@ class SFHighlightsTest(unittest.TestCase):
         import sf_hubs
         self.assertIn('href="/sanfrancisco/highlights/"', sf_hubs.build_sf_featured_guides_html())
         self.assertEqual(sf_hubs.SF_HUBS["highlights"]["style"], "highlights")
+
+
+class SFSidebarOrderTest(unittest.TestCase):
+    def test_sf_featured_guides_head_the_sidebar(self):
+        import re
+        import template
+        from cities import SF_CONFIG
+        html = template.render_page({}, city_config=SF_CONFIG)
+        aside = html[html.index('<aside class="useful">'):]
+        aside = aside[:aside.index("</aside>")]
+        heads = re.findall(r"<h3[^>]*>(.*?)</h3>", aside)
+        self.assertEqual(heads[0], "Featured Guides")
+        self.assertEqual(aside.count("Featured Guides"), 1)
