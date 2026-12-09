@@ -60,7 +60,7 @@ const SF_PLACES = {
   "excelsior": P(37.7244, -122.4272, "the Excelsior"),
   "bayview": P(37.7286, -122.3887, "Bayview"),
   // San Francisco landmarks
-  "golden gate park": P(37.7694, -122.4862, "Golden Gate Park"),
+  "golden gate park": P(37.7705, -122.4680, "Golden Gate Park (Music Concourse)"),
   "dolores park": P(37.7596, -122.4269, "Dolores Park"),
   "alamo square": P(37.7764, -122.4346, "Alamo Square"),
   "twin peaks": P(37.7544, -122.4477, "Twin Peaks"),

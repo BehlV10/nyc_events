@@ -316,7 +316,7 @@ test("sf: events_near uses the fixed centre, not the listings' average", async (
   assert.deepEqual(r.structuredContent.center, { lat: 37.7599, lng: -122.4148, label: "the Mission" });
   assert.deepEqual(r.structuredContent.events.map((x) => x.id), ["s1"]);
   const gg = await sfCall(e, "events_near", { city: "sf", near: "Golden Gate Park", radius_miles: 1, when: tmrw });
-  assert.equal(gg.structuredContent.center.label, "Golden Gate Park");
+  assert.equal(gg.structuredContent.center.label, "Golden Gate Park (Music Concourse)");
   const rich = await sfCall(e, "events_near", { city: "sf", near: "Richmond", when: tmrw });
   assert.equal(rich.isError, true);
   assert.match(rich.content[0].text, /inner richmond/);
