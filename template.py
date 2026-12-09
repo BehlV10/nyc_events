@@ -4207,23 +4207,13 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     gap: 18px;
     align-items: start;
   }}
+  /* Both side bars run down the page with it (no sticky box, no inner scrollbar), as on Boston. */
   aside.filters {{
-    position: sticky;
-    top: 12px;
-    max-height: calc(100vh - 24px);
-    overflow-y: auto;
     display: flex;
     flex-direction: column;
     gap: 12px;
-    padding-right: 4px;
   }}
-  aside.filters::-webkit-scrollbar, aside.useful::-webkit-scrollbar {{ width: 6px; }}
-  aside.filters::-webkit-scrollbar-thumb, aside.useful::-webkit-scrollbar-thumb {{ background: var(--border); border-radius: 3px; }}
   aside.useful {{
-    position: sticky;
-    top: 12px;
-    max-height: calc(100vh - 24px);
-    overflow-y: auto;
     display: flex;
     flex-direction: column;
     gap: 12px;
