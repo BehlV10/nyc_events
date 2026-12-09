@@ -4642,7 +4642,8 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
   .week-nav button:hover {{ border-color: var(--accent); color: var(--accent); }}
   .week-nav button[aria-pressed="true"], .week-nav button.active {{ background: var(--accent); color: #0c0e14; border-color: var(--accent); font-weight: 600; }}
   #week-label, #week-label-b {{ font-size: 13px; font-weight: 600; color: var(--fg); flex: 1; text-align: center; min-width: 160px; }}
-  .week-nav.bottom #week-label-b {{ flex: 0; padding: 0 12px; }}
+  /* Size to the date text (flex: 0 squeezed it to one word per line); wrap only when the row is too narrow. */
+  .week-nav.bottom #week-label-b {{ flex: 0 1 auto; min-width: 0; padding: 0 12px; }}
   .mini-cal {{ background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 10px 12px; }}
   .mini-cal-head {{ display:flex; align-items:center; gap:8px; margin-bottom: 6px; }}
   .mini-cal-head button {{ background: transparent; color: var(--fg); border: 1px solid var(--border); border-radius: 6px; padding: 2px 10px; font-size: 14px; cursor: pointer; font-family: inherit; line-height: 1; }}
