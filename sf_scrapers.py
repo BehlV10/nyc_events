@@ -1582,48 +1582,158 @@ def scrape_sqsp_eventlist_sf(url, ua, venue=None, address=None, lat=None, lng=No
     return events
 
 
-def scrape_sj_improv(url, ua):
-    """San Jose Improv direct calendar (improv.com/sanjose/calendar/)."""
-    resp = _SESSION.get(url or "https://improv.com/sanjose/calendar/", headers={"User-Agent": ua or UA_CHROME}, timeout=15)
-    resp.raise_for_status()
-    soup = BeautifulSoup(resp.text, "html.parser")
-    now = datetime.now(timezone.utc)
-    events, seen = [], set()
-    for a in soup.select('a[href*="/sanjose/comic/"], a[href*="/sanjose/event/"]'):
-        row = a.find_parent("li") or a.find_parent("tr") or a.find_parent("div", class_=re.compile(r"item|row|event|show|cal", re.I)) or a.parent
-        text = row.get_text(" ", strip=True)
-        m_mon = re.search(r"\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+(\d{1,2})\b", text, re.I)
-        if not m_mon:
+_SJ_IMPROV_BASE = "https://improv.com"
+_SJ_IMPROV_VENUE = {
+    "venue": "San Jose Improv",
+    "address": "62 S 2nd St, San Jose, CA 95113",
+    "lat": 37.3350,
+    "lng": -121.8888,
+    "category": "comedy",
+}
+_SJ_CLOCK_RE = re.compile(r"\b(\d{1,2}):(\d{2})\s*([ap])\.?m\b", re.I)
+
+
+def _sj_improv_card_dates(card, today):
+    """Dates covered by one improv.com calendar card.
+
+    The `.maindate` block holds one <dl> per endpoint: <dt>Dec</dt><dd>11-12 <i>Fri-Sat</i></dd>
+    for a same-month run, or two <dl>s (Apr 30 ... May 1) when a run crosses months.
+    """
+    ends = []
+    for dl in card.select(".dates .maindate dl"):
+        dt_el, dd_el = dl.find("dt"), dl.find("dd")
+        if not dt_el or not dd_el:
             continue
-        mo = datetime.strptime(m_mon.group(1)[:3].title(), "%b").month
-        dy = int(m_mon.group(2))
-        yr = _infer_year(mo, dy)
-        h, mi, _ = _parse_pacific_time(text, default_hour=20, default_min=0)
         try:
-            dt = datetime(yr, mo, dy, h, mi, tzinfo=PACIFIC).astimezone(timezone.utc)
+            mo = datetime.strptime(dt_el.get_text(strip=True)[:3].title(), "%b").month
         except ValueError:
             continue
+        for i in dd_el.find_all("i"):
+            i.extract()
+        days = [int(d) for d in re.findall(r"\d{1,2}", dd_el.get_text(" ", strip=True))]
+        ends.extend((mo, d) for d in days)
+    if not ends:
+        return []
+    (m0, d0), (m1, d1) = ends[0], ends[-1]
+    try:
+        start = datetime(_infer_year(m0, d0, today), m0, d0).date()
+        end = datetime(start.year + (1 if m1 < m0 else 0), m1, d1).date()
+    except ValueError:
+        return []
+    if end < start or (end - start).days > 14:
+        return [start]
+    return [start + timedelta(days=i) for i in range((end - start).days + 1)]
+
+
+def parse_sj_improv_calendar(html_text, today=None):
+    """Parse improv.com/sanjose/calendar/ into one record per calendar card.
+
+    Each card is an `<a class="item">` with the date block, an <h3> title, the
+    showtimes ("7:30pm", "3:00pm 7:00pm", or "4 shows" for multi-night runs) and
+    a status badge (buynow / soldout-almost / soldout = "Wait List").
+    """
+    today = today or datetime.now(PACIFIC).date()
+    soup = BeautifulSoup(html_text, "html.parser")
+    cards = []
+    for a in soup.select("a.item[href]"):
+        href = a.get("href", "")
+        if "/sanjose/" not in href:
+            continue
+        h3 = a.find("h3")
+        title = re.sub(r"\s+", " ", h3.get_text(" ", strip=True)).strip() if h3 else ""
+        if not title:
+            continue
+        dates = _sj_improv_card_dates(a, today)
+        if not dates:
+            continue
+        times_el = a.select_one(".times")
+        times = []
+        for h, mi, ap in _SJ_CLOCK_RE.findall(times_el.get_text(" ", strip=True) if times_el else ""):
+            h, mi = int(h) % 12 + (12 if ap.lower() == "p" else 0), int(mi)
+            times.append((h, mi))
+        status = a.select_one(".status")
+        status_cls = set(status.get("class") or []) if status else set()
+        cards.append({
+            "title": title,
+            "url": urljoin(_SJ_IMPROV_BASE, href),
+            "dates": dates,
+            "times": sorted(set(times)),
+            "sold_out": "soldout" in status_cls,
+        })
+    return cards
+
+
+def parse_sj_improv_showtimes(html_text):
+    """Showtimes from an improv.com event/comic page's JSON-LD Event blocks.
+
+    Returns {date: [(datetime_pacific, sold_out), ...]}.
+    """
+    soup = BeautifulSoup(html_text, "html.parser")
+    out = {}
+    for sc in soup.find_all("script", type="application/ld+json"):
+        try:
+            data = json.loads(sc.string or "")
+        except (ValueError, TypeError):
+            continue
+        for obj in data if isinstance(data, list) else [data]:
+            if not isinstance(obj, dict) or obj.get("@type") != "Event" or not obj.get("startDate"):
+                continue
+            try:
+                start = datetime.fromisoformat(obj["startDate"])
+            except ValueError:
+                continue
+            start = start.replace(tzinfo=PACIFIC) if start.tzinfo is None else start.astimezone(PACIFIC)
+            offers = obj.get("offers")
+            offers = offers if isinstance(offers, list) else [offers] if isinstance(offers, dict) else []
+            avail = " ".join(str(o.get("availability", "")) for o in offers if isinstance(o, dict))
+            out.setdefault(start.date(), []).append((start, bool(offers) and "InStock" not in avail and "SoldOut" in avail))
+    return out
+
+
+def scrape_sj_improv(url, ua, today=None):
+    """San Jose Improv direct calendar (improv.com/sanjose/calendar/).
+
+    One event per show date, titled with just the show/comic name. Cards with
+    clock times use them; multi-night runs ("4 shows") take each night's times
+    from the show page's JSON-LD and are dropped when that isn't available.
+    """
+    headers = {"User-Agent": ua or UA_CHROME}
+    resp = _SESSION.get(url or "https://improv.com/sanjose/calendar/", headers=headers, timeout=15)
+    resp.raise_for_status()
+    today = today or datetime.now(PACIFIC).date()
+    now = datetime.now(timezone.utc)
+    events, seen, detail_cache = [], set(), {}
+
+    def emit(title, ev_url, start_pt, sold_out):
+        dt = start_pt.astimezone(timezone.utc)
         if dt < now - timedelta(hours=6):
-            continue
-        title = a.get_text(" ", strip=True)
-        if not title or title.lower() in ("buy now", "buy tickets", "wait list", "more info", "details"):
-            continue
-        ev_url = urljoin("https://improv.com", a["href"])
+            return
         key = (title.lower(), dt.isoformat()[:16])
         if key in seen:
-            continue
+            return
         seen.add(key)
-        events.append({
-            "name": title[:120],
-            "date": dt.isoformat(),
-            "url": ev_url,
-            "venue": "San Jose Improv",
-            "address": "62 S 2nd St, San Jose, CA 95113",
-            "lat": 37.3350,
-            "lng": -121.8888,
-            "price": "Sold Out" if "wait list" in text.lower() or "sold out" in text.lower() else _extract_price(text),
-            "category": "comedy",
-        })
+        events.append(dict(_SJ_IMPROV_VENUE, name=title[:120], date=dt.isoformat(), url=ev_url,
+                           price="Sold Out" if sold_out else None))
+
+    for card in parse_sj_improv_calendar(resp.text, today=today):
+        if card["times"] and len(card["dates"]) == 1:
+            d = card["dates"][0]
+            h, mi = card["times"][0]
+            emit(card["title"], card["url"], datetime(d.year, d.month, d.day, h, mi, tzinfo=PACIFIC), card["sold_out"])
+            continue
+        if card["url"] not in detail_cache:
+            try:
+                r = _SESSION.get(card["url"], headers=headers, timeout=15)
+                detail_cache[card["url"]] = parse_sj_improv_showtimes(r.text) if r.status_code == 200 else {}
+            except Exception:
+                detail_cache[card["url"]] = {}
+        shows = detail_cache[card["url"]]
+        for d in card["dates"]:
+            nightly = sorted(shows.get(d, []))
+            if not nightly:
+                continue
+            emit(card["title"], card["url"], nightly[0][0],
+                 card["sold_out"] or all(so for _, so in nightly))
     return events
 
 
