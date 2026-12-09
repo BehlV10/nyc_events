@@ -19,6 +19,7 @@ usage:
   python3 scripts/discover_eventbrite.py               # crawl + verify + write
   python3 scripts/discover_eventbrite.py --dry-run     # crawl + verify, print only
   python3 scripts/discover_eventbrite.py --rows rows.jsonl   # reuse rows from an earlier crawl
+  python3 scripts/discover_eventbrite.py --city sf      # Bay Area organizers -> sf_eventbrite_organizers.json
   python3 scripts/discover_eventbrite.py --audit events.json  # flag listed sources that look like vendors (offline)
 """
 import argparse
@@ -63,6 +64,49 @@ CAT_RULES = [
 ]
 
 
+CITY = "nyc"
+ORGANIZERS_FILE = None          # None: scrapers.EVENTBRITE_ORGANIZERS_FILE
+SF_PLACES = ["ca--san-francisco", "ca--oakland", "ca--berkeley", "ca--san-jose", "ca--palo-alto",
+             "ca--mountain-view", "ca--san-mateo", "ca--walnut-creek", "ca--san-rafael", "ca--santa-clara"]
+_SF_BBOX = (36.90, -123.10, 38.60, -121.55)
+
+
+def configure_city(city):
+    """Crawl and verify for another city (NYC is the default)."""
+    global CITY, PLACES, ORGANIZERS_FILE
+    CITY = city
+    if city == "sf":
+        PLACES = list(SF_PLACES)
+        ORGANIZERS_FILE = os.path.join(ROOT, "sf_eventbrite_organizers.json")
+
+
+def organizers_file():
+    return ORGANIZERS_FILE or scrapers.EVENTBRITE_ORGANIZERS_FILE
+
+
+def _in_sf(lat, lng):
+    try:
+        lat, lng = float(lat), float(lng)
+    except (TypeError, ValueError):
+        return False
+    s, w, n, e = _SF_BBOX
+    return s <= lat <= n and w <= lng <= e
+
+
+def _venue_in_city(vobj):
+    if CITY != "sf":
+        return scrapers._eb_venue_in_nyc(vobj)
+    addr = (vobj or {}).get("address") or {}
+    return _in_sf(vobj.get("latitude") or addr.get("latitude"), vobj.get("longitude") or addr.get("longitude"))
+
+
+def _city_sources():
+    if CITY == "sf":
+        import sf_scrapers
+        return sf_scrapers.SF_VENUES
+    return scrapers.VENUES
+
+
 def category_for(tags):
     text = " ".join(tags).lower()
     best = None
@@ -74,11 +118,14 @@ def category_for(tags):
 
 
 def in_nyc(lat, lng):
+    """In the city being crawled (the name is historical)."""
+    if CITY == "sf":
+        return _in_sf(lat, lng)
     return nyc_geo.in_nyc(lat, lng)
 
 
 def search_urls():
-    urls = list(scrapers.EVENTBRITE_DISCOVERY_SEARCHES)
+    urls = list(scrapers.EVENTBRITE_DISCOVERY_SEARCHES) if CITY == "nyc" else []
     for place in PLACES:
         for cat in CATEGORY_PAGES:
             urls.append(f"https://www.eventbrite.com/d/{place}/{cat}/")
@@ -165,10 +212,14 @@ def tally(rows):
 
 def known_ids(data):
     ids = {str(s["id"]) for key in ("sources", "excluded", "pending") for s in data.get(key, [])}
-    for v in scrapers.VENUES:
-        m = scrapers._EB_API_RE.search(v.get("url") or "") if "/api/v3/" in (v.get("url") or "") else None
+    for v in _city_sources():
+        url = v.get("url") or ""
+        m = scrapers._EB_API_RE.search(url) if "/api/v3/" in url else None
         if m:
             ids.add(m.group(2))
+        m = re.search(r"eventbrite\.com/o/(?:[a-z0-9-]+-)?(\d{6,})", url)
+        if m:
+            ids.add(m.group(1))
     return ids
 
 
@@ -185,7 +236,7 @@ def verify(kind, obj_id):
         return 0, "", []
     events = r.json().get("events") or []
     keep = [e for e in events if not e.get("online_event")
-            and (not isinstance(e.get("venue"), dict) or scrapers._eb_venue_in_nyc(e["venue"]))]
+            and (not isinstance(e.get("venue"), dict) or _venue_in_city(e["venue"]))]
     sample = (keep or events or [{}])[0]
     name = ((sample.get("organizer") or {}).get("name") if kind == "organizer" else (sample.get("venue") or {}).get("name")) or ""
     titles = [(e.get("name") or {}).get("text") or "" for e in keep]
@@ -210,6 +261,7 @@ def audit(events_path, data):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--city", choices=("nyc", "sf"), default="nyc")
     ap.add_argument("--rows", help="reuse rows (JSONL) from an earlier crawl instead of crawling")
     ap.add_argument("--gap", type=float, default=20, help="seconds between search pages (default 20)")
     ap.add_argument("--max-pages", type=int, default=0, help="crawl at most this many search pages")
@@ -219,10 +271,14 @@ def main():
     ap.add_argument("--audit", metavar="EVENTS_JSON", help="flag listed sources that look like vendors, using a "
                     "scrape's events.json (no network), and exit")
     args = ap.parse_args()
+    configure_city(args.city)
 
-    path = scrapers.EVENTBRITE_ORGANIZERS_FILE
-    with open(path, encoding="utf-8") as f:
-        data = json.load(f)
+    path = organizers_file()
+    try:
+        with open(path, encoding="utf-8") as f:
+            data = json.load(f)
+    except FileNotFoundError:
+        data = {"sources": [], "pending": [], "excluded": []}
     if args.audit:
         audit(args.audit, data)
         return
@@ -245,7 +301,7 @@ def discover(args, data, path):
         urls = search_urls()
         if args.max_pages:
             urls = urls[:args.max_pages]
-        rows_path = os.path.join(ROOT, ".cache", f"eventbrite_discovery_{date.today()}.jsonl")
+        rows_path = os.path.join(ROOT, ".cache", f"eventbrite_discovery{'' if CITY == 'nyc' else '_' + CITY}_{date.today()}.jsonl")
         os.makedirs(os.path.dirname(rows_path), exist_ok=True)
         print(f"Crawling {len(urls)} search pages, {args.gap:.0f}s apart (~{len(urls) * (args.gap + 3) / 60:.0f} min). Rows: {rows_path}")
         rows = list(crawl(urls, args.gap, rows_path))
@@ -257,7 +313,7 @@ def discover(args, data, path):
     cands += [("venue", vid, len(v["eids"]), v["tags"]) for vid, v in venues.items()
               if len(v["orgs"]) >= args.venue_min_orgs and vid not in have]
     cands.sort(key=lambda c: -c[2])
-    print(f"{len(rows)} listed events -> {len(orgs)} NYC organizers, {len(venues)} venues; {len(cands)} new candidates to verify")
+    print(f"{len(rows)} listed events -> {len(orgs)} {CITY.upper()} organizers, {len(venues)} venues; {len(cands)} new candidates to verify")
 
     added, pending = [], []
     net_errors = 0
@@ -299,7 +355,7 @@ def discover(args, data, path):
 
 def save(data, added, pending, path, dry_run):
     """Write verified finds even when verification stops early (rerunning skips them)."""
-    taken = {s["name"] for s in data["sources"]} | {v["name"] for v in scrapers.VENUES}
+    taken = {s["name"] for s in data["sources"]} | {v["name"] for v in _city_sources()}
     for entry in added:
         if entry["name"] in taken:
             entry["name"] += " (Eventbrite)"

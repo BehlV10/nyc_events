@@ -1,5 +1,6 @@
 """SF Bay Area Events — direct location scrapers for the wider San Francisco Bay Area."""
 
+import functools
 import html
 import json
 import os
@@ -1610,8 +1611,28 @@ def scrape_tockify_sf(url, ua, calname=None, venue="", address=None, lat=None, l
     return events
 
 
-def scrape_ics_sf(url, ua, venue="", address=None, lat=None, lng=None, category="music", event_url=None):
-    """Direct iCalendar (.ics) venue calendar feed (e.g., Keys Jazz Bistro)."""
+_CANCELLED_TITLE_RE = re.compile(r"\b(cancell?ed|postponed)\b", re.I)
+
+
+def _ics_location(raw_loc):
+    """Split an iCal LOCATION ("Palega Recreation Center - 500 Felton Street  San Francisco CA") into
+    (venue, address). Returns (None, None) for empty placeholders like " - "."""
+    loc = re.sub(r"\s+", " ", (raw_loc or "").replace(r"\,", ",").replace(r"\;", ";")).strip(" -")
+    if len(loc) < 3:
+        return None, None
+    name, sep, rest = loc.partition(" - ")
+    if sep and re.search(r"\d", rest):
+        return name.strip(), rest.strip()
+    return loc.split(",")[0].strip(), loc
+
+
+def scrape_ics_sf(url, ua, venue="", address=None, lat=None, lng=None, category="music", event_url=None, use_location=False, skip_pattern=None):
+    """Direct iCalendar (.ics) calendar feed (Keys Jazz Bistro, BAMPFA, Salesforce Park, SF Rec & Park).
+
+    Cancelled/postponed entries are dropped. With use_location, each event's own LOCATION
+    names its venue and address (multi-site calendars such as SF Rec & Park); the fixed
+    venue is the fallback. skip_pattern: regex of titles to drop (holidays, drop-in carts)."""
+    skip_re = re.compile(skip_pattern, re.I) if skip_pattern else None
     resp = _SESSION.get(url, headers={"User-Agent": ua or UA_CHROME}, timeout=15)
     resp.raise_for_status()
     raw = re.sub(r"\r?\n[ \t]", "", resp.text or "")
@@ -1629,7 +1650,7 @@ def scrape_ics_sf(url, ua, venue="", address=None, lat=None, lng=None, category=
             fields.get("SUMMARY", "").replace(r"\,", ",").replace(r"\;", ";").replace(r"\n", " ")
         ).strip()
         dt_raw = fields.get("DTSTART", "")
-        if not title or not dt_raw:
+        if not title or not dt_raw or _CANCELLED_TITLE_RE.search(title) or (skip_re and skip_re.search(title)):
             continue
         dt = None
         for fmt, is_utc in (("%Y%m%dT%H%M%SZ", True), ("%Y%m%dT%H%M%S", False), ("%Y%m%d", False)):
@@ -1654,17 +1675,25 @@ def scrape_ics_sf(url, ua, venue="", address=None, lat=None, lng=None, category=
         if key in seen:
             continue
         seen.add(key)
-        events.append({
+        ev_venue, ev_address, ev_lat, ev_lng = venue or "", address, lat, lng
+        if use_location:
+            loc_venue, loc_address = _ics_location(fields.get("LOCATION"))
+            if loc_venue:
+                ev_venue, ev_address, ev_lat, ev_lng = loc_venue, loc_address, None, None
+        entry = {
             "name": title[:120],
             "date": dt.isoformat(),
             "url": ev_url,
-            "venue": venue or "",
-            "address": address,
-            "lat": lat,
-            "lng": lng,
+            "venue": ev_venue,
+            "address": ev_address,
+            "lat": ev_lat,
+            "lng": ev_lng,
             "price": _extract_price(f"{title} {desc}"),
-            "category": guess_category(title, category, venue=venue or ""),
-        })
+            "category": guess_category(title, category, venue=ev_venue),
+        }
+        if len(dt_raw) == 8:
+            entry["_time_unknown"] = True
+        events.append(entry)
     return events
 
 
@@ -2214,8 +2243,11 @@ def scrape_sj_improv(url, ua, today=None):
     return events
 
 
-def scrape_generic_cards_sf(url, ua, selector="article", venue=None, address=None, lat=None, lng=None, category="community", default_hour=19):
-    """Generic server-rendered HTML event card scraper (SFMOMA, Exploratorium, City Arts & Lectures, Presidio, etc.)."""
+def scrape_generic_cards_sf(url, ua, selector="article", venue=None, address=None, lat=None, lng=None, category="community", default_hour=19, skip_pattern=None):
+    """Generic server-rendered HTML event card scraper (SFMOMA, Exploratorium, City Arts & Lectures, Presidio, etc.).
+
+    skip_pattern: regex; a card whose text matches it is dropped (e.g. virtual-only or cancelled)."""
+    skip_re = re.compile(skip_pattern, re.I) if skip_pattern else None
     resp = _SESSION.get(url, headers={"User-Agent": ua or UA_CHROME}, timeout=15)
     resp.raise_for_status()
     soup = BeautifulSoup(resp.text, "html.parser")
@@ -2223,6 +2255,8 @@ def scrape_generic_cards_sf(url, ua, selector="article", venue=None, address=Non
     events, seen = [], set()
     for card in soup.select(selector):
         text = card.get_text(" | ", strip=True)
+        if skip_re and skip_re.search(text):
+            continue
         # Match month + day (+ optional year), e.g. "Dec 10, 2026" or "Wed, Dec 9"
         m_mon = re.search(r"\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+(\d{1,2})(?:,?\s*(\d{4}))?\b", text, re.I)
         if not m_mon:
@@ -2268,6 +2302,90 @@ def scrape_generic_cards_sf(url, ua, selector="article", venue=None, address=Non
         if time_unk:
             entry["_time_unknown"] = True
         events.append(entry)
+    return events
+
+
+_CWC_BASE = "https://www.commonwealthclub.org"
+_CWC_LINK_RE = re.compile(r"^(?:https://www\.commonwealthclub\.org)?(/events/(\d{4})-(\d{2})-(\d{2})/[a-z0-9-]+)$")
+_CWC_DROP_LABELS = {"postponed", "canceled", "cancelled", "sold out", "virtual"}
+
+
+def _jsonld_events(html_text):
+    soup = BeautifulSoup(html_text, "html.parser")
+    for sc in soup.find_all("script", type="application/ld+json"):
+        try:
+            raw = json.loads(sc.string or "")
+        except Exception:
+            continue
+        items = raw if isinstance(raw, list) else raw.get("@graph", [raw])
+        for it in items:
+            if isinstance(it, dict) and "Event" in str(it.get("@type") or ""):
+                yield it
+
+
+def scrape_commonwealth_club(url, ua, max_events=25):
+    """Commonwealth Club World Affairs (SF) talks and forums.
+
+    The list page gives each event's date in its URL and flags postponed/cancelled ones; each
+    event page's JSON-LD gives the start time (naive, but UTC) and the venue (some forums meet
+    at Bay Area libraries)."""
+    headers = {"User-Agent": ua or UA_CHROME}
+    resp = _SESSION.get(url, headers=headers, timeout=20)
+    resp.raise_for_status()
+    soup = BeautifulSoup(resp.text, "html.parser")
+    today = datetime.now(PACIFIC).date()
+    last_day = today + timedelta(days=HORIZON_DAYS)
+    labels = {}
+    for a in soup.find_all("a", href=True):
+        m = _CWC_LINK_RE.match(a["href"].strip())
+        if not m:
+            continue
+        try:
+            day = datetime(int(m.group(2)), int(m.group(3)), int(m.group(4))).date()
+        except ValueError:
+            continue
+        if not (today <= day <= last_day):
+            continue
+        labels.setdefault(m.group(1), set()).add(a.get_text(" ", strip=True).lower())
+    now = datetime.now(timezone.utc)
+    events = []
+    for path, texts in list(labels.items())[:max_events]:
+        if texts & _CWC_DROP_LABELS:
+            continue
+        ev_url = _CWC_BASE + path
+        try:
+            page = _SESSION.get(ev_url, headers=headers, timeout=20)
+            page.raise_for_status()
+        except Exception:
+            continue
+        for it in _jsonld_events(page.text):
+            name = html.unescape((it.get("name") or "").strip())
+            sd = (it.get("startDate") or "").strip()
+            if not name or len(sd) < 16:
+                continue
+            try:
+                dt = datetime.fromisoformat(sd.replace("Z", "+00:00"))
+            except ValueError:
+                continue
+            dt = dt.replace(tzinfo=timezone.utc) if dt.tzinfo is None else dt.astimezone(timezone.utc)
+            if dt < now - timedelta(hours=6):
+                continue
+            loc = it.get("location") if isinstance(it.get("location"), dict) else {}
+            addr = loc.get("address") if isinstance(loc.get("address"), dict) else {}
+            street = ", ".join(x for x in (addr.get("streetAddress"), addr.get("addressLocality"), addr.get("addressRegion")) if x)
+            venue = (loc.get("name") or "Commonwealth Club World Affairs").strip()
+            events.append({
+                "name": name[:120],
+                "date": dt.isoformat(),
+                "url": ev_url,
+                "venue": venue,
+                "address": street or "110 The Embarcadero, San Francisco, CA",
+                "lat": 37.7931 if "Embarcadero" in (street or "110 The Embarcadero") else None,
+                "lng": -122.3925 if "Embarcadero" in (street or "110 The Embarcadero") else None,
+                "price": None,
+                "category": guess_category(name, "books", venue=venue),
+            })
+            break
     return events
 
 
@@ -2379,7 +2497,7 @@ def scrape_sfstation_calendar(_url, ua):
 
 
 _BIBLIO_SKIP_RE = re.compile(
-    r"\b(storytime|story time|toddler|baby|babies|preschool|kindergarten|homework|tutoring|esl|english conversation|citizenship|tax help|tech help|computer help|job search|resume|read to a dog|paws to read|lunch at the library|free meal|food distribution|diaper)\b",
+    r"\b(storytime|story time|toddler|baby|babies|preschool|kindergarten|homework|tutoring|esl|english conversation|citizenship|tax help|tech help|computer help|job search|resume|read to a dog|paws to read|lunch at the library|free meal|food distribution|diaper|early closure|library closed|closed for|holiday hours)\b",
     re.I,
 )
 
@@ -2712,6 +2830,105 @@ def scrape_orange_walrus(url, ua):
     return out
 
 
+# Generic calendar engines for venues found by scripts/discover_venues.py --city sf, each set to
+# read times without an offset as Pacific. (TicketWeb, VenuePilot, Elfsight and the plain-HTML
+# NYC readers that assume Eastern are left out.)
+SF_GENERIC_SCRAPERS = {
+    "tribe": functools.partial(scrape_tribe_events_api, tz=PACIFIC),
+    "squarespace": scrape_squarespace_calendar,
+    "jsonld": scrape_jsonld_sf,
+    "ical": functools.partial(nyc_scrapers.scrape_ical, tz=PACIFIC),
+    "html_cards": functools.partial(nyc_scrapers.scrape_html_cards, tz=PACIFIC),
+    "dice_venue": scrape_dice_venue,
+    "eventbrite_org": scrape_eventbrite_organizer,
+    "wix": nyc_scrapers.scrape_wix_events,
+}
+SF_DISCOVERED_SOURCES_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sf_discovered_sources.json")
+
+
+def load_sf_discovered_sources(path=SF_DISCOVERED_SOURCES_FILE):
+    """Bay Area venues' own calendars, found by scripts/discover_venues.py --city sf and moved
+    from "pending" to "sources" after a look."""
+    try:
+        with open(path, encoding="utf-8") as f:
+            data = json.load(f)
+    except (OSError, ValueError):
+        return []
+    out = []
+    for r in (data.get("sources") if isinstance(data, dict) else data) or []:
+        engine = SF_GENERIC_SCRAPERS.get(r.get("scraper"))
+        if not (engine and r.get("name") and str(r.get("url", "")).startswith(("http://", "https://"))):
+            continue
+        try:
+            scraper = nyc_scrapers._discovered_scraper(engine, r.get("venue_name"), r.get("drop_re"), r.get("links"))
+        except re.error:
+            continue
+        entry = {"name": r["name"], "url": r["url"], "ua": UA_CHROME, "scraper": scraper,
+                 "default_category": r.get("default_category"), "_discovered": True}
+        kwargs = {k: v for k, v in (r.get("kwargs") or {}).items() if k in nyc_scrapers._DISCOVERED_KWARGS | {"require_time"}}
+        if kwargs:
+            entry["kwargs"] = kwargs
+        out.append(entry)
+    return out
+
+
+SF_EVENTBRITE_ORGANIZERS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sf_eventbrite_organizers.json")
+
+
+def load_sf_eventbrite_sources(path=SF_EVENTBRITE_ORGANIZERS_FILE):
+    """Bay Area Eventbrite organizers found by scripts/discover_eventbrite.py --city sf (2+ upcoming
+    in-person Bay Area events when added); each is read through its own organizer feed."""
+    try:
+        with open(path, encoding="utf-8") as f:
+            data = json.load(f)
+    except (OSError, ValueError):
+        return []
+    out = []
+    for r in data.get("sources") or []:
+        oid = str(r.get("id") or "")
+        if not oid.isdigit() or not r.get("name"):
+            continue
+        kind = "venues" if r.get("kind") == "venue" else "organizers"
+        out.append({
+            "name": f"Eventbrite: {r['name']}",
+            "url": f"https://www.eventbrite.com/api/v3/{kind}/{oid}/events/",
+            "ua": UA_CHROME,
+            "scraper": scrape_eventbrite_organizer_sf if kind == "organizers" else scrape_eventbrite_organizer,
+            "kwargs": {"category": r.get("category") or "community"} if kind == "organizers" else {},
+            "default_category": r.get("category") or "community",
+        })
+    return out
+
+
+SF_MEETUP_GROUPS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sf_meetup_groups.json")
+
+
+def _load_sf_meetup_group_sources(path=SF_MEETUP_GROUPS_FILE):
+    """Bay Area Meetup groups read from their own event pages, so each group's full upcoming
+    list is included (the keyword searches only surface a few events per group)."""
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+    except (OSError, ValueError):
+        return []
+    out, seen = [], set()
+    for g in data.get("groups") or []:
+        slug = str(g.get("slug") or "")
+        if not re.fullmatch(r"[A-Za-z0-9_.\-]+", slug) or slug.lower() in seen:
+            continue
+        seen.add(slug.lower())
+        out.append({
+            "name": f"Meetup group: {slug}",
+            "url": f"https://www.meetup.com/{slug}/events/",
+            "ua": UA_CHROME,
+            "scraper": scrape_meetup,
+            "default_category": g.get("category") or "community",
+        })
+    return out
+
+
+SF_MEETUP_GROUP_SOURCES = _load_sf_meetup_group_sources()
+
 SF_VENUES = [
     # --- Bay Area Primary Ticketing & Direct-Link Lead Feeds ---
     {"name": "Ticketmaster (Bay Area)", "url": "https://www.ticketmaster.com/discover/san-francisco", "ua": UA_CHROME, "scraper": scrape_ticketmaster_sf},
@@ -2826,7 +3043,36 @@ SF_VENUES = [
     {"name": "Manny's SF", "url": "https://www.eventbrite.com/o/mannys-15114280512", "ua": UA_CHROME, "scraper": scrape_eventbrite_organizer_sf, "kwargs": {"venue": "Manny's", "address": "3092 16th St, San Francisco, CA 94103", "lat": 37.7649, "lng": -122.4214, "category": "community"}},
     {"name": "Montalvo Arts Center (Saratoga)", "url": "https://montalvoarts.org/events/", "ua": UA_CHROME, "scraper": scrape_jsonld_sf, "kwargs": {"venue": "Montalvo Arts Center", "address": "15400 Montalvo Rd, Saratoga, CA 95070", "lat": 37.2452, "lng": -122.0297, "category": "art"}},
     {"name": "KALW Live", "url": "https://www.kalw.org/events", "ua": UA_CHROME, "scraper": scrape_tockify_sf, "kwargs": {"calname": "kalwevents", "venue": "KALW @ 220 Montgomery", "address": "220 Montgomery St, San Francisco, CA 94104", "lat": 37.7913, "lng": -122.4021, "category": "community"}},
+    # --- Bookstores & literary series (several bookstore sites sit behind bot challenges, so their
+    # own Eventbrite organizer pages are read instead) ---
+    {"name": "City Lights Booksellers", "url": "https://citylights.com/events/", "ua": UA_CHROME, "scraper": scrape_generic_cards_sf, "kwargs": {"selector": ".list-item-block", "venue": "City Lights Booksellers", "address": "261 Columbus Ave, San Francisco, CA 94133", "lat": 37.7976, "lng": -122.4065, "category": "books", "default_hour": 19, "skip_pattern": r"\bvirtual\b|\bonline\b|cancell?ed|postponed"}},
+    {"name": "Commonwealth Club World Affairs", "url": "https://www.commonwealthclub.org/events", "ua": UA_CHROME, "scraper": scrape_commonwealth_club},
+    {"name": "Green Apple Books", "url": "https://www.eventbrite.com/o/green-apple-books-11074726194", "ua": UA_CHROME, "scraper": scrape_eventbrite_organizer_sf, "kwargs": {"venue": "Green Apple Books", "address": "506 Clement St, San Francisco, CA 94118", "lat": 37.7830, "lng": -122.4646, "category": "books"}},
+    {"name": "Kepler's Books (Menlo Park)", "url": "https://www.eventbrite.com/o/keplers-literary-foundation-14991305672", "ua": UA_CHROME, "scraper": scrape_eventbrite_organizer_sf, "kwargs": {"venue": "Kepler's Books", "address": "1010 El Camino Real, Menlo Park, CA 94025", "lat": 37.4532, "lng": -122.1823, "category": "books"}},
+    {"name": "Mrs. Dalloway's (Berkeley)", "url": "https://www.eventbrite.com/o/mrs-dalloways-bookstore-13030840813", "ua": UA_CHROME, "scraper": scrape_eventbrite_organizer_sf, "kwargs": {"venue": "Mrs. Dalloway's", "address": "2904 College Ave, Berkeley, CA 94705", "lat": 37.8579, "lng": -122.2529, "category": "books"}},
+    {"name": "Books Inc.", "url": "https://www.eventbrite.com/o/books-inc-3949156935", "ua": UA_CHROME, "scraper": scrape_eventbrite_organizer_sf, "kwargs": {"venue": "Books Inc.", "category": "books"}},
+    {"name": "BookShop West Portal", "url": "https://www.eventbrite.com/o/bookshop-west-portal-32731255103", "ua": UA_CHROME, "scraper": scrape_eventbrite_organizer_sf, "kwargs": {"venue": "BookShop West Portal", "address": "80 W Portal Ave, San Francisco, CA 94127", "lat": 37.7405, "lng": -122.4664, "category": "books"}},
+    {"name": "Mechanics' Institute", "url": "https://www.eventbrite.com/o/mechanics-institute-2495482952", "ua": UA_CHROME, "scraper": scrape_eventbrite_organizer_sf, "kwargs": {"venue": "Mechanics' Institute", "address": "57 Post St, San Francisco, CA 94104", "lat": 37.7888, "lng": -122.4029, "category": "books"}},
+    {"name": "Litquake", "url": "https://www.eventbrite.com/o/litquake-san-franciscos-literary-festival-30198999532", "ua": UA_CHROME, "scraper": scrape_eventbrite_organizer_sf, "kwargs": {"venue": "Litquake", "category": "books"}},
+    # --- Public city, parks & museum calendars ---
+    {"name": "Salesforce Park", "url": "https://www.tjpa.org/calendar/ical", "ua": UA_CHROME, "scraper": scrape_ics_sf, "kwargs": {"venue": "Salesforce Park", "address": "425 Mission St, San Francisco, CA 94105", "lat": 37.7897, "lng": -122.3966, "category": "community", "event_url": "https://www.tjpa.org/salesforce-transit-center/activities", "skip_pattern": r"recess cart|^(christmas|new year'?s|thanksgiving|memorial|labor|independence|veterans) day\b"}},
+    {"name": "SF Rec & Park: Mobile Rec", "url": "https://recpark.sf.gov/common/modules/iCalendar/iCalendar.aspx?catID=30&feed=calendar", "ua": UA_CHROME, "scraper": scrape_ics_sf, "kwargs": {"venue": "SF Rec & Park", "category": "family", "event_url": "https://recpark.sf.gov/Calendar.aspx?CID=30", "use_location": True}},
+    {"name": "SF Rec & Park: Volunteer Days", "url": "https://recpark.sf.gov/common/modules/iCalendar/iCalendar.aspx?catID=29&feed=calendar", "ua": UA_CHROME, "scraper": scrape_ics_sf, "kwargs": {"venue": "SF Rec & Park", "category": "outdoors", "event_url": "https://recpark.sf.gov/Calendar.aspx?CID=29", "use_location": True}},
+    {"name": "Gardens of Golden Gate Park", "url": "https://gggp.org/wp-json/tribe/events/v1/events", "ua": UA_CHROME, "scraper": scrape_tribe_events_api, "kwargs": {"only_nyc": False, "tz": PACIFIC, "max_pages": 3}},
+    {"name": "BAMPFA (Berkeley)", "url": "https://bampfa.org/events/upcoming.ics", "ua": UA_CHROME, "scraper": scrape_ics_sf, "kwargs": {"venue": "BAMPFA", "address": "2155 Center St, Berkeley, CA 94704", "lat": 37.8705, "lng": -122.2662, "category": "film", "event_url": "https://bampfa.org/visit/calendar"}},
+    {"name": "City of Berkeley Events", "url": "https://berkeleyca.gov/community-recreation/events", "ua": UA_CHROME, "scraper": scrape_generic_cards_sf, "kwargs": {"selector": ".featured-event-item, .views-row", "venue": "City of Berkeley", "address": "Berkeley, CA", "category": "community", "default_hour": 12, "skip_pattern": r"\bvirtual\b|\bzoom\b|commission|council|hearing|budget"}},
+    {"name": "Computer History Museum", "url": "https://computerhistory.org/events/", "ua": UA_CHROME, "scraper": scrape_generic_cards_sf, "kwargs": {"selector": "ul.events-list li", "venue": "Computer History Museum", "address": "1401 N Shoreline Blvd, Mountain View, CA 94043", "lat": 37.4143, "lng": -122.0775, "category": "community", "default_hour": 19}},
+    {"name": "Contra Costa County Library", "url": "https://ccclib.bibliocommons.com/v2/events", "ua": UA_CHROME, "scraper": scrape_bibliocommons_sf, "kwargs": {"lib_id": "ccclib", "city_suffix": "Contra Costa County, CA", "max_pages": 3}},
+    {"name": "Alameda County Library", "url": "https://aclibrary.bibliocommons.com/v2/events", "ua": UA_CHROME, "scraper": scrape_bibliocommons_sf, "kwargs": {"lib_id": "aclibrary", "city_suffix": "Alameda County, CA", "max_pages": 3}},
+    {"name": "Palo Alto City Library", "url": "https://paloalto.bibliocommons.com/v2/events", "ua": UA_CHROME, "scraper": scrape_bibliocommons_sf, "kwargs": {"lib_id": "paloalto", "city_suffix": "Palo Alto, CA", "max_pages": 3}},
+    *SF_MEETUP_GROUP_SOURCES,
 ]
+_SF_SOURCE_NAMES = {v["name"].lower() for v in SF_VENUES}
+SF_VENUES += [v for v in load_sf_discovered_sources() if v["name"].lower() not in _SF_SOURCE_NAMES]
+_SF_EB_IDS = {m.group(1) for v in SF_VENUES
+              for m in [re.search(r"eventbrite\.com/(?:o/(?:[a-z0-9-]+-)?|api/v3/organizers/)(\d{6,})", v.get("url") or "")] if m}
+SF_VENUES += [v for v in load_sf_eventbrite_sources()
+              if v["name"].lower() not in _SF_SOURCE_NAMES and re.search(r"/(\d+)/events/$", v["url"]).group(1) not in _SF_EB_IDS]
 
 
 def _sf_cache_path(vname):
@@ -2878,6 +3124,11 @@ def _scrape_sf_one(v, force=False, ttl=3 * 3600):
             _debrand_nyc(e) for e in (raw or [])
             if _is_within_sf_horizon(e) and _near_bay_area(e) and not is_blocked_aggregator_url(e.get("url"))
         ]
+        default_cat = v.get("default_category")
+        if default_cat:
+            for e in evs:
+                if (e.get("category") or "community") == "community":
+                    e["category"] = default_cat
         try:
             with open(cpath, "w", encoding="utf-8") as f:
                 json.dump({"ts": time.time(), "events": evs}, f)

@@ -1,0 +1,1121 @@
+{
+  "sources": [
+    {
+      "name": "Cobb's Comedy Club (own calendar)",
+      "venue": "Cobb's Comedy Club",
+      "url": "https://www.cobbscomedy.com/shows",
+      "scraper": "jsonld",
+      "kwargs": {
+        "venue": "Cobb's Comedy Club"
+      },
+      "default_category": "comedy",
+      "from_website": "https://www.cobbscomedy.com/",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-09",
+      "check": "29 upcoming, 29 match aggregator listings, 0 not on aggregators, 0 with descriptions, 0 with prices"
+    },
+    {
+      "name": "The Castro Theatre (own calendar)",
+      "venue": "The Castro Theatre",
+      "url": "https://thecastro.com/listing/",
+      "scraper": "html_cards",
+      "kwargs": {
+        "venue": "The Castro Theatre"
+      },
+      "default_category": "film",
+      "from_website": "https://www.castrotheatre.com/",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-09",
+      "check": "70 upcoming, 18 match aggregator listings, 52 not on aggregators, 0 with descriptions, 0 with prices"
+    },
+    {
+      "name": "Punch Line San Francisco (own calendar)",
+      "venue": "Punch Line San Francisco",
+      "url": "https://www.punchlinecomedyclub.com/shows",
+      "scraper": "jsonld",
+      "kwargs": {
+        "venue": "Punch Line San Francisco"
+      },
+      "default_category": "comedy",
+      "from_website": "https://punchlinecomedyclub.com/",
+      "website_from": "linked from its listings",
+      "added": "2026-12-09",
+      "check": "27 upcoming, 26 match aggregator listings, 1 not on aggregators, 0 with descriptions, 0 with prices"
+    },
+    {
+      "name": "The Guild Theatre (Menlo Park) (own calendar)",
+      "venue": "The Guild Theatre",
+      "url": "https://www.guildtheatre.com/calendar",
+      "scraper": "html_cards",
+      "kwargs": {
+        "venue": "The Guild Theatre"
+      },
+      "default_category": "music",
+      "from_website": "https://guildtheatre.com/",
+      "website_from": "linked from its listings",
+      "added": "2026-12-09",
+      "check": "63 upcoming, 7 match aggregator listings, 56 not on aggregators, 0 with descriptions, 0 with prices"
+    },
+    {
+      "name": "The Fillmore (own calendar)",
+      "venue": "The Fillmore",
+      "url": "https://www.thefillmore.com/shows",
+      "scraper": "jsonld",
+      "kwargs": {
+        "venue": "The Fillmore"
+      },
+      "default_category": "music",
+      "from_website": "http://thefillmore.com",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-09",
+      "check": "36 upcoming, 11 match aggregator listings, 25 not on aggregators, 0 with descriptions, 0 with prices"
+    },
+    {
+      "name": "SAP Center (own calendar)",
+      "venue": "SAP Center",
+      "url": "https://www.sapcenter.com/events",
+      "scraper": "html_cards",
+      "kwargs": {
+        "venue": "SAP Center"
+      },
+      "default_category": "music",
+      "from_website": "http://www.sapcenteratsanjose.com/",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-09",
+      "check": "5 upcoming, 4 match aggregator listings, 1 not on aggregators, 0 with descriptions, 0 with prices"
+    },
+    {
+      "name": "Underground SF (own calendar)",
+      "venue": "Underground SF",
+      "url": "https://undergroundsf.com/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "kwargs": {},
+      "default_category": "clubbing",
+      "from_website": "https://undergroundsf.com/",
+      "website_from": "guessed from the name, checked against its home page",
+      "added": "2026-12-09",
+      "check": "5 upcoming, 3 match aggregator listings, 2 not on aggregators, 5 with descriptions, 5 with prices",
+      "venue_name": "Underground SF"
+    },
+    {
+      "name": "Yerba Buena Center for the Arts (own calendar)",
+      "venue": "Yerba Buena Center for the Arts",
+      "url": "https://ybca.org/calendar/",
+      "scraper": "html_cards",
+      "kwargs": {
+        "venue": "Yerba Buena Center for the Arts"
+      },
+      "default_category": "art",
+      "from_website": "https://ybca.org/",
+      "website_from": "linked from its listings",
+      "added": "2026-12-09",
+      "check": "27 upcoming, 4 match aggregator listings, 23 not on aggregators, 0 with descriptions, 14 with prices",
+      "drop_re": "(?i)^(?:about|visit|calendar|tickets|membership|donate|exhibitions?|events?)$"
+    },
+    {
+      "name": "KQED Live (own calendar)",
+      "venue": "KQED Live",
+      "url": "https://www.kqed.org:443/events",
+      "scraper": "html_cards",
+      "kwargs": {
+        "venue": "KQED Live"
+      },
+      "default_category": "talks",
+      "from_website": "https://kqed.org/",
+      "website_from": "linked from its listings",
+      "added": "2026-12-09",
+      "check": "10 upcoming, 3 match aggregator listings, 7 not on aggregators, 0 with descriptions, 0 with prices"
+    },
+    {
+      "name": "Pure Nightclub (Sunnyvale) (own calendar)",
+      "venue": "Pure Nightclub",
+      "url": "https://purenightclub408.com",
+      "scraper": "jsonld",
+      "kwargs": {
+        "venue": "Pure Nightclub"
+      },
+      "default_category": "clubbing",
+      "from_website": "https://purenightclub408.com",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-09",
+      "check": "10 upcoming, 3 match aggregator listings, 7 not on aggregators, 0 with descriptions, 10 with prices"
+    },
+    {
+      "name": "Bar Shiru (Oakland) (own calendar)",
+      "venue": "Bar Shiru",
+      "url": "https://www.barshiru.com/whats-on",
+      "scraper": "squarespace",
+      "kwargs": {
+        "venue": "Bar Shiru"
+      },
+      "default_category": "music",
+      "from_website": "https://barshiru.com/",
+      "website_from": "linked from its listings",
+      "added": "2026-12-09",
+      "check": "9 upcoming, 2 match aggregator listings, 7 not on aggregators, 0 with descriptions, 0 with prices"
+    },
+    {
+      "name": "Graton Resort & Casino (own calendar)",
+      "venue": "Graton Resort & Casino",
+      "url": "https://graton.com/events-shows",
+      "scraper": "html_cards",
+      "kwargs": {
+        "venue": "Graton Resort & Casino"
+      },
+      "default_category": "music",
+      "from_website": "https://graton.com/",
+      "website_from": "linked from its listings",
+      "added": "2026-12-09",
+      "check": "15 upcoming, 2 match aggregator listings, 13 not on aggregators, 0 with descriptions, 0 with prices"
+    },
+    {
+      "name": "Piedmont Piano Company (own calendar)",
+      "venue": "Piedmont Piano Company",
+      "url": "https://piedmontpiano.com/calendar",
+      "scraper": "squarespace",
+      "kwargs": {
+        "venue": "Piedmont Piano Company"
+      },
+      "default_category": "music",
+      "from_website": "https://piedmontpiano.com/",
+      "website_from": "linked from its listings",
+      "added": "2026-12-09",
+      "check": "4 upcoming, 2 match aggregator listings, 2 not on aggregators, 0 with descriptions, 4 with prices"
+    },
+    {
+      "name": "Calliope East Bay Music Alliance (own calendar)",
+      "venue": "Saint Alban's Episcopal Church",
+      "url": "https://www.calliope-ebma.org/",
+      "scraper": "squarespace",
+      "kwargs": {
+        "venue": "Saint Alban's Episcopal Church"
+      },
+      "default_category": "music",
+      "from_website": "https://calliope-ebma.org/",
+      "website_from": "linked from its listings",
+      "added": "2026-12-09",
+      "check": "7 upcoming, 2 match aggregator listings, 5 not on aggregators, 0 with descriptions, 7 with prices"
+    },
+    {
+      "name": "The Sound Room (Oakland) (own calendar)",
+      "venue": "The Sound Room",
+      "url": "https://www.soundroom.org/events",
+      "scraper": "squarespace",
+      "kwargs": {
+        "venue": "The Sound Room"
+      },
+      "default_category": "music",
+      "from_website": "https://www.soundroom.org/",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-09",
+      "check": "22 upcoming, 3 match aggregator listings, 19 not on aggregators, 0 with descriptions, 1 with prices"
+    },
+    {
+      "name": "Alameda Brewing (own calendar)",
+      "venue": "Alameda Brewing",
+      "url": "https://alamedabrewing.co/events",
+      "scraper": "squarespace",
+      "kwargs": {
+        "venue": "Alameda Brewing"
+      },
+      "default_category": "food",
+      "from_website": "https://alamedabrewing.co/",
+      "website_from": "guessed from the name, checked against its home page",
+      "added": "2026-12-09",
+      "check": "14 upcoming, 2 match aggregator listings, 12 not on aggregators, 0 with descriptions, 1 with prices"
+    },
+    {
+      "name": "Asiento (own calendar)",
+      "venue": "Asiento",
+      "url": "https://asientosf.com/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "kwargs": {},
+      "default_category": "community",
+      "from_website": "https://asientosf.com/",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-09",
+      "check": "39 upcoming, 1 match aggregator listings, 38 not on aggregators, 39 with descriptions, 0 with prices",
+      "venue_name": "Asiento"
+    },
+    {
+      "name": "Atelier Kromatica (own calendar)",
+      "venue": "Atelier Kromatica",
+      "url": "https://www.atelierkromatica.com/event-calendar-W53dk",
+      "scraper": "squarespace",
+      "kwargs": {
+        "venue": "Atelier Kromatica"
+      },
+      "default_category": "art",
+      "from_website": "https://atelierkromatica.com/",
+      "website_from": "linked from its listings",
+      "added": "2026-12-09",
+      "check": "7 upcoming, 1 match aggregator listings, 6 not on aggregators, 0 with descriptions, 3 with prices"
+    },
+    {
+      "name": "620 Jones (own calendar)",
+      "venue": "620 Jones",
+      "url": "https://620-jones.com/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "kwargs": {},
+      "default_category": "clubbing",
+      "from_website": "https://620-jones.com/",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-09",
+      "check": "9 upcoming, 0 match aggregator listings, 9 not on aggregators, 9 with descriptions, 0 with prices",
+      "venue_name": "620 Jones",
+      "drop_re": "(?i)^(?:closed\\b.*|christmas (?:eve|day)|new year'?s (?:eve|day)|thanksgiving(?: day)?|private (?:event|rehearsal|party).*|at-home.*|.*\\bpick-?up\\)?)$"
+    },
+    {
+      "name": "826 Valencia / The Writing Center (own calendar)",
+      "venue": "826 Valencia / The Writing Center",
+      "url": "https://826valencia.org/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "kwargs": {},
+      "default_category": "books",
+      "from_website": "https://826valencia.org/",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-09",
+      "check": "23 upcoming, 0 match aggregator listings, 23 not on aggregators, 23 with descriptions, 19 with prices",
+      "venue_name": "826 Valencia / The Writing Center",
+      "drop_re": "(?i)^(?:closed\\b.*|christmas (?:eve|day)|new year'?s (?:eve|day)|thanksgiving(?: day)?|private (?:event|rehearsal|party).*|at-home.*|.*\\bpick-?up\\)?)$"
+    },
+    {
+      "name": "Berkeley Herbal Center (own calendar)",
+      "venue": "Berkeley Herbal Center",
+      "url": "https://www.berkeleyherbalcenter.org/events",
+      "scraper": "jsonld",
+      "kwargs": {
+        "venue": "Berkeley Herbal Center"
+      },
+      "default_category": "community",
+      "from_website": "https://www.berkeleyherbalcenter.org/",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-09",
+      "check": "7 upcoming, 0 match aggregator listings, 7 not on aggregators, 0 with descriptions, 1 with prices",
+      "drop_re": "(?i)^(?:closed\\b.*|christmas (?:eve|day)|new year'?s (?:eve|day)|thanksgiving(?: day)?|private (?:event|rehearsal|party).*|at-home.*|.*\\bpick-?up\\)?)$"
+    },
+    {
+      "name": "Book Society (own calendar)",
+      "venue": "Book Society",
+      "url": "https://www.booksociety.social/event-list",
+      "scraper": "wix",
+      "kwargs": {},
+      "default_category": "books",
+      "from_website": "https://www.booksociety.social/",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-09",
+      "check": "17 upcoming, 0 match aggregator listings, 17 not on aggregators, 17 with descriptions, 0 with prices",
+      "venue_name": "Book Society",
+      "drop_re": "(?i)^(?:closed\\b.*|christmas (?:eve|day)|new year'?s (?:eve|day)|thanksgiving(?: day)?|private (?:event|rehearsal|party).*|at-home.*|.*\\bpick-?up\\)?)$"
+    },
+    {
+      "name": "Campbell Heritage Theatre (own calendar)",
+      "venue": "Campbell Heritage Theatre",
+      "url": "https://www.heritagetheatre.org/",
+      "scraper": "wix",
+      "kwargs": {},
+      "default_category": "theater",
+      "from_website": "https://www.heritagetheatre.org/",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-09",
+      "check": "3 upcoming, 0 match aggregator listings, 3 not on aggregators, 3 with descriptions, 0 with prices",
+      "venue_name": "Campbell Heritage Theatre",
+      "drop_re": "(?i)^(?:closed\\b.*|christmas (?:eve|day)|new year'?s (?:eve|day)|thanksgiving(?: day)?|private (?:event|rehearsal|party).*|at-home.*|.*\\bpick-?up\\)?)$"
+    },
+    {
+      "name": "Campbell Theater (own calendar)",
+      "venue": "Campbell Theater",
+      "url": "https://www.campbelltheater.com/concerts",
+      "scraper": "wix",
+      "kwargs": {},
+      "default_category": "music",
+      "from_website": "https://www.campbelltheater.com",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-09",
+      "check": "4 upcoming, 0 match aggregator listings, 4 not on aggregators, 4 with descriptions, 0 with prices",
+      "venue_name": "Campbell Theater",
+      "drop_re": "(?i)^(?:closed\\b.*|christmas (?:eve|day)|new year'?s (?:eve|day)|thanksgiving(?: day)?|private (?:event|rehearsal|party).*|at-home.*|.*\\bpick-?up\\)?)$"
+    },
+    {
+      "name": "Marin School of the Arts (own calendar)",
+      "venue": "Marin School of the Arts",
+      "url": "https://marinschoolofthearts.org/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "kwargs": {},
+      "default_category": "art",
+      "from_website": "https://marinschoolofthearts.org/",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-09",
+      "check": "12 upcoming, 0 match aggregator listings, 12 not on aggregators, 12 with descriptions, 1 with prices",
+      "venue_name": "Marin School of the Arts",
+      "drop_re": "(?i)^(?:closed\\b.*|christmas (?:eve|day)|new year'?s (?:eve|day)|thanksgiving(?: day)?|private (?:event|rehearsal|party).*|at-home.*|.*\\bpick-?up\\)?)$"
+    },
+    {
+      "name": "East Bay Queer Arts Center (own calendar)",
+      "venue": "East Bay Queer Arts Center",
+      "url": "https://www.queerartscenter.com/",
+      "scraper": "wix",
+      "kwargs": {},
+      "default_category": "art",
+      "from_website": "https://www.queerartscenter.com/",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-09",
+      "check": "13 upcoming, 0 match aggregator listings, 13 not on aggregators, 12 with descriptions, 0 with prices",
+      "venue_name": "East Bay Queer Arts Center",
+      "drop_re": "(?i)^(?:closed\\b.*|christmas (?:eve|day)|new year'?s (?:eve|day)|thanksgiving(?: day)?|private (?:event|rehearsal|party).*|at-home.*|.*\\bpick-?up\\)?)$"
+    },
+    {
+      "name": "Elixir (own calendar)",
+      "venue": "Elixir",
+      "url": "https://www.elixirsf.com/",
+      "scraper": "wix",
+      "kwargs": {},
+      "default_category": "music",
+      "from_website": "https://www.elixirsf.com/",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-09",
+      "check": "2 upcoming, 0 match aggregator listings, 2 not on aggregators, 2 with descriptions, 0 with prices",
+      "venue_name": "Elixir",
+      "drop_re": "(?i)^(?:closed\\b.*|christmas (?:eve|day)|new year'?s (?:eve|day)|thanksgiving(?: day)?|private (?:event|rehearsal|party).*|at-home.*|.*\\bpick-?up\\)?)$"
+    },
+    {
+      "name": "Faction Brewing Tasting Room (own calendar)",
+      "venue": "Faction Brewing Tasting Room",
+      "url": "https://www.factionbrewing.com/events",
+      "scraper": "squarespace",
+      "kwargs": {
+        "venue": "Faction Brewing Tasting Room"
+      },
+      "default_category": "food",
+      "from_website": "https://www.factionbrewing.com/tasting-room/",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-09",
+      "check": "8 upcoming, 0 match aggregator listings, 8 not on aggregators, 0 with descriptions, 1 with prices",
+      "drop_re": "(?i)^(?:closed\\b.*|christmas (?:eve|day)|new year'?s (?:eve|day)|thanksgiving(?: day)?|private (?:event|rehearsal|party).*|at-home.*|.*\\bpick-?up\\)?)$"
+    },
+    {
+      "name": "Fairfax Brewing (own calendar)",
+      "venue": "Fairfax Brewing",
+      "url": "https://www.faxbrewco.com/events",
+      "scraper": "squarespace",
+      "kwargs": {
+        "venue": "Fairfax Brewing"
+      },
+      "default_category": "food",
+      "from_website": "https://www.faxbrewco.com",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-09",
+      "check": "6 upcoming, 0 match aggregator listings, 6 not on aggregators, 0 with descriptions, 0 with prices",
+      "drop_re": "(?i)^(?:closed\\b.*|christmas (?:eve|day)|new year'?s (?:eve|day)|thanksgiving(?: day)?|private (?:event|rehearsal|party).*|at-home.*|.*\\bpick-?up\\)?)$"
+    },
+    {
+      "name": "Firehouse Arts Center (own calendar)",
+      "venue": "Firehouse Arts Center",
+      "url": "https://www.firehousearts.org/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "kwargs": {},
+      "default_category": "music",
+      "from_website": "https://www.firehousearts.org/",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-09",
+      "check": "36 upcoming, 0 match aggregator listings, 36 not on aggregators, 36 with descriptions, 6 with prices",
+      "venue_name": "Firehouse Arts Center",
+      "drop_re": "(?i)^(?:closed\\b.*|christmas (?:eve|day)|new year'?s (?:eve|day)|thanksgiving(?: day)?|private (?:event|rehearsal|party).*|at-home.*|.*\\bpick-?up\\)?)$"
+    },
+    {
+      "name": "Fortino Winery (own calendar)",
+      "venue": "Fortino Winery",
+      "url": "https://fortinowinery.com/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "kwargs": {},
+      "default_category": "food",
+      "from_website": "https://fortinowinery.com/",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-09",
+      "check": "3 upcoming, 0 match aggregator listings, 3 not on aggregators, 2 with descriptions, 0 with prices",
+      "venue_name": "Fortino Winery",
+      "drop_re": "(?i)^(?:closed\\b.*|christmas (?:eve|day)|new year'?s (?:eve|day)|thanksgiving(?: day)?|private (?:event|rehearsal|party).*|at-home.*|.*\\bpick-?up\\)?)$"
+    },
+    {
+      "name": "Fox Theatre (Redwood City) (own calendar)",
+      "venue": "Fox Theatre (Redwood City)",
+      "url": "https://foxrwc.com/",
+      "scraper": "jsonld",
+      "kwargs": {
+        "venue": "Fox Theatre (Redwood City)"
+      },
+      "default_category": "music",
+      "from_website": "https://foxrwc.com/",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-09",
+      "check": "12 upcoming, 0 match aggregator listings, 12 not on aggregators, 0 with descriptions, 0 with prices",
+      "drop_re": "(?i)^(?:closed\\b.*|christmas (?:eve|day)|new year'?s (?:eve|day)|thanksgiving(?: day)?|private (?:event|rehearsal|party).*|at-home.*|.*\\bpick-?up\\)?)$"
+    },
+    {
+      "name": "Headland's Brewing (own calendar)",
+      "venue": "Headland's Brewing",
+      "url": "https://www.headlandsbrewing.com/events",
+      "scraper": "squarespace",
+      "kwargs": {
+        "venue": "Headland's Brewing"
+      },
+      "default_category": "food",
+      "from_website": "https://www.headlandsbrewing.com/on-campus-berkeley",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-09",
+      "check": "16 upcoming, 0 match aggregator listings, 16 not on aggregators, 0 with descriptions, 7 with prices",
+      "drop_re": "(?i)^(?:closed\\b.*|christmas (?:eve|day)|new year'?s (?:eve|day)|thanksgiving(?: day)?|private (?:event|rehearsal|party).*|at-home.*|.*\\bpick-?up\\)?)$"
+    },
+    {
+      "name": "Hillside Club (own calendar)",
+      "venue": "Hillside Club",
+      "url": "https://www.hillsideclub.org/",
+      "scraper": "wix",
+      "kwargs": {},
+      "default_category": "community",
+      "from_website": "https://www.hillsideclub.org/",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-09",
+      "check": "11 upcoming, 0 match aggregator listings, 11 not on aggregators, 11 with descriptions, 0 with prices",
+      "venue_name": "Hillside Club",
+      "drop_re": "(?i)^(?:closed\\b.*|christmas (?:eve|day)|new year'?s (?:eve|day)|thanksgiving(?: day)?|private (?:event|rehearsal|party).*|at-home.*|.*\\bpick-?up\\)?)$"
+    },
+    {
+      "name": "JCC East Bay (own calendar)",
+      "venue": "JCC East Bay",
+      "url": "https://www.jcceastbay.org/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "kwargs": {},
+      "default_category": "community",
+      "from_website": "https://www.jcceastbay.org/",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-09",
+      "check": "48 upcoming, 0 match aggregator listings, 48 not on aggregators, 48 with descriptions, 12 with prices",
+      "venue_name": "JCC East Bay",
+      "drop_re": "(?i)^(?:closed\\b.*|christmas (?:eve|day)|new year'?s (?:eve|day)|thanksgiving(?: day)?|private (?:event|rehearsal|party).*|at-home.*|.*\\bpick-?up\\)?)$"
+    },
+    {
+      "name": "Japanese Cultural and Community Center of Northern California (own calendar)",
+      "venue": "Japanese Cultural and Community Center of Northern California",
+      "url": "https://www.jcccnc.org/programs-events/",
+      "scraper": "jsonld",
+      "kwargs": {
+        "venue": "Japanese Cultural and Community Center of Northern California"
+      },
+      "default_category": "community",
+      "from_website": "https://www.jcccnc.org/",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-09",
+      "check": "2 upcoming, 0 match aggregator listings, 2 not on aggregators, 0 with descriptions, 1 with prices",
+      "drop_re": "(?i)^(?:closed\\b.*|christmas (?:eve|day)|new year'?s (?:eve|day)|thanksgiving(?: day)?|private (?:event|rehearsal|party).*|at-home.*|.*\\bpick-?up\\)?)$"
+    },
+    {
+      "name": "Medicine for Nightmares (own calendar)",
+      "venue": "Medicine for Nightmares",
+      "url": "https://medicinefornightmares.com/events",
+      "scraper": "squarespace",
+      "kwargs": {
+        "venue": "Medicine for Nightmares"
+      },
+      "default_category": "books",
+      "from_website": "https://medicinefornightmares.com/",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-09",
+      "check": "10 upcoming, 0 match aggregator listings, 10 not on aggregators, 0 with descriptions, 1 with prices",
+      "drop_re": "(?i)^(?:closed\\b.*|christmas (?:eve|day)|new year'?s (?:eve|day)|thanksgiving(?: day)?|private (?:event|rehearsal|party).*|at-home.*|.*\\bpick-?up\\)?)$"
+    },
+    {
+      "name": "Mission Loteria (own calendar)",
+      "venue": "Mission Loteria",
+      "url": "https://mission-loteria.com/events",
+      "scraper": "jsonld",
+      "kwargs": {
+        "venue": "Mission Loteria"
+      },
+      "default_category": "gaming",
+      "from_website": "https://mission-loteria.com/",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-09",
+      "check": "7 upcoming, 0 match aggregator listings, 7 not on aggregators, 0 with descriptions, 7 with prices",
+      "drop_re": "(?i)^(?:closed\\b.*|christmas (?:eve|day)|new year'?s (?:eve|day)|thanksgiving(?: day)?|private (?:event|rehearsal|party).*|at-home.*|.*\\bpick-?up\\)?)$"
+    },
+    {
+      "name": "Mother (own calendar)",
+      "venue": "Mother",
+      "url": "https://www.mothersf.com/events-1",
+      "scraper": "squarespace",
+      "kwargs": {
+        "venue": "Mother"
+      },
+      "default_category": "clubbing",
+      "from_website": "https://www.mothersf.com/",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-09",
+      "check": "8 upcoming, 0 match aggregator listings, 8 not on aggregators, 0 with descriptions, 0 with prices",
+      "drop_re": "(?i)^(?:closed\\b.*|christmas (?:eve|day)|new year'?s (?:eve|day)|thanksgiving(?: day)?|private (?:event|rehearsal|party).*|at-home.*|.*\\bpick-?up\\)?)$"
+    },
+    {
+      "name": "Movimiento de Arte y Cultura Latino Americana (own calendar)",
+      "venue": "Movimiento de Arte y Cultura Latino Americana",
+      "url": "https://maclaarte.org/calendar/",
+      "scraper": "jsonld",
+      "kwargs": {
+        "venue": "Movimiento de Arte y Cultura Latino Americana"
+      },
+      "default_category": "art",
+      "from_website": "https://maclaarte.org/",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-09",
+      "check": "26 upcoming, 0 match aggregator listings, 26 not on aggregators, 0 with descriptions, 26 with prices",
+      "drop_re": "(?i)^(?:closed\\b.*|christmas (?:eve|day)|new year'?s (?:eve|day)|thanksgiving(?: day)?|private (?:event|rehearsal|party).*|at-home.*|.*\\bpick-?up\\)?)$"
+    },
+    {
+      "name": "Osher Marin Jewish Community Center (own calendar)",
+      "venue": "Osher Marin Jewish Community Center",
+      "url": "https://www.marinjcc.org/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "kwargs": {},
+      "default_category": "community",
+      "from_website": "https://www.marinjcc.org/",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-09",
+      "check": "37 upcoming, 0 match aggregator listings, 37 not on aggregators, 37 with descriptions, 34 with prices",
+      "venue_name": "Osher Marin Jewish Community Center",
+      "drop_re": "(?i)^(?:closed\\b.*|christmas (?:eve|day)|new year'?s (?:eve|day)|thanksgiving(?: day)?|private (?:event|rehearsal|party).*|at-home.*|.*\\bpick-?up\\)?)$"
+    },
+    {
+      "name": "Otherwise Brewing (own calendar)",
+      "venue": "Otherwise Brewing",
+      "url": "https://www.otherwisebrewing.com/taproom#menu",
+      "scraper": "jsonld",
+      "kwargs": {
+        "venue": "Otherwise Brewing"
+      },
+      "default_category": "food",
+      "from_website": "https://www.otherwisebrewing.com/taproom#menu",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-09",
+      "check": "6 upcoming, 0 match aggregator listings, 6 not on aggregators, 0 with descriptions, 0 with prices",
+      "drop_re": "(?i)^(?:closed\\b.*|christmas (?:eve|day)|new year'?s (?:eve|day)|thanksgiving(?: day)?|private (?:event|rehearsal|party).*|at-home.*|.*\\bpick-?up\\)?)$"
+    },
+    {
+      "name": "Pagan Idol (own calendar)",
+      "venue": "Pagan Idol",
+      "url": "https://www.paganidol.com/upcoming-events-1",
+      "scraper": "squarespace",
+      "kwargs": {
+        "venue": "Pagan Idol"
+      },
+      "default_category": "music",
+      "from_website": "https://www.paganidol.com/",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-09",
+      "check": "4 upcoming, 0 match aggregator listings, 4 not on aggregators, 0 with descriptions, 1 with prices",
+      "drop_re": "(?i)^(?:closed\\b.*|christmas (?:eve|day)|new year'?s (?:eve|day)|thanksgiving(?: day)?|private (?:event|rehearsal|party).*|at-home.*|.*\\bpick-?up\\)?)$"
+    },
+    {
+      "name": "Pioneer Saloon (own calendar)",
+      "venue": "Pioneer Saloon",
+      "url": "https://www.pioneersaloonmusic.com/events",
+      "scraper": "squarespace",
+      "kwargs": {
+        "venue": "Pioneer Saloon"
+      },
+      "default_category": "music",
+      "from_website": "https://www.pioneersaloonmusic.com/",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-09",
+      "check": "9 upcoming, 0 match aggregator listings, 9 not on aggregators, 0 with descriptions, 0 with prices",
+      "drop_re": "(?i)^(?:closed\\b.*|christmas (?:eve|day)|new year'?s (?:eve|day)|thanksgiving(?: day)?|private (?:event|rehearsal|party).*|at-home.*|.*\\bpick-?up\\)?)$"
+    },
+    {
+      "name": "Provocation Theatre (own calendar)",
+      "venue": "Provocation Theatre",
+      "url": "https://www.provocationtheatre.com/",
+      "scraper": "wix",
+      "kwargs": {},
+      "default_category": "theater",
+      "from_website": "https://www.provocationtheatre.com/",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-09",
+      "check": "10 upcoming, 0 match aggregator listings, 10 not on aggregators, 0 with descriptions, 0 with prices",
+      "venue_name": "Provocation Theatre",
+      "drop_re": "(?i)^(?:closed\\b.*|christmas (?:eve|day)|new year'?s (?:eve|day)|thanksgiving(?: day)?|private (?:event|rehearsal|party).*|at-home.*|.*\\bpick-?up\\)?)$"
+    },
+    {
+      "name": "Richmond District Neighborhood Center (own calendar)",
+      "venue": "Richmond District Neighborhood Center",
+      "url": "https://richmondsf.org/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "kwargs": {},
+      "default_category": "community",
+      "from_website": "https://richmondsf.org/",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-09",
+      "check": "48 upcoming, 0 match aggregator listings, 48 not on aggregators, 48 with descriptions, 0 with prices",
+      "venue_name": "Richmond District Neighborhood Center",
+      "drop_re": "(?i)^(?:closed\\b.*|christmas (?:eve|day)|new year'?s (?:eve|day)|thanksgiving(?: day)?|private (?:event|rehearsal|party).*|at-home.*|.*\\bpick-?up\\)?)$"
+    },
+    {
+      "name": "SOMArts (own calendar)",
+      "venue": "SOMArts",
+      "url": "https://somarts.org/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "kwargs": {},
+      "default_category": "art",
+      "from_website": "https://somarts.org",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-09",
+      "check": "2 upcoming, 0 match aggregator listings, 2 not on aggregators, 2 with descriptions, 0 with prices",
+      "venue_name": "SOMArts",
+      "drop_re": "(?i)^(?:closed\\b.*|christmas (?:eve|day)|new year'?s (?:eve|day)|thanksgiving(?: day)?|private (?:event|rehearsal|party).*|at-home.*|.*\\bpick-?up\\)?)$"
+    },
+    {
+      "name": "Session Zero (Belmont) (own calendar)",
+      "venue": "Session Zero (Belmont)",
+      "url": "https://www.session0belmont.com/",
+      "scraper": "wix",
+      "kwargs": {},
+      "default_category": "gaming",
+      "from_website": "https://www.session0belmont.com",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-09",
+      "check": "6 upcoming, 0 match aggregator listings, 6 not on aggregators, 3 with descriptions, 0 with prices",
+      "venue_name": "Session Zero (Belmont)",
+      "drop_re": "(?i)^(?:closed\\b.*|christmas (?:eve|day)|new year'?s (?:eve|day)|thanksgiving(?: day)?|private (?:event|rehearsal|party).*|at-home.*|.*\\bpick-?up\\)?)$"
+    },
+    {
+      "name": "Shoreline Amphitheatre (own calendar)",
+      "venue": "Shoreline Amphitheatre",
+      "url": "https://www.mountainviewamphitheater.com/events/",
+      "scraper": "jsonld",
+      "kwargs": {
+        "venue": "Shoreline Amphitheatre"
+      },
+      "default_category": "music",
+      "from_website": "https://www.mountainviewamphitheater.com/",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-09",
+      "check": "6 upcoming, 0 match aggregator listings, 6 not on aggregators, 0 with descriptions, 6 with prices",
+      "drop_re": "(?i)^(?:closed\\b.*|christmas (?:eve|day)|new year'?s (?:eve|day)|thanksgiving(?: day)?|private (?:event|rehearsal|party).*|at-home.*|.*\\bpick-?up\\)?)$"
+    },
+    {
+      "name": "Steel Bonnet Brewing Company (own calendar)",
+      "venue": "Steel Bonnet Brewing Company",
+      "url": "https://www.steelbon.net/events",
+      "scraper": "squarespace",
+      "kwargs": {
+        "venue": "Steel Bonnet Brewing Company"
+      },
+      "default_category": "food",
+      "from_website": "https://www.steelbon.net/",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-09",
+      "check": "17 upcoming, 0 match aggregator listings, 17 not on aggregators, 0 with descriptions, 2 with prices",
+      "drop_re": "(?i)^(?:closed\\b.*|christmas (?:eve|day)|new year'?s (?:eve|day)|thanksgiving(?: day)?|private (?:event|rehearsal|party).*|at-home.*|.*\\bpick-?up\\)?)$"
+    },
+    {
+      "name": "Swig (own calendar)",
+      "venue": "Swig",
+      "url": "https://www.swigbar.com/entertainment",
+      "scraper": "squarespace",
+      "kwargs": {
+        "venue": "Swig"
+      },
+      "default_category": "music",
+      "from_website": "http://www.swig-bar.com/",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-09",
+      "check": "10 upcoming, 0 match aggregator listings, 10 not on aggregators, 0 with descriptions, 5 with prices",
+      "drop_re": "(?i)^(?:closed\\b.*|christmas (?:eve|day)|new year'?s (?:eve|day)|thanksgiving(?: day)?|private (?:event|rehearsal|party).*|at-home.*|.*\\bpick-?up\\)?)$"
+    },
+    {
+      "name": "Temple Night Club (own calendar)",
+      "venue": "Temple Night Club",
+      "url": "https://www.templesf.com/events",
+      "scraper": "jsonld",
+      "kwargs": {
+        "venue": "Temple Night Club"
+      },
+      "default_category": "clubbing",
+      "from_website": "https://www.templesf.com/",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-09",
+      "check": "5 upcoming, 0 match aggregator listings, 5 not on aggregators, 0 with descriptions, 5 with prices",
+      "drop_re": "(?i)^(?:closed\\b.*|christmas (?:eve|day)|new year'?s (?:eve|day)|thanksgiving(?: day)?|private (?:event|rehearsal|party).*|at-home.*|.*\\bpick-?up\\)?)$"
+    },
+    {
+      "name": "The Hop Grenade (own calendar)",
+      "venue": "The Hop Grenade",
+      "url": "https://www.thehopgrenade.com/events",
+      "scraper": "squarespace",
+      "kwargs": {
+        "venue": "The Hop Grenade"
+      },
+      "default_category": "food",
+      "from_website": "https://www.thehopgrenade.com",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-09",
+      "check": "15 upcoming, 0 match aggregator listings, 15 not on aggregators, 0 with descriptions, 1 with prices",
+      "drop_re": "(?i)^(?:closed\\b.*|christmas (?:eve|day)|new year'?s (?:eve|day)|thanksgiving(?: day)?|private (?:event|rehearsal|party).*|at-home.*|.*\\bpick-?up\\)?)$"
+    },
+    {
+      "name": "The Royale (SF) (own calendar)",
+      "venue": "The Royale (SF)",
+      "url": "https://www.theroyalesf.com/calendar",
+      "scraper": "squarespace",
+      "kwargs": {
+        "venue": "The Royale (SF)"
+      },
+      "default_category": "music",
+      "from_website": "https://www.theroyalesf.com/",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-09",
+      "check": "10 upcoming, 0 match aggregator listings, 10 not on aggregators, 0 with descriptions, 0 with prices",
+      "drop_re": "(?i)^(?:closed\\b.*|christmas (?:eve|day)|new year'?s (?:eve|day)|thanksgiving(?: day)?|private (?:event|rehearsal|party).*|at-home.*|.*\\bpick-?up\\)?)$"
+    },
+    {
+      "name": "Tourist Club (own calendar)",
+      "venue": "Tourist Club",
+      "url": "https://www.touristclubsf.org/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "kwargs": {},
+      "default_category": "outdoors",
+      "from_website": "https://www.touristclubsf.org/",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-09",
+      "check": "20 upcoming, 0 match aggregator listings, 20 not on aggregators, 16 with descriptions, 0 with prices",
+      "venue_name": "Tourist Club",
+      "drop_re": "(?i)^(?:closed\\b.*|christmas (?:eve|day)|new year'?s (?:eve|day)|thanksgiving(?: day)?|private (?:event|rehearsal|party).*|at-home.*|.*\\bpick-?up\\)?)$"
+    },
+    {
+      "name": "UC Botanical Garden (Berkeley) (own calendar)",
+      "venue": "UC Botanical Garden (Berkeley)",
+      "url": "https://botanicalgarden.berkeley.edu/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "kwargs": {},
+      "default_category": "outdoors",
+      "from_website": "https://botanicalgarden.berkeley.edu/rentals-redwood-grove",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-09",
+      "check": "44 upcoming, 0 match aggregator listings, 44 not on aggregators, 44 with descriptions, 42 with prices",
+      "venue_name": "UC Botanical Garden (Berkeley)",
+      "drop_re": "(?i)^(?:closed\\b.*|christmas (?:eve|day)|new year'?s (?:eve|day)|thanksgiving(?: day)?|private (?:event|rehearsal|party).*|at-home.*|.*\\bpick-?up\\)?)$"
+    },
+    {
+      "name": "Cervecería de MateVeza (Woods Beer) (own calendar)",
+      "venue": "Cervecería de MateVeza (Woods Beer)",
+      "url": "https://www.woodsbeer.com/events",
+      "scraper": "html_cards",
+      "kwargs": {
+        "venue": "Cervecería de MateVeza (Woods Beer)",
+        "require_time": true
+      },
+      "default_category": "food",
+      "from_website": "https://www.woodsbeer.com/lowside",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-09",
+      "check": "16 upcoming (plain-HTML reader, clock times required)",
+      "drop_re": "(?i)^(?:closed\\b.*|christmas (?:eve|day)|new year'?s (?:eve|day)|thanksgiving(?: day)?|private (?:event|rehearsal|party).*)$"
+    },
+    {
+      "name": "The Crepe Place (Santa Cruz) (own calendar)",
+      "venue": "The Crepe Place (Santa Cruz)",
+      "url": "https://www.thecrepeplace.com/shows",
+      "scraper": "html_cards",
+      "kwargs": {
+        "venue": "The Crepe Place (Santa Cruz)",
+        "require_time": true
+      },
+      "default_category": "music",
+      "from_website": "https://www.thecrepeplace.com/",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-09",
+      "check": "28 upcoming (plain-HTML reader, clock times required)",
+      "drop_re": "(?i)^(?:closed\\b.*|christmas (?:eve|day)|new year'?s (?:eve|day)|thanksgiving(?: day)?|private (?:event|rehearsal|party).*)$"
+    },
+    {
+      "name": "Moe's Alley (Santa Cruz) (own calendar)",
+      "venue": "Moe's Alley (Santa Cruz)",
+      "url": "https://moesalley.com/calendar/",
+      "scraper": "html_cards",
+      "kwargs": {
+        "venue": "Moe's Alley (Santa Cruz)",
+        "require_time": true
+      },
+      "default_category": "music",
+      "from_website": "https://www.moesalley.com/",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-09",
+      "check": "10 upcoming (plain-HTML reader, clock times required)",
+      "drop_re": "(?i)^(?:closed\\b.*|christmas (?:eve|day)|new year'?s (?:eve|day)|thanksgiving(?: day)?|private (?:event|rehearsal|party).*)$"
+    },
+    {
+      "name": "First Street Wine Company (Livermore) (own calendar)",
+      "venue": "First Street Wine Company (Livermore)",
+      "url": "https://www.wineco.com/events",
+      "scraper": "html_cards",
+      "kwargs": {
+        "venue": "First Street Wine Company (Livermore)",
+        "require_time": true
+      },
+      "default_category": "food",
+      "from_website": "https://www.wineco.com/",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-09",
+      "check": "19 upcoming (plain-HTML reader, clock times required)",
+      "drop_re": "(?i)^(?:closed\\b.*|christmas (?:eve|day)|new year'?s (?:eve|day)|thanksgiving(?: day)?|private (?:event|rehearsal|party).*)$"
+    },
+    {
+      "name": "Monte Carlo Nite Club (own calendar)",
+      "venue": "Monte Carlo Nite Club",
+      "url": "https://montecarloniteclub.com/events",
+      "scraper": "html_cards",
+      "kwargs": {
+        "venue": "Monte Carlo Nite Club",
+        "require_time": true
+      },
+      "default_category": "clubbing",
+      "from_website": "http://www.montecarloniteclub.com/",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-09",
+      "check": "5 upcoming (plain-HTML reader, clock times required)",
+      "drop_re": "(?i)^(?:closed\\b.*|christmas (?:eve|day)|new year'?s (?:eve|day)|thanksgiving(?: day)?|private (?:event|rehearsal|party).*)$"
+    },
+    {
+      "name": "Nomadic Bookshop (own calendar)",
+      "venue": "Nomadic Bookshop",
+      "url": "https://nomadicbookshop.org/events-2/",
+      "scraper": "html_cards",
+      "kwargs": {
+        "venue": "Nomadic Bookshop",
+        "require_time": true
+      },
+      "default_category": "books",
+      "from_website": "https://www.nomadicbookshop.org/",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-09",
+      "check": "5 upcoming (plain-HTML reader, clock times required)",
+      "drop_re": "(?i)^(?:closed\\b.*|christmas (?:eve|day)|new year'?s (?:eve|day)|thanksgiving(?: day)?|private (?:event|rehearsal|party).*)$"
+    },
+    {
+      "name": "San Francisco Disability Cultural Center (own calendar)",
+      "venue": "San Francisco Disability Cultural Center",
+      "url": "https://disabilityculturalcenter.org/events/",
+      "scraper": "html_cards",
+      "kwargs": {
+        "venue": "San Francisco Disability Cultural Center",
+        "require_time": true
+      },
+      "default_category": "community",
+      "from_website": "https://disabilityculturalcenter.org/",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-09",
+      "check": "5 upcoming (plain-HTML reader, clock times required)",
+      "drop_re": "(?i)^(?:closed\\b.*|christmas (?:eve|day)|new year'?s (?:eve|day)|thanksgiving(?: day)?|private (?:event|rehearsal|party).*)$"
+    },
+    {
+      "name": "SF Conservatory of Music (Bowes Center) (own calendar)",
+      "venue": "SF Conservatory of Music (Bowes Center)",
+      "url": "https://sfcm.edu/experience/performance-calendar",
+      "scraper": "html_cards",
+      "kwargs": {
+        "venue": "SF Conservatory of Music (Bowes Center)",
+        "require_time": true
+      },
+      "default_category": "music",
+      "from_website": "https://sfcm.edu/about-us/bowes-center",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-09",
+      "check": "4 upcoming (plain-HTML reader, clock times required)",
+      "drop_re": "(?i)^(?:closed\\b.*|christmas (?:eve|day)|new year'?s (?:eve|day)|thanksgiving(?: day)?|private (?:event|rehearsal|party).*)$"
+    },
+    {
+      "name": "City of Brisbane (own calendar)",
+      "venue": "City of Brisbane",
+      "url": "https://www.brisbaneca.gov/Calendar.aspx",
+      "scraper": "html_cards",
+      "kwargs": {
+        "venue": "City of Brisbane",
+        "require_time": true
+      },
+      "default_category": "community",
+      "from_website": "https://www.brisbaneca.gov/Facilities/Facility/Details/Community-Center-1",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-09",
+      "check": "8 upcoming (plain-HTML reader, clock times required)",
+      "drop_re": "(?i)\\b(?:meeting|commission|committee|board|council|hearing|hours|closed|tech help|tutoring|orientation|auditions?)\\b|^(?:christmas (?:eve|day)|new year'?s (?:eve|day)|thanksgiving)$"
+    },
+    {
+      "name": "Town of Danville (own calendar)",
+      "venue": "Town of Danville",
+      "url": "https://danville.ca.gov/calendar.aspx?CID=39,31,25,22,14,28,43,24,40",
+      "scraper": "html_cards",
+      "kwargs": {
+        "venue": "Town of Danville",
+        "require_time": true
+      },
+      "default_category": "community",
+      "from_website": "https://danville.ca.gov",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-09",
+      "check": "8 upcoming (plain-HTML reader, clock times required)",
+      "drop_re": "(?i)\\b(?:meeting|commission|committee|board|council|hearing|hours|closed|tech help|tutoring|orientation|auditions?)\\b|^(?:christmas (?:eve|day)|new year'?s (?:eve|day)|thanksgiving)$"
+    },
+    {
+      "name": "City of Saratoga (own calendar)",
+      "venue": "City of Saratoga",
+      "url": "https://www.saratoga.ca.us/calendar.aspx",
+      "scraper": "html_cards",
+      "kwargs": {
+        "venue": "City of Saratoga",
+        "require_time": true
+      },
+      "default_category": "community",
+      "from_website": "https://www.saratoga.ca.us/Facilities/Facility/Details/Joan-Pisani-Community-Senior-Center-16",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-09",
+      "check": "7 upcoming (plain-HTML reader, clock times required)",
+      "drop_re": "(?i)\\b(?:meeting|commission|committee|board|council|hearing|hours|closed|tech help|tutoring|orientation|auditions?)\\b|^(?:christmas (?:eve|day)|new year'?s (?:eve|day)|thanksgiving)$"
+    },
+    {
+      "name": "San Jose Jazz (own calendar)",
+      "venue": "San Jose Jazz",
+      "url": "https://sanjosejazz.org/events/",
+      "scraper": "html_cards",
+      "kwargs": {
+        "venue": "San Jose Jazz",
+        "require_time": true
+      },
+      "default_category": "music",
+      "from_website": "https://sanjosejazz.org",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-09",
+      "check": "4 upcoming (plain-HTML reader, clock times required)",
+      "drop_re": "(?i)^(?:closed\\b.*|christmas (?:eve|day)|new year'?s (?:eve|day)|thanksgiving(?: day)?|private (?:event|rehearsal|party).*)$"
+    },
+    {
+      "name": "Hop Dogma (own calendar)",
+      "venue": "Hop Dogma",
+      "url": "https://hopdogma.com/events",
+      "scraper": "squarespace",
+      "kwargs": {
+        "venue": "Hop Dogma"
+      },
+      "default_category": "food",
+      "from_website": "https://hopdogma.com/",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-09",
+      "check": "12 upcoming, 0 match aggregator listings, 12 not on aggregators, 0 with descriptions, 1 with prices",
+      "drop_re": "(?i)^(?:closed\\b.*|christmas (?:eve|day)|new year'?s (?:eve|day)|thanksgiving(?: day)?|private (?:event|rehearsal|party).*)$"
+    }
+  ],
+  "pending": [],
+  "excluded": [
+    {
+      "name": "California Theatre (San Jose, CA) (own calendar)",
+      "url": "https://newballet.com/calendar",
+      "scraper": "squarespace",
+      "from_website": "https://newballet.com/",
+      "reason": "2 events, ballet company not the theatre"
+    },
+    {
+      "name": "San Francisco AIDS Foundation (own calendar)",
+      "url": "https://resources.sfaf.org/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "from_website": "https://resources.sfaf.org/",
+      "reason": "health services and support groups"
+    },
+    {
+      "name": "Boho Manor (Monte Rio) (own calendar)",
+      "url": "https://bohomanor.com/events/",
+      "scraper": "html_cards",
+      "from_website": "https://bohomanor.com/",
+      "reason": "1 event"
+    },
+    {
+      "name": "Center for Architecture + Design (own calendar)",
+      "url": "https://sfchamber.com/events-calendar/?ical=1",
+      "scraper": "ical",
+      "from_website": "https://business.sfchamber.com/",
+      "reason": "SF Chamber calendar, not the venue"
+    },
+    {
+      "name": "Merriam Vineyards (own calendar)",
+      "url": "https://www.merriamvineyards.com/visit/events/",
+      "scraper": "html_cards",
+      "from_website": "https://merriamvineyards.com/",
+      "reason": "1 event"
+    },
+    {
+      "name": "111 Minna Gallery (own calendar)",
+      "url": "https://www.111minnagallery.com/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "from_website": "https://www.111minnagallery.com/",
+      "reason": "coffee and happy-hour listings"
+    },
+    {
+      "name": "2727 California Street (own calendar)",
+      "url": "https://www.2727.today/calendar",
+      "scraper": "squarespace",
+      "from_website": "https://2727.today/",
+      "reason": "private rehearsals and rentals"
+    },
+    {
+      "name": "City of Scotts Valley Cultural Arts Center (own calendar)",
+      "url": "https://thelandingsv.org/event-calendar/calendar/",
+      "scraper": "jsonld",
+      "from_website": "https://svctheaterguild.org/",
+      "reason": "outside the Bay Area (Santa Cruz mountains)"
+    },
+    {
+      "name": "Diaz Compean Ballroom (own calendar)",
+      "url": "https://www.sjsu.edu/events",
+      "scraper": "jsonld",
+      "from_website": "https://www.sjsu.edu/studentunion/student_union_bldg/eventservices/ballroom/index.html",
+      "reason": "whole SJSU calendar"
+    },
+    {
+      "name": "Luther Burbank Art & Garden Center (own calendar)",
+      "url": "http://lutherburbankartandgardencenter.com/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "from_website": "http://lutherburbankartandgardencenter.com/",
+      "reason": "club meetings and holidays"
+    },
+    {
+      "name": "Mission YMCA (own calendar)",
+      "url": "https://www.ymcasf.org/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "from_website": "https://www.ymcasf.org/location/mission-ymca/",
+      "reason": "gym classes"
+    },
+    {
+      "name": "Sebastopol Community Cultural Center (own calendar)",
+      "url": "https://seb.org/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "from_website": "https://seb.org/",
+      "reason": "fitness classes"
+    },
+    {
+      "name": "Shipshape Community Center (own calendar)",
+      "url": "https://www.onetreasureisland.org/events",
+      "scraper": "squarespace",
+      "from_website": "https://www.onetreasureisland.org/community-center",
+      "reason": "social services"
+    },
+    {
+      "name": "The Diversity Center (own calendar)",
+      "url": "https://www.diversitycenter.org/upcoming-events",
+      "scraper": "squarespace",
+      "from_website": "https://www.diversitycenter.org/",
+      "reason": "support groups"
+    },
+    {
+      "name": "Washington United Youth Center (own calendar)",
+      "url": "https://www.ccscc.org/events",
+      "scraper": "squarespace",
+      "from_website": "https://www.catholiccharitiesscc.org/washington-united-youth-center",
+      "reason": "church youth programs"
+    }
+  ]
+}

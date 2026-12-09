@@ -27,6 +27,11 @@ usage:
   python3 scripts/discover_venues.py --rank-only --top 50  # just print the ranked venues
   python3 scripts/discover_venues.py --top 300 --render 60  # also render the 60 busiest misses (needs playwright)
 
+  python3 scripts/discover_venues.py --city sf --events sf_events.json --top 500   # Bay Area -> sf_discovered_sources.json
+  python3 scripts/discover_venues.py --city sf --osm-kinds breweries,wine_bars,game_shops,bookstores
+      # no aggregator listings to start from: every OpenStreetMap place of those kinds with a website,
+      # probed with the structured readers only and kept with 2+ upcoming events
+
 The OpenStreetMap download (one Overpass query) is cached in .cache/ (OSM_CACHE_NAME) for a month.
 """
 import argparse
@@ -101,10 +106,66 @@ NOT_A_VENUE_SITE = {
     "withfriends.co", "shopify.com", "carrd.co", "spotify.com", "soundcloud.com", "bandcamp.com",
 } | LOCAL_LISTING_SITES
 
-_GENERIC_VENUE = re.compile(
-    r"(?i)^(?:tba|tbd|online|virtual|various|multiple|see .*|private|secret|undisclosed|"
-    rf"{_PLACE_NAMES}|location .*|address .*|zoom|.*\brsvp\b.*)$")
+def _generic_venue_re():
+    return re.compile(
+        r"(?i)^(?:tba|tbd|online|virtual|various|multiple|see .*|private|secret|undisclosed|"
+        rf"{_PLACE_NAMES}|location .*|address .*|zoom|.*\brsvp\b.*)$")
+
+
+_GENERIC_VENUE = _generic_venue_re()
 _SMALL = {"the", "a", "an", "and", "of", "at", "inc", "llc", "venue", "bar", "club"} | _PLACE_WORDS
+
+
+CITY = "nyc"
+LOCAL_TZ = timezone(timedelta(hours=-5))   # for matching an event's day against the aggregators'
+_SF_BBOX = (36.90, -123.10, 38.60, -121.55)
+
+
+def _in_sf_region(p):
+    s, w, n, e = _SF_BBOX
+    return s <= p[0] <= n and w <= p[1] <= e
+
+
+def configure_city(city):
+    """Point the per-site settings at another city's data (the NYC values are the defaults)."""
+    global CITY, REGION_BBOX, OSM_CACHE_NAME, HOME_STATES, _REGION_ZIP, _OUT_OF_STATE, _REGION_TEXT
+    global _PLACE_NAMES, _PLACE_WORDS, _NAME_SUFFIX, GUESS_SUFFIXES, GUESS_TLDS, LOCAL_LISTING_SITES
+    global DICE_BROWSE_ATTR, EVENTS_FILE, DISCOVERED_FILE, OSM_CACHE, LOCAL_TZ, _in_region, _GENERIC_VENUE, _SMALL
+    CITY = city
+    if city != "sf":
+        return
+    from zoneinfo import ZoneInfo
+    REGION_BBOX = ",".join(str(x) for x in _SF_BBOX)
+    OSM_CACHE_NAME = "osm_sf_websites.json"
+    HOME_STATES = {"CA", "California"}
+    _REGION_ZIP = re.compile(r"^9(?:4[0-9]|5[0-4])\d\d$")
+    _OUT_OF_STATE = re.compile(r",\s*(?:NV|OR|AZ|NY|Nevada|Oregon|Arizona)\b|\b(?:Los Angeles|Sacramento|Fresno|San Diego)\b")
+    _REGION_TEXT = re.compile(r"(?i)san francisco|oakland|berkeley|san jose|bay area|marin|peninsula|"
+                              r"palo alto|santa clara|alameda|emeryville|\bca,?\s+9[45]\d{3}")
+    _PLACE_NAMES = r"san francisco|sf|bay area|oakland|berkeley|san jose|san francisco,? ca"
+    _PLACE_WORDS = {"sf", "san", "francisco", "oakland", "berkeley", "bay", "area", "ca"}
+    _NAME_SUFFIX = re.compile(r"\s*-\s*(?:sf|oakland)$|\s+sf$")
+    GUESS_SUFFIXES = ("", "sf", "oakland", "berkeley")
+    GUESS_TLDS = (".com",)
+    LOCAL_LISTING_SITES = {"dothebay.com", "funcheap.com", "19hz.info", "sfstation.com", "sfarts.org", "allevents.in"}
+    NOT_A_VENUE_SITE.update(LOCAL_LISTING_SITES)
+    DICE_BROWSE_ATTR = None
+    EVENTS_FILE = os.path.join(ROOT, "sf_events.json")
+    DISCOVERED_FILE = os.path.join(ROOT, "sf_discovered_sources.json")
+    OSM_CACHE = os.path.join(ROOT, ".cache", OSM_CACHE_NAME)
+    LOCAL_TZ = ZoneInfo("America/Los_Angeles")
+    _in_region = _in_sf_region
+    _GENERIC_VENUE = _generic_venue_re()
+    _SMALL = {"the", "a", "an", "and", "of", "at", "inc", "llc", "venue", "bar", "club"} | _PLACE_WORDS
+
+
+def _city_sources():
+    """The sources the city's scrape reads (to know which venues and domains are covered)."""
+    if CITY == "sf":
+        import sf_scrapers
+        return sf_scrapers.SF_VENUES
+    import scrapers
+    return scrapers._ALL_VENUES
 
 
 def norm(name):
@@ -326,8 +387,9 @@ def _overpass_unlocked(query):
         return None
 
 
-def load_osm(path=OSM_CACHE, refresh=False):
+def load_osm(path=None, refresh=False):
     """{norm(name): [(website, (lat, lng))]} from OpenStreetMap, fetched once and cached."""
+    path = path or OSM_CACHE
     if refresh or not os.path.exists(path) or time.time() - os.path.getmtime(path) > OSM_MAX_AGE:
         q = (f'[out:json][timeout:170];(nwr["name"]["website"]({REGION_BBOX});'
              f'nwr["name"]["contact:website"]({REGION_BBOX}););out center tags;')
@@ -465,6 +527,9 @@ def dice_venues(ua, gap=1.0):
 # --- 3. probe --------------------------------------------------------------------------------
 
 def _engines():
+    if CITY == "sf":
+        import sf_scrapers
+        return sf_scrapers.SF_GENERIC_SCRAPERS
     import scrapers
     return scrapers.GENERIC_SCRAPERS
 
@@ -520,7 +585,7 @@ def outbound(texts):
     return [k for k, _ in c.most_common(3)]
 
 
-_STATE_ZIP = re.compile(r"\b(NY|NJ|CT|PA|MA|NH|RI|VT|ME|New York|New Jersey|Connecticut|Massachusetts|"
+_STATE_ZIP = re.compile(r"\b(NY|NJ|CT|PA|MA|NH|RI|VT|ME|CA|NV|OR|New York|New Jersey|Connecticut|Massachusetts|California|"
                         r"Rhode Island|New Hampshire)\.?,?\s+(\d{5})\b")
 
 
@@ -662,7 +727,7 @@ def verify(found, cand):
     matched, extra = 0, 0
     for e in found:
         w = _when(e)
-        days = {w.astimezone(timezone(timedelta(hours=-5))).date().isoformat(), w.date().isoformat()} if w else set()
+        days = {w.astimezone(LOCAL_TZ).date().isoformat(), w.date().isoformat()} if w else set()
         if any(same_show(e.get("name"), n) for d in days for n in by_day.get(d, [])):
             matched += 1
         else:
@@ -835,7 +900,8 @@ def render_probe(cand, renderer, ua, now=None):
 
 # --- output ----------------------------------------------------------------------------------
 
-def load_discovered(path=DISCOVERED_FILE):
+def load_discovered(path=None):
+    path = path or DISCOVERED_FILE
     try:
         with open(path, encoding="utf-8") as f:
             d = json.load(f)
@@ -846,7 +912,8 @@ def load_discovered(path=DISCOVERED_FILE):
     return {"sources": d.get("sources") or [], "pending": d.get("pending") or [], "excluded": d.get("excluded") or []}
 
 
-def add_pending(results, path=DISCOVERED_FILE, today=None):
+def add_pending(results, path=None, today=None):
+    path = path or DISCOVERED_FILE
     d = load_discovered(path)
     known = {r.get("url") for k in ("sources", "pending", "excluded") for r in d[k]} | \
             {_domain(r.get("from_website")) for k in ("sources", "pending", "excluded") for r in d[k]}
@@ -916,23 +983,157 @@ def report(results, ranked_total):
     return "\n".join(lines) + "\n"
 
 
+# --- OpenStreetMap kinds: places that host events but rarely show up on aggregators ----------
+
+OSM_KINDS = {
+    "breweries": ['nwr["craft"="brewery"]', 'nwr["microbrewery"="yes"]', 'nwr["industrial"="brewery"]',
+                  'nwr["amenity"~"^(bar|pub|biergarten)$"]["name"~"brew|taproom|beer garden",i]'],
+    "wine_bars": ['nwr["amenity"="bar"]["bar"="wine"]', 'nwr["amenity"~"^(bar|pub)$"]["name"~"wine|vino",i]',
+                  'nwr["shop"="wine"]["name"~"bar|tasting|cellar",i]', 'nwr["craft"="winery"]'],
+    "game_shops": ['nwr["shop"~"^(games|board_games|hobby|comics)$"]', 'nwr["leisure"="adult_gaming_centre"]',
+                   'nwr["amenity"~"^(cafe|bar|pub)$"]["name"~"game|arcade|board|dice|meeple",i]'],
+    "bookstores": ['nwr["shop"="books"]'],
+    "bars": ['nwr["amenity"~"^(bar|pub)$"]'],
+    "music_venues": ['nwr["amenity"~"^(music_venue|nightclub|theatre|arts_centre|events_venue|community_centre)$"]'],
+}
+
+
+def osm_kind_places(kinds, refresh=False):
+    """[{name, website, coords, kind}] for named OpenStreetMap places of these kinds that list a website."""
+    elements = []
+    for kind in kinds:  # one query per kind: a combined region-wide query times out
+        path = os.path.join(ROOT, ".cache", f"osm_{CITY}_{kind}.json")
+        if refresh or not os.path.exists(path) or time.time() - os.path.getmtime(path) > OSM_MAX_AGE:
+            parts = "".join(f'{sel}["name"]({REGION_BBOX});' for sel in OSM_KINDS[kind])
+            text = _overpass(f"[out:json][timeout:170];({parts});out center tags;")
+            if text is None:
+                print(f"OpenStreetMap download failed for {kind}", flush=True)
+                continue
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(text)
+        with open(path, encoding="utf-8") as f:
+            elements += json.load(f).get("elements") or []
+    out, seen = [], set()
+    for el in elements:
+        tags = el.get("tags") or {}
+        site = tags.get("website") or tags.get("contact:website")
+        if not site or not tags.get("name"):
+            continue
+        site = site if site.startswith("http") else "https://" + site
+        dom = _domain(site)
+        if _skip_domain(dom) or dom in seen:
+            continue
+        seen.add(dom)
+        lat = el.get("lat") or (el.get("center") or {}).get("lat")
+        lng = el.get("lon") or (el.get("center") or {}).get("lon")
+        addr = " ".join(x for x in (tags.get("addr:housenumber"), tags.get("addr:street")) if x)
+        city = tags.get("addr:city")
+        out.append({"name": tags["name"], "website": site, "coords": (lat, lng) if lat and lng else None,
+                    "address": ", ".join(x for x in (addr, city, "CA" if CITY == "sf" else None) if x) or None})
+    return out
+
+
+def probe_place(place, ua, now=None, min_events=2):
+    """A place's own calendar with no aggregator listings to check it against: structured engines
+    only (no plain-HTML guessing), and at least min_events upcoming events."""
+    cand = {"name": place["name"], "key": norm(place["name"]), "events": 0, "sample": []}
+    pages = []
+    try:
+        cands = [c for c in candidates(place["website"], ua, pages) if c[0] != "html_cards"]
+    except Exception as ex:
+        return {"found": False, "tried": [f"error: {type(ex).__name__}"]}
+    if pages and page_outside_region(pages[0]):
+        return {"found": False, "outside": True, "tried": ["home page address is outside the area"]}
+    engines, tried = _engines(), []
+    for key, url, extra in cands:
+        kw = _kwargs(key, cand, extra)
+        try:
+            found = _upcoming(engines[key](url, ua, **kw), now)
+        except Exception as ex:
+            tried.append(f"{key} {url}: {type(ex).__name__}")
+            continue
+        tried.append(f"{key} {url}: {len(found)} upcoming")
+        if len(found) < min_events or len(found) > 400:
+            continue
+        where = collections.Counter(_address_outside_region(e.get("address")) for e in found)
+        if where[True] > where[False]:
+            return {"found": False, "outside": True, "tried": tried}
+        found.sort(key=lambda e: e.get("date") or "")
+        return {"found": True, "scraper": key, "url": url, "kwargs": kw, "matched": 0, "own_events": len(found),
+                "extra": len(found), "with_description": sum(1 for e in found if (e.get("description") or "").strip()),
+                "with_price": sum(1 for e in found if e.get("price")),
+                "sample": [{"name": e.get("name"), "date": e.get("date"), "url": e.get("url")} for e in found[:6]],
+                "tried": tried}
+    return {"found": False, "tried": tried, "links_to": outbound(pages)}
+
+
+def main_osm_kinds(args):
+    import scrapers
+    kinds = [k.strip() for k in args.osm_kinds.split(",") if k.strip()]
+    bad = [k for k in kinds if k not in OSM_KINDS]
+    if bad:
+        print(f"unknown kinds: {', '.join(bad)}")
+        return 2
+    known = {_domain(v.get("url")) for v in _city_sources() if v.get("url")}
+    known |= {_domain(r.get("from_website") or r.get("url")) for rows in load_discovered().values() for r in rows}
+    places = [p for p in osm_kind_places(kinds) if _domain(p["website"]) not in known
+              and (not p["coords"] or _in_region(p["coords"]))][:args.top]
+    print(f"{len(places)} {'/'.join(kinds)} with a website we don't read yet; probing...", flush=True)
+    results = []
+    with concurrent.futures.ThreadPoolExecutor(args.workers) as pool:
+        futs = {pool.submit(probe_place, p, scrapers.UA_CHROME): p for p in places}
+        for n, fut in enumerate(concurrent.futures.as_completed(futs), 1):
+            p = futs[fut]
+            try:
+                r = fut.result()
+            except Exception as ex:
+                r = {"found": False, "tried": [f"error: {ex}"]}
+            c = {"name": p["name"], "website": p["website"], "website_how": "OpenStreetMap", "probe": r,
+                 "rank": n, "shows": 0, "aggregators": ["OpenStreetMap"], "domains": {}}
+            results.append(c)
+            if r.get("found"):
+                print(f"  [{n}/{len(places)}] {p['name']}: {r['scraper']} {r['own_events']} upcoming", flush=True)
+    results.sort(key=lambda c: c["name"])
+    os.makedirs(os.path.dirname(args.report), exist_ok=True)
+    with open(args.report, "w", encoding="utf-8") as f:
+        f.write(report(results, len(places)))
+    with open(args.json_out, "w", encoding="utf-8") as f:
+        json.dump(results, f, indent=1, default=str)
+    print(f"Report: {args.report}")
+    if not args.dry_run:
+        print(f"Added {add_pending(results)} to {os.path.basename(DISCOVERED_FILE)} (pending)")
+    return 0
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--events", default=EVENTS_FILE)
+    ap.add_argument("--city", choices=("nyc", "sf"), default="nyc",
+                    help="whose events and sources to use (the Boston copy of this file has its own settings)")
+    ap.add_argument("--events", default=None, help="the scrape's events file (default: the city's)")
+    ap.add_argument("--osm-kinds", default=None, metavar="KINDS",
+                    help="instead of aggregator venues, probe OpenStreetMap places of these kinds "
+                         f"(comma-separated: {', '.join(OSM_KINDS)}) for their own event calendars")
     ap.add_argument("--top", type=int, default=300)
     ap.add_argument("--rank-only", action="store_true")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--workers", type=int, default=12)
     ap.add_argument("--render", type=int, default=0, metavar="N",
                     help="render the N busiest sites no reader could handle in headless Chromium (0 = off; needs playwright)")
-    ap.add_argument("--report", default=os.path.join(ROOT, ".cache", "venue_discovery.md"))
-    ap.add_argument("--json-out", default=os.path.join(ROOT, ".cache", "venue_discovery.json"))
+    ap.add_argument("--report", default=None)
+    ap.add_argument("--json-out", default=None)
     args = ap.parse_args(argv)
+    configure_city(args.city)
+    tag = "" if args.city == "nyc" else f"_{args.city}"
+    args.report = args.report or os.path.join(ROOT, ".cache", f"venue_discovery{tag}.md")
+    args.json_out = args.json_out or os.path.join(ROOT, ".cache", f"venue_discovery{tag}.json")
 
     import scrapers
-    with open(args.events, encoding="utf-8") as f:
+    if args.osm_kinds:
+        return main_osm_kinds(args)
+    with open(args.events or EVENTS_FILE, encoding="utf-8") as f:
         data = json.load(f)
-    known = {_domain(v.get("url")) for v in scrapers._ALL_VENUES if v.get("url")}
+    known = {_domain(v.get("url")) for v in _city_sources() if v.get("url")}
     known |= {_domain(r.get("from_website") or r.get("url")) for k, rows in load_discovered().items() for r in rows}
     ranked = rank(data["venues"], known_domains=known)
     top = ranked[:args.top]
@@ -961,7 +1162,7 @@ def main(argv=None):
     # Ticket-platform pages, found from our own data rather than the venue's site
     print("Looking up DICE venue ids and TicketWeb venue pages...", flush=True)
     dice = dice_venues(scrapers.UA_CHROME)
-    known_urls = {(v.get("url") or "").rstrip("/") for v in scrapers._ALL_VENUES}
+    known_urls = {(v.get("url") or "").rstrip("/") for v in _city_sources()}
     # Platform pages are cheap to find, so every ranked venue gets them, not just the top N
     rest = [c for c in ranked[args.top:] if not (c.get("website") and _domain(c["website"]) in known)]
     for c in rest:
