@@ -17,7 +17,7 @@ Settings → Connectors → **Add custom connector** → paste the endpoint URL.
 | Tool | What it does |
 | --- | --- |
 | `search_events` | Date words (today, tonight, this weekend, a weekday, YYYY-MM-DD) + area, neighborhood, category, free/max price, keywords |
-| `events_near` | Events within a radius of lat/lng or a neighborhood/venue name, nearest first |
+| `events_near` | Events within a radius of lat/lng or a neighborhood/venue name, nearest first (SF places use fixed centres from `places.js`) |
 | `get_event` | One listing by id |
 | `list_categories` / `list_areas` | Counts for the next three weeks |
 
