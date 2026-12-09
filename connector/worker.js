@@ -9,6 +9,7 @@
 // Results are the short public listing with a link back to each event's own page.
 
 import { SKILLS } from "./skills.js";
+import { placeFor } from "./places.js";
 
 const SERVER_INFO = { name: "nyc-boston-events", title: "NYC Fun Events, Wicked Boston Events & SF Bay Area", version: "1.1.0" };
 const PROTOCOL_VERSIONS = ["2025-06-18", "2025-03-26", "2024-11-05"];   // legacy era: initialize handshake
@@ -181,7 +182,7 @@ export const TOOLS = [
     name: "events_near",
     title: "Events near a place",
     description: "Find events near a point (lat/lng) or a neighborhood name, sorted by distance. Use for 'what's on near me / near Prospect Park / near Harvard Square / near the Mission'.",
-    inputSchema: { type: "object", properties: { city: CITY_PARAM, lat: { type: "number" }, lng: { type: "number" }, near: { type: "string", description: "Neighborhood or venue name to center on when lat/lng aren't known." }, radius_miles: { type: "number", description: "Default 1, max 5." }, when: WHEN_PARAM, ...FILTERS }, required: ["city"] },
+    inputSchema: { type: "object", properties: { city: CITY_PARAM, lat: { type: "number" }, lng: { type: "number" }, near: { type: "string", description: "Neighborhood, town, landmark or venue name to center on when lat/lng aren't known, e.g. 'Mission', 'Golden Gate Park', 'Palo Alto'." }, radius_miles: { type: "number", description: "Default 1, max 5." }, when: WHEN_PARAM, ...FILTERS }, required: ["city"] },
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   },
   {
@@ -243,6 +244,9 @@ async function centerFor(env, city, args) {
   if (args.lat != null && args.lng != null) return { lat: args.lat, lng: args.lng, label: `${args.lat}, ${args.lng}` };
   const want = norm(args.near);
   if (!want) return null;
+  const place = placeFor(city, args.near);   // a known neighbourhood/town/landmark: its own centre
+  if (place && place.ambiguous) throw new ToolError(place.ambiguous);
+  if (place) return { lat: place.lat, lng: place.lng, label: place.name };
   const today = localParts(new Date(), CITIES[city].tz).date;
   const evs = await eventsBetween(env, city, today, addDays(today, 6));
   const pts = evs.filter((e) => e.lat != null && norm(`${e.neighborhood} ${e.venue} ${e.address}`).includes(want));

@@ -283,3 +283,43 @@ test("sf: REST day files", async () => {
   assert.equal(idx.status, 200);
   assert.equal((await idx.json()).city, "sf");
 });
+
+// ---------- fixed place centres (places.js) ----------
+import { placeFor, placeKey, PLACES } from "./places.js";
+
+test("places: name forms resolve to one fixed centre; unknown or ambiguous names don't", () => {
+  const mission = placeFor("sf", "Mission");
+  assert.equal(mission.name, "the Mission");
+  for (const n of ["the Mission", "Mission District", "Mission, SF", "mission district, San Francisco"]) assert.deepEqual(placeFor("sf", n), mission, n);
+  assert.notEqual(placeFor("sf", "Mission Bay"), mission);
+  assert.equal(placeFor("sf", "Fisherman's Wharf").name, "Fisherman's Wharf");
+  assert.equal(placeFor("sf", "Palo Alto, CA").name, "downtown Palo Alto");
+  assert.equal(placeFor("sf", "South San Francisco").name, "South San Francisco");
+  assert.match(placeFor("sf", "Richmond").ambiguous, /richmond ca/);   // SF district or Richmond, CA
+  assert.equal(placeFor("sf", "Richmond, CA").name, "Richmond, CA");
+  assert.equal(placeFor("sf", "Narnia"), null);
+  assert.equal(placeFor("nyc", "Mission"), null);       // tables are per city
+  assert.equal(placeKey("Haight-Ashbury"), "haight ashbury");
+});
+
+test("places: every SF centre is inside the Bay Area", () => {
+  for (const [k, p] of Object.entries(PLACES.sf)) {
+    assert.ok(p.lat > 36.9 && p.lat < 38.5 && p.lng > -122.75 && p.lng < -121.5, k);
+    assert.equal(placeKey(k), k, `key not normalised: ${k}`);
+  }
+});
+
+test("sf: events_near uses the fixed centre, not the listings' average", async () => {
+  const { e, tmrw } = sfEnv(new Date());
+  // "Mission" appears in no listing's text except s1's neighborhood; the centre must still be the Mission itself
+  const r = await sfCall(e, "events_near", { city: "sf", near: "Mission", radius_miles: 1, when: tmrw });
+  assert.deepEqual(r.structuredContent.center, { lat: 37.7599, lng: -122.4148, label: "the Mission" });
+  assert.deepEqual(r.structuredContent.events.map((x) => x.id), ["s1"]);
+  const gg = await sfCall(e, "events_near", { city: "sf", near: "Golden Gate Park", radius_miles: 1, when: tmrw });
+  assert.equal(gg.structuredContent.center.label, "Golden Gate Park");
+  const rich = await sfCall(e, "events_near", { city: "sf", near: "Richmond", when: tmrw });
+  assert.equal(rich.isError, true);
+  assert.match(rich.content[0].text, /inner richmond/);
+  const oak = await sfCall(e, "events_near", { city: "sf", near: "Oakland", radius_miles: 2, when: tmrw });
+  assert.deepEqual(oak.structuredContent.events.map((x) => x.id), ["s2"]);
+});

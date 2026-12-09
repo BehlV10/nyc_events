@@ -100,3 +100,4 @@ geocode_cache.json
 /board-games/
 /event-highlights/
 /highlights/
+.wrangler/
