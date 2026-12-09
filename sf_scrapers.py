@@ -15,6 +15,7 @@ from bs4 import BeautifulSoup
 
 import cities
 import scrapers as nyc_scrapers
+from sf_direct_enrichment import is_blocked_aggregator_url, resolve_lead_events
 from scrapers import (
     ALLEVENTS_CATEGORY_PAGES,
     COMEDY_VENUES,
@@ -513,11 +514,13 @@ def scrape_dothebay_calendar(_url, ua):
     with ThreadPoolExecutor(max_workers=3) as ex:
         for day_events in ex.map(day, jobs):
             for e in day_events:
+                if is_blocked_aggregator_url(e.get("url")):
+                    continue  # drop dothebay.com and google.com/search fallbacks
                 key = (e["name"].lower(), (e.get("date") or "")[:10], (e.get("venue") or "").lower())
                 if key not in seen:
                     seen.add(key)
                     events.append(e)
-    return events
+    return resolve_lead_events(events, ua=ua, max_fetches=120)
 
 
 def scrape_luma_sf(_url, ua):
@@ -626,7 +629,11 @@ def scrape_19hz_bay_area(url, ua):
         # td[1]: "Event Name @ Venue (City)" with link
         ev_td = tds[1]
         a = ev_td.find("a", href=True)
-        ev_url = a["href"].strip() if a else "https://19hz.info/eventlisting_BayArea.php"
+        if not a:
+            continue
+        ev_url = a["href"].strip()
+        if is_blocked_aggregator_url(ev_url):
+            continue
         full_text = ev_td.get_text(" ", strip=True)
         if " @ " in full_text:
             title, venue_part = full_text.split(" @ ", 1)
@@ -660,7 +667,7 @@ def scrape_19hz_bay_area(url, ua):
             "category": "nightlife",
             "genre": "electronic",
         })
-    return events
+    return resolve_lead_events(events, ua=ua, max_fetches=80)
 
 
 def scrape_funcheap_sf(_url, ua):
@@ -747,7 +754,8 @@ def scrape_funcheap_sf(_url, ua):
                 if key not in seen:
                     seen.add(key)
                     events.append(e)
-    return events
+    # Follow each Funcheap post to its actual event/venue URL and verify/enrich directly (0 funcheap.com links).
+    return resolve_lead_events(events, ua=ua, max_fetches=160)
 
 
 def scrape_alamo_sf(url, ua):
@@ -2124,16 +2132,14 @@ def scrape_orange_walrus(url, ua):
 
 
 SF_VENUES = [
-    # --- Bay Area Aggregators & Calendars ---
+    # --- Bay Area Primary Ticketing & Direct-Link Lead Feeds ---
     {"name": "Ticketmaster (Bay Area)", "url": "https://www.ticketmaster.com/discover/san-francisco", "ua": UA_CHROME, "scraper": scrape_ticketmaster_sf},
-    {"name": "SeatGeek (Bay Area)", "url": "https://seatgeek.com/cities/san-francisco", "ua": UA_CHROME, "scraper": scrape_seatgeek_sf},
-    {"name": "DoTheBay", "url": "https://dothebay.com/events/today", "ua": UA_CHROME, "scraper": scrape_dothebay_calendar},
+    {"name": "Bay Area Direct Venues (via DoTheBay leads)", "url": "https://dothebay.com/events/today", "ua": UA_CHROME, "scraper": scrape_dothebay_calendar},
     {"name": "Resident Advisor (SF Bay Area)", "url": "https://ra.co/events/us/sanfrancisco", "ua": UA_CHROME, "scraper": scrape_resident_advisor_sf},
     {"name": "Dice.fm (San Francisco)", "url": "https://dice.fm/browse/san-francisco", "ua": UA_CHROME, "scraper": scrape_dice_sf},
     {"name": "Luma (SF Bay Area)", "url": "https://lu.ma/sf", "ua": UA_CHROME, "scraper": scrape_luma_sf},
-    {"name": "Songkick (SF Bay Area)", "url": "https://www.songkick.com/metro-areas/26330-us-sf-bay-area", "ua": UA_CHROME, "scraper": scrape_songkick_metro, "kwargs": {"max_pages": 15}},
-    {"name": "19hz.info (Bay Area Electronic)", "url": "https://19hz.info/eventlisting_BayArea.php", "ua": UA_CHROME, "scraper": scrape_19hz_bay_area},
-    {"name": "Funcheap SF", "url": "https://sf.funcheap.com/today/", "ua": UA_CHROME, "scraper": scrape_funcheap_sf},
+    {"name": "Bay Area Electronic Tickets (via 19hz leads)", "url": "https://19hz.info/eventlisting_BayArea.php", "ua": UA_CHROME, "scraper": scrape_19hz_bay_area},
+    {"name": "Bay Area Direct Events (via Funcheap leads)", "url": "https://sf.funcheap.com/today/", "ua": UA_CHROME, "scraper": scrape_funcheap_sf},
     {"name": "SF Local Venues (via Orange Walrus leads)", "url": "https://www.orangewalrus.com/", "ua": UA_CHROME, "scraper": scrape_orange_walrus},
     # Note: scrape_sfstation_calendar is kept in this module as an optional backup only;
     # primary venues (SFMOMA, Grace Cathedral, Balboa, SF Heritage, etc.) are scraped directly below.
@@ -2262,7 +2268,10 @@ def _scrape_sf_one(v, force=False, ttl=3 * 3600):
     try:
         kw = v.get("kwargs") or {}
         raw = v["scraper"](v["url"], v.get("ua") or UA_CHROME, **kw)
-        evs = [_debrand_nyc(e) for e in (raw or []) if _is_within_sf_horizon(e) and _near_bay_area(e)]
+        evs = [
+            _debrand_nyc(e) for e in (raw or [])
+            if _is_within_sf_horizon(e) and _near_bay_area(e) and not is_blocked_aggregator_url(e.get("url"))
+        ]
         try:
             with open(cpath, "w", encoding="utf-8") as f:
                 json.dump({"ts": time.time(), "events": evs}, f)
