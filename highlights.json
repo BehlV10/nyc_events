@@ -8239,5 +8239,65 @@
     "start_date": "2026-12-11",
     "expires": "2026-12-13",
     "note": "Giant illuminated lanterns fill Snug Harbor's grounds after dark."
+  },
+  {
+    "id": "dec09-elon-gold-s-hanukkah-tou",
+    "match": {
+      "name_contains": "elon gold's hanukkah tour 2026",
+      "venue_contains": "beacon theatre"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-09",
+    "expires": "2026-12-09",
+    "note": "Comedian Elon Gold's annual Hanukkah show, mid-festival, at the Beacon."
+  },
+  {
+    "id": "dec09-grand-army-plaza-menorah",
+    "match": {
+      "name_contains": "grand army plaza menorah lighting",
+      "venue_contains": "prospect park"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-09",
+    "expires": "2026-12-09",
+    "note": "Lighting the giant menorah at the park's grand entrance during Hanukkah."
+  },
+  {
+    "id": "dec09-they-are-gutting-a-body",
+    "match": {
+      "name_contains": "they are gutting a body of water, taxidermists, mx",
+      "venue_contains": "elsewhere brooklyn"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-09",
+    "expires": "2026-12-09",
+    "note": "Philly shoegaze cult favorites They Are Gutting a Body of Water headline Elsewhere's big room."
+  },
+  {
+    "id": "dec09-larry-christmas-a-comedy",
+    "match": {
+      "name_contains": "larry christmas! a comedy & music holiday show",
+      "venue_contains": "the bell house"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-09",
+    "expires": "2026-12-09",
+    "note": "Larry Owens (High Maintenance, Problemista) throws his first annual holiday show of songs and jokes."
+  },
+  {
+    "id": "dec09-mortified-nyc-live-show",
+    "match": {
+      "name_contains": "mortified nyc live show",
+      "venue_contains": "littlefield"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-09",
+    "expires": "2026-12-09",
+    "note": "Grown-ups read their actual teenage diaries, letters and poems out loud on stage."
   }
 ]
