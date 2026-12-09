@@ -953,6 +953,14 @@ def price_with_availability(e):
     return f"{price} ({label.lower()})" if price else label
 
 
+_NYC_FORM_CITY_OPTIONS = '''<option value="manhattan" selected>Manhattan (East Village, LES, SoHo, Midtown, UWS, UES, Harlem, FiDi)</option>
+                <option value="brooklyn">Brooklyn (Williamsburg, Bushwick, DUMBO, Park Slope, Gowanus, Bed-Stuy)</option>
+                <option value="queens">Queens (Astoria, Long Island City, Flushing, Ridgewood)</option>
+                <option value="bronx">The Bronx</option>
+                <option value="staten_island">Staten Island</option>
+                <option value="other">Tri-State Area / Suburbs</option>'''
+
+
 def _build_gcal_link(e, title, venue, city):
     raw_date = e.get("date")
     if not raw_date:
@@ -964,6 +972,18 @@ def _build_gcal_link(e, title, venue, city):
         end_str = end_dt.strftime("%Y%m%dT%H%M%SZ")
     except (ValueError, TypeError, AttributeError):
         return None
+    cfg = _active_city()
+    if cfg is not None:   # another city (SF): its own region labels, state and site name
+        label = cfg.city_labels.get(city) if city not in ("other", "citywide") else None
+        state = f", {cfg.state_code.lower()}"
+        if not venue:
+            loc = f"{cfg.short_name}, {cfg.state_code}"
+        elif not label or state in venue.lower() or label.lower() in venue.lower():
+            loc = venue
+        else:
+            loc = f"{venue}, {label}, {cfg.state_code}"
+        details = f"Details & Tickets: {e.get('url') or ''}\n\nDiscovered on {cfg.title}"
+        return f"https://calendar.google.com/calendar/render?action=TEMPLATE&text={quote(title)}&dates={start_str}/{end_str}&details={quote(details)}&location={quote(loc)}"
     if not venue:
         loc = "New York, NY"
     elif city in _NO_BOROUGH:
@@ -3456,7 +3476,18 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
         seo_head = seo.build_seo_meta_tags(description=seo.default_description(total), site_url=site_url)
         json_ld = seo.build_json_ld(dated, total, site_url=site_url)
         seo_directory_html = seo.build_seo_directory_html()
-    newsletter_html = newsletter_signup_html()
+    newsletter_html = "" if cfg else newsletter_signup_html()   # the weekly email is NYC's
+    site_name = cfg.title if cfg else "NYC Fun Events"
+    site_place = cfg.short_name if cfg else "NYC"
+    maps_suffix = f"{cfg.short_name}, {cfg.state_code}" if cfg else "New York NY"
+    venue_fallback = f"{cfg.short_name}, {cfg.state_code}" if cfg else "New York, NY"
+    if cfg:
+        _opts = [(k, v) for k, v in cfg.city_labels.items() if k not in ("citywide",)]
+        form_city_options = "".join(
+            f'<option value="{k}"{" selected" if i == 0 else ""}>{escape(v if k != "other" else "Elsewhere in Northern California")}</option>'
+            for i, (k, v) in enumerate(_opts))
+    else:
+        form_city_options = _NYC_FORM_CITY_OPTIONS
     if isinstance(context_out, dict):
         context_out.update({"dated": dated, "dated_all": dated_all, "total": total, "n_sources": len(venue_list), "site_url": site_url,
                             "venue_index": venue_index})
@@ -3822,7 +3853,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
         </div>'''
 
         useful_sidebar = f'''
-      <aside class="useful">{_featured_guides_html()}{deals_block}{useful_block}
+      <aside class="useful">{"" if cfg else _featured_guides_html()}{deals_block}{useful_block}
       </aside>'''
 
     ongoing_section = ""
@@ -3953,8 +3984,8 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
         <button type="button" class="loc-chip" data-city="other" title="New Jersey, Long Island, Westchester &amp; more"><span class="city-dot" style="background:#9aa3b2"></span>Outside NYC</button>'''
     city_switcher_html = (
         f'<span class="pill-dot">·</span>'
-        f'<a href="{"/" if cfg else "/sanfrancisco/"}" class="pill-refresh" title="Switch city">'
-        f'{"🗽 NYC" if cfg else "🌉 SF Bay Area"}</a>'
+        f'<a href="{"/" if cfg else "/sanfrancisco/"}" class="pill-refresh" title="{"Switch to the NYC calendar" if cfg else "Switch city"}">'
+        f'{"🗽 Switch to NYC" if cfg else "🌉 SF Bay Area"}</a>'
     )
 
     page_html = f"""<!doctype html>
@@ -7100,7 +7131,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     <div class="banner-gradient-overlay"></div>
     <div class="banner-inner">
       <div class="banner-top-tag"><span class="live-pulse"></span> {banner_top_tag}</div>
-      {greeting_html()}
+      {"" if cfg else greeting_html()}
       <h1 class="banner-title"><a href="{banner_home_href}" class="banner-home" title="Back to all events">{banner_title_text}</a></h1>
       <div class="banner-meta-pill">
         {weather_pill_html}
@@ -7171,7 +7202,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     <main>
       <div class="view-switch-bar">
         <div class="view-toggle" role="group" aria-label="Feed presentation">
-          <button type="button" class="view-btn active" id="btn-view-list" data-view="list" title="Browse events grouped by category and borough">
+          <button type="button" class="view-btn active" id="btn-view-list" data-view="list" title="Browse events grouped by category and {"region" if cfg else "borough"}">
             <span>Category</span>
           </button>
           <button type="button" class="view-btn" id="btn-near-me" data-view="near" title="Sort events by distance to your current location">
@@ -7237,13 +7268,13 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
         <div class="map-header">
           <div class="map-header-title">
             <span class="live-pulse"></span>
-            <strong>NYC Live Map</strong>
+            <strong>{site_place} Live Map</strong>
             <span id="map-venue-stat" class="map-venue-stat" style="display: none;">· <strong id="map-venue-count">0</strong> venues</span>
             <span class="map-hint">· Pins update with your date &amp; filters</span>
           </div>
           <div class="map-header-actions">
             <button type="button" id="map-label-toggle-btn" class="map-tool-btn" title="Show venue names on pins">🔢 Numbers Only</button>
-            <button type="button" id="map-recenter-btn" class="map-tool-btn" title="Center map on NYC">🎯 Center NYC</button>
+            <button type="button" id="map-recenter-btn" class="map-tool-btn" title="Center map on {site_place}">🎯 Center {site_place}</button>
           </div>
         </div>
         <div id="pin-hint" class="pin-hint" hidden>
@@ -7283,10 +7314,10 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
   </div>
   <footer>
     {newsletter_html}
-    <p>NYC Fun Events · Live local music, comedy, arts, outdoors &amp; community events across New York City.</p>
-    <p id="pwa-install-wrap" hidden style="margin-top:6px; font-size:11px;"><button type="button" class="footer-pwa-btn" id="pwa-install-btn">Add NYC Fun Events to your home screen</button></p>
+    <p>{site_name} · Live local music, comedy, arts, outdoors &amp; community events across {"the San Francisco Bay Area" if cfg else "New York City"}.</p>
+    <p id="pwa-install-wrap" hidden style="margin-top:6px; font-size:11px;"><button type="button" class="footer-pwa-btn" id="pwa-install-btn">Add {site_name} to your home screen</button></p>
     <p style="margin-top:6px; font-size:11px; opacity:0.85;">Data compiled directly from venue calendars and official local community feeds. Not affiliated with any commercial ticketing broker.</p>
-    <p class="footer-legal" style="margin-top:6px; font-size:11px;"><a href="privacy/">Privacy</a> · <a href="terms/">Terms</a> · <a href="support/">Help &amp; contact</a> · <a href="support/#assistant">Use in Claude or ChatGPT</a></p>
+    <p class="footer-legal" style="margin-top:6px; font-size:11px;"><a href="{asset_prefix}privacy/">Privacy</a> · <a href="{asset_prefix}terms/">Terms</a> · <a href="{asset_prefix}support/">Help &amp; contact</a> · <a href="{asset_prefix}support/#assistant">Use in Claude or ChatGPT</a></p>
     {seo_directory_html}
   </footer>
 
@@ -7311,7 +7342,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
       <div class="schedule-share-actions">
         <button type="button" class="schedule-share-copy" id="schedule-share-copy">Copy link</button>
         <button type="button" class="schedule-share-send" id="schedule-share-send" style="display:none;">Send</button>
-        <a class="schedule-share-open" id="schedule-share-open" href="schedule/" target="_blank" rel="noopener">Preview</a>
+        <a class="schedule-share-open" id="schedule-share-open" href="{asset_prefix}schedule/" target="_blank" rel="noopener">Preview</a>
       </div>
     </div>
   </div>
@@ -7319,7 +7350,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     <div class="modal-card" id="submit-modal-card">
       <div class="modal-header">
         <div>
-          <h2 class="modal-title" id="modal-submit-title">Add to NYC Fun Events</h2>
+          <h2 class="modal-title" id="modal-submit-title">Add to {site_name}</h2>
           <p class="modal-sub" id="modal-submit-sub">Share an event or suggest a new venue / space for automatic tracking.</p>
         </div>
         <button type="button" class="modal-close-btn" id="btn-close-submit-modal" aria-label="Close modal">✕</button>
@@ -7343,7 +7374,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
             <label for="ev-title" class="form-label">
               Event Title <span class="req">*</span>
             </label>
-            <input type="text" id="ev-title" name="name" class="form-input" placeholder="e.g., Live Jazz Trio, Rooftop Party, Brooklyn Comedy Showcase" required maxlength="150">
+            <input type="text" id="ev-title" name="name" class="form-input" placeholder="e.g., Live Jazz Trio, Rooftop Party, {"Mission Comedy Showcase" if cfg else "Brooklyn Comedy Showcase"}" required maxlength="150">
           </div>
 
           <div class="form-grid-2">
@@ -7351,19 +7382,14 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
               <label for="ev-venue" class="form-label">
                 Venue / Location <span class="req">*</span>
               </label>
-              <input type="text" id="ev-venue" name="venue" class="form-input" placeholder="e.g., Blue Note, Brooklyn Steel, Central Park" required maxlength="150">
+              <input type="text" id="ev-venue" name="venue" class="form-input" placeholder="e.g., {"The Fillmore, The Independent, Golden Gate Park" if cfg else "Blue Note, Brooklyn Steel, Central Park"}" required maxlength="150">
             </div>
             <div class="form-row">
               <label for="ev-city" class="form-label">
-                Borough / Area <span class="req">*</span>
+                {"Region" if cfg else "Borough / Area"} <span class="req">*</span>
               </label>
               <select id="ev-city" name="city" class="form-select" required>
-                <option value="manhattan" selected>Manhattan (East Village, LES, SoHo, Midtown, UWS, UES, Harlem, FiDi)</option>
-                <option value="brooklyn">Brooklyn (Williamsburg, Bushwick, DUMBO, Park Slope, Gowanus, Bed-Stuy)</option>
-                <option value="queens">Queens (Astoria, Long Island City, Flushing, Ridgewood)</option>
-                <option value="bronx">The Bronx</option>
-                <option value="staten_island">Staten Island</option>
-                <option value="other">Tri-State Area / Suburbs</option>
+                {form_city_options}
               </select>
             </div>
           </div>
@@ -7473,15 +7499,10 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
           <div class="form-grid-2">
             <div class="form-row">
               <label for="vn-city" class="form-label">
-                Borough / Area <span class="req">*</span>
+                {"Region" if cfg else "Borough / Area"} <span class="req">*</span>
               </label>
               <select id="vn-city" name="city" class="form-select" required>
-                <option value="manhattan" selected>Manhattan (East Village, LES, SoHo, Midtown, UWS, UES, Harlem, FiDi)</option>
-                <option value="brooklyn">Brooklyn (Williamsburg, Bushwick, DUMBO, Park Slope, Gowanus, Bed-Stuy)</option>
-                <option value="queens">Queens (Astoria, Long Island City, Flushing, Ridgewood)</option>
-                <option value="bronx">The Bronx</option>
-                <option value="staten_island">Staten Island</option>
-                <option value="other">Tri-State Area / Suburbs</option>
+                {form_city_options}
               </select>
             </div>
             <div class="form-row">
@@ -8408,7 +8429,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     function initGlMap(mapEl) {{
       try {{
         glMap = new maplibregl.Map({{
-          container: mapEl, style: glStyleUrl(), center: [-73.9900, 40.7300], zoom: 11,
+          container: mapEl, style: glStyleUrl(), center: [{map_lng:.4f}, {map_lat:.4f}], zoom: {map_zoom - 1},
           minZoom: 9, maxZoom: 18, attributionControl: {{ compact: true }},
         }});
       }} catch (_) {{
@@ -8673,7 +8694,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
         if (v.events.length > 5) {{
           popupHtml += `<div class="popup-more">+ ${{v.events.length - 5}} more events</div>`;
         }}
-        const mapsQuery = encodeURIComponent(`${{v.name}}, New York NY`);
+        const mapsQuery = encodeURIComponent(`${{v.name}}, {maps_suffix}`);
         popupHtml += `</div>
           <div class="popup-foot">
             <a href="https://www.google.com/maps/search/?api=1&query=${{mapsQuery}}" target="_blank" rel="noopener" class="popup-dir-link">Google Maps Directions ↗</a>
@@ -10035,13 +10056,13 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
                           .split(',').join('\\\\,');
       }}
       const cleanTitle = cleanText(title || 'Event');
-      const cleanVenue = cleanText(venue || 'New York, NY');
+      const cleanVenue = cleanText(venue || '{venue_fallback}');
       const cleanUrl = (url || '').split(String.fromCharCode(10)).join('')
                                   .split(String.fromCharCode(13)).join('');
       const ics = [
         'BEGIN:VCALENDAR',
         'VERSION:2.0',
-        'PRODID:-//NYC Events//EN',
+        'PRODID:-//{site_name if cfg else "NYC Events"}//EN',
         'BEGIN:VEVENT',
         'SUMMARY:' + cleanTitle,
         'DTSTART:' + start,
@@ -10105,7 +10126,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
         const end = toCalUTC(new Date(m.dt.getTime() + 2 * 3600 * 1000));
         const loc = `${{m.venue}}, ${{m.city.charAt(0).toUpperCase() + m.city.slice(1)}}, NY`;
         const nl = String.fromCharCode(10);
-        const details = `Details & Tickets: ${{m.url}}` + nl + nl + `Discovered on NYC Fun Events`;
+        const details = `Details & Tickets: ${{m.url}}` + nl + nl + `Discovered on {site_name}`;
         const gUrl = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${{encodeURIComponent(m.title)}}&dates=${{start}}/${{end}}&details=${{encodeURIComponent(details)}}&location=${{encodeURIComponent(loc)}}`;
         window.open(gUrl, '_blank', 'noopener');
         return;
@@ -10161,7 +10182,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
         if (tabBtnVenue) {{ tabBtnVenue.classList.remove('active'); tabBtnVenue.setAttribute('aria-selected', 'false'); }}
         if (modalViewEvent) modalViewEvent.style.display = 'block';
         if (modalViewVenue) modalViewVenue.style.display = 'none';
-        if (modalSubmitTitle) modalSubmitTitle.textContent = 'Add an Event to NYC Fun Events';
+        if (modalSubmitTitle) modalSubmitTitle.textContent = 'Add an Event to {site_name}';
         if (modalSubmitSub) modalSubmitSub.textContent = 'Hosting a show, party, dance, meetup, or know of an event we missed? Submit it below.';
         const evInput = document.getElementById('ev-title');
         if (evInput) setTimeout(() => evInput.focus(), 60);
@@ -10516,7 +10537,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
           }}
         }}
 
-        showVenueFormStatus('🎉 Venue suggestion received! Thank you for helping NYC Fun Events grow.', 'success');
+        showVenueFormStatus('🎉 Venue suggestion received! Thank you for helping {site_name} grow.', 'success');
 
         setTimeout(() => {{
           closeSubmitModal();
@@ -10715,7 +10736,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
       try {{ localStorage.setItem(SCHEDULE_NAME_KEY, name); }} catch (_) {{}}
       const hash = await encodeSchedule({{ v: 1, n: name, e: scheduleEvents }});
       // Relative to this page: the site lives under /nyc_events/ on GitHub Pages
-      const link = `${{new URL('schedule/', location.href).href}}#${{hash}}`;
+      const link = `${{new URL('{asset_prefix}schedule/', location.href).href}}#${{hash}}`;
       scheduleLink.value = link;
       scheduleOpen.href = link;
     }}

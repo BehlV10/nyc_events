@@ -250,6 +250,30 @@ class TestSFHubs(unittest.TestCase):
         self.assertNotIn("data-tz=", body)
         self.assertNotIn("SF Bay Area", hero)
 
+    def test_sf_main_page_has_no_nyc_guides_and_opens_the_map_on_the_bay(self):
+        soon = (datetime.now(cities.PACIFIC) + timedelta(hours=3)).isoformat()
+        payload = {"city": "sf", "weather": {"temp": 63, "icon": "☀️", "label": "Clear"},
+                   "venues": [{"venue": "The Fillmore", "url": "https://www.thefillmore.com/", "events": [{
+                       "name": "SF Rock Night", "date": soon, "url": "https://example.com/rock", "venue": "The Fillmore",
+                       "address": "1805 Geary Blvd, San Francisco, CA 94115", "category": "music"}]}]}
+        html = template.render_page(payload, city_config=cities.SF_CONFIG)
+        self.assertNotIn('href="highlights/"', html)        # NYC's guides are relative: /sanfrancisco/highlights/ 404s
+        self.assertNotIn('href="things-to-do/"', html)
+        self.assertNotIn("Things to do in NYC", html)
+        lat, lng = cities.SF_CONFIG.map_center
+        self.assertIn(f"center: [{lng:.4f}, {lat:.4f}]", html)   # the vector map
+        self.assertNotIn("center: [-73.9900, 40.7300]", html)
+        # Page text, map and links are the Bay Area's, not NYC's
+        for nyc in ("NYC Live Map", "Center NYC", "New York NY`", "Happy Thanksgiving, New York", "across New York City",
+                    "Add NYC Fun Events", "Add to NYC Fun Events", "Discovered on NYC Fun Events", 'value="manhattan"',
+                    "The best of NYC in your inbox", 'href="privacy/"', 'href="schedule/"'):
+            self.assertNotIn(nyc, html)
+        self.assertIn("SF Bay Area Live Map", html)
+        self.assertIn("🗽 Switch to NYC", html)
+        self.assertIn('href="/privacy/"', html)
+        self.assertIn('<option value="east_bay">East Bay</option>', html)
+        self.assertIn("SF Bay Area, CA", html)   # map popup "Open in Google Maps" search
+
 
 if __name__ == "__main__":
     unittest.main()
