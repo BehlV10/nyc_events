@@ -16,6 +16,7 @@ from bs4 import BeautifulSoup
 import cities
 import scrapers as nyc_scrapers
 from sf_direct_enrichment import is_blocked_aggregator_url, resolve_lead_events
+from sf_direct_venue_pages import SF_DIRECT_VENUE_PAGE_SOURCES
 from scrapers import (
     ALLEVENTS_CATEGORY_PAGES,
     COMEDY_VENUES,
@@ -1685,9 +1686,6 @@ def scrape_generic_cards_sf(url, ua, selector="article", venue=None, address=Non
 
 _BAY_AREA_FARMERS_MARKETS = [
     # (name, weekday 0=Mon..6=Sun, start_hour, venue, address, lat, lng, url)
-    ("Ferry Plaza Farmers Market (Saturday)", 5, 8, "Ferry Building Plaza", "1 Ferry Building, San Francisco, CA 94111", 37.7955, -122.3937, "https://foodwise.org/markets/ferry-plaza-farmers-market/"),
-    ("Ferry Plaza Farmers Market (Tuesday)", 1, 10, "Ferry Building Plaza", "1 Ferry Building, San Francisco, CA 94111", 37.7955, -122.3937, "https://foodwise.org/markets/ferry-plaza-farmers-market/"),
-    ("Ferry Plaza Farmers Market (Thursday)", 3, 10, "Ferry Building Plaza", "1 Ferry Building, San Francisco, CA 94111", 37.7955, -122.3937, "https://foodwise.org/markets/ferry-plaza-farmers-market/"),
     ("Clement Street Farmers Market", 6, 9, "Clement Street (2nd–4th Ave)", "Clement St & 2nd Ave, San Francisco, CA 94118", 37.7830, -122.4601, "https://www.agriculturalinstitute.org/clement-st-farmers-market"),
     ("Fort Mason Center Farmers Market", 6, 9, "Fort Mason Center", "2 Marina Blvd, San Francisco, CA 94123", 37.8066, -122.4316, "https://www.cafarmersmkts.com/fort-mason-farmers-market"),
     ("Alemany Farmers Market", 5, 6, "Alemany Farmers Market", "100 Alemany Blvd, San Francisco, CA 94110", 37.7347, -122.4090, "https://sf.gov/location/alemany-farmers-market"),
@@ -1929,14 +1927,10 @@ def scrape_bay_area_swing_and_dance(_url, _ua):
 _BAY_AREA_TRIVIA = [
     # (name, weekday 0=Mon..6=Sun, hour, minute, venue, address, lat, lng, url)
     ("Brainstormer Pub Quiz at Standard Deviant Brewing", 1, 19, 0, "Standard Deviant Brewing", "280 14th St, San Francisco, CA 94103", 37.7684, -122.4196, "https://www.brainstormer.com/"),
-    ("Trivia Night at Barebottle Brewing Co.", 1, 19, 0, "Barebottle Brewing Co.", "1525 Cortland Ave, San Francisco, CA 94110", 37.7393, -122.4071, "https://www.barebottle.com/"),
-    ("Pub Trivia at Detour SF (Arcade Bar)", 1, 19, 30, "Detour SF", "2200A Market St, San Francisco, CA 94114", 37.7659, -122.4310, "https://www.detoursf.com/"),
     ("Brainstormer Pub Quiz at Black Hammer Brewing", 2, 19, 0, "Black Hammer Brewing", "544 Bryant St, San Francisco, CA 94107", 37.7807, -122.3968, "https://www.brainstormer.com/"),
     ("Geeks Who Drink Trivia at Fort Point Valencia", 2, 19, 0, "Fort Point Beer Co. (Valencia)", "742 Valencia St, San Francisco, CA 94110", 37.7611, -122.4218, "https://www.geekswhodrink.com/"),
     ("Trivia Night at Woods Lowside", 2, 19, 30, "Woods Lowside", "530 Haight St, San Francisco, CA 94117", 37.7720, -122.4311, "https://www.woodsbeer.com/"),
-    ("Trivia Night at Mad Oak Bar 'N' Yard (Oakland)", 1, 19, 0, "Mad Oak Bar 'N' Yard", "135 12th St, Oakland, CA 94607", 37.7995, -122.2662, "https://www.madoakoakland.com/"),
     ("Trivia Night at Temescal Brewing (Oakland)", 1, 19, 0, "Temescal Brewing", "4115 Telegraph Ave, Oakland, CA 94609", 37.8299, -122.2647, "https://www.temescalbrewing.com/"),
-    ("Pub Quiz at Drake's Dealership (Oakland)", 2, 19, 0, "Drake's Dealership", "2325 Broadway, Oakland, CA 94612", 37.8130, -122.2663, "https://drinkdrakes.com/places/dealership/"),
     ("Brainstormer Trivia at Gilman Brewing (Berkeley)", 2, 19, 0, "Gilman Brewing Company", "912 Gilman St, Berkeley, CA 94710", 37.8797, -122.2994, "https://www.brainstormer.com/"),
     ("Geeks Who Drink Trivia at Freewheel Brewing (Redwood City)", 1, 19, 0, "Freewheel Brewing Company", "3736 Florence St, Redwood City, CA 94063", 37.4757, -122.2121, "https://www.geekswhodrink.com/"),
     ("Trivia Night at Guildhouse (San Jose)", 2, 19, 0, "Guildhouse", "420 S 1st St, San Jose, CA 95113", 37.3301, -121.8855, "https://www.guildhouse.gg/"),
@@ -2140,7 +2134,8 @@ SF_VENUES = [
     {"name": "Luma (SF Bay Area)", "url": "https://lu.ma/sf", "ua": UA_CHROME, "scraper": scrape_luma_sf},
     {"name": "Bay Area Electronic Tickets (via 19hz leads)", "url": "https://19hz.info/eventlisting_BayArea.php", "ua": UA_CHROME, "scraper": scrape_19hz_bay_area},
     {"name": "Bay Area Direct Events (via Funcheap leads)", "url": "https://sf.funcheap.com/today/", "ua": UA_CHROME, "scraper": scrape_funcheap_sf},
-    {"name": "SF Local Venues (via Orange Walrus leads)", "url": "https://www.orangewalrus.com/", "ua": UA_CHROME, "scraper": scrape_orange_walrus},
+    # --- Live-Verified Direct SF Bay Area Venue Pages (replaces Orange Walrus) ---
+    *SF_DIRECT_VENUE_PAGE_SOURCES,
     # Note: scrape_sfstation_calendar is kept in this module as an optional backup only;
     # primary venues (SFMOMA, Grace Cathedral, Balboa, SF Heritage, etc.) are scraped directly below.
     # --- Bay Area Meetup Groups (Dancing, Hiking, Board Games, Book Clubs, Run Clubs, Comedy, Tech) ---
