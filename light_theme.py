@@ -45,7 +45,6 @@ LIGHT_THEME_CSS = """
   [data-theme="light"] .holiday-greeting { color: var(--fg); }
 
   [data-theme="light"] .banner-top-tag { align-self: flex-start; width: fit-content; }
-  [data-theme="light"] .pill-refresh { color: #92400e; }
   [data-theme="light"] .past-banner-text strong { color: var(--fg); }
   [data-theme="light"] .presenter-tag { color: #c2410c; }
   [data-theme="light"] .subarea-tag,

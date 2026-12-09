@@ -3990,11 +3990,6 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
         <button type="button" class="loc-chip" data-city="bronx"><span class="city-dot" style="background:#4ade80"></span>The Bronx</button>
         <button type="button" class="loc-chip" data-city="staten_island"><span class="city-dot" style="background:#a78bfa"></span>Staten Island</button>
         <button type="button" class="loc-chip" data-city="other" title="New Jersey, Long Island, Westchester &amp; more"><span class="city-dot" style="background:#9aa3b2"></span>Outside NYC</button>'''
-    city_switcher_html = (
-        f'<span class="pill-dot">·</span>'
-        f'<a href="{"/" if cfg else "/sanfrancisco/"}" class="pill-refresh" title="{"Switch to the NYC calendar" if cfg else "Switch city"}">'
-        f'{"🗽 Switch to NYC" if cfg else "🌉 SF Bay Area"}</a>'
-    )
 
     page_html = f"""<!doctype html>
 <html lang="en">
@@ -4086,7 +4081,6 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
       url('{banner_src}');
     background-size: cover;
     background-position: center 90%;
-    border-bottom: 1px solid var(--border);
     padding: 40px 24px 28px;
     overflow: hidden;
   }}
@@ -4175,8 +4169,6 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
   .weather-label {{ font-weight: 400; color: var(--muted); }}
   .pill-dot {{ color: var(--muted); opacity: 0.6; }}
   .pill-stat {{ color: var(--fg); }}
-  .pill-refresh {{ color: #ffd866; text-decoration: none; font-weight: 600; font-size: 12px; }}
-  .pill-refresh:hover {{ text-decoration: underline; }}
   .pill-submit-btn {{
     display: inline-flex;
     align-items: center;
@@ -7145,7 +7137,6 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
         {weather_pill_html}
         <span class="pill-dot">·</span>
         <span class="pill-stat"><strong>{total:,}</strong> events · <strong>{len(venue_list)}</strong> venues &amp; feeds</span>
-        {city_switcher_html}
       </div>
     </div>
   </div>
