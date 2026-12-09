@@ -4060,6 +4060,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     width: 100%;
     max-width: 100vw;
     overflow-x: hidden;
+    overflow-x: clip; /* clips like hidden without becoming a scroll box, so sticky headers still stick */
     -webkit-text-size-adjust: 100%;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     background: var(--bg);
@@ -4399,6 +4400,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     font-weight: 700;
     box-shadow: 0 2px 10px var(--accent-glow);
   }}
+  .hour-chip {{ display: none; }}
   .when-alt {{ display: block; font-size: 10px; line-height: 1.25; font-weight: 500; color: var(--muted); cursor: help; overflow-wrap: anywhere; }}
   .badge-special {{ display:inline-block; margin-left: 6px; font-size: 10px; padding: 1px 6px; border-radius: 5px; color: #c678dd; border: 1px solid rgba(198,120,221,.35); white-space: nowrap; }}
   .badge-guestlist {{
@@ -5552,6 +5554,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
       max-width: 100vw;
       box-sizing: border-box;
       overflow-x: hidden;
+      overflow-x: clip;
     }}
     .mobile-filter-bar {{ display: block; margin-bottom: 8px; }}
     .mobile-filter-btn {{
@@ -5656,14 +5659,23 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
       border-left: 3px solid var(--accent);
       margin-bottom: 5px;
     }}
-    .event[data-hour-head] {{
-      margin-top: 26px;
+    /* Hour chip: stays pinned under the day heading while you scroll through that hour;
+       the next hour's chip slides up over it. Added by applyFilters. */
+    .hour-chip {{
+      display: block;
+      position: sticky;
+      top: 35px; /* just under the sticky day heading */
+      z-index: 1;
+      list-style: none;
+      margin: 8px 0 5px;
+      padding: 3px 0;
+      background: var(--card);
     }}
-    .event[data-hour-head]::before {{
-      content: attr(data-hour-head);
-      position: absolute;
-      top: -21px;
-      left: -3px;
+    .hour-chip[hidden] {{
+      display: none;
+    }}
+    .hour-chip span {{
+      display: inline-block;
       font-size: 10.5px;
       font-weight: 700;
       letter-spacing: 0.04em;
@@ -9128,10 +9140,29 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
         // filtered out, caching each card's parsed attributes, and touching the DOM only when a
         // card's visibility or a count actually changes.
         const setCount = (el, n) => {{ if (el && el._val !== n) {{ el._val = n; el.textContent = n; }} }};
+        // The hour chip ("7 PM") is its own row before the hour's first card, so it can stay
+        // pinned (position: sticky) while you scroll through that hour. Shown on phones only.
+        const setHourChip = (li, m, label) => {{
+          if (m.hourHead === label) return;
+          m.hourHead = label;
+          if (!label) {{ if (m.chip) m.chip.hidden = true; return; }}
+          if (!m.chip) {{
+            m.chip = document.createElement('li');
+            m.chip.className = 'hour-chip';
+            m.chip.setAttribute('aria-hidden', 'true');
+            m.chip.appendChild(document.createElement('span'));
+          }}
+          if (m.chip.nextSibling !== li) li.before(m.chip);
+          m.chip.firstChild.textContent = label;
+          m.chip.hidden = false;
+        }};
         const pruneEvents = (container, events) => {{
           if (container._pruned) return;
           container._pruned = true;
-          events.forEach(li => {{ if (li._meta && !li._meta.hidden) {{ li._meta.hidden = true; li.classList.add('hidden'); }} else if (!li._meta) li.classList.add('hidden'); }});
+          events.forEach(li => {{
+            if (li._meta && li._meta.hourHead) setHourChip(li, li._meta, '');
+            if (li._meta && !li._meta.hidden) {{ li._meta.hidden = true; li.classList.add('hidden'); }} else if (!li._meta) li.classList.add('hidden');
+          }});
         }};
         let dayVisible = 0;
         const citySections = day._citySections || (day._citySections = Array.from(day.querySelectorAll('.cities .city-section')));
@@ -9180,6 +9211,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
                   endEpoch: li.dataset.endEpoch ? parseInt(li.dataset.endEpoch, 10) : 0,
                   hasAltTime: !!li.querySelector('.when-alt, .also-on'),
                   hourHead: '',
+                  chip: null,
                   onHourOnly: false,
                   text: null,
                   hidden: li.classList.contains('hidden'),
@@ -9230,18 +9262,16 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
                 if (hKey !== lastHourKey) {{
                   lastHourKey = hKey;
                   const hLabel = hKey < 0 ? 'All Day / TBA' : (hKey === 0 ? '12 AM' : hKey < 12 ? `${{hKey}} AM` : hKey === 12 ? '12 PM' : `${{hKey - 12}} PM`);
-                  if (m.hourHead !== hLabel) {{ m.hourHead = hLabel; li.setAttribute('data-hour-head', hLabel); }}
+                  setHourChip(li, m, hLabel);
                 }} else if (m.hourHead) {{
-                  m.hourHead = '';
-                  li.removeAttribute('data-hour-head');
+                  setHourChip(li, m, '');
                 }}
                 if (m.onHourOnly !== onHourOnly) {{
                   m.onHourOnly = onHourOnly;
                   li.classList.toggle('on-hour-only', onHourOnly);
                 }}
               }} else if (m.hourHead) {{
-                m.hourHead = '';
-                li.removeAttribute('data-hour-head');
+                setHourChip(li, m, '');
               }}
             }});
             b.classList.toggle('empty', bucketVisible === 0);
@@ -9318,7 +9348,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
             eventDistances.forEach(item => {{
               // Clone the element so the master list in citiesDiv remains 100% intact
               const clone = item.ev.cloneNode(true);
-              clone.classList.remove('hidden');
+              clone.classList.remove('hidden', 'on-hour-only'); // no hour chips in the distance list
 
               if (item.dist < 9999) {{
                 const away = origin.kind === 'pin' ? 'from pin' : 'away';
