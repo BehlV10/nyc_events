@@ -187,6 +187,69 @@ class TestSFHubs(unittest.TestCase):
         self.assertIn("SF Bay Area event guides", html)
         self.assertIn('href="/sanfrancisco/trivia-board-games/"', html)
 
+    def test_styled_hubs_use_the_nyc_designs_with_bay_area_regions(self):
+        events = _make_sample_events()
+        dated = [e for e in events if not e.get("film_only")]
+        expect = {"comedy": '<body class="comedy-hub ch-comedy">', "edm": '<body class="comedy-hub ch-edm">',
+                  "live-music": '<body class="comedy-hub ch-music">', "markets": '<body class="comedy-hub ch-markets">',
+                  "theater": '<body class="comedy-hub ch-theater">', "tech": '<body class="tech-hub">',
+                  "film": '<body class="film-hub">'}
+        for slug, body_tag in expect.items():
+            with self.subTest(slug=slug):
+                html = sf_hubs.render_sf_hub_page(slug, events if slug == "film" else dated,
+                                                  site_url="https://nycfunevents.com")
+                self.assertIn(body_tag, html)
+                self.assertNotIn("Manhattan", html)
+                self.assertNotIn(">Borough<", html)   # the filter title (JS comments may say borough)
+                self.assertNotIn("New York", html)
+                self.assertNotIn("NYC Comedy Club", html)
+        comedy = sf_hubs.render_sf_hub_page("comedy", dated, site_url="https://nycfunevents.com")
+        self.assertIn("Stand-Up Showcase", comedy)
+        self.assertIn('<p class="ch-fg-title">Region</p>', comedy)
+        self.assertIn("🌉 San Francisco", comedy)
+        self.assertIn('data-tz="America/Los_Angeles"', comedy)
+        self.assertIn('data-center="37.79,-122.33,9"', comedy)
+        self.assertIn("Comedy Shows · SF Bay Area", comedy)
+        tech = sf_hubs.render_sf_hub_page("tech", dated, site_url="https://nycfunevents.com")
+        self.assertIn("SF Bay Area Tech, AI &amp; Startup Events", tech)
+        self.assertIn('"tz": "America/Los_Angeles"', tech)
+        film = sf_hubs.render_sf_hub_page("film", events, site_url="https://nycfunevents.com")
+        self.assertIn("Vertigo", film)
+        self.assertIn('data-store="sffun_film_theaters_v1"', film)
+        # Unstyled hubs keep the day-by-day list
+        self.assertIn('class="grid"', sf_hubs.render_sf_hub_page("jazz", dated, site_url="https://nycfunevents.com"))
+
+    def test_showtimes_are_shown_in_pacific_time(self):
+        ev = dict(_make_sample_events()[1])
+        ev["_time"] = datetime(2099, 1, 15, 20, 30, tzinfo=cities.PACIFIC)
+        html = sf_hubs.render_sf_hub_page("comedy", [ev], site_url="https://nycfunevents.com")
+        self.assertIn("8:30 PM", html)
+        self.assertNotIn("11:30 PM", html)
+
+    def test_styled_pages_write_their_show_data_beside_the_page(self):
+        events = _make_sample_events()
+        dated = [e for e in events if not e.get("film_only")]
+        with tempfile.TemporaryDirectory() as tmpdir:
+            sf_hubs.write_sf_hub_pages(tmpdir, dated, events, total_events=len(dated), n_sources=5,
+                                       site_url="https://nycfunevents.com")
+            self.assertTrue(os.path.isfile(os.path.join(tmpdir, "comedy", "shows.json")))
+            with open(os.path.join(tmpdir, "comedy", "index.html"), encoding="utf-8") as f:
+                self.assertIn('data-src="shows.json?v=', f.read())
+            self.assertFalse(os.path.exists(os.path.join(tmpdir, "jazz", "shows.json")))
+
+    def test_nyc_hub_layouts_keep_their_defaults(self):
+        import comedy_hub
+        import hub_area
+        self.assertEqual(hub_area.NYC.order, comedy_hub.BOROUGH_ORDER)
+        self.assertEqual(hub_area.NYC.display, comedy_hub.BOROUGH_DISPLAY)
+        nyc = {"name": "Late Show", "venue": "Comedy Cellar", "url": "https://example.com/c", "category": "comedy",
+               "_time": datetime(2099, 1, 15, 21, 0, tzinfo=cities.ZoneInfo("America/New_York"))}
+        hero, _filters, body = comedy_hub.render_body([nyc], lambda e: "manhattan", lambda e: False, "", "Comedy", "",
+                                                      {"manhattan": "Manhattan"})
+        self.assertIn('<p class="ch-fg-title">Borough</p>', body)
+        self.assertNotIn("data-tz=", body)
+        self.assertNotIn("SF Bay Area", hero)
+
 
 if __name__ == "__main__":
     unittest.main()
