@@ -16,6 +16,7 @@ from bs4 import BeautifulSoup
 import cities
 import scrapers as nyc_scrapers
 from sf_direct_enrichment import is_blocked_aggregator_url, resolve_lead_events
+from sf_direct_venue_pages import SF_DIRECT_VENUE_PAGE_SOURCES
 from scrapers import (
     ALLEVENTS_CATEGORY_PAGES,
     COMEDY_VENUES,
@@ -2140,7 +2141,8 @@ SF_VENUES = [
     {"name": "Luma (SF Bay Area)", "url": "https://lu.ma/sf", "ua": UA_CHROME, "scraper": scrape_luma_sf},
     {"name": "Bay Area Electronic Tickets (via 19hz leads)", "url": "https://19hz.info/eventlisting_BayArea.php", "ua": UA_CHROME, "scraper": scrape_19hz_bay_area},
     {"name": "Bay Area Direct Events (via Funcheap leads)", "url": "https://sf.funcheap.com/today/", "ua": UA_CHROME, "scraper": scrape_funcheap_sf},
-    {"name": "SF Local Venues (via Orange Walrus leads)", "url": "https://www.orangewalrus.com/", "ua": UA_CHROME, "scraper": scrape_orange_walrus},
+    # --- Live-Verified Direct SF Bay Area Venue Pages (replaces Orange Walrus) ---
+    *SF_DIRECT_VENUE_PAGE_SOURCES,
     # Note: scrape_sfstation_calendar is kept in this module as an optional backup only;
     # primary venues (SFMOMA, Grace Cathedral, Balboa, SF Heritage, etc.) are scraped directly below.
     # --- Bay Area Meetup Groups (Dancing, Hiking, Board Games, Book Clubs, Run Clubs, Comedy, Tech) ---
