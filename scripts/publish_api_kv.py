@@ -11,6 +11,7 @@ Environment:
 
 Usage (after `python server.py export html index.html`):
   python scripts/publish_api_kv.py --city nyc          # or --city boston
+  python scripts/publish_api_kv.py --city sf           # reads sanfrancisco/api/v1 (export sf html)
   python scripts/publish_api_kv.py --city nyc --dry-run
 """
 import argparse
@@ -24,6 +25,10 @@ import requests
 ACCOUNT_ID = os.environ.get("CLOUDFLARE_ACCOUNT_ID", "918a87c1185dfe7cc3e869d35cb3ff7a")
 NAMESPACE_ID = os.environ.get("EVENTS_KV_NAMESPACE", "fca3e9db46694a69a7661f36d6f26e0f")
 DAY_TTL = 4 * 24 * 3600
+
+
+def default_api_dir(city):
+    return os.path.join("sanfrancisco", "api", "v1") if city == "sf" else os.path.join("api", "v1")
 
 
 def kv_pairs(api_dir, city):
@@ -53,11 +58,11 @@ def publish(pairs, token, session=None):
 
 def main(argv=None):
     ap = argparse.ArgumentParser()
-    ap.add_argument("--city", required=True, choices=["nyc", "boston"])
-    ap.add_argument("--api-dir", default=os.path.join("api", "v1"))
+    ap.add_argument("--city", required=True, choices=["nyc", "boston", "sf"])
+    ap.add_argument("--api-dir", default=None, help="default: api/v1, or sanfrancisco/api/v1 for sf")
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args(argv)
-    pairs = kv_pairs(a.api_dir, a.city)
+    pairs = kv_pairs(a.api_dir or default_api_dir(a.city), a.city)
     size = sum(len(p["value"].encode()) for p in pairs)
     print(f"{a.city}: {len(pairs)} keys, {size / 1e6:.1f} MB")
     if a.dry_run:

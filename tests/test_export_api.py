@@ -64,6 +64,49 @@ class ExportApiTest(unittest.TestCase):
                 self.assertEqual(json.load(f)["city"], "nyc")
             self.assertEqual(len(out), 2)
 
+    def test_sf_days_and_times_are_pacific(self):
+        pt = ZoneInfo("America/Los_Angeles")
+        now = datetime(2026, 11, 28, 12, 0, tzinfo=pt)
+        # 10 PM Saturday in San Francisco is already Sunday in New York (and UTC)
+        events = [ev("Late Set", "2026-11-29T06:00:00+00:00", venue="The Chapel"),
+                  ev("Naive local time", "2026-11-28T20:00:00", venue="Bottom of the Hill")]
+        index, days = A.build_api(events, "sf", "https://nycfunevents.com/sanfrancisco", area_fn=lambda e, g: "sf", now=now, tz=pt)
+        self.assertEqual(sorted(days), ["2026-11-28"])
+        recs = {r["title"]: r for r in days["2026-11-28"]["events"]}
+        self.assertEqual(recs["Late Set"]["start"], "2026-11-28T22:00:00-08:00")
+        self.assertEqual(recs["Naive local time"]["start"], "2026-11-28T20:00:00-08:00")   # read as Pacific
+        self.assertNotIn("neighborhoods", recs["Late Set"])   # NYC neighbourhood pages don't apply
+        self.assertEqual((index["city"], index["timezone"]), ("sf", "America/Los_Angeles"))
+        self.assertEqual(index["days"][0]["url"], "https://nycfunevents.com/sanfrancisco/api/v1/days/2026-11-28.json")
+
+
+class PublishKvTest(unittest.TestCase):
+    def test_sf_city_and_default_dir(self):
+        spec = importlib.util.spec_from_file_location("publish_api_kv", os.path.join(os.path.dirname(__file__), "..", "scripts", "publish_api_kv.py"))
+        P = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(P)
+        self.assertEqual(P.default_api_dir("sf"), os.path.join("sanfrancisco", "api", "v1"))
+        self.assertEqual(P.default_api_dir("nyc"), os.path.join("api", "v1"))
+        with tempfile.TemporaryDirectory() as d:
+            A.write_api(d, [ev("Show", "2026-11-29T04:00:00+00:00")], "sf", "https://x/sanfrancisco",
+                        now=datetime(2026, 11, 28, 12, 0, tzinfo=ZoneInfo("America/Los_Angeles")), tz=ZoneInfo("America/Los_Angeles"))
+            keys = [p["key"] for p in P.kv_pairs(os.path.join(d, "api", "v1"), "sf")]
+            self.assertEqual(keys, ["sf:index", "sf:day:2026-11-28"])
+            with self.assertRaises(SystemExit):
+                P.kv_pairs(os.path.join(d, "api", "v1"), "nyc")   # index says sf
+
+
+class SfGeoTest(unittest.TestCase):
+    def test_own_pin_kept_inside_bay_area_only(self):
+        import sys
+        sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+        import server
+        from cities import SF_CONFIG
+        g = server._sf_geo({"lat": "37.7605", "lng": "-122.4212", "neighborhood": "Mission"}, SF_CONFIG)
+        self.assertEqual(g, {"neighborhood": "Mission", "lat": 37.7605, "lng": -122.4212})
+        self.assertIsNone(server._sf_geo({"lat": 40.72, "lng": -73.98}, SF_CONFIG))   # a NYC pin
+        self.assertEqual(server._sf_geo({"address": "1 Main St, Oakland, CA"}, SF_CONFIG), {"address": "1 Main St, Oakland, CA"})
+
 
 if __name__ == "__main__":
     unittest.main()

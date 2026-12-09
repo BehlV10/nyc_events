@@ -189,6 +189,38 @@ def _write_api_files(base_dir, ctx):
     return write_api(base_dir, events, "nyc", ctx["site_url"], area_fn=area, geo_fn=template._cached_geo)
 
 
+def _write_sf_api_files(base_dir, ctx, cfg):
+    """sanfrancisco/api/v1 day files for the connector's city "sf": Pacific dates, Bay Area
+    regions (sf, east_bay, peninsula, south_bay, north_bay) as areas."""
+    from zoneinfo import ZoneInfo
+
+    import template
+    from export_api import write_api
+    events = [e for _, evs in ctx["dated"] for e in evs]
+    site = ctx["site_url"].rstrip("/")
+    if not site.endswith("/" + cfg.slug):
+        site = f"{site}/{cfg.slug}"
+    token = template._CITY.set(cfg)   # region lookups use the SF config, as on the page
+    try:
+        return write_api(base_dir, events, "sf", site, area_fn=lambda e, geo: cfg.infer_city(
+            e.get("venue"), e.get("_source_venue"), geo=geo, event=e), geo_fn=lambda e: _sf_geo(e, cfg), tz=ZoneInfo(cfg.tz_name))
+    finally:
+        template._CITY.reset(token)
+
+
+def _sf_geo(e, cfg):
+    """The event's own pin (the SF feeds carry coordinates; NYC's venue pins don't apply), kept
+    only inside the Bay Area, plus its neighbourhood/address text."""
+    out = {k: e[k] for k in ("neighborhood", "address") if e.get(k)}
+    try:
+        lat, lng = float(e.get("lat")), float(e.get("lng"))
+    except (TypeError, ValueError):
+        return out or None
+    if not cfg.outside_area(lat=lat, lng=lng):
+        out.update(lat=lat, lng=lng)
+    return out or None
+
+
 def export_html(dest="index.html", source_json="events.json"):
     data = None
     if os.path.exists(source_json):
@@ -310,6 +342,12 @@ def export_sf_html(dest="sanfrancisco/index.html", source_json="sf_events.json")
         with open(os.path.join(out_dir, name), "w", encoding="utf-8") as f:
             f.write(body)
         print(f"wrote {os.path.join(os.path.basename(out_dir), name)}: {len(body.encode('utf-8')):,} bytes")
+    if ctx.get("dated") is not None:
+        try:  # connector data (city "sf"), published to KV by scripts/publish_api_kv.py --city sf
+            written = _write_sf_api_files(out_dir, ctx, SF_CONFIG)
+            print(f"wrote SF API data files: {len(written)} files")
+        except Exception as exc:  # noqa: BLE001 - the page is already written
+            print(f"Warning: failed to write SF API data files: {exc}")
 
 
 def run_diagnostics(filter_name=None):

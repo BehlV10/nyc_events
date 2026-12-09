@@ -38,6 +38,13 @@ test("resolveDates handles relative words in New York time", () => {
   assert.equal(capped.to, "2099-12-11"); // 14 days max
 });
 
+test("resolveDates uses the city's own time zone", () => {
+  const late = new Date("2099-11-29T06:00:00Z");   // Sat 10 PM in San Francisco, Sun 1 AM in New York
+  assert.equal(resolveDates({ when: "today" }, late).from, "2099-11-29");
+  assert.equal(resolveDates({ when: "today" }, late, "America/Los_Angeles").from, "2099-11-28");
+  assert.deepEqual(resolveDates({ when: "this weekend" }, late, "America/Los_Angeles"), { from: "2099-11-28", to: "2099-11-29", tonight: false });
+});
+
 test("minPrice", () => {
   assert.equal(minPrice({ price: "$25–$45" }), 25);
   assert.equal(minPrice({ free: true }), 0);
@@ -218,4 +225,61 @@ test("legacy clients are unchanged: initialize works and results have no modern 
   const list = await rpc(e, { jsonrpc: "2.0", id: 2, method: "tools/list" });
   assert.equal(list.body.result.resultType, undefined);
   assert.equal(list.body.result.ttlMs, undefined);
+});
+
+// ---------- SF Bay Area (city "sf", Pacific time) ----------
+
+function sfEnv(now) {
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Los_Angeles" }).format(now);
+  const plus = (n) => { const d = new Date(`${today}T12:00:00Z`); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+  const tmrw = plus(1);
+  const sfEv = (id, title, extra = {}) => ({ id, title, start: `${tmrw}T19:00:00-08:00`, venue: "The Chapel", area: "sf", neighborhood: "Mission",
+    lat: 37.7605, lng: -122.4212, price: "$20", free: false, category: "music", url: `https://sf.example/${id}`, source: "The Chapel (SF)", ...extra });
+  const store = {
+    "sf:index": JSON.stringify({ city: "sf", timezone: "America/Los_Angeles", first_day: today, last_day: plus(20), categories: { music: 3 }, areas: { sf: 2, east_bay: 1 } }),
+    [`sf:day:${tmrw}`]: day(tmrw, [
+      sfEv("s1", "Indie Night"),
+      sfEv("s2", "Fox Theater Show", { venue: "Fox Theater (Oakland, CA)", address: "1807 Telegraph Ave, Oakland, CA", area: "east_bay", neighborhood: undefined, lat: 37.8077, lng: -122.2697 }),
+      sfEv("s3", "Free Park Concert", { venue: "Stern Grove", area: "sf", neighborhood: "Sunset", free: true, price: "Free", lat: 37.7357, lng: -122.4774 }),
+    ]),
+  };
+  return { e: { EVENTS: { get: async (k) => store[k] ?? null } }, today, tmrw };
+}
+
+const sfCall = (e, name, args) => rpc(e, { jsonrpc: "2.0", id: 9, method: "tools/call", params: { name, arguments: args } }).then((r) => r.body.result);
+
+test("sf: city aliases, Pacific times, SF link and region names", async () => {
+  const { e, tmrw } = sfEnv(new Date());
+  const r = await sfCall(e, "search_events", { city: "San Francisco", when: tmrw });
+  assert.equal(r.isError, undefined);
+  assert.equal(r.structuredContent.city, "sf");
+  assert.equal(r.structuredContent.count, 3);
+  assert.match(r.content[0].text, /SF Bay Area/);
+  assert.match(r.content[0].text, /nycfunevents\.com\/sanfrancisco/);
+  assert.match(r.content[0].text, /7:00\s?PM — Indie Night @ The Chapel, Mission/);   // Pacific, not 10 PM Eastern
+  assert.match(r.content[0].text, /Fox Theater Show @ Fox Theater \(Oakland, CA\), East Bay/);
+  for (const city of ["sf", "bay area", "SF"]) {
+    assert.equal((await sfCall(e, "search_events", { city, when: tmrw })).structuredContent.count, 3, city);
+  }
+});
+
+test("sf: regions and towns as area, free filter, events_near", async () => {
+  const { e, tmrw } = sfEnv(new Date());
+  const ids = async (args) => (await sfCall(e, "search_events", { city: "sf", when: tmrw, ...args })).structuredContent.events.map((x) => x.id);
+  assert.deepEqual(await ids({ area: "East Bay" }), ["s2"]);
+  assert.deepEqual(await ids({ area: "Oakland" }), ["s2"]);            // a town: matched on venue/address
+  assert.deepEqual(await ids({ area: "san francisco" }), ["s1", "s3"]);
+  assert.deepEqual(await ids({ neighborhood: "Mission" }), ["s1"]);
+  assert.deepEqual(await ids({ free_only: true }), ["s3"]);
+  const near = await sfCall(e, "events_near", { city: "sf", near: "Mission", radius_miles: 5, when: tmrw });
+  assert.deepEqual(near.structuredContent.events.map((x) => x.id), ["s1", "s3"]);
+  const areas = await sfCall(e, "list_areas", { city: "sf" });
+  assert.match(areas.content[0].text, /SF Bay Area/);
+});
+
+test("sf: REST day files", async () => {
+  const { e } = sfEnv(new Date());
+  const idx = await worker.fetch(new Request("https://mcp.test/v1/sf/index.json"), e);
+  assert.equal(idx.status, 200);
+  assert.equal((await idx.json()).city, "sf");
 });
