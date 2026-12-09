@@ -21,15 +21,15 @@ DAYS_AHEAD = 21
 API_DIR = os.path.join("api", "v1")
 
 
-def _start(e):
+def _start(e, tz=EASTERN):
     t = e.get("_time")
     if isinstance(t, datetime):
-        return t if t.tzinfo else t.replace(tzinfo=EASTERN)
+        return t if t.tzinfo else t.replace(tzinfo=tz)
     try:
         t = datetime.fromisoformat(str(e.get("date") or "").replace("Z", "+00:00"))
     except ValueError:
         return None
-    return t if t.tzinfo else t.replace(tzinfo=EASTERN)
+    return t if t.tzinfo else t.replace(tzinfo=tz)
 
 
 def _key(text):
@@ -44,8 +44,11 @@ def _clean(text, limit):
     return re.sub(r"\s+", " ", str(text or "")).strip()[:limit] or None
 
 
-def _areas(e, geo):
-    """The neighbourhood pages the event is listed on (neighborhood_pages.areas_of), as names."""
+def _areas(e, geo, city):
+    """The neighbourhood pages the event is listed on (neighborhood_pages.areas_of), as names.
+    Those pages are NYC's (or Boston's, in its copy of this module); other cities have none."""
+    if city == "sf":
+        return None
     try:
         import neighborhood_pages
         return neighborhood_pages.area_names(e) or None   # its own pin check: area-only venues don't count
@@ -53,14 +56,15 @@ def _areas(e, geo):
         return None
 
 
-def event_record(e, city, area_fn=None, geo_fn=None):
-    """The public listing for one event, or None when it has no title/start/link."""
-    start = _start(e)
+def event_record(e, city, area_fn=None, geo_fn=None, tz=EASTERN):
+    """The public listing for one event, or None when it has no title/start/link. Times are
+    written in the city's own zone (`tz`)."""
+    start = _start(e, tz)
     title = _clean(e.get("name") or e.get("title"), 200)
     url = e.get("url")
     if not start or not title or not url or e.get("film_only"):
         return None
-    local = start.astimezone(EASTERN)
+    local = start.astimezone(tz)
     venue = _clean(e.get("venue"), 120)
     geo = None
     if geo_fn:
@@ -83,7 +87,7 @@ def event_record(e, city, area_fn=None, geo_fn=None):
         "address": _clean(e.get("address") or (geo or {}).get("address"), 160),
         "area": area if area and area not in ("other", "citywide") else None,
         "neighborhood": _clean((geo or {}).get("neighborhood") or e.get("neighborhood"), 60),
-        "neighborhoods": _areas(e, geo),
+        "neighborhoods": _areas(e, geo, city),
         "lat": round(float(geo["lat"]), 5) if geo and geo.get("lat") is not None else None,
         "lng": round(float(geo["lng"]), 5) if geo and geo.get("lng") is not None else None,
         "price": _clean(e.get("price"), 40),
@@ -95,7 +99,7 @@ def event_record(e, city, area_fn=None, geo_fn=None):
     end = e.get("end")
     if end:
         try:
-            rec["end"] = datetime.fromisoformat(str(end).replace("Z", "+00:00")).astimezone(EASTERN).isoformat()
+            rec["end"] = datetime.fromisoformat(str(end).replace("Z", "+00:00")).astimezone(tz).isoformat()
         except ValueError:
             pass
     if e.get("sold_out"):
@@ -103,14 +107,14 @@ def event_record(e, city, area_fn=None, geo_fn=None):
     return {k: v for k, v in rec.items() if v is not None}
 
 
-def build_api(events, city, site_url, area_fn=None, geo_fn=None, now=None, days=DAYS_AHEAD):
+def build_api(events, city, site_url, area_fn=None, geo_fn=None, now=None, days=DAYS_AHEAD, tz=EASTERN):
     """(index, {date: day_payload}) for the events in the next `days` days, one record per
-    title+start+venue (the first wins), in start order."""
-    now = (now or datetime.now(EASTERN)).astimezone(EASTERN)
+    title+start+venue (the first wins), in start order. Days are local to `tz`."""
+    now = (now or datetime.now(tz)).astimezone(tz)
     first, last = now.date(), now.date() + timedelta(days=days - 1)
     by_day, seen = {}, set()
     for e in events:
-        rec = event_record(e, city, area_fn, geo_fn)
+        rec = event_record(e, city, area_fn, geo_fn, tz)
         if not rec:
             continue
         start = datetime.fromisoformat(rec["start"])
@@ -134,6 +138,7 @@ def build_api(events, city, site_url, area_fn=None, geo_fn=None, now=None, days=
     index = {
         "schema_version": SCHEMA_VERSION,
         "city": city,
+        "timezone": str(tz),
         "site": site,
         "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "first_day": first.isoformat(),
@@ -147,10 +152,10 @@ def build_api(events, city, site_url, area_fn=None, geo_fn=None, now=None, days=
     return index, days_out
 
 
-def write_api(base_dir, events, city, site_url, area_fn=None, geo_fn=None, now=None):
+def write_api(base_dir, events, city, site_url, area_fn=None, geo_fn=None, now=None, tz=EASTERN):
     """Write api/v1/index.json and api/v1/days/*.json under base_dir (old day files removed).
     Returns the written paths."""
-    index, days = build_api(events, city, site_url, area_fn, geo_fn, now=now)
+    index, days = build_api(events, city, site_url, area_fn, geo_fn, now=now, tz=tz)
     root = os.path.join(base_dir, API_DIR)
     day_dir = os.path.join(root, "days")
     if os.path.isdir(day_dir):

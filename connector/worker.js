@@ -1,39 +1,50 @@
-// MCP connector for NYC Fun Events and Wicked Boston Events.
+// MCP connector for NYC Fun Events (and its SF Bay Area page) and Wicked Boston Events.
 //
 // A remote MCP server (Streamable HTTP transport, JSON responses) on Cloudflare Workers. It reads
 // the day files that each site's build publishes to Workers KV (see export_api.py and
 // scripts/publish_api_kv.py): "<city>:index" and "<city>:day:YYYY-MM-DD".
 //
+// Cities: nyc, boston, sf. Each city's dates and times are local to it (SF is Pacific time).
 // Tools (all read-only): search_events, events_near, get_event, list_categories, list_areas.
 // Results are the short public listing with a link back to each event's own page.
 
 import { SKILLS } from "./skills.js";
 
-const SERVER_INFO = { name: "nyc-boston-events", title: "NYC Fun Events & Wicked Boston Events", version: "1.0.0" };
+const SERVER_INFO = { name: "nyc-boston-events", title: "NYC Fun Events, Wicked Boston Events & SF Bay Area", version: "1.1.0" };
 const PROTOCOL_VERSIONS = ["2025-06-18", "2025-03-26", "2024-11-05"];   // legacy era: initialize handshake
 const MODERN_VERSIONS = ["2026-07-28"];                                    // stateless: server/discover, per-request _meta
 const ALL_VERSIONS = [...MODERN_VERSIONS, ...PROTOCOL_VERSIONS];
 const CACHEABLE = { ttlMs: 5 * 60 * 1000, cacheScope: "public" };
 const SKILLS_EXT = "io.modelcontextprotocol/skills";
 const CITIES = {
-  nyc: { label: "New York City", site: "https://nycfunevents.com" },
-  boston: { label: "Boston area (Boston, Cambridge, Somerville and nearby)", site: "https://www.wickedbostonevents.com" },
+  nyc: { label: "New York City", site: "https://nycfunevents.com", tz: "America/New_York" },
+  boston: { label: "Boston area (Boston, Cambridge, Somerville and nearby)", site: "https://www.wickedbostonevents.com", tz: "America/New_York" },
+  sf: { label: "SF Bay Area (San Francisco, East Bay, Peninsula, South Bay, North Bay)", site: "https://nycfunevents.com/sanfrancisco",
+    tz: "America/Los_Angeles", areas: { sf: "San Francisco", east_bay: "East Bay", peninsula: "Peninsula", south_bay: "South Bay", north_bay: "North Bay" } },
 };
-const TZ = "America/New_York";
+// What people (and models) call each city, beyond its key.
+const CITY_ALIASES = { "new york": "nyc", "new york city": "nyc", ny: "nyc", "san francisco": "sf", sanfrancisco: "sf",
+  "san francisco bay area": "sf", "bay area": "sf", "sf bay area": "sf", sfo: "sf" };
+// Other names for the Bay Area regions the listings use. Any other SF "area" (Oakland, Berkeley, San Jose)
+// is matched against the venue/address text, like a neighborhood.
+const AREA_ALIASES = { san_francisco: "sf", sf_city: "sf", eastbay: "east_bay", southbay: "south_bay", silicon_valley: "south_bay",
+  northbay: "north_bay", marin: "north_bay", north_bay_marin: "north_bay" };
+const TZ = CITIES.nyc.tz;   // default when no city is given
 const MAX_LIMIT = 50;
 const MAX_DAYS = 14;
 
 const INSTRUCTIONS =
-  "Live listings of things to do in New York City and the Boston area (concerts, comedy, nightlife, " +
-  "theater, markets, family, free events and more), refreshed from hundreds of venue calendars. " +
-  "Use search_events for 'what's on' questions and events_near for location questions. Dates are " +
-  "local (America/New_York). Always give users the event's link and mention the source site.";
+  "Live listings of things to do in New York City, the Boston area and the San Francisco Bay Area (concerts, " +
+  "comedy, nightlife, theater, markets, family, free events and more), refreshed from hundreds of venue calendars. " +
+  "Use search_events for 'what's on' questions and events_near for location questions. Dates and times are " +
+  "local to the city (America/New_York for nyc and boston, America/Los_Angeles for sf). Always give users the " +
+  "event's link and mention the source site.";
 
 // ---------- small helpers ----------
 
-function localParts(d = new Date()) {
+function localParts(d = new Date(), tz = TZ) {
   const p = Object.fromEntries(
-    new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit", weekday: "short", hour: "2-digit", hour12: false })
+    new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit", weekday: "short", hour: "2-digit", hour12: false })
       .formatToParts(d).map((x) => [x.type, x.value]));
   return { date: `${p.year}-${p.month}-${p.day}`, weekday: p.weekday, hour: Number(p.hour) % 24 };
 }
@@ -46,10 +57,11 @@ function addDays(iso, n) {
 
 const WEEKDAYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
 
-/** "today" | "tonight" | "tomorrow" | "this weekend" | "next 7 days" | "saturday" | YYYY-MM-DD -> [from, to] dates. */
-export function resolveDates(args, now = new Date()) {
-  const today = localParts(now).date;
-  const dow = WEEKDAYS.indexOf(localParts(now).weekday.toLowerCase().slice(0, 3));
+/** "today" | "tonight" | "tomorrow" | "this weekend" | "next 7 days" | "saturday" | YYYY-MM-DD -> [from, to] dates,
+ * in the city's own time zone. */
+export function resolveDates(args, now = new Date(), tz = TZ) {
+  const today = localParts(now, tz).date;
+  const dow = WEEKDAYS.indexOf(localParts(now, tz).weekday.toLowerCase().slice(0, 3));
   let from = args.start_date, to = args.end_date;
   const w = (args.when || args.date || "").toString().trim().toLowerCase();
   if (!from && w) {
@@ -103,12 +115,22 @@ function listing(ev, city) {
   return Object.fromEntries(Object.entries(out).filter(([, v]) => v !== undefined && v !== null));
 }
 
-function lineFor(ev) {
+function areaLabel(area, city) {
+  const named = CITIES[city] && CITIES[city].areas && CITIES[city].areas[area];
+  return named || (area || "").replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+}
+
+export function normCity(city) {
+  const c = norm(city);
+  return CITIES[c] ? c : CITY_ALIASES[c] || city;
+}
+
+function lineFor(ev, city) {
   const t = new Date(ev.start);
-  const when = new Intl.DateTimeFormat("en-US", { timeZone: TZ, weekday: "short", month: "short", day: "numeric",
+  const when = new Intl.DateTimeFormat("en-US", { timeZone: (CITIES[city] || CITIES.nyc).tz, weekday: "short", month: "short", day: "numeric",
     ...(ev.time_known === false ? {} : { hour: "numeric", minute: "2-digit" }) }).format(t);
   const venue = ev.venue && !norm(ev.title).includes(norm(ev.venue)) ? ev.venue : null;
-  const area = ev.neighborhood || (ev.area || "").replace("_", " ").replace(/\b\w/g, (c) => c.toUpperCase());
+  const area = ev.neighborhood || areaLabel(ev.area, city);
   const where = venue ? ` @ ${[venue, area].filter(Boolean).join(", ")}` : area ? ` · ${area}` : "";
   const extras = [ev.price, ev.sold_out ? "SOLD OUT" : null, ev.distance_miles != null ? `${ev.distance_miles} mi` : null].filter(Boolean).join(" · ");
   return `- ${when} — ${ev.title}${where}${extras ? ` (${extras})` : ""} ${ev.url} [id ${ev.id}]`;
@@ -135,7 +157,7 @@ async function eventsBetween(env, city, from, to) {
 
 // ---------- tools ----------
 
-const CITY_PARAM = { type: "string", enum: Object.keys(CITIES), description: "'nyc' for New York City, 'boston' for Boston/Cambridge/Somerville." };
+const CITY_PARAM = { type: "string", enum: Object.keys(CITIES), description: "'nyc' for New York City, 'boston' for Boston/Cambridge/Somerville, 'sf' for San Francisco and the Bay Area (Oakland, Berkeley, San Jose, Palo Alto, Marin...)." };
 const WHEN_PARAM = { type: "string", description: "'today', 'tonight', 'tomorrow', 'this weekend', 'next weekend', 'this week', 'next 7 days', a weekday like 'saturday', or YYYY-MM-DD. Defaults to today." };
 const FILTERS = {
   start_date: { type: "string", description: "Range start, YYYY-MM-DD (instead of 'when')." },
@@ -151,14 +173,14 @@ export const TOOLS = [
   {
     name: "search_events",
     title: "Search events",
-    description: "Find upcoming events in NYC or the Boston area by date, area, category, price or keywords. Use for questions like 'free comedy in Brooklyn tonight' or 'family events in Cambridge this weekend'.",
-    inputSchema: { type: "object", properties: { city: CITY_PARAM, when: WHEN_PARAM, area: { type: "string", description: "NYC borough (manhattan, brooklyn, queens, bronx, staten_island) or Boston-area city (boston, cambridge, somerville). See list_areas." }, neighborhood: { type: "string", description: "Neighborhood name to match, e.g. 'Williamsburg', 'Lower East Side', 'Jamaica Plain'." }, after_hour: { type: "integer", minimum: 0, maximum: 23, description: "Only events starting at or after this local hour (e.g. 18 for evening)." }, ...FILTERS }, required: ["city"] },
+    description: "Find upcoming events in NYC, the Boston area or the SF Bay Area by date, area, category, price or keywords. Use for questions like 'free comedy in Brooklyn tonight', 'family events in Cambridge this weekend' or 'live music in Oakland on Saturday'.",
+    inputSchema: { type: "object", properties: { city: CITY_PARAM, when: WHEN_PARAM, area: { type: "string", description: "NYC borough (manhattan, brooklyn, queens, bronx, staten_island), Boston-area city (boston, cambridge, somerville), or Bay Area region (sf, east_bay, peninsula, south_bay, north_bay). See list_areas." }, neighborhood: { type: "string", description: "Neighborhood or town name to match, e.g. 'Williamsburg', 'Lower East Side', 'Jamaica Plain', 'Mission', 'Oakland'." }, after_hour: { type: "integer", minimum: 0, maximum: 23, description: "Only events starting at or after this local hour (e.g. 18 for evening)." }, ...FILTERS }, required: ["city"] },
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   },
   {
     name: "events_near",
     title: "Events near a place",
-    description: "Find events near a point (lat/lng) or a neighborhood name, sorted by distance. Use for 'what's on near me / near Prospect Park / near Harvard Square'.",
+    description: "Find events near a point (lat/lng) or a neighborhood name, sorted by distance. Use for 'what's on near me / near Prospect Park / near Harvard Square / near the Mission'.",
     inputSchema: { type: "object", properties: { city: CITY_PARAM, lat: { type: "number" }, lng: { type: "number" }, near: { type: "string", description: "Neighborhood or venue name to center on when lat/lng aren't known." }, radius_miles: { type: "number", description: "Default 1, max 5." }, when: WHEN_PARAM, ...FILTERS }, required: ["city"] },
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   },
@@ -179,17 +201,21 @@ export const TOOLS = [
   {
     name: "list_areas",
     title: "List areas",
-    description: "Areas (NYC boroughs, or Boston/Cambridge/Somerville) with event counts for the next three weeks.",
+    description: "Areas (NYC boroughs; Boston/Cambridge/Somerville; or SF Bay Area regions) with event counts for the next three weeks.",
     inputSchema: { type: "object", properties: { city: CITY_PARAM }, required: ["city"] },
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   },
 ];
 
-function applyFilters(evs, args, tonight) {
+function applyFilters(evs, args, tonight, tz = TZ) {
   const q = norm(args.query);
   const cat = norm(args.category);
-  const area = norm(args.area).replace(/ /g, "_");
-  const hood = norm(args.neighborhood);
+  let area = norm(args.area).replace(/ /g, "_");
+  let hood = norm(args.neighborhood);
+  if (area && CITIES[args.city] && CITIES[args.city].areas) {
+    area = AREA_ALIASES[area] || area;
+    if (!CITIES[args.city].areas[area]) { hood = hood || area.replace(/_/g, " "); area = ""; }   // a town, not a region
+  }
   return evs.filter((ev) => {
     if (cat && norm(ev.category) !== cat) return false;
     if (area && (ev.area || "") !== area) return false;
@@ -197,7 +223,7 @@ function applyFilters(evs, args, tonight) {
     if (args.free_only && !ev.free) return false;
     if (args.max_price != null) { const p = minPrice(ev); if (p == null || p > args.max_price) return false; }
     if (q && !q.split(/\s+/).every((w) => norm(`${ev.title} ${ev.venue} ${ev.source} ${ev.category}`).includes(w))) return false;
-    const hour = ev.time_known === false ? null : localParts(new Date(ev.start)).hour;
+    const hour = ev.time_known === false ? null : localParts(new Date(ev.start), tz).hour;
     if (args.after_hour != null && (hour == null || hour < args.after_hour)) return false;
     if (tonight && (hour == null || hour < 17)) return false;
     if (new Date(ev.start) < new Date(Date.now() - 2 * 3600 * 1000)) return false;
@@ -208,7 +234,7 @@ function applyFilters(evs, args, tonight) {
 function result(city, items, header, structured) {
   const site = CITIES[city].site;
   const text = items.length
-    ? `${header}\n${items.map(lineFor).join("\n")}\n\nListings from ${site} — share each event's link; details can change, so check the event page.`
+    ? `${header}\n${items.map((e) => lineFor(e, city)).join("\n")}\n\nListings from ${site} — share each event's link; details can change, so check the event page.`
     : `${header}\nNo matching events. Try a wider date range, another area, or fewer filters.`;
   return { content: [{ type: "text", text }], structuredContent: { city, count: items.length, events: items.map((e) => listing(e, city)), ...structured } };
 }
@@ -217,7 +243,7 @@ async function centerFor(env, city, args) {
   if (args.lat != null && args.lng != null) return { lat: args.lat, lng: args.lng, label: `${args.lat}, ${args.lng}` };
   const want = norm(args.near);
   if (!want) return null;
-  const today = localParts().date;
+  const today = localParts(new Date(), CITIES[city].tz).date;
   const evs = await eventsBetween(env, city, today, addDays(today, 6));
   const pts = evs.filter((e) => e.lat != null && norm(`${e.neighborhood} ${e.venue} ${e.address}`).includes(want));
   if (!pts.length) return null;
@@ -226,8 +252,10 @@ async function centerFor(env, city, args) {
 }
 
 export async function callTool(env, name, args = {}) {
-  const city = args.city;
-  if (!CITIES[city]) throw new ToolError(`city must be one of: ${Object.keys(CITIES).join(", ")}`);
+  const city = normCity(args.city);
+  if (!CITIES[city]) throw new ToolError(`city must be one of: ${Object.keys(CITIES).join(", ")} (sf = San Francisco Bay Area)`);
+  args = { ...args, city };
+  const tz = CITIES[city].tz;
   const limit = Math.min(Math.max(Number(args.limit) || 20, 1), MAX_LIMIT);
 
   if (name === "list_categories" || name === "list_areas") {
@@ -240,16 +268,16 @@ export async function callTool(env, name, args = {}) {
   }
 
   if (name === "get_event") {
-    const today = localParts().date;
+    const today = localParts(new Date(), tz).date;
     const from = /^\d{4}-\d{2}-\d{2}$/.test(args.date || "") ? args.date : today;
     const to = /^\d{4}-\d{2}-\d{2}$/.test(args.date || "") ? args.date : addDays(today, MAX_DAYS - 1);
     const ev = (await eventsBetween(env, city, from, to)).find((e) => e.id === args.id);
     if (!ev) throw new ToolError(`No upcoming event with id ${args.id}. Ids come from search_events results.`);
-    return { content: [{ type: "text", text: `${lineFor(ev)}\nAddress: ${ev.address || "see event page"}\nSource: ${ev.source || CITIES[city].site}` }], structuredContent: listing(ev, city) };
+    return { content: [{ type: "text", text: `${lineFor(ev, city)}\nAddress: ${ev.address || "see event page"}\nSource: ${ev.source || CITIES[city].site}` }], structuredContent: listing(ev, city) };
   }
 
-  const { from, to, tonight } = resolveDates(args);
-  let evs = applyFilters(await eventsBetween(env, city, from, to), args, tonight);
+  const { from, to, tonight } = resolveDates(args, new Date(), tz);
+  let evs = applyFilters(await eventsBetween(env, city, from, to), args, tonight, tz);
   const range = from === to ? from : `${from} to ${to}`;
 
   if (name === "events_near") {
@@ -446,8 +474,8 @@ export default {
         terms_of_service: "https://nycfunevents.com/terms/", contact: "hello@nycfunevents.com" });
     }
     // Plain read-only JSON for non-MCP clients (the Notion Worker sync):
-    // /v1/<city>/index.json and /v1/<city>/days/YYYY-MM-DD.json
-    const rest = url.pathname.match(/^\/v1\/(nyc|boston)\/(?:(index)|days\/(\d{4}-\d{2}-\d{2}))\.json$/);
+    // /v1/<city>/index.json (city: nyc, boston, sf) and /v1/<city>/days/YYYY-MM-DD.json
+    const rest = url.pathname.match(/^\/v1\/(nyc|boston|sf)\/(?:(index)|days\/(\d{4}-\d{2}-\d{2}))\.json$/);
     if (rest && request.method === "GET") {
       const value = await kvJson(env, rest[2] ? `${rest[1]}:index` : `${rest[1]}:day:${rest[3]}`);
       return value ? json(value, 200, { "Cache-Control": "public, max-age=300" }) : json({ error: "not found" }, 404);

@@ -5,10 +5,10 @@
 
 const EVENTS_CONCIERGE = `---
 name: events-concierge
-description: Plan outings and answer "what's on" questions for New York City and the Boston area (Boston, Cambridge, Somerville) with the NYC & Boston Events tools. Use when someone asks for things to do, events, shows, concerts, comedy, nightlife, markets, family or free activities on a date or near a place in NYC or Boston.
+description: Plan outings and answer "what's on" questions for New York City, the Boston area (Boston, Cambridge, Somerville) and the San Francisco Bay Area with the NYC, Boston & SF events tools. Use when someone asks for things to do, events, shows, concerts, comedy, nightlife, markets, family or free activities on a date or near a place in NYC, Boston or the Bay Area.
 ---
 
-# Events concierge (NYC & Boston)
+# Events concierge (NYC, Boston & SF Bay Area)
 
 Help people find something good to do, fast, from live listings. The tools are read-only and cover
 the next two weeks; listings refresh at least twice a day.
@@ -17,7 +17,8 @@ the next two weeks; listings refresh at least twice a day.
 
 - \`city: "nyc"\` for New York City (Manhattan, Brooklyn, Queens, the Bronx, Staten Island).
 - \`city: "boston"\` for Boston, Cambridge, Somerville and nearby.
-- Anything else (Jersey City, Providence, LA): say these tools only cover NYC and the Boston area.
+- \`city: "sf"\` for San Francisco and the Bay Area (Oakland, Berkeley, San Jose, Palo Alto, Marin and nearby).
+- Anything else (Jersey City, Providence, LA): say these tools only cover NYC, the Boston area and the SF Bay Area.
 - If it's unclear which city they mean, ask once.
 
 ## Pick the tool
@@ -35,10 +36,13 @@ the next two weeks; listings refresh at least twice a day.
 
 - **Dates:** pass the person's words as \`when\`: \`today\`, \`tonight\`, \`tomorrow\`, \`this weekend\`,
   \`next weekend\`, \`this week\`, \`next 7 days\`, a weekday (\`saturday\`), or \`YYYY-MM-DD\`. For a span,
-  use \`start_date\` + \`end_date\` (at most 14 days). Times are New York time.
+  use \`start_date\` + \`end_date\` (at most 14 days). Times are local: New York time for NYC and Boston,
+  Pacific time for SF.
 - **Evening plans:** add \`after_hour\` (e.g. \`18\`) for "after work" or "tonight late" requests.
 - **Areas:** NYC \`area\` is \`manhattan\`, \`brooklyn\`, \`queens\`, \`bronx\` or \`staten_island\`; Boston \`area\` is
-  \`boston\`, \`cambridge\` or \`somerville\`.
+  \`boston\`, \`cambridge\` or \`somerville\`; SF \`area\` is a region (\`sf\` for the city itself, \`east_bay\`,
+  \`peninsula\`, \`south_bay\`, \`north_bay\`). For one Bay Area town (Oakland, Berkeley, San Jose), pass it as
+  \`neighborhood\`.
 - **Categories** are broad: \`music\`, \`comedy\`, \`clubbing\`, \`theater\`, \`film\`, \`art\`, \`family\`, \`food\`,
   \`markets\`, \`dance\`, \`sports\`, \`outdoors\`, \`books\`, \`gaming\`, \`community\` and more (\`list_categories\`
   gives the live list). Genres and formats are keywords, not categories: jazz = \`category: "music"\` +
@@ -62,7 +66,7 @@ For "plan my Saturday night in Brooklyn" style requests:
   event's link. Mark sold-out events or leave them out.
 - Always include each event's own link; the venue or ticket page has the final word on times and prices.
 - Credit the source once: NYC Fun Events (nycfunevents.com) for NYC, Wicked Boston Events
-  (wickedbostonevents.com) for Boston.
+  (wickedbostonevents.com) for Boston, SF Bay Area Fun Events (nycfunevents.com/sanfrancisco) for SF.
 - Don't invent details the listing doesn't have (no guessed prices, ages or lineups). If the time
   shows as a date only, say "time TBA".
 - These tools can't buy tickets, hold spots or check availability; send people to the event link.
