@@ -4284,13 +4284,15 @@ def _dice_events_from_page(page_url, ua):
 DICE_MAX_GENRE_PAGES = 70
 
 
-def _dice_genre_suffixes(ua):
+def _dice_genre_suffixes(ua, base=None):
     """Genre sub-pages (/music/gig/jazz, /music/dj/techno, ...) listed by each primary page's
-    secondaryFilters; each browse page only carries ~24 events, so genres widen coverage."""
+    secondaryFilters; each browse page only carries ~24 events, so genres widen coverage.
+    base: another city's browse URL (default NYC)."""
+    base = base or DICE_NYC_BASE
     out = []
     for primary in ("/music/gig", "/music/dj", "/music/party", "/culture/comedy", "/culture/social"):
         try:
-            props = _dice_page_props(DICE_NYC_BASE + primary, ua)
+            props = _dice_page_props(base + primary, ua)
         except Exception:
             continue
         for f in props.get("secondaryFilters") or []:
@@ -7177,6 +7179,9 @@ LUMA_CALENDAR_SEEDS = {
     "cal-XcMpy1tLcMbeoah": "letters for later (The Rabbit Books and Bar)",
 }
 LUMA_CALENDARS_CACHE_PATH = os.path.join(CACHE_DIR, "luma_calendars.json")
+# Every calendar we know (seeds + discovered, ~370 in Dec 2026). Reading only the first 80 left
+# ~450 NYC events a run unread; Luma answered 290 calendar requests at 4-6 threads without refusing.
+LUMA_MAX_CALENDARS = 400
 LUMA_LOCAL_CATEGORIES = {
     "cat-family": "Family", "cat-books": "Books", "cat-games": "Games", "cat-fooddrink": "Food & Drink",
     "cat-running": "Running", "cat-AzVAf6VmE9JEre4": "Arts & Culture", "cat-climate": "Climate",
@@ -7292,8 +7297,8 @@ def scrape_luma_calendars(url, ua):
             return []
 
     events, seen = [], set()
-    with ThreadPoolExecutor(max_workers=8) as ex:
-        for entries in ex.map(fetch, list(cals)[:80]):
+    with ThreadPoolExecutor(max_workers=6) as ex:
+        for entries in ex.map(fetch, list(cals)[:LUMA_MAX_CALENDARS]):
             cal_events = []
             for entry in entries:
                 ev = _luma_entry_to_event(entry, now)
@@ -10172,7 +10177,7 @@ def scrape_juilliard(url, ua, pages=3):
     return events
 
 
-def scrape_venuepilot(url, ua, account_id=None):
+def scrape_venuepilot(url, ua, account_id=None, tz=None):
     """VenuePilot's public widget GraphQL feed (the calendar widget clubs embed on their sites).
 
     `url` is the club's own site; the account id comes from its `venuepilotSettings.accountIds`."""
@@ -10182,7 +10187,8 @@ def scrape_venuepilot(url, ua, account_id=None):
         if not m:
             return []
         account_id = int(m.group(1))
-    today = datetime.now(EASTERN).date().isoformat()
+    tz = tz or EASTERN
+    today = datetime.now(tz).date().isoformat()
     query = (
         "query($ids:[Int!],$start:String){ paginatedEvents(arguments:{accountIds:$ids, startDate:$start, limit:500})"
         " { collection { id name date startTime status ticketsUrl description"
@@ -10203,7 +10209,7 @@ def scrape_venuepilot(url, ua, account_id=None):
             continue
         if str(r.get("status") or "").lower() in ("cancelled", "canceled", "postponed"):
             continue
-        dt = _local_iso_to_utc(f"{r['date']}T{r.get('startTime') or '20:00:00'}")
+        dt = _local_iso_to_utc(f"{r['date']}T{r.get('startTime') or '20:00:00'}", tz)
         if dt is None or dt < now:
             continue
         venue = r.get("venue") or {}
@@ -14361,6 +14367,160 @@ def _bli_dates(text, today):
     return out
 
 
+
+# Brooklyn Public Library branches (NYC Open Data feuq-due4), keyed by the name BPL events use
+# without " Library": pins events to the branch's neighbourhood.
+BPL_BRANCHES = {
+    "adams street": ("9 Adams Street, Brooklyn, NY 11201", 40.70330, -73.98966),
+    "arlington": ("203 Arlington Avenue, Brooklyn, NY 11207", 40.68069, -73.88724),
+    "bay ridge": ("7223 Ridge Boulevard, Brooklyn, NY 11209", 40.63363, -74.02954),
+    "bedford": ("496 Franklin Avenue, Brooklyn, NY 11238", 40.68181, -73.95616),
+    "borough park": ("1265 43rd Street, Brooklyn, NY 11219", 40.63889, -73.98900),
+    "brighton beach": ("16 Brighton First Road, Brooklyn, NY 11235", 40.57611, -73.96677),
+    "brooklyn heights": ("280 Cadman Plaza West, Brooklyn, NY 11201", 40.69568, -73.99135),
+    "brower park": ("725 St. Marks Avenue, Brooklyn, NY 11216", 40.67537, -73.94857),
+    "brownsville": ("61 Glenmore Avenue, Brooklyn, NY 11212", 40.67153, -73.90860),
+    "bushwick": ("340 Bushwick Avenue, Brooklyn, NY 11206", 40.70456, -73.93962),
+    "canarsie": ("1580 Rockaway Parkway, Brooklyn, NY 11236", 40.64221, -73.89952),
+    "carroll gardens": ("396 Clinton Street, Brooklyn, NY 11231", 40.68321, -73.99802),
+    "center for brooklyn history": ("128 Pierrepont Street, Brooklyn, NY 11201", 40.69483, -73.99247),
+    "central": ("10 Grand Army Plaza, Brooklyn, NY 11238", 40.67234, -73.96822),
+    "clarendon": ("2035 Nostrand Avenue, Brooklyn, NY 11210", 40.63574, -73.94763),
+    "clinton hill": ("380 Washington Avenue, Brooklyn, NY 11238", 40.68738, -73.96603),
+    "coney island": ("1901 Mermaid Avenue, Brooklyn, NY 11224", 40.57664, -73.98606),
+    "cortelyou": ("1305 Cortelyou Road, Brooklyn, NY 11226", 40.64080, -73.96597),
+    "crown heights": ("560 New York Avenue, Brooklyn, NY 11225", 40.66119, -73.94810),
+    "cypress hills": ("1197 Sutter Avenue, Brooklyn, NY 11208", 40.67271, -73.87403),
+    "dekalb": ("790 Bushwick Avenue, Brooklyn, NY 11221", 40.69482, -73.92840),
+    "dyker": ("8202 13th Avenue, Brooklyn, NY 11228", 40.61631, -74.01199),
+    "east flatbush": ("9612 Church Avenue, Brooklyn, NY 11212", 40.65571, -73.91494),
+    "eastern parkway": ("1044 Eastern Parkway, Brooklyn, NY 11213", 40.66849, -73.93365),
+    "flatbush": ("22 Linden Boulevard, Brooklyn, NY 11226", 40.65193, -73.95824),
+    "flatlands": ("2065 Flatbush Avenue, Brooklyn, NY 11234", 40.61977, -73.93321),
+    "fort hamilton": ("9424 Fourth Avenue, Brooklyn, NY 11209", 40.61637, -74.03137),
+    "gerritsen beach": ("2808 Gerritsen Avenue, Brooklyn, NY 11229", 40.59137, -73.92394),
+    "gravesend": ("303 Avenue X, Brooklyn, NY 11223", 40.59054, -73.97181),
+    "greenpoint": ("107 Norman Avenue, Brooklyn, NY 11222", 40.72603, -73.95069),
+    "highlawn": ("1664 West 13th Street, Brooklyn, NY 11223", 40.60569, -73.98625),
+    "homecrest": ("2525 Coney Island Avenue, Brooklyn, NY 11223", 40.59524, -73.96060),
+    "jamaica bay": ("9727 Seaview Avenue, Brooklyn, NY 11236", 40.63446, -73.88924),
+    "kensington": ("4207 18th Avenue, Brooklyn, NY 11218", 40.63129, -73.97544),
+    "kings bay": ("3650 Nostrand Avenue, Brooklyn, NY 11229", 40.59486, -73.94112),
+    "kings highway": ("2115 Ocean Avenue, Brooklyn, NY 11229", 40.61026, -73.95311),
+    "leonard": ("81 Devoe Street, Brooklyn, NY 11211", 40.71364, -73.94794),
+    "macon": ("361 Lewis Avenue, Brooklyn, NY 11233", 40.68300, -73.93481),
+    "mapleton": ("1702 60th Street, Brooklyn, NY 11204", 40.62309, -73.98944),
+    "marcy": ("617 DeKalb Avenue, Brooklyn, NY 11216", 40.69162, -73.95128),
+    "mckinley park": ("6802 Fort Hamilton Parkway, Brooklyn, NY 11219", 40.62919, -74.01184),
+    "midwood": ("975 East 16th Street, Brooklyn, NY 11230", 40.62589, -73.96031),
+    "mill basin": ("2385 Ralph Avenue, Brooklyn, NY 11234", 40.61987, -73.91702),
+    "new lots": ("665 New Lots Avenue, Brooklyn, NY 11207", 40.66516, -73.88607),
+    "new utrecht": ("1743 86th Street, Brooklyn, NY 11214", 40.60801, -74.00338),
+    "pacific": ("25 Fourth Avenue, Brooklyn, NY 11217", 40.68347, -73.97858),
+    "paerdegat": ("850 East 59th Street, Brooklyn, NY 11234", 40.63264, -73.91998),
+    "park slope": ("431 6th Avenue, Brooklyn, NY 11215", 40.66824, -73.98346),
+    "red hook": ("7 Wolcott Street, Brooklyn, NY 11231", 40.67524, -74.01034),
+    "rugby": ("1000 Utica Avenue, Brooklyn, NY 11203", 40.64862, -73.93036),
+    "ryder": ("5902 23rd Avenue, Brooklyn, NY 11204", 40.61588, -73.97597),
+    "saratoga": ("8 Thomas S. Boyland Street, Brooklyn, NY 11233", 40.68481, -73.91513),
+    "sheepshead bay": ("2636 East 14th Street, Brooklyn, NY 11235", 40.58701, -73.95537),
+    "spring creek": ("12143 Flatlands Avenue, Brooklyn, NY 11207", 40.65321, -73.88587),
+    "stone avenue": ("581 Mother Gaston Boulevard, Brooklyn, NY 11212", 40.66450, -73.90525),
+    "sunset park": ("5108 4th Avenue, Brooklyn, NY 11220", 40.64591, -74.01363),
+    "ulmer park": ("2602 Bath Avenue, Brooklyn, NY 11214", 40.59269, -73.98863),
+    "walt whitman": ("93 Saint Edwards Street, Brooklyn, NY 11205", 40.69449, -73.97773),
+    "washington irving": ("360 Irving Avenue, Brooklyn, NY 11237", 40.69750, -73.91220),
+    "williamsburgh": ("240 Division Avenue, Brooklyn, NY 11211", 40.70693, -73.95755),
+    "windsor terrace": ("160 East 5th Street, Brooklyn, NY 11218", 40.64875, -73.97676),
+}
+# Program types that are services or for babies/toddlers rather than things to go out to
+_BPL_SKIP_TAGS = {
+    "storytime", "first five years", "early literacy", "preschool", "toddler time", "babies & books",
+    "homework help", "techknowledge", "computer basics", "career", "resume", "immigrant services",
+    "esol", "welcome esol", "english conversation group", "saturday storytime", "preschool storytime",
+    "multilingual storytime", "story play", "parents and caregivers", "benefit assistance", "social services",
+}
+_BPL_SKIP_TITLE_RE = re.compile(
+    r"(?i)\b(?:story ?time|story play|toddler|bab(?:y|ies)|homework|tutor(?:ing)?|esol|english (?:class|conversation)"
+    r"|citizenship|tax (?:help|prep)|tech help|ask a tech|tech time|computer basics|resume|job (?:search|support)"
+    r"|career help|notary|pantry|care cabinet|narcan|study (?:hall|time|hour)|pen ?pal|walk-?in hours|office hours"
+    r"|one-on-one|by appointment|social work|jasa|playtime|read and play|lunch|food distribution|closed\b"
+    r"|grab[ -]*(?:&|and|n)?[ -]*go|bookmobile|counseling|clinic|information session|assistance|ged\b)"
+)
+
+
+def scrape_bpl_events(url, ua, days=HORIZON_DAYS, max_rows=4000):
+    """Brooklyn Public Library calendar via the public Solr index behind discover.bklynlibrary.org
+    (one request for every in-person event in the window). Services (tech help, ESOL, notary,
+    homework help) and baby/toddler storytimes are left out; each event is pinned to its branch."""
+    now = int(time.time())
+    params = [
+        ("fq", "ss_type:event"), ("fq", f"is_event_start_date:[{now - 3600} TO {now + days * 86400}]"),
+        ("fq", "is_virtual:0"), ("fq", "is_event_canceled:0"), ("fq", "bs_deleted:false"),
+        ("fq", "bs_suppressed:false"), ("rows", str(max_rows)), ("sort", "is_event_start_date asc"),
+        ("fl", "id,ts_title,ts_body,ds_event_start_date,ds_event_end_date,ss_event_location,"
+               "ts_event_location_master,tm_event_tags,ts_event_age,ss_image_url,ss_node_json"),
+    ]
+    resp = _SESSION.get(url or "https://discover.bklynlibrary.org/api/select/v2.php", params=params,
+                        headers={"User-Agent": ua or UA_CHROME}, timeout=40)
+    resp.raise_for_status()
+    events, seen = [], set()
+    for doc in resp.json().get("response", {}).get("docs", []):
+        title = html.unescape(re.sub(r"\s+", " ", doc.get("ts_title") or "")).strip()
+        start = doc.get("ds_event_start_date")
+        if not title or not start:
+            continue
+        tags = {t.strip().lower() for t in doc.get("tm_event_tags") or []}
+        if tags & _BPL_SKIP_TAGS or _BPL_SKIP_TITLE_RE.search(title):
+            continue
+        try:
+            attrs = json.loads(doc.get("ss_node_json") or "null")["data"]["attributes"]
+        except (TypeError, KeyError, ValueError):
+            attrs = {}
+        alias = ((attrs.get("path") or {}).get("alias") or "")
+        if not alias.startswith("/calendar/"):
+            continue
+        dt = datetime.fromisoformat(start.replace("Z", "+00:00"))
+        key = (title.lower(), dt.isoformat(), (doc.get("ss_event_location") or "").lower())
+        if key in seen:
+            continue
+        seen.add(key)
+        location = (doc.get("ts_event_location_master") or doc.get("ss_event_location") or "").strip()
+        branch = re.sub(r"(?i)\s+library$", "", location.split(",")[0].strip())
+        entry = {
+            "name": title[:120],
+            "date": dt.isoformat(),
+            "url": "https://www.bklynlibrary.org" + alias,
+            "venue": f"{branch} Library" if branch.lower() in BPL_BRANCHES else location or "Brooklyn Public Library",
+            "price": "Free",
+            "category": guess_category(title + " " + " ".join(sorted(tags)), "community", venue="Brooklyn Public Library"),
+            "borough": "Brooklyn",
+        }
+        if branch.lower() == "central":
+            entry["venue"] = "Brooklyn Central Library"
+        end = doc.get("ds_event_end_date")
+        if end and end != start:
+            entry["end"] = datetime.fromisoformat(end.replace("Z", "+00:00")).isoformat()
+        body = BeautifulSoup(doc.get("ts_body") or "", "html.parser").get_text(" ", strip=True)
+        if body:
+            entry["description"] = body[:400]
+        if doc.get("ss_image_url"):
+            entry["image"] = doc["ss_image_url"]
+        offsite = attrs.get("field_event_offsite_address") or {}
+        if attrs.get("field_event_offsite") and (offsite.get("address_line1") or "").strip():
+            town = (offsite.get("locality") or "Brooklyn").strip().title()
+            entry["address"] = f"{offsite['address_line1'].strip().rstrip('&, ')}, {town}, NY {(offsite.get('postal_code') or '').strip()}".strip()
+            entry["venue"] = (offsite.get("organization") or location).strip() or entry["venue"]
+            if town != "Brooklyn":
+                entry.pop("borough")
+        elif branch.lower() in BPL_BRANCHES:
+            entry["address"], entry["lat"], entry["lng"] = BPL_BRANCHES[branch.lower()]
+        else:
+            entry["address"] = f"{location}, Brooklyn, NY" if location else "Brooklyn, NY"
+        events.append(entry)
+    return events
+
+
 def scrape_bronx_little_italy(url, ua, default_category="community", max_pages=12):
     """Belmont BID (Arthur Avenue) events. Event pages publish their schedule as text:
     'Saturdays 1:30-3:30pm and 6-8pm: November 28, December 5, 12' or a time heading
@@ -14888,6 +15048,7 @@ _ALL_VENUES = [
     {"name": "The Studio Museum in Harlem (events)", "url": "https://www.studiomuseum.org/events", "ua": UA_CHROME, "scraper": scrape_studio_museum_events, "default_category": "art"},
     {"name": "The Second City New York (own calendar)", "url": "https://www.secondcity.com/shows/new-york", "ua": UA_CHROME, "scraper": scrape_second_city_ny, "default_category": "comedy"},
     {"name": "Bronx Little Italy / Arthur Avenue (Belmont BID)", "url": "https://bronxlittleitaly.com/events/", "ua": UA_CHROME, "scraper": scrape_bronx_little_italy, "default_category": "community"},
+    {"name": "Brooklyn Public Library (own calendar)", "url": "https://discover.bklynlibrary.org/api/select/v2.php", "ua": UA_CHROME, "scraper": scrape_bpl_events, "default_category": "community"},
     # Organizers' own sites, replacing their Eventbrite feeds (Nov 2026 audit: same or more events).
     {"name": "THE DL (own calendar)", "url": "https://www.thedl-nyc.com/events", "ua": UA_CHROME, "scraper": scrape_jsonld, "default_category": "party"},
     {"name": "Mozart for Munchkins (own calendar)", "url": "https://mozartformunchkins.com/wp-json/tribe/events/v1/events?per_page=50", "ua": UA_CHROME, "scraper": scrape_tribe_events_api, "default_category": "family"},

@@ -221,7 +221,7 @@ class PacificEnginesTest(unittest.TestCase):
         rows = {"sources": [
             {"name": "Ale Hall (own calendar)", "url": "https://alehall.example/cal.ics", "scraper": "ical",
              "venue_name": "Ale Hall", "default_category": "food"},
-            {"name": "Unknown engine", "url": "https://x.example/", "scraper": "venuepilot"},
+            {"name": "Unknown engine", "url": "https://x.example/", "scraper": "ovationtix"},
         ], "pending": [{"name": "Not yet", "url": "https://p.example/", "scraper": "ical"}]}
         with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as f:
             json.dump(rows, f)
