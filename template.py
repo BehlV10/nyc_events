@@ -5659,8 +5659,9 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
       border-left: 3px solid var(--accent);
       margin-bottom: 5px;
     }}
-    /* Hour chip: stays pinned under the day heading while you scroll through that hour;
-       the next hour's chip slides up over it. Added by applyFilters. */
+    /* Start-time marks: one per start time ("8 PM", then a lighter "8:30 PM"), pinned under
+       the day heading until the next one slides up over it. Added by applyFilters. Cards
+       under a mark don't repeat the time (.tchip .wt), so every card reads the same way. */
     .hour-chip {{
       display: block;
       position: sticky;
@@ -5687,7 +5688,21 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
       background: rgba(127, 127, 127, 0.12);
       border: 1px solid var(--border);
     }}
-    .event.on-hour-only .when {{
+    .hour-chip.minor {{
+      margin-top: 4px;
+    }}
+    .hour-chip.minor span {{
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      background: transparent;
+      border-color: transparent;
+      padding-left: 2px;
+    }}
+    .event.tchip .wt {{
+      display: none;
+    }}
+    .event.tchip.when-time-only:not(.past-time) .when {{
       display: none;
     }}
     .when {{
@@ -9142,7 +9157,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
         const setCount = (el, n) => {{ if (el && el._val !== n) {{ el._val = n; el.textContent = n; }} }};
         // The hour chip ("7 PM") is its own row before the hour's first card, so it can stay
         // pinned (position: sticky) while you scroll through that hour. Shown on phones only.
-        const setHourChip = (li, m, label) => {{
+        const setHourChip = (li, m, label, minor) => {{
           if (m.hourHead === label) return;
           m.hourHead = label;
           if (!label) {{ if (m.chip) m.chip.hidden = true; return; }}
@@ -9154,7 +9169,31 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
           }}
           if (m.chip.nextSibling !== li) li.before(m.chip);
           m.chip.firstChild.textContent = label;
+          m.chip.classList.toggle('minor', !!minor);
           m.chip.hidden = false;
+        }};
+        const startLabel = (mins) => {{
+          if (mins < 0) return 'All Day / TBA';
+          const h = Math.floor(mins / 60), mm = mins % 60;
+          const h12 = h % 12 || 12, ap = h < 12 ? 'AM' : 'PM';
+          return mm ? `${{h12}}:${{String(mm).padStart(2, '0')}} ${{ap}}` : `${{h12}} ${{ap}}`;
+        }};
+        // Once per card: wrap the leading "8:30 PM · " of .when in span.wt so phones can hide it
+        // (the mark above says it) while notes like "thru Sun" or "also 9:30" stay.
+        const wrapCardTime = (li, m) => {{
+          m.wt = true;
+          if (m.timeMins < 0) return;
+          const w = li.querySelector('.when'), tn = w && w.firstChild;
+          if (!tn || tn.nodeType !== 3) return;
+          const mt = tn.nodeValue.match(/^\\s*\\d{{1,2}}:\\d{{2}}\\s*[AP]M(?:\\s*·\\s*)?/);
+          if (!mt) return;
+          const sp = document.createElement('span');
+          sp.className = 'wt';
+          sp.textContent = mt[0];
+          tn.nodeValue = tn.nodeValue.slice(mt[0].length);
+          w.insertBefore(sp, tn);
+          li.classList.add('tchip');
+          if (!w.textContent.slice(mt[0].length).trim()) li.classList.add('when-time-only');
         }};
         const pruneEvents = (container, events) => {{
           if (container._pruned) return;
@@ -9190,7 +9229,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
             }}
             b._pruned = false;
             let bucketVisible = 0;
-            let lastHourKey = null;
+            let lastStartKey = null;
             events.forEach(li => {{
               let m = li._meta;
               if (!m) {{
@@ -9212,7 +9251,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
                   hasAltTime: !!li.querySelector('.when-alt, .also-on'),
                   hourHead: '',
                   chip: null,
-                  onHourOnly: false,
+                  wt: false,
                   text: null,
                   hidden: li.classList.contains('hidden'),
                   past: li.classList.contains('past-time'),
@@ -9257,18 +9296,13 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
               if (isVisible) {{
                 bucketVisible++;
                 if (isToday && !isPast) visibleTonightCount++;
-                const hKey = m.timeMins >= 0 ? Math.floor(m.timeMins / 60) : -1;
-                const onHourOnly = m.timeMins >= 0 && (m.timeMins % 60) === 0 && !m.hasAltTime;
-                if (hKey !== lastHourKey) {{
-                  lastHourKey = hKey;
-                  const hLabel = hKey < 0 ? 'All Day / TBA' : (hKey === 0 ? '12 AM' : hKey < 12 ? `${{hKey}} AM` : hKey === 12 ? '12 PM' : `${{hKey - 12}} PM`);
-                  setHourChip(li, m, hLabel);
+                if (!m.wt) wrapCardTime(li, m);
+                const sKey = m.timeMins >= 0 ? m.timeMins : -1;
+                if (sKey !== lastStartKey) {{
+                  lastStartKey = sKey;
+                  setHourChip(li, m, startLabel(sKey), sKey >= 0 && sKey % 60 !== 0);
                 }} else if (m.hourHead) {{
                   setHourChip(li, m, '');
-                }}
-                if (m.onHourOnly !== onHourOnly) {{
-                  m.onHourOnly = onHourOnly;
-                  li.classList.toggle('on-hour-only', onHourOnly);
                 }}
               }} else if (m.hourHead) {{
                 setHourChip(li, m, '');
@@ -9348,7 +9382,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
             eventDistances.forEach(item => {{
               // Clone the element so the master list in citiesDiv remains 100% intact
               const clone = item.ev.cloneNode(true);
-              clone.classList.remove('hidden', 'on-hour-only'); // no hour chips in the distance list
+              clone.classList.remove('hidden', 'tchip'); // no time marks in the distance list, so cards show their own time
 
               if (item.dist < 9999) {{
                 const away = origin.kind === 'pin' ? 'from pin' : 'away';
