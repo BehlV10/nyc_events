@@ -75,17 +75,11 @@ def overpass_query(poly):
     p = " ".join(f"{lat} {lng}" for lat, lng in poly)
     parts = [f'nwr["amenity"~"^({AMENITY})$"](poly:"{p}");', f'nwr["shop"~"^({SHOP})$"](poly:"{p}");',
              f'nwr["tourism"~"^({TOURISM})$"](poly:"{p}");', f'nwr["leisure"~"^({LEISURE})$"](poly:"{p}");']
-    return "[out:json][timeout:180];(" + "".join(parts) + ");out center tags;"
+    return "[out:json][timeout:120];(" + "".join(parts) + ");out center tags;"
 
 
-def places(area, tries=3):
-    import time
-    text = None
-    for i in range(tries):  # Overpass sometimes turns a query away when it's busy
-        text = dv._overpass(overpass_query(AREAS[area]))
-        if text:
-            break
-        time.sleep(20 * (i + 1))
+def places(area):
+    text = dv._overpass(overpass_query(AREAS[area]))   # overpass_client waits and backs off itself
     if not text:
         raise SystemExit(f"Overpass gave no answer for {area}")
     out = []

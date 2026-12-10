@@ -48,7 +48,7 @@ def osm_places():
     import discover_venues as dv
     dv.configure_city("chicago")
     if not os.path.exists(LIBRARY_CACHE):
-        text = dv._overpass(f'[out:json][timeout:120];nwr["amenity"="library"]["name"]({dv.REGION_BBOX});out center tags;')
+        text = dv._overpass_tiled(lambda box: f'[out:json][timeout:120];nwr["amenity"="library"]["name"]({box});out center tags;')
         if text:
             with open(LIBRARY_CACHE, "w", encoding="utf-8") as f:
                 f.write(text)

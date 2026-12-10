@@ -82,7 +82,8 @@ class ScriptsTakeTheirLockTest(unittest.TestCase):
         "discover_eventbrite.py": '_site_lock("eventbrite")',
         "harvest_eventbrite_organizers.py": '_site_lock("eventbrite")',
         "geocode_venues.py": '_site_lock("nominatim")',
-        "discover_venues.py": '_site_lock("overpass")',
+        "discover_venues.py": "overpass_client.query",
+        "overpass_client.py": 'site_lock("overpass")',
     }
 
     def test_each_script_locks_its_site(self):
