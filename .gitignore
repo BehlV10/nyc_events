@@ -101,3 +101,5 @@ geocode_cache.json
 /event-highlights/
 /highlights/
 .wrangler/
+chi_events.json
+/chicago/

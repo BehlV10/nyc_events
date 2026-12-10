@@ -47,7 +47,7 @@ def _clean(text, limit):
 def _areas(e, geo, city):
     """The neighbourhood pages the event is listed on (neighborhood_pages.areas_of), as names.
     Those pages are NYC's (or Boston's, in its copy of this module); other cities have none."""
-    if city == "sf":
+    if city in ("sf", "chicago"):
         return None
     try:
         import neighborhood_pages

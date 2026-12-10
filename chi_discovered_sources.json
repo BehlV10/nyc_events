@@ -1,0 +1,741 @@
+{
+  "sources": [
+    {
+      "name": "Epiphany Center For The Arts (own calendar)",
+      "venue": "Epiphany Center For The Arts",
+      "url": "https://epiphanychi.com/tickets/",
+      "scraper": "html_cards",
+      "kwargs": {
+        "venue": "Epiphany Center For The Arts"
+      },
+      "default_category": null,
+      "from_website": "https://epiphanychi.com/ent-home/",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-10",
+      "check": "34 upcoming, 3 match aggregator listings, 31 not on aggregators, 0 with descriptions, 10 with prices"
+    },
+    {
+      "name": "smartbar (own calendar)",
+      "venue": "smartbar",
+      "url": "https://smartbarchicago.com/events/",
+      "scraper": "html_cards",
+      "kwargs": {
+        "venue": "smartbar"
+      },
+      "default_category": null,
+      "from_website": "https://smartbarchicago.com/",
+      "website_from": "guessed from the name, checked against its home page",
+      "added": "2026-12-10",
+      "check": "44 upcoming, 14 match aggregator listings, 30 not on aggregators, 0 with descriptions, 0 with prices"
+    },
+    {
+      "name": "Garcia's Chicago (own calendar)",
+      "venue": "Garcia's Chicago",
+      "url": "https://garciaschicago.live/shows",
+      "scraper": "html_cards",
+      "kwargs": {
+        "venue": "Garcia's Chicago"
+      },
+      "default_category": null,
+      "from_website": "https://garciaschicago.live",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-10",
+      "check": "51 upcoming, 14 match aggregator listings, 37 not on aggregators, 0 with descriptions, 0 with prices",
+      "drop_re": "(?i)^featured shows$"
+    },
+    {
+      "name": "Reggies Music Joint (Chicago, IL) (own calendar)",
+      "venue": "Reggies Music Joint (Chicago, IL)",
+      "url": "https://www.reggieslive.com/",
+      "scraper": "html_cards",
+      "kwargs": {
+        "venue": "Reggies Music Joint (Chicago, IL)"
+      },
+      "default_category": null,
+      "from_website": "https://www.reggieslive.com/",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-10",
+      "check": "45 upcoming, 7 match aggregator listings, 38 not on aggregators, 0 with descriptions, 3 with prices",
+      "drop_re": "(?i)^staff picks$"
+    },
+    {
+      "name": "Ramova Theatre (Chicago, IL) (own calendar)",
+      "venue": "Ramova Theatre (Chicago, IL)",
+      "url": "https://ramovachicago.com/calendar",
+      "scraper": "jsonld",
+      "kwargs": {
+        "venue": "Ramova Theatre (Chicago, IL)"
+      },
+      "default_category": null,
+      "from_website": "https://ramovachicago.com/",
+      "website_from": "guessed from the name, checked against its home page",
+      "added": "2026-12-10",
+      "check": "18 upcoming, 6 match aggregator listings, 12 not on aggregators, 0 with descriptions, 18 with prices"
+    },
+    {
+      "name": "House of Blues Chicago (own calendar)",
+      "venue": "House of Blues Chicago",
+      "url": "https://chicago.houseofblues.com/shows",
+      "scraper": "jsonld",
+      "kwargs": {
+        "venue": "House of Blues Chicago"
+      },
+      "default_category": null,
+      "from_website": "https://www.houseofblues.com/chicago",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-10",
+      "check": "35 upcoming, 6 match aggregator listings, 29 not on aggregators, 0 with descriptions, 0 with prices"
+    },
+    {
+      "name": "Metro (Chicago, IL) (own calendar)",
+      "venue": "Metro (Chicago, IL)",
+      "url": "https://metrochicago.com/events/",
+      "scraper": "html_cards",
+      "kwargs": {
+        "venue": "Metro (Chicago, IL)"
+      },
+      "default_category": null,
+      "from_website": "https://metrochicago.com/",
+      "website_from": "guessed from the name, checked against its home page",
+      "added": "2026-12-10",
+      "check": "35 upcoming, 3 match aggregator listings, 32 not on aggregators, 0 with descriptions, 0 with prices"
+    },
+    {
+      "name": "The Hideout (own calendar)",
+      "venue": "The Hideout",
+      "url": "https://www.hideoutchicago.com/shows",
+      "scraper": "html_cards",
+      "kwargs": {
+        "venue": "The Hideout"
+      },
+      "default_category": null,
+      "from_website": "https://hideoutchicago.com/",
+      "website_from": "linked from its listings",
+      "added": "2026-12-10",
+      "check": "32 upcoming, 6 match aggregator listings, 26 not on aggregators, 0 with descriptions, 0 with prices"
+    },
+    {
+      "name": "Friendly Music Community (own calendar)",
+      "venue": "Friendly Music Community",
+      "url": "https://www.friendlymusic.community/",
+      "scraper": "wix",
+      "kwargs": {},
+      "default_category": null,
+      "from_website": "https://friendlymusic.community/",
+      "website_from": "linked from its listings",
+      "added": "2026-12-10",
+      "check": "14 upcoming, 3 match aggregator listings, 11 not on aggregators, 14 with descriptions, 0 with prices",
+      "venue_name": "Friendly Music Community"
+    },
+    {
+      "name": "Gman Tavern (own calendar)",
+      "venue": "Gman Tavern",
+      "url": "https://gmantavern.com/events/",
+      "scraper": "html_cards",
+      "kwargs": {
+        "venue": "Gman Tavern"
+      },
+      "default_category": null,
+      "from_website": "https://gmantavern.com/",
+      "website_from": "guessed from the name, checked against its home page",
+      "added": "2026-12-10",
+      "check": "58 upcoming, 3 match aggregator listings, 55 not on aggregators, 0 with descriptions, 5 with prices"
+    },
+    {
+      "name": "Headquarters Beercade (own calendar)",
+      "venue": "Headquarters Beercade",
+      "url": "https://www.hqrivernorth.com/",
+      "scraper": "jsonld",
+      "kwargs": {
+        "venue": "Headquarters Beercade"
+      },
+      "default_category": null,
+      "from_website": "https://www.hqrivernorth.com/",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-10",
+      "check": "3 upcoming, 2 match aggregator listings, 1 not on aggregators, 0 with descriptions, 2 with prices"
+    },
+    {
+      "name": "Hey Nonny (own calendar)",
+      "venue": "Hey Nonny",
+      "url": "https://www.heynonny.com/shows",
+      "scraper": "html_cards",
+      "kwargs": {
+        "venue": "Hey Nonny"
+      },
+      "default_category": null,
+      "from_website": "https://heynonny.com/",
+      "website_from": "linked from its listings",
+      "added": "2026-12-10",
+      "check": "20 upcoming, 3 match aggregator listings, 17 not on aggregators, 0 with descriptions, 4 with prices"
+    },
+    {
+      "name": "Lincoln Hall & Schubas (own calendar)",
+      "venue": "Lincoln Hall",
+      "url": "https://lh-st.com/",
+      "scraper": "html_cards",
+      "kwargs": {
+        "venue": "Lincoln Hall"
+      },
+      "default_category": null,
+      "from_website": "https://lh-st.com/",
+      "website_from": "linked from its listings",
+      "added": "2026-12-10",
+      "check": "157 upcoming, 2 match aggregator listings, 155 not on aggregators, 0 with descriptions, 8 with prices"
+    },
+    {
+      "name": "Aragon Ballroom (Chicago, IL) (own calendar)",
+      "venue": "Aragon Ballroom (Chicago, IL)",
+      "url": "https://www.aragonballroomchicago.com/shows",
+      "scraper": "jsonld",
+      "kwargs": {
+        "venue": "Aragon Ballroom (Chicago, IL)"
+      },
+      "default_category": null,
+      "from_website": "https://aragonballroomchicago.com/",
+      "website_from": "guessed from the name, checked against its home page",
+      "added": "2026-12-10",
+      "check": "11 upcoming, 1 match aggregator listings, 10 not on aggregators, 0 with descriptions, 0 with prices"
+    },
+    {
+      "name": "Chicago Botanic Garden (own calendar)",
+      "venue": "Chicago Botanic Garden",
+      "url": "https://www.chicagobotanic.org/calendar",
+      "scraper": "html_cards",
+      "kwargs": {
+        "venue": "Chicago Botanic Garden"
+      },
+      "default_category": null,
+      "from_website": "https://chicagobotanic.org/",
+      "website_from": "linked from its listings",
+      "added": "2026-12-10",
+      "check": "17 upcoming, 1 match aggregator listings, 16 not on aggregators, 0 with descriptions, 0 with prices"
+    },
+    {
+      "name": "Dorothy (own calendar)",
+      "venue": "Dorothy",
+      "url": "https://www.dorothydownstairs.com/events",
+      "scraper": "squarespace",
+      "kwargs": {
+        "venue": "Dorothy"
+      },
+      "default_category": null,
+      "from_website": "https://www.dorothydownstairs.com/",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-10",
+      "check": "17 upcoming, 1 match aggregator listings, 16 not on aggregators, 0 with descriptions, 14 with prices",
+      "drop_re": "(?i)^closed\\b"
+    },
+    {
+      "name": "Estelle's Cafe & Pub (own calendar)",
+      "venue": "Estelle's Cafe & Pub",
+      "url": "https://www.estelleschicago.com/upcomingevents",
+      "scraper": "wix",
+      "kwargs": {},
+      "default_category": null,
+      "from_website": "https://estelleschicago.com/",
+      "website_from": "linked from its listings",
+      "added": "2026-12-10",
+      "check": "13 upcoming, 1 match aggregator listings, 12 not on aggregators, 4 with descriptions, 0 with prices",
+      "venue_name": "Estelle's Cafe & Pub"
+    },
+    {
+      "name": "Fulton Street Collective (own calendar)",
+      "venue": "Fulton Street Collective",
+      "url": "https://fultonstreetcollective.com/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "kwargs": {},
+      "default_category": null,
+      "from_website": "https://fultonstreetcollective.com/",
+      "website_from": "linked from its listings",
+      "added": "2026-12-10",
+      "check": "4 upcoming, 2 match aggregator listings, 2 not on aggregators, 4 with descriptions, 4 with prices",
+      "venue_name": "Fulton Street Collective"
+    },
+    {
+      "name": "Gallery Cabaret (own calendar)",
+      "venue": "Gallery Cabaret",
+      "url": "https://www.gallerycabaret.com/",
+      "scraper": "wix",
+      "kwargs": {},
+      "default_category": null,
+      "from_website": "https://gallerycabaret.com/",
+      "website_from": "linked from its listings",
+      "added": "2026-12-10",
+      "check": "23 upcoming, 1 match aggregator listings, 22 not on aggregators, 23 with descriptions, 0 with prices",
+      "venue_name": "Gallery Cabaret"
+    },
+    {
+      "name": "The Getaway (own calendar)",
+      "venue": "The Getaway",
+      "url": "https://www.thegetawaychicago.com/upcomingevents",
+      "scraper": "wix",
+      "kwargs": {},
+      "default_category": null,
+      "from_website": "https://thegetawaychicago.com/",
+      "website_from": "linked from its listings",
+      "added": "2026-12-10",
+      "check": "19 upcoming, 1 match aggregator listings, 18 not on aggregators, 10 with descriptions, 0 with prices",
+      "venue_name": "The Getaway"
+    },
+    {
+      "name": "Cantigny Park (own calendar)",
+      "venue": "Le Jardin",
+      "url": "https://cantigny.org/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "kwargs": {},
+      "default_category": null,
+      "from_website": "https://cantigny.org/",
+      "website_from": "linked from its listings",
+      "added": "2026-12-10",
+      "check": "70 upcoming, 3 match aggregator listings, 67 not on aggregators, 70 with descriptions, 0 with prices",
+      "venue_name": "Le Jardin"
+    },
+    {
+      "name": "Wilmette Park District (own calendar)",
+      "venue": "Mallinckrodt Center",
+      "url": "https://wilmettepark.org/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "kwargs": {},
+      "default_category": null,
+      "from_website": "https://wilmettepark.org/",
+      "website_from": "linked from its listings",
+      "added": "2026-12-10",
+      "check": "24 upcoming, 1 match aggregator listings, 23 not on aggregators, 24 with descriptions, 14 with prices",
+      "venue_name": "Mallinckrodt Center"
+    },
+    {
+      "name": "Mouse Arts and Letters Club, Chicago (own calendar)",
+      "venue": "Mouse Arts and Letters Club, Chicago",
+      "url": "https://mouseartsandletters.org/events",
+      "scraper": "squarespace",
+      "kwargs": {
+        "venue": "Mouse Arts and Letters Club, Chicago"
+      },
+      "default_category": null,
+      "from_website": "https://mouseartsandletters.org",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-10",
+      "check": "10 upcoming, 2 match aggregator listings, 8 not on aggregators, 0 with descriptions, 0 with prices"
+    },
+    {
+      "name": "Old Town School of Folk Music (own calendar)",
+      "venue": "Old Town School of Folk Music",
+      "url": "https://www.oldtownschool.org/concerts",
+      "scraper": "html_cards",
+      "kwargs": {
+        "venue": "Old Town School of Folk Music"
+      },
+      "default_category": null,
+      "from_website": "https://oldtownschool.org/",
+      "website_from": "linked from its listings",
+      "added": "2026-12-10",
+      "check": "40 upcoming, 5 match aggregator listings, 35 not on aggregators, 0 with descriptions, 0 with prices"
+    },
+    {
+      "name": "Tune-Up (own calendar)",
+      "venue": "Tune-Up",
+      "url": "https://www.tuneupchicago.com/upcomingevents",
+      "scraper": "wix",
+      "kwargs": {},
+      "default_category": null,
+      "from_website": "https://tuneupchicago.com/",
+      "website_from": "linked from its listings",
+      "added": "2026-12-10",
+      "check": "15 upcoming, 1 match aggregator listings, 14 not on aggregators, 7 with descriptions, 0 with prices",
+      "venue_name": "Tune-Up"
+    },
+    {
+      "name": "Alt Space Chicago (own calendar)",
+      "venue": "Alt Space Chicago",
+      "url": "https://www.altspacechicago.com/events",
+      "scraper": "squarespace",
+      "kwargs": {
+        "venue": "Alt Space Chicago"
+      },
+      "default_category": null,
+      "from_website": "https://www.altspacechicago.com/",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-10",
+      "check": "3 upcoming, 0 match aggregator listings, 3 not on aggregators, 0 with descriptions, 0 with prices"
+    },
+    {
+      "name": "BUILD (own calendar)",
+      "venue": "BUILD",
+      "url": "https://www.buildchicago.org/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "kwargs": {},
+      "default_category": null,
+      "from_website": "https://www.buildchicago.org",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-10",
+      "check": "37 upcoming, 0 match aggregator listings, 37 not on aggregators, 37 with descriptions, 0 with prices",
+      "venue_name": "BUILD"
+    },
+    {
+      "name": "Beverly Art Center (own calendar)",
+      "venue": "Beverly Art Center",
+      "url": "https://beverlyartcenter.org/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "kwargs": {},
+      "default_category": null,
+      "from_website": "https://beverlyartcenter.org/",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-10",
+      "check": "10 upcoming, 0 match aggregator listings, 10 not on aggregators, 10 with descriptions, 0 with prices",
+      "venue_name": "Beverly Art Center"
+    },
+    {
+      "name": "Bulgarica Center (own calendar)",
+      "venue": "Bulgarica Center",
+      "url": "https://bulgarica.org/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "kwargs": {},
+      "default_category": null,
+      "from_website": "https://bulgarica.org",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-10",
+      "check": "2 upcoming, 0 match aggregator listings, 2 not on aggregators, 2 with descriptions, 1 with prices",
+      "venue_name": "Bulgarica Center"
+    },
+    {
+      "name": "Burning Bush Brewery (own calendar)",
+      "venue": "Burning Bush Brewery",
+      "url": "https://www.burningbushbrewery.com/upcoming-events",
+      "scraper": "squarespace",
+      "kwargs": {
+        "venue": "Burning Bush Brewery"
+      },
+      "default_category": null,
+      "from_website": "https://www.burningbushbrewery.com",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-10",
+      "check": "9 upcoming, 0 match aggregator listings, 9 not on aggregators, 0 with descriptions, 1 with prices",
+      "drop_re": "(?i)\\bclos(ed|ing early)\\b"
+    },
+    {
+      "name": "Chicago Gaelic Park (own calendar)",
+      "venue": "Chicago Gaelic Park",
+      "url": "https://chicagogaelicpark.com/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "kwargs": {},
+      "default_category": null,
+      "from_website": "https://chicagogaelicpark.com/",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-10",
+      "check": "40 upcoming, 0 match aggregator listings, 40 not on aggregators, 40 with descriptions, 0 with prices",
+      "venue_name": "Chicago Gaelic Park"
+    },
+    {
+      "name": "DuPage County Fairgrounds (own calendar)",
+      "venue": "DuPage County Fairgrounds",
+      "url": "https://dupagecountyfair.org/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "kwargs": {},
+      "default_category": null,
+      "from_website": "https://dupagecountyfair.org/",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-10",
+      "check": "20 upcoming, 0 match aggregator listings, 20 not on aggregators, 20 with descriptions, 0 with prices",
+      "venue_name": "DuPage County Fairgrounds"
+    },
+    {
+      "name": "ERIS Brewery and Cider House (own calendar)",
+      "venue": "ERIS Brewery and Cider House",
+      "url": "https://www.erischicago.com/events",
+      "scraper": "squarespace",
+      "kwargs": {
+        "venue": "ERIS Brewery and Cider House"
+      },
+      "default_category": null,
+      "from_website": "https://www.erischicago.com",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-10",
+      "check": "14 upcoming, 0 match aggregator listings, 14 not on aggregators, 0 with descriptions, 2 with prices"
+    },
+    {
+      "name": "House of Belonging (own calendar)",
+      "venue": "House of Belonging",
+      "url": "https://www.collaboraction.org/event-list",
+      "scraper": "wix",
+      "kwargs": {},
+      "default_category": null,
+      "from_website": "https://www.collaboraction.org/our-new-house-of-belonging",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-10",
+      "check": "10 upcoming, 0 match aggregator listings, 10 not on aggregators, 10 with descriptions, 0 with prices",
+      "venue_name": "House of Belonging"
+    },
+    {
+      "name": "Howl at the Moon Chicago (own calendar)",
+      "venue": "Howl at the Moon Chicago",
+      "url": "https://home.howlatthemoon.com/",
+      "scraper": "jsonld",
+      "kwargs": {
+        "venue": "Howl at the Moon Chicago"
+      },
+      "default_category": null,
+      "from_website": "https://www.howlatthemoon.com/chicago/",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-10",
+      "check": "3 upcoming, 0 match aggregator listings, 3 not on aggregators, 0 with descriptions, 0 with prices"
+    },
+    {
+      "name": "Hyde Park Art Center (own calendar)",
+      "venue": "Hyde Park Art Center",
+      "url": "https://www.hydeparkart.org/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "kwargs": {},
+      "default_category": null,
+      "from_website": "https://www.hydeparkart.org/",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-10",
+      "check": "3 upcoming, 0 match aggregator listings, 3 not on aggregators, 2 with descriptions, 2 with prices",
+      "venue_name": "Hyde Park Art Center",
+      "drop_re": "(?i)^closed\\b"
+    },
+    {
+      "name": "Marwen (own calendar)",
+      "venue": "Marwen",
+      "url": "https://marwen.org/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "kwargs": {},
+      "default_category": null,
+      "from_website": "https://marwen.org/",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-10",
+      "check": "2 upcoming, 0 match aggregator listings, 2 not on aggregators, 2 with descriptions, 2 with prices",
+      "venue_name": "Marwen"
+    },
+    {
+      "name": "Northbrook Park District (own calendar)",
+      "venue": "Northbrook Leisure Center",
+      "url": "https://www.nbparks.org/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "kwargs": {},
+      "default_category": null,
+      "from_website": "https://www.nbparks.org/Facilities-Parks/Facilities/Leisure-Center.htm",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-10",
+      "check": "40 upcoming, 0 match aggregator listings, 40 not on aggregators, 40 with descriptions, 20 with prices",
+      "venue_name": "Northbrook Leisure Center"
+    },
+    {
+      "name": "Spiteful Brewing (own calendar)",
+      "venue": "Spiteful Brewing",
+      "url": "http://www.spitefulbrewing.com/upcoming-calendar",
+      "scraper": "squarespace",
+      "kwargs": {
+        "venue": "Spiteful Brewing"
+      },
+      "default_category": null,
+      "from_website": "http://www.spitefulbrewing.com/",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-10",
+      "check": "5 upcoming, 0 match aggregator listings, 5 not on aggregators, 0 with descriptions, 0 with prices"
+    },
+    {
+      "name": "The Den Theatre (own calendar)",
+      "venue": "The Den Theatre",
+      "url": "https://thedentheatre.com/calendar",
+      "scraper": "squarespace",
+      "kwargs": {
+        "venue": "The Den Theatre"
+      },
+      "default_category": null,
+      "from_website": "https://thedentheatre.com/",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-10",
+      "check": "30 upcoming, 0 match aggregator listings, 30 not on aggregators, 0 with descriptions, 0 with prices"
+    },
+    {
+      "name": "The Lyric Theater (own calendar)",
+      "venue": "The Lyric Theater",
+      "url": "https://www.lyrictheater.com/",
+      "scraper": "wix",
+      "kwargs": {},
+      "default_category": null,
+      "from_website": "https://www.lyrictheater.com/",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-10",
+      "check": "4 upcoming, 0 match aggregator listings, 4 not on aggregators, 4 with descriptions, 0 with prices",
+      "venue_name": "The Lyric Theater"
+    },
+    {
+      "name": "Yollocalli Arts Reach (own calendar)",
+      "venue": "Yollocalli Arts Reach",
+      "url": "https://www.yollocalli.org/calendar",
+      "scraper": "squarespace",
+      "kwargs": {
+        "venue": "Yollocalli Arts Reach"
+      },
+      "default_category": null,
+      "from_website": "https://yollocalli.org/",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-10",
+      "check": "5 upcoming, 0 match aggregator listings, 5 not on aggregators, 0 with descriptions, 2 with prices"
+    }
+  ],
+  "pending": [],
+  "excluded": [
+    {
+      "name": "Schubas (own calendar)",
+      "venue": "Schubas",
+      "url": "https://lh-st.com/",
+      "scraper": "html_cards",
+      "kwargs": {
+        "venue": "Schubas"
+      },
+      "default_category": null,
+      "from_website": "https://lh-st.com/",
+      "website_from": "linked from its listings",
+      "added": "2026-12-10",
+      "check": "157 upcoming, 4 match aggregator listings, 153 not on aggregators, 0 with descriptions, 8 with prices",
+      "reason": "same lh-st.com calendar as Lincoln Hall (covers both rooms)"
+    },
+    {
+      "name": "Reggies - Music Joint (own calendar)",
+      "venue": "Reggies - Music Joint",
+      "url": "https://www.reggieslive.com/",
+      "scraper": "html_cards",
+      "kwargs": {
+        "venue": "Reggies - Music Joint"
+      },
+      "default_category": null,
+      "from_website": "https://reggieslive.com/",
+      "website_from": "guessed from the name, checked against its home page",
+      "added": "2026-12-10",
+      "check": "45 upcoming, 7 match aggregator listings, 38 not on aggregators, 0 with descriptions, 3 with prices",
+      "reason": "duplicate of Reggies Music Joint"
+    },
+    {
+      "name": "Broadway Youth Center (own calendar)",
+      "venue": "Broadway Youth Center",
+      "url": "https://howardbrown.org/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "kwargs": {},
+      "default_category": null,
+      "from_website": "https://howardbrown.org/clinic_location/broadway-youth-center/",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-10",
+      "check": "46 upcoming, 0 match aggregator listings, 46 not on aggregators, 46 with descriptions, 0 with prices",
+      "venue_name": "Broadway Youth Center",
+      "reason": "Howard Brown Health's programme calendar, not public events"
+    },
+    {
+      "name": "Saint Nectarios Parish Hall (own calendar)",
+      "venue": "Saint Nectarios Parish Hall",
+      "url": "https://stnectariosgoc.org/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "kwargs": {},
+      "default_category": null,
+      "from_website": "https://stnectariosgoc.org/",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-10",
+      "check": "5 upcoming, 0 match aggregator listings, 5 not on aggregators, 0 with descriptions, 0 with prices",
+      "venue_name": "Saint Nectarios Parish Hall",
+      "reason": "church services calendar"
+    },
+    {
+      "name": "Shine Bright In Life! Healing Arts Center (own calendar)",
+      "venue": "Shine Bright In Life! Healing Arts Center",
+      "url": "https://www.shinebrightinlife.com/events",
+      "scraper": "squarespace",
+      "kwargs": {
+        "venue": "Shine Bright In Life! Healing Arts Center"
+      },
+      "default_category": null,
+      "from_website": "https://www.shinebrightinlife.com/",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-10",
+      "check": "3 upcoming, 0 match aggregator listings, 3 not on aggregators, 0 with descriptions, 0 with prices",
+      "reason": "wellness vendor's sessions"
+    },
+    {
+      "name": "Visceral Adventure Lounge (own calendar)",
+      "venue": "Visceral Adventure Lounge",
+      "url": "https://www.visceraladventure.com/calendar",
+      "scraper": "wix",
+      "kwargs": {},
+      "default_category": null,
+      "from_website": "https://visceraladventure.com",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-10",
+      "check": "2 upcoming, 0 match aggregator listings, 2 not on aggregators, 2 with descriptions, 0 with prices",
+      "venue_name": "Visceral Adventure Lounge",
+      "reason": "adult lifestyle club"
+    },
+    {
+      "name": "Hopsmith Tavern (own calendar)",
+      "venue": "Hopsmith Tavern",
+      "url": "https://hopsmithchicago.com/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "kwargs": {},
+      "default_category": null,
+      "from_website": "https://hopsmithchicago.com/",
+      "website_from": "linked from its listings",
+      "added": "2026-12-10",
+      "check": "38 upcoming, 2 match aggregator listings, 36 not on aggregators, 38 with descriptions, 0 with prices",
+      "venue_name": "Hopsmith Tavern",
+      "reason": "sports-bar calendar: drink specials and games on TV"
+    },
+    {
+      "name": "Woodies Flat (own calendar)",
+      "venue": "Woodies Flat",
+      "url": "https://woodieschicago.com/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "kwargs": {},
+      "default_category": null,
+      "from_website": "https://woodieschicago.com/",
+      "website_from": "linked from its listings",
+      "added": "2026-12-10",
+      "check": "38 upcoming, 1 match aggregator listings, 37 not on aggregators, 38 with descriptions, 0 with prices",
+      "venue_name": "Woodies Flat",
+      "reason": "sports-bar calendar: drink specials and games on TV"
+    },
+    {
+      "name": "Andy's Jazz Club & Restaurant (own calendar)",
+      "venue": "Andy's Jazz Club & Restaurant",
+      "url": "https://andysjazzclub.com/",
+      "scraper": "jsonld",
+      "kwargs": {
+        "venue": "Andy's Jazz Club & Restaurant"
+      },
+      "default_category": null,
+      "from_website": "https://andysjazzclub.com/",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-10",
+      "check": "2 upcoming, 0 match aggregator listings, 2 not on aggregators, 0 with descriptions, 2 with prices",
+      "reason": "reader finds 0 upcoming events"
+    },
+    {
+      "name": "Danada House (own calendar)",
+      "venue": "Danada House",
+      "url": "https://danadahouse.org/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "kwargs": {},
+      "default_category": null,
+      "from_website": "https://danadahouse.org/",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-10",
+      "check": "2 upcoming, 0 match aggregator listings, 2 not on aggregators, 2 with descriptions, 0 with prices",
+      "venue_name": "Danada House",
+      "reason": "only a cancelled event"
+    },
+    {
+      "name": "Huntington Bank Pavilion at Northerly Island (own calendar)",
+      "venue": "Huntington Bank Pavilion at Northerly Island",
+      "url": "https://www.northerlyislandamphitheater.com/events/",
+      "scraper": "jsonld",
+      "kwargs": {
+        "venue": "Huntington Bank Pavilion at Northerly Island"
+      },
+      "default_category": null,
+      "from_website": "https://www.pavilionnortherlyisland.com",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-10",
+      "check": "2 upcoming, 0 match aggregator listings, 2 not on aggregators, 0 with descriptions, 2 with prices",
+      "reason": "reader finds 0 upcoming events (seasonal; retry in spring)"
+    }
+  ]
+}

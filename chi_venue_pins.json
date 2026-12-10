@@ -1,0 +1,1253 @@
+{
+ "_note": "Venue -> [lat, lng] from OpenStreetMap for venues the Chicago feeds list without coordinates. Built by scripts/build_chi_venue_pins.py.",
+ "pins": {
+  "AMC River East 21 (322 East Illinois Street, Chicago)": [
+   41.89141,
+   -87.61876
+  ],
+  "Albany Park (Chicago, IL)": [
+   41.97545,
+   -87.71399
+  ],
+  "All Seasons Ice Rinks (31W330 N Aurora Rd, Naperville, IL 60563, USA)": [
+   41.7823,
+   -88.23384
+  ],
+  "Allstate Arena": [
+   42.00528,
+   -87.88777
+  ],
+  "Alt Space Chicago": [
+   41.88704,
+   -87.76712
+  ],
+  "Altgeld (Chicago, IL)": [
+   41.65693,
+   -87.59815
+  ],
+  "Alulu Brewery and Pub (2011 S Laflin St, Chicago, IL)": [
+   41.85475,
+   -87.66348
+  ],
+  "Ancho & Agave (92 Yorktown Shopping Center, Lombard, IL 60148, USA)": [
+   42.16128,
+   -88.05251
+  ],
+  "Ancho & Agave (92 Yorktown Shopping Center, Lombard, IL 60148, USA, Lombard, IL)": [
+   42.16128,
+   -88.05251
+  ],
+  "Archer Heights (Chicago, IL)": [
+   41.80089,
+   -87.72663
+  ],
+  "Arlington Ale House (111 W Campbell St UNIT 3, Arlington Heights)": [
+   42.08273,
+   -87.98468
+  ],
+  "Arlington Heights Memorial Library (500 N Dunton Ave)": [
+   42.08761,
+   -87.98349
+  ],
+  "Austin-Irving (Chicago, IL)": [
+   41.95325,
+   -87.77973
+  ],
+  "Avalon (Chicago, IL)": [
+   41.74634,
+   -87.58625
+  ],
+  "Avenue Tap and Kitchen (3407 N Paulina St, Chicago, IL 60657, USA)": [
+   41.94357,
+   -87.67107
+  ],
+  "Avondale Music Hall": [
+   41.94176,
+   -87.72855
+  ],
+  "BUILD": [
+   41.87333,
+   -87.75404
+  ],
+  "Back of the Yards (Chicago, IL)": [
+   41.80784,
+   -87.67733
+  ],
+  "Bar Parisette (2829 W Armitage Ave 60647, Chicago)": [
+   41.91736,
+   -87.6984
+  ],
+  "BaseCamp Pub (5750 Lakeside Dr, Lisle, IL 60532, USA)": [
+   41.78238,
+   -88.0835
+  ],
+  "BaseCamp Pub (5750 Lakeside Dr, Lisle, IL 60532, USA, Lisle, IL)": [
+   41.78238,
+   -88.0835
+  ],
+  "Bassment (Chicago)": [
+   41.8898,
+   -87.63785
+  ],
+  "Beat Kitchen": [
+   41.93973,
+   -87.68095
+  ],
+  "Beer on the Wall (106 Main St, Park Ridge)": [
+   42.083,
+   -87.9832
+  ],
+  "Beer on the Wall (2 N Dunton Ave, Arlington Heights)": [
+   42.083,
+   -87.9832
+  ],
+  "Beermiscuous (2812 N Lincoln Ave, Chicago)": [
+   41.93281,
+   -87.65939
+  ],
+  "Beermiscuous (2812 N Lincoln Ave, Chicago, IL)": [
+   41.93281,
+   -87.65939
+  ],
+  "Beermiscuous (2812 North Lincoln Avenue, Chicago)": [
+   41.93281,
+   -87.65939
+  ],
+  "Beermiscuous (2812 North Lincoln Avenue, Chicago, IL)": [
+   41.93281,
+   -87.65939
+  ],
+  "Berens Park (493 N Oaklawn Ave, Elmhurst)": [
+   41.91562,
+   -87.95495
+  ],
+  "Berger (Albert) Park": [
+   41.99529,
+   -87.65494
+  ],
+  "Beverly (Chicago, IL)": [
+   41.72138,
+   -87.67225
+  ],
+  "Beverly Art Center": [
+   41.69145,
+   -87.68179
+  ],
+  "Bezazian (Chicago, IL)": [
+   41.97169,
+   -87.66075
+  ],
+  "Bosley (William) Park": [
+   41.83903,
+   -87.65368
+  ],
+  "Bottom Lounge": [
+   41.88507,
+   -87.6618
+  ],
+  "Brainerd (Chicago, IL)": [
+   41.73254,
+   -87.65772
+  ],
+  "Brands Park": [
+   41.94118,
+   -87.69979
+  ],
+  "Broadway Armory Park (5917 N Broadway, Chicago, IL 60660, USA)": [
+   41.98933,
+   -87.65964
+  ],
+  "Broadway Armory Park (5917 N Broadway, Chicago, IL 60660, USA, Chicago, IL)": [
+   41.98933,
+   -87.65964
+  ],
+  "Brooks Park": [
+   42.0099,
+   -87.80882
+  ],
+  "Buddy Guy's Legends": [
+   41.87296,
+   -87.62646
+  ],
+  "Bulgarica Center": [
+   42.04451,
+   -87.94168
+  ],
+  "Burning Bush Brewery": [
+   41.95459,
+   -87.69344
+  ],
+  "Burning Bush Brewery (4014 N Rockwell Street,, Chicago, IL)": [
+   41.95459,
+   -87.69344
+  ],
+  "Burton Place": [
+   41.90903,
+   -87.63431
+  ],
+  "Byline Bank Aragon Ballroom": [
+   41.96943,
+   -87.65803
+  ],
+  "Cafe Hoang (1065 W Argyle St, Chicago, IL 60640, USA)": [
+   41.97349,
+   -87.65599
+  ],
+  "Calvin R. Sutker Grove (9603 Woods Dr, Skokie)": [
+   42.05589,
+   -87.76274
+  ],
+  "Calvin R. Sutker Grove (9603 Woods Dr, Skokie, IL)": [
+   42.05589,
+   -87.76274
+  ],
+  "Canaryville (Chicago, IL)": [
+   41.81648,
+   -87.64259
+  ],
+  "Cara Cara Club (2545 N Kedzie Blvd, Chicago)": [
+   41.92775,
+   -87.70681
+  ],
+  "Carol's Pub": [
+   41.96696,
+   -87.66692
+  ],
+  "Catherine Chevalier Woods (5522 N East River Rd, Chicago)": [
+   41.98002,
+   -87.84661
+  ],
+  "Catherine Chevalier Woods (5522 N East River Rd, Chicago, IL)": [
+   41.98002,
+   -87.84661
+  ],
+  "Cermak Hall": [
+   41.8532,
+   -87.64299
+  ],
+  "Chase Park (4701 N Ashland Ave, Chicago)": [
+   41.96773,
+   -87.66825
+  ],
+  "Chicago Athletic Association Hotel": [
+   41.88167,
+   -87.62498
+  ],
+  "Chicago Cultural Center": [
+   41.88388,
+   -87.62499
+  ],
+  "Chicago Eagle": [
+   41.96775,
+   -87.65875
+  ],
+  "Chicago Gaelic Park": [
+   41.62314,
+   -87.77083
+  ],
+  "Chicago Lawn": [
+   41.78191,
+   -87.70354
+  ],
+  "Chicago Magic Lounge": [
+   41.97401,
+   -87.66836
+  ],
+  "Chicagoland Games: The Dice Dojo (5550 N. Broadway Ave.)": [
+   41.98328,
+   -87.66031
+  ],
+  "Chile Toreado (2022 W 35th Street, Chicago)": [
+   41.8305,
+   -87.67631
+  ],
+  "Chinese-American Museum of Chicago (238 West 23rd Street)": [
+   41.8512,
+   -87.63352
+  ],
+  "Chop Shop": [
+   41.91016,
+   -87.67878
+  ],
+  "Chop Shop (Chicago)": [
+   41.91016,
+   -87.67878
+  ],
+  "City News Cafe (4018 N Cicero Ave, Chicago)": [
+   41.95414,
+   -87.74754
+  ],
+  "City News Cafe (4018 N Cicero Ave, Chicago, IL)": [
+   41.95414,
+   -87.74754
+  ],
+  "City Winery": [
+   41.88464,
+   -87.65724
+  ],
+  "Clearing (Chicago, IL)": [
+   41.77647,
+   -87.78221
+  ],
+  "Cobra Lounge": [
+   41.88639,
+   -87.6668
+  ],
+  "Cobra Lounge (Chicago)": [
+   41.88639,
+   -87.6668
+  ],
+  "Cole's Bar": [
+   41.92364,
+   -87.6988
+  ],
+  "Commonwealth Tavern (2000 W Roscoe St, Chicago, IL 60618, USA)": [
+   41.94335,
+   -87.67861
+  ],
+  "Commonwealth Tavern (2000 W Roscoe St, Chicago, IL 60618, USA, Chicago, IL)": [
+   41.94335,
+   -87.67861
+  ],
+  "Concord Music Hall": [
+   41.91871,
+   -87.68991
+  ],
+  "Cooper's Corner (27W 150 Roosevelt Rd, Winfield)": [
+   41.85753,
+   -88.1501
+  ],
+  "Copernicus Center (5216 W Lawrence Ave, Chicago, IL 60630, USA)": [
+   41.96828,
+   -87.75848
+  ],
+  "Credit Union 1 Arena": [
+   41.87483,
+   -87.65616
+  ],
+  "Crust Brewing (5500 Park Pl, Rosemont, IL 60018, USA)": [
+   41.9786,
+   -87.86865
+  ],
+  "Crust Tap Room (3000 W Irving Park Rd, Chicago)": [
+   41.95414,
+   -87.70335
+  ],
+  "Cubby Bear": [
+   41.94695,
+   -87.65665
+  ],
+  "D'Agostino's Pizzeria Wheeling (241 S Milwaukee Ave)": [
+   42.13645,
+   -87.90431
+  ],
+  "Da Book Joint": [
+   41.76956,
+   -87.58662
+  ],
+  "Deer Grove Forest Preserve (Palatine)": [
+   42.14397,
+   -88.06737
+  ],
+  "Des Plaines Public Library (1501 Ellinwood St)": [
+   42.04043,
+   -87.88719
+  ],
+  "Des Plaines Public Library (1501 Ellinwood St, Des Plaines, IL 60016, USA)": [
+   42.04043,
+   -87.88719
+  ],
+  "Dorothy": [
+   41.89592,
+   -87.68959
+  ],
+  "Double Clutch Brewing Company (2121 Ashland Ave, Evanston)": [
+   42.05625,
+   -87.69398
+  ],
+  "Douglass (Chicago, IL)": [
+   41.86433,
+   -87.71013
+  ],
+  "Downers Grove Public Library (1050 Curtiss Street)": [
+   41.79417,
+   -88.01146
+  ],
+  "Downers Sand Club Sports Bar & Grill (1211 Butterfield Rd b, Downers Grove, IL 60515, USA)": [
+   41.83307,
+   -88.0178
+  ],
+  "Downtown Islamic Center (231 S State Street, Chicago)": [
+   41.8787,
+   -87.62727
+  ],
+  "Draft Picks (523 Fairway Dr, Naperville, IL 60563, USA)": [
+   41.78099,
+   -88.21121
+  ],
+  "DuPage County Fairgrounds": [
+   41.86801,
+   -88.13453
+  ],
+  "Dunning (Chicago, IL)": [
+   41.94307,
+   -87.81392
+  ],
+  "Dvorak Park": [
+   41.8539,
+   -87.65393
+  ],
+  "ERIS Brewery and Cider House": [
+   41.95385,
+   -87.73426
+  ],
+  "Easy Does It": [
+   41.92401,
+   -87.69939
+  ],
+  "Eataly": [
+   41.89216,
+   -87.62638
+  ],
+  "Edgewater (Chicago, IL)": [
+   41.99115,
+   -87.6607
+  ],
+  "Elastic Arts Foundation": [
+   41.93181,
+   -87.71346
+  ],
+  "Eli Tea Bar (5507 N Clark St, Chicago)": [
+   41.98202,
+   -87.66829
+  ],
+  "Elmhurst Public Library": [
+   41.89858,
+   -87.94418
+  ],
+  "Elmhurst Public Library (125 S Prospect Ave)": [
+   41.89858,
+   -87.94418
+  ],
+  "Elmhurst Public Library (125 S Prospect Ave, Elmhurst, IL 60126, USA)": [
+   41.89858,
+   -87.94418
+  ],
+  "Elmhurst Public Library (125 S Prospect Ave, Elmhurst, IL 60126, USA, Elmhurst, IL)": [
+   41.89858,
+   -87.94418
+  ],
+  "Empty Bottle": [
+   41.90048,
+   -87.68665
+  ],
+  "Enterrium (2 Woodfield Mall Unit A, Schaumburg)": [
+   42.04584,
+   -88.03511
+  ],
+  "Epiphany Center For The Arts": [
+   41.87872,
+   -87.66625
+  ],
+  "Evanston Public Library (1703 Orrington Ave)": [
+   42.0484,
+   -87.68004
+  ],
+  "Festival Hall": [
+   41.89174,
+   -87.60304
+  ],
+  "First Ascent Avondale (3516 N Spaulding Ave, Chicago, IL)": [
+   41.94512,
+   -87.71038
+  ],
+  "FitzGerald's": [
+   41.86503,
+   -87.7899
+  ],
+  "Fork & Coin (3938 N Central Ave, Chicago, IL 60634, USA)": [
+   41.95249,
+   -87.76722
+  ],
+  "Foundation Room (Chicago)": [
+   41.88816,
+   -87.6289
+  ],
+  "Fullersburg Woods Nature Education Center (3609 Spring Road, Oak Brook)": [
+   41.82666,
+   -87.93219
+  ],
+  "Fulton Street Collective": [
+   41.88897,
+   -87.67284
+  ],
+  "Gallery Cabaret": [
+   41.91827,
+   -87.68517
+  ],
+  "Games Plus (101 W Prospect Ave, Mount Prospect)": [
+   42.06345,
+   -87.93839
+  ],
+  "Garcia's Chicago": [
+   41.88284,
+   -87.65228
+  ],
+  "Garfield Ridge (Chicago, IL)": [
+   41.79298,
+   -87.78023
+  ],
+  "Gene Siskel Film Center (164 N State St, Chicago, IL 60601, USA)": [
+   41.88495,
+   -87.62817
+  ],
+  "Glenview Public Library (1930 Glenview Rd)": [
+   42.0735,
+   -87.80599
+  ],
+  "Glenview Public Library (1930 Glenview Road, Glenview, IL)": [
+   42.0735,
+   -87.80599
+  ],
+  "Green Eye Lounge (2403 W Homer St, Chicago)": [
+   41.91655,
+   -87.68765
+  ],
+  "Griffin Museum of Science and Industry": [
+   41.79076,
+   -87.58294
+  ],
+  "Haibayo (1132 W Argyle St., Chicago)": [
+   41.97343,
+   -87.65916
+  ],
+  "Harms Woods South (Morton Grove, IL 60053, USA)": [
+   42.05833,
+   -87.76788
+  ],
+  "Harold Washington Library Center (Chicago, IL)": [
+   41.87632,
+   -87.62822
+  ],
+  "Harper Theater (5328 S Harper Avenue, Chicago)": [
+   41.79981,
+   -87.5895
+  ],
+  "Hegewisch (Chicago, IL)": [
+   41.65941,
+   -87.54877
+  ],
+  "Hey Nonny": [
+   42.08241,
+   -87.98444
+  ],
+  "Hobson Corner Park (2910 Hobson Road, Woodridge)": [
+   41.76505,
+   -88.05813
+  ],
+  "House of Blues": [
+   41.88826,
+   -87.62911
+  ],
+  "House of Blues Chicago": [
+   41.88826,
+   -87.62911
+  ],
+  "Howl at the Moon Chicago": [
+   41.89025,
+   -87.62914
+  ],
+  "Hungry Brain": [
+   41.93932,
+   -87.68643
+  ],
+  "Iguana Cafe (517 N Halsted St, Chicago, IL 60642, USA, Chicago, IL)": [
+   41.89181,
+   -87.64743
+  ],
+  "Intuit Art Museum": [
+   41.89537,
+   -87.6546
+  ],
+  "Irene C. Hernandez Family Picnic Grove (4498 W Foster Ave, Chicago)": [
+   41.97552,
+   -87.74081
+  ],
+  "Irene C. Hernandez Family Picnic Grove (4498 W Foster Ave, Chicago, IL)": [
+   41.97552,
+   -87.74081
+  ],
+  "Irish American Heritage Center (4626 N Knox Ave, Chicago)": [
+   41.96532,
+   -87.74457
+  ],
+  "Irish American Heritage Center (4626 N Knox Ave, Chicago, IL)": [
+   41.96532,
+   -87.74457
+  ],
+  "Jackhammer": [
+   41.99837,
+   -87.67094
+  ],
+  "Jeffery Manor (Chicago, IL)": [
+   41.71323,
+   -87.56552
+  ],
+  "Jerry's Sandwiches (4739 N Lincoln Ave, Chicago, IL 60625, USA, Chicago, IL)": [
+   41.96769,
+   -87.68774
+  ],
+  "Joe's Live": [
+   41.97818,
+   -87.86742
+  ],
+  "Joe's Live (5441 Park Pl, Rosemont, IL 60018, USA)": [
+   41.97818,
+   -87.86742
+  ],
+  "Kelly (Chicago, IL)": [
+   41.782,
+   -87.63725
+  ],
+  "Kingston Mines": [
+   41.92871,
+   -87.64921
+  ],
+  "Laugh Factory": [
+   41.9398,
+   -87.64422
+  ],
+  "Laugh Factory (3175 N Broadway St, Chicago)": [
+   41.9398,
+   -87.64422
+  ],
+  "Laugh Factory (3175 N Broadway, Chicago)": [
+   41.9398,
+   -87.64422
+  ],
+  "Leather Archives and Museum": [
+   41.99864,
+   -87.66834
+  ],
+  "Lemon (Chicago)": [
+   41.89123,
+   -87.6674
+  ],
+  "Lifeline Theatre": [
+   42.00718,
+   -87.66635
+  ],
+  "Lincoln Belmont (Chicago, IL)": [
+   41.94032,
+   -87.67078
+  ],
+  "Lincoln Hall": [
+   41.92592,
+   -87.64981
+  ],
+  "Lincoln Park Zoo": [
+   41.92038,
+   -87.6335
+  ],
+  "Little Italy (Chicago, IL)": [
+   41.8696,
+   -87.66051
+  ],
+  "Little Village (Chicago, IL)": [
+   41.84963,
+   -87.70483
+  ],
+  "Live Wire Lounge (Chicago)": [
+   41.9429,
+   -87.73038
+  ],
+  "Lizzadro Museum of Lapidary Art (1220 Kensington Road, Oak Brook)": [
+   41.84195,
+   -87.94997
+  ],
+  "Logan 11 Bar & Kitchen (2230 N California Ave, Chicago, IL 60647, USA, Chicago, IL)": [
+   41.92264,
+   -87.69748
+  ],
+  "Logan Arcade (2410 W Fullerton Ave, Chicago)": [
+   41.92522,
+   -87.68813
+  ],
+  "Logan Center For The Arts": [
+   41.78534,
+   -87.60369
+  ],
+  "Lone Owl (1547 N Milwaukee Ave, Chicago)": [
+   41.90968,
+   -87.67613
+  ],
+  "Lone Owl (1547 N Milwaukee Ave, Chicago, IL)": [
+   41.90968,
+   -87.67613
+  ],
+  "Lottie's Pub": [
+   41.91575,
+   -87.67619
+  ],
+  "Margate Park (4921 N Marine Dr, Chicago)": [
+   41.97282,
+   -87.65034
+  ],
+  "Maria's Packaged Goods and Community Bar (960 W 31st St, Chicago)": [
+   41.83813,
+   -87.65114
+  ],
+  "Maria's Packaged Goods and Community Bar (960 West 31st Street, Chicago)": [
+   41.83813,
+   -87.65114
+  ],
+  "Martyrs'": [
+   41.95199,
+   -87.67708
+  ],
+  "Marwen": [
+   41.89762,
+   -87.63691
+  ],
+  "Merlo (Chicago, IL)": [
+   41.94032,
+   -87.64621
+  ],
+  "Metro": [
+   41.94978,
+   -87.659
+  ],
+  "Metro (Chicago, IL)": [
+   41.94978,
+   -87.659
+  ],
+  "Midwest Coast Brewing": [
+   41.88543,
+   -87.68074
+  ],
+  "Monarcas Academy": [
+   41.7871,
+   -87.70767
+  ],
+  "Monochrome Brewing (2101 S Carpenter St, Chicago)": [
+   41.85338,
+   -87.65267
+  ],
+  "Monochrome Brewing (2101 S Carpenter St, Chicago, IL)": [
+   41.85338,
+   -87.65267
+  ],
+  "Morgan Park Sports Center Park": [
+   41.68414,
+   -87.6804
+  ],
+  "Mount Greenwood (Chicago, IL)": [
+   41.6931,
+   -87.70119
+  ],
+  "Mount Prospect Public House (18 W Busse Ave, Mt Prospect, IL 60056, USA)": [
+   42.06474,
+   -87.93738
+  ],
+  "Mouse Arts and Letters Club, Chicago": [
+   41.83789,
+   -87.64115
+  ],
+  "Movement Lincoln Park (1460 North Dayton St., Chicago)": [
+   41.90799,
+   -87.64958
+  ],
+  "Moxy Chicago Downtown (530 N La Salle Dr, Chicago, IL)": [
+   41.89182,
+   -87.63311
+  ],
+  "Mrs. Murphy & Sons Irish Bistro (3905 N Lincoln Ave, Chicago)": [
+   41.95269,
+   -87.67732
+  ],
+  "Mrs. Murphy & Sons Irish Bistro (3905 N Lincoln Ave, Chicago, IL 60613, USA)": [
+   41.95269,
+   -87.67732
+  ],
+  "Mrs. Murphy & Sons Irish Bistro (3905 N Lincoln Ave, Chicago, IL)": [
+   41.95269,
+   -87.67732
+  ],
+  "Music Box Theatre": [
+   41.94977,
+   -87.66372
+  ],
+  "Music Box Theatre (3733 N Southport Ave, Chicago, IL 60613, USA)": [
+   41.94977,
+   -87.66372
+  ],
+  "Navy Pier Marina": [
+   41.89277,
+   -87.60539
+  ],
+  "Near North (Chicago, IL)": [
+   41.90414,
+   -87.63658
+  ],
+  "North Austin (Chicago, IL)": [
+   41.90961,
+   -87.76889
+  ],
+  "North Pulaski (Chicago, IL)": [
+   41.91008,
+   -87.73387
+  ],
+  "North Shore Center for the Performing Arts": [
+   42.05369,
+   -87.74557
+  ],
+  "Northbrook Leisure Center": [
+   42.12688,
+   -87.86159
+  ],
+  "Northtown (Chicago, IL)": [
+   42.00549,
+   -87.69047
+  ],
+  "Noyes Cultural Arts Center (927 Noyes St, Studio 215, Evanston)": [
+   42.05899,
+   -87.68464
+  ],
+  "Oakhurst Forest Preserve (1680 5th Ave, Aurora, IL 60504, USA)": [
+   41.75189,
+   -88.27165
+  ],
+  "Oakhurst Forest Preserve (1680 5th Ave, Aurora, IL 60504, USA, Aurora, IL)": [
+   41.75189,
+   -88.27165
+  ],
+  "Obama Presidential Center": [
+   41.78526,
+   -87.58578
+  ],
+  "Obama Presidential Center (Chicago, IL)": [
+   41.78526,
+   -87.58578
+  ],
+  "Old Town School of Folk Music": [
+   41.96417,
+   -87.68597
+  ],
+  "Orange And Brew (1027 Burlington, Downers Grove)": [
+   41.79495,
+   -88.01092
+  ],
+  "Outset": [
+   41.91271,
+   -87.66322
+  ],
+  "PRYSM": [
+   41.90939,
+   -87.65241
+  ],
+  "Park West": [
+   41.91853,
+   -87.63737
+  ],
+  "Park West (Chicago)": [
+   41.91853,
+   -87.63737
+  ],
+  "PianoForte": [
+   41.86478,
+   -87.62391
+  ],
+  "Pickled (288 W Geneva Rd, Wheaton)": [
+   41.8874,
+   -88.10375
+  ],
+  "Pilsen Arts & Community House (1637 W 18th St, Chicago)": [
+   41.85764,
+   -87.66766
+  ],
+  "Podlasie Club": [
+   41.93435,
+   -87.71741
+  ],
+  "Portage-Cragin (Chicago, IL)": [
+   41.93895,
+   -87.75491
+  ],
+  "Pullman (Chicago, IL)": [
+   41.69436,
+   -87.61799
+  ],
+  "Pumping Station: One (3519 N. Elston Ave., Chicago)": [
+   41.94534,
+   -87.70655
+  ],
+  "Radius": [
+   41.85334,
+   -87.64261
+  ],
+  "Ramova Theatre": [
+   41.83026,
+   -87.64649
+  ],
+  "Ramova Theatre (Chicago, IL)": [
+   41.83026,
+   -87.64649
+  ],
+  "Randall's Pub (6341 N. Clark Street, CHICAGO)": [
+   41.99765,
+   -87.67023
+  ],
+  "Raven Theatre": [
+   41.99418,
+   -87.6697
+  ],
+  "Recess (Chicago)": [
+   41.88923,
+   -87.64958
+  ],
+  "Reggies - Music Joint": [
+   41.85399,
+   -87.62678
+  ],
+  "Reggies Music Joint (Chicago, IL)": [
+   41.85399,
+   -87.62678
+  ],
+  "Replay Lincoln Park": [
+   41.93377,
+   -87.65366
+  ],
+  "Riverside Public Library (1 Burling Rd)": [
+   41.82622,
+   -87.81926
+  ],
+  "Riverside Public Library (1 Burling Rd, Riverside, IL)": [
+   41.82622,
+   -87.81926
+  ],
+  "Roden (Chicago, IL)": [
+   41.99213,
+   -87.79801
+  ],
+  "Rosa's Lounge": [
+   41.91753,
+   -87.71278
+  ],
+  "Rosemont Theatre": [
+   41.97623,
+   -87.86431
+  ],
+  "Royalty West Banquets (8675 Archer Ave., Willow Springs)": [
+   41.73215,
+   -87.87476
+  ],
+  "Royalty West Banquets (8675 Archer Ave., Willow Springs, il)": [
+   41.73215,
+   -87.87476
+  ],
+  "SPYBAR (Chicago)": [
+   41.89362,
+   -87.63585
+  ],
+  "Sawada Coffee (112 N Green St, Chicago)": [
+   41.88366,
+   -87.64876
+  ],
+  "Schaumburg Township District Library (130 S Roselle Rd, Schaumburg, IL 60193, USA)": [
+   42.02543,
+   -88.08337
+  ],
+  "Scottsdale (Chicago, IL)": [
+   41.74914,
+   -87.72461
+  ],
+  "Shokran (4027 W Irving Park Rd, Chicago, IL)": [
+   41.95348,
+   -87.72882
+  ],
+  "Sidetrack": [
+   41.94327,
+   -87.64924
+  ],
+  "Sketchbook Brewing Company (821 Chicago Ave, Evanston)": [
+   42.0324,
+   -87.74975
+  ],
+  "Sketchbook Brewing Company (821 Chicago Ave, Evanston, IL)": [
+   42.0324,
+   -87.74975
+  ],
+  "Skokie Public Library (5215 Oakton St)": [
+   42.02581,
+   -87.75797
+  ],
+  "Skokie Public Library (5215 Oakton St, Skokie, IL)": [
+   42.02581,
+   -87.75797
+  ],
+  "Sleeping Village": [
+   41.93929,
+   -87.72125
+  ],
+  "Sleeping Village (Chicago)": [
+   41.93929,
+   -87.72125
+  ],
+  "Snakes & Lattes Chicago (1965 N Milwaukee Ave)": [
+   41.91742,
+   -87.68797
+  ],
+  "Snakes & Lattes Chicago (1965 N Milwaukee Ave, Chicago, IL 60647, USA, Chicago, IL)": [
+   41.91742,
+   -87.68797
+  ],
+  "Sound-Bar": [
+   41.89341,
+   -87.63541
+  ],
+  "South Chicago": [
+   41.73037,
+   -87.54954
+  ],
+  "SpaDerma": [
+   41.90362,
+   -87.66904
+  ],
+  "Spellbound Games (1116 N Milwaukee Ave, Chicago)": [
+   41.90191,
+   -87.66459
+  ],
+  "Spellbound Games (1116 N Milwaukee Ave, Chicago, IL)": [
+   41.90191,
+   -87.66459
+  ],
+  "Spiteful Brewing": [
+   41.97987,
+   -87.68069
+  ],
+  "Sputnik Coffee Company (2618 w 48th St, CHICAGO)": [
+   41.80668,
+   -87.69031
+  ],
+  "Spybar": [
+   41.89362,
+   -87.63585
+  ],
+  "Steppenwolf Theatre": [
+   41.91257,
+   -87.64868
+  ],
+  "Subterranean": [
+   41.91028,
+   -87.678
+  ],
+  "Subterranean (Chicago)": [
+   41.91028,
+   -87.678
+  ],
+  "Sulzer Regional (Chicago, IL)": [
+   41.96275,
+   -87.68444
+  ],
+  "Symphony Center": [
+   41.87898,
+   -87.6251
+  ],
+  "Ten Cat Tavern (3931 N Ashland Ave, Chicago, IL 60613, USA)": [
+   41.95342,
+   -87.6687
+  ],
+  "Thalia Hall": [
+   41.85772,
+   -87.6573
+  ],
+  "The Annoyance Theatre & Bar (851 West Belmont Avenue, Chicago)": [
+   41.93972,
+   -87.65128
+  ],
+  "The Annoyance Theatre & Bar (851 West Belmont Avenue, Chicago, IL)": [
+   41.93972,
+   -87.65128
+  ],
+  "The Arrogant Frog Bar (1365 W Fullerton Ave, Chicago)": [
+   41.92511,
+   -87.66306
+  ],
+  "The Berkshire Room": [
+   41.89221,
+   -87.6275
+  ],
+  "The California Clipper": [
+   41.89947,
+   -87.69696
+  ],
+  "The Chicago Theatre": [
+   41.88541,
+   -87.6273
+  ],
+  "The Den Theatre": [
+   41.90612,
+   -87.67056
+  ],
+  "The Den Theatre - Chicago": [
+   41.90612,
+   -87.67056
+  ],
+  "The Dill Pickle Food Co-op (2746 N Milwaukee Ave, Chicago)": [
+   41.93106,
+   -87.71095
+  ],
+  "The DuSable Black History Museum and Education Center": [
+   41.79187,
+   -87.60727
+  ],
+  "The Field Museum": [
+   41.86621,
+   -87.6169
+  ],
+  "The Graystone Tavern": [
+   41.94479,
+   -87.65409
+  ],
+  "The Green at 320": [
+   41.87726,
+   -87.64052
+  ],
+  "The Hangge-Uppe": [
+   41.90333,
+   -87.62925
+  ],
+  "The Hideout": [
+   41.91389,
+   -87.66261
+  ],
+  "The Hot Room North Shore (1926 Waukegan Rd, Glenview, IL 60025, USA)": [
+   42.09003,
+   -87.79839
+  ],
+  "The Lincoln Lodge": [
+   41.9183,
+   -87.69004
+  ],
+  "The Red Lion Pub (2446 N Lincoln Ave, Chicago, IL 60614, USA)": [
+   41.92632,
+   -87.65046
+  ],
+  "The River Shannon": [
+   41.91815,
+   -87.63987
+  ],
+  "The Riviera Theatre": [
+   41.96858,
+   -87.65993
+  ],
+  "The Salt Shed": [
+   41.90671,
+   -87.65924
+  ],
+  "The Second City": [
+   41.91161,
+   -87.63489
+  ],
+  "The WC Social Club": [
+   41.85974,
+   -88.18967
+  ],
+  "Thurgood Marshall (Chicago, IL)": [
+   41.75737,
+   -87.65437
+  ],
+  "Tune-Up": [
+   41.93942,
+   -87.72288
+  ],
+  "United Center": [
+   41.88068,
+   -87.67418
+  ],
+  "Vernon Area Public Library (300 Olde Half Day Rd, Lincolnshire)": [
+   42.19867,
+   -87.93663
+  ],
+  "Vodak-East Side (Chicago, IL)": [
+   41.70295,
+   -87.53362
+  ],
+  "West Belmont (Chicago, IL)": [
+   41.93674,
+   -87.78619
+  ],
+  "West Englewood (Chicago, IL)": [
+   41.77908,
+   -87.66845
+  ],
+  "West Loop (Chicago, IL)": [
+   41.88379,
+   -87.65476
+  ],
+  "West Town (Chicago, IL)": [
+   41.89578,
+   -87.66837
+  ],
+  "Whiskey Girl Tavern": [
+   41.99704,
+   -87.67065
+  ],
+  "Whitney M. Young, Jr. (Chicago, IL)": [
+   41.7509,
+   -87.61447
+  ],
+  "Wicker (Charles, Joel) Park (1425 N Damen Ave, Chicago)": [
+   41.908,
+   -87.67617
+  ],
+  "Wicker (Charles, Joel) Park (1425 N Damen Ave, Chicago, IL)": [
+   41.908,
+   -87.67617
+  ],
+  "Wicker Park (Wicker Park, Chicago, IL, USA)": [
+   41.908,
+   -87.67617
+  ],
+  "Wicker Park (Wicker Park, Chicago, IL, USA, Chicago, IL)": [
+   41.908,
+   -87.67617
+  ],
+  "Wild Goose Bar & Grill (4600 N Lincoln Ave, Chicago, IL 60625)": [
+   41.96503,
+   -87.6864
+  ],
+  "Wild Goose Bar & Grill (4600 N Lincoln Ave, Chicago, IL 60625, Chicago, IL)": [
+   41.96503,
+   -87.6864
+  ],
+  "Woodfield Mall (5 Woodfield Mall, Schaumburg, IL 60173, USA)": [
+   42.04653,
+   -88.03671
+  ],
+  "Woodies Flat": [
+   41.91021,
+   -87.6344
+  ],
+  "Wrightwood-Ashburn (Chicago, IL)": [
+   41.73766,
+   -87.70249
+  ],
+  "Yollocalli Arts Reach": [
+   41.84048,
+   -87.71798
+  ],
+  "aliveOne": [
+   41.93146,
+   -87.64879
+  ],
+  "iO Theater": [
+   41.9085,
+   -87.65183
+  ],
+  "kibbitznest books, brews & blarney (2212 N Clybourn Ave, Chicago, IL 60614, USA)": [
+   41.92186,
+   -87.6653
+  ]
+ }
+}

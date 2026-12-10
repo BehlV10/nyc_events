@@ -47,6 +47,9 @@ class CityConfig:
     highlights_file: str = "highlights.json"   # editor's picks for this city
     banner_image: str = "banner.jpg"
     share_image: str = ""   # 1200x630 link-preview (og:image) for the city's main page
+    region_heading: str = "Bay Area Region"            # heading over the region filter
+    elsewhere_label: str = "Elsewhere in Northern California"   # "other" in the add-event form
+    place_phrase: str = "the San Francisco Bay Area"   # footer: "... events across {place_phrase}"
 
     @property
     def tz(self):
@@ -438,9 +441,376 @@ SF_CONFIG = CityConfig(
 )
 
 
+# ---------------------------------------------------------------------------
+# Chicago (city sides plus the suburbs)
+# ---------------------------------------------------------------------------
+
+CENTRAL = ZoneInfo("America/Chicago")
+
+CHI_CITY_LABELS = {
+    "downtown": "Downtown & Loop",
+    "north_side": "North Side",
+    "west_side": "West & Northwest Side",
+    "south_side": "South Side",
+    "suburbs": "Suburbs",
+    "citywide": "Chicagoland",
+    "other": "Other",
+}
+
+CHI_CITY_COLORS = {
+    "downtown": "#5d9bff",
+    "north_side": "#e05a6b",
+    "west_side": "#4fc87e",
+    "south_side": "#e69a3e",
+    "suburbs": "#a97af0",
+    "citywide": "#5bb8c9",
+    "other": "#8b92a8",
+}
+
+CHI_DEFAULT_CITIES = ("downtown", "north_side", "west_side", "south_side", "suburbs", "citywide")
+CHI_DEFAULT_VIEW_CITIES = CHI_DEFAULT_CITIES
+
+CHI_SUBAREA_DEFS = {
+    "downtown": [
+        ("chi_loop", "The Loop", "🏙️"),
+        ("chi_river_north", "River North / Gold Coast / Streeterville", "🌉"),
+        ("chi_west_loop", "West Loop / Fulton Market", "🍽️"),
+        ("chi_south_loop", "South Loop / Museum Campus", "🏛️"),
+    ],
+    "north_side": [
+        ("chi_lincoln_park", "Lincoln Park / Old Town", "🌳"),
+        ("chi_lakeview", "Lakeview / Wrigleyville", "⚾"),
+        ("chi_uptown", "Uptown / Andersonville / Edgewater", "🎷"),
+        ("chi_rogers_park", "Rogers Park / Far North", "🌊"),
+        ("chi_north_other", "Other North Side", "📍"),
+    ],
+    "west_side": [
+        ("chi_wicker_park", "Wicker Park / Bucktown", "🎸"),
+        ("chi_logan_square", "Logan Square / Avondale", "🍺"),
+        ("chi_west_town", "West Town / Ukrainian Village", "🎨"),
+        ("chi_west_other", "Other West Side", "📍"),
+    ],
+    "south_side": [
+        ("chi_pilsen", "Pilsen / Bridgeport / Chinatown", "🌮"),
+        ("chi_hyde_park", "Hyde Park / Bronzeville", "🎓"),
+        ("chi_south_other", "Other South Side", "📍"),
+    ],
+}
+
+# Venue, neighbourhood and town names, checked when an event has no usable coordinates.
+CHI_CITY_RULES = [
+    ("suburbs", (
+        "evanston", "oak park", "skokie", "wilmette", "winnetka", "highland park", "glenview",
+        "northbrook", "des plaines", "park ridge", "rosemont", "schaumburg", "arlington heights",
+        "naperville", "aurora, il", "joliet", "elgin", "wheaton", "glen ellyn", "downers grove",
+        "lombard", "oak brook", "hinsdale", "la grange", "berwyn", "cicero", "forest park",
+        "oak lawn", "orland park", "tinley park", "bolingbrook", "lisle", "st. charles",
+        "geneva, il", "batavia", "palatine", "mount prospect", "lake forest", "libertyville",
+        "waukegan", "gurnee", "highwood", "lincolnwood", "niles, il", "morton grove",
+        "bridgeview", "hoffman estates", "itasca", "elmhurst", "villa park", "addison, il",
+        "ravinia", "allstate arena", "now arena", "rosemont theatre", "paramount theatre aurora",
+        "arcada theatre", "copernicus", "studio 5 evanston", "space evanston", "the robey",
+        "drury lane", "marriott theatre", "brookfield zoo", "morton arboretum", "chicago botanic garden",
+        "hollywood casino", "rivers casino", "seatgeek stadium", "fox valley",
+    )),
+    ("downtown", (
+        "the loop", "chicago loop", "river north", "streeterville", "gold coast", "magnificent mile",
+        "west loop", "fulton market", "south loop", "printers row", "museum campus", "river west",
+        "millennium park", "grant park", "maggie daley", "navy pier", "art institute", "field museum",
+        "shedd aquarium", "adler planetarium", "symphony center", "lyric opera", "civic opera house",
+        "auditorium theatre", "cadillac palace", "nederlander theatre", "james m. nederlander",
+        "cibc theatre", "chicago theatre", "goodman theatre", "house of blues chicago", "house of blues (chicago",
+        "joffrey", "harris theater", "jay pritzker pavilion", "pritzker pavilion", "soldier field",
+        "united center", "wintrust arena", "mccormick place", "the second city", "second city",
+        "zanies", "the hideout", "city winery chicago", "city winery (chicago", "radius chicago",
+        "sound-bar", "sound bar chicago", "the mid", "hard rock hotel chicago", "museum of contemporary art",
+        "mca chicago", "chicago cultural center", "harold washington library", "buddy guy's legends",
+        "buddy guy", "jazz showcase", "andy's jazz club", "andys jazz club", "kingston mines",
+        "blue chicago", "studio paris", "le nest", "lark chicago", "joe's on weed", "joes on weed",
+        "chop shop", "lincoln hall", "salt shed", "the salt shed", "byline bank aragon",
+    )),
+    ("north_side", (
+        "lincoln park", "old town", "lakeview", "lake view", "wrigleyville", "wrigley field",
+        "boystown", "northalsted", "uptown", "andersonville", "edgewater", "rogers park",
+        "ravenswood", "lincoln square", "north center", "roscoe village", "west ridge",
+        "sheffield", "clark st", "broadway, chicago", "aragon ballroom", "byline bank aragon",
+        "riviera theatre", "the riviera", "green mill", "metro chicago", "metro (chicago",
+        "smartbar", "schubas", "beat kitchen", "the vic", "vic theatre", "park west",
+        "lincoln park zoo", "chicago history museum", "peggy notebaert", "steppenwolf",
+        "victory gardens", "the annoyance", "laugh factory chicago", "cubby bear",
+        "old town school", "music box theatre", "the music box", "the neo-futurists",
+        "neo-futurist", "the newport theater", "the den theatre", "black ensemble",
+        "gman tavern", "uncommon ground", "the promontory",
+    )),
+    ("west_side", (
+        "wicker park", "bucktown", "logan square", "humboldt park", "ukrainian village",
+        "west town", "avondale", "irving park", "portage park", "jefferson park", "albany park",
+        "noble square", "east village chicago", "garfield park", "austin, chicago", "hermosa",
+        "belmont cragin", "the empty bottle", "empty bottle", "subterranean", "double door",
+        "the double door", "concord music hall", "thalia hall", "sleeping village", "the whistler",
+        "cole's bar", "coles bar", "the burlington", "beauty bar", "emporium arcade", "the owl",
+        "logan theatre", "the chopin theatre", "chopin theatre", "garfield park conservatory",
+        "the hideout", "go bar", "beat kitchen", "reggies", "the comfort station", "the matchbox",
+        "the green mill", "radius",
+    )),
+    ("south_side", (
+        "pilsen", "bridgeport", "chinatown chicago", "chinatown, chicago", "hyde park", "bronzeville",
+        "kenwood", "woodlawn", "south shore", "beverly", "back of the yards", "little village",
+        "mckinley park", "university of chicago", "museum of science and industry",
+        "dusable museum", "dusable black history", "court theatre", "logan center",
+        "jackson park", "washington park", "guaranteed rate field", "rate field",
+        "national museum of mexican art", "thalia hall", "the promontory", "sox park",
+        "pullman", "chatham", "south chicago",
+    )),
+]
+
+
+def chi_outside_area(lat=None, lng=None, text=None):
+    """True if coordinates or text place an event clearly outside Chicagoland."""
+    if lat is not None and lng is not None:
+        try:
+            la, ln = float(lat), float(lng)
+            # Chicagoland: Kenosha line to Joliet / Gary line, lake to Elgin / Aurora
+            if not (41.40 <= la <= 42.50 and -88.45 <= ln <= -87.30):
+                return True
+        except (TypeError, ValueError):
+            pass
+    if text:
+        low = text.lower()
+        if any(k in low for k in (
+            "new york, ny", "brooklyn, ny", ", ny 1", "san francisco, ca", "los angeles, ca",
+            "milwaukee, wi", "madison, wi", "indianapolis, in", "detroit, mi", "st. louis, mo",
+            "minneapolis, mn", "boston, ma", "seattle, wa", "austin, tx", "denver, co",
+        )):
+            return True
+    return False
+
+
+def _in_chicago_city(la, ln):
+    """Roughly inside the City of Chicago limits (a box, minus the inner-ring suburbs it wraps)."""
+    if not (41.644 <= la <= 42.023 and -87.94 <= ln <= -87.524):
+        return False
+    if la > 42.0 and ln < -87.71:       # Lincolnwood / Niles / Park Ridge edge
+        return False
+    if 41.985 <= la and ln > -87.69:    # Evanston starts at Howard St (42.019); keep Rogers Park
+        return la < 42.0195
+    if ln < -87.775 and 41.80 <= la <= 41.91:   # Oak Park, Forest Park, Berwyn, Cicero
+        return False
+    if ln < -87.81 and la < 41.95 and not (41.97 <= la):   # Elmwood Park / Harwood Heights band
+        return la > 41.91 and ln > -87.835
+    if ln < -87.80 and la < 41.80:      # Summit, Bridgeview, Oak Lawn edge
+        return False
+    if ln < -87.74 and la < 41.73:      # Evergreen Park / Oak Lawn west of Pulaski south of 87th
+        return False
+    return True
+
+
+def _chi_region_from_coords(lat, lng):
+    try:
+        la, ln = float(lat), float(lng)
+    except (TypeError, ValueError):
+        return None
+    if chi_outside_area(la, ln):
+        return "other"
+    if not _in_chicago_city(la, ln):
+        return "suburbs"
+    # Downtown: the Loop, River North / Gold Coast / Streeterville to North Ave, West Loop to
+    # Ashland (River West / Goose Island north of Chicago Ave count as West Side), and the South
+    # Loop / Museum Campus east of Halsted down to Cermak.
+    if 41.867 <= la <= 41.911 and ln >= -87.668 and not (la > 41.897 and ln < -87.645):
+        return "downtown"
+    if 41.850 <= la < 41.867 and ln >= -87.645:
+        return "downtown"
+    if la >= 41.911 and ln >= -87.69:
+        return "north_side"
+    if la >= 41.867 or (la >= 41.85 and ln < -87.69):
+        return "west_side"
+    return "south_side"
+
+
+def _chi_region_from_zip(hay):
+    m = re.search(r"\b(60[0-8]\d\d)\b", hay)
+    if not m:
+        return None
+    z = m.group(1)
+    if z in _CHI_ZIP_REGIONS:
+        return _CHI_ZIP_REGIONS[z]
+    if not z.startswith("606") and not z.startswith("6066"):
+        return "suburbs"
+    return None
+
+
+_CHI_ZIP_REGIONS = {
+    **dict.fromkeys(("60601", "60602", "60603", "60604", "60605", "60606", "60607", "60610",
+                     "60611", "60654", "60661"), "downtown"),
+    **dict.fromkeys(("60613", "60614", "60618", "60625", "60626", "60640", "60645", "60657",
+                     "60659", "60660"), "north_side"),
+    **dict.fromkeys(("60612", "60622", "60623", "60624", "60630", "60631", "60634", "60639",
+                     "60641", "60642", "60644", "60646", "60647", "60651", "60656"), "west_side"),
+    **dict.fromkeys(("60608", "60609", "60615", "60616", "60617", "60619", "60620", "60621",
+                     "60628", "60629", "60632", "60636", "60637", "60638", "60643", "60649",
+                     "60652", "60653", "60655"), "south_side"),
+}
+
+
+def chi_infer_city(venue, source="", geo=None, event=None):
+    """Infer a Chicago region key ('downtown', 'north_side', 'west_side', 'south_side', 'suburbs',
+    'citywide', 'other')."""
+    v = (venue or "").strip().lower()
+    hay = f"{v} {(source or '').strip().lower()}"
+    if geo:
+        hay = f"{hay} {(geo.get('neighborhood') or '').lower()} {(geo.get('address') or '').lower()}"
+    if event:
+        hay = f"{hay} {(event.get('neighborhood') or '').lower()} {(event.get('address') or '').lower()} {(event.get('location') or '').lower()}"
+        if not v or v in ("tba", "tbd", "various", "chicago"):
+            hay = f"{hay} {(event.get('name') or '').lower()}"
+    if chi_outside_area(text=hay):
+        return "other"
+    lat = (geo or {}).get("lat") if geo else None
+    lng = (geo or {}).get("lng") if geo else None
+    if lat is None and event:
+        lat, lng = event.get("lat"), event.get("lng")
+    if lat is not None and lng is not None:
+        reg = _chi_region_from_coords(lat, lng)
+        if reg:
+            return reg
+    zc = _chi_region_from_zip(hay)
+    if zc:
+        return zc
+    for region, needles in CHI_CITY_RULES:
+        for n in needles:
+            if n in hay:
+                return region
+    return "citywide"
+
+
+_CHI_SUBAREA_NEEDLES = {
+    "downtown": [
+        ("chi_west_loop", ("west loop", "fulton market", "randolph st", "60607", "60661", "united center")),
+        ("chi_south_loop", ("south loop", "printers row", "museum campus", "field museum", "shedd", "adler",
+                            "soldier field", "wintrust arena", "mccormick place", "60605", "60616")),
+        ("chi_river_north", ("river north", "gold coast", "streeterville", "magnificent mile", "navy pier",
+                             "museum of contemporary art", "mca chicago", "60610", "60611", "60654")),
+        ("chi_loop", ("loop", "millennium park", "grant park", "art institute", "symphony center",
+                      "chicago theatre", "goodman", "cadillac palace", "cibc", "nederlander",
+                      "cultural center", "harold washington", "60601", "60602", "60603", "60604", "60606")),
+    ],
+    "north_side": [
+        ("chi_lincoln_park", ("lincoln park", "old town", "second city", "steppenwolf", "60614")),
+        ("chi_lakeview", ("lakeview", "lake view", "wrigley", "boystown", "northalsted", "roscoe village",
+                          "music box", "the vic", "metro", "smartbar", "schubas", "60613", "60657")),
+        ("chi_uptown", ("uptown", "andersonville", "edgewater", "green mill", "aragon", "riviera",
+                        "lincoln square", "ravenswood", "old town school", "60640", "60625", "60660")),
+        ("chi_rogers_park", ("rogers park", "west ridge", "60626", "60645", "60659")),
+    ],
+    "west_side": [
+        ("chi_wicker_park", ("wicker park", "bucktown", "subterranean", "double door", "60622")),
+        ("chi_logan_square", ("logan square", "avondale", "hermosa", "the whistler", "sleeping village",
+                              "logan theatre", "60647", "60618")),
+        ("chi_west_town", ("west town", "ukrainian village", "noble square", "east village",
+                           "empty bottle", "chopin theatre", "60612")),
+    ],
+    "south_side": [
+        ("chi_pilsen", ("pilsen", "bridgeport", "chinatown", "little village", "mckinley park",
+                        "thalia hall", "mexican art", "60608", "60609", "60623")),
+        ("chi_hyde_park", ("hyde park", "bronzeville", "kenwood", "woodlawn", "university of chicago",
+                           "museum of science", "dusable", "court theatre", "logan center",
+                           "60615", "60637", "60653")),
+    ],
+}
+_CHI_SUBAREA_FALLBACK = {"downtown": "chi_loop", "north_side": "chi_north_other",
+                         "west_side": "chi_west_other", "south_side": "chi_south_other"}
+
+
+def chi_resolve_subarea(city, event, geo=None):
+    """Map a Chicago event to a neighbourhood subarea (label, slug)."""
+    if city not in CHI_SUBAREA_DEFS:
+        return (None, "")
+    blob = " ".join([
+        (event or {}).get("venue") or "", (event or {}).get("address") or "",
+        (event or {}).get("neighborhood") or "", (geo or {}).get("neighborhood") or "",
+        (geo or {}).get("address") or "",
+    ]).lower()
+    labels = {slug: label for slug, label, _ in CHI_SUBAREA_DEFS[city]}
+    for slug, needles in _CHI_SUBAREA_NEEDLES.get(city, ()):
+        if any(n in blob for n in needles):
+            return (labels[slug], slug)
+    slug = _CHI_SUBAREA_FALLBACK[city]
+    return (labels[slug], slug)
+
+
+def chi_maps_link(venue, city):
+    from urllib.parse import quote
+    if not venue:
+        return ""
+    v_low = venue.lower()
+    if ", il" in v_low or "illinois" in v_low or "chicago" in v_low:
+        return f"https://www.google.com/maps/search/?api=1&query={quote(venue)}"
+    if city == "suburbs":
+        return f"https://www.google.com/maps/search/?api=1&query={quote(f'{venue}, Chicagoland, IL')}"
+    return f"https://www.google.com/maps/search/?api=1&query={quote(f'{venue}, Chicago, IL')}"
+
+
+CHI_DEAL_LINKS = [
+    ("Chicago Public Library Kids Museum Passport", "https://www.chipublib.org/kids-museum-passport/"),
+    ("Free museum days in Chicago (Choose Chicago)", "https://www.choosechicago.com/articles/museums-art/free-museum-days-in-chicago/"),
+    ("Hot Tix (half-price theater)", "https://www.hottix.org/"),
+    ("Chicago Park District events", "https://www.chicagoparkdistrict.com/events"),
+]
+
+CHI_STATIC_LINKS = [
+    ("Do312", "https://do312.com/"),
+    ("Choose Chicago events", "https://www.choosechicago.com/events/"),
+    ("Chicago Cultural Center", "https://www.chicago.gov/city/en/depts/dca/supp_info/chicago_culturalcenter.html"),
+    ("Millennium Park events", "https://www.chicago.gov/city/en/depts/dca/supp_info/millennium_park.html"),
+    ("CTA service alerts", "https://www.transitchicago.com/travel-information/alerts/"),
+    ("Metra schedules", "https://metra.com/schedules"),
+]
+
+
+CHI_CONFIG = CityConfig(
+    key="chicago",
+    slug="chicago",
+    title="Chicago Fun Events",
+    short_name="Chicago",
+    tz_name="America/Chicago",
+    weather_lat=41.8781,
+    weather_lng=-87.6298,
+    weather_label="Chicago",
+    map_center=(41.8925, -87.6560),
+    map_zoom=11,
+    storage_prefix="chi_",
+    asset_prefix="/",
+    state_code="IL",
+    city_labels=CHI_CITY_LABELS,
+    city_colors=CHI_CITY_COLORS,
+    default_cities=CHI_DEFAULT_CITIES,
+    default_view_cities=CHI_DEFAULT_VIEW_CITIES,
+    subarea_defs=CHI_SUBAREA_DEFS,
+    infer_city=chi_infer_city,
+    resolve_subarea=chi_resolve_subarea,
+    outside_area=chi_outside_area,
+    maps_link=chi_maps_link,
+    deal_links=CHI_DEAL_LINKS,
+    static_links=CHI_STATIC_LINKS,
+    description_template="Live, daily-updated calendar of {total:,} upcoming Chicago events — concerts, comedy, nightlife, free things to do, and cultural happenings across downtown, the North, West and South Sides, and the suburbs.",
+    include_luckyseat=False,
+    include_seo_directory=False,
+    include_highlights=False,
+    highlights_file="chi_highlights.json",
+    banner_image="banner.jpg",
+    share_image="",
+    region_heading="Chicago Area",
+    elsewhere_label="Elsewhere in Illinois",
+    place_phrase="Chicago and its suburbs",
+)
+
+
 CITIES = {
     "sf": SF_CONFIG,
     "sanfrancisco": SF_CONFIG,
+    "chicago": CHI_CONFIG,
+    "chi": CHI_CONFIG,
 }
 
 

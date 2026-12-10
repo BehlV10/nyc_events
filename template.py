@@ -3524,7 +3524,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     if cfg:
         _opts = [(k, v) for k, v in cfg.city_labels.items() if k not in ("citywide",)]
         form_city_options = "".join(
-            f'<option value="{k}"{" selected" if i == 0 else ""}>{escape(v if k != "other" else "Elsewhere in Northern California")}</option>'
+            f'<option value="{k}"{" selected" if i == 0 else ""}>{escape(v if k != "other" else cfg.elsewhere_label)}</option>'
             for i, (k, v) in enumerate(_opts))
     else:
         form_city_options = _NYC_FORM_CITY_OPTIONS
@@ -4004,7 +4004,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
         banner_top_tag = f'{escape(cfg.short_name.upper())} LIVE EVENTS &amp; SHOWS'
         banner_title_text = escape(cfg.title)
         banner_home_href = f"/{cfg.slug}/"
-        area_heading = "Bay Area Region"
+        area_heading = escape(cfg.region_heading)
         all_areas_label = f"📍 All {escape(cfg.short_name)}"
         loc_chip_items = [f'<button type="button" class="loc-chip active" data-city="all">{all_areas_label}</button>']
         for c in city_order:
@@ -7400,7 +7400,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
   </div>
   <footer>
     {newsletter_html}
-    <p>{site_name} · Live local music, comedy, arts, outdoors &amp; community events across {"the San Francisco Bay Area" if cfg else "New York City"}.</p>
+    <p>{site_name} · Live local music, comedy, arts, outdoors &amp; community events across {escape(cfg.place_phrase) if cfg else "New York City"}.</p>
     <p id="pwa-install-wrap" hidden style="margin-top:6px; font-size:11px;"><button type="button" class="footer-pwa-btn" id="pwa-install-btn">Add {site_name} to your home screen</button></p>
     <p style="margin-top:6px; font-size:11px; opacity:0.85;">Data compiled directly from venue calendars and official local community feeds. Not affiliated with any commercial ticketing broker.</p>
     <p class="footer-legal" style="margin-top:6px; font-size:11px;"><a href="{asset_prefix}privacy/">Privacy</a> · <a href="{asset_prefix}terms/">Terms</a> · <a href="{asset_prefix}support/">Help &amp; contact</a> · <a href="{asset_prefix}support/#assistant">Use in Claude or ChatGPT</a></p>

@@ -37,6 +37,7 @@ BLOCKED_DOMAINS = (
     "orangewalrus.com",
     "funcheap.com",
     "dothebay.com",
+    "do312.com",
     "donyc.com",
     "songkick.com",
     "seatgeek.com",
@@ -111,9 +112,9 @@ def is_blocked_aggregator_url(url):
     return any(host == d or host.endswith("." + d) for d in BLOCKED_DOMAINS)
 
 
-def _load_cache():
+def _load_cache(path=None):
     try:
-        with open(CACHE_PATH, "r", encoding="utf-8") as f:
+        with open(path or CACHE_PATH, "r", encoding="utf-8") as f:
             data = json.load(f)
         if isinstance(data, dict):
             return data
@@ -122,10 +123,10 @@ def _load_cache():
     return {"leads": {}, "pages": {}}
 
 
-def _save_cache(cache):
+def _save_cache(cache, path=None):
     try:
-        os.makedirs(os.path.dirname(CACHE_PATH), exist_ok=True)
-        with open(CACHE_PATH, "w", encoding="utf-8") as f:
+        os.makedirs(os.path.dirname(path or CACHE_PATH), exist_ok=True)
+        with open(path or CACHE_PATH, "w", encoding="utf-8") as f:
             json.dump(cache, f)
     except OSError:
         pass
@@ -198,8 +199,9 @@ def og_image(html_text):
     return _image_url((m.group(1) or m.group(2)).replace("&amp;", "&")) if m else None
 
 
-def parse_destination_jsonld(html_text):
-    """Extract authoritative Schema.org Event fields from a destination page's HTML."""
+def parse_destination_jsonld(html_text, tz=None):
+    """Extract authoritative Schema.org Event fields from a destination page's HTML (tz: zone for
+    times without an offset, Pacific by default)."""
     soup = BeautifulSoup(html_text, "html.parser")
     for sc in soup.find_all("script", type="application/ld+json"):
         raw_txt = sc.string or ""
@@ -227,7 +229,7 @@ def parse_destination_jsonld(html_text):
                 try:
                     parsed = datetime.fromisoformat(sd.replace("Z", "+00:00"))
                     if parsed.tzinfo is None:
-                        parsed = parsed.replace(tzinfo=PACIFIC)
+                        parsed = parsed.replace(tzinfo=tz or PACIFIC)
                     out["date"] = parsed.astimezone(timezone.utc).isoformat()
                 except ValueError:
                     pass
@@ -269,7 +271,7 @@ def parse_destination_jsonld(html_text):
     return None
 
 
-def verify_destination_page(url, ua=UA_CHROME):
+def verify_destination_page(url, ua=UA_CHROME, tz=None):
     """Fetch a direct event URL to verify it's live and extract Schema.org Event metadata."""
     try:
         resp = _SESSION.get(url, headers={"User-Agent": ua or UA_CHROME}, timeout=10, allow_redirects=True)
@@ -280,7 +282,7 @@ def verify_destination_page(url, ua=UA_CHROME):
     if resp.status_code != 200:
         return {"ok": True, "unverified": True}
     text = resp.text
-    meta = parse_destination_jsonld(text)
+    meta = parse_destination_jsonld(text, tz=tz)
     if meta and meta.get("cancelled"):
         return {"ok": False, "reason": "cancelled"}
     if not meta and _CANCELLED_RE.search(text[:25000]):
@@ -295,10 +297,12 @@ def verify_destination_page(url, ua=UA_CHROME):
     return result
 
 
-def resolve_lead_events(events, ua=UA_CHROME, max_fetches=MAX_LIVE_FETCHES_PER_RUN):
+def resolve_lead_events(events, ua=UA_CHROME, max_fetches=MAX_LIVE_FETCHES_PER_RUN, tz=None, cache_path=None, area_names=("SF Bay Area", "San Francisco")):
     """Resolve Funcheap/aggregator lead events to their real direct destination URLs, verify each
-    destination page directly, and enrich startDate/venue/address/lat/lng/price from JSON-LD."""
-    cache = _load_cache()
+    destination page directly, and enrich startDate/venue/address/lat/lng/price from JSON-LD.
+    Other cities pass their timezone, their own cache file and the placeholder area names a
+    destination venue may replace."""
+    cache = _load_cache(cache_path)
     leads_cache = cache.setdefault("leads", {})
     pages_cache = cache.setdefault("pages", {})
     now_ts = time.time()
@@ -333,7 +337,7 @@ def resolve_lead_events(events, ua=UA_CHROME, max_fetches=MAX_LIVE_FETCHES_PER_R
         elif fetches[0] < max_fetches:
             with _cache_lock:
                 fetches[0] += 1
-            page_info = verify_destination_page(direct_url, ua)
+            page_info = verify_destination_page(direct_url, ua, tz=tz)
             with _cache_lock:
                 pages_cache[direct_url] = {"ts": now_ts, "info": page_info}
                 dirty[0] = True
@@ -357,7 +361,7 @@ def resolve_lead_events(events, ua=UA_CHROME, max_fetches=MAX_LIVE_FETCHES_PER_R
                     updated.pop("_time_unknown", None)
             except ValueError:
                 pass
-        if meta.get("venue") and (not updated.get("venue") or updated["venue"] in ("SF Bay Area", "San Francisco")):
+        if meta.get("venue") and (not updated.get("venue") or updated["venue"] in area_names):
             updated["venue"] = meta["venue"]
         if meta.get("address") and not updated.get("address"):
             updated["address"] = meta["address"]
@@ -377,5 +381,5 @@ def resolve_lead_events(events, ua=UA_CHROME, max_fetches=MAX_LIVE_FETCHES_PER_R
                 resolved.append(res)
 
     if dirty[0]:
-        _save_cache(cache)
+        _save_cache(cache, cache_path)
     return resolved

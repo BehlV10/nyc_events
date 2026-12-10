@@ -1,0 +1,328 @@
+{
+  "sources": [
+    {
+      "id": "59936256333",
+      "kind": "organizer",
+      "name": "Meet IRL | A Better Way to Connect",
+      "category": "party",
+      "added": "2026-12-09",
+      "upcoming_when_added": 11
+    },
+    {
+      "id": "31159352271",
+      "kind": "organizer",
+      "name": "The Lincoln Lodge",
+      "category": "comedy",
+      "added": "2026-12-09",
+      "upcoming_when_added": 50
+    },
+    {
+      "id": "27539167131",
+      "kind": "organizer",
+      "name": "ChicagoNYE",
+      "category": "party",
+      "added": "2026-12-09",
+      "upcoming_when_added": 5
+    },
+    {
+      "id": "32014204641",
+      "kind": "organizer",
+      "name": "The Newport Theater",
+      "category": "theater",
+      "added": "2026-12-09",
+      "upcoming_when_added": 16
+    },
+    {
+      "id": "33328645769",
+      "kind": "organizer",
+      "name": "Elastic Arts",
+      "category": "music",
+      "added": "2026-12-09",
+      "upcoming_when_added": 9
+    },
+    {
+      "id": "18677495634",
+      "kind": "organizer",
+      "name": "ORLOVE",
+      "category": "music",
+      "added": "2026-12-09",
+      "upcoming_when_added": 4
+    },
+    {
+      "id": "8199741194",
+      "kind": "organizer",
+      "name": "Columbia College Chicago Theatre",
+      "category": "theater",
+      "added": "2026-12-09",
+      "upcoming_when_added": 12
+    },
+    {
+      "id": "27338423695",
+      "kind": "organizer",
+      "name": "Chicago Twenty Something",
+      "category": "party",
+      "added": "2026-12-09",
+      "upcoming_when_added": 3
+    },
+    {
+      "id": "3341634842",
+      "kind": "organizer",
+      "name": "AFRO FUSION",
+      "category": "clubbing",
+      "added": "2026-12-09",
+      "upcoming_when_added": 11
+    },
+    {
+      "id": "16575466715",
+      "kind": "organizer",
+      "name": "I Love House Music Chicago",
+      "category": "party",
+      "added": "2026-12-09",
+      "upcoming_when_added": 4
+    },
+    {
+      "id": "27398316027",
+      "kind": "organizer",
+      "name": "Laugh Factory - Chicago",
+      "category": "comedy",
+      "added": "2026-12-09",
+      "upcoming_when_added": 50
+    },
+    {
+      "id": "121062784652",
+      "kind": "organizer",
+      "name": "Ivy Dating",
+      "category": "party",
+      "added": "2026-12-09",
+      "upcoming_when_added": 2
+    },
+    {
+      "id": "55647876343",
+      "kind": "organizer",
+      "name": "Jigsaw Dating",
+      "category": "food",
+      "added": "2026-12-09",
+      "upcoming_when_added": 2
+    },
+    {
+      "id": "5898344401",
+      "kind": "organizer",
+      "name": "SpeedChicago Dating",
+      "category": "party",
+      "added": "2026-12-09",
+      "upcoming_when_added": 7
+    },
+    {
+      "id": "26433003813",
+      "kind": "organizer",
+      "name": "Afterlife Entertainment",
+      "category": "party",
+      "added": "2026-12-09",
+      "upcoming_when_added": 8
+    },
+    {
+      "id": "32948164917",
+      "kind": "organizer",
+      "name": "CNE Presents",
+      "category": "party",
+      "added": "2026-12-09",
+      "upcoming_when_added": 4
+    },
+    {
+      "id": "15995949292",
+      "kind": "organizer",
+      "name": "Theater on the Lake",
+      "category": "music",
+      "added": "2026-12-09",
+      "upcoming_when_added": 3
+    },
+    {
+      "id": "8714260795",
+      "kind": "organizer",
+      "name": "Four Corners",
+      "category": "party",
+      "added": "2026-12-09",
+      "upcoming_when_added": 14
+    },
+    {
+      "id": "84012568983",
+      "kind": "organizer",
+      "name": "Chicago College of Performing Arts @ Roosevelt Uni",
+      "category": "music",
+      "added": "2026-12-09",
+      "upcoming_when_added": 5
+    },
+    {
+      "id": "40277753383",
+      "kind": "organizer",
+      "name": "Dorothy",
+      "category": "theater",
+      "added": "2026-12-09",
+      "upcoming_when_added": 15
+    },
+    {
+      "id": "72482731153",
+      "kind": "organizer",
+      "name": "Parlay Lincoln Park",
+      "category": "party",
+      "added": "2026-12-09",
+      "upcoming_when_added": 5
+    },
+    {
+      "id": "45338834683",
+      "kind": "organizer",
+      "name": "Snakes & Lattes",
+      "category": "gaming",
+      "added": "2026-12-09",
+      "upcoming_when_added": 15
+    },
+    {
+      "id": "40375472663",
+      "kind": "organizer",
+      "name": "Hot Potato Hearts",
+      "category": "party",
+      "added": "2026-12-09",
+      "upcoming_when_added": 4
+    },
+    {
+      "id": "18083615370",
+      "kind": "organizer",
+      "name": "Chicago Therapy Collective",
+      "category": "sports",
+      "added": "2026-12-09",
+      "upcoming_when_added": 14
+    },
+    {
+      "id": "27931727955",
+      "kind": "organizer",
+      "name": "South Asia Institute",
+      "category": "music",
+      "added": "2026-12-09",
+      "upcoming_when_added": 27
+    },
+    {
+      "id": "14845709584",
+      "kind": "organizer",
+      "name": "ChicAfrik & F.A Events",
+      "category": "party",
+      "added": "2026-12-09",
+      "upcoming_when_added": 11
+    },
+    {
+      "id": "18816989302",
+      "kind": "organizer",
+      "name": "Fulton Street Collective",
+      "category": "music",
+      "added": "2026-12-09",
+      "upcoming_when_added": 5
+    },
+    {
+      "id": "17761938283",
+      "kind": "organizer",
+      "name": "Dixon's Violin",
+      "category": "music",
+      "added": "2026-12-09",
+      "upcoming_when_added": 2
+    },
+    {
+      "id": "89721453383",
+      "kind": "organizer",
+      "name": "Break The Ice Social Events LLC",
+      "category": "food",
+      "added": "2026-12-09",
+      "upcoming_when_added": 10
+    },
+    {
+      "id": "68187996993",
+      "kind": "organizer",
+      "name": "Subourbon",
+      "category": "food",
+      "added": "2026-12-09",
+      "upcoming_when_added": 2
+    }
+  ],
+  "pending": [],
+  "excluded": [
+    {
+      "id": "49788979153",
+      "kind": "organizer",
+      "name": "SIP AND PAINT BAR",
+      "category": "art",
+      "added": "2026-12-09",
+      "upcoming_when_added": 8,
+      "reason": "paint-night class vendor"
+    },
+    {
+      "id": "15171087396",
+      "kind": "organizer",
+      "name": "Cooper's Hawk Winery & Restaurants",
+      "category": "party",
+      "added": "2026-12-09",
+      "upcoming_when_added": 10,
+      "reason": "chain restaurant ticketed dinners across the suburbs"
+    },
+    {
+      "id": "66253177403",
+      "kind": "organizer",
+      "name": "Aura Holistic & Metaphysical Wellness",
+      "category": "sports",
+      "added": "2026-12-09",
+      "upcoming_when_added": 9,
+      "reason": "paid healing classes"
+    },
+    {
+      "id": "43421436193",
+      "kind": "organizer",
+      "name": "Nina Salem",
+      "category": "party",
+      "added": "2026-12-09",
+      "upcoming_when_added": 31,
+      "reason": "workshop vendor (discount days)"
+    },
+    {
+      "id": "14557553513",
+      "kind": "organizer",
+      "name": "Eataly Chicago",
+      "category": "family",
+      "added": "2026-12-09",
+      "upcoming_when_added": 50,
+      "reason": "store's classes and tastings"
+    },
+    {
+      "id": "29453502327",
+      "kind": "organizer",
+      "name": "Jennifer Solarte",
+      "category": "party",
+      "added": "2026-12-09",
+      "upcoming_when_added": 13,
+      "reason": "therapy support groups"
+    },
+    {
+      "id": "11143072291",
+      "kind": "organizer",
+      "name": "SOBIS EDGE",
+      "category": "sports",
+      "added": "2026-12-09",
+      "upcoming_when_added": 50,
+      "reason": "pilates/yoga teacher trainings"
+    },
+    {
+      "id": "102811128171",
+      "kind": "organizer",
+      "name": "Holiday Bar/Pub Crawls Presented By Social Scene",
+      "category": "party",
+      "added": "2026-12-09",
+      "upcoming_when_added": 4,
+      "reasons": [
+        "name says tours/cruises/experiences"
+      ],
+      "sample_titles": [
+        "Wicker Park Chicago All Access New Years Eve (NYE) Bar Crawl - Dec 31",
+        "Lincoln Park Chicago All Access New Years Eve (NYE) Bar Crawl - Dec 31",
+        "Lakeview Chicago All Access New Years Eve (NYE) Bar Crawl - Dec 31",
+        "River North Chicago All Access New Years Eve (NYE) Bar Crawl - Dec 31"
+      ],
+      "reason": "bar-crawl ticket seller"
+    }
+  ]
+}
