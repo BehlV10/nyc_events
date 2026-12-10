@@ -12,6 +12,7 @@ import functools
 import json
 import os
 import re
+import urllib.parse
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timedelta, timezone
@@ -95,6 +96,23 @@ DO312_DETAILS_PER_RUN = 500
 DO312_DETAIL_TTL = 5 * 86400
 
 
+# Do312 lists some Tessitura (TNEW) ticket links on the theatre's main domain ("goodmantheatre.org/18055/18087"),
+# which 404s: the ticketing site is a subdomain. Known hosts are fixed; other bare numeric paths are dropped.
+_DO312_TNEW_HOSTS = {"goodmantheatre.org": "my.goodmantheatre.org"}
+_TNEW_PATH_RE = re.compile(r"^/\d+/\d+/?$")
+
+
+def _fix_do312_link(url):
+    if not url:
+        return url
+    parts = urllib.parse.urlsplit(url)
+    if not _TNEW_PATH_RE.match(parts.path):
+        return url
+    host = parts.netloc.lower().removeprefix("www.")
+    fixed = _DO312_TNEW_HOSTS.get(host)
+    return urllib.parse.urlunsplit(parts._replace(netloc=fixed)) if fixed else None
+
+
 def scrape_do312_leads(_url, ua, days=DO312_DAYS, pages=DO312_PAGES_PER_DAY, max_details=DO312_DETAILS_PER_RUN):
     """Do312's day-by-day calendar, kept only where the event's own data file names its ticket
     or venue page (Do312's own pages are never linked). Answers are cached for days, so each
@@ -153,7 +171,7 @@ def scrape_do312_leads(_url, ua, days=DO312_DAYS, pages=DO312_PAGES_PER_DAY, max
     events = []
     for e in leads:
         info = cache.get(e.pop("_donyc_path"))
-        url = (info or {}).get("url")
+        url = _fix_do312_link((info or {}).get("url"))
         if not url or is_blocked_aggregator_url(url) or nyc_scrapers._slug_contradicts_title(url, e.get("name")):
             continue
         e["url"] = e["ticket_url"] = url

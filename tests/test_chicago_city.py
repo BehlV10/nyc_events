@@ -159,6 +159,13 @@ class ChicagoPageTest(unittest.TestCase):
         self.assertNotIn("📍 All Boroughs", html)
         self.assertEqual(template._tz(), template.EASTERN)  # reset after render
 
+    def test_do312_tnew_links(self):
+        import chicago_scrapers as cs
+        self.assertEqual(cs._fix_do312_link("https://goodmantheatre.org/18055/18087"),
+                         "https://my.goodmantheatre.org/18055/18087")
+        self.assertIsNone(cs._fix_do312_link("https://athenaeumcenter.org/2557/2564"))
+        self.assertEqual(cs._fix_do312_link("https://thaliahallchicago.com/shows/x"), "https://thaliahallchicago.com/shows/x")
+
     def test_api_day_files(self):
         import json
         import tempfile

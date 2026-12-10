@@ -574,6 +574,214 @@
       "website_from": "OpenStreetMap",
       "added": "2026-12-10",
       "check": "5 upcoming, 0 match aggregator listings, 5 not on aggregators, 0 with descriptions, 2 with prices"
+    },
+    {
+      "name": "Bamboozels (own calendar)",
+      "venue": "Bamboozels",
+      "url": "https://www.bamboozels.com/events",
+      "scraper": "jsonld",
+      "kwargs": {
+        "venue": "Bamboozels"
+      },
+      "default_category": null,
+      "from_website": "https://www.bamboozels.com/",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-10",
+      "check": "7 upcoming, 0 match aggregator listings, 7 not on aggregators, 0 with descriptions, 4 with prices"
+    },
+    {
+      "name": "Chicago Gaelic Park & Carraig Pub (own calendar)",
+      "venue": "Chicago Gaelic Park",
+      "url": "https://chicagogaelicpark.com/events/?ical=1",
+      "scraper": "ical",
+      "kwargs": {
+        "venue": "Chicago Gaelic Park"
+      },
+      "default_category": null,
+      "from_website": "https://www.carraigirishpub.com/",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-10",
+      "check": "15 upcoming, 0 match aggregator listings, 15 not on aggregators, 15 with descriptions, 0 with prices",
+      "venue_name": "Carraig Pub"
+    },
+    {
+      "name": "Easy Bar (own calendar)",
+      "venue": "Easy Bar",
+      "url": "https://www.easybarchicago.com/events",
+      "scraper": "wix",
+      "kwargs": {},
+      "default_category": null,
+      "from_website": "https://www.easybarchicago.com/",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-10",
+      "check": "10 upcoming, 0 match aggregator listings, 10 not on aggregators, 2 with descriptions, 0 with prices",
+      "venue_name": "Easy Bar",
+      "drop_re": "\\bclosed\\b|^christmas$"
+    },
+    {
+      "name": "Fathom (own calendar)",
+      "venue": "Fathom",
+      "url": "https://www.fathomchicago.com/events",
+      "scraper": "squarespace",
+      "kwargs": {
+        "venue": "Fathom"
+      },
+      "default_category": null,
+      "from_website": "https://www.fathomchicago.com/",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-10",
+      "check": "14 upcoming, 0 match aggregator listings, 14 not on aggregators, 0 with descriptions, 11 with prices"
+    },
+    {
+      "name": "One Lake Brewing (own calendar)",
+      "venue": "One Lake Brewing",
+      "url": "https://www.onelakebrewing.com/calendar",
+      "scraper": "squarespace",
+      "kwargs": {
+        "venue": "One Lake Brewing"
+      },
+      "default_category": null,
+      "from_website": "https://www.onelakebrewing.com/",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-10",
+      "check": "2 upcoming, 0 match aggregator listings, 2 not on aggregators, 0 with descriptions, 0 with prices"
+    },
+    {
+      "name": "Simone’s (own calendar)",
+      "venue": "Simone’s",
+      "url": "https://www.simonesbarchicago.com/events",
+      "scraper": "squarespace",
+      "kwargs": {
+        "venue": "Simone’s"
+      },
+      "default_category": null,
+      "from_website": "http://www.simonesbar.com/",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-10",
+      "check": "3 upcoming, 0 match aggregator listings, 3 not on aggregators, 0 with descriptions, 0 with prices"
+    },
+    {
+      "name": "Skylark (own calendar)",
+      "venue": "Skylark",
+      "url": "https://www.skylarkchicago.com/events",
+      "scraper": "squarespace",
+      "kwargs": {
+        "venue": "Skylark"
+      },
+      "default_category": null,
+      "from_website": "https://www.skylarkchicago.com/",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-10",
+      "check": "13 upcoming, 0 match aggregator listings, 13 not on aggregators, 0 with descriptions, 6 with prices"
+    },
+    {
+      "name": "The Native (own calendar)",
+      "venue": "The Native",
+      "url": "https://www.thenativechicago.com/events",
+      "scraper": "squarespace",
+      "kwargs": {
+        "venue": "The Native"
+      },
+      "default_category": null,
+      "from_website": "https://www.thenativechicago.com/",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-10",
+      "check": "21 upcoming, 0 match aggregator listings, 21 not on aggregators, 0 with descriptions, 0 with prices"
+    },
+    {
+      "name": "The Redhead Piano Bar (own calendar)",
+      "venue": "The Redhead Piano Bar",
+      "url": "https://www.redheadpianobar.com/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "kwargs": {},
+      "default_category": null,
+      "from_website": "https://www.redheadpianobar.com/",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-10",
+      "check": "39 upcoming, 0 match aggregator listings, 39 not on aggregators, 0 with descriptions, 0 with prices",
+      "venue_name": "The Redhead Piano Bar"
+    },
+    {
+      "name": "The Whistler (own calendar)",
+      "venue": "The Whistler",
+      "url": "https://whistlerchicago.com/events",
+      "scraper": "squarespace",
+      "kwargs": {
+        "venue": "The Whistler"
+      },
+      "default_category": null,
+      "from_website": "https://whistlerchicago.com/",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-10",
+      "check": "27 upcoming, 0 match aggregator listings, 27 not on aggregators, 0 with descriptions, 15 with prices"
+    },
+    {
+      "name": "The Wild Hare (own calendar)",
+      "venue": "The Wild Hare",
+      "url": "https://www.wildharemusic.com/lineup",
+      "scraper": "squarespace",
+      "kwargs": {
+        "venue": "The Wild Hare"
+      },
+      "default_category": null,
+      "from_website": "https://www.wildharemusic.com",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-10",
+      "check": "8 upcoming, 0 match aggregator listings, 8 not on aggregators, 0 with descriptions, 2 with prices"
+    },
+    {
+      "name": "Wild Blossom Meadery & Winery (own calendar)",
+      "venue": "Wild Blossom Meadery & Winery",
+      "url": "https://wildblossommeadery.com/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "kwargs": {},
+      "default_category": null,
+      "from_website": "https://wildblossommeadery.com/",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-10",
+      "check": "2 upcoming, 0 match aggregator listings, 2 not on aggregators, 2 with descriptions, 2 with prices",
+      "venue_name": "Wild Blossom Meadery & Winery"
+    },
+    {
+      "name": "Winter’s Jazz Club (own calendar)",
+      "venue": "Winter’s Jazz Club",
+      "url": "https://www.wintersjazzclub.com/",
+      "scraper": "wix",
+      "kwargs": {},
+      "default_category": null,
+      "from_website": "https://www.wintersjazzclub.com/",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-10",
+      "check": "20 upcoming, 0 match aggregator listings, 20 not on aggregators, 20 with descriptions, 0 with prices",
+      "venue_name": "Winter’s Jazz Club"
+    },
+    {
+      "name": "aliveOne (own calendar)",
+      "venue": "aliveOne",
+      "url": "https://www.aliveone.com/upcomingevents",
+      "scraper": "wix",
+      "kwargs": {},
+      "default_category": null,
+      "from_website": "https://www.aliveone.com/",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-10",
+      "check": "25 upcoming, 0 match aggregator listings, 25 not on aggregators, 9 with descriptions, 0 with prices",
+      "venue_name": "aliveOne"
+    },
+    {
+      "name": "First Aid Comics (own calendar)",
+      "venue": "First Aid Comics",
+      "url": "https://www.firstaidcomics.com/first-aid-comics-march26bookclub",
+      "scraper": "squarespace",
+      "kwargs": {
+        "venue": "First Aid Comics"
+      },
+      "default_category": null,
+      "from_website": "https://www.firstaidcomics.com/",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-10",
+      "check": "15 upcoming, 0 match aggregator listings, 15 not on aggregators, 0 with descriptions, 4 with prices",
+      "drop_re": "^cancel+ed\\b"
     }
   ],
   "pending": [],
@@ -736,6 +944,107 @@
       "added": "2026-12-10",
       "check": "2 upcoming, 0 match aggregator listings, 2 not on aggregators, 0 with descriptions, 2 with prices",
       "reason": "reader finds 0 upcoming events (seasonal; retry in spring)"
+    },
+    {
+      "name": "Bitter Pops (own calendar)",
+      "venue": "Bitter Pops",
+      "url": "https://www.bitterpops.com/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "kwargs": {},
+      "default_category": null,
+      "from_website": "https://www.bitterpops.com/",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-10",
+      "check": "7 upcoming, 0 match aggregator listings, 7 not on aggregators, 7 with descriptions, 2 with prices",
+      "venue_name": "Bitter Pops",
+      "reason": "liquor store: tastings, sales and game specials"
+    },
+    {
+      "name": "Cell Block (own calendar)",
+      "venue": "Cell Block",
+      "url": "https://cellblockchi.com/upcoming-events/",
+      "scraper": "jsonld",
+      "kwargs": {
+        "venue": "Cell Block"
+      },
+      "default_category": null,
+      "from_website": "https://cellblockchi.com",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-10",
+      "check": "8 upcoming, 0 match aggregator listings, 8 not on aggregators, 0 with descriptions, 0 with prices",
+      "reason": "happy hours and adult-only bar nights"
+    },
+    {
+      "name": "Central Park Bar (own calendar)",
+      "venue": "Central Park Bar",
+      "url": "https://www.centralparkbarchicago.com/upcomingevents",
+      "scraper": "wix",
+      "kwargs": {},
+      "default_category": null,
+      "from_website": "https://www.centralparkbarchicago.com/",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-10",
+      "check": "20 upcoming, 0 match aggregator listings, 20 not on aggregators, 6 with descriptions, 0 with prices",
+      "venue_name": "Central Park Bar",
+      "reason": "food pop-ups, bingo and trivia only"
+    },
+    {
+      "name": "Fatpour Tap Works (own calendar)",
+      "venue": "Fatpour Tap Works",
+      "url": "https://fatpourtapworks.com/events/?ical=1",
+      "scraper": "ical",
+      "kwargs": {},
+      "default_category": null,
+      "from_website": "https://fatpourlincolnwood.com/",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-10",
+      "check": "30 upcoming, 0 match aggregator listings, 30 not on aggregators, 30 with descriptions, 0 with prices",
+      "venue_name": "Fatpour Tap Works",
+      "reason": "happy hours, drink specials and games on TV"
+    },
+    {
+      "name": "Lynfred Winery (own calendar)",
+      "venue": "Lynfred Winery",
+      "url": "https://www.lynfredwinery.com/events",
+      "scraper": "jsonld",
+      "kwargs": {
+        "venue": "Lynfred Winery"
+      },
+      "default_category": null,
+      "from_website": "https://www.lynfredwinery.com/wheeling/",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-10",
+      "check": "9 upcoming, 0 match aggregator listings, 9 not on aggregators, 0 with descriptions, 0 with prices",
+      "reason": "sales, holiday hours and tours, no events"
+    },
+    {
+      "name": "O'Neill's Pub (own calendar)",
+      "venue": "O'Neill's Pub",
+      "url": "https://www.oneillspublombard.com/events",
+      "scraper": "squarespace",
+      "kwargs": {
+        "venue": "O'Neill's Pub"
+      },
+      "default_category": null,
+      "from_website": "https://www.oneillspublombard.com/",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-10",
+      "check": "9 upcoming, 0 match aggregator listings, 9 not on aggregators, 0 with descriptions, 0 with prices",
+      "reason": "Bears watch parties, bingo and trivia only"
+    },
+    {
+      "name": "Offshore Chicago (own calendar)",
+      "venue": "Offshore Chicago",
+      "url": "https://www.drinkoffshore.com/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "kwargs": {},
+      "default_category": null,
+      "from_website": "https://www.drinkoffshore.com/",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-10",
+      "check": "40 upcoming, 0 match aggregator listings, 40 not on aggregators, 40 with descriptions, 0 with prices",
+      "venue_name": "Offshore Chicago",
+      "reason": "rooftop hours and game-day specials"
     }
   ]
 }
