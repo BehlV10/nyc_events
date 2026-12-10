@@ -1,0 +1,148 @@
+"""/free-museum-days/: rule expansion, closures, the who-filter, and the hand-kept JSON stays well formed."""
+import os
+import sys
+import unittest
+from datetime import date
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+import free_museum_days as F  # noqa: E402
+import seo  # noqa: E402
+
+TODAY = date(2026, 12, 10)
+
+
+def _museum(programs, **kw):
+    return {"museums": [{"id": "x", "name": "X Museum", "url": "https://x.example/", "checked": "2026-12-10",
+                         "programs": programs, **kw}], "programs": []}
+
+
+class RuleDates(unittest.TestCase):
+    def test_weekly(self):
+        d = F.rule_dates({"type": "weekly", "days": ["fri"]}, date(2026, 12, 1), date(2026, 12, 31))
+        self.assertEqual([x.day for x in d], [4, 11, 18, 25])
+
+    def test_monthly_nth_with_excluded_months(self):
+        when = {"type": "monthly", "nth": 1, "day": "fri", "except_months": [1, 9]}
+        d = F.rule_dates(when, date(2026, 12, 1), date(2027, 2, 28))
+        self.assertEqual(d, [date(2026, 12, 4), date(2027, 2, 5)])
+
+    def test_third_thursday_and_second_sunday(self):
+        self.assertEqual(F.rule_dates({"type": "monthly", "nth": 3, "day": "thu"}, date(2026, 12, 1), date(2026, 12, 31)),
+                         [date(2026, 12, 17)])
+        self.assertEqual(F.rule_dates({"type": "monthly", "nth": 2, "day": "sun"}, date(2026, 12, 1), date(2026, 12, 31)),
+                         [date(2026, 12, 13)])
+
+    def test_first_full_weekend(self):
+        d = F.rule_dates({"type": "first_full_weekend"}, date(2026, 12, 1), date(2027, 1, 31))
+        self.assertEqual(d, [date(2026, 12, 5), date(2026, 12, 6), date(2027, 1, 2), date(2027, 1, 3)])
+
+    def test_explicit_dates_clip_to_window(self):
+        d = F.rule_dates({"type": "dates", "dates": ["2026-12-04", "2027-01-08", "2027-03-05"]}, TODAY, date(2027, 1, 31))
+        self.assertEqual(d, [date(2027, 1, 8)])
+
+
+class Occurrences(unittest.TestCase):
+    def test_closed_days_and_christmas_drop(self):
+        data = _museum([{"name": "Free Fridays", "kind": "free", "who": ["everyone"],
+                         "when": {"type": "weekly", "days": ["fri"]}, "time": "5–8 PM"}], closed=["2027-01-01"])
+        days = [e["date"] for e in F.occurrences(data, TODAY, date(2027, 1, 31))]
+        self.assertNotIn(date(2026, 12, 25), days)
+        self.assertNotIn(date(2027, 1, 1), days)
+        self.assertIn(date(2026, 12, 11), days)
+
+    def test_one_day_time_override(self):
+        data = _museum([{"name": "PWYW", "kind": "pwyw", "who": ["everyone"], "when": {"type": "weekly", "days": ["sun"]},
+                         "time": "4–5:30 PM", "times": {"2026-12-27": "5–6:30 PM"}}])
+        times = {e["date"]: e["time"] for e in F.occurrences(data, TODAY, date(2026, 12, 31))}
+        self.assertEqual(times[date(2026, 12, 13)], "4–5:30 PM")
+        self.assertEqual(times[date(2026, 12, 27)], "5–6:30 PM")
+
+    def test_anytime_deals_stay_off_the_calendar(self):
+        data = _museum([{"name": "Always", "kind": "free", "who": ["nys"], "when": {"type": "anytime"}}])
+        self.assertEqual(F.occurrences(data, TODAY, date(2026, 12, 31)), [])
+        self.assertEqual(F.any_day(data, TODAY)["nys"][0][0], "X Museum")
+
+    def test_seasonal_anytime_deal_hidden_out_of_season(self):
+        data = _museum([{"name": "Winter", "kind": "pwyw", "who": ["everyone"], "when": {"type": "anytime", "months": [12]}}])
+        self.assertIn("everyone", F.any_day(data, TODAY))
+        self.assertNotIn("everyone", F.any_day(data, date(2027, 6, 1)))
+
+    def test_sorted_by_start_time(self):
+        self.assertLess(F._start_minutes("10–11 AM"), F._start_minutes("1:30–5:30 PM"))
+        self.assertLess(F._start_minutes("5–8 PM"), F._start_minutes("5:30–8:30 PM"))
+        self.assertEqual(F._start_minutes("12–4 PM"), 12 * 60)
+
+
+class RealData(unittest.TestCase):
+    def setUp(self):
+        self.data = F.load()
+
+    def test_rules_are_well_formed(self):
+        audiences = {k for k, _, _ in F.AUDIENCES}
+        kinds = {"weekly", "monthly", "dates", "anytime", "first_full_weekend"}
+        for m in self.data["museums"]:
+            date.fromisoformat(m["checked"])
+            self.assertTrue(m["url"].startswith("https://"), m["id"])
+            for d in m.get("closed", []):
+                date.fromisoformat(d)
+            for w in m.get("free_for", {}):
+                self.assertIn(w, audiences, m["id"])
+            for p in m["programs"]:
+                self.assertIn(p["kind"], ("free", "pwyw"), m["id"])
+                self.assertIn(p["when"]["type"], kinds, m["id"])
+                self.assertTrue(set(p["who"]) <= audiences, m["id"])
+                for d in p["when"].get("days", []):
+                    self.assertIn(d, F.WEEKDAYS)
+        for prog in self.data["programs"]:
+            self.assertTrue(set(prog["who"]) <= audiences, prog["id"])
+
+    def test_december_2026_calendar(self):
+        entries = F.occurrences(self.data, *F.window(TODAY))
+        whitney = [e["date"] for e in entries if e["museum"].startswith("Whitney") and e["name"] == "Free Friday Nights"]
+        self.assertIn(date(2026, 12, 11), whitney)
+        self.assertNotIn(date(2026, 12, 25), whitney)
+        moma = [e for e in entries if e["museum"] == "MoMA"]
+        self.assertTrue(moma and all(e["who"] == ["nys"] for e in moma))
+        frick_first = [e["date"] for e in entries if e["museum"] == "The Frick Collection" and e["name"] == "First Fridays"]
+        self.assertEqual(frick_first, [])   # Dec 4 has passed and January is skipped
+        noguchi = [e["date"] for e in entries if e["museum"] == "The Noguchi Museum"]
+        self.assertEqual(noguchi, [])       # Jan 1, 2027 is its first Friday, and it's closed
+        bofa = [e["date"] for e in entries if "Museums on Us" in e["museum"]]
+        self.assertEqual(bofa, [date(2027, 1, 2), date(2027, 1, 3)])
+
+    def test_page_renders(self):
+        html = seo.render_free_museum_days_page("https://example.com/", today=TODAY)
+        self.assertIn("<title>Free Museum Days in NYC: December 2026 &amp; January 2027", html)
+        self.assertIn('data-who="nys"', html)
+        self.assertIn('id="any-day"', html)
+        self.assertIn("Culture Pass", html)
+        self.assertIn('aria-current="page">Free Museum Days</a>', html)
+        for key, label, _ in F.AUDIENCES:
+            self.assertIn(f'data-who="{key}">{label.replace("&", "&amp;")}</button>', html)
+
+    def test_teaser_lists_free_for_everyone_only(self):
+        box = F.teaser_html(TODAY)
+        self.assertIn("Whitney", box)
+        self.assertNotIn("MoMA", box)          # NY State residents only
+        self.assertIn("../free-museum-days/", box)
+
+    def test_in_sitemap_and_llms(self):
+        self.assertIn("free-museum-days/", seo.build_sitemap("https://example.com/"))
+        self.assertIn("free-museum-days/", seo.build_llms_txt(100, 10, "https://example.com/"))
+        self.assertIn("free-museum-days/", seo.site_footer_links())
+
+
+class StaleCheck(unittest.TestCase):
+    def test_flags_old_rules_and_used_up_dates(self):
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "scripts"))
+        import check_free_museum_days as C
+        data = _museum([{"name": "Nights", "kind": "free", "who": ["everyone"], "when": {"type": "dates", "dates": ["2027-02-05"]}}])
+        self.assertEqual(C.stale(data, TODAY), [])
+        later = C.stale(data, date(2027, 3, 20))
+        self.assertTrue(any("last checked" in p for p in later))
+        self.assertTrue(any("no dates past 2027-02-05" in p for p in later))
+
+
+if __name__ == "__main__":
+    unittest.main()

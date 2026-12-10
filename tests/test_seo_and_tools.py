@@ -66,7 +66,7 @@ class TestSiteUrl(unittest.TestCase):
         sitemap = ET.fromstring(seo.build_sitemap(site))
         locs = [el.text for el in sitemap.iter("{http://www.sitemaps.org/schemas/sitemap/0.9}loc")]
         hubs = [s for s in seo.HUBS if not seo.HUBS[s].get("canonical")]  # aliases point elsewhere (highlights is a hub)
-        self.assertEqual(len(locs), 6 + len(hubs))  # home + hubs + newsletter + visitor guide + privacy/terms/support
+        self.assertEqual(len(locs), 7 + len(hubs))  # home + hubs + newsletter + visitor guide + free museum days + privacy/terms/support
         self.assertIn(f"{site}/run-clubs/", locs)
         self.assertIn(f"Sitemap: {site}/sitemap.xml", seo.build_robots(site))
         self.assertIn(f"{site}/events.ics", seo.build_llms_txt(12345, 600, site))
