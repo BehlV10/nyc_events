@@ -26,8 +26,23 @@ class StickyHourChipTest(unittest.TestCase):
     def test_old_pseudo_element_chip_is_gone(self):
         self.assertNotIn("data-hour-head", SRC)
 
+    def test_a_mark_for_every_start_time(self):
+        # One mark per start time ("8 PM", then a lighter "8:30 PM"), so no card repeats its time
+        # on phones and none is left without one.
+        self.assertNotIn("on-hour-only", SRC)
+        self.assertIn("const sKey = m.timeMins >= 0 ? m.timeMins : -1;", SRC)
+        self.assertIn("setHourChip(li, m, startLabel(sKey), sKey >= 0 && sKey % 60 !== 0)", SRC)
+        mobile = SRC[SRC.index("@media (max-width: 860px)"):]
+        self.assertIn(".event.tchip .wt {{", mobile)
+        self.assertNotIn(".event.tchip .wt", SRC[:SRC.index("@media (max-width: 860px)")])  # desktop keeps times
+
+    def test_card_time_wrap_keeps_notes(self):
+        # Only the leading "8:30 PM · " is wrapped; "thru Sun" / "also 9:30" stay visible.
+        self.assertIn(r"match(/^\\s*\\d{{1,2}}:\\d{{2}}\\s*[AP]M(?:\\s*·\\s*)?/)", SRC)
+        self.assertIn("clone.classList.remove('hidden', 'tchip')", SRC)  # distance list shows times
+
     def test_filter_manages_chip_rows(self):
-        self.assertIn("const setHourChip = (li, m, label) =>", SRC)
+        self.assertIn("const setHourChip = (li, m, label, minor) =>", SRC)
         self.assertIn("m.chip.className = 'hour-chip'", SRC)
         self.assertIn("li._meta.hourHead) setHourChip(li, li._meta, '')", SRC)  # pruned days drop chips
 
