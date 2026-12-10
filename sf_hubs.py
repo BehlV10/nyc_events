@@ -573,6 +573,82 @@ def _sf_share_across_days(events, limit):
     return [e for evs in by_day.values() for e in evs[:per_day]]
 
 
+def _sf_image(e):
+    img = e.get("image")
+    return img if isinstance(img, str) and img.startswith("https://") else ""
+
+
+def _sf_photo_picks(events, today, days=14, limit=14, per_venue=2, per_day=3, free_tag=True):
+    """Up to `limit` carousel cards (feature_carousel's dicts) for a plain hub: events with their own
+    picture in the next `days` days, one card per title, soonest first, spread over venues and days
+    (per_day=None for a one-day hub). A repeated title keeps one card with "+N more"."""
+    import feature_carousel as fc
+
+    horizon = today + timedelta(days=days)
+    picked, order = {}, []
+    for e in events:
+        t = _sf_time(e.get("_time"))
+        img = _sf_image(e)
+        if not t or not img or not (today <= t.date() <= horizon):
+            continue
+        title = " ".join(str(e.get("name") or "").split())
+        k = fc._key(title)
+        if not k or fc._ADDON_RE.search(title) or len(fc._PROMO_RE.findall(title)) >= 2:
+            continue
+        if k in picked:
+            picked[k]["more"] += 1
+            continue
+        venue = " ".join(str(e.get("venue") or e.get("_source_venue") or "").split())
+        picked[k] = {"title": title, "venue": venue, "t": t, "url": e.get("url") or "", "image": img,
+                     "tag": "Free" if free_tag and _is_free(e) else "", "more": 0}
+        order.append(k)
+    out, seen_venue, seen_day = [], {}, {}
+    for k in order:
+        c = picked[k]
+        v, d = c["venue"].lower(), c["t"].date()
+        if seen_venue.get(v, 0) >= per_venue or (per_day and seen_day.get(d, 0) >= per_day):
+            continue
+        seen_venue[v] = seen_venue.get(v, 0) + 1
+        seen_day[d] = seen_day.get(d, 0) + 1
+        out.append(c)
+        if len(out) >= limit:
+            break
+    return out
+
+
+def _is_free(e):
+    from template import _is_event_free
+    return _is_event_free(e)
+
+
+# Plain (unstyled) hubs: a photo hero, a carousel of upcoming events with pictures, and a thumbnail
+# on each listing that has one.
+_SF_PHOTO_CSS = """
+.hero.sf-photo-hero { position:relative; overflow:hidden; border:0; border-radius:16px; padding:56px 20px 40px; margin-bottom:8px;
+  background:linear-gradient(180deg, rgba(8,10,24,.45) 0%, rgba(8,10,24,.78) 100%), url("/banner-sf.jpg") center 38%/cover no-repeat; }
+.hero.sf-photo-hero h1 { color:#fff; text-shadow:0 2px 14px rgba(0,0,0,.55); }
+.hero.sf-photo-hero p { color:rgba(255,255,255,.88); text-shadow:0 1px 8px rgba(0,0,0,.6); }
+@media (max-width:520px) { .hero.sf-photo-hero { padding:40px 14px 28px; border-radius:12px; } }
+.fc-wrap.fc-list { margin:18px auto 22px; }
+.card.has-img { grid-template-columns:78px minmax(0,1fr) 96px; }
+.card.has-img > .thumb { grid-column:3; grid-row:1 / span 3; align-self:center; display:block; width:96px; height:64px;
+  border-radius:8px; overflow:hidden; background:var(--border); }
+.card.has-img > .thumb img { width:100%; height:100%; object-fit:cover; display:block; }
+@media (max-width:520px) { .card.has-img { grid-template-columns:64px minmax(0,1fr) 72px; }
+  .card.has-img > .thumb { width:72px; height:54px; } }
+"""
+
+# The tech page's own colors (tech_hub's --t-* variables, light and dark) for the carousel
+_SF_TECH_FC_CSS = """
+.fc-wrap.fc-tech { --fc-bg:var(--t-bg); --fc-card:var(--t-surface); --fc-text:var(--t-fg); --fc-muted:var(--t-muted);
+  --fc-accent:var(--t-accent); --fc-accent-text:#fff; max-width:1240px; margin:22px auto 0; padding:0 20px; box-sizing:border-box; }
+.fc-tech .fc-card { border-color:var(--t-border); }
+.fc-tech .fc-arrow { border-color:var(--t-border); background:var(--t-surface); color:var(--t-fg); }
+.fc-tech .fc-ph { background:linear-gradient(135deg, color-mix(in srgb, var(--t-accent) 22%, var(--t-surface)), var(--t-surface)); }
+@media (max-width:900px) { .fc-wrap.fc-tech { padding:0 14px; margin-top:14px; } }
+"""
+
+
 def build_sf_meta_tags(title, description, path, site_url=None):
     """<title>, description, canonical, OpenGraph and Twitter card tags for SF Bay Area pages."""
     site_url = (site_url or seo.get_site_url()).rstrip("/")
@@ -729,9 +805,14 @@ def _render_styled(hub, events, max_events, files_out):
         return (hero, filters, body, comedy_hub.COMEDY_HEAD, comedy_hub.COMEDY_CSS, comedy_hub.COMEDY_JS,
                 f'<body class="comedy-hub ch-{style}">')
     if style == "tech":
+        import feature_carousel as fc
         hero, filters, body = tech_hub.render_body(events, _sf_region, _is_event_free, hub["query"], hub["title"],
                                                    hub["subtitle"], labels, area=hub_area.SF)
-        return hero, filters, body, tech_hub.TECH_HEAD, tech_hub.TECH_CSS, tech_hub.TECH_JS, '<body class="tech-hub">'
+        today = datetime.now(cities.PACIFIC).date()
+        hero += fc.render(_sf_photo_picks(events, today, limit=16), "Coming up · next two weeks", today,
+                          variant="tech", icon="💻")
+        return (hero, filters, body, tech_hub.TECH_HEAD, tech_hub.TECH_CSS + fc.FC_CSS + _SF_TECH_FC_CSS,
+                tech_hub.TECH_JS, '<body class="tech-hub">')
     if style == "film":
         if comedy_hub.FETCH_FEATURED_IMAGES:   # real builds only (tests and previews never fetch)
             import film_posters
@@ -811,11 +892,16 @@ def render_sf_hub_page(slug, dated, site_url=None, max_events=120, files_out=Non
         else:
             badge = ""
         when = "All day" if (e.get("_time_unknown") or (t.hour == 0 and t.minute == 0)) else t.strftime("%-I:%M %p")
+        href = escape(e.get("url") or f"/{SF_PATH_PREFIX}/")
+        img = _sf_image(e)
+        thumb = (f'<a class="thumb" href="{href}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">'
+                 f'<img src="{escape(img)}" alt="" loading="lazy" decoding="async" '
+                 f'onerror="var c=this.closest(\'.card\');c.classList.remove(\'has-img\');this.parentNode.remove()"></a>') if img else ""
         cards.append(
-            f'<article class="card" data-city="{region}" data-day="{d.isoformat()}"><div class="meta">'
+            f'<article class="card{" has-img" if img else ""}" data-city="{region}" data-day="{d.isoformat()}"><div class="meta">'
             f'<time datetime="{t.isoformat()}">{when}</time>'
-            f'<span>{badge}</span></div><h3><a href="{escape(e.get("url") or f"/{SF_PATH_PREFIX}/")}" target="_blank" rel="noopener">'
-            f'{escape(e.get("name") or "Event")}</a></h3><div class="venue">{escape(where)}</div></article>'
+            f'<span>{badge}</span></div><h3><a href="{href}" target="_blank" rel="noopener">'
+            f'{escape(e.get("name") or "Event")}</a></h3><div class="venue">{escape(where)}</div>{thumb}</article>'
         )
     if cards:
         sections.append(f'<div class="grid">{"".join(cards)}</div>')
@@ -827,11 +913,23 @@ def render_sf_hub_page(slug, dated, site_url=None, max_events=120, files_out=Non
         else f"{total_count:,} upcoming listings."
     )
 
-    hero = f"""<div class="hero">
+    hero = f"""<div class="hero sf-photo-hero">
     <h1>{escape(hub['title'])}</h1>
     <p>{escape(hub['subtitle'])}</p>
     <a class="cta" href="/{SF_PATH_PREFIX}/{hub['query']}">Open the interactive SF calendar &amp; map →</a>
   </div>"""
+    if not hub.get("style"):
+        import feature_carousel as fc
+        today = datetime.now(cities.PACIFIC).date()
+        one_day = hub.get("time") == "today"
+        eyebrow = ("Coming up today" if one_day else "This weekend" if hub.get("time") == "weekend"
+                   else "Coming up · next two weeks")
+        hero += fc.render(_sf_photo_picks(events, today, days=0 if one_day else 14, per_day=None if one_day else 5 if hub.get("time") == "weekend" else 3,
+                                          free_tag=not hub.get("free")),
+                          eyebrow, today, variant="list", icon=hub.get("icon") or "")
+        extra_photo_css = fc.FC_CSS + _SF_PHOTO_CSS
+    else:
+        extra_photo_css = ""
 
     filters, foot_js, extra_head, extra_css, body_tag = "", "", "", "", "<body>"
     count_html = f'<div class="count">{more} Updated {{updated}} PT.</div>'
@@ -863,7 +961,7 @@ def render_sf_hub_page(slug, dated, site_url=None, max_events=120, files_out=Non
 {extra_head}
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
 <script type="application/ld+json">{json.dumps(crumbs, ensure_ascii=False)}</script>
-<style>{seo._HUB_CSS}{hub_theme.BASE_CSS}{extra_css}{hub_theme.STYLE_CSS.get(hub.get("style"), "")}</style>
+<style>{seo._HUB_CSS}{hub_theme.BASE_CSS}{extra_css}{extra_photo_css}{hub_theme.STYLE_CSS.get(hub.get("style"), "")}</style>
 </head>
 {body_tag}
 <header>
