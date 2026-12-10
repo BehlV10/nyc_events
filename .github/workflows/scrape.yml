@@ -59,7 +59,6 @@ jobs:
         run: |
           echo "scrape=true" >> "$GITHUB_OUTPUT"
           echo "scrape_sf=true" >> "$GITHUB_OUTPUT"
-          echo "scrape_chi=true" >> "$GITHUB_OUTPUT"
           if git fetch -q --depth=1 origin data; then
             git show FETCH_HEAD:geocode_cache.json > geocode_cache.json || true
             if [ "${{ github.event_name }}" = "push" ] && git show FETCH_HEAD:events.json > events.json.snapshot \
@@ -74,11 +73,12 @@ jobs:
               echo "scrape_sf=false" >> "$GITHUB_OUTPUT"
               echo "Push to main: rebuilding /sanfrancisco from the last SF data snapshot."
             fi
-            if [ "${{ github.event_name }}" = "push" ] && git show FETCH_HEAD:chi_events.json > chi_events.json.snapshot \
+            # Chicago scraping is paused: every run rebuilds /chicago/ from the last snapshot
+            # (kept on the data branch below), so the page stays up as its upcoming events run out.
+            if git show FETCH_HEAD:chi_events.json > chi_events.json.snapshot \
                && [ "$(wc -c < chi_events.json.snapshot)" -gt 50000 ]; then
               mv chi_events.json.snapshot chi_events.json
-              echo "scrape_chi=false" >> "$GITHUB_OUTPUT"
-              echo "Push to main: rebuilding /chicago from the last Chicago data snapshot."
+              echo "Rebuilding /chicago from the last Chicago data snapshot (Chicago scraping is paused)."
             fi
           fi
           rm -f events.json.snapshot sf_events.json.snapshot chi_events.json.snapshot
@@ -114,13 +114,14 @@ jobs:
         env:
           TICKETMASTER_API_KEY: ${{ secrets.TICKETMASTER_API_KEY }}
         run: python -u server.py export sf json sf_events.json
-      - name: Scrape Chicago events
-        if: steps.restore.outputs.scrape_chi == 'true'
-        continue-on-error: true
-        timeout-minutes: 20
-        env:
-          TICKETMASTER_API_KEY: ${{ secrets.TICKETMASTER_API_KEY }}
-        run: python -u server.py export chicago json chi_events.json
+      # Chicago scraping is paused (2026-12-10): not needed for now. To turn it back on, uncomment this
+      # step and restore the scrape_chi output in the restore step above (see git history).
+      # - name: Scrape Chicago events
+      #   continue-on-error: true
+      #   timeout-minutes: 20
+      #   env:
+      #     TICKETMASTER_API_KEY: ${{ secrets.TICKETMASTER_API_KEY }}
+      #   run: python -u server.py export chicago json chi_events.json
 
       # Also writes landing pages, sitemap/robots/llms.txt, RSS/iCal feeds, and OG images,
       # which ship in the Pages artifact below without being committed.
@@ -131,7 +132,7 @@ jobs:
         run: python server.py export sf html sanfrancisco/index.html
       - name: Export Chicago subpage (/chicago/)
         continue-on-error: true
-        # Only from a scrape or snapshot: never a fresh scrape inside the build step.
+        # Only from the snapshot: never a fresh scrape inside the build step.
         run: if [ -s chi_events.json ]; then python server.py export chicago html chicago/index.html; fi
 
       - name: Check output
