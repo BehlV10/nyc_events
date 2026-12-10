@@ -2882,7 +2882,16 @@ _AIRPORT_VENUE_RE = re.compile(r"(?i)international airport|\bjfk airport\b|lagua
 
 
 def _is_allevents_only(e):
-    return "allevents." in (e.get("url") or "").lower()
+    """Only AllEvents lists this card. Its link may already be a stand-in, not AllEvents: a card at
+    Carnegie Hall links Carnegie's calendar, with the AllEvents page kept as an "also on" link, and
+    that card must still count as AllEvents' (a bogus three-day Mountain Goats run, Dec 9-11, for
+    shows on the 10th and 11th, stayed on the 9th)."""
+    if "allevents." in (e.get("url") or "").lower():
+        return True
+    if not (e.get("_source_venue") or "").lower().startswith("allevents"):
+        return False
+    alts = [a.get("url") or "" for a in e.get("_alt_sources") or []]
+    return bool(alts) and all("allevents." in u.lower() for u in alts)
 
 
 _PROMO_CATEGORIES = ("clubbing", "party", "dance")
