@@ -381,3 +381,64 @@ class BottomWeekNavTest(unittest.TestCase):
         html = template.render_page({})
         self.assertNotIn(".week-nav.bottom #week-label-b { flex: 0;", html)
         self.assertIn(".week-nav.bottom #week-label-b { flex: 0 1 auto;", html)
+
+
+class TestSFHubPhotos(unittest.TestCase):
+    """Plain SF hubs get a photo hero, a carousel of upcoming events with pictures, and listing thumbnails."""
+
+    def _events(self):
+        events = [e for e in _make_sample_events() if not e.get("film_only")]
+        for e in events:
+            if e["name"] == "Oakland Free Jazz in the Park":
+                e["image"] = "https://example.com/jazz.jpg"
+            if e["name"] == "SF AI Founders Hackathon":
+                e["image"] = "https://example.com/hack.jpg"
+        return events
+
+    def test_plain_hub_has_photo_hero_carousel_and_thumbnails(self):
+        html = sf_hubs.render_sf_hub_page("jazz", self._events(), site_url="https://nycfunevents.com")
+        self.assertIn('class="hero sf-photo-hero"', html)
+        self.assertIn('url("/banner-sf.jpg")', html)
+        self.assertIn('class="fc-wrap fc-list"', html)
+        self.assertEqual(html.count('class="fc-card"'), 1)
+        self.assertIn('class="card has-img"', html)
+        self.assertIn('<img src="https://example.com/jazz.jpg"', html)
+
+    def test_listing_without_picture_has_no_thumbnail(self):
+        html = sf_hubs.render_sf_hub_page("today", self._events(), site_url="https://nycfunevents.com")
+        self.assertNotIn('class="card has-img"', html)   # today's events have no pictures
+        self.assertNotIn('class="fc-wrap', html)          # nothing to feature: no empty carousel
+        self.assertIn('class="hero sf-photo-hero"', html)
+
+    def test_free_hub_carousel_drops_the_redundant_free_tag(self):
+        html = sf_hubs.render_sf_hub_page("free", self._events(), site_url="https://nycfunevents.com")
+        self.assertIn('class="fc-card"', html)
+        self.assertNotIn('class="fc-tag">Free', html)
+        east = sf_hubs.render_sf_hub_page("east-bay", self._events(), site_url="https://nycfunevents.com")
+        self.assertIn('class="fc-tag">Free', east)
+
+    def test_tech_hub_gets_a_carousel(self):
+        html = sf_hubs.render_sf_hub_page("tech", self._events(), site_url="https://nycfunevents.com")
+        self.assertIn('class="fc-wrap fc-tech"', html)
+        self.assertIn("https://example.com/hack.jpg", html)
+
+    def test_photo_picks_spread_over_days_and_venues_and_merge_repeats(self):
+        today = datetime.now(cities.PACIFIC).date()
+        base = datetime.now(cities.PACIFIC).replace(hour=19, minute=0, second=0, microsecond=0)
+        evs = []
+        for day in range(3):
+            for i in range(5):
+                evs.append({"name": f"Show {day}-{i}", "venue": f"Room {i}", "image": f"https://x/{day}{i}.jpg",
+                            "url": "https://x", "_time": base + timedelta(days=day)})
+        evs.append({"name": "Show 0-0", "venue": "Room 0", "image": "https://x/r.jpg", "url": "https://x",
+                    "_time": base + timedelta(days=4)})
+        evs.append({"name": "No Picture", "venue": "Room 9", "url": "https://x", "_time": base})
+        picks = sf_hubs._sf_photo_picks(evs, today, per_day=3, per_venue=2)
+        by_day = {}
+        for c in picks:
+            by_day[c["t"].date()] = by_day.get(c["t"].date(), 0) + 1
+        self.assertTrue(all(n <= 3 for n in by_day.values()))
+        self.assertNotIn("No Picture", [c["title"] for c in picks])
+        self.assertEqual(next(c for c in picks if c["title"] == "Show 0-0")["more"], 1)
+        venues = [c["venue"] for c in picks]
+        self.assertTrue(all(venues.count(v) <= 2 for v in venues))
