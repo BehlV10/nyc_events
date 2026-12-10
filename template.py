@@ -57,7 +57,12 @@ from holiday_themes import HOLIDAYS, HOLIDAY_KEYS, greeting_html, holiday_calend
 from lgbtq import is_lgbtq_event
 from newsletter import PAGE_SLUG as NEWSLETTER_SLUG, newsletter_signup_html
 from light_theme import LIGHT_THEME_CSS
-from scrapers import theater_only_by_lookalike  # noqa: E402
+from scrapers import (  # noqa: E402
+    theater_only_by_lookalike,
+    film_only_by_health_screening,
+    _venue_from_title_or_at,
+    drop_overlapping_shifted_ends,
+)
 from scrapers import _TRIP_RE, _MARKET_OVERRIDABLE, admission_price, is_market_or_festival, keep_music_venue_category, mentions_free
 from venues_geo import _named_borough, resolve_event_geo
 from markets_hub import (
@@ -3169,9 +3174,10 @@ def group_by_date(results, include_film_only=False):
     tba = []
     ongoing = []
     for r in results:
-        date_only_feed = _is_date_only_feed(r.get("events", []))
-        noon_feed = is_noon_placeholder_feed(r.get("events", []))
-        for e in r.get("events", []):
+        raw_events = drop_overlapping_shifted_ends([dict(ev) for ev in r.get("events", [])], tz=_tz())
+        date_only_feed = _is_date_only_feed(raw_events)
+        noon_feed = is_noon_placeholder_feed(raw_events)
+        for e in raw_events:
             if is_placeholder_or_closed_event(e.get("name")) or is_closed_show(e.get("venue")) or is_standing_exhibit(e):
                 continue
             if is_early_nye_promo(e.get("name"), e.get("date")):
@@ -3198,6 +3204,10 @@ def group_by_date(results, include_film_only=False):
                 entry["category"] = "theater"
             entry["url"] = sanitize_event_url(fix_doubled_url(entry.get("url")), fallback=r.get("url") or None)
             entry["venue"] = e.get("venue") or r.get("venue", "")
+            if (entry.get("venue") or "").strip().lower() == "flatiron nomad partnership":
+                split = _venue_from_title_or_at(entry.get("name"))
+                if split:
+                    entry["venue"], entry["name"] = split
             if (entry.get("venue") or "").strip().lower() == "dance/nyc community calendar":
                 entry["venue"] = ""
             if e.get("venue_unknown") or not (entry.get("venue") or "").strip() \
@@ -3211,6 +3221,8 @@ def group_by_date(results, include_film_only=False):
                 existing_cat = None  # the feed filed a karaoke night under its drink specials
             if existing_cat == "theater" and theater_only_by_lookalike(e.get("name")):
                 existing_cat = None  # stored when "Broadway Dance Center" or "Fort Hamilton" read as a show
+            if existing_cat == "film" and film_only_by_health_screening(e.get("name"), e.get("description")):
+                existing_cat = None  # health/injury screenings (balance, fall-risk, cancer) aren't movies
             if existing_cat == "theater" and _is_keyword_feed(r) and _title_says_otherwise(e.get("name"), entry["venue"]):
                 existing_cat = None  # the drag-show search also returns Dungeons & Dragons nights
             if is_utility_event(e.get("name")) or "cozymeal" in (r.get("venue") or "").lower():

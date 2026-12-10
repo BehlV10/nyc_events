@@ -825,7 +825,7 @@ def guess_category(text, default="community", venue=None, source_url=None):
         return "theater"
     if not text:
         return default
-    t = _strip_theater_lookalikes(text.lower())
+    t = _strip_non_film_screenings(_strip_theater_lookalikes(text.lower()))
     for cat, patterns in CATEGORY_KEYWORDS:
         for p in patterns:
             if re.search(p, t):
@@ -855,6 +855,32 @@ def theater_only_by_lookalike(title):
         return False
     pattern = dict(CATEGORY_KEYWORDS)["theater"][0]
     return bool(re.search(pattern, t)) and not re.search(pattern, _strip_theater_lookalikes(t))
+
+
+# Medical, health, physical-therapy, and safety screenings are not movies ("Free Balance &
+# Fall-Risk Screenings", "Red Flag and Injury Prevention Screening").
+_NON_FILM_SCREENING_RE = re.compile(
+    r"\b(health|medical|clinical|cancer|mammogram|breast|prostate|colon|skin|vision|eye|hearing|"
+    r"dental|blood(?:\s+pressure)?|cholesterol|glucose|a1c|diabetes|hiv|sti|std|tb|tuberculosis|"
+    r"balance|fall[- ]risk|injury(?:\s+prevention)?|physical\s+therapy|memory|cognitive|mental\s+health|"
+    r"wellness|developmental|speech|autism|asthma|bone\s+density|scoliosis|drug|background|tenant|"
+    r"security|tsa|pre-?employment)\b",
+    re.IGNORECASE,
+)
+_REAL_CINEMA_WORD_RE = re.compile(r"\b(film|movie|cinema|documentary|35mm)\b", re.IGNORECASE)
+
+
+def _strip_non_film_screenings(text):
+    """Remove 'screening(s)' when the text is a health/medical/safety screening, not a movie."""
+    if _NON_FILM_SCREENING_RE.search(text) and not _REAL_CINEMA_WORD_RE.search(text):
+        return re.sub(r"\bscreenings?\b", " ", text, flags=re.IGNORECASE)
+    return text
+
+
+def film_only_by_health_screening(title, description=""):
+    """True when a stored 'film' label came from a health/injury/safety screening rather than a movie."""
+    t = f"{title or ''} {description or ''}"
+    return bool(_NON_FILM_SCREENING_RE.search(t) and not _REAL_CINEMA_WORD_RE.search(t))
 
 
 # "community" is where everything unrecognised lands (a quarter of all listings). These pick
@@ -9472,6 +9498,7 @@ def scrape_qed_astoria(url, ua):
             if img_url:
                 ev_dict["image"] = img_url
             events.append(ev_dict)
+        drop_overlapping_shifted_ends(events, tz=feed_tz)
     except Exception as e:
         print(f"Error scraping Q.E.D. Astoria: {e}")
     return events
@@ -9554,6 +9581,61 @@ def _venue_from_title_prefix(title):
     return venue, rest
 
 
+_TITLE_AT_VENUE_RE = re.compile(r"\bat\s+([A-Z][^:|—–]{2,50}?)(?=\s*(?:[:|—–]|$))")
+
+
+def _venue_from_title_or_at(title):
+    """Extract (venue, clean_title) from a BID title that names the venue either as a prefix
+    ('The Jazz Gallery: Hannah Marks') or after 'at' ('New Year's Eve at The Maze: ...',
+    'A Midnight Affair | New Year's Eve at ZOI Mediterranean NoMad')."""
+    split = _venue_from_title_prefix(title)
+    if split:
+        return split
+    m = _TITLE_AT_VENUE_RE.search(title or "")
+    if m:
+        venue = m.group(1).strip(" .,-")
+        if 2 <= len(venue) <= 50 and len(venue.split()) <= 7 \
+                and not re.search(r"(?i)\b(home|night|noon|midnight|pm|am)\b", venue):
+            return venue, title
+    return None
+
+
+def drop_overlapping_shifted_ends(events, tz=EASTERN):
+    """Strip bogus multi-day 'end' timestamps from recurring Tribe/calendar events whose series
+    duration leaked onto every occurrence (e.g. bxtimes 'Free Balance & Fall-Risk Screenings'
+    emitted Dec 9->13 and Dec 10->14; peoplesforum classes emitted Dec 15->Feb 1 and Dec 22->Feb 8).
+    Separate non-overlapping weekend runs (Dec 11-13 and Dec 18-20) are left alone."""
+    groups = {}
+    for ev in events:
+        raw_s, raw_e = ev.get("date"), ev.get("end")
+        if not raw_s or not raw_e or not isinstance(raw_s, str) or not isinstance(raw_e, str):
+            continue
+        try:
+            sd = datetime.fromisoformat(raw_s.replace("Z", "+00:00"))
+            ed = datetime.fromisoformat(raw_e.replace("Z", "+00:00"))
+            sd = (sd if sd.tzinfo else sd.replace(tzinfo=tz)).astimezone(tz)
+            ed = (ed if ed.tzinfo else ed.replace(tzinfo=tz)).astimezone(tz)
+        except ValueError:
+            continue
+        if ed - sd < timedelta(hours=16) or ed.date() <= sd.date():
+            continue
+        key = ((ev.get("name") or "").strip().lower(), (ev.get("venue") or "").strip().lower())
+        groups.setdefault(key, []).append((sd.date(), ed.date(), ev))
+
+    for items in groups.values():
+        if len(items) < 2:
+            continue
+        items.sort(key=lambda x: (x[0], x[1]))
+        has_overlapping_shift = any(
+            items[i + 1][0] <= items[i][1] and items[i + 1][1] > items[i][1]
+            for i in range(len(items) - 1)
+        )
+        if has_overlapping_shift:
+            for _, _, ev in items:
+                ev.pop("end", None)
+    return events
+
+
 def scrape_tribe_events_api(url, ua, only_nyc=False, max_pages=4, tz=None):
     """Scrape WordPress Tribe Events v1 REST API endpoints (/wp-json/tribe/events/v1/events).
 
@@ -9631,7 +9713,7 @@ def scrape_tribe_events_api(url, ua, only_nyc=False, max_pages=4, tz=None):
             v_name = default_vname
             ev_addr, ev_lat, ev_lng = default_addr, default_lat, default_lng
             if not v_obj.get("venue") and any(dom in url for dom in _TRIBE_TITLE_VENUE_HOSTS):
-                split = _venue_from_title_prefix(title)
+                split = _venue_from_title_or_at(title)
                 if split:
                     v_name, title = split
             if v_obj.get("venue"):
@@ -9675,6 +9757,7 @@ def scrape_tribe_events_api(url, ua, only_nyc=False, max_pages=4, tz=None):
                 ev_dict["lat"] = ev_lat
                 ev_dict["lng"] = ev_lng
             events.append(ev_dict)
+        drop_overlapping_shifted_ends(events, tz=feed_tz)
     except Exception as e:
         print(f"Error scraping Tribe Events API ({url}): {e}")
     return events
