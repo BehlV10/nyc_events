@@ -5687,9 +5687,6 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
       background: rgba(127, 127, 127, 0.12);
       border: 1px solid var(--border);
     }}
-    .event.on-hour-only .when {{
-      display: none;
-    }}
     .when {{
       font-size: 11px;
       font-weight: 600;
@@ -9212,7 +9209,6 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
                   hasAltTime: !!li.querySelector('.when-alt, .also-on'),
                   hourHead: '',
                   chip: null,
-                  onHourOnly: false,
                   text: null,
                   hidden: li.classList.contains('hidden'),
                   past: li.classList.contains('past-time'),
@@ -9258,17 +9254,12 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
                 bucketVisible++;
                 if (isToday && !isPast) visibleTonightCount++;
                 const hKey = m.timeMins >= 0 ? Math.floor(m.timeMins / 60) : -1;
-                const onHourOnly = m.timeMins >= 0 && (m.timeMins % 60) === 0 && !m.hasAltTime;
                 if (hKey !== lastHourKey) {{
                   lastHourKey = hKey;
                   const hLabel = hKey < 0 ? 'All Day / TBA' : (hKey === 0 ? '12 AM' : hKey < 12 ? `${{hKey}} AM` : hKey === 12 ? '12 PM' : `${{hKey - 12}} PM`);
                   setHourChip(li, m, hLabel);
                 }} else if (m.hourHead) {{
                   setHourChip(li, m, '');
-                }}
-                if (m.onHourOnly !== onHourOnly) {{
-                  m.onHourOnly = onHourOnly;
-                  li.classList.toggle('on-hour-only', onHourOnly);
                 }}
               }} else if (m.hourHead) {{
                 setHourChip(li, m, '');
@@ -9348,7 +9339,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
             eventDistances.forEach(item => {{
               // Clone the element so the master list in citiesDiv remains 100% intact
               const clone = item.ev.cloneNode(true);
-              clone.classList.remove('hidden', 'on-hour-only'); // no hour chips in the distance list
+              clone.classList.remove('hidden');
 
               if (item.dist < 9999) {{
                 const away = origin.kind === 'pin' ? 'from pin' : 'away';

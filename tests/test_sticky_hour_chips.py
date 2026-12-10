@@ -26,6 +26,11 @@ class StickyHourChipTest(unittest.TestCase):
     def test_old_pseudo_element_chip_is_gone(self):
         self.assertNotIn("data-hour-head", SRC)
 
+    def test_every_card_shows_its_time(self):
+        # On-the-hour cards used to hide their time behind the chip, so 8:00 cards had none
+        # while 8:30 cards did. Every card keeps its own time now.
+        self.assertNotIn("on-hour-only", SRC)
+
     def test_filter_manages_chip_rows(self):
         self.assertIn("const setHourChip = (li, m, label) =>", SRC)
         self.assertIn("m.chip.className = 'hour-chip'", SRC)
