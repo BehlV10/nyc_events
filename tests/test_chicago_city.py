@@ -159,6 +159,28 @@ class ChicagoPageTest(unittest.TestCase):
         self.assertNotIn("📍 All Boroughs", html)
         self.assertEqual(template._tz(), template.EASTERN)  # reset after render
 
+    def test_api_day_files(self):
+        import json
+        import tempfile
+        import server
+        soon = datetime.now(timezone.utc) + timedelta(days=1)
+        payload = {"city": "chicago", "weather": {}, "venues": [{"venue": "Feed", "venue_url": "https://example.com",
+                   "error": None, "events": [{"name": "Pilsen Punk Night", "date": soon.isoformat(),
+                   "url": "https://example.com/a", "venue": "Thalia Hall", "lat": 41.85772, "lng": -87.6573,
+                   "category": "music"}]}]}
+        ctx = {}
+        template.render_page(payload, split_deferred=True, context_out=ctx, city_config=cities.CHI_CONFIG)
+        with tempfile.TemporaryDirectory() as d:
+            server._write_sf_api_files(d, ctx, cities.CHI_CONFIG, city="chicago")
+            index = json.load(open(os.path.join(d, "api", "v1", "index.json")))
+            self.assertEqual(index["city"], "chicago")
+            evs = [e for day in index["days"] for e in json.load(open(os.path.join(
+                d, "api", "v1", "days", day["date"] + ".json")))["events"]]
+            ev = next(e for e in evs if e["title"] == "Pilsen Punk Night")
+            self.assertEqual(ev["area"], "south_side")
+            self.assertTrue(ev["start"].endswith(("-06:00", "-05:00")))
+            self.assertIn("/chicago", index["days"][0]["url"])
+
 
 if __name__ == "__main__":
     unittest.main()

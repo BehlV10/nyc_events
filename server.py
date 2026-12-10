@@ -220,7 +220,7 @@ def _write_api_files(base_dir, ctx):
     return write_api(base_dir, events, "nyc", ctx["site_url"], area_fn=area, geo_fn=template._cached_geo)
 
 
-def _write_sf_api_files(base_dir, ctx, cfg):
+def _write_sf_api_files(base_dir, ctx, cfg, city="sf"):
     """sanfrancisco/api/v1 day files for the connector's city "sf": Pacific dates, Bay Area
     regions (sf, east_bay, peninsula, south_bay, north_bay) as areas."""
     from zoneinfo import ZoneInfo
@@ -233,7 +233,7 @@ def _write_sf_api_files(base_dir, ctx, cfg):
         site = f"{site}/{cfg.slug}"
     token = template._CITY.set(cfg)   # region lookups use the SF config, as on the page
     try:
-        return write_api(base_dir, events, "sf", site, area_fn=lambda e, geo: cfg.infer_city(
+        return write_api(base_dir, events, city, site, area_fn=lambda e, geo: cfg.infer_city(
             e.get("venue"), e.get("_source_venue"), geo=geo, event=e), geo_fn=lambda e: _sf_geo(e, cfg), tz=ZoneInfo(cfg.tz_name))
     finally:
         template._CITY.reset(token)
@@ -451,6 +451,12 @@ def export_chicago_html(dest="chicago/index.html", source_json="chi_events.json"
     for name, body in deferred_files:
         with open(os.path.join(out_dir, name), "w", encoding="utf-8") as f:
             f.write(body)
+    if ctx.get("dated") is not None:
+        try:  # chicago/api/v1 day files (read by the Chicago roundups); same layout as SF's
+            written = _write_sf_api_files(out_dir, ctx, CHI_CONFIG, city="chicago")
+            print(f"wrote Chicago API data files: {len(written)} files")
+        except Exception as exc:  # noqa: BLE001 - the page is already written
+            print(f"Warning: failed to write Chicago API data files: {exc}")
 
 
 def run_diagnostics(filter_name=None):
