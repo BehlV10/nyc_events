@@ -647,13 +647,20 @@ _SF_TECH_FC_CSS = """
 .fc-tech .fc-ph { background:linear-gradient(135deg, color-mix(in srgb, var(--t-accent) 22%, var(--t-surface)), var(--t-surface)); }
 @media (max-width:900px) { .fc-wrap.fc-tech { padding:0 14px; margin-top:14px; } }
 """
+SF_SHARE_IMAGE = "sf-share.jpg"   # 1200x630 link-preview card; scripts/make_sf_share_image.py renders it
+
+
+def sf_share_image_url(site_url=None):
+    """Absolute URL of the SF link-preview image, versioned so link previews refresh after changes."""
+    site_url = (site_url or seo.get_site_url()).rstrip("/")
+    return f"{seo.page_url(SF_SHARE_IMAGE, site_url)}?v={seo._OG_IMAGE_VERSION}"
 
 
 def build_sf_meta_tags(title, description, path, site_url=None):
     """<title>, description, canonical, OpenGraph and Twitter card tags for SF Bay Area pages."""
     site_url = (site_url or seo.get_site_url()).rstrip("/")
     canonical = seo.page_url(path, site_url)
-    img = seo.page_url("banner-sf.jpg", site_url)
+    img = sf_share_image_url(site_url)
     t = escape(title)
     d = escape(description)
     return f"""<title>{t}</title>
@@ -667,6 +674,10 @@ def build_sf_meta_tags(title, description, path, site_url=None):
 <meta property="og:description" content="{d}">
 <meta property="og:url" content="{escape(canonical)}">
 <meta property="og:image" content="{escape(img)}">
+<meta property="og:image:secure_url" content="{escape(img)}">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="{SF_SITE_NAME} — live San Francisco Bay Area event calendar">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{t}">
@@ -701,7 +712,7 @@ def _sf_event_schema(e, site_url):
         "eventStatus": "https://schema.org/EventScheduled",
         "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
         "location": place,
-        "image": [seo.page_url("banner-sf.jpg", site_url)],
+        "image": [seo.page_url(SF_SHARE_IMAGE, site_url)],
         "url": url,
         "description": (e.get("description") or f"{name} at {venue}, {locality}.")[:300],
         "organizer": {"@type": "Organization", "name": e.get("_presenter") or venue, "url": url},

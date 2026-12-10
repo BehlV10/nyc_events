@@ -3471,6 +3471,21 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
             f'<meta property="og:type" content="website">\n'
             f'<meta property="og:url" content="{escape(sub_url)}">'
         )
+        if cfg.share_image:
+            share_img = escape(f"{site_url.rstrip('/')}/{cfg.share_image}?v={seo._OG_IMAGE_VERSION}")
+            seo_head += (
+                f'\n<meta property="og:site_name" content="{escape(cfg.title)}">\n'
+                f'<meta property="og:image" content="{share_img}">\n'
+                f'<meta property="og:image:secure_url" content="{share_img}">\n'
+                f'<meta property="og:image:type" content="image/jpeg">\n'
+                f'<meta property="og:image:width" content="1200">\n'
+                f'<meta property="og:image:height" content="630">\n'
+                f'<meta property="og:image:alt" content="{escape(cfg.title)} — live event calendar">\n'
+                f'<meta name="twitter:card" content="summary_large_image">\n'
+                f'<meta name="twitter:title" content="{escape(cfg.title)}">\n'
+                f'<meta name="twitter:description" content="{escape(desc_text)}">\n'
+                f'<meta name="twitter:image" content="{share_img}">'
+            )
         json_ld = ""
         seo_directory_html = ""
         if cfg.key == "sf":

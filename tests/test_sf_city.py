@@ -1,5 +1,6 @@
 """Unit tests for SF Bay Area multi-city config, scrapers, and /sanfrancisco/ rendering."""
 
+import os
 import unittest
 from datetime import datetime, timedelta, timezone
 
@@ -124,9 +125,30 @@ class TestSFCityConfig(unittest.TestCase):
         self.assertIn("📍 All SF Bay Area", html)
         self.assertNotIn("📍 All Boroughs", html)
         self.assertIn("/banner-sf.jpg", html)
+        # Link previews show the SF card, never NYC's og-image.jpg
+        self.assertRegex(html, r'<meta property="og:image" content="https://[^"]+/sf-share\.jpg\?v=\d+">')
+        self.assertIn('<meta name="twitter:card" content="summary_large_image">', html)
+        self.assertRegex(html, r'<meta name="twitter:image" content="[^"]+/sf-share\.jpg')
+        self.assertNotIn("og-image.jpg", html)
         self.assertEqual(ctx["total"], 2)
         # The active city must be cleared after rendering so later NYC renders are unaffected
         self.assertIsNone(template._active_city())
+
+
+class SfShareImageTest(unittest.TestCase):
+    def test_share_image_is_a_committed_1200x630_jpeg(self):
+        from PIL import Image
+        path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), cities.SF_CONFIG.share_image)
+        with Image.open(path) as im:
+            self.assertEqual((im.format, im.size), ("JPEG", (1200, 630)))
+        self.assertLess(os.path.getsize(path), 600_000)
+
+    def test_hub_meta_tags_use_share_image(self):
+        import sf_hubs
+        tags = sf_hubs.build_sf_meta_tags("Comedy", "desc", "sanfrancisco/comedy/", site_url="https://example.com")
+        self.assertRegex(tags, r'og:image" content="https://example\.com/sf-share\.jpg\?v=\d+"')
+        self.assertIn('og:image:width" content="1200"', tags)
+        self.assertNotIn("banner-sf.jpg", tags)
 
 
 if __name__ == "__main__":
