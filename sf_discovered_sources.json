@@ -1041,6 +1041,33 @@
       "default_category": "dance",
       "added": "2026-12-09",
       "check": "VenuePilot widget; 17 upcoming (dance parties, world music, jams)"
+    },
+    {
+      "name": "Biscuits and Blues (own calendar)",
+      "venue": "Biscuits and Blues",
+      "url": "https://biscuitsandblues.com/find-a-show",
+      "scraper": "squarespace",
+      "kwargs": {
+        "venue": "Biscuits and Blues",
+        "address": "401 Mason St, San Francisco, CA 94102"
+      },
+      "default_category": "music",
+      "drop_re": "(?i)^(?:closed\\b.*|private (?:event|party).*)$",
+      "added": "2026-12-09",
+      "check": "54 upcoming"
+    },
+    {
+      "name": "Lone Star Saloon (own calendar)",
+      "venue": "Lone Star Saloon",
+      "url": "https://lonestarsf.com/new-events-1",
+      "scraper": "squarespace",
+      "kwargs": {
+        "venue": "Lone Star Saloon",
+        "address": "1354 Harrison St, San Francisco, CA 94103"
+      },
+      "default_category": "nightlife",
+      "added": "2026-12-09",
+      "check": "6 upcoming"
     }
   ],
   "pending": [],
