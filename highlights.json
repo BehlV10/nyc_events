@@ -8491,5 +8491,29 @@
     "start_date": "2026-12-11",
     "expires": "2026-12-11",
     "note": "A free NYC Parks afternoon winter celebration at Williamsbridge Oval."
+  },
+  {
+    "id": "dec10-ulysses-owens-jr-big-ban",
+    "match": {
+      "name_contains": "ulysses owens, jr. big band",
+      "venue_contains": "jazz at lincoln center"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-10",
+    "expires": "2026-12-10",
+    "note": "Grammy-winning drummer Ulysses Owens, Jr. leads his big band at Jazz at Lincoln Center."
+  },
+  {
+    "id": "dec10-shouting-at-the-screen-o",
+    "match": {
+      "name_contains": "shouting at the screen (one nite only)",
+      "venue_contains": "nitehawk cinema prospect park"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-10",
+    "expires": "2026-12-10",
+    "note": "A one-night-only live movie-riffing screening at Nitehawk Prospect Park."
   }
 ]
