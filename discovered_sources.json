@@ -769,6 +769,32 @@
       },
       "default_category": "outdoors",
       "added": "2026-12-09"
+    },
+    {
+      "name": "Parkside Lounge (own calendar)",
+      "venue": "Parkside Lounge",
+      "url": "https://www.parksidelounge.nyc/calendar",
+      "scraper": "squarespace",
+      "kwargs": {
+        "venue": "Parkside Lounge",
+        "address": "317 E Houston St, New York, NY 10002"
+      },
+      "default_category": "music",
+      "added": "2026-12-10",
+      "check": "22 upcoming, 20 not on aggregators"
+    },
+    {
+      "name": "Caribbean Cultural Center African Diaspora Institute (own calendar)",
+      "venue": "CCCADI",
+      "url": "https://cccadi.org/events",
+      "scraper": "squarespace",
+      "kwargs": {
+        "venue": "Caribbean Cultural Center African Diaspora Institute",
+        "address": "120 E 125th St, New York, NY 10035"
+      },
+      "default_category": "art",
+      "added": "2026-12-10",
+      "check": "3 upcoming"
     }
   ],
   "pending": [
