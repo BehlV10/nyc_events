@@ -9536,6 +9536,24 @@ def _tribe_item_dt(item, field, fallback_tz):
     return datetime.strptime(raw[:19], "%Y-%m-%d %H:%M:%S").replace(tzinfo=local_tz)
 
 
+# Neighbourhood calendars (business improvement districts) that list other venues' events with no
+# venue record, naming the venue in the title instead: "The Jazz Gallery: Hannah Marks".
+_TRIBE_TITLE_VENUE_HOSTS = ("flatironnomad.nyc",)
+
+
+def _venue_from_title_prefix(title):
+    """'The Jazz Gallery: Hannah Marks' -> ('The Jazz Gallery', 'Hannah Marks'). None when the part
+    before the colon reads as a title rather than a place ("New Year's Eve at The Maze: ...")."""
+    m = re.match(r"^\s*([^:|]{3,60}?)\s*:\s+(\S.*)$", title or "")
+    if not m:
+        return None
+    venue, rest = m.group(1).strip(), m.group(2).strip()
+    # A producer ("Living Room Production's: Twelfth Night") is not a place.
+    if len(venue.split()) > 7 or re.search(r"(?i)\bat\b|\beve\b|\bpresents?\b|\bday\b|['\u2019]s$", venue):
+        return None
+    return venue, rest
+
+
 def scrape_tribe_events_api(url, ua, only_nyc=False, max_pages=4, tz=None):
     """Scrape WordPress Tribe Events v1 REST API endpoints (/wp-json/tribe/events/v1/events).
 
@@ -9612,6 +9630,10 @@ def scrape_tribe_events_api(url, ua, only_nyc=False, max_pages=4, tz=None):
             v_obj = item.get("venue") if isinstance(item.get("venue"), dict) else {}
             v_name = default_vname
             ev_addr, ev_lat, ev_lng = default_addr, default_lat, default_lng
+            if not v_obj.get("venue") and any(dom in url for dom in _TRIBE_TITLE_VENUE_HOSTS):
+                split = _venue_from_title_prefix(title)
+                if split:
+                    v_name, title = split
             if v_obj.get("venue"):
                 cand_v = BeautifulSoup(html.unescape(v_obj["venue"]), "html.parser").get_text(" ", strip=True)
                 if not default_vname:
