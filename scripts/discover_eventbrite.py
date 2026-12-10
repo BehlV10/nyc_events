@@ -69,6 +69,8 @@ ORGANIZERS_FILE = None          # None: scrapers.EVENTBRITE_ORGANIZERS_FILE
 SF_PLACES = ["ca--san-francisco", "ca--oakland", "ca--berkeley", "ca--san-jose", "ca--palo-alto",
              "ca--mountain-view", "ca--san-mateo", "ca--walnut-creek", "ca--san-rafael", "ca--santa-clara"]
 _SF_BBOX = (36.90, -123.10, 38.60, -121.55)
+CHI_PLACES = ["il--chicago", "il--evanston", "il--oak-park", "il--naperville", "il--skokie"]
+_CHI_BBOX = (41.60, -88.30, 42.20, -87.52)
 
 
 def configure_city(city):
@@ -78,29 +80,35 @@ def configure_city(city):
     if city == "sf":
         PLACES = list(SF_PLACES)
         ORGANIZERS_FILE = os.path.join(ROOT, "sf_eventbrite_organizers.json")
+    elif city == "chicago":
+        PLACES = list(CHI_PLACES)
+        ORGANIZERS_FILE = os.path.join(ROOT, "chi_eventbrite_organizers.json")
 
 
 def organizers_file():
     return ORGANIZERS_FILE or scrapers.EVENTBRITE_ORGANIZERS_FILE
 
 
-def _in_sf(lat, lng):
+def _in_sf(lat, lng, bbox=None):
     try:
         lat, lng = float(lat), float(lng)
     except (TypeError, ValueError):
         return False
-    s, w, n, e = _SF_BBOX
+    s, w, n, e = bbox or (_CHI_BBOX if CITY == "chicago" else _SF_BBOX)
     return s <= lat <= n and w <= lng <= e
 
 
 def _venue_in_city(vobj):
-    if CITY != "sf":
+    if CITY == "nyc":
         return scrapers._eb_venue_in_nyc(vobj)
     addr = (vobj or {}).get("address") or {}
     return _in_sf(vobj.get("latitude") or addr.get("latitude"), vobj.get("longitude") or addr.get("longitude"))
 
 
 def _city_sources():
+    if CITY == "chicago":
+        import chicago_scrapers
+        return chicago_scrapers.CHI_VENUES
     if CITY == "sf":
         import sf_scrapers
         return sf_scrapers.SF_VENUES
@@ -119,7 +127,7 @@ def category_for(tags):
 
 def in_nyc(lat, lng):
     """In the city being crawled (the name is historical)."""
-    if CITY == "sf":
+    if CITY != "nyc":
         return _in_sf(lat, lng)
     return nyc_geo.in_nyc(lat, lng)
 
@@ -261,7 +269,7 @@ def audit(events_path, data):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--city", choices=("nyc", "sf"), default="nyc")
+    ap.add_argument("--city", choices=("nyc", "sf", "chicago"), default="nyc")
     ap.add_argument("--rows", help="reuse rows (JSONL) from an earlier crawl instead of crawling")
     ap.add_argument("--gap", type=float, default=20, help="seconds between search pages (default 20)")
     ap.add_argument("--max-pages", type=int, default=0, help="crawl at most this many search pages")

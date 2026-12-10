@@ -133,6 +133,19 @@ def sanfrancisco_index():
     return render_page(data, city_config=SF_CONFIG)
 
 
+@app.get("/chicago")
+@app.get("/chicago/")
+def chicago_index():
+    base = os.path.dirname(os.path.abspath(__file__))
+    return send_from_directory(os.path.join(base, "chicago"), "index.html")
+
+
+@app.get("/chicago/deferred_days_<int:n>.html")
+def chicago_deferred_days_html(n):
+    base = os.path.dirname(os.path.abspath(__file__))
+    return send_from_directory(os.path.join(base, "chicago"), f"deferred_days_{n}.html")
+
+
 @app.get("/sanfrancisco/deferred_days_<int:n>.html")
 def sf_deferred_days_html(n):
     base = os.path.dirname(os.path.abspath(__file__))
@@ -386,6 +399,60 @@ def export_sf_html(dest="sanfrancisco/index.html", source_json="sf_events.json")
             print(f"Warning: failed to write SF hub pages: {exc}")
 
 
+def export_chicago_json(dest="chi_events.json"):
+    from chicago_scrapers import fetch_chicago_weather, get_all_chicago_events
+    force = os.environ.get("FORCE_SCRAPE", "").lower() in ("1", "true")
+    data = get_all_chicago_events(force=force)
+    new_total = sum(len(v.get("events", [])) for v in data.get("venues", []))
+    if os.path.exists(dest):
+        try:
+            with open(dest, "r", encoding="utf-8") as f:
+                old_total = sum(len(v.get("events", [])) for v in json.load(f).get("venues", []))
+            if new_total < old_total * 0.40 and new_total < 400:
+                print(f"Preserving existing {dest} ({old_total} events) — new scrape yielded only {new_total} events")
+                return
+        except Exception:
+            pass
+    if not data.get("weather"):
+        data["weather"] = fetch_chicago_weather()
+    with open(dest, "w", encoding="utf-8") as f:
+        json.dump(data, f, indent=2, ensure_ascii=False)
+    print(f"wrote {dest}: {new_total} events across {len(data.get('venues', []))} sources")
+
+
+def export_chicago_html(dest="chicago/index.html", source_json="chi_events.json"):
+    from chicago_scrapers import fetch_chicago_weather, get_all_chicago_events
+    from cities import CHI_CONFIG
+    data = None
+    if os.path.exists(source_json):
+        try:
+            with open(source_json, "r", encoding="utf-8") as f:
+                data = json.load(f)
+        except Exception as e:
+            print(f"Warning: could not read {source_json} ({e}), re-scraping Chicago...")
+    if not data:
+        data = get_all_chicago_events(force=False)
+    if not data.get("weather"):
+        data["weather"] = fetch_chicago_weather()
+    from chicago_scrapers import _pin
+    for src in data.get("venues") or []:   # venue pins added since the scrape
+        for e in src.get("events") or []:
+            _pin(e)
+    out_dir = os.path.dirname(os.path.abspath(dest))
+    os.makedirs(out_dir, exist_ok=True)
+    ctx = {}
+    html, deferred_files = render_page(data, split_deferred=True, context_out=ctx, city_config=CHI_CONFIG)
+    with open(dest, "w", encoding="utf-8") as f:
+        f.write(html)
+    print(f"wrote {dest}: {len(html.encode('utf-8')):,} bytes ({ctx.get('total', 0)} events)")
+    for name in os.listdir(out_dir):
+        if re.fullmatch(r"deferred_days(_\d+)?\.html", name):
+            os.remove(os.path.join(out_dir, name))
+    for name, body in deferred_files:
+        with open(os.path.join(out_dir, name), "w", encoding="utf-8") as f:
+            f.write(body)
+
+
 def run_diagnostics(filter_name=None):
     targets = VENUES
     if filter_name:
@@ -449,7 +516,13 @@ if __name__ == "__main__":
         filter_arg = sys.argv[2] if len(sys.argv) > 2 else None
         run_diagnostics(filter_arg)
     elif len(sys.argv) > 1 and sys.argv[1] == "export":
-        if len(sys.argv) > 2 and sys.argv[2] in ("sf", "sanfrancisco"):
+        if len(sys.argv) > 2 and sys.argv[2] in ("chicago", "chi"):
+            sub = sys.argv[3] if len(sys.argv) > 3 else "json"
+            if sub == "html":
+                export_chicago_html(sys.argv[4] if len(sys.argv) > 4 else "chicago/index.html")
+            else:
+                export_chicago_json(sys.argv[4] if len(sys.argv) > 4 else "chi_events.json")
+        elif len(sys.argv) > 2 and sys.argv[2] in ("sf", "sanfrancisco"):
             sub = sys.argv[3] if len(sys.argv) > 3 else "json"
             if sub == "html":
                 target = sys.argv[4] if len(sys.argv) > 4 else "sanfrancisco/index.html"

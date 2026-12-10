@@ -126,12 +126,22 @@ def _in_sf_region(p):
     return s <= p[0] <= n and w <= p[1] <= e
 
 
+_CHI_BBOX = (41.60, -88.30, 42.20, -87.52)   # the city plus the inner suburbs (Evanston to Naperville)
+
+
+def _in_chi_region(p):
+    s, w, n, e = _CHI_BBOX
+    return s <= p[0] <= n and w <= p[1] <= e
+
+
 def configure_city(city):
     """Point the per-site settings at another city's data (the NYC values are the defaults)."""
     global CITY, REGION_BBOX, OSM_CACHE_NAME, HOME_STATES, _REGION_ZIP, _OUT_OF_STATE, _REGION_TEXT
     global _PLACE_NAMES, _PLACE_WORDS, _NAME_SUFFIX, GUESS_SUFFIXES, GUESS_TLDS, LOCAL_LISTING_SITES
     global DICE_BROWSE_ATTR, EVENTS_FILE, DISCOVERED_FILE, OSM_CACHE, LOCAL_TZ, _in_region, _GENERIC_VENUE, _SMALL
     CITY = city
+    if city == "chicago":
+        return _configure_chicago()
     if city != "sf":
         return
     from zoneinfo import ZoneInfo
@@ -159,8 +169,39 @@ def configure_city(city):
     _SMALL = {"the", "a", "an", "and", "of", "at", "inc", "llc", "venue", "bar", "club"} | _PLACE_WORDS
 
 
+def _configure_chicago():
+    global REGION_BBOX, OSM_CACHE_NAME, HOME_STATES, _REGION_ZIP, _OUT_OF_STATE, _REGION_TEXT
+    global _PLACE_NAMES, _PLACE_WORDS, _NAME_SUFFIX, GUESS_SUFFIXES, GUESS_TLDS, LOCAL_LISTING_SITES
+    global DICE_BROWSE_ATTR, EVENTS_FILE, DISCOVERED_FILE, OSM_CACHE, LOCAL_TZ, _in_region, _GENERIC_VENUE, _SMALL
+    from zoneinfo import ZoneInfo
+    REGION_BBOX = ",".join(str(x) for x in _CHI_BBOX)
+    OSM_CACHE_NAME = "osm_chicago_websites.json"
+    HOME_STATES = {"IL", "Illinois"}
+    _REGION_ZIP = re.compile(r"^60[0-6]\d\d$")
+    _OUT_OF_STATE = re.compile(r",\s*(?:IN|WI|MI|IA|MO|Indiana|Wisconsin|Michigan)\b|\b(?:Milwaukee|Indianapolis|Springfield)\b")
+    _REGION_TEXT = re.compile(r"(?i)chicago|evanston|oak park|skokie|naperville|\bil,?\s+60\d{3}")
+    _PLACE_NAMES = r"chicago|chi|chitown|chicago,? il|chicagoland"
+    _PLACE_WORDS = {"chicago", "chi", "il", "chitown", "chicagoland"}
+    _NAME_SUFFIX = re.compile(r"\s*-\s*(?:chicago|chi)$|\s+(?:chicago|chi)$")
+    GUESS_SUFFIXES = ("", "chicago", "chi")
+    GUESS_TLDS = (".com",)
+    LOCAL_LISTING_SITES = {"do312.com", "choosechicago.com", "chicagoreader.com", "timeout.com", "allevents.in"}
+    NOT_A_VENUE_SITE.update(LOCAL_LISTING_SITES)
+    DICE_BROWSE_ATTR = None
+    EVENTS_FILE = os.path.join(ROOT, "chi_events.json")
+    DISCOVERED_FILE = os.path.join(ROOT, "chi_discovered_sources.json")
+    OSM_CACHE = os.path.join(ROOT, ".cache", OSM_CACHE_NAME)
+    LOCAL_TZ = ZoneInfo("America/Chicago")
+    _in_region = _in_chi_region
+    _GENERIC_VENUE = _generic_venue_re()
+    _SMALL = {"the", "a", "an", "and", "of", "at", "inc", "llc", "venue", "bar", "club"} | _PLACE_WORDS
+
+
 def _city_sources():
     """The sources the city's scrape reads (to know which venues and domains are covered)."""
+    if CITY == "chicago":
+        import chicago_scrapers
+        return chicago_scrapers.CHI_VENUES
     if CITY == "sf":
         import sf_scrapers
         return sf_scrapers.SF_VENUES
@@ -527,6 +568,9 @@ def dice_venues(ua, gap=1.0):
 # --- 3. probe --------------------------------------------------------------------------------
 
 def _engines():
+    if CITY == "chicago":
+        import chicago_scrapers
+        return chicago_scrapers.CHI_GENERIC_SCRAPERS
     if CITY == "sf":
         import sf_scrapers
         return sf_scrapers.SF_GENERIC_SCRAPERS
@@ -1030,7 +1074,7 @@ def osm_kind_places(kinds, refresh=False):
         addr = " ".join(x for x in (tags.get("addr:housenumber"), tags.get("addr:street")) if x)
         city = tags.get("addr:city")
         out.append({"name": tags["name"], "website": site, "coords": (lat, lng) if lat and lng else None,
-                    "address": ", ".join(x for x in (addr, city, "CA" if CITY == "sf" else ("NY" if city else None)) if x) or None})
+                    "address": ", ".join(x for x in (addr, city, {"sf": "CA", "chicago": "IL"}.get(CITY) or ("NY" if city else None)) if x) or None})
     return out
 
 
@@ -1111,7 +1155,7 @@ def main_osm_kinds(args):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--city", choices=("nyc", "sf"), default="nyc",
+    ap.add_argument("--city", choices=("nyc", "sf", "chicago"), default="nyc",
                     help="whose events and sources to use (the Boston copy of this file has its own settings)")
     ap.add_argument("--events", default=None, help="the scrape's events file (default: the city's)")
     ap.add_argument("--osm-kinds", default=None, metavar="KINDS",
@@ -1233,7 +1277,7 @@ def main(argv=None):
         json.dump([{**c, "domains": dict(c["domains"])} for c in top], f, indent=1, default=str)
     print(f"Report: {args.report}")
     if not args.dry_run:
-        print(f"Added {add_pending(top)} to discovered_sources.json (pending)")
+        print(f"Added {add_pending(top)} to {os.path.basename(DISCOVERED_FILE)} (pending)")
     return 0
 
 

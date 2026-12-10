@@ -1548,9 +1548,10 @@ DONYC_DETAIL_TTL = 5 * 86400
 _DONYC_PRICE_RE = re.compile(r"\$\s?\d+(?:[.,]\d+)*(?:\s*[-\u2013]\s*\$?\s?\d+(?:[.,]\d+)*)?")
 
 
-def _donyc_detail(path, ua):
-    """{"url", "info", "free", "sold_out"} from an event's data file, or None if it has none."""
-    resp = _SESSION.get(f"https://donyc.com{path}/__data.json", headers={"User-Agent": ua}, timeout=12)
+def _donyc_detail(path, ua, host="donyc.com"):
+    """{"url", "info", "free", "sold_out"} from an event's data file, or None if it has none.
+    host: another DoStuff city site (do312.com for Chicago)."""
+    resp = _SESSION.get(f"https://{host}{path}/__data.json", headers={"User-Agent": ua}, timeout=12)
     resp.raise_for_status()
     nodes = [n for n in resp.json().get("nodes") or [] if n and n.get("type") == "data"]
     data = nodes[-1].get("data") if nodes else None

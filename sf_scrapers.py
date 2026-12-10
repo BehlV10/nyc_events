@@ -136,8 +136,11 @@ def _ra_flyer(imgs):
     return front or (imgs[0]["filename"] if imgs else None)
 
 
-def scrape_ticketmaster_sf(_url, _ua):
-    """Ticketmaster Discovery API for wider SF Bay Area (45 mi radius around SF)."""
+def scrape_ticketmaster_sf(_url, _ua, center=SF_CENTER, state="CA", tz=None, outside=None, area_label="Bay Area"):
+    """Ticketmaster Discovery API for wider SF Bay Area (45 mi radius around SF). Other cities pass
+    their own center, state, timezone and outside-area test (Chicago)."""
+    PACIFIC = tz or globals()["PACIFIC"]
+    outside = outside or cities.sf_outside_area
     api_key = os.environ.get("TICKETMASTER_API_KEY") or "oo1qd0wzLe7WJpm61ALQuUCTMXGK7U5z"
     events = []
     seen = set()
@@ -159,7 +162,7 @@ def scrape_ticketmaster_sf(_url, _ua):
                     "https://app.ticketmaster.com/discovery/v2/events.json",
                     params={
                         "apikey": api_key,
-                        "latlong": f"{SF_CENTER[0]},{SF_CENTER[1]}",
+                        "latlong": f"{center[0]},{center[1]}",
                         "radius": 45,
                         "unit": "miles",
                         "size": 200,
@@ -201,20 +204,20 @@ def scrape_ticketmaster_sf(_url, _ua):
                     continue
                 venues = ev.get("_embedded", {}).get("venues") or []
                 vobj = venues[0] if venues else {}
-                vname = vobj.get("name") or "Bay Area Venue"
+                vname = vobj.get("name") or f"{area_label} Venue"
                 city_name = (vobj.get("city") or {}).get("name") or ""
                 state_code = (vobj.get("state") or {}).get("stateCode") or ""
-                if state_code and state_code != "CA":
+                if state_code and state_code != state:
                     continue
                 loc = vobj.get("location") or {}
                 lat = float(loc["latitude"]) if loc.get("latitude") else None
                 lng = float(loc["longitude"]) if loc.get("longitude") else None
-                if lat is not None and lng is not None and cities.sf_outside_area(lat, lng):
+                if lat is not None and lng is not None and outside(lat, lng):
                     continue
-                venue = f"{vname} ({city_name}, CA)" if city_name and city_name.lower() not in vname.lower() else vname
+                venue = f"{vname} ({city_name}, {state})" if city_name and city_name.lower() not in vname.lower() else vname
                 addr_line = (vobj.get("address") or {}).get("line1") or ""
                 postal = vobj.get("postalCode") or ""
-                address = ", ".join(p for p in (addr_line, city_name, f"CA {postal}".strip()) if p)
+                address = ", ".join(p for p in (addr_line, city_name, f"{state} {postal}".strip()) if p)
 
                 # Category & genre
                 cls = (ev.get("classifications") or [{}])[0]
@@ -361,8 +364,9 @@ def scrape_seatgeek_sf(_url, _ua):
     return events
 
 
-def scrape_resident_advisor_sf(_url, ua):
-    """Resident Advisor GraphQL API — SF Bay Area (area 218)."""
+def scrape_resident_advisor_sf(_url, ua, area_id=218, area_path="us/sanfrancisco", tz=None, area_label="SF Bay Area"):
+    """Resident Advisor GraphQL API — SF Bay Area (area 218); Chicago is area 17."""
+    PACIFIC = tz or globals()["PACIFIC"]
     now = datetime.now(timezone.utc)
     today_str = now.strftime("%Y-%m-%dT00:00:00.000Z")
     month_str = (now + timedelta(days=HORIZON_DAYS)).strftime("%Y-%m-%dT23:59:59.999Z")
@@ -401,7 +405,7 @@ def scrape_resident_advisor_sf(_url, ua):
     headers = {
         "User-Agent": ua or UA_CHROME,
         "Content-Type": "application/json",
-        "Referer": "https://ra.co/events/us/sanfrancisco",
+        "Referer": f"https://ra.co/events/{area_path}",
     }
     events = []
     seen = set()
@@ -415,7 +419,7 @@ def scrape_resident_advisor_sf(_url, ua):
                         "pageSize": 100,
                         "page": page,
                         "filters": {
-                            "areas": {"eq": 218},
+                            "areas": {"eq": area_id},
                             "listingDate": {"gte": today_str, "lte": month_str},
                         },
                     },
@@ -443,11 +447,11 @@ def scrape_resident_advisor_sf(_url, ua):
                 if dt_utc < now - timedelta(hours=4):
                     continue
                 v = ev.get("venue") or {}
-                vname = (v.get("name") or "TBA (SF Bay Area)").strip()
+                vname = (v.get("name") or f"TBA ({area_label})").strip()
                 vaddr = (v.get("address") or "").strip()
                 vloc = v.get("location") or {}
                 lat, lng = vloc.get("latitude"), vloc.get("longitude")
-                ev_url = f"https://ra.co{ev['contentUrl']}" if ev.get("contentUrl") else "https://ra.co/events/us/sanfrancisco"
+                ev_url = f"https://ra.co{ev['contentUrl']}" if ev.get("contentUrl") else f"https://ra.co/events/{area_path}"
                 cost = (ev.get("cost") or "").strip()
                 price = f"${cost}" if cost and cost.replace(".", "", 1).isdigit() else (cost or None)
                 key = (title.lower(), dt_utc.date().isoformat(), vname.lower())
@@ -477,8 +481,10 @@ def scrape_resident_advisor_sf(_url, ua):
 DICE_SF_BASE = "https://dice.fm/browse/san-francisco"
 
 
-def scrape_dice_sf(_url, ua):
-    """Dice.fm — San Francisco Bay Area gigs, DJ sets, parties, comedy, film, talks."""
+def scrape_dice_sf(_url, ua, base=None):
+    """Dice.fm — San Francisco Bay Area gigs, DJ sets, parties, comedy, film, talks (base: another
+    city's browse page, e.g. https://dice.fm/browse/chicago)."""
+    DICE_SF_BASE = base or globals()["DICE_SF_BASE"]
     events = []
     seen = set()
     suffixes = list(DICE_NYC_FILTERS)
@@ -545,9 +551,12 @@ def scrape_dothebay_calendar(_url, ua):
     return resolve_lead_events(events, ua=ua, max_fetches=120)
 
 
-def scrape_luma_sf(_url, ua):
-    """Luma curated SF Discover place + coordinate-based Bay Area category feeds."""
-    api_url = "https://api.lu.ma/discover/get-paginated-events?discover_place_api_id=discplace-BDj7GNbGlsF7Cka"
+def scrape_luma_sf(_url, ua, place_id="discplace-BDj7GNbGlsF7Cka", center=SF_CENTER, near=None):
+    """Luma curated SF Discover place + coordinate-based Bay Area category feeds (other cities pass
+    their own Luma place, center and in-area test)."""
+    _near_bay_area = near or globals()["_near_bay_area"]
+    SF_CENTER = center
+    api_url = f"https://api.lu.ma/discover/get-paginated-events?discover_place_api_id={place_id}"
     headers = {"User-Agent": ua or UA_CHROME, "Accept": "application/json"}
     events = []
     seen = set()
@@ -1164,8 +1173,10 @@ def scrape_aeg_axs_sf(url, ua, venue=None, address=None, lat=None, lng=None, cat
     return events
 
 
-def scrape_jsonld_sf(url, ua, venue=None, address=None, lat=None, lng=None, category="music"):
-    """Flexible JSON-LD Event scraper supporting Pacific naive dates and human formats ('Dec 12, 2026'): Cornerstone, Felton."""
+def scrape_jsonld_sf(url, ua, venue=None, address=None, lat=None, lng=None, category="music", tz=None):
+    """Flexible JSON-LD Event scraper supporting Pacific naive dates and human formats ('Dec 12, 2026'): Cornerstone, Felton.
+    tz: zone for times without an offset (Pacific by default)."""
+    PACIFIC = tz or globals()["PACIFIC"]
     resp = _SESSION.get(url, headers={"User-Agent": ua or UA_CHROME}, timeout=15)
     resp.raise_for_status()
     soup = BeautifulSoup(resp.text, "html.parser")
@@ -1626,12 +1637,13 @@ def _ics_location(raw_loc):
     return loc.split(",")[0].strip(), loc
 
 
-def scrape_ics_sf(url, ua, venue="", address=None, lat=None, lng=None, category="music", event_url=None, use_location=False, skip_pattern=None):
+def scrape_ics_sf(url, ua, venue="", address=None, lat=None, lng=None, category="music", event_url=None, use_location=False, skip_pattern=None, tz=None):
     """Direct iCalendar (.ics) calendar feed (Keys Jazz Bistro, BAMPFA, Salesforce Park, SF Rec & Park).
 
     Cancelled/postponed entries are dropped. With use_location, each event's own LOCATION
     names its venue and address (multi-site calendars such as SF Rec & Park); the fixed
     venue is the fallback. skip_pattern: regex of titles to drop (holidays, drop-in carts)."""
+    PACIFIC = tz or globals()["PACIFIC"]
     skip_re = re.compile(skip_pattern, re.I) if skip_pattern else None
     resp = _SESSION.get(url, headers={"User-Agent": ua or UA_CHROME}, timeout=15)
     resp.raise_for_status()
@@ -2502,8 +2514,9 @@ _BIBLIO_SKIP_RE = re.compile(
 )
 
 
-def scrape_bibliocommons_sf(url, ua, lib_id="oaklandlibrary", city_suffix="Oakland, CA", max_pages=3):
+def scrape_bibliocommons_sf(url, ua, lib_id="oaklandlibrary", city_suffix="Oakland, CA", max_pages=3, tz=None):
     """BiblioCommons v2 Events API for Bay Area public libraries (book clubs, author talks, film, crafts, games)."""
+    PACIFIC = tz or globals()["PACIFIC"]
     today = datetime.now(PACIFIC).date()
     end_d = today + timedelta(days=21)
     now_utc = datetime.now(timezone.utc)

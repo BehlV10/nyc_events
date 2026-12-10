@@ -1,0 +1,813 @@
+{
+  "_note": "Chicago Meetup groups read from their own event pages (2+ upcoming in-person Chicagoland events when added). Found from Meetup searches around Chicago, Evanston, Oak Park, Naperville and Schaumburg.",
+  "groups": [
+    {
+      "slug": "northwest-social-and-adventure",
+      "category": "community"
+    },
+    {
+      "slug": "networkingafterworkchicago",
+      "category": "community"
+    },
+    {
+      "slug": "indy-pickleball-and-more",
+      "category": "community"
+    },
+    {
+      "slug": "chicagogames",
+      "category": "community"
+    },
+    {
+      "slug": "chicago-fun-volunteers",
+      "category": "community"
+    },
+    {
+      "slug": "scchicago",
+      "category": "community"
+    },
+    {
+      "slug": "chicagoismyoyster",
+      "category": "community"
+    },
+    {
+      "slug": "mahjong-social-club-at-xgolf-kildeer",
+      "category": "community"
+    },
+    {
+      "slug": "1001-things-to-see-in-chicago-before-you-die",
+      "category": "community"
+    },
+    {
+      "slug": "color-cocktail-factory-chicago-pottery-art",
+      "category": "community"
+    },
+    {
+      "slug": "chicagohos",
+      "category": "community"
+    },
+    {
+      "slug": "fit-squad",
+      "category": "community"
+    },
+    {
+      "slug": "thegatheringlighthouse",
+      "category": "community"
+    },
+    {
+      "slug": "just-write-chicago",
+      "category": "community"
+    },
+    {
+      "slug": "single-lesbians-in-the-city",
+      "category": "community"
+    },
+    {
+      "slug": "20-somethings-in-chicago-looking-to-enjoy-city-events",
+      "category": "community"
+    },
+    {
+      "slug": "frankc",
+      "category": "community"
+    },
+    {
+      "slug": "loungeasiaamericas",
+      "category": "community"
+    },
+    {
+      "slug": "intlcafe-io",
+      "category": "community"
+    },
+    {
+      "slug": "oak-park-west-suburbs-young-professionals",
+      "category": "community"
+    },
+    {
+      "slug": "pickleball-friends",
+      "category": "community"
+    },
+    {
+      "slug": "introvertshangout",
+      "category": "community"
+    },
+    {
+      "slug": "hanging-out-in-downtown-naperville",
+      "category": "community"
+    },
+    {
+      "slug": "playyourcourt-greater-chicago-tennis",
+      "category": "community"
+    },
+    {
+      "slug": "figure-drawing-chicago",
+      "category": "community"
+    },
+    {
+      "slug": "iwanttodothatchicago",
+      "category": "community"
+    },
+    {
+      "slug": "moksha-yoga-meetup-group",
+      "category": "community"
+    },
+    {
+      "slug": "chicago-knitters-unite",
+      "category": "community"
+    },
+    {
+      "slug": "chicago-social-dance",
+      "category": "community"
+    },
+    {
+      "slug": "meditation-chicagoland",
+      "category": "community"
+    },
+    {
+      "slug": "ccccc-chicago",
+      "category": "community"
+    },
+    {
+      "slug": "climbers-of-chicago",
+      "category": "community"
+    },
+    {
+      "slug": "mixers-and-minglers",
+      "category": "community"
+    },
+    {
+      "slug": "chicagoland-trailblazers-hiking-group",
+      "category": "community"
+    },
+    {
+      "slug": "northwest-side-chicago-board-game-friends",
+      "category": "community"
+    },
+    {
+      "slug": "chicago-bucket-list-group-travel",
+      "category": "community"
+    },
+    {
+      "slug": "im-not-dead-yet-50-plus",
+      "category": "community"
+    },
+    {
+      "slug": "chicago-anime-hangouts",
+      "category": "community"
+    },
+    {
+      "slug": "606run",
+      "category": "community"
+    },
+    {
+      "slug": "fiberfriendsstudios",
+      "category": "community"
+    },
+    {
+      "slug": "chicagochess",
+      "category": "community"
+    },
+    {
+      "slug": "willrun4beer",
+      "category": "community"
+    },
+    {
+      "slug": "awake-oneness-tribe-chicago",
+      "category": "community"
+    },
+    {
+      "slug": "chi-dwbc",
+      "category": "community"
+    },
+    {
+      "slug": "blackandredsoccer",
+      "category": "community"
+    },
+    {
+      "slug": "linesnmotion",
+      "category": "community"
+    },
+    {
+      "slug": "malliways-guild-of-magic",
+      "category": "community"
+    },
+    {
+      "slug": "dg-boardgames",
+      "category": "community"
+    },
+    {
+      "slug": "dupage-west-suburban-spanish-language-meetup",
+      "category": "community"
+    },
+    {
+      "slug": "chicago-northwest-side-hiking",
+      "category": "community"
+    },
+    {
+      "slug": "finding-friends-after-divorce",
+      "category": "community"
+    },
+    {
+      "slug": "burbsec",
+      "category": "community"
+    },
+    {
+      "slug": "thewitchesconclave",
+      "category": "community"
+    },
+    {
+      "slug": "justonemoremile",
+      "category": "community"
+    },
+    {
+      "slug": "tgif-this-group-is-fun",
+      "category": "community"
+    },
+    {
+      "slug": "nwchicagosocialgroup50",
+      "category": "community"
+    },
+    {
+      "slug": "northwest-suburban-dance-enthusiast-meetup-group",
+      "category": "community"
+    },
+    {
+      "slug": "salsa-lovers",
+      "category": "community"
+    },
+    {
+      "slug": "naperville-lets-mingle-group-group",
+      "category": "community"
+    },
+    {
+      "slug": "plainfield-board-games-meetup-group",
+      "category": "community"
+    },
+    {
+      "slug": "bicycle-club-of-lake-county",
+      "category": "community"
+    },
+    {
+      "slug": "downers-grove-walking-club",
+      "category": "community"
+    },
+    {
+      "slug": "lets-be-friends-in-chicago-and-suburbs",
+      "category": "community"
+    },
+    {
+      "slug": "chicago-film-lover-exchange",
+      "category": "community"
+    },
+    {
+      "slug": "dance-538",
+      "category": "community"
+    },
+    {
+      "slug": "thesymposium",
+      "category": "community"
+    },
+    {
+      "slug": "cheers2",
+      "category": "community"
+    },
+    {
+      "slug": "west-suburban-millenials",
+      "category": "community"
+    },
+    {
+      "slug": "nbhdsoccer",
+      "category": "community"
+    },
+    {
+      "slug": "chicagoshambhala",
+      "category": "community"
+    },
+    {
+      "slug": "606-climbing",
+      "category": "community"
+    },
+    {
+      "slug": "single-social-events-chicago-the-suburbs",
+      "category": "community"
+    },
+    {
+      "slug": "explore-outdoors-chicago-area-nature-lovers-hiking-group",
+      "category": "community"
+    },
+    {
+      "slug": "hiking-405",
+      "category": "community"
+    },
+    {
+      "slug": "lincoln-park-run-club",
+      "category": "community"
+    },
+    {
+      "slug": "elmhurst-public-library",
+      "category": "community"
+    },
+    {
+      "slug": "suburban-shenanigans",
+      "category": "community"
+    },
+    {
+      "slug": "glenview-library-author-events-book-discussions",
+      "category": "community"
+    },
+    {
+      "slug": "dance-358",
+      "category": "community"
+    },
+    {
+      "slug": "chicago-tabletop-games",
+      "category": "community"
+    },
+    {
+      "slug": "church-volleyball-play",
+      "category": "community"
+    },
+    {
+      "slug": "studio215",
+      "category": "community"
+    },
+    {
+      "slug": "masculinevitality",
+      "category": "community"
+    },
+    {
+      "slug": "chicagoclimbingcollective",
+      "category": "community"
+    },
+    {
+      "slug": "in-good-company-singles-and-friends",
+      "category": "community"
+    },
+    {
+      "slug": "chicago-buddhist-meditation-group",
+      "category": "community"
+    },
+    {
+      "slug": "inquiz-trivia-for-russian-speakers",
+      "category": "community"
+    },
+    {
+      "slug": "chicago-spanish-language",
+      "category": "community"
+    },
+    {
+      "slug": "the-chicago-philosophy-meetup",
+      "category": "community"
+    },
+    {
+      "slug": "chicago-spanish-meetup-group",
+      "category": "community"
+    },
+    {
+      "slug": "art-night-eli-tea-bar",
+      "category": "community"
+    },
+    {
+      "slug": "logan-square-heartfulness-meditation-meetup",
+      "category": "community"
+    },
+    {
+      "slug": "the-afterswipe-dating-support-group-for-swipes-gone-wrong",
+      "category": "community"
+    },
+    {
+      "slug": "bonusroundcafe",
+      "category": "community"
+    },
+    {
+      "slug": "northshorechess",
+      "category": "community"
+    },
+    {
+      "slug": "chicago-french-language",
+      "category": "community"
+    },
+    {
+      "slug": "the-board-walks-chicago",
+      "category": "community"
+    },
+    {
+      "slug": "mercy-soccer-club",
+      "category": "community"
+    },
+    {
+      "slug": "lgbtqintroverts",
+      "category": "community"
+    },
+    {
+      "slug": "naperville-healthy-activities-meetup-group",
+      "category": "community"
+    },
+    {
+      "slug": "games-st-charles-public-library",
+      "category": "community"
+    },
+    {
+      "slug": "kane-county-cards",
+      "category": "community"
+    },
+    {
+      "slug": "enjoy-life-chicago",
+      "category": "community"
+    },
+    {
+      "slug": "circle-of-friends-womens-social-group",
+      "category": "community"
+    },
+    {
+      "slug": "northwest-suburban-meditation-meetup",
+      "category": "community"
+    },
+    {
+      "slug": "chicago-seniors-social-meetup",
+      "category": "community"
+    },
+    {
+      "slug": "scenefree",
+      "category": "community"
+    },
+    {
+      "slug": "grabagame-chicago-basketball",
+      "category": "community"
+    },
+    {
+      "slug": "chicago-social-introverts",
+      "category": "community"
+    },
+    {
+      "slug": "chicago-lgbtq-book-club-meetup",
+      "category": "community"
+    },
+    {
+      "slug": "korean-english-conversation-table",
+      "category": "community"
+    },
+    {
+      "slug": "312blackprofessionals",
+      "category": "community"
+    },
+    {
+      "slug": "20s-and-30s-at-elmhurst-public-library",
+      "category": "community"
+    },
+    {
+      "slug": "chicago-hobbies-meetup-group",
+      "category": "community"
+    },
+    {
+      "slug": "saint-charles-public-library-book-clubs",
+      "category": "community"
+    },
+    {
+      "slug": "chicago-backpackers",
+      "category": "community"
+    },
+    {
+      "slug": "chicagodrumcircle",
+      "category": "community"
+    },
+    {
+      "slug": "50-plus-social-club",
+      "category": "community"
+    },
+    {
+      "slug": "the-good-kings-elmhurst-chess-meetups",
+      "category": "community"
+    },
+    {
+      "slug": "north-suburban-social-board-games-meetup",
+      "category": "community"
+    },
+    {
+      "slug": "chicago-science-field-trips-club",
+      "category": "community"
+    },
+    {
+      "slug": "volleyball-88",
+      "category": "community"
+    },
+    {
+      "slug": "latinx-latino-hispanic-singles-of-chicago",
+      "category": "community"
+    },
+    {
+      "slug": "crown-point-secrets-of-family-happiness-meetup-group",
+      "category": "community"
+    },
+    {
+      "slug": "chicago-speed-dating-singles",
+      "category": "community"
+    },
+    {
+      "slug": "analog-studio-hours-semimonthly-crafts-arts-meetup",
+      "category": "community"
+    },
+    {
+      "slug": "happy-trails-hiking-group",
+      "category": "community"
+    },
+    {
+      "slug": "20s-30s-events-at-geneva-public-library",
+      "category": "community"
+    },
+    {
+      "slug": "windy-city-naked-yoga",
+      "category": "community"
+    },
+    {
+      "slug": "chinese-mahjong-chicago-nw-suburbs-group",
+      "category": "community"
+    },
+    {
+      "slug": "wine-237",
+      "category": "community"
+    },
+    {
+      "slug": "lake-county-twentysomething-social-club",
+      "category": "community"
+    },
+    {
+      "slug": "libertyville-recommended-boardgames-meetup-group",
+      "category": "community"
+    },
+    {
+      "slug": "evanstonwriters",
+      "category": "community"
+    },
+    {
+      "slug": "le-groupe-francophone-de-rogers-park-edgewater-chicago",
+      "category": "community"
+    },
+    {
+      "slug": "chicago-dining-out",
+      "category": "community"
+    },
+    {
+      "slug": "des-plaines-public-library-events-for-adults",
+      "category": "community"
+    },
+    {
+      "slug": "lake-villa-day-hiking-meetup-2-0",
+      "category": "community"
+    },
+    {
+      "slug": "friendship-fun-and-laughs-ladies-only-40",
+      "category": "community"
+    },
+    {
+      "slug": "west-suburban-go-weiqi-baduk-game-meetup",
+      "category": "community"
+    },
+    {
+      "slug": "chicago-creative-collaborators",
+      "category": "community"
+    },
+    {
+      "slug": "chicago-south-side-socializers",
+      "category": "community"
+    },
+    {
+      "slug": "community-of-over-50s-60s-70s-women",
+      "category": "community"
+    },
+    {
+      "slug": "chicago-polyamory",
+      "category": "community"
+    },
+    {
+      "slug": "chicagohorror",
+      "category": "community"
+    },
+    {
+      "slug": "chicago-debate",
+      "category": "community"
+    },
+    {
+      "slug": "litter-caterpillars",
+      "category": "community"
+    },
+    {
+      "slug": "afnorthshore",
+      "category": "community"
+    },
+    {
+      "slug": "chicago-fun-club-social-nudist-group",
+      "category": "community"
+    },
+    {
+      "slug": "coffee-tea-and-talk",
+      "category": "community"
+    },
+    {
+      "slug": "homer-glen-junior-womans-club",
+      "category": "community"
+    },
+    {
+      "slug": "beer-on-the-wall-boardgame-meetup",
+      "category": "community"
+    },
+    {
+      "slug": "nwsuburbanfunclubforsinglesover50",
+      "category": "community"
+    },
+    {
+      "slug": "chicago-scifi-fantasy-book-club",
+      "category": "community"
+    },
+    {
+      "slug": "riverside-running-club",
+      "category": "community"
+    },
+    {
+      "slug": "the-chicago-comedy-and-social",
+      "category": "community"
+    },
+    {
+      "slug": "chibots-the-chicago-area-robotics-group",
+      "category": "community"
+    },
+    {
+      "slug": "chitownbio",
+      "category": "community"
+    },
+    {
+      "slug": "chicago-silent-book-club-lakeview",
+      "category": "community"
+    },
+    {
+      "slug": "chicagolgbtqdiversitybookclub",
+      "category": "community"
+    },
+    {
+      "slug": "cayr-cnsc",
+      "category": "community"
+    },
+    {
+      "slug": "poetry-meetup-in-chicago",
+      "category": "community"
+    },
+    {
+      "slug": "evanston-beer-and-board-games-meetup",
+      "category": "community"
+    },
+    {
+      "slug": "chicago-startup-pitch-networking-group",
+      "category": "community"
+    },
+    {
+      "slug": "walking-across-chicago",
+      "category": "community"
+    },
+    {
+      "slug": "west-suburban-womens-cycling",
+      "category": "community"
+    },
+    {
+      "slug": "chicagoland-boardgame-designers-and-playtesters",
+      "category": "community"
+    },
+    {
+      "slug": "young-ish-women-of-chicago-book-and-wine-club",
+      "category": "community"
+    },
+    {
+      "slug": "windycityskaters",
+      "category": "community"
+    },
+    {
+      "slug": "1001books",
+      "category": "community"
+    },
+    {
+      "slug": "wine-dine-words-book-club-group",
+      "category": "community"
+    },
+    {
+      "slug": "bitcoin-open-blockchain-community-chicago",
+      "category": "community"
+    },
+    {
+      "slug": "hiyak-meetup",
+      "category": "community"
+    },
+    {
+      "slug": "nerp-not-exclusively-raspberry-pi",
+      "category": "community"
+    },
+    {
+      "slug": "chinese-english-language-corner",
+      "category": "community"
+    },
+    {
+      "slug": "fluent-in-the-city-meetup-group",
+      "category": "community"
+    },
+    {
+      "slug": "wcwdiplomacy",
+      "category": "community"
+    },
+    {
+      "slug": "accio-beer-writers-critique-group",
+      "category": "community"
+    },
+    {
+      "slug": "mindful-dating-events-and-coaching",
+      "category": "community"
+    },
+    {
+      "slug": "guysexchangingmassages",
+      "category": "community"
+    },
+    {
+      "slug": "meetup-group-fvvqqdoz",
+      "category": "community"
+    },
+    {
+      "slug": "korean-138",
+      "category": "community"
+    },
+    {
+      "slug": "funpeopleillinois",
+      "category": "community"
+    },
+    {
+      "slug": "west-loop-writers-meetup-group",
+      "category": "community"
+    },
+    {
+      "slug": "edgywriters",
+      "category": "community"
+    },
+    {
+      "slug": "the-symposium-northwest-indiana",
+      "category": "community"
+    },
+    {
+      "slug": "highland-park-wine-group",
+      "category": "community"
+    },
+    {
+      "slug": "windy-city-wineaux",
+      "category": "community"
+    },
+    {
+      "slug": "chicagolandlivemusic-dancemeetupgroup",
+      "category": "community"
+    },
+    {
+      "slug": "westloopukes",
+      "category": "community"
+    },
+    {
+      "slug": "ambichicago",
+      "category": "community"
+    },
+    {
+      "slug": "fight2feed-volunteer-opportunities",
+      "category": "community"
+    },
+    {
+      "slug": "windycitydads",
+      "category": "community"
+    },
+    {
+      "slug": "work-from-homers",
+      "category": "community"
+    },
+    {
+      "slug": "aurora-naperville-cashflow-101-game-night",
+      "category": "community"
+    },
+    {
+      "slug": "queer-friends-chicago-suburbs",
+      "category": "community"
+    },
+    {
+      "slug": "pinpoint-pacers-montgomery-walk-run-club",
+      "category": "community"
+    },
+    {
+      "slug": "workshop88",
+      "category": "community"
+    },
+    {
+      "slug": "schaumburg-young-professionals-meetup-group",
+      "category": "community"
+    },
+    {
+      "slug": "20s-30s-female-friends-fiction-and-food",
+      "category": "community"
+    },
+    {
+      "slug": "west-suburban-theatre-meetup",
+      "category": "community"
+    },
+    {
+      "slug": "animechicago",
+      "category": "community"
+    }
+  ]
+}
