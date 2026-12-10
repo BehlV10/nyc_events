@@ -484,7 +484,7 @@ def scrape_dice_sf(_url, ua):
     """Dice.fm — San Francisco Bay Area gigs, DJ sets, parties, comedy, film, talks."""
     events = []
     seen = set()
-    suffixes = list(DICE_NYC_FILTERS)
+    suffixes = list(DICE_NYC_FILTERS) + nyc_scrapers._dice_genre_suffixes(ua, DICE_SF_BASE)
 
     def _fetch(suffix):
         try:

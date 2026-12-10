@@ -4284,13 +4284,15 @@ def _dice_events_from_page(page_url, ua):
 DICE_MAX_GENRE_PAGES = 70
 
 
-def _dice_genre_suffixes(ua):
+def _dice_genre_suffixes(ua, base=None):
     """Genre sub-pages (/music/gig/jazz, /music/dj/techno, ...) listed by each primary page's
-    secondaryFilters; each browse page only carries ~24 events, so genres widen coverage."""
+    secondaryFilters; each browse page only carries ~24 events, so genres widen coverage.
+    base: another city's browse URL (default NYC)."""
+    base = base or DICE_NYC_BASE
     out = []
     for primary in ("/music/gig", "/music/dj", "/music/party", "/culture/comedy", "/culture/social"):
         try:
-            props = _dice_page_props(DICE_NYC_BASE + primary, ua)
+            props = _dice_page_props(base + primary, ua)
         except Exception:
             continue
         for f in props.get("secondaryFilters") or []:
