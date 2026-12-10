@@ -7,6 +7,14 @@ SRC = open(os.path.join(os.path.dirname(__file__), "..", "template.py"), encodin
 
 
 class StickyHourChipTest(unittest.TestCase):
+    def test_happening_now_group(self):
+        # Events already under way lead the list under one "Happening now" mark and, on phones,
+        # say when they started (port of boston_events#268).
+        self.assertIn("const live = isToday && !isPast && m.epoch > 0 && m.epoch <= nowEpoch;", SRC)
+        self.assertIn("setHourChip(li, m, 'Happening now', 'now')", SRC)
+        self.assertIn('content: "started ";', SRC)
+        self.assertIn(".event.tchip.live.when-time-only:not(.past-time) .when", SRC)  # beats the hide rule
+
     def test_chip_is_a_sticky_row_on_phones_only(self):
         self.assertIn(".hour-chip {{ display: none; }}", SRC)  # desktop has its time column
         mobile = SRC[SRC.index("@media (max-width: 860px)"):]
@@ -30,8 +38,8 @@ class StickyHourChipTest(unittest.TestCase):
         # One mark per start time ("8 PM", then a lighter "8:30 PM"), so no card repeats its time
         # on phones and none is left without one.
         self.assertNotIn("on-hour-only", SRC)
-        self.assertIn("const sKey = m.timeMins >= 0 ? m.timeMins : -1;", SRC)
-        self.assertIn("setHourChip(li, m, startLabel(sKey), sKey >= 0 && sKey % 60 !== 0)", SRC)
+        self.assertIn("const sKey = live ? -2 : (m.timeMins >= 0 ? m.timeMins : -1);", SRC)
+        self.assertIn("setHourChip(li, m, startLabel(sKey), sKey >= 0 && sKey % 60 !== 0 ? 'minor' : '')", SRC)
         mobile = SRC[SRC.index("@media (max-width: 860px)"):]
         self.assertIn(".event.tchip .wt {{", mobile)
         self.assertNotIn(".event.tchip .wt", SRC[:SRC.index("@media (max-width: 860px)")])  # desktop keeps times
@@ -42,7 +50,7 @@ class StickyHourChipTest(unittest.TestCase):
         self.assertIn("clone.classList.remove('hidden', 'tchip')", SRC)  # distance list shows times
 
     def test_filter_manages_chip_rows(self):
-        self.assertIn("const setHourChip = (li, m, label, minor) =>", SRC)
+        self.assertIn("const setHourChip = (li, m, label, kind) =>", SRC)
         self.assertIn("m.chip.className = 'hour-chip'", SRC)
         self.assertIn("li._meta.hourHead) setHourChip(li, li._meta, '')", SRC)  # pruned days drop chips
 
