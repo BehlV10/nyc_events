@@ -1008,9 +1008,20 @@ def scrape_secret_sf(url, ua):
     return events
 
 
-def scrape_allevents_sf(url, ua):
-    """AllEvents.in SF Bay Area categories (San Francisco, Oakland, San Jose)."""
-    return scrape_allevents_categories(url, ua, pages=2, category_pages=ALLEVENTS_CATEGORY_PAGES[:8])
+# AllEvents' Bay Area topic pages. Not a feed of the page (AllEvents links are blocked here and its
+# dates are often wrong): scripts/discover_venues.py --allevents reads it to find venues whose own
+# calendars we don't scrape yet.
+ALLEVENTS_SF_CITIES = ("san%20francisco", "oakland", "san%20jose", "berkeley")
+ALLEVENTS_SF_TOPICS = (("all", "community"), ("music", "music"), ("comedy", "comedy"), ("parties", "clubbing"),
+                       ("art", "art"), ("theatre", "theater"), ("food-drinks", "food"), ("workshops", "community"),
+                       ("books", "books"), ("film", "film"), ("gaming", "gaming"), ("community", "community"),
+                       ("kids", "family"), ("dance", "dance"), ("festivals", "community"), ("free", "community"))
+ALLEVENTS_SF_PAGES = tuple((f"{c}/{t}", cat) for c in ALLEVENTS_SF_CITIES for t, cat in ALLEVENTS_SF_TOPICS)
+
+
+def scrape_allevents_sf(url, ua, pages=2):
+    """AllEvents.in Bay Area topic pages (San Francisco, Oakland, San Jose, Berkeley), for venue discovery."""
+    return scrape_allevents_categories(url, ua, pages=pages, category_pages=ALLEVENTS_SF_PAGES)
 
 
 # ---------------------------------------------------------------------------
