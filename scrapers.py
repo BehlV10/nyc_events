@@ -7177,6 +7177,9 @@ LUMA_CALENDAR_SEEDS = {
     "cal-XcMpy1tLcMbeoah": "letters for later (The Rabbit Books and Bar)",
 }
 LUMA_CALENDARS_CACHE_PATH = os.path.join(CACHE_DIR, "luma_calendars.json")
+# Every calendar we know (seeds + discovered, ~370 in Dec 2026). Reading only the first 80 left
+# ~450 NYC events a run unread; Luma answered 290 calendar requests at 4-6 threads without refusing.
+LUMA_MAX_CALENDARS = 400
 LUMA_LOCAL_CATEGORIES = {
     "cat-family": "Family", "cat-books": "Books", "cat-games": "Games", "cat-fooddrink": "Food & Drink",
     "cat-running": "Running", "cat-AzVAf6VmE9JEre4": "Arts & Culture", "cat-climate": "Climate",
@@ -7292,8 +7295,8 @@ def scrape_luma_calendars(url, ua):
             return []
 
     events, seen = [], set()
-    with ThreadPoolExecutor(max_workers=8) as ex:
-        for entries in ex.map(fetch, list(cals)[:80]):
+    with ThreadPoolExecutor(max_workers=6) as ex:
+        for entries in ex.map(fetch, list(cals)[:LUMA_MAX_CALENDARS]):
             cal_events = []
             for entry in entries:
                 ev = _luma_entry_to_event(entry, now)
