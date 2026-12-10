@@ -1068,6 +1068,67 @@
       "default_category": "nightlife",
       "added": "2026-12-09",
       "check": "6 upcoming"
+    },
+    {
+      "name": "Arcana (own calendar)",
+      "venue": "Arcana",
+      "venue_name": "Arcana",
+      "url": "https://events.arcanasf.com/calendar.ics",
+      "scraper": "ical",
+      "kwargs": {},
+      "address": "2512 Mission St, San Francisco, CA 94110",
+      "default_category": "nightlife",
+      "from_website": "https://arcanasf.com/",
+      "website_from": "guessed from the name, checked against its home page",
+      "added": "2026-12-10"
+    },
+    {
+      "name": "Tamarack (own calendar)",
+      "venue": "Tamarack",
+      "venue_name": "Tamarack",
+      "url": "https://calendar.google.com/calendar/ical/01b5fe92358ed0aed1cbb5c52428696a32a32fa1da31b10f6b65ca5777845b00%40group.calendar.google.com/public/basic.ics",
+      "scraper": "ical",
+      "kwargs": {},
+      "address": "1501 Harrison St, Oakland, CA 94612",
+      "drop_re": "(?i)^\\s*(reserved|kitchen in use|library open hours|event name|#ref!)",
+      "links": {
+        "": "http://tamarackoakland.com/web-calendar"
+      },
+      "default_category": "community",
+      "from_website": "http://tamarackoakland.com/",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-10",
+      "title_strip_re": "(?i)\\s*\\(recurring\\)"
+    },
+    {
+      "name": "Henry J. Kaiser Center for the Arts (own calendar)",
+      "venue": "Henry J. Kaiser Center for the Arts",
+      "url": "https://www.thehenryj.org/upcoming-events",
+      "scraper": "elfsight",
+      "kwargs": {
+        "widget_id": "04d66c74-9140-4b96-a786-85315a72d846",
+        "venue": "Henry J. Kaiser Center for the Arts",
+        "address": "1111 Lakeside Dr, Oakland, CA 94612"
+      },
+      "default_category": "music",
+      "from_website": "https://thehenryj.org/",
+      "website_from": "linked from its listings",
+      "added": "2026-12-10"
+    },
+    {
+      "name": "The Back Room (Berkeley) (own calendar)",
+      "venue": "The Back Room",
+      "url": "https://collections.humanitix.com/the-back-room-calendar",
+      "scraper": "jsonld",
+      "kwargs": {
+        "venue": "The Back Room",
+        "address": "1984 Bonita Ave, Berkeley, CA 94704"
+      },
+      "drop_re": "(?i)\\b(cancell?ed|postponed)\\b",
+      "default_category": "music",
+      "from_website": "https://backroommusic.com/",
+      "website_from": "linked from its listings",
+      "added": "2026-12-10"
     }
   ],
   "pending": [],

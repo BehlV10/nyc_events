@@ -8887,11 +8887,13 @@ def _elfsight_dates(ev, first, last):
 
 
 def scrape_elfsight_calendar(url, ua, widget_id=None, venue=None, address=None, lat=None, lng=None,
-                             location_names=None, days=35):
+                             location_names=None, days=35, tz=None):
     """An Elfsight Event Calendar widget, read from the same public settings call the widget makes
     in the browser (core.service.elfsight.com/p/boot). Repeating entries are expanded over the next
     `days`; dates the club skipped are left out. `location_names` maps the widget's location names
-    to ours (one widget covering two rooms); otherwise every entry is at `venue`."""
+    to ours (one widget covering two rooms); otherwise every entry is at `venue`. tz: the club's
+    zone, for entries that name none (Eastern by default)."""
+    home_tz = tz or EASTERN
     resp = _SESSION.get("https://core.service.elfsight.com/p/boot/", params={"page": url.split("#")[0], "w": widget_id},
                         headers={"User-Agent": ua or UA_CHROME, "Referer": url.split("#")[0]}, timeout=20)
     resp.raise_for_status()
@@ -8900,16 +8902,16 @@ def scrape_elfsight_calendar(url, ua, widget_id=None, venue=None, address=None, 
     if not settings.get("events") and widget.get("status") != 1:
         raise RuntimeError(f"Elfsight widget {widget_id} not served")
     places = {loc.get("id"): loc for loc in settings.get("locations") or [] if isinstance(loc, dict)}
-    today = datetime.now(EASTERN).date()
+    today = datetime.now(home_tz).date()
     now = datetime.now(timezone.utc)
     events, seen = [], set()
     for ev in settings.get("events") or []:
         name = html.unescape(" ".join(str(ev.get("name") or "").split()))
         if not name or ev.get("isAllDay") or re.search(r"\bclosed\b", name, re.I):
             continue  # "CLOSED FOR PRIVATE EVENT"
-        tz = EASTERN
+        tz = home_tz
         try:
-            tz = ZoneInfo(ev.get("timeZone") or "America/New_York")
+            tz = ZoneInfo(ev["timeZone"]) if ev.get("timeZone") else home_tz
         except Exception:
             pass
         hh, mm = (int(x) for x in ((ev.get("start") or {}).get("time") or "20:00").split(":")[:2])
