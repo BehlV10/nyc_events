@@ -46,6 +46,7 @@ class CityConfig:
     include_highlights: bool = False
     highlights_file: str = "highlights.json"   # editor's picks for this city
     banner_image: str = "banner.jpg"
+    share_image: str = ""   # 1200x630 link-preview (og:image) for the city's main page
 
     @property
     def tz(self):
@@ -433,6 +434,7 @@ SF_CONFIG = CityConfig(
     include_highlights=True,
     highlights_file="sf_highlights.json",
     banner_image="banner-sf.jpg",
+    share_image="sf-share.jpg",
 )
 
 
