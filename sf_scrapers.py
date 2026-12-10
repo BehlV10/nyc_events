@@ -59,7 +59,9 @@ from scrapers import (
 
 PACIFIC = ZoneInfo("America/Los_Angeles")
 SF_CENTER = (37.7749, -122.4194)
-SF_CACHE_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".cache", "venues_sf")
+# Last good result per source, the fallback when a source errors. Under .cache/venues (the folder CI
+# keeps between runs), so one refused request no longer empties a venue for half a day.
+SF_CACHE_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".cache", "venues", "sf")
 os.makedirs(SF_CACHE_DIR, exist_ok=True)
 SF_FEVER_PLANS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".cache", "fever_plans_sf.json")
 
