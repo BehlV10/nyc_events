@@ -7,6 +7,7 @@ organizer once through its feed (2+ upcoming in-window NYC events) and append th
 
 usage:
   python3 scripts/harvest_eventbrite_organizers.py events.json [--dry-run] [--limit N]
+  python3 scripts/harvest_eventbrite_organizers.py sf_events.json --city sf   # -> sf_eventbrite_organizers.json
 """
 import argparse
 import collections
@@ -25,9 +26,10 @@ import scrapers  # noqa: E402
 import discover_eventbrite as disc  # noqa: E402
 
 
-def snapshot_event_ids(path):
+def snapshot_event_ids(path, tracked=None):
     """{event_id: [categories]} for Eventbrite event URLs listed by sources other than tracked organizer feeds."""
-    tracked = {name for _k, _i, name, _c in scrapers._load_eventbrite_organizers()}
+    if tracked is None:
+        tracked = {name for _k, _i, name, _c in scrapers._load_eventbrite_organizers()}
     out = collections.defaultdict(list)
     with open(path, encoding="utf-8") as f:
         data = json.load(f)
@@ -57,20 +59,26 @@ def main():
     ap.add_argument("events_json")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--limit", type=int, default=0, help="look up at most this many events")
+    ap.add_argument("--city", choices=("nyc", "sf"), default="nyc")
     args = ap.parse_args()
+    disc.configure_city(args.city)
     with disc._site_lock("eventbrite"):  # never alongside discover_eventbrite.py or Boston's copy
         harvest(args)
 
 
 def harvest(args):
-    path = scrapers.EVENTBRITE_ORGANIZERS_FILE
+    path = disc.organizers_file()
     with open(path, encoding="utf-8") as f:
         data = json.load(f)
     have = disc.known_ids(data)
-    ids = snapshot_event_ids(args.events_json)
+    tracked = None
+    if getattr(args, "city", "nyc") == "sf":
+        import sf_scrapers
+        tracked = {v["name"] for v in sf_scrapers.SF_VENUES if v["name"].startswith("Eventbrite: ")}
+    ids = snapshot_event_ids(args.events_json, tracked)
     print(f"{len(ids)} Eventbrite events in snapshot", flush=True)
 
-    seen_path = os.path.join(ROOT, ".cache", "eventbrite_harvest_seen.json")  # events already looked up, so reruns resume
+    seen_path = os.path.join(ROOT, ".cache", "eventbrite_harvest_seen%s.json" % ("_sf" if getattr(args, "city", "nyc") == "sf" else ""))  # events already looked up, so reruns resume
     try:
         seen = set(json.load(open(seen_path)))
     except (OSError, ValueError):

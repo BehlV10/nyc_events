@@ -10150,7 +10150,7 @@ def scrape_juilliard(url, ua, pages=3):
     return events
 
 
-def scrape_venuepilot(url, ua, account_id=None):
+def scrape_venuepilot(url, ua, account_id=None, tz=None):
     """VenuePilot's public widget GraphQL feed (the calendar widget clubs embed on their sites).
 
     `url` is the club's own site; the account id comes from its `venuepilotSettings.accountIds`."""
@@ -10160,7 +10160,8 @@ def scrape_venuepilot(url, ua, account_id=None):
         if not m:
             return []
         account_id = int(m.group(1))
-    today = datetime.now(EASTERN).date().isoformat()
+    tz = tz or EASTERN
+    today = datetime.now(tz).date().isoformat()
     query = (
         "query($ids:[Int!],$start:String){ paginatedEvents(arguments:{accountIds:$ids, startDate:$start, limit:500})"
         " { collection { id name date startTime status ticketsUrl description"
@@ -10181,7 +10182,7 @@ def scrape_venuepilot(url, ua, account_id=None):
             continue
         if str(r.get("status") or "").lower() in ("cancelled", "canceled", "postponed"):
             continue
-        dt = _local_iso_to_utc(f"{r['date']}T{r.get('startTime') or '20:00:00'}")
+        dt = _local_iso_to_utc(f"{r['date']}T{r.get('startTime') or '20:00:00'}", tz)
         if dt is None or dt < now:
             continue
         venue = r.get("venue") or {}
