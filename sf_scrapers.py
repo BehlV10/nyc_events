@@ -573,6 +573,7 @@ SF_LUMA_CALENDAR_SEEDS = {
     "cal-bqAGiRcc3VT4oYW": "SudoRoom",
     "cal-X2lD0GmFtSn9cSU": "Shor Community",
     "cal-XcIP6a0xjvfCbe2": "Vibe House",
+    "cal-9xlm8rlcNcsBdxW": "The Love Potion Library",  # Castro bookstore/wine bar; its site embeds this calendar
 }
 SF_LUMA_CALENDARS_CACHE_PATH = os.path.join(nyc_scrapers.CACHE_DIR, "luma_calendars_sf.json")  # kept between CI runs
 SF_LUMA_MAX_CALENDARS = 120
@@ -1283,11 +1284,17 @@ def scrape_jsonld_sf(url, ua, venue=None, address=None, lat=None, lng=None, cate
         except Exception:
             continue
         items = raw if isinstance(raw, list) else raw.get("@graph", [raw])
+        # An ItemList of events (a Humanitix collection page) holds each event under itemListElement[].item
+        items = [el.get("item") if isinstance(el, dict) and isinstance(el.get("item"), dict) else el
+                 for it in items
+                 for el in ((it.get("itemListElement") or []) if isinstance(it, dict) and it.get("@type") == "ItemList" else [it])]
         for it in items:
             if not isinstance(it, dict):
                 continue
             t = str(it.get("@type") or "")
             if "Event" not in t:
+                continue
+            if re.search(r"(?:Cancell?ed|Postponed)$", str(it.get("eventStatus") or "")):
                 continue
             name = html.unescape((it.get("name") or "").strip())
             sd = (it.get("startDate") or "").strip()
@@ -2978,6 +2985,155 @@ def scrape_orange_walrus(url, ua):
     return out
 
 
+def scrape_tnew_sf(url, ua, venue=None, address=None, lat=None, lng=None, category="music", days=HORIZON_DAYS + 5):
+    """Tessitura TNEW box office (secure.<venue>/events): the calendar page fills itself from a public
+    POST to /api/products/productionseasons, one production per show with its performances. Used by
+    Freight & Salvage. Each performance links to its own TNEW purchase page."""
+    base = url.split("/events")[0].rstrip("/")
+    today = datetime.now(PACIFIC).date()
+    body = {"productionSeasonIdFilter": [], "keywordIds": None, "keywords": [],
+            "startDate": f"{today.isoformat()}T00:00", "endDate": f"{(today + timedelta(days=days)).isoformat()}T23:59"}
+    resp = _SESSION.post(f"{base}/api/products/productionseasons", json=body, timeout=20,
+                         headers={"User-Agent": ua or UA_CHROME, "Accept": "application/json", "Referer": url})
+    resp.raise_for_status()
+    now = datetime.now(timezone.utc)
+    events, seen = [], set()
+    for prod in resp.json().get("productions") or []:
+        for perf in prod.get("performances") or []:
+            if perf.get("isPerformanceVisible") is False:
+                continue
+            raw_title = perf.get("performanceTitle") or prod.get("productionTitle") or ""
+            # "The Fretliners<br><font ...>When The Kettle Sings Tour</font>": the act, then the tour name
+            title = " ".join(html.unescape(re.sub(r"<[^>]+>", " ", re.split(r"<br\s*/?>", raw_title, 1)[0])).split())
+            stamp = perf.get("iso8601DateString") or perf.get("performanceDate") or ""
+            try:
+                dt = datetime.fromisoformat(re.sub(r"(\.\d{6})\d+", r"\1", stamp).replace("Z", "+00:00"))
+            except ValueError:
+                continue
+            if not title or dt.tzinfo is None or dt < now or _CANCELLED_TITLE_RE.search(title):
+                continue
+            key = (title.lower(), dt.isoformat())
+            if key in seen:
+                continue
+            seen.add(key)
+            link = perf.get("actionUrl") or prod.get("productionSeasonActionUrl") or url
+            entry = {
+                "name": title[:120],
+                "date": dt.astimezone(timezone.utc).isoformat(),
+                "url": link if str(link).startswith("http") else urljoin(base + "/", str(link)),
+                "venue": venue or "",
+                "address": address,
+                "lat": lat,
+                "lng": lng,
+                "price": None,
+                "category": guess_category(title, category, venue=venue or ""),
+            }
+            if prod.get("listingImageUrl"):
+                entry["image"] = prod["listingImageUrl"]
+            if perf.get("isOnSale") is False and re.search(r"sold\s*out", perf.get("performanceStatusMessage") or "", re.I):
+                entry["sold_out"] = True
+            events.append(entry)
+    return events
+
+
+_SF_PERFORMANCES_BASE = "https://sfperformances.org"
+_SF_PERFORMANCES_VENUES = {
+    # venue name on a show page -> (our name, address, lat, lng)
+    "herbst theatre": ("Herbst Theatre", "401 Van Ness Ave, San Francisco, CA 94102", 37.7795, -122.4210),
+    "presidio theatre": ("Presidio Theatre", "99 Moraga Ave, San Francisco, CA 94129", 37.7998, -122.4596),
+}
+_SF_PERF_DATE_RE = re.compile(r"([A-Z][a-z]{2})\s+(\d{1,2})\s*(?:\|\s*)?(\d{1,2})(?::(\d{2}))?\s*([ap])\.?m", re.I)
+
+
+def parse_sf_performances_calendar(html_text, today=None):
+    """SF Performances' upcoming calendar: month headings (<h2>December 2026</h2>) followed by one
+    listing per performance (data-link="2627/angel-blue", performers in <h3>, "Fri Dec 11 | 7:30pm").
+    Returns (title, naive local datetime, show page path) in page order."""
+    soup = BeautifulSoup(html_text, "html.parser")
+    out = []
+    for month in soup.select("div.calendar-content-month"):
+        head = month.find("h2")
+        m = re.match(r"\s*([A-Za-z]+)\s+(\d{4})", head.get_text(" ") if head else "")
+        year = int(m.group(2)) if m else None
+        for card in month.select("div.listing-container-new[data-link]"):
+            names = []
+            for blk in card.select("h3 .performance-listing-block"):
+                inst = blk.find(class_="performance-listing-instrument")
+                if inst:
+                    inst.extract()
+                txt = " ".join(blk.get_text(" ").split())
+                if txt:
+                    names.append(txt)
+            title = " & ".join(names) if len(names) <= 2 else ", ".join(names[:-1]) + " & " + names[-1]
+            sub = card.select_one(".listing-container-performance-subhead")
+            when = card.select_one(".listing-container-performance-date")
+            dm = _SF_PERF_DATE_RE.search(html.unescape(when.get_text(" ")) if when else "")
+            if not (title and dm and year):
+                continue
+            try:
+                month_no = datetime.strptime(dm.group(1)[:3].title(), "%b").month
+            except ValueError:
+                continue
+            hour = int(dm.group(3)) % 12 + (12 if dm.group(5).lower() == "p" else 0)
+            local = datetime(year, month_no, int(dm.group(2)), hour, int(dm.group(4) or 0))
+            sub_txt = " ".join(sub.get_text(" ").split()) if sub else ""
+            if sub_txt and sub_txt.lower() not in title.lower():
+                title = f"{sub_txt}: {title}"
+            out.append((title, local, card["data-link"].strip("/")))
+    return out
+
+
+def _sf_performances_show_place(path, ua):
+    """Venue, address and price printed on a show page (its JSON-LD location, then the venue line)."""
+    try:
+        text = fetch_text(f"{_SF_PERFORMANCES_BASE}/performances/{path}.html", headers={"User-Agent": ua})[1]
+    except Exception:
+        return None, None
+    place = None
+    m = re.search(r'"location"\s*:\s*\{[^{}]*"name"\s*:\s*"([^"]+)"', text or "")
+    if m:
+        place = _SF_PERFORMANCES_VENUES.get(m.group(1).strip().lower())
+    if not place:
+        m = re.search(r'perfinfo-venue[^>]*>\s*([^<]+)<', text or "")
+        if m:
+            place = _SF_PERFORMANCES_VENUES.get(" ".join(m.group(1).split()).lower())
+    pm = re.search(r'perfinfo-price[^>]*>\s*([^<]+)<', text or "")
+    price = None
+    if pm:
+        nums = [int(x) for x in re.findall(r"\$(\d+)", pm.group(1))]
+        price = f"${min(nums)}+" if len(set(nums)) > 1 else (f"${nums[0]}" if nums else None)
+    return place, price
+
+
+def scrape_sf_performances(url, ua, today=None):
+    """San Francisco Performances (chamber music, recitals, dance; mostly at Herbst Theatre): its
+    performance calendar, with each show page read for the hall and price (a handful per run)."""
+    _status, text = fetch_text(url, headers={"User-Agent": ua or UA_CHROME})
+    today = today or datetime.now(PACIFIC).date()
+    horizon = today + timedelta(days=HORIZON_DAYS)
+    shows = [(t, d, p) for t, d, p in parse_sf_performances_calendar(text or "") if today <= d.date() <= horizon]
+    places = {}
+    for path in {p for _t, _d, p in shows}:
+        places[path] = _sf_performances_show_place(path, ua or UA_CHROME)
+    events = []
+    for title, local, path in shows:
+        place, price = places.get(path) or (None, None)
+        name, address, lat, lng = place or _SF_PERFORMANCES_VENUES["herbst theatre"]
+        dt = local.replace(tzinfo=PACIFIC)
+        events.append({
+            "name": title[:120],
+            "date": dt.astimezone(timezone.utc).isoformat(),
+            "url": f"{_SF_PERFORMANCES_BASE}/performances/{path}.html",
+            "venue": name,
+            "address": address,
+            "lat": lat,
+            "lng": lng,
+            "price": price,
+            "category": guess_category(title, "music", venue=name),
+        })
+    return events
+
+
 # Generic calendar engines for venues found by scripts/discover_venues.py --city sf, each set to
 # read times without an offset as Pacific. (TicketWeb, VenuePilot, Elfsight and the plain-HTML
 # NYC readers that assume Eastern are left out.)
@@ -2991,8 +3147,32 @@ SF_GENERIC_SCRAPERS = {
     "eventbrite_org": scrape_eventbrite_organizer,
     "wix": nyc_scrapers.scrape_wix_events,
     "venuepilot": functools.partial(nyc_scrapers.scrape_venuepilot, tz=PACIFIC),
+    "elfsight": functools.partial(nyc_scrapers.scrape_elfsight_calendar, tz=PACIFIC),
 }
 SF_DISCOVERED_SOURCES_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sf_discovered_sources.json")
+
+
+def _with_place(scraper, address=None, title_strip_re=None):
+    """For engines that can't be told the venue's street address (iCal, Wix): give every event the
+    address the entry names (a feed's LOCATION is often just the room's name). title_strip_re removes
+    text a calendar adds to its titles (" (recurring)"); entries that then repeat are dropped."""
+    strip = re.compile(title_strip_re) if title_strip_re else None
+
+    def run(url, ua, **kwargs):
+        out, seen = [], set()
+        for e in scraper(url, ua, **kwargs) or []:
+            if address:
+                e["address"] = address
+            if strip:
+                e["name"] = " ".join(strip.sub(" ", e.get("name") or "").split())
+                key = (e["name"].lower(), e.get("date"))
+                if not e["name"] or key in seen:
+                    continue
+                seen.add(key)
+            out.append(e)
+        return out
+    run.__name__ = getattr(scraper, "__name__", "discovered")
+    return run
 
 
 def load_sf_discovered_sources(path=SF_DISCOVERED_SOURCES_FILE):
@@ -3012,6 +3192,11 @@ def load_sf_discovered_sources(path=SF_DISCOVERED_SOURCES_FILE):
             scraper = nyc_scrapers._discovered_scraper(engine, r.get("venue_name"), r.get("drop_re"), r.get("links"))
         except re.error:
             continue
+        if r.get("address") or r.get("title_strip_re"):
+            try:
+                scraper = _with_place(scraper, r.get("address"), r.get("title_strip_re"))
+            except re.error:
+                continue
         entry = {"name": r["name"], "url": r["url"], "ua": UA_CHROME, "scraper": scraper,
                  "default_category": r.get("default_category"), "_discovered": True}
         kwargs = {k: v for k, v in (r.get("kwargs") or {}).items() if k in nyc_scrapers._DISCOVERED_KWARGS | {"require_time"}}
@@ -3172,6 +3357,9 @@ SF_VENUES = [
     # --- Wave 11: Direct Individual Bay Area Venues Extracted from DoTheBay & Funcheap ---
     {"name": "Make-Out Room", "url": "https://www.makeoutroom.com/events", "ua": UA_CHROME, "scraper": scrape_make_out_room},
     {"name": "El Rio", "url": "https://www.elriosf.com/", "ua": UA_CHROME, "scraper": scrape_tockify_sf, "kwargs": {"calname": "elriosf2", "venue": "El Rio", "address": "3158 Mission St, San Francisco, CA 94110", "lat": 37.7467, "lng": -122.4193, "category": "nightlife"}},
+    {"name": "Mothership", "url": "https://www.mothershipbar.com/calendar", "ua": UA_CHROME, "scraper": scrape_tockify_sf, "kwargs": {"calname": "mothership", "venue": "Mothership", "address": "3152 Mission St, San Francisco, CA 94110", "lat": 37.7469, "lng": -122.4191, "category": "nightlife"}},
+    {"name": "Freight & Salvage", "url": "https://secure.thefreight.org/events", "ua": UA_CHROME, "scraper": scrape_tnew_sf, "kwargs": {"venue": "Freight & Salvage", "address": "2020 Addison St, Berkeley, CA 94704", "lat": 37.8710, "lng": -122.2694, "category": "music"}},
+    {"name": "San Francisco Performances", "url": "https://sfperformances.org/performances/performance-calendar.html", "ua": UA_CHROME, "scraper": scrape_sf_performances},
     {"name": "Public Works", "url": "https://publicsf.com/", "ua": UA_CHROME, "scraper": scrape_public_works},
     {"name": "The Midway", "url": "https://themidwaysf.com/events/", "ua": UA_CHROME, "scraper": scrape_jsonld_sf, "kwargs": {"venue": "The Midway", "address": "900 Marin St, San Francisco, CA 94124", "lat": 37.7489, "lng": -122.3858, "category": "nightlife"}},
     {"name": "Fox Theater Oakland", "url": "https://thefoxoakland.com/listing/", "ua": UA_CHROME, "scraper": scrape_fox_theater_oakland},
