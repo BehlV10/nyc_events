@@ -8347,5 +8347,149 @@
     "start_date": "2026-12-13",
     "expires": "2026-12-13",
     "note": "Celebrate the launch of the new comedy magazine HAHAHAHAHA at Bushwick's Starr Bar."
+  },
+  {
+    "id": "dec11-stalker",
+    "match": {
+      "name_contains": "stalker",
+      "venue_contains": "metrograph"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-11",
+    "expires": "2026-12-11",
+    "note": "Catch Andrei Tarkovsky's meditative sci-fi classic on the big screen in an afternoon Metrograph screening."
+  },
+  {
+    "id": "dec11-king-buffalo",
+    "match": {
+      "name_contains": "king buffalo",
+      "venue_contains": "le poisson rouge"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-11",
+    "expires": "2026-12-11",
+    "note": "Rochester psych-stoner rock trio King Buffalo bring their heavy, hypnotic riffs to LPR."
+  },
+  {
+    "id": "dec11-bach-and-sons-passing-th",
+    "match": {
+      "name_contains": "bach and sons",
+      "venue_contains": "chamber music society of linco"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-11",
+    "expires": "2026-12-11",
+    "note": "The Chamber Music Society pairs works by J.S. Bach with music by his sons."
+  },
+  {
+    "id": "dec11-econ-lol",
+    "match": {
+      "name_contains": "econ lol",
+      "venue_contains": "caveat"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-11",
+    "expires": "2026-12-11",
+    "note": "A $10 late-night comedy show at Caveat that turns economics into punchlines."
+  },
+  {
+    "id": "dec11-i-mpossible-holiday-wond",
+    "match": {
+      "name_contains": "i’mpossible holiday wonders",
+      "venue_contains": "bam"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-11",
+    "expires": "2026-12-11",
+    "note": "BAM hosts a holiday-season evening of festive performance in Fort Greene."
+  },
+  {
+    "id": "dec11-scenic-route-presents-ma",
+    "match": {
+      "name_contains": "scenic route presents",
+      "venue_contains": "elsewhere brooklyn"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-11",
+    "expires": "2026-12-11",
+    "note": "London songwriter Mark William Lewis and experimentalist Slauson Malone 1 share a bill in Elsewhere's main room."
+  },
+  {
+    "id": "dec11-inti-figgis-vizueta-s-mu",
+    "match": {
+      "name_contains": "inti figgis vizuetas music for transitions",
+      "venue_contains": "national sawdust"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-11",
+    "expires": "2026-12-11",
+    "note": "Composer Inti Figgis-Vizueta presents Music for Transitions alongside cellist Andrew Yee and the Rothko String Quartet."
+  },
+  {
+    "id": "dec11-jerome-sabbagh-quartet-w",
+    "match": {
+      "name_contains": "jerome sabbagh quartet w/simon moullier, joe marti",
+      "venue_contains": "bar bayeux"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-11",
+    "expires": "2026-12-11",
+    "note": "Tenor saxophonist Jerome Sabbagh leads a late-night quartet with Simon Moullier, Joe Martin and E.J. Strickland, and it's free."
+  },
+  {
+    "id": "dec11-adult-spelling-bee",
+    "match": {
+      "name_contains": "adult spelling bee!",
+      "venue_contains": "q.e.d. astoria"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-11",
+    "expires": "2026-12-11",
+    "note": "Test your spelling over drinks at Q.E.D. Astoria's adults-only bee."
+  },
+  {
+    "id": "dec11-2001-a-space-odyssey-kub",
+    "match": {
+      "name_contains": "2001",
+      "venue_contains": "museum of the moving image"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-11",
+    "expires": "2026-12-11",
+    "note": "MoMI screens Stanley Kubrick's 2001: A Space Odyssey alongside Kubrick rarities."
+  },
+  {
+    "id": "dec11-silk-album-release-with",
+    "match": {
+      "name_contains": "silk album release",
+      "venue_contains": "trans-pecos"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-11",
+    "expires": "2026-12-11",
+    "note": "Silk celebrates an album release alongside Sappers, Svet and Le Bang at Ridgewood's all-ages DIY venue."
+  },
+  {
+    "id": "dec11-winter-wonderland",
+    "match": {
+      "name_contains": "winter wonderland",
+      "venue_contains": "game room"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-11",
+    "expires": "2026-12-11",
+    "note": "A free NYC Parks afternoon winter celebration at Williamsbridge Oval."
   }
 ]
