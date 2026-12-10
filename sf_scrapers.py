@@ -881,7 +881,7 @@ def scrape_funcheap_sf(_url, ua):
                     seen.add(key)
                     events.append(e)
     # Follow each Funcheap post to its actual event/venue URL and verify/enrich directly (0 funcheap.com links).
-    return resolve_lead_events(events, ua=ua, max_fetches=160)
+    return resolve_lead_events(events, ua=ua, max_fetches=650)
 
 
 def scrape_alamo_sf(url, ua):
