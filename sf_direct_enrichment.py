@@ -25,7 +25,9 @@ from bs4 import BeautifulSoup
 from scrapers import UA_CHROME, _SESSION
 
 PACIFIC = ZoneInfo("America/Los_Angeles")
-CACHE_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".cache", "sf_direct_links.json")
+# Under .cache/venues so it survives between CI runs (actions/cache keeps only that folder): with a
+# fresh cache each run, only ~90 of ~300 Funcheap leads were resolved before the fetch budget ran out.
+CACHE_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".cache", "venues", "sf_direct_links.json")
 CACHE_TTL_SECS = 48 * 3600
 MAX_LIVE_FETCHES_PER_RUN = 180
 

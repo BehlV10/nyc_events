@@ -737,6 +737,38 @@
       "found_via": "OpenStreetMap",
       "venue_name": "UnionDocs",
       "drop_re": "(?i)^(?:closed|private (?:party|event)|.*\\bbooked\\b.*|thanksgiving|christmas(?: eve| day)?|holiday hours)$"
+    },
+    {
+      "name": "Van Cortlandt House Museum (own calendar)",
+      "venue": "Van Cortlandt House Museum",
+      "url": "https://www.vchm.org/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "default_category": "art",
+      "added": "2026-12-09"
+    },
+    {
+      "name": "Bowne House (own calendar)",
+      "venue": "Bowne House",
+      "url": "https://www.bownehouse.org/events",
+      "scraper": "squarespace",
+      "kwargs": {
+        "venue": "Bowne House",
+        "address": "37-01 Bowne St, Flushing, NY 11354"
+      },
+      "default_category": "art",
+      "added": "2026-12-09"
+    },
+    {
+      "name": "Jamaica Bay-Rockaway Parks Conservancy (own calendar)",
+      "venue": "Jamaica Bay-Rockaway Parks Conservancy",
+      "url": "https://www.jbrpc.org/events",
+      "scraper": "squarespace",
+      "kwargs": {
+        "venue": "Floyd Bennett Field",
+        "address": "50 Aviation Rd, Brooklyn, NY 11234"
+      },
+      "default_category": "outdoors",
+      "added": "2026-12-09"
     }
   ],
   "pending": [

@@ -423,6 +423,198 @@
    "category": "art",
    "added": "2026-12-09",
    "upcoming_when_added": 50
+  },
+  {
+   "id": "45363445763",
+   "kind": "organizer",
+   "name": "Creative Growth",
+   "category": "art",
+   "added": "2026-12-09",
+   "upcoming_when_added": 2
+  },
+  {
+   "id": "54044953883",
+   "kind": "organizer",
+   "name": "Sunset Mercantile",
+   "category": "markets",
+   "added": "2026-12-09",
+   "upcoming_when_added": 8
+  },
+  {
+   "id": "33950951629",
+   "kind": "organizer",
+   "name": "Blue Muse Sound Healing & The Celestial Voice",
+   "category": "community",
+   "added": "2026-12-09",
+   "upcoming_when_added": 13
+  },
+  {
+   "id": "44692088933",
+   "kind": "organizer",
+   "name": "Emon Dismore",
+   "category": "comedy",
+   "added": "2026-12-09",
+   "upcoming_when_added": 8
+  },
+  {
+   "id": "18766605064",
+   "kind": "organizer",
+   "name": "Throwin' Bo’s",
+   "category": "music",
+   "added": "2026-12-09",
+   "upcoming_when_added": 3
+  },
+  {
+   "id": "47388281083",
+   "kind": "organizer",
+   "name": "Rick & Roxy's",
+   "category": "nightlife",
+   "added": "2026-12-09",
+   "upcoming_when_added": 2
+  },
+  {
+   "id": "49929526143",
+   "kind": "organizer",
+   "name": "RedBrick Ceramic Studio",
+   "category": "art",
+   "added": "2026-12-09",
+   "upcoming_when_added": 2
+  },
+  {
+   "id": "553052456",
+   "kind": "organizer",
+   "name": "Galería de la Raza",
+   "category": "art",
+   "added": "2026-12-09",
+   "upcoming_when_added": 2
+  },
+  {
+   "id": "13303876779",
+   "kind": "organizer",
+   "name": "MOVEMENT",
+   "category": "dance",
+   "added": "2026-12-09",
+   "upcoming_when_added": 4
+  },
+  {
+   "id": "26380464595",
+   "kind": "organizer",
+   "name": "Best Medicine Comedy",
+   "category": "comedy",
+   "added": "2026-12-09",
+   "upcoming_when_added": 12
+  },
+  {
+   "id": "105577981511",
+   "kind": "organizer",
+   "name": "Guajirón Cuban Music & Tropical Jazz",
+   "category": "dance",
+   "added": "2026-12-09",
+   "upcoming_when_added": 3
+  },
+  {
+   "id": "110009715",
+   "kind": "organizer",
+   "name": "San Francisco Chamber Orchestra",
+   "category": "music",
+   "added": "2026-12-09",
+   "upcoming_when_added": 3
+  },
+  {
+   "id": "5893309401",
+   "kind": "organizer",
+   "name": "#HELLAFUNNY",
+   "category": "comedy",
+   "added": "2026-12-09",
+   "upcoming_when_added": 50
+  },
+  {
+   "id": "17594300979",
+   "kind": "organizer",
+   "name": "Monarch",
+   "category": "nightlife",
+   "added": "2026-12-09",
+   "upcoming_when_added": 10
+  },
+  {
+   "id": "2045320721",
+   "kind": "organizer",
+   "name": "GBH",
+   "category": "nightlife",
+   "added": "2026-12-09",
+   "upcoming_when_added": 3
+  },
+  {
+   "id": "13356329395",
+   "kind": "organizer",
+   "name": "PopStar Booty Camp",
+   "category": "dance",
+   "added": "2026-12-09",
+   "upcoming_when_added": 3
+  },
+  {
+   "id": "6790864613",
+   "kind": "organizer",
+   "name": "HAWTHORN",
+   "category": "nightlife",
+   "added": "2026-12-09",
+   "upcoming_when_added": 8
+  },
+  {
+   "id": "17405142071",
+   "kind": "organizer",
+   "name": "Public Works (Eventbrite)",
+   "category": "nightlife",
+   "added": "2026-12-09",
+   "upcoming_when_added": 10
+  },
+  {
+   "id": "75467307963",
+   "kind": "organizer",
+   "name": "The Faight Collective",
+   "category": "nightlife",
+   "added": "2026-12-09",
+   "upcoming_when_added": 5
+  },
+  {
+   "id": "121507977338",
+   "kind": "organizer",
+   "name": "The Foundry",
+   "category": "nightlife",
+   "added": "2026-12-09",
+   "upcoming_when_added": 6
+  },
+  {
+   "id": "121271260841",
+   "kind": "organizer",
+   "name": "ClubX",
+   "category": "nightlife",
+   "added": "2026-12-09",
+   "upcoming_when_added": 6
+  },
+  {
+   "id": "17478025710",
+   "kind": "organizer",
+   "name": "Envelop",
+   "category": "nightlife",
+   "added": "2026-12-09",
+   "upcoming_when_added": 20
+  },
+  {
+   "id": "60383293843",
+   "kind": "organizer",
+   "name": "Madarae",
+   "category": "nightlife",
+   "added": "2026-12-09",
+   "upcoming_when_added": 5
+  },
+  {
+   "id": "61743287623",
+   "kind": "organizer",
+   "name": "Club Papi Productions",
+   "category": "nightlife",
+   "added": "2026-12-09",
+   "upcoming_when_added": 7
   }
  ],
  "pending": [
@@ -630,6 +822,12 @@
    "added": "2026-12-09",
    "upcoming_when_added": 4,
    "reason": "fitness classes"
+  },
+  {
+   "id": "7502283931",
+   "kind": "organizer",
+   "name": "USS Hornet Sea, Air & Space Museum",
+   "reason": "49 of 50 listings are time slots of one ice rink (Skating On The Bay)"
   }
  ]
 }

@@ -18,6 +18,7 @@ import cities
 import scrapers as nyc_scrapers
 from sf_direct_enrichment import is_blocked_aggregator_url, resolve_lead_events
 from sf_direct_venue_pages import SF_DIRECT_VENUE_PAGE_SOURCES
+from sf_campus_calendars import scrape_livewhale, scrape_localist
 from scrapers import (
     ALLEVENTS_CATEGORY_PAGES,
     COMEDY_VENUES,
@@ -58,7 +59,9 @@ from scrapers import (
 
 PACIFIC = ZoneInfo("America/Los_Angeles")
 SF_CENTER = (37.7749, -122.4194)
-SF_CACHE_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".cache", "venues_sf")
+# Last good result per source, the fallback when a source errors. Under .cache/venues (the folder CI
+# keeps between runs), so one refused request no longer empties a venue for half a day.
+SF_CACHE_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".cache", "venues", "sf")
 os.makedirs(SF_CACHE_DIR, exist_ok=True)
 SF_FEVER_PLANS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".cache", "fever_plans_sf.json")
 
@@ -487,7 +490,7 @@ def scrape_dice_sf(_url, ua, base=None):
     DICE_SF_BASE = base or globals()["DICE_SF_BASE"]
     events = []
     seen = set()
-    suffixes = list(DICE_NYC_FILTERS)
+    suffixes = list(DICE_NYC_FILTERS) + nyc_scrapers._dice_genre_suffixes(ua, DICE_SF_BASE)
 
     def _fetch(suffix):
         try:
@@ -551,11 +554,115 @@ def scrape_dothebay_calendar(_url, ua):
     return resolve_lead_events(events, ua=ua, max_fetches=120)
 
 
+# Bay Area Luma calendars to follow in full (the discover feeds show only a few events from each).
+# Seeded from the calendars behind the SF discover feeds; each run adds the ones it sees (cached).
+SF_LUMA_CALENDAR_SEEDS = {
+    "cal-7e3UHJX4UgCZaoW": "Local Economy",
+    "cal-BIfGjPFqLuLbZvX": "the MADE (museum of art and digital entertainment)",
+    "cal-ahTi4ptrN9WCYkg": "The Commons",
+    "cal-CYgpstO2UA4ovjU": "The BEAM Oakland | Community Build Shop",
+    "cal-LdMpZ7SFIO6K53P": "Big Wonder Makerspace",
+    "cal-GxGNsMwfrZt4srK": "Unbound Events",
+    "cal-zru4MrFN9EIpQYa": "Events at sansaar books",
+    "cal-K90gabJgEaDAtD0": "Book Society",
+    "cal-gb38HjVUndfwrwb": "HD Calendar",
+    "cal-nEadwydI4iA6HWj": "HeartLab Public Event Calendar",
+    "cal-PTQHoOpRUQ67d7U": "Interact Studio",
+    "cal-szaIBImT4eqAL9x": "SF Dharma Collective",
+    "cal-6dedYvKU7wCSXJH": "Victory Hall & Parlor",
+    "cal-iAWXxOdAElq6gBV": "Early Burdz",
+    "cal-VXo0DPYimqi2ZJb": "Knitters in the Wild",
+    "cal-tmZVAT6bkyIXJMn": "The Downbeat",
+    "cal-rxsxtgx1YJeF4tV": "Trellis Hosted Events",
+    "cal-grB1VLiXTiTmcF7": "The Social House Calendar",
+    "cal-UIMZwzLquNDI2DB": "Open Circuit SF",
+    "cal-bqAGiRcc3VT4oYW": "SudoRoom",
+    "cal-X2lD0GmFtSn9cSU": "Shor Community",
+    "cal-XcIP6a0xjvfCbe2": "Vibe House",
+    "cal-9xlm8rlcNcsBdxW": "The Love Potion Library",  # Castro bookstore/wine bar; its site embeds this calendar
+}
+SF_LUMA_CALENDARS_CACHE_PATH = os.path.join(nyc_scrapers.CACHE_DIR, "luma_calendars_sf.json")  # kept between CI runs
+SF_LUMA_MAX_CALENDARS = 120
+_SF_LUMA_SEEN = {}
+
+
+def _remember_sf_luma_calendar(cal):
+    cal = cal or {}
+    api_id, name = cal.get("api_id") or "", (cal.get("name") or "").strip()
+    if api_id.startswith("cal-") and name and name.lower() != "personal":
+        _SF_LUMA_SEEN[api_id] = name
+
+
+def _load_sf_luma_calendars():
+    cals = dict(SF_LUMA_CALENDAR_SEEDS)
+    try:
+        with open(SF_LUMA_CALENDARS_CACHE_PATH, encoding="utf-8") as f:
+            cals.update(json.load(f).get("calendars") or {})
+    except (OSError, ValueError):
+        pass
+    return cals
+
+
+def _save_sf_luma_calendars(cals):
+    try:
+        os.makedirs(os.path.dirname(SF_LUMA_CALENDARS_CACHE_PATH), exist_ok=True)
+        with open(SF_LUMA_CALENDARS_CACHE_PATH, "w", encoding="utf-8") as f:
+            json.dump({"calendars": cals}, f)
+    except OSError:
+        pass
+
+
+def scrape_luma_calendars_sf(_url, ua):
+    """Every upcoming Bay Area event of the Luma calendars we follow: the seeds plus calendars the
+    discover feeds showed this run or earlier ones (cached), the most recently seen first."""
+    headers = {"User-Agent": ua or UA_CHROME, "Accept": "application/json"}
+    cals = _load_sf_luma_calendars()
+    cals.update(_SF_LUMA_SEEN)
+    order = list(SF_LUMA_CALENDAR_SEEDS) + [c for c in reversed(list(cals)) if c not in SF_LUMA_CALENDAR_SEEDS]
+    now = datetime.now(timezone.utc)
+
+    def fetch(cal_id):
+        try:
+            r = _SESSION.get("https://api.lu.ma/calendar/get-items",
+                             params={"calendar_api_id": cal_id, "period": "future", "pagination_limit": 50},
+                             headers=headers, timeout=15)
+            r.raise_for_status()
+            return r.json().get("entries") or []
+        except Exception:
+            return []
+
+    events, seen = [], set()
+    with ThreadPoolExecutor(max_workers=4) as ex:
+        for entries in ex.map(fetch, order[:SF_LUMA_MAX_CALENDARS]):
+            cal_events = []
+            for entry in entries:
+                ev = _luma_entry_to_event(entry, now)
+                # Only events with a Bay Area pin: a calendar's online or out-of-town events stay out
+                if (not ev or ev.get("lat") is None or not _near_bay_area(ev) or not _is_within_sf_horizon(ev)
+                        or re.match(r"\s*private event\b", ev["name"], re.I)):
+                    continue
+                key = (ev["name"].lower(), ev["date"][:16])
+                if key not in seen:
+                    seen.add(key)
+                    cal_events.append(ev)
+            if cal_events and sum(e["category"] == "tech" for e in cal_events) * 2 >= len(cal_events):
+                for e in cal_events:
+                    if e["category"] in ("community", "other"):
+                        e["category"] = "tech"
+            events.extend(cal_events)
+    # keep the cache bounded: seeds + the most recent calendars
+    keep = dict(list(cals.items())[-400:])
+    _save_sf_luma_calendars(keep)
+    return events
+
+
 def scrape_luma_sf(_url, ua, place_id="discplace-BDj7GNbGlsF7Cka", center=SF_CENTER, near=None):
     """Luma curated SF Discover place + coordinate-based Bay Area category feeds (other cities pass
     their own Luma place, center and in-area test)."""
     _near_bay_area = near or globals()["_near_bay_area"]
     SF_CENTER = center
+    # only the SF feed feeds the followed Bay Area calendars
+    _remember_sf_luma_calendar = globals()["_remember_sf_luma_calendar"] if near is None else (lambda _cal: None)
     api_url = f"https://api.lu.ma/discover/get-paginated-events?discover_place_api_id={place_id}"
     headers = {"User-Agent": ua or UA_CHROME, "Accept": "application/json"}
     events = []
@@ -580,6 +687,7 @@ def scrape_luma_sf(_url, ua, place_id="discplace-BDj7GNbGlsF7Cka", center=SF_CEN
             if key in seen:
                 continue
             seen.add(key)
+            _remember_sf_luma_calendar(entry.get("calendar"))
             events.append(ev)
         if not data.get("has_more") or not data.get("next_cursor"):
             break
@@ -606,6 +714,7 @@ def scrape_luma_sf(_url, ua, place_id="discplace-BDj7GNbGlsF7Cka", center=SF_CEN
                 if key in seen:
                     continue
                 seen.add(key)
+                _remember_sf_luma_calendar(entry.get("calendar"))
                 events.append(ev)
             if not data.get("has_more") or not data.get("next_cursor"):
                 break
@@ -786,7 +895,7 @@ def scrape_funcheap_sf(_url, ua):
                     seen.add(key)
                     events.append(e)
     # Follow each Funcheap post to its actual event/venue URL and verify/enrich directly (0 funcheap.com links).
-    return resolve_lead_events(events, ua=ua, max_fetches=160)
+    return resolve_lead_events(events, ua=ua, max_fetches=650)
 
 
 def scrape_alamo_sf(url, ua):
@@ -1188,11 +1297,17 @@ def scrape_jsonld_sf(url, ua, venue=None, address=None, lat=None, lng=None, cate
         except Exception:
             continue
         items = raw if isinstance(raw, list) else raw.get("@graph", [raw])
+        # An ItemList of events (a Humanitix collection page) holds each event under itemListElement[].item
+        items = [el.get("item") if isinstance(el, dict) and isinstance(el.get("item"), dict) else el
+                 for it in items
+                 for el in ((it.get("itemListElement") or []) if isinstance(it, dict) and it.get("@type") == "ItemList" else [it])]
         for it in items:
             if not isinstance(it, dict):
                 continue
             t = str(it.get("@type") or "")
             if "Event" not in t:
+                continue
+            if re.search(r"(?:Cancell?ed|Postponed)$", str(it.get("eventStatus") or "")):
                 continue
             name = html.unescape((it.get("name") or "").strip())
             sd = (it.get("startDate") or "").strip()
@@ -1985,12 +2100,39 @@ def scrape_uc_theatre(url, ua):
     return events
 
 
-def scrape_sfpl_events(url, ua, max_pages=3):
-    """San Francisco Public Library direct events calendar (sfpl.org/events)."""
+# SFPL titles start with the program type ("Book Club: ...", "Performance: ...")
+_SFPL_SKIP_PREFIX_RE = re.compile(r"(?i)^(?:services|tutorial|early learning|class visit|outreach|meeting)\s*:")
+_SFPL_PREFIX_CATEGORY = (
+    (re.compile(r"(?i)^(?:book club|author|reading|poetry|literary|book talk|writing)"), "books"),
+    (re.compile(r"(?i)^(?:film|screening|movie)"), "film"),
+    (re.compile(r"(?i)^(?:exhibit|exhibition|art)"), "art"),
+    (re.compile(r"(?i)^(?:lecture|talk|presentation|panel|conversation)"), "talks"),
+    (re.compile(r"(?i)^performance:.*\b(?:dance|ballet|folklorico)\b"), "dance"),
+    (re.compile(r"(?i)^performance:.*\b(?:play|theat(?:er|re)|puppet|magic)\b"), "theater"),
+    (re.compile(r"(?i)^(?:performance|concert)"), "music"),
+)
+
+
+def _sfpl_category(title, venue):
+    for rx, cat in _SFPL_PREFIX_CATEGORY:
+        if rx.match(title):
+            return cat
+    rest = re.sub(r"^[A-Za-z ]{3,20}:\s*", "", title)
+    return guess_category(rest, "community", venue=venue)
+
+
+def scrape_sfpl_events(url, ua, max_pages=30):
+    """San Francisco Public Library direct events calendar (sfpl.org/events), ~30 a page in date
+    order across all branches; read until the horizon. Storytimes and services are left out as for
+    the other libraries (_BIBLIO_SKIP_RE)."""
     base_url = url or "https://sfpl.org/events"
     now = datetime.now(timezone.utc)
+    horizon = now + timedelta(days=HORIZON_DAYS)
     events, seen = [], set()
+    past_horizon = False
     for page in range(max_pages):
+        if past_horizon:
+            break
         target = base_url if page == 0 else f"{base_url}?page={page}"
         resp = _SESSION.get(target, headers={"User-Agent": ua or UA_CHROME}, timeout=15)
         if resp.status_code != 200:
@@ -2025,26 +2167,41 @@ def scrape_sfpl_events(url, ua, max_pages=3):
                 continue
             if dt < now - timedelta(hours=6):
                 continue
+            if dt > horizon:
+                past_horizon = True
+                continue
+            if re.match(r"(?i)(?:postponed|cancell?ed)\b", title):
+                continue
+            full = bool(re.match(r"(?i)full\b:?", title))
+            title = re.sub(r"(?i)^full\b:?\s*", "", title)
+            if _BIBLIO_SKIP_RE.search(title) or _SFPL_SKIP_PREFIX_RE.match(title):
+                continue
             # Last pipe segment is typically the branch name (e.g. "North Beach", "Main Library")
             parts = [p.strip() for p in text.split("|") if p.strip()]
             branch = parts[-1] if parts and parts[-1] not in ("Quick View", title) else "Main Library"
+            if re.search(r"(?i)virtual|online", branch):
+                continue
             venue_name = f"SF Public Library - {branch}" if "library" not in branch.lower() else f"SFPL {branch}"
             ev_url = urljoin("https://sfpl.org", a["href"])
             key = (title.lower(), dt.date().isoformat(), branch.lower())
             if key in seen:
                 continue
             seen.add(key)
-            events.append({
+            entry = {
                 "name": title[:120],
                 "date": dt.isoformat(),
                 "url": ev_url,
                 "venue": venue_name,
-                "address": "100 Larkin St, San Francisco, CA 94102",
-                "lat": 37.7790,
-                "lng": -122.4158,
                 "price": "Free",
-                "category": guess_category(title, "books", venue=venue_name),
-            })
+                "category": _sfpl_category(title, venue_name),
+            }
+            if full:
+                entry["sold_out"] = True
+            if re.search(r"(?i)\bmain\b", branch):  # only the Main Library has a known address here
+                entry.update({"address": "100 Larkin St, San Francisco, CA 94102", "lat": 37.7790, "lng": -122.4158})
+            else:
+                entry["address"] = f"{branch} Branch Library, San Francisco, CA"
+            events.append(entry)
     return events
 
 
@@ -2514,11 +2671,11 @@ _BIBLIO_SKIP_RE = re.compile(
 )
 
 
-def scrape_bibliocommons_sf(url, ua, lib_id="oaklandlibrary", city_suffix="Oakland, CA", max_pages=3, tz=None):
+def scrape_bibliocommons_sf(url, ua, lib_id="oaklandlibrary", city_suffix="Oakland, CA", max_pages=10, tz=None):
     """BiblioCommons v2 Events API for Bay Area public libraries (book clubs, author talks, film, crafts, games)."""
     PACIFIC = tz or globals()["PACIFIC"]
     today = datetime.now(PACIFIC).date()
-    end_d = today + timedelta(days=21)
+    end_d = today + timedelta(days=HORIZON_DAYS)
     now_utc = datetime.now(timezone.utc)
     events, seen = [], set()
     for page in range(1, max_pages + 1):
@@ -2559,7 +2716,7 @@ def scrape_bibliocommons_sf(url, ua, lib_id="oaklandlibrary", city_suffix="Oakla
                 dt = parsed.astimezone(timezone.utc)
             except ValueError:
                 continue
-            if dt < now_utc - timedelta(hours=2) or dt > now_utc + timedelta(days=22):
+            if dt < now_utc - timedelta(hours=2) or dt > now_utc + timedelta(days=HORIZON_DAYS + 1):
                 continue
             loc_id = defn.get("branchLocationId")
             loc_obj = loc_map.get(loc_id) or {}
@@ -2843,6 +3000,155 @@ def scrape_orange_walrus(url, ua):
     return out
 
 
+def scrape_tnew_sf(url, ua, venue=None, address=None, lat=None, lng=None, category="music", days=HORIZON_DAYS + 5):
+    """Tessitura TNEW box office (secure.<venue>/events): the calendar page fills itself from a public
+    POST to /api/products/productionseasons, one production per show with its performances. Used by
+    Freight & Salvage. Each performance links to its own TNEW purchase page."""
+    base = url.split("/events")[0].rstrip("/")
+    today = datetime.now(PACIFIC).date()
+    body = {"productionSeasonIdFilter": [], "keywordIds": None, "keywords": [],
+            "startDate": f"{today.isoformat()}T00:00", "endDate": f"{(today + timedelta(days=days)).isoformat()}T23:59"}
+    resp = _SESSION.post(f"{base}/api/products/productionseasons", json=body, timeout=20,
+                         headers={"User-Agent": ua or UA_CHROME, "Accept": "application/json", "Referer": url})
+    resp.raise_for_status()
+    now = datetime.now(timezone.utc)
+    events, seen = [], set()
+    for prod in resp.json().get("productions") or []:
+        for perf in prod.get("performances") or []:
+            if perf.get("isPerformanceVisible") is False:
+                continue
+            raw_title = perf.get("performanceTitle") or prod.get("productionTitle") or ""
+            # "The Fretliners<br><font ...>When The Kettle Sings Tour</font>": the act, then the tour name
+            title = " ".join(html.unescape(re.sub(r"<[^>]+>", " ", re.split(r"<br\s*/?>", raw_title, 1)[0])).split())
+            stamp = perf.get("iso8601DateString") or perf.get("performanceDate") or ""
+            try:
+                dt = datetime.fromisoformat(re.sub(r"(\.\d{6})\d+", r"\1", stamp).replace("Z", "+00:00"))
+            except ValueError:
+                continue
+            if not title or dt.tzinfo is None or dt < now or _CANCELLED_TITLE_RE.search(title):
+                continue
+            key = (title.lower(), dt.isoformat())
+            if key in seen:
+                continue
+            seen.add(key)
+            link = perf.get("actionUrl") or prod.get("productionSeasonActionUrl") or url
+            entry = {
+                "name": title[:120],
+                "date": dt.astimezone(timezone.utc).isoformat(),
+                "url": link if str(link).startswith("http") else urljoin(base + "/", str(link)),
+                "venue": venue or "",
+                "address": address,
+                "lat": lat,
+                "lng": lng,
+                "price": None,
+                "category": guess_category(title, category, venue=venue or ""),
+            }
+            if prod.get("listingImageUrl"):
+                entry["image"] = prod["listingImageUrl"]
+            if perf.get("isOnSale") is False and re.search(r"sold\s*out", perf.get("performanceStatusMessage") or "", re.I):
+                entry["sold_out"] = True
+            events.append(entry)
+    return events
+
+
+_SF_PERFORMANCES_BASE = "https://sfperformances.org"
+_SF_PERFORMANCES_VENUES = {
+    # venue name on a show page -> (our name, address, lat, lng)
+    "herbst theatre": ("Herbst Theatre", "401 Van Ness Ave, San Francisco, CA 94102", 37.7795, -122.4210),
+    "presidio theatre": ("Presidio Theatre", "99 Moraga Ave, San Francisco, CA 94129", 37.7998, -122.4596),
+}
+_SF_PERF_DATE_RE = re.compile(r"([A-Z][a-z]{2})\s+(\d{1,2})\s*(?:\|\s*)?(\d{1,2})(?::(\d{2}))?\s*([ap])\.?m", re.I)
+
+
+def parse_sf_performances_calendar(html_text, today=None):
+    """SF Performances' upcoming calendar: month headings (<h2>December 2026</h2>) followed by one
+    listing per performance (data-link="2627/angel-blue", performers in <h3>, "Fri Dec 11 | 7:30pm").
+    Returns (title, naive local datetime, show page path) in page order."""
+    soup = BeautifulSoup(html_text, "html.parser")
+    out = []
+    for month in soup.select("div.calendar-content-month"):
+        head = month.find("h2")
+        m = re.match(r"\s*([A-Za-z]+)\s+(\d{4})", head.get_text(" ") if head else "")
+        year = int(m.group(2)) if m else None
+        for card in month.select("div.listing-container-new[data-link]"):
+            names = []
+            for blk in card.select("h3 .performance-listing-block"):
+                inst = blk.find(class_="performance-listing-instrument")
+                if inst:
+                    inst.extract()
+                txt = " ".join(blk.get_text(" ").split())
+                if txt:
+                    names.append(txt)
+            title = " & ".join(names) if len(names) <= 2 else ", ".join(names[:-1]) + " & " + names[-1]
+            sub = card.select_one(".listing-container-performance-subhead")
+            when = card.select_one(".listing-container-performance-date")
+            dm = _SF_PERF_DATE_RE.search(html.unescape(when.get_text(" ")) if when else "")
+            if not (title and dm and year):
+                continue
+            try:
+                month_no = datetime.strptime(dm.group(1)[:3].title(), "%b").month
+            except ValueError:
+                continue
+            hour = int(dm.group(3)) % 12 + (12 if dm.group(5).lower() == "p" else 0)
+            local = datetime(year, month_no, int(dm.group(2)), hour, int(dm.group(4) or 0))
+            sub_txt = " ".join(sub.get_text(" ").split()) if sub else ""
+            if sub_txt and sub_txt.lower() not in title.lower():
+                title = f"{sub_txt}: {title}"
+            out.append((title, local, card["data-link"].strip("/")))
+    return out
+
+
+def _sf_performances_show_place(path, ua):
+    """Venue, address and price printed on a show page (its JSON-LD location, then the venue line)."""
+    try:
+        text = fetch_text(f"{_SF_PERFORMANCES_BASE}/performances/{path}.html", headers={"User-Agent": ua})[1]
+    except Exception:
+        return None, None
+    place = None
+    m = re.search(r'"location"\s*:\s*\{[^{}]*"name"\s*:\s*"([^"]+)"', text or "")
+    if m:
+        place = _SF_PERFORMANCES_VENUES.get(m.group(1).strip().lower())
+    if not place:
+        m = re.search(r'perfinfo-venue[^>]*>\s*([^<]+)<', text or "")
+        if m:
+            place = _SF_PERFORMANCES_VENUES.get(" ".join(m.group(1).split()).lower())
+    pm = re.search(r'perfinfo-price[^>]*>\s*([^<]+)<', text or "")
+    price = None
+    if pm:
+        nums = [int(x) for x in re.findall(r"\$(\d+)", pm.group(1))]
+        price = f"${min(nums)}+" if len(set(nums)) > 1 else (f"${nums[0]}" if nums else None)
+    return place, price
+
+
+def scrape_sf_performances(url, ua, today=None):
+    """San Francisco Performances (chamber music, recitals, dance; mostly at Herbst Theatre): its
+    performance calendar, with each show page read for the hall and price (a handful per run)."""
+    _status, text = fetch_text(url, headers={"User-Agent": ua or UA_CHROME})
+    today = today or datetime.now(PACIFIC).date()
+    horizon = today + timedelta(days=HORIZON_DAYS)
+    shows = [(t, d, p) for t, d, p in parse_sf_performances_calendar(text or "") if today <= d.date() <= horizon]
+    places = {}
+    for path in {p for _t, _d, p in shows}:
+        places[path] = _sf_performances_show_place(path, ua or UA_CHROME)
+    events = []
+    for title, local, path in shows:
+        place, price = places.get(path) or (None, None)
+        name, address, lat, lng = place or _SF_PERFORMANCES_VENUES["herbst theatre"]
+        dt = local.replace(tzinfo=PACIFIC)
+        events.append({
+            "name": title[:120],
+            "date": dt.astimezone(timezone.utc).isoformat(),
+            "url": f"{_SF_PERFORMANCES_BASE}/performances/{path}.html",
+            "venue": name,
+            "address": address,
+            "lat": lat,
+            "lng": lng,
+            "price": price,
+            "category": guess_category(title, "music", venue=name),
+        })
+    return events
+
+
 # Generic calendar engines for venues found by scripts/discover_venues.py --city sf, each set to
 # read times without an offset as Pacific. (TicketWeb, VenuePilot, Elfsight and the plain-HTML
 # NYC readers that assume Eastern are left out.)
@@ -2855,8 +3161,33 @@ SF_GENERIC_SCRAPERS = {
     "dice_venue": scrape_dice_venue,
     "eventbrite_org": scrape_eventbrite_organizer,
     "wix": nyc_scrapers.scrape_wix_events,
+    "venuepilot": functools.partial(nyc_scrapers.scrape_venuepilot, tz=PACIFIC),
+    "elfsight": functools.partial(nyc_scrapers.scrape_elfsight_calendar, tz=PACIFIC),
 }
 SF_DISCOVERED_SOURCES_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sf_discovered_sources.json")
+
+
+def _with_place(scraper, address=None, title_strip_re=None):
+    """For engines that can't be told the venue's street address (iCal, Wix): give every event the
+    address the entry names (a feed's LOCATION is often just the room's name). title_strip_re removes
+    text a calendar adds to its titles (" (recurring)"); entries that then repeat are dropped."""
+    strip = re.compile(title_strip_re) if title_strip_re else None
+
+    def run(url, ua, **kwargs):
+        out, seen = [], set()
+        for e in scraper(url, ua, **kwargs) or []:
+            if address:
+                e["address"] = address
+            if strip:
+                e["name"] = " ".join(strip.sub(" ", e.get("name") or "").split())
+                key = (e["name"].lower(), e.get("date"))
+                if not e["name"] or key in seen:
+                    continue
+                seen.add(key)
+            out.append(e)
+        return out
+    run.__name__ = getattr(scraper, "__name__", "discovered")
+    return run
 
 
 def load_sf_discovered_sources(path=SF_DISCOVERED_SOURCES_FILE):
@@ -2876,6 +3207,11 @@ def load_sf_discovered_sources(path=SF_DISCOVERED_SOURCES_FILE):
             scraper = nyc_scrapers._discovered_scraper(engine, r.get("venue_name"), r.get("drop_re"), r.get("links"))
         except re.error:
             continue
+        if r.get("address") or r.get("title_strip_re"):
+            try:
+                scraper = _with_place(scraper, r.get("address"), r.get("title_strip_re"))
+            except re.error:
+                continue
         entry = {"name": r["name"], "url": r["url"], "ua": UA_CHROME, "scraper": scraper,
                  "default_category": r.get("default_category"), "_discovered": True}
         kwargs = {k: v for k, v in (r.get("kwargs") or {}).items() if k in nyc_scrapers._DISCOVERED_KWARGS | {"require_time"}}
@@ -2949,6 +3285,7 @@ SF_VENUES = [
     {"name": "Resident Advisor (SF Bay Area)", "url": "https://ra.co/events/us/sanfrancisco", "ua": UA_CHROME, "scraper": scrape_resident_advisor_sf},
     {"name": "Dice.fm (San Francisco)", "url": "https://dice.fm/browse/san-francisco", "ua": UA_CHROME, "scraper": scrape_dice_sf},
     {"name": "Luma (SF Bay Area)", "url": "https://lu.ma/sf", "ua": UA_CHROME, "scraper": scrape_luma_sf},
+    {"name": "Luma calendars (SF Bay Area)", "url": "https://lu.ma/sf", "ua": UA_CHROME, "scraper": scrape_luma_calendars_sf},
     {"name": "Bay Area Electronic Tickets (via 19hz leads)", "url": "https://19hz.info/eventlisting_BayArea.php", "ua": UA_CHROME, "scraper": scrape_19hz_bay_area},
     {"name": "Bay Area Direct Events (via Funcheap leads)", "url": "https://sf.funcheap.com/today/", "ua": UA_CHROME, "scraper": scrape_funcheap_sf},
     # --- Live-Verified Direct SF Bay Area Venue Pages (replaces Orange Walrus) ---
@@ -2967,11 +3304,11 @@ SF_VENUES = [
     {"name": "Meetup: Oakland & East Bay", "url": "https://www.meetup.com/find/?location=us--ca--Oakland&source=EVENTS", "ua": UA_CHROME, "scraper": scrape_meetup},
     {"name": "Meetup: San Jose & South Bay", "url": "https://www.meetup.com/find/?location=us--ca--San%20Jose&source=EVENTS", "ua": UA_CHROME, "scraper": scrape_meetup},
     # --- Bay Area Public Libraries (Book Clubs, Author Talks, Film, Crafts, Games) ---
-    {"name": "Oakland Public Library", "url": "https://oaklandlibrary.bibliocommons.com/v2/events", "ua": UA_CHROME, "scraper": scrape_bibliocommons_sf, "kwargs": {"lib_id": "oaklandlibrary", "city_suffix": "Oakland, CA", "max_pages": 3}},
-    {"name": "San Jose Public Library", "url": "https://sjpl.bibliocommons.com/v2/events", "ua": UA_CHROME, "scraper": scrape_bibliocommons_sf, "kwargs": {"lib_id": "sjpl", "city_suffix": "San Jose, CA", "max_pages": 3}},
-    {"name": "San Mateo County Libraries", "url": "https://smcl.bibliocommons.com/v2/events", "ua": UA_CHROME, "scraper": scrape_bibliocommons_sf, "kwargs": {"lib_id": "smcl", "city_suffix": "San Mateo County, CA", "max_pages": 3}},
-    {"name": "Santa Clara County Library", "url": "https://sccl.bibliocommons.com/v2/events", "ua": UA_CHROME, "scraper": scrape_bibliocommons_sf, "kwargs": {"lib_id": "sccl", "city_suffix": "Santa Clara County, CA", "max_pages": 3}},
-    {"name": "Marin County Free Library", "url": "https://marinlibrary.bibliocommons.com/v2/events", "ua": UA_CHROME, "scraper": scrape_bibliocommons_sf, "kwargs": {"lib_id": "marinlibrary", "city_suffix": "Marin County, CA", "max_pages": 2}},
+    {"name": "Oakland Public Library", "url": "https://oaklandlibrary.bibliocommons.com/v2/events", "ua": UA_CHROME, "scraper": scrape_bibliocommons_sf, "kwargs": {"lib_id": "oaklandlibrary", "city_suffix": "Oakland, CA", "max_pages": 10}},
+    {"name": "San Jose Public Library", "url": "https://sjpl.bibliocommons.com/v2/events", "ua": UA_CHROME, "scraper": scrape_bibliocommons_sf, "kwargs": {"lib_id": "sjpl", "city_suffix": "San Jose, CA", "max_pages": 10}},
+    {"name": "San Mateo County Libraries", "url": "https://smcl.bibliocommons.com/v2/events", "ua": UA_CHROME, "scraper": scrape_bibliocommons_sf, "kwargs": {"lib_id": "smcl", "city_suffix": "San Mateo County, CA", "max_pages": 10}},
+    {"name": "Santa Clara County Library", "url": "https://sccl.bibliocommons.com/v2/events", "ua": UA_CHROME, "scraper": scrape_bibliocommons_sf, "kwargs": {"lib_id": "sccl", "city_suffix": "Santa Clara County, CA", "max_pages": 10}},
+    {"name": "Marin County Free Library", "url": "https://marinlibrary.bibliocommons.com/v2/events", "ua": UA_CHROME, "scraper": scrape_bibliocommons_sf, "kwargs": {"lib_id": "marinlibrary", "city_suffix": "Marin County, CA", "max_pages": 10}},
     # --- Bay Area Social Dancing, Swing, Trivia & Board Games ---
     {"name": "Bay Area Swing & Social Dancing", "url": "https://www.lindyinthepark.com/", "ua": UA_CHROME, "scraper": scrape_bay_area_swing_and_dance},
     {"name": "Bay Area Pub Trivia", "url": "https://www.brainstormer.com/", "ua": UA_CHROME, "scraper": scrape_bay_area_trivia},
@@ -3035,11 +3372,14 @@ SF_VENUES = [
     # --- Wave 11: Direct Individual Bay Area Venues Extracted from DoTheBay & Funcheap ---
     {"name": "Make-Out Room", "url": "https://www.makeoutroom.com/events", "ua": UA_CHROME, "scraper": scrape_make_out_room},
     {"name": "El Rio", "url": "https://www.elriosf.com/", "ua": UA_CHROME, "scraper": scrape_tockify_sf, "kwargs": {"calname": "elriosf2", "venue": "El Rio", "address": "3158 Mission St, San Francisco, CA 94110", "lat": 37.7467, "lng": -122.4193, "category": "nightlife"}},
+    {"name": "Mothership", "url": "https://www.mothershipbar.com/calendar", "ua": UA_CHROME, "scraper": scrape_tockify_sf, "kwargs": {"calname": "mothership", "venue": "Mothership", "address": "3152 Mission St, San Francisco, CA 94110", "lat": 37.7469, "lng": -122.4191, "category": "nightlife"}},
+    {"name": "Freight & Salvage", "url": "https://secure.thefreight.org/events", "ua": UA_CHROME, "scraper": scrape_tnew_sf, "kwargs": {"venue": "Freight & Salvage", "address": "2020 Addison St, Berkeley, CA 94704", "lat": 37.8710, "lng": -122.2694, "category": "music"}},
+    {"name": "San Francisco Performances", "url": "https://sfperformances.org/performances/performance-calendar.html", "ua": UA_CHROME, "scraper": scrape_sf_performances},
     {"name": "Public Works", "url": "https://publicsf.com/", "ua": UA_CHROME, "scraper": scrape_public_works},
     {"name": "The Midway", "url": "https://themidwaysf.com/events/", "ua": UA_CHROME, "scraper": scrape_jsonld_sf, "kwargs": {"venue": "The Midway", "address": "900 Marin St, San Francisco, CA 94124", "lat": 37.7489, "lng": -122.3858, "category": "nightlife"}},
     {"name": "Fox Theater Oakland", "url": "https://thefoxoakland.com/listing/", "ua": UA_CHROME, "scraper": scrape_fox_theater_oakland},
     {"name": "The UC Theatre (Berkeley)", "url": "https://theuctheatre.org/events", "ua": UA_CHROME, "scraper": scrape_uc_theatre},
-    {"name": "SF Public Library", "url": "https://sfpl.org/events", "ua": UA_CHROME, "scraper": scrape_sfpl_events, "kwargs": {"max_pages": 3}},
+    {"name": "SF Public Library", "url": "https://sfpl.org/events", "ua": UA_CHROME, "scraper": scrape_sfpl_events},
     {"name": "Great Star Theater", "url": "https://www.greatstartheater.org/events", "ua": UA_CHROME, "scraper": scrape_jsonld_sf, "kwargs": {"venue": "Great Star Theater", "address": "636 Jackson St, San Francisco, CA 94133", "lat": 37.7960, "lng": -122.4060, "category": "theater"}},
     {"name": "Verdi Club", "url": "https://verdiclub.net/calendar/", "ua": UA_CHROME, "scraper": scrape_jsonld_sf, "kwargs": {"venue": "Verdi Club", "address": "2424 Mariposa St, San Francisco, CA 94110", "lat": 37.7634, "lng": -122.4050, "category": "dance"}},
     {"name": "Mr. Tipple's Jazz Club", "url": "https://mrtipplessf.com/wp-json/tribe/events/v1/events", "ua": UA_CHROME, "scraper": scrape_tribe_events_api, "kwargs": {"only_nyc": False, "tz": PACIFIC, "max_pages": 2}},
@@ -3075,9 +3415,14 @@ SF_VENUES = [
     {"name": "BAMPFA (Berkeley)", "url": "https://bampfa.org/events/upcoming.ics", "ua": UA_CHROME, "scraper": scrape_ics_sf, "kwargs": {"venue": "BAMPFA", "address": "2155 Center St, Berkeley, CA 94704", "lat": 37.8705, "lng": -122.2662, "category": "film", "event_url": "https://bampfa.org/visit/calendar"}},
     {"name": "City of Berkeley Events", "url": "https://berkeleyca.gov/community-recreation/events", "ua": UA_CHROME, "scraper": scrape_generic_cards_sf, "kwargs": {"selector": ".featured-event-item, .views-row", "venue": "City of Berkeley", "address": "Berkeley, CA", "category": "community", "default_hour": 12, "skip_pattern": r"\bvirtual\b|\bzoom\b|commission|council|hearing|budget"}},
     {"name": "Computer History Museum", "url": "https://computerhistory.org/events/", "ua": UA_CHROME, "scraper": scrape_generic_cards_sf, "kwargs": {"selector": "ul.events-list li", "venue": "Computer History Museum", "address": "1401 N Shoreline Blvd, Mountain View, CA 94043", "lat": 37.4143, "lng": -122.0775, "category": "community", "default_hour": 19}},
-    {"name": "Contra Costa County Library", "url": "https://ccclib.bibliocommons.com/v2/events", "ua": UA_CHROME, "scraper": scrape_bibliocommons_sf, "kwargs": {"lib_id": "ccclib", "city_suffix": "Contra Costa County, CA", "max_pages": 3}},
-    {"name": "Alameda County Library", "url": "https://aclibrary.bibliocommons.com/v2/events", "ua": UA_CHROME, "scraper": scrape_bibliocommons_sf, "kwargs": {"lib_id": "aclibrary", "city_suffix": "Alameda County, CA", "max_pages": 3}},
-    {"name": "Palo Alto City Library", "url": "https://paloalto.bibliocommons.com/v2/events", "ua": UA_CHROME, "scraper": scrape_bibliocommons_sf, "kwargs": {"lib_id": "paloalto", "city_suffix": "Palo Alto, CA", "max_pages": 3}},
+    {"name": "Contra Costa County Library", "url": "https://ccclib.bibliocommons.com/v2/events", "ua": UA_CHROME, "scraper": scrape_bibliocommons_sf, "kwargs": {"lib_id": "ccclib", "city_suffix": "Contra Costa County, CA", "max_pages": 10}},
+    {"name": "Alameda County Library", "url": "https://aclibrary.bibliocommons.com/v2/events", "ua": UA_CHROME, "scraper": scrape_bibliocommons_sf, "kwargs": {"lib_id": "aclibrary", "city_suffix": "Alameda County, CA", "max_pages": 10}},
+    {"name": "Palo Alto City Library", "url": "https://paloalto.bibliocommons.com/v2/events", "ua": UA_CHROME, "scraper": scrape_bibliocommons_sf, "kwargs": {"lib_id": "paloalto", "city_suffix": "Palo Alto, CA", "max_pages": 10}},
+    # --- University calendars (public programs only; see sf_campus_calendars) ---
+    {"name": "Stanford Events", "url": "https://events.stanford.edu/api/2/events", "ua": UA_CHROME, "scraper": scrape_localist, "kwargs": {"school": "Stanford", "default_venue": "Stanford University", "city": "Stanford, CA"}, "default_category": "talks"},
+    {"name": "San Jose State Events", "url": "https://events.sjsu.edu/api/2/events", "ua": UA_CHROME, "scraper": scrape_localist, "kwargs": {"school": "SJSU", "default_venue": "San Jose State University", "city": "San Jose, CA"}, "default_category": "music"},
+    {"name": "UCSF Events", "url": "https://calendar.ucsf.edu/api/2/events", "ua": UA_CHROME, "scraper": scrape_localist, "kwargs": {"school": "UCSF", "default_venue": "UCSF", "city": "San Francisco, CA"}},
+    {"name": "UC Berkeley Events", "url": "https://events.berkeley.edu/live/json/events", "ua": UA_CHROME, "scraper": scrape_livewhale, "kwargs": {"school": "UC Berkeley", "default_venue": "UC Berkeley", "address": "Berkeley, CA 94720", "lat": 37.8719, "lng": -122.2585}},
     *SF_MEETUP_GROUP_SOURCES,
 ]
 _SF_SOURCE_NAMES = {v["name"].lower() for v in SF_VENUES}

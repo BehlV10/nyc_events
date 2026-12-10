@@ -1040,6 +1040,1338 @@
   {
    "slug": "the-matchmaking-social",
    "category": "party"
+  },
+  {
+   "slug": "desi-indian-f-r-i-e-n-d-s-bay-area-edition",
+   "category": "community"
+  },
+  {
+   "slug": "sanfrancisco-music-appreciation-meetup-group",
+   "category": "music"
+  },
+  {
+   "slug": "meditationinsanfrancisco-org",
+   "category": "community"
+  },
+  {
+   "slug": "bay-area-tennis-lessons",
+   "category": "sports"
+  },
+  {
+   "slug": "playyourcourt-oakland-tennis",
+   "category": "sports"
+  },
+  {
+   "slug": "playyourcourt-berkeley-tennis",
+   "category": "sports"
+  },
+  {
+   "slug": "san-francisco-health-and-wellness-having-fun-a-meetup-group",
+   "category": "food"
+  },
+  {
+   "slug": "plantify-connecting-people-to-nature",
+   "category": "outdoors"
+  },
+  {
+   "slug": "knit-one-crochet-too",
+   "category": "art"
+  },
+  {
+   "slug": "tri-valley-adventurers-guild",
+   "category": "gaming"
+  },
+  {
+   "slug": "amtgard-california-nevada-hawaii",
+   "category": "gaming"
+  },
+  {
+   "slug": "east-bay-board-gamers",
+   "category": "gaming"
+  },
+  {
+   "slug": "dvgamers",
+   "category": "gaming"
+  },
+  {
+   "slug": "bonjour-chez-nous",
+   "category": "community"
+  },
+  {
+   "slug": "bay-area-s-best-stand-up",
+   "category": "comedy"
+  },
+  {
+   "slug": "playyourcourt-walnut-creek-tennis",
+   "category": "sports"
+  },
+  {
+   "slug": "danville-argentine-dance-club",
+   "category": "dance"
+  },
+  {
+   "slug": "volleyball-group",
+   "category": "sports"
+  },
+  {
+   "slug": "bayareasfconversation-meetup",
+   "category": "community"
+  },
+  {
+   "slug": "meetup-group-jxmlljih",
+   "category": "dance"
+  },
+  {
+   "slug": "bollyx-fitness",
+   "category": "dance"
+  },
+  {
+   "slug": "u-s-national-parks-quest-group",
+   "category": "outdoors"
+  },
+  {
+   "slug": "superfabs",
+   "category": "outdoors"
+  },
+  {
+   "slug": "peninsula-trail-running",
+   "category": "sports"
+  },
+  {
+   "slug": "mountain-view-area-runclub",
+   "category": "sports"
+  },
+  {
+   "slug": "meetup-group-dmnjqpum",
+   "category": "sports"
+  },
+  {
+   "slug": "bayarearunners",
+   "category": "outdoors"
+  },
+  {
+   "slug": "mere-mortals-mountain-biking",
+   "category": "outdoors"
+  },
+  {
+   "slug": "sunnyvale-los-altos-road-biking",
+   "category": "outdoors"
+  },
+  {
+   "slug": "southbayfriends",
+   "category": "gaming"
+  },
+  {
+   "slug": "fremont-board-games-meetup-group",
+   "category": "gaming"
+  },
+  {
+   "slug": "mountain-view-chess-club",
+   "category": "gaming"
+  },
+  {
+   "slug": "monday-night-university-ave-chess-at-crepevine",
+   "category": "gaming"
+  },
+  {
+   "slug": "offbeatfun",
+   "category": "gaming"
+  },
+  {
+   "slug": "umunhum",
+   "category": "gaming"
+  },
+  {
+   "slug": "san-jose-writers-block",
+   "category": "books"
+  },
+  {
+   "slug": "let-s-write-away",
+   "category": "books"
+  },
+  {
+   "slug": "palo-alto-round-tables-language-meetup",
+   "category": "community"
+  },
+  {
+   "slug": "caffe-italiano-italian-language-meetup",
+   "category": "community"
+  },
+  {
+   "slug": "self-society",
+   "category": "community"
+  },
+  {
+   "slug": "mountain-view-japanese-conversation-corner",
+   "category": "community"
+  },
+  {
+   "slug": "meetup-group-fokfdwkf",
+   "category": "art"
+  },
+  {
+   "slug": "schola-saint-george-sf-bay-area",
+   "category": "art"
+  },
+  {
+   "slug": "meetup-group-kurqdmxl",
+   "category": "music"
+  },
+  {
+   "slug": "bayareashowcase",
+   "category": "music"
+  },
+  {
+   "slug": "san-jose-diet-meetup-group",
+   "category": "sports"
+  },
+  {
+   "slug": "san-jose-spiral-dynamics-meetup-group",
+   "category": "sports"
+  },
+  {
+   "slug": "unitypaloalto",
+   "category": "sports"
+  },
+  {
+   "slug": "bodhisvusa",
+   "category": "community"
+  },
+  {
+   "slug": "tennis-318",
+   "category": "sports"
+  },
+  {
+   "slug": "fremontvolleyball",
+   "category": "sports"
+  },
+  {
+   "slug": "sunnyvale-volleyball",
+   "category": "sports"
+  },
+  {
+   "slug": "santaclaralunchtimevolleyball",
+   "category": "sports"
+  },
+  {
+   "slug": "sunnyvalelunchtimevolleyball",
+   "category": "sports"
+  },
+  {
+   "slug": "santa-clara-casual-volleyball",
+   "category": "sports"
+  },
+  {
+   "slug": "footy-soccer-with-bay-wolves-fc",
+   "category": "sports"
+  },
+  {
+   "slug": "playyourcourt-greater-san-jose-tennis",
+   "category": "sports"
+  },
+  {
+   "slug": "paloaltotennis",
+   "category": "sports"
+  },
+  {
+   "slug": "southbaysoftball",
+   "category": "sports"
+  },
+  {
+   "slug": "csix-connect",
+   "category": "sports"
+  },
+  {
+   "slug": "gen-ai",
+   "category": "community"
+  },
+  {
+   "slug": "billy-defrank-lgbtq-community-center",
+   "category": "music"
+  },
+  {
+   "slug": "black-phd-students-in-the-sf-bay-area",
+   "category": "community"
+  },
+  {
+   "slug": "active-pups-and-people",
+   "category": "outdoors"
+  },
+  {
+   "slug": "san-carlos-friendly-meetup-group",
+   "category": "books"
+  },
+  {
+   "slug": "burlingame-soccer",
+   "category": "sports"
+  },
+  {
+   "slug": "playyourcourt-fremont-tennis",
+   "category": "sports"
+  },
+  {
+   "slug": "sanjoseultimatefrisbee",
+   "category": "sports"
+  },
+  {
+   "slug": "the-yard-coffee",
+   "category": "outdoors"
+  },
+  {
+   "slug": "spanish-speakers-east-of-the-caldecott",
+   "category": "community"
+  },
+  {
+   "slug": "vallejo-fiber-artists",
+   "category": "art"
+  },
+  {
+   "slug": "east-bay-runners",
+   "category": "sports"
+  },
+  {
+   "slug": "meetup-group-wgyvplpj",
+   "category": "gaming"
+  },
+  {
+   "slug": "bayarea-competitive-cricket",
+   "category": "gaming"
+  },
+  {
+   "slug": "charla-biblica-contra-costa",
+   "category": "dance"
+  },
+  {
+   "slug": "eye-of-newt",
+   "category": "community"
+  },
+  {
+   "slug": "dublin-pickup-soccer-meetup",
+   "category": "sports"
+  },
+  {
+   "slug": "san-ramon-cricket-meetup-group",
+   "category": "sports"
+  },
+  {
+   "slug": "norcalasianamerican",
+   "category": "community"
+  },
+  {
+   "slug": "playyourcourt-san-mateo-tennis",
+   "category": "sports"
+  },
+  {
+   "slug": "silicon-valley-tennis-club",
+   "category": "sports"
+  },
+  {
+   "slug": "coastal-women-of-a-certain-vintage",
+   "category": "outdoors"
+  },
+  {
+   "slug": "north-bay-social-group-20s-and-30s",
+   "category": "gaming"
+  },
+  {
+   "slug": "sonoma-marin-brat-pack",
+   "category": "gaming"
+  },
+  {
+   "slug": "rise-by-we-san-francisco-patio-top-yoga",
+   "category": "sports"
+  },
+  {
+   "slug": "san-francisco-outdoor-soccer-meetup-group",
+   "category": "sports"
+  },
+  {
+   "slug": "fleet-feet-pleasanton-race-club",
+   "category": "sports"
+  },
+  {
+   "slug": "pleasanton-pedalers",
+   "category": "outdoors"
+  },
+  {
+   "slug": "tenniswinners",
+   "category": "sports"
+  },
+  {
+   "slug": "mandarinlanguage",
+   "category": "community"
+  },
+  {
+   "slug": "chips-qahwa-from-tape-out-to-tokens",
+   "category": "music"
+  },
+  {
+   "slug": "san-francisco-pub-quiz",
+   "category": "gaming"
+  },
+  {
+   "slug": "life-drawing-at-faultline-gallery-in-oakland",
+   "category": "art"
+  },
+  {
+   "slug": "peninsula-astronomical-society",
+   "category": "community"
+  },
+  {
+   "slug": "south-bay-indoor-outdoor-activities-group",
+   "category": "dance"
+  },
+  {
+   "slug": "occasional-weekend-board-games-in-san-jose",
+   "category": "gaming"
+  },
+  {
+   "slug": "california-native-plant-society-santa-clara-valley-chapter",
+   "category": "gaming"
+  },
+  {
+   "slug": "mountain-view-science-fiction-and-fantasy-writing-group",
+   "category": "books"
+  },
+  {
+   "slug": "write-brew-san-jose-writers-club",
+   "category": "books"
+  },
+  {
+   "slug": "south-bay-ping-pong",
+   "category": "sports"
+  },
+  {
+   "slug": "soccer-4v4-with-lights",
+   "category": "sports"
+  },
+  {
+   "slug": "over-40-mens-pick-up-basketball",
+   "category": "sports"
+  },
+  {
+   "slug": "make-new-friends-in-the-bay",
+   "category": "music"
+  },
+  {
+   "slug": "upbay-country-line-dancing-meetup-group",
+   "category": "dance"
+  },
+  {
+   "slug": "mensgroup",
+   "category": "music"
+  },
+  {
+   "slug": "luna-del-soul-house-of-dance",
+   "category": "dance"
+  },
+  {
+   "slug": "bay-area-new-beginnings",
+   "category": "outdoors"
+  },
+  {
+   "slug": "san-jose-salsa-dancing-and-social",
+   "category": "dance"
+  },
+  {
+   "slug": "sip-and-speak-in-campbell",
+   "category": "dance"
+  },
+  {
+   "slug": "kapwawellness",
+   "category": "community"
+  },
+  {
+   "slug": "anythingfun",
+   "category": "sports"
+  },
+  {
+   "slug": "bayarea-tennis",
+   "category": "sports"
+  },
+  {
+   "slug": "evolibri",
+   "category": "community"
+  },
+  {
+   "slug": "drink-and-draw-bay",
+   "category": "art"
+  },
+  {
+   "slug": "peninsula-euchre-club",
+   "category": "gaming"
+  },
+  {
+   "slug": "palo-alto-french-language-meetup",
+   "category": "community"
+  },
+  {
+   "slug": "south-bay-brazilian-portuguese-conversation-and-culture",
+   "category": "music"
+  },
+  {
+   "slug": "palo-alto-zen-meditation-meetup-group",
+   "category": "community"
+  },
+  {
+   "slug": "drawing-meats",
+   "category": "art"
+  },
+  {
+   "slug": "sfbayareafurs",
+   "category": "gaming"
+  },
+  {
+   "slug": "tri-valley-yarn-thread-crafters",
+   "category": "art"
+  },
+  {
+   "slug": "groupcircuittraining",
+   "category": "sports"
+  },
+  {
+   "slug": "strive-networking",
+   "category": "community"
+  },
+  {
+   "slug": "cavalierspaniel-58",
+   "category": "food"
+  },
+  {
+   "slug": "ffover40",
+   "category": "books"
+  },
+  {
+   "slug": "velogirls",
+   "category": "outdoors"
+  },
+  {
+   "slug": "trektriv",
+   "category": "gaming"
+  },
+  {
+   "slug": "french-bulldog-meetup",
+   "category": "community"
+  },
+  {
+   "slug": "oakland-barefoot-running-meetup",
+   "category": "sports"
+  },
+  {
+   "slug": "shutupandwritesiliconvalley",
+   "category": "books"
+  },
+  {
+   "slug": "kannon-do-bay-area-zen-meditation-group",
+   "category": "community"
+  },
+  {
+   "slug": "german-shepherds-of-the-south-bay-area",
+   "category": "outdoors"
+  },
+  {
+   "slug": "meditate-with-a-monk-in-sonoma-county",
+   "category": "community"
+  },
+  {
+   "slug": "ananda-palo-alto-meditation-group",
+   "category": "sports"
+  },
+  {
+   "slug": "futbol",
+   "category": "sports"
+  },
+  {
+   "slug": "santa-cruz-speaks-french-meetup-group",
+   "category": "community"
+  },
+  {
+   "slug": "badmintoninbayarea",
+   "category": "sports"
+  },
+  {
+   "slug": "bay-area-hiking-walking-outdoors-meetup",
+   "category": "outdoors"
+  },
+  {
+   "slug": "south-bay-origami-enthusiasts",
+   "category": "art"
+  },
+  {
+   "slug": "dharma-alive-incubator-group",
+   "category": "sports"
+  },
+  {
+   "slug": "om-meditation",
+   "category": "community"
+  },
+  {
+   "slug": "sociallanguage",
+   "category": "community"
+  },
+  {
+   "slug": "SanFranciscoHostel",
+   "category": "food"
+  },
+  {
+   "slug": "game-kastle-fremont",
+   "category": "gaming"
+  },
+  {
+   "slug": "advanced-tennis-players",
+   "category": "sports"
+  },
+  {
+   "slug": "unity-of-walnut-creek",
+   "category": "art"
+  },
+  {
+   "slug": "menloparklibrary",
+   "category": "books"
+  },
+  {
+   "slug": "loungeasiaamericas",
+   "category": "community"
+  },
+  {
+   "slug": "5-or-6-g-spot",
+   "category": "community"
+  },
+  {
+   "slug": "vintage-women-of-the-south-bay",
+   "category": "comedy"
+  },
+  {
+   "slug": "san-jose-bucket-list-group-travel",
+   "category": "outdoors"
+  },
+  {
+   "slug": "dbsasiliconvalley",
+   "category": "art"
+  },
+  {
+   "slug": "san-francisco-bucket-list-group-travel",
+   "category": "outdoors"
+  },
+  {
+   "slug": "bay-area-foragers",
+   "category": "food"
+  },
+  {
+   "slug": "board-to-death-gaming-until-we-drop",
+   "category": "gaming"
+  },
+  {
+   "slug": "santa-clara-pick-up-soccer-meetup-group",
+   "category": "sports"
+  },
+  {
+   "slug": "euro-58",
+   "category": "gaming"
+  },
+  {
+   "slug": "sf-bay-metal",
+   "category": "music"
+  },
+  {
+   "slug": "20s30ssfgals",
+   "category": "food"
+  },
+  {
+   "slug": "https-sites-google-com-view-peninsulaoutdoorpainters-home",
+   "category": "outdoors"
+  },
+  {
+   "slug": "bay-area-single-parents",
+   "category": "dance"
+  },
+  {
+   "slug": "self-help-self-improvement-meetup",
+   "category": "comedy"
+  },
+  {
+   "slug": "bi-plus-south-bay",
+   "category": "community"
+  },
+  {
+   "slug": "meetup-group-ghfhwufc",
+   "category": "sports"
+  },
+  {
+   "slug": "palo-alto-fun-healthy-living-meetup-group",
+   "category": "outdoors"
+  },
+  {
+   "slug": "bayarearpg",
+   "category": "gaming"
+  },
+  {
+   "slug": "sj-astronomy",
+   "category": "art"
+  },
+  {
+   "slug": "sv-developer-network",
+   "category": "community"
+  },
+  {
+   "slug": "bad-idea-startup-meetup-silicon-valley",
+   "category": "art"
+  },
+  {
+   "slug": "gamelandia",
+   "category": "gaming"
+  },
+  {
+   "slug": "trail-running-group",
+   "category": "sports"
+  },
+  {
+   "slug": "rabn-sv",
+   "category": "community"
+  },
+  {
+   "slug": "tech_ai_careers_entrepreneurship_",
+   "category": "community"
+  },
+  {
+   "slug": "blood-on-the-clocktower-in-the-park",
+   "category": "gaming"
+  },
+  {
+   "slug": "south-bay-mahjong-sundays",
+   "category": "gaming"
+  },
+  {
+   "slug": "weekly-meditation-in-palo-alto-reset-reconnect-in-30-min",
+   "category": "sports"
+  },
+  {
+   "slug": "tech_ai_careers_entrepreneurship",
+   "category": "art"
+  },
+  {
+   "slug": "https-addictedtolife319-com",
+   "category": "community"
+  },
+  {
+   "slug": "nintendo-gamers-club",
+   "category": "gaming"
+  },
+  {
+   "slug": "skiandcruiseadventureclub",
+   "category": "outdoors"
+  },
+  {
+   "slug": "sf-photo",
+   "category": "art"
+  },
+  {
+   "slug": "oakland-sailing-meetup-group",
+   "category": "outdoors"
+  },
+  {
+   "slug": "bay-area-french-bulldog-meet-up",
+   "category": "community"
+  },
+  {
+   "slug": "sfbulldogs",
+   "category": "community"
+  },
+  {
+   "slug": "san-francisco-shihtzu-meetup",
+   "category": "community"
+  },
+  {
+   "slug": "place-community",
+   "category": "outdoors"
+  },
+  {
+   "slug": "book-by-the-beach",
+   "category": "outdoors"
+  },
+  {
+   "slug": "bay-area-tango",
+   "category": "dance"
+  },
+  {
+   "slug": "san-francisco-green-drinks-meetup",
+   "category": "food"
+  },
+  {
+   "slug": "learn-and-play-go",
+   "category": "gaming"
+  },
+  {
+   "slug": "sunnyvale-rec-volleyball-group",
+   "category": "sports"
+  },
+  {
+   "slug": "meetup-group-izaxokjx",
+   "category": "sports"
+  },
+  {
+   "slug": "hiking-and-more",
+   "category": "outdoors"
+  },
+  {
+   "slug": "baylisa",
+   "category": "community"
+  },
+  {
+   "slug": "big-data-meetup-linkedin",
+   "category": "community"
+  },
+  {
+   "slug": "chihuahuas",
+   "category": "community"
+  },
+  {
+   "slug": "slowfoodsouthbay",
+   "category": "outdoors"
+  },
+  {
+   "slug": "woo-wander-wonder",
+   "category": "community"
+  },
+  {
+   "slug": "point-richmond-gamers",
+   "category": "gaming"
+  },
+  {
+   "slug": "peninsula-ladies-social-group",
+   "category": "art"
+  },
+  {
+   "slug": "sfbayareabasenjis",
+   "category": "community"
+  },
+  {
+   "slug": "venturepad",
+   "category": "food"
+  },
+  {
+   "slug": "frenchbulldog-131",
+   "category": "community"
+  },
+  {
+   "slug": "marin-and-the-city",
+   "category": "outdoors"
+  },
+  {
+   "slug": "pacificml",
+   "category": "gaming"
+  },
+  {
+   "slug": "retiree-club",
+   "category": "outdoors"
+  },
+  {
+   "slug": "bayareamoviemaking",
+   "category": "film"
+  },
+  {
+   "slug": "active-asian-american-communities-aaac",
+   "category": "food"
+  },
+  {
+   "slug": "bay-area-dodgeball",
+   "category": "sports"
+  },
+  {
+   "slug": "coffee-social-group",
+   "category": "food"
+  },
+  {
+   "slug": "stevenscreekstriders-com",
+   "category": "sports"
+  },
+  {
+   "slug": "travel-women",
+   "category": "outdoors"
+  },
+  {
+   "slug": "last-minute-backpackers",
+   "category": "outdoors"
+  },
+  {
+   "slug": "mindfulness-wellness-and-mother-nature",
+   "category": "gaming"
+  },
+  {
+   "slug": "sporty",
+   "category": "sports"
+  },
+  {
+   "slug": "berkeley-startup-idea-to-ipo",
+   "category": "art"
+  },
+  {
+   "slug": "bay-area-polyamory-collective",
+   "category": "gaming"
+  },
+  {
+   "slug": "storyswaps",
+   "category": "music"
+  },
+  {
+   "slug": "career-job-search-events",
+   "category": "community"
+  },
+  {
+   "slug": "the-chess-players",
+   "category": "gaming"
+  },
+  {
+   "slug": "palo-alto-practice-spanish-meetup",
+   "category": "community"
+  },
+  {
+   "slug": "san-francisco-outdoor-adventure-meetup",
+   "category": "outdoors"
+  },
+  {
+   "slug": "moviemakingbay",
+   "category": "theater"
+  },
+  {
+   "slug": "ultimate-football-walnut-creek",
+   "category": "sports"
+  },
+  {
+   "slug": "sv-cspn",
+   "category": "dance"
+  },
+  {
+   "slug": "interrobang",
+   "category": "books"
+  },
+  {
+   "slug": "south-bay-art",
+   "category": "art"
+  },
+  {
+   "slug": "foodstartups",
+   "category": "food"
+  },
+  {
+   "slug": "sustainable-homesteading-in-the-south-bay",
+   "category": "food"
+  },
+  {
+   "slug": "sv_tech_entrepreneurship_ai_venture_capital",
+   "category": "art"
+  },
+  {
+   "slug": "snowdrifters",
+   "category": "outdoors"
+  },
+  {
+   "slug": "something-punny-wc-edition",
+   "category": "books"
+  },
+  {
+   "slug": "petaluma-billiards-club-meetup-group",
+   "category": "gaming"
+  },
+  {
+   "slug": "meetup-com-sfbarc",
+   "category": "outdoors"
+  },
+  {
+   "slug": "salt-and-pepper",
+   "category": "theater"
+  },
+  {
+   "slug": "california-native-plant-society-marin-chapter-meetup",
+   "category": "outdoors"
+  },
+  {
+   "slug": "moretoexplore",
+   "category": "outdoors"
+  },
+  {
+   "slug": "marincountyprofessionalnetworkingmeetupgroup",
+   "category": "community"
+  },
+  {
+   "slug": "southbayimprovfun",
+   "category": "music"
+  },
+  {
+   "slug": "badminton-net-flix-and-kill",
+   "category": "sports"
+  },
+  {
+   "slug": "south-bay-knit-crochet",
+   "category": "art"
+  },
+  {
+   "slug": "palomoarchery",
+   "category": "food"
+  },
+  {
+   "slug": "mms-sf",
+   "category": "community"
+  },
+  {
+   "slug": "d57_toastmasters_clubs_meetup_group",
+   "category": "community"
+  },
+  {
+   "slug": "north-bay-landscape-photography",
+   "category": "art"
+  },
+  {
+   "slug": "southbayramblershikinggroup",
+   "category": "outdoors"
+  },
+  {
+   "slug": "queertaiko",
+   "category": "community"
+  },
+  {
+   "slug": "childfree-by-choice-women",
+   "category": "music"
+  },
+  {
+   "slug": "yoga-pranayama-north-san-jose",
+   "category": "outdoors"
+  },
+  {
+   "slug": "mill-valley-pug-and-frenchie-sunday",
+   "category": "community"
+  },
+  {
+   "slug": "san-francisco-lgbt-dungeons-and-dragons-group",
+   "category": "gaming"
+  },
+  {
+   "slug": "sunday-chai-circle-for-women",
+   "category": "books"
+  },
+  {
+   "slug": "phirse",
+   "category": "dance"
+  },
+  {
+   "slug": "pleasanton-soccer-pickup-group",
+   "category": "sports"
+  },
+  {
+   "slug": "silicon-valley-ar-vr-content-entrepreneurs",
+   "category": "community"
+  },
+  {
+   "slug": "peninsulasocialandnetworkingmeetup",
+   "category": "food"
+  },
+  {
+   "slug": "buddhagatemonastery",
+   "category": "community"
+  },
+  {
+   "slug": "coco-urban-farm-meetup-group",
+   "category": "outdoors"
+  },
+  {
+   "slug": "odooapps",
+   "category": "community"
+  },
+  {
+   "slug": "sukhayoga",
+   "category": "dance"
+  },
+  {
+   "slug": "hr-and-tech-sf",
+   "category": "food"
+  },
+  {
+   "slug": "letip-of-fremont",
+   "category": "community"
+  },
+  {
+   "slug": "san-francisco-fantasy-book-club",
+   "category": "books"
+  },
+  {
+   "slug": "sf_anime_social_club",
+   "category": "gaming"
+  },
+  {
+   "slug": "bay-area-music-circle",
+   "category": "music"
+  },
+  {
+   "slug": "oaktownimprov",
+   "category": "music"
+  },
+  {
+   "slug": "authentic-relating-and-original-circling-approach-marin",
+   "category": "community"
+  },
+  {
+   "slug": "bayarea-woc-hikers",
+   "category": "sports"
+  },
+  {
+   "slug": "san-francisco-beach-wrestling-club",
+   "category": "sports"
+  },
+  {
+   "slug": "san-mateo-bollywood-dance-meetup-group",
+   "category": "sports"
+  },
+  {
+   "slug": "philosophers-and-gamblers",
+   "category": "books"
+  },
+  {
+   "slug": "longlist-hits-and-near-misses-from-the-booker-prize-etc",
+   "category": "books"
+  },
+  {
+   "slug": "eastbayreaders",
+   "category": "books"
+  },
+  {
+   "slug": "explorethebay",
+   "category": "dance"
+  },
+  {
+   "slug": "silicon-valley-salsa-club",
+   "category": "dance"
+  },
+  {
+   "slug": "san-jose-mid-week-hikers-group",
+   "category": "outdoors"
+  },
+  {
+   "slug": "the_good_life",
+   "category": "gaming"
+  },
+  {
+   "slug": "womens-book-club-wine-and-snacks",
+   "category": "books"
+  },
+  {
+   "slug": "women-s-fun-times-together",
+   "category": "books"
+  },
+  {
+   "slug": "bay-area-social-introverts",
+   "category": "art"
+  },
+  {
+   "slug": "our-hub-a-bay-area-art-wellness-community",
+   "category": "art"
+  },
+  {
+   "slug": "scv-knitters",
+   "category": "art"
+  },
+  {
+   "slug": "glow-girl-social-club",
+   "category": "gaming"
+  },
+  {
+   "slug": "california-peakbagging",
+   "category": "outdoors"
+  },
+  {
+   "slug": "sfmensa",
+   "category": "gaming"
+  },
+  {
+   "slug": "san-mateo-happy-hour-with-new-friends",
+   "category": "community"
+  },
+  {
+   "slug": "the-drive",
+   "category": "sports"
+  },
+  {
+   "slug": "san-mateo-soccer-for-beginners",
+   "category": "sports"
+  },
+  {
+   "slug": "kidsagainsthungerbayarea",
+   "category": "food"
+  },
+  {
+   "slug": "bayareasocial30s40s",
+   "category": "outdoors"
+  },
+  {
+   "slug": "upcycle",
+   "category": "outdoors"
+  },
+  {
+   "slug": "astrophotography-under-dark-skies",
+   "category": "art"
+  },
+  {
+   "slug": "studio-203-figure-drawing",
+   "category": "art"
+  },
+  {
+   "slug": "sfvegansociety",
+   "category": "outdoors"
+  },
+  {
+   "slug": "bay-area-girls-who-love-wine",
+   "category": "food"
+  },
+  {
+   "slug": "30s-40s-make-new-friends-east-bay",
+   "category": "outdoors"
+  },
+  {
+   "slug": "redwood-city-social-meetup",
+   "category": "dance"
+  },
+  {
+   "slug": "masalamic",
+   "category": "dance"
+  },
+  {
+   "slug": "south-bay-social-circle",
+   "category": "dance"
+  },
+  {
+   "slug": "hiking-friends",
+   "category": "outdoors"
+  },
+  {
+   "slug": "san-jose-neurodiverse-universe-meetup-group",
+   "category": "outdoors"
+  },
+  {
+   "slug": "lets-get-healthier",
+   "category": "sports"
+  },
+  {
+   "slug": "redwood-city-board-games-meetup-group",
+   "category": "gaming"
+  },
+  {
+   "slug": "maker-nexus",
+   "category": "gaming"
+  },
+  {
+   "slug": "vegan-womens-social-club",
+   "category": "books"
+  },
+  {
+   "slug": "bookishgirls",
+   "category": "books"
+  },
+  {
+   "slug": "sblbclub",
+   "category": "books"
+  },
+  {
+   "slug": "lesgaulois",
+   "category": "community"
+  },
+  {
+   "slug": "bay-area-creative-photo-shoots",
+   "category": "art"
+  },
+  {
+   "slug": "south-bay-music-production-meetup-group",
+   "category": "music"
+  },
+  {
+   "slug": "bay-area-musicians-meetup",
+   "category": "music"
+  },
+  {
+   "slug": "the-san-jose-pop-up-choir",
+   "category": "music"
+  },
+  {
+   "slug": "sunnyvale-yoga-meetup-at-the-park",
+   "category": "sports"
+  },
+  {
+   "slug": "zen-meditation-and-buddhism-course-chung-tai-zen-center",
+   "category": "community"
+  },
+  {
+   "slug": "southbay-tennis-and-pickleball",
+   "category": "sports"
+  },
+  {
+   "slug": "the-south-bayladies-lunch-club",
+   "category": "food"
+  },
+  {
+   "slug": "bootstrappers-breakfast-sv",
+   "category": "art"
+  },
+  {
+   "slug": "project_management_world",
+   "category": "art"
+  },
+  {
+   "slug": "american-mahjong-in-palo-alto",
+   "category": "gaming"
+  },
+  {
+   "slug": "norcalia",
+   "category": "gaming"
+  },
+  {
+   "slug": "san-francisco-peninsula-lesbian-sapphic-queer-women",
+   "category": "art"
+  },
+  {
+   "slug": "queer-fun-fridays",
+   "category": "community"
+  },
+  {
+   "slug": "diablo-valley-homeschool-group",
+   "category": "community"
+  },
+  {
+   "slug": "italian-354",
+   "category": "community"
+  },
+  {
+   "slug": "bond-bloom",
+   "category": "outdoors"
+  },
+  {
+   "slug": "https-www-mentordiscoverinspire-org",
+   "category": "community"
+  },
+  {
+   "slug": "asian-americans-of-the-bay-area",
+   "category": "dance"
+  },
+  {
+   "slug": "san-mateo-theater-concerts-meetup-group",
+   "category": "dance"
+  },
+  {
+   "slug": "wine-country-millenials",
+   "category": "gaming"
+  },
+  {
+   "slug": "pacific-empire-chorus",
+   "category": "music"
+  },
+  {
+   "slug": "the-watershed-project",
+   "category": "outdoors"
+  },
+  {
+   "slug": "stitching-social-for-knitters-crocheters-crafters",
+   "category": "art"
+  },
+  {
+   "slug": "silicon-valley-filmtech",
+   "category": "film"
   }
  ]
 }
