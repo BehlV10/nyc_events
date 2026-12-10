@@ -151,5 +151,23 @@ class SfShareImageTest(unittest.TestCase):
         self.assertNotIn("banner-sf.jpg", tags)
 
 
+class SfSeasonalDisplaysTest(unittest.TestCase):
+    def test_dickens_fair_is_weekends_only_in_pacific_time(self):
+        from datetime import date
+        from zoneinfo import ZoneInfo
+        import sf_scrapers
+        (fair,) = [v for v in sf_scrapers.SF_SEASONAL_DISPLAYS if "Dickens" in v["name"]]
+        self.assertIn(fair, sf_scrapers.SF_VENUES)
+        kw = dict(fair["kwargs"], start="2000-01-01", end="2100-01-01")
+        evs = fair["scraper"](fair["url"], "ua", **kw)
+        pac = ZoneInfo("America/Los_Angeles")
+        self.assertTrue(evs)
+        for e in evs:
+            t = datetime.fromisoformat(e["date"]).astimezone(pac)
+            self.assertIn(t.weekday(), (5, 6))
+            self.assertEqual((t.hour, datetime.fromisoformat(e["end"]).astimezone(pac).hour), (10, 18))
+        self.assertLess(date.fromisoformat(fair["kwargs"]["start"]), date.fromisoformat(fair["kwargs"]["end"]))
+
+
 if __name__ == "__main__":
     unittest.main()

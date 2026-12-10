@@ -29,6 +29,7 @@ from scrapers import (
     scrape_dice_venue,
     scrape_eventbrite_organizer,
     scrape_meetup,
+    scrape_seasonal_nights,
     scrape_squarespace_calendar,
     scrape_tribe_events_api,
 )
@@ -286,6 +287,41 @@ def load_chi_meetup_group_sources(path=CHI_MEETUP_GROUPS_FILE):
 
 _MEETUP_FIND = "https://www.meetup.com/find/?location=us--il--{place}&source=EVENTS"
 
+# Big multi-week holiday displays that no feed lists night by night. Dates, hours and closed
+# nights checked on each venue's own page on 2026-12-10; update them each November.
+CHI_SEASONAL_DISPLAYS = [
+    {"name": "Lincoln Park Zoo ZooLights", "url": "https://www.lpzoo.org/event/zoolights/", "ua": UA_CHROME, "scraper": scrape_seasonal_nights,
+     "kwargs": {"name": "ZooLights at Lincoln Park Zoo", "venue": "Lincoln Park Zoo", "address": "2001 N Clark St, Chicago, IL 60614",
+                "start": "2026-11-20", "end": "2027-01-03", "open_time": "16:30", "close_time": "21:00",
+                # Thanksgiving, three Tuesdays, Christmas Eve and Day; Dec 10 is a 21+ ticketed party only.
+                "closed": ("2026-11-26", "2026-12-01", "2026-12-08", "2026-12-10", "2026-12-15", "2026-12-24", "2026-12-25"),
+                "price": "$7–$20", "category": "outdoors", "lat": 41.9211, "lng": -87.6340, "tz": "America/Chicago",
+                "description": "Millions of lights across the zoo, with rides, Santa (through Dec 23) and carolers on Sundays. "
+                               "Last entry 8:30 PM. Free with a timed ticket on Mondays except Dec 21 and 28."}},
+    {"name": "Chicago Botanic Garden Lightscape", "url": "https://www.chicagobotanic.org/lightscape", "ua": UA_CHROME, "scraper": scrape_seasonal_nights,
+     "kwargs": {"name": "Lightscape at the Chicago Botanic Garden", "venue": "Chicago Botanic Garden", "address": "1000 Lake Cook Rd, Glencoe, IL 60022",
+                "start": "2026-11-13", "end": "2027-01-03", "open_time": "16:30",
+                "closed": ("2026-11-26", "2026-12-25"),
+                "price": "Timed tickets, price varies by date", "category": "outdoors", "lat": 42.1497, "lng": -87.7900, "tz": "America/Chicago",
+                "description": "An illuminated trail through the Garden with 24 light installations, 20 of them new this year. "
+                               "Open until 10:30 PM most nights (9:30 PM on some); nonmember parking extra."}},
+    {"name": "Morton Arboretum Illumination", "url": "https://mortonarb.org/explore/activities/exhibitions/illumination/", "ua": UA_CHROME, "scraper": scrape_seasonal_nights,
+     "kwargs": {"name": "Illumination at The Morton Arboretum", "venue": "The Morton Arboretum", "address": "4100 Illinois Route 53, Lisle, IL 60532",
+                "start": "2026-11-14", "end": "2027-01-02", "open_time": "16:30",
+                "closed": ("2026-12-24", "2026-12-25"),
+                "price": "Timed tickets", "category": "outdoors", "lat": 41.8164, "lng": -88.0690, "tz": "America/Chicago",
+                "description": "The Arboretum's lit-up woodland trail, with a 400-foot aurora-inspired canopy among four new installations "
+                               "and the Pine Whistle Railroad model-train add-on."}},
+    # christkindlmarket.com currently serves casino spam, so the listing links Choose Chicago's guide.
+    {"name": "Christkindlmarket Chicago (Daley Plaza)", "url": "https://www.choosechicago.com/articles/holidays/christkindlmarket-guide/", "ua": UA_CHROME,
+     "scraper": scrape_seasonal_nights,
+     "kwargs": {"name": "Christkindlmarket Chicago", "venue": "Daley Plaza", "address": "50 W Washington St, Chicago, IL 60602",
+                "start": "2026-11-20", "end": "2026-12-24",
+                "price": "Free", "category": "markets", "lat": 41.8840, "lng": -87.6302, "tz": "America/Chicago",
+                "description": "The German-style holiday market's 30th year in the Loop: Glühwein in the souvenir mug, "
+                               "roasted nuts, ornaments and gifts. Open daily through Christmas Eve."}},
+]
+
 CHI_VENUES = [
     # --- City-wide ticketing and listing feeds (each event links its own page) ---
     {"name": "Ticketmaster (Chicago)", "url": "https://www.ticketmaster.com/discover/chicago", "ua": UA_CHROME, "scraper": scrape_ticketmaster_chicago},
@@ -304,6 +340,8 @@ CHI_VENUES = [
     # --- Public libraries ---
     {"name": "Chicago Public Library", "url": "https://chipublib.bibliocommons.com/v2/events", "ua": UA_CHROME, "scraper": scrape_bibliocommons_chicago,
      "kwargs": {"lib_id": "chipublib", "city_suffix": "Chicago, IL", "max_pages": 4}},
+    # --- Hand-maintained holiday displays (one listing per open night; update the dates each season) ---
+    *CHI_SEASONAL_DISPLAYS,
     *load_chi_eventbrite_sources(),
     *load_chi_discovered_sources(),
     *load_chi_meetup_group_sources(),
