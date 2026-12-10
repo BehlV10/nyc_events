@@ -189,5 +189,70 @@ class ChicagoPageTest(unittest.TestCase):
             self.assertIn("/chicago", index["days"][0]["url"])
 
 
+class SeasonalDisplaysTest(unittest.TestCase):
+    """Holiday light shows and markets listed once per open night, so they reach the day files."""
+
+    def _run(self, **kw):
+        import scrapers
+        today = datetime.now(cities.CENTRAL).date()
+        args = dict(name="ZooLights", venue="Lincoln Park Zoo", address="2001 N Clark St, Chicago, IL 60614",
+                    start=(today - timedelta(days=3)).isoformat(), end=(today + timedelta(days=6)).isoformat(),
+                    description="Lights.", open_time="16:30", close_time="21:00", tz="America/Chicago",
+                    lat=41.9211, lng=-87.634)
+        args.update(kw)
+        return today, scrapers.scrape_seasonal_nights("https://www.lpzoo.org/event/zoolights/", "ua", **args)
+
+    def test_one_listing_per_open_night_from_today(self):
+        today, evs = self._run(closed=((datetime.now(cities.CENTRAL).date() + timedelta(days=2)).isoformat(),))
+        days = [datetime.fromisoformat(e["date"]).astimezone(cities.CENTRAL) for e in evs]
+        self.assertEqual(len(evs), 6)  # today..today+6 minus the closed night
+        self.assertEqual(days[0].date(), today)
+        self.assertNotIn(today + timedelta(days=2), [d.date() for d in days])
+        self.assertTrue(all((d.hour, d.minute) == (16, 30) for d in days))
+        end = datetime.fromisoformat(evs[0]["end"]).astimezone(cities.CENTRAL)
+        self.assertEqual((end.date(), end.hour), (today, 21))
+        self.assertEqual((evs[0]["lat"], evs[0]["lng"]), (41.9211, -87.634))
+
+    def test_weekdays_untimed_and_finished_runs(self):
+        today, evs = self._run(open_time=None, close_time=None, weekdays=(5, 6))
+        self.assertTrue(evs and all(datetime.fromisoformat(e["date"]).astimezone(cities.CENTRAL).weekday() in (5, 6) for e in evs))
+        self.assertTrue(all(e["_time_unknown"] for e in evs))
+        _, gone = self._run(start=(today - timedelta(days=30)).isoformat(), end=(today - timedelta(days=1)).isoformat())
+        self.assertEqual(gone, [])
+
+    def test_registered_displays_are_valid(self):
+        from datetime import date
+        names = [v["name"] for v in chicago_scrapers.CHI_VENUES]
+        for v in chicago_scrapers.CHI_SEASONAL_DISPLAYS:
+            self.assertIn(v["name"], names)
+            kw = v["kwargs"]
+            self.assertTrue(v["url"].startswith("https://"))
+            self.assertNotIn("christkindlmarket.com", v["url"])  # serves casino spam
+            start, end = date.fromisoformat(kw["start"]), date.fromisoformat(kw["end"])
+            self.assertLess(start, end)
+            self.assertTrue(all(start <= date.fromisoformat(d) <= end for d in kw.get("closed", ())))
+            self.assertEqual(kw["tz"], "America/Chicago")
+            self.assertTrue(chicago_scrapers.near_chicago({"lat": kw["lat"], "lng": kw["lng"], "venue": kw["venue"]}))
+
+    def test_nightly_listings_reach_the_api_day_files(self):
+        import json
+        import tempfile
+        import server
+        _, evs = self._run()
+        payload = {"city": "chicago", "weather": {}, "venues": [
+            {"venue": "Lincoln Park Zoo ZooLights", "venue_url": "https://www.lpzoo.org/event/zoolights/", "error": None, "events": evs}]}
+        ctx = {}
+        html, _ = template.render_page(payload, split_deferred=True, context_out=ctx, city_config=cities.CHI_CONFIG)
+        self.assertIn("ZooLights", html)
+        with tempfile.TemporaryDirectory() as d:
+            server._write_sf_api_files(d, ctx, cities.CHI_CONFIG, city="chicago")
+            index = json.load(open(os.path.join(d, "api", "v1", "index.json")))
+            hits = [e for day in index["days"] for e in json.load(open(os.path.join(
+                d, "api", "v1", "days", day["date"] + ".json")))["events"] if e["title"] == "ZooLights"]
+        self.assertGreaterEqual(len(hits), 5)
+        self.assertEqual(len({h["start"][:10] for h in hits}), len(hits))
+        self.assertTrue(all(h["time_known"] and "T16:30:00" in h["start"] for h in hits))
+
+
 if __name__ == "__main__":
     unittest.main()

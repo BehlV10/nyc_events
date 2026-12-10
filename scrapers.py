@@ -14227,6 +14227,42 @@ def scrape_holiday_display(url, ua, name, venue, address, start, end, descriptio
     return [event]
 
 
+def scrape_seasonal_nights(url, ua, name, venue, address, start, end, description, open_time=None,
+                           close_time=None, closed=(), weekdays=None, price=None, category="outdoors",
+                           lat=None, lng=None, tz="America/New_York", days=45):
+    """A hand-maintained seasonal run that is open on set days (a zoo's holiday lights each evening,
+    a Christmas market, a weekends-only fair), listed once per open day so it lands on each day's page
+    and in the per-day API files the weekend roundups read. Nothing is fetched: the run comes from the
+    source's kwargs (dates checked on the venue's own site) and has to be updated each season.
+
+    start/end: ISO dates of the run. open_time/close_time: "HH:MM" local, or None when the hours aren't
+    published (the listing then sits at midnight, which reads as "time not known"). closed: ISO dates the
+    run is dark. weekdays: open weekdays (Monday=0), or None for every day."""
+    zone = ZoneInfo(tz)
+    start_d, end_d = date.fromisoformat(start), date.fromisoformat(end)
+    today = datetime.now(zone).date()
+    dark = {date.fromisoformat(d) for d in closed}
+    oh, om = (int(x) for x in (open_time or "00:00").split(":"))
+    events = []
+    day = max(start_d, today)
+    while day <= min(end_d, today + timedelta(days=days)):
+        if day not in dark and (weekdays is None or day.weekday() in weekdays):
+            begin = datetime(day.year, day.month, day.day, oh, om, tzinfo=zone)
+            ev = {"name": name, "url": url, "venue": venue, "address": address, "category": category,
+                  "price": price, "description": description,
+                  "date": begin.astimezone(timezone.utc).isoformat()}
+            if not open_time:
+                ev["_time_unknown"] = True
+            if close_time:
+                ch, cm = (int(x) for x in close_time.split(":"))
+                ev["end"] = datetime(day.year, day.month, day.day, ch, cm, tzinfo=zone).astimezone(timezone.utc).isoformat()
+            if lat is not None and lng is not None:
+                ev["lat"], ev["lng"] = lat, lng
+            events.append(ev)
+        day += timedelta(days=1)
+    return events
+
+
 def _next_data(url, ua):
     """The __NEXT_DATA__ JSON a Next.js page embeds, or {}."""
     resp = _SESSION.get(url, headers={"User-Agent": ua}, timeout=15)

@@ -3289,8 +3289,20 @@ def _load_sf_meetup_group_sources(path=SF_MEETUP_GROUPS_FILE):
 
 SF_MEETUP_GROUP_SOURCES = _load_sf_meetup_group_sources()
 
+# Big multi-week holiday displays that no feed lists day by day. Dates and hours checked on the
+# event's own site on 2026-12-10; update them each November.
+SF_SEASONAL_DISPLAYS = [
+    {"name": "The Great Dickens Christmas Fair", "url": "https://dickensfair.com/", "ua": UA_CHROME, "scraper": nyc_scrapers.scrape_seasonal_nights,
+     "kwargs": {"name": "The Great Dickens Christmas Fair", "venue": "Cow Palace", "address": "2600 Geneva Ave, Daly City, CA 94014",
+                "start": "2026-11-21", "end": "2026-12-20", "open_time": "10:00", "close_time": "18:00", "weekdays": (5, 6),
+                "category": "experiences", "lat": 37.7068, "lng": -122.4194, "tz": "America/Los_Angeles",
+                "description": "Four acres of the Cow Palace turned into lamp-lit Victorian London: theatres, pubs, "
+                               "dance parties, carolers and hundreds of costumed characters and shops. Weekends through Dec 20."}},
+]
+
 SF_VENUES = [
     # --- Bay Area Primary Ticketing & Direct-Link Lead Feeds ---
+    *SF_SEASONAL_DISPLAYS,
     {"name": "Ticketmaster (Bay Area)", "url": "https://www.ticketmaster.com/discover/san-francisco", "ua": UA_CHROME, "scraper": scrape_ticketmaster_sf},
     {"name": "Bay Area Direct Venues (via DoTheBay leads)", "url": "https://dothebay.com/events/today", "ua": UA_CHROME, "scraper": scrape_dothebay_calendar},
     {"name": "Resident Advisor (SF Bay Area)", "url": "https://ra.co/events/us/sanfrancisco", "ua": UA_CHROME, "scraper": scrape_resident_advisor_sf},
