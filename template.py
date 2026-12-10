@@ -469,6 +469,16 @@ def _event_stable_id(e):
     return "ev_" + hashlib.md5(raw.encode("utf-8")).hexdigest()[:12]
 
 
+# An upstate New York ZIP (12xxx-14xxx: Albany, the Catskills, Rochester, Buffalo) ending the
+# address part: AllEvents and Meetup feeds file a Lowe's food truck in Hornell or a Rochester salsa
+# social under NYC. "Queens NY 13035 91st Avenue" is a house number, not a ZIP.
+_UPSTATE_ZIP_RE = re.compile(r"\b(?:NY|New York),?\s+1[2-4]\d{3}(?:-\d{4})?(?=\s*(?:,|$|\)|USA\b|United States\b))", re.M)
+
+
+def _upstate_ny_address(e):
+    return bool(_UPSTATE_ZIP_RE.search(f"{e.get('address') or ''}\n{e.get('venue') or ''}\n{e.get('location') or ''}"))
+
+
 def _is_tristate(hay):
     # Strip "long island city" so Long Island City, Queens is never mistaken for Long Island (Nassau/Suffolk)
     h = f" {hay.lower()} ".replace("long island city", "")
@@ -3191,6 +3201,8 @@ def group_by_date(results, include_film_only=False):
             if re.search(r"\bmerch(?:andise)?\s+(?:bundle|pre-?order)\b", n_low):
                 continue
             if is_commercial_trip(e.get("name"), r.get("venue")):
+                continue
+            if _upstate_ny_address(e):
                 continue
             entry = _normalize_sold_out_price({"venue_url": r.get("url", ""), **e, "_source_venue": r.get("venue", "")})
             if (entry.get("category") or "") in ("dance", "community") and re.search(

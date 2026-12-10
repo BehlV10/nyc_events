@@ -28,6 +28,7 @@ usage:
   python3 scripts/discover_venues.py --top 300 --render 60  # also render the 60 busiest misses (needs playwright)
 
   python3 scripts/discover_venues.py --city sf --events sf_events.json --top 500   # Bay Area -> sf_discovered_sources.json
+  python3 scripts/discover_venues.py --city sf --allevents --top 300   # + AllEvents' Bay Area venues as leads
   python3 scripts/discover_venues.py --city sf --osm-kinds breweries,wine_bars,game_shops,bookstores
       # no aggregator listings to start from: every OpenStreetMap place of those kinds with a website,
       # probed with the structured readers only and kept with 2+ upcoming events
@@ -266,6 +267,38 @@ def _when(e):
 
 
 # --- 1. rank ---------------------------------------------------------------------------------
+
+ALLEVENTS_CACHE_HOURS = 24
+
+
+def allevents_source(city, path=None, fetch=None, now=None):
+    """AllEvents' topic pages for the city as one aggregator source for rank(). The SF scrape has no
+    AllEvents feed, and NYC's AllEvents feeds cover only some topics and boroughs. Cached for a day
+    in .cache/allevents_discovery_<city>.json (AllEvents throttles hard)."""
+    path = path or os.path.join(ROOT, ".cache", f"allevents_discovery_{city}.json")
+    now = now or time.time()
+    events = None
+    try:
+        if now - os.path.getmtime(path) < ALLEVENTS_CACHE_HOURS * 3600:
+            with open(path, encoding="utf-8") as f:
+                events = json.load(f)
+    except (OSError, ValueError):
+        events = None
+    if events is None:
+        if fetch is None:
+            import scrapers
+            if city == "sf":
+                import sf_scrapers
+                fetch = lambda: sf_scrapers.scrape_allevents_sf("https://allevents.in", scrapers.UA_CHROME)
+            else:
+                fetch = lambda: scrapers.scrape_allevents_categories("https://allevents.in", scrapers.UA_CHROME, pages=2)
+        events = fetch() or []
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(events, f)
+    print(f"AllEvents (discovery): {len(events)} listings", flush=True)
+    return {"venue": "AllEvents (discovery)", "events": events}
+
 
 def rank(sources, now=None, days=WINDOW_DAYS, known_domains=()):
     """[candidate] busiest first. candidate = {name, key, events, aggregators, coords, sample, domains}."""
@@ -1119,6 +1152,9 @@ def main(argv=None):
                          f"(comma-separated: {', '.join(OSM_KINDS)}) for their own event calendars")
     ap.add_argument("--top", type=int, default=300)
     ap.add_argument("--rank-only", action="store_true")
+    ap.add_argument("--allevents", action="store_true",
+                    help="also read AllEvents' topic pages for the city (cached a day) as one more aggregator: "
+                         "its venues are leads for direct calendars, never listings")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--workers", type=int, default=12)
     ap.add_argument("--render", type=int, default=0, metavar="N",
@@ -1138,7 +1174,10 @@ def main(argv=None):
         data = json.load(f)
     known = {_domain(v.get("url")) for v in _city_sources() if v.get("url")}
     known |= {_domain(r.get("from_website") or r.get("url")) for k, rows in load_discovered().items() for r in rows}
-    ranked = rank(data["venues"], known_domains=known)
+    sources = list(data["venues"])
+    if args.allevents:
+        sources.append(allevents_source(args.city))
+    ranked = rank(sources, known_domains=known)
     top = ranked[:args.top]
     for i, c in enumerate(top, 1):
         c["rank"] = i

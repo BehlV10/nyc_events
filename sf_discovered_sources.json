@@ -1129,6 +1129,19 @@
       "from_website": "https://backroommusic.com/",
       "website_from": "linked from its listings",
       "added": "2026-12-10"
+    },
+    {
+      "name": "United Irish Cultural Center (own calendar)",
+      "venue": "United Irish Cultural Center",
+      "url": "https://www.irishcentersf.org/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "kwargs": {},
+      "default_category": "community",
+      "from_website": "https://www.irishcentersf.org/",
+      "website_from": "OpenStreetMap",
+      "added": "2026-12-10",
+      "check": "42 upcoming, 2 match aggregator listings, 40 not on aggregators, 42 with descriptions, 0 with prices",
+      "venue_name": "United Irish Cultural Center"
     }
   ],
   "pending": [],

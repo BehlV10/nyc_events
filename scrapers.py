@@ -9643,6 +9643,13 @@ def scrape_tribe_events_api(url, ua, only_nyc=False, max_pages=4, tz=None):
                     v_name, title = split
             if v_obj.get("venue"):
                 cand_v = BeautifulSoup(html.unescape(v_obj["venue"]), "html.parser").get_text(" ", strip=True)
+                if cand_v.lower() == "unnamed venue":
+                    # The plugin's placeholder record: the calendar doesn't say where (United Irish
+                    # Cultural Center's off-site talks and Zoom meetings). A one-venue feed keeps its
+                    # own venue; otherwise there is no place to show.
+                    if not default_vname:
+                        continue
+                    cand_v = ""
                 if not default_vname:
                     v_name = cand_v or None
                 elif cand_v and re.sub(r"\W", "", default_vname.lower()) not in re.sub(r"\W", "", cand_v.lower()) \
