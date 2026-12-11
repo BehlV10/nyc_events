@@ -8515,5 +8515,569 @@
     "start_date": "2026-12-10",
     "expires": "2026-12-10",
     "note": "A one-night-only live movie-riffing screening at Nitehawk Prospect Park."
+  },
+  {
+    "id": "dec14-brighton-beach-filmmaker",
+    "match": {
+      "name_contains": "brighton beach (filmmakers in person!)",
+      "venue_contains": "anthology film archives"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-14",
+    "expires": "2026-12-14",
+    "note": "See *Brighton Beach* at Anthology, with the filmmakers there in person to talk about it."
+  },
+  {
+    "id": "dec14-christmas-in-new-york-wi",
+    "match": {
+      "name_contains": "christmas in new york",
+      "venue_contains": "bowery ballroom"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-14",
+    "expires": "2026-12-14",
+    "note": "EJAE, the singer-songwriter behind KPop Demon Hunters' \"Golden,\" plays her own New York holiday show."
+  },
+  {
+    "id": "dec14-nyc-winter-jazzfest-gala",
+    "match": {
+      "name_contains": "nyc winter jazzfest gala honoring pater metheny",
+      "venue_contains": "le poisson rouge"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-14",
+    "expires": "2026-12-14",
+    "note": "Winter Jazzfest's annual gala honors guitar great Pat Metheny."
+  },
+  {
+    "id": "dec14-good-eggs-ft-mark-norman",
+    "match": {
+      "name_contains": "good eggs presented by mark normand, gary vider, m",
+      "venue_contains": "new york comedy club upper wes"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-14",
+    "expires": "2026-12-14",
+    "note": "A stacked stand-up lineup headed by Mark Normand on a Monday night uptown."
+  },
+  {
+    "id": "dec14-shoshana-bean-live-at-th",
+    "match": {
+      "name_contains": "shoshana bean",
+      "venue_contains": "beacon theatre"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-14",
+    "expires": "2026-12-14",
+    "note": "The Broadway powerhouse vocalist headlines the Beacon for a single night."
+  },
+  {
+    "id": "dec14-joel-and-julia-s-advent",
+    "match": {
+      "name_contains": "joel and julia’s <br>advent carolndar",
+      "venue_contains": "the town hall"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-14",
+    "expires": "2026-12-14",
+    "note": "A holiday carol concert built around an advent calendar, in one of Midtown's best-sounding halls."
+  },
+  {
+    "id": "dec14-your-old-droog",
+    "match": {
+      "name_contains": "your old droog",
+      "venue_contains": "mercury lounge"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-14",
+    "expires": "2026-12-14",
+    "note": "The cult-favorite Brooklyn rapper plays one of the city's smallest rock rooms."
+  },
+  {
+    "id": "dec14-secret-trio-ara-dinkjian",
+    "match": {
+      "name_contains": "secret trio",
+      "venue_contains": "bar lunàtico"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-14",
+    "expires": "2026-12-14",
+    "note": "Oud, kanun and clarinet masters weave Armenian, Turkish and Balkan music together in a cozy Bed-Stuy bar."
+  },
+  {
+    "id": "dec14-elf-movie-party",
+    "match": {
+      "name_contains": "elf (movie party)",
+      "venue_contains": "alamo drafthouse"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-14",
+    "expires": "2026-12-14",
+    "note": "A rowdy *Elf* sing-along screening where shouting at the screen is encouraged."
+  },
+  {
+    "id": "dec15-home-alone-2-lost-in-new",
+    "match": {
+      "name_contains": "home alone 2",
+      "venue_contains": "20 west 34th street"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-15",
+    "expires": "2026-12-15",
+    "note": "The final night of the holiday movie series: watch Kevin take on NYC at one of the film's own landmarks."
+  },
+  {
+    "id": "dec15-haley-heynderickx",
+    "match": {
+      "name_contains": "haley heynderickx",
+      "venue_contains": "bowery ballroom"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-15",
+    "expires": "2026-12-15",
+    "note": "The Portland singer-songwriter brings her intimate, finger-picked folk to the Bowery Ballroom."
+  },
+  {
+    "id": "dec15-national-chorale-s-59th",
+    "match": {
+      "name_contains": "national chorale's 59th annual handel's messiah si",
+      "venue_contains": "national chorale"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-15",
+    "expires": "2026-12-15",
+    "note": "A beloved holiday tradition where the whole audience sings *Messiah* along with the National Chorale."
+  },
+  {
+    "id": "dec15-marc-andre-hamelin",
+    "match": {
+      "name_contains": "marc-andré hamelin",
+      "venue_contains": "kaufman music center"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-15",
+    "expires": "2026-12-15",
+    "note": "A chance to hear one of the world's great virtuoso pianists up close in a small hall."
+  },
+  {
+    "id": "dec15-how-nick-stole-christmas",
+    "match": {
+      "name_contains": "how nick stole christmas",
+      "venue_contains": "the bell house"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-15",
+    "expires": "2026-12-15",
+    "note": "A holiday comedy cabaret in one of Brooklyn's best show rooms."
+  },
+  {
+    "id": "dec15-once-more-with-feeling-l",
+    "match": {
+      "name_contains": "once more,",
+      "venue_contains": "littlefield"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-15",
+    "expires": "2026-12-15",
+    "note": "A live staging of Buffy's musical episode for its 25th anniversary, made for fans who know every word."
+  },
+  {
+    "id": "dec15-nisa-album-release-jane",
+    "match": {
+      "name_contains": "nisa (album release), jane paknia",
+      "venue_contains": "cassette"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-15",
+    "expires": "2026-12-15",
+    "note": "NISA celebrates a new album with a release show, with Jane Paknia opening."
+  },
+  {
+    "id": "dec15-smootaphilia-ensemble-er",
+    "match": {
+      "name_contains": "smootaphilia",
+      "venue_contains": "tv eye"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-15",
+    "expires": "2026-12-15",
+    "note": "A live band scores Kubrick's Christmas-set fever dream, a perfect off-kilter holiday movie night."
+  },
+  {
+    "id": "dec16-goin-local-80-lenny-kaye",
+    "match": {
+      "name_contains": "goin’ local 80",
+      "venue_contains": "bowery ballroom"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-16",
+    "expires": "2026-12-16",
+    "note": "Punk legend and Patti Smith Group guitarist Lenny Kaye hosts the 80th edition of his friends-and-family show."
+  },
+  {
+    "id": "dec16-tjg-signature-series-pre",
+    "match": {
+      "name_contains": "tjg signature series presents tyshawn sorey",
+      "venue_contains": "the jazz gallery"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-16",
+    "expires": "2026-12-16",
+    "note": "The MacArthur-winning drummer and composer opens a multi-night Signature Series run in an intimate loft."
+  },
+  {
+    "id": "dec16-rome-open-city-introduce",
+    "match": {
+      "name_contains": "rome, open city introduced by ingrid and isabella",
+      "venue_contains": "film forum"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-16",
+    "expires": "2026-12-16",
+    "note": "Roberto Rossellini's neorealist landmark, introduced by his daughters Ingrid and Isabella."
+  },
+  {
+    "id": "dec16-nelly-and-monsieur-arnau",
+    "match": {
+      "name_contains": "nelly and monsieur arnaud post-film conversation",
+      "venue_contains": "film forum"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-16",
+    "expires": "2026-12-16",
+    "note": "Claude Sautet's elegant drama, followed by a conversation with star Emmanuelle Béart, co-presented by Villa Albertine."
+  },
+  {
+    "id": "dec16-the-fiery-furnaces",
+    "match": {
+      "name_contains": "the fiery furnaces",
+      "venue_contains": "union pool"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-16",
+    "expires": "2026-12-16",
+    "note": "Siblings Eleanor and Matthew Friedberger bring their gloriously odd indie rock to a small Williamsburg room."
+  },
+  {
+    "id": "dec16-silkroad-up-close-yacoub",
+    "match": {
+      "name_contains": "national sawdust presents silkroad up close featur",
+      "venue_contains": "national sawdust"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-16",
+    "expires": "2026-12-16",
+    "note": "Silkroad musicians pair kora with cello and Celtic harp with banjo and whistle in an up-close evening."
+  },
+  {
+    "id": "dec16-brooklyn-nets-vs-dallas",
+    "match": {
+      "name_contains": "brooklyn nets v. dallas mavericks",
+      "venue_contains": "barclays center"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-16",
+    "expires": "2026-12-16",
+    "note": "A midweek night of NBA basketball as the Nets host the Mavs."
+  },
+  {
+    "id": "dec16-grotto-sapph-lit-queer-h",
+    "match": {
+      "name_contains": "grotto & sapph-lit queer holiday book fair & fanta",
+      "venue_contains": "house of yes"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-16",
+    "expires": "2026-12-16",
+    "note": "A queer holiday book fair that turns into a fantasy-themed ball."
+  },
+  {
+    "id": "dec16-gdp-record-release-fatbo",
+    "match": {
+      "name_contains": "gdp (record release) / fatboi sharif / curly castr",
+      "venue_contains": "trans-pecos"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-16",
+    "expires": "2026-12-16",
+    "note": "GDP celebrates a new record with a deep bill of left-field underground rappers."
+  },
+  {
+    "id": "dec16-the-bronx-vegan-bazaar",
+    "match": {
+      "name_contains": "the bronx vegan bazaar",
+      "venue_contains": "andrew freedman home"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-16",
+    "expires": "2026-12-16",
+    "note": "Plant-based food and local vendors inside a grand Grand Concourse landmark."
+  },
+  {
+    "id": "dec16-holiday-house-tours",
+    "match": {
+      "name_contains": "holiday house tours",
+      "venue_contains": "historic richmond town"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-16",
+    "expires": "2026-12-16",
+    "note": "Tour the historic houses of Staten Island's preserved village during the holiday season."
+  },
+  {
+    "id": "dec17-2026-holiday-market-at-t",
+    "match": {
+      "name_contains": "2026 holiday market at the hub",
+      "venue_contains": "welcome to chinatown"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-17",
+    "expires": "2026-12-17",
+    "note": "A free daytime holiday market where you can shop for gifts from Chinatown makers and small businesses."
+  },
+  {
+    "id": "dec17-a-very-mercury-christmas",
+    "match": {
+      "name_contains": "a very mercury christmas",
+      "venue_contains": "mercury lounge"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-17",
+    "expires": "2026-12-17",
+    "note": "The Mercury Lounge marks 20 years of its holiday tradition with the Yule Dogs."
+  },
+  {
+    "id": "dec17-robby-hoffman-live-speci",
+    "match": {
+      "name_contains": "robby hoffman",
+      "venue_contains": "the town hall"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-17",
+    "expires": "2026-12-17",
+    "note": "Be in the audience as the fast-talking comic tapes a stand-up special."
+  },
+  {
+    "id": "dec17-thee-sinseers-love-stori",
+    "match": {
+      "name_contains": "thee sinseers",
+      "venue_contains": "bowery ballroom"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-17",
+    "expires": "2026-12-17",
+    "note": "The LA band brings its sweet, old-school soul to the Bowery Ballroom."
+  },
+  {
+    "id": "dec17-a-bandura-christmas",
+    "match": {
+      "name_contains": "a bandura christmas",
+      "venue_contains": "ukrainian institute of america"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-17",
+    "expires": "2026-12-17",
+    "note": "Ukrainian Christmas music on the many-stringed bandura, inside a Gilded Age Fifth Avenue mansion."
+  },
+  {
+    "id": "dec17-fantcha-cesaria-evora-15",
+    "match": {
+      "name_contains": "fantcha cesária evora 15-year anniversary",
+      "venue_contains": "drom"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-17",
+    "expires": "2026-12-17",
+    "note": "Cape Verdean singer Fantcha marks an anniversary for the legendary Cesária Évora."
+  },
+  {
+    "id": "dec17-science-tonight-nuclear",
+    "match": {
+      "name_contains": "science tonight!",
+      "venue_contains": "caveat"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-17",
+    "expires": "2026-12-17",
+    "note": "A holiday edition of Caveat's science-comedy show built around a nuclear-powered Santa."
+  },
+  {
+    "id": "dec17-house-of-yes-xmas-specta",
+    "match": {
+      "name_contains": "house of yes xmas spectacular!",
+      "venue_contains": "house of yes"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-17",
+    "expires": "2026-12-17",
+    "note": "Bushwick's House of Yes stages its multi-night holiday spectacular, and Thursday is one of the nights to catch it."
+  },
+  {
+    "id": "dec17-shab-e-yalda-with-ayande",
+    "match": {
+      "name_contains": "shab-e yalda",
+      "venue_contains": "poetica coffee"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-17",
+    "expires": "2026-12-17",
+    "note": "A free celebration of Yalda, the Persian winter-solstice night of the year's longest darkness."
+  },
+  {
+    "id": "dec17-ka-baird-chris-ryan-will",
+    "match": {
+      "name_contains": "ka baird & chris ryan williams “enthalpy” record r",
+      "venue_contains": "roulette"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-17",
+    "expires": "2026-12-17",
+    "note": "An experimental record-release double bill at Brooklyn's home for adventurous music."
+  },
+  {
+    "id": "dec17-a-christmas-carol-the-ni",
+    "match": {
+      "name_contains": "a christmas carol & the nightmare before christmas",
+      "venue_contains": "littlefield"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-17",
+    "expires": "2026-12-17",
+    "note": "Comedians try to recreate two holiday classics purely from memory, which goes about as well as you'd hope."
+  },
+  {
+    "id": "dec17-night-of-1000-elizabeth",
+    "match": {
+      "name_contains": "🩸 night of 1000 elizabeth holmes",
+      "venue_contains": "3 dollar bill"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-17",
+    "expires": "2026-12-17",
+    "note": "A \"Night of 1000\" party devoted to the infamous Theranos founder at Brooklyn's big queer club."
+  },
+  {
+    "id": "dec17-goth-christmas-x-stud-sk",
+    "match": {
+      "name_contains": "goth christmas x stud (skate + dance party)",
+      "venue_contains": "xanadu"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-17",
+    "expires": "2026-12-17",
+    "note": "Roller skating and dancing at a goth-themed Christmas party."
+  },
+  {
+    "id": "dec17-illuminate-the-farm",
+    "match": {
+      "name_contains": "illuminate the farm",
+      "venue_contains": "queens county farm museum"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-17",
+    "expires": "2026-12-17",
+    "note": "A holiday light display spread across NYC's oldest working farm."
+  },
+  {
+    "id": "dec17-ramones-1976-listening-w",
+    "match": {
+      "name_contains": "“ramones” (1976) listening",
+      "venue_contains": "museum of the moving image"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-17",
+    "expires": "2026-12-17",
+    "note": "Talking Heads' Tina Weymouth and Chris Frantz join DJ Justin Strauss and Delphine Blue to listen to the Ramones' debut album."
+  },
+  {
+    "id": "dec17-pizzazz-with-gary-gulman",
+    "match": {
+      "name_contains": "pizzazz",
+      "venue_contains": "q.e.d. astoria"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-17",
+    "expires": "2026-12-17",
+    "note": "See Gary Gulman in a tiny Astoria room for just $12."
+  },
+  {
+    "id": "dec17-winter-solstice-wishes",
+    "match": {
+      "name_contains": "winter solstice wishes",
+      "venue_contains": "wave hill"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-17",
+    "expires": "2026-12-17",
+    "note": "Welcome the solstice at the Hudson-view gardens of Wave Hill."
+  },
+  {
+    "id": "dec17-the-jolly-holidays-on-ar",
+    "match": {
+      "name_contains": "the jolly holidays on arthur avenue",
+      "venue_contains": "arthur avenue"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-17",
+    "expires": "2026-12-17",
+    "note": "Bronx Little Italy throws free holiday festivities along its famous food street."
+  },
+  {
+    "id": "dec14-winter-lantern-festival",
+    "match": {
+      "name_contains": "winter lantern festival",
+      "venue_contains": "snug harbor"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-14",
+    "expires": "2026-12-17",
+    "note": "Walk among big illuminated lantern sculptures on the grounds of Snug Harbor."
   }
 ]
