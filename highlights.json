@@ -9115,5 +9115,65 @@
     "start_date": "2026-12-12",
     "expires": "2026-12-12",
     "note": "SIAMS and Staten Island Songwriters host an evening of original holiday music."
+  },
+  {
+    "id": "dec13-holiday-nostalgia-rides-2",
+    "match": {
+      "name_contains": "holiday nostalgia rides",
+      "venue_contains": "new york transit museum"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-13",
+    "expires": "2026-12-13",
+    "note": "Ride the Transit Museum's vintage holiday subway trains for the price of a regular subway fare."
+  },
+  {
+    "id": "dec13-creatine-price-presents",
+    "match": {
+      "name_contains": "creatine price presents the drag messiah 12 13 26",
+      "venue_contains": "national sawdust"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-13",
+    "expires": "2026-12-13",
+    "note": "A one-night holiday performance of The Drag Messiah presented by Creatine Price at National Sawdust."
+  },
+  {
+    "id": "dec13-in-camera-effects-with-o",
+    "match": {
+      "name_contains": "in-camera effects",
+      "venue_contains": "museum of the moving image"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-13",
+    "expires": "2026-12-13",
+    "note": "A special Museum of the Moving Image program focused on practical, in-camera filmmaking effects with director Oscar Hudson."
+  },
+  {
+    "id": "dec13-pie-swap-at-the-queensbo",
+    "match": {
+      "name_contains": "pie swap at the queensboro",
+      "venue_contains": "the queensboro"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-13",
+    "expires": "2026-12-13",
+    "note": "A neighborhood afternoon pie swap hosted at Jackson Heights hangout The Queensboro."
+  },
+  {
+    "id": "dec13-a-bronx-holiday-sing-alo",
+    "match": {
+      "name_contains": "bronx arts ensemble and courtney’s stars of tomorr",
+      "venue_contains": "st. philip neri church"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-13",
+    "expires": "2026-12-13",
+    "note": "The Bronx Arts Ensemble and Courtney's Stars of Tomorrow team up for a free holiday sing-along concert."
   }
 ]
