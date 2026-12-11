@@ -9175,5 +9175,161 @@
     "start_date": "2026-12-13",
     "expires": "2026-12-13",
     "note": "The Bronx Arts Ensemble and Courtney's Stars of Tomorrow team up for a free holiday sing-along concert."
+  },
+  {
+    "id": "dec14-the-oyster-princess",
+    "match": {
+      "name_contains": "the oyster princess",
+      "venue_contains": "film forum"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-14",
+    "expires": "2026-12-14",
+    "note": "A one-night screening of Ernst Lubitsch's classic silent comedy."
+  },
+  {
+    "id": "dec14-reading-rhythms-x-amazon",
+    "match": {
+      "name_contains": "reading rhythms x amazon books",
+      "venue_contains": "lightning society"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-14",
+    "expires": "2026-12-14",
+    "note": "A communal reading party celebrating the best books of 2026 with a featured appearance by *Pachinko* author Min Jin Lee."
+  },
+  {
+    "id": "dec14-juilliard-orchestra-and",
+    "match": {
+      "name_contains": "juilliard orchestra and juilliard jazz orchestra c",
+      "venue_contains": "the juilliard school"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-14",
+    "expires": "2026-12-14",
+    "note": "David Robertson conducts a joint one-night performance uniting the Juilliard Orchestra and the Juilliard Jazz Orchestra."
+  },
+  {
+    "id": "dec14-pasquale-grasso-trio",
+    "match": {
+      "name_contains": "pasquale grasso trio",
+      "venue_contains": "mezzrow"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-14",
+    "expires": "2026-12-14",
+    "note": "Jazz guitarist Pasquale Grasso leads his trio in Mezzrow's intimate West Village listening room."
+  },
+  {
+    "id": "dec14-jo-march-madness",
+    "match": {
+      "name_contains": "jo march madness",
+      "venue_contains": "caveat"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-14",
+    "expires": "2026-12-14",
+    "note": "A late-night comedy show at Caveat's subterranean cabaret theater."
+  },
+  {
+    "id": "dec14-ava-duvernays-14th-film",
+    "match": {
+      "name_contains": "ava duvernay’s 14th film screening + discussion",
+      "venue_contains": "the billie holiday theatre"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-14",
+    "expires": "2026-12-14",
+    "note": "A screening of Ava DuVernay’s *14th* followed by a post-film discussion at The Billie Holiday Theatre."
+  },
+  {
+    "id": "dec14-parol-party-a-holiday-ar",
+    "match": {
+      "name_contains": "parol party",
+      "venue_contains": "boyfriend co-op café + bar"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-14",
+    "expires": "2026-12-14",
+    "note": "A one-off holiday craft party focused on making traditional Filipino parol star lanterns."
+  },
+  {
+    "id": "dec14-gumbo-playtest-night",
+    "match": {
+      "name_contains": "gumbo playtest night",
+      "venue_contains": "53 bridge st"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-14",
+    "expires": "2026-12-14",
+    "note": "Drop in to test work-in-progress indie video games and share feedback with local Brooklyn developers."
+  },
+  {
+    "id": "dec14-4th-annual-backgammon-ho",
+    "match": {
+      "name_contains": "4th annual backgammon holiday party",
+      "venue_contains": "fandi mata, kings county"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-14",
+    "expires": "2026-12-14",
+    "note": "The fourth annual holiday-edition backgammon party hosted at Fandi Mata."
+  },
+  {
+    "id": "dec14-creatine-price-presents",
+    "match": {
+      "name_contains": "creatine price presents the drag messiah 12 14 26",
+      "venue_contains": "national sawdust"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-14",
+    "expires": "2026-12-14",
+    "note": "Drag artist Creatine Price takes over National Sawdust for a one-night theatrical spin on Handel's *Messiah*."
+  },
+  {
+    "id": "dec14-tropical-vortex-nyct-pre",
+    "match": {
+      "name_contains": "tropical vortex & nyct present",
+      "venue_contains": "barbès"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-14",
+    "expires": "2026-12-14",
+    "note": "A lively double bill of global grooves and percussion-driven music at Park Slope's cozy music room."
+  },
+  {
+    "id": "dec14-ebba-aggie-miller-maya-k",
+    "match": {
+      "name_contains": "ebba, aggie miller, maya keren",
+      "venue_contains": "cassette"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-14",
+    "expires": "2026-12-14",
+    "note": "A three-act live music bill featuring EBBA, Aggie Miller, and Maya Keren at Cassette."
+  },
+  {
+    "id": "dec14-not-right-in-the-head",
+    "match": {
+      "name_contains": "not right in the head",
+      "venue_contains": "q.e.d. astoria"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-14",
+    "expires": "2026-12-14",
+    "note": "A dark-comedy solo show taking a lighthearted look at grief, mortality, and unexpected medical twists."
   }
 ]
