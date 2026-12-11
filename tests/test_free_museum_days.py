@@ -111,11 +111,36 @@ class RealData(unittest.TestCase):
         bofa = [e["date"] for e in entries if "Museums on Us" in e["museum"]]
         self.assertEqual(bofa, [date(2027, 1, 2), date(2027, 1, 3)])
 
+    def test_added_nyc_places_and_year_round(self):
+        entries = F.occurrences(self.data, *F.window(TODAY))
+        by_museum = {}
+        for e in entries:
+            by_museum.setdefault(e["museum"], set()).add(e["date"])
+        self.assertIn(date(2026, 12, 14), by_museum["9/11 Memorial Museum"])        # Monday
+        self.assertIn(date(2026, 12, 11), by_museum["The Morgan Library & Museum"]) # Friday
+        self.assertIn(date(2026, 12, 11), by_museum["Poster House"])                # Friday
+        self.assertIn(date(2026, 12, 20), by_museum["Poster House"])                # 3rd Sunday
+        self.assertIn(date(2026, 12, 10), by_museum["Wave Hill"])                   # Thursday
+        self.assertIn(date(2026, 12, 10), by_museum["Brooklyn Children's Museum"])  # Thursday
+        self.assertIn(date(2026, 12, 16), by_museum["New York Aquarium"])           # Wednesday
+        everyone_any = [n for n, _, _ in F.any_day(self.data, TODAY)["everyone"]]
+        for name in ("National Museum of the American Indian", "American Folk Art Museum",
+                     "MoMA PS1", "The Museum at FIT", "Queens Museum", "Queens Botanical Garden"):
+            self.assertIn(name, everyone_any)
+        # Queens Botanical Garden switches from winter anytime-free to Wed/Sun free in spring/summer
+        self.assertNotIn("Queens Botanical Garden", [n for n, _, _ in F.any_day(self.data, date(2027, 6, 1))["everyone"]])
+        qbg_june = [e["date"] for e in F.occurrences(self.data, date(2027, 6, 1), date(2027, 6, 7))
+                    if e["museum"] == "Queens Botanical Garden"]
+        self.assertEqual(qbg_june, [date(2027, 6, 2), date(2027, 6, 6)])            # Wed Jun 2 & Sun Jun 6
+
     def test_page_renders(self):
         html = seo.render_free_museum_days_page("https://example.com/", today=TODAY)
         self.assertIn("<title>Free Museum Days in NYC: December 2026 &amp; January 2027", html)
         self.assertIn('data-who="nys"', html)
         self.assertIn('id="any-day"', html)
+        self.assertIn('id="fm-date-input"', html)
+        self.assertIn('data-date="2026-12-11"', html)
+        self.assertIn('class="fm-day-banner"', html)
         self.assertIn("Culture Pass", html)
         self.assertIn('aria-current="page">Free Museum Days</a>', html)
         for key, label, _ in F.AUDIENCES:
@@ -123,7 +148,7 @@ class RealData(unittest.TestCase):
 
     def test_teaser_lists_free_for_everyone_only(self):
         box = F.teaser_html(TODAY)
-        self.assertIn("Whitney", box)
+        self.assertIn("Poster House", box)
         self.assertNotIn("MoMA", box)          # NY State residents only
         self.assertIn("../free-museum-days/", box)
 

@@ -209,6 +209,250 @@
      "time": "10 AM–4:30 PM", "book": "Advance tickets required; released at 5 PM the Monday before, up to 4 per order.",
      "detail": "Limited admission: rides and some exhibits cost extra."}
    ]
+  },
+  {
+   "id": "met-cloisters", "name": "The Met Cloisters", "area": "Washington Heights", "url": "https://www.metmuseum.org/plan-your-visit",
+   "checked": "2026-12-11", "closed": ["2026-12-25", "2027-01-01"],
+   "programs": [
+    {"name": "Pay what you wish", "kind": "pwyw", "who": ["nys"], "when": {"type": "anytime"},
+     "detail": "New York State residents, with ID (minimum 1 cent). Includes same-day entry to The Met Fifth Avenue."},
+    {"name": "Pay what you wish", "kind": "pwyw", "who": ["students"], "when": {"type": "anytime"},
+     "detail": "Students in New York, New Jersey and Connecticut, with student ID."}
+   ],
+   "free_for": {"kids": "12 and under"}
+  },
+  {
+   "id": "nmai", "name": "National Museum of the American Indian", "area": "Lower Manhattan", "url": "https://americanindian.si.edu/visit/ny",
+   "checked": "2026-12-11", "closed": ["2026-12-25"],
+   "programs": [
+    {"name": "Always free", "kind": "free", "who": ["everyone"], "when": {"type": "anytime"},
+     "detail": "Smithsonian museum at One Bowling Green. Open daily 10 AM–5 PM; no tickets needed."}
+   ]
+  },
+  {
+   "id": "folk-art", "name": "American Folk Art Museum", "area": "Upper West Side", "url": "https://folkartmuseum.org/visit/",
+   "checked": "2026-12-11", "closed": ["2026-12-25", "2027-01-01"],
+   "programs": [
+    {"name": "Always free", "kind": "free", "who": ["everyone"], "when": {"type": "anytime"},
+     "detail": "Wednesday–Sunday, 11:30 AM–6 PM. No tickets required."}
+   ]
+  },
+  {
+   "id": "moma-ps1", "name": "MoMA PS1", "area": "Long Island City", "url": "https://www.momaps1.org/en/visit",
+   "checked": "2026-12-11", "closed": ["2026-12-25", "2027-01-01"],
+   "programs": [
+    {"name": "Always free", "kind": "free", "who": ["everyone"], "when": {"type": "anytime"},
+     "detail": "Free for all visitors. Thursday–Monday, 12–6 PM."}
+   ]
+  },
+  {
+   "id": "museum-at-fit", "name": "The Museum at FIT", "area": "Chelsea", "url": "https://www.fitnyc.edu/museum/visit/index.php",
+   "checked": "2026-12-11", "closed": ["2026-12-25", "2027-01-01"],
+   "programs": [
+    {"name": "Always free", "kind": "free", "who": ["everyone"], "when": {"type": "anytime"},
+     "detail": "Wednesday–Friday 12–8 PM, Saturday–Sunday 10 AM–5 PM. No reservations needed."}
+   ]
+  },
+  {
+   "id": "hispanic-society", "name": "Hispanic Society Museum & Library", "area": "Washington Heights", "url": "https://hispanicsociety.org/visit/",
+   "checked": "2026-12-11", "closed": ["2026-12-25", "2027-01-01"],
+   "programs": [
+    {"name": "Always free", "kind": "free", "who": ["everyone"], "when": {"type": "anytime"},
+     "detail": "Thursday–Sunday, 12–5 PM. Free admission (optional suggested donation)."}
+   ]
+  },
+  {
+   "id": "socrates", "name": "Socrates Sculpture Park", "area": "Long Island City", "url": "https://socratessculpturepark.org/visit/",
+   "checked": "2026-12-11",
+   "programs": [
+    {"name": "Always free", "kind": "free", "who": ["everyone"], "when": {"type": "anytime"},
+     "detail": "Open daily, 9 AM to sunset. Outdoor waterfront sculpture park."}
+   ]
+  },
+  {
+   "id": "sculpture-center", "name": "SculptureCenter", "area": "Long Island City", "url": "https://www.sculpture-center.org/visit",
+   "checked": "2026-12-11", "closed": ["2026-12-25", "2027-01-01"],
+   "programs": [
+    {"name": "Always free", "kind": "free", "who": ["everyone"], "when": {"type": "anytime"},
+     "detail": "Thursday–Monday, 12–6 PM. Contemporary art & sculpture galleries."}
+   ]
+  },
+  {
+   "id": "drawing-center", "name": "The Drawing Center", "area": "SoHo", "url": "https://drawingcenter.org/visit",
+   "checked": "2026-12-11", "closed": ["2026-12-25", "2027-01-01"],
+   "programs": [
+    {"name": "Always free", "kind": "free", "who": ["everyone"], "when": {"type": "anytime"},
+     "detail": "Wednesday–Sunday, 12–6 PM. Non-profit gallery dedicated to drawing."}
+   ]
+  },
+  {
+   "id": "dia-chelsea", "name": "Dia Chelsea", "area": "Chelsea", "url": "https://www.diaart.org/visit/visit-our-locations-sites/dia-chelsea-new-york-united-states",
+   "checked": "2026-12-11", "closed": ["2026-12-25", "2027-01-01"],
+   "programs": [
+    {"name": "Always free", "kind": "free", "who": ["everyone"], "when": {"type": "anytime"},
+     "detail": "Wednesday–Saturday, 12–6 PM. No advance tickets needed."}
+   ]
+  },
+  {
+   "id": "federal-hall", "name": "Federal Hall National Memorial", "area": "Financial District", "url": "https://www.nps.gov/feha/planyourvisit/index.htm",
+   "checked": "2026-12-11", "closed": ["2026-12-25", "2027-01-01"],
+   "programs": [
+    {"name": "Always free", "kind": "free", "who": ["everyone"], "when": {"type": "anytime"},
+     "detail": "National Park Service historic site at 26 Wall St. No tickets required."}
+   ]
+  },
+  {
+   "id": "african-burial-ground", "name": "African Burial Ground National Monument", "area": "Lower Manhattan", "url": "https://www.nps.gov/afbg/planyourvisit/index.htm",
+   "checked": "2026-12-11", "closed": ["2026-12-25", "2027-01-01"],
+   "programs": [
+    {"name": "Always free", "kind": "free", "who": ["everyone"], "when": {"type": "anytime"},
+     "detail": "National Park Service visitor center and outdoor memorial. Photo ID required for federal building security."}
+   ]
+  },
+  {
+   "id": "queens-museum", "name": "Queens Museum", "area": "Flushing Meadows", "url": "https://queensmuseum.org/visit/",
+   "checked": "2026-12-11", "closed": ["2026-12-25", "2027-01-01"],
+   "programs": [
+    {"name": "Pay what you wish", "kind": "pwyw", "who": ["everyone"], "when": {"type": "anytime"},
+     "detail": "Suggested $8 adults, $6 students/seniors — pay any amount. Home of the Panorama of NYC."}
+   ],
+   "free_for": {"kids": "12 and under", "military": "Active-duty military and veterans"}
+  },
+  {
+   "id": "el-museo", "name": "El Museo del Barrio", "area": "East Harlem", "url": "https://www.elmuseo.org/visit/",
+   "checked": "2026-12-11", "closed": ["2026-12-25", "2027-01-01"],
+   "programs": [
+    {"name": "Pay what you can", "kind": "pwyw", "who": ["everyone"], "when": {"type": "anytime"},
+     "detail": "Suggested $9 adults, $5 students/seniors. Also includes entry to the Museum of the City of New York."}
+   ],
+   "free_for": {"kids": "under 12"}
+  },
+  {
+   "id": "staten-island-museum", "name": "Staten Island Museum", "area": "Snug Harbor", "url": "https://www.statenislandmuseum.org/visit/",
+   "checked": "2026-12-11", "closed": ["2026-12-25", "2027-01-01"],
+   "programs": [
+    {"name": "Pay what you wish", "kind": "pwyw", "who": ["everyone"], "when": {"type": "anytime"},
+     "detail": "Suggested donation ($8 adults, $5 students/seniors) at the Visitor Experience Desk."}
+   ],
+   "free_for": {"military": "Veterans"}
+  },
+  {
+   "id": "leslie-lohman", "name": "Leslie-Lohman Museum of Art", "area": "SoHo", "url": "https://www.leslielohman.org/visit",
+   "checked": "2026-12-11", "closed": ["2026-12-25", "2027-01-01"],
+   "programs": [
+    {"name": "Pay what you wish", "kind": "pwyw", "who": ["everyone"], "when": {"type": "anytime"},
+     "detail": "Wednesday–Sunday, 12–6 PM. Suggested $10 donation; no one turned away."}
+   ]
+  },
+  {
+   "id": "moca-nyc", "name": "Museum of Chinese in America", "area": "Chinatown", "url": "https://www.mocanyc.org/visit/",
+   "checked": "2026-12-11", "closed": ["2026-12-25", "2027-01-01"],
+   "programs": [
+    {"name": "Pay what you wish", "kind": "pwyw", "who": ["nyc"], "when": {"type": "anytime"},
+     "detail": "NYC residents, in person with proof of residency (IDNYC, NY ID, library card or bill)."}
+   ],
+   "free_for": {"kids": "under 12", "ebt": "SNAP/EBT cardholders", "military": "Active-duty military and their families"}
+  },
+  {
+   "id": "911-museum", "name": "9/11 Memorial Museum", "area": "Lower Manhattan", "url": "https://www.911memorial.org/visit/museum/free-admission-mondays",
+   "checked": "2026-12-11", "closed": ["2026-12-25"],
+   "programs": [
+    {"name": "Free Admission Mondays", "kind": "free", "who": ["everyone"], "when": {"type": "weekly", "days": ["mon"]},
+     "time": "5:30–7 PM", "book": "Advance tickets required; released Mondays at 7 AM ET (limit 4, go fast).",
+     "detail": "Last entry at 5:30 PM."}
+   ]
+  },
+  {
+   "id": "morgan-library", "name": "The Morgan Library & Museum", "area": "Murray Hill", "url": "https://www.themorgan.org/visit",
+   "checked": "2026-12-11", "closed": ["2026-12-25", "2027-01-01"],
+   "programs": [
+    {"name": "Free Friday Evenings", "kind": "free", "who": ["everyone"], "when": {"type": "weekly", "days": ["fri"]},
+     "time": "5–8 PM", "book": "Advance timed tickets required; released one week ahead."}
+   ]
+  },
+  {
+   "id": "poster-house", "name": "Poster House", "area": "Chelsea", "url": "https://posterhouse.org/visit/",
+   "checked": "2026-12-11", "closed": ["2026-12-25", "2027-01-01"],
+   "programs": [
+    {"name": "Free Fridays", "kind": "free", "who": ["everyone"], "when": {"type": "weekly", "days": ["fri"]},
+     "time": "10 AM–9 PM", "book": "Walk-ins welcome; no tickets required."},
+    {"name": "Free Third Sundays", "kind": "free", "who": ["everyone"], "when": {"type": "monthly", "nth": 3, "day": "sun"},
+     "time": "10 AM–6 PM", "book": "Walk-ins welcome; often includes family workshops and tours."}
+   ]
+  },
+  {
+   "id": "asia-society", "name": "Asia Society Museum", "area": "Upper East Side", "url": "https://asiasociety.org/new-york/visit-museum",
+   "checked": "2026-12-11", "closed": ["2026-12-25", "2027-01-01"],
+   "programs": [
+    {"name": "Free Fridays", "kind": "free", "who": ["everyone"], "when": {"type": "weekly", "days": ["fri"]},
+     "time": "11 AM–5 PM", "book": "Reserve online or pick up at the front desk."}
+   ],
+   "free_for": {"kids": "16 and under", "ebt": "SNAP/EBT cardholders"}
+  },
+  {
+   "id": "nysci", "name": "New York Hall of Science", "area": "Corona", "url": "https://nysci.org/visit",
+   "checked": "2026-12-11", "closed": ["2026-12-25", "2027-01-01"],
+   "programs": [
+    {"name": "Free Friday Community Hours", "kind": "free", "who": ["everyone"], "when": {"type": "weekly", "days": ["fri"]},
+     "time": "2–5 PM", "book": "Advance tickets required; released Friday mornings.",
+     "detail": "Covers general admission; Science Playground and 3D theater cost extra."}
+   ]
+  },
+  {
+   "id": "brooklyn-childrens", "name": "Brooklyn Children's Museum", "area": "Crown Heights", "url": "https://www.brooklynkids.org/visit/",
+   "checked": "2026-12-11", "closed": ["2026-12-25", "2027-01-01"],
+   "programs": [
+    {"name": "Community Access Thursdays", "kind": "free", "who": ["everyone"], "when": {"type": "weekly", "days": ["thu"]},
+     "time": "2–5 PM", "book": "Reserve online ahead or walk up day-of."}
+   ]
+  },
+  {
+   "id": "mjh", "name": "Museum of Jewish Heritage", "area": "Battery Park City", "url": "https://mjhnyc.org/visit/",
+   "checked": "2026-12-11", "closed": ["2026-12-25"],
+   "programs": [
+    {"name": "Free Thursdays", "kind": "free", "who": ["everyone"], "when": {"type": "weekly", "days": ["thu"]},
+     "time": "4–8 PM", "book": "Advance timed tickets strongly recommended."}
+   ],
+   "free_for": {"military": "Active-duty military"}
+  },
+  {
+   "id": "wave-hill", "name": "Wave Hill", "area": "Riverdale", "url": "https://www.wavehill.org/visit",
+   "checked": "2026-12-11", "closed": ["2026-12-25", "2027-01-01"],
+   "programs": [
+    {"name": "Free Thursdays", "kind": "free", "who": ["everyone"], "when": {"type": "weekly", "days": ["thu"]},
+     "time": "10 AM–4:30 PM", "detail": "28-acre public garden & cultural center; individual visitors (closes 5:30 PM in summer)."}
+   ]
+  },
+  {
+   "id": "ny-aquarium", "name": "New York Aquarium", "area": "Coney Island", "url": "https://nyaquarium.com/plan-your-visit/tickets",
+   "checked": "2026-12-11", "closed": ["2026-12-25", "2027-01-01"],
+   "programs": [
+    {"name": "Free Wednesday Afternoons", "kind": "free", "who": ["everyone"], "when": {"type": "weekly", "days": ["wed"]},
+     "time": "3 PM–close", "book": "Advance tickets required; released Mondays at 3 PM."}
+   ]
+  },
+  {
+   "id": "staten-island-zoo", "name": "Staten Island Zoo", "area": "West Brighton", "url": "https://www.statenislandzoo.org/visit/",
+   "checked": "2026-12-11", "closed": ["2026-12-25", "2027-01-01"],
+   "programs": [
+    {"name": "Free Wednesdays", "kind": "free", "who": ["everyone"], "when": {"type": "weekly", "days": ["wed"]},
+     "time": "2–4 PM", "detail": "Free general admission after 2 PM (last entry 3:15 PM)."}
+   ]
+  },
+  {
+   "id": "queens-botanical", "name": "Queens Botanical Garden", "area": "Flushing", "url": "https://queensbotanical.org/visit/",
+   "checked": "2026-12-11", "closed": ["2026-12-25", "2027-01-01"],
+   "programs": [
+    {"name": "Free winter admission", "kind": "free", "who": ["everyone"],
+     "when": {"type": "anytime", "months": [11, 12, 1, 2, 3]},
+     "detail": "Free Tuesday–Sunday, 8 AM–4:30 PM, November through March."},
+    {"name": "Free Wednesdays", "kind": "free", "who": ["everyone"],
+     "when": {"type": "weekly", "days": ["wed"], "months": [4, 5, 6, 7, 8, 9, 10]},
+     "time": "3–6 PM"},
+    {"name": "Free Sundays", "kind": "free", "who": ["everyone"],
+     "when": {"type": "weekly", "days": ["sun"], "months": [4, 5, 6, 7, 8, 9, 10]},
+     "time": "9–11 AM"}
+   ]
   }
  ],
  "programs": [
