@@ -264,26 +264,72 @@ def calendar_html(entries, today, labels=None):
 
 
 def grid_html(entries, today):
-    """Small month calendars with the free days marked; each marked day links to its entries below."""
+    """Interactive month calendars with free days marked; tap any day to filter to that specific day."""
     start, end = window(today)
     who_by_day = {}
+    count_by_day = {}
     for e in entries:
         who_by_day.setdefault(e["date"], set()).update(e["who"])
+        count_by_day[e["date"]] = count_by_day.get(e["date"], 0) + 1
     out = []
     for y, m in _months(start, end):
         cells = ['<span class="fm-g-dow">%s</span>' % w for w in ("S", "M", "T", "W", "T", "F", "S")]
         first = date(y, m, 1)
         cells += ['<span class="fm-g-pad"></span>'] * ((first.weekday() + 1) % 7)
+        month_free = 0
         for n in range(1, calendar.monthrange(y, m)[1] + 1):
             d = date(y, m, n)
+            iso = d.isoformat()
             cls = "fm-g" + (" fm-g-today" if d == today else "") + (" fm-g-past" if d < today else "")
             if d in who_by_day and d >= today:
-                cells.append(f'<a class="{cls} fm-g-on" href="#d-{d.isoformat()}" data-who="{" ".join(sorted(who_by_day[d]))}" '
-                             f'aria-label="{d:%B %-d}: free museum day">{n}</a>')
+                month_free += 1
+                cnt = count_by_day[d]
+                busy = " fm-g-busy" if cnt >= 5 else ""
+                cells.append(f'<a class="{cls} fm-g-on{busy}" href="#d-{iso}" data-who="{" ".join(sorted(who_by_day[d]))}" '
+                             f'data-date="{iso}" data-label="{escape(d.strftime("%A, %B %-d"))}" '
+                             f'title="{d:%a, %b %-d} · {cnt} free/PWYW museum{"s" if cnt != 1 else ""}" '
+                             f'aria-label="{d:%B %-d}: {cnt} free museum{"s" if cnt != 1 else ""}">{n}</a>')
+            elif d >= today:
+                cells.append(f'<button type="button" class="{cls} fm-g-any" data-date="{iso}" '
+                             f'data-label="{escape(d.strftime("%A, %B %-d"))}" '
+                             f'title="{d:%a, %b %-d} · Always-free museums open" '
+                             f'aria-label="{d:%B %-d}: always-free museums only">{n}</button>')
             else:
                 cells.append(f'<span class="{cls}">{n}</span>')
-        out.append(f'<div class="fm-gmonth"><h3>{first:%B %Y}</h3><div class="fm-grid">{"".join(cells)}</div></div>')
-    return f'<div class="fm-grids">{"".join(out)}</div>'
+        out.append(f'<div class="fm-gmonth"><div class="fm-gmonth-head"><h3>{first:%B %Y}</h3>'
+                   f'<span class="fm-gmonth-cnt">{month_free} days</span></div>'
+                   f'<div class="fm-grid">{"".join(cells)}</div></div>')
+    date_bar = (f'<div class="fm-datebar">'
+                f'<label class="fm-datebar-label" for="fm-date-input">📅 Pick a specific day</label>'
+                f'<div class="fm-datebar-controls">'
+                f'<input type="date" id="fm-date-input" class="fm-date-input" min="{start.isoformat()}" max="{end.isoformat()}" aria-label="Choose a specific date">'
+                f'<button type="button" class="fm-date-clear" hidden>All days</button>'
+                f'</div></div>')
+    return f'{date_bar}<div class="fm-grids">{"".join(out)}</div>'
+
+
+def _any_item_html(name, url, text):
+    """Render one item in the any-day section with a Free / PWYW badge when applicable."""
+    badge = ""
+    body = text
+    if text.startswith("Free. "):
+        badge = '<span class="fm-any-tag fm-free">Free</span>'
+        body = text[6:]
+    elif text == "Free.":
+        badge = '<span class="fm-any-tag fm-free">Free</span>'
+        body = ""
+    elif text.startswith("Free for "):
+        badge = '<span class="fm-any-tag fm-free">Free</span>'
+        body = text[9:10].upper() + text[10:]
+    elif text.startswith("Pay what you wish. "):
+        badge = '<span class="fm-any-tag fm-pwyw">PWYW</span>'
+        body = text[19:]
+    elif text == "Pay what you wish.":
+        badge = '<span class="fm-any-tag fm-pwyw">PWYW</span>'
+        body = ""
+    line = f'<span class="fm-line">{escape(body)}</span>' if body else ""
+    return (f'<li><div class="fm-any-row"><a href="{escape(url)}" target="_blank" rel="noopener">{escape(name)}</a>'
+            f'{badge}</div>{line}</li>')
 
 
 def any_day_html(groups, audiences=AUDIENCES):
@@ -292,10 +338,11 @@ def any_day_html(groups, audiences=AUDIENCES):
         items = groups.get(key)
         if not items:
             continue
-        lis = "".join(f'<li><a href="{escape(u)}" target="_blank" rel="noopener">{escape(n)}</a>'
-                      f'<span class="fm-line">{escape(t)}</span></li>' for n, u, t in items)
-        out.append(f'<section class="fm-any" data-who="{key}"><h3><span class="fm-any-ico" aria-hidden="true">'
-                   f'{ICONS.get(key, "")}</span>{escape(chip)} <span class="fm-count">{len(items)}</span></h3>'
+        title = "Always free & PWYW (Everyone)" if key == "everyone" else chip
+        lis = "".join(_any_item_html(n, u, t) for n, u, t in items)
+        out.append(f'<section class="fm-any{" fm-any-everyone" if key == "everyone" else ""}" data-who="{key}">'
+                   f'<h3><span class="fm-any-ico" aria-hidden="true">{ICONS.get(key, "")}</span>'
+                   f'{escape(title)} <span class="fm-count">{len(items)}</span></h3>'
                    f'<ul class="fm-anylist">{lis}</ul></section>')
     return f'<div class="fm-anygrid">{"".join(out)}</div>'
 
@@ -316,6 +363,8 @@ def body_html(today, data=None, city="nyc"):
     kinds = "free and pay-what-you-wish" if has_pwyw else "free"
     start, end = window(today)
     entries = occurrences(data, start, end)
+    any_groups = any_day(data, today)
+    n_always = len({n for n, _, _ in any_groups.get("everyone", [])})
     checked = max(m["checked"] for m in data["museums"])
     checked_label = date.fromisoformat(checked).strftime("%B %-d, %Y")
     n_days = len({e["date"] for e in entries})
@@ -323,28 +372,43 @@ def body_html(today, data=None, city="nyc"):
     nxt = entries[0] if entries else None
     next_html = (f'{escape("Today" if nxt["date"] == today else "Tomorrow" if nxt["date"] == today + timedelta(days=1) else nxt["date"].strftime("%a %b %-d"))}'
                  f' · {escape(nxt["museum"])}') if nxt else "—"
+    always_stat = (f'<a class="fm-stat fm-stat-link" href="#any-day"><b>{n_always}</b><span>free / PWYW any day ↓</span></a>'
+                   if n_always else "")
     return f"""<div class="fm-hero">
   <p class="fm-eyebrow">🏛️ {escape(month_title(today))}</p>
   <h1>Free Museum Days in {escape(cfg["place"])}</h1>
   <p class="fm-lede">Every {kinds} museum day in {escape(cfg["place_long"])}, and who each one is free for.
-  Some are open to everyone; others need {escape(cfg["needs"])}.</p>
+  Pick a day on the calendar or filter by who's going — some are open to everyone, others need {escape(cfg["needs"])}.</p>
   <div class="fm-stats">
-    <div class="fm-stat"><b class="fm-n-days">{n_days}</b><span>days with free entry</span></div>
-    <div class="fm-stat"><b class="fm-n-places">{n_places}</b><span>places</span></div>
+    <div class="fm-stat"><b class="fm-n-days">{n_days}</b><span>days with free hours</span></div>
+    <div class="fm-stat"><b class="fm-n-places">{n_places}</b><span>dated places</span></div>
+    {always_stat}
     <div class="fm-stat fm-stat-next"><b class="fm-next">{next_html}</b><span>next up</span></div>
   </div>
   </div>
   {chips_html(cfg["audiences"])}
-  <p class="fm-empty" hidden>Nothing dated for this group in these months. See <a href="#any-day">any-day deals</a> below.</p>
   <div class="fm-layout">
     <aside class="fm-side">{grid_html(entries, today)}
-      <p class="fm-legend"><span class="fm-g fm-g-on">7</span> free museum day · tap to jump</p></aside>
-    <div class="fm-calendar">{calendar_html(entries, today, labels)}</div>
+      <div class="fm-legend">
+        <span><i class="fm-dot fm-dot-on"></i> Free hours</span>
+        <span><i class="fm-dot fm-dot-busy"></i> 5+ museums</span>
+        <span><i class="fm-dot fm-dot-sel"></i> Selected</span>
+      </div></aside>
+    <div class="fm-calendar">
+      <div class="fm-day-banner" hidden>
+        <div class="fm-day-banner-text"><strong class="fm-day-banner-title"></strong> <span class="fm-day-banner-sub"></span></div>
+        <button type="button" class="fm-day-banner-clear">Show all days ✕</button>
+      </div>
+      <p class="fm-empty" hidden>No special free hours for this selection. Check the <a href="#any-day">always-free &amp; any-day museums</a> below.</p>
+      {calendar_html(entries, today, labels)}
+    </div>
   </div>
   <section id="any-day" class="fm-anyday">
-    <h2>{"Free or pay-what-you-wish" if has_pwyw else "Free"} any day, if you qualify</h2>
-    <p class="fm-lede">No date to wait for: these hold every day the museum is open.</p>
-    {any_day_html(any_day(data, today), cfg["audiences"])}
+    <div class="fm-anyday-head">
+      <h2>{"Free or pay-what-you-wish" if has_pwyw else "Free"} year-round, any open day</h2>
+      <p class="fm-lede">No special date to wait for — these museums are always free or pay-what-you-wish whenever they're open.</p>
+    </div>
+    {any_day_html(any_groups, cfg["audiences"])}
   </section>
   <p class="fm-checked">Rules checked on each museum's own website on {escape(checked_label)}. Hours change on holidays and
   some free days need tickets booked ahead, so check the museum's page before you go. Looking for more?
@@ -369,126 +433,183 @@ def teaser_html(today, days=7, limit=6, data=None, city="nyc"):
 
 
 CSS = """
-  .fm-main { max-width: 1080px; margin: 0 auto; padding: 16px 16px 48px; }
-  .fm-hero { margin: 10px 0 6px; padding: 26px 26px 22px; border-radius: 22px; color: #fff; position: relative; overflow: hidden;
-             background: radial-gradient(120% 140% at 100% 0%, #f7b267 0%, rgba(247,178,103,0) 55%),
-                         radial-gradient(90% 120% at 0% 100%, #4cc9a5 0%, rgba(76,201,165,0) 60%),
-                         linear-gradient(135deg, #2b2d6e 0%, #6a3fa0 100%); }
-  .fm-hero::after { content: ""; position: absolute; right: -40px; top: -40px; width: 220px; height: 220px; border-radius: 50%;
-                    border: 28px solid rgba(255,255,255,.08); pointer-events: none; }
-  .fm-eyebrow { margin: 0 0 6px; font-size: 12.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; opacity: .9; }
-  .fm-hero h1 { font-size: clamp(1.7rem, 4.4vw, 2.6rem); line-height: 1.1; margin: 0 0 10px; color: #fff; letter-spacing: -.01em; }
-  .fm-hero .fm-lede { color: rgba(255,255,255,.9); max-width: 640px; margin: 0; }
-  .fm-lede { color: var(--muted); font-size: 1.02rem; line-height: 1.55; }
-  .fm-stats { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
-  .fm-stat { background: rgba(255,255,255,.14); backdrop-filter: blur(4px); border: 1px solid rgba(255,255,255,.22);
-             border-radius: 14px; padding: 9px 14px; min-width: 96px; }
-  .fm-stat b { display: block; font-size: 22px; line-height: 1.1; }
+  .fm-main { max-width: 1120px; margin: 0 auto; padding: 18px 18px 56px; }
+  .fm-hero { margin: 8px 0 10px; padding: 30px 30px 26px; border-radius: 24px; color: #fff; position: relative; overflow: hidden;
+             box-shadow: 0 18px 42px -18px rgba(38, 32, 88, .48);
+             background: radial-gradient(110% 130% at 100% 0%, rgba(246, 179, 101, .92) 0%, rgba(246, 179, 101, 0) 54%),
+                         radial-gradient(90% 120% at 0% 100%, rgba(56, 198, 160, .82) 0%, rgba(56, 198, 160, 0) 58%),
+                         linear-gradient(135deg, #1f2259 0%, #4b3286 52%, #6d3a97 100%); }
+  .fm-hero::before { content: ""; position: absolute; inset: 0; pointer-events: none;
+                     background-image: radial-gradient(rgba(255,255,255,.12) 1px, transparent 1px);
+                     background-size: 22px 22px; mask-image: linear-gradient(135deg, rgba(0,0,0,.35), transparent 65%); }
+  .fm-hero::after { content: ""; position: absolute; right: -48px; top: -48px; width: 240px; height: 240px; border-radius: 50%;
+                    border: 30px solid rgba(255,255,255,.08); pointer-events: none; }
+  .fm-eyebrow { margin: 0 0 8px; font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; opacity: .92;
+                display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px;
+                background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.2); }
+  .fm-hero h1 { font-size: clamp(1.8rem, 4.4vw, 2.75rem); line-height: 1.08; margin: 4px 0 10px; color: #fff; letter-spacing: -.02em; }
+  .fm-hero .fm-lede { color: rgba(255,255,255,.92); max-width: 660px; margin: 0; font-size: 1.02rem; }
+  .fm-lede { color: var(--muted); font-size: 1.01rem; line-height: 1.55; }
+  .fm-stats { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; position: relative; z-index: 1; }
+  .fm-stat { background: rgba(16, 18, 48, .28); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+             border: 1px solid rgba(255,255,255,.26); border-radius: 16px; padding: 10px 15px; min-width: 104px;
+             color: #fff; text-decoration: none; transition: transform .15s, background .15s; }
+  a.fm-stat-link:hover { transform: translateY(-2px); background: rgba(16, 18, 48, .42); }
+  .fm-stat b { display: block; font-size: 22px; line-height: 1.1; font-weight: 800; }
   .fm-stat-next b { font-size: 15px; padding-top: 4px; }
-  .fm-stat span { font-size: 12px; opacity: .85; }
-  .fm-picker { position: sticky; top: 0; z-index: 6; background: var(--bg); padding: 10px 0 8px; margin: 6px 0 0;
-               display: flex; align-items: flex-start; gap: 10px; }
-  .fm-picker-label { padding-top: 8px; font-weight: 800; font-size: 13px; white-space: nowrap; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+  .fm-stat span { font-size: 12px; opacity: .88; display: block; margin-top: 2px; }
+  .fm-picker { position: sticky; top: 0; z-index: 8; background: color-mix(in srgb, var(--bg) 88%, transparent);
+               backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+               border-bottom: 1px solid var(--border); padding: 11px 0 10px; margin: 6px 0 0;
+               display: flex; align-items: flex-start; gap: 12px; }
+  .fm-picker-label { padding-top: 8px; font-weight: 800; font-size: 12px; white-space: nowrap; color: var(--muted);
+                     text-transform: uppercase; letter-spacing: .06em; }
   .fm-chips { display: flex; flex-wrap: wrap; gap: 6px; }
   .fm-chip { display: inline-flex; align-items: center; gap: 6px; padding: 7px 13px 7px 10px; border-radius: 999px;
              border: 1px solid var(--border); background: var(--card); color: var(--fg); font: inherit; font-size: 13.5px;
-             cursor: pointer; transition: transform .12s, background .12s, border-color .12s; }
+             cursor: pointer; transition: transform .12s, background .12s, border-color .12s, box-shadow .12s; }
   .fm-chip::before { content: attr(data-ico); font-size: 15px; }
-  .fm-chip:hover { transform: translateY(-1px); border-color: var(--accent); }
-  .fm-chip.active { background: var(--fg); color: var(--bg); border-color: var(--fg); font-weight: 700; }
-  .fm-layout { display: grid; grid-template-columns: 262px minmax(0, 1fr); gap: 28px; align-items: start; margin-top: 14px; }
-  .fm-side { position: sticky; top: 64px; }
-  .fm-grids { display: grid; gap: 14px; }
-  .fm-gmonth { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 12px 12px 10px; }
-  .fm-gmonth h3 { margin: 0 0 8px; font-size: 14px; }
-  .fm-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; text-align: center; font-size: 12.5px; }
-  .fm-g-dow { color: var(--muted); font-size: 10.5px; font-weight: 700; padding-bottom: 2px; }
-  .fm-g { display: grid; place-items: center; aspect-ratio: 1; border-radius: 9px; color: var(--muted); text-decoration: none; }
-  .fm-g-past { opacity: .4; }
-  .fm-g-on { background: #1f8a4c; color: #fff; font-weight: 800; transition: transform .12s, opacity .12s; }
-  a.fm-g-on:hover { transform: scale(1.12); }
+  .fm-chip:hover { transform: translateY(-1px); border-color: var(--accent); box-shadow: 0 3px 10px rgba(0,0,0,.06); }
+  .fm-chip.active { background: var(--fg); color: var(--bg); border-color: var(--fg); font-weight: 700;
+                    box-shadow: 0 4px 12px rgba(0,0,0,.14); }
+  .fm-layout { display: grid; grid-template-columns: 282px minmax(0, 1fr); gap: 30px; align-items: start; margin-top: 18px; }
+  .fm-side { position: sticky; top: 68px; }
+  .fm-datebar { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 12px 13px; margin-bottom: 12px;
+                box-shadow: 0 4px 16px rgba(0,0,0,.04); }
+  .fm-datebar-label { display: block; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .05em;
+                      color: var(--muted); margin-bottom: 7px; }
+  .fm-datebar-controls { display: flex; gap: 6px; align-items: center; }
+  .fm-date-input { flex: 1; min-width: 0; font: inherit; font-size: 13.5px; font-weight: 600; padding: 6px 9px;
+                   border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--fg); }
+  .fm-date-input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .fm-date-clear { flex: 0 0 auto; font: inherit; font-size: 12px; font-weight: 700; padding: 6px 10px; border-radius: 10px;
+                   border: 1px solid var(--border); background: var(--bg); color: var(--fg); cursor: pointer; }
+  .fm-date-clear:hover { border-color: var(--accent); }
+  .fm-grids { display: grid; gap: 12px; }
+  .fm-gmonth { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 13px 13px 11px;
+               box-shadow: 0 4px 16px rgba(0,0,0,.04); }
+  .fm-gmonth-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 9px; }
+  .fm-gmonth h3 { margin: 0; font-size: 14.5px; font-weight: 800; letter-spacing: -.01em; }
+  .fm-gmonth-cnt { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+  .fm-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; font-size: 12.5px; }
+  .fm-g-dow { color: var(--muted); font-size: 10.5px; font-weight: 700; padding-bottom: 3px; }
+  .fm-g { display: grid; place-items: center; aspect-ratio: 1; border-radius: 9px; color: var(--muted); text-decoration: none;
+          border: 0; background: transparent; font: inherit; padding: 0; position: relative; }
+  .fm-g-past { opacity: .35; }
+  button.fm-g-any { cursor: pointer; color: var(--fg); opacity: .7; transition: background .12s, transform .12s; }
+  button.fm-g-any:hover { background: var(--bg); opacity: 1; }
+  .fm-g-on { background: #1f8a4c; color: #fff; font-weight: 800; transition: transform .12s, background .12s, box-shadow .12s; }
+  .fm-g-on.fm-g-busy { background: #136f3a; box-shadow: inset 0 -2px 0 rgba(255,255,255,.35); }
+  a.fm-g-on:hover { transform: scale(1.1); box-shadow: 0 3px 10px rgba(31,138,76,.35); }
   .fm-g-today { box-shadow: inset 0 0 0 2px var(--accent); color: var(--fg); font-weight: 800; }
-  .fm-g-on.fm-g-off { background: transparent; color: var(--muted); font-weight: 400; pointer-events: none; }
-  .fm-legend { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); margin: 10px 2px 0; }
-  .fm-legend .fm-g { width: 22px; }
-  .fm-mhead { font-size: 28px; margin: 6px 0 6px; letter-spacing: -.01em; }
+  .fm-g-on.fm-g-today { color: #fff; box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent); }
+  .fm-g-on.fm-g-off { background: transparent; color: var(--muted); font-weight: 400; box-shadow: none; }
+  .fm-g-selected, a.fm-g-on.fm-g-selected, button.fm-g-any.fm-g-selected {
+    background: var(--accent, #5b46e8) !important; color: #fff !important; opacity: 1 !important; font-weight: 800;
+    box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--accent, #5b46e8) !important; transform: scale(1.06); }
+  .fm-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 11.5px; color: var(--muted); margin: 10px 4px 0; }
+  .fm-legend span { display: inline-flex; align-items: center; gap: 5px; }
+  .fm-dot { width: 11px; height: 11px; border-radius: 4px; display: inline-block; }
+  .fm-dot-on { background: #1f8a4c; }
+  .fm-dot-busy { background: #136f3a; box-shadow: inset 0 -2px 0 rgba(255,255,255,.4); }
+  .fm-dot-sel { background: var(--accent, #5b46e8); }
+  .fm-day-banner { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px;
+                   margin-bottom: 14px; border-radius: 16px; background: color-mix(in srgb, var(--accent, #5b46e8) 12%, var(--card));
+                   border: 1px solid color-mix(in srgb, var(--accent, #5b46e8) 38%, var(--border)); }
+  .fm-day-banner-title { font-size: 15.5px; color: var(--fg); }
+  .fm-day-banner-sub { font-size: 13.5px; color: var(--muted); margin-left: 6px; }
+  .fm-day-banner-clear { flex: 0 0 auto; font: inherit; font-size: 13px; font-weight: 700; padding: 6px 12px; border-radius: 999px;
+                         border: 1px solid var(--border); background: var(--card); color: var(--fg); cursor: pointer; }
+  .fm-day-banner-clear:hover { border-color: var(--accent); }
+  .fm-empty { padding: 18px 20px; border-radius: 16px; background: var(--card); border: 1px dashed var(--border);
+              color: var(--muted); font-size: 15px; line-height: 1.5; margin: 4px 0 18px; }
+  .fm-empty a { font-weight: 700; }
+  .fm-mhead { font-size: 27px; margin: 4px 0 8px; letter-spacing: -.015em; }
   .fm-mhead span { color: var(--muted); font-weight: 500; }
-  .fm-month + .fm-month .fm-mhead { margin-top: 30px; }
-  .fm-day { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 14px; padding: 12px 0; scroll-margin-top: 72px;
+  .fm-month + .fm-month .fm-mhead { margin-top: 32px; }
+  .fm-day { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 14px; padding: 14px 0; scroll-margin-top: 76px;
             border-top: 1px dashed var(--border); }
   .fm-month .fm-day:first-of-type { border-top: 0; }
   .fm-day:target .fm-list { box-shadow: 0 0 0 3px var(--accent); }
-  .fm-date { margin: 0; display: flex; flex-direction: column; align-items: center; padding: 8px 4px; border-radius: 14px;
-             background: var(--card); border: 1px solid var(--border); position: sticky; top: 70px; text-align: center; align-self: start; }
+  .fm-date { margin: 0; display: flex; flex-direction: column; align-items: center; padding: 9px 4px; border-radius: 15px;
+             background: var(--card); border: 1px solid var(--border); position: sticky; top: 74px; text-align: center; align-self: start;
+             box-shadow: 0 3px 10px rgba(0,0,0,.04); }
   .fm-dow { font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
   .fm-dnum { font-size: 28px; font-weight: 800; line-height: 1.05; }
   .fm-mon { font-size: 12px; color: var(--muted); }
   .fm-today .fm-date { background: var(--fg); border-color: var(--fg); }
   .fm-today .fm-date span { color: var(--bg); }
   .fm-list, .fm-anylist { list-style: none; margin: 0; padding: 0; }
-  .fm-list { display: grid; gap: 8px; border-radius: 16px; transition: box-shadow .2s; }
-  .fm-card { display: flex; gap: 12px; padding: 12px 14px; background: var(--card); border: 1px solid var(--border);
-             border-left: 4px solid var(--green, #2e7d32); border-radius: 14px; }
-  .fm-k-pwyw { border-left-color: #e0a030; }
-  .fm-mono { flex: 0 0 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; font-weight: 800; font-size: 13.5px;
-             color: hsl(var(--h) 55% 28%); background: hsl(var(--h) 70% 88%); letter-spacing: .02em; }
+  .fm-list { display: grid; gap: 10px; border-radius: 16px; transition: box-shadow .2s; }
+  .fm-card { display: flex; gap: 13px; padding: 13px 15px; background: var(--card); border: 1px solid var(--border);
+             border-left: 4px solid var(--green, #1f8a4c); border-radius: 15px;
+             transition: transform .14s, box-shadow .14s, border-color .14s; }
+  .fm-card:hover { transform: translateY(-1px); box-shadow: 0 8px 22px rgba(0,0,0,.06); }
+  .fm-k-pwyw { border-left-color: #e09a24; }
+  .fm-mono { flex: 0 0 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; font-weight: 800; font-size: 13.5px;
+             color: hsl(var(--h) 58% 26%); background: hsl(var(--h) 72% 89%); letter-spacing: .02em; }
   .fm-body { min-width: 0; flex: 1; }
   .fm-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
-  .fm-body h4 { margin: 0; font-size: 16px; line-height: 1.3; }
+  .fm-body h4 { margin: 0; font-size: 16px; line-height: 1.3; font-weight: 800; }
   .fm-body h4 a { color: var(--fg); text-decoration: none; }
   .fm-body h4 a:hover { text-decoration: underline; }
-  .fm-time { flex: 0 0 auto; font-size: 12.5px; font-weight: 700; padding: 2px 9px; border-radius: 999px; background: var(--bg);
+  .fm-time { flex: 0 0 auto; font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: var(--bg);
              border: 1px solid var(--border); white-space: nowrap; }
-  .fm-area { display: block; color: var(--muted); font-size: 13px; margin-top: 1px; }
-  .fm-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-top: 7px; font-size: 14px; }
+  .fm-area { display: block; color: var(--muted); font-size: 13px; margin-top: 2px; }
+  .fm-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; font-size: 14px; }
   .fm-prog { font-weight: 700; margin-right: 2px; }
-  .fm-kind, .fm-who { font-size: 12px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border); white-space: nowrap; }
+  .fm-kind, .fm-who, .fm-any-tag { font-size: 11.5px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border); white-space: nowrap; }
   .fm-free { background: #1f8a4c; color: #fff; border-color: transparent; font-weight: 700; }
   .fm-pwyw { background: var(--amber-bg, #fdecc8); color: var(--amber-fg, #7a4b00); border-color: transparent; font-weight: 700; }
-  .fm-line { display: block; color: var(--muted); font-size: 14px; line-height: 1.45; margin: 5px 0 0; }
+  .fm-line { display: block; color: var(--muted); font-size: 13.8px; line-height: 1.48; margin: 5px 0 0; }
   .fm-book::before { content: "🎟️ "; }
-  .fm-anyday { margin-top: 44px; }
-  .fm-anyday > h2 { font-size: 28px; margin: 0 0 2px; letter-spacing: -.01em; }
-  .fm-anygrid { columns: 2 340px; column-gap: 16px; margin-top: 14px; }
-  .fm-any { break-inside: avoid; margin: 0 0 16px; background: var(--card); border: 1px solid var(--border); border-radius: 16px;
-            padding: 6px 0 4px; }
-  .fm-any h3 { display: flex; align-items: center; gap: 8px; font-size: 16px; margin: 6px 14px 4px; }
+  .fm-anyday { margin-top: 48px; padding-top: 28px; border-top: 1px solid var(--border); scroll-margin-top: 72px; }
+  .fm-anyday-head h2 { font-size: 28px; margin: 0 0 4px; letter-spacing: -.015em; }
+  .fm-anyday-head .fm-lede { margin: 0; }
+  .fm-anygrid { columns: 2 340px; column-gap: 18px; margin-top: 18px; }
+  .fm-any { break-inside: avoid; margin: 0 0 18px; background: var(--card); border: 1px solid var(--border); border-radius: 18px;
+            padding: 8px 0 4px; box-shadow: 0 4px 16px rgba(0,0,0,.04); }
+  .fm-any-everyone { border-top: 3px solid #1f8a4c; }
+  .fm-any h3 { display: flex; align-items: center; gap: 8px; font-size: 16px; margin: 6px 16px 6px; }
   .fm-any-ico { font-size: 18px; }
-  .fm-count { margin-left: auto; font-size: 12px; color: var(--muted); font-weight: 600; background: var(--bg);
-              border: 1px solid var(--border); border-radius: 999px; padding: 1px 8px; }
-  .fm-anylist li { padding: 9px 14px; border-top: 1px solid var(--border); }
+  .fm-count { margin-left: auto; font-size: 12px; color: var(--muted); font-weight: 700; background: var(--bg);
+              border: 1px solid var(--border); border-radius: 999px; padding: 1px 9px; }
+  .fm-anylist li { padding: 10px 16px; border-top: 1px solid var(--border); }
   .fm-anylist li:first-child { border-top: 0; }
+  .fm-any-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
   .fm-anylist a { font-weight: 700; color: var(--fg); text-decoration: none; }
   .fm-anylist a:hover { text-decoration: underline; }
-  .fm-checked { color: var(--muted); font-size: 13.5px; margin-top: 28px; }
+  .fm-checked { color: var(--muted); font-size: 13.5px; margin-top: 30px; }
   [hidden] { display: none !important; }
   @media (max-width: 820px) {
-    .fm-layout { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+    .fm-layout { grid-template-columns: minmax(0, 1fr); gap: 10px; }
     .fm-side { position: static; }
     .fm-grids { grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
-    .fm-legend { display: none; }
+    .fm-legend { margin-bottom: 6px; }
   }
   @media (max-width: 560px) {
-    .fm-hero { padding: 18px 16px 16px; border-radius: 18px; }
+    .fm-main { padding: 12px 14px 44px; }
+    .fm-hero { padding: 20px 18px 18px; border-radius: 20px; }
     .fm-hero .fm-lede { font-size: .95rem; line-height: 1.45; }
-    .fm-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 14px; }
+    .fm-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 14px; }
     .fm-stat-next { grid-column: 1 / -1; }
-    .fm-stat { padding: 6px 10px; min-width: 0; }
-    .fm-stat b { font-size: 17px; }
+    .fm-stat { padding: 8px 11px; min-width: 0; }
+    .fm-stat b { font-size: 18px; }
     .fm-stat-next b { font-size: 14px; padding-top: 2px; }
     .fm-stat span { font-size: 11px; }
-    .fm-picker { margin-left: -16px; margin-right: -16px; padding: 8px 16px; }
+    .fm-picker { margin-left: -14px; margin-right: -14px; padding: 9px 14px; }
     .fm-picker-label { display: none; }
     .fm-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
     .fm-chips::-webkit-scrollbar { display: none; }
     .fm-chip { flex: 0 0 auto; }
-    .fm-grids { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 10px; margin: 0 -16px; padding: 0 16px; }
-    .fm-gmonth { flex: 0 0 82%; scroll-snap-align: start; }
+    .fm-grids { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 10px; margin: 0 -14px; padding: 0 14px 4px; }
+    .fm-gmonth { flex: 0 0 84%; scroll-snap-align: start; }
     .fm-day { grid-template-columns: 54px minmax(0, 1fr); gap: 10px; }
     .fm-dnum { font-size: 22px; }
     .fm-card { padding: 11px 12px; gap: 10px; }
     .fm-mono { flex-basis: 32px; height: 32px; font-size: 12px; border-radius: 10px; }
     .fm-head { flex-direction: column; gap: 4px; align-items: flex-start; }
+    .fm-day-banner { flex-direction: column; align-items: flex-start; gap: 8px; }
   }
   .fm-teaser { margin: 18px 0 22px; padding: 14px 16px; border: 1px solid var(--border); border-radius: 14px; background: var(--card); }
   .fm-teaser h2 { margin: 0 0 8px; font-size: 18px; }
@@ -501,55 +622,139 @@ CSS = """
 
 
 def js(city="nyc"):
-    """The chip filter script, with this city's 'a wider group too' rules."""
+    """The chip + calendar date filter script, with this city's 'a wider group too' rules."""
     return _JS_TEMPLATE % json.dumps({k: list(v) for k, v in CITIES[city]["includes"].items()})
 
 
-_JS_TEMPLATE = """<script>
+_JS_TEMPLATE = r"""<script>
 (function () {
   var chips = document.querySelectorAll('.fm-chip');
+  var dateInput = document.getElementById('fm-date-input');
+  var clearSide = document.querySelector('.fm-date-clear');
+  var banner = document.querySelector('.fm-day-banner');
+  var bannerTitle = document.querySelector('.fm-day-banner-title');
+  var bannerSub = document.querySelector('.fm-day-banner-sub');
+  var clearBanner = document.querySelector('.fm-day-banner-clear');
   var INCLUDES = %s;
+  var curWho = '', curDate = '';
+
   function fits(list, who) {
     if (!who) return true;
     var want = (INCLUDES[who] || [who]).concat(['everyone']);
     return list.split(' ').some(function (w) { return want.indexOf(w) >= 0; });
   }
-  function apply(who) {
+
+  function syncHash() {
+    var parts = [];
+    if (curWho) parts.push('who=' + curWho);
+    if (curDate) parts.push('date=' + curDate);
+    history.replaceState(null, '', parts.length ? '#' + parts.join('&') : location.pathname + location.search);
+  }
+
+  function formatIso(iso) {
+    var cell = document.querySelector('.fm-g[data-date="' + iso + '"]');
+    if (cell && cell.dataset.label) return cell.dataset.label;
+    var p = iso.split('-');
+    if (p.length !== 3) return iso;
+    var dt = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+    return dt.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
+  }
+
+  function apply(who, pickedDate) {
+    curWho = who || '';
+    curDate = pickedDate || '';
     chips.forEach(function (c) {
-      c.classList.toggle('active', c.dataset.who === who);
-      if (c.dataset.who === who && c.parentNode.scrollWidth > c.parentNode.clientWidth)
+      c.classList.toggle('active', c.dataset.who === curWho);
+      if (c.dataset.who === curWho && c.parentNode.scrollWidth > c.parentNode.clientWidth)
         c.parentNode.scrollLeft = c.offsetLeft - (c.parentNode.clientWidth - c.offsetWidth) / 2;
     });
-    var shown = 0, first = null, places = {};
+
+    var totalDays = 0, visibleDays = 0, first = null, places = {}, pickedCount = 0;
     document.querySelectorAll('.fm-card').forEach(function (el) {
-      el.hidden = !fits(el.dataset.who, who);
+      el.hidden = !fits(el.dataset.who, curWho);
       if (!el.hidden) places[el.querySelector('h4').textContent] = 1;
     });
     document.querySelectorAll('.fm-day').forEach(function (d) {
       var any = d.querySelector('.fm-card:not([hidden])');
-      d.hidden = !any; if (any) { shown++; first = first || [d, any]; }
+      if (any) { totalDays++; first = first || [d, any]; }
+      var matchesDate = !curDate || d.id === 'd-' + curDate;
+      d.hidden = !any || !matchesDate;
+      if (!d.hidden) {
+        visibleDays++;
+        pickedCount = d.querySelectorAll('.fm-card:not([hidden])').length;
+      }
     });
-    document.querySelectorAll('a.fm-g-on').forEach(function (g) { g.classList.toggle('fm-g-off', !fits(g.dataset.who, who)); });
+
+    document.querySelectorAll('a.fm-g-on').forEach(function (g) {
+      g.classList.toggle('fm-g-off', !fits(g.dataset.who, curWho));
+    });
+    document.querySelectorAll('.fm-g[data-date]').forEach(function (g) {
+      var sel = g.dataset.date === curDate;
+      g.classList.toggle('fm-g-selected', sel);
+      g.setAttribute('aria-pressed', sel ? 'true' : 'false');
+    });
+
+    if (dateInput) dateInput.value = curDate;
+    if (clearSide) clearSide.hidden = !curDate;
+    if (banner) {
+      banner.hidden = !curDate;
+      if (curDate) {
+        bannerTitle.textContent = '📅 ' + formatIso(curDate);
+        bannerSub.textContent = pickedCount
+          ? '· ' + pickedCount + ' free / pay-what-you-wish museum' + (pickedCount === 1 ? '' : 's')
+          : '· No special free hours (see always-free museums below)';
+      }
+    }
+
     var set = function (sel, v) { var el = document.querySelector(sel); if (el) el.textContent = v; };
-    set('.fm-n-days', shown);
+    set('.fm-n-days', totalDays);
     set('.fm-n-places', Object.keys(places).length);
     set('.fm-next', first ? first[0].dataset.label + ' · ' + first[1].querySelector('h4').textContent : '—');
     document.querySelectorAll('.fm-month').forEach(function (m) { m.hidden = !m.querySelector('.fm-day:not([hidden])'); });
-    document.querySelectorAll('.fm-any').forEach(function (s) { s.hidden = !fits(s.dataset.who, who); });
-    document.querySelector('.fm-empty').hidden = shown > 0;
+    document.querySelectorAll('.fm-any').forEach(function (s) { s.hidden = !fits(s.dataset.who, curWho); });
+    document.querySelector('.fm-empty').hidden = visibleDays > 0;
   }
+
   chips.forEach(function (c) {
     c.addEventListener('click', function () {
-      apply(c.dataset.who);
-      history.replaceState(null, '', c.dataset.who ? '#who=' + c.dataset.who : location.pathname + location.search);
+      apply(c.dataset.who, curDate);
+      syncHash();
     });
   });
-  function fromHash() {   // a day link (#d-2026-12-17) keeps the current filter
-    if (/^#d-/.test(location.hash)) return;
-    var m = location.hash.match(/who=([a-z]+)/); apply(m ? m[1] : '');
+
+  document.querySelectorAll('.fm-g[data-date]').forEach(function (cell) {
+    cell.addEventListener('click', function (ev) {
+      ev.preventDefault();
+      var d = cell.dataset.date;
+      apply(curWho, curDate === d ? '' : d);
+      syncHash();
+      if (curDate && window.innerWidth <= 820) {
+        var cal = document.querySelector('.fm-calendar');
+        if (cal) cal.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  });
+
+  if (dateInput) {
+    dateInput.addEventListener('change', function () {
+      apply(curWho, dateInput.value);
+      syncHash();
+    });
+  }
+  [clearSide, clearBanner].forEach(function (btn) {
+    if (btn) btn.addEventListener('click', function () { apply(curWho, ''); syncHash(); });
+  });
+
+  function fromHash() {
+    var h = location.hash || '';
+    var dLink = h.match(/^#d-(\d{4}-\d{2}-\d{2})$/);
+    if (dLink) { apply(curWho, dLink[1]); return; }
+    var wm = h.match(/who=([a-z]+)/);
+    var dm = h.match(/date=(\d{4}-\d{2}-\d{2})/);
+    apply(wm ? wm[1] : '', dm ? dm[1] : '');
   }
   window.addEventListener('hashchange', fromHash);
-  if (/who=/.test(location.hash)) fromHash();
+  if (/who=|date=|^#d-/.test(location.hash)) fromHash();
 })();
 </script>"""
 JS = js("nyc")
