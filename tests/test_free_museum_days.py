@@ -133,6 +133,59 @@ class RealData(unittest.TestCase):
         self.assertIn("free-museum-days/", seo.site_footer_links())
 
 
+class SanFrancisco(unittest.TestCase):
+    def setUp(self):
+        self.data = F.load(city="sf")
+        self.today = date(2026, 12, 11)
+
+    def test_rules_use_sf_groups(self):
+        audiences = {k for k, _, _ in F.SF_AUDIENCES}
+        for m in self.data["museums"]:
+            date.fromisoformat(m["checked"])
+            self.assertTrue(set(m.get("free_for", {})) <= audiences, m["id"])
+            for p in m["programs"]:
+                self.assertTrue(set(p["who"]) <= audiences, m["id"])
+
+    def test_calendar(self):
+        entries = F.occurrences(self.data, *F.window(self.today))
+        famsf = {e["date"]: e["who"] for e in entries if e["museum"].startswith("de Young")}
+        self.assertEqual(famsf[date(2026, 12, 12)], ["bay"])            # Free Saturdays, Bay Area residents
+        self.assertEqual(famsf[date(2027, 1, 5)], ["everyone"])         # first Tuesday
+        self.assertNotIn(date(2026, 12, 1), famsf)
+        garden = [e["date"] for e in entries if e["museum"] == "San Francisco Botanical Garden"]
+        self.assertIn(date(2026, 12, 25), garden)                       # free on Christmas: "open_on" beats the default closure
+        self.assertIn(date(2027, 1, 12), garden)                        # second Tuesday
+        self.assertIn(date(2027, 1, 3), [e["date"] for e in entries if e["museum"] == "Asian Art Museum"])
+
+    def test_closed_range(self):
+        data = _museum([{"name": "First Tue", "kind": "free", "who": ["everyone"], "when": {"type": "monthly", "nth": 1, "day": "tue"}}],
+                       closed_ranges=[["2027-01-20", "2027-02-04"]])
+        days = [e["date"] for e in F.occurrences(data, date(2027, 1, 1), date(2027, 3, 31))]
+        self.assertEqual(days, [date(2027, 1, 5), date(2027, 3, 2)])
+
+    def test_page(self):
+        import sf_hubs
+        html = sf_hubs.render_sf_free_museum_days_page("https://example.com", today=self.today)
+        self.assertIn("<title>Free Museum Days in San Francisco &amp; the Bay Area: December 2026 &amp; January 2027", html)
+        self.assertIn('data-who="bay">Bay Area residents</button>', html)
+        self.assertIn('"sf": ["sf", "bay"]', html)                       # SF residents also see Bay Area deals
+        self.assertIn("sf-share.jpg", html)
+        self.assertIn("$1 for up to four people with an EBT card.", html)
+        self.assertNotIn("Free for $", html)
+        self.assertIn('aria-current="page">Free Museum Days</a>', html)
+
+    def test_teaser_on_sf_free_hub(self):
+        box = F.teaser_html(self.today, city="sf")
+        self.assertIn("Museum of the African Diaspora", box)
+        self.assertNotIn("de Young", box)                                # Bay Area residents only on Saturdays
+        self.assertIn('/sanfrancisco/free-museum-days/', sf_hubs_featured())
+
+
+def sf_hubs_featured():
+    import sf_hubs
+    return sf_hubs.build_sf_featured_guides_html()
+
+
 class StaleCheck(unittest.TestCase):
     def test_flags_old_rules_and_used_up_dates(self):
         sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "scripts"))

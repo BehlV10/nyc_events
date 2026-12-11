@@ -1,6 +1,8 @@
-"""/free-museum-days/: free and pay-what-you-wish museum hours in NYC, by date and by who gets in.
+"""/free-museum-days/: free and pay-what-you-wish museum hours, by date and by who gets in.
+NYC at /free-museum-days/, SF Bay Area at /sanfrancisco/free-museum-days/ (CITIES below).
 
-Rules live in free_museum_days.json (hand-maintained, each checked on the museum's own page).
+Rules live in free_museum_days.json / sf_free_museum_days.json (hand-maintained, each checked on the
+museum's own page).
 The page expands them into dated entries for the rest of this month and all of next month, and
 lists the "any day, if you qualify" deals (state residents, kids, students, library card, EBT,
 military) underneath. Chips filter both by who the visitor is.
@@ -11,11 +13,12 @@ import os
 from datetime import date, timedelta
 from html import escape
 
-DATA_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "free_museum_days.json")
+HERE = os.path.dirname(os.path.abspath(__file__))
+DATA_FILE = os.path.join(HERE, "free_museum_days.json")
 SLUG = "free-museum-days"
 
 # (key, chip label, badge label). Order is the chip order on the page.
-AUDIENCES = (
+NYC_AUDIENCES = (
     ("everyone", "Everyone", "Everyone"),
     ("nyc", "NYC residents", "NYC residents"),
     ("nys", "NY State residents", "NY State residents"),
@@ -26,18 +29,51 @@ AUDIENCES = (
     ("ebt", "SNAP / EBT", "SNAP/EBT"),
     ("military", "Military", "Military"),
 )
+SF_AUDIENCES = (
+    ("everyone", "Everyone", "Everyone"),
+    ("sf", "SF residents", "SF residents"),
+    ("bay", "Bay Area residents", "Bay Area residents"),
+    ("students", "Students & teachers", "Students & teachers"),
+    ("kids", "Kids & teens", "Kids"),
+    ("library", "Library card", "Library card"),
+    ("bofa", "Bank of America", "Bank of America cardholders"),
+    ("ebt", "SNAP / EBT / Medi-Cal", "SNAP/EBT"),
+    ("military", "Military", "Military"),
+)
+# Per city: data file, wording, chips, and which wider groups a chip also shows (an NYC resident is a
+# New York State resident; an SF resident lives in the Bay Area). Everyone's entries show under every chip.
+CITIES = {
+    "nyc": {
+        "file": DATA_FILE, "place": "NYC", "place_long": "New York", "audiences": NYC_AUDIENCES,
+        "includes": {"nyc": ("nyc", "nys")},
+        "needs": "a New York address, a student ID, a library card, an EBT card or a Bank of America card",
+        "more": 'See <a href="../free/">free events in NYC</a> and our <a href="../things-to-do/#deals">visitor\'s guide to cheap tickets</a>.',
+    },
+    "sf": {
+        "file": os.path.join(HERE, "sf_free_museum_days.json"), "place": "San Francisco & the Bay Area",
+        "place_long": "San Francisco and the Bay Area", "audiences": SF_AUDIENCES,
+        "includes": {"sf": ("sf", "bay")},
+        "needs": "a Bay Area address, a library card, an EBT or Medi-Cal card or a Bank of America card",
+        "more": 'See <a href="../free/">free events in the Bay Area</a>.',
+    },
+}
+AUDIENCES = NYC_AUDIENCES            # kept for callers that predate SF
 AUDIENCE_LABEL = {k: badge for k, _, badge in AUDIENCES}
 WEEKDAYS = ("mon", "tue", "wed", "thu", "fri", "sat", "sun")
-ALWAYS_CLOSED = ((12, 25),)          # every museum on the list closes on Christmas
-# Picking a group also shows what a wider group gets: an NYC resident is a New York State resident,
-# and everyone's free nights are open to every group.
-INCLUDES = {"nyc": ("nyc", "nys")}
+ALWAYS_CLOSED = ("12-25",)           # default; a data file's "always_closed" replaces it, a museum's "open_on" overrides
+INCLUDES = CITIES["nyc"]["includes"]
 STALE_DAYS = 90                      # scripts/check_free_museum_days.py flags rules older than this
 
 
-def load(path=DATA_FILE):
-    with open(path, encoding="utf-8") as f:
-        return json.load(f)
+def load(path=None, city="nyc"):
+    with open(path or CITIES[city]["file"], encoding="utf-8") as f:
+        data = json.load(f)
+    data.setdefault("_city", city)
+    return data
+
+
+def _cfg(data):
+    return CITIES[data.get("_city", "nyc")]
 
 
 def _nth_weekday(year, month, nth, weekday):
@@ -84,13 +120,21 @@ def rule_dates(when, start, end):
 def occurrences(data, start, end):
     """Dated entries, sorted by day then time of day: free nights, monthly free days, Museums on Us."""
     out = []
+    always = set(data.get("always_closed", ALWAYS_CLOSED))
     for m in data["museums"]:
         closed = set(m.get("closed") or ())
+        for a, b in m.get("closed_ranges") or ():   # e.g. a garden's annual maintenance weeks
+            d = date.fromisoformat(a)
+            while d <= date.fromisoformat(b):
+                closed.add(d.isoformat())
+                d += timedelta(days=1)
+        open_on = set(m.get("open_on") or ())
         for p in m["programs"]:
             if p["when"]["type"] == "anytime":
                 continue
             for d in rule_dates(p["when"], start, end):
-                if d.isoformat() in closed or (d.month, d.day) in ALWAYS_CLOSED:
+                iso = d.isoformat()
+                if iso in closed or (f"{d:%m-%d}" in always and iso not in open_on):
                     continue
                 out.append({"date": d, "museum": m["name"], "area": m.get("area", ""),
                             "url": p.get("url") or m["url"], "name": p["name"], "kind": p["kind"],
@@ -134,7 +178,7 @@ def month_title(today):
 def any_day(data, today=None):
     """{audience: [(name, url, text)]}: deals with no fixed date, for the 'any day' section.
     Citywide programs (Culture Pass, Museums for All) first, then museums by name."""
-    groups = {k: [] for k, _, _ in AUDIENCES}
+    groups = {k: [] for k, _, _ in _cfg(data)["audiences"]}
     for m in data["museums"]:
         for p in m["programs"]:
             months = p["when"].get("months")
@@ -143,7 +187,8 @@ def any_day(data, today=None):
                 for w in p["who"]:
                     groups[w].append((m["name"], p.get("url") or m["url"], f"{label}. {p.get('detail', '')}".strip()))
         for w, text in (m.get("free_for") or {}).items():
-            groups[w].append((m["name"], m["url"], f"Free for {text}."))
+            # "$1 for up to four people" is a price, not a "free for" group
+            groups[w].append((m["name"], m["url"], f"{text}." if text.startswith("$") else f"Free for {text}."))
     for items in groups.values():
         items.sort(key=lambda i: i[0].removeprefix("The "))
     for prog in reversed(data.get("programs", [])):
@@ -152,12 +197,13 @@ def any_day(data, today=None):
     return {k: v for k, v in groups.items() if v}
 
 
-def _badges(who, kind):
+def _badges(who, kind, labels=None):
+    labels = labels or AUDIENCE_LABEL
     tag = '<span class="fm-kind fm-free">Free</span>' if kind == "free" else '<span class="fm-kind fm-pwyw">Pay what you wish</span>'
-    return tag + "".join(f'<span class="fm-who fm-who-{w}">{escape(AUDIENCE_LABEL[w])}</span>' for w in who)
+    return tag + "".join(f'<span class="fm-who fm-who-{w}">{escape(labels[w])}</span>' for w in who)
 
 
-def _card(e):
+def _card(e, labels=None):
     lines = []
     if e["detail"]:
         lines.append(f'<p class="fm-line">{escape(e["detail"])}</p>')
@@ -169,11 +215,11 @@ def _card(e):
     return (f'<li class="fm-card" data-who="{" ".join(e["who"])}">'
             f'<div class="fm-time">{escape(e["time"])}</div>'
             f'<div class="fm-body"><h4><a href="{escape(e["url"])}" target="_blank" rel="noopener">{escape(e["museum"])}</a>{area}</h4>'
-            f'<div class="fm-tags">{name}{_badges(e["who"], e["kind"])}</div>'
+            f'<div class="fm-tags">{name}{_badges(e["who"], e["kind"], labels)}</div>'
             f'{"".join(lines)}</div></li>')
 
 
-def calendar_html(entries, today):
+def calendar_html(entries, today, labels=None):
     parts, month = [], None
     by_day = {}
     for e in entries:
@@ -186,15 +232,15 @@ def calendar_html(entries, today):
             parts.append(f'<div class="fm-month"><h2 id="m-{d:%Y-%m}">{d:%B %Y}</h2>')
         label = "Today" if d == today else ("Tomorrow" if d == today + timedelta(days=1) else d.strftime("%A"))
         parts.append(f'<section class="fm-day" id="d-{d.isoformat()}"><h3>{escape(label)} <span>{d:%b %-d}</span></h3>'
-                     f'<ul class="fm-list">{"".join(_card(e) for e in items)}</ul></section>')
+                     f'<ul class="fm-list">{"".join(_card(e, labels) for e in items)}</ul></section>')
     if month:
         parts.append("</div>")
     return "".join(parts)
 
 
-def any_day_html(groups):
+def any_day_html(groups, audiences=AUDIENCES):
     out = []
-    for key, chip, _ in AUDIENCES:
+    for key, chip, _ in audiences:
         items = groups.get(key)
         if not items:
             continue
@@ -204,39 +250,43 @@ def any_day_html(groups):
     return "".join(out)
 
 
-def chips_html():
+def chips_html(audiences=AUDIENCES):
     chips = ['<button type="button" class="fm-chip active" data-who="">All</button>']
-    chips += [f'<button type="button" class="fm-chip" data-who="{k}">{escape(label)}</button>' for k, label, _ in AUDIENCES]
+    chips += [f'<button type="button" class="fm-chip" data-who="{k}">{escape(label)}</button>' for k, label, _ in audiences]
     return f'<div class="fm-chips" role="group" aria-label="Free for">{"".join(chips)}</div>'
 
 
-def body_html(today, data=None):
-    data = data or load()
+def body_html(today, data=None, city="nyc"):
+    data = data or load(city=city)
+    cfg = _cfg(data)
+    labels = {k: badge for k, _, badge in cfg["audiences"]}
+    has_pwyw = any(p["kind"] == "pwyw" for m in data["museums"] for p in m["programs"])
+    kinds = "free and pay-what-you-wish" if has_pwyw else "free"
     start, end = window(today)
     entries = occurrences(data, start, end)
     checked = max(m["checked"] for m in data["museums"])
     checked_label = date.fromisoformat(checked).strftime("%B %-d, %Y")
-    return f"""<h1>Free Museum Days in NYC</h1>
-  <p class="fm-lede">Every free and pay-what-you-wish museum day in New York for {escape(month_title(today))}, and who each one is free for.
-  Some are free for everyone; others need a New York address, a student ID, a library card, an EBT card or a Bank of America card.
+    return f"""<h1>Free Museum Days in {escape(cfg["place"])}</h1>
+  <p class="fm-lede">Every {kinds} museum day in {escape(cfg["place_long"])} for {escape(month_title(today))}, and who each one is free for.
+  Some are free for everyone; others need {escape(cfg["needs"])}.
   Pick who you are to see what you can get into.</p>
-  {chips_html()}
+  {chips_html(cfg["audiences"])}
   <p class="fm-empty" hidden>Nothing dated for this group in these months. See <a href="#any-day">any-day deals</a> below.</p>
-  <div class="fm-calendar">{calendar_html(entries, today)}</div>
+  <div class="fm-calendar">{calendar_html(entries, today, labels)}</div>
   <section id="any-day" class="fm-anyday">
-    <h2>Free or pay-what-you-wish any day, if you qualify</h2>
+    <h2>{"Free or pay-what-you-wish" if has_pwyw else "Free"} any day, if you qualify</h2>
     <p class="fm-lede">No date to wait for: these hold every day the museum is open.</p>
-    {any_day_html(any_day(data, today))}
+    {any_day_html(any_day(data, today), cfg["audiences"])}
   </section>
   <p class="fm-checked">Rules checked on each museum's own website on {escape(checked_label)}. Hours change on holidays and
-  some free nights need tickets booked days ahead, so check the museum's page before you go. Looking for more?
-  See <a href="../free/">free events in NYC</a> and our <a href="../things-to-do/#deals">visitor's guide to cheap tickets</a>.</p>"""
+  some free days need tickets booked ahead, so check the museum's page before you go. Looking for more?
+  {cfg["more"]}</p>"""
 
 
-def teaser_html(today, days=7, limit=6, data=None):
+def teaser_html(today, days=7, limit=6, data=None, city="nyc"):
     """A small box for /free/ and /kids-family/: free-for-everyone museum entries in the next week."""
     try:
-        data = data or load()
+        data = data or load(city=city)
     except (OSError, ValueError):
         return ""
     entries = [e for e in occurrences(data, today, today + timedelta(days=days - 1)) if "everyone" in e["who"]]
@@ -297,7 +347,12 @@ CSS = """
   .fm-teaser-all { font-weight: 700; }
 """
 
-JS = ("""<script>
+def js(city="nyc"):
+    """The chip filter script, with this city's 'a wider group too' rules."""
+    return _JS_TEMPLATE % json.dumps({k: list(v) for k, v in CITIES[city]["includes"].items()})
+
+
+_JS_TEMPLATE = """<script>
 (function () {
   var chips = document.querySelectorAll('.fm-chip');
   var INCLUDES = %s;
@@ -334,4 +389,5 @@ JS = ("""<script>
   window.addEventListener('hashchange', fromHash);
   if (/who=/.test(location.hash)) fromHash();
 })();
-</script>""" % json.dumps({k: list(v) for k, v in INCLUDES.items()}))
+</script>"""
+JS = js("nyc")
