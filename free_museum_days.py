@@ -149,8 +149,9 @@ def occurrences(data, start, end):
             continue
         for d in rule_dates(prog["when"], start, end):
             out.append({"date": d, "museum": prog["name"], "area": "", "url": prog["url"],
-                        "name": "Free with your card", "kind": "free", "who": prog["who"], "time": "All day",
-                        "book": "", "detail": "Bank of America and Merrill cardholders, at participating museums."})
+                        "name": prog.get("entry_name", "Free with your card"), "kind": "free", "who": prog["who"],
+                        "time": prog.get("entry_time", "All day"), "book": "",
+                        "detail": prog.get("entry_detail", "Bank of America and Merrill cardholders, at participating museums.")})
     return sorted(out, key=lambda e: (e["date"], _start_minutes(e["time"]), e["museum"]))
 
 
