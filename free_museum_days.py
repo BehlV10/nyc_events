@@ -395,11 +395,12 @@ def body_html(today, data=None, city="nyc"):
         <span><i class="fm-dot fm-dot-sel"></i> Selected</span>
       </div></aside>
     <div class="fm-calendar">
+      <div class="fm-spotlight" hidden></div>
       <div class="fm-day-banner" hidden>
         <div class="fm-day-banner-text"><strong class="fm-day-banner-title"></strong> <span class="fm-day-banner-sub"></span></div>
         <button type="button" class="fm-day-banner-clear">Show all days ✕</button>
       </div>
-      <p class="fm-empty" hidden>No special free hours for this selection. Check the <a href="#any-day">always-free &amp; any-day museums</a> below.</p>
+      <p class="fm-empty" hidden>No special free hours on this date for this group. Check the <a href="#any-day">always-free &amp; any-day museums</a> below.</p>
       {calendar_html(entries, today, labels)}
     </div>
   </div>
@@ -513,6 +514,18 @@ CSS = """
   .fm-dot-on { background: #1f8a4c; }
   .fm-dot-busy { background: #136f3a; box-shadow: inset 0 -2px 0 rgba(255,255,255,.4); }
   .fm-dot-sel { background: var(--accent, #5b46e8); }
+  .fm-spotlight { margin-bottom: 18px; padding: 16px 18px; border-radius: 18px;
+                  background: color-mix(in srgb, var(--accent, #5b46e8) 8%, var(--card));
+                  border: 1px solid color-mix(in srgb, var(--accent, #5b46e8) 32%, var(--border)); }
+  .fm-spot-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+  .fm-spot-title { margin: 0; font-size: 18px; font-weight: 800; display: flex; align-items: center; gap: 7px; }
+  .fm-spot-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+  .fm-spot-btn { font: inherit; font-size: 12.5px; font-weight: 700; padding: 5px 11px; border-radius: 999px;
+                 border: 1px solid var(--border); background: var(--card); color: var(--fg); cursor: pointer; }
+  .fm-spot-btn:hover { border-color: var(--accent); }
+  .fm-spot-btn.active { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+  .fm-spot-cards { display: grid; gap: 12px; }
+  .fm-spot-cards .fm-any { margin: 0; }
   .fm-day-banner { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px;
                    margin-bottom: 14px; border-radius: 16px; background: color-mix(in srgb, var(--accent, #5b46e8) 12%, var(--card));
                    border: 1px solid color-mix(in srgb, var(--accent, #5b46e8) 38%, var(--border)); }
@@ -635,12 +648,25 @@ _JS_TEMPLATE = r"""<script>
   var bannerTitle = document.querySelector('.fm-day-banner-title');
   var bannerSub = document.querySelector('.fm-day-banner-sub');
   var clearBanner = document.querySelector('.fm-day-banner-clear');
+  var spotlight = document.querySelector('.fm-spotlight');
+  var calWrap = document.querySelector('.fm-calendar');
   var INCLUDES = %s;
-  var curWho = '', curDate = '';
+  var curWho = '', curDate = '', includeEveryone = false;
 
-  function fits(list, who) {
+  function groupKeys(who) {
+    return INCLUDES[who] || [who];
+  }
+
+  function fitsDated(list, who) {
     if (!who) return true;
-    var want = (INCLUDES[who] || [who]).concat(['everyone']);
+    var want = groupKeys(who);
+    if (includeEveryone && who !== 'everyone') want = want.concat(['everyone']);
+    return list.split(' ').some(function (w) { return want.indexOf(w) >= 0; });
+  }
+
+  function fitsAny(list, who) {
+    if (!who) return true;
+    var want = groupKeys(who).concat(['everyone']);
     return list.split(' ').some(function (w) { return want.indexOf(w) >= 0; });
   }
 
@@ -660,18 +686,85 @@ _JS_TEMPLATE = r"""<script>
     return dt.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
   }
 
+  function renderSpotlight(who) {
+    if (!spotlight) return;
+    if (!who || who === 'everyone') {
+      spotlight.hidden = true;
+      spotlight.innerHTML = '';
+      return;
+    }
+    var chip = document.querySelector('.fm-chip[data-who="' + who + '"]');
+    var ico = chip ? chip.dataset.ico : '';
+    var label = chip ? chip.textContent : who;
+    var want = groupKeys(who);
+    var matches = [];
+    document.querySelectorAll('#any-day .fm-any').forEach(function (sec) {
+      if (want.indexOf(sec.dataset.who) >= 0) matches.push(sec.cloneNode(true));
+    });
+    spotlight.innerHTML = '';
+    var head = document.createElement('div');
+    head.className = 'fm-spot-head';
+    var h = document.createElement('h2');
+    h.className = 'fm-spot-title';
+    h.textContent = (ico ? ico + ' ' : '') + label + ' — any-day perks';
+    head.appendChild(h);
+    var actions = document.createElement('div');
+    actions.className = 'fm-spot-actions';
+    var toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'fm-spot-btn' + (includeEveryone ? ' active' : '');
+    toggle.textContent = includeEveryone ? '✓ Including open-to-everyone days' : '+ Also show open-to-everyone days';
+    toggle.addEventListener('click', function () {
+      includeEveryone = !includeEveryone;
+      apply(curWho, curDate);
+    });
+    var reset = document.createElement('button');
+    reset.type = 'button';
+    reset.className = 'fm-spot-btn';
+    reset.textContent = 'Show everything ✕';
+    reset.addEventListener('click', function () {
+      includeEveryone = false;
+      apply('', curDate);
+      syncHash();
+    });
+    actions.appendChild(toggle);
+    actions.appendChild(reset);
+    head.appendChild(actions);
+    spotlight.appendChild(head);
+    if (matches.length) {
+      var wrap = document.createElement('div');
+      wrap.className = 'fm-spot-cards';
+      matches.forEach(function (node) { node.hidden = false; wrap.appendChild(node); });
+      spotlight.appendChild(wrap);
+    }
+    spotlight.hidden = false;
+  }
+
+  function scrollToCalendar() {
+    if (!calWrap) return;
+    var r = calWrap.getBoundingClientRect();
+    if (r.top < 50 || r.top > window.innerHeight * 0.75) {
+      calWrap.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+
   function apply(who, pickedDate) {
+    if (who !== curWho) includeEveryone = false;
     curWho = who || '';
     curDate = pickedDate || '';
     chips.forEach(function (c) {
-      c.classList.toggle('active', c.dataset.who === curWho);
-      if (c.dataset.who === curWho && c.parentNode.scrollWidth > c.parentNode.clientWidth)
+      var active = c.dataset.who === curWho;
+      c.classList.toggle('active', active);
+      c.setAttribute('aria-pressed', active ? 'true' : 'false');
+      if (active && c.parentNode.scrollWidth > c.parentNode.clientWidth)
         c.parentNode.scrollLeft = c.offsetLeft - (c.parentNode.clientWidth - c.offsetWidth) / 2;
     });
 
+    renderSpotlight(curWho);
+
     var totalDays = 0, visibleDays = 0, first = null, places = {}, pickedCount = 0;
     document.querySelectorAll('.fm-card').forEach(function (el) {
-      el.hidden = !fits(el.dataset.who, curWho);
+      el.hidden = !fitsDated(el.dataset.who, curWho);
       if (!el.hidden) places[el.querySelector('h4').textContent] = 1;
     });
     document.querySelectorAll('.fm-day').forEach(function (d) {
@@ -686,7 +779,7 @@ _JS_TEMPLATE = r"""<script>
     });
 
     document.querySelectorAll('a.fm-g-on').forEach(function (g) {
-      g.classList.toggle('fm-g-off', !fits(g.dataset.who, curWho));
+      g.classList.toggle('fm-g-off', !fitsDated(g.dataset.who, curWho));
     });
     document.querySelectorAll('.fm-g[data-date]').forEach(function (g) {
       var sel = g.dataset.date === curDate;
@@ -711,14 +804,16 @@ _JS_TEMPLATE = r"""<script>
     set('.fm-n-places', Object.keys(places).length);
     set('.fm-next', first ? first[0].dataset.label + ' · ' + first[1].querySelector('h4').textContent : '—');
     document.querySelectorAll('.fm-month').forEach(function (m) { m.hidden = !m.querySelector('.fm-day:not([hidden])'); });
-    document.querySelectorAll('.fm-any').forEach(function (s) { s.hidden = !fits(s.dataset.who, curWho); });
-    document.querySelector('.fm-empty').hidden = visibleDays > 0;
+    document.querySelectorAll('.fm-any').forEach(function (s) { s.hidden = !fitsAny(s.dataset.who, curWho); });
+    var emptyEl = document.querySelector('.fm-empty');
+    if (emptyEl) emptyEl.hidden = visibleDays > 0 || (spotlight && !spotlight.hidden && !curDate);
   }
 
   chips.forEach(function (c) {
     c.addEventListener('click', function () {
       apply(c.dataset.who, curDate);
       syncHash();
+      scrollToCalendar();
     });
   });
 
@@ -728,10 +823,7 @@ _JS_TEMPLATE = r"""<script>
       var d = cell.dataset.date;
       apply(curWho, curDate === d ? '' : d);
       syncHash();
-      if (curDate && window.innerWidth <= 820) {
-        var cal = document.querySelector('.fm-calendar');
-        if (cal) cal.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
+      if (curDate) scrollToCalendar();
     });
   });
 
@@ -739,6 +831,7 @@ _JS_TEMPLATE = r"""<script>
     dateInput.addEventListener('change', function () {
       apply(curWho, dateInput.value);
       syncHash();
+      if (curDate) scrollToCalendar();
     });
   }
   [clearSide, clearBanner].forEach(function (btn) {
