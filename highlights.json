@@ -9079,5 +9079,41 @@
     "start_date": "2026-12-14",
     "expires": "2026-12-17",
     "note": "Walk among big illuminated lantern sculptures on the grounds of Snug Harbor."
+  },
+  {
+    "id": "dec12-printed-matters-holiday",
+    "match": {
+      "name_contains": "(printed matter’s holiday zine swap &) trinket tra",
+      "venue_contains": "printed matter"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-12",
+    "expires": "2026-12-12",
+    "note": "A holiday zine swap and trinket trade at the Chelsea art bookshop."
+  },
+  {
+    "id": "dec12-the-muppet-christmas-car",
+    "match": {
+      "name_contains": "the muppet christmas carol screening & shadowcast",
+      "venue_contains": "industry city"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-12",
+    "expires": "2026-12-12",
+    "note": "A festive screening of The Muppet Christmas Carol paired with a live shadowcast."
+  },
+  {
+    "id": "dec12-a-night-of-original-chri",
+    "match": {
+      "name_contains": "siams and staten island songwriters celebrate 2026",
+      "venue_contains": "every thing goes book cafe"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-12",
+    "expires": "2026-12-12",
+    "note": "SIAMS and Staten Island Songwriters host an evening of original holiday music."
   }
 ]
