@@ -20,20 +20,20 @@ class FeaturedGuidesTests(unittest.TestCase):
             self.assertLess(featured, aside.index("Deals &amp; lotteries"))
 
     def test_every_featured_link_is_a_built_page(self):
-        pages = set(seo.HUBS) | {seo.GUIDE_SLUG}
+        pages = set(seo.HUBS) | {seo.GUIDE_SLUG, "free-museum-days"}
         from datetime import date
         for _icon, _label, _color, links in T._featured_guides(date(2026, 12, 1)):
             for href, _text in links:
                 self.assertIn(href.split("#")[0].rstrip("/"), pages, href)
 
-    def test_curated_picks_are_highlights_and_things_to_do(self):
+    def test_curated_picks_are_highlights_things_to_do_and_free_museum_days(self):
         # Matches Boston: the weekend/weekday guides redirect to /highlights/ and left the sidebar.
-        self.assertEqual([h for h, _ in T.FEATURED_GUIDES[0][3]], ["highlights/", "things-to-do/"])
+        self.assertEqual([h for h, _ in T.FEATURED_GUIDES[0][3]], ["highlights/", "things-to-do/", "free-museum-days/"])
 
     def test_only_curated_pages_are_featured(self):
         import comedy_hub
         carousel_hubs = {slug for slug, h in seo.HUBS.items() if h.get("style") in comedy_hub.PROFILES}
-        curated = carousel_hubs | {"film", "highlights", seo.GUIDE_SLUG, "summer-camps", "holiday"}
+        curated = carousel_hubs | {"film", "highlights", seo.GUIDE_SLUG, "summer-camps", "holiday", "free-museum-days"}
         from datetime import date
         hrefs = [h.split("/")[0] for g in T._featured_guides(date(2026, 12, 1)) for h, _ in g[3]]
         self.assertEqual([h for h in hrefs if h not in curated], [])

@@ -1,0 +1,225 @@
+{
+ "_about": "Hand-maintained free and pay-what-you-wish museum hours for /free-museum-days/. Each entry was read on the museum's own page on the date in 'checked'. When a rule changes, edit it here and update 'checked'. scripts/check_free_museum_days.py lists entries older than 90 days.",
+ "museums": [
+  {
+   "id": "met", "name": "The Met Fifth Avenue", "area": "Upper East Side", "url": "https://www.metmuseum.org/plan-your-visit",
+   "checked": "2026-12-10", "closed": ["2026-12-25", "2027-01-01"],
+   "programs": [
+    {"name": "Pay what you wish", "kind": "pwyw", "who": ["nys"], "when": {"type": "anytime"},
+     "detail": "New York State residents. Bring a NY driver's license or ID, IDNYC, a NY library card, or a bill with a NY address. You must pay at least 1 cent."},
+    {"name": "Pay what you wish", "kind": "pwyw", "who": ["students"], "when": {"type": "anytime"},
+     "detail": "Students in New York, New Jersey and Connecticut, with student ID. NJ and CT students buy in person."}
+   ],
+   "free_for": {"kids": "12 and under"}
+  },
+  {
+   "id": "moma", "name": "MoMA", "area": "Midtown", "url": "https://www.moma.org/visit/",
+   "checked": "2026-12-10", "closed": ["2026-12-25"],
+   "programs": [
+    {"name": "UNIQLO Friday Nights", "kind": "free", "who": ["nys"], "when": {"type": "weekly", "days": ["fri"]},
+     "time": "5:30–8:30 PM", "book": "Reserve free tickets in advance.",
+     "detail": "New York State residents."}
+   ],
+   "free_for": {"kids": "16 and under"}
+  },
+  {
+   "id": "amnh", "name": "American Museum of Natural History", "area": "Upper West Side", "url": "https://www.amnh.org/plan-your-visit",
+   "checked": "2026-12-10", "closed": ["2026-12-25"],
+   "programs": [
+    {"name": "Pay what you wish", "kind": "pwyw", "who": ["nys"], "when": {"type": "anytime"},
+     "detail": "New York State residents, with ID. Covers general admission only; ticketed exhibitions cost extra."}
+   ]
+  },
+  {
+   "id": "guggenheim", "name": "Guggenheim Museum", "area": "Upper East Side", "url": "https://www.guggenheim.org/plan-your-visit",
+   "checked": "2026-12-10", "closed": ["2026-12-25"],
+   "programs": [
+    {"name": "Pay what you wish", "kind": "pwyw", "who": ["everyone"], "when": {"type": "weekly", "days": ["tue", "sun"]},
+     "time": "4–5:30 PM", "book": "Booking online ahead is recommended.",
+     "times": {"2026-12-27": "5–6:30 PM", "2026-12-29": "5–6:30 PM"}}
+   ],
+   "free_for": {"kids": "under 12"}
+  },
+  {
+   "id": "whitney", "name": "Whitney Museum of American Art", "area": "Meatpacking District", "url": "https://whitney.org/visit/free-admission",
+   "checked": "2026-12-10", "closed": ["2026-12-25"],
+   "programs": [
+    {"name": "Free Friday Nights", "kind": "free", "who": ["everyone"], "when": {"type": "weekly", "days": ["fri"]},
+     "time": "5–10 PM", "book": "Free tickets required; released up to five weeks ahead.", "url": "https://whitney.org/visit/free-friday-nights"},
+    {"name": "Free Second Sundays", "kind": "free", "who": ["everyone"], "when": {"type": "monthly", "nth": 2, "day": "sun"},
+     "time": "10:30 AM–6 PM", "book": "Free tickets required; released a month ahead.", "url": "https://whitney.org/visit/second-sundays"},
+    {"name": "Free 25 and Under", "kind": "free", "who": ["students"], "when": {"type": "anytime"},
+     "detail": "Everyone 25 and under, every day. Book a free timed ticket.", "url": "https://whitney.org/visit/25-and-under"}
+   ],
+   "free_for": {"kids": "18 and under", "ebt": "SNAP/EBT cardholders", "military": "Active military and veterans"}
+  },
+  {
+   "id": "frick", "name": "The Frick Collection", "area": "Upper East Side", "url": "https://www.frick.org/tickets/discounted_free",
+   "checked": "2026-12-10", "closed": ["2026-12-25"],
+   "programs": [
+    {"name": "First Fridays", "kind": "free", "who": ["everyone"], "when": {"type": "monthly", "nth": 1, "day": "fri", "except_months": [1, 9]},
+     "time": "5:30–9 PM", "book": "Free timed tickets encouraged; walk-ups welcome.", "detail": "Ages 10 and up only.",
+     "url": "https://www.frick.org/programs/first_fridays"},
+    {"name": "Pay what you wish", "kind": "pwyw", "who": ["everyone"], "when": {"type": "weekly", "days": ["wed"]},
+     "time": "1:30–5:30 PM", "book": "Online tickets are $5 minimum and guarantee entry; under $5 on site only, if available.",
+     "detail": "Ages 10 and up only."}
+   ],
+   "free_for": {"kids": "ages 10–18 (no one under 10 is admitted)", "students": "CUNY, FIT, NYU and Pratt students with ID", "ebt": "SNAP/EBT cardholders plus three guests", "military": "Active US military"}
+  },
+  {
+   "id": "neue", "name": "Neue Galerie", "area": "Upper East Side", "url": "https://www.neuegalerie.org/programs/firstfridays",
+   "checked": "2026-12-10",
+   "programs": [
+    {"name": "First Fridays", "kind": "free", "who": ["everyone"], "when": {"type": "dates", "dates": ["2026-12-04", "2027-01-08", "2027-02-05", "2027-03-05"]},
+     "time": "5–8 PM", "book": "No tickets; first come, first served. Expect a line outside.", "detail": "No children under 12."}
+   ]
+  },
+  {
+   "id": "jewish", "name": "The Jewish Museum", "area": "Upper East Side", "url": "https://thejewishmuseum.org/visit",
+   "checked": "2026-12-10", "closed": ["2026-12-25"],
+   "programs": [
+    {"name": "Free Saturdays", "kind": "free", "who": ["everyone"], "when": {"type": "weekly", "days": ["sat"]},
+     "time": "11 AM–6 PM", "book": "Timed tickets available online or on site."},
+    {"name": "Free third Thursday evening", "kind": "free", "who": ["everyone"], "when": {"type": "monthly", "nth": 3, "day": "thu"},
+     "time": "5–8 PM"}
+   ],
+   "free_for": {"kids": "18 and under", "ebt": "SNAP/EBT cardholders"}
+  },
+  {
+   "id": "new-museum", "name": "New Museum", "area": "Lower East Side", "url": "https://www.newmuseum.org/visit/",
+   "checked": "2026-12-10", "closed": ["2026-12-24", "2026-12-25", "2026-12-31", "2027-01-01"],
+   "programs": [
+    {"name": "Pay what you wish", "kind": "pwyw", "who": ["everyone"], "when": {"type": "weekly", "days": ["thu"]},
+     "time": "7–9 PM", "book": "Reserve online in advance; a few tickets on site, not guaranteed."}
+   ],
+   "free_for": {"kids": "18 and under"}
+  },
+  {
+   "id": "nyhistory", "name": "The New York Historical", "area": "Upper West Side", "url": "https://www.nyhistory.org/visit",
+   "checked": "2026-12-10", "closed": ["2026-12-25"],
+   "programs": [
+    {"name": "Pay as you wish", "kind": "pwyw", "who": ["everyone"], "when": {"type": "weekly", "days": ["fri"]},
+     "time": "5–8 PM"}
+   ],
+   "free_for": {"kids": "under 5"}
+  },
+  {
+   "id": "momi", "name": "Museum of the Moving Image", "area": "Astoria", "url": "https://movingimage.org/visit/",
+   "checked": "2026-12-10", "closed": ["2026-12-25", "2027-01-01"],
+   "programs": [
+    {"name": "Free Thursdays", "kind": "free", "who": ["everyone"], "when": {"type": "weekly", "days": ["thu"]},
+     "time": "2–6 PM", "times": {"2026-12-24": "2–4 PM (closes early)", "2026-12-31": "2–4 PM (closes early)"}}
+   ],
+   "free_for": {"kids": "under 3"}
+  },
+  {
+   "id": "mad", "name": "Museum of Arts and Design", "area": "Columbus Circle", "url": "https://madmuseum.org/visit",
+   "checked": "2026-12-10", "closed": ["2026-12-25"],
+   "programs": [
+    {"name": "Pay what you wish", "kind": "pwyw", "who": ["everyone"], "when": {"type": "monthly", "nth": 1, "day": "wed"},
+     "time": "5–8 PM", "book": "In person only."}
+   ],
+   "free_for": {"kids": "12 and under", "ebt": "EBT/SNAP cardholders (ask at the desk)"}
+  },
+  {
+   "id": "cooper-hewitt", "name": "Cooper Hewitt, Smithsonian Design Museum", "area": "Upper East Side", "url": "https://www.cooperhewitt.org/visit/",
+   "checked": "2026-12-10", "closed": ["2026-12-25"],
+   "programs": [
+    {"name": "Pay what you wish", "kind": "pwyw", "who": ["everyone"], "when": {"type": "anytime"},
+     "detail": "Every day, 5–6 PM."}
+   ],
+   "free_for": {"kids": "18 and under", "ebt": "SNAP/EBT cardholders plus three guests", "military": "Active-duty US military", "students": "New School and Parsons students with ID"}
+  },
+  {
+   "id": "mcny", "name": "Museum of the City of New York", "area": "East Harlem", "url": "https://www.mcny.org/visit",
+   "checked": "2026-12-10", "closed": ["2026-12-25", "2027-01-01"],
+   "programs": [
+    {"name": "Free Wednesdays", "kind": "free", "who": ["everyone"], "when": {"type": "weekly", "days": ["wed"]},
+     "time": "Open until 9 PM", "book": "Free tickets at the ticket counter only.", "url": "https://www.mcny.org/free-late-night-wednesdays"},
+    {"name": "Pay what you can", "kind": "pwyw", "who": ["nyc"], "when": {"type": "anytime"},
+     "detail": "New York City residents, with ID."}
+   ],
+   "free_for": {"kids": "18 and under"}
+  },
+  {
+   "id": "studio-museum", "name": "The Studio Museum in Harlem", "area": "Harlem", "url": "https://www.studiomuseum.org/studio-sundays",
+   "checked": "2026-12-10",
+   "programs": [
+    {"name": "Studio Sundays", "kind": "free", "who": ["everyone"], "when": {"type": "weekly", "days": ["sun"]},
+     "time": "11 AM–6 PM"},
+    {"name": "Pay what you can", "kind": "pwyw", "who": ["everyone"], "when": {"type": "anytime"},
+     "detail": "Every open day; adult price is a suggested $16."}
+   ],
+   "free_for": {"kids": "16 and under", "ebt": "EBT/SNAP cardholders, up to four tickets", "military": "Active-duty military and veterans"}
+  },
+  {
+   "id": "brooklyn-museum", "name": "Brooklyn Museum", "area": "Prospect Heights", "url": "https://www.brooklynmuseum.org/visit/tickets",
+   "checked": "2026-12-10", "closed": ["2026-12-25", "2027-01-01"],
+   "programs": [
+    {"name": "First Saturdays", "kind": "free", "who": ["everyone"],
+     "when": {"type": "dates", "dates": ["2027-02-06", "2027-03-06", "2027-04-03", "2027-05-01", "2027-06-05", "2027-08-07"]},
+     "time": "5–10 PM", "book": "Free, with registration.", "url": "https://www.brooklynmuseum.org/event-series/first-saturdays"},
+    {"name": "Pay what you can", "kind": "pwyw", "who": ["everyone"], "when": {"type": "anytime"},
+     "detail": "General admission at the Admissions Desk (online and kiosk tickets are full price)."}
+   ],
+   "free_for": {"kids": "19 and under (general admission)", "ebt": "SNAP/EBT cardholders", "military": "Active-duty military and their families"}
+  },
+  {
+   "id": "noguchi", "name": "The Noguchi Museum", "area": "Long Island City", "url": "https://www.noguchi.org/museum/visit/plan/",
+   "checked": "2026-12-10", "closed": ["2026-12-25", "2027-01-01"],
+   "programs": [
+    {"name": "Free First Friday", "kind": "free", "who": ["everyone"], "when": {"type": "monthly", "nth": 1, "day": "fri"},
+     "time": "10 AM–5 PM", "book": "No reservations needed."}
+   ],
+   "free_for": {"kids": "under 12", "students": "NYC public school students and Columbia students", "ebt": "SNAP (EBT) and WIC recipients", "military": "Active-duty military and their families"}
+  },
+  {
+   "id": "bronx-museum", "name": "The Bronx Museum of the Arts", "area": "Concourse", "url": "https://www.bronxmuseum.org/visit",
+   "checked": "2026-12-10",
+   "programs": [
+    {"name": "Always free", "kind": "free", "who": ["everyone"], "when": {"type": "anytime"},
+     "detail": "Wednesday–Sunday, 11 AM–6 PM. Closed Dec 24, 25, 31 and Jan 1."}
+   ]
+  },
+  {
+   "id": "nybg", "name": "New York Botanical Garden", "area": "Bronx Park", "url": "https://www.nybg.org/visit/admission/",
+   "checked": "2026-12-10", "closed": ["2026-12-25", "2027-01-01"],
+   "programs": [
+    {"name": "Free grounds hour", "kind": "free", "who": ["everyone"], "when": {"type": "weekly", "days": ["wed"]},
+     "time": "10–11 AM", "detail": "Outdoor grounds only; not the Conservatory or special exhibitions."},
+    {"name": "Free grounds all day", "kind": "free", "who": ["nyc"], "when": {"type": "weekly", "days": ["wed"]},
+     "time": "10 AM–6 PM", "detail": "NYC residents, with proof of residency. Outdoor grounds only."}
+   ]
+  },
+  {
+   "id": "bbg", "name": "Brooklyn Botanic Garden", "area": "Prospect Heights", "url": "https://www.bbg.org/visit",
+   "checked": "2026-12-10", "closed": ["2026-12-25", "2027-01-01"],
+   "programs": [
+    {"name": "Pay what you wish winter weekdays", "kind": "pwyw", "who": ["everyone"],
+     "when": {"type": "anytime", "months": [11, 12, 1, 2]},
+     "detail": "Tuesday–Friday, November to February (winter hours 10 AM–3:30 PM). Advance tickets recommended."}
+   ],
+   "free_for": {"kids": "under 12"}
+  },
+  {
+   "id": "bronx-zoo", "name": "Bronx Zoo", "area": "Bronx Park", "url": "https://bronxzoo.com/tickets",
+   "checked": "2026-12-10", "closed": ["2026-12-25", "2027-01-01"],
+   "programs": [
+    {"name": "Free Wednesdays", "kind": "free", "who": ["everyone"], "when": {"type": "weekly", "days": ["wed"]},
+     "time": "10 AM–4:30 PM", "book": "Advance tickets required; released at 5 PM the Monday before, up to 4 per order.",
+     "detail": "Limited admission: rides and some exhibits cost extra."}
+   ]
+  }
+ ],
+ "programs": [
+  {"id": "culture-pass", "name": "Culture Pass", "who": ["library"], "url": "https://www.culturepass.nyc/", "checked": "2026-12-10",
+   "detail": "Free passes to 100+ museums and gardens, including the Met, MoMA, the Guggenheim, Cooper Hewitt and the Intrepid. For cardholders 13 and older of the New York, Brooklyn or Queens public library. A card is free if you live in New York State or work or study in NYC. Reserve a pass online, then bring it."},
+  {"id": "museums-on-us", "name": "Bank of America Museums on Us", "who": ["bofa"], "url": "https://about.bankofamerica.com/en/making-an-impact/museums-on-us-find-locations-map", "checked": "2026-12-10",
+   "when": {"type": "first_full_weekend"},
+   "detail": "Free general admission for Bank of America and Merrill cardholders on the first full weekend of every month. Bring the card and photo ID. Cooper Hewitt takes part; the full list of NYC museums changes, so check the map."},
+  {"id": "museums-for-all", "name": "Museums for All", "who": ["ebt"], "url": "https://museums4all.org/participating-museums/", "checked": "2026-12-10",
+   "detail": "Show your EBT card and photo ID for free or reduced admission at participating museums. The museums below confirm free entry on their own pages."},
+  {"id": "blue-star", "name": "Blue Star Museums", "who": ["military"], "url": "https://www.arts.gov/initiatives/blue-star-museums", "checked": "2026-12-10",
+   "detail": "Free admission for active-duty military and their families at participating museums, from Armed Forces Day in May to Labor Day. The 2027 list isn't out yet."}
+ ]
+}

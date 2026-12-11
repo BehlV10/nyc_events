@@ -868,6 +868,7 @@ def site_footer_links(prefix="../"):
     """The one link set every sub-page footer ends with (hubs, venues, guides, highlights, newsletter)."""
     return (f'<a href="{prefix}">{SITE_NAME}</a> · independent, ad-free calendar of New York City events ·\n'
             f'  <a href="{prefix}things-to-do/">Things to Do in NYC: Visitor\'s Guide</a> · '
+            f'<a href="{prefix}free-museum-days/">Free Museum Days</a> · '
             f'<a href="{prefix}venues/">Venues</a> · <a href="{prefix}neighborhoods/">Neighborhoods</a> · '
             f'<a href="{prefix}newsletter/">Newsletter</a> · '
             f'<a href="{prefix}feed.xml">All events RSS</a> · <a href="{prefix}events.ics">All events (iCal)</a> · '
@@ -891,7 +892,7 @@ _CORE_NAV_SLUGS = (
 # Short names for other pages when they are the one open (the bar stays one row).
 _NAV_CURRENT_LABELS = {"tech": "Tech", "free": "Free", "today": "Today", "this-weekend": "This Weekend",
                        "free-this-weekend": "Free This Weekend", "privacy": "Privacy", "terms": "Terms",
-                       "support": "Help"}
+                       "support": "Help", "free-museum-days": "Free Museum Days"}
 
 
 def _hub_nav(active_slug, prefix="../"):
@@ -1189,6 +1190,16 @@ def render_hub_page(slug, dated, site_url=None, max_events=120, info_out=None):
         if board:
             hero += board
             extra_css += theater_deals.CSS
+    if slug in ("free", "kids-family"):
+        try:
+            import free_museum_days as _fmd
+            box = _fmd.teaser_html(datetime.now(EASTERN).date())
+        except Exception as e:  # noqa: BLE001 - the hub still works without the box
+            print(f"Warning: free museum days box failed: {e}")
+            box = ""
+        if box:
+            hero += box
+            extra_css += _fmd.CSS
     if slug in LIST_HUB_CAROUSELS and not hub.get("style"):
         import feature_carousel as _fc
         rooms, eyebrow, icon, runs = LIST_HUB_CAROUSELS[slug]
@@ -1391,6 +1402,46 @@ def render_visitor_guide_page(site_url=None):
 </html>"""
 
 
+FREE_MUSEUM_TITLE = "Free Museum Days in NYC"
+
+
+def render_free_museum_days_page(site_url=None, today=None):
+    """/free-museum-days/: free and pay-what-you-wish museum hours by date, filtered by who gets in."""
+    import free_museum_days as fmd
+    site_url = site_url or get_site_url()
+    today = today or datetime.now(EASTERN).date()
+    title = f"{FREE_MUSEUM_TITLE}: {fmd.month_title(today)}"
+    description = ("Every free and pay-what-you-wish museum day in New York City this month and next: free nights "
+                   "for everyone, plus deals for NYC and NY State residents, students, kids, library cardholders, "
+                   "Bank of America cardholders, SNAP/EBT and military.")
+    meta = build_seo_meta_tags(title, description, f"{fmd.SLUG}/", site_url=site_url)
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+{meta}
+{hub_theme.THEME_HEAD_JS}
+<style>{_HUB_CSS}{hub_theme.BASE_CSS}{fmd.CSS}</style>
+</head>
+<body>
+<header>
+  <a href="../" class="logo"><span>NYC</span> Fun Events</a>
+  <nav class="hub-nav">
+    {_hub_nav(fmd.SLUG)}
+  </nav>
+  {hub_theme.THEME_TOGGLE_HTML}
+</header>
+<main class="fm-main">
+  {fmd.body_html(today)}
+</main>
+<footer>{site_footer_links("../")}</footer>
+{fmd.JS}
+{hub_theme.THEME_TOGGLE_JS}
+</body>
+</html>"""
+
+
 def build_seo_directory_html():
     """Crawlable footer links to every landing page (internal linking for search engines)."""
     links = " · ".join(f'<a href="{slug}/">{escape(h["title"])}</a>' for slug, h in HUBS.items())
@@ -1413,6 +1464,7 @@ def build_sitemap(site_url=None, lastmod=None, exclude=(), extra=()):
                                       for s in HUBS if s not in exclude and not HUBS[s].get("canonical")]
     urls.append((f"{newsletter.PAGE_SLUG}/", "monthly", "0.6"))
     urls.append((f"{GUIDE_SLUG}/", "monthly", "0.8"))
+    urls.append(("free-museum-days/", "weekly", "0.8"))
     urls.extend((f"{p}/", "yearly", "0.3") for p in policy_pages.PAGES)
     urls.extend(extra)
     rows = "\n".join(
@@ -1464,6 +1516,7 @@ def build_llms_txt(total_events, n_sources, site_url=None, exclude=()):
 
 ## Guides
 {hubs}
+- [Free Museum Days in NYC]({page_url('free-museum-days/', site_url)}): every free and pay-what-you-wish museum day this month and next, and who each is free for (NYC/NY State residents, students, kids, library card, Bank of America, SNAP/EBT, military).
 """
 
 
@@ -1574,6 +1627,15 @@ def write_seo_files(base_dir, dated, total_events, n_sources, site_url=None, ven
     with open(path, "w", encoding="utf-8") as f:
         f.write(render_visitor_guide_page(site_url))
     written.append(path)
+    try:  # hand-kept rules (free_museum_days.json); a bad edit there must not block the build
+        os.makedirs(os.path.join(base_dir, "free-museum-days"), exist_ok=True)
+        path = os.path.join(base_dir, "free-museum-days", "index.html")
+        html = render_free_museum_days_page(site_url)
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(html)
+        written.append(path)
+    except Exception as e:  # noqa: BLE001
+        print(f"Warning: failed to write the free museum days page: {e}")
     # /highlights/ is a hub above; /event-highlights/ and the old guide URLs forward to it (HUB_REDIRECTS).
     for name, content in (
         ("sitemap.xml", build_sitemap(site_url, exclude=thin, extra=venue_sitemap)),

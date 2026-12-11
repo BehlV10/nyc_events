@@ -821,6 +821,7 @@ FEATURED_GUIDES = [
     ("✨", "Curated picks", "#f5c35b", [
         ("highlights/", "Highlights: the best picks each day"),
         ("things-to-do/", "Things to do in NYC: visitor's guide"),
+        ("free-museum-days/", "Free museum days, by who gets in free"),
     ]),
     ("🎵", "Music & shows", "#a78bfa", [
         ("music/", "Live music & concerts"),

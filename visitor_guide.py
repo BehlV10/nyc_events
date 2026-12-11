@@ -307,8 +307,9 @@ GUIDE = [
          {"title": "Museums",
           "table": (("Where", "Deal", "Notes"), [
               ("The Met", "Pay what you wish", "For New York State residents and students from New York, New Jersey and Connecticut; bring ID."),
-              ("American Museum of Natural History", "Pay what you wish for general admission", "For New York, New Jersey and Connecticut residents."),
-              ("MoMA", "Free Friday evenings for New York residents", "Reserve ahead; check MoMA's site for the hours."),
+              ("American Museum of Natural History", "Pay what you wish for general admission", "For New York State residents, with ID."),
+              ("MoMA", "Free Friday evenings for New York State residents", "5:30–8:30 PM; reserve free tickets ahead."),
+              ("Free museum days", "Every free night and free day this month", "Whitney Fridays, Jewish Museum Saturdays, Noguchi first Fridays and more, sorted by who gets in. <a href=\"../free-museum-days/\">Free museum days in NYC</a>"),
               ("Bronx Zoo", "Free on Wednesdays", "Reserve ahead; some rides and exhibits cost extra."),
               ("Culture Pass", "Free passes to dozens of museums", "With a New York, Brooklyn or Queens library card (free for New York State residents). <a href=\"https://www.culturepass.nyc/\" target=\"_blank\" rel=\"noopener\">culturepass.nyc</a>"),
               ("CityPASS, Go City & similar", "Bundled tickets to the big attractions", "Worth it only if you'll see several paid sights in a few days."),
