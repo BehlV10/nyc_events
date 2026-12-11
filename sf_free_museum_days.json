@@ -1,0 +1,124 @@
+{
+ "_about": "Hand-maintained free and pay-what-you-wish museum hours for /sanfrancisco/free-museum-days/. Each entry was read on the museum's own page on the date in 'checked'. When a rule changes, edit it here and update 'checked'. scripts/check_free_museum_days.py --city sf lists entries older than 90 days. Not listed: SFMOMA, Cal Academy and the Exploratorium have no regular free days (their any-day deals are under free_for).",
+ "museums": [
+  {
+   "id": "famsf", "name": "de Young & Legion of Honor", "area": "Golden Gate Park · Lincoln Park", "url": "https://www.famsf.org/visit/free-reduced-admission",
+   "checked": "2026-12-11", "closed": ["2026-12-25"],
+   "programs": [
+    {"name": "Free Saturdays", "kind": "free", "who": ["bay"], "when": {"type": "weekly", "days": ["sat"]},
+     "time": "Museum hours", "book": "Booking online is suggested; bring ID or a postmarked envelope with your address.",
+     "detail": "Residents of the nine Bay Area counties. Permanent collection only; special exhibitions cost extra."},
+    {"name": "Free first Tuesday", "kind": "free", "who": ["everyone"], "when": {"type": "monthly", "nth": 1, "day": "tue"},
+     "time": "Museum hours", "book": "Booking online is suggested.",
+     "detail": "Permanent collection only; special exhibitions cost extra."}
+   ],
+   "free_for": {"kids": "17 and under (permanent collection)", "ebt": "SNAP and Medi-Cal recipients (permanent collection)"}
+  },
+  {
+   "id": "asian-art", "name": "Asian Art Museum", "area": "Civic Center", "url": "https://about.asianart.org/ticketing/",
+   "checked": "2026-12-11",
+   "programs": [
+    {"name": "Free First Sundays", "kind": "free", "who": ["everyone"], "when": {"type": "monthly", "nth": 1, "day": "sun"},
+     "time": "10 AM–5 PM", "detail": "General admission is free; special exhibitions are $10."}
+   ],
+   "free_for": {"kids": "12 and under"}
+  },
+  {
+   "id": "omca", "name": "Oakland Museum of California", "area": "Oakland", "url": "https://museumca.org/visit/",
+   "checked": "2026-12-11", "closed": ["2026-12-25"],
+   "programs": [
+    {"name": "First Sundays", "kind": "free", "who": ["everyone"], "when": {"type": "monthly", "nth": 1, "day": "sun"},
+     "time": "All day", "detail": "Includes the special exhibitions in the Great Hall."}
+   ],
+   "free_for": {"ebt": "$1 for up to four people with an EBT card"}
+  },
+  {
+   "id": "bampfa", "name": "BAMPFA", "area": "Berkeley", "url": "https://bampfa.org/visit/hours",
+   "checked": "2026-12-11", "closed": ["2026-12-25"],
+   "programs": [
+    {"name": "Free first Thursday", "kind": "free", "who": ["everyone"], "when": {"type": "monthly", "nth": 1, "day": "thu"},
+     "time": "All day", "detail": "Galleries only."}
+   ],
+   "free_for": {"students": "UC Berkeley faculty and staff"}
+  },
+  {
+   "id": "ybca", "name": "Yerba Buena Center for the Arts", "area": "SoMa", "url": "https://ybca.org/visit/",
+   "checked": "2026-12-11", "closed": ["2026-12-25"],
+   "programs": [
+    {"name": "Free Wednesdays", "kind": "free", "who": ["everyone"], "when": {"type": "weekly", "days": ["wed"]},
+     "time": "Gallery hours", "detail": "YBCA Galleries."}
+   ],
+   "free_for": {"kids": "17 and under", "military": "Military personnel", "ebt": "Medi-Cal and EBT cardholders (tickets at the desk)"}
+  },
+  {
+   "id": "moad", "name": "Museum of the African Diaspora", "area": "SoMa", "url": "https://www.moadsf.org/visit",
+   "checked": "2026-12-11", "closed": ["2026-12-25"],
+   "programs": [
+    {"name": "THRIVE Community Day", "kind": "free", "who": ["everyone"], "when": {"type": "monthly", "nth": 2, "day": "sat"},
+     "time": "Museum hours", "detail": "Free admission to all exhibitions on the second Saturday."}
+   ]
+  },
+  {
+   "id": "conservatory", "name": "Conservatory of Flowers", "area": "Golden Gate Park", "url": "https://gggp.org/visit/admissions-hours/",
+   "checked": "2026-12-11", "closed": ["2026-12-25"], "closed_ranges": [["2027-01-20", "2027-02-04"]],
+   "programs": [
+    {"name": "Free first Tuesday", "kind": "free", "who": ["everyone"], "when": {"type": "monthly", "nth": 1, "day": "tue"},
+     "time": "10 AM–4:30 PM", "detail": "Last entry 4 PM. Closed Wednesdays."}
+   ]
+  },
+  {
+   "id": "tea-garden", "name": "Japanese Tea Garden", "area": "Golden Gate Park", "url": "https://gggp.org/visit/admissions-hours/",
+   "checked": "2026-12-11", "closed": ["2026-12-25"],
+   "programs": [
+    {"name": "Free hour", "kind": "free", "who": ["everyone"], "when": {"type": "anytime"},
+     "detail": "Monday, Wednesday and Friday, 9–10 AM."}
+   ]
+  },
+  {
+   "id": "sf-botanical", "name": "San Francisco Botanical Garden", "area": "Golden Gate Park", "url": "https://gggp.org/visit/admissions-hours/",
+   "checked": "2026-12-11", "open_on": ["2026-12-25"],
+   "programs": [
+    {"name": "Free second Tuesday", "kind": "free", "who": ["everyone"], "when": {"type": "monthly", "nth": 2, "day": "tue"},
+     "time": "7:30 AM–5 PM"},
+    {"name": "Free holiday", "kind": "free", "who": ["everyone"], "when": {"type": "dates", "dates": ["2026-11-26", "2026-12-25", "2027-01-01"]},
+     "time": "7:30 AM–5 PM", "detail": "Free on Thanksgiving, Christmas and New Year's Day."},
+    {"name": "Free early mornings", "kind": "free", "who": ["everyone"], "when": {"type": "anytime"},
+     "detail": "Every day, 7:30–9 AM."}
+   ]
+  },
+  {
+   "id": "cantor", "name": "Cantor Arts Center", "area": "Stanford", "url": "https://museum.stanford.edu/visit",
+   "checked": "2026-12-11",
+   "programs": [
+    {"name": "Always free", "kind": "free", "who": ["everyone"], "when": {"type": "anytime"}, "detail": "Stanford's art museum."}
+   ]
+  },
+  {
+   "id": "sfmoma", "name": "SFMOMA", "area": "SoMa", "url": "https://www.sfmoma.org/deals-discounts/",
+   "checked": "2026-12-11", "programs": [],
+   "free_for": {"kids": "18 and under", "ebt": "SF residents with Medi-Cal, CalFresh, SNAP or EBT (bring proof of SF residency)",
+                "military": "Active military or veteran ID plus one guest (same-day, at the desk)", "library": "Discover & Go passes"}
+  },
+  {
+   "id": "cal-academy", "name": "California Academy of Sciences", "area": "Golden Gate Park", "url": "https://www.calacademy.org/free-reduced-admission",
+   "checked": "2026-12-11", "programs": [],
+   "free_for": {"kids": "2 and under", "library": "Discover & Go passes (cardholders 14 and up)", "ebt": "$5 admission for EBT cardholders"}
+  },
+  {
+   "id": "exploratorium", "name": "Exploratorium", "area": "Embarcadero", "url": "https://www.exploratorium.edu/visit/reduced-rates",
+   "checked": "2026-12-11", "programs": [],
+   "free_for": {"students": "California public school PreK–12 teachers (one voucher)", "library": "Discover & Go passes", "ebt": "$5 admission, up to 4 tickets"}
+  }
+ ],
+ "programs": [
+  {"id": "discover-go", "name": "Discover & Go", "who": ["library"], "url": "https://sfpl.discoverandgo.net/", "checked": "2026-12-11",
+   "detail": "Free passes to 35+ Bay Area museums, including SFMOMA, the Exploratorium and Cal Academy, with a card from a participating Bay Area library. Reserve a pass online through your library."},
+  {"id": "museums-on-us", "name": "Bank of America Museums on Us", "who": ["bofa"], "url": "https://about.bankofamerica.com/en/making-an-impact/museums-on-us-find-locations-map", "checked": "2026-12-11",
+   "when": {"type": "first_full_weekend"},
+   "detail": "Free general admission for Bank of America and Merrill cardholders on the first full weekend of every month. Bring the card and photo ID. OMCA takes part; check the map for the rest."},
+  {"id": "museums-for-all", "name": "Museums for All", "who": ["ebt"], "url": "https://museums4all.org/participating-museums/", "checked": "2026-12-11",
+   "detail": "Show your EBT card and photo ID for free or reduced admission at participating museums. The museums below say what they offer on their own pages."},
+  {"id": "blue-star", "name": "Blue Star Museums", "who": ["military"], "url": "https://www.arts.gov/initiatives/blue-star-museums", "checked": "2026-12-11",
+   "detail": "Free admission for active-duty military and their families at participating museums (including SFMOMA and OMCA), from Armed Forces Day in May to Labor Day."}
+ ]
+}

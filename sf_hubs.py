@@ -958,6 +958,16 @@ def render_sf_hub_page(slug, dated, site_url=None, max_events=120, files_out=Non
         # The NYC design draws its own hero, filters, list and counts
         hero, filters, body, extra_head, extra_css, foot_js, body_tag = _render_styled(hub, events, max_events, files_out)
         count_html = ""
+    if slug == "free":   # free museum days in the next week, linking the full page
+        try:
+            import free_museum_days as fmd
+            box = fmd.teaser_html(datetime.now(cities.PACIFIC).date(), city="sf")
+        except Exception as exc:  # noqa: BLE001 - the hub still works without the box
+            print(f"Warning: SF free museum days box failed: {exc}")
+            box = ""
+        if box:
+            hero += box
+            extra_photo_css += fmd.CSS
     more_guides_html = _sf_more_guides_html(slug)
     updated_str = datetime.now(cities.PACIFIC).strftime("%b %-d, %-I:%M %p")
     count_html = count_html.replace("{updated}", updated_str)
@@ -996,6 +1006,44 @@ def render_sf_hub_page(slug, dated, site_url=None, max_events=120, files_out=Non
 </html>"""
 
 
+def render_sf_free_museum_days_page(site_url=None, today=None):
+    """/sanfrancisco/free-museum-days/: Bay Area free museum days by date, filtered by who gets in."""
+    import free_museum_days as fmd
+    site_url = (site_url or seo.get_site_url()).rstrip("/")
+    today = today or datetime.now(cities.PACIFIC).date()
+    title = f"Free Museum Days in San Francisco & the Bay Area: {fmd.month_title(today)}"
+    description = ("Every free museum day in San Francisco and the Bay Area this month and next: free days for "
+                   "everyone, plus deals for Bay Area and SF residents, kids, library cardholders, EBT and Medi-Cal, "
+                   "Bank of America cardholders and military.")
+    meta = build_sf_meta_tags(title, description, f"{SF_PATH_PREFIX}/{fmd.SLUG}/", site_url=site_url)
+    nav = _sf_hub_nav(None) + f'\n    <a href="/{SF_PATH_PREFIX}/{fmd.SLUG}/" class="active" aria-current="page">Free Museum Days</a>'
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+{meta}
+{hub_theme.THEME_HEAD_JS}
+<style>{seo._HUB_CSS}{hub_theme.BASE_CSS}{fmd.CSS}</style>
+</head>
+<body>
+<header>
+  <a href="/{SF_PATH_PREFIX}/" class="logo"><span>SF</span> Bay Area Events</a>
+  <nav class="hub-nav">
+    {nav}
+  </nav>
+  {hub_theme.THEME_TOGGLE_HTML}
+</header>
+<main class="fm-main">
+  {fmd.body_html(today, city="sf")}
+</main>
+<footer><a href="/{SF_PATH_PREFIX}/">{SF_SITE_NAME}</a> · independent, ad-free calendar of San Francisco Bay Area events</footer>
+{fmd.js("sf")}
+{hub_theme.THEME_TOGGLE_JS}
+</body>
+</html>"""
+
+
 def write_sf_hub_pages(sf_dir, dated, dated_all, total_events, n_sources, site_url=None):
     """Write <sf_dir>/<slug>/index.html for every hub in SF_HUBS (and shows.json beside a styled one).
     Returns the index.html paths."""
@@ -1011,13 +1059,22 @@ def write_sf_hub_pages(sf_dir, dated, dated_all, total_events, n_sources, site_u
             with open(os.path.join(hub_dir, name), "w", encoding="utf-8") as f:
                 f.write(text)
         written.append(os.path.join(hub_dir, "index.html"))
+    try:  # hand-kept rules (sf_free_museum_days.json); a bad edit there must not block the hubs
+        fm_dir = os.path.join(sf_dir, "free-museum-days")
+        os.makedirs(fm_dir, exist_ok=True)
+        html = render_sf_free_museum_days_page(site_url)
+        with open(os.path.join(fm_dir, "index.html"), "w", encoding="utf-8") as f:
+            f.write(html)
+        written.append(os.path.join(fm_dir, "index.html"))
+    except Exception as exc:  # noqa: BLE001
+        print(f"Warning: failed to write the SF free museum days page: {exc}")
     return written
 
 
 def build_sf_featured_guides_html():
     """Sidebar Featured Guides block for /sanfrancisco/ linking to SF hub subpages."""
     return """<h3>Featured Guides</h3>
-          <div class="useful-cat" style="margin-bottom:12px"><div class="useful-cat-head" style="color:#5d9bff"><span class="chip-icon">🗓️ </span>Right Now</div><ul><li><a href="/sanfrancisco/highlights/">Highlights: our best picks</a></li><li><a href="/sanfrancisco/today/">Events today &amp; tonight</a></li><li><a href="/sanfrancisco/this-weekend/">This weekend in the Bay Area</a></li><li><a href="/sanfrancisco/free/">Free events &amp; things to do</a></li></ul></div>
+          <div class="useful-cat" style="margin-bottom:12px"><div class="useful-cat-head" style="color:#5d9bff"><span class="chip-icon">🗓️ </span>Right Now</div><ul><li><a href="/sanfrancisco/highlights/">Highlights: our best picks</a></li><li><a href="/sanfrancisco/today/">Events today &amp; tonight</a></li><li><a href="/sanfrancisco/this-weekend/">This weekend in the Bay Area</a></li><li><a href="/sanfrancisco/free/">Free events &amp; things to do</a></li><li><a href="/sanfrancisco/free-museum-days/">Free museum days, by who gets in free</a></li></ul></div>
           <div class="useful-cat" style="margin-bottom:12px"><div class="useful-cat-head" style="color:#00d4ff"><span class="chip-icon">⚡ </span>Music &amp; Nightlife</div><ul><li><a href="/sanfrancisco/live-music/">Live music &amp; concerts</a></li><li><a href="/sanfrancisco/edm/">EDM, techno &amp; DJ nights</a></li><li><a href="/sanfrancisco/jazz/">Live jazz &amp; blues</a></li><li><a href="/sanfrancisco/dance/">Social dance (salsa, swing, tango)</a></li></ul></div>
           <div class="useful-cat" style="margin-bottom:12px"><div class="useful-cat-head" style="color:#f59e0b"><span class="chip-icon">🎭 </span>Arts, Comedy &amp; Culture</div><ul><li><a href="/sanfrancisco/comedy/">Stand-up comedy &amp; improv</a></li><li><a href="/sanfrancisco/film/">Movie showtimes &amp; film screenings</a></li><li><a href="/sanfrancisco/theater/">Theater &amp; performing arts</a></li><li><a href="/sanfrancisco/art/">Art exhibitions &amp; museums</a></li><li><a href="/sanfrancisco/books/">Book talks &amp; poetry</a></li></ul></div>
           <div class="useful-cat" style="margin-bottom:12px"><div class="useful-cat-head" style="color:#4ade80"><span class="chip-icon">🛍️ </span>Community &amp; More</div><ul><li><a href="/sanfrancisco/markets/">Markets, fleas &amp; festivals</a></li><li><a href="/sanfrancisco/tech/">Tech, AI &amp; startup events</a></li><li><a href="/sanfrancisco/lgbtq/">LGBTQ+, queer &amp; drag</a></li><li><a href="/sanfrancisco/trivia-board-games/">Trivia &amp; board games</a></li><li><a href="/sanfrancisco/karaoke/">Karaoke &amp; open mics</a></li><li><a href="/sanfrancisco/outdoors/">Hikes, run clubs &amp; outdoors</a></li></ul></div>

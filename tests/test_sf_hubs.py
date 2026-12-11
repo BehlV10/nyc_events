@@ -150,7 +150,8 @@ class TestSFHubs(unittest.TestCase):
                 tmpdir, dated, dated_all, total_events=len(dated), n_sources=5,
                 site_url="https://nycfunevents.com",
             )
-            self.assertEqual(len(written), len(sf_hubs.SF_HUBS))
+            self.assertEqual(len(written), len(sf_hubs.SF_HUBS) + 1)   # + /sanfrancisco/free-museum-days/
+            self.assertTrue(os.path.isfile(os.path.join(tmpdir, "free-museum-days", "index.html")))
             for slug in sf_hubs.SF_HUBS:
                 p = os.path.join(tmpdir, slug, "index.html")
                 self.assertTrue(os.path.isfile(p), f"Missing {p}")

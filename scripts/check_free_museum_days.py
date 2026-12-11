@@ -1,6 +1,6 @@
 """List free_museum_days.json rules not checked in the last 90 days, and explicit dates that have run out.
 
-    python scripts/check_free_museum_days.py
+    python scripts/check_free_museum_days.py [--city nyc|sf]
 
 Re-read each listed museum's page, fix the rule if it changed, and set its "checked" date.
 Exits 1 when anything needs a look.
@@ -28,6 +28,7 @@ def stale(data, today):
 
 
 if __name__ == "__main__":
-    problems = stale(F.load(), date.today())
+    city = sys.argv[sys.argv.index("--city") + 1] if "--city" in sys.argv else "nyc"
+    problems = stale(F.load(city=city), date.today())
     print("\n".join(problems) or "All free museum day rules are current.")
     sys.exit(1 if problems else 0)
