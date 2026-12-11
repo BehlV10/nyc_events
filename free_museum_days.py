@@ -77,7 +77,10 @@ def _cfg(data):
 
 
 def _nth_weekday(year, month, nth, weekday):
-    """The nth (1-based) given weekday of a month, or None when the month has fewer."""
+    """The nth (1-based) given weekday of a month, or None when the month has fewer; nth -1 is the last."""
+    if nth == -1:
+        last = date(year, month, calendar.monthrange(year, month)[1])
+        return last - timedelta(days=(last.weekday() - weekday) % 7)
     first = date(year, month, 1)
     d = first + timedelta(days=(weekday - first.weekday()) % 7 + 7 * (nth - 1))
     return d if d.month == month else None
@@ -105,9 +108,10 @@ def rule_dates(when, start, end):
     elif kind == "monthly":
         skip = set(when.get("except_months") or ())
         for y, m in _months(start, end):
-            d = _nth_weekday(y, m, when["nth"], WEEKDAYS.index(when["day"]))
-            if d and m not in skip:
-                out.append(d)
+            if m in skip:
+                continue
+            nths = when["nth"] if isinstance(when["nth"], list) else [when["nth"]]   # [1, 2]: first two
+            out += [d for d in (_nth_weekday(y, m, n, WEEKDAYS.index(when["day"])) for n in nths) if d]
     elif kind == "dates":
         out = [date.fromisoformat(s) for s in when["dates"]]
     elif kind == "first_full_weekend":   # the first Saturday always has its Sunday in the same month

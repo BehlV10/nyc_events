@@ -133,6 +133,14 @@ class RealData(unittest.TestCase):
         self.assertIn("free-museum-days/", seo.site_footer_links())
 
 
+class MonthlyNth(unittest.TestCase):
+    def test_last_and_list(self):
+        last = F.rule_dates({"type": "monthly", "nth": -1, "day": "thu"}, date(2026, 12, 1), date(2027, 1, 31))
+        self.assertEqual(last, [date(2026, 12, 31), date(2027, 1, 28)])
+        both = F.rule_dates({"type": "monthly", "nth": [1, 2], "day": "sun"}, date(2027, 1, 1), date(2027, 1, 31))
+        self.assertEqual(both, [date(2027, 1, 3), date(2027, 1, 10)])
+
+
 class SanFrancisco(unittest.TestCase):
     def setUp(self):
         self.data = F.load(city="sf")
