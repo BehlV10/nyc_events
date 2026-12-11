@@ -456,8 +456,14 @@
   }
  ],
  "programs": [
-  {"id": "culture-pass", "name": "Culture Pass", "who": ["library"], "url": "https://www.culturepass.nyc/", "checked": "2026-12-10",
-   "detail": "Free passes to 100+ museums and gardens, including the Met, MoMA, the Guggenheim, Cooper Hewitt and the Intrepid. For cardholders 13 and older of the New York, Brooklyn or Queens public library. A card is free if you live in New York State or work or study in NYC. Reserve a pass online, then bring it."},
+  {"id": "culture-pass", "name": "Culture Pass", "who": ["library"], "url": "https://www.culturepass.nyc/", "checked": "2026-12-11",
+   "detail": "Free passes to 100+ museums and gardens, including the Met, MoMA, the Guggenheim, Cooper Hewitt and the Intrepid. For cardholders 13 and older of the New York, Brooklyn or Queens public library. A card is free if you live in New York State or work or study in NYC. Reserve a pass online, then bring it.",
+   "links": [
+    {"label": "Reserve a pass on CulturePass.nyc →", "url": "https://www.culturepass.nyc/", "primary": true},
+    {"label": "Get an NYPL card", "url": "https://www.nypl.org/library-cards"},
+    {"label": "Brooklyn Public Library card", "url": "https://www.bklynlibrary.org/get-a-library-card"},
+    {"label": "Queens Public Library card", "url": "https://www.queenslibrary.org/get-a-card"}
+   ]},
   {"id": "museums-on-us", "name": "Bank of America Museums on Us", "who": ["bofa"], "url": "https://about.bankofamerica.com/en/making-an-impact/museums-on-us-find-locations-map", "checked": "2026-12-10",
    "when": {"type": "first_full_weekend"},
    "detail": "Free general admission for Bank of America and Merrill cardholders on the first full weekend of every month. Bring the card and photo ID. Cooper Hewitt takes part; the full list of NYC museums changes, so check the map."},
