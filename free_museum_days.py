@@ -308,8 +308,8 @@ def grid_html(entries, today):
     return f'{date_bar}<div class="fm-grids">{"".join(out)}</div>'
 
 
-def _any_item_html(name, url, text):
-    """Render one item in the any-day section with a Free / PWYW badge when applicable."""
+def _any_item_html(name, url, text, links=None):
+    """Render one item in the any-day section with a Free / PWYW badge and optional action links."""
     badge = ""
     body = text
     if text.startswith("Free. "):
@@ -328,18 +328,27 @@ def _any_item_html(name, url, text):
         badge = '<span class="fm-any-tag fm-pwyw">PWYW</span>'
         body = ""
     line = f'<span class="fm-line">{escape(body)}</span>' if body else ""
+    link_bar = ""
+    if links:
+        pills = "".join(
+            f'<a class="fm-action{" fm-action-primary" if lk.get("primary") else ""}" '
+            f'href="{escape(lk["url"])}" target="_blank" rel="noopener">{escape(lk["label"])}</a>'
+            for lk in links
+        )
+        link_bar = f'<div class="fm-actions">{pills}</div>'
     return (f'<li><div class="fm-any-row"><a href="{escape(url)}" target="_blank" rel="noopener">{escape(name)}</a>'
-            f'{badge}</div>{line}</li>')
+            f'{badge}</div>{line}{link_bar}</li>')
 
 
-def any_day_html(groups, audiences=AUDIENCES):
+def any_day_html(groups, audiences=AUDIENCES, links_by_name=None):
+    links_by_name = links_by_name or {}
     out = []
     for key, chip, _ in audiences:
         items = groups.get(key)
         if not items:
             continue
         title = "Always free & PWYW (Everyone)" if key == "everyone" else chip
-        lis = "".join(_any_item_html(n, u, t) for n, u, t in items)
+        lis = "".join(_any_item_html(n, u, t, links_by_name.get(n)) for n, u, t in items)
         out.append(f'<section class="fm-any{" fm-any-everyone" if key == "everyone" else ""}" data-who="{key}">'
                    f'<h3><span class="fm-any-ico" aria-hidden="true">{ICONS.get(key, "")}</span>'
                    f'{escape(title)} <span class="fm-count">{len(items)}</span></h3>'
@@ -377,6 +386,7 @@ def body_html(today, data=None, city="nyc"):
     start, end = window(today)
     entries = occurrences(data, start, end)
     any_groups = any_day(data, today)
+    program_links = {p["name"]: p["links"] for p in data.get("programs", []) if p.get("links")}
     n_always = len({n for n, _, _ in any_groups.get("everyone", [])})
     checked = max(m["checked"] for m in data["museums"])
     checked_label = date.fromisoformat(checked).strftime("%B %-d, %Y")
@@ -423,7 +433,7 @@ def body_html(today, data=None, city="nyc"):
       <h2>{"Free or pay-what-you-wish" if has_pwyw else "Free"} year-round, any open day</h2>
       <p class="fm-lede">No special date to wait for — these museums are always free or pay-what-you-wish whenever they're open.</p>
     </div>
-    {any_day_html(any_groups, cfg["audiences"])}
+    {any_day_html(any_groups, cfg["audiences"], program_links)}
   </section>
   <p class="fm-checked">Rules checked on each museum's own website on {escape(checked_label)}. Hours change on holidays and
   some free days need tickets booked ahead, so check the museum's page before you go. Looking for more?
@@ -618,6 +628,13 @@ CSS = """
   .fm-any-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
   .fm-anylist a { font-weight: 700; color: var(--fg); text-decoration: none; }
   .fm-anylist a:hover { text-decoration: underline; }
+  .fm-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+  .fm-action { display: inline-flex; align-items: center; font-size: 12.5px; font-weight: 700; padding: 5px 11px;
+               border-radius: 999px; border: 1px solid var(--border); background: var(--bg); color: var(--fg);
+               text-decoration: none; transition: transform .12s, border-color .12s; }
+  .fm-action:hover { transform: translateY(-1px); border-color: var(--accent); text-decoration: none !important; }
+  .fm-action-primary { background: #1f8a4c; color: #fff !important; border-color: transparent; }
+  .fm-action-primary:hover { background: #17723d; }
   .fm-checked { color: var(--muted); font-size: 13.5px; margin-top: 30px; }
   [hidden] { display: none !important; }
   @media (max-width: 820px) {

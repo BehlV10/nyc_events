@@ -170,7 +170,10 @@
  ],
  "programs": [
   {"id": "discover-go", "name": "Discover & Go", "who": ["library"], "url": "https://sfpl.discoverandgo.net/", "checked": "2026-12-11",
-   "detail": "Free passes to 35+ Bay Area museums, including SFMOMA, the Exploratorium and Cal Academy, with a card from a participating Bay Area library. Reserve a pass online through your library."},
+   "detail": "Free passes to 35+ Bay Area museums, including SFMOMA, the Exploratorium and Cal Academy, with a card from a participating Bay Area library. Reserve a pass online through your library.",
+   "links": [
+    {"label": "Reserve a pass on Discover & Go →", "url": "https://sfpl.discoverandgo.net/", "primary": true}
+   ]},
   {"id": "museums-on-us", "name": "Bank of America Museums on Us", "who": ["bofa"], "url": "https://about.bankofamerica.com/en/making-an-impact/museums-on-us-find-locations-map", "checked": "2026-12-11",
    "when": {"type": "first_full_weekend"},
    "detail": "Free general admission for Bank of America and Merrill cardholders on the first full weekend of every month. Bring the card and photo ID. The de Young, Legion of Honor and OMCA take part; check the map for the rest."},
