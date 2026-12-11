@@ -19,7 +19,7 @@ SLUG = "free-museum-days"
 
 # (key, chip label, badge label). Order is the chip order on the page.
 NYC_AUDIENCES = (
-    ("everyone", "Everyone", "Everyone"),
+    ("everyone", "No ID needed", "Everyone"),
     ("nyc", "NYC residents", "NYC residents"),
     ("nys", "NY State residents", "NY State residents"),
     ("students", "Students & under 25", "Students"),
@@ -30,7 +30,7 @@ NYC_AUDIENCES = (
     ("military", "Military", "Military"),
 )
 SF_AUDIENCES = (
-    ("everyone", "Everyone", "Everyone"),
+    ("everyone", "No ID needed", "Everyone"),
     ("sf", "SF residents", "SF residents"),
     ("bay", "Bay Area residents", "Bay Area residents"),
     ("students", "Students & teachers", "Students & teachers"),
@@ -348,11 +348,24 @@ def any_day_html(groups, audiences=AUDIENCES):
 
 
 def chips_html(audiences=AUDIENCES):
-    chips = ['<button type="button" class="fm-chip active" data-ico="✨" data-who="">Everything</button>']
-    chips += [f'<button type="button" class="fm-chip" data-ico="{ICONS.get(k, "")}" data-who="{k}">{escape(label)}</button>'
+    chips = ['<button type="button" class="fm-chip active" aria-pressed="true" data-ico="✨" data-who="">All</button>']
+    chips += [f'<button type="button" class="fm-chip" aria-pressed="false" data-ico="{ICONS.get(k, "")}" data-who="{k}">{escape(label)}</button>'
               for k, label, _ in audiences]
-    return (f'<div class="fm-picker"><span class="fm-picker-label">Who\'s going?</span>'
-            f'<div class="fm-chips" role="group" aria-label="Free for">{"".join(chips)}</div></div>')
+    return (f'<div class="fm-picker"><span class="fm-picker-label">Who\'s going?<small>pick any</small></span>'
+            f'<div class="fm-chips" role="group" aria-label="Filter by who gets in free (select one or more)">{"".join(chips)}</div></div>')
+
+
+def _always_top_html(any_groups):
+    """Compact collapsible always-free box shown at the top of the schedule when viewing All."""
+    items = any_groups.get("everyone") or []
+    if not items:
+        return ""
+    lis = "".join(_any_item_html(n, u, t) for n, u, t in items)
+    return (f'<details class="fm-always-top">'
+            f'<summary><span class="fm-always-top-title">🏛️ <strong>{len(items)} museums free or pay-what-you-wish every day</strong>'
+            f' <span class="fm-always-top-hint">No special date needed</span></span>'
+            f'<span class="fm-always-top-cta">View list ▾</span></summary>'
+            f'<ul class="fm-anylist fm-always-top-list">{lis}</ul></details>')
 
 
 def body_html(today, data=None, city="nyc"):
@@ -378,7 +391,7 @@ def body_html(today, data=None, city="nyc"):
   <p class="fm-eyebrow">🏛️ {escape(month_title(today))}</p>
   <h1>Free Museum Days in {escape(cfg["place"])}</h1>
   <p class="fm-lede">Every {kinds} museum day in {escape(cfg["place_long"])}, and who each one is free for.
-  Pick a day on the calendar or filter by who's going — some are open to everyone, others need {escape(cfg["needs"])}.</p>
+  Pick a day on the calendar or select one or more groups below — some need no ID at all, others use {escape(cfg["needs"])}.</p>
   <div class="fm-stats">
     <div class="fm-stat"><b class="fm-n-days">{n_days}</b><span>days with free hours</span></div>
     <div class="fm-stat"><b class="fm-n-places">{n_places}</b><span>dated places</span></div>
@@ -395,12 +408,13 @@ def body_html(today, data=None, city="nyc"):
         <span><i class="fm-dot fm-dot-sel"></i> Selected</span>
       </div></aside>
     <div class="fm-calendar">
+      {_always_top_html(any_groups)}
       <div class="fm-spotlight" hidden></div>
       <div class="fm-day-banner" hidden>
         <div class="fm-day-banner-text"><strong class="fm-day-banner-title"></strong> <span class="fm-day-banner-sub"></span></div>
         <button type="button" class="fm-day-banner-clear">Show all days ✕</button>
       </div>
-      <p class="fm-empty" hidden>No special free hours on this date for this group. Check the <a href="#any-day">always-free &amp; any-day museums</a> below.</p>
+      <p class="fm-empty" hidden>No special free hours on this date for this selection. Check the <a href="#any-day">always-free &amp; any-day museums</a> below.</p>
       {calendar_html(entries, today, labels)}
     </div>
   </div>
@@ -463,8 +477,9 @@ CSS = """
                backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
                border-bottom: 1px solid var(--border); padding: 11px 0 10px; margin: 6px 0 0;
                display: flex; align-items: flex-start; gap: 12px; }
-  .fm-picker-label { padding-top: 8px; font-weight: 800; font-size: 12px; white-space: nowrap; color: var(--muted);
-                     text-transform: uppercase; letter-spacing: .06em; }
+  .fm-picker-label { padding-top: 4px; font-weight: 800; font-size: 12px; white-space: nowrap; color: var(--muted);
+                     text-transform: uppercase; letter-spacing: .06em; line-height: 1.25; }
+  .fm-picker-label small { display: block; font-size: 10.5px; font-weight: 600; text-transform: none; letter-spacing: 0; opacity: .8; }
   .fm-chips { display: flex; flex-wrap: wrap; gap: 6px; }
   .fm-chip { display: inline-flex; align-items: center; gap: 6px; padding: 7px 13px 7px 10px; border-radius: 999px;
              border: 1px solid var(--border); background: var(--card); color: var(--fg); font: inherit; font-size: 13.5px;
@@ -514,6 +529,17 @@ CSS = """
   .fm-dot-on { background: #1f8a4c; }
   .fm-dot-busy { background: #136f3a; box-shadow: inset 0 -2px 0 rgba(255,255,255,.4); }
   .fm-dot-sel { background: var(--accent, #5b46e8); }
+  .fm-always-top { margin-bottom: 16px; border-radius: 16px; background: var(--card); border: 1px solid var(--border);
+                   border-left: 4px solid #1f8a4c; box-shadow: 0 4px 16px rgba(0,0,0,.04); overflow: hidden; }
+  .fm-always-top summary { list-style: none; cursor: pointer; padding: 12px 16px; display: flex; align-items: center;
+                           justify-content: space-between; gap: 10px; font-size: 14.5px; }
+  .fm-always-top summary::-webkit-details-marker { display: none; }
+  .fm-always-top-hint { color: var(--muted); font-size: 13px; margin-left: 6px; }
+  .fm-always-top-cta { flex: 0 0 auto; font-size: 12.5px; font-weight: 700; color: #1f8a4c; padding: 3px 10px;
+                       border-radius: 999px; background: color-mix(in srgb, #1f8a4c 12%, transparent); }
+  .fm-always-top[open] .fm-always-top-cta { opacity: .75; }
+  .fm-always-top-list { border-top: 1px solid var(--border); columns: 2 260px; column-gap: 0; }
+  .fm-always-top-list li { break-inside: avoid; }
   .fm-spotlight { margin-bottom: 18px; padding: 16px 18px; border-radius: 18px;
                   background: color-mix(in srgb, var(--accent, #5b46e8) 8%, var(--card));
                   border: 1px solid color-mix(in srgb, var(--accent, #5b46e8) 32%, var(--border)); }
@@ -649,30 +675,38 @@ _JS_TEMPLATE = r"""<script>
   var bannerSub = document.querySelector('.fm-day-banner-sub');
   var clearBanner = document.querySelector('.fm-day-banner-clear');
   var spotlight = document.querySelector('.fm-spotlight');
+  var alwaysTop = document.querySelector('.fm-always-top');
   var calWrap = document.querySelector('.fm-calendar');
   var INCLUDES = %s;
-  var curWho = '', curDate = '', includeEveryone = false;
+  var curWhos = [], curDate = '', includeEveryone = false;
 
-  function groupKeys(who) {
-    return INCLUDES[who] || [who];
+  function expandedKeys(whos) {
+    var out = [];
+    whos.forEach(function (w) {
+      (INCLUDES[w] || [w]).forEach(function (k) {
+        if (out.indexOf(k) < 0) out.push(k);
+      });
+    });
+    return out;
   }
 
-  function fitsDated(list, who) {
-    if (!who) return true;
-    var want = groupKeys(who);
-    if (includeEveryone && who !== 'everyone') want = want.concat(['everyone']);
+  function fitsDated(list, whos) {
+    if (!whos.length) return true;
+    var want = expandedKeys(whos);
+    if (includeEveryone && want.indexOf('everyone') < 0) want.push('everyone');
     return list.split(' ').some(function (w) { return want.indexOf(w) >= 0; });
   }
 
-  function fitsAny(list, who) {
-    if (!who) return true;
-    var want = groupKeys(who).concat(['everyone']);
+  function fitsAny(list, whos) {
+    if (!whos.length) return true;
+    var want = expandedKeys(whos);
+    if (want.indexOf('everyone') < 0) want.push('everyone');
     return list.split(' ').some(function (w) { return want.indexOf(w) >= 0; });
   }
 
   function syncHash() {
     var parts = [];
-    if (curWho) parts.push('who=' + curWho);
+    if (curWhos.length) parts.push('who=' + curWhos.join(','));
     if (curDate) parts.push('date=' + curDate);
     history.replaceState(null, '', parts.length ? '#' + parts.join('&') : location.pathname + location.search);
   }
@@ -686,17 +720,19 @@ _JS_TEMPLATE = r"""<script>
     return dt.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
   }
 
-  function renderSpotlight(who) {
+  function renderSpotlight(whos) {
+    if (alwaysTop) alwaysTop.hidden = whos.length > 0;
     if (!spotlight) return;
-    if (!who || who === 'everyone') {
+    if (!whos.length) {
       spotlight.hidden = true;
       spotlight.innerHTML = '';
       return;
     }
-    var chip = document.querySelector('.fm-chip[data-who="' + who + '"]');
-    var ico = chip ? chip.dataset.ico : '';
-    var label = chip ? chip.textContent : who;
-    var want = groupKeys(who);
+    var labels = whos.map(function (w) {
+      var chip = document.querySelector('.fm-chip[data-who="' + w + '"]');
+      return chip ? (chip.dataset.ico ? chip.dataset.ico + ' ' : '') + chip.textContent : w;
+    });
+    var want = expandedKeys(whos);
     var matches = [];
     document.querySelectorAll('#any-day .fm-any').forEach(function (sec) {
       if (want.indexOf(sec.dataset.who) >= 0) matches.push(sec.cloneNode(true));
@@ -706,28 +742,30 @@ _JS_TEMPLATE = r"""<script>
     head.className = 'fm-spot-head';
     var h = document.createElement('h2');
     h.className = 'fm-spot-title';
-    h.textContent = (ico ? ico + ' ' : '') + label + ' — any-day perks';
+    h.textContent = labels.join(' + ') + ' — free every day';
     head.appendChild(h);
     var actions = document.createElement('div');
     actions.className = 'fm-spot-actions';
-    var toggle = document.createElement('button');
-    toggle.type = 'button';
-    toggle.className = 'fm-spot-btn' + (includeEveryone ? ' active' : '');
-    toggle.textContent = includeEveryone ? '✓ Including open-to-everyone days' : '+ Also show open-to-everyone days';
-    toggle.addEventListener('click', function () {
-      includeEveryone = !includeEveryone;
-      apply(curWho, curDate);
-    });
+    if (whos.indexOf('everyone') < 0) {
+      var toggle = document.createElement('button');
+      toggle.type = 'button';
+      toggle.className = 'fm-spot-btn' + (includeEveryone ? ' active' : '');
+      toggle.textContent = includeEveryone ? '✓ Including no-ID-needed days' : '+ Also show no-ID-needed days';
+      toggle.addEventListener('click', function () {
+        includeEveryone = !includeEveryone;
+        apply(curWhos, curDate);
+      });
+      actions.appendChild(toggle);
+    }
     var reset = document.createElement('button');
     reset.type = 'button';
     reset.className = 'fm-spot-btn';
-    reset.textContent = 'Show everything ✕';
+    reset.textContent = 'Show all ✕';
     reset.addEventListener('click', function () {
       includeEveryone = false;
-      apply('', curDate);
+      apply([], curDate);
       syncHash();
     });
-    actions.appendChild(toggle);
     actions.appendChild(reset);
     head.appendChild(actions);
     spotlight.appendChild(head);
@@ -748,23 +786,22 @@ _JS_TEMPLATE = r"""<script>
     }
   }
 
-  function apply(who, pickedDate) {
-    if (who !== curWho) includeEveryone = false;
-    curWho = who || '';
+  function apply(whos, pickedDate) {
+    curWhos = (whos || []).filter(Boolean);
     curDate = pickedDate || '';
+    if (!curWhos.length || curWhos.indexOf('everyone') >= 0) includeEveryone = false;
     chips.forEach(function (c) {
-      var active = c.dataset.who === curWho;
+      var w = c.dataset.who;
+      var active = w ? curWhos.indexOf(w) >= 0 : curWhos.length === 0;
       c.classList.toggle('active', active);
       c.setAttribute('aria-pressed', active ? 'true' : 'false');
-      if (active && c.parentNode.scrollWidth > c.parentNode.clientWidth)
-        c.parentNode.scrollLeft = c.offsetLeft - (c.parentNode.clientWidth - c.offsetWidth) / 2;
     });
 
-    renderSpotlight(curWho);
+    renderSpotlight(curWhos);
 
     var totalDays = 0, visibleDays = 0, first = null, places = {}, pickedCount = 0;
     document.querySelectorAll('.fm-card').forEach(function (el) {
-      el.hidden = !fitsDated(el.dataset.who, curWho);
+      el.hidden = !fitsDated(el.dataset.who, curWhos);
       if (!el.hidden) places[el.querySelector('h4').textContent] = 1;
     });
     document.querySelectorAll('.fm-day').forEach(function (d) {
@@ -779,7 +816,7 @@ _JS_TEMPLATE = r"""<script>
     });
 
     document.querySelectorAll('a.fm-g-on').forEach(function (g) {
-      g.classList.toggle('fm-g-off', !fitsDated(g.dataset.who, curWho));
+      g.classList.toggle('fm-g-off', !fitsDated(g.dataset.who, curWhos));
     });
     document.querySelectorAll('.fm-g[data-date]').forEach(function (g) {
       var sel = g.dataset.date === curDate;
@@ -795,7 +832,7 @@ _JS_TEMPLATE = r"""<script>
         bannerTitle.textContent = '📅 ' + formatIso(curDate);
         bannerSub.textContent = pickedCount
           ? '· ' + pickedCount + ' free / pay-what-you-wish museum' + (pickedCount === 1 ? '' : 's')
-          : '· No special free hours (see always-free museums below)';
+          : '· No special free hours (see always-free museums above/below)';
       }
     }
 
@@ -804,14 +841,24 @@ _JS_TEMPLATE = r"""<script>
     set('.fm-n-places', Object.keys(places).length);
     set('.fm-next', first ? first[0].dataset.label + ' · ' + first[1].querySelector('h4').textContent : '—');
     document.querySelectorAll('.fm-month').forEach(function (m) { m.hidden = !m.querySelector('.fm-day:not([hidden])'); });
-    document.querySelectorAll('.fm-any').forEach(function (s) { s.hidden = !fitsAny(s.dataset.who, curWho); });
+    document.querySelectorAll('.fm-any').forEach(function (s) { s.hidden = !fitsAny(s.dataset.who, curWhos); });
     var emptyEl = document.querySelector('.fm-empty');
     if (emptyEl) emptyEl.hidden = visibleDays > 0 || (spotlight && !spotlight.hidden && !curDate);
   }
 
   chips.forEach(function (c) {
     c.addEventListener('click', function () {
-      apply(c.dataset.who, curDate);
+      var w = c.dataset.who;
+      var next;
+      if (!w) {
+        next = [];
+      } else {
+        var idx = curWhos.indexOf(w);
+        next = curWhos.slice();
+        if (idx >= 0) next.splice(idx, 1);
+        else next.push(w);
+      }
+      apply(next, curDate);
       syncHash();
       scrollToCalendar();
     });
@@ -821,7 +868,7 @@ _JS_TEMPLATE = r"""<script>
     cell.addEventListener('click', function (ev) {
       ev.preventDefault();
       var d = cell.dataset.date;
-      apply(curWho, curDate === d ? '' : d);
+      apply(curWhos, curDate === d ? '' : d);
       syncHash();
       if (curDate) scrollToCalendar();
     });
@@ -829,22 +876,22 @@ _JS_TEMPLATE = r"""<script>
 
   if (dateInput) {
     dateInput.addEventListener('change', function () {
-      apply(curWho, dateInput.value);
+      apply(curWhos, dateInput.value);
       syncHash();
       if (curDate) scrollToCalendar();
     });
   }
   [clearSide, clearBanner].forEach(function (btn) {
-    if (btn) btn.addEventListener('click', function () { apply(curWho, ''); syncHash(); });
+    if (btn) btn.addEventListener('click', function () { apply(curWhos, ''); syncHash(); });
   });
 
   function fromHash() {
     var h = location.hash || '';
     var dLink = h.match(/^#d-(\d{4}-\d{2}-\d{2})$/);
-    if (dLink) { apply(curWho, dLink[1]); return; }
-    var wm = h.match(/who=([a-z]+)/);
+    if (dLink) { apply(curWhos, dLink[1]); return; }
+    var wm = h.match(/who=([a-z,]+)/);
     var dm = h.match(/date=(\d{4}-\d{2}-\d{2})/);
-    apply(wm ? wm[1] : '', dm ? dm[1] : '');
+    apply(wm ? wm[1].split(',') : [], dm ? dm[1] : '');
   }
   window.addEventListener('hashchange', fromHash);
   if (/who=|date=|^#d-/.test(location.hash)) fromHash();
