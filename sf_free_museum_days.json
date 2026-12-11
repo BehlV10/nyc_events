@@ -1,5 +1,5 @@
 {
- "_about": "Hand-maintained free and pay-what-you-wish museum hours for /sanfrancisco/free-museum-days/. Each entry was read on the museum's own page on the date in 'checked'. When a rule changes, edit it here and update 'checked'. scripts/check_free_museum_days.py --city sf lists entries older than 90 days. Not listed: SFMOMA, Cal Academy and the Exploratorium have no regular free days (their any-day deals are under free_for).",
+ "_about": "Hand-maintained free and pay-what-you-wish museum hours for /sanfrancisco/free-museum-days/. Each entry was read on the museum's own page on the date in 'checked'. When a rule changes, edit it here and update 'checked'. scripts/check_free_museum_days.py --city sf lists entries older than 90 days. Not listed: SFMOMA, Cal Academy and the Exploratorium have no regular free days (their any-day deals are under free_for). One-off days (Exploratorium Mother's Day, Academy Day, SFMOMA Community Days) go in only once the museum posts the date. Musée Mécanique left out: its site did not load to verify (2026-12-11).",
  "museums": [
   {
    "id": "famsf", "name": "de Young & Legion of Honor", "area": "Golden Gate Park · Lincoln Park", "url": "https://www.famsf.org/visit/free-reduced-admission",
@@ -59,12 +59,44 @@
    ]
   },
   {
+   "id": "mcd", "name": "Museum of Craft and Design", "area": "Dogpatch", "url": "https://sfmcd.org/visit/",
+   "checked": "2026-12-11",
+   "programs": [
+    {"name": "Free First Thursday", "kind": "free", "who": ["everyone"], "when": {"type": "monthly", "nth": 1, "day": "thu", "except_months": [9]},
+     "time": "Museum hours", "book": "No tickets needed; you can RSVP on the museum's site.",
+     "detail": "No free day in September, when the museum closes to install a new show."}
+   ],
+   "free_for": {"kids": "12 and under", "ebt": "Medi-Cal and CalFresh members (up to 4 passes) and EBT cardholders",
+                "military": "active-duty military, veterans, first responders and their families"}
+  },
+  {
+   "id": "glbt", "name": "GLBT Historical Society Museum", "area": "Castro", "url": "https://www.glbthistory.org/museum-about-visitor-info",
+   "checked": "2026-12-11",
+   "programs": [
+    {"name": "Free First Wednesday", "kind": "free", "who": ["everyone"], "when": {"type": "monthly", "nth": 1, "day": "wed"},
+     "time": "11 AM–5 PM", "book": "No online tickets on free days: first come, first served.",
+     "detail": "Closed 1–1:30 PM."}
+   ],
+   "free_for": {"kids": "12 and under"}
+  },
+  {
+   "id": "sf-zoo", "name": "San Francisco Zoo", "area": "Ocean Beach", "url": "https://www.sfzoo.org/visit-the-zoo/tickets-hours/",
+   "checked": "2026-12-11",
+   "programs": [
+    {"name": "SF resident free day", "kind": "free", "who": ["sf"], "when": {"type": "monthly", "nth": 1, "day": "wed"},
+     "time": "Zoo hours", "detail": "San Francisco residents, with proof of residency."}
+   ],
+   "free_for": {"kids": "under 2", "ebt": "$3 for SF residents with EBT/SNAP or Medi-Cal (up to four tickets); $5 for other EBT cardholders",
+                "library": "Discover & Go passes"}
+  },
+  {
    "id": "conservatory", "name": "Conservatory of Flowers", "area": "Golden Gate Park", "url": "https://gggp.org/visit/admissions-hours/",
    "checked": "2026-12-11", "closed": ["2026-12-25"], "closed_ranges": [["2027-01-20", "2027-02-04"]],
    "programs": [
     {"name": "Free first Tuesday", "kind": "free", "who": ["everyone"], "when": {"type": "monthly", "nth": 1, "day": "tue"},
      "time": "10 AM–4:30 PM", "detail": "Last entry 4 PM. Closed Wednesdays."}
-   ]
+   ],
+   "free_for": {"sf": "San Francisco residents, every day (bring ID)", "military": "veterans", "ebt": "SNAP recipients (show your EBT card)"}
   },
   {
    "id": "tea-garden", "name": "Japanese Tea Garden", "area": "Golden Gate Park", "url": "https://gggp.org/visit/admissions-hours/",
@@ -72,7 +104,8 @@
    "programs": [
     {"name": "Free hour", "kind": "free", "who": ["everyone"], "when": {"type": "anytime"},
      "detail": "Monday, Wednesday and Friday, 9–10 AM."}
-   ]
+   ],
+   "free_for": {"sf": "San Francisco residents, every day (bring ID)", "military": "veterans", "ebt": "SNAP recipients (show your EBT card)"}
   },
   {
    "id": "sf-botanical", "name": "San Francisco Botanical Garden", "area": "Golden Gate Park", "url": "https://gggp.org/visit/admissions-hours/",
@@ -84,13 +117,38 @@
      "time": "7:30 AM–5 PM", "detail": "Free on Thanksgiving, Christmas and New Year's Day."},
     {"name": "Free early mornings", "kind": "free", "who": ["everyone"], "when": {"type": "anytime"},
      "detail": "Every day, 7:30–9 AM."}
-   ]
+   ],
+   "free_for": {"sf": "San Francisco residents, every day (bring ID)", "military": "veterans", "ebt": "SNAP recipients (show your EBT card)"}
   },
   {
    "id": "cantor", "name": "Cantor Arts Center", "area": "Stanford", "url": "https://museum.stanford.edu/visit",
    "checked": "2026-12-11",
    "programs": [
     {"name": "Always free", "kind": "free", "who": ["everyone"], "when": {"type": "anytime"}, "detail": "Stanford's art museum."}
+   ]
+  },
+  {
+   "id": "cable-car", "name": "Cable Car Museum", "area": "Nob Hill", "url": "https://www.cablecarmuseum.org/",
+   "checked": "2026-12-11",
+   "programs": [
+    {"name": "Always free", "kind": "free", "who": ["everyone"], "when": {"type": "anytime"},
+     "detail": "Inside the working cable car powerhouse. Closed Mondays."}
+   ]
+  },
+  {
+   "id": "maritime", "name": "San Francisco Maritime Museum", "area": "Aquatic Park", "url": "https://www.nps.gov/safr/planyourvisit/maritime-museum.htm",
+   "checked": "2026-12-11",
+   "programs": [
+    {"name": "Always free", "kind": "free", "who": ["everyone"], "when": {"type": "anytime"},
+     "detail": "No admission fee. Wednesday–Sunday, 10 AM–4 PM."}
+   ]
+  },
+  {
+   "id": "sf-railway", "name": "San Francisco Railway Museum", "area": "Embarcadero", "url": "https://www.streetcar.org/museum/",
+   "checked": "2026-12-11",
+   "programs": [
+    {"name": "Always free", "kind": "free", "who": ["everyone"], "when": {"type": "anytime"},
+     "detail": "Donations welcome. Tuesday–Sunday, noon–5 PM."}
    ]
   },
   {
@@ -115,7 +173,7 @@
    "detail": "Free passes to 35+ Bay Area museums, including SFMOMA, the Exploratorium and Cal Academy, with a card from a participating Bay Area library. Reserve a pass online through your library."},
   {"id": "museums-on-us", "name": "Bank of America Museums on Us", "who": ["bofa"], "url": "https://about.bankofamerica.com/en/making-an-impact/museums-on-us-find-locations-map", "checked": "2026-12-11",
    "when": {"type": "first_full_weekend"},
-   "detail": "Free general admission for Bank of America and Merrill cardholders on the first full weekend of every month. Bring the card and photo ID. OMCA takes part; check the map for the rest."},
+   "detail": "Free general admission for Bank of America and Merrill cardholders on the first full weekend of every month. Bring the card and photo ID. The de Young, Legion of Honor and OMCA take part; check the map for the rest."},
   {"id": "museums-for-all", "name": "Museums for All", "who": ["ebt"], "url": "https://museums4all.org/participating-museums/", "checked": "2026-12-11",
    "detail": "Show your EBT card and photo ID for free or reduced admission at participating museums. The museums below say what they offer on their own pages."},
   {"id": "blue-star", "name": "Blue Star Museums", "who": ["military"], "url": "https://www.arts.gov/initiatives/blue-star-museums", "checked": "2026-12-11",

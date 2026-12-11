@@ -165,6 +165,25 @@ class SanFrancisco(unittest.TestCase):
         self.assertIn(date(2027, 1, 12), garden)                        # second Tuesday
         self.assertIn(date(2027, 1, 3), [e["date"] for e in entries if e["museum"] == "Asian Art Museum"])
 
+    def test_added_places(self):
+        entries = F.occurrences(self.data, *F.window(self.today))
+        on = lambda museum: {e["date"]: e["who"] for e in entries if e["museum"] == museum}  # noqa: E731
+        self.assertEqual(on("Museum of Craft and Design"), {date(2027, 1, 7): ["everyone"]})
+        self.assertEqual(on("GLBT Historical Society Museum"), {date(2027, 1, 6): ["everyone"]})
+        self.assertEqual(on("San Francisco Zoo"), {date(2027, 1, 6): ["sf"]})   # Dec 2 is already past
+        sf = [n for n, _, _ in F.any_day(self.data, self.today)["sf"]]
+        self.assertEqual(sf, ["Conservatory of Flowers", "Japanese Tea Garden", "San Francisco Botanical Garden"])
+        everyone = [n for n, _, _ in F.any_day(self.data, self.today)["everyone"]]
+        self.assertIn("Cable Car Museum", everyone)
+
+    def test_month_grid(self):
+        entries = F.occurrences(self.data, *F.window(self.today))
+        grid = F.grid_html(entries, self.today)
+        self.assertIn('href="#d-2026-12-12" data-who="everyone"', grid.replace(' bay"', '"').replace('"bay ', '"'))
+        self.assertIn('fm-g-today', grid)
+        self.assertNotIn('href="#d-2026-12-01"', grid)                     # past days are not links
+        self.assertEqual(grid.count('class="fm-gmonth"'), 2)
+
     def test_closed_range(self):
         data = _museum([{"name": "First Tue", "kind": "free", "who": ["everyone"], "when": {"type": "monthly", "nth": 1, "day": "tue"}}],
                        closed_ranges=[["2027-01-20", "2027-02-04"]])
