@@ -329,8 +329,8 @@ CSS = """
   .fm-area { color: var(--muted); font-weight: 400; font-size: 13.5px; }
   .fm-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-top: 4px; font-size: 14px; }
   .fm-kind, .fm-who { font-size: 12px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border); white-space: nowrap; }
-  .fm-free { background: var(--green); color: #fff; border-color: transparent; font-weight: 700; }
-  .fm-pwyw { background: var(--amber-bg); color: var(--amber-fg); border-color: transparent; font-weight: 700; }
+  .fm-free { background: var(--green, #2e7d32); color: #fff; border-color: transparent; font-weight: 700; }
+  .fm-pwyw { background: var(--amber-bg, #fdecc8); color: var(--amber-fg, #7a4b00); border-color: transparent; font-weight: 700; }
   .fm-line { display: block; color: var(--muted); font-size: 14px; margin: 3px 0 0; }
   .fm-book::before { content: "Tickets: "; font-weight: 600; }
   .fm-anyday { margin-top: 40px; }
