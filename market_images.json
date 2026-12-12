@@ -19,16 +19,32 @@
     "checked": "2026-12-06",
     "image": "https://caveat.nyc/og-image/comedians-interview-experts-talking-with-dolphins-with-brian-furey-and-diana-reiss-2026-12-13.jpg"
   },
+  "https://caveat.nyc/events/econ-lol-2026-12-11": {
+    "checked": "2026-12-12",
+    "image": "https://caveat.nyc/og-image/econ-lol-2026-12-11.jpg"
+  },
   "https://caveat.nyc/events/in-bed-by-100-2026-12-31": {
     "checked": "2026-12-04",
     "image": "https://caveat.nyc/og-image/in-bed-by-100-2026-12-31.jpg"
+  },
+  "https://caveat.nyc/events/jo-march-madness-2026-12-14": {
+    "checked": "2026-12-12",
+    "image": "https://caveat.nyc/og-image/jo-march-madness-2026-12-14.jpg"
   },
   "https://caveat.nyc/events/pretty-much-it-live-2026-12-23": {
     "checked": "2026-12-05",
     "image": "https://caveat.nyc/og-image/pretty-much-it-live-2026-12-23.jpg"
   },
+  "https://caveat.nyc/events/science-tonight-nuclear-santa-2026-12-17": {
+    "checked": "2026-12-12",
+    "image": "https://caveat.nyc/og-image/science-tonight-nuclear-santa-2026-12-17.jpg"
+  },
   "https://comedyvillage.com/event/new-years-eve-special-thurs-december-31st-8-pm/": {
     "checked": "2026-12-04",
+    "image": ""
+  },
+  "https://dickensfair.com/": {
+    "checked": "2026-12-12",
     "image": ""
   },
   "https://events.qns.com/event/winter-lantern-festival-at-queens-county-farm/": {
@@ -115,6 +131,14 @@
     "checked": "2026-12-09",
     "image": ""
   },
+  "https://nycwjf.com/uuJNP": {
+    "checked": "2026-12-12",
+    "image": "http://static1.squarespace.com/static/5423478ee4b0dab08d8d4e27/t/6adf6bfb93519c2112bbe3bd/1793027067069/WJF2027_GALA_1080x1350-5.png?format=1500w"
+  },
+  "https://partiful.com/e/9aTq4uPktAw1eqXkE5BD": {
+    "checked": "2026-12-12",
+    "image": "https://partiful.imgix.net/external/user/UDMf0iDsSKgoyUYRSQUtXJxosaH2/n9qUbnLEwmP0Pl5nHexcL?w=1000&h=1071&fit=clip"
+  },
   "https://partiful.com/e/pTCfeuLGVk6fm3liGYiG": {
     "checked": "2026-12-04",
     "image": "https://partiful.imgix.net/external/user/Rlk9LuK4mcZ8FHytPP1W4GRpJCt1/3SqflRRDgW_wFbmWIg_rY?w=1000&h=1250&fit=clip"
@@ -123,9 +147,17 @@
     "checked": "2026-12-05",
     "image": "http://qedastoria.com/cdn/shop/files/Screenshot2026-11-04at7.15.06PM_grande.png?v=1793837964"
   },
+  "https://qedastoria.com/products/not-right-in-the-head": {
+    "checked": "2026-12-12",
+    "image": ""
+  },
   "https://qedastoria.com/products/nyc-magic-ensemble-1?event=2026-12-10T19:30:00": {
     "checked": "2026-12-06",
     "image": "http://qedastoria.com/cdn/shop/files/080BA155-0597-45AD-887D-61C2FB0FB476_grande.jpg?v=1774312274"
+  },
+  "https://qedastoria.com/products/pizzazz-with-gary-gulman-dec-17": {
+    "checked": "2026-12-12",
+    "image": ""
   },
   "https://ra.co/events/2527683": {
     "checked": "2026-12-05",
@@ -133,6 +165,10 @@
   },
   "https://ra.co/events/2604760": {
     "checked": "2026-12-10",
+    "image": ""
+  },
+  "https://ra.co/events/2606300": {
+    "checked": "2026-12-12",
     "image": ""
   },
   "https://roxie.com/film/14th-festival-of-the-moving-image/": {
@@ -147,6 +183,10 @@
     "checked": "2026-12-04",
     "image": "https://assets.symphonyspace.org/images/events/_1200x630_crop_center-center_82_none/GS-Carol-SS-Ticketing_2026-04-21-150247_gjxt.png?mtime=1776783767"
   },
+  "https://theafh.org/events/bronx-escape-room-p6cgx-9rtra-8k4ld-psxkx-tlcyr-jjwrw-9mk7n-l7era-4j9k5": {
+    "checked": "2026-12-12",
+    "image": "http://static1.squarespace.com/static/66ec8f7d82756a1642371080/68cdb8533c07432c4869d9fe/6b102b8b614aef704190314b/1796221887873/IMG_1307.png?format=1500w"
+  },
   "https://theuctheatre.org/shows/ben-harper-and-the-innocent-criminals-17-dec": {
     "checked": "2026-12-10",
     "image": "https://cdn.prod.website-files.com/68b755d7b21daac24102396b/6aeba9b8df79ca7fb6c04a0e_1_-_Preferred.jpeg"
@@ -158,6 +198,10 @@
   "https://tickets.venuepilot.com/e/crush3d-2026-12-04-trans-pecos-ridgewood-queens-b860e7": {
     "checked": "2026-12-04",
     "image": "https://s3.amazonaws.com/files.venuepilot.com/attachments/cover_small_2a2ad113188b2e552ae1ad5fc2e5a490d65c3ab96106678eb05e0340cccfdd6f.jpg"
+  },
+  "https://tickets.venuepilot.com/e/gdp-record-release-curly-castro-teller-bank-nahreally-2026-12-16-trans-pecos-ridgewood-queens-7dc489": {
+    "checked": "2026-12-12",
+    "image": "https://s3.amazonaws.com/files.venuepilot.com/attachments/cover_small_43e7ec70007bfa4a4499b76812ce3e11442c7514e6dcd9d3db2255c4c569bda0.jpg"
   },
   "https://tixr.com/af/dostuff/212812": {
     "checked": "2026-12-10",
@@ -187,9 +231,17 @@
     "checked": "2026-12-10",
     "image": ""
   },
+  "https://waitingroom.sfsymphony.org/?c=sfsymphony&e=sitesafetynet&ver=aspnet-4.4.1&cver=42&man=Site%20Safetynet&enqueuetoken=eyJ0eXAiOiJRVDEiLCJlbmMiOiJBRVMyNTYiLCJpc3MiOjE3OTcwNDY5MzIxMjQsImV4cCI6MTc5NzA0NzE3MjEyNCwidGkiOiI5MmM1Yjc0OC0zMTQ5LTQ2MmItYmRhZi1jYWJmMDBiM2E0OGEiLCJjIjoic2ZzeW1waG9ueSIsImUiOiJzaXRlc2FmZXR5bmV0IiwiaXAiOiIyMTYuNjUuMTA1LjI0MiJ9.Pc706xkmbESzmJvbW_RqxVR5Z0fC1WFyN6Ch2QzMII0.pmeN5qDpvaTQWSLZiZz7zde-JHyHeDf7CzOEgtUgdqw&t=https%3A%2F%2Fwww.sfsymphony.org%2FBuy-Tickets%2F2026-27%2FGrinch": {
+    "checked": "2026-12-12",
+    "image": ""
+  },
   "https://www.3dollarbillbk.com/rsvp/2026/12/6/2nd-annual-pushcart-judaica-hannukah-market": {
     "checked": "2026-12-05",
     "image": "http://static1.squarespace.com/static/5b3c3b6c0dbda3f950daffd3/5b59fe1d6d2a73f4e99c8515/6af744964934cd38438245bf/1794590018859/2_20261112_213644_0001%2B-%2BOllie%2BSchwartz.png?format=1500w"
+  },
+  "https://www.agriculturalinstitute.org/marin-sunday": {
+    "checked": "2026-12-12",
+    "image": ""
   },
   "https://www.agriculturalinstitute.org/marin-thursday": {
     "checked": "2026-12-10",
@@ -206,6 +258,10 @@
   "https://www.axs.com/events/1726749/joe-mcginty-the-losers-lounge-present-the-bowie-birthday-party-tickets": {
     "checked": "2026-12-04",
     "image": ""
+  },
+  "https://www.boletosexpress.com/event.php?event_id=91304": {
+    "checked": "2026-12-12",
+    "image": "https://www.boletosexpress.com/events/913/91304.jpg"
   },
   "https://www.boletosexpress.com/home-alone-2-lost-in-new-york-1992/89779/": {
     "checked": "2026-12-05",
