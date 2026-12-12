@@ -415,11 +415,14 @@ class TestFetchResilience(unittest.TestCase):
         import threading
         import time as _time
 
+        stopped_by_deadline = []
+
         def cooperative_pass(r):
             # Like the real passes: keep fetching until the deadline, then return on its own.
-            stop = _time.monotonic() + 3.0
+            stop = _time.monotonic() + 6.0
             while not scrapers._past_run_deadline() and _time.monotonic() < stop:
                 _time.sleep(0.02)
+            stopped_by_deadline.append(scrapers._past_run_deadline())
             r[0]["events"][0]["timed"] = True
 
         threads_before = threading.active_count()
@@ -442,7 +445,8 @@ class TestFetchResilience(unittest.TestCase):
                 t0 = _time.monotonic()
                 payload = scrapers.get_all_events(force=True, soft_deadline_secs=0.2, failures_path=fp)
                 elapsed = _time.monotonic() - t0
-            self.assertLess(elapsed, 1.5)
+            self.assertEqual(stopped_by_deadline, [True])
+            self.assertLess(elapsed, 4.0)
             # The track finished (its edit is in the payload) and left no thread behind.
             self.assertTrue(payload["venues"][0]["events"][0].get("timed"))
             self.assertEqual(threading.active_count(), threads_before)

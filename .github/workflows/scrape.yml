@@ -23,7 +23,8 @@ concurrency:
 jobs:
   scrape:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    # NYC (~38m) + SF (~15m) + HTML exports (~8m) + Cloudflare deploy (~1m) can exceed 60m.
+    timeout-minutes: 90
     outputs:
       has_failures: ${{ steps.run_failures.outputs.has_failures }}
     steps:
@@ -106,7 +107,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           if [ -f .cache/source_alerts.md ]; then
-            gh issue create --title "Sources returning far fewer events ($(date -u +%Y-%m-%d))" --body-file .cache/source_alerts.md
+            NEW_URL=$(gh issue create --title "Sources returning far fewer events ($(date -u +%Y-%m-%d))" --body-file .cache/source_alerts.md)
+            NEW_NUM=$(basename "$NEW_URL")
+            for OLD_NUM in $(gh issue list --state open --limit 50 --search "Sources returning far fewer events in:title" --json number -q '.[].number'); do
+              if [ "$OLD_NUM" != "$NEW_NUM" ]; then
+                gh issue close "$OLD_NUM" --comment "Superseded by #$NEW_NUM."
+              fi
+            done
           fi
       - name: Scrape SF Bay Area events
         if: steps.restore.outputs.scrape_sf == 'true'
