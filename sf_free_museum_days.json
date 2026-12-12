@@ -34,12 +34,12 @@
   },
   {
    "id": "bampfa", "name": "BAMPFA", "area": "Berkeley", "url": "https://bampfa.org/visit/hours",
-   "checked": "2026-12-11", "closed": ["2026-12-25"],
+   "checked": "2026-12-12", "closed": ["2026-12-25"],
    "programs": [
     {"name": "Free first Thursday", "kind": "free", "who": ["everyone"], "when": {"type": "monthly", "nth": 1, "day": "thu"},
      "time": "All day", "detail": "Galleries only."}
    ],
-   "free_for": {"students": "UC Berkeley faculty and staff"}
+   "free_for": {"kids": "13 and under", "students": "UC Berkeley students, faculty and staff", "ebt": "SNAP participants via Museums for All"}
   },
   {
    "id": "ybca", "name": "Yerba Buena Center for the Arts", "area": "SoMa", "url": "https://ybca.org/visit/",
@@ -52,11 +52,12 @@
   },
   {
    "id": "moad", "name": "Museum of the African Diaspora", "area": "SoMa", "url": "https://www.moadsf.org/visit",
-   "checked": "2026-12-11", "closed": ["2026-12-25"],
+   "checked": "2026-12-12", "closed": ["2026-12-25"],
    "programs": [
     {"name": "THRIVE Community Day", "kind": "free", "who": ["everyone"], "when": {"type": "monthly", "nth": 2, "day": "sat"},
      "time": "Museum hours", "detail": "Free admission to all exhibitions on the second Saturday."}
-   ]
+   ],
+   "free_for": {"kids": "under 12", "military": "active-duty military"}
   },
   {
    "id": "mcd", "name": "Museum of Craft and Design", "area": "Dogpatch", "url": "https://sfmcd.org/visit/",
@@ -109,11 +110,11 @@
   },
   {
    "id": "sf-botanical", "name": "San Francisco Botanical Garden", "area": "Golden Gate Park", "url": "https://gggp.org/visit/admissions-hours/",
-   "checked": "2026-12-11", "open_on": ["2026-12-25"],
+   "checked": "2026-12-12", "open_on": ["2026-12-25", "2027-12-25"],
    "programs": [
     {"name": "Free second Tuesday", "kind": "free", "who": ["everyone"], "when": {"type": "monthly", "nth": 2, "day": "tue"},
      "time": "7:30 AM–5 PM"},
-    {"name": "Free holiday", "kind": "free", "who": ["everyone"], "when": {"type": "dates", "dates": ["2026-11-26", "2026-12-25", "2027-01-01"]},
+    {"name": "Free holiday", "kind": "free", "who": ["everyone"], "when": {"type": "dates", "dates": ["2026-11-26", "2026-12-25", "2027-01-01", "2027-11-25", "2027-12-25", "2028-01-01"]},
      "time": "7:30 AM–5 PM", "detail": "Free on Thanksgiving, Christmas and New Year's Day."},
     {"name": "Free early mornings", "kind": "free", "who": ["everyone"], "when": {"type": "anytime"},
      "detail": "Every day, 7:30–9 AM."}
@@ -166,17 +167,97 @@
    "id": "exploratorium", "name": "Exploratorium", "area": "Embarcadero", "url": "https://www.exploratorium.edu/visit/reduced-rates",
    "checked": "2026-12-11", "programs": [],
    "free_for": {"students": "California public school PreK–12 teachers (one voucher)", "library": "Discover & Go passes", "ebt": "$5 admission, up to 4 tickets"}
+  },
+  {
+   "id": "sjma", "name": "San José Museum of Art", "area": "San José", "url": "https://sjmusart.org/specials",
+   "checked": "2026-12-12", "closed": ["2026-12-25", "2027-01-01"],
+   "programs": [
+    {"name": "First Fridays", "kind": "free", "who": ["everyone"], "when": {"type": "monthly", "nth": 1, "day": "fri"},
+     "time": "6–9 PM", "url": "https://sjmusart.org/programs-at-sjma/first-fridays",
+     "detail": "Free admission after 6 PM with open galleries and music."}
+   ],
+   "free_for": {"kids": "17 and under", "students": "college students and teachers", "library": "Discover & Go passes (up to four people)"}
+  },
+  {
+   "id": "randall", "name": "Randall Museum", "area": "Corona Heights", "url": "https://randallmuseum.org/",
+   "checked": "2026-12-12",
+   "programs": [
+    {"name": "Always free", "kind": "free", "who": ["everyone"], "when": {"type": "anytime"},
+     "detail": "Natural history, science museum and arts center. Tuesday–Saturday, 10 AM–5 PM."}
+   ]
+  },
+  {
+   "id": "presidio-officers-club", "name": "Presidio Officers' Club", "area": "Presidio", "url": "https://presidio.gov/explore/attractions/presidio-officers-club",
+   "checked": "2026-12-12",
+   "programs": [
+    {"name": "Always free", "kind": "free", "who": ["everyone"], "when": {"type": "anytime"},
+     "detail": "Heritage Gallery exhibitions on Presidio history. Friday–Sunday, 11 AM–4 PM; no ticket required."}
+   ]
+  },
+  {
+   "id": "wattis", "name": "CCA Wattis Institute for Contemporary Arts", "area": "Potrero Hill", "url": "https://wattis.org/visit-the-wattis",
+   "checked": "2026-12-12",
+   "programs": [
+    {"name": "Always free", "kind": "free", "who": ["everyone"], "when": {"type": "anytime"},
+     "detail": "Contemporary art gallery at CCA. Wednesday–Saturday, 12–6 PM; bring ID to sign in at the campus gate."}
+   ]
+  },
+  {
+   "id": "anderson", "name": "Anderson Collection at Stanford University", "area": "Stanford", "url": "https://anderson.stanford.edu/visit/",
+   "checked": "2026-12-12",
+   "programs": [
+    {"name": "Always free", "kind": "free", "who": ["everyone"], "when": {"type": "anytime"},
+     "detail": "Modern and contemporary American art next to Cantor Arts Center. Thursday–Monday, 11 AM–5 PM."}
+   ]
+  },
+  {
+   "id": "ica-sj", "name": "ICA San José", "area": "San José", "url": "https://www.icasanjose.org/visit/",
+   "checked": "2026-12-12",
+   "programs": [
+    {"name": "Always free", "kind": "free", "who": ["everyone"], "when": {"type": "anytime"},
+     "detail": "Contemporary art galleries in downtown San José. Thursday–Sunday, 12–5 PM."}
+   ]
+  },
+  {
+   "id": "bolinas", "name": "Bolinas Museum", "area": "Marin", "url": "https://bolinasmuseum.org/visit/",
+   "checked": "2026-12-12",
+   "programs": [
+    {"name": "Always free", "kind": "free", "who": ["everyone"], "when": {"type": "anytime"},
+     "detail": "Coastal Marin art and history galleries. Friday 1–5 PM, Saturday–Sunday 12–5 PM."}
+   ]
+  },
+  {
+   "id": "lawrence", "name": "The Lawrence Hall of Science", "area": "Berkeley", "url": "https://lawrencehallofscience.org/visitors/plan-your-visit/",
+   "checked": "2026-12-12", "programs": [],
+   "free_for": {"kids": "2 and under", "students": "UC Berkeley students and staff",
+                "ebt": "Museums for All (EBT/SNAP) and WIC cardholders", "military": "active-duty military"}
+  },
+  {
+   "id": "ucbg", "name": "UC Botanical Garden at Berkeley", "area": "Berkeley", "url": "https://botanicalgarden.berkeley.edu/visit/plan-your-visit/",
+   "checked": "2026-12-12", "programs": [],
+   "free_for": {"kids": "4 and under", "students": "UC Berkeley students, faculty and staff",
+                "ebt": "$3 for up to four people with an EBT card via Museums for All", "library": "Discover & Go passes"}
+  },
+  {
+   "id": "badm", "name": "Bay Area Discovery Museum", "area": "Sausalito", "url": "https://bayareadiscoverymuseum.org/plan-your-visit/",
+   "checked": "2026-12-12", "programs": [],
+   "free_for": {"kids": "under 1", "ebt": "$5 per ticket for EBT/SNAP/WIC cardholders (up to four tickets)"}
   }
  ],
  "programs": [
-  {"id": "discover-go", "name": "Discover & Go", "who": ["library"], "url": "https://sfpl.discoverandgo.net/", "checked": "2026-12-11",
-   "detail": "Free passes to 35+ Bay Area museums, including SFMOMA, the Exploratorium and Cal Academy, with a card from a participating Bay Area library. Reserve a pass online through your library.",
+  {"id": "discover-go", "name": "Discover & Go", "who": ["library"], "url": "https://sfpl.discoverandgo.net/", "checked": "2026-12-12",
+   "detail": "Free passes to 35+ Bay Area museums, including SFMOMA, the Exploratorium, Cal Academy and the San José Museum of Art, with a card from a participating Bay Area library. Cards are free for all California residents. Reserve a pass online through your library.",
    "links": [
-    {"label": "Reserve a pass on Discover & Go →", "url": "https://sfpl.discoverandgo.net/", "primary": true}
+    {"label": "Reserve via SFPL Discover & Go →", "url": "https://sfpl.discoverandgo.net/", "primary": true},
+    {"label": "All participating libraries", "url": "https://discoverandgo.org/members/membernames.php"},
+    {"label": "Get an SFPL card", "url": "https://sfpl.org/free"},
+    {"label": "Oakland Public Library card", "url": "https://oaklandlibrary.org/get-a-library-card/"},
+    {"label": "Berkeley Public Library card", "url": "https://www.berkeleypubliclibrary.org/library/your-card"},
+    {"label": "San José Public Library card", "url": "https://www.sjpl.org/membership/"}
    ]},
-  {"id": "museums-on-us", "name": "Bank of America Museums on Us", "who": ["bofa"], "url": "https://about.bankofamerica.com/en/making-an-impact/museums-on-us-find-locations-map", "checked": "2026-12-11",
+  {"id": "museums-on-us", "name": "Bank of America Museums on Us", "who": ["bofa"], "url": "https://about.bankofamerica.com/en/making-an-impact/museums-on-us-find-locations-map", "checked": "2026-12-12",
    "when": {"type": "first_full_weekend"},
-   "detail": "Free general admission for Bank of America and Merrill cardholders on the first full weekend of every month. Bring the card and photo ID. The de Young, Legion of Honor and OMCA take part; check the map for the rest."},
+   "detail": "Free general admission for Bank of America and Merrill cardholders on the first full weekend of every month. Bring the card and photo ID. The de Young, Legion of Honor, OMCA and San José Museum of Art take part; check the map for the rest."},
   {"id": "museums-for-all", "name": "Museums for All", "who": ["ebt"], "url": "https://museums4all.org/participating-museums/", "checked": "2026-12-11",
    "detail": "Show your EBT card and photo ID for free or reduced admission at participating museums. The museums below say what they offer on their own pages."},
   {"id": "blue-star", "name": "Blue Star Museums", "who": ["military"], "url": "https://www.arts.gov/initiatives/blue-star-museums", "checked": "2026-12-11",

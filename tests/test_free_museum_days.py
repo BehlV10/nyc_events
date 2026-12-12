@@ -143,6 +143,7 @@ class RealData(unittest.TestCase):
         self.assertIn('class="fm-day-banner"', html)
         self.assertIn("Culture Pass", html)
         self.assertIn('aria-current="page">Free Museum Days</a>', html)
+        self.assertIn("Always free &amp; PWYW (Everyone)", html)
         for key, label, _ in F.AUDIENCES:
             self.assertIn(f'data-who="{key}">{label.replace("&", "&amp;")}</button>', html)
 
@@ -175,9 +176,17 @@ class SanFrancisco(unittest.TestCase):
         audiences = {k for k, _, _ in F.SF_AUDIENCES}
         for m in self.data["museums"]:
             date.fromisoformat(m["checked"])
+            self.assertTrue(m["url"].startswith("https://"), m["id"])
             self.assertTrue(set(m.get("free_for", {})) <= audiences, m["id"])
             for p in m["programs"]:
                 self.assertTrue(set(p["who"]) <= audiences, m["id"])
+        for prog in self.data["programs"]:
+            date.fromisoformat(prog["checked"])
+            self.assertTrue(prog["url"].startswith("https://"), prog["id"])
+            self.assertTrue(set(prog["who"]) <= audiences, prog["id"])
+            for lk in prog.get("links", []):
+                self.assertTrue(lk["url"].startswith("https://"), prog["id"])
+                self.assertTrue(lk["label"].strip(), prog["id"])
 
     def test_calendar(self):
         entries = F.occurrences(self.data, *F.window(self.today))
@@ -199,7 +208,21 @@ class SanFrancisco(unittest.TestCase):
         sf = [n for n, _, _ in F.any_day(self.data, self.today)["sf"]]
         self.assertEqual(sf, ["Conservatory of Flowers", "Japanese Tea Garden", "San Francisco Botanical Garden"])
         everyone = [n for n, _, _ in F.any_day(self.data, self.today)["everyone"]]
-        self.assertIn("Cable Car Museum", everyone)
+        for name in ("Cable Car Museum", "Randall Museum", "Presidio Officers' Club",
+                     "CCA Wattis Institute for Contemporary Arts",
+                     "Anderson Collection at Stanford University", "ICA San José", "Bolinas Museum"):
+            self.assertIn(name, everyone)
+        # San José Museum of Art: First Fridays skips Jan 1, 2027 holiday and appears on Feb 5, 2027
+        self.assertEqual(on("San José Museum of Art"), {})
+        sjma_feb = [e["date"] for e in F.occurrences(self.data, date(2027, 2, 1), date(2027, 2, 28))
+                    if e["museum"] == "San José Museum of Art"]
+        self.assertEqual(sjma_feb, [date(2027, 2, 5)])
+        groups = F.any_day(self.data, self.today)
+        self.assertIn("The Lawrence Hall of Science", [n for n, _, _ in groups["ebt"]])
+        self.assertIn("UC Botanical Garden at Berkeley", [n for n, _, _ in groups["library"]])
+        self.assertIn("Bay Area Discovery Museum", [n for n, _, _ in groups["ebt"]])
+        self.assertIn("BAMPFA", [n for n, _, _ in groups["kids"]])
+        self.assertIn("Museum of the African Diaspora", [n for n, _, _ in groups["military"]])
 
     def test_month_grid(self):
         entries = F.occurrences(self.data, *F.window(self.today))
@@ -225,6 +248,16 @@ class SanFrancisco(unittest.TestCase):
         self.assertIn("$1 for up to four people with an EBT card.", html)
         self.assertNotIn("Free for $", html)
         self.assertIn('aria-current="page">Free Museum Days</a>', html)
+        # Direct library pass & card links (PR #350 parity with NYC)
+        for url in ("https://sfpl.discoverandgo.net/", "https://discoverandgo.org/members/membernames.php",
+                    "https://sfpl.org/free", "https://oaklandlibrary.org/get-a-library-card/",
+                    "https://www.berkeleypubliclibrary.org/library/your-card", "https://www.sjpl.org/membership/"):
+            self.assertIn(f'href="{url}"', html)
+        # SF has no pay-what-you-wish entries, so always-free copy should not say PWYW
+        self.assertIn("Always free (Everyone)", html)
+        self.assertIn("always free any day", html)
+        self.assertNotIn("Always free &amp; PWYW", html)
+        self.assertNotIn("free or pay-what-you-wish every day", html)
 
     def test_teaser_on_sf_free_hub(self):
         box = F.teaser_html(self.today, city="sf")

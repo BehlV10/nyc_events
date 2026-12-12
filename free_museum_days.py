@@ -340,14 +340,14 @@ def _any_item_html(name, url, text, links=None):
             f'{badge}</div>{line}{link_bar}</li>')
 
 
-def any_day_html(groups, audiences=AUDIENCES, links_by_name=None):
+def any_day_html(groups, audiences=AUDIENCES, links_by_name=None, has_pwyw=True):
     links_by_name = links_by_name or {}
     out = []
     for key, chip, _ in audiences:
         items = groups.get(key)
         if not items:
             continue
-        title = "Always free & PWYW (Everyone)" if key == "everyone" else chip
+        title = ("Always free & PWYW (Everyone)" if has_pwyw else "Always free (Everyone)") if key == "everyone" else chip
         lis = "".join(_any_item_html(n, u, t, links_by_name.get(n)) for n, u, t in items)
         out.append(f'<section class="fm-any{" fm-any-everyone" if key == "everyone" else ""}" data-who="{key}">'
                    f'<h3><span class="fm-any-ico" aria-hidden="true">{ICONS.get(key, "")}</span>'
@@ -364,14 +364,15 @@ def chips_html(audiences=AUDIENCES):
             f'<div class="fm-chips" role="group" aria-label="Filter by who gets in free (select one or more)">{"".join(chips)}</div></div>')
 
 
-def _always_top_html(any_groups):
+def _always_top_html(any_groups, has_pwyw=True):
     """Compact collapsible always-free box shown at the top of the schedule when viewing All."""
     items = any_groups.get("everyone") or []
     if not items:
         return ""
     lis = "".join(_any_item_html(n, u, t) for n, u, t in items)
+    label = "free or pay-what-you-wish" if has_pwyw else "free"
     return (f'<details class="fm-always-top">'
-            f'<summary><span class="fm-always-top-title">🏛️ <strong>{len(items)} museums free or pay-what-you-wish every day</strong>'
+            f'<summary><span class="fm-always-top-title">🏛️ <strong>{len(items)} museums {label} every day</strong>'
             f' <span class="fm-always-top-hint">No special date needed</span></span>'
             f'<span class="fm-always-top-cta">View list ▾</span></summary>'
             f'<ul class="fm-anylist fm-always-top-list">{lis}</ul></details>')
@@ -395,7 +396,7 @@ def body_html(today, data=None, city="nyc"):
     nxt = entries[0] if entries else None
     next_html = (f'{escape("Today" if nxt["date"] == today else "Tomorrow" if nxt["date"] == today + timedelta(days=1) else nxt["date"].strftime("%a %b %-d"))}'
                  f' · {escape(nxt["museum"])}') if nxt else "—"
-    always_stat = (f'<a class="fm-stat fm-stat-link" href="#any-day"><b>{n_always}</b><span>free / PWYW any day ↓</span></a>'
+    always_stat = (f'<a class="fm-stat fm-stat-link" href="#any-day"><b>{n_always}</b><span>{"free / PWYW" if has_pwyw else "always free"} any day ↓</span></a>'
                    if n_always else "")
     return f"""<div class="fm-hero">
   <p class="fm-eyebrow">🏛️ {escape(month_title(today))}</p>
@@ -418,7 +419,7 @@ def body_html(today, data=None, city="nyc"):
         <span><i class="fm-dot fm-dot-sel"></i> Selected</span>
       </div></aside>
     <div class="fm-calendar">
-      {_always_top_html(any_groups)}
+      {_always_top_html(any_groups, has_pwyw)}
       <div class="fm-spotlight" hidden></div>
       <div class="fm-day-banner" hidden>
         <div class="fm-day-banner-text"><strong class="fm-day-banner-title"></strong> <span class="fm-day-banner-sub"></span></div>
@@ -431,9 +432,9 @@ def body_html(today, data=None, city="nyc"):
   <section id="any-day" class="fm-anyday">
     <div class="fm-anyday-head">
       <h2>{"Free or pay-what-you-wish" if has_pwyw else "Free"} year-round, any open day</h2>
-      <p class="fm-lede">No special date to wait for — these museums are always free or pay-what-you-wish whenever they're open.</p>
+      <p class="fm-lede">No special date to wait for — these museums are always {"free or pay-what-you-wish" if has_pwyw else "free"} whenever they're open.</p>
     </div>
-    {any_day_html(any_groups, cfg["audiences"], program_links)}
+    {any_day_html(any_groups, cfg["audiences"], program_links, has_pwyw)}
   </section>
   <p class="fm-checked">Rules checked on each museum's own website on {escape(checked_label)}. Hours change on holidays and
   some free days need tickets booked ahead, so check the museum's page before you go. Looking for more?
