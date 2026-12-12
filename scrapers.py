@@ -5122,15 +5122,22 @@ def scrape_new_school(url, ua):
 
     events = []
     seen = set()
+    now_utc = datetime.fromtimestamp(now_ms / 1000.0, tz=timezone.utc)
     for h in data.get("hits", []):
         title = (h.get("title") or "").strip()
         first_date = h.get("first_date")
         if not title or not first_date:
             continue
         try:
-            iso = datetime.fromisoformat(first_date.replace("Z", "+00:00")).astimezone(timezone.utc).isoformat()
+            dt = datetime.fromisoformat(first_date.replace("Z", "+00:00")).astimezone(timezone.utc)
         except ValueError:
             continue
+        if dt < now_utc:
+            # Recurring / multi-day series keep their original first_date; advance to the next upcoming tns_dates entry.
+            future_ts = [ts for ts in (h.get("tns_dates") or []) if isinstance(ts, (int, float)) and ts >= now_ms]
+            if future_ts:
+                dt = datetime.fromtimestamp(min(future_ts) / 1000.0, tz=timezone.utc)
+        iso = dt.isoformat()
         link = h.get("localist_url") or h.get("url") or url or "https://events.newschool.edu/"
         loc = h.get("location_name") or "The New School"
         venue_name = f"The New School - {loc}" if "new school" not in loc.lower() else loc
@@ -5926,17 +5933,18 @@ def scrape_eventbrite_organizer(url, ua, max_pages=4):
     return events
 
 
-def scrape_lincoln_square_bid(url, ua):
+def scrape_lincoln_square_bid(url, ua, max_pages=6):
     """Scrape official Lincoln Square BID & Columbus Circle district events."""
     events = []
     seen = set()
     now = datetime.now(timezone.utc)
+    today = now.astimezone(EASTERN).date()
     horizon = now + timedelta(days=14)
-    try:
-        resp = _SESSION.get(url, headers={"User-Agent": ua}, timeout=12)
-        resp.raise_for_status()
-        soup = BeautifulSoup(resp.text, "html.parser")
-        for item in soup.select(".event-item"):
+    time_re = re.compile(r"\b(\d{1,2})(?::(\d{2}))?\s*([ap]m)\b", re.I)
+
+    def _parse_items(soup_fragment):
+        found_in_horizon = 0
+        for item in soup_fragment.select(".event-item"):
             title_el = item.select_one(".event-item-content h3 a")
             if not title_el:
                 continue
@@ -5944,7 +5952,7 @@ def scrape_lincoln_square_bid(url, ua):
             ev_url = title_el.get("href") or url
 
             ps = item.select(".event-item-content p")
-            date_text = ps[0].get_text(strip=True) if ps else ""
+            date_text = ps[0].get_text(" ", strip=True) if ps else ""
             venue_text = ps[1].get_text(strip=True) if len(ps) > 1 else "Lincoln Square / Columbus Circle"
 
             matches = re.findall(r"(\d{1,2})/(\d{1,2})(?:/(\d{4}))?", date_text)
@@ -5952,21 +5960,56 @@ def scrape_lincoln_square_bid(url, ua):
                 continue
             m_start = matches[0]
             s_m, s_d = int(m_start[0]), int(m_start[1])
-            s_y = int(m_start[2]) if m_start[2] else now.year
+            if m_start[2]:
+                s_y = int(m_start[2])
+            else:
+                resolved = _resolve_year(s_m, s_d, today)
+                if not resolved:
+                    continue
+                s_y = resolved.year
+
+            times = time_re.findall(date_text)
+            if times:
+                sh, smi, sap = int(times[0][0]), int(times[0][1] or 0), times[0][2].lower()
+                s_hour = sh % 12 + (12 if sap == "pm" else 0)
+                s_min = smi
+            else:
+                s_hour, s_min = 12, 0
+
             try:
-                start_dt = datetime(s_y, s_m, s_d, 18, 0, tzinfo=EASTERN).astimezone(timezone.utc)
+                start_dt = datetime(s_y, s_m, s_d, s_hour, s_min, tzinfo=EASTERN).astimezone(timezone.utc)
             except Exception:
                 continue
 
-            end_dt = start_dt
             if len(matches) > 1:
                 m_end = matches[1]
                 e_m, e_d = int(m_end[0]), int(m_end[1])
-                e_y = int(m_end[2]) if m_end[2] else now.year
+                if m_end[2]:
+                    e_y = int(m_end[2])
+                else:
+                    resolved_e = _resolve_year(e_m, e_d, today)
+                    e_y = resolved_e.year if resolved_e else s_y
+                e_hour, e_min = (23, 59)
+                if len(times) > 1:
+                    eh, emi, eap = int(times[-1][0]), int(times[-1][1] or 0), times[-1][2].lower()
+                    e_hour = eh % 12 + (12 if eap == "pm" else 0)
+                    e_min = emi
                 try:
-                    end_dt = datetime(e_y, e_m, e_d, 18, 0, tzinfo=EASTERN).astimezone(timezone.utc)
+                    end_dt = datetime(e_y, e_m, e_d, e_hour, e_min, tzinfo=EASTERN).astimezone(timezone.utc)
                 except Exception:
                     end_dt = start_dt
+            elif len(times) > 1:
+                eh, emi, eap = int(times[-1][0]), int(times[-1][1] or 0), times[-1][2].lower()
+                e_hour = eh % 12 + (12 if eap == "pm" else 0)
+                try:
+                    end_dt = datetime(s_y, s_m, s_d, e_hour, emi, tzinfo=EASTERN).astimezone(timezone.utc)
+                except Exception:
+                    end_dt = start_dt
+            elif not times:
+                # All-day listing without a clock time: keep it valid until the end of that ET day.
+                end_dt = datetime(s_y, s_m, s_d, 23, 59, tzinfo=EASTERN).astimezone(timezone.utc)
+            else:
+                end_dt = start_dt
 
             if end_dt < now:
                 continue
@@ -5974,7 +6017,8 @@ def scrape_lincoln_square_bid(url, ua):
             if ev_dt > horizon:
                 continue
 
-            key = (name.lower(), ev_dt.date().isoformat())
+            found_in_horizon += 1
+            key = (name.lower(), ev_dt.isoformat()[:16])
             if key in seen:
                 continue
             seen.add(key)
@@ -5985,7 +6029,49 @@ def scrape_lincoln_square_bid(url, ua):
                 "venue": venue_text or "Lincoln Square / Columbus Circle",
                 "price": "Free" if "free" in item.get("class", []) or mentions_free(name) else None,
                 "category": "theater" if any(k in name.lower() for k in ["opera", "theatre", "theater", "play", "dance"]) else "art",
+                "time_unknown": not bool(times),
             })
+        return found_in_horizon
+
+    try:
+        resp = _SESSION.get(url, headers={"User-Agent": ua}, timeout=12)
+        resp.raise_for_status()
+        soup = BeautifulSoup(resp.text, "html.parser")
+        _parse_items(soup)
+
+        # Follow "Load more" AJAX pagination (admin-ajax.php?action=lincoln_archive) when present.
+        root = soup.find(attrs={"data-archive": "events"})
+        config = root.get("data-config") if root else None
+        sig = root.get("data-signature") if root else None
+        if config and sig and max_pages > 1:
+            parsed = urlparse(url)
+            ajax_url = f"{parsed.scheme}://{parsed.netloc}/wp-admin/admin-ajax.php"
+            for page in range(2, max_pages + 1):
+                try:
+                    r_page = _SESSION.post(
+                        ajax_url,
+                        headers={"User-Agent": ua},
+                        data={
+                            "action": "lincoln_archive",
+                            "config": config,
+                            "signature": sig,
+                            "filters": json.dumps({"categories": [], "start": "", "end": "", "page": page}),
+                        },
+                        timeout=12,
+                    )
+                    if r_page.status_code != 200:
+                        break
+                    payload = r_page.json()
+                    data = payload.get("data") if isinstance(payload, dict) and payload.get("success") else None
+                    if not isinstance(data, dict) or not data.get("html"):
+                        break
+                    frag = BeautifulSoup(data["html"], "html.parser")
+                    added = _parse_items(frag)
+                    total_pages = int(data.get("pages") or 1)
+                    if page >= total_pages or (added == 0 and len(frag.select(".event-item")) > 0):
+                        break
+                except Exception:
+                    break
     except Exception:
         pass
     return events
@@ -8045,31 +8131,48 @@ def scrape_the_stone(url, ua):
 def scrape_grand_bazaar_nyc(url, ua):
     """Grand Bazaar NYC — Official weekly curated artisanal and street market on Upper West Side."""
     events = []
-    target_url = url or "https://grandbazaarnyc.org/"
+    target_url = url or "https://grandbazaarnyc.org/events/"
     now = datetime.now(EASTERN)
     month_map = {"jan": 1, "feb": 2, "mar": 3, "apr": 4, "may": 5, "jun": 6, "jul": 7, "aug": 8, "sep": 9, "oct": 10, "nov": 11, "dec": 12}
+    mon_pat = r"Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?"
     seen = set()
     try:
         resp = _SESSION.get(target_url, headers={"User-Agent": ua or UA_CHROME}, timeout=12)
         if resp.status_code != 200:
             return []
         soup = BeautifulSoup(resp.text, "html.parser")
-        for a in soup.find_all("a", href=re.compile(r"/events/")):
-            txt = a.get_text(" ", strip=True)
+        for a in soup.find_all("a", href=re.compile(r"/events/[^/]+")):
             href = a["href"]
             if not href.startswith("http"):
                 href = f"https://grandbazaarnyc.org{href}"
-            m = re.search(r"(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s*(\d{1,2})\s*(.+)", txt, re.I)
-            if not m:
+            date_el = a.select_one(".date-second")
+            title_el = a.find("h3")
+            mon_str = day_str = title = None
+            if date_el and title_el:
+                # /events/ archive card: <span class="date-second">12 December</span> + <h3>Title</h3>
+                dm = re.search(rf"(\d{{1,2}})\s+({mon_pat})|({mon_pat})\s+(\d{{1,2}})", date_el.get_text(" ", strip=True), re.I)
+                if dm:
+                    day_str = dm.group(1) or dm.group(4)
+                    mon_str = dm.group(2) or dm.group(3)
+                    title = title_el.get_text(" ", strip=True)
+            else:
+                txt = a.get_text(" ", strip=True)
+                m = re.search(rf"({mon_pat})\s*(\d{{1,2}})\s*(.+)", txt, re.I)
+                if m:
+                    mon_str, day_str, title = m.group(1), m.group(2), m.group(3).strip()
+            if not (mon_str and day_str and title):
                 continue
-            mon_str, day_str, title = m.group(1), m.group(2), m.group(3).strip()
+            if is_placeholder_or_closed_event(title) or re.search(r"\bclosed\b", title, re.I):
+                continue
             month = month_map.get(mon_str.lower()[:3])
             if not month:
                 continue
             day = int(day_str)
-            yr = now.year if month >= now.month else now.year + 1
+            resolved = _resolve_year(month, day, now.date())
+            if not resolved:
+                continue
             try:
-                dt = datetime(yr, month, day, 10, 0, tzinfo=EASTERN)
+                dt = datetime(resolved.year, resolved.month, resolved.day, 10, 0, tzinfo=EASTERN)
             except Exception:
                 continue
             key = (title.lower(), dt.date().isoformat())
@@ -8290,7 +8393,7 @@ def scrape_queens_night_market(url, ua):
 def scrape_bryant_park(url, ua):
     """Bryant Park Events — Official calendar of activities, concerts, classes, and celebrations."""
     events = []
-    target_url = url or "https://bryantpark.org/calendar"
+    target_url = url or "https://bryantpark.org/calendar/month"
     now = datetime.now(EASTERN)
     seen = set()
     try:
@@ -8300,7 +8403,15 @@ def scrape_bryant_park(url, ua):
         soup = BeautifulSoup(resp.text, "html.parser")
         for a in soup.find_all("a", href=re.compile(r"/calendar/event/[^/]+/\d{4}-\d{2}-\d{2}")):
             href = a["href"]
-            name = a.get_text(strip=True)
+            # Month/week links nest a <span>8:00am-11:59pm</span> inside the <a>; separate title & time.
+            time_span = a.find("span")
+            time_text = time_span.get_text(" ", strip=True) if time_span else ""
+            if time_span:
+                name = " ".join(s.strip() for s in a.find_all(string=True, recursive=False) if s.strip())
+                if not name:
+                    name = a.get_text(" ", strip=True).replace(time_text, "").strip()
+            else:
+                name = a.get_text(strip=True)
             if not name or len(name) < 3 or name in ("Learn More", "Details", "View"):
                 continue
             m = re.search(r"(\d{4}-\d{2}-\d{2})", href)
@@ -8308,12 +8419,15 @@ def scrape_bryant_park(url, ua):
                 continue
             date_str = m.group(1)
             full_url = f"https://bryantpark.org{href}" if href.startswith("/") else href
-            key = (name.lower(), date_str)
+            start_c = _parse_clock(re.split(r"\s*[-–]\s*", time_text)[0]) if time_text else None
+            hour, minute = start_c if start_c else (12, 0)
+            key = (name.lower(), date_str, hour, minute)
             if key in seen:
                 continue
             seen.add(key)
             try:
-                dt = datetime.fromisoformat(f"{date_str}T12:00:00").replace(tzinfo=EASTERN)
+                y, mo, da = (int(p) for p in date_str.split("-"))
+                dt = datetime(y, mo, da, hour, minute, tzinfo=EASTERN)
                 if dt.date() >= now.date():
                     events.append({
                         "name": f"Bryant Park: {name}",
@@ -8326,6 +8440,7 @@ def scrape_bryant_park(url, ua):
                         "lng": -73.9832,
                         "address": "Bryant Park, New York, NY",
                         "neighborhood": "Midtown",
+                        "time_unknown": not bool(start_c),
                     })
             except Exception:
                 continue
@@ -15186,9 +15301,9 @@ _ALL_VENUES = [
     {"name": "Sugar Mouse NYC", "url": "https://www.eventbrite.com/api/v3/organizers/121119407255/events/?order_by=start_asc", "ua": UA_CHROME, "scraper": scrape_eventbrite_organizer, "default_category": "gaming"},
     {"name": "Carnegie Hall", "url": "https://www.carnegiehall.org/calendar", "ua": UA_CHROME, "scraper": scrape_carnegie_hall, "default_category": "music"},
     {"name": "Gramercy Theatre", "url": "http://thegramercytheatre.com/shows", "ua": UA_CHROME, "scraper": scrape_jsonld, "default_category": "music"},
-    {"name": "Bryant Park NYC", "url": "https://bryantpark.org/calendar", "ua": UA_CHROME, "scraper": scrape_bryant_park, "default_category": "outdoors"},
+    {"name": "Bryant Park NYC", "url": "https://bryantpark.org/calendar/month", "ua": UA_CHROME, "scraper": scrape_bryant_park, "default_category": "outdoors"},
     {"name": "The Stone", "url": "http://thestonenyc.com/calendar.php", "ua": UA_CHROME, "scraper": scrape_the_stone, "default_category": "music"},
-    {"name": "Grand Bazaar NYC", "url": "https://grandbazaarnyc.org/", "ua": UA_CHROME, "scraper": scrape_grand_bazaar_nyc, "default_category": "community"},
+    {"name": "Grand Bazaar NYC", "url": "https://grandbazaarnyc.org/events/", "ua": UA_CHROME, "scraper": scrape_grand_bazaar_nyc, "default_category": "community"},
     {"name": "Miller Theatre at Columbia University", "url": "https://www.millertheatre.com/events", "ua": UA_CHROME, "scraper": scrape_miller_theatre, "default_category": "music"},
 
     # Independent Bookstores & Literary Spaces
