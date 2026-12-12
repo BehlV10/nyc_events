@@ -126,12 +126,26 @@ def track_history(rows, path=HISTORY_PATH):
             history = json.load(f)
     except (OSError, ValueError):
         history = {}
+    name_counts = {}
+    for r in rows:
+        n = r.get("source")
+        if n:
+            name_counts[n] = name_counts.get(n, 0) + 1
+
+    def _history_key(r):
+        n = r.get("source")
+        if not n:
+            return None
+        # Disambiguate venues that appear both as a live scraper and a manual recurring entry
+        # (e.g. Pete's Candy Store, Brooklyn Music Kitchen, Bryant Park) so they don't overwrite each other.
+        return f"{n}\t{r.get('url') or ''}" if name_counts.get(n, 0) > 1 else n
+
     fresh = []
     for r in rows:
-        name = r.get("source")
-        if not name or r["status"] in ("error", "refused", "skipped") or r.get("from_cache") or r.get("kept_last_good"):
+        key = _history_key(r)
+        if not key or r["status"] in ("error", "refused", "skipped") or r.get("from_cache") or r.get("kept_last_good"):
             continue  # those crawls say nothing about the source's real size
-        h = history.setdefault(name, {"counts": [], "flagged": False})
+        h = history.setdefault(key, {"counts": [], "flagged": False})
         past = sorted(h["counts"])
         usual = past[len(past) // 2] if past else 0
         if len(past) >= SHRINK_MIN_RUNS and usual >= SHRINK_MIN_MEDIAN and r["events"] <= SHRINK_RATIO * usual:
@@ -142,7 +156,7 @@ def track_history(rows, path=HISTORY_PATH):
         else:
             h["flagged"] = False
         h["counts"] = (h["counts"] + [r["events"]])[-HISTORY_RUNS:]
-    seen = {r.get("source") for r in rows}
+    seen = {_history_key(r) for r in rows}
     history = {k: v for k, v in history.items() if k in seen}
     try:
         os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
