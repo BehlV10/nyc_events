@@ -17,7 +17,7 @@ TODAY = _dt.datetime.now(EASTERN).date()
 
 
 def _ev(name, venue, days, category="theater", hour=19):
-    t = _dt.datetime.now(EASTERN).replace(hour=hour, minute=0, second=0, microsecond=0) + _dt.timedelta(days=days)
+    t = _dt.datetime.combine(TODAY + _dt.timedelta(days=days), _dt.time(hour, 0), tzinfo=EASTERN)
     return {"name": name, "venue": venue, "_time": t, "category": category, "url": "https://t/" + name.replace(" ", "")}
 
 

@@ -87,7 +87,7 @@ class FlatironNomadTitleVenueTest(unittest.TestCase):
 
     def test_title_without_venue_prefix_keeps_district_name(self):
         evs = self._run("https://flatironnomad.nyc/wp-json/tribe/events/v1/events?per_page=50",
-                        self._item("New Year’s Eve at The Maze: An Alcohol-Free Celebration", []))
+                        self._item("Ugly Sweater Brunch", []))
         self.assertEqual(evs[0]["venue"], "Flatiron NoMad Partnership")
 
     def test_other_tribe_feeds_keep_their_titles(self):
