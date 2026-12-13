@@ -11,7 +11,7 @@
   {
    "name": "A Few Good Men",
    "venue": "Vivian Beaumont Theater - Lincoln Center Theater",
-   "price": 166,
+   "price": 144,
    "lottery": null,
    "category": "Plays",
    "url": "https://www.todaytix.com/nyc/shows/47264-a-few-good-men"
@@ -113,6 +113,14 @@
    "url": "https://www.todaytix.com/nyc/shows/13709-harry-potter-and-the-cursed-child-on-broadway"
   },
   {
+   "name": "Heated Rivalry: The Unauthorized Musical Parody",
+   "venue": "The Club",
+   "price": 87,
+   "lottery": null,
+   "category": "Musicals",
+   "url": "https://www.todaytix.com/nyc/shows/46638-heated-rivalry-the-unauthorized-musical-parody"
+  },
+  {
    "name": "Here There Are Blueberries",
    "venue": "Barrymore Theatre",
    "price": 53,
@@ -131,7 +139,7 @@
   {
    "name": "It’s A Wonderful Life: A Live Radio Play",
    "venue": "Broadhurst Theatre",
-   "price": 72,
+   "price": 62,
    "lottery": null,
    "category": "Plays",
    "url": "https://www.todaytix.com/nyc/shows/48284-its-a-wonderful-life-the-live-radio-play"
@@ -145,14 +153,6 @@
    "url": "https://www.todaytix.com/nyc/shows/42905-just-in-time-on-broadway"
   },
   {
-   "name": "Masquerade",
-   "venue": "Masquerade",
-   "price": 199,
-   "lottery": null,
-   "category": "Musicals",
-   "url": "https://www.todaytix.com/nyc/shows/44745-masquerade"
-  },
-  {
    "name": "Maybe Happy Ending",
    "venue": "Belasco Theatre",
    "price": 59,
@@ -163,7 +163,7 @@
   {
    "name": "Midnight",
    "venue": "Daryl Roth Theatre",
-   "price": 58,
+   "price": 75,
    "lottery": null,
    "category": "Musicals",
    "url": "https://www.todaytix.com/nyc/shows/47251-midnight"
@@ -195,7 +195,7 @@
   {
    "name": "Now You See Me Live",
    "venue": "Al Hirschfeld Theatre",
-   "price": 52,
+   "price": 58,
    "lottery": null,
    "category": "Plays",
    "url": "https://www.todaytix.com/nyc/shows/48040-now-you-see-me-live"
@@ -316,7 +316,7 @@
    "name": "The Rocky Horror Show",
    "venue": "Studio 54",
    "price": 66,
-   "lottery": 30,
+   "lottery": null,
    "category": "Musicals",
    "url": "https://www.todaytix.com/nyc/shows/43905-the-rocky-horror-show-on-broadway"
   },
@@ -337,7 +337,7 @@
    "url": "https://www.todaytix.com/nyc/shows/1-wicked"
   }
  ],
- "fetched_at": "2026-12-13T01:54:36+00:00",
+ "fetched_at": "2026-12-13T19:36:05+00:00",
  "broadway": {
   "week_of": "2026-12-07",
   "shows": [
