@@ -41,7 +41,7 @@
       "website_from": "OpenStreetMap",
       "added": "2026-12-10",
       "check": "51 upcoming, 14 match aggregator listings, 37 not on aggregators, 0 with descriptions, 0 with prices",
-      "drop_re": "(?i)^featured shows$"
+      "drop_re": "(?i)^(?:featured shows|promoted by venue)$"
     },
     {
       "name": "Reggies Music Joint (Chicago, IL) (own calendar)",
