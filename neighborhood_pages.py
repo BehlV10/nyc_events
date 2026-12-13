@@ -649,13 +649,14 @@ if(input){
 var want=(new URLSearchParams(location.search).get('with')||'').split(',').filter(function(s){return names[s];});
 want.forEach(function(s){on.push(s); var a=document.querySelector('.chip.near[data-slug="'+s+'"]'); if(a) a.setAttribute('aria-pressed','true');});
 if(on.length) draw(); else apply();
-if(rdBtn&&location.hash==='#reddit') reddit();
+function unlisted(){ if(!rdBtn||location.hash!=='#reddit') return; rdBtn.parentNode.hidden=false; if(!rd||document.getElementById('hood-reddit').hidden) reddit(); }
+unlisted(); window.addEventListener('hashchange',unlisted);
 })();
 </script>"""
 
 
-# "Make a Reddit post" (for a neighborhood subreddit's moderator): loaded on the first click, or by a link to the
-# page's #reddit. reddit_post.js is the layout, shared with the connector's make_reddit_post tool; this is the panel.
+# "Make a Reddit post" (for a neighborhood subreddit's moderator): not shown to ordinary visitors. Only a link to the
+# page's #reddit shows the button and loads this. reddit_post.js is the layout, shared with the connector's make_reddit_post tool; this is the panel.
 _REDDIT_PANEL_JS = r"""
 window.hoodReddit=function(api){
   var root=api.root, list=api.list, panel=document.getElementById('hood-reddit'), btn=document.getElementById('hood-rd-btn');
@@ -841,7 +842,7 @@ def render_neighborhood_page(n, hoods, site_url=None):
     <div class="row"><span class="chip here">{escape(h['name'])}</span>{('<span class="lbl">Add nearby</span>' + near_html) if near_html else ""}</div>
     <div class="row js-only">{day_html}<span class="lbl"></span>{cat_html}</div>
   </div>
-  <div class="rd-open js-only">{_reddit_button() if shown else ""}</div>
+  <div class="rd-open js-only" hidden>{_reddit_button() if shown else ""}</div>
   <section id="hood-reddit" aria-label="Make a Reddit post" hidden></section>
   <p class="hood-count" id="hood-count" aria-live="polite"></p>
   <div id="hood-list">{_day_sections(rows)}</div>
