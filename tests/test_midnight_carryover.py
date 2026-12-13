@@ -135,7 +135,7 @@ class GroupByDateAndRenderTests(unittest.TestCase):
 
 
 class ResidentAdvisorEndTimeTests(unittest.TestCase):
-    def test_scrape_resident_advisor_stores_end_time(self):
+    def _scrape(self, end_time):
         payload = {
             "data": {
                 "eventListings": {
@@ -144,7 +144,7 @@ class ResidentAdvisorEndTimeTests(unittest.TestCase):
                             "id": "1",
                             "title": "Techno Night",
                             "startTime": "2027-01-23T22:00:00.000",
-                            "endTime": "2027-01-24T04:00:00.000",
+                            "endTime": end_time,
                             "cost": "25",
                             "contentUrl": "/events/1",
                             "venue": {"name": "Nowadays", "address": "56-06 Cooper Ave", "location": {}},
@@ -160,8 +160,26 @@ class ResidentAdvisorEndTimeTests(unittest.TestCase):
         with patch.object(scrapers._SESSION, "post", side_effect=[resp1, resp2]):
             evs = scrapers.scrape_resident_advisor("https://ra.co/events/us/newyorkcity", "ua")
         self.assertEqual(len(evs), 1)
+        return evs
+
+    def test_scrape_resident_advisor_stores_end_time(self):
+        evs = self._scrape("2027-01-24T04:00:00.000")
         expected_end = datetime(2027, 1, 24, 4, 0, tzinfo=EASTERN).astimezone(timezone.utc).isoformat()
         self.assertEqual(evs[0].get("end"), expected_end)
+
+    def test_marathon_party_is_not_repeated_on_later_days(self):
+        evs = self._scrape("2027-01-26T00:00:00.000")  # 50 hours
+        self.assertNotIn("end", evs[0])
+        before = datetime(2027, 1, 23, 18, 0, tzinfo=EASTERN)
+
+        class _FakeDT(datetime):
+            @classmethod
+            def now(cls, tz=None):
+                return before if tz is None else before.astimezone(tz)
+
+        with patch.object(template, "datetime", _FakeDT):
+            dated, _tba, _ongoing = template.group_by_date([{"venue": "Resident Advisor NYC", "url": "https://ra.co", "events": evs}])
+        self.assertEqual([d.isoformat() for d, _ in dated], ["2027-01-23"])
 
 
 if __name__ == "__main__":

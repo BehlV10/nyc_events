@@ -82,7 +82,7 @@ class ScheduleOnHomePage(unittest.TestCase):
 
     def test_view_shows_saved_events_whatever_the_filters_and_clock_say(self):
         self.assertIn("const boxOn = b => starredOnly || b.checked;", self.html)
-        self.assertIn("if (isPast && !showPastToday && !starredOnly)", self.html)
+        self.assertIn("if (isPast && !starredOnly)", self.html)
         self.assertIn("inTime = starDates.has(date);", self.html)
 
     def test_stars_are_restored_on_weeks_loaded_later(self):

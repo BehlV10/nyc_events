@@ -4285,7 +4285,9 @@ def scrape_resident_advisor(url, ua):
                         end_dt = datetime.fromisoformat(str(end_raw).replace("Z", "+00:00"))
                         if end_dt.tzinfo is None:
                             end_dt = end_dt.replace(tzinfo=EASTERN)
-                        if end_dt > dt:
+                        # A longer end (a 30-hour New Year's party) would read as a festival and
+                        # repeat the party at 10 PM on each later day (same cap as boston_events).
+                        if timedelta(0) < end_dt - dt <= timedelta(hours=14):
                             entry["end"] = end_dt.astimezone(timezone.utc).isoformat()
                     except ValueError:
                         pass
