@@ -1,0 +1,201 @@
+"""Off-Broadway houses read from their own sites, and paged listings that stop when a page won't load
+(Songkick kept 36 of ~350 concerts on 2026-12-13 because a failed page looked like the end of the list)."""
+import os
+import sys
+import unittest
+from datetime import date, datetime, timedelta
+from unittest.mock import patch
+
+import requests
+from bs4 import BeautifulSoup
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+import scrapers  # noqa: E402
+
+TODAY = datetime.now(scrapers.EASTERN).date()
+
+
+def _soup(text):
+    return BeautifulSoup(text, "html.parser")
+
+
+def _md(d):
+    return f"{d.strftime('%B')} {d.day}, {d.year}"
+
+
+def _http_error(status):
+    resp = requests.Response()
+    resp.status_code = status
+    return requests.HTTPError(f"{status}", response=resp)
+
+
+class RunText(unittest.TestCase):
+    def test_theater_date_styles(self):
+        today = date(2026, 12, 13)
+
+        def run(text):
+            return scrapers._run_dates(scrapers._plain_run_text(text), today)
+        self.assertEqual(run("Wed Jan 13 – Sat Jan 16, 2027"), (date(2027, 1, 13), date(2027, 1, 16)))
+        self.assertEqual(run("Dec 5, 2026 – Jan 3, 2027"), (date(2026, 12, 5), date(2027, 1, 3)))
+        self.assertEqual(run("Jan 15 – 24, 2027"), (date(2027, 1, 15), date(2027, 1, 24)))
+        self.assertEqual(run("September 17th - December 20th | Tickets"), (date(2026, 9, 17), date(2026, 12, 20)))
+        self.assertIsNone(run("January 2027"))          # a month, not January 20
+        self.assertIsNone(run("Starting September 2026"))
+
+
+class RunCards(unittest.TestCase):
+    def scrape(self, page, **kw):
+        with patch.object(scrapers, "fetch_soup", return_value=_soup(page)):
+            return scrapers.scrape_run_cards("https://t.org/", None, "The T", "1 Main St", r"^/show/[^/]+/?$", **kw)
+
+    def test_running_upcoming_past_and_undated(self):
+        soon = TODAY + timedelta(days=10)
+        page = "<div>" + "".join(
+            f'<div><h2>{n}</h2><p>{when}</p><a href="/show/{n.lower()}">Info</a></div>' for n, when in (
+                ("Now", f"{_md(TODAY - timedelta(days=5))} – {_md(soon)}"),
+                ("Later", f"{_md(soon)} – {_md(soon + timedelta(days=9))}"),
+                ("Gone", f"{_md(TODAY - timedelta(days=30))} – {_md(TODAY - timedelta(days=3))}"),
+                ("Undated", "Coming soon"))) + "</div>"
+        got = {e["name"]: e for e in self.scrape(page)}
+        self.assertEqual(set(got), {"Now", "Later"})   # Undated must not borrow a neighbour's dates
+        self.assertTrue(got["Now"]["_exhibition"])
+        self.assertEqual(got["Now"]["ends"], soon.isoformat())
+        self.assertEqual(datetime.fromisoformat(got["Later"]["date"]).astimezone(scrapers.EASTERN).date(), soon)
+
+    def test_date_heading_is_not_the_name(self):
+        soon = TODAY + timedelta(days=10)
+        page = f'<div><h6>On Sale Now!</h6><h6>{_md(soon)}</h6><h5><a href="/show/x">Where We Meet</a></h5></div>'
+        self.assertEqual([e["name"] for e in self.scrape(page)], ["Where We Meet"])
+
+    def test_other_building_and_single_show_time(self):
+        soon = TODAY + timedelta(days=10)
+        page = (f'<div><h2>The Dead</h2><p>{_md(soon)}, at  3pm</p><p>The Old Hall</p>'
+                f'<a href="/show/dead">Info</a></div>')
+        e, = self.scrape(page, elsewhere={"Old Hall": "991 5th Ave"})
+        self.assertEqual((e["venue"], e["address"]), ("Old Hall", "991 5th Ave"))
+        self.assertEqual(datetime.fromisoformat(e["date"]).astimezone(scrapers.EASTERN).hour, 15)
+
+    def test_no_production_links_is_an_error(self):
+        with self.assertRaises(RuntimeError):
+            self.scrape("<p>redesigned</p>")
+
+
+class PerformanceCalendars(unittest.TestCase):
+    def test_59e59_reads_times_and_skips_the_neighbouring_month(self):
+        def cell(d, cls=""):
+            return (f'<div class="calendar-day {cls}"><div class="calendar-day-number">{d}</div><ul class="calendar-events">'
+                    f'<li><a class="event-name" href="/show/f?inst=1">Fantasma</a><i class="event-time">7:15 PM</i></li></ul></div>')
+        tomorrow = TODAY + timedelta(days=1)
+
+        def page(url, ua):
+            mine = url.endswith(f"year={tomorrow.year}&month={tomorrow.month}")
+            return _soup(cell(28, "other-month") + (cell(tomorrow.day) if mine else cell(1, "other-month")))
+        with patch.object(scrapers, "fetch_soup", side_effect=page):
+            e, = scrapers.scrape_59e59("https://www.59e59.org/shows/calendar-listing/", None)
+        when = datetime.fromisoformat(e["date"]).astimezone(scrapers.EASTERN)
+        self.assertEqual((when.date(), when.hour, when.minute), (tomorrow, 19, 15))
+
+    def test_atlantic_uses_the_stage_on_the_run_line(self):
+        show = TODAY + timedelta(days=6)
+        run = f"{_md(TODAY - timedelta(days=2))} – {_md(TODAY + timedelta(days=20))}"
+        home = f'<div><h2>Finn</h2><p>{run}</p><a href="/production/finn/">Info</a></div>'
+        page = (f'<p>{run}</p><p>Atlantic Stage 2</p><div class="atc-bookings-single-instance">'
+                f'<p class="atc-bookings-single-instance-date">{show.strftime("%a, %b")} {show.day}</p>'
+                f'<p class="atc-bookings-single-instance-time">4:00 PM</p></div><footer>Linda Gross Theater</footer>')
+        with patch.object(scrapers, "fetch_soup", side_effect=lambda u, ua: _soup(page if "finn" in u else home)):
+            e, = scrapers.scrape_atlantic_theater("https://atlantictheater.org/", None)
+        self.assertEqual(e["venue"], "Atlantic Stage 2")
+        self.assertEqual(datetime.fromisoformat(e["date"]).astimezone(scrapers.EASTERN).hour, 16)
+        self.assertNotIn("_exhibition", e)
+
+
+class CutShortListings(unittest.TestCase):
+    def songkick(self, pages):
+        """pages: {n: soup or exception}"""
+        def fetch(url, ua):
+            got = pages[int(url.split("page=")[1]) if "page=" in url else 1]
+            if isinstance(got, Exception):
+                raise got
+            return got
+        with patch.object(scrapers, "fetch_soup", side_effect=fetch), patch.object(scrapers.time, "sleep"):
+            return scrapers.scrape_songkick_metro("https://www.songkick.com/metro-areas/1", None)
+
+    def page(self, name):
+        when = (datetime.now(scrapers.EASTERN) + timedelta(days=3)).isoformat()
+        return _soup('<script type="application/ld+json">{"@type":"MusicEvent","name":"%s","startDate":"%s",'
+                     '"url":"https://www.songkick.com/concerts/1","location":{"@type":"Place","name":"V"}}</script>' % (name, when))
+
+    def test_failed_later_page_raises_with_what_was_read(self):
+        with self.assertRaises(scrapers.IncompleteListing) as cm:
+            self.songkick({1: self.page("A"), 2: scrapers.SiteRefused("403")})
+        self.assertEqual([e["name"] for e in cm.exception.events], ["A"])
+
+    def test_missing_page_is_the_end_of_the_list(self):
+        self.assertEqual([e["name"] for e in self.songkick({1: self.page("A"), 2: _http_error(404)})], ["A"])
+
+    def test_retries_a_server_error_but_never_a_refusal(self):
+        calls = []
+
+        def flaky():
+            calls.append(1)
+            if len(calls) < 3:
+                raise _http_error(503)
+            return "ok"
+        with patch.object(scrapers.time, "sleep") as nap:
+            self.assertEqual(scrapers._listing_page(flaky), "ok")
+            self.assertEqual([c.args[0] for c in nap.call_args_list], list(scrapers.LISTING_RETRY_WAITS))
+        for exc in (_http_error(403), _http_error(429), scrapers.SiteRefused("x")):
+            calls.clear()
+
+            def refused(exc=exc):
+                calls.append(1)
+                raise exc
+            with patch.object(scrapers.time, "sleep"), self.assertRaises(requests.RequestException):
+                scrapers._listing_page(refused)
+            self.assertEqual(len(calls), 1)
+
+    def test_short_list_is_added_to_the_last_full_copy_and_not_saved(self):
+        when = (datetime.now(scrapers.EASTERN) + timedelta(days=3)).isoformat()
+
+        def ev(n):
+            return {"name": n, "date": when, "url": "https://x.org/" + n, "venue": "V", "category": "music"}
+
+        def cut(url, ua):
+            raise scrapers.IncompleteListing([ev("Fresh")], "page 2")
+        v = {"name": "Cut Short Test", "url": "https://x.org/", "ua": None, "scraper": cut, "default_category": "music"}
+        with patch.object(scrapers, "_load_venue_cache", side_effect=lambda *a, **k: None if k.get("max_age") else {"events": [ev("Kept")]}), \
+                patch.object(scrapers, "_save_venue_cache") as save:
+            r = scrapers._scrape_one(v, force=True)
+        self.assertEqual({e["name"] for e in r["events"]}, {"Fresh", "Kept"})
+        self.assertIn("cut short", r["error"])
+        save.assert_not_called()
+
+
+class PresenterLocations(unittest.TestCase):
+    def test_each_concert_keeps_its_own_hall(self):
+        ms = int((datetime.now().timestamp() + 86400) * 1000)
+
+        class R:
+            def raise_for_status(self):
+                pass
+
+            def json(self):
+                return {"upcoming": [{"title": "Quartet", "startDate": ms, "fullUrl": "/q", "location": {
+                    "addressTitle": "The Town Hall", "addressLine1": "123 W 43rd Street", "addressLine2": "New York, NY, 10036"}}]}
+        with patch.object(scrapers._SESSION, "get", return_value=R()):
+            e, = scrapers.scrape_squarespace_calendar("https://p.org/calendar", None, own_location=True)
+            plain, = scrapers.scrape_squarespace_calendar("https://p.org/calendar", None, venue="House")
+        self.assertEqual((e["venue"], e["address"]), ("The Town Hall", "123 W 43rd Street, New York, NY, 10036"))
+        self.assertEqual(plain["venue"], "House")
+
+    def test_online_classes_never_get_the_building_s_name(self):
+        rows = [{"name": "Reading", "venue": None, "url": "https://p.org/1"},
+                {"name": "Seminar", "venue": "Zoom Online Video Conference", "url": "https://p.org/2"}]
+        run = scrapers._discovered_scraper(lambda url, ua: rows, "Poets House", category="books")
+        self.assertEqual([(e["name"], e["venue"], e["category"]) for e in run("https://p.org", None)],
+                         [("Reading", "Poets House", "books")])
+
+
+if __name__ == "__main__":
+    unittest.main()
