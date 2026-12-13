@@ -2637,14 +2637,6 @@
    "upcoming_when_added": 7
   },
   {
-   "id": "11643766789",
-   "kind": "organizer",
-   "name": "LoveMaze Relationship Science Lab",
-   "category": "community",
-   "added": "2026-11-25",
-   "upcoming_when_added": 40
-  },
-  {
    "id": "121820788797",
    "kind": "organizer",
    "name": "Wish You Were Here",
@@ -3458,6 +3450,12 @@
    "kind": "organizer",
    "name": "PlentyofParties - Speed Dating, Networking, & More",
    "reason": "replaced by its own calendar api.plentyofparties.com (one record per night covers all four PlentyofParties organizer feeds; 92% matched) (Nov 2026)"
+  },
+  {
+   "id": "11643766789",
+   "kind": "organizer",
+   "name": "LoveMaze Relationship Science Lab",
+   "reason": "favr.town dating-app lead-gen spam (member-exclusive app funnel, not public events)"
   }
  ],
  "pending": []
