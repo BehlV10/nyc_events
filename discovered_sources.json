@@ -865,6 +865,90 @@
       "default_category": "community",
       "added": "2026-12-13",
       "venue_name": "Another World"
+    },
+    {
+      "name": "Cowgirl SeaHorse (own calendar)",
+      "venue": "Cowgirl SeaHorse",
+      "url": "https://cowgirlseahorse.com/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "kwargs": {},
+      "venue_name": "Cowgirl SeaHorse",
+      "default_category": "music",
+      "category": "music",
+      "added": "2026-12-13"
+    },
+    {
+      "name": "Westbeth (own calendar)",
+      "venue": "Westbeth",
+      "url": "https://westbeth.org/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "kwargs": {},
+      "default_category": "art",
+      "added": "2026-12-13"
+    },
+    {
+      "name": "Morbid Anatomy (in person)",
+      "venue": "Morbid Anatomy Library",
+      "url": "https://www.morbidanatomy.org/events",
+      "scraper": "squarespace",
+      "kwargs": {
+        "venue": "Morbid Anatomy Library",
+        "address": "254 36th St, Brooklyn, NY 11232"
+      },
+      "default_category": "community",
+      "category": "community",
+      "added": "2026-12-13",
+      "drop_re": "(?i)^(?!.*(?:\\bin[- ]person\\b|tarot salon))|^closed|online"
+    },
+    {
+      "name": "People's Symphony Concerts",
+      "venue": "People's Symphony Concerts",
+      "url": "https://pscny.org/calendar",
+      "scraper": "squarespace",
+      "kwargs": {
+        "own_location": true
+      },
+      "default_category": "music",
+      "added": "2026-12-13"
+    },
+    {
+      "name": "Poets House (own calendar)",
+      "venue": "Poets House",
+      "url": "https://www.poetshouse.org/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "kwargs": {},
+      "venue_name": "Poets House",
+      "default_category": "books",
+      "category": "books",
+      "added": "2026-12-13"
+    },
+    {
+      "name": "The Clemente (own calendar)",
+      "venue": "The Clemente",
+      "url": "https://www.theclementecenter.org/calendar",
+      "scraper": "squarespace",
+      "kwargs": {
+        "venue": "The Clemente",
+        "address": "107 Suffolk St, New York, NY 10002"
+      },
+      "default_category": "art",
+      "category": "art",
+      "added": "2026-12-13"
+    },
+    {
+      "name": "Saint Peter's Church jazz and concerts",
+      "venue": "Saint Peter's Church",
+      "url": "https://www.saintpeters.org/",
+      "scraper": "elfsight",
+      "kwargs": {
+        "widget_id": "53c10c6a-996a-4c1a-ab9b-061dd8f54d9f",
+        "venue": "Saint Peter's Church",
+        "address": "619 Lexington Ave, New York, NY 10022"
+      },
+      "default_category": "music",
+      "category": "music",
+      "added": "2026-12-13",
+      "drop_re": "(?i)^(?!.*(?:\\bjazz\\b|\\bconcert\\b|the crossing @))|vespers"
     }
   ],
   "pending": [

@@ -1056,6 +1056,16 @@
    "neighborhood": "Midtown East",
    "source": "nyc-geosearch"
   },
+  "cowgirl seahorse": {
+   "added": "2026-12-13",
+   "address": "259 Front St, New York, NY 10038",
+   "lat": 40.708133,
+   "lng": -74.000468,
+   "matched": "259 Front St",
+   "name": "Cowgirl SeaHorse",
+   "neighborhood": "South Street Seaport",
+   "source": "nyc-geosearch"
+  },
   "diana ross playground": {
    "added": "2026-11-13",
    "address": "Northwest Central Park Loop, New York",
@@ -1546,6 +1556,16 @@
    "neighborhood": "Inwood",
    "source": "nyc-geosearch"
   },
+  "poets house": {
+   "added": "2026-12-13",
+   "address": "10 River Terrace, New York, NY 10282",
+   "lat": 40.715401,
+   "lng": -74.016061,
+   "matched": "10 River Terrace",
+   "name": "Poets House",
+   "neighborhood": "Battery Park City",
+   "source": "nyc-geosearch"
+  },
   "pregame dyckman": {
    "added": "2026-11-25",
    "address": "104, Dyckman Street, New York",
@@ -1875,6 +1895,26 @@
    "name": "Weeksville Heritage Center",
    "neighborhood": "Brooklyn",
    "source": "osm"
+  },
+  "westbeth community room": {
+   "added": "2026-12-13",
+   "address": "155 Bank St, New York, NY 10014",
+   "lat": 40.736503,
+   "lng": -74.008655,
+   "matched": "155 Bank St",
+   "name": "Westbeth Community Room",
+   "neighborhood": "West Village",
+   "source": "nyc-geosearch"
+  },
+  "westbeth gallery": {
+   "added": "2026-12-13",
+   "address": "55 Bethune St, New York, NY 10014",
+   "lat": 40.736503,
+   "lng": -74.008655,
+   "matched": "55 Bethune St",
+   "name": "Westbeth Gallery",
+   "neighborhood": "West Village",
+   "source": "nyc-geosearch"
   },
   "world trade center (world trade center, new york, ny, usa, new york, ny)": {
    "added": "2026-11-25",
