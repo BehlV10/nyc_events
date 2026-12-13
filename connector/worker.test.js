@@ -323,3 +323,95 @@ test("sf: events_near uses the fixed centre, not the listings' average", async (
   const oak = await sfCall(e, "events_near", { city: "sf", near: "Oakland", radius_miles: 2, when: tmrw });
   assert.deepEqual(oak.structuredContent.events.map((x) => x.id), ["s2"]);
 });
+
+// ---------- make_reddit_post and neighborhood borders ----------
+
+function hoodEnv() {
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(new Date());
+  const d = new Date(`${today}T12:00:00Z`); d.setUTCDate(d.getUTCDate() + 20);   // beyond the other tests' dates: the Worker remembers day files it has read
+  const on = d.toISOString().slice(0, 10);
+  d.setUTCDate(d.getUTCDate() + 1);
+  const next = d.toISOString().slice(0, 10);
+  const CH = { area: "brooklyn", neighborhood: "Crown Heights", neighborhoods: ["Crown Heights"], category: "music" };
+  const at = (date, t) => `${date}T${t}:00-05:00`;
+  const store = {
+    [`nyc:day:${on}`]: day(on, [
+      ev("c1", "Jazz [Late] Set", at(on, "20:00"), { ...CH, venue: "Bar Bayeux, Brooklyn", neighborhood: "Prospect Lefferts Gardens", neighborhoods: ["Prospect Lefferts Gardens-Wingate", "Crown Heights"], url: "https://bar.example/a_(b)", price: "Free", free: true }),
+      ev("c2", "Big Arena Show", at(on, "20:00"), { ...CH, venue: "Kings Theatre", neighborhoods: ["Flatbush"] }),
+      ev("c3", "Trivia Night at The Crown Inn", at(on, "19:30"), { ...CH, venue: "The Crown Inn" }),
+      ev("c4", "Holiday Trivia Special", at(on, "19:00"), { ...CH, venue: "Covenhoven" }),
+      ev("c5", "LGBTQ+ Mental Health Support Group", at(on, "18:00"), { ...CH, venue: "Pride Center" }),
+      ev("c6", "Loft Party", at(on, "22:00"), { ...CH, venue: "Loft", url: "https://www.eventbrite.com/e/loft-party-tickets-123" }),
+      ev("c7", "Gone Already", at(on, "21:00"), { ...CH, sold_out: true }),
+      ev("c8", "Two Night Play", at(on, "19:00"), { ...CH, venue: "Juna" }),
+      ev("c9", "Two Night Play", at(on, "21:30"), { ...CH, venue: "Juna" }),
+      ev("d1", "Downtown Thing", at(on, "19:00"), { area: "brooklyn", neighborhood: "Downtown Brooklyn", neighborhoods: ["Downtown Brooklyn-DUMBO-Boerum Hill"] }),
+      ev("d2", "Waterfront Thing", at(on, "19:00"), { area: "brooklyn", neighborhood: "DUMBO", neighborhoods: ["Downtown Brooklyn-DUMBO-Boerum Hill"] }),
+      ev("p1", "Garden Walk", at(on, "11:00"), { area: "brooklyn", neighborhood: "Prospect Heights", neighborhoods: ["Prospect Heights & Prospect Park"] }),
+    ]),
+    [`nyc:day:${next}`]: day(next, [ev("c10", "Two Night Play", at(next, "19:00"), { ...CH, venue: "Juna" })]),
+  };
+  return { env: { on, next, EVENTS: { get: async (k) => store[k] ?? null } } };
+}
+const callOn = async (e, name, args) => (await rpc(e, { jsonrpc: "2.0", id: 9, method: "tools/call", params: { name, arguments: { city: "nyc", start_date: e.on, end_date: e.next, ...args } } })).body.result;
+
+test("search_events finds a border venue from both neighborhoods, but not a whole compound area", async () => {
+  const { env: e } = hoodEnv();
+  const titles = async (neighborhood) => (await callOn(e, "search_events", { neighborhood })).structuredContent.events.map((x) => x.title);
+  assert.ok((await titles("Crown Heights")).includes("Jazz [Late] Set"));
+  assert.ok((await titles("Prospect Lefferts Gardens")).includes("Jazz [Late] Set"));
+  assert.deepEqual(await titles("DUMBO"), ["Waterfront Thing"]);
+  assert.deepEqual(await titles("Prospect Park"), ["Garden Walk"]);
+});
+
+test("make_reddit_post writes the post and says what it left out", async () => {
+  const { env: e } = hoodEnv();
+  const r = await callOn(e, "make_reddit_post", { neighborhood: "crown heights" });
+  const { markdown, title, left_out, count } = r.structuredContent;
+  assert.match(title, /^Things to do in Crown Heights: \w{3} \w{3} \d+ – \w{3} \w{3} \d+, \d{4}$/);
+  assert.match(markdown, /\(https:\/\/www\.nycfunevents\.com\/neighborhoods\/crown-heights\/\)/);
+  // titles can't break the Markdown, brackets in links are encoded, the address tail is gone
+  assert.ok(markdown.includes("* **[Jazz \\[Late\\] Set](https://bar.example/a_%28b%29)** @ Bar Bayeux · 8PM · Free · Prospect Lefferts Gardens"), markdown);
+  assert.match(markdown, /Two Night Play\]\([^)]*\)\*\* @ Juna · 7PM & 9:30PM · \$15 · also \w{3}, \w{3} \d+/);
+  assert.ok(markdown.includes("Holiday Trivia Special"));
+  for (const gone of ["Kings", "Crown Inn", "Support Group", "Loft Party", "Gone Already"]) assert.ok(!markdown.includes(gone), gone);
+  assert.deepEqual(left_out, { routine: 2, sold_out: 1, link_not_postable: 1, excluded: 0, over_limit: 0 });
+  assert.equal(count, 3);
+  assert.ok(markdown.split("\n").filter((l) => l.startsWith("* ")).length === 3);
+  assert.ok(r.content[0].text.startsWith("Title: ") && r.content[0].text.endsWith(markdown));
+  assert.match(r.content[1].text, /Left out: 2 routine/);
+  const opts = (await callOn(e, "make_reddit_post", { neighborhood: "Crown Heights", include_routine: true, include_site_link: false, exclude: ["juna"],})).structuredContent;
+  assert.ok(opts.markdown.includes("Crown Inn") && !opts.markdown.includes("Juna") && !opts.markdown.includes("nycfunevents"));
+  assert.equal(opts.left_out.excluded, 3);
+});
+
+test("make_reddit_post: page links, a limit spread over days, and nothing found", async () => {
+  const { env: e } = hoodEnv();
+  const ph = (await callOn(e, "make_reddit_post", { neighborhood: "Prospect Heights" })).structuredContent;
+  assert.equal(ph.place, "Prospect Heights");
+  assert.match(ph.markdown, /neighborhoods\/prospect-heights\/\)/);
+  assert.equal((await callOn(e, "make_reddit_post", { area: "brooklyn", limit: 2 })).structuredContent.count, 2);
+  const none = await callOn(e, "make_reddit_post", { neighborhood: "Nowhere" });
+  assert.equal(none.structuredContent.markdown, undefined);
+  assert.match(none.content[0].text, /No events to post for Nowhere/);
+});
+
+test("reddit_post helpers", async () => {
+  const R = await import("./reddit_post.js");
+  assert.equal(R.timeLabel("00:15"), "12:15AM");
+  assert.equal(R.timeLabel("12:00"), "12PM");
+  assert.equal(R.venueName("1001 Bergen Street (1001 Bergen St, Brooklyn, NY 11216, USA)"), "1001 Bergen Street");
+  assert.equal(R.venueName("Juna, Brooklyn"), "Juna");
+  assert.equal(R.venueName("Gymnasium (in St. John's Park)"), "Gymnasium (in St. John's Park)");
+  assert.equal(R.venueName("Brooklyn Bowl"), "Brooklyn Bowl");
+  for (const t of ["BS Classes in Prospect Heights", "SMART Recovery", "Testing Tuesdays", "Crown Heights Saturday Morning Community Run", "Hatha Flow"]) assert.ok(R.isRoutine({ title: t }), t);
+  for (const t of ["Working Class Comedy", "A Charlie Brown Christmas", "Karaoke Finals", "Midnight Run: A Screening", "Jazz Workshop"]) assert.ok(!R.isRoutine({ title: t }), t);
+  assert.ok(!R.postableLink("https://co.uk/e/some-social-tickets-2004607643424?"));
+  assert.ok(!R.postableLink("javascript:alert(1)"));
+  assert.ok(!R.postableLink("https://calendar.google.com/calendar/ical/x/public/basic.ics"));
+  assert.ok(R.postableLink("https://dice.fm/event/abc"));
+  const many = Array.from({ length: 30 }, (_, i) => ({ title: `S${i}`, date: i < 27 ? "2030-01-01" : "2030-01-02" }));
+  const kept = R.spreadPicks(many, 10);
+  assert.equal(kept.length, 10);
+  assert.equal(kept.filter((p) => p.date === "2030-01-02").length, 3);
+});

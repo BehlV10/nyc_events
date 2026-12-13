@@ -5,22 +5,25 @@
 // scripts/publish_api_kv.py): "<city>:index" and "<city>:day:YYYY-MM-DD".
 //
 // Cities: nyc, boston, sf. Each city's dates and times are local to it (SF is Pacific time).
-// Tools (all read-only): search_events, events_near, get_event, list_categories, list_areas.
+// Tools (all read-only): search_events, events_near, get_event, list_categories, list_areas, make_reddit_post.
 // Results are the short public listing with a link back to each event's own page.
 
 import { SKILLS } from "./skills.js";
 import { placeFor } from "./places.js";
+import { REDDIT_MAX_CHARS, collapseRepeats, isRoutine, postableLink, redditPost, spreadPicks } from "./reddit_post.js";
 
-const SERVER_INFO = { name: "nyc-boston-events", title: "NYC Fun Events, Wicked Boston Events & SF Bay Area", version: "1.1.0" };
+const SERVER_INFO = { name: "nyc-boston-events", title: "NYC Fun Events, Wicked Boston Events & SF Bay Area", version: "1.2.0" };
 const PROTOCOL_VERSIONS = ["2025-06-18", "2025-03-26", "2024-11-05"];   // legacy era: initialize handshake
 const MODERN_VERSIONS = ["2026-07-28"];                                    // stateless: server/discover, per-request _meta
 const ALL_VERSIONS = [...MODERN_VERSIONS, ...PROTOCOL_VERSIONS];
 const CACHEABLE = { ttlMs: 5 * 60 * 1000, cacheScope: "public" };
 const SKILLS_EXT = "io.modelcontextprotocol/skills";
 const CITIES = {
-  nyc: { label: "New York City", site: "https://nycfunevents.com", tz: "America/New_York" },
-  boston: { label: "Boston area (Boston, Cambridge, Somerville and nearby)", site: "https://www.wickedbostonevents.com", tz: "America/New_York" },
-  sf: { label: "SF Bay Area (San Francisco, East Bay, Peninsula, South Bay, North Bay)", site: "https://nycfunevents.com/sanfrancisco",
+  nyc: { label: "New York City", place: "NYC", brand: "NYC Fun Events", home: "https://www.nycfunevents.com/", site: "https://nycfunevents.com", tz: "America/New_York" },
+  boston: { label: "Boston area (Boston, Cambridge, Somerville and nearby)", place: "the Boston area", brand: "Wicked Boston Events", home: "https://www.wickedbostonevents.com/",
+    site: "https://www.wickedbostonevents.com", tz: "America/New_York" },
+  sf: { label: "SF Bay Area (San Francisco, East Bay, Peninsula, South Bay, North Bay)", place: "the SF Bay Area", brand: "SF Bay Area Fun Events",
+    home: "https://www.nycfunevents.com/sanfrancisco/", site: "https://nycfunevents.com/sanfrancisco",
     tz: "America/Los_Angeles", areas: { sf: "San Francisco", east_bay: "East Bay", peninsula: "Peninsula", south_bay: "South Bay", north_bay: "North Bay" } },
 };
 // What people (and models) call each city, beyond its key.
@@ -30,14 +33,18 @@ const CITY_ALIASES = { "new york": "nyc", "new york city": "nyc", ny: "nyc", "sa
 // is matched against the venue/address text, like a neighborhood.
 const AREA_ALIASES = { san_francisco: "sf", sf_city: "sf", eastbay: "east_bay", southbay: "south_bay", silicon_valley: "south_bay",
   northbay: "north_bay", marin: "north_bay", north_bay_marin: "north_bay" };
+const HOOD_ALIASES = { "bed stuy": "bedford stuyvesant", bedstuy: "bedford stuyvesant", les: "lower east side", ues: "upper east side",
+  uws: "upper west side", fidi: "financial district", lic: "long island city" };
 const TZ = CITIES.nyc.tz;   // default when no city is given
 const MAX_LIMIT = 50;
 const MAX_DAYS = 14;
+const POST_DEFAULT = 100, POST_MAX = 150;   // events in one make_reddit_post
 
 const INSTRUCTIONS =
   "Live listings of things to do in New York City, the Boston area and the San Francisco Bay Area (concerts, " +
   "comedy, nightlife, theater, markets, family, free events and more), refreshed from hundreds of venue calendars. " +
-  "Use search_events for 'what's on' questions and events_near for location questions. Dates and times are " +
+  "Use search_events for 'what's on' questions, events_near for location questions and make_reddit_post to write up " +
+  "an area and date range as a Reddit post. Dates and times are " +
   "local to the city (America/New_York for nyc and boston, America/Los_Angeles for sf). Always give users the " +
   "event's link and mention the source site.";
 
@@ -108,6 +115,17 @@ function milesBetween(a, b) {
 }
 
 function norm(s) { return (s || "").toString().toLowerCase().replace(/[_-]+/g, " ").trim(); }
+
+/** The entries of an event's `neighborhoods` (every area page it is listed on, borders included) that are `hood`.
+ * Whole names only: "dumbo" must not match everything in "Downtown Brooklyn-DUMBO-Boerum Hill". */
+function hoodEntries(ev, hood) {
+  return (ev.neighborhoods || []).filter((n) => norm(n) === hood || n.split(" & ").some((part) => norm(part) === hood));
+}
+
+function wantedHood(args) {
+  const h = norm(args.neighborhood);
+  return HOOD_ALIASES[h] || h;
+}
 
 function listing(ev, city) {
   const out = { id: ev.id, city, title: ev.title, start: ev.start, venue: ev.venue, area: ev.area, neighborhood: ev.neighborhood,
@@ -206,13 +224,101 @@ export const TOOLS = [
     inputSchema: { type: "object", properties: { city: CITY_PARAM }, required: ["city"] },
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   },
+  {
+    name: "make_reddit_post",
+    title: "Make a Reddit post",
+    description: "Write up the events in one neighborhood, borough or city over a date range as a ready-to-paste Reddit post in Markdown: a title, then one line per event (link, venue, time, price) under a heading for each day. Use when someone, e.g. a subreddit moderator, wants a weekly events post or a Markdown list of events. It only returns text; it never posts to Reddit. Routine listings (weekly trivia, classes, group runs, support groups), sold-out events and links Reddit posts avoid (Eventbrite, social and aggregator pages) are left out and counted.",
+    inputSchema: { type: "object", properties: { city: CITY_PARAM, neighborhood: { type: "string", description: "Neighborhood or town the post is about, e.g. 'Crown Heights', 'Jamaica Plain', 'Oakland'." }, area: { type: "string", description: "Instead of a neighborhood: an NYC borough, Boston-area city or Bay Area region. See list_areas." }, when: { ...WHEN_PARAM, description: WHEN_PARAM.description.replace("Defaults to today.", "Defaults to the next 7 days.") }, ...FILTERS, limit: { type: "integer", minimum: 1, maximum: POST_MAX, description: `Most events to list (default ${POST_DEFAULT}); a longer list is thinned evenly across days.` }, exclude: { type: "array", items: { type: "string" }, description: "Leave out events whose title, venue or category contains any of these words, e.g. ['Anyone Comics', 'clubbing']." }, include_routine: { type: "boolean", description: "Also list weekly trivia, classes, group runs, support groups and the like (default false)." }, include_site_link: { type: "boolean", description: "Include the one line crediting the listings site (default true)." } }, required: ["city"] },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+  },
 ];
+
+/** The events for a post about `hood`. Stricter than search, where a stray extra hit is harmless: the map pin's areas
+ * decide when the city has that area, then the feed's own tag, and the address only when there's neither. */
+function inHood(evs, hood) {
+  const known = evs.some((ev) => hoodEntries(ev, hood).length);
+  return evs.filter((ev) => {
+    if (known && ev.neighborhoods && ev.neighborhoods.length) return hoodEntries(ev, hood).length > 0;
+    if (ev.neighborhood) return norm(ev.neighborhood).includes(hood);
+    return norm(`${ev.address} ${ev.venue}`).includes(hood);
+  });
+}
+
+const THE_PLACES = /^(?:bronx|(?:upper|lower) (?:east|west) side|(?:east|west) village|financial district|mission|(?:east|south|north) bay|peninsula|(?:north|south|west) end|tenderloin|castro)$/i;
+function withThe(name) { return THE_PLACES.test(name) ? `the ${name}` : name; }
+
+/** What to call the post's area, and the page to credit (a neighborhood's own page when it has one). */
+function postPlace(city, args, evs) {
+  const c = CITIES[city];
+  const area = norm(args.area).replace(/ /g, "_");
+  let hood = wantedHood(args);
+  if (!hood && area && c.areas && !c.areas[AREA_ALIASES[area] || area]) hood = area.replace(/_/g, " ");   // a town, as in applyFilters
+  if (hood) {
+    const entries = evs.flatMap((ev) => hoodEntries(ev, hood));
+    const entry = entries.find((n) => norm(n) === hood) || entries[0];
+    const name = entry ? entry.split(" & ").find((part) => norm(part) === hood) || entry
+      : /[A-Z]/.test(args.neighborhood || "") && !HOOD_ALIASES[norm(args.neighborhood)] ? args.neighborhood.trim() : hood.replace(/(^|\s)\S/g, (x) => x.toUpperCase());
+    // Page addresses follow venue_pages.venue_slug, except this one page named for two places.
+    const slug = entry && (entry === "Prospect Heights & Prospect Park" ? "prospect-heights"
+      : entry.toLowerCase().replace(/&/g, " and ").replace(/['’]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""));
+    return { hood, label: withThe(name), url: slug ? `${c.home}neighborhoods/${slug}/` : c.home };
+  }
+  return { hood: "", label: area ? withThe(areaLabel(AREA_ALIASES[area] && c.areas ? AREA_ALIASES[area] : area, city)) : c.place, url: c.home };
+}
+
+function makeRedditPost(city, evs, args, from, to) {
+  const c = CITIES[city];
+  const place = postPlace(city, args, evs);
+  if (place.hood) evs = inHood(evs, place.hood);
+  const found = evs.length;
+  const left = { routine: 0, sold_out: 0, link_not_postable: 0, excluded: 0, over_limit: 0 };
+  const words = (Array.isArray(args.exclude) ? args.exclude : args.exclude ? [args.exclude] : []).map(norm).filter(Boolean);
+  let picks = [];
+  for (const ev of evs) {
+    const at = localParts(new Date(ev.start), c.tz);
+    // Say where it is only when that adds something: not the post's own area, the borough, or a tag the pin contradicts.
+    const at_hood = norm(ev.neighborhood);
+    const pinned = (ev.neighborhoods || []).flatMap((n) => n.split(/ & |-/)).map(norm);
+    const adds = at_hood && !(place.hood && at_hood.includes(place.hood)) && at_hood !== norm(ev.area) && at_hood !== norm(place.label)
+      && (!pinned.length || pinned.includes(at_hood) || pinned.join(" ").includes(at_hood) && at_hood.includes(" "));
+    const tag = adds ? ev.neighborhood : null;
+    const pick = { title: ev.title, url: ev.url, venue: ev.venue, date: at.date, time: ev.time_known === false ? null : new Intl.DateTimeFormat("en-GB", { timeZone: c.tz, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(ev.start)),
+      price: ev.price, free: ev.free, category: ev.category, place: tag };
+    if (words.some((w) => norm(`${ev.title} ${ev.venue} ${ev.category}`).includes(w))) left.excluded++;
+    else if (ev.sold_out || /\bsold[ -]?out\b/i.test(`${ev.title} ${ev.price}`)) left.sold_out++;
+    else if (!args.include_routine && isRoutine(pick)) left.routine++;
+    else if (!postableLink(ev.url)) left.link_not_postable++;
+    else picks.push(pick);
+  }
+  picks = collapseRepeats(picks);
+  const distinct = picks.length;
+  let limit = Math.min(Math.max(Number(args.limit) || POST_DEFAULT, 1), POST_MAX), post;
+  for (;;) {
+    picks = spreadPicks(picks, limit);
+    post = redditPost({ place: place.label, from, to, picks, site: args.include_site_link === false ? null : { name: c.brand, url: place.url } });
+    if (post.body.length <= REDDIT_MAX_CHARS || limit <= 1) break;
+    limit = Math.floor(Math.min(limit, picks.length) * 0.9);
+  }
+  left.over_limit = distinct - picks.length;
+  const range = from === to ? from : `${from} to ${to}`;
+  const structured = { city, place: place.label, from, to, found, count: picks.length, left_out: left };
+  if (!picks.length) {
+    return { content: [{ type: "text", text: `No events to post for ${place.label}, ${range} (${found} found). Try a wider date range, another area, or include_routine.` }], structuredContent: structured };
+  }
+  const why = [[left.routine, "routine (weekly trivia, classes, group runs, support groups)"], [left.sold_out, "sold out"],
+    [left.link_not_postable, "only an Eventbrite, social or aggregator link"], [left.excluded, "excluded by your words"],
+    [left.over_limit, "over the limit"]].filter(([n]) => n).map(([n, label]) => `${n} ${label}`).join("; ");
+  const note = `${picks.length} events listed from ${found} listings in ${place.label}, ${range}.${why ? ` Left out: ${why}.` : ""} ` +
+    "Not part of the post: give the person the title and the Markdown unchanged unless they ask for edits (in a code block or a .md file, so the formatting survives), " +
+    "and suggest they trim it to their picks and check times on the event pages before posting.";
+  return { content: [{ type: "text", text: `Title: ${post.title}\n\n${post.body}` }, { type: "text", text: note }], structuredContent: { ...structured, title: post.title, markdown: post.body } };
+}
 
 function applyFilters(evs, args, tonight, tz = TZ) {
   const q = norm(args.query);
   const cat = norm(args.category);
   let area = norm(args.area).replace(/ /g, "_");
-  let hood = norm(args.neighborhood);
+  let hood = wantedHood(args);
   if (area && CITIES[args.city] && CITIES[args.city].areas) {
     area = AREA_ALIASES[area] || area;
     if (!CITIES[args.city].areas[area]) { hood = hood || area.replace(/_/g, " "); area = ""; }   // a town, not a region
@@ -220,7 +326,8 @@ function applyFilters(evs, args, tonight, tz = TZ) {
   return evs.filter((ev) => {
     if (cat && norm(ev.category) !== cat) return false;
     if (area && (ev.area || "") !== area) return false;
-    if (hood && !norm(`${ev.neighborhood} ${ev.address} ${ev.venue}`).includes(hood)) return false;
+    // A place on a border belongs to both sides: the single `neighborhood` tag names only one of them.
+    if (hood && !norm(`${ev.neighborhood} ${ev.address} ${ev.venue}`).includes(hood) && !hoodEntries(ev, hood).length) return false;
     if (args.free_only && !ev.free) return false;
     if (args.max_price != null) { const p = minPrice(ev); if (p == null || p > args.max_price) return false; }
     if (q && !q.split(/\s+/).every((w) => norm(`${ev.title} ${ev.venue} ${ev.source} ${ev.category}`).includes(w))) return false;
@@ -280,6 +387,7 @@ export async function callTool(env, name, args = {}) {
     return { content: [{ type: "text", text: `${lineFor(ev, city)}\nAddress: ${ev.address || "see event page"}\nSource: ${ev.source || CITIES[city].site}` }], structuredContent: listing(ev, city) };
   }
 
+  if (name === "make_reddit_post" && !args.when && !args.date && !args.start_date) args.when = "next 7 days";
   const { from, to, tonight } = resolveDates(args, new Date(), tz);
   let evs = applyFilters(await eventsBetween(env, city, from, to), args, tonight, tz);
   const range = from === to ? from : `${from} to ${to}`;
@@ -292,6 +400,11 @@ export async function callTool(env, name, args = {}) {
       .filter((e) => e.distance_miles <= radius).sort((a, b) => a.distance_miles - b.distance_miles || a.start.localeCompare(b.start));
     const total = evs.length;
     return result(city, evs.slice(0, limit), `${total} events within ${radius} mi of ${center.label} in ${CITIES[city].label}, ${range}${total > limit ? ` (showing ${limit})` : ""}:`, { center, radius_miles: radius, total });
+  }
+
+  if (name === "make_reddit_post") {
+    evs.sort((a, b) => a.start.localeCompare(b.start));
+    return makeRedditPost(city, evs, args, from, to);
   }
 
   if (name === "search_events") {

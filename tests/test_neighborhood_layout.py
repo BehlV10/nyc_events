@@ -112,6 +112,20 @@ class Page(unittest.TestCase):
         self.assertIn('<span class="tag free">Free</span><span class="tag area">Bed-Stuy</span>', html)
         self.assertIn("data-free", html)
 
+    def test_reddit_post_panel(self):
+        with tempfile.TemporaryDirectory() as d:
+            seo.write_seo_files(d, _sample(), 8, 1, SITE)
+            root = os.path.join(d, "neighborhoods")
+            js = open(os.path.join(root, "reddit.js"), encoding="utf-8").read()
+            # the connector's layout, as a plain script
+            self.assertIn("function redditPost(", js)
+            self.assertNotRegex(js, r"(?m)^(?:export|import) ")
+            page = open(os.path.join(root, "crown-heights", "index.html"), encoding="utf-8").read()
+            self.assertRegex(page, r'id="hood-rd-btn" data-src="\.\./reddit\.js\?v=[0-9a-f]{8}"')
+            self.assertIn('/neighborhoods/crown-heights/"', page)
+            self.assertIn('data-place="the East Village"',
+                          open(os.path.join(root, "east-village", "index.html"), encoding="utf-8").read())
+
 
 if __name__ == "__main__":
     unittest.main()
