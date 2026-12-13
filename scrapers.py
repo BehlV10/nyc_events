@@ -4178,6 +4178,7 @@ def scrape_resident_advisor(url, ua):
             id
             title
             startTime
+            endTime
             cost
             contentUrl
             venue {
@@ -4278,6 +4279,16 @@ def scrape_resident_advisor(url, ua):
                     "price": price,
                     "category": guess_category(title, "clubbing"),
                 }
+                end_raw = ev.get("endTime")
+                if end_raw:
+                    try:
+                        end_dt = datetime.fromisoformat(str(end_raw).replace("Z", "+00:00"))
+                        if end_dt.tzinfo is None:
+                            end_dt = end_dt.replace(tzinfo=EASTERN)
+                        if end_dt > dt:
+                            entry["end"] = end_dt.astimezone(timezone.utc).isoformat()
+                    except ValueError:
+                        pass
                 if vaddr:
                     entry["address"] = vaddr.replace(";", ",")
                 if vlat and vlng and abs(vlat) > 1:
