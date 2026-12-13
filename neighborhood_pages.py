@@ -28,6 +28,7 @@ they add that area's events to the list in place, read from its week.json, and t
 (?with=bed-stuy). Day and category chips filter the list.
 """
 
+import hashlib
 import json
 import os
 import re
@@ -518,8 +519,23 @@ _HOOD_CSS = """
   .hood-about summary { cursor:pointer; color:var(--fg); }
   .hood-about p { max-width:680px; }
   .nearby { margin-top:28px; }
+  .rd-open { margin:14px 0 0; }
+  #hood-reddit { margin:12px 0 0; padding:16px; border:1px solid var(--border); border-radius:12px; background:var(--card); font-size:14px; }
+  #hood-reddit h2 { margin:0 0 4px; font-size:17px; } #hood-reddit p { margin:0 0 12px; color:var(--muted); }
+  #hood-reddit p:last-child { margin:10px 0 0; }
+  #hood-reddit select, #hood-reddit .rd-f input, #hood-reddit textarea { font:inherit; font-size:16px; color:var(--fg); background:var(--bg);
+    border:1px solid var(--border); border-radius:8px; padding:6px 8px; }
+  #hood-reddit .rd-f { display:block; margin:0 0 10px; color:var(--muted); font-size:13px; }
+  #hood-reddit .rd-f input, #hood-reddit textarea { display:block; box-sizing:border-box; width:100%; margin-top:4px; }
+  #hood-reddit textarea { font:13px/1.45 ui-monospace,Menlo,Consolas,monospace; resize:vertical; }
+  #hood-reddit .chip.here { cursor:pointer; } #hood-reddit .chip:disabled { opacity:.5; cursor:default; }
+  .rd-row { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin:0 0 10px; }
+  .rd-check { display:flex; gap:8px; align-items:center; margin:0 0 12px; }
+  .rd-on .ev { grid-template-columns:24px 58px 64px minmax(0,1fr); }
+  .ev-pick { width:20px; height:20px; margin:3px 0 0; accent-color:var(--accent); }
   @media (max-width:640px) {
     .ev { grid-template-columns:46px 52px minmax(0,1fr); gap:10px; }
+    .rd-on .ev { grid-template-columns:22px 46px 52px minmax(0,1fr); }
     .ev-img { width:52px; height:52px; }
     .hood-search input { width:150px; }
     .hood-bar .row { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; }
@@ -534,7 +550,7 @@ var root=document.getElementById('hood'); if(!root) return;
 document.documentElement.classList.add('hood-js');
 var me=root.getAttribute('data-slug'), base=root.getAttribute('data-base');
 var list=document.getElementById('hood-list'), countEl=document.getElementById('hood-count');
-var serverHTML=list.innerHTML, on=[], day='week', cat='', free=false, cache={}, names={};
+var serverHTML=list.innerHTML, on=[], day='week', cat='', free=false, cache={}, names={}, rd=null;
 document.querySelectorAll('.chip.near').forEach(function(a){names[a.getAttribute('data-slug')]=a.getAttribute('data-name');});
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function today(){return new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York'}).format(new Date());}
@@ -579,7 +595,7 @@ function apply(){
   list.querySelectorAll('.day').forEach(function(sec){
     var d=sec.getAttribute('data-day'), dayOk=d>=t&&(day==='week'||(day==='today'&&d===t)||(we&&we[d])), any=false;
     sec.querySelectorAll('.ev').forEach(function(li){
-      var ok=dayOk&&(!cat||li.getAttribute('data-cat')===cat)&&(!free||li.hasAttribute('data-free'));
+      var ok=dayOk&&(!rd||rd.dayOk(d))&&(!cat||li.getAttribute('data-cat')===cat)&&(!free||li.hasAttribute('data-free'));
       li.hidden=!ok; if(ok){any=true;n++;}
     });
     sec.hidden=!any;
@@ -591,7 +607,22 @@ function apply(){
   var empty=document.getElementById('hood-empty'); empty.hidden=!!n;
   var q=on.length?'?with='+on.join(','):location.pathname;
   if(history.replaceState) history.replaceState(null,'',q+location.hash);
+  if(rd) rd.sync();
 }
+var rdBtn=document.getElementById('hood-rd-btn');
+function reddit(){
+  if(rd){rd.toggle(); return;}
+  if(rdBtn.disabled) return; rdBtn.disabled=true;
+  var s=document.createElement('script'); s.src=rdBtn.getAttribute('data-src');
+  s.onerror=function(){rdBtn.disabled=false; s.remove();};
+  s.onload=function(){rdBtn.disabled=false; rd=window.hoodReddit({root:root,list:list,esc:esc,today:today,apply:apply,
+    names:function(){return [root.getAttribute('data-name')].concat(on.map(function(x){return names[x];}));},
+    records:function(){var slugs=[me].concat(on); return Promise.all(slugs.map(load)).then(function(all){var seen={},out=[];
+      all.forEach(function(rs,i){rs.forEach(function(r){if(!seen[r.id]){seen[r.id]=1; out.push(Object.assign({},r,{_area:i?names[slugs[i]]:''}));}});}); return out;});}});
+    rd.toggle();};
+  document.head.appendChild(s);
+}
+if(rdBtn) rdBtn.addEventListener('click',reddit);
 document.querySelectorAll('.chip.near').forEach(function(a){
   a.setAttribute('role','button'); a.setAttribute('aria-pressed','false');
   a.addEventListener('click',function(ev){ev.preventDefault(); var s=a.getAttribute('data-slug'), i=on.indexOf(s);
@@ -618,8 +649,113 @@ if(input){
 var want=(new URLSearchParams(location.search).get('with')||'').split(',').filter(function(s){return names[s];});
 want.forEach(function(s){on.push(s); var a=document.querySelector('.chip.near[data-slug="'+s+'"]'); if(a) a.setAttribute('aria-pressed','true');});
 if(on.length) draw(); else apply();
+if(rdBtn&&location.hash==='#reddit') reddit();
 })();
 </script>"""
+
+
+# "Make a Reddit post" (for a neighborhood subreddit's moderator): loaded on the first click, or by a link to the
+# page's #reddit. reddit_post.js is the layout, shared with the connector's make_reddit_post tool; this is the panel.
+_REDDIT_PANEL_JS = r"""
+window.hoodReddit=function(api){
+  var root=api.root, list=api.list, panel=document.getElementById('hood-reddit'), btn=document.getElementById('hood-rd-btn');
+  var ticks={}, recs={}, open=false, run=0;
+  panel.innerHTML='<h2>Make a Reddit post</h2>'
+    +'<p>Tick the events you want, then copy. The filters, nearby neighborhoods and dates all apply. Weekly nights, classes, support groups and Eventbrite or Instagram links start unticked.</p>'
+    +'<div class="rd-row"><label>From <select id="rd-from"></select></label><label>To <select id="rd-to"></select></label>'
+    +'<button type="button" class="chip" id="rd-all">Tick all</button><button type="button" class="chip" id="rd-none">Untick all</button></div>'
+    +'<label class="rd-check"><input type="checkbox" id="rd-site" checked> Include one line linking to '+api.esc(root.getAttribute('data-site'))+'</label>'
+    +'<label class="rd-f">Title<input id="rd-title" readonly></label>'
+    +'<label class="rd-f">Post<textarea id="rd-body" rows="10" readonly></textarea></label>'
+    +'<div class="rd-row"><button type="button" class="chip here" id="rd-copy">Copy post</button><button type="button" class="chip" id="rd-copy-title">Copy title</button>'
+    +'<button type="button" class="chip" id="rd-close">Close</button><span id="rd-msg" role="status"></span></div>'
+    +'<p>On Reddit, switch the post box to Markdown before pasting.</p>';
+  function $(id){return document.getElementById(id);}
+  var from=$('rd-from'), to=$('rd-to'), body=$('rd-body'), title=$('rd-title'), msg=$('rd-msg');
+  function pick(r){
+    return {title:r.n,url:r.u,venue:r.v,date:r.d,time:r.w?r.t.slice(11,16):null,price:r.p,free:!!r.f,category:r.c,place:r._area,
+      also:r.a?r.a.charAt(0).toLowerCase()+r.a.slice(1).replace(/\.$/,''):''};
+  }
+  function ticked(r){ if(!(r.id in ticks)){var p=pick(r); ticks[r.id]=postableLink(p.url)&&!isRoutine(p);} return ticks[r.id]; }
+  function shown(){
+    var out=[]; list.querySelectorAll('.day').forEach(function(s){ if(!s.hidden) s.querySelectorAll('.ev').forEach(function(li){ if(!li.hidden) out.push(li); }); });
+    return out;
+  }
+  function write(){
+    var rows=shown().map(function(li){return recs[li.getAttribute('data-id')];}).filter(function(r){return r&&ticked(r);});
+    var names=api.names(), place=names.length>1?names.slice(0,-1).join(', ')+' and '+names[names.length-1]:root.getAttribute('data-place');
+    msg.textContent=rows.length+' event'+(rows.length===1?'':'s')+' ticked';
+    $('rd-copy').disabled=$('rd-copy-title').disabled=!rows.length;
+    if(!rows.length){title.value=''; body.value=''; return;}
+    var post=redditPost({place:place,from:from.value,to:to.value,picks:collapseRepeats(rows.map(pick)),
+      site:$('rd-site').checked?{name:root.getAttribute('data-site'),url:root.getAttribute('data-url')}:null});
+    title.value=post.title; body.value=post.body;
+    if(post.body.length>REDDIT_MAX_CHARS) msg.textContent+=': too long for one Reddit post, so untick some';
+  }
+  function sync(){
+    if(!open) return;
+    var mine=++run;
+    api.records().then(function(rs){
+      if(mine!==run||!open) return;
+      recs={}; rs.forEach(function(r){recs[r.id]=r;});
+      list.querySelectorAll('.ev').forEach(function(li){
+        var r=recs[li.getAttribute('data-id')], box=li.querySelector('.ev-pick');
+        if(!r) return;
+        if(!box){box=document.createElement('input'); box.type='checkbox'; box.className='ev-pick'; box.setAttribute('aria-label','Include '+r.n); li.insertBefore(box,li.firstChild);}
+        box.checked=ticked(r);
+      });
+      write();
+    });
+  }
+  function setAll(v){shown().forEach(function(li){ticks[li.getAttribute('data-id')]=v;}); sync();}
+  function copy(field,what){
+    function done(ok){msg.textContent=ok?what+' copied':'Copy didn\u2019t work here: select the text and copy it'; if(!ok){field.focus(); field.select();}}
+    if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(field.value).then(function(){done(true);},function(){done(false);});
+    else {field.focus(); field.select(); var ok=false; try{ok=document.execCommand('copy');}catch(e){} done(ok);}
+  }
+  function toggle(v){
+    open=v; panel.hidden=!v; btn.setAttribute('aria-expanded',v?'true':'false'); root.classList.toggle('rd-on',v);
+    if(v) fillDates(); else list.querySelectorAll('.ev-pick').forEach(function(x){x.remove();});
+    api.apply();
+  }
+  function fillDates(){
+    if(from.options.length) return;
+    var t=api.today(), d=new Date(t+'T12:00:00Z'), html='';
+    for(var i=0;i<=7;i++){var iso=d.toISOString().slice(0,10); html+='<option value="'+iso+'">'+shortDate(iso)+'</option>'; d.setUTCDate(d.getUTCDate()+1);}
+    from.innerHTML=to.innerHTML=html; to.selectedIndex=6;
+  }
+  list.addEventListener('change',function(e){ if(e.target.className!=='ev-pick') return;
+    ticks[e.target.parentNode.getAttribute('data-id')]=e.target.checked; write(); });
+  from.addEventListener('change',function(){if(to.value<from.value) to.value=from.value; api.apply();});
+  to.addEventListener('change',function(){if(to.value<from.value) from.value=to.value; api.apply();});
+  $('rd-all').addEventListener('click',function(){setAll(true);}); $('rd-none').addEventListener('click',function(){setAll(false);});
+  $('rd-site').addEventListener('change',write); $('rd-close').addEventListener('click',function(){toggle(false); btn.focus();});
+  $('rd-copy').addEventListener('click',function(){copy(body,body.value.length>REDDIT_MAX_CHARS?'Post (too long for Reddit: untick some)':'Post');}); $('rd-copy-title').addEventListener('click',function(){copy(title,'Title');});
+  return {toggle:function(){toggle(!open);}, sync:sync, dayOk:function(d){return !open||(d>=from.value&&d<=to.value);}};
+};
+"""
+
+
+def reddit_js():
+    """/neighborhoods/reddit.js: the shared post layout and the page's panel, or "" when the layout file isn't here."""
+    if not hasattr(reddit_js, "_cache"):
+        path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "connector", "reddit_post.js")
+        try:
+            with open(path, encoding="utf-8") as f:
+                layout = re.sub(r"(?m)^export ", "", f.read())
+            reddit_js._cache = "(function(){\n" + layout + _REDDIT_PANEL_JS + "})();\n"
+        except OSError:
+            reddit_js._cache = ""
+    return reddit_js._cache
+
+
+def _reddit_button():
+    js = reddit_js()
+    if not js:
+        return ""
+    version = hashlib.md5(js.encode("utf-8")).hexdigest()[:8]
+    return (f'<button type="button" class="chip" id="hood-rd-btn" data-src="../reddit.js?v={version}" aria-expanded="false" '
+            f'aria-controls="hood-reddit">Make a Reddit post</button>')
 
 
 def _cat_label(c):
@@ -693,7 +829,8 @@ def render_neighborhood_page(n, hoods, site_url=None):
              f'<p>{escape(h["about"])} Places within a block or two of the edge are listed on both neighborhoods\' pages.</p></details>'
              if h.get("about") else "")
     main_html = f"""  {_SPRITE}
-  <div id="hood" data-slug="{slug}" data-name="{escape(h['name'])}" data-base="../../">
+  <div id="hood" data-slug="{slug}" data-name="{escape(h['name'])}" data-place="{escape(h['place'])}" data-base="../../"
+    data-site="{escape(seo.SITE_NAME)}" data-url="{escape(seo.page_url(path, site_url))}">
   <div class="hood-hero">
     <div class="hood-top"><p class="hood-crumb"><a href="../">Neighborhoods</a> / {escape(borough)}</p>
       <label class="hood-search js-only"><input id="hood-q" list="hood-dl" placeholder="Go to a neighborhood" aria-label="Go to another neighborhood"><datalist id="hood-dl"></datalist></label></div>
@@ -704,6 +841,8 @@ def render_neighborhood_page(n, hoods, site_url=None):
     <div class="row"><span class="chip here">{escape(h['name'])}</span>{('<span class="lbl">Add nearby</span>' + near_html) if near_html else ""}</div>
     <div class="row js-only">{day_html}<span class="lbl"></span>{cat_html}</div>
   </div>
+  <div class="rd-open js-only">{_reddit_button() if shown else ""}</div>
+  <section id="hood-reddit" aria-label="Make a Reddit post" hidden></section>
   <p class="hood-count" id="hood-count" aria-live="polite"></p>
   <div id="hood-list">{_day_sections(rows)}</div>
   <p class="hood-empty" id="hood-empty" hidden>Nothing matches. Try the next 7 days, turn off a filter, or add a nearby neighborhood.</p>
@@ -766,6 +905,11 @@ def write_neighborhood_pages(base_dir, hoods, site_url=None):
         json.dump({area_info(s)["name"]: s for s in hoods if area_info(s) and _listed(s, hoods)}, f,
                   ensure_ascii=False, separators=(",", ":"))
     written.append(path)
+    if reddit_js():
+        path = os.path.join(root, "reddit.js")
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(reddit_js())
+        written.append(path)
     for slug, n in hoods.items():
         h = area_info(slug)
         if not h:

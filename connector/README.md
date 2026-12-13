@@ -18,6 +18,7 @@ Settings → Connectors → **Add custom connector** → paste the endpoint URL.
 | --- | --- |
 | `search_events` | Date words (today, tonight, this weekend, a weekday, YYYY-MM-DD) + area, neighborhood, category, free/max price, keywords |
 | `events_near` | Events within a radius of lat/lng or a neighborhood/venue name, nearest first (SF places use fixed centres from `places.js`) |
+| `make_reddit_post` | A neighborhood, area or city over up to 14 days as a Reddit post (title + Markdown). Leaves out routine listings, sold-out events and links posts avoid, and says how many. Text only: it never posts |
 | `get_event` | One listing by id |
 | `list_categories` / `list_areas` | Counts for the next three weeks |
 
@@ -30,6 +31,10 @@ event's own page; text output asks the model to share the link and credit the si
    (`server.py export sf html`) writes `sanfrancisco/api/v1/` for city `sf`.
 2. `scripts/publish_api_kv.py --city nyc|boston|sf` pushes them to the `EVENTS_API` KV namespace.
 3. This Worker reads KV (cached a few minutes per isolate).
+
+`reddit_post.js` is the post layout, with no imports: `neighborhood_pages.py` also copies it into the site's
+`/neighborhoods/reddit.js` for the "Make a Reddit post" panel (link straight to it with `#reddit`). The Worker is
+deployed by hand from this folder (`npx wrangler deploy`); the site picks the file up on its next build.
 
 ## Tests
 

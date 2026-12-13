@@ -29,6 +29,7 @@ the next two weeks; listings refresh at least twice a day.
 | "...in Brooklyn / in Cambridge" | \`search_events\` with \`area\` |
 | "...in Williamsburg / the West Village / Jamaica Plain" | \`search_events\` with \`neighborhood\`, or \`events_near\` |
 | "near me / near Prospect Park / near Harvard Square" | \`events_near\` (\`near\` = place name, or \`lat\`/\`lng\` if you have them) |
+| "Make a Reddit post / a Markdown list of what's on in Crown Heights next week" | \`make_reddit_post\` |
 | Full details for one event the person picked | \`get_event\` with its \`id\` |
 | "What kinds of things are on?" | \`list_categories\`, \`list_areas\` |
 
@@ -59,6 +60,14 @@ For "plan my Saturday night in Brooklyn" style requests:
 2. Pick one or two strong options, then \`events_near\` around that venue for something before or
    after (a market, a bar event, late music), with the same \`when\`.
 3. Offer a simple timeline (e.g. 7:00 show, 9:30 late set two blocks away) with each event's link.
+
+## Write a Reddit post
+
+- \`make_reddit_post\` takes \`neighborhood\` (or \`area\`) and \`when\` or \`start_date\` + \`end_date\`, and returns a title and
+  finished Markdown. Pass it on unchanged in a code block or a .md file; don't rebuild the list from \`search_events\`.
+- It already leaves out weekly trivia, classes, group runs and support groups; \`include_routine: true\` brings them
+  back, \`exclude\` drops venues or words, \`include_site_link: false\` drops the credit line.
+- If they want fewer, better picks or a sentence per event, edit the list with them. Never invent details or links.
 
 ## Write the answer
 
