@@ -4674,7 +4674,11 @@ def scrape_silvana(url, ua, venue=None, address=None):
                             hr += 12
                         elif m_hm.group(3) == "am" and hr == 12:
                             hr = 0
-                dt = datetime(year, mo, day, hr, mn, tzinfo=EASTERN).astimezone(timezone.utc)
+                dt_local = datetime(year, mo, day, hr, mn, tzinfo=EASTERN)
+                if m_time and 0 <= hr < 4:
+                    # Late-night/midnight sets (12am-3:59am) listed under date D happen on the night of D.
+                    dt_local += timedelta(days=1)
+                dt = dt_local.astimezone(timezone.utc)
                 if dt < now:
                     continue
                 events.append({
@@ -5441,8 +5445,12 @@ def scrape_tv_eye(url, ua, venue="TV Eye", address="1647 George St, Ridgewood, N
             "address": address,
             "category": "music",
             "price": None,
+            "time_unknown": True,
         })
     return events
+
+
+_LPR_INHOUSE_SPACE_RE = re.compile(r"(?i)\b(?:main\s+space|gallery|lpr|le\s+poisson\s+rouge|poisson\s+rouge)\b")
 
 
 def scrape_le_poisson_rouge(url, ua):
@@ -5462,6 +5470,11 @@ def scrape_le_poisson_rouge(url, ua):
         if not cards:
             break
         for c in cards:
+            # Skip offsite "LPR Presents" shows at other venues (including out-of-state CA tour dates).
+            space_el = c.select_one(".spaceTitle") or c.select_one(".event_space")
+            space_txt = space_el.get_text(" ", strip=True) if space_el else ""
+            if space_txt and not _LPR_INHOUSE_SPACE_RE.search(space_txt):
+                continue
             title_el = c.select_one(".black_visible") or c.select_one(".entry-title")
             if not title_el:
                 continue
@@ -6068,7 +6081,12 @@ def scrape_lincoln_square_bid(url, ua, max_pages=6):
 
             if end_dt < now:
                 continue
-            ev_dt = start_dt if start_dt >= now else now
+            if start_dt >= now:
+                ev_dt = start_dt
+            else:
+                # Ongoing multi-day event: anchor to today's ET date at the parsed start time (or noon if all-day)
+                # rather than the scraper's wall-clock `now`.
+                ev_dt = datetime(today.year, today.month, today.day, s_hour, s_min, tzinfo=EASTERN).astimezone(timezone.utc)
             if ev_dt > horizon:
                 continue
 
@@ -8112,9 +8130,13 @@ def scrape_boletosexpress(url, ua):
             continue
         seen.add((name, dt))
         label = (card.select_one(".musicLabel").get_text(strip=True) if card.select_one(".musicLabel") else "").lower()
-        venue = location.split(",")[0].strip() or "Boletos Express"
-        events.append({"name": name, "date": dt.isoformat(), "url": link, "venue": venue, "address": location,
-                       "price": None, "category": "clubbing" if "party" in label or "fiesta" in name.lower() else "music"})
+        loc_parts = [p.strip() for p in location.split(",") if p.strip()]
+        venue = loc_parts[0] if loc_parts else location.strip() or "New York, NY"
+        entry = {"name": name, "date": dt.isoformat(), "url": link, "venue": venue, "address": location,
+                 "price": None, "category": "clubbing" if "party" in label or "fiesta" in name.lower() else "music"}
+        if not t:
+            entry["time_unknown"] = True
+        events.append(entry)
     return events
 
 
@@ -11073,8 +11095,9 @@ def scrape_brooklyn_brainery(url, ua):
 # --- Curated Recurring NYC Events ---
 # --- Generic feed engines (ported from Boston events + new high-yield NYC aggregators) ---
 
-def _local_iso_to_utc(raw, tz=EASTERN):
-    """Parse an ISO timestamp; naive values are the venue's local wall-clock time."""
+def _local_iso_to_utc(raw, tz=EASTERN, assume_local_tz=False):
+    """Parse an ISO timestamp; naive values are the venue's local wall-clock time.
+    When assume_local_tz=True, a +00:00/Z offset is treated as a misconfigured local timestamp."""
     if not raw:
         return None
     try:
@@ -11089,7 +11112,7 @@ def _local_iso_to_utc(raw, tz=EASTERN):
             dt = datetime.fromisoformat(f"{m.group(1)}T{hour:02d}:{m.group(3)}")
         except ValueError:
             return None
-    if dt.tzinfo is None:
+    if dt.tzinfo is None or (assume_local_tz and dt.utcoffset() == timedelta(0)):
         dt = dt.replace(tzinfo=tz)
     return dt.astimezone(timezone.utc)
 
@@ -11136,8 +11159,12 @@ def _extract_jsonld_events(soup, base_url=None):
                         stack.append(v)
 
 
-def _jsonld_event_to_entry(ev, base_url=None):
-    dt = _local_iso_to_utc(ev.get("startDate"))
+_BOROUGH_ONLY_VENUES = {"manhattan", "brooklyn", "queens", "bronx", "the bronx", "staten island"}
+_TITLE_AT_PLACE_RE = re.compile(r"\bat\s+([^|–—•]{3,80})$", re.I)
+
+
+def _jsonld_event_to_entry(ev, base_url=None, assume_local_tz=False):
+    dt = _local_iso_to_utc(ev.get("startDate"), assume_local_tz=assume_local_tz)
     if dt is None:
         return None
     mode = str(ev.get("eventAttendanceMode") or "").lower()
@@ -11177,6 +11204,13 @@ def _jsonld_event_to_entry(ev, base_url=None):
         "venue": html.unescape(venue).strip() if venue else None,
         "price": price,
     }
+    if entry["venue"] and entry["venue"].lower() in _BOROUGH_ONLY_VENUES:
+        m_place = _TITLE_AT_PLACE_RE.search(entry["name"])
+        if m_place:
+            place = m_place.group(1).strip(" .,-")
+            if place and place.lower() not in _BOROUGH_ONLY_VENUES:
+                entry["borough"] = entry["venue"].lower().replace("the ", "")
+                entry["venue"] = place
     address = _jsonld_address(loc)
     if address:
         entry["address"] = address
@@ -11186,7 +11220,7 @@ def _jsonld_event_to_entry(ev, base_url=None):
             entry["lat"], entry["lng"] = float(geo["latitude"]), float(geo["longitude"])
         except (KeyError, TypeError, ValueError):
             pass
-    end = _local_iso_to_utc(ev.get("endDate"))
+    end = _local_iso_to_utc(ev.get("endDate"), assume_local_tz=assume_local_tz)
     if end is not None and end > dt:
         entry["end"] = end.isoformat()  # lets a multi-day festival show on each day it runs
     desc = ev.get("description")
@@ -11254,20 +11288,21 @@ def _allevents_card_times(soup):
     return out
 
 
-def scrape_jsonld(url, ua, venue_prefix=None, address_fallback=None, venue=None, address=None):
+def scrape_jsonld(url, ua, venue_prefix=None, address_fallback=None, venue=None, address=None, assume_local_tz=False):
     """Generic schema.org JSON-LD Event scraper for any page that embeds Events.
 
     venue_prefix / address_fallback: for campuses whose JSON-LD names only the room
     ("Stage One", address "NY") -> "Wagner College (Stage One)" at the campus address.
     venue / address: one-location pages whose JSON-LD names a neighborhood, not the place
-    ("NYC - Tribeca", "New York  NY")."""
+    ("NYC - Tribeca", "New York  NY").
+    assume_local_tz: treat +00:00/Z offsets as misconfigured local Eastern wall-clock times."""
     soup = fetch_soup(url, ua)
     events = []
     seen = {}
     now = datetime.now(timezone.utc)
     card_times = _allevents_card_times(soup) if "allevents.in" in url else {}
     for ev in _extract_jsonld_events(soup, url):
-        entry = _jsonld_event_to_entry(ev, url)
+        entry = _jsonld_event_to_entry(ev, url, assume_local_tz=assume_local_tz)
         if not entry or not entry.get("name"):
             continue
         local = datetime.fromisoformat(entry["date"]).astimezone(EASTERN)
@@ -11280,8 +11315,10 @@ def scrape_jsonld(url, ua, venue_prefix=None, address_fallback=None, venue=None,
             if found:
                 local = local.replace(hour=found[0], minute=found[1])
                 entry["date"] = local.astimezone(timezone.utc).isoformat()
-            elif local.date() == now.astimezone(EASTERN).date():
-                entry.setdefault("_keep_today", True)
+            else:
+                entry["time_unknown"] = True
+                if local.date() == now.astimezone(EASTERN).date():
+                    entry.setdefault("_keep_today", True)
         if entry["date"] < now.isoformat() and not entry.pop("_keep_today", False):
             continue
         if venue_prefix:
@@ -14319,7 +14356,17 @@ def _partiful_entry(ev, fallback_url):
         return None
     loc = ev.get("locationInfo") or {}
     maps = loc.get("mapsInfo") or {}
-    vname = loc.get("displayName") or maps.get("name") or loc.get("approximateLocation") or "New York"
+    addr_lines = maps.get("addressLines")
+    first_addr = str(addr_lines[0]).strip() if isinstance(addr_lines, list) and addr_lines and str(addr_lines[0]).strip() else ""
+    vname = (
+        loc.get("displayName")
+        or maps.get("name")
+        or first_addr
+        or loc.get("neighborhood")
+        or loc.get("approximateLocation")
+        or maps.get("approximateLocation")
+        or "New York"
+    )
     entry = {
         "name": html.unescape(title)[:160],
         "date": dt.isoformat(),
@@ -14328,10 +14375,11 @@ def _partiful_entry(ev, fallback_url):
         "price": _partiful_price(ev),
         "category": guess_category(title, "community", venue=vname),
     }
-    addr_lines = maps.get("addressLines")
     if isinstance(addr_lines, list) and addr_lines:
         entry["address"] = ", ".join(str(x) for x in addr_lines)
-    elif loc.get("approximateLocation"):
+    if loc.get("neighborhood"):
+        entry["neighborhood"] = loc["neighborhood"]
+    elif not entry.get("address") and loc.get("approximateLocation"):
         entry["neighborhood"] = loc["approximateLocation"]
     return entry
 
@@ -16474,7 +16522,7 @@ _ALL_VENUES = [
     {"name": "Brooklyn Comedy Collective (own calendar)", "url": "https://www.brooklyncc.com/show-schedule", "ua": UA_CHROME, "scraper": scrape_squarespace_calendar, "default_category": "comedy"},
     {"name": "Pioneer Works", "url": "https://pioneerworks.org/programs", "ua": UA_CHROME, "scraper": scrape_html_cards, "default_category": "art", "kwargs": {"link_re": "^/programs/[^/]+$", "venue": "Pioneer Works", "address": "159 Pioneer St, Brooklyn, NY 11231"}},
     {"name": "Jackson Heights Insider (Queens events)", "url": "https://www.jacksonheightsinsider.com/events", "ua": UA_CHROME, "scraper": scrape_jsonld, "default_category": "community"},
-    {"name": "Industry City", "url": "https://industrycity.com/events/", "ua": UA_CHROME, "scraper": scrape_jsonld, "default_category": "community"},
+    {"name": "Industry City", "url": "https://industrycity.com/events/", "ua": UA_CHROME, "scraper": scrape_jsonld, "default_category": "community", "kwargs": {"assume_local_tz": True}},
     {"name": "City Parks Foundation (SummerStage, Marionettes, Playgrounds)", "url": "https://cityparksfoundation.org/calendar/", "ua": UA_CHROME, "scraper": scrape_jsonld, "default_category": "outdoors"},
     {"name": "Fort Greene Park Conservancy", "url": "https://www.fortgreenepark.org/calendar", "ua": UA_CHROME, "scraper": scrape_squarespace_calendar, "default_category": "outdoors"},
     {"name": "Pelham Bay Park Conservancy", "url": "https://www.pelhambaypark.org/events", "ua": UA_CHROME, "scraper": scrape_squarespace_calendar, "default_category": "outdoors"},
