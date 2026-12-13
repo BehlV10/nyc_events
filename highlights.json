@@ -9331,5 +9331,41 @@
     "start_date": "2026-12-14",
     "expires": "2026-12-14",
     "note": "A dark-comedy solo show taking a lighthearted look at grief, mortality, and unexpected medical twists."
+  },
+  {
+    "id": "dec15-martha-graham-the-mother",
+    "match": {
+      "name_contains": "martha graham",
+      "venue_contains": "the new york public library fo"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-15",
+    "expires": "2026-12-15",
+    "note": "Last chance to catch this exhibition exploring the groundbreaking choreography and legacy of Martha Graham."
+  },
+  {
+    "id": "dec16-a-new-york-evening-with",
+    "match": {
+      "name_contains": "a new york evening",
+      "venue_contains": "florence gould theater at l'al"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-16",
+    "expires": "2026-12-16",
+    "note": "An intimate evening of conversation and live music with singer-songwriter Sara Bareilles in a cozy Midtown theater."
+  },
+  {
+    "id": "dec17-ms-lauryn-hill-wyclef-je",
+    "match": {
+      "name_contains": "ms. lauryn hill & wyclef jean",
+      "venue_contains": "barclays center"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-17",
+    "expires": "2026-12-17",
+    "note": "Ms. Lauryn Hill and Wyclef Jean celebrate three decades of the Fugees' landmark album with a massive arena night in Brooklyn."
   }
 ]
