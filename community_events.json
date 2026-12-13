@@ -1,1 +1,15 @@
-[]
+[
+  {
+    "name": "Fifth Avenue Holiday Open Streets",
+    "venue": "Fifth Avenue (48th to 57th St)",
+    "date": "2026-12-13T17:00:00+00:00",
+    "url": "https://fifthavenue.nyc/",
+    "category": "community",
+    "price": "Free",
+    "city": "manhattan",
+    "address": "5th Ave between 48th St and 57th St, New York, NY 10022",
+    "description": "Car-free pedestrian holiday promenade on Fifth Avenue from 48th to 57th Street (12:00 PM – 6:00 PM) with live entertainment, pop-ups, food, and holiday window viewing.",
+    "_is_community": true,
+    "_source_venue": "Community Submission"
+  }
+]

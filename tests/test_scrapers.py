@@ -1317,11 +1317,9 @@ class TestNYCEvents(unittest.TestCase):
         self.assertGreaterEqual(len(mcny_events), 1)
         self.assertTrue(any("Free Late-Night Wednesday" in e["name"] for e in mcny_events))
 
-        # 4. Gamestoria in Queens (Astoria)
-        self.assertIn("Gamestoria", venue_dict)
-        gamestoria_events = venue_dict["Gamestoria"]
-        self.assertGreaterEqual(len(gamestoria_events), 1)
-        self.assertTrue(any("Dungeons & Dragons" in e["name"] for e in gamestoria_events))
+        # 4. Gamestoria in Queens (Astoria) — scraped live via Google Calendar iCal in DIRECT_CALENDARS
+        gamestoria_live = [v for v in scrapers.DIRECT_CALENDARS if "Gamestoria" in v["name"]]
+        self.assertTrue(gamestoria_live)
         geo_gamestoria = resolve_event_geo({"venue": "Gamestoria"})
         self.assertIsNotNone(geo_gamestoria)
         self.assertEqual(geo_gamestoria["neighborhood"], "Astoria")

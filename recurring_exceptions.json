@@ -1,0 +1,9 @@
+{
+  "_comment": "Google Calendar-style EXDATE cancellations and holiday blackouts for recurring weekly events. Add ISO dates (YYYY-MM-DD) under 'cancellations' by venue name, 'Venue :: Event Name', or '*' for all recurring events.",
+  "us_holiday_blackout": true,
+  "holiday_open_overrides": {},
+  "cancellations": {
+    "Grace Church": ["2026-11-27"],
+    "The World's Borough Bookshop": ["2026-11-28"]
+  }
+}

@@ -8955,7 +8955,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
       }}
     }}
 
-    function stateToHash() {{
+    function buildStateHash() {{
       const params = new URLSearchParams();
       const q = searchInput.value.trim();
       if (q) params.set('q', q);
@@ -9001,7 +9001,11 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
       if (currentView !== 'list') params.set('v', currentView);
       if (showPastToday) params.set('past', '1');
 
-      const hash = params.toString();
+      return params.toString();
+    }}
+
+    function stateToHash() {{
+      const hash = buildStateHash();
       history.replaceState(null, '', hash ? '#' + hash : location.pathname + location.search);
     }}
 
@@ -9148,7 +9152,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
       }}
     }}
 
-    function apply() {{
+    function apply(syncHash) {{
       // My Schedule shows everything saved, whatever the category and borough boxes say.
       const boxOn = b => starredOnly || b.checked;
       const cats = new Set(Array.from(catBoxes).filter(boxOn).map(b => b.value));
@@ -9608,7 +9612,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
       if (currentView === 'map' && (leafletMap || glMap)) {{
         updateMapMarkers();
       }}
-      stateToHash();
+      if (syncHash !== false) stateToHash();
     }}
 
     function renderCal() {{
@@ -9929,8 +9933,10 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     const btnShareFilter = document.getElementById('btn-share-filter');
     if (btnShareFilter) {{
       btnShareFilter.addEventListener('click', async () => {{
+        const h = buildStateHash();
+        const shareUrl = location.href.split('#')[0] + (h ? '#' + h : '');
         try {{
-          await navigator.clipboard.writeText(location.href);
+          await navigator.clipboard.writeText(shareUrl);
           const shareText = document.getElementById('share-btn-text');
           if (shareText) shareText.textContent = '✓ Copied Link!';
           btnShareFilter.classList.add('copied');
@@ -9939,14 +9945,14 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
             btnShareFilter.classList.remove('copied');
           }}, 2000);
         }} catch (_) {{
-          prompt('Copy this link to share your filtered view:', location.href);
+          prompt('Copy this link to share your filtered view:', shareUrl);
         }}
       }});
     }}
 
     window.addEventListener('hashchange', () => {{
       hashToState();
-      apply();
+      apply(false);
     }});
 
     locChips.forEach(chip => {{
@@ -10976,7 +10982,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
 
     loadStarredState();
     hashToState();
-    apply();
+    apply(false);
   </script>
 </body>
 </html>"""

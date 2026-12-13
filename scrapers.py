@@ -5450,6 +5450,493 @@ def scrape_tv_eye(url, ua, venue="TV Eye", address="1647 George St, Ridgewood, N
     return events
 
 
+_YOUNG_ETHELS_CAT_MAP = {
+    "music": "music",
+    "comedy": "comedy",
+    "standup": "comedy",
+    "stand-up": "comedy",
+    "improv": "comedy",
+    "improv comedy": "comedy",
+    "open mic": "comedy",
+    "trivia": "gaming",
+    "reading": "books",
+    "poetry": "books",
+    "staged reading": "theater",
+    "draglesque": "theater",
+    "burlesque": "theater",
+    "magic": "theater",
+    "variety": "theater",
+    "theater": "theater",
+    "theatre": "theater",
+    "dance": "dance",
+    "film": "film",
+}
+
+
+def _parse_young_ethels_time(text):
+    """Parse start time from Young Ethel's time strings (e.g. '4:30pm', '1-4pm',
+    '9pm-midnight', 'Free shows at 7,8,9, and 10pm', 'All day')."""
+    if not text:
+        return (19, 0)
+    low = text.strip().lower()
+    if "all day" in low:
+        return (12, 0)
+    # Range sharing a single trailing am/pm, e.g. '1-4pm', '3-6pm'
+    m = re.search(
+        r"\b(1[0-2]|0?[1-9])(?::([0-5]\d))?\s*[-–—]\s*(?:1[0-2]|0?[1-9])(?::[0-5]\d)?\s*(am|pm)\b",
+        low,
+    )
+    if m:
+        hour, minute, ampm = int(m.group(1)), int(m.group(2) or 0), m.group(3)
+        if ampm == "pm" and hour != 12:
+            hour += 12
+        elif ampm == "am" and hour == 12:
+            hour = 0
+        return (hour, minute)
+    # Multi-show list sharing trailing am/pm, e.g. 'Free shows at 7,8,9, and 10pm'
+    m = re.search(
+        r"\b(1[0-2]|0?[1-9])(?:\s*,\s*(?:1[0-2]|0?[1-9]))+(?:\s*,?\s*and\s+(?:1[0-2]|0?[1-9]))?\s*(am|pm)\b",
+        low,
+    )
+    if m:
+        hour, ampm = int(m.group(1)), m.group(2)
+        if ampm == "pm" and hour != 12:
+            hour += 12
+        elif ampm == "am" and hour == 12:
+            hour = 0
+        return (hour, 0)
+    return _parse_12h_time(low, default=(19, 0))
+
+
+def scrape_young_ethels(url, ua, venue="Young Ethel's", address="506 5th Ave, Brooklyn, NY 11215"):
+    """Young Ethel's (Park Slope / South Slope): server-rendered list of day `<li>` blocks
+    with `<time datetime="YYYY-MM-DD...">` and nested event `<li>` items containing
+    `<time>` and `TITLE (Category)`."""
+    soup = fetch_soup(url, ua=ua)
+    events = []
+    for day_time in soup.select("ul > li > time[datetime]"):
+        day_li = day_time.parent
+        sub_ul = day_li.find("ul") if day_li else None
+        if not sub_ul:
+            continue
+        dt_attr = (day_time.get("datetime") or "").strip()
+        dm = re.match(r"^(\d{4})-(\d{2})-(\d{2})", dt_attr)
+        if not dm:
+            continue
+        try:
+            d = date(int(dm.group(1)), int(dm.group(2)), int(dm.group(3)))
+        except ValueError:
+            continue
+        for ev_li in sub_ul.find_all("li", recursive=False):
+            t_el = ev_li.find("time")
+            t_txt = re.sub(r"\s+", " ", t_el.get_text(" ", strip=True)).strip() if t_el else ""
+            div = ev_li.find("div")
+            raw_title = re.sub(r"\s+", " ", div.get_text(" ", strip=True)).strip() if div else ""
+            if not raw_title:
+                continue
+            cat = "music"
+            title = raw_title
+            cm = re.match(r"^(.*?)\s*\(([^()]+)\)\s*$", raw_title)
+            if cm:
+                title = cm.group(1).strip()
+                cat_key = re.sub(r"\s+", " ", cm.group(2)).strip().lower()
+                cat = _YOUNG_ETHELS_CAT_MAP.get(cat_key, "music")
+            if not title or re.fullmatch(r"t\.?b\.?[ad]\.?", title, re.I) or _CLOSURE_TITLE_RE.search(title):
+                continue
+            hour, minute = _parse_young_ethels_time(t_txt)
+            dt = datetime(d.year, d.month, d.day, hour, minute, tzinfo=EASTERN).astimezone(timezone.utc)
+            price = "Free" if re.search(r"\bfree\b", t_txt, re.I) else None
+            events.append({
+                "name": html.unescape(title),
+                "date": dt.isoformat(),
+                "url": url,
+                "venue": venue,
+                "address": address,
+                "price": price,
+                "category": cat,
+            })
+    return _dedupe_future(events)
+
+
+def scrape_queens_museum(
+    url,
+    ua,
+    venue="Queens Museum",
+    address="New York City Building, Flushing Meadows Corona Park, Queens, NY 11368",
+):
+    """Queens Museum (Flushing Meadows–Corona Park): `<div class="post-item">` cards linking
+    to `/event/...` with `MM.DD.YY` date and optional `H:MM am/pm` time."""
+    soup = fetch_soup(url, ua=ua)
+    events = []
+    seen = set()
+    for a in soup.find_all("a", href=True):
+        href = a["href"].strip()
+        if "/event/" not in href or href in seen:
+            continue
+        txt = re.sub(r"\s+", " ", a.get_text(" ", strip=True)).strip()
+        dm = re.search(r"\b(\d{2})\.(\d{2})\.(\d{2})\b", txt)
+        if not dm:
+            continue
+        try:
+            d = date(2000 + int(dm.group(3)), int(dm.group(1)), int(dm.group(2)))
+        except ValueError:
+            continue
+        title = txt[:dm.start()].strip(" –—-:,")
+        if not title or _CLOSURE_TITLE_RE.search(title):
+            continue
+        hour, minute = _parse_12h_time(txt[dm.end():], default=(12, 0))
+        dt = datetime(d.year, d.month, d.day, hour, minute, tzinfo=EASTERN).astimezone(timezone.utc)
+        seen.add(href)
+        low = title.lower()
+        cat = "family" if "family" in low else ("community" if "market" in low else "art")
+        events.append({
+            "name": html.unescape(title),
+            "date": dt.isoformat(),
+            "url": href,
+            "venue": venue,
+            "address": address,
+            "price": None,
+            "category": cat,
+        })
+    return _dedupe_future(events)
+
+
+_THREES_LOCATIONS = {
+    "gowanus": ("Threes Brewing (Gowanus)", "333 Douglass St, Brooklyn, NY 11217"),
+    "greenpoint": ("Threes Brewing (Greenpoint)", "113 Franklin St, Brooklyn, NY 11222"),
+    "moynihan": ("Threes Brewing (Moynihan)", "421 8th Ave, New York, NY 10001"),
+    "all venues": ("Threes Brewing (Gowanus)", "333 Douglass St, Brooklyn, NY 11217"),
+}
+
+
+def scrape_threes_brewing(url, ua):
+    """Threes Brewing (Gowanus & Greenpoint, Brooklyn): `<section class="day">` blocks
+    with `<h3>Weekday, Month Day</h3>` and `<a class="ev">` items (`<span class="evname">`
+    + `<span class="evtime">7:30pm to 10pm · Gowanus</span>`). Skips Long Island (Huntington)."""
+    soup = fetch_soup(url, ua=ua)
+    origin = "{0.scheme}://{0.netloc}".format(urlparse(url))
+    today = datetime.now(EASTERN).date()
+    events = []
+    for sec in soup.select("section.day"):
+        h3 = sec.find("h3")
+        if not h3:
+            continue
+        dm = re.search(
+            r"\b(jan|feb|mar|apr|may|jun|jul|aug|sept?|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})\b",
+            h3.get_text(" ", strip=True), re.I,
+        )
+        if not dm:
+            continue
+        mnum = _MONTH_ABBR.get(dm.group(1).lower().rstrip("."))
+        if not mnum:
+            continue
+        d = _resolve_year(mnum, int(dm.group(2)), today)
+        if not d:
+            continue
+        for a in sec.select("a.ev"):
+            name_el = a.select_one(".evname")
+            time_el = a.select_one(".evtime")
+            title = re.sub(r"\s+", " ", name_el.get_text(" ", strip=True)).strip() if name_el else ""
+            if not title or _CLOSURE_TITLE_RE.search(title):
+                continue
+            t_txt = re.sub(r"\s+", " ", time_el.get_text(" ", strip=True)).strip() if time_el else ""
+            loc_key = t_txt.split("·")[-1].strip().lower() if "·" in t_txt else "gowanus"
+            if loc_key not in _THREES_LOCATIONS:
+                continue
+            venue_name, addr = _THREES_LOCATIONS[loc_key]
+            hour, minute = _parse_12h_time(t_txt, default=(19, 0))
+            dt = datetime(d.year, d.month, d.day, hour, minute, tzinfo=EASTERN).astimezone(timezone.utc)
+            href = (a.get("href") or "").strip()
+            ev_url = f"{origin}{href}" if href.startswith("/") else (href or url)
+            low = title.lower()
+            if "trivia" in low or "quiz" in low:
+                cat = "gaming"
+            elif "comedy" in low or "stand-up" in low or "standup" in low:
+                cat = "comedy"
+            elif any(k in low for k in ("music", "jazz", "dj", "vinyl", "band", "karaoke", "live")):
+                cat = "music"
+            else:
+                cat = "community"
+            events.append({
+                "name": html.unescape(title),
+                "date": dt.isoformat(),
+                "url": ev_url,
+                "venue": venue_name,
+                "address": addr,
+                "price": None,
+                "category": cat,
+            })
+    return _dedupe_future(events)
+
+
+def scrape_bookmanager_events(
+    url,
+    ua,
+    san=None,
+    store_id=None,
+    venue=None,
+    address=None,
+    category="books",
+    days=60,
+):
+    """Bookmanager storefront events API (Liz's Book Bar, P&T Knitwear, Astoria Bookshop, etc.).
+    Creates an anonymous session and reads `event/v2/list`, falling back to `event/getList` (v1)."""
+    if not san:
+        return []
+    headers = {"User-Agent": ua or UA_CHROME}
+    origin = "{0.scheme}://{0.netloc}".format(urlparse(url))
+    try:
+        if not store_id:
+            sr = _SESSION.post(
+                f"https://api.bookmanager.com/customer/store/getSettings?_cb={san}",
+                data={"webstore_name": san},
+                headers=headers,
+                timeout=10,
+            )
+            store_id = (sr.json().get("store_info") or {}).get("id")
+        if not store_id:
+            return []
+        sess_r = _SESSION.post(
+            f"https://api.bookmanager.com/customer/session/get?_cb={san}",
+            data={"store_id": store_id},
+            headers=headers,
+            timeout=10,
+        )
+        sess_id = sess_r.json().get("session_id")
+        if not sess_id:
+            return []
+        today = datetime.now(EASTERN).date()
+        date_from = today.strftime("%Y%m%d")
+        date_to = (today + timedelta(days=days)).strftime("%Y%m%d")
+        r2 = _SESSION.post(
+            f"https://api.bookmanager.com/customer/event/v2/list?_cb={san}",
+            data={"store_id": store_id, "session_id": sess_id, "from": date_from, "to": date_to},
+            headers=headers,
+            timeout=10,
+        )
+        rows = (r2.json() or {}).get("rows") or []
+        is_v1 = False
+        if not rows:
+            r1 = _SESSION.post(
+                f"https://api.bookmanager.com/customer/event/getList?_cb={san}",
+                data={"store_id": store_id, "session_id": sess_id, "from": date_from},
+                headers=headers,
+                timeout=10,
+            )
+            rows = (r1.json() or {}).get("rows") or []
+            is_v1 = True
+    except Exception:
+        return []
+
+    events = []
+    for row in rows:
+        if not isinstance(row, dict):
+            continue
+        if is_v1:
+            info = row.get("info") or {}
+            title = (info.get("name") or "").strip()
+            ts = row.get("from")
+            if not title or not ts:
+                continue
+            try:
+                dt = datetime.fromtimestamp(int(ts), tz=timezone.utc)
+            except (TypeError, ValueError, OSError):
+                continue
+        else:
+            title = (row.get("title") or "").strip()
+            d_str = str(row.get("date") or "").strip()
+            t_str = str(row.get("start_time") or "19:00:00").strip()
+            if not title or len(d_str) != 8 or not d_str.isdigit():
+                continue
+            try:
+                hh, mm = (int(x) for x in t_str.split(":")[:2])
+                dt = datetime(
+                    int(d_str[:4]), int(d_str[4:6]), int(d_str[6:8]),
+                    hh, mm, tzinfo=EASTERN,
+                ).astimezone(timezone.utc)
+            except (TypeError, ValueError):
+                continue
+        if _CLOSURE_TITLE_RE.search(title):
+            continue
+        ev_id = row.get("id")
+        ev_url = f"{origin}/events/{ev_id}" if ev_id else url
+        low = title.lower()
+        ev_cat = category
+        if "comedy" in low or "funny pages" in low:
+            ev_cat = "comedy"
+        elif "trivia" in low:
+            ev_cat = "gaming"
+        elif "speed-dating" in low or "skip the small talk" in low:
+            ev_cat = "community"
+        events.append({
+            "name": html.unescape(title),
+            "date": dt.isoformat(),
+            "url": ev_url,
+            "venue": venue,
+            "address": address,
+            "price": None,
+            "category": ev_cat,
+        })
+    return _dedupe_future(events)
+
+
+def scrape_humanitix_host(url, ua, venue=None, address=None, category="books"):
+    """Humanitix host profile page (e.g. Kew & Willow Books): `<a class="EventCard">` links
+    with `aria-label` title and card text containing `Mon, Jan 14 2027, 7pm - 8pm EST`."""
+    soup = fetch_soup(url, ua=ua)
+    today = datetime.now(EASTERN).date()
+    events = []
+    for a in soup.select("a.EventCard[href]"):
+        href = (a.get("href") or "").strip().split("?")[0]
+        title = (a.get("aria-label") or "").strip()
+        if not title or not href or _CLOSURE_TITLE_RE.search(title):
+            continue
+        txt = re.sub(r"\s+", " ", a.get_text(" ", strip=True)).strip()
+        dm = re.search(
+            r"\b(jan|feb|mar|apr|may|jun|jul|aug|sept?|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})(?:,?\s+(20\d{2}))?\b",
+            txt, re.I,
+        )
+        if not dm:
+            continue
+        mnum = _MONTH_ABBR.get(dm.group(1).lower().rstrip("."))
+        if not mnum:
+            continue
+        day_num = int(dm.group(2))
+        if dm.group(3):
+            try:
+                d = date(int(dm.group(3)), mnum, day_num)
+            except ValueError:
+                continue
+        else:
+            d = _resolve_year(mnum, day_num, today)
+            if not d:
+                continue
+        hour, minute = _parse_12h_time(txt[dm.end():], default=(19, 0))
+        dt = datetime(d.year, d.month, d.day, hour, minute, tzinfo=EASTERN).astimezone(timezone.utc)
+        events.append({
+            "name": html.unescape(title),
+            "date": dt.isoformat(),
+            "url": href,
+            "venue": venue,
+            "address": address,
+            "price": None,
+            "category": category,
+        })
+    return _dedupe_future(events)
+
+
+def scrape_italian_cultural_institute(
+    url,
+    ua,
+    venue="Italian Cultural Institute of New York",
+    address="686 Park Ave, New York, NY 10065",
+):
+    """Italian Cultural Institute of New York (`iicnewyork.esteri.it/en/gli_eventi/calendario/`):
+    `.row` event items with `Wed Dec 09 2026` date text and event detail link."""
+    soup = fetch_soup(url, ua=ua)
+    events = []
+    seen = set()
+    for a in soup.find_all("a", href=True):
+        href = a["href"].strip()
+        if "/en/gli_eventi/calendario/" not in href or len(href.rstrip("/").split("/")) <= 6:
+            continue
+        title = re.sub(r"\s+", " ", a.get_text(" ", strip=True)).strip()
+        if not title or title.lower() == "read more" or href in seen or _CLOSURE_TITLE_RE.search(title):
+            continue
+        row = a.find_parent(class_="row") or a.parent.parent
+        row_txt = re.sub(r"\s+", " ", row.get_text(" ", strip=True)) if row else ""
+        dm = re.search(
+            r"\b(jan|feb|mar|apr|may|jun|jul|aug|sept?|oct|nov|dec)[a-z]*\.?\s+(\d{1,2}),?\s+(20\d{2})\b",
+            row_txt, re.I,
+        )
+        if not dm:
+            continue
+        mnum = _MONTH_ABBR.get(dm.group(1).lower().rstrip("."))
+        if not mnum:
+            continue
+        try:
+            d = date(int(dm.group(3)), mnum, int(dm.group(2)))
+        except ValueError:
+            continue
+        hour, minute = _parse_12h_time(row_txt, default=(18, 0))
+        dt = datetime(d.year, d.month, d.day, hour, minute, tzinfo=EASTERN).astimezone(timezone.utc)
+        seen.add(href)
+        low = title.lower()
+        if "concert" in low or "violin" in low or "music" in low:
+            cat = "music"
+        elif "book" in low or "literary" in low:
+            cat = "books"
+        elif "film" in low or "cinema" in low or "screening" in low:
+            cat = "film"
+        else:
+            cat = "art"
+        events.append({
+            "name": html.unescape(title),
+            "date": dt.isoformat(),
+            "url": href,
+            "venue": venue,
+            "address": address,
+            "price": None,
+            "category": cat,
+        })
+    return _dedupe_future(events)
+
+
+def scrape_hester_street_fair(
+    url,
+    ua,
+    venue="Hester Street Fair",
+    address="185 E Broadway, New York, NY 10002",
+):
+    """Hester Street Fair (`hesterstreetfair.com/events`): `<article class="hsf_events">`
+    items with single or multi-day ranges (`December 10-13`), title link, and Free badge."""
+    soup = fetch_soup(url, ua=ua)
+    today = datetime.now(EASTERN).date()
+    events = []
+    for art in soup.select("article"):
+        a = art.select_one("h2 a[href]")
+        if not a:
+            continue
+        title = re.sub(r"\s+", " ", a.get_text(" ", strip=True)).strip()
+        href = a["href"].strip()
+        if not title or _CLOSURE_TITLE_RE.search(title):
+            continue
+        date_box = art.select_one(".date-number") or art
+        d_txt = re.sub(r"\s+", " ", date_box.get_text(" ", strip=True)).strip()
+        dm = re.search(
+            r"\b(jan|feb|mar|apr|may|jun|jul|aug|sept?|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})(?:\s*[-–—]\s*(\d{1,2}))?\b",
+            d_txt, re.I,
+        )
+        if not dm:
+            continue
+        mnum = _MONTH_ABBR.get(dm.group(1).lower().rstrip("."))
+        if not mnum:
+            continue
+        start_day = int(dm.group(2))
+        end_day = int(dm.group(3)) if dm.group(3) else start_day
+        first_d = _resolve_year(mnum, start_day, today)
+        if not first_d:
+            continue
+        card_txt = art.get_text(" ", strip=True)
+        price = "Free" if re.search(r"\bfree\b", card_txt, re.I) else None
+        for day_num in range(start_day, min(end_day, start_day + 6) + 1):
+            try:
+                d = date(first_d.year, mnum, day_num)
+            except ValueError:
+                continue
+            dt = datetime(d.year, d.month, d.day, 11, 0, tzinfo=EASTERN).astimezone(timezone.utc)
+            events.append({
+                "name": html.unescape(f"Hester Street Fair: {title}" if "hester" not in title.lower() else title),
+                "date": dt.isoformat(),
+                "url": href,
+                "venue": venue,
+                "address": address,
+                "price": price,
+                "category": "community",
+            })
+    return _dedupe_future(events)
+
+
 _LPR_INHOUSE_SPACE_RE = re.compile(r"(?i)\b(?:main\s+space|gallery|lpr|le\s+poisson\s+rouge|poisson\s+rouge)\b")
 
 
@@ -6215,6 +6702,14 @@ def _squarespace_price(item):
     return admission_price(text) or ("Free" if mentions_free(text) else None)
 
 
+_CLOSURE_TITLE_RE = re.compile(
+    r"^\s*(?:closed\b|we\s+are\s+closed\b|happy\s+thanksgiving\b|merry\s+christmas\b|"
+    r"happy\s+holidays\b|christmas\s*(?:day|eve)?\s*$|thanksgiving\s*(?:day)?\s*$|"
+    r"private\s+(?:event|party)\b)",
+    re.I,
+)
+
+
 def scrape_squarespace_calendar(url, ua, venue=None, address=None, title_strip_re=None):
     """Squarespace native JSON calendar API scraper. title_strip_re: a regex for text a club puts
     before every title ("WED 8 & 9:30 - Band"), removed so the title matches other listings."""
@@ -6230,7 +6725,7 @@ def scrape_squarespace_calendar(url, ua, venue=None, address=None, title_strip_r
             if title_strip_re:
                 title = " ".join(re.sub(title_strip_re, "", title, flags=re.I).split()) or title
             start_ms = item.get("startDate")
-            if not title or not start_ms:
+            if not title or not start_ms or _CLOSURE_TITLE_RE.search(title):
                 continue
             try:
                 dt = datetime.fromtimestamp(start_ms / 1000.0, tz=timezone.utc)
@@ -6427,8 +6922,11 @@ def scrape_nyc_trivia_league(_url, ua):
             is_bingo = "bingo" in tagline.lower()
             title_prefix = "Mixtape Bingo" if is_bingo else "NYC Trivia Night"
             full_title = f"{title_prefix} @ {bar_name}"
+            rec_exc = _load_recurring_exceptions()
             for w in range(weeks):
                 d = first_day + timedelta(weeks=w)
+                if _is_recurring_cancelled(d, venue_display, full_title, exceptions=rec_exc):
+                    continue
                 dt = datetime(d.year, d.month, d.day, hour, minute, tzinfo=EASTERN)
                 events.append({
                     "name": full_title,
@@ -8310,8 +8808,9 @@ def _recurring_market_events(name, venue, address, lat, lng, url, schedules, des
         if not start_c:
             continue
         d = today + timedelta(days=(weekday - today.weekday()) % 7)
+        rec_exc = _load_recurring_exceptions()
         while d <= horizon:
-            if not span or (span[0] <= d <= span[1]):
+            if (not span or (span[0] <= d <= span[1])) and not _is_recurring_cancelled(d, venue, name, exceptions=rec_exc):
                 st = datetime(d.year, d.month, d.day, start_c[0], start_c[1], tzinfo=EASTERN)
                 ev = {
                     "name": name, "date": st.astimezone(timezone.utc).isoformat(), "url": url, "venue": venue,
@@ -14316,6 +14815,10 @@ def scrape_wave_hill_holiday_market(url, ua):
 
 
 PARTIFUL_SOURCES_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "partiful_sources.json")
+PARTIFUL_EVENT_CACHE_PATH = os.path.join(CACHE_DIR, "_partiful_events.json")
+PARTIFUL_EVENT_CACHE_TTL = 7 * 86400
+PARTIFUL_DETAIL_HORIZON_DAYS = 7
+PARTIFUL_DETAIL_LIMIT = 25
 
 
 # Each explore page shows ~16 events; the category/date facets surface different ones (16 -> ~90).
@@ -14384,20 +14887,54 @@ def _partiful_entry(ev, fallback_url):
     return entry
 
 
-def scrape_partiful(url, ua):
+def _partiful_page_props(url, headers):
+    r = _SESSION.get(url, headers=headers, timeout=12)
+    if r.status_code != 200:
+        return {}
+    tag = BeautifulSoup(r.text, "html.parser").select_one("script#__NEXT_DATA__")
+    return json.loads(tag.string).get("props", {}).get("pageProps", {}) if tag and tag.string else {}
+
+
+def _load_partiful_cache(path):
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        return data if isinstance(data, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def _save_partiful_cache(path, cache, now_ts):
+    pruned = {k: v for k, v in cache.items()
+              if isinstance(v, dict) and now_ts - v.get("ts", 0) < PARTIFUL_EVENT_CACHE_TTL}
+    try:
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(pruned, f)
+    except OSError:
+        pass
+
+
+def scrape_partiful(url, ua, detail_limit=None, cache_path=None):
     """Partiful public NYC events: the city explore feed, plus organizer profiles and single
-    event pages listed in partiful_sources.json."""
+    event pages listed in partiful_sources.json. Host-profile listings omit locationInfo and
+    description, so upcoming ones are enriched from /e/<id> (cached on disk, capped per run,
+    and paced by HOST_POLICY['partiful.com'])."""
     headers = {"User-Agent": ua or UA_CHROME, "Accept": "text/html,application/xhtml+xml,*/*;q=0.8"}
+    limit = PARTIFUL_DETAIL_LIMIT if detail_limit is None else detail_limit
+    cpath = cache_path or PARTIFUL_EVENT_CACHE_PATH
     events = []
     seen = set()
     now = datetime.now(timezone.utc)
+    now_iso = now.isoformat()
+    detail_cutoff_iso = (now + timedelta(days=PARTIFUL_DETAIL_HORIZON_DAYS)).isoformat()
+    cache = None
+    cache_dirty = False
+    detail_fetches = 0
+
     for target_url in _get_partiful_targets(url):
         try:
-            r = _SESSION.get(target_url, headers=headers, timeout=12)
-            if r.status_code != 200:
-                continue
-            tag = BeautifulSoup(r.text, "html.parser").select_one("script#__NEXT_DATA__")
-            props = json.loads(tag.string).get("props", {}).get("pageProps", {}) if tag and tag.string else {}
+            props = _partiful_page_props(target_url, headers)
         except Exception:
             continue
         raw = [(it.get("item") or {}).get("event") or {} for it in props.get("items") or []]  # explore feed
@@ -14406,13 +14943,41 @@ def scrape_partiful(url, ua):
         raw.extend(props.get("initialPublishedEvents") or [])  # organizer profile
         for ev in raw:
             entry = _partiful_entry(ev, target_url)
-            if not entry or entry["date"] < now.isoformat():
+            if not entry or entry["date"] < now_iso:
                 continue
             key = (entry["name"].lower(), entry["date"][:10])
             if key in seen:
                 continue
             seen.add(key)
+            ev_id = ev.get("id")
+            if ev_id and not ev.get("locationInfo") and entry["date"] <= detail_cutoff_iso:
+                if cache is None:
+                    cache = _load_partiful_cache(cpath)
+                now_ts = time.time()
+                cached = cache.get(ev_id)
+                detail_ev = None
+                if isinstance(cached, dict) and now_ts - cached.get("ts", 0) < PARTIFUL_EVENT_CACHE_TTL:
+                    detail_ev = cached.get("event")
+                elif detail_fetches < limit and not _past_run_deadline():
+                    detail_fetches += 1
+                    try:
+                        dprops = _partiful_page_props(f"https://partiful.com/e/{ev_id}", headers)
+                        if isinstance(dprops.get("event"), dict):
+                            full = dprops["event"]
+                            detail_ev = {k: full.get(k) for k in
+                                         ("id", "title", "startDate", "locationInfo", "description", "isPublic")
+                                         if k in full}
+                            cache[ev_id] = {"ts": now_ts, "event": detail_ev}
+                            cache_dirty = True
+                    except Exception:
+                        pass
+                if isinstance(detail_ev, dict):
+                    enriched = _partiful_entry(detail_ev, entry["url"])
+                    if enriched:
+                        entry = enriched
             events.append(entry)
+    if cache_dirty and cache is not None:
+        _save_partiful_cache(cpath, cache, time.time())
     return events
 
 
@@ -14469,7 +15034,7 @@ def _ical_text(event, key):
     return vals[0][1].replace("\\n", " ").replace("\\,", ",").replace("\\;", ";").strip()
 
 
-def scrape_ical(url, ua, tz=None):
+def scrape_ical(url, ua, tz=None, venue=None, address=None):
     """Public iCal (.ics) feed — Google Calendar, Squarespace, WordPress, etc. Expands RRULEs
     over the horizon and honors EXDATE / RECURRENCE-ID overrides and cancellations.
     tz: zone for floating times and all-day dates (Eastern by default)."""
@@ -14529,7 +15094,7 @@ def scrape_ical(url, ua, tz=None):
                 "name": summary,
                 "date": dt_utc.isoformat(),
                 "url": event_url,
-                "venue": None,
+                "venue": venue,
                 "price": price,
                 "description": desc,
             }
@@ -14542,6 +15107,8 @@ def scrape_ical(url, ua, tz=None):
                 place = location.split(",")[0].strip()
                 if place and venues_geo._curated(place.lower()):
                     entry["venue"] = place
+            elif address:
+                entry["address"] = address
             events.append(entry)
     return events
 
@@ -14555,8 +15122,8 @@ MANUAL_RECURRING_EVENTS = [
         ("Brooklyn Flea @ DUMBO Archway", "https://brooklynflea.com/", 6, 10, 0, "Free"),
     ]),
     ("Smorgasburg NYC", "https://www.smorgasburg.com/", "food", [
-        ("Smorgasburg Williamsburg", "https://www.smorgasburg.com/", 5, 11, 0, "Free entry"),
-        ("Smorgasburg Prospect Park", "https://www.smorgasburg.com/", 6, 11, 0, "Free entry"),
+        ("Smorgasburg Williamsburg", "https://www.smorgasburg.com/", 5, 11, 0, "Free entry", (4, 10)),
+        ("Smorgasburg Prospect Park", "https://www.smorgasburg.com/", 6, 11, 0, "Free entry", (4, 10)),
     ]),
     ("Comedy Cellar", "https://www.comedycellar.com/new-york-line-up/", "comedy", [
         ("Comedy Cellar Showcase", "https://www.comedycellar.com/new-york-line-up/", 0, 20, 0),
@@ -14731,20 +15298,9 @@ MANUAL_RECURRING_EVENTS = [
     ("The Strand Book Store", "https://www.strandbooks.com/events", "books", [
         ("Strand Fiction & Non-Fiction Book Club", "https://www.strandbooks.com/events", 2, 19, 0, "Free RSVP"),
     ]),
-    ("Books Are Magic", "https://www.booksaremagic.net/events", "books", [
-        ("Books Are Magic Monthly Book Club (Cobble Hill)", "https://www.booksaremagic.net/events", 2, 19, 0, "Free RSVP"),
-        ("Speculative Fiction Book Club (Montague)", "https://www.booksaremagic.net/events", 3, 19, 0, "Free RSVP"),
-    ]),
     ("Greenlight Bookstore", "https://www.greenlightbookstore.com/events", "books", [
         ("Greenlight Fiction Book Club (Fort Greene)", "https://www.greenlightbookstore.com/events", 1, 19, 30, "Free"),
         ("Greenlight Non-Fiction Book Club (Fort Greene)", "https://www.greenlightbookstore.com/events", 3, 19, 30, "Free"),
-    ]),
-    ("The Astoria Bookshop", "https://astoriabookshop.com/events", "books", [
-        ("Astoria Bookshop General Fiction Book Club", "https://astoriabookshop.com/events", 1, 19, 0, "Free"),
-        ("Astoria Bookshop Feminist Book Club", "https://astoriabookshop.com/events", 3, 19, 0, "Free"),
-    ]),
-    ("Community Bookstore", "https://www.communitybookstore.net/events", "books", [
-        ("Park Slope Community Book Club", "https://www.communitybookstore.net/events", 1, 19, 30, "Free"),
     ]),
     ("Yu & Me Books", "https://www.yuandmebooks.com/events", "books", [
         ("Yu & Me Community Book Club & Discussion", "https://www.yuandmebooks.com/events", 2, 18, 30, "Free RSVP"),
@@ -14754,11 +15310,6 @@ MANUAL_RECURRING_EVENTS = [
     ]),
 
     # === BOARD GAME CLUBS, D&D & CHESS ===
-    ("Hex & Company", "https://www.hexnyc.com/", "gaming", [
-        ("Monday Night Open Board Game Social @ Hex & Co", "https://www.hexnyc.com/", 0, 18, 30, "$10 Game Pass"),
-        ("D&D Adventurers League Night", "https://www.hexnyc.com/", 2, 18, 30, "$15"),
-        ("Open Tabletop & RPG Social Night", "https://www.hexnyc.com/", 3, 18, 30, "$10"),
-    ]),
     ("The Uncommons", "https://uncommonsnyc.com/", "gaming", [
         ("Casual Open Board Games & Social Night", "https://uncommonsnyc.com/", 1, 18, 0, "$10"),
         ("Magic: The Gathering Commander Night", "https://uncommonsnyc.com/", 3, 18, 30, "$10"),
@@ -14858,11 +15409,6 @@ MANUAL_RECURRING_EVENTS = [
         ("Alewife Brewing Sunnyside Taproom Trivia Night", "https://www.alewife.beer/", 2, 19, 0, "Free"),
         ("Alewife Brewing Friday Live Music & Craft Beer Night (Sunnyside)", "https://www.alewife.beer/", 4, 19, 30, "Free"),
     ]),
-    ("Bar Freda", "https://www.instagram.com/barfredanyc/", "comedy", [
-        ("Bar Freda Ridgewood Stand-Up Comedy & Drink Specials", "https://www.instagram.com/barfredanyc/", 2, 20, 0, "Free"),
-        ("Bar Freda Ridgewood Underground DJ & Dance Party", "https://www.instagram.com/barfredanyc/", 4, 22, 0, "No Cover / $10"),
-        ("Bar Freda Ridgewood Karaoke & Late Night Party", "https://www.instagram.com/barfredanyc/", 6, 21, 0, "Free"),
-    ]),
     ("Nowadays", "https://nowadays.nyc/", "clubbing", [
         ("Nowadays Nonstop Saturday Night Dance Marathon (Ridgewood)", "https://nowadays.nyc/", 5, 22, 0, "$20–$30"),
         ("Mister Sunday @ Nowadays Backyard (Ridgewood)", "https://nowadays.nyc/", 6, 15, 0, "$20–$30"),
@@ -14878,10 +15424,6 @@ MANUAL_RECURRING_EVENTS = [
     ]),
     ("Donovan's Pub", "https://donovansny.com/", "music", [
         ("Woodside Traditional Irish Music & Pub Session @ Donovan's", "https://donovansny.com/", 3, 20, 0, "Free"),
-    ]),
-    ("The Wolfhound", "https://wolfhoundbar.com/", "gaming", [
-        ("The Wolfhound Astoria Pub Trivia Night", "https://wolfhoundbar.com/", 1, 20, 0, "Free"),
-        ("The Wolfhound Live Irish & Indie Music Night (Astoria)", "https://wolfhoundbar.com/", 5, 21, 0, "No Cover"),
     ]),
     ("The World's Borough Bookshop", "https://www.theworldsboroughbookshop.com/", "books", [
         ("World's Borough Bookshop Jackson Heights Reading Group", "https://www.theworldsboroughbookshop.com/", 3, 19, 0, "Free RSVP"),
@@ -14914,11 +15456,6 @@ MANUAL_RECURRING_EVENTS = [
         ("NYC Resistor Hackerspace Public Craft Night (Boerum Hill)", "https://www.nycresistor.com/", 0, 19, 0, "Free"),
         ("NYC Resistor Open Make & Electronics Night (Brooklyn)", "https://www.nycresistor.com/", 3, 19, 0, "Free"),
     ]),
-    ("Twenty Sided Store", "https://twentysidedstore.com/", "gaming", [
-        ("Twenty Sided Store Williamsburg Board Game & RPG Meetup", "https://twentysidedstore.com/", 2, 18, 30, "$10"),
-        ("Twenty Sided Store Friday Night Magic & Tabletop Social", "https://twentysidedstore.com/", 4, 18, 30, "$10–$15"),
-        ("Twenty Sided Store Weekend Dungeons & Dragons One-Shots", "https://twentysidedstore.com/", 5, 13, 0, "$15"),
-    ]),
     ("Nook", "https://www.nookbk.com/", "gaming", [
         ("Nook Bushwick Community Board Game & Chess Meetup", "https://www.nookbk.com/", 1, 19, 0, "Free"),
         ("Nook Bushwick Neighborhood Trivia Night", "https://www.nookbk.com/", 2, 20, 0, "Free"),
@@ -14930,9 +15467,6 @@ MANUAL_RECURRING_EVENTS = [
     ("The Center for Fiction", "https://centerforfiction.org/", "books", [
         ("Center for Fiction Fort Greene Literary Discussion & Reading", "https://centerforfiction.org/", 1, 19, 0, "Free RSVP"),
         ("Center for Fiction Bookstore Cafe Community Writing & Reading", "https://centerforfiction.org/", 3, 19, 0, "Free RSVP"),
-    ]),
-    ("Kew & Willow Books", "https://www.kewandwillow.com/", "books", [
-        ("Kew & Willow Books Queens Indie Book Club Meetup (Kew Gardens)", "https://www.kewandwillow.com/", 2, 19, 0, "Free"),
     ]),
     ("Astoria Food Pantry", "https://www.astoriafoodpantry.com/", "gaming", [
         ("Astoria Food Pantry Thursday Community Board Game Night", "https://www.astoriafoodpantry.com/", 3, 18, 45, "Free"),
@@ -14948,11 +15482,6 @@ MANUAL_RECURRING_EVENTS = [
         ("Cellar Dog West Village Live Jazz, Billiards, Ping Pong, Chess & Board Games", "https://www.cellardog.net/", 3, 19, 0, "$5–$10"),
         ("Cellar Dog West Village Weekend Jazz & Games Hall", "https://www.cellardog.net/", 4, 20, 0, "$10"),
         ("Cellar Dog West Village Saturday Night Jazz & Games Hall", "https://www.cellardog.net/", 5, 20, 0, "$10"),
-    ]),
-    ("Royal Palms Shuffleboard Club", "https://www.royalpalmsshuffle.com/", "gaming", [
-        ("Royal Palms Gowanus Shuffleboard, Board Games & Food Truck Night", "https://www.royalpalmsshuffle.com/", 2, 18, 0, "Free entry"),
-        ("Royal Palms Gowanus Friday Shuffleboard & DJ Social", "https://www.royalpalmsshuffle.com/", 4, 19, 0, "Free entry"),
-        ("Royal Palms Gowanus Weekend Shuffleboard & Board Games", "https://www.royalpalmsshuffle.com/", 5, 14, 0, "Free entry"),
     ]),
     ("Barcade Brooklyn", "https://barcade.com/brooklyn/", "gaming", [
         ("Barcade Williamsburg Classic Arcade & Pinball Social Night", "https://barcade.com/brooklyn/", 2, 19, 0, "No Cover"),
@@ -15010,9 +15539,6 @@ MANUAL_RECURRING_EVENTS = [
     ]),
     ("Squarrel Cafe", "https://www.squarrelcafe.com/", "gaming", [
         ("D&D One-Shot Night & Board Games @ Squarrel Cafe (Brooklyn)", "https://www.squarrelcafe.com/", 2, 18, 0, "$10"),
-    ]),
-    ("Gamestoria", "https://gamestoria.com/", "gaming", [
-        ("Gamestoria Astoria Wednesday Dungeons & Dragons Campaign Night", "https://gamestoria.com/", 2, 19, 0, "$10–$15"),
     ]),
     ("Black Cat LES", "https://www.eventbrite.com/d/ny--new-york/baby-shoes/", "comedy", [
         ("Baby Shoes Stand-Up Comedy Show @ Black Cat LES", "https://www.eventbrite.com/d/ny--new-york/baby-shoes/", 2, 19, 0, "Free"),
@@ -15248,8 +15774,60 @@ def _apply_moved_events(results, moved=None):
     return n
 
 
+_RECURRING_EXCEPTIONS_PATH = os.path.join(
+    os.path.dirname(os.path.abspath(__file__)), "recurring_exceptions.json"
+)
+
+
+def _us_major_holidays(year):
+    """Major US holidays when most recurring weekly bar/market/club events don't run:
+    New Year's Day (Jan 1), Thanksgiving Day (4th Thursday of Nov), Christmas Day (Dec 25)."""
+    nov1 = date(year, 11, 1)
+    first_thu = 1 + (3 - nov1.weekday()) % 7
+    thanksgiving = date(year, 11, first_thu + 21)
+    return {date(year, 1, 1), thanksgiving, date(year, 12, 25)}
+
+
+def _load_recurring_exceptions(path=None):
+    """Load Google Calendar-style EXDATE cancellations and holiday blackout settings."""
+    p = path or _RECURRING_EXCEPTIONS_PATH
+    try:
+        with open(p, encoding="utf-8") as f:
+            data = json.load(f)
+        if isinstance(data, dict):
+            return data
+    except Exception:
+        pass
+    return {"us_holiday_blackout": True, "holiday_open_overrides": {}, "cancellations": {}}
+
+
+def _is_recurring_cancelled(d, venue, name=None, exdates=None, exceptions=None):
+    """Return True if date `d` is cancelled via inline exdates, recurring_exceptions.json,
+    or the default US major holiday blackout (unless explicitly overridden as open)."""
+    iso = d.isoformat()
+    if exdates:
+        norm_ex = {x.isoformat() if isinstance(x, date) else str(x) for x in exdates}
+        if iso in norm_ex:
+            return True
+    exc = exceptions if exceptions is not None else _load_recurring_exceptions()
+    cancellations = exc.get("cancellations") or {}
+    keys = ["*", venue]
+    if name:
+        keys.append(f"{venue} :: {name}")
+    for k in keys:
+        if iso in (cancellations.get(k) or ()):
+            return True
+    if exc.get("us_holiday_blackout", True) and d in _us_major_holidays(d.year):
+        overrides = set((exc.get("holiday_open_overrides") or {}).get(iso) or ())
+        if venue in overrides or (name and f"{venue} :: {name}" in overrides) or "*" in overrides:
+            return False
+        return True
+    return False
+
+
 def _expand_manual_recurring(weeks=8):
     today = datetime.now(EASTERN).date()
+    rec_exc = _load_recurring_exceptions()
     results = []
     for venue, venue_url, default_cat, items in MANUAL_RECURRING_EVENTS:
         events = []
@@ -15257,6 +15835,7 @@ def _expand_manual_recurring(weeks=8):
             name, url, weekday, hour, minute = item[:5]
             price = item[5] if len(item) > 5 else None
             season = item[6] if len(item) > 6 else None
+            exdates = item[7] if len(item) > 7 else None
             ahead = (weekday - today.weekday()) % 7
             first_day = today + timedelta(days=ahead)
             for w in range(weeks):
@@ -15267,6 +15846,8 @@ def _expand_manual_recurring(weeks=8):
                         continue
                     if sm > em and not (d.month >= sm or d.month <= em):
                         continue
+                if _is_recurring_cancelled(d, venue, name, exdates=exdates, exceptions=rec_exc):
+                    continue
                 dt = datetime(d.year, d.month, d.day, hour, minute, tzinfo=EASTERN)
                 events.append({
                     "name": name,
@@ -17290,6 +17871,63 @@ DIRECT_CALENDARS = [
      "default_category": "music", "kwargs": {"only_nyc": True}},
     {"name": "Eventbrite: Harlem Nightlife", "url": "https://www.eventbrite.com/d/ny--new-york/harlem-nightlife/", "ua": UA_CHROME, "scraper": scrape_eventbrite_jsonld,
      "default_category": "clubbing", "kwargs": {}},
+    {"name": "Young Ethel's (own calendar)", "url": "https://youngethels.com/events", "ua": UA_CHROME, "scraper": scrape_young_ethels,
+     "default_category": "music", "kwargs": {"venue": "Young Ethel's", "address": "506 5th Ave, Brooklyn, NY 11215"}},
+    {"name": "The Wolfhound (own calendar)", "url": "https://www.wolfhoundnyc.com/calendar", "ua": UA_CHROME, "scraper": scrape_squarespace_calendar,
+     "default_category": "music", "kwargs": {"venue": "The Wolfhound", "address": "38-14 30th Ave, Astoria, NY 11103"}},
+    {"name": "Flux Factory (own calendar)", "url": "https://www.fluxfactory.org/wp-json/tribe/events/v1/events?per_page=50", "ua": UA_CHROME, "scraper": scrape_tribe_events_api,
+     "default_category": "art", "kwargs": {}},
+    {"name": "Queens Museum (own calendar)", "url": "https://queensmuseum.org/calendar/", "ua": UA_CHROME, "scraper": scrape_queens_museum,
+     "default_category": "art", "kwargs": {"venue": "Queens Museum", "address": "New York City Building, Flushing Meadows Corona Park, Queens, NY 11368"}},
+    {"name": "The Ditty (own calendar)", "url": "https://thedittybar.com/astoria-the-ditty-monthly-events", "ua": UA_CHROME, "scraper": scrape_spothopper_events,
+     "default_category": "film", "kwargs": {"spot_id": 11875, "venue": "The Ditty", "address": "35-03 Ditmars Blvd, Astoria, NY 11105"}},
+    {"name": "Jalopy Theatre (own calendar)", "url": "https://www.viewcy.com/api/v1/schools/jalopytheatre/courses", "ua": UA_CHROME, "scraper": scrape_viewcy,
+     "default_category": "music", "kwargs": {"venue": "Jalopy Theatre", "address": "315 Columbia St, Brooklyn, NY 11231", "category": "music"}},
+    {"name": "Crown Hill Theater (own calendar)", "url": "https://wl.seetickets.us/CrownHillTheatre", "ua": UA_CHROME, "scraper": scrape_tv_eye,
+     "default_category": "music", "kwargs": {"venue": "Crown Hill Theater", "address": "763 Nostrand Ave, Brooklyn, NY 11216"}},
+    {"name": "Threes Brewing (own calendar)", "url": "https://events.threesbrewing.com/events", "ua": UA_CHROME, "scraper": scrape_threes_brewing,
+     "default_category": "community", "kwargs": {}},
+    {"name": "Liz's Book Bar (own calendar)", "url": "https://www.lizsbookbar.com/events", "ua": UA_CHROME, "scraper": scrape_bookmanager_events,
+     "default_category": "books", "kwargs": {"san": "9936106", "store_id": 1246130, "venue": "Liz's Book Bar", "address": "315 Smith St, Brooklyn, NY 11231"}},
+    {"name": "P&T Knitwear (own calendar)", "url": "https://ptknitwear.com/events", "ua": UA_CHROME, "scraper": scrape_bookmanager_events,
+     "default_category": "books", "kwargs": {"san": "7802919", "store_id": 786343, "venue": "P&T Knitwear", "address": "180 Orchard St, New York, NY 10002"}},
+    {"name": "Astoria Bookshop (own calendar)", "url": "https://www.astoriabookshop.com/events", "ua": UA_CHROME, "scraper": scrape_bookmanager_events,
+     "default_category": "books", "kwargs": {"san": "920590x", "store_id": 237163, "venue": "The Astoria Bookshop", "address": "36-19 30th St, Astoria, NY 11106"}},
+    {"name": "Books Are Magic (own calendar)", "url": "https://booksaremagic.net/events", "ua": UA_CHROME, "scraper": scrape_bookmanager_events,
+     "default_category": "books", "kwargs": {"san": "9903658", "venue": "Books Are Magic", "address": "225 Smith St, Brooklyn, NY 11231"}},
+    {"name": "Community Bookstore (own calendar)", "url": "https://www.communitybookstore.net/events", "ua": UA_CHROME, "scraper": scrape_bookmanager_events,
+     "default_category": "books", "kwargs": {"san": "1210467", "venue": "Community Bookstore", "address": "143 7th Ave, Brooklyn, NY 11215"}},
+    {"name": "Hive Mind Books (own calendar)", "url": "https://www.hivemindbooks.com/events", "ua": UA_CHROME, "scraper": scrape_bookmanager_events,
+     "default_category": "books", "kwargs": {"san": "9941495", "venue": "Hive Mind Books", "address": "1519 Decatur St, Ridgewood, NY 11385"}},
+    {"name": "Book Club Bar (own calendar)", "url": "https://www.bookclubbar.com/events", "ua": UA_CHROME, "scraper": scrape_bookmanager_events,
+     "default_category": "books", "kwargs": {"san": "9911545", "venue": "Book Club Bar", "address": "197 E 3rd St, New York, NY 10009"}},
+    {"name": "The Mysterious Bookshop (own calendar)", "url": "https://www.mysteriousbookshop.com/events", "ua": UA_CHROME, "scraper": scrape_bookmanager_events,
+     "default_category": "books", "kwargs": {"san": "803222x", "venue": "The Mysterious Bookshop", "address": "58 Warren St, New York, NY 10007"}},
+    {"name": "Kew & Willow Books (Humanitix)", "url": "https://events.humanitix.com/host/kew-and-willow-books", "ua": UA_CHROME, "scraper": scrape_humanitix_host,
+     "default_category": "books", "kwargs": {"venue": "Kew & Willow Books", "address": "81-63 Lefferts Blvd, Kew Gardens, NY 11415", "category": "books"}},
+    {"name": "Italian Cultural Institute of New York (own calendar)", "url": "https://iicnewyork.esteri.it/en/gli_eventi/calendario/", "ua": UA_CHROME, "scraper": scrape_italian_cultural_institute,
+     "default_category": "art", "kwargs": {"venue": "Italian Cultural Institute of New York", "address": "686 Park Ave, New York, NY 10065"}},
+    {"name": "Hester Street Fair (own calendar)", "url": "https://www.hesterstreetfair.com/events", "ua": UA_CHROME, "scraper": scrape_hester_street_fair,
+     "default_category": "community", "kwargs": {"venue": "Hester Street Fair", "address": "185 E Broadway, New York, NY 10002"}},
+    {"name": "Royal Palms Shuffleboard Club (own calendar)", "url": "https://www.royalpalmsbrooklyn.com/events-calendar", "ua": UA_CHROME, "scraper": scrape_squarespace_calendar,
+     "default_category": "gaming", "kwargs": {"venue": "Royal Palms Shuffleboard Club", "address": "514 Union St, Brooklyn, NY 11215"}},
+    {"name": "Bar Freda (own calendar)", "url": "https://www.barfreda.com/event", "ua": UA_CHROME, "scraper": scrape_venuepilot,
+     "default_category": "music", "kwargs": {"account_id": 1512}},
+    {"name": "Hex & Company West Side (own calendar)", "url": "https://calendar.google.com/calendar/ical/cb0fd583d395ad0cbfe15a42591062dfb3519eaa4d85fdbbc2d6d52f6262fbe9@group.calendar.google.com/public/basic.ics",
+     "ua": UA_CHROME, "scraper": scrape_ical, "default_category": "gaming",
+     "kwargs": {"venue": "Hex & Company (West Side)", "address": "2911 Broadway, New York, NY 10025"}},
+    {"name": "Hex & Company East Side (own calendar)", "url": "https://calendar.google.com/calendar/ical/17ef25aadd33da614bd5b59d47dc1fe1b789138e22365cb64153b94b750dd822@group.calendar.google.com/public/basic.ics",
+     "ua": UA_CHROME, "scraper": scrape_ical, "default_category": "gaming",
+     "kwargs": {"venue": "Hex & Company (East Side)", "address": "1462 1st Ave, New York, NY 10075"}},
+    {"name": "Hex & Company Union Square (own calendar)", "url": "https://calendar.google.com/calendar/ical/c7686fb14e47ef47a3f2144139ac1740289d3bbd6a2a777d0e28834b72581201@group.calendar.google.com/public/basic.ics",
+     "ua": UA_CHROME, "scraper": scrape_ical, "default_category": "gaming",
+     "kwargs": {"venue": "Hex & Company (Union Square)", "address": "801 Broadway, New York, NY 10003"}},
+    {"name": "Gamestoria (own calendar)", "url": "https://calendar.google.com/calendar/ical/c_466cacd680899b6e45791cfacb762598d5d9761d2107579d93e64e6f6571d202@group.calendar.google.com/public/basic.ics",
+     "ua": UA_CHROME, "scraper": scrape_ical, "default_category": "gaming",
+     "kwargs": {"venue": "Gamestoria", "address": "42-11 Broadway, Astoria, NY 11103"}},
+    {"name": "Twenty Sided Store (own calendar)", "url": "https://calendar.google.com/calendar/ical/5ao0fi9n6ilp8fvs5d0fd51kbo@group.calendar.google.com/public/basic.ics",
+     "ua": UA_CHROME, "scraper": scrape_ical, "default_category": "gaming",
+     "kwargs": {"venue": "Twenty Sided Store", "address": "362 Grand St, Brooklyn, NY 11211"}},
 ]
 _ALL_VENUES += DIRECT_CALENDARS
 _ALL_VENUES += [
