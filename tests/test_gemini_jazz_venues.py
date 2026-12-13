@@ -125,6 +125,62 @@ class ErisEvolution(unittest.TestCase):
         self.assertEqual(by_name["Home Teams"]["url"], "https://www.erisevolution.com/tickets/?event=home-teams")
 
 
+class MidnightBlueScraper(unittest.TestCase):
+    def test_discovers_carrd_and_parses_weekly_sets(self):
+        today = datetime.now(scrapers.EASTERN).date()
+        # Find next Wednesday so all Wed-Sat dates are in the future.
+        days_to_wed = (2 - today.weekday()) % 7 or 7
+        wed = today + timedelta(days=days_to_wed)
+        sat = wed + timedelta(days=3)
+        if wed.month == sat.month:
+            range_str = f"{wed.strftime('%b')} {wed.day} - {sat.day}"
+        else:
+            range_str = f"{wed.strftime('%b')} {wed.day} - {sat.strftime('%b')} {sat.day}"
+
+        home_html = '<html><body><a href="https://midnightblue-band-schedule.carrd.co/">Lineup</a></body></html>'
+        carrd_html = f"""
+        <html><body>
+          <section id="home-section">
+            <p>{range_str}</p>
+            <p>WEDNESDAY 6PM - 11PM Music fee $10</p>
+            <p>THURSDAY to SATURDAY 6PM - 12:30AM Music fee $20</p>
+          </section>
+          <section id="mon-tue-section">
+            <p>Monday / Tuesday</p><p>Regular Bar Service</p>
+          </section>
+          <section id="wed-section">
+            <h2>Wednesday</h2>
+            <p>7pm-7:45pm</p><p>8pm-8:45pm</p>
+            <p>Mike Ledonne Groover Trio</p>
+            <p>Tip on Venmo</p>
+          </section>
+          <section id="thu-section">
+            <h2>Thursday</h2>
+            <p>7pm-7:45pm</p><p>8pm-8:30pm</p>
+            <p>Bill Wurtzel Trio</p>
+            <p>9pm-9:45pm</p><p>10:15pm-11pm</p><p>11:15pm-Midnight</p>
+            <p>Ryo Sasaki Quartet</p>
+          </section>
+        </body></html>
+        """
+
+        def fake_soup(u, **_kw):
+            return scrapers.BeautifulSoup(carrd_html if "carrd.co" in u else home_html, "html.parser")
+
+        with mock.patch.object(scrapers, "fetch_soup", side_effect=fake_soup):
+            evs = scrapers.scrape_midnight_blue("https://www.midnightbluegramercy.com/", scrapers.UA_CHROME)
+
+        self.assertEqual(len(evs), 3)
+        by_name = {e["name"]: e for e in evs}
+        self.assertEqual(set(by_name), {"Mike Ledonne Groover Trio", "Bill Wurtzel Trio", "Ryo Sasaki Quartet"})
+        self.assertEqual(by_name["Mike Ledonne Groover Trio"]["price"], "$10")
+        self.assertEqual(by_name["Bill Wurtzel Trio"]["price"], "$20")
+        self.assertEqual(by_name["Ryo Sasaki Quartet"]["price"], "$20")
+        self.assertEqual(by_name["Ryo Sasaki Quartet"]["url"], "https://midnightblue-band-schedule.carrd.co/")
+        dt_ryo = datetime.fromisoformat(by_name["Ryo Sasaki Quartet"]["date"]).astimezone(scrapers.EASTERN)
+        self.assertEqual((dt_ryo.date(), dt_ryo.hour, dt_ryo.minute), (wed + timedelta(days=1), 21, 0))
+        self.assertIn("9pm-9:45pm", by_name["Ryo Sasaki Quartet"]["description"])
+
 
 class Registered(unittest.TestCase):
     def test_new_sources_registered_once(self):
@@ -132,6 +188,7 @@ class Registered(unittest.TestCase):
         expect = {"Barbès (own calendar)": scrapers.scrape_viewcy, "Close Up (own calendar)": scrapers.scrape_viewcy,
                   "Dizzy's Club (own calendar)": scrapers.scrape_jsonld,
                   "Fiction Bar/Cafe (own calendar)": scrapers.scrape_fiction_bk,
+                  "Midnight Blue (own calendar)": scrapers.scrape_midnight_blue,
                   "Eris Evolution (own calendar)": scrapers.scrape_eris_evolution,
                   "Winnie's Jazz Club (Turntable tickets)": scrapers.scrape_turntable}
         by_name = {v["name"]: v for v in scrapers.VENUES}
@@ -140,9 +197,11 @@ class Registered(unittest.TestCase):
             self.assertIs(by_name[name]["scraper"], fn, name)
         self.assertEqual(by_name["Barbès (own calendar)"]["kwargs"]["category"], "music")
         for venue, hood in (("Barbès", "Park Slope"), ("Close Up", "Lower East Side"), ("Dizzy's Club", "Columbus Circle"),
-                            ("Fiction Bar/Cafe", "Williamsburg"), ("Eris Evolution", "Williamsburg")):
+                            ("Fiction Bar/Cafe", "Williamsburg"), ("Midnight Blue", "Gramercy"),
+                            ("Eris Evolution", "Williamsburg")):
             geo = venues_geo.resolve_event_geo({"venue": venue, "name": "Show"}) or {}
             self.assertIn(hood, str(geo), venue)
+        self.assertEqual(scrapers.MUSIC_VENUE_ANCHORS.get("midnight blue"), "jazz_blues")
 
     def test_red_pavilion_stays_theater(self):
         import inspect
