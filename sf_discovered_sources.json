@@ -1142,6 +1142,14 @@
       "added": "2026-12-10",
       "check": "42 upcoming, 2 match aggregator listings, 40 not on aggregators, 42 with descriptions, 0 with prices",
       "venue_name": "United Irish Cultural Center"
+    },
+    {
+      "name": "Silver Sprocket (Withfriends)",
+      "venue": "Silver Sprocket",
+      "url": "https://withfriends.co/silver_sprocket/events",
+      "scraper": "withfriends",
+      "default_category": "books",
+      "added": "2026-12-13"
     }
   ],
   "pending": [],

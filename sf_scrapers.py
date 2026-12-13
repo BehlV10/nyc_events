@@ -3195,6 +3195,7 @@ SF_GENERIC_SCRAPERS = {
     "dice_venue": scrape_dice_venue,
     "eventbrite_org": scrape_eventbrite_organizer,
     "wix": nyc_scrapers.scrape_wix_events,
+    "withfriends": functools.partial(nyc_scrapers.scrape_withfriends, tz=PACIFIC),
     "venuepilot": functools.partial(nyc_scrapers.scrape_venuepilot, tz=PACIFIC),
     "elfsight": functools.partial(nyc_scrapers.scrape_elfsight_calendar, tz=PACIFIC),
 }

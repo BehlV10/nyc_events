@@ -213,7 +213,7 @@
     {
       "name": "Brooklyn Community Pride Center (own calendar)",
       "venue": "Brooklyn Community Pride Center",
-      "url": "https://www.lgbtbrooklyn.org/",
+      "url": "https://www.lgbtbrooklyn.org/calendar",
       "scraper": "wix",
       "venue_name": "Brooklyn Community Pride Center",
       "default_category": "community",
@@ -796,6 +796,75 @@
       "default_category": "art",
       "added": "2026-12-10",
       "check": "3 upcoming"
+    },
+    {
+      "name": "The Nonbinarian Bookstore (Withfriends)",
+      "venue": "The Nonbinarian Bookstore",
+      "url": "https://withfriends.co/the_nonbinarian_bookstore/events",
+      "scraper": "withfriends",
+      "kwargs": {
+        "venue": "The Nonbinarian Bookstore",
+        "address": "1130 President St, Brooklyn, NY 11225"
+      },
+      "default_category": "books",
+      "added": "2026-12-13"
+    },
+    {
+      "name": "WORD Brooklyn (Withfriends)",
+      "venue": "WORD Brooklyn",
+      "url": "https://withfriends.co/word/events",
+      "scraper": "withfriends",
+      "default_category": "books",
+      "added": "2026-12-13",
+      "kwargs": {
+        "venue": "WORD Brooklyn",
+        "address": "126 Franklin St, Brooklyn, NY 11222",
+        "skip_text_re": "Jersey City"
+      }
+    },
+    {
+      "name": "The World's Borough Bookshop (Withfriends)",
+      "venue": "The World's Borough Bookshop",
+      "url": "https://withfriends.co/the_worlds_borough_bookshop/events",
+      "scraper": "withfriends",
+      "default_category": "books",
+      "added": "2026-12-13"
+    },
+    {
+      "name": "Tuma's Books (Withfriends)",
+      "venue": "Tuma's Books",
+      "url": "https://withfriends.co/tumas_books/events",
+      "scraper": "withfriends",
+      "default_category": "books",
+      "added": "2026-12-13"
+    },
+    {
+      "name": "Loc'd and Lit (Withfriends)",
+      "venue": "Loc'd and Lit",
+      "url": "https://withfriends.co/locd_and_lit/events",
+      "scraper": "withfriends",
+      "default_category": "books",
+      "added": "2026-12-13"
+    },
+    {
+      "name": "Crown Heights Tenant Union (own calendar)",
+      "venue": "Crown Heights Tenant Union",
+      "url": "https://www.solidarity.tech/calendar/o/UkN6mIndxDwmUD7e6jD2TM2Y4QCgPEl4e29GSnV7fVQ.ics?section=52522",
+      "scraper": "ical",
+      "default_category": "community",
+      "added": "2026-12-13",
+      "links": {
+        "": "https://www.crownheightstenantunion.org/attend-an-event"
+      }
+    },
+    {
+      "name": "Another World (actions.nyc)",
+      "venue": "Another World",
+      "url": "https://actions.nyc/feed/ics/place/151",
+      "scraper": "ical",
+      "default_category": "community",
+      "added": "2026-12-13",
+      "venue_name": "Another World"
     }
   ],
   "pending": [

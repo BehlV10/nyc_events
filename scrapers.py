@@ -940,7 +940,7 @@ def is_placeholder_or_closed_event(title: str) -> bool:
     # 2. "No event / no show / no music / no jam / no gypsy jazz"
     if re.search(r"\bno\s+([\w\s]+\s+)?(event|events|show|shows|live\s+music|music|performance|performances|band|bands|jam|jams|open\s+mic|dancing|dance|jazz)\b", t, re.I):
         # Guard against band/show names like "No Cover", "No Bad Chords", "No Static", "No Pressure", "No Friends"
-        if not re.search(r"\bno\s+(cover|bad|pressure|static|relation|doubt|friends|more|guarantee|limit|worries|regrets|stopping)\b", t, re.I):
+        if not re.search(r"\bno\s+(cover|name|bad|pressure|static|relation|doubt|friends|more|guarantee|limit|worries|regrets|stopping)\b", t, re.I):
             return True
 
     # 2b. Relocated shows: "[moved to Brooklyn Steel!] Artist" — the new venue lists it too
@@ -10369,21 +10369,49 @@ def scrape_an_beal_bocht(url, ua, venue="An Beal Bocht Cafe", address="445 W 238
 
 
 
+_WORD_UP_WITHFRIENDS = "https://withfriends.co/wordup/events"
+
+
 def scrape_word_up_books(url, ua, venue="Word Up Community Bookshop", address="2113 Amsterdam Ave, New York, NY 10032"):
-    """Word Up Community Bookshop (Washington Heights): public Google Calendar iCal,
-    filtering out internal store-hours, closures, cleaning, and promo notices."""
-    events = scrape_ical(url, ua)
+    """Word Up Community Bookshop (Washington Heights) and its Recirculation shop: the Withfriends
+    calendar (event pages, prices), plus what only the public Google Calendar has, minus internal
+    store hours, closures, cleaning and promo notices."""
+    try:
+        listed = scrape_withfriends(_WORD_UP_WITHFRIENDS, ua, venue=venue, address=address)
+    except Exception:
+        listed = []
+    for e in listed:
+        if re.search(r"recirculation|876 riverside", f"{e['venue']} {e.get('address') or ''}", re.I):
+            e["venue"], e["address"] = "Recirculation", "876 Riverside Dr, New York, NY 10032"
+        else:
+            e["venue"], e["address"] = venue, address
+        e["category"] = "books"
     drop_re = re.compile(
-        r"\b(closed|closes at|cleaning|staff meeting|30% off|store hours|private event)\b|^word up & recirculation$",
+        r"\b(closed|closes at|cleaning|repairs|staff meeting|\d+% off|store hours|private event)\b"
+        r"|^word up (?:& recirculation$|open \d)|^postponed\b",
         re.I,
     )
-    out = []
-    for e in events:
-        if drop_re.search((e.get("name") or "").strip()):
+    words = lambda s: {w for w in re.findall(r"\w+", s.lower()) if len(w) > 3}
+
+    def on_withfriends(e):
+        """The two calendars word titles differently: same start and a shared word, or within the
+        hour and two shared words."""
+        at = datetime.fromisoformat(e["date"])
+        for x in listed:
+            gap = abs((datetime.fromisoformat(x["date"]) - at).total_seconds())
+            shared = len(words(x["name"]) & words(e["name"]))
+            if (gap == 0 and shared) or (gap <= 3600 and shared >= 2):
+                return True
+        return False
+
+    out = list(listed)
+    for e in scrape_ical(url, ua):
+        if drop_re.search((e.get("name") or "").strip()) or on_withfriends(e):
             continue
         e["venue"] = e.get("venue") or venue
         e.setdefault("address", address)
-        e["url"] = e.get("url") or "https://wordupbooks.com/about-events"
+        if not e.get("url") or e["url"] == url:  # the .ics feed itself isn't a page
+            e["url"] = "https://wordupbooks.com/about-events"
         e["category"] = "books"
         out.append(e)
     return out
@@ -12376,6 +12404,135 @@ def scrape_punchup_venue(url, ua):
     return _dedupe_future(events)
 
 
+_WITHFRIENDS_API = "https://withfriends-api-6c28.onrender.com/graphql"
+_WITHFRIENDS_QUERY = """query PublicStandaloneEvents($id: ID!) { business(id: $id) { id name
+  events(upcoming: true, fromToday: true, published: true, publicOnly: true) {
+    id name startTime endTime description
+    publicPresentation { locationLabel freeEvent priceParts { kind text } imageUrl actionUrl } } } }"""
+_ONLINE_PLACE_RE = re.compile(r"^\s*(?:online|virtual|zoom)(?:\s+(?:event|only|meeting))?\s*$", re.I)
+
+
+def _withfriends_place(label):
+    """(venue, address) from a Withfriends location label. A shop's own branch is "WORD Brooklyn -
+    Brooklyn, NY" (name, city); anywhere else is "Name, 1 Main St, City, ST 10001, US - Area, City, ST"
+    or just the street address."""
+    head, _, area = (label or "").partition(" - ")
+    head = re.sub(r",\s*USA?\s*$", "", head.strip()).replace("\u2019", "'")
+    if not head:
+        return None, None
+    if head[0].isdigit():
+        return None, head
+    name, _, rest = head.partition(",")
+    return name.strip(), rest.strip() or None if re.search(r"\d", rest) else (area.strip() or None)
+
+
+def _withfriends_price(pres):
+    """"$6.62–$106.90" from the price parts; "Free" only when the shop marks it free and names no price."""
+    text = " ".join(p.get("text") or "" for p in pres.get("priceParts") or [])
+    nums = [float(n.replace(",", "")) for n in re.findall(r"\$\s*([\d,]+(?:\.\d+)?)", text)]
+    if not nums:
+        return "Free" if pres.get("freeEvent") else None
+    lo, hi = min(nums), max(nums)
+    if hi == 0:
+        return "Free"
+    fmt = lambda n: f"${n:.2f}".replace(".00", "")
+    return fmt(lo) if lo == hi else f"{fmt(lo)}–{fmt(hi)}"
+
+
+def scrape_withfriends(url, ua, venue=None, address=None, skip_text_re=None, tz=EASTERN):
+    """Withfriends shop calendar (withfriends.co/<shop>/events), used by independent bookstores. The page
+    is drawn by script from a public GraphQL API that takes the shop's id, which the page carries.
+    venue/address are the shop's own: they fill in events with no place name; skip_text_re drops events by
+    title or location (a New Jersey branch). Online, members-only and pre-order entries are left out."""
+    _status, page = fetch_text(url, headers={"User-Agent": ua or UA_CHROME})
+    shop = re.search(r'data-id="(\d+)"\s+data-base-url=', page or "")
+    if not shop:
+        raise ValueError(f"no Withfriends shop id on {url}")
+    resp = _SESSION.post(_WITHFRIENDS_API, timeout=40, headers={"User-Agent": ua or UA_CHROME}, json={
+        "operationName": "PublicStandaloneEvents", "query": _WITHFRIENDS_QUERY, "variables": {"id": shop.group(1)}})
+    resp.raise_for_status()
+    business = (resp.json().get("data") or {}).get("business")
+    if business is None:
+        raise ValueError(f"Withfriends returned no shop for {url}")
+    skip = re.compile(skip_text_re, re.I) if skip_text_re else None
+    horizon = (datetime.now(timezone.utc) + timedelta(days=HORIZON_DAYS)).isoformat()
+    events = []
+    for ev in business.get("events") or []:
+        name = " ".join(html.unescape(ev.get("name") or "").split())
+        pres = ev.get("publicPresentation") or {}
+        label = pres.get("locationLabel") or ""
+        dt = _local_iso_to_utc(ev.get("startTime"), tz=tz)
+        price_text = " ".join(p.get("text") or "" for p in pres.get("priceParts") or [])
+        if not name or dt is None or dt.isoformat() > horizon or _ONLINE_PLACE_RE.match(label) \
+                or re.search(r"\bpre-?order\b|\bvirtual only\b", name, re.I) \
+                or re.search(r"\breserved for members\b", price_text, re.I) \
+                or (skip and skip.search(f"{name} | {label}")):
+            continue
+        place, street = _withfriends_place(label)
+        if address and place == venue:  # its own branch, listed with only the city
+            street = address
+        link = pres.get("actionUrl") or f"/event/{ev.get('id')}"
+        e = {
+            "name": name, "date": dt.isoformat(), "url": urljoin("https://withfriends.co/", link),
+            "venue": place or venue or business.get("name"), "price": _withfriends_price(pres),
+        }
+        if street or address:
+            e["address"] = street or address
+        if ev.get("description"):
+            e["description"] = clean_description(re.sub(r"<[^>]+>", " ", html.unescape(ev["description"]))[:600])
+        if pres.get("imageUrl"):
+            e["image"] = pres["imageUrl"]
+        events.append(e)
+    return _dedupe_future(events)
+
+
+_ANOTHER_WORLD_WHEN_RE = re.compile(
+    r"^(Mon|Tue|Wed|Thu|Fri|Sat|Sun)[a-z]*,\s*([A-Z][a-z]{2})[a-z]*\.?\s+(\d{1,2})\s*//\s*(\d{1,2})(?::(\d{2}))?\s*([ap]m)?"
+    r"(?:\s*-\s*\d{1,2}(?::\d{2})?\s*([ap]m))?\s*(.*)$", re.I | re.S)
+
+
+def scrape_another_world(url, ua, venue="Another World", address="629 Nostrand Ave, Brooklyn, NY 11216", today=None):
+    """Another World (Crown Heights community space): its one-page site lists events as
+    "Sat, Oct 3 // 12:30pm-2:30pm" + title, then a paragraph about it. Dates have no year, so the
+    weekday has to match: an old list left up after its dates gives nothing rather than next year's."""
+    _status, text = fetch_text(url, headers={"User-Agent": ua or UA_CHROME})
+    today = today or datetime.now(EASTERN).date()
+    paras = [" ".join(p.get_text(" ", strip=True).split()) for p in BeautifulSoup(text or "", "html.parser").find_all("p")]
+    events = []
+    for i, para in enumerate(paras):
+        m = _ANOTHER_WORLD_WHEN_RE.match(para)
+        if not m or not m.group(8).strip():
+            continue
+        wday, mon, day, hour, minute, ap, end_ap, title = m.groups()
+        ap = (ap or end_ap or "").lower()
+        if not ap or re.search(r"\bclosed\b|\bcancel", title, re.I):
+            continue
+        for year in (today.year, today.year + 1):
+            try:
+                dt = datetime.strptime(f"{year} {mon.title()} {day}", "%Y %b %d")
+            except ValueError:
+                continue
+            if dt.strftime("%a").lower() == wday.lower() and dt.date() >= today:
+                break
+        else:
+            continue
+        dt = dt.replace(hour=int(hour) % 12 + (12 if ap == "pm" else 0), minute=int(minute or 0), tzinfo=EASTERN)
+        e = {"name": title.strip(), "date": dt.astimezone(timezone.utc).isoformat(), "url": url,
+             "venue": venue, "address": address, "price": "Free"}  # "All programming is free unless otherwise noted"
+        desc = paras[i + 1] if i + 1 < len(paras) and not _ANOTHER_WORLD_WHEN_RE.match(paras[i + 1]) else ""
+        if desc:
+            e["description"] = clean_description(desc[:600])
+            if re.search(r"\$\s*\d", desc):
+                e["price"] = None
+        park = re.search(r"\(in ([a-z .']+ park)\)", title, re.I)
+        if park:
+            e["name"] = title.replace(park.group(0), "").strip()
+            e["venue"] = park.group(1).title()
+            e["address"] = f"{e['venue']}, Brooklyn, NY"
+        events.append(e)
+    return _dedupe_future(events)
+
+
 def scrape_wix_events(url, ua, venue=None, address=None, event_path="/event-details/"):
     """Wix Events widget: the page's warmup data embeds {"events":{"events":[...]}} with
     title, slug, scheduling.config.startDate (UTC) and a location."""
@@ -12397,6 +12554,8 @@ def scrape_wix_events(url, ua, venue=None, address=None, event_path="/event-deta
             if dt is None:
                 continue
             loc = ev.get("location") or {}
+            if _ONLINE_PLACE_RE.match(loc.get("name") or ""):
+                continue
             e = {
                 "name": html.unescape(ev["title"]).strip(), "date": dt.isoformat(),
                 "url": f"{origin}{event_path}{ev['slug']}" if ev.get("slug") else url,
@@ -15281,6 +15440,8 @@ def scrape_ical(url, ua, tz=None, venue=None, address=None):
         desc = clean_description(re.sub(r"<[^>]+>", " ", _ical_text(ev, "DESCRIPTION")))
         price = "Free" if re.search(r"\bfree\b", summary, re.I) else None
         location = _ical_text(ev, "LOCATION")
+        if _ONLINE_PLACE_RE.match(location):
+            continue
         all_day = len(ev["DTSTART"][0][1].strip()) == 8  # DTSTART;VALUE=DATE: a date with no hour
         for dt in starts:
             dt_utc = dt.astimezone(timezone.utc)
@@ -15300,7 +15461,8 @@ def scrape_ical(url, ua, tz=None, venue=None, address=None):
                 entry["address"] = location
                 # "City Vineyard, 233 West Street" in City Winery's feed is its Pier 26 sister venue,
                 # not a room at Pier 57: name it so the card doesn't take the feed's own venue pin.
-                place = location.split(",")[0].strip()
+                # Some feeds write it with a dash: "Another World - 629 Nostrand Ave, Brooklyn".
+                place = re.split(r",|\s-\s(?=\d)", location)[0].strip()
                 if place and venues_geo._curated(place.lower()):
                     entry["venue"] = place
             elif address:
@@ -15501,9 +15663,6 @@ MANUAL_RECURRING_EVENTS = [
     ("Yu & Me Books", "https://www.yuandmebooks.com/events", "books", [
         ("Yu & Me Community Book Club & Discussion", "https://www.yuandmebooks.com/events", 2, 18, 30, "Free RSVP"),
     ]),
-    ("Bluestockings Cooperative", "https://bluestockings.com/events/", "books", [
-        ("Bluestockings Queer & Feminist Reading Group", "https://bluestockings.com/events/", 3, 19, 0, "Free / Donation"),
-    ]),
 
     # === BOARD GAME CLUBS, D&D & CHESS ===
     ("The Uncommons", "https://uncommonsnyc.com/", "gaming", [
@@ -15620,10 +15779,6 @@ MANUAL_RECURRING_EVENTS = [
     ]),
     ("Donovan's Pub", "https://donovansny.com/", "music", [
         ("Woodside Traditional Irish Music & Pub Session @ Donovan's", "https://donovansny.com/", 3, 20, 0, "Free"),
-    ]),
-    ("The World's Borough Bookshop", "https://www.theworldsboroughbookshop.com/", "books", [
-        ("World's Borough Bookshop Jackson Heights Reading Group", "https://www.theworldsboroughbookshop.com/", 3, 19, 0, "Free RSVP"),
-        ("Saturday Bilingual Storytime & Author Talk @ World's Borough Bookshop", "https://www.theworldsboroughbookshop.com/", 5, 11, 0, "Free"),
     ]),
     ("Topos Bookstore Cafe", "https://www.toposbookstore.com/", "books", [
         ("Topos Bookstore Ridgewood Poetry & Author Reading Night", "https://www.toposbookstore.com/", 3, 19, 30, "Free"),
@@ -18037,6 +18192,8 @@ DIRECT_CALENDARS = [
      "default_category": "outdoors", "kwargs": {}},
     {"name": "Bronx River Alliance (own calendar)", "url": "https://bronxriver.org/visit-the-river/calendar", "ua": UA_CHROME, "scraper": scrape_bronx_river_alliance,
      "default_category": "outdoors", "kwargs": {}},
+    {"name": "Another World (own site)", "url": "https://anotherworld.nyc/", "ua": UA_CHROME, "scraper": scrape_another_world,
+     "default_category": "community", "kwargs": {}},
     {"name": "Bronx Music Hall (own calendar)", "url": "https://bronxmusichall.org/", "ua": UA_CHROME, "scraper": scrape_bronx_music_hall,
      "default_category": "music", "kwargs": {}},
     {"name": "Bronx Documentary Center (Eventbrite)", "url": "https://www.eventbrite.com/api/v3/organizers/30567192970/events/", "ua": UA_CHROME, "scraper": scrape_eventbrite_organizer,
@@ -18328,6 +18485,7 @@ GENERIC_SCRAPERS = {
     "eventbrite_org": scrape_eventbrite_organizer,
     "venuepilot": scrape_venuepilot,
     "wix": scrape_wix_events,
+    "withfriends": scrape_withfriends,
     "elfsight": scrape_elfsight_calendar,
     "ovationtix": scrape_ovationtix_calendar,
 }
