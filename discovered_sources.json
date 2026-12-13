@@ -814,21 +814,6 @@
       "note": "Hostos Center: html_cards takes the description as the title; needs a hand-written scraper (the page is a hand-built Wix layout, not Wix Events; 5 shows, tickets via mpv.tickets.com)"
     },
     {
-      "name": "BLEND LOUNGE (own calendar)",
-      "venue": "BLEND LOUNGE",
-      "url": "https://blendloungeny.com/event/",
-      "scraper": "html_cards",
-      "kwargs": {
-        "venue": "BLEND LOUNGE"
-      },
-      "default_category": null,
-      "from_website": "https://blendloungeny.com/",
-      "website_from": "guessed from the name, checked against its home page",
-      "added": "2026-11-23",
-      "check": "10 upcoming, 4 match aggregator listings, 6 not on aggregators, 0 with descriptions, 0 with prices",
-      "note": "weekly club-night promos only; a hand-written scrape_blend_lounge is on the add-coverage-audit-scrapers branch, so drop this once that merges"
-    },
-    {
       "name": "BrownstoneJAZZ (TicketWeb)",
       "venue": "BrownstoneJAZZ",
       "url": "https://www.ticketweb.com/venue/brownstonejazz-brooklyn-ny/417015",

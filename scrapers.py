@@ -4674,7 +4674,11 @@ def scrape_silvana(url, ua, venue=None, address=None):
                             hr += 12
                         elif m_hm.group(3) == "am" and hr == 12:
                             hr = 0
-                dt = datetime(year, mo, day, hr, mn, tzinfo=EASTERN).astimezone(timezone.utc)
+                dt_local = datetime(year, mo, day, hr, mn, tzinfo=EASTERN)
+                if m_time and 0 <= hr < 4:
+                    # Late-night/midnight sets (12am-3:59am) listed under date D happen on the night of D.
+                    dt_local += timedelta(days=1)
+                dt = dt_local.astimezone(timezone.utc)
                 if dt < now:
                     continue
                 events.append({
@@ -4705,44 +4709,73 @@ def scrape_shrine_harlem(url, ua, venue=None, address=None):
     soup = BeautifulSoup(resp.text, "html.parser")
     events = []
     now = datetime.now(timezone.utc)
-    cur_year = datetime.now(EASTERN).year
-    for tr in soup.find_all("tr"):
-        txt = tr.get_text(" ", strip=True)
-        m_day = re.search(r"\b(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{1,2})\b", txt)
-        if m_day:
-            month_name = m_day.group(1)
-            day_num = int(m_day.group(2))
+    now_et = datetime.now(EASTERN)
+    cur_year, cur_month = now_et.year, now_et.month
+    set_re = re.compile(
+        r"^(\d{1,2}(?::\d{2})?\s*(?:am|pm)?\s*(?:-\s*(?:\d{1,2}(?::\d{2})?\s*(?:am|pm)|close))?)\s*:\s*(.+)$",
+        re.I,
+    )
+    for td in soup.find_all("td"):
+        lines = [ln.strip() for ln in td.get_text("\n").splitlines() if ln.strip()]
+        if not lines:
+            continue
+        m_day = re.search(
+            r"\b(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{1,2})\b",
+            lines[0],
+        )
+        if not m_day:
+            continue
+        month_name = m_day.group(1)
+        day_num = int(m_day.group(2))
+        try:
+            mo = datetime.strptime(month_name[:3], "%b").month
+            yr = cur_year + (1 if mo < cur_month - 2 else 0)
+        except Exception:
+            continue
+        for ln in lines[1:]:
+            m_set = set_re.match(ln)
+            if not m_set:
+                continue
+            t_range, artist = m_set.group(1), m_set.group(2)
+            artist_clean = re.sub(
+                r"images/\S+|\S+\.(?:jpg|png|gif)|\b(?:https?://|www\.)\S+|\S+\.(?:com|org|net|bandcamp)\S*",
+                "",
+                artist,
+            ).strip()
+            artist_clean = re.sub(r"\s{2,}", " ", artist_clean).strip(" -|:")
+            if not artist_clean or len(artist_clean) < 3 or "happy hour" in artist_clean.lower():
+                continue
+            m_start = re.search(r"(\d{1,2})(?::(\d{2}))?\s*(am|pm)?", t_range, re.I)
+            if not m_start:
+                continue
             try:
-                mo = datetime.strptime(month_name[:3], "%b").month
-                sets = re.findall(r"(\d{1,2}(?::\d{2})?\s*(?:am|pm)?\s*(?:-\s*\d{1,2}(?::\d{2})?\s*(?:am|pm))?)\s*:\s*([^:\n\r]+)", txt)
-                for t_range, artist in sets:
-                    artist_clean = re.sub(r"images/\S+|\S+\.(?:jpg|png|gif)|\b(?:https?://|www\.)\S+|\S+\.(?:com|org|net|bandcamp)\S*", "", artist).strip()
-                    artist_clean = re.sub(r"\s{2,}", " ", artist_clean).strip(" -|:")
-                    if not artist_clean or len(artist_clean) < 3 or "happy hour" in artist_clean.lower():
-                        continue
-                    m_start = re.search(r"(\d{1,2})(?::(\d{2}))?\s*(am|pm)?", t_range, re.I)
-                    if m_start:
-                        hr = int(m_start.group(1))
-                        mn = int(m_start.group(2) or 0)
-                        ampm = (m_start.group(3) or "").lower()
-                        if not ampm:
-                            ampm = "am" if hr in (12, 1, 2, 3, 4) else "pm"
-                        if ampm == "pm" and hr != 12:
-                            hr += 12
-                        elif ampm == "am" and hr == 12:
-                            hr = 0
-                        dt = datetime(cur_year, mo, day_num, hr, mn, tzinfo=EASTERN).astimezone(timezone.utc)
-                        if dt < now:
-                            continue
-                        events.append({
-                            "name": artist_clean[:90],
-                            "date": dt.isoformat(),
-                            "url": "https://www.shrinenyc.com/calendar_main.php",
-                            "venue": venue or "Shrine Harlem",
-                            "address": address or "2271 Adam Clayton Powell Jr Blvd, New York, NY 10030",
-                            "price": "Free",
-                            "category": "music",
-                        })
+                hr = int(m_start.group(1))
+                mn = int(m_start.group(2) or 0)
+                ampm = (m_start.group(3) or "").lower()
+                if not ampm:
+                    # e.g. "8-10pm" -> infer from range end or default evening
+                    m_end_ap = re.search(r"-\s*\d{1,2}(?::\d{2})?\s*(am|pm)", t_range, re.I)
+                    if m_end_ap:
+                        ampm = m_end_ap.group(1).lower()
+                    else:
+                        ampm = "am" if hr in (12, 1, 2, 3, 4) else "pm"
+                if ampm == "pm" and hr != 12:
+                    hr += 12
+                elif ampm == "am" and hr == 12:
+                    # Midnight set listed under that evening's calendar cell (e.g. "12am: DJ Dakar")
+                    hr, mn = 23, 59
+                dt = datetime(yr, mo, day_num, hr, mn, tzinfo=EASTERN).astimezone(timezone.utc)
+                if dt < now:
+                    continue
+                events.append({
+                    "name": artist_clean[:90],
+                    "date": dt.isoformat(),
+                    "url": "https://www.shrinenyc.com/calendar_main.php",
+                    "venue": venue or "Shrine Harlem",
+                    "address": address or "2271 Adam Clayton Powell Jr Blvd, New York, NY 10030",
+                    "price": "Free",
+                    "category": "music",
+                })
             except Exception:
                 pass
     seen, out = set(), []
@@ -5366,8 +5399,8 @@ def scrape_apollo_theater(url, ua):
     return events
 
 
-def scrape_tv_eye(url, ua):
-    """TV Eye Ridgewood live music & nightlife direct calendar via SeeTickets."""
+def scrape_tv_eye(url, ua, venue="TV Eye", address="1647 George St, Ridgewood, NY 11385"):
+    """TV Eye Ridgewood (and other SeeTickets/Eventim white-label venue calendars)."""
     try:
         resp = _SESSION.get(url, headers={"User-Agent": ua or UA_CHROME}, timeout=12)
         resp.raise_for_status()
@@ -5379,21 +5412,20 @@ def scrape_tv_eye(url, ua):
     events = []
     seen = set()
     for ev in soup.select(".search-event"):
-        name_el = ev.select_one(".hover-name")
+        name_el = ev.select_one(".hover-name") or ev.select_one(".event-name")
         date_el = ev.select_one(".hover-date")
         btn = ev.find("a", href=re.compile(r"/event/"))
         if not name_el or not date_el or not btn:
             continue
-        title = name_el.text.strip()
-        tix = btn["href"]
-        if tix.startswith("/"):
-            tix = f"https://wl.seetickets.us{tix}"
-        d_txt = date_el.text.strip().split(",")[-1].strip()
+        title = name_el.get_text(" ", strip=True)
+        tix = urljoin(url, btn["href"])
+        d_txt = date_el.get_text(" ", strip=True).split(",")[-1].strip()
         m = re.search(r"([a-zA-Z]+)\s+(\d{1,2})", d_txt)
         if not m:
             continue
         try:
-            dt_naive = datetime.strptime(f"{m.group(1)} {m.group(2)} {today.year}", "%B %d %Y")
+            mon_s = m.group(1)[:3]
+            dt_naive = datetime.strptime(f"{mon_s} {m.group(2)} {today.year}", "%b %d %Y")
             d = dt_naive.date()
             if d < today:
                 d = dt_naive.replace(year=today.year + 1).date()
@@ -5409,12 +5441,16 @@ def scrape_tv_eye(url, ua):
             "name": title[:90],
             "date": iso,
             "url": tix,
-            "venue": "TV Eye",
-            "address": "1647 George St, Ridgewood, NY 11385",
+            "venue": venue,
+            "address": address,
             "category": "music",
             "price": None,
+            "time_unknown": True,
         })
     return events
+
+
+_LPR_INHOUSE_SPACE_RE = re.compile(r"(?i)\b(?:main\s+space|gallery|lpr|le\s+poisson\s+rouge|poisson\s+rouge)\b")
 
 
 def scrape_le_poisson_rouge(url, ua):
@@ -5434,6 +5470,11 @@ def scrape_le_poisson_rouge(url, ua):
         if not cards:
             break
         for c in cards:
+            # Skip offsite "LPR Presents" shows at other venues (including out-of-state CA tour dates).
+            space_el = c.select_one(".spaceTitle") or c.select_one(".event_space")
+            space_txt = space_el.get_text(" ", strip=True) if space_el else ""
+            if space_txt and not _LPR_INHOUSE_SPACE_RE.search(space_txt):
+                continue
             title_el = c.select_one(".black_visible") or c.select_one(".entry-title")
             if not title_el:
                 continue
@@ -6040,7 +6081,12 @@ def scrape_lincoln_square_bid(url, ua, max_pages=6):
 
             if end_dt < now:
                 continue
-            ev_dt = start_dt if start_dt >= now else now
+            if start_dt >= now:
+                ev_dt = start_dt
+            else:
+                # Ongoing multi-day event: anchor to today's ET date at the parsed start time (or noon if all-day)
+                # rather than the scraper's wall-clock `now`.
+                ev_dt = datetime(today.year, today.month, today.day, s_hour, s_min, tzinfo=EASTERN).astimezone(timezone.utc)
             if ev_dt > horizon:
                 continue
 
@@ -8084,9 +8130,13 @@ def scrape_boletosexpress(url, ua):
             continue
         seen.add((name, dt))
         label = (card.select_one(".musicLabel").get_text(strip=True) if card.select_one(".musicLabel") else "").lower()
-        venue = location.split(",")[0].strip() or "Boletos Express"
-        events.append({"name": name, "date": dt.isoformat(), "url": link, "venue": venue, "address": location,
-                       "price": None, "category": "clubbing" if "party" in label or "fiesta" in name.lower() else "music"})
+        loc_parts = [p.strip() for p in location.split(",") if p.strip()]
+        venue = loc_parts[0] if loc_parts else location.strip() or "New York, NY"
+        entry = {"name": name, "date": dt.isoformat(), "url": link, "venue": venue, "address": location,
+                 "price": None, "category": "clubbing" if "party" in label or "fiesta" in name.lower() else "music"}
+        if not t:
+            entry["time_unknown"] = True
+        events.append(entry)
     return events
 
 
@@ -9139,6 +9189,961 @@ def scrape_bentobox_events(url, ua, venue=None, address=None):
 
 # --- Jazz rooms, second round (Hot House copies of Winnie's, Five Spot, Cellar Dog) ------------
 
+def scrape_ra_venue(url, ua, venue=None, address=None):
+    """Resident Advisor single-club scraper via ra.co/graphql (e.g. Le Bain, The Monster)."""
+    m = re.search(r"/clubs/(\d+)", url or "")
+    if not m:
+        return []
+    club_id = m.group(1)
+    query = """
+    query GetVenueEvents($id: ID!) {
+      venue(id: $id) {
+        name
+        address
+        events(type: LATEST, limit: 30) {
+          id
+          title
+          date
+          startTime
+          endTime
+          cost
+          contentUrl
+        }
+      }
+    }
+    """
+    resp = _SESSION.post(
+        "https://ra.co/graphql",
+        json={"query": query, "variables": {"id": club_id}},
+        headers={
+            "User-Agent": ua or UA_CHROME,
+            "Content-Type": "application/json",
+            "Referer": url,
+        },
+        timeout=15,
+    )
+    resp.raise_for_status()
+    vdata = ((resp.json() or {}).get("data") or {}).get("venue") or {}
+    vname = venue or vdata.get("name")
+    vaddr = address or vdata.get("address")
+    now = datetime.now(timezone.utc)
+    events, seen = [], set()
+    for ev in vdata.get("events") or []:
+        title = (ev.get("title") or "").strip()
+        raw_dt = ev.get("startTime") or ev.get("date")
+        if not title or not raw_dt:
+            continue
+        dt = _local_iso_to_utc(raw_dt)
+        if dt is None or dt < now:
+            continue
+        ev_url = urljoin("https://ra.co", ev["contentUrl"]) if ev.get("contentUrl") else url
+        key = (title.lower(), dt.isoformat())
+        if key in seen:
+            continue
+        seen.add(key)
+        price = None
+        cost = (ev.get("cost") or "").strip()
+        if cost:
+            if cost.lower() in ("0", "free", "$0"):
+                price = "Free"
+            elif re.fullmatch(r"\d+(?:\.\d{1,2})?", cost):
+                price = f"${cost}"
+            else:
+                price = cost
+        e = {
+            "name": title[:120],
+            "date": dt.isoformat(),
+            "url": ev_url,
+            "venue": vname,
+            "price": price,
+            "category": "clubbing",
+            "genre": "electronic",
+        }
+        if vaddr:
+            e["address"] = vaddr
+        events.append(e)
+    return events
+
+
+
+def scrape_tickeri_venue(url, ua, venue=None, address=None, only_nyc=False):
+    """Tickeri venue or search page: Next.js __NEXT_DATA__ apolloState Event:*."""
+    soup = fetch_soup(url, ua)
+    nd = soup.find("script", id="__NEXT_DATA__")
+    if not nd or not nd.string:
+        return []
+    try:
+        data = json.loads(nd.string)
+    except ValueError:
+        return []
+    apollo = ((data.get("props") or {}).get("pageProps") or {}).get("apolloState") or {}
+    now = datetime.now(timezone.utc)
+    nyc_cities = {
+        "new york", "bronx", "the bronx", "brooklyn", "queens", "staten island", "manhattan",
+        "woodside", "astoria", "long island city", "flushing", "jamaica", "inwood", "harlem",
+        "corona", "jackson heights", "elmhurst", "ridgewood", "bushwick", "williamsburg",
+    }
+    events, seen = [], set()
+    for k, ev in apollo.items():
+        if not k.startswith("Event:") or not isinstance(ev, dict):
+            continue
+        if (ev.get("status") or "").upper() in ("CANCELLED", "CANCELED", "ENDED"):
+            continue
+        title = html.unescape((ev.get("name") or "").strip())
+        ed = ev.get("eventDate") or {}
+        raw_dt = ed.get("doorTime") or ed.get("startTime")
+        if not title or not raw_dt:
+            continue
+        dt = _local_iso_to_utc(raw_dt)
+        if dt is None or dt < now:
+            continue
+        ev_venue = venue
+        ev_addr = address
+        vref = (ev.get("venue") or {}).get("__ref") if isinstance(ev.get("venue"), dict) else None
+        vobj = apollo.get(vref) if vref else None
+        if isinstance(vobj, dict):
+            vaddr = vobj.get("address") or {}
+            city = (vaddr.get("city") or "").strip()
+            state = (vaddr.get("regionShort") or vaddr.get("state") or "").strip().upper()
+            if only_nyc and (state != "NY" or city.lower() not in nyc_cities):
+                continue
+            if not ev_venue:
+                ev_venue = (vobj.get("name") or "").strip() or None
+            if not ev_addr:
+                parts = [p for p in (vaddr.get("street"), city, state, vaddr.get("postal")) if p]
+                ev_addr = ", ".join(parts) if parts else None
+        elif only_nyc:
+            continue
+        ev_url = ev.get("url") or url
+        key = (title.lower(), dt.isoformat())
+        if key in seen:
+            continue
+        seen.add(key)
+        price = None
+        pr = (ev.get("ticketPriceRange") or {}).get("min") or {}
+        if pr.get("major") is not None:
+            try:
+                pnum = float(pr["major"])
+                price = "Free" if pnum == 0 else f"${int(pnum) if pnum.is_integer() else pnum}"
+            except (TypeError, ValueError):
+                pass
+        e = {
+            "name": title[:120],
+            "date": dt.isoformat(),
+            "url": ev_url,
+            "venue": ev_venue,
+            "price": price,
+            "category": "music",
+        }
+        if ev_addr:
+            e["address"] = ev_addr
+        events.append(e)
+    return events
+
+
+
+def scrape_lucindas(url, ua, venue="Lucinda's", address="169 Avenue A, New York, NY 10009"):
+    """Lucinda's (East Village): TicketWeb WordPress cards on the homepage."""
+    soup = fetch_soup(url, ua)
+    now = datetime.now(timezone.utc)
+    today = now.astimezone(EASTERN).date()
+    events, seen = [], set()
+    for card in soup.select(".flexmedia--artistevents-wrap"):
+        title_el = card.select_one(".artisteventsname")
+        time_el = card.select_one(".artisteventstime")
+        link_el = card.select_one(".eventinfo a[href]") or card.find("a", href=True)
+        if not title_el or not time_el:
+            continue
+        title = html.unescape(title_el.get_text(" ", strip=True))
+        t_txt = time_el.get_text(" ", strip=True)
+        # e.g. "Nov 24 @ 08:00 PM"
+        m = re.search(r"([A-Za-z]{3,9})\s+(\d{1,2})\s*(?:@\s*(\d{1,2})(?::(\d{2}))?\s*([AP]M))?", t_txt, re.I)
+        if not m:
+            continue
+        try:
+            mo = datetime.strptime(m.group(1)[:3], "%b").month
+            day = int(m.group(2))
+            yr = today.year + (1 if mo < today.month - 2 else 0)
+            hr = int(m.group(3)) if m.group(3) else 20
+            mn = int(m.group(4) or 0)
+            ap = (m.group(5) or "PM").upper()
+            if ap == "PM" and hr != 12:
+                hr += 12
+            elif ap == "AM" and hr == 12:
+                hr = 0
+            dt = datetime(yr, mo, day, hr, mn, tzinfo=EASTERN).astimezone(timezone.utc)
+        except Exception:
+            continue
+        if dt < now:
+            continue
+        ev_url = urljoin(url, link_el["href"]) if link_el else url
+        key = (title.lower(), dt.isoformat())
+        if key in seen:
+            continue
+        seen.add(key)
+        events.append({
+            "name": title[:120],
+            "date": dt.isoformat(),
+            "url": ev_url,
+            "venue": venue,
+            "address": address,
+            "price": None,
+            "category": "music",
+        })
+    return events
+
+
+
+def scrape_retroclubnyc(url, ua, venue="Retroclubnyc", address="9 E 45th St, New York, NY 10017"):
+    """Retroclubnyc (Midtown): WordPress Tribe JSON-LD with UTC-labeled local wall-clock times."""
+    soup = fetch_soup(url, ua)
+    now = datetime.now(timezone.utc)
+    events, seen = [], set()
+    for ev in _extract_jsonld_events(soup, url):
+        title = html.unescape((ev.get("name") or "").strip())
+        raw_dt = ev.get("startDate")
+        if not title or not raw_dt:
+            continue
+        # Site emits local NYC wall-clock time tagged as +00:00 (e.g. 22:00:00+00:00 for 10pm)
+        m = re.match(r"(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})", str(raw_dt))
+        if not m:
+            continue
+        try:
+            dt = datetime(
+                int(m.group(1)), int(m.group(2)), int(m.group(3)),
+                int(m.group(4)), int(m.group(5)), tzinfo=EASTERN,
+            ).astimezone(timezone.utc)
+        except ValueError:
+            continue
+        if dt < now:
+            continue
+        ev_url = ev.get("url") or url
+        key = (title.lower(), dt.isoformat())
+        if key in seen:
+            continue
+        seen.add(key)
+        events.append({
+            "name": title[:120],
+            "date": dt.isoformat(),
+            "url": ev_url,
+            "venue": venue,
+            "address": address,
+            "price": None,
+            "category": "clubbing",
+        })
+    return events
+
+
+
+def scrape_wild_east_brewing(url, ua, venue="Wild East Brewing Co.", address="623 Sackett St, Brooklyn, NY 11217"):
+    """Wild East Brewing Co. (Gowanus): plain-text TAPROOM EVENTS list on the homepage."""
+    soup = fetch_soup(url, ua)
+    now = datetime.now(timezone.utc)
+    today = now.astimezone(EASTERN).date()
+    events, seen = [], set()
+    cur_year = today.year
+    in_events = False
+    month_yr_re = re.compile(
+        r"^(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{4})$",
+        re.I,
+    )
+    line_re = re.compile(
+        r"^(?:Mon|Tue|Tues|Wed|Thu|Thur|Thurs|Fri|Sat|Sun)[a-z]*\.?,?\s+"
+        r"([A-Za-z]{3,9})\.?\s+(\d{1,2})(?:st|nd|rd|th)?\s*[:\-–]\s*(.+)$",
+        re.I,
+    )
+    for el in soup.find_all(["h1", "h2", "h3", "p"]):
+        txt = el.get_text(" ", strip=True)
+        if not txt:
+            continue
+        if el.name in ("h1", "h2"):
+            if "taproom events" in txt.lower():
+                in_events = True
+                continue
+            elif in_events:
+                break
+        if not in_events:
+            continue
+        if el.name == "h3":
+            mm = month_yr_re.match(txt)
+            if mm:
+                cur_year = int(mm.group(2))
+            continue
+        if el.name == "p":
+            ml = line_re.match(txt)
+            if not ml:
+                continue
+            mon_s, day_s, rest = ml.group(1), ml.group(2), ml.group(3).strip()
+            try:
+                mo = datetime.strptime(mon_s[:3], "%b").month
+                day = int(day_s)
+            except ValueError:
+                continue
+            # Extract start time if present (e.g. "from 7-10pm" or "at 8pm")
+            hr, mn = 19, 0
+            mt = re.search(
+                r"\b(?:from|at)\s+(\d{1,2})(?::(\d{2}))?\s*(?:(am|pm))?(?:\s*[-–]\s*\d{1,2}(?::\d{2})?\s*(am|pm))?",
+                rest,
+                re.I,
+            )
+            if mt:
+                hr = int(mt.group(1))
+                mn = int(mt.group(2) or 0)
+                ap = (mt.group(3) or mt.group(4) or "pm").lower()
+                if ap == "pm" and hr != 12:
+                    hr += 12
+                elif ap == "am" and hr == 12:
+                    hr = 0
+            try:
+                dt = datetime(cur_year, mo, day, hr, mn, tzinfo=EASTERN).astimezone(timezone.utc)
+            except ValueError:
+                continue
+            if dt < now:
+                continue
+            title = re.split(r"\s+(?:from|at)\s+\d{1,2}|\.\s+Free\b", rest, maxsplit=1, flags=re.I)[0].strip(" .")
+            if not title:
+                title = rest[:90]
+            price = "Free" if re.search(r"\bfree\b", rest, re.I) else None
+            a = el.find("a", href=True)
+            ev_url = urljoin(url, a["href"]) if a and a["href"].startswith(("http", "/")) else url
+            key = (title.lower(), dt.isoformat())
+            if key in seen:
+                continue
+            seen.add(key)
+            events.append({
+                "name": title[:120],
+                "date": dt.isoformat(),
+                "url": ev_url,
+                "venue": venue,
+                "address": address,
+                "price": price,
+                "category": "comedy" if "comedy" in title.lower() else "community",
+            })
+    return events
+
+
+
+def scrape_blend_lounge(url, ua, venue="Blend Lounge", address="127-07 Atlantic Ave, Richmond Hill, NY 11419"):
+    """Blend Lounge (Richmond Hill, Queens): upcoming schedule cards on /event/."""
+    soup = fetch_soup(url, ua)
+    now = datetime.now(timezone.utc)
+    events, seen = [], set()
+    for box in soup.select(".short-content"):
+        h4 = box.select_one("h4.event-name")
+        if not h4:
+            continue
+        title = html.unescape(h4.get_text(" ", strip=True))
+        txt = box.get_text("\n", strip=True)
+        md = re.search(r"Date:\s*([A-Za-z]+\s+\d{1,2},\s*\d{4})", txt, re.I)
+        if not md:
+            continue
+        try:
+            d = datetime.strptime(md.group(1).strip(), "%B %d, %Y").date()
+        except ValueError:
+            continue
+        hr, mn = 22, 0
+        mt = re.search(r"Time:\s*(\d{1,2})(?::(\d{2}))?\s*([ap]m)", txt, re.I)
+        if mt:
+            hr = int(mt.group(1))
+            mn = int(mt.group(2) or 0)
+            ap = mt.group(3).lower()
+            if ap == "pm" and hr != 12:
+                hr += 12
+            elif ap == "am" and hr == 12:
+                hr = 0
+        dt = datetime(d.year, d.month, d.day, hr, mn, tzinfo=EASTERN).astimezone(timezone.utc)
+        if dt < now:
+            continue
+        key = (title.lower(), dt.isoformat())
+        if key in seen:
+            continue
+        seen.add(key)
+        events.append({
+            "name": title[:120],
+            "date": dt.isoformat(),
+            "url": url,
+            "venue": venue,
+            "address": address,
+            "price": None,
+            "category": "clubbing",
+        })
+    return events
+
+
+
+def scrape_joyces_tavern(url, ua, venue="Joyce's Tavern", address="3823 Richmond Ave, Staten Island, NY 10312"):
+    """Joyce's Tavern (Great Kills, Staten Island): live music schedule on /live-music/."""
+    soup = fetch_soup(url, ua)
+    now = datetime.now(timezone.utc)
+    today = now.astimezone(EASTERN).date()
+    events, seen = [], set()
+    for card in soup.select("div.section-group.section-group-c2.section-cls-display-rows"):
+        desc_el = card.select_one("div.module-alias-loopDescription")
+        if not desc_el:
+            continue
+        desc_txt = re.sub(r"\s+:", ":", desc_el.get_text(" ", strip=True))
+        # Artist name is in the card text outside loopDescription
+        all_txt = [t.strip() for t in card.stripped_strings]
+        desc_parts = set(desc_el.stripped_strings)
+        title_parts = [t for t in all_txt if t not in desc_parts]
+        title = " ".join(title_parts).strip()
+        if not title:
+            continue
+        m = re.search(
+            r"\b([A-Za-z]{3,9})\.?\s+(\d{1,2})(?:st|nd|rd|th)?\s+(\d{1,2})(?::(\d{2}))?\s*([ap]m)\b",
+            desc_txt,
+            re.I,
+        )
+        if not m:
+            continue
+        try:
+            mo = datetime.strptime(m.group(1)[:3], "%b").month
+            day = int(m.group(2))
+            yr = today.year + (1 if mo < today.month - 2 else 0)
+            hr = int(m.group(3))
+            mn = int(m.group(4) or 0)
+            ap = m.group(5).lower()
+            if ap == "pm" and hr != 12:
+                hr += 12
+            elif ap == "am" and hr == 12:
+                hr = 0
+            dt = datetime(yr, mo, day, hr, mn, tzinfo=EASTERN).astimezone(timezone.utc)
+        except Exception:
+            continue
+        if dt < now:
+            continue
+        key = (title.lower(), dt.isoformat())
+        if key in seen:
+            continue
+        seen.add(key)
+        events.append({
+            "name": title[:120],
+            "date": dt.isoformat(),
+            "url": url,
+            "venue": venue,
+            "address": address,
+            "price": None,
+            "category": "music",
+        })
+    return events
+
+
+
+def scrape_bravo_pizza(url, ua, venue="Bravo Pizza and Sports Bar", address="413 New Dorp Ln, Staten Island, NY 10306"):
+    """Bravo Pizza and Sports Bar (New Dorp, Staten Island): JSON-LD @graph on /events,
+    dropping closure notices and attaching per-date /events/live-* detail URLs."""
+    soup = fetch_soup(url, ua)
+    date_links = {}
+    for a in soup.find_all("a", href=re.compile(r"/events/live-.*(\d{4}-\d{2}-\d{2})")):
+        m = re.search(r"(\d{4}-\d{2}-\d{2})", a["href"])
+        if m:
+            date_links[m.group(1)] = urljoin(url, a["href"])
+    events = scrape_jsonld(url, ua, venue=venue, address=address)
+    out = []
+    for e in events:
+        if re.search(r"\bclosed\b", e.get("name") or "", re.I):
+            continue
+        d_est = datetime.fromisoformat(e["date"]).astimezone(EASTERN).strftime("%Y-%m-%d")
+        if e.get("url") == url and d_est in date_links:
+            e["url"] = date_links[d_est]
+        out.append(e)
+    return out
+
+
+
+def scrape_nybg(url, ua, venue="New York Botanical Garden", address="2900 Southern Blvd, Bronx, NY 10458"):
+    """New York Botanical Garden (Bronx): rolling 7-day Bootstrap tab panes on /whats-on/."""
+    resp = _SESSION.get(url, headers={"User-Agent": ua or UA_CHROME}, timeout=15)
+    resp.raise_for_status()
+    resp.encoding = "utf-8"
+    soup = BeautifulSoup(resp.text, "html.parser")
+    today = datetime.now(EASTERN).date()
+    events, seen = [], set()
+    skip_re = re.compile(r"bloomberg_connects|nybg-at-home|at-home-for-kids", re.I)
+    for tab in soup.select('a[href^="#nav-"], button[data-bs-target^="#nav-"], button[data-target^="#nav-"]'):
+        pane_id = (tab.get("href") or tab.get("data-bs-target") or tab.get("data-target") or "").lstrip("#")
+        m = re.search(r"\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+(\d{1,2})\b", tab.get_text(" ", strip=True), re.I)
+        if not pane_id or not m:
+            continue
+        pane = soup.find(id=pane_id)
+        if not pane:
+            continue
+        try:
+            mo = datetime.strptime(m.group(1)[:3], "%b").month
+            day = int(m.group(2))
+            yr = today.year + (1 if mo < today.month - 2 else 0)
+            dt = datetime(yr, mo, day, 10, 0, tzinfo=EASTERN).astimezone(timezone.utc)
+        except Exception:
+            continue
+        for a in pane.find_all("a", href=True):
+            href = urljoin(url, a["href"])
+            if "/event/" not in href or skip_re.search(href):
+                continue
+            title = html.unescape(a.get_text(" ", strip=True))
+            if not title or len(title) < 3 or skip_re.search(title):
+                continue
+            key = (title.lower(), dt.isoformat())
+            if key in seen:
+                continue
+            seen.add(key)
+            events.append({
+                "name": title[:120],
+                "date": dt.isoformat(),
+                "url": href,
+                "venue": venue,
+                "address": address,
+                "price": None,
+                "category": "outdoors",
+            })
+    return events
+
+
+
+def scrape_bronx_river_alliance(url, ua, venue="Bronx River Alliance", address="1490 Sheridan Blvd, Bronx, NY 10459"):
+    """Bronx River Alliance (Bronx): upcoming calendar cards on /visit-the-river/calendar."""
+    soup = fetch_soup(url, ua)
+    now = datetime.now(timezone.utc)
+    today = now.astimezone(EASTERN).date()
+    events, seen = [], set()
+    for card in soup.select("div.blog_news"):
+        d_el = card.select_one(".newa_date")
+        a = card.select_one("h4 a[href]")
+        if not d_el or not a:
+            continue
+        title = html.unescape(a.get_text(" ", strip=True))
+        href = urljoin(url, a["href"])
+        m = re.search(r"(\d{1,2})\s+([A-Za-z]{3,9})", d_el.get_text(" ", strip=True))
+        if not m:
+            continue
+        try:
+            day = int(m.group(1))
+            mo = datetime.strptime(m.group(2)[:3], "%b").month
+            yr = today.year + (1 if mo < today.month - 2 else 0)
+            dt = datetime(yr, mo, day, 10, 0, tzinfo=EASTERN).astimezone(timezone.utc)
+        except Exception:
+            continue
+        if dt.date() < today:
+            continue
+        key = (title.lower(), dt.isoformat())
+        if key in seen:
+            continue
+        seen.add(key)
+        events.append({
+            "name": title[:120],
+            "date": dt.isoformat(),
+            "url": href,
+            "venue": venue,
+            "address": address,
+            "price": None,
+            "category": "outdoors",
+        })
+    return events
+
+
+
+def scrape_bronx_music_hall(url, ua, venue="Bronx Music Hall", address="438 E 163rd St, Bronx, NY 10451"):
+    """Bronx Music Hall / BMHC (Melrose, Bronx): upcoming .bmh-card-body cards on homepage."""
+    soup = fetch_soup(url, ua)
+    now = datetime.now(timezone.utc)
+    events, seen = [], set()
+    for body in soup.select(".bmh-card-body"):
+        d_el = body.select_one(".bmh-card-date")
+        t_el = body.select_one(".bmh-card-title")
+        if not d_el or not t_el:
+            continue
+        title = html.unescape(t_el.get_text(" ", strip=True))
+        d_txt = d_el.get_text(" ", strip=True)
+        m = re.search(r"([A-Za-z]+)\s+(\d{1,2}),\s*(\d{4})(?:.*?(\d{1,2})(?::(\d{2}))?\s*([AP]M))?", d_txt, re.I)
+        if not m:
+            continue
+        try:
+            mo = datetime.strptime(m.group(1)[:3], "%b").month
+            day, yr = int(m.group(2)), int(m.group(3))
+            hr = int(m.group(4)) if m.group(4) else 19
+            mn = int(m.group(5) or 0)
+            ap = (m.group(6) or "PM").upper()
+            if ap == "PM" and hr != 12:
+                hr += 12
+            elif ap == "AM" and hr == 12:
+                hr = 0
+            dt = datetime(yr, mo, day, hr, mn, tzinfo=EASTERN).astimezone(timezone.utc)
+        except Exception:
+            continue
+        if dt < now:
+            continue
+        a = (body.parent.find("a", href=True) if body.parent else None) or body.find("a", href=True)
+        ev_url = urljoin(url, a["href"]) if a else url
+        key = (title.lower(), dt.isoformat())
+        if key in seen:
+            continue
+        seen.add(key)
+        events.append({
+            "name": title[:120],
+            "date": dt.isoformat(),
+            "url": ev_url,
+            "venue": venue,
+            "address": address,
+            "price": None,
+            "category": "music",
+        })
+    return events
+
+
+
+def scrape_united_palace(url, ua, venue="United Palace", address="4140 Broadway, New York, NY 10033"):
+    """United Palace (Washington Heights): BoletosExpress storefront event cards."""
+    soup = fetch_soup(url, ua)
+    now = datetime.now(timezone.utc)
+    events, seen = [], set()
+    for card in soup.select("div.event"):
+        name_el = card.select_one(".event-name")
+        dt_el = card.select_one(".event-date-time")
+        if not name_el or not dt_el:
+            continue
+        title = html.unescape(name_el.get_text(" ", strip=True))
+        d_txt = dt_el.get_text(" ", strip=True)
+        m_d = re.search(r"([A-Za-z]+)\s+(\d{1,2}),\s*(\d{4})", d_txt)
+        if not m_d:
+            continue
+        # Prefer Show time over Doors time
+        m_t = re.search(r"Show:\s*(\d{1,2})(?::(\d{2}))?\s*([ap]m)", d_txt, re.I) or re.search(
+            r"(\d{1,2})(?::(\d{2}))?\s*([ap]m)", d_txt, re.I
+        )
+        try:
+            mo = datetime.strptime(m_d.group(1)[:3], "%b").month
+            day, yr = int(m_d.group(2)), int(m_d.group(3))
+            hr = int(m_t.group(1)) if m_t else 20
+            mn = int(m_t.group(2) or 0) if m_t else 0
+            ap = (m_t.group(3) if m_t else "pm").lower()
+            if ap == "pm" and hr != 12:
+                hr += 12
+            elif ap == "am" and hr == 12:
+                hr = 0
+            dt = datetime(yr, mo, day, hr, mn, tzinfo=EASTERN).astimezone(timezone.utc)
+        except Exception:
+            continue
+        if dt < now:
+            continue
+        href = None
+        a = card.find("a", href=True)
+        if a:
+            href = a["href"]
+        elif card.get("onclick"):
+            mo_c = re.search(r"location\.href='([^']+)'", card["onclick"])
+            if mo_c:
+                href = mo_c.group(1)
+        ev_url = urljoin(url, href) if href else url
+        key = (title.lower(), dt.isoformat())
+        if key in seen:
+            continue
+        seen.add(key)
+        events.append({
+            "name": title[:120],
+            "date": dt.isoformat(),
+            "url": ev_url,
+            "venue": venue,
+            "address": address,
+            "price": None,
+            "category": "music",
+        })
+    return events
+
+
+
+def scrape_an_beal_bocht(url, ua, venue="An Beal Bocht Cafe", address="445 W 238th St, Bronx, NY 10463"):
+    """An Beal Bocht Cafe (Riverdale, Bronx): Squarespace calendar dropping closure notices."""
+    return [
+        e for e in scrape_squarespace_calendar(url, ua, venue=venue, address=address)
+        if not re.search(r"\bclosed\b", e.get("name") or "", re.I)
+    ]
+
+
+
+def scrape_word_up_books(url, ua, venue="Word Up Community Bookshop", address="2113 Amsterdam Ave, New York, NY 10032"):
+    """Word Up Community Bookshop (Washington Heights): public Google Calendar iCal,
+    filtering out internal store-hours, closures, cleaning, and promo notices."""
+    events = scrape_ical(url, ua)
+    drop_re = re.compile(
+        r"\b(closed|closes at|cleaning|staff meeting|30% off|store hours|private event)\b|^word up & recirculation$",
+        re.I,
+    )
+    out = []
+    for e in events:
+        if drop_re.search((e.get("name") or "").strip()):
+            continue
+        e["venue"] = e.get("venue") or venue
+        e.setdefault("address", address)
+        e["url"] = e.get("url") or "https://wordupbooks.com/about-events"
+        e["category"] = "books"
+        out.append(e)
+    return out
+
+
+
+def scrape_squarespace_months(url, ua, collection_id, venue=None, address=None, category="film"):
+    """Squarespace GetItemsByMonth API across current + next month (for calendars whose
+    ?format=json only returns the current month, e.g. Maysles Documentary Center)."""
+    origin = "{0.scheme}://{0.netloc}".format(urlparse(url))
+    now = datetime.now(timezone.utc)
+    today = now.astimezone(EASTERN).date()
+    months = [(today.month, today.year)]
+    nm = 1 if today.month == 12 else today.month + 1
+    ny = today.year + 1 if today.month == 12 else today.year
+    months.append((nm, ny))
+    events, seen = [], set()
+    for mo, yr in months:
+        api = f"{origin}/api/open/GetItemsByMonth?month={mo:02d}-{yr}&collectionId={collection_id}"
+        try:
+            resp = _SESSION.get(api, headers={"User-Agent": ua or UA_CHROME}, timeout=12)
+            resp.raise_for_status()
+            items = resp.json()
+        except Exception:
+            continue
+        if not isinstance(items, list):
+            continue
+        for it in items:
+            title = html.unescape((it.get("title") or "").strip())
+            sc = it.get("structuredContent") or {}
+            start_ms = sc.get("startDate") or it.get("startDate")
+            if not title or not start_ms:
+                continue
+            if re.search(r"\bclosed\b", title, re.I):
+                continue
+            try:
+                dt = datetime.fromtimestamp(float(start_ms) / 1000.0, tz=timezone.utc)
+            except (TypeError, ValueError):
+                continue
+            if dt < now:
+                continue
+            ev_url = urljoin(origin, it.get("fullUrl") or "") or url
+            key = (title.lower(), dt.isoformat())
+            if key in seen:
+                continue
+            seen.add(key)
+            e = {
+                "name": title[:120],
+                "date": dt.isoformat(),
+                "url": ev_url,
+                "venue": venue,
+                "price": None,
+                "category": category,
+            }
+            if address:
+                e["address"] = address
+            events.append(e)
+    return events
+
+
+
+def scrape_jmih(url, ua, venue="National Jazz Museum in Harlem", address="58 W 129th St, New York, NY 10027"):
+    """National Jazz Museum in Harlem: custom WordPress /calendar/list/ table."""
+    soup = fetch_soup(url, ua)
+    now = datetime.now(timezone.utc)
+    today = now.astimezone(EASTERN).date()
+    events, seen = [], set()
+    for tr in soup.find_all("tr"):
+        txt = tr.get_text(" ", strip=True)
+        m_my = re.search(
+            r"\b(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{4})\b",
+            txt,
+        )
+        if not m_my:
+            continue
+        mo = datetime.strptime(m_my.group(1)[:3], "%b").month
+        yr = int(m_my.group(2))
+        for item in tr.select("div.event-item"):
+            a = item.find("a", href=lambda h: h and "/event/" in h and h != "/event/")
+            if not a:
+                continue
+            title = html.unescape(a.get_text(" ", strip=True))
+            href = urljoin(url, a["href"])
+            m_day = re.match(r"\s*(\d{1,2})\b", item.get_text(" ", strip=True))
+            if not m_day:
+                continue
+            try:
+                day = int(m_day.group(1))
+                dt = datetime(yr, mo, day, 18, 0, tzinfo=EASTERN).astimezone(timezone.utc)
+            except ValueError:
+                continue
+            if dt.date() < today:
+                continue
+            key = (title.lower(), dt.isoformat())
+            if key in seen:
+                continue
+            seen.add(key)
+            events.append({
+                "name": title[:120],
+                "date": dt.isoformat(),
+                "url": href,
+                "venue": venue,
+                "address": address,
+                "price": None,
+                "category": "music",
+            })
+    return events
+
+
+
+def scrape_heylo_club(url, ua, community_id, api_key, venue=None, address=None, category="fitness"):
+    """Heylo run-club embed API (e.g. Harlem Run)."""
+    resp = _SESSION.post(
+        "https://us-central1-piccup-82257.cloudfunctions.net/events-fetchEmbedUpcomingEvents",
+        json={"communityId": community_id, "apiKey": api_key},
+        headers={"User-Agent": ua or UA_CHROME, "Content-Type": "application/json"},
+        timeout=15,
+    )
+    resp.raise_for_status()
+    rows = (resp.json() or {}).get("result") or []
+    now = datetime.now(timezone.utc)
+    events, seen = [], set()
+    for ev in rows:
+        title = html.unescape((ev.get("name") or "").strip())
+        ts = ev.get("timestamp")
+        if not title or not ts:
+            continue
+        try:
+            dt = datetime.fromtimestamp(float(ts) / 1000.0, tz=timezone.utc)
+        except (TypeError, ValueError):
+            continue
+        if dt < now:
+            continue
+        ev_url = urljoin("https://www.heylo.com", ev["deepLink"]) if ev.get("deepLink") else url
+        key = (title.lower(), dt.isoformat())
+        if key in seen:
+            continue
+        seen.add(key)
+        e = {
+            "name": title[:120],
+            "date": dt.isoformat(),
+            "url": ev_url,
+            "venue": venue,
+            "price": "Free",
+            "category": category,
+        }
+        if address:
+            e["address"] = address
+        events.append(e)
+    return events
+
+
+
+def scrape_davis_center(url, ua, venue="Davis Center at the Harlem Meer", address="1067 Fifth Ave, New York, NY 10029"):
+    """Davis Center at the Harlem Meer (Central Park Conservancy): 2-week HTML calendar."""
+    now = datetime.now(timezone.utc)
+    today = now.astimezone(EASTERN).date()
+    events, seen = [], set()
+    for week_offset in (0, 7):
+        d_q = (today + timedelta(days=week_offset)).isoformat()
+        page_url = f"{url}?view=week&date={d_q}"
+        try:
+            soup = fetch_soup(page_url, ua)
+        except Exception:
+            continue
+        cur_date = None
+        for el in soup.find_all(["h2", "article"]):
+            if el.name == "h2":
+                m = re.search(
+                    r"\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+(\d{1,2})\b",
+                    el.get_text(" ", strip=True),
+                    re.I,
+                )
+                if m and "–" not in el.get_text():
+                    try:
+                        mo = datetime.strptime(m.group(1)[:3], "%b").month
+                        day = int(m.group(2))
+                        yr = today.year + (1 if mo < today.month - 2 else 0)
+                        cur_date = date(yr, mo, day)
+                    except ValueError:
+                        cur_date = None
+                continue
+            if el.name == "article" and "tour-card" in (el.get("class") or []) and cur_date:
+                a = el.find("a", href=True)
+                if not a:
+                    continue
+                txt = el.get_text(" | ", strip=True)
+                # Extract start time e.g. "7:00am" or "5:00pm"
+                mt = re.search(r"(\d{1,2})(?::(\d{2}))?\s*([ap]m)", txt, re.I)
+                hr, mn = 12, 0
+                if mt:
+                    hr = int(mt.group(1))
+                    mn = int(mt.group(2) or 0)
+                    ap = mt.group(3).lower()
+                    if ap == "pm" and hr != 12:
+                        hr += 12
+                    elif ap == "am" and hr == 12:
+                        hr = 0
+                dt = datetime(cur_date.year, cur_date.month, cur_date.day, hr, mn, tzinfo=EASTERN).astimezone(timezone.utc)
+                if dt < now:
+                    continue
+                h3 = el.find(["h3", "h4"])
+                title = html.unescape((h3.get_text(" ", strip=True) if h3 else a.get_text(" ", strip=True)).strip())
+                if not title or title.lower() in ("register", "learn more"):
+                    continue
+                ev_url = urljoin(url, a["href"])
+                key = (title.lower(), dt.isoformat())
+                if key in seen:
+                    continue
+                seen.add(key)
+                events.append({
+                    "name": title[:120],
+                    "date": dt.isoformat(),
+                    "url": ev_url,
+                    "venue": venue,
+                    "address": address,
+                    "price": None,
+                    "category": "outdoors",
+                })
+    return events
+
+
+
+def scrape_nyc_bird_alliance(url, ua):
+    """NYC Bird Alliance (NeonCRM Vercel proxy): reads pagination.totalPages and fetches final 2 pages."""
+    resp = _SESSION.get(f"{url}?pageSize=200&page=1", headers={"User-Agent": ua or UA_CHROME}, timeout=15)
+    resp.raise_for_status()
+    tp = ((resp.json() or {}).get("pagination") or {}).get("totalPages") or 1
+    now = datetime.now(timezone.utc)
+    today_s = now.astimezone(EASTERN).strftime("%Y-%m-%d")
+    events, seen = [], set()
+    for pg in range(max(1, tp - 1), tp + 1):
+        try:
+            r = _SESSION.get(f"{url}?pageSize=200&page={pg}", headers={"User-Agent": ua or UA_CHROME}, timeout=15)
+            r.raise_for_status()
+            rows = (r.json() or {}).get("events") or []
+        except Exception:
+            continue
+        for ev in rows:
+            sd = (ev.get("startDate") or "").strip()
+            title = html.unescape((ev.get("name") or "").strip())
+            if not title or not sd or sd < today_s:
+                continue
+            st = (ev.get("startTime") or "09:00:00").strip()
+            try:
+                y, mo, d = (int(x) for x in sd.split("-")[:3])
+                hms = [int(x) for x in st.split(":")[:2]]
+                dt = datetime(y, mo, d, hms[0], hms[1], tzinfo=EASTERN).astimezone(timezone.utc)
+            except Exception:
+                continue
+            if dt < now:
+                continue
+            ev_url = ev.get("url") or f"https://nycbirdalliance.app.neoncrm.com/np/clients/nycbirdalliance/event.jsp?event={ev.get('id')}"
+            vname = (ev.get("locationName") or "").strip() or "NYC Bird Alliance"
+            key = (title.lower(), dt.isoformat())
+            if key in seen:
+                continue
+            seen.add(key)
+            events.append({
+                "name": title[:120],
+                "date": dt.isoformat(),
+                "url": ev_url,
+                "venue": vname,
+                "price": "Free" if ev.get("isFree") else None,
+                "category": "outdoors",
+            })
+    return events
+
+
+
 def scrape_winnies_jazz(url, ua, venue="Winnie's Jazz Club", address=None):
     """Winnie's Jazz Club (Midtown): The Events Calendar REST API. Its events carry no venue record,
     so the club's name and address are filled in; start_date is the music time (doors are earlier)."""
@@ -9664,6 +10669,11 @@ _TRIBE_VENUE_DEFAULTS = {
     "queensbotanical.org": ("Queens Botanical Garden", "43-50 Main St, Queens, NY", "Flushing", 40.7510, -73.8290, "outdoors"),
     "queensfarm.org": ("Queens County Farm Museum", "73-50 Little Neck Pkwy, Queens, NY", "Floral Park / Glen Oaks", 40.7478, -73.7244, "outdoors"),
     "louisarmstronghouse.org": ("Louis Armstrong House Museum", "34-56 107th St, Queens, NY", "Corona", 40.7556, -73.8614, "music"),
+    "oberon.nyc": ("Oberon", "196 N 10th St, Brooklyn, NY 11211", "Williamsburg", 40.7185, -73.9562, "clubbing"),
+    "rwnewyork.com": ("Resorts World New York City", "110-00 Rockaway Blvd, Jamaica, NY 11420", "South Ozone Park", 40.6725, -73.8318, "music"),
+    "vancortlandt.org": ("Van Cortlandt Park", "80 Van Cortlandt Park South, Bronx, NY 10463", "Riverdale / Kingsbridge", 40.8972, -73.8861, "outdoors"),
+    "forttryonparktrust.org": ("Fort Tryon Park", "Margaret Corbin Circle, New York, NY 10040", "Washington Heights", 40.8626, -73.9313, "outdoors"),
+    "randallsisland.org": ("Randall's Island Park", "20 Randall's Island Park, New York, NY 10035", "Randall's Island", 40.7932, -73.9213, "outdoors"),
 }
 
 
@@ -9772,7 +10782,7 @@ def drop_overlapping_shifted_ends(events, tz=EASTERN):
     return events
 
 
-def scrape_tribe_events_api(url, ua, only_nyc=False, max_pages=4, tz=None):
+def scrape_tribe_events_api(url, ua, only_nyc=False, max_pages=4, tz=None, add_start_date=True):
     """Scrape WordPress Tribe Events v1 REST API endpoints (/wp-json/tribe/events/v1/events).
 
     only_nyc: multi-city chains (e.g. Sid Gold's) -- keep events whose venue address is in NYC.
@@ -9782,7 +10792,7 @@ def scrape_tribe_events_api(url, ua, only_nyc=False, max_pages=4, tz=None):
     feed_tz = tz or EASTERN
     now_et = datetime.now(feed_tz)
     req_url = url
-    if "start_date=" not in req_url:
+    if add_start_date and "start_date=" not in req_url:
         sep = "&" if "?" in req_url else "?"
         req_url = f"{req_url}{sep}start_date={now_et.strftime('%Y-%m-%d')}"
 
@@ -10085,8 +11095,9 @@ def scrape_brooklyn_brainery(url, ua):
 # --- Curated Recurring NYC Events ---
 # --- Generic feed engines (ported from Boston events + new high-yield NYC aggregators) ---
 
-def _local_iso_to_utc(raw, tz=EASTERN):
-    """Parse an ISO timestamp; naive values are the venue's local wall-clock time."""
+def _local_iso_to_utc(raw, tz=EASTERN, assume_local_tz=False):
+    """Parse an ISO timestamp; naive values are the venue's local wall-clock time.
+    When assume_local_tz=True, a +00:00/Z offset is treated as a misconfigured local timestamp."""
     if not raw:
         return None
     try:
@@ -10101,7 +11112,7 @@ def _local_iso_to_utc(raw, tz=EASTERN):
             dt = datetime.fromisoformat(f"{m.group(1)}T{hour:02d}:{m.group(3)}")
         except ValueError:
             return None
-    if dt.tzinfo is None:
+    if dt.tzinfo is None or (assume_local_tz and dt.utcoffset() == timedelta(0)):
         dt = dt.replace(tzinfo=tz)
     return dt.astimezone(timezone.utc)
 
@@ -10148,8 +11159,12 @@ def _extract_jsonld_events(soup, base_url=None):
                         stack.append(v)
 
 
-def _jsonld_event_to_entry(ev, base_url=None):
-    dt = _local_iso_to_utc(ev.get("startDate"))
+_BOROUGH_ONLY_VENUES = {"manhattan", "brooklyn", "queens", "bronx", "the bronx", "staten island"}
+_TITLE_AT_PLACE_RE = re.compile(r"\bat\s+([^|–—•]{3,80})$", re.I)
+
+
+def _jsonld_event_to_entry(ev, base_url=None, assume_local_tz=False):
+    dt = _local_iso_to_utc(ev.get("startDate"), assume_local_tz=assume_local_tz)
     if dt is None:
         return None
     mode = str(ev.get("eventAttendanceMode") or "").lower()
@@ -10189,6 +11204,13 @@ def _jsonld_event_to_entry(ev, base_url=None):
         "venue": html.unescape(venue).strip() if venue else None,
         "price": price,
     }
+    if entry["venue"] and entry["venue"].lower() in _BOROUGH_ONLY_VENUES:
+        m_place = _TITLE_AT_PLACE_RE.search(entry["name"])
+        if m_place:
+            place = m_place.group(1).strip(" .,-")
+            if place and place.lower() not in _BOROUGH_ONLY_VENUES:
+                entry["borough"] = entry["venue"].lower().replace("the ", "")
+                entry["venue"] = place
     address = _jsonld_address(loc)
     if address:
         entry["address"] = address
@@ -10198,7 +11220,7 @@ def _jsonld_event_to_entry(ev, base_url=None):
             entry["lat"], entry["lng"] = float(geo["latitude"]), float(geo["longitude"])
         except (KeyError, TypeError, ValueError):
             pass
-    end = _local_iso_to_utc(ev.get("endDate"))
+    end = _local_iso_to_utc(ev.get("endDate"), assume_local_tz=assume_local_tz)
     if end is not None and end > dt:
         entry["end"] = end.isoformat()  # lets a multi-day festival show on each day it runs
     desc = ev.get("description")
@@ -10266,20 +11288,21 @@ def _allevents_card_times(soup):
     return out
 
 
-def scrape_jsonld(url, ua, venue_prefix=None, address_fallback=None, venue=None, address=None):
+def scrape_jsonld(url, ua, venue_prefix=None, address_fallback=None, venue=None, address=None, assume_local_tz=False):
     """Generic schema.org JSON-LD Event scraper for any page that embeds Events.
 
     venue_prefix / address_fallback: for campuses whose JSON-LD names only the room
     ("Stage One", address "NY") -> "Wagner College (Stage One)" at the campus address.
     venue / address: one-location pages whose JSON-LD names a neighborhood, not the place
-    ("NYC - Tribeca", "New York  NY")."""
+    ("NYC - Tribeca", "New York  NY").
+    assume_local_tz: treat +00:00/Z offsets as misconfigured local Eastern wall-clock times."""
     soup = fetch_soup(url, ua)
     events = []
     seen = {}
     now = datetime.now(timezone.utc)
     card_times = _allevents_card_times(soup) if "allevents.in" in url else {}
     for ev in _extract_jsonld_events(soup, url):
-        entry = _jsonld_event_to_entry(ev, url)
+        entry = _jsonld_event_to_entry(ev, url, assume_local_tz=assume_local_tz)
         if not entry or not entry.get("name"):
             continue
         local = datetime.fromisoformat(entry["date"]).astimezone(EASTERN)
@@ -10292,8 +11315,10 @@ def scrape_jsonld(url, ua, venue_prefix=None, address_fallback=None, venue=None,
             if found:
                 local = local.replace(hour=found[0], minute=found[1])
                 entry["date"] = local.astimezone(timezone.utc).isoformat()
-            elif local.date() == now.astimezone(EASTERN).date():
-                entry.setdefault("_keep_today", True)
+            else:
+                entry["time_unknown"] = True
+                if local.date() == now.astimezone(EASTERN).date():
+                    entry.setdefault("_keep_today", True)
         if entry["date"] < now.isoformat() and not entry.pop("_keep_today", False):
             continue
         if venue_prefix:
@@ -10796,7 +11821,7 @@ def scrape_punchup_venue(url, ua):
     return _dedupe_future(events)
 
 
-def scrape_wix_events(url, ua):
+def scrape_wix_events(url, ua, venue=None, address=None, event_path="/event-details/"):
     """Wix Events widget: the page's warmup data embeds {"events":{"events":[...]}} with
     title, slug, scheduling.config.startDate (UTC) and a location."""
     _status, text = fetch_text(url, headers={"User-Agent": ua})
@@ -10819,10 +11844,12 @@ def scrape_wix_events(url, ua):
             loc = ev.get("location") or {}
             e = {
                 "name": html.unescape(ev["title"]).strip(), "date": dt.isoformat(),
-                "url": f"{origin}/event-details/{ev['slug']}" if ev.get("slug") else url,
-                "venue": loc.get("name") or None, "price": None,
+                "url": f"{origin}{event_path}{ev['slug']}" if ev.get("slug") else url,
+                "venue": venue or loc.get("name") or None, "price": None,
             }
-            if loc.get("address"):
+            if address:
+                e["address"] = address
+            elif loc.get("address"):
                 e["address"] = loc["address"].replace(", USA", "")
             coords = loc.get("coordinates") or {}
             if coords.get("lat") and coords.get("lng"):
@@ -13329,7 +14356,17 @@ def _partiful_entry(ev, fallback_url):
         return None
     loc = ev.get("locationInfo") or {}
     maps = loc.get("mapsInfo") or {}
-    vname = loc.get("displayName") or maps.get("name") or loc.get("approximateLocation") or "New York"
+    addr_lines = maps.get("addressLines")
+    first_addr = str(addr_lines[0]).strip() if isinstance(addr_lines, list) and addr_lines and str(addr_lines[0]).strip() else ""
+    vname = (
+        loc.get("displayName")
+        or maps.get("name")
+        or first_addr
+        or loc.get("neighborhood")
+        or loc.get("approximateLocation")
+        or maps.get("approximateLocation")
+        or "New York"
+    )
     entry = {
         "name": html.unescape(title)[:160],
         "date": dt.isoformat(),
@@ -13338,10 +14375,11 @@ def _partiful_entry(ev, fallback_url):
         "price": _partiful_price(ev),
         "category": guess_category(title, "community", venue=vname),
     }
-    addr_lines = maps.get("addressLines")
     if isinstance(addr_lines, list) and addr_lines:
         entry["address"] = ", ".join(str(x) for x in addr_lines)
-    elif loc.get("approximateLocation"):
+    if loc.get("neighborhood"):
+        entry["neighborhood"] = loc["neighborhood"]
+    elif not entry.get("address") and loc.get("approximateLocation"):
         entry["neighborhood"] = loc["approximateLocation"]
     return entry
 
@@ -15366,8 +16404,8 @@ _ALL_VENUES = [
     {"name": "Pregones/PRTT", "url": "https://pregonesprtt.org/events/", "ua": UA_CHROME, "scraper": scrape_html_cards, "default_category": "theater", "kwargs": {"venue": "Pregones Theater", "address": "575 Walton Ave, Bronx, NY 10451"}},
     {"name": "Juilliard Performance Calendar", "url": "https://www.juilliard.edu/stage-beyond/performance/calendar", "ua": UA_CHROME, "scraper": scrape_juilliard, "default_category": "classical"},
     {"name": "Lehman Center for the Performing Arts (own calendar)", "url": "https://www.lehmancenter.org/events", "ua": UA_CHROME, "scraper": scrape_html_cards, "default_category": "music", "kwargs": {"link_re": "^/events/[^/]+$", "venue": "Lehman Center for the Performing Arts", "address": "250 Bedford Park Blvd W, Bronx, NY 10468"}},
-    {"name": "New York Botanical Garden", "url": "https://www.nybg.org/whats-on/", "ua": UA_CHROME, "scraper": scrape_html_cards, "default_category": "outdoors", "kwargs": {"link_re": "^/event/", "venue": "New York Botanical Garden", "address": "2900 Southern Blvd, Bronx, NY 10458"}},
-    {"name": "Bartow-Pell Mansion Museum", "url": "https://www.bartowpellmansionmuseum.org/events", "ua": UA_CHROME, "scraper": scrape_html_cards, "default_category": "art", "kwargs": {"link_re": "^/events/[^/]+/?$", "venue": "Bartow-Pell Mansion Museum", "address": "895 Shore Rd, Bronx, NY 10464"}},
+    {"name": "New York Botanical Garden", "url": "https://www.nybg.org/whats-on/", "ua": UA_CHROME, "scraper": scrape_nybg, "default_category": "outdoors", "kwargs": {}},
+    {"name": "Bartow-Pell Mansion Museum", "url": "https://www.bartowpellmansionmuseum.org/events.ics", "ua": UA_CURL, "scraper": scrape_ical, "default_category": "outdoors", "kwargs": {}},
     {"name": "Museum Exhibitions", "url": "https://whitney.org/exhibitions", "ua": UA_CHROME, "scraper": scrape_museum_exhibitions, "default_category": "art"},
     {"name": "Sid Gold's Request Room (Piano Karaoke)", "url": "https://www.sidgolds.com/wp-json/tribe/events/v1/events?per_page=50", "ua": UA_CHROME, "scraper": scrape_tribe_events_api, "default_category": "music", "kwargs": {"only_nyc": True}},
     {"name": "Feinstein's/54 Below", "url": "https://54below.org/", "ua": UA_CHROME, "scraper": scrape_html_cards, "default_category": "music", "kwargs": {"link_re": "^/events/(?!livestream)[^/]+/?$", "venue": "Feinstein's/54 Below", "address": "254 W 54th St, New York, NY 10019"}},
@@ -15484,7 +16522,7 @@ _ALL_VENUES = [
     {"name": "Brooklyn Comedy Collective (own calendar)", "url": "https://www.brooklyncc.com/show-schedule", "ua": UA_CHROME, "scraper": scrape_squarespace_calendar, "default_category": "comedy"},
     {"name": "Pioneer Works", "url": "https://pioneerworks.org/programs", "ua": UA_CHROME, "scraper": scrape_html_cards, "default_category": "art", "kwargs": {"link_re": "^/programs/[^/]+$", "venue": "Pioneer Works", "address": "159 Pioneer St, Brooklyn, NY 11231"}},
     {"name": "Jackson Heights Insider (Queens events)", "url": "https://www.jacksonheightsinsider.com/events", "ua": UA_CHROME, "scraper": scrape_jsonld, "default_category": "community"},
-    {"name": "Industry City", "url": "https://industrycity.com/events/", "ua": UA_CHROME, "scraper": scrape_jsonld, "default_category": "community"},
+    {"name": "Industry City", "url": "https://industrycity.com/events/", "ua": UA_CHROME, "scraper": scrape_jsonld, "default_category": "community", "kwargs": {"assume_local_tz": True}},
     {"name": "City Parks Foundation (SummerStage, Marionettes, Playgrounds)", "url": "https://cityparksfoundation.org/calendar/", "ua": UA_CHROME, "scraper": scrape_jsonld, "default_category": "outdoors"},
     {"name": "Fort Greene Park Conservancy", "url": "https://www.fortgreenepark.org/calendar", "ua": UA_CHROME, "scraper": scrape_squarespace_calendar, "default_category": "outdoors"},
     {"name": "Pelham Bay Park Conservancy", "url": "https://www.pelhambaypark.org/events", "ua": UA_CHROME, "scraper": scrape_squarespace_calendar, "default_category": "outdoors"},
@@ -16178,6 +17216,80 @@ DIRECT_CALENDARS = [
      "ua": UA_CHROME, "scraper": scrape_redeye_tickets, "default_category": "clubbing", "kwargs": {}},
     {"name": "Honey's (own calendar)", "url": "https://backend.honeys.nyc/api/events/?preset=marketing", "ua": UA_CHROME,
      "scraper": scrape_honeys, "default_category": "clubbing", "kwargs": {}},
+    # Direct venue, Uptown/Bronx, salsa, run-club & nightlife calendars (coverage audit)
+    {"name": "Le Bain (RA)", "url": "https://ra.co/clubs/36873", "ua": UA_CHROME, "scraper": scrape_ra_venue,
+     "default_category": "clubbing", "kwargs": {"venue": "Le Bain", "address": "444 W 13th St, New York, NY 10014"}},
+    {"name": "The Monster (own calendar)", "url": "https://www.spunknyc.com/monster-reservations", "ua": UA_CHROME, "scraper": scrape_wix_events,
+     "default_category": "clubbing", "kwargs": {"venue": "The Monster", "address": "80 Grove St, New York, NY 10014", "event_path": "/events/"}},
+    {"name": "Baby's All Right (Eventim)", "url": "https://wl.eventim.us/BabysAllRightBrooklyn", "ua": UA_CHROME, "scraper": scrape_tv_eye,
+     "default_category": "music", "kwargs": {"venue": "Baby's All Right", "address": "146 Broadway, Brooklyn, NY 11211"}},
+    {"name": "Lucinda's (own calendar)", "url": "https://www.lucindasnyc.com/", "ua": UA_CHROME, "scraper": scrape_lucindas,
+     "default_category": "music", "kwargs": {}},
+    {"name": "Retroclubnyc (own calendar)", "url": "https://retroclubnyc.com/events/", "ua": UA_CHROME, "scraper": scrape_retroclubnyc,
+     "default_category": "clubbing", "kwargs": {}},
+    {"name": "Wild East Brewing Co. (own calendar)", "url": "https://www.wildeastbrewing.com/", "ua": UA_CHROME, "scraper": scrape_wild_east_brewing,
+     "default_category": "community", "kwargs": {}},
+    {"name": "Oberon (own calendar)", "url": "https://oberon.nyc/wp-json/tribe/events/v1/events?per_page=50", "ua": UA_CHROME, "scraper": scrape_tribe_events_api,
+     "default_category": "clubbing", "kwargs": {}},
+    {"name": "The Palace Woodside (Tickeri)", "url": "https://www.tickeri.com/venues/3b5f12b9-dce1-4a45-952e-e95b6f5f9c64", "ua": UA_CHROME, "scraper": scrape_tickeri_venue,
+     "default_category": "music", "kwargs": {"venue": "The Palace", "address": "63-01 Roosevelt Ave, Woodside, NY 11377"}},
+    {"name": "Blend Lounge (own calendar)", "url": "https://blendloungeny.com/event/", "ua": UA_CHROME, "scraper": scrape_blend_lounge,
+     "default_category": "clubbing", "kwargs": {}},
+    {"name": "Joyce's Tavern (own calendar)", "url": "https://www.joycestavern.com/live-music/", "ua": UA_CHROME, "scraper": scrape_joyces_tavern,
+     "default_category": "music", "kwargs": {}},
+    {"name": "Bravo Pizza and Sports Bar (own calendar)", "url": "https://bravopizzasi.com/events", "ua": UA_CHROME, "scraper": scrape_bravo_pizza,
+     "default_category": "music", "kwargs": {}},
+    {"name": "An Beal Bocht Cafe (own calendar)", "url": "https://www.anbealbochtcafe.com/events-programs", "ua": UA_CHROME,
+     "scraper": scrape_an_beal_bocht,
+     "default_category": "music", "kwargs": {"venue": "An Beal Bocht Cafe", "address": "445 W 238th St, Bronx, NY 10463"}},
+    {"name": "Van Cortlandt Park Alliance (own calendar)", "url": "https://vancortlandt.org/wp-json/tribe/events/v1/events?per_page=50", "ua": UA_CHROME, "scraper": scrape_tribe_events_api,
+     "default_category": "outdoors", "kwargs": {}},
+    {"name": "Bronx River Alliance (own calendar)", "url": "https://bronxriver.org/visit-the-river/calendar", "ua": UA_CHROME, "scraper": scrape_bronx_river_alliance,
+     "default_category": "outdoors", "kwargs": {}},
+    {"name": "Bronx Music Hall (own calendar)", "url": "https://bronxmusichall.org/", "ua": UA_CHROME, "scraper": scrape_bronx_music_hall,
+     "default_category": "music", "kwargs": {}},
+    {"name": "Bronx Documentary Center (Eventbrite)", "url": "https://www.eventbrite.com/api/v3/organizers/30567192970/events/", "ua": UA_CHROME, "scraper": scrape_eventbrite_organizer,
+     "default_category": "film", "kwargs": {}},
+    {"name": "NoMAA Uptown Arts Calendar (own calendar)", "url": "https://www.nomaanyc.org/events-calendar/", "ua": UA_CHROME, "scraper": scrape_jsonld,
+     "default_category": "art", "kwargs": {}},
+    {"name": "Word Up Community Bookshop (own calendar)", "url": "https://calendar.google.com/calendar/ical/5er15j631e9v4lr8nsd6rrm7kc%40group.calendar.google.com/public/basic.ics", "ua": UA_CHROME, "scraper": scrape_word_up_books,
+     "default_category": "books", "kwargs": {}},
+    {"name": "United Palace (own calendar)", "url": "https://unitedpalace.boletosexpress.com/", "ua": UA_CHROME, "scraper": scrape_united_palace,
+     "default_category": "music", "kwargs": {}},
+    {"name": "Maysles Documentary Center (own calendar)", "url": "https://www.maysles.org/calendar", "ua": UA_CHROME, "scraper": scrape_squarespace_months,
+     "default_category": "film", "kwargs": {"collection_id": "56a277a8a12f44cbb9870c36", "venue": "Maysles Documentary Center", "address": "343 Lenox Ave, New York, NY 10027"}},
+    {"name": "Morris-Jumel Mansion (Eventbrite)", "url": "https://www.eventbrite.com/api/v3/organizers/12776256108/events/", "ua": UA_CHROME, "scraper": scrape_eventbrite_organizer,
+     "default_category": "art", "kwargs": {}},
+    {"name": "National Jazz Museum in Harlem (own calendar)", "url": "https://jmih.org/calendar/list/", "ua": UA_CHROME, "scraper": scrape_jmih,
+     "default_category": "music", "kwargs": {}},
+    {"name": "Sabaki Dance NYC (Salsa & Bachata)", "url": "https://sabaki.dance/events/New-York", "ua": UA_CHROME, "scraper": scrape_jsonld,
+     "default_category": "dance", "kwargs": {}},
+    {"name": "FindBachata NYC", "url": "https://findbachata.com/cities/new-york", "ua": UA_CHROME, "scraper": scrape_jsonld,
+     "default_category": "dance", "kwargs": {}},
+    {"name": "Joel Salsa NYC (Lessons)", "url": "https://joelsalsa.punchpass.com/classes", "ua": UA_CHROME, "scraper": scrape_jsonld,
+     "default_category": "dance", "kwargs": {"venue": "Joel Salsa NYC", "address": "38 W 32nd St, New York, NY 10001"}},
+    {"name": "Pride Salsa NYC (Lessons)", "url": "https://pridesalsa.punchpass.com/classes", "ua": UA_CHROME, "scraper": scrape_jsonld,
+     "default_category": "dance", "kwargs": {"venue": "Pride Salsa NYC"}},
+    {"name": "Somos Candela NYC (Lessons)", "url": "https://somoscandela.punchpass.com/classes", "ua": UA_CHROME, "scraper": scrape_jsonld,
+     "default_category": "dance", "kwargs": {"venue": "Somos Candela NYC", "address": "500 8th Ave, New York, NY 10018"}},
+    {"name": "Empire Dance Studio NYC / Empire Mambo", "url": "https://www.tickettailor.com/events/empiredancestudionyc", "ua": UA_CHROME, "scraper": scrape_jsonld_crawl,
+     "default_category": "dance", "kwargs": {"link_re": r"/events/empiredancestudionyc/\d+", "max_pages": 15, "venue": "Empire Dance Studio NYC", "address": "224 W 35th St, New York, NY 10001"}},
+    {"name": "Fort Tryon Park Trust (own calendar)", "url": "https://www.forttryonparktrust.org/wp-json/tribe/events/v1/events?per_page=50", "ua": UA_CURL, "scraper": scrape_tribe_events_api,
+     "default_category": "outdoors", "kwargs": {"max_pages": 3, "add_start_date": False}},
+    {"name": "Randall's Island Park Alliance (own calendar)", "url": "https://randallsisland.org/wp-json/tribe/events/v1/events?per_page=50", "ua": UA_CHROME, "scraper": scrape_tribe_events_api,
+     "default_category": "outdoors", "kwargs": {}},
+    {"name": "Dyckman Run Club (own calendar)", "url": "https://www.dyckmanrunclub.org/events", "ua": UA_CHROME, "scraper": scrape_squarespace_calendar,
+     "default_category": "fitness", "kwargs": {"venue": "Dyckman Run Club", "address": "Quisqueya Plaza, Dyckman St & Broadway, New York, NY 10040"}},
+    {"name": "Harlem Run (Heylo)", "url": "https://www.heylo.com/g/5b9db4eb-7d82-4461-a023-611fa585fd77", "ua": UA_CHROME, "scraper": scrape_heylo_club,
+     "default_category": "fitness", "kwargs": {"community_id": "5b9db4eb-7d82-4461-a023-611fa585fd77", "api_key": "5a424074-c231-4e21-9c00-248fe6c1341f", "venue": "Harlem Run", "address": "18 Mt Morris Park W, New York, NY 10027"}},
+    {"name": "Davis Center at the Harlem Meer (own calendar)", "url": "https://daviscenter.centralparknyc.org/calendar", "ua": UA_CHROME, "scraper": scrape_davis_center,
+     "default_category": "outdoors", "kwargs": {}},
+    {"name": "NYC Bird Alliance (own calendar)", "url": "https://neon-calendar-widget.vercel.app/api/events", "ua": UA_CHROME, "scraper": scrape_nyc_bird_alliance,
+     "default_category": "outdoors", "kwargs": {}},
+    {"name": "Tickeri Bronx Nightlife", "url": "https://www.tickeri.com/search?q=bronx", "ua": UA_CHROME, "scraper": scrape_tickeri_venue,
+     "default_category": "music", "kwargs": {"only_nyc": True}},
+    {"name": "Eventbrite: Harlem Nightlife", "url": "https://www.eventbrite.com/d/ny--new-york/harlem-nightlife/", "ua": UA_CHROME, "scraper": scrape_eventbrite_jsonld,
+     "default_category": "clubbing", "kwargs": {}},
 ]
 _ALL_VENUES += DIRECT_CALENDARS
 _ALL_VENUES += [
