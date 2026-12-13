@@ -121,6 +121,10 @@ class SourcesTest(unittest.TestCase):
 
 
 class WordUpTest(unittest.TestCase):
+    def test_no_name_variety_show_is_not_read_as_no_show(self):
+        self.assertFalse(scrapers.is_placeholder_or_closed_event("No Name Variety Show"))
+        self.assertTrue(scrapers.is_placeholder_or_closed_event("No show tonight"))
+
     def test_same_event_on_both_calendars_is_listed_once(self):
         at = datetime.now(scrapers.EASTERN).replace(hour=19, minute=0, second=0, microsecond=0) + timedelta(days=3)
         iso = lambda d: d.astimezone(scrapers.timezone.utc).isoformat()

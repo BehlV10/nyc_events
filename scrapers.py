@@ -940,7 +940,7 @@ def is_placeholder_or_closed_event(title: str) -> bool:
     # 2. "No event / no show / no music / no jam / no gypsy jazz"
     if re.search(r"\bno\s+([\w\s]+\s+)?(event|events|show|shows|live\s+music|music|performance|performances|band|bands|jam|jams|open\s+mic|dancing|dance|jazz)\b", t, re.I):
         # Guard against band/show names like "No Cover", "No Bad Chords", "No Static", "No Pressure", "No Friends"
-        if not re.search(r"\bno\s+(cover|bad|pressure|static|relation|doubt|friends|more|guarantee|limit|worries|regrets|stopping)\b", t, re.I):
+        if not re.search(r"\bno\s+(cover|name|bad|pressure|static|relation|doubt|friends|more|guarantee|limit|worries|regrets|stopping)\b", t, re.I):
             return True
 
     # 2b. Relocated shows: "[moved to Brooklyn Steel!] Artist" — the new venue lists it too
