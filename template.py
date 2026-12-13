@@ -629,13 +629,12 @@ def _maps_link(venue, city):
 _FREE_ACTIVITY_RE = re.compile(
     r"\b("
     r"guestlist|"
-    r"parade|"
+    r"(?<!black )parade|"
     r"car-free|"
     r"open streets?|"
     r"open studios?|"
     r"summerstage|"
     r"celebrate brooklyn|"
-    r"bryant park|"
     r"farmers? markets?|"
     r"greenmarket|"
     r"artisan markets?|"
@@ -668,9 +667,18 @@ _TICKET_LINK_RE = re.compile(
     r"seatengine|eventcombo|withfriends)\.|//tickets?\.|/tickets?(?:[/?#-]|$)|/checkout|/buy-tickets",
     re.IGNORECASE,
 )
-# Places where an activity is included with paid admission (storytime at a children's museum).
+# Places where an activity is included with paid admission (storytime at a children's museum)
+# or where open mics / shows usually charge door cover (comedy & jazz clubs).
 _ADMISSION_VENUES = ("children's museum", "childrens museum", "museum of natural history", "hall of science",
-                     "aquarium", "zoo", "botanic", "intrepid", "legoland")
+                     "aquarium", "zoo", "botanic", "intrepid", "legoland",
+                     "comedy club", "comedy in harlem", "the pit", "improv theater", "tiny cupboard",
+                     "smalls", "mezzrow", "grisly pear")
+# Paid attractions/organizers inside or named after Bryant Park (Le Carrousel is $5–$8/ride; Sofar Sounds is ticketed).
+_BRYANT_PARK_PAID_RE = re.compile(
+    r"\b(?:le\s+carrousel|carousel|sofar\s+sounds|skate\s+rental|igloo|bumper\s+cars|curling)\b", re.I
+)
+# Comedy clubs whose "Free Comedy Show Tickets!" listings always carry a mandatory 2-drink/2-item minimum.
+_MIN_SPEND_CLUBS = ("broadway comedy club", "greenwich village comedy club", "grisly pear")
 
 _FREE_DESC_PHRASES = [
     "admission: free",
@@ -725,11 +733,13 @@ def _free_signal(e):
         return False
 
     if any(k in source or k in venue for k in [
-        "library", "nypl", "bpl", "parks free", "summerstage", "bryant park",
+        "library", "nypl", "bpl", "parks free", "summerstage",
         "greenmarket", "union square greenmarket", "garibaldi plaza", "sunset salsa",
         "pa' la calle", "pa la calle", "open streets", "abolitionist place",
         "hunters point waterfront", "domino park waterfront"
     ]):
+        return True
+    if ("bryant park" in source or "bryant park" in venue) and not _BRYANT_PARK_PAID_RE.search(name):
         return True
 
     if mentions_free(name):
@@ -749,8 +759,9 @@ def _free_signal(e):
 
 # "Free" that isn't: the event is included with a paid ticket, or only some people get in free.
 _NOT_FREE_RE = re.compile(
-    r"\b(?:included\s+with|free\s+with|with)\s+(?:paid\s+|museum\s+|general\s+|regular\s+)?admission\b|"
-    r"admission to the grounds|\bfree (?:for|to) (?:ages|kids|children|members|students|seniors|veterans|those|under)\b",
+    r"\b(?:included\s+with|free\s+with|with|price\s+of)\s+(?:paid\s+|museum\s+|general\s+|regular\s+)?admission\b|"
+    r"admission to the grounds|\bfree (?:for|to) (?:ages|kids|children|members|students|seniors|veterans|those|under)\b|"
+    r"\bmembers?[- ]only\b|\bmember[- ]exclusive\b",
     re.I,
 )
 # Free to get in, but you must buy something ("1-drink min", "FREE show (w/ one item minimum)").
@@ -762,8 +773,8 @@ _MIN_SPEND_RE = re.compile(
 _NO_MIN_RE = re.compile(r"\bno\s+(?:\w+\s+){0,3}minimums?\b", re.I)
 # A free tier next to paid ones ("Free - $28.52", "No cover / $10"): most people will pay, so it isn't free.
 _FREE_TIER_RE = re.compile(r"(?:free|no cover)\s*(?:[-–/]|or|to)\s*\$\s?[1-9]", re.I)
-# Free only early in the night ("Free before 11PM").
-_FREE_EARLY_RE = re.compile(r"free (?:entry )?(?:before|until|till) \d", re.I)
+# Free only early in the night ("Free before 11PM", "Ladies free b4 1am").
+_FREE_EARLY_RE = re.compile(r"free (?:entry )?(?:before|until|till|b4) \d", re.I)
 
 
 def _effective_price(e):
@@ -794,10 +805,10 @@ def _free_kind(e):
     name = e.get("name") or ""
     if _NOT_FREE_RE.search(price) or (not price and _NOT_FREE_RE.search(f"{name} {desc}")):
         return None
-    # A bare "Free" from a feed that calls everything free (NYC Parks) loses to the listing's own
-    # words ("Free with admission to the grounds") and to another listing's ticket price ("$35").
+    # A bare "Free" from a feed that calls everything free (NYC Parks, WP Tribe, Luma) loses to the
+    # listing's own words ("Free with admission to the grounds", "Members-Only") and to another listing's ticket price ("$35").
     if price.lower() in ("free", "free!"):
-        if _NOT_FREE_RE.search(desc) or any(
+        if _NOT_FREE_RE.search(f"{name} {desc}") or any(
                 re.match(r"\s*(?:from\s+)?\$\s?[1-9]", a.get("price") or "", re.I)
                 for a in e.get("_alt_sources") or []):
             return None
@@ -805,12 +816,17 @@ def _free_kind(e):
         return None
     if _FREE_TIER_RE.search(price) or _FREE_TIER_RE.search(name) or (not price and _FREE_TIER_RE.search(desc)):
         return "tier"
-    if _FREE_EARLY_RE.search(price) or _FREE_EARLY_RE.search(name) or (not price and _FREE_EARLY_RE.search(desc)):
+    if _FREE_EARLY_RE.search(price) or _FREE_EARLY_RE.search(name) or _FREE_EARLY_RE.search(desc):
         return "catch"
-    # "Tickets: $40 at the door ... no cover charge to enjoy cocktails at the bar" is a paid show.
-    if not price and not mentions_free(name) and admission_price(desc):
+    # "Tickets: $40 at the door ... no cover charge to enjoy cocktails at the bar" or "Tickets: RESY ... Bar Hours: no cover" is a paid show.
+    if not price and not mentions_free(name) and (
+            admission_price(desc)
+            or (re.search(r"\btickets?\s*:\s*\S", desc, re.I) and re.search(r"\bno cover\b", desc, re.I))):
         return None
     if _MIN_SPEND_RE.search(_NO_MIN_RE.sub(" ", f"{price} {name} {desc}")):
+        return "catch"
+    v_src = f"{e.get('venue') or ''} {e.get('_source_venue') or ''}".lower()
+    if any(k in v_src for k in _MIN_SPEND_CLUBS):
         return "catch"
     pl = price.lower()
     if pl.startswith("no cover") or (not pl and "no cover" in f"{name} {desc}".lower()
@@ -3210,7 +3226,7 @@ def group_by_date(results, include_film_only=False):
                 continue
             if "fever" in (r.get("venue") or "").lower() and (_FEVER_ATTRACTION_RE.search(e.get("name") or "") or ("T05:00:00" in (e.get("date") or "") and "candlelight" not in (e.get("name") or "").lower())):
                 continue
-            if is_service_ad(e.get("name"), f"{e.get('venue') or ''} {r.get('venue') or ''}"):
+            if is_service_ad(e.get("name"), f"{e.get('venue') or ''} {r.get('venue') or ''}", e.get("description")):
                 continue
             if str(r.get("venue") or "").lower().startswith("allevents") and any(
                     _ALLEVENTS_ELSEWHERE_RE.search(str(e.get(k) or "")) for k in ("venue", "address")):

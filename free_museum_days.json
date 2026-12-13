@@ -270,7 +270,7 @@
    ]
   },
   {
-   "id": "sculpture-center", "name": "SculptureCenter", "area": "Long Island City", "url": "https://www.sculpture-center.org/visit",
+   "id": "sculpture-center", "name": "SculptureCenter", "area": "Long Island City", "url": "https://www.sculpture-center.org/visit/93/admission-and-accessibility",
    "checked": "2026-12-11", "closed": ["2026-12-25", "2027-01-01"],
    "programs": [
     {"name": "Always free", "kind": "free", "who": ["everyone"], "when": {"type": "anytime"},

@@ -956,6 +956,8 @@ def is_placeholder_or_closed_event(title: str) -> bool:
         return True
     if re.search(r"^\s*(club|venue|room|lounge|bar|taproom|brewery|kitchen)?\s*closed(\s+today|\s+tonight)?\s*$", t, re.I):
         return True
+    if re.match(r"^\s*open\s+for\s+(?:cocktails|drinks|bowling|dining|lunch|dinner|brunch)\s*$", t, re.I):
+        return True
     if re.search(r"\bclosed\s+for\s+(the\s+)?holiday\b", t, re.I):
         return True
     # "Museum Closed", "Thanksgiving Day – Garden is CLOSED"
@@ -1178,7 +1180,9 @@ def special_note(text):
 # packages ("Spa After Dark", $145), members-club spa nights. Massage *classes* and free wellness walks are real events and stay.
 # Tour operators and other vendors are blocked by Eventbrite organizer id ("excluded" in
 # eventbrite_organizers.json) and held for review on discovery (vendor_signals), not by name here.
-_SERVICE_AD_VENUE_RE = re.compile(r"\bmassage\b(?!.*\bschool\b)|\bmed\s*spa\b|\bremedy place\b", re.I)
+_SERVICE_AD_VENUE_RE = re.compile(
+    r"\bmassage\b(?!.*\bschool\b)|\bmed\s*spa\b|\bremedy place\b|\btotal\s+wireless\b|\blovemaze\b", re.I
+)
 _SERVICE_AD_TITLE_RE = re.compile(
     r"\bspa (?:night|after dark|day|package|weekend)\b|\breflexology experience\b|\bstress[- ]free week\b|"
     r"\b(?:botox|filler|iv (?:drip|therapy))\b|"
@@ -1186,18 +1190,22 @@ _SERVICE_AD_TITLE_RE = re.compile(
     r"\bshop\s*[+&]\s*support\b|\bcashmere\s+sale\b|"
     r"\b(?:(?:madison\s+square\s+garden|radio\s+city\s+music\s+hall)\s+tour\s+experience|"
     r"nyc\s+free\s+tour\s+for\s+midtown|"
-    r"catacombs\s+by\s+candlelight\s+tour|all[- ]day\s+happy\s+hour|riseny:\s*a\s+soaring\s+journey)\b|"
+    r"catacombs\s+by\s+candlelight\s+tour|all[- ]day\s+happy\s+hour|happy\s+hour\s+all[- ]day|riseny:\s*a\s+soaring\s+journey)\b|"
+    r"\bat\s+(?:total\s+wireless|metro\s+by\s+t-mobile|cricket\s+wireless|boost\s+mobile)\b|"
     r"\bprivate\s+charter\b|\b(?:boat|yacht)\s+(?:&\s+yacht\s+)?rentals?\b|"
     r"\bopen\s+call\s+(?:to|for)\s+(?:artists|vendors|entries|submissions)\b|\bvendor\s+applications?\b|"
     r"^meet\s+for\s+a\s+happy\s+hour$",
     re.I,
 )
+_SERVICE_AD_DESC_RE = re.compile(r"\bfavr\.town\b|\blovemaze\b", re.I)
 
 
-def is_service_ad(name, venue=None):
+def is_service_ad(name, venue=None, description=None):
     if _SERVICE_AD_TITLE_RE.search(name or ""):
         return True
-    return bool(venue and _SERVICE_AD_VENUE_RE.search(venue))
+    if venue and _SERVICE_AD_VENUE_RE.search(venue):
+        return True
+    return bool(description and _SERVICE_AD_DESC_RE.search(description))
 
 
 # "Primary Ballet I (Ages 4-6)", "Ballet I/II (Ages 8+)", "Art Lab (Ages 6-12)", "Grades K-2": a class
@@ -4767,13 +4775,16 @@ def scrape_shrine_harlem(url, ua, venue=None, address=None):
                 dt = datetime(yr, mo, day_num, hr, mn, tzinfo=EASTERN).astimezone(timezone.utc)
                 if dt < now:
                     continue
+                price = admission_price(ln) or (
+                    "No Cover" if re.search(r"\bno\s+cover\b", ln, re.I) else None
+                )
                 events.append({
                     "name": artist_clean[:90],
                     "date": dt.isoformat(),
                     "url": "https://www.shrinenyc.com/calendar_main.php",
                     "venue": venue or "Shrine Harlem",
                     "address": address or "2271 Adam Clayton Powell Jr Blvd, New York, NY 10030",
-                    "price": "Free",
+                    "price": price,
                     "category": "music",
                 })
             except Exception:
@@ -5114,7 +5125,7 @@ def scrape_brooklyn_bowl(url, ua, venue=None, address=None):
                 continue
             title_el = item.find("h3") or item.find("h2") or item.find(class_="title")
             title = title_el.get_text(" ", strip=True) if title_el else ""
-            if not title or "vip bowling" in title.lower():
+            if not title or "vip bowling" in title.lower() or is_placeholder_or_closed_event(title):
                 continue
             t_link = item.find("a", class_="tickets")
             if not t_link:
@@ -11353,6 +11364,19 @@ def scrape_tribe_events_api(url, ua, only_nyc=False, max_pages=4, tz=None, add_s
 
             desc_raw = item.get("excerpt") or item.get("description") or ""
             desc = clean_description(desc_raw)
+            full_desc = BeautifulSoup(
+                html.unescape(f"{item.get('excerpt') or ''} {item.get('description') or ''}"),
+                "html.parser",
+            ).get_text(" ", strip=True)
+            if price in ("Free", None):
+                paid = admission_price(full_desc)
+                if paid:
+                    price = paid
+                elif price == "Free":
+                    if re.search(r"\b(?:free\s+with|included\s+with|price\s+of)\s+(?:paid\s+|general\s+|museum\s+)?admission\b", full_desc, re.I):
+                        price = "With museum admission"
+                    elif re.search(r"\b(?:members?[- ]only|member[- ]exclusive|free\s+(?:for|to)\s+members)\b", f"{title} {full_desc}", re.I):
+                        price = None
 
             v_obj = item.get("venue") if isinstance(item.get("venue"), dict) else {}
             v_name = default_vname
@@ -11725,6 +11749,10 @@ def _jsonld_event_to_entry(ev, base_url=None, assume_local_tz=False):
     desc = ev.get("description")
     if isinstance(desc, str) and desc.strip():
         entry["description"] = clean_description(html.unescape(desc[:600]))
+        if entry["price"] == "Free":
+            paid = admission_price(entry["description"])
+            if paid:
+                entry["price"] = paid
     img_url = _extract_image_url(ev.get("image"))
     if img_url:
         entry["image"] = img_url
@@ -11787,7 +11815,7 @@ def _allevents_card_times(soup):
     return out
 
 
-def scrape_jsonld(url, ua, venue_prefix=None, address_fallback=None, venue=None, address=None, assume_local_tz=False):
+def scrape_jsonld(url, ua, venue_prefix=None, address_fallback=None, venue=None, address=None, assume_local_tz=False, drop_zero_price=False):
     """Generic schema.org JSON-LD Event scraper for any page that embeds Events.
 
     venue_prefix / address_fallback: for campuses whose JSON-LD names only the room
@@ -11829,6 +11857,8 @@ def scrape_jsonld(url, ua, venue_prefix=None, address_fallback=None, venue=None,
             entry["venue"] = venue
         if address:
             entry["address"] = address
+        if drop_zero_price and entry.get("price") == "Free":
+            entry["price"] = None
         key = (entry["name"].lower(), entry["date"])
         if key in seen:
             _widen_price(seen[key], entry.get("price"))
@@ -12504,7 +12534,14 @@ def scrape_html_cards(url, ua, link_re=None, max_up=5, require_time=False, venue
             e["time_unknown"] = True  # noon is a placeholder; _fill_missing_times reads the event's page
         if address:
             e["address"] = address
-        if re.search(r"\bfree\b", text, re.I) and not re.search(r"\$\s?\d", text):
+        if (mentions_free(text) and not re.search(r"\$\s?\d", text)
+                and not re.search(
+                    r"\b(?:free\s+with|included\s+with|price\s+of)\s+(?:paid\s+|general\s+|museum\s+)?admission\b|"
+                    r"\b(?:members?[- ]only|member[- ]exclusive)\b|"
+                    r"\b(?:free\s+(?:for|to)\s+(?:ages|kids|children|members|students|seniors|veterans|youth|under)|"
+                    r"(?:kids|children|youth)\b[^.\n]{0,25}\b(?:always\s+)?free)\b",
+                    text, re.I,
+                )):
             e["price"] = "Free"
         events.append(e)
     return _dedupe_future(events)
@@ -17092,7 +17129,7 @@ _ALL_VENUES = [
     {"name": "CourseHorse NYC Classes (pottery, cocktails, crafts)", "url": "https://coursehorse.com/nyc/classes", "ua": UA_CHROME, "scraper": scrape_html_cards, "default_category": "community", "kwargs": {"link_re": "^/nyc/classes/[^/]+/"}},
     {"name": "Chelsea Market Events", "url": "https://www.chelseamarket.com/events-all", "ua": UA_CHROME, "scraper": scrape_squarespace_calendar, "default_category": "food"},
     {"name": "Essex Market Events", "url": "https://www.essexmarket.nyc/events", "ua": UA_CHROME, "scraper": scrape_squarespace_calendar, "default_category": "food"},
-    {"name": "Big Onion Walking Tours", "url": "https://bigonion.com/the-schedule/", "ua": UA_CHROME, "scraper": scrape_jsonld, "default_category": "outdoors"},
+    {"name": "Big Onion Walking Tours", "url": "https://bigonion.com/the-schedule/", "ua": UA_CHROME, "scraper": scrape_jsonld, "default_category": "outdoors", "kwargs": {"drop_zero_price": True}},
     {"name": "The Explorers Club", "url": "https://www.explorers.org/wp-json/tribe/events/v1/events?per_page=50", "ua": UA_CHROME, "scraper": scrape_tribe_events_api, "default_category": "community"},
     {"name": "Municipal Art Society Tours & Talks", "url": "https://www.mas.org/events/", "ua": UA_CHROME, "scraper": scrape_html_cards, "default_category": "outdoors"},
     {"name": "New York Society Library", "url": "https://www.nysoclib.org/events", "ua": UA_CHROME, "scraper": scrape_html_cards, "default_category": "books", "kwargs": {"link_re": "^/events/[^/]+$", "venue": "New York Society Library", "address": "53 E 79th St, New York, NY 10075"}},
