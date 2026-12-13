@@ -9367,5 +9367,593 @@
     "start_date": "2026-12-17",
     "expires": "2026-12-17",
     "note": "Ms. Lauryn Hill and Wyclef Jean celebrate three decades of the Fugees' landmark album with a massive arena night in Brooklyn."
+  },
+  {
+    "id": "dec18-whitney-museum-free-frid",
+    "match": {
+      "name_contains": "whitney museum free friday nights",
+      "venue_contains": "whitney museum of american art"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-18",
+    "expires": "2026-12-18",
+    "note": "Free evening museum admission pairs with a festive holiday dance party hosted alongside Ailey Extension."
+  },
+  {
+    "id": "dec18-new-york-rangers-vs-nash",
+    "match": {
+      "name_contains": "new york rangers vs. nashville predators",
+      "venue_contains": "madison square garden"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-18",
+    "expires": "2026-12-18",
+    "note": "Catch the Blueshirts on home ice at the Garden as they take on the visiting Nashville Predators."
+  },
+  {
+    "id": "dec18-pianos-celebrates-martin",
+    "match": {
+      "name_contains": "pianos celebrates martin rev & suicide",
+      "venue_contains": "pianos: showroom"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-18",
+    "expires": "2026-12-18",
+    "note": "Synth-punk pioneer Martin Rev headlines a tribute night celebrating Suicide alongside Justin Strauss, Delicate Steve, Point Break 2, Muscle Memory, Noah Prebish, and Jo Roman."
+  },
+  {
+    "id": "dec18-the-new-york-pops-sleigh",
+    "match": {
+      "name_contains": "the new york pops",
+      "venue_contains": "carnegie hall"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-18",
+    "expires": "2026-12-18",
+    "note": "The New York Pops return to Stern Auditorium for their annual holiday concert with conductor Steven Reineke, Essential Voices USA, and Broadway guests Derek Klena and Lindsay Mendez."
+  },
+  {
+    "id": "dec18-esperanza-spalding",
+    "match": {
+      "name_contains": "esperanza spalding",
+      "venue_contains": "carnegie hall - judy & arthur "
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-18",
+    "expires": "2026-12-18",
+    "note": "Multi-Grammy-winning bassist and vocalist Esperanza Spalding brings her Carnegie Hall Perspectives concert of jazz and contemporary dance to Zankel Hall."
+  },
+  {
+    "id": "dec18-texas-is-the-reason-gard",
+    "match": {
+      "name_contains": "texas is the reason, garden variety, common sage",
+      "venue_contains": "saint vitus"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-18",
+    "expires": "2026-12-18",
+    "note": "Influential '90s NYC post-hardcore band Texas Is The Reason leads a stacked Friday bill with Garden Variety and Common Sage."
+  },
+  {
+    "id": "dec18-spencer-zahn-friends-pla",
+    "match": {
+      "name_contains": "spencer zahn and friends play vince guaraldi’s 'a",
+      "venue_contains": "public records"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-18",
+    "expires": "2026-12-18",
+    "note": "Bassist and composer Spencer Zahn leads an ensemble through a live early-evening performance of Vince Guaraldi's classic holiday album."
+  },
+  {
+    "id": "dec18-jacqueline-novak-the-spi",
+    "match": {
+      "name_contains": "jacqueline novak",
+      "venue_contains": "the bell house"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-18",
+    "expires": "2026-12-18",
+    "note": "Stand-up comedian Jacqueline Novak brings her solo holiday comedy show to Gowanus for one night."
+  },
+  {
+    "id": "dec18-subwaytakes-live-with-ka",
+    "match": {
+      "name_contains": "subwaytakes live!",
+      "venue_contains": "brooklyn improv"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-18",
+    "expires": "2026-12-18",
+    "note": "Creator Kareem Rahma brings his rapid-fire street-interview format to the stage for a live comedy evening."
+  },
+  {
+    "id": "dec18-combo-chimbita-10-year-a",
+    "match": {
+      "name_contains": "combo chimbita",
+      "venue_contains": "elsewhere brooklyn"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-18",
+    "expires": "2026-12-18",
+    "note": "Tropical-futurist quartet Combo Chimbita celebrates a decade together with Yasser Tejeda and Discolocas."
+  },
+  {
+    "id": "dec18-brooklyn-nets-vs-orlando",
+    "match": {
+      "name_contains": "brooklyn nets v. orlando magic (80s night)",
+      "venue_contains": "barclays center"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-18",
+    "expires": "2026-12-18",
+    "note": "The Nets host the Orlando Magic for a Friday night matchup complete with retro 80s Night festivities."
+  },
+  {
+    "id": "dec18-spanish-harlem-orchestra",
+    "match": {
+      "name_contains": "spanish harlem orchestra",
+      "venue_contains": "kupferberg center for the arts"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-18",
+    "expires": "2026-12-18",
+    "note": "The acclaimed salsa big band brings a high-energy holiday concert of brassy classics and festive arrangements to Queens."
+  },
+  {
+    "id": "dec18-18th-century-tavern-nigh",
+    "match": {
+      "name_contains": "18th century tavern night",
+      "venue_contains": "queens county farm museum"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-18",
+    "expires": "2026-12-18",
+    "note": "Step back in time for an after-hours historic tavern evening on the grounds of the Queens County Farm Museum."
+  },
+  {
+    "id": "dec18-kilopatrah-jones-invites",
+    "match": {
+      "name_contains": "kilopatrah jones invites",
+      "venue_contains": "nowadays"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-18",
+    "expires": "2026-12-18",
+    "note": "DJ and producer Kilopatrah Jones curates a late-night dancefloor lineup featuring Stacey Hotwaxx Hale alongside AK and Niyah West."
+  },
+  {
+    "id": "dec18-candlelight-christmas-cl",
+    "match": {
+      "name_contains": "candlelight",
+      "venue_contains": "paradise theater"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-18",
+    "expires": "2026-12-18",
+    "note": "The Highline String Quartet performs classic holiday carols and seasonal scores by candlelight inside the historic Grand Concourse venue."
+  },
+  {
+    "id": "dec18-dickens-a-christmas-caro",
+    "match": {
+      "name_contains": "dickens’ \"a christmas carol\"",
+      "venue_contains": "historic richmond town"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-18",
+    "expires": "2026-12-18",
+    "note": "Storyteller Jonathan Kruk performs a solo candlelit rendition of Dickens' classic tale inside the historic Third County Courthouse, accompanied by live harp music."
+  },
+  {
+    "id": "dec19-the-muppet-christmas-car",
+    "match": {
+      "name_contains": "the muppet christmas carol",
+      "venue_contains": "metrograph"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-19",
+    "expires": "2026-12-19",
+    "note": "Catch the beloved 1992 Muppet holiday classic projected on 35mm for a Saturday morning matinee."
+  },
+  {
+    "id": "dec19-cbs-sports-classic",
+    "match": {
+      "name_contains": "cbs sports classic",
+      "venue_contains": "madison square garden"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-19",
+    "expires": "2026-12-19",
+    "note": "College basketball powerhouses take over MSG for a marquee doubleheader featuring Kansas vs. Ohio State followed by North Carolina vs. Kentucky."
+  },
+  {
+    "id": "dec19-harlem-night-market-holi",
+    "match": {
+      "name_contains": "harlem night market holiday edition at la marqueta",
+      "venue_contains": "la marqueta"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-19",
+    "expires": "2026-12-19",
+    "note": "Browse local makers, food vendors, and holiday gifts at this festive market edition inside La Marqueta."
+  },
+  {
+    "id": "dec19-balkan-erotic-epic-18",
+    "match": {
+      "name_contains": "balkan erotic epic  ages 18+",
+      "venue_contains": "park avenue armory"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-19",
+    "expires": "2026-12-19",
+    "note": "Marina Abramović's four-hour durational performance piece, featuring nearly 80 performers exploring Balkan folklore and ritual across the Drill Hall, hits its closing weekend."
+  },
+  {
+    "id": "dec19-pre-existing-condition-f",
+    "match": {
+      "name_contains": "pre-existing condition",
+      "venue_contains": "greenwich house theater"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-19",
+    "expires": "2026-12-19",
+    "note": "Catch the closing performance of Marin Ireland's Off-Broadway drama, featuring Edie Falco in the rotating central role."
+  },
+  {
+    "id": "dec19-the-8-bit-big-band",
+    "match": {
+      "name_contains": "the 8-bit big band",
+      "venue_contains": "sony hall"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-19",
+    "expires": "2026-12-19",
+    "note": "Charlie Rosen's Grammy-winning symphonic jazz orchestra performs big-band arrangements of iconic video game soundtracks."
+  },
+  {
+    "id": "dec19-the-george-lucas-talk-sh",
+    "match": {
+      "name_contains": "the george lucas talk show",
+      "venue_contains": "the bell house"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-19",
+    "expires": "2026-12-19",
+    "note": "Connor Ratliff (as George Lucas) and Griffin Newman (as Watto) bring their cult improvised comedy talk show to Brooklyn with guests Rachel Zegler, Laura Benanti, and Julian Shapiro-Barnum."
+  },
+  {
+    "id": "dec19-son-lux-friends",
+    "match": {
+      "name_contains": "lpr presents",
+      "venue_contains": "elsewhere brooklyn"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-19",
+    "expires": "2026-12-19",
+    "note": "Genre-blurring experimental trio Son Lux plays a collaborative night with friends, presented by Le Poisson Rouge."
+  },
+  {
+    "id": "dec19-cemetery-cinema-revenge",
+    "match": {
+      "name_contains": "cemetery cinema",
+      "venue_contains": "coney island usa"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-19",
+    "expires": "2026-12-19",
+    "note": "Watch the vintage 1955 monster sequel projected in 3D at Coney Island's iconic sideshow theater."
+  },
+  {
+    "id": "dec19-bob-s-burgers-christmas",
+    "match": {
+      "name_contains": "bob's burgers christmas drag spectacular",
+      "venue_contains": "c'mon everybody"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-19",
+    "expires": "2026-12-19",
+    "note": "A festive drag tribute celebrates the Belcher family's holiday spirit at Bed-Stuy's neighborhood queer lounge."
+  },
+  {
+    "id": "dec19-bossa-nova-civic-club-14",
+    "match": {
+      "name_contains": "bossa nova civic club 14 year anniversary",
+      "venue_contains": "bossa nova civic club"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-19",
+    "expires": "2026-12-19",
+    "note": "Bushwick's techno staple marks 14 years with headliner Joey Beltram alongside WTCHCRFT and Flotusin."
+  },
+  {
+    "id": "dec19-all-i-want-for-xmas-is-a",
+    "match": {
+      "name_contains": "all i want for xmas is acid",
+      "venue_contains": "good room"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-19",
+    "expires": "2026-12-19",
+    "note": "Berlin acid-techno favorite Dr. Rubinstein headlines Good Room's main room with Scotia, while Elle Dee and Kellam Matthews play the Bad Room."
+  },
+  {
+    "id": "dec19-tiny-arts-makers-market",
+    "match": {
+      "name_contains": "tiny arts makers market",
+      "venue_contains": "gottscheer hall"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-19",
+    "expires": "2026-12-19",
+    "note": "Shop independent makers and local artists inside Ridgewood's historic wood-paneled hall."
+  },
+  {
+    "id": "dec19-sullivan-fortner",
+    "match": {
+      "name_contains": "sullivan fortner",
+      "venue_contains": "louis armstrong house museum"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-19",
+    "expires": "2026-12-19",
+    "note": "Acclaimed jazz pianist Sullivan Fortner plays an intimate afternoon concert inside the Louis Armstrong Center."
+  },
+  {
+    "id": "dec19-basement-season-closing",
+    "match": {
+      "name_contains": "season closing",
+      "venue_contains": "basement"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-19",
+    "expires": "2026-12-19",
+    "note": "Queens' underground techno club closes out its season with an all-night marathon headlined by Freddy K, Rødhåd, Juliana Huxtable, and Massimiliano Pagliara."
+  },
+  {
+    "id": "dec19-seal-exploration",
+    "match": {
+      "name_contains": "seal exploration",
+      "venue_contains": "orchard beach nature center"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-19",
+    "expires": "2026-12-19",
+    "note": "Join NYC Parks rangers along the shoreline to look for wintering seals and learn about local coastal wildlife."
+  },
+  {
+    "id": "dec19-winter-solstice-ball",
+    "match": {
+      "name_contains": "winter solstice ball",
+      "venue_contains": "wave hill"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-19",
+    "expires": "2026-12-19",
+    "note": "Celebrate the turning of the season with an evening solstice gathering at Wave Hill's Hudson River estate."
+  },
+  {
+    "id": "dec19-38th-annual-staten-islan",
+    "match": {
+      "name_contains": "universal temple of the arts staten island jazz fe",
+      "venue_contains": "st. george theatre"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-19",
+    "expires": "2026-12-19",
+    "note": "Universal Temple of the Arts' long-running festival features Nicole Zuraitis, Jumaane Smith, Kersten Stevens, and The Dal Segño Trio with Jazzmeia Horn."
+  },
+  {
+    "id": "dec20-third-sunday-always-free",
+    "match": {
+      "name_contains": "third sunday always free",
+      "venue_contains": "poster house"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-20",
+    "expires": "2026-12-20",
+    "note": "Enjoy free all-day admission to the country's first museum dedicated to the global history of posters."
+  },
+  {
+    "id": "dec20-church-of-sweden-christm",
+    "match": {
+      "name_contains": "church of sweden christmas market (julbutik)",
+      "venue_contains": "church of sweden new york"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-20",
+    "expires": "2026-12-20",
+    "note": "Last day to pick up Swedish holiday treats, handicrafts, and seasonal baked goods at this cozy Midtown julbutik."
+  },
+  {
+    "id": "dec20-vienna-boys-choir-christ",
+    "match": {
+      "name_contains": "vienna boys choir",
+      "venue_contains": "carnegie hall"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-20",
+    "expires": "2026-12-20",
+    "note": "The renowned choral ensemble brings its annual holiday matinee of classical works, folk songs, and seasonal carols to Stern Auditorium."
+  },
+  {
+    "id": "dec20-sentinelone-showdown-uco",
+    "match": {
+      "name_contains": "sentinelone showdown",
+      "venue_contains": "madison square garden"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-20",
+    "expires": "2026-12-20",
+    "note": "Two marquee college basketball programs square off on the Garden floor for a Sunday afternoon non-conference clash."
+  },
+  {
+    "id": "dec20-the-power-joker-a-robert",
+    "match": {
+      "name_contains": "the power joker",
+      "venue_contains": "caveat"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-20",
+    "expires": "2026-12-20",
+    "note": "A hyper-local NYC comedy show puts infamous urban planner Robert Moses at the center of a holiday spectacular."
+  },
+  {
+    "id": "dec20-mono-no-aware-xx-redux-p",
+    "match": {
+      "name_contains": "mono no aware xx",
+      "venue_contains": "anthology film archives"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-20",
+    "expires": "2026-12-20",
+    "note": "Catch an encore screening of eight newly commissioned works on film from the 20th-anniversary expanded cinema festival."
+  },
+  {
+    "id": "dec20-fad-market-holiday-pop-u",
+    "match": {
+      "name_contains": "fad market holiday pop-up at empire stores",
+      "venue_contains": "empire stores"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-20",
+    "expires": "2026-12-20",
+    "note": "Final day to browse independent makers, jewelry, apparel, and gifts inside DUMBO's waterfront warehouse."
+  },
+  {
+    "id": "dec20-night-of-the-invincible",
+    "match": {
+      "name_contains": "night of the invincible sun",
+      "venue_contains": "green-wood cemetery"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-20",
+    "expires": "2026-12-20",
+    "note": "Mark the winter solstice season with an atmospheric evening gathering inside Brooklyn's historic landmark cemetery."
+  },
+  {
+    "id": "dec20-disco-x-journey-holiday",
+    "match": {
+      "name_contains": "disco x journey party (w) dj spinna",
+      "venue_contains": "good room"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-20",
+    "expires": "2026-12-20",
+    "note": "Veteran selector DJ Spinna spins an all-vinyl holiday set of disco, soul, and dance classics from early evening into the night."
+  },
+  {
+    "id": "dec20-night-of-1000-dollys-ben",
+    "match": {
+      "name_contains": "night of 1000 dollys",
+      "venue_contains": "union pool"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-20",
+    "expires": "2026-12-20",
+    "note": "A night of live Dolly Parton tribute performances raises funds for local animal rescue Puppykittynyc."
+  },
+  {
+    "id": "dec20-disasterpiece-movie-nigh",
+    "match": {
+      "name_contains": "disasterpiece movie night",
+      "venue_contains": "wonderville"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-20",
+    "expires": "2026-12-20",
+    "note": "Gather at the indie arcade bar for a free watch party of the infamous *Star Wars Holiday Special*, complete with games, trivia, and prizes."
+  },
+  {
+    "id": "dec20-emmet-otter-s-jug-band-c",
+    "match": {
+      "name_contains": "emmet otter’s jug-band christmas",
+      "venue_contains": "museum of the moving image"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-20",
+    "expires": "2026-12-20",
+    "note": "Catch Jim Henson's heartwarming musical holiday puppet special on the big screen in Astoria."
+  },
+  {
+    "id": "dec20-tiki-disco-winter",
+    "match": {
+      "name_contains": "tiki disco winter",
+      "venue_contains": "knockdown center"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-20",
+    "expires": "2026-12-20",
+    "note": "The beloved summer dance party moves indoors for a free winter afternoon edition at Knockdown Center."
+  },
+  {
+    "id": "dec20-the-rumbatap-jam",
+    "match": {
+      "name_contains": "the rumbatap jam",
+      "venue_contains": "flushing town hall"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-20",
+    "expires": "2026-12-20",
+    "note": "Max Pollak blends Afro-Cuban rumba, tap dance, and live jazz in an energetic Sunday evening performance."
+  },
+  {
+    "id": "dec20-winter-solstice-campfire",
+    "match": {
+      "name_contains": "winter solstice campfire and storytelling",
+      "venue_contains": "van cortlandt nature center"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-20",
+    "expires": "2026-12-20",
+    "note": "Warm up around an outdoor campfire for winter solstice stories hosted by NYC Parks rangers."
   }
 ]
