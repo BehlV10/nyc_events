@@ -122,6 +122,7 @@ class Page(unittest.TestCase):
             self.assertNotRegex(js, r"(?m)^(?:export|import) ")
             page = open(os.path.join(root, "crown-heights", "index.html"), encoding="utf-8").read()
             self.assertRegex(page, r'id="hood-rd-btn" data-src="\.\./reddit\.js\?v=[0-9a-f]{8}"')
+            self.assertIn('<div class="rd-open js-only" hidden>', page)  # only a #reddit link shows it
             self.assertIn('/neighborhoods/crown-heights/"', page)
             self.assertIn('data-place="the East Village"',
                           open(os.path.join(root, "east-village", "index.html"), encoding="utf-8").read())
