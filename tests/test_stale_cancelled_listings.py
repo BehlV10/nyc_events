@@ -122,6 +122,22 @@ class CancelledShowTests(unittest.TestCase):
                 mock.patch.object(sf_scrapers, "fetch_sf_weather", return_value={}):
             self.assertEqual(sf_scrapers.get_all_sf_events()["venues"][0]["events"], [])
 
+    def test_new_york_shows_confirmed_off_by_hand(self):
+        def ev(name, venue, day, hour=20):
+            return {"name": name, "venue": venue, "url": "https://x.com/e",
+                    "date": datetime(2026, 12, day, hour, tzinfo=EASTERN).isoformat()}
+        results = [{"venue": "DoNYC Citywide", "events": [
+            ev("Patrice Roberts - I Am Woman", "Brooklyn Paramount", 20, 19),
+            ev("Patrice Roberts in New York", "Brooklyn Paramount", 20, 19),
+            ev("Azealia Banks - Liquorice Champagne: A Holiday Jazz Revue", "Sony Hall", 14),
+            ev("Patrice Roberts - I Am Woman", "Big Night Live", 17),
+            ev("Patrice Roberts", "Big Night Live", 20),
+            ev("The 8-Bit Big Band", "Sony Hall", 18)]}]
+        self.assertEqual(scrapers.drop_cancelled_events(results), 3)
+        self.assertEqual([(e["name"], e["venue"]) for e in results[0]["events"]], [
+            ("Patrice Roberts - I Am Woman", "Big Night Live"), ("Patrice Roberts", "Big Night Live"),
+            ("The 8-Bit Big Band", "Sony Hall")])
+
     def test_hand_list_shape(self):
         for day, name, venues, url in scrapers.CANCELLED_EVENTS:
             self.assertIsInstance(day, date)

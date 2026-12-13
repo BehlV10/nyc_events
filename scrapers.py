@@ -15925,6 +15925,11 @@ CANCELLED_EVENTS = [
     # thefreight.org/shows, 2026-12-13: "this performance has been canceled"
     (date(2026, 12, 16), "East Marries West: Pt. Shubhendra Rao (Sitar) & Saskia Rao-de Haas (Indian Cello)",
      ("Freight & Salvage", "The Freight"), "https://secure.thefreight.org/16253/16254-east-marries-west-261216"),
+    # Ticketmaster, 2026-12-13: "EVENT CANCELLED". Her Dec 17 show in Boston is still on.
+    (date(2026, 12, 20), "Patrice Roberts", ("Brooklyn Paramount",), "https://www.ticketmaster.com/event/0000643B1A78851A"),
+    # 2026-12-13: gone from Sony Hall's full show list, and its ticket page "Cannot Be Found". Pulled without a
+    # cancellation notice, so delete this line if the venue lists it again.
+    (date(2026, 12, 14), "Azealia Banks", ("Sony Hall",), "https://www.ticketmaster.com/event/000065829811748B"),
 ]
 
 
