@@ -9,6 +9,7 @@ from html import unescape as html_unescape
 import os
 import re
 import sys
+import tempfile
 import time
 import unittest
 from datetime import datetime, timedelta, timezone
@@ -238,6 +239,44 @@ class TestFeedScrapers(unittest.TestCase):
         self.assertIsNone(events[0]["price"])
         self.assertEqual(events[0]["url"], "https://partiful.com/e/abc")
         self.assertIn("10014", events[0]["address"])
+
+    def test_partiful_host_profile_enriches_location_and_caches(self):
+        start = _future_local(3, 18).astimezone(timezone.utc).isoformat()
+        far_start = _future_local(14, 18).astimezone(timezone.utc).isoformat()
+        host_nd = {"props": {"pageProps": {"initialPublishedEvents": [
+            {"id": "silk1", "title": "Weekend Gallery", "startDate": start},
+            {"id": "far1", "title": "Future Gallery", "startDate": far_start},
+        ]}}}
+        detail_nd = {"props": {"pageProps": {"event": {
+            "id": "silk1", "title": "Weekend Gallery", "startDate": start,
+            "description": "Free open house in Brooklyn!",
+            "locationInfo": {"displayName": "Private Residence", "mapsInfo": {"addressLines": ["Crown Heights, NY"]}},
+        }}}}
+        host_page = f'<script id="__NEXT_DATA__" type="application/json">{json.dumps(host_nd)}</script>'
+        detail_page = f'<script id="__NEXT_DATA__" type="application/json">{json.dumps(detail_nd)}</script>'
+        calls = []
+
+        def fake_get(url, **kwargs):
+            calls.append(url)
+            if "/e/silk1" in url:
+                return _resp(text=detail_page)
+            return _resp(text=host_page)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            cache_file = os.path.join(tmp, "_partiful_events.json")
+            with patch("scrapers._SESSION.get", side_effect=fake_get), \
+                    patch("scrapers._get_partiful_targets", return_value=["https://partiful.com/u/host1"]):
+                events1 = scrapers.scrape_partiful("https://partiful.com/u/host1", UA_CHROME, cache_path=cache_file)
+                events2 = scrapers.scrape_partiful("https://partiful.com/u/host1", UA_CHROME, cache_path=cache_file)
+        self.assertEqual(len(events1), 2)
+        self.assertEqual(events1[0]["venue"], "Private Residence")
+        self.assertEqual(events1[0]["address"], "Crown Heights, NY")
+        self.assertEqual(events1[0]["price"], "Free")
+        self.assertEqual(events1[1]["venue"], "New York")
+        self.assertEqual(events2[0]["venue"], "Private Residence")
+        # Detail URL fetched only once across both runs, and never for the >7-day event
+        self.assertEqual(calls.count("https://partiful.com/e/silk1"), 1)
+        self.assertEqual(calls.count("https://partiful.com/e/far1"), 0)
 
     def test_ical_rrule_with_exdate(self):
         first = _future_local(1, 19)
