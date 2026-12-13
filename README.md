@@ -140,29 +140,25 @@ python3 scripts/ping_indexnow.py --force       # notify Bing/IndexNow engines no
 - Runs the unit tests, then re-scrapes every source (per-host rate limits keep Eventbrite/Meetup from throttling).
 - Renders the site, landing pages, feeds, and social cards.
 - Commits `events.json`, `index.html`, `events.html`, and `deferred_days.html`. Landing pages,
-  feeds, sitemap, and OG images are deployed with the Pages artifact but not committed (see `.gitignore`).
-- Deploys to GitHub Pages, then pings IndexNow every 6 hours.
+  feeds, sitemap, and OG images are deployed but not committed (see `.gitignore`).
+- Publishes to Cloudflare Pages (project `nyc-fun-events`), then pings IndexNow every 6 hours. The run fails if
+  publishing fails.
 
 [`.github/workflows/tests.yml`](.github/workflows/tests.yml) runs the tests on every pull request.
 
 ---
 
-## 🌐 GitHub Pages & Custom Domain Setup
+## 🌐 Hosting & Domain
 
-The site deploys through **GitHub Actions** (Settings → Pages → Source: *GitHub Actions*) and is live at
-`https://nycfunevents.com/` (the old `behlv10.github.io/nyc_events/` URL redirects there).
+The site is live at `https://nycfunevents.com/`, served by **Cloudflare Pages** (project `nyc-fun-events`). The workflow
+needs two repository secrets: `CLOUDFLARE_API_TOKEN` ("Cloudflare Pages: Edit") and `CLOUDFLARE_ACCOUNT_ID`.
+
+Nothing is published to GitHub Pages any more. Leave it switched on in Settings → Pages with its custom domain: that is
+what redirects the old `behlv10.github.io/nyc_events/` links to the new domain.
 
 Every absolute URL the site emits (canonical tags, OpenGraph images, JSON-LD, sitemap, robots.txt, llms.txt,
 feeds, IndexNow) comes from `seo.get_site_url()`: the `CNAME` file if present, else a `SITE_URL` env var, else the
-GitHub Pages URL. When you buy a domain:
-
-1. **DNS**: add a `CNAME` record for `www` pointing to `behlv10.github.io` (plus GitHub's `A` records for the apex
-   domain if you want `example.com` to work too).
-2. **GitHub**: Settings → Pages → *Custom domain* → enter `www.example.com`, then check *Enforce HTTPS* once it verifies.
-   (With Actions-based deploys GitHub reads the domain from this setting, not from a file.)
-3. **This repo**: create a one-line `CNAME` file containing `www.example.com` and push. The next deploy switches every
-   generated URL to the new domain, and `robots.txt` starts working (crawlers only read it at a domain's root).
-4. **Search consoles**: add the domain to Google Search Console and Bing Webmaster Tools and submit `/sitemap.xml`.
+GitHub Pages URL.
 
 Optional: `edge-og/` is a Cloudflare Worker that renders per-event SVG preview cards (see its README for limits).
 
