@@ -11219,6 +11219,28 @@ def _tribe_item_dt(item, field, fallback_tz):
     return datetime.strptime(raw[:19], "%Y-%m-%d %H:%M:%S").replace(tzinfo=local_tz)
 
 
+_STATED_EASTERN_TIME_RE = re.compile(r"\b(\d{1,2})(?::(\d\d))?\s*([ap])\.?m\.?\s*(?:ET|EST|EDT)\b", re.I)
+
+
+def _nyc_tribe_start(item, dt):
+    """A New York show's start on a calendar run from Los Angeles (The Comedy Bureau), in Eastern time.
+
+    Two slips there: the show is tagged America/Los_Angeles though its clock time is New York's (BK Made
+    Comedy, "Starts 6PM ET", came out at 9 PM), or the clock time itself is Pacific (Post Moves Comedy at
+    5:30 PM, "Starts 8:30PM ET"). The second is only fixed when the text gives one Eastern time and it is
+    exactly three hours later."""
+    tz = _tribe_item_tz(item)
+    if tz and str(tz) == "America/Los_Angeles":
+        dt = datetime.strptime(item["start_date"][:19], "%Y-%m-%d %H:%M:%S").replace(tzinfo=EASTERN)
+    text = BeautifulSoup(html.unescape(item.get("description") or ""), "html.parser").get_text(" ", strip=True)
+    stated = {(int(h) % 12 + (12 if ap.lower() == "p" else 0), int(m or 0))
+              for h, m, ap in _STATED_EASTERN_TIME_RE.findall(text)}
+    later = dt + timedelta(hours=3)
+    if stated == {(later.hour, later.minute)}:
+        return later
+    return dt
+
+
 # Neighbourhood calendars (business improvement districts) that list other venues' events with no
 # venue record, naming the venue in the title instead: "The Jazz Gallery: Hannah Marks".
 _TRIBE_TITLE_VENUE_HOSTS = ("flatironnomad.nyc",)
@@ -11341,9 +11363,12 @@ def scrape_tribe_events_api(url, ua, only_nyc=False, max_pages=4, tz=None, add_s
             if not (item.get("start_date") or ""):
                 continue
             try:
-                dt = _tribe_item_dt(item, "start_date", feed_tz)
+                dt = listed_dt = _tribe_item_dt(item, "start_date", feed_tz)
+                if only_nyc:
+                    dt = _nyc_tribe_start(item, dt)
             except Exception:
                 continue
+            start_shift = dt - listed_dt
             if dt.hour == 0 and dt.minute == 0:
                 # "All day" listings often give the real time in the text (Zinc Bar: "Showtimes: 7:00 PM")
                 found = time_from_text(f"{title} {item.get('description') or ''}")
@@ -11420,8 +11445,9 @@ def scrape_tribe_events_api(url, ua, only_nyc=False, max_pages=4, tz=None, add_s
             if only_nyc and not re.search(r"\b(New York|Brooklyn|Queens|Bronx|Staten Island|NY 1[01]\d{3})\b", f"{ev_addr or ''} {v_name or ''}"):
                 continue
             try:
-                end_dt = _tribe_item_dt(item, "end_date", feed_tz)
-                if end_dt > dt:
+                end_dt = _tribe_item_dt(item, "end_date", feed_tz) + start_shift
+                # Post Moves Comedy "ends" the next evening: an end a day out on a corrected start is a slip too
+                if end_dt > dt and not (start_shift and end_dt - dt > timedelta(hours=14)):
                     ev_dict["end"] = end_dt.astimezone(timezone.utc).isoformat()
             except ValueError:
                 pass
