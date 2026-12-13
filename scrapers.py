@@ -11149,7 +11149,7 @@ def scrape_qed_astoria(url, ua):
             if img_url:
                 ev_dict["image"] = img_url
             events.append(ev_dict)
-        drop_overlapping_shifted_ends(events, tz=feed_tz)
+        drop_overlapping_shifted_ends(events, tz=EASTERN)
     except Exception as e:
         print(f"Error scraping Q.E.D. Astoria: {e}")
     return events
@@ -12397,10 +12397,28 @@ _CARD_TIME_RE = re.compile(r"\b(1[0-2]|0?[1-9])(?::([0-5]\d))?\s*([ap])\.?\s?m\.
 _CARD_RANGE_RE = re.compile(r"\b(1[0-2]|0?[1-9])(?::([0-5]\d))?\s*(?:[–—-]|to)\s*(1[0-2]|0?[1-9])(?::([0-5]\d))?\s*([ap])\.?\s?m\.?\b", re.I)
 
 
+_CLOCK_PATTERN = r"(1[0-2]|0?[1-9])(?::([0-5]\d))?\s*([ap])\.?\s?m\b"
+_CARD_SHOW_TIME_RES = (
+    re.compile(r"\bshow(?:\s?time)?\b\s*(?:starts?|begins?)?\s*(?:at\b|@|:|[-–—])?\s*" + _CLOCK_PATTERN, re.I),
+    re.compile(r"\b" + _CLOCK_PATTERN + r"\.?\s*show\b", re.I),
+)
+
+_CARD_DOORS_RE = re.compile(r"\bdoors?\b", re.I)
+
+
+def _card_show_time(text):
+    return next((m for m in (rx.search(text) for rx in _CARD_SHOW_TIME_RES) if m), None)
+
+
 def _card_time(text):
-    """(hour, minute) of the first clock time in a card, or None. In a range like '5:30–8:30 p.m.' the start
+    """(hour, minute) of the first clock time in a card, or None. A card that gives doors and show times
+    ('Doors 5:30PM / Show 7:00PM') starts at the show. In a range like '5:30–8:30 p.m.' the start
     takes the end's a.m./p.m. (5:30 p.m., not the 8:30 end), or the other one when the start is the larger
     number ('11–1 p.m.' starts at 11 a.m.)."""
+    if _CARD_DOORS_RE.search(text):
+        show = _card_show_time(text)
+        if show:
+            return int(show.group(1)) % 12 + (12 if show.group(3).lower() == "p" else 0), int(show.group(2) or 0)
     tm = _CARD_TIME_RE.search(text)
     rg = _CARD_RANGE_RE.search(text)
     if rg and re.search(_MONTHS_RE + r"\.?\s*$|/\s*$", text[:rg.start()], re.I):
@@ -12441,6 +12459,100 @@ def _card_date(text, today):
         return None
 
 
+_CANCELLED_TAG_RE = re.compile(r"\s*[\[(]\s*cancel+ed\s*[\])]\s*", re.I)
+_CARD_DAY_RANGE_RE = re.compile(
+    _MONTHS_RE + r"\.?\s+(\d{1,2})\s*[–—-]\s*(?:" + _MONTHS_RE + r"\.?\s+)?(\d{1,2})\b(?!\s*(?::\d|[ap]\.?m))", re.I)
+
+
+def _cancelled_days(text, first):
+    """The days a cancelled card covers: 'December 18 – 19, 2026' is both nights."""
+    m = _CARD_DAY_RANGE_RE.search(text)
+    if not m or int(m.group(2)) != first.day:
+        return [first]
+    month = datetime.strptime((m.group(3) or m.group(1))[:3].title(), "%b").month
+    try:
+        last = first.replace(year=first.year + (month < first.month), month=month, day=int(m.group(4)))
+    except ValueError:
+        return [first]
+    return [first + timedelta(days=n) for n in range(max(0, min((last - first).days, HORIZON_DAYS)) + 1)]
+
+
+def _cancelled_title_matches(cancelled, listed):
+    """True when another source's title is the cancelled show: 'Son Lux (Night #1)' and 'Son Lux in New
+    York' are '[Cancelled] Son Lux with Samora Pinderhughes, ...'."""
+    def words(s):
+        return re.sub(r"[^\w]+", " ", html.unescape(s or "").lower()).strip()
+    full = words(cancelled)
+    act = words(re.split(r"\s+(?:with|w/|feat\.?|ft\.?)\s+", cancelled or "", maxsplit=1, flags=re.I)[0])
+    name = words(re.sub(r"\([^)]*\)", " ", listed or ""))
+    if len(act) < 4 or len(name) < 4:
+        return bool(full) and full == name
+    return f" {act} " in f" {name} " or f"{full} ".startswith(f"{name} ")
+
+
+def drop_cancelled_events(results, tz=None, known=None):
+    """Drop every source's listing of a show its venue has cancelled, and the cancellation notes themselves.
+
+    A venue's own calendar leaves a note (an event with "_cancelled") for each cancelled night; ticket
+    sellers and guides often keep the show. A listing goes when it links to the cancelled show's page, or is at
+    the same venue on the same day under the same title. A title the venue itself still lists that day (an early
+    and a late show, one of them off) stays. known: shows confirmed off by hand (CANCELLED_EVENTS).
+    Returns how many listings were dropped."""
+    zone = tz or EASTERN
+
+    def day(e):
+        try:
+            d = datetime.fromisoformat(str(e.get("date") or "").replace("Z", "+00:00"))
+        except ValueError:
+            return None
+        return (d if d.tzinfo else d.replace(tzinfo=zone)).astimezone(zone).date()
+
+    def link(url):
+        return re.sub(r"^https?://(?:www\.)?|[?#].*$", "", url or "").rstrip("/").lower()
+
+    notes = [(d, link(url), {_norm_venue_calendar_key(v) for v in venues}, name)
+             for d, name, venues, url in (CANCELLED_EVENTS if known is None else known)]
+    for r in results:
+        own = r.get("events") or []
+        mine = [e for e in own if e.get("_cancelled")]
+        if not mine:
+            continue
+        r["events"] = live = [e for e in own if not e.get("_cancelled")]
+        for n in mine:
+            d = day(n)
+            if d and not any(day(e) == d and _title_key(e.get("name")) == _title_key(n.get("name")) for e in live):
+                notes.append((d, link(n.get("url")), {_norm_venue_calendar_key(n.get("venue"))} - {""}, n.get("name")))
+    dropped = 0
+    for r in results if notes else ():
+        keep = []
+        for e in r.get("events") or []:
+            d, u, v = day(e), link(e.get("url")), _norm_venue_calendar_key(e.get("venue"))
+            if any(d == nd and ((nu and u == nu) or (v in nv and _cancelled_title_matches(nn, e.get("name"))))
+                   for nd, nu, nv, nn in notes):
+                print(f"Cancelled by the venue, dropped from {r.get('venue')}: {e.get('name')} ({d})")
+                dropped += 1
+            else:
+                keep.append(e)
+        if len(keep) != len(r.get("events") or []):
+            r["events"] = keep
+    return dropped
+
+
+def drop_donyc_film_forum(results):
+    """Drop DoNYC's Film Forum rows. DoNYC re-lists the cinema's finished Q&As on later days, all at one made-up
+    time and linked to /films/now_playing; scrape_film_forum has the cinema's own schedule."""
+    dropped = 0
+    for r in results:
+        events = r.get("events") or []
+        from_donyc = (r.get("venue") or "").lower().startswith("donyc")
+        keep = [e for e in events if not ((from_donyc or e.get("_donyc_path"))
+                                          and _norm_venue_calendar_key(e.get("venue")) == "film forum")]
+        if len(keep) != len(events):
+            dropped += len(events) - len(keep)
+            r["events"] = keep
+    return dropped
+
+
 def _title_from_slug(path):
     """'/events/elektra-2026-11-10-730-pm/seats' -> 'Elektra' (last meaningful path segment,
     minus dates, times and numeric ids)."""
@@ -12452,7 +12564,7 @@ def _title_from_slug(path):
 
 
 def scrape_html_cards(url, ua, link_re=None, max_up=5, require_time=False, venue=None, address=None,
-                      pages=1, page_path="page/{n}/", tz=None):
+                      pages=1, page_path="page/{n}/", tz=None, skip_text_re=None, note_cancelled=False):
     """Heuristic listing parser for server-rendered calendars with no structured data.
 
     For each in-site link, climb to the nearest ancestor block (<= max_up levels) whose text
@@ -12461,7 +12573,11 @@ def scrape_html_cards(url, ua, link_re=None, max_up=5, require_time=False, venue
     Nov 9' keep their first date, so ongoing exhibitions are filtered by the date check.
 
     pages > 1 follows paginated listings (WordPress /page/2/, Birdland shows ~15 sets a page)
-    until a page adds nothing new or passes the horizon. tz: the calendar's zone (Eastern by default)."""
+    until a page adds nothing new or passes the horizon. tz: the calendar's zone (Eastern by default).
+
+    skip_text_re drops cards whose text matches (another city's shows on a shared calendar). note_cancelled
+    leaves a "_cancelled" note for each "[Cancelled]" card, so drop_cancelled_events can remove the show from
+    other sources; only for sources whose results go through that pass."""
     zone = tz or EASTERN
     if pages > 1:
         events, seen = [], set()
@@ -12469,7 +12585,8 @@ def scrape_html_cards(url, ua, link_re=None, max_up=5, require_time=False, venue
         for n in range(1, pages + 1):
             page_url = url if n == 1 else urljoin(url if url.endswith("/") else url + "/", page_path.format(n=n))
             try:
-                batch = scrape_html_cards(page_url, ua, link_re, max_up, require_time, venue, address, tz=tz)
+                batch = scrape_html_cards(page_url, ua, link_re, max_up, require_time, venue, address, tz=tz,
+                                          skip_text_re=skip_text_re, note_cancelled=note_cancelled)
             except Exception:
                 if n == 1:
                     raise
@@ -12484,8 +12601,9 @@ def scrape_html_cards(url, ua, link_re=None, max_up=5, require_time=False, venue
     soup = fetch_soup(url, ua)
     host = urlparse(url).netloc.replace("www.", "")
     pat = re.compile(link_re) if link_re else None
+    skip_text = re.compile(skip_text_re, re.I) if skip_text_re else None
     today = datetime.now(zone).date()
-    events, seen_blocks = [], set()
+    events, seen_blocks, doors_only = [], set(), []
     for a in soup.find_all("a", href=True):
         href = urljoin(url, a["href"].split("#")[0])
         p = urlparse(href)
@@ -12509,7 +12627,7 @@ def scrape_html_cards(url, ua, link_re=None, max_up=5, require_time=False, venue
         if not found:
             continue
         block, text, d = found
-        if id(block) in seen_blocks:
+        if id(block) in seen_blocks or (skip_text and skip_text.search(text)):
             continue
         heading = block.find(re.compile(r"^h[1-6]$")) or block.find(class_=re.compile(r"title|name|heading", re.I))
         title = (heading.get_text(" ", strip=True) if heading else "") or a.get_text(" ", strip=True)
@@ -12519,6 +12637,13 @@ def scrape_html_cards(url, ua, link_re=None, max_up=5, require_time=False, venue
         title = title.strip()
         if (not title or _CARD_SKIP_TITLES.match(title)) and pat:
             title = _title_from_slug(p.path)
+        if note_cancelled and _CANCELLED_TAG_RE.search(title):
+            seen_blocks.add(id(block))
+            off = _CANCELLED_TAG_RE.sub(" ", title).strip()
+            events.extend({"name": off, "date": datetime(n.year, n.month, n.day, 23, 59, tzinfo=zone).astimezone(timezone.utc).isoformat(),
+                           "url": href, "venue": venue, "price": None, "_cancelled": True}
+                          for n in _cancelled_days(text, d) if off and n >= today)
+            continue
         if (len(title) < 3 or _CARD_SKIP_TITLES.match(title) or _CARD_DEAD_TITLES.search(title)
                 or _CARD_DATE_RE.match(title) or re.match(r"^(mon|tue|wed|thu|fri|sat|sun)[a-z]*\b", title, re.I)
                 or re.fullmatch(r"(\d{1,2}\+|all ages|pg(-13)?|r|nc-17|g|nr)", title, re.I)):
@@ -12543,7 +12668,15 @@ def scrape_html_cards(url, ua, link_re=None, max_up=5, require_time=False, venue
                     text, re.I,
                 )):
             e["price"] = "Free"
+        if tm and _CARD_DOORS_RE.search(text) and not _card_show_time(text):
+            doors_only.append(e)
         events.append(e)
+    # A featured card may give only the doors time of a show the calendar below lists with its start
+    for e in doors_only:
+        if any(o is not e and o not in doors_only and not o.get("time_unknown") and o["url"] == e["url"]
+               and 0 < (datetime.fromisoformat(o["date"]) - datetime.fromisoformat(e["date"])).total_seconds() <= 3 * 3600
+               for o in events):
+            events = [o for o in events if o is not e]
     return _dedupe_future(events)
 
 
@@ -15786,6 +15919,15 @@ MOVED_EVENTS = [
 ]
 
 
+# Shows a venue has called off where its feed still sells them, checked by hand on the venue's page:
+# (local date, title, the venue's names in our sources, ticket link). See drop_cancelled_events.
+CANCELLED_EVENTS = [
+    # thefreight.org/shows, 2026-12-13: "this performance has been canceled"
+    (date(2026, 12, 16), "East Marries West: Pt. Shubhendra Rao (Sitar) & Saskia Rao-de Haas (Indian Cello)",
+     ("Freight & Salvage", "The Freight"), "https://secure.thefreight.org/16253/16254-east-marries-west-261216"),
+]
+
+
 def _apply_moved_events(results, moved=None):
     """Re-date listings of events that were moved (MOVED_EVENTS). Returns how many moved."""
     moved = MOVED_EVENTS if moved is None else moved
@@ -17138,7 +17280,7 @@ _ALL_VENUES = [
     {"name": "Greenwich Village Comedy Club (own calendar)", "url": "https://www.greenwichvillagecomedyclub.com/", "ua": UA_CHROME, "scraper": scrape_dated_show_links, "default_category": "comedy", "kwargs": {"venue": "Greenwich Village Comedy Club", "address": "99 MacDougal St, New York, NY 10012"}},
     {"name": "Broadway Comedy Club (own calendar)", "url": "https://www.broadwaycomedyclub.com/", "ua": UA_CHROME, "scraper": scrape_dated_show_links, "default_category": "comedy", "kwargs": {"venue": "Broadway Comedy Club", "address": "318 W 53rd St, New York, NY 10019"}},
     {"name": "Brooklyn Comedy Collective (own calendar)", "url": "https://www.brooklyncc.com/show-schedule", "ua": UA_CHROME, "scraper": scrape_squarespace_calendar, "default_category": "comedy"},
-    {"name": "Pioneer Works", "url": "https://pioneerworks.org/programs", "ua": UA_CHROME, "scraper": scrape_html_cards, "default_category": "art", "kwargs": {"link_re": "^/programs/[^/]+$", "venue": "Pioneer Works", "address": "159 Pioneer St, Brooklyn, NY 11231"}},
+    {"name": "Pioneer Works", "url": "https://pioneerworks.org/programs", "ua": UA_CHROME, "scraper": scrape_html_cards, "default_category": "art", "kwargs": {"link_re": "^/programs/[^/]+$", "venue": "Pioneer Works", "address": "159 Pioneer St, Brooklyn, NY 11231", "note_cancelled": True}},
     {"name": "Jackson Heights Insider (Queens events)", "url": "https://www.jacksonheightsinsider.com/events", "ua": UA_CHROME, "scraper": scrape_jsonld, "default_category": "community"},
     {"name": "Industry City", "url": "https://industrycity.com/events/", "ua": UA_CHROME, "scraper": scrape_jsonld, "default_category": "community", "kwargs": {"assume_local_tz": True}},
     {"name": "City Parks Foundation (SummerStage, Marionettes, Playgrounds)", "url": "https://cityparksfoundation.org/calendar/", "ua": UA_CHROME, "scraper": scrape_jsonld, "default_category": "outdoors"},
@@ -18158,7 +18300,7 @@ GENERIC_SCRAPERS = {
     "elfsight": scrape_elfsight_calendar,
     "ovationtix": scrape_ovationtix_calendar,
 }
-_DISCOVERED_KWARGS = {"venue", "address", "widget_id", "link_re"}
+_DISCOVERED_KWARGS = {"venue", "address", "widget_id", "link_re", "skip_text_re"}
 
 
 def _discovered_scraper(scraper, venue_name=None, drop_re=None, links=None):
@@ -19271,6 +19413,9 @@ def get_all_events(force=False, soft_deadline_secs=None, failures_path=None):
     t_lanes = time.monotonic()
     results = _run_with_lanes(venues, _worker, live)
     print(f"Scraped {len(results)} sources in {time.monotonic() - t_lanes:.1f}s")
+    # Before the enrichment passes, so none of them spends a page fetch on a show that is off
+    _run_pass("cancelled_events", lambda: drop_cancelled_events(results))
+    _run_pass("donyc_film_forum", lambda: drop_donyc_film_forum(results))
 
     # Add recurring events (expanded for 8 weeks / 56 days)
     results.extend(_run_pass("manual_recurring", lambda: _expand_manual_recurring(weeks=8), default=[]) or [])

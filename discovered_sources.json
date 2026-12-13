@@ -7,7 +7,8 @@
       "scraper": "html_cards",
       "kwargs": {
         "venue": "UCB Theatre",
-        "address": "555 E 4th St, New York, NY 10009"
+        "address": "242 E 14th St, New York, NY 10003",
+        "skip_text_re": "\\bLA\\s*-\\s*(?:FRANKLIN|ANNEX)\\b|\\d\\s*[AP]M\\s+P[SD]T\\b"
       },
       "default_category": "comedy",
       "added": "2026-11-23"

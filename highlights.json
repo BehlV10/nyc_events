@@ -8745,30 +8745,6 @@
     "note": "The MacArthur-winning drummer and composer opens a multi-night Signature Series run in an intimate loft."
   },
   {
-    "id": "dec16-rome-open-city-introduce",
-    "match": {
-      "name_contains": "rome, open city introduced by ingrid and isabella",
-      "venue_contains": "film forum"
-    },
-    "badge": "✨ Editor's Pick",
-    "spotlight": true,
-    "start_date": "2026-12-16",
-    "expires": "2026-12-16",
-    "note": "Roberto Rossellini's neorealist landmark, introduced by his daughters Ingrid and Isabella."
-  },
-  {
-    "id": "dec16-nelly-and-monsieur-arnau",
-    "match": {
-      "name_contains": "nelly and monsieur arnaud post-film conversation",
-      "venue_contains": "film forum"
-    },
-    "badge": "✨ Editor's Pick",
-    "spotlight": true,
-    "start_date": "2026-12-16",
-    "expires": "2026-12-16",
-    "note": "Claude Sautet's elegant drama, followed by a conversation with star Emmanuelle Béart, co-presented by Villa Albertine."
-  },
-  {
     "id": "dec16-the-fiery-furnaces",
     "match": {
       "name_contains": "the fiery furnaces",
