@@ -705,6 +705,7 @@ MUSIC_VENUE_ANCHORS = {
     "ornithology": "jazz_blues", "the jazz gallery": "jazz_blues", "swing 46": "jazz_blues",
     "fat cat": "jazz_blues", "cellar dog": "jazz_blues", "the owl music parlor": "jazz_blues",
     "barbès": "jazz_blues", "close up": "jazz_blues", "dizzy's club": "jazz_blues", "fiction bar/cafe": "jazz_blues",
+    "midnight blue": "jazz_blues",
     # Folk & Trad
     "paddy reilly": "folk_trad", "mona's": "folk_trad", "the jalopy": "folk_trad", "jalopy theatre": "folk_trad",
     "rockwood music hall": "folk_trad", "postcrypt": "folk_trad", "american folk art": "folk_trad",
@@ -11481,6 +11482,116 @@ def scrape_fiction_bk(url, ua, venue="Fiction Bar/Cafe", address="308 Hooper St,
     return _dedupe_future(events)
 
 
+def scrape_midnight_blue(url, ua, venue="Midnight Blue", address="106 E 19th St, New York, NY 10003"):
+    """Midnight Blue (Gramercy): discovers the weekly Carrd band schedule linked from
+    midnightbluegramercy.com and parses nightly jazz sets, times, and cover fees."""
+    schedule_url = url
+    if "carrd.co" not in url.lower():
+        try:
+            home_soup = fetch_soup(url, ua=ua)
+            link = home_soup.find("a", href=re.compile(r"carrd\.co", re.I))
+            schedule_url = link["href"] if link and link.get("href") else "https://midnightblue-band-schedule.carrd.co/"
+        except Exception:
+            schedule_url = "https://midnightblue-band-schedule.carrd.co/"
+
+    soup = fetch_soup(schedule_url, ua=ua)
+    home_sec = soup.find("section", id="home-section") or soup
+    home_text = home_sec.get_text(" ", strip=True)
+
+    # Parse week range like "Nov 18 - 21" or "Dec 30 - Jan 2"
+    rm = re.search(
+        r"\b(jan|feb|mar|apr|may|jun|jul|aug|sept?|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})\s*[-–—]\s*"
+        r"(?:(jan|feb|mar|apr|may|jun|jul|aug|sept?|oct|nov|dec)[a-z]*\.?\s+)?(\d{1,2})\b",
+        home_text, re.I,
+    )
+    if not rm:
+        return []
+
+    today = datetime.now(EASTERN).date()
+    m1 = _MONTH_ABBR.get(rm.group(1).lower().rstrip("."))
+    d1 = int(rm.group(2))
+    m2 = _MONTH_ABBR.get(rm.group(3).lower().rstrip(".")) if rm.group(3) else m1
+    d2 = int(rm.group(4))
+    start_d = _resolve_year(m1, d1, today)
+    if not start_d:
+        return []
+    # Handle cross-year week ranges when today is early Jan and start_d is late Dec.
+    if (start_d - today).days > 180:
+        try:
+            start_d = date(start_d.year - 1, m1, d1)
+        except ValueError:
+            return []
+    end_year = start_d.year + (1 if m2 < m1 else 0)
+    try:
+        end_d = date(end_year, m2, d2)
+    except ValueError:
+        return []
+    if end_d < start_d or (end_d - start_d).days > 14:
+        return []
+
+    wd_to_date = {}
+    cur_d = start_d
+    while cur_d <= end_d:
+        wd_to_date[cur_d.weekday()] = cur_d
+        cur_d += timedelta(days=1)
+
+    # Extract cover fees by weekday (e.g., "WEDNESDAY ... Music fee $10", "THURSDAY to SATURDAY ... Music fee $20")
+    fees = {}
+    m_wed = re.search(r"wednesday[^$]{0,60}(\$\d+)", home_text, re.I)
+    if m_wed:
+        fees[2] = m_wed.group(1)
+    m_ts = re.search(r"thursday\s*(?:to|-|–)\s*saturday[^$]{0,60}(\$\d+)", home_text, re.I)
+    if m_ts:
+        for wd in (3, 4, 5):
+            fees[wd] = m_ts.group(1)
+
+    time_range_re = re.compile(
+        r"^(?:1[0-2]|[1-9])(?::[0-5]\d)?\s*(?:am|pm)\s*[-–—]\s*(?:(?:1[0-2]|[1-9])(?::[0-5]\d)?\s*(?:am|pm)|midnight)$",
+        re.I,
+    )
+    ignore_lines = {"venmo", "tip on venmo", "arrow up", "back to home", "regular bar service"}
+
+    events = []
+    for sec in soup.find_all("section"):
+        sid = (sec.get("id") or "").lower()
+        if sid in ("home-section", "mon-tue-section", ""):
+            continue
+        sec_lines = [re.sub(r"\s+", " ", s).strip() for s in sec.stripped_strings]
+        sec_lines = [s for s in sec_lines if s]
+        if not sec_lines:
+            continue
+        wd = _WEEKDAY_IDX.get(sec_lines[0].lower())
+        if wd is None or wd not in wd_to_date:
+            continue
+        ev_date = wd_to_date[wd]
+        price = fees.get(wd)
+
+        pending_times = []
+        for line in sec_lines[1:]:
+            ll = line.lower()
+            if ll in ignore_lines or ll.startswith("jazz schedule resumes"):
+                continue
+            if time_range_re.match(line):
+                pending_times.append(line)
+            elif pending_times:
+                hour, minute = _parse_12h_time(pending_times[0], default=(19, 0))
+                dt = datetime(ev_date.year, ev_date.month, ev_date.day, hour, minute, tzinfo=EASTERN).astimezone(timezone.utc)
+                sets_str = ", ".join(pending_times)
+                events.append({
+                    "name": html.unescape(line),
+                    "date": dt.isoformat(),
+                    "url": schedule_url,
+                    "venue": venue,
+                    "address": address,
+                    "price": price,
+                    "category": "music",
+                    "description": f"Sets: {sets_str}",
+                })
+                pending_times = []
+
+    return _dedupe_future(events)
+
+
 def scrape_eris_evolution(url, ua, venue="Eris Evolution", address="167 Graham Ave, Brooklyn, NY 11206"):
     """Eris Evolution (Williamsburg — Mainstage & Deep Space): `<td class="event">` cells
     with `<b>Month Day, Year</b>, Time <font>[Comedy|Music]</font> <i>Title</i>`."""
@@ -15992,6 +16103,8 @@ DIRECT_CALENDARS = [
      "default_category": "music", "kwargs": {"venue": "Dizzy's Club", "address": "10 Columbus Circle, New York, NY 10019"}},
     {"name": "Fiction Bar/Cafe (own calendar)", "url": "https://fictionbk.com/jazz-calendar", "ua": UA_CHROME, "scraper": scrape_fiction_bk,
      "default_category": "music", "kwargs": {"venue": "Fiction Bar/Cafe", "address": "308 Hooper St, Brooklyn, NY 11211"}},
+    {"name": "Midnight Blue (own calendar)", "url": "https://www.midnightbluegramercy.com/", "ua": UA_CHROME, "scraper": scrape_midnight_blue,
+     "default_category": "music", "kwargs": {"venue": "Midnight Blue", "address": "106 E 19th St, New York, NY 10003"}},
     {"name": "Eris Evolution (own calendar)", "url": "https://www.erisevolution.com/events/", "ua": UA_CHROME, "scraper": scrape_eris_evolution,
      "default_category": "comedy", "kwargs": {"venue": "Eris Evolution", "address": "167 Graham Ave, Brooklyn, NY 11206"}},
     {"name": "Nublu 151 (own calendar)", "url": "https://nublu.net/", "ua": UA_CHROME, "scraper": scrape_nublu,
