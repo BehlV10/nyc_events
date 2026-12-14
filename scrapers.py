@@ -12799,6 +12799,25 @@ def drop_donyc_film_forum(results):
     return dropped
 
 
+def drop_far_away_events(results):
+    """Drop events whose own address is in another state or country (nyc_geo.far_away_place). A multi-city
+    Meetup group lists every city's night on one page, and a New York club or promoter lists its Los Angeles
+    show with the rest. NYC only: the San Francisco and Chicago builds don't come through here."""
+    dropped = 0
+    for r in results:
+        keep = []
+        for e in r.get("events") or []:
+            place = nyc_geo.far_away_place(e)
+            if place:
+                print(f"Not in the New York area ({place}), dropped from {r.get('venue')}: {e.get('name')} @ {e.get('venue')}")
+                dropped += 1
+            else:
+                keep.append(e)
+        if len(keep) != len(r.get("events") or []):
+            r["events"] = keep
+    return dropped
+
+
 def _title_from_slug(path):
     """'/events/elektra-2026-11-10-730-pm/seats' -> 'Elektra' (last meaningful path segment,
     minus dates, times and numeric ids)."""
@@ -19922,6 +19941,7 @@ def get_all_events(force=False, soft_deadline_secs=None, failures_path=None):
 
     # Cheap or cache-backed: these run even past the deadline.
     _run_pass("allevents_overlap", lambda: _report_allevents_overlap(results))
+    _run_pass("far_away_events", lambda: drop_far_away_events(results))  # after the passes that fill in addresses
     _run_pass("geocodes", lambda: _apply_geocodes(results))
     _run_pass("moved_events", lambda: _apply_moved_events(results))
     desk_hits = _run_pass("notion_overrides", lambda: notion_desk.apply_overrides(results, desk), default={}) or {}

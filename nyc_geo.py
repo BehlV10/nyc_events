@@ -251,6 +251,70 @@ def outside_nyc_text(text):
     return False
 
 
+# An address that says outright it is somewhere else: a state other than NY/NJ/CT, a Canadian province
+# with its postal code, or a country. Only the address form counts ("Beverly Hills, CA 90212",
+# "Washington, DC", "Toronto, ON M4Y 2E2, Canada"), never a name on its own: Beverly Hills Manor is in the
+# Bronx, Georgia Room on Lexington Avenue, and Alaska Street and Vermont Place are in the city.
+_FAR_STATES = {
+    "AL": "Alabama", "AK": "Alaska", "AZ": "Arizona", "AR": "Arkansas", "CA": "California", "CO": "Colorado",
+    "DE": "Delaware", "DC": "District of Columbia", "FL": "Florida", "GA": "Georgia", "HI": "Hawaii", "ID": "Idaho",
+    "IL": "Illinois", "IN": "Indiana", "IA": "Iowa", "KS": "Kansas", "KY": "Kentucky", "LA": "Louisiana",
+    "ME": "Maine", "MD": "Maryland", "MA": "Massachusetts", "MI": "Michigan", "MN": "Minnesota",
+    "MS": "Mississippi", "MO": "Missouri", "MT": "Montana", "NE": "Nebraska", "NV": "Nevada",
+    "NH": "New Hampshire", "NM": "New Mexico", "NC": "North Carolina", "ND": "North Dakota", "OH": "Ohio",
+    "OK": "Oklahoma", "OR": "Oregon", "PA": "Pennsylvania", "PR": "Puerto Rico", "RI": "Rhode Island",
+    "SC": "South Carolina", "SD": "South Dakota", "TN": "Tennessee", "TX": "Texas", "UT": "Utah", "VT": "Vermont",
+    "VA": "Virginia", "WA": "Washington", "WV": "West Virginia", "WI": "Wisconsin", "WY": "Wyoming",
+}
+_FAR_COUNTRIES = ("Canada|Mexico|Brazil|Peru|Chile|Argentina|Colombia|UK|United Kingdom|England|Scotland|Ireland|"
+                  "France|Germany|Italy|Spain|Portugal|Netherlands|Japan|China|India|South Korea|Singapore|"
+                  "Thailand|Vietnam|Australia")
+_ADDR_END = r"(?=\s*(?:$|[)|]|,?\s*(?:USA?|United States)\b))"
+_STATE_ALT = "|".join(_FAR_STATES)
+_STATE_NAME_ALT = "|".join(_FAR_STATES.values())
+_FAR_PLACE_RES = (
+    # "CA 90212": a ZIP ends its part of the address, so a house number after a word is not one
+    re.compile(rf"\b(?P<st>{_STATE_ALT}),?\s+(?P<zip>\d{{5}})(?:-\d{{4}})?(?=\s*(?:$|[,)|]|USA?\b|United States\b))"),
+    re.compile(rf",\s*(?P<st>{_STATE_ALT}){_ADDR_END}"),
+    re.compile(rf",\s*(?P<st>(?i:{_STATE_NAME_ALT}))(?:,?\s+(?P<zip>\d{{5}})(?:-\d{{4}})?)?{_ADDR_END}"),
+    re.compile(r"\b(?P<st>ON|QC|BC|AB|MB|SK|NS|NB|NL|PE)\s+[A-Z]\d[A-Z]\s?\d[A-Z]\d\b"),
+    re.compile(rf",\s*(?P<st>{_FAR_COUNTRIES})(?=\s*(?:$|[,)|·]))"),
+)
+_HOME_STATE_RE = re.compile(r",\s*(?:NY|N\.Y\.|NJ|N\.J\.|CT)(?![\w])|\b(?:NY|NJ|CT)\s+\d{5}\b")
+_HOME_ZIP_RE = re.compile(r"0(?:05|6\d|[78]\d)\d\d|1[0-4]\d{3}")  # New York, New Jersey and Connecticut
+
+# A local group's own outing is listed where it goes: a hike in the Berkshires, a ski day in the Poconos,
+# a weekend in Montreal. Those stay when the place is near enough to be one; a "trip to" anywhere stays.
+_OUTING_STATES = {"PA", "MA", "NH", "VT", "ME", "RI", "DE", "MD", "QC", "ON", "Canada"}
+_OUTING_STATES |= {_FAR_STATES[s] for s in _OUTING_STATES if s in _FAR_STATES}
+_OUTING_RE = re.compile(r"\b(?:trips?|hik(?:e|es|ing)|trek|traverse|trail(?:head)?|ski(?:ing)?|snowboard(?:ing)?|camping|"
+                        r"backpacking|retreat|getaway|anniversary march)\b", re.I)
+_TRIP_TO_RE = re.compile(r"\btrip to\b", re.I)
+
+
+def far_away_place(event):
+    """The state or country an event's own venue/address puts it in ("CA", "Canada") when that is outside
+    New York, New Jersey and Connecticut, else None. An address that also names one of those three
+    ("New York City, NY / Alabama, AL") is not far, and neither is an outing (_OUTING_RE) or a bare country
+    name: that is where a group is travelling ("Colombia New Year's Adventure" at "Colombia"), not an address."""
+    fields = [f for f in (event.get("venue"), event.get("address"), event.get("location")) if isinstance(f, str)]
+    if any(_HOME_STATE_RE.search(f) for f in fields) or _TRIP_TO_RE.search(event.get("name") or ""):
+        return None
+    for field in fields:
+        for rx in _FAR_PLACE_RES:
+            for m in rx.finditer(field):
+                if _HOME_ZIP_RE.fullmatch(m.groupdict().get("zip") or ""):
+                    continue  # a New York ZIP beats a mistyped state
+                place = m.group("st")
+                if not re.sub(rf"\b{place}\b|[^\w]", "", field):
+                    continue
+                venue_name = (event.get("venue") or "").split("(")[0]
+                if place in _OUTING_STATES and _OUTING_RE.search(f"{event.get('name') or ''} {venue_name}"):
+                    return None
+                return place
+    return None
+
+
 # Coordinates some feeds use when they only know "New York, NY" (City Hall).
 _PLACEHOLDERS = ((40.7128, -74.0060), (40.7127, -74.0059))
 
