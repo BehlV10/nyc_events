@@ -123,15 +123,21 @@ function hash(s) {
 
 /** Picks from strongest to weakest, so "the best N" is the first N and N + 1 only ever adds one. Each has a `rank`
  * from event_rank.py (0-100); routine listings drop below everything else and links we don't post go last. Every
- * further pick from the same venue or day counts a little less, so one busy bar or Saturday doesn't fill the post. */
+ * further pick from the same venue or day counts a little less, so one busy bar or Saturday doesn't fill the post.
+ * The best decent event of each day comes before any day's second, so a short post doesn't skip a quiet Tuesday. */
+const DECENT = 40;   // a day with nothing this strong can stay empty
 export function rankPicks(picks, most = Infinity) {
   const pool = picks.map((p) => ({ p, venue: key(venueName(p.venue)) || key(p.title), tie: (hash(p.title + p.date) % 1000) / 1000,
     score: (p.rank == null ? 50 : p.rank) - (isRoutine(p) ? 100 : 0) - (postableLink(p.url) ? 0 : 1000) }));
   const venues = {}, days = {}, out = [];
   while (pool.length && out.length < most) {
     let best = 0, top = -Infinity;
+    const emptyDay = (c) => !days[c.p.date] && c.score >= DECENT;
+    const fill = pool.some(emptyDay);
     for (let i = 0; i < pool.length; i++) {
-      const c = pool[i], v = c.score + c.tie - (venues[c.venue] || 0) - (days[c.p.date] || 0);
+      const c = pool[i];
+      if (fill && !emptyDay(c)) continue;
+      const v = c.score + c.tie - (venues[c.venue] || 0) - (days[c.p.date] || 0);
       if (v > top) { top = v; best = i; }
     }
     const c = pool.splice(best, 1)[0];

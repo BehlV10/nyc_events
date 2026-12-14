@@ -674,7 +674,7 @@ window.hoodReddit=function(api){
     +'<div class="rd-row"><label>From <select id="rd-from"></select></label><label>To <select id="rd-to"></select></label>'
     +'</div>'
     +'<label class="rd-f rd-slide"><span>How many events <b id="rd-n"></b></span><input type="range" id="rd-count" min="0" step="1" aria-describedby="rd-how"></label>'
-    +'<p id="rd-how">The strongest are added first: our roundup picks, places our roundups keep choosing, then one-off events. Weekly nights, classes, support groups and links we avoid on Reddit (Eventbrite, Instagram, Posh) come last.</p>'
+    +'<p id="rd-how">The strongest are added first: our roundup picks, places our roundups keep choosing, then one-off events, with something for every day that has a good one. Weekly nights, classes, support groups and links we avoid on Reddit (Eventbrite, Instagram, Posh) come last.</p>'
     +'<label class="rd-check"><input type="checkbox" id="rd-site" checked> Include one line linking to '+api.esc(root.getAttribute('data-site'))+'</label>'
     +'<label class="rd-f">Title<input id="rd-title" readonly></label>'
     +'<label class="rd-f">Post<textarea id="rd-body" rows="10" readonly aria-describedby="rd-chars"></textarea></label>'

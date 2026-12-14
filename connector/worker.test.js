@@ -423,6 +423,11 @@ test("reddit_post helpers", async () => {
   // one venue's run of equal listings makes room for others
   const bar = Array.from({ length: 6 }, (_, i) => P(`Set ${i}`, 57, { venue: "Bar", date: `2030-01-0${i + 1}` }));
   assert.ok(R.rankPicks([...bar, P("Elsewhere", 55, { date: "2030-01-07" })], 5).some((p) => p.title === "Elsewhere"));
+  // every day's best decent event comes first, but a day with only weak or routine ones isn't padded
+  const week = [...Array.from({ length: 5 }, (_, i) => P(`Sat ${i}`, 90)), P("Tue", 45, { date: "2030-01-04" }),
+    P("Weak", 20, { date: "2030-01-05" }), P("Trivia Night", 80, { date: "2030-01-06" })];
+  assert.deepEqual(new Set(R.rankPicks(week, 2).map((p) => p.date)), new Set(["2030-01-01", "2030-01-04"]));
+  assert.ok(R.rankPicks(week, 6).every((p) => p.title !== "Weak" && p.title !== "Trivia Night"));
   assert.ok(R.redditPost({ place: "the East Village", from: "2030-01-01", to: "2030-01-01", site: { name: "Site", url: "https://s.example/" },
     picks: [P("A", 1, { url: "https://lu.ma/abc" })] }).body.endsWith("https://luma.com/abc)**\n\n*More East Village events: [Site](https://s.example/)*\n"));
 });
