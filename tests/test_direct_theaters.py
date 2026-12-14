@@ -425,5 +425,112 @@ class CustomVenueReaders(unittest.TestCase):
         self.assertTrue(scrapers.is_dropin_dance_class("Contemporary Choreography", "dance"))
 
 
+class ElevenVenueReaders(unittest.TestCase):
+    def _read(self, scraper, pages, url="https://x.org/"):
+        with patch.object(scrapers, "fetch_soup", side_effect=lambda u, ua: _soup(pages[u.split("x.org")[1]])):
+            return scraper(url, None)
+
+    def _times(self, events):
+        return [(e["name"], _local(e).date(), _local(e).hour) for e in events]
+
+    def test_stage_clock_reads_the_start_of_a_range(self):
+        for text, want in (("6\u20138pm", (18, 0)), ("11-1pm", (11, 0)), ("11am-1pm", (11, 0)), ("5:30-8:30 p.m.", (17, 30)),
+                           ("7:30pm - $129", (19, 30)), ("December 1 - 7:30PM", (19, 30)), ("10-12pm", (10, 0)), ("no time", None)):
+            self.assertEqual(scrapers._stage_clock(text), want, text)
+
+    def test_irondale(self):
+        a, b = TODAY + timedelta(days=5), TODAY - timedelta(days=5)
+
+        def show(name, lines, closed=False):
+            return ('<div class="home-hero-hedding-div"><div class="w-richtext">' + "".join(f"<p>{x}</p>" for x in lines)
+                    + f'</div><h1>{name}</h1><div class="is-closed-text{"" if closed else " w-condition-invisible"}">closed</div></div>')
+        got = self._read(scrapers.scrape_irondale, {
+            "/": "".join(f'<a href="/on-stage/{n}">INFO</a>' for n in ("party", "run", "gone", "group")),
+            "/on-stage/party": show("Party", [_day(a), "DOORS OPENS at 5PM", "READING at 6PM"]),
+            "/on-stage/run": show("Miss Julie", [f"{_day(b)} - {_day(a)}", "Monday-Saturday at 7:30 PM"]),
+            "/on-stage/gone": show("Gone", [_day(a), "at 6PM"], closed=True),
+            "/on-stage/group": show("NextGen", [f"Miss Julie, the first production, runs {_day(b)} - {_day(a)}"])})
+        self.assertEqual(self._times(got[:1]), [("Party", a, 18)])
+        self.assertEqual([(e["name"], e["date"], e["ends"]) for e in got[1:]], [("Miss Julie", None, a.isoformat())])
+
+    def test_baruch(self):
+        a, b = TODAY + timedelta(days=5), TODAY + timedelta(days=7)
+        e, = self._read(scrapers.scrape_baruch_pac, {"/": "<h1>Tickets</h1><h2>Company Presents BRUJAS (world premiere)<br/>"
+                        f'{_day(a)} - {_day(b)}, {b.year}<br/>$30 general / $15 students <a href="https://t.org/1">Purchase</a></h2>'})
+        self.assertEqual((e["name"], _local(e).date(), e["price"], e["url"]), ("Company Presents BRUJAS (world premiere)", a, "$30", "https://t.org/1"))
+
+    def test_target_margin_names_the_show_not_the_people(self):
+        a, b = TODAY + timedelta(days=5), TODAY + timedelta(days=6)
+        when = f"{_day(a)} \u2013 {b.day} at 7:30pm" if a.month == b.month else f"{_day(a)} \u2013 {_day(b)} at 7:30pm"
+        got = self._read(scrapers.scrape_target_margin, {
+            "/": '<ul><li><a href="#">What\u2019s Happening</a><ul><li><a href="/fest">F</a></li><li><a href="/cafe">C</a></li></ul></li></ul>',
+            "/fest": f"<h1>TMT Hosts: Festival</h1><p>Party Dish</p><p>Created and Performed by</p><p>Amanda H</p><p>Directed by</p><p>Molly</p><p>Performances:</p><p>{when}</p>",
+            "/cafe": f"<h1>Community Caf\u00e9</h1><p>HOLIGAY SOIR\u00c9E</p><p>{a:%A}, {_day(a)}, 6-9 PM</p>"})
+        self.assertEqual(self._times(got), [("Party Dish", a, 19), ("Party Dish", b, 19), ("Holigay Soir\u00e9e", a, 18)])
+
+    def test_triskelion(self):
+        a = TODAY + timedelta(days=5)
+        got = self._read(scrapers.scrape_triskelion, {
+            "/": '<a href="/fall-2026-performances">F</a>',
+            "/fall-2026-performances": f'<a class="grid-item" href="/fall-2026-performances/k"><h3>KAYLA F | {_day(a, True).upper()}</h3></a><a class="grid-item" href="/s"><h3>SUPPORT</h3></a>',
+            "/fall-2026-performances/k": "<p>DOORS: 7:30 PM CURTAIN: 8 PM</p>"})
+        self.assertEqual(self._times(got), [("Kayla F", a, 20)])
+
+    def test_heights_players_skips_auditions(self):
+        a, b = TODAY + timedelta(days=5), TODAY + timedelta(days=15)
+        got = self._read(scrapers.scrape_heights_players, {
+            "/": '<a href="/season-71">S</a>',
+            "/season-71": '<nav><a href="/lobby-hero">Lobby Hero</a></nav><p>Lobby Hero</p><p>by Kenneth</p>'
+                          f"<p>{_day(a)}th-{_day(b)}th, {b.year}</p><p>Auditions {_day(a)}, {a.year}</p>"})
+        self.assertEqual([(e["name"], _local(e).date(), e["url"]) for e in got], [("Lobby Hero", a, "https://x.org/lobby-hero")])
+
+    def test_theater_555(self):
+        a, b = TODAY - timedelta(days=5), TODAY + timedelta(days=15)
+        e, = self._read(scrapers.scrape_theater_555, {"/": "<p>COMING SOON...</p><p>X AND</p><p>PRESENT</p><p>THAT</p><p>TAP DANCE</p><p>SHOW</p><p>THATSHOW.COM</p>"
+                        f"<p>{_day(a, True).upper()}, {a.year} - {_day(b, True).upper()}, {b.year}</p>"})
+        self.assertEqual((e["name"], e["ends"]), ("That Tap Dance Show", b.isoformat()))
+
+    def _reply(self, data):
+        return type("Reply", (), {"raise_for_status": lambda self: None, "json": lambda self: data})()
+
+    def test_company_xiv(self):
+        a = TODAY + timedelta(days=2)
+        rows = [{"planyo_id": 1, "start_timestamp": f"{a} 20:00:00", "num_seats": 0}]
+        page = {"/": "<p>To make a reservation for Nutcracker Rouge : Click on a date</p>"}
+        with patch.object(scrapers._SESSION, "post", return_value=self._reply(rows)):
+            e, = self._read(scrapers.scrape_company_xiv, page)
+        self.assertEqual((e["name"], _local(e).hour, e["sold_out"]), ("Company XIV: Nutcracker Rouge", 20, True))
+        with patch.object(scrapers._SESSION, "post", return_value=self._reply(rows + [{**rows[0], "planyo_id": 2}])):
+            self.assertEqual({e["name"] for e in self._read(scrapers.scrape_company_xiv, page)}, {"Company XIV"})
+
+    def test_paris_theater(self):
+        a = TODAY + timedelta(days=2)
+        show = {"id": "9", "filmId": "F", "isSoldOut": False, "attributeIds": ["q", "z"], "schedule": {"startsAt": f"{a}T18:30:00-05:00"}}
+        day = {"showtimes": [show], "relatedData": {"films": [{"id": "F", "title": {"text": "Ink"}}],
+               "attributes": [{"id": "q", "name": {"text": "Q&A"}}, {"id": "z", "name": {"text": "Open Captioning"}}]}}
+        dates = {"datesByFilm": {"F": [str(a), str(a)], "G": [str(TODAY + timedelta(days=300))]}}
+        with patch.object(scrapers._SESSION, "get", side_effect=[self._reply(dates), self._reply(day)]):
+            e, = scrapers.scrape_paris_theater("https://x.org/", None, pause=0)
+        self.assertEqual((e["name"], e["category"], _local(e).date()), ("Ink (Q&A)", "film", a))
+        with patch.object(scrapers._SESSION, "get", side_effect=[self._reply(dates), scrapers.requests.ConnectionError("x")]), \
+                self.assertRaises(scrapers.IncompleteListing):
+            scrapers.scrape_paris_theater("https://x.org/", None, pause=0)
+
+    def test_harvestworks_needs_a_public_address(self):
+        a = TODAY + timedelta(days=3)
+
+        def card(slug, kind):
+            return (f'<li class="type-event event-category-{kind}"><p>{_day(a, True)}</p>'
+                    f'<a class="gb-text" href="https://x.org/event/{slug}"><span>Performance</span>: {slug}</a></li>')
+
+        def fetch(u, ua):
+            if "?date=" in u:
+                return _soup('<a href="?date=202612&amp;d=1">1</a>' + card("here", "performance") + card("secret", "performance") + card("call", "open-call"))
+            return _soup(f"<p>{_day(a)}, {a.year} 6:30pm \u2013 8pm</p><p>" + ("596 Broadway, #602" if "here" in u else "Address after purchase") + "</p>")
+        with patch.object(scrapers, "fetch_soup", side_effect=fetch):
+            e, = scrapers.scrape_harvestworks("https://x.org/events/", None)
+        self.assertEqual((e["name"], _local(e).hour, e["address"]), ("here", 18, "596 Broadway, New York, NY 10012"))
+
+
 if __name__ == "__main__":
     unittest.main()
