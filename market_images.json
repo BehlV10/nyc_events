@@ -255,12 +255,24 @@
     "checked": "2026-12-12",
     "image": "http://static1.squarespace.com/static/66ec8f7d82756a1642371080/68cdb8533c07432c4869d9fe/6b102b8b614aef704190314b/1796221887873/IMG_1307.png?format=1500w"
   },
+  "https://thecomedybureau.com/show/john-oliver-seth-meyers-in-nyc/2026-12-13/": {
+    "checked": "2026-12-14",
+    "image": ""
+  },
+  "https://thecomedybureau.com/show/no-static-in-nyc/2026-12-14/": {
+    "checked": "2026-12-14",
+    "image": ""
+  },
   "https://theuctheatre.org/shows/ben-harper-and-the-innocent-criminals-17-dec": {
     "checked": "2026-12-10",
     "image": "https://cdn.prod.website-files.com/68b755d7b21daac24102396b/6aeba9b8df79ca7fb6c04a0e_1_-_Preferred.jpeg"
   },
   "https://ticketmaster.com/10-years-of-6lack-tour-brooklyn-new-york-12-07-2026/event/000064B5055AC87E": {
     "checked": "2026-12-06",
+    "image": ""
+  },
+  "https://ticketmaster.com/jonas-brothers-the-burning-up-tour-belmont-park-new-york-12-19-2026/event/3000650D997F2A93": {
+    "checked": "2026-12-14",
     "image": ""
   },
   "https://tickets.venuepilot.com/e/crush3d-2026-12-04-trans-pecos-ridgewood-queens-b860e7": {
@@ -474,6 +486,10 @@
   "https://www.nycgovparks.org/events/2026/12/13/winter-lantern-festival": {
     "checked": "2026-12-13",
     "image": "https://www.nycgovparks.org/common_images/events/6afc6f7bf2bce.jpg"
+  },
+  "https://www.nycgovparks.org/events/2026/12/14/winter-lantern-festival": {
+    "checked": "2026-12-14",
+    "image": ""
   },
   "https://www.nytransitmuseum.org/program/2026holidayrides/2026-12-13/": {
     "checked": "2026-12-13",
