@@ -104,6 +104,7 @@ def main():
     scrapers.drop_cancelled_events(data["venues"])
     scrapers.drop_donyc_film_forum(data["venues"])
     scrapers.drop_far_away_events(data["venues"])
+    scrapers._apply_series_venues(data["venues"])
     if kept:
         print("kept the old events of sources that failed: " + ", ".join(kept), file=sys.stderr)
     tmp = args.file + ".tmp"
