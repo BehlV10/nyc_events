@@ -16620,8 +16620,8 @@ def scrape_run_cards(url, ua, venue, address, link_re, title=None, dates=None, e
             if hall.lower() in text.lower():
                 event.update({"venue": hall, "address": where})
         at = re.search(r"20\d\d,?\s+at\s+(.{4,12})", text) if run[0] == run[1] else None
-        if at and _clock(at.group(1)):
-            event["date"] = datetime(run[0].year, run[0].month, run[0].day, *_clock(at.group(1)),
+        if at and _show_clock(at.group(1)):
+            event["date"] = datetime(run[0].year, run[0].month, run[0].day, *_show_clock(at.group(1)),
                                      tzinfo=EASTERN).astimezone(timezone.utc).isoformat()
         events.append(event)
     return events
@@ -16683,12 +16683,12 @@ def _run_event(name, url, run, today, venue, address, image=None):
     return event
 
 
-_CLOCK_RE = re.compile(r"\b(\d{1,2})(?::(\d{2}))?\s*([ap])\.?m\b", re.I)
+_SHOW_CLOCK_RE = re.compile(r"\b(\d{1,2})(?::(\d{2}))?\s*([ap])\.?m\b", re.I)
 
 
-def _clock(text):
+def _show_clock(text):
     """(19, 30) from "7:30pm - $129", or None."""
-    m = _CLOCK_RE.search(text or "")
+    m = _SHOW_CLOCK_RE.search(text or "")
     return (int(m.group(1)) % 12 + (12 if m.group(3).lower() == "p" else 0), int(m.group(2) or 0)) if m else None
 
 
@@ -16715,7 +16715,7 @@ def _nytw_performances(soup):
             month, last = month.replace(day=1), day
             for slot in cell.select(".spektrix_calendar_time"):
                 text = slot.get_text(" ", strip=True)
-                clock = _clock(text)
+                clock = _show_clock(text)
                 if not clock:
                     continue
                 price = re.search(r"\$(\d+)", text)
@@ -16760,7 +16760,7 @@ def scrape_signature_theatre(url, ua, venue="Signature Theatre", address="480 W 
                 continue
             for row in cell.select(".jixaw-cal__row"):
                 link, at = row.select_one(".jixaw-cal__name a"), row.select_one(".jixaw-cal__time")
-                clock = _clock(at.get_text(" ", strip=True)) if at else None
+                clock = _show_clock(at.get_text(" ", strip=True)) if at else None
                 if not link or not clock:
                     continue
                 when = datetime(day.year, day.month, day.day, *clock, tzinfo=EASTERN)
@@ -16840,7 +16840,7 @@ def scrape_japan_society(url, ua, venue="Japan Society", address="333 E 47th St,
                     continue
                 if day.date() < today:
                     continue
-                when = datetime(day.year, day.month, day.day, *(_clock(slot.get("time_start")) or (0, 0)), tzinfo=EASTERN)
+                when = datetime(day.year, day.month, day.day, *(_show_clock(slot.get("time_start")) or (0, 0)), tzinfo=EASTERN)
                 events.append({**base, "date": when.astimezone(timezone.utc).isoformat()})
         else:
             span = days.get("milti_day_events") or {}  # (sic)
