@@ -949,6 +949,26 @@
       "category": "music",
       "added": "2026-12-13",
       "drop_re": "(?i)^(?!.*(?:\\bjazz\\b|\\bconcert\\b|the crossing @))|vespers"
+    },
+    {
+      "name": "MoCADA (own calendar)",
+      "venue": "MoCADA",
+      "url": "https://www.mocada.org/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "kwargs": {},
+      "default_category": "art",
+      "added": "2026-12-13"
+    },
+    {
+      "name": "Waterfront Museum (own calendar)",
+      "venue": "Waterfront Museum",
+      "url": "https://waterfrontmuseum.org/wp-json/tribe/events/v1/events?per_page=50",
+      "scraper": "tribe",
+      "kwargs": {},
+      "venue_name": "Waterfront Museum",
+      "default_category": "community",
+      "added": "2026-12-13",
+      "drop_re": "(?i)^open hours"
     }
   ],
   "pending": [

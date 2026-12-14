@@ -1,5 +1,6 @@
 """Off-Broadway houses read from their own sites, and paged listings that stop when a page won't load
 (Songkick kept 36 of ~350 concerts on 2026-12-13 because a failed page looked like the end of the list)."""
+import json
 import os
 import sys
 import unittest
@@ -282,6 +283,55 @@ class MoreTheaters(unittest.TestCase):
         with patch.object(scrapers._SESSION, "get", return_value=_Json(data)):
             e, = scrapers.scrape_japan_society("https://japansociety.org/wp-json/events/v1/data", None)
         self.assertEqual((e["name"], e["category"], _local(e).date(), _local(e).hour), ("Noh & Dance", "theater", day, 19))
+
+
+class MapExtractVenues(unittest.TestCase):
+    def test_low_cinema_month_grid(self):
+        day = TODAY + timedelta(days=1)
+
+        def page(url, ua):
+            y, m = int(url.split("year=")[1][:4]), int(url.split("month=")[1])
+            cell = (f'<td><span class="day-number">{day.day}</span><a class="showing-link" href="/checkout/1/">'
+                    '<span class="showing-title">Marjoe</span><span class="showing-time">8:15 PM</span></a></td>')
+            return _soup(f'<span class="nav-title">{date(y, m, 1):%B %Y}</span><table class="month"><tr>'
+                         + (cell if (y, m) == (day.year, day.month) else "") + "</tr></table>")
+        with patch.object(scrapers, "fetch_soup", side_effect=page):
+            e, = scrapers.scrape_low_cinema("https://lowcinema.com/month/", None)
+        self.assertEqual((_local(e).date(), _local(e).hour, e["category"]), (day, 20, "film"))
+        with patch.object(scrapers, "fetch_soup", return_value=_soup('<span class="nav-title">May 2020</span>')), \
+                self.assertRaises(RuntimeError):
+            scrapers.scrape_low_cinema("https://lowcinema.com/month/", None)
+
+    def test_pools_film_on_several_nights(self):
+        a, b, gone = TODAY + timedelta(days=2), TODAY + timedelta(days=6), TODAY - timedelta(days=3)
+
+        def said(d, clock):
+            return f"{d:%A}, {d:%B} {d.day} \u2013 {clock}".upper()
+        listing = (f'<a href="/event/1/x/">{a:%a}, {a:%b} {a.day} at 7:30pm thru {b:%b} {b.day}</a><a href="/event/1/x/">X</a>'
+                   f'<a href="/event/2/y/">{a:%a}, {a:%b} {a.day} at 5pm</a>')
+        pages = {
+            "/o/s/": listing,
+            "/event/1/x/": json.dumps({"@type": "Event", "name": "X", "offers": [{"price": "6.63"}],
+                                       "description": said(gone, "7:30PM") + " " + said(a, "7:30PM") + said(b, "10PM") + "From the DVD"}),
+            "/event/2/y/": json.dumps({"@type": "ScreeningEvent", "name": "Y", "description": ""}),
+        }
+
+        def fetch(url, ua):
+            body = pages[url.split("pools.events")[1]]
+            return _soup(body if body.startswith("<a") else f'<script type="application/ld+json">{body}</script>')
+        with patch.object(scrapers, "fetch_soup", side_effect=fetch):
+            got = scrapers.scrape_pools_org("https://pools.events/o/s/", None, "S", "124 S 3rd St")
+        self.assertEqual([(e["name"], _local(e).date(), _local(e).hour) for e in got], [("X", a, 19), ("X", b, 22), ("Y", a, 17)])
+        self.assertEqual(got[0]["price"], "$6.63")
+
+    def test_cherry_lane_uses_ticket_tiles(self):
+        start = (datetime.now(scrapers.timezone.utc) + timedelta(days=3)).strftime("%Y-%m-%dT%H:30:00.000Z")
+        tile = ('{\\"id\\":\\"6\\",\\"parentShow\\":{\\"name\\":\\"Jazz  Residency\\",\\"vivenuEventId\\":\\"1\\",\\"category\\":\\"Music\\"},'
+                '\\"startDate\\":\\"%s\\"}' % start)
+        pages = {"https://c.org/": '<a href="/shows">All</a><a href="/shows/sotc">S</a>', "https://c.org/shows/sotc": f"<script>{tile}</script>"}
+        with patch.object(scrapers, "fetch_soup", side_effect=lambda u, ua: _soup(pages[u])):
+            e, = scrapers.scrape_cherry_lane("https://c.org/", None)
+        self.assertEqual((e["name"], e["category"], e["url"]), ("Jazz Residency", "music", "https://c.org/shows/sotc"))
 
 
 if __name__ == "__main__":
