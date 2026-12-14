@@ -19332,7 +19332,8 @@ GENERIC_SCRAPERS = {
     "elfsight": scrape_elfsight_calendar,
     "ovationtix": scrape_ovationtix_calendar,
 }
-_DISCOVERED_KWARGS = {"venue", "address", "widget_id", "link_re", "skip_text_re", "own_location"}
+_DISCOVERED_KWARGS = {"venue", "address", "widget_id", "link_re", "skip_text_re", "own_location",
+                      "address_fallback", "drop_zero_price"}
 
 
 def _discovered_scraper(scraper, venue_name=None, drop_re=None, links=None, category=None):

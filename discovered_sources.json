@@ -969,6 +969,97 @@
       "default_category": "community",
       "added": "2026-12-13",
       "drop_re": "(?i)^open hours"
+    },
+    {
+      "name": "Riverdale Neighborhood House (own calendar)",
+      "venue": "Riverdale Neighborhood House",
+      "url": "https://www.riverdaleonline.org/rnhcalendar",
+      "scraper": "squarespace",
+      "kwargs": {
+        "venue": "Riverdale Neighborhood House",
+        "address": "5521 Mosholu Ave, Bronx, NY 10471"
+      },
+      "default_category": "community",
+      "added": "2026-12-13",
+      "drop_re": "(?i)distribution|early childhood|open house|jiu jitsu|pilates|strong mom|stretch and strengthen|no class|\\bclosed\\b|cancel",
+      "check": "Bronx sweep; member fitness classes and food distribution left out",
+      "category": "community"
+    },
+    {
+      "name": "Riverdale Y (own calendar)",
+      "venue": "Riverdale Y",
+      "url": "https://riverdaley.org/events/",
+      "scraper": "jsonld",
+      "kwargs": {
+        "address_fallback": "5625 Arlington Ave, Bronx, NY 10471",
+        "drop_zero_price": true
+      },
+      "default_category": "community",
+      "added": "2026-12-13",
+      "drop_re": "(?i)special hours|\\bclosed\\b|family shabbat|here there are blueberries|cancel",
+      "check": "Bronx sweep; its calendar marks every event $0, ticketed shows too"
+    },
+    {
+      "name": "Boogie Down Grind (own calendar)",
+      "venue": "Boogie Down Grind",
+      "url": "https://calendar.google.com/calendar/ical/boogiedowngrind%40gmail.com/public/basic.ics",
+      "scraper": "ical",
+      "default_category": "community",
+      "added": "2026-12-13",
+      "venue_name": "Boogie Down Grind",
+      "kwargs": {
+        "venue": "Boogie Down Grind",
+        "address": "868 Hunts Point Ave, Bronx, NY 10474"
+      },
+      "links": {
+        "": "https://www.boogiedowngrind.com/"
+      },
+      "drop_re": "(?i)\\bclosed\\b|private|\\bcreo\\b|tier'?a\\b|zoom|meeting|^plumbum writers workshop$|^cafe tato djs|cancel",
+      "check": "Bronx sweep; staff and private bookings left out"
+    },
+    {
+      "name": "Lehman College (own calendar)",
+      "venue": "Lehman College",
+      "url": "https://www.lehman.edu/events/",
+      "scraper": "html_cards",
+      "kwargs": {
+        "venue": "Lehman College",
+        "address": "250 Bedford Park Blvd W, Bronx, NY 10468",
+        "link_re": "/events/20\\d\\d/"
+      },
+      "default_category": "music",
+      "added": "2026-12-13",
+      "drop_re": "(?i)^(?!.*(?:jazz|concert|recital|celebration|ensemble|orchestra|chorus|choir|band|opera|theat(?:er|re)|dance|film|screening|festival|exhibit|gallery|poetry|reading|author|performance|showcase|fair\\b))|information session|info session|career fair|commencement|cancel",
+      "check": "Bronx sweep; arts events only, admissions sessions left out"
+    },
+    {
+      "name": "Clubhouse Cafe (own calendar)",
+      "venue": "Clubhouse Cafe",
+      "url": "https://clubhousecafebx.com/events",
+      "scraper": "squarespace",
+      "kwargs": {
+        "venue": "Clubhouse Cafe",
+        "address": "812 River Ave, Bronx, NY 10451"
+      },
+      "default_category": "books",
+      "added": "2026-12-13",
+      "drop_re": "(?i)^live on tv|\\bclosed\\b|private|cancel",
+      "check": "Bronx sweep; routine TV match listings left out",
+      "category": "books"
+    },
+    {
+      "name": "Mind-Builders Creative Arts Center (own calendar)",
+      "venue": "Mind-Builders Creative Arts Center",
+      "url": "https://www.mind-builders.org/calendar/",
+      "scraper": "html_cards",
+      "kwargs": {
+        "venue": "Mind-Builders Creative Arts Center",
+        "address": "3415 Olinville Ave, Bronx, NY 10467"
+      },
+      "default_category": "music",
+      "added": "2026-12-13",
+      "drop_re": "(?i)break|no scheduled|classes|registration|meeting|\\bclosed\\b|holiday observ|cancel",
+      "check": "Bronx sweep"
     }
   ],
   "pending": [
