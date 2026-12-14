@@ -400,6 +400,7 @@ class TestFetchResilience(unittest.TestCase):
                  patch.object(scrapers, "_report_allevents_overlap", side_effect=lambda r: ran.append("overlap")), \
                  patch.object(scrapers, "_apply_geocodes", side_effect=lambda r: ran.append("geo")), \
                  patch.object(scrapers, "fetch_nyc_weather", return_value={"temp": 60}), \
+                 patch.object(scrapers.travel_notes, "refresh"), \
                  patch.object(scrapers, "fetch_luckyseat_nyc", side_effect=ValueError("ls down")):
                 payload = scrapers.get_all_events(force=True, failures_path=fp)
             self.assertEqual(len(payload["venues"]), 1)
@@ -441,6 +442,7 @@ class TestFetchResilience(unittest.TestCase):
                  patch.object(scrapers, "_report_allevents_overlap", side_effect=lambda r: None), \
                  patch.object(scrapers, "_apply_geocodes", side_effect=lambda r: None), \
                  patch.object(scrapers, "fetch_nyc_weather", return_value=None), \
+                 patch.object(scrapers.travel_notes, "refresh"), \
                  patch.object(scrapers, "fetch_luckyseat_nyc", return_value=[]):
                 t0 = _time.monotonic()
                 payload = scrapers.get_all_events(force=True, soft_deadline_secs=0.2, failures_path=fp)
