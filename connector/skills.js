@@ -67,7 +67,9 @@ For "plan my Saturday night in Brooklyn" style requests:
   finished Markdown. Pass it on unchanged in a code block or a .md file; don't rebuild the list from \`search_events\`.
 - It already leaves out weekly trivia, classes, group runs and support groups; \`include_routine: true\` brings them
   back, \`exclude\` drops venues or words, \`include_site_link: false\` drops the credit line.
-- If they want fewer, better picks or a sentence per event, edit the list with them. Never invent details or links.
+- It lists about 25 events for a week, strongest first; \`limit\` asks for more or fewer. The result gives the post's
+  length and Reddit's 40,000-character limit.
+- If they want different picks or a sentence per event, edit the list with them. Never invent details or links.
 
 ## Write the answer
 

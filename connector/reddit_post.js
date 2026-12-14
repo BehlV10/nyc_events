@@ -7,10 +7,11 @@
 
 export const REDDIT_MAX_CHARS = 40000;   // Reddit's limit for a post body
 
-// Links the weekly roundups don't post: social pages that need a login, Eventbrite, and listing sites.
+// Links the weekly roundups don't post: social pages that need a login, Eventbrite, listing sites, and Posh, which
+// was in a Crown Heights post that Reddit's spam filter removed (event_roundups 08497a7).
 const NO_POST_HOSTS = ["facebook.com", "fb.com", "fb.me", "instagram.com", "instagr.am", "eventbrite.com", "eventbrite.co.uk",
   "evbuc.com", "songkick.com", "bandsintown.com", "donyc.com", "do617.com", "allevents.in", "seatgeek.com", "stubhub.com",
-  "vividseats.com", "eventschaser.com", "hothousejazz.com", "thecomedybureau.com", "harvardsquare.com",
+  "vividseats.com", "posh.vip", "eventschaser.com", "hothousejazz.com", "thecomedybureau.com", "harvardsquare.com",
   "thebostoncalendar.com", "events.brooklynpaper.com", "events.bxtimes.com", "events.qns.com", "nyctrivialist.com"];
 
 export function postableLink(url) {
@@ -28,13 +29,15 @@ const ROUTINE = new RegExp("\\b(?:support group|support letters|counsell?ing|app
   + "office hours|info(?:rmation)? session|webinar|run club|(?:community|group|loop|social) run|language exchange|"
   + "story ?time|speed dating|singles (?:mixer|party|mingle)|bottle service|class|classes|lessons?|"
   + "school tour|bible study|worship|(?:sunday|church) service)\\b", "i");
+// A course by its page, whatever it's called ("Watercolor Food Illustration", "Fixing Our Eyes on Jesus").
+const CLASS_PAGE = /\/(?:courses|classes)\/|bible-stud/i;
 // Weekly nights and workouts, unless it's a special edition ("Holiday Trivia", "Karaoke Finals").
 const WEEKLY = /\b(?:trivia|bingo|karaoke|open mic|friday night magic|commander|mtg|dungeons (?:and|&) dragons|happy hour|yoga|hatha|vinyasa|pilates|zumba|fitness|circuit training)\b/i;
 const SPECIAL = /\b(?:holiday|christmas|xmas|hanukkah|kwanzaa|new year|nye|halloween|valentine|anniversary|edition|finals?|championship|launch|premiere)/i;
 
 export function isRoutine(pick) {
   const title = (pick.title || "").replace(/\b(?:working|world|first|master|middle|upper|high)[ -]?class\b/gi, " ");
-  if ((pick.category || "").toLowerCase() === "dance class" || ROUTINE.test(title)) return true;
+  if ((pick.category || "").toLowerCase() === "dance class" || ROUTINE.test(title) || CLASS_PAGE.test(pick.url || "")) return true;
   return WEEKLY.test(title) && !SPECIAL.test(title);
 }
 
@@ -66,7 +69,8 @@ export function mdText(s) {
 }
 
 function mdUrl(url) {
-  return String(url).trim().replace(/[\s()<>\\[\]]/g, (c) => "%" + c.charCodeAt(0).toString(16).toUpperCase().padStart(2, "0"));
+  // The full luma.com address: short-link domains look like spam to Reddit.
+  return String(url).trim().replace(/^https?:\/\/(?:www\.)?lu\.ma\//i, "https://luma.com/").replace(/[\s()<>\\[\]]/g, (c) => "%" + c.charCodeAt(0).toString(16).toUpperCase().padStart(2, "0"));
 }
 
 const CITY = "(?:new york(?: city)?|nyc|manhattan|brooklyn|queens|(?:the )?bronx|staten island|boston|cambridge|somerville|san francisco|oakland|berkeley)";
@@ -108,21 +112,38 @@ export function collapseRepeats(picks) {
   });
 }
 
-/** At most `limit` picks, shared fairly between days and spread over each day (not just its earliest). */
-export function spreadPicks(picks, limit) {
-  if (picks.length <= limit) return picks;
-  const byDay = new Map();
-  for (const p of picks) byDay.set(p.date, [...(byDay.get(p.date) || []), p]);
-  const keep = new Set();
-  let left = limit, daysLeft = byDay.size;
-  for (const day of [...byDay.values()].sort((a, b) => a.length - b.length)) {
-    const n = Math.min(day.length, Math.floor(left / daysLeft));
-    for (let i = 0; i < n; i++) keep.add(day[Math.floor((i * day.length) / n)]);
-    left -= n;
-    daysLeft--;
-  }
-  return picks.filter((p) => keep.has(p));
+/** How many events a post starts with: about 25 for a week, as in the weekly neighborhood roundups. */
+export function defaultCount(days) { return Math.max(5, Math.round(days * 3.6)); }
+
+function hash(s) {
+  let h = 7;
+  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+  return h;
 }
+
+/** Picks from strongest to weakest, so "the best N" is the first N and N + 1 only ever adds one. Each has a `rank`
+ * from event_rank.py (0-100); routine listings drop below everything else and links we don't post go last. Every
+ * further pick from the same venue or day counts a little less, so one busy bar or Saturday doesn't fill the post. */
+export function rankPicks(picks, most = Infinity) {
+  const pool = picks.map((p) => ({ p, venue: key(venueName(p.venue)) || key(p.title), tie: (hash(p.title + p.date) % 1000) / 1000,
+    score: (p.rank == null ? 50 : p.rank) - (isRoutine(p) ? 100 : 0) - (postableLink(p.url) ? 0 : 1000) }));
+  const venues = {}, days = {}, out = [];
+  while (pool.length && out.length < most) {
+    let best = 0, top = -Infinity;
+    for (let i = 0; i < pool.length; i++) {
+      const c = pool[i], v = c.score + c.tie - (venues[c.venue] || 0) - (days[c.p.date] || 0);
+      if (v > top) { top = v; best = i; }
+    }
+    const c = pool.splice(best, 1)[0];
+    venues[c.venue] = (venues[c.venue] || 0) + 1;
+    days[c.p.date] = (days[c.p.date] || 0) + 1;
+    out.push(c.p);
+  }
+  return out;
+}
+
+/** Length as Reddit counts it: an emoji is one character. */
+export function postLength(body) { return Array.from(body).length; }
 
 /** { title, body } for picks already in start order. `site` ({ name, url }) adds the one line crediting the list. */
 export function redditPost({ place, from, to, picks, site }) {
@@ -130,7 +151,6 @@ export function redditPost({ place, from, to, picks, site }) {
   const day = (p) => DAYS[p.dow] + " " + p.month + " " + p.day;
   const title = "Things to do in " + place + ": " + (from === to ? "" : day(a) + " – ") + day(b) + ", " + b.year;
   const out = ["Here's what's on in " + mdText(place) + (from === to ? " on " + LONG_DAYS[a.dow] : "") + ". Add anything I missed in the comments!"];
-  if (site) out.push("", "*Event list from [" + mdText(site.name) + "](" + mdUrl(site.url) + "), updated twice a day.*");
   let cur = null;
   for (const p of picks) {
     if (p.date !== cur) {
@@ -140,5 +160,6 @@ export function redditPost({ place, from, to, picks, site }) {
     }
     out.push(pickLine(p));
   }
+  if (site) out.push("", "*More " + mdText(place.replace(/^the /, "")) + " events: [" + mdText(site.name) + "](" + mdUrl(site.url) + ")*");
   return { title, body: out.join("\n") + "\n" };
 }

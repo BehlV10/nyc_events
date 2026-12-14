@@ -339,7 +339,7 @@ function hoodEnv() {
       ev("c1", "Jazz [Late] Set", at(on, "20:00"), { ...CH, venue: "Bar Bayeux, Brooklyn", neighborhood: "Prospect Lefferts Gardens", neighborhoods: ["Prospect Lefferts Gardens-Wingate", "Crown Heights"], url: "https://bar.example/a_(b)", price: "Free", free: true }),
       ev("c2", "Big Arena Show", at(on, "20:00"), { ...CH, venue: "Kings Theatre", neighborhoods: ["Flatbush"] }),
       ev("c3", "Trivia Night at The Crown Inn", at(on, "19:30"), { ...CH, venue: "The Crown Inn" }),
-      ev("c4", "Holiday Trivia Special", at(on, "19:00"), { ...CH, venue: "Covenhoven" }),
+      ev("c4", "Holiday Trivia Special", at(on, "19:00"), { ...CH, venue: "Covenhoven", rank: 90 }),
       ev("c5", "LGBTQ+ Mental Health Support Group", at(on, "18:00"), { ...CH, venue: "Pride Center" }),
       ev("c6", "Loft Party", at(on, "22:00"), { ...CH, venue: "Loft", url: "https://www.eventbrite.com/e/loft-party-tickets-123" }),
       ev("c7", "Gone Already", at(on, "21:00"), { ...CH, sold_out: true }),
@@ -385,12 +385,16 @@ test("make_reddit_post writes the post and says what it left out", async () => {
   assert.equal(opts.left_out.excluded, 3);
 });
 
-test("make_reddit_post: page links, a limit spread over days, and nothing found", async () => {
+test("make_reddit_post: page links, the limit keeps the strongest, and nothing found", async () => {
   const { env: e } = hoodEnv();
   const ph = (await callOn(e, "make_reddit_post", { neighborhood: "Prospect Heights" })).structuredContent;
   assert.equal(ph.place, "Prospect Heights");
   assert.match(ph.markdown, /neighborhoods\/prospect-heights\/\)/);
-  assert.equal((await callOn(e, "make_reddit_post", { area: "brooklyn", limit: 2 })).structuredContent.count, 2);
+  const two = (await callOn(e, "make_reddit_post", { neighborhood: "Crown Heights", limit: 2 })).structuredContent;
+  assert.equal(two.count, 2);
+  assert.ok(two.markdown.includes("Holiday Trivia Special") && two.left_out.over_limit === 1);   // rank 90 below
+  assert.equal(two.characters, Array.from(two.markdown).length);
+  assert.equal(two.max_characters, 40000);
   const none = await callOn(e, "make_reddit_post", { neighborhood: "Nowhere" });
   assert.equal(none.structuredContent.markdown, undefined);
   assert.match(none.content[0].text, /No events to post for Nowhere/);
@@ -410,8 +414,15 @@ test("reddit_post helpers", async () => {
   assert.ok(!R.postableLink("javascript:alert(1)"));
   assert.ok(!R.postableLink("https://calendar.google.com/calendar/ical/x/public/basic.ics"));
   assert.ok(R.postableLink("https://dice.fm/event/abc"));
-  const many = Array.from({ length: 30 }, (_, i) => ({ title: `S${i}`, date: i < 27 ? "2030-01-01" : "2030-01-02" }));
-  const kept = R.spreadPicks(many, 10);
-  assert.equal(kept.length, 10);
-  assert.equal(kept.filter((p) => p.date === "2030-01-02").length, 3);
+  assert.ok(!R.postableLink("https://posh.vip/e/some-party"));
+  assert.equal(R.defaultCount(7), 25);
+  assert.equal(R.postLength("📅 ab"), 4);
+  const P = (title, rank, x = {}) => ({ title, rank, venue: title, date: "2030-01-01", url: "https://v.example/", ...x });
+  const order = R.rankPicks([P("Plain", 55), P("Trivia Night", 90), P("Posh Party", 99, { url: "https://posh.vip/e/x" }), P("Pick", 85), P("Unranked", undefined)]).map((p) => p.title);
+  assert.deepEqual(order, ["Pick", "Plain", "Unranked", "Trivia Night", "Posh Party"]);
+  // one venue's run of equal listings makes room for others
+  const bar = Array.from({ length: 6 }, (_, i) => P(`Set ${i}`, 57, { venue: "Bar", date: `2030-01-0${i + 1}` }));
+  assert.ok(R.rankPicks([...bar, P("Elsewhere", 55, { date: "2030-01-07" })], 5).some((p) => p.title === "Elsewhere"));
+  assert.ok(R.redditPost({ place: "the East Village", from: "2030-01-01", to: "2030-01-01", site: { name: "Site", url: "https://s.example/" },
+    picks: [P("A", 1, { url: "https://lu.ma/abc" })] }).body.endsWith("https://luma.com/abc)**\n\n*More East Village events: [Site](https://s.example/)*\n"));
 });

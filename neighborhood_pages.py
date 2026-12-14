@@ -36,6 +36,7 @@ import shutil
 from datetime import datetime, timedelta
 from html import escape
 
+import event_rank
 import nyc_geo
 import seo
 import venue_pages
@@ -269,6 +270,7 @@ def neighborhood_index(dated, days=NEIGHBORHOOD_DAYS):
     events: the next `days` days, start order. "near" counts events shared with each other area (borders)."""
     from template import listing_sold_out
 
+    event_rank.tag(dated)
     out = {slug: {"slug": slug, "events": [], "near": {}} for slug in NEIGHBORHOODS}
     # Whole days: "the next 7 days" runs to midnight on the last one, so on a Sunday afternoon next Sunday
     # evening's shows are listed too (they used to fall off at this time of day a week out).
@@ -372,6 +374,8 @@ def _event_json(e):
            "n": e.get("name") or "Event", "u": e.get("url") or "", "v": venue_pages.display_venue(
                e.get("venue") or e.get("_source_venue") or ""), "s": venue_pages.street_line(e),
            "c": (e.get("category") or "").lower(), "k": icon, "h": hue}
+    if "_rank" in e:
+        rec["q"] = e["_rank"]
     if _is_event_free(e):
         rec["f"] = 1
     elif e.get("price"):
@@ -530,6 +534,10 @@ _HOOD_CSS = """
   #hood-reddit textarea { font:13px/1.45 ui-monospace,Menlo,Consolas,monospace; resize:vertical; }
   #hood-reddit .chip.here { cursor:pointer; } #hood-reddit .chip:disabled { opacity:.5; cursor:default; }
   .rd-row { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin:0 0 10px; }
+  #hood-reddit .rd-slide span { color:var(--fg); font-size:14px; } #hood-reddit .rd-slide b { margin-left:6px; }
+  #hood-reddit .rd-slide input { padding:0; height:28px; border:0; background:none; accent-color:var(--accent); cursor:pointer; }
+  #hood-reddit .rd-chars { margin:-4px 0 12px; font-size:13px; font-variant-numeric:tabular-nums; }
+  #hood-reddit .rd-chars.over { color:#e5484d; font-weight:600; }
   .rd-check { display:flex; gap:8px; align-items:center; margin:0 0 12px; }
   .rd-on .ev { grid-template-columns:24px 58px 64px minmax(0,1fr); }
   .ev-pick { width:20px; height:20px; margin:3px 0 0; accent-color:var(--accent); }
@@ -660,38 +668,55 @@ unlisted(); window.addEventListener('hashchange',unlisted);
 _REDDIT_PANEL_JS = r"""
 window.hoodReddit=function(api){
   var root=api.root, list=api.list, panel=document.getElementById('hood-reddit'), btn=document.getElementById('hood-rd-btn');
-  var ticks={}, recs={}, open=false, run=0;
+  var recs={}, open=false, run=0, count=null, byHand={}, best=[], bestKey='';   // count: the slider, null until it's moved
   panel.innerHTML='<h2>Make a Reddit post</h2>'
-    +'<p>Tick the events you want, then copy. The filters, nearby neighborhoods and dates all apply. Weekly nights, classes, support groups and Eventbrite or Instagram links start unticked.</p>'
+    +'<p>Slide to choose how many events, tick or untick any below, then copy. The filters, nearby neighborhoods and dates all apply.</p>'
     +'<div class="rd-row"><label>From <select id="rd-from"></select></label><label>To <select id="rd-to"></select></label>'
-    +'<button type="button" class="chip" id="rd-all">Tick all</button><button type="button" class="chip" id="rd-none">Untick all</button></div>'
+    +'</div>'
+    +'<label class="rd-f rd-slide"><span>How many events <b id="rd-n"></b></span><input type="range" id="rd-count" min="0" step="1" aria-describedby="rd-how"></label>'
+    +'<p id="rd-how">The strongest are added first: our roundup picks, places our roundups keep choosing, then one-off events. Weekly nights, classes, support groups and links we avoid on Reddit (Eventbrite, Instagram, Posh) come last.</p>'
     +'<label class="rd-check"><input type="checkbox" id="rd-site" checked> Include one line linking to '+api.esc(root.getAttribute('data-site'))+'</label>'
     +'<label class="rd-f">Title<input id="rd-title" readonly></label>'
-    +'<label class="rd-f">Post<textarea id="rd-body" rows="10" readonly></textarea></label>'
+    +'<label class="rd-f">Post<textarea id="rd-body" rows="10" readonly aria-describedby="rd-chars"></textarea></label>'
+    +'<p id="rd-chars" class="rd-chars"></p>'
     +'<div class="rd-row"><button type="button" class="chip here" id="rd-copy">Copy post</button><button type="button" class="chip" id="rd-copy-title">Copy title</button>'
     +'<button type="button" class="chip" id="rd-close">Close</button><span id="rd-msg" role="status"></span></div>'
     +'<p>On Reddit, switch the post box to Markdown before pasting.</p>';
   function $(id){return document.getElementById(id);}
-  var from=$('rd-from'), to=$('rd-to'), body=$('rd-body'), title=$('rd-title'), msg=$('rd-msg');
+  var from=$('rd-from'), to=$('rd-to'), body=$('rd-body'), title=$('rd-title'), msg=$('rd-msg'), slide=$('rd-count'), chars=$('rd-chars');
   function pick(r){
     return {title:r.n,url:r.u,venue:r.v,date:r.d,time:r.w?r.t.slice(11,16):null,price:r.p,free:!!r.f,category:r.c,place:r._area,
       also:r.a?r.a.charAt(0).toLowerCase()+r.a.slice(1).replace(/\.$/,''):''};
   }
-  function ticked(r){ if(!(r.id in ticks)){var p=pick(r); ticks[r.id]=postableLink(p.url)&&!isRoutine(p);} return ticks[r.id]; }
+  // The listed events from strongest to weakest, and how many of them to start with.
+  function rank(rows){
+    var key=rows.map(function(r){return r.id;}).join();
+    if(key!==bestKey){bestKey=key; best=rankPicks(rows.map(function(r){var p=pick(r); p.id=r.id; p.rank=r.q; return p;}));}
+    if(count!==null) return Math.min(count,best.length);
+    var days={}, good=0;
+    best.forEach(function(p){days[p.date]=1; if(postableLink(p.url)&&!isRoutine(p)) good++;});
+    return Math.min(good,defaultCount(Object.keys(days).length));
+  }
   function shown(){
     var out=[]; list.querySelectorAll('.day').forEach(function(s){ if(!s.hidden) s.querySelectorAll('.ev').forEach(function(li){ if(!li.hidden) out.push(li); }); });
     return out;
   }
   function write(){
-    var rows=shown().map(function(li){return recs[li.getAttribute('data-id')];}).filter(function(r){return r&&ticked(r);});
+    var all=shown().map(function(li){return recs[li.getAttribute('data-id')];}).filter(Boolean), top={};
+    var most=rank(all);   // also works out `best`
+    best.slice(0,most).forEach(function(p){top[p.id]=1;});
+    var on={}, rows=all.filter(function(r){return on[r.id]=r.id in byHand?byHand[r.id]:!!top[r.id];});
+    list.querySelectorAll('.ev-pick').forEach(function(x){var id=x.parentNode.getAttribute('data-id'); if(id in on) x.checked=on[id];});
+    slide.max=all.length; slide.value=rows.length; $('rd-n').textContent=rows.length+' of '+all.length;
+    slide.setAttribute('aria-valuetext',rows.length+' of '+all.length+' events');
+    msg.textContent=''; $('rd-copy').disabled=$('rd-copy-title').disabled=!rows.length;
     var names=api.names(), place=names.length>1?names.slice(0,-1).join(', ')+' and '+names[names.length-1]:root.getAttribute('data-place');
-    msg.textContent=rows.length+' event'+(rows.length===1?'':'s')+' ticked';
-    $('rd-copy').disabled=$('rd-copy-title').disabled=!rows.length;
-    if(!rows.length){title.value=''; body.value=''; return;}
-    var post=redditPost({place:place,from:from.value,to:to.value,picks:collapseRepeats(rows.map(pick)),
-      site:$('rd-site').checked?{name:root.getAttribute('data-site'),url:root.getAttribute('data-url')}:null});
+    var post=rows.length?redditPost({place:place,from:from.value,to:to.value,picks:collapseRepeats(rows.map(pick)),
+      site:$('rd-site').checked?{name:root.getAttribute('data-site'),url:root.getAttribute('data-url')}:null}):{title:'',body:''};
     title.value=post.title; body.value=post.body;
-    if(post.body.length>REDDIT_MAX_CHARS) msg.textContent+=': too long for one Reddit post, so untick some';
+    var n=postLength(post.body), over=n>REDDIT_MAX_CHARS;
+    chars.textContent=n.toLocaleString('en-US')+' of '+REDDIT_MAX_CHARS.toLocaleString('en-US')+' characters allowed in a Reddit post'+(over?'. Too long: choose fewer events.':'');
+    chars.classList.toggle('over',over);
   }
   function sync(){
     if(!open) return;
@@ -703,12 +728,10 @@ window.hoodReddit=function(api){
         var r=recs[li.getAttribute('data-id')], box=li.querySelector('.ev-pick');
         if(!r) return;
         if(!box){box=document.createElement('input'); box.type='checkbox'; box.className='ev-pick'; box.setAttribute('aria-label','Include '+r.n); li.insertBefore(box,li.firstChild);}
-        box.checked=ticked(r);
       });
       write();
     });
   }
-  function setAll(v){shown().forEach(function(li){ticks[li.getAttribute('data-id')]=v;}); sync();}
   function copy(field,what){
     function done(ok){msg.textContent=ok?what+' copied':'Copy didn\u2019t work here: select the text and copy it'; if(!ok){field.focus(); field.select();}}
     if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(field.value).then(function(){done(true);},function(){done(false);});
@@ -726,12 +749,12 @@ window.hoodReddit=function(api){
     from.innerHTML=to.innerHTML=html; to.selectedIndex=6;
   }
   list.addEventListener('change',function(e){ if(e.target.className!=='ev-pick') return;
-    ticks[e.target.parentNode.getAttribute('data-id')]=e.target.checked; write(); });
+    byHand[e.target.parentNode.getAttribute('data-id')]=e.target.checked; write(); });
+  slide.addEventListener('input',function(){count=Number(slide.value); byHand={}; write();});
   from.addEventListener('change',function(){if(to.value<from.value) to.value=from.value; api.apply();});
   to.addEventListener('change',function(){if(to.value<from.value) from.value=to.value; api.apply();});
-  $('rd-all').addEventListener('click',function(){setAll(true);}); $('rd-none').addEventListener('click',function(){setAll(false);});
   $('rd-site').addEventListener('change',write); $('rd-close').addEventListener('click',function(){toggle(false); btn.focus();});
-  $('rd-copy').addEventListener('click',function(){copy(body,body.value.length>REDDIT_MAX_CHARS?'Post (too long for Reddit: untick some)':'Post');}); $('rd-copy-title').addEventListener('click',function(){copy(title,'Title');});
+  $('rd-copy').addEventListener('click',function(){copy(body,'Post');}); $('rd-copy-title').addEventListener('click',function(){copy(title,'Title');});
   return {toggle:function(){toggle(!open);}, sync:sync, dayOk:function(d){return !open||(d>=from.value&&d<=to.value);}};
 };
 """
