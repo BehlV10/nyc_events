@@ -1,6 +1,7 @@
 import os
 import sys
 import unittest
+from unittest import mock
 from datetime import datetime, timedelta, timezone
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -122,6 +123,27 @@ class FilmForumParserTests(unittest.TestCase):
         rep = [e for e in ev if not e.get("film_only")][0]
         self.assertEqual(rep["date"], _iso(_at(1, 22)))  # a lone bare 10:00 is a late show
         self.assertIn("ROSSELLINI", rep["film_note"])
+
+    def _starts(self, html):
+        class Resp:
+            status_code = 200
+            text = '<div id="tabs-0"> <!-- %d -->%s</div>' % ((datetime.now(EASTERN) + timedelta(days=1)).day, html)
+        with mock.patch.object(S._SESSION, "get", lambda *a, **k: Resp()):
+            events = S.scrape_film_forum(None, None)
+        return sorted({t for e in events for t in (e.get("showtimes") or [e["date"]])})
+
+    def test_morning_matinees_are_not_late_shows(self):
+        # filmforum.org, 2026-12-13: THE PARENT TRAP at 11:00 and 11:05 was listed at 11:05 PM
+        row = '<p>%s<strong><a href="https://filmforum.org/film/x">X</a></strong><br/>%s</p>'
+        jr = '<a href="https://filmforum.org/series/film-forum-jr.-series-page">FILM FORUM JR.</a><br/>'
+        spans = lambda *t: "".join(f"<span>{x}</span>" for x in t)
+        both = [_iso(_at(1, 11)), _iso(_at(1, 11, 5))]
+        self.assertEqual(self._starts(row % (jr, spans("11:00", "11:05"))), both)
+        self.assertEqual(self._starts(row % ("", spans("11:00", "11:05"))), both)
+        self.assertEqual(self._starts(row % (jr, spans("11:00"))), both[:1])
+        # after an afternoon show, the row's last 10:00 is still a late one
+        self.assertEqual(self._starts(row % ("", spans("11:00", "7:30", "10:00"))),
+                         [_iso(_at(1, 11)), _iso(_at(1, 19, 30)), _iso(_at(1, 22))])
 
 
 if __name__ == "__main__":
