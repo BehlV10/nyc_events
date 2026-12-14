@@ -197,5 +197,92 @@ class PresenterLocations(unittest.TestCase):
                          [("Reading", "Poets House", "books")])
 
 
+class _Json:
+    def __init__(self, data):
+        self.data = data
+
+    def raise_for_status(self):
+        pass
+
+    def json(self):
+        return self.data
+
+
+def _local(e):
+    return datetime.fromisoformat(e["date"]).astimezone(scrapers.EASTERN)
+
+
+class MoreTheaters(unittest.TestCase):
+    def test_followed_runs_read_the_newest_season_and_each_show_page(self):
+        run = f"{_md(TODAY - timedelta(days=2))} - {_md(TODAY + timedelta(days=20))}"
+        pages = {
+            "https://t.org/shows": '<a href="/season/2526">Old</a><a href="/season/2627">Upcoming</a>',
+            "https://t.org/season/2627": '<a href="/season/2627/hole">x</a><a href="/season/2627/hole#book">Tix</a><a href="/season/2627/tba">y</a>',
+            "https://t.org/season/2627/hole": f'<meta property="og:title" content="HOLE! | The T"><b class="d">{run}</b>',
+            "https://t.org/season/2627/tba": '<meta property="og:title" content="TBA">',
+        }
+        args = ("https://t.org/shows", None, "The T", "1 Main St", r"^/season/\d{4}/[^/]+$", ".d", 'meta[property="og:title"]')
+        with patch.object(scrapers, "fetch_soup", side_effect=lambda u, ua: _soup(pages[u])):
+            e, = scrapers.scrape_followed_runs(*args, index_re=r"^/season/\d{4}$")
+        self.assertEqual((e["name"], e["_exhibition"]), ("HOLE!", True))
+
+        def broken(u, ua):
+            if u.endswith("tba"):
+                raise scrapers.SiteRefused("403")
+            return _soup(pages[u])
+        with patch.object(scrapers, "fetch_soup", side_effect=broken), self.assertRaises(scrapers.IncompleteListing) as cm:
+            scrapers.scrape_followed_runs(*args, index_re=r"^/season/\d{4}$")
+        self.assertEqual(len(cm.exception.events), 1)
+
+    def test_nytw_grid_days_around_the_month(self):
+        def cell(day, *slots):
+            return (f'<div class="spektrix_calendar_day"><div class="spektrix_calendar_day_num">Day {day}</div>'
+                    + "".join(f'<div class="spektrix_calendar_time">{s}</div>' for s in slots) + "</div>")
+        page = ('<div class="spektrix_calendar_month"><h3>December 2026</h3>' + cell(29, "2pm") + cell(30) + cell(1, "7pm")
+                + "".join(cell(d) for d in range(2, 31)) + cell(31, "2pm - $109", "7:30pm - $89") + cell(1) + cell(2, "2pm") + "</div>")
+        got = scrapers._nytw_performances(_soup(page))
+        self.assertEqual([(w.strftime("%Y-%m-%d %H:%M"), p) for w, p in got], [
+            ("2026-11-29 14:00", None), ("2026-12-01 19:00", None), ("2026-12-31 14:00", "$109+"),
+            ("2026-12-31 19:30", "$89+"), ("2027-01-02 14:00", None)])
+
+    def test_signature_calendar_rows(self):
+        day = TODAY + timedelta(days=3)
+        page = (f'<div class="jixaw-cal__day" id="cal-{day.isoformat()}"><div class="jixaw-cal__row"><span class="jixaw-cal__time">'
+                '7:30 PM</span><span class="jixaw-cal__name"><a href="https://signaturetheatre.org/show/t/">TERCE</a>'
+                '<span class="jixaw-badge--sold_out">Sold Out</span></span></div></div>')
+        with patch.object(scrapers, "fetch_soup", return_value=_soup(page)):   # the same page for each month
+            e, = scrapers.scrape_signature_theatre("https://signaturetheatre.org/calendar/", None)
+        self.assertEqual((e["name"], _local(e).date(), _local(e).hour, e["sold_out"]), ("TERCE", day, 19, True))
+
+    def test_repertorio_lists_live_nights_only(self):
+        when = (datetime.now(scrapers.timezone.utc) + timedelta(days=4)).replace(microsecond=0)
+
+        def inst(fmt):
+            return {"contentFormat": fmt, "nonTimed": False, "soldOut": False, "purchaseUrl": "https://r.org/1",
+                    "formattedDates": {"ISO8601": when.strftime("%Y-%m-%dT%H:%M:%S.000Z")},
+                    "allocations": [{"levels": [{"price": 69}, {"price": 35}]}]}
+        data = {"data": {"events": [{"type": "Tickets", "name": "TOC TOC", "instances": [inst("Standard"), inst("Video on Demand")]}]}}
+        with patch.object(scrapers._SESSION, "get", return_value=_Json(data)):
+            e, = scrapers.scrape_repertorio("https://repertorio.nyc/api/data", None)
+        self.assertEqual((e["price"], datetime.fromisoformat(e["date"])), ("$35+", when))
+
+    def test_japan_society_ignores_leftover_dates_and_classes(self):
+        day = TODAY + timedelta(days=5)
+
+        def row(title, slug, **days):
+            return {"title": title, "permalink": "https://japansociety.org/events/x/", "imgSet": {},
+                    "terms": {"events_categories": [{"slug": slug}]}, "days": days}
+        stale = {"date_start": _md(TODAY), "date_end": _md(TODAY + timedelta(days=2))}
+        data = {"events": [
+            row("Noh &amp; Dance", "performing-arts", type="single_day", milti_day_events=stale,
+                single_day_events=[{"date": _md(day), "time_start": "7:30 pm"}]),
+            row("No date yet", "performing-arts", type="single_day", milti_day_events=stale, single_day_events=None),
+            row("Trial Lesson", "language-center", type="single_day", single_day_events=[{"date": _md(day), "time_start": "6:00 pm"}]),
+        ]}
+        with patch.object(scrapers._SESSION, "get", return_value=_Json(data)):
+            e, = scrapers.scrape_japan_society("https://japansociety.org/wp-json/events/v1/data", None)
+        self.assertEqual((e["name"], e["category"], _local(e).date(), _local(e).hour), ("Noh & Dance", "theater", day, 19))
+
+
 if __name__ == "__main__":
     unittest.main()
