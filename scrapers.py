@@ -3944,6 +3944,37 @@ def scrape_the_stand_west(url, ua):
     return _dedupe_future(events)
 
 
+def scrape_eastville_comedy(url, ua):
+    """Eastville Comedy Club (487 Atlantic Ave, Boerum Hill, Brooklyn). The site renders an
+    'Available show listings' <ul> where each <li> is '<a href="/shows/...">Title</a> — YYYY-MM-DD HH:MM:SS (America/New_York)'."""
+    soup = fetch_soup(url, ua)
+    events = []
+    for li in soup.find_all("li"):
+        a = li.find("a", href=re.compile(r"^/shows/\d+"))
+        if not a:
+            continue
+        title = re.sub(r"\s+", " ", a.get_text(" ", strip=True)).strip()
+        if not title:
+            continue
+        m = re.search(r"(\d{4}-\d{2}-\d{2})\s+(\d{2}:\d{2}:\d{2})", li.get_text(" ", strip=True))
+        if not m:
+            continue
+        try:
+            dt = datetime.strptime(f"{m.group(1)} {m.group(2)}", "%Y-%m-%d %H:%M:%S").replace(tzinfo=EASTERN)
+        except ValueError:
+            continue
+        events.append({
+            "name": title,
+            "date": dt.astimezone(timezone.utc).isoformat(),
+            "url": urljoin(url, a["href"]),
+            "venue": "Eastville Comedy Club",
+            "address": "487 Atlantic Ave, Brooklyn, NY 11217",
+            "price": None,
+            "category": "comedy",
+        })
+    return _dedupe_future(events)
+
+
 def scrape_elsewhere_brooklyn(url, ua):
     """Elsewhere Brooklyn — multi-room live music, rooftop, and club schedules."""
     try:
@@ -18403,7 +18434,7 @@ _ALL_VENUES = [
     {"name": "Queens County Farm Museum", "url": "https://www.queensfarm.org/wp-json/tribe/events/v1/events?per_page=50", "ua": UA_CHROME, "scraper": scrape_tribe_events_api, "default_category": "outdoors"},
     {"name": "Comedy in Harlem", "url": "https://www.comedyinharlem.com/", "ua": UA_CHROME, "scraper": scrape_jsonld, "default_category": "comedy"},
     {"name": "New York Comedy Club (all locations)", "url": "https://newyorkcomedyclub.com/calendar", "ua": UA_CHROME, "scraper": scrape_jsonld_months, "default_category": "comedy"},
-    {"name": "Eastville Comedy Club", "url": "https://www.eastvillecomedy.com/", "ua": UA_CHROME, "scraper": scrape_jsonld, "default_category": "comedy"},
+    {"name": "Eastville Comedy Club", "url": "https://www.eastvillecomedy.com/", "ua": UA_CHROME, "scraper": scrape_eastville_comedy, "default_category": "comedy"},
     {"name": "Stand Up NY", "url": "https://standupny.com/", "ua": UA_CHROME, "scraper": scrape_venuepilot, "default_category": "comedy",
      "kwargs": {"account_id": 2535}},
     {"name": "West Side Comedy Club", "url": "https://westsidecomedyclub.com/shows", "ua": UA_CHROME, "scraper": scrape_jsonld_crawl, "default_category": "comedy"},
