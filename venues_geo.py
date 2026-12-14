@@ -546,6 +546,8 @@ VENUE_COORDINATES: Dict[str, Tuple[float, float, str, str, str]] = {
     "pioneer works": (40.6797, -74.0116, "Red Hook", "159 Pioneer St, Brooklyn, NY", "Pioneer Works Red Hook"),
     "brooklyn public library": (40.6725, -73.9682, "Grand Army Plaza", "10 Grand Army Plaza, Brooklyn, NY", "Brooklyn Public Library Central"),
     "bpl": (40.6725, -73.9682, "Grand Army Plaza", "10 Grand Army Plaza, Brooklyn, NY", "Brooklyn Public Library Central"),
+    "brooklyn public library central branch": (40.6725, -73.9682, "Grand Army Plaza", "10 Grand Army Plaza, Brooklyn, NY", "Brooklyn Public Library Central"),
+    "brooklyn museum": (40.6713, -73.9638, "Prospect Heights", "200 Eastern Parkway, Brooklyn, NY 11238", "Brooklyn Museum"),
 
     # === QUEENS ===
     "knockdown center": (40.7157, -73.9150, "Maspeth", "52-19 Flushing Ave, Queens, NY", "Knockdown Center"),

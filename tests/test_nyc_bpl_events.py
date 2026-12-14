@@ -49,6 +49,12 @@ class BPLTest(unittest.TestCase):
                              _doc("Chess Club", tags=["storytime"]), _doc("Bookmobile @ Katz Pharmacy")])
         self.assertEqual(out, [])
 
+    def test_keeps_story_and_craft_for_school_age_kids(self):
+        kids = dict(_doc("Ezra Jack Keats Story and Craft ", tags=["ezra jack keats", "storytime"]), ts_event_age="Kids")
+        babies = dict(_doc("Story & Craft", tags=["storytime", "first five years"]), ts_event_age="Birth to Five Years")
+        plain = dict(_doc("Happy New Year Storytime & Craft", tags=["storytime"]), ts_event_age="Kids")
+        self.assertEqual([e["name"] for e in self.run_docs([kids, babies, plain])], ["Ezra Jack Keats Story and Craft"])
+
     def test_offsite_address_used(self):
         off = {"address_line1": "58-02 Vermont Pl", "locality": "Glendale ", "postal_code": "11385",
                "organization": "Highland Park - Ridgewood Reservoir"}

@@ -6830,10 +6830,12 @@ _CLOSURE_TITLE_RE = re.compile(
 )
 
 
-def scrape_squarespace_calendar(url, ua, venue=None, address=None, title_strip_re=None, own_location=False):
+def scrape_squarespace_calendar(url, ua, venue=None, address=None, title_strip_re=None, own_location=False,
+                                title_prefix=""):
     """Squarespace native JSON calendar API scraper. title_strip_re: a regex for text a club puts
     before every title ("WED 8 & 9:30 - Band"), removed so the title matches other listings.
-    own_location: a presenter with no house of its own, so each event's hall and address win."""
+    own_location: a presenter with no house of its own, so each event's hall and address win.
+    title_prefix: put before every title, for a group whose own titles don't name it ("Pop-Up Performance")."""
     events = []
     now = datetime.now(timezone.utc)
     try:
@@ -6860,7 +6862,7 @@ def scrape_squarespace_calendar(url, ua, venue=None, address=None, title_strip_r
                 domain = "/".join(url.split("/")[:3])
                 full_url = f"{domain}{full_url}"
             entry = {
-                "name": title,
+                "name": title_prefix + title,
                 "date": iso,
                 "url": full_url or url,
                 "venue": venue,
@@ -11617,6 +11619,20 @@ def scrape_tribe_events_api(url, ua, only_nyc=False, max_pages=4, tz=None, add_s
     except Exception as e:
         print(f"Error scraping Tribe Events API ({url}): {e}")
     return events
+
+
+# Board business, school and parking notices, and co-op meetings on the Community Board 6 calendar
+_CB6_SKIP_RE = re.compile(
+    r"(?i)\b(?:meetings?|committee|recess|schools? closed|alternate side|asp suspended|stated)\b")
+
+
+def scrape_brooklyn_cb6(url, ua):
+    """Brooklyn Community Board 6 (Park Slope, Gowanus, Red Hook, Carroll Gardens and around): the public
+    workshops and neighborhood events on its calendar. Meetings and city notices are left out, and so is
+    anything with no physical place."""
+    return [e for e in scrape_tribe_events_api(url, ua)
+            if e.get("venue") and e.get("address") and not _CB6_SKIP_RE.search(e["name"])
+            and not re.search(r"(?i)\b(?:zoom|online|virtual)\b", e["venue"])]
 
 
 def scrape_queens_theatre(url, ua):
@@ -16554,7 +16570,49 @@ def scrape_bbg_lightscape(url, ua):
         event["date"] = datetime(start.year, start.month, start.day, tzinfo=EASTERN).astimezone(timezone.utc).isoformat()
     else:
         event.update({"date": None, "ends": end.isoformat(), "_exhibition": True})
-    return [event]
+    return [event] + _lightscape_special_nights(soup, url, start, end, today)
+
+
+def _lightscape_special_nights(soup, url, start, end, today):
+    """The dated nights under "Special Nights" on the Lightscape page, one listing each: "Thursday December
+    10 & 17: 21+ Nights", "Thursday, December 3 & Friday, December 18, 4 p.m.: Sensory-Friendly Early
+    Entry". A night with no published hour is left untimed."""
+    months = {datetime(2000, i, 1).strftime("%B"): i for i in range(1, 13)}
+    events = []
+    for para in soup.find_all("p"):
+        link, when = para.find("a", href=re.compile(r"/visit/event/lightscape_")), para.find("strong")
+        if not link or not when or when.find_parent("a"):
+            continue
+        label = re.sub(r"\s+", " ", link.get_text(" ", strip=True))
+        label = re.sub(r"(?i)^lightscape\s+", "", re.sub(r"\bNights$", "Night", label))
+        when = re.sub(r"\s+", " ", when.get_text(" ", strip=True))
+        clock = re.search(r"(\d{1,2})(?::(\d{2}))?\s*([ap])\.?m\b", when, re.I)
+        hour = minute = 0
+        if clock:
+            hour = int(clock.group(1)) % 12 + (12 if clock.group(3).lower() == "p" else 0)
+            minute = int(clock.group(2) or 0)
+            when = when[:clock.start()]
+        month = None
+        for word in re.findall(r"[A-Za-z]+|\d+", when):
+            month = months.get(word, month)
+            if not (month and word.isdigit() and 1 <= int(word) <= 31):
+                continue
+            try:
+                day = date(start.year if month >= start.month else end.year, month, int(word))
+            except ValueError:
+                continue
+            if not max(start, today) <= day <= end:
+                continue
+            event = {
+                "name": f"Lightscape {label}", "url": urljoin(url, link["href"]), "venue": "Brooklyn Botanic Garden",
+                "address": "990 Washington Ave, Brooklyn, NY 11225", "category": "outdoors", "price": None,
+                "date": datetime(day.year, day.month, day.day, hour, minute, tzinfo=EASTERN).astimezone(timezone.utc).isoformat(),
+                "description": f"{label} at Lightscape, the Garden's after-dark illuminated trail. Timed tickets.",
+            }
+            if not clock:
+                event["time_unknown"] = True
+            events.append(event)
+    return events
 
 
 _FULL_MONTHS_RE = r"(January|February|March|April|May|June|July|August|September|October|November|December)"
@@ -17966,6 +18024,10 @@ _BPL_SKIP_TITLE_RE = re.compile(
 )
 
 
+# "Story & Craft" for school-age kids is a craft program, though the library tags it storytime too
+_BPL_STORY_CRAFT_RE = re.compile(r"(?i)\bstory\s*(?:&|and)\s*craft")
+
+
 def scrape_bpl_events(url, ua, days=HORIZON_DAYS, max_rows=4000):
     """Brooklyn Public Library calendar via the public Solr index behind discover.bklynlibrary.org
     (one request for every in-person event in the window). Services (tech help, ESOL, notary,
@@ -17988,7 +18050,11 @@ def scrape_bpl_events(url, ua, days=HORIZON_DAYS, max_rows=4000):
         if not title or not start:
             continue
         tags = {t.strip().lower() for t in doc.get("tm_event_tags") or []}
-        if tags & _BPL_SKIP_TAGS or _BPL_SKIP_TITLE_RE.search(title):
+        skip_tags = tags & _BPL_SKIP_TAGS
+        if skip_tags == {"storytime"} and _BPL_STORY_CRAFT_RE.search(title) \
+                and (doc.get("ts_event_age") or "").strip().lower() == "kids":
+            skip_tags = set()
+        if skip_tags or _BPL_SKIP_TITLE_RE.search(title):
             continue
         try:
             attrs = json.loads(doc.get("ss_node_json") or "null")["data"]["attributes"]
@@ -18459,7 +18525,15 @@ _ALL_VENUES = [
     {"name": "Whitney Museum of American Art", "url": "https://whitney.org/events", "ua": UA_CHROME, "scraper": scrape_html_cards, "default_category": "art", "kwargs": {"link_re": "^/events/[^/]+$", "venue": "Whitney Museum", "address": "99 Gansevoort St, New York, NY 10014"}},
     {"name": "Brooklyn Botanic Garden", "url": "https://www.bbg.org/visit/calendar", "ua": UA_CHROME, "scraper": scrape_html_cards, "default_category": "outdoors", "kwargs": {"link_re": "/(event|classes)/", "venue": "Brooklyn Botanic Garden", "address": "990 Washington Ave, Brooklyn, NY 11225"}},
     {"name": "BBG Lightscape", "url": "https://www.bbg.org/lightscape", "ua": UA_CHROME, "scraper": scrape_bbg_lightscape, "default_category": "outdoors"},
-    # Hand-maintained: both museums' sites block scripts. Update the dates each season.
+    {"name": "Brooklyn Symphony Orchestra", "url": "https://www.brooklynsymphonyorchestra.org/events", "ua": UA_CHROME, "scraper": scrape_squarespace_calendar, "default_category": "music",
+     "kwargs": {"venue": "Brooklyn Museum", "address": "200 Eastern Parkway, Brooklyn, NY 11238", "own_location": True,
+                "title_strip_re": r"^[^:]{3,30}:\s*", "title_prefix": "Brooklyn Symphony Orchestra: "}},
+    {"name": "Brooklyn Community Board 6", "url": "https://brooklyncb6.cityofnewyork.us/wp-json/tribe/events/v1/events?per_page=50", "ua": UA_CHROME, "scraper": scrape_brooklyn_cb6, "default_category": "community"},
+    # Hand-maintained: these museums' sites block scripts. Update the dates each season.
+    {"name": "Brooklyn Museum: Art of Manga", "url": "https://www.brooklynmuseum.org/exhibitions/manga", "ua": UA_CHROME, "scraper": scrape_holiday_display, "default_category": "art",
+     "kwargs": {"name": "Art of Manga", "venue": "Brooklyn Museum", "address": "200 Eastern Parkway, Brooklyn, NY 11238",
+                "start": "2026-10-03", "end": "2027-03-21", "price": "Timed ticket",
+                "description": "More than 600 original manga drawings, from Inuyasha to ONE PIECE, in the Great Hall. Timed ticket required; free for members."}},
     {"name": "AMNH Origami Holiday Tree", "url": "https://www.amnh.org/exhibitions/origami-holiday-tree", "ua": UA_CHROME, "scraper": scrape_holiday_display, "default_category": "art",
      "kwargs": {"name": "The Origami Holiday Tree", "venue": "American Museum of Natural History", "address": "200 Central Park West, New York, NY 10024",
                 "start": "2026-11-23", "end": "2027-01-20", "price": "With museum admission",
