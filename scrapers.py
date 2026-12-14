@@ -17311,6 +17311,30 @@ def scrape_harvestworks(url, ua, venue="Harvestworks"):
     return events
 
 
+def scrape_bandzoogle_calendar(url, ua, venue=None, address=None):
+    """A Bandzoogle site's calendar page (small venues, bands): a row per performance with its day, time,
+    name and place. A row somewhere other than `venue` keeps its own place, without our address."""
+    today, events = datetime.now(EASTERN).date(), []
+    soup = fetch_soup(url, ua)
+    if not soup.select_one("[class*='zoogle']"):
+        raise RuntimeError(f"{venue or url}: not a Bandzoogle calendar (layout changed?)")
+
+    def plain(text):
+        return " ".join((text or "").replace("\u2019", "'").split())
+    for row in soup.select("tr"):
+        name, day, clock = (row.select_one(s) for s in (".event-name .text", ".date-long .from .date", ".date-long .from .time"))
+        run = _run_dates(_plain_run_text(day.get_text(" ", strip=True)), today) if day else None
+        clock = _stage_clock(clock.get_text(" ", strip=True)) if clock else None
+        if not name or not run or not clock or run[0] < today:
+            continue
+        place = row.select_one(".event-location .text")
+        place = plain(place.get_text(" ", strip=True)) if place else ""
+        here = not place or (venue and place.casefold().startswith(plain(venue).casefold()))
+        events.append({"name": plain(name.get_text(" ", strip=True)), "date": _eastern_iso(run[0], clock), "url": url,
+                       "venue": venue if here else place.split(",")[0], **({"address": address} if here and address else {})})
+    return events
+
+
 _IAC_CATEGORIES = {"Music": "music", "Theatre": "theater", "Dance": "dance", "Literature": "books", "Film": "film",
                    "Visual Arts": "art", "Kids & Family": "family", "Talks": "talks"}
 
@@ -18449,6 +18473,8 @@ _ALL_VENUES = [
     {"name": "Company XIV", "url": "https://companyxiv.com/tickets/", "ua": UA_CHROME, "scraper": scrape_company_xiv, "default_category": "theater"},
     {"name": "Paris Theater", "url": "https://www.paristheaternyc.com/", "ua": UA_CHROME, "scraper": scrape_paris_theater, "default_category": "film"},
     {"name": "Harvestworks", "url": "https://www.harvestworks.org/events/", "ua": UA_CHROME, "scraper": scrape_harvestworks, "default_category": "art"},
+    {"name": "The Makers' Space", "url": "https://makersensemble.org/calendar", "ua": UA_CHROME, "scraper": scrape_bandzoogle_calendar, "default_category": "theater",
+     "kwargs": {"venue": "The Makers' Space", "address": "281 N 7th St, Brooklyn, NY 11211"}},
     {"name": "Swiss Institute", "url": "https://swissinstitute.net/programs", "ua": UA_CHROME, "scraper": scrape_html_cards, "default_category": "art",
      "kwargs": {"venue": "Swiss Institute", "address": "38 St Marks Pl, New York, NY 10003", "link_re": r"^/programs/(?!past)[^/]+/?$",
                 "skip_text_re": r"presented at|off-?site"}},
@@ -19626,6 +19652,7 @@ GENERIC_SCRAPERS = {
     "withfriends": scrape_withfriends,
     "elfsight": scrape_elfsight_calendar,
     "ovationtix": scrape_ovationtix_calendar,
+    "bandzoogle": scrape_bandzoogle_calendar,
 }
 _DISCOVERED_KWARGS = {"venue", "address", "widget_id", "link_re", "skip_text_re", "own_location"}
 
