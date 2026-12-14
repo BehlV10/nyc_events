@@ -18,7 +18,7 @@ Settings → Connectors → **Add custom connector** → paste the endpoint URL.
 | --- | --- |
 | `search_events` | Date words (today, tonight, this weekend, a weekday, YYYY-MM-DD) + area, neighborhood, category, free/max price, keywords |
 | `events_near` | Events within a radius of lat/lng or a neighborhood/venue name, nearest first (SF places use fixed centres from `places.js`) |
-| `make_reddit_post` | A neighborhood, area or city over up to 14 days as a Reddit post (title + Markdown). Leaves out routine listings, sold-out events and links posts avoid, and says how many. Text only: it never posts |
+| `make_reddit_post` | A neighborhood, area or city over up to 14 days as a Reddit post (title + Markdown). Keeps the strongest (`rank` in the day files, from `event_rank.py`), leaves out routine listings, sold-out events and links posts avoid, and says how many. Text only: it never posts |
 | `get_event` | One listing by id |
 | `list_categories` / `list_areas` | Counts for the next three weeks |
 

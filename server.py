@@ -210,8 +210,10 @@ def export_json(dest="events.json"):
 
 def _write_api_files(base_dir, ctx):
     """api/v1 day files (see export_api) from the same de-duplicated listings the page shows."""
+    import event_rank
     import template
     from export_api import write_api
+    event_rank.tag(ctx["dated"])
     events = [e for _, evs in ctx["dated"] for e in evs]
 
     def area(e, geo):
@@ -225,6 +227,7 @@ def _write_sf_api_files(base_dir, ctx, cfg, city="sf"):
     regions (sf, east_bay, peninsula, south_bay, north_bay) as areas."""
     from zoneinfo import ZoneInfo
 
+    import event_rank
     import template
     from export_api import write_api
     events = [e for _, evs in ctx["dated"] for e in evs]
@@ -233,6 +236,7 @@ def _write_sf_api_files(base_dir, ctx, cfg, city="sf"):
         site = f"{site}/{cfg.slug}"
     token = template._CITY.set(cfg)   # region lookups use the SF config, as on the page
     try:
+        event_rank.tag(ctx["dated"])
         return write_api(base_dir, events, city, site, area_fn=lambda e, geo: cfg.infer_city(
             e.get("venue"), e.get("_source_venue"), geo=geo, event=e), geo_fn=lambda e: _sf_geo(e, cfg), tz=ZoneInfo(cfg.tz_name))
     finally:
