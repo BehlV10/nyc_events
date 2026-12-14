@@ -207,7 +207,8 @@ def area_info(slug):
 def areas_of(e, geo=None):
     """Every neighbourhood page an event is listed on (slugs), the one it is in first. Pinned events: the
     hand-drawn outlines (and their borders), then the city's areas around the pin, leaving out the city's
-    version of a hand-drawn one. Unpinned events: the feed's tag, for the hand-drawn four only."""
+    version of a hand-drawn one. Unpinned events: the feed's tag, for the hand-drawn four only, else the
+    neighbourhood the venue text names when that is all it gives (a secret address in Bushwick)."""
     if "_hoods" in e and geo is None:
         return e["_hoods"]
     geo = _usable_geo(e, geo)
@@ -217,7 +218,7 @@ def areas_of(e, geo=None):
         city = [s for s in (venue_pages.venue_slug(n) for n in nyc_geo.areas_at(lat, lng)) if s not in NEIGHBORHOODS]
         slugs = (drawn[:1] + city + drawn[1:]) if drawn and neighborhood_at(lat, lng) else city + drawn
     else:
-        tag = _tag_slug(e)
+        tag = _tag_slug(e) or _named_area_slug(e)
         slugs = [tag] if tag else []
     e["_hoods"] = list(dict.fromkeys(slugs))
     return e["_hoods"]
@@ -255,6 +256,56 @@ def _tag_slug(e):
             if tag and tag in h["tags"]:
                 return slug
     return None
+
+
+# Words around a neighbourhood's name when the address is withheld: "TBA - Secret Bushwick Location",
+# "Private residence in Dumbo, Brooklyn".
+_WITHHELD_RE = re.compile(r"\b(?:tba|tbd|secret|private|undisclosed|hidden|mystery)\b")
+_WITHHELD_FILLER = {"tba", "tbd", "secret", "private", "undisclosed", "hidden", "mystery", "location", "venue", "address",
+                    "place", "space", "spot", "residence", "home", "apartment", "loft", "warehouse", "in", "at", "near",
+                    "the", "a", "to", "be", "announced"}
+
+# Parts of joined area names that are ordinary words or bar names on their own.
+_AREA_PART_SKIP = {"bedford", "stuyvesant", "green", "rugby", "utopia", "erasmus", "travis", "concourse", "country club"}
+
+
+def _area_names():
+    """{lowercase name: slug} for every neighbourhood name that means one page: the hand-drawn ones' tags, the
+    city areas' full names, then the parts of joined names ("Downtown Brooklyn-DUMBO-Boerum Hill" -> "dumbo").
+    A part shared by several areas ("Upper East Side", "Murray Hill") is left out."""
+    if not hasattr(_area_names, "_cache"):
+        names = {tag: slug for slug, h in NEIGHBORHOODS.items() for tag in h["tags"]}
+        parts = {}
+        for slug, a in city_areas().items():
+            names.setdefault(a["name"].lower(), slug)
+            for part in a["name"].lower().split("-"):
+                parts.setdefault(part.strip(), set()).add(slug)
+        for part, slugs in parts.items():
+            if len(slugs) == 1 and len(part) > 3 and part not in _AREA_PART_SKIP:
+                names.setdefault(part, next(iter(slugs)))
+        if "bedford-stuyvesant" in names:
+            names["bed-stuy"] = names["bedford-stuyvesant"]
+        _area_names._cache = names
+    return _area_names._cache
+
+
+def _named_area_slug(e):
+    """The neighbourhood page for a venue that gives only a neighbourhood ("Bushwick (Brooklyn, NY)",
+    "Williamsburg (RSVP for address)", "TBA - Secret Bushwick Location"), or None. Shows at a secret address
+    are placed this way."""
+    from venues_geo import _named_borough
+
+    venue = (e.get("venue") or "").lower()
+    name = re.split(r"[(,]", venue)[0].strip()
+    if _WITHHELD_RE.search(name):
+        name = " ".join(w for w in re.findall(r"[a-z0-9'-]*[a-z0-9]", name) if w not in _WITHHELD_FILLER)
+    slug = _area_names().get(name)
+    if not slug:
+        return None
+    text = f"{venue} {(e.get('address') or '').lower()}"
+    if nyc_geo.outside_nyc_text(text) or _named_borough(text) not in (None, area_info(slug)["borough"]):
+        return None   # "Chelsea, MA", or Brooklyn's Chinatown
+    return slug
 
 
 def neighborhood_of(e, geo=None):

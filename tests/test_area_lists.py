@@ -47,6 +47,32 @@ class AreasOf(unittest.TestCase):
         self.assertEqual(N.areas_of({"venue": "Some Basement Nobody Pinned", "neighborhood": "Astoria"}), ["astoria"])
         self.assertEqual(N.areas_of({"venue": "x", "neighborhood": "Bushwick"}), [])
 
+    def test_withheld_address_goes_on_the_named_neighbourhood(self):
+        for venue, address, slug in (
+                ("Bushwick (Brooklyn, NY)", "Bushwick, Brooklyn, NY", "bushwick"),
+                ("Bushwick, NYC (address on ticket)", "Bushwick, Brooklyn, NY", "bushwick"),
+                ("Williamsburg (RSVP for address)", "", "williamsburg"),
+                ("TBA - Secret Bushwick Location", "", "bushwick"),
+                ("Private Residence in Dumbo, Brooklyn", "", "downtown-brooklyn-dumbo-boerum-hill"),
+                ("Dyker Heights, Brooklyn, New York", "New York, New York, New York, NY", "dyker-heights"),
+                ("Tribeca, New York", "Tribeca, New York, NY, USA", "tribeca-civic-center"),
+                ("Astoria (RSVP for address)", "", "astoria")):
+            self.assertEqual(N.areas_of({"venue": venue, "address": address}), [slug], venue)
+
+    def test_made_up_pin_of_an_area_only_venue_is_still_ignored(self):
+        e = {"venue": "Long Island City (Queens)", "address": "Long Island City, Queens, NY",
+             "lat": 40.75315, "lng": -73.92279}   # a feed's arbitrary point, in Astoria
+        self.assertEqual(N.areas_of(e), ["long-island-city-hunters-point"])
+
+    def test_vague_or_elsewhere_stays_off_the_pages(self):
+        for venue, address in (
+                ("Brooklyn (RSVP for address)", ""), ("TBA - Secret Warehouse", ""), ("TBA", "Brooklyn, NY"),
+                ("Secret Restaurant Location in Lower Manhattan/Midtown", ""),
+                ("Upper East Side", "New York, NY"),          # three pages share the name
+                ("Chelsea", "Chelsea, MA 02150"), ("Chinatown", "Brooklyn, NY"),
+                ("Some Bushwick Bar Nobody Pinned", "")):
+            self.assertEqual(N.areas_of({"venue": venue, "address": address}), [], venue)
+
 
 def _sample():
     ev = lambda name, day, lat, lng, venue: (name, _day_at(day, 20), {"venue": venue, "lat": lat, "lng": lng, "category": "music"})
