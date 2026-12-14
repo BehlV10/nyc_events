@@ -11000,12 +11000,16 @@ def scrape_film_forum(url, ua):
                 series = [a.get_text(" ", strip=True) for a in p.find_all("a", href=re.compile(r"/series/"))]
                 times = [s.get_text(" ", strip=True) for s in p.find_all("span")]
                 clocks = [_clock(t) for t in times]
+                kids = any(re.search(r"film forum jr", x, re.I) for x in series)
                 for i, (raw, c) in enumerate(zip(times, clocks)):
                     if not c:
                         continue
                     h, mi = c
-                    # A bare 10:00/11:00 is a morning show when later times follow it, else a late show
-                    if h in (10, 11) and not any(x for x in clocks[i + 1:]):
+                    # A bare 10:00/11:00 is a late show only as the row's last time, and never for
+                    # Film Forum Jr. (weekend-morning family films) or when every time is 10 or 11
+                    # (a matinee on two screens, "11:00 11:05")
+                    if h in (10, 11) and not kids and not any(clocks[i + 1:]) and not (
+                            i and all(x[0] in (10, 11) for x in clocks[:i] if x)):
                         h += 12
                     rows.append({
                         "title": link.get_text(" ", strip=True), "url": link["href"],
