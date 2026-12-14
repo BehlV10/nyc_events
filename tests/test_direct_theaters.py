@@ -531,6 +531,20 @@ class ElevenVenueReaders(unittest.TestCase):
             e, = scrapers.scrape_harvestworks("https://x.org/events/", None)
         self.assertEqual((e["name"], _local(e).hour, e["address"]), ("here", 18, "596 Broadway, New York, NY 10012"))
 
+    def test_bandzoogle_calendar(self):
+        a = TODAY + timedelta(days=3)
+
+        def row(name, place, day=a):
+            return (f'<tr><td><span class="date-long"><time class="from"><span class="date">{day:%A}, {_day(day)}</span> @ <span class="time">7:00PM</span></time></span></td>'
+                    f'<td class="event-name"><span class="text">{name}</span><span class="text">{place}</span></td>'
+                    f'<td class="event-location"><span class="text">{place}</span></td></tr>')
+        page = ('<div class="zoogle-feature"><table>' + row("PIGPLAY", "The Makers\u2019 Space, Brooklyn, NY") + row("Away", "The Brick, Brooklyn, NY")
+                + row("Past", "", TODAY - timedelta(days=3)) + "</table></div>")
+        with patch.object(scrapers, "fetch_soup", return_value=_soup(page)):
+            here, away = scrapers.scrape_bandzoogle_calendar("https://x.org/calendar", None, "The Makers' Space", "281 N 7th St")
+        self.assertEqual((here["name"], _local(here).date(), _local(here).hour, here["venue"], here["address"]), ("PIGPLAY", a, 19, "The Makers' Space", "281 N 7th St"))
+        self.assertEqual((away["venue"], "address" in away), ("The Brick", False))
+
 
 if __name__ == "__main__":
     unittest.main()
