@@ -261,7 +261,7 @@ function postPlace(city, args, evs) {
     // Page addresses follow venue_pages.venue_slug, except this one page named for two places.
     const slug = entry && (entry === "Prospect Heights & Prospect Park" ? "prospect-heights"
       : entry.toLowerCase().replace(/&/g, " and ").replace(/['’]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""));
-    return { hood, label: withThe(name), url: slug ? `${c.home}neighborhoods/${slug}/` : c.home };
+    return { hood, label: withThe(name), url: slug ? `${c.home}neighborhoods/${slug}/` : c.home, page: slug ? name : null };
   }
   return { hood: "", label: area ? withThe(areaLabel(AREA_ALIASES[area] && c.areas ? AREA_ALIASES[area] : area, city)) : c.place, url: c.home };
 }
@@ -298,7 +298,7 @@ function makeRedditPost(city, evs, args, from, to) {
   for (;;) {
     const keep = new Set(best.slice(0, limit));
     picks = all.filter((p) => keep.has(p));   // back in start order
-    post = redditPost({ place: place.label, from, to, picks, site: args.include_site_link === false ? null : { name: c.brand, url: place.url } });
+    post = redditPost({ place: place.label, from, to, picks, site: args.include_site_link === false ? null : { name: c.brand, url: place.url, area: place.page } });
     if (postLength(post.body) <= REDDIT_MAX_CHARS || limit <= 1) break;
     limit = Math.floor(Math.min(limit, picks.length) * 0.9);
   }

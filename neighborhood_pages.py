@@ -712,7 +712,7 @@ window.hoodReddit=function(api){
     msg.textContent=''; $('rd-copy').disabled=$('rd-copy-title').disabled=!rows.length;
     var names=api.names(), place=names.length>1?names.slice(0,-1).join(', ')+' and '+names[names.length-1]:root.getAttribute('data-place');
     var post=rows.length?redditPost({place:place,from:from.value,to:to.value,picks:collapseRepeats(rows.map(pick)),
-      site:$('rd-site').checked?{name:root.getAttribute('data-site'),url:root.getAttribute('data-url')}:null}):{title:'',body:''};
+      site:$('rd-site').checked?{name:root.getAttribute('data-site'),url:root.getAttribute('data-url'),area:root.getAttribute('data-name')}:null}):{title:'',body:''};
     title.value=post.title; body.value=post.body;
     var n=postLength(post.body), over=n>REDDIT_MAX_CHARS;
     chars.textContent=n.toLocaleString('en-US')+' of '+REDDIT_MAX_CHARS.toLocaleString('en-US')+' characters allowed in a Reddit post'+(over?'. Too long: choose fewer events.':'');
