@@ -6600,6 +6600,8 @@ def scrape_eventbrite_organizer(url, ua, max_pages=4):
             if img_url:
                 e["image"] = img_url
             _apply_sold_out(e, _eb_availability(ev))
+            if ev.get("series_id"):
+                e["_eb_series"] = str(ev["series_id"])  # see _apply_series_venues
             events.append(e)
         pag = data.get("pagination") or {}
         continuation = pag.get("continuation")
@@ -16312,6 +16314,45 @@ def _apply_moved_events(results, moved=None):
     return n
 
 
+def _apply_series_venues(results):
+    """Fix a guide that keeps a weekly Eventbrite show at its old address after it moved.
+
+    Guides link the whole series; the organizer's feed has one event per date, each with its series id. When
+    a listing links to a series the organizer has at that time but is pinned somewhere else, it takes the
+    organizer's venue, so the two merge into one card. Listings already at the same place are left alone.
+    Returns how many were fixed."""
+    def start(e):
+        try:
+            d = datetime.fromisoformat(str(e.get("date") or "").replace("Z", "+00:00"))
+        except ValueError:
+            return None
+        return d if d.tzinfo else d.replace(tzinfo=EASTERN)
+
+    official = {}
+    for r in results:
+        for e in r.get("events") or []:
+            when = start(e)
+            if e.get("_eb_series") and when and e.get("venue") and e.get("lat") is not None and e.get("lng") is not None:
+                official.setdefault(e["_eb_series"], []).append((when, e))
+    n = 0
+    for r in results if official else ():
+        for e in r.get("events") or []:
+            m = None if e.get("_eb_series") else _EB_EVENT_ID_RE.search(e.get("url") or "")
+            when = start(e) if m and m.group(1) in official else None
+            if not when or e.get("lat") is None or e.get("lng") is None:
+                continue
+            own = next((o for w, o in official[m.group(1)] if abs((w - when).total_seconds()) <= 90 * 60), None)
+            # ~400 m, as template.DISTINCT_PIN_DEG: closer pins are the same place under another name
+            if not own or max(abs(e["lat"] - own["lat"]), abs(e["lng"] - own["lng"])) <= 0.004:
+                continue
+            print(f"Venue from the organizer: {e.get('name')} in {r.get('venue')}: {e.get('venue')} -> {own['venue']}")
+            for key in ("address", "neighborhood", "borough"):  # these describe the old place
+                e.pop(key, None)
+            e.update({k: own[k] for k in ("venue", "lat", "lng", "address") if own.get(k) is not None})
+            n += 1
+    return n
+
+
 _RECURRING_EXCEPTIONS_PATH = os.path.join(
     os.path.dirname(os.path.abspath(__file__)), "recurring_exceptions.json"
 )
@@ -20980,6 +21021,7 @@ def get_all_events(force=False, soft_deadline_secs=None, failures_path=None):
     _run_pass("allevents_overlap", lambda: _report_allevents_overlap(results))
     _run_pass("far_away_events", lambda: drop_far_away_events(results))  # after the passes that fill in addresses
     _run_pass("geocodes", lambda: _apply_geocodes(results))
+    _run_pass("series_venues", lambda: _apply_series_venues(results))
     _run_pass("moved_events", lambda: _apply_moved_events(results))
     desk_hits = _run_pass("notion_overrides", lambda: notion_desk.apply_overrides(results, desk), default={}) or {}
     if desk_hits:
