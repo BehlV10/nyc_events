@@ -389,7 +389,7 @@ test("make_reddit_post: page links, the limit keeps the strongest, and nothing f
   const { env: e } = hoodEnv();
   const ph = (await callOn(e, "make_reddit_post", { neighborhood: "Prospect Heights" })).structuredContent;
   assert.equal(ph.place, "Prospect Heights");
-  assert.match(ph.markdown, /neighborhoods\/prospect-heights\/\)/);
+  assert.match(ph.markdown.split("\n")[2], /^\*See \[all Prospect Heights events\]\(\S+\/neighborhoods\/prospect-heights\/\) on NYC Fun Events/);
   const two = (await callOn(e, "make_reddit_post", { neighborhood: "Crown Heights", limit: 2 })).structuredContent;
   assert.equal(two.count, 2);
   assert.ok(two.markdown.includes("Holiday Trivia Special") && two.left_out.over_limit === 1);   // rank 90 below
@@ -429,5 +429,8 @@ test("reddit_post helpers", async () => {
   assert.deepEqual(new Set(R.rankPicks(week, 2).map((p) => p.date)), new Set(["2030-01-01", "2030-01-04"]));
   assert.ok(R.rankPicks(week, 6).every((p) => p.title !== "Weak" && p.title !== "Trivia Night"));
   assert.ok(R.redditPost({ place: "the East Village", from: "2030-01-01", to: "2030-01-01", site: { name: "Site", url: "https://s.example/" },
-    picks: [P("A", 1, { url: "https://lu.ma/abc" })] }).body.endsWith("https://luma.com/abc)**\n\n*More East Village events: [Site](https://s.example/)*\n"));
+    picks: [P("A", 1, { url: "https://lu.ma/abc" })] }).body.endsWith("https://luma.com/abc)**\n"));
+  const top = (site) => R.redditPost({ place: "the East Village", from: "2030-01-01", to: "2030-01-01", site, picks: [P("A", 1)] }).body.split("\n")[2];
+  assert.equal(top({ name: "Site", url: "https://s.example/ev/", area: "East Village" }), "*See [all East Village events](https://s.example/ev/) on Site, updated twice a day.*");
+  assert.equal(top({ name: "Site", url: "https://s.example/" }), "*More events on [Site](https://s.example/), updated twice a day.*");
 });

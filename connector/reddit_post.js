@@ -151,12 +151,18 @@ export function rankPicks(picks, most = Infinity) {
 /** Length as Reddit counts it: an emoji is one character. */
 export function postLength(body) { return Array.from(body).length; }
 
-/** { title, body } for picks already in start order. `site` ({ name, url }) adds the one line crediting the list. */
+/** { title, body } for picks already in start order. `site` ({ name, url, area }) adds one line after the intro
+ * linking to the area's own page, or to the site when it has none (no `area`). */
 export function redditPost({ place, from, to, picks, site }) {
   const a = dateParts(from), b = dateParts(to);
   const day = (p) => DAYS[p.dow] + " " + p.month + " " + p.day;
   const title = "Things to do in " + place + ": " + (from === to ? "" : day(a) + " – ") + day(b) + ", " + b.year;
   const out = ["Here's what's on in " + mdText(place) + (from === to ? " on " + LONG_DAYS[a.dow] : "") + ". Add anything I missed in the comments!"];
+  if (site) {
+    const link = (text) => "[" + mdText(text) + "](" + mdUrl(site.url) + ")";
+    out.push("", site.area ? "*See " + link("all " + site.area.replace(/^the /, "") + " events") + " on " + mdText(site.name) + ", updated twice a day.*"
+      : "*More events on " + link(site.name) + ", updated twice a day.*");
+  }
   let cur = null;
   for (const p of picks) {
     if (p.date !== cur) {
@@ -166,6 +172,5 @@ export function redditPost({ place, from, to, picks, site }) {
     }
     out.push(pickLine(p));
   }
-  if (site) out.push("", "*More " + mdText(place.replace(/^the /, "")) + " events: [" + mdText(site.name) + "](" + mdUrl(site.url) + ")*");
   return { title, body: out.join("\n") + "\n" };
 }
