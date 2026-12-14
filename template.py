@@ -1491,7 +1491,7 @@ def _normalize_title_head(title, venue=None):
     t = re.sub(r"^(?:live|traditional|weekly|annual)\s+", "", t, flags=re.I)
     t = re.sub(r"^(?:a|an)\s+", "", t, flags=re.I)
     t = re.sub(r"\bmusic\s+", "", t, flags=re.I)
-    t = re.sub(r"[^a-z0-9]+", " ", t).strip()
+    t = re.sub(r"[^a-z0-9]+", " ", _strip_accents(t)).strip()
     return t
 
 
@@ -1705,8 +1705,27 @@ def _cached_geo(e):
     return _memo(e, "_m_geo", lambda: resolve_event_geo(e))
 
 
+# A venue given only as its address: "667 Washington Ave (Brooklyn, NY)"
+_ADDRESS_VENUE_RE = re.compile(
+    r"^(\s*\d+(?:-\d+)?[a-z]?\s+)([^,(]+?)(?=\s+(?:ave(?:nue)?|st(?:reet)?|blvd|boulevard|rd|road|pl(?:ace)?|pkwy|parkway|dr(?:ive)?|ln|lane)\b)")
+
+
+def _mark_street_words(venue_low):
+    """Mark the street name of an address-only venue ("667 washington_st ave"), so the bookstore at 667
+    Washington Ave doesn't pass for the bar called Washington Commons down the street. Two addresses
+    still compare by street: one pop-up is at "124b Allen Street" and "125 Allen St"."""
+    return _ADDRESS_VENUE_RE.sub(
+        lambda m: m.group(1) + re.sub(r"\w+", lambda w: w.group(0) if w.group(0) in _VENUE_GENERIC_WORDS
+                                      else re.sub(r"s$", "", w.group(0)) + "_st", m.group(2)), venue_low)
+
+
+def _strip_accents(t):
+    """"Joé Dwèt Filé" -> "Joe Dwet File": one calendar drops an accent another keeps."""
+    return "".join(c for c in unicodedata.normalize("NFD", t) if not unicodedata.combining(c))
+
+
 def _plain_venue_words(venue):
-    return {re.sub(r"s$", "", x) for x in re.findall(r"\w+", (venue or "").lower()) if len(x) >= 2} - _VENUE_GENERIC_WORDS
+    return {re.sub(r"s$", "", x) for x in re.findall(r"\w+", _mark_street_words((venue or "").lower())) if len(x) >= 2} - _VENUE_GENERIC_WORDS
 
 
 def _venue_words(e):
@@ -2443,8 +2462,8 @@ def _merge_duplicates(events, word_freq=None):
             "flea", "market",
         }
         # len >= 2: the "s" of "Rudy's" / "Lou's" is not a shared venue word
-        w1 = {re.sub(r"s$", "", w) for w in re.findall(r"\w+", v1_low) if len(w) >= 2} - generic_vwords
-        w2 = {re.sub(r"s$", "", w) for w in re.findall(r"\w+", v2_low) if len(w) >= 2} - generic_vwords
+        w1 = {re.sub(r"s$", "", w) for w in re.findall(r"\w+", _mark_street_words(v1_low)) if len(w) >= 2} - generic_vwords
+        w2 = {re.sub(r"s$", "", w) for w in re.findall(r"\w+", _mark_street_words(v2_low)) if len(w) >= 2} - generic_vwords
         if w1 and w2 and (w1 & w2):
             return True
         if e1 and e2:
@@ -2479,7 +2498,7 @@ def _merge_duplicates(events, word_freq=None):
 
         raw_name = unescape(e.get("name") or "").strip()
         e["name"] = raw_name
-        full = re.sub(r"[^a-z0-9]+", " ", raw_name.lower()).strip()
+        full = re.sub(r"[^a-z0-9]+", " ", _strip_accents(raw_name.lower())).strip()
         venue_str = e.get("venue") or ""
         head = _cached_head(e)
         venue = venue_str.lower()
