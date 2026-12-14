@@ -3104,6 +3104,13 @@
    "name": "Brag Drunch (Phoenix Bar, Branded Saloon)",
    "category": "nightlife",
    "added": "2026-12-06"
+  },
+  {
+   "id": "68695817023",
+   "kind": "organizer",
+   "name": "Ditto Bing Productions (The Naked Comedy Show)",
+   "category": "comedy",
+   "added": "2026-12-13"
   }
  ],
  "excluded": [
