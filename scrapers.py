@@ -2204,6 +2204,89 @@ def _resolve_allevents_links(results, ua=None, page_limit=None, detail_limit=Non
     return relinked
 
 
+GUIDE_ORGANIZERS_PATH = os.path.join(CACHE_DIR, "_eventbrite_guide_events.json")
+GUIDE_LOOKUPS_PER_RUN = 60
+GUIDE_LOOKUPS_PER_VENUE = 3       # different shows looked up per venue in a source, over the file's lifetime
+GUIDE_LOOKUP_TTL = 60 * 86400     # who runs an event doesn't change; look again after this
+
+
+def _lookup_guide_organizers(results, ua=None, path=None, limit=None, details=None, tracked=None, sleep=time.sleep):
+    """Find out who runs the Eventbrite events that DoNYC, other guides and venue calendars link to, for
+    _discover_eventbrite_organizers (AllEvents listings are looked up in _resolve_allevents_links).
+
+    One request per show, soonest first, at most GUIDE_LOOKUPS_PER_VENUE shows for each venue a source lists:
+    a club with a page per night is one organizer, not sixty. Stops as soon as Eventbrite refuses.
+    Returns how many were looked up."""
+    ua, path = ua or UA_CHROME, path or GUIDE_ORGANIZERS_PATH
+    limit = GUIDE_LOOKUPS_PER_RUN if limit is None else limit
+    details = details or _eventbrite_event_details
+    if tracked is None:
+        tracked = {name for _k, _i, name, _c in _load_eventbrite_organizers()}
+    now = time.time()
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            known = {k: v for k, v in json.load(f).items() if now - v.get("ts", 0) < GUIDE_LOOKUP_TTL}
+    except (OSError, ValueError):
+        known = {}
+
+    results = list(results)  # other passes may append while this one runs
+    ours, todo = set(), []   # events an organizer feed of ours already has, by event and series id
+    today = datetime.now(EASTERN).date()
+    for r in results:
+        source = str(r.get("venue") or "")
+        for e in list(r.get("events") or []):
+            m = _EB_EVENT_ID_RE.search(e.get("url") or "")
+            if not m:
+                continue
+            if source in tracked or e.get("_eb_series"):
+                ours.update(x for x in (m.group(1), e.get("_eb_series")) if x)
+                continue
+            if source.startswith("AllEvents"):
+                continue
+            try:
+                when = datetime.fromisoformat(str(e.get("date")).replace("Z", "+00:00"))
+            except ValueError:
+                continue
+            when = when if when.tzinfo else when.replace(tzinfo=EASTERN)
+            if when.astimezone(EASTERN).date() >= today:
+                todo.append((when, m.group(1), (source, (e.get("venue") or "").lower()), _title_key(e.get("name"))))
+    todo.sort()
+
+    shows = {}  # (source, venue) -> titles looked up, now or in an earlier run
+    for _when, event_id, place, title in todo:
+        if event_id in known:
+            shows.setdefault(place, set()).add(title)
+    fetched = 0
+    for _when, event_id, place, title in todo:
+        done = shows.setdefault(place, set())
+        if event_id in ours or event_id in known or title in done or len(done) >= GUIDE_LOOKUPS_PER_VENUE:
+            continue
+        if fetched >= limit or _past_run_deadline():
+            break
+        if fetched:
+            sleep(EVENTBRITE_API_GAP)
+        fetched += 1
+        try:
+            info = details(event_id, ua)
+        except SiteRefused:
+            break
+        except requests.HTTPError as exc:
+            if exc.response is not None and exc.response.status_code in (403, 405, 429):
+                break
+            continue
+        except Exception:
+            continue
+        known[event_id] = {"organizer_id": info.get("organizer_id"), "organizer_name": info.get("organizer_name"), "ts": now}
+        done.add(title)
+    try:
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(known, f)
+    except OSError:
+        pass
+    print(f"Eventbrite events linked by guides and venues: {fetched} looked up, {len(known)} organizers on file")
+    return fetched
+
+
 DISCOVERED_ORGANIZERS_PATH = os.path.join(CACHE_DIR, "_eventbrite_discovered_organizers.json")
 DISCOVER_NEW_PER_RUN = 25
 DISCOVER_MAX_TRACKED = 400
@@ -2211,8 +2294,8 @@ DISCOVER_REJECT_TTL = 30 * 86400
 
 
 def _discover_eventbrite_organizers(results, details_path=None, path=None, scrape=None, max_new=None, max_total=None,
-                                    tracked=None, sleep=time.sleep):
-    """Follow the organizers behind Eventbrite events we saw through other sources (AllEvents): once an
+                                    tracked=None, sleep=time.sleep, guide_path=None):
+    """Follow the organizers behind Eventbrite events we saw through other sources (AllEvents, guides): once an
     organizer has 2+ upcoming NYC events it is read directly from then on, in this and later runs
     (the file lives in the cached venue folder), without anyone editing eventbrite_organizers.json.
     `scrape(v)` runs one source (default _scrape_one) and returns its result dict; results gain one
@@ -2231,7 +2314,9 @@ def _discover_eventbrite_organizers(results, details_path=None, path=None, scrap
         except (OSError, ValueError):
             return {}
 
-    eb, found = _load(details_path), _load(path)
+    # Tests pass their own details_path; only the real run reads the real guide file.
+    guide_path = guide_path or (GUIDE_ORGANIZERS_PATH if details_path == EVENTBRITE_EVENTS_PATH else None)
+    eb, found = {**(_load(guide_path) if guide_path else {}), **_load(details_path)}, _load(path)
     if tracked is None:
         # Listed, excluded, or awaiting review in eventbrite_organizers.json: never auto-followed.
         tracked = {oid for _k, oid, _n, _c in _load_eventbrite_organizers()}
@@ -20994,6 +21079,8 @@ def get_all_events(force=False, soft_deadline_secs=None, failures_path=None):
         t0 = time.monotonic()
         _run_pass("allevents_links", lambda: _resolve_allevents_links(results))
         _run_pass("eventbrite_discovery", lambda: _discover_eventbrite_organizers(discovered_snapshot))
+        # Last, for the next run's discovery: a refusal here can't cost us the organizers we already follow.
+        _run_pass("guide_organizers", lambda: _lookup_guide_organizers(results))
         print(f"Track allevents (+ EB discovery) finished in {time.monotonic() - t0:.1f}s")
 
     # Past the soft deadline each pass stops starting fetches and applies what it has (cached answers

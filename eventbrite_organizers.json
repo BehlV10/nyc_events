@@ -3118,6 +3118,118 @@
    "name": "Supreme Robot Pictures",
    "category": "comedy",
    "added": "2026-12-14"
+  },
+  {
+   "id": "33656017441",
+   "kind": "organizer",
+   "name": "Comedy Therapy",
+   "category": "comedy",
+   "added": "2026-12-14"
+  },
+  {
+   "id": "83117084163",
+   "kind": "organizer",
+   "name": "Adam Malev (Malev & Friends)",
+   "category": "comedy",
+   "added": "2026-12-14"
+  },
+  {
+   "id": "17589092775",
+   "kind": "organizer",
+   "name": "Hunters Point Parks Conservancy",
+   "category": "outdoors",
+   "added": "2026-12-14"
+  },
+  {
+   "id": "33718421231",
+   "kind": "organizer",
+   "name": "Summer on the Hudson",
+   "category": "outdoors",
+   "added": "2026-12-14"
+  },
+  {
+   "id": "121378134758",
+   "kind": "organizer",
+   "name": "PhDs & Pints",
+   "category": "community",
+   "added": "2026-12-14"
+  },
+  {
+   "id": "122064051801",
+   "kind": "organizer",
+   "name": "Uptown Voices NYC",
+   "category": "community",
+   "added": "2026-12-14"
+  },
+  {
+   "id": "17229742811",
+   "kind": "organizer",
+   "name": "The Bronx is Reading",
+   "category": "books",
+   "added": "2026-12-14"
+  },
+  {
+   "id": "58428888103",
+   "kind": "organizer",
+   "name": "poetry me, please",
+   "category": "books",
+   "added": "2026-12-14"
+  },
+  {
+   "id": "35764198123",
+   "kind": "organizer",
+   "name": "Queens Tech Night",
+   "category": "tech",
+   "added": "2026-12-14"
+  },
+  {
+   "id": "2622223972",
+   "kind": "organizer",
+   "name": "NYJavaSIG",
+   "category": "tech",
+   "added": "2026-12-14"
+  },
+  {
+   "id": "29251085257",
+   "kind": "organizer",
+   "name": "Yarn/Wire",
+   "category": "music",
+   "added": "2026-12-14"
+  },
+  {
+   "id": "66040982363",
+   "kind": "organizer",
+   "name": "The FLAG Art Foundation",
+   "category": "art",
+   "added": "2026-12-14"
+  },
+  {
+   "id": "12880955912",
+   "kind": "organizer",
+   "name": "Art Barrio",
+   "category": "art",
+   "added": "2026-12-14"
+  },
+  {
+   "id": "75710599163",
+   "kind": "organizer",
+   "name": "Queer Partner Dance",
+   "category": "dance",
+   "added": "2026-12-14"
+  },
+  {
+   "id": "13912539803",
+   "kind": "organizer",
+   "name": "Salsa In Queens",
+   "category": "dance",
+   "added": "2026-12-14"
+  },
+  {
+   "id": "17587889410",
+   "kind": "organizer",
+   "name": "NYC Dope! Dance Party",
+   "category": "party",
+   "added": "2026-12-14"
   }
  ],
  "excluded": [
@@ -3470,7 +3582,42 @@
    "kind": "organizer",
    "name": "LoveMaze Relationship Science Lab",
    "reason": "favr.town dating-app lead-gen spam (member-exclusive app funnel, not public events)"
+  },
+  {
+   "id": "27843792687",
+   "kind": "organizer",
+   "name": "RR Comedy",
+   "reason": "one \"Free Comedy Club Tix\" promotion posted 43 times, no show or lineup named (Dec 2026)"
+  },
+  {
+   "id": "121684237583",
+   "kind": "organizer",
+   "name": "THE HONEYKOMB",
+   "reason": "content-creator streaming nights and football on TV, repeated weekly (Dec 2026)"
+  },
+  {
+   "id": "121942478705",
+   "kind": "organizer",
+   "name": "Almine Rech",
+   "reason": "one gallery show posted as 50 daily visiting slots (Dec 2026)"
+  },
+  {
+   "id": "18358486090",
+   "kind": "organizer",
+   "name": "Lower Deck Productions",
+   "reason": "reposts Comic Strip Live shows, the same night twice (\"CYBER MONDAY BOGO SALE: ...\") (Dec 2026)"
   }
  ],
- "pending": []
+ "pending": [
+  {
+   "id": "80234113653",
+   "kind": "organizer",
+   "name": "'the feels'",
+   "category": "community",
+   "added": "2026-12-14",
+   "reasons": [
+    "$45-$120 dating workshops and talks; some get filed under comedy"
+   ]
+  }
+ ]
 }
