@@ -199,7 +199,7 @@ OUTSIDE_AREAS = {
         "connecticut", ", ct", " ct ", " ct,", "stamford", "greenwich, ct", "greenwich ct",
         "norwalk", "new haven", "bridgeport", "darien", "westport", "klein memorial",
     ),
-    "westchester_hv": (
+    "westchester_hv": ("pelham public library", "pelham, ny", 
         "new rochelle", "white plains", "yonkers", "port chester", "tarrytown", "nyack",
         "scarsdale", "mount vernon, ny", "mount vernon ny", "peekskill", "ossining", "mamaroneck", "rye, ny", "rye ny",
         "bethel woods", "hudson valley", "woodbury", "poughkeepsie", "beacon, ny", "sleepy hollow",
