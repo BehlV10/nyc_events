@@ -509,6 +509,15 @@ COMEDY_VENUES = {
     "caveat", "flop house comedy", "brooklyn comedy collective", "tiny cupboard"
 }
 
+# Comedy clubs with a game bar, readings and film nights too: there the title decides the category.
+COMEDY_AND_MORE_VENUES = ("tiny cupboard",)
+_GAME_BAR_TITLES = (
+    ("books", re.compile(r"(?i)\b(?:book club|writing hour)\b")),
+    ("art", re.compile(r"(?i)\b(?:crafts?|paint|sculpt|clay)\b")),
+    ("music", re.compile(r"(?i)\bkaraoke\b")),
+    ("community", re.compile(r"(?i)\b(?:singles|mixer)\b")),
+)
+
 CINEMA_VENUES = (
     "film society of lincoln center", "film at lincoln center", "walter reade theater",
     "film forum", "ifc center", "metrograph", "nitehawk cinema", "alamo drafthouse",
@@ -847,7 +856,14 @@ def guess_category(text, default="community", venue=None, source_url=None):
     if venue:
         v_low = venue.lower()
         if any(cv in v_low for cv in COMEDY_VENUES):
-            return "comedy"
+            if not any(cv in v_low for cv in COMEDY_AND_MORE_VENUES):
+                return "comedy"
+            # Its poetry open mic, chess club and movie night are not comedy shows
+            for cat, pattern in _GAME_BAR_TITLES:
+                if pattern.search(text or ""):
+                    return cat
+            by_title = guess_category(text, default, source_url=source_url)
+            return default if by_title == "community" else by_title
         if any(fv in v_low for fv in CINEMA_VENUES) and "house of wax" not in v_low:
             return "film"
         if any(bt in v_low for bt in BROADWAY_THEATRES) and not any(k in v_low for k in ["comedy", "film", "cinema"]):
@@ -4089,6 +4105,23 @@ def scrape_tiny_cupboard(url, ua):
     except Exception:
         pass
     return events
+
+
+def scrape_tiny_cupboard_games(url, ua):
+    """The Tiny Cupboard's game bar, backyard and meetups: poetry open mic, chess, Catan, D&D, karaoke,
+    craft nights. See tiny_cupboard.py."""
+    import tiny_cupboard
+
+    def get(u):
+        resp = _SESSION.get(u, headers={"User-Agent": ua or UA_CHROME}, timeout=30)
+        resp.raise_for_status()
+        resp.encoding = "utf-8"  # the bundle is served without a charset
+        return resp.text
+
+    today, exceptions = datetime.now(EASTERN).date(), _load_recurring_exceptions()
+    days = [today + timedelta(days=n) for n in range(HORIZON_DAYS + 1)]
+    return _dedupe_future(tiny_cupboard.fetch(
+        get, days, lambda d, name: _is_recurring_cancelled(d, tiny_cupboard.VENUE, name, exceptions=exceptions)))
 
 
 def scrape_seatgeek_nyc(_url, _ua):
@@ -18704,6 +18737,7 @@ _ALL_VENUES = [
     {"name": "Q.E.D. Astoria (Comedy & Arts)", "url": "https://qedastoria.com/apps/events/calendar", "ua": UA_CHROME, "scraper": scrape_qed_astoria, "default_category": "comedy"},
     {"name": "New York Comedy Club", "url": "https://www.eventbrite.com/d/ny--new-york/new-york-comedy-club/", "ua": UA_CHROME, "scraper": scrape_eventbrite_jsonld, "default_category": "comedy"},
     {"name": "The Tiny Cupboard (Bushwick Rooftop Comedy)", "url": "https://www.thetinycupboard.com/calendar", "ua": UA_CHROME, "scraper": scrape_tiny_cupboard, "default_category": "comedy"},
+    {"name": "The Tiny Cupboard Game Bar & Meetups", "url": "https://tinycupboardgames.com/meetups-groups", "ua": UA_CHROME, "scraper": scrape_tiny_cupboard_games, "default_category": "gaming"},
 
     # Free Events Aggregators & Citywide Parks
     {"name": "NYC Parks Free Public Events", "url": "https://www.nycgovparks.org/xml/events_300_rss.xml", "ua": UA_CHROME, "scraper": scrape_nyc_parks, "default_category": "outdoors"},
