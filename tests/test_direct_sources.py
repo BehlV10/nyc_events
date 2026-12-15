@@ -87,7 +87,7 @@ class SquarespaceCalendars(unittest.TestCase):
         import inspect
         for v in scrapers.DIRECT_CALENDARS:
             params = inspect.signature(v["scraper"]).parameters
-            self.assertTrue(set(v["kwargs"]) <= set(params), v["name"])
+            self.assertTrue(set(v.get("kwargs") or {}) <= set(params), v["name"])
 
 
 class RetiredDonycFeeds(unittest.TestCase):
