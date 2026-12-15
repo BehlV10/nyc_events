@@ -33,14 +33,6 @@
    "url": "https://www.todaytix.com/nyc/shows/105-aladdin-on-broadway"
   },
   {
-   "name": "Blue Man Group “A New Holiday Surprise”",
-   "venue": "Lunt-Fontanne Theatre",
-   "price": 62,
-   "lottery": null,
-   "category": "Plays",
-   "url": "https://www.todaytix.com/nyc/shows/48213-blue-man-group-a-new-holiday-surprise"
-  },
-  {
    "name": "Buena Vista Social Club",
    "venue": "Gerald Schoenfeld Theatre ",
    "price": 62,
@@ -55,6 +47,14 @@
    "lottery": null,
    "category": "Musicals",
    "url": "https://www.todaytix.com/nyc/shows/22-chicago"
+  },
+  {
+   "name": "Damn Yankees",
+   "venue": "Marquis Theatre",
+   "price": 82,
+   "lottery": null,
+   "category": "Musicals",
+   "url": "https://www.todaytix.com/nyc/shows/48253-damn-yankees"
   },
   {
    "name": "Dirty Dancing",
@@ -113,14 +113,6 @@
    "url": "https://www.todaytix.com/nyc/shows/13709-harry-potter-and-the-cursed-child-on-broadway"
   },
   {
-   "name": "Heated Rivalry: The Unauthorized Musical Parody",
-   "venue": "The Club",
-   "price": 87,
-   "lottery": null,
-   "category": "Musicals",
-   "url": "https://www.todaytix.com/nyc/shows/46638-heated-rivalry-the-unauthorized-musical-parody"
-  },
-  {
    "name": "Here There Are Blueberries",
    "venue": "Barrymore Theatre",
    "price": 53,
@@ -139,7 +131,7 @@
   {
    "name": "It’s A Wonderful Life: A Live Radio Play",
    "venue": "Broadhurst Theatre",
-   "price": 62,
+   "price": 73,
    "lottery": null,
    "category": "Plays",
    "url": "https://www.todaytix.com/nyc/shows/48284-its-a-wonderful-life-the-live-radio-play"
@@ -147,10 +139,18 @@
   {
    "name": "Just in Time",
    "venue": "Circle In The Square Theater",
-   "price": 67,
+   "price": 77,
    "lottery": null,
    "category": "Musicals",
    "url": "https://www.todaytix.com/nyc/shows/42905-just-in-time-on-broadway"
+  },
+  {
+   "name": "Little Shop of Horrors",
+   "venue": "Westside Theatre",
+   "price": 55,
+   "lottery": null,
+   "category": "Musicals",
+   "url": "https://www.todaytix.com/nyc/shows/24608-little-shop-of-horrors"
   },
   {
    "name": "Maybe Happy Ending",
@@ -159,14 +159,6 @@
    "lottery": null,
    "category": "Musicals",
    "url": "https://www.todaytix.com/nyc/shows/41018-maybe-happy-ending-on-broadway"
-  },
-  {
-   "name": "Midnight",
-   "venue": "Daryl Roth Theatre",
-   "price": 75,
-   "lottery": null,
-   "category": "Musicals",
-   "url": "https://www.todaytix.com/nyc/shows/47251-midnight"
   },
   {
    "name": "MJ The Musical",
@@ -179,7 +171,7 @@
   {
    "name": "Much Ado About Nothing",
    "venue": "Winter Garden Theatre",
-   "price": 81,
+   "price": 85,
    "lottery": null,
    "category": "Plays",
    "url": "https://www.todaytix.com/nyc/shows/46347-much-ado-about-nothing-on-broadway"
@@ -211,7 +203,7 @@
   {
    "name": "Paranormal Activity ",
    "venue": "August Wilson Theatre",
-   "price": 59,
+   "price": 57,
    "lottery": null,
    "category": "Plays",
    "url": "https://www.todaytix.com/nyc/shows/46971-paranormal-activity"
@@ -243,7 +235,7 @@
   {
    "name": "Spring Awakening",
    "venue": "Studio Seaview",
-   "price": 139,
+   "price": 84,
    "lottery": 40,
    "category": "Musicals",
    "url": "https://www.todaytix.com/nyc/shows/14428-spring-awakening"
@@ -313,17 +305,25 @@
    "url": "https://www.todaytix.com/nyc/shows/34093-the-outsiders"
   },
   {
+   "name": "The Play That Goes Wrong",
+   "venue": "New World Stages",
+   "price": 86,
+   "lottery": null,
+   "category": "Plays",
+   "url": "https://www.todaytix.com/nyc/shows/14790-the-play-that-goes-wrong"
+  },
+  {
    "name": "The Rocky Horror Show",
    "venue": "Studio 54",
    "price": 66,
-   "lottery": null,
+   "lottery": 30,
    "category": "Musicals",
    "url": "https://www.todaytix.com/nyc/shows/43905-the-rocky-horror-show-on-broadway"
   },
   {
    "name": "Wanted",
    "venue": "James Earl Jones Theatre",
-   "price": 63,
+   "price": 53,
    "lottery": null,
    "category": "Musicals",
    "url": "https://www.todaytix.com/nyc/shows/44366-wanted"
@@ -337,9 +337,9 @@
    "url": "https://www.todaytix.com/nyc/shows/1-wicked"
   }
  ],
- "fetched_at": "2026-12-13T19:36:05+00:00",
+ "fetched_at": "2026-12-15T07:22:11+00:00",
  "broadway": {
-  "week_of": "2026-12-07",
+  "week_of": "2026-12-14",
   "shows": [
    {
     "title": "& Juliet",
@@ -647,12 +647,24 @@
     "note": "",
     "week": [
      [],
-     [],
-     [],
-     [],
-     [],
-     [],
-     []
+     [
+      "19:00"
+     ],
+     [
+      "19:00"
+     ],
+     [
+      "19:00"
+     ],
+     [
+      "20:00"
+     ],
+     [
+      "20:00"
+     ],
+     [
+      "14:00"
+     ]
     ],
     "rush": [
      {
@@ -1000,6 +1012,13 @@
     "rush": [
      {
       "price": "$49",
+      "type": "digital",
+      "fee": "",
+      "note": "",
+      "link": "https://my.socialtoaster.com/st/rush_select/?key=BROADWAY&source=iframe"
+     },
+     {
+      "price": "$49",
       "type": "in-person",
       "fee": "",
       "note": "",
@@ -1115,7 +1134,15 @@
      }
     ],
     "sro": [],
-    "special": []
+    "special": [
+     {
+      "price": "Free",
+      "type": "Educator",
+      "fee": "",
+      "note": "",
+      "link": "https://galileomusical.com/Education/#:~:text=TICKETS%20FOR%20EDUCATORS"
+     }
+    ]
    },
    {
     "title": "Gloria",
@@ -1171,7 +1198,8 @@
       "19:00"
      ],
      [
-      "19:00"
+      "14:00",
+      "19:30"
      ],
      [
       "19:00"
@@ -1184,8 +1212,7 @@
       "19:30"
      ],
      [
-      "14:00",
-      "19:30"
+      "15:00"
      ]
     ],
     "rush": [],
@@ -1224,7 +1251,6 @@
       "19:00"
      ],
      [
-      "13:00",
       "19:00"
      ],
      [
@@ -1238,7 +1264,8 @@
       "19:00"
      ],
      [
-      "13:00"
+      "13:00",
+      "19:00"
      ]
     ],
     "rush": [],
@@ -1272,10 +1299,10 @@
     "end": null,
     "note": "",
     "week": [
-     [],
      [
       "19:00"
      ],
+     [],
      [
       "19:00"
      ],
@@ -1380,13 +1407,13 @@
     "week": [
      [],
      [
-      "18:00"
-     ],
-     [
       "19:00"
      ],
      [
       "13:00",
+      "19:00"
+     ],
+     [
       "19:00"
      ],
      [
@@ -1495,7 +1522,7 @@
     "level": "broadway",
     "start": "2025-03-31",
     "open": "2025-04-26",
-    "end": null,
+    "end": "2027-01-10",
     "note": "",
     "week": [
      [],
@@ -1796,7 +1823,7 @@
     "week": [
      [],
      [
-      "19:00"
+      "20:00"
      ],
      [
       "14:00",
@@ -1813,7 +1840,8 @@
       "20:00"
      ],
      [
-      "14:00"
+      "13:00",
+      "19:00"
      ]
     ],
     "rush": [],
@@ -1871,7 +1899,8 @@
       "19:30"
      ],
      [
-      "15:00"
+      "15:00",
+      "19:30"
      ]
     ],
     "rush": [
@@ -2755,7 +2784,8 @@
       "19:00"
      ],
      [
-      "19:00"
+      "14:00",
+      "19:30"
      ],
      [
       "19:00"
@@ -2768,8 +2798,7 @@
       "19:30"
      ],
      [
-      "14:00",
-      "19:30"
+      "15:00"
      ]
     ],
     "rush": [
@@ -3171,11 +3200,10 @@
       "19:00"
      ],
      [
+      "14:00",
       "19:00"
      ],
-     [
-      "19:00"
-     ],
+     [],
      [
       "19:00"
      ],
