@@ -22,12 +22,14 @@ the next upcoming Mon–Thu or Fri–Sun.
 
 ## 1. Build the email
 
-`events.json` isn't in git and the local copy is often days old, so build from the copy the live site
-publishes (the scraper updates it several times a day). From the repo root:
+`events.json` isn't in git and the site no longer publishes it, so build from the newest copy: the one the
+daily run on this Mac writes (`~/sites-ops/nyc_events/events.json`) or the `data` branch (GitHub Actions),
+whichever was generated later. From the repo root:
 
 ```bash
 mkdir -p reddit
-curl -sf https://nycfunevents.com/events.json -o reddit/events.json
+git fetch -q origin data && git show origin/data:events.json > reddit/events.data.json
+python3 -c "import json,shutil,sys; a,b=sys.argv[1:]; g=lambda p: json.load(open(p)).get('generated_at',''); shutil.copy(max((a,b),key=g),'reddit/events.json'); print('using',max((a,b),key=g))" ~/sites-ops/nyc_events/events.json reddit/events.data.json
 python3 scripts/generate_reddit_roundup.py --events reddit/events.json --weekday --out reddit/weekday-roundup-$(date +%F).md  # weekday
 python3 scripts/generate_reddit_roundup.py --events reddit/events.json --out reddit/weekend-roundup-$(date +%F).md            # weekend
 ```

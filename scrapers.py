@@ -5291,6 +5291,93 @@ def scrape_bluenote(url, ua, venue=None, address=None):
     return events
 
 
+def parse_sony_hall(html_text, now=None):
+    """One page of Sony Hall's show list (the Blue Note group's WordPress theme). Each li.show-group
+    holds a title, a <time datetime>, 'DOORS 6:00pm | SHOW 8:00pm' and a Ticketmaster link. A show the
+    hall called off keeps its card with 'This Event Has Been Canceled' above the title: those come
+    back as _cancelled notes so the build drops ticket-seller copies of it."""
+    now = now or datetime.now(timezone.utc)
+    soup = BeautifulSoup(html_text or "", "html.parser")
+    events = []
+    for sg in soup.select("li.show-group"):
+        h2 = sg.find("h2")
+        t_tag = sg.find("time", attrs={"datetime": True})
+        if not h2 or not t_tag:
+            continue
+        title = " ".join(h2.get_text(" ", strip=True).split())
+        prefix = sg.select_one(".prefix-text")
+        cancelled = bool(prefix and re.search(r"cancel+ed|postponed", prefix.get_text(" ", strip=True), re.I))
+        tod = sg.select_one(".tod")
+        m_tm = re.search(r"show\s*(\d{1,2})(?::(\d{2}))?\s*(am|pm)", tod.get_text(" ", strip=True) if tod else "", re.I)
+        try:
+            d = datetime.strptime(t_tag["datetime"][:10], "%Y-%m-%d").date()
+        except ValueError:
+            continue
+        if m_tm:
+            hr = int(m_tm.group(1)) % 12 + (12 if m_tm.group(3).lower() == "pm" else 0)
+            local = datetime(d.year, d.month, d.day, hr, int(m_tm.group(2) or 0), tzinfo=EASTERN)
+        else:
+            local = datetime(d.year, d.month, d.day, 20, 0, tzinfo=EASTERN)
+        # An 11 PM show is still on until it starts; skip only shows already begun.
+        if local.astimezone(timezone.utc) < now:
+            continue
+        buy = sg.select_one(".ticket-link a[href]")
+        info = h2.find("a", href=True)
+        page = urljoin("https://sonyhall.com/", info["href"]) if info else "https://sonyhall.com/shows/"
+        entry = {
+            "name": title[:120],
+            "date": local.astimezone(timezone.utc).isoformat(),
+            "url": page,
+            "venue": "Sony Hall",
+            "address": "235 W 46th St, New York, NY 10036",
+            "price": None,
+            "category": "music",
+        }
+        if buy and "ticketmaster.com" in buy["href"]:
+            entry["ticket_url"] = buy["href"]
+        if cancelled:
+            entry["_cancelled"] = True
+        elif not m_tm:
+            entry["time_unknown"] = True
+        events.append(entry)
+    return events
+
+
+def scrape_sony_hall(url, ua, max_pages=12):
+    """Sony Hall (Times Square): the first 10 shows come with the page, the rest 10 at a time from the
+    theme's admin-ajax 'p13_shows_ajax' call, until it answers 'all done'."""
+    events = []
+    try:
+        resp = _SESSION.get(url, headers={"User-Agent": ua}, timeout=15)
+        resp.raise_for_status()
+        events.extend(parse_sony_hall(resp.text))
+        m_month = re.search(r"id='current-month' value='([^']*)'", resp.text)
+        month = m_month.group(1) if m_month else ""
+        for page in range(1, max_pages):
+            r = _SESSION.post("https://sonyhall.com/wp-admin/admin-ajax.php", headers={"User-Agent": ua}, timeout=15, data={
+                "action": "p13_shows_ajax", "ppp": 10, "offset": page * 10,
+                "venues": '[{"venue":"Sony Hall","ticket_brand_param":"sonyhall"}]',
+                "buyTix": "get tickets", "filters[type]": "regular", "currentMonth": month})
+            if r.status_code != 200 or not r.text.strip() or r.text.strip() == "all done":
+                break
+            got = parse_sony_hall(r.text)
+            m_month = re.findall(r"class='group-month'[^>]*value='([^']*)'", r.text)
+            month = m_month[-1] if m_month else month
+            if not got and "show-group" not in r.text:
+                break
+            events.extend(got)
+            time.sleep(0.5)
+    except Exception:
+        pass
+    seen, out = set(), []
+    for e in events:
+        k = (e["name"].lower(), e["date"])
+        if k not in seen:
+            seen.add(k)
+            out.append(e)
+    return out
+
+
 def scrape_brooklyn_bowl(url, ua, venue=None, address=None):
     """Brooklyn Bowl — direct calendar with official Ticketmaster ticket links."""
     u = url or "https://brooklyn.brooklynbowl.com/shows/all"
@@ -7066,77 +7153,58 @@ def scrape_nyc_trivia_list(_url, ua, weeks=3):
     return events
 
 
-def scrape_nyc_trivia_league(_url, ua):
-    """NYC Trivia League — 70+ neighborhood pubs & breweries across 5 boroughs."""
+_NTL_SLOT_RE = re.compile(
+    r"(?P<monthly>monthly\s+)?(?P<kind>mixtape\s+bingo|trivia|bingo)\s+"
+    r"(?P<day>mon|tues|wednes|thurs|fri|satur|sun)days?,?\s*(?P<h>\d{1,2})(?::(?P<m>\d{2}))?\s*(?P<ap>am|pm)",
+    re.I,
+)
+_NTL_DAYS = {"mon": 0, "tues": 1, "wednes": 2, "thurs": 3, "fri": 4, "satur": 5, "sun": 6}
+
+
+def parse_nyc_trivia_league_slots(tagline):
+    """'Trivia Tuesdays, 7pm + Mixtape Bingo Wednesdays, 7:30pm + ...' -> [(kind, weekday, hour, minute)].
+    A bar can host both games on different nights. 'Monthly' nights are left out: the listing
+    doesn't say which week."""
+    slots = []
+    for m in _NTL_SLOT_RE.finditer(tagline or ""):
+        if m.group("monthly"):
+            continue
+        hour = int(m.group("h")) % 12 + (12 if m.group("ap").lower() == "pm" else 0)
+        kind = "bingo" if "bingo" in m.group("kind").lower() else "trivia"
+        slot = (kind, _NTL_DAYS[m.group("day").lower()], hour, int(m.group("m") or 0))
+        if slot not in slots:
+            slots.append(slot)
+    return slots
+
+
+def parse_nyc_trivia_league(html_text, today=None, weeks=2):
+    """Cards from the league's listings HTML. Each card carries an inline SVG with its own
+    <?xml?> and <!DOCTYPE> header, which throws html.parser off, so SVGs are cut first."""
+    html_text = re.sub(r"<\?xml[^>]*\?>|<!DOCTYPE[^>]*>|<svg\b.*?</svg>", "", html_text or "", flags=re.S | re.I)
+    soup = BeautifulSoup(html_text, "html.parser")
+    today = today or datetime.now(EASTERN).date()
+    rec_exc = _load_recurring_exceptions()
     events = []
-    try:
-        resp = _SESSION.post(
-            "https://nyctrivialeague.com/jm-ajax/get_listings/",
-            data={"per_page": 100, "page": 1},
-            headers={"User-Agent": ua},
-            timeout=12,
-        )
-        resp.raise_for_status()
-        soup = BeautifulSoup(resp.json().get("html", ""), "html.parser")
-        today = datetime.now(EASTERN).date()
-        weeks = 2
-        for a in soup.select("article"):
-            title_el = a.select_one(".card__title")
-            tagline_el = a.select_one(".card__tagline")
-            link_el = a.select_one("a[href]")
-            if not title_el or not tagline_el:
-                continue
-            bar_name = title_el.get_text(strip=True)
-            tagline = tagline_el.get_text(strip=True)
-            event_url = link_el.get("href") if link_el else "https://nyctrivialeague.com/"
-            m_day = re.search(r"\b(mondays?|tuesdays?|wednesdays?|thursdays?|fridays?|saturdays?|sundays?)\b", tagline, re.IGNORECASE)
-            m_time = re.search(r"(\d{1,2})(?::(\d{2}))?\s*(am|pm)", tagline, re.IGNORECASE)
-            if not m_day:
-                continue
-            weekday = _WEEKDAYS.get(m_day.group(1).lower())
-            if weekday is None:
-                continue
-            hour = 19
-            minute = 0
-            if m_time:
-                hour = int(m_time.group(1))
-                minute = int(m_time.group(2) or 0)
-                ampm = m_time.group(3).lower()
-                if ampm == "pm" and hour != 12:
-                    hour += 12
-                elif ampm == "am" and hour == 12:
-                    hour = 0
-            ahead = (weekday - today.weekday()) % 7
-            first_day = today + timedelta(days=ahead)
-            data_cat = (a.get("data-categories") or "").lower()
-            lat_str = a.get("data-latitude")
-            lng_str = a.get("data-longitude")
-            borough_name = None
-            if "brooklyn" in data_cat:
-                borough_name = "Brooklyn"
-            elif "queens" in data_cat:
-                borough_name = "Queens"
-            elif "manhattan" in data_cat:
-                borough_name = "Manhattan"
-            elif "bronx" in data_cat:
-                borough_name = "The Bronx"
-            elif "staten" in data_cat:
-                borough_name = "Staten Island"
-
-            venue_display = f"{bar_name} ({borough_name})" if borough_name else bar_name
-            lat_val = None
-            lng_val = None
-            if lat_str and lng_str:
-                try:
-                    lat_val = float(lat_str)
-                    lng_val = float(lng_str)
-                except Exception:
-                    pass
-
-            is_bingo = "bingo" in tagline.lower()
-            title_prefix = "Mixtape Bingo" if is_bingo else "NYC Trivia Night"
-            full_title = f"{title_prefix} @ {bar_name}"
-            rec_exc = _load_recurring_exceptions()
+    for a in soup.select("article"):
+        title_el = a.select_one(".card__title")
+        tagline_el = a.select_one(".card__tagline")
+        if not title_el or not tagline_el:
+            continue
+        bar_name = title_el.get_text(strip=True)
+        link_el = a.select_one("a[href]")
+        event_url = link_el.get("href") if link_el else "https://nyctrivialeague.com/"
+        data_cat = (a.get("data-categories") or "").lower()
+        borough_name = next((name for key, name in (("brooklyn", "Brooklyn"), ("queens", "Queens"),
+                             ("manhattan", "Manhattan"), ("bronx", "The Bronx"), ("staten", "Staten Island"))
+                             if key in data_cat), None)
+        venue_display = f"{bar_name} ({borough_name})" if borough_name else bar_name
+        try:
+            lat_val, lng_val = float(a.get("data-latitude")), float(a.get("data-longitude"))
+        except (TypeError, ValueError):
+            lat_val = lng_val = None
+        for kind, weekday, hour, minute in parse_nyc_trivia_league_slots(tagline_el.get_text(" ", strip=True)):
+            full_title = f"{'Mixtape Bingo' if kind == 'bingo' else 'NYC Trivia Night'} @ {bar_name}"
+            first_day = today + timedelta(days=(weekday - today.weekday()) % 7)
             for w in range(weeks):
                 d = first_day + timedelta(weeks=w)
                 if _is_recurring_cancelled(d, venue_display, full_title, exceptions=rec_exc):
@@ -7152,8 +7220,188 @@ def scrape_nyc_trivia_league(_url, ua):
                     "price": "Free / No Cover",
                     "category": "gaming",
                 })
+    return events
+
+
+def parse_pioneer_works(next_data, now=None):
+    """Programs from pioneerworks.org/programs' __NEXT_DATA__ (Sanity documents with a calendar
+    block, so start times are exact). A cancelled program stays listed with '[Cancelled]' in its
+    title: it comes back as a _cancelled marker so the build drops copies from other sources.
+    A short run (startDate..endDate, 'March 10 & 11') becomes one listing per night."""
+    now = now or datetime.now(timezone.utc)
+    events = []
+    for doc in ((next_data.get("props") or {}).get("pageProps") or {}).get("data") or []:
+        cal = doc.get("calendar") or {}
+        title = " ".join((doc.get("title") or "").split())
+        slug = (doc.get("slug") or {}).get("current")
+        if doc.get("_type") != "program" or not title or not slug or not cal.get("startDate") or doc.get("hideFromPage"):
+            continue
+        cancelled = bool(_CANCELLED_TAG_RE.search(title))
+        if cancelled:
+            title = " ".join(_CANCELLED_TAG_RE.sub(" ", title).split())
+        try:
+            first = datetime.strptime(cal["startDate"], "%Y-%m-%d").date()
+            last = datetime.strptime(cal.get("endDate") or cal["startDate"], "%Y-%m-%d").date()
+        except ValueError:
+            continue
+        m = re.match(r"^(\d{1,2}):(\d{2})$", cal.get("startTime") or "")
+        span = (last - first).days
+        nights = span + 1 if m and 0 <= span <= 3 else 1
+        for i in range(nights):
+            d = first + timedelta(days=i)
+            hour, minute = (int(m.group(1)), int(m.group(2))) if m else (23, 59) if cancelled else (12, 0)
+            dt = datetime(d.year, d.month, d.day, hour, minute, tzinfo=EASTERN)
+            if datetime(d.year, d.month, d.day, 23, 59, tzinfo=EASTERN) < now:
+                continue
+            entry = {
+                "name": title,
+                "date": dt.astimezone(timezone.utc).isoformat(),
+                "url": f"https://pioneerworks.org/programs/{slug}",
+                "venue": "Pioneer Works",
+                "address": "159 Pioneer St, Brooklyn, NY 11231",
+                "price": None,
+                "category": "art",
+            }
+            if cancelled:
+                entry["_cancelled"] = True
+            elif not m:
+                entry["time_unknown"] = True
+            events.append(entry)
+    return events
+
+
+def scrape_pioneer_works(url, ua):
+    try:
+        resp = _SESSION.get(url, headers={"User-Agent": ua}, timeout=20)
+        resp.raise_for_status()
+        m = re.search(r'<script id="__NEXT_DATA__"[^>]*>(.*?)</script>', resp.text, re.S)
+        return parse_pioneer_works(json.loads(m.group(1))) if m else []
     except Exception:
-        pass
+        return []
+
+
+_ARTWRLD_TIME_RE = re.compile(r"(\d{1,2})(?::(\d{2}))?\s*(am|pm)?\s*(?:[-–]\s*(\d{1,2})(?::(\d{2}))?\s*)?(am|pm)", re.I)
+
+
+def _artwrld_time(text):
+    """'Opens Thursday 6:00 – 8:00 PM' / '6:00pm - 8:00pm' / '—' -> (hour, minute) or None.
+    In '6:00 – 8:00 PM' the start takes the end's am/pm."""
+    m = _ARTWRLD_TIME_RE.search(text or "")
+    if not m:
+        return None
+    ap = (m.group(3) or m.group(6)).lower()
+    return int(m.group(1)) % 12 + (12 if ap == "pm" else 0), int(m.group(2) or 0)
+
+
+def parse_artwrld(html_text, pins=None, today=None, days_ahead=60):
+    """Gallery openings and receptions from artwrld.com's New York pages. Cards (this week) and table
+    rows (later) both carry class cx-item with data-date and data-type. An opening with no stated
+    reception time is the show's first day: kept, marked time_unknown. pins: slug -> (lat, lng)
+    from the page's own data."""
+    today = today or datetime.now(EASTERN).date()
+    soup = BeautifulSoup(html_text or "", "html.parser")
+    events = []
+    for it in soup.select(".cx-item[data-date]"):
+        try:
+            d = datetime.strptime(it["data-date"][:10], "%Y-%m-%d").date()
+        except ValueError:
+            continue
+        if d < today or d > today + timedelta(days=days_ahead):
+            continue
+        link = it if it.name == "a" and it.get("href") else it.select_one("a[href]")
+        href = link.get("href") if link else None
+        if it.name == "tr":
+            cols = [td.get_text(" ", strip=True) for td in it.select("td")]
+            if len(cols) < 5:
+                continue
+            title, gallery, hood, when = cols[0], cols[1], cols[2], cols[4]
+        else:
+            title_el, meta_el = it.select_one(".cx-card-title"), it.select_one(".cx-card-meta")
+            if not title_el or not meta_el:
+                continue
+            title = title_el.get_text(" ", strip=True)
+            gallery, _, hood = meta_el.get_text(" ", strip=True).partition(" · ")
+            when_el = it.select_one(".cx-card-when")
+            when = when_el.get_text(" ", strip=True) if when_el else ""
+        if not title or not gallery or not href:
+            continue
+        hm = _artwrld_time(when)
+        local = datetime(d.year, d.month, d.day, *(hm or (12, 0)), tzinfo=EASTERN)
+        kind = it.get("data-type") or "opening"
+        name = title if kind == "event" or re.search(r"\b(opening|reception)\b", title, re.I) else f"Opening: {title}"
+        entry = {
+            "name": name[:140],
+            "date": local.astimezone(timezone.utc).isoformat(),
+            "url": urljoin("https://www.artwrld.com/", href),
+            "venue": gallery,
+            "price": "Free",
+            "category": "art",
+        }
+        slug = href.rstrip("/").rsplit("/", 1)[-1]
+        if pins and slug in pins:
+            entry["lat"], entry["lng"] = pins[slug]
+        if not hm:
+            entry["time_unknown"] = True
+        events.append(entry)
+    return events
+
+
+def _artwrld_pins(html_text):
+    pins = {}
+    chunks = re.findall(r'self\.__next_f\.push\(\[1,"(.*?)"\]\)', html_text or "", flags=re.S)
+    try:
+        flight = "".join(json.loads('"' + c + '"') for c in chunks)
+    except ValueError:
+        return pins
+    for slug, lat, lng in re.findall(r'"slug":"([^"]+)","type":"(?:exhibit|event)".*?"lat":"([^"]*)","lng":"([^"]*)"', flight):
+        try:
+            pins.setdefault(slug, (float(lat), float(lng)))
+        except ValueError:
+            pass
+    return pins
+
+
+def scrape_artwrld(url, ua):
+    """Artwrld: New York gallery and museum openings, plus opening receptions from its events page.
+    An opening the events page also lists (same gallery, same day) keeps the timed reception."""
+    events = []
+    for page in ("https://www.artwrld.com/city/new-york/events", "https://www.artwrld.com/city/new-york/openings"):
+        try:
+            resp = _SESSION.get(page, headers={"User-Agent": ua}, timeout=20)
+            resp.raise_for_status()
+            events.extend(parse_artwrld(resp.text, _artwrld_pins(resp.text)))
+        except Exception:
+            continue
+    out, seen = [], set()
+    for e in sorted(events, key=lambda e: bool(e.get("time_unknown"))):
+        k = (_norm_venue_calendar_key(e["venue"]), e["date"][:10] if e.get("time_unknown") else e["date"][:10])
+        if k in seen and (e.get("time_unknown") or e["name"].startswith("Opening: ")):
+            continue
+        seen.add(k)
+        out.append(e)
+    return out
+
+
+def scrape_nyc_trivia_league(_url, ua):
+    """NYC Trivia League — 150+ neighborhood pubs & breweries across 5 boroughs: trivia and Mixtape Bingo.
+    The listings come 100 to a page."""
+    events = []
+    page, pages = 1, 1
+    while page <= min(pages, 5):
+        try:
+            resp = _SESSION.post(
+                "https://nyctrivialeague.com/jm-ajax/get_listings/",
+                data={"per_page": 100, "page": page},
+                headers={"User-Agent": ua},
+                timeout=12,
+            )
+            resp.raise_for_status()
+            data = resp.json()
+        except Exception:
+            break
+        events.extend(parse_nyc_trivia_league(data.get("html", "")))
+        pages = int(data.get("max_num_pages") or 1)
+        page += 1
     return events
 
 
@@ -18895,7 +19143,7 @@ _ALL_VENUES = [
     {"name": "Greenwich Village Comedy Club (own calendar)", "url": "https://www.greenwichvillagecomedyclub.com/", "ua": UA_CHROME, "scraper": scrape_dated_show_links, "default_category": "comedy", "kwargs": {"venue": "Greenwich Village Comedy Club", "address": "99 MacDougal St, New York, NY 10012"}},
     {"name": "Broadway Comedy Club (own calendar)", "url": "https://www.broadwaycomedyclub.com/", "ua": UA_CHROME, "scraper": scrape_dated_show_links, "default_category": "comedy", "kwargs": {"venue": "Broadway Comedy Club", "address": "318 W 53rd St, New York, NY 10019"}},
     {"name": "Brooklyn Comedy Collective (own calendar)", "url": "https://www.brooklyncc.com/show-schedule", "ua": UA_CHROME, "scraper": scrape_squarespace_calendar, "default_category": "comedy"},
-    {"name": "Pioneer Works", "url": "https://pioneerworks.org/programs", "ua": UA_CHROME, "scraper": scrape_html_cards, "default_category": "art", "kwargs": {"link_re": "^/programs/[^/]+$", "venue": "Pioneer Works", "address": "159 Pioneer St, Brooklyn, NY 11231", "note_cancelled": True}},
+    {"name": "Pioneer Works", "url": "https://pioneerworks.org/programs", "ua": UA_CHROME, "scraper": scrape_pioneer_works, "default_category": "art"},
     {"name": "Jackson Heights Insider (Queens events)", "url": "https://www.jacksonheightsinsider.com/events", "ua": UA_CHROME, "scraper": scrape_jsonld, "default_category": "community"},
     {"name": "Industry City", "url": "https://industrycity.com/events/", "ua": UA_CHROME, "scraper": scrape_jsonld, "default_category": "community", "kwargs": {"assume_local_tz": True}},
     {"name": "City Parks Foundation (SummerStage, Marionettes, Playgrounds)", "url": "https://cityparksfoundation.org/calendar/", "ua": UA_CHROME, "scraper": scrape_jsonld, "default_category": "outdoors"},
@@ -19538,6 +19786,8 @@ DIRECT_CALENDARS = [
      "default_category": "music", "kwargs": {"venue": "Silvana NYC", "address": "300 W 116th St, New York, NY 10026"}},
     {"name": "Shrine Harlem (own calendar)", "url": "https://www.shrinenyc.com/calendar_main.php", "ua": UA_CHROME, "scraper": scrape_shrine_harlem,
      "default_category": "music", "kwargs": {"venue": "Shrine Harlem", "address": "2271 Adam Clayton Powell Jr Blvd, New York, NY 10030"}},
+    {"name": "Artwrld (NYC gallery openings)", "url": "https://www.artwrld.com/city/new-york/openings", "ua": UA_CHROME, "scraper": scrape_artwrld, "default_category": "art"},
+    {"name": "Sony Hall (own calendar)", "url": "https://sonyhall.com/shows?list_view", "ua": UA_CHROME, "scraper": scrape_sony_hall, "default_category": "music"},
     {"name": "Blue Note Jazz Club (own calendar)", "url": "https://www.bluenotejazz.com/nyc/shows?list_view", "ua": UA_CHROME, "scraper": scrape_bluenote,
      "default_category": "music", "kwargs": {"venue": "Blue Note Jazz Club", "address": "131 W 3rd St, New York, NY 10012"}},
     {"name": "Brooklyn Bowl (own calendar)", "url": "https://brooklyn.brooklynbowl.com/shows/all", "ua": UA_CHROME, "scraper": scrape_brooklyn_bowl,

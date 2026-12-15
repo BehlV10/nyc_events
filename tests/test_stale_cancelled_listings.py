@@ -75,8 +75,15 @@ class CancelledShowTests(unittest.TestCase):
                 "date": datetime(day.year, day.month, day.day, 20, tzinfo=EASTERN).isoformat()}
 
     def test_venue_cancellation_removes_every_sources_listing(self):
-        kw = _source(scrapers.VENUES, "Pioneer Works")["kwargs"]
-        own = _cards(self.page, url=self.URL, **kw)
+        # Pioneer Works' own data (pioneerworks.org/programs __NEXT_DATA__) keeps cancelled programs with
+        # "[Cancelled]" in the title; the reader turns each night into a note.
+        self.assertIs(_source(scrapers.VENUES, "Pioneer Works")["scraper"], scrapers.scrape_pioneer_works)
+        docs = [{"_type": "program", "slug": {"current": "son-lux"},
+                 "title": "[Cancelled] Son Lux with Samora Pinderhughes, Vines",
+                 "calendar": {"startDate": self.first.isoformat(), "endDate": self.second.isoformat(), "startTime": "19:30"}},
+                {"_type": "program", "slug": {"current": "3etv"}, "title": "3ETV",
+                 "calendar": {"startDate": self.first.isoformat(), "startTime": ""}}]
+        own = scrapers.parse_pioneer_works({"props": {"pageProps": {"data": docs}}})
         self.assertEqual([_local(e, EASTERN).date() for e in own if e.get("_cancelled")], [self.first, self.second])
         results = [
             {"venue": "Pioneer Works", "events": own},
