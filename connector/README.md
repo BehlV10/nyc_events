@@ -25,6 +25,21 @@ Settings → Connectors → **Add custom connector** → paste the endpoint URL.
 Results are short listings (title, time, venue, area, price, category) with a link to each
 event's own page; text output asks the model to share the link and credit the site.
 
+Search, nearby and single-event results also carry `see_all` (`{url, label}`): the site page that lists the whole
+match, picked in this order: NYC neighborhood page, category hub, borough/city/region page, `/free/`, `/today/` or
+`/this-weekend/`, else the city's calendar (`PAGES` in `worker.js` maps categories and areas to each site's hub
+paths). NYC events on a venue page also carry `venue_page` (from the day files' `venue_slug`, which
+`export_api.py` copies from `venue_pages.venue_index`).
+
+## Usage counts
+
+Each tool call is counted per day (New York date), per tool and per city, with an error count. Nothing else is
+kept: no arguments, query text, locations, IP addresses or client names. Each isolate keeps running totals and
+writes them at most every 20 s (after the response, in `waitUntil`) as the metadata of
+`usage:<YYYY-MM-DD>:<isolate>` in the `EVENTS` KV namespace (kept about 13 months).
+`python scripts/connector_usage.py` lists and adds them up with Wrangler's login. Set the `USAGE_COUNTS` var to
+`off` to stop counting.
+
 ## Data flow
 
 1. Each site's build writes `api/v1/days/*.json` (`export_api.py`); the SF page build
@@ -38,7 +53,7 @@ deployed by hand from this folder (`npx wrangler deploy`); the site picks the fi
 
 ## Tests
 
-`node --test` (fake KV; MCP handshake, every tool, date logic).
+`node --test` (fake KV; MCP handshake, every tool, date logic, see-all/venue links, usage counts).
 Verified live with the official MCP Python SDK client (`mcp` 2.3.0, streamable HTTP).
 
 ## Directory listings (Claude and ChatGPT)

@@ -12,7 +12,7 @@ import { SKILLS } from "./skills.js";
 import { placeFor } from "./places.js";
 import { REDDIT_MAX_CHARS, collapseRepeats, defaultCount, isRoutine, postLength, postableLink, rankPicks, redditPost } from "./reddit_post.js";
 
-const SERVER_INFO = { name: "nyc-boston-events", title: "NYC Fun Events, Wicked Boston Events & SF Bay Area", version: "1.3.0" };
+const SERVER_INFO = { name: "nyc-boston-events", title: "NYC Fun Events, Wicked Boston Events & SF Bay Area", version: "1.4.0" };
 const PROTOCOL_VERSIONS = ["2025-06-18", "2025-03-26", "2024-11-05"];   // legacy era: initialize handshake
 const MODERN_VERSIONS = ["2026-07-28"];                                    // stateless: server/discover, per-request _meta
 const ALL_VERSIONS = [...MODERN_VERSIONS, ...PROTOCOL_VERSIONS];
@@ -35,6 +35,28 @@ const AREA_ALIASES = { san_francisco: "sf", sf_city: "sf", eastbay: "east_bay", 
   northbay: "north_bay", marin: "north_bay", north_bay_marin: "north_bay" };
 const HOOD_ALIASES = { "bed stuy": "bedford stuyvesant", bedstuy: "bedford stuyvesant", les: "lower east side", ues: "upper east side",
   uws: "upper west side", fidi: "financial district", lic: "long island city" };
+// The site's own pages that list a whole category or area, for a result's "see all" link. Paths are under the
+// city's `home`; each one is a hub page the site builds (seo.HUBS, Boston's template.HUBS, sf_hubs.SF_HUBS).
+const PAGES = {
+  nyc: {
+    categories: { music: "music", comedy: "comedy", theater: "theater", film: "film", clubbing: "edm", family: "kids-family",
+      markets: "markets-festivals", outdoors: "outdoors", art: "art", books: "books", food: "food-drink", gaming: "board-games",
+      tech: "tech", talks: "talks", classical: "classical", dance: "dance", fitness: "fitness" },
+    areas: { manhattan: "manhattan", brooklyn: "brooklyn", queens: "queens", bronx: "bronx", staten_island: "staten-island" },
+    hoods: true,   // /neighborhoods/<slug>/
+  },
+  boston: {
+    categories: { music: "music", comedy: "comedy", theater: "theater", film: "film", clubbing: "edm", family: "kids-family",
+      markets: "markets-festivals", art: "art", books: "book", food: "food-drink", gaming: "board-games", tech: "tech",
+      talks: "talks", trivia: "trivia", classical: "classical", dance: "dance", fitness: "fitness" },
+    areas: { boston: "boston", cambridge: "cambridge", somerville: "somerville" },
+  },
+  sf: {
+    categories: { music: "live-music", comedy: "comedy", theater: "theater", film: "film", clubbing: "edm", markets: "markets",
+      art: "art", books: "books", gaming: "trivia-board-games", tech: "tech", outdoors: "outdoors", dance: "dance", karaoke: "karaoke" },
+    areas: { sf: "sf-city", east_bay: "east-bay", peninsula: "peninsula", south_bay: "south-bay", north_bay: "north-bay" },
+  },
+};
 const TZ = CITIES.nyc.tz;   // default when no city is given
 const MAX_LIMIT = 50;
 const MAX_DAYS = 14;
@@ -130,7 +152,8 @@ function wantedHood(args) {
 function listing(ev, city) {
   const out = { id: ev.id, city, title: ev.title, start: ev.start, venue: ev.venue, area: ev.area, neighborhood: ev.neighborhood,
     address: ev.address, price: ev.price, free: ev.free || undefined, category: ev.category, url: ev.url, source: ev.source,
-    sold_out: ev.sold_out || undefined, time_known: ev.time_known === false ? false : undefined, distance_miles: ev.distance_miles };
+    sold_out: ev.sold_out || undefined, time_known: ev.time_known === false ? false : undefined, distance_miles: ev.distance_miles,
+    venue_page: venuePage(ev, city) };
   return Object.fromEntries(Object.entries(out).filter(([, v]) => v !== undefined && v !== null));
 }
 
@@ -144,7 +167,7 @@ export function normCity(city) {
   return CITIES[c] ? c : CITY_ALIASES[c] || city;
 }
 
-function lineFor(ev, city) {
+function lineFor(ev, city, withVenue = false) {
   const t = new Date(ev.start);
   const when = new Intl.DateTimeFormat("en-US", { timeZone: (CITIES[city] || CITIES.nyc).tz, weekday: "short", month: "short", day: "numeric",
     ...(ev.time_known === false ? {} : { hour: "numeric", minute: "2-digit" }) }).format(t);
@@ -152,7 +175,8 @@ function lineFor(ev, city) {
   const area = ev.neighborhood || areaLabel(ev.area, city);
   const where = venue ? ` @ ${[venue, area].filter(Boolean).join(", ")}` : area ? ` · ${area}` : "";
   const extras = [ev.price, ev.sold_out ? "SOLD OUT" : null, ev.distance_miles != null ? `${ev.distance_miles} mi` : null].filter(Boolean).join(" · ");
-  return `- ${when} — ${ev.title}${where}${extras ? ` (${extras})` : ""} ${ev.url} [id ${ev.id}]`;
+  const vpage = withVenue && venuePage(ev, city);
+  return `- ${when} — ${ev.title}${where}${extras ? ` (${extras})` : ""} ${ev.url}${vpage ? ` · venue page ${vpage}` : ""} [id ${ev.id}]`;
 }
 
 // ---------- data access (KV with a per-isolate cache) ----------
@@ -247,6 +271,44 @@ function inHood(evs, hood) {
 const THE_PLACES = /^(?:bronx|(?:upper|lower) (?:east|west) side|(?:east|west) village|financial district|mission|(?:east|south|north) bay|peninsula|(?:north|south|west) end|tenderloin|castro)$/i;
 function withThe(name) { return THE_PLACES.test(name) ? `the ${name}` : name; }
 
+/** The /neighborhoods/<slug>/ page for one of an event's `neighborhoods` entries. Page addresses follow
+ * venue_pages.venue_slug, except this one page named for two places. */
+function hoodUrl(city, entry) {
+  const slug = entry === "Prospect Heights & Prospect Park" ? "prospect-heights"
+    : entry.toLowerCase().replace(/&/g, " and ").replace(/['’]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  return slug ? `${CITIES[city].home}neighborhoods/${slug}/` : null;
+}
+
+/** The event's venue page on the site, when the site has one that lists it (NYC: the day files' venue_slug). */
+export function venuePage(ev, city) {
+  return city === "nyc" && ev.venue_slug && /^[a-z0-9-]+$/.test(ev.venue_slug) ? `${CITIES.nyc.home}venues/${ev.venue_slug}/` : undefined;
+}
+
+const capFirst = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+
+/** The site page that lists everything a search matched and more: a neighborhood, category, area, free or day page,
+ * else the city's calendar. { url, label } */
+export function seeAllPage(city, args, evs = []) {
+  const c = CITIES[city], p = PAGES[city];
+  const cat = norm(args.category);
+  let area = norm(args.area).replace(/ /g, "_");
+  if (c.areas) area = AREA_ALIASES[area] || area;
+  const hood = wantedHood(args) || (area && !p.areas[area] ? area.replace(/_/g, " ") : "") || norm(args.near);
+  if (hood && p.hoods) {
+    const entries = evs.flatMap((ev) => hoodEntries(ev, hood));
+    const entry = entries.find((n) => norm(n) === hood) || entries[0];
+    const url = entry && hoodUrl(city, entry);
+    if (url) return { url, label: `Events in ${withThe(entry.split(" & ").find((part) => norm(part) === hood) || entry)}` };
+  }
+  if (cat && p.categories[cat]) return { url: `${c.home}${p.categories[cat]}/`, label: `${capFirst(cat)} in ${c.place}` };
+  if (area && p.areas[area]) return { url: `${c.home}${p.areas[area]}/`, label: `Events in ${withThe(areaLabel(area, city))}` };
+  if (args.free_only) return { url: `${c.home}free/`, label: `Free events in ${c.place}` };
+  const w = norm(args.when);
+  if (w === "today" || w === "tonight") return { url: `${c.home}today/`, label: `Today in ${c.place}` };
+  if (w === "this weekend" || w === "weekend") return { url: `${c.home}this-weekend/`, label: `This weekend in ${c.place}` };
+  return { url: c.home, label: `All events in ${c.place}` };
+}
+
 /** What to call the post's area, and the page to credit (a neighborhood's own page when it has one). */
 function postPlace(city, args, evs) {
   const c = CITIES[city];
@@ -258,10 +320,8 @@ function postPlace(city, args, evs) {
     const entry = entries.find((n) => norm(n) === hood) || entries[0];
     const name = entry ? entry.split(" & ").find((part) => norm(part) === hood) || entry
       : /[A-Z]/.test(args.neighborhood || "") && !HOOD_ALIASES[norm(args.neighborhood)] ? args.neighborhood.trim() : hood.replace(/(^|\s)\S/g, (x) => x.toUpperCase());
-    // Page addresses follow venue_pages.venue_slug, except this one page named for two places.
-    const slug = entry && (entry === "Prospect Heights & Prospect Park" ? "prospect-heights"
-      : entry.toLowerCase().replace(/&/g, " and ").replace(/['’]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""));
-    return { hood, label: withThe(name), url: slug ? `${c.home}neighborhoods/${slug}/` : c.home, page: slug ? name : null };
+    const url = entry ? hoodUrl(city, entry) : null;
+    return { hood, label: withThe(name), url: url || c.home, page: url ? name : null };
   }
   return { hood: "", label: area ? withThe(areaLabel(AREA_ALIASES[area] && c.areas ? AREA_ALIASES[area] : area, city)) : c.place, url: c.home };
 }
@@ -343,12 +403,13 @@ function applyFilters(evs, args, tonight, tz = TZ) {
   });
 }
 
-function result(city, items, header, structured) {
+function result(city, items, header, structured, seeAll) {
   const site = CITIES[city].site;
+  const more = `See all: ${seeAll.label} — ${seeAll.url}`;
   const text = items.length
-    ? `${header}\n${items.map((e) => lineFor(e, city)).join("\n")}\n\nListings from ${site} — share each event's link; details can change, so check the event page.`
-    : `${header}\nNo matching events. Try a wider date range, another area, or fewer filters.`;
-  return { content: [{ type: "text", text }], structuredContent: { city, count: items.length, events: items.map((e) => listing(e, city)), ...structured } };
+    ? `${header}\n${items.map((e) => lineFor(e, city, true)).join("\n")}\n\n${more}\nListings from ${site} — share each event's link; details can change, so check the event page.`
+    : `${header}\nNo matching events. Try a wider date range, another area, or fewer filters.\n${more}`;
+  return { content: [{ type: "text", text }], structuredContent: { city, count: items.length, events: items.map((e) => listing(e, city)), ...structured, see_all: seeAll } };
 }
 
 async function centerFor(env, city, args) {
@@ -388,7 +449,11 @@ export async function callTool(env, name, args = {}) {
     const to = /^\d{4}-\d{2}-\d{2}$/.test(args.date || "") ? args.date : addDays(today, MAX_DAYS - 1);
     const ev = (await eventsBetween(env, city, from, to)).find((e) => e.id === args.id);
     if (!ev) throw new ToolError(`No upcoming event with id ${args.id}. Ids come from search_events results.`);
-    return { content: [{ type: "text", text: `${lineFor(ev, city)}\nAddress: ${ev.address || "see event page"}\nSource: ${ev.source || CITIES[city].site}` }], structuredContent: listing(ev, city) };
+    const venue = venuePage(ev, city);
+    const seeAll = seeAllPage(city, { category: ev.category });
+    const text = `${lineFor(ev, city)}\nAddress: ${ev.address || "see event page"}\nSource: ${ev.source || CITIES[city].site}` +
+      `${venue ? `\nVenue page (everything on at ${ev.venue}): ${venue}` : ""}\nSee all: ${seeAll.label} — ${seeAll.url}`;
+    return { content: [{ type: "text", text }], structuredContent: { ...listing(ev, city), see_all: seeAll } };
   }
 
   if (name === "make_reddit_post" && !args.when && !args.date && !args.start_date) args.when = "next 7 days";
@@ -403,7 +468,8 @@ export async function callTool(env, name, args = {}) {
     evs = evs.filter((e) => e.lat != null).map((e) => ({ ...e, distance_miles: Math.round(milesBetween(center, e) * 10) / 10 }))
       .filter((e) => e.distance_miles <= radius).sort((a, b) => a.distance_miles - b.distance_miles || a.start.localeCompare(b.start));
     const total = evs.length;
-    return result(city, evs.slice(0, limit), `${total} events within ${radius} mi of ${center.label} in ${CITIES[city].label}, ${range}${total > limit ? ` (showing ${limit})` : ""}:`, { center, radius_miles: radius, total });
+    const seeAll = seeAllPage(city, { ...args, near: args.lat != null && args.lng != null ? "" : args.near }, evs);
+    return result(city, evs.slice(0, limit), `${total} events within ${radius} mi of ${center.label} in ${CITIES[city].label}, ${range}${total > limit ? ` (showing ${limit})` : ""}:`, { center, radius_miles: radius, total }, seeAll);
   }
 
   if (name === "make_reddit_post") {
@@ -414,13 +480,72 @@ export async function callTool(env, name, args = {}) {
   if (name === "search_events") {
     evs.sort((a, b) => a.start.localeCompare(b.start));
     const total = evs.length;
-    return result(city, evs.slice(0, limit), `${total} events in ${CITIES[city].label}, ${range}${total > limit ? ` (showing the first ${limit}; narrow with area, category or query)` : ""}:`, { from, to, total });
+    return result(city, evs.slice(0, limit), `${total} events in ${CITIES[city].label}, ${range}${total > limit ? ` (showing the first ${limit}; narrow with area, category or query)` : ""}:`, { from, to, total }, seeAllPage(city, args, evs));
   }
 
   throw new ToolError(`Unknown tool: ${name}`);
 }
 
 class ToolError extends Error {}
+
+// ---------- usage counts ----------
+// How many times each tool was called per day (New York date), and for which city: counts only, never the
+// arguments, query text, location, IP address or client. Each isolate keeps its own running totals in memory and
+// writes them to KV at most once every USAGE_FLUSH_MS (in waitUntil, after the response), as the metadata of
+// "usage:<YYYY-MM-DD>:<isolate>" so one key listing returns every count. scripts/connector_usage.py adds them up.
+// Set the USAGE_COUNTS variable to "off" to stop counting.
+
+const USAGE_FLUSH_MS = 20 * 1000;          // waitUntil may run up to 30 s after the response
+const USAGE_TTL = 400 * 24 * 3600;         // keys expire after about 13 months
+const usage = new Map();                   // day -> { tools: {name: n}, cities: {city: n}, errors: n }
+const usageDirty = new Set();
+let usageFlush = null, isolate = null;
+
+export function countUsage(name, city, isError = false, now = new Date()) {
+  const day = localParts(now, TZ).date;
+  let d = usage.get(day);
+  if (!d) { d = { tools: {}, cities: {}, errors: 0 }; usage.set(day, d); }
+  d.tools[name] = (d.tools[name] || 0) + 1;
+  if (CITIES[city]) d.cities[city] = (d.cities[city] || 0) + 1;
+  if (isError) d.errors++;
+  usageDirty.add(day);
+}
+
+export async function flushUsage(env, delayMs = 0) {
+  if (delayMs) await new Promise((r) => setTimeout(r, delayMs));
+  usageFlush = null;
+  isolate = isolate || crypto.randomUUID().slice(0, 12);   // not at module scope: Workers forbid randomness there
+  const days = [...usageDirty];
+  usageDirty.clear();
+  await Promise.all(days.map(async (day) => {
+    try {
+      await env.EVENTS.put(`usage:${day}:${isolate}`, "", { metadata: usage.get(day), expirationTtl: USAGE_TTL });
+    } catch (e) {
+      usageDirty.add(day);   // totals are cumulative: the next flush writes them
+      console.log("usage write failed", String(e));
+    }
+  }));
+  const today = localParts(new Date(), TZ).date;
+  for (const day of usage.keys()) if (day < addDays(today, -2) && !usageDirty.has(day)) usage.delete(day);
+}
+
+function scheduleUsageFlush(env, ctx) {
+  if (!usageDirty.size || usageFlush || env.USAGE_COUNTS === "off" || !env.EVENTS || typeof env.EVENTS.put !== "function") return;
+  usageFlush = flushUsage(env, USAGE_FLUSH_MS);
+  if (ctx && typeof ctx.waitUntil === "function") ctx.waitUntil(usageFlush);
+}
+
+/** Runs one tools/call and counts it. */
+async function countedCall(env, name, args) {
+  let isError = true;
+  try {
+    const out = await callTool(env, name, args);
+    isError = Boolean(out && out.isError);
+    return out;
+  } finally {
+    if (env.USAGE_COUNTS !== "off") countUsage(name, normCity(args && args.city), isError);
+  }
+}
 
 // ---------- MCP JSON-RPC over HTTP ----------
 
@@ -456,7 +581,7 @@ export async function handleRpc(env, msg) {
       case "tools/call": {
         if (!TOOLS.some((t) => t.name === params.name)) return fail(-32602, `Unknown tool: ${params.name}`);
         try {
-          return reply(await callTool(env, params.name, params.arguments || {}));
+          return reply(await countedCall(env, params.name, params.arguments || {}));
         } catch (e) {
           if (e instanceof ToolError) return reply({ content: [{ type: "text", text: e.message }], isError: true });
           throw e;
@@ -531,7 +656,7 @@ export async function handleModernRpc(env, msg) {
       case "tools/call": {
         if (!TOOLS.some((t) => t.name === params.name)) return fail(200, -32602, `Unknown tool: ${params.name}`);
         try {
-          return done(await callTool(env, params.name, params.arguments || {}));
+          return done(await countedCall(env, params.name, params.arguments || {}));
         } catch (e) {
           if (e instanceof ToolError) return done({ content: [{ type: "text", text: e.message }], isError: true });
           throw e;
@@ -579,45 +704,51 @@ function isModern(request, msg) {
 }
 
 export default {
-  async fetch(request, env) {
-    const url = new URL(request.url);
-    if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
-    // ChatGPT app directory domain check: the token from OpenAI's portal, as plain text. Set it with
-    //   npx wrangler secret put OPENAI_APPS_CHALLENGE
-    if (url.pathname === "/.well-known/openai-apps-challenge" && request.method === "GET") {
-      return env.OPENAI_APPS_CHALLENGE
-        ? new Response(String(env.OPENAI_APPS_CHALLENGE).trim(), { headers: { "Content-Type": "text/plain; charset=utf-8", ...CORS } })
-        : json({ error: "not found" }, 404);
-    }
-    if (url.pathname === "/" && request.method === "GET") {
-      return json({ name: SERVER_INFO.title, mcp_endpoint: `${url.origin}/mcp`, transport: "streamable-http", tools: TOOLS.map((t) => t.name),
-        cities: CITIES, docs: "https://nycfunevents.com/support/#assistant", privacy_policy: "https://nycfunevents.com/privacy/",
-        terms_of_service: "https://nycfunevents.com/terms/", contact: "hello@nycfunevents.com" });
-    }
-    // Plain read-only JSON for non-MCP clients (the Notion Worker sync):
-    // /v1/<city>/index.json (city: nyc, boston, sf) and /v1/<city>/days/YYYY-MM-DD.json
-    const rest = url.pathname.match(/^\/v1\/(nyc|boston|sf)\/(?:(index)|days\/(\d{4}-\d{2}-\d{2}))\.json$/);
-    if (rest && request.method === "GET") {
-      const value = await kvJson(env, rest[2] ? `${rest[1]}:index` : `${rest[1]}:day:${rest[3]}`);
-      return value ? json(value, 200, { "Cache-Control": "public, max-age=300" }) : json({ error: "not found" }, 404);
-    }
-    if (url.pathname !== "/mcp") return json({ error: "not found" }, 404);
-    if (request.method === "GET") return json({ error: "This server does not open an SSE stream; POST JSON-RPC to /mcp." }, 405, { Allow: "POST" });
-    if (request.method === "DELETE") return new Response(null, { status: 204, headers: CORS });
-    if (request.method !== "POST") return json({ error: "method not allowed" }, 405);
-    let body;
-    try { body = await request.json(); } catch { return json({ jsonrpc: "2.0", id: null, error: { code: -32700, message: "Parse error" } }, 400); }
-    if (isModern(request, body)) {
-      const bad = headerMismatch(request, body);
-      if (bad) return json({ jsonrpc: "2.0", id: body.id ?? null, error: { code: -32020, message: `${bad} header does not match the request body` } }, 400);
-      const { status, body: out } = await handleModernRpc(env, body);
-      return out ? json(out, status) : new Response(null, { status: 202, headers: CORS });
-    }
-    if (Array.isArray(body)) {
-      const out = (await Promise.all(body.map((m) => handleRpc(env, m)))).filter(Boolean);
-      return out.length ? json(out) : new Response(null, { status: 202, headers: CORS });
-    }
-    const out = await handleRpc(env, body);
-    return out ? json(out) : new Response(null, { status: 202, headers: CORS });
+  async fetch(request, env, ctx) {
+    const res = await route(request, env);
+    scheduleUsageFlush(env, ctx);
+    return res;
   },
 };
+
+async function route(request, env) {
+  const url = new URL(request.url);
+  if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
+  // ChatGPT app directory domain check: the token from OpenAI's portal, as plain text. Set it with
+  //   npx wrangler secret put OPENAI_APPS_CHALLENGE
+  if (url.pathname === "/.well-known/openai-apps-challenge" && request.method === "GET") {
+    return env.OPENAI_APPS_CHALLENGE
+      ? new Response(String(env.OPENAI_APPS_CHALLENGE).trim(), { headers: { "Content-Type": "text/plain; charset=utf-8", ...CORS } })
+      : json({ error: "not found" }, 404);
+  }
+  if (url.pathname === "/" && request.method === "GET") {
+    return json({ name: SERVER_INFO.title, mcp_endpoint: `${url.origin}/mcp`, transport: "streamable-http", tools: TOOLS.map((t) => t.name),
+      cities: CITIES, docs: "https://nycfunevents.com/support/#assistant", privacy_policy: "https://nycfunevents.com/privacy/",
+      terms_of_service: "https://nycfunevents.com/terms/", contact: "hello@nycfunevents.com" });
+  }
+  // Plain read-only JSON for non-MCP clients (the Notion Worker sync):
+  // /v1/<city>/index.json (city: nyc, boston, sf) and /v1/<city>/days/YYYY-MM-DD.json
+  const rest = url.pathname.match(/^\/v1\/(nyc|boston|sf)\/(?:(index)|days\/(\d{4}-\d{2}-\d{2}))\.json$/);
+  if (rest && request.method === "GET") {
+    const value = await kvJson(env, rest[2] ? `${rest[1]}:index` : `${rest[1]}:day:${rest[3]}`);
+    return value ? json(value, 200, { "Cache-Control": "public, max-age=300" }) : json({ error: "not found" }, 404);
+  }
+  if (url.pathname !== "/mcp") return json({ error: "not found" }, 404);
+  if (request.method === "GET") return json({ error: "This server does not open an SSE stream; POST JSON-RPC to /mcp." }, 405, { Allow: "POST" });
+  if (request.method === "DELETE") return new Response(null, { status: 204, headers: CORS });
+  if (request.method !== "POST") return json({ error: "method not allowed" }, 405);
+  let body;
+  try { body = await request.json(); } catch { return json({ jsonrpc: "2.0", id: null, error: { code: -32700, message: "Parse error" } }, 400); }
+  if (isModern(request, body)) {
+    const bad = headerMismatch(request, body);
+    if (bad) return json({ jsonrpc: "2.0", id: body.id ?? null, error: { code: -32020, message: `${bad} header does not match the request body` } }, 400);
+    const { status, body: out } = await handleModernRpc(env, body);
+    return out ? json(out, status) : new Response(null, { status: 202, headers: CORS });
+  }
+  if (Array.isArray(body)) {
+    const out = (await Promise.all(body.map((m) => handleRpc(env, m)))).filter(Boolean);
+    return out.length ? json(out) : new Response(null, { status: 202, headers: CORS });
+  }
+  const out = await handleRpc(env, body);
+  return out ? json(out) : new Response(null, { status: 202, headers: CORS });
+}

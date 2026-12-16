@@ -290,13 +290,15 @@ class AlamoDrafthouseTests(unittest.TestCase):
 
 class BlueNoteTests(unittest.TestCase):
     def test_parses_show_groups(self):
-        html = """
+        soon = datetime.now() + timedelta(days=10)   # a fixed date stops parsing once it has passed
+        day = f"{soon:%a}, {soon:%b} {soon.day}"
+        html = f"""
         <li class="show-group">
             <h2>Vic Mensa Live</h2>
             <ul class="group-events">
                 <li class="event">
                     <time>
-                        <span class="day">Tue, Dec 15</span>
+                        <span class="day">{day}</span>
                         <span class="time">8:00 PM</span>
                     </time>
                     <a class="buy-tickets" href="https://ticketweb.com/event/123">Buy Tickets</a>

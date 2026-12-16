@@ -14,7 +14,7 @@ function env(now) {
   const store = {
     "nyc:index": JSON.stringify({ city: "nyc", first_day: today, last_day: plus(20), categories: { comedy: 3, music: 1 }, areas: { manhattan: 3, brooklyn: 1 } }),
     [`nyc:day:${today}`]: day(today, [
-      ev("a1", "Late Show", `${today}T21:30:00-05:00`),
+      ev("a1", "Late Show", `${today}T21:30:00-05:00`, { venue_slug: "caveat", neighborhoods: ["Lower East Side"] }),
       ev("a2", "Free Jazz Brunch", `${today}T11:00:00-05:00`, { free: true, price: "Free", category: "music", area: "brooklyn", neighborhood: "Williamsburg", lat: 40.714, lng: -73.961, venue: "Pete's" }),
     ]),
     [`nyc:day:${plus(1)}`]: day(plus(1), [ev("b1", "Sunday Standup", `${plus(1)}T19:00:00-05:00`, { price: "$25–$40" })]),
@@ -433,4 +433,86 @@ test("reddit_post helpers", async () => {
   const top = (site) => R.redditPost({ place: "the East Village", from: "2030-01-01", to: "2030-01-01", site, picks: [P("A", 1)] }).body.split("\n")[2];
   assert.equal(top({ name: "Site", url: "https://s.example/ev/", area: "East Village" }), "*See [all East Village events](https://s.example/ev/) on Site, updated twice a day.*");
   assert.equal(top({ name: "Site", url: "https://s.example/" }), "*More events on [Site](https://s.example/), updated twice a day.*");
+});
+
+test("results link to the matching site page and to each event's venue page", async () => {
+  const e2 = env(new Date());   // the Late Show (a1) is on the Caveat venue page and pinned to the Lower East Side
+  const call = async (name, args) => (await rpc(e2, { jsonrpc: "2.0", id: 9, method: "tools/call", params: { name, arguments: { city: "nyc", ...args } } })).body.result;
+
+  const comedy = await call("search_events", { category: "comedy" });
+  assert.deepEqual(comedy.structuredContent.see_all, { url: "https://www.nycfunevents.com/comedy/", label: "Comedy in NYC" });
+  assert.match(comedy.content[0].text, /See all: Comedy in NYC — https:\/\/www\.nycfunevents\.com\/comedy\//);
+  const late = comedy.structuredContent.events.find((x) => x.id === "a1");
+  assert.equal(late.venue_page, "https://www.nycfunevents.com/venues/caveat/");
+  assert.match(comedy.content[0].text, /https:\/\/x\/a1 · venue page https:\/\/www\.nycfunevents\.com\/venues\/caveat\/ \[id a1\]/);
+  const two = (await call("search_events", { when: "next 2 days" })).structuredContent.events;
+  assert.ok(two.filter((x) => x.id !== "a1").every((x) => !("venue_page" in x)));
+
+  const pick = async (args) => (await call("search_events", args)).structuredContent.see_all.url;
+  assert.equal(await pick({ neighborhood: "LES", category: "comedy" }), "https://www.nycfunevents.com/neighborhoods/lower-east-side/");
+  assert.equal(await pick({ area: "staten island" }), "https://www.nycfunevents.com/staten-island/");
+  assert.equal(await pick({ free_only: true }), "https://www.nycfunevents.com/free/");
+  assert.equal(await pick({ when: "tonight" }), "https://www.nycfunevents.com/today/");
+  assert.equal(await pick({ when: "this weekend" }), "https://www.nycfunevents.com/this-weekend/");
+  assert.equal(await pick({ when: "next 2 days" }), "https://www.nycfunevents.com/");
+  assert.equal(await pick({ category: "deals" }), "https://www.nycfunevents.com/");   // no page for it
+
+  const near = await call("events_near", { near: "Lower East Side", radius_miles: 5 });
+  assert.equal(near.structuredContent.see_all.url, "https://www.nycfunevents.com/neighborhoods/lower-east-side/");
+  const none = await call("search_events", { query: "zzzz nothing" });
+  assert.match(none.content[0].text, /No matching events[\s\S]*See all:/);
+
+  const one = await call("get_event", { id: "a1" });
+  assert.equal(one.structuredContent.venue_page, "https://www.nycfunevents.com/venues/caveat/");
+  assert.equal(one.structuredContent.see_all.url, "https://www.nycfunevents.com/comedy/");
+  assert.match(one.content[0].text, /Venue page \(everything on at Caveat\): https:\/\/www\.nycfunevents\.com\/venues\/caveat\//);
+});
+
+test("see-all pages for Boston and SF use their own hub paths; venue pages are NYC only", async () => {
+  const { seeAllPage, venuePage } = await import("./worker.js");
+  assert.equal(seeAllPage("boston", { category: "books" }).url, "https://www.wickedbostonevents.com/book/");
+  assert.equal(seeAllPage("boston", { area: "Cambridge" }).url, "https://www.wickedbostonevents.com/cambridge/");
+  assert.equal(seeAllPage("sf", { category: "music" }).url, "https://www.nycfunevents.com/sanfrancisco/live-music/");
+  assert.equal(seeAllPage("sf", { area: "eastbay" }).url, "https://www.nycfunevents.com/sanfrancisco/east-bay/");
+  assert.equal(seeAllPage("sf", { area: "oakland" }).url, "https://www.nycfunevents.com/sanfrancisco/");
+  assert.equal(venuePage({ venue_slug: "caveat" }, "boston"), undefined);
+  assert.equal(venuePage({ venue_slug: "../evil" }, "nyc"), undefined);
+});
+
+test("usage counts: tool, city and errors per day, never the arguments; written as key metadata", async () => {
+  const { countUsage, flushUsage } = await import("./worker.js");
+  const puts = [];
+  const e = env(new Date());
+  e.EVENTS.put = async (key, value, opts) => { puts.push({ key, value, opts: JSON.parse(JSON.stringify(opts)) }); };
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(new Date());
+  countUsage("list_areas", "nyc");   // so the baseline flush writes today's running totals
+  await flushUsage(e);
+  const base = puts.find((p) => p.key.startsWith(`usage:${today}:`)).opts.metadata;
+  puts.length = 0;
+  await rpc(e, { jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "search_events", arguments: { city: "nyc", query: "secret words" } } });
+  await rpc(e, { jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "search_events", arguments: { city: "boston" } } });
+  await rpc(e, { jsonrpc: "2.0", id: 3, method: "tools/call", params: { name: "get_event", arguments: { city: "nyc", id: "nope" } } });
+  countUsage("list_areas", "sf", false, new Date("2099-01-02T15:00:00Z"));
+  await flushUsage(e);
+  const mine = puts.find((p) => p.key.startsWith(`usage:${today}:`));
+  assert.match(mine.key, /^usage:\d{4}-\d{2}-\d{2}:[0-9a-f-]{12}$/);
+  assert.equal(mine.value, "");
+  const m = mine.opts.metadata, plus = (o, k) => (o[k] || 0);
+  // Totals are the isolate's running count for the day: this test's calls are what it added.
+  assert.equal(plus(m.tools, "search_events") - plus(base.tools, "search_events"), 2);
+  assert.equal(plus(m.tools, "get_event") - plus(base.tools, "get_event"), 1);
+  assert.equal(plus(m.cities, "nyc") - plus(base.cities, "nyc"), 2);
+  assert.equal(plus(m.cities, "boston") - plus(base.cities, "boston"), 1);
+  assert.equal(m.errors - base.errors, 1);
+  assert.deepEqual(Object.keys(m).sort(), ["cities", "errors", "tools"]);
+  assert.ok(mine.opts.expirationTtl > 300 * 24 * 3600);
+  assert.ok(!JSON.stringify(puts).includes("secret"));
+  assert.ok(puts.some((p) => p.key.startsWith("usage:2099-01-02:")));
+  puts.length = 0;
+  await flushUsage(e);
+  assert.equal(puts.length, 0);   // nothing new, nothing written
+  e.USAGE_COUNTS = "off";
+  await rpc(e, { jsonrpc: "2.0", id: 4, method: "tools/call", params: { name: "list_areas", arguments: { city: "nyc" } } });
+  await flushUsage(e);
+  assert.equal(puts.length, 0);
 });
