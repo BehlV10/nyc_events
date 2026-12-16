@@ -290,20 +290,21 @@ class AlamoDrafthouseTests(unittest.TestCase):
 
 class BlueNoteTests(unittest.TestCase):
     def test_parses_show_groups(self):
+        day = (datetime.now() + timedelta(days=10)).strftime("%a, %b %-d")
         html = """
         <li class="show-group">
             <h2>Vic Mensa Live</h2>
             <ul class="group-events">
                 <li class="event">
                     <time>
-                        <span class="day">Tue, Dec 15</span>
+                        <span class="day">DAY_PLACEHOLDER</span>
                         <span class="time">8:00 PM</span>
                     </time>
                     <a class="buy-tickets" href="https://ticketweb.com/event/123">Buy Tickets</a>
                 </li>
             </ul>
         </li>
-        """
+        """.replace("DAY_PLACEHOLDER", day)
         resp = mock.Mock(status_code=200, text=html)
         with mock.patch.object(scrapers._SESSION, "get", return_value=resp):
             events = scrapers.scrape_bluenote(None, "ua")

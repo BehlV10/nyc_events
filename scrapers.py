@@ -20044,8 +20044,9 @@ def scrape_ticketweb_venue(url, ua, pages=6):
     return scrape_jsonld_paged(url, ua, pages=pages)
 
 
-def _ovationtix_month(text, base, venue, address, now):
-    """One month grid of an OvationTix calendar page (web.ovationtix.com/trs/cal/<client>)."""
+def _ovationtix_month(text, base, venue, address, now, tz=EASTERN):
+    """One month grid of an OvationTix calendar page (web.ovationtix.com/trs/cal/<client>). Times on the
+    grid are the theater's wall clock: tz is where it is (Pacific for Z Space)."""
     m = re.search(r"<OPTION[^>]*SELECTED[^>]*>\s*([A-Za-z]+) (\d{4})", text, re.I)
     if not m:
         return []
@@ -20074,7 +20075,7 @@ def _ovationtix_month(text, base, venue, address, now):
                 if not tm:
                     continue
                 hour = int(tm.group(1)) % 12 + (12 if tm.group(3).lower() == "p" else 0)
-                dt = datetime(month.year, month.month, int(day.group(1)), hour, int(tm.group(2)), tzinfo=EASTERN)
+                dt = datetime(month.year, month.month, int(day.group(1)), hour, int(tm.group(2)), tzinfo=tz)
                 if dt < now:
                     continue
                 link = re.search(r'href="(https://ci\.ovationtix\.com/[^"]+)"', perf)
@@ -20088,7 +20089,7 @@ def _ovationtix_month(text, base, venue, address, now):
     return events
 
 
-def _ovationtix_series(text, base, ua, venue, address, now):
+def _ovationtix_series(text, base, ua, venue, address, now, tz=EASTERN):
     """Series-list layout (one row per production, a date range and no times): read each
     production's performances from the OvationTix API the ticketing page itself calls."""
     client = base.rsplit("/", 1)[-1]
@@ -20107,7 +20108,7 @@ def _ovationtix_series(text, base, ua, venue, address, now):
             continue
         for perf in data.get("performances") or []:
             try:
-                dt = datetime.strptime(perf.get("startDate") or "", "%Y-%m-%d %H:%M").replace(tzinfo=EASTERN)
+                dt = datetime.strptime(perf.get("startDate") or "", "%Y-%m-%d %H:%M").replace(tzinfo=tz)
             except ValueError:
                 continue
             if dt < now or dt > horizon:
@@ -20124,26 +20125,39 @@ def _ovationtix_series(text, base, ua, venue, address, now):
     return events
 
 
-def scrape_ovationtix_calendar(url, ua, venue=None, address=None):
-    """OvationTix's public month calendar (web.ovationtix.com/trs/cal/<client id>): this month and next.
-    Theaters that sell through OvationTix (Theater for the New City, Performance Space, Wild Project)
-    have no other machine-readable listing."""
+def _ovationtix_next_month(text):
+    """The month after the one a calendar page shows, as the page's own month menu names it (an epoch in
+    ms). A client with nothing left this month opens on the next month that has shows, so the month
+    after today is not always the next page."""
+    opts = re.findall(r"<OPTION\s+VALUE='(\d+)'\s*(SELECTED)?", text or "", re.I)
+    for i, (_value, selected) in enumerate(opts):
+        if selected and i + 1 < len(opts):
+            return opts[i + 1][0]
+    return None
+
+
+def scrape_ovationtix_calendar(url, ua, venue=None, address=None, tz=EASTERN, months=2):
+    """OvationTix's public month calendar (web.ovationtix.com/trs/cal/<client id>): the month it opens on
+    and the next one in its month menu. Theaters that sell through OvationTix (Theater for the New City,
+    Performance Space, Wild Project; Z Space in SF with tz=Pacific) have no other machine-readable listing."""
     events = []
-    now = datetime.now(EASTERN)
+    now = datetime.now(tz)
     base = url.rstrip("/")
-    first = datetime(now.year, now.month, 1, tzinfo=EASTERN)
-    nxt = datetime(now.year + (now.month == 12), now.month % 12 + 1, 1, tzinfo=EASTERN)
-    for i, start in enumerate((first, nxt)):
-        page = base if i == 0 else f"{base}/{int(start.timestamp() * 1000)}"
+    page = base
+    for _ in range(months):
         try:
             resp = _SESSION.get(page, headers={"User-Agent": ua}, timeout=15)
             resp.raise_for_status()
         except Exception:
             break
         if 'class="prod dates"' in resp.text:  # client set to the series list: no times on the page
-            events = _ovationtix_series(resp.text, base, ua, venue, address, now)
+            events = _ovationtix_series(resp.text, base, ua, venue, address, now, tz=tz)
             break
-        events.extend(_ovationtix_month(resp.text, base, venue, address, now))
+        events.extend(_ovationtix_month(resp.text, base, venue, address, now, tz=tz))
+        nxt = _ovationtix_next_month(resp.text)
+        if not nxt:
+            break
+        page = f"{base}/{nxt}"
     seen, out = set(), []
     for e in events:
         k = (e["name"], e["date"])
@@ -20151,6 +20165,324 @@ def scrape_ovationtix_calendar(url, ua, venue=None, address=None):
             seen.add(k)
             out.append(e)
     return out
+
+
+# --- VBO Tickets (plugin.vbotickets.com): theaters that embed the VBO box office on their own page ---
+_VBO_BASE = "https://plugin.vbotickets.com"
+_VBO_SITE_RE = re.compile(r'\bSiteID\s*=\s*["\']([0-9A-Fa-f-]{36})["\']')
+
+
+def _vbo_text(node):
+    return " ".join(html.unescape(re.sub(r"<[^>]+>", " ", node or "")).replace("\xa0", " ").split())
+
+
+def parse_vbo_listing(text):
+    """A VBO list view (Plugin/events/showevents): each production's name, hall, street address, price
+    range and poster, by VBO event id."""
+    out = {}
+    for block in re.split(r'(?=<div id="EDID\d+" class="EventListWrapper)', text or "")[1:]:
+        eid = re.search(r"\bEID(\d+)\b", block)
+        if not eid:
+            continue
+        name = re.search(r'data-event-name="([^"]*)"', block)
+        hall = re.search(r'<span class="TextVenueName">(.*?)</span>', block, re.S)
+        street = re.search(r'<span class="TextVenueAddress">(.*?)(?:&nbsp;|<a\b|</span>)', block, re.S)
+        price = re.search(r'<div class="EventListPrice">(.*?)</div>', block, re.S)
+        img = re.search(r'<img src="([^"]+)" class="PosterList"', block)
+        nums = [float(x) for x in re.findall(r"\$(\d+(?:\.\d+)?)", _vbo_text(price.group(1)) if price else "")]
+        low = min(nums) if nums else None
+        out[eid.group(1)] = {
+            "name": html.unescape(name.group(1)).strip() if name else "",
+            "venue": _vbo_text(hall.group(1)) if hall else None,
+            "address": _vbo_text(street.group(1)).rstrip(", ") if street else None,
+            "price": (f"${low:g}+" if len(set(nums)) > 1 else f"${low:g}") if low else None,
+            "image": img.group(1) if img else None,
+        }
+    return out
+
+
+def parse_vbo_calendar(rows, listing, page_url, venue=None, address=None, tz=EASTERN, now=None):
+    """Performances from VBO's calendar feed (Plugin/events/loadcalendar: local wall-clock times), each
+    linked to the theater's own ticket page opened on that performance (?eid=&edid=, which VBO's embed
+    reads from the address)."""
+    now = now or datetime.now(tz)
+    horizon = now + timedelta(days=HORIZON_DAYS)
+    sep = "&" if "?" in page_url else "?"
+    events = []
+    for r in rows or []:
+        if not isinstance(r, dict) or r.get("eventDateIsActive") is False:
+            continue
+        status = str(r.get("eventDateStatus") or "")
+        name = " ".join(html.unescape(str(r.get("eventName") or "")).split())
+        if not name or re.search(r"cancel", status, re.I) or re.search(r"\bsubscriptions?\b|\bgift cards?\b", name, re.I):
+            continue
+        try:
+            dt = datetime.fromisoformat(str(r.get("eventDate"))).replace(tzinfo=tz)
+        except ValueError:
+            continue
+        if dt < now - timedelta(hours=1) or dt > horizon:
+            continue
+        info = listing.get(str(r.get("eventID"))) or {}
+        link = r.get("extEventLink") if r.get("isExternal") and r.get("extEventLink") else \
+            f"{page_url}{sep}eid={r.get('eventID')}&edid={r.get('eventDateID')}"
+        e = {"name": name, "date": dt.astimezone(timezone.utc).isoformat(), "url": link,
+             "venue": venue or info.get("venue"), "address": address or info.get("address")}
+        if info.get("venue") and venue and info["venue"].lower() != venue.lower() and info.get("address"):
+            e["venue"], e["address"] = info["venue"], info["address"]  # a show in another hall (Creativity Theater)
+        try:
+            end = datetime.fromisoformat(str(r.get("eventDateEnd"))).replace(tzinfo=tz)
+            if end > dt:
+                e["end"] = end.astimezone(timezone.utc).isoformat()
+        except ValueError:
+            pass
+        if info.get("price"):
+            e["price"] = info["price"]
+        if info.get("image"):
+            e["image"] = info["image"]
+        if r.get("eventTimesDisplay") is False:
+            e["time_unknown"] = True
+        if re.search(r"sold\s*out|closed", f"{status} {r.get('closedButtonLabel') or ''}", re.I):
+            e["sold_out"] = True
+        events.append(e)
+    return events
+
+
+def _vbo_month_args(first):
+    last = (first.replace(day=28) + timedelta(days=4)).replace(day=1) - timedelta(days=1)
+    fmt = lambda d: f"{d:%A}, {d:%B} {d.day}, {d.year}"
+    return fmt(first), fmt(last)
+
+
+def scrape_vbo_calendar(url, ua, venue=None, address=None, site_id=None, tz=EASTERN):
+    """A theater's own ticket page that embeds VBO Tickets (connect.vbotickets.com/_assets/js/plugin.js).
+    The page names its VBO SiteID; VBO's embed opens a visitor session, then the same list and calendar
+    feeds the embed draws from give every performance with its time, hall and price."""
+    ua = ua or UA_CHROME
+    if not site_id:
+        _status, page = fetch_text(url, headers={"User-Agent": ua})
+        m = _VBO_SITE_RE.search(page or "")
+        if not m:
+            raise ValueError(f"no VBO SiteID on {url}")
+        site_id = m.group(1)
+    resp = _SESSION.get(f"{_VBO_BASE}/plugin/loadplugin", params={"siteid": site_id, "page": "ListEvents"},
+                        headers={"User-Agent": ua}, timeout=20)
+    resp.raise_for_status()
+    sess = re.search(r"plugin/events\?s=([0-9a-fA-F-]{36})", resp.text)
+    if not sess:
+        raise ValueError(f"VBO opened no session for {url}")
+    s = sess.group(1)
+    resp = _SESSION.get(f"{_VBO_BASE}/Plugin/events/showevents", headers={"User-Agent": ua}, timeout=20,
+                        params={"ViewType": "list", "EventType": "current", "day": "", "eids": "", "s": s})
+    resp.raise_for_status()
+    listing = parse_vbo_listing(resp.text)
+    now = datetime.now(tz)
+    rows, first = [], now.date().replace(day=1)
+    while first <= (now + timedelta(days=HORIZON_DAYS)).date():
+        start, end = _vbo_month_args(first)
+        resp = _SESSION.get(f"{_VBO_BASE}/Plugin/events/loadcalendar", headers={"User-Agent": ua}, timeout=20,
+                            params={"startDate": start, "endDate": end, "s": s})
+        resp.raise_for_status()
+        rows.extend(resp.json() or [])
+        first = (first.replace(day=28) + timedelta(days=4)).replace(day=1)
+    return _dedupe_future(parse_vbo_calendar(rows, listing, url, venue, address, tz, now))
+
+
+# --- EventON (WordPress): event posts listed by the WP REST API, times from each post's schema.org data ---
+def _fix_iso_offset(raw):
+    """EventON writes offsets without the leading zero ("2026-12-19T14:00-8:00")."""
+    return re.sub(r"([+-])(\d):(\d\d)$", r"\g<1>0\2:\3", str(raw or "").strip())
+
+
+def parse_eventon_jsonld(text, tz=EASTERN):
+    """schema.org Event blocks on an EventON event page (one per date of a repeating event)."""
+    out = []
+    for block in re.findall(r'<script type="application/ld\+json">(.*?)</script>', text or "", re.S):
+        start = re.search(r'"startDate"\s*:\s*"([^"]+)"', block)
+        name = re.search(r'"name"\s*:\s*"((?:[^"\\]|\\.)*)"', block)
+        if not (start and name and re.search(r'"@type"\s*:\s*"Event"', block)):
+            continue
+        if re.search(r'"eventStatus"\s*:\s*"[^"]*(?:Cancelled|Canceled)', block):
+            continue
+        dt = _local_iso_to_utc(_fix_iso_offset(start.group(1)), tz=tz)
+        if dt is None:
+            continue
+        rec = {"name": " ".join(html.unescape(name.group(1).replace('\\"', '"').replace("\\/", "/")).split()),
+               "date": dt.isoformat()}
+        end = re.search(r'"endDate"\s*:\s*"([^"]+)"', block)
+        end_dt = _local_iso_to_utc(_fix_iso_offset(end.group(1)), tz=tz) if end else None
+        if end_dt and end_dt > dt:
+            rec["end"] = end_dt.isoformat()
+        img = re.search(r'"image"\s*:\s*"(https?:[^"]+)"', block)
+        if img:
+            rec["image"] = img.group(1).replace("\\/", "/")
+        desc = re.search(r'"description"\s*:\s*"((?:[^"\\]|\\.)*)"', block)
+        if desc:
+            rec["description"] = clean_description(re.sub(r"<[^>]+>", " ", html.unescape(desc.group(1))))
+        out.append(rec)
+    return out
+
+
+def scrape_eventon(url, ua, venue=None, address=None, tz=EASTERN, recent_days=75, max_pages=30):
+    """A WordPress site using the EventON calendar (wp-content/plugins/eventON). Its calendar is drawn by
+    script; the REST API lists the event posts (ajde_events) without dates, so the posts published in the
+    last recent_days are read one by one for their schema.org start and end (local time with an offset)."""
+    ua = ua or UA_CHROME
+    root = "{0.scheme}://{0.netloc}".format(urlparse(url))
+    resp = _SESSION.get(f"{root}/wp-json/wp/v2/ajde_events", headers={"User-Agent": ua}, timeout=20,
+                        params={"per_page": 50, "orderby": "date", "order": "desc",
+                                "_fields": "id,date,link,title,class_list"})
+    resp.raise_for_status()
+    since = (datetime.now(tz) - timedelta(days=recent_days)).strftime("%Y-%m-%dT%H:%M:%S")
+    posts = [p for p in resp.json() or [] if isinstance(p, dict) and str(p.get("date") or "") >= since
+             and str(p.get("link") or "").startswith(root)][:max_pages]
+    now = datetime.now(timezone.utc)
+    horizon = now + timedelta(days=HORIZON_DAYS)
+    events = []
+    for p in posts:
+        try:
+            _status, page = fetch_text(p["link"], headers={"User-Agent": ua})
+        except Exception as exc:
+            print(f"EventON page error {p['link']}: {exc}")
+            continue
+        for rec in parse_eventon_jsonld(page, tz=tz):
+            dt = datetime.fromisoformat(rec["date"])
+            if dt < now - timedelta(hours=3) or dt > horizon:
+                continue
+            rec.update({"url": p["link"], "venue": venue})
+            if address:
+                rec["address"] = address
+            if re.search(r"\bfree\b", rec["name"], re.I):
+                rec["price"] = "Free"
+            events.append(rec)
+    return _dedupe_future(events)
+
+
+# --- xdgp month calendar (WordPress plugin used by PatronTicket venues such as the Bankhead Theater) ---
+def parse_xdgp_month(text, venue=None, address=None, tz=EASTERN, skip_genres=(), genre_venues=None, now=None):
+    """One month of an xdgp calendar (xdgp-calendar-main): day cells id'd by their UTC-midnight epoch,
+    each event with its genres, details page and performances (time, buy link, on-sale state)."""
+    now = now or datetime.now(tz)
+    skip = {g.lower() for g in skip_genres or ()}
+    events = []
+    for cell in re.split(r"<div id='day-", text or "")[1:]:
+        epoch = re.match(r"(\d{9,11})'", cell)
+        if not epoch:
+            continue
+        day = datetime.fromtimestamp(int(epoch.group(1)), timezone.utc).date()
+        for ev in re.split(r'<li class="event\b', cell)[1:]:
+            genres = re.findall(r"xdgp_genre-([a-z0-9-]+)", ev.split(">", 1)[0])
+            if skip & set(genres):
+                continue
+            title = re.search(r'<p class="event__title">(.*?)</p>', ev, re.S)
+            name = _vbo_text(title.group(1)) if title else ""
+            if not name:
+                continue
+            details = re.search(r'<a href="(https?://[^"]+)"', ev)
+            place = (venue, address)
+            for genre, v_name, v_addr in genre_venues or ():
+                if genre in genres:
+                    place = (v_name, v_addr)
+                    break
+            for perf in re.findall(r'<li class="performance"\s*>(.*?)</li>', ev, re.S):
+                state = re.search(r'class="performance__actions([^"]*)"', perf)
+                state = state.group(1) if state else ""
+                tm = re.search(r"(\d{1,2})(?::(\d{2}))?\s*([ap])m", _vbo_text(perf), re.I)
+                ptype = " ".join(re.findall(r"performance-type--([a-z0-9-]+)", perf))
+                if "performance--past" in state or not tm or re.search(r"cancel", state) \
+                        or re.search(r"\bvip\b|meet-greet", ptype):
+                    continue  # past, cancelled, or a VIP / meet-and-greet add-on to a show listed on its own
+                hour = int(tm.group(1)) % 12 + (12 if tm.group(3).lower() == "p" else 0)
+                dt = datetime(day.year, day.month, day.day, hour, int(tm.group(2) or 0), tzinfo=tz)
+                if dt < now - timedelta(hours=1):
+                    continue
+                e = {"name": name, "date": dt.astimezone(timezone.utc).isoformat(),
+                     "url": details.group(1) if details else None, "venue": place[0]}
+                if place[1]:
+                    e["address"] = place[1]
+                if "performance--free" in state or re.search(r"\bfree\b", name, re.I):
+                    e["price"] = "Free"
+                if "soldout" in state.replace("-", "").replace("_", ""):
+                    e["sold_out"] = True
+                events.append(e)
+    return events
+
+
+def scrape_xdgp_calendar(url, ua, venue=None, address=None, tz=EASTERN, skip_genres=(), genre_venues=None, months=2):
+    """A venue's xdgp event calendar page (livermorearts.org/event-calendar/): this month, then the next
+    through the page's own next-month link (?month=January+2027)."""
+    ua = ua or UA_CHROME
+    events, page, seen_pages = [], url, set()
+    for _ in range(months):
+        if page in seen_pages:
+            break
+        seen_pages.add(page)
+        _status, text = fetch_text(page, headers={"User-Agent": ua})
+        events.extend(parse_xdgp_month(text, venue, address, tz, skip_genres, genre_venues))
+        nxt = re.search(r'<a href="([^"]+)" class="next__link"', text or "")
+        if not nxt:
+            break
+        page = html.unescape(nxt.group(1))
+    return _dedupe_future([e for e in events if e.get("url")])
+
+
+# --- PatronTicket "Performances" block on a venue's WordPress page (The Lost Church) ---
+def parse_patronticket_wp_cards(text, sections=None, tz=EASTERN, default_time=None, now=None):
+    """Show cards a PatronTicket (Salesforce) venue prints on its WordPress home page: title, ticket
+    page and date. The cards carry no time: default_time ("19:30") stands in, marked time_unknown.
+    sections maps words of a heading over a run of cards ("san francisco") to [venue, address]; with
+    sections given, cards under any other heading (another city) are left out."""
+    now = now or datetime.now(tz)
+    hh, mm = (int(x) for x in (default_time or "19:00").split(":"))
+    sections = {k.lower(): v for k, v in (sections or {}).items()}
+    events = []
+    parts = re.split(r'(<h1 class="wp-block-heading[^>]*>.*?</h1>)', text or "", flags=re.S)
+    place = (None, None) if sections else ("", None)
+    for part in parts:
+        if part.startswith('<h1 class="wp-block-heading'):
+            heading = _vbo_text(part).lower()
+            match = next((v for k, v in sections.items() if k in heading), None)
+            if match:
+                place = tuple(match)
+            elif sections and "upcoming" in heading:
+                place = (None, None)
+            continue
+        if place[0] is None:
+            continue
+        for card in re.split(r'<div class="performances_performance\b', part)[1:]:
+            title = re.search(r'<h1 class="title">(.*?)</h1>', card, re.S)
+            link = re.search(r'<a href="(https://[^"]+)"', card)
+            mon = re.search(r'<div class="month">\s*([A-Za-z]{3})', card)
+            dd = re.search(r'<h2 class="day">\s*(\d{1,2})', card)
+            yy = re.search(r'<div class="year">\s*(\d{4})', card)
+            if not (title and mon and dd and yy):
+                continue
+            try:
+                month_no = datetime.strptime(mon.group(1).title(), "%b").month
+                dt = datetime(int(yy.group(1)), month_no, int(dd.group(1)), hh, mm, tzinfo=tz)
+            except ValueError:
+                continue
+            if dt.date() < now.date():
+                continue
+            name = re.sub(r"\s*[–—-]\s*(?:SF|San Francisco|Santa Rosa|SR)\s*$", "", _vbo_text(title.group(1)), flags=re.I)
+            e = {"name": name, "date": dt.astimezone(timezone.utc).isoformat(), "time_unknown": True,
+                 "url": html.unescape(link.group(1)) if link else None}
+            if place[0]:
+                e["venue"] = place[0]
+            if place[1]:
+                e["address"] = place[1]
+            img = re.search(r"background: url\((https://[^\" )]+)", card)
+            if img:
+                e["image"] = html.unescape(img.group(1))
+            events.append(e)
+    return events
+
+
+def scrape_patronticket_wp(url, ua, sections=None, tz=EASTERN, default_time=None):
+    """A PatronTicket venue's WordPress page with the "Performances" block (one card per show, linked to
+    its Salesforce ticket page). The ticket site itself is an app with no readable listing."""
+    _status, text = fetch_text(url, headers={"User-Agent": ua or UA_CHROME})
+    return _dedupe_future([e for e in parse_patronticket_wp_cards(text, sections, tz, default_time) if e.get("url")],
+                          grace_hours=24)
 
 
 GENERIC_SCRAPERS = {
@@ -20168,9 +20500,14 @@ GENERIC_SCRAPERS = {
     "elfsight": scrape_elfsight_calendar,
     "ovationtix": scrape_ovationtix_calendar,
     "bandzoogle": scrape_bandzoogle_calendar,
+    "vbo": scrape_vbo_calendar,
+    "eventon": scrape_eventon,
+    "xdgp": scrape_xdgp_calendar,
+    "patronticket_wp": scrape_patronticket_wp,
 }
 _DISCOVERED_KWARGS = {"venue", "address", "widget_id", "link_re", "skip_text_re", "own_location",
-                      "address_fallback", "drop_zero_price"}
+                      "address_fallback", "drop_zero_price", "site_id", "skip_genres", "genre_venues",
+                      "sections", "default_time"}
 
 
 def _discovered_scraper(scraper, venue_name=None, drop_re=None, links=None, category=None):
