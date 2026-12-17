@@ -24,7 +24,7 @@ EXAMPLE_PROMPTS = (
 FLYER_UPLOAD = False   # Boston's submission form can read a flyer image with Google's Gemini API
 # --- End of settings ---
 
-EFFECTIVE_DATE = "November 29, 2026"
+EFFECTIVE_DATE = "December 15, 2026"
 PAGES = ("privacy", "terms", "support")
 
 _CSS = """
@@ -86,7 +86,9 @@ def _privacy_main():
   <li><strong>The AI-assistant connector.</strong> When you use {SITE_NAME} from an assistant such as Claude or
   ChatGPT, the assistant sends us the search you asked for: dates, an area or neighborhood, a category, price
   limits, keywords, and, only if you ask for events near you, an approximate location. We use it to answer that
-  request and don't store it or link it to you. The connector doesn't see your chats, your account or your files,
+  request and don't store it or link it to you. We do keep a daily count of how many times each connector tool
+  was used and for which city, with nothing else: no search words, locations, IP addresses or anything that
+  identifies you or your assistant. The connector doesn't see your chats, your account or your files,
   and its answers contain only public event listings.</li>
   </ul>
 
@@ -154,11 +156,17 @@ def _terms_main():
   and you let us publish, edit and remove them. Don't submit spam, ads, private events or anything illegal or
   harmful. We may decline or remove any submission.</p>
 
-  <h2>Using our data, feeds and connector</h2>
-  <p>You're welcome to use the listings, feeds (RSS, iCal, JSON) and connector for personal use and in AI
-  assistants, as long as you link back to the event or to {SITE_NAME}. Please don't overload the service with
-  automated requests, resell the data, or present it as your own. Event descriptions and images belong to their
-  owners.</p>
+  <h2>Using our listings, feeds and connector</h2>
+  <p>You're welcome to browse the site, subscribe to the RSS and iCal feeds, and ask an AI assistant about events
+  (through our connector or by having it read a page for you), as long as you link back to the event or to
+  {SITE_NAME}.</p>
+  <p>Without our written permission you may not scrape, crawl or bulk-download the site, or copy its listings
+  into another events site, app, newsletter, database or dataset, whether for sale or for free. That includes
+  automated tools that read the listings from our pages. The selection, arrangement and editing of the listings
+  is our work; our pages contain marked entries that let us recognize copies, and we will ask hosts and app
+  stores to take copied listings down. Search engines may index the site as usual. If you'd like to use the
+  data, write to {_mail()}.</p>
+  <p>Event descriptions and images belong to their owners.</p>
 
   <h2>Liability</h2>
   <p>To the extent the law allows, {SITE_NAME} and its operator aren't liable for any loss or damage arising from

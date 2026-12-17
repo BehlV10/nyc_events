@@ -1,0 +1,65 @@
+[
+ {
+  "id": 3922,
+  "date": "2026-11-29T13:15:18",
+  "date_gmt": "2026-11-29T21:15:18",
+  "modified": "2026-12-04T18:22:02",
+  "slug": "simple-ruckus-josh-beemish",
+  "link": "https://bazaarcafe.com/events/simple-ruckus-josh-beemish/",
+  "title": {
+   "rendered": "Solstice Celebration, Ruckus and the Dan Arwady Trio"
+  },
+  "class_list": [
+   "post-3922",
+   "ajde_events",
+   "type-ajde_events",
+   "status-publish",
+   "has-post-thumbnail",
+   "hentry",
+   "event_type-music2",
+   "event_type-showforprintedflyer"
+  ]
+ },
+ {
+  "id": 3918,
+  "date": "2026-10-24T21:39:41",
+  "date_gmt": "2026-10-25T04:39:41",
+  "modified": "2026-11-29T13:42:30",
+  "slug": "traumacheez",
+  "link": "https://bazaarcafe.com/events/traumacheez/",
+  "title": {
+   "rendered": "TraumaCheez"
+  },
+  "class_list": [
+   "post-3918",
+   "ajde_events",
+   "type-ajde_events",
+   "status-publish",
+   "has-post-thumbnail",
+   "hentry",
+   "event_type-music2",
+   "event_type-showforprintedflyer"
+  ]
+ },
+ {
+  "id": 3920,
+  "date": "2026-10-24T21:40:00",
+  "date_gmt": "2026-10-25T04:40:00",
+  "modified": "2026-11-29T13:29:54",
+  "slug": "rubina-opera",
+  "link": "https://bazaarcafe.com/events/rubina-opera/",
+  "title": {
+   "rendered": "Rubina Mazurka&#8217;s Festive Fabulations"
+  },
+  "class_list": [
+   "post-3920",
+   "ajde_events",
+   "type-ajde_events",
+   "status-publish",
+   "has-post-thumbnail",
+   "hentry",
+   "event_type-music2",
+   "event_type-showforprintedflyer"
+  ]
+ }
+]

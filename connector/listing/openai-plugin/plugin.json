@@ -1,25 +1,26 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "nyc-boston-events",
-  "version": "1.0.0",
-  "description": "Search thousands of upcoming events in New York City and the Boston area (concerts, comedy, nightlife, theater, markets, family and free events), gathered daily from hundreds of venue calendars. Every answer links to the event's own page.",
+  "version": "1.1.0",
+  "description": "Search thousands of upcoming events in New York City, the Boston area and the SF Bay Area (concerts, comedy, nightlife, theater, markets, family and free events), gathered daily from hundreds of venue calendars. Every answer links to the event's own page.",
   "author": { "name": "NYC Fun Events", "email": "hello@nycfunevents.com", "url": "https://nycfunevents.com" },
   "homepage": "https://nycfunevents.com/support/#assistant",
-  "keywords": ["events", "things to do", "new york", "nyc", "boston", "cambridge", "concerts", "comedy", "free events", "nightlife"],
+  "keywords": ["events", "things to do", "new york", "nyc", "boston", "cambridge", "san francisco", "bay area", "concerts", "comedy", "free events", "nightlife"],
   "extensions": {
     "com.openai": {
       "auth": { "type": "none" },
       "interface": {
         "displayName": "NYC & Boston Events",
         "shortDescription": "Find things to do tonight",
-        "longDescription": "Find out what's on in New York City and the Boston area. Ask for comedy, live music, DJ nights, theater, film, markets, family events, free events and more, by date (today, tonight, this weekend or a specific day), borough or city, neighborhood, category, price and start time, or ask what's happening near a neighborhood or venue.\n\nListings come from NYC Fun Events (nycfunevents.com) and Wicked Boston Events (wickedbostonevents.com), independent, ad-free calendars that gather events from hundreds of venue and organizer calendars and refresh at least twice a day. Results cover the next two weeks and include the time, venue, area, price and a link to each event's own page so you can check details and get tickets from the venue.\n\nRead-only and free: no sign-in, and it never sees your chats or account.",
+        "longDescription": "Find out what's on in New York City, the Boston area and the San Francisco Bay Area. Ask for comedy, live music, DJ nights, theater, film, markets, family events, free events and more, by date (today, tonight, this weekend or a specific day), borough, city or region, neighborhood, category, price and start time, or ask what's happening near a neighborhood or venue.\n\nListings come from NYC Fun Events (nycfunevents.com, including its SF Bay Area page) and Wicked Boston Events (wickedbostonevents.com), independent, ad-free calendars that gather events from hundreds of venue and organizer calendars and refresh at least twice a day. Results cover the next two weeks and include the time, venue, area, price and a link to each event's own page so you can check details and get tickets from the venue, plus a link to the site's page for the whole category or neighborhood.\n\nRead-only and free: no sign-in, and it never sees your chats or account.",
         "developerName": "NYC Fun Events",
         "category": "Lifestyle",
         "capabilities": [
           "Search events by date, area, category, price and keywords",
           "Find events near a neighborhood, venue or location",
           "Look up one event's full listing",
-          "List event categories and areas with counts"
+          "List event categories and areas with counts",
+          "Write an area's events as a ready-to-paste Reddit post (text only; it never posts)"
         ],
         "websiteURL": "https://nycfunevents.com",
         "supportURL": "https://nycfunevents.com/support/",
@@ -71,7 +72,7 @@
           ],
           "negative": [
             { "description": "Ticket purchases aren't supported (read-only listings)", "prompt": "Buy me two tickets to a Knicks game tonight." },
-            { "description": "Cities outside NYC and the Boston area aren't covered", "prompt": "What concerts are happening in Los Angeles this weekend?" },
+            { "description": "Cities outside NYC, the Boston area and the SF Bay Area aren't covered", "prompt": "What concerts are happening in Los Angeles this weekend?" },
             { "description": "Unrelated request that shouldn't call the app", "prompt": "Write a short poem about autumn in New York." }
           ]
         },
@@ -81,7 +82,7 @@
       },
       "publication": {
         "countries": ["US"],
-        "release_notes": "Initial release: search NYC and Boston-area events by date, area, category, price and location, look up single events, and browse categories and areas."
+        "release_notes": "Initial release: search NYC, Boston-area and SF Bay Area events by date, area, category, price and location, look up single events, and browse categories and areas."
       }
     }
   }

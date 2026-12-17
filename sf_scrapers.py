@@ -1059,6 +1059,23 @@ def _parse_pacific_time(text, default_hour=20, default_min=0):
     return h, minute, False
 
 
+def _time_element_start(card, day):
+    """(hour, minute) from a card's own <time datetime="2026-12-17T18:00:00-08:00">, or None. The Exploratorium
+    prints "6 - 10pm" across two such elements, so the text alone only offers the 10pm end. Counts only with a
+    clock time, a real UTC offset, and the same date as the card's text."""
+    for el in card.select("time[datetime]"):
+        stamp = (el.get("datetime") or "").strip()
+        if not re.match(r"\d{4}-\d\d-\d\d[T ]\d\d:\d\d.*[+-]\d\d:?\d\d$", stamp):
+            continue
+        try:
+            local = datetime.fromisoformat(re.sub(r"([+-]\d\d)(\d\d)$", r"\1:\2", stamp)).astimezone(PACIFIC)
+        except ValueError:
+            continue
+        if local.date() == day and (local.hour or local.minute):
+            return local.hour, local.minute
+    return None
+
+
 def _infer_year(month, day, ref_date=None):
     ref = ref_date or datetime.now(PACIFIC).date()
     yr = ref.year
@@ -2449,6 +2466,9 @@ def scrape_generic_cards_sf(url, ua, selector="article", venue=None, address=Non
         norm_t = re.sub(r"(\d{1,2})\s*[–-]\s*\d{1,2}(?::\d{2})?\s*(am|pm)", r"\1 \2", norm_t, flags=re.I)
         h, mi, time_unk = _parse_pacific_time(norm_t, default_hour=default_hour, default_min=0)
         try:
+            start = _time_element_start(card, datetime(yr, mo, dy).date())
+            if start:
+                (h, mi), time_unk = start, False
             dt = datetime(yr, mo, dy, h, mi, tzinfo=PACIFIC).astimezone(timezone.utc)
         except ValueError:
             continue
@@ -3014,7 +3034,10 @@ def scrape_orange_walrus(url, ua):
 def scrape_tnew_sf(url, ua, venue=None, address=None, lat=None, lng=None, category="music", days=HORIZON_DAYS + 5):
     """Tessitura TNEW box office (secure.<venue>/events): the calendar page fills itself from a public
     POST to /api/products/productionseasons, one production per show with its performances. Used by
-    Freight & Salvage. Each performance links to its own TNEW purchase page."""
+    Freight & Salvage. Each performance links to its own TNEW purchase page.
+
+    The feed keeps calling a cancelled show on sale; only its purchase page says otherwise, and those pages
+    answer automated reads with a bot challenge. Add a show found to be off to scrapers.CANCELLED_EVENTS."""
     base = url.split("/events")[0].rstrip("/")
     today = datetime.now(PACIFIC).date()
     body = {"productionSeasonIdFilter": [], "keywordIds": None, "keywords": [],
@@ -3161,8 +3184,8 @@ def scrape_sf_performances(url, ua, today=None):
 
 
 # Generic calendar engines for venues found by scripts/discover_venues.py --city sf, each set to
-# read times without an offset as Pacific. (TicketWeb, VenuePilot, Elfsight and the plain-HTML
-# NYC readers that assume Eastern are left out.)
+# read times without an offset as Pacific. (TicketWeb and the plain-HTML NYC readers that assume
+# Eastern are left out.)
 SF_GENERIC_SCRAPERS = {
     "tribe": functools.partial(scrape_tribe_events_api, tz=PACIFIC),
     "squarespace": scrape_squarespace_calendar,
@@ -3172,8 +3195,15 @@ SF_GENERIC_SCRAPERS = {
     "dice_venue": scrape_dice_venue,
     "eventbrite_org": scrape_eventbrite_organizer,
     "wix": nyc_scrapers.scrape_wix_events,
+    "withfriends": functools.partial(nyc_scrapers.scrape_withfriends, tz=PACIFIC),
     "venuepilot": functools.partial(nyc_scrapers.scrape_venuepilot, tz=PACIFIC),
     "elfsight": functools.partial(nyc_scrapers.scrape_elfsight_calendar, tz=PACIFIC),
+    # One reader per ticketing platform (SF Playhouse, Z Space, Bazaar Cafe, Bankhead, The Lost Church)
+    "vbo": functools.partial(nyc_scrapers.scrape_vbo_calendar, tz=PACIFIC),
+    "ovationtix": functools.partial(nyc_scrapers.scrape_ovationtix_calendar, tz=PACIFIC),
+    "eventon": functools.partial(nyc_scrapers.scrape_eventon, tz=PACIFIC),
+    "xdgp": functools.partial(nyc_scrapers.scrape_xdgp_calendar, tz=PACIFIC),
+    "patronticket_wp": functools.partial(nyc_scrapers.scrape_patronticket_wp, tz=PACIFIC),
 }
 SF_DISCOVERED_SOURCES_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sf_discovered_sources.json")
 
@@ -3535,6 +3565,7 @@ def get_all_sf_events(force=False):
     # Preserve deterministic order matching SF_VENUES
     order = {v["name"]: i for i, v in enumerate(SF_VENUES)}
     results.sort(key=lambda r: order.get(r["venue"], 999))
+    nyc_scrapers.drop_cancelled_events(results, tz=PACIFIC)
     return {
         "city": "sf",
         "venues": results,

@@ -1142,6 +1142,105 @@
       "added": "2026-12-10",
       "check": "42 upcoming, 2 match aggregator listings, 40 not on aggregators, 42 with descriptions, 0 with prices",
       "venue_name": "United Irish Cultural Center"
+    },
+    {
+      "name": "Silver Sprocket (Withfriends)",
+      "venue": "Silver Sprocket",
+      "url": "https://withfriends.co/silver_sprocket/events",
+      "scraper": "withfriends",
+      "default_category": "books",
+      "added": "2026-12-13"
+    },
+    {
+      "name": "San Francisco Playhouse (VBO box office)",
+      "venue": "San Francisco Playhouse",
+      "url": "https://www.sfplayhouse.org/sfph/get-tickets",
+      "scraper": "vbo",
+      "kwargs": {
+        "venue": "San Francisco Playhouse",
+        "address": "450 Post St, San Francisco, CA 94102"
+      },
+      "default_category": "theater",
+      "from_website": "https://sfplayhouse.org/",
+      "added": "2026-12-16",
+      "note": "VBO embed: SiteID read from the page; links open the performance on this page (?eid=&edid=)"
+    },
+    {
+      "name": "Z Space (OvationTix)",
+      "venue": "Z Space",
+      "url": "https://web.ovationtix.com/trs/cal/34231",
+      "scraper": "ovationtix",
+      "kwargs": {
+        "venue": "Z Space",
+        "address": "450 Florida St, San Francisco, CA 94110"
+      },
+      "default_category": "theater",
+      "from_website": "https://www.zspace.org/",
+      "added": "2026-12-16",
+      "note": "OvationTix client 34231; times read as Pacific"
+    },
+    {
+      "name": "Bazaar Cafe (EventON)",
+      "venue": "Bazaar Cafe",
+      "url": "https://bazaarcafe.com/calendar/",
+      "scraper": "eventon",
+      "kwargs": {
+        "venue": "Bazaar Cafe",
+        "address": "5927 California St, San Francisco, CA 94121"
+      },
+      "default_category": "music",
+      "from_website": "https://bazaarcafe.com/",
+      "added": "2026-12-16",
+      "note": "event posts from /wp-json/wp/v2/ajde_events, times from each post's schema.org data"
+    },
+    {
+      "name": "The Lost Church San Francisco (PatronTicket)",
+      "venue": "The Lost Church",
+      "url": "https://thelostchurch.org/",
+      "scraper": "patronticket_wp",
+      "kwargs": {
+        "sections": {
+          "san francisco": [
+            "The Lost Church",
+            "988 Columbus Ave, San Francisco, CA 94133"
+          ]
+        },
+        "default_time": "19:30"
+      },
+      "default_category": "music",
+      "from_website": "https://thelostchurch.org/",
+      "added": "2026-12-16",
+      "note": "home page show cards (dates only, time shown as unknown); Santa Rosa cards left out"
+    },
+    {
+      "name": "Bankhead Theater / Livermore Valley Arts (event calendar)",
+      "venue": "Bankhead Theater",
+      "url": "https://livermorearts.org/event-calendar/",
+      "scraper": "xdgp",
+      "kwargs": {
+        "venue": "Bankhead Theater",
+        "address": "2400 First St, Livermore, CA 94550",
+        "skip_genres": [
+          "classes"
+        ],
+        "genre_venues": [
+          [
+            "performing-arts",
+            "Bankhead Theater",
+            "2400 First St, Livermore, CA 94550"
+          ],
+          [
+            "visual-arts",
+            "Bothwell Arts Center",
+            "2466 8th St, Livermore, CA 94550"
+          ]
+        ]
+      },
+      "drop_re": "(?i)\\bVIP Tour\\b",
+      "default_category": "theater",
+      "from_website": "https://livermorearts.org/",
+      "added": "2026-12-16",
+      "note": "PatronTicket venue; its WordPress calendar carries every performance time"
     }
   ],
   "pending": [],

@@ -28,6 +28,7 @@ they add that area's events to the list in place, read from its week.json, and t
 (?with=bed-stuy). Day and category chips filter the list.
 """
 
+import hashlib
 import json
 import os
 import re
@@ -35,6 +36,7 @@ import shutil
 from datetime import datetime, timedelta
 from html import escape
 
+import event_rank
 import nyc_geo
 import seo
 import venue_pages
@@ -205,7 +207,8 @@ def area_info(slug):
 def areas_of(e, geo=None):
     """Every neighbourhood page an event is listed on (slugs), the one it is in first. Pinned events: the
     hand-drawn outlines (and their borders), then the city's areas around the pin, leaving out the city's
-    version of a hand-drawn one. Unpinned events: the feed's tag, for the hand-drawn four only."""
+    version of a hand-drawn one. Unpinned events: the feed's tag, for the hand-drawn four only, else the
+    neighbourhood the venue text names when that is all it gives (a secret address in Bushwick)."""
     if "_hoods" in e and geo is None:
         return e["_hoods"]
     geo = _usable_geo(e, geo)
@@ -215,7 +218,7 @@ def areas_of(e, geo=None):
         city = [s for s in (venue_pages.venue_slug(n) for n in nyc_geo.areas_at(lat, lng)) if s not in NEIGHBORHOODS]
         slugs = (drawn[:1] + city + drawn[1:]) if drawn and neighborhood_at(lat, lng) else city + drawn
     else:
-        tag = _tag_slug(e)
+        tag = _tag_slug(e) or _named_area_slug(e)
         slugs = [tag] if tag else []
     e["_hoods"] = list(dict.fromkeys(slugs))
     return e["_hoods"]
@@ -255,6 +258,56 @@ def _tag_slug(e):
     return None
 
 
+# Words around a neighbourhood's name when the address is withheld: "TBA - Secret Bushwick Location",
+# "Private residence in Dumbo, Brooklyn".
+_WITHHELD_RE = re.compile(r"\b(?:tba|tbd|secret|private|undisclosed|hidden|mystery)\b")
+_WITHHELD_FILLER = {"tba", "tbd", "secret", "private", "undisclosed", "hidden", "mystery", "location", "venue", "address",
+                    "place", "space", "spot", "residence", "home", "apartment", "loft", "warehouse", "in", "at", "near",
+                    "the", "a", "to", "be", "announced"}
+
+# Parts of joined area names that are ordinary words or bar names on their own.
+_AREA_PART_SKIP = {"bedford", "stuyvesant", "green", "rugby", "utopia", "erasmus", "travis", "concourse", "country club"}
+
+
+def _area_names():
+    """{lowercase name: slug} for every neighbourhood name that means one page: the hand-drawn ones' tags, the
+    city areas' full names, then the parts of joined names ("Downtown Brooklyn-DUMBO-Boerum Hill" -> "dumbo").
+    A part shared by several areas ("Upper East Side", "Murray Hill") is left out."""
+    if not hasattr(_area_names, "_cache"):
+        names = {tag: slug for slug, h in NEIGHBORHOODS.items() for tag in h["tags"]}
+        parts = {}
+        for slug, a in city_areas().items():
+            names.setdefault(a["name"].lower(), slug)
+            for part in a["name"].lower().split("-"):
+                parts.setdefault(part.strip(), set()).add(slug)
+        for part, slugs in parts.items():
+            if len(slugs) == 1 and len(part) > 3 and part not in _AREA_PART_SKIP:
+                names.setdefault(part, next(iter(slugs)))
+        if "bedford-stuyvesant" in names:
+            names["bed-stuy"] = names["bedford-stuyvesant"]
+        _area_names._cache = names
+    return _area_names._cache
+
+
+def _named_area_slug(e):
+    """The neighbourhood page for a venue that gives only a neighbourhood ("Bushwick (Brooklyn, NY)",
+    "Williamsburg (RSVP for address)", "TBA - Secret Bushwick Location"), or None. Shows at a secret address
+    are placed this way."""
+    from venues_geo import _named_borough
+
+    venue = (e.get("venue") or "").lower()
+    name = re.split(r"[(,]", venue)[0].strip()
+    if _WITHHELD_RE.search(name):
+        name = " ".join(w for w in re.findall(r"[a-z0-9'-]*[a-z0-9]", name) if w not in _WITHHELD_FILLER)
+    slug = _area_names().get(name)
+    if not slug:
+        return None
+    text = f"{venue} {(e.get('address') or '').lower()}"
+    if nyc_geo.outside_nyc_text(text) or _named_borough(text) not in (None, area_info(slug)["borough"]):
+        return None   # "Chelsea, MA", or Brooklyn's Chinatown
+    return slug
+
+
 def neighborhood_of(e, geo=None):
     """The hand-drawn neighbourhood an event belongs to: by its pin when it has one, else by the feed's tag."""
     geo = _usable_geo(e, geo)
@@ -268,6 +321,7 @@ def neighborhood_index(dated, days=NEIGHBORHOOD_DAYS):
     events: the next `days` days, start order. "near" counts events shared with each other area (borders)."""
     from template import listing_sold_out
 
+    event_rank.tag(dated)
     out = {slug: {"slug": slug, "events": [], "near": {}} for slug in NEIGHBORHOODS}
     # Whole days: "the next 7 days" runs to midnight on the last one, so on a Sunday afternoon next Sunday
     # evening's shows are listed too (they used to fall off at this time of day a week out).
@@ -371,6 +425,8 @@ def _event_json(e):
            "n": e.get("name") or "Event", "u": e.get("url") or "", "v": venue_pages.display_venue(
                e.get("venue") or e.get("_source_venue") or ""), "s": venue_pages.street_line(e),
            "c": (e.get("category") or "").lower(), "k": icon, "h": hue}
+    if "_rank" in e:
+        rec["q"] = e["_rank"]
     if _is_event_free(e):
         rec["f"] = 1
     elif e.get("price"):
@@ -518,8 +574,27 @@ _HOOD_CSS = """
   .hood-about summary { cursor:pointer; color:var(--fg); }
   .hood-about p { max-width:680px; }
   .nearby { margin-top:28px; }
+  .rd-open { margin:14px 0 0; }
+  #hood-reddit { margin:12px 0 0; padding:16px; border:1px solid var(--border); border-radius:12px; background:var(--card); font-size:14px; }
+  #hood-reddit h2 { margin:0 0 4px; font-size:17px; } #hood-reddit p { margin:0 0 12px; color:var(--muted); }
+  #hood-reddit p:last-child { margin:10px 0 0; }
+  #hood-reddit select, #hood-reddit .rd-f input, #hood-reddit textarea { font:inherit; font-size:16px; color:var(--fg); background:var(--bg);
+    border:1px solid var(--border); border-radius:8px; padding:6px 8px; }
+  #hood-reddit .rd-f { display:block; margin:0 0 10px; color:var(--muted); font-size:13px; }
+  #hood-reddit .rd-f input, #hood-reddit textarea { display:block; box-sizing:border-box; width:100%; margin-top:4px; }
+  #hood-reddit textarea { font:13px/1.45 ui-monospace,Menlo,Consolas,monospace; resize:vertical; }
+  #hood-reddit .chip.here { cursor:pointer; } #hood-reddit .chip:disabled { opacity:.5; cursor:default; }
+  .rd-row { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin:0 0 10px; }
+  #hood-reddit .rd-slide span { color:var(--fg); font-size:14px; } #hood-reddit .rd-slide b { margin-left:6px; }
+  #hood-reddit .rd-slide input { padding:0; height:28px; border:0; background:none; accent-color:var(--accent); cursor:pointer; }
+  #hood-reddit .rd-chars { margin:-4px 0 12px; font-size:13px; font-variant-numeric:tabular-nums; }
+  #hood-reddit .rd-chars.over { color:#e5484d; font-weight:600; }
+  .rd-check { display:flex; gap:8px; align-items:center; margin:0 0 12px; }
+  .rd-on .ev { grid-template-columns:24px 58px 64px minmax(0,1fr); }
+  .ev-pick { width:20px; height:20px; margin:3px 0 0; accent-color:var(--accent); }
   @media (max-width:640px) {
     .ev { grid-template-columns:46px 52px minmax(0,1fr); gap:10px; }
+    .rd-on .ev { grid-template-columns:22px 46px 52px minmax(0,1fr); }
     .ev-img { width:52px; height:52px; }
     .hood-search input { width:150px; }
     .hood-bar .row { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; }
@@ -534,7 +609,7 @@ var root=document.getElementById('hood'); if(!root) return;
 document.documentElement.classList.add('hood-js');
 var me=root.getAttribute('data-slug'), base=root.getAttribute('data-base');
 var list=document.getElementById('hood-list'), countEl=document.getElementById('hood-count');
-var serverHTML=list.innerHTML, on=[], day='week', cat='', free=false, cache={}, names={};
+var serverHTML=list.innerHTML, on=[], day='week', cat='', free=false, cache={}, names={}, rd=null;
 document.querySelectorAll('.chip.near').forEach(function(a){names[a.getAttribute('data-slug')]=a.getAttribute('data-name');});
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function today(){return new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York'}).format(new Date());}
@@ -579,7 +654,7 @@ function apply(){
   list.querySelectorAll('.day').forEach(function(sec){
     var d=sec.getAttribute('data-day'), dayOk=d>=t&&(day==='week'||(day==='today'&&d===t)||(we&&we[d])), any=false;
     sec.querySelectorAll('.ev').forEach(function(li){
-      var ok=dayOk&&(!cat||li.getAttribute('data-cat')===cat)&&(!free||li.hasAttribute('data-free'));
+      var ok=dayOk&&(!rd||rd.dayOk(d))&&(!cat||li.getAttribute('data-cat')===cat)&&(!free||li.hasAttribute('data-free'));
       li.hidden=!ok; if(ok){any=true;n++;}
     });
     sec.hidden=!any;
@@ -591,7 +666,22 @@ function apply(){
   var empty=document.getElementById('hood-empty'); empty.hidden=!!n;
   var q=on.length?'?with='+on.join(','):location.pathname;
   if(history.replaceState) history.replaceState(null,'',q+location.hash);
+  if(rd) rd.sync();
 }
+var rdBtn=document.getElementById('hood-rd-btn');
+function reddit(){
+  if(rd){rd.toggle(); return;}
+  if(rdBtn.disabled) return; rdBtn.disabled=true;
+  var s=document.createElement('script'); s.src=rdBtn.getAttribute('data-src');
+  s.onerror=function(){rdBtn.disabled=false; s.remove();};
+  s.onload=function(){rdBtn.disabled=false; rd=window.hoodReddit({root:root,list:list,esc:esc,today:today,apply:apply,
+    names:function(){return [root.getAttribute('data-name')].concat(on.map(function(x){return names[x];}));},
+    records:function(){var slugs=[me].concat(on); return Promise.all(slugs.map(load)).then(function(all){var seen={},out=[];
+      all.forEach(function(rs,i){rs.forEach(function(r){if(!seen[r.id]){seen[r.id]=1; out.push(Object.assign({},r,{_area:i?names[slugs[i]]:''}));}});}); return out;});}});
+    rd.toggle();};
+  document.head.appendChild(s);
+}
+if(rdBtn) rdBtn.addEventListener('click',reddit);
 document.querySelectorAll('.chip.near').forEach(function(a){
   a.setAttribute('role','button'); a.setAttribute('aria-pressed','false');
   a.addEventListener('click',function(ev){ev.preventDefault(); var s=a.getAttribute('data-slug'), i=on.indexOf(s);
@@ -618,8 +708,129 @@ if(input){
 var want=(new URLSearchParams(location.search).get('with')||'').split(',').filter(function(s){return names[s];});
 want.forEach(function(s){on.push(s); var a=document.querySelector('.chip.near[data-slug="'+s+'"]'); if(a) a.setAttribute('aria-pressed','true');});
 if(on.length) draw(); else apply();
+function unlisted(){ if(!rdBtn||location.hash!=='#reddit') return; rdBtn.parentNode.hidden=false; if(!rd||document.getElementById('hood-reddit').hidden) reddit(); }
+unlisted(); window.addEventListener('hashchange',unlisted);
 })();
 </script>"""
+
+
+# "Make a Reddit post" (for a neighborhood subreddit's moderator): not shown to ordinary visitors. Only a link to the
+# page's #reddit shows the button and loads this. reddit_post.js is the layout, shared with the connector's make_reddit_post tool; this is the panel.
+_REDDIT_PANEL_JS = r"""
+window.hoodReddit=function(api){
+  var root=api.root, list=api.list, panel=document.getElementById('hood-reddit'), btn=document.getElementById('hood-rd-btn');
+  var recs={}, open=false, run=0, count=null, byHand={}, best=[], bestKey='';   // count: the slider, null until it's moved
+  panel.innerHTML='<h2>Make a Reddit post</h2>'
+    +'<p>Slide to choose how many events, tick or untick any below, then copy. The filters, nearby neighborhoods and dates all apply.</p>'
+    +'<div class="rd-row"><label>From <select id="rd-from"></select></label><label>To <select id="rd-to"></select></label>'
+    +'</div>'
+    +'<label class="rd-f rd-slide"><span>How many events <b id="rd-n"></b></span><input type="range" id="rd-count" min="0" step="1" aria-describedby="rd-how"></label>'
+    +'<p id="rd-how">The strongest are added first: our roundup picks, places our roundups keep choosing, then one-off events, with something for every day that has a good one. Weekly nights, classes, support groups and links we avoid on Reddit (Eventbrite, Instagram, Posh) come last.</p>'
+    +'<label class="rd-check"><input type="checkbox" id="rd-site" checked> Include one line linking to '+api.esc(root.getAttribute('data-site'))+'</label>'
+    +'<label class="rd-f">Title<input id="rd-title" readonly></label>'
+    +'<label class="rd-f">Post<textarea id="rd-body" rows="10" readonly aria-describedby="rd-chars"></textarea></label>'
+    +'<p id="rd-chars" class="rd-chars"></p>'
+    +'<div class="rd-row"><button type="button" class="chip here" id="rd-copy">Copy post</button><button type="button" class="chip" id="rd-copy-title">Copy title</button>'
+    +'<button type="button" class="chip" id="rd-close">Close</button><span id="rd-msg" role="status"></span></div>'
+    +'<p>On Reddit, switch the post box to Markdown before pasting.</p>';
+  function $(id){return document.getElementById(id);}
+  var from=$('rd-from'), to=$('rd-to'), body=$('rd-body'), title=$('rd-title'), msg=$('rd-msg'), slide=$('rd-count'), chars=$('rd-chars');
+  function pick(r){
+    return {title:r.n,url:r.u,venue:r.v,date:r.d,time:r.w?r.t.slice(11,16):null,price:r.p,free:!!r.f,category:r.c,place:r._area,
+      also:r.a?r.a.charAt(0).toLowerCase()+r.a.slice(1).replace(/\.$/,''):''};
+  }
+  // The listed events from strongest to weakest, and how many of them to start with.
+  function rank(rows){
+    var key=rows.map(function(r){return r.id;}).join();
+    if(key!==bestKey){bestKey=key; best=rankPicks(rows.map(function(r){var p=pick(r); p.id=r.id; p.rank=r.q; return p;}));}
+    if(count!==null) return Math.min(count,best.length);
+    var days={}, good=0;
+    best.forEach(function(p){days[p.date]=1; if(postableLink(p.url)&&!isRoutine(p)) good++;});
+    return Math.min(good,defaultCount(Object.keys(days).length));
+  }
+  function shown(){
+    var out=[]; list.querySelectorAll('.day').forEach(function(s){ if(!s.hidden) s.querySelectorAll('.ev').forEach(function(li){ if(!li.hidden) out.push(li); }); });
+    return out;
+  }
+  function write(){
+    var all=shown().map(function(li){return recs[li.getAttribute('data-id')];}).filter(Boolean), top={};
+    var most=rank(all);   // also works out `best`
+    best.slice(0,most).forEach(function(p){top[p.id]=1;});
+    var on={}, rows=all.filter(function(r){return on[r.id]=r.id in byHand?byHand[r.id]:!!top[r.id];});
+    list.querySelectorAll('.ev-pick').forEach(function(x){var id=x.parentNode.getAttribute('data-id'); if(id in on) x.checked=on[id];});
+    slide.max=all.length; slide.value=rows.length; $('rd-n').textContent=rows.length+' of '+all.length;
+    slide.setAttribute('aria-valuetext',rows.length+' of '+all.length+' events');
+    msg.textContent=''; $('rd-copy').disabled=$('rd-copy-title').disabled=!rows.length;
+    var names=api.names(), place=names.length>1?names.slice(0,-1).join(', ')+' and '+names[names.length-1]:root.getAttribute('data-place');
+    var post=rows.length?redditPost({place:place,from:from.value,to:to.value,picks:collapseRepeats(rows.map(pick)),
+      site:$('rd-site').checked?{name:root.getAttribute('data-site'),url:root.getAttribute('data-url'),area:root.getAttribute('data-name')}:null}):{title:'',body:''};
+    title.value=post.title; body.value=post.body;
+    var n=postLength(post.body), over=n>REDDIT_MAX_CHARS;
+    chars.textContent=n.toLocaleString('en-US')+' of '+REDDIT_MAX_CHARS.toLocaleString('en-US')+' characters allowed in a Reddit post'+(over?'. Too long: choose fewer events.':'');
+    chars.classList.toggle('over',over);
+  }
+  function sync(){
+    if(!open) return;
+    var mine=++run;
+    api.records().then(function(rs){
+      if(mine!==run||!open) return;
+      recs={}; rs.forEach(function(r){recs[r.id]=r;});
+      list.querySelectorAll('.ev').forEach(function(li){
+        var r=recs[li.getAttribute('data-id')], box=li.querySelector('.ev-pick');
+        if(!r) return;
+        if(!box){box=document.createElement('input'); box.type='checkbox'; box.className='ev-pick'; box.setAttribute('aria-label','Include '+r.n); li.insertBefore(box,li.firstChild);}
+      });
+      write();
+    });
+  }
+  function copy(field,what){
+    function done(ok){msg.textContent=ok?what+' copied':'Copy didn\u2019t work here: select the text and copy it'; if(!ok){field.focus(); field.select();}}
+    if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(field.value).then(function(){done(true);},function(){done(false);});
+    else {field.focus(); field.select(); var ok=false; try{ok=document.execCommand('copy');}catch(e){} done(ok);}
+  }
+  function toggle(v){
+    open=v; panel.hidden=!v; btn.setAttribute('aria-expanded',v?'true':'false'); root.classList.toggle('rd-on',v);
+    if(v) fillDates(); else list.querySelectorAll('.ev-pick').forEach(function(x){x.remove();});
+    api.apply();
+  }
+  function fillDates(){
+    if(from.options.length) return;
+    var t=api.today(), d=new Date(t+'T12:00:00Z'), html='';
+    for(var i=0;i<=7;i++){var iso=d.toISOString().slice(0,10); html+='<option value="'+iso+'">'+shortDate(iso)+'</option>'; d.setUTCDate(d.getUTCDate()+1);}
+    from.innerHTML=to.innerHTML=html; to.selectedIndex=6;
+  }
+  list.addEventListener('change',function(e){ if(e.target.className!=='ev-pick') return;
+    byHand[e.target.parentNode.getAttribute('data-id')]=e.target.checked; write(); });
+  slide.addEventListener('input',function(){count=Number(slide.value); byHand={}; write();});
+  from.addEventListener('change',function(){if(to.value<from.value) to.value=from.value; api.apply();});
+  to.addEventListener('change',function(){if(to.value<from.value) from.value=to.value; api.apply();});
+  $('rd-site').addEventListener('change',write); $('rd-close').addEventListener('click',function(){toggle(false); btn.focus();});
+  $('rd-copy').addEventListener('click',function(){copy(body,'Post');}); $('rd-copy-title').addEventListener('click',function(){copy(title,'Title');});
+  return {toggle:function(){toggle(!open);}, sync:sync, dayOk:function(d){return !open||(d>=from.value&&d<=to.value);}};
+};
+"""
+
+
+def reddit_js():
+    """/neighborhoods/reddit.js: the shared post layout and the page's panel, or "" when the layout file isn't here."""
+    if not hasattr(reddit_js, "_cache"):
+        path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "connector", "reddit_post.js")
+        try:
+            with open(path, encoding="utf-8") as f:
+                layout = re.sub(r"(?m)^export ", "", f.read())
+            reddit_js._cache = "(function(){\n" + layout + _REDDIT_PANEL_JS + "})();\n"
+        except OSError:
+            reddit_js._cache = ""
+    return reddit_js._cache
+
+
+def _reddit_button():
+    js = reddit_js()
+    if not js:
+        return ""
+    version = hashlib.md5(js.encode("utf-8")).hexdigest()[:8]
+    return (f'<button type="button" class="chip" id="hood-rd-btn" data-src="../reddit.js?v={version}" aria-expanded="false" '
+            f'aria-controls="hood-reddit">Make a Reddit post</button>')
 
 
 def _cat_label(c):
@@ -693,7 +904,8 @@ def render_neighborhood_page(n, hoods, site_url=None):
              f'<p>{escape(h["about"])} Places within a block or two of the edge are listed on both neighborhoods\' pages.</p></details>'
              if h.get("about") else "")
     main_html = f"""  {_SPRITE}
-  <div id="hood" data-slug="{slug}" data-name="{escape(h['name'])}" data-base="../../">
+  <div id="hood" data-slug="{slug}" data-name="{escape(h['name'])}" data-place="{escape(h['place'])}" data-base="../../"
+    data-site="{escape(seo.SITE_NAME)}" data-url="{escape(seo.page_url(path, site_url))}">
   <div class="hood-hero">
     <div class="hood-top"><p class="hood-crumb"><a href="../">Neighborhoods</a> / {escape(borough)}</p>
       <label class="hood-search js-only"><input id="hood-q" list="hood-dl" placeholder="Go to a neighborhood" aria-label="Go to another neighborhood"><datalist id="hood-dl"></datalist></label></div>
@@ -704,6 +916,8 @@ def render_neighborhood_page(n, hoods, site_url=None):
     <div class="row"><span class="chip here">{escape(h['name'])}</span>{('<span class="lbl">Add nearby</span>' + near_html) if near_html else ""}</div>
     <div class="row js-only">{day_html}<span class="lbl"></span>{cat_html}</div>
   </div>
+  <div class="rd-open js-only" hidden>{_reddit_button() if shown else ""}</div>
+  <section id="hood-reddit" aria-label="Make a Reddit post" hidden></section>
   <p class="hood-count" id="hood-count" aria-live="polite"></p>
   <div id="hood-list">{_day_sections(rows)}</div>
   <p class="hood-empty" id="hood-empty" hidden>Nothing matches. Try the next 7 days, turn off a filter, or add a nearby neighborhood.</p>
@@ -766,6 +980,11 @@ def write_neighborhood_pages(base_dir, hoods, site_url=None):
         json.dump({area_info(s)["name"]: s for s in hoods if area_info(s) and _listed(s, hoods)}, f,
                   ensure_ascii=False, separators=(",", ":"))
     written.append(path)
+    if reddit_js():
+        path = os.path.join(root, "reddit.js")
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(reddit_js())
+        written.append(path)
     for slug, n in hoods.items():
         h = area_info(slug)
         if not h:

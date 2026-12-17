@@ -1405,7 +1405,7 @@ class TestCardRangeStartTime(unittest.TestCase):
             "Thursday, December 10, 2026 | 5:30–8:30 p.m. | Preregistration Required": (17, 30),
             "Tuesday, December 8, 2026 | 4:30–7:30 p.m.*": (16, 30),
             "11–1 p.m.": (11, 0), "12–3 p.m.": (12, 0), "10 a.m.–8 p.m.": (10, 0), "9-11 pm": (21, 0),
-            "11–2 am": (23, 0), "Doors 7pm, show 8pm": (19, 0), "Dec 3 - 7 pm show": (19, 0), "12/3-7pm": (19, 0),
+            "11–2 am": (23, 0), "Doors 7pm, show 8pm": (20, 0), "Dec 3 - 7 pm show": (19, 0), "12/3-7pm": (19, 0),
             "no time": None,
         }
         for text, want in cases.items():

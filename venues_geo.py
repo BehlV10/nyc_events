@@ -132,7 +132,12 @@ VENUE_COORDINATES: Dict[str, Tuple[float, float, str, str, str]] = {
     "salon on kingston": (40.6762, -73.9414, "Crown Heights", "105 Kingston Ave, Brooklyn, NY", "Salon on Kingston"),
     "barzakh cafe": (40.6738, -73.9304, "Crown Heights", "147 Utica Ave, Brooklyn, NY", "Barzakh Café"),
     "barzakh café": (40.6738, -73.9304, "Crown Heights", "147 Utica Ave, Brooklyn, NY", "Barzakh Café"),
-    "brooklyn community pride center": (40.6800, -73.9466, "Crown Heights", "1360 Fulton St, Brooklyn, NY", "Brooklyn Community Pride Center"),
+    "brooklyn community pride center": (40.6687, -73.9547, "Crown Heights", "1561 Bedford Ave, Brooklyn, NY", "Brooklyn Community Pride Center"),
+    "another world": (40.6755, -73.9497, "Crown Heights", "629 Nostrand Ave, Brooklyn, NY", "Another World"),
+    "bedford central presbyterian church": (40.6766, -73.9496, "Crown Heights", "1200 Dean St, Brooklyn, NY", "Bedford Central Presbyterian Church"),
+    "the nonbinarian bookstore": (40.6681, -73.9533, "Crown Heights", "1130 President St, Brooklyn, NY", "The Nonbinarian Bookstore"),
+    "word brooklyn": (40.7291, -73.9572, "Greenpoint", "126 Franklin St, Brooklyn, NY", "WORD Brooklyn"),
+    "recirculation": (40.8368, -73.9465, "Washington Heights", "876 Riverside Dr, New York, NY", "Recirculation"),
     "the rabbit hole astoria": (40.7591, -73.9197, "Astoria", "38-04 Broadway, Astoria, NY", "The Rabbit Hole"),
     "boris & horton": (40.7292, -73.9814, "East Village", "195 Avenue A, New York, NY", "Boris & Horton"),
     "holographic studios": (40.7227, -73.9847, "East Village", "172 E 2nd St, New York, NY", "Holographic Studios"),
@@ -541,6 +546,8 @@ VENUE_COORDINATES: Dict[str, Tuple[float, float, str, str, str]] = {
     "pioneer works": (40.6797, -74.0116, "Red Hook", "159 Pioneer St, Brooklyn, NY", "Pioneer Works Red Hook"),
     "brooklyn public library": (40.6725, -73.9682, "Grand Army Plaza", "10 Grand Army Plaza, Brooklyn, NY", "Brooklyn Public Library Central"),
     "bpl": (40.6725, -73.9682, "Grand Army Plaza", "10 Grand Army Plaza, Brooklyn, NY", "Brooklyn Public Library Central"),
+    "brooklyn public library central branch": (40.6725, -73.9682, "Grand Army Plaza", "10 Grand Army Plaza, Brooklyn, NY", "Brooklyn Public Library Central"),
+    "brooklyn museum": (40.6713, -73.9638, "Prospect Heights", "200 Eastern Parkway, Brooklyn, NY 11238", "Brooklyn Museum"),
 
     # === QUEENS ===
     "knockdown center": (40.7157, -73.9150, "Maspeth", "52-19 Flushing Ave, Queens, NY", "Knockdown Center"),

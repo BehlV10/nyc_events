@@ -1449,7 +1449,7 @@ def build_seo_directory_html():
   <h2>NYC event guides</h2>
   <p>{links}</p>
   <p><a href="venues/">Every NYC venue we list</a> · <a href="neighborhoods/">This week by neighborhood</a></p>
-  <p class="seo-feeds"><a href="feed.xml">RSS feed</a> · <a href="events.ics">Subscribe in your calendar (iCal)</a> · <a href="events.json">JSON data</a></p>
+  <p class="seo-feeds"><a href="feed.xml">RSS feed</a> · <a href="events.ics">Subscribe in your calendar (iCal)</a></p>
 </nav>"""
 
 
@@ -1508,7 +1508,7 @@ def build_llms_txt(total_events, n_sources, site_url=None, exclude=()):
 
 ## Data
 - [Interactive calendar]({page_url('', site_url)}): filter by borough, neighborhood, category, price, and time; map and "near me" views.
-- [events.json]({page_url('events.json', site_url)}): machine-readable export of every listing with venue, time, price, and coordinates.
+- [Events connector for AI assistants](https://mcp.nycfunevents.com/mcp): an MCP server (search_events, events_near) with every listing, the same data the site shows. Use it instead of crawling pages.
 - [RSS feed]({page_url('feed.xml', site_url)}): the next week of upcoming events.
 - [iCalendar feed]({page_url('events.ics', site_url)}): subscribe in Apple, Google, or Outlook calendar.
 - Every guide below and every venue page has its own feed.xml and events.ics in its folder.

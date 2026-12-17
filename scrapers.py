@@ -3,6 +3,7 @@
 import base64
 import collections
 import html
+import string
 import json
 import os
 import re
@@ -355,6 +356,35 @@ class FetchDeadlineExceeded(requests.exceptions.Timeout):
     """The whole download took longer than its wall-clock budget."""
 
 
+class IncompleteListing(Exception):
+    """A paged listing stopped early because a page wouldn't load. Carries what was read, so
+    _scrape_one can add it to the last full copy instead of replacing that copy with a short list."""
+
+    def __init__(self, events, cause):
+        super().__init__(f"listing cut short: {cause}")
+        self.events = events
+
+
+LISTING_RETRY_WAITS = (4, 8)  # doubling pauses before the 2nd and 3rd tries of a listing page
+
+
+def _listing_page(load):
+    """load(), tried again with growing pauses when the connection or server fails. None for a 404
+    (the page after the last one). A site that refuses us is never asked again; other errors raise."""
+    for wait in (*LISTING_RETRY_WAITS, None):
+        try:
+            return load()
+        except SiteRefused:
+            raise
+        except requests.RequestException as exc:
+            status = getattr(getattr(exc, "response", None), "status_code", None)
+            if status == 404:
+                return None
+            if wait is None or (status is not None and status not in RETRY_STATUSES - {429}) or _past_run_deadline():
+                raise
+            time.sleep(wait)
+
+
 def fetch_text(url, headers=None, timeout=15, max_seconds=30, max_bytes=8_000_000):
     """GET a page with a hard wall-clock deadline and return (status_code, text).
 
@@ -478,6 +508,15 @@ COMEDY_VENUES = {
     "new york comedy club", "magnet theater", "the pit", "peoples improv theater",
     "caveat", "flop house comedy", "brooklyn comedy collective", "tiny cupboard"
 }
+
+# Comedy clubs with a game bar, readings and film nights too: there the title decides the category.
+COMEDY_AND_MORE_VENUES = ("tiny cupboard",)
+_GAME_BAR_TITLES = (
+    ("books", re.compile(r"(?i)\b(?:book club|writing hour)\b")),
+    ("art", re.compile(r"(?i)\b(?:crafts?|paint|sculpt|clay)\b")),
+    ("music", re.compile(r"(?i)\bkaraoke\b")),
+    ("community", re.compile(r"(?i)\b(?:singles|mixer)\b")),
+)
 
 CINEMA_VENUES = (
     "film society of lincoln center", "film at lincoln center", "walter reade theater",
@@ -817,7 +856,14 @@ def guess_category(text, default="community", venue=None, source_url=None):
     if venue:
         v_low = venue.lower()
         if any(cv in v_low for cv in COMEDY_VENUES):
-            return "comedy"
+            if not any(cv in v_low for cv in COMEDY_AND_MORE_VENUES):
+                return "comedy"
+            # Its poetry open mic, chess club and movie night are not comedy shows
+            for cat, pattern in _GAME_BAR_TITLES:
+                if pattern.search(text or ""):
+                    return cat
+            by_title = guess_category(text, default, source_url=source_url)
+            return default if by_title == "community" else by_title
         if any(fv in v_low for fv in CINEMA_VENUES) and "house of wax" not in v_low:
             return "film"
         if any(bt in v_low for bt in BROADWAY_THEATRES) and not any(k in v_low for k in ["comedy", "film", "cinema"]):
@@ -940,7 +986,7 @@ def is_placeholder_or_closed_event(title: str) -> bool:
     # 2. "No event / no show / no music / no jam / no gypsy jazz"
     if re.search(r"\bno\s+([\w\s]+\s+)?(event|events|show|shows|live\s+music|music|performance|performances|band|bands|jam|jams|open\s+mic|dancing|dance|jazz)\b", t, re.I):
         # Guard against band/show names like "No Cover", "No Bad Chords", "No Static", "No Pressure", "No Friends"
-        if not re.search(r"\bno\s+(cover|bad|pressure|static|relation|doubt|friends|more|guarantee|limit|worries|regrets|stopping)\b", t, re.I):
+        if not re.search(r"\bno\s+(cover|name|bad|pressure|static|relation|doubt|friends|more|guarantee|limit|worries|regrets|stopping)\b", t, re.I):
             return True
 
     # 2b. Relocated shows: "[moved to Brooklyn Steel!] Artist" — the new venue lists it too
@@ -2158,6 +2204,89 @@ def _resolve_allevents_links(results, ua=None, page_limit=None, detail_limit=Non
     return relinked
 
 
+GUIDE_ORGANIZERS_PATH = os.path.join(CACHE_DIR, "_eventbrite_guide_events.json")
+GUIDE_LOOKUPS_PER_RUN = 60
+GUIDE_LOOKUPS_PER_VENUE = 3       # different shows looked up per venue in a source, over the file's lifetime
+GUIDE_LOOKUP_TTL = 60 * 86400     # who runs an event doesn't change; look again after this
+
+
+def _lookup_guide_organizers(results, ua=None, path=None, limit=None, details=None, tracked=None, sleep=time.sleep):
+    """Find out who runs the Eventbrite events that DoNYC, other guides and venue calendars link to, for
+    _discover_eventbrite_organizers (AllEvents listings are looked up in _resolve_allevents_links).
+
+    One request per show, soonest first, at most GUIDE_LOOKUPS_PER_VENUE shows for each venue a source lists:
+    a club with a page per night is one organizer, not sixty. Stops as soon as Eventbrite refuses.
+    Returns how many were looked up."""
+    ua, path = ua or UA_CHROME, path or GUIDE_ORGANIZERS_PATH
+    limit = GUIDE_LOOKUPS_PER_RUN if limit is None else limit
+    details = details or _eventbrite_event_details
+    if tracked is None:
+        tracked = {name for _k, _i, name, _c in _load_eventbrite_organizers()}
+    now = time.time()
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            known = {k: v for k, v in json.load(f).items() if now - v.get("ts", 0) < GUIDE_LOOKUP_TTL}
+    except (OSError, ValueError):
+        known = {}
+
+    results = list(results)  # other passes may append while this one runs
+    ours, todo = set(), []   # events an organizer feed of ours already has, by event and series id
+    today = datetime.now(EASTERN).date()
+    for r in results:
+        source = str(r.get("venue") or "")
+        for e in list(r.get("events") or []):
+            m = _EB_EVENT_ID_RE.search(e.get("url") or "")
+            if not m:
+                continue
+            if source in tracked or e.get("_eb_series"):
+                ours.update(x for x in (m.group(1), e.get("_eb_series")) if x)
+                continue
+            if source.startswith("AllEvents"):
+                continue
+            try:
+                when = datetime.fromisoformat(str(e.get("date")).replace("Z", "+00:00"))
+            except ValueError:
+                continue
+            when = when if when.tzinfo else when.replace(tzinfo=EASTERN)
+            if when.astimezone(EASTERN).date() >= today:
+                todo.append((when, m.group(1), (source, (e.get("venue") or "").lower()), _title_key(e.get("name"))))
+    todo.sort()
+
+    shows = {}  # (source, venue) -> titles looked up, now or in an earlier run
+    for _when, event_id, place, title in todo:
+        if event_id in known:
+            shows.setdefault(place, set()).add(title)
+    fetched = 0
+    for _when, event_id, place, title in todo:
+        done = shows.setdefault(place, set())
+        if event_id in ours or event_id in known or title in done or len(done) >= GUIDE_LOOKUPS_PER_VENUE:
+            continue
+        if fetched >= limit or _past_run_deadline():
+            break
+        if fetched:
+            sleep(EVENTBRITE_API_GAP)
+        fetched += 1
+        try:
+            info = details(event_id, ua)
+        except SiteRefused:
+            break
+        except requests.HTTPError as exc:
+            if exc.response is not None and exc.response.status_code in (403, 405, 429):
+                break
+            continue
+        except Exception:
+            continue
+        known[event_id] = {"organizer_id": info.get("organizer_id"), "organizer_name": info.get("organizer_name"), "ts": now}
+        done.add(title)
+    try:
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(known, f)
+    except OSError:
+        pass
+    print(f"Eventbrite events linked by guides and venues: {fetched} looked up, {len(known)} organizers on file")
+    return fetched
+
+
 DISCOVERED_ORGANIZERS_PATH = os.path.join(CACHE_DIR, "_eventbrite_discovered_organizers.json")
 DISCOVER_NEW_PER_RUN = 25
 DISCOVER_MAX_TRACKED = 400
@@ -2165,8 +2294,8 @@ DISCOVER_REJECT_TTL = 30 * 86400
 
 
 def _discover_eventbrite_organizers(results, details_path=None, path=None, scrape=None, max_new=None, max_total=None,
-                                    tracked=None, sleep=time.sleep):
-    """Follow the organizers behind Eventbrite events we saw through other sources (AllEvents): once an
+                                    tracked=None, sleep=time.sleep, guide_path=None):
+    """Follow the organizers behind Eventbrite events we saw through other sources (AllEvents, guides): once an
     organizer has 2+ upcoming NYC events it is read directly from then on, in this and later runs
     (the file lives in the cached venue folder), without anyone editing eventbrite_organizers.json.
     `scrape(v)` runs one source (default _scrape_one) and returns its result dict; results gain one
@@ -2185,7 +2314,9 @@ def _discover_eventbrite_organizers(results, details_path=None, path=None, scrap
         except (OSError, ValueError):
             return {}
 
-    eb, found = _load(details_path), _load(path)
+    # Tests pass their own details_path; only the real run reads the real guide file.
+    guide_path = guide_path or (GUIDE_ORGANIZERS_PATH if details_path == EVENTBRITE_EVENTS_PATH else None)
+    eb, found = {**(_load(guide_path) if guide_path else {}), **_load(details_path)}, _load(path)
     if tracked is None:
         # Listed, excluded, or awaiting review in eventbrite_organizers.json: never auto-followed.
         tracked = {oid for _k, oid, _n, _c in _load_eventbrite_organizers()}
@@ -2419,26 +2550,31 @@ def scrape_donyc_calendar(url, ua):
 
     def day(job):
         base, max_pages = job
-        out = []
+        out, failed = [], None
         for page in range(1, max_pages + 1):
             time.sleep(0.3)  # gentle pacing; DoStuff's origin returns 521s under bursts
+            target = base if page == 1 else f"{base}?page={page}"
             try:
-                got = scrape_donyc(base if page == 1 else f"{base}?page={page}", ua)
-            except Exception:
+                got = _listing_page(lambda: scrape_donyc(target, ua))
+            except Exception as exc:
+                failed = exc
                 break
             if not got:
                 break
             out.extend(got)
-        return out
+        return out, failed
 
-    events, seen = [], set()
+    events, seen, failure = [], set(), None
     with ThreadPoolExecutor(max_workers=3) as ex:
-        for day_events in ex.map(day, jobs):
+        for day_events, failed in ex.map(day, jobs):
+            failure = failure or failed
             for e in day_events:
                 key = (e["name"].lower(), (e.get("date") or "")[:10], (e.get("venue") or "").lower())
                 if key not in seen:
                     seen.add(key)
                     events.append(e)
+    if failure:
+        raise IncompleteListing(events, failure)
     return events
 
 
@@ -3893,6 +4029,37 @@ def scrape_the_stand_west(url, ua):
     return _dedupe_future(events)
 
 
+def scrape_eastville_comedy(url, ua):
+    """Eastville Comedy Club (487 Atlantic Ave, Boerum Hill, Brooklyn). The site renders an
+    'Available show listings' <ul> where each <li> is '<a href="/shows/...">Title</a> — YYYY-MM-DD HH:MM:SS (America/New_York)'."""
+    soup = fetch_soup(url, ua)
+    events = []
+    for li in soup.find_all("li"):
+        a = li.find("a", href=re.compile(r"^/shows/\d+"))
+        if not a:
+            continue
+        title = re.sub(r"\s+", " ", a.get_text(" ", strip=True)).strip()
+        if not title:
+            continue
+        m = re.search(r"(\d{4}-\d{2}-\d{2})\s+(\d{2}:\d{2}:\d{2})", li.get_text(" ", strip=True))
+        if not m:
+            continue
+        try:
+            dt = datetime.strptime(f"{m.group(1)} {m.group(2)}", "%Y-%m-%d %H:%M:%S").replace(tzinfo=EASTERN)
+        except ValueError:
+            continue
+        events.append({
+            "name": title,
+            "date": dt.astimezone(timezone.utc).isoformat(),
+            "url": urljoin(url, a["href"]),
+            "venue": "Eastville Comedy Club",
+            "address": "487 Atlantic Ave, Brooklyn, NY 11217",
+            "price": None,
+            "category": "comedy",
+        })
+    return _dedupe_future(events)
+
+
 def scrape_elsewhere_brooklyn(url, ua):
     """Elsewhere Brooklyn — multi-room live music, rooftop, and club schedules."""
     try:
@@ -4054,6 +4221,23 @@ def scrape_tiny_cupboard(url, ua):
     except Exception:
         pass
     return events
+
+
+def scrape_tiny_cupboard_games(url, ua):
+    """The Tiny Cupboard's game bar, backyard and meetups: poetry open mic, chess, Catan, D&D, karaoke,
+    craft nights. See tiny_cupboard.py."""
+    import tiny_cupboard
+
+    def get(u):
+        resp = _SESSION.get(u, headers={"User-Agent": ua or UA_CHROME}, timeout=30)
+        resp.raise_for_status()
+        resp.encoding = "utf-8"  # the bundle is served without a charset
+        return resp.text
+
+    today, exceptions = datetime.now(EASTERN).date(), _load_recurring_exceptions()
+    days = [today + timedelta(days=n) for n in range(HORIZON_DAYS + 1)]
+    return _dedupe_future(tiny_cupboard.fetch(
+        get, days, lambda d, name: _is_recurring_cancelled(d, tiny_cupboard.VENUE, name, exceptions=exceptions)))
 
 
 def scrape_seatgeek_nyc(_url, _ua):
@@ -5120,6 +5304,93 @@ def scrape_bluenote(url, ua, venue=None, address=None):
     return events
 
 
+def parse_sony_hall(html_text, now=None):
+    """One page of Sony Hall's show list (the Blue Note group's WordPress theme). Each li.show-group
+    holds a title, a <time datetime>, 'DOORS 6:00pm | SHOW 8:00pm' and a Ticketmaster link. A show the
+    hall called off keeps its card with 'This Event Has Been Canceled' above the title: those come
+    back as _cancelled notes so the build drops ticket-seller copies of it."""
+    now = now or datetime.now(timezone.utc)
+    soup = BeautifulSoup(html_text or "", "html.parser")
+    events = []
+    for sg in soup.select("li.show-group"):
+        h2 = sg.find("h2")
+        t_tag = sg.find("time", attrs={"datetime": True})
+        if not h2 or not t_tag:
+            continue
+        title = " ".join(h2.get_text(" ", strip=True).split())
+        prefix = sg.select_one(".prefix-text")
+        cancelled = bool(prefix and re.search(r"cancel+ed|postponed", prefix.get_text(" ", strip=True), re.I))
+        tod = sg.select_one(".tod")
+        m_tm = re.search(r"show\s*(\d{1,2})(?::(\d{2}))?\s*(am|pm)", tod.get_text(" ", strip=True) if tod else "", re.I)
+        try:
+            d = datetime.strptime(t_tag["datetime"][:10], "%Y-%m-%d").date()
+        except ValueError:
+            continue
+        if m_tm:
+            hr = int(m_tm.group(1)) % 12 + (12 if m_tm.group(3).lower() == "pm" else 0)
+            local = datetime(d.year, d.month, d.day, hr, int(m_tm.group(2) or 0), tzinfo=EASTERN)
+        else:
+            local = datetime(d.year, d.month, d.day, 20, 0, tzinfo=EASTERN)
+        # An 11 PM show is still on until it starts; skip only shows already begun.
+        if local.astimezone(timezone.utc) < now:
+            continue
+        buy = sg.select_one(".ticket-link a[href]")
+        info = h2.find("a", href=True)
+        page = urljoin("https://sonyhall.com/", info["href"]) if info else "https://sonyhall.com/shows/"
+        entry = {
+            "name": title[:120],
+            "date": local.astimezone(timezone.utc).isoformat(),
+            "url": page,
+            "venue": "Sony Hall",
+            "address": "235 W 46th St, New York, NY 10036",
+            "price": None,
+            "category": "music",
+        }
+        if buy and "ticketmaster.com" in buy["href"]:
+            entry["ticket_url"] = buy["href"]
+        if cancelled:
+            entry["_cancelled"] = True
+        elif not m_tm:
+            entry["time_unknown"] = True
+        events.append(entry)
+    return events
+
+
+def scrape_sony_hall(url, ua, max_pages=12):
+    """Sony Hall (Times Square): the first 10 shows come with the page, the rest 10 at a time from the
+    theme's admin-ajax 'p13_shows_ajax' call, until it answers 'all done'."""
+    events = []
+    try:
+        resp = _SESSION.get(url, headers={"User-Agent": ua}, timeout=15)
+        resp.raise_for_status()
+        events.extend(parse_sony_hall(resp.text))
+        m_month = re.search(r"id='current-month' value='([^']*)'", resp.text)
+        month = m_month.group(1) if m_month else ""
+        for page in range(1, max_pages):
+            r = _SESSION.post("https://sonyhall.com/wp-admin/admin-ajax.php", headers={"User-Agent": ua}, timeout=15, data={
+                "action": "p13_shows_ajax", "ppp": 10, "offset": page * 10,
+                "venues": '[{"venue":"Sony Hall","ticket_brand_param":"sonyhall"}]',
+                "buyTix": "get tickets", "filters[type]": "regular", "currentMonth": month})
+            if r.status_code != 200 or not r.text.strip() or r.text.strip() == "all done":
+                break
+            got = parse_sony_hall(r.text)
+            m_month = re.findall(r"class='group-month'[^>]*value='([^']*)'", r.text)
+            month = m_month[-1] if m_month else month
+            if not got and "show-group" not in r.text:
+                break
+            events.extend(got)
+            time.sleep(0.5)
+    except Exception:
+        pass
+    seen, out = set(), []
+    for e in events:
+        k = (e["name"].lower(), e["date"])
+        if k not in seen:
+            seen.add(k)
+            out.append(e)
+    return out
+
+
 def scrape_brooklyn_bowl(url, ua, venue=None, address=None):
     """Brooklyn Bowl — direct calendar with official Ticketmaster ticket links."""
     u = url or "https://brooklyn.brooklynbowl.com/shows/all"
@@ -5968,14 +6239,22 @@ def scrape_le_poisson_rouge(url, ua):
     """Le Poisson Rouge (LPR) Greenwich Village direct concert calendar."""
     events = []
     seen = set()
+    failure = None
     today = datetime.now(EASTERN).date()
     for page in range(1, 4):
         purl = url if page == 1 else f"{url.rstrip('/')}/page/{page}/"
-        try:
+
+        def load():
             resp = _SESSION.get(purl, headers={"User-Agent": ua or UA_CHROME}, timeout=12)
             resp.raise_for_status()
-            soup = BeautifulSoup(resp.text, "html.parser")
-        except Exception:
+            return BeautifulSoup(resp.text, "html.parser")
+
+        try:
+            soup = _listing_page(load)
+        except Exception as exc:
+            failure = exc
+            break
+        if soup is None:
             break
         cards = soup.select(".event")
         if not cards:
@@ -6036,6 +6315,8 @@ def scrape_le_poisson_rouge(url, ua):
                 "price": None,
                 "time_unknown": not m_time,
             })
+    if failure:
+        raise IncompleteListing(events, failure)
     return events
 
 
@@ -6504,6 +6785,8 @@ def scrape_eventbrite_organizer(url, ua, max_pages=4):
             if img_url:
                 e["image"] = img_url
             _apply_sold_out(e, _eb_availability(ev))
+            if ev.get("series_id"):
+                e["_eb_series"] = str(ev["series_id"])  # see _apply_series_venues
             events.append(e)
         pag = data.get("pagination") or {}
         continuation = pag.get("continuation")
@@ -6734,9 +7017,12 @@ _CLOSURE_TITLE_RE = re.compile(
 )
 
 
-def scrape_squarespace_calendar(url, ua, venue=None, address=None, title_strip_re=None):
+def scrape_squarespace_calendar(url, ua, venue=None, address=None, title_strip_re=None, own_location=False,
+                                title_prefix=""):
     """Squarespace native JSON calendar API scraper. title_strip_re: a regex for text a club puts
-    before every title ("WED 8 & 9:30 - Band"), removed so the title matches other listings."""
+    before every title ("WED 8 & 9:30 - Band"), removed so the title matches other listings.
+    own_location: a presenter with no house of its own, so each event's hall and address win.
+    title_prefix: put before every title, for a group whose own titles don't name it ("Pop-Up Performance")."""
     events = []
     now = datetime.now(timezone.utc)
     try:
@@ -6763,7 +7049,7 @@ def scrape_squarespace_calendar(url, ua, venue=None, address=None, title_strip_r
                 domain = "/".join(url.split("/")[:3])
                 full_url = f"{domain}{full_url}"
             entry = {
-                "name": title,
+                "name": title_prefix + title,
                 "date": iso,
                 "url": full_url or url,
                 "venue": venue,
@@ -6772,6 +7058,10 @@ def scrape_squarespace_calendar(url, ua, venue=None, address=None, title_strip_r
             }
             if address:
                 entry["address"] = address
+            place = item.get("location") or {}
+            if own_location and place.get("addressTitle"):
+                entry["venue"] = place["addressTitle"].strip()
+                entry["address"] = ", ".join(x.strip() for x in (place.get("addressLine1"), place.get("addressLine2")) if x)
             events.append(entry)
     except Exception:
         pass
@@ -6876,77 +7166,58 @@ def scrape_nyc_trivia_list(_url, ua, weeks=3):
     return events
 
 
-def scrape_nyc_trivia_league(_url, ua):
-    """NYC Trivia League — 70+ neighborhood pubs & breweries across 5 boroughs."""
+_NTL_SLOT_RE = re.compile(
+    r"(?P<monthly>monthly\s+)?(?P<kind>mixtape\s+bingo|trivia|bingo)\s+"
+    r"(?P<day>mon|tues|wednes|thurs|fri|satur|sun)days?,?\s*(?P<h>\d{1,2})(?::(?P<m>\d{2}))?\s*(?P<ap>am|pm)",
+    re.I,
+)
+_NTL_DAYS = {"mon": 0, "tues": 1, "wednes": 2, "thurs": 3, "fri": 4, "satur": 5, "sun": 6}
+
+
+def parse_nyc_trivia_league_slots(tagline):
+    """'Trivia Tuesdays, 7pm + Mixtape Bingo Wednesdays, 7:30pm + ...' -> [(kind, weekday, hour, minute)].
+    A bar can host both games on different nights. 'Monthly' nights are left out: the listing
+    doesn't say which week."""
+    slots = []
+    for m in _NTL_SLOT_RE.finditer(tagline or ""):
+        if m.group("monthly"):
+            continue
+        hour = int(m.group("h")) % 12 + (12 if m.group("ap").lower() == "pm" else 0)
+        kind = "bingo" if "bingo" in m.group("kind").lower() else "trivia"
+        slot = (kind, _NTL_DAYS[m.group("day").lower()], hour, int(m.group("m") or 0))
+        if slot not in slots:
+            slots.append(slot)
+    return slots
+
+
+def parse_nyc_trivia_league(html_text, today=None, weeks=2):
+    """Cards from the league's listings HTML. Each card carries an inline SVG with its own
+    <?xml?> and <!DOCTYPE> header, which throws html.parser off, so SVGs are cut first."""
+    html_text = re.sub(r"<\?xml[^>]*\?>|<!DOCTYPE[^>]*>|<svg\b.*?</svg>", "", html_text or "", flags=re.S | re.I)
+    soup = BeautifulSoup(html_text, "html.parser")
+    today = today or datetime.now(EASTERN).date()
+    rec_exc = _load_recurring_exceptions()
     events = []
-    try:
-        resp = _SESSION.post(
-            "https://nyctrivialeague.com/jm-ajax/get_listings/",
-            data={"per_page": 100, "page": 1},
-            headers={"User-Agent": ua},
-            timeout=12,
-        )
-        resp.raise_for_status()
-        soup = BeautifulSoup(resp.json().get("html", ""), "html.parser")
-        today = datetime.now(EASTERN).date()
-        weeks = 2
-        for a in soup.select("article"):
-            title_el = a.select_one(".card__title")
-            tagline_el = a.select_one(".card__tagline")
-            link_el = a.select_one("a[href]")
-            if not title_el or not tagline_el:
-                continue
-            bar_name = title_el.get_text(strip=True)
-            tagline = tagline_el.get_text(strip=True)
-            event_url = link_el.get("href") if link_el else "https://nyctrivialeague.com/"
-            m_day = re.search(r"\b(mondays?|tuesdays?|wednesdays?|thursdays?|fridays?|saturdays?|sundays?)\b", tagline, re.IGNORECASE)
-            m_time = re.search(r"(\d{1,2})(?::(\d{2}))?\s*(am|pm)", tagline, re.IGNORECASE)
-            if not m_day:
-                continue
-            weekday = _WEEKDAYS.get(m_day.group(1).lower())
-            if weekday is None:
-                continue
-            hour = 19
-            minute = 0
-            if m_time:
-                hour = int(m_time.group(1))
-                minute = int(m_time.group(2) or 0)
-                ampm = m_time.group(3).lower()
-                if ampm == "pm" and hour != 12:
-                    hour += 12
-                elif ampm == "am" and hour == 12:
-                    hour = 0
-            ahead = (weekday - today.weekday()) % 7
-            first_day = today + timedelta(days=ahead)
-            data_cat = (a.get("data-categories") or "").lower()
-            lat_str = a.get("data-latitude")
-            lng_str = a.get("data-longitude")
-            borough_name = None
-            if "brooklyn" in data_cat:
-                borough_name = "Brooklyn"
-            elif "queens" in data_cat:
-                borough_name = "Queens"
-            elif "manhattan" in data_cat:
-                borough_name = "Manhattan"
-            elif "bronx" in data_cat:
-                borough_name = "The Bronx"
-            elif "staten" in data_cat:
-                borough_name = "Staten Island"
-
-            venue_display = f"{bar_name} ({borough_name})" if borough_name else bar_name
-            lat_val = None
-            lng_val = None
-            if lat_str and lng_str:
-                try:
-                    lat_val = float(lat_str)
-                    lng_val = float(lng_str)
-                except Exception:
-                    pass
-
-            is_bingo = "bingo" in tagline.lower()
-            title_prefix = "Mixtape Bingo" if is_bingo else "NYC Trivia Night"
-            full_title = f"{title_prefix} @ {bar_name}"
-            rec_exc = _load_recurring_exceptions()
+    for a in soup.select("article"):
+        title_el = a.select_one(".card__title")
+        tagline_el = a.select_one(".card__tagline")
+        if not title_el or not tagline_el:
+            continue
+        bar_name = title_el.get_text(strip=True)
+        link_el = a.select_one("a[href]")
+        event_url = link_el.get("href") if link_el else "https://nyctrivialeague.com/"
+        data_cat = (a.get("data-categories") or "").lower()
+        borough_name = next((name for key, name in (("brooklyn", "Brooklyn"), ("queens", "Queens"),
+                             ("manhattan", "Manhattan"), ("bronx", "The Bronx"), ("staten", "Staten Island"))
+                             if key in data_cat), None)
+        venue_display = f"{bar_name} ({borough_name})" if borough_name else bar_name
+        try:
+            lat_val, lng_val = float(a.get("data-latitude")), float(a.get("data-longitude"))
+        except (TypeError, ValueError):
+            lat_val = lng_val = None
+        for kind, weekday, hour, minute in parse_nyc_trivia_league_slots(tagline_el.get_text(" ", strip=True)):
+            full_title = f"{'Mixtape Bingo' if kind == 'bingo' else 'NYC Trivia Night'} @ {bar_name}"
+            first_day = today + timedelta(days=(weekday - today.weekday()) % 7)
             for w in range(weeks):
                 d = first_day + timedelta(weeks=w)
                 if _is_recurring_cancelled(d, venue_display, full_title, exceptions=rec_exc):
@@ -6962,8 +7233,188 @@ def scrape_nyc_trivia_league(_url, ua):
                     "price": "Free / No Cover",
                     "category": "gaming",
                 })
+    return events
+
+
+def parse_pioneer_works(next_data, now=None):
+    """Programs from pioneerworks.org/programs' __NEXT_DATA__ (Sanity documents with a calendar
+    block, so start times are exact). A cancelled program stays listed with '[Cancelled]' in its
+    title: it comes back as a _cancelled marker so the build drops copies from other sources.
+    A short run (startDate..endDate, 'March 10 & 11') becomes one listing per night."""
+    now = now or datetime.now(timezone.utc)
+    events = []
+    for doc in ((next_data.get("props") or {}).get("pageProps") or {}).get("data") or []:
+        cal = doc.get("calendar") or {}
+        title = " ".join((doc.get("title") or "").split())
+        slug = (doc.get("slug") or {}).get("current")
+        if doc.get("_type") != "program" or not title or not slug or not cal.get("startDate") or doc.get("hideFromPage"):
+            continue
+        cancelled = bool(_CANCELLED_TAG_RE.search(title))
+        if cancelled:
+            title = " ".join(_CANCELLED_TAG_RE.sub(" ", title).split())
+        try:
+            first = datetime.strptime(cal["startDate"], "%Y-%m-%d").date()
+            last = datetime.strptime(cal.get("endDate") or cal["startDate"], "%Y-%m-%d").date()
+        except ValueError:
+            continue
+        m = re.match(r"^(\d{1,2}):(\d{2})$", cal.get("startTime") or "")
+        span = (last - first).days
+        nights = span + 1 if m and 0 <= span <= 3 else 1
+        for i in range(nights):
+            d = first + timedelta(days=i)
+            hour, minute = (int(m.group(1)), int(m.group(2))) if m else (23, 59) if cancelled else (12, 0)
+            dt = datetime(d.year, d.month, d.day, hour, minute, tzinfo=EASTERN)
+            if datetime(d.year, d.month, d.day, 23, 59, tzinfo=EASTERN) < now:
+                continue
+            entry = {
+                "name": title,
+                "date": dt.astimezone(timezone.utc).isoformat(),
+                "url": f"https://pioneerworks.org/programs/{slug}",
+                "venue": "Pioneer Works",
+                "address": "159 Pioneer St, Brooklyn, NY 11231",
+                "price": None,
+                "category": "art",
+            }
+            if cancelled:
+                entry["_cancelled"] = True
+            elif not m:
+                entry["time_unknown"] = True
+            events.append(entry)
+    return events
+
+
+def scrape_pioneer_works(url, ua):
+    try:
+        resp = _SESSION.get(url, headers={"User-Agent": ua}, timeout=20)
+        resp.raise_for_status()
+        m = re.search(r'<script id="__NEXT_DATA__"[^>]*>(.*?)</script>', resp.text, re.S)
+        return parse_pioneer_works(json.loads(m.group(1))) if m else []
     except Exception:
-        pass
+        return []
+
+
+_ARTWRLD_TIME_RE = re.compile(r"(\d{1,2})(?::(\d{2}))?\s*(am|pm)?\s*(?:[-–]\s*(\d{1,2})(?::(\d{2}))?\s*)?(am|pm)", re.I)
+
+
+def _artwrld_time(text):
+    """'Opens Thursday 6:00 – 8:00 PM' / '6:00pm - 8:00pm' / '—' -> (hour, minute) or None.
+    In '6:00 – 8:00 PM' the start takes the end's am/pm."""
+    m = _ARTWRLD_TIME_RE.search(text or "")
+    if not m:
+        return None
+    ap = (m.group(3) or m.group(6)).lower()
+    return int(m.group(1)) % 12 + (12 if ap == "pm" else 0), int(m.group(2) or 0)
+
+
+def parse_artwrld(html_text, pins=None, today=None, days_ahead=60):
+    """Gallery openings and receptions from artwrld.com's New York pages. Cards (this week) and table
+    rows (later) both carry class cx-item with data-date and data-type. An opening with no stated
+    reception time is the show's first day: kept, marked time_unknown. pins: slug -> (lat, lng)
+    from the page's own data."""
+    today = today or datetime.now(EASTERN).date()
+    soup = BeautifulSoup(html_text or "", "html.parser")
+    events = []
+    for it in soup.select(".cx-item[data-date]"):
+        try:
+            d = datetime.strptime(it["data-date"][:10], "%Y-%m-%d").date()
+        except ValueError:
+            continue
+        if d < today or d > today + timedelta(days=days_ahead):
+            continue
+        link = it if it.name == "a" and it.get("href") else it.select_one("a[href]")
+        href = link.get("href") if link else None
+        if it.name == "tr":
+            cols = [td.get_text(" ", strip=True) for td in it.select("td")]
+            if len(cols) < 5:
+                continue
+            title, gallery, hood, when = cols[0], cols[1], cols[2], cols[4]
+        else:
+            title_el, meta_el = it.select_one(".cx-card-title"), it.select_one(".cx-card-meta")
+            if not title_el or not meta_el:
+                continue
+            title = title_el.get_text(" ", strip=True)
+            gallery, _, hood = meta_el.get_text(" ", strip=True).partition(" · ")
+            when_el = it.select_one(".cx-card-when")
+            when = when_el.get_text(" ", strip=True) if when_el else ""
+        if not title or not gallery or not href:
+            continue
+        hm = _artwrld_time(when)
+        local = datetime(d.year, d.month, d.day, *(hm or (12, 0)), tzinfo=EASTERN)
+        kind = it.get("data-type") or "opening"
+        name = title if kind == "event" or re.search(r"\b(opening|reception)\b", title, re.I) else f"Opening: {title}"
+        entry = {
+            "name": name[:140],
+            "date": local.astimezone(timezone.utc).isoformat(),
+            "url": urljoin("https://www.artwrld.com/", href),
+            "venue": gallery,
+            "price": "Free",
+            "category": "art",
+        }
+        slug = href.rstrip("/").rsplit("/", 1)[-1]
+        if pins and slug in pins:
+            entry["lat"], entry["lng"] = pins[slug]
+        if not hm:
+            entry["time_unknown"] = True
+        events.append(entry)
+    return events
+
+
+def _artwrld_pins(html_text):
+    pins = {}
+    chunks = re.findall(r'self\.__next_f\.push\(\[1,"(.*?)"\]\)', html_text or "", flags=re.S)
+    try:
+        flight = "".join(json.loads('"' + c + '"') for c in chunks)
+    except ValueError:
+        return pins
+    for slug, lat, lng in re.findall(r'"slug":"([^"]+)","type":"(?:exhibit|event)".*?"lat":"([^"]*)","lng":"([^"]*)"', flight):
+        try:
+            pins.setdefault(slug, (float(lat), float(lng)))
+        except ValueError:
+            pass
+    return pins
+
+
+def scrape_artwrld(url, ua):
+    """Artwrld: New York gallery and museum openings, plus opening receptions from its events page.
+    An opening the events page also lists (same gallery, same day) keeps the timed reception."""
+    events = []
+    for page in ("https://www.artwrld.com/city/new-york/events", "https://www.artwrld.com/city/new-york/openings"):
+        try:
+            resp = _SESSION.get(page, headers={"User-Agent": ua}, timeout=20)
+            resp.raise_for_status()
+            events.extend(parse_artwrld(resp.text, _artwrld_pins(resp.text)))
+        except Exception:
+            continue
+    out, seen = [], set()
+    for e in sorted(events, key=lambda e: bool(e.get("time_unknown"))):
+        k = (_norm_venue_calendar_key(e["venue"]), e["date"][:10] if e.get("time_unknown") else e["date"][:10])
+        if k in seen and (e.get("time_unknown") or e["name"].startswith("Opening: ")):
+            continue
+        seen.add(k)
+        out.append(e)
+    return out
+
+
+def scrape_nyc_trivia_league(_url, ua):
+    """NYC Trivia League — 150+ neighborhood pubs & breweries across 5 boroughs: trivia and Mixtape Bingo.
+    The listings come 100 to a page."""
+    events = []
+    page, pages = 1, 1
+    while page <= min(pages, 5):
+        try:
+            resp = _SESSION.post(
+                "https://nyctrivialeague.com/jm-ajax/get_listings/",
+                data={"per_page": 100, "page": page},
+                headers={"User-Agent": ua},
+                timeout=12,
+            )
+            resp.raise_for_status()
+            data = resp.json()
+        except Exception:
+            break
+        events.extend(parse_nyc_trivia_league(data.get("html", "")))
+        pages = int(data.get("max_num_pages") or 1)
+        page += 1
     return events
 
 
@@ -8023,16 +8474,21 @@ def scrape_luma(url, ua):
     seen = set()
     now = datetime.now(timezone.utc)
     cursor = None
+    failure = None
+
+    def load(target):
+        resp = _SESSION.get(target, headers=headers, timeout=15)
+        resp.raise_for_status()
+        return resp.json()
 
     for _ in range(12):
         req_url = api_url
         if cursor:
             req_url += f"&pagination_cursor={cursor}"
         try:
-            resp = _SESSION.get(req_url, headers=headers, timeout=15)
-            resp.raise_for_status()
-            data = resp.json()
-        except Exception:
+            data = _listing_page(lambda: load(req_url)) or {}
+        except Exception as exc:
+            failure = exc
             break
 
         entries = data.get("entries") or []
@@ -8061,8 +8517,9 @@ def scrape_luma(url, ua):
             if cursor:
                 q += f"&pagination_cursor={cursor}"
             try:
-                data = _SESSION.get(q, headers=headers, timeout=15).json()
-            except Exception:
+                data = _listing_page(lambda: load(q)) or {}
+            except Exception as exc:
+                failure = failure or exc
                 break
             for entry in data.get("entries") or []:
                 ev_dict = _luma_entry_to_event(entry, now, _LUMA_CATEGORY_DEFAULTS.get(cat_id, "community"))
@@ -8093,6 +8550,8 @@ def scrape_luma(url, ua):
             cached = {}
         cals = {**(cached.get("calendars") or {}), **_LUMA_DISCOVERED}
         _save_luma_calendars(cals, set(cached.get("resolved_urls") or []))
+    if failure:
+        raise IncompleteListing(events, failure)
     return events
 
 
@@ -10382,21 +10841,49 @@ def scrape_an_beal_bocht(url, ua, venue="An Beal Bocht Cafe", address="445 W 238
 
 
 
+_WORD_UP_WITHFRIENDS = "https://withfriends.co/wordup/events"
+
+
 def scrape_word_up_books(url, ua, venue="Word Up Community Bookshop", address="2113 Amsterdam Ave, New York, NY 10032"):
-    """Word Up Community Bookshop (Washington Heights): public Google Calendar iCal,
-    filtering out internal store-hours, closures, cleaning, and promo notices."""
-    events = scrape_ical(url, ua)
+    """Word Up Community Bookshop (Washington Heights) and its Recirculation shop: the Withfriends
+    calendar (event pages, prices), plus what only the public Google Calendar has, minus internal
+    store hours, closures, cleaning and promo notices."""
+    try:
+        listed = scrape_withfriends(_WORD_UP_WITHFRIENDS, ua, venue=venue, address=address)
+    except Exception:
+        listed = []
+    for e in listed:
+        if re.search(r"recirculation|876 riverside", f"{e['venue']} {e.get('address') or ''}", re.I):
+            e["venue"], e["address"] = "Recirculation", "876 Riverside Dr, New York, NY 10032"
+        else:
+            e["venue"], e["address"] = venue, address
+        e["category"] = "books"
     drop_re = re.compile(
-        r"\b(closed|closes at|cleaning|staff meeting|30% off|store hours|private event)\b|^word up & recirculation$",
+        r"\b(closed|closes at|cleaning|repairs|staff meeting|\d+% off|store hours|private event)\b"
+        r"|^word up (?:& recirculation$|open \d)|^postponed\b",
         re.I,
     )
-    out = []
-    for e in events:
-        if drop_re.search((e.get("name") or "").strip()):
+    words = lambda s: {w for w in re.findall(r"\w+", s.lower()) if len(w) > 3}
+
+    def on_withfriends(e):
+        """The two calendars word titles differently: same start and a shared word, or within the
+        hour and two shared words."""
+        at = datetime.fromisoformat(e["date"])
+        for x in listed:
+            gap = abs((datetime.fromisoformat(x["date"]) - at).total_seconds())
+            shared = len(words(x["name"]) & words(e["name"]))
+            if (gap == 0 and shared) or (gap <= 3600 and shared >= 2):
+                return True
+        return False
+
+    out = list(listed)
+    for e in scrape_ical(url, ua):
+        if drop_re.search((e.get("name") or "").strip()) or on_withfriends(e):
             continue
         e["venue"] = e.get("venue") or venue
         e.setdefault("address", address)
-        e["url"] = e.get("url") or "https://wordupbooks.com/about-events"
+        if not e.get("url") or e["url"] == url:  # the .ics feed itself isn't a page
+            e["url"] = "https://wordupbooks.com/about-events"
         e["category"] = "books"
         out.append(e)
     return out
@@ -10928,12 +11415,16 @@ def scrape_film_forum(url, ua):
                 series = [a.get_text(" ", strip=True) for a in p.find_all("a", href=re.compile(r"/series/"))]
                 times = [s.get_text(" ", strip=True) for s in p.find_all("span")]
                 clocks = [_clock(t) for t in times]
+                kids = any(re.search(r"film forum jr", x, re.I) for x in series)
                 for i, (raw, c) in enumerate(zip(times, clocks)):
                     if not c:
                         continue
                     h, mi = c
-                    # A bare 10:00/11:00 is a morning show when later times follow it, else a late show
-                    if h in (10, 11) and not any(x for x in clocks[i + 1:]):
+                    # A bare 10:00/11:00 is a late show only as the row's last time, and never for
+                    # Film Forum Jr. (weekend-morning family films) or when every time is 10 or 11
+                    # (a matinee on two screens, "11:00 11:05")
+                    if h in (10, 11) and not kids and not any(clocks[i + 1:]) and not (
+                            i and all(x[0] in (10, 11) for x in clocks[:i] if x)):
                         h += 12
                     rows.append({
                         "title": link.get_text(" ", strip=True), "url": link["href"],
@@ -11162,7 +11653,7 @@ def scrape_qed_astoria(url, ua):
             if img_url:
                 ev_dict["image"] = img_url
             events.append(ev_dict)
-        drop_overlapping_shifted_ends(events, tz=feed_tz)
+        drop_overlapping_shifted_ends(events, tz=EASTERN)
     except Exception as e:
         print(f"Error scraping Q.E.D. Astoria: {e}")
     return events
@@ -11230,6 +11721,28 @@ def _tribe_item_dt(item, field, fallback_tz):
             pass
     raw = item.get(field) or ""
     return datetime.strptime(raw[:19], "%Y-%m-%d %H:%M:%S").replace(tzinfo=local_tz)
+
+
+_STATED_EASTERN_TIME_RE = re.compile(r"\b(\d{1,2})(?::(\d\d))?\s*([ap])\.?m\.?\s*(?:ET|EST|EDT)\b", re.I)
+
+
+def _nyc_tribe_start(item, dt):
+    """A New York show's start on a calendar run from Los Angeles (The Comedy Bureau), in Eastern time.
+
+    Two slips there: the show is tagged America/Los_Angeles though its clock time is New York's (BK Made
+    Comedy, "Starts 6PM ET", came out at 9 PM), or the clock time itself is Pacific (Post Moves Comedy at
+    5:30 PM, "Starts 8:30PM ET"). The second is only fixed when the text gives one Eastern time and it is
+    exactly three hours later."""
+    tz = _tribe_item_tz(item)
+    if tz and str(tz) == "America/Los_Angeles":
+        dt = datetime.strptime(item["start_date"][:19], "%Y-%m-%d %H:%M:%S").replace(tzinfo=EASTERN)
+    text = BeautifulSoup(html.unescape(item.get("description") or ""), "html.parser").get_text(" ", strip=True)
+    stated = {(int(h) % 12 + (12 if ap.lower() == "p" else 0), int(m or 0))
+              for h, m, ap in _STATED_EASTERN_TIME_RE.findall(text)}
+    later = dt + timedelta(hours=3)
+    if stated == {(later.hour, later.minute)}:
+        return later
+    return dt
 
 
 # Neighbourhood calendars (business improvement districts) that list other venues' events with no
@@ -11354,9 +11867,12 @@ def scrape_tribe_events_api(url, ua, only_nyc=False, max_pages=4, tz=None, add_s
             if not (item.get("start_date") or ""):
                 continue
             try:
-                dt = _tribe_item_dt(item, "start_date", feed_tz)
+                dt = listed_dt = _tribe_item_dt(item, "start_date", feed_tz)
+                if only_nyc:
+                    dt = _nyc_tribe_start(item, dt)
             except Exception:
                 continue
+            start_shift = dt - listed_dt
             if dt.hour == 0 and dt.minute == 0:
                 # "All day" listings often give the real time in the text (Zinc Bar: "Showtimes: 7:00 PM")
                 found = time_from_text(f"{title} {item.get('description') or ''}")
@@ -11433,8 +11949,9 @@ def scrape_tribe_events_api(url, ua, only_nyc=False, max_pages=4, tz=None, add_s
             if only_nyc and not re.search(r"\b(New York|Brooklyn|Queens|Bronx|Staten Island|NY 1[01]\d{3})\b", f"{ev_addr or ''} {v_name or ''}"):
                 continue
             try:
-                end_dt = _tribe_item_dt(item, "end_date", feed_tz)
-                if end_dt > dt:
+                end_dt = _tribe_item_dt(item, "end_date", feed_tz) + start_shift
+                # Post Moves Comedy "ends" the next evening: an end a day out on a corrected start is a slip too
+                if end_dt > dt and not (start_shift and end_dt - dt > timedelta(hours=14)):
                     ev_dict["end"] = end_dt.astimezone(timezone.utc).isoformat()
             except ValueError:
                 pass
@@ -11450,6 +11967,20 @@ def scrape_tribe_events_api(url, ua, only_nyc=False, max_pages=4, tz=None, add_s
     except Exception as e:
         print(f"Error scraping Tribe Events API ({url}): {e}")
     return events
+
+
+# Board business, school and parking notices, and co-op meetings on the Community Board 6 calendar
+_CB6_SKIP_RE = re.compile(
+    r"(?i)\b(?:meetings?|committee|recess|schools? closed|alternate side|asp suspended|stated)\b")
+
+
+def scrape_brooklyn_cb6(url, ua):
+    """Brooklyn Community Board 6 (Park Slope, Gowanus, Red Hook, Carroll Gardens and around): the public
+    workshops and neighborhood events on its calendar. Meetings and city notices are left out, and so is
+    anything with no physical place."""
+    return [e for e in scrape_tribe_events_api(url, ua)
+            if e.get("venue") and e.get("address") and not _CB6_SKIP_RE.search(e["name"])
+            and not re.search(r"(?i)\b(?:zoom|online|virtual)\b", e["venue"])]
 
 
 def scrape_queens_theatre(url, ua):
@@ -12363,6 +12894,135 @@ def scrape_punchup_venue(url, ua):
     return _dedupe_future(events)
 
 
+_WITHFRIENDS_API = "https://withfriends-api-6c28.onrender.com/graphql"
+_WITHFRIENDS_QUERY = """query PublicStandaloneEvents($id: ID!) { business(id: $id) { id name
+  events(upcoming: true, fromToday: true, published: true, publicOnly: true) {
+    id name startTime endTime description
+    publicPresentation { locationLabel freeEvent priceParts { kind text } imageUrl actionUrl } } } }"""
+_ONLINE_PLACE_RE = re.compile(r"^\s*(?:online|virtual|zoom)(?:\s+(?:event|only|meeting))?\s*$", re.I)
+
+
+def _withfriends_place(label):
+    """(venue, address) from a Withfriends location label. A shop's own branch is "WORD Brooklyn -
+    Brooklyn, NY" (name, city); anywhere else is "Name, 1 Main St, City, ST 10001, US - Area, City, ST"
+    or just the street address."""
+    head, _, area = (label or "").partition(" - ")
+    head = re.sub(r",\s*USA?\s*$", "", head.strip()).replace("\u2019", "'")
+    if not head:
+        return None, None
+    if head[0].isdigit():
+        return None, head
+    name, _, rest = head.partition(",")
+    return name.strip(), rest.strip() or None if re.search(r"\d", rest) else (area.strip() or None)
+
+
+def _withfriends_price(pres):
+    """"$6.62–$106.90" from the price parts; "Free" only when the shop marks it free and names no price."""
+    text = " ".join(p.get("text") or "" for p in pres.get("priceParts") or [])
+    nums = [float(n.replace(",", "")) for n in re.findall(r"\$\s*([\d,]+(?:\.\d+)?)", text)]
+    if not nums:
+        return "Free" if pres.get("freeEvent") else None
+    lo, hi = min(nums), max(nums)
+    if hi == 0:
+        return "Free"
+    fmt = lambda n: f"${n:.2f}".replace(".00", "")
+    return fmt(lo) if lo == hi else f"{fmt(lo)}–{fmt(hi)}"
+
+
+def scrape_withfriends(url, ua, venue=None, address=None, skip_text_re=None, tz=EASTERN):
+    """Withfriends shop calendar (withfriends.co/<shop>/events), used by independent bookstores. The page
+    is drawn by script from a public GraphQL API that takes the shop's id, which the page carries.
+    venue/address are the shop's own: they fill in events with no place name; skip_text_re drops events by
+    title or location (a New Jersey branch). Online, members-only and pre-order entries are left out."""
+    _status, page = fetch_text(url, headers={"User-Agent": ua or UA_CHROME})
+    shop = re.search(r'data-id="(\d+)"\s+data-base-url=', page or "")
+    if not shop:
+        raise ValueError(f"no Withfriends shop id on {url}")
+    resp = _SESSION.post(_WITHFRIENDS_API, timeout=40, headers={"User-Agent": ua or UA_CHROME}, json={
+        "operationName": "PublicStandaloneEvents", "query": _WITHFRIENDS_QUERY, "variables": {"id": shop.group(1)}})
+    resp.raise_for_status()
+    business = (resp.json().get("data") or {}).get("business")
+    if business is None:
+        raise ValueError(f"Withfriends returned no shop for {url}")
+    skip = re.compile(skip_text_re, re.I) if skip_text_re else None
+    horizon = (datetime.now(timezone.utc) + timedelta(days=HORIZON_DAYS)).isoformat()
+    events = []
+    for ev in business.get("events") or []:
+        name = " ".join(html.unescape(ev.get("name") or "").split())
+        pres = ev.get("publicPresentation") or {}
+        label = pres.get("locationLabel") or ""
+        dt = _local_iso_to_utc(ev.get("startTime"), tz=tz)
+        price_text = " ".join(p.get("text") or "" for p in pres.get("priceParts") or [])
+        if not name or dt is None or dt.isoformat() > horizon or _ONLINE_PLACE_RE.match(label) \
+                or re.search(r"\bpre-?order\b|\bvirtual only\b", name, re.I) \
+                or re.search(r"\breserved for members\b", price_text, re.I) \
+                or (skip and skip.search(f"{name} | {label}")):
+            continue
+        place, street = _withfriends_place(label)
+        if address and place == venue:  # its own branch, listed with only the city
+            street = address
+        link = pres.get("actionUrl") or f"/event/{ev.get('id')}"
+        e = {
+            "name": name, "date": dt.isoformat(), "url": urljoin("https://withfriends.co/", link),
+            "venue": place or venue or business.get("name"), "price": _withfriends_price(pres),
+        }
+        if street or address:
+            e["address"] = street or address
+        if ev.get("description"):
+            e["description"] = clean_description(re.sub(r"<[^>]+>", " ", html.unescape(ev["description"]))[:600])
+        if pres.get("imageUrl"):
+            e["image"] = pres["imageUrl"]
+        events.append(e)
+    return _dedupe_future(events)
+
+
+_ANOTHER_WORLD_WHEN_RE = re.compile(
+    r"^(Mon|Tue|Wed|Thu|Fri|Sat|Sun)[a-z]*,\s*([A-Z][a-z]{2})[a-z]*\.?\s+(\d{1,2})\s*//\s*(\d{1,2})(?::(\d{2}))?\s*([ap]m)?"
+    r"(?:\s*-\s*\d{1,2}(?::\d{2})?\s*([ap]m))?\s*(.*)$", re.I | re.S)
+
+
+def scrape_another_world(url, ua, venue="Another World", address="629 Nostrand Ave, Brooklyn, NY 11216", today=None):
+    """Another World (Crown Heights community space): its one-page site lists events as
+    "Sat, Oct 3 // 12:30pm-2:30pm" + title, then a paragraph about it. Dates have no year, so the
+    weekday has to match: an old list left up after its dates gives nothing rather than next year's."""
+    _status, text = fetch_text(url, headers={"User-Agent": ua or UA_CHROME})
+    today = today or datetime.now(EASTERN).date()
+    paras = [" ".join(p.get_text(" ", strip=True).split()) for p in BeautifulSoup(text or "", "html.parser").find_all("p")]
+    events = []
+    for i, para in enumerate(paras):
+        m = _ANOTHER_WORLD_WHEN_RE.match(para)
+        if not m or not m.group(8).strip():
+            continue
+        wday, mon, day, hour, minute, ap, end_ap, title = m.groups()
+        ap = (ap or end_ap or "").lower()
+        if not ap or re.search(r"\bclosed\b|\bcancel", title, re.I):
+            continue
+        for year in (today.year, today.year + 1):
+            try:
+                dt = datetime.strptime(f"{year} {mon.title()} {day}", "%Y %b %d")
+            except ValueError:
+                continue
+            if dt.strftime("%a").lower() == wday.lower() and dt.date() >= today:
+                break
+        else:
+            continue
+        dt = dt.replace(hour=int(hour) % 12 + (12 if ap == "pm" else 0), minute=int(minute or 0), tzinfo=EASTERN)
+        e = {"name": title.strip(), "date": dt.astimezone(timezone.utc).isoformat(), "url": url,
+             "venue": venue, "address": address, "price": "Free"}  # "All programming is free unless otherwise noted"
+        desc = paras[i + 1] if i + 1 < len(paras) and not _ANOTHER_WORLD_WHEN_RE.match(paras[i + 1]) else ""
+        if desc:
+            e["description"] = clean_description(desc[:600])
+            if re.search(r"\$\s*\d", desc):
+                e["price"] = None
+        park = re.search(r"\(in ([a-z .']+ park)\)", title, re.I)
+        if park:
+            e["name"] = title.replace(park.group(0), "").strip()
+            e["venue"] = park.group(1).title()
+            e["address"] = f"{e['venue']}, Brooklyn, NY"
+        events.append(e)
+    return _dedupe_future(events)
+
+
 def scrape_wix_events(url, ua, venue=None, address=None, event_path="/event-details/"):
     """Wix Events widget: the page's warmup data embeds {"events":{"events":[...]}} with
     title, slug, scheduling.config.startDate (UTC) and a location."""
@@ -12384,6 +13044,8 @@ def scrape_wix_events(url, ua, venue=None, address=None, event_path="/event-deta
             if dt is None:
                 continue
             loc = ev.get("location") or {}
+            if _ONLINE_PLACE_RE.match(loc.get("name") or ""):
+                continue
             e = {
                 "name": html.unescape(ev["title"]).strip(), "date": dt.isoformat(),
                 "url": f"{origin}{event_path}{ev['slug']}" if ev.get("slug") else url,
@@ -12410,10 +13072,28 @@ _CARD_TIME_RE = re.compile(r"\b(1[0-2]|0?[1-9])(?::([0-5]\d))?\s*([ap])\.?\s?m\.
 _CARD_RANGE_RE = re.compile(r"\b(1[0-2]|0?[1-9])(?::([0-5]\d))?\s*(?:[–—-]|to)\s*(1[0-2]|0?[1-9])(?::([0-5]\d))?\s*([ap])\.?\s?m\.?\b", re.I)
 
 
+_CLOCK_PATTERN = r"(1[0-2]|0?[1-9])(?::([0-5]\d))?\s*([ap])\.?\s?m\b"
+_CARD_SHOW_TIME_RES = (
+    re.compile(r"\bshow(?:\s?time)?\b\s*(?:starts?|begins?)?\s*(?:at\b|@|:|[-–—])?\s*" + _CLOCK_PATTERN, re.I),
+    re.compile(r"\b" + _CLOCK_PATTERN + r"\.?\s*show\b", re.I),
+)
+
+_CARD_DOORS_RE = re.compile(r"\bdoors?\b", re.I)
+
+
+def _card_show_time(text):
+    return next((m for m in (rx.search(text) for rx in _CARD_SHOW_TIME_RES) if m), None)
+
+
 def _card_time(text):
-    """(hour, minute) of the first clock time in a card, or None. In a range like '5:30–8:30 p.m.' the start
+    """(hour, minute) of the first clock time in a card, or None. A card that gives doors and show times
+    ('Doors 5:30PM / Show 7:00PM') starts at the show. In a range like '5:30–8:30 p.m.' the start
     takes the end's a.m./p.m. (5:30 p.m., not the 8:30 end), or the other one when the start is the larger
     number ('11–1 p.m.' starts at 11 a.m.)."""
+    if _CARD_DOORS_RE.search(text):
+        show = _card_show_time(text)
+        if show:
+            return int(show.group(1)) % 12 + (12 if show.group(3).lower() == "p" else 0), int(show.group(2) or 0)
     tm = _CARD_TIME_RE.search(text)
     rg = _CARD_RANGE_RE.search(text)
     if rg and re.search(_MONTHS_RE + r"\.?\s*$|/\s*$", text[:rg.start()], re.I):
@@ -12454,6 +13134,119 @@ def _card_date(text, today):
         return None
 
 
+_CANCELLED_TAG_RE = re.compile(r"\s*[\[(]\s*cancel+ed\s*[\])]\s*", re.I)
+_CARD_DAY_RANGE_RE = re.compile(
+    _MONTHS_RE + r"\.?\s+(\d{1,2})\s*[–—-]\s*(?:" + _MONTHS_RE + r"\.?\s+)?(\d{1,2})\b(?!\s*(?::\d|[ap]\.?m))", re.I)
+
+
+def _cancelled_days(text, first):
+    """The days a cancelled card covers: 'December 18 – 19, 2026' is both nights."""
+    m = _CARD_DAY_RANGE_RE.search(text)
+    if not m or int(m.group(2)) != first.day:
+        return [first]
+    month = datetime.strptime((m.group(3) or m.group(1))[:3].title(), "%b").month
+    try:
+        last = first.replace(year=first.year + (month < first.month), month=month, day=int(m.group(4)))
+    except ValueError:
+        return [first]
+    return [first + timedelta(days=n) for n in range(max(0, min((last - first).days, HORIZON_DAYS)) + 1)]
+
+
+def _cancelled_title_matches(cancelled, listed):
+    """True when another source's title is the cancelled show: 'Son Lux (Night #1)' and 'Son Lux in New
+    York' are '[Cancelled] Son Lux with Samora Pinderhughes, ...'."""
+    def words(s):
+        return re.sub(r"[^\w]+", " ", html.unescape(s or "").lower()).strip()
+    full = words(cancelled)
+    act = words(re.split(r"\s+(?:with|w/|feat\.?|ft\.?)\s+", cancelled or "", maxsplit=1, flags=re.I)[0])
+    name = words(re.sub(r"\([^)]*\)", " ", listed or ""))
+    if len(act) < 4 or len(name) < 4:
+        return bool(full) and full == name
+    return f" {act} " in f" {name} " or f"{full} ".startswith(f"{name} ")
+
+
+def drop_cancelled_events(results, tz=None, known=None):
+    """Drop every source's listing of a show its venue has cancelled, and the cancellation notes themselves.
+
+    A venue's own calendar leaves a note (an event with "_cancelled") for each cancelled night; ticket
+    sellers and guides often keep the show. A listing goes when it links to the cancelled show's page, or is at
+    the same venue on the same day under the same title. A title the venue itself still lists that day (an early
+    and a late show, one of them off) stays. known: shows confirmed off by hand (CANCELLED_EVENTS).
+    Returns how many listings were dropped."""
+    zone = tz or EASTERN
+
+    def day(e):
+        try:
+            d = datetime.fromisoformat(str(e.get("date") or "").replace("Z", "+00:00"))
+        except ValueError:
+            return None
+        return (d if d.tzinfo else d.replace(tzinfo=zone)).astimezone(zone).date()
+
+    def link(url):
+        return re.sub(r"^https?://(?:www\.)?|[?#].*$", "", url or "").rstrip("/").lower()
+
+    notes = [(d, link(url), {_norm_venue_calendar_key(v) for v in venues}, name)
+             for d, name, venues, url in (CANCELLED_EVENTS if known is None else known)]
+    for r in results:
+        own = r.get("events") or []
+        mine = [e for e in own if e.get("_cancelled")]
+        if not mine:
+            continue
+        r["events"] = live = [e for e in own if not e.get("_cancelled")]
+        for n in mine:
+            d = day(n)
+            if d and not any(day(e) == d and _title_key(e.get("name")) == _title_key(n.get("name")) for e in live):
+                notes.append((d, link(n.get("url")), {_norm_venue_calendar_key(n.get("venue"))} - {""}, n.get("name")))
+    dropped = 0
+    for r in results if notes else ():
+        keep = []
+        for e in r.get("events") or []:
+            d, u, v = day(e), link(e.get("url")), _norm_venue_calendar_key(e.get("venue"))
+            if any(d == nd and ((nu and u == nu) or (v in nv and _cancelled_title_matches(nn, e.get("name"))))
+                   for nd, nu, nv, nn in notes):
+                print(f"Cancelled by the venue, dropped from {r.get('venue')}: {e.get('name')} ({d})")
+                dropped += 1
+            else:
+                keep.append(e)
+        if len(keep) != len(r.get("events") or []):
+            r["events"] = keep
+    return dropped
+
+
+def drop_donyc_film_forum(results):
+    """Drop DoNYC's Film Forum rows. DoNYC re-lists the cinema's finished Q&As on later days, all at one made-up
+    time and linked to /films/now_playing; scrape_film_forum has the cinema's own schedule."""
+    dropped = 0
+    for r in results:
+        events = r.get("events") or []
+        from_donyc = (r.get("venue") or "").lower().startswith("donyc")
+        keep = [e for e in events if not ((from_donyc or e.get("_donyc_path"))
+                                          and _norm_venue_calendar_key(e.get("venue")) == "film forum")]
+        if len(keep) != len(events):
+            dropped += len(events) - len(keep)
+            r["events"] = keep
+    return dropped
+
+
+def drop_far_away_events(results):
+    """Drop events whose own address is in another state or country (nyc_geo.far_away_place). A multi-city
+    Meetup group lists every city's night on one page, and a New York club or promoter lists its Los Angeles
+    show with the rest. NYC only: the San Francisco and Chicago builds don't come through here."""
+    dropped = 0
+    for r in results:
+        keep = []
+        for e in r.get("events") or []:
+            place = nyc_geo.far_away_place(e)
+            if place:
+                print(f"Not in the New York area ({place}), dropped from {r.get('venue')}: {e.get('name')} @ {e.get('venue')}")
+                dropped += 1
+            else:
+                keep.append(e)
+        if len(keep) != len(r.get("events") or []):
+            r["events"] = keep
+    return dropped
+
+
 def _title_from_slug(path):
     """'/events/elektra-2026-11-10-730-pm/seats' -> 'Elektra' (last meaningful path segment,
     minus dates, times and numeric ids)."""
@@ -12465,7 +13258,7 @@ def _title_from_slug(path):
 
 
 def scrape_html_cards(url, ua, link_re=None, max_up=5, require_time=False, venue=None, address=None,
-                      pages=1, page_path="page/{n}/", tz=None):
+                      pages=1, page_path="page/{n}/", tz=None, skip_text_re=None, note_cancelled=False):
     """Heuristic listing parser for server-rendered calendars with no structured data.
 
     For each in-site link, climb to the nearest ancestor block (<= max_up levels) whose text
@@ -12474,7 +13267,11 @@ def scrape_html_cards(url, ua, link_re=None, max_up=5, require_time=False, venue
     Nov 9' keep their first date, so ongoing exhibitions are filtered by the date check.
 
     pages > 1 follows paginated listings (WordPress /page/2/, Birdland shows ~15 sets a page)
-    until a page adds nothing new or passes the horizon. tz: the calendar's zone (Eastern by default)."""
+    until a page adds nothing new or passes the horizon. tz: the calendar's zone (Eastern by default).
+
+    skip_text_re drops cards whose text matches (another city's shows on a shared calendar). note_cancelled
+    leaves a "_cancelled" note for each "[Cancelled]" card, so drop_cancelled_events can remove the show from
+    other sources; only for sources whose results go through that pass."""
     zone = tz or EASTERN
     if pages > 1:
         events, seen = [], set()
@@ -12482,7 +13279,8 @@ def scrape_html_cards(url, ua, link_re=None, max_up=5, require_time=False, venue
         for n in range(1, pages + 1):
             page_url = url if n == 1 else urljoin(url if url.endswith("/") else url + "/", page_path.format(n=n))
             try:
-                batch = scrape_html_cards(page_url, ua, link_re, max_up, require_time, venue, address, tz=tz)
+                batch = scrape_html_cards(page_url, ua, link_re, max_up, require_time, venue, address, tz=tz,
+                                          skip_text_re=skip_text_re, note_cancelled=note_cancelled)
             except Exception:
                 if n == 1:
                     raise
@@ -12497,8 +13295,9 @@ def scrape_html_cards(url, ua, link_re=None, max_up=5, require_time=False, venue
     soup = fetch_soup(url, ua)
     host = urlparse(url).netloc.replace("www.", "")
     pat = re.compile(link_re) if link_re else None
+    skip_text = re.compile(skip_text_re, re.I) if skip_text_re else None
     today = datetime.now(zone).date()
-    events, seen_blocks = [], set()
+    events, seen_blocks, doors_only = [], set(), []
     for a in soup.find_all("a", href=True):
         href = urljoin(url, a["href"].split("#")[0])
         p = urlparse(href)
@@ -12522,7 +13321,7 @@ def scrape_html_cards(url, ua, link_re=None, max_up=5, require_time=False, venue
         if not found:
             continue
         block, text, d = found
-        if id(block) in seen_blocks:
+        if id(block) in seen_blocks or (skip_text and skip_text.search(text)):
             continue
         heading = block.find(re.compile(r"^h[1-6]$")) or block.find(class_=re.compile(r"title|name|heading", re.I))
         title = (heading.get_text(" ", strip=True) if heading else "") or a.get_text(" ", strip=True)
@@ -12532,6 +13331,13 @@ def scrape_html_cards(url, ua, link_re=None, max_up=5, require_time=False, venue
         title = title.strip()
         if (not title or _CARD_SKIP_TITLES.match(title)) and pat:
             title = _title_from_slug(p.path)
+        if note_cancelled and _CANCELLED_TAG_RE.search(title):
+            seen_blocks.add(id(block))
+            off = _CANCELLED_TAG_RE.sub(" ", title).strip()
+            events.extend({"name": off, "date": datetime(n.year, n.month, n.day, 23, 59, tzinfo=zone).astimezone(timezone.utc).isoformat(),
+                           "url": href, "venue": venue, "price": None, "_cancelled": True}
+                          for n in _cancelled_days(text, d) if off and n >= today)
+            continue
         if (len(title) < 3 or _CARD_SKIP_TITLES.match(title) or _CARD_DEAD_TITLES.search(title)
                 or _CARD_DATE_RE.match(title) or re.match(r"^(mon|tue|wed|thu|fri|sat|sun)[a-z]*\b", title, re.I)
                 or re.fullmatch(r"(\d{1,2}\+|all ages|pg(-13)?|r|nc-17|g|nr)", title, re.I)):
@@ -12556,7 +13362,15 @@ def scrape_html_cards(url, ua, link_re=None, max_up=5, require_time=False, venue
                     text, re.I,
                 )):
             e["price"] = "Free"
+        if tm and _CARD_DOORS_RE.search(text) and not _card_show_time(text):
+            doors_only.append(e)
         events.append(e)
+    # A featured card may give only the doors time of a show the calendar below lists with its start
+    for e in doors_only:
+        if any(o is not e and o not in doors_only and not o.get("time_unknown") and o["url"] == e["url"]
+               and 0 < (datetime.fromisoformat(o["date"]) - datetime.fromisoformat(e["date"])).total_seconds() <= 3 * 3600
+               for o in events):
+            events = [o for o in events if o is not e]
     return _dedupe_future(events)
 
 
@@ -13400,13 +14214,18 @@ def scrape_songkick_metro(url, ua, max_pages=25):
     venue address and coordinates). Pages until the listing passes the horizon."""
     events = []
     seen = set()
+    failure = None
     now = datetime.now(timezone.utc)
     horizon = now + timedelta(days=HORIZON_DAYS)
     base = url.split("?")[0]
     for page in range(1, max_pages + 1):
+        target = f"{base}?page={page}" if page > 1 else base
         try:
-            soup = fetch_soup(f"{base}?page={page}" if page > 1 else base, ua)
-        except Exception:
+            soup = _listing_page(lambda: fetch_soup(target, ua))
+        except Exception as exc:
+            failure = exc
+            break
+        if soup is None:
             break
         batch = list(_extract_jsonld_events(soup, base))
         if not batch:
@@ -13436,6 +14255,8 @@ def scrape_songkick_metro(url, ua, max_pages=25):
         if past_horizon:
             break
         time.sleep(0.4)
+    if failure:
+        raise IncompleteListing(events, failure)
     return events
 
 
@@ -13821,17 +14642,22 @@ def scrape_hothouse_jazz(url, ua, days=14, post=None):
     today = datetime.now(EASTERN).date()
     now = datetime.now(timezone.utc)
     events = []
+    failure = None
     for i in range(days):
         day = today + timedelta(days=i)
         try:
-            data = post(day.isoformat())
-        except SiteRefused:
+            data = _listing_page(lambda: post(day.isoformat()))
+        except SiteRefused as exc:
+            failure = exc
             break
-        except Exception:
+        except Exception as exc:
+            failure = failure or exc
             continue
         for ev in _parse_hothouse_day((data or {}).get("data"), day):
             if ev.get("time_unknown") or datetime.fromisoformat(ev["date"]) >= now:
                 events.append(ev)
+    if failure:
+        raise IncompleteListing(events, failure)
     return events
 
 
@@ -15135,6 +15961,8 @@ def scrape_ical(url, ua, tz=None, venue=None, address=None):
         desc = clean_description(re.sub(r"<[^>]+>", " ", _ical_text(ev, "DESCRIPTION")))
         price = "Free" if re.search(r"\bfree\b", summary, re.I) else None
         location = _ical_text(ev, "LOCATION")
+        if _ONLINE_PLACE_RE.match(location):
+            continue
         all_day = len(ev["DTSTART"][0][1].strip()) == 8  # DTSTART;VALUE=DATE: a date with no hour
         for dt in starts:
             dt_utc = dt.astimezone(timezone.utc)
@@ -15154,7 +15982,8 @@ def scrape_ical(url, ua, tz=None, venue=None, address=None):
                 entry["address"] = location
                 # "City Vineyard, 233 West Street" in City Winery's feed is its Pier 26 sister venue,
                 # not a room at Pier 57: name it so the card doesn't take the feed's own venue pin.
-                place = location.split(",")[0].strip()
+                # Some feeds write it with a dash: "Another World - 629 Nostrand Ave, Brooklyn".
+                place = re.split(r",|\s-\s(?=\d)", location)[0].strip()
                 if place and venues_geo._curated(place.lower()):
                     entry["venue"] = place
             elif address:
@@ -15355,9 +16184,6 @@ MANUAL_RECURRING_EVENTS = [
     ("Yu & Me Books", "https://www.yuandmebooks.com/events", "books", [
         ("Yu & Me Community Book Club & Discussion", "https://www.yuandmebooks.com/events", 2, 18, 30, "Free RSVP"),
     ]),
-    ("Bluestockings Cooperative", "https://bluestockings.com/events/", "books", [
-        ("Bluestockings Queer & Feminist Reading Group", "https://bluestockings.com/events/", 3, 19, 0, "Free / Donation"),
-    ]),
 
     # === BOARD GAME CLUBS, D&D & CHESS ===
     ("The Uncommons", "https://uncommonsnyc.com/", "gaming", [
@@ -15474,10 +16300,6 @@ MANUAL_RECURRING_EVENTS = [
     ]),
     ("Donovan's Pub", "https://donovansny.com/", "music", [
         ("Woodside Traditional Irish Music & Pub Session @ Donovan's", "https://donovansny.com/", 3, 20, 0, "Free"),
-    ]),
-    ("The World's Borough Bookshop", "https://www.theworldsboroughbookshop.com/", "books", [
-        ("World's Borough Bookshop Jackson Heights Reading Group", "https://www.theworldsboroughbookshop.com/", 3, 19, 0, "Free RSVP"),
-        ("Saturday Bilingual Storytime & Author Talk @ World's Borough Bookshop", "https://www.theworldsboroughbookshop.com/", 5, 11, 0, "Free"),
     ]),
     ("Topos Bookstore Cafe", "https://www.toposbookstore.com/", "books", [
         ("Topos Bookstore Ridgewood Poetry & Author Reading Night", "https://www.toposbookstore.com/", 3, 19, 30, "Free"),
@@ -15799,6 +16621,20 @@ MOVED_EVENTS = [
 ]
 
 
+# Shows a venue has called off where its feed still sells them, checked by hand on the venue's page:
+# (local date, title, the venue's names in our sources, ticket link). See drop_cancelled_events.
+CANCELLED_EVENTS = [
+    # thefreight.org/shows, 2026-12-13: "this performance has been canceled"
+    (date(2026, 12, 16), "East Marries West: Pt. Shubhendra Rao (Sitar) & Saskia Rao-de Haas (Indian Cello)",
+     ("Freight & Salvage", "The Freight"), "https://secure.thefreight.org/16253/16254-east-marries-west-261216"),
+    # Ticketmaster, 2026-12-13: "EVENT CANCELLED". Her Dec 17 show in Boston is still on.
+    (date(2026, 12, 20), "Patrice Roberts", ("Brooklyn Paramount",), "https://www.ticketmaster.com/event/0000643B1A78851A"),
+    # 2026-12-13: gone from Sony Hall's full show list, and its ticket page "Cannot Be Found". Pulled without a
+    # cancellation notice, so delete this line if the venue lists it again.
+    (date(2026, 12, 14), "Azealia Banks", ("Sony Hall",), "https://www.ticketmaster.com/event/000065829811748B"),
+]
+
+
 def _apply_moved_events(results, moved=None):
     """Re-date listings of events that were moved (MOVED_EVENTS). Returns how many moved."""
     moved = MOVED_EVENTS if moved is None else moved
@@ -15821,6 +16657,45 @@ def _apply_moved_events(results, moved=None):
                 if note not in desc:
                     e["description"] = f"{note} {desc}".strip()
                 n += 1
+    return n
+
+
+def _apply_series_venues(results):
+    """Fix a guide that keeps a weekly Eventbrite show at its old address after it moved.
+
+    Guides link the whole series; the organizer's feed has one event per date, each with its series id. When
+    a listing links to a series the organizer has at that time but is pinned somewhere else, it takes the
+    organizer's venue, so the two merge into one card. Listings already at the same place are left alone.
+    Returns how many were fixed."""
+    def start(e):
+        try:
+            d = datetime.fromisoformat(str(e.get("date") or "").replace("Z", "+00:00"))
+        except ValueError:
+            return None
+        return d if d.tzinfo else d.replace(tzinfo=EASTERN)
+
+    official = {}
+    for r in results:
+        for e in r.get("events") or []:
+            when = start(e)
+            if e.get("_eb_series") and when and e.get("venue") and e.get("lat") is not None and e.get("lng") is not None:
+                official.setdefault(e["_eb_series"], []).append((when, e))
+    n = 0
+    for r in results if official else ():
+        for e in r.get("events") or []:
+            m = None if e.get("_eb_series") else _EB_EVENT_ID_RE.search(e.get("url") or "")
+            when = start(e) if m and m.group(1) in official else None
+            if not when or e.get("lat") is None or e.get("lng") is None:
+                continue
+            own = next((o for w, o in official[m.group(1)] if abs((w - when).total_seconds()) <= 90 * 60), None)
+            # ~400 m, as template.DISTINCT_PIN_DEG: closer pins are the same place under another name
+            if not own or max(abs(e["lat"] - own["lat"]), abs(e["lng"] - own["lng"])) <= 0.004:
+                continue
+            print(f"Venue from the organizer: {e.get('name')} in {r.get('venue')}: {e.get('venue')} -> {own['venue']}")
+            for key in ("address", "neighborhood", "borough"):  # these describe the old place
+                e.pop(key, None)
+            e.update({k: own[k] for k in ("venue", "lat", "lng", "address") if own.get(k) is not None})
+            n += 1
     return n
 
 
@@ -16082,7 +16957,49 @@ def scrape_bbg_lightscape(url, ua):
         event["date"] = datetime(start.year, start.month, start.day, tzinfo=EASTERN).astimezone(timezone.utc).isoformat()
     else:
         event.update({"date": None, "ends": end.isoformat(), "_exhibition": True})
-    return [event]
+    return [event] + _lightscape_special_nights(soup, url, start, end, today)
+
+
+def _lightscape_special_nights(soup, url, start, end, today):
+    """The dated nights under "Special Nights" on the Lightscape page, one listing each: "Thursday December
+    10 & 17: 21+ Nights", "Thursday, December 3 & Friday, December 18, 4 p.m.: Sensory-Friendly Early
+    Entry". A night with no published hour is left untimed."""
+    months = {datetime(2000, i, 1).strftime("%B"): i for i in range(1, 13)}
+    events = []
+    for para in soup.find_all("p"):
+        link, when = para.find("a", href=re.compile(r"/visit/event/lightscape_")), para.find("strong")
+        if not link or not when or when.find_parent("a"):
+            continue
+        label = re.sub(r"\s+", " ", link.get_text(" ", strip=True))
+        label = re.sub(r"(?i)^lightscape\s+", "", re.sub(r"\bNights$", "Night", label))
+        when = re.sub(r"\s+", " ", when.get_text(" ", strip=True))
+        clock = re.search(r"(\d{1,2})(?::(\d{2}))?\s*([ap])\.?m\b", when, re.I)
+        hour = minute = 0
+        if clock:
+            hour = int(clock.group(1)) % 12 + (12 if clock.group(3).lower() == "p" else 0)
+            minute = int(clock.group(2) or 0)
+            when = when[:clock.start()]
+        month = None
+        for word in re.findall(r"[A-Za-z]+|\d+", when):
+            month = months.get(word, month)
+            if not (month and word.isdigit() and 1 <= int(word) <= 31):
+                continue
+            try:
+                day = date(start.year if month >= start.month else end.year, month, int(word))
+            except ValueError:
+                continue
+            if not max(start, today) <= day <= end:
+                continue
+            event = {
+                "name": f"Lightscape {label}", "url": urljoin(url, link["href"]), "venue": "Brooklyn Botanic Garden",
+                "address": "990 Washington Ave, Brooklyn, NY 11225", "category": "outdoors", "price": None,
+                "date": datetime(day.year, day.month, day.day, hour, minute, tzinfo=EASTERN).astimezone(timezone.utc).isoformat(),
+                "description": f"{label} at Lightscape, the Garden's after-dark illuminated trail. Timed tickets.",
+            }
+            if not clock:
+                event["time_unknown"] = True
+            events.append(event)
+    return events
 
 
 _FULL_MONTHS_RE = r"(January|February|March|April|May|June|July|August|September|October|November|December)"
@@ -16167,6 +17084,1080 @@ def scrape_lamama(url, ua, venue="La MaMa", address="66 E 4th St, New York, NY 1
         events.extend(e for e in _lamama_banner_runs(str(home), venue, address, today) if e["url"] not in seen)
     except Exception as exc:  # noqa: BLE001 - the Now Playing cards are the main source
         print(f"La MaMa homepage: {exc}")
+    return events
+
+
+_SHORT_MONTHS = {m[:3].lower(): m for m in ("January", "February", "March", "April", "May", "June", "July", "August",
+                                            "September", "October", "November", "December")}
+_MONTH_WORD = r"(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?"
+
+
+def _plain_run_text(text):
+    """A theater card's run in the form _run_dates reads: "Wed Jan 13 – Sat Jan 16, 2027" -> "January 13 -
+    January 16, 2027", "September 17th" -> "September 17". "January 2027" has no day, so it goes."""
+    text = re.sub(r"[\u200b\u200c\ufeff]", "", (text or "")).replace("\u2013", "-").replace("\u2014", "-")
+    text = re.sub(r"\b(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[a-z]*\.?,?\s+(?=" + _MONTH_WORD + r"\s+\d)", "", text)
+    text = re.sub(r"\b" + _MONTH_WORD + r"\s+(?=\d)", lambda m: _SHORT_MONTHS[m.group(1).lower()] + " ", text, flags=re.I)
+    text = re.sub(r"(?<=\d)(?:st|nd|rd|th)\b", "", text)
+    return re.sub(r"\b(?:" + "|".join(_SHORT_MONTHS.values()) + r") 20\d\d\b", "", text)
+
+
+def _page_links(soup, base, pattern):
+    """Links on the same site whose path matches pattern, without fragments or queries, in page order."""
+    found = [urljoin(base, a["href"]).split("#")[0].split("?")[0] for a in soup.find_all("a", href=True)]
+    return list(dict.fromkeys(h for h in found if re.search(pattern, urlparse(h).path)
+                              and urlparse(h).netloc == urlparse(base).netloc))
+
+
+def _season_page(url, ua, index_re, venue):
+    """The newest season page linked from url (its address changes every year)."""
+    seasons = _page_links(fetch_soup(url, ua), url, index_re)
+    if not seasons:
+        raise RuntimeError(f"{venue}: no season link on {url} (layout changed?)")
+    return max(seasons)
+
+
+def scrape_run_cards(url, ua, venue, address, link_re, title=None, dates=None, elsewhere=None, index_re=None):
+    """A theater's listing page with one card per production: its name, its run ("January 9 - February 14,
+    2027") and a link matching link_re. Performance times aren't on the page, so like La MaMa a production
+    sits on its opening day before it opens and in "On view now" while it runs. title/dates are CSS
+    selectors inside the card; by default the name is the card's first heading that isn't a date.
+    elsewhere: {hall named on a card: its address} for productions staged in another building.
+    index_re: the cards are on the season's page, which url links to."""
+    if index_re:
+        url = _season_page(url, ua, index_re, venue)
+    soup = fetch_soup(url, ua)
+    today = datetime.now(EASTERN).date()
+    link_re = re.compile(link_re)
+    links = [(a, urljoin(url, a["href"]).split("#")[0]) for a in soup.find_all("a", href=True)]
+    links = [(a, href) for a, href in links if link_re.search(urlparse(href).path)]
+    if not links:
+        raise RuntimeError(f"{venue}: no production links on {url} (layout changed?)")
+    wanted = {id(a): href for a, href in links}
+    events, seen = [], set()
+    for a, href in links:
+        if href in seen:
+            continue
+        card, run = a, None
+        for _ in range(9):  # the smallest box around this link that also holds its dates
+            inside = {wanted[id(x)] for x in card.find_all("a", href=True) if id(x) in wanted} | {href}
+            if len(inside) > 1:
+                break       # reached the next production
+            where = card.select_one(dates) if dates else card
+            run = _run_dates(_plain_run_text(where.get_text(" ", strip=True)), today) if where else None
+            if run or card.parent is None:
+                break
+            card = card.parent
+        if not run:
+            continue
+        if title:
+            named = card.select_one(title)
+            name = named.get_text(" ", strip=True) if named else ""
+        else:
+            heads = [h.get_text(" ", strip=True) for h in card.find_all(re.compile(r"^h[1-6]$"))]
+            name = next((h for h in heads if h and not _run_dates(_plain_run_text(h), today)
+                         and not re.match(r"(?i)(?:on sale now|upcoming|now playing)\b", h)), "")
+        if not name:
+            continue
+        seen.add(href)
+        if run[1] < today:
+            continue
+        img = card.find("img")
+        image = (img.get("data-src") or img.get("src")) if img else None
+        event = _run_event(name, href, run, today, venue, address,
+                           urljoin(url, image) if image and not image.startswith("data:") else None)
+        text = card.get_text(" ", strip=True)
+        for hall, where in (elsewhere or {}).items():
+            if hall.lower() in text.lower():
+                event.update({"venue": hall, "address": where})
+        at = re.search(r"20\d\d,?\s+at\s+(.{4,12})", text) if run[0] == run[1] else None
+        if at and _stage_clock(at.group(1)):
+            event["date"] = datetime(run[0].year, run[0].month, run[0].day, *_stage_clock(at.group(1)),
+                                     tzinfo=EASTERN).astimezone(timezone.utc).isoformat()
+        events.append(event)
+    return events
+
+
+def scrape_followed_runs(url, ua, venue, address, link_re, dates, title, index_re=None, max_pages=15):
+    """A theater whose listing page names its shows without dates: follow each production link (link_re,
+    matched on the path) and read the run from the show's own page. dates/title are CSS selectors there.
+    index_re: the season's page is itself a link on url and changes every year, so the newest match
+    (by URL) is read first."""
+    today = datetime.now(EASTERN).date()
+    if index_re:
+        url = _season_page(url, ua, index_re, venue)
+    pages = _page_links(fetch_soup(url, ua), url, link_re)
+    if not pages:
+        raise RuntimeError(f"{venue}: no production links on {url} (layout changed?)")
+    events, failed = [], None
+    for href in pages[:max_pages]:
+        try:
+            page = fetch_soup(href, ua)
+        except SiteRefused as exc:
+            failed = exc
+            break
+        except requests.RequestException as exc:
+            failed = exc
+            continue
+        when, named = page.select_one(dates), page.select_one(title)
+        run = _run_dates(_plain_run_text(when.get_text(" ", strip=True)), today) if when else None
+        name = (named.get("content") or named.get_text(" ", strip=True)).split(" | ")[0].strip() if named else ""
+        if not run or not name or run[1] < today:
+            continue
+        image = page.find("meta", property="og:image")
+        events.append(_run_event(name, href, run, today, venue, address, image.get("content") if image else None))
+    if failed:
+        raise IncompleteListing(events, failed)
+    return events
+
+
+def _run_event(name, url, run, today, venue, address, image=None):
+    """One production with a run but no performance times (see scrape_run_cards)."""
+    start, end = run
+    event = {"name": name, "url": url, "venue": venue, "address": address, "category": "theater", "image": image}
+    if start == end or start > today:
+        event["date"] = datetime(start.year, start.month, start.day, tzinfo=EASTERN).astimezone(timezone.utc).isoformat()
+        if end > start:
+            event["description"] = f"Runs {start.strftime('%B')} {start.day} - {end.strftime('%B')} {end.day}."
+    else:
+        event.update({"date": None, "ends": end.isoformat(), "_exhibition": True})
+    return event
+
+
+_STAGE_CLOCK_RE = re.compile(r"(?:\b(\d{1,2})(?::(\d{2}))?\s*[-\u2013\u2014]\s*)?\b(\d{1,2})(?::(\d{2}))?\s*([ap])\.?m\b", re.I)
+
+
+def _stage_clock(text):
+    """(19, 30) from "7:30pm - $129", (18, 0) from "6-8pm", or None. "December 1 - 7:30pm" is a day, not a range."""
+    m = _STAGE_CLOCK_RE.search(text or "")
+    if not m:
+        return None
+    h1, m1, h2, m2, half = m.groups()
+    end = int(h2) % 12 + (12 if half.lower() == "p" else 0)
+    if h1 and 1 <= int(h1) <= 12 and not re.search(_MONTH_WORD + r"\s*$", text[:m.start()], re.I):
+        start = int(h1) % 12 + (12 if half.lower() == "p" else 0)
+        return (start if start <= end else start - 12) % 24, int(m1 or 0)  # "11-1pm" starts in the morning
+    return end, int(m2 or 0)
+
+
+def _nytw_performances(soup):
+    """[(datetime, lowest price or None)] from a show's tickets page. Each month is a Sunday-to-Saturday
+    grid that also holds the days around the month, so the days count up from the previous month."""
+    out = {}
+    for grid in soup.select(".spektrix_calendar_month"):
+        head = grid.find(re.compile("^h[1-6]$"))
+        try:
+            first = datetime.strptime(head.get_text(" ", strip=True), "%B %Y")
+        except (AttributeError, ValueError):
+            continue
+        month, last = None, 0
+        for cell in grid.select(".spektrix_calendar_day"):
+            number = re.search(r"\d+", (cell.select_one(".spektrix_calendar_day_num") or cell).get_text(" ", strip=True))
+            if not number:
+                continue
+            day = int(number.group())
+            if month is None:
+                month = first if day == 1 else first - timedelta(days=1)
+            elif day < last:
+                month = (month.replace(day=1) + timedelta(days=32))
+            month, last = month.replace(day=1), day
+            for slot in cell.select(".spektrix_calendar_time"):
+                text = slot.get_text(" ", strip=True)
+                clock = _stage_clock(text)
+                if not clock:
+                    continue
+                price = re.search(r"\$(\d+)", text)
+                when = datetime(month.year, month.month, day, *clock, tzinfo=EASTERN)
+                out.setdefault(when, f"${price.group(1)}+" if price else None)
+    return sorted(out.items())
+
+
+def scrape_nytw(url, ua, venue="New York Theatre Workshop", address="79 E 4th St, New York, NY 10003"):
+    """New York Theatre Workshop: the homepage has each show and its run, the show's /tickets/ page every
+    performance and its price. A show without that page yet keeps its run card."""
+    now = datetime.now(EASTERN)
+    events = []
+    for card in scrape_run_cards(url, ua, venue, address, r"^/show/[^/]+/?$"):
+        if card.get("date") and datetime.fromisoformat(card["date"]) > now + timedelta(days=HORIZON_DAYS):
+            continue
+        try:
+            shows = _nytw_performances(fetch_soup(card["url"].rstrip("/") + "/tickets/", ua))
+        except requests.RequestException as exc:
+            print(f"NYTW {card['name']}: {exc}")
+            shows = []
+        base = {k: v for k, v in card.items() if k not in ("ends", "_exhibition")}
+        upcoming = [{**base, "date": when.astimezone(timezone.utc).isoformat(), "price": price}
+                    for when, price in shows if when > now]
+        events.extend(upcoming or [card])
+    return events
+
+
+def scrape_signature_theatre(url, ua, venue="Signature Theatre", address="480 W 42nd St, New York, NY 10036"):
+    """Signature Theatre's month calendar (?ym=2027-01): every performance with its time."""
+    now = datetime.now(EASTERN)
+    month, last = now.date().replace(day=1), now.date() + timedelta(days=HORIZON_DAYS)
+    events, seen = [], set()
+    while month <= last:
+        soup = fetch_soup(f"{url}?ym={month:%Y-%m}", ua)
+        if not soup.select_one('[class*="jixaw-cal"]'):
+            raise RuntimeError("Signature Theatre: no calendar on the page (layout changed?)")
+        for cell in soup.select('.jixaw-cal__day[id^="cal-"]'):
+            try:
+                day = datetime.strptime(cell["id"], "cal-%Y-%m-%d")
+            except ValueError:
+                continue
+            for row in cell.select(".jixaw-cal__row"):
+                link, at = row.select_one(".jixaw-cal__name a"), row.select_one(".jixaw-cal__time")
+                clock = _stage_clock(at.get_text(" ", strip=True)) if at else None
+                if not link or not clock:
+                    continue
+                when = datetime(day.year, day.month, day.day, *clock, tzinfo=EASTERN)
+                key = (link["href"], when)
+                if when < now or key in seen:
+                    continue
+                seen.add(key)
+                event = {"name": link.get_text(" ", strip=True), "date": when.astimezone(timezone.utc).isoformat(),
+                         "url": urljoin(url, link["href"]), "venue": venue, "address": address, "category": "theater"}
+                if row.select_one(".jixaw-badge--sold_out"):
+                    event["sold_out"] = True
+                events.append(event)
+        month = (month + timedelta(days=32)).replace(day=1)
+    return events
+
+
+def scrape_repertorio(url, ua, venue="Repertorio Español", address="138 E 27th St, New York, NY 10016"):
+    """Repertorio Español: the site loads every performance, with prices, from its own /api/data."""
+    resp = _SESSION.get(url, headers={"User-Agent": ua}, timeout=25)
+    resp.raise_for_status()
+    data = (resp.json().get("data") or {}).get("events")
+    if data is None:
+        raise RuntimeError("Repertorio: no events in the feed (layout changed?)")
+    now, events = datetime.now(timezone.utc), []
+    for show in data if isinstance(data, list) else data.values():
+        if show.get("type") != "Tickets":
+            continue
+        for inst in show.get("instances") or []:
+            iso = (inst.get("formattedDates") or {}).get("ISO8601")
+            if not iso or inst.get("contentFormat") != "Standard" or inst.get("nonTimed"):
+                continue  # a streaming rental has no night to go on
+            when = datetime.fromisoformat(iso.replace("Z", "+00:00"))
+            if when < now:
+                continue
+            prices = [lv["price"] for a in inst.get("allocations") or [] for lv in a.get("levels") or [] if lv.get("price")]
+            event = {"name": show["name"].strip(), "date": when.isoformat(), "venue": venue, "address": address,
+                     "url": inst.get("purchaseUrl") or show.get("purchaseUrl") or "https://repertorio.nyc/performances",
+                     "price": f"${min(prices):g}+" if prices else None, "image": show.get("largeImagePath"),
+                     "category": "theater"}
+            if inst.get("soldOut"):
+                event["sold_out"] = True
+            events.append(event)
+    return events
+
+
+def scrape_low_cinema(url, ua, venue="Low Cinema", address="70-11 60th St, Ridgewood, NY 11385"):
+    """Low Cinema's month pages (/month/?year=2027&month=1): every showing with its time."""
+    now = datetime.now(EASTERN)
+    month, last = now.date().replace(day=1), now.date() + timedelta(days=HORIZON_DAYS)
+    events = []
+    while month <= last:
+        soup = fetch_soup(f"{url}?year={month.year}&month={month.month}", ua)
+        shown = soup.select_one(".nav-title")
+        if not shown or shown.get_text(" ", strip=True) != f"{month:%B %Y}":
+            raise RuntimeError("Low Cinema: not the month asked for (layout changed?)")
+        for cell in soup.select("table.month td"):
+            number = cell.select_one(".day-number")
+            for link in cell.select("a.showing-link, .showing-link") if number else []:
+                name, at = link.select_one(".showing-title"), link.select_one(".showing-time")
+                clock = _stage_clock(at.get_text(" ", strip=True)) if at else None
+                if not name or not clock:
+                    continue
+                when = datetime(month.year, month.month, int(number.get_text(strip=True)), *clock, tzinfo=EASTERN)
+                if when < now:
+                    continue
+                event = {"name": name.get_text(" ", strip=True), "date": when.astimezone(timezone.utc).isoformat(),
+                         "url": urljoin(url, link["href"]) if link.get("href") else url, "venue": venue,
+                         "address": address, "category": "film"}
+                if "sold out" in link.get_text(" ", strip=True).lower():
+                    event["sold_out"] = True
+                events.append(event)
+        month = (month + timedelta(days=32)).replace(day=1)
+    return events
+
+
+_POOLS_WHEN_RE = re.compile(r"(?:mon|tues|wednes|thurs|fri|satur|sun)day,?\s+" + _MONTH_WORD
+                            + r"\s+(\d{1,2})(?:st|nd|rd|th)?\s*[-\u2013\u2014@,]*\s*(\d{1,2}(?::\d{2})?\s*[ap]\.?m)", re.I)
+_POOLS_CARD_RE = re.compile(_MONTH_WORD + r"\s+(\d{1,2})\s+at\s+(\d{1,2}(?::\d{2})?\s*[ap]m)", re.I)
+
+
+def scrape_pools_org(url, ua, venue, address, category="film", max_pages=30):
+    """A presenter on pools.events (Withfriends' successor). A film shown on several nights is one listing,
+    "Sun, Dec 13 at 7:30pm thru Dec 21"; its own page names each night in the description."""
+    now = datetime.now(EASTERN)
+
+    def nights(pattern, text):
+        for month, day, clock in pattern.findall(text):
+            run = _run_dates(f"{_SHORT_MONTHS[month.lower()]} {day}", now.date())
+            if run:
+                yield datetime(run[0].year, run[0].month, run[0].day, *_stage_clock(clock), tzinfo=EASTERN)
+    cards = {}
+    for a in fetch_soup(url, ua).select('a[href^="/event/"]'):
+        cards[a["href"]] = cards.get(a["href"], "") + " " + a.get_text(" ", strip=True)
+    if not cards:
+        raise RuntimeError(f"{venue}: no events on {url} (layout changed?)")
+    events, failed = [], None
+    for href, text in list(cards.items())[:max_pages]:
+        first = sorted(nights(_POOLS_CARD_RE, text))
+        page = urljoin(url, href)
+        try:
+            soup = fetch_soup(page, ua)
+        except requests.RequestException as exc:
+            failed = exc
+            if isinstance(exc, SiteRefused):
+                break
+            continue
+        data = {}
+        for script in soup.find_all("script", type="application/ld+json"):
+            try:
+                found = json.loads(script.get_text())
+            except ValueError:
+                continue
+            if isinstance(found, dict) and str(found.get("@type") or "").endswith("Event"):  # or ScreeningEvent
+                data = found
+        if not data.get("name"):
+            continue
+        listed = set(nights(_POOLS_WHEN_RE, html.unescape(data.get("description") or ""))) if "thru" in text else set()
+        prices = [float(o["price"]) for o in data.get("offers") or [] if o.get("price")]
+        for when in sorted(listed | set(first)):
+            if when >= now:
+                events.append({"name": data["name"], "date": when.astimezone(timezone.utc).isoformat(), "url": page,
+                               "venue": venue, "address": address, "category": category,
+                               "price": f"${min(prices):g}" if prices else None, "image": (data.get("image") or [None])[0]})
+    if failed:
+        raise IncompleteListing(events, failed)
+    return events
+
+
+def scrape_cherry_lane(url, ua, venue="Cherry Lane Theatre", address="38 Commerce St, New York, NY 10014"):
+    """Cherry Lane Theatre: the homepage links the shows on sale; each show's page carries its ticket
+    tiles, one per performance. (Its schema.org dates are the on-sale hour, not a showtime.)"""
+    now = datetime.now(timezone.utc)
+    soup = fetch_soup(url, ua)
+    pages = list(dict.fromkeys(urljoin(url, a["href"]) for a in soup.find_all("a", href=True)
+                               if re.search(r"^/shows/[\w-]+$", urlparse(urljoin(url, a["href"])).path)))
+    events = []
+    for page in pages:
+        text = re.sub(r'\\+"', '"', str(fetch_soup(page, ua)))
+        seen = set()
+        for name, category, start in re.findall(
+                r'"parentShow":\{"name":"([^"]+)"[^{}]*?"category":"([^"]*)"\},"startDate":"([^"]+)"', text):
+            when = datetime.fromisoformat(start.replace("Z", "+00:00"))
+            if when < now or start in seen:
+                continue
+            seen.add(start)
+            events.append({"name": " ".join(html.unescape(name).split()), "date": when.isoformat(), "url": page, "venue": venue,
+                           "address": address, "category": category.lower() if category.lower() in ("music", "comedy", "film") else "theater"})
+    return events
+
+
+_DAY_SESSION_RE = re.compile(_MONTH_WORD + r"\s+(\d{1,2})\s*\|\s*(\d{1,2}(?::\d{2})?\s*[ap]m)", re.I)
+
+
+def _eastern_iso(day, clock):
+    return datetime(day.year, day.month, day.day, *clock, tzinfo=EASTERN).astimezone(timezone.utc).isoformat()
+
+
+def scrape_danspace(url, ua, venue="Danspace Project", address="131 E 10th St, New York, NY 10003"):
+    """Danspace Project: each article has its run, its place and a line per show, "Friday, January 8 | 7:30PM".
+    Shows it presents in other theaters are left out: the page doesn't give their address."""
+    today, events = datetime.now(EASTERN).date(), []
+    cards = fetch_soup(url, ua).select("article.calendar-event")
+    if not cards:
+        raise RuntimeError("Danspace: no events on the calendar page (layout changed?)")
+    for card in cards:
+        title, when, place = (card.select_one(s) for s in (".event-title", ".event-date", ".event-location"))
+        run = _run_dates(_plain_run_text(when.get_text(" ", strip=True)), today) if when else None
+        if not title or not run or not place or "danspace" not in place.get_text().lower():
+            continue
+        share = card.select_one('a[href*="sharer.php?u="]')
+        page = parse_qs(urlparse(share["href"]).query)["u"][0] if share else url
+        price = card.select_one(".event-price")
+        price = price.get_text(" ", strip=True) if price else ""
+        shows = []
+        for month, day, clock in _DAY_SESSION_RE.findall(card.get_text(" ", strip=True)):
+            found = _run_dates(f"{_SHORT_MONTHS[month.lower()]} {day}, {run[1].year}", today)
+            found = found and (found[0] if found[0] <= run[1] else found[0].replace(year=run[0].year))
+            if found and run[0] <= found <= run[1]:  # outside the run: an open dress rehearsal
+                shows.append((found, _stage_clock(clock)))
+        for day, clock in sorted(set(shows)):
+            if day >= today:
+                events.append({"name": re.sub(r"^Off-Season Rental:\s*", "", " ".join(title.get_text(" ", strip=True).split())), "date": _eastern_iso(day, clock),
+                               "url": page, "venue": venue, "address": address, "category": "dance",
+                               "price": "Free" if price.upper().startswith("FREE") else (re.findall(r"\$\d+", price) or [None])[0]})
+    return events
+
+
+def scrape_abrons(url, ua, venue="Abrons Arts Center", address="466 Grand St, New York, NY 10002", max_pages=12):
+    """Abrons Arts Center: the calendar's cards carry a date or a run; a run's own page lists its showtimes."""
+    today = datetime.now(EASTERN).date()
+    last, events, failed = today + timedelta(days=HORIZON_DAYS), [], None
+    cards = fetch_soup(url, ua).select("a.program_thumb[href]")
+    if not cards:
+        raise RuntimeError("Abrons: no programs on the calendar page (layout changed?)")
+    for card in cards:
+        name, when = card.select_one("h1 em") or card.select_one("h1"), card.select_one("h2")
+        name, when = (x.get_text(" ", strip=True) if x else "" for x in (name, when))
+        run = _run_dates(_plain_run_text(when), today)
+        if not name or not run or run[1] < today or run[0] > last or re.search(r"\bauditions?\b", name, re.I):
+            continue
+        page = urljoin(url, card["href"])
+        base = {"name": name, "url": page, "venue": venue, "address": address, "category": "theater"}
+        if re.match(r"exhibition\b", name, re.I):
+            events.append({**_run_event(re.sub(r"(?i)^exhibition:\s*", "", name), page, run, today, venue, address), "category": "art"})
+            continue
+        clock = _stage_clock(when)
+        if clock and run[0] == run[1]:
+            events.append({**base, "date": _eastern_iso(run[0], clock)})
+            continue
+        if max_pages <= 0:
+            continue
+        max_pages -= 1
+        try:
+            soup = fetch_soup(page, ua)
+        except requests.RequestException as exc:
+            failed = exc
+            if isinstance(exc, SiteRefused):
+                break
+            continue
+        shows = []
+        for row in soup.select("ul.ul--rows > li"):
+            spans = row.select("h1 span")
+            day = _run_dates(f"{spans[-1].get_text(strip=True)}, {run[1].year}", today) if spans else None
+            for at in row.select("h2 span"):
+                clock = _stage_clock(at.get_text())
+                if day and clock and today <= day[0] <= run[1]:
+                    shows.append({**base, "date": _eastern_iso(day[0], clock)})
+        events.extend(shows or [_run_event(name, page, run, today, venue, address)])
+    if failed:
+        raise IncompleteListing(events, failed)
+    return events
+
+
+def _run_days(run, first, last):
+    """Each day of a (start, end) run that falls between first and last."""
+    return [run[0] + timedelta(days=n) for n in range((run[1] - run[0]).days + 1) if first <= run[0] + timedelta(days=n) <= last]
+
+
+def _page_strings(soup):
+    """The page's own text, piece by piece, without menus and scripts."""
+    for tag in soup(["script", "style", "nav", "header", "footer"]):
+        tag.extract()
+    return [" ".join(s.split()) for s in soup.stripped_strings]
+
+
+def scrape_irondale(url, ua, venue="Irondale", address="85 S Oxford St, Brooklyn, NY 11217", max_pages=8):
+    """Irondale's On Stage page, newest first. Each show's page opens with its date or run, then the hours."""
+    today, events, failed = datetime.now(EASTERN).date(), [], None
+    pages = _page_links(fetch_soup(url, ua), url, r"^/on-stage/[^/]+/?$")
+    if not pages:
+        raise RuntimeError("Irondale: no shows on the On Stage page (layout changed?)")
+    for page in pages[:max_pages]:
+        try:
+            soup = fetch_soup(page, ua)
+        except requests.RequestException as exc:
+            failed = exc
+            if isinstance(exc, SiteRefused):
+                break
+            continue
+        head, closed, name = (soup.select_one(s) for s in (".home-hero-hedding-div .w-richtext", ".is-closed-text", "h1"))
+        if not head or not name or (closed and "w-condition-invisible" not in (closed.get("class") or [])):
+            continue
+        lines = [" ".join(p.get_text(" ", strip=True).split()) for p in head.find_all("p")]
+        when = _plain_run_text(lines[0]) if lines else ""
+        run = _run_dates(when, today) if re.match(_FULL_MONTHS_RE + r" \d", when) else None
+        if not run or run[1] < today:
+            continue
+        clock = next(filter(None, (_stage_clock(line) for line in lines if not re.search(r"\bdoors?\b", line, re.I))), None)
+        name = name.get_text(" ", strip=True)
+        if clock and run[0] == run[1]:
+            events.append({"name": name, "date": _eastern_iso(run[0], clock), "url": page, "venue": venue, "address": address, "category": "theater"})
+        else:
+            events.append(_run_event(name, page, run, today, venue, address))
+    if failed:
+        raise IncompleteListing(events, failed)
+    return events
+
+
+def scrape_baruch_pac(url, ua, venue="Baruch Performing Arts Center", address="55 Lexington Ave, New York, NY 10010"):
+    """Baruch PAC's ticket page: a heading per show, "Company Presents SHOW January 22-24, 2027 $30 general"."""
+    today, events = datetime.now(EASTERN).date(), []
+    soup = fetch_soup(url, ua)
+    if not soup.find("h1", string=re.compile("Tickets")):
+        raise RuntimeError("Baruch PAC: not the tickets page (layout changed?)")
+    for head in soup.find_all(["h2", "h3"]):
+        text = _plain_run_text(" ".join(head.get_text(" ", strip=True).split()))
+        m, run = _RUN_RE.search(text), _run_dates(text, today)
+        name = text[:m.start()].strip(" -|,") if m else ""
+        if not name or not run or run[1] < today:
+            continue
+        link, price = head.find("a", href=True), re.search(r"\$\d+", text)
+        events.append({**_run_event(name, urljoin(url, link["href"]) if link else url, run, today, venue, address),
+                       "price": price.group(0) if price else None})
+    return events
+
+
+def scrape_target_margin(url, ua, venue="Target Margin Theater", address="232 52nd St, Brooklyn, NY 11220"):
+    """Target Margin Theater (the Doxsee): the pages under What's Happening. A line like "January 7 - 9 at
+    7:30pm" is a show each of those nights; the show is the line above its credits ("Created by ...")."""
+    today = datetime.now(EASTERN).date()
+    last = today + timedelta(days=HORIZON_DAYS)
+    menu = next((a for a in fetch_soup(url, ua).find_all("a") if a.get_text(strip=True).replace("\u2019", "'") == "What's Happening"), None)
+    links = [urljoin(url, a["href"]) for a in menu.find_parent("li").select(":scope ul a[href]")] if menu and menu.find_parent("li") else []
+    pages = [p for p in dict.fromkeys(links) if not p.endswith("#") and "membership" not in p]
+    if not pages:
+        raise RuntimeError("Target Margin: no What's Happening menu (layout changed?)")
+    credit = re.compile(r"(?:created|written|directed|conceived|choreographed|performed|a new play)\b.*\bby\b|^by\b", re.I)
+    dated = re.compile(r"(?:(?:mon|tues|wednes|thurs|fri|satur|sun)day,?\s+)?" + _MONTH_WORD + r"\s+\d{1,2}\b", re.I)
+    events, failed = [], None
+    for page in pages:
+        try:
+            soup = fetch_soup(page, ua)
+        except requests.RequestException as exc:
+            failed = exc
+            if isinstance(exc, SiteRefused):
+                break
+            continue
+        head = soup.find("h1")
+        head = re.sub(r"^TMT Hosts:\s*", "", " ".join(head.get_text(" ", strip=True).split())) if head else ""
+        lines, name, found, named = _page_strings(soup), None, [], False
+        for before, line, after in zip([""] + lines, lines, lines[1:] + [""]):
+            if not named and credit.match(after) and not credit.match(line) and not dated.match(line) and len(line) < 90:
+                name, named = line, True  # later credits follow a person's name, not the show's
+            if not dated.match(line) or len(line) > 90:
+                continue
+            run, clock = _run_dates(_plain_run_text(line), today), _stage_clock(re.sub(r"^.*?\d{1,2}(?:,|\s+at\b)", "", line))
+            if not run or run[1] < today:
+                continue
+            show, named = name or (string.capwords(before) if before.isupper() else head), False
+            if clock:
+                found += [{"name": show, "date": _eastern_iso(day, clock), "url": page, "venue": venue, "address": address, "category": "theater"}
+                          for day in _run_days(run, today, last)]
+            elif head and re.search(r"20\d\d$", line):
+                found.append(_run_event(re.sub(r"\s*" + _FULL_MONTHS_RE + r" \d.*$", "", head), page, run, today, venue, address))
+        events += found
+    if failed:
+        raise IncompleteListing(events, failed)
+    return events
+
+
+_HOSTOS_TAGS = re.compile(r"^(?:for schools.*|free admission|rsvp required|free|sold out)$", re.I)
+_HOSTOS_SLOT = re.compile(r"(?:(?:mon|tues|wednes|thurs|fri|satur|sun)day,?\s*)?(" + _FULL_MONTHS_RE + r"\s+\d{1,2})\s*\|\s*(\d{1,2}(?::\d{2})?\s*[ap]\.?m)", re.I)
+
+
+def _hostos_case(text):
+    """"LAYER THE WALLS PART II" -> "Layer the Walls Part II"; mixed case is left alone."""
+    if not text.isupper():
+        return text
+    small = {"a", "an", "and", "the", "of", "in", "on", "at", "to", "for", "with", "y", "de", "la", "el"}
+    words = text.lower().split()
+    return " ".join(w.upper() if re.fullmatch(r"[ivx]+", w) else w if i and w in small else w[:1].upper() + w[1:]
+                    for i, w in enumerate(words))
+
+
+def scrape_hostos(url, ua, venue="Hostos Center for the Arts & Culture", address="450 Grand Concourse, Bronx, NY 10451"):
+    """Hostos Center's Upcoming Events (a Wix repeater). Each card has a title block (often the company
+    first, then the show), a block of "Friday, December 18 | 11:00 AM" lines or "On View: December 10, 2026 -
+    February 4, 2027", a blurb, and MORE INFO / TICKETS links."""
+    today, events = datetime.now(EASTERN).date(), []
+    last = today + timedelta(days=HORIZON_DAYS)
+    cards = fetch_soup(url, ua).select(".wixui-repeater__item")
+    for card in cards:
+        blocks = [[" ".join(s.split()) for s in b.stripped_strings] for b in card.select("div.wixui-rich-text")]
+        blocks = [b for b in blocks if b]
+        if len(blocks) < 2:
+            continue
+        head = [x.strip() for s in blocks[0] for x in s.split("|") if x.strip()]
+        when = " ".join(blocks[1])
+        tags = [s for s in head if _HOSTOS_TAGS.match(s)]
+        parts = [s for s in head if not _HOSTOS_TAGS.match(s)]
+        if not parts:
+            continue
+        if len(parts) > 1 and re.search(r"\b(?:production|presents?)$", parts[0], re.I):
+            parts = parts[1:]
+        # "Papo Vázquez | Holiday Jazz | & Latin Jazz Parranda": the first line is who, the rest is the show
+        if not parts[0].isupper() and (len(parts) > 2 or len(parts) == 2 and parts[1].isupper()):
+            name = f"{parts[0]}: {' '.join(_hostos_case(p) for p in parts[1:])}"
+        else:
+            name = " ".join(_hostos_case(p) for p in parts)
+        if any(t.lower().startswith("for schools") for t in tags):
+            name += " (daytime show for schools & groups)"
+        more = next((a["href"] for a in card.find_all("a", href=True) if a.get_text(strip=True).upper() == "MORE INFO"), None)
+        page = urljoin(url, more) if more else url
+        blurb = max(blocks[2:], key=lambda b: len(" ".join(b)), default=[])
+        extra = {"description": " ".join(blurb)[:600] or None,
+                 "price": "Free" if any(t.lower().startswith("free") for t in tags) else None}
+        slots = [(m.group(1), m.group(m.lastindex)) for m in _HOSTOS_SLOT.finditer(when)]
+        if slots:
+            for day_text, clock_text in dict.fromkeys(slots):
+                run, clock = _run_dates(day_text, today), _stage_clock(clock_text)
+                if not run or not clock or not today <= run[0] <= last:
+                    continue
+                events.append({"name": name, "date": _eastern_iso(run[0], clock), "url": page, "venue": venue,
+                               "address": address, "category": None, **extra})
+        elif re.match(r"on view", when, re.I):
+            run = _run_dates(_plain_run_text(when), today)
+            if run and run[1] >= today and run[0] <= last:
+                event = _run_event(name, page, run, today, venue, address)
+                event.update(category="art", description=extra["description"])
+                events.append(event)
+    if not cards:
+        raise RuntimeError("Hostos: no event cards (layout changed?)")
+    return events
+
+
+def scrape_triskelion(url, ua, venue="Triskelion Arts", address="106 Calyer St, Brooklyn, NY 11222"):
+    """Triskelion Arts: the homepage links the season's page, whose cards read "ARTIST | OCT 15-17"; the
+    show's own page gives the curtain time, the same every night."""
+    today, events, failed = datetime.now(EASTERN).date(), [], None
+    last = today + timedelta(days=HORIZON_DAYS)
+    seasons = _page_links(fetch_soup(url, ua), url, r"^/(?:fall|winter|spring|summer)-20\d\d-performances/?$")
+    if not seasons:
+        raise RuntimeError("Triskelion: no season page linked (layout changed?)")
+    for season in seasons:
+        for card in fetch_soup(season, ua).select("a.grid-item[href]"):
+            name, _, when = card.get_text(" ", strip=True).rpartition("|")
+            run = _run_dates(_plain_run_text(when), today)
+            if not name or not run or run[1] < today or run[0] > last:
+                continue
+            page, name = urljoin(season, card["href"]), string.capwords(name.strip())
+            try:
+                text = fetch_soup(page, ua).get_text(" ", strip=True)
+            except requests.RequestException as exc:
+                failed = exc
+                if isinstance(exc, SiteRefused):
+                    raise IncompleteListing(events, failed)
+                continue
+            curtain = re.search(r"curtain:?\s*(\d{1,2}(?::\d{2})?\s*[ap]m)", text, re.I)
+            if curtain:
+                events += [{"name": name, "date": _eastern_iso(day, _stage_clock(curtain.group(1))), "url": page, "venue": venue,
+                            "address": address, "category": "dance"} for day in _run_days(run, today, last)]
+            else:
+                events.append({**_run_event(name, page, run, today, venue, address), "category": "dance"})
+    if failed:
+        raise IncompleteListing(events, failed)
+    return events
+
+
+def scrape_heights_players(url, ua, venue="Heights Players", address="26 Willow Pl, Brooklyn, NY 11201"):
+    """Heights Players: the season page lists each show, its credits, its run and its auditions. The names are
+    the ones in the site's menu, which also has each show's page."""
+    today = datetime.now(EASTERN).date()
+    season = _season_page(url, ua, r"^/season-\d+$", venue)
+    soup = fetch_soup(season, ua)
+    shows = {" ".join(a.get_text(" ", strip=True).split()).casefold(): (" ".join(a.get_text(" ", strip=True).split()), urljoin(season, a["href"]))
+             for a in soup.find_all("a", href=True) if a.get_text(strip=True)}
+    events, show = [], None
+    for line in _page_strings(soup):
+        show = shows.get(line.casefold(), show)
+        when = _plain_run_text(line)
+        run = _run_dates(when, today) if show and re.match(_FULL_MONTHS_RE + r" \d.*20\d\d$", when) else None
+        if run:
+            if run[1] >= today:
+                events.append(_run_event(show[0], show[1], run, today, venue, address))
+            show = None
+    return events
+
+
+def scrape_theater_555(url, ua, venue="Theater 555", address="555 W 42nd St, New York, NY 10036"):
+    """Theater 555's Now Playing page: "... PRESENT / THAT TAP DANCE SHOW / NOV 28, 2026 - JAN 3, 2027"."""
+    today, events, name = datetime.now(EASTERN).date(), [], []
+    for line in _page_strings(fetch_soup(url, ua)):
+        run = _run_dates(_plain_run_text(line), today) if re.match(_MONTH_WORD + r"\s+\d", line, re.I) else None
+        if run:
+            if name and run[1] >= today:
+                title = " ".join(name)
+                events.append(_run_event(string.capwords(title) if title.isupper() else title, url, run, today, venue, address))
+            name = []
+        elif re.search(r"\bpresents?$|^coming soon|^now playing|^top of page", line, re.I):
+            name = []  # producers and labels come before the title
+        elif not re.search(r"\.(?:com|org|net)$", line, re.I):
+            name.append(line)
+    return events
+
+
+def scrape_company_xiv(url, ua, venue="Th\u00e9\u00e2tre XIV", address="383 Troutman St, Brooklyn, NY 11237"):
+    """Company XIV: the ticket page names the show on sale, and its calendar asks this address for the
+    performances between two days."""
+    said = re.search(r"make a reservation for\s+(.{3,60}?)\s*:", " ".join(fetch_soup(url, ua).get_text(" ", strip=True).split()))
+    now = datetime.now(EASTERN)
+    first, last = now.date(), now.date() + timedelta(days=HORIZON_DAYS)
+    resp = _SESSION.post("https://company-xiv.webintuitive.co.uk/api/events", headers={"User-Agent": ua}, timeout=25, json={
+        **{k: {"day": d.day, "month": d.month, "year": d.year} for k, d in (("start", first), ("end", last))},
+        "show": None, "lang": "en", "firstLoad": False})
+    resp.raise_for_status()
+    rows = resp.json()
+    rows = rows.get("dates") or [] if isinstance(rows, dict) else rows
+    one_show = said and len({row.get("planyo_id") for row in rows}) == 1  # two on sale: the page can't say which is which
+    name = f"Company XIV: {said.group(1)}" if one_show else "Company XIV"
+    events = []
+    for row in rows:
+        when = datetime.strptime(row["start_timestamp"], "%Y-%m-%d %H:%M:%S").replace(tzinfo=EASTERN)
+        if when >= now:
+            events.append({"name": name, "date": when.astimezone(timezone.utc).isoformat(), "url": url, "venue": venue, "address": address,
+                           "category": "theater", **({"sold_out": True} if row.get("num_seats") == 0 else {})})
+    return events
+
+
+_PARIS_NOTES = {"Q&A": "Q&A", "70MM Film": "70mm", "35MM Film": "35mm"}
+
+
+def scrape_paris_theater(url, ua, venue="Paris Theater", address="4 W 58th St, New York, NY 10019", pause=1.0):
+    """The Paris Theater: its page loads the days that have shows, then one day's showtimes at a time."""
+    def load(path):
+        resp = _SESSION.get(urljoin(url, path), headers={"User-Agent": ua}, timeout=25)
+        resp.raise_for_status()
+        return resp.json()
+    now = datetime.now(EASTERN)
+    last = (now.date() + timedelta(days=HORIZON_DAYS)).isoformat()
+    days = sorted({d for dates in load("/api/showtime-dates")["datesByFilm"].values() for d in dates})
+    events, failed = [], None
+    for day in (d for d in days if now.date().isoformat() <= d <= last):
+        time.sleep(pause)
+        try:
+            data = load(f"/api/showtimes/by-date?date={day}")
+        except requests.RequestException as exc:
+            failed = exc  # one bad answer: stop asking, keep what we have
+            break
+        films = {f["id"]: f["title"]["text"] for f in data["relatedData"]["films"]}
+        notes = {a["id"]: _PARIS_NOTES.get(a["name"]["text"]) for a in data["relatedData"]["attributes"]}
+        for show in data["showtimes"]:
+            when = datetime.fromisoformat(show["schedule"]["startsAt"])
+            if when < now or show["filmId"] not in films:
+                continue
+            extra = [notes[a] for a in show.get("attributeIds") or [] if notes.get(a)]
+            events.append({"name": films[show["filmId"]] + (f" ({', '.join(extra)})" if extra else ""),
+                           "date": when.astimezone(timezone.utc).isoformat(), "venue": venue, "address": address, "category": "film",
+                           "url": f"https://tickets.paristheaternyc.com/order/showtimes/{show['id']}/seats",
+                           **({"sold_out": True} if show.get("isSoldOut") else {})})
+    if failed:
+        raise IncompleteListing(events, failed)
+    return events
+
+
+_HARVESTWORKS_PLACES = {"596 Broadway": "596 Broadway, New York, NY 10012", "Governor": "Nolan Park Building 10A, Governors Island, New York, NY 10004"}
+
+
+def scrape_harvestworks(url, ua, venue="Harvestworks"):
+    """Harvestworks: a page per month; each event's own page has its hours and which of its two homes it is in."""
+    today, events, failed = datetime.now(EASTERN).date(), [], None
+    last, cards = today + timedelta(days=HORIZON_DAYS), {}
+    for month in dict.fromkeys(f"{d:%Y%m}" for d in (today, last)):
+        soup = fetch_soup(f"{url}?date={month}", ua)
+        if not soup.select("a[href*='?date=']"):
+            raise RuntimeError("Harvestworks: not the events page (layout changed?)")
+        for card in soup.select("li.type-event"):
+            kinds, link, when = " ".join(card.get("class") or []), card.select_one("a.gb-text[href]"), card.select_one("p")
+            if link and when and not re.search(r"category-(?:open-call|sustaining-circle)", kinds):
+                cards[link["href"]] = (link, when.get_text(" ", strip=True), kinds)
+    for page, (link, when, kinds) in cards.items():
+        run = _run_dates(_plain_run_text(when), today)
+        if not run or run[1] < today or run[0] > last:
+            continue
+        try:
+            text = " ".join(fetch_soup(page, ua).get_text(" ", strip=True).split())
+        except requests.RequestException as exc:
+            failed = exc
+            if isinstance(exc, SiteRefused):
+                break
+            continue
+        name = re.sub(r"^[^:]{1,60} : ", "", " ".join(link.get_text(" ", strip=True).split()))
+        hours = re.search(re.escape(f"{run[0]:%B} {run[0].day}, {run[0].year}") + r"(.{0,400})", text)
+        place = next((a for k, a in _HARVESTWORKS_PLACES.items() if hours and k in hours.group(1)), None)
+        if not place:
+            continue  # somewhere else, or only told to ticket holders
+        clock = _stage_clock(hours.group(1)[:30])
+        base = {"name": name, "url": page, "venue": venue, "address": place}
+        if run[0] == run[1] and clock:
+            events.append({**base, "date": _eastern_iso(run[0], clock), "category": "music" if "performance" in kinds else "art"})
+        else:
+            events.append({**_run_event(name, page, run, today, venue, place), "category": "art"})
+    if failed:
+        raise IncompleteListing(events, failed)
+    return events
+
+
+def scrape_bandzoogle_calendar(url, ua, venue=None, address=None):
+    """A Bandzoogle site's calendar page (small venues, bands): a row per performance with its day, time,
+    name and place. A row somewhere other than `venue` keeps its own place, without our address."""
+    today, events = datetime.now(EASTERN).date(), []
+    soup = fetch_soup(url, ua)
+    if not soup.select_one("[class*='zoogle']"):
+        raise RuntimeError(f"{venue or url}: not a Bandzoogle calendar (layout changed?)")
+
+    def plain(text):
+        return " ".join((text or "").replace("\u2019", "'").split())
+    for row in soup.select("tr"):
+        name, day, clock = (row.select_one(s) for s in (".event-name .text", ".date-long .from .date", ".date-long .from .time"))
+        run = _run_dates(_plain_run_text(day.get_text(" ", strip=True)), today) if day else None
+        clock = _stage_clock(clock.get_text(" ", strip=True)) if clock else None
+        if not name or not run or not clock or run[0] < today:
+            continue
+        place = row.select_one(".event-location .text")
+        place = plain(place.get_text(" ", strip=True)) if place else ""
+        here = not place or (venue and place.casefold().startswith(plain(venue).casefold()))
+        events.append({"name": plain(name.get_text(" ", strip=True)), "date": _eastern_iso(run[0], clock), "url": url,
+                       "venue": venue if here else place.split(",")[0], **({"address": address} if here and address else {})})
+    return events
+
+
+_IAC_CATEGORIES = {"Music": "music", "Theatre": "theater", "Dance": "dance", "Literature": "books", "Film": "film",
+                   "Visual Arts": "art", "Kids & Family": "family", "Talks": "talks"}
+
+
+def scrape_irish_arts_center(url, ua, venue="Irish Arts Center", address="726 11th Ave, New York, NY 10019"):
+    """Irish Arts Center: the list its own What's On page loads. One-day events have a time there; a monthly
+    night spans a whole season, and its page names each date in the overview."""
+    today = datetime.now(EASTERN).date()
+    last = today + timedelta(days=HORIZON_DAYS)
+    resp = _SESSION.get(urljoin(url, "/api/collections/events/entries"), headers={"User-Agent": ua}, timeout=25, params={
+        "filter[is_under_review]": "false", "filter[end_date:gte]": today.isoformat(), "sort": "start_date", "limit": "1000",
+        "fields": "id,title,slug,start_date,end_date,start_time,end_time,card_thumbnail,event_categories,ticket_link,description"})
+    resp.raise_for_status()
+    events, failed = [], None
+    for item in resp.json()["data"]:
+        kinds = [c.get("title") for c in item.get("event_categories") or []]
+        tickets = urlparse((item.get("ticket_link") or {}).get("url") or "").netloc
+        if not kinds or not item.get("start_date") or (tickets and "irishartscenter" not in tickets):
+            continue  # gift cards and the like; or a show sold by another hall, so staged there
+        run = tuple(date.fromisoformat((item.get(k) or item["start_date"])[:10]) for k in ("start_date", "end_date"))
+        if run[0] > last:
+            continue
+        page = urljoin(url, f"/event/{item['slug']}")
+        name = re.sub(r"\s*\((?:Fall|Spring|Winter|Summer)\b[^)]*\)", "", html.unescape(item["title"])).strip()
+        base = {"name": name, "url": page, "venue": venue, "address": address, "image": item.get("card_thumbnail"),
+                "category": next((_IAC_CATEGORIES[k] for k in kinds if k in _IAC_CATEGORIES), "community"),
+                "description": re.sub(r"<[^>]+>", " ", item.get("description") or "").strip() or None}
+        hour = re.match(r"(\d{1,2}):(\d{2})", item.get("start_time") or "")
+        clock = (int(hour.group(1)), int(hour.group(2))) if hour else None
+        length = (run[1] - run[0]).days
+        if clock and length <= 7:
+            events.extend({**base, "date": _eastern_iso(run[0] + timedelta(days=n), clock)} for n in range(length + 1)
+                          if run[0] + timedelta(days=n) >= today)
+        elif clock:
+            try:
+                text = fetch_soup(page, ua).get_text(" ", strip=True)
+            except requests.RequestException as exc:
+                failed = exc
+                if isinstance(exc, SiteRefused):
+                    break
+                continue
+            days = {_run_dates(f"{month} {day}", today) for month, day in
+                    re.findall(r"[A-Z][a-z]+day,?\s+" + _FULL_MONTHS_RE + r"\s+(\d{1,2})\b", text)}
+            events.extend({**base, "date": _eastern_iso(d[0], clock)} for d in sorted(filter(None, days))
+                          if max(today, run[0]) <= d[0] <= run[1])
+        else:
+            event = _run_event(name, page, run, today, venue, address, base["image"])
+            events.append({**event, "category": base["category"], "description": event.get("description") or base["description"]})
+    if failed:
+        raise IncompleteListing(events, failed)
+    return events
+
+
+def scrape_tibet_house(url, ua, venue="Tibet House US", address="22 W 15th St, New York, NY 10011"):
+    """Tibet House US: the programs on its homepage that you can attend in person."""
+    today, events = datetime.now(EASTERN).date(), []
+    cards = fetch_soup(url, ua).select("a.thus-events__card[href]")
+    if not cards:
+        raise RuntimeError("Tibet House: no program cards on the homepage (layout changed?)")
+    for card in cards:
+        tags, when, title = (card.select_one(s) for s in (".thus-events__tags", ".thus-events__ctime", ".thus-events__ctitle"))
+        when = when.get_text(" ", strip=True) if when else ""
+        day, clock = _run_dates(_plain_run_text(when), today), _stage_clock(when)
+        if not title or not day or not clock or day[0] < today or "IN-PERSON" not in (tags.get_text().upper() if tags else ""):
+            continue
+        events.append({"name": title.get_text(" ", strip=True), "date": _eastern_iso(day[0], clock), "url": urljoin(url, card["href"]),
+                       "venue": venue, "address": address, "category": "community"})
+    return events
+
+
+def scrape_center_for_architecture(url, ua, venue="Center for Architecture", address="536 LaGuardia Pl, New York, NY 10012"):
+    """AIA New York's calendar, a page a week. Only what happens at the Center for Architecture itself, and
+    not members' networking or committee meetings."""
+    today = datetime.now(EASTERN).date()
+    events, seen, read = [], set(), 0
+    for n in range(HORIZON_DAYS // 7 + 1):
+        soup = fetch_soup(urljoin(url, f"/week/{today + timedelta(days=7 * n)}"), ua)
+        read += len(soup.select("a[href*='/category/']"))
+        for card in soup.select(".event"):
+            link, place = card.select_one("h2 a[href]"), card.select_one(".TextM")
+            kinds = card.select_one(".preheader")
+            kinds = kinds.get_text(" ", strip=True) if kinds else ""
+            on = re.search(r"/(20\d\d)/(\d\d)/(\d\d)/", link["href"]) if link else None
+            clock = next(filter(None, (_stage_clock(s.get_text()) for s in card.select(".subheader"))), None)
+            if (not on or not clock or link["href"] in seen or re.search(r"networking|committee|webinar|are prep", kinds, re.I)
+                    or not place or place.get_text(" ", strip=True).lower() != "center for architecture"):
+                continue
+            seen.add(link["href"])
+            day = date(*map(int, on.groups()))
+            if day >= today:
+                events.append({"name": link.get_text(" ", strip=True), "date": _eastern_iso(day, clock), "url": link["href"],
+                               "venue": venue, "address": address, "category": "talks"})
+    if not read:
+        raise RuntimeError("Center for Architecture: not the calendar page (layout changed?)")
+    return events
+
+
+def scrape_classic_stage(url, ua, venue="Classic Stage Company", address="136 E 13th St, New York, NY 10003"):
+    """Classic Stage Company: the menu lists the season's shows; each one's page opens with its current run
+    (the season page keeps the dates from before an extension)."""
+    today = datetime.now(EASTERN).date()
+    head = next((a for a in fetch_soup(url, ua).find_all("a") if a.get_text(" ", strip=True) == "Mainstage Season"), None)
+    item = head.find_parent("li") if head else None
+    pages = [urljoin(url, a["href"]) for a in item.select(":scope ul a[href]")] if item else []
+    if not pages:
+        raise RuntimeError("Classic Stage: no Mainstage Season menu (layout changed?)")
+    events, failed = [], None
+    for page in dict.fromkeys(pages):
+        try:
+            soup = fetch_soup(page, ua)
+        except requests.RequestException as exc:
+            failed = exc
+            if isinstance(exc, SiteRefused):
+                break
+            continue
+        name = re.split(r"\s+[\u2013|-]\s+Classic Stage", soup.title.get_text(strip=True) if soup.title else "")[0]
+        text = re.sub(r"\b[A-Z]{3,9}(?= \d)", lambda m: m.group(0).title(), " ".join(soup.get_text(" ", strip=True).split()))
+        runs = re.search(_FULL_MONTHS_RE + r" \d{1,2}(?:, 20\d\d)? ?[\u2013-] ?(?:" + _FULL_MONTHS_RE + r" )?\d{1,2}, 20\d\d", text)
+        run = _run_dates(runs.group(0), today) if runs else None
+        if name and run and run[1] >= today:
+            events.append(_run_event(name, page, run, today, venue, address))
+    if failed:
+        raise IncompleteListing(events, failed)
+    return events
+
+
+_JAPAN_SOCIETY_CATEGORIES = {"film": "film", "performing-arts": "theater", "kids-family": "family", "gallery": "art"}
+_JAPAN_SOCIETY_SKIP = {"online", "language-center", "trial-lessons", "courses", "members-only", "business-policy"}
+
+
+def scrape_japan_society(url, ua, venue="Japan Society", address="333 E 47th St, New York, NY 10017"):
+    """Japan Society's own calendar feed, without language classes, webinars, members-only and corporate
+    events. Single-day events also carry multi-day dates left over from another event: ignore those."""
+    resp = _SESSION.get(url, headers={"User-Agent": ua}, timeout=20)
+    resp.raise_for_status()
+    rows = resp.json().get("events")
+    if rows is None:
+        raise RuntimeError("Japan Society: no events in the feed (layout changed?)")
+    today, events = datetime.now(EASTERN).date(), []
+    for row in rows:
+        slugs = [c.get("slug") for c in ((row.get("terms") or {}).get("events_categories") or [])]
+        if _JAPAN_SOCIETY_SKIP & set(slugs) or row.get("this_is_a_coming_soon_event"):
+            continue
+        name = html.unescape(re.sub(r"<[^>]+>", "", row.get("title") or "")).strip()
+        category = next((_JAPAN_SOCIETY_CATEGORIES[s] for s in slugs if s in _JAPAN_SOCIETY_CATEGORIES), "community")
+        days = row.get("days") or {}
+        base = {"name": name, "url": row.get("permalink"), "venue": venue, "address": address, "category": category,
+                "image": (row.get("imgSet") or {}).get("desktop")}
+        if row.get("sold_out"):
+            base["sold_out"] = True
+        if not name or not base["url"]:
+            continue
+        if days.get("type") == "single_day":
+            for slot in days.get("single_day_events") or []:
+                try:
+                    day = datetime.strptime(slot.get("date") or "", "%B %d, %Y")
+                except ValueError:
+                    continue
+                if day.date() < today:
+                    continue
+                when = datetime(day.year, day.month, day.day, *(_stage_clock(slot.get("time_start")) or (0, 0)), tzinfo=EASTERN)
+                events.append({**base, "date": when.astimezone(timezone.utc).isoformat()})
+        else:
+            span = days.get("milti_day_events") or {}  # (sic)
+            run = _run_dates(f"{span.get('date_start')} - {span.get('date_end')}", today) if span.get("date_start") else None
+            if run and run[1] >= today:
+                events.append({**_run_event(name, base["url"], run, today, venue, address, base["image"]), "category": category})
+    return events
+
+
+_ATLANTIC_STAGES = {"Atlantic Stage 2": "330 W 16th St, New York, NY 10011",
+                    "Linda Gross Theater": "336 W 20th St, New York, NY 10011"}
+
+
+def scrape_atlantic_theater(url, ua):
+    """Atlantic Theater Company: the homepage names each production and its run; its own page lists every
+    performance ("Sat, Dec 19" / "4:00 PM") and which of the two stages it's on. A production whose
+    page lists none keeps its run card."""
+    today = datetime.now(EASTERN).date()
+    cards = scrape_run_cards(url, ua, "Linda Gross Theater", _ATLANTIC_STAGES["Linda Gross Theater"],
+                             r"^/production/[^/]+/?$")
+    events = []
+    for card in cards:
+        opens = datetime.fromisoformat(card["date"]).astimezone(EASTERN).date() if card.get("date") else today
+        if opens > today + timedelta(days=HORIZON_DAYS):
+            continue
+        try:
+            page = fetch_soup(card["url"], ua)
+        except requests.RequestException as exc:
+            print(f"Atlantic {card['name']}: {exc}")
+            events.append(card)
+            continue
+        # The stage follows the run line; the footer names both stages on every page
+        stage = re.search(r"20\d\d\s+(" + "|".join(_ATLANTIC_STAGES) + ")", page.get_text(" ", strip=True))
+        if stage:
+            card.update({"venue": stage.group(1), "address": _ATLANTIC_STAGES[stage.group(1)]})
+        shows, seen = [], set()
+        for row in page.select(".atc-bookings-single-instance"):
+            day, at = row.select_one(".atc-bookings-single-instance-date"), row.select_one(".atc-bookings-single-instance-time")
+            run = _run_dates(_plain_run_text(day.get_text(" ", strip=True)), today) if day else None
+            clock = re.search(r"(\d{1,2}):(\d{2})\s*([AP])M", at.get_text(" ", strip=True) if at else "", re.I)
+            if not run or not clock or run[0] < today:
+                continue
+            hour = int(clock.group(1)) % 12 + (12 if clock.group(3).upper() == "P" else 0)
+            when = datetime(run[0].year, run[0].month, run[0].day, hour, int(clock.group(2)), tzinfo=EASTERN)
+            if when in seen:
+                continue
+            seen.add(when)
+            show = {k: v for k, v in card.items() if k not in ("ends", "_exhibition")}
+            shows.append({**show, "date": when.astimezone(timezone.utc).isoformat()})
+        events.extend(shows or [card])
+    return events
+
+
+def scrape_59e59(url, ua, venue="59E59 Theaters", address="59 E 59th St, New York, NY 10022"):
+    """59E59's month calendar: every performance with its time. Reads each month the horizon touches."""
+    today = datetime.now(EASTERN).date()
+    last = today + timedelta(days=HORIZON_DAYS)
+    months, d = [], today.replace(day=1)
+    while d <= last:
+        months.append((d.year, d.month))
+        d = (d + timedelta(days=32)).replace(day=1)
+    events, seen = [], set()
+    for year, month in months:
+        soup = fetch_soup(f"{url.rstrip('/')}/~q~year={year}&month={month}", ua)
+        days = soup.select(".calendar-day")
+        if not days:
+            raise RuntimeError("59E59: no calendar days (layout changed?)")
+        for cell in days:
+            if "other-month" in cell.get("class", []):
+                continue  # the neighbouring month's page has it
+            number = re.search(r"\d+", cell.select_one(".calendar-day-number").get_text(" ", strip=True)
+                               if cell.select_one(".calendar-day-number") else "")
+            if not number:
+                continue
+            for li in cell.select(".calendar-events li"):
+                link, at = li.select_one("a.event-name"), li.select_one(".event-time")
+                clock = re.search(r"(\d{1,2}):(\d{2})\s*([AP])M", at.get_text(" ", strip=True) if at else "", re.I)
+                if not link or not clock:
+                    continue
+                hour = int(clock.group(1)) % 12 + (12 if clock.group(3).upper() == "P" else 0)
+                when = datetime(year, month, int(number.group()), hour, int(clock.group(2)), tzinfo=EASTERN)
+                name = link.get_text(" ", strip=True)
+                if when.date() < today or (name, when) in seen:
+                    continue
+                seen.add((name, when))
+                events.append({"name": name, "date": when.astimezone(timezone.utc).isoformat(),
+                               "url": urljoin(url, link["href"]), "venue": venue, "address": address,
+                               "category": "theater", "price": None})
     return events
 
 
@@ -16485,6 +18476,10 @@ _BPL_SKIP_TITLE_RE = re.compile(
 )
 
 
+# "Story & Craft" for school-age kids is a craft program, though the library tags it storytime too
+_BPL_STORY_CRAFT_RE = re.compile(r"(?i)\bstory\s*(?:&|and)\s*craft")
+
+
 def scrape_bpl_events(url, ua, days=HORIZON_DAYS, max_rows=4000):
     """Brooklyn Public Library calendar via the public Solr index behind discover.bklynlibrary.org
     (one request for every in-person event in the window). Services (tech help, ESOL, notary,
@@ -16507,7 +18502,11 @@ def scrape_bpl_events(url, ua, days=HORIZON_DAYS, max_rows=4000):
         if not title or not start:
             continue
         tags = {t.strip().lower() for t in doc.get("tm_event_tags") or []}
-        if tags & _BPL_SKIP_TAGS or _BPL_SKIP_TITLE_RE.search(title):
+        skip_tags = tags & _BPL_SKIP_TAGS
+        if skip_tags == {"storytime"} and _BPL_STORY_CRAFT_RE.search(title) \
+                and (doc.get("ts_event_age") or "").strip().lower() == "kids":
+            skip_tags = set()
+        if skip_tags or _BPL_SKIP_TITLE_RE.search(title):
             continue
         try:
             attrs = json.loads(doc.get("ss_node_json") or "null")["data"]["attributes"]
@@ -16953,7 +18952,7 @@ _ALL_VENUES = [
     {"name": "Queens County Farm Museum", "url": "https://www.queensfarm.org/wp-json/tribe/events/v1/events?per_page=50", "ua": UA_CHROME, "scraper": scrape_tribe_events_api, "default_category": "outdoors"},
     {"name": "Comedy in Harlem", "url": "https://www.comedyinharlem.com/", "ua": UA_CHROME, "scraper": scrape_jsonld, "default_category": "comedy"},
     {"name": "New York Comedy Club (all locations)", "url": "https://newyorkcomedyclub.com/calendar", "ua": UA_CHROME, "scraper": scrape_jsonld_months, "default_category": "comedy"},
-    {"name": "Eastville Comedy Club", "url": "https://www.eastvillecomedy.com/", "ua": UA_CHROME, "scraper": scrape_jsonld, "default_category": "comedy"},
+    {"name": "Eastville Comedy Club", "url": "https://www.eastvillecomedy.com/", "ua": UA_CHROME, "scraper": scrape_eastville_comedy, "default_category": "comedy"},
     {"name": "Stand Up NY", "url": "https://standupny.com/", "ua": UA_CHROME, "scraper": scrape_venuepilot, "default_category": "comedy",
      "kwargs": {"account_id": 2535}},
     {"name": "West Side Comedy Club", "url": "https://westsidecomedyclub.com/shows", "ua": UA_CHROME, "scraper": scrape_jsonld_crawl, "default_category": "comedy"},
@@ -16978,7 +18977,15 @@ _ALL_VENUES = [
     {"name": "Whitney Museum of American Art", "url": "https://whitney.org/events", "ua": UA_CHROME, "scraper": scrape_html_cards, "default_category": "art", "kwargs": {"link_re": "^/events/[^/]+$", "venue": "Whitney Museum", "address": "99 Gansevoort St, New York, NY 10014"}},
     {"name": "Brooklyn Botanic Garden", "url": "https://www.bbg.org/visit/calendar", "ua": UA_CHROME, "scraper": scrape_html_cards, "default_category": "outdoors", "kwargs": {"link_re": "/(event|classes)/", "venue": "Brooklyn Botanic Garden", "address": "990 Washington Ave, Brooklyn, NY 11225"}},
     {"name": "BBG Lightscape", "url": "https://www.bbg.org/lightscape", "ua": UA_CHROME, "scraper": scrape_bbg_lightscape, "default_category": "outdoors"},
-    # Hand-maintained: both museums' sites block scripts. Update the dates each season.
+    {"name": "Brooklyn Symphony Orchestra", "url": "https://www.brooklynsymphonyorchestra.org/events", "ua": UA_CHROME, "scraper": scrape_squarespace_calendar, "default_category": "music",
+     "kwargs": {"venue": "Brooklyn Museum", "address": "200 Eastern Parkway, Brooklyn, NY 11238", "own_location": True,
+                "title_strip_re": r"^[^:]{3,30}:\s*", "title_prefix": "Brooklyn Symphony Orchestra: "}},
+    {"name": "Brooklyn Community Board 6", "url": "https://brooklyncb6.cityofnewyork.us/wp-json/tribe/events/v1/events?per_page=50", "ua": UA_CHROME, "scraper": scrape_brooklyn_cb6, "default_category": "community"},
+    # Hand-maintained: these museums' sites block scripts. Update the dates each season.
+    {"name": "Brooklyn Museum: Art of Manga", "url": "https://www.brooklynmuseum.org/exhibitions/manga", "ua": UA_CHROME, "scraper": scrape_holiday_display, "default_category": "art",
+     "kwargs": {"name": "Art of Manga", "venue": "Brooklyn Museum", "address": "200 Eastern Parkway, Brooklyn, NY 11238",
+                "start": "2026-10-03", "end": "2027-03-21", "price": "Timed ticket",
+                "description": "More than 600 original manga drawings, from Inuyasha to ONE PIECE, in the Great Hall. Timed ticket required; free for members."}},
     {"name": "AMNH Origami Holiday Tree", "url": "https://www.amnh.org/exhibitions/origami-holiday-tree", "ua": UA_CHROME, "scraper": scrape_holiday_display, "default_category": "art",
      "kwargs": {"name": "The Origami Holiday Tree", "venue": "American Museum of Natural History", "address": "200 Central Park West, New York, NY 10024",
                 "start": "2026-11-23", "end": "2027-01-20", "price": "With museum admission",
@@ -17000,6 +19007,70 @@ _ALL_VENUES = [
     {"name": "The Jewish Museum", "url": "https://thejewishmuseum.org/calendar", "ua": UA_CHROME, "scraper": scrape_html_cards, "default_category": "art", "kwargs": {"link_re": "^/program/", "venue": "The Jewish Museum", "address": "1109 Fifth Ave, New York, NY 10128"}},
     # /calendar/ now redirects to the homepage (two cards); the season lives on Now Playing.
     {"name": "La MaMa", "url": "https://lamama.org/now-playing/", "ua": UA_CHROME, "scraper": scrape_lamama, "default_category": "theater"},
+    # Off-Broadway houses no feed listed until the December 2026 aggregator check.
+    {"name": "59E59 Theaters", "url": "https://www.59e59.org/shows/calendar-listing/", "ua": UA_CHROME, "scraper": scrape_59e59, "default_category": "theater"},
+    {"name": "HERE Arts Center", "url": "https://here.org/shows/", "ua": UA_CHROME, "scraper": scrape_run_cards, "default_category": "theater",
+     "kwargs": {"venue": "HERE Arts Center", "address": "145 6th Ave, New York, NY 10013", "link_re": r"^/shows/[^/]+/?$", "title": "label.lbl-toggle", "dates": ".supporting-info"}},
+    {"name": "Atlantic Theater Company", "url": "https://atlantictheater.org/", "ua": UA_CHROME, "scraper": scrape_atlantic_theater, "default_category": "theater"},
+    {"name": "New Victory Theater", "url": "https://www.newvictory.org/", "ua": UA_CHROME, "scraper": scrape_run_cards, "default_category": "family",
+     "kwargs": {"venue": "New Victory Theater", "address": "209 W 42nd St, New York, NY 10036", "link_re": r"^/events/[^/]+/?$", "title": ".event-item__title", "dates": ".event-item__date"}},
+    {"name": "Ars Nova", "url": "https://arsnovanyc.com/upcoming-events/", "ua": UA_CHROME, "scraper": scrape_run_cards, "default_category": "theater",
+     "kwargs": {"venue": "Ars Nova", "address": "511 W 54th St, New York, NY 10019", "link_re": r"^/events/[^/]+/?$"}},
+    {"name": "Irish Repertory Theatre", "url": "https://irishrep.org/", "ua": UA_CHROME, "scraper": scrape_run_cards, "default_category": "theater",
+     "kwargs": {"venue": "Irish Repertory Theatre", "address": "132 W 22nd St, New York, NY 10011", "link_re": r"^/whats-on/(?!calendar)[^/]+/?$",
+                "elsewhere": {"American Irish Historical Society": "991 5th Ave, New York, NY 10028"}}},
+    {"name": "NYU Skirball", "url": "https://nyuskirball.org/whats-on/", "ua": UA_CHROME, "scraper": scrape_run_cards, "default_category": "theater",
+     "kwargs": {"venue": "NYU Skirball", "address": "566 LaGuardia Pl, New York, NY 10012", "link_re": r"^/performance/[^/]+/?$"}},
+    {"name": "Signature Theatre", "url": "https://signaturetheatre.org/calendar/", "ua": UA_CHROME, "scraper": scrape_signature_theatre, "default_category": "theater"},
+    {"name": "New York Theatre Workshop", "url": "https://www.nytw.org/", "ua": UA_CHROME, "scraper": scrape_nytw, "default_category": "theater"},
+    {"name": "Repertorio Español", "url": "https://repertorio.nyc/api/data", "ua": UA_CHROME, "scraper": scrape_repertorio, "default_category": "theater"},
+    {"name": "Playwrights Horizons", "url": "https://www.playwrightshorizons.org/shows", "ua": UA_CHROME, "scraper": scrape_followed_runs, "default_category": "theater",
+     "kwargs": {"venue": "Playwrights Horizons", "address": "416 W 42nd St, New York, NY 10036", "index_re": r"/shows/production-history/20\d0s/\d{4}$",
+                "link_re": r"/shows/production-history/20\d0s/\d{4}/[^/]+$", "dates": ".event-header__date", "title": 'meta[property="og:title"]'}},
+    {"name": "MCC Theater", "url": "https://mcctheater.org/", "ua": UA_CHROME, "scraper": scrape_followed_runs, "default_category": "theater",
+     "kwargs": {"venue": "MCC Theater", "address": "511 W 52nd St, New York, NY 10019", "index_re": r"^/our-20\d\d-\d\d-season/?$", "link_re": r"^/tix/[^/]+/?$",
+                "dates": ".c-show-masthead__date", "title": 'meta[property="og:title"]'}},
+    {"name": "Vineyard Theatre", "url": "https://vineyardtheatre.org/showsevents/", "ua": UA_CHROME, "scraper": scrape_run_cards, "default_category": "theater",
+     "kwargs": {"venue": "Vineyard Theatre", "address": "108 E 15th St, New York, NY 10003", "link_re": r"^/shows/[^/]+/?$"}},
+    {"name": "The Tank", "url": "https://thetanknyc.org/tankcalendar", "ua": UA_CHROME, "scraper": scrape_run_cards, "default_category": "theater",
+     "kwargs": {"venue": "The Tank", "address": "312 W 36th St, New York, NY 10018", "link_re": r"^/calendar-1/20\d\d/", "title": ".summary-title-link", "dates": "time.summary-metadata-item--date"}},
+    # Found in a downloaded OpenStreetMap extract, December 2026
+    {"name": "Low Cinema", "url": "https://lowcinema.com/month/", "ua": UA_CHROME, "scraper": scrape_low_cinema, "default_category": "film"},
+    {"name": "Spectacle", "url": "https://pools.events/o/spectacle/", "ua": UA_CHROME, "scraper": scrape_pools_org, "default_category": "film",
+     "kwargs": {"venue": "Spectacle", "address": "124 S 3rd St, Brooklyn, NY 11249"}},
+    {"name": "Cherry Lane Theatre", "url": "https://cherrylanetheatre.org/", "ua": UA_CHROME, "scraper": scrape_cherry_lane, "default_category": "theater"},
+    {"name": "Theater Mitu", "url": "https://theatermitu.org/", "ua": UA_CHROME, "scraper": scrape_run_cards, "default_category": "theater",
+     "kwargs": {"venue": "MITU580", "address": "580 Sackett St, Brooklyn, NY 11217", "link_re": r"^/program/[^/]+/?$"}},
+    {"name": "WP Theater", "url": "https://wptheater.org/", "ua": UA_CHROME, "scraper": scrape_run_cards, "default_category": "theater",
+     "kwargs": {"venue": "WP Theater", "address": "2162 Broadway, New York, NY 10024", "link_re": r"^/show/[^/]+/?$",
+                "index_re": r"^/season-year/20\d\d-20\d\d/?$"}},
+    {"name": "Irish Arts Center", "url": "https://irishartscenter.org/whats-on", "ua": UA_CHROME, "scraper": scrape_irish_arts_center, "default_category": "theater"},
+    {"name": "Danspace Project", "url": "https://danspaceproject.org/calendar/", "ua": UA_CHROME, "scraper": scrape_danspace, "default_category": "dance"},
+    {"name": "Abrons Arts Center", "url": "https://www.abronsartscenter.org/calendar", "ua": UA_CHROME, "scraper": scrape_abrons, "default_category": "theater"},
+    {"name": "Tibet House US", "url": "https://thus.org/", "ua": UA_CHROME, "scraper": scrape_tibet_house, "default_category": "community"},
+    {"name": "Center for Architecture", "url": "https://calendar.aiany.org/", "ua": UA_CHROME, "scraper": scrape_center_for_architecture, "default_category": "talks"},
+    {"name": "Classic Stage Company", "url": "https://www.classicstage.org/", "ua": UA_CHROME, "scraper": scrape_classic_stage, "default_category": "theater"},
+    {"name": "SVA Theatre", "url": "https://svatheatre.com/calendar/", "ua": UA_CHROME, "scraper": scrape_html_cards, "default_category": "film",
+     "kwargs": {"venue": "SVA Theatre", "address": "333 W 23rd St, New York, NY 10011", "link_re": r"^/events/[^/]+/?$"}},
+    {"name": "Gallery Players", "url": "https://www.tickettailor.com/events/galleryplayers", "ua": UA_CHROME, "scraper": scrape_jsonld_crawl, "default_category": "theater",
+     "kwargs": {"link_re": r"/events/galleryplayers/\d+", "max_pages": 12, "venue": "Gallery Players", "address": "199 14th St, Brooklyn, NY 11215"}},
+    {"name": "Irondale", "url": "https://www.irondale.org/on-stage", "ua": UA_CHROME, "scraper": scrape_irondale, "default_category": "theater"},
+    {"name": "Baruch Performing Arts Center", "url": "https://bpac.baruch.cuny.edu/tickets/", "ua": UA_CHROME, "scraper": scrape_baruch_pac, "default_category": "theater"},
+    {"name": "Target Margin Theater", "url": "https://www.targetmargin.org/", "ua": UA_CHROME, "scraper": scrape_target_margin, "default_category": "theater"},
+    {"name": "Triskelion Arts", "url": "https://www.triskelionarts.org/", "ua": UA_CHROME, "scraper": scrape_triskelion, "default_category": "dance"},
+    {"name": "Heights Players", "url": "https://www.heightsplayers.org/", "ua": UA_CHROME, "scraper": scrape_heights_players, "default_category": "theater"},
+    {"name": "Theater 555", "url": "https://www.theater555.com/upcoming", "ua": UA_CHROME, "scraper": scrape_theater_555, "default_category": "theater"},
+    {"name": "Hostos Center for the Arts & Culture", "url": "https://www.hostoscenter.org/events", "ua": UA_CHROME, "scraper": scrape_hostos, "default_category": "theater"},
+    {"name": "Company XIV", "url": "https://companyxiv.com/tickets/", "ua": UA_CHROME, "scraper": scrape_company_xiv, "default_category": "theater"},
+    {"name": "Paris Theater", "url": "https://www.paristheaternyc.com/", "ua": UA_CHROME, "scraper": scrape_paris_theater, "default_category": "film"},
+    {"name": "Harvestworks", "url": "https://www.harvestworks.org/events/", "ua": UA_CHROME, "scraper": scrape_harvestworks, "default_category": "art"},
+    {"name": "The Makers' Space", "url": "https://makersensemble.org/calendar", "ua": UA_CHROME, "scraper": scrape_bandzoogle_calendar, "default_category": "theater",
+     "kwargs": {"venue": "The Makers' Space", "address": "281 N 7th St, Brooklyn, NY 11211"}},
+    {"name": "Swiss Institute", "url": "https://swissinstitute.net/programs", "ua": UA_CHROME, "scraper": scrape_html_cards, "default_category": "art",
+     "kwargs": {"venue": "Swiss Institute", "address": "38 St Marks Pl, New York, NY 10003", "link_re": r"^/programs/(?!past)[^/]+/?$",
+                "skip_text_re": r"presented at|off-?site"}},
+    {"name": "The Triad (own calendar)", "url": "https://www.viewcy.com/api/v1/schools/triadtheater/courses", "ua": UA_CHROME, "scraper": scrape_viewcy, "default_category": "theater",
+     "kwargs": {"venue": "The Triad Theater", "address": "158 W 72nd St, New York, NY 10023"}},
     {"name": "Zinc Bar (Jazz)", "url": "https://www.zincbar.com/wp-json/tribe/events/v1/events?per_page=50", "ua": UA_CHROME, "scraper": scrape_tribe_events_api, "default_category": "music"},
     {"name": "Trans-Pecos", "url": "https://www.thetranspecos.com/", "ua": UA_CHROME, "scraper": scrape_venuepilot, "default_category": "music"},
     {"name": "Starr Bar (own calendar)", "url": "https://www.starrbar.com/events", "ua": UA_CHROME, "scraper": scrape_squarespace_calendar, "default_category": "music"},
@@ -17051,7 +19122,7 @@ _ALL_VENUES = [
     {"name": "Cinema Village", "url": "https://www.cinemavillage.com/", "ua": UA_CHROME, "scraper": scrape_html_cards, "default_category": "film", "kwargs": {"link_re": "^/Now-Playing/", "venue": "Cinema Village", "address": "22 E 12th St, New York, NY 10003"}},
     {"name": "Roxy Cinema (Q&As & Events)", "url": "https://www.roxycinemanewyork.com/", "ua": UA_CHROME, "scraper": scrape_html_cards, "default_category": "film", "kwargs": {"link_re": "^/events/[^/]+/?$", "venue": "Roxy Cinema", "address": "2 6th Ave, New York, NY 10013"}},
     {"name": "Rooftop Cinema Club (Midtown)", "url": "https://rooftopcinemaclub.com/new-york/", "ua": UA_CHROME, "scraper": scrape_html_cards, "default_category": "film", "kwargs": {"link_re": "/screenings/", "venue": "Rooftop Cinema Club Midtown"}},
-    {"name": "Japan Society Film", "url": "https://japansociety.org/film/", "ua": UA_CHROME, "scraper": scrape_html_cards, "default_category": "film", "kwargs": {"link_re": "^/film/[^/]+/?$", "venue": "Japan Society", "address": "333 E 47th St, New York, NY 10017"}},
+    {"name": "Japan Society", "url": "https://japansociety.org/wp-json/events/v1/data", "ua": UA_CHROME, "scraper": scrape_japan_society, "default_category": "art"},
     {"name": "Film Noir Cinema", "url": "https://www.filmnoircinema.com/program", "ua": UA_CHROME, "scraper": scrape_squarespace_calendar, "default_category": "film"},
     {"name": "St. Ann's Warehouse", "url": "https://stannswarehouse.org/wp-json/tribe/events/v1/events?per_page=50", "ua": UA_CHROME, "scraper": scrape_tribe_events_api, "default_category": "theater"},
     {"name": "The Brick Theater", "url": "https://www.bricktheater.com/wp-json/tribe/events/v1/events?per_page=50", "ua": UA_CHROME, "scraper": scrape_tribe_events_api, "default_category": "theater"},
@@ -17151,7 +19222,7 @@ _ALL_VENUES = [
     {"name": "Greenwich Village Comedy Club (own calendar)", "url": "https://www.greenwichvillagecomedyclub.com/", "ua": UA_CHROME, "scraper": scrape_dated_show_links, "default_category": "comedy", "kwargs": {"venue": "Greenwich Village Comedy Club", "address": "99 MacDougal St, New York, NY 10012"}},
     {"name": "Broadway Comedy Club (own calendar)", "url": "https://www.broadwaycomedyclub.com/", "ua": UA_CHROME, "scraper": scrape_dated_show_links, "default_category": "comedy", "kwargs": {"venue": "Broadway Comedy Club", "address": "318 W 53rd St, New York, NY 10019"}},
     {"name": "Brooklyn Comedy Collective (own calendar)", "url": "https://www.brooklyncc.com/show-schedule", "ua": UA_CHROME, "scraper": scrape_squarespace_calendar, "default_category": "comedy"},
-    {"name": "Pioneer Works", "url": "https://pioneerworks.org/programs", "ua": UA_CHROME, "scraper": scrape_html_cards, "default_category": "art", "kwargs": {"link_re": "^/programs/[^/]+$", "venue": "Pioneer Works", "address": "159 Pioneer St, Brooklyn, NY 11231"}},
+    {"name": "Pioneer Works", "url": "https://pioneerworks.org/programs", "ua": UA_CHROME, "scraper": scrape_pioneer_works, "default_category": "art"},
     {"name": "Jackson Heights Insider (Queens events)", "url": "https://www.jacksonheightsinsider.com/events", "ua": UA_CHROME, "scraper": scrape_jsonld, "default_category": "community"},
     {"name": "Industry City", "url": "https://industrycity.com/events/", "ua": UA_CHROME, "scraper": scrape_jsonld, "default_category": "community", "kwargs": {"assume_local_tz": True}},
     {"name": "City Parks Foundation (SummerStage, Marionettes, Playgrounds)", "url": "https://cityparksfoundation.org/calendar/", "ua": UA_CHROME, "scraper": scrape_jsonld, "default_category": "outdoors"},
@@ -17224,6 +19295,7 @@ _ALL_VENUES = [
     {"name": "Q.E.D. Astoria (Comedy & Arts)", "url": "https://qedastoria.com/apps/events/calendar", "ua": UA_CHROME, "scraper": scrape_qed_astoria, "default_category": "comedy"},
     {"name": "New York Comedy Club", "url": "https://www.eventbrite.com/d/ny--new-york/new-york-comedy-club/", "ua": UA_CHROME, "scraper": scrape_eventbrite_jsonld, "default_category": "comedy"},
     {"name": "The Tiny Cupboard (Bushwick Rooftop Comedy)", "url": "https://www.thetinycupboard.com/calendar", "ua": UA_CHROME, "scraper": scrape_tiny_cupboard, "default_category": "comedy"},
+    {"name": "The Tiny Cupboard Game Bar & Meetups", "url": "https://tinycupboardgames.com/meetups-groups", "ua": UA_CHROME, "scraper": scrape_tiny_cupboard_games, "default_category": "gaming"},
 
     # Free Events Aggregators & Citywide Parks
     {"name": "NYC Parks Free Public Events", "url": "https://www.nycgovparks.org/xml/events_300_rss.xml", "ua": UA_CHROME, "scraper": scrape_nyc_parks, "default_category": "outdoors"},
@@ -17354,7 +19426,6 @@ _ALL_VENUES = [
     {"name": "NYC Parades & Processions", "url": "https://www.eventbrite.com/d/ny--new-york/parade/", "ua": UA_CHROME, "scraper": scrape_eventbrite_jsonld, "default_category": "community"},
     {"name": "Latin & Caribbean Cultural Festivals", "url": "https://www.eventbrite.com/d/ny--new-york/latin-festival/", "ua": UA_CHROME, "scraper": scrape_eventbrite_jsonld, "default_category": "community"},
     {"name": "Asia Society NYC Cultural Events", "url": "https://www.eventbrite.com/d/ny--new-york/asia-society/", "ua": UA_CHROME, "scraper": scrape_eventbrite_jsonld, "default_category": "art"},
-    {"name": "Japan Society NYC Cultural Programs", "url": "https://www.eventbrite.com/d/ny--new-york/japan-society/", "ua": UA_CHROME, "scraper": scrape_eventbrite_jsonld, "default_category": "art"},
     {"name": "NYC Free Festivals & Celebrations", "url": "https://www.eventbrite.com/d/ny--new-york/free--festivals/", "ua": UA_CHROME, "scraper": scrape_eventbrite_jsonld, "default_category": "community"},
     {"name": "NYC Street Fairs & Block Parties", "url": "https://www.eventbrite.com/d/ny--new-york/free--street-fair/", "ua": UA_CHROME, "scraper": scrape_eventbrite_jsonld, "default_category": "community"},
     {"name": "NYC Free Community Festivals", "url": "https://www.eventbrite.com/d/ny--new-york/free--community--events/", "ua": UA_CHROME, "scraper": scrape_eventbrite_jsonld, "default_category": "community"},
@@ -17794,6 +19865,8 @@ DIRECT_CALENDARS = [
      "default_category": "music", "kwargs": {"venue": "Silvana NYC", "address": "300 W 116th St, New York, NY 10026"}},
     {"name": "Shrine Harlem (own calendar)", "url": "https://www.shrinenyc.com/calendar_main.php", "ua": UA_CHROME, "scraper": scrape_shrine_harlem,
      "default_category": "music", "kwargs": {"venue": "Shrine Harlem", "address": "2271 Adam Clayton Powell Jr Blvd, New York, NY 10030"}},
+    {"name": "Artwrld (NYC gallery openings)", "url": "https://www.artwrld.com/city/new-york/openings", "ua": UA_CHROME, "scraper": scrape_artwrld, "default_category": "art"},
+    {"name": "Sony Hall (own calendar)", "url": "https://sonyhall.com/shows?list_view", "ua": UA_CHROME, "scraper": scrape_sony_hall, "default_category": "music"},
     {"name": "Blue Note Jazz Club (own calendar)", "url": "https://www.bluenotejazz.com/nyc/shows?list_view", "ua": UA_CHROME, "scraper": scrape_bluenote,
      "default_category": "music", "kwargs": {"venue": "Blue Note Jazz Club", "address": "131 W 3rd St, New York, NY 10012"}},
     {"name": "Brooklyn Bowl (own calendar)", "url": "https://brooklyn.brooklynbowl.com/shows/all", "ua": UA_CHROME, "scraper": scrape_brooklyn_bowl,
@@ -17877,6 +19950,8 @@ DIRECT_CALENDARS = [
      "default_category": "outdoors", "kwargs": {}},
     {"name": "Bronx River Alliance (own calendar)", "url": "https://bronxriver.org/visit-the-river/calendar", "ua": UA_CHROME, "scraper": scrape_bronx_river_alliance,
      "default_category": "outdoors", "kwargs": {}},
+    {"name": "Another World (own site)", "url": "https://anotherworld.nyc/", "ua": UA_CHROME, "scraper": scrape_another_world,
+     "default_category": "community", "kwargs": {}},
     {"name": "Bronx Music Hall (own calendar)", "url": "https://bronxmusichall.org/", "ua": UA_CHROME, "scraper": scrape_bronx_music_hall,
      "default_category": "music", "kwargs": {}},
     {"name": "Bronx Documentary Center (Eventbrite)", "url": "https://www.eventbrite.com/api/v3/organizers/30567192970/events/", "ua": UA_CHROME, "scraper": scrape_eventbrite_organizer,
@@ -18048,8 +20123,9 @@ def scrape_ticketweb_venue(url, ua, pages=6):
     return scrape_jsonld_paged(url, ua, pages=pages)
 
 
-def _ovationtix_month(text, base, venue, address, now):
-    """One month grid of an OvationTix calendar page (web.ovationtix.com/trs/cal/<client>)."""
+def _ovationtix_month(text, base, venue, address, now, tz=EASTERN):
+    """One month grid of an OvationTix calendar page (web.ovationtix.com/trs/cal/<client>). Times on the
+    grid are the theater's wall clock: tz is where it is (Pacific for Z Space)."""
     m = re.search(r"<OPTION[^>]*SELECTED[^>]*>\s*([A-Za-z]+) (\d{4})", text, re.I)
     if not m:
         return []
@@ -18078,7 +20154,7 @@ def _ovationtix_month(text, base, venue, address, now):
                 if not tm:
                     continue
                 hour = int(tm.group(1)) % 12 + (12 if tm.group(3).lower() == "p" else 0)
-                dt = datetime(month.year, month.month, int(day.group(1)), hour, int(tm.group(2)), tzinfo=EASTERN)
+                dt = datetime(month.year, month.month, int(day.group(1)), hour, int(tm.group(2)), tzinfo=tz)
                 if dt < now:
                     continue
                 link = re.search(r'href="(https://ci\.ovationtix\.com/[^"]+)"', perf)
@@ -18092,7 +20168,7 @@ def _ovationtix_month(text, base, venue, address, now):
     return events
 
 
-def _ovationtix_series(text, base, ua, venue, address, now):
+def _ovationtix_series(text, base, ua, venue, address, now, tz=EASTERN):
     """Series-list layout (one row per production, a date range and no times): read each
     production's performances from the OvationTix API the ticketing page itself calls."""
     client = base.rsplit("/", 1)[-1]
@@ -18111,7 +20187,7 @@ def _ovationtix_series(text, base, ua, venue, address, now):
             continue
         for perf in data.get("performances") or []:
             try:
-                dt = datetime.strptime(perf.get("startDate") or "", "%Y-%m-%d %H:%M").replace(tzinfo=EASTERN)
+                dt = datetime.strptime(perf.get("startDate") or "", "%Y-%m-%d %H:%M").replace(tzinfo=tz)
             except ValueError:
                 continue
             if dt < now or dt > horizon:
@@ -18128,26 +20204,39 @@ def _ovationtix_series(text, base, ua, venue, address, now):
     return events
 
 
-def scrape_ovationtix_calendar(url, ua, venue=None, address=None):
-    """OvationTix's public month calendar (web.ovationtix.com/trs/cal/<client id>): this month and next.
-    Theaters that sell through OvationTix (Theater for the New City, Performance Space, Wild Project)
-    have no other machine-readable listing."""
+def _ovationtix_next_month(text):
+    """The month after the one a calendar page shows, as the page's own month menu names it (an epoch in
+    ms). A client with nothing left this month opens on the next month that has shows, so the month
+    after today is not always the next page."""
+    opts = re.findall(r"<OPTION\s+VALUE='(\d+)'\s*(SELECTED)?", text or "", re.I)
+    for i, (_value, selected) in enumerate(opts):
+        if selected and i + 1 < len(opts):
+            return opts[i + 1][0]
+    return None
+
+
+def scrape_ovationtix_calendar(url, ua, venue=None, address=None, tz=EASTERN, months=2):
+    """OvationTix's public month calendar (web.ovationtix.com/trs/cal/<client id>): the month it opens on
+    and the next one in its month menu. Theaters that sell through OvationTix (Theater for the New City,
+    Performance Space, Wild Project; Z Space in SF with tz=Pacific) have no other machine-readable listing."""
     events = []
-    now = datetime.now(EASTERN)
+    now = datetime.now(tz)
     base = url.rstrip("/")
-    first = datetime(now.year, now.month, 1, tzinfo=EASTERN)
-    nxt = datetime(now.year + (now.month == 12), now.month % 12 + 1, 1, tzinfo=EASTERN)
-    for i, start in enumerate((first, nxt)):
-        page = base if i == 0 else f"{base}/{int(start.timestamp() * 1000)}"
+    page = base
+    for _ in range(months):
         try:
             resp = _SESSION.get(page, headers={"User-Agent": ua}, timeout=15)
             resp.raise_for_status()
         except Exception:
             break
         if 'class="prod dates"' in resp.text:  # client set to the series list: no times on the page
-            events = _ovationtix_series(resp.text, base, ua, venue, address, now)
+            events = _ovationtix_series(resp.text, base, ua, venue, address, now, tz=tz)
             break
-        events.extend(_ovationtix_month(resp.text, base, venue, address, now))
+        events.extend(_ovationtix_month(resp.text, base, venue, address, now, tz=tz))
+        nxt = _ovationtix_next_month(resp.text)
+        if not nxt:
+            break
+        page = f"{base}/{nxt}"
     seen, out = set(), []
     for e in events:
         k = (e["name"], e["date"])
@@ -18155,6 +20244,324 @@ def scrape_ovationtix_calendar(url, ua, venue=None, address=None):
             seen.add(k)
             out.append(e)
     return out
+
+
+# --- VBO Tickets (plugin.vbotickets.com): theaters that embed the VBO box office on their own page ---
+_VBO_BASE = "https://plugin.vbotickets.com"
+_VBO_SITE_RE = re.compile(r'\bSiteID\s*=\s*["\']([0-9A-Fa-f-]{36})["\']')
+
+
+def _vbo_text(node):
+    return " ".join(html.unescape(re.sub(r"<[^>]+>", " ", node or "")).replace("\xa0", " ").split())
+
+
+def parse_vbo_listing(text):
+    """A VBO list view (Plugin/events/showevents): each production's name, hall, street address, price
+    range and poster, by VBO event id."""
+    out = {}
+    for block in re.split(r'(?=<div id="EDID\d+" class="EventListWrapper)', text or "")[1:]:
+        eid = re.search(r"\bEID(\d+)\b", block)
+        if not eid:
+            continue
+        name = re.search(r'data-event-name="([^"]*)"', block)
+        hall = re.search(r'<span class="TextVenueName">(.*?)</span>', block, re.S)
+        street = re.search(r'<span class="TextVenueAddress">(.*?)(?:&nbsp;|<a\b|</span>)', block, re.S)
+        price = re.search(r'<div class="EventListPrice">(.*?)</div>', block, re.S)
+        img = re.search(r'<img src="([^"]+)" class="PosterList"', block)
+        nums = [float(x) for x in re.findall(r"\$(\d+(?:\.\d+)?)", _vbo_text(price.group(1)) if price else "")]
+        low = min(nums) if nums else None
+        out[eid.group(1)] = {
+            "name": html.unescape(name.group(1)).strip() if name else "",
+            "venue": _vbo_text(hall.group(1)) if hall else None,
+            "address": _vbo_text(street.group(1)).rstrip(", ") if street else None,
+            "price": (f"${low:g}+" if len(set(nums)) > 1 else f"${low:g}") if low else None,
+            "image": img.group(1) if img else None,
+        }
+    return out
+
+
+def parse_vbo_calendar(rows, listing, page_url, venue=None, address=None, tz=EASTERN, now=None):
+    """Performances from VBO's calendar feed (Plugin/events/loadcalendar: local wall-clock times), each
+    linked to the theater's own ticket page opened on that performance (?eid=&edid=, which VBO's embed
+    reads from the address)."""
+    now = now or datetime.now(tz)
+    horizon = now + timedelta(days=HORIZON_DAYS)
+    sep = "&" if "?" in page_url else "?"
+    events = []
+    for r in rows or []:
+        if not isinstance(r, dict) or r.get("eventDateIsActive") is False:
+            continue
+        status = str(r.get("eventDateStatus") or "")
+        name = " ".join(html.unescape(str(r.get("eventName") or "")).split())
+        if not name or re.search(r"cancel", status, re.I) or re.search(r"\bsubscriptions?\b|\bgift cards?\b", name, re.I):
+            continue
+        try:
+            dt = datetime.fromisoformat(str(r.get("eventDate"))).replace(tzinfo=tz)
+        except ValueError:
+            continue
+        if dt < now - timedelta(hours=1) or dt > horizon:
+            continue
+        info = listing.get(str(r.get("eventID"))) or {}
+        link = r.get("extEventLink") if r.get("isExternal") and r.get("extEventLink") else \
+            f"{page_url}{sep}eid={r.get('eventID')}&edid={r.get('eventDateID')}"
+        e = {"name": name, "date": dt.astimezone(timezone.utc).isoformat(), "url": link,
+             "venue": venue or info.get("venue"), "address": address or info.get("address")}
+        if info.get("venue") and venue and info["venue"].lower() != venue.lower() and info.get("address"):
+            e["venue"], e["address"] = info["venue"], info["address"]  # a show in another hall (Creativity Theater)
+        try:
+            end = datetime.fromisoformat(str(r.get("eventDateEnd"))).replace(tzinfo=tz)
+            if end > dt:
+                e["end"] = end.astimezone(timezone.utc).isoformat()
+        except ValueError:
+            pass
+        if info.get("price"):
+            e["price"] = info["price"]
+        if info.get("image"):
+            e["image"] = info["image"]
+        if r.get("eventTimesDisplay") is False:
+            e["time_unknown"] = True
+        if re.search(r"sold\s*out|closed", f"{status} {r.get('closedButtonLabel') or ''}", re.I):
+            e["sold_out"] = True
+        events.append(e)
+    return events
+
+
+def _vbo_month_args(first):
+    last = (first.replace(day=28) + timedelta(days=4)).replace(day=1) - timedelta(days=1)
+    fmt = lambda d: f"{d:%A}, {d:%B} {d.day}, {d.year}"
+    return fmt(first), fmt(last)
+
+
+def scrape_vbo_calendar(url, ua, venue=None, address=None, site_id=None, tz=EASTERN):
+    """A theater's own ticket page that embeds VBO Tickets (connect.vbotickets.com/_assets/js/plugin.js).
+    The page names its VBO SiteID; VBO's embed opens a visitor session, then the same list and calendar
+    feeds the embed draws from give every performance with its time, hall and price."""
+    ua = ua or UA_CHROME
+    if not site_id:
+        _status, page = fetch_text(url, headers={"User-Agent": ua})
+        m = _VBO_SITE_RE.search(page or "")
+        if not m:
+            raise ValueError(f"no VBO SiteID on {url}")
+        site_id = m.group(1)
+    resp = _SESSION.get(f"{_VBO_BASE}/plugin/loadplugin", params={"siteid": site_id, "page": "ListEvents"},
+                        headers={"User-Agent": ua}, timeout=20)
+    resp.raise_for_status()
+    sess = re.search(r"plugin/events\?s=([0-9a-fA-F-]{36})", resp.text)
+    if not sess:
+        raise ValueError(f"VBO opened no session for {url}")
+    s = sess.group(1)
+    resp = _SESSION.get(f"{_VBO_BASE}/Plugin/events/showevents", headers={"User-Agent": ua}, timeout=20,
+                        params={"ViewType": "list", "EventType": "current", "day": "", "eids": "", "s": s})
+    resp.raise_for_status()
+    listing = parse_vbo_listing(resp.text)
+    now = datetime.now(tz)
+    rows, first = [], now.date().replace(day=1)
+    while first <= (now + timedelta(days=HORIZON_DAYS)).date():
+        start, end = _vbo_month_args(first)
+        resp = _SESSION.get(f"{_VBO_BASE}/Plugin/events/loadcalendar", headers={"User-Agent": ua}, timeout=20,
+                            params={"startDate": start, "endDate": end, "s": s})
+        resp.raise_for_status()
+        rows.extend(resp.json() or [])
+        first = (first.replace(day=28) + timedelta(days=4)).replace(day=1)
+    return _dedupe_future(parse_vbo_calendar(rows, listing, url, venue, address, tz, now))
+
+
+# --- EventON (WordPress): event posts listed by the WP REST API, times from each post's schema.org data ---
+def _fix_iso_offset(raw):
+    """EventON writes offsets without the leading zero ("2026-12-19T14:00-8:00")."""
+    return re.sub(r"([+-])(\d):(\d\d)$", r"\g<1>0\2:\3", str(raw or "").strip())
+
+
+def parse_eventon_jsonld(text, tz=EASTERN):
+    """schema.org Event blocks on an EventON event page (one per date of a repeating event)."""
+    out = []
+    for block in re.findall(r'<script type="application/ld\+json">(.*?)</script>', text or "", re.S):
+        start = re.search(r'"startDate"\s*:\s*"([^"]+)"', block)
+        name = re.search(r'"name"\s*:\s*"((?:[^"\\]|\\.)*)"', block)
+        if not (start and name and re.search(r'"@type"\s*:\s*"Event"', block)):
+            continue
+        if re.search(r'"eventStatus"\s*:\s*"[^"]*(?:Cancelled|Canceled)', block):
+            continue
+        dt = _local_iso_to_utc(_fix_iso_offset(start.group(1)), tz=tz)
+        if dt is None:
+            continue
+        rec = {"name": " ".join(html.unescape(name.group(1).replace('\\"', '"').replace("\\/", "/")).split()),
+               "date": dt.isoformat()}
+        end = re.search(r'"endDate"\s*:\s*"([^"]+)"', block)
+        end_dt = _local_iso_to_utc(_fix_iso_offset(end.group(1)), tz=tz) if end else None
+        if end_dt and end_dt > dt:
+            rec["end"] = end_dt.isoformat()
+        img = re.search(r'"image"\s*:\s*"(https?:[^"]+)"', block)
+        if img:
+            rec["image"] = img.group(1).replace("\\/", "/")
+        desc = re.search(r'"description"\s*:\s*"((?:[^"\\]|\\.)*)"', block)
+        if desc:
+            rec["description"] = clean_description(re.sub(r"<[^>]+>", " ", html.unescape(desc.group(1))))
+        out.append(rec)
+    return out
+
+
+def scrape_eventon(url, ua, venue=None, address=None, tz=EASTERN, recent_days=75, max_pages=30):
+    """A WordPress site using the EventON calendar (wp-content/plugins/eventON). Its calendar is drawn by
+    script; the REST API lists the event posts (ajde_events) without dates, so the posts published in the
+    last recent_days are read one by one for their schema.org start and end (local time with an offset)."""
+    ua = ua or UA_CHROME
+    root = "{0.scheme}://{0.netloc}".format(urlparse(url))
+    resp = _SESSION.get(f"{root}/wp-json/wp/v2/ajde_events", headers={"User-Agent": ua}, timeout=20,
+                        params={"per_page": 50, "orderby": "date", "order": "desc",
+                                "_fields": "id,date,link,title,class_list"})
+    resp.raise_for_status()
+    since = (datetime.now(tz) - timedelta(days=recent_days)).strftime("%Y-%m-%dT%H:%M:%S")
+    posts = [p for p in resp.json() or [] if isinstance(p, dict) and str(p.get("date") or "") >= since
+             and str(p.get("link") or "").startswith(root)][:max_pages]
+    now = datetime.now(timezone.utc)
+    horizon = now + timedelta(days=HORIZON_DAYS)
+    events = []
+    for p in posts:
+        try:
+            _status, page = fetch_text(p["link"], headers={"User-Agent": ua})
+        except Exception as exc:
+            print(f"EventON page error {p['link']}: {exc}")
+            continue
+        for rec in parse_eventon_jsonld(page, tz=tz):
+            dt = datetime.fromisoformat(rec["date"])
+            if dt < now - timedelta(hours=3) or dt > horizon:
+                continue
+            rec.update({"url": p["link"], "venue": venue})
+            if address:
+                rec["address"] = address
+            if re.search(r"\bfree\b", rec["name"], re.I):
+                rec["price"] = "Free"
+            events.append(rec)
+    return _dedupe_future(events)
+
+
+# --- xdgp month calendar (WordPress plugin used by PatronTicket venues such as the Bankhead Theater) ---
+def parse_xdgp_month(text, venue=None, address=None, tz=EASTERN, skip_genres=(), genre_venues=None, now=None):
+    """One month of an xdgp calendar (xdgp-calendar-main): day cells id'd by their UTC-midnight epoch,
+    each event with its genres, details page and performances (time, buy link, on-sale state)."""
+    now = now or datetime.now(tz)
+    skip = {g.lower() for g in skip_genres or ()}
+    events = []
+    for cell in re.split(r"<div id='day-", text or "")[1:]:
+        epoch = re.match(r"(\d{9,11})'", cell)
+        if not epoch:
+            continue
+        day = datetime.fromtimestamp(int(epoch.group(1)), timezone.utc).date()
+        for ev in re.split(r'<li class="event\b', cell)[1:]:
+            genres = re.findall(r"xdgp_genre-([a-z0-9-]+)", ev.split(">", 1)[0])
+            if skip & set(genres):
+                continue
+            title = re.search(r'<p class="event__title">(.*?)</p>', ev, re.S)
+            name = _vbo_text(title.group(1)) if title else ""
+            if not name:
+                continue
+            details = re.search(r'<a href="(https?://[^"]+)"', ev)
+            place = (venue, address)
+            for genre, v_name, v_addr in genre_venues or ():
+                if genre in genres:
+                    place = (v_name, v_addr)
+                    break
+            for perf in re.findall(r'<li class="performance"\s*>(.*?)</li>', ev, re.S):
+                state = re.search(r'class="performance__actions([^"]*)"', perf)
+                state = state.group(1) if state else ""
+                tm = re.search(r"(\d{1,2})(?::(\d{2}))?\s*([ap])m", _vbo_text(perf), re.I)
+                ptype = " ".join(re.findall(r"performance-type--([a-z0-9-]+)", perf))
+                if "performance--past" in state or not tm or re.search(r"cancel", state) \
+                        or re.search(r"\bvip\b|meet-greet", ptype):
+                    continue  # past, cancelled, or a VIP / meet-and-greet add-on to a show listed on its own
+                hour = int(tm.group(1)) % 12 + (12 if tm.group(3).lower() == "p" else 0)
+                dt = datetime(day.year, day.month, day.day, hour, int(tm.group(2) or 0), tzinfo=tz)
+                if dt < now - timedelta(hours=1):
+                    continue
+                e = {"name": name, "date": dt.astimezone(timezone.utc).isoformat(),
+                     "url": details.group(1) if details else None, "venue": place[0]}
+                if place[1]:
+                    e["address"] = place[1]
+                if "performance--free" in state or re.search(r"\bfree\b", name, re.I):
+                    e["price"] = "Free"
+                if "soldout" in state.replace("-", "").replace("_", ""):
+                    e["sold_out"] = True
+                events.append(e)
+    return events
+
+
+def scrape_xdgp_calendar(url, ua, venue=None, address=None, tz=EASTERN, skip_genres=(), genre_venues=None, months=2):
+    """A venue's xdgp event calendar page (livermorearts.org/event-calendar/): this month, then the next
+    through the page's own next-month link (?month=January+2027)."""
+    ua = ua or UA_CHROME
+    events, page, seen_pages = [], url, set()
+    for _ in range(months):
+        if page in seen_pages:
+            break
+        seen_pages.add(page)
+        _status, text = fetch_text(page, headers={"User-Agent": ua})
+        events.extend(parse_xdgp_month(text, venue, address, tz, skip_genres, genre_venues))
+        nxt = re.search(r'<a href="([^"]+)" class="next__link"', text or "")
+        if not nxt:
+            break
+        page = html.unescape(nxt.group(1))
+    return _dedupe_future([e for e in events if e.get("url")])
+
+
+# --- PatronTicket "Performances" block on a venue's WordPress page (The Lost Church) ---
+def parse_patronticket_wp_cards(text, sections=None, tz=EASTERN, default_time=None, now=None):
+    """Show cards a PatronTicket (Salesforce) venue prints on its WordPress home page: title, ticket
+    page and date. The cards carry no time: default_time ("19:30") stands in, marked time_unknown.
+    sections maps words of a heading over a run of cards ("san francisco") to [venue, address]; with
+    sections given, cards under any other heading (another city) are left out."""
+    now = now or datetime.now(tz)
+    hh, mm = (int(x) for x in (default_time or "19:00").split(":"))
+    sections = {k.lower(): v for k, v in (sections or {}).items()}
+    events = []
+    parts = re.split(r'(<h1 class="wp-block-heading[^>]*>.*?</h1>)', text or "", flags=re.S)
+    place = (None, None) if sections else ("", None)
+    for part in parts:
+        if part.startswith('<h1 class="wp-block-heading'):
+            heading = _vbo_text(part).lower()
+            match = next((v for k, v in sections.items() if k in heading), None)
+            if match:
+                place = tuple(match)
+            elif sections and "upcoming" in heading:
+                place = (None, None)
+            continue
+        if place[0] is None:
+            continue
+        for card in re.split(r'<div class="performances_performance\b', part)[1:]:
+            title = re.search(r'<h1 class="title">(.*?)</h1>', card, re.S)
+            link = re.search(r'<a href="(https://[^"]+)"', card)
+            mon = re.search(r'<div class="month">\s*([A-Za-z]{3})', card)
+            dd = re.search(r'<h2 class="day">\s*(\d{1,2})', card)
+            yy = re.search(r'<div class="year">\s*(\d{4})', card)
+            if not (title and mon and dd and yy):
+                continue
+            try:
+                month_no = datetime.strptime(mon.group(1).title(), "%b").month
+                dt = datetime(int(yy.group(1)), month_no, int(dd.group(1)), hh, mm, tzinfo=tz)
+            except ValueError:
+                continue
+            if dt.date() < now.date():
+                continue
+            name = re.sub(r"\s*[–—-]\s*(?:SF|San Francisco|Santa Rosa|SR)\s*$", "", _vbo_text(title.group(1)), flags=re.I)
+            e = {"name": name, "date": dt.astimezone(timezone.utc).isoformat(), "time_unknown": True,
+                 "url": html.unescape(link.group(1)) if link else None}
+            if place[0]:
+                e["venue"] = place[0]
+            if place[1]:
+                e["address"] = place[1]
+            img = re.search(r"background: url\((https://[^\" )]+)", card)
+            if img:
+                e["image"] = html.unescape(img.group(1))
+            events.append(e)
+    return events
+
+
+def scrape_patronticket_wp(url, ua, sections=None, tz=EASTERN, default_time=None):
+    """A PatronTicket venue's WordPress page with the "Performances" block (one card per show, linked to
+    its Salesforce ticket page). The ticket site itself is an app with no readable listing."""
+    _status, text = fetch_text(url, headers={"User-Agent": ua or UA_CHROME})
+    return _dedupe_future([e for e in parse_patronticket_wp_cards(text, sections, tz, default_time) if e.get("url")],
+                          grace_hours=24)
 
 
 GENERIC_SCRAPERS = {
@@ -18168,20 +20575,29 @@ GENERIC_SCRAPERS = {
     "eventbrite_org": scrape_eventbrite_organizer,
     "venuepilot": scrape_venuepilot,
     "wix": scrape_wix_events,
+    "withfriends": scrape_withfriends,
     "elfsight": scrape_elfsight_calendar,
     "ovationtix": scrape_ovationtix_calendar,
+    "bandzoogle": scrape_bandzoogle_calendar,
+    "vbo": scrape_vbo_calendar,
+    "eventon": scrape_eventon,
+    "xdgp": scrape_xdgp_calendar,
+    "patronticket_wp": scrape_patronticket_wp,
 }
-_DISCOVERED_KWARGS = {"venue", "address", "widget_id", "link_re"}
+_DISCOVERED_KWARGS = {"venue", "address", "widget_id", "link_re", "skip_text_re", "own_location",
+                      "address_fallback", "drop_zero_price", "site_id", "skip_genres", "genre_venues",
+                      "sections", "default_time"}
 
 
-def _discovered_scraper(scraper, venue_name=None, drop_re=None, links=None):
+def _discovered_scraper(scraper, venue_name=None, drop_re=None, links=None, category=None):
     """Wrap a generic engine: name the venue for engines that can't be told it, drop
     entries that aren't events (a 'Thanksgiving' closure notice), and give events whose only
     link is the feed itself (a Google Calendar .ics) a page people can read: links maps a word
-    in the event's name to a page ("Prospect Heights" -> that class's page), "" is the default."""
+    in the event's name to a page ("Prospect Heights" -> that class's page), "" is the default.
+    category: what the place puts on, for engines that call every event music or community."""
     drop = re.compile(drop_re) if drop_re else None
     links = {k: v for k, v in (links or {}).items() if str(v).startswith(("http://", "https://"))}
-    if not (venue_name or drop or links):
+    if not (venue_name or drop or links or category):
         return scraper
 
     def run(url, ua, **kwargs):
@@ -18189,8 +20605,12 @@ def _discovered_scraper(scraper, venue_name=None, drop_re=None, links=None):
         for e in scraper(url, ua, **kwargs) or []:
             if drop and drop.search(e.get("name") or ""):
                 continue
+            if venue_name and re.match(r"(?:zoom|online|virtual)\b", e.get("venue") or "", re.I):
+                continue  # a Zoom class must not turn into a visit to the building
             if venue_name:
                 e["venue"] = venue_name
+            if category:
+                e["category"] = category
             if links and (e.get("url") == url or _FEED_URL_RE.search(e.get("url") or "")):
                 name = (e.get("name") or "").lower()
                 page = next((v for k, v in links.items() if k and k.lower() in name), links.get(""))
@@ -18215,7 +20635,8 @@ def load_discovered_sources(path=DISCOVERED_SOURCES_FILE):
         if not (scraper and r.get("name") and str(r.get("url", "")).startswith(("http://", "https://"))):
             continue
         try:
-            scraper = _discovered_scraper(scraper, r.get("venue_name"), r.get("drop_re"), r.get("links"))
+            scraper = _discovered_scraper(scraper, r.get("venue_name"), r.get("drop_re"), r.get("links"),
+                                          r.get("category"))
         except re.error:
             continue
         entry = {"name": r["name"], "url": r["url"], "ua": UA_CHROME, "scraper": scraper,
@@ -18484,7 +20905,7 @@ _DANCE_CLASS_ONLY_RE = re.compile(
 )
 _DANCE_SOCIAL_RE = re.compile(
     r"(?i)\b(social|socials|party|parties|parrty|milonga|practica|práctica|practice|salon|dance\s+night|festival|"
-    r"showcase|performance|jam|battle|sessions?|ball|gala|concert|live music|band|dj)\b"
+    r"showcase|performances?|jam|battle|sessions?|ball|gala|concert|live music|band|dj)\b"
 )
 # "Tango Tuesdays", "Bachata Fridays at Solas": a weekly night out, unless the title says class.
 _DANCE_WEEKLY_NIGHT_RE = re.compile(r"(?i)\b(?:mon|tues|wednes|thurs|fri|satur|sun)days\b")
@@ -18724,7 +21145,14 @@ def _scrape_one(v, force=False, allow_live=True):
     # 2. Scrape live from external endpoint
     t0 = time.time()
     try:
-        events = _clean_scraped_events(_run_scraper(v))
+        incomplete = None
+        try:
+            raw = _run_scraper(v)
+        except IncompleteListing as exc:
+            if not exc.events:
+                raise
+            raw, incomplete = exc.events, exc
+        events = _clean_scraped_events(raw)
         for e in events:
             if not e.get("venue"):
                 e["venue"] = vname
@@ -18745,8 +21173,9 @@ def _scrape_one(v, force=False, allow_live=True):
 
         dur = round(time.time() - t0, 2)
 
-        # The site refused us partway (403/429): keep what we had rather than saving a short list.
-        if _host_of(v["url"]) in HOST_GATE.refused:
+        # The site refused us partway (403/429), or a page of the listing never loaded: keep what we
+        # had rather than saving a short list.
+        if incomplete or _host_of(v["url"]) in HOST_GATE.refused:
             stale_cache = _load_venue_cache(vname, max_age=None, src=src)
             old = (stale_cache.get("events") if stale_cache else None) or _last_known_good.get(vname, [])
             have = {((e.get("name") or "").lower(), e.get("date")) for e in events}
@@ -18757,7 +21186,7 @@ def _scrape_one(v, force=False, allow_live=True):
                     "venue": vname,
                     "url": v["url"],
                     "events": [e for e in events + old if _is_within_horizon(e, max_days=HORIZON_DAYS)],
-                    "error": None,
+                    "error": f"{incomplete} (kept earlier listings)" if incomplete else None,
                     "fallback": True,
                     "duration": dur,
                     "cached": True,
@@ -19284,6 +21713,9 @@ def get_all_events(force=False, soft_deadline_secs=None, failures_path=None):
     t_lanes = time.monotonic()
     results = _run_with_lanes(venues, _worker, live)
     print(f"Scraped {len(results)} sources in {time.monotonic() - t_lanes:.1f}s")
+    # Before the enrichment passes, so none of them spends a page fetch on a show that is off
+    _run_pass("cancelled_events", lambda: drop_cancelled_events(results))
+    _run_pass("donyc_film_forum", lambda: drop_donyc_film_forum(results))
 
     # Add recurring events (expanded for 8 weeks / 56 days)
     results.extend(_run_pass("manual_recurring", lambda: _expand_manual_recurring(weeks=8), default=[]) or [])
@@ -19313,6 +21745,8 @@ def get_all_events(force=False, soft_deadline_secs=None, failures_path=None):
         t0 = time.monotonic()
         _run_pass("allevents_links", lambda: _resolve_allevents_links(results))
         _run_pass("eventbrite_discovery", lambda: _discover_eventbrite_organizers(discovered_snapshot))
+        # Last, for the next run's discovery: a refusal here can't cost us the organizers we already follow.
+        _run_pass("guide_organizers", lambda: _lookup_guide_organizers(results))
         print(f"Track allevents (+ EB discovery) finished in {time.monotonic() - t0:.1f}s")
 
     # Past the soft deadline each pass stops starting fetches and applies what it has (cached answers
@@ -19338,7 +21772,9 @@ def get_all_events(force=False, soft_deadline_secs=None, failures_path=None):
 
     # Cheap or cache-backed: these run even past the deadline.
     _run_pass("allevents_overlap", lambda: _report_allevents_overlap(results))
+    _run_pass("far_away_events", lambda: drop_far_away_events(results))  # after the passes that fill in addresses
     _run_pass("geocodes", lambda: _apply_geocodes(results))
+    _run_pass("series_venues", lambda: _apply_series_venues(results))
     _run_pass("moved_events", lambda: _apply_moved_events(results))
     desk_hits = _run_pass("notion_overrides", lambda: notion_desk.apply_overrides(results, desk), default={}) or {}
     if desk_hits:
