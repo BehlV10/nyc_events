@@ -9931,5 +9931,101 @@
     "start_date": "2026-12-20",
     "expires": "2026-12-20",
     "note": "Warm up around an outdoor campfire for winter solstice stories hosted by NYC Parks rangers."
+  },
+  {
+    "id": "dec17-lectures-on-tap-the-occu",
+    "match": {
+      "name_contains": "lectures on tap",
+      "venue_contains": "the grisly pear midtown"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-17",
+    "expires": "2026-12-17",
+    "note": "A free bar talk on the occultist rocket scientist who helped found the Jet Propulsion Laboratory."
+  },
+  {
+    "id": "dec17-michael-weiss-quartet-ba",
+    "match": {
+      "name_contains": "michael weiss quartet",
+      "venue_contains": "jazzcultural"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-17",
+    "expires": "2026-12-17",
+    "note": "Pianist Michael Weiss leads a quartet in a birthday tribute to bebop piano great Barry Harris."
+  },
+  {
+    "id": "dec17-steve-lehman-trio-joel-r",
+    "match": {
+      "name_contains": "steve lehman trio + joel ross",
+      "venue_contains": "close up"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-17",
+    "expires": "2026-12-17",
+    "note": "Alto saxophonist Steve Lehman's trio teams up with vibraphonist Joel Ross in a small LES room."
+  },
+  {
+    "id": "dec17-lyricist-lounge-presents",
+    "match": {
+      "name_contains": "lyricist lounge presents origin stories",
+      "venue_contains": "lincoln center presents"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-17",
+    "expires": "2026-12-17",
+    "note": "The hip-hop showcase Lyricist Lounge brings an \"Origin Stories\" night to Lincoln Center."
+  },
+  {
+    "id": "dec17-shorts-stouts-film-festi",
+    "match": {
+      "name_contains": "shorts & stouts film festival",
+      "venue_contains": "grimm artisanal ales"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-17",
+    "expires": "2026-12-17",
+    "note": "Short films and craft beer at Grimm's brewery taproom."
+  },
+  {
+    "id": "dec17-katie-martucci-jacob-dra",
+    "match": {
+      "name_contains": "katie martucci & jacob drab present a night of con",
+      "venue_contains": "jalopy theatre"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-17",
+    "expires": "2026-12-17",
+    "note": "An evening of songs by cult folk songwriter Connie Converse at Red Hook's cozy roots-music theater."
+  },
+  {
+    "id": "dec17-night-owl-video-mystery",
+    "match": {
+      "name_contains": "night owl video mystery vhs night #9",
+      "venue_contains": "low cinema"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-17",
+    "expires": "2026-12-17",
+    "note": "A late-night screening of mystery VHS tapes, for anyone who loves weird old video finds."
+  },
+  {
+    "id": "dec17-van-cortlandt-by-candlel",
+    "match": {
+      "name_contains": "van cortlandt by candlelight",
+      "venue_contains": "van cortlandt house museum"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-17",
+    "expires": "2026-12-17",
+    "note": "Visit the Bronx's oldest house by candlelight during the holiday season."
   }
 ]
