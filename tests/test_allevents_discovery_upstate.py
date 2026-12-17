@@ -1,6 +1,7 @@
 """AllEvents as a lead source, not a listing source: its Bay Area pages feed venue discovery, and
 upstate New York listings it (or Meetup) files under NYC are dropped."""
 import json
+from datetime import datetime, timedelta, timezone
 import os
 import sys
 import tempfile
@@ -76,7 +77,8 @@ class AllEventsDiscoverySourceTest(unittest.TestCase):
         self.dv = discover_venues
         self.tmp = tempfile.mkdtemp()
         self.path = os.path.join(self.tmp, "ae.json")
-        self.events = [{"name": "Show", "venue": "Ashkenaz", "date": "2026-12-20T04:00:00+00:00"}]
+        soon = (datetime.now(timezone.utc) + timedelta(days=3)).replace(microsecond=0)  # a fixed date would go stale
+        self.events = [{"name": "Show", "venue": "Ashkenaz", "date": soon.isoformat()}]
 
     def test_fetches_then_reads_the_cache(self):
         calls = []

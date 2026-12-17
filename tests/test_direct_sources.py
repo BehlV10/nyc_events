@@ -316,14 +316,15 @@ class BlueNoteTests(unittest.TestCase):
 
 class BrooklynBowlTests(unittest.TestCase):
     def test_parses_event_items(self):
+        day = datetime.now(scrapers.EASTERN).date() + timedelta(days=3)  # a fixed "Dec 20" would go stale
         html = """
         <div class="eventItem entry clearfix">
             <h3>The Roots Live</h3>
-            <div class="date">Dec 20</div>
+            <div class="date">{day:%b} {day.day}</div>
             <div class="time">Show: 8:00 PM</div>
             <a class="tickets" href="https://ticketmaster.com/event/456">Tickets</a>
         </div>
-        """
+        """.format(day=day)
         resp = mock.Mock(status_code=200, text=html)
         with mock.patch.object(scrapers._SESSION, "get", return_value=resp):
             events = scrapers.scrape_brooklyn_bowl(None, "ua")
