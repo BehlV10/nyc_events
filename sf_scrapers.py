@@ -3184,8 +3184,8 @@ def scrape_sf_performances(url, ua, today=None):
 
 
 # Generic calendar engines for venues found by scripts/discover_venues.py --city sf, each set to
-# read times without an offset as Pacific. (TicketWeb, VenuePilot, Elfsight and the plain-HTML
-# NYC readers that assume Eastern are left out.)
+# read times without an offset as Pacific. (TicketWeb and the plain-HTML NYC readers that assume
+# Eastern are left out.)
 SF_GENERIC_SCRAPERS = {
     "tribe": functools.partial(scrape_tribe_events_api, tz=PACIFIC),
     "squarespace": scrape_squarespace_calendar,
@@ -3198,6 +3198,12 @@ SF_GENERIC_SCRAPERS = {
     "withfriends": functools.partial(nyc_scrapers.scrape_withfriends, tz=PACIFIC),
     "venuepilot": functools.partial(nyc_scrapers.scrape_venuepilot, tz=PACIFIC),
     "elfsight": functools.partial(nyc_scrapers.scrape_elfsight_calendar, tz=PACIFIC),
+    # One reader per ticketing platform (SF Playhouse, Z Space, Bazaar Cafe, Bankhead, The Lost Church)
+    "vbo": functools.partial(nyc_scrapers.scrape_vbo_calendar, tz=PACIFIC),
+    "ovationtix": functools.partial(nyc_scrapers.scrape_ovationtix_calendar, tz=PACIFIC),
+    "eventon": functools.partial(nyc_scrapers.scrape_eventon, tz=PACIFIC),
+    "xdgp": functools.partial(nyc_scrapers.scrape_xdgp_calendar, tz=PACIFIC),
+    "patronticket_wp": functools.partial(nyc_scrapers.scrape_patronticket_wp, tz=PACIFIC),
 }
 SF_DISCOVERED_SOURCES_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sf_discovered_sources.json")
 

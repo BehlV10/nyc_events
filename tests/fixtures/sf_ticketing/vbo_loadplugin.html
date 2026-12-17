@@ -1,0 +1,29 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta http-equiv="content-language" content="en">
+<script type="text/javascript">
+    // save usersession in storage
+    document.addEventListener("DOMContentLoaded", function () {
+        window.parent.postMessage(
+            JSON.stringify({
+                type: "userSessionID",
+                orgID: "2268",
+                value: "SESSION"
+            }),
+            "*"
+        );
+
+        // Redirect to target page
+        // DEV-2151: written as a script string (quotes included), so no value in the address can end the string
+        window.location.href = "https://plugin.vbotickets.com/plugin/events?s=SESSION";
+    });
+</script>
+</head>
+<body>
+    &nbsp;
+</body>
+</html>
