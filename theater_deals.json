@@ -49,14 +49,6 @@
    "url": "https://www.todaytix.com/nyc/shows/22-chicago"
   },
   {
-   "name": "Degenerates",
-   "venue": "Playwrights Horizons",
-   "price": 47,
-   "lottery": null,
-   "category": "Plays",
-   "url": "https://www.todaytix.com/nyc/shows/48496-degenerates"
-  },
-  {
    "name": "Dirty Dancing",
    "venue": "Lena Horne Theatre",
    "price": 82,
@@ -131,7 +123,7 @@
   {
    "name": "It’s A Wonderful Life: A Live Radio Play",
    "venue": "Broadhurst Theatre",
-   "price": 62,
+   "price": 63,
    "lottery": null,
    "category": "Plays",
    "url": "https://www.todaytix.com/nyc/shows/48284-its-a-wonderful-life-the-live-radio-play"
@@ -139,10 +131,18 @@
   {
    "name": "Just in Time",
    "venue": "Circle In The Square Theater",
-   "price": 77,
+   "price": 87,
    "lottery": null,
    "category": "Musicals",
    "url": "https://www.todaytix.com/nyc/shows/42905-just-in-time-on-broadway"
+  },
+  {
+   "name": "Masquerade",
+   "venue": "Masquerade",
+   "price": 199,
+   "lottery": null,
+   "category": "Musicals",
+   "url": "https://www.todaytix.com/nyc/shows/44745-masquerade"
   },
   {
    "name": "Maybe Happy Ending",
@@ -337,7 +337,7 @@
    "url": "https://www.todaytix.com/nyc/shows/1-wicked"
   }
  ],
- "fetched_at": "2026-12-17T06:19:47+00:00",
+ "fetched_at": "2026-12-17T17:17:58+00:00",
  "broadway": {
   "week_of": "2026-12-14",
   "shows": [
