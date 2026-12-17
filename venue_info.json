@@ -1,0 +1,3720 @@
+{
+ "100-sutton": {
+  "about": "A Greenpoint event space for parties.",
+  "checked": "2026-12-17",
+  "kind": "Event space"
+ },
+ "20-meadow-street": {
+  "about": "The address of The Meadows in East Williamsburg, which books bands and DJ nights.",
+  "checked": "2026-12-17",
+  "kind": "Music venue"
+ },
+ "230-fifth-rooftop": {
+  "about": "A big rooftop bar in Flatiron with views of the Empire State Building. It's known for its heated winter igloos, brunch and late-night dance parties.",
+  "checked": "2026-12-17",
+  "hours": "Mo-Su 14:00-04:00",
+  "kind": "Rooftop bar",
+  "phone": "+12122461000",
+  "source": "osm",
+  "website": "https://230-fifth.com"
+ },
+ "3-dollar-bill": {
+  "about": "A large queer bar and club in East Williamsburg with drag shows, themed dance parties and DJ nights.",
+  "checked": "2026-12-17",
+  "hours": "Mo-Su 14:00-04:00",
+  "kind": "LGBTQ club",
+  "phone": "+1-718-366-3031",
+  "source": "osm",
+  "website": "https://www.3dollarbillbk.com",
+  "wheelchair": "yes"
+ },
+ "314-scholes": {
+  "about": "A Brooklyn event space for dance parties.",
+  "checked": "2026-12-17",
+  "kind": "Event space"
+ },
+ "31st-avenue-open-street": {
+  "about": "A car-free stretch of 31st Avenue in Astoria on weekends, with markets, music, trivia and community events.",
+  "checked": "2026-12-17",
+  "kind": "Open street",
+  "website": "https://31staveopenstreet.org"
+ },
+ "34th-avenue-open-street": {
+  "about": "A long car-free stretch of 34th Avenue in Jackson Heights, with free fitness classes, chess, crafts and family programs.",
+  "checked": "2026-12-17",
+  "kind": "Open street",
+  "website": "https://34aveopenstreets.com"
+ },
+ "99-scott-ave": {
+  "about": "A Bushwick warehouse event space for dance parties.",
+  "checked": "2026-12-17",
+  "kind": "Event space"
+ },
+ "alamo-drafthouse-cinema": {
+  "about": "A dine-in movie theater in Downtown Brooklyn's City Point with food and drinks served at your seat. Beyond new releases it hosts trivia nights, themed screenings and the A24 cinema club.",
+  "checked": "2026-12-17",
+  "kind": "Cinema",
+  "phone": "+1 718-513-2547",
+  "source": "osm",
+  "website": "https://drafthouse.com/nyc/theater/downtown-brooklyn"
+ },
+ "albatross-bar": {
+  "about": "Astoria's long-running gay bar, with drag shows, karaoke, drag bingo and trivia nights.",
+  "checked": "2026-12-17",
+  "kind": "Gay bar",
+  "website": "https://albatrossastoria.com"
+ },
+ "alewife-brewing": {
+  "about": "A Sunnyside brewery taproom with live music on Fridays and trivia nights.",
+  "checked": "2026-12-17",
+  "hours": "Mo-Th 17:00-00:00; Fr 14:00-00:00; Sa, Su 12:00-00:00",
+  "kind": "Brewery taproom",
+  "phone": "+1 347-808-0464",
+  "source": "osm",
+  "website": "https://www.alewife.beer"
+ },
+ "alphaville": {
+  "about": "A Bushwick bar with a back room that books punk, indie and garage bands, plus comedy and DJ dance parties.",
+  "checked": "2026-12-17",
+  "kind": "Bar & music venue"
+ },
+ "american-folk-art-museum": {
+  "about": "A free museum across from Lincoln Center for folk and self-taught art.",
+  "checked": "2026-12-17",
+  "hours": "We-Su 11:30-18:00",
+  "kind": "Art museum",
+  "source": "osm",
+  "website": "http://www.folkartmuseum.org",
+  "wheelchair": "yes"
+ },
+ "american-museum-of-natural-history": {
+  "about": "The natural history museum on Central Park West, with dinosaurs, the blue whale and the planetarium.",
+  "checked": "2026-12-17",
+  "hours": "Mo-Su 10:00-17:30",
+  "kind": "Museum",
+  "phone": "+1 212-769-5100",
+  "source": "osm",
+  "website": "https://www.amnh.org",
+  "wheelchair": "yes"
+ },
+ "american-whiskey": {
+  "about": "A Midtown whiskey bar with trivia nights and singles parties.",
+  "checked": "2026-12-17",
+  "kind": "Bar"
+ },
+ "an-beal-bocht-cafe": {
+  "about": "An Irish café and pub in Riverdale with live music most nights: Irish trad sessions, folk, rock and jazz, plus pantomime and theater.",
+  "checked": "2026-12-17",
+  "hours": "Mo-Su 10:00-04:00",
+  "kind": "Irish pub & music venue",
+  "phone": "+1 718 884 7127",
+  "source": "osm",
+  "website": "https://www.anbealbochtcafe.com"
+ },
+ "ange-noir-cafe": {
+  "about": "A Bushwick café that hosts writing sessions.",
+  "checked": "2026-12-17",
+  "hours": "Mo, Tu, Th 07:30-19:00; We, Fr-Su 07:30-20:00",
+  "kind": "Café",
+  "phone": "+1-718-366-1520",
+  "source": "osm",
+  "website": "https://angenoircafe.com",
+  "wheelchair": "yes"
+ },
+ "angel-of-harlem": {
+  "about": "A Harlem bar and restaurant with happy hours and themed parties.",
+  "checked": "2026-12-17",
+  "kind": "Bar & restaurant"
+ },
+ "another-world": {
+  "about": "A Crown Heights community space with repair cafés, workshops and gatherings.",
+  "checked": "2026-12-17",
+  "hours": "We-Su 11:00-20:00",
+  "kind": "Community space",
+  "source": "osm",
+  "website": "http://anotherworld.nyc"
+ },
+ "anyone-comics": {
+  "about": "A Crown Heights comic shop that hosts drawing jams, kids' comic art classes, Friday Night Magic and Commander games.",
+  "checked": "2026-12-17",
+  "hours": "Mo-Fr 12:00-21:00; Sa-Su 11:00-19:00",
+  "kind": "Comic book shop",
+  "phone": "+1-347-350-8422",
+  "source": "osm",
+  "website": "https://www.anyonecomics.com"
+ },
+ "apollo-studio": {
+  "about": "A Greenpoint club with DJ nights.",
+  "checked": "2026-12-17",
+  "kind": "Club"
+ },
+ "apollo-theater": {
+  "about": "The legendary Harlem theater on 125th Street, home of Amateur Night. It hosts concerts, comedy and community events.",
+  "checked": "2026-12-17",
+  "kind": "Theater",
+  "website": "https://www.apollotheater.org"
+ },
+ "arlenes-grocery": {
+  "about": "A Lower East Side rock club on Stanton Street in a former bodega. It books four or five local and touring bands most nights, usually for $10, plus its long-running live band karaoke.",
+  "checked": "2026-12-17",
+  "hours": "Mo-Fr 16:00-04:00; Sa, Su 14:00-04:00",
+  "kind": "Music venue",
+  "phone": "+1-212-358-1633",
+  "source": "osm",
+  "website": "https://arlenesgrocery.net",
+  "wheelchair": "yes"
+ },
+ "ars-nova": {
+  "about": "An Off-Broadway theater known for new musicals and comedy from emerging artists.",
+  "checked": "2026-12-17",
+  "kind": "Theater",
+  "website": "https://arsnovanyc.com"
+ },
+ "arthurs-tavern": {
+  "about": "A tiny West Village bar on Grove Street with live music every night and no cover. Jazz, blues and Latin bands play several sets a night.",
+  "checked": "2026-12-17",
+  "kind": "Jazz bar",
+  "website": "https://arthurstavern.nyc"
+ },
+ "artists-and-fleas-williamsburg": {
+  "about": "A Williamsburg indoor market of artists, designers and vintage sellers, with holiday markets.",
+  "checked": "2026-12-17",
+  "kind": "Market",
+  "website": "https://artistsandfleas.com"
+ },
+ "astoria-food-pantry": {
+  "about": "An Astoria food pantry that hosts weekly community board game nights.",
+  "checked": "2026-12-17",
+  "kind": "Community space"
+ },
+ "astoria-park": {
+  "about": "A big park along the East River in Astoria, under the Triborough and Hell Gate bridges. Listings include group runs and outdoor sports.",
+  "checked": "2026-12-17",
+  "kind": "Public park"
+ },
+ "asylum-nyc": {
+  "about": "A Flatiron comedy theater for improv, sketch and the New York Neo-Futurists.",
+  "checked": "2026-12-17",
+  "kind": "Comedy theater",
+  "website": "https://asylumnyc.com"
+ },
+ "atlantic-avenue": {
+  "about": "Events along Atlantic Avenue, including tours of the New York Sign Museum.",
+  "checked": "2026-12-17",
+  "kind": "Street"
+ },
+ "avant-gardner": {
+  "about": "A huge East Williamsburg event complex for big electronic music events.",
+  "checked": "2026-12-17",
+  "kind": "Event complex",
+  "website": "https://www.avant-gardner.com"
+ },
+ "babys-all-right": {
+  "about": "A Williamsburg venue with a restaurant up front and a small concert room in back. It books indie bands and late-night dance parties.",
+  "checked": "2026-12-17",
+  "kind": "Music venue & restaurant",
+  "phone": "+1-718-599-5800",
+  "source": "osm",
+  "website": "https://babysallright.com"
+ },
+ "ballet-academy-east": {
+  "about": "An Upper East Side ballet school with performances and kids' classes.",
+  "checked": "2026-12-17",
+  "kind": "Dance school"
+ },
+ "bar-13": {
+  "about": "An East Village bar with Latin and reggaeton parties.",
+  "checked": "2026-12-17",
+  "kind": "Bar & club"
+ },
+ "bar-bayeux": {
+  "about": "A small Prospect Lefferts Gardens bar with live jazz every night, often from some of the best players in the city.",
+  "checked": "2026-12-17",
+  "kind": "Jazz bar",
+  "website": "https://barbayeux.com"
+ },
+ "bar-freda": {
+  "about": "A Ridgewood bar with a stage for punk, hardcore, singer-songwriters and other local shows.",
+  "checked": "2026-12-17",
+  "hours": "Mo-Fr 17:00-28:00; Sa, Su 14:00-28:00",
+  "kind": "Bar & music venue",
+  "phone": "+1-267-481-0677",
+  "source": "osm",
+  "wheelchair": "yes"
+ },
+ "bar-lun-tico": {
+  "about": "A Bed-Stuy bar with live music nightly: jazz, Latin, Afro-Cuban and global sounds, usually for a small cover.",
+  "checked": "2026-12-17",
+  "hours": "17:00-01:00",
+  "kind": "Bar & music room",
+  "phone": "+1-718-513-0339",
+  "source": "osm",
+  "website": "https://www.barlunatico.com"
+ },
+ "bar-milagro": {
+  "about": "A Brooklyn bar with DJ nights.",
+  "checked": "2026-12-17",
+  "kind": "Bar"
+ },
+ "barb-s": {
+  "about": "A Park Slope bar with a small back room that books music every night: jazz, folk, Latin, Balkan and much more. Many shows ask for a suggested donation rather than a ticket.",
+  "checked": "2026-12-17",
+  "hours": "Mo-Fr 17:00-02:00; Sa-Su 14:00-02:00",
+  "kind": "Bar & music room",
+  "phone": "+1-347-422-0248",
+  "source": "osm",
+  "website": "https://www.barbesbrooklyn.com",
+  "wheelchair": "yes"
+ },
+ "barcade-brooklyn": {
+  "about": "The original Barcade in Williamsburg, with dozens of classic arcade games and pinball machines and a long list of craft beers.",
+  "checked": "2026-12-17",
+  "hours": "Mo-Th 16:00-04:00; Fr 14:00-04:00; Sa-Su 12:00-04:00",
+  "kind": "Arcade bar",
+  "phone": "+1 718-302-6464",
+  "source": "osm",
+  "website": "https://barcadebrooklyn.com",
+  "wheelchair": "limited"
+ },
+ "barcade-chelsea": {
+  "about": "A Chelsea arcade bar with classic arcade games, pinball and craft beer.",
+  "checked": "2026-12-17",
+  "hours": "Mo-Th, Su 12:00-02:00; Fr, Sa 12:00-04:00",
+  "kind": "Arcade bar",
+  "phone": "+1 212-390-8455",
+  "source": "osm",
+  "website": "https://barcadenewyork.com"
+ },
+ "barclays-center": {
+  "about": "The Brooklyn arena at Atlantic and Flatbush, home of the Brooklyn Nets and New York Liberty. It hosts big concerts, boxing and family shows, plus behind-the-scenes tours.",
+  "checked": "2026-12-17",
+  "kind": "Arena",
+  "website": "https://www.barclayscenter.com"
+ },
+ "bartow-pell-mansion-museum": {
+  "about": "An 1840s mansion in Pelham Bay Park with gardens, house tours and concerts.",
+  "checked": "2026-12-17",
+  "hours": "We-Su 12:00-16:00; Th off; Fr off",
+  "kind": "Historic house museum",
+  "source": "osm",
+  "website": "https://www.bartowpellmansionmuseum.org"
+ },
+ "barzakh-caf": {
+  "about": "A Crown Heights café with music nights, Sufi gatherings, jam sessions and chess.",
+  "checked": "2026-12-17",
+  "hours": "Th-Fr 17:00-00:00; Sa-Su 12:00-00:00",
+  "kind": "Café & music space",
+  "source": "osm"
+ },
+ "basement-ny": {
+  "about": "A Queens techno club with a dark, minimal room and long DJ sets.",
+  "checked": "2026-12-17",
+  "kind": "Techno club"
+ },
+ "beacon-theatre": {
+  "about": "An ornate 1929 theater on Broadway at 74th Street. It books concerts, comedy and touring shows.",
+  "checked": "2026-12-17",
+  "kind": "Theater",
+  "phone": "+1-212-465-6000",
+  "source": "osm",
+  "website": "https://www.msg.com/beacon-theatre/"
+ },
+ "bedford-central-presbyterian-church": {
+  "about": "A Crown Heights church that hosts community meetings.",
+  "checked": "2026-12-17",
+  "kind": "Church"
+ },
+ "berlin-under-a": {
+  "about": "A basement rock bar on Avenue A with live bands, burlesque and cabaret nights.",
+  "checked": "2026-12-17",
+  "kind": "Bar & music venue",
+  "phone": "+1-212-505-2466",
+  "source": "osm",
+  "website": "https://berlin.nyc"
+ },
+ "berry-park": {
+  "about": "A Williamsburg bar with a rooftop, hosting social nights.",
+  "checked": "2026-12-17",
+  "kind": "Bar"
+ },
+ "biblioth-que-wine-and-book-bar": {
+  "about": "A SoHo wine bar lined with books, hosting social events.",
+  "checked": "2026-12-17",
+  "kind": "Wine & book bar"
+ },
+ "bk-backyard-bar": {
+  "about": "A Williamsburg backyard bar that hosts a winter village holiday market.",
+  "checked": "2026-12-17",
+  "kind": "Bar",
+  "website": "https://bkbackyardbar.com"
+ },
+ "black-cat-les": {
+  "about": "A Lower East Side café on Rivington Street that hosts stand-up shows most nights, often with free tickets.",
+  "checked": "2026-12-17",
+  "hours": "Mo-Fr 07:00-22:00; Sa-Su 08:00-22:00",
+  "kind": "Café & comedy space",
+  "phone": "+1-646-918-7711",
+  "source": "osm",
+  "website": "https://blackcatles.com",
+  "wheelchair": "yes"
+ },
+ "bleecker-street-bar": {
+  "about": "A NoHo sports and dive bar on Bleecker Street with trivia nights.",
+  "checked": "2026-12-17",
+  "hours": "Su-We 12:00-02:00; Th-Fr 12:00-04:00; Sa 11:00-04:00",
+  "kind": "Bar",
+  "phone": "+1-212-466-6482",
+  "source": "osm",
+  "website": "https://bleeckerstreetbarnyc.com"
+ },
+ "blue-mezcal": {
+  "about": "A Sunset Park bar with Latin party nights.",
+  "checked": "2026-12-17",
+  "kind": "Bar"
+ },
+ "blue-note-jazz-club": {
+  "about": "The famous Greenwich Village jazz club on West 3rd Street, open since 1981. It books big names in jazz, soul and R&B for two sets a night, plus late-night shows and a Sunday brunch.",
+  "checked": "2026-12-17",
+  "hours": "Mo-Sa 18:00-00:00; Su 11:30-00:00",
+  "kind": "Jazz club",
+  "phone": "+1 212-475-8592",
+  "source": "osm",
+  "website": "https://www.bluenotejazz.com/nyc/",
+  "wheelchair": "yes"
+ },
+ "bohemian-hall-and-beer-garden": {
+  "about": "Astoria's historic Czech beer hall and outdoor garden, open since 1910. It hosts trivia, live music in the garden, silent discos and community events.",
+  "checked": "2026-12-17",
+  "kind": "Beer garden",
+  "website": "https://bohemianhall.com"
+ },
+ "bohemian-national-hall": {
+  "about": "A restored Czech hall on East 73rd Street with screenings, concerts and talks.",
+  "checked": "2026-12-17",
+  "kind": "Cultural center"
+ },
+ "book-club-bar": {
+  "about": "An East Village bookstore with a café and bar. Evenings bring acoustic music, knitting nights, spelling bees and book events.",
+  "checked": "2026-12-17",
+  "hours": "Su-We 09:00-21:00; Th-Sa 09:00-23:00",
+  "kind": "Bookstore, café & bar",
+  "phone": "+1-646-678-4160",
+  "source": "osm",
+  "website": "https://bookclubbar.com"
+ },
+ "books-are-magic": {
+  "about": "A Cobble Hill bookstore owned by novelist Emma Straub. It hosts author talks almost every night.",
+  "checked": "2026-12-17",
+  "kind": "Independent bookstore",
+  "website": "https://booksaremagic.net"
+ },
+ "boris-and-horton": {
+  "about": "An East Village café where dogs are welcome inside. It hosts trivia nights, pet pop-ups and holiday photos with Santa.",
+  "checked": "2026-12-17",
+  "hours": "Tu-Su 08:00-20:00",
+  "kind": "Dog-friendly café",
+  "phone": "+1-212-510-8986",
+  "source": "osm",
+  "website": "https://www.borisandhorton.com"
+ },
+ "bossa-nova-civic-club": {
+  "about": "A small Bushwick dance club known for its sound system and late hours. DJs play house, techno and everything around them most nights, often free early in the evening.",
+  "checked": "2026-12-17",
+  "hours": "Mo-Su 19:00-04:00",
+  "kind": "Nightclub",
+  "phone": "+1-718-443-1271",
+  "source": "osm",
+  "website": "https://bossanovacivicclub.com"
+ },
+ "bowery-ballroom": {
+  "about": "A Lower East Side rock club in a 1929 building, one of the best mid-size rooms in the city. It books indie, rock and pop bands.",
+  "checked": "2026-12-17",
+  "kind": "Music venue",
+  "website": "https://mercuryeastpresents.com/boweryballroom/"
+ },
+ "bowery-palace": {
+  "about": "A Lower East Side bar and venue with a stage for indie bands, tribute nights and parties.",
+  "checked": "2026-12-17",
+  "kind": "Bar & music venue"
+ },
+ "bowne-park": {
+  "about": "A Flushing park with a pond, hosting kids' classes.",
+  "checked": "2026-12-17",
+  "kind": "Public park",
+  "website": "https://nycgovparks.org"
+ },
+ "branded-saloon": {
+  "about": "A Prospect Heights country-style bar on Vanderbilt Avenue. Its back room hosts drag dinner shows, karaoke, comedy and live music.",
+  "checked": "2026-12-17",
+  "hours": "Mo-We 16:00-02:00; Th-Fr 16:00-04:00; Sa 12:00-04:00; Su 12:00-02:00",
+  "kind": "Bar",
+  "source": "osm"
+ },
+ "break-bar-and-billiards": {
+  "about": "An Astoria bar with pool tables, ping pong and arcade games, plus trivia nights.",
+  "checked": "2026-12-17",
+  "hours": "Mo-Th 16:00-01:00, Fr,Sa 12:00-04:00, Su 12:00-01:00",
+  "kind": "Billiards bar",
+  "source": "osm",
+  "website": "https://break-ny.com",
+  "wheelchair": "no"
+ },
+ "bric-house": {
+  "about": "BRIC's home in Downtown Brooklyn, with a gallery, theater and media studios. It hosts free exhibitions, performances, community media classes and BRIC Celebrate Brooklyn! programming.",
+  "checked": "2026-12-17",
+  "kind": "Arts & media center",
+  "phone": "+1-718-683-5600",
+  "source": "osm",
+  "website": "https://www.bricartsmedia.org"
+ },
+ "broadway-comedy-club": {
+  "about": "A Midtown stand-up club a few blocks from Times Square with several shows nightly. Lineups rotate through working New York comics, with themed nights and family-friendly magic shows on weekends.",
+  "checked": "2026-12-17",
+  "kind": "Comedy club",
+  "source": "osm",
+  "website": "https://www.broadwaycomedyclub.com",
+  "wheelchair": "yes"
+ },
+ "bronx-zoo": {
+  "about": "The huge Bronx Zoo, which hosts Holiday Lights on winter evenings.",
+  "checked": "2026-12-17",
+  "kind": "Zoo",
+  "website": "https://bronxzoo.com"
+ },
+ "brookfield-place": {
+  "about": "A waterfront shopping and dining complex in Battery Park City next to the World Financial Center plaza. Listings include trivia nights at its brewery and seasonal events.",
+  "checked": "2026-12-17",
+  "kind": "Shopping & dining center",
+  "website": "https://bfplny.com"
+ },
+ "brooklyn-academy-of-music-bam": {
+  "about": "BAM, the Fort Greene arts center with opera house, theaters and cinemas for dance, theater, film and music.",
+  "checked": "2026-12-17",
+  "kind": "Performing arts center"
+ },
+ "brooklyn-art-haus": {
+  "about": "A Williamsburg performance space for music, comedy, theater and community arts. Regular events include writing groups, folk nights and immersive shows.",
+  "checked": "2026-12-17",
+  "kind": "Performance & arts space",
+  "website": "https://bkarthaus.com"
+ },
+ "brooklyn-borough-hall-greenmarket": {
+  "about": "A farmers market on the plaza at Brooklyn Borough Hall, with regional farms and bakers.",
+  "checked": "2026-12-17",
+  "kind": "Farmers market",
+  "website": "https://www.grownyc.org/greenmarket"
+ },
+ "brooklyn-bowl": {
+  "about": "A Williamsburg bowling alley that doubles as a concert hall. It books tribute bands, jam bands, dance parties and themed nights, with bowling lanes next to the stage.",
+  "checked": "2026-12-17",
+  "kind": "Bowling alley & music venue",
+  "source": "osm",
+  "website": "https://www.brooklynbowl.com/brooklyn",
+  "wheelchair": "yes"
+ },
+ "brooklyn-brainery": {
+  "about": "A Prospect Heights space for cheap, fun classes in crafts, art, food and odd topics, taught by locals.",
+  "checked": "2026-12-17",
+  "kind": "Class space",
+  "website": "https://brooklynbrainery.com"
+ },
+ "brooklyn-comedy-collective": {
+  "about": "A Williamsburg theater and school for improv, sketch and clown, with jams and class shows.",
+  "checked": "2026-12-17",
+  "kind": "Comedy theater"
+ },
+ "brooklyn-community-pride-center": {
+  "about": "A Crown Heights community center for LGBTQ Brooklynites. Events include a food pantry, support groups, social meetups and wellness sessions.",
+  "checked": "2026-12-17",
+  "kind": "LGBTQ community center"
+ },
+ "brooklyn-flea": {
+  "about": "Brooklyn's well-known flea market, now under the Manhattan Bridge Archway in DUMBO. Vintage clothes, furniture, records and crafts, with a holiday market in December.",
+  "checked": "2026-12-17",
+  "kind": "Flea market",
+  "website": "https://brooklynflea.com"
+ },
+ "brooklyn-improv": {
+  "about": "The Brooklyn Improv comedy club in Williamsburg books stand-up nights with rotating lineups and showcases.",
+  "checked": "2026-12-17",
+  "kind": "Comedy club",
+  "website": "https://improv.com"
+ },
+ "brooklyn-museum": {
+  "about": "Brooklyn's big art museum on Eastern Parkway, with exhibitions, concerts and talks.",
+  "checked": "2026-12-17",
+  "kind": "Art museum",
+  "website": "https://www.brooklynmuseum.org"
+ },
+ "brooklyn-music-kitchen": {
+  "about": "A Clinton Hill music space and bar with a small stage. Its calendar mixes local bands, songwriter nights, comedy and parties.",
+  "checked": "2026-12-17",
+  "kind": "Music venue & bar",
+  "website": "https://brooklynmusickitchen.com"
+ },
+ "brooklyn-navy-yard-duggal-greenhouse": {
+  "about": "A big glass event hall at the Brooklyn Navy Yard used for parties and events.",
+  "checked": "2026-12-17",
+  "kind": "Event venue"
+ },
+ "brooklyn-paramount": {
+  "about": "A restored 1928 movie palace in Downtown Brooklyn, reopened as a concert hall in 2023. It books touring rock, R&B, hip-hop and comedy acts.",
+  "checked": "2026-12-17",
+  "kind": "Concert hall",
+  "source": "osm",
+  "wheelchair": "yes"
+ },
+ "brooklyn-public-library-central": {
+  "about": "BPL's Art Deco central library at Grand Army Plaza, with free concerts, talks and classes.",
+  "checked": "2026-12-17",
+  "hours": "Mo-Th 09:00-20:00; Fr-Sa 09:00-18:00; Su 13:00-17:00",
+  "kind": "Library",
+  "phone": "+1-718-230-2100",
+  "source": "osm",
+  "website": "https://www.bklynlibrary.org/locations/central",
+  "wheelchair": "yes"
+ },
+ "brooklyn-roots-collective": {
+  "about": "A Brooklyn space for dance parties and themed events.",
+  "checked": "2026-12-17",
+  "kind": "Event space"
+ },
+ "brooklyn-society-for-ethical-culture": {
+  "about": "A Park Slope meeting house in a mansion on Prospect Park West, hosting discussion groups, game nights and concerts.",
+  "checked": "2026-12-17",
+  "kind": "Community meeting house"
+ },
+ "brooklyn-steel": {
+  "about": "A big East Williamsburg concert hall in a former steel factory, booking indie, rock and electronic acts.",
+  "checked": "2026-12-17",
+  "kind": "Music venue",
+  "phone": "+1-888-929-7849",
+  "source": "osm",
+  "website": "https://www.bowerypresents.com/brooklyn-steel/"
+ },
+ "bryant-park": {
+  "about": "Midtown's park behind the New York Public Library's main branch. In winter it's home to the free-admission ice rink and the Winter Village holiday shops; the rest of the year brings free classes, movies, games and performances on the lawn.",
+  "checked": "2026-12-17",
+  "kind": "Public park",
+  "website": "https://bryantpark.org"
+ },
+ "bushwick-comedy-club": {
+  "about": "A Bushwick stand-up club with open mics several nights a week and showcase shows like The Comedy Lottery.",
+  "checked": "2026-12-17",
+  "kind": "Comedy club",
+  "website": "https://www.bushwickcomedy.com"
+ },
+ "caf-carlyle": {
+  "about": "The elegant cabaret room in the Carlyle Hotel on the Upper East Side, with famous murals and top cabaret and jazz singers.",
+  "checked": "2026-12-17",
+  "kind": "Cabaret",
+  "website": "https://www.rosewoodhotels.com/en/the-carlyle-new-york/dining/cafe-carlyle"
+ },
+ "cafe-ornithology": {
+  "about": "A Bushwick café and jazz club with live jazz most nights, from straight-ahead trios to quintets.",
+  "checked": "2026-12-17",
+  "hours": "Mo-Sa 13:00-23:00",
+  "kind": "Jazz café",
+  "phone": "+1-917-231-4766",
+  "source": "osm",
+  "website": "https://www.ornithologyjazzclub.com/new-page"
+ },
+ "cafe-wha": {
+  "about": "A historic MacDougal Street music club in the Village. Its house band plays rock, soul and pop covers late into the night, making it a lively spot for a party night out.",
+  "checked": "2026-12-17",
+  "kind": "Music club",
+  "website": "https://cafewha.com"
+ },
+ "carnegie-hall": {
+  "about": "New York's most famous concert hall, at 57th Street and Seventh Avenue. Its three stages host orchestras, recitalists, jazz, pops and choral concerts nearly every night of the season.",
+  "checked": "2026-12-17",
+  "kind": "Concert hall",
+  "phone": "+1-212-247-7800",
+  "source": "osm",
+  "website": "https://www.carnegiehall.org",
+  "wheelchair": "yes"
+ },
+ "carnegie-hall-stern-auditorium": {
+  "about": "Carnegie Hall's main hall, the Isaac Stern Auditorium.",
+  "checked": "2026-12-17",
+  "kind": "Concert hall",
+  "website": "https://www.carnegiehall.org/About/Building-Overview/Stern-Auditorium-Perelman-Stage"
+ },
+ "carroll-gardens-greenmarket": {
+  "about": "A Sunday farmers market in Carroll Gardens.",
+  "checked": "2026-12-17",
+  "kind": "Farmers market",
+  "website": "https://www.grownyc.org/greenmarket"
+ },
+ "cassette": {
+  "about": "A Greenpoint bar with a small stage for local bands, drag shows and parties.",
+  "checked": "2026-12-17",
+  "kind": "Bar & music venue"
+ },
+ "caveat-nyc": {
+  "about": "A Lower East Side venue for 'intelligent nightlife': science comedy, live quiz shows, storytelling and talks. Shows are smart, playful and usually come with a full bar.",
+  "checked": "2026-12-17",
+  "hours": "Sa-Su 16:00-00:00; Mo-Fr 19:00-00:00",
+  "kind": "Comedy & talk venue",
+  "phone": "+1-212-228-2100",
+  "source": "osm",
+  "website": "https://caveat.nyc",
+  "wheelchair": "no"
+ },
+ "cellar-dog": {
+  "about": "A West Village basement bar on Christopher Street with live jazz most nights, plus pool, ping pong and board games.",
+  "checked": "2026-12-17",
+  "kind": "Bar & jazz club",
+  "phone": "+1-212-675-6056",
+  "source": "osm",
+  "website": "https://www.cellardog.net"
+ },
+ "central-park": {
+  "about": "Manhattan's 843-acre central park. Listings here include painting meetups, holiday markets at the park's edge and other gatherings.",
+  "checked": "2026-12-17",
+  "kind": "Public park",
+  "website": "https://www.centralparknyc.org"
+ },
+ "chamber-music-society-of-lincoln-center": {
+  "about": "Lincoln Center's chamber music company, with concerts in Alice Tully Hall and the Rose Studio all season.",
+  "checked": "2026-12-17",
+  "kind": "Chamber music presenter",
+  "website": "https://chambermusicsociety.org"
+ },
+ "chelsea-flea": {
+  "about": "A weekend flea market on West 25th Street with antiques, vintage and collectibles.",
+  "checked": "2026-12-17",
+  "hours": "Sa-Su 08:00-17:00",
+  "kind": "Flea market",
+  "source": "osm",
+  "website": "https://findthemarkets.com/flea/chelsea-flea-market/",
+  "wheelchair": "yes"
+ },
+ "chelsea-market": {
+  "about": "The food hall in the old Nabisco factory in Chelsea, with dozens of shops and restaurants. Hosts seasonal events and singles nights.",
+  "checked": "2026-12-17",
+  "hours": "Mo-Sa 07:00-21:00; Su 08:00-20:00",
+  "kind": "Food hall",
+  "phone": "+12122436005",
+  "source": "osm",
+  "website": "https://www.chelseamarket.com"
+ },
+ "chelsea-piers": {
+  "about": "A sprawling complex of piers along the Hudson in Chelsea. Listings here are mostly sightseeing, holiday and dinner cruises leaving from its docks.",
+  "checked": "2026-12-17",
+  "kind": "Sports & entertainment pier complex"
+ },
+ "chelsea-waterside-park": {
+  "about": "A Hudson River park in Chelsea with fields for pickup soccer.",
+  "checked": "2026-12-17",
+  "kind": "Public park"
+ },
+ "chilos": {
+  "about": "A Bed-Stuy taco bar with a big patio, hosting lotería and trivia nights.",
+  "checked": "2026-12-17",
+  "kind": "Taco bar",
+  "website": "https://www.chilosbk.com/chilos-bed-stuy-tacos"
+ },
+ "chinatown-runners": {
+  "about": "A free running club in Chinatown with weekly social runs.",
+  "checked": "2026-12-17",
+  "kind": "Running club"
+ },
+ "church-of-sweden-new-york": {
+  "about": "The Swedish church on East 48th Street, known for its Christmas market and Swedish café.",
+  "checked": "2026-12-17",
+  "kind": "Church"
+ },
+ "ciao-ciao": {
+  "about": "A Brooklyn bar with disco nights.",
+  "checked": "2026-12-17",
+  "kind": "Bar"
+ },
+ "city-girls-who-walk-nyc": {
+  "about": "A free social walking club for women, meeting on Sundays in Central Park.",
+  "checked": "2026-12-17",
+  "kind": "Walking club"
+ },
+ "city-league-coffee-roasters": {
+  "about": "A Bay Ridge coffee shop that hosts writing groups.",
+  "checked": "2026-12-17",
+  "hours": "Mo-Fr 07:00-17:00; Sa-Su 08:00-16:00",
+  "kind": "Café",
+  "source": "osm",
+  "website": "https://cityleaguecoffee.com"
+ },
+ "city-point": {
+  "about": "A Downtown Brooklyn shopping center that hosts holiday markets.",
+  "checked": "2026-12-17",
+  "kind": "Shopping center",
+  "website": "https://citypointbrooklyn.com"
+ },
+ "city-vineyard": {
+  "about": "City Winery's restaurant and rooftop at Pier 26 in Tribeca. It hosts intimate concerts and special events with views of the Hudson.",
+  "checked": "2026-12-17",
+  "kind": "Restaurant & music venue",
+  "website": "https://tickets.citywinery.com"
+ },
+ "city-winery-nyc": {
+  "about": "A music venue, restaurant and winery at Pier 57 on the Hudson. It books singer-songwriters, soul, jazz and tribute acts for seated shows with dinner and wine, plus special dinners and parties.",
+  "checked": "2026-12-17",
+  "kind": "Music venue & winery",
+  "website": "https://citywinery.com/new-york-city"
+ },
+ "close-up": {
+  "about": "An intimate Lower East Side jazz bar on Ludlow Street. It books adventurous modern jazz from some of the city's strongest players, usually with a small cover.",
+  "checked": "2026-12-17",
+  "kind": "Jazz club"
+ },
+ "club-cache": {
+  "about": "A dance club near Union Square that hosts salsa and bachata socials and Latin dance parties.",
+  "checked": "2026-12-17",
+  "kind": "Dance club"
+ },
+ "club-cumming": {
+  "about": "Alan Cumming's East Village bar on East 6th Street. Nights bring queer cabaret, burlesque, piano singalongs, drag and DJ parties.",
+  "checked": "2026-12-17",
+  "hours": "Mo-Su 18:00-04:00",
+  "kind": "Cabaret bar",
+  "phone": "+1-917-265-8006",
+  "source": "osm",
+  "website": "https://clubcummingnyc.com"
+ },
+ "club-rawhide": {
+  "about": "A gay bar with DJ nights, bear happy hours and weekend parties.",
+  "checked": "2026-12-17",
+  "kind": "Gay bar"
+ },
+ "cmon-everybody": {
+  "about": "A Bed-Stuy bar and venue for queer-friendly parties, drag shows, comedy and concerts.",
+  "checked": "2026-12-17",
+  "hours": "Su-Th 18:00-26:00; Fr, Sa 18:00-28:00",
+  "kind": "Bar & venue",
+  "source": "osm",
+  "website": "https://www.cmoneverybody.com"
+ },
+ "cobblestones-pub": {
+  "about": "A Forest Hills pub that hosts weekly board game nights and monthly weekend game afternoons.",
+  "checked": "2026-12-17",
+  "kind": "Pub",
+  "website": "https://cobblestonespub.com"
+ },
+ "college-of-mount-saint-vincent": {
+  "about": "A college campus in Riverdale. Listings are mostly its basketball games.",
+  "checked": "2026-12-17",
+  "kind": "College campus"
+ },
+ "columbia-university": {
+  "about": "Columbia University's campus in Morningside Heights. Listings are mostly Lions basketball games.",
+  "checked": "2026-12-17",
+  "kind": "University campus",
+  "website": "https://admin.gocolumbialions.com"
+ },
+ "columbus-circle": {
+  "about": "The traffic circle at the southwest corner of Central Park. Listings here cover public art installations, the Greenmarket in nearby Richard Tucker Park and other events around the Lincoln Square area.",
+  "checked": "2026-12-17",
+  "kind": "Public plaza"
+ },
+ "comedy-cellar": {
+  "about": "The famous MacDougal Street basement comedy club, open since 1982. Its nightly showcases feature a rotating mix of top New York comics, and big-name surprise drop-ins are common.",
+  "checked": "2026-12-17",
+  "kind": "Comedy club",
+  "phone": "+1-212-254-3480",
+  "source": "osm",
+  "website": "https://www.comedycellar.com"
+ },
+ "comedy-village": {
+  "about": "A Hell's Kitchen stand-up club near Times Square with two or more showcase shows nightly. Lineups rotate through working New York comics.",
+  "checked": "2026-12-17",
+  "kind": "Comedy club",
+  "website": "https://comedyvillage.com"
+ },
+ "comic-strip-live-nyc": {
+  "about": "A long-running Upper East Side stand-up club on Second Avenue. It runs nightly showcases with rotating lineups of working New York comics.",
+  "checked": "2026-12-17",
+  "kind": "Comedy club",
+  "phone": "+1 212-861-9386",
+  "source": "osm",
+  "website": "http://www.comicstriplive.com"
+ },
+ "community-bookstore": {
+  "about": "Park Slope's longtime bookstore on Seventh Avenue, with book clubs and author events.",
+  "checked": "2026-12-17",
+  "kind": "Independent bookstore",
+  "website": "https://communitybookstore.net"
+ },
+ "coney-island-usa": {
+  "about": "The nonprofit behind the Coney Island Sideshow and Mermaid Parade, with shows, screenings and events.",
+  "checked": "2026-12-17",
+  "kind": "Arts nonprofit",
+  "website": "https://coneyisland.com"
+ },
+ "conference-house-park": {
+  "about": "A park at Staten Island's southern tip around the historic Conference House. NYRR open runs meet here.",
+  "checked": "2026-12-17",
+  "kind": "Public park",
+  "phone": "+1-718-984-6046",
+  "source": "osm",
+  "website": "https://conferencehouse.org",
+  "wheelchair": "no"
+ },
+ "confessions-bar": {
+  "about": "A Bed-Stuy bar with happy hours and social events.",
+  "checked": "2026-12-17",
+  "kind": "Bar"
+ },
+ "connollys-pub": {
+  "about": "A Midtown Irish pub near Times Square that hosts Sunday sock hops with 50s and 60s rock'n'roll and swing dancing.",
+  "checked": "2026-12-17",
+  "kind": "Irish pub",
+  "website": "https://www.connollyspubandrestaurant.com"
+ },
+ "cooper-hewitt": {
+  "about": "The Smithsonian's design museum in the Carnegie Mansion on Fifth Avenue, with a garden. It hosts family programs, talks and workshops.",
+  "checked": "2026-12-17",
+  "kind": "Design museum",
+  "phone": "+1 212-849-8400",
+  "source": "osm",
+  "website": "https://www.cooperhewitt.org",
+  "wheelchair": "yes"
+ },
+ "corner-bistro-east": {
+  "about": "A Long Island City outpost of the Corner Bistro burger bar, with trivia nights.",
+  "checked": "2026-12-17",
+  "kind": "Bar & restaurant"
+ },
+ "cowgirl-seahorse": {
+  "about": "A Seaport bar and restaurant with live music on weekends, from bluegrass to rock.",
+  "checked": "2026-12-17",
+  "kind": "Bar & restaurant",
+  "website": "https://cowgirlseahorse.com"
+ },
+ "crown-heights-run-club": {
+  "about": "A free community running club in Crown Heights with weekly runs, including loops of Prospect Park.",
+  "checked": "2026-12-17",
+  "kind": "Running club"
+ },
+ "crown-hill-theater": {
+  "about": "A Crown Heights venue with Afrobeats, soca and Caribbean parties.",
+  "checked": "2026-12-17",
+  "kind": "Event venue"
+ },
+ "cucala-dance-company": {
+  "about": "A Long Island City dance company and studio with salsa socials and workshops.",
+  "checked": "2026-12-17",
+  "kind": "Dance studio",
+  "website": "https://cucaladance.com"
+ },
+ "danznik-studios-midtown-swings": {
+  "about": "A Garment District studio where Midtown Swings hosts Lindy Hop lessons and DJ socials.",
+  "checked": "2026-12-17",
+  "kind": "Dance studio",
+  "website": "https://midtownswings.com"
+ },
+ "david-geffen-hall": {
+  "about": "Lincoln Center's concert hall, home of the New York Philharmonic, rebuilt in 2022. It hosts orchestra concerts, film-with-orchestra nights and free events.",
+  "checked": "2026-12-17",
+  "kind": "Concert hall",
+  "source": "osm",
+  "website": "http://www.lincolncenter.org/venue/david-geffen-hall",
+  "wheelchair": "yes"
+ },
+ "david-h-koch-theater": {
+  "about": "The Lincoln Center theater that's home to New York City Ballet. December is Balanchine's Nutcracker season, plus family workshops and sensory-friendly shows.",
+  "checked": "2026-12-17",
+  "kind": "Theater",
+  "source": "osm",
+  "wheelchair": "yes"
+ },
+ "david-rubenstein-atrium-at-lincoln-center": {
+  "about": "Lincoln Center's public atrium across from the main campus, with free concerts and dance performances.",
+  "checked": "2026-12-17",
+  "kind": "Free performance space",
+  "website": "https://www.lincolncenter.org"
+ },
+ "delirium": {
+  "about": "A Greenpoint bar with open decks DJ nights.",
+  "checked": "2026-12-17",
+  "kind": "Bar"
+ },
+ "dixon-place": {
+  "about": "A Lower East Side theater on Chrystie Street for new and experimental work, with a lounge bar.",
+  "checked": "2026-12-17",
+  "kind": "Experimental theater",
+  "phone": "+1-212-219-0736",
+  "source": "osm",
+  "website": "https://dixonplace.org",
+  "wheelchair": "yes"
+ },
+ "dizzys-club": {
+  "about": "Jazz at Lincoln Center's club, high up in the Time Warner Center with a window over Central Park. It books top jazz musicians for nightly sets, plus late-night sessions.",
+  "checked": "2026-12-17",
+  "kind": "Jazz club",
+  "source": "osm",
+  "website": "https://www.jazz.org/dizzys/",
+  "wheelchair": "yes"
+ },
+ "donovans-pub": {
+  "about": "A Tudor-style Irish pub in Woodside with a traditional Irish music session.",
+  "checked": "2026-12-17",
+  "hours": "Mo-Su 11:00-23:00",
+  "kind": "Irish pub",
+  "source": "osm",
+  "website": "https://donovansny.com"
+ },
+ "dont-tell-mama": {
+  "about": "A Restaurant Row piano bar and cabaret on West 46th Street, with singing waitstaff and nightly cabaret and comedy.",
+  "checked": "2026-12-17",
+  "kind": "Piano bar & cabaret",
+  "website": "https://shows.donttellmamanyc.com"
+ },
+ "downtown-galway-hooker": {
+  "about": "A West Village Irish pub that hosts weekly board game nights for young professionals.",
+  "checked": "2026-12-17",
+  "kind": "Irish pub"
+ },
+ "draddy-gymnasium-manhattan-university": {
+  "about": "Manhattan University's gym in Riverdale, home of Jaspers basketball.",
+  "checked": "2026-12-17",
+  "kind": "College gym"
+ },
+ "drom-nyc": {
+  "about": "An East Village club on Avenue A for global music: Balkan, Turkish, Latin, Afro-Caribbean and more, plus burlesque and party nights.",
+  "checked": "2026-12-17",
+  "hours": "Mo-Th, Su 18:00-02:00; Fr, Sa 18:00-04:00",
+  "kind": "Music venue",
+  "phone": "+1-212-777-1157",
+  "source": "osm",
+  "website": "https://dromnyc.com"
+ },
+ "duane-park": {
+  "about": "A Bowery supper club with burlesque, jazz and variety shows over dinner, plus themed dinner nights.",
+  "checked": "2026-12-17",
+  "kind": "Supper club & burlesque",
+  "phone": "+1-212-732-5555",
+  "source": "osm",
+  "website": "https://www.duaneparknyc.com"
+ },
+ "eastville-comedy-club": {
+  "about": "A Brooklyn stand-up club near Atlantic Avenue with shows almost every night. Expect showcases with rotating lineups, plus produced shows and amateur nights.",
+  "checked": "2026-12-17",
+  "kind": "Comedy club",
+  "phone": "+1-347-889-5226",
+  "source": "osm",
+  "website": "https://eastvillecomedy.com"
+ },
+ "eden": {
+  "about": "A Midtown club that hosts Bollywood and South Asian parties.",
+  "checked": "2026-12-17",
+  "kind": "Nightclub"
+ },
+ "eden-nyc": {
+  "about": "A Manhattan club for DJ parties and tea dances.",
+  "checked": "2026-12-17",
+  "kind": "Club"
+ },
+ "elsewhere": {
+  "about": "A multi-room club in a Bushwick warehouse, with a rooftop. It books indie bands, global music and long DJ nights.",
+  "checked": "2026-12-17",
+  "hours": "Mo-Th, Su 17:00-26:00; Fr, Sa 17:00-28:00",
+  "kind": "Club & concert venue",
+  "source": "osm",
+  "website": "http://elsewherebrooklyn.com",
+  "wheelchair": "yes"
+ },
+ "elsewhere-brooklyn": {
+  "about": "A multi-room club in a Bushwick warehouse, with a rooftop. It books indie bands, global music and long DJ nights.",
+  "checked": "2026-12-17",
+  "hours": "Mo-Th, Su 17:00-26:00; Fr, Sa 17:00-28:00",
+  "kind": "Club & concert venue",
+  "source": "osm",
+  "website": "http://elsewherebrooklyn.com",
+  "wheelchair": "yes"
+ },
+ "empire-stores": {
+  "about": "A restored 1800s warehouse on the DUMBO waterfront with shops and food, hosting seasonal pop-up markets.",
+  "checked": "2026-12-17",
+  "kind": "Shops & market hall"
+ },
+ "erf-studios": {
+  "about": "A Brooklyn space for underground dance parties.",
+  "checked": "2026-12-17",
+  "kind": "Event space"
+ },
+ "eris-evolution": {
+  "about": "A Williamsburg performance space for variety, cabaret, queer comedy and theater.",
+  "checked": "2026-12-17",
+  "kind": "Performance space",
+  "website": "https://erisevolution.com"
+ },
+ "eris-mainstage": {
+  "about": "The main stage at Eris Evolution in Williamsburg.",
+  "checked": "2026-12-17",
+  "kind": "Performance space"
+ },
+ "ernest-records": {
+  "about": "A Brooklyn record store with DJ sets and poetry nights.",
+  "checked": "2026-12-17",
+  "kind": "Record store"
+ },
+ "essex-market": {
+  "about": "The Lower East Side's historic public market, now on Delancey Street, with record nights and community events.",
+  "checked": "2026-12-17",
+  "kind": "Food market",
+  "website": "https://essexmarket.nyc"
+ },
+ "feedbk": {
+  "about": "A listening bar and DJ space with vinyl sets.",
+  "checked": "2026-12-17",
+  "kind": "Listening bar",
+  "website": "https://www.feedbk.music"
+ },
+ "fiction-bar-cafe": {
+  "about": "A Williamsburg café and bar with live jazz most nights, mostly trios, quartets and quintets.",
+  "checked": "2026-12-17",
+  "kind": "Jazz bar & café",
+  "website": "https://fictionbk.com"
+ },
+ "fifth-hammer-brewing-co": {
+  "about": "A Long Island City brewery taproom that hosts weekly jazz and funk jams, trivia, run clubs and special parties.",
+  "checked": "2026-12-17",
+  "kind": "Brewery taproom",
+  "website": "https://www.fifthhammerbrewing.com"
+ },
+ "film-forum": {
+  "about": "The nonprofit cinema on West Houston Street, showing new independent films and repertory classics.",
+  "checked": "2026-12-17",
+  "kind": "Cinema",
+  "website": "https://filmforum.org"
+ },
+ "film-noir-cinema": {
+  "about": "A tiny Greenpoint cinema and video store for cult, noir and genre films.",
+  "checked": "2026-12-17",
+  "kind": "Cinema",
+  "website": "https://www.filmnoircinema.com"
+ },
+ "first-unitarian-congregational-society": {
+  "about": "A historic church in Brooklyn Heights that hosts choir concerts.",
+  "checked": "2026-12-17",
+  "kind": "Church"
+ },
+ "five-spot-jazz": {
+  "about": "A small jazz bar in the East Village with live jazz most nights.",
+  "checked": "2026-12-17",
+  "kind": "Jazz bar"
+ },
+ "flatiron-plaza": {
+  "about": "The pedestrian plazas around the Flatiron Building, with seasonal events.",
+  "checked": "2026-12-17",
+  "kind": "Public plaza",
+  "website": "https://flatironnomad.nyc"
+ },
+ "flop-house-comedy-club": {
+  "about": "A small Williamsburg stand-up room with nightly showcases and produced shows. Tickets are cheap, and the lineups lean toward up-and-coming New York comics.",
+  "checked": "2026-12-17",
+  "kind": "Comedy club"
+ },
+ "flushing-town-hall": {
+  "about": "An 1862 town hall in Flushing turned arts center, with jazz, global music and dance.",
+  "checked": "2026-12-17",
+  "kind": "Arts center",
+  "website": "https://www.flushingtownhall.org"
+ },
+ "flux-factory": {
+  "about": "A Long Island City nonprofit art space with exhibitions, artist residencies and community events.",
+  "checked": "2026-12-17",
+  "kind": "Art space",
+  "phone": "+1 718 707 3362",
+  "source": "osm",
+  "website": "https://www.fluxfactory.org"
+ },
+ "focal-point-beer-co": {
+  "about": "A Long Island City brewery taproom that hosts trivia nights, meetups and community events.",
+  "checked": "2026-12-17",
+  "kind": "Brewery taproom",
+  "website": "https://focalpointbeer.com"
+ },
+ "fordham-rose-hill-gym": {
+  "about": "Fordham University's historic gym in the Bronx, home of Rams basketball.",
+  "checked": "2026-12-17",
+  "kind": "College gym",
+  "website": "https://admin.fordhamsports.com"
+ },
+ "forest-hills-greenmarket": {
+  "about": "A Sunday farmers market in Forest Hills.",
+  "checked": "2026-12-17",
+  "kind": "Farmers market",
+  "website": "https://www.grownyc.org/greenmarket"
+ },
+ "fort-tryon-park": {
+  "about": "A hilltop park in northern Manhattan with Hudson views, gardens and The Met Cloisters. Events include fitness classes, walks and history programs.",
+  "checked": "2026-12-17",
+  "kind": "Public park",
+  "website": "https://forttryonpark.org"
+ },
+ "freddys-bar-and-backroom": {
+  "about": "A Park Slope bar with a back room for music, comedy and readings.",
+  "checked": "2026-12-17",
+  "hours": "Mo-Su 12:00-04:00",
+  "kind": "Bar",
+  "source": "osm",
+  "website": "https://freddysbar.com"
+ },
+ "gabriela": {
+  "about": "A Williamsburg club with house and disco DJs, often playing all night long.",
+  "checked": "2026-12-17",
+  "kind": "Nightclub",
+  "website": "https://www.gabriela.nyc"
+ },
+ "gamestoria": {
+  "about": "An Astoria game store with tables for play. The week is built around tabletop regulars: Magic: The Gathering formats, Flesh and Blood, and open play for board games.",
+  "checked": "2026-12-17",
+  "kind": "Game store & play space",
+  "phone": "+1-718-606-2853",
+  "source": "osm",
+  "website": "https://gamestoria.com"
+ },
+ "gantry-plaza-state-park": {
+  "about": "A waterfront park in Long Island City with old gantries and Manhattan skyline views. Pickup games meet here.",
+  "checked": "2026-12-17",
+  "kind": "State park"
+ },
+ "gapstow-bridge": {
+  "about": "The stone bridge over the Pond in Central Park's southeast corner. Beginner running groups meet here.",
+  "checked": "2026-12-17",
+  "kind": "Park landmark",
+  "website": "https://www.centralparknyc.org/locations/gapstow-bridge"
+ },
+ "ginnys-supper-club": {
+  "about": "The basement supper club under Red Rooster Harlem, known for its gospel brunch.",
+  "checked": "2026-12-17",
+  "kind": "Supper club"
+ },
+ "gold-sounds": {
+  "about": "A Bushwick bar with a back room for punk, indie and hardcore shows.",
+  "checked": "2026-12-17",
+  "kind": "Bar & music venue",
+  "phone": "+1-718-618-0686",
+  "source": "osm",
+  "website": "http://goldsoundsbar.com",
+  "wheelchair": "no"
+ },
+ "gonzalez-y-gonzalez": {
+  "about": "A Mexican restaurant on Broadway in the Village with live salsa bands and dance parties on weekend nights.",
+  "checked": "2026-12-17",
+  "kind": "Restaurant & salsa club"
+ },
+ "good-room-greenpoint": {
+  "about": "A Greenpoint club with house, techno and disco DJs on weekends.",
+  "checked": "2026-12-17",
+  "hours": "Th-Sa 22:00-04:00",
+  "kind": "Nightclub",
+  "source": "osm",
+  "website": "http://goodroombk.com"
+ },
+ "good-shepherd-faith-presbyterian-church": {
+  "about": "An Upper West Side church that hosts Swing Remix big band dances with workshops.",
+  "checked": "2026-12-17",
+  "kind": "Church"
+ },
+ "gotham-comedy-club": {
+  "about": "A big Chelsea stand-up club on West 23rd Street that books well-known headliners and all-star showcases.",
+  "checked": "2026-12-17",
+  "kind": "Comedy club",
+  "website": "https://gothamcomedyclub.com"
+ },
+ "gottscheer-hall": {
+  "about": "A historic German-style hall and bar in Ridgewood, hosting markets and events.",
+  "checked": "2026-12-17",
+  "hours": "Mo-Su 13:00-04:00",
+  "kind": "Beer hall",
+  "phone": "+1-718-366-3030",
+  "source": "osm",
+  "website": "https://www.gottscheerhall.com",
+  "wheelchair": "no"
+ },
+ "governors-island": {
+  "about": "A car-free island in New York Harbor with lawns, hammocks, art spaces and views of the Statue of Liberty, a short ferry ride from Lower Manhattan and Brooklyn.",
+  "checked": "2026-12-17",
+  "kind": "Island park"
+ },
+ "grace-church": {
+  "about": "A landmark Gothic Revival church at Broadway and 10th Street. It hosts free organ recitals at lunchtime and other concerts.",
+  "checked": "2026-12-17",
+  "kind": "Church",
+  "website": "https://gracechurchnyc.org"
+ },
+ "gramercy-theatre": {
+  "about": "A former movie theater on East 23rd Street that now hosts rock, pop and comedy shows.",
+  "checked": "2026-12-17",
+  "kind": "Music venue",
+  "website": "http://venue.thegramercytheatre.com"
+ },
+ "grand-army-plaza": {
+  "about": "The grand oval at the main entrance to Prospect Park, with a Saturday Greenmarket and the New Year's Eve fireworks.",
+  "checked": "2026-12-17",
+  "kind": "Public plaza"
+ },
+ "grand-bazaar-nyc": {
+  "about": "A Sunday flea market on the Upper West Side with vintage, antiques and crafts. Proceeds support local public schools.",
+  "checked": "2026-12-17",
+  "kind": "Flea market",
+  "website": "https://grandbazaarnyc.org"
+ },
+ "grand-central-new-york": {
+  "about": "Events that meet at Grand Central Terminal.",
+  "checked": "2026-12-17",
+  "kind": "Train station"
+ },
+ "grand-central-terminal": {
+  "about": "The Beaux-Arts rail station on 42nd Street, with markets and events in its halls.",
+  "checked": "2026-12-17",
+  "kind": "Train station",
+  "source": "osm",
+  "website": "https://www.grandcentralterminal.com",
+  "wheelchair": "yes"
+ },
+ "grand-central-terminal-vanderbilt-hall": {
+  "about": "The Beaux-Arts rail station on 42nd Street. Vanderbilt Hall hosts the Grand Central Holiday Fair in December.",
+  "checked": "2026-12-17",
+  "kind": "Train station",
+  "source": "osm",
+  "website": "https://www.grandcentralterminal.com",
+  "wheelchair": "yes"
+ },
+ "green-room-nyc": {
+  "about": "A Williamsburg club for house DJs.",
+  "checked": "2026-12-17",
+  "kind": "Club"
+ },
+ "greenlight-bookstore": {
+  "about": "Fort Greene's neighborhood bookstore on Fulton Street. It hosts author readings and talks, book clubs and kids' story times.",
+  "checked": "2026-12-17",
+  "hours": "Mo-Su 10:00-22:00",
+  "kind": "Independent bookstore",
+  "phone": "+1-718-246-0200",
+  "source": "osm",
+  "website": "https://www.greenlightbookstore.com"
+ },
+ "greenpoint-comedy-club": {
+  "about": "A small stand-up club in Greenpoint with weekend showcases and headliner nights.",
+  "checked": "2026-12-17",
+  "kind": "Comedy club"
+ },
+ "greenwich-village-comedy-club": {
+  "about": "A basement stand-up club on MacDougal Street, in the middle of the Village comedy strip. It runs several showcase shows a night with rotating lineups of working New York comics, often with free or cheap tickets on weeknights.",
+  "checked": "2026-12-17",
+  "kind": "Comedy club",
+  "website": "https://greenwichvillagecomedyclub.com"
+ },
+ "groove": {
+  "about": "A MacDougal Street club with live R&B, funk, soul and Motown cover bands most nights, plus DJ parties. It's a reliable spot for dancing to a live band in the Village.",
+  "checked": "2026-12-17",
+  "kind": "Music club",
+  "phone": "+1-212-254-9393",
+  "source": "osm",
+  "website": "https://www.clubgroovenyc.com"
+ },
+ "grove-34": {
+  "about": "An Astoria bar on 34th Street with a small stage for stand-up, musical comedy and roast battles most nights.",
+  "checked": "2026-12-17",
+  "kind": "Bar & comedy room",
+  "website": "https://grove34.com"
+ },
+ "h0l0": {
+  "about": "A Ridgewood club for experimental electronic music, DJ nights and art parties.",
+  "checked": "2026-12-17",
+  "kind": "Club"
+ },
+ "halyards-gowanus": {
+  "about": "A Gowanus bar with trivia nights.",
+  "checked": "2026-12-17",
+  "kind": "Bar"
+ },
+ "happyfun-hideaway": {
+  "about": "A Bushwick dive bar with parties and community events.",
+  "checked": "2026-12-17",
+  "hours": "Mo-Su 16:00-04:00",
+  "kind": "Bar",
+  "phone": "+1-917-999-8282",
+  "source": "osm",
+  "wheelchair": "yes"
+ },
+ "harbor-nyc-rooftop": {
+  "about": "A Hell's Kitchen rooftop with R&B parties and brunch day parties.",
+  "checked": "2026-12-17",
+  "kind": "Rooftop bar"
+ },
+ "harlem-swing-dance-society": {
+  "about": "A Harlem group keeping Lindy Hop alive where it was born, with free lessons and outdoor social dances.",
+  "checked": "2026-12-17",
+  "kind": "Swing dance group",
+  "website": "https://theharlemswingdancesociety.org"
+ },
+ "hartleys": {
+  "about": "A Clinton Hill pub with a Sunday traditional Irish music session.",
+  "checked": "2026-12-17",
+  "kind": "Irish pub",
+  "website": "https://hartleysbrooklyn.com"
+ },
+ "hayes-theater": {
+  "about": "Broadway's smallest house, on West 44th Street. It hosts plays and intimate musicals.",
+  "checked": "2026-12-17",
+  "kind": "Broadway theater"
+ },
+ "heart-of-gold": {
+  "about": "An Astoria bar with trivia, game and book nights.",
+  "checked": "2026-12-17",
+  "hours": "Mo-Th 17:00-24:00; Fr 15:00-01:00; Sa 14:00-01:00; Su 14:00-24:00",
+  "kind": "Bar",
+  "source": "osm",
+  "website": "https://www.heartofgoldnyc.com"
+ },
+ "hellgate-road-runners": {
+  "about": "An Astoria running club with weekly group runs and workouts in Astoria Park.",
+  "checked": "2026-12-17",
+  "kind": "Running club"
+ },
+ "henrietta-hudson": {
+  "about": "One of the oldest lesbian bars in the country, on Hudson Street in the West Village, with DJ nights and shows.",
+  "checked": "2026-12-17",
+  "hours": "Mo-Th 17:00-02:00; Fr-Sa 16:00-04:00; Su 16:00-02:00",
+  "kind": "Lesbian bar",
+  "phone": "+1-212-924-3347",
+  "source": "osm",
+  "website": "https://henriettahudson.com",
+  "wheelchair": "yes"
+ },
+ "herald-square": {
+  "about": "The plaza where Broadway meets Sixth Avenue at 34th Street, by Macy's. In winter it hosts a holiday market.",
+  "checked": "2026-12-17",
+  "kind": "Public plaza"
+ },
+ "hester-street-fair": {
+  "about": "A Lower East Side market of local makers, vintage and food vendors, with a holiday makers mart in December.",
+  "checked": "2026-12-17",
+  "kind": "Outdoor market",
+  "website": "https://hesterstreetfair.com"
+ },
+ "hex-and-company": {
+  "about": "A board game café near Columbia with a big library of games to play at the table. The calendar is mostly regular nights: Magic: The Gathering drafts and Commander, wargaming meetups and casual game nights.",
+  "checked": "2026-12-17",
+  "kind": "Board game café",
+  "website": "https://www.hexnyc.com"
+ },
+ "high-bar-new-york": {
+  "about": "A Manhattan rooftop bar with Afrobeats, R&B and reggaeton parties.",
+  "checked": "2026-12-17",
+  "kind": "Rooftop bar"
+ },
+ "historic-richmond-town": {
+  "about": "A historic village and museum on Staten Island with old houses and costumed programs, tavern concerts and holiday events.",
+  "checked": "2026-12-17",
+  "kind": "Historic village",
+  "website": "https://historicrichmondtown.org"
+ },
+ "hive-mind-books": {
+  "about": "A queer-owned bookstore in Ridgewood with writing groups, coworking sessions and community events.",
+  "checked": "2026-12-17",
+  "kind": "Independent bookstore",
+  "website": "https://hivemindbooks.com"
+ },
+ "holographic-studios": {
+  "about": "An East Village gallery and studio for holograms, one of the oldest of its kind.",
+  "checked": "2026-12-17",
+  "hours": "Tu 13:00-18:00; We-Th 12:00-18:00; Fr 13:00-19:00; Sa 12:00-19:00",
+  "kind": "Gallery",
+  "source": "osm",
+  "website": "https://www.holostudios.nyc"
+ },
+ "honeys": {
+  "about": "A Bushwick meadery bar with a dance floor for DJ nights.",
+  "checked": "2026-12-17",
+  "kind": "Bar & dance space",
+  "website": "https://honeys.nyc"
+ },
+ "hotel-edison": {
+  "about": "A historic Art Deco hotel on West 47th Street, hosting open mics.",
+  "checked": "2026-12-17",
+  "kind": "Hotel"
+ },
+ "house-of-yes": {
+  "about": "A Bushwick club known for its theatrical parties, with aerialists, dancers and costumes mixed into the DJ nights.",
+  "checked": "2026-12-17",
+  "hours": "We-Sa 19:00-04:00",
+  "kind": "Club & performance space",
+  "phone": "+1-646-838-4973",
+  "source": "osm",
+  "website": "https://houseofyes.org",
+  "wheelchair": "yes"
+ },
+ "houston-hall": {
+  "about": "A big West Village beer hall on Houston Street with trivia nights and parties.",
+  "checked": "2026-12-17",
+  "kind": "Beer hall"
+ },
+ "hudson-river-park": {
+  "about": "Four miles of piers, lawns and paths along the Hudson from Battery Park to 59th Street. Listings here are mostly run clubs and outdoor meetups.",
+  "checked": "2026-12-17",
+  "kind": "Waterfront park",
+  "website": "https://hudsonriverpark.org"
+ },
+ "hudson-yards-public-square": {
+  "about": "The plaza around the Vessel at Hudson Yards, with free sound baths, talks and events.",
+  "checked": "2026-12-17",
+  "kind": "Public plaza"
+ },
+ "hungarian-house-of-new-york": {
+  "about": "A Hungarian community center on the Upper East Side with dances and galas.",
+  "checked": "2026-12-17",
+  "kind": "Cultural center",
+  "phone": "+1 212-249-9360",
+  "source": "osm",
+  "website": "https://www.hungarianhouse.org"
+ },
+ "hungarian-pastry-shop": {
+  "about": "A beloved café near Columbia, across from St. John the Divine. A Go group meets here on Tuesdays.",
+  "checked": "2026-12-17",
+  "hours": "Mo-Fr 07:30-20:30; Sa-Su 08:30-20:30",
+  "kind": "Café",
+  "phone": "+1 212-866-4230",
+  "source": "osm",
+  "wheelchair": "limited"
+ },
+ "hunters-point-south-park": {
+  "about": "A waterfront park in Long Island City with Manhattan skyline views, hosting walks, kids' classes and stargazing.",
+  "checked": "2026-12-17",
+  "kind": "Waterfront park"
+ },
+ "idle-mind-tavern": {
+  "about": "A Brooklyn bar with open decks and DJ nights.",
+  "checked": "2026-12-17",
+  "kind": "Bar"
+ },
+ "ifc-center": {
+  "about": "An independent movie theater on Sixth Avenue in the Village. It screens new indie and foreign films, documentaries and repertory classics, with late-night cult screenings.",
+  "checked": "2026-12-17",
+  "kind": "Cinema",
+  "phone": "+1-212-924-7771",
+  "source": "osm",
+  "website": "https://www.ifccenter.com"
+ },
+ "iguana-nyc": {
+  "about": "A Midtown Latin dance club on West 54th Street with salsa and bachata nights, often with lessons beforehand.",
+  "checked": "2026-12-17",
+  "kind": "Latin dance lounge",
+  "website": "https://iguananewyork.com"
+ },
+ "industry-city": {
+  "about": "A large complex of converted warehouses on the Sunset Park waterfront with food halls, breweries, shops and makers. Events include markets, tastings, workshops and comedy.",
+  "checked": "2026-12-17",
+  "kind": "Shops, food hall & event space",
+  "website": "https://industrycity.com"
+ },
+ "irving-plaza": {
+  "about": "A historic Union Square concert hall on Irving Place, booking rock, metal, K-pop and club nights.",
+  "checked": "2026-12-17",
+  "kind": "Music venue",
+  "website": "http://venue.irvingplaza.com"
+ },
+ "italian-american-museum": {
+  "about": "A Little Italy museum on Mulberry Street about Italian American history, with events.",
+  "checked": "2026-12-17",
+  "kind": "Museum",
+  "phone": "+1 212-965-9000",
+  "source": "osm",
+  "website": "https://italianamericanmuseum.org"
+ },
+ "italian-cultural-institute-of-new-york": {
+  "about": "Italy's cultural institute on Park Avenue, with free films, book talks and concerts.",
+  "checked": "2026-12-17",
+  "kind": "Cultural institute"
+ },
+ "jackbar": {
+  "about": "A Williamsburg bar full of pinball machines, with weekly tournaments and league nights.",
+  "checked": "2026-12-17",
+  "kind": "Pinball bar",
+  "website": "https://jackbarbrooklyn.com"
+ },
+ "jackson-heights-greenmarket": {
+  "about": "A Sunday farmers market in Jackson Heights.",
+  "checked": "2026-12-17",
+  "kind": "Farmers market",
+  "website": "https://www.grownyc.org/greenmarket"
+ },
+ "jade": {
+  "about": "A Brooklyn bar with industrial and techno DJ nights.",
+  "checked": "2026-12-17",
+  "kind": "Bar",
+  "website": "https://www.barjade.com"
+ },
+ "jalopy-theatre": {
+  "about": "A Red Hook venue and music school for folk, bluegrass, old-time and roots music. Expect concerts, square dances and open jams in a cozy wooden room.",
+  "checked": "2026-12-17",
+  "kind": "Folk & roots music venue",
+  "website": "https://www.jalopy.biz"
+ },
+ "jamaica-center-for-arts-and-learning-jcal": {
+  "about": "A Jamaica, Queens arts center with exhibitions, classes and performances.",
+  "checked": "2026-12-17",
+  "kind": "Arts center",
+  "phone": "+1-718-658-7400",
+  "source": "osm",
+  "website": "https://www.jcal.org"
+ },
+ "james-earl-jones-theatre": {
+  "about": "A Broadway theater on West 48th Street, renamed for James Earl Jones in 2022. It hosts plays and musicals.",
+  "checked": "2026-12-17",
+  "kind": "Broadway theater",
+  "phone": "+12122396200",
+  "source": "osm"
+ },
+ "jazzcultural": {
+  "about": "A Hell's Kitchen jazz room run by the Smalls team. It hosts nightly sets by working jazz musicians plus regular jam sessions, and shows are streamed online too.",
+  "checked": "2026-12-17",
+  "kind": "Jazz club"
+ },
+ "joes-pub": {
+  "about": "The Public Theater's intimate supper club on Lafayette Street. It books cabaret, singer-songwriters, drag, comedy and global music in a candlelit room.",
+  "checked": "2026-12-17",
+  "kind": "Cabaret & music venue",
+  "website": "https://publictheater.org/joes-pub"
+ },
+ "john-murray-park": {
+  "about": "A Queens park where a beginner running group meets.",
+  "checked": "2026-12-17",
+  "kind": "Public park"
+ },
+ "juna": {
+  "about": "A Crown Heights community space for music, workshops and wellness events.",
+  "checked": "2026-12-17",
+  "kind": "Community space",
+  "website": "https://junabk.org"
+ },
+ "jupiter-disco": {
+  "about": "A small Bushwick bar with a dance floor and a space-age look. DJs play disco, house and electronic music most nights, usually free.",
+  "checked": "2026-12-17",
+  "hours": "Mo-Su 18:00-04:00",
+  "kind": "Bar & dance club",
+  "source": "osm",
+  "website": "http://jupiterdisco.com",
+  "wheelchair": "yes"
+ },
+ "kaufman-music-center": {
+  "about": "An Upper West Side music school with Merkin Hall, which hosts chamber music, jazz and new music concerts.",
+  "checked": "2026-12-17",
+  "kind": "Music school & concert hall",
+  "phone": "+1-212-501-3303",
+  "source": "osm",
+  "website": "https://www.kaufmanmusiccenter.org"
+ },
+ "kent-ale-house": {
+  "about": "A Williamsburg pub with East River views, hosting book clubs.",
+  "checked": "2026-12-17",
+  "kind": "Pub",
+  "phone": "+1-347-227-8624",
+  "source": "osm",
+  "website": "https://www.kentalehouse.com"
+ },
+ "kew-and-willow-books": {
+  "about": "Kew Gardens' neighborhood bookstore, with author events and story time.",
+  "checked": "2026-12-17",
+  "hours": "Tu-Th,Su 11:00-19:00; Fr-Sa 11:00-19:30",
+  "kind": "Independent bookstore",
+  "phone": "+1-718-441-0009",
+  "source": "osm",
+  "website": "https://www.kewandwillow.com",
+  "wheelchair": "limited"
+ },
+ "kgb-bar": {
+  "about": "A second-floor East Village bar with Soviet décor and long-running literary reading series.",
+  "checked": "2026-12-17",
+  "hours": "Tu-Su 17:00-23:00",
+  "kind": "Literary bar",
+  "phone": "+1 347-441-4481",
+  "source": "osm",
+  "website": "https://kgbbar.com"
+ },
+ "kills-boro-brewing-company": {
+  "about": "A Staten Island brewery taproom with music nights.",
+  "checked": "2026-12-17",
+  "kind": "Brewery taproom",
+  "website": "https://killsboro.com"
+ },
+ "kilowatt-dance-studio": {
+  "about": "A Midtown studio that hosts swing dance nights and practice sessions.",
+  "checked": "2026-12-17",
+  "kind": "Dance studio"
+ },
+ "kings-theatre": {
+  "about": "A restored 1929 movie palace on Flatbush Avenue, one of the largest theaters in the city.",
+  "checked": "2026-12-17",
+  "kind": "Theater",
+  "website": "https://www.kingstheatre.com"
+ },
+ "kings-theatre-flatbush": {
+  "about": "A restored 1929 movie palace on Flatbush Avenue, one of the largest theaters in the city. It hosts concerts, comedy and family shows.",
+  "checked": "2026-12-17",
+  "kind": "Theater",
+  "website": "https://www.kingstheatre.com"
+ },
+ "knickerbocker-bar-and-grill": {
+  "about": "A classic steakhouse on University Place with weekend jazz duos.",
+  "checked": "2026-12-17",
+  "kind": "Restaurant & jazz bar",
+  "website": "https://knickerbockerbarandgrill.com"
+ },
+ "knockdown-center": {
+  "about": "A huge former factory in Maspeth turned arts space and concert venue, known for big dance parties and live shows.",
+  "checked": "2026-12-17",
+  "kind": "Arts & music venue",
+  "phone": "+1-718-489-6285",
+  "source": "osm",
+  "website": "https://knockdown.center",
+  "wheelchair": "yes"
+ },
+ "kupferberg-center-for-the-arts": {
+  "about": "Queens College's performing arts center, with concerts and dance in Colden Auditorium.",
+  "checked": "2026-12-17",
+  "kind": "Performing arts center",
+  "website": "https://kupferbergcenter.org"
+ },
+ "la-marqueta": {
+  "about": "East Harlem's historic market under the Park Avenue tracks, hosting night markets.",
+  "checked": "2026-12-17",
+  "kind": "Public market"
+ },
+ "le-bain-at-the-standard": {
+  "about": "The rooftop club atop The Standard hotel in the Meatpacking District, with DJs and a plunge pool.",
+  "checked": "2026-12-17",
+  "kind": "Rooftop club"
+ },
+ "le-poisson-rouge": {
+  "about": "A Bleecker Street club booking everything from indie and rock to classical, plus dance parties and matinees.",
+  "checked": "2026-12-17",
+  "kind": "Music venue",
+  "website": "https://lpr.com"
+ },
+ "lehman-center": {
+  "about": "Lehman College's concert hall in the Bronx, booking Latin music, dance and family shows.",
+  "checked": "2026-12-17",
+  "kind": "Performing arts center",
+  "website": "https://lehmancenter.org"
+ },
+ "lena-horne-theatre": {
+  "about": "A Broadway theater on West 47th Street, named for Lena Horne in 2022. It's home to long-running musicals.",
+  "checked": "2026-12-17",
+  "kind": "Broadway theater"
+ },
+ "lewis-latimer-house-museum": {
+  "about": "The Flushing home of inventor Lewis Latimer, with tours, concerts and STEAM programs.",
+  "checked": "2026-12-17",
+  "hours": "Mo,Tu,Th,Sa off; We,Fr 12:00-17:00",
+  "kind": "Historic house museum",
+  "phone": "+1-718-961-8585",
+  "source": "osm",
+  "website": "https://historichousetrust.org"
+ },
+ "lincoln-center": {
+  "about": "The Upper West Side campus that's home to the Met Opera, New York Philharmonic, New York City Ballet, Film at Lincoln Center and Jazz at Lincoln Center's neighbors. Listings here cover its theaters, free events and campus tours.",
+  "checked": "2026-12-17",
+  "kind": "Performing arts center",
+  "phone": "+1-212-875-5456",
+  "source": "osm",
+  "website": "https://www.lincolncenter.org"
+ },
+ "lincoln-center-theater": {
+  "about": "Lincoln Center Theater, presenting plays and musicals in the Vivian Beaumont and Mitzi E. Newhouse theaters.",
+  "checked": "2026-12-17",
+  "kind": "Theater company",
+  "website": "https://www.lct.org"
+ },
+ "littlefield": {
+  "about": "A Gowanus performance space for comedy, live podcasts, music and dance parties.",
+  "checked": "2026-12-17",
+  "kind": "Performance space"
+ },
+ "littlefield-brooklyn": {
+  "about": "A Gowanus performance space for comedy, live podcasts, music and dance parties.",
+  "checked": "2026-12-17",
+  "kind": "Performance space",
+  "website": "https://littlefieldnyc.com"
+ },
+ "liu-brooklyn": {
+  "about": "Long Island University's Downtown Brooklyn campus, home of the LIU Sharks basketball teams.",
+  "checked": "2026-12-17",
+  "kind": "University campus"
+ },
+ "lizs-book-bar": {
+  "about": "A Carroll Gardens bookstore and bar with literary trivia, writing nights and author events.",
+  "checked": "2026-12-17",
+  "kind": "Bookstore & bar",
+  "website": "https://lizsbookbar.com"
+ },
+ "loafers-cocktail-bar": {
+  "about": "A Brooklyn cocktail bar with parties.",
+  "checked": "2026-12-17",
+  "hours": "Mo-Th 17:00-01:00, Fr 17:00-03:00, Sa 16:00-03:00, Su 16:00-01:00",
+  "kind": "Cocktail bar",
+  "source": "osm",
+  "website": "https://loafersbar.com"
+ },
+ "lost-in-paradise-rooftop": {
+  "about": "A hotel rooftop in Long Island City with Manhattan skyline views. It hosts reggaeton and Latin rooftop parties most weekends.",
+  "checked": "2026-12-17",
+  "kind": "Rooftop club"
+ },
+ "lou-lodati-park": {
+  "about": "A Sunnyside park with weekly futsal games.",
+  "checked": "2026-12-17",
+  "kind": "Public park"
+ },
+ "louis-armstrong-house-museum": {
+  "about": "Louis Armstrong's home in Corona, Queens, preserved as he left it. It offers guided tours and concerts.",
+  "checked": "2026-12-17",
+  "kind": "Historic house museum",
+  "website": "https://www.louisarmstronghouse.org"
+ },
+ "mad-radio-nyc": {
+  "about": "A Williamsburg venue for DJ nights and electronic music.",
+  "checked": "2026-12-17",
+  "kind": "Club"
+ },
+ "madame-x": {
+  "about": "A Houston Street lounge with red lighting, burlesque, drag and comedy nights.",
+  "checked": "2026-12-17",
+  "hours": "Mo-We 18:00-02:00; Th, Fr 18:00-04:00; Sa 15:00-04:00; Su 15:00-02:00",
+  "kind": "Bar & lounge",
+  "phone": "+1-212-539-0808",
+  "source": "osm",
+  "website": "https://madamex.com",
+  "wheelchair": "no"
+ },
+ "made-bush-terminal": {
+  "about": "An event space in Sunset Park's Bush Terminal that hosts holiday markets.",
+  "checked": "2026-12-17",
+  "kind": "Market venue"
+ },
+ "madison-square-garden": {
+  "about": "The Midtown arena above Penn Station, home of the Knicks and Rangers. It hosts big concerts, college basketball, boxing and family shows throughout the year.",
+  "checked": "2026-12-17",
+  "kind": "Arena",
+  "phone": "+1-212-465-6741",
+  "source": "osm",
+  "website": "http://www.thegarden.com",
+  "wheelchair": "limited"
+ },
+ "magnet-theater": {
+  "about": "A Chelsea improv theater with house teams, musical improv and sketch most nights. Shows are cheap, and it also runs a comedy school.",
+  "checked": "2026-12-17",
+  "kind": "Improv & comedy theater",
+  "website": "https://magnettheater.com"
+ },
+ "mama-tried": {
+  "about": "A Sunset Park bar with karaoke, drink-and-draw nights and holiday shows.",
+  "checked": "2026-12-17",
+  "kind": "Bar",
+  "website": "https://mamatriedbk.com"
+ },
+ "mansions": {
+  "about": "A Ridgewood bar and club with DJ nights on weekends.",
+  "checked": "2026-12-17",
+  "kind": "Bar & club"
+ },
+ "margarita-island-tiki-bar": {
+  "about": "A Brooklyn tiki bar with themed parties.",
+  "checked": "2026-12-17",
+  "kind": "Tiki bar"
+ },
+ "market-hotel": {
+  "about": "A Bushwick venue above the J/M/Z tracks at Myrtle-Broadway, with indie shows and themed parties.",
+  "checked": "2026-12-17",
+  "kind": "Music venue"
+ },
+ "marquee-new-york": {
+  "about": "A big Chelsea nightclub with headline EDM and house DJs.",
+  "checked": "2026-12-17",
+  "kind": "Nightclub"
+ },
+ "max-bratwurst-und-bier": {
+  "about": "An Astoria German beer hall that hosts a German-language Stammtisch.",
+  "checked": "2026-12-17",
+  "kind": "German restaurant"
+ },
+ "mccarren-parkhouse": {
+  "about": "A café by McCarren Park that hosts run clubs, chess meetups, writing nights and painting workshops.",
+  "checked": "2026-12-17",
+  "kind": "Café & event space",
+  "website": "https://mccarrenparkhouse.com"
+ },
+ "meatpacking-district": {
+  "about": "Walks and social events that start in the Meatpacking District, by the High Line's southern end.",
+  "checked": "2026-12-17",
+  "kind": "Neighborhood"
+ },
+ "mehanata": {
+  "about": "The Bulgarian Bar, a Lower East Side institution with two floors of dance parties and an ice-cube vodka room. Nights run from Balkan and Latin parties to new wave, goth and Y2K throwbacks.",
+  "checked": "2026-12-17",
+  "hours": "Th-Sa 20:00-04:00",
+  "kind": "Bar & dance club",
+  "phone": "+1-212-625-0981",
+  "source": "osm",
+  "website": "https://mehanata.com"
+ },
+ "mehanata-bar": {
+  "about": "The Bulgarian Bar on the Lower East Side, with dance parties on two floors.",
+  "checked": "2026-12-17",
+  "hours": "Th-Sa 20:00-04:00",
+  "kind": "Bar & dance club",
+  "phone": "+1-212-625-0981",
+  "source": "osm",
+  "website": "https://mehanata.com"
+ },
+ "melrose-ballroom": {
+  "about": "A Long Island City event hall for concerts, showcases and parties.",
+  "checked": "2026-12-17",
+  "kind": "Event hall",
+  "website": "https://melroseballroomnyc.com"
+ },
+ "mercury-lounge": {
+  "about": "A Lower East Side rock club on Houston Street with a small room and great sound. It books indie, rock and pop bands several nights a week, often acts on the way up.",
+  "checked": "2026-12-17",
+  "hours": "Mo-Sa 17:30-04:00",
+  "kind": "Music venue",
+  "phone": "+1-212-260-4700",
+  "source": "osm",
+  "website": "https://www.mercuryloungenyc.com",
+  "wheelchair": "limited"
+ },
+ "metrograph": {
+  "about": "A two-screen cinema on the Lower East Side with a restaurant and bar. It programs repertory classics, new indies and special series, mostly on film.",
+  "checked": "2026-12-17",
+  "kind": "Cinema",
+  "phone": "+1-212-660-0312",
+  "source": "osm",
+  "website": "https://metrograph.com"
+ },
+ "metropolitan-pavilion": {
+  "about": "A Chelsea event hall for fairs, shows and conventions.",
+  "checked": "2026-12-17",
+  "kind": "Event hall"
+ },
+ "mezzrow": {
+  "about": "A tiny piano-and-bass jazz room in the West Village, run by the team behind Smalls. Expect intimate trios and duos, mostly acoustic, with late sets on weekends.",
+  "checked": "2026-12-17",
+  "kind": "Jazz club",
+  "website": "https://www.mezzrow.com"
+ },
+ "midnight-blue": {
+  "about": "A Gramercy bar with live jazz trios most nights.",
+  "checked": "2026-12-17",
+  "kind": "Jazz bar",
+  "website": "https://midnightblue-band-schedule.carrd.co"
+ },
+ "midnight-runners-nyc": {
+  "about": "A free evening running club with music and a social afterward.",
+  "checked": "2026-12-17",
+  "kind": "Running club",
+  "website": "https://midnightrunners.com"
+ },
+ "monas": {
+  "about": "A late-night East Village bar on Avenue B with a Monday Irish trad session and a Tuesday hot jazz jam.",
+  "checked": "2026-12-17",
+  "kind": "Bar"
+ },
+ "montague-diner": {
+  "about": "A Brooklyn Heights diner with trivia nights.",
+  "checked": "2026-12-17",
+  "kind": "Diner"
+ },
+ "mood-ring": {
+  "about": "A Bushwick queer-friendly bar with a dance floor, hosting DJ nights, happy hours and parties.",
+  "checked": "2026-12-17",
+  "kind": "Bar & dance club",
+  "website": "https://moodringnyc.club"
+ },
+ "moondog-hifi": {
+  "about": "A Brooklyn hi-fi listening bar with DJ nights.",
+  "checked": "2026-12-17",
+  "kind": "Listening bar"
+ },
+ "mosaic-astoria": {
+  "about": "An Astoria bar with trivia nights.",
+  "checked": "2026-12-17",
+  "kind": "Bar"
+ },
+ "mr-nancys": {
+  "about": "A Ridgewood bar with queer parties and community nights.",
+  "checked": "2026-12-17",
+  "kind": "Bar"
+ },
+ "muse-paintbar-tribeca": {
+  "about": "A Tribeca painting studio where an instructor walks the room through a canvas step by step while you drink. Sessions are themed (seasonal scenes, landscapes, pet portraits) and no experience is needed.",
+  "checked": "2026-12-17",
+  "kind": "Paint & sip studio",
+  "website": "https://musepaintbar.com"
+ },
+ "museum-of-the-city-of-new-york": {
+  "about": "A Fifth Avenue museum about New York City's past and present. It hosts exhibitions, family art studios and evening programs.",
+  "checked": "2026-12-17",
+  "kind": "History museum",
+  "source": "osm",
+  "website": "https://www.mcny.org",
+  "wheelchair": "yes"
+ },
+ "museum-of-the-moving-image": {
+  "about": "An Astoria museum about film, television and video games. Its theaters screen series and restorations, and the galleries include the Jim Henson Exhibition and playable classic games.",
+  "checked": "2026-12-17",
+  "kind": "Museum & cinema",
+  "phone": "+1 718 777 6800",
+  "source": "osm",
+  "website": "https://movingimage.org",
+  "wheelchair": "yes"
+ },
+ "music-for-a-while": {
+  "about": "A Chelsea club and vinyl listening room with DJ nights.",
+  "checked": "2026-12-17",
+  "kind": "Club & vinyl room"
+ },
+ "national-arts-club-15-gramercy-park-s": {
+  "about": "A historic arts club in a Gramercy Park mansion. Its galleries are free to visit, and it hosts figure-drawing sessions and public events.",
+  "checked": "2026-12-17",
+  "hours": "Mo-Fr 09:00-15:00; Sa-Su 10:00-16:00",
+  "kind": "Private arts club",
+  "phone": "+1 212 475 3424",
+  "source": "osm",
+  "website": "https://www.nacnyc.org"
+ },
+ "national-sawdust": {
+  "about": "A Williamsburg venue in a former sawdust factory, for new classical, jazz and experimental music.",
+  "checked": "2026-12-17",
+  "kind": "Music venue",
+  "website": "https://nationalsawdust.org"
+ },
+ "nebula-nyc": {
+  "about": "A big Midtown nightclub near Times Square with immersive lighting and house and techno DJs.",
+  "checked": "2026-12-17",
+  "kind": "Nightclub",
+  "website": "https://nebulanewyork.com"
+ },
+ "new-world-stages": {
+  "about": "A five-stage Off-Broadway complex on West 50th Street, home to long-running shows, family entertainment and limited engagements. It's a good place to find a theater ticket without Broadway prices.",
+  "checked": "2026-12-17",
+  "kind": "Off-Broadway theater complex",
+  "website": "https://newworldstages.com"
+ },
+ "new-york-botanical-garden": {
+  "about": "A 250-acre garden in the Bronx with a Victorian glasshouse, forest and seasonal displays. Winter brings the Holiday Train Show and evening light shows; other listings include tours, classes and family activities.",
+  "checked": "2026-12-17",
+  "kind": "Botanical garden"
+ },
+ "new-york-city-center": {
+  "about": "A historic Midtown theater on West 55th Street with a big Moorish-style hall. It's home to Alvin Ailey's winter season, the Encores! musical series and major dance companies.",
+  "checked": "2026-12-17",
+  "kind": "Theater",
+  "phone": "+1 212 581 1212",
+  "source": "osm",
+  "website": "https://www.nycitycenter.org"
+ },
+ "new-york-comedy-club-east-village": {
+  "about": "The East Village location of the New York Comedy Club, with nightly stand-up.",
+  "checked": "2026-12-17",
+  "kind": "Comedy club",
+  "phone": "+1-212-994-9828",
+  "source": "osm",
+  "website": "https://newyorkcomedyclub.com"
+ },
+ "new-york-comedy-club-midtown": {
+  "about": "The Midtown location of the New York Comedy Club, on East 24th Street, with nightly stand-up shows.",
+  "checked": "2026-12-17",
+  "kind": "Comedy club",
+  "phone": "+1-212-696-5233",
+  "source": "osm",
+  "website": "https://newyorkcomedyclub.com"
+ },
+ "new-york-comedy-club-upper-west-side": {
+  "about": "The Upper West Side room of the New York Comedy Club, on Amsterdam Avenue. It runs nightly stand-up showcases with rotating lineups, plus special shows such as Spanish-language comedy.",
+  "checked": "2026-12-17",
+  "kind": "Comedy club",
+  "phone": "+1-973-222-7422",
+  "source": "osm",
+  "website": "https://newyorkcomedyclub.com"
+ },
+ "new-york-hall-of-science": {
+  "about": "A hands-on science museum in Flushing Meadows Corona Park, great for kids.",
+  "checked": "2026-12-17",
+  "hours": "Tu-Su 10:00-17:00",
+  "kind": "Science museum",
+  "phone": "+1-718-699-0005",
+  "source": "osm",
+  "website": "https://nysci.org"
+ },
+ "new-york-live-arts": {
+  "about": "A Chelsea dance center founded by Bill T. Jones's company, presenting contemporary dance and performance.",
+  "checked": "2026-12-17",
+  "kind": "Dance & performance venue",
+  "phone": "+1 212 691 6500",
+  "source": "osm",
+  "website": "https://newyorklivearts.org"
+ },
+ "new-york-public-library-schwarzman": {
+  "about": "NYPL's main branch on Fifth Avenue, with the lions out front and the Rose Main Reading Room.",
+  "checked": "2026-12-17",
+  "kind": "Library"
+ },
+ "new-york-society-for-ethical-culture": {
+  "about": "A historic meeting house on Central Park West. It hosts talks, yoga, family programs and concerts.",
+  "checked": "2026-12-17",
+  "kind": "Community meeting house"
+ },
+ "nexo": {
+  "about": "A Midtown club with Latin and reggaeton parties.",
+  "checked": "2026-12-17",
+  "kind": "Club"
+ },
+ "night-club-101": {
+  "about": "An East Village music venue booking indie and alternative bands, screenings, comedy and parties.",
+  "checked": "2026-12-17",
+  "kind": "Music venue"
+ },
+ "nitehawk-cinema": {
+  "about": "A Williamsburg dine-in movie theater with themed food and drink menus, new releases and repertory screenings, brunch movies and midnight cult films.",
+  "checked": "2026-12-17",
+  "kind": "Cinema",
+  "phone": "+1 646-963-9288",
+  "source": "osm",
+  "website": "https://nitehawkcinema.com/williamsburg/",
+  "wheelchair": "limited"
+ },
+ "nitehawk-cinema-prospect-park": {
+  "about": "Nitehawk's Park Slope cinema in the old Pavilion Theater, with dine-in screenings and trivia nights.",
+  "checked": "2026-12-17",
+  "kind": "Cinema",
+  "phone": "+1 646-963-9295",
+  "source": "osm",
+  "website": "https://nitehawkcinema.com/prospectpark/"
+ },
+ "nook": {
+  "about": "A Bushwick café that hosts small evening events: live jazz and singer-songwriters, writing workshops, open mics and artist talks.",
+  "checked": "2026-12-17",
+  "hours": "Mo 07:30-22:00; Tu 07:30-23:00; We-Th 07:30-22:00; Fr 07:30-24:00; Sa 08:30-24:00; Su 08:30-18:00",
+  "kind": "Café & event space",
+  "phone": "+1-718-734-2880",
+  "source": "osm",
+  "website": "https://nookbk.com"
+ },
+ "north-brooklyn-runners": {
+  "about": "A free Williamsburg and Greenpoint running club with group runs and track workouts several days a week, for all paces.",
+  "checked": "2026-12-17",
+  "kind": "Running club",
+  "website": "https://northbrooklynrunners.org"
+ },
+ "nowadays": {
+  "about": "A Ridgewood club with an indoor dance floor and a big outdoor yard. It's known for long DJ sets of house and techno, plus daytime parties, community events and its own ping pong and games.",
+  "checked": "2026-12-17",
+  "hours": "Su 12:00-16:00,18:00-23:00, Tu-Th 17:00-02:00, Fr 17:00-04:00, Sa 12:00-04:00",
+  "kind": "Club & outdoor bar",
+  "phone": "+1-347-523-8535",
+  "source": "osm",
+  "website": "https://nowadays.nyc"
+ },
+ "nublu-151": {
+  "about": "An Alphabet City club on Avenue C known for jazz, global grooves, electronic and experimental music, with late DJ nights.",
+  "checked": "2026-12-17",
+  "kind": "Music club"
+ },
+ "nuyorican-poets-cafe": {
+  "about": "The Lower East Side home of slam poetry since 1973, with poetry slams, open mics and Latin jazz.",
+  "checked": "2026-12-17",
+  "kind": "Poetry & performance venue",
+  "website": "https://www.nuyorican.org"
+ },
+ "nyc-resistor": {
+  "about": "A Brooklyn hacker collective with a workshop full of tools. Public craft nights, open electronics nights and hands-on classes like soldering and laser cutting are open to all.",
+  "checked": "2026-12-17",
+  "kind": "Hackerspace",
+  "source": "osm",
+  "website": "https://www.nycresistor.com",
+  "wheelchair": "yes"
+ },
+ "nyu-paulson-center": {
+  "about": "NYU's new building on West 3rd Street, with a gym for NYU basketball games.",
+  "checked": "2026-12-17",
+  "kind": "University building"
+ },
+ "oceana-theater": {
+  "about": "A large theater in Brighton Beach that books Russian-language concerts, comedy and shows.",
+  "checked": "2026-12-17",
+  "kind": "Theater",
+  "phone": "+1 646-200-1555",
+  "source": "osm",
+  "website": "https://oceanatheater.com",
+  "wheelchair": "no"
+ },
+ "old-stone-house": {
+  "about": "A reconstructed 1699 Dutch farmhouse in Park Slope's Washington Park, central to the Battle of Brooklyn. It hosts concerts, plays and drawing sessions.",
+  "checked": "2026-12-17",
+  "kind": "Historic house museum",
+  "phone": "+1-718-768-3195",
+  "source": "osm"
+ },
+ "one77-brooklyn": {
+  "about": "A Brooklyn event venue for concerts and after-parties.",
+  "checked": "2026-12-17",
+  "kind": "Event venue"
+ },
+ "orchard-beach-nature-center": {
+  "about": "A Parks Department nature center at Orchard Beach, with seal walks and nature programs.",
+  "checked": "2026-12-17",
+  "kind": "Nature center"
+ },
+ "ornithology-jazz-club": {
+  "about": "A small Bushwick jazz club with sets most nights from working jazz musicians.",
+  "checked": "2026-12-17",
+  "kind": "Jazz club",
+  "website": "https://ornithologyjazzclub.com"
+ },
+ "os-nyc-gaming-and-smash": {
+  "about": "A Chinatown gaming venue with fighting game nights, Smash Bros. tournaments and casuals.",
+  "checked": "2026-12-17",
+  "kind": "Gaming center"
+ },
+ "outer-heaven": {
+  "about": "A Lower East Side club for house, techno and electronic DJ nights.",
+  "checked": "2026-12-17",
+  "kind": "Nightclub"
+ },
+ "overlook": {
+  "about": "A Midtown East bar with trivia nights.",
+  "checked": "2026-12-17",
+  "kind": "Bar"
+ },
+ "p-and-t-knitwear": {
+  "about": "A Lower East Side bookstore with a podcast studio, hosting readings and writing workshops.",
+  "checked": "2026-12-17",
+  "kind": "Bookstore & podcast studio"
+ },
+ "p-and-t-knitwear-books-and-podcasts": {
+  "about": "A Lower East Side bookstore with a podcast studio, hosting readings, writing workshops and cabaret.",
+  "checked": "2026-12-17",
+  "kind": "Bookstore & podcast studio",
+  "website": "https://ptknitwear.com"
+ },
+ "pacha-new-york": {
+  "about": "Pacha's New York club, with house and techno DJs.",
+  "checked": "2026-12-17",
+  "kind": "Nightclub"
+ },
+ "pacific-bk": {
+  "about": "A Brooklyn event venue for concerts and after-parties.",
+  "checked": "2026-12-17",
+  "kind": "Event venue",
+  "phone": "+1-347-632-7578",
+  "source": "osm"
+ },
+ "paddy-reillys-music-bar": {
+  "about": "A Kips Bay Irish pub with live Irish music, including traditional sessions on Thursday nights and Sunday afternoons.",
+  "checked": "2026-12-17",
+  "kind": "Irish pub",
+  "phone": "+1-212-686-1210",
+  "source": "osm",
+  "website": "https://paddyreillysmusicbar.us"
+ },
+ "palace-theatre": {
+  "about": "A historic Broadway house on Times Square, reopened in 2023 after being lifted 30 feet above street level. It hosts large musicals.",
+  "checked": "2026-12-17",
+  "kind": "Broadway theater"
+ },
+ "pangea": {
+  "about": "An East Village restaurant on Second Avenue with a back cabaret room. It hosts cabaret singers, comedy and solo shows most nights.",
+  "checked": "2026-12-17",
+  "hours": "Tu-Th 17:00-22:00; Fr-Sa 17:00-23:00; Su 16:00-22:00",
+  "kind": "Restaurant & cabaret",
+  "phone": "+1-212-995-0900",
+  "source": "osm",
+  "website": "https://www.pangeanyc.com"
+ },
+ "paragon": {
+  "about": "A Bed-Stuy club with house, techno and club DJs.",
+  "checked": "2026-12-17",
+  "kind": "Nightclub"
+ },
+ "payson-park-house": {
+  "about": "A Parks building in Inwood Hill Park, where birding walks start.",
+  "checked": "2026-12-17",
+  "kind": "Park building",
+  "website": "https://nycgovparks.org"
+ },
+ "pearl-studios": {
+  "about": "Rehearsal studios in the Garment District that host dance fitness classes and social events.",
+  "checked": "2026-12-17",
+  "kind": "Rehearsal studios"
+ },
+ "penn-station": {
+  "about": "Manhattan's busiest train station. Listings here are walks and hikes that start from the station.",
+  "checked": "2026-12-17",
+  "kind": "Train station"
+ },
+ "performance-space-new-york": {
+  "about": "The experimental performance center in the old P.S. 122 building in the East Village.",
+  "checked": "2026-12-17",
+  "kind": "Performance venue",
+  "website": "https://performancespacenewyork.org"
+ },
+ "petes-candy-store": {
+  "about": "A small, much-loved Williamsburg bar with a tiny back room for music. Expect free live music most nights, plus long-running reading series, comedy, bingo and quiz nights.",
+  "checked": "2026-12-17",
+  "hours": "Mo-Th 17:00-02:00, Fr-Sa 16:00-04:00, Su 15:00-02:00",
+  "kind": "Bar & music room",
+  "phone": "+1-718-302-3770",
+  "source": "osm",
+  "website": "https://www.petescandystore.com",
+  "wheelchair": "limited"
+ },
+ "petes-grill": {
+  "about": "A Sunnyside diner that hosts a tabletop game night.",
+  "checked": "2026-12-17",
+  "kind": "Diner"
+ },
+ "pianos-nyc": {
+  "about": "A Lower East Side bar on Ludlow Street with two stages. It books indie bands, DJ nights and parties.",
+  "checked": "2026-12-17",
+  "kind": "Bar & music venue"
+ },
+ "pieces-bar": {
+  "about": "A West Village gay bar on Christopher Street with drag shows every night, plus karaoke and dancing.",
+  "checked": "2026-12-17",
+  "kind": "Gay bar",
+  "website": "https://piecesbar.com"
+ },
+ "pier-17-seaport": {
+  "about": "The rebuilt pier at the Seaport with restaurants, a rooftop and events, including Sofar Sounds concerts.",
+  "checked": "2026-12-17",
+  "kind": "Waterfront pier",
+  "source": "osm",
+  "website": "https://www.theseaport.nyc",
+  "wheelchair": "yes"
+ },
+ "pig-beach-bbq-queens": {
+  "about": "An Astoria barbecue spot with a big beer garden. It hosts trivia, music bingo and karaoke nights.",
+  "checked": "2026-12-17",
+  "kind": "BBQ beer garden",
+  "website": "https://pigbeachnyc.com"
+ },
+ "pioneer-works-red-hook": {
+  "about": "A Red Hook arts and science center in a 19th-century ironworks, with exhibitions, concerts and talks.",
+  "checked": "2026-12-17",
+  "kind": "Arts center",
+  "website": "https://pioneerworks.org"
+ },
+ "pixelated-records": {
+  "about": "A Ridgewood record store with DJ nights.",
+  "checked": "2026-12-17",
+  "kind": "Record store"
+ },
+ "poets-house": {
+  "about": "A poetry library and literary center in Battery Park City, with readings and writing groups.",
+  "checked": "2026-12-17",
+  "hours": "Tu-We,Th-Fr 11:00-19:00; Sa 11:00-18:00; Mo,Su closed",
+  "kind": "Poetry library",
+  "source": "osm",
+  "website": "https://poetshouse.org",
+  "wheelchair": "yes"
+ },
+ "prohibition-uws": {
+  "about": "An Upper West Side bar on Columbus Avenue with live bands most nights, playing soul, funk, rock and blues covers.",
+  "checked": "2026-12-17",
+  "kind": "Bar & supper club",
+  "phone": "+1-212-579-3100",
+  "source": "osm",
+  "website": "https://prohibitionny.com",
+  "wheelchair": "yes"
+ },
+ "pubkey": {
+  "about": "A Greenwich Village bar built around Bitcoin culture. It hosts tech talks, meetups, D&D and trivia nights.",
+  "checked": "2026-12-17",
+  "hours": "Mo-Th 15:00-02:00; Fr 15:00-04:00; Sa 12:00-04:00; Su 12:00-02:00",
+  "kind": "Bitcoin bar",
+  "phone": "+1 305 773 4249",
+  "source": "osm",
+  "website": "https://pubkey.bar"
+ },
+ "public-records-gowanus": {
+  "about": "A Gowanus café, bar and venue built around great sound. Its rooms host DJ nights, ambient and experimental music, and small concerts.",
+  "checked": "2026-12-17",
+  "kind": "Bar, café & listening room"
+ },
+ "purgatory": {
+  "about": "A Bushwick bar with a downstairs venue for bands, club nights, trivia and benefit shows.",
+  "checked": "2026-12-17",
+  "kind": "Bar & music venue"
+ },
+ "q-e-d-astoria": {
+  "about": "A cozy Astoria venue with a bar and a small stage. Its calendar mixes stand-up and storytelling shows, free open mics, game nights and hands-on classes, and big-name comics sometimes drop in for intimate sets.",
+  "checked": "2026-12-17",
+  "kind": "Comedy & events space",
+  "website": "https://qedastoria.com"
+ },
+ "qncc": {
+  "about": "A Brooklyn venue for DJ parties.",
+  "checked": "2026-12-17",
+  "kind": "Event venue"
+ },
+ "queens-botanical-garden": {
+  "about": "A 39-acre garden in Flushing with seasonal storytimes, crafts and compost volunteer days.",
+  "checked": "2026-12-17",
+  "kind": "Botanical garden",
+  "website": "https://queensbotanical.org"
+ },
+ "queens-county-farm-museum": {
+  "about": "A working farm in Floral Park, Queens, with historic buildings, animals and fields. Seasonal events include holiday light shows, markets, tavern nights and family activities.",
+  "checked": "2026-12-17",
+  "kind": "Farm museum",
+  "website": "https://www.queensfarm.org"
+ },
+ "queens-distance-runners": {
+  "about": "A free running club in northwest Queens with weekly social runs, a Monday 5K and community runs for all paces.",
+  "checked": "2026-12-17",
+  "kind": "Running club",
+  "website": "https://qdrunners.org"
+ },
+ "queens-museum": {
+  "about": "A museum in Flushing Meadows Corona Park, home of the giant Panorama of the City of New York. It hosts exhibitions, family programs and community events.",
+  "checked": "2026-12-17",
+  "hours": "Mo-Tu off; We-Fr 12:00-17:00; Sa-Su 11:00-17:00",
+  "kind": "Art museum",
+  "phone": "+1 718 592 9700",
+  "source": "osm",
+  "website": "https://queensmuseum.org"
+ },
+ "queens-theatre": {
+  "about": "A theater in Flushing Meadows Corona Park with family shows, concerts and plays.",
+  "checked": "2026-12-17",
+  "kind": "Theater",
+  "website": "https://queenstheatre.org"
+ },
+ "racket-nyc": {
+  "about": "A West Chelsea venue with concerts, wrestling-themed parties and holiday shows.",
+  "checked": "2026-12-17",
+  "kind": "Music venue",
+  "phone": "+1 332 219 2151",
+  "source": "osm",
+  "website": "https://racketnyc.com",
+  "wheelchair": "yes"
+ },
+ "radio-city-music-hall": {
+  "about": "The Art Deco hall at Rockefeller Center, home of the Christmas Spectacular with the Rockettes. The rest of the year it books concerts, comedy and award shows.",
+  "checked": "2026-12-17",
+  "kind": "Concert hall",
+  "source": "osm",
+  "website": "https://www.msg.com/radio-city-music-hall",
+  "wheelchair": "yes"
+ },
+ "recirculation": {
+  "about": "A volunteer-run used bookstore in Washington Heights with collage nights, book launches and jams.",
+  "checked": "2026-12-17",
+  "kind": "Bookstore"
+ },
+ "red-eye-ny": {
+  "about": "A Manhattan bar and event space with salsa socials, comedy and drag shows.",
+  "checked": "2026-12-17",
+  "kind": "Bar & event space"
+ },
+ "red-rooster-harlem": {
+  "about": "Marcus Samuelsson's Harlem restaurant on Lenox Avenue. Live music downstairs and in the dining room runs from jazz and soul to reggae and R&B.",
+  "checked": "2026-12-17",
+  "kind": "Restaurant & music venue",
+  "website": "https://redroosterharlem.com"
+ },
+ "refuge": {
+  "about": "A Williamsburg club with house and techno DJs on weekend nights, from local residents to international headliners.",
+  "checked": "2026-12-17",
+  "kind": "Nightclub"
+ },
+ "ripley-grier-studios": {
+  "about": "Upper West Side rehearsal studios that host dance classes.",
+  "checked": "2026-12-17",
+  "kind": "Rehearsal studios",
+  "website": "https://ripleygrier.com/ripley-grier-studios-72nd-street-for-rent.html"
+ },
+ "ritmos-60": {
+  "about": "A Colombian restaurant and bar in Astoria that hosts Latin dance nights: salsa, vallenato and reggaeton parties, plus happy hours.",
+  "checked": "2026-12-17",
+  "kind": "Colombian restaurant & bar",
+  "source": "osm",
+  "wheelchair": "yes"
+ },
+ "rizzoli-bookstore": {
+  "about": "Rizzoli's grand bookstore on Broadway in NoMad, known for art and design books, with author events.",
+  "checked": "2026-12-17",
+  "hours": "Mo-Sa 11:00-20:00; Su 11:00-19:00",
+  "kind": "Bookstore",
+  "phone": "+1-212-759-2424",
+  "source": "osm",
+  "website": "https://www.rizzolibookstore.com",
+  "wheelchair": "limited"
+ },
+ "rockaway-brewing-co": {
+  "about": "A Long Island City brewery taproom with trivia and music bingo nights.",
+  "checked": "2026-12-17",
+  "kind": "Brewery taproom"
+ },
+ "rooftop-cinema-club-midtown": {
+  "about": "An outdoor rooftop cinema in Koreatown with wireless headphones and deck chairs. It screens classics, crowd favorites and holiday movies year-round.",
+  "checked": "2026-12-17",
+  "kind": "Rooftop cinema",
+  "website": "https://rooftopcinemaclub.com"
+ },
+ "rough-trade-nyc": {
+  "about": "Rough Trade's record store at Rockefeller Center, with in-store performances and signings.",
+  "checked": "2026-12-17",
+  "kind": "Record store",
+  "website": "https://www.roughtrade.com"
+ },
+ "roulette-intermedium": {
+  "about": "A Downtown Brooklyn venue for experimental music, dance and new art, in a 1920s theater.",
+  "checked": "2026-12-17",
+  "kind": "Experimental music venue",
+  "phone": "+1-917-267-0363",
+  "source": "osm",
+  "website": "https://roulette.org"
+ },
+ "roxy-bar": {
+  "about": "The lobby bar of the Roxy Hotel in Tribeca, with live jazz and piano most evenings and DJs spinning vinyl late. It's a relaxed, dressy spot for music with a cocktail.",
+  "checked": "2026-12-17",
+  "kind": "Hotel bar & jazz lounge"
+ },
+ "roy-wilkins-park-entrance": {
+  "about": "A big park in St. Albans, Queens, with family programs.",
+  "checked": "2026-12-17",
+  "kind": "Public park",
+  "website": "https://nycgovparks.org"
+ },
+ "royal-palms-shuffleboard-club": {
+  "about": "A huge Gowanus shuffleboard hall with courts for rent, food trucks and a bar. Weekend nights bring DJs, and there are leagues and themed parties.",
+  "checked": "2026-12-17",
+  "hours": "Mo-Th 18:00-24:00, Fr 18:00-02:00, Sa 12:00-02:00, Su 12:00-22:00",
+  "kind": "Shuffleboard bar",
+  "phone": "+1-347-223-4410",
+  "source": "osm",
+  "website": "https://www.royalpalmsbrooklyn.com"
+ },
+ "s-o-b-s": {
+  "about": "Sounds of Brazil, a Hudson Square club on Varick Street for Latin, Brazilian, Caribbean, hip-hop and R&B. Expect live salsa nights, dance parties and concerts.",
+  "checked": "2026-12-17",
+  "kind": "Music club",
+  "website": "https://sobs.com"
+ },
+ "saint-vitus-bar": {
+  "about": "A dark Greenpoint metal bar with a back room for heavy metal, hardcore and punk shows.",
+  "checked": "2026-12-17",
+  "kind": "Metal & punk bar"
+ },
+ "salsa-salsa-dance-studio": {
+  "about": "A Brooklyn salsa studio that hosts practice parties and socials.",
+  "checked": "2026-12-17",
+  "kind": "Dance studio",
+  "phone": "+1 718 602 1322",
+  "source": "osm",
+  "website": "https://www.salsasalsadancestudio.com"
+ },
+ "salt-marsh-nature-center": {
+  "about": "A Parks Department nature center at Marine Park, with free nature crafts, plant walks and astronomy nights.",
+  "checked": "2026-12-17",
+  "kind": "Nature center"
+ },
+ "san-antonios": {
+  "about": "A Lower East Side bar on Houston Street that turns into a Latin dance party most weekends. Reggaeton, perreo and Colombian nights fill the calendar.",
+  "checked": "2026-12-17",
+  "kind": "Bar & dance club"
+ },
+ "sanger-hall": {
+  "about": "A Sunnyside bar and event space with trivia, open mics, showcases and cult movie screenings.",
+  "checked": "2026-12-17",
+  "kind": "Bar & event space",
+  "website": "https://sangerhall.com"
+ },
+ "sara-d-roosevelt-park": {
+  "about": "A long park along Chrystie and Forsyth Streets, host of Chinatown's Lunar New Year firecracker ceremony.",
+  "checked": "2026-12-17",
+  "kind": "Public park"
+ },
+ "secret-pour": {
+  "about": "A Brooklyn bar with trivia and party nights.",
+  "checked": "2026-12-17",
+  "kind": "Bar"
+ },
+ "sesh-comedy": {
+  "about": "A Lower East Side comedy room with showcases and live dating shows.",
+  "checked": "2026-12-17",
+  "kind": "Comedy club",
+  "website": "https://seshcomedy.com"
+ },
+ "shrine-harlem": {
+  "about": "A Harlem bar on Adam Clayton Powell Jr. Boulevard with live music every night, usually free. The lineup runs from funk and Afrobeat to jazz, reggae, Latin and DJ nights.",
+  "checked": "2026-12-17",
+  "kind": "Bar & music venue",
+  "website": "https://shrinenyc.com"
+ },
+ "sid-golds-request-room": {
+  "about": "A Chelsea piano bar where you request songs and sing along with a live pianist. Most nights are piano karaoke, with cabaret shows and happy hour sets.",
+  "checked": "2026-12-17",
+  "kind": "Piano bar",
+  "phone": "+1-212-229-1948",
+  "source": "osm",
+  "website": "https://sidgolds.com"
+ },
+ "signal": {
+  "about": "A Williamsburg techno and house club with a powerful sound system and long sets.",
+  "checked": "2026-12-17",
+  "hours": "Th-Sa 21:00-04:00; Su 15:00-03:00",
+  "kind": "Nightclub",
+  "source": "osm",
+  "website": "https://www.signalnyc.club"
+ },
+ "silence-please": {
+  "about": "A Lower East Side listening bar with DJ sets and vinyl nights.",
+  "checked": "2026-12-17",
+  "kind": "Listening bar"
+ },
+ "silo-brooklyn": {
+  "about": "An East Williamsburg club in a converted warehouse, with house, techno and Afro house DJs.",
+  "checked": "2026-12-17",
+  "kind": "Club"
+ },
+ "silvana-nyc": {
+  "about": "A Harlem café by day and music venue at night, with live bands and DJs most nights, usually free. The music spans Afrobeat, jazz, Latin, funk and soul, with trivia nights too.",
+  "checked": "2026-12-17",
+  "kind": "Bar & music venue",
+  "website": "https://silvana-nyc.com"
+ },
+ "singlecut-beersmiths-qns": {
+  "about": "An Astoria brewery taproom known for rock-themed beers. It hosts trivia and live music on vinyl and stage.",
+  "checked": "2026-12-17",
+  "hours": "We 18:00-24:00, Th 16:00-24:00, Fr,Sa 12:00-24:00, Su 12:00-22:00",
+  "kind": "Brewery taproom",
+  "phone": "+1-718-606-0788",
+  "source": "osm",
+  "website": "https://singlecut.com"
+ },
+ "sip-and-play": {
+  "about": "A Park Slope board game café with boba, snacks and hundreds of games. It hosts game meetups, D&D one-shots and writing groups.",
+  "checked": "2026-12-17",
+  "kind": "Board game café",
+  "website": "https://sipnplaynyc.com"
+ },
+ "skinny-dennis": {
+  "about": "A Williamsburg honky-tonk bar with free live country and bluegrass music every night.",
+  "checked": "2026-12-17",
+  "kind": "Honky-tonk bar",
+  "source": "osm",
+  "website": "https://skinnydennisbrooklyn.com",
+  "wheelchair": "yes"
+ },
+ "slate-nyc": {
+  "about": "A Chelsea bar and lounge with weekend parties.",
+  "checked": "2026-12-17",
+  "kind": "Bar & lounge"
+ },
+ "slatterys-midtown-pub": {
+  "about": "A Midtown pub near Penn Station known for themed trivia nights: pop culture, TV shows, Harry Potter and more.",
+  "checked": "2026-12-17",
+  "kind": "Pub",
+  "phone": "+1-212-683-6444",
+  "source": "osm",
+  "website": "https://slatterysmidtownpub.com"
+ },
+ "sleepwalk": {
+  "about": "A Bushwick bar with a small stage for indie bands, cabaret and themed parties.",
+  "checked": "2026-12-17",
+  "kind": "Bar & music venue"
+ },
+ "smalls-jazz-club": {
+  "about": "A small basement jazz club on West 10th Street with sets from early evening until the late-night jam session. It's one of the best places in the city to hear working New York jazz musicians up close, and every set is streamed live.",
+  "checked": "2026-12-17",
+  "hours": "Mo-Th 19:00-03:00; Fr-Su 14:00-03:00",
+  "kind": "Jazz club",
+  "source": "osm",
+  "website": "https://www.smallslive.com",
+  "wheelchair": "no"
+ },
+ "snug-harbor-cultural-center": {
+  "about": "An 83-acre campus of historic buildings and gardens on Staten Island's North Shore. Events include the Winter Lantern Festival, farm volunteering and exhibitions.",
+  "checked": "2026-12-17",
+  "kind": "Cultural center & gardens",
+  "website": "https://snug-harbor.org"
+ },
+ "soapbox-gallery": {
+  "about": "A Prospect Heights storefront gallery for intimate concerts and screenings.",
+  "checked": "2026-12-17",
+  "kind": "Gallery & salon",
+  "phone": "+1-917-595-8755",
+  "source": "osm",
+  "website": "https://soapboxgallery.org"
+ },
+ "soho-playhouse": {
+  "about": "An Off-Broadway theater on Vandam Street in SoHo. It hosts solo shows, comedy specials, magic and new plays, plus a downstairs lounge for smaller shows.",
+  "checked": "2026-12-17",
+  "kind": "Off-Broadway theater",
+  "phone": "+1-212-691-1555",
+  "source": "osm",
+  "website": "https://www.sohoplayhouse.com"
+ },
+ "somewhere-nowhere-nyc": {
+  "about": "A rooftop lounge and nightclub in Chelsea with skyline views and a pool deck. It hosts DJ nights, live music and comedy shows.",
+  "checked": "2026-12-17",
+  "hours": "Th-Su 12:00-04:00; We 12:00-01:00",
+  "kind": "Rooftop club & lounge",
+  "phone": "+1-212-404-7969",
+  "source": "osm",
+  "website": "https://somewherenowherenyc.com"
+ },
+ "sony-hall": {
+  "about": "A concert hall in the basement of the Paramount Hotel near Times Square. It books R&B, jazz, rock and electronic acts, plus candlelight concerts and dance parties.",
+  "checked": "2026-12-17",
+  "kind": "Music venue",
+  "website": "https://sonyhall.com"
+ },
+ "spritzenhaus33": {
+  "about": "A big Greenpoint beer hall with art and craft nights and parties.",
+  "checked": "2026-12-17",
+  "hours": "Mo-We 16:00-04:00; Th-Su 12:00-04:00",
+  "kind": "Beer hall",
+  "phone": "+1 347 987-4632",
+  "source": "osm",
+  "website": "https://www.spritzenhaus33.com"
+ },
+ "squarrel-cafe": {
+  "about": "A Boerum Hill café that hosts regular board game nights and D&D one-shots several times a week.",
+  "checked": "2026-12-17",
+  "kind": "Board game café"
+ },
+ "st-george-theatre": {
+  "about": "A restored 1929 theater on Staten Island's North Shore with concerts, family shows and movies.",
+  "checked": "2026-12-17",
+  "kind": "Theater"
+ },
+ "st-marks-comedy-club": {
+  "about": "An East Village stand-up club on St. Marks Place with shows almost every night, from open mics and themed showcases to late-night sets. Tickets are usually cheap, and it's a good room to catch up-and-coming comics.",
+  "checked": "2026-12-17",
+  "kind": "Comedy club",
+  "phone": "+1-212-254-3693",
+  "source": "osm",
+  "website": "https://www.stmarkscomedyclub.com"
+ },
+ "st-mazie": {
+  "about": "A Williamsburg bar and supper club with live jazz most nights, including gypsy jazz and a cellar series.",
+  "checked": "2026-12-17",
+  "kind": "Bar & supper club"
+ },
+ "st-patricks-cathedral": {
+  "about": "The neo-Gothic cathedral on Fifth Avenue. It hosts concerts, including holiday performances and light shows.",
+  "checked": "2026-12-17",
+  "kind": "Cathedral",
+  "phone": "+1 212-753-2261",
+  "source": "osm",
+  "website": "https://www.saintpatrickscathedral.org"
+ },
+ "st-pauls-church-cobble-hill": {
+  "about": "A Cobble Hill church that hosts holiday maker markets.",
+  "checked": "2026-12-17",
+  "kind": "Church"
+ },
+ "stand-up-ny-at-bond-45": {
+  "about": "A stand-up room in Times Square run by Stand Up NY.",
+  "checked": "2026-12-17",
+  "kind": "Comedy room"
+ },
+ "starr-bar": {
+  "about": "A Bushwick bar with a stage for drag, clown shows, comedy, music and parties.",
+  "checked": "2026-12-17",
+  "kind": "Bar & performance space"
+ },
+ "strand-book-store": {
+  "about": "The famous Union Square bookstore with '18 miles of books.' It hosts author talks, book launches and book clubs.",
+  "checked": "2026-12-17",
+  "hours": "Mo-Su 10:00-21:00",
+  "kind": "Bookstore",
+  "phone": "+1 212-473-1452",
+  "source": "osm",
+  "website": "https://www.strandbooks.com",
+  "wheelchair": "yes"
+ },
+ "studio-museum-in-harlem": {
+  "about": "A museum on West 125th Street for artists of African descent, reopened in its new building in 2025. Free family Sundays, talks and art-making programs fill its calendar.",
+  "checked": "2026-12-17",
+  "kind": "Art museum",
+  "website": "https://studiomuseum.org"
+ },
+ "sugar-hill-disco": {
+  "about": "A Brooklyn club for DJ nights and after-parties.",
+  "checked": "2026-12-17",
+  "kind": "Club"
+ },
+ "sugar-mouse-nyc": {
+  "about": "An East Village bar with live music most nights, often with no cover. Local bands, cover bands and DJ nights fill the calendar, with pool and game nights too.",
+  "checked": "2026-12-17",
+  "hours": "Mo-Th 15:00-01:00, Fr-Sa 15:00-02:00, Su 15:00-01:00",
+  "kind": "Bar & music venue",
+  "source": "osm",
+  "website": "https://www.sugarmousenyc.com"
+ },
+ "sunshine-laundromat-and-pinball": {
+  "about": "A working Greenpoint laundromat with a hidden bar and pinball arcade behind the dryers. Drop in for pinball, craft beer and the odd tournament.",
+  "checked": "2026-12-17",
+  "hours": "Mo 08:00-19:00, Tu-Fr 08:00-02:00, Sa-Su 07:00-02:00",
+  "kind": "Laundromat & pinball bar",
+  "phone": "+1-718-475-2055",
+  "source": "osm",
+  "website": "https://sunshinelaundromat.com"
+ },
+ "sunswick-35-35": {
+  "about": "An Astoria bar with craft beers and trivia nights.",
+  "checked": "2026-12-17",
+  "kind": "Bar",
+  "website": "https://sunswick3535bar.com"
+ },
+ "superior-ingredients": {
+  "about": "A Williamsburg club with a main room and a rooftop for dance music headliners.",
+  "checked": "2026-12-17",
+  "kind": "Club & rooftop"
+ },
+ "symphony-space": {
+  "about": "An Upper West Side arts center on Broadway with music, readings like Selected Shorts, film and family shows.",
+  "checked": "2026-12-17",
+  "kind": "Performing arts center",
+  "website": "https://www.symphonyspace.org"
+ },
+ "syndicated-bar-theater-kitchen": {
+  "about": "A Bushwick bar, restaurant and cheap movie theater. Screenings of new and classic films come with food and drinks at your seat.",
+  "checked": "2026-12-17",
+  "hours": "Su 15:00-24:00; Mo-We 17:00-24:00; Th 17:00-27:00; Fr 17:00-26:00; Sa 15:00-26:00",
+  "kind": "Bar & cinema",
+  "phone": "+1-718-386-3399",
+  "source": "osm",
+  "website": "https://syndicatedbk.com",
+  "wheelchair": "limited"
+ },
+ "taj-ii-lounge": {
+  "about": "A Flatiron lounge that hosts a Monday salsa and bachata social.",
+  "checked": "2026-12-17",
+  "kind": "Lounge"
+ },
+ "talea-beer-co": {
+  "about": "A Williamsburg taproom from Talea Beer Co., with trivia and seasonal events.",
+  "checked": "2026-12-17",
+  "kind": "Brewery taproom",
+  "source": "osm",
+  "wheelchair": "yes"
+ },
+ "talon-bar": {
+  "about": "A Bushwick bar with goth, industrial and DJ party nights.",
+  "checked": "2026-12-17",
+  "hours": "Su 13:00-02:00; Mo-Th 16:00-02:00; Fr 16:00-04:00; Sa 13:00-04:00",
+  "kind": "Bar",
+  "phone": "+1-718-366-3192",
+  "source": "osm",
+  "website": "https://www.talonbar.com"
+ },
+ "tech-incubator-at-queens-college": {
+  "about": "A startup incubator at Queens College that hosts hackathons and tech meetups.",
+  "checked": "2026-12-17",
+  "kind": "Tech incubator"
+ },
+ "terminal-5": {
+  "about": "A big three-level concert hall on far West 56th Street, booking touring rock, pop and electronic acts.",
+  "checked": "2026-12-17",
+  "kind": "Music venue",
+  "phone": "+1-212-582-6600",
+  "source": "osm",
+  "website": "https://www.terminal5nyc.com"
+ },
+ "terra-blues": {
+  "about": "A second-floor blues bar on Bleecker Street with live blues every night. It's a classic Village hang for guitar-driven blues and soul, with two sets on most nights.",
+  "checked": "2026-12-17",
+  "kind": "Blues club",
+  "phone": "+1-212-777-7776",
+  "source": "osm",
+  "website": "https://www.terrablues.com"
+ },
+ "terraza-7": {
+  "about": "A Jackson Heights bar that has been a home for Latin jazz, tango, cumbia and world music for years. Shows are small, lively and cheap, often with a band playing above the bar.",
+  "checked": "2026-12-17",
+  "kind": "Live music bar",
+  "website": "https://terraza7.com"
+ },
+ "the-11th-st-bar": {
+  "about": "An East Village Irish pub with a Sunday night traditional music session.",
+  "checked": "2026-12-17",
+  "hours": "Mo-Tu 14:00-02:00, We-Th 14:00-03:00, Fr 14:00-04:00, Sa-Su 11:00-04:00",
+  "kind": "Irish pub",
+  "phone": "+1-212-982-3929",
+  "source": "osm",
+  "website": "https://11thstbar.com"
+ },
+ "the-astoria-bookshop": {
+  "about": "Astoria's neighborhood bookstore, with Sunday story time, author events and storytelling shows.",
+  "checked": "2026-12-17",
+  "kind": "Independent bookstore",
+  "website": "https://astoriabookshop.com"
+ },
+ "the-back-room": {
+  "about": "A Prohibition-style speakeasy on the Lower East Side, where cocktails come in teacups. It has live jazz and swing dancing on some nights.",
+  "checked": "2026-12-17",
+  "kind": "Speakeasy",
+  "phone": "+1-212-228-5098",
+  "source": "osm",
+  "website": "https://www.backroomnyc.com",
+  "wheelchair": "no"
+ },
+ "the-bell-house": {
+  "about": "A Gowanus venue in a converted warehouse with a big main room and front bar. It's known for comedy and live podcast tapings, plus concerts and dance parties.",
+  "checked": "2026-12-17",
+  "kind": "Music & comedy venue",
+  "website": "https://www.thebellhouseny.com"
+ },
+ "the-bitter-end": {
+  "about": "A small Bleecker Street rock club that has hosted live music since 1961. Expect several acts a night: singer-songwriters, rock, blues and soul.",
+  "checked": "2026-12-17",
+  "hours": "Mo, Fr, Sa 19:00-04:00; Tu-Th, Su 19:00-01:00",
+  "kind": "Music club",
+  "phone": "+1-212-673-7030",
+  "source": "osm",
+  "website": "https://bitterend.com",
+  "wheelchair": "limited"
+ },
+ "the-boobie-trap": {
+  "about": "A kitschy Bushwick dive bar with a Monday trivia night.",
+  "checked": "2026-12-17",
+  "kind": "Bar"
+ },
+ "the-brick-theater": {
+  "about": "A Williamsburg theater for experimental and new work. It hosts the Exponential Festival every winter plus offbeat plays, performance art and markets.",
+  "checked": "2026-12-17",
+  "kind": "Experimental theater",
+  "website": "https://bricktheater.com"
+ },
+ "the-broadway": {
+  "about": "A Bushwick bar under the J train tracks with a stage for punk, indie and rock bands.",
+  "checked": "2026-12-17",
+  "hours": "Mo-Su 16:00-04:00",
+  "kind": "Bar & music venue",
+  "phone": "+1-347-365-9861",
+  "source": "osm",
+  "website": "https://www.thebroadway.nyc",
+  "wheelchair": "limited"
+ },
+ "the-brooklyn-monarch": {
+  "about": "A large East Williamsburg event hall for concerts, DJ nights and spectacles.",
+  "checked": "2026-12-17",
+  "kind": "Event venue"
+ },
+ "the-brooklyn-strategist": {
+  "about": "A Cobble Hill game café with a large library of board games. Nights include D&D campaigns, chess club, tabletop game nights and games with strangers.",
+  "checked": "2026-12-17",
+  "kind": "Game café",
+  "website": "https://thebrooklynstrategist.com"
+ },
+ "the-center-for-fiction": {
+  "about": "A literary nonprofit in Downtown Brooklyn with a bookstore, café and event space. It hosts author talks, writing groups and book discussions.",
+  "checked": "2026-12-17",
+  "hours": "09:00-20:00",
+  "kind": "Literary center & bookstore",
+  "phone": "+1-212-755-6710",
+  "source": "osm",
+  "website": "https://centerforfiction.org/visit/bookstore/"
+ },
+ "the-chelsea-bell": {
+  "about": "A Chelsea bar with themed singles parties and holiday events.",
+  "checked": "2026-12-17",
+  "kind": "Bar",
+  "source": "osm",
+  "wheelchair": "limited"
+ },
+ "the-chocolate-factory": {
+  "about": "A Williamsburg event space for soul, funk and dance parties.",
+  "checked": "2026-12-17",
+  "kind": "Event venue"
+ },
+ "the-cobra-club": {
+  "about": "A Bushwick café by day and bar by night, with cabaret and parties.",
+  "checked": "2026-12-17",
+  "kind": "Bar & café",
+  "phone": "+1-917-719-1138",
+  "source": "osm",
+  "website": "https://www.cobraclubbk.com"
+ },
+ "the-craic": {
+  "about": "A Williamsburg Irish pub with trivia nights.",
+  "checked": "2026-12-17",
+  "kind": "Irish pub",
+  "website": "https://thecraicbrooklyn.com"
+ },
+ "the-crown": {
+  "about": "A Lower East Side hotel rooftop bar with parties and DJ sets.",
+  "checked": "2026-12-17",
+  "kind": "Rooftop bar",
+  "phone": "+1-646-630-8057",
+  "source": "osm",
+  "website": "https://www.thecrownnyc.com"
+ },
+ "the-cutting-room": {
+  "about": "A NoMad venue for live music, comedy, drag and magic shows.",
+  "checked": "2026-12-17",
+  "kind": "Music & cabaret venue",
+  "phone": "+1-212-691-1900",
+  "source": "osm",
+  "website": "https://thecuttingroomnyc.com"
+ },
+ "the-dead-poet": {
+  "about": "A literary-themed pub on the Upper West Side with trivia nights.",
+  "checked": "2026-12-17",
+  "kind": "Pub",
+  "website": "http://www.thedeadpoet.com"
+ },
+ "the-deep-end": {
+  "about": "A Ridgewood bar with trivia and party nights.",
+  "checked": "2026-12-17",
+  "hours": "Su 17:00-04:00; Tu-Sa 18:00-04:00",
+  "kind": "Bar",
+  "source": "osm",
+  "website": "https://thedeepend.nyc",
+  "wheelchair": "no"
+ },
+ "the-delancey": {
+  "about": "A Lower East Side bar with a rooftop and a downstairs club. It hosts reggaeton nights, band showcases and dance parties.",
+  "checked": "2026-12-17",
+  "hours": "Mo-Su 17:00-04:00",
+  "kind": "Bar & club",
+  "source": "osm"
+ },
+ "the-ditty": {
+  "about": "An Astoria bar with music bingo, horror club nights, movie nights and fundraisers.",
+  "checked": "2026-12-17",
+  "kind": "Bar",
+  "website": "https://thedittybar.com"
+ },
+ "the-dl-nyc": {
+  "about": "A Lower East Side club with a rooftop, hosting DJ nights and day parties.",
+  "checked": "2026-12-17",
+  "kind": "Club & rooftop",
+  "website": "https://www.thedl-nyc.com"
+ },
+ "the-ear-inn": {
+  "about": "One of the oldest bars in New York, in an 1817 house on Spring Street. Its long-running Sunday jazz session and Wednesday roots and blues nights are free.",
+  "checked": "2026-12-17",
+  "kind": "Bar",
+  "source": "osm",
+  "wheelchair": "limited"
+ },
+ "the-factory-380": {
+  "about": "A Kips Bay bar with trivia nights.",
+  "checked": "2026-12-17",
+  "kind": "Bar"
+ },
+ "the-flatiron-room-murray-hill": {
+  "about": "The Murray Hill location of the Flatiron Room, with live jazz, blues and R&B most nights.",
+  "checked": "2026-12-17",
+  "kind": "Whiskey bar & music lounge",
+  "website": "https://theflatironroom.com"
+ },
+ "the-flatiron-room-nomad": {
+  "about": "A whiskey bar in NoMad with live jazz, blues and R&B every night.",
+  "checked": "2026-12-17",
+  "hours": "Mo-Fr 16:00-02:00; Sa 17:00-02:00; Su 17:00-24:00",
+  "kind": "Whiskey bar & music lounge",
+  "phone": "+1-212-725-3860",
+  "source": "osm",
+  "website": "https://www.theflatironroom.com"
+ },
+ "the-grisly-pear": {
+  "about": "A small stand-up club in the Village, on MacDougal Street. It packs the week with showcases and midnight shows featuring rotating New York comics, and tickets tend to be among the cheapest in the neighborhood.",
+  "checked": "2026-12-17",
+  "kind": "Comedy club",
+  "website": "https://grislypearstandup.com"
+ },
+ "the-grisly-pear-midtown": {
+  "about": "The Midtown sibling of the Village's Grisly Pear, in Hell's Kitchen. It runs nightly stand-up showcases with cheap tickets, along with themed shows and occasional talks.",
+  "checked": "2026-12-17",
+  "kind": "Comedy club",
+  "website": "https://grislypearstandup.com"
+ },
+ "the-gutter": {
+  "about": "A Williamsburg bowling alley and bar with vintage lanes and a back room for shows.",
+  "checked": "2026-12-17",
+  "hours": "Mo-Th 17:00-04:00; Fr 14:00-04:00; Sa-Su 12:00-04:00",
+  "kind": "Bowling alley & bar",
+  "phone": "+1 718 387 3585",
+  "source": "osm",
+  "website": "https://www.thegutterbrooklyn.com"
+ },
+ "the-high-line": {
+  "about": "The elevated park built on old freight rail tracks on Manhattan's West Side. It offers free tours, talks and horticulture walks.",
+  "checked": "2026-12-17",
+  "kind": "Elevated park",
+  "website": "https://thehighline.org"
+ },
+ "the-house": {
+  "about": "A Brooklyn venue for parties.",
+  "checked": "2026-12-17",
+  "kind": "Event venue"
+ },
+ "the-house-on-locust": {
+  "about": "A Brooklyn venue for R&B nights and events.",
+  "checked": "2026-12-17",
+  "kind": "Event venue"
+ },
+ "the-hugh": {
+  "about": "A food hall under the Citigroup Center in Midtown East. Its tables host language exchanges, networking events and board game meetups.",
+  "checked": "2026-12-17",
+  "kind": "Food hall"
+ },
+ "the-invisible-dog-art-center": {
+  "about": "A Boerum Hill arts center in a former factory, with exhibitions and markets.",
+  "checked": "2026-12-17",
+  "kind": "Arts center"
+ },
+ "the-jazz-club-at-aman-new-york": {
+  "about": "A luxurious jazz club in the Aman New York hotel at the Crown Building. It has live jazz and vocalists most nights, plus late DJ sets.",
+  "checked": "2026-12-17",
+  "kind": "Jazz club",
+  "website": "https://thejazzclub.com"
+ },
+ "the-jazz-gallery": {
+  "about": "A nonprofit jazz venue in NoMad known for bold new jazz, residencies and composers' showcases.",
+  "checked": "2026-12-17",
+  "kind": "Jazz venue",
+  "website": "https://jazzgallery.nyc"
+ },
+ "the-juilliard-school": {
+  "about": "The Lincoln Center conservatory, whose students and faculty give hundreds of concerts, recitals and plays a year. Many performances are free or cheap, making it one of the best deals for classical music in the city.",
+  "checked": "2026-12-17",
+  "kind": "Performing arts school",
+  "website": "https://www.juilliard.edu"
+ },
+ "the-keep": {
+  "about": "A Ridgewood bar that hosts swing dance nights with live bands and writing workshops.",
+  "checked": "2026-12-17",
+  "kind": "Bar"
+ },
+ "the-last-word": {
+  "about": "An Astoria cocktail bar that hosts a swing dance night with a free lesson and DJs.",
+  "checked": "2026-12-17",
+  "kind": "Cocktail bar",
+  "website": "https://www.tlwcocktailbar.com"
+ },
+ "the-living-gallery": {
+  "about": "A Brooklyn art gallery and music space with shows and parties.",
+  "checked": "2026-12-17",
+  "kind": "Art & music space",
+  "website": "http://www.the-living-gallery.com"
+ },
+ "the-meadows": {
+  "about": "An East Williamsburg venue with indoor and outdoor stages, booking bands, DJ nights and themed parties.",
+  "checked": "2026-12-17",
+  "kind": "Music venue"
+ },
+ "the-metropolitan-museum-of-art": {
+  "about": "The Met on Fifth Avenue, one of the world's great art museums. Listings include gallery events, talks and tours.",
+  "checked": "2026-12-17",
+  "hours": "Su-Tu,Th 10:00-17:00; Fr-Sa 10:00-21:00; We off",
+  "kind": "Art museum",
+  "phone": "+1 212-535-7710",
+  "source": "osm",
+  "website": "https://www.metmuseum.org",
+  "wheelchair": "yes"
+ },
+ "the-metropolitan-opera": {
+  "about": "The Met Opera at Lincoln Center, one of the world's great opera houses. Its season runs from fall to spring with several productions a week, and cheap rush tickets are released daily.",
+  "checked": "2026-12-17",
+  "kind": "Opera house",
+  "source": "osm",
+  "website": "https://www.metopera.org",
+  "wheelchair": "yes"
+ },
+ "the-mysterious-bookshop": {
+  "about": "A Tribeca bookstore devoted to mystery and crime fiction, with author signings.",
+  "checked": "2026-12-17",
+  "hours": "Mo-Sa 11:00-19:00",
+  "kind": "Bookstore",
+  "phone": "+1-212-587-1011",
+  "source": "osm",
+  "website": "https://www.mysteriousbookshop.com"
+ },
+ "the-new-school-tishman-auditorium": {
+  "about": "The New School's auditorium on West 12th Street, hosting student recitals, jazz concerts and talks.",
+  "checked": "2026-12-17",
+  "kind": "Auditorium",
+  "website": "https://event.newschool.edu"
+ },
+ "the-new-york-public-library-for-the-performing-arts": {
+  "about": "NYPL's performing arts library at Lincoln Center, with free concerts, talks and exhibitions.",
+  "checked": "2026-12-17",
+  "kind": "Library",
+  "phone": "+1-917-275-6975",
+  "source": "osm",
+  "website": "https://www.nypl.org/locations/lpa",
+  "wheelchair": "yes"
+ },
+ "the-noguchi-museum": {
+  "about": "Isamu Noguchi's own museum and sculpture garden in Long Island City.",
+  "checked": "2026-12-17",
+  "hours": "We-Su 11:00-18:00",
+  "kind": "Art museum",
+  "phone": "+1 718-204-7088",
+  "source": "osm",
+  "website": "https://www.noguchi.org",
+  "wheelchair": "yes"
+ },
+ "the-nonbinarian-bookstore": {
+  "about": "A Crown Heights bookstore for queer and trans books, with readings and community events.",
+  "checked": "2026-12-17",
+  "hours": "Tu-Th 12:00-19:00; Fr-Su 11:00-19:00",
+  "kind": "Bookstore",
+  "source": "osm",
+  "website": "https://thenonbinarian.gay",
+  "wheelchair": "yes"
+ },
+ "the-oculus-at-world-trade-center": {
+  "about": "The white winged station building at the World Trade Center. Its hall hosts a holiday market and pop-ups.",
+  "checked": "2026-12-17",
+  "kind": "Transit hub & mall",
+  "website": "https://officialworldtradecenter.com"
+ },
+ "the-onyx-room-at-house-of-yes": {
+  "about": "The smaller room at House of Yes in Bushwick, for DJ nights.",
+  "checked": "2026-12-17",
+  "hours": "We-Sa 19:00-04:00",
+  "kind": "Club room",
+  "phone": "+1-646-838-4973",
+  "source": "osm",
+  "website": "https://houseofyes.org",
+  "wheelchair": "yes"
+ },
+ "the-paley-center-for-media": {
+  "about": "A Midtown museum of television and radio, with screenings and talks.",
+  "checked": "2026-12-17",
+  "kind": "Museum",
+  "source": "osm",
+  "website": "https://www.paleycenter.org",
+  "wheelchair": "yes"
+ },
+ "the-pit": {
+  "about": "The People's Improv Theater, a Chelsea home for improv, sketch and stand-up. House teams perform most nights, often with free or very cheap shows, and it runs comedy classes too.",
+  "checked": "2026-12-17",
+  "kind": "Improv & comedy theater",
+  "phone": "+1-212-244-1722",
+  "source": "osm",
+  "website": "https://thepit-nyc.com"
+ },
+ "the-pit-loft": {
+  "about": "The People's Improv Theater's second stage in Chelsea. It hosts late-night shows, open mics and indie comedy shows.",
+  "checked": "2026-12-17",
+  "kind": "Comedy theater"
+ },
+ "the-pocket-jazz-club": {
+  "about": "A jazz club near Times Square with dinner shows. Expect jazz singers, holiday shows, video-game-music concerts and brunch sets.",
+  "checked": "2026-12-17",
+  "hours": "Mo-Su 18:00-23:30",
+  "kind": "Jazz club",
+  "source": "osm",
+  "website": "https://thepocketnyc.com"
+ },
+ "the-queensboro": {
+  "about": "A Jackson Heights restaurant and bar with pop-ups and events.",
+  "checked": "2026-12-17",
+  "kind": "Restaurant & bar"
+ },
+ "the-rabbit-hole": {
+  "about": "An Astoria bar with karaoke and party nights.",
+  "checked": "2026-12-17",
+  "hours": "Mo-Th 17:00-02:00; Fr 17:00-04:00; Sa 15:00-04:00; Su 13:00-02:00",
+  "kind": "Bar",
+  "phone": "+1 718 255 1271",
+  "source": "osm",
+  "website": "https://www.therabbithole.nyc",
+  "wheelchair": "no"
+ },
+ "the-red-pavilion": {
+  "about": "A Bushwick cocktail bar and cabaret with a 1930s Shanghai feel. Nights bring jazz bands, burlesque, readings and themed cabaret shows.",
+  "checked": "2026-12-17",
+  "kind": "Cabaret bar"
+ },
+ "the-red-room-at-kgb-bar": {
+  "about": "The upstairs room at KGB Bar, with jazz and open mics.",
+  "checked": "2026-12-17",
+  "kind": "Bar & music room",
+  "website": "https://redroomnyc.com"
+ },
+ "the-rose": {
+  "about": "A Manhattan bar and event space for salsa nights, cabaret and themed parties.",
+  "checked": "2026-12-17",
+  "kind": "Bar & event space"
+ },
+ "the-rum-house": {
+  "about": "A cocktail bar in the Hotel Edison near Times Square with live piano and blues most nights.",
+  "checked": "2026-12-17",
+  "kind": "Bar"
+ },
+ "the-sheen-center-for-thought-and-culture": {
+  "about": "A NoHo arts center on Bleecker Street with a theater for plays, concerts and talks.",
+  "checked": "2026-12-17",
+  "kind": "Arts center",
+  "website": "https://www.sheencenter.org"
+ },
+ "the-skillman": {
+  "about": "A Sunnyside bar with trivia nights.",
+  "checked": "2026-12-17",
+  "kind": "Bar"
+ },
+ "the-slipper-room": {
+  "about": "A Lower East Side theater known for its burlesque and variety shows. The house show runs most weekends, alongside guest productions and themed nights.",
+  "checked": "2026-12-17",
+  "kind": "Burlesque & variety theater",
+  "phone": "+1-212-253-7246",
+  "source": "osm",
+  "website": "https://slipperroom.com"
+ },
+ "the-stand-nyc": {
+  "about": "A comedy club and restaurant near Union Square with full lineups of touring and New York comics most nights. Shows range from open mics to headliner nights, with dinner and drinks served during the show.",
+  "checked": "2026-12-17",
+  "hours": "Mo-Th 17:00-02:00; Fr 17:00-02:30; Sa 11:00-02:00; Su 11:00-24:00",
+  "kind": "Comedy club & restaurant",
+  "phone": "+1 212-677-2600",
+  "source": "osm",
+  "website": "https://thestandnyc.com"
+ },
+ "the-stand-west": {
+  "about": "The Stand's second club, in Chelsea. It runs nightly shows with full lineups of touring and New York comics.",
+  "checked": "2026-12-17",
+  "kind": "Comedy club",
+  "website": "https://thestandwest.com"
+ },
+ "the-stone-at-the-new-school": {
+  "about": "A music venue at The New School in Greenwich Village. It hosts concerts, local band nights and student showcases.",
+  "checked": "2026-12-17",
+  "kind": "Music venue"
+ },
+ "the-stonewall-inn": {
+  "about": "The West Village bar where the 1969 Stonewall uprising began, now a national monument. Upstairs hosts drag, cabaret and comedy shows.",
+  "checked": "2026-12-17",
+  "hours": "Mo-Su 14:00-04:00",
+  "kind": "Gay bar & landmark",
+  "source": "osm",
+  "website": "https://thestonewallinnnyc.com",
+  "wheelchair": "limited"
+ },
+ "the-sultan-room": {
+  "about": "A Bushwick venue with a Turkish-inspired main room and a rooftop. It hosts indie and global bands, DJ nights and dance parties.",
+  "checked": "2026-12-17",
+  "hours": "Su-We 18:00-02:00; Th-Sa 20:00-04:00",
+  "kind": "Music venue",
+  "phone": "+1-718-215-0025",
+  "source": "osm",
+  "website": "https://thesultanroom.com"
+ },
+ "the-tank": {
+  "about": "A nonprofit theater in Hell's Kitchen for new plays, comedy and performance.",
+  "checked": "2026-12-17",
+  "kind": "Theater",
+  "phone": "+1-212-563-6269",
+  "source": "osm",
+  "website": "https://www.thetanknyc.org"
+ },
+ "the-tiny-cupboard": {
+  "about": "A Bushwick game bar with a back-room stage. Most nights mix free board and video game open play with paint-and-sip nights, D&D sessions and cheap stand-up shows, so it's an easy place to drop in solo or bring a group.",
+  "checked": "2026-12-17",
+  "kind": "Game bar & comedy space",
+  "website": "https://thetinycupboard.com"
+ },
+ "the-town-hall": {
+  "about": "A historic 1921 concert hall on West 43rd Street with great acoustics. It books comedy specials, concerts and holiday shows.",
+  "checked": "2026-12-17",
+  "kind": "Concert hall",
+  "source": "osm",
+  "website": "https://thetownhall.org",
+  "wheelchair": "yes"
+ },
+ "the-ukrainian-museum": {
+  "about": "An East Village museum of Ukrainian art and folk culture.",
+  "checked": "2026-12-17",
+  "hours": "We-Su 12:00-18:00",
+  "kind": "Museum",
+  "phone": "+1 212 228 0110",
+  "source": "osm",
+  "website": "https://www.theukrainianmuseum.org",
+  "wheelchair": "yes"
+ },
+ "the-uncommons-board-game-cafe": {
+  "about": "A Greenwich Village board game café with hundreds of games to play. It hosts Magic: The Gathering Commander nights and open board game nights.",
+  "checked": "2026-12-17",
+  "hours": "Mo-Th 10:00-23:00, Fr-Sa 10:00-24:00, Su 10:00-23:00",
+  "kind": "Board game café",
+  "phone": "+1-646-543-9215",
+  "source": "osm",
+  "website": "https://uncommonsnyc.com",
+  "wheelchair": "no"
+ },
+ "the-wild-project": {
+  "about": "An East Village theater on East 3rd Street for new plays and performances.",
+  "checked": "2026-12-17",
+  "kind": "Theater",
+  "phone": "+1-212-228-1195",
+  "source": "osm",
+  "website": "https://thewildproject.com"
+ },
+ "the-windjammer": {
+  "about": "A Ridgewood dive bar with indie and punk shows and karaoke nights.",
+  "checked": "2026-12-17",
+  "hours": "Su 12:00-26:00; Mo-We 14:00-26:00; Th, Fr 14:00-28:00; Sa 12:00-28:00",
+  "kind": "Bar & music venue",
+  "phone": "+1-718-821-9779",
+  "source": "osm"
+ },
+ "the-wolfhound": {
+  "about": "An Astoria Irish pub with karaoke, trivia and live music nights.",
+  "checked": "2026-12-17",
+  "kind": "Irish pub",
+  "website": "https://wolfhoundnyc.com"
+ },
+ "the-wood-shop": {
+  "about": "A Brooklyn DIY music venue for indie, punk and experimental shows.",
+  "checked": "2026-12-17",
+  "kind": "Music venue"
+ },
+ "theater-for-the-new-city": {
+  "about": "An East Village theater on First Avenue that has championed new plays since the 1970s. Its stages host new works, holiday shows and community theater at low prices.",
+  "checked": "2026-12-17",
+  "kind": "Off-Off-Broadway theater",
+  "phone": "+1 212-254-1109",
+  "source": "osm",
+  "website": "https://theaterforthenewcity.net"
+ },
+ "this-week-in-swing-nyc": {
+  "about": "Swing dance socials and live jazz nights listed by This Week in Swing, held at studios and bars around Midtown.",
+  "checked": "2026-12-17",
+  "kind": "Swing dance listings",
+  "website": "https://thisweekinswingnyc.com"
+ },
+ "threes-brewing": {
+  "about": "A Gowanus brewery with a big bar, food and a back room. Events include DJ nights, live music and trivia.",
+  "checked": "2026-12-17",
+  "hours": "Mo-We 17:00-00:00; Th 17:00-02:00; Fr 15:00-02:00; Sa 12:00-02:00; Su 12:00-00:00",
+  "kind": "Brewery & bar",
+  "phone": "+1-718-568-9673",
+  "source": "osm",
+  "website": "https://threesbrewing.com/pages/gowanus"
+ },
+ "threes-brewing-greenpoint": {
+  "about": "Threes Brewing's Greenpoint bar, with DJ nights, book events and community gatherings.",
+  "checked": "2026-12-17",
+  "hours": "Mo-Fr 16:00-00:00; Sa 12:00-24:00; Su 12:00-23:00",
+  "kind": "Brewery & bar",
+  "phone": "+1-731-333-3430",
+  "source": "osm",
+  "website": "https://threesbrewing.com/pages/greenpoint"
+ },
+ "tibet-house-us": {
+  "about": "A Chelsea cultural center for Tibetan art and culture. Events include meditation, Buddhist talks, film and workshops.",
+  "checked": "2026-12-17",
+  "hours": "Mo-Fr 09:30-18:00; Sa-Su 10:00-16:00",
+  "kind": "Cultural center",
+  "phone": "+1 212-807-0563",
+  "source": "osm",
+  "website": "http://thus.org"
+ },
+ "times-square": {
+  "about": "The crossroads of Broadway and Seventh Avenue, with its famous billboards and the New Year's Eve ball drop.",
+  "checked": "2026-12-17",
+  "kind": "Public plaza"
+ },
+ "tomi-jazz": {
+  "about": "A tiny basement jazz speakeasy in Midtown East with a Japanese menu. It has live jazz every night in early and late sets, and the room fills fast, so arrive early.",
+  "checked": "2026-12-17",
+  "hours": "Su-Th 17:00-01:00; Fr-Sa 17:00-03:00",
+  "kind": "Jazz bar",
+  "phone": "+1-646-497-1254",
+  "source": "osm",
+  "website": "https://www.tomijazz.com"
+ },
+ "tompkins-square-park": {
+  "about": "The East Village's central park, with a dog run and a Sunday Greenmarket. Listings include community events and the market.",
+  "checked": "2026-12-17",
+  "kind": "Public park"
+ },
+ "topos-bookstore-cafe": {
+  "about": "A Ridgewood used bookstore and café with poetry and author readings.",
+  "checked": "2026-12-17",
+  "hours": "Mo-Fr 08:00-19:00; Sa-Su 10:00-19:00",
+  "kind": "Bookstore & café",
+  "phone": "+1-347-927-5680",
+  "source": "osm",
+  "website": "https://www.toposbookstore.com",
+  "wheelchair": "no"
+ },
+ "torch-and-crown-brewing-company": {
+  "about": "A SoHo brewery and taproom with trivia nights.",
+  "checked": "2026-12-17",
+  "hours": "Mo-We 12:00-22:00; Th-Sa 12:00-23:00; Su 12:00-21:00",
+  "kind": "Brewery",
+  "phone": "+1-212-228-7005",
+  "source": "osm",
+  "website": "https://www.torchandcrown.com"
+ },
+ "trans-pecos": {
+  "about": "A Ridgewood DIY venue with a backyard, hosting indie, experimental and electronic shows.",
+  "checked": "2026-12-17",
+  "kind": "DIY music venue",
+  "website": "https://www.thetranspecos.com"
+ },
+ "tv-eye": {
+  "about": "A Ridgewood bar with a back room for punk, rock and dance parties.",
+  "checked": "2026-12-17",
+  "hours": "Mo, Su 18:00-02:00; Tu-Sa 18:00-04:00",
+  "kind": "Bar & music venue",
+  "source": "osm",
+  "wheelchair": "yes"
+ },
+ "tv-eye-ridgewood": {
+  "about": "A Ridgewood bar with a back room for punk, rock and indie shows, plus DJ parties.",
+  "checked": "2026-12-17",
+  "hours": "Mo, Su 18:00-02:00; Tu-Sa 18:00-04:00",
+  "kind": "Bar & music venue",
+  "source": "osm",
+  "wheelchair": "yes"
+ },
+ "twenty-sided-store": {
+  "about": "A Williamsburg game store with a gallery and parlor for events. Expect Magic: The Gathering nights, board game socials, RPG sessions and craft clubs.",
+  "checked": "2026-12-17",
+  "kind": "Game store"
+ },
+ "union-hall-brooklyn": {
+  "about": "A Park Slope bar with bocce courts upstairs and a basement stage. Downstairs hosts stand-up, comedy shows, karaoke and small concerts.",
+  "checked": "2026-12-17",
+  "hours": "Mo-Th 16:00-02:00, Fr 16:00-04:00, Sa 13:00-04:00, Su 13:00-02:00",
+  "kind": "Bar & venue",
+  "source": "osm",
+  "website": "https://www.unionhallny.com"
+ },
+ "union-pool": {
+  "about": "A Williamsburg bar with a back room for indie and experimental bands and a big backyard with a taco truck.",
+  "checked": "2026-12-17",
+  "hours": "Mo-Fr 17:00-28:00; Sa, Su 14:00-28:00",
+  "kind": "Bar & music venue",
+  "source": "osm",
+  "website": "https://www.union-pool.com"
+ },
+ "union-square-greenmarket": {
+  "about": "New York's biggest farmers market, in Union Square on Mondays, Wednesdays, Fridays and Saturdays, with regional farmers, bakers and producers.",
+  "checked": "2026-12-17",
+  "kind": "Farmers market",
+  "website": "https://www.grownyc.org/greenmarket/manhattan-union-square-m"
+ },
+ "union-square-park": {
+  "about": "The park at 14th Street and Broadway, home to the Greenmarket and, in winter, the Union Square Holiday Market.",
+  "checked": "2026-12-17",
+  "kind": "Public park"
+ },
+ "united-palace": {
+  "about": "An ornate 1930 movie palace in Washington Heights that now hosts concerts, film screenings and community events.",
+  "checked": "2026-12-17",
+  "kind": "Theater",
+  "website": "https://www.unitedpalace.org"
+ },
+ "unveiled": {
+  "about": "A Brooklyn club for house and electronic DJ nights.",
+  "checked": "2026-12-17",
+  "kind": "Club"
+ },
+ "upright-citizens-brigade-ucb": {
+  "about": "UCB's New York theater in the East Village, home to improv, sketch and stand-up most nights. It's the place to catch long-running house shows and comedians trying out new material.",
+  "checked": "2026-12-17",
+  "kind": "Improv & comedy theater",
+  "website": "https://ucbcomedy.com/ny-theater/"
+ },
+ "urbanglass": {
+  "about": "A Downtown Brooklyn glass art center with studios for glassblowing, flameworking and neon. Its calendar is mostly hands-on classes and short workshops for beginners and artists.",
+  "checked": "2026-12-17",
+  "kind": "Glass art studio",
+  "phone": "+1-718-625-3685",
+  "source": "osm",
+  "website": "https://urbanglass.org"
+ },
+ "uss-maine-monument": {
+  "about": "The monument at Columbus Circle's park entrance. Fitness groups and walks meet here.",
+  "checked": "2026-12-17",
+  "kind": "Monument"
+ },
+ "vacations-bar-and-rooftop": {
+  "about": "A Bushwick bar with a rooftop, hosting music bingo nights.",
+  "checked": "2026-12-17",
+  "kind": "Bar & rooftop"
+ },
+ "van-cortlandt-nature-center": {
+  "about": "A Parks Department nature center in Van Cortlandt Park, with free hikes, birding walks and campfires.",
+  "checked": "2026-12-17",
+  "kind": "Nature center"
+ },
+ "victory-field-forest-park": {
+  "about": "A field in Forest Park, Queens, with league games.",
+  "checked": "2026-12-17",
+  "kind": "Sports field"
+ },
+ "village-vanguard": {
+  "about": "The legendary Greenwich Village jazz club on Seventh Avenue South, open since 1935. Week-long runs by the biggest names in jazz play two sets a night in its small triangular basement.",
+  "checked": "2026-12-17",
+  "hours": "Mo-Su 19:00-00:00",
+  "kind": "Jazz club",
+  "phone": "+1-212-255-4037",
+  "source": "osm",
+  "website": "https://www.villagevanguard.com"
+ },
+ "virgo": {
+  "about": "A Manhattan club for DJ nights.",
+  "checked": "2026-12-17",
+  "kind": "Club"
+ },
+ "wagner-college": {
+  "about": "A college on Grymes Hill in Staten Island. Listings include Wagner basketball games, theater and swim programs.",
+  "checked": "2026-12-17",
+  "kind": "College campus",
+  "website": "https://wagnerathletics.com"
+ },
+ "walnut-bar-and-grill": {
+  "about": "A Bronx bar and grill that hosts parties.",
+  "checked": "2026-12-17",
+  "kind": "Bar & grill"
+ },
+ "warsaw-brooklyn": {
+  "about": "A Greenpoint concert hall inside the Polish National Home, booking punk, rock and indie bands.",
+  "checked": "2026-12-17",
+  "kind": "Music venue",
+  "website": "https://www.warsawconcerts.com"
+ },
+ "washington-square-park": {
+  "about": "The Village's central park, by the arch and fountain, a gathering place for musicians, chess players and students.",
+  "checked": "2026-12-17",
+  "kind": "Public park",
+  "website": "https://www.nycgovparks.org/parks/washington-square-park/monuments/1657"
+ },
+ "washington-square-park-garibaldi-plaza": {
+  "about": "The Village's central park, by the arch and fountain. Listings here include speed chess, caroling and winter festivals.",
+  "checked": "2026-12-17",
+  "kind": "Public park",
+  "website": "https://nycgovparks.org"
+ },
+ "wave-hill": {
+  "about": "A public garden and cultural center on the Hudson in Riverdale, with views of the Palisades. Events include family art projects, garden walks, seasonal celebrations and holiday teas.",
+  "checked": "2026-12-17",
+  "kind": "Public garden",
+  "website": "https://wavehill.org"
+ },
+ "webster-hall": {
+  "about": "The historic East Village concert hall, reopened in 2019. It books touring bands and themed club nights.",
+  "checked": "2026-12-17",
+  "kind": "Music venue",
+  "source": "osm",
+  "website": "https://www.websterhall.com",
+  "wheelchair": "yes"
+ },
+ "weeksville-heritage-center": {
+  "about": "A museum preserving Weeksville, one of America's largest free Black communities before the Civil War, with tours and wellness programs.",
+  "checked": "2026-12-17",
+  "kind": "Historic site",
+  "website": "https://weeksvillesociety.org"
+ },
+ "west-side-comedy-club": {
+  "about": "An Upper West Side stand-up club on West 75th Street with dinner and drinks. It runs nightly showcases with working comics, plus produced shows and solo hours.",
+  "checked": "2026-12-17",
+  "kind": "Comedy club",
+  "website": "https://www.westsidecomedyclub.com"
+ },
+ "westbeth-community-room": {
+  "about": "The community room at Westbeth, the West Village artists' housing complex, with sing-alongs and community events.",
+  "checked": "2026-12-17",
+  "kind": "Community space",
+  "website": "https://westbeth.org"
+ },
+ "whoopsie-daisy": {
+  "about": "A Crown Heights bar with language exchange and social nights.",
+  "checked": "2026-12-17",
+  "hours": "Mo-Su 15:00-03:00",
+  "kind": "Bar",
+  "source": "osm",
+  "website": "https://whoopsiedaisybk.com"
+ },
+ "winnies-jazz-club": {
+  "about": "A jazz club in Midtown with live swing, jazz and Sinatra-style sets most nights.",
+  "checked": "2026-12-17",
+  "kind": "Jazz club",
+  "website": "https://winniesjazzclub.com"
+ },
+ "wonderville": {
+  "about": "A Bushwick bar full of independent arcade games, with a back room for events. Nights include game jams, gamer comedy, live music, film nights and tech talks.",
+  "checked": "2026-12-17",
+  "hours": "Mo-Th 17:00-02:00; Fr 17:00-04:00; Sa 14:00-04:00; Su 14:00-02:00",
+  "kind": "Arcade bar",
+  "source": "osm",
+  "website": "https://wonderville.nyc",
+  "wheelchair": "yes"
+ },
+ "woodside-sunnyside-runners": {
+  "about": "A free Queens running club with group runs from Woodside and Sunnyside several times a week, for all paces.",
+  "checked": "2026-12-17",
+  "kind": "Running club"
+ },
+ "word-brooklyn": {
+  "about": "Greenpoint's neighborhood bookstore, with author events and a journal club.",
+  "checked": "2026-12-17",
+  "hours": "Mo-Su 10:00-19:00",
+  "kind": "Independent bookstore",
+  "source": "osm",
+  "website": "https://www.wordbookstores.com"
+ },
+ "world-trade-center": {
+  "about": "The rebuilt World Trade Center in Lower Manhattan, with the 9/11 Memorial, One World Trade and the Oculus.",
+  "checked": "2026-12-17",
+  "kind": "Landmark complex",
+  "website": "https://www.wtc.com"
+ },
+ "xanadu-roller-arts": {
+  "about": "A Bushwick roller skating rink with skate rentals and a dance-floor vibe. Sessions range from all-ages open skates to themed skate parties with DJs.",
+  "checked": "2026-12-17",
+  "kind": "Roller rink",
+  "website": "https://www.xanadu.nyc"
+ },
+ "yankee-stadium": {
+  "about": "The Bronx home of the New York Yankees and NYCFC. Off-season listings include stadium tours, college football's Pinstripe Bowl and special events.",
+  "checked": "2026-12-17",
+  "kind": "Stadium",
+  "website": "https://www.mlb.com/yankees/ballpark"
+ },
+ "yeshiva-university": {
+  "about": "Yeshiva University's Washington Heights campus, home of the Maccabees basketball teams.",
+  "checked": "2026-12-17",
+  "kind": "University campus"
+ },
+ "you-should-be-dancing-ysbd": {
+  "about": "A Flatiron dance studio that hosts swing dance nights with beginner lessons, live big bands and practice sessions.",
+  "checked": "2026-12-17",
+  "kind": "Dance studio"
+ },
+ "young-ethels": {
+  "about": "A Park Slope bar with a back room for live music and comedy. Expect local bands, improv, magic shows and late-night stand-up.",
+  "checked": "2026-12-17",
+  "hours": "Mo-Th 16:00-01:00, Fr 16:00-02:00, Sa 14:00-02:00, Su 14:00-01:00",
+  "kind": "Bar & music venue",
+  "phone": "+1-929-367-6469",
+  "source": "osm",
+  "website": "https://www.youngethels.com"
+ },
+ "yu-and-me-books": {
+  "about": "A Chinatown bookstore focused on Asian American and immigrant stories, with a book club and events.",
+  "checked": "2026-12-17",
+  "hours": "Su-We 11:00-19:00; Th-Sa 11:00-23:00",
+  "kind": "Independent bookstore",
+  "phone": "+16465591165",
+  "source": "osm",
+  "website": "https://www.yuandmebooks.com"
+ }
+}
