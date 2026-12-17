@@ -90,7 +90,7 @@ jobs:
           # Chain cinema showtimes for /film/ (searches twice a week; skipped while unset).
           SERPAPI_KEY: ${{ secrets.SERPAPI_KEY }}
           # Soft budget (40m) so slow/stalled enrichment tracks still write events.json and deploy;
-          # any recorded failures are logged to Notion at the end by `log-failures` (the run still passes).
+          # any recorded failures are listed at the end by `log-failures` (the run still passes).
           SCRAPE_SOFT_DEADLINE_SECS: "2400"
         run: python -u server.py export events.json
 
@@ -206,7 +206,7 @@ jobs:
             echo "has_failures=false" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Keep the per-source status for the Notion failure log
+      - name: Keep the per-source status for the failure log
         if: always()
         continue-on-error: true
         uses: actions/upload-artifact@v4
@@ -243,8 +243,8 @@ jobs:
         continue-on-error: true
         run: python scripts/ping_indexnow.py ${{ github.event_name == 'schedule' && '--force' || '' }}
 
-  # Failures no longer fail the workflow: the site still deploys, and each failing source becomes
-  # a "To do" row in the Notion "Scrape Failures" database (linked to its row in "Scrape Runs").
+  # Failures no longer fail the workflow: the site still deploys, and the failing sources are listed
+  # in the job log (the Mac's daily.sh keeps the to-do CSVs in ~/sites-ops/logs).
   log-failures:
     needs: scrape
     if: ${{ !cancelled() }}   # also when the publish failed; without a status file it logs nothing
@@ -262,14 +262,10 @@ jobs:
         with:
           name: source-status
           path: .cache
-      - name: Log scrape failures to Notion
+      - name: List scrape failures
         if: steps.status.outcome == 'success'
         continue-on-error: true
-        env:
-          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
-        run: >
-          python scripts/notion_failure_log.py --site "NYC Fun Events" --where "GitHub Actions"
-          ${{ needs.scrape.result == 'success' && '--deployed' || '' }}
+        run: python scripts/failure_log.py --site "NYC Fun Events" --where "GitHub Actions" --dry-run
       - name: Note partial failures
         if: needs.scrape.outputs.has_failures == 'true'
-        run: echo "::warning::Scrape had non-fatal failures. Follow up in Notion → Sites Ops → Scrape Failures."
+        run: echo "::warning::Scrape had non-fatal failures. See the List scrape failures step."
