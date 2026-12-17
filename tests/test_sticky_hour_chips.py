@@ -10,7 +10,7 @@ class StickyHourChipTest(unittest.TestCase):
     def test_happening_now_group(self):
         # Events already under way lead the list under one "Happening now" mark and, on phones,
         # say when they started (port of boston_events#268).
-        self.assertIn("const live = isToday && !isPast && m.epoch > 0 && m.epoch <= nowEpoch;", SRC)
+        self.assertIn("const live = (isToday || stillLiveFromYesterday) && !isPast && m.epoch > 0 && m.epoch <= nowEpoch;", SRC)
         self.assertIn("setHourChip(li, m, 'Happening now', 'now')", SRC)
         self.assertIn('content: "started ";', SRC)
         self.assertIn(".event.tchip.live.when-time-only:not(.past-time) .when", SRC)  # beats the hide rule

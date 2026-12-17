@@ -3204,6 +3204,48 @@ def _detect_event_date_span(entry, start_date):
     return None
 
 
+def trusted_end(e):
+    """The event's end (in site local tz) when believable, else None.
+
+    Rejects placeholders: end at/before start, under 15 minutes, 11:59 PM, midnight-to-midnight,
+    exactly 24 hours, or 12-24 hour spans (e.g. a bogus '7 PM to 8 AM')."""
+    raw_start, raw_end = e.get("date") or "", e.get("end") or ""
+    if not raw_end or ("T" not in raw_start and " " not in raw_start):
+        return None
+    tz = _tz()
+    try:
+        start = datetime.fromisoformat(str(raw_start).replace("Z", "+00:00"))
+        end = datetime.fromisoformat(str(raw_end).replace("Z", "+00:00"))
+    except (TypeError, ValueError):
+        return None
+    start = (start if start.tzinfo else start.replace(tzinfo=tz)).astimezone(tz)
+    end = (end if end.tzinfo else end.replace(tzinfo=tz)).astimezone(tz)
+    length = end - start
+    if length < timedelta(minutes=15) or length == timedelta(days=1) or (end.hour, end.minute) == (23, 59):
+        return None
+    if (start.hour, start.minute) == (0, 0) and (end.hour, end.minute) == (0, 0):
+        return None
+    if length <= timedelta(hours=12):
+        return end
+    if timedelta(days=1) < length <= timedelta(days=60):
+        return end
+    return None
+
+
+def _still_live_past_midnight(entry, now_local):
+    """True if a single-night event from yesterday is still live right after midnight
+    (either before its trusted end time, or within 2 hours of start when no end time is known)."""
+    t = entry.get("_time")
+    if not isinstance(t, datetime) or entry.get("_time_unknown"):
+        return False
+    if t.date() != now_local.date() - timedelta(days=1):
+        return False
+    end_dt = trusted_end(entry)
+    if end_dt and end_dt - t <= timedelta(hours=12):
+        return end_dt > now_local
+    return t >= now_local - timedelta(hours=2)
+
+
 def multiday_day_end_epoch(e):
     """When one day of a multi-day run ends: the run's own end if it falls on that day, else midnight
     (port of boston_events#254, which keeps convention days listed until they close)."""
@@ -3230,7 +3272,8 @@ def event_sort_key(e):
 def group_by_date(results, include_film_only=False):
     """Events by day, plus date-less (tba) and ongoing listings. Regular movie showtimes
     (`film_only`) belong on the /film/ page alone, so they're left out unless asked for."""
-    today = datetime.now(_tz()).date()
+    now_local = datetime.now(_tz())
+    today = now_local.date()
     buckets = {}
     tba = []
     ongoing = []
@@ -3338,7 +3381,10 @@ def group_by_date(results, include_film_only=False):
             elif key is None:
                 tba.append(entry)
             elif key < today:
-                ongoing.append(entry)
+                if _still_live_past_midnight(entry, now_local) and not _detect_event_date_span(entry, key):
+                    buckets.setdefault(key, []).append(entry)
+                else:
+                    ongoing.append(entry)
             else:
                 # A group trip (Grand Canyon week, a ski weekend) shows on the day it leaves, not every day away.
                 span_end = _detect_event_date_span(entry, key) if not (e.get("_time_guess") or _TRIP_RE.search(e.get("name") or "")) else None
@@ -3734,8 +3780,13 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
         # No epoch for an unknown time: it would read as "started at midnight" and hide the event.
         epoch_attr = f' data-epoch="{int(e["_time"].timestamp())}"' if e.get("_time") and not e.get("_time_unknown") else ''
         t_obj = e.get("_time")
-        if epoch_attr and e.get("_multiday_span"):
-            epoch_attr += f' data-end-epoch="{multiday_day_end_epoch(e)}"'
+        if epoch_attr:
+            if e.get("_multiday_span"):
+                epoch_attr += f' data-end-epoch="{multiday_day_end_epoch(e)}"'
+            else:
+                end_dt = trusted_end(e)
+                if end_dt and end_dt - t_obj <= timedelta(hours=12):
+                    epoch_attr += f' data-end-epoch="{int(end_dt.timestamp())}"'
         raw_date = e.get("date") or ""
         is_date_only = len(raw_date) == 10 or ("T00:00:00" in raw_date and not (t_obj and (t_obj.hour != 0 or t_obj.minute != 0)))
         if t_obj and not is_date_only and not e.get("_time_unknown"):
@@ -3843,12 +3894,13 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     # hidden. The next DEFERRED_SINGLE_DAYS days are one file each (tomorrow is prefetched on
     # idle; "this weekend" fetches two days, not a 10 MB week); later days load in weekly files.
     deferred_chunks = []  # [{"dates": [...], "html": [...]}]
+    inline_days = INLINE_DAYS + (1 if dated and dated[0][0] < today else 0)
     for idx, (date_obj, events) in enumerate(dated):
         sec_html = _render_day_section(escape(format_date_heading(date_obj)), events, date_obj.isoformat())
-        if idx < INLINE_DAYS:
+        if idx < inline_days:
             initial_sections.append(sec_html)
             continue
-        if (not deferred_chunks or idx < INLINE_DAYS + DEFERRED_SINGLE_DAYS + 1
+        if (not deferred_chunks or idx < inline_days + DEFERRED_SINGLE_DAYS + 1
                 or len(deferred_chunks[-1]["dates"]) >= DEFERRED_CHUNK_DAYS):
             deferred_chunks.append({"dates": [], "html": []})
         deferred_chunks[-1]["dates"].append(date_obj.isoformat())
@@ -9221,6 +9273,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
       if (dayOfWeek === 0) daysToSat = -1;
       const satISO = fmtISO(addDays(todayDate, daysToSat));
       const sunISO = fmtISO(addDays(todayDate, daysToSat + 1));
+      const yesterdayISO = fmtISO(addDays(todayDate, -1));
       const tomorrowISO = fmtISO(addDays(todayDate, 1));
       const anchorISO = fmtISO(anchor);
 
@@ -9237,7 +9290,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
         }} else if (timeFilter === 'all' || showAll || searchText.length > 0) {{
           ensureDeferredDaysHydrated(null);
         }} else {{
-          const wanted = timeFilter === 'today' ? [todayISO]
+          const wanted = timeFilter === 'today' ? [yesterdayISO, todayISO]
             : timeFilter === 'tomorrow' ? [tomorrowISO]
             : timeFilter === 'weekend' ? [satISO, sunISO]
             : timeFilter === 'day' ? [anchorISO]
@@ -9256,7 +9309,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
         if (starredOnly) {{
           inTime = starDates.has(date);
         }} else if (timeFilter === 'today') {{
-          inTime = (date === todayISO);
+          inTime = (date === todayISO || date === yesterdayISO);
         }} else if (timeFilter === 'tomorrow') {{
           inTime = (date === tomorrowISO);
         }} else if (timeFilter === 'weekend') {{
@@ -9277,6 +9330,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
       activeDays.forEach(day => {{
         const date = day.dataset.date;
         const isToday = (date === todayISO);
+        const isYesterday = (date === yesterdayISO);
         const isPastDay = Boolean(date && date !== 'tba' && date < todayISO);
 
         // Walk day -> borough section -> category bucket, skipping whole containers that are
@@ -9407,16 +9461,23 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
                 }}
               }}
 
-              // One day of a multi-day run (a convention's Saturday) is on until that day ends, not 2h after it opens.
+              // Over once it ends; with no (believable) end time, two hours after it starts.
+              // Carry over still-live events from yesterday across midnight (10-11 PM starts or events with an end time past midnight).
+              const stillLiveFromYesterday = isYesterday && m.epoch > 0 &&
+                (m.endEpoch > 0 ? m.endEpoch > nowEpoch : m.epoch >= twoHoursAgoEpoch);
               const isPastTime = isToday && m.epoch > 0 && (m.endEpoch > 0 ? m.endEpoch <= nowEpoch : m.epoch < twoHoursAgoEpoch);
-              const isPast = isPastDay || isPastTime;
+              const isPast = (isPastDay && !stillLiveFromYesterday) || isPastTime;
               if (isToday && m.epoch > 0) totalTodayEventsCount++;
               if (m.past !== isPast) {{ m.past = isPast; li.classList.toggle('past-time', isPast); }}
 
               let timePastOk = true;
-              if (isPast && !showPastToday && !starredOnly) {{
-                timePastOk = false;
-                hiddenPastCount++;
+              if (isPast && !starredOnly) {{
+                if (isPastDay) {{
+                  timePastOk = false;
+                }} else if (!showPastToday) {{
+                  timePastOk = false;
+                  hiddenPastCount++;
+                }}
               }}
 
               const genreOk = genreOkFor(m.bucket, m.genre);
@@ -9424,10 +9485,10 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
               if (m.hidden === isVisible) {{ m.hidden = !isVisible; li.classList.toggle('hidden', !isVisible); }}
               if (isVisible) {{
                 bucketVisible++;
-                if (isToday && !isPast) visibleTonightCount++;
+                if ((isToday || stillLiveFromYesterday) && !isPast) visibleTonightCount++;
                 if (!m.wt) wrapCardTime(li, m);
                 // Already under way (started, not ended): these lead the list, so one mark covers them.
-                const live = isToday && !isPast && m.epoch > 0 && m.epoch <= nowEpoch;
+                const live = (isToday || stillLiveFromYesterday) && !isPast && m.epoch > 0 && m.epoch <= nowEpoch;
                 if (m.live !== live) {{ m.live = live; li.classList.toggle('live', live); }}
                 const sKey = live ? -2 : (m.timeMins >= 0 ? m.timeMins : -1);
                 if (sKey !== lastStartKey) {{

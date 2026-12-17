@@ -4362,6 +4362,7 @@ def scrape_resident_advisor(url, ua):
             id
             title
             startTime
+            endTime
             cost
             contentUrl
             venue {
@@ -4462,6 +4463,18 @@ def scrape_resident_advisor(url, ua):
                     "price": price,
                     "category": guess_category(title, "clubbing"),
                 }
+                end_raw = ev.get("endTime")
+                if end_raw:
+                    try:
+                        end_dt = datetime.fromisoformat(str(end_raw).replace("Z", "+00:00"))
+                        if end_dt.tzinfo is None:
+                            end_dt = end_dt.replace(tzinfo=EASTERN)
+                        # A longer end (a 30-hour New Year's party) would read as a festival and
+                        # repeat the party at 10 PM on each later day (same cap as boston_events).
+                        if timedelta(0) < end_dt - dt <= timedelta(hours=14):
+                            entry["end"] = end_dt.astimezone(timezone.utc).isoformat()
+                    except ValueError:
+                        pass
                 if vaddr:
                     entry["address"] = vaddr.replace(";", ",")
                 if vlat and vlng and abs(vlat) > 1:
