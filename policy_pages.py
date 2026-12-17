@@ -86,7 +86,9 @@ def _privacy_main():
   <li><strong>The AI-assistant connector.</strong> When you use {SITE_NAME} from an assistant such as Claude or
   ChatGPT, the assistant sends us the search you asked for: dates, an area or neighborhood, a category, price
   limits, keywords, and, only if you ask for events near you, an approximate location. We use it to answer that
-  request and don't store it or link it to you. The connector doesn't see your chats, your account or your files,
+  request and don't store it or link it to you. We do keep a daily count of how many times each connector tool
+  was used and for which city, with nothing else: no search words, locations, IP addresses or anything that
+  identifies you or your assistant. The connector doesn't see your chats, your account or your files,
   and its answers contain only public event listings.</li>
   </ul>
 

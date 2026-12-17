@@ -108,5 +108,12 @@ class SfGeoTest(unittest.TestCase):
         self.assertEqual(server._sf_geo({"address": "1 Main St, Oakland, CA"}, SF_CONFIG), {"address": "1 Main St, Oakland, CA"})
 
 
+    def test_venue_slug_only_for_nyc_venue_pages(self):
+        e = ev("Show", "2026-11-28T23:00:00+00:00", _venue_slug="caveat")
+        self.assertEqual(A.event_record(e, "nyc")["venue_slug"], "caveat")
+        self.assertNotIn("venue_slug", A.event_record(e, "sf"))
+        self.assertNotIn("venue_slug", A.event_record(ev("Show", "2026-11-28T23:00:00+00:00"), "nyc"))
+
+
 if __name__ == "__main__":
     unittest.main()
