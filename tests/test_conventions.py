@@ -28,6 +28,10 @@ class ParseConventionText(unittest.TestCase):
         first, last, _ = S.parse_convention_text("March 30 - April 2, 2027", today=date(2026, 12, 4))
         self.assertEqual((first, last), (date(2027, 3, 30), date(2027, 4, 2)))
 
+    def test_run_across_new_year_takes_the_year_as_the_last_days(self):
+        first, last, _ = S.parse_convention_text("December 29 - January 1, 2027", today=date(2026, 12, 20))
+        self.assertEqual((first, last), (date(2026, 12, 29), date(2027, 1, 1)))
+
     def test_no_dates(self):
         self.assertIsNone(S.parse_convention_text("Tickets on sale soon", today=date(2026, 12, 4)))
 

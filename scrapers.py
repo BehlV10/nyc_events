@@ -15206,8 +15206,8 @@ def parse_convention_text(text, today=None):
             end = date(int(yr), _con_month(mon2 or mon1), int(d2))
         except ValueError:
             continue
-        if end < start:
-            end = date(end.year + 1, end.month, end.day)
+        if end < start:  # "December 29 - January 1, 2027": the year is the last day's
+            start = date(start.year - 1, start.month, start.day)
         if end >= today and (end - start).days <= 10:
             run = (start, end)
             break
