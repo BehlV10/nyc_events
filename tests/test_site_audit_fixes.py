@@ -79,6 +79,31 @@ class OldGuideUrlsRedirect(unittest.TestCase):
         self.assertIn('location.replace("../highlights/"', page)
         self.assertEqual(seo.HUBS["highlights"]["style"], "highlights")
 
+    def test_retired_hubs_are_real_301s_not_noindex_stubs(self):
+        """Search Console listed the stub pages under "Excluded by noindex"; _redirects 301s them instead."""
+        rules = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "_redirects")).read()
+        slugs = set(seo.redirected_slugs())
+        for old, new in seo.HUB_REDIRECTS.items():
+            if "#" in new:  # a fragment can't ride a server redirect: that one stays a stub page
+                continue
+            self.assertIn(old, slugs)
+            self.assertRegex(rules, rf"(?m)^/{old}/ /{new}/ 301$")
+
+    def test_no_stub_page_is_written_for_a_301(self):
+        import tempfile
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(seo, "HUBS", {}), \
+                mock.patch("theater_deals.refresh"):
+            seo.write_seo_files(d, {}, 0, 0, site_url="https://nycfunevents.com", venues={})
+            for slug in ("weekend", "weekdays", "weekend-guide", "weekday-guide", "comedy-nyc"):
+                self.assertFalse(os.path.exists(os.path.join(d, slug)), slug)
+            self.assertTrue(os.path.exists(os.path.join(d, "christmas-markets-nyc", "index.html")))
+
+    def test_page_copies_and_fragments_are_noindex(self):
+        headers = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "_headers")).read()
+        for path in ("/events", "/events.html", "/deferred_days_*", "/sanfrancisco/deferred_days_*"):
+            self.assertRegex(headers, rf"(?m)^{re.escape(path)}\n  X-Robots-Tag: noindex$")
+
     def test_sitemap_has_highlights_not_the_old_urls(self):
         sm = seo.build_sitemap(site_url="https://nycfunevents.com")
         for slug in ("event-highlights", "weekend", "weekdays", "weekend-guide", "weekday-guide"):
