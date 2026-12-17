@@ -391,6 +391,7 @@ class TestFetchResilience(unittest.TestCase):
                  patch.object(scrapers, "_pick_rotation_refreshes", return_value=set()), \
                  patch.object(scrapers, "_expand_manual_recurring", return_value=[]), \
                  patch.object(scrapers, "_load_community_events", return_value=[]), \
+                 patch.object(scrapers.editor_desk, "load", return_value={"source": "none"}), \
                  patch.object(scrapers, "_enrich_donyc_events", side_effect=RuntimeError("donyc boom")), \
                  patch.object(scrapers, "_enrich_from_primary_pages", side_effect=lambda r: ran.append("primary")), \
                  patch.object(scrapers, "_fill_missing_times", side_effect=lambda r: ran.append("times")), \
