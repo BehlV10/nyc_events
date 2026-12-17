@@ -10027,5 +10027,53 @@
     "start_date": "2026-12-17",
     "expires": "2026-12-17",
     "note": "Visit the Bronx's oldest house by candlelight during the holiday season."
+  },
+  {
+    "id": "dec19-the-lay-out-s-buyblk-byb",
+    "match": {
+      "name_contains": "the lay out’s buyblk. byblk. x mocada holiday pop",
+      "venue_contains": "mocada culture lab ii cafe, ga"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-19",
+    "expires": "2026-12-19",
+    "note": "Shop Black-owned brands alongside DJ sets and community programming at this holiday pop-up market in Fort Greene."
+  },
+  {
+    "id": "dec19-community-posada-traditi",
+    "match": {
+      "name_contains": "community posada",
+      "venue_contains": "queens museum"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-19",
+    "expires": "2026-12-19",
+    "note": "Celebrate Mexican holiday traditions at the museum with live mariachi, dance performances, food, and community activities."
+  },
+  {
+    "id": "dec20-brooklyn-symphony-orches",
+    "match": {
+      "name_contains": "brooklyn symphony orchestra",
+      "venue_contains": "brooklyn museum"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-20",
+    "expires": "2026-12-20",
+    "note": "Hear the Brooklyn Symphony Orchestra perform its afternoon classical program inside the Brooklyn Museum."
+  },
+  {
+    "id": "dec20-fiesta-navidena-lp21",
+    "match": {
+      "name_contains": "fiesta navideña lp21",
+      "venue_contains": "bronx music hall"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-20",
+    "expires": "2026-12-20",
+    "note": "Los Pleneros de la 21 host their annual Puerto Rican holiday celebration with live bomba and plena music, dancing, and artisan vendors."
   }
 ]
