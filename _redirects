@@ -47,3 +47,25 @@
 /prospect-heights/ /neighborhoods/prospect-heights/ 301
 /east-village /neighborhoods/east-village/ 301
 /east-village/ /neighborhoods/east-village/ 301
+# Retired hubs and guides (seo.HUB_REDIRECTS): real 301s, so search engines stop finding noindex stub pages.
+/weekend /highlights/ 301
+/weekend/ /highlights/ 301
+/weekend/* /highlights/ 301
+/weekdays /highlights/ 301
+/weekdays/ /highlights/ 301
+/weekdays/* /highlights/ 301
+/weekend-guide /highlights/ 301
+/weekend-guide/ /highlights/ 301
+/weekend-guide/* /highlights/ 301
+/weekday-guide /highlights/ 301
+/weekday-guide/ /highlights/ 301
+/weekday-guide/* /highlights/ 301
+/dj-techno-nights-nyc /edm/ 301
+/dj-techno-nights-nyc/ /edm/ 301
+/dj-techno-nights-nyc/* /edm/:splat 301
+/comedy-nyc /comedy/ 301
+/comedy-nyc/ /comedy/ 301
+/comedy-nyc/* /comedy/:splat 301
+/things-to-do-nyc /things-to-do/ 301
+/things-to-do-nyc/ /things-to-do/ 301
+/things-to-do-nyc/* /things-to-do/:splat 301

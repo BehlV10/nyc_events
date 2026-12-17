@@ -1,0 +1,10 @@
+# Pages copies and fragments that must not show up in search (Search Console: "Duplicate" / "Crawled - not indexed").
+# /events is the homepage copied to events.html for old links; deferred_days_N are the later days, loaded by script.
+/events
+  X-Robots-Tag: noindex
+/events.html
+  X-Robots-Tag: noindex
+/deferred_days_*
+  X-Robots-Tag: noindex
+/sanfrancisco/deferred_days_*
+  X-Robots-Tag: noindex

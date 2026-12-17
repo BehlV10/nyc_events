@@ -1526,7 +1526,8 @@ HUB_REDIRECTS = {"dj-techno-nights-nyc": "edm", "comedy-nyc": "comedy",
                  # Christmas markets are the "Holiday & Winter" kind on the markets page now
                  "christmas-markets-nyc": "markets-festivals#type=holiday",
                  # The weekend/weekday hubs and guides were date slices of the same picks as Highlights.
-                 # Their URLs stay alive for the weekly email and old Reddit posts.
+                 # Their URLs stay alive for the weekly email and old Reddit posts. Entries that also have
+                 # a `/old/*` line in _redirects get a real 301 there and no stub page (fragment ones stay stubs).
                  "weekend": "highlights", "weekdays": "highlights",
                  "weekend-guide": "highlights", "weekday-guide": "highlights",
                  "things-to-do-nyc": "things-to-do",
@@ -1545,21 +1546,30 @@ def render_redirect_page(new_slug, site_url=None):
             f'</head><body><a href="../{new_slug}/">This page moved here.</a></body></html>\n')
 
 
-def remove_redirected_folders(base_dir):
-    """Delete leftover output folders for addresses _redirects now sends elsewhere (/live-music-nyc/ ->
-    /music/), so an old local build can't publish a stale copy next to the redirect."""
+def redirected_slugs():
+    """Top-level folders _redirects sends elsewhere with a real 301 (its `/old/* /new/:splat` lines)."""
     import re as _re
-    import shutil
     path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "_redirects")
     if not os.path.exists(path):
         return []
-    removed = []
+    slugs = []
     for line in open(path, encoding="utf-8"):
         m = _re.match(r"/([a-z0-9-]+)/\*\s", line)
-        d = os.path.join(base_dir, m.group(1)) if m else ""
-        if d and os.path.isdir(d):
+        if m:
+            slugs.append(m.group(1))
+    return slugs
+
+
+def remove_redirected_folders(base_dir):
+    """Delete leftover output folders for addresses _redirects now sends elsewhere (/live-music-nyc/ ->
+    /music/), so an old local build can't publish a stale copy next to the redirect."""
+    import shutil
+    removed = []
+    for slug in redirected_slugs():
+        d = os.path.join(base_dir, slug)
+        if os.path.isdir(d):
             shutil.rmtree(d)
-            removed.append(m.group(1))
+            removed.append(slug)
     return removed
 
 
@@ -1610,7 +1620,10 @@ def write_seo_files(base_dir, dated, total_events, n_sources, site_url=None, ven
                                             HUBS[slug]["title"], HUBS[slug]["subtitle"], site_url))
     if thin:
         print(f"Thin hubs (noindex, out of the sitemap): {', '.join(sorted(thin))}")
+    real_301s = set(redirected_slugs())
     for old, new in HUB_REDIRECTS.items():
+        if old in real_301s:  # a server 301 beats a noindex stub page (Search Console counted those as "noindex")
+            continue
         os.makedirs(os.path.join(base_dir, old), exist_ok=True)
         path = os.path.join(base_dir, old, "index.html")
         with open(path, "w", encoding="utf-8") as f:

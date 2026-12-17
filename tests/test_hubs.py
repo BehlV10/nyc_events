@@ -279,8 +279,9 @@ class HubRedirectTests(unittest.TestCase):
         import tempfile, os
         with tempfile.TemporaryDirectory() as d:
             seo.write_seo_files(d, {}, 0, 0, site_url="https://example.com/")
-            html = open(os.path.join(d, "dj-techno-nights-nyc", "index.html")).read()
-            self.assertIn('url=../edm/', html)
-            self.assertIn('rel="canonical" href="https://example.com/edm/"', html)
+            # a real 301 in _redirects now, so no stub page is written
+            self.assertFalse(os.path.exists(os.path.join(d, "dj-techno-nights-nyc")))
+            rules = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "_redirects")).read()
+            self.assertIn("/dj-techno-nights-nyc/* /edm/:splat 301", rules)
             self.assertTrue(os.path.exists(os.path.join(d, "edm", "index.html")))
             self.assertNotIn("dj-techno-nights-nyc", open(os.path.join(d, "sitemap.xml")).read())
