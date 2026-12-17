@@ -726,7 +726,7 @@ async function route(request, env) {
       cities: CITIES, docs: "https://nycfunevents.com/support/#assistant", privacy_policy: "https://nycfunevents.com/privacy/",
       terms_of_service: "https://nycfunevents.com/terms/", contact: "hello@nycfunevents.com" });
   }
-  // Plain read-only JSON for non-MCP clients (the Notion Worker sync):
+  // Plain read-only JSON for non-MCP clients (the roundup generator in BehlV10/event_roundups):
   // /v1/<city>/index.json (city: nyc, boston, sf) and /v1/<city>/days/YYYY-MM-DD.json
   const rest = url.pathname.match(/^\/v1\/(nyc|boston|sf)\/(?:(index)|days\/(\d{4}-\d{2}-\d{2}))\.json$/);
   if (rest && request.method === "GET") {
