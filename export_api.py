@@ -3,7 +3,7 @@
 
 Each event is the short public listing only (title, time, venue, area, price, category, link
 back to the source), never full scraped descriptions or images. The MCP connector
-(connector/) and the Notion Worker read these files, so the website, the connector and Notion
+(connector/) and the roundup generator read these files, so the website and the connector
 always show the same listings. The same module lives in nyc_events and boston_events; each
 passes its own area/geo helpers.
 """

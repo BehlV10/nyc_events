@@ -1,0 +1,31 @@
+{
+ "_help": "Hand fixes applied on every scrape (see editor_desk.py). overrides: {Rule, Action: Hide|Fix|Add note, Active, Match name/Match URL/Match venue, On date, Expires, New name/New URL/New price/New venue/New start, Note}. displays: {Display, Venue, Address, Link, Opens, Closes, Price, Category, Active, Description}. suggestions: {Event, Venue, Address, Link, Starts, Price, Category, Details, Status: Approved}.",
+ "overrides": [],
+ "displays": [
+  {
+   "Display": "Christmas Tree and Neapolitan Baroque Crèche",
+   "Venue": "The Metropolitan Museum of Art",
+   "Address": "1000 5th Ave, New York, NY 10028",
+   "Link": "https://www.metmuseum.org/exhibitions/christmas-tree-and-neapolitan-baroque-creche",
+   "Opens": "2026-11-24",
+   "Closes": "2027-01-06",
+   "Price": "With museum admission",
+   "Category": "art",
+   "Active": true,
+   "Description": "The Met's annual tree and 18th-century Neapolitan Nativity scene in the Medieval Sculpture Hall (Gallery 305), in front of the Valladolid Cathedral choir screen. Included with Museum admission."
+  },
+  {
+   "Display": "The Origami Holiday Tree",
+   "Venue": "American Museum of Natural History",
+   "Address": "200 Central Park West, New York, NY 10024",
+   "Link": "https://www.amnh.org/exhibitions/origami-holiday-tree",
+   "Opens": "2026-11-23",
+   "Closes": "2027-01-20",
+   "Price": "With museum admission",
+   "Category": "art",
+   "Active": true,
+   "Description": "The Museum's holiday tree in the Futter Gallery, decorated with thousands of hand-folded origami models. Included with general admission."
+  }
+ ],
+ "suggestions": []
+}

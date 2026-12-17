@@ -1,5 +1,5 @@
 """Publish the api/v1 day files (see export_api.py) to the Cloudflare KV namespace the MCP
-connector and Notion Worker read, so they update without a Pages deploy.
+connector reads, so it updates without a Pages deploy.
 
 Keys: "<city>:index" and "<city>:day:YYYY-MM-DD". Day keys expire after 4 days, so dates that
 drop out of the window clean themselves up. One bulk request per run (about 22 keys a city).
