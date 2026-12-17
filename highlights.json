@@ -10075,5 +10075,701 @@
     "start_date": "2026-12-20",
     "expires": "2026-12-20",
     "note": "Los Pleneros de la 21 host their annual Puerto Rican holiday celebration with live bomba and plena music, dancing, and artisan vendors."
+  },
+  {
+    "id": "dec21-christmas-in-nickyland-2",
+    "match": {
+      "name_contains": "christmas in nickyland 2026",
+      "venue_contains": "la mama"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-21",
+    "expires": "2026-12-21",
+    "note": "La MaMa's yearly downtown holiday show is back, this year built around the theme \"Rejuvenating Democracy.\""
+  },
+  {
+    "id": "dec21-the-5th-annual-winter-ra",
+    "match": {
+      "name_contains": "the 5th annual winter ramble @ lincoln square",
+      "venue_contains": "5th annual winter ramble @ lin"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-21",
+    "expires": "2026-12-21",
+    "note": "The neighbourhood's free yearly winter celebration, now in its fifth year, on the longest night of the year."
+  },
+  {
+    "id": "dec21-make-music-winter",
+    "match": {
+      "name_contains": "make music winter",
+      "venue_contains": "uptown grand central"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-21",
+    "expires": "2026-12-21",
+    "note": "A solstice edition of Make Music Winter's citywide participatory music day, held around 125th Street."
+  },
+  {
+    "id": "dec21-yalda-night-longest-nigh",
+    "match": {
+      "name_contains": "yalda night",
+      "venue_contains": "atelier jolie, 57 great jones "
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-21",
+    "expires": "2026-12-21",
+    "note": "Marks the Persian solstice tradition of Yalda with an evening hosted by Eat Off Beat's refugee-chef food collective."
+  },
+  {
+    "id": "dec21-prime-college-hoops-show",
+    "match": {
+      "name_contains": "prime college hoops showcase",
+      "venue_contains": "madison square garden"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-21",
+    "expires": "2026-12-21",
+    "note": "Duke plays Texas Tech under the Garden lights in a top non-conference college basketball game."
+  },
+  {
+    "id": "dec21-stella-cole-the-sinfonie",
+    "match": {
+      "name_contains": "stella cole & the sinfonietta",
+      "venue_contains": "the town hall"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-21",
+    "expires": "2026-12-21",
+    "note": "Vintage-style crooner Stella Cole plays a holiday show with a full sinfonietta at a historic concert hall."
+  },
+  {
+    "id": "dec21-backroom-comedy-ft-judah",
+    "match": {
+      "name_contains": "backroom comedy ft",
+      "venue_contains": "new york comedy club"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-21",
+    "expires": "2026-12-21",
+    "note": "Friedlander, Kondabolu and Miele on one small-club lineup is a strong night of stand-up."
+  },
+  {
+    "id": "dec21-nyc-pun-off-holiday-edit",
+    "match": {
+      "name_contains": "nyc pun off",
+      "venue_contains": "caveat"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-21",
+    "expires": "2026-12-21",
+    "note": "Contestants trade groan-worthy wordplay head to head in a holiday-themed pun competition."
+  },
+  {
+    "id": "dec21-the-wau-wau-sisters-are",
+    "match": {
+      "name_contains": "guest event",
+      "venue_contains": "the slipper room"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-21",
+    "expires": "2026-12-21",
+    "note": "The cult cabaret duo brings its unwrapped holiday act to the LES's best-known burlesque stage."
+  },
+  {
+    "id": "dec21-phill-niblock-winter-sol",
+    "match": {
+      "name_contains": "phill niblock winter solstice 2026",
+      "venue_contains": "roulette"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-21",
+    "expires": "2026-12-21",
+    "note": "A six-hour drone-music and film marathon honouring the late minimalist Phill Niblock, held on the longest night of the year."
+  },
+  {
+    "id": "dec21-brooklyn-nets-v-portland",
+    "match": {
+      "name_contains": "brooklyn nets v. portland trail blazers",
+      "venue_contains": "barclays center"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-21",
+    "expires": "2026-12-21",
+    "note": "The Nets open a holiday-week home stand against Portland."
+  },
+  {
+    "id": "dec21-a-steel-pan-christmas-wi",
+    "match": {
+      "name_contains": "a steel pan christmas",
+      "venue_contains": "bar bayeux"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-21",
+    "expires": "2026-12-21",
+    "note": "Pannist Garvin Blake plays holiday music on steel pan at a cozy neighbourhood jazz bar."
+  },
+  {
+    "id": "dec21-rev-vince-anderson-the-l",
+    "match": {
+      "name_contains": "rev. vince anderson & the love choir xmas supertac",
+      "venue_contains": "union pool"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-21",
+    "expires": "2026-12-21",
+    "note": "Williamsburg's dirty-gospel preacher and his Love Choir play a free Christmas blowout."
+  },
+  {
+    "id": "dec21-shai-maestro-guesthouse",
+    "match": {
+      "name_contains": "shai maestro",
+      "venue_contains": "bar lunàtico"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-21",
+    "expires": "2026-12-21",
+    "note": "Pianist Shai Maestro leads a quartet in one of Brooklyn's most intimate listening rooms."
+  },
+  {
+    "id": "dec21-drawing-from-a-distance",
+    "match": {
+      "name_contains": "drawing from a distance",
+      "venue_contains": "noguchi museum"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-21",
+    "expires": "2026-12-21",
+    "note": "A free evening of drawing at the Noguchi Museum, a calm way to spend the solstice."
+  },
+  {
+    "id": "dec21-child-s-christmas-in-wal",
+    "match": {
+      "name_contains": "child's christmas in wales",
+      "venue_contains": "an beal bocht cafe"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-21",
+    "expires": "2026-12-21",
+    "note": "Dylan Thomas's holiday classic, staged at Riverdale's much-loved Irish pub."
+  },
+  {
+    "id": "dec22-coltrane-festival-the-jo",
+    "match": {
+      "name_contains": "countdown 2027 coltrane festival",
+      "venue_contains": "smoke jazz club"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-22",
+    "expires": "2026-12-22",
+    "note": "Singer Nicolas Bearde takes on the famous Coltrane–Hartman ballads, backed by Vincent Herring and Eric Scott Reed."
+  },
+  {
+    "id": "dec22-new-york-rangers-vs-new",
+    "match": {
+      "name_contains": "new york rangers vs. new jersey devils",
+      "venue_contains": "madison square garden"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-22",
+    "expires": "2026-12-22",
+    "note": "The Rangers host the Devils in a Hudson River rivalry game."
+  },
+  {
+    "id": "dec22-arturo-o-farrill-the-afr",
+    "match": {
+      "name_contains": "arturo o’farrill & the afro latin jazz orchestra",
+      "venue_contains": "the pocket jazz club"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-22",
+    "expires": "2026-12-22",
+    "note": "Arturo O'Farrill's big band plays powerhouse Afro-Latin jazz up close."
+  },
+  {
+    "id": "dec22-the-longest-harold-night",
+    "match": {
+      "name_contains": "the longest harold night of the year",
+      "venue_contains": "ucb theatre"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-22",
+    "expires": "2026-12-22",
+    "note": "A solstice edition of UCB's famous long-form improv format."
+  },
+  {
+    "id": "dec22-carol-35mm",
+    "match": {
+      "name_contains": "carol (35mm)",
+      "venue_contains": "paris theater"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-22",
+    "expires": "2026-12-22",
+    "note": "Todd Haynes's snowy, New York-set romance on 35mm at the city's last single-screen movie palace."
+  },
+  {
+    "id": "dec22-alvin-ailey-american-dan",
+    "match": {
+      "name_contains": "alvin ailey american dance theater",
+      "venue_contains": "new york city center"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-22",
+    "expires": "2026-12-22",
+    "note": "Final day of Ailey's City Center run, your last chance to see the company this season."
+  },
+  {
+    "id": "dec22-eric-benet",
+    "match": {
+      "name_contains": "eric benét",
+      "venue_contains": "sony hall"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-22",
+    "expires": "2026-12-22",
+    "note": "The R&B crooner plays a holiday-week show in a club-sized room."
+  },
+  {
+    "id": "dec22-b-horror-in-brooklyn-gre",
+    "match": {
+      "name_contains": "b-horror in brooklyn! (gremlins)",
+      "venue_contains": "brooklyn central library"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-22",
+    "expires": "2026-12-22",
+    "note": "A free screening of the ultimate Christmas creature feature at the library."
+  },
+  {
+    "id": "dec22-final-fantasy-jrpg-live",
+    "match": {
+      "name_contains": "final fantasy & jrpg live jazz night",
+      "venue_contains": "seventh heaven bar & karaoke"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-22",
+    "expires": "2026-12-22",
+    "note": "Video game soundtracks from Final Fantasy and other JRPGs, played as live jazz."
+  },
+  {
+    "id": "dec22-ken-russell-s-the-devils",
+    "match": {
+      "name_contains": "ken russell's the devils",
+      "venue_contains": "syndicated bar theater kitchen"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-22",
+    "expires": "2026-12-22",
+    "note": "Ken Russell's notorious, long-censored 1971 provocation on the big screen."
+  },
+  {
+    "id": "dec22-christmas-r-ot",
+    "match": {
+      "name_contains": "christmas r!ot",
+      "venue_contains": "wonderville"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-22",
+    "expires": "2026-12-22",
+    "note": "A free holiday music party at Bushwick's indie arcade bar."
+  },
+  {
+    "id": "dec22-tim-berne-aliya-ultan-br",
+    "match": {
+      "name_contains": "tim berne, aliya ultan, brandon seabrook, trevor d",
+      "venue_contains": "lowlands bar"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-22",
+    "expires": "2026-12-22",
+    "note": "Saxophonist Tim Berne leads a lineup of downtown avant-jazz heavyweights in a small bar."
+  },
+  {
+    "id": "dec22-the-red-room-lynchian-ja",
+    "match": {
+      "name_contains": "the red room",
+      "venue_contains": "the red pavilion"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-22",
+    "expires": "2026-12-22",
+    "note": "A moody, Twin Peaks-inspired night of noir jazz in a red-curtained Bushwick room."
+  },
+  {
+    "id": "dec22-mike-servito-all-night",
+    "match": {
+      "name_contains": "mike servito all night",
+      "venue_contains": "bossa nova civic club"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-22",
+    "expires": "2026-12-22",
+    "note": "Detroit-raised DJ Mike Servito plays an all-night set at Bushwick's sweatiest little club."
+  },
+  {
+    "id": "dec23-holiday-evening-walk-to",
+    "match": {
+      "name_contains": "holiday evening walk to washington square park via",
+      "venue_contains": "penn station"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-23",
+    "expires": "2026-12-23",
+    "note": "A group walk to see the lights, from Penn Station via the High Line and the West Village to the Washington Square arch."
+  },
+  {
+    "id": "dec23-marcus-printup-s-holiday",
+    "match": {
+      "name_contains": "marcus printup's holiday pajama party",
+      "venue_contains": "jazz at lincoln center"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-23",
+    "expires": "2026-12-23",
+    "note": "Trumpeter Marcus Printup hosts a laid-back, pajama-themed holiday jazz night."
+  },
+  {
+    "id": "dec23-theo-bleckmann-friends-h",
+    "match": {
+      "name_contains": "theo bleckmann & friends holiday concert",
+      "venue_contains": "the jazz gallery"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-23",
+    "expires": "2026-12-23",
+    "note": "Adventurous vocalist Theo Bleckmann and friends put on a holiday concert at a respected jazz loft."
+  },
+  {
+    "id": "dec23-thorgy-does-christmas",
+    "match": {
+      "name_contains": "thorgy does christmas",
+      "venue_contains": "cutting room"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-23",
+    "expires": "2026-12-23",
+    "note": "Drag Race alum Thorgy Thor brings a holiday show to the Cutting Room."
+  },
+  {
+    "id": "dec23-pretty-much-it-live",
+    "match": {
+      "name_contains": "pretty much it live",
+      "venue_contains": "caveat"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-23",
+    "expires": "2026-12-23",
+    "note": "A live taping-style edition of the Pretty Much It podcast, in person."
+  },
+  {
+    "id": "dec23-nothing-happens-film-fes",
+    "match": {
+      "name_contains": "nothing happens film fest",
+      "venue_contains": "pianos: showroom"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-23",
+    "expires": "2026-12-23",
+    "note": "A free festival of short films where, as the name promises, nothing happens."
+  },
+  {
+    "id": "dec23-new-york-knicks-vs-utah",
+    "match": {
+      "name_contains": "new york knicks vs. utah jazz",
+      "venue_contains": "madison square garden"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-23",
+    "expires": "2026-12-23",
+    "note": "The Knicks host Utah in a pre-Christmas game at the Garden."
+  },
+  {
+    "id": "dec23-how-to-live-a-jellicle-l",
+    "match": {
+      "name_contains": "how to live a jellicle life",
+      "venue_contains": "soho playhouse"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-23",
+    "expires": "2026-12-23",
+    "note": "A one-night comedic deep dive into the infamous CGI movie-musical."
+  },
+  {
+    "id": "dec23-the-hip-hop-nutcracker",
+    "match": {
+      "name_contains": "the hip hop nutcracker",
+      "venue_contains": "kings theatre"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-23",
+    "expires": "2026-12-23",
+    "note": "Tchaikovsky remixed with hip-hop dance, a DJ and a violinist, opened by MC Kurtis Blow, in Kings Theatre's gilded palace."
+  },
+  {
+    "id": "dec23-brooklyn-nets-v-san-anto",
+    "match": {
+      "name_contains": "brooklyn nets v. san antonio spurs",
+      "venue_contains": "barclays center"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-23",
+    "expires": "2026-12-23",
+    "note": "The Nets host the Spurs two nights before Christmas."
+  },
+  {
+    "id": "dec23-dead-bowl-gent-treadly-f",
+    "match": {
+      "name_contains": "dead bowl",
+      "venue_contains": "brooklyn bowl"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-23",
+    "expires": "2026-12-23",
+    "note": "Gent Treadly plays a Grateful Dead night joined by guitar virtuoso Stanley Jordan."
+  },
+  {
+    "id": "dec23-community-hole-dj-miss-p",
+    "match": {
+      "name_contains": "community hole",
+      "venue_contains": "bossa nova civic club"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-23",
+    "expires": "2026-12-23",
+    "note": "A stacked lineup of queer-scene DJs for a pre-holiday dance party."
+  },
+  {
+    "id": "dec23-holiday-market",
+    "match": {
+      "name_contains": "holiday market",
+      "venue_contains": "queens county farm museum"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-23",
+    "expires": "2026-12-23",
+    "note": "Final day of the holiday market at NYC's largest working farm."
+  },
+  {
+    "id": "dec23-elf-movie-party",
+    "match": {
+      "name_contains": "elf (movie party)",
+      "venue_contains": "alamo drafthouse"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-23",
+    "expires": "2026-12-23",
+    "note": "A sing-along movie party for Elf with the whole theater joining in."
+  },
+  {
+    "id": "dec24-christmas-eve-julbord-20",
+    "match": {
+      "name_contains": "christmas eve julbord 2026 at björk",
+      "venue_contains": "scandinavia house"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-24",
+    "expires": "2026-12-24",
+    "note": "A traditional Swedish Christmas Eve julbord feast at Scandinavia House."
+  },
+  {
+    "id": "dec24-christmas-caroling",
+    "match": {
+      "name_contains": "christmas caroling",
+      "venue_contains": "garibaldi plaza"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-24",
+    "expires": "2026-12-24",
+    "note": "Free Christmas Eve caroling in the park near the lit-up arch."
+  },
+  {
+    "id": "dec24-how-the-grinch-stole-ska",
+    "match": {
+      "name_contains": "how the grinch stole skate night",
+      "venue_contains": "davis center at the harlem mee"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-24",
+    "expires": "2026-12-24",
+    "note": "A Grinch-themed Christmas Eve skate night at Central Park's uptown rink."
+  },
+  {
+    "id": "dec24-coltrane-festival-steve",
+    "match": {
+      "name_contains": "countdown 2027 coltrane festival",
+      "venue_contains": "smoke jazz club"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-24",
+    "expires": "2026-12-24",
+    "note": "Trombonist Steve Turre joins Vincent Herring and Eric Scott Reed for Christmas Eve Coltrane."
+  },
+  {
+    "id": "dec24-christmas-eve-w-todd-bar",
+    "match": {
+      "name_contains": "christmas eve",
+      "venue_contains": "the stand nyc"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-24",
+    "expires": "2026-12-24",
+    "note": "Deadpan master Todd Barry heads a Christmas Eve stand-up lineup."
+  },
+  {
+    "id": "dec24-the-world-famous-harlem",
+    "match": {
+      "name_contains": "the world famous harlem gospel choir",
+      "venue_contains": "sony hall"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-24",
+    "expires": "2026-12-24",
+    "note": "The Harlem Gospel Choir's Christmas Eve show is a reliably uplifting way to spend the night."
+  },
+  {
+    "id": "dec24-smalls-jazz-x-mas-eve-ja",
+    "match": {
+      "name_contains": "smalls jazz",
+      "venue_contains": "smalls jazz club"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-24",
+    "expires": "2026-12-24",
+    "note": "A jam session that starts at midnight and plays you into Christmas Day in a basement jazz club."
+  },
+  {
+    "id": "dec24-kfc-christmas-eve",
+    "match": {
+      "name_contains": "kfc christmas eve",
+      "venue_contains": "kato sake works"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-24",
+    "expires": "2026-12-24",
+    "note": "A Brooklyn sake brewery's Christmas Eve party built around Japan's KFC-at-Christmas tradition."
+  },
+  {
+    "id": "dec24-adult-christmas-eve-skat",
+    "match": {
+      "name_contains": "adult christmas eve skate",
+      "venue_contains": "xanadu"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-24",
+    "expires": "2026-12-24",
+    "note": "An adults-only, all-night Christmas Eve roller skate that pays tribute to two legendary NYC rinks."
+  },
+  {
+    "id": "dec24-alison-leiby-s-christmas",
+    "match": {
+      "name_contains": "alison leiby's christmas eve spectacular",
+      "venue_contains": "greenpoint comedy club & bar"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-24",
+    "expires": "2026-12-24",
+    "note": "Comedian and writer Alison Leiby hosts her own Christmas Eve comedy show."
+  },
+  {
+    "id": "dec24-lalapajewza",
+    "match": {
+      "name_contains": "lalapajewza",
+      "venue_contains": "c'mon everybody"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-24",
+    "expires": "2026-12-24",
+    "note": "A Christmas Eve music show at C'mon Everybody for anyone who'd rather go out than stay in."
+  },
+  {
+    "id": "dec24-matt-darriau-presents-wh",
+    "match": {
+      "name_contains": "matt darriau presents",
+      "venue_contains": "barbès"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-24",
+    "expires": "2026-12-24",
+    "note": "Reedman Matt Darriau brings his Christmas Eve project to Park Slope's eclectic music bar."
+  },
+  {
+    "id": "dec24-chris-mas-eve-w-chris-lu",
+    "match": {
+      "name_contains": "chris-mas eve",
+      "venue_contains": "skinny dennis"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-24",
+    "expires": "2026-12-24",
+    "note": "Guitarist Chris Luquette plays a Christmas Eve set at Williamsburg's honky-tonk bar."
+  },
+  {
+    "id": "dec24-john-shannon-walsh-chris",
+    "match": {
+      "name_contains": "john & shannon walsh christmas eve spectacular",
+      "venue_contains": "an beal bocht cafe"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-24",
+    "expires": "2026-12-24",
+    "note": "A Christmas Eve music night with John and Shannon Walsh at Riverdale's Irish pub."
   }
 ]
