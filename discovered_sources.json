@@ -1064,21 +1064,6 @@
   ],
   "pending": [
     {
-      "name": "Hostos Center (own calendar)",
-      "venue": "450 Grand Concourse, The Bronx, NY, United States, New York 10451",
-      "url": "https://www.hostoscenter.org/events",
-      "scraper": "html_cards",
-      "kwargs": {
-        "venue": "450 Grand Concourse, The Bronx, NY, United States, New York 10451"
-      },
-      "default_category": null,
-      "from_website": "https://hostoscenter.org/",
-      "website_from": "linked from its listings",
-      "added": "2026-11-23",
-      "check": "5 upcoming, 3 match aggregator listings, 2 not on aggregators, 0 with descriptions, 1 with prices",
-      "note": "Hostos Center: html_cards takes the description as the title; needs a hand-written scraper (the page is a hand-built Wix layout, not Wix Events; 5 shows, tickets via mpv.tickets.com)"
-    },
-    {
       "name": "BrownstoneJAZZ (TicketWeb)",
       "venue": "BrownstoneJAZZ",
       "url": "https://www.ticketweb.com/venue/brownstonejazz-brooklyn-ny/417015",

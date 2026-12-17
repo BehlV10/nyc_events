@@ -290,22 +290,21 @@ class AlamoDrafthouseTests(unittest.TestCase):
 
 class BlueNoteTests(unittest.TestCase):
     def test_parses_show_groups(self):
-        soon = datetime.now() + timedelta(days=10)   # a fixed date stops parsing once it has passed
-        day = f"{soon:%a}, {soon:%b} {soon.day}"
-        html = f"""
+        day = datetime.now(scrapers.EASTERN).date() + timedelta(days=3)  # was a fixed "Tue, Dec 15", which went stale
+        html = """
         <li class="show-group">
             <h2>Vic Mensa Live</h2>
             <ul class="group-events">
                 <li class="event">
                     <time>
-                        <span class="day">{day}</span>
+                        <span class="day">{day:%a}, {day:%b} {day.day}</span>
                         <span class="time">8:00 PM</span>
                     </time>
                     <a class="buy-tickets" href="https://ticketweb.com/event/123">Buy Tickets</a>
                 </li>
             </ul>
         </li>
-        """
+        """.format(day=day)
         resp = mock.Mock(status_code=200, text=html)
         with mock.patch.object(scrapers._SESSION, "get", return_value=resp):
             events = scrapers.scrape_bluenote(None, "ua")
