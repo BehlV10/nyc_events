@@ -104,6 +104,8 @@ def event_record(e, city, area_fn=None, geo_fn=None, tz=EASTERN):
             pass
     if e.get("sold_out"):
         rec["sold_out"] = True
+    if city == "nyc" and e.get("_venue_slug"):
+        rec["venue_slug"] = e["_venue_slug"]   # its /venues/<slug>/ page lists it (venue_pages.venue_index)
     if e.get("_rank") is not None:
         rec["rank"] = e["_rank"]   # event_rank: how strong a pick it is, 0-100
     return {k: v for k, v in rec.items() if v is not None}
