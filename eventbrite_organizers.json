@@ -3230,6 +3230,34 @@
    "name": "NYC Dope! Dance Party",
    "category": "party",
    "added": "2026-12-14"
+  },
+  {
+   "id": "18937858505",
+   "kind": "organizer",
+   "name": "Bronx Council on the Arts",
+   "category": "art",
+   "added": "2026-12-16"
+  },
+  {
+   "id": "16064810973",
+   "kind": "organizer",
+   "name": "Rocking the Boat",
+   "category": "outdoors",
+   "added": "2026-12-16"
+  },
+  {
+   "id": "17879465253",
+   "kind": "organizer",
+   "name": "En Foco",
+   "category": "art",
+   "added": "2026-12-16"
+  },
+  {
+   "id": "26363434211",
+   "kind": "organizer",
+   "name": "Christ Church Riverdale (concerts)",
+   "category": "music",
+   "added": "2026-12-16"
   }
  ],
  "excluded": [
@@ -3606,6 +3634,13 @@
    "kind": "organizer",
    "name": "Lower Deck Productions",
    "reason": "reposts Comic Strip Live shows, the same night twice (\"CYBER MONDAY BOGO SALE: ...\") (Dec 2026)"
+  },
+  {
+   "id": "68790062153",
+   "kind": "organizer",
+   "name": "Lifestyle Fridays promoter (via Bronx Tourism Council)",
+   "reason": "Queens/Brooklyn lounge parties, not Bronx events",
+   "added": "2026-12-16"
   }
  ],
  "pending": [

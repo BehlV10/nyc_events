@@ -468,6 +468,29 @@ class ElevenVenueReaders(unittest.TestCase):
             "/cafe": f"<h1>Community Caf\u00e9</h1><p>HOLIGAY SOIR\u00c9E</p><p>{a:%A}, {_day(a)}, 6-9 PM</p>"})
         self.assertEqual(self._times(got), [("Party Dish", a, 19), ("Party Dish", b, 19), ("Holigay Soir\u00e9e", a, 18)])
 
+    def test_hostos_cards(self):
+        a, b = TODAY + timedelta(days=5), TODAY + timedelta(days=60)
+        start, end = TODAY - timedelta(days=5), TODAY + timedelta(days=40)
+
+        def card(head, when, link):
+            rich = lambda lines: '<div class="wixui-rich-text">' + "".join(f"<p>{x}</p>" for x in lines) + "</div>"
+            return (f'<div class="wixui-repeater__item">{rich(head)}{rich(when)}{rich(["A blurb about the show."])}'
+                    f'<a href="{link}">MORE INFO</a><a href="https://mpv.tickets.com/1">TICKETS</a></div>')
+        got = self._read(scrapers.scrape_hostos, {"/": "".join([
+            card(["FOR SCHOOLS &amp; DAYTIME GROUPS", "Papo Vázquez", "Holiday Jazz", "&amp; Latin Jazz Parranda", "FREE ADMISSION | RSVP REQUIRED"],
+                 [f"{a:%A}, {_day(a)} | 11:00 AM", f"{a:%A}, {_day(a)} | 12:30 PM"], "/day"),
+            card(["A Grand Pistachio Production", "LAYER THE WALLS PART II"], [f"{a:%A}, {_day(a)} | 2:00 PM"], "/walls"),
+            card(["Too Far Out"], [f"{b:%A}, {_day(b)} | 3:00 PM"], "/far"),
+            card(["Residency Exhibition"], ["On View:", f"{_day(start)}, {start.year} -", f"{_day(end)}, {end.year}"], "/show")])})
+        shows = [e for e in got if e["date"]]
+        self.assertEqual(self._times(shows), [
+            ("Papo Vázquez: Holiday Jazz & Latin Jazz Parranda (daytime show for schools & groups)", a, 11),
+            ("Papo Vázquez: Holiday Jazz & Latin Jazz Parranda (daytime show for schools & groups)", a, 12),
+            ("Layer the Walls Part II", a, 14)])
+        self.assertEqual((shows[0]["price"], shows[0]["url"], shows[2]["price"]), ("Free", "https://x.org/day", None))
+        ex, = [e for e in got if not e["date"]]
+        self.assertEqual((ex["name"], ex["ends"], ex["category"]), ("Residency Exhibition", end.isoformat(), "art"))
+
     def test_triskelion(self):
         a = TODAY + timedelta(days=5)
         got = self._read(scrapers.scrape_triskelion, {

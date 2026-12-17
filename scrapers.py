@@ -17636,6 +17636,71 @@ def scrape_target_margin(url, ua, venue="Target Margin Theater", address="232 52
     return events
 
 
+_HOSTOS_TAGS = re.compile(r"^(?:for schools.*|free admission|rsvp required|free|sold out)$", re.I)
+_HOSTOS_SLOT = re.compile(r"(?:(?:mon|tues|wednes|thurs|fri|satur|sun)day,?\s*)?(" + _FULL_MONTHS_RE + r"\s+\d{1,2})\s*\|\s*(\d{1,2}(?::\d{2})?\s*[ap]\.?m)", re.I)
+
+
+def _hostos_case(text):
+    """"LAYER THE WALLS PART II" -> "Layer the Walls Part II"; mixed case is left alone."""
+    if not text.isupper():
+        return text
+    small = {"a", "an", "and", "the", "of", "in", "on", "at", "to", "for", "with", "y", "de", "la", "el"}
+    words = text.lower().split()
+    return " ".join(w.upper() if re.fullmatch(r"[ivx]+", w) else w if i and w in small else w[:1].upper() + w[1:]
+                    for i, w in enumerate(words))
+
+
+def scrape_hostos(url, ua, venue="Hostos Center for the Arts & Culture", address="450 Grand Concourse, Bronx, NY 10451"):
+    """Hostos Center's Upcoming Events (a Wix repeater). Each card has a title block (often the company
+    first, then the show), a block of "Friday, December 18 | 11:00 AM" lines or "On View: December 10, 2026 -
+    February 4, 2027", a blurb, and MORE INFO / TICKETS links."""
+    today, events = datetime.now(EASTERN).date(), []
+    last = today + timedelta(days=HORIZON_DAYS)
+    cards = fetch_soup(url, ua).select(".wixui-repeater__item")
+    for card in cards:
+        blocks = [[" ".join(s.split()) for s in b.stripped_strings] for b in card.select("div.wixui-rich-text")]
+        blocks = [b for b in blocks if b]
+        if len(blocks) < 2:
+            continue
+        head = [x.strip() for s in blocks[0] for x in s.split("|") if x.strip()]
+        when = " ".join(blocks[1])
+        tags = [s for s in head if _HOSTOS_TAGS.match(s)]
+        parts = [s for s in head if not _HOSTOS_TAGS.match(s)]
+        if not parts:
+            continue
+        if len(parts) > 1 and re.search(r"\b(?:production|presents?)$", parts[0], re.I):
+            parts = parts[1:]
+        # "Papo Vázquez | Holiday Jazz | & Latin Jazz Parranda": the first line is who, the rest is the show
+        if not parts[0].isupper() and (len(parts) > 2 or len(parts) == 2 and parts[1].isupper()):
+            name = f"{parts[0]}: {' '.join(_hostos_case(p) for p in parts[1:])}"
+        else:
+            name = " ".join(_hostos_case(p) for p in parts)
+        if any(t.lower().startswith("for schools") for t in tags):
+            name += " (daytime show for schools & groups)"
+        more = next((a["href"] for a in card.find_all("a", href=True) if a.get_text(strip=True).upper() == "MORE INFO"), None)
+        page = urljoin(url, more) if more else url
+        blurb = max(blocks[2:], key=lambda b: len(" ".join(b)), default=[])
+        extra = {"description": " ".join(blurb)[:600] or None,
+                 "price": "Free" if any(t.lower().startswith("free") for t in tags) else None}
+        slots = [(m.group(1), m.group(m.lastindex)) for m in _HOSTOS_SLOT.finditer(when)]
+        if slots:
+            for day_text, clock_text in dict.fromkeys(slots):
+                run, clock = _run_dates(day_text, today), _stage_clock(clock_text)
+                if not run or not clock or not today <= run[0] <= last:
+                    continue
+                events.append({"name": name, "date": _eastern_iso(run[0], clock), "url": page, "venue": venue,
+                               "address": address, "category": None, **extra})
+        elif re.match(r"on view", when, re.I):
+            run = _run_dates(_plain_run_text(when), today)
+            if run and run[1] >= today and run[0] <= last:
+                event = _run_event(name, page, run, today, venue, address)
+                event.update(category="art", description=extra["description"])
+                events.append(event)
+    if not cards:
+        raise RuntimeError("Hostos: no event cards (layout changed?)")
+    return events
+
+
 def scrape_triskelion(url, ua, venue="Triskelion Arts", address="106 Calyer St, Brooklyn, NY 11222"):
     """Triskelion Arts: the homepage links the season's page, whose cards read "ARTIST | OCT 15-17"; the
     show's own page gives the curtain time, the same every night."""
@@ -18982,6 +19047,7 @@ _ALL_VENUES = [
     {"name": "Triskelion Arts", "url": "https://www.triskelionarts.org/", "ua": UA_CHROME, "scraper": scrape_triskelion, "default_category": "dance"},
     {"name": "Heights Players", "url": "https://www.heightsplayers.org/", "ua": UA_CHROME, "scraper": scrape_heights_players, "default_category": "theater"},
     {"name": "Theater 555", "url": "https://www.theater555.com/upcoming", "ua": UA_CHROME, "scraper": scrape_theater_555, "default_category": "theater"},
+    {"name": "Hostos Center for the Arts & Culture", "url": "https://www.hostoscenter.org/events", "ua": UA_CHROME, "scraper": scrape_hostos, "default_category": "theater"},
     {"name": "Company XIV", "url": "https://companyxiv.com/tickets/", "ua": UA_CHROME, "scraper": scrape_company_xiv, "default_category": "theater"},
     {"name": "Paris Theater", "url": "https://www.paristheaternyc.com/", "ua": UA_CHROME, "scraper": scrape_paris_theater, "default_category": "film"},
     {"name": "Harvestworks", "url": "https://www.harvestworks.org/events/", "ua": UA_CHROME, "scraper": scrape_harvestworks, "default_category": "art"},
