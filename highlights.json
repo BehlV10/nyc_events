@@ -10771,5 +10771,125 @@
     "start_date": "2026-12-24",
     "expires": "2026-12-24",
     "note": "A Christmas Eve music night with John and Shannon Walsh at Riverdale's Irish pub."
+  },
+  {
+    "id": "dec18-the-slackers",
+    "match": {
+      "name_contains": "the slackers",
+      "venue_contains": "le poisson rouge"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-18",
+    "expires": "2026-12-18",
+    "note": "The longtime NYC ska and rocksteady band brings a Friday night set to Bleecker Street."
+  },
+  {
+    "id": "dec18-a-people-s-holiday-mill",
+    "match": {
+      "name_contains": "a people's holiday",
+      "venue_contains": "maysles documentary center"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-18",
+    "expires": "2026-12-18",
+    "note": "A free Friday evening double-feature screening at Harlem's independent documentary cinema."
+  },
+  {
+    "id": "dec18-big-band-holidays-the-ja",
+    "match": {
+      "name_contains": "big band holidays the jazz at lincoln center orche",
+      "venue_contains": "frederick p. rose hall, jazz a"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-18",
+    "expires": "2026-12-18",
+    "note": "Final performance of the run for the Jazz at Lincoln Center Orchestra's annual big band holiday concert."
+  },
+  {
+    "id": "dec18-esperanza-spalding-2",
+    "match": {
+      "name_contains": "esperanza spalding",
+      "venue_contains": "carnegie hall"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-18",
+    "expires": "2026-12-18",
+    "note": "The acclaimed bassist, vocalist, and composer plays a one-night-only Friday evening set at Carnegie Hall."
+  },
+  {
+    "id": "dec18-dyker-heights-lights-wal",
+    "match": {
+      "name_contains": "dyker heights  lights walk #1",
+      "venue_contains": "dyker heights"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-18",
+    "expires": "2026-12-18",
+    "note": "A free community group walk to take in Brooklyn's famous over-the-top holiday light displays together."
+  },
+  {
+    "id": "dec18-rhythm-blades-santa-roll",
+    "match": {
+      "name_contains": "rhythm & blades",
+      "venue_contains": "xanadu"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-18",
+    "expires": "2026-12-18",
+    "note": "A festive holiday roller-skating night marking the Season 2 finale of Rhythm & Blades at Bushwick's retro rink."
+  },
+  {
+    "id": "dec18-kush-abadey-trio-w-melis",
+    "match": {
+      "name_contains": "kush abadey trio w/melissa aldana, thomas morgan",
+      "venue_contains": "bar bayeux"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-18",
+    "expires": "2026-12-18",
+    "note": "Drummer Kush Abadey leads a free Friday night jazz set alongside saxophonist Melissa Aldana and bassist Thomas Morgan."
+  },
+  {
+    "id": "dec18-wbb-movie-night-tokyo-go",
+    "match": {
+      "name_contains": "wbb movie night",
+      "venue_contains": "the world’s borough bookshop, "
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-18",
+    "expires": "2026-12-18",
+    "note": "Catch a cozy neighborhood screening of Satoshi Kon's beloved holiday anime film at Jackson Heights' indie bookshop."
+  },
+  {
+    "id": "dec18-parquet-courts-silk-fenc",
+    "match": {
+      "name_contains": "parquet courts, silk fence",
+      "venue_contains": "tv eye"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-18",
+    "expires": "2026-12-18",
+    "note": "Indie post-punk staples Parquet Courts play an intimate Friday night bill in Ridgewood with Silk Fence."
+  },
+  {
+    "id": "dec18-freedman-fridays-boots-i",
+    "match": {
+      "name_contains": "freedman fridays presents",
+      "venue_contains": "andrew freedman home"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-18",
+    "expires": "2026-12-18",
+    "note": "A themed \"Boots in The Boogie Down\" edition of Freedman Fridays, bringing an evening arts and community gathering to the historic Andrew Freedman Home."
   }
 ]
