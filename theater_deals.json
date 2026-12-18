@@ -3,7 +3,7 @@
   {
    "name": "& Juliet",
    "venue": "Stephen Sondheim Theatre",
-   "price": 109,
+   "price": 140,
    "lottery": null,
    "category": "Musicals",
    "url": "https://www.todaytix.com/nyc/shows/25598-and-juliet-on-broadway"
@@ -19,7 +19,7 @@
   {
    "name": "A View from the Bridge",
    "venue": "La MaMa Experimental Theatre Club",
-   "price": 99,
+   "price": 149,
    "lottery": 10,
    "category": "Plays",
    "url": "https://www.todaytix.com/nyc/shows/46495-a-view-from-the-bridge"
@@ -131,7 +131,7 @@
   {
    "name": "Just in Time",
    "venue": "Circle In The Square Theater",
-   "price": 87,
+   "price": 77,
    "lottery": null,
    "category": "Musicals",
    "url": "https://www.todaytix.com/nyc/shows/42905-just-in-time-on-broadway"
@@ -219,7 +219,7 @@
   {
    "name": "SIX",
    "venue": "Lena Horne Theatre",
-   "price": 82,
+   "price": 92,
    "lottery": null,
    "category": "Musicals",
    "url": "https://www.todaytix.com/nyc/shows/20737-six-on-broadway"
@@ -227,7 +227,7 @@
   {
    "name": "Slam Frank",
    "venue": "Orpheum Theatre",
-   "price": 59,
+   "price": 72,
    "lottery": null,
    "category": "Musicals",
    "url": "https://www.todaytix.com/nyc/shows/47340-slam-frank"
@@ -267,7 +267,7 @@
   {
    "name": "The Great Gatsby",
    "venue": "Broadway Theatre",
-   "price": 62,
+   "price": 59,
    "lottery": null,
    "category": "Musicals",
    "url": "https://www.todaytix.com/nyc/shows/38749-the-great-gatsby-on-broadway"
@@ -337,7 +337,7 @@
    "url": "https://www.todaytix.com/nyc/shows/1-wicked"
   }
  ],
- "fetched_at": "2026-12-17T17:17:58+00:00",
+ "fetched_at": "2026-12-18T16:04:10+00:00",
  "broadway": {
   "week_of": "2026-12-14",
   "shows": [
