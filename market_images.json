@@ -139,6 +139,10 @@
     "checked": "2026-12-04",
     "image": "https://images.lumacdn.com/cdn-cgi/image/format=auto,fit=cover,dpr=1,anim=false,background=white,quality=75,width=800,height=420/event-social/ks/5d92682d-aeef-4072-88b6-bf8316b73263.png"
   },
+  "https://metrograph.com/film/9999001223-the-muppet-christmas-carol/": {
+    "checked": "2026-12-19",
+    "image": "https://metrograph.com/wp-content/uploads/2025/11/THE-MUPPET-CHRISTMAS-CAROL_1.jpeg"
+  },
   "https://mocada.org/event/the-lay-outs-buyblk-byblk-x-mocada-holiday-pop-up-market/": {
     "checked": "2026-12-17",
     "image": ""
@@ -255,6 +259,10 @@
     "checked": "2026-12-12",
     "image": ""
   },
+  "https://queensmuseum.org/event/community-posada-posada-comunitaria-consulate-general-mexico-2026/": {
+    "checked": "2026-12-19",
+    "image": ""
+  },
   "https://ra.co/events/2527683": {
     "checked": "2026-12-05",
     "image": ""
@@ -327,6 +335,10 @@
     "checked": "2026-12-14",
     "image": ""
   },
+  "https://themidwaysf.com/events/subculture-vs-kearnage-c1b4fd9b-9bd?from=%2Fevents": {
+    "checked": "2026-12-19",
+    "image": "https://themidwaysf.com/artwork/s-26862570d31f1107d0aa0acf14792add520f854afcea39f046e58bac95568d93.webp"
+  },
   "https://theuctheatre.org/shows/ben-harper-and-the-innocent-criminals-17-dec": {
     "checked": "2026-12-10",
     "image": "https://cdn.prod.website-files.com/68b755d7b21daac24102396b/6aeba9b8df79ca7fb6c04a0e_1_-_Preferred.jpeg"
@@ -339,8 +351,16 @@
     "checked": "2026-12-06",
     "image": ""
   },
+  "https://ticketmaster.com/bulin-47-dame-hombro-world-tour-new-york-new-york-12-26-2026/event/00006569DD9FCFE0": {
+    "checked": "2026-12-19",
+    "image": ""
+  },
   "https://ticketmaster.com/jonas-brothers-the-burning-up-tour-belmont-park-new-york-12-19-2026/event/3000650D997F2A93": {
     "checked": "2026-12-14",
+    "image": ""
+  },
+  "https://ticketmaster.com/wwe-souvenir-ticket-new-york-new-york-12-26-2026/event/3B00653EF762C1EF": {
+    "checked": "2026-12-19",
     "image": ""
   },
   "https://tickets.venuepilot.com/e/crush3d-2026-12-04-trans-pecos-ridgewood-queens-b860e7": {
@@ -424,7 +444,7 @@
     "image": ""
   },
   "https://www.axs.com/events/1726749/joe-mcginty-the-losers-lounge-present-the-bowie-birthday-party-tickets": {
-    "checked": "2026-12-04",
+    "checked": "2026-12-19",
     "image": ""
   },
   "https://www.boletosexpress.com/cuentosconsanta/90136/": {
@@ -531,13 +551,25 @@
     "checked": "2026-12-15",
     "image": ""
   },
+  "https://www.carnegiehall.org/Calendar/2026/12/21/Oratorio-Society-of-New-York-0700PM": {
+    "checked": "2026-12-19",
+    "image": ""
+  },
+  "https://www.carnegiehall.org/Calendar/2026/12/23/The-Masterwork-Chorus-with-Orchestra-0730PM": {
+    "checked": "2026-12-19",
+    "image": ""
+  },
   "https://www.carnegiehall.org/calendar": {
     "checked": "2026-12-10",
     "image": "https://carnegiehall.imgix.net:443/-/media/CarnegieHall/Images/Visit/Neighborhood-Guide/Carnegie-Hall-night-exterior-Updated-21-22.jpg?fit=crop&crop=faces&w=1200&h=630"
   },
   "https://www.chelseaflea.com/": {
-    "checked": "2026-12-04",
+    "checked": "2026-12-19",
     "image": ""
+  },
+  "https://www.coneyisland.com/event/cemeterycinema121926": {
+    "checked": "2026-12-19",
+    "image": "http://static1.squarespace.com/static/624e265c7aec572259a95c09/624e2899811eb03399e5899d/6ae28bd0aa6bfb14e288ec77/1795878731600/Revenge.jpg?format=1500w"
   },
   "https://www.coneyisland.com/event/holidaymarket121326": {
     "checked": "2026-12-06",
@@ -550,6 +582,10 @@
   "https://www.eventbrite.com/e/the-cozy-christmas-market-tickets-2005050452879?aff=oddtdtcreator": {
     "checked": "2026-12-10",
     "image": "https://www.eventbrite.com/_next/image?url=https%3A%2F%2Fimg.evbuc.com%2Fhttps%253A%252F%252Fcdn.evbuc.com%252Fimages%252F1198269616%252F2579970033481%252F1%252Foriginal.20261118-200019%3Fcrop%3Dfocalpoint%26fit%3Dcrop%26w%3D940%26auto%3Dformat%252Ccompress%26q%3D75%26sharp%3D10%26fp-x%3D0.482%26fp-y%3D0.132%26s%3D043597daaa4a0b1de955aeb26d0d573d&w=940&q=75"
+  },
+  "https://www.ferrybuildingmarketplace.com/events/maum-market/": {
+    "checked": "2026-12-19",
+    "image": ""
   },
   "https://www.flushingtownhall.org/show-details/fallow-frames-biennial-book-launch-film-screening": {
     "checked": "2026-12-05",
@@ -594,6 +630,10 @@
   "https://www.lindyinthepark.com/": {
     "checked": "2026-12-10",
     "image": ""
+  },
+  "https://www.louisarmstronghouse.org/event-details/sullivan-fortner/": {
+    "checked": "2026-12-19",
+    "image": "https://lahm.sfo3.digitaloceanspaces.com/wp-content/uploads/2026/11/07090855/Sullivan-Fortner-819x1024.png"
   },
   "https://www.meetup.com/boomer-women-with-time-sense-of-humor-pandemic-style/events/317415746/": {
     "checked": "2026-12-10",
@@ -645,6 +685,10 @@
   },
   "https://www.nycgovparks.org/events/2026/12/17/winter-lantern-festival": {
     "checked": "2026-12-17",
+    "image": ""
+  },
+  "https://www.nycgovparks.org/events/2026/12/19/seal-exploration": {
+    "checked": "2026-12-19",
     "image": ""
   },
   "https://www.nytransitmuseum.org/program/2026holidayrides/2026-12-13/": {
@@ -754,5 +798,9 @@
   "https://www.wavehill.org/calendar/artisan-market-2026-sun": {
     "checked": "2026-12-05",
     "image": "https://www.wavehill.org/uploads/programs/_1200x630_crop_center-center_none/wave-hill_Winter-Haven-Artisan-Market_credit-Erica-Berger.jpg"
+  },
+  "https://www.wavehill.org/calendar/winter-solstice-ball-2026": {
+    "checked": "2026-12-19",
+    "image": "https://www.wavehill.org/uploads/programs/_1200x630_crop_center-center_none/241207__Dave-Sanders-WinterHavenWishes3.jpg"
   }
 }

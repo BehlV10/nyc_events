@@ -33,9 +33,17 @@
    "url": "https://www.todaytix.com/nyc/shows/105-aladdin-on-broadway"
   },
   {
+   "name": "AMAZE Magic",
+   "venue": "New World Stages",
+   "price": 58,
+   "lottery": null,
+   "category": "Plays",
+   "url": "https://www.todaytix.com/nyc/shows/44453-amaze-magic"
+  },
+  {
    "name": "Buena Vista Social Club",
    "venue": "Gerald Schoenfeld Theatre ",
-   "price": 62,
+   "price": 82,
    "lottery": null,
    "category": "Musicals",
    "url": "https://www.todaytix.com/nyc/shows/31351-buena-vista-social-club"
@@ -113,6 +121,14 @@
    "url": "https://www.todaytix.com/nyc/shows/47840-here-there-are-blueberries"
   },
   {
+   "name": "Imitation of Life",
+   "venue": "The Shed",
+   "price": 91,
+   "lottery": null,
+   "category": "Musicals",
+   "url": "https://www.todaytix.com/nyc/shows/46309-imitation-of-life"
+  },
+  {
    "name": "Inter Alia",
    "venue": "Music Box Theatre",
    "price": 63,
@@ -131,18 +147,10 @@
   {
    "name": "Just in Time",
    "venue": "Circle In The Square Theater",
-   "price": 77,
+   "price": 87,
    "lottery": null,
    "category": "Musicals",
    "url": "https://www.todaytix.com/nyc/shows/42905-just-in-time-on-broadway"
-  },
-  {
-   "name": "Masquerade",
-   "venue": "Masquerade",
-   "price": 199,
-   "lottery": null,
-   "category": "Musicals",
-   "url": "https://www.todaytix.com/nyc/shows/44745-masquerade"
   },
   {
    "name": "Maybe Happy Ending",
@@ -179,7 +187,7 @@
   {
    "name": "Now You See Me Live",
    "venue": "Al Hirschfeld Theatre",
-   "price": 58,
+   "price": 52,
    "lottery": null,
    "category": "Plays",
    "url": "https://www.todaytix.com/nyc/shows/48040-now-you-see-me-live"
@@ -223,14 +231,6 @@
    "lottery": null,
    "category": "Musicals",
    "url": "https://www.todaytix.com/nyc/shows/20737-six-on-broadway"
-  },
-  {
-   "name": "Slam Frank",
-   "venue": "Orpheum Theatre",
-   "price": 72,
-   "lottery": null,
-   "category": "Musicals",
-   "url": "https://www.todaytix.com/nyc/shows/47340-slam-frank"
   },
   {
    "name": "Spring Awakening",
@@ -337,7 +337,7 @@
    "url": "https://www.todaytix.com/nyc/shows/1-wicked"
   }
  ],
- "fetched_at": "2026-12-18T16:04:10+00:00",
+ "fetched_at": "2026-12-19T15:23:01+00:00",
  "broadway": {
   "week_of": "2026-12-14",
   "shows": [
