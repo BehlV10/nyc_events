@@ -1106,6 +1106,109 @@
       "venue_name": "Kingsbridge Historical Society (Edgehill)",
       "default_category": "community",
       "added": "2026-12-20"
+    },
+    {
+      "name": "ErF Studios (own calendar)",
+      "venue": "ErF Studios",
+      "url": "https://www.erf.nyc/events",
+      "scraper": "jsonld",
+      "kwargs": {
+        "venue": "ErF Studios",
+        "address": "1 Ingraham St, Brooklyn, NY 11237"
+      },
+      "default_category": "music",
+      "added": "2026-12-20",
+      "found_via": "discover_venues"
+    },
+    {
+      "name": "Moondog HiFi (DICE)",
+      "venue": "Moondog HiFi",
+      "url": "https://dice.fm/venue/15103",
+      "scraper": "dice_venue",
+      "default_category": "music",
+      "added": "2026-12-20",
+      "venue_name": "Moondog HiFi",
+      "found_via": "discover_venues"
+    },
+    {
+      "name": "The Rockaway Hotel (DICE)",
+      "venue": "The Rockaway Hotel",
+      "url": "https://dice.fm/venue/12013",
+      "scraper": "dice_venue",
+      "default_category": "music",
+      "added": "2026-12-20",
+      "venue_name": "The Rockaway Hotel",
+      "found_via": "discover_venues"
+    },
+    {
+      "name": "Boho Oasis (DICE)",
+      "venue": "Boho Oasis",
+      "url": "https://dice.fm/venue/19894",
+      "scraper": "dice_venue",
+      "default_category": "clubbing",
+      "added": "2026-12-20",
+      "venue_name": "Boho Oasis",
+      "found_via": "discover_venues"
+    },
+    {
+      "name": "Michiko Studios (DICE)",
+      "venue": "Michiko Studios",
+      "url": "https://dice.fm/venue/18092",
+      "scraper": "dice_venue",
+      "default_category": "clubbing",
+      "added": "2026-12-20",
+      "venue_name": "Michiko Studios",
+      "found_via": "discover_venues"
+    },
+    {
+      "name": "PHD Lounge (DICE)",
+      "venue": "PHD Lounge",
+      "url": "https://dice.fm/venue/15264",
+      "scraper": "dice_venue",
+      "default_category": "clubbing",
+      "added": "2026-12-20",
+      "venue_name": "PHD Lounge",
+      "found_via": "discover_venues"
+    },
+    {
+      "name": "Sela V Hotel (DICE)",
+      "venue": "Sela V Hotel",
+      "url": "https://dice.fm/venue/19846",
+      "scraper": "dice_venue",
+      "default_category": "clubbing",
+      "added": "2026-12-20",
+      "venue_name": "Sela V Hotel",
+      "found_via": "discover_venues"
+    },
+    {
+      "name": "Arlo SoHo (DICE)",
+      "venue": "Arlo SoHo",
+      "url": "https://dice.fm/venue/16669",
+      "scraper": "dice_venue",
+      "default_category": "clubbing",
+      "added": "2026-12-20",
+      "venue_name": "Arlo SoHo",
+      "found_via": "discover_venues"
+    },
+    {
+      "name": "1 Hotel Central Park (DICE)",
+      "venue": "1 Hotel Central Park",
+      "url": "https://dice.fm/venue/17983",
+      "scraper": "dice_venue",
+      "default_category": "clubbing",
+      "added": "2026-12-20",
+      "venue_name": "1 Hotel Central Park",
+      "found_via": "discover_venues"
+    },
+    {
+      "name": "Room Service (DICE)",
+      "venue": "Room Service",
+      "url": "https://dice.fm/venue/20957",
+      "scraper": "dice_venue",
+      "default_category": "clubbing",
+      "added": "2026-12-20",
+      "venue_name": "Room Service",
+      "found_via": "discover_venues"
     }
   ],
   "pending": [
