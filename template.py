@@ -82,7 +82,7 @@ from nyc_geo import TRISTATE_NEEDLES, borough_at, outside_area
 
 # Buckets hidden until the visitor opts in (library ESL classes, job fairs, toddler storytimes,
 # Fever's ad-like "experiences").
-DEFAULT_UNCHECKED_BUCKETS = {"Dance Classes", "Classes & Services", "Kids & Family", "Deals & Specials", "Tech & Startups", "Boat Parties & Cruises", "Ticketed Experiences"}
+DEFAULT_UNCHECKED_BUCKETS = {"Dance Classes", "Classes & Services", "Kids & Family", "Deals & Specials", "Boat Parties & Cruises", "Ticketed Experiences"}
 
 # Active CityConfig while rendering a non-NYC city subpage (e.g. /sanfrancisco/); None = NYC default.
 # A ContextVar (not a module global) so concurrent renders on the threaded dev server can't mix cities.
