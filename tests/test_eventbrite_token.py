@@ -38,5 +38,37 @@ class EventbriteTokenTest(unittest.TestCase):
             self.assertIn("EVENTBRITE_TOKEN: ${{ secrets.EVENTBRITE_TOKEN }}", f.read())
 
 
+
+class EventbriteRefusalScopeTest(unittest.TestCase):
+    """Dec 15-20, 2026: one 403 on www.eventbrite.com stopped all ~480 organizer feeds for the run,
+    though the API itself still answered. The API now has its own refusal."""
+
+    def setUp(self):
+        scrapers.HOST_GATE.reset()
+
+    def tearDown(self):
+        scrapers.HOST_GATE.reset()
+
+    def test_page_refusal_does_not_stop_the_api(self):
+        api = "https://www.eventbrite.com/api/v3/organizers/1/events/"
+        page = "https://www.eventbrite.com/d/ny--new-york/nypl/"
+        self.assertEqual(scrapers._refusal_key(api, "www.eventbrite.com"), "www.eventbrite.com/api")
+        self.assertEqual(scrapers._refusal_key(page, "www.eventbrite.com"), "www.eventbrite.com")
+        self.assertEqual(scrapers._refusal_key("https://example.com/api/x", "example.com"), "example.com")
+        scrapers.HOST_GATE.refuse("www.eventbrite.com", "403")
+        ok = mock.Mock(status_code=200)
+        with mock.patch("requests.Session.request", return_value=ok):
+            self.assertIs(scrapers._SESSION.get(api), ok)
+            with self.assertRaises(scrapers.SiteRefused):
+                scrapers._SESSION.get(page)
+
+    def test_health_report_keeps_them_apart(self):
+        import source_health
+        venues = [{"venue": "Org", "url": "https://www.eventbrite.com/api/v3/organizers/1/events/", "events": []},
+                  {"venue": "Search", "url": "https://www.eventbrite.com/d/ny--new-york/nypl/", "events": []}]
+        rows = {r["source"]: r["status"] for r in source_health.source_status(venues, {"www.eventbrite.com": "403"})}
+        self.assertEqual(rows["Search"], "refused")
+        self.assertNotEqual(rows["Org"], "refused")
+
 if __name__ == "__main__":
     unittest.main()

@@ -81,8 +81,14 @@ def source_status(venues, refused=None, now=None, days=WINDOW_DAYS):
         times = sorted(t for t in (_when(e) for e in ev_list) if t and t >= now - timedelta(hours=6))
         ongoing = sum(1 for e in ev_list if _is_active_ongoing(e, today))
         near = sum(1 for t in times if t <= soon) + ongoing
-        host = urlparse(v.get("url") or "").netloc.lower()
-        refusal = next((r for h, r in refused.items() if host == h or host.endswith("." + h) or h.endswith("." + host)), None)
+        parsed = urlparse(v.get("url") or "")
+        host = parsed.netloc.lower()
+        if host.endswith("eventbrite.com") and parsed.path.startswith("/api/"):
+            # Eventbrite's API is refused separately from its pages (scrapers._refusal_key).
+            refusal = refused.get(host + "/api")
+        else:
+            refusal = next((r for h, r in refused.items()
+                            if "/" not in h and (host == h or host.endswith("." + h) or h.endswith("." + host))), None)
         if str(v.get("error") or "").startswith("skipped:"):
             # Not tried: its site failed several times in a row earlier this run (often the network,
             # not the source), so the scraper served this source's last good events instead.

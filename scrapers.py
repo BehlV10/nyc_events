@@ -332,11 +332,26 @@ def _retry_after_secs(resp):
         return 5
 
 
+def _refusal_key(url, host):
+    """Which requests share a refusal. Eventbrite's v3 API shares www.eventbrite.com with its pages,
+    so a 403 on one page (or one lookup) stopped every organizer feed for the run: from Dec 15, 2026
+    all ~480 fell back to their last good copy while the API itself still answered. The API gets
+    its own key; everything else stops per host as before."""
+    if host.endswith("eventbrite.com"):
+        try:
+            if urlparse(url).path.startswith("/api/"):
+                return host + "/api"
+        except ValueError:
+            pass
+    return host
+
+
 class _PoliteSession(requests.Session):
     def request(self, method, url, *args, **kwargs):
         host = _host_of(url)
-        if host in HOST_GATE.refused:
-            raise SiteRefused(f"{host} refused us earlier this run ({HOST_GATE.refused[host]})")
+        key = _refusal_key(url, host)
+        if key in HOST_GATE.refused:
+            raise SiteRefused(f"{key} refused us earlier this run ({HOST_GATE.refused[key]})")
         for attempt in (1, 2):
             HOST_GATE.acquire(host)
             try:
@@ -354,7 +369,10 @@ class _PoliteSession(requests.Session):
                 time.sleep(_retry_after_secs(resp))
                 continue
             if status in (403, 429):
-                HOST_GATE.refuse(host, str(status))
+                if key not in HOST_GATE.refused:
+                    # Say which request it was, so a refusal that costs many sources can be traced.
+                    print(f"{key} refused us ({status}) on {urlparse(url).path[:120]}; not asking it again this run")
+                HOST_GATE.refuse(key, str(status))
             elif status in RETRY_STATUSES:
                 HOST_GATE.overloaded(host)
             return resp
@@ -21029,7 +21047,7 @@ def _run_scraper(v):
     key = _host_key(v.get("url"))
     if key is None:
         return v["scraper"](v["url"], v["ua"], **v.get("kwargs", {}))
-    host = _host_of(v.get("url"))
+    host = _refusal_key(v.get("url"), _host_of(v.get("url")))
     if host in HOST_GATE.refused:
         raise SiteRefused(f"{host} refused us earlier this run ({HOST_GATE.refused[host]})")
     with _HOST_SEMAPHORES[key]:
@@ -21187,7 +21205,7 @@ def _scrape_one(v, force=False, allow_live=True):
 
         # The site refused us partway (403/429), or a page of the listing never loaded: keep what we
         # had rather than saving a short list.
-        if incomplete or _host_of(v["url"]) in HOST_GATE.refused:
+        if incomplete or _refusal_key(v["url"], _host_of(v["url"])) in HOST_GATE.refused:
             stale_cache = _load_venue_cache(vname, max_age=None, src=src)
             old = (stale_cache.get("events") if stale_cache else None) or _last_known_good.get(vname, [])
             have = {((e.get("name") or "").lower(), e.get("date")) for e in events}
