@@ -34,6 +34,11 @@ def main():
             line += f"; with token {s1}, {n} upcoming events"
             ok += s1 == 200
         print(line)
+    # The crawler stops asking a host after its first 403. Show what Eventbrite's own pages answer
+    # this runner, since they share www.eventbrite.com with the API.
+    for page in ("https://www.eventbrite.com/d/ny--new-york/nypl/", "https://www.eventbrite.com/o/30058841244"):
+        r = requests.get(page, headers={"User-Agent": UA}, timeout=20, allow_redirects=True)
+        print(f"Page {page.split('.com')[1]}: {r.status_code}")
     if token and not ok:
         print("Eventbrite refused the token on every organizer.")
         return 1
