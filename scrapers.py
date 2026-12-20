@@ -55,6 +55,18 @@ EVENTBRITE_SEARCH_GAP = 20.0     # seconds between search sources (and 5s betwee
 EVENTBRITE_API_PER_RUN = None
 EVENTBRITE_API_GAP = 2.0
 EVENTBRITE_API_HOST = "eventbrite.com/api/v3/"
+
+
+def _eventbrite_api_headers(ua=None):
+    """Headers for Eventbrite's v3 API. Since Dec 15, 2026 it answers unauthenticated requests from
+    GitHub's runners with 403, so every organizer source fell back to its last good copy. With the
+    EVENTBRITE_TOKEN secret (a private token from the account's API keys page) requests go through
+    Eventbrite's documented, authenticated route (2,000 calls an hour; a run makes ~500)."""
+    headers = {"User-Agent": ua or UA_CHROME, "Accept": "application/json"}
+    token = os.environ.get("EVENTBRITE_TOKEN", "").strip()
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    return headers
 MEETUP_PER_RUN = None            # all due; 3 at a time with a pause (all 230 at 6-wide drew 503s)
 MEETUP_LANE_THREADS = 3
 MEETUP_GAP = 1.5
@@ -320,11 +332,26 @@ def _retry_after_secs(resp):
         return 5
 
 
+def _refusal_key(url, host):
+    """Which requests share a refusal. Eventbrite's v3 API shares www.eventbrite.com with its pages,
+    so a 403 on one page (or one lookup) stopped every organizer feed for the run: from Dec 15, 2026
+    all ~480 fell back to their last good copy while the API itself still answered. The API gets
+    its own key; everything else stops per host as before."""
+    if host.endswith("eventbrite.com"):
+        try:
+            if urlparse(url).path.startswith("/api/"):
+                return host + "/api"
+        except ValueError:
+            pass
+    return host
+
+
 class _PoliteSession(requests.Session):
     def request(self, method, url, *args, **kwargs):
         host = _host_of(url)
-        if host in HOST_GATE.refused:
-            raise SiteRefused(f"{host} refused us earlier this run ({HOST_GATE.refused[host]})")
+        key = _refusal_key(url, host)
+        if key in HOST_GATE.refused:
+            raise SiteRefused(f"{key} refused us earlier this run ({HOST_GATE.refused[key]})")
         for attempt in (1, 2):
             HOST_GATE.acquire(host)
             try:
@@ -342,7 +369,10 @@ class _PoliteSession(requests.Session):
                 time.sleep(_retry_after_secs(resp))
                 continue
             if status in (403, 429):
-                HOST_GATE.refuse(host, str(status))
+                if key not in HOST_GATE.refused:
+                    # Say which request it was, so a refusal that costs many sources can be traced.
+                    print(f"{key} refused us ({status}) on {urlparse(url).path[:120]}; not asking it again this run")
+                HOST_GATE.refuse(key, str(status))
             elif status in RETRY_STATUSES:
                 HOST_GATE.overloaded(host)
             return resp
@@ -2069,7 +2099,7 @@ def _allevents_ticket_link(page):
 def _eventbrite_event_details(event_id, ua):
     """Price text and sold-out flag for one Eventbrite event from the public v3 API."""
     resp = _SESSION.get(f"https://www.eventbrite.com/api/v3/events/{event_id}/?expand=ticket_availability,organizer",
-                        headers={"User-Agent": ua, "Accept": "application/json"}, timeout=12)
+                        headers=_eventbrite_api_headers(ua), timeout=12)
     resp.raise_for_status()
     ev = resp.json()
     return {"price": _eb_price(ev), **_eb_availability(ev), "status": ev.get("status"), "organizer_id": ev.get("organizer_id"),
@@ -6723,7 +6753,7 @@ def scrape_eventbrite_organizer(url, ua, max_pages=4):
                "?order_by=start_asc&status=live&expand=venue,ticket_availability"
                f"&start_date.range_start={today.isoformat()}T00:00:00"
                f"&start_date.range_end={window_end.isoformat()}T00:00:00")
-    headers = {"User-Agent": ua or UA_CHROME, "Accept": "application/json"}
+    headers = _eventbrite_api_headers(ua)
     events, seen = [], set()
     continuation = None
     for page_no in range(max_pages):
@@ -21017,7 +21047,7 @@ def _run_scraper(v):
     key = _host_key(v.get("url"))
     if key is None:
         return v["scraper"](v["url"], v["ua"], **v.get("kwargs", {}))
-    host = _host_of(v.get("url"))
+    host = _refusal_key(v.get("url"), _host_of(v.get("url")))
     if host in HOST_GATE.refused:
         raise SiteRefused(f"{host} refused us earlier this run ({HOST_GATE.refused[host]})")
     with _HOST_SEMAPHORES[key]:
@@ -21175,7 +21205,7 @@ def _scrape_one(v, force=False, allow_live=True):
 
         # The site refused us partway (403/429), or a page of the listing never loaded: keep what we
         # had rather than saving a short list.
-        if incomplete or _host_of(v["url"]) in HOST_GATE.refused:
+        if incomplete or _refusal_key(v["url"], _host_of(v["url"])) in HOST_GATE.refused:
             stale_cache = _load_venue_cache(vname, max_age=None, src=src)
             old = (stale_cache.get("events") if stale_cache else None) or _last_known_good.get(vname, [])
             have = {((e.get("name") or "").lower(), e.get("date")) for e in events}
