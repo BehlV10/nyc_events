@@ -10682,29 +10682,42 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
           if (btnSpinner) btnSpinner.style.display = 'inline';
         }}
 
-        try {{
-          const stored = JSON.parse(localStorage.getItem('nyc_community_events') || '[]');
-          stored.push(newEvent);
-          localStorage.setItem('nyc_community_events', JSON.stringify(stored.slice(-20)));
-        }} catch (_) {{}}
-
-        injectUserEventIntoDOM(newEvent);
-        apply();
-
+        // Send it first and say it's added only once the server accepted it. The form used to show
+        // the event in the visitor's own browser and report success whatever happened, and no
+        // submission endpoint is set for this site, so nothing submitted ever reached it (Dec 2026).
         const submitEndpoint = window.EVENT_SUBMISSION_ENDPOINT || '';
+        let sent = false;
+        let failMsg = 'This site is not taking event submissions yet.';
         if (submitEndpoint) {{
           try {{
-            await fetch(submitEndpoint, {{
+            const resp = await fetch(submitEndpoint, {{
               method: 'POST',
               headers: {{ 'Content-Type': 'application/json' }},
               body: JSON.stringify(newEvent),
             }});
+            let data = {{}};
+            try {{ data = await resp.json(); }} catch (_) {{}}
+            sent = resp.ok && data.success !== false;
+            if (!sent) failMsg = (data && data.error) || `The server answered ${{resp.status}}. Please try again.`;
           }} catch (err) {{
-            console.warn('Backend submission failed, kept locally:', err);
+            console.warn('Event submission failed:', err);
+            failMsg = 'We could not reach the server. Check your connection and try again.';
           }}
         }}
 
-        showFormStatus('🎉 Event successfully added! It is now live in your feed.', 'success');
+        if (!sent) {{
+          showFormStatus(`Your event was not added. ${{failMsg}}`, 'error');
+          if (btnSubmitAction) {{
+            btnSubmitAction.disabled = false;
+            const btnText = btnSubmitAction.querySelector('.btn-text');
+            const btnSpinner = btnSubmitAction.querySelector('.btn-spinner');
+            if (btnText) btnText.style.display = 'inline';
+            if (btnSpinner) btnSpinner.style.display = 'none';
+          }}
+          return;
+        }}
+
+        showFormStatus('🎉 Thanks! We got your event, and it will be on the site soon.', 'success');
 
         setTimeout(() => {{
           closeSubmitModal();
