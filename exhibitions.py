@@ -32,7 +32,7 @@ MAX_RUN_DAYS = 3 * 365          # longer than this is a permanent display, not a
 _MONTHS = ("jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec")
 _MON = r"(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.?"
 _DAY = r"(?:[0-3]?\d)(?:st|nd|rd|th)?(?!\d)"
-_YEAR = r"(?:20\d\d)"
+_YEAR = r"(?:(?:19|20)\d\d)"
 _WEEKDAY = r"(?:(?:mon|tue|tues|wed|thu|thur|thurs|fri|sat|sun)(?:day|nesday|urday|sday)?\.?,?\s+)?"
 # "October 4, 2026" / "Oct. 4" / "4 October 2026" / "10/4/2026" / "10.04.26"
 _MDY = rf"{_WEEKDAY}(?P<m1>{_MON})\s+(?P<d1>{_DAY})(?:,?\s+(?P<y1>{_YEAR}))?"
@@ -145,12 +145,12 @@ _NOISE_RE = re.compile(r"^(?:(?:on view|now on view|current|upcoming|forthcoming
 _BAD_TITLE_RE = re.compile(r"^(?:read more|learn more|view|more|details|see all|exhibitions?|current|upcoming|past|"
                            r"view exhibition|tickets|buy tickets|press release|installation views?|works|artists?|\d+|"
                            r"through|thru|until|opens|opening|now open|on view|new york|ground floor|main gallery|"
-                           r"gallery exhibition|solo exhibition|group exhibition|.{0,2})$", re.I)
+                           r"gallery exhibition|solo exhibition|group exhibition|organized by\b.*|.{0,2})$", re.I)
 
 
 _DATEISH_TITLE_RE = re.compile(rf"^\W*(?:{_ONE}|{_MON}\s*\d|\d{{1,2}}\s+{_MON}|\d)", re.I)
 _JUNK_TITLE_RE = re.compile(r"(?i)\b(?:gallery is (?:currently )?closed|closed for the|holiday hours|save the date|"
-                            r"monthly family workshops?|art fair|booth\b)")
+                            r"monthly family workshops?|art fair|booth\b|holiday closure|winter break|pop-up shop)")
 
 
 # A card line that is only where the show is: "515 West 22nd Street", "New York: 21st Street", "MoMA PS1, New York, USA"
@@ -281,6 +281,17 @@ def keep(show, today):
         return False
     if not end and start and start < today - timedelta(days=365):
         return False  # "on view since 2019": a permanent display
+    # An archive page with dates but no years ("November 1 - December 20") reads as this year's show;
+    # its link often still names the real year: /erika-somogyi-verdant-dream-2025
+    text = show.get("text") or ""
+    text_years = {int(y) for y in re.findall(r"(?<!\d)((?:19|20)\d\d)(?!\d)", text)}
+    if text_years and (start or end) and not text_years & {d.year for d in (start, end) if d}:
+        return False  # "January 4 – March 4, 1997": the years on the card are not this run's
+    url_years = {int(y) for y in re.findall(r"(?<!\d)((?:19|20)\d\d)(?!\d)", urlparse(show.get("url") or "").path)}
+    if url_years and not re.search(r"(?<!\d)(?:19|20)\d\d(?!\d)", text):
+        years = {d.year for d in (start, end) if d}
+        if years and max(url_years) < min(years):
+            return False
     return True
 
 
@@ -351,7 +362,8 @@ def load_venues(path=None):
 _NYC_RE = re.compile(
     r"New York|\bNYC\b|Manhattan|Brooklyn|Queens|Bronx|Chelsea|Tribeca|TriBeCa|SoHo|Lower East Side|Upper East Side|"
     r"\b(?:W(?:est|\.)?|E(?:ast|\.)?)\s+\d+(?:st|nd|rd|th)?\s+St|Madison Ave|Madison at|Park Ave|Park & \d|Walker St|"
-    r"Great Jones|Lafayette St|Leonard St|White St|Franklin St|Broadway|Bowery|Eldridge|Orchard St|Grand St", re.I)
+    r"Great Jones|Lafayette St|Leonard St|White St|Franklin St|Broadway|Bowery|Eldridge|Orchard St|Grand St|"
+    r"Nova York|Nueva York", re.I)
 _ELSEWHERE_RE = re.compile(
     r"\b(?:London|Paris|Los Angeles|Beverly Hills|Hong Kong|Seoul|Berlin|Brussels|Rome|Geneva|Basel|Gstaad|Athens|"
     r"Milan|Tokyo|Beijing|Shanghai|Taipei|Palm Beach|East Hampton|Southampton|Amagansett|Aspen|Miami|Chicago|"
@@ -370,8 +382,13 @@ _ADDR_RE = re.compile(
 
 def in_town(show, venue):
     """False for a multi-city gallery's shows in London or Los Angeles: a card that names somewhere else
-    and no New York place."""
+    and no New York place. A venue with only_nyc keeps only cards that name New York; skip is a regex
+    for cards to leave out (touring shows, shop pop-ups)."""
     text = show.get("text") or ""
+    if venue.get("skip") and re.search(venue["skip"], text + " " + (show.get("title") or ""), re.I):
+        return False
+    if venue.get("only_nyc"):
+        return bool(_NYC_RE.search(text))  # a gallery in several cities: the card must say New York
     if re.search(r",\s*(?:USA|US|UK|France|Canada)\b", text):
         return False  # a museum show elsewhere, listed by the gallery
     if _NYC_RE.search(text):
