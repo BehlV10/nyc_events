@@ -870,6 +870,7 @@ def site_footer_links(prefix="../"):
             f'  <a href="{prefix}things-to-do/">Things to Do in NYC: Visitor\'s Guide</a> · '
             f'<a href="{prefix}free-museum-days/">Free Museum Days</a> · '
             f'<a href="{prefix}venues/">Venues</a> · <a href="{prefix}neighborhoods/">Neighborhoods</a> · '
+            f'<a href="{prefix}e/">Events by date</a> · '
             f'<a href="{prefix}newsletter/">Newsletter</a> · '
             f'<a href="{prefix}feed.xml">All events RSS</a> · <a href="{prefix}events.ics">All events (iCal)</a> · '
             f'{policy_pages.footer_links_html(prefix)}')
@@ -1601,6 +1602,13 @@ def write_seo_files(base_dir, dated, total_events, n_sources, site_url=None, ven
         venue_sitemap = list(venue_sitemap) + hood_sitemap
     except Exception as e:  # noqa: BLE001 - neighbourhood pages are extra; never block the hubs
         print(f"Warning: failed to write neighborhood pages: {e}")
+    try:  # one page per event for Google's event results (the cards still link to each source)
+        import event_pages
+        ew, event_sitemap = event_pages.write_event_pages(base_dir, dated, site_url)
+        written.extend(ew)
+        venue_sitemap = list(venue_sitemap) + event_sitemap
+    except Exception as e:  # noqa: BLE001 - event pages are extra; never block the hubs
+        print(f"Warning: failed to write event pages: {e}")
     for slug in HUBS:
         os.makedirs(os.path.join(base_dir, slug), exist_ok=True)
         path = os.path.join(base_dir, slug, "index.html")
