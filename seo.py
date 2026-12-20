@@ -420,6 +420,7 @@ HUBS = {
         "collapse_series": True, "window_days": 45, "limit": 200,
         "subtitle": "Exhibition openings, gallery talks, museum late nights and free days, open studios and figure drawing at MoMA, the Met, the Whitney, the Guggenheim, the Brooklyn Museum and galleries across the five boroughs.",
         "badge": "ART & MUSEUMS", "query": "#cat=Arts+%26+culture",
+        "also": ("exhibitions/", "Every exhibition on view now"),
     },
     "food-drink": {
         "title": "Food & Drink Events in NYC: Tastings, Wine Classes & Chef Dinners", "niche": "food",
@@ -869,6 +870,7 @@ def site_footer_links(prefix="../"):
     return (f'<a href="{prefix}">{SITE_NAME}</a> · independent, ad-free calendar of New York City events ·\n'
             f'  <a href="{prefix}things-to-do/">Things to Do in NYC: Visitor\'s Guide</a> · '
             f'<a href="{prefix}free-museum-days/">Free Museum Days</a> · '
+            f'<a href="{prefix}exhibitions/">Art Exhibitions</a> · '
             f'<a href="{prefix}venues/">Venues</a> · <a href="{prefix}neighborhoods/">Neighborhoods</a> · '
             f'<a href="{prefix}newsletter/">Newsletter</a> · '
             f'<a href="{prefix}feed.xml">All events RSS</a> · <a href="{prefix}events.ics">All events (iCal)</a> · '
@@ -892,7 +894,7 @@ _CORE_NAV_SLUGS = (
 # Short names for other pages when they are the one open (the bar stays one row).
 _NAV_CURRENT_LABELS = {"tech": "Tech", "free": "Free", "today": "Today", "this-weekend": "This Weekend",
                        "free-this-weekend": "Free This Weekend", "privacy": "Privacy", "terms": "Terms",
-                       "support": "Help", "free-museum-days": "Free Museum Days"}
+                       "support": "Help", "free-museum-days": "Free Museum Days", "exhibitions": "Exhibitions"}
 
 
 def _hub_nav(active_slug, prefix="../"):
@@ -1139,6 +1141,7 @@ def render_hub_page(slug, dated, site_url=None, max_events=120, info_out=None):
     <h1>{escape(hub['title'])}</h1>
     <p>{escape(hub['subtitle'])}</p>
     <a class="cta" href="../{hub['query']}">Open the interactive calendar &amp; map →</a>
+    {f'<a class="cta" href="../{hub["also"][0]}">{escape(hub["also"][1])} →</a>' if hub.get("also") else ""}
   </div>"""
     extra_head, extra_css, body_tag, filters, foot_js = "", "", "<body>", "", ""
     present = set(re.findall(r'data-city="(\w+)"', "".join(sections)))
@@ -1442,6 +1445,50 @@ def render_free_museum_days_page(site_url=None, today=None):
 </html>"""
 
 
+EXHIBITIONS_TITLE = "Art Exhibitions in NYC: Museum & Gallery Shows On View Now"
+
+
+def render_exhibitions_page(site_url=None, dated=None, today=None, shows=None):
+    """/exhibitions/: every museum and gallery show on view, read from the venues' own pages (exhibitions.py)."""
+    import exhibitions as ex
+    site_url = site_url or get_site_url()
+    today = today or datetime.now(EASTERN).date()
+    shows = shows if shows is not None else ex.build(dated, today)
+    c = ex.counts(shows, today)
+    description = (f"{c['on']} art exhibitions on view in New York City now at museums and galleries in Chelsea, the "
+                   "Lower East Side, Tribeca, Uptown and Brooklyn: what's closing soon, what just opened, opening "
+                   "receptions, hours and free shows.")
+    meta = build_seo_meta_tags(EXHIBITIONS_TITLE, description, f"{ex.SLUG}/", site_url=site_url)
+    more = ('More art: <a href="../art/">gallery openings, talks and museum nights</a> by date, and '
+            '<a href="../free-museum-days/">free museum days</a>.')
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+{meta}
+{ex.json_ld(shows, site_url)}
+{hub_theme.THEME_HEAD_JS}
+<style>{_HUB_CSS}{hub_theme.BASE_CSS}{ex.CSS}</style>
+</head>
+<body>
+<header>
+  <a href="../" class="logo"><span>NYC</span> Fun Events</a>
+  <nav class="hub-nav">
+    {_hub_nav(ex.SLUG)}
+  </nav>
+  {hub_theme.THEME_TOGGLE_HTML}
+</header>
+<main class="ex-main">
+  {ex.body_html(shows, today, "NYC", more)}
+</main>
+<footer>{site_footer_links("../")}</footer>
+{ex.JS}
+{hub_theme.THEME_TOGGLE_JS}
+</body>
+</html>"""
+
+
 def build_seo_directory_html():
     """Crawlable footer links to every landing page (internal linking for search engines)."""
     links = " · ".join(f'<a href="{slug}/">{escape(h["title"])}</a>' for slug, h in HUBS.items())
@@ -1465,6 +1512,7 @@ def build_sitemap(site_url=None, lastmod=None, exclude=(), extra=()):
     urls.append((f"{newsletter.PAGE_SLUG}/", "monthly", "0.6"))
     urls.append((f"{GUIDE_SLUG}/", "monthly", "0.8"))
     urls.append(("free-museum-days/", "weekly", "0.8"))
+    urls.append(("exhibitions/", "daily", "0.8"))
     urls.extend((f"{p}/", "yearly", "0.3") for p in policy_pages.PAGES)
     urls.extend(extra)
     rows = "\n".join(
@@ -1516,6 +1564,7 @@ def build_llms_txt(total_events, n_sources, site_url=None, exclude=()):
 
 ## Guides
 {hubs}
+- [Art Exhibitions in NYC]({page_url('exhibitions/', site_url)}): every museum and gallery show on view now and opening soon, with dates, neighborhoods, hours and opening receptions.
 - [Free Museum Days in NYC]({page_url('free-museum-days/', site_url)}): every free and pay-what-you-wish museum day this month and next, and who each is free for (NYC/NY State residents, students, kids, library card, Bank of America, SNAP/EBT, military).
 """
 
@@ -1649,6 +1698,17 @@ def write_seo_files(base_dir, dated, total_events, n_sources, site_url=None, ven
         written.append(path)
     except Exception as e:  # noqa: BLE001
         print(f"Warning: failed to write the free museum days page: {e}")
+    try:  # museum and gallery pages, read at most every 20 hours (exhibitions.json keeps each venue's last good list)
+        import exhibitions
+        exhibitions.refresh()
+        os.makedirs(os.path.join(base_dir, exhibitions.SLUG), exist_ok=True)
+        path = os.path.join(base_dir, exhibitions.SLUG, "index.html")
+        html = render_exhibitions_page(site_url, dated)
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(html)
+        written.append(path)
+    except Exception as e:  # noqa: BLE001
+        print(f"Warning: failed to write the exhibitions page: {e}")
     # /highlights/ is a hub above; /event-highlights/ and the old guide URLs forward to it (HUB_REDIRECTS).
     for name, content in (
         ("sitemap.xml", build_sitemap(site_url, exclude=thin, extra=venue_sitemap)),
