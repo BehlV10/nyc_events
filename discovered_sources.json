@@ -1060,6 +1060,52 @@
       "added": "2026-12-13",
       "drop_re": "(?i)break|no scheduled|classes|registration|meeting|\\bclosed\\b|holiday observ|cancel",
       "check": "Bronx sweep"
+    },
+    {
+      "name": "Voelker Orth Museum (own calendar)",
+      "venue": "Voelker Orth Museum",
+      "url": "https://vomuseum.org/events",
+      "scraper": "squarespace",
+      "kwargs": {
+        "venue": "Voelker Orth Museum",
+        "address": "149-19 38th Ave, Flushing, NY 11354"
+      },
+      "default_category": "community",
+      "added": "2026-12-20",
+      "drop_re": "(?i)^(?:test event|sample\\b.*)$"
+    },
+    {
+      "name": "Pride Center of Staten Island (own calendar)",
+      "venue": "Pride Center of Staten Island",
+      "url": "https://www.pridecentersi.org/pc-calendar",
+      "scraper": "squarespace",
+      "kwargs": {
+        "venue": "Pride Center of Staten Island",
+        "address": "66 Willow Ave, Staten Island, NY 10305",
+        "own_location": true
+      },
+      "default_category": "community",
+      "added": "2026-12-20",
+      "drop_re": "(?i)\\b(?:closed|drop[- ]?in|transcendence|gspec|families in transition)\\b"
+    },
+    {
+      "name": "Wyckoff House Museum (own calendar)",
+      "venue": "Wyckoff House Museum",
+      "url": "https://wyckoffmuseum.org/wp-json/tribe/events/v1/events?per_page=50",
+      "scraper": "tribe",
+      "venue_name": "Wyckoff House Museum",
+      "default_category": "family",
+      "added": "2026-12-20",
+      "drop_re": "(?i)\\bcommunity calls?\\b"
+    },
+    {
+      "name": "Kingsbridge Historical Society (own calendar)",
+      "venue": "Kingsbridge Historical Society (Edgehill)",
+      "url": "https://kingsbridgehistoricalsociety.org/wp-json/tribe/events/v1/events?per_page=50",
+      "scraper": "tribe",
+      "venue_name": "Kingsbridge Historical Society (Edgehill)",
+      "default_category": "community",
+      "added": "2026-12-20"
     }
   ],
   "pending": [
