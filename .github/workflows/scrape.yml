@@ -82,6 +82,12 @@ jobs:
           fi
           rm -f events.json.snapshot sf_events.json.snapshot chi_events.json.snapshot
 
+      # A push that reuses the snapshot still has to pick up community events approved since the last
+      # scrape (a merged submission pull request), or they'd wait for the next full scrape.
+      - name: Add newly approved community events to the snapshot
+        if: steps.restore.outputs.scrape == 'false'
+        run: python scripts/add_community_event.py --refresh-json
+
       - name: Scrape events
         if: steps.restore.outputs.scrape == 'true'
         env:

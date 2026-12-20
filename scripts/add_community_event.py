@@ -7,6 +7,9 @@ import re
 import sys
 from datetime import datetime, timezone, timedelta
 from urllib.parse import urlparse
+from zoneinfo import ZoneInfo
+
+EASTERN = ZoneInfo("America/New_York")
 
 # Base directories
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -45,7 +48,11 @@ def validate_and_normalize(raw: dict) -> dict:
             dt = datetime.strptime(date_str, "%Y-%m-%d").replace(tzinfo=timezone.utc)
             date_iso = dt.isoformat()
         else:
+            # A time with no offset is New York local time. The form sends it that way, so daylight
+            # saving is handled here (the form used to hard-code -04:00, an hour off in winter).
             dt = datetime.fromisoformat(date_str.replace("Z", "+00:00"))
+            if dt.tzinfo is None:
+                dt = dt.replace(tzinfo=EASTERN)
             date_iso = dt.isoformat()
     except Exception as e:
         raise ValueError(f"Invalid date format '{date_str}': {e}")
@@ -142,37 +149,44 @@ def add_event(raw_event: dict, rebuild_site: bool = True) -> dict:
     return event
 
 
-def rebuild():
-    """Trigger site re-render with the newly added event."""
+def refresh_events_json():
+    """Put community_events.json's events into events.json's "Community Submissions" venue.
+
+    Deploys after a merged submission reuse the last events.json snapshot instead of scraping again,
+    so without this an approved event would wait for the next full scrape. Returns the data, or None
+    when there is no events.json."""
     sys.path.insert(0, BASE_DIR)
-    from template import render_page
-    from scrapers import _load_community_events, fetch_nyc_weather, fetch_luckyseat_nyc
+    from scrapers import _load_community_events
 
     events_json_path = os.path.join(BASE_DIR, "events.json")
     if not os.path.exists(events_json_path):
-        print(f"Warning: {events_json_path} not found, skipping HTML render")
-        return
-
+        print(f"Warning: {events_json_path} not found, skipping")
+        return None
     with open(events_json_path, "r", encoding="utf-8") as f:
         data = json.load(f)
-
-    venues = data.get("venues") or []
-
+    venues = [v for v in (data.get("venues") or []) if v.get("venue") != "Community Submissions"]
     comm_venue = _load_community_events()
+    venues.extend(comm_venue)
+    data["venues"] = venues
+    with open(events_json_path, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
+    n = sum(len(v.get("events") or []) for v in comm_venue)
+    print(f"events.json: {n} community events")
+    return data
 
-    # Merge or replace existing Community Submissions
-    filtered_venues = [v for v in venues if v.get("venue") != "Community Submissions"]
-    if comm_venue:
-        filtered_venues.extend(comm_venue)
 
-    data["venues"] = filtered_venues
+def rebuild():
+    """Trigger site re-render with the newly added event."""
+    data = refresh_events_json()
+    if data is None:
+        return
+    from template import render_page
+    from scrapers import fetch_nyc_weather, fetch_luckyseat_nyc
+
     if "weather" not in data or not data["weather"]:
         data["weather"] = fetch_nyc_weather()
     if "luckyseat" not in data:
         data["luckyseat"] = fetch_luckyseat_nyc()
-
-    with open(events_json_path, "w", encoding="utf-8") as f:
-        json.dump(data, f, indent=2, ensure_ascii=False)
 
     html = render_page(data)
     with open(os.path.join(BASE_DIR, "index.html"), "w", encoding="utf-8") as f:
@@ -183,11 +197,58 @@ def rebuild():
     print(f"Re-rendered index.html & events.html ({len(html):,} bytes)")
 
 
+def prepare_review(raw_event: dict, out_dir: str) -> dict:
+    """Add a submission to community_events.json without publishing it, and write what the review
+    pull request needs to out_dir: branch.txt, title.txt and body.md. Nothing goes live until that
+    pull request is merged (Dec 2026: submissions are checked by hand before they're shown)."""
+    event = add_event(raw_event, rebuild_site=False)
+    os.makedirs(out_dir, exist_ok=True)
+    day = event["date"][:10]
+    try:
+        when = datetime.fromisoformat(event["date"]).astimezone(EASTERN)
+        when_txt = when.strftime("%a %b %-d, %Y") + ("" if len(event["date"]) <= 10 else when.strftime(", %-I:%M %p"))
+    except ValueError:
+        when_txt = day
+    slug = re.sub(r"[^a-z0-9]+", "-", event["name"].lower()).strip("-")[:40] or "event"
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S")
+    title = f"Event submission: {event['name'][:80]} ({day})"
+
+    def cell(v):
+        return str(v or "").replace("|", "/").replace("\n", " ") or "(none)"
+
+    rows = [("Event", event["name"]), ("When", when_txt), ("Venue", event["venue"]),
+            ("Address", event.get("address")), ("Borough", event.get("city")), ("Category", event["category"]),
+            ("Price", event.get("price")), ("Link", event.get("url")), ("Description", event.get("description"))]
+    body = "\n".join([
+        "Someone submitted this event through the site's Add Event form. It isn't on the site yet.",
+        "",
+        "| | |", "|---|---|",
+        *[f"| {k} | {cell(v)} |" for k, v in rows],
+        "",
+        "**To approve:** check the details and the link, edit `community_events.json` in this pull request if anything "
+        "needs fixing, then merge. The site republishes with the event a few minutes later, and it stays listed "
+        "until its date has passed.",
+        "",
+        "**To reject:** close this pull request. Nothing is published.",
+    ])
+    for name, text in (("branch.txt", f"event-submission/{stamp}-{slug}"), ("title.txt", title), ("body.md", body)):
+        with open(os.path.join(out_dir, name), "w", encoding="utf-8") as f:
+            f.write(text + "\n")
+    return event
+
+
 if __name__ == "__main__":
     if len(sys.argv) > 1:
         arg = sys.argv[1]
         if arg == "--rebuild":
             rebuild()
+            sys.exit(0)
+        if arg == "--refresh-json":
+            refresh_events_json()
+            sys.exit(0)
+        if arg == "--for-review":
+            # --for-review OUT_DIR PAYLOAD: save the event for a review pull request, publish nothing
+            prepare_review(json.loads(sys.argv[3]), sys.argv[2])
             sys.exit(0)
         try:
             payload = json.loads(arg)
