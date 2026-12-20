@@ -3534,6 +3534,19 @@ INLINE_DAYS = 1
 DEFERRED_SINGLE_DAYS = 6
 
 
+# Cloudflare worker that receives Add Event submissions (cloudflare-worker/). It starts the
+# community-event workflow, which opens a review pull request; merging it publishes the event.
+# EVENT_SUBMISSION_ENDPOINT overrides it (an empty value turns the form off). NYC only: the SF and
+# Chicago pages have no submission backend.
+DEFAULT_SUBMISSION_ENDPOINT = "https://nyc-events-submissions.boston-events-submissions.workers.dev"
+
+
+def submission_endpoint(cfg=None):
+    if cfg is not None:
+        return ""
+    return (os.environ.get("EVENT_SUBMISSION_ENDPOINT", DEFAULT_SUBMISSION_ENDPOINT) or "").strip().rstrip("/")
+
+
 def render_page(results, split_deferred=False, context_out=None, city_config=None):
     """Render the full page. If context_out is a dict, it receives the deduplicated `dated`
     events plus totals, so the exporter can build SEO pages and feeds without re-merging. With split_deferred=True, days beyond the first week are left
@@ -3627,6 +3640,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
         seo_directory_html = seo.build_seo_directory_html()
     newsletter_html = "" if cfg else newsletter_signup_html()   # the weekly email is NYC's
     site_name = cfg.title if cfg else "NYC Fun Events"
+    submission_endpoint_js = json.dumps(submission_endpoint(cfg))
     site_place = cfg.short_name if cfg else "NYC"
     maps_suffix = f"{cfg.short_name}, {cfg.state_code}" if cfg else "New York NY"
     venue_fallback = f"{cfg.short_name}, {cfg.state_code}" if cfg else "New York, NY"
@@ -10658,7 +10672,9 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
           return;
         }}
 
-        const isoDate = `${{dateVal}}T${{timeVal}}:00-04:00`;
+        // No offset: the server reads it as New York time, so daylight saving is handled there
+        // (a hard-coded -04:00 put winter events an hour off).
+        const isoDate = `${{dateVal}}T${{timeVal}}:00`;
 
         const newEvent = {{
           name: name,
@@ -10683,9 +10699,8 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
         }}
 
         // Send it first and say it's added only once the server accepted it. The form used to show
-        // the event in the visitor's own browser and report success whatever happened, and no
-        // submission endpoint is set for this site, so nothing submitted ever reached it (Dec 2026).
-        const submitEndpoint = window.EVENT_SUBMISSION_ENDPOINT || '';
+        // the event in the visitor's own browser and report success whatever happened (Dec 2026).
+        const submitEndpoint = window.EVENT_SUBMISSION_ENDPOINT || {submission_endpoint_js};
         let sent = false;
         let failMsg = 'This site is not taking event submissions yet.';
         if (submitEndpoint) {{
@@ -10717,7 +10732,8 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
           return;
         }}
 
-        showFormStatus('🎉 Thanks! We got your event, and it will be on the site soon.', 'success');
+        // Submissions are checked by hand before they're published, so the event isn't shown here yet.
+        showFormStatus('🎉 Thanks! We got your event. We check each one by hand, and it will be on the site once it’s approved, usually within a day.', 'success');
 
         setTimeout(() => {{
           closeSubmitModal();
@@ -10807,17 +10823,37 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
           localStorage.setItem('nyc_suggested_venues', JSON.stringify(stored.slice(-20)));
         }} catch (_) {{}}
 
-        const submitEndpoint = window.EVENT_SUBMISSION_ENDPOINT || '';
+        // Same as events: report success only when the server took it.
+        const submitEndpoint = window.EVENT_SUBMISSION_ENDPOINT || {submission_endpoint_js};
+        let venueSent = false;
+        let venueFail = 'This site is not taking suggestions yet.';
         if (submitEndpoint) {{
           try {{
-            await fetch(submitEndpoint, {{
+            const resp = await fetch(submitEndpoint, {{
               method: 'POST',
               headers: {{ 'Content-Type': 'application/json' }},
               body: JSON.stringify(newVenue),
             }});
+            let data = {{}};
+            try {{ data = await resp.json(); }} catch (_) {{}}
+            venueSent = resp.ok && data.success !== false;
+            if (!venueSent) venueFail = (data && data.error) || `The server answered ${{resp.status}}. Please try again.`;
           }} catch (err) {{
-            console.warn('Backend venue submission failed, kept locally:', err);
+            console.warn('Venue suggestion failed:', err);
+            venueFail = 'We could not reach the server. Check your connection and try again.';
           }}
+        }}
+
+        if (!venueSent) {{
+          showVenueFormStatus(`Your suggestion was not sent. ${{venueFail}}`, 'error');
+          if (btnSubmitVenue) {{
+            btnSubmitVenue.disabled = false;
+            const btnText = btnSubmitVenue.querySelector('.btn-text');
+            const btnSpinner = btnSubmitVenue.querySelector('.btn-spinner');
+            if (btnText) btnText.style.display = 'inline';
+            if (btnSpinner) btnSpinner.style.display = 'none';
+          }}
+          return;
         }}
 
         showVenueFormStatus('🎉 Venue suggestion received! Thank you for helping {site_name} grow.', 'success');
