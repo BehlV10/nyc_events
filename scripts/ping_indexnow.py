@@ -35,9 +35,26 @@ def find_key():
     return None
 
 
+MAX_URLS = 10000  # IndexNow's limit for one request
+
+
+def new_event_urls(site_url, limit):
+    """Event pages that weren't in the live sitemap before this deploy (event_pages writes the list
+    during the build), so search engines hear about new events within hours."""
+    path = os.path.join(ROOT, ".cache", "indexnow_new_urls.txt")
+    try:
+        with open(path, encoding="utf-8") as f:
+            urls = [u.strip() for u in f if u.strip()]
+    except OSError:
+        return []
+    base = page_url("", site_url)
+    return [u for u in urls if u.startswith(base)][:max(limit, 0)]
+
+
 def build_payload(site_url, key):
     host = site_url.split("://", 1)[-1].split("/")[0]
     urls = [page_url("", site_url)] + [page_url(f"{slug}/", site_url) for slug in HUBS]
+    urls += new_event_urls(site_url, limit=MAX_URLS - len(urls))
     return {"host": host, "key": key, "keyLocation": page_url(f"{key}.txt", site_url), "urlList": urls}
 
 

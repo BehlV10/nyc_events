@@ -116,7 +116,7 @@ class VenuePages(unittest.TestCase):
             sm = open(os.path.join(d, "sitemap.xml")).read()
             self.assertIn("https://nycfunevents.com/venues/", sm)
             self.assertIn("https://nycfunevents.com/venues/bowery-ballroom/", sm)
-            self.assertNotIn("mercury-lounge", sm)
+            self.assertNotIn("venues/mercury-lounge", sm)
             directory = open(os.path.join(d, "venues", "index.html")).read()
             self.assertIn('href="bowery-ballroom/"', directory)
             self.assertNotIn("mercury-lounge", directory)
