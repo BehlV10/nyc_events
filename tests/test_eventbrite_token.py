@@ -62,6 +62,20 @@ class EventbriteRefusalScopeTest(unittest.TestCase):
             with self.assertRaises(scrapers.SiteRefused):
                 scrapers._SESSION.get(page)
 
+    def test_one_private_event_does_not_refuse_the_feeds(self):
+        """Dec 20 run: '/api/v3/events/2007029931553/' answered 403 after every source had been read,
+        and the report then called all ~480 organizer feeds refused."""
+        lookup = "https://www.eventbrite.com/api/v3/events/2007029931553/?expand=ticket_availability,organizer"
+        feed = "https://www.eventbrite.com/api/v3/organizers/1/events/"
+        self.assertTrue(scrapers._is_eventbrite_event_lookup(lookup))
+        self.assertFalse(scrapers._is_eventbrite_event_lookup(feed))
+        with mock.patch("requests.Session.request", return_value=mock.Mock(status_code=403)):
+            self.assertEqual(scrapers._SESSION.get(lookup).status_code, 403)
+        self.assertNotIn("www.eventbrite.com/api", scrapers.HOST_GATE.refused)
+        with mock.patch("requests.Session.request", return_value=mock.Mock(status_code=403)):
+            scrapers._SESSION.get(feed)
+        self.assertIn("www.eventbrite.com/api", scrapers.HOST_GATE.refused)   # a refused feed still stops
+
     def test_health_report_keeps_them_apart(self):
         import source_health
         venues = [{"venue": "Org", "url": "https://www.eventbrite.com/api/v3/organizers/1/events/", "events": []},

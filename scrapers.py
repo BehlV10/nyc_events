@@ -346,6 +346,14 @@ def _refusal_key(url, host):
     return host
 
 
+def _is_eventbrite_event_lookup(url):
+    try:
+        u = urlparse(url)
+    except ValueError:
+        return False
+    return (u.hostname or "").endswith("eventbrite.com") and re.match(r"^/api/v3/events/\d+/?$", u.path) is not None
+
+
 class _PoliteSession(requests.Session):
     def request(self, method, url, *args, **kwargs):
         host = _host_of(url)
@@ -368,6 +376,11 @@ class _PoliteSession(requests.Session):
                 resp.close()
                 time.sleep(_retry_after_secs(resp))
                 continue
+            if status == 403 and _is_eventbrite_event_lookup(url):
+                # One event's details: a private or removed event answers 403. That's about this
+                # event, not us, so it doesn't stop the organizer feeds or mark them refused (from
+                # Dec 15, 2026 one such lookup at the end of each run labeled all ~480 "refused").
+                return resp
             if status in (403, 429):
                 if key not in HOST_GATE.refused:
                     # Say which request it was, so a refusal that costs many sources can be traced.
