@@ -182,6 +182,20 @@ class CollectAndEventsTests(unittest.TestCase):
         self.assertIn('"@type": "ExhibitionEvent"', ex.json_ld(shows, "https://x.example"))
 
 
+class TextModeTests(unittest.TestCase):
+    def test_small_gallery_page(self):
+        page = """<html><body><h2>Current Exhibition</h2><p>December 3-27, 2026</p>
+          <p>Opening Reception: Friday, December 4, 5-8pm</p><p>Mira Cantor</p>
+          <p>We will be closed December 24 - January 1, 2027</p></body></html>"""
+        shows = ex.extract_text(BeautifulSoup(page, "html.parser"), "https://k.example/", TODAY, title_after=True)
+        self.assertEqual([(s["title"], s["start"], s["end"]) for s in shows], [("Mira Cantor", "2026-12-03", "2026-12-27")])
+
+    def test_title_on_the_same_line(self):
+        page = "<html><body><p>Todd Pavlisko | November 6, 2026 - January 19, 2027</p></body></html>"
+        shows = ex.extract_text(BeautifulSoup(page, "html.parser"), "https://l.example/", TODAY)
+        self.assertEqual(shows[0]["title"], "Todd Pavlisko")
+
+
 class VenueFileTests(unittest.TestCase):
     def test_venue_file_is_consistent(self):
         data = ex.load_venues()

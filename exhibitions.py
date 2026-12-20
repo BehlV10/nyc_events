@@ -150,7 +150,8 @@ _BAD_TITLE_RE = re.compile(r"^(?:read more|learn more|view|more|details|see all|
 
 _DATEISH_TITLE_RE = re.compile(rf"^\W*(?:{_ONE}|{_MON}\s*\d|\d{{1,2}}\s+{_MON}|\d)", re.I)
 _JUNK_TITLE_RE = re.compile(r"(?i)\b(?:gallery is (?:currently )?closed|closed for the|holiday hours|save the date|"
-                            r"monthly family workshops?|art fair|booth\b|holiday closure|winter break|pop-up shop)")
+                            r"monthly family workshops?|art fair|booth\b|holiday closure|winter break|pop-up shop|will be closed|"
+                            r"closed (?:from|for|through|on|december|january)|call for (?:art|entries|artists)|open studios?\b)")
 
 
 # A card line that is only where the show is: "515 West 22nd Street", "New York: 21st Street", "MoMA PS1, New York, USA"
@@ -264,6 +265,64 @@ def extract(soup, page, link_re=None, today=None, offsite=False):
         seen.add(link)
         out.append({"title": title[:200], "url": link, "start": start.isoformat() if start else None,
                     "end": end.isoformat() if end else None, "image": _image(box, page), "text": text[:400]})
+    return out
+
+
+_TEXT_BAD_RE = re.compile(r"(?i)^(?:opening reception|reception|event details|details|dates?|here|more info|"
+                          r"click here|learn more|rsvp|free|exhibitions?|now showing|current|upcoming|on view now|"
+                          r"current exhibitions?|upcoming exhibitions?|launch pad gallery|main gallery|project space|"
+                          r"gallery [a-z0-9]|front gallery|back gallery|hours.*|opening.*|artists? talks?.*|back|meet the artist.*|"
+                          r"open .*day.*|.*\b(?:am|pm)\b.*|\(.*|curated by.*|"
+                          r".*squarespace.*|(?:(?:mon|tues|wednes|thurs|fri|satur|sun)day,?\s*)+.*|the gallery at .*|.* art space)$")
+
+
+def extract_text(soup, page, today=None, limit=6, title_after=False):
+    """For a small gallery that prints its current show on the page with no link to a show page
+    ("Todd Pavlisko | November 6 – December 19, 2026"): each short line holding a date range becomes a show,
+    titled by the rest of the line or the nearest heading above it (below it for a venue marked
+    "title_after", which prints the dates first), linked to a nearby page of the same site or else the
+    page itself. Used by venues marked "mode": "text"."""
+    today = today or date.today()
+    for bad in soup(["script", "style", "nav", "footer", "noscript", "header"]):
+        bad.decompose()
+    out, seen = [], set()
+    nodes = [n for n in soup.find_all(string=True) if n.strip()]
+    for i, node in enumerate(nodes):
+        line = re.sub(r"\s+", " ", node.replace("\xa0", " ")).strip()
+        if len(line) > 160 or not (_RANGE_RE.search(line) or _SHORT_MDY_RE.search(line) or _SHORT_DMY_RE.search(line)):
+            continue
+        start, end = parse_run(line, today)
+        if not (start and end):
+            continue
+        def ok(t):
+            return (t and 3 <= len(t) <= 90 and re.search(r"[A-Za-z]{3}", t) and not _BAD_TITLE_RE.match(t)
+                    and not _TEXT_BAD_RE.match(t) and not _DATEISH_TITLE_RE.match(t) and not _PLACE_HEAD_RE.match(t))
+        title = _clean_title(re.sub(r"(?i)\b(?:on view|on exhibition|exhibition dates?|dates?)\s*:?", "", line))
+        if not ok(title):
+            title = ""
+            near = nodes[i + 1:i + 6] if title_after else list(reversed(nodes[max(0, i - 4):i]))
+            for other in near:  # the heading or line just above (or below) the dates
+                if ok(_clean_title(other)):
+                    title = _clean_title(other)
+                    break
+        if not title or _JUNK_TITLE_RE.search(title + " " + line) or title.lower() in seen:
+            continue
+        link, el = page, node.parent
+        for _ in range(4):
+            a = el if el.name == "a" and el.get("href") else el.find("a", href=True)
+            if a is not None:
+                u = urljoin(page, a["href"]).split("#")[0]
+                if _host(u) == _host(page) and not re.search(r"\.(?:jpe?g|png|gif|pdf)$|/artists?/", u, re.I):
+                    link = u
+                break
+            if el.parent is None or el.parent.name in ("body", "[document]"):
+                break
+            el = el.parent
+        seen.add(title.lower())
+        out.append({"title": title, "url": link, "start": start.isoformat(), "end": end.isoformat(),
+                    "image": None, "text": line[:400]})
+        if len(out) >= limit:
+            break
     return out
 
 
@@ -412,17 +471,27 @@ def card_address(show, venue):
 
 def _fetch_html(url):
     import scrapers
-    _status, text = scrapers.fetch_text(url, headers={
-        "User-Agent": scrapers.UA_CHROME, "Accept": "text/html,application/xhtml+xml,*/*;q=0.8",
-        "Accept-Language": "en-US,en;q=0.9"}, timeout=20, max_seconds=40)
-    return text
+    fetch_text = getattr(scrapers, "fetch_text", None)
+    headers = {"User-Agent": scrapers.UA_CHROME, "Accept": "text/html,application/xhtml+xml,*/*;q=0.8",
+               "Accept-Language": "en-US,en;q=0.9"}
+    if fetch_text:  # nyc_events: a hard wall-clock deadline per page
+        return fetch_text(url, headers=headers, timeout=20, max_seconds=40)[1]
+    resp = scrapers._SESSION.get(url, headers=headers, timeout=20)  # Boston: the polite session
+    resp.raise_for_status()
+    return resp.text
 
 
 def scrape_venue(venue, today, fetch=_fetch_html):
     from bs4 import BeautifulSoup
     soup = BeautifulSoup(fetch(venue["page"]), "html.parser")
     shows = []
-    for s in extract(soup, venue["page"], venue.get("link"), today, offsite=venue.get("offsite", False)):
+    if venue.get("mode") == "text":
+        found = extract_text(soup, venue["page"], today, title_after=venue.get("title_after", False))
+    else:
+        found = extract(soup, venue["page"], venue.get("link"), today, offsite=venue.get("offsite", False))
+    for s in found:
+        if _norm(s["title"]) == _norm(venue["name"]):
+            continue  # text mode took the gallery's own name for a title
         if keep(s, today) and in_town(s, venue):
             s["title"] = _venue_suffix_off(s["title"], venue["name"])
             if venue.get("strip"):
