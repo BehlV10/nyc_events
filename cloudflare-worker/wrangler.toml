@@ -1,0 +1,27 @@
+name = "nyc-events-submissions"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+
+# Secrets (set in the Cloudflare dashboard or with `npx wrangler secret put NAME`, never committed):
+#   GITHUB_TOKEN          fine-grained token, only BehlV10/nyc_events, permission "Actions: Read and write".
+#                         Without it the worker answers "not taking submissions right now".
+#   TURNSTILE_SECRET_KEY  optional Cloudflare Turnstile check (the site doesn't render the widget yet)
+
+[vars]
+GITHUB_REPO = "BehlV10/nyc_events"
+ALLOWED_ORIGINS = "https://www.nycfunevents.com,https://nycfunevents.com,https://nyc-fun-events.pages.dev"
+# Soft daily caps so a script can't open hundreds of review pull requests.
+DAILY_LIMIT_PER_IP = "10"
+DAILY_LIMIT_TOTAL = "60"
+
+# Per-IP burst limit: 5 submissions a minute (approximate, per Cloudflare location).
+[[ratelimits]]
+name = "SUBMIT_RATE_LIMITER"
+namespace_id = "2001"
+  [ratelimits.simple]
+  limit = 5
+  period = 60
+
+[[kv_namespaces]]
+binding = "SUBMISSION_LIMITS"
+id = "59cf1ef83f5b4885be78bb4a24af680d"
