@@ -55,6 +55,18 @@ EVENTBRITE_SEARCH_GAP = 20.0     # seconds between search sources (and 5s betwee
 EVENTBRITE_API_PER_RUN = None
 EVENTBRITE_API_GAP = 2.0
 EVENTBRITE_API_HOST = "eventbrite.com/api/v3/"
+
+
+def _eventbrite_api_headers(ua=None):
+    """Headers for Eventbrite's v3 API. Since Dec 15, 2026 it answers unauthenticated requests from
+    GitHub's runners with 403, so every organizer source fell back to its last good copy. With the
+    EVENTBRITE_TOKEN secret (a private token from the account's API keys page) requests go through
+    Eventbrite's documented, authenticated route (2,000 calls an hour; a run makes ~500)."""
+    headers = {"User-Agent": ua or UA_CHROME, "Accept": "application/json"}
+    token = os.environ.get("EVENTBRITE_TOKEN", "").strip()
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    return headers
 MEETUP_PER_RUN = None            # all due; 3 at a time with a pause (all 230 at 6-wide drew 503s)
 MEETUP_LANE_THREADS = 3
 MEETUP_GAP = 1.5
@@ -2069,7 +2081,7 @@ def _allevents_ticket_link(page):
 def _eventbrite_event_details(event_id, ua):
     """Price text and sold-out flag for one Eventbrite event from the public v3 API."""
     resp = _SESSION.get(f"https://www.eventbrite.com/api/v3/events/{event_id}/?expand=ticket_availability,organizer",
-                        headers={"User-Agent": ua, "Accept": "application/json"}, timeout=12)
+                        headers=_eventbrite_api_headers(ua), timeout=12)
     resp.raise_for_status()
     ev = resp.json()
     return {"price": _eb_price(ev), **_eb_availability(ev), "status": ev.get("status"), "organizer_id": ev.get("organizer_id"),
@@ -6723,7 +6735,7 @@ def scrape_eventbrite_organizer(url, ua, max_pages=4):
                "?order_by=start_asc&status=live&expand=venue,ticket_availability"
                f"&start_date.range_start={today.isoformat()}T00:00:00"
                f"&start_date.range_end={window_end.isoformat()}T00:00:00")
-    headers = {"User-Agent": ua or UA_CHROME, "Accept": "application/json"}
+    headers = _eventbrite_api_headers(ua)
     events, seen = [], set()
     continuation = None
     for page_no in range(max_pages):
