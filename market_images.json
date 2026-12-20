@@ -1,10 +1,18 @@
 {
+  "http://www.slipperroom.com/event-details/guest-event-the-wau-wau-sisters-are-unrapt-december-21": {
+    "checked": "2026-12-20",
+    "image": ""
+  },
   "https://1015.com/events/above-beyond-new-years-eve-7fec0254-2b9/": {
     "checked": "2026-12-10",
     "image": "https://1015.com/artwork/s-f349cbe8b2ea567c02cd599481edca163d84f3f73f2e5caf8b0773fbe8736531.webp"
   },
   "https://axs.com/events/1587906/rave-jesus-rave-revival-fall-tour-tickets": {
     "checked": "2026-12-06",
+    "image": ""
+  },
+  "https://brooklyn.brooklynbowl.com/events/detail/family-bowl-234": {
+    "checked": "2026-12-20",
     "image": ""
   },
   "https://brooklynflea.com/": {
@@ -68,7 +76,7 @@
     "image": "https://www.eventbrite.com/_next/image?url=https%3A%2F%2Fimg.evbuc.com%2Fhttps%253A%252F%252Fcdn.evbuc.com%252Fimages%252F1199588183%252F255047281527%252F1%252Foriginal.20261210-234148%3Fcrop%3Dfocalpoint%26fit%3Dcrop%26w%3D940%26auto%3Dformat%252Ccompress%26q%3D75%26sharp%3D10%26fp-x%3D0.136%26fp-y%3D0.239%26s%3Dd11125cc30917959ecd67147ba361250&w=940&q=75"
   },
   "https://events.qns.com/event/winter-lantern-festival-at-queens-county-farm/": {
-    "checked": "2026-12-04",
+    "checked": "2026-12-20",
     "image": ""
   },
   "https://fadmarket.co/empirestores-holiday-market": {
@@ -90,6 +98,10 @@
   "https://fortmason.org/event/sunday-farmers-market/2026-12-20/": {
     "checked": "2026-12-13",
     "image": "https://fortmason.org/wp-content/uploads/2015/09/farmers_market_peaches_bigslide.jpg"
+  },
+  "https://grandbazaarnyc.org/events/holiday-bazaar-2/": {
+    "checked": "2026-12-20",
+    "image": ""
   },
   "https://grandbazaarnyc.org/events/holiday-bazaar/": {
     "checked": "2026-12-04",
@@ -114,6 +126,10 @@
   "https://kyd.to/hPIH0LAm": {
     "checked": "2026-12-05",
     "image": "https://kydlabs.imgix.net/s/EV8deaae3a-5e77-4edc-a78a-9477fd875535/49d983fb-89bf-4830-9dca-969670c497e0.jpeg?auto=format,compress&q=40&h=1080"
+  },
+  "https://lamama.org/christmas-in-nickyland-2026/": {
+    "checked": "2026-12-20",
+    "image": "https://lamama.org/wp-content/uploads/2026/11/NickyLand2026_keyart.jpg?wsr"
   },
   "https://lincolncenter.org/series/lincoln-center-presents/art-bath-208": {
     "checked": "2026-12-04",
@@ -162,6 +178,10 @@
   "https://newyorkcomedyclub.com/events/angelo-colina-en-espanol-12-17-26-07-30-pm": {
     "checked": "2026-12-04",
     "image": "https://newyorkcomedyclub.com/img/events/Angelo-Colina-En-Espanol-NYCC-UWS-Dec-17-2026-Graphics-1072x680-2-a6f51972-main-image.jpg"
+  },
+  "https://newyorkcomedyclub.com/events/backroom-comedy-ft-judah-friedlander-hari-kondabolu-liz-miele-sam-kochman-michael-brigante": {
+    "checked": "2026-12-20",
+    "image": "https://newyorkcomedyclub.com/img/imagetest/judah-png-97a20924-judah-png.jpg"
   },
   "https://newyorkcomedyclub.com/events/backroom-comedy-new-year-s-eve-at-new-york-comedy-club": {
     "checked": "2026-12-09",
@@ -311,6 +331,10 @@
     "checked": "2026-12-12",
     "image": ""
   },
+  "https://roulette.org/event/phill-niblock-winter-solstice-2026/": {
+    "checked": "2026-12-20",
+    "image": "https://roulette.org/assets/12-21-92-Phill-Niblock-scaled.jpg"
+  },
   "https://roxie.com/film/14th-festival-of-the-moving-image/": {
     "checked": "2026-12-10",
     "image": "https://roxie.com/wp-content/uploads/2026/11/Untitled-Design-4.jpg"
@@ -403,6 +427,10 @@
     "checked": "2026-12-13",
     "image": "https://unitedpalace.boletosexpress.com/events/909/90962.jpg"
   },
+  "https://unitedpalace.boletosexpress.com/lil-naay/91504/": {
+    "checked": "2026-12-20",
+    "image": "https://unitedpalace.boletosexpress.com/events/915/91504.jpg"
+  },
   "https://urbanspacemarkets.com/pages/columbus-circle": {
     "checked": "2026-12-04",
     "image": ""
@@ -427,6 +455,10 @@
     "checked": "2026-12-12",
     "image": ""
   },
+  "https://withfriends.events/event/DYrzHyiO/disasterpiece-movie-night/": {
+    "checked": "2026-12-20",
+    "image": "https://d1y725bggpogzt.cloudfront.net/eyJidWNrZXQiOiAid2l0aGZyaWVuZCIsICJrZXkiOiAib3JnYW5pemF0aW9ucy91YWExcWJxZmk4cWszeHFuL2V2ZW50cy9hcGkvYzNiYjBkZDMzMjU4NGU4N2E3ZDdkM2RjYzdlNzRmM2EtY3JvcC12MS0wLTI3NTAwLTEwMDAwMC00NTAwMC53ZWJwIiwgImVkaXRzIjogeyJyZXNpemUiOiB7IndpZHRoIjogOTAwLCAid2l0aG91dEVubGFyZ2VtZW50IjogdHJ1ZX19fQ=="
+  },
   "https://www.3dollarbillbk.com/rsvp/2026/12/6/2nd-annual-pushcart-judaica-hannukah-market": {
     "checked": "2026-12-05",
     "image": "http://static1.squarespace.com/static/5b3c3b6c0dbda3f950daffd3/5b59fe1d6d2a73f4e99c8515/6af744964934cd38438245bf/1794590018859/2_20261112_213644_0001%2B-%2BOllie%2BSchwartz.png?format=1500w"
@@ -437,6 +469,10 @@
   },
   "https://www.agriculturalinstitute.org/marin-thursday": {
     "checked": "2026-12-10",
+    "image": ""
+  },
+  "https://www.anthologyfilmarchives.org/film_screenings/calendar?view=list&month=12&year=2026#showing-62432": {
+    "checked": "2026-12-20",
     "image": ""
   },
   "https://www.astoriamarket.com/": {
@@ -575,6 +611,18 @@
     "checked": "2026-12-19",
     "image": ""
   },
+  "https://www.carnegiehall.org/Calendar/2026/12/27/Concert-of-the-Future-A-Christmas-Dream-0200PM": {
+    "checked": "2026-12-20",
+    "image": ""
+  },
+  "https://www.carnegiehall.org/Calendar/2026/12/27/Katya-Grineva-Piano-0200PM": {
+    "checked": "2026-12-20",
+    "image": ""
+  },
+  "https://www.carnegiehall.org/Calendar/2026/12/28/Los-Angeles-Youth-Philharmonic-Chamber-Ensemble-0730PM": {
+    "checked": "2026-12-20",
+    "image": ""
+  },
   "https://www.carnegiehall.org/calendar": {
     "checked": "2026-12-10",
     "image": "https://carnegiehall.imgix.net:443/-/media/CarnegieHall/Images/Visit/Neighborhood-Guide/Carnegie-Hall-night-exterior-Updated-21-22.jpg?fit=crop&crop=faces&w=1200&h=630"
@@ -659,6 +707,10 @@
     "checked": "2026-12-10",
     "image": "https://www.meetup.com/images/fallbacks/redesign/group-cover-3-wide.jpeg"
   },
+  "https://www.meetup.com/i8and8/events/317509807/": {
+    "checked": "2026-12-20",
+    "image": "https://secure.meetupstatic.com/photos/event/8/e/4/f/600_537216431.jpeg"
+  },
   "https://www.meetup.com/nybackpackers/events/317258821/": {
     "checked": "2026-12-04",
     "image": "https://secure.meetupstatic.com/photos/event/6/e/7/e/600_537388286.jpeg"
@@ -670,6 +722,14 @@
   "https://www.meetup.com/vegetarian-nyc/events/317749994/": {
     "checked": "2026-12-09",
     "image": "https://secure.meetupstatic.com/photos/event/1/9/0/7/600_499986407.jpeg"
+  },
+  "https://www.noguchi.org/museum/calendar/event/2026-12-21-1930-drawing-from-a-distance/": {
+    "checked": "2026-12-20",
+    "image": ""
+  },
+  "https://www.nycforfree.co/events/the-5th-annual-winter-ramble-lincoln-square": {
+    "checked": "2026-12-20",
+    "image": "https://cdn.prod.website-files.com/69cb074bc899c97a8e333bbb/6b052f99780ae3c534140527_1795501967041-event.jpeg"
   },
   "https://www.nycgovparks.org/events/2026/12/05/winter-lantern-festival": {
     "checked": "2026-12-05",
@@ -709,6 +769,10 @@
   },
   "https://www.nycgovparks.org/events/2026/12/19/seal-exploration": {
     "checked": "2026-12-19",
+    "image": ""
+  },
+  "https://www.nycgovparks.org/events/2026/12/20/winter-solstice-campfire-and-storytelling": {
+    "checked": "2026-12-20",
     "image": ""
   },
   "https://www.nytransitmuseum.org/program/2026holidayrides/2026-12-13/": {
@@ -803,6 +867,10 @@
     "checked": "2026-12-09",
     "image": ""
   },
+  "https://www.uptowngrandcentral.org/events/ewjwwg7nc57t7ex-mf5ln-6t8b3-3p75k": {
+    "checked": "2026-12-20",
+    "image": "http://static1.squarespace.com/static/54d7b3d7e4b0ed57c730ed98/5f2f36bf9056f72a0cf63634/6b0f6e9c4530d362fea65a75/1796173502568/MMNY_Square_Logo+copy.jpg?format=1500w"
+  },
   "https://www.uptowngrandcentral.org/events/halremnightmarketatlamarqeuta2025-k4bj6-4c4b9": {
     "checked": "2026-12-04",
     "image": "http://static1.squarespace.com/static/54d7b3d7e4b0ed57c730ed98/5f2f36bf9056f72a0cf63634/6b0f6c83a097e048d565bbca/1796173113953/HNM_SOCIAL.PNG?format=1500w"
@@ -822,5 +890,9 @@
   "https://www.wavehill.org/calendar/winter-solstice-ball-2026": {
     "checked": "2026-12-19",
     "image": "https://www.wavehill.org/uploads/programs/_1200x630_crop_center-center_none/241207__Dave-Sanders-WinterHavenWishes3.jpg"
+  },
+  "https://www.wonderville.nyc/events/disasterpiece-movie-night-12-20-26": {
+    "checked": "2026-12-20",
+    "image": "http://static1.squarespace.com/static/5ca40c7b40978c0001458f5d/5ca54a1cec212de3da219d6e/699cc1e5c047937093ba645f/1796691663262/HolidaySpecial+-+Justin+Dodd.jpg?format=1500w"
   }
 }

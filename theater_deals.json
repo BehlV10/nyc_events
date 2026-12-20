@@ -3,7 +3,7 @@
   {
    "name": "& Juliet",
    "venue": "Stephen Sondheim Theatre",
-   "price": 140,
+   "price": 109,
    "lottery": null,
    "category": "Musicals",
    "url": "https://www.todaytix.com/nyc/shows/25598-and-juliet-on-broadway"
@@ -31,14 +31,6 @@
    "lottery": null,
    "category": "Musicals",
    "url": "https://www.todaytix.com/nyc/shows/105-aladdin-on-broadway"
-  },
-  {
-   "name": "AMAZE Magic",
-   "venue": "New World Stages",
-   "price": 58,
-   "lottery": null,
-   "category": "Plays",
-   "url": "https://www.todaytix.com/nyc/shows/44453-amaze-magic"
   },
   {
    "name": "Buena Vista Social Club",
@@ -121,14 +113,6 @@
    "url": "https://www.todaytix.com/nyc/shows/47840-here-there-are-blueberries"
   },
   {
-   "name": "Imitation of Life",
-   "venue": "The Shed",
-   "price": 91,
-   "lottery": null,
-   "category": "Musicals",
-   "url": "https://www.todaytix.com/nyc/shows/46309-imitation-of-life"
-  },
-  {
    "name": "Inter Alia",
    "venue": "Music Box Theatre",
    "price": 63,
@@ -159,6 +143,14 @@
    "lottery": null,
    "category": "Musicals",
    "url": "https://www.todaytix.com/nyc/shows/41018-maybe-happy-ending-on-broadway"
+  },
+  {
+   "name": "Midnight",
+   "venue": "Daryl Roth Theatre",
+   "price": 126,
+   "lottery": null,
+   "category": "Musicals",
+   "url": "https://www.todaytix.com/nyc/shows/47251-midnight"
   },
   {
    "name": "MJ The Musical",
@@ -227,10 +219,18 @@
   {
    "name": "SIX",
    "venue": "Lena Horne Theatre",
-   "price": 92,
+   "price": 101,
    "lottery": null,
    "category": "Musicals",
    "url": "https://www.todaytix.com/nyc/shows/20737-six-on-broadway"
+  },
+  {
+   "name": "Slam Frank",
+   "venue": "Orpheum Theatre",
+   "price": 72,
+   "lottery": null,
+   "category": "Musicals",
+   "url": "https://www.todaytix.com/nyc/shows/47340-slam-frank"
   },
   {
    "name": "Spring Awakening",
@@ -307,8 +307,8 @@
   {
    "name": "The Rocky Horror Show",
    "venue": "Studio 54",
-   "price": 62,
-   "lottery": 30,
+   "price": 66,
+   "lottery": null,
    "category": "Musicals",
    "url": "https://www.todaytix.com/nyc/shows/43905-the-rocky-horror-show-on-broadway"
   },
@@ -337,7 +337,7 @@
    "url": "https://www.todaytix.com/nyc/shows/1-wicked"
   }
  ],
- "fetched_at": "2026-12-19T15:23:01+00:00",
+ "fetched_at": "2026-12-20T15:33:47+00:00",
  "broadway": {
   "week_of": "2026-12-14",
   "shows": [
@@ -1452,7 +1452,15 @@
       "link": "https://my.socialtoaster.com/st/lottery_select/?key=BROADWAY&source=iframe"
      }
     ],
-    "sro": [],
+    "sro": [
+     {
+      "price": "$30",
+      "type": "",
+      "fee": "",
+      "note": "",
+      "link": ""
+     }
+    ],
     "special": []
    },
    {
@@ -1998,7 +2006,7 @@
     "level": "broadway",
     "start": "2025-02-15",
     "open": "2025-03-20",
-    "end": "2027-07-04",
+    "end": "2028-01-16",
     "note": "",
     "week": [
      [],
