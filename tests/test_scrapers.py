@@ -821,7 +821,7 @@ class TestNYCEvents(unittest.TestCase):
         self.assertEqual(ev1["venue"], "100 Broadway, New York")
         self.assertEqual(ev1["price"], "$15")
         self.assertEqual(ev1["url"], "https://lu.ma/nyc-ai-summit-2026")
-        self.assertEqual(ev1["category"], "tech")  # startup/AI events go to the default-off Tech bucket
+        self.assertEqual(ev1["category"], "tech")  # startup/AI events go to the Tech bucket
         self.assertEqual(ev1["lat"], 40.7081)
         self.assertEqual(ev1["lng"], -74.0112)
         self.assertIn("Hosted by NY Tech Collective", ev1["description"])

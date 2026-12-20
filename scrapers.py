@@ -571,7 +571,8 @@ CINEMA_VENUES = (
 
 CATEGORY_KEYWORDS = [
     ("theater",   [r"\b(theater|theatre|musical|the musical|broadway|off-broadway|playwright|stage play|cabaret|drama|drag show|drag queen|drag cabaret|drag brunch|burlesque|curtain call|cats: the jellicle ball|hamilton|hadestown|moulin rouge|aladdin|lion king|the outsiders|great gatsby|buena vista social club|stereophonic|sunset boulevard|book of mormon|little shop of horrors|maybe happy ending|operation mincemeat|swept away|death becomes her|sweeney todd|into the woods|west side story|mamma mia|les miserables|phantom of the opera|rent|funny girl|waitress|kinky boots|dear evan hansen|in the heights|spring awakening|titanique|play that goes wrong|cursed child|water for elephants|illinoise|suffs|our town|romeo and juliet|mcneal|yellow face|left on tenth|hills of california|cult of love|gypsy|amaze)\b"]),
-    ("comedy",    [r"\b(comedy|stand-?up|improv|open mic comedy|comic|roast|laugh)\b"]),
+    # Not a team's "Weekly Standup" (WeWork Labs on Meetup), stand-up desks or stand-up paddleboarding
+    ("comedy",    [r"\b(comedy|(?<!weekly )(?<!daily )(?<!labs )stand-?up(?!\s+(?:desks?|paddle|meeting))|improv|open mic comedy|comic|roast|laugh)\b"]),
     ("clubbing",  [r"\b(dj|rave|techno|house music|edm|club night|dance party|nightclub|party|afters|guestlist|free guestlist|rooftop party|clubbing|nightlife)\b"]),
     ("dance",     [r"\b(salsa|bachata|tango|swing dance|swing dancing|lindy hop|lindy|contra dance|ballroom|dance class|social dance|milonga|cumbia)\b"]),
     ("music",     [r"\b(concert|band|orchestra|jazz|symphony|quartet|choir|acoustic|live music|dj set|indie rock|punk|metal|folk|hip-hop|r&b|brass band|honky-tonk|bar concert|live band)\b"]),
@@ -1053,7 +1054,11 @@ def is_placeholder_or_closed_event(title: str) -> bool:
     if re.search(r"^\s*(museum|garden|gallery|library|zoo|park)\s+closed\s*$|\b(museum|garden|gallery|library|zoo|park)\s+is\s+closed\b", t, re.I):
         return True
 
-    # 5. Standalone Private event / Private party
+    # 5. Members-only listings: "[member-only] CNC Router: Basic Use & Safety" (Fat Cat Fab Lab)
+    if re.match(r"^\s*[\[\(]\s*members?[- ]only\s*[\]\)]", t, re.I):
+        return True
+
+    # 5b. Standalone Private event / Private party
     if re.search(r"^\s*(\*{1,3}|\[|\()?\s*private\s+(event|party|rental|function)\s*(\*{1,3}|\]|\))?\s*$", t, re.I):
         return True
     if re.search(r"\bclosed\s+for\s+(a\s+)?private\s+(event|party)\b", t, re.I):
@@ -1283,7 +1288,12 @@ _SERVICE_AD_TITLE_RE = re.compile(
     r"\bat\s+(?:total\s+wireless|metro\s+by\s+t-mobile|cricket\s+wireless|boost\s+mobile)\b|"
     r"\bprivate\s+charter\b|\b(?:boat|yacht)\s+(?:&\s+yacht\s+)?rentals?\b|"
     r"\bopen\s+call\s+(?:to|for)\s+(?:artists|vendors|entries|submissions)\b|\bvendor\s+applications?\b|"
-    r"^meet\s+for\s+a\s+happy\s+hour$",
+    r"^meet\s+for\s+a\s+happy\s+hour$|"
+    # Pay-to-pitch nights re-listed several times a week on Luma and Eventbrite ("Startup Pitch
+    # Events NYC: 5 Founders on Stage", "Investor Connect: Pitch & Deal Flow Night"): founders pay
+    # to present. Demo days and reverse pitches stay. (Port of boston_events#295.)
+    r"\bstartup\s+pitch\s+(?:events?|nights?|&\s+networking)\b|\b\d+\s+founders\s+on\s+stage\b|"
+    r"\bpitch\s+(?:&|and)\s+deal\s+flow\b",
     re.I,
 )
 _SERVICE_AD_DESC_RE = re.compile(r"\bfavr\.town\b|\blovemaze\b", re.I)
@@ -8251,7 +8261,10 @@ TECH_EVENT_RE = re.compile(
     r"robotics?|crypto|blockchain|web3|biotech|climate ?tech|accelerator|incubator|co-?working|"
     r"langchain|y ?combinator|cloud|agile|scrum|claude|chatgpt|openai|kubernetes|"
     r"data science|cybersecurity|infra|devops|b2b|gtm|life sciences|demo day|ecosystem)\b|"
-    r"tech|robot",  # substrings: AgeTech, Health2Tech, TechWalk, TechCrunch, RoboNYC
+    # Substrings: AgeTech, Health2Tech, TechWalk, TechCrunch, Robot Block Party. Not a school named
+    # "... Tech" ("Professor Joe Gauthier, Texas Tech University" at a campus seminar).
+    r"(?<!texas )(?<!virginia )(?<!georgia )(?<!louisiana )(?<!michigan )(?<!cal)(?<!cal )"
+    r"tech(?!\s+(?:university|institute))|robot",
     re.I,
 )
 
@@ -8551,7 +8564,7 @@ def scrape_luma(url, ua):
         cursor = data.get("next_cursor")
 
     # Category feeds by coordinates reach well past the ~22 curated "NYC" picks. Tech/AI/crypto
-    # (~150 startup events a fortnight) go to the default-off "Tech & Startups" bucket.
+    # (~150 startup events a fortnight) go to the "Tech & Startups" bucket.
     for cat_id in LUMA_LOCAL_CATEGORIES:
         cursor = None
         for _ in range(6):
