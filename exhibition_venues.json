@@ -1,5 +1,5 @@
 {
- "_doc": "Venues read for /exhibitions/ (exhibitions.py). kind: museum | gallery. hours: OSM-style ('Tu-Sa 10:00-18:00; Th 10:00-20:00'); galleries without hours show 'usually Tue-Sat'. admission: shown on the card. shows: hand-kept listings for museums whose pages can't be read; they drop off after their end date. strip: a regex taken off the venue's titles.",
+ "_doc": "Venues read for /exhibitions/ (exhibitions.py). kind: museum | gallery. hours: OSM-style ('Tu-Sa 10:00-18:00; Th 10:00-20:00'); galleries without hours show 'usually Tue-Sat'. admission: shown on the card. shows: hand-kept listings for museums whose pages can't be read; they drop off after their end date. strip: a regex taken off the venue's titles. only_nyc: a gallery in several cities whose cards name the city; keep only New York ones. skip: a regex for cards to leave out.",
  "venues": [
   {
    "name": "Whitney Museum of American Art",
@@ -989,6 +989,281 @@
    "address": "22-25 Jackson Ave, Long Island City, NY 11101",
    "hood": "Long Island City",
    "hours": "Mo,Th,Fr,Su 12:00-18:00; Sa 10:00-18:00"
+  },
+  {
+   "name": "Mendes Wood DM",
+   "kind": "gallery",
+   "page": "https://mendeswooddm.com/exhibitions",
+   "only_nyc": true,
+   "address": "47 Walker St, New York, NY 10013",
+   "hood": "Tribeca",
+   "free": true
+  },
+  {
+   "name": "Kurimanzutto",
+   "kind": "gallery",
+   "page": "https://kurimanzutto.com/exhibitions",
+   "only_nyc": true,
+   "address": "520 W 20th St, New York, NY 10011",
+   "hood": "Chelsea",
+   "strip": ":?\\s*kurimanzutto.*$",
+   "free": true
+  },
+  {
+   "name": "Opera Gallery",
+   "kind": "gallery",
+   "page": "https://www.operagallery.com/exhibitions",
+   "link": "^/event/",
+   "only_nyc": true,
+   "address": "791 Madison Ave, New York, NY 10065",
+   "hood": "Upper East Side",
+   "free": true
+  },
+  {
+   "name": "Ceysson & Bénétière",
+   "kind": "gallery",
+   "page": "https://www.ceyssonbenetiere.com/en/exhibitions",
+   "only_nyc": true,
+   "hood": "Upper East Side",
+   "free": true
+  },
+  {
+   "name": "Aperture",
+   "kind": "gallery",
+   "page": "https://aperture.org/exhibitions/",
+   "skip": "Touring Exhibitions|Bookstore|pop-up|ICP, New York",
+   "address": "548 W 28th St, New York, NY 10001",
+   "hood": "Chelsea",
+   "free": true
+  },
+  {
+   "name": "SculptureCenter",
+   "kind": "museum",
+   "page": "https://www.sculpture-center.org/",
+   "address": "44-19 Purves St, Long Island City, NY 11101",
+   "hood": "Long Island City"
+  },
+  {
+   "name": "SVA Galleries",
+   "kind": "gallery",
+   "page": "https://sva.edu/galleries",
+   "link": "^/events/[^/]+/?$",
+   "free": true
+  },
+  {
+   "name": "Public Art Fund",
+   "kind": "museum",
+   "page": "https://www.publicartfund.org/exhibitions",
+   "skip": "On view at (?!.*New York)|Originally on view",
+   "free": true
+  },
+  {
+   "name": "Peter Blum Gallery",
+   "kind": "gallery",
+   "page": "https://www.peterblumgallery.com/exhibitions",
+   "free": true
+  },
+  {
+   "name": "Claire Oliver Gallery",
+   "kind": "gallery",
+   "page": "https://www.claireoliver.com/exhibitions",
+   "address": "2288 Adam Clayton Powell Jr Blvd, New York, NY 10030",
+   "hood": "Harlem",
+   "free": true
+  },
+  {
+   "name": "80WSE Gallery",
+   "kind": "gallery",
+   "page": "https://80wse.org/",
+   "address": "80 Washington Square E, New York, NY 10003",
+   "hood": "Greenwich Village",
+   "free": true
+  },
+  {
+   "name": "Yancey Richardson",
+   "kind": "gallery",
+   "page": "https://www.yanceyrichardson.com/exhibitions",
+   "address": "525 W 22nd St, New York, NY 10011",
+   "hood": "Chelsea",
+   "free": true
+  },
+  {
+   "name": "Margot Samel",
+   "kind": "gallery",
+   "page": "https://margotsamel.com/exhibitions",
+   "address": "295 Church St, New York, NY 10013",
+   "hood": "Tribeca",
+   "free": true
+  },
+  {
+   "name": "Grey Art Museum",
+   "kind": "museum",
+   "page": "https://greyartmuseum.nyu.edu/exhibitions/",
+   "strip": "^by\\s+",
+   "address": "18 Cooper Square, New York, NY 10003",
+   "hood": "East Village"
+  },
+  {
+   "name": "Forum Gallery",
+   "kind": "gallery",
+   "page": "https://www.forumgallery.com/exhibitions",
+   "address": "475 Park Ave, New York, NY 10022",
+   "hood": "Midtown",
+   "free": true
+  },
+  {
+   "name": "Berry Campbell",
+   "kind": "gallery",
+   "page": "https://www.berrycampbell.com/exhibitions",
+   "address": "524 W 26th St, New York, NY 10001",
+   "hood": "Chelsea",
+   "free": true
+  },
+  {
+   "name": "Tiger Strikes Asteroid",
+   "kind": "gallery",
+   "page": "https://tigerstrikesasteroid.com/",
+   "link": "^/ny/[^/]+/?$",
+   "address": "1329 Willoughby Ave, Brooklyn, NY 11237",
+   "hood": "Bushwick",
+   "free": true
+  },
+  {
+   "name": "Ronald Feldman Gallery",
+   "kind": "gallery",
+   "page": "https://feldmangallery.com/",
+   "address": "31 Mercer St, New York, NY 10013",
+   "hood": "SoHo",
+   "free": true
+  },
+  {
+   "name": "Mnuchin Gallery",
+   "kind": "gallery",
+   "page": "https://www.mnuchingallery.com/exhibitions",
+   "address": "45 E 78th St, New York, NY 10075",
+   "hood": "Upper East Side",
+   "free": true
+  },
+  {
+   "name": "Madison Square Park Conservancy",
+   "kind": "museum",
+   "page": "https://madisonsquarepark.org/art/",
+   "address": "Madison Square Park, New York, NY 10010",
+   "hood": "Flatiron",
+   "free": true
+  },
+  {
+   "name": "Interference Archive",
+   "kind": "museum",
+   "page": "https://interferencearchive.org/",
+   "address": "314 7th St, Brooklyn, NY 11215",
+   "hood": "Park Slope",
+   "free": true
+  },
+  {
+   "name": "ISCP",
+   "kind": "gallery",
+   "page": "https://iscp-nyc.org/",
+   "link": "^/event/",
+   "address": "1040 Metropolitan Ave, Brooklyn, NY 11211",
+   "hood": "East Williamsburg",
+   "free": true
+  },
+  {
+   "name": "George Adams Gallery",
+   "kind": "gallery",
+   "page": "https://www.georgeadamsgallery.com/exhibitions",
+   "free": true
+  },
+  {
+   "name": "Craig F. Starr Gallery",
+   "kind": "gallery",
+   "page": "https://www.craigstarr.com/exhibitions",
+   "address": "5 E 73rd St, New York, NY 10021",
+   "hood": "Upper East Side",
+   "free": true
+  },
+  {
+   "name": "Bruce Silverstein",
+   "kind": "gallery",
+   "page": "https://brucesilverstein.com/exhibitions",
+   "address": "529 W 20th St, New York, NY 10011",
+   "hood": "Chelsea",
+   "free": true
+  },
+  {
+   "name": "Bard Graduate Center Gallery",
+   "kind": "museum",
+   "page": "https://www.bgc.bard.edu/gallery",
+   "link": "^/exhibitions/exhibitions/\\d+/",
+   "address": "18 W 86th St, New York, NY 10024",
+   "hood": "Upper West Side"
+  },
+  {
+   "name": "Alexandre Gallery",
+   "kind": "gallery",
+   "page": "https://www.alexandregallery.com/exhibitions",
+   "strip": ":?\\s*ALEXANDRE,.*$",
+   "address": "25 E 73rd St, New York, NY 10021",
+   "hood": "Upper East Side",
+   "free": true
+  },
+  {
+   "name": "apexart",
+   "kind": "gallery",
+   "page": "https://apexart.org/exhibitions.php",
+   "link": "^/(?!exhibitions)[\\w-]+\\.php$",
+   "address": "291 Church St, New York, NY 10013",
+   "hood": "Tribeca",
+   "free": true
+  },
+  {
+   "name": "Theta",
+   "kind": "gallery",
+   "page": "https://www.theta.nyc/exhibitions",
+   "link": "^/(?!exhibitions|about|contact|artists|news|shop|press|events|visit|support|info|home|past|archive|cart|search|privacy|subscribe)[a-z0-9][a-z0-9_-]+/?$",
+   "address": "184 Franklin St, New York, NY 10013",
+   "hood": "Tribeca",
+   "free": true
+  },
+  {
+   "name": "Microscope Gallery",
+   "kind": "gallery",
+   "page": "https://www.microscopegallery.com/exhibitions",
+   "link": "^/(?!exhibitions|about|contact|artists|news|shop|press|events|visit|support|info|home|past|archive|cart|search|privacy|subscribe)[a-z0-9][a-z0-9_-]+/?$",
+   "free": true
+  },
+  {
+   "name": "Lubov",
+   "kind": "gallery",
+   "page": "https://lubov.nyc/exhibitions",
+   "link": "^/(?!exhibitions|about|contact|artists|news|shop|press|events|visit|support|info|home|past|archive|cart|search|privacy|subscribe)[a-z0-9][a-z0-9_-]+/?$",
+   "address": "5 E Broadway, New York, NY 10038",
+   "hood": "Chinatown",
+   "free": true
+  },
+  {
+   "name": "Galerie Zürcher",
+   "kind": "gallery",
+   "page": "https://www.galeriezurcher.com/exhibitions",
+   "link": "^/(?!exhibitions|about|contact|artists|news|shop|press|events|visit|support|info|home|past|archive|cart|search|privacy|subscribe)[a-z0-9][a-z0-9_-]+/?$",
+   "address": "33 Bleecker St, New York, NY 10012",
+   "hood": "NoHo",
+   "free": true
+  },
+  {
+   "name": "Pratt Galleries",
+   "kind": "gallery",
+   "page": "https://www.pratt.edu/about/exhibitions/",
+   "link": "^/events/[^/]+/?$",
+   "free": true
+  },
+  {
+   "name": "Debra Force Fine Art",
+   "kind": "gallery",
+   "page": "https://www.debraforce.com/exhibitions",
+   "hood": "Upper East Side",
+   "free": true
   }
  ],
  "shows": [

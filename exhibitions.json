@@ -1,5 +1,5 @@
 {
- "fetched_at": "2026-12-20T23:01:58+00:00",
+ "fetched_at": "2026-12-20T23:29:44+00:00",
  "venues": {
   "Whitney Museum of American Art": {
    "shows": [
@@ -67,7 +67,7 @@
      "address": "99 Gansevoort St, New York, NY 10014"
     }
    ],
-   "fetched_at": "2026-12-20T23:01:58+00:00"
+   "fetched_at": "2026-12-20T23:29:44+00:00"
   },
   "Museum of Arts and Design": {
    "shows": [
@@ -108,12 +108,12 @@
      "address": "2 Columbus Circle, New York, NY 10019"
     }
    ],
-   "fetched_at": "2026-12-20T23:01:58+00:00"
+   "fetched_at": "2026-12-20T23:29:44+00:00"
   },
   "Poster House": {
    "shows": [
     {
-     "title": "Designed to Be Red: Native American & Indigenous Poster Works: Sep 25, 2026–Feb 21, 2027",
+     "title": "Designed to Be Red: Native American & Indigenous Poster Works",
      "url": "https://posterhouse.org/exhibition/designed-to-be-red-native-american-indigenous-poster-works/",
      "start": "2026-09-25",
      "end": "2027-02-21",
@@ -122,7 +122,7 @@
      "address": "119 W 23rd St, New York, NY 10011"
     },
     {
-     "title": "Cuteness, Conservatism, & Consumption: Lefor-Openo and Postwar France: Sep 25, 2026–Feb 21, 2027",
+     "title": "Cuteness, Conservatism, & Consumption: Lefor-Openo and Postwar France",
      "url": "https://posterhouse.org/exhibition/cuteness-conservatism-consumption-lefor-openo-and-postwar-france/",
      "start": "2026-09-25",
      "end": "2027-02-21",
@@ -131,7 +131,7 @@
      "address": "119 W 23rd St, New York, NY 10011"
     },
     {
-     "title": "Just Say Nyet: The Soviet Battle Against Booze: Nov 12, 2026–Apr 11, 2027",
+     "title": "Just Say Nyet: The Soviet Battle Against Booze",
      "url": "https://posterhouse.org/exhibition/just-say-nyet-the-soviet-battle-against-booze/",
      "start": "2026-11-12",
      "end": "2027-04-11",
@@ -140,7 +140,7 @@
      "address": "119 W 23rd St, New York, NY 10011"
     },
     {
-     "title": "Sculpting Sound: Günther Kieser’s Music Posters: Nov 12, 2026–Apr 11, 2027",
+     "title": "Sculpting Sound: Günther Kieser’s Music Posters",
      "url": "https://posterhouse.org/exhibition/sculpting-sound-gunther-kiesers-music-posters/",
      "start": "2026-11-12",
      "end": "2027-04-11",
@@ -149,7 +149,7 @@
      "address": "119 W 23rd St, New York, NY 10011"
     }
    ],
-   "fetched_at": "2026-12-20T23:01:58+00:00"
+   "fetched_at": "2026-12-20T23:29:44+00:00"
   },
   "The Museum at FIT": {
    "shows": [
@@ -163,7 +163,7 @@
      "address": "227 W 27th St, New York, NY 10001"
     }
    ],
-   "fetched_at": "2026-12-20T23:01:58+00:00"
+   "fetched_at": "2026-12-20T23:29:44+00:00"
   },
   "New-York Historical Society": {
    "shows": [
@@ -231,12 +231,12 @@
      "address": "170 Central Park West, New York, NY 10024"
     }
    ],
-   "fetched_at": "2026-12-20T23:01:58+00:00"
+   "fetched_at": "2026-12-20T23:29:44+00:00"
   },
   "Leslie-Lohman Museum of Art": {
    "shows": [
     {
-     "title": "Soft Spaces: Sean Desiree and Shikeith: Nov 18, 2026",
+     "title": "Soft Spaces: Sean Desiree and Shikeith",
      "url": "https://leslielohman.org/exhibitions/soft-spaces",
      "start": "2026-11-18",
      "end": "2027-01-03",
@@ -245,7 +245,7 @@
      "address": "26 Wooster St, New York, NY 10013"
     },
     {
-     "title": "PROPS from Barakei: Eikoh Hosoe and Jason Wee: Nov 06, 2026",
+     "title": "PROPS from Barakei: Eikoh Hosoe and Jason Wee",
      "url": "https://leslielohman.org/exhibitions/props-two-works-with-jason-wee-and-eikoh-hosoe",
      "start": "2026-11-06",
      "end": "2027-03-14",
@@ -254,7 +254,7 @@
      "address": "26 Wooster St, New York, NY 10013"
     },
     {
-     "title": "Shu Lea Cheang: LOVER LOVE: Apr 03, 2026",
+     "title": "Shu Lea Cheang: LOVER LOVE",
      "url": "https://leslielohman.org/exhibitions/shu-lea-cheang-lover-love",
      "start": "2026-04-03",
      "end": "2027-01-03",
@@ -263,7 +263,7 @@
      "address": "26 Wooster St, New York, NY 10013"
     },
     {
-     "title": "Hortensia Mi Kafchin: Feb 20, 2026",
+     "title": "Hortensia Mi Kafchin",
      "url": "https://leslielohman.org/exhibitions/hortensia-mi-kafchin-through-different-eyes",
      "start": "2026-02-20",
      "end": "2027-01-03",
@@ -272,7 +272,7 @@
      "address": "26 Wooster St, New York, NY 10013"
     }
    ],
-   "fetched_at": "2026-12-20T23:01:58+00:00"
+   "fetched_at": "2026-12-20T23:29:44+00:00"
   },
   "Artists Space": {
    "shows": [
@@ -286,7 +286,7 @@
      "address": "11 Cortlandt Alley, New York, NY 10013"
     }
    ],
-   "fetched_at": "2026-12-20T23:01:58+00:00"
+   "fetched_at": "2026-12-20T23:29:44+00:00"
   },
   "Socrates Sculpture Park": {
    "shows": [
@@ -318,7 +318,7 @@
      "address": "32-01 Vernon Blvd, Long Island City, NY 11106"
     }
    ],
-   "fetched_at": "2026-12-20T23:01:58+00:00"
+   "fetched_at": "2026-12-20T23:29:44+00:00"
   },
   "Center for Architecture": {
    "shows": [
@@ -332,7 +332,7 @@
      "address": "536 LaGuardia Pl, New York, NY 10012"
     }
    ],
-   "fetched_at": "2026-12-20T23:01:58+00:00"
+   "fetched_at": "2026-12-20T23:29:44+00:00"
   },
   "Museum of the City of New York": {
    "shows": [
@@ -373,7 +373,7 @@
      "address": "1220 5th Ave, New York, NY 10029"
     }
    ],
-   "fetched_at": "2026-12-20T23:01:58+00:00"
+   "fetched_at": "2026-12-20T23:29:44+00:00"
   },
   "The Jewish Museum": {
    "shows": [
@@ -432,7 +432,7 @@
      "address": "1109 5th Ave, New York, NY 10128"
     },
     {
-     "title": "Furnishing American Synagogues: Jewish Ceremonial Art from the Jewish Museum, New York",
+     "title": "Furnishing American Synagogues: Jewish Ceremonial Art from",
      "url": "https://thejewishmuseum.org/exhibitions/furnishing-american-synagogues-jewish-ceremonial-art-from-the-jewish-museum-new-york/",
      "start": "2026-11-01",
      "end": "2027-10-24",
@@ -441,7 +441,7 @@
      "address": "1109 5th Ave, New York, NY 10128"
     },
     {
-     "title": "Beauty and Ritual: Judaica from the Jewish Museum, New York",
+     "title": "Beauty and Ritual: Judaica from",
      "url": "https://thejewishmuseum.org/exhibitions/beauty-and-ritual-at-the-frist-museum/",
      "start": "2026-10-30",
      "end": "2027-02-07",
@@ -459,7 +459,7 @@
      "address": "1109 5th Ave, New York, NY 10128"
     },
     {
-     "title": "Guests of Honor: Art of Faith from the Jewish Museum, New York",
+     "title": "Guests of Honor: Art of Faith from",
      "url": "https://thejewishmuseum.org/exhibitions/guests-of-honor-art-of-faith-from-the-jewish-museum-new-york/",
      "start": "2025-12-05",
      "end": "2027-01-03",
@@ -468,7 +468,7 @@
      "address": "1109 5th Ave, New York, NY 10128"
     }
    ],
-   "fetched_at": "2026-12-20T23:01:58+00:00"
+   "fetched_at": "2026-12-20T23:29:44+00:00"
   },
   "The Studio Museum in Harlem": {
    "shows": [
@@ -536,7 +536,7 @@
      "address": "144 W 125th St, New York, NY 10027"
     }
    ],
-   "fetched_at": "2026-12-20T23:01:58+00:00"
+   "fetched_at": "2026-12-20T23:29:44+00:00"
   },
   "International Center of Photography": {
    "shows": [
@@ -595,7 +595,7 @@
      "address": "84 Ludlow St, New York, NY 10002"
     }
    ],
-   "fetched_at": "2026-12-20T23:01:58+00:00"
+   "fetched_at": "2026-12-20T23:29:44+00:00"
   },
   "The Bronx Museum of the Arts": {
    "shows": [
@@ -618,11 +618,11 @@
      "address": "1040 Grand Concourse, Bronx, NY 10456"
     }
    ],
-   "fetched_at": "2026-12-20T23:01:58+00:00"
+   "fetched_at": "2026-12-20T23:29:44+00:00"
   },
   "Smack Mellon": {
    "shows": [],
-   "fetched_at": "2026-12-20T23:01:58+00:00"
+   "fetched_at": "2026-12-20T23:29:44+00:00"
   },
   "The Kitchen": {
    "shows": [
@@ -636,25 +636,15 @@
      "address": "512 W 19th St, New York, NY 10011"
     }
    ],
-   "fetched_at": "2026-12-20T23:01:58+00:00"
+   "fetched_at": "2026-12-20T23:29:44+00:00"
   },
   "White Columns": {
    "shows": [],
-   "fetched_at": "2026-12-20T23:01:58+00:00"
+   "fetched_at": "2026-12-20T23:29:44+00:00"
   },
   "Weeksville Heritage Center": {
-   "shows": [
-    {
-     "title": "Black Exhale NEST",
-     "url": "https://www.weeksvillesociety.org/engage/exhibitions/black-exhale-nest/",
-     "start": null,
-     "end": "2027-06-29",
-     "image": null,
-     "text": "Black Exhale NEST Beginning on June 1, 2022 a human-sized nest was constructed out of natural materials at Weeksville by a gathering community and young creatives from Recess Art ’s Assembly program to build sanctuary space for those entering the Black Exhale “NEST”. The exhibition was on view through June 29. Learn More",
-     "address": "158 Buffalo Ave, Brooklyn, NY 11213"
-    }
-   ],
-   "fetched_at": "2026-12-20T23:01:58+00:00"
+   "shows": [],
+   "fetched_at": "2026-12-20T23:29:44+00:00"
   },
   "Museum of the Moving Image": {
    "shows": [
@@ -713,19 +703,19 @@
      "address": "36-01 35th Ave, Astoria, NY 11106"
     }
    ],
-   "fetched_at": "2026-12-20T23:01:58+00:00"
+   "fetched_at": "2026-12-20T23:29:44+00:00"
   },
   "Queens Museum": {
    "shows": [],
-   "fetched_at": "2026-12-20T23:01:58+00:00"
+   "fetched_at": "2026-12-20T23:29:44+00:00"
   },
   "Pioneer Works": {
    "shows": [],
-   "fetched_at": "2026-12-20T23:01:58+00:00"
+   "fetched_at": "2026-12-20T23:29:44+00:00"
   },
   "Swiss Institute": {
    "shows": [],
-   "fetched_at": "2026-12-20T23:01:58+00:00"
+   "fetched_at": "2026-12-20T23:29:44+00:00"
   },
   "Gagosian": {
    "shows": [
@@ -766,7 +756,7 @@
      "address": "555 W 24th St, New York, NY 10011"
     }
    ],
-   "fetched_at": "2026-12-20T23:01:58+00:00"
+   "fetched_at": "2026-12-20T23:29:44+00:00"
   },
   "David Zwirner": {
    "shows": [
@@ -798,7 +788,7 @@
      "address": "533 W 19th St, New York, NY 10011"
     }
    ],
-   "fetched_at": "2026-12-20T23:01:58+00:00"
+   "fetched_at": "2026-12-20T23:29:44+00:00"
   },
   "Pace Gallery": {
    "shows": [
@@ -830,7 +820,7 @@
      "address": "540 W 25th St, New York, NY 10001"
     }
    ],
-   "fetched_at": "2026-12-20T23:01:58+00:00"
+   "fetched_at": "2026-12-20T23:29:44+00:00"
   },
   "Gladstone Gallery": {
    "shows": [
@@ -853,7 +843,7 @@
      "address": "515 W 24th St, New York, NY 10011"
     }
    ],
-   "fetched_at": "2026-12-20T23:01:58+00:00"
+   "fetched_at": "2026-12-20T23:29:44+00:00"
   },
   "Lehmann Maupin": {
    "shows": [
@@ -865,18 +855,9 @@
      "image": "https://cdn.sanity.io/images/a9d9nfpg/production/afa6ffac6f8e2e87310c2074a7bd7b81e596e110-3500x2499.jpg?auto=format&crop=entropy&fit=crop&h=2134&q=90&w=3200",
      "text": "Heidi Bucher: with Louise Bourgeois and Alina Szapocznikow New York Jan 14–Feb 27, 2027",
      "address": "501 W 24th St, New York, NY 10011"
-    },
-    {
-     "title": "Cecilia Vicuña: A Quipu Story",
-     "url": "https://www.lehmannmaupin.com/exhibitions/cecilia-vicuna-a-quipu-story",
-     "start": "2026-10-30",
-     "end": "2027-08-01",
-     "image": "https://cdn.sanity.io/images/a9d9nfpg/production/2f23f449c9e912771e4e4fbd3d3e7278609d80ec-5993x3995.jpg?auto=format&crop=entropy&fit=crop&h=2134&q=90&w=3200",
-     "text": "Cecilia Vicuña: A Quipu Story The Museum at Dumbarton Oaks Washington DC, USA, Oct 30, 2026–Aug 1, 2027",
-     "address": "501 W 24th St, New York, NY 10011"
     }
    ],
-   "fetched_at": "2026-12-20T23:01:58+00:00"
+   "fetched_at": "2026-12-20T23:29:44+00:00"
   },
   "Marian Goodman Gallery": {
    "shows": [
@@ -908,7 +889,7 @@
      "address": "385 Broadway, New York, NY 10013"
     }
    ],
-   "fetched_at": "2026-12-20T23:01:58+00:00"
+   "fetched_at": "2026-12-20T23:29:44+00:00"
   },
   "Matthew Marks Gallery": {
    "shows": [
@@ -931,11 +912,11 @@
      "address": "526 West 22nd Street, New York, NY"
     }
    ],
-   "fetched_at": "2026-12-20T23:01:58+00:00"
+   "fetched_at": "2026-12-20T23:29:44+00:00"
   },
   "Luhring Augustine": {
    "shows": [],
-   "fetched_at": "2026-12-20T23:01:58+00:00"
+   "fetched_at": "2026-12-20T23:29:44+00:00"
   },
   "Sean Kelly": {
    "shows": [
@@ -958,7 +939,7 @@
      "address": "475 10th Ave, New York, NY 10018"
     }
    ],
-   "fetched_at": "2026-12-20T23:01:58+00:00"
+   "fetched_at": "2026-12-20T23:29:44+00:00"
   },
   "Lisson Gallery": {
    "shows": [
@@ -979,63 +960,9 @@
      "image": "https://d7ra36y65tyn0.cloudfront.net/image/553853451406/image_osu6m9j2hl5o7e7bg3g6m8hr7u/-S3840x-FWEBP",
      "text": "New York Yu Hong Field of Asura 4 November 2026 – 23 January 2027 Explore",
      "address": "504 W 24th St, New York, NY 10011"
-    },
-    {
-     "title": "Vancouver Art Gallery, Vancouver, Canada",
-     "url": "https://www.lissongallery.com/exhibitions/vancouver-art-gallery-vancouver",
-     "start": "2026-05-14",
-     "end": "2027-01-10",
-     "image": "https://www.lissongallery.com/_next/image?url=https%3A%2F%2Flisson-art.s3.amazonaws.com%2Fuploads%2Fattachment%2Fimage%2Fbody%2F63040%2FKLIN_VAG_NEWS.png&w=3840&q=75",
-     "text": "museum Josh Kline Vancouver Art Gallery, Vancouver, Canada 14 May 2026 – 10 January 2027 museum Explore",
-     "address": "504 W 24th St, New York, NY 10011"
-    },
-    {
-     "title": "The Serlachius Museum, Finland",
-     "url": "https://www.lissongallery.com/exhibitions/anish-kapoor-at-the-serlachius-museum-finland",
-     "start": "2026-06-27",
-     "end": "2027-04-04",
-     "image": "https://d7ra36y65tyn0.cloudfront.net/image/553853451406/image_qtch7l1oed7k1fnv5gjdg9in01/-S3840x-FWEBP",
-     "text": "museum Anish Kapoor The Serlachius Museum, Finland 27 June 2026 – 4 April 2027 museum Explore",
-     "address": "504 W 24th St, New York, NY 10011"
-    },
-    {
-     "title": "Château La Coste, Le Puy-Sainte-Réparade, France",
-     "url": "https://www.lissongallery.com/exhibitions/chateau-la-coste-le-puy-sainte-reparade-france",
-     "start": "2026-08-23",
-     "end": "2027-01-31",
-     "image": "https://d7ra36y65tyn0.cloudfront.net/image/553853451406/image_nmigrcdgpd5a7300u21eo1ve44/-S3840x-FWEBP",
-     "text": "museum Sean Scully Château La Coste, Le Puy-Sainte-Réparade, France 23 August 2026 – 31 January 2027 museum Explore",
-     "address": "504 W 24th St, New York, NY 10011"
-    },
-    {
-     "title": "museum Tishan Hsu MOCA Cleveland, Ohio, USA",
-     "url": "https://www.lissongallery.com/exhibitions/moca-cleveland-ohio",
-     "start": "2026-08-28",
-     "end": "2027-03-07",
-     "image": "https://d7ra36y65tyn0.cloudfront.net/image/553853451406/image_b7uhcqkbfd1hlb30tkjk17nd1u/-S3840x-FWEBP",
-     "text": "museum Tishan Hsu MOCA Cleveland, Ohio, USA 28 August 2026 – 7 March 2027 museum Explore",
-     "address": "504 W 24th St, New York, NY 10011"
-    },
-    {
-     "title": "museum Olga de Amaral Pulitzer Arts Foundation, Missouri, USA",
-     "url": "https://www.lissongallery.com/exhibitions/pulitzer-arts-foundation-missouri",
-     "start": "2026-09-10",
-     "end": "2027-01-31",
-     "image": "https://d7ra36y65tyn0.cloudfront.net/image/553853451406/image_g8jk73sqe90gj596rsicj1c01s/-S3840x-FWEBP",
-     "text": "museum Olga de Amaral Pulitzer Arts Foundation, Missouri, USA 10 September 2026 – 31 January 2027 museum Explore",
-     "address": "504 W 24th St, New York, NY 10011"
-    },
-    {
-     "title": "museum Pedro Reyes MoMA PS1, New York, USA",
-     "url": "https://www.lissongallery.com/exhibitions/moma-ps1-new-york",
-     "start": "2026-09-14",
-     "end": "2027-02-08",
-     "image": "https://d7ra36y65tyn0.cloudfront.net/image/553853451406/image_d12bqv1njt4mr3v50rsae58d6t/-S3840x-FWEBP",
-     "text": "museum Pedro Reyes MoMA PS1, New York, USA 14 September 2026 – 8 February 2027 museum Explore",
-     "address": "504 W 24th St, New York, NY 10011"
     }
    ],
-   "fetched_at": "2026-12-20T23:01:58+00:00"
+   "fetched_at": "2026-12-20T23:29:44+00:00"
   },
   "Petzel": {
    "shows": [
@@ -1049,7 +976,7 @@
      "address": "520 W 25th St, New York, NY 10001"
     },
     {
-     "title": "Nora Kapfer: January 7",
+     "title": "Nora Kapfer",
      "url": "https://www.petzel.com/exhibitions/nora-kapfer",
      "start": "2027-01-07",
      "end": "2027-02-06",
@@ -1058,7 +985,7 @@
      "address": "520 W 25th St, New York, NY 10001"
     }
    ],
-   "fetched_at": "2026-12-20T23:01:58+00:00"
+   "fetched_at": "2026-12-20T23:29:44+00:00"
   },
   "Tanya Bonakdar Gallery": {
    "shows": [
@@ -1079,62 +1006,16 @@
      "image": "https://static-assets.artlogic.net/w_1200,c_limit,f_auto,fl_lossy,q_auto/ws-tanyabonakdargallery/usr/images/exhibitions/main_image_override/983/tbg27182_detail1.jpg",
      "text": "Amalia Pica Tanya Bonakdar Gallery, New York January 14 - February 25, 2027 Read more",
      "address": "521 W 21st St, New York, NY 10011"
-    },
-    {
-     "title": "PEGGY PREHEIM: PASSING GLANCES",
-     "url": "https://www.tanyabonakdargallery.com/exhibitions/513-peggy-preheim-passing-glances-tanya-bonakdar-gallery-new-york/",
-     "start": "2027-01-13",
-     "end": "2027-02-10",
-     "image": "https://static-assets.artlogic.net/w_600,c_limit,f_auto,fl_lossy,q_auto/ws-tanyabonakdargallery/usr/images/exhibitions/main_image_override/513/preheim1996018_copy1.jpg",
-     "text": "PEGGY PREHEIM: PASSING GLANCES Tanya Bonakdar Gallery, New York January 13 - February 10, 1996 Read more",
-     "address": "521 W 21st St, New York, NY 10011"
-    },
-    {
-     "title": "Uta Barth",
-     "url": "https://www.tanyabonakdargallery.com/exhibitions/54-uta-barth-tanya-bonakdar-gallery-new-york/",
-     "start": "2027-01-21",
-     "end": "2027-02-28",
-     "image": "https://static-assets.artlogic.net/w_600,c_limit,f_auto,fl_lossy,q_auto/ws-tanyabonakdargallery/usr/images/exhibitions/main_image_override/54/ground42.jpg",
-     "text": "Uta Barth Tanya Bonakdar Gallery, New York January 21 - February 28, 1995 Read more",
-     "address": "521 W 21st St, New York, NY 10011"
-    },
-    {
-     "title": "Nature Morte",
-     "url": "https://www.tanyabonakdargallery.com/exhibitions/64-nature-morte-tanya-bonakdar-gallery-new-york/",
-     "start": "2026-11-19",
-     "end": "2026-12-31",
-     "image": "https://static-assets.artlogic.net/w_600,c_limit,f_auto,fl_lossy,q_auto/ws-tanyabonakdargallery/usr/images/exhibitions/main_image_override/64/naturemorte0015.jpg",
-     "text": "Nature Morte Tanya Bonakdar Gallery, New York November 19 - December 31, 1994 Read more",
-     "address": "521 W 21st St, New York, NY 10011"
     }
    ],
-   "fetched_at": "2026-12-20T23:01:58+00:00"
+   "fetched_at": "2026-12-20T23:29:44+00:00"
   },
   "Jack Shainman Gallery": {
-   "shows": [
-    {
-     "title": "Kerry James Marshall: Paintings",
-     "url": "https://jackshainman.com/exhibitions/kerry_james_marshall_paintings",
-     "start": "2027-01-09",
-     "end": "2027-02-13",
-     "image": "https://jackshainman.com/uploads/13200132/1691168506664/KM91.001_Black_goddess_of_the_silver_screen_MR-700-0x0x1703x2000_q85.jpg",
-     "text": "Kerry James Marshall: Paintings Jan 09 – Feb 13, 1993",
-     "address": "513 W 20th St, New York, NY 10011"
-    }
-   ],
-   "fetched_at": "2026-12-20T23:01:58+00:00"
+   "shows": [],
+   "fetched_at": "2026-12-20T23:29:44+00:00"
   },
   "Galerie Lelong": {
    "shows": [
-    {
-     "title": "Alfredo Jaar: Você e eu e os outros",
-     "url": "https://www.galerielelong.com/exhibitions/279-alfredo-jaar-voce-e-eu-e-os-outros-pinacoteca-do-ceara-fortaleza-brazil/",
-     "start": "2026-08-15",
-     "end": "2027-03-07",
-     "image": "https://static-assets.artlogic.net/w_1200,c_limit,f_auto,fl_lossy,q_auto/ws-galerielelong/usr/images/exhibitions/main_image_override/279/aj_fortaleza_02.jpg",
-     "text": "Alfredo Jaar: Você e eu e os outros Pinacoteca do Ceará, Fortaleza, Brazil 15 Aug 2026 - 7 Mar 2027 Museum & Public Exhibitions View More",
-     "address": "528 W 26th St, New York, NY 10001"
-    },
     {
      "title": "Alice Trumbull Mason: first returns last",
      "url": "https://www.galerielelong.com/exhibitions/283-alice-trumbull-mason-first-returns-last/",
@@ -1145,16 +1026,16 @@
      "address": "528 W 26th St, New York, NY 10001"
     }
    ],
-   "fetched_at": "2026-12-20T23:01:58+00:00"
+   "fetched_at": "2026-12-20T23:29:44+00:00"
   },
   "Kasmin": {
    "shows": [],
-   "fetched_at": "2026-12-20T23:01:58+00:00"
+   "fetched_at": "2026-12-20T23:29:44+00:00"
   },
   "James Cohan": {
    "shows": [
     {
-     "title": "Trenton Doyle Hancock Loyal and True: Gallery Exhibition at 48 Walker Street",
+     "title": "Trenton Doyle Hancock Loyal and True",
      "url": "https://www.jamescohan.com/gallery-exhibitions/trenton-doyle-hancock10",
      "start": "2027-01-08",
      "end": "2027-02-13",
@@ -1163,7 +1044,7 @@
      "address": "48 Walker St, New York, NY 10013"
     },
     {
-     "title": "Toshiko Takaezu Moons: Gallery Exhibition at 52 Walker Street",
+     "title": "Toshiko Takaezu Moons",
      "url": "https://www.jamescohan.com/gallery-exhibitions/toshiko-takaezu4",
      "start": "2027-01-08",
      "end": "2027-02-13",
@@ -1172,7 +1053,7 @@
      "address": "52 Walker Street, New York, NY"
     }
    ],
-   "fetched_at": "2026-12-20T23:01:58+00:00"
+   "fetched_at": "2026-12-20T23:29:44+00:00"
   },
   "Salon 94": {
    "shows": [
@@ -1204,15 +1085,6 @@
      "address": "3 E 89th St, New York, NY 10128"
     },
     {
-     "title": "Leilah Babirye",
-     "url": "https://salon94.com/exhibitions/embaga-ya-naki-ne-naki-wedding-of-naki-and-naki",
-     "start": "2026-08-27",
-     "end": "2027-01-18",
-     "image": "https://cdn.sanity.io/images/cpu8yypf/production-v4/2e65e32129efa4aa30d63ff20bcdcac8906d190f-3000x2000.jpg",
-     "text": "08.27.2026–01.18.2027 Embaga ya Naki ne Naki (Wedding of Naki and Naki) The Institute of Contemporary Art, Boston 08.27.2026–01.18.2027 The Institute of Contemporary Art, Boston Leilah Babirye Embaga ya Naki ne Naki (Wedding of Naki and Naki) Leilah Babirye",
-     "address": "3 E 89th St, New York, NY 10128"
-    },
-    {
      "title": "Clay Has Memory: Creative Lineages from Africa",
      "url": "https://salon94.com/exhibitions/clay-has-memory-creative-lineages-from-africa",
      "start": "2026-07-19",
@@ -1222,12 +1094,12 @@
      "address": "3 E 89th St, New York, NY 10128"
     }
    ],
-   "fetched_at": "2026-12-20T23:01:58+00:00"
+   "fetched_at": "2026-12-20T23:29:44+00:00"
   },
   "LGDR": {
    "shows": [
     {
-     "title": "Jutta Koether: tRaVeLiNgliGHt Lévy Gorvy Dayan, New York",
+     "title": "Jutta Koether: tRaVeLiNgliGHt",
      "url": "https://www.levygorvydayan.com/exhibitions/jutta-koether-traveling-light",
      "start": "2026-11-04",
      "end": "2027-01-09",
@@ -1236,7 +1108,7 @@
      "address": "19 E 64th St, New York, NY 10065"
     },
     {
-     "title": "Leoncillo and the Soul of Clay Lévy Gorvy Dayan, New York",
+     "title": "Leoncillo and the Soul of Clay",
      "url": "https://www.levygorvydayan.com/exhibitions/leoncillo-and-the-soul-of-clay",
      "start": "2026-11-04",
      "end": "2027-01-09",
@@ -1245,7 +1117,7 @@
      "address": "19 E 64th St, New York, NY 10065"
     }
    ],
-   "fetched_at": "2026-12-20T23:01:58+00:00"
+   "fetched_at": "2026-12-20T23:29:44+00:00"
   },
   "Almine Rech": {
    "shows": [
@@ -1259,7 +1131,7 @@
      "address": "361 Broadway, New York, NY 10013"
     }
    ],
-   "fetched_at": "2026-12-20T23:01:58+00:00"
+   "fetched_at": "2026-12-20T23:29:44+00:00"
   },
   "White Cube": {
    "shows": [
@@ -1273,21 +1145,11 @@
      "address": "1002 Madison Ave, New York, NY 10075"
     }
    ],
-   "fetched_at": "2026-12-20T23:01:58+00:00"
+   "fetched_at": "2026-12-20T23:29:44+00:00"
   },
   "Mitchell-Innes & Nash": {
-   "shows": [
-    {
-     "title": "Inner Self",
-     "url": "https://www.miandn.com/exhibitions/inner-self",
-     "start": "2027-02-03",
-     "end": "2027-03-13",
-     "image": "https://static-assets.artlogic.net/w_364,h_267,c_lfill/exhibit-e/63936142fcaaf75aef06bd82/e05cb274576f722323b865562f871c70.jpg",
-     "text": "1018 Madison Ave Inner Self February 3 – March 13, 1998",
-     "address": "1018 Madison Ave, New York, NY"
-    }
-   ],
-   "fetched_at": "2026-12-20T23:01:58+00:00"
+   "shows": [],
+   "fetched_at": "2026-12-20T23:29:44+00:00"
   },
   "Andrew Kreps Gallery": {
    "shows": [
@@ -1310,7 +1172,7 @@
      "address": "22 Cortlandt Alley, New York, NY 10013"
     }
    ],
-   "fetched_at": "2026-12-20T23:01:58+00:00"
+   "fetched_at": "2026-12-20T23:29:44+00:00"
   },
   "Bortolami": {
    "shows": [
@@ -1342,15 +1204,6 @@
      "address": "39 Walker St, New York, NY 10013"
     },
     {
-     "title": "The Aldrich Decennial: I am what is around me: Aki Sasamoto",
-     "url": "https://www.bortolamigallery.com/exhibitions/https://thealdrich.org/exhibitions/the-aldrich-decennial-new-art-made-in-connecticut",
-     "start": "2026-06-07",
-     "end": "2027-01-10",
-     "image": "https://cdn.sanity.io/images/mnub8q5m/production/87b27fef347b976a1f0ad96d8df0492b3678e364-1280x960.jpg?rect=0,54,1280,853&w=900&h=600",
-     "text": "The Aldrich Decennial: I am what is around me Aki Sasamoto 7 Jun 2026 – 10 Jan 2027 The Aldrich Contemporary Art Museum, CT",
-     "address": "39 Walker St, New York, NY 10013"
-    },
-    {
      "title": "Verifiche: Ugo Mulas",
      "url": "https://www.bortolamigallery.com/exhibitions/verifiche",
      "start": "2027-01-08",
@@ -1369,7 +1222,7 @@
      "address": "39 Walker St, New York, NY 10013"
     }
    ],
-   "fetched_at": "2026-12-20T23:01:58+00:00"
+   "fetched_at": "2026-12-20T23:29:44+00:00"
   },
   "P·P·O·W": {
    "shows": [
@@ -1392,7 +1245,7 @@
      "address": "392 Broadway, New York, NY 10013"
     }
    ],
-   "fetched_at": "2026-12-20T23:01:58+00:00"
+   "fetched_at": "2026-12-20T23:29:44+00:00"
   },
   "Alexander Gray Associates": {
    "shows": [
@@ -1406,7 +1259,7 @@
      "address": "510 W 26th St, New York, NY 10001"
     }
    ],
-   "fetched_at": "2026-12-20T23:01:58+00:00"
+   "fetched_at": "2026-12-20T23:29:44+00:00"
   },
   "Garth Greenan Gallery": {
    "shows": [
@@ -1438,12 +1291,12 @@
      "address": "10 Greene St, New York, NY 10013"
     }
    ],
-   "fetched_at": "2026-12-20T23:01:58+00:00"
+   "fetched_at": "2026-12-20T23:29:44+00:00"
   },
   "Miles McEnery Gallery": {
    "shows": [
     {
-     "title": "INKA ESSENHIGH: 5 NOVEMBER 2026",
+     "title": "INKA ESSENHIGH",
      "url": "https://www.milesmcenery.com/exhibitions/inka-essenhigh5",
      "start": "2026-11-05",
      "end": "2027-01-09",
@@ -1452,7 +1305,7 @@
      "address": "515 W 22nd St, New York, NY 10011"
     },
     {
-     "title": "KAREL FUNK: 5 NOVEMBER 2026",
+     "title": "KAREL FUNK",
      "url": "https://www.milesmcenery.com/exhibitions/karel-funk",
      "start": "2026-11-05",
      "end": "2027-01-09",
@@ -1461,7 +1314,7 @@
      "address": "515 W 22nd St, New York, NY 10011"
     },
     {
-     "title": "NATURAL ORDER: 5 NOVEMBER 2026",
+     "title": "NATURAL ORDER",
      "url": "https://www.milesmcenery.com/exhibitions/natural-order",
      "start": "2026-11-05",
      "end": "2027-01-09",
@@ -1470,7 +1323,7 @@
      "address": "515 W 22nd St, New York, NY 10011"
     },
     {
-     "title": "DANIEL RICH: 5 NOVEMBER 2026",
+     "title": "DANIEL RICH",
      "url": "https://www.milesmcenery.com/exhibitions/daniel-rich4",
      "start": "2026-11-05",
      "end": "2027-01-09",
@@ -1479,7 +1332,7 @@
      "address": "515 W 22nd St, New York, NY 10011"
     }
    ],
-   "fetched_at": "2026-12-20T23:01:58+00:00"
+   "fetched_at": "2026-12-20T23:29:44+00:00"
   },
   "Hollis Taggart": {
    "shows": [
@@ -1511,7 +1364,7 @@
      "address": "109 Norfolk Street, New York, NY"
     }
    ],
-   "fetched_at": "2026-12-20T23:01:58+00:00"
+   "fetched_at": "2026-12-20T23:29:44+00:00"
   },
   "Nicola Vassell Gallery": {
    "shows": [
@@ -1525,7 +1378,7 @@
      "address": "138 10th Ave, New York, NY 10011"
     }
    ],
-   "fetched_at": "2026-12-20T23:01:58+00:00"
+   "fetched_at": "2026-12-20T23:29:44+00:00"
   },
   "David Kordansky Gallery": {
    "shows": [
@@ -1539,7 +1392,7 @@
      "address": "520 W 20th St, New York, NY 10011"
     }
    ],
-   "fetched_at": "2026-12-20T23:01:58+00:00"
+   "fetched_at": "2026-12-20T23:29:44+00:00"
   },
   "Karma": {
    "shows": [
@@ -1569,18 +1422,9 @@
      "image": null,
      "text": "Hughie Lee-Smith Curtain Call: Late Works 1988–1999 January 15–March 13, 2027 38 White Street, New York",
      "address": "38 White Street, New York, NY"
-    },
-    {
-     "title": "Xiao Jiang Continuous Passage",
-     "url": "https://karmakarma.org/exhibitions/xiao-jiang-2022/",
-     "start": "2026-11-09",
-     "end": "2026-12-21",
-     "image": null,
-     "text": "Xiao Jiang Continuous Passage November 9– December 21 , 2022 188 & 172 East 2nd Street, New York",
-     "address": "172 East 2nd Street, New York, NY"
     }
    ],
-   "fetched_at": "2026-12-20T23:01:58+00:00"
+   "fetched_at": "2026-12-20T23:29:44+00:00"
   },
   "Canada": {
    "shows": [
@@ -1603,7 +1447,7 @@
      "address": "60 Lispenard St, New York, NY 10013"
     }
    ],
-   "fetched_at": "2026-12-20T23:01:58+00:00"
+   "fetched_at": "2026-12-20T23:29:44+00:00"
   },
   "Derek Eller Gallery": {
    "shows": [
@@ -1617,7 +1461,7 @@
      "address": "38 Walker St, New York, NY 10013"
     },
     {
-     "title": "North Room: David Dupuis: November 20, 2026",
+     "title": "North Room: David Dupuis",
      "url": "https://www.derekeller.com/exhibitions/north-room-david-dupuis",
      "start": "2026-11-20",
      "end": "2027-01-09",
@@ -1626,7 +1470,7 @@
      "address": "38 Walker St, New York, NY 10013"
     }
    ],
-   "fetched_at": "2026-12-20T23:01:58+00:00"
+   "fetched_at": "2026-12-20T23:29:44+00:00"
   },
   "Marianne Boesky Gallery": {
    "shows": [
@@ -1640,7 +1484,7 @@
      "address": "509 W 24th St, New York, NY 10011"
     }
    ],
-   "fetched_at": "2026-12-20T23:01:58+00:00"
+   "fetched_at": "2026-12-20T23:29:44+00:00"
   },
   "Anton Kern Gallery": {
    "shows": [
@@ -1681,7 +1525,7 @@
      "address": "91 Walker St, New York, NY 10013"
     }
    ],
-   "fetched_at": "2026-12-20T23:01:58+00:00"
+   "fetched_at": "2026-12-20T23:29:44+00:00"
   },
   "Greene Naftali": {
    "shows": [
@@ -1695,7 +1539,7 @@
      "address": "508 W 26th St, New York, NY 10001"
     },
     {
-     "title": "LUBAINA HIMID Low Key Shrines: French Paintings and German Ceramics: 8th Floor",
+     "title": "LUBAINA HIMID Low Key Shrines: French Paintings and German Ceramics",
      "url": "https://www.greenenaftaligallery.com/exhibitions/lubaina-himid-low-key-shrines-french-paintings-and-german-ceramics",
      "start": null,
      "end": "2027-02-13",
@@ -1704,7 +1548,7 @@
      "address": "508 W 26th St, New York, NY 10001"
     }
    ],
-   "fetched_at": "2026-12-20T23:01:58+00:00"
+   "fetched_at": "2026-12-20T23:29:44+00:00"
   },
   "Ortuzar": {
    "shows": [
@@ -1727,7 +1571,7 @@
      "address": "5 White St, New York, NY 10013"
     }
    ],
-   "fetched_at": "2026-12-20T23:01:58+00:00"
+   "fetched_at": "2026-12-20T23:29:44+00:00"
   },
   "Magenta Plains": {
    "shows": [
@@ -1741,7 +1585,7 @@
      "address": "149 Canal St, New York, NY 10002"
     }
    ],
-   "fetched_at": "2026-12-20T23:01:58+00:00"
+   "fetched_at": "2026-12-20T23:29:44+00:00"
   },
   "Tara Downs": {
    "shows": [
@@ -1755,11 +1599,11 @@
      "address": null
     }
    ],
-   "fetched_at": "2026-12-20T23:01:58+00:00"
+   "fetched_at": "2026-12-20T23:29:44+00:00"
   },
   "François Ghebaly": {
    "shows": [],
-   "fetched_at": "2026-12-20T23:01:58+00:00"
+   "fetched_at": "2026-12-20T23:29:44+00:00"
   },
   "Yossi Milo": {
    "shows": [
@@ -1773,7 +1617,7 @@
      "address": "245 10th Ave, New York, NY 10001"
     }
    ],
-   "fetched_at": "2026-12-20T23:01:58+00:00"
+   "fetched_at": "2026-12-20T23:29:44+00:00"
   },
   "Howard Greenberg Gallery": {
    "shows": [
@@ -1787,7 +1631,7 @@
      "address": "41 E 57th St, Suite 801, New York, NY 10022"
     }
    ],
-   "fetched_at": "2026-12-20T23:01:58+00:00"
+   "fetched_at": "2026-12-20T23:29:44+00:00"
   },
   "Edwynn Houk Gallery": {
    "shows": [
@@ -1810,7 +1654,7 @@
      "address": "693 5th Ave, 6th Floor, New York, NY 10022"
     }
    ],
-   "fetched_at": "2026-12-20T23:01:58+00:00"
+   "fetched_at": "2026-12-20T23:29:44+00:00"
   },
   "Leila Heller Gallery": {
    "shows": [
@@ -1824,7 +1668,7 @@
      "address": "22 E 80th St, New York, NY 10075"
     }
    ],
-   "fetched_at": "2026-12-20T23:01:58+00:00"
+   "fetched_at": "2026-12-20T23:29:44+00:00"
   },
   "Acquavella Galleries": {
    "shows": [
@@ -1838,7 +1682,7 @@
      "address": "18 E 79th St, New York, NY 10075"
     }
    ],
-   "fetched_at": "2026-12-20T23:01:58+00:00"
+   "fetched_at": "2026-12-20T23:29:44+00:00"
   },
   "Van Doren Waxter": {
    "shows": [
@@ -1852,12 +1696,12 @@
      "address": "23 E 73rd St, New York, NY 10021"
     }
    ],
-   "fetched_at": "2026-12-20T23:01:58+00:00"
+   "fetched_at": "2026-12-20T23:29:44+00:00"
   },
   "DC Moore Gallery": {
    "shows": [
     {
-     "title": "Through, Across, Beyond: November 19",
+     "title": "Through, Across, Beyond",
      "url": "https://www.dcmooregallery.com/exhibitions/through-across-beyond",
      "start": "2026-11-19",
      "end": "2026-12-23",
@@ -1866,7 +1710,7 @@
      "address": "535 W 22nd St, New York, NY 10011"
     },
     {
-     "title": "Jane Wilson: interior / exterior, 1964–1982: January 7",
+     "title": "Jane Wilson: interior / exterior, 1964–1982",
      "url": "https://www.dcmooregallery.com/exhibitions/jane-wilson-interior-exterior-1964-1982",
      "start": "2027-01-07",
      "end": "2027-02-06",
@@ -1875,11 +1719,11 @@
      "address": "535 W 22nd St, New York, NY 10011"
     }
    ],
-   "fetched_at": "2026-12-20T23:01:58+00:00"
+   "fetched_at": "2026-12-20T23:29:44+00:00"
   },
   "Cheim & Read": {
    "shows": [],
-   "fetched_at": "2026-12-20T23:01:58+00:00"
+   "fetched_at": "2026-12-20T23:29:44+00:00"
   },
   "Ryan Lee": {
    "shows": [
@@ -1893,19 +1737,10 @@
      "address": "515 W 26th St, New York, NY 10001"
     }
    ],
-   "fetched_at": "2026-12-20T23:01:58+00:00"
+   "fetched_at": "2026-12-20T23:29:44+00:00"
   },
   "Hesse Flatow": {
    "shows": [
-    {
-     "title": "Carl D'Alvia and Lizzie Gill in The Aldrich Decennial: \"I am what is around me\"",
-     "url": "https://hesseflatow.com/exhibitions/155-carl-d-alvia-and-lizzie-gill-in-the-aldrich-the-aldrich-contemporary-art-museum/overview/",
-     "start": "2026-06-07",
-     "end": "2027-01-10",
-     "image": "https://static-assets.artlogic.net/w_1200,c_limit,f_auto,fl_lossy,q_auto/ws-hesseflatow/usr/images/exhibitions/main_image_override/155/screenshot-2026-06-21-at-11.31.00-am.png",
-     "text": "Carl D'Alvia and Lizzie Gill in The Aldrich Decennial: \"I am what is around me\" The Aldrich Contemporary Art Museum June 7, 2026 - January 10, 2027 INSTITUTIONAL The Aldrich Contemporary Art Museum is pleased to present The Aldrich Decennial: 'I am what is around me', the debut of a recurring survey, taking place every ten years, featuring artists who live and work in Connecticut. As the state’s o",
-     "address": "77 Franklin St, New York, NY 10013"
-    },
     {
      "title": "We be the luminous blues…",
      "url": "https://hesseflatow.com/exhibitions/182-we-be-the-luminous-blues-columbia-university-school-of-the-arts/overview/",
@@ -1934,15 +1769,15 @@
      "address": "77 Franklin St, New York, NY 10013"
     }
    ],
-   "fetched_at": "2026-12-20T23:01:58+00:00"
+   "fetched_at": "2026-12-20T23:29:44+00:00"
   },
   "Martos Gallery": {
    "shows": [],
-   "fetched_at": "2026-12-20T23:01:58+00:00"
+   "fetched_at": "2026-12-20T23:29:44+00:00"
   },
   "Jenkins Johnson Gallery": {
    "shows": [],
-   "fetched_at": "2026-12-20T23:01:58+00:00"
+   "fetched_at": "2026-12-20T23:29:44+00:00"
   },
   "47 Canal": {
    "shows": [
@@ -1956,11 +1791,11 @@
      "address": "529 W 20th St, New York, NY 10011"
     }
    ],
-   "fetched_at": "2026-12-20T23:01:58+00:00"
+   "fetched_at": "2026-12-20T23:29:44+00:00"
   },
   "JTT": {
    "shows": [],
-   "fetched_at": "2026-12-20T23:01:58+00:00"
+   "fetched_at": "2026-12-20T23:29:44+00:00"
   },
   "Timothy Taylor": {
    "shows": [
@@ -1974,15 +1809,15 @@
      "address": null
     }
    ],
-   "fetched_at": "2026-12-20T23:01:58+00:00"
+   "fetched_at": "2026-12-20T23:29:44+00:00"
   },
   "Venus Over Manhattan": {
    "shows": [],
-   "fetched_at": "2026-12-20T23:01:58+00:00"
+   "fetched_at": "2026-12-20T23:29:44+00:00"
   },
   "Betty Cuningham Gallery": {
    "shows": [],
-   "fetched_at": "2026-12-20T23:01:58+00:00"
+   "fetched_at": "2026-12-20T23:29:44+00:00"
   },
   "Hales": {
    "shows": [
@@ -1996,20 +1831,20 @@
      "address": "547 W 20th St, New York, NY 10011"
     }
    ],
-   "fetched_at": "2026-12-20T23:01:58+00:00"
+   "fetched_at": "2026-12-20T23:29:44+00:00"
   },
   "Skarstedt": {
    "shows": [],
-   "fetched_at": "2026-12-20T23:01:58+00:00"
+   "fetched_at": "2026-12-20T23:29:44+00:00"
   },
   "Templon": {
    "shows": [],
-   "fetched_at": "2026-12-20T23:01:58+00:00"
+   "fetched_at": "2026-12-20T23:29:44+00:00"
   },
   "Eric Firestone Gallery": {
    "shows": [
     {
-     "title": "Mel Casas: Double Feature: Eric Firestone Gallery",
+     "title": "Mel Casas: Double Feature",
      "url": "https://www.ericfirestonegallery.com/exhibitions/mel-casas-double-feature",
      "start": "2026-11-11",
      "end": "2027-01-31",
@@ -2018,19 +1853,19 @@
      "address": "40 Great Jones St, New York, NY 10012"
     }
    ],
-   "fetched_at": "2026-12-20T23:01:58+00:00"
+   "fetched_at": "2026-12-20T23:29:44+00:00"
   },
   "Hirschl & Adler": {
    "shows": [],
-   "fetched_at": "2026-12-20T23:01:58+00:00"
+   "fetched_at": "2026-12-20T23:29:44+00:00"
   },
   "Kraushaar Galleries": {
    "shows": [],
-   "fetched_at": "2026-12-20T23:01:58+00:00"
+   "fetched_at": "2026-12-20T23:29:44+00:00"
   },
   "Off Paradise": {
    "shows": [],
-   "fetched_at": "2026-12-20T23:01:58+00:00"
+   "fetched_at": "2026-12-20T23:29:44+00:00"
   },
   "Jane Lombard Gallery": {
    "shows": [
@@ -2053,19 +1888,19 @@
      "address": "58 White St, New York, NY 10013"
     }
    ],
-   "fetched_at": "2026-12-20T23:01:58+00:00"
+   "fetched_at": "2026-12-20T23:29:44+00:00"
   },
   "Tina Kim Gallery": {
    "shows": [],
-   "fetched_at": "2026-12-20T23:01:58+00:00"
+   "fetched_at": "2026-12-20T23:29:44+00:00"
   },
   "Tilton Gallery": {
    "shows": [],
-   "fetched_at": "2026-12-20T23:01:58+00:00"
+   "fetched_at": "2026-12-20T23:29:44+00:00"
   },
   "Galerie Eva Presenhuber": {
    "shows": [],
-   "fetched_at": "2026-12-20T23:01:58+00:00"
+   "fetched_at": "2026-12-20T23:29:44+00:00"
   },
   "David Nolan Gallery": {
    "shows": [
@@ -2079,7 +1914,7 @@
      "address": "74 Leonard St, New York, NY 10013"
     }
    ],
-   "fetched_at": "2026-12-20T23:01:58+00:00"
+   "fetched_at": "2026-12-20T23:29:44+00:00"
   },
   "Morgan Lehman Gallery": {
    "shows": [
@@ -2102,7 +1937,7 @@
      "address": "526 W 26th St, Suite 410, New York, NY 10001"
     }
    ],
-   "fetched_at": "2026-12-20T23:01:58+00:00"
+   "fetched_at": "2026-12-20T23:29:44+00:00"
   },
   "Fergus McCaffrey": {
    "shows": [
@@ -2116,7 +1951,7 @@
      "address": "514 W 26th St, New York, NY 10001"
     }
    ],
-   "fetched_at": "2026-12-20T23:01:58+00:00"
+   "fetched_at": "2026-12-20T23:29:44+00:00"
   },
   "Gallery 1957": {
    "shows": [
@@ -2130,7 +1965,7 @@
      "address": null
     }
    ],
-   "fetched_at": "2026-12-20T23:01:58+00:00"
+   "fetched_at": "2026-12-20T23:29:44+00:00"
   },
   "Marc Straus": {
    "shows": [
@@ -2189,7 +2024,7 @@
      "address": "299 Grand St, New York, NY 10002"
     }
    ],
-   "fetched_at": "2026-12-20T23:01:58+00:00"
+   "fetched_at": "2026-12-20T23:29:44+00:00"
   },
   "Alexander Berggruen": {
    "shows": [
@@ -2212,7 +2047,7 @@
      "address": "1018 Madison Ave, Floor 3, New York, NY 10075"
     }
    ],
-   "fetched_at": "2026-12-20T23:01:58+00:00"
+   "fetched_at": "2026-12-20T23:29:44+00:00"
   },
   "Albertz Benda": {
    "shows": [
@@ -2226,7 +2061,7 @@
      "address": "515 W 26th St, New York, NY 10001"
     }
    ],
-   "fetched_at": "2026-12-20T23:01:58+00:00"
+   "fetched_at": "2026-12-20T23:29:44+00:00"
   },
   "Cristin Tierney Gallery": {
    "shows": [
@@ -2240,11 +2075,11 @@
      "address": "49 Walker St, New York, NY 10013"
     }
    ],
-   "fetched_at": "2026-12-20T23:01:58+00:00"
+   "fetched_at": "2026-12-20T23:29:44+00:00"
   },
   "Peter Freeman, Inc.": {
    "shows": [],
-   "fetched_at": "2026-12-20T23:01:58+00:00"
+   "fetched_at": "2026-12-20T23:29:44+00:00"
   },
   "Miguel Abreu Gallery": {
    "shows": [
@@ -2276,7 +2111,7 @@
      "address": "88 Eldridge St, New York, NY 10002"
     }
    ],
-   "fetched_at": "2026-12-20T23:01:58+00:00"
+   "fetched_at": "2026-12-20T23:29:44+00:00"
   },
   "bitforms gallery": {
    "shows": [
@@ -2290,12 +2125,12 @@
      "address": "131 Allen St, New York, NY 10002"
     }
    ],
-   "fetched_at": "2026-12-20T23:01:58+00:00"
+   "fetched_at": "2026-12-20T23:29:44+00:00"
   },
   "Andrew Edlin Gallery": {
    "shows": [
     {
-     "title": "Beverly Buchanan: Ruination and Regeneration: November 6, 2026",
+     "title": "Beverly Buchanan: Ruination and Regeneration",
      "url": "https://www.edlingallery.com/exhibitions/beverly-buchanan-ruination-and-regeneration",
      "start": "2026-11-06",
      "end": "2027-01-16",
@@ -2304,7 +2139,7 @@
      "address": "212 Bowery, New York, NY 10012"
     }
    ],
-   "fetched_at": "2026-12-20T23:01:58+00:00"
+   "fetched_at": "2026-12-20T23:29:44+00:00"
   },
   "Gordon Robichaux": {
    "shows": [
@@ -2327,23 +2162,575 @@
      "address": "41 Union Sq W, New York, NY 10003"
     }
    ],
-   "fetched_at": "2026-12-20T23:01:58+00:00"
+   "fetched_at": "2026-12-20T23:29:44+00:00"
   },
   "Lyles & King": {
    "shows": [],
-   "fetched_at": "2026-12-20T23:01:58+00:00"
+   "fetched_at": "2026-12-20T23:29:44+00:00"
   },
   "Hannah Traore Gallery": {
    "shows": [],
-   "fetched_at": "2026-12-20T23:01:58+00:00"
+   "fetched_at": "2026-12-20T23:29:44+00:00"
   },
   "303 Gallery": {
    "shows": [],
-   "fetched_at": "2026-12-20T23:01:58+00:00"
+   "fetched_at": "2026-12-20T23:29:44+00:00"
   },
   "Sperone Westwater": {
    "shows": [],
-   "fetched_at": "2026-12-20T23:01:58+00:00"
+   "fetched_at": "2026-12-20T23:29:44+00:00"
+  },
+  "Mendes Wood DM": {
+   "shows": [
+    {
+     "title": "成長物 성장물",
+     "url": "https://mendeswooddm.com/exhibitions/427-eunnam-hong/",
+     "start": "2026-11-11",
+     "end": "2027-01-09",
+     "image": "https://static-assets.artlogic.net/w_1200,c_limit,f_auto,fl_lossy,q_auto,dpr_auto/ws-mendeswood/usr/images/exhibitions/main_image_override/427/mw-eho-031-1-5-image.jpg",
+     "text": "成長物 성장물 Eunnam Hong Nov 11, 2026 – Jan 9, 2027 New York When Eunnam Hong talks about her work with me her reference points are novels and, especially, movies, not paintings. And this makes perfect sense because, even if hers are not exactly narrative paintings, they are constructed like scenes in a story. Yet when I look at her work, I still... View Exhibition",
+     "address": "47 Walker St, New York, NY 10013"
+    }
+   ],
+   "fetched_at": "2026-12-20T23:29:44+00:00"
+  },
+  "Kurimanzutto": {
+   "shows": [
+    {
+     "title": "lilia carrillo: mañana de octubre",
+     "url": "https://kurimanzutto.com/exhibitions/lilia-carrillo-manana-de-octubre",
+     "start": "2026-11-12",
+     "end": "2027-01-30",
+     "image": "https://static-assets.artlogic.net/w_3000,h_1270,c_lfill/exhibit-e/5ee8d205bd3ab4ab008b4568/8ee346acebeab0f4cc33c42ac1cec18f.jpeg",
+     "text": "lilia carrillo: mañana de octubre kurimanzutto | new york november 12, 2026 – january 30, 2027",
+     "address": "520 W 20th St, New York, NY 10011"
+    }
+   ],
+   "fetched_at": "2026-12-20T23:29:44+00:00"
+  },
+  "Opera Gallery": {
+   "shows": [],
+   "fetched_at": "2026-12-20T23:29:44+00:00"
+  },
+  "Ceysson & Bénétière": {
+   "shows": [],
+   "fetched_at": "2026-12-20T23:29:44+00:00"
+  },
+  "Aperture": {
+   "shows": [
+    {
+     "title": "Alex Webb: Walking Blues",
+     "url": "https://aperture.org/exhibitions/alex-webb-walking-blues/",
+     "start": "2026-11-18",
+     "end": "2027-01-10",
+     "image": "https://aperture.org/wp-content/uploads/2026/10/Webb-Blues_013-HR.jpg",
+     "text": "Alex Webb: Walking Blues Nov. 18, 2026 - Jan. 10, 2027 Alex Webb captures in bold color the vitality of city life in the US—rich with visual rhythm and chance encounters—seeing the quintessential elements of American self-invention and improvisation.",
+     "address": "548 W 28th St, New York, NY 10001"
+    },
+    {
+     "title": "Dionne Lee: What to do With My Body",
+     "url": "https://aperture.org/exhibitions/dionne-lee-what-to-do-with-my-body/",
+     "start": "2027-01-13",
+     "end": "2027-02-14",
+     "image": "https://aperture.org/wp-content/uploads/2026/12/what-to-do-with-my-body-640x512.jpg",
+     "text": "Gallery Installations Jan. 13, 2027 - Feb. 14, 2027 Dionne Lee: What to do With My Body Jan. 13, 2027 Feb. 14, 2027 New York",
+     "address": "548 W 28th St, New York, NY 10001"
+    }
+   ],
+   "fetched_at": "2026-12-20T23:29:44+00:00"
+  },
+  "SculptureCenter": {
+   "shows": [
+    {
+     "title": "Commissioning Program: Aziz Hazara: Coming Home",
+     "url": "https://www.sculpture-center.org/exhibitions/14935/aziz-hazara-coming-home",
+     "start": "2026-09-19",
+     "end": "2026-12-28",
+     "image": "https://www.sculpture-center.org/images/Aziz_lead_image_1_.jpg?w=442",
+     "text": "Exhibition, Commissioning Program Aziz Hazara: Coming Home Sep 19–Dec 28, 2026",
+     "address": "44-19 Purves St, Long Island City, NY 11101"
+    },
+    {
+     "title": "Commissioning Program: Cevdet Erek: Americas",
+     "url": "https://www.sculpture-center.org/exhibitions/14942/cevdet-erek-americas",
+     "start": "2026-09-19",
+     "end": "2026-12-28",
+     "image": "https://www.sculpture-center.org/images/Lead_Image_Cevdet_Erek.png?w=442",
+     "text": "Exhibition, Commissioning Program Cevdet Erek: Americas Sep 19–Dec 28, 2026",
+     "address": "44-19 Purves St, Long Island City, NY 11101"
+    },
+    {
+     "title": "Commissioning Program: Yining Fei: Feral Sediment",
+     "url": "https://www.sculpture-center.org/exhibitions/14938/yining-fei-feral-sediment",
+     "start": "2026-09-19",
+     "end": "2026-12-28",
+     "image": "https://www.sculpture-center.org/images/Lead_image_1.jpg?w=442",
+     "text": "Exhibition, Commissioning Program Yining Fei: Feral Sediment Sep 19–Dec 28, 2026",
+     "address": "44-19 Purves St, Long Island City, NY 11101"
+    }
+   ],
+   "fetched_at": "2026-12-20T23:29:44+00:00"
+  },
+  "SVA Galleries": {
+   "shows": [
+    {
+     "title": "a place called",
+     "url": "https://sva.edu/events/a-place-called",
+     "start": "2026-12-04",
+     "end": "2027-01-05",
+     "image": "https://assets.sva.edu/heroImage/event-page-thumbnail-image-1794256116-1794256171.jpg",
+     "text": "Exhibition a place called Dec 4 - Jan 5 SVA Flatiron Gallery",
+     "address": null
+    },
+    {
+     "title": "BFA Visual & Critical Studies Exhibition Spring 2027",
+     "url": "https://sva.edu/events/bfa-visual-and-critical-studies-exhibition-spring-2027",
+     "start": "2027-01-25",
+     "end": "2027-02-20",
+     "image": "https://assets.sva.edu/defaultThumbnail/thumbnail-1-1566946629.png",
+     "text": "Exhibition BFA Visual & Critical Studies Exhibition Spring 2027 Jan 25 - Feb 20 SVA Flatiron Gallery",
+     "address": null
+    },
+    {
+     "title": "BFA 3D Design Exhibition Spring 2027",
+     "url": "https://sva.edu/events/bfa-3d-design-exhibition-spring-2027",
+     "start": "2027-02-01",
+     "end": "2027-03-12",
+     "image": "https://assets.sva.edu/defaultThumbnail/thumbnail-1-1566946629.png",
+     "text": "Exhibition BFA 3D Design Exhibition Spring 2027 Feb 1 - Mar 12 SVA Gramercy Gallery",
+     "address": null
+    }
+   ],
+   "fetched_at": "2026-12-20T23:29:44+00:00"
+  },
+  "Public Art Fund": {
+   "shows": [
+    {
+     "title": "Camille Henrot: Dogs",
+     "url": "https://www.publicartfund.org/exhibitions/view/camille-henrot-dogs/",
+     "start": null,
+     "end": "2027-08-29",
+     "image": "https://www.publicartfund.org/wp-content/uploads/2026/09/27-CamilleHenrot-5795-scaled.jpg",
+     "text": "Camille Henrot Dogs Doris C. Freedman Plaza, Central Park Through August 29, 2027",
+     "address": null
+    },
+    {
+     "title": "Woody De Othello: Guardian Spirit",
+     "url": "https://www.publicartfund.org/exhibitions/view/woody-de-othello-guardian-spirit/",
+     "start": null,
+     "end": "2027-03-08",
+     "image": "https://www.publicartfund.org/wp-content/uploads/2026/04/WoodyDeOthello-6689-scaled.jpg",
+     "text": "Woody De Othello Guardian Spirit Brooklyn Bridge Park, Pier 1 & Manhattan Bridge View Through March 8, 2027",
+     "address": null
+    }
+   ],
+   "fetched_at": "2026-12-20T23:29:44+00:00"
+  },
+  "Peter Blum Gallery": {
+   "shows": [
+    {
+     "title": "Erik Lindman: Perceval",
+     "url": "https://www.peterblumgallery.com/exhibitions/erik-lindman3",
+     "start": "2026-11-05",
+     "end": "2027-01-08",
+     "image": "https://static-assets.artlogic.net/w_2160,h_950,c_lfill/exhibit-e/5df4038ea5aa2c12488b4567/e2dea8e3b4092ebe019385225a37ebe8.jpeg",
+     "text": "Erik Lindman Perceval November 5, 2026 – January 8, 2027",
+     "address": null
+    }
+   ],
+   "fetched_at": "2026-12-20T23:29:44+00:00"
+  },
+  "Claire Oliver Gallery": {
+   "shows": [
+    {
+     "title": "We're Still Here - Quilted Works Curated by Carolyn Mazloomi",
+     "url": "https://www.claireoliver.com/exhibitions/76-we-re-still-here-quilted-works-curated-by/overview/",
+     "start": "2026-11-13",
+     "end": "2027-01-02",
+     "image": "https://static-assets.artlogic.net/w_1200,c_limit,f_auto,fl_lossy,q_auto/ws-artlogicwebsite0907/usr/images/exhibitions/main_image_override/76/sq-viola-watts-riot.jpg",
+     "text": "We're Still Here - Quilted Works Curated by Carolyn Mazloomi 13 Nov 2026 - 2 Jan 2027 Claire Oliver Gallery is pleased to present We’re Still Here: Quilted Works Curated by Carolyn Mazloomi, an exhibition that surveys quilted works curated by renowned quilt-maker, historian, and curator Carolyn Mazloomi. On view November 13, 2026 - January 7, 2027, the exhibition brings together the work of ﬁfteen",
+     "address": "2288 Adam Clayton Powell Jr Blvd, New York, NY 10030"
+    },
+    {
+     "title": "Somewhere in the Telling",
+     "url": "https://www.claireoliver.com/exhibitions/83-somewhere-in-the-telling-new-works-by-wendell-george-brown/overview/",
+     "start": "2027-01-08",
+     "end": "2027-02-06",
+     "image": "https://static-assets.artlogic.net/w_1200,c_limit,f_auto,fl_lossy,q_auto/ws-artlogicwebsite0907/usr/images/exhibitions/main_image_override/83/family-portrait.jpg",
+     "text": "Somewhere in the Telling New Works by Wendell George Brown 8 Jan - 6 Feb 2027 Claire Oliver Gallery proudly presents Somewhere in the Telling , the ﬁrst solo exhibition by Wendell George Brown, on view January 8 - February 6, 2027. Brown’s hand-sewn textile practice expands the traditional quilt form into sculpture, where hand-stitched and quilted ﬁgures rise from the surface in relief, framed by.",
+     "address": "2288 Adam Clayton Powell Jr Blvd, New York, NY 10030"
+    },
+    {
+     "title": "Wanda Raimundi-Ortiz: Desde el barrio, hasta el monte",
+     "url": "https://www.claireoliver.com/exhibitions/86-wanda-raimundi-ortiz-desde-el-barrio-hasta-el-monte-upenn-arthur-ross-gallery/overview/",
+     "start": "2027-01-30",
+     "end": "2027-04-04",
+     "image": "https://static-assets.artlogic.net/w_1200,c_limit,f_auto,fl_lossy,q_auto/ws-artlogicwebsite0907/usr/images/exhibitions/main_image_override/86/wanda-sq-ross-gallery.jpg",
+     "text": "Wanda Raimundi-Ortiz: Desde el barrio, hasta el monte UPenn Arthur Ross Gallery 30 Jan - 4 Apr 2027 Desde el barrio, hasta el monte follows the work of interdisciplinary artist Wanda Raimundi-Ortiz from the working-class Bronx of her youth to the mountains of Puerto Rico’s El Yunque rainforest, which long offered sanctuary to her Indigenous Taíno and African-descended ancestors. Over the past two ",
+     "address": "2288 Adam Clayton Powell Jr Blvd, New York, NY 10030"
+    }
+   ],
+   "fetched_at": "2026-12-20T23:29:44+00:00"
+  },
+  "80WSE Gallery": {
+   "shows": [
+    {
+     "title": "Incendiaries: The People’s Flag Show 1970",
+     "url": "https://80wse.org/exhibitions/incendiaries-the-people-s-flag-show-1970",
+     "start": "2026-09-09",
+     "end": "2027-01-16",
+     "image": null,
+     "text": "Incendiaries: The People’s Flag Show 1970 September  9, 2026 – January 16, 2027",
+     "address": "80 Washington Square E, New York, NY 10003"
+    },
+    {
+     "title": "Library Stack",
+     "url": "https://80wse.org/exhibitions/organized-by",
+     "start": "2027-01-20",
+     "end": "2027-05-31",
+     "image": null,
+     "text": "Organized by Library Stack January 20 – May 31, 2027",
+     "address": "80 Washington Square E, New York, NY 10003"
+    }
+   ],
+   "fetched_at": "2026-12-20T23:29:44+00:00"
+  },
+  "Yancey Richardson": {
+   "shows": [
+    {
+     "title": "Omar Barquet: Syllables",
+     "url": "https://www.yanceyrichardson.com/exhibitions/omar-barquet3",
+     "start": "2027-01-07",
+     "end": "2027-02-27",
+     "image": "https://static-assets.artlogic.net/w_680,h_500,c_lfill/exhibit-e/55f7ef8984184eba568b4568/97b3284762751f1342408e8646ee905f.jpeg",
+     "text": "Omar Barquet Syllables January 7 – February 27, 2027",
+     "address": "525 W 22nd St, New York, NY 10011"
+    },
+    {
+     "title": "Mary Lum: backwards and forwards",
+     "url": "https://www.yanceyrichardson.com/exhibitions/mary-lum5",
+     "start": "2027-01-07",
+     "end": "2027-02-27",
+     "image": "https://static-assets.artlogic.net/w_680,h_500,c_lfill/exhibit-e/55f7ef8984184eba568b4568/c774e883e5b4abb25cd09f4c05f8f0dd.jpeg",
+     "text": "Mary Lum backwards and forwards January 7 – February 27, 2027",
+     "address": "525 W 22nd St, New York, NY 10011"
+    }
+   ],
+   "fetched_at": "2026-12-20T23:29:44+00:00"
+  },
+  "Margot Samel": {
+   "shows": [
+    {
+     "title": "Sasha Brodsky, Alfie Caine, Cathleen Clarke, Dustin Emory, Annie Hémond Hotte, Olivia Jia, Leroy Johnson, August Krogan-Roley, Jimena Velarde-Alvarez and Amy Winstanley Paint the Fence",
+     "url": "https://www.margotsamel.com/exhibition/paint-the-fence/",
+     "start": "2027-01-14",
+     "end": "2027-02-27",
+     "image": null,
+     "text": "Sasha Brodsky, Alfie Caine, Cathleen Clarke, Dustin Emory, Annie Hémond Hotte, Olivia Jia, Leroy Johnson, August Krogan-Roley, Jimena Velarde-Alvarez and Amy Winstanley Paint the Fence 01/14/2027 - 02/27/2027",
+     "address": "295 Church St, New York, NY 10013"
+    },
+    {
+     "title": "Ki Yoong I’ll see you around",
+     "url": "https://www.margotsamel.com/exhibition/4747/",
+     "start": "2026-11-18",
+     "end": "2027-01-08",
+     "image": null,
+     "text": "Ki Yoong I’ll see you around 11/18/2026 - 01/08/2027",
+     "address": "295 Church St, New York, NY 10013"
+    }
+   ],
+   "fetched_at": "2026-12-20T23:29:44+00:00"
+  },
+  "Grey Art Museum": {
+   "shows": [
+    {
+     "title": "Alison Knowles: A Retrospective (1960–2022)",
+     "url": "https://greyartmuseum.nyu.edu/exhibitions/by-alison-knowles-a-retrospective-1960-2022",
+     "start": "2026-09-09",
+     "end": "2027-01-30",
+     "image": null,
+     "text": "September 9, 2026—January 30, 2027 by Alison Knowles: A Retrospective (1960–2022)",
+     "address": "18 Cooper Square, New York, NY 10003"
+    },
+    {
+     "title": "Making Music: Helen Frankenthaler Prints from the New York University Art Collection",
+     "url": "https://greyartmuseum.nyu.edu/exhibitions/making-music-helen-frankenthaler-prints-from-the-new-york-university-art-collection",
+     "start": "2026-09-09",
+     "end": "2027-07-03",
+     "image": null,
+     "text": "September 9, 2026—July 3, 2027 Making Music: Helen Frankenthaler Prints from the New York University Art Collection",
+     "address": "18 Cooper Square, New York, NY 10003"
+    }
+   ],
+   "fetched_at": "2026-12-20T23:29:44+00:00"
+  },
+  "Forum Gallery": {
+   "shows": [
+    {
+     "title": "The Holiday Show",
+     "url": "https://www.forumgallery.com/exhibitions/the-holiday-show",
+     "start": "2026-12-03",
+     "end": "2027-01-08",
+     "image": "https://static-assets.artlogic.net/w_525,h_525,c_lfill/exhibit-e/5c48b19da5aa2c830c8b4567/94472f6d655559bd3b314ab57ab99a28.jpeg",
+     "text": "Exhibition The Holiday Show December 3, 2026 – January 8, 2027",
+     "address": "475 Park Ave, New York, NY 10022"
+    },
+    {
+     "title": "G. Daniel Massad",
+     "url": "https://www.forumgallery.com/exhibitions/g-daniel-massad",
+     "start": "2026-11-19",
+     "end": "2027-01-08",
+     "image": "https://static-assets.artlogic.net/w_525,h_525,c_lfill/exhibit-e/5c48b19da5aa2c830c8b4567/fbbbcdfb9de310e14f12eb9b21ca7059.jpeg",
+     "text": "Exhibition G. Daniel Massad November 19, 2026 – January 8, 2027",
+     "address": "475 Park Ave, New York, NY 10022"
+    }
+   ],
+   "fetched_at": "2026-12-20T23:29:44+00:00"
+  },
+  "Berry Campbell": {
+   "shows": [
+    {
+     "title": "Raymond Hendler: Constant Inquiry",
+     "url": "https://www.berrycampbell.com/exhibitions/156-raymond-hendler-constant-inquiry/works/",
+     "start": "2027-01-07",
+     "end": "2027-02-06",
+     "image": "https://static-assets.artlogic.net/w_1200,c_limit,f_auto,fl_lossy,q_auto/ws-artlogicwebsite2161/usr/images/exhibitions/main_image_override/156/hen-00111.jpg",
+     "text": "Raymond Hendler: Constant Inquiry 7 Jan - 6 Feb 2027 Read more",
+     "address": "524 W 26th St, New York, NY 10001"
+    },
+    {
+     "title": "In Focus | Virginia Wylie: The Fifties",
+     "url": "https://www.berrycampbell.com/exhibitions/157-in-focus-virginia-wylie-the-fifties/press_release_text/",
+     "start": "2027-01-07",
+     "end": "2027-02-06",
+     "image": "https://static-assets.artlogic.net/w_1200,c_limit,f_auto,fl_lossy,q_auto/ws-artlogicwebsite2161/usr/images/exhibitions/main_image_override/157/wylie_wyl_00017_f-copy.jpg",
+     "text": "In Focus | Virginia Wylie: The Fifties 7 Jan - 6 Feb 2027 Read more",
+     "address": "524 W 26th St, New York, NY 10001"
+    }
+   ],
+   "fetched_at": "2026-12-20T23:29:44+00:00"
+  },
+  "Tiger Strikes Asteroid": {
+   "shows": [
+    {
+     "title": "Cut Me Up Magazine: The Fabric of the Just City",
+     "url": "https://tigerstrikesasteroid.com/ny/cut-me-up-magazine-the-fabric-of-the-just-city",
+     "start": "2027-01-09",
+     "end": "2027-01-31",
+     "image": null,
+     "text": "Cut Me Up Magazine: The Fabric of the Just City Jan 9–31, 2027",
+     "address": "1329 Willoughby Ave, Brooklyn, NY 11237"
+    }
+   ],
+   "fetched_at": "2026-12-20T23:29:44+00:00"
+  },
+  "Ronald Feldman Gallery": {
+   "shows": [
+    {
+     "title": "Andy Warhol: Theme and Variation",
+     "url": "https://feldmangallery.com/exhibition/355-warhol-theme-and-variation",
+     "start": "2026-09-08",
+     "end": "2027-01-14",
+     "image": "https://feldmangallery.com/cdn-cgi/image/width=780,fit=scale-down,quality=85,format=auto,onerror=redirect/assets/exhibition_images/Warhol-Moonwalk-TP-31-1987_cropped.jpg?v=1786466750",
+     "text": "Current Exhibition Andy Warhol Theme and Variation Sep 8, 2026 – Jan 14, 2027",
+     "address": "31 Mercer St, New York, NY 10013"
+    }
+   ],
+   "fetched_at": "2026-12-20T23:29:44+00:00"
+  },
+  "Mnuchin Gallery": {
+   "shows": [],
+   "fetched_at": "2026-12-20T23:29:44+00:00"
+  },
+  "Madison Square Park Conservancy": {
+   "shows": [
+    {
+     "title": "Son Lux: Bloom",
+     "url": "https://madisonsquarepark.org/art/exhibitions/son-lux-bloom/",
+     "start": "2027-01-27",
+     "end": null,
+     "image": "https://madisonsquarepark.org/wp-content/uploads/2026/11/APD_20250809_SonLuxSelects_Final151-scaled.jpg",
+     "text": "upcoming exhibition: Opening January 27, 2027 Son Lux: Bloom",
+     "address": "Madison Square Park, New York, NY 10010"
+    }
+   ],
+   "fetched_at": "2026-12-20T23:29:44+00:00"
+  },
+  "Interference Archive": {
+   "shows": [
+    {
+     "title": "Call and Response: Songbooks to power the movement",
+     "url": "https://interferencearchive.org/exhibition/call-and-response-songbooks-to-power-the-movement/",
+     "start": "2026-10-15",
+     "end": "2027-01-31",
+     "image": "https://interferencearchive.org/wp-content/uploads/songbookshow-3.png",
+     "text": "Exhibitions / Working Groups Call and Response: Songbooks to power the movement October 15, 2026 – January 31, 2027 Why sing together? On the picket line, in a sit-down strike, at a rally or an occupation, songs are a way to connect with comrades and strengthen the message of a movement. Our new exhibition showcases the songbooks from our collection that come from the labor movement, civil rights ",
+     "address": "314 7th St, Brooklyn, NY 11215"
+    }
+   ],
+   "fetched_at": "2026-12-20T23:29:44+00:00"
+  },
+  "ISCP": {
+   "shows": [
+    {
+     "title": "The Skin of the Earth Is Seamless",
+     "url": "https://iscp-nyc.org/event/the-skin-of-the-earth-is-seamless",
+     "start": null,
+     "end": "2027-02-12",
+     "image": "https://iscp-nyc.org/wp-content/uploads/2026/09/Calfuqueo-Culpa-2023-Registro-Diego-Argote-1-1280x720.jpeg",
+     "text": "The Skin of the Earth Is Seamless Exhibition Through February 12",
+     "address": "1040 Metropolitan Ave, Brooklyn, NY 11211"
+    }
+   ],
+   "fetched_at": "2026-12-20T23:29:44+00:00"
+  },
+  "George Adams Gallery": {
+   "shows": [
+    {
+     "title": "Andrew Lenaghan: Streets of New York",
+     "url": "https://www.georgeadamsgallery.com/exhibitions/andrew-lenaghan3",
+     "start": "2027-01-07",
+     "end": "2027-02-20",
+     "image": "https://static-assets.artlogic.net/w_680,h_500,c_lfill/exhibit-e/54ca5ddf07a72cd65564cf6c/e3d967066502fecec99414b018af4762.jpeg",
+     "text": "Andrew Lenaghan Streets of New York January 7 – February 20, 2027",
+     "address": null
+    }
+   ],
+   "fetched_at": "2026-12-20T23:29:44+00:00"
+  },
+  "Craig F. Starr Gallery": {
+   "shows": [
+    {
+     "title": "Louise Bourgeois: Germinal: First Floor and Fourth Floor",
+     "url": "https://www.craigstarr.com/exhibitions/louise-bourgeois-germinal",
+     "start": "2026-09-17",
+     "end": "2027-01-23",
+     "image": "https://static-assets.artlogic.net/w_1080,h_475,c_lfill/exhibit-e/55e4b0a56aa72c41556a3ec2/4560918808bb5ab7f1aaaf00a5df2cd8.gif",
+     "text": "Louise Bourgeois: Germinal First Floor and Fourth Floor September 17, 2026 – January 23, 2027",
+     "address": "5 E 73rd St, New York, NY 10021"
+    }
+   ],
+   "fetched_at": "2026-12-20T23:29:44+00:00"
+  },
+  "Bruce Silverstein": {
+   "shows": [
+    {
+     "title": "Elger Esser | Where the Sea Thinks of Land",
+     "url": "https://brucesilverstein.com/exhibitions/244-elger-esser-where-the-sea-thinks-of/overview/",
+     "start": "2026-12-03",
+     "end": "2027-02-13",
+     "image": "https://static-assets.artlogic.net/w_1200,c_limit,f_auto,fl_lossy,q_auto/ws-artlogicwebsite1113/usr/images/exhibitions/main_image_override/244/elger-dec-2026_square-format-flyers-01.jpg",
+     "text": "Elger Esser | Where the Sea Thinks of Land 3 Dec 2026 - 13 Feb 2027 Gallery Exhibitions Elger Esser, Where the Sea Thinks of Land, New York Exhibition 2026–2027, Bruce Silverstein Gallery Read more",
+     "address": "529 W 20th St, New York, NY 10011"
+    }
+   ],
+   "fetched_at": "2026-12-20T23:29:44+00:00"
+  },
+  "Bard Graduate Center Gallery": {
+   "shows": [
+    {
+     "title": "Goddesses in the Machine: Fashion in American Silent Film",
+     "url": "https://www.bgc.bard.edu/exhibitions/exhibitions/144/goddesses-in-the-machine-fashion",
+     "start": "2026-09-18",
+     "end": "2027-01-03",
+     "image": null,
+     "text": "Exhibitions Goddesses in the Machine: Fashion in American Silent Film Current Exhibition September 18, 2026 – January 3, 2027",
+     "address": "18 W 86th St, New York, NY 10024"
+    }
+   ],
+   "fetched_at": "2026-12-20T23:29:44+00:00"
+  },
+  "Alexandre Gallery": {
+   "shows": [
+    {
+     "title": "Emily Nelligan",
+     "url": "https://www.alexandregallery.com/exhibitions/emily-nelligan4",
+     "start": "2026-11-21",
+     "end": "2027-01-23",
+     "image": "https://static-assets.artlogic.net/w_3200,h_1408,c_lfill/exhibit-e/621d3c13082c1402023ff3a3/419f11385d5d79e01880a6517719f897.jpeg",
+     "text": "Emily Nelligan ALEXANDRE, 25 East 73rd Street, New York, NY 10021 November 21, 2026 - January 23, 2027",
+     "address": "25 E 73rd St, New York, NY 10021"
+    }
+   ],
+   "fetched_at": "2026-12-20T23:29:44+00:00"
+  },
+  "apexart": {
+   "shows": [
+    {
+     "title": "Lands That Feed the World",
+     "url": "https://apexart.org/benhalim.php",
+     "start": "2027-01-15",
+     "end": "2027-03-13",
+     "image": "https://apexart.org/images/benhalim-sm.jpg",
+     "text": "Lands That Feed the World curated by Marwa Benhalim NYC January 15 - March 13, 2027 Open Call Winner",
+     "address": "291 Church St, New York, NY 10013"
+    }
+   ],
+   "fetched_at": "2026-12-20T23:29:44+00:00"
+  },
+  "Theta": {
+   "shows": [
+    {
+     "title": "Paul Etienne Lincoln",
+     "url": "https://www.theta.nyc/paul-etienne-lincoln-unrequited-euphoria",
+     "start": "2026-11-12",
+     "end": "2027-01-09",
+     "image": null,
+     "text": "Paul Etienne Lincoln Unrequited Euphoria - The Enigma of Marie Taglioni November 12, 2026 - January 9, 2027",
+     "address": "184 Franklin St, New York, NY 10013"
+    }
+   ],
+   "fetched_at": "2026-12-20T23:29:44+00:00"
+  },
+  "Microscope Gallery": {
+   "shows": [
+    {
+     "title": "Omar Abreu Polución Nocturna",
+     "url": "https://microscopegallery.com/omar-abreu-polucion-nocturna/",
+     "start": "2026-12-10",
+     "end": "2027-01-16",
+     "image": "https://microscopegallery.com/wp-content/uploads/2026/12/OA_Polucion-Nocturna.jpg",
+     "text": "Omar Abreu Polución Nocturna December 10, 2026 – January 16, 2027 Opening Thursday December 10, 6-8pm Past",
+     "address": null
+    }
+   ],
+   "fetched_at": "2026-12-20T23:29:44+00:00"
+  },
+  "Lubov": {
+   "shows": [
+    {
+     "title": "MICHAEL HAFFTKA",
+     "url": "https://lubov.nyc/michael-hafftka-they-are-always-here",
+     "start": "2026-10-24",
+     "end": "2027-01-09",
+     "image": null,
+     "text": "MICHAEL HAFFTKA They Are Always Here October 24, 2026 – January 9, 2027",
+     "address": "5 E Broadway, New York, NY 10038"
+    }
+   ],
+   "fetched_at": "2026-12-20T23:29:44+00:00"
+  },
+  "Galerie Zürcher": {
+   "shows": [
+    {
+     "title": "Brenda Miller, Works from the 70s (January 18",
+     "url": "https://www.galeriezurcher.com/january-18-march20-brenda-miller-works-from-the-70s",
+     "start": "2027-01-18",
+     "end": "2027-03-20",
+     "image": "https://images.squarespace-cdn.com/content/v1/5db4974f6420426c488ba9ff/1737064226952-0RHQMZWQVMNSHDL15383/DSC_3947.jpg",
+     "text": "Brenda Miller, Works from the 70s (January 18 - March 20)",
+     "address": "33 Bleecker St, New York, NY 10012"
+    }
+   ],
+   "fetched_at": "2026-12-20T23:29:44+00:00"
+  },
+  "Pratt Galleries": {
+   "shows": [],
+   "fetched_at": "2026-12-20T23:29:44+00:00"
+  },
+  "Debra Force Fine Art": {
+   "shows": [],
+   "fetched_at": "2026-12-20T23:29:44+00:00"
   }
  },
  "errors": {}

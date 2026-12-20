@@ -77,6 +77,22 @@ class ExtractTests(unittest.TestCase):
         kept = {k for k, c in self.by_url.items() if ex.keep(c, TODAY)}
         self.assertEqual(kept, {"palace", "wade", "la", "next", "dated"})
 
+    def test_archive_dates_are_not_read_as_this_year(self):
+        old = {"url": "https://g.example/uta-barth", "start": "2027-01-21", "end": "2027-02-28",
+               "text": "Uta Barth January 21 - February 28, 1995"}
+        self.assertEqual(ex.parse_run(old["text"], TODAY), (date(1995, 1, 21), date(1995, 2, 28)))
+        self.assertFalse(ex.keep(old, TODAY))  # an older snapshot read it as 2027
+        yearless = {"url": "https://g.example/erika-somogyi-verdant-dream-2025", "start": "2026-11-01",
+                    "end": "2026-12-20", "text": "Verdant Dream November 1 - December 20"}
+        self.assertFalse(ex.keep(yearless, TODAY))
+
+    def test_only_nyc_and_skip(self):
+        venue = {"name": "G", "only_nyc": True}
+        self.assertTrue(ex.in_town({"text": "Eunnam Hong Nov 11, 2026 – Jan 9, 2027 New York"}, venue))
+        self.assertFalse(ex.in_town({"text": "Shota Nakamura Oct 30, 2026 – Jan 9, 2027 Brussels"}, venue))
+        self.assertFalse(ex.in_town({"text": "Wilfrid Almendra December 11, 2026 Saint-Étienne"}, venue))
+        self.assertFalse(ex.in_town({"text": "Touring Exhibitions Nov. 28, 2026"}, {"skip": "Touring"}))
+
     def test_shows_in_other_cities_are_dropped(self):
         venue = {"name": "G", "address": "522 W 22nd St, New York, NY 10011"}
         self.assertFalse(ex.in_town(self.by_url["la"], venue))
