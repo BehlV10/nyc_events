@@ -4293,6 +4293,72 @@ def scrape_tiny_cupboard_games(url, ua):
         get, days, lambda d, name: _is_recurring_cancelled(d, tiny_cupboard.VENUE, name, exceptions=exceptions)))
 
 
+_RUSHTON_QUERY = '*[_type == "page" && slug.current == "figure-drawing"][0]{calloutBlock, description}'
+_RUSHTON_DATE_RE = re.compile(r"\b([A-Z][a-z]{2,8})\.?\s+(\d{1,2}),\s*(\d{4})\b\s*(?:\(([^)\n]*)\))?")
+_RUSHTON_TIME_RE = re.compile(r"(\d{1,2})(?::(\d{2}))?\s*(am|pm)?\s*[-\u2013]\s*(\d{1,2})(?::(\d{2}))?\s*(am|pm)", re.I)
+
+
+def _portable_text(blocks):
+    """Plain text of Sanity Portable Text blocks, one block per paragraph."""
+    out = []
+    for b in blocks or []:
+        if isinstance(b, dict) and b.get("_type") == "block":
+            out.append("".join(c.get("text", "") for c in b.get("children") or [] if isinstance(c, dict)))
+    return "\n".join(out)
+
+
+def parse_victoria_rushton(doc, page_url="https://www.victoriarushton.com/figure-drawing"):
+    """Victoria Rushton's weekly figure drawing (Salon on Kingston, Crown Heights) from the page's
+    Sanity document: the "Upcoming Sessions" callout lists each date and model, the description gives
+    the hours and price. Only the posted dates are listed, so a skipped week drops out on its own."""
+    doc = doc or {}
+    desc = _portable_text(doc.get("description"))
+    sh, sm, eh, em = 18, 30, 20, 30  # "6:30-8:30pm every Monday"
+    m = _RUSHTON_TIME_RE.search(desc)
+    if m:
+        h1, m1, ap1, h2, m2, ap2 = m.groups()
+        ap1 = (ap1 or ap2).lower()
+        sh = int(h1) % 12 + (12 if ap1 == "pm" else 0)
+        eh = int(h2) % 12 + (12 if ap2.lower() == "pm" else 0)
+        sm, em = int(m1 or 0), int(m2 or 0)
+    pm = re.search(r"\$\s*(\d+)", desc)
+    price = f"${pm.group(1)}" if pm else "$20"
+    events = []
+    for mon, day, year, note in _RUSHTON_DATE_RE.findall(_portable_text(doc.get("calloutBlock"))):
+        try:
+            d = datetime.strptime(f"{mon[:3]} {day} {year}", "%b %d %Y").date()
+        except ValueError:
+            continue
+        start = datetime(d.year, d.month, d.day, sh, sm, tzinfo=EASTERN)
+        end = datetime(d.year, d.month, d.day, eh, em, tzinfo=EASTERN)
+        model = re.sub(r"^(?:with\s+)?(?:model\s+)?", "", (note or "").strip(), flags=re.I).strip(" !")
+        events.append({
+            "name": "Figure Drawing at Salon on Kingston",
+            "date": start.astimezone(timezone.utc).isoformat(),
+            "end": end.astimezone(timezone.utc).isoformat(),
+            "url": page_url,
+            "venue": "Salon on Kingston",
+            "address": "105 Kingston Ave, Brooklyn, NY 11213",
+            "lat": 40.6768,
+            "lng": -73.9421,
+            "price": price,
+            "category": "art",
+            "description": ("Drop-in figure drawing with a live model" + (f" ({model})" if model else "")
+                            + ", hosted by Victoria Rushton, Bea and Liz. Not an instructed class; "
+                            "materials included, beginners welcome, no RSVP. No one turned away for lack of funds."),
+        })
+    return _dedupe_future(events)
+
+
+def scrape_victoria_rushton(url, ua):
+    """Victoria Rushton's figure drawing page is a Next.js site that loads its text from a public
+    Sanity dataset in the browser, so read the same document from Sanity's API CDN."""
+    resp = _SESSION.get("https://jmca283m.apicdn.sanity.io/v2023-05-03/data/query/production",
+                        params={"query": _RUSHTON_QUERY}, headers={"User-Agent": ua or UA_CHROME}, timeout=15)
+    resp.raise_for_status()
+    return parse_victoria_rushton(resp.json().get("result"), url or "https://www.victoriarushton.com/figure-drawing")
+
+
 def scrape_seatgeek_nyc(_url, _ua):
     """SeatGeek Discovery API for NYC — Broadway shows, major concerts, comedy, sports."""
     cid = os.environ.get("SEATGEEK_CLIENT_ID") or "MTg5NjE5MzZ8MTc3NjcwMTYxNS4yODM3MDE3"
@@ -19352,6 +19418,7 @@ _ALL_VENUES = [
     {"name": "New York Comedy Club", "url": "https://www.eventbrite.com/d/ny--new-york/new-york-comedy-club/", "ua": UA_CHROME, "scraper": scrape_eventbrite_jsonld, "default_category": "comedy"},
     {"name": "The Tiny Cupboard (Bushwick Rooftop Comedy)", "url": "https://www.thetinycupboard.com/calendar", "ua": UA_CHROME, "scraper": scrape_tiny_cupboard, "default_category": "comedy"},
     {"name": "The Tiny Cupboard Game Bar & Meetups", "url": "https://tinycupboardgames.com/meetups-groups", "ua": UA_CHROME, "scraper": scrape_tiny_cupboard_games, "default_category": "gaming"},
+    {"name": "Victoria Rushton Figure Drawing (Salon on Kingston)", "url": "https://www.victoriarushton.com/figure-drawing", "ua": UA_CHROME, "scraper": scrape_victoria_rushton, "default_category": "art"},
 
     # Free Events Aggregators & Citywide Parks
     {"name": "NYC Parks Free Public Events", "url": "https://www.nycgovparks.org/xml/events_300_rss.xml", "ua": UA_CHROME, "scraper": scrape_nyc_parks, "default_category": "outdoors"},
