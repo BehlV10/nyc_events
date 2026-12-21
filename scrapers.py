@@ -16354,6 +16354,19 @@ MANUAL_RECURRING_EVENTS = [
     # === TRADITIONAL IRISH SESSIONS & OPEN JAZZ JAMS ===
     ("The 11th St Bar", "https://11thstbar.com/", "music", [
         ("Sunday Night Traditional Irish Session (since 2006)", "https://11thstbar.com/", 6, 21, 0, "Free"),
+        # "Every Monday for over 15 years now is Jazz Night at 11th St. Bar" (11thstbar.com); 8 PM per Keyed Up!
+        ("Keyed Up! presents Monday Night Jazz", "https://11thstbar.com/", 0, 20, 0, "Free"),
+    ]),
+    # Phoenix Bar (East Village): weekly nights from phoenixbarnyc.com. Thursday trivia comes from
+    # NYC Trivia League; the Sunday BBQ is summer only (May 31 to Sep 6), so it isn't listed here.
+    ("Phoenix Bar", "https://www.phoenixbarnyc.com/", "clubbing", [
+        ("Blue Monday: All-Day Happy Hour (New Wave, Synth & Moody Pop)", "https://www.phoenixbarnyc.com/", 0, 15, 0),
+        ("TRL Tuesdays with Giardia the Parasite", "https://www.phoenixbarnyc.com/", 1, 20, 0),
+    ]),
+    ("Phoenix Bar", "https://www.phoenixbarnyc.com/", "gaming", [
+        ("Saturday Bingo with Ariel Sinclair", "https://www.phoenixbarnyc.com/", 5, 18, 0, "Free"),
+        # "1st, 2nd, 3rd & 5th Thursdays, 10 PM-late"
+        ("Queer Pong", "https://www.phoenixbarnyc.com/", 3, 22, 0, None, None, None, (1, 2, 3, 5)),
     ]),
     ("Paddy Reilly's Music Bar", "https://paddyreillysmusicbar.us/", "music", [
         ("Thursday Night Live Irish Music Session", "https://paddyreillysmusicbar.us/", 3, 21, 0, "Free"),
@@ -16883,6 +16896,7 @@ def _expand_manual_recurring(weeks=8):
             price = item[5] if len(item) > 5 else None
             season = item[6] if len(item) > 6 else None
             exdates = item[7] if len(item) > 7 else None
+            weeks_of_month = item[8] if len(item) > 8 else None  # (1, 2, 3, 5): skip the 4th week
             ahead = (weekday - today.weekday()) % 7
             first_day = today + timedelta(days=ahead)
             for w in range(weeks):
@@ -16893,6 +16907,8 @@ def _expand_manual_recurring(weeks=8):
                         continue
                     if sm > em and not (d.month >= sm or d.month <= em):
                         continue
+                if weeks_of_month and (d.day - 1) // 7 + 1 not in weeks_of_month:
+                    continue
                 if _is_recurring_cancelled(d, venue, name, exdates=exdates, exceptions=rec_exc):
                     continue
                 dt = datetime(d.year, d.month, d.day, hour, minute, tzinfo=EASTERN)
