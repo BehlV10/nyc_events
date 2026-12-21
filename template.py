@@ -13,6 +13,7 @@ import html
 from html import escape, unescape
 from urllib.parse import quote, urlparse
 
+from online_only import online_only
 from scrapers import (
     EASTERN,
     CATEGORY_BUCKETS,
@@ -41,7 +42,6 @@ from scrapers import (
     is_paid_class,
     is_santa_visit,
     _BOAT_CRUISE_RE,
-    _ONLINE_TITLE_RE,
     is_utility_event,
     is_kid_family_event,
     is_deal_event,
@@ -3305,7 +3305,7 @@ def group_by_date(results, include_film_only=False):
             if _AIRPORT_VENUE_RE.search(str(e.get("venue") or "")):
                 continue  # travel packages that "depart" from JFK, whatever the feed
             n_low = (e.get("name") or "").lower()
-            if _ONLINE_TITLE_RE.search(n_low) and not re.search(r"in[- ]person|hybrid|\birl\b", n_low):
+            if online_only(e):
                 continue
             if re.search(r"\bmerch(?:andise)?\s+(?:bundle|pre-?order)\b", n_low):
                 continue

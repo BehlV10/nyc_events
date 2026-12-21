@@ -26,6 +26,7 @@ from bs4 import BeautifulSoup, XMLParsedAsHTMLWarning
 
 import editor_desk
 import nyc_geo
+from online_only import drop_online_only, online_only
 import travel_notes
 import venues_geo
 
@@ -8227,6 +8228,8 @@ def scrape_meetup(url, ua):
                             price = f"${p}"
 
                     price = _meetup_price(price, name, ev.get("description"))
+                    if online_only({"name": name, "venue": vname, "description": ev.get("description")}):
+                        continue  # the whole description: a hidden-venue group often says "Zoom" near the end
                     desc = (ev.get("description") or "").strip()[:250]
                     event_url = ev.get("url") or url
 
@@ -8312,6 +8315,8 @@ def scrape_meetup(url, ua):
                         price = f"${fee['amount']}"
 
                     price = _meetup_price(price, name, ev.get("description"))
+                    if online_only({"name": name, "venue": vname, "description": ev.get("description")}):
+                        continue  # the whole description: a hidden-venue group often says "Zoom" near the end
                     desc = (ev.get("description") or "").strip()[:250]
                     event_url = ev.get("eventUrl") or url
 
@@ -21245,10 +21250,6 @@ def _init_warm_cache():
 _init_warm_cache()
 
 
-# "Drawing from a Distance" is the Noguchi Museum's monthly Zoom program; guides list it as if it were in the galleries.
-_ONLINE_TITLE_RE = re.compile(
-    r"\bdrawing from a distance\b|\bonline\b|\bvirtual\b(?!\s+reality)|\bwebinar\b|\blive\s*stream|\b(?:on|via|over)\s+zoom\b|\bzoom\s+(?:meeting|call|session|meetup|class(?:es)?|workshop|dance(?:\s+class(?:es)?)?)\b", re.I)
-_VIRTUAL_VENUES = {"online", "online event", "virtual", "zoom", "virtual event", "livestream", "online only"}
 
 
 _SOLD_OUT_PREFIX_RE = re.compile(r"^\s*[\[(*]{0,3}\s*sold[\s-]*out\s*[\])*!]{0,3}\s*[:\-–—|]?\s*", re.I)
@@ -21355,11 +21356,7 @@ def _clean_scraped_events(events):
         e["name"] = name
         v_low = (e.get("venue") or "").strip().lower()
         n_low = name.lower()
-        if v_low in _VIRTUAL_VENUES or "(virtual)" in v_low or n_low.startswith(("virtual -", "virtual:", "online -", "online:", "[virtual]", "[online]")):
-            continue
-        # "NYC Online Speed Dating", "AfroDance Online Experience" — but keep hybrid
-        # listings like "Writing Workshop (In-Person & Online)".
-        if _ONLINE_TITLE_RE.search(n_low) and not re.search(r"in[- ]person|hybrid|\birl\b", n_low):
+        if online_only(e):  # hybrid listings like "Writing Workshop (In-Person & Online)" stay
             continue
         # Drop normal multiplex / Meetup "Film - <Movie>" showings unless marked special. Chain
         # showtimes from SerpApi are film_only (they go to /film/, not the calendar), so they stay.
@@ -22114,6 +22111,8 @@ def get_all_events(force=False, soft_deadline_secs=None, failures_path=None):
     print(f"Scraped {len(results)} sources in {time.monotonic() - t_lanes:.1f}s")
     # Before the enrichment passes, so none of them spends a page fetch on a show that is off
     _run_pass("cancelled_events", lambda: drop_cancelled_events(results))
+    _run_pass("online_only", lambda: drop_online_only(
+        results, lambda url: fetch_text(url, headers={"User-Agent": UA_CHROME})[1], os.path.join(CACHE_DIR, "_online_pages.json")))
     _run_pass("donyc_film_forum", lambda: drop_donyc_film_forum(results))
 
     # Add recurring events (expanded for 8 weeks / 56 days)
