@@ -877,11 +877,18 @@ HOLIDAY_GUIDE = ("🎄", "Holiday season", "#2f9e5b", [
 ])
 
 
+# The /holiday/ page stays up (search traffic, the visitor guide's Winter link) but isn't featured on the home
+# page: Markets & Festivals is the better-looking page and carries the holiday markets. Set True to feature it again
+# from November to the season's end.
+FEATURE_HOLIDAY_GUIDE = False
+
+
 def _featured_guides(today=None):
-    """FEATURED_GUIDES, with the holiday guide second from November until its season ends."""
+    """FEATURED_GUIDES, with the holiday guide second in season when FEATURE_HOLIDAY_GUIDE is on."""
     import holiday_hub
     today = today or datetime.now(_tz()).date()
-    if today.month in (11, 12) or (today.month == 1 and today <= holiday_hub.season_end(today)):
+    in_season = today.month in (11, 12) or (today.month == 1 and today <= holiday_hub.season_end(today))
+    if FEATURE_HOLIDAY_GUIDE and in_season:
         return FEATURED_GUIDES[:1] + [HOLIDAY_GUIDE] + FEATURED_GUIDES[1:]
     return FEATURED_GUIDES
 

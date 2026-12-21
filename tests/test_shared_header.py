@@ -10,7 +10,8 @@ import policy_pages  # noqa: E402
 import seo  # noqa: E402
 
 BAR = ["../", "../things-to-do/", "../highlights/", "../music/", "../edm/", "../comedy/", "../theater/",
-       "../film/", "../markets-festivals/", "../kids-family/", "../summer-camps/"]
+       "../film/", "../exhibitions/", "../free-museum-days/", "../markets-festivals/", "../kids-family/",
+       "../summer-camps/"]
 
 
 def links(nav):

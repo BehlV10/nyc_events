@@ -887,6 +887,8 @@ _CORE_NAV_SLUGS = (
     ("comedy", "Comedy"),
     ("theater", "Theater"),
     ("film", "Film"),
+    ("exhibitions", "Exhibitions"),
+    ("free-museum-days", "Free Museum Days"),
     ("markets-festivals", "Markets & Festivals"),
     ("kids-family", "Kids & Family"),
     ("summer-camps", "Summer Camps"),

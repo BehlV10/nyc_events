@@ -41,8 +41,18 @@ class FeaturedGuidesTests(unittest.TestCase):
             self.assertNotIn(plain, hrefs)
             self.assertIn(plain, seo.HUBS)   # the pages stay up
 
+    def test_holiday_guide_not_featured_unless_switched_on(self):
+        from datetime import date
+        from unittest import mock
+        hrefs = lambda d: [h for g in T._featured_guides(d) for h, _ in g[3]]  # noqa: E731
+        self.assertNotIn("holiday/", hrefs(date(2026, 12, 20)))
+        with mock.patch.object(T, "FEATURE_HOLIDAY_GUIDE", True):
+            self.test_holiday_guide_only_in_season()
+
     def test_holiday_guide_only_in_season(self):
         from datetime import date
+        if not T.FEATURE_HOLIDAY_GUIDE:
+            return  # run by the test above with the switch on
         hrefs = lambda d: [h for g in T._featured_guides(d) for h, _ in g[3]]  # noqa: E731
         self.assertIn("holiday/", hrefs(date(2026, 11, 29)))
         self.assertIn("holiday/", hrefs(date(2027, 1, 3)))
@@ -51,6 +61,12 @@ class FeaturedGuidesTests(unittest.TestCase):
 
 
 class HeaderBar(unittest.TestCase):
+    def test_art_pages_are_in_the_bar(self):
+        nav = seo._hub_nav("music")
+        self.assertIn('href="../exhibitions/">Exhibitions</a>', nav)
+        self.assertIn('href="../free-museum-days/">Free Museum Days</a>', nav)
+        self.assertIn('class="active"', seo._hub_nav("exhibitions"))
+
     def test_comedy_and_film_are_in_the_bar(self):
         for slug, label in (("comedy", "Comedy"), ("film", "Film")):
             nav = seo._hub_nav(slug)
