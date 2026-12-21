@@ -1,4 +1,8 @@
 {
+  "http://www.jazzgallery.org/calendar/theo-bleckmann-dec23-2026": {
+    "checked": "2026-12-21",
+    "image": "http://static1.squarespace.com/static/5d70689ace118000018549b0/5d70692b9d4ce6000134e04b/6ad2484753aed82d21c7bb2c/1796493550512/Theo_RaoulManuelSchnell+-+Theo+Bleckmann.jpg?format=1500w"
+  },
   "http://www.slipperroom.com/event-details/guest-event-the-wau-wau-sisters-are-unrapt-december-21": {
     "checked": "2026-12-20",
     "image": ""
@@ -456,7 +460,7 @@
     "image": ""
   },
   "https://urbanspacemarkets.com/pages/union-square": {
-    "checked": "2026-12-06",
+    "checked": "2026-12-21",
     "image": ""
   },
   "https://us.atgtickets.com/events/wicked-in-concert/": {
@@ -727,6 +731,10 @@
     "checked": "2026-12-18",
     "image": ""
   },
+  "https://www.lincolnsquarebid.org/event/big-band-holidays-the-jazz-at-lincoln-center-orchestra-8/": {
+    "checked": "2026-12-21",
+    "image": ""
+  },
   "https://www.lincolnsquarebid.org/event/martha-graham-the-mother-of-psychological-dance/2026-12-15/": {
     "checked": "2026-12-15",
     "image": ""
@@ -754,6 +762,10 @@
   "https://www.meetup.com/nybackpackers/events/317258821/": {
     "checked": "2026-12-04",
     "image": "https://secure.meetupstatic.com/photos/event/6/e/7/e/600_537388286.jpeg"
+  },
+  "https://www.meetup.com/the-great-outdoors-meetup-group/events/317286492/": {
+    "checked": "2026-12-21",
+    "image": "https://secure.meetupstatic.com/photos/event/9/5/f/e/600_536978398.jpeg"
   },
   "https://www.meetup.com/townflame/events/317562871/": {
     "checked": "2026-12-10",
@@ -858,6 +870,10 @@
   "https://www.smorgasburg.com/": {
     "checked": "2026-12-04",
     "image": ""
+  },
+  "https://www.sohoplayhouse.com/calendar/how-to-live-a-jellicle-life": {
+    "checked": "2026-12-21",
+    "image": "http://static1.squarespace.com/static/6a6585c9b7cabb68bf51d0a3/6ab1249f43f7567784f869b9/6b00c4ed5d2fae5fc5a56ea8/1795212650735/jelliclewide+-+Linus+Karp.jpg?format=1500w"
   },
   "https://www.starrbar.com/events/hahaha": {
     "checked": "2026-12-10",
