@@ -271,6 +271,52 @@ def sf_hubs_featured():
     return sf_hubs.build_sf_featured_guides_html()
 
 
+class EveryDayAndBoroughs(unittest.TestCase):
+    def test_every_day_museum_on_each_open_day(self):
+        data = _museum([{"name": "Free", "kind": "free", "who": ["everyone"], "when": {"type": "anytime", "months": [12]},
+                         "days": {"wed": "11 AM–6 PM", "sun": "11 AM–5 PM"}}],
+                       borough="Queens", closed=["2026-12-13"])
+        got = F.everyday(data, date(2026, 12, 7), date(2027, 1, 10))
+        # Wed 9, (Sun 13 closed), Wed 16, Sun 20, Wed 23, Sun 27, Wed 30; January is outside 'months'
+        self.assertEqual([e["date"].day for e in got], [9, 16, 20, 23, 27, 30])
+        self.assertEqual(got[2]["time"], "11 AM–5 PM")
+        self.assertTrue(all(e["every"] and e["borough"] == "Queens" for e in got))
+
+    def test_needs_days_and_everyone(self):
+        data = _museum([{"name": "Free", "kind": "free", "who": ["everyone"], "when": {"type": "anytime"}},
+                        {"name": "PWYW", "kind": "pwyw", "who": ["nys"], "when": {"type": "anytime"}, "days": {"mon": "all day"}}])
+        self.assertEqual(F.everyday(data, date(2026, 12, 7), date(2026, 12, 31)), [])
+
+    def test_page_groups_by_borough_with_every_day_toggle(self):
+        html = F.body_html(TODAY)
+        self.assertIn('id="fm-every" checked', html)
+        self.assertIn('class="fm-boro-btn active" aria-pressed="true" data-boro="">All boroughs', html)
+        for b in F.BOROUGHS:
+            self.assertIn(f'data-boro="{b}">{b}</button>', html)
+        self.assertIn('<p class="fm-boro-h">Manhattan</p>', html)
+        self.assertIn('class="fm-card fm-every', html)
+        # a museum with its own free day that date is not listed twice
+        day = html.split('id="d-2026-12-13"')[1].split('</section>')[0]
+        self.assertEqual(day.count('>The Studio Museum in Harlem</a>'), 1)
+
+    def test_nyc_data_has_boroughs_and_days(self):
+        data = F.load()
+        for m in data["museums"]:
+            self.assertIn(m.get("borough"), F.BOROUGHS, m["name"])
+            for p in m["programs"]:
+                for k in p.get("days") or {}:
+                    self.assertIn(k, F.WEEKDAYS, m["name"])
+        everyone_always = [m["name"] for m in data["museums"] for p in m["programs"]
+                           if p["when"]["type"] == "anytime" and "everyone" in p["who"]]
+        with_days = [m["name"] for m in data["museums"] for p in m["programs"]
+                     if p["when"]["type"] == "anytime" and "everyone" in p["who"] and p.get("days")]
+        self.assertEqual(everyone_always, with_days)
+
+    def test_sf_page_has_no_borough_bar(self):
+        html = F.body_html(TODAY, city="sf")
+        self.assertNotIn("fm-boro-btn", html)
+
+
 class StaleCheck(unittest.TestCase):
     def test_flags_old_rules_and_used_up_dates(self):
         sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "scripts"))
