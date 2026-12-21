@@ -3566,6 +3566,11 @@ def get_all_sf_events(force=False):
     order = {v["name"]: i for i, v in enumerate(SF_VENUES)}
     results.sort(key=lambda r: order.get(r["venue"], 999))
     nyc_scrapers.drop_cancelled_events(results, tz=PACIFIC)
+    try:
+        nyc_scrapers.drop_online_only(results, lambda url: nyc_scrapers.fetch_text(url, headers={"User-Agent": UA_CHROME})[1],
+                                      os.path.join(SF_CACHE_DIR, "_online_pages.json"))
+    except Exception as exc:
+        print(f"  [SF] online check failed: {exc}")
     return {
         "city": "sf",
         "venues": results,
