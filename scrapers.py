@@ -890,6 +890,9 @@ def infer_music_genre(name, venue=None, description=None, native_genre=None, cat
 MUSIC_CATEGORIES = ("music", "clubbing", "dance")
 
 
+_FILM_EVENT_RE = re.compile(r"(?i)\bfilm (?:festival|fest|screening|night)s?\b|\bshort films?\b|\bscreening of\b")
+
+
 def guess_category(text, default="community", venue=None, source_url=None):
     if is_utility_event(text):
         return "services"
@@ -913,6 +916,9 @@ def guess_category(text, default="community", venue=None, source_url=None):
         if any(bt in v_low for bt in BROADWAY_THEATRES) and not any(k in v_low for k in ["comedy", "film", "cinema"]):
             return "theater"
     if default == "theater":
+        # A theater company's film festival or screening night is a film event, not a play.
+        if text and _FILM_EVENT_RE.search(text):
+            return "film"
         return "theater"
     if not text:
         return default
@@ -11455,7 +11461,17 @@ SERPAPI_CINEMAS = (
     {"name": "Regal Union Square", "address": "850 Broadway, New York, NY 10003", "url": "https://www.regmovies.com/"},
     {"name": "Regal Essex Crossing", "address": "115 Delancey St, New York, NY 10002", "url": "https://www.regmovies.com/"},
     {"name": "Regal Times Square", "address": "247 W 42nd St, New York, NY 10036", "url": "https://www.regmovies.com/"},
-    {"name": "Regal Battery Park", "address": "102 North End Ave, New York, NY 10282", "url": "https://www.regmovies.com/"},
+    # Outside Manhattan. (Regal Battery Park was dropped: Google shows it no showtimes box.)
+    {"name": "AMC Bay Plaza Cinema 13", "address": "2210 Bartow Ave, Bronx, NY 10475", "borough": "bronx",
+     "lat": 40.8670, "lng": -73.8251,
+     "url": "https://www.amctheatres.com/movie-theatres/new-york-city/amc-bay-plaza-cinema-13"},
+    {"name": "AMC Staten Island 11", "address": "2655 Richmond Ave, Staten Island, NY 10314", "borough": "staten island",
+     "lat": 40.5809, "lng": -74.1670,
+     "url": "https://www.amctheatres.com/movie-theatres/new-york-city/amc-staten-island-11"},
+    {"name": "Regal UA Kaufman Astoria", "address": "35-30 38th St, Long Island City, NY 11101", "borough": "queens",
+     "lat": 40.7545, "lng": -73.9238, "url": "https://www.regmovies.com/theatres/regal-ua-kaufman-astoria-rpx-1333"},
+    {"name": "Regal Atlas Park", "address": "80-00 Cooper Ave, Glendale, NY 11385", "borough": "queens",
+     "lat": 40.7079, "lng": -73.8682, "url": "https://www.regmovies.com/theatres/regal-atlas-park-0688"},
     {"name": "Angelika Film Center", "address": "18 W Houston St, New York, NY 10012",
      "url": "https://angelikafilmcenter.com/nyc", "query": "Angelika Film Center New York showtimes"},
     {"name": "Village East by Angelika", "address": "181 2nd Ave, New York, NY 10003",
@@ -11473,8 +11489,11 @@ def scrape_serpapi_showtimes(url, ua, path=None, now=None):
         by_cinema.setdefault(r["theatre"], []).append(dict(r, regular=True))
     addresses = {c["name"]: c["address"] for c in SERPAPI_CINEMAS}
     events = []
+    info = {c["name"]: c for c in SERPAPI_CINEMAS}
     for name, rows in by_cinema.items():
-        events += _cinema_listings(rows, name, addresses[name], borough="manhattan")
+        c = info[name]
+        events += _cinema_listings(rows, name, addresses[name], lat=c.get("lat"), lng=c.get("lng"),
+                                   borough=c.get("borough", "manhattan"))
     return events
 
 
