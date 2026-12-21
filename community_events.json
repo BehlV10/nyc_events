@@ -1,15 +1,16 @@
 [
   {
-    "name": "Fifth Avenue Holiday Open Streets",
-    "venue": "Fifth Avenue (48th to 57th St)",
-    "date": "2026-12-13T17:00:00+00:00",
-    "url": "https://fifthavenue.nyc/",
-    "category": "community",
-    "price": "Free",
-    "city": "manhattan",
-    "address": "5th Ave between 48th St and 57th St, New York, NY 10022",
-    "description": "Car-free pedestrian holiday promenade on Fifth Avenue from 48th to 57th Street (12:00 PM – 6:00 PM) with live entertainment, pop-ups, food, and holiday window viewing.",
+    "name": "Saturday Drag Brunch at KWEEN | 1 PM & 3:30 PM",
+    "venue": "KWEEN Lounge",
+    "date": "2026-12-26T13:00:00-05:00",
+    "url": "https://www.opentable.com/r/kween-astoria",
+    "category": "food",
+    "price": null,
+    "city": "queens",
+    "address": "34-10 30th Ave, Astoria, NY 11103",
+    "description": "Join Fonda Koxx and Freeda Kulo for drag brunch at KWEEN in Astoria. Two seatings: 1:00 PM and 3:30 PM. All ages welcome. Reserve your preferred seating on OpenTable.",
     "_is_community": true,
-    "_source_venue": "Community Submission"
+    "_source_venue": "Community Submission",
+    "submitted_at": "2026-12-21T21:26:42.827629+00:00"
   }
 ]
