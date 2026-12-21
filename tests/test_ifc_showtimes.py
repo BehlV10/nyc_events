@@ -101,5 +101,44 @@ class CinemaVillageToday(unittest.TestCase):
                           ("Ink", "12-21 14:30")])
 
 
+class FilmAtLincolnCenter(unittest.TestCase):
+    FILM = """<h1>La Gradiva</h1><p>Opens January 1</p>
+      <div><h6>Mon, Dec 21</h6><button><span>12:00 PM</span></button><button><span>3:00 PM</span></button>
+           <button><span>12:00 PM</span></button></div>
+      <div><h6>Tue, Dec 22</h6><button><span>6:00 PM</span><span>OC</span></button></div>"""
+    NOW = """<a href="/films/la-gradiva/">La Gradiva</a><a href="/films/la-gradiva/">Get Tickets</a>
+             <a href="/series/new-releases/">New Releases</a>"""
+
+    def test_film_page_dates_and_times(self):
+        rows = scrapers.parse_film_page_showtimes(self.FILM, "La Gradiva", "https://www.filmlinc.org/films/la-gradiva/",
+                                                  today=date(2026, 12, 20))
+        self.assertEqual([r["dt"].strftime("%m-%d %H:%M") for r in rows], ["12-21 12:00", "12-21 15:00", "12-22 18:00"])
+
+    def test_reads_each_film_page(self):
+        soup = scrapers.BeautifulSoup(self.NOW, "html.parser")
+        with mock.patch.object(scrapers, "fetch_soup", return_value=soup), \
+                mock.patch.object(scrapers, "fetch_text", return_value=(200, self.FILM)) as ft, \
+                mock.patch.object(scrapers, "_cinema_listings", side_effect=lambda rows, *a, **k: rows), \
+                mock.patch.object(scrapers.time, "sleep"):
+            rows = scrapers.scrape_film_at_lincoln_center("https://www.filmlinc.org/now-playing/", "ua")
+        ft.assert_called_once()
+        self.assertEqual({r["title"] for r in rows}, {"La Gradiva"})
+
+
+class BamFilm(unittest.TestCase):
+    def test_screening_links_carry_date_and_time(self):
+        html = """<h2>UPCOMING Screenings</h2>
+          <a href="https://commerce.bam.org/booking/production/60447">Mon, Dec 21 at 4:15PM</a>
+          <a href="https://commerce.bam.org/booking/production/60448">Mon, Dec 21 at 6:50PM</a>
+          <a href="https://www.bam.org/film">Tue, Dec 22 at 1:00PM</a>"""
+        rows = scrapers.parse_dated_ticket_links(html, "Club Kid", "https://www.bam.org/film/2026/club-kid",
+                                                 r"commerce\.bam\.org$", today=date(2026, 12, 20))
+        self.assertEqual([r["dt"].strftime("%m-%d %H:%M") for r in rows], ["12-21 16:15", "12-21 18:50"])
+
+    def test_registered(self):
+        b = [v for v in scrapers.VENUES if v["name"] == "BAM Rose Cinemas (own calendar)"]
+        self.assertIs(b[0]["scraper"], scrapers.scrape_bam_film)
+
+
 if __name__ == "__main__":
     unittest.main()

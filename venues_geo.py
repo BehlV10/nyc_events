@@ -519,6 +519,7 @@ VENUE_COORDINATES: Dict[str, Tuple[float, float, str, str, str]] = {
     "greenlight bookstore": (40.6872, -73.9740, "Fort Greene", "686 Fulton St, Brooklyn, NY", "Greenlight Bookstore"),
     "greenlight": (40.6872, -73.9740, "Fort Greene", "686 Fulton St, Brooklyn, NY", "Greenlight Bookstore"),
     "bam": (40.6865, -73.9777, "Fort Greene", "30 Lafayette Ave, Brooklyn, NY", "Brooklyn Academy of Music (BAM)"),
+    "bam rose cinemas": (40.6865, -73.9777, "Fort Greene", "30 Lafayette Ave, Brooklyn, NY 11217", "BAM Rose Cinemas"),
     "barclays center": (40.6826, -73.9754, "Prospect Heights", "620 Atlantic Ave, Brooklyn, NY", "Barclays Center"),
     "barclays": (40.6826, -73.9754, "Prospect Heights", "620 Atlantic Ave, Brooklyn, NY", "Barclays Center"),
     "brooklyn brainery": (40.6766, -73.9667, "Prospect Heights", "190 Underhill Ave, Brooklyn, NY", "Brooklyn Brainery"),
