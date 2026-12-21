@@ -546,7 +546,17 @@
    "hood": "Chelsea",
    "free": true,
    "lat": 40.749903,
-   "lng": -74.003368
+   "lng": -74.003368,
+   "places": [
+    {
+     "match": "Norfolk",
+     "name": "Hollis Taggart Lower East Side",
+     "address": "109 Norfolk St, New York, NY 10002",
+     "hood": "Lower East Side",
+     "lat": 40.718816,
+     "lng": -73.987219
+    }
+   ]
   },
   {
    "name": "Nicola Vassell Gallery",
@@ -576,7 +586,25 @@
    "hood": "Chelsea",
    "free": true,
    "lat": 40.750228,
-   "lng": -74.004143
+   "lng": -74.004143,
+   "places": [
+    {
+     "match": "tribeca|38 White St",
+     "name": "Karma Tribeca",
+     "address": "38 White St, New York, NY 10013",
+     "hood": "Tribeca",
+     "lat": 40.718763,
+     "lng": -74.004502
+    },
+    {
+     "match": "east-village|E(?:ast)? 2nd St",
+     "name": "Karma East Village",
+     "address": "188 E 2nd St, New York, NY 10009",
+     "hood": "East Village",
+     "lat": 40.722192,
+     "lng": -73.983695
+    }
+   ]
   },
   {
    "name": "Canada",
@@ -1369,7 +1397,7 @@
      "match": "Flatiron Gallery",
      "name": "SVA Flatiron Gallery",
      "address": "133 W 21st St, New York, NY 10011",
-     "hood": "Chelsea",
+     "hood": "Flatiron",
      "lat": 40.742067,
      "lng": -73.994653
     },
