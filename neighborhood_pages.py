@@ -36,6 +36,7 @@ import shutil
 from datetime import datetime, timedelta
 from html import escape
 
+import comedy_hub
 import event_rank
 import nyc_geo
 import seo
@@ -425,6 +426,8 @@ def _event_json(e):
            "n": e.get("name") or "Event", "u": e.get("url") or "", "v": venue_pages.display_venue(
                e.get("venue") or e.get("_source_venue") or ""), "s": venue_pages.street_line(e),
            "c": (e.get("category") or "").lower(), "k": icon, "h": hue}
+    if not e.get("_time_unknown"):
+        rec["e"] = int(t.timestamp())
     if "_rank" in e:
         rec["q"] = e["_rank"]
     if _is_event_free(e):
@@ -459,7 +462,8 @@ def _row(r, prefix="../../", area=None):
             f'style="--h:{r["h"]}"><svg><use href="#i-{r["k"]}"/></svg>{img}</a>'
             f'<div class="ev-b"><h3><a href="{url}" target="_blank" rel="noopener">{escape(r["n"])}</a></h3>'
             + (f'<p class="ev-v">{where}</p>' if where else "")
-            + (f'<p class="ev-x">{extra}</p>' if extra else "") + "</div></li>")
+            + (f'<p class="ev-x">{extra}</p>' if extra else "") + "</div>"
+            + comedy_hub.star_html(r["n"], r.get("e"), r["v"], r["u"], r["d"]) + "</li>")
 
 
 def _day_sections(rows):
@@ -550,7 +554,7 @@ _HOOD_CSS = """
     font-size:24px; margin:30px 0 4px; display:flex; gap:10px; align-items:baseline; }
   .day h2 span { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; font-size:13px; color:var(--muted); }
   .evs { list-style:none; margin:0; padding:0; }
-  .ev { display:grid; grid-template-columns:58px 64px minmax(0,1fr); gap:14px; align-items:start; padding:14px 0;
+  .ev { display:grid; grid-template-columns:58px 64px minmax(0,1fr) 44px; gap:14px; align-items:start; padding:14px 0;
     border-top:1px solid var(--border); }
   .evs .ev:first-child { border-top:0; }
   .ev-t { font-size:15px; font-weight:600; font-variant-numeric:tabular-nums; padding-top:2px; }
@@ -590,11 +594,11 @@ _HOOD_CSS = """
   #hood-reddit .rd-chars { margin:-4px 0 12px; font-size:13px; font-variant-numeric:tabular-nums; }
   #hood-reddit .rd-chars.over { color:#e5484d; font-weight:600; }
   .rd-check { display:flex; gap:8px; align-items:center; margin:0 0 12px; }
-  .rd-on .ev { grid-template-columns:24px 58px 64px minmax(0,1fr); }
+  .rd-on .ev { grid-template-columns:24px 58px 64px minmax(0,1fr) 44px; }
   .ev-pick { width:20px; height:20px; margin:3px 0 0; accent-color:var(--accent); }
   @media (max-width:640px) {
-    .ev { grid-template-columns:46px 52px minmax(0,1fr); gap:10px; }
-    .rd-on .ev { grid-template-columns:22px 46px 52px minmax(0,1fr); }
+    .ev { grid-template-columns:46px 52px minmax(0,1fr) 44px; gap:10px; }
+    .rd-on .ev { grid-template-columns:22px 46px 52px minmax(0,1fr) 44px; }
     .ev-img { width:52px; height:52px; }
     .hood-search input { width:150px; }
     .hood-bar .row { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; }
@@ -627,7 +631,8 @@ function row(r,area){
   return '<li class="ev" data-id="'+r.id+'" data-day="'+r.d+'" data-cat="'+esc(r.c)+'"'+(r.f?' data-free':'')+'><time class="ev-t" datetime="'+r.t+'">'+when+'</time>'
    +'<a class="ev-img" href="'+url+'" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true" style="--h:'+r.h+'"><svg><use href="#i-'+r.k+'"/></svg>'+img+'</a>'
    +'<div class="ev-b"><h3><a href="'+url+'" target="_blank" rel="noopener">'+esc(r.n)+'</a></h3>'
-   +(where?'<p class="ev-v">'+where+'</p>':'')+(extra?'<p class="ev-x">'+extra+'</p>':'')+'</div></li>';
+   +(where?'<p class="ev-v">'+where+'</p>':'')+(extra?'<p class="ev-x">'+extra+'</p>':'')+'</div>'
+   +'<button type="button" class="ev-star" data-star="'+esc(JSON.stringify([r.n,r.e||0,r.v||'',r.u||'',r.d]))+'" aria-pressed="false" aria-label="Save to My Schedule" title="Save to My Schedule">☆</button></li>';
 }
 function load(slug){
   if(!cache[slug]) cache[slug]=fetch('../'+slug+'/week.json').then(function(r){return r.ok?r.json():[];}).catch(function(){return [];});
@@ -929,6 +934,17 @@ def render_neighborhood_page(n, hoods, site_url=None):
     return _shell(meta, [lst, crumbs], main_html, lead, "../../")
 
 
+def _ll(n):
+    """The middle of a neighborhood's listings, for "use my location" on /neighborhoods/."""
+    from venues_geo import resolve_event_geo
+
+    pts = [(g["lat"], g["lng"]) for g in (resolve_event_geo(e) or {} for e in n["events"]) if g.get("lat") and g.get("lng")]
+    if not pts:
+        return ""
+    mid = len(pts) // 2
+    return f' data-ll="{sorted(p[0] for p in pts)[mid]:.4f},{sorted(p[1] for p in pts)[mid]:.4f}"'
+
+
 def render_neighborhood_directory(hoods, site_url=None):
     from template import CITY_LABELS
 
@@ -944,12 +960,16 @@ def render_neighborhood_directory(hoods, site_url=None):
         slugs = sorted((s for s in listed if area_info(s)["borough"] == city), key=lambda s: area_info(s)["name"])
         if not slugs:
             continue
-        lis = "".join(f'<li><a href="{s}/">{escape(area_info(s)["name"])}<span>{event_count(hoods[s]):,} events this week'
+        lis = "".join(f'<li data-city="{city}"{_ll(hoods[s])}><a href="{s}/">{escape(area_info(s)["name"])}<span>{event_count(hoods[s]):,} events this week'
                       f'</span></a></li>' for s in slugs)
         groups.append(f'<h2>{escape(CITY_LABELS.get(city, city.title()))}</h2><ul>{lis}</ul>')
     main_html = f"""  <div class="hero">
     <h1>NYC Neighborhoods</h1>
     <p>What's on this week, neighborhood by neighborhood. Each page lists the next {NEIGHBORHOOD_DAYS} days and has its own calendar feed; places on a border are listed in both neighborhoods.</p>
+    <input class="v-find" id="v-find" type="search" placeholder="Find a neighborhood" aria-label="Find a neighborhood">
+    <button type="button" class="chip dir-here" id="dir-here">📍 Use my location</button>
+    <p class="dir-count" id="dir-near" role="status"></p>
+    <p class="dir-count" id="dir-count" data-word="neighborhood" role="status"></p>
   </div>
   <div class="venue-dir">{"".join(groups)}</div>"""
     return _shell(meta, [venue_pages._crumbs(site_url, ("Neighborhoods", "neighborhoods/"))], main_html, "", "../")

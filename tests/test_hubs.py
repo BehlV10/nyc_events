@@ -215,15 +215,14 @@ class GuidePages(unittest.TestCase):
         ]})
 
     def test_citywide_guides_get_borough_buttons_for_what_they_list(self):
-        html = seo.render_hub_page("free", self._dated_boroughs())  # music has its own layout now
-        self.assertIn('class="hub-city-chip" data-city="brooklyn"', html)
-        self.assertIn('class="hub-city-chip" data-city="queens"', html)
-        self.assertNotIn('class="hub-city-chip" data-city="bronx"', html)
-        self.assertRegex(html, r'class="card" data-city="brooklyn" data-day="')
-        self.assertLess(html.rindex('class="card"'), html.index("querySelectorAll('.hub-city-chip')"), "script runs after the cards")
+        html = seo.render_hub_page("free", self._dated_boroughs())
+        self.assertRegex(html, r"Brooklyn \(1\)")
+        self.assertRegex(html, r"Queens \(1\)")
+        self.assertNotRegex(html, r"The Bronx \(")
+        self.assertLess(html.index('<article class="ch-card">'), html.index("getElementById('ch-list')"), "script runs after the cards")
 
     def test_a_single_borough_guide_doesnt(self):
-        self.assertNotIn('class="hub-city-chip"', seo.render_hub_page("brooklyn", self._dated_boroughs()))
+        self.assertNotIn('<h3 class="ch-boro-hdr">Brooklyn', seo.render_hub_page("brooklyn", self._dated_boroughs()))
 
 
 class HomePageGaps(unittest.TestCase):

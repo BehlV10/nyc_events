@@ -83,8 +83,8 @@ class InitialHtmlTest(unittest.TestCase):
 
 class JsTest(unittest.TestCase):
     def test_page_size_filled_in(self):
-        self.assertIn(f"var PAGE = {C.INITIAL_PAGE_SIZE}, ", C.COMEDY_JS)
-        self.assertIn(f"FIRST_MAX = {C.FIRST_PAGE_MAX};", C.COMEDY_JS)
+        self.assertIn(f"data-page') || {C.INITIAL_PAGE_SIZE}, ", C.COMEDY_JS)
+        self.assertIn(f"data-first-max') || {C.FIRST_PAGE_MAX};", C.COMEDY_JS)
         self.assertNotRegex(C.COMEDY_JS, r"__[A-Z_]+__")
         self.assertNotIn("{{", C.COMEDY_JS)
 

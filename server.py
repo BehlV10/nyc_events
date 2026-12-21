@@ -306,6 +306,7 @@ def export_html(dest="index.html", source_json="events.json"):
         from export_og import write_og_images
         steps = (
             ("landing pages & crawler files", lambda: seo.write_seo_files(base_dir, ctx.get("dated_all") or ctx["dated"], ctx["total"], ctx["n_sources"], ctx["site_url"], venues=ctx.get("venue_index"))),
+            ("carousel pictures", lambda: __import__("carousel_images").localize(base_dir)),
             ("RSS & iCal feeds", lambda: write_feeds(base_dir, ctx["dated"], ctx["site_url"])),
             ("OpenGraph images", lambda: write_og_images(base_dir, ctx["dated"], ctx["total"], ctx["site_url"])),
             ("API data files", lambda: _write_api_files(base_dir, ctx)),
@@ -408,6 +409,7 @@ def export_sf_html(dest="sanfrancisco/index.html", source_json="sf_events.json")
                 site_url=ctx.get("site_url"),
             )
             print(f"wrote SF hub pages: {len(written)} files")
+            __import__("carousel_images").localize(out_dir)
         except Exception as exc:  # noqa: BLE001 - report and keep exporting
             print(f"Warning: failed to write SF hub pages: {exc}")
 

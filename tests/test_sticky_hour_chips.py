@@ -47,7 +47,7 @@ class StickyHourChipTest(unittest.TestCase):
     def test_card_time_wrap_keeps_notes(self):
         # Only the leading "8:30 PM · " is wrapped; "thru Sun" / "also 9:30" stay visible.
         self.assertIn(r"match(/^\\s*\\d{{1,2}}:\\d{{2}}\\s*[AP]M(?:\\s*·\\s*)?/)", SRC)
-        self.assertIn("clone.classList.remove('hidden', 'tchip')", SRC)  # distance list shows times
+        self.assertIn("clone.classList.remove('hidden', 'tchip', 'over')", SRC)  # distance list shows times
 
     def test_filter_manages_chip_rows(self):
         self.assertIn("const setHourChip = (li, m, label, kind) =>", SRC)

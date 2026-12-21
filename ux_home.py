@@ -127,6 +127,22 @@ HOME_CSS = r"""
   .picks-strip h2 { font-size:14px; margin:0 0 8px; }
   .picks-list { list-style:none; margin:0; padding:0; display:grid; grid-auto-flow:column; grid-auto-columns:minmax(210px, 1fr); gap:8px; overflow-x:auto; scroll-snap-type:x proximity; scrollbar-width:thin; }
   .picks-list li { scroll-snap-align:start; background:var(--card); border:1px solid var(--border); border-radius:var(--radius-md); padding:10px 12px; display:flex; flex-direction:column; gap:4px; min-width:0; }
+  [data-theme="light"] .useful-featured .useful-cat-head, [data-theme="indie"] .useful-featured .useful-cat-head { color:var(--fg) !important; }
+  .past-banner-text strong { color:var(--fg); }
+  .has-shows .when-alt:not(.show-times) { display:none; }
+  .show-times a { color:inherit; text-decoration:underline; text-underline-offset:2px; }
+  .show-times a:hover { color:var(--accent); }
+  .more-row { list-style:none; }
+  .filters .filter-group label { min-height:26px; }
+  @media (max-width:760px) {
+    .past-events-banner { display:flex; flex-wrap:nowrap; flex-direction:row !important; align-items:center; gap:8px; padding:6px 10px !important; margin-bottom:8px; }
+    .past-banner-info { flex:1; min-width:0; }
+    .past-banner-badge:not(.badge-done) { display:none; }
+    .past-banner-text { font-size:12.5px; line-height:1.35; }
+    .past-banner-btn { padding:8px 12px; min-height:40px; }
+    .picks-list li { min-height:0 !important; }
+    #search-kbd { display:none; }
+  }
   .picks-list .pk-why { font-size:11px; font-weight:700; color:#ffd866; }
   .picks-list a { color:var(--fg); font-weight:700; font-size:14px; line-height:1.3; text-decoration:none; }
   .picks-list a:hover { text-decoration:underline; }
@@ -202,6 +218,7 @@ HOME_CSS = r"""
     body.map-open main > * { grid-column:1; }
     body.map-open main > .home-search, body.map-open main > .home-bar, body.map-open main > .view-switch-bar,
     body.map-open main > .tag-row { grid-column:1 / -1; }
+    body.map-open #home-picks { grid-column:1 / -1; }
     body.map-open #map-view-wrapper { grid-column:2; grid-row:5 / span 400; position:sticky; top:10px; }
     body.map-open #map-view-wrapper .leaflet-map { height:calc(100vh - 190px); }
   }
@@ -378,9 +395,10 @@ HOME_JS = r"""
       const d = parseISO(date), diff = Math.round((d - parseISO(todayISO)) / 86400000);
       return (diff === 0 ? 'Today · ' : diff === 1 ? 'Tomorrow · ' : '') + `${DAYS_FULL[d.getDay()]}, ${fmtShort(d)}`;
     }
+    const uxOpenDays = new Set();
     async function uxRenderSearch() {
       const run = ++uxRun, box = uxEl('search-results'), raw = searchInput.value.trim();
-      if (raw !== uxLastQuery) { uxLastQuery = raw; uxShowDays = 0; uxLoose = false; }
+      if (raw !== uxLastQuery) { uxLastQuery = raw; uxShowDays = 0; uxLoose = false; uxOpenDays.clear(); }
       box.hidden = false;
       if (!uxIndex) {
         box.innerHTML = '<p class="search-note" role="status">Searching every date…</p>';
@@ -439,6 +457,15 @@ HOME_JS = r"""
         d.mine.map(n => cardsByDay[i][n]).filter(Boolean).map(uxCopyCard)
           .sort((a, b) => (+a.dataset.epoch || 9e12) - (+b.dataset.epoch || 9e12)).forEach(c => ul.appendChild(c));
         sec.append(h, ul);
+        const cards = Array.from(ul.children), DAY_MAX = 25;
+        if (cards.length > DAY_MAX + 3 && !uxOpenDays.has(d.date)) {
+          const rest = cards.slice(DAY_MAX), btn = document.createElement('button');
+          rest.forEach(c => { c.hidden = true; c.classList.add('over'); });
+          btn.type = 'button'; btn.className = 'bucket-more';
+          btn.textContent = `Show ${rest.length} more on ${uxDayTitle(d.date)}`;
+          btn.addEventListener('click', () => { uxOpenDays.add(d.date); rest.forEach(c => { c.hidden = false; c.classList.remove('over'); }); btn.remove(); });
+          sec.appendChild(btn);
+        }
         markStars(sec);
         frag.appendChild(sec);
       });
@@ -482,13 +509,28 @@ HOME_JS = r"""
       const list = document.createElement('ul');
       list.className = 'time-list';
       const limit = day._timeLimit || 40, now = Date.now() / 1000;
+      // What has already started leads, but only a few, so the list gets to what's next.
+      const isLive = li => { const e = +li.dataset.epoch || 0; return !!e && e <= now && day.dataset.date <= todayISO; };
+      const liveCards = cards.filter(isLive), LIVE = 6;
+      const hiddenLive = day._liveOpen || liveCards.length <= LIVE + 2 ? 0 : liveCards.length - LIVE;
+      if (hiddenLive) { const cut = new Set(liveCards.slice(0, hiddenLive)); cards.splice(0, cards.length, ...cards.filter(li => !cut.has(li))); }
       let last = null;
+      const moreLive = () => {
+        if (!hiddenLive || last !== 'Happening now') return;
+        const row = document.createElement('li');
+        row.className = 'more-row';
+        row.innerHTML = '<button type="button" class="bucket-more"></button>';
+        row.firstChild.textContent = `Show ${hiddenLive} more that already started`;
+        row.firstChild.addEventListener('click', () => { day._liveOpen = true; uxTimeStream(day, stream, citiesDiv); });
+        list.appendChild(row);
+      };
       cards.slice(0, limit).forEach(li => {
         const e = +li.dataset.epoch || 0, mins = parseInt(li.dataset.timeMins || '-1', 10);
         const live = e && e <= now && day.dataset.date <= todayISO;
         const label = live ? 'Happening now' : mins < 0 ? 'All day or time not listed'
           : new Date(2000, 0, 1, 0, mins).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).replace(':00', '');
         if (label !== last) {
+          moreLive();
           last = label;
           const chip = document.createElement('li');
           chip.className = 'hour-chip time-mark' + (live ? ' now' : '');
@@ -500,6 +542,7 @@ HOME_JS = r"""
         c.classList.remove('over');
         list.appendChild(c);
       });
+      moreLive();
       stream.replaceChildren(list);
       if (cards.length > limit) {
         const more = document.createElement('button');
@@ -545,14 +588,30 @@ HOME_JS = r"""
       btn.setAttribute('aria-expanded', bucket._open ? 'true' : 'false');
     }
     // Same show, same place, same day: the next start is the card, the others sit beside its time.
-    function uxShowTimes(li, times) {
+    // The other showtimes of the same show tonight, each linking to its own tickets.
+    function uxShowTimes(li, others) {
       const when = li.querySelector('.when');
       let el = when.querySelector('.show-times');
       const alt = when.querySelector('.when-alt:not(.show-times)');
-      const text = times.filter(t => !alt || !alt.textContent.includes(t)).join(', ');
-      if (!text) { if (el) el.remove(); li.classList.remove('has-shows'); return; }
+      if (!others.length) { if (el) el.remove(); li.classList.remove('has-shows'); return; }
+      const times = others.map(o => {
+        const a = o.li.querySelector('.what a'), oAlt = o.li.querySelector('.when-alt:not(.show-times)');
+        return { t: o.t, mins: o.mins, url: a ? a.href : '', more: oAlt ? oAlt.textContent.replace(/^\s*also\s*/i, '') : '' };
+      }).sort((a, b) => a.mins - b.mins);
       if (!el) { el = document.createElement('span'); el.className = 'when-alt show-times'; when.appendChild(el); }
-      el.textContent = 'also ' + text;
+      const seen = new Set(), parts = [];
+      const add = (t, url) => {
+        const key = t.replace(':00', '').trim();
+        if (!key || seen.has(key)) return;
+        seen.add(key);
+        const c = key.match(/(\d+)(?::(\d+))?\s*([ap])/i);
+        parts.push([c ? (c[1] % 12 + (/p/i.test(c[3]) ? 12 : 0)) * 60 + (+c[2] || 0) : 9999, url ? `<a href="${escapeHTML(url)}" target="_blank" rel="noopener">${escapeHTML(key)}</a>` : escapeHTML(key)]);
+      };
+      times.forEach(o => { add(o.t, o.url); o.more.split(',').forEach(x => add(x, o.url)); });
+      const own = li.querySelector('.what a');
+      if (alt) alt.textContent.replace(/^\s*also\s*/i, '').split(',').forEach(x => add(x, own ? own.href : ''));
+      el.innerHTML = 'also ' + parts.sort((a, b) => a[0] - b[0]).map(p => p[1]).join(', ');
+      li.classList.add('has-shows');
       li.classList.remove('when-time-only');
     }
 
@@ -564,7 +623,7 @@ HOME_JS = r"""
       if (oneDay && !starredOnly && !(picksOnlyChk && picksOnlyChk.checked)) {
         daySections.forEach(day => {
           if (day.classList.contains('out-of-week') || day.classList.contains('empty')) return;
-          day.querySelectorAll('.event.highlighted:not(.hidden):not(.soldout)').forEach(li => { if (!li.closest('.empty')) picks.push([day.dataset.date, li]); });
+          day.querySelectorAll('.event.highlighted:not(.hidden):not(.soldout)').forEach(li => { if (li.closest('.city-section') && !li.closest('.empty')) picks.push([day.dataset.date, li]); });
         });
       }
       picks.sort((a, b) => (b[1].classList.contains('spotlight') - a[1].classList.contains('spotlight')) || (+a[1].dataset.epoch || 9e12) - (+b[1].dataset.epoch || 9e12));

@@ -1,0 +1,167 @@
+"""The December 2026 page upgrades: guides on the shared layout, stars everywhere, offline schedule, topic rules."""
+import io
+import json
+import os
+import re
+import sys
+import tempfile
+import unittest
+from datetime import datetime, timedelta
+from html import unescape
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+
+import carousel_images  # noqa: E402
+import comedy_hub  # noqa: E402
+import guide_hubs  # noqa: E402
+import not_found  # noqa: E402
+import seo  # noqa: E402
+import venue_pages  # noqa: E402
+from scrapers import EASTERN, is_placeholder_or_closed_event  # noqa: E402
+from template import group_by_date, render_page  # noqa: E402
+
+
+def _at(days, hour):
+    return (datetime.now(EASTERN) + timedelta(days=days)).replace(hour=hour, minute=0, second=0, microsecond=0)
+
+
+def _payload(rows):
+    evs = [{"name": n, "venue": v, "category": c, "date": _at(d, h).isoformat(), "url": f"https://x.com/{i}", **more}
+           for i, (n, v, c, d, h, more) in enumerate(rows)]
+    return {"venues": [{"venue": "Feed", "url": "https://x.com", "events": evs}]}
+
+
+class TopicRules(unittest.TestCase):
+    def test_closure_notices_arent_events(self):
+        for t in ("Closing: Christmas 2026", "Christmas Eve (Holiday Hours)", "New Year's Eve: Early Closing",
+                  "Christmas Day - CLOSED (except Huntington)", "NYU Closed for Winter Recess", "OS NYC Closed",
+                  "Poly Munch Postponed due to weather", "Cat and Mouse Comedy Show cancelled"):
+            self.assertTrue(is_placeholder_or_closed_event(t), t)
+        for t in ("Behind Closed Doors: A Speakeasy Dinner", "Closing Reception for Nature In Absentia", "Eyes Wide Closed",
+                  "ETERNIA Closing: Sasha, DJ Vibe", "Winter Recess Cabaret", "Office Hours: Dubinsurgent"):
+            self.assertFalse(is_placeholder_or_closed_event(t), t)
+
+    def test_topics_leave_out_lookalikes(self):
+        no = (("goth", "Christmas Day Buffet", "community", "In a gothic hall"), ("classical", "Harlem Globetrotters", "music", ""),
+              ("classical", "Live Salsa Orchestra & Dance Party", "clubbing", ""), ("art", "Yoga | City Island Gallery", "art", ""),
+              ("talks", "Figure Drawing at Salon on Kingston", "art", ""), ("metal", "TALK I Magic in Metal: the Art of Bronze", "music", ""),
+              ("fitness", "Lightscape at the Botanic Garden", "outdoors", ""))
+        for niche, name, cat, desc in no:
+            self.assertFalse(seo.matches_niche(niche, {"name": name, "category": cat, "description": desc}), (niche, name))
+        yes = (("goth", "Love + evoL: Darkwave", "music"), ("classical", "New York Philharmonic", "music"), ("fitness", "Mt Beacon Sunrise Hike", "outdoors"))
+        for niche, name, cat in yes:
+            self.assertTrue(seo.matches_niche(niche, {"name": name, "category": cat}), (niche, name))
+
+    def test_keywords_match_whole_words(self):
+        self.assertTrue(seo._word_match(("5k",), "wednesday 5k run"))
+        self.assertFalse(seo._word_match(("5k",), "$25k cash drawing"))
+
+
+class Guides(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        rows = [(f"Free Show {i}", "Elsewhere", "music", 1, 19, {"price": "Free", "address": "599 Johnson Ave, Brooklyn, NY 11237"}) for i in range(4)]
+        cls.dated = group_by_date(_payload(rows)["venues"])
+        cls.dated = cls.dated[0] if isinstance(cls.dated, tuple) else cls.dated
+        cls.html = seo.render_hub_page("free", cls.dated)
+
+    def test_every_plain_guide_has_the_shared_layout(self):
+        self.assertGreaterEqual(len(guide_hubs.SPECS), 27)
+        for slug in guide_hubs.SPECS:
+            self.assertIn(slug, comedy_hub.PROFILES)
+            self.assertEqual(seo.HUBS[slug]["style"], slug)
+
+    def test_menu_star_and_related(self):
+        for part in ('id="hub-more"', 'class="ev-star"', 'aria-label="Keep exploring"', "skip-link", "prefers-reduced-motion"):
+            self.assertIn(part, self.html)
+
+    def test_star_key_matches_the_calendar(self):
+        """hub_theme's script saves day|epoch|title; the calendar's eventKey builds the same from its card."""
+        stars = [json.loads(unescape(m)) for m in re.findall(r'data-star="(\[&quot;[^"]+)"', self.html)]
+        title, epoch, venue, url, day = stars[0]
+        page = render_page(_payload([("Free Show 0", "Elsewhere", "music", 1, 19, {"address": "599 Johnson Ave, Brooklyn, NY 11237"})]))
+        page = page[0] if isinstance(page, tuple) else page
+        self.assertIn(f'data-epoch="{epoch}"', page)
+        self.assertIn(f'data-date="{day}"', page)
+
+    def test_more_menu_links_exist(self):
+        have = set(seo.HUBS) | {"neighborhoods", "venues", "exhibitions", "free-museum-days", "summer-camps", ""}
+        for slug in re.findall(r'href="\.\./([\w-]*)/?"', guide_hubs.more_menu_html("../")):
+            self.assertIn(slug, have)
+
+
+class SmallPages(unittest.TestCase):
+    def test_venue_kinds(self):
+        kinds = {k: rx for k, _l, rx in venue_pages._KIND_GROUPS}
+        self.assertTrue(kinds["comedy"].search("Comedy club") and kinds["bar"].search("Bar & music venue") and kinds["music"].search("Bar & music venue"))
+        self.assertFalse(kinds["bar"].search("Barn") or kinds["club"].search("Comedy club"))
+
+    def test_not_found_has_search_and_event_help(self):
+        html = not_found.render("Site", ["comedy"], [("/comedy/", "Comedy")])
+        for part in ('role="search"', "/#q=", "This event is over", "fetch('/venues/')"):
+            self.assertIn(part, html)
+
+    def test_schedule_page_and_worker(self):
+        page = open(os.path.join(ROOT, "schedule", "index.html"), encoding="utf-8").read()
+        self.assertIn("nyc_schedule_events", page)
+        self.assertIn(r"replace(/;/g, '\\;')", page)
+        sw = open(os.path.join(ROOT, "sw.js"), encoding="utf-8").read()
+        self.assertIn("mode !== 'navigate'", sw)   # everything but page loads is left alone
+
+
+class CarouselPictures(unittest.TestCase):
+    def test_shrink_and_localize(self):
+        from PIL import Image
+
+        buf = io.BytesIO()
+        Image.new("RGB", (2400, 1800), (200, 40, 40)).save(buf, "PNG")
+        small = carousel_images.shrink(buf.getvalue())
+        with Image.open(io.BytesIO(small)) as im:
+            self.assertEqual((im.format, im.size), ("WEBP", (520, 320)))
+        self.assertIsNone(carousel_images.shrink(b"<html>not a picture</html>"))
+        with tempfile.TemporaryDirectory() as d:
+            os.makedirs(os.path.join(d, "music"))
+            page = os.path.join(d, "music", "index.html")
+            card = '<a class="ch-feat-media" href="#"><img src="https://a.com/{}.jpg?x=1&amp;y=2" alt=""></a>'
+            with open(page, "w") as f:
+                f.write(card.format("good") + card.format("bad"))
+            real = carousel_images._fetch
+            carousel_images._fetch = lambda u, p, dl: "good" in u and bool(open(p, "wb").write(small))
+            try:
+                used = carousel_images.localize(d)
+            finally:
+                carousel_images._fetch = real
+            html = open(page).read()
+            self.assertEqual(len(used), 1)
+            self.assertRegex(html, r'src="\.\./carousel/[0-9a-f]{16}\.webp"')
+            self.assertIn('src="https://a.com/bad.jpg?x=1&amp;y=2"', html)
+
+
+class FreeMeansFree(unittest.TestCase):
+    def test_words_that_ask_for_money(self):
+        from template import _free_kind
+
+        def kind(name, desc="", price="Free", url="https://x.com/1"):
+            return _free_kind({"name": name, "description": desc, "price": price, "url": url})
+        meet = "https://www.meetup.com/x/events/1/"
+        for name, desc, url in (("Open mic Thursdays", "$5 for 5 minutes", meet), ("$1/3 NLH Game @ LIC!", "", meet), ("$30 AYCE Pastagasm @ PARM", "", meet),
+                                ("Bilingual Comedy", "To buy tickets to this event, you must use this link!", meet), ("Dim Sum Brunch at Hutong", "", meet),
+                                ("El Maldito Brunch", "with a $44.99 brunch and unlimited mimosas", "https://eventbrite.com/e/1")):
+            self.assertIsNone(kind(name, desc, url=url), name)
+        self.assertEqual(kind("Ladies' Mic", "Free with $5 purchase from the bar"), "catch")
+        for name, desc in (("Trivia Night", "$3 chicken tacos and $10 margaritas"), ("Small Works: $100 & Under", ""), ("$1 Book Sale", ""),
+                           ("Founders Meetup", "We back founders with $100K-$2M"), ("Free Christmas Dinner", "")):
+            self.assertEqual(kind(name, desc, url=meet if "Dinner" in name else "https://x.com/1"), "free", name)
+
+
+class FilmStaysOnFilm(unittest.TestCase):
+    def test_a_chain_cinema_showtime_isnt_an_event(self):
+        import template
+
+        self.assertTrue(template._CINEMA_CHAIN_RE.search("AMC Lincoln Square 13"))
+        self.assertFalse(template._CINEMA_CHAIN_RE.search("Lincoln Center"))
+
+
+if __name__ == "__main__":
+    unittest.main()

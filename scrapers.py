@@ -1033,6 +1033,14 @@ def is_closed_show(name):
     return any(c in low for c in CLOSED_SHOWS)
 
 
+_CLOSURE_NOTICE_RE = re.compile(
+    r"^(?:special|holiday) hours\b|\(holiday hours\)\s*$|\bearly closing\s*$|\bclosing early\s*$|^closing:\s*(?:christmas|new year|thanksgiving|\w+day\b)|"
+    r"^\s*[\[(]?closed\s*(?:[-–—:|]|(?:christmas|new year|thanksgiving|winter|for)\b)|[-–—:|]\s*closed\b|(?<!wide )\bclosed\s*(?:$|[,–—]|\s-\s)|\bclosed for\b|"
+    r"^winter recess for students|\bcancell?ed\s*$|\bcancell?ed due to\b|\bpostponed due to\b|[-–—]\s*cancell?ed\b|^\d{1,2}/\d{1,2} cancell?ed\b",
+    re.IGNORECASE,
+)
+
+
 def is_placeholder_or_closed_event(title: str) -> bool:
     """Detect dummy calendar placeholders, cancellations, closures, and private events."""
     if not title:
@@ -1057,6 +1065,10 @@ def is_placeholder_or_closed_event(title: str) -> bool:
 
     # 3. Check calendar placeholder
     if re.search(r"\bcheck\s+(our\s+)?calendar\b", t, re.I):
+        return True
+
+    # 3b. Calendar notices about hours, school breaks and events called off later in the title
+    if _CLOSURE_NOTICE_RE.search(t):
         return True
 
     # 4. Standalone or holiday closures: "club closed", "closed for Thanksgiving", "closed for private event"

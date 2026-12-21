@@ -63,6 +63,12 @@ def render(brand, slugs, links=(), sections=None):
   body {{ margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center;
     font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:#0c0e14; color:#eef1f8; }}
   @media (prefers-color-scheme: light) {{ body {{ background:#f5f6fa; color:#161a24; }} }}
+  .top {{ position:fixed; inset:0 0 auto; display:flex; gap:18px; align-items:center; padding:14px 20px; overflow-x:auto; border-bottom:1px solid rgba(127,127,127,.25); }}
+  .top a {{ color:inherit; text-decoration:none; white-space:nowrap; font-size:.9rem; opacity:.8; padding:8px 0; }} .top .logo {{ font-weight:800; opacity:1; font-size:1.05rem; }}
+  form {{ display:flex; gap:8px; margin:0 0 18px; }}
+  input {{ flex:1; min-width:0; font:inherit; font-size:16px; padding:11px 16px; border-radius:999px; border:1px solid rgba(127,127,127,.45); background:transparent; color:inherit; }}
+  button {{ font:inherit; font-weight:700; padding:11px 18px; border:0; border-radius:999px; background:#5d9bff; color:#0c0e14; cursor:pointer; }}
+  main {{ padding-top:90px !important; }}
   main {{ max-width:560px; padding:32px 20px; text-align:center; }}
   h1 {{ font-size:1.6rem; margin:0 0 8px; }}
   p {{ opacity:.8; margin:0 0 20px; }}
@@ -74,12 +80,40 @@ def render(brand, slugs, links=(), sections=None):
 </style>
 </head>
 <body>
+<header class="top"><a class="logo" href="/">{escape(brand)}</a>{items}</header>
 <main>
-  <h1>Page not found</h1>
-  <p>That address isn't on {escape(brand)}. The calendar has everything that's on.</p>
-  <a class="home" href="/">Open the calendar →</a>
-  <nav aria-label="Popular pages">{items}</nav>
+  <h1 id="t">Page not found</h1>
+  <p id="m">That address isn't on {escape(brand)}. Search every date, or open the calendar.</p>
+  <form id="f" role="search"><input id="q" type="search" aria-label="Search events" placeholder="Events, venues, performers"><button>Search</button></form>
+  <a class="home" id="h" href="/">Open the calendar →</a>
 </main>
+<script>
+(function () {{
+  var $ = function (id) {{ return document.getElementById(id); }};
+  $('f').addEventListener('submit', function (e) {{
+    e.preventDefault();
+    location.href = '/#q=' + encodeURIComponent($('q').value.trim());
+  }});
+  // An event page goes away once the event is over. Its address has the venue in it (event_pages.event_slug), so
+  // find the venue in the venue list and offer what's on there next.
+  var segs = location.pathname.split('/').filter(Boolean);
+  if (segs[0] !== 'e' || !segs[1]) return;
+  $('t').textContent = 'This event is over';
+  $('m').textContent = "It has passed, or the listing changed. Search for another date, or see what's on now.";
+  $('q').value = '';
+  fetch('/venues/').then(function (r) {{ return r.ok ? r.text() : ''; }}).then(function (html) {{
+    var slug = '-' + segs[1].replace(/-[0-9a-f]{{6}}$/, '') + '-', best = null;
+    new DOMParser().parseFromString(html, 'text/html').querySelectorAll('.venue-dir a[href]').forEach(function (a) {{
+      var v = a.getAttribute('href').replace(/\\/$/, '');
+      if (v.length > 4 && slug.indexOf('-' + v.slice(0, 30).replace(/-$/, '') + '-') !== -1 && (!best || v.length > best.v.length))
+        best = {{ v: v, name: a.firstChild.textContent }};
+    }});
+    if (!best) return;
+    $('h').href = '/venues/' + best.v + '/';
+    $('h').textContent = "What's next at " + best.name + ' →';
+  }}).catch(function () {{}});
+}})();
+</script>
 </body>
 </html>
 """

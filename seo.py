@@ -23,6 +23,7 @@ import camps
 import camps_hub
 import comedy_hub
 import edm_hub
+import guide_hubs
 import film_hub
 import holiday_hub
 import hub_theme
@@ -442,6 +443,16 @@ HUBS = {
 }
 
 
+# The guides that were plain lists use the shared layout, each with its own profile (guide_hubs.py)
+for _slug in guide_hubs.SPECS:
+    HUBS[_slug]["style"] = _slug
+    # A borough lists its next seven days; the calendar has the rest. The others stop at their first 1,500.
+    if HUBS[_slug].get("city") and not HUBS[_slug].get("time"):
+        HUBS[_slug]["window_days"] = 6
+    HUBS[_slug]["limit"] = {"free": 1000}.get(_slug, 2500 if HUBS[_slug].get("time") or HUBS[_slug].get("city") else 1000)
+comedy_hub.PROFILES.update(guide_hubs.profiles_for(HUBS))
+
+
 # --- Strict niche matching (title, category, genre, and dedicated venues only) ---
 
 _GOTH_RE = re.compile(
@@ -490,6 +501,10 @@ _METAL_RE = re.compile(
     r"crust punk|noise rock|stoner rock)\b",
     re.IGNORECASE,
 )
+# In a description only the plain genre names count ("punk energy" and "metal detector" don't)
+_METAL_DESC_RE = re.compile(
+    r"\b(?:(?:heavy|black|death|doom|thrash|nu|sludge|metalcore|power) ?metal|metalcore|hardcore (?:band|punk|show)|punk (?:rock|band|show|trio|quartet)|"
+    r"shoegaze|post-?hardcore|screamo|grindcore|pop[- ]punk|noise rock|stoner rock)\b", re.IGNORECASE)
 _METAL_EXCLUDE_RE = re.compile(
     r"\b(?:metalworking|sheet metal|welding|blacksmith|metalsmith|jewelry|foundry class|"
     r"cnc|machining|fabrication|lathe)\b",
@@ -614,6 +629,29 @@ _SEMINAR_TITLE_RE = re.compile(r"^(?:professor|prof\.|dr\.)\s+[^,]+,\s+[^,]*(?:u
 
 
 
+# What each topic's words catch by accident (checked title by title, December 2026)
+_NOT_CLASSICAL_RE = re.compile(
+    r"\b(?:salsa|latin|gospel|love choir|globetrotters|dark star|trans-siberian|dance party|disco|mirror ball|nye|dj|festival:|"
+    r"hey arnold|hit summer|indeterminate|cab ellis|big band|swing|vocal energy|reading party|soap opera)\b", re.IGNORECASE)
+_NOT_BOOKS_RE = re.compile(
+    r"\b(?:reiki|resume|dating apps|smart recovery|verification|energy healing|mamas who walk(?!: book)|singles night)\b", re.IGNORECASE)
+_NOT_TOPIC_ART_RE = re.compile(
+    r"\b(?:yoga|trivia|mixer|rpg|clocktower|makers? market|singles|matchmaking|creative jam|member morning)\b", re.IGNORECASE)
+_NOT_TOPIC_TALKS_RE = re.compile(
+    r"\b(?:figure drawing|coloring|mixer|piano|meditation|reading party|toastmasters|regular meeting|competition|training panel)\b", re.IGNORECASE)
+_NOT_OUTDOORS_RE = re.compile(
+    r"\b(?:vs?\.|sexual health|medical unit|happy hour|christmas carol|after school|dating|portrait photography|barclays center|"
+    r"seven fishes|nonna|bryant park shop|continuing education|tot time|board games?)(?:\b|\s|$)", re.IGNORECASE)
+_NOT_RUN_RE = re.compile(r"\b(?:holiday party|steps|cash|drawing|prices now rise|training plan|runners up)\b", re.IGNORECASE)
+_NOT_GAMES_RE = re.compile(r"\b(?:poker|hold'?em|nlh)\b", re.IGNORECASE)
+_HUB_EXCLUDE = {"run-clubs": _NOT_RUN_RE, "outdoors": _NOT_OUTDOORS_RE, "board-games": _NOT_GAMES_RE}
+
+
+def _word_match(keywords, name):
+    """A hub's keywords as whole words: "5k" isn't in "$25K", "chess" isn't in "Chessington"."""
+    return any(re.search(r"(?<![\w$])" + re.escape(k) + (r"(?:s|es|ing)?(?!\w)" if k[-1].isalpha() else ""), name) for k in keywords)
+
+
 def matches_niche(niche, e):
     """Title, category and genre decide; a venue counts only where it's all about the niche
     (Village Vanguard for jazz), never because its name has a keyword ('Crystal Ballroom')."""
@@ -631,7 +669,9 @@ def matches_niche(niche, e):
         desc = e.get("desc") or e.get("description") or ""
         if _GOTH_EXCLUDE_RE.search(f"{title} {desc}") or re.search(r"(?i)\b(?:tribute|britpop)\b", title):
             return False
-        return bool(_GOTH_NIGHTS_RE.search(title.strip()) or _GOTH_RE.search(title) or _GOTH_RE.search(desc))
+        # A description only counts for a music or club night: a gothic revival building isn't a goth night
+        return bool(_GOTH_NIGHTS_RE.search(title.strip()) or _GOTH_RE.search(title)
+                    or (cat in ("music", "clubbing") and _GOTH_RE.search(desc)))
     if niche == "lgbtq":
         return bool(is_lgbtq_event(e))
     if niche == "jazz":
@@ -652,17 +692,22 @@ def matches_niche(niche, e):
     if niche == "book":
         if re.search(r"(?i)\b(?:trivia|speed[- ]?dating|anniversary party|grades?\s*\d|ages\s*\d|children|kids|elementary|teens?)\b", title):
             return False
+        if _NOT_BOOKS_RE.search(title):
+            return False
         return cat == "books" or bool(_BOOK_RE.search(title)) or (cat in ("talks", "community") and any(b in venue for b in _BOOKSTORES))
     if niche == "classical":
         if kids or cat in ("theater", "stage", "comedy", "talks", "dance", "film") or re.search(r"(?i)\bjazz\b", title):
+            return False
+        if cat != "classical" and (cat in ("clubbing", "markets") or _NOT_CLASSICAL_RE.search(title)):
             return False
         return genre == "classical" or cat == "classical" or bool(_CLASSICAL_RE.search(title))
     if niche == "metal":
         if kids or cat not in ("music", "clubbing") or _METAL_EXCLUDE_RE.search(title):
             return False
-        if re.search(r"(?i)\b(?:broadway|tribute|drag|britpop|new wave)\b", title):
+        if re.search(r"(?i)\b(?:broadway|tribute|drag|britpop|new wave|talk|bronze)\b", title):
             return False
-        return bool(_METAL_RE.search(title))
+        desc = e.get("desc") or e.get("description") or ""
+        return bool(_METAL_RE.search(title) or (cat == "music" and _METAL_DESC_RE.search(desc)))
     if niche == "crafts":
         return bool(_CRAFTS_RE.search(title)) or (cat in ("services", "art", "arts") and any(v in venue for v in _CRAFT_STUDIOS))
     if niche == "karaoke":
@@ -670,13 +715,17 @@ def matches_niche(niche, e):
     if niche == "fitness":
         if kids or re.search(r"(?i)\b(?:meeting|committee|carousel)\b", title):
             return False
-        return cat in ("outdoors", "fitness") or bool(_FITNESS_RE.search(title))
+        if _NOT_RUN_RE.search(title):
+            return False
+        if cat == "outdoors":   # /outdoors/ has the garden tours and skating rinks
+            return bool(_FITNESS_RE.search(title)) or bool(re.search(r"(?i)\bwalk(?:ing)?\b(?! tour)", title))
+        return cat == "fitness" or bool(_FITNESS_RE.search(title))
     if niche == "latin":
         return cat in ("music", "clubbing", "dance") and bool(_LATIN_RE.search(f"{title} {venue}"))
     if niche == "art":
         if kids or cat in ("music", "clubbing", "comedy", "film", "theater", "stage", "dance", "sports", "services", "tech"):
             return False
-        if _NOT_ART_RE.search(title) or _CRAFTS_RE.search(title) or _KARAOKE_RE.search(title):
+        if _NOT_TOPIC_ART_RE.search(title) or _NOT_ART_RE.search(title) or _CRAFTS_RE.search(title) or _KARAOKE_RE.search(title):
             return False
         if _ART_RE.search(title):
             return True
@@ -692,7 +741,7 @@ def matches_niche(niche, e):
     if niche == "talks":
         if kids or cat in ("music", "clubbing", "comedy", "theater", "stage", "dance", "sports", "film", "tech", "gaming"):
             return False
-        if _NOT_TALKS_RE.search(title) or _SEMINAR_TITLE_RE.search(title):
+        if _NOT_TOPIC_TALKS_RE.search(title) or _NOT_TALKS_RE.search(title) or _SEMINAR_TITLE_RE.search(title):
             return False
         if any(b in venue for b in _BOOKSTORES):  # bookstore author events are /books/'s
             return False
@@ -713,6 +762,7 @@ def hub_events(hub, dated, limit=None):
     today = datetime.now(EASTERN).date()
     time_rule = hub.get("time")
     keywords = tuple(k.lower() for k in hub.get("keywords") or ())
+    exclude = _HUB_EXCLUDE.get(hub.get("style"))
     is_markets = hub.get("style") == "markets"
     is_holiday = bool(hub.get("holiday"))
     out = []
@@ -763,7 +813,9 @@ def hub_events(hub, dated, limit=None):
             cat_ok = True
             if hub.get("cats") or hub.get("bucket"):
                 cat_ok = cat in (hub.get("cats") or set()) or (hub.get("bucket") and category_bucket(cat) == hub["bucket"])
-            kw_ok = bool(keywords) and any(k in (e.get("name") or "").lower() for k in keywords)
+            kw_ok = bool(keywords) and _word_match(keywords, (e.get("name") or "").lower())
+            if exclude and exclude.search(e.get("name") or ""):
+                continue
             if (hub.get("cats") or hub.get("bucket")) and keywords:
                 if not (cat_ok or kw_ok):
                     continue
@@ -805,7 +857,6 @@ _HUB_CSS = """
     .hub-nav { min-width:0; flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; }
     .hub-nav::-webkit-scrollbar { display:none; }
     .hub-nav a { flex-shrink:0; }
-    .hub-nav a.active { max-width:20em; overflow:hidden; text-overflow:ellipsis; }
     header .hub-theme-toggle { flex-shrink:0; }
   }
   @media (max-width:760px) {
@@ -910,7 +961,7 @@ def _hub_nav(active_slug, prefix="../"):
     if active_slug and active_slug not in seen and (active_slug in HUBS or active_slug in _NAV_CURRENT_LABELS):
         label = _NAV_CURRENT_LABELS.get(active_slug) or HUBS[active_slug]["title"].replace(" in NYC", "").replace(" Calendar", "")
         links.append(f'<a href="{prefix}{active_slug}/" class="active" aria-current="page">{escape(label)}</a>')
-    return "\n    ".join(links)
+    return "\n    ".join(links) + guide_hubs.more_menu_html(prefix, active_slug)
 
 
 def _series_key(e):
@@ -1035,6 +1086,27 @@ LIST_HUB_CAROUSELS = {
 }
 
 
+_BOROUGH_HUBS = ("manhattan", "brooklyn", "queens", "bronx", "staten-island")
+
+
+_hood_cache = {}
+
+
+def _borough_hoods(city, dated, limit=24):
+    """[(slug, name, events this week)]: a borough's busiest neighbourhoods, by name, for its Keep exploring links."""
+    try:
+        import neighborhood_pages as np
+        if _hood_cache.get("for") is not dated:   # five boroughs, one build
+            _hood_cache.update({"for": dated, "hoods": np.neighborhood_index(dated)})
+        hoods = _hood_cache["hoods"]
+        rows = [(s, np.area_info(s)["name"], np.event_count(h)) for s, h in hoods.items()
+                if np.area_info(s) and np.area_info(s)["borough"] == city and np._listed(s, hoods)]
+    except Exception as e:  # noqa: BLE001 - the page still works without the links
+        print(f"Warning: neighborhood links failed: {e}")
+        return []
+    return sorted(sorted(rows, key=lambda r: -r[2])[:limit], key=lambda r: r[1])
+
+
 def render_hub_page(slug, dated, site_url=None, max_events=120, info_out=None):
     """A hub's landing page. info_out, when given, is filled with {"thin": bool, "feed_events": list or
     None} for write_seo_files. Venue names link to their venue page when venue_pages.venue_index has
@@ -1048,7 +1120,7 @@ def render_hub_page(slug, dated, site_url=None, max_events=120, info_out=None):
     is_camps = hub.get("style") == "camps"
     events = hub_events(hub, dated)
     city_of = lambda e: _event_city(e.get("venue"), e.get("_source_venue"), geo=resolve_event_geo(e), event=e)
-    if hub.get("style") in ("kids", "edm", "markets", "holiday", "film", "theater", "highlights"):
+    if hub.get("style") in ("kids", "edm", "markets", "holiday", "film", "theater", "highlights", *guide_hubs.SPECS):
         events = [e for e in events if city_of(e) != "other"]  # the page is laid out by borough
     if is_camps:
         thin = is_thin(events["camps"])
@@ -1162,10 +1234,14 @@ def render_hub_page(slug, dated, site_url=None, max_events=120, info_out=None):
         big_rooms = {"music": NYC_MUSIC_BIG_ROOMS, "theater": BROADWAY_HOUSES,
                      # No Broadway houses here: a nightly show there isn't a highlight for being in a big room.
                      "highlights": NYC_MUSIC_BIG_ROOMS + comedy_hub.MAJOR_THEATERS}.get(kind)
+        if kind in guide_hubs.SPECS and not guide_hubs.SPECS[kind].get("rooms") and guide_hubs.SPECS[kind]["styles"] is guide_hubs._KINDS:
+            big_rooms = NYC_MUSIC_BIG_ROOMS + comedy_hub.MAJOR_THEATERS   # today, the weekend, a borough
         hero, filters, body = comedy_hub.render_body(
             events, city_of, _is_event_free, hub["query"], hub["title"], hub["subtitle"], CITY_LABELS,
             files_out=files_out, kind=kind, big_rooms=big_rooms, limit=max_events)
         extra_head, extra_css, foot_js = comedy_hub.COMEDY_HEAD, comedy_hub.COMEDY_CSS, comedy_hub.COMEDY_JS
+        if kind in guide_hubs.SPECS:
+            extra_css += guide_hubs.css(kind)
         body_tag = f'<body class="comedy-hub ch-{kind}">'
     elif hub.get("style") == "tech":
         hero, filters, body = tech_hub.render_body(events, city_of, _is_event_free, hub["query"], hub["title"], hub["subtitle"], CITY_LABELS)
@@ -1232,55 +1308,7 @@ def render_hub_page(slug, dated, site_url=None, max_events=120, info_out=None):
         more = ""
 
     subscribe_html = "" if is_camps else f'<p class="hub-subscribe">{subscribe_links_html(slug + "/", site_url, hub["title"])}</p>'
-    more_guides_html = ""
-    if hub.get("style") in (*comedy_hub.PROFILES, "camps", "film", "holiday"):
-        more_guides_html = f"""<nav class="hub-more-guides" aria-label="Explore more NYC guides">
-  <h2>Explore More NYC Guides</h2>
-  <div class="hub-more-guides-grid">
-    <a href="../music/" class="hub-guide-card{' active' if slug == 'music' else ''}">
-      <span class="hub-guide-card-icon">🎵</span>
-      <div class="hub-guide-card-info">
-        <strong>Live Music &amp; Concerts</strong>
-        <p>Concerts, jazz clubs &amp; indie rooms across all five boroughs</p>
-      </div>
-    </a>
-    <a href="../comedy/" class="hub-guide-card{' active' if slug == 'comedy' else ''}">
-      <span class="hub-guide-card-icon">🎤</span>
-      <div class="hub-guide-card-info">
-        <strong>Stand-Up Comedy</strong>
-        <p>Headliners, improv &amp; club showcases every night</p>
-      </div>
-    </a>
-    <a href="../theater/" class="hub-guide-card{' active' if slug == 'theater' else ''}">
-      <span class="hub-guide-card-icon">🎭</span>
-      <div class="hub-guide-card-info">
-        <strong>Broadway &amp; Theater</strong>
-        <p>Broadway, off-Broadway, ballet, opera &amp; rush deals</p>
-      </div>
-    </a>
-    <a href="../edm/" class="hub-guide-card{' active' if slug == 'edm' else ''}">
-      <span class="hub-guide-card-icon">⚡</span>
-      <div class="hub-guide-card-info">
-        <strong>DJ &amp; EDM Nights</strong>
-        <p>Techno, house &amp; warehouse parties across the five boroughs</p>
-      </div>
-    </a>
-    <a href="../markets-festivals/" class="hub-guide-card{' active' if slug == 'markets-festivals' else ''}">
-      <span class="hub-guide-card-icon">🛍️</span>
-      <div class="hub-guide-card-info">
-        <strong>Markets &amp; Festivals</strong>
-        <p>Greenmarkets, craft fairs, vintage fleas &amp; street fairs</p>
-      </div>
-    </a>
-    <a href="../kids-family/" class="hub-guide-card{' active' if slug == 'kids-family' else ''}">
-      <span class="hub-guide-card-icon">🎨</span>
-      <div class="hub-guide-card-info">
-        <strong>Kids &amp; Family</strong>
-        <p>Storytimes, puppet shows, museum days &amp; nature walks</p>
-      </div>
-    </a>
-  </div>
-</nav>"""
+    more_guides_html = guide_hubs.related_html(slug, hoods=_borough_hoods(hub.get("city"), dated) if slug in _BOROUGH_HUBS else ())
 
     return f"""<!doctype html>
 <html lang="en">

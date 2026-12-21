@@ -774,6 +774,24 @@ _MIN_SPEND_RE = re.compile(
     re.I,
 )
 _NO_MIN_RE = re.compile(r"\bno\s+(?:\w+\s+){0,3}minimums?\b", re.I)
+# The listing's own words ask for money, whatever its price field says. Checked in December 2026 against every event
+# marked free: Meetup calls an event free whenever Meetup itself doesn't collect the fee ("$5 for 5 minutes", poker
+# buy-ins, a $30 dinner), and some organizers post the paid tickets somewhere else.
+_PAY_ANYWAY_RE = re.compile(
+    r"\$\s?\d+(?:\.\d\d)?\s*(?:for\s+(?:\d+|one|five)\s+(?:min|song)|if you (?:arrive|sign)|includes? \d|to (?:attend|enter|play|join|perform)|"
+    r"at the door|cover\b|entry|admission|per person|pp\b|cash|prix fixe|(?:bottomless )?brunch|buy-?in)|"
+    r"\$\s?\d+(?:\.\d\d)?\s*(?:&|and)\s*under!|\$\s?\d+(?:\.\d\d)?\s+(?:ayce|ramen|\w+day soccer|soccer)|"
+    r"\$?\d+\s?[/-]\s?\$?\d+\s+(?:nlh?|no[- ]limit|pot[- ]limit|plo)\b|\b(?:hold'?em|omaha|poker)\b.*\b(?:game|rake)\b|"
+    r"(?:cost|fee|price|cover|tickets?)\s*(?::|is|are)\s*\$\s?[1-9]|all you can eat[^.$]{0,30}\$\s?[1-9]|prix fixe|"
+    r"\b(?:to attend,? )?(?:get|buy) (?:your )?tickets (?:to this event|at\b|here\b|on\b)|must use this link|and the cover charge|场地费|"
+    r"\bladies free\b(?!\s+(?:entry\s+)?(?:before|until|till|b4)\b)|\bfree for (?:the )?(?:ladies|audience members under)",
+    re.I,
+)
+# A meal out arranged on Meetup: joining costs nothing, dinner does
+_MEETUP_MEAL_RE = re.compile(
+    r"\b(?:dinner|brunch|lunch|ayce|omakase|hot ?pot|dim sum|izakaya|ramen|sushi|bbq|steak ?house|restaurant|food crawl|"
+    r"bar crawl|ski|snowboard|broadway|theat(?:er|re) outing|cruise(?! run)|escape room|bowling)\b", re.I)
+_BUY_SOMETHING_RE = re.compile(r"\$\s?\d+(?:\.\d\d)?\s+(?:\w+\s+){0,2}(?:purchase|minimum|min\b)|\bwith \$\s?\d+ (?:bar )?purchase", re.I)
 # A free tier next to paid ones ("Free - $28.52", "No cover / $10"): most people will pay, so it isn't free.
 _FREE_TIER_RE = re.compile(r"(?:free|no cover)\s*(?:[-–/]|or|to)\s*\$\s?[1-9]", re.I)
 # Free only early in the night ("Free before 11PM", "Ladies free b4 1am").
@@ -817,6 +835,15 @@ def _free_kind(e):
             return None
     if not _free_signal(e):
         return None
+    if not mentions_free(name) or re.search(r"\bladies free\b", name, re.I):
+        text = f"{name} {desc}"
+        if _BUY_SOMETHING_RE.search(text):
+            return "catch"
+        if _PAY_ANYWAY_RE.search(text):
+            return None
+        if "meetup.com" in (e.get("url") or "") and _MEETUP_MEAL_RE.search(name) \
+                and not re.search(r"\b(?:homemade|potluck|blood drive)\b", name, re.I) and not mentions_free(desc):
+            return None
     if _FREE_TIER_RE.search(price) or _FREE_TIER_RE.search(name) or (not price and _FREE_TIER_RE.search(desc)):
         return "tier"
     if _FREE_EARLY_RE.search(price) or _FREE_EARLY_RE.search(name) or _FREE_EARLY_RE.search(desc):
@@ -869,7 +896,7 @@ FEATURED_GUIDES = [
         ("film/", "Film: showtimes, 35mm & special screenings"),
     ]),
     ("⚡", "DJ & Electronic", "#00f0ff", [("edm/", "Techno, house & dance parties")]),
-    ("🛍️", "Markets & Festivals", "#b23a26", [("markets-festivals/", "Farmers markets, fleas & craft fairs")]),
+    ("🛍️", "Markets & Festivals", "#ff8f75", [("markets-festivals/", "Farmers markets, fleas & craft fairs")]),
     ("👪", "For parents", "#f27e9a", [
         ("kids-family/", "Kids & family events"),
         ("summer-camps/", "Summer camps in NYC"),
@@ -3049,6 +3076,9 @@ def _drop_allevents_off_nights(buckets, window_days=7):
         del buckets[day]
 
 
+_CINEMA_CHAIN_RE = re.compile(r"(?i)\b(amc|regal|cinemark|showcase cinemas?|cinepolis|cin[eé]polis|look dine-in cinemas?|imax)\b")
+
+
 def _cinema_key(e):
     blob = f"{e.get('venue') or ''} {e.get('_source_venue') or ''}".lower()
     if "house of wax" in blob:
@@ -3056,6 +3086,10 @@ def _cinema_key(e):
     for fv in CINEMA_VENUES:
         if fv in blob:
             return fv
+    # Multiplex chains, for films only: a comedy night upstairs at a Regal is not a screening
+    m = _CINEMA_CHAIN_RE.search(e.get("venue") or "")
+    if m and (e.get("category") or "").lower() == "film":
+        return (e.get("venue") or "").strip().lower()
     return None
 
 
@@ -3321,6 +3355,8 @@ def group_by_date(results, include_film_only=False):
                     r"\b(?:nutcracker|new york city ballet|american ballet theatre|swan lake|once upon a ballet)\b", n_low):
                 entry["category"] = "theater"
             entry["url"] = sanitize_event_url(fix_doubled_url(entry.get("url")), fallback=r.get("url") or None)
+            if (entry.get("price") or "").strip().lower() in ("free", "free!") and _free_kind(entry) is None:
+                entry["price"] = ""   # its own words ask for money, so don't print "Free" either
             entry["venue"] = e.get("venue") or r.get("venue", "")
             if (entry.get("venue") or "").strip().lower() == "flatiron nomad partnership":
                 split = _venue_from_title_or_at(entry.get("name"))
@@ -9661,7 +9697,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
               let isVisible = genreOk && venueOk && recurOk && cityOk && subareaOk && searchOk && freeOk && priceOk && lgbtqOk && picksOk && soldoutOk && starOk && todOk && timePastOk;
               if (isVisible && m.show && !starredOnly) {{
                 const first = shows.get(m.show);
-                if (first) {{ first.times.push(startLabel(m.timeMins)); isVisible = false; }}
+                if (first) {{ first.times.push({{ li, mins: m.timeMins, t: startLabel(m.timeMins) }}); isVisible = false; }}
                 else shows.set(m.show, {{ li, times: [] }});
               }}
               if (m.hidden === isVisible) {{ m.hidden = !isVisible; li.classList.toggle('hidden', !isVisible); }}
@@ -9813,13 +9849,13 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
 
           if (!showPastToday) {{
             if (visibleTonightCount === 0 && hiddenPastCount > 0) {{
-              if (badge) {{ badge.textContent = 'That's today'; badge.className = 'past-banner-badge badge-done'; }}
+              if (badge) {{ badge.textContent = 'That’s today'; badge.className = 'past-banner-badge badge-done'; }}
               if (text) {{ text.innerHTML = `Everything listed for today is over or well under way. <strong>${{hiddenPastCount}}</strong> earlier event${{hiddenPastCount === 1 ? ' is' : 's are'}} hidden.`; }}
               if (toggleBtn) {{ toggleBtn.textContent = 'Show them'; }}
               if (tomorrowBtn) {{ tomorrowBtn.style.display = 'inline-block'; }}
             }} else {{
               if (badge) {{ badge.textContent = 'Earlier today'; badge.className = 'past-banner-badge'; }}
-              if (text) {{ text.innerHTML = `<strong>${{hiddenPastCount}}</strong> event${{hiddenPastCount === 1 ? ' that is over or started' : 's that are over or started'}} more than two hours ago ${{hiddenPastCount === 1 ? 'is' : 'are'}} hidden.`; }}
+              if (text) {{ text.innerHTML = `<strong>${{hiddenPastCount}}</strong> earlier event${{hiddenPastCount === 1 ? '' : 's'}} hidden`; }}
               if (toggleBtn) {{ toggleBtn.textContent = 'Show them'; }}
               if (tomorrowBtn) {{ tomorrowBtn.style.display = 'none'; }}
             }}
@@ -11089,7 +11125,15 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
       return [m.title, epoch, m.venue, m.url, li.dataset.epoch ? 0 : 1];
     }}
 
+    // With something saved, keep the My Schedule page in this browser so it opens without a signal (sw.js)
+    const keepOffline = () => {{
+      if (!UX_PREFIX && starredEvents.size && 'serviceWorker' in navigator && location.protocol !== 'file:') {{
+        navigator.serviceWorker.register('{asset_prefix}sw.js').catch(() => {{}});
+      }}
+    }};
+
     function saveStars(details) {{
+      keepOffline();
       try {{
         localStorage.setItem(STARRED_KEY, JSON.stringify(Array.from(starredEvents)));
         localStorage.setItem(SCHEDULE_DETAILS_KEY, JSON.stringify(details));

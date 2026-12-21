@@ -207,6 +207,7 @@ def _end_of(e):
 
 def _row(e):
     """One listing: time, picture or category tile, title, category and price. Same look as the neighbourhood pages."""
+    import comedy_hub
     from neighborhood_pages import _cat_label, _kind
     from template import _is_event_free
 
@@ -223,13 +224,15 @@ def _row(e):
             f'<span class="tag">{escape(str(e["price"]))[:24]}</span>' if e.get("price") else "")
     label = _cat_label(cat) if cat else ""
     meta = " · ".join(x for x in (escape(label), escape(e.get("_also") or "")) if x)
+    star = comedy_hub.star_html(e.get("name") or "Event", 0 if e.get("_time_unknown") else int(t.timestamp()),
+                                display_venue(e.get("venue") or e.get("_source_venue") or ""), e.get("url") or "", t.date().isoformat())
     return (f'<li class="ev" data-cat="{escape(cat)}" data-end="{_end_of(e).isoformat()}"{" data-free" if free else ""}>'
             f'<time class="ev-t" datetime="{t.isoformat()}">{when}</time>'
             f'<a class="ev-img" href="{url}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true" '
             f'style="--h:{hue}"><svg><use href="#i-{icon}"/></svg>{img}</a>'
             f'<div class="ev-b"><h3><a href="{url}" target="_blank" rel="noopener">{escape(e.get("name") or "Event")}</a></h3>'
             + (f'<p class="ev-v">{meta}</p>' if meta else "")
-            + (f'<p class="ev-x">{tags}</p>' if tags else "") + "</div></li>")
+            + (f'<p class="ev-x">{tags}</p>' if tags else "") + f"</div>{star}</li>")
 
 
 def _day_sections(events):
@@ -405,7 +408,7 @@ _VENUE_CSS = """
     font-size:24px; margin:28px 0 4px; display:flex; gap:10px; align-items:baseline; }
   .day h2 span { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; font-size:13px; color:var(--muted); }
   .evs { list-style:none; margin:0; padding:0; }
-  .ev { display:grid; grid-template-columns:58px 64px minmax(0,1fr); gap:14px; align-items:start; padding:14px 0;
+  .ev { display:grid; grid-template-columns:58px 64px minmax(0,1fr) 44px; gap:14px; align-items:start; padding:14px 0;
     border-top:1px solid var(--border); }
   .evs .ev:first-child { border-top:0; }
   .ev-t { font-size:15px; font-weight:600; font-variant-numeric:tabular-nums; padding-top:2px; }
@@ -436,6 +439,11 @@ _VENUE_CSS = """
   .v-near .ic svg { width:20px; height:20px; }
   .v-near b { display:block; font-size:15px; } .v-near small { display:block; color:var(--muted); font-size:12px; margin-top:2px; }
   .venue-dir h2 { font-size:18px; margin:28px 0 12px; }
+  .ev-star { width:44px; height:44px; margin:-6px 0 0; border:0; background:none; font-size:20px; }
+  .dir-tools { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:14px 0 0; }
+  .dir-tools .chip { min-height:36px; cursor:pointer; }
+  .dir-count { margin:14px 0 0; color:var(--muted); font-size:14px; }
+  @media (max-width:640px) { .dir-tools { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; margin-right:-16px; } .dir-tools .chip { flex:0 0 auto; min-height:44px; } }
   .venue-dir ul { list-style:none; padding:0; margin:0; display:grid; gap:8px; grid-template-columns:repeat(auto-fill, minmax(240px, 1fr)); }
   .venue-dir a { color:var(--fg); text-decoration:none; font-weight:600; } .venue-dir a:hover { color:var(--accent); }
   .venue-dir span { display:block; color:var(--muted); font-size:12px; font-weight:400; }
@@ -448,7 +456,7 @@ _VENUE_CSS = """
     .v-facts { grid-template-columns:1fr 1fr; gap:12px 16px; }
     .v-facts .wide { grid-column:1 / -1; }
     .v-about { font-size:16px; }
-    .ev { grid-template-columns:46px 52px minmax(0,1fr); gap:10px; }
+    .ev { grid-template-columns:46px 52px minmax(0,1fr) 44px; gap:10px; }
     .ev-img { width:52px; height:52px; }
     .v-bar { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; }
   }
@@ -459,9 +467,41 @@ _VENUE_CSS = """
 _VENUE_JS = r"""<script>
 (function(){
 var q=document.getElementById('v-find');
-if(q) q.addEventListener('input',function(){var t=q.value.trim().toLowerCase();
-  document.querySelectorAll('.venue-dir li').forEach(function(li){li.hidden=!!t&&li.textContent.toLowerCase().indexOf(t)<0;});
-  document.querySelectorAll('.venue-dir h2').forEach(function(h){var ul=h.nextElementSibling; h.hidden=!!ul&&!ul.querySelector('li:not([hidden])');});});
+// The venue and neighborhood lists: search, plus buttons for borough and kind of place
+var pick={city:'',kind:''}, dirCount=document.getElementById('dir-count');
+function plain(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f'’.]/g,'');}
+function dir(){
+  var words=plain(q.value).split(/\s+/).filter(Boolean), n=0;
+  document.querySelectorAll('.venue-dir li').forEach(function(li){
+    var t=li._t||(li._t=plain(li.textContent+' '+(li.getAttribute('data-alt')||'')));
+    var ok=words.every(function(w){return t.indexOf(w)>=0;})&&(!pick.city||li.getAttribute('data-city')===pick.city)
+      &&(!pick.kind||(' '+li.getAttribute('data-kind')+' ').indexOf(' '+pick.kind+' ')>=0);
+    li.hidden=!ok; if(ok) n++;});
+  document.querySelectorAll('.venue-dir h2').forEach(function(h){var ul=h.nextElementSibling; h.hidden=!!ul&&!ul.querySelector('li:not([hidden])');});
+  if(dirCount){var on=words.length||pick.city||pick.kind, w=dirCount.getAttribute('data-word');
+    dirCount.textContent=!on?'':n?(n+' '+w+(n===1?'':'s')):'No '+w+' matches. Try fewer letters'+(pick.city||pick.kind?' or turn off a button':'')+'.';}
+}
+if(q){q.addEventListener('input',dir); if(q.value) dir();
+  document.querySelectorAll('.dir-tools .chip[data-dk]').forEach(function(b){b.addEventListener('click',function(){
+    var k=b.getAttribute('data-dk'), v=b.getAttribute('data-v'); pick[k]=pick[k]===v?'':v;
+    document.querySelectorAll('.dir-tools .chip[data-dk="'+k+'"]').forEach(function(x){x.setAttribute('aria-pressed',x.getAttribute('data-v')===pick[k]?'true':'false');});
+    dir();});});
+  var here=document.getElementById('dir-here'), note=document.getElementById('dir-near');
+  if(here) here.addEventListener('click',function(){
+    if(!navigator.geolocation){note.textContent='This browser can\'t share a location.'; return;}
+    note.textContent='Finding you…';
+    navigator.geolocation.getCurrentPosition(function(p){   // worked out here; the location never leaves the page
+      var la=p.coords.latitude, lo=p.coords.longitude, all=[];
+      document.querySelectorAll('.venue-dir li[data-ll]').forEach(function(li){var c=li.getAttribute('data-ll').split(',');
+        var y=(c[0]-la)*69, x=(c[1]-lo)*52.4; all.push([Math.sqrt(x*x+y*y),li.querySelector('a')]);});
+      all.sort(function(a,b){return a[0]-b[0];});
+      note.textContent='';
+      if(!all.length||all[0][0]>8){note.textContent='You look to be outside the five boroughs.'; return;}
+      note.appendChild(document.createTextNode('Closest to you: '));
+      all.slice(0,5).forEach(function(x){var a=document.createElement('a'); a.className='chip'; a.href=x[1].getAttribute('href'); a.textContent=x[1].firstChild.textContent; note.appendChild(a); note.appendChild(document.createTextNode(' '));});
+    },function(){note.textContent='No location. Type a neighborhood above instead.';},{maximumAge:600000,timeout:10000});
+  });
+}
 var list=document.getElementById('v-list'); if(!list) return;
 var countEl=document.getElementById('v-count'), empty=document.getElementById('v-empty'), cat='', free=false;
 function apply(){
@@ -747,6 +787,27 @@ def render_venue_page(v, venues, site_url=None):
     return _shell(meta, [place, crumbs], main_html, lead, "../../")
 
 
+# The buttons on /venues/: a place can be in more than one ("Bar & music venue")
+_KIND_GROUPS = (
+    ("music", "Music", re.compile(r"music|jazz|concert|arena|opera|amphitheat|piano|ballroom", re.I)),
+    ("club", "Nightclubs", re.compile(r"nightclub|dance club|^club$|disco|rave", re.I)),
+    ("comedy", "Comedy", re.compile(r"comedy|improv", re.I)),
+    ("theater", "Theater", re.compile(r"(?<!comedy )theat(?:er|re)|cabaret|playhouse", re.I)),
+    ("bar", "Bars", re.compile(r"\bbar\b|\bpub\b|brewery|taproom|beer|lounge|tavern|cider|wine", re.I)),
+    ("art", "Museums & art", re.compile(r"museum|galler|\bart\b|arts", re.I)),
+    ("film", "Film", re.compile(r"cinema|movie|film", re.I)),
+    ("books", "Books", re.compile(r"book|librar|literary|poetry", re.I)),
+    ("games", "Games", re.compile(r"game|arcade|chess|bowling", re.I)),
+    ("dance", "Dance", re.compile(r"dance (?:studio|school|hall)|social dance", re.I)),
+    ("parks", "Parks & outdoors", re.compile(r"park|garden|plaza|beach|pier|farm|running", re.I)),
+)
+
+
+def _kind_groups(v):
+    kind = venue_kind(v) or ""
+    return " ".join(k for k, _lbl, rx in _KIND_GROUPS if rx.search(kind))
+
+
 def render_venue_directory(venues, site_url=None):
     """/venues/: every venue that has an indexable page, by borough, busiest first, with a search box."""
     from template import CITY_LABELS
@@ -764,10 +825,16 @@ def render_venue_directory(venues, site_url=None):
         vs = sorted((v for v in listed if v["city"] == city), key=lambda v: -len(v["events"]))
         if not vs:
             continue
-        lis = "".join(f'<li><a href="{v["slug"]}/">{escape(v["name"])}<span>{escape(venue_kind(v))}'
+        lis = "".join(f'<li data-city="{city}" data-kind="{_kind_groups(v)}" data-alt="{escape(CITY_LABELS.get(city, ""))}"><a href="{v["slug"]}/">{escape(v["name"])}<span>{escape(venue_kind(v))}'
                       f'{" · " + escape(v["neighborhood"]) if v["neighborhood"] else ""} · '
                       f'{len(v["events"]):,} upcoming</span></a></li>' for v in vs)
         groups.append(f'<h2>{escape(CITY_LABELS.get(city, "Citywide"))}</h2><ul>{lis}</ul>')
+    kinds = {k for v in listed for k in _kind_groups(v).split()}
+    kind_chips = "".join(f'<button type="button" class="chip" data-dk="kind" data-v="{k}" aria-pressed="false">{escape(lbl)}</button>'
+                         for k, lbl, _rx in _KIND_GROUPS if k in kinds)
+    city_chips = "".join(f'<button type="button" class="chip" data-dk="city" data-v="{c}" aria-pressed="false">'
+                         f'{escape(CITY_LABELS[c])}</button>' for c in ("manhattan", "brooklyn", "queens", "bronx", "staten_island")
+                         if any(v["city"] == c for v in listed))
     ld = {"@context": "https://schema.org", "@type": "ItemList", "name": "NYC venues",
           "url": seo.page_url("venues/", site_url),
           "itemListElement": [{"@type": "ListItem", "position": i + 1, "url": seo.page_url(f"venues/{v['slug']}/", site_url),
@@ -778,6 +845,9 @@ def render_venue_directory(venues, site_url=None):
     <p class="v-about">What's on at {len(listed):,} New York City venues. Each page has the venue's upcoming events,
     what kind of place it is, hours where we know them and its own calendar feed.</p>
     <input class="v-find" id="v-find" type="search" placeholder="Find a venue, neighborhood or kind of place" aria-label="Find a venue">
+    <div class="dir-tools" role="group" aria-label="Kind of place">{kind_chips}</div>
+    <div class="dir-tools" role="group" aria-label="Borough">{city_chips}</div>
+    <p class="dir-count" id="dir-count" data-word="venue" role="status"></p>
   </div>
   <div class="venue-dir">{"".join(groups)}</div>"""
     return _shell(meta, [ld, _crumbs(site_url, ("Venues", "venues/"))], main_html, "", "../")

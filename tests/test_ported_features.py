@@ -392,14 +392,14 @@ class TestRenderSplit(unittest.TestCase):
                        "date": _future_local(1, 10).astimezone(timezone.utc).isoformat(), "url": "https://x.com/s"})
         payload = {"venues": [{"venue": "Brooklyn Bowl", "url": "https://x.com", "events": events}]}
         page, files = render_page(payload, split_deferred=True)
-        self.assertRegex(page, r"data-chunks='\[\{&quot;src&quot;: &quot;deferred_days_1\.html\?v=")
-        self.assertEqual([n for n, _ in files], [f"deferred_days_{n}.html" for n in range(1, 6)])  # a file per day
+        self.assertRegex(page, r"data-chunks='\[\{&quot;src&quot;: &quot;deferred_days_0\.html\?v=")
+        self.assertEqual([n for n, _ in files if n != "search_index.txt"], [f"deferred_days_{n}.html" for n in range(6)])  # a file per day
         # Visible markup only: JSON-LD for search engines intentionally lists the coming week.
         visible = re.sub(r'<script type="application/ld\+json">.*?</script>', "", page, flags=re.S)
-        self.assertIn("Show 0", visible)
-        self.assertNotIn("Show 1", visible)  # only today is in the page
-        self.assertIn("Show 1", files[0][1])
-        self.assertIn("Show 5", files[4][1])
+        self.assertIn("Show 0", files[0][1])  # today's Brooklyn shows: loaded when Brooklyn is picked
+        self.assertNotIn("Show 1", visible)
+        self.assertIn("Show 1", files[1][1])
+        self.assertIn("Show 5", files[5][1])
         self.assertRegex(page, r'class="cat-chk" value="Kids &amp; Family">')
         self.assertRegex(page, r'class="cat-chk" value="Music &amp; nightlife" checked>')
         inline = render_page(payload)
@@ -1248,11 +1248,14 @@ class TestDeferredWeeks(unittest.TestCase):
                   for i in range(0, 20)]
         payload = {"venues": [{"venue": "Brooklyn Bowl", "url": "https://x.com", "events": events}]}
         page, files = render_page(payload, split_deferred=True)
+        # the rest of today (deferred_days_0) and the search index come with the later days
+        self.assertEqual((files[0][0], files[-1][0]), ("deferred_days_0.html", "search_index.txt"))
+        files = files[1:-1]
         self.assertEqual(len(files), 8)
         m = re.search(r"data-chunks='([^']+)'", page)
         manifest = json.loads(html_unescape(m.group(1)))
         # today inline; the next six days one file each; weekly after that
-        self.assertEqual([len(c["dates"]) for c in manifest], [1, 1, 1, 1, 1, 1, 7, 6])
+        self.assertEqual([len(c["dates"]) for c in manifest if "days_0" not in c["src"]], [1, 1, 1, 1, 1, 1, 7, 6])
         self.assertIn("Show 3", files[2][1])
         self.assertIn("Show 19", files[7][1])
         li = re.search(r'<li class="event.*?</li>', files[0][1], re.S).group(0)

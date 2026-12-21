@@ -31,8 +31,10 @@ class FooterBoxTests(unittest.TestCase):
 
     def test_box_loads_no_third_party_script(self):
         html = newsletter.newsletter_signup_html()
-        self.assertNotIn("hsforms", html)
-        self.assertNotIn("<script", html)
+        self.assertNotIn("<script src", html)
+        self.assertNotIn("<iframe", html)
+        # HubSpot's script is only added by the button's click handler
+        self.assertLess(html.index("addEventListener('click'"), html.index("hsforms"))
 
     def test_hub_pages_include_box_before_footer(self):
         page = seo.render_hub_page("free", _dated())
