@@ -8,21 +8,27 @@
    "link": "/exhibitions/[a-z0-9-]+$",
    "address": "99 Gansevoort St, New York, NY 10014",
    "hood": "Meatpacking District",
-   "hours": "Mo,We,Th,Sa,Su 10:30-18:00; Fr 10:30-22:00"
+   "hours": "Mo,We,Th,Sa,Su 10:30-18:00; Fr 10:30-22:00",
+   "lat": 40.739433,
+   "lng": -74.008236
   },
   {
    "name": "Museum of Arts and Design",
    "kind": "museum",
    "page": "https://madmuseum.org/exhibitions",
    "address": "2 Columbus Circle, New York, NY 10019",
-   "hood": "Midtown West"
+   "hood": "Midtown West",
+   "lat": 40.767716,
+   "lng": -73.982252
   },
   {
    "name": "Poster House",
    "kind": "museum",
    "page": "https://posterhouse.org/exhibitions/",
    "address": "119 W 23rd St, New York, NY 10011",
-   "hood": "Chelsea"
+   "hood": "Chelsea",
+   "lat": 40.743189,
+   "lng": -73.993332
   },
   {
    "name": "The Museum at FIT",
@@ -31,7 +37,9 @@
    "address": "227 W 27th St, New York, NY 10001",
    "hood": "Chelsea",
    "hours": "We-Fr 12:00-20:00; Sa,Su 10:00-17:00",
-   "free": true
+   "free": true,
+   "lat": 40.746872,
+   "lng": -73.994255
   },
   {
    "name": "New-York Historical Society",
@@ -39,14 +47,18 @@
    "page": "https://www.nyhistory.org/exhibitions",
    "address": "170 Central Park West, New York, NY 10024",
    "hood": "Upper West Side",
-   "hours": "Tu-Th,Sa,Su 11:00-17:00; Fr 11:00-20:00"
+   "hours": "Tu-Th,Sa,Su 11:00-17:00; Fr 11:00-20:00",
+   "lat": 40.778984,
+   "lng": -73.974021
   },
   {
    "name": "Leslie-Lohman Museum of Art",
    "kind": "museum",
    "page": "https://www.leslielohman.org/exhibitions",
    "address": "26 Wooster St, New York, NY 10013",
-   "hood": "SoHo"
+   "hood": "SoHo",
+   "lat": 40.721767,
+   "lng": -74.003073
   },
   {
    "name": "Artists Space",
@@ -54,7 +66,9 @@
    "page": "https://artistsspace.org/exhibitions",
    "address": "11 Cortlandt Alley, New York, NY 10013",
    "hood": "Tribeca",
-   "free": true
+   "free": true,
+   "lat": 40.717769,
+   "lng": -74.002233
   },
   {
    "name": "Socrates Sculpture Park",
@@ -62,7 +76,9 @@
    "page": "https://socratessculpturepark.org/exhibitions/",
    "address": "32-01 Vernon Blvd, Long Island City, NY 11106",
    "hood": "Astoria",
-   "free": true
+   "free": true,
+   "lat": 40.767615,
+   "lng": -73.936219
   },
   {
    "name": "Center for Architecture",
@@ -70,7 +86,9 @@
    "page": "https://www.centerforarchitecture.org/exhibitions/",
    "address": "536 LaGuardia Pl, New York, NY 10012",
    "hood": "Greenwich Village",
-   "free": true
+   "free": true,
+   "lat": 40.728568,
+   "lng": -73.998628
   },
   {
    "name": "Museum of the City of New York",
@@ -79,7 +97,9 @@
    "link": "/exhibition/[a-z0-9-]+",
    "address": "1220 5th Ave, New York, NY 10029",
    "hood": "East Harlem",
-   "hours": "Mo,Tu,Th,Fr 10:00-17:00; We 10:00-21:00; Sa,Su 10:00-18:00"
+   "hours": "Mo,Tu,Th,Fr 10:00-17:00; We 10:00-21:00; Sa,Su 10:00-18:00",
+   "lat": 40.792527,
+   "lng": -73.951802
   },
   {
    "name": "The Jewish Museum",
@@ -87,7 +107,9 @@
    "page": "https://thejewishmuseum.org/exhibitions/",
    "address": "1109 5th Ave, New York, NY 10128",
    "hood": "Upper East Side",
-   "hours": "Mo,Sa,Su 11:00-18:00; Th 11:00-20:00; Fr 11:00-16:00"
+   "hours": "Mo,Sa,Su 11:00-18:00; Th 11:00-20:00; Fr 11:00-16:00",
+   "lat": 40.785366,
+   "lng": -73.957533
   },
   {
    "name": "The Studio Museum in Harlem",
@@ -95,14 +117,18 @@
    "page": "https://www.studiomuseum.org/exhibitions",
    "address": "144 W 125th St, New York, NY 10027",
    "hood": "Harlem",
-   "free": true
+   "free": true,
+   "lat": 40.807929,
+   "lng": -73.946009
   },
   {
    "name": "International Center of Photography",
    "kind": "museum",
    "page": "https://www.icp.org/exhibitions",
    "address": "84 Ludlow St, New York, NY 10002",
-   "hood": "Lower East Side"
+   "hood": "Lower East Side",
+   "lat": 40.718221,
+   "lng": -73.989223
   },
   {
    "name": "The Bronx Museum of the Arts",
@@ -111,7 +137,9 @@
    "link": "/exhibition/[a-z0-9-]+",
    "address": "1040 Grand Concourse, Bronx, NY 10456",
    "hood": "Concourse",
-   "free": true
+   "free": true,
+   "lat": 40.83089,
+   "lng": -73.92022
   },
   {
    "name": "Smack Mellon",
@@ -119,7 +147,9 @@
    "page": "https://smackmellon.org/exhibitions/",
    "address": "92 Plymouth St, Brooklyn, NY 11201",
    "hood": "DUMBO",
-   "free": true
+   "free": true,
+   "lat": 40.703805,
+   "lng": -73.9896
   },
   {
    "name": "The Kitchen",
@@ -127,7 +157,9 @@
    "page": "https://thekitchen.org/on-view/",
    "address": "512 W 19th St, New York, NY 10011",
    "hood": "Chelsea",
-   "free": true
+   "free": true,
+   "lat": 40.745307,
+   "lng": -74.006295
   },
   {
    "name": "White Columns",
@@ -135,14 +167,18 @@
    "page": "https://whitecolumns.org/exhibitions/",
    "address": "91 Horatio St, New York, NY 10014",
    "hood": "West Village",
-   "free": true
+   "free": true,
+   "lat": 40.738815,
+   "lng": -74.00818
   },
   {
    "name": "Weeksville Heritage Center",
    "kind": "museum",
    "page": "https://www.weeksvillesociety.org/exhibitions",
    "address": "158 Buffalo Ave, Brooklyn, NY 11213",
-   "hood": "Crown Heights"
+   "hood": "Crown Heights",
+   "lat": 40.673905,
+   "lng": -73.925152
   },
   {
    "name": "Museum of the Moving Image",
@@ -150,7 +186,9 @@
    "page": "https://movingimage.org/whats-on/exhibitions/",
    "link": "/event/[a-z0-9-]+",
    "address": "36-01 35th Ave, Astoria, NY 11106",
-   "hood": "Astoria"
+   "hood": "Astoria",
+   "lat": 40.756274,
+   "lng": -73.9244
   },
   {
    "name": "Queens Museum",
@@ -158,7 +196,9 @@
    "page": "https://queensmuseum.org/exhibitions/",
    "link": "/exhibition/[a-z0-9-]+",
    "address": "Flushing Meadows Corona Park, Queens, NY 11368",
-   "hood": "Flushing Meadows"
+   "hood": "Flushing Meadows",
+   "lat": 40.740392,
+   "lng": -73.848289
   },
   {
    "name": "Pioneer Works",
@@ -167,7 +207,9 @@
    "link": "/(?:exhibitions|on-view)/[a-z0-9-]+",
    "address": "159 Pioneer St, Brooklyn, NY 11231",
    "hood": "Red Hook",
-   "free": true
+   "free": true,
+   "lat": 40.679356,
+   "lng": -74.011806
   },
   {
    "name": "Swiss Institute",
@@ -175,7 +217,9 @@
    "page": "https://www.swissinstitute.net/exhibitions/",
    "address": "38 St Marks Pl, New York, NY 10003",
    "hood": "East Village",
-   "free": true
+   "free": true,
+   "lat": 40.728517,
+   "lng": -73.987643
   },
   {
    "name": "Gagosian",
@@ -183,7 +227,9 @@
    "page": "https://gagosian.com/exhibitions/",
    "address": "555 W 24th St, New York, NY 10011",
    "hood": "Chelsea",
-   "free": true
+   "free": true,
+   "lat": 40.749102,
+   "lng": -74.005302
   },
   {
    "name": "David Zwirner",
@@ -191,7 +237,9 @@
    "page": "https://www.davidzwirner.com/exhibitions",
    "address": "533 W 19th St, New York, NY 10011",
    "hood": "Chelsea",
-   "free": true
+   "free": true,
+   "lat": 40.745571,
+   "lng": -74.006607
   },
   {
    "name": "Pace Gallery",
@@ -199,7 +247,9 @@
    "page": "https://www.pacegallery.com/exhibitions/",
    "address": "540 W 25th St, New York, NY 10001",
    "hood": "Chelsea",
-   "free": true
+   "free": true,
+   "lat": 40.749421,
+   "lng": -74.004443
   },
   {
    "name": "Gladstone Gallery",
@@ -207,7 +257,9 @@
    "page": "https://www.gladstonegallery.com/exhibitions",
    "address": "515 W 24th St, New York, NY 10011",
    "hood": "Chelsea",
-   "free": true
+   "free": true,
+   "lat": 40.748671,
+   "lng": -74.00428
   },
   {
    "name": "Lehmann Maupin",
@@ -215,7 +267,9 @@
    "page": "https://www.lehmannmaupin.com/exhibitions",
    "address": "501 W 24th St, New York, NY 10011",
    "hood": "Chelsea",
-   "free": true
+   "free": true,
+   "lat": 40.748433,
+   "lng": -74.003713
   },
   {
    "name": "Marian Goodman Gallery",
@@ -223,7 +277,9 @@
    "page": "https://www.mariangoodman.com/exhibitions/",
    "address": "385 Broadway, New York, NY 10013",
    "hood": "Tribeca",
-   "free": true
+   "free": true,
+   "lat": 40.718217,
+   "lng": -74.002974
   },
   {
    "name": "Matthew Marks Gallery",
@@ -231,7 +287,9 @@
    "page": "https://matthewmarks.com/exhibitions",
    "address": "522 W 22nd St, New York, NY 10011",
    "hood": "Chelsea",
-   "free": true
+   "free": true,
+   "lat": 40.747247,
+   "lng": -74.005346
   },
   {
    "name": "Luhring Augustine",
@@ -239,7 +297,9 @@
    "page": "https://www.luhringaugustine.com/exhibitions",
    "address": "531 W 24th St, New York, NY 10011",
    "hood": "Chelsea",
-   "free": true
+   "free": true,
+   "lat": 40.748843,
+   "lng": -74.004689
   },
   {
    "name": "Sean Kelly",
@@ -247,7 +307,9 @@
    "page": "https://www.skny.com/exhibitions",
    "address": "475 10th Ave, New York, NY 10018",
    "hood": "Hudson Yards",
-   "free": true
+   "free": true,
+   "lat": 40.756206,
+   "lng": -73.998049
   },
   {
    "name": "Lisson Gallery",
@@ -255,7 +317,9 @@
    "page": "https://www.lissongallery.com/exhibitions",
    "address": "504 W 24th St, New York, NY 10011",
    "hood": "Chelsea",
-   "free": true
+   "free": true,
+   "lat": 40.748608,
+   "lng": -74.004441
   },
   {
    "name": "Petzel",
@@ -263,7 +327,9 @@
    "page": "https://www.petzel.com/exhibitions",
    "address": "520 W 25th St, New York, NY 10001",
    "hood": "Chelsea",
-   "free": true
+   "free": true,
+   "lat": 40.749186,
+   "lng": -74.003891
   },
   {
    "name": "Tanya Bonakdar Gallery",
@@ -271,7 +337,9 @@
    "page": "https://www.tanyabonakdargallery.com/exhibitions/",
    "address": "521 W 21st St, New York, NY 10011",
    "hood": "Chelsea",
-   "free": true
+   "free": true,
+   "lat": 40.746693,
+   "lng": -74.005642
   },
   {
    "name": "Jack Shainman Gallery",
@@ -279,7 +347,9 @@
    "page": "https://jackshainman.com/exhibitions",
    "address": "513 W 20th St, New York, NY 10011",
    "hood": "Chelsea",
-   "free": true
+   "free": true,
+   "lat": 40.746118,
+   "lng": -74.006094
   },
   {
    "name": "Galerie Lelong",
@@ -287,7 +357,9 @@
    "page": "https://www.galerielelong.com/exhibitions",
    "address": "528 W 26th St, New York, NY 10001",
    "hood": "Chelsea",
-   "free": true
+   "free": true,
+   "lat": 40.749896,
+   "lng": -74.003663
   },
   {
    "name": "Kasmin",
@@ -295,7 +367,9 @@
    "page": "https://www.kasmingallery.com/exhibitions",
    "address": "509 W 27th St, New York, NY 10001",
    "hood": "Chelsea",
-   "free": true
+   "free": true,
+   "lat": 40.75038,
+   "lng": -74.002583
   },
   {
    "name": "James Cohan",
@@ -303,7 +377,9 @@
    "page": "https://www.jamescohan.com/exhibitions",
    "address": "48 Walker St, New York, NY 10013",
    "hood": "Tribeca",
-   "free": true
+   "free": true,
+   "lat": 40.718942,
+   "lng": -74.00308
   },
   {
    "name": "Salon 94",
@@ -311,7 +387,9 @@
    "page": "https://salon94.com/exhibitions/",
    "address": "3 E 89th St, New York, NY 10128",
    "hood": "Upper East Side",
-   "free": true
+   "free": true,
+   "lat": 40.783455,
+   "lng": -73.95882
   },
   {
    "name": "LGDR",
@@ -320,7 +398,9 @@
    "address": "19 E 64th St, New York, NY 10065",
    "hood": "Upper East Side",
    "free": true,
-   "strip": "\\s*Lévy Gorvy Dayan,?\\s*New York$"
+   "strip": "\\s*Lévy Gorvy Dayan,?\\s*New York$",
+   "lat": 40.766985,
+   "lng": -73.969609
   },
   {
    "name": "Almine Rech",
@@ -328,7 +408,9 @@
    "page": "https://www.alminerech.com/exhibitions",
    "address": "361 Broadway, New York, NY 10013",
    "hood": "Tribeca",
-   "free": true
+   "free": true,
+   "lat": 40.717321,
+   "lng": -74.003732
   },
   {
    "name": "White Cube",
@@ -336,7 +418,9 @@
    "page": "https://www.whitecube.com/exhibitions/new-york",
    "address": "1002 Madison Ave, New York, NY 10075",
    "hood": "Upper East Side",
-   "free": true
+   "free": true,
+   "lat": 40.775415,
+   "lng": -73.962872
   },
   {
    "name": "Mitchell-Innes & Nash",
@@ -344,7 +428,9 @@
    "page": "https://www.miandn.com/exhibitions",
    "address": "526 W 26th St, New York, NY 10001",
    "hood": "Chelsea",
-   "free": true
+   "free": true,
+   "lat": 40.749872,
+   "lng": -74.003607
   },
   {
    "name": "Andrew Kreps Gallery",
@@ -352,7 +438,9 @@
    "page": "https://www.andrewkreps.com/exhibitions",
    "address": "22 Cortlandt Alley, New York, NY 10013",
    "hood": "Tribeca",
-   "free": true
+   "free": true,
+   "lat": 40.717782,
+   "lng": -74.002405
   },
   {
    "name": "Bortolami",
@@ -360,7 +448,9 @@
    "page": "https://www.bortolamigallery.com/exhibitions",
    "address": "39 Walker St, New York, NY 10013",
    "hood": "Tribeca",
-   "free": true
+   "free": true,
+   "lat": 40.718998,
+   "lng": -74.003495
   },
   {
    "name": "P·P·O·W",
@@ -368,7 +458,9 @@
    "page": "https://www.ppowgallery.com/exhibitions",
    "address": "392 Broadway, New York, NY 10013",
    "hood": "Tribeca",
-   "free": true
+   "free": true,
+   "lat": 40.718397,
+   "lng": -74.002643
   },
   {
    "name": "Alexander Gray Associates",
@@ -376,7 +468,9 @@
    "page": "https://www.alexandergray.com/exhibitions",
    "address": "510 W 26th St, New York, NY 10001",
    "hood": "Chelsea",
-   "free": true
+   "free": true,
+   "lat": 40.749686,
+   "lng": -74.003165
   },
   {
    "name": "Garth Greenan Gallery",
@@ -384,7 +478,9 @@
    "page": "https://www.garthgreenan.com/exhibitions",
    "address": "10 Greene St, New York, NY 10013",
    "hood": "SoHo",
-   "free": true
+   "free": true,
+   "lat": 40.720664,
+   "lng": -74.002926
   },
   {
    "name": "Miles McEnery Gallery",
@@ -392,7 +488,9 @@
    "page": "https://www.milesmcenery.com/exhibitions",
    "address": "515 W 22nd St, New York, NY 10011",
    "hood": "Chelsea",
-   "free": true
+   "free": true,
+   "lat": 40.747179,
+   "lng": -74.004868
   },
   {
    "name": "Hollis Taggart",
@@ -400,7 +498,9 @@
    "page": "https://www.hollistaggart.com/exhibitions",
    "address": "521 W 26th St, New York, NY 10001",
    "hood": "Chelsea",
-   "free": true
+   "free": true,
+   "lat": 40.749903,
+   "lng": -74.003368
   },
   {
    "name": "Nicola Vassell Gallery",
@@ -408,7 +508,9 @@
    "page": "https://www.nicolavassell.com/exhibitions",
    "address": "138 10th Ave, New York, NY 10011",
    "hood": "Chelsea",
-   "free": true
+   "free": true,
+   "lat": 40.744945,
+   "lng": -74.006081
   },
   {
    "name": "David Kordansky Gallery",
@@ -416,7 +518,9 @@
    "page": "https://www.davidkordanskygallery.com/exhibitions",
    "address": "520 W 20th St, New York, NY 10011",
    "hood": "Chelsea",
-   "free": true
+   "free": true,
+   "lat": 40.745923,
+   "lng": -74.005944
   },
   {
    "name": "Karma",
@@ -424,7 +528,9 @@
    "page": "https://karmakarma.org/exhibitions/",
    "address": "549 W 26th St, New York, NY 10001",
    "hood": "Chelsea",
-   "free": true
+   "free": true,
+   "lat": 40.750228,
+   "lng": -74.004143
   },
   {
    "name": "Canada",
@@ -432,7 +538,9 @@
    "page": "https://www.canadanewyork.com/exhibitions",
    "address": "60 Lispenard St, New York, NY 10013",
    "hood": "Tribeca",
-   "free": true
+   "free": true,
+   "lat": 40.719462,
+   "lng": -74.002868
   },
   {
    "name": "Derek Eller Gallery",
@@ -440,7 +548,9 @@
    "page": "https://www.derekeller.com/exhibitions",
    "address": "38 Walker St, New York, NY 10013",
    "hood": "Tribeca",
-   "free": true
+   "free": true,
+   "lat": 40.719061,
+   "lng": -74.003339
   },
   {
    "name": "Marianne Boesky Gallery",
@@ -448,7 +558,9 @@
    "page": "https://www.marianneboeskygallery.com/exhibitions",
    "address": "509 W 24th St, New York, NY 10011",
    "hood": "Chelsea",
-   "free": true
+   "free": true,
+   "lat": 40.748555,
+   "lng": -74.004003
   },
   {
    "name": "Anton Kern Gallery",
@@ -456,7 +568,9 @@
    "page": "https://www.antonkerngallery.com/exhibitions",
    "address": "91 Walker St, New York, NY 10013",
    "hood": "Tribeca",
-   "free": true
+   "free": true,
+   "lat": 40.718039,
+   "lng": -74.001377
   },
   {
    "name": "Greene Naftali",
@@ -464,7 +578,9 @@
    "page": "https://www.greenenaftaligallery.com/exhibitions",
    "address": "508 W 26th St, New York, NY 10001",
    "hood": "Chelsea",
-   "free": true
+   "free": true,
+   "lat": 40.749663,
+   "lng": -74.003109
   },
   {
    "name": "Ortuzar",
@@ -472,7 +588,9 @@
    "page": "https://www.ortuzarprojects.com/exhibitions",
    "address": "5 White St, New York, NY 10013",
    "hood": "Tribeca",
-   "free": true
+   "free": true,
+   "lat": 40.719271,
+   "lng": -74.005901
   },
   {
    "name": "Magenta Plains",
@@ -480,7 +598,9 @@
    "page": "https://magentaplains.com/exhibitions",
    "address": "149 Canal St, New York, NY 10002",
    "hood": "Chinatown",
-   "free": true
+   "free": true,
+   "lat": 40.716202,
+   "lng": -73.995815
   },
   {
    "name": "Tara Downs",
@@ -495,7 +615,9 @@
    "page": "https://ghebaly.com/exhibitions",
    "address": "391 Grand St, New York, NY 10002",
    "hood": "Lower East Side",
-   "free": true
+   "free": true,
+   "lat": 40.716165,
+   "lng": -73.987633
   },
   {
    "name": "Yossi Milo",
@@ -503,7 +625,9 @@
    "page": "https://www.yossimilo.com/exhibitions",
    "address": "245 10th Ave, New York, NY 10001",
    "hood": "Chelsea",
-   "free": true
+   "free": true,
+   "lat": 40.74864,
+   "lng": -74.003564
   },
   {
    "name": "Howard Greenberg Gallery",
@@ -511,7 +635,9 @@
    "page": "https://www.howardgreenberg.com/exhibitions",
    "address": "41 E 57th St, Suite 801, New York, NY 10022",
    "hood": "Midtown East",
-   "free": true
+   "free": true,
+   "lat": 40.76231,
+   "lng": -73.972258
   },
   {
    "name": "Edwynn Houk Gallery",
@@ -519,7 +645,9 @@
    "page": "https://www.houkgallery.com/exhibitions",
    "address": "693 5th Ave, 6th Floor, New York, NY 10022",
    "hood": "Midtown East",
-   "free": true
+   "free": true,
+   "lat": 40.761213,
+   "lng": -73.97516
   },
   {
    "name": "Leila Heller Gallery",
@@ -527,7 +655,9 @@
    "page": "https://www.leilahellergallery.com/exhibitions",
    "address": "22 E 80th St, New York, NY 10075",
    "hood": "Upper East Side",
-   "free": true
+   "free": true,
+   "lat": 40.777256,
+   "lng": -73.962384
   },
   {
    "name": "Acquavella Galleries",
@@ -535,7 +665,9 @@
    "page": "https://www.acquavellagalleries.com/exhibitions",
    "address": "18 E 79th St, New York, NY 10075",
    "hood": "Upper East Side",
-   "free": true
+   "free": true,
+   "lat": 40.776701,
+   "lng": -73.963188
   },
   {
    "name": "Van Doren Waxter",
@@ -543,7 +675,9 @@
    "page": "https://www.vandorenwaxter.com/exhibitions",
    "address": "23 E 73rd St, New York, NY 10021",
    "hood": "Upper East Side",
-   "free": true
+   "free": true,
+   "lat": 40.772802,
+   "lng": -73.965584
   },
   {
    "name": "DC Moore Gallery",
@@ -551,7 +685,9 @@
    "page": "https://www.dcmooregallery.com/exhibitions",
    "address": "535 W 22nd St, New York, NY 10011",
    "hood": "Chelsea",
-   "free": true
+   "free": true,
+   "lat": 40.74729,
+   "lng": -74.005134
   },
   {
    "name": "Cheim & Read",
@@ -559,7 +695,9 @@
    "page": "https://www.cheimread.com/exhibitions",
    "address": "23 E 67th St, New York, NY 10065",
    "hood": "Upper East Side",
-   "free": true
+   "free": true,
+   "lat": 40.768726,
+   "lng": -73.967911
   },
   {
    "name": "Ryan Lee",
@@ -567,7 +705,9 @@
    "page": "https://ryanleegallery.com/exhibitions",
    "address": "515 W 26th St, New York, NY 10001",
    "hood": "Chelsea",
-   "free": true
+   "free": true,
+   "lat": 40.749833,
+   "lng": -74.003202
   },
   {
    "name": "Hesse Flatow",
@@ -575,7 +715,9 @@
    "page": "https://hesseflatow.com/exhibitions",
    "address": "77 Franklin St, New York, NY 10013",
    "hood": "Tribeca",
-   "free": true
+   "free": true,
+   "lat": 40.717822,
+   "lng": -74.004481
   },
   {
    "name": "Martos Gallery",
@@ -583,7 +725,9 @@
    "page": "https://www.martosgallery.com/exhibitions",
    "address": "41 Elizabeth St, New York, NY 10013",
    "hood": "Chinatown",
-   "free": true
+   "free": true,
+   "lat": 40.716821,
+   "lng": -73.996893
   },
   {
    "name": "Jenkins Johnson Gallery",
@@ -591,7 +735,9 @@
    "page": "https://www.jenkinsjohnsongallery.com/exhibitions",
    "address": "207 Ocean Ave, Brooklyn, NY 11225",
    "hood": "Prospect Lefferts Gardens",
-   "free": true
+   "free": true,
+   "lat": 40.657884,
+   "lng": -73.9623
   },
   {
    "name": "47 Canal",
@@ -599,7 +745,9 @@
    "page": "https://47canal.us/exhibitions",
    "address": "529 W 20th St, New York, NY 10011",
    "hood": "Chelsea",
-   "free": true
+   "free": true,
+   "lat": 40.746416,
+   "lng": -74.006801
   },
   {
    "name": "JTT",
@@ -607,7 +755,9 @@
    "page": "https://www.jttnyc.com/exhibitions",
    "address": "191 Chrystie St, New York, NY 10002",
    "hood": "Lower East Side",
-   "free": true
+   "free": true,
+   "lat": 40.721741,
+   "lng": -73.992067
   },
   {
    "name": "Timothy Taylor",
@@ -622,7 +772,9 @@
    "page": "https://www.venusovermanhattan.com/exhibitions",
    "address": "39 Great Jones St, New York, NY 10012",
    "hood": "NoHo",
-   "free": true
+   "free": true,
+   "lat": 40.726986,
+   "lng": -73.993156
   },
   {
    "name": "Betty Cuningham Gallery",
@@ -630,7 +782,9 @@
    "page": "https://www.bettycuninghamgallery.com/exhibitions",
    "address": "15 Rivington St, New York, NY 10002",
    "hood": "Lower East Side",
-   "free": true
+   "free": true,
+   "lat": 40.721286,
+   "lng": -73.992571
   },
   {
    "name": "Hales",
@@ -638,7 +792,9 @@
    "page": "https://www.halesgallery.com/exhibitions",
    "address": "547 W 20th St, New York, NY 10011",
    "hood": "Chelsea",
-   "free": true
+   "free": true,
+   "lat": 40.746623,
+   "lng": -74.007289
   },
   {
    "name": "Skarstedt",
@@ -646,7 +802,9 @@
    "page": "https://www.skarstedt.com/exhibitions",
    "address": "20 E 79th St, New York, NY 10075",
    "hood": "Upper East Side",
-   "free": true
+   "free": true,
+   "lat": 40.776674,
+   "lng": -73.963124
   },
   {
    "name": "Templon",
@@ -654,7 +812,9 @@
    "page": "https://www.templon.com/exhibitions",
    "address": "293 10th Ave, New York, NY 10001",
    "hood": "Chelsea",
-   "free": true
+   "free": true,
+   "lat": 40.750147,
+   "lng": -74.002464
   },
   {
    "name": "Eric Firestone Gallery",
@@ -662,7 +822,9 @@
    "page": "https://www.ericfirestonegallery.com/exhibitions",
    "address": "40 Great Jones St, New York, NY 10012",
    "hood": "NoHo",
-   "free": true
+   "free": true,
+   "lat": 40.727092,
+   "lng": -73.993095
   },
   {
    "name": "Hirschl & Adler",
@@ -670,7 +832,9 @@
    "page": "https://www.hirschlandadler.com/exhibitions",
    "address": "41 E 57th St, New York, NY 10022",
    "hood": "Midtown East",
-   "free": true
+   "free": true,
+   "lat": 40.76231,
+   "lng": -73.972258
   },
   {
    "name": "Kraushaar Galleries",
@@ -678,7 +842,9 @@
    "page": "https://www.kraushaargalleries.com/exhibitions",
    "address": "15 E 71st St, Suite 2, New York, NY 10021",
    "hood": "Upper East Side",
-   "free": true
+   "free": true,
+   "lat": 40.771488,
+   "lng": -73.966697
   },
   {
    "name": "Off Paradise",
@@ -686,7 +852,9 @@
    "page": "https://www.offparadise.com/exhibitions",
    "address": "120 Walker St, New York, NY 10013",
    "hood": "Tribeca",
-   "free": true
+   "free": true,
+   "lat": 40.717615,
+   "lng": -74.000082
   },
   {
    "name": "Jane Lombard Gallery",
@@ -694,7 +862,9 @@
    "page": "https://www.janelombardgallery.com/exhibitions",
    "address": "58 White St, New York, NY 10013",
    "hood": "Tribeca",
-   "free": true
+   "free": true,
+   "lat": 40.718397,
+   "lng": -74.003703
   },
   {
    "name": "Tina Kim Gallery",
@@ -702,7 +872,9 @@
    "page": "https://www.tinakimgallery.com/exhibitions",
    "address": "525 W 21st St, New York, NY 10011",
    "hood": "Chelsea",
-   "free": true
+   "free": true,
+   "lat": 40.746736,
+   "lng": -74.005743
   },
   {
    "name": "Tilton Gallery",
@@ -710,7 +882,9 @@
    "page": "https://www.jacktiltongallery.com/exhibitions",
    "address": "8 E 76th St, New York, NY 10021",
    "hood": "Upper East Side",
-   "free": true
+   "free": true,
+   "lat": 40.774824,
+   "lng": -73.964781
   },
   {
    "name": "Galerie Eva Presenhuber",
@@ -725,7 +899,9 @@
    "page": "https://www.davidnolangallery.com/exhibitions",
    "address": "74 Leonard St, New York, NY 10013",
    "hood": "Tribeca",
-   "free": true
+   "free": true,
+   "lat": 40.717412,
+   "lng": -74.005346
   },
   {
    "name": "Morgan Lehman Gallery",
@@ -733,7 +909,9 @@
    "page": "https://www.morganlehmangallery.com/exhibitions",
    "address": "526 W 26th St, Suite 410, New York, NY 10001",
    "hood": "Chelsea",
-   "free": true
+   "free": true,
+   "lat": 40.749872,
+   "lng": -74.003607
   },
   {
    "name": "Fergus McCaffrey",
@@ -741,7 +919,9 @@
    "page": "https://www.fergusmccaffrey.com/exhibitions",
    "address": "514 W 26th St, New York, NY 10001",
    "hood": "Chelsea",
-   "free": true
+   "free": true,
+   "lat": 40.749733,
+   "lng": -74.003275
   },
   {
    "name": "Gallery 1957",
@@ -756,7 +936,9 @@
    "page": "https://www.marcstraus.com/exhibitions",
    "address": "299 Grand St, New York, NY 10002",
    "hood": "Lower East Side",
-   "free": true
+   "free": true,
+   "lat": 40.717485,
+   "lng": -73.991849
   },
   {
    "name": "Alexander Berggruen",
@@ -764,7 +946,9 @@
    "page": "https://www.alexanderberggruen.com/exhibitions",
    "address": "1018 Madison Ave, Floor 3, New York, NY 10075",
    "hood": "Upper East Side",
-   "free": true
+   "free": true,
+   "lat": 40.775927,
+   "lng": -73.962498
   },
   {
    "name": "Albertz Benda",
@@ -772,7 +956,9 @@
    "page": "https://www.albertzbenda.com/exhibitions",
    "address": "515 W 26th St, New York, NY 10001",
    "hood": "Chelsea",
-   "free": true
+   "free": true,
+   "lat": 40.749833,
+   "lng": -74.003202
   },
   {
    "name": "Cristin Tierney Gallery",
@@ -780,7 +966,9 @@
    "page": "https://www.cristintierney.com/exhibitions",
    "address": "49 Walker St, New York, NY 10013",
    "hood": "Tribeca",
-   "free": true
+   "free": true,
+   "lat": 40.718883,
+   "lng": -74.003244
   },
   {
    "name": "Peter Freeman, Inc.",
@@ -788,7 +976,9 @@
    "page": "https://www.peterfreemaninc.com/exhibitions",
    "address": "140 Grand St, New York, NY 10013",
    "hood": "SoHo",
-   "free": true
+   "free": true,
+   "lat": 40.720209,
+   "lng": -73.999263
   },
   {
    "name": "Miguel Abreu Gallery",
@@ -796,7 +986,9 @@
    "page": "https://www.miguelabreugallery.com/exhibitions",
    "address": "88 Eldridge St, New York, NY 10002",
    "hood": "Lower East Side",
-   "free": true
+   "free": true,
+   "lat": 40.717268,
+   "lng": -73.992338
   },
   {
    "name": "bitforms gallery",
@@ -804,7 +996,9 @@
    "page": "https://bitforms.art/exhibitions",
    "address": "131 Allen St, New York, NY 10002",
    "hood": "Lower East Side",
-   "free": true
+   "free": true,
+   "lat": 40.719945,
+   "lng": -73.990218
   },
   {
    "name": "Andrew Edlin Gallery",
@@ -812,7 +1006,9 @@
    "page": "https://www.edlingallery.com/exhibitions",
    "address": "212 Bowery, New York, NY 10012",
    "hood": "Lower East Side",
-   "free": true
+   "free": true,
+   "lat": 40.721703,
+   "lng": -73.993576
   },
   {
    "name": "Gordon Robichaux",
@@ -820,7 +1016,9 @@
    "page": "https://www.gordonrobichaux.com/exhibitions",
    "address": "41 Union Sq W, New York, NY 10003",
    "hood": "Union Square",
-   "free": true
+   "free": true,
+   "lat": 40.736682,
+   "lng": -73.990732
   },
   {
    "name": "Lyles & King",
@@ -828,7 +1026,9 @@
    "page": "https://lylesandking.com/exhibitions",
    "address": "19 Henry St, New York, NY 10002",
    "hood": "Lower East Side",
-   "free": true
+   "free": true,
+   "lat": 40.712885,
+   "lng": -73.996781
   },
   {
    "name": "Hannah Traore Gallery",
@@ -836,7 +1036,9 @@
    "page": "https://www.hannahtraoregallery.com/exhibitions",
    "address": "150 Orchard St, New York, NY 10002",
    "hood": "Lower East Side",
-   "free": true
+   "free": true,
+   "lat": 40.720582,
+   "lng": -73.988892
   },
   {
    "name": "303 Gallery",
@@ -844,7 +1046,9 @@
    "page": "https://www.303gallery.com/exhibitions",
    "address": "555 W 21st St, New York, NY 10011",
    "hood": "Chelsea",
-   "free": true
+   "free": true,
+   "lat": 40.747056,
+   "lng": -74.006502
   },
   {
    "name": "Sperone Westwater",
@@ -852,7 +1056,9 @@
    "page": "https://www.speronewestwater.com/exhibitions",
    "address": "257 Bowery, New York, NY 10002",
    "hood": "Lower East Side",
-   "free": true
+   "free": true,
+   "lat": 40.723134,
+   "lng": -73.992895
   },
   {
    "name": "Brooklyn Museum",
@@ -860,7 +1066,9 @@
    "page": "https://www.brooklynmuseum.org/exhibitions",
    "manual": true,
    "address": "200 Eastern Pkwy, Brooklyn, NY 11238",
-   "hood": "Prospect Heights"
+   "hood": "Prospect Heights",
+   "lat": 40.671095,
+   "lng": -73.961355
   },
   {
    "name": "Cooper Hewitt, Smithsonian Design Museum",
@@ -868,7 +1076,9 @@
    "page": "https://www.cooperhewitt.org/exhibitions",
    "manual": true,
    "address": "2 E 91st St, New York, NY 10128",
-   "hood": "Upper East Side"
+   "hood": "Upper East Side",
+   "lat": 40.78464,
+   "lng": -73.958066
   },
   {
    "name": "The Frick Collection",
@@ -877,7 +1087,9 @@
    "manual": true,
    "address": "1 E 70th St, New York, NY 10021",
    "hood": "Upper East Side",
-   "hours": "Mo,We-Su 10:30-17:30"
+   "hours": "Mo,We-Su 10:30-17:30",
+   "lat": 40.77117,
+   "lng": -73.967891
   },
   {
    "name": "Solomon R. Guggenheim Museum",
@@ -886,7 +1098,9 @@
    "manual": true,
    "address": "1071 5th Ave, New York, NY 10128",
    "hood": "Upper East Side",
-   "hours": "Mo-Su 10:30-17:30"
+   "hours": "Mo-Su 10:30-17:30",
+   "lat": 40.782855,
+   "lng": -73.959366
   },
   {
    "name": "The Metropolitan Museum of Art",
@@ -895,7 +1109,9 @@
    "manual": true,
    "address": "1000 5th Ave, New York, NY 10028",
    "hood": "Upper East Side",
-   "hours": "Mo,Tu,Th,Su 10:00-17:00; Fr,Sa 10:00-21:00"
+   "hours": "Mo,Tu,Th,Su 10:00-17:00; Fr,Sa 10:00-21:00",
+   "lat": 40.778391,
+   "lng": -73.962797
   },
   {
    "name": "MoMA",
@@ -904,7 +1120,9 @@
    "manual": true,
    "address": "11 W 53rd St, New York, NY 10019",
    "hood": "Midtown West",
-   "hours": "Mo-Th,Sa,Su 10:30-17:30; Fr 10:30-20:30"
+   "hours": "Mo-Th,Sa,Su 10:30-17:30; Fr 10:30-20:30",
+   "lat": 40.760628,
+   "lng": -73.976176
   },
   {
    "name": "The Drawing Center",
@@ -912,7 +1130,9 @@
    "page": "https://drawingcenter.org/exhibitions",
    "manual": true,
    "address": "35 Wooster St, New York, NY 10013",
-   "hood": "SoHo"
+   "hood": "SoHo",
+   "lat": 40.722268,
+   "lng": -74.002828
   },
   {
    "name": "The Noguchi Museum",
@@ -920,7 +1140,9 @@
    "page": "https://www.noguchi.org/museum/exhibitions/current/",
    "manual": true,
    "address": "9-01 33rd Rd, Long Island City, NY 11106",
-   "hood": "Long Island City"
+   "hood": "Long Island City",
+   "lat": 40.766796,
+   "lng": -73.93836
   },
   {
    "name": "Neue Galerie New York",
@@ -928,7 +1150,9 @@
    "page": "https://www.neuegalerie.org/exhibitions",
    "manual": true,
    "address": "1048 5th Ave, New York, NY 10028",
-   "hood": "Upper East Side"
+   "hood": "Upper East Side",
+   "lat": 40.781454,
+   "lng": -73.960387
   },
   {
    "name": "Dia Chelsea",
@@ -937,7 +1161,9 @@
    "manual": true,
    "address": "537 W 22nd St, New York, NY 10011",
    "hood": "Chelsea",
-   "hours": "We-Sa 12:00-18:00"
+   "hours": "We-Sa 12:00-18:00",
+   "lat": 40.747301,
+   "lng": -74.00516
   },
   {
    "name": "El Museo del Barrio",
@@ -945,7 +1171,9 @@
    "page": "https://elmuseo.org/exhibitions",
    "manual": true,
    "address": "1230 5th Ave, New York, NY 10029",
-   "hood": "East Harlem"
+   "hood": "East Harlem",
+   "lat": 40.792989,
+   "lng": -73.95197
   },
   {
    "name": "Asia Society Museum",
@@ -954,7 +1182,9 @@
    "manual": true,
    "address": "725 Park Ave, New York, NY 10021",
    "hood": "Upper East Side",
-   "hours": "We-Su 11:00-17:00"
+   "hours": "We-Su 11:00-17:00",
+   "lat": 40.769994,
+   "lng": -73.964549
   },
   {
    "name": "American Museum of Natural History",
@@ -962,7 +1192,9 @@
    "page": "https://www.amnh.org/exhibitions",
    "manual": true,
    "address": "200 Central Park West, New York, NY 10024",
-   "hood": "Upper West Side"
+   "hood": "Upper West Side",
+   "lat": 40.783418,
+   "lng": -73.97079
   },
   {
    "name": "Japan Society",
@@ -970,7 +1202,9 @@
    "page": "https://japansociety.org/gallery/",
    "manual": true,
    "address": "333 E 47th St, New York, NY 10017",
-   "hood": "Midtown East"
+   "hood": "Midtown East",
+   "lat": 40.752726,
+   "lng": -73.969111
   },
   {
    "name": "New Museum",
@@ -979,7 +1213,9 @@
    "manual": true,
    "address": "235 Bowery, New York, NY 10002",
    "hood": "Lower East Side",
-   "hours": "Tu,We,Fr,Sa,Su 11:00-18:00; Th 11:00-21:00"
+   "hours": "Tu,We,Fr,Sa,Su 11:00-18:00; Th 11:00-21:00",
+   "lat": 40.722444,
+   "lng": -73.993147
   },
   {
    "name": "MoMA PS1",
@@ -988,7 +1224,9 @@
    "manual": true,
    "address": "22-25 Jackson Ave, Long Island City, NY 11101",
    "hood": "Long Island City",
-   "hours": "Mo,Th,Fr,Su 12:00-18:00; Sa 10:00-18:00"
+   "hours": "Mo,Th,Fr,Su 12:00-18:00; Sa 10:00-18:00",
+   "lat": 40.745256,
+   "lng": -73.947241
   },
   {
    "name": "Mendes Wood DM",
@@ -997,7 +1235,9 @@
    "only_nyc": true,
    "address": "47 Walker St, New York, NY 10013",
    "hood": "Tribeca",
-   "free": true
+   "free": true,
+   "lat": 40.718906,
+   "lng": -74.003294
   },
   {
    "name": "Kurimanzutto",
@@ -1007,7 +1247,9 @@
    "address": "520 W 20th St, New York, NY 10011",
    "hood": "Chelsea",
    "strip": ":?\\s*kurimanzutto.*$",
-   "free": true
+   "free": true,
+   "lat": 40.745923,
+   "lng": -74.005944
   },
   {
    "name": "Opera Gallery",
@@ -1017,7 +1259,9 @@
    "only_nyc": true,
    "address": "791 Madison Ave, New York, NY 10065",
    "hood": "Upper East Side",
-   "free": true
+   "free": true,
+   "lat": 40.768518,
+   "lng": -73.967729
   },
   {
    "name": "Ceysson & Bénétière",
@@ -1034,14 +1278,18 @@
    "skip": "Touring Exhibitions|Bookstore|pop-up|ICP, New York",
    "address": "548 W 28th St, New York, NY 10001",
    "hood": "Chelsea",
-   "free": true
+   "free": true,
+   "lat": 40.751437,
+   "lng": -74.003484
   },
   {
    "name": "SculptureCenter",
    "kind": "museum",
    "page": "https://www.sculpture-center.org/",
    "address": "44-19 Purves St, Long Island City, NY 11101",
-   "hood": "Long Island City"
+   "hood": "Long Island City",
+   "lat": 40.747176,
+   "lng": -73.941203
   },
   {
    "name": "SVA Galleries",
@@ -1069,7 +1317,9 @@
    "page": "https://www.claireoliver.com/exhibitions",
    "address": "2288 Adam Clayton Powell Jr Blvd, New York, NY 10030",
    "hood": "Harlem",
-   "free": true
+   "free": true,
+   "lat": 40.814966,
+   "lng": -73.944036
   },
   {
    "name": "80WSE Gallery",
@@ -1077,7 +1327,9 @@
    "page": "https://80wse.org/",
    "address": "80 Washington Square E, New York, NY 10003",
    "hood": "Greenwich Village",
-   "free": true
+   "free": true,
+   "lat": 40.729833,
+   "lng": -73.996425
   },
   {
    "name": "Yancey Richardson",
@@ -1085,7 +1337,9 @@
    "page": "https://www.yanceyrichardson.com/exhibitions",
    "address": "525 W 22nd St, New York, NY 10011",
    "hood": "Chelsea",
-   "free": true
+   "free": true,
+   "lat": 40.747234,
+   "lng": -74.005001
   },
   {
    "name": "Margot Samel",
@@ -1093,7 +1347,9 @@
    "page": "https://margotsamel.com/exhibitions",
    "address": "295 Church St, New York, NY 10013",
    "hood": "Tribeca",
-   "free": true
+   "free": true,
+   "lat": 40.719196,
+   "lng": -74.004494
   },
   {
    "name": "Grey Art Museum",
@@ -1101,7 +1357,9 @@
    "page": "https://greyartmuseum.nyu.edu/exhibitions/",
    "strip": "^by\\s+",
    "address": "18 Cooper Square, New York, NY 10003",
-   "hood": "East Village"
+   "hood": "East Village",
+   "lat": 40.727854,
+   "lng": -73.991338
   },
   {
    "name": "Forum Gallery",
@@ -1109,7 +1367,9 @@
    "page": "https://www.forumgallery.com/exhibitions",
    "address": "475 Park Ave, New York, NY 10022",
    "hood": "Midtown",
-   "free": true
+   "free": true,
+   "lat": 40.762146,
+   "lng": -73.970275
   },
   {
    "name": "Berry Campbell",
@@ -1117,7 +1377,9 @@
    "page": "https://www.berrycampbell.com/exhibitions",
    "address": "524 W 26th St, New York, NY 10001",
    "hood": "Chelsea",
-   "free": true
+   "free": true,
+   "lat": 40.749849,
+   "lng": -74.003552
   },
   {
    "name": "Tiger Strikes Asteroid",
@@ -1126,7 +1388,9 @@
    "link": "^/ny/[^/]+/?$",
    "address": "1329 Willoughby Ave, Brooklyn, NY 11237",
    "hood": "Bushwick",
-   "free": true
+   "free": true,
+   "lat": 40.706734,
+   "lng": -73.920421
   },
   {
    "name": "Ronald Feldman Gallery",
@@ -1134,7 +1398,9 @@
    "page": "https://feldmangallery.com/",
    "address": "31 Mercer St, New York, NY 10013",
    "hood": "SoHo",
-   "free": true
+   "free": true,
+   "lat": 40.721072,
+   "lng": -74.00169
   },
   {
    "name": "Mnuchin Gallery",
@@ -1142,7 +1408,9 @@
    "page": "https://www.mnuchingallery.com/exhibitions",
    "address": "45 E 78th St, New York, NY 10075",
    "hood": "Upper East Side",
-   "free": true
+   "free": true,
+   "lat": 40.775598,
+   "lng": -73.962372
   },
   {
    "name": "Madison Square Park Conservancy",
@@ -1150,7 +1418,9 @@
    "page": "https://madisonsquarepark.org/art/",
    "address": "Madison Square Park, New York, NY 10010",
    "hood": "Flatiron",
-   "free": true
+   "free": true,
+   "lat": 40.741166,
+   "lng": -73.988263
   },
   {
    "name": "Interference Archive",
@@ -1158,7 +1428,9 @@
    "page": "https://interferencearchive.org/",
    "address": "314 7th St, Brooklyn, NY 11215",
    "hood": "Park Slope",
-   "free": true
+   "free": true,
+   "lat": 40.670526,
+   "lng": -73.985726
   },
   {
    "name": "ISCP",
@@ -1167,7 +1439,9 @@
    "link": "^/event/",
    "address": "1040 Metropolitan Ave, Brooklyn, NY 11211",
    "hood": "East Williamsburg",
-   "free": true
+   "free": true,
+   "lat": 40.714397,
+   "lng": -73.935216
   },
   {
    "name": "George Adams Gallery",
@@ -1181,7 +1455,9 @@
    "page": "https://www.craigstarr.com/exhibitions",
    "address": "5 E 73rd St, New York, NY 10021",
    "hood": "Upper East Side",
-   "free": true
+   "free": true,
+   "lat": 40.773097,
+   "lng": -73.966279
   },
   {
    "name": "Bruce Silverstein",
@@ -1189,7 +1465,9 @@
    "page": "https://brucesilverstein.com/exhibitions",
    "address": "529 W 20th St, New York, NY 10011",
    "hood": "Chelsea",
-   "free": true
+   "free": true,
+   "lat": 40.746416,
+   "lng": -74.006801
   },
   {
    "name": "Bard Graduate Center Gallery",
@@ -1197,7 +1475,9 @@
    "page": "https://www.bgc.bard.edu/gallery",
    "link": "^/exhibitions/exhibitions/\\d+/",
    "address": "18 W 86th St, New York, NY 10024",
-   "hood": "Upper West Side"
+   "hood": "Upper West Side",
+   "lat": 40.785646,
+   "lng": -73.970331
   },
   {
    "name": "Alexandre Gallery",
@@ -1206,7 +1486,9 @@
    "strip": ":?\\s*ALEXANDRE,.*$",
    "address": "25 E 73rd St, New York, NY 10021",
    "hood": "Upper East Side",
-   "free": true
+   "free": true,
+   "lat": 40.77277,
+   "lng": -73.965506
   },
   {
    "name": "apexart",
@@ -1215,7 +1497,9 @@
    "link": "^/(?!exhibitions)[\\w-]+\\.php$",
    "address": "291 Church St, New York, NY 10013",
    "hood": "Tribeca",
-   "free": true
+   "free": true,
+   "lat": 40.719067,
+   "lng": -74.004593
   },
   {
    "name": "Theta",
@@ -1224,7 +1508,9 @@
    "link": "^/(?!exhibitions|about|contact|artists|news|shop|press|events|visit|support|info|home|past|archive|cart|search|privacy|subscribe)[a-z0-9][a-z0-9_-]+/?$",
    "address": "184 Franklin St, New York, NY 10013",
    "hood": "Tribeca",
-   "free": true
+   "free": true,
+   "lat": 40.719419,
+   "lng": -74.009366
   },
   {
    "name": "Microscope Gallery",
@@ -1240,7 +1526,9 @@
    "link": "^/(?!exhibitions|about|contact|artists|news|shop|press|events|visit|support|info|home|past|archive|cart|search|privacy|subscribe)[a-z0-9][a-z0-9_-]+/?$",
    "address": "5 E Broadway, New York, NY 10038",
    "hood": "Chinatown",
-   "free": true
+   "free": true,
+   "lat": 40.713391,
+   "lng": -73.99774
   },
   {
    "name": "Galerie Zürcher",
@@ -1249,7 +1537,9 @@
    "link": "^/(?!exhibitions|about|contact|artists|news|shop|press|events|visit|support|info|home|past|archive|cart|search|privacy|subscribe)[a-z0-9][a-z0-9_-]+/?$",
    "address": "33 Bleecker St, New York, NY 10012",
    "hood": "NoHo",
-   "free": true
+   "free": true,
+   "lat": 40.725626,
+   "lng": -73.993456
   },
   {
    "name": "Pratt Galleries",
