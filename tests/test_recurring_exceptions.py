@@ -98,5 +98,25 @@ class TestRecurringExceptionsAndBlackouts(unittest.TestCase):
         self.assertFalse(S._CLOSURE_TITLE_RE.search("Live Irish Music Session"))
 
 
+class TestWeeksOfMonth(unittest.TestCase):
+    def test_queer_pong_skips_fourth_thursday(self):
+        from unittest import mock
+        rows = [("Test Bar", "https://example.com/", "gaming", [
+            ("Pong", "https://example.com/", 3, 22, 0, None, None, None, (1, 2, 3, 5)),
+        ])]
+        with mock.patch.object(S, "MANUAL_RECURRING_EVENTS", rows), \
+                mock.patch.object(S, "_load_recurring_exceptions", return_value={"us_holiday_blackout": False}):
+            out = S._expand_manual_recurring(weeks=10)
+        days = [datetime.fromisoformat(e["date"]).astimezone(S.EASTERN).day for e in out[0]["events"]]
+        self.assertTrue(days)
+        self.assertFalse([d for d in days if 22 <= d <= 28])
+        self.assertTrue(all(d <= 21 or d >= 29 for d in days))
+
+    def test_phoenix_bar_weekly_nights_listed(self):
+        names = {row[0] for v in S.MANUAL_RECURRING_EVENTS if v[0] == "Phoenix Bar" for row in v[3]}
+        self.assertIn("Saturday Bingo with Ariel Sinclair", names)
+        self.assertIn("TRL Tuesdays with Giardia the Parasite", names)
+
+
 if __name__ == "__main__":
     unittest.main()
