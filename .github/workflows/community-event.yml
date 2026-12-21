@@ -15,9 +15,9 @@ on:
 
 permissions:
   contents: write
-  actions: write          # starts scrape.yml after a venue suggestion
-  pull-requests: write    # opens the review pull request for an event
-  issues: write           # fallback when Actions isn't allowed to open pull requests
+  actions: write          # starts scrape.yml after a venue suggestion or an auto-added source
+  pull-requests: write    # opens the review pull requests (the event; a source found on its website)
+  issues: write           # "Needs a scraper" issues, and the fallback when Actions can't open pull requests
 
 jobs:
   process_submission:
@@ -27,9 +27,23 @@ jobs:
     concurrency:
       group: ${{ (github.event.action == 'suggest-venue' || github.event.inputs.submission_type == 'venue') && 'community-submissions' || format('event-submission-{0}', github.run_id) }}
       cancel-in-progress: false
-    timeout-minutes: 10
+    timeout-minutes: 15
+    env:
+      # Optional: turns on the AI check that adds clear sources without a person (scripts/ai_review.py).
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      SUBMISSION_KIND: ${{ (github.event.action == 'suggest-venue' || github.event.inputs.submission_type == 'venue') && 'venue' || 'event' }}
+      SUBMISSION_PAYLOAD: ${{ github.event_name == 'repository_dispatch' && toJson(github.event.client_payload) || github.event.inputs.payload_json }}
     steps:
       - uses: actions/checkout@v4
+
+      # How many submissions ran today (UTC), for the AI check's daily cap (scripts/ai_review.py).
+      - name: Count today's submissions
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          n=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow community-event.yml --created "$(date -u +%F)" --limit 200 --json databaseId --jq length 2>/dev/null || echo 0)
+          echo "AI_CHECKS_TODAY=$n" >> "$GITHUB_ENV"
 
       - uses: actions/setup-python@v5
         with:
@@ -115,3 +129,81 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run scrape.yml --ref main
+
+      # Every submission names a website: an event's own link (or its website field), a venue
+      # suggestion's site. Try the generic scrapers on it, so the site's whole calendar can be followed:
+      #   found          -> a pull request adding it to discovered_sources.json (merged by the AI check
+      #                     when GEMINI_API_KEY is set and the site is clearly a real NYC venue)
+      #   needs_scraper  -> the site loaded but no generic scraper read it: an issue asks for a scraper
+      # Ticketing, social and link sites, and sites that are already sources, are skipped.
+      - name: Look for a scraper for the submitted website
+        id: probe
+        continue-on-error: true
+        run: python scripts/probe_source.py --kind "$SUBMISSION_KIND" --payload "$SUBMISSION_PAYLOAD" --out "$RUNNER_TEMP/probe.json"
+
+      - name: Open a PR adding the source
+        id: source_pr
+        if: steps.probe.outputs.found == 'true'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ steps.probe.outputs.branch }}
+          TITLE: ${{ steps.probe.outputs.title }}
+        run: |
+          if git ls-remote --exit-code --heads origin "$BRANCH" >/dev/null; then
+            echo "A PR branch for this site already exists"; exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch --depth 1 origin main
+          git switch -c "$BRANCH" FETCH_HEAD
+          python scripts/probe_source.py --apply "$RUNNER_TEMP/probe.json"
+          git add discovered_sources.json
+          git commit -m "$TITLE"
+          git push -u origin "$BRANCH"
+          if pr_url=$(gh pr create --base main --head "$BRANCH" --title "$TITLE" --body-file "$RUNNER_TEMP/probe_pr.md"); then
+            echo "pr=${pr_url##*/}" >> "$GITHUB_OUTPUT"
+          else
+            { cat "$RUNNER_TEMP/probe_pr.md"; echo; echo "Open the pull request to review it: https://github.com/${GITHUB_REPOSITORY}/compare/main...${BRANCH}?expand=1"; } > "$RUNNER_TEMP/probe_issue_fallback.md"
+            gh issue create --title "$TITLE" --body-file "$RUNNER_TEMP/probe_issue_fallback.md"
+          fi
+
+      - name: AI check of the suggested source
+        id: ai_source
+        if: steps.source_pr.outputs.pr != '' && env.GEMINI_API_KEY != ''
+        continue-on-error: true
+        run: python scripts/ai_review.py source "$RUNNER_TEMP/probe.json" --out "$RUNNER_TEMP/ai_source.json"
+
+      - name: Add the source the AI check approved
+        if: steps.ai_source.outputs.approve == 'true'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ steps.source_pr.outputs.pr }}
+        run: |
+          gh pr comment "$PR" --body-file "$RUNNER_TEMP/ai_source.json.md"
+          gh pr merge "$PR" --merge --delete-branch
+          # A merge made with GITHUB_TOKEN doesn't start workflows: scrape now so the new source shows up
+          gh workflow run scrape.yml --ref main
+
+      - name: Explain why the source was left for review
+        if: steps.ai_source.outcome == 'success' && steps.ai_source.outputs.approve != 'true'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ steps.source_pr.outputs.pr }}
+        run: gh pr comment "$PR" --body-file "$RUNNER_TEMP/ai_source.json.md"
+
+      - name: Open an issue asking for a scraper
+        if: steps.probe.outputs.needs_scraper == 'true'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TITLE: ${{ steps.probe.outputs.title }}
+          PREFIX: ${{ steps.probe.outputs.issue_prefix }}
+        run: |
+          open=$(gh issue list --state open --search "\"$PREFIX\" in:title" --json title --jq "map(select(.title | startswith(env.PREFIX))) | length")
+          if [ "${open:-0}" != "0" ]; then
+            echo "An issue for this site is already open"; exit 0
+          fi
+          gh issue create --title "$TITLE" --body-file "$RUNNER_TEMP/probe_issue.md"
