@@ -40,6 +40,12 @@ class IfcShowtimes(unittest.TestCase):
         self.assertEqual(len(devils[0]["showtimes"]), 2)
         self.assertTrue(all(e["category"] == "film" for e in events))
 
+    def test_falls_back_to_cards_when_layout_changes(self):
+        with mock.patch.object(scrapers, "fetch_text", return_value=(200, "<p>new layout</p>")), \
+                mock.patch.object(scrapers, "scrape_html_cards", return_value=["card"]) as cards:
+            self.assertEqual(scrapers.scrape_ifc_center("https://www.ifccenter.com/", "ua"), ["card"])
+        cards.assert_called_once()
+
     def test_registered(self):
         ifc = [v for v in scrapers.VENUES if v["name"] == "IFC Center (own calendar)"]
         self.assertIs(ifc[0]["scraper"], scrapers.scrape_ifc_center)

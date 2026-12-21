@@ -11477,6 +11477,9 @@ def scrape_ifc_center(url, ua, venue="IFC Center", address="323 6th Ave, New Yor
     """Every showing on IFC Center's home page (about a week ahead), one card per film per day."""
     _status, text = fetch_text(url, headers={"User-Agent": ua, "Accept": "text/html,*/*;q=0.8"}, timeout=20)
     rows = parse_ifc_showtimes(text, url)
+    if not rows:
+        # Page layout changed: fall back to one card per film rather than none.
+        return scrape_html_cards(url, ua, link_re="^/films/", venue=venue, address=address)
     return _cinema_listings(rows, venue, address, borough="manhattan")
 
 
