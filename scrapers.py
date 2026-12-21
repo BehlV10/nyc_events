@@ -1885,6 +1885,7 @@ def _enrich_event_times(results, ua=None, limit=None, path=None, fetch=None):
         if t.weekday() == day.weekday() and (t.hour, t.minute) != (0, 0):
             on_day = day.replace(hour=t.hour, minute=t.minute, second=0)
             e["date"] = on_day.astimezone(timezone.utc).isoformat()
+            e.pop("time_unknown", None)  # the reader flagged the midnight placeholder; the time is real now
             applied += 1
     cache = {u: d for u, d in cache.items() if now - d.get("ts", 0) < 3 * EVENT_TIME_TTL}
     try:
