@@ -590,20 +590,32 @@ CATEGORY_KEYWORDS = [
 ]
 
 CATEGORY_BUCKETS = [
-    ("Music & nightlife",  ["music", "clubbing", "dance"]),
-    ("Arts & culture",     ["film", "art", "books", "comedy", "talks"]),
-    ("Outdoors & active",  ["outdoors", "sports"]),
-    ("Social & community", ["community", "food", "gaming", "other"]),
-    ("Theater",            ["theater"]),
+    ("Music & nightlife",  ["music", "clubbing", "dance", "party", "nightlife", "classical", "karaoke"]),
+    ("Stage",              ["theater", "comedy", "stage"]),
+    ("Arts & culture",     ["art", "arts", "books", "talks", "film"]),  # with sub-filters (ARTS_SUBCATEGORIES)
+    ("Games & trivia",     ["gaming", "games"]),
+    ("Outdoors & active",  ["outdoors", "sports", "fitness"]),
+    ("Food & drink",       ["food"]),
+    ("Community",          ["community", "other"]),
+    ("Markets & Festivals", ["markets"]),
     ("Dance Classes",      ["dance class"]),
     ("Classes & Services", ["services"]),
-    ("Markets & Festivals", ["markets"]),
     ("Kids & Family",      ["family", "kids"]),
     ("Deals & Specials",   ["deals"]),
     ("Tech & Startups",    ["tech"]),
     ("Boat Parties & Cruises", ["cruises"]),
     ("Ticketed Experiences", ["experiences"]),
 ]
+
+# Bucket names from before the Dec 2026 split, for old links and saved choices: each maps to
+# the buckets that now hold its categories.
+LEGACY_BUCKETS = {
+    "Theater": ["Stage"],
+    "Social & community": ["Games & trivia", "Food & drink", "Community"],
+}
+
+# Sub-filters under Arts & culture: (category, label); "arts" counts as "art". Comedy moved to Stage.
+ARTS_SUBCATEGORIES = [("art", "✦ Art"), ("books", "📖 Books"), ("talks", "🎤 Talks"), ("film", "🎬 Film")]
 
 CATEGORY_STYLES = {
     "music":     ("#7aa2f7", "♪"),
@@ -691,7 +703,7 @@ def category_bucket(cat):
     for bucket_name, members in CATEGORY_BUCKETS:
         if cat in members:
             return bucket_name
-    return "Social & community"
+    return "Community"
 
 
 MUSIC_GENRES = {
