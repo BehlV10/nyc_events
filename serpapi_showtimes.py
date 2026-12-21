@@ -28,6 +28,7 @@ FORCE_AFTER_DAYS = 5               # a missed Monday/Thursday run is made up the
 STALE_AFTER_DAYS = 9               # older than this, the snapshot is reported as failing
 DEFAULT_MONTHLY_CAP = 140          # per site; the free plan is 250 across both sites
 ACCOUNT_RESERVE = 10               # leave a few searches for probes
+LATE_SHOW_CUTOFF = 5               # showings before 5am belong to the previous day's list
 
 _WEEKDAYS = {d: i for i, d in enumerate(("mon", "tue", "wed", "thu", "fri", "sat", "sun"))}
 _TIME_RE = re.compile(r"^\s*(\d{1,2})(?::(\d{2}))?\s*([ap])\.?m\.?\s*$", re.I)
@@ -114,6 +115,9 @@ def rows_from_result(result, cinema, today, tz):
                     if hm is None:
                         continue
                     start = datetime(d.year, d.month, d.day, hm[0], hm[1], tzinfo=tz)
+                    if hm[0] < LATE_SHOW_CUTOFF:
+                        # "12:30am" in a day's list is that night's late show, so it is the next date.
+                        start += timedelta(days=1)
                     rows.append({"title": title, "start": start.isoformat(), "format": fmt})
     return rows
 

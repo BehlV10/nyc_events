@@ -62,6 +62,25 @@ class Parsing(unittest.TestCase):
         self.assertIn({"title": "Wicked: For Good", "start": "2026-11-28T21:45:00-05:00", "format": "IMAX"}, rows)
 
 
+class LateShowsAndBoroughs(unittest.TestCase):
+    def test_after_midnight_show_is_the_next_date(self):
+        box = {"showtimes": [{"day": "Today", "movies": [
+            {"name": "Late Film", "showing": [{"type": "Standard", "time": ["11:30pm", "12:15am", "2:30am"]}]}]}]}
+        rows = sst.rows_from_result(box, {}, datetime(2026, 12, 17).date(), EASTERN)
+        self.assertEqual([r["start"] for r in rows],
+                         ["2026-12-17T23:30:00-05:00", "2026-12-18T00:15:00-05:00", "2026-12-18T02:30:00-05:00"])
+
+    def test_outer_borough_cinemas_keep_their_borough(self):
+        by_name = {c["name"]: c for c in scrapers.SERPAPI_CINEMAS}
+        self.assertEqual(by_name["AMC Bay Plaza Cinema 13"]["borough"], "bronx")
+        self.assertEqual(by_name["AMC Staten Island 11"]["borough"], "staten island")
+        self.assertNotIn("Regal Battery Park", by_name)
+
+    def test_theater_company_film_festival_is_film(self):
+        self.assertEqual(scrapers.guess_category("East Village Film Festival", default="theater"), "film")
+        self.assertEqual(scrapers.guess_category("Hamlet", default="theater"), "theater")
+        self.assertEqual(scrapers.guess_category("The Film Critic: a new play", default="theater"), "theater")
+
 class Refresh(unittest.TestCase):
     cinemas = [{"name": "AMC Empire 25", "address": "234 W 42nd St", "url": "https://amc/e"},
                {"name": "Regal Union Square", "address": "850 Broadway", "url": "https://regal"}]
