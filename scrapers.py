@@ -11440,6 +11440,46 @@ def _cinema_listings(rows, venue, address, lat=None, lng=None, price=None, borou
     return events
 
 
+_IFC_DAY_RE = re.compile(r"^\s*(mon|tue|wed|thu|fri|sat|sun)[a-z]*\.?,?\s+([a-z]{3,9})\.?\s+(\d{1,2})\s*$", re.I)
+
+
+def parse_ifc_showtimes(html_text, base="https://www.ifccenter.com/", today=None):
+    """IFC Center's home page lists a week of showtimes: a day heading ("Sun Dec 20"), then each
+    film's title linked to /films/<slug>/ and its times linked to tickets.ifccenter.com.
+    Returns rows for _cinema_listings: {title, dt, url, regular}."""
+    today = today or datetime.now(EASTERN).date()
+    soup = BeautifulSoup(html_text, "html.parser")
+    rows, day, film, film_url = [], None, None, None
+    for el in soup.find_all(["h1", "h2", "h3", "h4", "h5", "a"]):
+        text = " ".join(el.get_text(" ", strip=True).split())
+        if el.name != "a":
+            m = _IFC_DAY_RE.match(text)
+            if m and _MONTH_ABBR.get(m.group(2).lower()):
+                day = _resolve_year(_MONTH_ABBR[m.group(2).lower()], int(m.group(3)), today)
+                film = film_url = None
+            continue
+        href = urljoin(base, el.get("href") or "")
+        host, path = urlparse(href).netloc.lower(), urlparse(href).path
+        if day is None:
+            continue
+        if path.startswith("/films/") and "ifccenter.com" in host and text and not _CLOCK_12H_RE.fullmatch(text):
+            film, film_url = text, href
+        elif host.startswith("tickets.") and film and _CLOCK_12H_RE.search(text):
+            hour, minute = _parse_12h_time(text)
+            dt = datetime(day.year, day.month, day.day, hour, minute, tzinfo=EASTERN)
+            if hour < 5:
+                dt += timedelta(days=1)     # a "12:15 AM" show belongs to the night before
+            rows.append({"title": film, "dt": dt, "url": film_url, "regular": True})
+    return rows
+
+
+def scrape_ifc_center(url, ua, venue="IFC Center", address="323 6th Ave, New York, NY 10014"):
+    """Every showing on IFC Center's home page (about a week ahead), one card per film per day."""
+    _status, text = fetch_text(url, headers={"User-Agent": ua, "Accept": "text/html,*/*;q=0.8"}, timeout=20)
+    rows = parse_ifc_showtimes(text, url)
+    return _cinema_listings(rows, venue, address, borough="manhattan")
+
+
 # Chain cinemas (AMC, Regal, Angelika) from Google's showtimes box through SerpApi (SERPAPI_KEY): one
 # search per cinema, twice a week, kept in serpapi_showtimes.json so daily builds reuse it
 # (serpapi_showtimes.py has the schedule and the budget guards shared with the Boston site).
@@ -19267,7 +19307,7 @@ _ALL_VENUES = [
     {"name": "Sid Gold's Request Room (Piano Karaoke)", "url": "https://www.sidgolds.com/wp-json/tribe/events/v1/events?per_page=50", "ua": UA_CHROME, "scraper": scrape_tribe_events_api, "default_category": "music", "kwargs": {"only_nyc": True}},
     {"name": "Feinstein's/54 Below", "url": "https://54below.org/", "ua": UA_CHROME, "scraper": scrape_html_cards, "default_category": "music", "kwargs": {"link_re": "^/events/(?!livestream)[^/]+/?$", "venue": "Feinstein's/54 Below", "address": "254 W 54th St, New York, NY 10019"}},
     {"name": "Metrograph", "url": "https://metrograph.com/calendar/", "ua": UA_CHROME, "scraper": scrape_html_cards, "default_category": "film", "kwargs": {"link_re": "^/film/", "venue": "Metrograph", "address": "7 Ludlow St, New York, NY 10002"}},
-    {"name": "IFC Center (own calendar)", "url": "https://www.ifccenter.com/", "ua": UA_CHROME, "scraper": scrape_html_cards, "default_category": "film", "kwargs": {"link_re": "^/films/", "venue": "IFC Center", "address": "323 6th Ave, New York, NY 10014"}},
+    {"name": "IFC Center (own calendar)", "url": "https://www.ifccenter.com/", "ua": UA_CHROME, "scraper": scrape_ifc_center, "default_category": "film"},
     {"name": "Anthology Film Archives", "url": "https://www.anthologyfilmarchives.org/film_screenings/calendar", "ua": UA_CHROME, "scraper": scrape_anthology_calendar, "default_category": "film"},
     {"name": "Quad Cinema", "url": "https://quadcinema.com/", "ua": UA_CHROME, "scraper": scrape_quad_cinema, "default_category": "film"},
     {"name": "Cinemart Cinemas (Forest Hills)", "url": "https://www.cinemartcinemas.com/showtimes/", "ua": UA_CHROME, "scraper": scrape_showtimes_rel_grid, "default_category": "film",
