@@ -49,6 +49,7 @@ def render(brand, slugs, links=(), sections=None):
     if (dest !== location.pathname) location.replace(dest + location.hash);
     return;
   }}
+  if (segs[0] === 'e' && segs.length === 2) return;  // an event that's over: the script below offers its venue
   for (var i = segs.length - 1; i >= 0; i--) {{
     if (pages.indexOf(segs[i]) !== -1) {{
       var target = '/' + segs[i] + '/';

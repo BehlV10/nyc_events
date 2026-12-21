@@ -408,6 +408,8 @@ body.comedy-hub.ch-highlights {{ --c-red: #d97706; --c-red-hover: #b45309; --c-a
   padding: 28px 20px 28px;
   border-bottom: 1px solid rgba(255,255,255,0.08);
 }}
+/* The glows are see-through and the header text is always white, so light mode needs the dark ground too */
+.ch-hero {{ background-color: #0c0a10 !important; }}
 .ch-hero-inner {{ max-width: 1260px; margin: 0 auto; }}
 .ch-hero-top {{ text-align: center; margin-bottom: 20px; }}
 .ch-hero h1 {{
