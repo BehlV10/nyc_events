@@ -11440,31 +11440,38 @@ def _cinema_listings(rows, venue, address, lat=None, lng=None, price=None, borou
     return events
 
 
-_IFC_DAY_RE = re.compile(r"^\s*(mon|tue|wed|thu|fri|sat|sun)[a-z]*\.?,?\s+([a-z]{3,9})\.?\s+(\d{1,2})\s*$", re.I)
+_DAY_MARKER_RE = re.compile(
+    r"^\s*(?:(?:mon|tue|wed|thu|fri|sat|sun)[a-z]*\.?,?\s+)?([a-z]{3,9})\.?\s+(\d{1,2})(?:st|nd|rd|th)?\s*$", re.I)
 
 
-def parse_ifc_showtimes(html_text, base="https://www.ifccenter.com/", today=None):
-    """IFC Center's home page lists a week of showtimes: a day heading ("Sun Dec 20"), then each
-    film's title linked to /films/<slug>/ and its times linked to tickets.ifccenter.com.
-    Returns rows for _cinema_listings: {title, dt, url, regular}."""
+def parse_daily_showtimes(html_text, base, film_path_re, ticket_host_re, today=None):
+    """A cinema page that lists days of showtimes in page order: a short day marker ("Sun Dec 20",
+    "Monday December 21"), then films (a link whose path matches film_path_re) each followed by
+    their times (links to the ticketing host matching ticket_host_re). Day panels hidden behind tabs
+    are still in the HTML, so every day on the page is read. Returns rows for _cinema_listings."""
     today = today or datetime.now(EASTERN).date()
     soup = BeautifulSoup(html_text, "html.parser")
+    film_re, ticket_re = re.compile(film_path_re), re.compile(ticket_host_re, re.I)
     rows, day, film, film_url = [], None, None, None
-    for el in soup.find_all(["h1", "h2", "h3", "h4", "h5", "a"]):
-        text = " ".join(el.get_text(" ", strip=True).split())
-        if el.name != "a":
-            m = _IFC_DAY_RE.match(text)
-            if m and _MONTH_ABBR.get(m.group(2).lower()):
-                day = _resolve_year(_MONTH_ABBR[m.group(2).lower()], int(m.group(3)), today)
-                film = film_url = None
+    for el in soup.find_all(True):
+        if el.name in ("script", "style"):
             continue
-        href = urljoin(base, el.get("href") or "")
-        host, path = urlparse(href).netloc.lower(), urlparse(href).path
+        if el.name != "a":
+            text = el.get_text(" ", strip=True)
+            if len(text) <= 30:
+                m = _DAY_MARKER_RE.match(" ".join(text.split()))
+                if m and _MONTH_ABBR.get(m.group(1).lower().rstrip(".")):
+                    day = _resolve_year(_MONTH_ABBR[m.group(1).lower().rstrip(".")], int(m.group(2)), today)
+                    film = film_url = None
+            continue
         if day is None:
             continue
-        if path.startswith("/films/") and "ifccenter.com" in host and text and not _CLOCK_12H_RE.fullmatch(text):
+        text = " ".join(el.get_text(" ", strip=True).split())
+        href = urljoin(base, el.get("href") or "")
+        host, path = urlparse(href).netloc.lower(), urlparse(href).path
+        if film_re.search(path) and text and not _CLOCK_12H_RE.fullmatch(text):
             film, film_url = text, href
-        elif host.startswith("tickets.") and film and _CLOCK_12H_RE.search(text):
+        elif ticket_re.search(host) and film and _CLOCK_12H_RE.search(text):
             hour, minute = _parse_12h_time(text)
             dt = datetime(day.year, day.month, day.day, hour, minute, tzinfo=EASTERN)
             if hour < 5:
@@ -11473,13 +11480,69 @@ def parse_ifc_showtimes(html_text, base="https://www.ifccenter.com/", today=None
     return rows
 
 
+def parse_ifc_showtimes(html_text, base="https://www.ifccenter.com/", today=None):
+    """IFC Center's home page: a week of days, films linked to /films/<slug>/, times on tickets.ifccenter.com."""
+    return parse_daily_showtimes(html_text, base, r"^/films/", r"^tickets\.", today=today)
+
+
+MAX_SHOWINGS_PER_DAY = 80   # more than a small cinema runs in a day: the day markers weren't read
+
+
+def _daily_showtimes_or_cards(url, ua, film_path_re, ticket_host_re, venue, address, card_link_re):
+    _status, text = fetch_text(url, headers={"User-Agent": ua, "Accept": "text/html,*/*;q=0.8"}, timeout=20)
+    rows = parse_daily_showtimes(text, url, film_path_re, ticket_host_re)
+    per_day = {}
+    for r in rows:
+        per_day[r["dt"].date()] = per_day.get(r["dt"].date(), 0) + 1
+    if not rows or max(per_day.values()) > MAX_SHOWINGS_PER_DAY:
+        # No day markers we can read (or every day lumped into one, so dates can't be trusted):
+        # fall back to one card per film rather than wrong dates.
+        return scrape_html_cards(url, ua, link_re=card_link_re, venue=venue, address=address)
+    return _cinema_listings(rows, venue, address, borough="manhattan")
+
+
+def scrape_metrograph(url, ua, venue="Metrograph", address="7 Ludlow St, New York, NY 10002"):
+    """Every showing on Metrograph's showtimes page (a month of day tabs, all in the HTML)."""
+    return _daily_showtimes_or_cards(url, ua, r"^/film/", r"(^|\.)t\.metrograph\.com$|^t\.metrograph",
+                                     venue, address, "^/film/")
+
+
 def scrape_ifc_center(url, ua, venue="IFC Center", address="323 6th Ave, New York, NY 10014"):
     """Every showing on IFC Center's home page (about a week ahead), one card per film per day."""
+    return _daily_showtimes_or_cards(url, ua, r"^/films/", r"^tickets\.", venue, address, "^/films/")
+
+
+def parse_todays_showtimes(html_text, base, film_path_re, today=None):
+    """A "Now Playing" page with no dates: each film linked by film_path_re, then its times as plain
+    text ("2:30PM"). The times are today's schedule. Returns rows for _cinema_listings."""
+    today = today or datetime.now(EASTERN).date()
+    soup = BeautifulSoup(html_text, "html.parser")
+    film_re = re.compile(film_path_re)
+    rows, film, film_url, seen = [], None, None, set()
+    for el in soup.find_all(["a", "li", "span", "p", "div"]):
+        text = " ".join(el.get_text(" ", strip=True).split())
+        if el.name == "a":
+            path = urlparse(urljoin(base, el.get("href") or "")).path
+            if film_re.search(path) and text and not _CLOCK_12H_RE.search(text) and "ticket" not in text.lower():
+                film, film_url = text, urljoin(base, el.get("href"))
+            continue
+        if film and _CLOCK_12H_RE.fullmatch(text):
+            hour, minute = _parse_12h_time(text)
+            dt = datetime(today.year, today.month, today.day, hour, minute, tzinfo=EASTERN)
+            if hour < 5:
+                dt += timedelta(days=1)
+            if (film, dt) not in seen:
+                seen.add((film, dt))
+                rows.append({"title": film, "dt": dt, "url": film_url, "regular": True})
+    return rows
+
+
+def scrape_cinema_village(url, ua, venue="Cinema Village", address="22 E 12th St, New York, NY 10003"):
+    """Today's showings at Cinema Village; falls back to one card per film if the page changes."""
     _status, text = fetch_text(url, headers={"User-Agent": ua, "Accept": "text/html,*/*;q=0.8"}, timeout=20)
-    rows = parse_ifc_showtimes(text, url)
+    rows = parse_todays_showtimes(text, url, r"^/Now-Playing/")
     if not rows:
-        # Page layout changed: fall back to one card per film rather than none.
-        return scrape_html_cards(url, ua, link_re="^/films/", venue=venue, address=address)
+        return scrape_html_cards(url, ua, link_re="^/Now-Playing/", venue=venue, address=address)
     return _cinema_listings(rows, venue, address, borough="manhattan")
 
 
@@ -19309,7 +19372,7 @@ _ALL_VENUES = [
     {"name": "Museum Exhibitions", "url": "https://whitney.org/exhibitions", "ua": UA_CHROME, "scraper": scrape_museum_exhibitions, "default_category": "art"},
     {"name": "Sid Gold's Request Room (Piano Karaoke)", "url": "https://www.sidgolds.com/wp-json/tribe/events/v1/events?per_page=50", "ua": UA_CHROME, "scraper": scrape_tribe_events_api, "default_category": "music", "kwargs": {"only_nyc": True}},
     {"name": "Feinstein's/54 Below", "url": "https://54below.org/", "ua": UA_CHROME, "scraper": scrape_html_cards, "default_category": "music", "kwargs": {"link_re": "^/events/(?!livestream)[^/]+/?$", "venue": "Feinstein's/54 Below", "address": "254 W 54th St, New York, NY 10019"}},
-    {"name": "Metrograph", "url": "https://metrograph.com/calendar/", "ua": UA_CHROME, "scraper": scrape_html_cards, "default_category": "film", "kwargs": {"link_re": "^/film/", "venue": "Metrograph", "address": "7 Ludlow St, New York, NY 10002"}},
+    {"name": "Metrograph", "url": "https://metrograph.com/nyc/", "ua": UA_CHROME, "scraper": scrape_metrograph, "default_category": "film"},
     {"name": "IFC Center (own calendar)", "url": "https://www.ifccenter.com/", "ua": UA_CHROME, "scraper": scrape_ifc_center, "default_category": "film"},
     {"name": "Anthology Film Archives", "url": "https://www.anthologyfilmarchives.org/film_screenings/calendar", "ua": UA_CHROME, "scraper": scrape_anthology_calendar, "default_category": "film"},
     {"name": "Quad Cinema", "url": "https://quadcinema.com/", "ua": UA_CHROME, "scraper": scrape_quad_cinema, "default_category": "film"},
@@ -19317,7 +19380,7 @@ _ALL_VENUES = [
      "kwargs": {"venue": "Cinemart Cinemas", "address": "106-03 Metropolitan Ave, Forest Hills, NY 11375", "lat": 40.7099, "lng": -73.8459, "borough": "queens"}},
     {"name": "Syndicated Bar Theater Kitchen", "url": "https://ticketing.useast.veezi.com/sessions/?siteToken=dxdq5wzbef6bz2sjqt83ytzn1c", "ua": UA_CHROME, "scraper": scrape_veezi_sessions, "default_category": "film",
      "kwargs": {"venue": "Syndicated Bar Theater Kitchen", "address": "40 Bogart St, Brooklyn, NY 11206", "lat": 40.7051, "lng": -73.9338, "borough": "brooklyn"}},
-    {"name": "Cinema Village", "url": "https://www.cinemavillage.com/", "ua": UA_CHROME, "scraper": scrape_html_cards, "default_category": "film", "kwargs": {"link_re": "^/Now-Playing/", "venue": "Cinema Village", "address": "22 E 12th St, New York, NY 10003"}},
+    {"name": "Cinema Village", "url": "https://www.cinemavillage.com/", "ua": UA_CHROME, "scraper": scrape_cinema_village, "default_category": "film"},
     {"name": "Roxy Cinema (Q&As & Events)", "url": "https://www.roxycinemanewyork.com/", "ua": UA_CHROME, "scraper": scrape_html_cards, "default_category": "film", "kwargs": {"link_re": "^/events/[^/]+/?$", "venue": "Roxy Cinema", "address": "2 6th Ave, New York, NY 10013"}},
     {"name": "Rooftop Cinema Club (Midtown)", "url": "https://rooftopcinemaclub.com/new-york/", "ua": UA_CHROME, "scraper": scrape_html_cards, "default_category": "film", "kwargs": {"link_re": "/screenings/", "venue": "Rooftop Cinema Club Midtown"}},
     {"name": "Japan Society", "url": "https://japansociety.org/wp-json/events/v1/data", "ua": UA_CHROME, "scraper": scrape_japan_society, "default_category": "art"},

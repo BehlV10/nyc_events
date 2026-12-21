@@ -51,5 +51,55 @@ class IfcShowtimes(unittest.TestCase):
         self.assertIs(ifc[0]["scraper"], scrapers.scrape_ifc_center)
 
 
+METRO = """
+<div class="calendar"><a href="javascript:void(0)"><span>Today</span><span>December</span><span>20</span></a>
+ <a href="javascript:void(0)"><span>Monday</span><span>December</span><span>21</span></a></div>
+<div id="calendar-list-day-2026-12-20"><div class="date">Dec 20</div>
+ <div class="film"><h4><a href="/film/9999005150-gertrud/">Gertrud</a></h4>
+  <a href="https://t.metrograph.com/Ticketing/visSelectTickets.aspx?txtSessionId=1">3:30pm</a></div></div>
+<div id="calendar-list-day-2026-12-21" style="display:none"><div class="date">Dec 21</div>
+ <div class="film"><h4><a href="https://metrograph.com/film/9999005150-gertrud/">Gertrud</a></h4>
+  <a href="https://t.metrograph.com/Ticketing/visSelectTickets.aspx?txtSessionId=2">1:00pm</a>
+  <a href="https://t.metrograph.com/Ticketing/visSelectTickets.aspx?txtSessionId=3">7:15pm</a></div>
+ <div class="film"><h4><a href="/film/9999000036-taxi-driver/">Taxi Driver</a></h4><p>Opens Dec 26</p>
+  <a href="https://t.metrograph.com/Ticketing/visSelectTickets.aspx?txtSessionId=4">9:45pm</a></div></div>
+"""
+
+
+class MetrographShowtimes(unittest.TestCase):
+    def test_hidden_day_panels_are_read(self):
+        rows = scrapers.parse_daily_showtimes(METRO, "https://metrograph.com/nyc/", r"^/film/",
+                                              r"(^|\.)t\.metrograph\.com$", today=date(2026, 12, 20))
+        got = [(r["title"], r["dt"].strftime("%m-%d %H:%M")) for r in rows]
+        self.assertEqual(got, [("Gertrud", "12-20 15:30"), ("Gertrud", "12-21 13:00"),
+                               ("Gertrud", "12-21 19:15"), ("Taxi Driver", "12-21 21:45")])
+
+    def test_lumped_days_fall_back_to_cards(self):
+        one_day = "<div>Dec 20</div>" + "".join(
+            f'<h4><a href="/film/{i}-f/">Film {i}</a></h4><a href="https://t.metrograph.com/x?{i}">7:00pm</a>'
+            for i in range(90))
+        with mock.patch.object(scrapers, "fetch_text", return_value=(200, one_day)), \
+                mock.patch.object(scrapers, "scrape_html_cards", return_value=["card"]):
+            self.assertEqual(scrapers.scrape_metrograph("https://metrograph.com/nyc/", "ua"), ["card"])
+
+    def test_registered(self):
+        m = [v for v in scrapers.VENUES if v["name"] == "Metrograph"]
+        self.assertIs(m[0]["scraper"], scrapers.scrape_metrograph)
+
+
+class CinemaVillageToday(unittest.TestCase):
+    def test_now_playing_times_are_today(self):
+        html = """<h2>Now Playing</h2>
+        <div><h3><a href="/Now-Playing/elsinore.html">Elsinore</a></h3>
+          <ul><li>3:00PM</li><li>5:30PM</li><li>8:00PM</li></ul>
+          <a href="https://www.fandango.com/cinema-village-aaefn/theater-page">buy tickets ></a></div>
+        <div><h3><a href="/Now-Playing/ink.html">Ink</a></h3><ul><li>2:30PM</li></ul></div>"""
+        rows = scrapers.parse_todays_showtimes(html, "https://www.cinemavillage.com/", r"^/Now-Playing/",
+                                               today=date(2026, 12, 21))
+        self.assertEqual([(r["title"], r["dt"].strftime("%m-%d %H:%M")) for r in rows],
+                         [("Elsinore", "12-21 15:00"), ("Elsinore", "12-21 17:30"), ("Elsinore", "12-21 20:00"),
+                          ("Ink", "12-21 14:30")])
+
+
 if __name__ == "__main__":
     unittest.main()
