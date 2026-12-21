@@ -19,7 +19,10 @@
    "address": "2 Columbus Circle, New York, NY 10019",
    "hood": "Midtown West",
    "lat": 40.767716,
-   "lng": -73.982252
+   "lng": -73.982252,
+   "tags": [
+    "design"
+   ]
   },
   {
    "name": "Poster House",
@@ -28,7 +31,10 @@
    "address": "119 W 23rd St, New York, NY 10011",
    "hood": "Chelsea",
    "lat": 40.743189,
-   "lng": -73.993332
+   "lng": -73.993332,
+   "tags": [
+    "design"
+   ]
   },
   {
    "name": "The Museum at FIT",
@@ -39,7 +45,10 @@
    "hours": "We-Fr 12:00-20:00; Sa,Su 10:00-17:00",
    "free": true,
    "lat": 40.746872,
-   "lng": -73.994255
+   "lng": -73.994255,
+   "tags": [
+    "design"
+   ]
   },
   {
    "name": "New-York Historical Society",
@@ -49,7 +58,10 @@
    "hood": "Upper West Side",
    "hours": "Tu-Th,Sa,Su 11:00-17:00; Fr 11:00-20:00",
    "lat": 40.778984,
-   "lng": -73.974021
+   "lng": -73.974021,
+   "tags": [
+    "history"
+   ]
   },
   {
    "name": "Leslie-Lohman Museum of Art",
@@ -68,7 +80,10 @@
    "hood": "Tribeca",
    "free": true,
    "lat": 40.717769,
-   "lng": -74.002233
+   "lng": -74.002233,
+   "tags": [
+    "local"
+   ]
   },
   {
    "name": "Socrates Sculpture Park",
@@ -78,7 +93,11 @@
    "hood": "Astoria",
    "free": true,
    "lat": 40.767615,
-   "lng": -73.936219
+   "lng": -73.936219,
+   "tags": [
+    "outdoor",
+    "sculpture"
+   ]
   },
   {
    "name": "Center for Architecture",
@@ -88,7 +107,10 @@
    "hood": "Greenwich Village",
    "free": true,
    "lat": 40.728568,
-   "lng": -73.998628
+   "lng": -73.998628,
+   "tags": [
+    "design"
+   ]
   },
   {
    "name": "Museum of the City of New York",
@@ -99,7 +121,10 @@
    "hood": "East Harlem",
    "hours": "Mo,Tu,Th,Fr 10:00-17:00; We 10:00-21:00; Sa,Su 10:00-18:00",
    "lat": 40.792527,
-   "lng": -73.951802
+   "lng": -73.951802,
+   "tags": [
+    "history"
+   ]
   },
   {
    "name": "The Jewish Museum",
@@ -128,7 +153,10 @@
    "address": "84 Ludlow St, New York, NY 10002",
    "hood": "Lower East Side",
    "lat": 40.718221,
-   "lng": -73.989223
+   "lng": -73.989223,
+   "tags": [
+    "photo"
+   ]
   },
   {
    "name": "The Bronx Museum of the Arts",
@@ -149,7 +177,10 @@
    "hood": "DUMBO",
    "free": true,
    "lat": 40.703805,
-   "lng": -73.9896
+   "lng": -73.9896,
+   "tags": [
+    "local"
+   ]
   },
   {
    "name": "The Kitchen",
@@ -159,7 +190,10 @@
    "hood": "Chelsea",
    "free": true,
    "lat": 40.745307,
-   "lng": -74.006295
+   "lng": -74.006295,
+   "tags": [
+    "local"
+   ]
   },
   {
    "name": "White Columns",
@@ -169,7 +203,10 @@
    "hood": "West Village",
    "free": true,
    "lat": 40.738815,
-   "lng": -74.00818
+   "lng": -74.00818,
+   "tags": [
+    "local"
+   ]
   },
   {
    "name": "Weeksville Heritage Center",
@@ -178,7 +215,10 @@
    "address": "158 Buffalo Ave, Brooklyn, NY 11213",
    "hood": "Crown Heights",
    "lat": 40.673905,
-   "lng": -73.925152
+   "lng": -73.925152,
+   "tags": [
+    "history"
+   ]
   },
   {
    "name": "Museum of the Moving Image",
@@ -188,7 +228,10 @@
    "address": "36-01 35th Ave, Astoria, NY 11106",
    "hood": "Astoria",
    "lat": 40.756274,
-   "lng": -73.9244
+   "lng": -73.9244,
+   "tags": [
+    "media"
+   ]
   },
   {
    "name": "Queens Museum",
@@ -209,7 +252,10 @@
    "hood": "Red Hook",
    "free": true,
    "lat": 40.679356,
-   "lng": -74.011806
+   "lng": -74.011806,
+   "tags": [
+    "local"
+   ]
   },
   {
    "name": "Swiss Institute",
@@ -606,8 +652,11 @@
    "name": "Tara Downs",
    "kind": "gallery",
    "page": "https://taradowns.com/exhibitions",
-   "hood": "",
-   "free": true
+   "hood": "SoHo",
+   "free": true,
+   "address": "424 Broadway, Floor 3, New York, NY 10013",
+   "lat": 40.719637,
+   "lng": -74.001591
   },
   {
    "name": "François Ghebaly",
@@ -627,7 +676,10 @@
    "hood": "Chelsea",
    "free": true,
    "lat": 40.74864,
-   "lng": -74.003564
+   "lng": -74.003564,
+   "tags": [
+    "photo"
+   ]
   },
   {
    "name": "Howard Greenberg Gallery",
@@ -637,7 +689,10 @@
    "hood": "Midtown East",
    "free": true,
    "lat": 40.76231,
-   "lng": -73.972258
+   "lng": -73.972258,
+   "tags": [
+    "photo"
+   ]
   },
   {
    "name": "Edwynn Houk Gallery",
@@ -647,7 +702,10 @@
    "hood": "Midtown East",
    "free": true,
    "lat": 40.761213,
-   "lng": -73.97516
+   "lng": -73.97516,
+   "tags": [
+    "photo"
+   ]
   },
   {
    "name": "Leila Heller Gallery",
@@ -758,13 +816,6 @@
    "free": true,
    "lat": 40.721741,
    "lng": -73.992067
-  },
-  {
-   "name": "Timothy Taylor",
-   "kind": "gallery",
-   "page": "https://timothytaylor.com/exhibitions/",
-   "hood": "",
-   "free": true
   },
   {
    "name": "Venus Over Manhattan",
@@ -890,8 +941,11 @@
    "name": "Galerie Eva Presenhuber",
    "kind": "gallery",
    "page": "https://www.presenhuber.com/exhibitions",
-   "hood": "",
-   "free": true
+   "hood": "NoHo",
+   "free": true,
+   "address": "39 Great Jones St, New York, NY 10012",
+   "lat": 40.726986,
+   "lng": -73.993156
   },
   {
    "name": "David Nolan Gallery",
@@ -922,13 +976,6 @@
    "free": true,
    "lat": 40.749733,
    "lng": -74.003275
-  },
-  {
-   "name": "Gallery 1957",
-   "kind": "gallery",
-   "page": "https://www.gallery1957.com/exhibitions",
-   "hood": "",
-   "free": true
   },
   {
    "name": "Marc Straus",
@@ -998,7 +1045,10 @@
    "hood": "Lower East Side",
    "free": true,
    "lat": 40.719945,
-   "lng": -73.990218
+   "lng": -73.990218,
+   "tags": [
+    "media"
+   ]
   },
   {
    "name": "Andrew Edlin Gallery",
@@ -1064,7 +1114,6 @@
    "name": "Brooklyn Museum",
    "kind": "museum",
    "page": "https://www.brooklynmuseum.org/exhibitions",
-   "manual": true,
    "address": "200 Eastern Pkwy, Brooklyn, NY 11238",
    "hood": "Prospect Heights",
    "lat": 40.671095,
@@ -1078,7 +1127,10 @@
    "address": "2 E 91st St, New York, NY 10128",
    "hood": "Upper East Side",
    "lat": 40.78464,
-   "lng": -73.958066
+   "lng": -73.958066,
+   "tags": [
+    "design"
+   ]
   },
   {
    "name": "The Frick Collection",
@@ -1142,7 +1194,10 @@
    "address": "9-01 33rd Rd, Long Island City, NY 11106",
    "hood": "Long Island City",
    "lat": 40.766796,
-   "lng": -73.93836
+   "lng": -73.93836,
+   "tags": [
+    "sculpture"
+   ]
   },
   {
    "name": "Neue Galerie New York",
@@ -1194,7 +1249,10 @@
    "address": "200 Central Park West, New York, NY 10024",
    "hood": "Upper West Side",
    "lat": 40.783418,
-   "lng": -73.97079
+   "lng": -73.97079,
+   "tags": [
+    "history"
+   ]
   },
   {
    "name": "Japan Society",
@@ -1269,7 +1327,10 @@
    "page": "https://www.ceyssonbenetiere.com/en/exhibitions",
    "only_nyc": true,
    "hood": "Upper East Side",
-   "free": true
+   "free": true,
+   "address": "956 Madison Ave, New York, NY 10021",
+   "lat": 40.77387,
+   "lng": -73.963999
   },
   {
    "name": "Aperture",
@@ -1280,7 +1341,10 @@
    "hood": "Chelsea",
    "free": true,
    "lat": 40.751437,
-   "lng": -74.003484
+   "lng": -74.003484,
+   "tags": [
+    "photo"
+   ]
   },
   {
    "name": "SculptureCenter",
@@ -1289,27 +1353,109 @@
    "address": "44-19 Purves St, Long Island City, NY 11101",
    "hood": "Long Island City",
    "lat": 40.747176,
-   "lng": -73.941203
+   "lng": -73.941203,
+   "tags": [
+    "sculpture"
+   ]
   },
   {
    "name": "SVA Galleries",
    "kind": "gallery",
    "page": "https://sva.edu/galleries",
    "link": "^/events/[^/]+/?$",
-   "free": true
+   "free": true,
+   "places": [
+    {
+     "match": "Flatiron Gallery",
+     "name": "SVA Flatiron Gallery",
+     "address": "133 W 21st St, New York, NY 10011",
+     "hood": "Chelsea",
+     "lat": 40.742067,
+     "lng": -73.994653
+    },
+    {
+     "match": "Gramercy Gallery",
+     "name": "SVA Gramercy Gallery",
+     "address": "209 E 23rd St, New York, NY 10010",
+     "hood": "Gramercy",
+     "lat": 40.738576,
+     "lng": -73.982386
+    },
+    {
+     "match": "Chelsea Gallery",
+     "name": "SVA Chelsea Gallery",
+     "address": "601 W 26th St, 15th Floor, New York, NY 10001",
+     "hood": "Chelsea",
+     "lat": 40.750866,
+     "lng": -74.005658
+    }
+   ],
+   "tags": [
+    "student",
+    "local"
+   ]
   },
   {
    "name": "Public Art Fund",
    "kind": "museum",
    "page": "https://www.publicartfund.org/exhibitions",
    "skip": "On view at (?!.*New York)|Originally on view",
-   "free": true
+   "free": true,
+   "places": [
+    {
+     "match": "Doris C\\.? Freedman|Central Park",
+     "name": "Doris C. Freedman Plaza",
+     "address": "Doris C. Freedman Plaza, 5th Ave & 60th St, New York, NY",
+     "lat": 40.76476,
+     "lng": -73.97264,
+     "hood": "Central Park"
+    },
+    {
+     "match": "Brooklyn Bridge Park",
+     "name": "Brooklyn Bridge Park, Pier 1",
+     "address": "Brooklyn Bridge Park, Pier 1, Brooklyn, NY 11201",
+     "lat": 40.70206,
+     "lng": -73.99657,
+     "hood": "DUMBO"
+    },
+    {
+     "match": "City Hall Park",
+     "name": "City Hall Park",
+     "address": "City Hall Park, New York, NY 10007",
+     "lat": 40.71273,
+     "lng": -74.00678,
+     "hood": "Financial District"
+    },
+    {
+     "match": "MetroTech",
+     "name": "MetroTech Commons",
+     "address": "MetroTech Commons, Brooklyn, NY 11201",
+     "lat": 40.69396,
+     "lng": -73.9864,
+     "hood": "Downtown Brooklyn"
+    },
+    {
+     "match": "Flushing Meadows",
+     "name": "Flushing Meadows Corona Park",
+     "address": "Flushing Meadows Corona Park, Queens, NY",
+     "lat": 40.74595,
+     "lng": -73.84462,
+     "hood": "Flushing Meadows"
+    }
+   ],
+   "tags": [
+    "outdoor"
+   ]
   },
   {
    "name": "Peter Blum Gallery",
    "kind": "gallery",
    "page": "https://www.peterblumgallery.com/exhibitions",
-   "free": true
+   "free": true,
+   "address": "176 Grand St, New York, NY 10013",
+   "hood": "SoHo",
+   "lat": 40.719531,
+   "lng": -73.997723
   },
   {
    "name": "Claire Oliver Gallery",
@@ -1329,7 +1475,10 @@
    "hood": "Greenwich Village",
    "free": true,
    "lat": 40.729833,
-   "lng": -73.996425
+   "lng": -73.996425,
+   "tags": [
+    "local"
+   ]
   },
   {
    "name": "Yancey Richardson",
@@ -1390,7 +1539,10 @@
    "hood": "Bushwick",
    "free": true,
    "lat": 40.706734,
-   "lng": -73.920421
+   "lng": -73.920421,
+   "tags": [
+    "local"
+   ]
   },
   {
    "name": "Ronald Feldman Gallery",
@@ -1420,7 +1572,11 @@
    "hood": "Flatiron",
    "free": true,
    "lat": 40.741166,
-   "lng": -73.988263
+   "lng": -73.988263,
+   "tags": [
+    "outdoor",
+    "sculpture"
+   ]
   },
   {
    "name": "Interference Archive",
@@ -1430,7 +1586,11 @@
    "hood": "Park Slope",
    "free": true,
    "lat": 40.670526,
-   "lng": -73.985726
+   "lng": -73.985726,
+   "tags": [
+    "history",
+    "local"
+   ]
   },
   {
    "name": "ISCP",
@@ -1441,13 +1601,20 @@
    "hood": "East Williamsburg",
    "free": true,
    "lat": 40.714397,
-   "lng": -73.935216
+   "lng": -73.935216,
+   "tags": [
+    "local"
+   ]
   },
   {
    "name": "George Adams Gallery",
    "kind": "gallery",
    "page": "https://www.georgeadamsgallery.com/exhibitions",
-   "free": true
+   "free": true,
+   "address": "38 Walker St, New York, NY 10013",
+   "hood": "Tribeca",
+   "lat": 40.719061,
+   "lng": -74.003339
   },
   {
    "name": "Craig F. Starr Gallery",
@@ -1467,7 +1634,10 @@
    "hood": "Chelsea",
    "free": true,
    "lat": 40.746416,
-   "lng": -74.006801
+   "lng": -74.006801,
+   "tags": [
+    "photo"
+   ]
   },
   {
    "name": "Bard Graduate Center Gallery",
@@ -1477,7 +1647,11 @@
    "address": "18 W 86th St, New York, NY 10024",
    "hood": "Upper West Side",
    "lat": 40.785646,
-   "lng": -73.970331
+   "lng": -73.970331,
+   "tags": [
+    "design",
+    "history"
+   ]
   },
   {
    "name": "Alexandre Gallery",
@@ -1499,7 +1673,10 @@
    "hood": "Tribeca",
    "free": true,
    "lat": 40.719067,
-   "lng": -74.004593
+   "lng": -74.004593,
+   "tags": [
+    "local"
+   ]
   },
   {
    "name": "Theta",
@@ -1517,7 +1694,14 @@
    "kind": "gallery",
    "page": "https://www.microscopegallery.com/exhibitions",
    "link": "^/(?!exhibitions|about|contact|artists|news|shop|press|events|visit|support|info|home|past|archive|cart|search|privacy|subscribe)[a-z0-9][a-z0-9_-]+/?$",
-   "free": true
+   "free": true,
+   "address": "525 W 29th St, 2nd Floor, New York, NY 10001",
+   "hood": "Chelsea",
+   "tags": [
+    "media"
+   ],
+   "lat": 40.751881,
+   "lng": -74.002309
   },
   {
    "name": "Lubov",
@@ -1546,14 +1730,201 @@
    "kind": "gallery",
    "page": "https://www.pratt.edu/about/exhibitions/",
    "link": "^/events/[^/]+/?$",
-   "free": true
+   "free": true,
+   "places": [
+    {
+     "match": "Pratt Manhattan|14th Street",
+     "name": "Pratt Manhattan Gallery",
+     "address": "144 W 14th St, New York, NY 10011",
+     "hood": "Chelsea",
+     "lat": 40.738135,
+     "lng": -73.998845
+    },
+    {
+     "match": "Steuben",
+     "name": "Steuben Gallery, Pratt",
+     "address": "200 Willoughby Ave, Brooklyn, NY 11205",
+     "hood": "Clinton Hill",
+     "lat": 40.692157,
+     "lng": -73.962649
+    }
+   ],
+   "tags": [
+    "student",
+    "local"
+   ]
   },
   {
    "name": "Debra Force Fine Art",
    "kind": "gallery",
    "page": "https://www.debraforce.com/exhibitions",
    "hood": "Upper East Side",
-   "free": true
+   "free": true,
+   "address": "13 E 69th St, Suite 4F, New York, NY 10021",
+   "lat": 40.770079,
+   "lng": -73.967242
+  },
+  {
+   "name": "Blue Mountain Gallery",
+   "kind": "gallery",
+   "page": "https://www.bluemountaingallery.org/",
+   "mode": "text",
+   "address": "547 W 27th St, Suite 200, New York, NY 10001",
+   "hood": "Chelsea",
+   "free": true,
+   "tags": [
+    "local"
+   ],
+   "lat": 40.750823,
+   "lng": -74.003635
+  },
+  {
+   "name": "Ceres Gallery",
+   "kind": "gallery",
+   "page": "https://www.ceresgallery.org/",
+   "mode": "text",
+   "address": "547 W 27th St, Suite 201, New York, NY 10001",
+   "hood": "Chelsea",
+   "free": true,
+   "tags": [
+    "local"
+   ],
+   "lat": 40.750823,
+   "lng": -74.003635
+  },
+  {
+   "name": "Viridian Artists",
+   "kind": "gallery",
+   "page": "https://www.viridianartists.com/exhibitions",
+   "mode": "text",
+   "address": "548 W 28th St, Suite 632, New York, NY 10001",
+   "hood": "Chelsea",
+   "free": true,
+   "tags": [
+    "local"
+   ],
+   "lat": 40.751437,
+   "lng": -74.003484
+  },
+  {
+   "name": "Pen + Brush",
+   "kind": "gallery",
+   "page": "https://penandbrush.org/exhibitions/",
+   "address": "29 E 22nd St, New York, NY 10010",
+   "hood": "Flatiron",
+   "free": true,
+   "tags": [
+    "local"
+   ],
+   "lat": 40.740324,
+   "lng": -73.988598
+  },
+  {
+   "name": "Underdonk",
+   "kind": "gallery",
+   "page": "https://www.underdonk.com/exhibitions",
+   "address": "297 Grand St, 3rd Floor, New York, NY 10002",
+   "hood": "Lower East Side",
+   "free": true,
+   "tags": [
+    "local"
+   ],
+   "lat": 40.717509,
+   "lng": -73.991931
+  },
+  {
+   "name": "Amos Eno Gallery",
+   "kind": "gallery",
+   "page": "https://www.amoseno.org/current",
+   "mode": "text",
+   "title_after": true,
+   "address": "191 Henry St, New York, NY 10002",
+   "hood": "Lower East Side",
+   "free": true,
+   "tags": [
+    "local"
+   ],
+   "lat": 40.713623,
+   "lng": -73.987938
+  },
+  {
+   "name": "Westbeth Gallery",
+   "kind": "gallery",
+   "page": "https://westbeth.org/current-exhibition/",
+   "mode": "text",
+   "address": "55 Bethune St, New York, NY 10014",
+   "hood": "West Village",
+   "free": true,
+   "tags": [
+    "local"
+   ],
+   "lat": 40.736905,
+   "lng": -74.008503
+  },
+  {
+   "name": "Abrons Arts Center",
+   "kind": "gallery",
+   "page": "https://www.abronsartscenter.org/exhibitions",
+   "link": "^/programs/[^/?#]*[a-z0-9]/?$",
+   "skip": "Under the Radar",
+   "address": "466 Grand St, New York, NY 10002",
+   "hood": "Lower East Side",
+   "free": true,
+   "tags": [
+    "local"
+   ],
+   "lat": 40.715228,
+   "lng": -73.984114
+  },
+  {
+   "name": "Lehman College Art Gallery",
+   "kind": "gallery",
+   "page": "https://www.lehmangallery.org/exhibitions",
+   "mode": "text",
+   "address": "250 Bedford Park Blvd W, Bronx, NY 10468",
+   "hood": "Bedford Park",
+   "free": true,
+   "lat": 40.874628,
+   "lng": -73.892112
+  },
+  {
+   "name": "Jamaica Center for Arts & Learning",
+   "kind": "gallery",
+   "page": "https://www.jcal.org/current-exhibitions",
+   "mode": "text",
+   "address": "161-04 Jamaica Ave, Jamaica, NY 11432",
+   "hood": "Jamaica",
+   "free": true,
+   "tags": [
+    "local"
+   ],
+   "lat": 40.703966,
+   "lng": -73.798445
+  },
+  {
+   "name": "BWAC",
+   "kind": "gallery",
+   "page": "https://www.bwac.org/exhibitions",
+   "link": "^/exhibition-content/[^/?#]*[a-z0-9]/?$",
+   "address": "481 Van Brunt St, Brooklyn, NY 11231",
+   "hood": "Red Hook",
+   "free": true,
+   "tags": [
+    "local"
+   ],
+   "lat": 40.674035,
+   "lng": -74.016696
+  },
+  {
+   "name": "Wave Hill",
+   "kind": "museum",
+   "page": "https://www.wavehill.org/",
+   "link": "^/calendar/[^/?#]*[a-z0-9]/?$",
+   "skip": "Closing|Closed|Solstice|Weekend|Walk\\b|Workshop|Family|Tour|Class|Yoga|Concert|Tai Chi|Market",
+   "address": "4900 Independence Ave, Bronx, NY 10471",
+   "hood": "Riverdale",
+   "lat": 40.897883,
+   "lng": -73.911269
   }
  ],
  "shows": [
