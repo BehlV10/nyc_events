@@ -1205,10 +1205,20 @@ JS = """<script>
       .setPopup(new maplibregl.Popup({offset: 14, maxWidth: '280px', className: 'ex-pop'}).setHTML(html)).addTo(map);
     markers.push(m); return m;
   }
+  function spread(lls) {  /* galleries in one building: fan their pins out in a small ring so each can be tapped */
+    var seen = {};
+    lls.forEach(function (x) { var k = x[0].toFixed(5) + ',' + x[1].toFixed(5); (seen[k] = seen[k] || []).push(x); });
+    return lls.map(function (x) {
+      var k = x[0].toFixed(5) + ',' + x[1].toFixed(5), grp = seen[k], i = grp.indexOf(x);
+      if (grp.length < 2) return x;
+      var a = 2 * Math.PI * i / grp.length, r = 0.0002;
+      return [x[0] + r * Math.cos(a) / Math.cos(x[1] * Math.PI / 180), x[1] + r * Math.sin(a)];
+    });
+  }
   function fit(lls) {
     if (!lls.length) return;
     var b = new maplibregl.LngLatBounds(lls[0], lls[0]); lls.forEach(function (x) { b.extend(x); });
-    map.fitBounds(b, {padding: 50, maxZoom: 16, duration: 0});
+    map.fitBounds(b, {padding: 50, maxZoom: 17, duration: 0});
   }
   function drawVenues(cards) {
     clear(); walkOn = null;
@@ -1218,7 +1228,8 @@ JS = """<script>
       var v = c.dataset.venue; if (!by[v]) { by[v] = {ll: [+c.dataset.lng, +c.dataset.lat], cards: []}; order.push(v); }
       by[v].cards.push(c);
     });
-    order.forEach(function (v) {
+    var placed = spread(order.map(function (v) { return by[v].ll; }));
+    order.forEach(function (v, vi) {
       var x = by[v], kind = x.cards[0].dataset.kind;
       var rows = x.cards.slice(0, 6).map(function (c) {
         var a = c.querySelector('h3 a'), w = c.querySelector('.ex-dates');
@@ -1226,14 +1237,14 @@ JS = """<script>
                (w ? '<small>' + esc(w.textContent) + '</small>' : '') + '</li>';
       }).join('') + (x.cards.length > 6 ? '<li><small>+' + (x.cards.length - 6) + ' more</small></li>' : '');
       var open = x.cards[0].querySelector('.ex-open');
-      pin(x.ll, x.cards.length > 1 ? String(x.cards.length) : '', kind === 'museum' ? 'is-museum' : 'is-gallery',
+      pin(placed[vi], x.cards.length > 1 ? String(x.cards.length) : '', kind === 'museum' ? 'is-museum' : 'is-gallery',
           '<strong>' + esc(v) + '</strong>' + (open && open.textContent ? '<em>' + esc(open.textContent) + '</em>' : '') + '<ul>' + rows + '</ul>');
     });
     fit(order.map(function (v) { return by[v].ll; }));
   }
   function drawWalk(det) {
     clear(); walkOn = det;
-    var stops = JSON.parse(det.getAttribute('data-stops')), lls = stops.map(function (s) { return [s.ll[1], s.ll[0]]; });
+    var stops = JSON.parse(det.getAttribute('data-stops')), lls = spread(stops.map(function (s) { return [s.ll[1], s.ll[0]]; }));
     map.addSource('ex-route', {type: 'geojson', data: {type: 'Feature', geometry: {type: 'LineString', coordinates: lls}}});
     map.addLayer({id: 'ex-route', type: 'line', source: 'ex-route', paint: {'line-color': '#f472b6', 'line-width': 3, 'line-dasharray': [2, 1.5]}});
     route = true;
