@@ -58,6 +58,7 @@ from scrapers import (
 from holiday_themes import HOLIDAYS, HOLIDAY_KEYS, greeting_html, holiday_calendar, holiday_on, holiday_theme_css
 from lgbtq import is_lgbtq_event
 from newsletter import PAGE_SLUG as NEWSLETTER_SLUG, newsletter_signup_html
+import ux_home
 from light_theme import LIGHT_THEME_CSS
 from scrapers import (  # noqa: E402
     theater_only_by_lookalike,
@@ -3064,13 +3065,15 @@ def _cinema_title_key(name):
     return re.sub(r"[^a-z0-9]+", " ", t.lower()).strip()
 
 
+_FILM_FORMAT_RE = re.compile(r"(?i)\b(35|70|16)\s?mm\b")
 _SPECIAL_SCREENING_RE = re.compile(
-    r"(?i)\b(q\s?&\s?a|premiere|festival|35\s?mm|70\s?mm|16\s?mm|in person|director|discussion|talkback|"
+    r"(?i)\b(q\s?&\s?a|premiere|festival|in person|director|discussion|talkback|"
     r"sneak|preview|party|sing-?along|quote-?along|marathon|introduced|intro by|conversation)\b")
 
 
 def is_special_screening(e):
-    """A screening worth the main calendar: a Q&A, 35mm print, premiere, festival or party."""
+    """A screening worth the main calendar: a Q&A, premiere, festival or party. A 35mm or 70mm print shown
+    once counts too, but not a new release on 70mm several times a day (see _mark_regular_cinema_runs)."""
     return bool(_SPECIAL_SCREENING_RE.search(f"{e.get('name') or ''} {e.get('film_note') or ''}"))
 
 
@@ -3689,6 +3692,8 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
             e["_avail"] = sold_out_state(e, is_recurring(e))
         return e["_avail"]
 
+    rendered_cards = []  # words of every card in page order, for the search index
+
     def render_event(e):
         raw_title = e.get("name") or "Untitled"
         title = escape(raw_title)
@@ -3709,7 +3714,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
         elif price_raw:
             price_tag = f'<span class="price">{price_raw}</span>'
         else:
-            price_tag = ""
+            price_tag = '<span class="price none">Price not listed</span>'
         avail = avail_of(e)
         price_tag += sold_out_badge(avail)
 
@@ -3779,7 +3784,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
         else:
             venue_html = f'{community_badge}{subarea_tag}'.strip()
 
-        cal_html = '<span class="cal-links"><button type="button" class="cal-btn gcal-btn">+ GCal</button> <button type="button" class="cal-btn ics-btn">+ .ics</button></span>' if e.get("date") else ""
+        cal_html = '<button type="button" class="cal-btn" aria-label="Add to calendar" title="Add to calendar" aria-haspopup="menu" aria-expanded="false">📅</button>' if e.get("date") else ""
 
         raw_desc = (e.get("description") or "").replace("***", "").replace("**", "").replace("__", "").replace("`", "").strip()
         if "[" in raw_desc:
@@ -3827,18 +3832,28 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
         hl_class = (" highlighted spotlight" if hl.get("spotlight") else " highlighted") if hl else ""
         hl_attr = ' data-highlight="true"' if hl else ""
         b_text = (hl.get("badge") or "Editor's Pick") if hl else ""
-        hl_badge = f'<span class="badge-highlight">✨ {escape(b_text)}</span>' if hl else ""
+        hl_badge = f'<span class="badge-highlight">✨ {escape(b_text.replace("✨", "").strip())}</span>' if hl else ""
         hl_note = f'<div class="curator-note"><span class="note-label">Why we picked it:</span> {escape(hl["note"])}</div>' if (hl and hl.get("note")) else ""
         body_desc = hl_note or desc_html
 
         # Flags are emitted only when true (the page tests `=== 'true'`), and nothing that the
         # page can derive (subarea name, HH:MM) is repeated per event: deferred days are ~17k <li>s.
         flag_attrs = (' data-soldout="true"' if avail else "") + hl_attr + (' data-free="true"' if free_flag == "true" else "") + (' data-lgbtq="true"' if is_lgbtq_event(e) else "")
+        flag_attrs += ux_home.price_attr(eff_price, free_kind)
+        if e.get("_show_id"):
+            flag_attrs += f' data-show="{e["_show_id"]}"'
         li_class = ("event soldout" if avail else "event") + hl_class
+        rendered_cards.append({
+            "main": f'{raw_title} {venue} {source if not _is_aggregator_source(source) else ""} {presenter} {sub_name or ""} '
+                    f'{city_labels.get(city, "")} {cat} {bucket} {MUSIC_GENRES[genre]["label"] if genre else ""}',
+            "more": desc,
+            "flags": [f for f, on in (("free", is_free), ("pick", hl), ("lgbtq", "data-lgbtq" in flag_attrs),
+                                      ("under20", (ux_home.lowest_price(eff_price, free_kind) or 0) < 20 and "data-price" in flag_attrs)) if on],
+        })
         return _compact_li(f'''<li class="{li_class}" data-cat="{escape(cat)}" data-bucket="{escape(bucket)}"{genre_attr} data-venue="{escape(source)}"{pres_attr} data-city="{escape(city)}" data-subarea="{escape(sub_slug)}" data-recur="{recur_flag}"{flag_attrs}{epoch_attr}{time_attr}{geo_attrs}>
           <div class="when">{escape(format_when(e))}{_other_times_html(e)}{_more_dates_html(e)}</div>
-          <div class="what"><button type="button" class="star-btn" aria-label="Add to My Schedule">☆</button>{link}{price_tag}{hl_badge}{guestlist_badge}{meetup_badge}{recur_badge}
-            <div class="venue-tag">{cat_tag} · {venue_html}{extra_html}{cal_html}</div>
+          <div class="what"><button type="button" class="star-btn" aria-label="Add to My Schedule">☆</button>{link}{hl_badge}{guestlist_badge}{meetup_badge}{recur_badge}
+            <div class="venue-tag">{price_tag} · {cat_tag} · {venue_html}{extra_html}{cal_html}</div>
             {body_desc}
           </div>
         </li>''')
@@ -3859,6 +3874,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
             accent = CATEGORY_STYLES.get(cats[0], CATEGORY_STYLES["other"])[0] if cats else CATEGORY_STYLES["other"][0]
             # Sold-out and full listings go last (they're hidden while "Skip sold-out events" is on).
             bucket_events = sorted(bucket_events, key=lambda e: bool(avail_of(e)))
+            ux_home.mark_repeat_shows(bucket_events, "s")
             items = "\n".join(render_event(e) for e in bucket_events)
             bucket_blocks.append(f'''
             <div class="bucket" data-bucket="{escape(bname)}" style="--accent:{accent};">
@@ -3874,7 +3890,8 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     today = datetime.now(tz).date()
     today_iso = today.isoformat()
 
-    def _render_day_section(heading_html, events, date_attr=""):
+    def _render_day_section(heading_html, events, date_attr="", rest_out=None):
+        """One day. With rest_out (a list), boroughs outside the default view are appended there instead."""
         by_city = {c: [] for c in city_day_order}
         for e in events:
             geo = _resolve_geo(e)
@@ -3885,9 +3902,10 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
             city_events = by_city.get(cname) or []
             if not city_events:
                 continue
-            city_blocks.append(f'''
+            later = rest_out is not None and cname not in default_view_cities
+            (rest_out if later else city_blocks).append(f'''
           <div class="city-section" data-city="{escape(cname)}">
-            <h3 class="city-head"><span class="city-pill"><span class="city-dot"></span>{escape(city_labels[cname])}</span><span class="count">{len(city_events)}</span></h3>
+            <h3 class="city-head"><span class="city-pill" role="button" tabindex="0" aria-expanded="true"><span class="city-dot"></span>{escape(city_labels[cname])}</span><span class="count">{len(city_events)}</span></h3>
             <div class="buckets">{_render_buckets(city_events)}</div>
           </div>''')
         is_today = (date_attr == today_iso)
@@ -3895,7 +3913,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
         past_banner_html = '''
           <div class="past-events-banner" id="past-events-banner" style="display: none;">
             <div class="past-banner-info">
-              <span class="past-banner-badge" id="past-banner-badge">⏱️ Live Tonight</span>
+              <span class="past-banner-badge" id="past-banner-badge">Earlier today</span>
               <span class="past-banner-text" id="past-banner-text"></span>
             </div>
             <div class="past-banner-actions">
@@ -3917,9 +3935,13 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     # hidden. The next DEFERRED_SINGLE_DAYS days are one file each (tomorrow is prefetched on
     # idle; "this weekend" fetches two days, not a 10 MB week); later days load in weekly files.
     deferred_chunks = []  # [{"dates": [...], "html": [...]}]
+    index_days, today_rest = [], []
     inline_days = INLINE_DAYS + (1 if dated and dated[0][0] < today else 0)
     for idx, (date_obj, events) in enumerate(dated):
-        sec_html = _render_day_section(escape(format_date_heading(date_obj)), events, date_obj.isoformat())
+        first_card = len(rendered_cards)
+        rest_out = today_rest if (split_deferred and date_obj == today and idx < inline_days) else None
+        sec_html = _render_day_section(escape(format_date_heading(date_obj)), events, date_obj.isoformat(), rest_out)
+        index_days.append((date_obj.isoformat(), rendered_cards[first_card:]))
         if idx < inline_days:
             initial_sections.append(sec_html)
             continue
@@ -3931,8 +3953,10 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     if tba:
         if not deferred_chunks:
             deferred_chunks.append({"dates": [], "html": []})
+        first_card = len(rendered_cards)
         deferred_chunks[-1]["dates"].append("tba")
         deferred_chunks[-1]["html"].append(_render_day_section("Date TBA", tba, "tba"))
+        index_days.append(("tba", rendered_cards[first_card:]))
 
     all_event_dates = [d.isoformat() for d, _ in dated]
 
@@ -3940,12 +3964,21 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     deferred_files = []
     if split_deferred:
         manifest = []
+        if today_rest:
+            # Today's boroughs outside the default view: half the page, and most visitors never open them.
+            body = f'<section class="day" data-date="{today_iso}"><div class="cities">{"".join(today_rest)}</div></section>'
+            deferred_files.append(("deferred_days_0.html", body))
+            manifest.append({"src": f"deferred_days_0.html?v={hashlib.sha1(body.encode('utf-8')).hexdigest()[:10]}",
+                             "dates": [today_iso], "rest": 1})
         for n, chunk in enumerate(deferred_chunks, 1):
             body = "".join(chunk["html"])
             name = f"deferred_days_{n}.html"
             deferred_files.append((name, body))
             manifest.append({"src": f"{name}?v={hashlib.sha1(body.encode('utf-8')).hexdigest()[:10]}", "dates": chunk["dates"]})
-        deferred_tag = f"<template id=\"deferred-days\" data-chunks='{escape(json.dumps(manifest), quote=True)}'></template>"
+        index_text = ux_home.build_search_index(index_days)
+        deferred_files.append((ux_home.INDEX_NAME, index_text))
+        index_src = f"{ux_home.INDEX_NAME}?v={hashlib.sha1(index_text.encode('utf-8')).hexdigest()[:10]}"
+        deferred_tag = f"<template id=\"deferred-days\" data-index='{index_src}' data-chunks='{escape(json.dumps(manifest), quote=True)}'></template>"
     else:
         deferred_tag = f'<template id="deferred-days">{deferred_html}</template>'
 
@@ -7358,11 +7391,13 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
   /* Holiday themes generated from holiday_themes.py: skyline colors, greeting, palettes */
   {holiday_theme_css()}
 
+{ux_home.HOME_CSS}
   /* Light theme overrides (light_theme.py) */
 {light_theme_css}
 </style>
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to events</a>
   <div class="banner">
     <div class="banner-theme-slot">
       <div class="theme-toggle-wrap">
@@ -7389,32 +7424,15 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
       <div class="banner-meta-pill">
         {weather_pill_html}
         <span class="pill-dot">·</span>
-        <span class="pill-stat"><strong>{total:,}</strong> events · <strong>{len(venue_list)}</strong> venues &amp; feeds</span>
+        <span class="pill-stat"><strong>{total:,}</strong> events · <strong>{len(venue_list):,}</strong> venues &amp; feeds</span>
       </div>
     </div>
   </div>
   <div class="layout">
-    <div class="mobile-filter-bar">
-      <button type="button" id="mobile-filter-toggle" class="mobile-filter-btn">
-        <span>⚙️ Filter Venues &amp; Categories</span>
-        <span id="mobile-filter-badge" class="count">All</span>
-      </button>
-    </div>
     <aside class="filters" id="sidebar-filters">
-      <button type="button" id="mobile-filter-close" class="mobile-filter-close">✕ Done Filtering</button>
+      <button type="button" id="mobile-filter-close" class="mobile-filter-close">Show events</button>
       <div id="reset-filters-bar" class="reset-filters-bar" style="display: none;">
         <button type="button" id="btn-reset-filters" class="btn-reset-filters">↺ Reset All Filters</button>
-      </div>
-      <div class="filter-group">
-        <h3>Search</h3>
-        <div class="search-input-wrap">
-          <input type="text" id="search-input" placeholder="Search events, venues, performers…" autocomplete="off">
-          <span class="search-kbd" id="search-kbd" title="Press / or Cmd+K to search">/</span>
-          <button type="button" id="search-clear" class="search-clear-btn" aria-label="Clear search" hidden>×</button>
-        </div>
-        <div id="search-status" class="search-status" hidden>
-          <span id="search-count">0</span> events found
-        </div>
       </div>
       <div class="filter-group">
         <label class="free-toggle" for="free-only-chk">
@@ -7451,41 +7469,41 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
         <div class="chk-grid">{venue_boxes}</div>
       </div>
     </aside>
-    <main>
-      <div class="view-switch-bar">
-        <div class="view-toggle" role="group" aria-label="Feed presentation">
-          <button type="button" class="view-btn active" id="btn-view-list" data-view="list" title="Browse events grouped by category and {"region" if cfg else "borough"}">
-            <span>Category</span>
-          </button>
-          <button type="button" class="view-btn" id="btn-near-me" data-view="near" title="Sort events by distance to your current location">
-            <span id="near-me-btn-label">Near Me</span>
-          </button>
-          <button type="button" class="view-btn" id="btn-drop-pin" data-view="pin" title="Tap the map to drop a pin and sort events by distance from it">
-            <span id="drop-pin-btn-label">Drop Pin</span>
-          </button>
+    <main id="main" tabindex="-1">
+      <div class="home-search" role="search">
+        <div class="search-input-wrap">
+          <input type="search" id="search-input" placeholder="Search every date: events, venues, performers" aria-label="Search events" autocomplete="off" enterkeyhint="search">
+          <span class="search-kbd" id="search-kbd" title="Press / or Cmd+K to search">/</span>
+          <button type="button" id="search-clear" class="search-clear-btn" aria-label="Clear search" hidden>×</button>
         </div>
-        <div class="view-actions">
-          <button type="button" class="map-toggle-btn" id="btn-view-map" title="Toggle interactive venue map">
-            <span id="map-btn-label">Map</span>
-          </button>
-          <button type="button" class="simple-view-btn" id="btn-simple-view" aria-pressed="false" title="Toggle compact simple view (time, title, and venue only)">
-            <span>Simple view</span>
-          </button>
+        <div id="search-status" class="search-status" hidden>
+          <span id="search-count">0</span> in this view <button type="button" class="tag-btn clear" id="search-widen">Search every date and area</button>
         </div>
+        <span class="sr-only" id="search-live" role="status"></span>
       </div>
+      <div class="home-bar" id="home-bar">
+        <div class="week-nav" id="week-nav" role="group" aria-label="Dates">
+          <button type="button" data-when="today" id="week-today">Today</button>
+          <button type="button" data-when="tomorrow">Tomorrow</button>
+          <button type="button" data-when="weekend">This weekend</button>
+          <button type="button" data-when="week">Next 7 days</button>
+          <button type="button" id="cal-toggle" aria-expanded="false"><span class="chip-icon">📅 </span>pick date</button>
+          <button type="button" id="timeframe-toggle-btn" aria-expanded="false" title="Filter events to a specific time window"><span class="chip-icon">⏱️ </span>time window</button>
+          <button type="button" class="chip chip-time-custom" id="quick-custom-time-chip" style="display:none;" title="Click to clear timeframe filter"><span id="active-timeframe-label"></span> <span class="chip-icon" style="margin-left:4px;">✕</span></button>
+          <span id="week-label" class="sr-only" aria-live="polite">Today, {today.strftime("%b %d")}</span>
+        </div>
+        <div class="quick-row" role="group" aria-label="Quick filters">
+          <button type="button" class="quick-btn only-phone" id="area-toggle" aria-expanded="false" aria-controls="location-chips"><span class="chip-icon">📍</span><span id="area-label">Area</span> ▾</button>
+          <button type="button" class="quick-btn only-phone" id="mobile-filter-toggle">Filters <span id="mobile-filter-badge" class="count"></span></button>
+          <button type="button" class="quick-btn" id="quick-free" aria-pressed="false">Free</button>
+          <button type="button" class="quick-btn" id="quick-under20" aria-pressed="false" title="Free, or from under $20. Events with no listed price are left out.">Under $20</button>
+          <button type="button" class="quick-btn" id="quick-picks" aria-pressed="false">Highlights</button>
+          <button type="button" class="quick-btn" id="quick-lgbtq" aria-pressed="false">LGBTQ+</button>
+        </div>
       <div class="location-chips-bar" id="location-chips">
         {location_chips_html}
       </div>
       <div class="subarea-chips-bar" id="subarea-chips-bar" style="display: none;"></div>
-      <div class="week-nav" id="week-nav">
-        <button type="button" id="week-prev" aria-label="Previous">← prev</button>
-        <span id="week-label">Today, {today.strftime("%b %d")}</span>
-        <button type="button" id="week-next" aria-label="Next">next →</button>
-        <button type="button" id="week-today">today</button>
-        <button type="button" id="cal-toggle" aria-expanded="false"><span class="chip-icon">📅 </span>pick date</button>
-        <button type="button" id="timeframe-toggle-btn" aria-expanded="false" title="Filter events to a specific time window"><span class="chip-icon">⏱️ </span>time window</button>
-        <button type="button" class="chip chip-time-custom" id="quick-custom-time-chip" style="display:none;" title="Click to clear timeframe filter"><span id="active-timeframe-label"></span> <span class="chip-icon" style="margin-left:4px;">✕</span></button>
-      </div>
       <div class="timeframe-popover custom-time-range" id="custom-time-range" style="display: none;">
         <div class="timeframe-popover-head">
           <label class="timeframe-toggle" for="timeframe-enable-chk">
@@ -7493,6 +7511,12 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
             <span><span class="chip-icon">⏱️ </span>Filter by time window</span>
           </label>
           <button type="button" class="btn-clear-time-range" id="btn-clear-time-window">Clear</button>
+        </div>
+        <div class="time-quick">
+          <button type="button" class="quick-btn" data-window="06:00-12:00">Morning</button>
+          <button type="button" class="quick-btn" data-window="12:00-17:00">Afternoon</button>
+          <button type="button" class="quick-btn" data-window="17:00-21:00">Evening</button>
+          <button type="button" class="quick-btn" data-window="21:00-26:00">Late</button>
         </div>
         <div class="time-select-row">
           <div class="time-input-wrap">
@@ -7516,6 +7540,38 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
         <div class="mini-cal-grid" id="mini-cal-grid"></div>
         <div class="mini-cal-hint" id="cal-hint">Pick a date, or click a second date for a range</div>
       </div>
+      </div>
+      <div class="view-switch-bar">
+        <div class="view-toggle" role="group" aria-label="Feed presentation">
+          <button type="button" class="view-btn active" id="btn-view-list" data-view="list" title="Browse events grouped by category and {"region" if cfg else "borough"}">
+            <span>Category</span>
+          </button>
+          <button type="button" class="view-btn" id="btn-by-time" data-view="time" title="One list in order of start time">
+            <span>Time</span>
+          </button>
+          <button type="button" class="view-btn" id="btn-near-me" data-view="near" title="Sort events by distance to your current location">
+            <span id="near-me-btn-label">Near Me</span>
+          </button>
+          <button type="button" class="view-btn" id="btn-drop-pin" data-view="pin" title="Tap the map to drop a pin and sort events by distance from it">
+            <span id="drop-pin-btn-label">Drop Pin</span>
+          </button>
+        </div>
+        <div class="view-actions">
+          <button type="button" class="map-toggle-btn" id="btn-view-map" title="Toggle interactive venue map">
+            <span id="map-btn-label">Map</span>
+          </button>
+          <button type="button" class="simple-view-btn" id="btn-simple-view" aria-pressed="false" title="Toggle compact simple view (time, title, and venue only)">
+            <span>Simple view</span>
+          </button>
+          <button type="button" class="share-filter-btn" id="btn-share-filter" title="Copy a link to this view"><span id="share-btn-text">Share</span></button>
+        </div>
+      </div>
+      <div class="tag-row" id="active-tags" aria-label="Active filters" hidden></div>
+      <section class="picks-strip" id="home-picks" aria-labelledby="home-picks-title" hidden>
+        <h2 id="home-picks-title">Our picks for today</h2>
+        <ul class="picks-list"></ul>
+      </section>
+      <div class="jump-row" id="cat-jump" aria-label="Jump to a category" hidden></div>
       <div id="map-view-wrapper" class="map-view-wrapper" style="display: none;">
         <div class="map-header">
           <div class="map-header-title">
@@ -7554,6 +7610,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
           <button type="button" class="chip" id="no-events-reset-btn" style="display: none;">↺ Reset All Filters</button>
         </div>
       </div>
+      <section id="search-results" aria-label="Search results" hidden></section>
       {"".join(initial_sections)}
       {deferred_tag}
       <div class="week-nav bottom">
@@ -7574,6 +7631,11 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     {seo_directory_html}
   </footer>
 
+  <div class="cal-menu" id="cal-menu" role="menu" aria-label="Add to calendar" hidden>
+    <button type="button" role="menuitem" data-cal="google">Google Calendar</button>
+    <button type="button" role="menuitem" data-cal="ics">Apple Calendar</button>
+    <button type="button" role="menuitem" data-cal="ics">Outlook or other (.ics)</button>
+  </div>
   <!-- Community Event & Venue Submission Modal -->
   <div id="schedule-bar" class="schedule-bar" style="display:none;">
     <button type="button" class="schedule-bar-view" id="schedule-view" aria-pressed="false">★ My Schedule <span id="schedule-count"></span></button>
@@ -7889,6 +7951,11 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     let timeFrom = null;
     let timeTo = null;
     let timeFilter = 'today';
+    let uxViewOnly = false;   // search inside the current view instead of every date
+    let uxUnder20 = false;
+    let uxByTime = false;     // one list in start-time order instead of borough and category
+    const UX_PREFIX = '{storage_prefix}';
+    const UX_TZ = '{site_tz}';
     let currentView = 'list';
     let showPastToday = false;
     let leafletMap = null;
@@ -8255,7 +8322,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     const sidebarFilters = document.getElementById('sidebar-filters');
     const mobileBadge = document.getElementById('mobile-filter-badge');
 
-    let daySections = Array.from(document.querySelectorAll('.day[data-date]'));
+    let daySections = Array.from(document.querySelectorAll('main > .day[data-date]'));
     const ALL_EVENT_DATES = {json.dumps(all_event_dates)};
     const eventDates = new Set(ALL_EVENT_DATES);
 
@@ -8268,22 +8335,45 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     let deferredChunks = [];
     try {{ deferredChunks = JSON.parse((deferredTmpl && deferredTmpl.dataset.chunks) || '[]'); }} catch (_) {{}}
     deferredChunks.forEach(c => {{ c.state = 'idle'; }});
+    const CITY_ORDER = {json.dumps(city_day_order)};
+    // Today's boroughs outside the default view arrive in their own file and join today's section.
+    const restChunk = deferredChunks.find(c => c.rest);
+    function ensureRestOfToday() {{
+      if (!restChunk || restChunk.state === 'done' || restChunk.text === undefined) return;
+      restChunk.state = 'done';
+      const day = document.querySelector(`main > .day[data-date="${{restChunk.dates[0]}}"]`);
+      const holder = document.createElement('template');
+      holder.innerHTML = restChunk.text;
+      const box = day && day.querySelector('.cities');
+      if (box) holder.content.querySelectorAll('.city-section').forEach(sec => {{
+        const at = CITY_ORDER.indexOf(sec.dataset.city);
+        const next = Array.from(box.children).find(x => CITY_ORDER.indexOf(x.dataset.city) > at);
+        markStars(sec);
+        box.insertBefore(sec, next || null);
+      }});
+      if (day) day._citySections = null;
+    }}
+    function loadRestOfToday() {{
+      if (!restChunk || restChunk.state !== 'idle') return;
+      restChunk.state = 'loading';
+      fetchChunk(restChunk).then(() => {{ ensureRestOfToday(); apply(); }});
+    }}
     if (!deferredTmpl) deferredHydrated = true;
     function insertDayFragment(fragment) {{
       const bottomNav = document.querySelector('.week-nav.bottom');
       const days = Array.from(fragment.querySelectorAll ? fragment.querySelectorAll('.day[data-date]') : []);
       const first = days.length ? days[0].dataset.date : null;
       // Keep days in date order whatever order the weeks arrive in ("tba" sorts last).
-      const later = first ? Array.from(document.querySelectorAll('.day[data-date]'))
+      const later = first ? Array.from(document.querySelectorAll('main > .day[data-date]'))
         .find(d => d.dataset.date !== 'tba' && (first === 'tba' ? false : d.dataset.date > first)) : null;
       const before = later || bottomNav;
       days.forEach(markStars);
       if (before && before.parentNode) before.parentNode.insertBefore(fragment, before);
-      daySections = Array.from(document.querySelectorAll('.day[data-date]'));
+      daySections = Array.from(document.querySelectorAll('main > .day[data-date]'));
       updateDayHeadings();
     }}
     function fetchChunk(c) {{
-      if (!c.fetch) c.fetch = fetch(c.src).then(r => r.ok ? r.text() : '').catch(() => '');
+      if (!c.fetch) c.fetch = fetch(c.src).then(r => r.ok ? r.text() : '').catch(() => '').then(text => {{ c.text = text; return text; }});
       return c.fetch;
     }}
     function ensureDeferredDaysHydrated(wantedDates) {{
@@ -8296,6 +8386,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
       }}
       const want = wantedDates ? new Set(wantedDates) : null;
       deferredChunks.forEach(c => {{
+        if (c.rest) {{ if (!want) loadRestOfToday(); return; }}
         if (c.state !== 'idle') return;
         if (want && !c.dates.some(d => want.has(d))) return;
         c.state = 'loading';
@@ -8313,10 +8404,11 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
       }});
     }}
     (function prefetchNextWeek() {{
-      const next = deferredChunks[0];
-      if (!next) return;
-      if ('requestIdleCallback' in window) requestIdleCallback(() => fetchChunk(next), {{ timeout: 4000 }});
-      else setTimeout(() => fetchChunk(next), 2000);
+      const next = deferredChunks.slice(0, restChunk ? 2 : 1);
+      if (!next.length) return;
+      const go = () => next.forEach(fetchChunk);
+      if ('requestIdleCallback' in window) requestIdleCallback(go, {{ timeout: 4000 }});
+      else setTimeout(go, 2000);
     }})();
     function parseISO(s) {{ const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); }}
     function fmtISO(d) {{
@@ -8391,7 +8483,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
         pastBanner.style.display = 'none';
         pastBanner.innerHTML = `
           <div class="past-banner-info">
-            <span class="past-banner-badge" id="past-banner-badge">⏱️ Live Tonight</span>
+            <span class="past-banner-badge" id="past-banner-badge">Earlier today</span>
             <span class="past-banner-text" id="past-banner-text"></span>
           </div>
           <div class="past-banner-actions">
@@ -8455,6 +8547,12 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
       for (let i = 0; i < 7; i++) out.push(fmtISO(addDays(anchor, i)));
       return out;
     }}
+    // Friday to Sunday, as on the This Weekend page. Prev and next move the anchor by a week.
+    function weekendDates() {{
+      const back = (anchor.getDay() + 2) % 7;           // days since Friday
+      const fri = addDays(anchor, back <= 2 ? -back : 7 - back);
+      return [0, 1, 2].map(i => fmtISO(addDays(fri, i)));
+    }}
     function updateWeekLabel() {{
       const end = addDays(anchor, 6);
       let label = '';
@@ -8465,13 +8563,8 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
       }} else if (timeFilter === 'tomorrow') {{
         label = `Tomorrow, ${{fmtShort(anchor)}}`;
       }} else if (timeFilter === 'weekend') {{
-        const todayDate = parseISO(todayISO);
-        const dayOfWeek = todayDate.getDay();
-        let daysToSat = (6 - dayOfWeek + 7) % 7;
-        if (dayOfWeek === 0) daysToSat = -1;
-        const sat = addDays(todayDate, daysToSat);
-        const sun = addDays(sat, 1);
-        label = `Weekend: ${{fmtShort(sat)}} – ${{fmtShort(sun)}}`;
+        const [fri, , sun] = weekendDates().map(parseISO);
+        label = `Weekend: ${{fmtShort(fri)}} – ${{fmtShort(sun)}}`;
       }} else if (timeFilter === 'range' && rangeStart && rangeEnd) {{
         const rs = parseISO(rangeStart), re_ = parseISO(rangeEnd);
         label = `${{fmtShort(rs)}} – ${{fmtShort(re_)}}, ${{re_.getFullYear()}}`;
@@ -8491,8 +8584,6 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
       }}
       const b = document.getElementById('week-label-b');
       if (b) b.textContent = label;
-      const todayBtn = document.getElementById('week-today');
-      if (todayBtn) todayBtn.classList.toggle('active', !showAll && timeFilter === 'today');
       const btn = document.getElementById('week-all');
       if (btn) {{
         btn.textContent = (timeFilter === 'all' || showAll) ? 'today view' : 'show all';
@@ -8637,6 +8728,8 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
         paint: {{ 'text-color': '#0c0e14' }} }});
       // Names (off until the visitor turns them on): the site's dark pill with the count in the accent
       // color, above the dot. Busier venues win where pills would overlap; the rest wait for a zoom-in.
+      glMap.addLayer({{ id: 'venue-hot', type: 'circle', source: 'venues', filter: ['==', ['get', 'i'], -1],
+        paint: {{ 'circle-color': accent, 'circle-opacity': 0.35, 'circle-stroke-color': ink, 'circle-stroke-width': 3, 'circle-radius': 18 }} }});
       if (!glMap.hasImage('venue-pill')) glMap.addImage('venue-pill', ...glPillImage(accent));
       glMap.addLayer({{ id: 'venue-labels', type: 'symbol', source: 'venues', filter: ['!', ['has', 'point_count']],
         minzoom: 11.5,
@@ -8788,6 +8881,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
       const mapBtn = document.getElementById('btn-view-map');
       const mapWrapper = document.getElementById('map-view-wrapper');
       const mapStat = document.getElementById('map-venue-stat');
+      document.body.classList.toggle('map-open', mode === 'map');
 
       if (mapBtn) mapBtn.classList.toggle('active', mode === 'map');
       if (mapWrapper) mapWrapper.style.display = (mode === 'map') ? 'flex' : 'none';
@@ -8866,12 +8960,13 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     function updateMapMarkers() {{
       if (!glMap && (!leafletMap || !markersLayer)) return;
 
-      const visibleDaySecs = daySections.filter(d => !d.classList.contains('out-of-week') && !d.classList.contains('empty'));
+      const visibleDaySecs = document.body.classList.contains('searching') ? Array.from(document.querySelectorAll('.search-day'))
+        : daySections.filter(d => !d.classList.contains('out-of-week') && !d.classList.contains('empty'));
       const venueMap = new Map();
 
       visibleDaySecs.forEach(day => {{
         const dayDate = day.dataset.date;
-        day.querySelectorAll('.event:not(.hidden)').forEach(li => {{
+        day.querySelectorAll(day.classList.contains('search-day') ? '.event' : '.cities .event:not(.hidden)').forEach(li => {{
           // Unchecked boroughs/categories collapse their section (.empty) without hiding each event
           if (li.closest('.empty')) return;
           const lat = parseFloat(li.dataset.lat);
@@ -8927,7 +9022,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
         const shortName = shortenVenueName(v.name);
         const icon = L.divIcon({{
           className: 'custom-venue-icon',
-          html: `<div class="venue-marker" title="${{escapeHTML(v.name)}} (${{count}} event${{count === 1 ? '' : 's'}})"><span class="pin-name">${{escapeHTML(shortName)}}</span><span class="pin-count">${{count}}</span></div>`,
+          html: `<div class="venue-marker" data-key="${{v.lat.toFixed(4)}},${{v.lng.toFixed(4)}}" title="${{escapeHTML(v.name)}} (${{count}} event${{count === 1 ? '' : 's'}})"><span class="pin-name">${{escapeHTML(shortName)}}</span><span class="pin-count">${{count}}</span></div>`,
           iconSize: null,
           iconAnchor: [0, 0],
         }});
@@ -8972,6 +9067,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     }}
 
     function showVenuePanel(v) {{
+      uxHotCards(`${{v.lat.toFixed(4)}},${{v.lng.toFixed(4)}}`, true);
       const panel = document.getElementById('map-selected-venue');
       if (!panel) return;
       document.getElementById('panel-venue-name').textContent = v.name;
@@ -9057,8 +9153,8 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
       if (searchClear) searchClear.hidden = !val;
       if (searchKbd) searchKbd.hidden = !!val;
       if (searchStatus && searchCount) {{
-        if (val) {{
-          const matched = document.querySelectorAll('.day:not(.out-of-week) .event:not(.hidden)').length;
+        if (val && !uxSearchAll()) {{
+          const matched = document.querySelectorAll('main > .day:not(.out-of-week) .cities .event:not(.hidden)').length;
           searchCount.textContent = matched;
           searchStatus.hidden = false;
         }} else {{
@@ -9080,12 +9176,8 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
       const showsSoldout = skipSoldoutChk && !skipSoldoutChk.checked;
       const isTimeFiltered = (timeFrom !== null || timeTo !== null);
       const isGenreFiltered = Array.from(genreBoxes).some(b => !b.checked) || Array.from(artsBoxes).some(b => !b.checked);
-      const isFiltered = isCatFiltered || isGenreFiltered || (chkVenues < allVenues) || !citiesDefault || (chkRecurs < allRecurs) || isFree || isLgbtq || isPicks || showsSoldout || starredOnly || isTimeFiltered || (activeSubarea !== 'all') || (searchInput && !!searchInput.value.trim());
+      const isFiltered = uxUnder20 || isCatFiltered || isGenreFiltered || (chkVenues < allVenues) || !citiesDefault || (chkRecurs < allRecurs) || isFree || isLgbtq || isPicks || showsSoldout || starredOnly || isTimeFiltered || (activeSubarea !== 'all') || (searchInput && !!searchInput.value.trim());
 
-      if (mobileBadge) {{
-        mobileBadge.textContent = isFiltered ? 'Active' : 'All';
-        mobileBadge.style.color = isFiltered ? 'var(--accent)' : '';
-      }}
 
       const resetBar = document.getElementById('reset-filters-bar');
       if (resetBar) {{
@@ -9138,6 +9230,9 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
       if (freeOnlyChk && freeOnlyChk.checked) params.set('free', '1');
       if (lgbtqOnlyChk && lgbtqOnlyChk.checked) params.set('lgbtq', '1');
       if (picksOnlyChk && picksOnlyChk.checked) params.set('picks', '1');
+      if (uxUnder20) params.set('price', '20');
+      if (uxByTime) params.set('order', 'time');
+      if (q && uxViewOnly) params.set('scope', 'view');
       if (skipSoldoutChk && !skipSoldoutChk.checked) params.set('soldout', '1');
       if (starredOnly) params.set('saved', '1');
       if (timeFrom !== null || timeTo !== null) {{
@@ -9180,6 +9275,9 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
         if ((params.get('free') === '1' || params.get('free') === '2') && freeOnlyChk) freeOnlyChk.checked = true;
         if (params.get('lgbtq') === '1' && lgbtqOnlyChk) lgbtqOnlyChk.checked = true;
         if (params.get('picks') === '1' && picksOnlyChk) picksOnlyChk.checked = true;
+        uxUnder20 = params.get('price') === '20';
+        uxByTime = params.get('order') === 'time';
+        uxViewOnly = params.get('scope') === 'view';
         if (params.get('soldout') === '1' && skipSoldoutChk) skipSoldoutChk.checked = false;
         if (params.get('saved') === '1') starredOnly = true;
         if (params.get('past') === '1') showPastToday = true;
@@ -9286,6 +9384,8 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
         }}
       }}
 
+      if (!params || !params.has('city')) uxRestoreArea();
+
       // Category choices made on an earlier visit (someone who turned Dance Classes on shouldn't
       // have to do it every time). A link that names its categories wins. Boxes the saved choice
       // doesn't mention, such as a category added since, keep their default.
@@ -9326,6 +9426,12 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
       const cities = new Set(Array.from(cityBoxes).filter(boxOn).map(b => b.value));
       const starDates = starredOnly ? new Set(Array.from(starredEvents).map(k => k.split('|')[0])) : null;
       const searchText = searchInput.value.trim().toLowerCase();
+      const searchWords = uxQueryWords(searchText);
+      if (uxSearchMode()) {{   // results from every date take the place of the day list
+        renderCal(); updateWeekLabel(); updateScheduleBar(); updateLocChipsUI(); updateSearchUI(); updateMobileBadge(); uxSync(0);
+        if (syncHash !== false) stateToHash();
+        return;
+      }}
       // Searching or viewing saved events shows sold-out listings even while they're skipped.
       const skipSoldout = !!(skipSoldoutChk && skipSoldoutChk.checked) && !searchText && !starredOnly;
       const freeOnly = freeOnlyChk ? freeOnlyChk.checked : false;
@@ -9335,24 +9441,14 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
 
       const nowEpoch = Math.floor(Date.now() / 1000);
       const twoHoursAgoEpoch = nowEpoch - 7200;
-      const cutoffDate = new Date(Date.now() - 7200 * 1000);
-      const cutoffTimeStr = cutoffDate.toLocaleTimeString('en-US', {{
-        timeZone: '{site_tz}',
-        hour: 'numeric',
-        minute: '2-digit'
-      }});
-
       const todayDate = parseISO(todayISO);
-      const dayOfWeek = todayDate.getDay();
-      let daysToSat = (6 - dayOfWeek + 7) % 7;
-      if (dayOfWeek === 0) daysToSat = -1;
-      const satISO = fmtISO(addDays(todayDate, daysToSat));
-      const sunISO = fmtISO(addDays(todayDate, daysToSat + 1));
+      const weekend = new Set(timeFilter === 'weekend' ? weekendDates() : []);
       const yesterdayISO = fmtISO(addDays(todayDate, -1));
       const tomorrowISO = fmtISO(addDays(todayDate, 1));
       const anchorISO = fmtISO(anchor);
 
       let hiddenPastCount = 0;
+      let totalVisible = 0;
       let totalTodayEventsCount = 0;
       let visibleTonightCount = 0;
 
@@ -9362,12 +9458,12 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
           const loaded = new Set(daySections.map(d => d.dataset.date));
           const missing = Array.from(starDates).filter(dt => eventDates.has(dt) && !loaded.has(dt));
           if (missing.length) ensureDeferredDaysHydrated(missing);
-        }} else if (timeFilter === 'all' || showAll || searchText.length > 0) {{
+        }} else if (timeFilter === 'all' || showAll || (searchText.length > 0 && !uxIndexUrl)) {{
           ensureDeferredDaysHydrated(null);
         }} else {{
           const wanted = timeFilter === 'today' ? [yesterdayISO, todayISO]
             : timeFilter === 'tomorrow' ? [tomorrowISO]
-            : timeFilter === 'weekend' ? [satISO, sunISO]
+            : timeFilter === 'weekend' ? Array.from(weekend)
             : timeFilter === 'day' ? [anchorISO]
             : timeFilter === 'range' ? rangeDates()
             : Array.from(week || []);
@@ -9375,6 +9471,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
           const missing = wanted.filter(dt => eventDates.has(dt) && !loaded.has(dt));
           if (missing.length) ensureDeferredDaysHydrated(missing);
         }}
+        if (starredOnly || Array.from(cities).some(c => !DEFAULT_CITIES.has(c))) loadRestOfToday();
       }}
 
       // Determine active days first so we only filter DOM nodes inside visible days
@@ -9388,7 +9485,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
         }} else if (timeFilter === 'tomorrow') {{
           inTime = (date === tomorrowISO);
         }} else if (timeFilter === 'weekend') {{
-          inTime = (date === satISO || date === sunISO);
+          inTime = weekend.has(date);
         }} else if (timeFilter === 'day') {{
           inTime = (date === anchorISO);
         }} else if (timeFilter === 'week') {{
@@ -9488,6 +9585,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
             b._pruned = false;
             let bucketVisible = 0;
             let lastStartKey = null;
+            const shows = new Map(), shown = [];
             events.forEach(li => {{
               let m = li._meta;
               if (!m) {{
@@ -9511,6 +9609,8 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
                   hourHead: '',
                   chip: null,
                   wt: false,
+                  price: li.dataset.price === undefined ? null : parseFloat(li.dataset.price),
+                  show: li.dataset.show || '',
                   text: null,
                   hidden: li.classList.contains('hidden'),
                   past: li.classList.contains('past-time'),
@@ -9525,7 +9625,8 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
               const picksOk = !picksOnly || li.dataset.highlight === 'true';
               const soldoutOk = !skipSoldout || !m.soldout;
               const starOk = !starredOnly || starredEvents.has(eventKey(li));
-              const searchOk = !searchText || (m.text || (m.text = li.textContent.toLowerCase())).includes(searchText);
+              const searchOk = !searchWords.length || uxCardMatches(li, m, searchWords);
+              const priceOk = !uxUnder20 || (m.price !== null && m.price < 20);
 
               let todOk = true;
               if (timeFrom !== null || timeTo !== null) {{
@@ -9557,10 +9658,16 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
               }}
 
               const genreOk = genreOkFor(m.bucket, m.genre, m.cat);
-              const isVisible = genreOk && venueOk && recurOk && cityOk && subareaOk && searchOk && freeOk && lgbtqOk && picksOk && soldoutOk && starOk && todOk && timePastOk;
+              let isVisible = genreOk && venueOk && recurOk && cityOk && subareaOk && searchOk && freeOk && priceOk && lgbtqOk && picksOk && soldoutOk && starOk && todOk && timePastOk;
+              if (isVisible && m.show && !starredOnly) {{
+                const first = shows.get(m.show);
+                if (first) {{ first.times.push(startLabel(m.timeMins)); isVisible = false; }}
+                else shows.set(m.show, {{ li, times: [] }});
+              }}
               if (m.hidden === isVisible) {{ m.hidden = !isVisible; li.classList.toggle('hidden', !isVisible); }}
               if (isVisible) {{
                 bucketVisible++;
+                shown.push(li);
                 if ((isToday || stillLiveFromYesterday) && !isPast) visibleTonightCount++;
                 if (!m.wt) wrapCardTime(li, m);
                 // Already under way (started, not ended): these lead the list, so one mark covers them.
@@ -9578,6 +9685,8 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
                 setHourChip(li, m, '');
               }}
             }});
+            shows.forEach(s => uxShowTimes(s.li, s.times));
+            uxLimitBucket(b, shown);
             b.classList.toggle('empty', bucketVisible === 0);
             setCount(countEl, bucketVisible);
             cityVisible += bucketVisible;
@@ -9652,7 +9761,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
             eventDistances.forEach(item => {{
               // Clone the element so the master list in citiesDiv remains 100% intact
               const clone = item.ev.cloneNode(true);
-              clone.classList.remove('hidden', 'tchip'); // no time marks in the distance list, so cards show their own time
+              clone.classList.remove('hidden', 'tchip', 'over'); // no time marks in the distance list, so cards show their own time
 
               if (item.dist < 9999) {{
                 const away = origin.kind === 'pin' ? 'from pin' : 'away';
@@ -9670,12 +9779,15 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
 
               list.appendChild(clone);
             }});
+          }} else if (uxByTime) {{
+            uxTimeStream(day, nearStream, citiesDiv);
           }} else {{
             nearStream.style.display = 'none';
             nearStream.innerHTML = '';
             citiesDiv.style.display = 'block';
           }}
         }}
+        totalVisible += dayVisible;
       }});
 
       daySections.filter(d => !activeDays.includes(d)).forEach(day => {{
@@ -9701,19 +9813,19 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
 
           if (!showPastToday) {{
             if (visibleTonightCount === 0 && hiddenPastCount > 0) {{
-              if (badge) {{ badge.textContent = 'Tonight Wrapped Up'; badge.className = 'past-banner-badge badge-done'; }}
-              if (text) {{ text.innerHTML = `All scheduled events for today have started (<strong>${{hiddenPastCount}}</strong> earlier event${{hiddenPastCount === 1 ? '' : 's'}} hidden)`; }}
-              if (toggleBtn) {{ toggleBtn.textContent = 'Show earlier today'; }}
+              if (badge) {{ badge.textContent = 'That's today'; badge.className = 'past-banner-badge badge-done'; }}
+              if (text) {{ text.innerHTML = `Everything listed for today is over or well under way. <strong>${{hiddenPastCount}}</strong> earlier event${{hiddenPastCount === 1 ? ' is' : 's are'}} hidden.`; }}
+              if (toggleBtn) {{ toggleBtn.textContent = 'Show them'; }}
               if (tomorrowBtn) {{ tomorrowBtn.style.display = 'inline-block'; }}
             }} else {{
-              if (badge) {{ badge.textContent = '⏱️ Live Tonight'; badge.className = 'past-banner-badge'; }}
-              if (text) {{ text.innerHTML = `Showing events from <strong>${{cutoffTimeStr}}</strong> onward (<strong>${{hiddenPastCount}}</strong> earlier event${{hiddenPastCount === 1 ? '' : 's'}} hidden)`; }}
-              if (toggleBtn) {{ toggleBtn.textContent = 'Show earlier today'; }}
+              if (badge) {{ badge.textContent = 'Earlier today'; badge.className = 'past-banner-badge'; }}
+              if (text) {{ text.innerHTML = `<strong>${{hiddenPastCount}}</strong> event${{hiddenPastCount === 1 ? ' that is over or started' : 's that are over or started'}} more than two hours ago ${{hiddenPastCount === 1 ? 'is' : 'are'}} hidden.`; }}
+              if (toggleBtn) {{ toggleBtn.textContent = 'Show them'; }}
               if (tomorrowBtn) {{ tomorrowBtn.style.display = 'none'; }}
             }}
           }} else {{
             if (badge) {{ badge.textContent = 'All Day'; badge.className = 'past-banner-badge badge-all'; }}
-            if (text) {{ text.innerHTML = `Showing all events for today (including earlier events before ${{cutoffTimeStr}})`; }}
+            if (text) {{ text.innerHTML = `Showing everything for today, including what's already over.`; }}
             if (toggleBtn) {{ toggleBtn.textContent = 'Hide earlier events'; }}
             if (tomorrowBtn) {{ tomorrowBtn.style.display = 'none'; }}
           }}
@@ -9737,9 +9849,10 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
             const lgbtqOk = !lgbtqOnly || li.dataset.lgbtq === 'true';
             const picksOk = !picksOnly || li.dataset.highlight === 'true';
             const soldoutOk = !skipSoldout || li.dataset.soldout !== 'true';
-            const searchOk = !searchText || li.textContent.toLowerCase().includes(searchText);
+            const searchOk = !searchWords.length || uxCardMatches(li, {{}}, searchWords);
+            const priceOk = !uxUnder20 || (li.dataset.price !== undefined && parseFloat(li.dataset.price) < 20);
             const genreOk = genreOkFor(li.dataset.bucket, li.dataset.genre, li.dataset.cat);
-            const isVisible = catOk && genreOk && venueOk && recurOk && cityOk && subareaOk && searchOk && freeOk && lgbtqOk && picksOk && soldoutOk;
+            const isVisible = catOk && genreOk && venueOk && recurOk && cityOk && subareaOk && searchOk && freeOk && priceOk && lgbtqOk && picksOk && soldoutOk;
             li.classList.toggle('hidden', !isVisible);
           }});
         }}
@@ -9784,6 +9897,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
       if (currentView === 'map' && (leafletMap || glMap)) {{
         updateMapMarkers();
       }}
+      uxSync(totalVisible);
       if (syncHash !== false) stateToHash();
     }}
 
@@ -9912,20 +10026,10 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
       }});
     }}
 
-    document.getElementById('week-prev').addEventListener('click', () => shiftNav(-1));
-    document.getElementById('week-next').addEventListener('click', () => shiftNav(1));
     const prevB = document.getElementById('week-prev-b');
     if (prevB) prevB.addEventListener('click', () => shiftNav(-1));
     const nextB = document.getElementById('week-next-b');
     if (nextB) nextB.addEventListener('click', () => shiftNav(1));
-    document.getElementById('week-today').addEventListener('click', () => {{
-      clearRange();
-      timeFilter = 'today';
-      showAll = false;
-      anchor = parseISO(todayISO);
-      calMonth = new Date(anchor.getFullYear(), anchor.getMonth(), 1);
-      apply();
-    }});
     const weekAllBtn = document.getElementById('week-all');
     if (weekAllBtn) weekAllBtn.addEventListener('click', () => {{
       clearRange();
@@ -10067,7 +10171,8 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     venueBoxes.forEach(b => b.addEventListener('change', apply));
     recurBoxes.forEach(b => b.addEventListener('change', apply));
     cityBoxes.forEach(b => b.addEventListener('change', apply));
-    searchInput.addEventListener('input', apply);
+    searchInput.addEventListener('input', () => {{ if (!searchInput.value.trim()) uxViewOnly = false; apply(); }});
+    document.getElementById('search-widen').addEventListener('click', () => {{ uxViewOnly = false; apply(); }});
     document.getElementById('cat-all').addEventListener('click', () => {{ catBoxes.forEach(b => b.checked = true); genreBoxes.forEach(g => g.checked = true); artsBoxes.forEach(a => a.checked = true); syncSubgenreUI(); apply(); }});
     document.getElementById('cat-none').addEventListener('click', () => {{ catBoxes.forEach(b => b.checked = false); genreBoxes.forEach(g => g.checked = false); artsBoxes.forEach(a => a.checked = false); syncSubgenreUI(); apply(); }});
     document.getElementById('venue-all').addEventListener('click', () => {{
@@ -10086,6 +10191,8 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
       if (picksOnlyChk) picksOnlyChk.checked = false;
       if (skipSoldoutChk) skipSoldoutChk.checked = true;
       starredOnly = false;
+      uxUnder20 = false;
+      uxViewOnly = false;
       clearRange();
       timeFrom = null;
       timeTo = null;
@@ -10100,7 +10207,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
       setDefaultCities();
       recurBoxes.forEach(b => b.checked = true);
       venueBoxes.forEach(b => b.checked = true);
-      try {{ localStorage.removeItem('{storage_prefix}nyc_saved_venues'); localStorage.removeItem('{storage_prefix}nyc_saved_cats'); }} catch (_) {{}}
+      try {{ localStorage.removeItem('{storage_prefix}nyc_saved_venues'); localStorage.removeItem('{storage_prefix}nyc_saved_cats'); localStorage.removeItem(UX_AREA_KEY); }} catch (_) {{}}
       apply();
     }}
 
@@ -10113,15 +10220,18 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     const btnShareFilter = document.getElementById('btn-share-filter');
     if (btnShareFilter) {{
       btnShareFilter.addEventListener('click', async () => {{
-        const h = buildStateHash();
+        const p = new URLSearchParams(buildStateHash());
+        // Always name the area: whoever opens the link may have another one saved
+        if (!p.has('city')) p.set('city', Array.from(cityBoxes).filter(b => b.checked).map(b => b.value).join(','));
+        const h = p.toString();
         const shareUrl = location.href.split('#')[0] + (h ? '#' + h : '');
         try {{
           await navigator.clipboard.writeText(shareUrl);
           const shareText = document.getElementById('share-btn-text');
-          if (shareText) shareText.textContent = '✓ Copied Link!';
+          if (shareText) shareText.textContent = 'Link copied';
           btnShareFilter.classList.add('copied');
           setTimeout(() => {{
-            if (shareText) shareText.textContent = 'Share View';
+            if (shareText) shareText.textContent = 'Share';
             btnShareFilter.classList.remove('copied');
           }}, 2000);
         }} catch (_) {{
@@ -10162,7 +10272,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
         const sec = cityHead.closest('.city-section');
         if (sec) {{
           const collapsed = sec.classList.toggle('collapsed');
-          cityHead.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+          cityHead.querySelector('.city-pill').setAttribute('aria-expanded', collapsed ? 'false' : 'true');
         }}
         return;
       }}
@@ -10175,7 +10285,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     }});
     document.addEventListener('keydown', (e) => {{
       if (e.key !== 'Enter' && e.key !== ' ') return;
-      const head = e.target.closest('.bucket-head');
+      const head = e.target.closest('.bucket-head, .city-pill');
       if (!head) return;
       e.preventDefault();
       head.click();
@@ -10232,7 +10342,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     // The title goes to "/" with no #filters; also clear saved venue/category picks so it resets to the default view
     const bannerHome = document.querySelector('.banner-home');
     if (bannerHome) bannerHome.addEventListener('click', () => {{
-      try {{ localStorage.removeItem('{storage_prefix}nyc_saved_venues'); localStorage.removeItem('{storage_prefix}nyc_saved_cats'); }} catch (_) {{}}
+      try {{ localStorage.removeItem('{storage_prefix}nyc_saved_venues'); localStorage.removeItem('{storage_prefix}nyc_saved_cats'); localStorage.removeItem('{storage_prefix}nyc_saved_area'); }} catch (_) {{}}
     }});
 
     if (quickCustomTimeChip) {{
@@ -10392,49 +10502,6 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
       }}
     }});
 
-    function downloadICS(title, dateStr, venue, url) {{
-      if (!dateStr) return;
-      let dt;
-      try {{ dt = new Date(dateStr); }} catch(e) {{ return; }}
-      if (isNaN(dt.getTime())) return;
-      function pad(n) {{ return n < 10 ? '0' + n : n; }}
-      function toICS(d) {{
-        return d.getUTCFullYear() + pad(d.getUTCMonth()+1) + pad(d.getUTCDate()) + 'T' +
-               pad(d.getUTCHours()) + pad(d.getUTCMinutes()) + pad(d.getUTCSeconds()) + 'Z';
-      }}
-      const start = toICS(dt);
-      const end = toICS(new Date(dt.getTime() + 2 * 3600 * 1000));
-      function cleanText(str) {{
-        return (str || '').split(String.fromCharCode(10)).join(' ')
-                          .split(String.fromCharCode(13)).join('')
-                          .split(',').join('\\\\,');
-      }}
-      const cleanTitle = cleanText(title || 'Event');
-      const cleanVenue = cleanText(venue || '{venue_fallback}');
-      const cleanUrl = (url || '').split(String.fromCharCode(10)).join('')
-                                  .split(String.fromCharCode(13)).join('');
-      const ics = [
-        'BEGIN:VCALENDAR',
-        'VERSION:2.0',
-        'PRODID:-//{site_name if cfg else "NYC Events"}//EN',
-        'BEGIN:VEVENT',
-        'SUMMARY:' + cleanTitle,
-        'DTSTART:' + start,
-        'DTEND:' + end,
-        'LOCATION:' + cleanVenue,
-        'DESCRIPTION:' + cleanUrl,
-        'END:VEVENT',
-        'END:VCALENDAR'
-      ].join(String.fromCharCode(13, 10));
-      const blob = new Blob([ics], {{ type: 'text/calendar;charset=utf-8' }});
-      const link = document.createElement('a');
-      link.href = URL.createObjectURL(blob);
-      link.download = (title.replace(/[^a-zA-Z0-9]/g, '_') || 'event') + '.ics';
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-    }}
-
     function extractEventMetaFromLi(li) {{
       const a = li.querySelector('.what a');
       const title = a ? a.textContent.trim() : 'Event';
@@ -10442,7 +10509,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
       const vLink = li.querySelector('.venue-link');
       const venue = vLink ? vLink.textContent.trim() : (li.dataset.venue || '');
       const city = li.dataset.city || 'nyc';
-      const daySec = li.closest('.day');
+      const daySec = li.closest('[data-date]');
       const dayDate = daySec ? daySec.dataset.date : '';
       const whenText = (li.querySelector('.when')?.textContent || '').trim();
       let dt = null;
@@ -10467,36 +10534,6 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
       return d.getUTCFullYear() + p(d.getUTCMonth()+1) + p(d.getUTCDate()) + 'T' +
              p(d.getUTCHours()) + p(d.getUTCMinutes()) + p(d.getUTCSeconds()) + 'Z';
     }}
-
-    document.addEventListener('click', (e) => {{
-      const gBtn = e.target.closest('.gcal-btn');
-      if (gBtn) {{
-        e.preventDefault();
-        const li = gBtn.closest('.event');
-        if (!li) return;
-        const m = extractEventMetaFromLi(li);
-        if (!m.dt) return;
-        const start = toCalUTC(m.dt);
-        const end = toCalUTC(new Date(m.dt.getTime() + 2 * 3600 * 1000));
-        const loc = `${{m.venue}}, ${{m.city.charAt(0).toUpperCase() + m.city.slice(1)}}, NY`;
-        const nl = String.fromCharCode(10);
-        const details = `Details & Tickets: ${{m.url}}` + nl + nl + `Discovered on {site_name}`;
-        const gUrl = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${{encodeURIComponent(m.title)}}&dates=${{start}}/${{end}}&details=${{encodeURIComponent(details)}}&location=${{encodeURIComponent(loc)}}`;
-        window.open(gUrl, '_blank', 'noopener');
-        return;
-      }}
-
-      const icsBtn = e.target.closest('.ics-btn');
-      if (icsBtn) {{
-        e.preventDefault();
-        const li = icsBtn.closest('.event');
-        if (!li) return;
-        const m = extractEventMetaFromLi(li);
-        if (!m.dayDate) return;
-        downloadICS(m.title, m.dayDate, m.venue, m.url);
-        return;
-      }}
-    }});
 
     // --- Community Event & Venue Submission Modal Logic ---
     const submitModal = document.getElementById('submit-event-modal');
@@ -11009,7 +11046,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     let scheduleEvents = [];
 
     function eventKey(li) {{
-      const day = li.closest('.day');
+      const day = li.closest('[data-date]');
       const a = li.querySelector('.what a');
       return `${{day ? day.dataset.date : ''}}|${{li.dataset.epoch || ''}}|${{a ? a.textContent.trim() : ''}}`;
     }}
@@ -11094,8 +11131,8 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
       }}
       saveStars(details);
       // A Near Me list holds copies of the cards, so update every copy of this one
-      const day = li.closest('.day');
-      (day || document).querySelectorAll('.event').forEach(other => {{
+      // and a search result is a copy of a card in the day list
+      document.querySelectorAll(`[data-date="${{key.split('|')[0]}}"] .event`).forEach(other => {{
         if (eventKey(other) === key) {{
           const b = other.querySelector('.star-btn');
           if (b) setStar(b, nowStarred);
@@ -11195,6 +11232,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
       }});
     }});
 
+{ux_home.HOME_JS}
     loadStarredState();
     hashToState();
     apply(false);

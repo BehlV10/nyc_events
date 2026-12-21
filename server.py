@@ -9,7 +9,7 @@ import threading
 import time
 from datetime import datetime, timezone
 
-from flask import Flask, jsonify, request, send_from_directory
+from flask import Flask, abort, jsonify, request, send_from_directory
 
 
 def _load_dotenv():
@@ -138,6 +138,15 @@ def sanfrancisco_index():
 def chicago_index():
     base = os.path.dirname(os.path.abspath(__file__))
     return send_from_directory(os.path.join(base, "chicago"), "index.html")
+
+
+@app.get("/search_index.txt")
+@app.get("/<city>/search_index.txt")
+def search_index(city=""):
+    """Word index the home page's search reads (ux_home.build_search_index)."""
+    if city not in ("", "sanfrancisco", "chicago"):
+        abort(404)
+    return send_from_directory(os.path.join(os.path.dirname(os.path.abspath(__file__)), city), "search_index.txt")
 
 
 @app.get("/chicago/deferred_days_<int:n>.html")

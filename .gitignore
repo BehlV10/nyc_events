@@ -72,6 +72,7 @@ index.html
 !/schedule/index.html
 events.html
 deferred_days*.html
+search_index.txt
 geocode_cache.json
 
 # Drafted posts

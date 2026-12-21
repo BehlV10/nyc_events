@@ -1,0 +1,889 @@
+"""Home page extras: search across every date, date and quick-filter buttons, time order, picks strip,
+category jump, one calendar menu, map beside the list.
+
+template.py builds the page in one f-string; the CSS and JS here are plain strings it drops into the same
+<style> and <script>, so they need no doubled braces. HOME_JS runs inside the page's script and uses its
+variables (apply, daySections, starredEvents...). The hooks apply() calls are named ux*.
+
+Search uses a word index (search_index.txt, see build_search_index): a sorted word list with, for each
+word, the numbers of the events that contain it. Sorted words make prefix lookups a binary search, which
+is what a trie would give, in far less memory. The index holds words and numbers only, no titles or
+links; the page opens just the day files that have matches."""
+import re
+import unicodedata
+from datetime import timedelta
+
+INDEX_NAME = "search_index.txt"
+STOP_WORDS = {"a", "an", "and", "at", "for", "in", "of", "on", "the", "to", "with"}
+_B36 = "0123456789abcdefghijklmnopqrstuvwxyz"
+
+
+def words(text):
+    """Lower-case words without accents or apostrophes: "Baby's" -> babys. HOME_JS uxWords matches this."""
+    t = unicodedata.normalize("NFKD", str(text or "")).lower()
+    t = "".join(c for c in t if not unicodedata.combining(c))
+    t = re.sub(r"['’‘`]", "", t)
+    return re.findall(r"[a-z0-9]+", t)
+
+
+def _b36(n):
+    out = ""
+    while True:
+        n, r = divmod(n, 36)
+        out = _B36[r] + out
+        if not n:
+            return out
+
+
+def _postings(ids):
+    out, last = [], -1
+    for i in ids:
+        out.append(_b36(i - last))
+        last = i
+    return ",".join(out)
+
+
+def build_search_index(days):
+    """days: [(iso date, [{"main": str, "more": str, "flags": [..]}, ...])], cards in page order.
+    Line 1 lists the days as "date:count"; then one line per word: word, tab, events with it in the
+    title, venue, area or category, tab, events with it only in the description."""
+    main, more, n = {}, {}, 0
+    for _iso, cards in days:
+        for c in cards:
+            strong = {w for w in words(c.get("main")) if w not in STOP_WORDS}
+            strong |= {":" + f for f in c.get("flags") or []}
+            for w in strong:
+                main.setdefault(w, []).append(n)
+            for w in {w for w in words(c.get("more")) if len(w) > 2 and w not in STOP_WORDS} - strong:
+                more.setdefault(w, []).append(n)
+            n += 1
+    lines = [" ".join(f"{iso}:{len(cards)}" for iso, cards in days)]
+    for w in sorted(set(main) | set(more)):
+        lines.append(f"{w}\t{_postings(main.get(w, []))}\t{_postings(more.get(w, []))}")
+    return "\n".join(lines)
+
+
+_MONEY_RE = re.compile(r"\$\s?(\d[\d,]*(?:\.\d+)?)")
+
+
+def lowest_price(price, free_kind=None):
+    """The cheapest way in, in dollars (0 = free), or None when the listing gives no price."""
+    if free_kind:
+        return 0
+    text = str(price or "")
+    nums = [float(m.replace(",", "")) for m in _MONEY_RE.findall(text)]
+    if not nums and re.fullmatch(r"\s*\d+(?:\.\d+)?\s*", text):
+        nums = [float(text)]
+    return min(nums) if nums else None
+
+
+def mark_repeat_shows(events, prefix):
+    """Give the same show at the same place twice in a day one shared `_show_id`; the page then lists
+    its next start once, with the other times beside it."""
+    groups = {}
+    for e in events:
+        e.pop("_show_id", None)
+        if e.get("_time") and not e.get("_time_unknown") and e.get("venue"):
+            key = (" ".join(words(e.get("name"))), " ".join(words(e.get("venue"))))
+            if key[0]:
+                groups.setdefault(key, []).append(e)
+    n = 0
+    for evs in groups.values():
+        if len({e["_time"] for e in evs}) > 1:
+            n += 1
+            for e in evs:
+                e["_show_id"] = f"{prefix}{n}"
+
+
+HOME_CSS = r"""
+  /* ---- ux_home.py ---- */
+  .sr-only { position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0; }
+  .skip-link { position:fixed; left:8px; top:-60px; z-index:10000; background:var(--accent); color:#0c0e14; padding:10px 16px; border-radius:8px; font-weight:700; text-decoration:none; }
+  .skip-link:focus { top:8px; }
+  #main:focus { outline:none; }
+  :focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  .footer-legal a { color:var(--accent); }
+  .home-search .search-input-wrap { width:100%; }
+  .home-search #search-input { padding:12px 44px 12px 14px; font-size:16px; background:var(--card); border-radius:var(--radius-md); }
+  .home-search .search-clear-btn { font-size:20px; min-width:40px; min-height:40px; right:2px; }
+  .home-search .search-status { font-size:13px; }
+  .home-bar { display:flex; flex-direction:column; gap:8px; min-width:0; }
+  .home-bar > * { min-width:0; }
+  .quick-row { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .quick-btn, .tag-btn, .jump-btn { font:inherit; font-size:13px; font-weight:600; color:var(--fg); background:var(--card); border:1px solid var(--border); border-radius:999px; padding:6px 14px; cursor:pointer; white-space:nowrap; flex-shrink:0; }
+  .quick-btn:hover, .tag-btn:hover, .jump-btn:hover { border-color:var(--accent); }
+  .quick-btn[aria-pressed="true"] { background:var(--accent); border-color:var(--accent); color:#0c0e14; }
+  .quick-btn.only-phone { display:none; }
+  #mobile-filter-badge:empty { display:none; }
+  .tag-row { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+  .tag-row[hidden], .jump-row[hidden], .picks-strip[hidden] { display:none; }
+  .tag-btn { font-size:12px; padding:4px 10px; background:transparent; border-color:var(--accent); }
+  .tag-btn b { margin-left:5px; font-weight:700; }
+  .tag-btn.clear { border-color:transparent; color:var(--accent); text-decoration:underline; }
+  .jump-row { display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; }
+  .jump-row::-webkit-scrollbar { display:none; }
+  .jump-btn { font-size:12px; padding:5px 12px; background:transparent; }
+  .jump-btn span { color:var(--muted); margin-left:4px; font-weight:500; }
+  .picks-strip h2 { font-size:14px; margin:0 0 8px; }
+  .picks-list { list-style:none; margin:0; padding:0; display:grid; grid-auto-flow:column; grid-auto-columns:minmax(210px, 1fr); gap:8px; overflow-x:auto; scroll-snap-type:x proximity; scrollbar-width:thin; }
+  .picks-list li { scroll-snap-align:start; background:var(--card); border:1px solid var(--border); border-radius:var(--radius-md); padding:10px 12px; display:flex; flex-direction:column; gap:4px; min-width:0; }
+  .picks-list .pk-why { font-size:11px; font-weight:700; color:#ffd866; }
+  .picks-list a { color:var(--fg); font-weight:700; font-size:14px; line-height:1.3; text-decoration:none; }
+  .picks-list a:hover { text-decoration:underline; }
+  .picks-list .pk-meta { font-size:12px; color:var(--muted); margin-top:auto; }
+  [data-theme="light"] .picks-list .pk-why { color:#8a5a00; }
+  .event.over, .hour-chip.over { display:none !important; }
+  .bucket-more { display:block; width:100%; font:inherit; font-size:13px; font-weight:600; color:var(--accent); background:transparent; border:1px dashed var(--border); border-radius:8px; padding:10px; margin:4px 0 10px; cursor:pointer; }
+  .bucket-more:hover { border-color:var(--accent); }
+  .bucket.collapsed > .bucket-more { display:none; }
+  .venue-tag > .price { margin-left:0; }
+  .price.none { background:none; border:0; padding:0; color:var(--muted); font-weight:400; }
+  body.simple-view li.event .price.none { display:none; }
+  .cal-btn { font-size:13px; line-height:1; }
+  .cal-menu { position:absolute; z-index:9500; background:var(--card); border:1px solid var(--border); border-radius:10px; padding:4px; box-shadow:0 10px 30px rgba(0,0,0,.4); display:flex; flex-direction:column; min-width:190px; }
+  .cal-menu[hidden] { display:none; }
+  .cal-menu button { font:inherit; font-size:14px; text-align:left; color:var(--fg); background:none; border:0; border-radius:7px; padding:11px 12px; cursor:pointer; }
+  .cal-menu button:hover, .cal-menu button:focus-visible { background:var(--accent-glow); }
+  .time-quick { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px; }
+  .search-head { display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; margin-bottom:10px; }
+  .search-head h2 { font-size:17px; margin:0; flex:1 1 220px; }
+  .search-note { flex-basis:100%; margin:0; font-size:13px; color:var(--muted); }
+  .search-day { background:var(--card); border:1px solid var(--border); border-radius:var(--radius-md); padding:12px 14px; margin-bottom:12px; }
+  .search-day h3 { font-size:15px; margin:0 0 8px; }
+  .search-day ul, .time-list { list-style:none; margin:0; padding:0; }
+  body.searching main > .day, body.searching .ongoing, body.searching .picks-strip, body.searching .jump-row,
+  body.searching .week-nav.bottom, body.searching #no-events-msg { display:none !important; }
+  @media (max-width: 860px) {
+    .banner { min-height:0; padding:58px 14px 12px; }
+    .banner-title { font-size:24px; margin:0; }
+    .banner-top-tag, .banner .greeting { display:none; }
+    .layout > .mobile-filter-bar { display:none; }
+    .home-bar { position:sticky; top:0; z-index:40; background:var(--bg); margin:0 -6px; padding:6px; gap:6px; }
+    .home-bar .week-nav { flex-wrap:nowrap; justify-content:flex-start; overflow-x:auto; scrollbar-width:none; border:0; background:none; padding:0; gap:6px; }
+    .home-bar .week-nav::-webkit-scrollbar, .quick-row::-webkit-scrollbar { display:none; }
+    .home-bar .week-nav button { font-size:13px; font-weight:600; padding:0 13px; min-height:40px; background:var(--card); }
+    .home-bar .week-nav button.active { background:var(--accent); }
+    .quick-row { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; gap:6px; }
+    .quick-btn { min-height:40px; padding:0 13px; }
+    .quick-btn.only-phone { display:inline-flex; align-items:center; gap:6px; }
+    .home-bar .location-chips-bar, .home-bar .subarea-chips-bar { display:none !important; }
+    .home-bar.area-open .location-chips-bar { display:flex !important; flex-wrap:wrap; white-space:normal; }
+    .home-bar.area-open .subarea-chips-bar.has-chips { display:flex !important; flex-wrap:wrap; max-height:34vh; overflow-y:auto; }
+    .home-bar .loc-chip, .home-bar .sub-chip { min-height:40px; font-size:13px; padding:0 13px; }
+    .home-bar .mini-cal, .home-bar .timeframe-popover { max-height:62vh; overflow-y:auto; }
+    .home-bar .mini-cal-grid .d { padding:11px 0; font-size:13px; }
+    .home-bar .mini-cal-head button { min-width:44px; min-height:40px; }
+    .view-switch-bar { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; }
+    .view-switch-bar::-webkit-scrollbar { display:none; }
+    .view-toggle { flex:0 0 auto; }
+    .view-btn, .map-toggle-btn, .simple-view-btn, .share-filter-btn { min-height:38px; flex:0 0 auto; white-space:nowrap; }
+    .jump-btn { min-height:38px; }
+    .tag-btn { min-height:36px; }
+    .picks-list { grid-auto-columns:72%; }
+    .day h2 { top:var(--bar-h, 0px); }
+    .hour-chip { top:calc(var(--bar-h, 0px) + 35px); }
+    .bucket-head, .city-head { min-height:44px; }
+    .bucket-more { min-height:44px; }
+    .past-banner-btn { min-height:40px; }
+    .event { padding-right:48px; min-height:88px; }
+    .what .star-btn { top:0; right:0; padding:0; width:44px; height:44px; font-size:20px; text-align:center; }
+    .venue-tag .cal-btn { position:absolute; right:0; top:44px; width:44px; height:44px; margin:0; padding:0; background:none; border:0; font-size:16px; }
+    .venue-map-jump { position:relative; }
+    .venue-map-jump::after { content:""; position:absolute; inset:-14px -10px; }
+    aside.filters.mobile-open { padding-bottom:0; }
+    aside.filters .chk { min-height:40px; font-size:14px; }
+    aside.filters .free-toggle, aside.filters .lgbtq-toggle, aside.filters .soldout-skip-toggle { min-height:40px; font-size:14px; }
+    .mobile-filter-close { order:99; position:sticky; bottom:0; margin:12px -20px 0; padding:16px; border-radius:0; font-size:16px; padding-bottom:calc(16px + env(safe-area-inset-bottom, 0px)); }
+  }
+  @media (min-width: 1100px) {
+    body.map-open .layout { grid-template-columns:240px minmax(0, 1fr); }
+    body.map-open aside.useful { grid-column:1 / -1; }
+    body.map-open main { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); align-items:start; align-content:start; }
+    body.map-open main > * { grid-column:1; }
+    body.map-open main > .home-search, body.map-open main > .home-bar, body.map-open main > .view-switch-bar,
+    body.map-open main > .tag-row { grid-column:1 / -1; }
+    body.map-open #map-view-wrapper { grid-column:2; grid-row:5 / span 400; position:sticky; top:10px; }
+    body.map-open #map-view-wrapper .leaflet-map { height:calc(100vh - 190px); }
+  }
+  .event.pin-hot { outline:2px solid var(--accent); outline-offset:-1px; border-radius:8px; }
+  .venue-marker.pin-hot { background:var(--accent); color:#0c0e14; transform:scale(1.2); }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; scroll-behavior:auto !important; }
+  }
+"""
+
+HOME_JS = r"""
+    // ---- ux_home.py ----
+    const uxEl = id => document.getElementById(id);
+    const uxCalm = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const uxScrollTo = (el, block) => el && el.scrollIntoView({ behavior: uxCalm() ? 'auto' : 'smooth', block: block || 'start' });
+    const UX_STOP = new Set(['a', 'an', 'and', 'at', 'for', 'in', 'of', 'on', 'the', 'to', 'with']);
+    const UX_SHORT = { bk: 'brooklyn', uws: 'upper west side', ues: 'upper east side' };
+
+    function uxWords(text) {
+      return (String(text || '').normalize('NFKD').toLowerCase().replace(/[\u0300-\u036f]/g, '')
+        .replace(/['\u2019\u2018`]/g, '').match(/[a-z0-9]+/g)) || [];
+    }
+    function uxQueryWords(text) {
+      let all = uxWords(text);
+      if (!CITY_LABELS_MAP.sf) all = all.flatMap(w => UX_SHORT[w] ? UX_SHORT[w].split(' ') : [w]);
+      const real = all.filter(w => !UX_STOP.has(w));
+      return real.length ? real : all;
+    }
+    // Every word must start some word of the card, in any order.
+    function uxCardMatches(li, m, query) {
+      if (!m.text) m.text = ' ' + uxWords(li.textContent + ' ' + (CITY_LABELS_MAP[li.dataset.city] || '')).join(' ');
+      return query.every(w => m.text.includes(' ' + w));
+    }
+
+    // ---- Search every date ----
+    let uxIndex = null, uxIndexLoad = null, uxRun = 0, uxShowDays = 0, uxLoose = false, uxLastQuery = '';
+    const uxCards = new Map();   // date -> cards of that day, in page order
+    const uxIndexUrl = deferredTmpl ? deferredTmpl.dataset.index : '';
+
+    function uxSearchAll() {
+      return !!uxIndexUrl && !uxViewOnly && !starredOnly && uxQueryWords(searchInput.value).length > 0;
+    }
+    function uxLoadIndex() {
+      if (!uxIndexLoad) uxIndexLoad = fetch(uxIndexUrl).then(r => { if (!r.ok) throw new Error('index'); return r.text(); }).then(text => {
+        const lines = text.split('\n');
+        let start = 0;
+        const days = lines[0].split(' ').filter(Boolean).map(x => {
+          const i = x.lastIndexOf(':'), n = parseInt(x.slice(i + 1), 10), d = { date: x.slice(0, i), start, n };
+          start += n;
+          return d;
+        });
+        const rows = lines.slice(1).map(l => l.split('\t'));
+        uxIndex = { days, total: start, words: rows.map(r => r[0]), rows };
+        return uxIndex;
+      }).catch(err => { uxIndexLoad = null; throw err; });
+      return uxIndexLoad;
+    }
+    function uxMark(list, value, into) {
+      if (!list) return;
+      let id = -1;
+      list.split(',').forEach(d => { id += parseInt(d, 36); if (into[id] < value) into[id] = value; });
+    }
+    function uxFind(word, prefix) {
+      const { words, rows, total } = uxIndex;
+      let lo = 0, hi = words.length;
+      while (lo < hi) { const mid = (lo + hi) >> 1; if (words[mid] < word) lo = mid + 1; else hi = mid; }
+      const hit = new Uint8Array(total);
+      let any = false;
+      for (let i = lo; i < words.length && words[i].startsWith(word); i++) {
+        if (!prefix && words[i] !== word && words[i] !== word + 's') continue;
+        any = true;
+        uxMark(rows[i][1], 2, hit);
+        uxMark(rows[i][2], 1, hit);
+      }
+      return any ? hit : null;
+    }
+    // Edits needed to turn a into b (a swap of neighbours counts once), or max + 1 when too far.
+    function uxDistance(a, b, max) {
+      if (Math.abs(a.length - b.length) > max) return max + 1;
+      let before = null, prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+      for (let i = 1; i <= a.length; i++) {
+        const row = [i];
+        let best = i;
+        for (let j = 1; j <= b.length; j++) {
+          let v = Math.min(prev[j] + 1, row[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+          if (before && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) v = Math.min(v, before[j - 2] + 1);
+          row.push(v);
+          if (v < best) best = v;
+        }
+        if (best > max) return max + 1;
+        before = prev; prev = row;
+      }
+      return prev[b.length];
+    }
+    function uxNearestWord(word) {
+      const max = word.length < 4 ? 0 : word.length < 7 ? 1 : 2;
+      if (!max) return null;
+      let best = null, score = Infinity;
+      uxIndex.words.forEach((w, i) => {
+        if (w[0] === ':' || w.length < 3) return;
+        const d = uxDistance(word, w, max);
+        if (d > max) return;
+        const s = d * 1e6 + (w[0] === word[0] ? 0 : 5e5) - Math.min(uxIndex.rows[i][1].length, 4e5);
+        if (s < score) { score = s; best = w; }
+      });
+      return best;
+    }
+    function uxLookup(query) {
+      const used = [], fixed = [];
+      const sets = query.map((w, i) => {
+        let set = uxFind(w, i === query.length - 1);
+        if (!set) set = uxFind(w, true);
+        if (!set) {
+          const near = uxNearestWord(w);
+          if (near) { fixed.push([w, near]); set = uxFind(near, false); w = near; }
+        }
+        used.push(w);
+        return set;
+      });
+      const flags = [];
+      if (freeOnlyChk && freeOnlyChk.checked) flags.push(':free');
+      if (lgbtqOnlyChk && lgbtqOnlyChk.checked) flags.push(':lgbtq');
+      if (picksOnlyChk && picksOnlyChk.checked) flags.push(':pick');
+      if (uxUnder20) flags.push(':under20');
+      flags.forEach(f => sets.push(uxFind(f, false)));
+      const strong = [], weak = [];
+      if (sets.every(Boolean)) {
+        for (let id = 0; id < uxIndex.total; id++) {
+          let min = 2;
+          for (const s of sets) if (s[id] < min) { min = s[id]; if (!min) break; }
+          if (min === 2) strong.push(id); else if (min === 1) weak.push(id);
+        }
+      }
+      return { used, fixed, strong, weak };
+    }
+    // The day's cards in the order the index counted them.
+    async function uxDayCards(date) {
+      if (uxCards.has(date)) return uxCards.get(date);
+      let texts = [];
+      const chunks = deferredChunks.filter(c => c.dates.includes(date));
+      if (chunks.length) texts = await Promise.all(chunks.map(fetchChunk));
+      let cards = [];
+      if (chunks.some(c => c.rest) || !chunks.length) {
+        ensureRestOfToday();   // today's other boroughs join the page first
+        const day = daySections.find(d => d.dataset.date === date);
+        cards = day ? Array.from(day.querySelectorAll('.cities .event')) : [];
+      } else {
+        const holder = document.createElement('template');
+        const text = texts.join('');
+        const at = text.indexOf('data-date="' + date + '"');
+        const from = at < 0 ? -1 : text.lastIndexOf('<section', at);
+        if (from >= 0) {
+          const end = text.indexOf('</section>', at);
+          holder.innerHTML = text.slice(from, end < 0 ? undefined : end + 10);
+          cards = Array.from(holder.content.querySelectorAll('.cities .event'));
+        }
+      }
+      uxCards.set(date, cards);
+      return cards;
+    }
+    function uxCopyCard(li) {
+      const c = li.cloneNode(true);
+      c.classList.remove('hidden', 'over', 'tchip', 'when-time-only', 'live', 'past-time', 'pin-hot');
+      c.querySelectorAll('.show-times').forEach(x => x.remove());
+      return c;
+    }
+    function uxIsOver(li, date) {
+      const now = Date.now() / 1000, e = +li.dataset.epoch || 0, end = +li.dataset.endEpoch || 0;
+      if (date !== 'tba' && date < todayISO) return !(end > now);
+      return !!e && (end ? end <= now : e < now - 7200);
+    }
+    function uxDayTitle(date) {
+      if (date === 'tba') return 'Date to be announced';
+      const d = parseISO(date), diff = Math.round((d - parseISO(todayISO)) / 86400000);
+      return (diff === 0 ? 'Today · ' : diff === 1 ? 'Tomorrow · ' : '') + `${DAYS_FULL[d.getDay()]}, ${fmtShort(d)}`;
+    }
+    async function uxRenderSearch() {
+      const run = ++uxRun, box = uxEl('search-results'), raw = searchInput.value.trim();
+      if (raw !== uxLastQuery) { uxLastQuery = raw; uxShowDays = 0; uxLoose = false; }
+      box.hidden = false;
+      if (!uxIndex) {
+        box.innerHTML = '<p class="search-note" role="status">Searching every date…</p>';
+        try { await uxLoadIndex(); } catch (_) {
+          if (run !== uxRun) return;
+          uxViewOnly = true;   // no index: fall back to filtering what's on the page
+          apply();
+          return;
+        }
+        if (run !== uxRun) return;
+      }
+      const res = uxLookup(uxQueryWords(raw));
+      const loose = uxLoose || !res.strong.length;
+      const ids = loose ? res.strong.concat(res.weak).sort((a, b) => a - b) : res.strong;
+      const byDay = [];
+      let k = 0;
+      uxIndex.days.forEach(d => {
+        const mine = [];
+        while (k < ids.length && ids[k] < d.start + d.n) mine.push(ids[k++] - d.start);
+        if (mine.length && (d.date === 'tba' || d.date >= todayISO)) byDay.push({ date: d.date, mine });
+      });
+      // Today's list drops shows that are already over, so its count is settled before we print it.
+      if (byDay.length && byDay[0].date === todayISO) {
+        const cards = await uxDayCards(todayISO);
+        if (run !== uxRun) return;
+        byDay[0].mine = byDay[0].mine.filter(i => cards[i] && !uxIsOver(cards[i], todayISO));
+        if (!byDay[0].mine.length) byDay.shift();
+      }
+      const total = byDay.reduce((n, d) => n + d.mine.length, 0);
+      if (!uxShowDays) { let n = 0; while (uxShowDays < byDay.length && n < 30) n += byDay[uxShowDays++].mine.length; }
+      const shown = byDay.slice(0, uxShowDays);
+      const cardsByDay = await Promise.all(shown.map(d => uxDayCards(d.date)));
+      if (run !== uxRun) return;
+      const label = res.used.length && res.fixed.length ? res.used.join(' ') : raw;
+      const plural = (n, w) => `${n.toLocaleString()} ${w}${n === 1 ? '' : 's'}`;
+      const frag = document.createDocumentFragment();
+      const head = document.createElement('div');
+      head.className = 'search-head';
+      head.innerHTML = `<h2>${total ? `${plural(total, 'event')} for “${escapeHTML(label)}”` : `Nothing coming up for “${escapeHTML(label)}”`}</h2>
+        <button type="button" class="quick-btn" id="search-scope" aria-pressed="false">Only this view</button>`;
+      const note = document.createElement('p');
+      note.className = 'search-note';
+      const extra = !loose && res.weak.length;
+      note.innerHTML = (res.fixed.length ? `No matches for “${escapeHTML(res.fixed.map(f => f[0]).join(' '))}”, so this shows “${escapeHTML(res.fixed.map(f => f[1]).join(' '))}”. ` : '')
+        + (total ? `Every date, area and category, on ${plural(byDay.length, 'date')}. ` : 'Try fewer words, or a venue or neighborhood name. ')
+        + (extra ? `<button type="button" class="tag-btn clear" id="search-loose">Include ${res.weak.length.toLocaleString()} that only mention it in the description</button>` : '');
+      head.appendChild(note);
+      frag.appendChild(head);
+      shown.forEach((d, i) => {
+        const sec = document.createElement('section');
+        sec.className = 'search-day';
+        sec.dataset.date = d.date;
+        const h = document.createElement('h3');
+        h.textContent = uxDayTitle(d.date);
+        const ul = document.createElement('ul');
+        d.mine.map(n => cardsByDay[i][n]).filter(Boolean).map(uxCopyCard)
+          .sort((a, b) => (+a.dataset.epoch || 9e12) - (+b.dataset.epoch || 9e12)).forEach(c => ul.appendChild(c));
+        sec.append(h, ul);
+        markStars(sec);
+        frag.appendChild(sec);
+      });
+      if (shown.length < byDay.length) {
+        const rest = byDay.slice(shown.length).reduce((n, d) => n + d.mine.length, 0);
+        const more = document.createElement('button');
+        more.type = 'button'; more.id = 'search-more'; more.className = 'bucket-more';
+        more.textContent = `Show ${rest.toLocaleString()} more, from ${uxDayTitle(byDay[shown.length].date)}`;
+        more.addEventListener('click', () => {
+          let n = 0;
+          while (uxShowDays < byDay.length && n < 40) n += byDay[uxShowDays++].mine.length;
+          uxRenderSearch();
+        });
+        frag.appendChild(more);
+      }
+      box.replaceChildren(frag);
+      uxEl('search-scope').addEventListener('click', () => { uxViewOnly = true; apply(); searchInput.focus(); });
+      const looseBtn = uxEl('search-loose');
+      if (looseBtn) looseBtn.addEventListener('click', () => { uxLoose = true; uxShowDays = 0; uxRenderSearch(); });
+      uxEl('search-live').textContent = total ? `${plural(total, 'event')} found` : 'No events found';
+      if (currentView === 'map' && (leafletMap || glMap)) updateMapMarkers();
+    }
+    let uxTyping = 0;
+    function uxSearchMode() {
+      const on = uxSearchAll();
+      document.body.classList.toggle('searching', on);
+      const box = uxEl('search-results');
+      if (!on) { uxRun++; box.hidden = true; box.replaceChildren(); return false; }
+      clearTimeout(uxTyping);
+      uxTyping = setTimeout(uxRenderSearch, uxIndex ? 120 : 0);
+      return true;
+    }
+    searchInput.addEventListener('focus', () => { if (uxIndexUrl) uxLoadIndex().catch(() => {}); }, { once: true });
+
+    // ---- One list in time order ----
+    function uxTimeStream(day, stream, citiesDiv) {
+      citiesDiv.style.display = 'none';
+      stream.style.display = 'block';
+      const cards = Array.from(citiesDiv.querySelectorAll('.event:not(.hidden)')).filter(ev => !ev.closest('.empty'));
+      cards.sort((a, b) => (+a.dataset.epoch || 9e12) - (+b.dataset.epoch || 9e12));
+      const list = document.createElement('ul');
+      list.className = 'time-list';
+      const limit = day._timeLimit || 40, now = Date.now() / 1000;
+      let last = null;
+      cards.slice(0, limit).forEach(li => {
+        const e = +li.dataset.epoch || 0, mins = parseInt(li.dataset.timeMins || '-1', 10);
+        const live = e && e <= now && day.dataset.date <= todayISO;
+        const label = live ? 'Happening now' : mins < 0 ? 'All day or time not listed'
+          : new Date(2000, 0, 1, 0, mins).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).replace(':00', '');
+        if (label !== last) {
+          last = label;
+          const chip = document.createElement('li');
+          chip.className = 'hour-chip time-mark' + (live ? ' now' : '');
+          chip.innerHTML = '<span></span>';
+          chip.firstChild.textContent = label;
+          list.appendChild(chip);
+        }
+        const c = li.cloneNode(true);
+        c.classList.remove('over');
+        list.appendChild(c);
+      });
+      stream.replaceChildren(list);
+      if (cards.length > limit) {
+        const more = document.createElement('button');
+        more.type = 'button'; more.className = 'bucket-more';
+        more.textContent = `Show ${Math.min(60, cards.length - limit)} more of ${cards.length - limit}`;
+        more.addEventListener('click', () => { day._timeLimit = limit + 60; uxTimeStream(day, stream, citiesDiv); });
+        stream.appendChild(more);
+      }
+    }
+    function uxSetOrder(time) {
+      uxByTime = time;
+      if (nearMeActive) setNearMe(false); else apply();
+      stateToHash();
+    }
+
+    // ---- First ten per category ----
+    const UX_LIMIT = 10;
+    function uxLimitBucket(bucket, shown) {
+      const full = bucket._open || starredOnly || shown.length <= UX_LIMIT + 2;
+      shown.forEach((li, i) => {
+        const over = !full && i >= UX_LIMIT;
+        if (li.classList.contains('over') !== over) li.classList.toggle('over', over);
+        const chip = li._meta && li._meta.chip;
+        if (chip) chip.classList.toggle('over', over);
+      });
+      let btn = bucket._more;
+      if (full && !(bucket._open && shown.length > UX_LIMIT + 2)) { if (btn) btn.hidden = true; return; }
+      if (!btn) {
+        btn = bucket._more = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'bucket-more';
+        btn.addEventListener('click', () => {
+          bucket._open = !bucket._open;
+          uxLimitBucket(bucket, bucket._shown);
+          if (!bucket._open) uxScrollTo(bucket, 'nearest');
+        });
+        bucket.appendChild(btn);
+      }
+      bucket._shown = shown;
+      btn.hidden = false;
+      const name = bucket.querySelector('.bucket-name').textContent;
+      btn.textContent = bucket._open ? `Show fewer in ${name}` : `Show ${shown.length - UX_LIMIT} more in ${name}`;
+      btn.setAttribute('aria-expanded', bucket._open ? 'true' : 'false');
+    }
+    // Same show, same place, same day: the next start is the card, the others sit beside its time.
+    function uxShowTimes(li, times) {
+      const when = li.querySelector('.when');
+      let el = when.querySelector('.show-times');
+      const alt = when.querySelector('.when-alt:not(.show-times)');
+      const text = times.filter(t => !alt || !alt.textContent.includes(t)).join(', ');
+      if (!text) { if (el) el.remove(); li.classList.remove('has-shows'); return; }
+      if (!el) { el = document.createElement('span'); el.className = 'when-alt show-times'; when.appendChild(el); }
+      el.textContent = 'also ' + text;
+      li.classList.remove('when-time-only');
+    }
+
+    // ---- Picks, category buttons, filter tags ----
+    function uxPicks() {
+      const box = uxEl('home-picks');
+      const oneDay = ['today', 'tomorrow', 'day'].includes(timeFilter) || timeFilter === 'weekend';
+      const picks = [];
+      if (oneDay && !starredOnly && !(picksOnlyChk && picksOnlyChk.checked)) {
+        daySections.forEach(day => {
+          if (day.classList.contains('out-of-week') || day.classList.contains('empty')) return;
+          day.querySelectorAll('.event.highlighted:not(.hidden):not(.soldout)').forEach(li => { if (!li.closest('.empty')) picks.push([day.dataset.date, li]); });
+        });
+      }
+      picks.sort((a, b) => (b[1].classList.contains('spotlight') - a[1].classList.contains('spotlight')) || (+a[1].dataset.epoch || 9e12) - (+b[1].dataset.epoch || 9e12));
+      box.hidden = !picks.length;
+      if (!picks.length) return;
+      uxEl('home-picks-title').textContent = timeFilter === 'today' ? 'Our picks for today' : timeFilter === 'tomorrow' ? 'Our picks for tomorrow'
+        : timeFilter === 'weekend' ? 'Our picks for the weekend' : 'Our picks';
+      const ul = box.querySelector('ul');
+      ul.replaceChildren(...picks.slice(0, 5).map(([date, li]) => {
+        const m = extractEventMetaFromLi(li), item = document.createElement('li');
+        const mins = parseInt(li.dataset.timeMins || '-1', 10);
+        const time = mins < 0 ? 'All day' : new Date(2000, 0, 1, 0, mins).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).replace(':00', '');
+        const day = timeFilter === 'weekend' ? DAYS_FULL[parseISO(date).getDay()].slice(0, 3) + ' ' : '';
+        const why = li.querySelector('.badge-highlight'), price = li.querySelector('.price:not(.none)');
+        item.innerHTML = `<span class="pk-why">${escapeHTML(why ? why.textContent : 'Our pick')}</span><a href="${escapeHTML(m.url)}" target="_blank" rel="noopener">${escapeHTML(m.title)}</a><span class="pk-meta">${escapeHTML([day + time, m.venue, price && price.textContent].filter(Boolean).join(' · '))}</span>`;
+        return item;
+      }));
+    }
+    function uxJumpRow() {
+      const row = uxEl('cat-jump'), counts = new Map();
+      if (!uxByTime && !nearMeActive && !starredOnly) {
+        daySections.forEach(day => {
+          if (day.classList.contains('out-of-week') || day.classList.contains('empty')) return;
+          day.querySelectorAll('.city-section:not(.empty) .bucket:not(.empty)').forEach(b => {
+            const n = parseInt((b._countEl || {}).textContent || '0', 10);
+            const had = counts.get(b.dataset.bucket) || { n: 0, list: [] };
+            had.n += n; had.list.push(b);
+            counts.set(b.dataset.bucket, had);
+          });
+        });
+      }
+      row.hidden = counts.size < 2;
+      const key = JSON.stringify(Array.from(counts, ([k, v]) => [k, v.n]));
+      row._lists = counts;
+      if (row._key === key) return;
+      row._key = key;
+      row.replaceChildren(...Array.from(counts, ([name, v]) => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'jump-btn'; b.dataset.bucket = name;
+        b.innerHTML = `${escapeHTML(name)}<span>${v.n}</span>`;
+        b.setAttribute('aria-label', `Go to ${name}, ${v.n} events`);
+        return b;
+      }));
+    }
+    uxEl('cat-jump').addEventListener('click', e => {
+      const b = e.target.closest('.jump-btn');
+      if (!b) return;
+      const list = (uxEl('cat-jump')._lists.get(b.dataset.bucket) || {}).list || [];
+      if (!list.length) return;
+      // Pressing it again goes to the same category in the next borough or day
+      b._next = (b._next === undefined ? 0 : b._next + 1) % list.length;
+      const bucket = list[b._next], sec = bucket.closest('.city-section');
+      if (sec) sec.classList.remove('collapsed');
+      bucket.classList.remove('collapsed');
+      bucket.style.scrollMarginTop = `${(parseFloat(document.documentElement.style.getPropertyValue('--bar-h')) || 0) + 40}px`;
+      uxScrollTo(bucket);
+      const head = bucket.querySelector('.bucket-head');
+      if (head) head.focus({ preventScroll: true });
+    });
+
+    function uxTags() {
+      const tags = [];
+      const add = (label, off) => tags.push([label, off]);
+      const some = (boxes, all, word) => {
+        const on = Array.from(boxes).filter(b => b.checked);
+        return on.length && on.length <= 2 ? on.map(b => all(b)).join(' + ') : `${boxes.length - on.length} ${word} hidden`;
+      };
+      const q = searchInput.value.trim();
+      if (q) add(`“${q}”`, () => { searchInput.value = ''; });
+      const cities = Array.from(cityBoxes).filter(b => b.checked).map(b => b.value);
+      if (!isDefaultCities(cities)) {
+        add(isAllBoroughs(cities) ? 'All areas' : cities.length && cities.length <= 2 ? cities.map(c => CITY_LABELS_MAP[c]).join(' + ') : `${cities.length} areas`,
+          () => { activeSubarea = 'all'; setDefaultCities(); uxSaveArea(); });
+      }
+      if (activeSubarea !== 'all') {
+        const hit = Object.values(SUBAREAS_DATA).flat().find(s => s[0] === activeSubarea);
+        add(hit ? hit[1] : 'Neighborhood', () => { activeSubarea = 'all'; uxSaveArea(); });
+      }
+      if (freeOnlyChk && freeOnlyChk.checked) add('Free', () => { freeOnlyChk.checked = false; });
+      if (uxUnder20) add('Under $20', () => { uxUnder20 = false; });
+      if (picksOnlyChk && picksOnlyChk.checked) add('Highlights', () => { picksOnlyChk.checked = false; });
+      if (lgbtqOnlyChk && lgbtqOnlyChk.checked) add('LGBTQ+', () => { lgbtqOnlyChk.checked = false; });
+      if (skipSoldoutChk && !skipSoldoutChk.checked) add('Sold-out shown', () => { skipSoldoutChk.checked = true; });
+      if (timeFrom !== null || timeTo !== null) add(activeTimeframeLabel.textContent.trim() || 'Time window', () => { setTimeRange(null, null, true); });
+      if (isCatFilteredFn()) add(some(catBoxes, b => b.value, 'categories'), () => {
+        catBoxes.forEach(b => { b.checked = isDefaultCat(b); });
+        genreBoxes.forEach(g => { g.checked = true; });
+        artsBoxes.forEach(a => { a.checked = true; });
+        syncSubgenreUI(); saveCatChoice();
+      });
+      else {
+        const label = b => (b.closest('label').textContent || b.value).replace(/\s*\d[\d,]*\s*$/, '').trim();
+        if (Array.from(genreBoxes).some(b => !b.checked)) add(some(genreBoxes, label, 'music styles'), () => genreBoxes.forEach(g => { g.checked = true; }));
+        if (Array.from(artsBoxes).some(b => !b.checked)) add(some(artsBoxes, label, 'arts types'), () => artsBoxes.forEach(a => { a.checked = true; }));
+      }
+      const venuesOn = Array.from(venueBoxes).filter(b => b.checked);
+      if (venuesOn.length < venueBoxes.length) {
+        add(venuesOn.length === 1 ? venuesOn[0].value : `${venuesOn.length.toLocaleString()} venues`, () => {
+          venueBoxes.forEach(b => { b.checked = true; });
+        });
+      }
+      if (Array.from(recurBoxes).some(b => !b.checked)) add('Recurrence', () => recurBoxes.forEach(b => { b.checked = true; }));
+      const row = uxEl('active-tags');
+      row.hidden = !tags.length;
+      row.replaceChildren(...tags.map(([label, off]) => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'tag-btn';
+        b.innerHTML = `${escapeHTML(label)}<b aria-hidden="true">×</b>`;
+        b.setAttribute('aria-label', `Remove filter: ${label}`);
+        b.addEventListener('click', () => { off(); apply(); });
+        return b;
+      }));
+      if (tags.length > 1) {
+        const all = document.createElement('button');
+        all.type = 'button'; all.className = 'tag-btn clear'; all.textContent = 'Clear all';
+        all.addEventListener('click', resetAllFilters);
+        row.appendChild(all);
+      }
+      return tags.length;
+    }
+
+    // ---- Borough remembered between visits ----
+    const UX_AREA_KEY = UX_PREFIX + 'nyc_saved_area';
+    function uxSaveArea() {
+      const cities = Array.from(cityBoxes).filter(b => b.checked).map(b => b.value);
+      try {
+        if (isDefaultCities(cities) && activeSubarea === 'all') localStorage.removeItem(UX_AREA_KEY);
+        else localStorage.setItem(UX_AREA_KEY, JSON.stringify({ cities, sub: activeSubarea }));
+      } catch (_) {}
+    }
+    function uxRestoreArea() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(UX_AREA_KEY) || 'null');
+        const known = saved && Array.isArray(saved.cities) ? saved.cities.filter(c => c in CITY_LABELS_MAP) : [];
+        if (!known.length) return;
+        cityBoxes.forEach(b => { b.checked = known.includes(b.value); });
+        activeSubarea = typeof saved.sub === 'string' ? saved.sub : 'all';
+      } catch (_) {}
+    }
+    document.addEventListener('click', e => {
+      if (e.target.closest && e.target.closest('#location-chips .loc-chip, #subarea-chips-bar .sub-chip, #city-all, #city-none')) setTimeout(uxSaveArea, 0);
+    });
+    cityBoxes.forEach(b => b.addEventListener('change', uxSaveArea));
+
+    // ---- Called at the end of every apply() ----
+    function uxSync(total) {
+      const searching = document.body.classList.contains('searching');
+      const n = uxTags();
+      if (mobileBadge) { mobileBadge.textContent = n ? n : ''; mobileBadge.style.color = ''; }
+      document.querySelectorAll('[data-when]').forEach(b => {
+        const on = !searching && !starredOnly && b.dataset.when === timeFilter && (timeFilter !== 'week' || fmtISO(anchor) === todayISO);
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      const today = document.querySelector('[data-when="today"]');
+      if (today) today.textContent = new Date().toLocaleString('en-US', { timeZone: UX_TZ, hour: 'numeric', hour12: false }) >= 17 ? 'Tonight' : 'Today';
+      [['quick-free', freeOnlyChk && freeOnlyChk.checked], ['quick-picks', picksOnlyChk && picksOnlyChk.checked],
+       ['quick-lgbtq', lgbtqOnlyChk && lgbtqOnlyChk.checked], ['quick-under20', uxUnder20]].forEach(([id, on]) => uxEl(id).setAttribute('aria-pressed', on ? 'true' : 'false'));
+      const cities = Array.from(cityBoxes).filter(b => b.checked).map(b => b.value);
+      uxEl('area-label').textContent = isAllBoroughs(cities) || !cities.length ? 'All areas' : cities.length === 1 ? CITY_LABELS_MAP[cities[0]] : `${cities.length} areas`;
+      subareaBar.classList.toggle('has-chips', !!subareaBar.innerHTML && !!renderedSubareaCity);
+      uxEl('btn-view-list').classList.toggle('active', !nearMeActive && !uxByTime);
+      uxEl('btn-by-time').classList.toggle('active', !nearMeActive && uxByTime);
+      if (mobileClose) mobileClose.textContent = searching ? 'Show results' : `Show ${total.toLocaleString()} event${total === 1 ? '' : 's'}`;
+      if (!searching) { uxPicks(); uxJumpRow(); }
+    }
+
+    document.querySelectorAll('[data-when]').forEach(b => b.addEventListener('click', () => {
+      clearRange();
+      starredOnly = false;
+      timeFilter = b.dataset.when;
+      showAll = false;
+      anchor = parseISO(todayISO);
+      if (timeFilter === 'tomorrow') anchor = addDays(anchor, 1);
+      calMonth = new Date(anchor.getFullYear(), anchor.getMonth(), 1);
+      // A date button is a request to look at that date, so a search in progress makes way
+      if (document.body.classList.contains('searching')) searchInput.value = '';
+      apply();
+    }));
+    const uxFlip = (id, box) => uxEl(id).addEventListener('click', () => { box.checked = !box.checked; apply(); });
+    uxFlip('quick-free', freeOnlyChk);
+    uxFlip('quick-picks', picksOnlyChk);
+    uxFlip('quick-lgbtq', lgbtqOnlyChk);
+    uxEl('quick-under20').addEventListener('click', () => { uxUnder20 = !uxUnder20; apply(); });
+    uxEl('btn-by-time').addEventListener('click', () => uxSetOrder(true));
+    uxEl('btn-view-list').addEventListener('click', () => { if (uxByTime) uxSetOrder(false); });
+    uxEl('area-toggle').addEventListener('click', e => {
+      const open = uxEl('home-bar').classList.toggle('area-open');
+      e.currentTarget.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    // Choosing part of the day also lists it in time order; the Category button switches back.
+    document.querySelectorAll('[data-window]').forEach(b => b.addEventListener('click', () => {
+      const [from, to] = b.dataset.window.split('-');
+      uxByTime = true;
+      setTimeRange(from, to);
+    }));
+    [timeFromSelect, timeToSelect].forEach(s => s && s.addEventListener('change', () => { if (!uxByTime) uxSetOrder(true); }));
+
+    // The phone's day headings and time marks stick below the bar, whatever its height is.
+    const uxBar = uxEl('home-bar');
+    const uxBarHeight = () => document.documentElement.style.setProperty('--bar-h',
+      getComputedStyle(uxBar).position === 'sticky' ? `${Math.round(uxBar.getBoundingClientRect().height)}px` : '0px');
+    if (window.ResizeObserver) new ResizeObserver(uxBarHeight).observe(uxBar);
+    window.addEventListener('resize', uxBarHeight);
+    uxBarHeight();
+
+    document.querySelector('.skip-link').addEventListener('click', e => {
+      e.preventDefault();   // the address after # holds the filters, so don't replace it
+      const main = uxEl('main');
+      main.focus({ preventScroll: true });
+      main.scrollIntoView();
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && sidebarFilters.classList.contains('mobile-open')) { mobileClose.click(); mobileToggle.focus(); }
+    });
+
+    // ---- Calendar menu ----
+    const uxMenu = uxEl('cal-menu');
+    let uxMenuFor = null;
+    function uxCloseMenu(refocus) {
+      if (uxMenu.hidden) return;
+      uxMenu.hidden = true;
+      if (uxMenuFor) { uxMenuFor.setAttribute('aria-expanded', 'false'); if (refocus) uxMenuFor.focus(); }
+      uxMenuFor = null;
+    }
+    function uxCalTimes(li) {
+      const day = (li.closest('[data-date]') || {}).dataset || {};
+      const e = +li.dataset.epoch || 0;
+      if (e) return { start: new Date(e * 1000), end: new Date((+li.dataset.endEpoch || e + 7200) * 1000) };
+      if (!day.date || day.date === 'tba') return null;
+      return { allDay: day.date.replace(/-/g, ''), next: fmtISO(addDays(parseISO(day.date), 1)).replace(/-/g, '') };
+    }
+    function uxIcsText(events) {
+      const nl = '\r\n', esc = s => String(s || '').replace(/\\/g, '\\\\').replace(/\r?\n/g, ' ').replace(/([,;])/g, '\\$1');
+      const stamp = toCalUTC(new Date());
+      return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//NYC Fun Events//EN', ...events.flatMap(ev => [
+        'BEGIN:VEVENT', `UID:${ev.start ? toCalUTC(ev.start) : ev.allDay}-${uxWords(ev.title).join('-').slice(0, 60)}@${location.hostname || 'events'}`, `DTSTAMP:${stamp}`,
+        ...(ev.start ? [`DTSTART:${toCalUTC(ev.start)}`, `DTEND:${toCalUTC(ev.end)}`] : [`DTSTART;VALUE=DATE:${ev.allDay}`, `DTEND;VALUE=DATE:${ev.next}`]),
+        `SUMMARY:${esc(ev.title)}`, `LOCATION:${esc(ev.venue)}`, `DESCRIPTION:${esc(ev.url)}`, ...(ev.url ? [`URL:${String(ev.url).replace(/\s/g, '')}`] : []), 'END:VEVENT']),
+        'END:VCALENDAR', ''].join(nl);
+    }
+    function uxSaveIcs(events, name) {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([uxIcsText(events)], { type: 'text/calendar;charset=utf-8' }));
+      a.download = `${uxWords(name).join('-').slice(0, 60) || 'event'}.ics`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    }
+    document.addEventListener('click', e => {
+      const btn = e.target.closest && e.target.closest('.cal-btn');
+      if (!btn) { if (!e.target.closest || !e.target.closest('#cal-menu')) uxCloseMenu(false); return; }
+      e.preventDefault();
+      if (uxMenuFor === btn) { uxCloseMenu(true); return; }
+      uxCloseMenu(false);
+      uxMenuFor = btn;
+      btn.setAttribute('aria-expanded', 'true');
+      uxMenu.hidden = false;
+      const r = btn.getBoundingClientRect(), w = uxMenu.offsetWidth, h = uxMenu.offsetHeight;
+      uxMenu.style.left = `${Math.max(8, Math.min(r.right - w, document.documentElement.clientWidth - w - 8)) + scrollX}px`;
+      uxMenu.style.top = `${(r.bottom + h + 8 > innerHeight ? r.top - h - 4 : r.bottom + 4) + scrollY}px`;
+      uxMenu.querySelector('button').focus({ preventScroll: true });
+    });
+    document.addEventListener('keydown', e => {
+      if (uxMenu.hidden) return;
+      const items = Array.from(uxMenu.querySelectorAll('button')), i = items.indexOf(document.activeElement);
+      if (e.key === 'Escape') uxCloseMenu(true);
+      else if (e.key === 'ArrowDown') { e.preventDefault(); items[(i + 1) % items.length].focus(); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); items[(i - 1 + items.length) % items.length].focus(); }
+    });
+    uxMenu.addEventListener('click', e => {
+      const kind = (e.target.closest('button') || { dataset: {} }).dataset.cal, li = uxMenuFor && uxMenuFor.closest('.event');
+      if (!kind || !li) return;
+      const m = extractEventMetaFromLi(li), t = uxCalTimes(li);
+      uxCloseMenu(true);
+      if (!t) return;
+      const enc = encodeURIComponent;
+      if (kind === 'google') {
+        const dates = t.start ? `${toCalUTC(t.start)}/${toCalUTC(t.end)}` : `${t.allDay}/${t.next}`;
+        window.open(`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${enc(m.title)}&dates=${dates}&details=${enc(m.url)}&location=${enc(m.venue)}`, '_blank', 'noopener');
+      } else {
+        uxSaveIcs([{ ...m, ...t }], m.title);
+      }
+    });
+
+    // ---- Map beside the list: hovering one marks the other ----
+    const uxPinKey = li => `${(+li.dataset.lat).toFixed(4)},${(+li.dataset.lng).toFixed(4)}`;
+    function uxHotPin(key) {
+      if (glMap && glMap.getLayer && glMap.getLayer('venue-hot')) {
+        glMap.setFilter('venue-hot', ['==', ['get', 'i'], key ? mapVenues.findIndex(v => `${v.lat.toFixed(4)},${v.lng.toFixed(4)}` === key) : -1]);
+      } else {
+        document.querySelectorAll('.venue-marker').forEach(p => p.classList.toggle('pin-hot', !!key && p.dataset.key === key));
+      }
+    }
+    function uxHotCards(key, scroll) {
+      document.querySelectorAll('.event.pin-hot').forEach(li => li.classList.remove('pin-hot'));
+      if (!key) return;
+      const hits = Array.from(document.querySelectorAll('main .event[data-lat]:not(.hidden)')).filter(li => li.offsetParent && uxPinKey(li) === key);
+      hits.forEach(li => li.classList.add('pin-hot'));
+      if (scroll && hits[0] && innerWidth >= 1100) uxScrollTo(hits[0], 'center');
+    }
+    document.addEventListener('mouseover', e => {
+      if (currentView !== 'map' || !e.target.closest) return;
+      const li = e.target.closest('main .event[data-lat]');
+      const key = li ? uxPinKey(li) : null;
+      if (key === uxHotPin.last) return;
+      uxHotPin.last = key;
+      uxHotPin(key);
+    });
+"""
+
+
+def price_attr(price, free_kind):
+    low = lowest_price(price, free_kind)
+    return "" if low is None else f' data-price="{low:g}"'
+
+
+def weekend_dates(day):
+    """Friday to Sunday of the week `day` falls in; Saturday and Sunday keep the weekend in progress."""
+    fri = day + timedelta(days=(4 - day.weekday())) if day.weekday() <= 4 else day - timedelta(days=day.weekday() - 4)
+    return [fri + timedelta(days=i) for i in range(3)]
