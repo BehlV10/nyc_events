@@ -121,26 +121,34 @@ def rule_dates(when, start, end):
     return sorted(d for d in out if start <= d <= end)
 
 
+BOROUGHS = ("Manhattan", "Brooklyn", "Queens", "The Bronx", "Staten Island")
+
+
+def _closed_check(data, m):
+    """A function telling whether museum m is closed on a date (its own closures, closed ranges, always-closed days)."""
+    always = set(data.get("always_closed", ALWAYS_CLOSED))
+    closed = set(m.get("closed") or ())
+    for a, b in m.get("closed_ranges") or ():   # e.g. a garden's annual maintenance weeks
+        d = date.fromisoformat(a)
+        while d <= date.fromisoformat(b):
+            closed.add(d.isoformat())
+            d += timedelta(days=1)
+    open_on = set(m.get("open_on") or ())
+    return lambda d: d.isoformat() in closed or (f"{d:%m-%d}" in always and d.isoformat() not in open_on)
+
+
 def occurrences(data, start, end):
     """Dated entries, sorted by day then time of day: free nights, monthly free days, Museums on Us."""
     out = []
-    always = set(data.get("always_closed", ALWAYS_CLOSED))
     for m in data["museums"]:
-        closed = set(m.get("closed") or ())
-        for a, b in m.get("closed_ranges") or ():   # e.g. a garden's annual maintenance weeks
-            d = date.fromisoformat(a)
-            while d <= date.fromisoformat(b):
-                closed.add(d.isoformat())
-                d += timedelta(days=1)
-        open_on = set(m.get("open_on") or ())
+        is_closed = _closed_check(data, m)
         for p in m["programs"]:
             if p["when"]["type"] == "anytime":
                 continue
             for d in rule_dates(p["when"], start, end):
-                iso = d.isoformat()
-                if iso in closed or (f"{d:%m-%d}" in always and iso not in open_on):
+                if is_closed(d):
                     continue
-                out.append({"date": d, "museum": m["name"], "area": m.get("area", ""),
+                out.append({"date": d, "museum": m["name"], "area": m.get("area", ""), "borough": m.get("borough", ""),
                             "url": p.get("url") or m["url"], "name": p["name"], "kind": p["kind"],
                             "who": p["who"], "time": (p.get("times") or {}).get(d.isoformat(), p.get("time", "")),
                             "book": p.get("book", ""), "detail": p.get("detail", "")})
@@ -148,11 +156,33 @@ def occurrences(data, start, end):
         if not prog.get("when"):
             continue
         for d in rule_dates(prog["when"], start, end):
-            out.append({"date": d, "museum": prog["name"], "area": "", "url": prog["url"],
+            out.append({"date": d, "museum": prog["name"], "area": "", "borough": "", "url": prog["url"],
                         "name": prog.get("entry_name", "Free with your card"), "kind": "free", "who": prog["who"],
                         "time": prog.get("entry_time", "All day"), "book": "",
                         "detail": prog.get("entry_detail", "Bank of America and Merrill cardholders, at participating museums.")})
     return sorted(out, key=lambda e: (e["date"], _start_minutes(e["time"]), e["museum"]))
+
+
+def everyday(data, start, end):
+    """Museums free (or pay-what-you-wish) for everyone on every day they're open, one entry per open day.
+    Only programs with a 'days' map ({"wed": "11 AM–6 PM", ...}) are listed; a program's 'months' still applies."""
+    out = []
+    for m in data["museums"]:
+        is_closed = _closed_check(data, m)
+        for p in m["programs"]:
+            days = p.get("days")
+            if p["when"]["type"] != "anytime" or "everyone" not in p["who"] or not days:
+                continue
+            months = p["when"].get("months")
+            d = start
+            while d <= end:
+                wd = WEEKDAYS[d.weekday()]
+                if wd in days and not (months and d.month not in months) and not is_closed(d):
+                    out.append({"date": d, "museum": m["name"], "area": m.get("area", ""), "borough": m.get("borough", ""),
+                                "url": p.get("url") or m["url"], "name": p["name"], "kind": p["kind"], "who": ["everyone"],
+                                "time": days[wd], "book": "", "detail": "", "every": True})
+                d += timedelta(days=1)
+    return out
 
 
 def _start_minutes(text):
@@ -234,17 +264,51 @@ def _card(e, labels=None):
     name = "" if e["name"].lower().startswith("pay ") else f'<span class="fm-prog">{escape(e["name"])}</span>'
     area = f'<span class="fm-area">{escape(e["area"])}</span>' if e["area"] else ""
     time = f'<span class="fm-time">{escape(e["time"])}</span>' if e["time"] else ""
-    return (f'<li class="fm-card fm-k-{e["kind"]}" data-who="{" ".join(e["who"])}">{_monogram(e["museum"])}'
+    return (f'<li class="fm-card fm-k-{e["kind"]}" data-who="{" ".join(e["who"])}" data-boro="{escape(e.get("borough", ""))}">'
+            f'{_monogram(e["museum"])}'
             f'<div class="fm-body"><div class="fm-head"><h4><a href="{escape(e["url"])}" target="_blank" rel="noopener">'
             f'{escape(e["museum"])}</a></h4>{time}</div>{area}'
             f'<div class="fm-tags">{name}{_badges(e["who"], e["kind"], labels)}</div>'
             f'{"".join(lines)}</div></li>')
 
 
+def _every_card(e):
+    """A one-line card for a museum that is free every open day: no detail, it repeats on every day."""
+    tag = ('<span class="fm-kind fm-free">Free every day</span>' if e["kind"] == "free"
+           else '<span class="fm-kind fm-pwyw">Pay what you wish daily</span>')
+    area = f'<span class="fm-area">{escape(e["area"])}</span>' if e["area"] else ""
+    return (f'<li class="fm-card fm-every fm-k-{e["kind"]}" data-who="everyone" data-boro="{escape(e.get("borough", ""))}">'
+            f'<div class="fm-body"><div class="fm-head"><h4><a href="{escape(e["url"])}" target="_blank" rel="noopener">'
+            f'{escape(e["museum"])}</a></h4><span class="fm-time">{escape(e["time"])}</span></div>'
+            f'<div class="fm-every-row">{area}{tag}</div></div></li>')
+
+
+def _boro_order(b):
+    return (0, "") if not b else (1, BOROUGHS.index(b)) if b in BOROUGHS else (2, b)
+
+
+def _day_lists(items, labels):
+    """One list per borough (citywide programs first) when the museums carry boroughs, else one list."""
+    def card(e):
+        return _every_card(e) if e.get("every") else _card(e, labels)
+    items = sorted(items, key=lambda e: (bool(e.get("every")), _start_minutes(e["time"]) if not e.get("every") else 0, e["museum"]))
+    if not any(e.get("borough") for e in items):
+        return f'<ul class="fm-list">{"".join(card(e) for e in items)}</ul>'
+    groups = {}
+    for e in items:
+        groups.setdefault(e.get("borough", ""), []).append(e)
+    out = []
+    for b in sorted(groups, key=_boro_order):
+        head = f'<p class="fm-boro-h">{escape(b or "Citywide")}</p>'
+        out.append(f'<div class="fm-boro" data-boro="{escape(b)}">{head}'
+                   f'<ul class="fm-list">{"".join(card(e) for e in groups[b])}</ul></div>')
+    return "".join(out)
+
+
 def calendar_html(entries, today, labels=None):
     parts, month = [], None
     by_day = {}
-    for e in entries:
+    for e in sorted(entries, key=lambda e: e["date"]):
         by_day.setdefault(e["date"], []).append(e)
     for d, items in by_day.items():
         if (d.year, d.month) != month:
@@ -257,7 +321,7 @@ def calendar_html(entries, today, labels=None):
                      f'data-label="{escape(rel or d.strftime("%a %b %-d"))}">'
                      f'<h3 class="fm-date"><span class="fm-dow">{"Today" if d == today else d.strftime("%a")}</span>'
                      f'<span class="fm-dnum">{d.day}</span><span class="fm-mon">{d:%b}</span></h3>'
-                     f'<ul class="fm-list">{"".join(_card(e, labels) for e in items)}</ul></section>')
+                     f'<div class="fm-lists">{_day_lists(items, labels)}</div></section>')
     if month:
         parts.append("</div>")
     return "".join(parts)
@@ -364,6 +428,20 @@ def chips_html(audiences=AUDIENCES):
             f'<div class="fm-chips" role="group" aria-label="Filter by who gets in free (select one or more)">{"".join(chips)}</div></div>')
 
 
+def options_html(every, boroughs):
+    """The 'free every day' checkbox (on by default) and the borough buttons; '' when the city has neither."""
+    parts = []
+    if every:
+        parts.append('<label class="fm-every-toggle"><input type="checkbox" id="fm-every" checked> '
+                     'Include museums that are free every day</label>')
+    if boroughs:
+        btns = ['<button type="button" class="fm-boro-btn active" aria-pressed="true" data-boro="">All boroughs</button>']
+        btns += [f'<button type="button" class="fm-boro-btn" aria-pressed="false" data-boro="{escape(b)}">{escape(b)}</button>'
+                 for b in boroughs]
+        parts.append(f'<div class="fm-boros" role="group" aria-label="Filter by borough">{"".join(btns)}</div>')
+    return f'<div class="fm-opts">{"".join(parts)}</div>' if parts else ""
+
+
 def _always_top_html(any_groups, has_pwyw=True):
     """Compact collapsible always-free box shown at the top of the schedule when viewing All."""
     items = any_groups.get("everyone") or []
@@ -386,6 +464,9 @@ def body_html(today, data=None, city="nyc"):
     kinds = "free and pay-what-you-wish" if has_pwyw else "free"
     start, end = window(today)
     entries = occurrences(data, start, end)
+    dated = {(e["date"], e["museum"]) for e in entries}
+    every = [e for e in everyday(data, start, end) if (e["date"], e["museum"]) not in dated]  # its own free day says more
+    boroughs = sorted({m["borough"] for m in data["museums"] if m.get("borough")}, key=_boro_order)
     any_groups = any_day(data, today)
     program_links = {p["name"]: p["links"] for p in data.get("programs", []) if p.get("links")}
     n_always = len({n for n, _, _ in any_groups.get("everyone", [])})
@@ -411,6 +492,7 @@ def body_html(today, data=None, city="nyc"):
   </div>
   </div>
   {chips_html(cfg["audiences"])}
+  {options_html(bool(every), boroughs)}
   <div class="fm-layout">
     <aside class="fm-side">{grid_html(entries, today)}
       <div class="fm-legend">
@@ -426,7 +508,7 @@ def body_html(today, data=None, city="nyc"):
         <button type="button" class="fm-day-banner-clear">Show all days ✕</button>
       </div>
       <p class="fm-empty" hidden>No special free hours on this date for this selection. Check the <a href="#any-day">always-free &amp; any-day museums</a> below.</p>
-      {calendar_html(entries, today, labels)}
+      {calendar_html(entries + every, today, labels)}
     </div>
   </div>
   <section id="any-day" class="fm-anyday">
@@ -499,6 +581,20 @@ CSS = """
   .fm-chip:hover { transform: translateY(-1px); border-color: var(--accent); box-shadow: 0 3px 10px rgba(0,0,0,.06); }
   .fm-chip.active { background: var(--fg); color: var(--bg); border-color: var(--fg); font-weight: 700;
                     box-shadow: 0 4px 12px rgba(0,0,0,.14); }
+  .fm-opts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 10px 0 2px; }
+  .fm-every-toggle { display: inline-flex; align-items: center; gap: 7px; font-size: 13.5px; font-weight: 600; cursor: pointer; }
+  .fm-every-toggle input { width: 17px; height: 17px; accent-color: #1f8a4c; margin: 0; }
+  .fm-boros { display: flex; flex-wrap: wrap; gap: 5px; }
+  .fm-boro-btn { padding: 5px 11px; border-radius: 999px; border: 1px solid var(--border); background: var(--card); color: var(--fg);
+                 font: inherit; font-size: 12.5px; cursor: pointer; }
+  .fm-boro-btn:hover { border-color: var(--accent); }
+  .fm-boro-btn.active { background: var(--fg); color: var(--bg); border-color: var(--fg); font-weight: 700; }
+  .fm-lists { display: grid; gap: 12px; min-width: 0; }
+  .fm-boro-h { margin: 0 0 6px 2px; font-size: 11.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); }
+  .fm-every { padding: 9px 13px; border-left-width: 3px; }
+  .fm-every .fm-body h4 { font-size: 14.5px; }
+  .fm-every-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-top: 3px; }
+  .fm-every-row .fm-area { margin: 0; }
   .fm-layout { display: grid; grid-template-columns: 282px minmax(0, 1fr); gap: 30px; align-items: start; margin-top: 18px; }
   .fm-side { position: sticky; top: 68px; }
   .fm-datebar { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 12px 13px; margin-bottom: 12px;
@@ -580,7 +676,7 @@ CSS = """
   .fm-day { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 14px; padding: 14px 0; scroll-margin-top: 76px;
             border-top: 1px dashed var(--border); }
   .fm-month .fm-day:first-of-type { border-top: 0; }
-  .fm-day:target .fm-list { box-shadow: 0 0 0 3px var(--accent); }
+  .fm-day:target .fm-lists { box-shadow: 0 0 0 3px var(--accent); }
   .fm-date { margin: 0; display: flex; flex-direction: column; align-items: center; padding: 9px 4px; border-radius: 15px;
              background: var(--card); border: 1px solid var(--border); position: sticky; top: 74px; text-align: center; align-self: start;
              box-shadow: 0 3px 10px rgba(0,0,0,.04); }
@@ -695,8 +791,10 @@ _JS_TEMPLATE = r"""<script>
   var spotlight = document.querySelector('.fm-spotlight');
   var alwaysTop = document.querySelector('.fm-always-top');
   var calWrap = document.querySelector('.fm-calendar');
+  var everyBox = document.getElementById('fm-every');
+  var boroBtns = document.querySelectorAll('.fm-boro-btn');
   var INCLUDES = %s;
-  var curWhos = [], curDate = '', includeEveryone = false;
+  var curWhos = [], curDate = '', includeEveryone = false, curBoro = '';
 
   function expandedKeys(whos) {
     var out = [];
@@ -726,6 +824,8 @@ _JS_TEMPLATE = r"""<script>
     var parts = [];
     if (curWhos.length) parts.push('who=' + curWhos.join(','));
     if (curDate) parts.push('date=' + curDate);
+    if (curBoro) parts.push('boro=' + encodeURIComponent(curBoro));
+    if (everyBox && !everyBox.checked) parts.push('every=0');
     history.replaceState(null, '', parts.length ? '#' + parts.join('&') : location.pathname + location.search);
   }
 
@@ -818,13 +918,22 @@ _JS_TEMPLATE = r"""<script>
     renderSpotlight(curWhos);
 
     var totalDays = 0, visibleDays = 0, first = null, places = {}, pickedCount = 0;
-    document.querySelectorAll('.fm-card').forEach(function (el) {
-      el.hidden = !fitsDated(el.dataset.who, curWhos);
-      if (!el.hidden) places[el.querySelector('h4').textContent] = 1;
+    var showEvery = !everyBox || everyBox.checked;
+    boroBtns.forEach(function (b) {
+      var on = b.dataset.boro === curBoro;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
+    document.querySelectorAll('.fm-card').forEach(function (el) {
+      var every = el.classList.contains('fm-every');
+      el.hidden = !fitsDated(el.dataset.who, curWhos) || (every && !showEvery) || (curBoro && el.dataset.boro !== curBoro);
+      if (!el.hidden && !every) places[el.querySelector('h4').textContent] = 1;
+    });
+    document.querySelectorAll('.fm-boro').forEach(function (g) { g.hidden = !g.querySelector('.fm-card:not([hidden])'); });
     document.querySelectorAll('.fm-day').forEach(function (d) {
       var any = d.querySelector('.fm-card:not([hidden])');
-      if (any) { totalDays++; first = first || [d, any]; }
+      var dated = d.querySelector('.fm-card:not(.fm-every):not([hidden])');
+      if (dated) { totalDays++; first = first || [d, dated]; }
       var matchesDate = !curDate || d.id === 'd-' + curDate;
       d.hidden = !any || !matchesDate;
       if (!d.hidden) {
@@ -899,6 +1008,15 @@ _JS_TEMPLATE = r"""<script>
       if (curDate) scrollToCalendar();
     });
   }
+  if (everyBox) everyBox.addEventListener('change', function () { apply(curWhos, curDate); syncHash(); });
+  boroBtns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      curBoro = curBoro === b.dataset.boro ? '' : b.dataset.boro;
+      apply(curWhos, curDate);
+      syncHash();
+    });
+  });
+
   [clearSide, clearBanner].forEach(function (btn) {
     if (btn) btn.addEventListener('click', function () { apply(curWhos, ''); syncHash(); });
   });
@@ -909,10 +1027,13 @@ _JS_TEMPLATE = r"""<script>
     if (dLink) { apply(curWhos, dLink[1]); return; }
     var wm = h.match(/who=([a-z,]+)/);
     var dm = h.match(/date=(\d{4}-\d{2}-\d{2})/);
+    var bm = h.match(/boro=([^&]+)/);
+    curBoro = bm ? decodeURIComponent(bm[1]) : '';
+    if (everyBox) everyBox.checked = !/every=0/.test(h);
     apply(wm ? wm[1].split(',') : [], dm ? dm[1] : '');
   }
   window.addEventListener('hashchange', fromHash);
-  if (/who=|date=|^#d-/.test(location.hash)) fromHash();
+  if (/who=|date=|boro=|every=|^#d-/.test(location.hash)) fromHash();
 })();
 </script>"""
 JS = js("nyc")
