@@ -805,7 +805,7 @@ _HUB_CSS = """
     .hub-nav { min-width:0; flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; }
     .hub-nav::-webkit-scrollbar { display:none; }
     .hub-nav a { flex-shrink:0; }
-    .hub-nav a.active { flex-shrink:1; min-width:4em; overflow:hidden; text-overflow:ellipsis; }
+    .hub-nav a.active { max-width:20em; overflow:hidden; text-overflow:ellipsis; }
     header .hub-theme-toggle { flex-shrink:0; }
   }
   @media (max-width:760px) {
