@@ -13569,7 +13569,7 @@ def drop_cancelled_events(results, tz=None, known=None):
             d, u, v = day(e), link(e.get("url")), _norm_venue_calendar_key(e.get("venue"))
             if any(d == nd and ((nu and u == nu) or (v in nv and _cancelled_title_matches(nn, e.get("name"))))
                    for nd, nu, nv, nn in notes):
-                print(f"Cancelled by the venue, dropped from {r.get('venue')}: {e.get('name')} ({d})")
+                print(f"Cancelled or online-only per the venue, dropped from {r.get('venue')}: {e.get('name')} ({d})")
                 dropped += 1
             else:
                 keep.append(e)
@@ -13622,6 +13622,24 @@ def _title_from_slug(path):
     return " ".join(w.capitalize() for w in slug.split("-") if w)
 
 
+_ONLINE_TAG_RE = re.compile(r"(?:online|virtual)(?:[ -]only)?(?: (?:event|program|class|workshop)s?)?", re.I)
+_IN_PERSON_TAG_RE = re.compile(r"in[ -]person|hybrid|on[ -]?site", re.I)
+
+
+def _online_only_card(a, block, href, page_url, pat=None):
+    """True when the card around link `a` carries the calendar's own "Online" tag and no in-person one (the Noguchi
+    Museum's Zoom drawing night). Only this event's part of the block counts, not a neighbour's tag."""
+    def events_in(node):
+        links = {urljoin(page_url, x["href"].split("#")[0]).rstrip("/") for x in node.find_all("a", href=True)}
+        return {u for u in links if pat.search(urlparse(u).path)} if pat else {href.rstrip("/")}
+
+    card = a
+    while card is not block and card.parent is not None and events_in(card.parent) <= {href.rstrip("/")}:
+        card = card.parent
+    tags = [t.get_text(" ", strip=True) for t in card.find_all(["a", "span", "li"]) if t is not a]
+    return any(_ONLINE_TAG_RE.fullmatch(t) for t in tags) and not any(_IN_PERSON_TAG_RE.search(t) for t in tags)
+
+
 def scrape_html_cards(url, ua, link_re=None, max_up=5, require_time=False, venue=None, address=None,
                       pages=1, page_path="page/{n}/", tz=None, skip_text_re=None, note_cancelled=False):
     """Heuristic listing parser for server-rendered calendars with no structured data.
@@ -13635,8 +13653,8 @@ def scrape_html_cards(url, ua, link_re=None, max_up=5, require_time=False, venue
     until a page adds nothing new or passes the horizon. tz: the calendar's zone (Eastern by default).
 
     skip_text_re drops cards whose text matches (another city's shows on a shared calendar). note_cancelled
-    leaves a "_cancelled" note for each "[Cancelled]" card, so drop_cancelled_events can remove the show from
-    other sources; only for sources whose results go through that pass."""
+    leaves a "_cancelled" note for each "[Cancelled]" or online-only card, so drop_cancelled_events can remove the
+    show from other sources; only for sources whose results go through that pass."""
     zone = tz or EASTERN
     if pages > 1:
         events, seen = [], set()
@@ -13702,6 +13720,12 @@ def scrape_html_cards(url, ua, link_re=None, max_up=5, require_time=False, venue
             events.extend({"name": off, "date": datetime(n.year, n.month, n.day, 23, 59, tzinfo=zone).astimezone(timezone.utc).isoformat(),
                            "url": href, "venue": venue, "price": None, "_cancelled": True}
                           for n in _cancelled_days(text, d) if off and n >= today)
+            continue
+        if pat and _online_only_card(a, block, href, url, pat):
+            seen_blocks.add(id(block))
+            if note_cancelled and title:
+                events.append({"name": title, "date": datetime(d.year, d.month, d.day, 23, 59, tzinfo=zone).astimezone(timezone.utc).isoformat(),
+                               "url": href, "venue": venue, "price": None, "_cancelled": True})
             continue
         if (len(title) < 3 or _CARD_SKIP_TITLES.match(title) or _CARD_DEAD_TITLES.search(title)
                 or _CARD_DATE_RE.match(title) or re.match(r"^(mon|tue|wed|thu|fri|sat|sun)[a-z]*\b", title, re.I)
@@ -19561,7 +19585,7 @@ _ALL_VENUES = [
     {"name": "The Poetry Project (St. Mark's Church)", "url": "https://www.poetryproject.org/events/", "ua": UA_CHROME, "scraper": scrape_html_cards, "default_category": "books", "kwargs": {"link_re": "^/events/[^/]+$", "venue": "The Poetry Project", "address": "131 E 10th St, New York, NY 10003"}},
     {"name": "Poetry Society of America", "url": "https://poetrysociety.org/events", "ua": UA_CHROME, "scraper": scrape_html_cards, "default_category": "books", "kwargs": {"link_re": "^/events/[^/]+$"}},
     {"name": "Printed Matter", "url": "https://www.printedmatter.org/programs/events", "ua": UA_CHROME, "scraper": scrape_html_cards, "default_category": "art", "kwargs": {"link_re": "^/programs/events/\\d+", "venue": "Printed Matter", "address": "231 11th Ave, New York, NY 10001"}},
-    {"name": "Noguchi Museum (own calendar)", "url": "https://www.noguchi.org/museum/calendar/", "ua": UA_CHROME, "scraper": scrape_html_cards, "default_category": "art", "kwargs": {"link_re": "/calendar/event/", "venue": "Noguchi Museum", "address": "9-01 33rd Rd, Long Island City, NY 11106"}},
+    {"name": "Noguchi Museum (own calendar)", "url": "https://www.noguchi.org/museum/calendar/", "ua": UA_CHROME, "scraper": scrape_html_cards, "default_category": "art", "kwargs": {"link_re": "/calendar/event/", "venue": "Noguchi Museum", "address": "9-01 33rd Rd, Long Island City, NY 11106", "note_cancelled": True}},
     {"name": "Wagner College (Theatre, Music, Sports)", "url": "https://wagner.edu/newsroom/events/", "ua": UA_CHROME, "scraper": scrape_jsonld, "default_category": "theater", "kwargs": {"venue_prefix": "Wagner College", "address_fallback": "1 Campus Rd, Staten Island, NY 10301"}},
     {"name": "National Lighthouse Museum", "url": "https://lighthousemuseum.org/events/", "ua": UA_CHROME, "scraper": scrape_jsonld, "default_category": "family", "kwargs": {"venue_prefix": "National Lighthouse Museum", "address_fallback": "200 The Promenade at Lighthouse Point, Staten Island, NY 10301"}},
     {"name": "AllEvents: Bronx (all)", "url": "https://allevents.in/bronx/all", "ua": UA_CHROME, "scraper": scrape_jsonld_paged, "default_category": "community", "kwargs": {"pages": 10}},
@@ -21221,8 +21245,9 @@ def _init_warm_cache():
 _init_warm_cache()
 
 
+# "Drawing from a Distance" is the Noguchi Museum's monthly Zoom program; guides list it as if it were in the galleries.
 _ONLINE_TITLE_RE = re.compile(
-    r"\bonline\b|\bvirtual\b(?!\s+reality)|\bwebinar\b|\blive\s*stream|\b(?:on|via|over)\s+zoom\b|\bzoom\s+(?:meeting|call|session|meetup|class(?:es)?|workshop|dance(?:\s+class(?:es)?)?)\b", re.I)
+    r"\bdrawing from a distance\b|\bonline\b|\bvirtual\b(?!\s+reality)|\bwebinar\b|\blive\s*stream|\b(?:on|via|over)\s+zoom\b|\bzoom\s+(?:meeting|call|session|meetup|class(?:es)?|workshop|dance(?:\s+class(?:es)?)?)\b", re.I)
 _VIRTUAL_VENUES = {"online", "online event", "virtual", "zoom", "virtual event", "livestream", "online only"}
 
 

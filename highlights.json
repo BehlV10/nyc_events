@@ -10245,18 +10245,6 @@
     "note": "Pianist Shai Maestro leads a quartet in one of Brooklyn's most intimate listening rooms."
   },
   {
-    "id": "dec21-drawing-from-a-distance",
-    "match": {
-      "name_contains": "drawing from a distance",
-      "venue_contains": "noguchi museum"
-    },
-    "badge": "✨ Editor's Pick",
-    "spotlight": true,
-    "start_date": "2026-12-21",
-    "expires": "2026-12-21",
-    "note": "A free evening of drawing at the Noguchi Museum, a calm way to spend the solstice."
-  },
-  {
     "id": "dec21-child-s-christmas-in-wal",
     "match": {
       "name_contains": "child's christmas in wales",
