@@ -649,8 +649,9 @@ CATEGORIES = (  # slug, label, words in the title or description (venue "tags" a
                                                 r"furniture|\bjewel|\bcouture|\bgarments?\b"),
     ("craft", "Textiles, ceramics & craft", r"textile|\bweav|\bquilt|\bfib(?:er|re)\b|embroider|ceramic|pottery|"
                                             r"\bclay\b|tapestr|basket|\bglass\b|\bcraft"),
-    ("history", "History & culture", r"\bhistor|\barchives?\b|archival|\bcentur(?:y|ies)\b|\bancient\b|antiquit|"
-                                     r"\bartifacts?\b|manuscript|heritage|\bmaps?\b|treasures|\bdynasty|\bmedieval"),
+    ("history", "History & culture", r"\bhistorical\b|\bthe history of\b|\bancient\b|antiquit|\bartifacts?\b|manuscript|"
+                                     r"\b(?:1[0-9]|[1-9])(?:st|nd|rd|th)[- ]centur|\bcenturies\b|\barchives?\b|archival|"
+                                     r"cartograph|\btreasures\b|\bdynasty|\bmedieval|\bheritage\b|\bcolonial\b"),
     ("outdoor", "Outdoor & public art", r"\boutdoor\b|\bpublic art\b|sculpture park|\bplaza\b"),
     ("group", "Group shows", r"\bgroup (?:show|exhibition)|\bgroup show|\bcollective\b|\bsurvey of\b|\bwinter group|"
                              r"\bsummer group|\bbiennial\b|\btriennial\b|\bannual\b|\bopen call\b|\bjuried\b"),
