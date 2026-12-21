@@ -169,11 +169,10 @@ SF_HUBS = {
     "theater": {
         "style": "theater", "limit": 2000,
         "title": "Theater, Musicals & Performing Arts in SF Bay Area",
-        "bucket": "Theater",
         "cats": {"theater", "stage"},
         "subtitle": "Broadway tours, regional theater, ballet, opera, and cabaret at Orpheum Theatre, Curran, Golden Gate Theatre, A.C.T., Berkeley Rep, and local stages.",
         "badge": "THEATER",
-        "query": "#cat=Theater",
+        "query": "#cat=Stage",
         "group": "vibe",
         "icon": "🎭",
     },
