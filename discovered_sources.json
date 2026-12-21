@@ -1162,6 +1162,29 @@
       "added": "2026-12-20",
       "venue_name": "Room Service",
       "found_via": "discover_venues"
+    },
+    {
+      "name": "Bowery Palace (TicketWeb)",
+      "venue": "Bowery Palace",
+      "url": "https://www.ticketweb.com/venue/bowery-palace-new-york-ny/97554",
+      "scraper": "ticketweb_venue",
+      "default_category": "music",
+      "added": "2026-12-21",
+      "check": "East Village; the former Bowery Electric at 327 Bowery, whose own calendar loads from TicketWeb"
+    },
+    {
+      "name": "Dixon Place (own calendar)",
+      "venue": "Dixon Place",
+      "url": "https://dixonplace.org/category/all-events/",
+      "scraper": "html_cards",
+      "kwargs": {
+        "venue": "Dixon Place",
+        "address": "161A Chrystie St, New York, NY 10002",
+        "link_re": "^/performances/"
+      },
+      "default_category": "theater",
+      "added": "2026-12-21",
+      "check": "Lower East Side; tickets on OvationTix, listings on its own site"
     }
   ],
   "pending": [
