@@ -13,8 +13,9 @@ source_health.write_report) and, in the log folder (default ~/sites-ops/logs, or
 Edit Follow-up ("To do" / "Fixed" / "Won't fix") and Notes in the failures CSV by hand (Numbers or
 Excel); reruns keep them. These files replaced the Notion "Scrape Runs" / "Scrape Failures" databases.
 
-A failing source is one that errored, returned nothing in the next two weeks ("empty"), or was
-refused with no events at all. Eventbrite sources that were refused only for the extra price
+A failing source is one that errored, returned no events at all ("empty"), or was refused with no
+events at all. A source with nothing in the next two weeks but events after that is "quiet", not
+failing: the venue is just between shows (most of them over the holidays). Eventbrite sources that were refused only for the extra price
 lookups but still returned events are not failures.
 
 This never fails the scrape: any problem is printed and the script exits 0, so the site still deploys.
@@ -69,9 +70,14 @@ def policy_of(url):
     return POLICY.get(host, "Venue/own site (likely OK)")
 
 
+def is_quiet(row):
+    """Nothing in the next two weeks, but the source did return later events: working, just between shows."""
+    return row.get("status") == "empty" and bool(row.get("next_event"))
+
+
 def is_failure(row):
     status = row.get("status")
-    if status in ("error", "empty"):
+    if status == "error" or (status == "empty" and not is_quiet(row)):
         return True
     return status == "refused" and not row.get("events")
 
@@ -126,7 +132,9 @@ def run(status_path, site, where, deployed, log_dir=DEFAULT_DIR, dry_run=False, 
     today = ran_at[:10]
     counts = {k: sum(1 for r in rows if r.get("status") == k) for k in ("ok", "empty", "refused", "error", "skipped")}
     failing = {r["source"]: r for r in rows if r.get("source") and is_failure(r)}
-    summary = (f"{site}: {len(rows)} sources, {counts['ok']} ok, {counts['empty']} empty, "
+    quiet = sum(1 for r in rows if is_quiet(r))
+    summary = (f"{site}: {len(rows)} sources, {counts['ok']} ok, {counts['empty']} empty "
+               f"({quiet} quiet, with events after two weeks), "
                f"{counts['refused']} refused, {counts['error']} errors, {counts['skipped']} skipped; {len(failing)} failing")
     print(summary)
     if dry_run:
@@ -178,10 +186,12 @@ def run(status_path, site, where, deployed, log_dir=DEFAULT_DIR, dry_run=False, 
             created += 1
 
     working = {r["source"] for r in rows if r.get("source") and not is_failure(r)}
+    rows_by_name = {r["source"]: r for r in rows if r.get("source")}
     for name, row in existing.items():
         if name in working and row.get("Status") != "Recovered":
             row["Status"] = "Recovered"
-            note = f"Working again on {today}."
+            note = (f"Quiet on {today}: next event {rows_by_name[name]['next_event']}."
+                    if is_quiet(rows_by_name[name]) else f"Working again on {today}.")
             row["Notes"] = f"{row['Notes']} {note}".strip() if row.get("Notes") else note
             recovered += 1
 

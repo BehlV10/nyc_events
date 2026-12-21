@@ -307,42 +307,6 @@
       "added": "2026-12-06"
     },
     {
-      "name": "Theater for the New City (OvationTix)",
-      "venue": "Theater for the New City",
-      "url": "https://web.ovationtix.com/trs/cal/35441",
-      "scraper": "ovationtix",
-      "kwargs": {
-        "venue": "Theater for the New City",
-        "address": "155 1st Ave, New York, NY 10003"
-      },
-      "default_category": "theater",
-      "added": "2026-12-06"
-    },
-    {
-      "name": "Performance Space New York (OvationTix)",
-      "venue": "Performance Space New York",
-      "url": "https://web.ovationtix.com/trs/cal/203",
-      "scraper": "ovationtix",
-      "kwargs": {
-        "venue": "Performance Space New York",
-        "address": "150 1st Ave, New York, NY 10009"
-      },
-      "default_category": "theater",
-      "added": "2026-12-06"
-    },
-    {
-      "name": "The Wild Project (OvationTix)",
-      "venue": "The Wild Project",
-      "url": "https://web.ovationtix.com/trs/cal/621",
-      "scraper": "ovationtix",
-      "kwargs": {
-        "venue": "The Wild Project",
-        "address": "195 E 3rd St, New York, NY 10009"
-      },
-      "default_category": "theater",
-      "added": "2026-12-06"
-    },
-    {
       "name": "Anyone Comics (own calendar)",
       "venue": "Anyone Comics",
       "url": "https://www.anyonecomics.com/events",
@@ -912,17 +876,6 @@
       "added": "2026-12-13"
     },
     {
-      "name": "Poets House (own calendar)",
-      "venue": "Poets House",
-      "url": "https://www.poetshouse.org/wp-json/tribe/events/v1/events",
-      "scraper": "tribe",
-      "kwargs": {},
-      "venue_name": "Poets House",
-      "default_category": "books",
-      "category": "books",
-      "added": "2026-12-13"
-    },
-    {
       "name": "The Clemente (own calendar)",
       "venue": "The Clemente",
       "url": "https://www.theclementecenter.org/calendar",
@@ -1294,6 +1247,26 @@
       "url": "https://www.eventbrite.com/api/v3/organizers/6773721445/events/",
       "from_website": "https://www.antuns.com/",
       "reason": "banquet hall: senior luncheons and a ticketed NYE party"
+    },
+    {
+      "url": "https://web.ovationtix.com/trs/cal/35441",
+      "from_website": "https://web.ovationtix.com/trs/cal/35441",
+      "reason": "403 to scripts on every run (retired Dec 21, 2026)"
+    },
+    {
+      "url": "https://web.ovationtix.com/trs/cal/203",
+      "from_website": "https://web.ovationtix.com/trs/cal/203",
+      "reason": "403 to scripts on every run (retired Dec 21, 2026)"
+    },
+    {
+      "url": "https://web.ovationtix.com/trs/cal/621",
+      "from_website": "https://web.ovationtix.com/trs/cal/621",
+      "reason": "403 to scripts on every run (retired Dec 21, 2026)"
+    },
+    {
+      "url": "https://www.poetshouse.org/wp-json/tribe/events/v1/events",
+      "from_website": "https://www.poetshouse.org/wp-json/tribe/events/v1/events",
+      "reason": "403 to scripts on every run (retired Dec 21, 2026)"
     }
   ]
 }

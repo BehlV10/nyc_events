@@ -102,5 +102,30 @@ class FailureLogTest(unittest.TestCase):
             fl.run = orig
 
 
+class QuietSourcesTest(unittest.TestCase):
+    def test_quiet_source_is_not_failing(self):
+        quiet = {"source": "Jazz Club", "status": "empty", "events": 3, "next_event": "2027-01-20"}
+        dead = {"source": "Dead Page", "status": "empty", "events": 0, "next_event": None}
+        self.assertTrue(fl.is_quiet(quiet))
+        self.assertFalse(fl.is_failure(quiet))
+        self.assertTrue(fl.is_failure(dead))
+
+    def test_quiet_source_is_marked_quiet_not_recovered_as_working(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "s.json")
+            src = {"source": "Jazz Club", "url": "https://jazz.example", "status": "empty", "events": 0}
+            with open(path, "w") as f:
+                json.dump({"generated_at": "2026-12-20T10:00:00+00:00", "sources": [src]}, f)
+            fl.run(path, "NYC Fun Events", "CI", True, log_dir=d)
+            src.update(events=2, next_event="2027-01-20")
+            with open(path, "w") as f:
+                json.dump({"generated_at": "2026-12-21T10:00:00+00:00", "sources": [src]}, f)
+            out = fl.run(path, "NYC Fun Events", "CI", True, log_dir=d)
+            self.assertEqual(out["failing"], 0)
+            row = {r["Source"]: r for r in fl.read_csv(fl.paths("NYC Fun Events", d)[1])}["Jazz Club"]
+            self.assertEqual(row["Status"], "Recovered")
+            self.assertIn("Quiet on 2026-12-21: next event 2027-01-20", row["Notes"])
+
+
 if __name__ == "__main__":
     unittest.main()
