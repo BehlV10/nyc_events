@@ -42,6 +42,29 @@ KNOWN_UNSCRAPABLE = [
      "next_step": "Ask for a calendar feed"},
     {"venue": "NYC.gov events", "url": "https://www.nyc.gov/events/", "reason": "Calendar API needs a key",
      "next_step": "Request a key from NYC's developer portal"},
+    # Retired Dec 21, 2026: these refused or rate-limited our scraper on every run for days and returned nothing.
+    {"venue": "Signature Theatre", "url": "https://signaturetheatre.org/calendar/", "reason": "403 to scripts",
+     "next_step": "Ask for a calendar feed"},
+    {"venue": "Queens Theatre", "url": "https://queenstheatre.org/events/", "reason": "403 to scripts",
+     "next_step": "Ask for a calendar feed"},
+    {"venue": "Poets House", "url": "https://www.poetshouse.org/events/", "reason": "403 to scripts",
+     "next_step": "Ask for a calendar feed"},
+    {"venue": "OvationTix calendars (Theater for the New City, Performance Space New York, The Wild Project)",
+     "url": "https://web.ovationtix.com/trs/cal/35441", "reason": "403 to scripts",
+     "next_step": "Ask the theaters for a calendar feed"},
+    {"venue": "Fort Tryon Park Trust", "url": "https://www.forttryonparktrust.org/events/", "reason": "403 to scripts",
+     "next_step": "None needed: its events come through the NYC Parks sources"},
+    # Live Nation rooms whose own sites 429 scripts; Ticketmaster, SeatGeek and DoNYC carry their full calendars.
+    {"venue": "Irving Plaza", "url": "https://www.irvingplaza.com/", "reason": "429 to scripts",
+     "next_step": "None needed: covered by Ticketmaster NYC"},
+    {"venue": "Gramercy Theatre", "url": "https://thegramercytheatre.com/shows", "reason": "429 to scripts",
+     "next_step": "None needed: covered by Ticketmaster NYC"},
+    {"venue": "Warsaw Brooklyn", "url": "https://www.warsawconcerts.com/", "reason": "429 to scripts",
+     "next_step": "None needed: covered by Ticketmaster NYC"},
+    # kgbbar.com's events widget lists the Red Room's shows, which the Red Room source reads; KGB Bar's
+    # own nights reach the site through DoNYC.
+    {"venue": "KGB Bar", "url": "https://kgbbar.com/", "reason": "Calendar shows only Red Room shows",
+     "next_step": "None needed: Red Room source and DoNYC cover it"},
     {"venue": "Reddit r/nycevents", "url": "https://www.reddit.com/r/nycevents/", "reason": "403 without API credentials",
      "next_step": "Needs a Reddit OAuth app"},
 ]
