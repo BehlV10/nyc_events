@@ -9,6 +9,14 @@ A Cloudflare Worker behind the site's **Add Event** form (`nyc-events-submission
 - **Events** become a pull request that adds them to `community_events.json`. Merge it to publish
   (the site redeploys in a few minutes); close it to reject. Nothing goes live without that merge.
 - **Venue suggestions** are saved to `suggested_venues.json` on main, as before.
+- **The submitted website** (an event's link or website field, a venue suggestion's site) is tried
+  against the generic scrapers (`scripts/probe_source.py`), so the site's whole calendar can be followed:
+  - a scraper finds upcoming events → a pull request adds the site to `discovered_sources.json`. With
+    the `GEMINI_API_KEY` Actions secret set, `scripts/ai_review.py` merges it when the site is clearly
+    a real NYC venue or organizer and starts a scrape; otherwise it waits for you to merge.
+  - the site loads but no scraper reads it (a calendar built in the browser, a custom layout) → an
+    issue titled "Needs a scraper: <domain>" asks for a hand-written one (one open issue per site).
+  - ticketing, social and link sites (Eventbrite events, Luma, Instagram...) and existing sources are skipped.
 - **`GET /health`** says whether the worker is accepting submissions (`accepting: false` until the
   GitHub token is set).
 
