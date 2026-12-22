@@ -81,6 +81,18 @@ class Geocode(unittest.TestCase):
         s = _answers(("178", "7 AVENUE", 40.74268, -73.997077), ("178", "7 AVENUE SOUTH", 40.736, -74.0017))
         self.assertEqual(nyc_geo.geocode("178 7th ave s, new york", session=s)[0], 40.736)
 
+    def test_the_sides_of_a_park_are_different_streets(self):
+        s = _answers(("111", "CENTRAL PARK NORTH", 40.7987, -73.9524), ("111", "CENTRAL PARK WEST", 40.7759, -73.9762))
+        self.assertEqual(nyc_geo.geocode("111 central park west, new york", session=s)[0], 40.7759)
+        self.assertEqual(nyc_geo.park_side("Central Pk W"), nyc_geo.park_side("CENTRAL PARK WEST"))
+
+    def test_addresses_along_a_park_or_on_a_circle(self):
+        for text in ("170 Central Park West, New York, NY", "15 Gramercy Pk S, New York", "10 Columbus Circle, New York, NY 10019",
+                     "19 Union Square West, New York"):
+            self.assertTrue(nyc_geo.extract_address(text), text)
+        for text in ("Central Park West at 81st Street", "Columbus Circle, New York", "20 artists in Prospect Park"):
+            self.assertIsNone(nyc_geo.extract_address(text), text)
+
 
 class GeocodePass(unittest.TestCase):
     def _run(self, results, answers):
@@ -95,6 +107,18 @@ class GeocodePass(unittest.TestCase):
         self._run([{"venue": "RA", "events": [e, r, lost]}],
                   {"143 troutman street, brooklyn": (40.7, -73.93, "brooklyn"), "77 delancey st, new york": (40.7188, -73.9905, "manhattan")})
         self.assertEqual((e["lat"], r["lat"], lost["lat"]), (40.7, 40.7188, 40.72))
+
+    def test_a_library_branch_gets_its_own_address(self):
+        e = {"venue": "Brooklyn Public Library - Sheepshead Bay Branch (Brooklyn, NY)", "address": "Avenue Z, Brooklyn, NY 11235"}
+        other = {"venue": "Queens Public Library - Corona", "address": "Queens"}
+        self._run([{"venue": "City calendar", "events": [e, other]}], {})
+        self.assertEqual((e["address"], e["lat"]), ("2636 East 14th Street, Brooklyn, NY 11235", 40.58701))
+        self.assertIsNone(other.get("lat"))
+
+    def test_a_comma_after_the_house_number(self):
+        e = {"venue": "Mehanata", "address": "113, Ludlow street"}
+        self._run([{"venue": "Feed", "events": [e]}], {})
+        self.assertEqual(e["address"], "113 Ludlow street")
 
     def test_an_answer_outside_the_zip_is_asked_again(self):
         e = {"venue": "Angel Orensanz Foundation", "address": "172 Norfolk Street, Manhattan// 10002, New York, NY"}
