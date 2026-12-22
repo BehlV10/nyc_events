@@ -233,7 +233,7 @@ _FORMAT_WORDS = set("""a an and at the of in on for to with by live music show s
     brunch happy hour concert band bands trio quartet quintet duo group orchestra ensemble late early set sets weekly monthly
     monday tuesday wednesday thursday friday saturday sunday mondays tuesdays wednesdays thursdays fridays saturdays sundays
     new year years eve nye day holiday christmas special free nyc york city brooklyn queens bronx harlem manhattan presents
-    all star stars best mixer social showcase""".split())
+    all star stars best mixer social showcase irish trad traditional acoustic musical evening disco burlesque drag guestlist""".split())
 
 
 def act_name(e):
