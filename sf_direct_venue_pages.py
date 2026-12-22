@@ -280,22 +280,6 @@ SF_DIRECT_VENUE_PAGE_SOURCES = [
         category="karaoke",
     ),
     _venue_source(
-        source_name="Ferry Plaza Farmers Market",
-        url="https://foodwise.org/markets/ferry-plaza-farmers-market/",
-        event_name="Ferry Plaza Farmers Market",
-        venue="Ferry Building",
-        address="1 Ferry Building, San Francisco, CA 94105, USA",
-        lat=37.7954425,
-        lng=-122.3936136,
-        weekdays=[1, 3, 5],
-        hour=10,
-        minute=0,
-        hours_by_weekday={5: (8, 0)},  # Saturday 8 am; Tuesday & Thursday 10 am
-        match_pattern=r"Saturday\s*\(8\s*am.{0,40}?Tuesday\s*&\s*Thursday\s*\(10\s*am",
-        price="Free",
-        category="markets",
-    ),
-    _venue_source(
         source_name="The Bitter End General Trivia",
         url="https://www.thebitterendsf.com/",
         event_name="General Trivia - The Bitter End",

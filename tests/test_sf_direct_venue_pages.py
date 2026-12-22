@@ -8,6 +8,7 @@ from zoneinfo import ZoneInfo
 
 import sf_direct_enrichment as sde
 import sf_direct_venue_pages as sdvp
+import sf_farmers_markets as sfm
 import sf_scrapers
 
 PACIFIC = ZoneInfo("America/Los_Angeles")
@@ -167,19 +168,20 @@ class TestSFDirectVenuePages(unittest.TestCase):
             self.assertEqual((dt.hour, dt.minute), (8, 0) if dt.weekday() == 5 else (20, 0))
         self.assertIn(5, {datetime.fromisoformat(e["date"]).astimezone(PACIFIC).weekday() for e in events})
 
-    def test_direct_sources_dont_duplicate_hardcoded_lists(self):
+    def test_direct_sources_dont_duplicate_farmers_markets(self):
         generic = {"temescal", "brewing", "company", "street", "market", "farmers", "lounge", "tavern"}
 
         def words(v):
             return set(re.findall(r"[a-z]{4,}", v.lower())) - generic
 
         direct_venues = {s["kwargs"]["venue"] for s in sdvp.SF_DIRECT_VENUE_PAGE_SOURCES}
-        hardcoded = [row[3] for row in sf_scrapers._BAY_AREA_FARMERS_MARKETS]
-        for venue in hardcoded:
+        markets = [*sfm.AIM_MARKETS, sfm.FORT_MASON, sfm.ALEMANY, *sfm.UVFM_MARKETS, sfm.BERKELEY]
+        self.assertEqual(len(markets), 10)
+        for venue in (m["venue"] for m in markets):
             for dv in direct_venues:
                 a, b = words(venue), words(dv)
                 self.assertFalse(a and b and (a <= b or b <= a),
-                                 f"{venue!r} is listed both by a hardcoded list and a direct source ({dv!r})")
+                                 f"{venue!r} is listed both as a farmers market and a direct source ({dv!r})")
 
     def test_unique_source_names_and_no_blocked_urls(self):
         self.assertGreater(len(sdvp.SF_DIRECT_VENUE_PAGE_SOURCES), 0)
