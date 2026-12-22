@@ -94,6 +94,16 @@ class EventPlaces(unittest.TestCase):
         self.assertEqual(nyc_geo.extract_address("607A Vanderbilt Avenue, Brooklyn, NY 11238"), "607 vanderbilt avenue, brooklyn")
         self.assertIsNotNone(nyc_geo.extract_address("53 Westchester Square, Bronx, NY 10461"))
 
+    def test_meetup_hidden_venue_and_suburbs(self):
+        def city(name, address, hidden):
+            return template._event_city("Some Group", "Meetup: Hiking", None, {"name": name, "address": address, "venue_unknown": hidden})
+        self.assertEqual(city("[EAST VILLAGE] TUE 7-10p", "Some Group", True), "manhattan")
+        self.assertEqual(city("Rockaway Beach Walk", "Some Group", True), "queens")
+        self.assertEqual(city("Board games and cookies", "Some Group", True), "citywide")
+        self.assertEqual(city("Climbing", "60 Skyline Drive, Plainview, NY, Plainview, NY", False), "other")
+        self.assertEqual(city("Hike", "Saco Lake, Carroll, NH 03575, USA, Carroll, NH", False), "other")
+        self.assertEqual(city("Picnic", "The lawn, New York, NY", False), "manhattan")
+
 
 if __name__ == "__main__":
     unittest.main()
