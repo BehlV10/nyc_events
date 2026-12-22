@@ -344,11 +344,11 @@ def _live_urls(site_url):
         return None
 
 
-def write_event_pages(base_dir, dated, site_url=None, now=None):
+def write_event_pages(base_dir, dated, site_url=None, now=None, pages=None):
     """Write /e/, its day pages and every event page. Returns (files written, sitemap rows).
-    Event folders from an earlier build that aren't in this one are removed."""
+    Event folders from an earlier build that aren't in this one are removed. pages: event_page_index, if already made."""
     site_url = site_url or seo.get_site_url()
-    pages = event_page_index(dated, now=now)
+    pages = event_page_index(dated, now=now) if pages is None else pages
     root = os.path.join(base_dir, SLUG)
     os.makedirs(root, exist_ok=True)
     days = _days(pages)
