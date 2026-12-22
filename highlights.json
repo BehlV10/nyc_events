@@ -12067,5 +12067,545 @@
     "start_date": "2026-12-31",
     "expires": "2026-12-31",
     "note": "Let younger revelers celebrate early with a kid-friendly daytime dance party and noon countdown at Snug Harbor."
+  },
+  {
+    "id": "jan01-the-53rd-annual-new-year",
+    "match": {
+      "name_contains": "the 53rd annual new year's day marathon",
+      "venue_contains": "the poetry project"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2027-01-01",
+    "expires": "2027-01-01",
+    "note": "Spend New Year's Day at this storied St. Mark's Church tradition featuring a marathon slate of live poetry and readings."
+  },
+  {
+    "id": "jan01-coney-island-polar-bear",
+    "match": {
+      "name_contains": "coney island polar bear plunge (124th annual)",
+      "venue_contains": "coney island beach"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2027-01-01",
+    "expires": "2027-01-01",
+    "note": "Brave the January Atlantic alongside hundreds of costumed swimmers for Brooklyn's most famous New Year's Day tradition."
+  },
+  {
+    "id": "jan01-new-year-s-day-sideshow",
+    "match": {
+      "name_contains": "new year's day sideshow",
+      "venue_contains": "coney island usa"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2027-01-01",
+    "expires": "2027-01-01",
+    "note": "Warm up after the plunge with a free afternoon of classic Coney Island circus sideshow acts."
+  },
+  {
+    "id": "jan01-japanese-new-year-kimono",
+    "match": {
+      "name_contains": "japanese new year/ kimono experience",
+      "venue_contains": "japan village"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2027-01-01",
+    "expires": "2027-01-01",
+    "note": "Celebrate Oshogatsu with live koto music, taiko drumming, a lion dance, sake barrel breaking, and mochi pounding, plus optional paid kimono rentals."
+  },
+  {
+    "id": "jan01-nyd-ritual-w-the-illustr",
+    "match": {
+      "name_contains": "nyd: ritual: the illustrious blacks, analog soul,",
+      "venue_contains": "public records"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2027-01-01",
+    "expires": "2027-01-01",
+    "note": "Dance into the evening with an afternoon-to-night New Year's Day lineup of house, disco, and soulful electronics in the Sound Room."
+  },
+  {
+    "id": "jan01-whiplash",
+    "match": {
+      "name_contains": "whiplash",
+      "venue_contains": "union hall"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2027-01-01",
+    "expires": "2027-01-01",
+    "note": "Ease into 2027 with laughs at this long-running stand-up comedy showcase hosted by Shalewa Sharpe."
+  },
+  {
+    "id": "jan01-carl-craig-moodymann",
+    "match": {
+      "name_contains": "carl craig & moodymann",
+      "venue_contains": "pacha new york"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2027-01-01",
+    "expires": "2027-01-01",
+    "note": "Two titans of Detroit techno and house team up for a heavy-hitting New Year's Day club night."
+  },
+  {
+    "id": "jan01-big-lazy",
+    "match": {
+      "name_contains": "big lazy",
+      "venue_contains": "barbès"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2027-01-01",
+    "expires": "2027-01-01",
+    "note": "Catch this cult-favorite instrumental trio's gritty, noir-tinged guitar surf and rockabilly in an intimate back room."
+  },
+  {
+    "id": "jan01-new-year-s-day-soul-summ",
+    "match": {
+      "name_contains": "new year's day",
+      "venue_contains": "elsewhere"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2027-01-01",
+    "expires": "2027-01-01",
+    "note": "The beloved Brooklyn house-music collective brings its joyful, high-energy annual New Year's Day party indoors."
+  },
+  {
+    "id": "jan01-m-o-t-o-liquids-nancy-la",
+    "match": {
+      "name_contains": "7pm m.o.t.o. / liquids / nancy / last touch",
+      "venue_contains": "trans-pecos"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2027-01-01",
+    "expires": "2027-01-01",
+    "note": "Start the year loud with a four-band bill of garage punk and lo-fi rock at Ridgewood's all-ages DIY staple."
+  },
+  {
+    "id": "jan01-new-year-s-day-polo-pan",
+    "match": {
+      "name_contains": "new year's day",
+      "venue_contains": "knockdown center"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2027-01-01",
+    "expires": "2027-01-01",
+    "note": "The French electronic duo brings its sun-soaked, theatrical electro-pop grooves to the sprawling former glass factory."
+  },
+  {
+    "id": "jan01-new-year-s-day-super-hik",
+    "match": {
+      "name_contains": "new year's day super hike",
+      "venue_contains": "pelham bay nature center"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2027-01-01",
+    "expires": "2027-01-01",
+    "note": "Tackle a brisk winter trek through NYC's largest park with Urban Park Rangers guiding the way."
+  },
+  {
+    "id": "jan02-joshua-bell-plays-vivald",
+    "match": {
+      "name_contains": "joshua bell plays vivaldi’s four seasons",
+      "venue_contains": "new york philharmonic"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2027-01-02",
+    "expires": "2027-01-02",
+    "note": "Virtuoso violinist Joshua Bell leads the New York Philharmonic in a midday performance of Vivaldi's beloved baroque showcase."
+  },
+  {
+    "id": "jan02-george-balanchine-s-the",
+    "match": {
+      "name_contains": "george balanchine's the nutcracker®",
+      "venue_contains": "david h. koch theater"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2027-01-02",
+    "expires": "2027-01-02",
+    "note": "Catch the final regular performance day of New York City Ballet's iconic holiday production at Lincoln Center."
+  },
+  {
+    "id": "jan02-seatbelts-kids-the-unaut",
+    "match": {
+      "name_contains": "seatbelts, kids! the unauthorized magic school bus",
+      "venue_contains": "caveat"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2027-01-02",
+    "expires": "2027-01-02",
+    "note": "Relive 90s nostalgia through a comedic musical parody of Ms. Frizzle and her chaotic classroom field trips."
+  },
+  {
+    "id": "jan02-phish",
+    "match": {
+      "name_contains": "phish",
+      "venue_contains": "madison square garden"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2027-01-02",
+    "expires": "2027-01-02",
+    "note": "The jam-band legends close out their four-night New Year's Run with their milestone 100th career performance at the Garden."
+  },
+  {
+    "id": "jan02-belly-35mm",
+    "match": {
+      "name_contains": "belly",
+      "venue_contains": "roxy cinema"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2027-01-02",
+    "expires": "2027-01-02",
+    "note": "See Hype Williams's visually electric 1998 crime drama starring Nas and DMX projected on 35mm film."
+  },
+  {
+    "id": "jan02-jigsaw-puzzle-contest",
+    "match": {
+      "name_contains": "jigsaw puzzle contest",
+      "venue_contains": "brooklyn heights library"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2027-01-02",
+    "expires": "2027-01-02",
+    "note": "Put your puzzle-solving speed to the test in a friendly Saturday afternoon competition at the library."
+  },
+  {
+    "id": "jan02-studio-ghibli-jazz-w-seo",
+    "match": {
+      "name_contains": "studio ghibli jazz",
+      "venue_contains": "the red pavilion"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2027-01-02",
+    "expires": "2027-01-02",
+    "note": "Hear classic scores from Hayao Miyazaki films reimagined by a live jazz quartet in a moody Chinatown-noir cabaret."
+  },
+  {
+    "id": "jan02-the-ultimate-improv-show",
+    "match": {
+      "name_contains": "the ultimate improv show",
+      "venue_contains": "the bell house"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2027-01-02",
+    "expires": "2027-01-02",
+    "note": "Host Dan Black leads an all-star lineup of veteran improvisers spinning comedy scenes from a guest monologist's real-life stories."
+  },
+  {
+    "id": "jan02-beyonsk8-ft-dj-fade-frie",
+    "match": {
+      "name_contains": "beyonsk8",
+      "venue_contains": "xanadu"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2027-01-02",
+    "expires": "2027-01-02",
+    "note": "Lace up your skates for a Beyoncé-themed roller rink party soundtracked by DJ Fade & Friends."
+  },
+  {
+    "id": "jan02-jake-hart-solo-piano-joh",
+    "match": {
+      "name_contains": "jake hart (solo piano) + john hart & ben monder du",
+      "venue_contains": "ibeam brooklyn"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2027-01-02",
+    "expires": "2027-01-02",
+    "note": "An intimate double bill of solo jazz piano followed by acclaimed guitarists John Hart and Ben Monder in duo format."
+  },
+  {
+    "id": "jan02-bradley-zero-alex-mccrac",
+    "match": {
+      "name_contains": "bradley zero, alex mccracken, ssg_, sploofi",
+      "venue_contains": "good room"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2027-01-02",
+    "expires": "2027-01-02",
+    "note": "London's Rhythm Section founder Bradley Zero headlines Good Room's first Saturday party of 2027 alongside Alex McCracken."
+  },
+  {
+    "id": "jan02-the-apartment",
+    "match": {
+      "name_contains": "the apartment",
+      "venue_contains": "museum of the moving image"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2027-01-02",
+    "expires": "2027-01-02",
+    "note": "Catch Billy Wilder's bittersweet, Oscar-winning New Year's classic starring Jack Lemmon and Shirley MacLaine on the big screen."
+  },
+  {
+    "id": "jan02-mushroom-mania",
+    "match": {
+      "name_contains": "mushroom mania",
+      "venue_contains": "van cortlandt nature center"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2027-01-02",
+    "expires": "2027-01-02",
+    "note": "Join Urban Park Rangers for a guided foray exploring the hardy fungi that thrive in NYC's winter woods."
+  },
+  {
+    "id": "jan02-seal-exploration",
+    "match": {
+      "name_contains": "seal exploration",
+      "venue_contains": "orchard beach nature center"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2027-01-02",
+    "expires": "2027-01-02",
+    "note": "Head to Orchard Beach Nature Center to learn about and scan the shoreline for wintering harbor seals."
+  },
+  {
+    "id": "jan02-astronomy-new-year-s-rev",
+    "match": {
+      "name_contains": "astronomy",
+      "venue_contains": "forest hill road and alaska pl"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2027-01-02",
+    "expires": "2027-01-02",
+    "note": "Peer through telescopes with park rangers for an early-evening look at the winter night sky."
+  },
+  {
+    "id": "jan03-birding-bald-eagle-watch",
+    "match": {
+      "name_contains": "birding",
+      "venue_contains": "seaman avenue and isham street"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2027-01-03",
+    "expires": "2027-01-03",
+    "note": "Join rangers along the Hudson River shoreline to spot wintering bald eagles and other raptors in northern Manhattan."
+  },
+  {
+    "id": "jan03-the-wizard-of-oz-35mm",
+    "match": {
+      "name_contains": "the wizard of oz (35mm)",
+      "venue_contains": "paris theater"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2027-01-03",
+    "expires": "2027-01-03",
+    "note": "Experience the Technicolor classic in all its glory via a 35mm 3-Dye Transfer print at Midtown's single-screen gem."
+  },
+  {
+    "id": "jan03-les-ballets-trockadero-d",
+    "match": {
+      "name_contains": "les ballets trockadero de monte carlo",
+      "venue_contains": "joyce theater"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2027-01-03",
+    "expires": "2027-01-03",
+    "note": "The beloved all-male comic ballet troupe wraps its holiday run with a special farewell performance for 31-year company veteran Robert Carter."
+  },
+  {
+    "id": "jan03-jazz-vespers-william-hil",
+    "match": {
+      "name_contains": "jazz vespers",
+      "venue_contains": "saint peter's church"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2027-01-03",
+    "expires": "2027-01-03",
+    "note": "Settle into this landmark mid-century sanctuary for NYC's long-running Sunday evening jazz service featuring pianist William Hill III."
+  },
+  {
+    "id": "jan03-new-york-rangers-vs-colu",
+    "match": {
+      "name_contains": "new york rangers vs. columbus blue jackets",
+      "venue_contains": "madison square garden"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2027-01-03",
+    "expires": "2027-01-03",
+    "note": "The Blueshirts hit the ice at MSG for a Sunday evening NHL matchup against Columbus."
+  },
+  {
+    "id": "jan03-alvin-ailey-american-dan",
+    "match": {
+      "name_contains": "alvin ailey dance theater",
+      "venue_contains": "new york city center"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2027-01-03",
+    "expires": "2027-01-03",
+    "note": "Don't miss the final performance of Ailey's annual winter residency before the company heads out on tour."
+  },
+  {
+    "id": "jan03-stranger-things-the-firs",
+    "match": {
+      "name_contains": "stranger things",
+      "venue_contains": "marquis theatre"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2027-01-03",
+    "expires": "2027-01-03",
+    "note": "The Tony-winning Broadway prequel play takes its final bow tonight, making this your last chance to see its jaw-dropping stage illusions live."
+  },
+  {
+    "id": "jan03-imitation-of-life",
+    "match": {
+      "name_contains": "imitation of life (appropriate for ages 12 and up)",
+      "venue_contains": "the griffin theater - the shed"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2027-01-03",
+    "expires": "2027-01-03",
+    "note": "Final performance of the world-premiere musical with a book by Lynn Nottage and score by John Legend, starring Adrienne Warren and Jessica Vosk."
+  },
+  {
+    "id": "jan03-chris-potter-quartet",
+    "match": {
+      "name_contains": "chris potter quartet",
+      "venue_contains": "village vanguard"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2027-01-03",
+    "expires": "2027-01-03",
+    "note": "Acclaimed saxophonist Chris Potter closes out his weeklong run in jazz's most hallowed basement club."
+  },
+  {
+    "id": "jan03-harlem-globetrotters-riv",
+    "match": {
+      "name_contains": "harlem globetrotters",
+      "venue_contains": "barclays center"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2027-01-03",
+    "expires": "2027-01-03",
+    "note": "Watch trick shots, high-flying dunks, and classic comedy basketball as the Globetrotters take on the Washington Generals."
+  },
+  {
+    "id": "jan03-winter-tea-in-prospect-p",
+    "match": {
+      "name_contains": "winter tea in prospect park",
+      "venue_contains": "prospect park"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2027-01-03",
+    "expires": "2027-01-03",
+    "note": "Warm up with a cozy, free winter tea gathering right in the heart of Brooklyn's flagship park."
+  },
+  {
+    "id": "jan03-gabriel-iglesias",
+    "match": {
+      "name_contains": "gabriel iglesias",
+      "venue_contains": "brooklyn improv"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2027-01-03",
+    "expires": "2027-01-03",
+    "note": "\"Fluffy\" brings his signature storytelling and high-energy stand-up to a club setting in Williamsburg."
+  },
+  {
+    "id": "jan03-mark-normand-headlines",
+    "match": {
+      "name_contains": "mark normand headlines!",
+      "venue_contains": "eastville comedy club"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2027-01-03",
+    "expires": "2027-01-03",
+    "note": "Rapid-fire comic Mark Normand closes out the weekend with a Sunday night headlining set in Brooklyn."
+  },
+  {
+    "id": "jan03-the-bad-and-the-beautifu",
+    "match": {
+      "name_contains": "the bad and the beautiful",
+      "venue_contains": "museum of the moving image"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2027-01-03",
+    "expires": "2027-01-03",
+    "note": "Catch Vincente Minnelli's sharp, five-time Oscar-winning Hollywood melodrama starring Kirk Douglas and Lana Turner."
+  },
+  {
+    "id": "jan03-silverball-sunday-at-sin",
+    "match": {
+      "name_contains": "silverball sunday at singlecut 45 (pinball tournam",
+      "venue_contains": "19-33 37th street astoria"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2027-01-03",
+    "expires": "2027-01-03",
+    "note": "Compete in an IFPA-sanctioned pinball tournament alongside craft pours at Astoria's neighborhood brewery."
+  },
+  {
+    "id": "jan03-trso-warboy-100-happines",
+    "match": {
+      "name_contains": "tørsö, warboy, 100% happiness, get a gun, dog brea",
+      "venue_contains": "tv eye"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2027-01-03",
+    "expires": "2027-01-03",
+    "note": "Five-band hardcore and punk blowout headlined by Bay Area rippers Tørsö."
+  },
+  {
+    "id": "jan03-astronomy-quadrantids-me",
+    "match": {
+      "name_contains": "astronomy",
+      "venue_contains": "van cortlandt nature center"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2027-01-03",
+    "expires": "2027-01-03",
+    "note": "Bundle up for a guided stargazing session catching the peak of the year's first major meteor shower."
+  },
+  {
+    "id": "jan03-creatures-of-the-night-h",
+    "match": {
+      "name_contains": "creatures of the night hike",
+      "venue_contains": "blue heron nature center"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2027-01-03",
+    "expires": "2027-01-03",
+    "note": "Explore the park's wooded trails at dusk with rangers on the lookout for owls and other nocturnal wildlife."
   }
 ]
