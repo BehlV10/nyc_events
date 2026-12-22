@@ -22022,7 +22022,8 @@ def is_noon_placeholder_feed(events):
 def mark_all_day_runs(results):
     """Something a calendar lists at midnight three or more days running (a museum's holiday drop-in week,
     photos with Santa) is open all day: it gets all_day, and the page says "All day" rather than "Time TBA".
-    A single day without a time stays unknown, as a party's poster often just left the hour out.
+    A single day without a time stays unknown, as a party's poster often just left the hour out, and so
+    does a show's run: it has curtain times, the listing just doesn't give them.
     Ticket sellers and aggregators are skipped: their midnights are placeholders."""
     marked = 0
     for r in results:
@@ -22031,7 +22032,7 @@ def mark_all_day_runs(results):
         by_name = {}
         for e in r.get("events") or []:
             day = _local_midnight(e.get("date"))
-            if day and e.get("time_unknown"):
+            if day and e.get("time_unknown") and e.get("category") not in ("theater", "music", "comedy", "dance"):
                 by_name.setdefault((e.get("name"), e.get("venue")), {}).setdefault(day.date(), []).append(e)
         for days in by_name.values():
             for d, evs in days.items():
