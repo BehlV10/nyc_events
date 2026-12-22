@@ -58,6 +58,11 @@ class WhatCounts(unittest.TestCase):
                 ("Brooklyn Nets v. Utah Jazz (Noche Latina)", "Barclays Center", "clubbing")):
             self.assertFalse(D.is_dance_party(party(name, venue, category=cat)), name)
 
+    def test_family_afternoon_and_fitness_stay_out(self):
+        self.assertFalse(D.is_dance_party(party("Jackson Heights Party For All", "The Queensboro", at(2, 17), "party",
+                                                description="We'll be showing kids movies at 5pm while a DJ plays upstairs")))
+        self.assertFalse(D.is_dance_party(party("Masala Bhangra", "Riverdale Neighborhood House", at(2, 18), "dance")))
+
     def test_early_music_show_in_a_club_room_is_a_concert(self):
         self.assertFalse(D.is_dance_party(party("Indie Quartet", "Elsewhere", at(2, 19), "music")))
 
@@ -85,6 +90,61 @@ class Times(unittest.TestCase):
         self.assertIsNone(D.end_of(party("Bollywood Night", start=at(2, 17), ends_at=at(3, 22).isoformat())))
         self.assertEqual(D.end_of(party("New Years Nonstop", ends_at=at(4, 4).isoformat())), at(4, 4))
         self.assertIsNone(D.end_of(party("All day", start=at(2, 0), ends_at=at(2, 23, 59).isoformat())))
+
+
+    def test_a_club_does_not_close_at_midnight_after_two_hours(self):
+        self.assertIsNone(D.end_of(party("A", start=at(2, 23), end=at(3, 0).isoformat())))
+        self.assertEqual(D.end_of(party("A", start=at(2, 19), end=at(3, 0).isoformat())), at(3, 0))
+
+
+class DayOnlyEnds(unittest.TestCase):
+    """AllEvents' data gives days, not hours: "ends 2026-12-27" isn't midnight."""
+    def _read(self, start, end):
+        entry = scrapers._jsonld_event_to_entry({"@type": "Event", "name": "Night", "startDate": start.isoformat(), "endDate": end, "url": "https://x.test/"})
+        scrapers._drop_day_only_end(entry, end)
+        return entry.get("end")
+
+    def test_next_day_is_dropped_and_a_festival_kept(self):
+        start = at(3, 22)
+        self.assertIsNone(self._read(start, at(4, 0).date().isoformat()))
+        self.assertIsNotNone(self._read(start, at(6, 0).date().isoformat()))
+        self.assertIsNotNone(self._read(start, at(4, 3).isoformat()))
+        self.assertIsNotNone(self._read(start, at(4, 0).isoformat()))   # a real midnight, with its hour
+
+
+class Genres(unittest.TestCase):
+    def test_bollywood_kpop_and_arabic_are_apart(self):
+        for title, want in (("Desi Saturdays: Bollywood Circus", ["bollywood"]), ("00:00 - KPOP!", ["kpop"]), ("Yalla Habibi: Arabic New Year's Party", ["arabic"])):
+            self.assertEqual(D.genres_of(party(title)), want)
+
+    def test_a_known_dj(self):
+        self.assertEqual(D.genres_of(party("Gareth Emery")), ["edm"])
+        self.assertIn("house", D.genres_of(party("Refuge Friday: Doc Martin & Mark Farina")))
+
+    def test_the_dj_list_uses_real_genres(self):
+        self.assertTrue(D._DJS)
+        self.assertLessEqual({k for _rx, k in D._DJS}, set(D.GENRE_KEYS))
+
+    def test_electronic_only_when_no_closer_style(self):
+        self.assertEqual(D.genres_of(party("Someone New", genre="electronic")), ["electronic"])
+        self.assertEqual(D.genres_of(party("Someone New", genres=["Techno", "Electro"])), ["techno"])
+
+
+class Scenes(unittest.TestCase):
+    def test_edm_page_has_only_electronic_parties(self):
+        info = {}
+        html = seo.render_hub_page("edm", template.group_by_date(feed())[0], info_out=info)
+        self.assertEqual([p["t"] for p in json.loads(info["files"]["parties.json"])["parties"]], ["Infra Techno Night"])
+        self.assertIn("<h1>NYC EDM, House &amp; Techno Parties</h1>", html)
+        self.assertIn('href="../dance-parties/">All dance parties</a>', html)
+
+    def test_a_small_scene_starts_with_every_date(self):
+        self.assertIn('data-def="all"', seo.render_hub_page("bollywood", template.group_by_date(feed())[0]))
+        self.assertIn('data-def="week"', seo.render_hub_page("dance-parties", template.group_by_date(feed())[0]))
+
+    def test_every_scene_is_a_page(self):
+        for slug in D.SCENES:
+            self.assertEqual(seo.HUBS[slug]["scene"], slug)
 
 
 class Names(unittest.TestCase):
@@ -117,6 +177,13 @@ class Duplicates(unittest.TestCase):
 
     def test_different_parties_stay(self):
         self.assertEqual(len(D.one_per_party([party("Soul Summit"), party("Horse Meat Disco", start=at(2, 15))])), 2)
+
+    def test_one_bollywood_night_sold_twice(self):
+        a = party("Manhattan's Hottest Bollywood NYE Party @HK Hall", "HK Hall (New York, NY)", url="https://www.eventbrite.com/e/1")
+        b = party("New York Bollywood NYE 2027 ft. Vish, Jenzee", "HK Hall", url="https://posh.vip/e/2")
+        self.assertEqual(len(D.one_per_party([dict(a), dict(b)])), 1)
+        self.assertEqual(len(D.one_per_party([dict(a), dict(b, _time=at(2, 17))])), 2)   # a day party and a night one
+        self.assertEqual(len(D.one_per_party([dict(a), dict(b, url="https://www.eventbrite.com/e/2")])), 2)   # one seller, two listings: two parties
 
     def test_stand_in_goes_when_the_real_night_is_listed(self):
         ours = party("Techno & House Sessions", "Bossa Nova Civic Club"); ours["url"] = "https://www.bossanovacivicclub.com/"

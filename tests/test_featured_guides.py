@@ -33,7 +33,7 @@ class FeaturedGuidesTests(unittest.TestCase):
     def test_only_curated_pages_are_featured(self):
         import comedy_hub
         carousel_hubs = {slug for slug, h in seo.HUBS.items() if h.get("style") in comedy_hub.PROFILES}
-        curated = carousel_hubs | {"film", "highlights", "dance-parties", seo.GUIDE_SLUG, "summer-camps", "holiday", "free-museum-days"}
+        curated = carousel_hubs | {"film", "highlights", "dance-parties", "edm", seo.GUIDE_SLUG, "summer-camps", "holiday", "free-museum-days"}
         from datetime import date
         hrefs = [h.split("/")[0] for g in T._featured_guides(date(2026, 12, 1)) for h, _ in g[3]]
         self.assertEqual([h for h in hrefs if h not in curated], [])

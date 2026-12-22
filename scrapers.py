@@ -2119,6 +2119,7 @@ def _primary_page_entries(url, ua):
         end = _local_iso_to_utc(ev.get("endDate"))
         if end:
             entry["end"] = end.isoformat()
+            _drop_day_only_end(entry, ev.get("endDate"))
         entries.append(entry)
         if len(entries) >= 12:
             break
@@ -2318,7 +2319,8 @@ def _eventbrite_event_details(event_id, ua):
     ev = resp.json()
     return {"price": _eb_price(ev), **_eb_availability(ev), "status": ev.get("status"), "organizer_id": ev.get("organizer_id"),
             "organizer_name": ((ev.get("organizer") or {}).get("name") or "").strip() or None,
-            "category_id": ev.get("category_id")}
+            "category_id": ev.get("category_id"),
+            "start": (ev.get("start") or {}).get("utc"), "end": (ev.get("end") or {}).get("utc")}
 
 
 def _resolve_allevents_links(results, ua=None, page_limit=None, detail_limit=None, links_path=None, details_path=None,
@@ -2434,6 +2436,11 @@ def _resolve_allevents_links(results, ua=None, page_limit=None, detail_limit=Non
             priced += 1
         if _apply_sold_out(e, info):
             soldout += 1
+        if not e.get("end"):   # AllEvents gives the end as a day only; a series' own page is about another date
+            start, listed = _local_iso_to_utc(info.get("start")), _local_iso_to_utc(e.get("date"))
+            closes = plausible_end(start, info.get("end")) if start and start == listed else None
+            if closes:
+                e["end"] = closes
     for path, data, ttl in ((links_path, links, ALLEVENTS_LINK_TTL), (details_path, eb, EVENTBRITE_DETAIL_TTL)):
         try:
             with open(path, "w", encoding="utf-8") as f:
@@ -4838,8 +4845,8 @@ def scrape_seatgeek_nyc(_url, _ua):
 
 # What a party page wants to know beyond time and place. Asked for in the same request; if RA ever stops
 # knowing one of these it refuses the whole query, and the readers below ask again without them.
-# Paused until the owner decides how much to take from listing sites; to turn on: "minimumAge genres { name } promoters { name }"
-_RA_EXTRA = ""
+# Genres only (the owner's choice, 2026-12-22); RA also has "minimumAge" and "promoters { name }".
+_RA_EXTRA = "genres { name }"
 
 
 def _ra_post(query, variables, headers):
@@ -13343,6 +13350,14 @@ _BOROUGH_ONLY_VENUES = {"manhattan", "brooklyn", "queens", "bronx", "the bronx",
 _TITLE_AT_PLACE_RE = re.compile(r"\bat\s+([^|–—•]{3,80})$", re.I)
 
 
+def _drop_day_only_end(entry, raw_end):
+    """Forget an end given as a day without an hour ("2026-12-27") when it falls within 12 hours of the start: read as
+    midnight, it closed AllEvents' 10 PM parties at 12 AM. A later one stays: it says a festival runs for days."""
+    if entry.get("end") and re.fullmatch(r"\d{4}-\d\d-\d\d", str(raw_end or "").strip()):
+        if datetime.fromisoformat(entry["end"]) - datetime.fromisoformat(entry["date"]) <= timedelta(hours=12):
+            entry.pop("end")
+
+
 def _jsonld_event_to_entry(ev, base_url=None, assume_local_tz=False):
     dt = _local_iso_to_utc(ev.get("startDate"), assume_local_tz=assume_local_tz)
     if dt is None:
@@ -13503,6 +13518,7 @@ def scrape_jsonld(url, ua, venue_prefix=None, address_fallback=None, venue=None,
                 entry["time_unknown"] = True
                 if local.date() == now.astimezone(EASTERN).date():
                     entry.setdefault("_keep_today", True)
+        _drop_day_only_end(entry, ev.get("endDate"))
         if entry["date"] < now.isoformat() and not entry.pop("_keep_today", False):
             continue
         if venue_prefix:

@@ -46,6 +46,7 @@ PRIVATE_FILES = [
     "*meetup_groups.json",
     "*venue_pins.json",
     "posh_snapshot.json",
+    "dj_genres.json",
     "sf_home_snapshot.json",
     "serpapi_showtimes.json",
     "suggested_venues.json",

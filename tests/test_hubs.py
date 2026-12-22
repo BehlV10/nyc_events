@@ -247,16 +247,16 @@ if __name__ == "__main__":
 
 
 class HubRedirectTests(unittest.TestCase):
-    def test_old_dj_urls_forward_to_dance_parties(self):
+    def test_old_dj_url_forwards_to_edm(self):
         import tempfile, os
         with tempfile.TemporaryDirectory() as d:
             seo.write_seo_files(d, {}, 0, 0, site_url="https://example.com/")
             # a real 301 in _redirects now, so no stub page is written
             self.assertFalse(os.path.exists(os.path.join(d, "dj-techno-nights-nyc")))
             rules = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "_redirects")).read()
-            for old in ("dj-techno-nights-nyc", "edm"):
-                self.assertFalse(os.path.exists(os.path.join(d, old)))
-                for line in (f"/{old} /dance-parties/ 301", f"/{old}/ /dance-parties/ 301", f"/{old}/* /dance-parties/:splat 301"):
-                    self.assertIn(line, rules)
-            self.assertTrue(os.path.exists(os.path.join(d, "dance-parties", "index.html")))
+            for line in ("/dj-techno-nights-nyc /edm/ 301", "/dj-techno-nights-nyc/ /edm/ 301", "/dj-techno-nights-nyc/* /edm/:splat 301"):
+                self.assertIn(line, rules)
+            self.assertNotRegex(rules, r"(?m)^/edm\b")   # a page of its own again
+            for slug in ("dance-parties", "edm", "bollywood", "afrobeats"):
+                self.assertTrue(os.path.exists(os.path.join(d, slug, "index.html")), slug)
             self.assertNotIn("dj-techno-nights-nyc", open(os.path.join(d, "sitemap-guides.xml")).read())

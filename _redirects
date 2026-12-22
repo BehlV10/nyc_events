@@ -170,12 +170,9 @@
 /weekday-guide /highlights/ 301
 /weekday-guide/ /highlights/ 301
 /weekday-guide/* /highlights/ 301
-/dj-techno-nights-nyc /dance-parties/ 301
-/dj-techno-nights-nyc/ /dance-parties/ 301
-/dj-techno-nights-nyc/* /dance-parties/:splat 301
-/edm /dance-parties/ 301
-/edm/ /dance-parties/ 301
-/edm/* /dance-parties/:splat 301
+/dj-techno-nights-nyc /edm/ 301
+/dj-techno-nights-nyc/ /edm/ 301
+/dj-techno-nights-nyc/* /edm/:splat 301
 /comedy-nyc /comedy/ 301
 /comedy-nyc/ /comedy/ 301
 /comedy-nyc/* /comedy/:splat 301

@@ -13,6 +13,7 @@ published rules (checked by hand, with the date).
 """
 import hashlib
 import json
+import os
 import re
 from datetime import date, datetime, timedelta
 from html import escape
@@ -64,11 +65,14 @@ GENRES = (
     ("disco", "Disco & funk", r"\b(?:disco|italo|boogie|funk|motown|soul (?:night|party|45s)|nu[- ]?disco|studio 54)\b"),
     ("bass", "Bass, D&B & garage", r"\b(?:drum ?(?:&|and|n|'n'?) ?bass|dnb|d&b|d'n'b|dubstep|riddim|breakbeats?|breaks|jungle|bass music|uk garage|ukg|2-step|speed garage|footwork|juke|bassline|halftime|trap edm|hybrid trap)\b"),
     ("edm", "EDM & trance", r"\b(?:edm|trance|big room|hardstyle|electro house|future rave|psytrance|psy|eurodance|happy hardcore|festival (?:house|trap)|mainstage)\b"),
+    ("electronic", "Electronic, other styles", r"\b(?:electronica|electro|ambient|idm|breakcore|balearic|minimal|acid)\b"),
     ("latin", "Reggaeton & Latin", r"\b(?:reggaet[oó]n\w*|perreo|dembow|neoperreo|latin\w*|cumbia\w*|guaracha|merengue|baile funk|funk carioca|brazilian|samba|colombian\w?|venezuela\w*|dominican\w*|bad bunny|rumbat[oó]n|vallenato|mexican\w?|corridos?)\b"),
     ("afro", "Afrobeats & amapiano", r"\b(?:afro ?(?:beats?|pop|fusion|swing|tech)|amapiano|gqom|kuduro|azonto|naija|3-step)\b"),
     ("caribbean", "Soca, dancehall & reggae", r"\b(?:soca|dancehall|reggae|kompa|konpa|zouk|bashment|caribbean|calypso|fete|jouvert|j'ouvert|dub)\b"),
     ("hiphop", "Hip-hop & R&B", r"\b(?:hip[- ]?hop|r ?(?:&|'?n'?) ?b|rnb|rap|trap|drill|new jack swing|jersey club|baltimore club|ghettotech)\b"),
-    ("asian", "K-pop, Bollywood & city pop", r"\b(?:k-?pop|j-?pop|city pop|c-?pop|mandopop|anime rave|bollywood|bhangra|desi|punjabi|tamil|persian|arabic|habibi)\b"),
+    ("bollywood", "Bollywood & desi", r"\b(?:bollywood|tollywood|bhangra|desi|punjabi|tamil|telugu|garba|masala)\b"),
+    ("kpop", "K-pop, J-pop & city pop", r"\b(?:k-?pop|j-?pop|city ?pop|c-?pop|mandopop|anime|shibuya)\b"),
+    ("arabic", "Arabic & Middle Eastern", r"\b(?:arabic|arab|habibi|dabke|persian|levantine)\b"),
     ("pop", "Pop, 2000s & themes", r"\b(?:pop (?:night|party|hits|dance|punk party)|(?:19)?[789]0'?s|(?:20)?[01]0'?s|2010s|y2k|throwbacks?|top 40|millennial|taylor(?:'s| swift)?|gaga|beyonc[eé]|madonna|britney|charli|brat|one direction|1d|abba|glee|broadway rave|disney|decades?|club 90s|singalong rave)\b"),
     ("emo", "Emo, indie & rock", r"\b(?:emo|pop[- ]?punk|indie (?:sleaze|dance|night|disco)|new wave|post[- ]?punk|britpop|rock ?(?:&|n|and|'n') ?roll dance|shoegaze dj|metal night)\b"),
     ("goth", "Goth & darkwave", r"\b(?:goth\w*|dark ?wave|cold ?wave|synthicide|dark disco|minimal wave)\b"),
@@ -76,6 +80,33 @@ GENRES = (
 )
 _GENRES = [(k, lbl, re.compile(rx, re.I)) for k, lbl, rx in GENRES]
 GENRE_KEYS = [k for k, _l, _r in GENRES]
+OLD_GENRES = {"asian": ("bollywood", "kpop")}   # filters that were split: shared links keep working
+ELECTRONIC = ("house", "techno", "bass", "edm", "electronic")
+
+# Pages of one scene each, drawn by the same code: /edm/ and so on. /latin/ and /goth/ are guides of their own.
+SCENES = {
+    "edm": {"label": "EDM, house & techno", "genres": ELECTRONIC, "h1": "NYC EDM, House & Techno Parties",
+            "sub": "Raves, club nights and DJ sets: house, techno, trance, drum & bass and the rest of electronic music, on one list and one map."},
+    "bollywood": {"label": "Bollywood & desi", "genres": ("bollywood",), "h1": "NYC Bollywood & Desi Parties",
+                  "sub": "Bollywood nights, bhangra and desi parties in the five boroughs, on one list and one map."},
+    "afrobeats": {"label": "Afrobeats & amapiano", "genres": ("afro",), "h1": "NYC Afrobeats & Amapiano Parties",
+                  "sub": "Afrobeats, amapiano and afro-fusion nights and day parties in the five boroughs, on one list and one map."},
+}
+
+
+def _load_djs():
+    """[(pattern, genre keys)] from dj_genres.json: DJs and weekly nights whose music we know, for listings that name only them."""
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "dj_genres.json")
+    try:
+        with open(path, encoding="utf-8") as f:
+            groups = json.load(f)["genres"]
+    except (OSError, ValueError, KeyError):
+        return []
+    return [(re.compile(r"(?i)(?<!\w)(?:" + "|".join(re.escape(comedy_hub._fold(n)) for n in names) + r")(?!\w)"), key)
+            for key, names in groups.items() if names]
+
+
+_DJS = _load_djs()
 _NOT_HOUSE = re.compile(r"(?i)\b(?:house of (?:yes|\w+)|(?:open|opera|play|mai|full|coffee|town|ware|court|brick|\w+'s) ?house|house (?:party|show|band|rules|lights)|haus)\b")
 _NOT_GENRE = re.compile(r"(?i)\b(?:brooklyn (?:bass|industrial)|industrial (?:building|space|park)|soul summit|jungle (?:bird|room)|rap(?:id|ture)|la (?:latina)|dub(?:lin| step)|pop[- ]?ups?)\b")
 
@@ -93,7 +124,18 @@ def genres_of(e):
         out += [k for k, _l, rx in _GENRES if k not in out and rx.search(src)]
     if "disco" in out and "techno" not in out and "latin" in out and not re.search(r"(?i)disco|boogie", own + head):
         out.remove("disco")   # "baile funk"
+    folded = comedy_hub._fold(title)
+    out += [k for rx, k in _DJS if k not in out and rx.search(folded)]
+    if "electronic" in out and any(k in out for k in ("house", "techno", "bass", "edm")):
+        out.remove("electronic")   # the page names the style itself
+    elif e.get("genre") == "electronic" and not out:
+        out.append("electronic")
     return out[:4]
+
+
+def in_scene(e, slug):
+    """Whether a dance party belongs on one of the SCENES pages."""
+    return any(g in SCENES[slug]["genres"] for g in genres_of(e))
 
 
 # --- Which listings are dance parties ------------------------------------------------------------------------
@@ -118,9 +160,10 @@ _NOT_A_PARTY = re.compile(
     r"(?:bar|pub|club|santa|sweater|holiday) ?crawl|crawl|tasting|paint (?:&|and|n)? ?(?:sip|vibe)|sip (?:&|and) paint|pottery|volunteers?|clothing swap|"
     r"watch party|screening|film|movie|bake off|dinner cruise|lunch cruise|brunch cruise|sightseeing|walk(?:ing)? tour|tour of|networking|mixer|"
     r"laser spectacular|tribute|release party at b&n|midnight release|at the piano|piano bar|cabaret|burlesque|drag (?:brunch|bingo|race)|jazz (?:night|trio|quartet|jam|brunch)|blues jam|acoustic|"
-    r"singer[- ]songwriter|poetry|yoga|pilates|zumba|fitness|members welcome|peer mentor|parking|gift card|pass(?:es)? (?:only|sale)|kids|toddlers?|family|"
+    r"singer[- ]songwriter|poetry|yoga|pilates|zumba|fitness|masala bhangra|members welcome|peer mentor|parking|gift card|pass(?:es)? (?:only|sale)|kids|toddlers?|family|"
     r"children'?s|all[- ]ages family|noon year|roller ?skat\w+|skat(?:e|ing) (?:night|party|session)|ice skat\w+|pool league|game night|chess|mahjong)\b")
-_KID_VENUES = re.compile(r"(?i)\b(?:children'?s museum|library|school|elementary|p\.?s\.? ?\d+|ymca|playground|recreation center|rec center|senior center)\b")
+_KIDS_TEXT = re.compile(r"(?i)\b(?:kids?'? movies?|(?:your|the) little ones|bring (?:the|your) (?:kids|children)|face painting)\b")
+_KID_VENUES = re.compile(r"(?i)\b(?:children'?s museum|library|school|elementary|p\.?s\.? ?\d+|ymca|neighborhood house|playground|recreation center|rec center|senior center)\b")
 _BOAT_TOUR = re.compile(r"(?i)\b(?:cocoa|carols?|skyline|sightseeing|dinner|buffet|lunch|brunch cruise|statue|harbor lights|lights cruise|schooner|sail(?:ing)?|champagne cruise|jazz cruise|viewing party|(?:tv|movie|game|fight|ufc|super bowl) (?:viewing|watch))\b")
 _SEATED_ROOMS = re.compile(r"(?i)\b(?:dizzy'?s|birdland|blue note|smoke jazz|village vanguard|smalls|mezzrow|54 below|joe'?s pub|city winery|cafe wha|carnegie|lincoln center|pizzeria)\b")
 _CLUBS = re.compile(r"(?i)" + "|".join(re.escape(v) for v in sorted(set(edm_hub._EDM_VENUES) | {
@@ -161,6 +204,8 @@ def is_dance_party(e):
     if cat == "music":   # club rooms host seated and early shows too: those are concerts
         return bool(late and club)
     text = f"{title} {(e.get('description') or e.get('about') or '')[:600]}"
+    if _KIDS_TEXT.search(text):
+        return False
     return bool(club or _DANCE_TEXT.search(text) or late and (cat == "clubbing" or re.search(r"(?i)\bparty\b|\bclub\b|\bnightlife\b", title)))
 
 
@@ -202,7 +247,10 @@ def end_of(e):
             if x - start > timedelta(hours=24) and not re.search(r"(?i)non-?stop|marathon|\b\d\d[- ]?h(?:ou)?rs?\b|new year|nye", e.get("name") or ""):
                 continue   # "5 PM to 10 PM" typed a day late, unless it says it's a marathon
             best = max(best, x) if best else x
-    return best.astimezone(start.tzinfo or EASTERN) if best else None
+    best = best.astimezone(start.tzinfo or EASTERN) if best else None
+    if best and start.hour >= 22 and (best.hour, best.minute) == (0, 0) and best - start <= timedelta(hours=2):
+        return None   # 10 PM "to 12 AM": a listing site's day-only end, not when a club closes
+    return best
 
 
 def night_of(start):
@@ -243,8 +291,9 @@ def _place_name(v):
 
 
 def _venue_key(v):
+    v = re.sub(r"^(?!tba\b)(.{4,}?) - .*(?:lounge|nightclub|rooftop|restaurant).*$", r"\1", v or "", flags=re.I)
     v = re.sub(r"\s*\((?:new york|brooklyn|queens|manhattan|bronx|nyc|ny)[^)]*\)\s*$", "", (v or "").lower())
-    v = re.sub(r"\b(?:the|nyc|new york|brooklyn|ny|bk|club|lounge|nightclub|rooftop)\b|[^a-z0-9]+", " ", v)
+    v = re.sub(r"\b(?:the|nyc|new york|brooklyn|ny|bk|club|lounge|nightclub|rooftop|bar)\b|[^a-z0-9]+", " ", v)
     return " ".join(v.split()) or (v or "").strip()
 
 
@@ -255,6 +304,20 @@ def _title_words(t):
 def _placeholder(e):
     """A house listing we keep by hand ("Techno & House Sessions"), linked to a front page: a stand-in for the real night."""
     return bool(re.fullmatch(r"https?://[^/]+/?(?:(?:index\.\w+|events?|calendar|shows?|tickets|upcoming|whats-on)/?)?|https?://(?:www\.)?(?:instagram|facebook)\.com/[^/]+/?", (e.get("url") or ""))) and not e.get("end")
+
+
+def _host(e):
+    m = re.match(r"https?://(?:www\.)?([^/]+)", e.get("url") or "")
+    return m.group(1).lower() if m else ""
+
+
+_ONE_A_NIGHT = {"bollywood", "kpop", "arabic", "goth", "emo"}
+
+
+def _same_scene_twice(a, b):
+    """One room doesn't hold two Bollywood nights at the same hour: two sellers named the same party differently."""
+    return (_host(a) != _host(b) and abs(a["_time"] - b["_time"]) <= timedelta(minutes=30)
+            and bool(_ONE_A_NIGHT & set(genres_of({"name": a.get("name")})) & set(genres_of({"name": b.get("name")}))))
 
 
 def one_per_party(events):
@@ -275,7 +338,7 @@ def one_per_party(events):
                 if id(a) in drop or id(b) in drop or abs(a["_time"] - b["_time"]) > timedelta(hours=2.5):
                     continue
                 wa, wb = _title_words(a.get("name") or ""), _title_words(b.get("name") or "")
-                if wa and wb and len(wa & wb) >= max(1, 0.75 * min(len(wa), len(wb))) and (len(wa & wb) > 1 or wa == wb):
+                if (wa and wb and len(wa & wb) >= max(1, 0.75 * min(len(wa), len(wb))) and (len(wa & wb) > 1 or wa == wb)) or _same_scene_twice(a, b):
                     keep, other = (a, b) if len([k for k in a if a[k]]) >= len([k for k in b if b[k]]) else (b, a)
                     for k in ("end", "ends_at", "price", "promoters", "genres", "min_age", "image", "description"):
                         if not keep.get(k) and other.get(k) and (k not in ("end", "ends_at") or keep["_time"] == other["_time"]):
@@ -369,7 +432,7 @@ def payload_of(rows, today):
             if on:
                 s[k] = 1
         out.append(s)
-    return {"today": today.isoformat(), "genres": [[k, lbl] for k, lbl, _r in GENRES],
+    return {"today": today.isoformat(), "genres": [[k, lbl] for k, lbl, _r in GENRES], "old": OLD_GENRES,
             "boros": [re.sub(r"^\W+", "", comedy_hub.BOROUGH_DISPLAY[b]) for b in comedy_hub.BOROUGH_ORDER],
             "rules": [[r[1], r[2], r[3]] for r in PHONE_RULES], "venues": venues, "pages": list(pages), "parties": out}
 
@@ -438,29 +501,41 @@ def faq_html():
             'No end time means the venue didn\'t give one. Missing a party? Use the Add Event button on <a href="../">the main calendar</a>.</p></section>')
 
 
-def render_body(events, city_of, is_free_fn, files_out=None, limit=CARD_LIMIT):
-    """(hero, filters, body) for seo.render_hub_page."""
+def scene_links(scene=None):
+    """The other pages of this kind, under the title."""
+    here = [("dance-parties", "All dance parties")] if scene else []
+    here += [(s, c["label"]) for s, c in SCENES.items() if s != scene] + [("latin", "Latin nights"), ("goth", "Goth & darkwave")]
+    return '<nav class="dp-scenes" aria-label="Scenes">' + "".join(f'<a href="../{s}/">{_h(lbl)}</a>' for s, lbl in here) + "</nav>"
+
+
+def render_body(events, city_of, is_free_fn, files_out=None, limit=CARD_LIMIT, scene=None):
+    """(hero, filters, body) for seo.render_hub_page. scene: a SCENES key for that page, None for all of them."""
+    about = SCENES.get(scene) or {"h1": "NYC Dance Parties", "sub": "Every club night, rave, day party and dance social we can find in the five boroughs, on one list and one map."}
+    first_when = "week" if scene in (None, "edm") else "all"   # a small scene shows every date at once
     today = datetime.now(EASTERN).date()
     rows = rows_of(one_per_party(events), city_of, is_free_fn, limit)
     data = payload_of(rows, today)
     parties = data["parties"]
     late = sum(1 for r in rows if r["mornings"])
-    hero = ('<section class="ch-hero"><div class="ch-hero-inner"><div class="ch-hero-top"><h1>NYC Dance Parties</h1>'
-            '<p class="ch-sub">Every club night, rave, day party and dance social we can find in the five boroughs, on one list and one map.</p>'
+    hero = ('<section class="ch-hero"><div class="ch-hero-inner"><div class="ch-hero-top"><h1>' + _h(about["h1"]) + '</h1>'
+            f'<p class="ch-sub">{_h(about["sub"])}</p>'
             f'<div class="ch-stats"><span><strong>{len(parties):,}</strong> parties</span><span><strong>{len(data["venues"]):,}</strong> venues</span>'
-            f'<span><strong>{late:,}</strong> open past 6 AM</span></div></div></div></section>')
+            + (f'<span><strong>{late:,}</strong> open past 6 AM</span>' if late else "") + '</div>' + scene_links(scene) + '</div></div></section>')
     counts = {}
     for s in parties:
         for g in s["g"]:
             counts[g] = counts.get(g, 0) + 1
     genre_opts = "".join(f'<button type="button" class="ch-qk" data-genre="{i}" aria-pressed="false">{_h(lbl)} <small>{counts[i]:,}</small></button>'
-                         for i, (_k, lbl, _r) in enumerate(GENRES) if counts.get(i))
+                         for i, (_k, lbl, _r) in enumerate(GENRES) if counts.get(i) and not (scene and counts[i] == len(parties)))
+    unknown = sum(1 for s in parties if not s["g"])
+    if unknown:
+        genre_opts += f'<button type="button" class="ch-qk" data-genre="-1" aria-pressed="false">Genre not listed <small>{unknown:,}</small></button>'
     boro_count = {}
     for r in rows:
         boro_count[r["borough"]] = boro_count.get(r["borough"], 0) + 1
     boros = "".join(f'<option value="{i}">{_h(data["boros"][i])} ({boro_count[b]:,})</option>'
                     for i, b in enumerate(comedy_hub.BOROUGH_ORDER) if boro_count.get(b) and b != "citywide")
-    when = "".join(f'<button type="button" class="ch-qk" data-when="{k}" aria-pressed="{str(k == "week").lower()}">{lbl}</button>' for k, lbl in (
+    when = "".join(f'<button type="button" class="ch-qk" data-when="{k}" aria-pressed="{str(k == first_when).lower()}">{lbl}</button>' for k, lbl in (
         ("all", "All dates"), ("today", "Tonight"), ("tomorrow", "Tomorrow"), ("weekend", "This weekend"), ("week", "Next 7 days")))
     flags = "".join(f'<button type="button" class="ch-qk" data-flag="{k}" aria-pressed="false">{lbl}</button>' for k, lbl in (
         ("free", "Free"), ("late", "Open past 6 AM"), ("day", "Starts before 6 PM"), ("phones", "Phone rule on the floor"),
@@ -484,7 +559,7 @@ def render_body(events, city_of, is_free_fn, files_out=None, limit=CARD_LIMIT):
         inline = data_json.replace("</", "<\\/")
         src, tail = "", f'<script id="dp-data" type="application/json">{inline}</script><script>{panel_js}</script>'
     first, shown = first_html(data)
-    body = (f'<div class="dp-layout" id="dp" data-view="list" data-today="{today.isoformat()}"{src}>'
+    body = (f'<div class="dp-layout" id="dp" data-view="list" data-def="{first_when}" data-today="{today.isoformat()}"{src}>'
             '<div class="dp-list-col">'
             f'<div class="dp-head"><p id="dp-count" role="status">{len(parties):,} parties</p><p class="dp-head-acts">'
             '<button type="button" class="dp-link" id="dp-reset" hidden>Clear filters</button>'
@@ -504,6 +579,8 @@ body.ch-dance-parties { --c-red:#a21caf; --c-red-hover:#86198f; --c-accent-rgb:1
 [data-theme="light"] body.ch-dance-parties { --dp-link:#a21caf; }
 .ch-dance-parties .ch-hero { padding:22px 20px 18px; background:radial-gradient(ellipse 70% 90% at 50% 0%, rgba(192,38,211,.30) 0%, rgba(6,182,212,.12) 45%, #080a14 100%); }
 .ch-dance-parties .ch-hero-top { margin-bottom:0; }
+.dp-scenes { display:flex; flex-wrap:wrap; justify-content:center; gap:4px 18px; margin-top:10px; }
+.dp-scenes a { color:#e879f9; font-size:14px; font-weight:600; line-height:32px; text-decoration:underline; text-underline-offset:3px; }
 .dp-bar, .dp-layout, .dp-notes { max-width:1320px; margin:0 auto; padding:0 20px; }
 .dp-bar { padding-top:18px; display:grid; gap:10px; }
 .dp-views { display:grid; grid-template-columns:repeat(3,1fr); border:1px solid var(--c-border); border-radius:10px; overflow:hidden; max-width:420px; }
@@ -618,7 +695,7 @@ JS = r"""<script>
   if (!root) return;
   var $ = function (id) { return document.getElementById(id); }, all = function (q, r) { return [].slice.call((r || document).querySelectorAll(q)); };
   var TZ = 'America/New_York', listEl = $('dp-list'), D = null, P = [], V = [], shown = [], nightsOut = 2;
-  var DEF = 'week';   // 1,700 pins at once is a blur: start with the next seven days
+  var DEF = root.dataset.def || 'week';   // 1,700 pins at once is a blur: start with the next seven days
   var st = { when: DEF, q: '', boro: '', genres: [], flags: {}, venue: null };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
 
@@ -643,7 +720,7 @@ JS = r"""<script>
     if (over(s) || (!skipWhen && !inWhen(s.n))) return false;
     if (st.boro !== '' && v.b !== +st.boro) return false;
     if (st.venue != null && s.v !== st.venue) return false;
-    if (st.genres.length && !s.g.some(function (g) { return st.genres.indexOf(g) >= 0; })) return false;
+    if (st.genres.length && !(s.g.length ? s.g : [-1]).some(function (g) { return st.genres.indexOf(g) >= 0; })) return false;
     if (f.free && !s.f) return false;
     if (f.late && !s.m) return false;
     if (f.phones && v.r == null) return false;
@@ -758,7 +835,7 @@ JS = r"""<script>
     var h = [];
     if (st.when !== DEF) h.push('when=' + st.when);
     if (st.boro !== '') h.push('boro=' + D.boros[+st.boro].toLowerCase().replace(/\W+/g, '-'));
-    if (st.genres.length) h.push('genre=' + st.genres.map(function (g) { return D.genres[g][0]; }).join(','));
+    if (st.genres.length) h.push('genre=' + st.genres.map(function (g) { return g < 0 ? 'unlisted' : D.genres[g][0]; }).join(','));
     Object.keys(st.flags).forEach(function (k) { if (st.flags[k]) h.push(k + '=1'); });
     if (st.q) h.push('q=' + encodeURIComponent(st.q));
     if (root.dataset.view !== 'list') h.push('view=' + root.dataset.view);
@@ -774,7 +851,7 @@ JS = r"""<script>
     location.hash.slice(1).split('&').forEach(function (kv) {
       var k = kv.split('=')[0], v = decodeURIComponent(kv.split('=')[1] || '');
       if (k === 'when' && /^(all|today|tomorrow|weekend|week|\d{4}-\d\d-\d\d)$/.test(v)) st.when = v;
-      else if (k === 'genre') st.genres = v.split(',').map(function (x) { return D.genres.findIndex(function (g) { return g[0] === x; }); }).filter(function (i) { return i >= 0; });
+      else if (k === 'genre') st.genres = v.split(',').reduce(function (a, x) { return a.concat((D.old || {})[x] || x); }, []).map(function (x) { return x === 'unlisted' ? -1 : D.genres.findIndex(function (g) { return g[0] === x; }); }).filter(function (i, n, a) { return (i >= 0 || v.indexOf('unlisted') >= 0) && a.indexOf(i) === n; });
       else if (k === 'boro') { var i = D.boros.findIndex(function (b) { return b.toLowerCase().replace(/\W+/g, '-') === v; }); if (i >= 0) { st.boro = String(i); $('dp-boro').value = st.boro; } }
       else if (k === 'q') { st.q = v.toLowerCase(); $('dp-q').value = v; }
       else if (k === 'view' && /^(map|month)$/.test(v)) root.dataset.view = v;
