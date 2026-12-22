@@ -54,6 +54,11 @@ KNOWN_UNSCRAPABLE = [
      "next_step": "Ask the theaters for a calendar feed"},
     {"venue": "Fort Tryon Park Trust", "url": "https://www.forttryonparktrust.org/events/", "reason": "403 to scripts",
      "next_step": "None needed: its events come through the NYC Parks sources"},
+    # Its calendar page is drawn from a JSON feed that answers scripts with a Cloudflare block (Dec 2026)
+    {"venue": "Snug Harbor Cultural Center", "url": "https://snug-harbor.org/events-calendar/", "reason": "Calendar feed 403s scripts",
+     "next_step": "Ask for a calendar feed; NYC Parks and AllEvents carry some of its events"},
+    {"venue": "St. Marks Comedy Club", "url": "https://www.stmarkscomedyclub.com/", "reason": "Site now forwards to Tixr, which 403s scripts",
+     "next_step": "None needed: its Eventbrite source and DoNYC cover it"},
     # Live Nation rooms whose own sites 429 scripts; Ticketmaster, SeatGeek and DoNYC carry their full calendars.
     {"venue": "Irving Plaza", "url": "https://www.irvingplaza.com/", "reason": "429 to scripts",
      "next_step": "None needed: covered by Ticketmaster NYC"},
@@ -127,7 +132,8 @@ def source_status(venues, refused=None, now=None, days=WINDOW_DAYS):
         rows.append({
             "source": v.get("venue"), "url": v.get("url"), "status": status,
             "events": len(v.get("events") or []), "next_two_weeks": near,
-            "next_event": times[0].date().isoformat() if times else None,
+            # A source whose events are all past the site's window works: it is between seasons, not broken
+            "next_event": times[0].date().isoformat() if times else v.get("next_later"),
             "error": (v.get("error") or refusal or "")[:200] or None,
             "from_cache": bool(v.get("cached")), "kept_last_good": bool(v.get("fallback")),
         })
@@ -142,14 +148,36 @@ HISTORY_RUNS = 20        # crawls remembered per source (ten days at two a day)
 SHRINK_MIN_RUNS = 5      # history needed before a drop means anything
 SHRINK_MIN_MEDIAN = 8    # small calendars swing too much to judge
 SHRINK_RATIO = 0.5       # at or under half the usual count
+BLANK_DAYS = 21          # a source that used to have events and has had none for this long gets reported
 
 
-def track_history(rows, path=HISTORY_PATH):
+def _iso_day(text):
+    try:
+        return datetime.fromisoformat(str(text)).date()
+    except (TypeError, ValueError):
+        return None
+
+
+def long_blank(entry, today, days=BLANK_DAYS):
+    """How many days a source's history entry has been blank, when it used to have events and has had none for
+    `days` or more; else 0. "last_events" is the last crawl that returned any."""
+    last = _iso_day((entry or {}).get("last_events"))
+    gap = (today - last).days if last else 0
+    return gap if gap >= days else 0
+
+
+def track_history(rows, path=HISTORY_PATH, now=None):
     """Compare each source's event count with its own recent crawls and mark the ones that
     shrank to half or less (row["shrunk_from"] = usual count). A scraper that half-breaks keeps
     returning *something*, so it never shows up as an error or as empty: the Town Hall parser
     once lost two-thirds of its calendar, and Birdland returned one page of eighteen. Returns
-    the rows that shrank since the previous crawl (already-flagged ones are not repeated)."""
+    the rows that shrank since the previous crawl (already-flagged ones are not repeated).
+
+    It also remembers the last day each source returned events ("last_events") and its most at once
+    ("most_events"), and marks a source blank for BLANK_DAYS as row["blank_since"], returned once too:
+    small calendars never shrink enough to be flagged, they just go quiet. An error or a refusal counts
+    as blank there, since that is one of the ways a source goes quiet for good."""
+    today = (now or datetime.now(timezone.utc)).date()
     try:
         with open(path, "r", encoding="utf-8") as f:
             history = json.load(f)
@@ -172,7 +200,22 @@ def track_history(rows, path=HISTORY_PATH):
     fresh = []
     for r in rows:
         key = _history_key(r)
-        if not key or r["status"] in ("error", "refused", "skipped") or r.get("from_cache") or r.get("kept_last_good"):
+        if not key:
+            continue
+        h = history.get(key) or {}
+        if h and not h.get("last_events") and any(h["counts"]):
+            h["last_events"], h["most_events"] = today.isoformat(), max(h["counts"])  # kept before we noted dates
+        if (r["events"] or r["next_event"]) and not r.get("kept_last_good") and r["status"] in ("ok", "empty"):
+            h = history.setdefault(key, {"counts": [], "flagged": False})
+            h["last_events"] = today.isoformat()
+            h["most_events"] = max(h.get("most_events") or 0, r["events"])
+            h.pop("blank_flagged", None)
+        elif not r["events"] and long_blank(h, today):
+            r["blank_since"], r["most_events"] = h["last_events"], h.get("most_events")
+            if not h.get("blank_flagged"):
+                fresh.append(r)
+            h["blank_flagged"] = True
+        if r["status"] in ("error", "refused", "skipped") or r.get("from_cache") or r.get("kept_last_good"):
             continue  # those crawls say nothing about the source's real size
         h = history.setdefault(key, {"counts": [], "flagged": False})
         past = sorted(h["counts"])
@@ -224,18 +267,28 @@ def write_report(venues, refused=None, path=os.path.join(".cache", "source_statu
                  alerts_path=ALERTS_PATH):
     rows = source_status(venues, refused)
     fresh = track_history(rows, history_path)
-    # Newly shrunk sources go in a file the scrape workflow turns into a GitHub issue.
+    # Newly shrunk and long-blank sources go in a file the scrape workflow turns into a GitHub issue.
+    blank = [r for r in fresh if r.get("blank_since")]
+    fresh = [r for r in fresh if not r.get("blank_since")]
+    blank_table = (f"These sources used to have events and have had none for {BLANK_DAYS} days or more. Check whether the venue is "
+                   "between seasons, closed, or has a new page.\n\n| Source | Last had events | Most at once |\n|---|---|---|\n"
+                   + "".join(f"| [{r['source']}]({r['url']}) | {r['blank_since']} | {r['most_events'] or ''} |\n" for r in blank))
     try:
-        if fresh:
+        if fresh or blank:
             os.makedirs(os.path.dirname(alerts_path) or ".", exist_ok=True)
             with open(alerts_path, "w", encoding="utf-8") as f:
-                f.write("These sources returned half or less of their usual number of events in the last crawl. "
-                        "The scraper may be partly broken.\n\n| Source | Events now | Usually |\n|---|---|---|\n"
-                        + "".join(f"| [{r['source']}]({r['url']}) | {r['events']} | {r['shrunk_from']} |\n" for r in fresh))
+                if blank:
+                    f.write(blank_table + ("\n" if fresh else ""))
+                if fresh:
+                    f.write("These sources returned half or less of their usual number of events in the last crawl. "
+                            "The scraper may be partly broken.\n\n| Source | Events now | Usually |\n|---|---|---|\n"
+                            + "".join(f"| [{r['source']}]({r['url']}) | {r['events']} | {r['shrunk_from']} |\n" for r in fresh))
         elif os.path.exists(alerts_path):
             os.remove(alerts_path)
     except OSError:
         pass
+    for r in blank:
+        print(f"source blank   {r['source']}: no events since {r['blank_since']}")
     for r in fresh:
         print(f"source shrank  {r['source']}: {r['events']} events, usually {r['shrunk_from']}")
     os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
