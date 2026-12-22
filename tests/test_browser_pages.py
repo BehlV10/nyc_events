@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from datetime import date
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "scripts"))
+sys.path.append(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "scripts"))
 import browser_pages as b
 
 POST = """## 📅 THURSDAY, DEC 31
