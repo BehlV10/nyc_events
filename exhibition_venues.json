@@ -1,5 +1,5 @@
 {
- "_doc": "Venues read for /exhibitions/ (exhibitions.py). kind: museum | gallery. hours: OSM-style ('Tu-Sa 10:00-18:00; Th 10:00-20:00'); galleries without hours show 'usually Tue-Sat'. admission: shown on the card. shows: hand-kept listings for museums whose pages can't be read; they drop off after their end date. strip: a regex taken off the venue's titles. only_nyc: a gallery in several cities whose cards name the city; keep only New York ones. skip: a regex for cards to leave out.",
+ "_doc": "Venues read for /exhibitions/ (exhibitions.py). kind: museum | gallery. hours: OSM-style ('Tu-Sa 10:00-18:00; Th 10:00-20:00'); galleries without hours show 'usually Tue-Sat'. admission: shown on the card. shows: hand-kept listings for museums whose pages can't be read; they drop off after their end date. strip: a regex taken off the venue's titles. only_nyc: a gallery in several cities whose cards name the city; keep only New York ones. skip: a regex for cards to leave out. only: like only_nyc, but a regex the card or its link must match. mode inertia / folder: sites that carry their shows as data (folder needs data, the address it loads). artist_line: text mode, the artist is on the line above the title. day_first: dates written 5.11.2026. recase: titles written all in capitals or small letters.",
  "venues": [
   {
    "name": "Whitney Museum of American Art",
@@ -479,7 +479,7 @@
    "lng": -73.95882
   },
   {
-   "name": "LGDR",
+   "name": "Lévy Gorvy Dayan",
    "kind": "gallery",
    "page": "https://www.levygorvydayan.com/exhibitions/",
    "address": "19 E 64th St, New York, NY 10065",
@@ -487,7 +487,8 @@
    "free": true,
    "strip": "\\s*Lévy Gorvy Dayan,?\\s*New York$",
    "lat": 40.766985,
-   "lng": -73.969609
+   "lng": -73.969609,
+   "only": "Dayan,? New York"
   },
   {
    "name": "Almine Rech",
@@ -4230,6 +4231,211 @@
    "hours": "Sa-Su 12:00-18:00",
    "lat": 40.706757,
    "lng": -73.921585
+  },
+  {
+   "name": "Hauser & Wirth",
+   "page": "https://www.hauserwirth.com/hauser-wirth-exhibitions/",
+   "mode": "text",
+   "artist_line": true,
+   "only": "New York, (?:\\w+ )+Street",
+   "address": "542 W 22nd St, New York, NY 10011",
+   "hood": "Chelsea",
+   "kind": "gallery",
+   "free": true,
+   "places": [
+    {
+     "match": "New York, 18th Street",
+     "name": "Hauser & Wirth, 18th Street",
+     "address": "443 W 18th St, New York, NY 10011",
+     "hood": "Chelsea",
+     "lat": 40.744015,
+     "lng": -74.004733
+    },
+    {
+     "match": "New York, Wooster Street",
+     "name": "Hauser & Wirth, Wooster Street",
+     "address": "134 Wooster St, New York, NY 10012",
+     "hood": "SoHo",
+     "lat": 40.725462,
+     "lng": -73.999944
+    }
+   ],
+   "lat": 40.747472,
+   "lng": -74.005882
+  },
+  {
+   "name": "Perrotin",
+   "page": "https://www.perrotin.com/en/agenda/new-york/anytime",
+   "mode": "inertia",
+   "only": "New York",
+   "address": "130 Orchard St, New York, NY 10002",
+   "hood": "Lower East Side",
+   "kind": "gallery",
+   "free": true,
+   "lat": 40.719819,
+   "lng": -73.989282
+  },
+  {
+   "name": "GRIMM",
+   "page": "https://grimmgallery.com/exhibitions/location/50/",
+   "only": "New York, NY",
+   "address": "54 White St, New York, NY 10013",
+   "hood": "Tribeca",
+   "kind": "gallery",
+   "free": true,
+   "hours": "Tu-Sa 11:00-18:00",
+   "lat": 40.71847,
+   "lng": -74.003862
+  },
+  {
+   "name": "Anat Ebgi",
+   "page": "https://anatebgi.com/exhibitions/",
+   "only": "372 Broadway",
+   "address": "372 Broadway, New York, NY 10013",
+   "hood": "Tribeca",
+   "kind": "gallery",
+   "free": true,
+   "lat": 40.717787,
+   "lng": -74.003158
+  },
+  {
+   "name": "Nino Mier Gallery",
+   "page": "https://www.miergallery.com/exhibitions",
+   "mode": "text",
+   "artist_line": true,
+   "only": "(?i)New York\\W+(?:SoHo|Tribeca)",
+   "address": "62 Crosby St, New York, NY 10012",
+   "hood": "SoHo",
+   "kind": "gallery",
+   "free": true,
+   "recase": true,
+   "hours": "Tu-Sa 10:00-18:00",
+   "places": [
+    {
+     "match": "New York\\W+Tribeca",
+     "name": "Nino Mier Gallery, Tribeca",
+     "address": "380 Broadway, New York, NY 10013",
+     "hood": "Tribeca",
+     "lat": 40.718094,
+     "lng": -74.002899
+    }
+   ],
+   "lat": 40.722288,
+   "lng": -73.998387
+  },
+  {
+   "name": "Galerie Buchholz",
+   "page": "https://www.galeriebuchholz.de/exhibitions",
+   "follow": true,
+   "only": "-new-york",
+   "strip": "\\s*-?\\s*Galerie Buchholz.*$",
+   "address": "31 W 54th St, New York, NY 10019",
+   "hood": "Midtown West",
+   "kind": "gallery",
+   "free": true,
+   "hours": "Tu-Sa 10:00-18:00",
+   "lat": 40.761516,
+   "lng": -73.97635
+  },
+  {
+   "name": "Sebastian Gladstone",
+   "page": "https://sebastiangladstone.com/exhibitions/",
+   "only": "-new-york/?$",
+   "address": "36 White St, New York, NY 10013",
+   "hood": "Tribeca",
+   "kind": "gallery",
+   "free": true,
+   "lat": 40.718799,
+   "lng": -74.004581
+  },
+  {
+   "name": "Luxembourg + Co.",
+   "page": "https://www.luxembourgco.com/exhibitions/current/",
+   "only": "简体 New York",
+   "address": "595 Madison Ave, 6th Floor, New York, NY 10022",
+   "hood": "Midtown East",
+   "kind": "gallery",
+   "free": true,
+   "follow": true,
+   "link": "/exhibitions/\\d+/works",
+   "lat": 40.762615,
+   "lng": -73.972036
+  },
+  {
+   "name": "Nara Roesler",
+   "page": "https://nararoesler.art/en/exhibitions/",
+   "day_first": true,
+   "only": "(?i)^\\s*new york|nova york",
+   "address": "511 W 21st St, New York, NY 10011",
+   "hood": "Chelsea",
+   "kind": "gallery",
+   "free": true,
+   "recase": true,
+   "places": [
+    {
+     "match": "91 Walker|exhibitions/318",
+     "name": "Nara Roesler Window",
+     "address": "91 Walker St, New York, NY 10013",
+     "hood": "Tribeca",
+     "lat": 40.718039,
+     "lng": -74.001377
+    }
+   ],
+   "lat": 40.746587,
+   "lng": -74.005389
+  },
+  {
+   "name": "Sprüth Magers",
+   "page": "https://spruethmagers.com/exhibitions/upcoming/",
+   "also": [
+    "https://spruethmagers.com/exhibitions/"
+   ],
+   "only": "-new-york(?:-20\\d\\d)?/?$",
+   "address": "22 E 80th St, 2nd Floor, New York, NY 10075",
+   "hood": "Upper East Side",
+   "kind": "gallery",
+   "free": true,
+   "hours": "Tu-Sa 10:00-18:00",
+   "lat": 40.777256,
+   "lng": -73.962384
+  },
+  {
+   "name": "Jeffrey Deitch",
+   "kind": "gallery",
+   "page": "https://deitch.com/new-york/exhibitions",
+   "data": "https://deitch.com/lazystate/new-york/exhibitions",
+   "mode": "folder",
+   "only": "New York",
+   "address": "18 Wooster St, New York, NY 10013",
+   "hood": "SoHo",
+   "free": true,
+   "lat": 40.721468,
+   "lng": -74.003324,
+   "places": [
+    {
+     "match": "76 Grand",
+     "name": "Jeffrey Deitch, Grand Street",
+     "address": "76 Grand St, New York, NY 10013",
+     "hood": "SoHo",
+     "lat": 40.721934,
+     "lng": -74.002707
+    }
+   ]
+  },
+  {
+   "name": "Hashimoto Contemporary",
+   "kind": "gallery",
+   "page": "https://www.hashimotocontemporary.com/exhibitions/",
+   "also": [
+    "https://www.hashimotocontemporary.com/exhibitions/forthcoming/"
+   ],
+   "only": "Contemporary NYC",
+   "address": "54 Ludlow St, New York, NY 10002",
+   "hood": "Lower East Side",
+   "free": true,
+   "hours": "Tu-Sa 10:00-18:00",
+   "lat": 40.716416,
+   "lng": -73.990156
   }
  ],
  "shows": [
