@@ -278,6 +278,10 @@ def top_bar_css():
   .menu-tools, .home-theme { display:none; }
   @media (min-width:861px) {
     html { scroll-padding-top:60px; }
+    /* The bar takes 52px, so the picture gives up more than that: events start higher on a laptop */
+    .banner { min-height:200px; padding-top:20px; padding-bottom:18px; background-position:center 88%; }
+    .banner-top-tag { display:none; }
+    .banner-title { font-size:38px; }
     .day h2 { top:52px; }
     body.map-open #map-view-wrapper { top:62px; }
   }
