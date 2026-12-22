@@ -1,0 +1,48 @@
+"""The prototype list layout (clean_layout.py): off by default, and its rows keep everything the card had."""
+import os
+import sys
+import unittest
+from unittest import mock
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+import clean_layout
+import template
+
+RESULTS = [{"venue": "Birdland", "events": [
+    {"name": "Late Set", "venue": "Birdland (New York, NY)", "date": "2099-05-01T21:30:00-04:00", "url": "https://example.com/late",
+     "price": "$45.76–56.06", "category": "jazz", "description": "Two sets."}]}]
+
+
+class CleanLayout(unittest.TestCase):
+    def page(self, layout):
+        with mock.patch.dict(os.environ, {"CLEAN_LAYOUT": layout}), mock.patch.object(template, "fetch_nyc_weather", return_value=None), \
+                mock.patch.object(template, "fetch_luckyseat_nyc", return_value=[]):
+            return template.render_page(RESULTS)
+
+    def test_off_unless_asked(self):
+        page = self.page("")
+        self.assertNotIn("data-layout", page)
+        self.assertNotIn("cl-bar", page)
+
+    def test_row_is_short_and_the_rest_is_kept(self):
+        page = self.page("ledger")
+        self.assertIn('data-layout="ledger"', page)
+        row = page[page.index('<li class="event'):]
+        row = row[:row.index("</li>")]
+        self.assertIn('<div class="when">9:30<i> PM</i></div>', row)
+        self.assertIn(">Birdland</a>", row)
+        self.assertIn("$45.76+", row)
+        shown, kept = row.split('<div class="row-more"')
+        self.assertNotIn("56.06", shown)
+        self.assertIn("$45.76–56.06", kept)
+        self.assertIn("Two sets.", row)
+
+    def test_prices(self):
+        for text, kind, want in (("$22.00", None, "$22"), ("$17.85 - $33.85", None, "$17.85+"), ("Free / 1-drink min", "catch", "Free*"),
+                                 ("Free / No Cover", "no_cover", "Free"), ("Dance lesson", None, "")):
+            self.assertEqual(clean_layout.short_price(text, kind), want)
+
+
+if __name__ == "__main__":
+    unittest.main()

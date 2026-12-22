@@ -1,0 +1,128 @@
+"""/redesign/: the home page in two trial layouts (clean_layout.py), so visitors can compare them with today's page.
+
+    /redesign/        A, one line per event
+    /redesign/?v=b    B, grouped by hour
+
+A and B are the same file: the rows are identical and data-layout, set from the address before anything draws,
+decides the rest. Same events, search, filters, map and saved stars as the home page. Kept out of search engines,
+the sitemap and the menus. To take the page down, delete its step in server.export_html and this file.
+"""
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+
+ROOT = os.path.dirname(os.path.abspath(__file__))
+
+FOLDER = "redesign"
+TITLE = "NYC Fun Events: which layout do you like?"
+
+# Links and pictures in the page are relative to the site's front page; this one sits a folder down.
+_LINK_RE = re.compile(r'''((?:href|src)=")(?![a-z][a-z0-9+.-]*:|[#/$"{])(?:\./)?([^"]*")''', re.I)
+_CSS_URL_RE = re.compile(r'''(?<![\w.])url\((['"]?)(?![a-z]+:|[/#$'"`])([^)'"`]+)\1\)''')
+_OG_RE = re.compile(r'<link rel="canonical"[^>]*>\n?|<meta property="og:(?:url|title)"[^>]*>\n?|<meta name="twitter:title"[^>]*>\n?|<meta name="robots"[^>]*>\n?')
+
+PICK_LAYOUT = """<script>
+  if (new URLSearchParams(location.search).get('v') === 'b') document.documentElement.dataset.layout = 'hours';
+</script>
+"""
+
+SWITCH = """
+  <div class="rd-bar" id="rd-bar"><b>Which layout do you like?</b>
+    <nav aria-label="Layouts to compare"><a href="/redesign/" data-v="a">A<span>: one line each</span></a><a href="/redesign/?v=b" data-v="b">B<span>: by hour</span></a><a href="/" data-v="now">Today's page</a></nav>
+  </div>
+"""
+
+SWITCH_CSS = """
+  .rd-bar { display:flex; align-items:center; justify-content:center; gap:6px 16px; min-height:52px; padding:4px 14px; background:#1d4ed8; color:#fff; font-size:15px; }
+  .rd-bar nav { display:flex; gap:6px; }
+  .rd-bar a { display:inline-flex; align-items:center; min-height:40px; padding:0 13px; border:1px solid rgba(255,255,255,.55); border-radius:10px; color:#fff !important; font-size:14px; font-weight:600; text-decoration:none; white-space:nowrap; }
+  .rd-bar a:hover { background:rgba(255,255,255,.16); }
+  .rd-bar a[aria-current] { background:#fff; border-color:#fff; color:#1d4ed8 !important; }
+  .rd-bar a:focus-visible { outline:3px solid #ffd866; outline-offset:2px; }
+  @media (max-width:860px) { .rd-bar { flex-wrap:wrap; height:92px; align-content:center; } .home-nav { top:102px !important; } }
+  @media (max-width:460px) { .rd-bar a { min-height:44px; } .rd-bar a[data-v="b"] span, .rd-bar a[data-v="a"] span { font-size:13px; } .rd-bar a { padding:0 10px; } }
+"""
+
+# Filters live in the address, so they come along to the other layout. The sort order doesn't: it's what differs.
+SWITCH_JS = """
+    // ---- redesign.py: the switch between the layouts ----
+    document.querySelectorAll('.rd-bar a').forEach(a => {
+      if (a.dataset.v === (clHours ? 'b' : 'a')) a.setAttribute('aria-current', 'page');
+      a.addEventListener('click', () => { const p = new URLSearchParams(location.hash.slice(1)); p.delete('order'); a.hash = p.toString(); });
+    });
+"""
+
+
+def _rooted(html):
+    return _CSS_URL_RE.sub(r"url(\1/\2\1)", _LINK_RE.sub(r"\1/\2", html))
+
+
+def _swap(html, old, new):
+    if html.count(old) != 1:
+        raise ValueError(f"expected one {old!r} in the page, found {html.count(old)}")
+    return html.replace(old, new)
+
+
+def build(data):
+    """The page and its later-day files: [(name, text)]."""
+    import template
+    was = os.environ.get("CLEAN_LAYOUT")
+    os.environ["CLEAN_LAYOUT"] = "ledger"
+    try:
+        html, files = template.render_page(data, split_deferred=True)
+    finally:
+        os.environ.pop("CLEAN_LAYOUT") if was is None else os.environ.update(CLEAN_LAYOUT=was)
+    html = re.sub(r'<script type="application/ld\+json">.*?</script>\n?', "", html, flags=re.S)
+    html = re.sub(r"<title>.*?</title>", f"<title>{TITLE}</title>", _OG_RE.sub("", html), count=1, flags=re.S)
+    html = _rooted(html)
+    html = _swap(html, "root: () => document.baseURI,", "root: () => new URL('/', location.href).href,")
+    html = _swap(html, "new URL('schedule/', location.href)", "new URL('/schedule/', location.href)")
+    html = _swap(html, "register('sw.js')", "register('/sw.js')")
+    html = html.replace("<head>\n", f'''<head>
+<meta name="robots" content="noindex, nofollow">
+<meta property="og:title" content="{TITLE}">
+<meta property="og:url" content="https://nycfunevents.com/{FOLDER}/">
+{PICK_LAYOUT}''', 1)
+    html = _swap(html, "</style>\n</head>\n<body>\n", f"{SWITCH_CSS}</style>\n</head>\n<body>\n")
+    skip = '<a class="skip-link" href="#main">Skip to events</a>\n'
+    html = _swap(html, skip, skip + SWITCH)
+    html = _swap(html, "    apply(false);\n  </script>", f"    apply(false);\n{SWITCH_JS}  </script>")
+    return [("index.html", html)] + [(n, _rooted(x) if n.endswith(".html") else x) for n, x in files]
+
+
+def write(base_dir, source_json="events.json"):
+    """Builds from the crawl file itself, since rendering the home page works on its own copy of the events."""
+    with open(source_json, encoding="utf-8") as f:
+        data = json.load(f)
+    files = build(data)
+    out = os.path.join(base_dir, FOLDER)
+    shutil.rmtree(out, ignore_errors=True)
+    os.makedirs(out)
+    for name, text in files:
+        with open(os.path.join(out, name), "w", encoding="utf-8") as f:
+            f.write(text)
+    return files
+
+
+def start(base_dir, source_json="events.json"):
+    """Builds in a second process: a render takes minutes, so it runs beside the home page's rather than after it."""
+    return subprocess.Popen([sys.executable, os.path.join(ROOT, "redesign.py"), base_dir, source_json], cwd=ROOT)
+
+
+def finish(process, timeout=1200):
+    """Waits for start(). On failure there's no page, and the rest of the site goes out as usual."""
+    try:
+        ok = process.wait(timeout=timeout) == 0
+    except subprocess.TimeoutExpired:
+        process.kill()
+        ok = False
+    print("wrote /redesign/" if ok else "Warning: /redesign/ was not built")
+    return ok
+
+
+if __name__ == "__main__":
+    for _name, _text in write(sys.argv[1], sys.argv[2]):
+        print(f"redesign: {_name} {len(_text.encode('utf-8')):,} bytes")

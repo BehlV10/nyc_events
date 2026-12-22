@@ -61,6 +61,7 @@ from scrapers import (
 from holiday_themes import HOLIDAYS, HOLIDAY_KEYS, greeting_html, holiday_calendar, holiday_on, holiday_theme_css
 from lgbtq import is_lgbtq_event
 from newsletter import PAGE_SLUG as NEWSLETTER_SLUG, newsletter_signup_html
+import clean_layout
 import ux_home
 from light_theme import LIGHT_THEME_CSS
 from static_art import art_url
@@ -4031,6 +4032,7 @@ def render_page(results, split_deferred=False, context_out=None, city_config=Non
 
 def _render_page_impl(results, split_deferred=False, context_out=None, city_config=None):
     cfg = city_config
+    clean = clean_layout.mode(cfg)   # prototype list layout; "" is the normal page
     tz = cfg.tz if cfg else EASTERN
     site_tz = cfg.tz_name if cfg else "America/New_York"
     city_labels = cfg.city_labels if cfg else CITY_LABELS
@@ -4326,7 +4328,21 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
                                       (f"c-{city}", city), (f"s-{sub_slug}", sub_slug), ("b-" + "-".join(ux_home.words(bucket)), bucket),
                                       (f"g-{genre}", genre), (f"k-{cat}", bucket == "Arts & culture")) if on],
         })
-        return _compact_li(f'''<li class="{li_class}" data-cat="{escape(cat)}" data-bucket="{escape(bucket)}"{genre_attr} data-venue="{escape(source)}"{pres_attr} data-city="{escape(city)}" data-subarea="{escape(sub_slug)}" data-recur="{recur_flag}"{flag_attrs}{epoch_attr}{time_attr}{geo_attrs}>
+        li_open = f'''<li class="{li_class}" data-cat="{escape(cat)}" data-bucket="{escape(bucket)}"{genre_attr} data-venue="{escape(source)}"{pres_attr} data-city="{escape(city)}" data-subarea="{escape(sub_slug)}" data-recur="{recur_flag}"{flag_attrs}{epoch_attr}{time_attr}{geo_attrs}>'''
+        if clean:
+            if genre:
+                kind = MUSIC_GENRES[genre]["label"]
+            else:
+                kind = "Film" if cat == "film" else cat[:1].upper() + cat[1:]
+            area = sub_name if sub_name and not sub_name.startswith("Other ") else (city_labels.get(city) or "")
+            return _compact_li(clean_layout.row(
+                li_open=li_open, when=format_when(e), more_dates=_more_dates_html(e), title_link=link,
+                venue_html=venue_html.replace(f">{escape(venue)}</a>", f">{escape(clean_layout.short_venue(venue))}</a>"), area=area,
+                price_full=price_tag if not avail else price_tag.replace(sold_out_badge(avail), ""), price_text=eff_price or "",
+                free_kind=free_kind if is_free else None, avail_html=sold_out_badge(avail), kind=kind, kind_html=cat_tag,
+                pick=b_text, badges=hl_badge + guestlist_badge + meetup_badge + recur_badge + community_badge,
+                other_times=_other_times_html(e), also_listed=also_listed_html, body=body_desc, has_cal=bool(cal_html)))
+        return _compact_li(f'''{li_open}
           <div class="when">{escape(format_when(e))}{_more_dates_html(e)}</div>
           <div class="what"><button type="button" class="star-btn" aria-label="Add to My Schedule">☆</button>{link}{hl_badge}{guestlist_badge}{meetup_badge}{recur_badge}
             <div class="venue-tag"><span class="vt1">{f"{price_tag} · " if price_tag else ""}{cat_tag}{f" · {venue_html}" if venue_html else ""}</span><span class="vt2">{geo_btn}{community_badge}{subarea_tag}{extra_html}{_other_times_html(e)}{cal_html}</span></div>
@@ -4709,7 +4725,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
         <button type="button" class="loc-chip" data-city="other" title="New Jersey, Long Island, Westchester &amp; more"><span class="city-dot" style="background:#9aa3b2"></span>Outside NYC</button>'''
 
     page_html = f"""<!doctype html>
-<html lang="en">
+<html lang="en"{f' data-layout="{clean}"' if clean else ""}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
@@ -7802,7 +7818,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
 {ux_home.HOME_CSS}{ux_home.top_bar_css() if not cfg else ""}
   /* Light theme overrides (light_theme.py) */
 {light_theme_css}
-</style>
+{clean_layout.CSS if clean else ''}</style>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to events</a>
@@ -7837,7 +7853,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
       </div>
     </div>
   </div>
-  <div class="layout">
+  {clean_layout.bar_html() if clean else ""}<div class="layout">
     <aside class="filters" id="sidebar-filters">
       <button type="button" id="mobile-filter-close" class="mobile-filter-close">Show events</button>
       <div id="reset-filters-bar" class="reset-filters-bar" style="display: none;">
@@ -11614,10 +11630,10 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
       }});
     }});
 
-{ux_home.HOME_JS}
+{clean_layout.JS_PRE if clean else ''}{ux_home.HOME_JS}
     loadStarredState();
     hashToState();
-    apply(false);
+{clean_layout.JS_POST if clean else ''}    apply(false);
   </script>
 </body>
 </html>"""
