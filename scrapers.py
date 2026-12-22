@@ -1133,6 +1133,12 @@ _MOVED_PAGES = [(re.compile(p, re.I), good) for p, good in (
     (r"^https?://(co\.uk|com\.au|co\.nz|com\.br|com\.mx)/(?=e/)", r"https://www.eventbrite.\1/"),
     (r"^https?://blackbaudhosting\.com/(\d+)/", r"https://\1.blackbaudhosting.com/\1/"),
     (r"^https?://(?:www\.)?citywinery\.com/event/", "https://tickets.citywinery.com/event/"),
+    # doNYC drops the first part of ticket hosts
+    (r"^https?://venuepilot\.com/e/", "https://tickets.venuepilot.com/e/"),
+    (r"^https?://ovationtix\.com/(?=\d+/|trs/)", "https://ci.ovationtix.com/"),
+    (r"^https?://taogroup\.com/e/", "https://tickets.taogroup.com/e/"),
+    (r"^https?://salesforce-sites\.com/ticket/(?=#/instances/a0F(?:Vw|j6))", "https://thepit.my.salesforce-sites.com/ticket/"),
+    (r"^https?://salesforce-sites\.com/ticket/(?=#/(?:events/a0S|instances/a0F)Vt)", "https://newyorklivearts.my.salesforce-sites.com/ticket/"),
     (r"^(https://us\.atgtickets\.com/events/wicked-in-concert/)$", r"\1orpheum-theatre/"),
     (r"^https?://recpark\.sf\.gov/Calendar\.aspx\?CID=29$", "https://recpark.sf.gov/Calendar.aspx"),
     (r"^https?://(?:www\.)?franklinparkbrooklyn\.com/?$", "https://www.nyctrivialist.com/venue/franklin-park"),
@@ -1166,6 +1172,18 @@ def sanitize_event_url(url, fallback=None):
     if host in DEAD_EVENT_DOMAINS:
         return fallback
     return u
+
+
+def live_link(url, _cache={}):
+    """The link to print for an event: the site's front page while its own page is gone (scripts/check_pages.py
+    keeps .cache/dead_links.json). Used by the page build only, so events.json keeps the source's link."""
+    if "links" not in _cache:
+        try:
+            with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".cache", "dead_links.json"), encoding="utf-8") as f:
+                _cache["links"] = json.load(f)
+        except (OSError, ValueError):
+            _cache["links"] = {}
+    return _cache["links"].get(url, url)
 
 
 _MUSEUMISH_VENUE_RE = re.compile(r"museum|gallery|historical\s+society|botanic|library|exhibit", re.I)

@@ -49,6 +49,7 @@ from scrapers import (
     is_service_ad,
     fix_doubled_url,
     is_wrong_listing,
+    live_link,
     sanitize_event_url,
     BROADWAY_THEATRES,
     CINEMA_VENUES,
@@ -3318,7 +3319,7 @@ def group_by_date(results, include_film_only=False):
             if (entry.get("category") or "") in ("dance", "community") and re.search(
                     r"\b(?:nutcracker|new york city ballet|american ballet theatre|swan lake|once upon a ballet)\b", n_low):
                 entry["category"] = "theater"
-            entry["url"] = sanitize_event_url(fix_doubled_url(entry.get("url")), fallback=r.get("url") or None)
+            entry["url"] = live_link(sanitize_event_url(fix_doubled_url(entry.get("url")), fallback=r.get("url") or None))
             entry["venue"] = e.get("venue") or r.get("venue", "")
             if (entry.get("venue") or "").strip().lower() == "flatiron nomad partnership":
                 split = _venue_from_title_or_at(entry.get("name"))

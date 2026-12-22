@@ -18,6 +18,11 @@ class CheckedLinksTest(unittest.TestCase):
             ("https://com.au/e/social-tickets-2?&aff=donyc", "https://www.eventbrite.com.au/e/social-tickets-2?&aff=donyc"),
             ("https://blackbaudhosting.com/35948/tickets?tab=2", "https://35948.blackbaudhosting.com/35948/tickets?tab=2"),
             ("https://citywinery.com/event/a--u5ksme", "https://tickets.citywinery.com/event/a--u5ksme"),
+            ("https://venuepilot.com/e/some-band-1eefee", "https://tickets.venuepilot.com/e/some-band-1eefee"),
+            ("https://ovationtix.com/35133/production/1225103", "https://ci.ovationtix.com/35133/production/1225103"),
+            ("https://taogroup.com/e/marquee-new-york-12-31-26/tickets", "https://tickets.taogroup.com/e/marquee-new-york-12-31-26/tickets"),
+            ("https://salesforce-sites.com/ticket/#/instances/a0FVw00000E5Vsk", "https://thepit.my.salesforce-sites.com/ticket/#/instances/a0FVw00000E5Vsk"),
+            ("https://salesforce-sites.com/ticket/#/events/a0SVt00000gPDzZMAW", "https://newyorklivearts.my.salesforce-sites.com/ticket/#/events/a0SVt00000gPDzZMAW"),
             ("https://us.atgtickets.com/events/wicked-in-concert/", "https://us.atgtickets.com/events/wicked-in-concert/orpheum-theatre/"),
         ):
             self.assertEqual(scrapers.sanitize_event_url(bad), good)
