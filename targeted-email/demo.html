@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Emails by neighborhood and kind</title>
+<meta name="claude:search" content="A working prototype of a sign-up form for a weekly New York events email. A person picks boroughs, neighborhoods, kinds of event and free only, sees how many listings fit, and reads the email they would get. Below it: how often narrow choices come up empty, what each way of sending costs, and a recommendation. Dark or light, two columns on a computer.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{color-scheme:dark;--bg:#0c0e14;--card:#151822;--fg:#eef1f8;--muted:#a3abbd;--accent:#5d9bff;--on-accent:#0c0e14;--border:#2b3040;--gold:#ffd866}
+:root[data-theme=light]{color-scheme:light;--bg:#f5f6fa;--card:#fff;--fg:#161a24;--muted:#5b6475;--accent:#2563eb;--on-accent:#fff;--border:#d5dae4;--gold:#b45309}
+@media(prefers-color-scheme:light){:root:not([data-theme]){color-scheme:light;--bg:#f5f6fa;--card:#fff;--fg:#161a24;--muted:#5b6475;--accent:#2563eb;--on-accent:#fff;--border:#d5dae4;--gold:#b45309}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+.wrap{max-width:1180px;margin:0 auto;padding:clamp(24px,4vw,48px) clamp(16px,4vw,32px)}
+h1{font-size:clamp(30px,5vw,44px);line-height:1.08;margin:0 0 10px;letter-spacing:-.015em;text-wrap:balance}
+h2{font-size:clamp(22px,3vw,28px);line-height:1.15;margin:0 0 8px;text-wrap:balance}
+.lede{max-width:62ch;margin:0 0 6px;font-size:17px}.soft{color:var(--muted);max-width:66ch;margin:0 0 20px}
+.try{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px}
+.try button,.next{font:inherit;font-size:15px;min-height:44px;padding:6px 15px;border-radius:12px;border:1px solid var(--border);background:var(--card);color:var(--fg);cursor:pointer}
+.try button:hover,.next:hover{border-color:var(--accent)}button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:860px){.duo{grid-template-columns:minmax(0,1fr)}}
+.inbox{border:1px solid var(--border);border-radius:20px;overflow:hidden;background:var(--card)}
+.inbox header{padding:14px 18px;border-bottom:1px solid var(--border)}.inbox header b{display:block}.inbox header span{color:var(--muted);font-size:14px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.empty{padding:36px 24px}.empty h3{font-size:22px;margin:0 0 6px}.empty p{margin:0 0 16px;color:var(--muted)}
+section{margin-top:clamp(40px,6vw,64px)}
+.bar{display:grid;grid-template-columns:minmax(0,19em) minmax(0,1fr) 3.2em;gap:6px 14px;align-items:center;margin:0 0 12px;}
+.bar i{display:block;height:16px;border-radius:4px;background:var(--border);overflow:hidden}.bar i i{border-radius:0;background:var(--gold)}
+.bar strong{font-variant-numeric:tabular-nums;text-align:right}
+@media(max-width:600px){.bar{grid-template-columns:minmax(0,1fr) 3.2em}.bar span{grid-column:1/-1}}
+#cost{border-collapse:collapse;width:100%}#cost th,#cost td{text-align:left;vertical-align:top;padding:11px 14px 11px 0;border-bottom:1px solid var(--border)}#cost th{color:var(--muted);font-weight:600}
+#cost td:first-child{font-weight:700}
+@media(max-width:700px){#cost thead{display:none}#cost tr{display:block;padding:12px 0;border-bottom:1px solid var(--border)}#cost td{display:block;border:0;padding:2px 0}#cost td[data-l]::before{content:attr(data-l) ": ";color:var(--muted)}}
+ol{padding-left:1.3em;margin:0;max-width:66ch}li{margin:0 0 8px}
+.big{display:flex;flex-wrap:wrap;gap:12px 40px;margin:0 0 18px}.big div{flex:0 1 auto}.big b{display:block;font-size:34px;line-height:1.1;font-variant-numeric:tabular-nums}.big span{color:var(--muted);font-size:15px}
+.src{font-size:14px;color:var(--muted);margin-top:14px;max-width:80ch}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Get only the NYC you asked for</h1>
+<!--LEAD-->
+<p class="lede">Pick places and kinds of events, and read the email you'd get on Thursday, Dec 24.</p>
+<p class="soft">A working trial on nycfunevents.com listings saved Dec 22, for Dec 25 to 31. Nothing here is live, and nothing you type is saved or sent.</p>
+<div class="try" id="try" aria-label="Examples"></div>
+<div class="duo"><div id="signup"></div><div class="inbox" id="inbox" aria-live="polite"></div></div>
+
+<section><h2>Boroughs hold up. One neighborhood plus one kind often doesn't.</h2>
+<p class="soft">Share of possible choices with nothing at all to send for Dec 25 to 31.</p><div id="bars"></div>
+<p class="soft" style="margin-top:14px">So the form counts matches before anyone signs up, and offers what to add when it's thin.</p></section>
+
+<section><h2>What a quiet week does</h2><ol>
+<li><b>Five or more matches:</b> the best 10, by day.</li>
+<li><b>One to four:</b> all of them, then the closest things, labeled as further out. Someone who picked free only never gets a paid event.</li>
+<li><b>None:</b> no email that week.</li>
+<li><b>None for three weeks in a row:</b> one short note with wider choices, then silence until something fits.</li></ol></section>
+
+<section><h2>What sending it would cost</h2>
+<table id="cost"><thead><tr><th>Way to send</th><th>Can it do "free comedy in Brooklyn"?</th><th>Cost a month</th></tr></thead><tbody id="costs"></tbody></table>
+<p class="src">Prices from each company's own pages, read Dec 22 (beehiiv's was a copy from Oct 26, billed yearly). Resend's and Cloudflare's price pages don't say whether a newsletter sent one reader at a time is allowed, so check first. HubSpot doesn't show Claude which plan this account is on.</p></section>
+
+<!--END-->
+</div>
+<script>
+/*CODE*/
+const DATA = /*DATA*/;
+{
+  const FROM = "2026-12-25", TO = "2026-12-31", esc2 = (s) => String(s).replace(/[&<>"]/g, (c) => "&#" + c.charCodeAt(0) + ";");
+  const events = DATA.rows.map((r) => ({ title: r[0], date: r[1], time: r[2], venue: r[3], area: r[4], hoods: r[5], place: r[6], kind: r[7], category: r[8], price: r[9], free: !!r[10], rank: r[11], url: r[12][0] === "/" ? "https://nycfunevents.com/e" + r[12] : r[12], routine: !!r[13] }));
+  const style = document.createElement("style"); style.textContent = SIGNUP_CSS; document.head.append(style);
+  const inbox = document.getElementById("inbox"); let weeks = 0;
+  function show(s) {
+    if (s.mode === "best") { inbox.innerHTML = '<div class="empty"><h3>Today\'s email, unchanged</h3><p>The weekday and weekend picks from HubSpot keep going to everyone who wants them.</p></div>'; return; }
+    const p = plan(events, s.choice, FROM, TO, weeks), e = email(p, s.choice, FROM, TO);
+    if (!e) {
+      inbox.innerHTML = '<div class="empty"><h3>No email this week</h3><p>We found no ' + esc2(describe(s.choice)) + ' for Dec 25 to 31, so nothing is sent.</p><button class="next" id="next">See the note after three empty weeks</button></div>';
+      document.getElementById("next").onclick = () => { weeks = 2; show(s); }; return;
+    }
+    inbox.innerHTML = "<header><b>" + esc2(e.subject) + "</b><span>" + esc2(e.preview) + "</span></header>" + e.html;
+  }
+  const start = { places: ["brooklyn"], kinds: ["comedy"], free: true };
+  const form = mountSignup(document.getElementById("signup"), events, { from: FROM, to: TO, choice: start, onChange: (s) => { weeks = 0; show(s); }, onSubmit: ({ note }) => { note.textContent = "This is a trial, so nobody was signed up and nothing was saved."; } });
+  const tries = [["Free comedy in Brooklyn", start], ["Music and DJs in Williamsburg and Bushwick", { places: ["n:williamsburg", "n:bushwick"], kinds: ["music", "nightlife"] }], ["Free film in Queens (one match)", { places: ["queens"], kinds: ["film"], free: true }], ["Comedy in the Bronx (nothing on)", { places: ["bronx"], kinds: ["comedy"] }]];
+  const bar = document.getElementById("try"); bar.innerHTML = tries.map((t, i) => '<button id="try-' + i + '">' + t[0] + "</button>").join("");
+  bar.onclick = (ev) => { const b = ev.target.closest("button"); if (b) form.set(tries[b.id.slice(4)][1]); };
+  document.getElementById("bars").innerHTML = DATA.empty.map(([n, x, of]) => '<div class="bar"><span>' + n + '</span><i><i style="width:' + (100 * x / of) + '%"></i></i><strong>' + Math.round(100 * x / of) + "%</strong></div>").join("");
+  document.getElementById("costs").innerHTML = [
+    ["HubSpot, one email per borough", "No. Five separate emails to make every week, by place only", "Nothing extra today. HubSpot Free allows 2,000 emails"],
+    ["HubSpot, a different email per reader", "Yes, with its programmable emails", "From $800 (Marketing Hub Professional), or $3,600 to read listings from HubSpot's own tables (Enterprise)"],
+    ["Resend, sent by the site's daily job", "Yes, this prototype's code does the choosing", "$0 up to about 100 readers (100 emails a day), then $20 for 50,000 emails"],
+    ["Cloudflare Email Sending", "Yes, same code", "$5 for the Workers Paid plan with 3,000 emails, then $0.35 per 1,000"],
+    ["beehiiv", "Partly, with its Dynamic Content", "From $129 (Pro)"],
+    ["Buttondown", "By tag, one email per tag", "Free to 100 readers, plus $9 for tags. No price listed past 100"],
+  ].map((r) => "<tr><td>" + r[0] + "</td><td data-l='Your own mix'>" + r[1] + "</td><td data-l='Cost'>" + r[2] + "</td></tr>").join("");
+}
+</script>
+</body>
+</html>
