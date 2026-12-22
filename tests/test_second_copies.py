@@ -74,6 +74,14 @@ class SecondCopiesTest(unittest.TestCase):
         self.assertEqual(self.fold(a, b), ["Comic Strip Live (New York, NY)"])
         self.assertEqual(self.fold(b, a), ["Comic Strip Live (New York, NY)"])
 
+    def test_a_wrongly_merged_link_does_not_spread(self):
+        games = {"name": "Focal Point - LIC", "venue": "Focal Point Beer Co", "_source_venue": "Meetup group: lic-board-games",
+                 "lat": 40.7490, "lng": -73.9480, "url": "https://www.meetup.com/lic-board-games/events/317091173/"}
+        run = {"name": "Thursday Evening 6ish Mile Run", "venue": "Skillman Avenue & 43rd Street", "_source_venue": "Meetup: Woodside-Sunnyside Runners",
+               "lat": 40.7490, "lng": -73.9480, "url": "https://www.meetup.com/woodside-sunnyside-runners/events/qtkwztykccbsb/",
+               "_alt_sources": [{"url": games["url"]}]}
+        self.assertEqual(len(self.fold(run, games)), 2)
+
     def test_page_id_is_not_a_date_or_a_start_time(self):
         same = T._page_id("https://smallslive.com/events/34786-happy-hour/")
         self.assertEqual(same, T._page_id("https://www.smallslive.com/events/34786-in-the-cafe/"))

@@ -2243,10 +2243,15 @@ def _fold_second_copies(cards, word_freq=None):
         same_title = _title_key(g["name"]) == _title_key(c["name"])
         same_room = _same_venue_strict(g, c)
         pg, pc = _page_id(g.get("url")), _page_id(c.get("url"))
-        if same_room and (same_title or (pg and pg == pc) or (guide(g) and (pg in ids[id(c)] or pc in ids[id(g)]))):
+        no_page = _is_generic_link(g.get("url")) or "google.com/search" in g["url"]
+        # A card's other links can come from a wrong merge, so they only count for a guide's copy, and
+        # only against its own page (or when it has none)
+        if same_room and (same_title or (pg and pg == pc)
+                          or (guide(g) and (pg in ids[id(c)] or (no_page and pc in ids[id(g)])))):
             if guide(g) != guide(c):
                 return "twin" if guide(g) else None
-            return "twin" if own_calendar_of(c, c.get("venue")) or not own_calendar_of(g, g.get("venue")) else None
+            first = lambda e: own_calendar_of(e, e.get("venue")) or (e.get("_source_venue") or "").lower().startswith("ticketmaster")
+            return "twin" if first(c) or not first(g) else None
         if pg and pg == pc and guide(g) and not guide(c):
             return "elsewhere"  # the organizer's own listing of that page knows where it is
         if _venue_key(g.get("venue")) == _venue_key(c.get("venue")):
@@ -2254,7 +2259,6 @@ def _fold_second_copies(cards, word_freq=None):
         if guide(g) and not guide(c):
             if own_calendar_of(c, g.get("venue")) and (same_title or ids[id(g)] & ids[id(c)]):
                 return "elsewhere"
-            no_page = _is_generic_link(g.get("url")) or "google.com/search" in g["url"]
             if (same_title and no_page and not _is_generic_link(c.get("url"))
                     and any((word_freq or {}).get(w, 99) <= 4 for w in _distinctive_words(g["name"]))):
                 return "elsewhere"
