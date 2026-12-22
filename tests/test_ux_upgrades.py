@@ -172,5 +172,17 @@ class FilmStaysOnFilm(unittest.TestCase):
         self.assertFalse(template._CINEMA_CHAIN_RE.search("Lincoln Center"))
 
 
+class DesktopRowsTest(unittest.TestCase):
+    """Computers: two rows of buttons, the rest in a View menu, and the map beside the first day."""
+    def test_view_menu_holds_the_sorting_buttons(self):
+        src = open(os.path.join(os.path.dirname(__file__), "..", "ux_home.py"), encoding="utf-8").read()
+        self.assertIn("move(document.querySelector('main > .view-switch-bar'), uxViewMenu);", src)
+
+    def test_map_row_follows_the_filter_tags(self):
+        src = open(os.path.join(os.path.dirname(__file__), "..", "ux_home.py"), encoding="utf-8").read()
+        self.assertIn("grid-column:2; grid-row:3 / span 400;", src)
+        self.assertIn(".tag-row:not([hidden]) ~ #map-view-wrapper { grid-row-start:4; }", src)
+
+
 if __name__ == "__main__":
     unittest.main()

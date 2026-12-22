@@ -116,6 +116,30 @@ HOME_CSS = r"""
   .quick-btn[aria-pressed="true"] { background:var(--accent); border-color:var(--accent); color:#0c0e14; }
   .quick-btn.only-phone, span.only-phone, .sheet-view { display:none; }
   #mobile-filter-badge:empty { display:none; }
+  .home-bar .location-chips-bar, .home-bar .subarea-chips-bar { display:none !important; }
+  .home-bar.area-open .location-chips-bar, .home-bar.area-open .subarea-chips-bar.has-chips { display:flex !important; flex-wrap:wrap; white-space:normal; }
+  main > .view-switch-bar, .jump-row { display:none !important; }
+  .view-menu-wrap { display:none; }
+  @media (min-width:861px) {
+    /* Two rows: dates, then area, price, map and the View menu. The left column has the other filters. */
+    .home-bar .week-nav { background:none; border:0; padding:0; }
+    .home-bar .week-nav button, .home-bar .quick-row > button, .view-menu-wrap > button { font-size:13px; font-weight:600; min-height:36px; padding:0 14px; background:var(--card); }
+    .home-bar .week-nav button.active, .home-bar .quick-row > button[aria-pressed="true"] { background:var(--accent); color:#0c0e14; }
+    .quick-btn.only-phone#area-toggle { display:inline-flex; align-items:center; gap:6px; }
+    #quick-picks, #quick-lgbtq { display:none; }
+    .home-bar .map-toggle-btn { display:inline-flex; align-items:center; color:var(--fg); border:1px solid var(--border); border-radius:999px; font-family:inherit; }
+    .home-bar .map-toggle-btn.active { background:var(--accent) !important; color:#0c0e14; border-color:var(--accent); }
+    .view-menu-wrap { display:block; position:relative; margin-left:auto; }
+    .view-menu { position:absolute; right:0; top:calc(100% + 6px); z-index:60; width:250px; padding:10px; background:var(--card); border:1px solid var(--border); border-radius:12px; box-shadow:0 12px 34px rgba(0,0,0,.4); }
+    .view-menu[hidden] { display:none; }
+    .view-menu .view-switch-bar { display:block; padding:0; border:0; background:none; }
+    .view-menu .view-toggle, .view-menu .view-actions { display:flex; flex-direction:column; align-items:stretch; gap:2px; padding:0; margin:0; border:0; background:none !important; box-shadow:none; }
+    .view-menu .view-actions { margin-top:8px; padding-top:8px; border-top:1px solid var(--border); }
+    .view-menu .view-toggle, .view-menu .view-actions { border-radius:0 !important; }
+    .view-menu button { display:flex; justify-content:flex-start; width:100%; min-height:38px; padding:0 12px; font:inherit; font-size:14px; font-weight:500; color:var(--fg); background:none; border:0; border-radius:8px; box-shadow:none; cursor:pointer; }
+    .view-menu button:hover { background:var(--accent-glow); }
+    .view-menu .view-btn.active, .view-menu button[aria-pressed="true"] { background:var(--accent-glow); color:var(--accent); font-weight:700; }
+  }
   .tag-row { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
   .tag-row[hidden], .jump-row[hidden] { display:none; }
   .tag-btn { font-size:12px; padding:4px 10px; background:transparent; border-color:var(--accent); }
@@ -174,9 +198,7 @@ HOME_CSS = r"""
     .quick-row { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; gap:6px; }
     .quick-btn { min-height:40px; padding:0 13px; }
     .quick-btn.only-phone { display:inline-flex; align-items:center; gap:6px; }
-    .home-bar .location-chips-bar, .home-bar .subarea-chips-bar { display:none !important; }
-    .home-bar.area-open .location-chips-bar { display:flex !important; flex-wrap:wrap; white-space:normal; }
-    .home-bar.area-open .subarea-chips-bar.has-chips { display:flex !important; flex-wrap:wrap; max-height:34vh; overflow-y:auto; }
+    .home-bar.area-open .subarea-chips-bar.has-chips { max-height:34vh; overflow-y:auto; }
     .home-bar .loc-chip, .home-bar .sub-chip { min-height:40px; font-size:13px; padding:0 13px; }
     .home-bar .mini-cal, .home-bar .timeframe-popover { max-height:62vh; overflow-y:auto; }
     .home-bar .mini-cal-grid .d { padding:11px 0; font-size:13px; }
@@ -199,7 +221,6 @@ HOME_CSS = r"""
     .home-bar .map-toggle-btn.active { background:var(--accent); color:#0c0e14; border-color:var(--accent); }
     .home-bar #cal-toggle.phone-on { background:var(--accent); color:#0c0e14; }
     #area-label { overflow:hidden; text-overflow:ellipsis; }
-    main > .view-switch-bar, .jump-row { display:none !important; }
     .sheet-view { display:block; }
     .sheet-view h3 { margin-bottom:10px; }
     .sheet-view .view-switch-bar { flex-direction:column; align-items:stretch; gap:10px; padding:0; border:0; background:none; overflow:visible; }
@@ -243,7 +264,9 @@ HOME_CSS = r"""
     body.map-open main > * { grid-column:1; }
     body.map-open main > .home-search, body.map-open main > .home-bar, body.map-open main > .view-switch-bar,
     body.map-open main > .tag-row { grid-column:1 / -1; }
-    body.map-open #map-view-wrapper { grid-column:2; grid-row:5 / span 400; position:sticky; top:10px; }
+    /* Beside the first day: right under the search box and buttons, or under the filter tags when there are any */
+    body.map-open #map-view-wrapper { grid-column:2; grid-row:3 / span 400; position:sticky; top:10px; }
+    body.map-open main > .tag-row:not([hidden]) ~ #map-view-wrapper { grid-row-start:4; }
     body.map-open #map-view-wrapper .leaflet-map { height:calc(100vh - 190px); }
   }
   .event.pin-hot { outline:2px solid var(--accent); outline-offset:-1px; border-radius:8px; }
@@ -863,27 +886,52 @@ HOME_JS = r"""
     uxSheet.innerHTML = '<h3>Show and sort</h3><div class="sheet-row"></div>';
     const uxTools = document.createElement('div');
     uxTools.className = 'menu-tools';
+    // On a computer the ways to sort and show the list are in one View menu, named after the one in use
+    let uxLayout = null;
+    const uxView = document.createElement('div');
+    uxView.className = 'view-menu-wrap';
+    uxView.innerHTML = '<button type="button" class="quick-btn" id="view-menu-btn" aria-expanded="false" aria-controls="view-menu"></button><div class="view-menu" id="view-menu" hidden></div>';
+    const [uxViewBtn, uxViewMenu] = uxView.children;
+    const uxViewOpen = on => { uxViewMenu.hidden = !on; uxViewBtn.setAttribute('aria-expanded', on ? 'true' : 'false'); };
+    const uxViewName = () => {
+      const on = document.querySelector('.view-toggle .view-btn.active');
+      uxViewBtn.textContent = `View: ${on ? on.textContent.trim() : 'Category'} ▾`;
+    };
+    new MutationObserver(uxViewName).observe(document.querySelector('.view-toggle'), { subtree: true, attributes: true, attributeFilter: ['class'], childList: true, characterData: true });
+    uxViewName();
+    uxViewBtn.addEventListener('click', () => uxViewOpen(uxViewMenu.hidden));
+    uxViewMenu.addEventListener('click', e => { const b = e.target.closest('button'); if (b && b.id !== 'btn-share-filter') uxViewOpen(false); });
+    document.addEventListener('click', e => { if (!uxView.contains(e.target)) uxViewOpen(false); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !uxViewMenu.hidden) { uxViewOpen(false); uxViewBtn.focus(); } });
     function uxPhoneLayout() {
       const home = uxEl('home-nav'), move = (el, to) => {
         if (!el) return;
         const mark = document.createComment('');
         el.before(mark); to.append(el); uxMoved.push([el, mark]);
       };
-      if (uxPhone.matches && !uxMoved.length) {
+      const phone = uxPhone.matches;
+      if (uxMoved.length && uxLayout !== phone) {
+        uxMoved.splice(0).reverse().forEach(([el, mark]) => mark.replaceWith(el));
+        uxSheet.remove(); uxTools.remove(); uxView.remove();
+      }
+      if (uxMoved.length) return;
+      uxLayout = phone;
+      const quick = document.querySelector('.home-bar .quick-row');
+      move(uxEl('btn-view-map'), quick);
+      if (!phone) {
+        quick.append(uxView);
+        move(document.querySelector('main > .view-switch-bar'), uxViewMenu);
+      } else {
         sidebarFilters.querySelector('.filter-group').before(uxSheet);
         const row = uxSheet.querySelector('.sheet-row');
         move(document.querySelector('.home-bar [data-when="week"]'), row);
         move(uxEl('timeframe-toggle-btn'), row);
         move(uxEl('quick-under20'), row);
-        move(uxEl('btn-view-map'), document.querySelector('.home-bar .quick-row'));
         move(document.querySelector('main > .view-switch-bar'), uxSheet);
         if (home) {
           uxEl('hub-more').append(uxTools);
           move(document.querySelector('.banner .theme-toggle-wrap'), uxTools);
         }
-      } else if (!uxPhone.matches && uxMoved.length) {
-        uxMoved.splice(0).forEach(([el, mark]) => mark.replaceWith(el));
-        uxSheet.remove(); uxTools.remove();
       }
     }
     uxPhoneLayout();
