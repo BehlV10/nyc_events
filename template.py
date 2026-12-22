@@ -5204,7 +5204,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
   body.simple-view li.event .venue-link {{
     font-size: 12px;
   }}
-  /* Full-width Time Window Popover (next to pick date) */
+  /* Full-width Time Window Popover (next to Pick date) */
   .timeframe-popover {{
     background: var(--card);
     border: 1px solid var(--border);
@@ -7465,8 +7465,8 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
           <button type="button" data-when="tomorrow">Tomorrow</button>
           <button type="button" data-when="weekend"><span class="only-wide">This weekend</span><span class="only-phone">Weekend</span></button>
           <button type="button" data-when="week">Next 7 days</button>
-          <button type="button" id="cal-toggle" aria-expanded="false"><span class="chip-icon">📅 </span><span class="only-wide">pick date</span><span class="only-phone">Date</span></button>
-          <button type="button" id="timeframe-toggle-btn" aria-expanded="false" title="Filter events to a specific time window"><span class="chip-icon">⏱️ </span>time window</button>
+          <button type="button" id="cal-toggle" aria-expanded="false"><span class="chip-icon">📅 </span><span class="only-wide">Pick date</span><span class="only-phone">Date</span></button>
+          <button type="button" id="timeframe-toggle-btn" aria-expanded="false" title="Only show events that start between certain hours"><span class="chip-icon">⏱️ </span>Time of day</button>
           <button type="button" class="chip chip-time-custom" id="quick-custom-time-chip" style="display:none;" title="Click to clear timeframe filter"><span id="active-timeframe-label"></span> <span class="chip-icon" style="margin-left:4px;">✕</span></button>
           <span id="week-label" class="sr-only" aria-live="polite">Today, {today.strftime("%b %d")}</span>
         </div>
@@ -7486,7 +7486,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
         <div class="timeframe-popover-head">
           <label class="timeframe-toggle" for="timeframe-enable-chk">
             <input type="checkbox" id="timeframe-enable-chk">
-            <span><span class="chip-icon">⏱️ </span>Filter by time window</span>
+            <span><span class="chip-icon">⏱️ </span>Starting between</span>
           </label>
           <button type="button" class="btn-clear-time-range" id="btn-clear-time-window">Clear</button>
         </div>
@@ -7522,10 +7522,10 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
       <div class="view-switch-bar">
         <div class="view-toggle" role="group" aria-label="Feed presentation">
           <button type="button" class="view-btn active" id="btn-view-list" data-view="list" title="Browse events grouped by category and {"region" if cfg else "borough"}">
-            <span>Category</span>
+            <span>By category</span>
           </button>
           <button type="button" class="view-btn" id="btn-by-time" data-view="time" title="One list in order of start time">
-            <span>Time</span>
+            <span>By start time</span>
           </button>
           <button type="button" class="view-btn" id="btn-near-me" data-view="near" title="Sort events by distance to your current location">
             <span id="near-me-btn-label">Near Me</span>
@@ -8168,7 +8168,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
       if (timeframeEnableChk) {{
         timeframeEnableChk.checked = isCustomActive;
       }}
-      // The panel is a popover that only the "time window" button opens; a time range from a
+      // The panel is a popover that only the "Time of day" button opens; a time range from a
       // shared link or a reset just lights up (or clears) the button
       const tfBtn = document.getElementById('timeframe-toggle-btn');
       if (tfBtn) tfBtn.classList.toggle('active', isCustomActive);
@@ -8556,7 +8556,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
           : (timeFilter === 'day' ? fmtShort(anchor) : '');
         const phoneWeek = timeFilter === 'week' ? '7 days' : '';   // the phone keeps "Next 7 days" in the Filters sheet
         if (picked) calToggle.textContent = `📅 ${{picked}}`;
-        else calToggle.innerHTML = `<span class="only-wide">📅 pick date</span><span class="only-phone">📅 ${{phoneWeek || 'Date'}}</span>`;
+        else calToggle.innerHTML = `<span class="only-wide">📅 Pick date</span><span class="only-phone">📅 ${{phoneWeek || 'Date'}}</span>`;
         calToggle.classList.toggle('phone-on', !!phoneWeek);
         calToggle.classList.toggle('active', !!picked);
       }}

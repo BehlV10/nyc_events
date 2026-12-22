@@ -127,8 +127,8 @@ HOME_CSS = r"""
     .home-bar .week-nav button.active, .home-bar .quick-row > button[aria-pressed="true"] { background:var(--accent); color:#0c0e14; }
     .quick-btn.only-phone#area-toggle { display:inline-flex; align-items:center; gap:6px; }
     #quick-picks, #quick-lgbtq { display:none; }
-    .home-bar .map-toggle-btn { display:inline-flex; align-items:center; color:var(--fg); border:1px solid var(--border); border-radius:999px; font-family:inherit; }
-    .home-bar .map-toggle-btn.active { background:var(--accent) !important; color:#0c0e14; border-color:var(--accent); }
+    .home-bar .map-toggle-btn, .home-bar .quick-row > .view-btn { display:inline-flex; align-items:center; color:var(--fg); border:1px solid var(--border); border-radius:999px; font-family:inherit; }
+    .home-bar .map-toggle-btn.active, .home-bar .quick-row > .view-btn.active { background:var(--accent) !important; color:#0c0e14; border-color:var(--accent); }
     .view-menu-wrap { display:block; position:relative; margin-left:auto; }
     .view-menu { position:absolute; right:0; top:calc(100% + 6px); z-index:60; width:250px; padding:10px; background:var(--card); border:1px solid var(--border); border-radius:12px; box-shadow:0 12px 34px rgba(0,0,0,.4); }
     .view-menu[hidden] { display:none; }
@@ -268,26 +268,33 @@ HOME_CSS = r"""
     .view-btn, .map-toggle-btn, .simple-view-btn, .share-filter-btn { min-height:38px; flex:0 0 auto; white-space:nowrap; }
     .jump-btn { min-height:38px; }
     .tag-btn { min-height:36px; }
-    /* One row of dates, one row with area, Filters and Map; the rest is in the Filters sheet (uxPhoneLayout). */
+    /* One row of dates, one with area and Filters, one with Near Me, Drop Pin and Map; the rest is in the Filters sheet (uxPhoneLayout). */
     span.only-phone { display:inline; } span.only-wide { display:none; }
     .home-bar .week-nav { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); overflow:visible; }
     .home-bar .week-nav button { padding:0 4px; justify-content:center; text-align:center; min-height:44px; }
     .home-bar .week-nav .chip-time-custom { display:none !important; }
-    .home-bar .quick-row { display:grid; grid-template-columns:minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr); overflow:visible; }
+    .home-bar .quick-row { display:grid; grid-template-columns:repeat(6, minmax(0, 1fr)); overflow:visible; }
+    .home-bar .quick-row > * { grid-column:span 2; } .home-bar .quick-row > .only-phone { grid-column:span 3; }
     .home-bar .quick-row > * { min-height:44px; justify-content:center; border-radius:999px; }
-    .home-bar .quick-row > :not(.only-phone):not(.map-toggle-btn) { display:none; }
-    .home-bar .map-toggle-btn { display:inline-flex; align-items:center; font:inherit; font-size:13px; font-weight:600; color:var(--fg); background:var(--card); border:1px solid var(--border); padding:0 13px; }
-    .home-bar .map-toggle-btn.active { background:var(--accent); color:#0c0e14; border-color:var(--accent); }
+    .home-bar .quick-row > :not(.only-phone):not(.map-toggle-btn):not(.view-btn) { display:none; }
+    .home-bar .map-toggle-btn, .home-bar .quick-row > .view-btn { display:inline-flex; align-items:center; font:inherit; font-size:13px; font-weight:600; color:var(--fg); background:var(--card); border:1px solid var(--border); padding:0 8px; }
+    .home-bar .map-toggle-btn.active, .home-bar .quick-row > .view-btn.active { background:var(--accent); color:#0c0e14; border-color:var(--accent); }
     .home-bar #cal-toggle.phone-on { background:var(--accent); color:#0c0e14; }
     #area-label { overflow:hidden; text-overflow:ellipsis; }
     .sheet-view { display:block; }
     .sheet-view h3 { margin-bottom:10px; }
     .sheet-view .view-switch-bar { flex-direction:column; align-items:stretch; gap:10px; padding:0; border:0; background:none; overflow:visible; }
-    .sheet-view .view-toggle { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); }
+    .sheet-view .view-toggle { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); }
+    .sheet-view .view-switch-bar { margin-bottom:18px; }
+    .sheet-view .timeframe-popover { margin:0 0 10px; box-shadow:none; }
     .sheet-view .view-btn { padding:0 4px; min-height:44px; justify-content:center; }
     .sheet-view .view-actions, .sheet-view .sheet-row { display:flex; flex-wrap:wrap; gap:8px; margin:0; }
-    .sheet-view .view-actions button, .sheet-view .sheet-row button { display:inline-flex; align-items:center; justify-content:center; flex:1 1 auto; min-height:44px; font:inherit; font-size:14px; font-weight:600; color:var(--fg); background:var(--card); border:1px solid var(--border); border-radius:999px; padding:0 14px; }
-    .sheet-view .sheet-row { margin-bottom:10px; }
+    .sheet-view .view-actions button, .sheet-view .sheet-row button { display:inline-flex; align-items:center; justify-content:center; flex:1 1 auto; white-space:nowrap; min-height:44px; font:inherit; font-size:14px; font-weight:600; color:var(--fg); background:var(--card); border:1px solid var(--border); border-radius:999px; padding:0 14px; }
+    .sheet-view .sheet-row { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:6px; margin-bottom:10px; }
+    .sheet-view .sheet-row button { padding:0 4px; font-size:13px; }
+    .sheet-view .sheet-row .chip-icon { display:none; }
+    .sheet-view .time-quick { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:6px; }
+    .sheet-view .time-quick button { padding:0 2px; font-size:13px; }
     .sheet-view .sheet-row button.active, .sheet-view .sheet-row button[aria-pressed="true"], .sheet-view .view-actions button[aria-pressed="true"] { background:var(--accent); color:#0c0e14; border-color:var(--accent); }
     .day h2 { min-height:48px; padding:0; }
     .day h2.stuck .h2-now { font-size:14px; gap:7px; }
@@ -342,6 +349,17 @@ HOME_CSS = r"""
     body.map-open #map-view-wrapper { grid-column:2; grid-row:3 / span 400; position:sticky; top:10px; }
     body.map-open main > .tag-row:not([hidden]) ~ #map-view-wrapper { grid-row-start:4; }
     body.map-open #map-view-wrapper .leaflet-map { height:calc(100vh - 190px); }
+  }
+  /* Simple view: the map pin sits on the title line, the calendar button beside the venue */
+  body.simple-view .event .what { position:relative; padding-right:34px; }
+  body.simple-view .event .venue-map-jump { position:absolute; top:0; right:0; width:32px; height:26px; margin:0; padding:0; font-size:14px; text-align:center; }
+  @media (max-width: 860px) {
+    body.simple-view .event .what { padding-right:0; }
+    body.simple-view .event .what::before { width:84px; }
+    body.simple-view .event .venue-map-jump { top:2px; right:42px; width:40px; height:44px; font-size:15px; }
+    body.simple-view .event .venue-tag { display:flex; align-items:center; min-width:0; }
+    body.simple-view .event .vt1 { flex:0 1 auto; gap:0; } body.simple-view .event .vt2 { flex:0 0 auto; gap:0; min-height:0; }
+    body.simple-view .event .vt2 .when-alt { margin-left:8px; max-width:none; }
   }
   .event.pin-hot { outline:2px solid var(--accent); outline-offset:-1px; border-radius:8px; }
   .venue-marker.pin-hot { background:var(--accent); color:#0c0e14; transform:scale(1.2); }
@@ -952,13 +970,8 @@ HOME_JS = r"""
       const open = uxEl('home-bar').classList.toggle('area-open');
       e.currentTarget.setAttribute('aria-expanded', open ? 'true' : 'false');
     });
-    // Choosing part of the day also lists it in time order; the Category button switches back.
-    document.querySelectorAll('[data-window]').forEach(b => b.addEventListener('click', () => {
-      const [from, to] = b.dataset.window.split('-');
-      uxByTime = true;
-      setTimeRange(from, to);
-    }));
-    [timeFromSelect, timeToSelect].forEach(s => s && s.addEventListener('change', () => { if (!uxByTime) uxSetOrder(true); }));
+    // Hours only filter; the order of the list is its own choice.
+    document.querySelectorAll('[data-window]').forEach(b => b.addEventListener('click', () => setTimeRange(...b.dataset.window.split('-'))));
 
     // ---- Phone layout: what doesn't fit in two rows of buttons moves into the Filters sheet, and the banner's
     // theme and Add Event buttons into the More menu. A wide window gets everything back where it was.
@@ -966,7 +979,8 @@ HOME_JS = r"""
     const uxPhone = window.matchMedia('(max-width: 860px)');
     const uxSheet = document.createElement('div');
     uxSheet.className = 'filter-group sheet-view';
-    uxSheet.innerHTML = '<h3>Show and sort</h3><div class="sheet-row"></div>';
+    uxSheet.innerHTML = '<h3>Sort the list</h3><h3>Only show</h3><div class="sheet-row"></div>';
+    const uxSheetSort = document.createElement('div');
     const uxTools = document.createElement('div');
     uxTools.className = 'menu-tools';
     // On a computer the ways to sort and show the list are in one View menu, named after the one in use
@@ -978,7 +992,7 @@ HOME_JS = r"""
     const uxViewOpen = on => { uxViewMenu.hidden = !on; uxViewBtn.setAttribute('aria-expanded', on ? 'true' : 'false'); };
     const uxViewName = () => {
       const on = document.querySelector('.view-toggle .view-btn.active');
-      uxViewBtn.textContent = `View: ${on ? on.textContent.trim() : 'Category'} ▾`;
+      uxViewBtn.textContent = `View: ${nearMeActive ? 'nearest first' : (on ? on.textContent.trim() : 'By category').toLowerCase()} ▾`;
     };
     new MutationObserver(uxViewName).observe(document.querySelector('.view-toggle'), { subtree: true, attributes: true, attributeFilter: ['class'], childList: true, characterData: true });
     uxViewName();
@@ -1000,7 +1014,8 @@ HOME_JS = r"""
       if (uxMoved.length) return;
       uxLayout = phone;
       const quick = document.querySelector('.home-bar .quick-row');
-      move(uxEl('btn-view-map'), quick);
+      // Distance and the map, side by side on the page itself
+      ['btn-near-me', 'btn-drop-pin', 'btn-view-map'].forEach(id => move(uxEl(id), quick));
       if (!phone) {
         quick.append(uxView);
         move(document.querySelector('main > .view-switch-bar'), uxViewMenu);
@@ -1010,7 +1025,9 @@ HOME_JS = r"""
         move(document.querySelector('.home-bar [data-when="week"]'), row);
         move(uxEl('timeframe-toggle-btn'), row);
         move(uxEl('quick-under20'), row);
-        move(document.querySelector('main > .view-switch-bar'), uxSheet);
+        move(customTimeRangeDiv, uxSheet);
+        uxSheet.querySelector('h3').after(uxSheetSort);
+        move(document.querySelector('main > .view-switch-bar'), uxSheetSort);
         if (home) {
           uxEl('hub-more').append(uxTools);
           move(document.querySelector('.banner .theme-toggle-wrap'), uxTools);
@@ -1019,11 +1036,7 @@ HOME_JS = r"""
     }
     uxPhoneLayout();
     uxPhone.addEventListener('change', uxPhoneLayout);
-    // These show their result in the list or open a panel above it, so the sheet gets out of the way
-    uxSheet.addEventListener('click', e => {
-      const b = e.target.closest('button');
-      if (b && b.id !== 'quick-under20' && b.id !== 'btn-share-filter') mobileClose.click();
-    });
+    // The sheet stays open while you choose; its "Show N events" button closes it.
     // Dark or light in one tap; the other looks are in the More menu
     if (uxEl('home-theme')) {
       const sw = uxEl('home-theme'), root = document.documentElement;

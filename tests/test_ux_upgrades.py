@@ -217,6 +217,19 @@ class DefaultAreaTest(unittest.TestCase):
         self.assertEqual(template.INLINE_CITIES, ("manhattan",))   # keeps index.html small
 
 
+class SortAndHoursTest(unittest.TestCase):
+    def setUp(self):
+        import ux_home
+        self.js = ux_home.HOME_JS
+
+    def test_distance_buttons_are_on_the_page(self):
+        self.assertIn("['btn-near-me', 'btn-drop-pin', 'btn-view-map'].forEach(id => move(uxEl(id), quick));", self.js)
+
+    def test_filters_stay_open_and_hours_do_not_change_the_order(self):
+        self.assertNotIn("uxSheet.addEventListener('click'", self.js)
+        self.assertNotIn("uxByTime = true;", self.js)
+
+
 class ShowMoreTest(unittest.TestCase):
     def test_opens_once_and_holds_the_scroll_position(self):
         src = open(os.path.join(os.path.dirname(__file__), "..", "ux_home.py"), encoding="utf-8").read()
