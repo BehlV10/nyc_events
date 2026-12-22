@@ -94,7 +94,8 @@ class WhatCountsAsAMarket(unittest.TestCase):
             self.assertFalse(template.is_vendor_festival({"name": name, "category": cat}), name)
 
     def test_nyc_holiday_markets_covered_and_geocoded(self):
-        """Verify all 27 NYC Christmas & Holiday market scrapers emit valid holiday markets with coordinates."""
+        """Verify the NYC Christmas & Holiday market scrapers emit valid holiday markets with coordinates.
+        (Renegade lists only dates its page gives: tests/test_typed_in_prices.py.)"""
         scraper_fns = [
             scrapers.scrape_bryant_park_winter_village,
             scrapers.scrape_union_square_holiday_market,
@@ -109,7 +110,6 @@ class WhatCountsAsAMarket(unittest.TestCase):
             scrapers.scrape_brooklyn_flea_holiday_dumbo,
             scrapers.scrape_chelsea_flea_holiday,
             scrapers.scrape_grand_bazaar_holiday,
-            scrapers.scrape_renegade_craft_fair_nyc,
             scrapers.scrape_crafts_at_the_cathedral,
             scrapers.scrape_oddities_flea_holiday,
             scrapers.scrape_church_of_sweden_julbutik,
