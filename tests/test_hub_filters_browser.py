@@ -1,6 +1,6 @@
 """End-to-end check of a unified hub's filters in headless Chrome (port of boston_events#228).
 
-Renders /edm/ from three sample shows with seo.render_hub_page, serves it with its shows.json over
+Renders /music/ from three sample shows with seo.render_hub_page, serves it with its shows.json over
 HTTP, and drives search, borough, style, free, date and reset (tests/browser/hub_filters.mjs).
 Skipped when node or Chrome isn't installed."""
 import datetime as _dt
@@ -39,36 +39,36 @@ def _sample_feeds():
     # Today's show at 11 PM: hub pages drop today's shows two hours after they start.
     now = _dt.datetime.now(EASTERN).replace(hour=23, minute=0, second=0, microsecond=0)
     later = now.replace(hour=21) + _dt.timedelta(days=3)
-    ev = lambda name, venue, address, t, desc, price, url: {  # noqa: E731
-        "name": name, "venue": venue, "address": address, "date": t.isoformat(), "category": "clubbing",
-        "genre": "electronic", "description": desc, "price": price, "url": url}
+    ev = lambda name, venue, address, t, desc, price, url, genre="electronic": {  # noqa: E731
+        "name": name, "venue": venue, "address": address, "date": t.isoformat(), "category": "music",
+        "genre": genre, "description": desc, "price": price, "url": url}
     return [{"venue": "Test feed", "url": "https://example.com/", "events": [
         ev("ALLEYCVT with Lucky", "Brooklyn Steel", "319 Frost St, Brooklyn, NY 11222", later,
            "Heavy bass-filled drops and dubstep night.", "$45", "https://example.com/alleycvt"),
         ev("Infra Techno Night", "Nowadays", "56-06 Cooper Ave, Ridgewood, NY 11385", now,
            "Underground techno all night.", "Free", "https://example.com/infra"),
         ev("Deep House Sunday", "Le Bain", "848 Washington St, New York, NY 10014", later,
-           "Deep house music all night.", "$25", "https://example.com/house"),
+           "Deep house music all night.", "$25", "https://example.com/house", "pop"),
     ]}]
 
 
 class HubFiltersBrowser(unittest.TestCase):
-    def test_edm_filters_work_in_browser(self):
+    def test_music_filters_work_in_browser(self):
         chrome, node = _chrome(), shutil.which("node")
         if not (chrome and node):
             self.skipTest("needs node and Chrome")
         dated, _tba, _ongoing = template.group_by_date(_sample_feeds())
         info = {}
-        html = seo.render_hub_page("edm", dated, info_out=info)
+        html = seo.render_hub_page("music", dated, info_out=info)
         files = info.get("files") or {}
         self.assertIn("shows.json", files)
 
         with tempfile.TemporaryDirectory() as d:
-            os.makedirs(os.path.join(d, "edm"))
-            with open(os.path.join(d, "edm", "index.html"), "w", encoding="utf-8") as f:
+            os.makedirs(os.path.join(d, "music"))
+            with open(os.path.join(d, "music", "index.html"), "w", encoding="utf-8") as f:
                 f.write(html)
             for name, content in files.items():
-                with open(os.path.join(d, "edm", name), "w", encoding="utf-8") as f:
+                with open(os.path.join(d, "music", name), "w", encoding="utf-8") as f:
                     f.write(content)
 
             class Quiet(http.server.SimpleHTTPRequestHandler):
@@ -83,7 +83,7 @@ class HubFiltersBrowser(unittest.TestCase):
             try:
                 proc = subprocess.run(
                     [node, os.path.join(ROOT, "tests", "browser", "hub_filters.mjs"), chrome,
-                     f"http://127.0.0.1:{httpd.server_address[1]}/edm/", str(_free_port()), "alleycvt"],
+                     f"http://127.0.0.1:{httpd.server_address[1]}/music/", str(_free_port()), "alleycvt"],
                     capture_output=True, text=True, timeout=90)
             finally:
                 httpd.shutdown()

@@ -145,11 +145,11 @@ class SeoWiringTest(unittest.TestCase):
         self.assertIn("venues", data)
         self.assertTrue(re.search(r'id="ch-near"', html))
 
-    def test_music_and_edm_share_the_layout_without_subtitle_or_calendar_button(self):
+    def test_music_uses_the_layout_without_subtitle_or_calendar_button(self):
         import seo
         ev = {"name": "Late Set", "url": "https://tix.example/late", "venue": "Brooklyn Steel",
               "date": "2099-12-01T21:00:00-05:00", "category": "music", "genre": "electronic"}
-        for slug, h1 in (("music", "Live Music &amp; Concerts"), ("edm", "EDM, Techno &amp; DJ Nights")):
+        for slug, h1 in (("music", "Live Music &amp; Concerts"),):
             try:
                 html = seo.render_hub_page(slug, [("2099-12-01", [ev])], info_out={})
             except Exception as e:  # noqa: BLE001

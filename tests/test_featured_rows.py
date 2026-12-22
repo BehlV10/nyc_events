@@ -100,7 +100,7 @@ class EdmBigShows(unittest.TestCase):
     def test_hub_events_are_not_cut_before_the_page(self):
         # The listing takes the first `limit` nights itself; the featured row needs the rest.
         import seo
-        hub = dict(seo.HUBS["edm"], limit=5)
+        hub = dict(seo.HUBS["dance-parties"], limit=5)
         now = _dt.datetime.now(_EST)
         evs = [{"name": f"Techno {i}", "venue": "Nowadays", "_time": now + _dt.timedelta(days=1, minutes=i),
                 "category": "clubbing", "genre": "electronic", "url": f"https://x/{i}"}

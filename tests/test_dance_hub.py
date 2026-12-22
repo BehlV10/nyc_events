@@ -1,0 +1,204 @@
+"""The /dance-parties/ page: what counts, times past morning, phone rules, duplicates and the page itself."""
+import functools
+import http.server
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import threading
+import unittest
+from datetime import datetime, timedelta
+
+sys.path[:0] = [os.path.dirname(os.path.dirname(os.path.abspath(__file__))), os.path.dirname(os.path.abspath(__file__))]
+import dance_hub as D  # noqa: E402
+import seo  # noqa: E402
+import template  # noqa: E402
+from scrapers import EASTERN  # noqa: E402
+
+
+def at(days, hour, minute=0):
+    d = datetime.now(EASTERN).date() + timedelta(days=days)
+    return datetime(d.year, d.month, d.day, hour, minute, tzinfo=EASTERN)
+
+
+def party(name, venue="Nowadays", start=None, category="clubbing", **k):
+    return {"name": name, "venue": venue, "category": category, "_time": start or at(2, 22), "url": f"https://x.test/{abs(hash(name))}", **k}
+
+
+def feed():
+    ev = lambda name, venue, address, t, **k: {"name": name, "venue": venue, "address": address, "date": t.isoformat(),  # noqa: E731
+                                               "category": "clubbing", "url": "https://x.test/" + re.sub(r"\W+", "-", name.lower()), **k}
+    return [{"venue": "Test feed", "url": "https://x.test/", "events": [
+        ev("Infra Techno Night", "Nowadays", "56-06 Cooper Ave, Ridgewood, NY 11385", at(3, 22), end=at(4, 9).isoformat(), price="$30", genre="electronic"),
+        ev("Reggaeton Rooftop Party 21+", "Skybar", "17 W 32nd St, New York, NY 10001", at(3, 23), price="Free"),
+        ev("Soca Day Party", "Elsewhere", "599 Johnson Ave, Brooklyn, NY 11237", at(5, 14), price="$15"),
+        ev("Karaoke Night", "Elsewhere", "599 Johnson Ave, Brooklyn, NY 11237", at(5, 20)),
+    ]}]
+
+
+class WhatCounts(unittest.TestCase):
+    def test_every_kind_of_dance_party(self):
+        for name, venue, cat in (
+                ("Mike Servito ALL NIGHT", "Bossa Nova Civic Club", "clubbing"), ("Emo Night Brooklyn", "Brooklyn Bowl", "music"),
+                ("K-Pop Club Night", "Racket", "music"), ("Dancehall Forever", "Littlefield", "comedy"), ("Sunday Tea Dance", "The Eagle", "lgbtq"),
+                ("Soca in the City", "The Bell House", "music"), ("Latin Boat Party NYC", "Skyport Marina", "cruises"), ("LINE DANCING IN QUEENS", "Greats of Craft", "community"),
+                ("FUTCH", "House of Yes", "community"), ("PIT//STOP Paragon TAKEOVER", "Paragon", "clubbing")):
+            self.assertTrue(D.is_dance_party(party(name, venue, category=cat)), name)
+
+    def test_what_stays_out(self):
+        for name, venue, cat in (
+                ("Karaoke Night", "Elsewhere", "clubbing"), ("Beginner Salsa Class", "Cucala", "dance"), ("Holiday Cocoa Cruise", "Pier 36", "cruises"),
+                ("Statue of Liberty Skyline Cruise", "Pier 83", "cruises"), ("Cafe Wha? House Band", "Cafe Wha?", "music"), ("Kids Dance Party", "Brooklyn Bowl", "family"),
+                ("Storytime Disco", "Brooklyn Public Library", "community"), ("Ugly Sweater Jazz", "Dizzy's Club", "music"), ("The Vermeer Quartet", "Carnegie Hall", "music")):
+            self.assertFalse(D.is_dance_party(party(name, venue, category=cat)), name)
+
+    def test_early_music_show_in_a_club_room_is_a_concert(self):
+        self.assertFalse(D.is_dance_party(party("Indie Quartet", "Elsewhere", at(2, 19), "music")))
+
+    def test_genres(self):
+        self.assertIn("techno", D.genres_of(party("Hard Techno All Night")))
+        self.assertIn("latin", D.genres_of(party("Perreo x Reggaeton")))
+        self.assertNotIn("house", D.genres_of(party("Cafe Wha? House Band", "Cafe Wha?")))
+
+
+class Times(unittest.TestCase):
+    def test_after_midnight_belongs_to_the_night_before(self):
+        self.assertEqual(D.night_of(at(3, 2)), at(2, 0).date())
+        self.assertEqual(D.night_of(at(3, 5)), at(3, 0).date())
+
+    def test_mornings_a_party_is_still_on(self):
+        self.assertEqual(D.mornings(at(2, 22), at(3, 9)), [at(3, 0).date()])
+        self.assertEqual(D.mornings(at(2, 22), at(4, 8)), [at(3, 0).date(), at(4, 0).date()])
+        self.assertEqual(D.mornings(at(2, 22), at(3, 4)), [])
+        self.assertEqual(D.mornings(at(2, 22), None), [])
+
+    def test_end_from_the_source_only_when_it_makes_sense(self):
+        self.assertEqual(D.end_of(party("A", ends_at=at(3, 14).isoformat())), at(3, 14))
+        self.assertIsNone(D.end_of(party("A", end=at(9, 4).isoformat())))
+        self.assertIsNone(D.end_of(party("A")))
+
+
+class PhoneRules(unittest.TestCase):
+    def test_only_the_venue_itself(self):
+        self.assertIsNotNone(D.phone_rule("Nowadays"))
+        self.assertIsNotNone(D.phone_rule("BASEMENT"))
+        for other in ("Freda - Basement", "Signal Theatre Company", "Elsewhere", ""):
+            self.assertIsNone(D.phone_rule(other), other)
+
+    def test_each_rule_links_the_venue_site(self):
+        for r in D.PHONE_RULES:
+            self.assertRegex(r[3], r"^https://")
+
+
+class Duplicates(unittest.TestCase):
+    def test_same_night_same_room_same_title(self):
+        a = party("Doc Martin & Mark Farina", "Refuge", end=at(3, 9).isoformat())
+        b = party("Refuge Friday: Doc Martin & Mark Farina", "Refuge (New York)", price="$30")
+        out = D.one_per_party([a, b])
+        self.assertEqual(len(out), 1)
+        self.assertTrue(out[0].get("price") and out[0].get("end"))
+
+    def test_different_parties_stay(self):
+        self.assertEqual(len(D.one_per_party([party("Soul Summit"), party("Horse Meat Disco", start=at(2, 15))])), 2)
+
+    def test_stand_in_goes_when_the_real_night_is_listed(self):
+        ours = party("Techno & House Sessions", "Bossa Nova Civic Club"); ours["url"] = "https://www.bossanovacivicclub.com/"
+        self.assertEqual(D.one_per_party([ours, party("Mike Servito", "Bossa Nova Civic Club")])[0]["name"], "Mike Servito")
+        self.assertEqual(len(D.one_per_party([ours])), 1)
+
+
+class Page(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.dated = template.group_by_date(feed())[0]
+        cls.info = {}
+        cls.html = seo.render_hub_page("dance-parties", cls.dated, info_out=cls.info)
+        cls.data = json.loads(cls.info["files"]["parties.json"])
+
+    def test_the_list_holds_the_parties(self):
+        self.assertEqual([p["t"] for p in self.data["parties"]], ["Infra Techno Night", "Reggaeton Rooftop Party 21+", "Soca Day Party"])
+        self.assertIn('<body class="comedy-hub ch-dance-parties">', self.html)
+        self.assertIn("<h1>NYC Dance Parties</h1>", self.html)
+        self.assertIn("Infra Techno Night</a></h4>", self.html)
+        self.assertNotIn("Karaoke Night", self.html)
+
+    def test_details(self):
+        techno, latin, soca = self.data["parties"]
+        self.assertEqual((techno["tm"], techno["te"], techno["p"]), ("10 PM", "9 AM", "$30"))
+        self.assertEqual(techno["m"], [at(4, 0).date().isoformat()])
+        self.assertEqual((latin["a"], latin["f"]), (21, 1))
+        self.assertNotIn("te", soca)
+        venue = self.data["venues"][techno["v"]]
+        self.assertEqual(self.data["rules"][venue["r"]][2], "https://nowadays.nyc/safer-space/")
+        self.assertTrue(venue["la"] and venue["lo"])
+        self.assertIn("Open past 6 AM", self.html)
+        self.assertIn('href="https://nowadays.nyc/safer-space/"', self.html)
+
+    def test_map_month_and_filters_are_there(self):
+        for bit in ('id="dp-map"', 'id="dp-month"', 'id="dp-morning"', 'data-view="map"', 'data-view="month"', 'data-when="weekend"',
+                    'data-flag="free"', 'data-flag="late"', 'id="dp-boro"', 'data-src="parties.json?v='):
+            self.assertIn(bit, self.html)
+        self.assertRegex(self.html, r'data-genre="\d+"[^>]*>Techno')
+
+    def test_empty_page_still_renders(self):
+        self.assertIn("No dance parties listed right now", seo.render_hub_page("dance-parties", []))
+
+    def test_escapes(self):
+        f = feed()
+        f[0]["events"][0]["name"] = 'Techno <img src=x onerror=alert(1)> "Night"'
+        html = seo.render_hub_page("dance-parties", template.group_by_date(f)[0])
+        self.assertNotIn("<img src=x", re.sub(r"<script.*?</script>", "", html, flags=re.S))
+        f[0]["events"][0]["name"] = "Techno </script><b>"
+        self.assertNotIn("Techno </script>", seo.render_hub_page("dance-parties", template.group_by_date(f)[0]))
+
+
+class PageInBrowser(unittest.TestCase):
+    """Drives the page in headless Chrome (tests/browser/dance_page.mjs). Skipped without node or Chrome."""
+
+    def test_filters_month_map_and_panel(self):
+        from test_hub_filters_browser import ROOT, _chrome, _free_port
+        chrome, node = _chrome(), shutil.which("node")
+        if not (chrome and node):
+            self.skipTest("needs node and Chrome")
+        info = {}
+        html = seo.render_hub_page("dance-parties", template.group_by_date(feed())[0], info_out=info)
+        with tempfile.TemporaryDirectory() as d:
+            os.makedirs(os.path.join(d, "dance-parties"))
+            for name, content in {"index.html": html, **info["files"]}.items():
+                with open(os.path.join(d, "dance-parties", name), "w", encoding="utf-8") as f:
+                    f.write(content)
+            handler = type("Quiet", (http.server.SimpleHTTPRequestHandler,), {"log_message": lambda *a: None})
+            httpd = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(handler, directory=d))
+            threading.Thread(target=httpd.serve_forever, daemon=True).start()
+            try:
+                proc = subprocess.run([node, os.path.join(ROOT, "tests", "browser", "dance_page.mjs"), chrome,
+                                       f"http://127.0.0.1:{httpd.server_address[1]}/dance-parties/", str(_free_port())],
+                                      capture_output=True, text=True, timeout=90)
+            finally:
+                httpd.shutdown()
+                httpd.server_close()
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        res = json.loads(proc.stdout.strip().splitlines()[-1])
+        wide, phone = res["wide"], res["phone"]
+        techno, latin, soca = "Infra Techno Night", "Reggaeton Rooftop Party 21+", "Soca Day Party"
+        self.assertEqual(res["pageErrors"], [], res)
+        self.assertEqual(wide["initial"], [techno, latin, soca], res)
+        self.assertIn("3 parties", wide["count"], res)
+        self.assertIn(techno, wide["morning"], res)
+        self.assertEqual((wide["search"], wide["hash"]), ([techno], "#q=nowadays"), res)
+        self.assertEqual(wide["reset"], [techno, latin, soca], res)
+        self.assertEqual((wide["techno"], wide["free"], wide["late"], wide["venue"]), ([techno], [latin], [techno], [techno]), res)
+        self.assertEqual((wide["monthDays"], wide["day"], wide["view"]), (2, [techno, latin], "list"), res)
+        self.assertIn(techno, wide["panel"], res)
+        self.assertLessEqual(wide["overflow"], 0, res)
+        self.assertEqual((phone["view"], phone["map"], phone["list"], phone["wide"]), ("map", True, False, []), res)
+        self.assertLessEqual(phone["overflow"], 0, res)
+        if phone["leaflet"]:
+            self.assertGreaterEqual(phone["pins"], 2, res)
+
+
+if __name__ == "__main__":
+    unittest.main()

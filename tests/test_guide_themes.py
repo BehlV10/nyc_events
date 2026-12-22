@@ -18,7 +18,7 @@ class GuideThemes(unittest.TestCase):
             self.assertIn(hub_theme.THEME_TOGGLE_JS, html, slug)
 
     def test_styled_guides_get_their_other_mode(self):
-        for style, mode in (("kids", "dark"), ("camps", "dark"), ("markets", "dark"), ("edm", "light"), ("film", "light")):
+        for style, mode in (("kids", "dark"), ("camps", "dark"), ("markets", "dark"), ("film", "light")):
             slug = next(s for s, h in seo.HUBS.items() if h.get("style") == style)
             html = seo.render_hub_page(slug, [])
             self.assertIn(hub_theme.STYLE_CSS[style], html, slug)

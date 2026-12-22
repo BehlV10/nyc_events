@@ -10,7 +10,7 @@ import hub_theme  # noqa: E402
 import policy_pages  # noqa: E402
 import seo  # noqa: E402
 
-BAR = ["../", "../things-to-do/", "../highlights/", "../music/", "../edm/", "../comedy/", "../theater/",
+BAR = ["../", "../things-to-do/", "../highlights/", "../music/", "../dance-parties/", "../comedy/", "../theater/",
        "../film/", "../exhibitions/", "../free-museum-days/", "../markets-festivals/", "../kids-family/",
        "../summer-camps/"]
 
@@ -21,11 +21,11 @@ def links(nav):
 
 class SharedHeader(unittest.TestCase):
     def test_same_bar_on_every_page(self):
-        for slug in (None, "music", "edm", "theater", "jazz", "tech", "kids-family"):
+        for slug in (None, "music", "dance-parties", "theater", "jazz", "tech", "kids-family"):
             self.assertEqual(links(seo._hub_nav(slug))[:len(BAR)], BAR, slug)
 
-    def test_edm_label_is_short(self):
-        self.assertIn('href="../edm/" class="active" aria-current="page">EDM</a>', seo._hub_nav("edm"))
+    def test_dance_parties_label(self):
+        self.assertIn('href="../dance-parties/" class="active" aria-current="page">Dance Parties</a>', seo._hub_nav("dance-parties"))
         self.assertNotIn("DJ &amp; EDM", seo._hub_nav(None))
 
     def test_policy_pages_use_the_bar(self):
