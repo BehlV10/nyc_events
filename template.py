@@ -49,6 +49,7 @@ from scrapers import (
     is_service_ad,
     fix_doubled_url,
     is_wrong_listing,
+    live_link,
     sanitize_event_url,
     BROADWAY_THEATRES,
     CINEMA_VENUES,
@@ -1269,7 +1270,7 @@ def format_when(e):
 
 def _format_when_base(e):
     if e.get("_time_unknown"):
-        return "Time TBA"
+        return "All day" if e.get("all_day") else "Time TBA"
     if isinstance(e.get("_time"), datetime):
         # The same value the card is sorted by (data-epoch, data-time-mins), so they can't disagree.
         return e["_time"].astimezone(_tz()).strftime("%-I:%M %p")
@@ -3318,7 +3319,7 @@ def group_by_date(results, include_film_only=False):
             if (entry.get("category") or "") in ("dance", "community") and re.search(
                     r"\b(?:nutcracker|new york city ballet|american ballet theatre|swan lake|once upon a ballet)\b", n_low):
                 entry["category"] = "theater"
-            entry["url"] = sanitize_event_url(fix_doubled_url(entry.get("url")), fallback=r.get("url") or None)
+            entry["url"] = live_link(sanitize_event_url(fix_doubled_url(entry.get("url")), fallback=r.get("url") or None))
             entry["venue"] = e.get("venue") or r.get("venue", "")
             if (entry.get("venue") or "").strip().lower() == "flatiron nomad partnership":
                 split = _venue_from_title_or_at(entry.get("name"))
@@ -3452,6 +3453,24 @@ def _run_key(text):
     while words[-2:] == ["new", "york"]:
         words = words[:-2]
     return " ".join(words)
+
+
+_SEASONAL_DISPLAY_RE = re.compile(r"(?i)\b(?:holidays?|christmas|gingerbread|train show|hanukkah|menorah|winter)\b")
+
+
+def _without_exhibitions(ongoing):
+    """The home page's "On view now" without art shows, which /exhibitions/ lists with a map and filters.
+    Shows run in theaters, markets, rinks, film series and seasonal displays stay, wherever they are listed."""
+    shows = {_run_key(e.get("name")) for e in ongoing if e.get("_source_venue") == "Museum Exhibitions"}
+    kept = []
+    for e in ongoing:
+        name, source = e.get("name") or "", e.get("_source_venue") or ""
+        if source.startswith("Seasonal display") or (_SEASONAL_DISPLAY_RE.search(name) and source != "Museum Exhibitions"):
+            kept.append(e)
+        elif not (source == "Museum Exhibitions" or e.get("category") == "art" or _run_key(name) in shows
+                  or is_gallery_run(name, source) or re.search(r"(?i)\bexhibit(?:ion)?s?\b", name)):
+            kept.append(e)
+    return kept
 
 
 def _link_runs_to_showtimes(ongoing, buckets):
@@ -4041,12 +4060,17 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
       </aside>'''
 
     ongoing_section = ""
+    ongoing_hint = "Museum exhibitions and other long runs, closing soonest first."
+    if cfg is None:  # San Francisco has no exhibitions page to send people to
+        ongoing = _without_exhibitions(ongoing)
+        ongoing_hint = ('Shows, markets, rinks and other long runs, closing soonest first. '
+                        'For art, see <a href="exhibitions/">museum and gallery exhibitions</a>.')
     if ongoing:
         items = "\n".join(render_event(e) for e in ongoing)
         ongoing_section = f'''
       <section class="ongoing">
         <h2>On view now<span class="count">{len(ongoing)}</span></h2>
-        <p class="hint">Museum exhibitions and other long runs, closing soonest first.</p>
+        <p class="hint">{ongoing_hint}</p>
         <ul>{items}</ul>
       </section>'''
 
