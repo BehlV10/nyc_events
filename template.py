@@ -64,6 +64,7 @@ import ux_home
 from light_theme import LIGHT_THEME_CSS
 from scrapers import (  # noqa: E402
     theater_only_by_lookalike,
+    drop_title_cancelled,
     film_only_by_health_screening,
     _venue_from_title_or_at,
     drop_overlapping_shifted_ends,
@@ -3368,7 +3369,7 @@ def group_by_date(results, include_film_only=False):
     buckets = {}
     tba = []
     ongoing = []
-    for r in results:
+    for r in drop_title_cancelled(results, tz=_tz()):   # before copies are compared, or a stale one shows as on
         raw_events = drop_overlapping_shifted_ends([dict(ev) for ev in r.get("events", [])], tz=_tz())
         date_only_feed = _is_date_only_feed(raw_events)
         noon_feed = is_noon_placeholder_feed(raw_events)
