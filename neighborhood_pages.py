@@ -484,6 +484,18 @@ def _day_sections(rows):
     return "\n".join(out)
 
 
+def _without_covered(slug, picks):
+    """picks less the areas a combined page ("Prospect Heights & Prospect Park") already covers, whether that is
+    this page or another pick. Only whole names joined by "&" count: Harlem isn't part of East Harlem, and the
+    city's hyphenated areas ("Upper West Side-Lincoln Square") sit beside their namesake, not around it."""
+    covered = set()
+    for s in [slug, *picks]:
+        parts = area_info(s)["name"].split(" & ")
+        if len(parts) > 1:
+            covered.update(parts)
+    return [s for s in picks if area_info(s)["name"] not in covered]
+
+
 def neighbors_of(slug, hoods, limit=6):
     """The neighbourhoods offered as "add nearby" chips: those sharing a border with this one (the city's
     outlines; nyc_geo.adjacent_areas) or a listed event with it, busiest first."""
@@ -492,10 +504,7 @@ def neighbors_of(slug, hoods, limit=6):
     touching |= set(hoods.get(slug, {}).get("near", {}))
     picks = sorted((s for s in touching if s != slug and s in hoods and area_info(s) and _listed(s, hoods)),
                    key=lambda s: (-event_count(hoods[s]), s))
-    # "Prospect Park" is already in "Prospect Heights & Prospect Park" (and in its events)
-    full = [area_info(s)["name"] for s in picks + [slug]]
-    picks = [s for s in picks if not any(area_info(s)["name"] in f and area_info(s)["name"] != f for f in full)]
-    return picks[:limit]
+    return _without_covered(slug, picks)[:limit]
 
 
 def page_rows(n):
@@ -577,7 +586,12 @@ _HOOD_CSS = """
   .hood-about { margin:36px 0 0; color:var(--muted); font-size:14px; }
   .hood-about summary { cursor:pointer; color:var(--fg); }
   .hood-about p { max-width:680px; }
-  .nearby { margin-top:28px; }
+  .nearby { margin-top:36px; }
+  .nearby h2 { font-size:18px; margin:0 0 14px; }
+  .nearby ul { list-style:none; padding:0; }
+  .nearby li a { display:inline-block; }
+  @media (max-width:760px) { .nearby li a { padding:11px 14px; } }
+  .nearby p { margin:14px 0 0; font-size:14px; } .nearby p a { color:var(--accent); text-decoration:none; }
   .rd-open { margin:14px 0 0; }
   #hood-reddit { margin:12px 0 0; padding:16px; border:1px solid var(--border); border-radius:12px; background:var(--card); font-size:14px; }
   #hood-reddit h2 { margin:0 0 4px; font-size:17px; } #hood-reddit p { margin:0 0 12px; color:var(--muted); }
@@ -865,10 +879,11 @@ def _others_html(slug, hoods, limit=10):
     order = [s for s, _ in near] + list(NEIGHBORHOODS)
     order += sorted((s for s in hoods if area_info(s) and area_info(s)["borough"] == area_info(slug)["borough"]),
                     key=lambda s: -len(hoods[s]["events"]))
-    picks = [s for s in dict.fromkeys(order) if s != slug and _listed(s, hoods)][:limit]
-    lis = "".join(f'<li><a href="../{o}/">{escape(area_info(o)["name"])}<span>{escape(_borough_label(o))} · '
+    picks = [s for s in dict.fromkeys(order) if s != slug and _listed(s, hoods)]
+    picks = _without_covered(slug, picks)[:limit]
+    lis = "".join(f'<li><a href="../{o}/">{escape(area_info(o)["name"])} <span>{escape(_borough_label(o))} · '
                   f'{event_count(hoods[o]) if o in hoods else 0:,} this week</span></a></li>' for o in picks)
-    return (f'<nav class="nearby" aria-label="Other neighborhoods"><h2>Nearby and other neighborhoods</h2><ul>{lis}</ul>'
+    return (f'<nav class="nearby" aria-label="Other neighborhoods"><h2>Nearby and other neighborhoods</h2><ul class="hub-hoods">{lis}</ul>'
             f'<p><a href="../">All neighborhoods</a></p></nav>')
 
 
@@ -913,7 +928,7 @@ def render_neighborhood_page(n, hoods, site_url=None):
     data-site="{escape(seo.SITE_NAME)}" data-url="{escape(seo.page_url(path, site_url))}">
   <div class="hood-hero">
     <div class="hood-top"><p class="hood-crumb"><a href="../">Neighborhoods</a> / {escape(borough)}</p>
-      <label class="hood-search js-only"><input id="hood-q" list="hood-dl" placeholder="Go to a neighborhood" aria-label="Go to another neighborhood"><datalist id="hood-dl"></datalist></label></div>
+      <label class="hood-search js-only"><input id="hood-q" list="hood-dl" placeholder="Find an area" aria-label="Go to another neighborhood"><datalist id="hood-dl"></datalist></label></div>
     <h1><span class="pre">Things to do in</span><span class="name">{escape(h['name'])}</span><span class="post">this week</span></h1>
     <p class="hood-meta">{count}{more} <a href="{escape(_calendar_href(slug))}">Map and full calendar</a></p>
   </div>
