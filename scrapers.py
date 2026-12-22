@@ -7929,6 +7929,59 @@ def scrape_artwrld(url, ua):
     return out
 
 
+_NTL_ADDRESSES_PATH = os.path.join(CACHE_DIR, "_trivia_league_addresses.json")
+_NTL_ADDRESSES_PER_RUN = 40   # ~150 bars: all read within a few runs, then kept for a season
+_NTL_ADDRESSES_TTL = 90 * 86400
+# Number and street come in either order: "East 5th Street 531 New York 10009 NY US", "31st Avenue 33-17 11106 NY US"
+_NTL_ADDRESS_RE = re.compile(
+    r"(?:(?P<no1>\d{1,5}(?:-\d{1,4})?)\s+)?(?P<street>(?:(?:Broadway|Bowery)|(?:[A-Z0-9][\w.'’&]*\s+){1,4}?(?:Street|St|Avenue|Ave|"
+    r"Road|Rd|Boulevard|Blvd|Place|Pl|Drive|Dr|Lane|Ln|Parkway|Square|Plaza|Way|Turnpike|Slip|Row|Terrace)|Avenue [A-Z])"
+    r"(?:\s+(?:South|North|East|West))?)\s+(?:(?P<no2>\d{1,5}(?:-\d{1,4})?)\s+)?"
+    r"(?P<city>(?:New York|Brooklyn|Queens|The Bronx|Bronx|Staten Island|[A-Z][a-z]+(?: [A-Z][a-z]+){0,2})\s+)?(?P<zip>1[01]\d{3})\s+NY\s+US\b")
+
+
+def parse_trivia_league_address(page):
+    """"531 East 5th Street, New York, NY 10009" from a bar's page, or None."""
+    text = re.sub(r"\s+", " ", BeautifulSoup(re.sub(r"<svg\b.*?</svg>", "", page or "", flags=re.S | re.I), "html.parser").get_text(" "))
+    m = _NTL_ADDRESS_RE.search(text)
+    number = m and (m.group("no2") or m.group("no1"))
+    if not number:
+        return None
+    borough = nyc_geo.zip_borough(m.group("zip"))
+    city = (m.group("city") or {"brooklyn": "Brooklyn", "bronx": "Bronx", "queens": "Queens", "staten_island": "Staten Island"}
+            .get(borough, "New York")).strip()
+    return f"{number} {m.group('street')}, {city}, NY {m.group('zip')}" if borough else None
+
+
+def _trivia_league_addresses(events, ua, path=None, limit=None, fetch=None):
+    """Give each bar the street address on its own page; the list only has coordinates. Pages are read once a season."""
+    path = path or _NTL_ADDRESSES_PATH
+    fetch = fetch or (lambda url: fetch_text(url, headers={"User-Agent": ua})[1])
+    try:
+        with open(path, encoding="utf-8") as f:
+            cache = json.load(f)
+    except (OSError, ValueError):
+        cache = {}
+    now = time.time()
+    urls = [u for u in dict.fromkeys(e["url"] for e in events) if "nyctrivialeague.com/listings/" in u
+            and now - (cache.get(u) or {}).get("ts", 0) > _NTL_ADDRESSES_TTL]
+    for url in urls[:_NTL_ADDRESSES_PER_RUN if limit is None else limit]:
+        try:
+            cache[url] = {"ts": now, "address": parse_trivia_league_address(fetch(url))}
+        except Exception:  # refused or down: the rest are asked next run
+            break
+    for e in events:
+        address = (cache.get(e["url"]) or {}).get("address")
+        if address:
+            e["address"] = address
+    try:
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(cache, f)
+    except OSError:
+        pass
+    return events
+
+
 def scrape_nyc_trivia_league(_url, ua):
     """NYC Trivia League — 150+ neighborhood pubs & breweries across 5 boroughs: trivia and Mixtape Bingo.
     The listings come 100 to a page."""
@@ -7949,7 +8002,7 @@ def scrape_nyc_trivia_league(_url, ua):
         events.extend(parse_nyc_trivia_league(data.get("html", "")))
         pages = int(data.get("max_num_pages") or 1)
         page += 1
-    return events
+    return _trivia_league_addresses(events, ua)
 
 
 _PARKS_PAID_RE = re.compile(r"(?i)\b(admission|tickets?|prices?|cost|fee|entry)\b[^.$\n]{0,40}\$\s?(\d+(?:\.\d{2})?)")
@@ -23220,6 +23273,10 @@ def _fill_event_details(results, ua=None, limit=None, path=None, fetch=None):
     return filled
 
 
+# "Brooklyn Public Library - Sheepshead Bay Branch (Brooklyn, NY)", at "Avenue Z" in the city's calendar
+_BPL_BRANCH_RE = re.compile(r"(?i)brooklyn public library\s*[-–:]\s*([^(,]+)")
+
+
 def _apply_geocodes(results, limit=None, gap=None, cache_path=None):
     """Pin events that carry an NYC street address but no usable coordinates.
 
@@ -23232,6 +23289,13 @@ def _apply_geocodes(results, limit=None, gap=None, cache_path=None):
     wanted, rough = [], []
     for res in results:
         for e in res.get("events") or []:
+            if re.match(r"\d[\d-]*,\s", str(e.get("address") or "")):  # "113, Ludlow street"
+                tidy = re.sub(r"^([\d-]+),\s+", r"\1 ", e["address"])
+                e["address"] = tidy if nyc_geo._ADDR_RE.search(tidy) else e["address"]  # not "140, New York, NY"
+            branch = _BPL_BRANCH_RE.match(str(e.get("venue") or ""))
+            branch = BPL_BRANCHES.get(re.sub(r"(?i)\s+(?:branch|library)$", "", branch.group(1).strip()).lower()) if branch else None
+            if branch and not nyc_geo.extract_address(f"{e.get('address') or ''} {e.get('venue') or ''}"):
+                e["address"], e["lat"], e["lng"] = branch
             if e.get("lat") is not None and (nyc_geo.is_placeholder(e.get("lat"), e.get("lng"))
                                              or nyc_geo.city_level_only(e.get("address"), e.get("venue"))
                                              or nyc_geo.pin_contradicts_address(e)):
@@ -23299,6 +23363,7 @@ def _venue_key(venue):
     v = nyc_geo._norm_name((venue or "").split("(")[0])
     v = re.sub(r"^the ", "", v)
     v = re.sub(r" (nyc|new york|new york city)$", "", v).strip()
+    v = re.sub(r"(?<= )(\S+) ny$", r"\1", v)  # "Hudson Theatre -NY", but "The Addison NY" keeps its name
     if v in _GENERIC_VENUE_KEYS:
         return None
     return v if len(v.split()) >= 2 else None  # one-word names ("Overlook") are too ambiguous
@@ -23377,11 +23442,28 @@ def _short_venue_key(venue):
     return v if len(v) >= 5 and " " not in v and v not in _GENERIC_VENUE_KEYS and v not in _area_names() else None
 
 
-def _known_places(results):
+def _shared_rough_pins(results):
+    """Ticketmaster puts 24 Broadway houses on one point, the middle of ZIP 10036, and Carnegie Hall with a dozen
+    others on 10019's: {(lat, lng)} to 4 places for every point three or more differently named venues share."""
+    names = collections.defaultdict(set)
+    for res in results:
+        if "ticketmaster" in (res.get("venue") or "").lower():
+            for e in res.get("events") or []:
+                key = _venue_key(e.get("venue"))
+                if key and e.get("lat") is not None and e.get("lng") is not None:
+                    names[round(e["lat"], 4), round(e["lng"], 4)].add(key.split()[0])
+    return {point for point, firsts in names.items() if len(firsts) >= 3}  # New World Stages' five stages are one place
+
+
+def _at_point(geo, points):
+    return bool(geo) and (round(geo["lat"], 4), round(geo["lng"], 4)) in points
+
+
+def _known_places(results, rough=()):
     """{venue key: {lat, lng, address, name}} from every listing we can place. Used only when the pins seen
     for a name agree (80% within ~150 m); a one-word name needs three feeds and no disagreement at all."""
     import venues_geo
-    seen = collections.defaultdict(list)
+    seen, unsure = collections.defaultdict(list), collections.defaultdict(list)
     for res in results:
         source = res.get("venue") or ""
         for e in res.get("events") or []:
@@ -23394,7 +23476,10 @@ def _known_places(results):
                 address = next((a for a in (own, geo.get("address") or "") if nyc_geo.extract_address(a)), "")
                 # AllEvents repeats the city: "135 Bowery, New York, NY 10013, USA, New York, NY, New York, NY"
                 address = re.sub(r"(,? NY(?: \d{5})?)(?:, (?:USA|United States))?(?:, [A-Z][A-Za-z ]+, NY)+$", r"\1", address)
-                seen[key].append((geo["lat"], geo["lng"], address, source, e["venue"].split("(")[0].strip()))
+                (unsure if _at_point(geo, rough) else seen)[key].append(
+                    (geo["lat"], geo["lng"], address, source, e["venue"].split("(")[0].strip()))
+    for key, pts in unsure.items():
+        seen.setdefault(key, pts)
     places = {}
     for key, pts in seen.items():
         lat = sorted(p[0] for p in pts)[len(pts) // 2]
@@ -23402,7 +23487,7 @@ def _known_places(results):
         near = [p for p in pts if abs(p[0] - lat) < 0.0015 and abs(p[1] - lng) < 0.0015]
         if len(near) < 0.8 * len(pts):
             continue
-        if " " not in key and (len(near) < len(pts) or len({p[3] for p in pts}) < 3):
+        if " " not in key and (len(near) < len(pts) or len({p[3] for p in pts + unsure.get(key, [])}) < 3):
             continue
         # A park or a plaza is listed under many addresses; a building has one, however feeds spell it
         spelled = collections.defaultdict(collections.Counter)
@@ -23437,7 +23522,8 @@ def _apply_learned_pins(results):
     Ticketmaster knows where "Chelsea Piers" is even when DoNYC does not. A listing with no venue at all
     is placed from its title. Returns how many listings got a pin."""
     import venues_geo
-    places = _known_places(results)
+    rough = _shared_rough_pins(results)
+    places = _known_places(results, rough)
     n = 0
     for res in results:
         source = res.get("venue") or ""
@@ -23461,6 +23547,8 @@ def _apply_learned_pins(results):
                     continue  # "Central Library (Prospect Park)" is not Queens' Central Library
                 e["lat"], e["lng"] = place["lat"], place["lng"]
                 n += 1
+            elif _at_point(geo, rough) and venues_geo._km(geo["lat"], geo["lng"], place["lat"], place["lng"]) < 1.5:
+                e["lat"], e["lng"] = place["lat"], place["lng"]
             elif venues_geo._km(geo["lat"], geo["lng"], place["lat"], place["lng"]) > 0.3:
                 continue  # another branch of the same name
             if place["address"] and not nyc_geo.extract_address(text) and not _SPOT_RE.search(text) \

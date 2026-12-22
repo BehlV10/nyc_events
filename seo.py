@@ -1681,6 +1681,12 @@ def write_seo_files(base_dir, dated, total_events, n_sources, site_url=None, ven
         written.extend(ew)
     except Exception as e:  # noqa: BLE001 - event pages are extra; never block the hubs
         print(f"Warning: failed to write event pages: {e}")
+    try:  # /picks/: tonight's and the weekend's picks (after the event pages, so picks link to them)
+        import picks
+        written.append(picks.write_page(base_dir, dated, site_url))
+        place_sitemap = list(place_sitemap) + [(f"{picks.SLUG}/", "daily", "0.8")]
+    except Exception as e:  # noqa: BLE001 - the picks page is extra; never block the hubs
+        print(f"Warning: failed to write the picks page: {e}")
     for slug in HUBS:
         os.makedirs(os.path.join(base_dir, slug), exist_ok=True)
         path = os.path.join(base_dir, slug, "index.html")
