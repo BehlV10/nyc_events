@@ -12382,8 +12382,8 @@ def drop_overlapping_shifted_ends(events, tz=EASTERN):
     return events
 
 
-# amNY, Brooklyn Paper, Bronx Times and QNS: their "all day" means open through the day (Santa photos,
-# light shows), listed afresh each day, not a missing time
+# amNY, Brooklyn Paper, Bronx Times and QNS list months-long runs (MoMA shows, The Elf Experience, Broadway)
+# afresh every day as "all day": something that is open, not an event that day
 _COMMUNITY_PAPER_HOSTS = ("events.amny.com", "events.brooklynpaper.com", "events.bxtimes.com", "events.qns.com")
 
 
@@ -12440,6 +12440,9 @@ def scrape_tribe_events_api(url, ua, only_nyc=False, max_pages=4, tz=None, add_s
                 if only_nyc:
                     dt = _nyc_tribe_start(item, dt)
             except Exception:
+                continue
+            if item.get("all_day") and (item.get("recurrence") or {}).get("rules") \
+                    and any(h in url for h in _COMMUNITY_PAPER_HOSTS):
                 continue
             start_shift = dt - listed_dt
             if dt.hour == 0 and dt.minute == 0:
@@ -12531,11 +12534,6 @@ def scrape_tribe_events_api(url, ua, only_nyc=False, max_pages=4, tz=None, add_s
             if ev_lat is not None and ev_lng is not None:
                 ev_dict["lat"] = ev_lat
                 ev_dict["lng"] = ev_lng
-            if item.get("all_day") and (dt.hour, dt.minute) == (0, 0) and any(h in url for h in _COMMUNITY_PAPER_HOSTS):
-                if ev_dict["category"] == "art" or re.search(r"(?i)\bexhibition\b", full_desc[:400]):
-                    if _MUSEUMISH_VENUE_RE.search(v_name or ""):
-                        continue  # a museum show open for months; /exhibitions/ reads the museum itself
-                ev_dict["time_unknown"] = ev_dict["all_day"] = True
             events.append(ev_dict)
         drop_overlapping_shifted_ends(events, tz=feed_tz)
     except Exception as e:
@@ -22267,7 +22265,8 @@ def is_noon_placeholder_feed(events):
 def mark_all_day_runs(results):
     """Something a calendar lists at midnight three or more days running (a museum's holiday drop-in week,
     photos with Santa) is open all day: it gets all_day, and the page says "All day" rather than "Time TBA".
-    A single day without a time stays unknown, as a party's poster often just left the hour out.
+    A single day without a time stays unknown, as a party's poster often just left the hour out, and so
+    does a show's run: it has curtain times, the listing just doesn't give them.
     Ticket sellers and aggregators are skipped: their midnights are placeholders."""
     marked = 0
     for r in results:
@@ -22276,7 +22275,7 @@ def mark_all_day_runs(results):
         by_name = {}
         for e in r.get("events") or []:
             day = _local_midnight(e.get("date"))
-            if day and e.get("time_unknown"):
+            if day and e.get("time_unknown") and e.get("category") not in ("theater", "music", "comedy", "dance"):
                 by_name.setdefault((e.get("name"), e.get("venue")), {}).setdefault(day.date(), []).append(e)
         for days in by_name.values():
             for d, evs in days.items():

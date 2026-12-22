@@ -3,6 +3,7 @@ import os
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from datetime import date, datetime, timedelta, timezone
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -58,6 +59,23 @@ class NotEvents(unittest.TestCase):
         self.assertFalse([n for n in names if "Ping Pong" in n and "Bryant" in n or "Speed Chess" in n])
 
 
+class CommunityPaperRuns(unittest.TestCase):
+    def test_daily_all_day_runs_are_dropped_and_timed_or_single_ones_kept(self):
+        day = (datetime.now(scrapers.EASTERN) + timedelta(days=2)).strftime("%Y-%m-%d")
+        daily = {"rules": [{"type": "Custom"}]}
+
+        def item(title, clock, all_day, recurrence):
+            return {"title": title, "url": "https://events.amny.com/event/x/", "all_day": all_day, "recurrence": recurrence,
+                    "start_date": f"{day} {clock}", "end_date": f"{day} 23:59:59", "timezone": "America/New_York",
+                    "venue": {"venue": "Hall"}}
+        data = {"events": [item("The Elf Experience", "00:00:00", True, daily), item("Lantern Festival", "17:30:00", False, daily),
+                           item("Street Fair", "00:00:00", True, None)]}
+        resp = mock.Mock(json=lambda: data)
+        with mock.patch.object(scrapers._SESSION, "get", return_value=resp):
+            events = scrapers.scrape_tribe_events_api("https://events.amny.com/wp-json/tribe/events/v1/events", "ua")
+        self.assertEqual({e["name"] for e in events}, {"Lantern Festival", "Street Fair"})
+
+
 class AllDayRuns(unittest.TestCase):
     def _source(self, venue, days):
         first = datetime(2030, 11, 18, tzinfo=scrapers.EASTERN)
@@ -69,6 +87,13 @@ class AllDayRuns(unittest.TestCase):
         self.assertEqual(scrapers.mark_all_day_runs([run, weekly, seller]), 3)
         self.assertEqual(T._format_when_base({"_time_unknown": True, **run["events"][0]}), "All day")
         self.assertEqual(T._format_when_base({"_time_unknown": True, **weekly["events"][0]}), "Time TBA")
+
+
+    def test_a_show_run_is_not_all_day(self):
+        run = self._source("New York Theatre Guide", (0, 1, 2))
+        for e in run["events"]:
+            e["category"] = "theater"
+        self.assertEqual(scrapers.mark_all_day_runs([run]), 0)
 
 
 class FillMissingTimes(unittest.TestCase):
