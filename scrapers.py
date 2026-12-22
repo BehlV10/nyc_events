@@ -3901,10 +3901,12 @@ def hide_keys(error):
 
 def _ticketmaster_key():
     """The Ticketmaster Discovery API key, from the TICKETMASTER_API_KEY secret (never in the repo).
-    Without it the source raises, so it keeps its last good events and source health shows why."""
+    Without a usable one the source raises, so it keeps its last good events and source health shows why."""
     key = (os.environ.get("TICKETMASTER_API_KEY") or "").strip()
     if not key:
         raise RuntimeError("TICKETMASTER_API_KEY is not set")
+    if not key.isalnum():  # the secret once held the command that sets it, not the key
+        raise RuntimeError("TICKETMASTER_API_KEY isn't a key: it has spaces or symbols. Set the secret again")
     return key
 
 
@@ -4077,11 +4079,11 @@ def scrape_ticketmaster_nyc(_url, _ua):
                 events.append(_use_box_office(ev_dict, vname))
         except Exception as exc:
             failures += 1
-            print(f"  Ticketmaster window {win_start} failed: {exc}")
+            print(f"  Ticketmaster window {win_start} failed: {hide_keys(exc)}")
             if failures >= 3:
                 if not events:
                     raise
-                break
+                raise IncompleteListing(events, exc)  # keeps the last full list next to what was read
     return events
 
 
