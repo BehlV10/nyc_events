@@ -95,6 +95,23 @@ class PublishKvTest(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 P.kv_pairs(os.path.join(d, "api", "v1"), "nyc")   # index says sf
 
+    def test_token_without_kv_permission_says_how_to_fix(self):
+        spec = importlib.util.spec_from_file_location("publish_api_kv", os.path.join(os.path.dirname(__file__), "..", "scripts", "publish_api_kv.py"))
+        P = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(P)
+
+        class Resp:
+            status_code, headers = 403, {"content-type": "application/json"}
+            text = ""
+            def json(self): return {"success": False, "errors": [{"code": 10000, "message": "Authentication error"}]}
+
+        class Session:
+            def put(self, *a, **k): return Resp()
+
+        with self.assertRaises(PermissionError) as e:
+            P.publish([{"key": "k", "value": "v"}], "t", session=Session())
+        self.assertIn("Workers KV Storage > Edit", str(e.exception))
+
 
 class SfGeoTest(unittest.TestCase):
     def test_own_pin_kept_inside_bay_area_only(self):
