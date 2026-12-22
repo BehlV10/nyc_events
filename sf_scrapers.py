@@ -266,11 +266,9 @@ def scrape_ticketmaster_sf(_url, _ua, center=SF_CENTER, state="CA", tz=None, out
                 })
         except Exception as exc:
             failures += 1
-            print(f"  [SF] Ticketmaster window {win_start} failed: {exc}")
+            print(f"  [SF] Ticketmaster window {win_start} failed: {nyc_scrapers.hide_keys(exc)}")
             if failures >= 3:
-                if not events:
-                    raise
-                break
+                raise  # _scrape_sf_one keeps the last full list
     return events
 
 
