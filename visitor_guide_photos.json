@@ -1,0 +1,502 @@
+{
+ "_note": "Landmark photos for /things-to-do/, all from Wikimedia Commons under free licences that need the credit shown on the page. src is Commons' own 500 px copy (carousel_images.localize makes the site's copy).",
+ "photos": {
+  "ferry": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Spirit_of_America_-_Staten_Island_Ferry.jpg/500px-Spirit_of_America_-_Staten_Island_Ferry.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Spirit_of_America_-_Staten_Island_Ferry.jpg",
+   "by": "InSapphoWeTrust",
+   "license": "CC BY-SA 2.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/2.0"
+  },
+  "mem": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fc/9-11_Memorial_and_Museum_%2828815276064%29.jpg/500px-9-11_Memorial_and_Museum_%2828815276064%29.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:9-11_Memorial_and_Museum_%2828815276064%29.jpg",
+   "by": "Paul Sableman",
+   "license": "CC BY 2.0",
+   "license_url": "https://creativecommons.org/licenses/by/2.0"
+  },
+  "bridge": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f0/Brooklyn_Bridge_and_the_Lower_Manhattan_skyline_from_Pebble_Beach%2C_New_York.jpg/500px-Brooklyn_Bridge_and_the_Lower_Manhattan_skyline_from_Pebble_Beach%2C_New_York.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Brooklyn_Bridge_and_the_Lower_Manhattan_skyline_from_Pebble_Beach%2C_New_York.jpg",
+   "by": "Christian David",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "bbp": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/af/View_of_Brooklyn_Bridge_Park_from_Manhattan_Bridge.jpg/500px-View_of_Brooklyn_Bridge_Park_from_Manhattan_Bridge.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:View_of_Brooklyn_Bridge_Park_from_Manhattan_Bridge.jpg",
+   "by": "Wgreaves",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "bow": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d9/Bow_Bridge_in_Central_Park_on_Thanksgiving_2010.jpg/500px-Bow_Bridge_in_Central_Park_on_Thanksgiving_2010.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Bow_Bridge_in_Central_Park_on_Thanksgiving_2010.jpg",
+   "by": "Bryan Schorn",
+   "license": "CC BY-SA 3.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
+  },
+  "met": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/30/Metropolitan_Museum_of_Art_%28The_Met%29_-_Central_Park%2C_NYC.jpg/500px-Metropolitan_Museum_of_Art_%28The_Met%29_-_Central_Park%2C_NYC.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Metropolitan_Museum_of_Art_%28The_Met%29_-_Central_Park%2C_NYC.jpg",
+   "by": "Hugo Schneider",
+   "license": "CC BY-SA 2.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/2.0"
+  },
+  "moma": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8b/MoMa_NY_USA_1.jpg/500px-MoMa_NY_USA_1.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:MoMa_NY_USA_1.jpg",
+   "by": "hibino",
+   "license": "CC BY 2.0",
+   "license_url": "https://creativecommons.org/licenses/by/2.0"
+  },
+  "gct": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/71/Image-Grand_central_Station_Outside_Night_2.jpg/500px-Image-Grand_central_Station_Outside_Night_2.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Image-Grand_central_Station_Outside_Night_2.jpg",
+   "by": "Eric Baetscher (Fcb981)",
+   "license": "CC BY-SA 3.0",
+   "license_url": "http://creativecommons.org/licenses/by-sa/3.0/"
+  },
+  "nypl": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ee/New_York_Public_Library_-_Main_Branch_%2851396225599%29.jpg/500px-New_York_Public_Library_-_Main_Branch_%2851396225599%29.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:New_York_Public_Library_-_Main_Branch_%2851396225599%29.jpg",
+   "by": "ajay_suresh",
+   "license": "CC BY 2.0",
+   "license_url": "https://creativecommons.org/licenses/by/2.0"
+  },
+  "timessq": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/47/New_york_times_square-terabass.jpg/500px-New_york_times_square-terabass.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:New_york_times_square-terabass.jpg",
+   "by": "Terabass",
+   "license": "CC BY-SA 3.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
+  },
+  "highline": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5a/High_Line_Park%2C_Section_1a.jpg/500px-High_Line_Park%2C_Section_1a.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:High_Line_Park%2C_Section_1a.jpg",
+   "by": "Dansnguyen",
+   "license": "CC0",
+   "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+  },
+  "chelseamkt": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/41/Chelsea_Market_%2849052085186%29.jpg/500px-Chelsea_Market_%2849052085186%29.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Chelsea_Market_%2849052085186%29.jpg",
+   "by": "Ajay Suresh",
+   "license": "CC BY 2.0",
+   "license_url": "https://creativecommons.org/licenses/by/2.0"
+  },
+  "little": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/95/Little_Island_at_Pier_55.jpg/500px-Little_Island_at_Pier_55.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Little_Island_at_Pier_55.jpg",
+   "by": "Praneeth Thalla",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "washsq": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9c/Washington_Square_Arch-Isabella.jpg/500px-Washington_Square_Arch-Isabella.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Washington_Square_Arch-Isabella.jpg",
+   "by": "Isabella Ruffalo-Burgat",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "amnh": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ec/USA-NYC-American_Museum_of_Natural_History.JPG/500px-USA-NYC-American_Museum_of_Natural_History.JPG",
+   "page": "https://commons.wikimedia.org/wiki/File:USA-NYC-American_Museum_of_Natural_History.JPG",
+   "by": "Ingfbruno",
+   "license": "CC BY-SA 3.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
+  },
+  "esb": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/10/Empire_State_Building_%28aerial_view%29.jpg/500px-Empire_State_Building_%28aerial_view%29.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Empire_State_Building_%28aerial_view%29.jpg",
+   "by": "Sam Valadi",
+   "license": "Public domain",
+   "license_url": ""
+  },
+  "gugg": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/ff/Solomon_R._Guggenheim_Museum_%2848059131351%29.jpg/500px-Solomon_R._Guggenheim_Museum_%2848059131351%29.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Solomon_R._Guggenheim_Museum_%2848059131351%29.jpg",
+   "by": "Ajay Suresh",
+   "license": "CC BY 2.0",
+   "license_url": "https://creativecommons.org/licenses/by/2.0"
+  },
+  "whitney": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/59/Whitney_Museum_of_American_Art_%2849051573133%29.jpg/500px-Whitney_Museum_of_American_Art_%2849051573133%29.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Whitney_Museum_of_American_Art_%2849051573133%29.jpg",
+   "by": "Ajay Suresh",
+   "license": "CC BY 2.0",
+   "license_url": "https://creativecommons.org/licenses/by/2.0"
+  },
+  "intrepid": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e6/Intrepid_Museum_%2849052290092%29.jpg/500px-Intrepid_Museum_%2849052290092%29.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Intrepid_Museum_%2849052290092%29.jpg",
+   "by": "Ajay Suresh",
+   "license": "CC BY 2.0",
+   "license_url": "https://creativecommons.org/licenses/by/2.0"
+  },
+  "tenement": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/50/97_Orchard_Street_Front.jpg/500px-97_Orchard_Street_Front.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:97_Orchard_Street_Front.jpg",
+   "by": "Fletcher6",
+   "license": "CC BY-SA 3.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
+  },
+  "prospect": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3a/Prospect_Park_New_York_October_2015_003.jpg/500px-Prospect_Park_New_York_October_2015_003.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Prospect_Park_New_York_October_2015_003.jpg",
+   "by": "King of Hearts",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "bkm": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3a/Brooklyn_Museum_-_Entrance_%2852302265063%29.jpg/500px-Brooklyn_Museum_-_Entrance_%2852302265063%29.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Brooklyn_Museum_-_Entrance_%2852302265063%29.jpg",
+   "by": "ajay_suresh",
+   "license": "CC BY 2.0",
+   "license_url": "https://creativecommons.org/licenses/by/2.0"
+  },
+  "cyclone": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/20/Cyclone_Roller_Coaster_%28Coney_Island%2C_New_York%29_001.jpg/500px-Cyclone_Roller_Coaster_%28Coney_Island%2C_New_York%29_001.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Cyclone_Roller_Coaster_%28Coney_Island%2C_New_York%29_001.jpg",
+   "by": "Leonard J. DeFrancisci",
+   "license": "CC BY-SA 3.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
+  },
+  "coney": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f0/Coney_Island_beach_and_amusement_parks_%28June_2016%29.jpg/500px-Coney_Island_beach_and_amusement_parks_%28June_2016%29.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Coney_Island_beach_and_amusement_parks_%28June_2016%29.jpg",
+   "by": "MusikAnimal",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "nybg": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3c/New_York_Botanical_Garden_August_2013_002.jpg/500px-New_York_Botanical_Garden_August_2013_002.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:New_York_Botanical_Garden_August_2013_002.jpg",
+   "by": "King of Hearts",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "zoo": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7a/Bronx_Zoo_001.jpg/500px-Bronx_Zoo_001.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Bronx_Zoo_001.jpg",
+   "by": "Postdlf",
+   "license": "CC BY-SA 3.0",
+   "license_url": "http://creativecommons.org/licenses/by-sa/3.0/"
+  },
+  "yankee": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/af/Yankee_Stadium_overhead_2010.jpg/500px-Yankee_Stadium_overhead_2010.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Yankee_Stadium_overhead_2010.jpg",
+   "by": "vtravelled.com",
+   "license": "CC BY 2.0",
+   "license_url": "https://creativecommons.org/licenses/by/2.0"
+  },
+  "unisphere": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f8/Unisphere-2_%2827835155267%29.jpg/500px-Unisphere-2_%2827835155267%29.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Unisphere-2_%2827835155267%29.jpg",
+   "by": "Ajay Suresh",
+   "license": "CC BY 2.0",
+   "license_url": "https://creativecommons.org/licenses/by/2.0"
+  },
+  "katz": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b2/Katz%27s_Delicatessen_%2851623899326%29.jpg/500px-Katz%27s_Delicatessen_%2851623899326%29.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Katz%27s_Delicatessen_%2851623899326%29.jpg",
+   "by": "ajay_suresh",
+   "license": "CC BY 2.0",
+   "license_url": "https://creativecommons.org/licenses/by/2.0"
+  },
+  "soho": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/34/Cast_Iron_Grand_Crosby_jeh_crop.jpg/500px-Cast_Iron_Grand_Crosby_jeh_crop.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Cast_Iron_Grand_Crosby_jeh_crop.jpg",
+   "by": "Jim.henderson, cropped by Beyond My Ken",
+   "license": "CC0",
+   "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+  },
+  "apollo": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/Harlem_-_Apollo_Theater_%2848555309512%29.jpg/500px-Harlem_-_Apollo_Theater_%2848555309512%29.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Harlem_-_Apollo_Theater_%2848555309512%29.jpg",
+   "by": "Ajay Suresh",
+   "license": "CC BY 2.0",
+   "license_url": "https://creativecommons.org/licenses/by/2.0"
+  },
+  "lincoln": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/24/Lincoln_Center_Overview_%2848047495362%29.jpg/500px-Lincoln_Center_Overview_%2848047495362%29.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Lincoln_Center_Overview_%2848047495362%29.jpg",
+   "by": "Ajay Suresh",
+   "license": "CC BY 2.0",
+   "license_url": "https://creativecommons.org/licenses/by/2.0"
+  },
+  "domino": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f2/Domino_Park%2C_Brooklyn%2C_New_York_City_%28June_2018%29.jpg/500px-Domino_Park%2C_Brooklyn%2C_New_York_City_%28June_2018%29.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Domino_Park%2C_Brooklyn%2C_New_York_City_%28June_2018%29.jpg",
+   "by": "MusikAnimal",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "gantry": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0f/Gantry_Plaza_State_Park_Long_Island_City_01_%289431668991%29.jpg/500px-Gantry_Plaza_State_Park_Long_Island_City_01_%289431668991%29.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Gantry_Plaza_State_Park_Long_Island_City_01_%289431668991%29.jpg",
+   "by": "Joe Mabel",
+   "license": "CC BY-SA 2.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/2.0"
+  },
+  "gov": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3b/Governors_Island_from_One_World_Observatory_2017.jpg/500px-Governors_Island_from_One_World_Observatory_2017.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Governors_Island_from_One_World_Observatory_2017.jpg",
+   "by": "Antony-22",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "frick": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/84/Frick_Collection_New_York_cour.jpg/500px-Frick_Collection_New_York_cour.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Frick_Collection_New_York_cour.jpg",
+   "by": "CVB",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "nyse": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/99/New_York_Stock_Exchange_-_panoramio_%282%29.jpg/500px-New_York_Stock_Exchange_-_panoramio_%282%29.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:New_York_Stock_Exchange_-_panoramio_%282%29.jpg",
+   "by": "TomasEE",
+   "license": "CC BY 3.0",
+   "license_url": "https://creativecommons.org/licenses/by/3.0"
+  },
+  "tram": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/94/Roosevelt_Island_tramcar_2010.jpg/500px-Roosevelt_Island_tramcar_2010.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Roosevelt_Island_tramcar_2010.jpg",
+   "by": "Autopilot",
+   "license": "CC BY-SA 3.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
+  },
+  "cloisters": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ac/The_Met_Cloisters.jpg/500px-The_Met_Cloisters.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:The_Met_Cloisters.jpg",
+   "by": "Christopher Down",
+   "license": "CC BY 4.0",
+   "license_url": "https://creativecommons.org/licenses/by/4.0"
+  },
+  "coldspring": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8d/Cold_Spring_New_York_2025.jpg/500px-Cold_Spring_New_York_2025.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Cold_Spring_New_York_2025.jpg",
+   "by": "Arwcheek",
+   "license": "CC0",
+   "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+  },
+  "stormking": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f8/Storm_King_Art_Center_views_08.jpg/500px-Storm_King_Art_Center_views_08.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Storm_King_Art_Center_views_08.jpg",
+   "by": "Ɱ",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "carnegie": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/26/Carnegie_Hall_-_Full_%2848155558466%29.jpg/500px-Carnegie_Hall_-_Full_%2848155558466%29.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Carnegie_Hall_-_Full_%2848155558466%29.jpg",
+   "by": "Ajay Suresh",
+   "license": "CC BY 2.0",
+   "license_url": "https://creativecommons.org/licenses/by/2.0"
+  },
+  "wtc": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b2/Oculus_World_Trade_Center_-_August_18_2016.jpg/500px-Oculus_World_Trade_Center_-_August_18_2016.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Oculus_World_Trade_Center_-_August_18_2016.jpg",
+   "by": "Anthony Quintano",
+   "license": "CC BY 2.0",
+   "license_url": "https://creativecommons.org/licenses/by/2.0"
+  },
+  "liberty": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6b/Liberty_Island_photo_Don_Ramey_Logan.jpg/500px-Liberty_Island_photo_Don_Ramey_Logan.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Liberty_Island_photo_Don_Ramey_Logan.jpg",
+   "by": "Don Ramey Logan",
+   "license": "CC BY 4.0",
+   "license_url": "https://creativecommons.org/licenses/by/4.0"
+  },
+  "rocktree": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a1/Rockefeller_Christmas_Tree.jpg/500px-Rockefeller_Christmas_Tree.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Rockefeller_Christmas_Tree.jpg",
+   "by": "Praneeth Thalla",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "radiocity": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/ff/Radio_City_Music_Hall_%2851395756913%29.jpg/500px-Radio_City_Music_Hall_%2851395756913%29.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Radio_City_Music_Hall_%2851395756913%29.jpg",
+   "by": "ajay_suresh",
+   "license": "CC BY 2.0",
+   "license_url": "https://creativecommons.org/licenses/by/2.0"
+  },
+  "mott": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/Mott_street_fire_escapes.jpg/500px-Mott_street_fire_escapes.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Mott_street_fire_escapes.jpg",
+   "by": "Hu Totya",
+   "license": "CC BY-SA 3.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
+  },
+  "littleitaly": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9d/Little_Italy_-_Manhattan_%2851624758690%29.jpg/500px-Little_Italy_-_Manhattan_%2851624758690%29.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Little_Italy_-_Manhattan_%2851624758690%29.jpg",
+   "by": "ajay_suresh",
+   "license": "CC BY 2.0",
+   "license_url": "https://creativecommons.org/licenses/by/2.0"
+  },
+  "stmarks": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5c/St._Marks_Place.jpg/500px-St._Marks_Place.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:St._Marks_Place.jpg",
+   "by": "Beyond My Ken",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "gv": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c4/Greenwich_Village_%2827483343909%29.jpg/500px-Greenwich_Village_%2827483343909%29.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Greenwich_Village_%2827483343909%29.jpg",
+   "by": "Felix Stahlberg",
+   "license": "CC BY 2.0",
+   "license_url": "https://creativecommons.org/licenses/by/2.0"
+  },
+  "arthur": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0d/Arthur_Avenue_between_184th_and_186th_Street_in_the_Bronx%2C_New_York_City_001_crop.jpg/500px-Arthur_Avenue_between_184th_and_186th_Street_in_the_Bronx%2C_New_York_City_001_crop.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Arthur_Avenue_between_184th_and_186th_Street_in_the_Bronx%2C_New_York_City_001_crop.jpg",
+   "by": "Leonard J. DeFrancisci",
+   "license": "CC BY-SA 3.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
+  },
+  "astoria": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0d/View_of_Hell_Gate_Bridge_from_Astoria_Park%2C_Queens_New_York.jpg/500px-View_of_Hell_Gate_Bridge_from_Astoria_Park%2C_Queens_New_York.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:View_of_Hell_Gate_Bridge_from_Astoria_Park%2C_Queens_New_York.jpg",
+   "by": "Kenneth C. Zirkel",
+   "license": "CC BY 4.0",
+   "license_url": "https://creativecommons.org/licenses/by/4.0"
+  },
+  "flushing": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ab/Main_St_Northern_Bl_td_%282022-04-22%29_01.jpg/500px-Main_St_Northern_Bl_td_%282022-04-22%29_01.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Main_St_Northern_Bl_td_%282022-04-22%29_01.jpg",
+   "by": "Tdorante10",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "promenade": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/90/Brooklyn_Heights_Promenade_%2855268460453%29.jpg/500px-Brooklyn_Heights_Promenade_%2855268460453%29.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Brooklyn_Heights_Promenade_%2855268460453%29.jpg",
+   "by": "ajay_suresh",
+   "license": "CC BY 4.0",
+   "license_url": "https://creativecommons.org/licenses/by/4.0"
+  },
+  "newmuseum": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/65/New_Museum_in_New_York_City_2015.JPG/500px-New_Museum_in_New_York_City_2015.JPG",
+   "page": "https://commons.wikimedia.org/wiki/File:New_Museum_in_New_York_City_2015.JPG",
+   "by": "MusikAnimal",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "harlem": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a6/Harlem_04.jpg/500px-Harlem_04.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Harlem_04.jpg",
+   "by": "Momos",
+   "license": "Public domain",
+   "license_url": ""
+  },
+  "bryant": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a6/New-York_-_Bryant_Park.jpg/500px-New-York_-_Bryant_Park.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:New-York_-_Bryant_Park.jpg",
+   "by": "Jean-Christophe BENOIST",
+   "license": "CC BY 3.0",
+   "license_url": "https://creativecommons.org/licenses/by/3.0"
+  },
+  "noguchi": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cd/Wikist_aces_0087.jpg/500px-Wikist_aces_0087.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Wikist_aces_0087.jpg",
+   "by": "Wikipedia Takes Manhattan contributors",
+   "license": "CC BY-SA 3.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
+  },
+  "rockaway": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b9/Rockaway_Beach_Queens.JPG/500px-Rockaway_Beach_Queens.JPG",
+   "page": "https://commons.wikimedia.org/wiki/File:Rockaway_Beach_Queens.JPG",
+   "by": "Urielevy",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "smorg": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/df/Cooking_Channel_at_Smorgasburg_34_%287509703888%29.jpg/500px-Cooking_Channel_at_Smorgasburg_34_%287509703888%29.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Cooking_Channel_at_Smorgasburg_34_%287509703888%29.jpg",
+   "by": "Alexander Rea",
+   "license": "CC BY-SA 2.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/2.0"
+  },
+  "wall": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a7/Wall_Street_%2855314253740%29.jpg/500px-Wall_Street_%2855314253740%29.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Wall_Street_%2855314253740%29.jpg",
+   "by": "Ajay Suresh",
+   "license": "CC BY 4.0",
+   "license_url": "https://creativecommons.org/licenses/by/4.0"
+  },
+  "janes": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7a/Jane%27s_Carousel%2C_Dumbo_Brooklyn_in_July_2017.jpg/500px-Jane%27s_Carousel%2C_Dumbo_Brooklyn_in_July_2017.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Jane%27s_Carousel%2C_Dumbo_Brooklyn_in_July_2017.jpg",
+   "by": "MusikAnimal",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "dumbost": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fe/Manhattan_Bridge%2C_New_York_City%2C_20231001_1051_0959.jpg/500px-Manhattan_Bridge%2C_New_York_City%2C_20231001_1051_0959.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Manhattan_Bridge%2C_New_York_City%2C_20231001_1051_0959.jpg",
+   "by": "Jakub Hałun",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "nyhist": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e2/New_York_Historical_Society_%2848269593386%29.jpg/500px-New_York_Historical_Society_%2848269593386%29.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:New_York_Historical_Society_%2848269593386%29.jpg",
+   "by": "Ajay Suresh",
+   "license": "CC BY 2.0",
+   "license_url": "https://creativecommons.org/licenses/by/2.0"
+  },
+  "bethesda": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d3/Bethesda_Terrace_and_Fountain%2C_Central_Park%2C_2025.jpg/500px-Bethesda_Terrace_and_Fountain%2C_Central_Park%2C_2025.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Bethesda_Terrace_and_Fountain%2C_Central_Park%2C_2025.jpg",
+   "by": "Julian Lupyan",
+   "license": "CC0",
+   "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+  },
+  "snug": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/64/Sailors-snug-harbor.jpg/500px-Sailors-snug-harbor.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Sailors-snug-harbor.jpg",
+   "by": "Dmadeo",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "msg": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4b/Madison_Square_Garden_%28MSG%29_-_Full_%2848124330357%29.jpg/500px-Madison_Square_Garden_%28MSG%29_-_Full_%2848124330357%29.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Madison_Square_Garden_%28MSG%29_-_Full_%2848124330357%29.jpg",
+   "by": "Ajay Suresh",
+   "license": "CC BY 2.0",
+   "license_url": "https://creativecommons.org/licenses/by/2.0"
+  },
+  "vanguard": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/00/Village_Vanguard_2018_%28cropped%29.jpg/500px-Village_Vanguard_2018_%28cropped%29.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Village_Vanguard_2018_%28cropped%29.jpg",
+   "by": "Alwin Tong",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "cellar": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/24/The_Comedy_Cellar_%2848072765427%29.jpg/500px-The_Comedy_Cellar_%2848072765427%29.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:The_Comedy_Cellar_%2848072765427%29.jpg",
+   "by": "Ajay Suresh",
+   "license": "CC BY 2.0",
+   "license_url": "https://creativecommons.org/licenses/by/2.0"
+  },
+  "philly": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/19/Philadelphia_skyline_20240528_%28cropped_2-1%29.jpg/500px-Philadelphia_skyline_20240528_%28cropped_2-1%29.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Philadelphia_skyline_20240528_%28cropped_2-1%29.jpg",
+   "by": "颐园居",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "queensmuseum": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c8/Queens_Museum-1.jpg/500px-Queens_Museum-1.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Queens_Museum-1.jpg",
+   "by": "Leo Chiou",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  }
+ }
+}

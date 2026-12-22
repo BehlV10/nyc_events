@@ -1416,24 +1416,20 @@ GUIDE_DESCRIPTION = ("A thorough guide to New York City: what to see in each nei
                      "getting around, and tips from locals.")
 
 
-def render_visitor_guide_page(site_url=None):
-    """The /things-to-do/ year-round visitor's guide, in the hub-page shell."""
+def render_visitor_guide_page(site_url=None, dated=None, hoods=None, now=None):
+    """The /things-to-do/ visitor's guide, in the hub-page shell. dated and hoods (neighborhood_index) add what's on."""
     import visitor_guide as vg
     site_url = site_url or get_site_url()
     meta = build_seo_meta_tags(GUIDE_TITLE, GUIDE_DESCRIPTION, f"{GUIDE_SLUG}/", site_url=site_url)
-    extra = [("this-week", "This week's events")]
     return f"""<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 {meta}
+{vg.json_ld(site_url)}
 {hub_theme.THEME_HEAD_JS}
-<style>{_HUB_CSS}{hub_theme.BASE_CSS}{vg.CSS}
-  .vg-main {{ max-width:860px; margin:0 auto; padding:16px 16px 40px; }}
-  .vg-main h1 {{ font-size:2rem; margin:12px 0 8px; }}
-  .vg-lede {{ color:var(--muted); font-size:1.05rem; line-height:1.55; }}
-</style>
+<style>{_HUB_CSS}{hub_theme.BASE_CSS}{vg.CSS}</style>
 </head>
 <body>
 <header>
@@ -1443,26 +1439,12 @@ def render_visitor_guide_page(site_url=None):
   </nav>
   {hub_theme.THEME_TOGGLE_HTML}
 </header>
-<main class="vg-main">
-  <h1>Things to Do</h1>
-  <p class="vg-lede">A visitor's guide to New York: the classic sights, what to see and eat in each neighborhood,
-  museums, Broadway and live music, how to get cheap tickets, and how to get around. Looking for something
-  specific this week? Jump to <a href="#this-week">this week's events</a>.</p>
-  {vg.toc_html(vg.GUIDE, extra)}
-  {vg.sections_html(vg.GUIDE)}
-  <section class="vg-section" id="this-week">
-    <h2>This week's events</h2>
-    <p>Our calendar lists thousands of events across the five boroughs, updated every day.</p>
-    <ul>
-      <li><a href="../highlights/">Highlights</a>: our picks for each day.</li>
-      <li><a href="../this-weekend/">Things to do this weekend</a></li>
-      <li><a href="../free/">Free events</a></li>
-      <li><a href="../">The full calendar</a></li>
-    </ul>
-  </section>
-  <p class="vg-reviewed">Guide last reviewed {vg.LAST_REVIEWED}. Prices, hours and programs change, so check each link before you go.</p>
+<main class="vg-page">
+{vg.body_html(vg.live_data(dated, hoods, now))}
 </main>
+{newsletter.newsletter_signup_html("../")}
 <footer>{site_footer_links("../")}</footer>
+{vg.JS}
 {hub_theme.THEME_TOGGLE_JS}
 </body>
 </html>"""
@@ -1692,14 +1674,14 @@ def write_seo_files(base_dir, dated, total_events, n_sources, site_url=None, ven
         written.extend(vw)
     except Exception as e:  # noqa: BLE001 - venue pages are extra; never block the hubs
         print(f"Warning: failed to write venue pages: {e}")
-    event_index = None
+    event_index = hoods = None
     try:  # after the venue index, so neighbourhood cards link venue pages
         import event_pages
         import neighborhood_pages
         event_index = event_pages.event_page_index(dated)   # one index, so the details panels only name pages that get written
         event_pages.tag_pages([e for _d, evs in dated for e in evs], event_index)
-        hw, hood_sitemap = neighborhood_pages.write_neighborhood_pages(
-            base_dir, neighborhood_pages.neighborhood_index(dated), site_url, event_index)
+        hoods = neighborhood_pages.neighborhood_index(dated)
+        hw, hood_sitemap = neighborhood_pages.write_neighborhood_pages(base_dir, hoods, site_url, event_index)
         written.extend(hw)
         place_sitemap = list(place_sitemap) + hood_sitemap
     except Exception as e:  # noqa: BLE001 - neighbourhood pages are extra; never block the hubs
@@ -1753,7 +1735,7 @@ def write_seo_files(base_dir, dated, total_events, n_sources, site_url=None, ven
     os.makedirs(os.path.join(base_dir, GUIDE_SLUG), exist_ok=True)
     path = os.path.join(base_dir, GUIDE_SLUG, "index.html")
     with open(path, "w", encoding="utf-8") as f:
-        f.write(render_visitor_guide_page(site_url))
+        f.write(render_visitor_guide_page(site_url, dated, hoods))
     written.append(path)
     try:  # hand-kept rules (free_museum_days.json); a bad edit there must not block the build
         os.makedirs(os.path.join(base_dir, "free-museum-days"), exist_ok=True)
