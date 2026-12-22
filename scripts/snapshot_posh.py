@@ -24,7 +24,7 @@ from datetime import datetime, timezone
 
 API = "https://posh.vip/api/bff/v1/explore/events"
 PARAMS = {"lat": "40.7128", "lng": "-74.006", "timezone": "America/New_York", "when": "This Month"}
-FIELDS = ("url", "title", "venueName", "startDate", "timezone", "groupName", "minTicketPrice")
+FIELDS = ("url", "title", "venueName", "startDate", "timezone", "groupName", "minTicketPrice", "imageUrl")
 UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
 GAP = 5.0
 MAX_PAGES = 150
@@ -43,7 +43,7 @@ def fetch_all(gap=GAP, max_pages=MAX_PAGES):
                                      headers={"User-Agent": UA, "Accept": "application/json"})
         with urllib.request.urlopen(req, timeout=30) as resp:  # HTTPError (403/429/5xx) propagates
             data = json.load(resp)
-        events.extend({k: e.get(k) for k in FIELDS} for e in data.get("events") or [])
+        events.extend({k: e.get(k) for k in FIELDS if k != "imageUrl" or e.get(k)} for e in data.get("events") or [])
         cursor = data.get("nextCursor")
         if cursor is None:
             return events
