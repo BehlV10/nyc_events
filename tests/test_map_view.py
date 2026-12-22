@@ -84,6 +84,9 @@ class MapViewTest(unittest.TestCase):
         cls.located = None
 
     def _common(self, r):
+        # Ticking one venue leaves only its events in the list (others in the same category used to stay).
+        self.assertEqual(r["oneVenue"], ["Indie Rock Double Bill"], r)
+        self.assertEqual(r["allVenues"], len(VENUES), r)
         self.assertTrue(r["opened"], r)
         located = r["venuesOnMap"]
         self.assertGreaterEqual(located, 3, r)            # most test venues have a known spot
