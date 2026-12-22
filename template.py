@@ -2394,8 +2394,11 @@ _NOT_A_TITLE_NUMBER = re.compile(
 @lru_cache(maxsize=None)
 def _title_numbers(title):
     """Numbers in a title other than years: "Round 3", "Day 2", "No. 5"."""
-    return frozenset(n for n in re.findall(r"\d+", _NOT_A_TITLE_NUMBER.sub(" ", _fold(title)))
-            if not re.fullmatch(r"(?:19|20)\d\d", n))
+    # Dashes become hyphens before folding, which would drop them ("25–49" read as "2549"), and
+    # leading zeros go ("Party 01.01.27" is the "Party - 1.01" from the venue's own calendar).
+    title = re.sub(r"[\u2010-\u2015\u2212]", "-", title or "")
+    return frozenset(str(int(n)) for n in re.findall(r"\d+", _NOT_A_TITLE_NUMBER.sub(" ", _fold(title)))
+                     if not re.fullmatch(r"(?:19|20)\d\d", n))
 
 
 def _numbers_conflict(t1, t2):
