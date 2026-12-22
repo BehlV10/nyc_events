@@ -1,0 +1,31 @@
+{
+ "events": [
+  {
+   "name": "GyG's NYE BASH",
+   "event_date": "2026-12-31T00:00:00.000+00:00",
+   "start_time": "16:00",
+   "show_on_website": true,
+   "is_template": false,
+   "all_day": false,
+   "text": "Dinner seating is limited, reserve your table NOW"
+  },
+  {
+   "name": "Sebastian Natal",
+   "event_date": "2027-01-08T00:00:00.000+00:00",
+   "start_time": "20:00",
+   "show_on_website": true,
+   "is_template": false,
+   "all_day": false,
+   "text": "LIVE Salsa Band | Two sets 11:45pm & 1:30amMusic by DJ J Loco$20 door cover after 10pm | Kitchen open until 1amSebastian Natal is an Uruguayan born multi-genre "
+  },
+  {
+   "name": "La Universal ft Yancy Odanny",
+   "event_date": "2027-02-14T00:00:00.000+00:00",
+   "start_time": "20:00",
+   "show_on_website": true,
+   "is_template": false,
+   "all_day": false,
+   "text": "FREE Salsa Dance Lesson\u00a08:30pm  LIVE Salsa Band | Two sets 10pm & 11:30\u00a0Music by \u00a0DJ Kenny"
+  }
+ ]
+}

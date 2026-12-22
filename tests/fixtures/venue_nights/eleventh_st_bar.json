@@ -1,0 +1,130 @@
+{
+ "events": [
+  {
+   "name": "Chris Campion & The Sal Sing Trio",
+   "event_date": "2026-12-22T00:00:00.000+00:00",
+   "start_time": "20:30",
+   "show_on_website": true,
+   "is_template": false,
+   "all_day": false,
+   "text": "Chris Campion has one of the longest running residencies at 11th St. Bar, \u00a0 He brings an eclectic mix of both original and cover songs tied together by some of "
+  },
+  {
+   "name": "Mark McKay Band",
+   "event_date": "2026-12-23T00:00:00.000+00:00",
+   "start_time": "20:30",
+   "show_on_website": true,
+   "is_template": false,
+   "all_day": false,
+   "text": "\u201cRoots rock with a surreal twist.\u201d Mark is joined by a rotating crew including\u00a0Eric \"Roscoe\" Ambel, John Hamilton, Keith Robinson,\u00a0Morgan Lindsey Tachco, Puma P"
+  },
+  {
+   "name": "Open for Christmas Eve!",
+   "event_date": "2026-12-24T00:00:00.000+00:00",
+   "start_time": "14:00",
+   "show_on_website": true,
+   "is_template": false,
+   "all_day": false,
+   "text": "Business as usual on Christmas Eve. \u00a0Come down for a cocktail after you finish your last minute shopping!"
+  },
+  {
+   "name": "Closed for Christmas",
+   "event_date": "2026-12-25T00:00:00.000+00:00",
+   "start_time": "12:00",
+   "show_on_website": true,
+   "is_template": false,
+   "all_day": false,
+   "text": "The only day of the year that we keep our doors closed. \u00a0Enjoy the Holiday everyone!"
+  },
+  {
+   "name": "Liverpool vs. Hull City  (Premier League)",
+   "event_date": "2026-12-26T00:00:00.000+00:00",
+   "start_time": "12:30",
+   "show_on_website": true,
+   "is_template": false,
+   "all_day": false,
+   "text": "We are the proud home of LFCNY, the \u201cOfficial Liverpool Supporters Club of New York!\u201d Come down and watch the match with the best supporters club out there.\u00a0\u00a0Ou"
+  },
+  {
+   "name": "Sunday Night Traditional Irish Seisi\u00fan",
+   "event_date": "2026-12-27T00:00:00.000+00:00",
+   "start_time": "22:00",
+   "show_on_website": true,
+   "is_template": false,
+   "all_day": false,
+   "text": "Every Sunday night is our Traditional Irish Seisi\u00fan. \u00a0It is one of the longest running seisi\u00fans in NYC and is hosted by Tony DeMarco (fiddle). \u00a0Other guest musi"
+  },
+  {
+   "name": "Keyed Up! presents Monday Night Jazz",
+   "event_date": "2026-12-28T00:00:00.000+00:00",
+   "start_time": "20:00",
+   "show_on_website": true,
+   "is_template": false,
+   "all_day": false,
+   "text": "Every Monday for over 15 years now is Jazz Night at 11th St. Bar. \u00a0Our house band, \"The 11th St. Bar Quintet\", is comprised of Clovis Nicholas bass,\u00a0Richard Cle"
+  },
+  {
+   "name": "Tarantinos NYC",
+   "event_date": "2026-12-29T00:00:00.000+00:00",
+   "start_time": "20:30",
+   "show_on_website": true,
+   "is_template": false,
+   "all_day": false,
+   "text": "TarantinosNYC specializes in 60's-70's Surf, Soul, Spy and Spaghetti Western instrumentals, featuring the great soundtracks of Quentin Tarantino movies, and ori"
+  },
+  {
+   "name": "Liverpool vs. Aston Villa  (Premier League)",
+   "event_date": "2026-12-30T00:00:00.000+00:00",
+   "start_time": "15:00",
+   "show_on_website": true,
+   "is_template": false,
+   "all_day": false,
+   "text": "We are the proud home of LFCNY, the \u201cOfficial Liverpool Supporters Club of New York!\u201d Come down and watch the match with the best supporters club out there.\u00a0\u00a0Ou"
+  },
+  {
+   "name": "James Maddock",
+   "event_date": "2026-12-30T00:00:00.000+00:00",
+   "start_time": "20:30",
+   "show_on_website": true,
+   "is_template": false,
+   "all_day": false,
+   "text": "New York City-based, British-born singer/songwriter James Maddock makes literate and heartfelt folk and Americana-influenced music. Born in Leicester, England, "
+  },
+  {
+   "name": "Liverpool vs. Coventry  (Premier League)",
+   "event_date": "2027-01-02T00:00:00.000+00:00",
+   "start_time": "10:00",
+   "show_on_website": true,
+   "is_template": false,
+   "all_day": false,
+   "text": "We are the proud home of LFCNY, the \u201cOfficial Liverpool Supporters Club of New York!\u201d Come down and watch the match with the best supporters club out there.\u00a0\u00a0Ou"
+  },
+  {
+   "name": "Liverpool vs. Sunderland  (Premier League)",
+   "event_date": "2027-01-05T00:00:00.000+00:00",
+   "start_time": "15:00",
+   "show_on_website": true,
+   "is_template": false,
+   "all_day": false,
+   "text": "We are the proud home of LFCNY, the \u201cOfficial Liverpool Supporters Club of New York!\u201d Come down and watch the match with the best supporters club out there.\u00a0\u00a0Ou"
+  },
+  {
+   "name": "Greg Humphreys & Friends",
+   "event_date": "2027-01-06T00:00:00.000+00:00",
+   "start_time": "20:30",
+   "show_on_website": true,
+   "is_template": false,
+   "all_day": false,
+   "text": "For 30 years,\u00a0Greg Humphreys has been\u00a0a\u00a0bandleader, guitarist, songwriter and singer,\u00a0touring\u00a0across the U.S., Canada and Europe, fronting\u00a0North Carolina bands "
+  },
+  {
+   "name": "Sanford:",
+   "event_date": "2027-01-07T00:00:00.000+00:00",
+   "start_time": "20:30",
+   "show_on_website": true,
+   "is_template": false,
+   "all_day": false,
+   "text": "Sanford:\u00a0is the brainchild of\u00a0Brooklyn based, but South Carolina born musician Jay Sanford.\u00a0He does all of the writing, arranging, and performing for his\u00a0record"
+  }
+ ]
+}
