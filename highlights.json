@@ -10879,5 +10879,629 @@
     "start_date": "2026-12-18",
     "expires": "2026-12-18",
     "note": "A themed \"Boots in The Boogie Down\" edition of Freedman Fridays, bringing an evening arts and community gathering to the historic Andrew Freedman Home."
+  },
+  {
+    "id": "dec25-christmas-morning-in-roc",
+    "match": {
+      "name_contains": "christmas morning in rockefeller center",
+      "venue_contains": "municipal art society tours & "
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-25",
+    "expires": "2026-12-25",
+    "note": "Take a guided Christmas morning architectural walk through Rockefeller Center while the midtown streets are unusually quiet."
+  },
+  {
+    "id": "dec25-new-york-knicks-vs-san-a",
+    "match": {
+      "name_contains": "new york knicks vs. san antonio spurs",
+      "venue_contains": "madison square garden"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-25",
+    "expires": "2026-12-25",
+    "note": "Catch the Knicks' annual Christmas Day matinee at the Garden as they host the Spurs to kick off the NBA's holiday slate."
+  },
+  {
+    "id": "dec25-cyrus-chestnut-plays-a-c",
+    "match": {
+      "name_contains": "cyrus chestnut plays charlie brown christmas",
+      "venue_contains": "the pocket jazz club"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-25",
+    "expires": "2026-12-25",
+    "note": "Acclaimed jazz pianist Cyrus Chestnut performs Vince Guaraldi's beloved *Charlie Brown Christmas* score live in an intimate jazz club setting."
+  },
+  {
+    "id": "dec25-the-world-famous-harlem",
+    "match": {
+      "name_contains": "the world famous harlem gospel choir",
+      "venue_contains": "sony hall"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-25",
+    "expires": "2026-12-25",
+    "note": "Spend Christmas night with joyful, powerhouse holiday vocals from the Harlem Gospel Choir in Midtown."
+  },
+  {
+    "id": "dec25-die-hard-xmas-day-movie",
+    "match": {
+      "name_contains": "die hard xmas day movie screening (free)",
+      "venue_contains": "158 ludlow st"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-25",
+    "expires": "2026-12-25",
+    "note": "Settle the \"is it a Christmas movie?\" debate once and for all at a free Christmas night screening of the 1988 action classic."
+  },
+  {
+    "id": "dec25-open-christmas",
+    "match": {
+      "name_contains": "open christmas",
+      "venue_contains": "anyone comics"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-25",
+    "expires": "2026-12-25",
+    "note": "Drop into Crown Heights' neighborhood comic shop for a welcoming, low-key Christmas Day hangout if you're staying in town."
+  },
+  {
+    "id": "dec25-santa-doesn-t-skip-track",
+    "match": {
+      "name_contains": "santa doesn't skip tracks (byoa)",
+      "venue_contains": "moondog hifi"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-25",
+    "expires": "2026-12-25",
+    "note": "Bring your own vinyl album to spin at this cozy, audiophile-friendly Christmas evening listening session."
+  },
+  {
+    "id": "dec25-home-alone-2-lost-in-new",
+    "match": {
+      "name_contains": "home alone 2",
+      "venue_contains": "nautical empress — brooklyn ar"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-25",
+    "expires": "2026-12-25",
+    "note": "Watch Kevin McCallister's New York adventure while cruising past the illuminated Manhattan skyline on Christmas night."
+  },
+  {
+    "id": "dec25-a-christmas-celebration",
+    "match": {
+      "name_contains": "a christmas celebration of james brown, featuring",
+      "venue_contains": "freddy's"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-25",
+    "expires": "2026-12-25",
+    "note": "Celebrate the Godfather of Soul at this longtime Park Slope dive bar with a special Christmas tribute led by Fred Thomas."
+  },
+  {
+    "id": "dec25-christmas-for-misfits",
+    "match": {
+      "name_contains": "christmas for misfits (8:00 pm)",
+      "venue_contains": "bushwick comedy club"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-25",
+    "expires": "2026-12-25",
+    "note": "Trade holiday small talk for stand-up laughs at Bushwick Comedy Club's annual Christmas night show for anyone sticking around the city."
+  },
+  {
+    "id": "dec25-mamady-mamady-christmas",
+    "match": {
+      "name_contains": "mamady & mamady",
+      "venue_contains": "barbès"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-25",
+    "expires": "2026-12-25",
+    "note": "Warm up Christmas night in Barbès's tiny back room with a festive live set from Mamady & Mamady."
+  },
+  {
+    "id": "dec25-farewell-to-2026-imal-gn",
+    "match": {
+      "name_contains": "farewell to 2026",
+      "venue_contains": "barzakh café"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-25",
+    "expires": "2026-12-25",
+    "note": "Experience hypnotic Moroccan Gnawa rhythms and late-night live music at Crown Heights' intimate cultural café."
+  },
+  {
+    "id": "dec25-misfit-xmas-jubilee-plan",
+    "match": {
+      "name_contains": "misfit xmas",
+      "venue_contains": "house of yes"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-25",
+    "expires": "2026-12-25",
+    "note": "Dance off Christmas dinner with free entry all night and DJ sets from Jubilee, Planet B, and Dirtyfinger."
+  },
+  {
+    "id": "dec26-beau-travail",
+    "match": {
+      "name_contains": "beau travail",
+      "venue_contains": "paris theater"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-26",
+    "expires": "2026-12-26",
+    "note": "See Claire Denis's hypnotic 1999 masterpiece on the big screen at Midtown's historic single-screen cinema."
+  },
+  {
+    "id": "dec26-astronomy-the-winter-sky",
+    "match": {
+      "name_contains": "astronomy",
+      "venue_contains": "west 218th street and indian r"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-26",
+    "expires": "2026-12-26",
+    "note": "Bundle up and join Urban Park Rangers to spot winter constellations and deep-sky objects away from Midtown's glare."
+  },
+  {
+    "id": "dec26-countdown-2027-coltrane",
+    "match": {
+      "name_contains": "countdown 2027 coltrane festival",
+      "venue_contains": "smoke jazz club"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-26",
+    "expires": "2026-12-26",
+    "note": "Saxophonist Tia Fuller joins Vincent Herring and Eric Scott Reed's Countdown Festival Quartet for a night honoring John Coltrane."
+  },
+  {
+    "id": "dec26-the-stand-west-presents",
+    "match": {
+      "name_contains": "the stand west presents",
+      "venue_contains": "the stand west"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-26",
+    "expires": "2026-12-26",
+    "note": "Catch a stacked post-Christmas stand-up lineup featuring Todd Barry's deadpan wit alongside Morgan Jay and Olivia Carter."
+  },
+  {
+    "id": "dec26-wwe-holiday-live-tour",
+    "match": {
+      "name_contains": "wwe holiday live tour",
+      "venue_contains": "madison square garden"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-26",
+    "expires": "2026-12-26",
+    "note": "WWE brings its annual post-Christmas live tour back to Madison Square Garden for a high-energy night of pro wrestling."
+  },
+  {
+    "id": "dec26-anane-s-nulu-movement-wi",
+    "match": {
+      "name_contains": "anané's nulu movement",
+      "venue_contains": "le bain"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-26",
+    "expires": "2026-12-26",
+    "note": "Ring in the post-Christmas weekend on The Standard's rooftop dance floor with house music icons Anané and Louie Vega."
+  },
+  {
+    "id": "dec26-red-hook-s-own-holiday-h",
+    "match": {
+      "name_contains": "red hook's own holiday hullabaloo two! (pinball to",
+      "venue_contains": "red hook pinball museum 362 va"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-26",
+    "expires": "2026-12-26",
+    "note": "Test your flipper skills at an all-day holiday pinball tournament hosted inside Red Hook's dedicated pinball museum."
+  },
+  {
+    "id": "dec26-free-figure-drawing-jazz",
+    "match": {
+      "name_contains": "free figure drawing & jazz",
+      "venue_contains": "cafe ornithology"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-26",
+    "expires": "2026-12-26",
+    "note": "Sketch from a live model while soaking in afternoon jazz at Bushwick's beloved jazz café."
+  },
+  {
+    "id": "dec26-holiday-concert-vivaldi",
+    "match": {
+      "name_contains": "holiday concert in celebration of new year’s",
+      "venue_contains": "bargemusic"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-26",
+    "expires": "2026-12-26",
+    "note": "Hear Vivaldi's *Four Seasons* performed live aboard Brooklyn's floating chamber music hall with harbor views."
+  },
+  {
+    "id": "dec26-marta-sanchez-alex-lore",
+    "match": {
+      "name_contains": "marta sanchez/alex lore quartet",
+      "venue_contains": "bar bayeux"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-26",
+    "expires": "2026-12-26",
+    "note": "Catch top-tier modern jazz from pianist Marta Sanchez and saxophonist Alex LoRe's quartet with no cover charge."
+  },
+  {
+    "id": "dec26-disco-tehran-end-of-year",
+    "match": {
+      "name_contains": "disco tehran",
+      "venue_contains": "elsewhere brooklyn"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-26",
+    "expires": "2026-12-26",
+    "note": "Disco Tehran takes over Elsewhere's full venue for a sprawling year-end dance party blending 1970s Iranian disco, funk, and global grooves."
+  },
+  {
+    "id": "dec26-my-bushwick-romance-an-e",
+    "match": {
+      "name_contains": "my bushwick romance",
+      "venue_contains": "market hotel"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-26",
+    "expires": "2026-12-26",
+    "note": "Shout along to 2000s emo anthems under the J/M/Z tracks at Market Hotel's holiday-themed late-night dance party."
+  },
+  {
+    "id": "dec26-empanadas-galore-in-jack",
+    "match": {
+      "name_contains": "empanadas galore in jackson heights",
+      "venue_contains": "la gran uruguaya"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-26",
+    "expires": "2026-12-26",
+    "note": "Combine street photography with a neighborhood empanada crawl on this year-end group photo walk through Jackson Heights."
+  },
+  {
+    "id": "dec26-eyes-wide-shut",
+    "match": {
+      "name_contains": "eyes wide shut",
+      "venue_contains": "museum of the moving image"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-26",
+    "expires": "2026-12-26",
+    "note": "Revisit Stanley Kubrick's eerie, Christmas-lit New York psychological thriller on the big screen in Astoria."
+  },
+  {
+    "id": "dec26-dj-ralph-mcdaniels-featu",
+    "match": {
+      "name_contains": "dj ralph mcdaniels featuring roxanne shanté",
+      "venue_contains": "resorts world nyc"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-26",
+    "expires": "2026-12-26",
+    "note": "Celebrate New York hip-hop history with Video Music Box founder DJ Ralph McDaniels and Queensbridge legend Roxanne Shanté."
+  },
+  {
+    "id": "dec26-all-night-galcher-lustwe",
+    "match": {
+      "name_contains": "all night",
+      "venue_contains": "nowadays"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-26",
+    "expires": "2026-12-26",
+    "note": "Settle in for a deep, hypnotic all-night-long house and techno set from Galcher Lustwerk on Nowadays's acclaimed sound system."
+  },
+  {
+    "id": "dec26-bad-boy-mowers-pinstripe",
+    "match": {
+      "name_contains": "bad boy mowers pinstripe bowl:virginia v northwest",
+      "venue_contains": "yankee stadium"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-26",
+    "expires": "2026-12-26",
+    "note": "Watch college football take over the diamond in the Bronx as Virginia faces Northwestern in this year's Pinstripe Bowl."
+  },
+  {
+    "id": "dec26-the-jolly-holidays-on-ar",
+    "match": {
+      "name_contains": "the jolly holidays on arthur avenue",
+      "venue_contains": "arthur avenue"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-26",
+    "expires": "2026-12-26",
+    "note": "Stroll Bronx Little Italy for cannoli and fresh mozzarella while Victorian-costumed carolers serenade the neighborhood."
+  },
+  {
+    "id": "dec26-gather-around-the-holida",
+    "match": {
+      "name_contains": "gather around the holiday campfire",
+      "venue_contains": "potter avenue and royal oak ro"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-26",
+    "expires": "2026-12-26",
+    "note": "Warm up outdoors by a ranger-led campfire in Clove Lakes Park for a relaxed winter morning in the woods."
+  },
+  {
+    "id": "dec26-kwanzaa-unity-in-the-com",
+    "match": {
+      "name_contains": "kwanzaa",
+      "venue_contains": "59 wright street"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-26",
+    "expires": "2026-12-26",
+    "note": "Kick off the first night of Kwanzaa with a free neighborhood gathering celebrating Umoja (Unity) on Staten Island."
+  },
+  {
+    "id": "dec27-gta-vi-jason-duval-looka",
+    "match": {
+      "name_contains": "gta vi",
+      "venue_contains": "times square"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-27",
+    "expires": "2026-12-27",
+    "note": "NYC's latest absurdly specific lookalike contest hits Times Square, this time hunting for the best *Grand Theft Auto VI* Jason Duval doppelgänger."
+  },
+  {
+    "id": "dec27-the-nutcracker-suite-dor",
+    "match": {
+      "name_contains": "the nutcracker suite",
+      "venue_contains": "nyu"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-27",
+    "expires": "2026-12-27",
+    "note": "Catch the final day of Michelle Dorrance's electrifying tap-dance reimagining of *The Nutcracker* set to Duke Ellington and Billy Strayhorn's jazz score."
+  },
+  {
+    "id": "dec27-parlor-jazz-at-marjorie",
+    "match": {
+      "name_contains": "parlor jazz at marjorie eliot’s",
+      "venue_contains": "parlor entertainment harlem"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-27",
+    "expires": "2026-12-27",
+    "note": "Experience one of New York's true living traditions at pianist Marjorie Eliot's beloved Sunday afternoon jazz concert in Harlem."
+  },
+  {
+    "id": "dec27-leonora-in-the-morning-l",
+    "match": {
+      "name_contains": "leonora in the morning light + q&a",
+      "venue_contains": "roxy cinema"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-27",
+    "expires": "2026-12-27",
+    "note": "Catch a special afternoon screening of *Leonora in the Morning Light* followed by a live Q&A at Tribeca's art-deco cinema."
+  },
+  {
+    "id": "dec27-new-york-knicks-vs-brook",
+    "match": {
+      "name_contains": "new york knicks vs. brooklyn nets",
+      "venue_contains": "madison square garden"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-27",
+    "expires": "2026-12-27",
+    "note": "Subway-series bragging rights are on the line as the Nets cross the East River to face the Knicks at MSG."
+  },
+  {
+    "id": "dec27-sun-ra-arkestra-holiday",
+    "match": {
+      "name_contains": "sun ra arkestra",
+      "venue_contains": "the pocket jazz club"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-27",
+    "expires": "2026-12-27",
+    "note": "Close out the holiday weekend with cosmic big-band jazz and Afrofuturist pageantry from the legendary Sun Ra Arkestra."
+  },
+  {
+    "id": "dec27-kenny-barron-quartet",
+    "match": {
+      "name_contains": "kenny barron quartet",
+      "venue_contains": "village vanguard"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-27",
+    "expires": "2026-12-27",
+    "note": "Don't miss the final night of jazz piano master Kenny Barron's quartet residency in the basement of the iconic Village Vanguard."
+  },
+  {
+    "id": "dec27-the-stand-presents-matth",
+    "match": {
+      "name_contains": "the stand presents",
+      "venue_contains": "the stand nyc"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-27",
+    "expires": "2026-12-27",
+    "note": "Spend Sunday night laughing at Union Square's comedy hub with Janeane Garofalo, Matthew Broussard, and Andre Kim on the bill."
+  },
+  {
+    "id": "dec27-holiday-nostalgia-rides",
+    "match": {
+      "name_contains": "holiday nostalgia rides",
+      "venue_contains": "new york transit museum"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-27",
+    "expires": "2026-12-27",
+    "note": "Hop aboard gleaming 1930s rattan-seat R1/9 subway cars for a rare Sunday ride through the city for the cost of a regular MetroCard or OMNY tap."
+  },
+  {
+    "id": "dec27-tuna-cut-show",
+    "match": {
+      "name_contains": "tuna cut show",
+      "venue_contains": "industry city"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-27",
+    "expires": "2026-12-27",
+    "note": "Watch a master chef break down a massive whole tuna live in front of the crowd at Industry City."
+  },
+  {
+    "id": "dec27-come-celebrate-kwanzaa-w",
+    "match": {
+      "name_contains": "come celebrate kwanzaa",
+      "venue_contains": "mocada culture lab ii cafe, ga"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-27",
+    "expires": "2026-12-27",
+    "note": "Bring the family to MoCADA for an afternoon of live music, storytelling, and interactive art honoring the seven principles of Kwanzaa."
+  },
+  {
+    "id": "dec27-tokyo-godfathers-2003",
+    "match": {
+      "name_contains": "tokyo godfathers (2003)",
+      "venue_contains": "seventh heaven bar & karaoke"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-27",
+    "expires": "2026-12-27",
+    "note": "Catch a free screening of Satoshi Kon's heartwarming, visually stunning Christmas anime classic over drinks."
+  },
+  {
+    "id": "dec27-qawwali-mehfil-with-the",
+    "match": {
+      "name_contains": "qawwali mehfil",
+      "venue_contains": "barzakh café"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-27",
+    "expires": "2026-12-27",
+    "note": "Immerse yourself in an intimate evening of devotional Sufi Qawwali music performed by the Saami Brothers."
+  },
+  {
+    "id": "dec27-reggae-fest-presents-pop",
+    "match": {
+      "name_contains": "reggae fest presents popcaan no borders",
+      "venue_contains": "barclays center"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-27",
+    "expires": "2026-12-27",
+    "note": "Jamaican dancehall superstar Popcaan headlines a massive Reggae Fest concert at Barclays Center."
+  },
+  {
+    "id": "dec27-the-muppet-christmas-car",
+    "match": {
+      "name_contains": "the muppet christmas carol",
+      "venue_contains": "museum of the moving image"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-27",
+    "expires": "2026-12-27",
+    "note": "See the beloved uncut version of *The Muppet Christmas Carol*—complete with \"When Love Is Gone\"—on the big screen."
+  },
+  {
+    "id": "dec27-the-period-between-xmas",
+    "match": {
+      "name_contains": "the \"period between xmas and new years where no on",
+      "venue_contains": "q.e.d. astoria"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-27",
+    "expires": "2026-12-27",
+    "note": "Embrace the post-Christmas time warp at an early-evening stand-up showcase tailored to the weirdest week of the year."
+  },
+  {
+    "id": "dec27-birding-owls",
+    "match": {
+      "name_contains": "birding",
+      "venue_contains": "section 2 orchard beach"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-27",
+    "expires": "2026-12-27",
+    "note": "Walk the trails of Pelham Bay Park with Urban Park Rangers to learn how to spot and identify New York's winter owls."
+  },
+  {
+    "id": "dec27-forces-of-nature-dance-t",
+    "match": {
+      "name_contains": "forces of nature dance theatre",
+      "venue_contains": "hostos center for the arts & c"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-27",
+    "expires": "2026-12-27",
+    "note": "Celebrate Kwanzaa with an exhilarating afternoon of African diaspora dance, live drumming, and storytelling led by Abdel Salaam."
+  },
+  {
+    "id": "dec27-model-train-show",
+    "match": {
+      "name_contains": "model train show",
+      "venue_contains": "staten island children's museu"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-27",
+    "expires": "2026-12-27",
+    "note": "Explore intricate miniature locomotives winding through detailed holiday landscapes at Snug Harbor's children's museum."
   }
 ]
