@@ -1,0 +1,320 @@
+{
+ "Mission City Swing": {
+  "fetched_at": "2026-12-22T02:36:27+00:00",
+  "events": [
+   {
+    "name": "Mission City Swing: West Coast Swing Dance Party",
+    "date": "2026-12-24T05:00:00+00:00",
+    "url": "https://missioncityswing.com/classes/upcoming-class-and-event-schedule/",
+    "venue": "Russian Center of San Francisco",
+    "address": "2460 Sutter St, San Francisco, CA 94115",
+    "lat": 37.7852,
+    "lng": -122.4409,
+    "price": "$10",
+    "category": "dance"
+   },
+   {
+    "name": "Mission City Swing: West Coast Swing Dance Party",
+    "date": "2027-01-14T05:00:00+00:00",
+    "url": "https://missioncityswing.com/classes/upcoming-class-and-event-schedule/",
+    "venue": "Russian Center of San Francisco",
+    "address": "2460 Sutter St, San Francisco, CA 94115",
+    "lat": 37.7852,
+    "lng": -122.4409,
+    "price": "$10",
+    "category": "dance"
+   },
+   {
+    "name": "Mission City Swing: West Coast Swing Dance Party",
+    "date": "2027-01-21T05:00:00+00:00",
+    "url": "https://missioncityswing.com/classes/upcoming-class-and-event-schedule/",
+    "venue": "Russian Center of San Francisco",
+    "address": "2460 Sutter St, San Francisco, CA 94115",
+    "lat": 37.7852,
+    "lng": -122.4409,
+    "price": "$10",
+    "category": "dance"
+   },
+   {
+    "name": "Mission City Swing: West Coast Swing Dance Party",
+    "date": "2027-01-28T05:00:00+00:00",
+    "url": "https://missioncityswing.com/classes/upcoming-class-and-event-schedule/",
+    "venue": "Russian Center of San Francisco",
+    "address": "2460 Sutter St, San Francisco, CA 94115",
+    "lat": 37.7852,
+    "lng": -122.4409,
+    "price": "$10",
+    "category": "dance"
+   },
+   {
+    "name": "Mission City Swing: Sunday Practice (West Coast Swing)",
+    "date": "2027-01-25T00:00:00+00:00",
+    "url": "https://missioncityswing.com/classes/upcoming-class-and-event-schedule/",
+    "venue": "Polish Club",
+    "address": "3040 22nd St, San Francisco, CA 94110",
+    "lat": 37.7557,
+    "lng": -122.4152,
+    "price": "$15",
+    "category": "dance"
+   },
+   {
+    "name": "Mission City Swing: Sunday Practice (West Coast Swing)",
+    "date": "2027-02-01T00:00:00+00:00",
+    "url": "https://missioncityswing.com/classes/upcoming-class-and-event-schedule/",
+    "venue": "Polish Club",
+    "address": "3040 22nd St, San Francisco, CA 94110",
+    "lat": 37.7557,
+    "lng": -122.4152,
+    "price": "$15",
+    "category": "dance"
+   }
+  ]
+ },
+ "Cigar Bar & Grill": {
+  "fetched_at": "2026-12-22T02:36:27+00:00",
+  "events": [
+   {
+    "name": "Texas Tuesdays - Line Dancing with Cassaundra",
+    "date": "2026-12-23T03:00:00+00:00",
+    "url": "https://www.cigarbarandgrill.com/index.php/monthly-calendar/cigar-bar-grill/texas-tuesdays/texas-tuesdays-line-dancing-with-cassaundra-tuesday-december-22-2026",
+    "venue": "Cigar Bar & Grill",
+    "address": "850 Montgomery St, San Francisco, CA 94133",
+    "lat": 37.7971,
+    "lng": -122.4036,
+    "price": "$10",
+    "category": "dance"
+   },
+   {
+    "name": "Takeover Wednesdays: Industry Night – DJ Mobando",
+    "date": "2026-12-24T03:00:00+00:00",
+    "url": "https://www.cigarbarandgrill.com/index.php/monthly-calendar/cigar-bar-grill/industry-wednesday/takeover-wednesdays-industry-night-dj-mobando-december-23-2026",
+    "venue": "Cigar Bar & Grill",
+    "address": "850 Montgomery St, San Francisco, CA 94133",
+    "lat": 37.7971,
+    "lng": -122.4036,
+    "price": null,
+    "category": "clubbing"
+   },
+   {
+    "name": "Bachata Party with Inessence Dance Co.",
+    "date": "2026-12-25T03:00:00+00:00",
+    "url": "https://www.cigarbarandgrill.com/index.php/monthly-calendar/cigar-bar-grill/bachata-lessons/bachata-party-with-inessence-dance-co-thursday-december-24-2026",
+    "venue": "Cigar Bar & Grill",
+    "address": "850 Montgomery St, San Francisco, CA 94133",
+    "lat": 37.7971,
+    "lng": -122.4036,
+    "price": "$8",
+    "category": "clubbing"
+   },
+   {
+    "name": "Salsa Lessons with Ava & Rodolfo",
+    "date": "2026-12-27T03:00:00+00:00",
+    "url": "https://www.cigarbarandgrill.com/index.php/monthly-calendar/cigar-bar-grill/salsa-lessons/salsa-lessons-with-ava-rodolfo-saturday-december-26-2026",
+    "venue": "Cigar Bar & Grill",
+    "address": "850 Montgomery St, San Francisco, CA 94133",
+    "lat": 37.7971,
+    "lng": -122.4036,
+    "price": "$14",
+    "category": "dance"
+   },
+   {
+    "name": "Salsa Night with Live Band: Orquesta La Clave Del Blanco",
+    "date": "2026-12-27T05:30:00+00:00",
+    "url": "https://www.cigarbarandgrill.com/index.php/monthly-calendar/cigar-bar-grill/live-salsa/salsa-night-with-live-band-orquesta-la-clave-del-blanco-saturday-december-26-2026",
+    "venue": "Cigar Bar & Grill",
+    "address": "850 Montgomery St, San Francisco, CA 94133",
+    "lat": 37.7971,
+    "lng": -122.4036,
+    "price": "$20",
+    "category": "dance"
+   },
+   {
+    "name": "Texas Tuesdays - Emani “BowTie” White",
+    "date": "2026-12-30T03:00:00+00:00",
+    "url": "https://www.cigarbarandgrill.com/index.php/monthly-calendar/cigar-bar-grill/texas-tuesdays/texas-tuesdays-emani-bowtie-white-tuesday-december-29-2026",
+    "venue": "Cigar Bar & Grill",
+    "address": "850 Montgomery St, San Francisco, CA 94133",
+    "lat": 37.7971,
+    "lng": -122.4036,
+    "price": "$10",
+    "category": "dance"
+   },
+   {
+    "name": "Takeover Wednesdays: Industry Night – DJ Mr. 45",
+    "date": "2026-12-31T03:00:00+00:00",
+    "url": "https://www.cigarbarandgrill.com/index.php/monthly-calendar/cigar-bar-grill/industry-wednesday/takeover-wednesdays-industry-night-dj-mr-45-december-30-2026",
+    "venue": "Cigar Bar & Grill",
+    "address": "850 Montgomery St, San Francisco, CA 94133",
+    "lat": 37.7971,
+    "lng": -122.4036,
+    "price": null,
+    "category": "clubbing"
+   },
+   {
+    "name": "New Year's Eve Gala: Pepe Y Su Orquesta",
+    "date": "2027-01-01T04:00:00+00:00",
+    "url": "https://www.cigarbarandgrill.com/index.php/monthly-calendar/cigar-bar-grill/live-salsa/new-years-eve-gala-pepe-y-su-orquesta-thursday-december-31-2026",
+    "venue": "Cigar Bar & Grill",
+    "address": "850 Montgomery St, San Francisco, CA 94133",
+    "lat": 37.7971,
+    "lng": -122.4036,
+    "price": "$40",
+    "category": "dance"
+   },
+   {
+    "name": "Salsa Night with Live Band: Orquesta Selvason",
+    "date": "2027-01-03T05:30:00+00:00",
+    "url": "https://www.cigarbarandgrill.com/index.php/monthly-calendar/cigar-bar-grill/live-salsa/salsa-night-with-live-band-orquesta-selvason-saturday-january-2-2027",
+    "venue": "Cigar Bar & Grill",
+    "address": "850 Montgomery St, San Francisco, CA 94133",
+    "lat": 37.7971,
+    "lng": -122.4036,
+    "price": "$20",
+    "category": "dance"
+   },
+   {
+    "name": "Bachata Party with JAS Latin Dance",
+    "date": "2027-01-08T03:00:00+00:00",
+    "url": "https://www.cigarbarandgrill.com/index.php/monthly-calendar/cigar-bar-grill/bachata-lessons/bachata-party-with-jas-latin-dance-thursday-january-7-2027",
+    "venue": "Cigar Bar & Grill",
+    "address": "850 Montgomery St, San Francisco, CA 94133",
+    "lat": 37.7971,
+    "lng": -122.4036,
+    "price": "$8",
+    "category": "clubbing"
+   },
+   {
+    "name": "Salsa Lessons with Ava & Rodolfo",
+    "date": "2027-01-09T03:00:00+00:00",
+    "url": "https://www.cigarbarandgrill.com/index.php/monthly-calendar/cigar-bar-grill/salsa-lessons/salsa-lessons-with-ava-rodolfo-friday-january-8-2027",
+    "venue": "Cigar Bar & Grill",
+    "address": "850 Montgomery St, San Francisco, CA 94133",
+    "lat": 37.7971,
+    "lng": -122.4036,
+    "price": "$14",
+    "category": "dance"
+   },
+   {
+    "name": "Salsa Night with Live Band: Orquesta La Original",
+    "date": "2027-01-09T05:30:00+00:00",
+    "url": "https://www.cigarbarandgrill.com/index.php/monthly-calendar/cigar-bar-grill/live-salsa/salsa-night-with-live-band-orquesta-la-original-friday-january-8-2027",
+    "venue": "Cigar Bar & Grill",
+    "address": "850 Montgomery St, San Francisco, CA 94133",
+    "lat": 37.7971,
+    "lng": -122.4036,
+    "price": "$20",
+    "category": "dance"
+   },
+   {
+    "name": "Salsa Lessons with Ava & Rodolfo",
+    "date": "2027-01-10T03:00:00+00:00",
+    "url": "https://www.cigarbarandgrill.com/index.php/monthly-calendar/cigar-bar-grill/salsa-lessons/salsa-lessons-with-ava-rodolfo-saturday-january-9-2027",
+    "venue": "Cigar Bar & Grill",
+    "address": "850 Montgomery St, San Francisco, CA 94133",
+    "lat": 37.7971,
+    "lng": -122.4036,
+    "price": "$14",
+    "category": "dance"
+   },
+   {
+    "name": "Bachata Party with Inessence Dance Co.",
+    "date": "2027-01-15T03:00:00+00:00",
+    "url": "https://www.cigarbarandgrill.com/index.php/monthly-calendar/cigar-bar-grill/bachata-lessons/bachata-party-with-inessence-dance-co-thursday-january-14-2027",
+    "venue": "Cigar Bar & Grill",
+    "address": "850 Montgomery St, San Francisco, CA 94133",
+    "lat": 37.7971,
+    "lng": -122.4036,
+    "price": "$8",
+    "category": "clubbing"
+   },
+   {
+    "name": "Salsa Lessons with Ava & Rodolfo",
+    "date": "2027-01-16T03:00:00+00:00",
+    "url": "https://www.cigarbarandgrill.com/index.php/monthly-calendar/cigar-bar-grill/salsa-lessons/salsa-lessons-with-ava-rodolfo-friday-january-15-2027",
+    "venue": "Cigar Bar & Grill",
+    "address": "850 Montgomery St, San Francisco, CA 94133",
+    "lat": 37.7971,
+    "lng": -122.4036,
+    "price": "$14",
+    "category": "dance"
+   },
+   {
+    "name": "Salsa Night with Live Band: Andy Y Su Orquesta Callao",
+    "date": "2027-01-16T05:30:00+00:00",
+    "url": "https://www.cigarbarandgrill.com/index.php/monthly-calendar/cigar-bar-grill/live-salsa/salsa-night-with-live-band-andy-y-su-orquesta-callao-friday-january-15-2027",
+    "venue": "Cigar Bar & Grill",
+    "address": "850 Montgomery St, San Francisco, CA 94133",
+    "lat": 37.7971,
+    "lng": -122.4036,
+    "price": "$20",
+    "category": "dance"
+   },
+   {
+    "name": "Salsa Lessons with Ava & Rodolfo",
+    "date": "2027-01-17T03:00:00+00:00",
+    "url": "https://www.cigarbarandgrill.com/index.php/monthly-calendar/cigar-bar-grill/salsa-lessons/salsa-lessons-with-ava-rodolfo-saturday-january-16-2027",
+    "venue": "Cigar Bar & Grill",
+    "address": "850 Montgomery St, San Francisco, CA 94133",
+    "lat": 37.7971,
+    "lng": -122.4036,
+    "price": "$14",
+    "category": "dance"
+   },
+   {
+    "name": "Bachata Party with JAS Latin Dance",
+    "date": "2027-01-22T03:00:00+00:00",
+    "url": "https://www.cigarbarandgrill.com/index.php/monthly-calendar/cigar-bar-grill/bachata-lessons/bachata-party-with-jas-latin-dance-thursday-january-21-2027",
+    "venue": "Cigar Bar & Grill",
+    "address": "850 Montgomery St, San Francisco, CA 94133",
+    "lat": 37.7971,
+    "lng": -122.4036,
+    "price": "$8",
+    "category": "clubbing"
+   },
+   {
+    "name": "Salsa Lessons with Ava & Rodolfo",
+    "date": "2027-01-23T03:00:00+00:00",
+    "url": "https://www.cigarbarandgrill.com/index.php/monthly-calendar/cigar-bar-grill/salsa-lessons/salsa-lessons-with-ava-rodolfo-friday-january-22-2027",
+    "venue": "Cigar Bar & Grill",
+    "address": "850 Montgomery St, San Francisco, CA 94133",
+    "lat": 37.7971,
+    "lng": -122.4036,
+    "price": "$14",
+    "category": "dance"
+   },
+   {
+    "name": "Salsa Night with Live Band: Orquesta La Clave Del Blanco",
+    "date": "2027-01-23T05:30:00+00:00",
+    "url": "https://www.cigarbarandgrill.com/index.php/monthly-calendar/cigar-bar-grill/live-salsa/salsa-night-with-live-band-orquesta-la-clave-del-blanco-friday-january-22-2027",
+    "venue": "Cigar Bar & Grill",
+    "address": "850 Montgomery St, San Francisco, CA 94133",
+    "lat": 37.7971,
+    "lng": -122.4036,
+    "price": "$20",
+    "category": "dance"
+   },
+   {
+    "name": "Salsa Lessons with Ava & Rodolfo",
+    "date": "2027-01-24T03:00:00+00:00",
+    "url": "https://www.cigarbarandgrill.com/index.php/monthly-calendar/cigar-bar-grill/salsa-lessons/salsa-lessons-with-ava-rodolfo-saturday-january-23-2027",
+    "venue": "Cigar Bar & Grill",
+    "address": "850 Montgomery St, San Francisco, CA 94133",
+    "lat": 37.7971,
+    "lng": -122.4036,
+    "price": "$14",
+    "category": "dance"
+   },
+   {
+    "name": "Salsa Night with Live Band: Pacho Y Su Orquesta Evolución",
+    "date": "2027-01-24T05:30:00+00:00",
+    "url": "https://www.cigarbarandgrill.com/index.php/monthly-calendar/cigar-bar-grill/live-salsa/salsa-night-with-live-band-pacho-y-su-orquesta-evolucion-saturday-january-23-2027",
+    "venue": "Cigar Bar & Grill",
+    "address": "850 Montgomery St, San Francisco, CA 94133",
+    "lat": 37.7971,
+    "lng": -122.4036,
+    "price": "$20",
+    "category": "dance"
+   }
+  ]
+ }
+}
