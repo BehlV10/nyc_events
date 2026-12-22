@@ -97,7 +97,8 @@ def _footer():
     return [
         "---",
         f"*Pulled from [NYC Fun Events]({page_url('')}), a free, ad-free calendar of upcoming NYC events from 600+ venue "
-        f"calendars and community feeds, updated twice a day. More: [this weekend]({page_url('this-weekend/')}) · "
+        f"calendars and community feeds, updated twice a day. Our picks for tonight and this weekend: "
+        f"[nycfunevents.com/picks]({page_url('picks/')}). More: [this weekend]({page_url('this-weekend/')}) · "
         f"[free this weekend]({page_url('free-this-weekend/')}) · [run clubs]({page_url('run-clubs/')}) · "
         f"[dance parties]({page_url('dance-parties/')}).*",
     ]
