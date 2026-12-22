@@ -121,7 +121,10 @@ class PageContentTest(unittest.TestCase):
                 ("Late Jam", _day_at(1, 23), dict(near, url="https://bitter.example/events/a2")),
                 ("Same Time Trio", _day_at(1, 20), dict(near, url="https://bitter.example/calendar/")),
             ],
-            "Far Feed": [("Bronx Late Set", _day_at(1, 23), dict(far, url="https://far.example/events/z"))],
+            "Far Feed": [("Bronx Late Set", _day_at(1, 23), dict(far, url="https://far.example/events/z")),
+                         ("Jr Testman Quintet", _day_at(4, 20), dict(far, url="https://far.example/events/jr"))],
+            "Room Feed": [("Jr Testman Quintet | Late Set", _day_at(5, 22), dict(terra, url="https://terra.example/events/jr")),
+                          ("Open Mic Night", _day_at(5, 18), dict(terra, url="https://terra.example/events/om"))],
         })
         cls.pages = event_pages.event_page_index(dated)
         cls.around = event_pages.Around(cls.pages)
@@ -191,6 +194,35 @@ class PageContentTest(unittest.TestCase):
                     "https://www.google.com/search?q=Late+Show+NYC"):
             self.assertFalse(event_pages.own_link(url), url)
         self.assertFalse(event_pages.own_link("https://x.example/lineup", {"https://x.example/lineup": 2}))
+
+    def _html(self, name):
+        return event_pages.render_event_page(self._named(name), SITE, self.around)
+
+    def test_a_page_without_photo_or_text_opens_with_the_map_and_the_venue(self):
+        html = self._html("Acoustic Set")
+        self.assertIn('class="ev-map top"', html)
+        self.assertEqual(html.count('class="ev-map'), 1)
+        self.assertNotIn("Getting there", html)
+        self.assertLess(html.index("About Terra Blues"), html.index('<dl class="facts">'))
+        self.assertIn("Venue website", html)
+        self.assertGreater(self.html.index("About Terra Blues"), self.html.index('<dl class="facts">'))
+
+    def test_chips_link_to_the_guide_and_the_neighborhood(self):
+        chips = self._section('class="chips"', "</ul>")
+        self.assertIn('href="../../jazz/"', chips)
+        self.assertIn('href="../../neighborhoods/greenwich-village/"', chips)
+
+    def test_the_acts_other_rooms(self):
+        self.assertIn("Far Room Test Hall", self._html("Jr Testman Quintet | Late Set").split("More dates for Jr Testman Quintet", 1)[1])
+        self.assertNotIn("More dates for", self._html("Open Mic Night"))
+
+    def test_act_name(self):
+        act = lambda n, c="music": event_pages.act_name({"name": n, "category": c})
+        self.assertEqual(act("Jr Mack Band | Late Set"), "Jr Mack Band")
+        self.assertEqual(act("Masters of Techno: Stan Christ"), "Masters of Techno")
+        for title in ("Open Mic Night", "Monday Night Jazz Jam", "Trivia", "NYC Comedy Show"):
+            self.assertEqual(act(title), "", title)
+        self.assertEqual(act("Curator Tour with Ana Ruiz", "art"), "")
 
     def test_unchanged_pages_are_identical(self):
         self.assertEqual(self.html, event_pages.render_event_page(self.page, SITE, event_pages.Around(self.pages)))
