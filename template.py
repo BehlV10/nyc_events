@@ -4781,12 +4781,11 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     gap: 12px;
     font-size: 14px;
     min-width: 0;
-    transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+    transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
   }}
   .event:hover {{
     background: rgba(255, 255, 255, 0.04);
     border-color: rgba(93, 155, 255, 0.3);
-    transform: translateY(-1px);
     box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
   }}
   .when {{ color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; padding-top: 2px; font-weight: 500; }}
@@ -6658,7 +6657,6 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
   [data-theme="indie"] .event:hover {{
     background: rgba(255, 255, 255, 0.035);
     border-color: rgba(255, 255, 255, 0.08);
-    transform: none;
     box-shadow: none;
   }}
   [data-theme="indie"] .event .when {{
@@ -6871,7 +6869,6 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     background: rgba(42, 34, 88, 0.85);
     border-color: rgba(255, 75, 147, 0.5);
     box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35), 0 0 14px rgba(255, 75, 147, 0.3);
-    transform: translateY(-2px);
   }}
   [data-theme="anime"] .event .what a {{
     color: #f5f0ff;
@@ -7039,7 +7036,6 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     background: rgba(36, 20, 58, 0.9);
     border-color: rgba(255, 121, 63, 0.6);
     box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4), 0 0 16px rgba(255, 121, 63, 0.3);
-    transform: translateY(-2px);
   }}
   [data-theme="halloween"] .event .what a {{
     color: #ffffff;
