@@ -9,6 +9,7 @@ from datetime import date, datetime, timedelta, timezone
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import nyc_geo  # noqa: E402
 import scrapers  # noqa: E402
+import source_health  # noqa: E402
 import template  # noqa: E402
 import venues_geo  # noqa: E402
 
@@ -108,6 +109,10 @@ class EventPlaces(unittest.TestCase):
         self.assertEqual(scrapers.drop_meetups_without_place(results), 1)
         self.assertEqual(results[0]["events"], [shown])
         self.assertEqual(len(results[1]["events"]), 1)
+        only_hidden = [{"venue": "Meetup group: x", "url": "https://www.meetup.com/x/events/", "events": [dict(hidden)]}]
+        scrapers.drop_meetups_without_place(only_hidden)
+        row = source_health.source_status(only_hidden)[0]
+        self.assertEqual((only_hidden[0]["events"], row["events"], row["status"]), ([], 1, "ok"))  # no "went blank" alert
 
 
 if __name__ == "__main__":

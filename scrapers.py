@@ -13848,7 +13848,8 @@ def drop_meetups_without_place(results):
         events = r.get("events") or []
         keep = [e for e in events if not (e.get("venue_unknown") and _host_matches(_host_of(e.get("url")), ("meetup.com",)))]
         if len(keep) != len(events):
-            dropped += len(events) - len(keep)
+            r["without_place"] = len(events) - len(keep)  # source_health counts them: the source still works
+            dropped += r["without_place"]
             r["events"] = keep
     print(f"Meetup: {dropped} listings without a public location dropped")
     return dropped

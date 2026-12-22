@@ -81,7 +81,7 @@ def blank_sources(latest, older, history=None, days=source_health.BLANK_DAYS):
     rows, done = [], set()
     for v in latest.get("venues") or []:
         name = v.get("venue")
-        if now_counts[name] or name in done or name not in last or (today - last[name]).days < days:
+        if now_counts[name] or v.get("without_place") or name in done or name not in last or (today - last[name]).days < days:
             continue
         done.add(name)
         rows.append({"source": name, "url": v.get("url"), "kind": kind(v.get("url")), "last_events": last[name].isoformat(),

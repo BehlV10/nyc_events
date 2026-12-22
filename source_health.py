@@ -108,7 +108,8 @@ def source_status(venues, refused=None, now=None, days=WINDOW_DAYS):
         ev_list = v.get("events") or []
         times = sorted(t for t in (_when(e) for e in ev_list) if t and t >= now - timedelta(hours=6))
         ongoing = sum(1 for e in ev_list if _is_active_ongoing(e, today))
-        near = sum(1 for t in times if t <= soon) + ongoing
+        left_out = v.get("without_place") or 0  # Meetup events with no public location, dropped on purpose
+        near = sum(1 for t in times if t <= soon) + ongoing + left_out
         parsed = urlparse(v.get("url") or "")
         host = parsed.netloc.lower()
         if host.endswith("eventbrite.com") and parsed.path.startswith("/api/"):
@@ -131,7 +132,7 @@ def source_status(venues, refused=None, now=None, days=WINDOW_DAYS):
             status = "ok"
         rows.append({
             "source": v.get("venue"), "url": v.get("url"), "status": status,
-            "events": len(v.get("events") or []), "next_two_weeks": near,
+            "events": len(v.get("events") or []) + left_out, "next_two_weeks": near,
             # A source whose events are all past the site's window works: it is between seasons, not broken
             "next_event": times[0].date().isoformat() if times else v.get("next_later"),
             "error": (v.get("error") or refusal or "")[:200] or None,
