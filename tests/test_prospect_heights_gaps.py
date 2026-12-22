@@ -91,10 +91,11 @@ class SourcesTest(unittest.TestCase):
         self.assertEqual([e["name"] for e in out], ["Brooklyn Community Board Application Workshop"])
 
     def test_orchestra_is_named_in_its_titles(self):
-        start = int(datetime(2099, 12, 20, 19, tzinfo=timezone.utc).timestamp() * 1000)
-        items = [{"title": t, "startDate": start, "fullUrl": "/events/x", "location": {}}
-                 for t in ("Claire Lewis: Majestic Fifths", "Pop-Up Performance")]
-        resp = mock.Mock(json=lambda: {"upcoming": items}, raise_for_status=lambda: None)
+        page = "".join(f'''<article class="eventlist-event eventlist-event--upcoming">
+            <a class="eventlist-title-link" href="/events/x">{t}</a><time class="event-date" datetime="2099-12-20"></time>
+            <time class="event-time-localized-start">7:00 PM</time><div class="eventlist-description"></div></article>'''
+                       for t in ("Claire Lewis: Majestic Fifths", "Pop-Up Performance"))
+        resp = mock.Mock(status_code=200, text=page, raise_for_status=lambda: None)
         src = next(v for v in scrapers.VENUES if v["name"] == "Brooklyn Symphony Orchestra")
         with mock.patch.object(scrapers._SESSION, "get", return_value=resp):
             out = src["scraper"](src["url"], "ua", **src["kwargs"])

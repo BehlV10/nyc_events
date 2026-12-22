@@ -1,8 +1,7 @@
 """Small readers for venue calendars none of the shared engines can read.
 
-squarespace_page  A Squarespace calendar read from the page people see. The JSON copy the "squarespace" engine uses
-                  is closed by many sites' robots.txt ("Disallow: /*?format=json"); the page is open, and it prints
-                  the time and hall (some sites have the wrong time zone set, which only shows in the JSON).
+squarespace_page  A Squarespace events page (squarespace_pages.py) of a presenter without a house, or a room whose
+                  calendar needs its closing notices and office address left out.
 momath            National Museum of Mathematics: one table, online and in-person rows side by side.
 intrepid          Intrepid Museum: cards, six to a page.
 qpac              Queensborough Performing Arts Center: one page for the season.
@@ -13,10 +12,12 @@ that names no hall is dropped unless the calendar belongs to one building.
 import re
 import time
 from datetime import date, datetime, timedelta, timezone
-from urllib.parse import parse_qs, urljoin, urlparse
+from urllib.parse import urljoin
 from zoneinfo import ZoneInfo
 
 from bs4 import BeautifulSoup
+
+import squarespace_pages
 
 EASTERN = ZoneInfo("America/New_York")
 
@@ -45,30 +46,24 @@ def parse_squarespace_page(page, url, venue=None, address=None, own_location=Fal
     event's hall and address are used and an event without one is dropped. skip_text_re: drops events whose printed text
     matches, such as an office address the site fills in when no hall is set."""
     events, skip = [], re.compile(skip_text_re, re.I) if skip_text_re else None
-    for art in BeautifulSoup(page, "html.parser").select("article.eventlist-event--upcoming"):
-        link, day_tag = art.select_one("a.eventlist-title-link"), art.select_one("time.event-date[datetime]")
-        clock = _clock(_text(art.select_one("time.event-time-localized-start, time.event-time-localized")))
-        title = _text(link)
-        if not (title and day_tag and clock) or _CLOSED_RE.search(title) or (skip and skip.search(_text(art))):
+    for item in squarespace_pages.page_items(page, EASTERN):
+        if _CLOSED_RE.search(item["title"]) or (skip and skip.search(item["text"])):
             continue
-        event = {"name": title, "date": _utc(date.fromisoformat(day_tag["datetime"][:10]), clock),
-                 "url": urljoin(url, link["href"]), "venue": venue, "price": None}
+        event = {"name": item["title"], "date": datetime.fromtimestamp(item["startDate"] / 1000, timezone.utc).isoformat(),
+                 "url": urljoin(url, item["fullUrl"]), "venue": venue, "price": None}
         if address:
             event["address"] = address
         if own_location:
-            place, pin = art.select_one(".eventlist-meta-address"), art.select_one("a.eventlist-meta-address-maplink")
-            hall = next(iter(place.stripped_strings), "") if place else ""
-            street = (parse_qs(urlparse(pin["href"]).query).get("q") or [""])[0] if pin else ""
-            if not hall or not re.search(r"\d", street):
+            place = item["location"]
+            street = ", ".join(x for x in (place.get("addressLine1"), place.get("addressLine2")) if x)
+            if not place.get("addressTitle") or not re.search(r"\d", street):
                 continue
-            event["venue"], event["address"] = hall, re.sub(r",?\s*United States$", "", street).strip()
-        about = _text(art.select_one(".eventlist-excerpt") or art.select_one(".eventlist-description"))
+            event["venue"], event["address"] = place["addressTitle"], street
+        about = _text(BeautifulSoup(item["excerpt"] or item["body"], "html.parser"))
         if about:
             event["description"] = about[:600]
-        img = art.select_one("img[data-src], img[src]")
-        src = (img.get("data-src") or img.get("src") or "") if img else ""
-        if src.startswith("http"):
-            event["image"] = src
+        if item.get("assetUrl"):
+            event["image"] = item["assetUrl"]
         events.append(event)
     return events
 

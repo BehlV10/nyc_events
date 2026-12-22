@@ -180,7 +180,7 @@ class DiscoveredFile(unittest.TestCase):
             rows = scrapers.load_discovered_sources(path)
         self.assertEqual([r["name"] for r in rows], ["Room (own calendar)"])
         self.assertEqual(rows[0]["kwargs"], {"venue": "Room"})
-        self.assertIs(rows[0]["scraper"], scrapers.scrape_squarespace_calendar)
+        self.assertIs(rows[0]["scraper"], scrapers.scrape_squarespace_listing)
 
     def test_override_names_venue_and_drops_notices(self):
         fake = lambda url, ua: [{"name": "Thanksgiving", "venue": "X // 1 St"}, {"name": "Party", "venue": "X // 1 St"}]

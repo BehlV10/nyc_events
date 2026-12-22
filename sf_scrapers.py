@@ -2235,6 +2235,11 @@ def scrape_sfpl_events(url, ua, max_pages=30):
     return events
 
 
+def scrape_squarespace_sf(url, ua, **kwargs):
+    """A Bay Area Squarespace calendar, read from its public events page."""
+    return nyc_scrapers.scrape_squarespace_listing(url, ua, tz=PACIFIC, **kwargs)
+
+
 def scrape_sqsp_eventlist_sf(url, ua, venue=None, address=None, lat=None, lng=None, category="music"):
     """Squarespace HTML eventlist (.eventlist-event): The Knockout."""
     resp = _SESSION.get(url, headers={"User-Agent": ua or UA_CHROME}, timeout=15)
@@ -3061,7 +3066,8 @@ def scrape_sf_performances(url, ua, today=None):
 # Eastern are left out.)
 SF_GENERIC_SCRAPERS = {
     "tribe": functools.partial(scrape_tribe_events_api, tz=PACIFIC),
-    "squarespace": scrape_squarespace_calendar,
+    "squarespace": scrape_squarespace_sf,
+    "squarespace_json": scrape_squarespace_calendar,  # the site's data copy, for a page that names no events (Steel Bonnet)
     "jsonld": scrape_jsonld_sf,
     "ical": functools.partial(nyc_scrapers.scrape_ical, tz=PACIFIC),
     "html_cards": functools.partial(nyc_scrapers.scrape_html_cards, tz=PACIFIC),
@@ -3254,8 +3260,8 @@ SF_VENUES = [
     {"name": "The Warfield", "url": "https://www.thewarfieldtheatre.com/events", "ua": UA_CHROME, "scraper": scrape_aeg_axs_sf, "kwargs": {"venue": "The Warfield", "address": "982 Market St, San Francisco, CA 94102", "lat": 37.7827, "lng": -122.4102}},
     {"name": "Bottom of the Hill", "url": "https://www.bottomofthehill.com/RSS.xml", "ua": UA_CHROME, "scraper": scrape_bottom_of_the_hill},
     {"name": "Roxie Theater", "url": "https://roxie.com/calendar/", "ua": UA_CHROME, "scraper": scrape_roxie_theater},
-    {"name": "Balboa Theater", "url": "https://www.balboamovies.com/calendar-of-events", "ua": UA_CHROME, "scraper": scrape_squarespace_calendar, "kwargs": {"venue": "Balboa Theater", "address": "3630 Balboa St, San Francisco, CA 94121"}},
-    {"name": "4 Star Theater", "url": "https://www.4-star-movies.com/calendar-of-events", "ua": UA_CHROME, "scraper": scrape_squarespace_calendar, "kwargs": {"venue": "4 Star Theater", "address": "2200 Clement St, San Francisco, CA 94121"}},
+    {"name": "Balboa Theater", "url": "https://www.balboamovies.com/calendar-of-events", "ua": UA_CHROME, "scraper": scrape_squarespace_sf, "kwargs": {"venue": "Balboa Theater", "address": "3630 Balboa St, San Francisco, CA 94121"}},
+    {"name": "4 Star Theater", "url": "https://www.4-star-movies.com/calendar-of-events", "ua": UA_CHROME, "scraper": scrape_squarespace_sf, "kwargs": {"venue": "4 Star Theater", "address": "2200 Clement St, San Francisco, CA 94121"}},
     {"name": "Cornerstone Berkeley", "url": "https://cornerstoneberkeley.com/events/", "ua": UA_CHROME, "scraper": scrape_jsonld_sf, "kwargs": {"venue": "Cornerstone Berkeley", "address": "2367 Shattuck Ave, Berkeley, CA 94704", "lat": 37.8662, "lng": -122.2675}},
     {"name": "Felton Music Hall", "url": "https://feltonmusichall.com/events/", "ua": UA_CHROME, "scraper": scrape_jsonld_sf, "kwargs": {"venue": "Felton Music Hall", "address": "6275 Hwy 9, Felton, CA 95018", "lat": 37.0513, "lng": -122.0734}},
     {"name": "The Catalyst (Santa Cruz)", "url": "https://catalystclub.com/events/", "ua": UA_CHROME, "scraper": scrape_rhp_events_sf, "kwargs": {"venue": "The Catalyst", "address": "1101 Pacific Ave, Santa Cruz, CA 95060", "lat": 36.9718, "lng": -122.0258}},
@@ -3271,7 +3277,7 @@ SF_VENUES = [
     {"name": "Kilowatt SF", "url": "https://dice.fm/venue/kilowatt-v9v6", "ua": UA_CHROME, "scraper": scrape_dice_venue},
     {"name": "Halcyon SF", "url": "https://dice.fm/venue/halcyon-sf-mabv", "ua": UA_CHROME, "scraper": scrape_dice_venue},
     {"name": "The Lab SF", "url": "https://dice.fm/venue/the-lab-bogk", "ua": UA_CHROME, "scraper": scrape_dice_venue},
-    {"name": "Cat Club SF", "url": "https://www.sfcatclub.com/calendar", "ua": UA_CHROME, "scraper": scrape_squarespace_calendar, "kwargs": {"venue": "Cat Club", "address": "1190 Folsom St, San Francisco, CA 94103"}},
+    {"name": "Cat Club SF", "url": "https://www.sfcatclub.com/calendar", "ua": UA_CHROME, "scraper": scrape_squarespace_sf, "kwargs": {"venue": "Cat Club", "address": "1190 Folsom St, San Francisco, CA 94103"}},
     # --- Wave 3 Direct Bay Area Cultural, Comedy & Regional Venues ---
     {"name": "Fort Mason Center", "url": "https://fortmason.org/wp-json/tribe/events/v1/events", "ua": UA_CHROME, "scraper": scrape_tribe_events_api, "kwargs": {"only_nyc": False, "tz": PACIFIC, "max_pages": 3}},
     {"name": "JCCSF", "url": "https://www.jccsf.org/wp-json/tribe/events/v1/events", "ua": UA_CHROME, "scraper": scrape_tribe_events_api, "kwargs": {"only_nyc": False, "tz": PACIFIC, "max_pages": 3}},
@@ -3284,7 +3290,7 @@ SF_VENUES = [
     {"name": "Exploratorium", "url": "https://www.exploratorium.edu/visit/calendar", "ua": UA_CHROME, "scraper": scrape_generic_cards_sf, "kwargs": {"selector": ".card", "venue": "Exploratorium", "address": "Pier 15, San Francisco, CA 94111", "lat": 37.8017, "lng": -122.3973, "category": "art", "default_hour": 13}},
     {"name": "City Arts & Lectures", "url": "https://www.cityarts.net/events/", "ua": UA_CHROME, "scraper": scrape_generic_cards_sf, "kwargs": {"selector": ".event", "venue": "Sydney Goldstein Theater", "address": "275 Hayes St, San Francisco, CA 94102", "lat": 37.7770, "lng": -122.4209, "category": "books", "default_hour": 19}},
     # --- Wave 7/8/9/10 Direct SF Nightlife, East/South/North Bay & Markets ---
-    {"name": "Beaux SF", "url": "https://www.beauxsf.com/events", "ua": UA_CHROME, "scraper": scrape_squarespace_calendar, "kwargs": {"venue": "Beaux SF", "address": "2344 Market St, San Francisco, CA 94114"}},
+    {"name": "Beaux SF", "url": "https://www.beauxsf.com/events", "ua": UA_CHROME, "scraper": scrape_squarespace_sf, "kwargs": {"venue": "Beaux SF", "address": "2344 Market St, San Francisco, CA 94114"}},
     {"name": "Boom Boom Room", "url": "https://boomboomroom.com/", "ua": UA_CHROME, "scraper": scrape_rhp_events_sf, "kwargs": {"venue": "Boom Boom Room", "address": "1601 Fillmore St, San Francisco, CA 94115", "lat": 37.7844, "lng": -122.4331}},
     {"name": "Madrone Art Bar", "url": "https://www.madroneartbar.com/wp-json/tribe/events/v1/events", "ua": UA_CHROME, "scraper": scrape_tribe_events_api, "kwargs": {"only_nyc": False, "tz": PACIFIC, "max_pages": 2}},
     {"name": "Hawthorn SF", "url": "https://hawthornsf.com/events/", "ua": UA_CHROME, "scraper": scrape_generic_cards_sf, "kwargs": {"selector": "article, .event, .card, .tribe-events-calendar-list__event", "venue": "Hawthorn SF", "address": "46 Geary St, San Francisco, CA 94108", "lat": 37.7879, "lng": -122.4043, "category": "nightlife", "default_hour": 22}},
@@ -3295,7 +3301,7 @@ SF_VENUES = [
     {"name": "Yerba Buena Gardens Festival", "url": "https://ybgfestival.org/wp-json/tribe/events/v1/events", "ua": UA_CHROME, "scraper": scrape_tribe_events_api, "kwargs": {"only_nyc": False, "tz": PACIFIC, "max_pages": 2}},
     {"name": "Sonoma Community Center", "url": "https://sonomacommunitycenter.org/wp-json/tribe/events/v1/events", "ua": UA_CHROME, "scraper": scrape_tribe_events_api, "kwargs": {"only_nyc": False, "tz": PACIFIC, "max_pages": 2}},
     {"name": "Grace Cathedral (SF)", "url": "https://gracecathedral.org/wp-json/tribe/events/v1/events", "ua": UA_CHROME, "scraper": scrape_tribe_events_api, "kwargs": {"only_nyc": False, "tz": PACIFIC, "max_pages": 3}},
-    {"name": "Mayes Oyster House (SF)", "url": "https://www.mayessf.com/upcoming-events", "ua": UA_CHROME, "scraper": scrape_squarespace_calendar, "kwargs": {"venue": "Mayes Oyster House", "address": "1233 Polk St, San Francisco, CA 94109"}},
+    {"name": "Mayes Oyster House (SF)", "url": "https://www.mayessf.com/upcoming-events", "ua": UA_CHROME, "scraper": scrape_squarespace_sf, "kwargs": {"venue": "Mayes Oyster House", "address": "1233 Polk St, San Francisco, CA 94109"}},
     # --- Wave 11: Direct Individual Bay Area Venues Extracted from DoTheBay & Funcheap ---
     {"name": "Make-Out Room", "url": "https://www.makeoutroom.com/events", "ua": UA_CHROME, "scraper": scrape_make_out_room},
     {"name": "El Rio", "url": "https://www.elriosf.com/", "ua": UA_CHROME, "scraper": scrape_tockify_sf, "kwargs": {"calname": "elriosf2", "venue": "El Rio", "address": "3158 Mission St, San Francisco, CA 94110", "lat": 37.7467, "lng": -122.4193, "category": "nightlife"}},
@@ -3314,9 +3320,9 @@ SF_VENUES = [
     {"name": "Bird & Beckett Books & Records", "url": "https://birdbeckett.com/wp-json/tribe/events/v1/events", "ua": UA_CHROME, "scraper": scrape_tribe_events_api, "kwargs": {"only_nyc": False, "tz": PACIFIC, "max_pages": 2}},
     {"name": "Ace Makerspace (Oakland)", "url": "https://www.acemakerspace.org/wp-json/tribe/events/v1/events", "ua": UA_CHROME, "scraper": scrape_tribe_events_api, "kwargs": {"only_nyc": False, "tz": PACIFIC, "max_pages": 2}},
     {"name": "Hotel Utah Saloon", "url": "https://www.hotelutah.com/calendar", "ua": UA_CHROME, "scraper": scrape_seetickets_wp_sf, "kwargs": {"venue": "Hotel Utah Saloon", "address": "500 4th St, San Francisco, CA 94107", "lat": 37.7796, "lng": -122.3980, "category": "music"}},
-    {"name": "The Stud", "url": "https://www.studsf.com/calendar", "ua": UA_CHROME, "scraper": scrape_squarespace_calendar, "kwargs": {"venue": "The Stud", "address": "1123 Folsom St, San Francisco, CA 94103"}},
+    {"name": "The Stud", "url": "https://www.studsf.com/calendar", "ua": UA_CHROME, "scraper": scrape_squarespace_sf, "kwargs": {"venue": "The Stud", "address": "1123 Folsom St, San Francisco, CA 94103"}},
     {"name": "Church of Clown", "url": "https://www.churchofclown.org/events", "ua": UA_CHROME, "scraper": scrape_sqsp_eventlist_sf, "kwargs": {"venue": "Church of Clown", "address": "2400 Bayshore Blvd, San Francisco, CA 94134", "lat": 37.7105, "lng": -122.4017, "category": "comedy"}},
-    {"name": "All Out Comedy Theater (Oakland)", "url": "https://www.alloutcomedytheater.com/calendarcomedyshowsandimprovclasses", "ua": UA_CHROME, "scraper": scrape_squarespace_calendar, "kwargs": {"venue": "All Out Comedy Theater", "address": "2550 Telegraph Ave, Oakland, CA 94612"}},
+    {"name": "All Out Comedy Theater (Oakland)", "url": "https://www.alloutcomedytheater.com/calendarcomedyshowsandimprovclasses", "ua": UA_CHROME, "scraper": scrape_squarespace_sf, "kwargs": {"venue": "All Out Comedy Theater", "address": "2550 Telegraph Ave, Oakland, CA 94612"}},
     {"name": "Endgames Improv", "url": "https://www.eventbrite.com/o/endgames-improv-1465732808", "ua": UA_CHROME, "scraper": scrape_eventbrite_organizer_sf, "kwargs": {"venue": "Endgames Improv", "address": "2965 Mission St, San Francisco, CA 94110", "lat": 37.7497, "lng": -122.4184, "category": "comedy"}},
     {"name": "BATS Improv", "url": "https://www.eventbrite.com/o/bats-improv-shows-120768857464", "ua": UA_CHROME, "scraper": scrape_eventbrite_organizer_sf, "kwargs": {"venue": "BATS Improv (Fort Mason)", "address": "2 Marina Blvd, Building B, San Francisco, CA 94123", "lat": 37.8066, "lng": -122.4316, "category": "comedy"}},
     {"name": "The Function SF & HellaFunny", "url": "https://www.eventbrite.com/o/funcheap-474182202", "ua": UA_CHROME, "scraper": scrape_eventbrite_organizer_sf, "kwargs": {"venue": "The Function SF", "address": "1414 Market St, San Francisco, CA 94102", "lat": 37.7764, "lng": -122.4176, "category": "comedy"}},

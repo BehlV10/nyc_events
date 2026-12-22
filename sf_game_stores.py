@@ -9,11 +9,12 @@ reader also looks for those and lists nothing while the store is shut.
 import html
 import re
 from datetime import date, datetime, time, timedelta, timezone
+from urllib.parse import urljoin
 from zoneinfo import ZoneInfo
 
 from bs4 import BeautifulSoup
 
-from scrapers import HORIZON_DAYS, UA_CHROME, _SESSION, _ical_events, _ical_text, admission_price, guess_category, mentions_free, scrape_ical
+from scrapers import HORIZON_DAYS, UA_CHROME, _SESSION, _ical_events, _ical_text, admission_price, guess_category, mentions_free, scrape_ical, squarespace_items
 from sf_weekly_nights import _calendar_ids, _clock, _get, _today, ics_dates
 
 PACIFIC = ZoneInfo("America/Los_Angeles")
@@ -124,14 +125,12 @@ def parse_dogpatch(data, base="https://www.dogpatch.games"):
             place = _store(loc["addressTitle"].strip(),
                            ", ".join(x.strip() for x in (loc.get("addressLine1"), loc.get("addressLine2")) if x),
                            loc.get("markerLat"), loc.get("markerLng"))
-        events.append(_event(title, start, base + item["fullUrl"], place, price))
+        events.append(_event(title, start, urljoin(base, item["fullUrl"]), place, price))
     return events
 
 
 def scrape_dogpatch(url, ua):
-    resp = _SESSION.get(url + "?format=json", headers={"User-Agent": ua or UA_CHROME}, timeout=20)
-    resp.raise_for_status()
-    return parse_dogpatch(resp.json())
+    return parse_dogpatch({"upcoming": squarespace_items(url, ua, tz=PACIFIC, days=0)})
 
 
 # --- Stores with a public Google calendar -----------------------------------------------------
