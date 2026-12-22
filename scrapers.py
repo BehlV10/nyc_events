@@ -3795,9 +3795,18 @@ def _use_box_office(ev, vname):
     return ev
 
 
+def _ticketmaster_key():
+    """The Ticketmaster Discovery API key, from the TICKETMASTER_API_KEY secret (never in the repo).
+    Without it the source raises, so it keeps its last good events and source health shows why."""
+    key = (os.environ.get("TICKETMASTER_API_KEY") or "").strip()
+    if not key:
+        raise RuntimeError("TICKETMASTER_API_KEY is not set")
+    return key
+
+
 def scrape_ticketmaster_nyc(_url, _ua):
     """Ticketmaster Discovery API for NYC venues (MSG, Barclays, Webster Hall, Bowery, etc.)."""
-    api_key = os.environ.get("TICKETMASTER_API_KEY") or "oo1qd0wzLe7WJpm61ALQuUCTMXGK7U5z"
+    api_key = _ticketmaster_key()
     events = []
     seen = set()
     # One query per local day: the Discovery API stops deep paging at 1,000 results, and NYC
@@ -3977,7 +3986,7 @@ def _tm_native_genre(ev):
 
 def scrape_carnegie_hall_tm(_url, _ua):
     """Ticketmaster Discovery API for Carnegie Hall (Stern Auditorium, Zankel Hall, Weill Recital Hall)."""
-    key = os.environ.get("TICKETMASTER_API_KEY") or "oo1qd0wzLe7WJpm61ALQuUCTMXGK7U5z"
+    key = _ticketmaster_key()
     events = []
     seen = set()
     now_str = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")

@@ -148,7 +148,7 @@ def scrape_ticketmaster_sf(_url, _ua, center=SF_CENTER, state="CA", tz=None, out
     their own center, state, timezone and outside-area test (Chicago)."""
     PACIFIC = tz or globals()["PACIFIC"]
     outside = outside or cities.sf_outside_area
-    api_key = os.environ.get("TICKETMASTER_API_KEY") or "oo1qd0wzLe7WJpm61ALQuUCTMXGK7U5z"
+    api_key = nyc_scrapers._ticketmaster_key()
     events = []
     seen = set()
     today = datetime.now(PACIFIC).replace(hour=0, minute=0, second=0, microsecond=0)

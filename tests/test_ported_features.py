@@ -12,6 +12,7 @@ import sys
 import tempfile
 import time
 import unittest
+import unittest.mock
 from datetime import datetime, timedelta, timezone
 from unittest.mock import MagicMock, patch
 
@@ -736,6 +737,7 @@ class TestFever(unittest.TestCase):
         self.assertNotEqual(cats.get("Candlelight: The Best of Hans Zimmer"), "experiences")
 
 
+@unittest.mock.patch.dict("os.environ", {"TICKETMASTER_API_KEY": "test"})
 class TestTicketmasterWindows(unittest.TestCase):
     def test_per_day_windows_keep_api_key_and_filter(self):
         start = _future_local(1, 20).astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
