@@ -10550,12 +10550,6 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
       return {{ title, url, venue, city, dt, dayDate }};
     }}
 
-    function toCalUTC(d) {{
-      function p(n) {{ return String(n).padStart(2, '0'); }}
-      return d.getUTCFullYear() + p(d.getUTCMonth()+1) + p(d.getUTCDate()) + 'T' +
-             p(d.getUTCHours()) + p(d.getUTCMinutes()) + p(d.getUTCSeconds()) + 'Z';
-    }}
-
     // --- Community Event & Venue Submission Modal Logic ---
     const submitModal = document.getElementById('submit-event-modal');
     const btnOpenSubmit = document.getElementById('btn-open-submit-modal');

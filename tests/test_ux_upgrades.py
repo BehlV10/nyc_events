@@ -224,6 +224,14 @@ class ReviewFixesTest(unittest.TestCase):
         self.assertTrue({":b-music-nightlife"} <= words, sorted(w for w in words if w.startswith(":")))
         self.assertTrue(any(w.startswith(":c-") for w in words))
 
+    def test_panel_map_draws_its_own_pin(self):
+        """OpenStreetMap's embedded map took the dark filter as a whole, so its pin went dark green on a dark map."""
+        js, css = __import__("event_panel").JS, __import__("event_panel").CSS
+        self.assertNotIn("export/embed.html", js)
+        self.assertIn("className: 'ev-pin'", js)
+        self.assertIn('.ev-map .leaflet-tile-pane { filter:', css)   # only the streets are darkened
+        self.assertNotRegex(css, r'\.ev-map \{ filter:')
+
     def test_no_button_for_zero_started_events_and_city_time(self):
         import hub_theme
         import ux_home
@@ -259,7 +267,8 @@ class ShowMoreTest(unittest.TestCase):
 
 class EventPanelTest(unittest.TestCase):
     """A card opens its details in a panel; the ticket link leads it, and modified clicks go straight to the site."""
-    SRC = open(os.path.join(os.path.dirname(__file__), "..", "ux_home.py"), encoding="utf-8").read()
+    SRC = open(os.path.join(os.path.dirname(__file__), "..", "event_panel.py"), encoding="utf-8").read()
+    HOME = open(os.path.join(os.path.dirname(__file__), "..", "ux_home.py"), encoding="utf-8").read()
 
     def test_ticket_link_comes_before_the_other_buttons(self):
         acts = self.SRC[self.SRC.index('<div class="ev-acts">'):]
@@ -271,6 +280,14 @@ class EventPanelTest(unittest.TestCase):
 
     def test_back_button_closes_it(self):
         self.assertIn("window.addEventListener('popstate'", self.SRC)
+
+    def test_the_home_page_uses_the_shared_panel(self):
+        import event_panel
+        import ux_home
+        self.assertEqual(ux_home.HOME_JS.count("function eventPanel(host)"), 1)
+        self.assertIn(event_panel.CSS, ux_home.HOME_CSS)
+        self.assertNotIn("showModal", self.HOME)   # no second copy
+        self.assertIn("eventPanel({", self.HOME)
 
     def test_cards_name_the_event_page_the_panel_reads(self):
         import event_pages
@@ -286,8 +303,8 @@ class EventPanelTest(unittest.TestCase):
         self.assertIn(f'data-e="{event_pages.event_slug(ev)}" data-pic="1"', html)
 
     def test_top_row_filters_get_no_tag_on_computers(self):
-        self.assertIn("if (!wide && freeOnlyChk && freeOnlyChk.checked) add('Free'", self.SRC)
-        self.assertNotIn("uxSaveArea(); });\n      }\n      if (activeSubarea", self.SRC)
+        self.assertIn("if (!wide && freeOnlyChk && freeOnlyChk.checked) add('Free'", self.HOME)
+        self.assertNotIn("uxSaveArea(); });\n      }\n      if (activeSubarea", self.HOME)
 
 
 if __name__ == "__main__":
