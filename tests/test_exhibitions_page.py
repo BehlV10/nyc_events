@@ -174,6 +174,88 @@ class CollectAndEventsTests(unittest.TestCase):
             # fresh enough: not read again
             self.assertEqual(ex.refresh(snap_path, venues_path, now=now, fetch=boom)["fetched_at"], snap["fetched_at"])
 
+    def test_refresh_keeps_a_copy_and_dates_blank_venues(self):
+        with tempfile.TemporaryDirectory() as d:
+            snap_path, venues_path = os.path.join(d, "snap.json"), os.path.join(d, "venues.json")
+            venues = {"venues": [{"name": "Quiet Room", "kind": "gallery", "page": "https://q.example/exhibitions"},
+                                 {"name": "Big Museum", "kind": "museum", "page": "https://m.example/ex", "manual": True}],
+                      "shows": [{"venue": "Big Museum", "title": "Last One", "url": "https://m.example/ex/1",
+                                 "start": None, "end": "2027-01-20"}]}
+            with open(venues_path, "w") as f:
+                json.dump(venues, f)
+            first = datetime(2026, 12, 20, 15, tzinfo=timezone.utc)
+            ex.refresh(snap_path, venues_path, now=first, fetch=lambda url: "<p>Back soon</p>")
+            os.remove(snap_path)  # the deploy checkout is reset before each build
+            later = datetime(2027, 1, 12, 15, tzinfo=timezone.utc)
+            snap = ex.refresh(snap_path, venues_path, now=later, fetch=lambda url: "<p>Back soon</p>")
+            self.assertEqual(snap["blank_since"], {"Quiet Room": "2026-12-20"})
+            self.assertEqual([n for n, _, _ in ex.watch_list(snap, venues, later.date())], ["Quiet Room", "Big Museum"])
+            self.assertEqual(ex.watch_list(snap, venues, first.date()), [])
+
+    def test_a_new_venue_is_read_at_once(self):
+        with tempfile.TemporaryDirectory() as d:
+            snap_path, venues_path = os.path.join(d, "snap.json"), os.path.join(d, "venues.json")
+            now = datetime(2026, 12, 20, 15, tzinfo=timezone.utc)
+            for names in (["A"], ["A", "B"]):
+                with open(venues_path, "w") as f:
+                    json.dump({"venues": [{"name": n, "page": f"https://{n}.example/"} for n in names], "shows": []}, f)
+                snap = ex.refresh(snap_path, venues_path, now=now, fetch=lambda url: "")
+            self.assertEqual(set(snap["venues"]), {"A", "B"})
+
+    def test_titles_that_start_with_a_number(self):
+        from bs4 import BeautifulSoup
+        html = ('<div><a href="/exhibitions/25th">25th Anniversary Exhibition</a><span>Through Jan 11, 2027</span></div>'
+                '<div><a href="/exhibitions/aus">Austrian Masterworks</a><span>Jan 13, 2027 &amp; Onward</span></div>'
+                '<div><a href="/exhibitions/x">12 December 2026</a><span>12 December 2026 - 3 January 2027</span></div>')
+        got = ex.extract(BeautifulSoup(html, "html.parser"), "https://n.example/exhibitions", None, TODAY)
+        self.assertEqual([(s["title"], s["start"], s["end"]) for s in got],
+                         [("25th Anniversary Exhibition", None, "2027-01-11"), ("Austrian Masterworks", "2027-01-13", None)])
+
+    def test_city_in_a_title_is_not_the_place(self):
+        show = {"title": "Selections from the Burger Collection, Hong Kong", "text": "Hong Kong October 23, 2026"}
+        self.assertFalse(ex.in_town(show, {}))
+        self.assertTrue(ex.in_town(show, {"local": True}))
+
+    def test_months_with_no_days(self):
+        self.assertEqual(ex.parse_run("August 2026 - February 2027", TODAY), (date(2026, 8, 1), date(2027, 2, 28)))
+        self.assertEqual(ex.parse_run("November - January 2027", TODAY), (date(2026, 11, 1), date(2027, 1, 31)))
+        self.assertEqual(ex.parse_run("November 5, 2026 - January 9, 2027", TODAY), (date(2026, 11, 5), date(2027, 1, 9)))
+
+    def test_also_reads_the_upcoming_page(self):
+        card = '<div><a href="/exhibitions/{0} ">{0}</a><a href="/exhibitions/{0}">{0}</a><p>{1}</p></div>'
+        pages = {"https://g.example/exhibitions": card.format("Now Show", "December 1, 2026 - January 9, 2027"),
+                 "https://g.example/exhibitions/upcoming": card.format("Next Show", "January 14 - February 20, 2027")}
+        venue = {"name": "G", "page": "https://g.example/exhibitions", "also": ["https://g.example/exhibitions/upcoming"]}
+        self.assertEqual([s["title"] for s in ex.scrape_venue(venue, TODAY, pages.__getitem__)], ["Now Show", "Next Show"])
+        del pages["https://g.example/exhibitions/upcoming"]
+        self.assertEqual([s["title"] for s in ex.scrape_venue(venue, TODAY, pages.__getitem__)], ["Now Show"])
+
+    def test_follow_reads_dates_from_each_show_page(self):
+        pages = {"https://f.example/exhibitions": '<a href="/exhibitions/one?utm_source=x">One</a><a href="/exhibitions/one">One</a><a href="/exhibitions/old">Old</a>',
+                 "https://f.example/exhibitions/one": "<main><h1>One Show</h1><p>December 1, 2026 - February 7, 2027</p></main>",
+                 "https://f.example/exhibitions/old": "<main><h1>Old Show</h1><p>March 1 - April 7, 2024</p></main>"}
+        venue = {"name": "F", "page": "https://f.example/exhibitions", "follow": True}
+        got = ex.scrape_venue(venue, TODAY, pages.__getitem__)
+        self.assertEqual([(s["title"], s["url"], s["end"]) for s in got], [("One Show", "https://f.example/exhibitions/one", "2027-02-07")])
+
+    def test_dates_split_by_tags_and_comments(self):
+        from bs4 import BeautifulSoup
+        html = ("<div><h2>Blue Rooms</h2><!-- POST BODY --><p>On view <strong>December 4th</strong> through "
+                "<strong>January 15th</strong></p></div>")
+        got = ex.extract_text(BeautifulSoup(html, "html.parser"), "https://t.example/", TODAY)
+        self.assertEqual([(s["title"], s["start"], s["end"]) for s in got], [("Blue Rooms", "2026-12-04", "2027-01-15")])
+
+    def test_squarespace_event_card(self):
+        from bs4 import BeautifulSoup
+        html = ('<article><a href="/exhibitions/blue-hour"><h2>Blue Hour</h2></a><time class="event-date" datetime="2026-12-04">Dec 4</time>'
+                ' to <time class="event-date" datetime="2027-01-30">Jan 30</time><a href="/exhibitions/blue-hour?format=ical">ICS</a></article>')
+        got = ex.extract(BeautifulSoup(html, "html.parser"), "https://s.example/exhibitions", None, TODAY)
+        self.assertEqual([(s["title"], s["start"], s["end"]) for s in got], [("Blue Hour", "2026-12-04", "2027-01-30")])
+
+    def test_through_inside_a_title(self):
+        self.assertEqual(ex._clean_title("Community Building Through Cookbooks"), "Community Building Through Cookbooks")
+        self.assertEqual(ex._clean_title("Jane Doe through January 5"), "Jane Doe")
+
     def test_page_renders(self):
         shows = ex.collect(self.snap, self.venues, TODAY)
         html = ex.body_html(shows, TODAY)
@@ -278,6 +360,7 @@ class WalkTests(unittest.TestCase):
         self.assertEqual(ex.area_of("250 Bedford Park Blvd W, Bronx, NY 10468"), "The Bronx")
         self.assertEqual(ex.area_of("25 Lowell St, Cambridge, MA 02138"), "Cambridge")
         self.assertEqual(ex.area_of("38 White Street, New York, NY"), "Manhattan")
+        self.assertEqual(ex.area_of("80 Border St, East Boston, MA 02128"), "Boston")
         self.assertEqual(ex.area_of(""), "")
 
     def test_card_naming_another_space_loses_its_pin(self):
@@ -338,6 +421,51 @@ class CategoryPlaceAboutTests(unittest.TestCase):
         self.assertEqual(calls, ["https://g.example/b"])
         self.assertEqual(fresh["G"]["shows"][0]["about"], "Kept from last time, a long description.")
         self.assertIn("ceramics", fresh["G"]["shows"][1]["about"])
+
+
+class PictureTests(unittest.TestCase):
+    def test_image_from_a_show_page(self):
+        og = '<meta property="og:image" content="{}"><header><img src="/nav.jpg"></header><main><img src="/art.jpg"></main>'
+        self.assertEqual(ex.image_from_html(og.format("http://g.example/show.jpg"), "https://g.example/a"), "https://g.example/show.jpg")
+        self.assertEqual(ex.image_from_html(og.format("/img/site-logo.png"), "https://g.example/a"), "https://g.example/art.jpg")
+        self.assertEqual(ex.image_from_html('<header><img src="/nav.jpg"></header><img src="data:image/gif;base64,x">', "https://g.example/"), "")
+        # Drupal keeps every file under sites/default: that is not a default picture
+        self.assertIn("sites/default", ex.image_from_html(og.format("https://g.example/sites/default/files/a.jpg"), "https://g.example/"))
+
+    def test_add_images_reads_only_what_it_must(self):
+        calls = []
+        def fetch(url):
+            calls.append(url)
+            if url.endswith("/down"):
+                raise OSError("no")
+            return f'<meta property="og:image" content="{"/banner.jpg" if "same" in url else url + ".jpg"}">'
+        u = "https://g.example"
+        shows = [{"url": f"{u}/{n}"} for n in ("a", "known", "same1", "same2", "down")]
+        shows += [{"url": f"{u}/has", "image": "https://g.example/has.jpg"}, {"url": f"{u}/list"}]
+        venues = {"venues": [{"name": "G", "page": f"{u}/list"}],
+                  "shows": [{"venue": "M", "url": "https://m.example/x", "title": "X", "start": "2026-12-01", "end": "2027-01-30"}]}
+        got = ex.add_images({"G": {"shows": shows}}, venues, {f"{u}/known": "k.jpg"}, fetch, TODAY, workers=1)
+        self.assertEqual(sorted(calls), ["https://g.example/a", "https://g.example/down", "https://g.example/same1",
+                                         "https://g.example/same2", "https://m.example/x"])
+        self.assertEqual(got, {f"{u}/a": f"{u}/a.jpg", f"{u}/known": "k.jpg", f"{u}/same1": "", f"{u}/same2": "",
+                               "https://m.example/x": "https://m.example/x.jpg"})  # the unread page is asked again
+
+    def test_card_size_pictures(self):
+        self.assertIn("w=800", ex.card_image("https://images.ctfassets.net/a/b.png"))
+        self.assertEqual(ex.card_image("https://static1.squarespace.com/a.jpg?format=1500w"), "https://static1.squarespace.com/a.jpg?format=750w")
+        self.assertIn("width:800,", ex.card_image("https://d1.cloudfront.net/resize=width:2048,fit:max/x"))
+        self.assertEqual(ex.card_image("https://g.example/a.jpg"), "https://g.example/a.jpg")
+
+    def test_blurb_drops_the_press_release_opening(self):
+        self.assertEqual(ex.blurb({"about": "HESSE FLATOW is pleased to present Passing through , a solo show."}), "Passing through, a solo show.")
+        self.assertEqual(ex.blurb({"about": "Twelve paintings."}), "Twelve paintings.")
+
+    def test_hero_has_one_picture_per_venue(self):
+        def show(venue, kind, image="https://x.example/i.jpg", start="2026-11-01"):
+            return {"venue": venue, "title": venue, "url": "https://x.example/", "kind": kind, "image": image, "start": start, "end": "2027-03-01"}
+        shows = [show("M1", "museum"), show("M1", "museum"), show("M2", "museum", image=""), show("G1", "gallery"), show("G2", "gallery", start="2027-01-20")]
+        self.assertEqual([s["venue"] for s in ex.hero_picks(shows, TODAY)], ["M1", "G1"])
+        self.assertEqual(ex.hero_picks([], TODAY), [])
 
 
 class VenueFileTests(unittest.TestCase):

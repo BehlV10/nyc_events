@@ -13,9 +13,12 @@ import html
 from html import escape, unescape
 from urllib.parse import quote, urlparse
 
+from online_only import online_only
 from scrapers import (
     EASTERN,
     CATEGORY_BUCKETS,
+    ARTS_SUBCATEGORIES,
+    LEGACY_BUCKETS,
     CATEGORY_STYLES,
     DEAL_LINKS,
     STATIC_LINKS,
@@ -39,13 +42,14 @@ from scrapers import (
     is_paid_class,
     is_santa_visit,
     _BOAT_CRUISE_RE,
-    _ONLINE_TITLE_RE,
     is_utility_event,
     is_kid_family_event,
     is_deal_event,
     special_note,
     is_service_ad,
     fix_doubled_url,
+    is_wrong_listing,
+    live_link,
     sanitize_event_url,
     BROADWAY_THEATRES,
     CINEMA_VENUES,
@@ -1266,7 +1270,7 @@ def format_when(e):
 
 def _format_when_base(e):
     if e.get("_time_unknown"):
-        return "Time TBA"
+        return "All day" if e.get("all_day") else "Time TBA"
     if isinstance(e.get("_time"), datetime):
         # The same value the card is sorted by (data-epoch, data-time-mins), so they can't disagree.
         return e["_time"].astimezone(_tz()).strftime("%-I:%M %p")
@@ -3303,7 +3307,7 @@ def group_by_date(results, include_film_only=False):
             if _AIRPORT_VENUE_RE.search(str(e.get("venue") or "")):
                 continue  # travel packages that "depart" from JFK, whatever the feed
             n_low = (e.get("name") or "").lower()
-            if _ONLINE_TITLE_RE.search(n_low) and not re.search(r"in[- ]person|hybrid|\birl\b", n_low):
+            if is_wrong_listing(e) or online_only(e):
                 continue
             if re.search(r"\bmerch(?:andise)?\s+(?:bundle|pre-?order)\b", n_low):
                 continue
@@ -3315,7 +3319,7 @@ def group_by_date(results, include_film_only=False):
             if (entry.get("category") or "") in ("dance", "community") and re.search(
                     r"\b(?:nutcracker|new york city ballet|american ballet theatre|swan lake|once upon a ballet)\b", n_low):
                 entry["category"] = "theater"
-            entry["url"] = sanitize_event_url(fix_doubled_url(entry.get("url")), fallback=r.get("url") or None)
+            entry["url"] = live_link(sanitize_event_url(fix_doubled_url(entry.get("url")), fallback=r.get("url") or None))
             entry["venue"] = e.get("venue") or r.get("venue", "")
             if (entry.get("venue") or "").strip().lower() == "flatiron nomad partnership":
                 split = _venue_from_title_or_at(entry.get("name"))
@@ -3449,6 +3453,24 @@ def _run_key(text):
     while words[-2:] == ["new", "york"]:
         words = words[:-2]
     return " ".join(words)
+
+
+_SEASONAL_DISPLAY_RE = re.compile(r"(?i)\b(?:holidays?|christmas|gingerbread|train show|hanukkah|menorah|winter)\b")
+
+
+def _without_exhibitions(ongoing):
+    """The home page's "On view now" without art shows, which /exhibitions/ lists with a map and filters.
+    Shows run in theaters, markets, rinks, film series and seasonal displays stay, wherever they are listed."""
+    shows = {_run_key(e.get("name")) for e in ongoing if e.get("_source_venue") == "Museum Exhibitions"}
+    kept = []
+    for e in ongoing:
+        name, source = e.get("name") or "", e.get("_source_venue") or ""
+        if source.startswith("Seasonal display") or (_SEASONAL_DISPLAY_RE.search(name) and source != "Museum Exhibitions"):
+            kept.append(e)
+        elif not (source == "Museum Exhibitions" or e.get("category") == "art" or _run_key(name) in shows
+                  or is_gallery_run(name, source) or re.search(r"(?i)\bexhibit(?:ion)?s?\b", name)):
+            kept.append(e)
+    return kept
 
 
 def _link_runs_to_showtimes(ongoing, buckets):
@@ -4038,12 +4060,17 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
       </aside>'''
 
     ongoing_section = ""
+    ongoing_hint = "Museum exhibitions and other long runs, closing soonest first."
+    if cfg is None:  # San Francisco has no exhibitions page to send people to
+        ongoing = _without_exhibitions(ongoing)
+        ongoing_hint = ('Shows, markets, rinks and other long runs, closing soonest first. '
+                        'For art, see <a href="exhibitions/">museum and gallery exhibitions</a>.')
     if ongoing:
         items = "\n".join(render_event(e) for e in ongoing)
         ongoing_section = f'''
       <section class="ongoing">
         <h2>On view now<span class="count">{len(ongoing)}</span></h2>
-        <p class="hint">Museum exhibitions and other long runs, closing soonest first.</p>
+        <p class="hint">{ongoing_hint}</p>
         <ul>{items}</ul>
       </section>'''
 
@@ -4064,7 +4091,12 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
 
     def _bucket_icon_row(bucket_name):
         cats = dict(CATEGORY_BUCKETS).get(bucket_name, [])
-        return " ".join(CATEGORY_STYLES.get(c, CATEGORY_STYLES["other"])[1] for c in cats)
+        icons = []
+        for c in cats:
+            icon = CATEGORY_STYLES[c][1] if c in CATEGORY_STYLES else None
+            if icon and icon not in icons:
+                icons.append(icon)
+        return " ".join(icons) or CATEGORY_STYLES["other"][1]
 
     genre_counts = {g: 0 for g in MUSIC_GENRES}
     for e in all_events_flat:
@@ -4087,11 +4119,34 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
             </div>
             <div class="subgenre-grid">{genre_boxes}</div>
           </div>'''
+    # Art / Books / Talks / Film under Arts & culture, like the genres under Music.
+    arts_counts = {k: 0 for k, _ in ARTS_SUBCATEGORIES}
+    for e in all_events_flat:
+        c = e.get("category")
+        if category_bucket(c) == "Arts & culture":
+            k = "art" if c == "arts" else c
+            if k in arts_counts:
+                arts_counts[k] += 1
+    arts_boxes = "\n".join(
+        f'''<label class="chk chk-subgenre">
+              <input type="checkbox" class="artsub-chk" value="{escape(k)}" checked>
+              <span>{escape(lbl)} <span class="count">{arts_counts[k]}</span></span>
+            </label>'''
+        for k, lbl in ARTS_SUBCATEGORIES
+    )
+    artsub_html = f'''
+          <div class="subgenre-container" id="artsub-container">
+            <div class="subgenre-header">
+              <span>Art, books, talks &amp; film</span>
+            </div>
+            <div class="subgenre-grid">{arts_boxes}</div>
+          </div>'''
+    sub_panels = {"Music & nightlife": subgenres_html, "Arts & culture": artsub_html}
     bucket_boxes = "\n".join(
         f'''<label class="chk">
             <input type="checkbox" class="cat-chk" value="{escape(b)}"{"" if b in DEFAULT_UNCHECKED_BUCKETS else " checked"}>
             <span><span class="chip-icon">{_bucket_icon_row(b)} </span>{escape(b)} <span class="count">{bucket_counts.get(b, 0)}</span></span>
-          </label>''' + (subgenres_html if b == "Music & nightlife" else "")
+          </label>''' + sub_panels.get(b, "")
         for b in bucket_order
     )
 
@@ -7782,10 +7837,24 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     const catBoxes = document.querySelectorAll('.cat-chk');
     const genreBoxes = document.querySelectorAll('.genre-chk');
     const MUSIC_BUCKET = 'Music & nightlife';
+    // Art / Books / Talks / Film under Arts & culture follow its box, like the genres follow Music
+    const ARTS_BUCKET = 'Arts & culture';
+    const artsBoxes = document.querySelectorAll('.artsub-chk');
+    const artKey = (cat) => cat === 'arts' ? 'art' : (cat || '');
+    // Bucket names from before the split: old links and saved choices map to today's buckets
+    const LEGACY_BUCKETS = {json.dumps(LEGACY_BUCKETS)};
+    const expandLegacy = (names) => {{
+      const out = new Set();
+      names.forEach(n => (LEGACY_BUCKETS[n] || [n]).forEach(x => out.add(x)));
+      return out;
+    }};
     const syncSubgenreUI = () => {{
       const box = document.getElementById('subgenre-container');
       const music = Array.from(catBoxes).find(b => b.value === MUSIC_BUCKET);
       if (box && music) box.classList.toggle('disabled', !music.checked);
+      const artsPanel = document.getElementById('artsub-container');
+      const arts = Array.from(catBoxes).find(b => b.value === ARTS_BUCKET);
+      if (artsPanel && arts) artsPanel.classList.toggle('disabled', !arts.checked);
     }};
     const defaultUncheckedCats = new Set({json.dumps(sorted(DEFAULT_UNCHECKED_BUCKETS))});
     const isDefaultCat = (b) => !defaultUncheckedCats.has(b.value);
@@ -9035,7 +9104,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
       const isPicks = picksOnlyChk && picksOnlyChk.checked;
       const showsSoldout = skipSoldoutChk && !skipSoldoutChk.checked;
       const isTimeFiltered = (timeFrom !== null || timeTo !== null);
-      const isGenreFiltered = Array.from(genreBoxes).some(b => !b.checked);
+      const isGenreFiltered = Array.from(genreBoxes).some(b => !b.checked) || Array.from(artsBoxes).some(b => !b.checked);
       const isFiltered = isCatFiltered || isGenreFiltered || (chkVenues < allVenues) || !citiesDefault || (chkRecurs < allRecurs) || isFree || isLgbtq || isPicks || showsSoldout || starredOnly || isTimeFiltered || (activeSubarea !== 'all') || (searchInput && !!searchInput.value.trim());
 
       if (mobileBadge) {{
@@ -9076,6 +9145,8 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
       }}
       const checkedGenres = Array.from(genreBoxes).filter(b => b.checked).map(b => b.value);
       if (checkedGenres.length < genreBoxes.length) params.set('genre', checkedGenres.length ? checkedGenres.join(',') : 'none');
+      const checkedArts = Array.from(artsBoxes).filter(b => b.checked).map(b => b.value);
+      if (checkedArts.length < artsBoxes.length) params.set('arts', checkedArts.length ? checkedArts.join(',') : 'none');
 
       const checkedCities = Array.from(cityBoxes).filter(b => b.checked).map(b => b.value);
       if (checkedCities.length > 0 && !isDefaultCities(checkedCities)) params.set('city', checkedCities.join(','));
@@ -9167,7 +9238,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
           if (catVal === 'all') catBoxes.forEach(b => {{ b.checked = true; }});
           else if (catVal === 'none') catBoxes.forEach(b => {{ b.checked = false; }});
           else {{
-            const vals = new Set(catVal.split(','));
+            const vals = expandLegacy(catVal.split(','));
             catBoxes.forEach(b => {{ b.checked = vals.has(b.value); }});
           }}
         }}
@@ -9175,6 +9246,10 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
           const gVal = params.get('genre');
           const gVals = gVal ? new Set(gVal.split(',')) : null;
           genreBoxes.forEach(b => {{ b.checked = !gVals || gVals.has(b.value); }});
+          const aVal = params.get('arts');
+          const aVals = aVal ? new Set(aVal.split(',')) : null;
+          const artsOn = (Array.from(catBoxes).find(b => b.value === ARTS_BUCKET) || {{}}).checked !== false;
+          artsBoxes.forEach(b => {{ b.checked = artsOn && (!aVals || aVals.has(b.value)); }});
           syncSubgenreUI();
         }}
 
@@ -9243,7 +9318,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
         try {{
           const savedCats = JSON.parse(localStorage.getItem('{storage_prefix}nyc_saved_cats') || 'null');
           if (savedCats && Array.isArray(savedCats.on) && Array.isArray(savedCats.off)) {{
-            const on = new Set(savedCats.on), off = new Set(savedCats.off);
+            const on = expandLegacy(savedCats.on), off = expandLegacy(savedCats.off);
             catBoxes.forEach(b => {{ if (on.has(b.value)) b.checked = true; else if (off.has(b.value)) b.checked = false; }});
           }}
         }} catch (_) {{}}
@@ -9266,7 +9341,11 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
       const cats = new Set(Array.from(catBoxes).filter(boxOn).map(b => b.value));
       const genres = new Set(Array.from(genreBoxes).filter(boxOn).map(b => b.value));
       const allGenresOn = genres.size === genreBoxes.length;
-      const genreOkFor = (bucket, genre) => allGenresOn || bucket !== MUSIC_BUCKET || (!!genre && genres.has(genre));
+      const arts = new Set(Array.from(artsBoxes).filter(boxOn).map(b => b.value));
+      const allArtsOn = arts.size === artsBoxes.length;
+      const genreOkFor = (bucket, genre, cat) => (bucket === ARTS_BUCKET)
+        ? (allArtsOn || arts.has(artKey(cat)))
+        : (allGenresOn || bucket !== MUSIC_BUCKET || (!!genre && genres.has(genre)));
       const venues = new Set(Array.from(venueBoxes).filter(boxOn).map(b => b.value));
       const recurs = new Set(Array.from(recurBoxes).filter(boxOn).map(b => b.value));
       const cities = new Set(Array.from(cityBoxes).filter(boxOn).map(b => b.value));
@@ -9441,6 +9520,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
                 m = li._meta = {{
                   bucket: li.dataset.bucket,
                   genre: li.dataset.genre || '',
+                  cat: li.dataset.cat || '',
                   venue: li.dataset.venue,
                   presenter: li.dataset.presenter || '',
                   recur: li.dataset.recur,
@@ -9501,7 +9581,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
                 }}
               }}
 
-              const genreOk = genreOkFor(m.bucket, m.genre);
+              const genreOk = genreOkFor(m.bucket, m.genre, m.cat);
               const isVisible = genreOk && venueOk && recurOk && cityOk && subareaOk && searchOk && freeOk && lgbtqOk && picksOk && soldoutOk && starOk && todOk && timePastOk;
               if (m.hidden === isVisible) {{ m.hidden = !isVisible; li.classList.toggle('hidden', !isVisible); }}
               if (isVisible) {{
@@ -9683,7 +9763,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
             const picksOk = !picksOnly || li.dataset.highlight === 'true';
             const soldoutOk = !skipSoldout || li.dataset.soldout !== 'true';
             const searchOk = !searchText || li.textContent.toLowerCase().includes(searchText);
-            const genreOk = genreOkFor(li.dataset.bucket, li.dataset.genre);
+            const genreOk = genreOkFor(li.dataset.bucket, li.dataset.genre, li.dataset.cat);
             const isVisible = catOk && genreOk && venueOk && recurOk && cityOk && subareaOk && searchOk && freeOk && lgbtqOk && picksOk && soldoutOk;
             li.classList.toggle('hidden', !isVisible);
           }});
@@ -9949,6 +10029,13 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     if (freeOnlyChk) freeOnlyChk.addEventListener('change', apply);
     catBoxes.forEach(b => b.addEventListener('change', () => {{
       if (b.value === MUSIC_BUCKET) genreBoxes.forEach(g => {{ g.checked = b.checked; }});
+      if (b.value === ARTS_BUCKET) artsBoxes.forEach(a => {{ a.checked = b.checked; }});
+      syncSubgenreUI();
+      apply();
+    }}));
+    artsBoxes.forEach(a => a.addEventListener('change', () => {{
+      const artsBox = Array.from(catBoxes).find(b => b.value === ARTS_BUCKET);
+      if (artsBox) artsBox.checked = Array.from(artsBoxes).some(x => x.checked);
       syncSubgenreUI();
       apply();
     }}));
@@ -10006,8 +10093,8 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     recurBoxes.forEach(b => b.addEventListener('change', apply));
     cityBoxes.forEach(b => b.addEventListener('change', apply));
     searchInput.addEventListener('input', apply);
-    document.getElementById('cat-all').addEventListener('click', () => {{ catBoxes.forEach(b => b.checked = true); genreBoxes.forEach(g => g.checked = true); syncSubgenreUI(); apply(); }});
-    document.getElementById('cat-none').addEventListener('click', () => {{ catBoxes.forEach(b => b.checked = false); genreBoxes.forEach(g => g.checked = false); syncSubgenreUI(); apply(); }});
+    document.getElementById('cat-all').addEventListener('click', () => {{ catBoxes.forEach(b => b.checked = true); genreBoxes.forEach(g => g.checked = true); artsBoxes.forEach(a => a.checked = true); syncSubgenreUI(); apply(); }});
+    document.getElementById('cat-none').addEventListener('click', () => {{ catBoxes.forEach(b => b.checked = false); genreBoxes.forEach(g => g.checked = false); artsBoxes.forEach(a => a.checked = false); syncSubgenreUI(); apply(); }});
     document.getElementById('venue-all').addEventListener('click', () => {{
       venueBoxes.forEach(b => b.checked = true);
       try {{ localStorage.removeItem('{storage_prefix}nyc_saved_venues'); }} catch (_) {{}}
@@ -10033,6 +10120,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
       activeSubarea = 'all';
       catBoxes.forEach(b => b.checked = isDefaultCat(b));
       genreBoxes.forEach(g => g.checked = true);
+      artsBoxes.forEach(a => a.checked = true);
       syncSubgenreUI();
       setDefaultCities();
       recurBoxes.forEach(b => b.checked = true);
@@ -10513,6 +10601,14 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     if (btnCloseSubmit) btnCloseSubmit.addEventListener('click', closeSubmitModal);
     if (btnCancelSubmit) btnCancelSubmit.addEventListener('click', closeSubmitModal);
     if (btnCancelVenue) btnCancelVenue.addEventListener('click', closeSubmitModal);
+
+    // "Suggest a gallery or show" on /exhibitions/ links here as /?suggest=art
+    const suggestType = new URLSearchParams(location.search).get('suggest');
+    if (suggestType) {{
+      openSubmitModal('venue');
+      const vnCategory = document.getElementById('vn-category');
+      if (vnCategory && [...vnCategory.options].some((o) => o.value === suggestType)) vnCategory.value = suggestType;
+    }}
 
     if (submitModal) {{
       submitModal.addEventListener('click', (e) => {{

@@ -308,7 +308,7 @@ HUBS = {
         "title": "Stand-Up Comedy Shows in NYC", "cats": {"comedy"}, "style": "comedy",
         "limit": comedy_hub.CARD_LIMIT,
         "subtitle": "Stand-up, improv, and open mics at the Comedy Cellar, The Stand, Caveat, The Bell House, and more.",
-        "badge": "COMEDY", "query": "#cat=Arts+%26+culture",
+        "badge": "COMEDY", "query": "#cat=Stage&q=comedy",
     },
     "tech": {
         "title": "NYC Tech, AI & Startup Events", "cats": {"tech"}, "style": "tech",
@@ -317,10 +317,10 @@ HUBS = {
         "badge": "TECH & AI", "query": "#cat=Tech+%26+Startups",
     },
     "theater": {
-        "title": "Broadway, Off-Broadway & Theater in NYC", "bucket": "Theater", "style": "theater",
+        "title": "Broadway, Off-Broadway & Theater in NYC", "cats": {"theater"}, "style": "theater",
         "limit": 2000,
         "subtitle": "Broadway and off-Broadway performances, cabaret, drag, and dance across New York City.",
-        "badge": "THEATER", "query": "#cat=Theater",
+        "badge": "THEATER", "query": "#cat=Stage",
     },
     "run-clubs": {
         "title": "Run Clubs & Group Runs in NYC",
@@ -403,7 +403,7 @@ HUBS = {
     "karaoke": {
         "title": "Karaoke, Open Mics & Spoken Word in NYC", "niche": "karaoke",
         "subtitle": "Live band karaoke, music and comedy open mics, poetry slams, and sing-alongs across NYC.",
-        "badge": "KARAOKE & OPEN MICS", "query": "#cat=Social+%26+community&q=karaoke",
+        "badge": "KARAOKE & OPEN MICS", "query": "#q=karaoke",
     },
     "fitness": {
         "title": "Run Clubs, Yoga, Hikes & Group Fitness in NYC", "niche": "fitness",
@@ -805,7 +805,7 @@ _HUB_CSS = """
     .hub-nav { min-width:0; flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; }
     .hub-nav::-webkit-scrollbar { display:none; }
     .hub-nav a { flex-shrink:0; }
-    .hub-nav a.active { flex-shrink:1; min-width:4em; overflow:hidden; text-overflow:ellipsis; }
+    .hub-nav a.active { max-width:20em; overflow:hidden; text-overflow:ellipsis; }
     header .hub-theme-toggle { flex-shrink:0; }
   }
   @media (max-width:760px) {

@@ -128,6 +128,7 @@ python3 -m unittest discover tests
 python3 scripts/generate_this_week_flyer.py   # weekly Instagram carousel -> instagram/this_week_slide{1,2}.png
 python3 scripts/generate_reddit_roundup.py    # weekend roundup in Reddit Markdown -> reddit_roundup.md
 python3 scripts/check_links.py --date 2026-11-06   # find dead event links
+python3 scripts/blank_sources.py          # sources that used to have events and have been blank for 3+ weeks
 python3 scripts/audit_coverage.py newsletter.txt   # what share of an outside list do we have? which venues to add?
 python3 scripts/ping_indexnow.py --force       # notify Bing/IndexNow engines now (CI does this every 6h)
 ```

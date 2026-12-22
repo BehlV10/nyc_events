@@ -1015,19 +1015,6 @@
       "check": "Bronx sweep"
     },
     {
-      "name": "Voelker Orth Museum (own calendar)",
-      "venue": "Voelker Orth Museum",
-      "url": "https://vomuseum.org/events",
-      "scraper": "squarespace",
-      "kwargs": {
-        "venue": "Voelker Orth Museum",
-        "address": "149-19 38th Ave, Flushing, NY 11354"
-      },
-      "default_category": "community",
-      "added": "2026-12-20",
-      "drop_re": "(?i)^(?:test event|sample\\b.*)$"
-    },
-    {
       "name": "Pride Center of Staten Island (own calendar)",
       "venue": "Pride Center of Staten Island",
       "url": "https://www.pridecentersi.org/pc-calendar",

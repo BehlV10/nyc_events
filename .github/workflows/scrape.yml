@@ -82,6 +82,15 @@ jobs:
           fi
           rm -f events.json.snapshot sf_events.json.snapshot chi_events.json.snapshot
 
+      # A push that reuses the snapshot still scrapes the sources added since it (a merged source PR, or
+      # one the Add Event check merged), so they show up now rather than at the next full scrape. A full
+      # scrape started for a new source can be replaced in the queue by a later push; this catches it.
+      - name: Scrape sources added since the snapshot
+        if: steps.restore.outputs.scrape == 'false'
+        continue-on-error: true
+        timeout-minutes: 10
+        run: python scripts/scrape_sources.py --file events.json --new --max 40
+
       # A push that reuses the snapshot still has to pick up community events approved since the last
       # scrape (a merged submission pull request), or they'd wait for the next full scrape.
       - name: Add newly approved community events to the snapshot

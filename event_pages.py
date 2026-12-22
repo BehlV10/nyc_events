@@ -113,7 +113,7 @@ def event_href(slug, prefix="../../"):
 def _when(e):
     t = e["_time"]
     if e.get("_time_unknown") or not (t.hour or t.minute):
-        return t.strftime("%a, %b %-d") + " · time TBA"
+        return t.strftime("%a, %b %-d") + (" · all day" if e.get("all_day") else " · time TBA")
     return t.strftime("%a, %b %-d · %-I:%M %p").replace(":00 ", " ")
 
 

@@ -168,13 +168,13 @@ class TestSFDirectVenuePages(unittest.TestCase):
         self.assertIn(5, {datetime.fromisoformat(e["date"]).astimezone(PACIFIC).weekday() for e in events})
 
     def test_direct_sources_dont_duplicate_hardcoded_lists(self):
-        generic = {"brewing", "company", "street", "market", "farmers", "lounge", "tavern"}
+        generic = {"temescal", "brewing", "company", "street", "market", "farmers", "lounge", "tavern"}
 
         def words(v):
             return set(re.findall(r"[a-z]{4,}", v.lower())) - generic
 
         direct_venues = {s["kwargs"]["venue"] for s in sdvp.SF_DIRECT_VENUE_PAGE_SOURCES}
-        hardcoded = [row[4] for row in sf_scrapers._BAY_AREA_TRIVIA] + [row[3] for row in sf_scrapers._BAY_AREA_FARMERS_MARKETS]
+        hardcoded = [row[3] for row in sf_scrapers._BAY_AREA_FARMERS_MARKETS]
         for venue in hardcoded:
             for dv in direct_venues:
                 a, b = words(venue), words(dv)

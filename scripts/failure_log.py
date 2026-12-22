@@ -123,7 +123,19 @@ def write_csv(path, fields, rows):
     os.replace(tmp, path)
 
 
-def run(status_path, site, where, deployed, log_dir=DEFAULT_DIR, dry_run=False, now=None):
+EXHIBITION = "Exhibitions: "
+
+
+def exhibition_rows(today=None):
+    """Venues of the exhibitions page that need a look (blank for weeks, or a hand-kept museum running out of shows)."""
+    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    import exhibitions as ex
+    today = today or datetime.now(timezone.utc).date()
+    return [{"source": EXHIBITION + name, "status": "empty", "error": why, "url": url}
+            for name, why, url in ex.watch_list(ex.load_snapshot(), ex.load_venues(), today)]
+
+
+def run(status_path, site, where, deployed, log_dir=DEFAULT_DIR, dry_run=False, now=None, extra=None):
     with open(status_path, encoding="utf-8") as f:
         report = json.load(f)
     rows = report.get("sources") or []
@@ -132,6 +144,7 @@ def run(status_path, site, where, deployed, log_dir=DEFAULT_DIR, dry_run=False, 
     today = ran_at[:10]
     counts = {k: sum(1 for r in rows if r.get("status") == k) for k in ("ok", "empty", "refused", "error", "skipped")}
     failing = {r["source"]: r for r in rows if r.get("source") and is_failure(r)}
+    failing.update({r["source"]: r for r in extra or ()})
     quiet = sum(1 for r in rows if is_quiet(r))
     summary = (f"{site}: {len(rows)} sources, {counts['ok']} ok, {counts['empty']} empty "
                f"({quiet} quiet, with events after two weeks), "
@@ -187,11 +200,13 @@ def run(status_path, site, where, deployed, log_dir=DEFAULT_DIR, dry_run=False, 
 
     working = {r["source"] for r in rows if r.get("source") and not is_failure(r)}
     rows_by_name = {r["source"]: r for r in rows if r.get("source")}
+    if extra is not None:
+        working |= {name for name in existing if (name or "").startswith(EXHIBITION) and name not in failing}
     for name, row in existing.items():
         if name in working and row.get("Status") != "Recovered":
             row["Status"] = "Recovered"
             note = (f"Quiet on {today}: next event {rows_by_name[name]['next_event']}."
-                    if is_quiet(rows_by_name[name]) else f"Working again on {today}.")
+                    if is_quiet(rows_by_name.get(name, {})) else f"Working again on {today}.")
             row["Notes"] = f"{row['Notes']} {note}".strip() if row.get("Notes") else note
             recovered += 1
 
@@ -215,7 +230,12 @@ def main(argv=None):
         print(f"{a.status} not found; skipping failure log.")
         return 0
     try:
-        run(a.status, a.site, a.where, a.deployed, log_dir=a.dir, dry_run=a.dry_run)
+        extra = exhibition_rows()
+    except Exception as e:
+        extra = None
+        print(f"Exhibition venues not checked: {e}")
+    try:
+        run(a.status, a.site, a.where, a.deployed, log_dir=a.dir, dry_run=a.dry_run, extra=extra)
     except Exception as e:  # never block the deploy
         print(f"Failure log skipped: {e}")
     return 0

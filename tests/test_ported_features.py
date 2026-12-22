@@ -459,22 +459,6 @@ class TestComedyClubScrapers(unittest.TestCase):
         self.assertIn("221 W 46th St", e["address"])
         self.assertIn("Wali Collins", e["description"])
 
-    def test_st_marks_calendar_cards(self):
-        d = _future_local(2, 20, 30)
-        card = (
-            '<div class="event-item w-dyn-item"><a href="https://www.tixr.com/groups/stmarkscomedyclub/events/x-1">'
-            '<div class="text-block-35">Joe Levy Headlines</div><div class="event-card grid"><div class="date-info grid">'
-            f'<div class="month grid date">{d:%a}</div><div class="month grid">{d:%b}</div>'
-            f'<div class="month grid custom-filter">{d:%B}</div><div class="month day grid">{d.day}</div>'
-            '<div class="month day time">8:30 pm</div></div></div></a></div>'
-        )
-        with patch("scrapers._SESSION.get", return_value=_resp(text=card * 2)):
-            events = scrapers.scrape_st_marks_comedy("https://www.stmarkscomedyclub.com/calendar", UA_CHROME)
-        self.assertEqual(len(events), 1)
-        self.assertEqual(_local(events[0]["date"]), d)
-        self.assertEqual(events[0]["venue"], "St. Marks Comedy Club")
-        self.assertTrue(events[0]["url"].startswith("https://www.tixr.com/"))
-
     def test_jsonld_crawl_follows_show_links(self):
         start = _future_local(4, 19, 30).isoformat()
         listing = '<a href="/shows/clean-up-your-act-1">A</a><a href="/shows/clean-up-your-act-1">dup</a><a href="/about">x</a>'

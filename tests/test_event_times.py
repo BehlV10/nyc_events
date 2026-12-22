@@ -28,10 +28,8 @@ class EnrichEventTimes(unittest.TestCase):
         self.run_enrich([e], {e["url"]: "2099-11-09T18:30:00-05:00"})
         self.assertEqual(e["date"], "2099-11-09T23:30:00+00:00")
 
-    def test_a_page_time_clears_the_time_unknown_flag(self):
-        # The JSON-LD reader flags date-only listings; left set, pages show "All day" over the real time.
-        e = {"name": "Beginner Tango", "date": "2099-11-09T05:00:00+00:00", "time_unknown": True,
-             "url": "https://www.danceus.org/event/1/beginner-tango/"}
+    def test_a_timed_listing_is_no_longer_marked_unknown(self):
+        e = {"name": "Class", "date": "2099-11-09T05:00:00+00:00", "url": "https://www.danceus.org/event/1/x/", "time_unknown": True}
         self.run_enrich([e], {e["url"]: "2099-11-09T18:30:00-05:00"})
         self.assertNotIn("time_unknown", e)
 

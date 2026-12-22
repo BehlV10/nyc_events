@@ -51,7 +51,7 @@ BOROUGH_CAPS = {"manhattan": 7, "brooklyn": 5, "queens": 3, "bronx": 2, "staten_
 BOROUGH_HEADINGS = {"manhattan": "🗽 MANHATTAN", "brooklyn": "🌉 BROOKLYN", "queens": "🚇 QUEENS",
                     "bronx": "⚾ THE BRONX", "staten_island": "⛴️ STATEN ISLAND"}
 SKIP_BUCKETS = {"Classes & Services", "Deals & Specials", "Tech & Startups"}
-STAGE = "Theater"
+STAGE = "Stage"
 
 # The places that weekly list leans on: arenas, theaters, the big rock clubs, comedy clubs,
 # museums. Their shows are what most readers are scanning for.
