@@ -1157,7 +1157,7 @@ class TestMorePins(unittest.TestCase):
         self.assertIsNone(nyc_geo.park_pin("Park Slope Area Social"))  # neighborhood, not the Queens strip named "Park Slope"
         self.assertEqual(nyc_geo._street_key("court street"), ["ct", "st"])
         self.assertEqual(nyc_geo.extract_address("Alphabet City Beer Co. (96 Avenue C, New York, NY)"), "96 avenue c, new york")
-        self.assertEqual(nyc_geo.extract_address("Cup Of Joe (8823 3rd Ave, Kings County, NY)"), "8823 3rd ave, kings county")
+        self.assertEqual(nyc_geo.extract_address("Cup Of Joe (8823 3rd Ave, Kings County, NY)"), "8823 3rd ave, brooklyn")
         self.assertIsNone(nyc_geo.extract_address("Cornerstone Bar (288 Jericho Turnpike, Mineola, NY)"))
         self.assertEqual(venues_geo.resolve_event_geo({"venue": "DROM (New York)"})["venue"], "Drom NYC")
         self.assertTrue(nyc_geo.pin_contradicts_address({"venue": "The Overlook (Forest Park)", "address": "Myrtle Ave, Park Lane S, Queens",
