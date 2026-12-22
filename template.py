@@ -9927,7 +9927,8 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
                   past: li.classList.contains('past-time'),
                 }};
               }}
-              const venueOk = venues.has(m.venue) || (m.presenter && venues.has(m.presenter));
+              // a real true/false: '' here (no presenter) counted the card as hidden without ever hiding it
+              const venueOk = venues.has(m.venue) || (!!m.presenter && venues.has(m.presenter));
               const recurOk = recurs.has(m.recur);
               const cityOk = cities.has(m.city);
               const subareaOk = (activeSubarea === 'all') || (m.subarea === activeSubarea);
