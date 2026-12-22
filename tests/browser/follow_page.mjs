@@ -96,7 +96,7 @@ if (out.home) {
 
 // Followed under a name the site no longer uses
 out.renamed = await run(`(async () => { const P = await (await fetch('${root}my-venues/places.json')).json(), v = P.v.find(x => x[0] === '${venue}');
-  localStorage.setItem('nyc_following', JSON.stringify({ v: 1, p: { 'v:an-old-name': { n: 'Old ' + v[1], ll: v[4], t: 5 }, 'v:closed-cafe': { n: 'Closed Cafe', ll: '40.1,-73.1', t: 6 } } })); return v[1]; })()`);
+  localStorage.setItem('nyc_following', JSON.stringify({ v: 1, p: { 'v:an-old-name': { n: v[1] + ' NYC', ll: v[4], t: 5 }, 'v:closed-cafe': { n: 'Closed Cafe', ll: '40.1,-73.1', t: 6 } } })); return v[1]; })()`);
 await go("my-venues/");
 await sleep(500);
 out.moved = await run(`({ saved: ${list}, note: document.getElementById('mv-note').textContent, quiet: [...document.querySelectorAll('#mv-places small')].map(e => e.textContent) })`);

@@ -26,6 +26,8 @@ jobs:
           sleep 2
           node tests/browser/follow_page.mjs "$(which google-chrome)" http://127.0.0.1:8123/ 9333 the-bell-house bossa-nova-civic-club bushwick proto-tmp/shots \
             v.smalls-jazz-club,v.comedy-cellar,v.joes-pub | tee proto-tmp/shots/result.json
+          cp proto-tmp/demo.html "$RUNNER_TEMP/site/demo.html"
+          node proto-tmp/demo.mjs "$(which google-chrome)" http://127.0.0.1:8123/demo.html proto-tmp/shots | tee proto-tmp/shots/demo.json
       - name: Keep the pictures on this branch
         if: always()
         run: |

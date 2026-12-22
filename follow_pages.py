@@ -22,7 +22,6 @@ Moving to another phone or computer: a link that holds only the place names (/my
 browser shows them and asks before adding. The same link, bookmarked, brings the list back if a browser clears it.
 """
 
-import hashlib
 import json
 import os
 from datetime import timedelta
@@ -56,6 +55,7 @@ CSS = """
   .fol[aria-pressed="true"] { background:color-mix(in srgb, var(--accent) 18%, transparent); color:var(--fg); }
   .fol:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
   .ev-panel .fol { margin:8px 0 0; }
+  .hood-hero > .fol { margin:14px 0 6px; }
   .my-venues-pill { position:fixed; left:16px; bottom:calc(16px + env(safe-area-inset-bottom, 0px)); z-index:900; background:var(--card); color:var(--fg);
     border:1px solid var(--accent); font-weight:700; font-size:14px; padding:11px 16px; border-radius:999px; text-decoration:none; box-shadow:0 6px 20px rgba(0,0,0,.35); }
   .my-venues-pill[hidden] { display:none; }
@@ -172,12 +172,9 @@ FOLLOW_JS = r"""// follow_pages.py: the places this browser follows. Kept in loc
 """
 
 
-def version():
-    return hashlib.md5(FOLLOW_JS.encode("utf-8")).hexdigest()[:8]
-
-
 def script_tag(prefix):
-    return f'<script defer src="{prefix}{SLUG}/follow.js?v={version()}"></script>'
+    """No ?v= on it: it's on every page, and a new version would mean uploading all of them again."""
+    return f'<script defer src="{prefix}{SLUG}/follow.js"></script>'
 
 
 # --- the page -------------------------------------------------------------------------------------------------
@@ -296,7 +293,7 @@ function collect(){
 function draw(){
   var P=F.all(), keys=Object.keys(P), got=collect(), dates=Object.keys(got.by).sort(), html='';
   if(only&&!P[only]){only=''; return draw();}
-  $('mv-empty').hidden=!!keys.length||!!importing; $('mv-main').hidden=!keys.length;
+  $('mv-empty').hidden=!!keys.length||!!importing; $('mv-main').hidden=!keys.length; $('mv-foot').hidden=!!importing;
   dates.slice(0,days).forEach(function(d){
     var dt=new Date(d+'T12:00:00Z'), rows=[], more=[];
     Object.keys(got.by[d]).forEach(function(k){
@@ -433,7 +430,7 @@ def render_page(venues, site_url=None):
         f'{escape(" · ".join(x for x in (venue_pages.venue_kind(v), v["neighborhood"]) if x))}</small></div>'
         f'{button("v", v["slug"], v["name"], pin_text(v))}</li>' for v in picks)
     chips = "".join(f'<button type="button" class="chip" data-when="{k}" aria-pressed="{str(k == "all").lower()}">{label}</button>'
-                    for k, label in (("all", "Everything"), ("today", "Today"), ("weekend", "This weekend"), ("week", "Next 7 days")))
+                    for k, label in (("all", "Everything"), ("today", "Today"), ("weekend", "Weekend"), ("week", "7 days")))
     main_html = f"""  <div id="mv">
   <div class="mv-hero"><h1>My venues</h1><p class="mv-sub" id="mv-sub" aria-live="polite"></p></div>
   <section class="mv-card" id="mv-import" hidden><h2 id="mv-import-title"></h2><p id="mv-import-list"></p>
@@ -450,7 +447,7 @@ def render_page(venues, site_url=None):
     <div class="mv-later" id="mv-later" hidden><button type="button" class="mv-btn" id="mv-later-btn">Show later dates</button></div>
     <section class="mv-manage"><h2>Places you follow</h2><ul class="mv-places" id="mv-places"></ul></section>
   </div>
-  <div class="mv-foot">
+  <div class="mv-foot" id="mv-foot">
     <section class="mv-card"><h2>Follow another place</h2><p class="mv-muted">Search every venue and neighborhood with events listed.</p>
       <input type="search" class="mv-find" id="mv-find" placeholder="Venue or neighborhood" aria-label="Find a venue or neighborhood" autocomplete="off">
       <ul class="mv-places" id="mv-hits" aria-live="polite"></ul></section>
@@ -462,7 +459,7 @@ def render_page(venues, site_url=None):
   <noscript><p class="v-empty">Your list is kept in your browser, so this page needs JavaScript.</p></noscript>
   </div>
 <script src="../neighborhoods/panel.js?v={NP._version(event_panel.script())}"></script>
-<script src="follow.js?v={version()}"></script>
+<script src="follow.js"></script>
 {PAGE_JS.replace("__ROW_JS__", NP.ROW_JS).replace("__INFO_JS__", NP.INFO_JS)}"""
     page = NP._shell(meta, [], main_html, "", "../")
     return page.replace("</style>", PAGE_CSS + "</style>", 1)

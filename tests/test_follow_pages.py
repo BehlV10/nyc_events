@@ -64,7 +64,7 @@ class Files(unittest.TestCase):
     def test_every_venue_page_has_a_button_and_its_events(self):
         page = self.read("venues", "bowery-ballroom", "index.html")
         self.assertIn('data-fol="v:bowery-ballroom" data-name="Bowery Ballroom" data-ll="40.72040,-73.99340"', page)
-        self.assertIn("my-venues/follow.js?v=" + F.version(), page)
+        self.assertIn("my-venues/follow.js'", page)
         nxt = json.loads(self.read("venues", "bowery-ballroom", "next.json"))
         self.assertEqual((nxt["name"], nxt["n"], len(nxt["rows"])), ("Bowery Ballroom", 5, 5))
         self.assertEqual(nxt["rows"][0]["vh"], "venues/bowery-ballroom/")
