@@ -541,8 +541,9 @@ _GUIDES = {"jazz_blues": "jazz", "electronic": "edm", "classical": "classical", 
            "family": "kids-family", "kids": "kids-family", "markets": "markets-festivals", "food": "food-drink", "dance": "dance"}
 
 
-def _chips_html(e, prefix):
-    """What it is and where, each linking to that guide or neighborhood page."""
+def _chips_html(e, prefix, hoods=None):
+    """What it is and where, each linking to that guide or neighborhood page. hoods: the neighborhoods that
+    have a page in this build (None: all). A quiet one without a page is named, not linked."""
     import neighborhood_pages as NP
     from scrapers import MUSIC_GENRES
     from template import event_genre
@@ -556,7 +557,7 @@ def _chips_html(e, prefix):
         chips.append((NP._cat_label(cat), _GUIDES.get(cat, "") and f"{_GUIDES[cat]}/"))
     hood = next((s for s in NP.areas_of(e) if NP.area_info(s)), None)
     if hood:
-        chips.append((NP.area_info(hood)["name"], f"neighborhoods/{hood}/"))
+        chips.append((NP.area_info(hood)["name"], f"neighborhoods/{hood}/" if hoods is None or hood in hoods else ""))
     return ('<ul class="chips">' + "".join(
         "<li>" + (f'<a href="{prefix}{href}">{escape(label)}</a>' if href else f"<span>{escape(label)}</span>") + "</li>"
         for label, href in chips) + "</ul>") if chips else ""
@@ -656,7 +657,7 @@ def _map_html(pin, venue, link, top=False):
             '<small>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors</small></div>')
 
 
-def render_event_page(page, site_url=None, around=None):
+def render_event_page(page, site_url=None, around=None, hoods=None):
     import comedy_hub
     import venue_info
     from venue_pages import display_venue, street_line, venue_href
@@ -731,7 +732,7 @@ def render_event_page(page, site_url=None, around=None):
     main = f"""<p class="crumbs"><a href="{prefix}">All events</a> › <a href="{prefix}{SLUG}/{day_slug}/">{escape(first['_time'].strftime('%A, %B %-d'))}</a></p>
 <h1>{escape(name)}</h1>
 <p class="when1">{escape(_when(first))}{f" · {escape(venue)}" if venue else ""}{f" · {escape(price)}" if price else ""}</p>
-{_chips_html(first, prefix)}
+{_chips_html(first, prefix, hoods)}
 <div class="acts"><a class="go" href="{escape(url)}" target="_blank" rel="noopener">Tickets &amp; details on {escape(source)} →</a>
 {star}
 {_calendar_html(first, name, place, url)}
@@ -809,6 +810,9 @@ def write_event_pages(base_dir, dated, site_url=None, now=None, pages=None):
     os.makedirs(root, exist_ok=True)
     days = _days(pages)
     around = Around(pages, now)
+    # Neighborhood pages are written first, and only for areas with something on in the next week or so
+    hood_root = os.path.join(base_dir, "neighborhoods")
+    hoods = set(os.listdir(hood_root)) if os.path.isdir(hood_root) else None
     keep = set(pages) | {d.isoformat() for d in days}
     for name in os.listdir(root):
         if os.path.isdir(os.path.join(root, name)) and name not in keep:
@@ -827,7 +831,7 @@ def write_event_pages(base_dir, dated, site_url=None, now=None, pages=None):
     for day, rows in days.items():
         put(day.isoformat(), render_day_page(day, rows, site_url))
     for slug, page in pages.items():
-        put(slug, render_event_page(page, site_url, around))
+        put(slug, render_event_page(page, site_url, around, hoods))
         sitemap.append((f"{SLUG}/{slug}/", "daily", "0.5"))
     live = _live_urls(site_url)
     if live is not None:

@@ -3265,6 +3265,13 @@
    "name": "Harlem Stage",
    "category": "theater",
    "added": "2026-12-20"
+  },
+  {
+   "id": "108486086741",
+   "kind": "organizer",
+   "name": "COSRAVES",
+   "category": "clubbing",
+   "added": "2026-12-22"
   }
  ],
  "excluded": [
