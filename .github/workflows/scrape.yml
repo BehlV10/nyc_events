@@ -159,9 +159,15 @@ jobs:
       # Also writes landing pages, sitemap/robots/llms.txt, RSS/iCal feeds, and OG images,
       # which ship in the Pages artifact below without being committed.
       - run: python server.py export html index.html
+        env:
+          # Film posters Wikipedia doesn't have (film_posters.py; skipped while unset)
+          TMDB_READ_TOKEN: ${{ secrets.TMDB_READ_TOKEN }}
       - run: cp index.html events.html
       - name: Export SF Bay Area subpage (/sanfrancisco/)
         continue-on-error: true
+        env:
+          # Film posters Wikipedia doesn't have (film_posters.py; skipped while unset)
+          TMDB_READ_TOKEN: ${{ secrets.TMDB_READ_TOKEN }}
         run: python server.py export sf html sanfrancisco/index.html
       - name: Export Chicago subpage (/chicago/)
         continue-on-error: true
