@@ -100,7 +100,7 @@ class TestCoverageAuditScrapers(unittest.TestCase):
         html = f'<html><script id="__NEXT_DATA__" type="application/json">{json.dumps(next_data)}</script></html>'
         with patch.object(scrapers, "fetch_soup", return_value=scrapers.BeautifulSoup(html, "html.parser")):
             evs = scrapers.scrape_tickeri_venue(
-                "https://www.tickeri.com/venues/3b5f12b9-dce1-4a45-952e-e95b6f5f9c64",
+                "https://www.tickeri.com/venues/fe2bc975-2a1a-4cf5-a43e-57bdf7f7e583",
                 scrapers.UA_CHROME,
                 venue="The Palace",
             )
