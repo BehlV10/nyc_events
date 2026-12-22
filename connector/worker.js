@@ -12,7 +12,7 @@ import { SKILLS } from "./skills.js";
 import { placeFor } from "./places.js";
 import { REDDIT_MAX_CHARS, collapseRepeats, defaultCount, isRoutine, postLength, postableLink, rankPicks, redditPost } from "./reddit_post.js";
 
-const SERVER_INFO = { name: "nyc-boston-events", title: "NYC Fun Events, Wicked Boston Events & SF Bay Area", version: "1.5.0" };
+const SERVER_INFO = { name: "nyc-boston-events", title: "NYC Fun Events, Wicked Boston Events & SF Bay Area", version: "1.5.1" };
 const PROTOCOL_VERSIONS = ["2025-06-18", "2025-03-26", "2024-11-05"];   // legacy era: initialize handshake
 const MODERN_VERSIONS = ["2026-07-28"];                                    // stateless: server/discover, per-request _meta
 const ALL_VERSIONS = [...MODERN_VERSIONS, ...PROTOCOL_VERSIONS];
@@ -72,11 +72,21 @@ const INSTRUCTIONS =
 
 // ---------- small helpers ----------
 
+const FORMATTERS = new Map();   // building an Intl.DateTimeFormat is slow: one per time zone
 function localParts(d = new Date(), tz = TZ) {
-  const p = Object.fromEntries(
-    new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit", weekday: "short", hour: "2-digit", hour12: false })
-      .formatToParts(d).map((x) => [x.type, x.value]));
+  let f = FORMATTERS.get(tz);
+  if (!f) FORMATTERS.set(tz, f = new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit", weekday: "short", hour: "2-digit", hour12: false }));
+  const p = Object.fromEntries(f.formatToParts(d).map((x) => [x.type, x.value]));
   return { date: `${p.year}-${p.month}-${p.day}`, weekday: p.weekday, hour: Number(p.hour) % 24 };
+}
+
+/** An event's local date and hour. The day files write each start in the city's own offset
+ * ("2026-12-22T19:00:00-05:00"), so read them off the text; anything else goes through the time zone. */
+function startParts(ev, tz) {
+  const m = /^(\d{4}-\d{2}-\d{2})T(\d{2}):\d{2}(?::\d{2}(?:\.\d+)?)?[+-]\d{2}:\d{2}$/.exec(ev.start || "");
+  if (m) return { date: m[1], hour: Number(m[2]) };
+  const p = localParts(new Date(ev.start), tz);
+  return { date: p.date, hour: p.hour };
 }
 
 function addDays(iso, n) {
@@ -301,13 +311,17 @@ export function eventPage(ev, city) {
 export function bestFirst(evs, city, most) {
   const tz = (CITIES[city] || CITIES.nyc).tz;
   const picks = evs.map((ev) => ({ ev, title: ev.title, url: ev.url, venue: ev.venue, category: ev.category,
-    date: localParts(new Date(ev.start), tz).date, rank: (ev.rank == null ? 50 : ev.rank) - (ev.sold_out ? 40 : 0) }));
+    date: startParts(ev, tz).date, rank: (ev.rank == null ? 50 : ev.rank) - (ev.sold_out ? 40 : 0) }));
   const keep = Math.max(most * 8, 300);
   let pool = picks;
   if (picks.length > keep) {
-    const byScore = [...picks].sort((a, b) => (b.rank - (isRoutine(b) ? 100 : 0)) - (a.rank - (isRoutine(a) ? 100 : 0)));
-    const chosen = new Set(byScore.slice(0, keep)), perDay = {};
-    for (const p of byScore) if ((perDay[p.date] = (perDay[p.date] || 0) + 1) <= 3) chosen.add(p);   // every day's best stays in
+    // Strongest by rank first (cheap), then the routine check (regexes) only on those candidates.
+    const byRank = [...picks].sort((a, b) => b.rank - a.rank);
+    const cands = new Set(byRank.slice(0, keep * 2)), perDay = {};
+    for (const p of byRank) if ((perDay[p.date] = (perDay[p.date] || 0) + 1) <= 3) cands.add(p);   // every day's best stays in
+    const scored = [...cands].map((p) => [p, p.rank - (isRoutine(p) ? 100 : 0)]).sort((a, b) => b[1] - a[1]);
+    const chosen = new Set(scored.slice(0, keep).map(([p]) => p)), seen = {};
+    for (const [p] of scored) if ((seen[p.date] = (seen[p.date] || 0) + 1) <= 3) chosen.add(p);
     pool = picks.filter((p) => chosen.has(p));
   }
   return rankPicks(pool, most, { linkPenalty: false }).map((p) => p.ev);
@@ -424,7 +438,7 @@ function applyFilters(evs, args, tonight, tz = TZ) {
     if (args.free_only && !ev.free) return false;
     if (args.max_price != null) { const p = minPrice(ev); if (p == null || p > args.max_price) return false; }
     if (q && !q.split(/\s+/).every((w) => norm(`${ev.title} ${ev.venue} ${ev.source} ${ev.category}`).includes(w))) return false;
-    const hour = ev.time_known === false ? null : localParts(new Date(ev.start), tz).hour;
+    const hour = ev.time_known === false ? null : startParts(ev, tz).hour;
     if (args.after_hour != null && (hour == null || hour < args.after_hour)) return false;
     if (tonight && (hour == null || hour < 17)) return false;
     if (new Date(ev.start) < new Date(Date.now() - 2 * 3600 * 1000)) return false;

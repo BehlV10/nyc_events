@@ -1,0 +1,28 @@
+name = "event-tally"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+workers_dev = false
+
+routes = [
+  { pattern = "nycfunevents.com/api/tally*", zone_name = "nycfunevents.com" },
+  { pattern = "www.nycfunevents.com/api/tally*", zone_name = "nycfunevents.com" },
+  { pattern = "wickedbostonevents.com/api/tally*", zone_name = "wickedbostonevents.com" },
+  { pattern = "www.wickedbostonevents.com/api/tally*", zone_name = "wickedbostonevents.com" },
+]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "event-tally"
+database_id = "874937fd-40e7-4b4a-8bec-8745c8089a6e"
+
+# 30 clicks a minute per visitor (approximate, per Cloudflare location, held in memory only).
+[[ratelimits]]
+name = "TALLY_RATE"
+namespace_id = "3001"
+  [ratelimits.simple]
+  limit = 30
+  period = 60
+
+# Off, so no per-request log lines are kept for clicks.
+[observability]
+enabled = false
