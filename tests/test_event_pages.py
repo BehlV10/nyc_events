@@ -218,6 +218,12 @@ class PageContentTest(unittest.TestCase):
         self.assertIn('href="../../jazz/"', chips)
         self.assertIn('href="../../neighborhoods/greenwich-village/"', chips)
 
+    def test_a_neighborhood_without_a_page_is_named_not_linked(self):
+        html = event_pages.render_event_page(self.page, SITE, self.around, hoods={"astoria"})
+        chips = html.split('class="chips"')[1].split("</ul>")[0]
+        self.assertNotIn("neighborhoods/greenwich-village/", chips)
+        self.assertIn("Greenwich Village", chips)
+
     def test_the_acts_other_rooms(self):
         self.assertIn("Far Room Test Hall", self._html("Jr Testman Quintet | Late Set").split("More dates for Jr Testman Quintet", 1)[1])
         self.assertNotIn("More dates for", self._html("Open Mic Night"))
