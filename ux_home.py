@@ -176,6 +176,17 @@ HOME_CSS = r"""
   .bucket.collapsed > .bucket-more, .bucket-more[hidden] { display:none; }
   .venue-tag .price { margin-left:0; }
   .cal-btn { font-size:13px; line-height:1; }
+  /* One color line per category, on the edge of the card */
+  .city-section, .city-section:first-child { border:0; border-radius:0; background:none; padding:0; }
+  .bucket { border-left:4px solid var(--accent); margin:0 0 0 -18px; padding:2px 0 2px 14px; }
+  .h2-now, .h2-filter { display:none; }
+  .day h2 { min-width:0; min-height:40px; box-sizing:border-box; }
+  .day h2.stuck > :not(.h2-now):not(.h2-filter) { display:none; }
+  .day h2.stuck .h2-now { display:flex; align-items:baseline; gap:8px; flex:1 1 auto; min-width:0; white-space:nowrap; font-size:15px; }
+  .h2-now > * { overflow:hidden; text-overflow:ellipsis; flex:0 1 auto; min-width:0; }
+  .h2-now .h2-day { flex:0 0 auto; }
+  .h2-now .h2-area { font-weight:500; color:var(--muted); flex-shrink:3; }
+  .h2-now .h2-cat:empty, .h2-now .h2-area:empty { display:none; }
   .event { cursor:pointer; }
   .ev-panel { position:fixed; inset:0 0 0 auto; width:min(460px, 100vw); height:100dvh; max-width:none; max-height:none; margin:0; padding:0; border:0; border-left:1px solid var(--border); background:var(--card); color:var(--fg); overflow-y:auto; overscroll-behavior:contain; font-size:15px; line-height:1.55; }
   .ev-panel::backdrop { background:rgba(5,7,12,.55); }
@@ -237,7 +248,7 @@ HOME_CSS = r"""
     .banner-title { font-size:24px; margin:0; }
     .banner-top-tag, .banner .greeting { display:none; }
     .layout > .mobile-filter-bar { display:none; }
-    .home-bar { position:sticky; top:0; z-index:40; background:var(--bg); margin:0 -6px; padding:6px; gap:6px; }
+    .home-bar { background:var(--bg); margin:0 -6px; padding:6px; gap:6px; }
     .home-bar .week-nav { flex-wrap:nowrap; justify-content:flex-start; overflow-x:auto; scrollbar-width:none; border:0; background:none; padding:0; gap:6px; }
     .home-bar .week-nav::-webkit-scrollbar, .quick-row::-webkit-scrollbar { display:none; }
     .home-bar .week-nav button { font-size:13px; font-weight:600; padding:0 13px; min-height:40px; background:var(--card); }
@@ -277,12 +288,16 @@ HOME_CSS = r"""
     .sheet-view .view-actions button, .sheet-view .sheet-row button { display:inline-flex; align-items:center; justify-content:center; flex:1 1 auto; min-height:44px; font:inherit; font-size:14px; font-weight:600; color:var(--fg); background:var(--card); border:1px solid var(--border); border-radius:999px; padding:0 14px; }
     .sheet-view .sheet-row { margin-bottom:10px; }
     .sheet-view .sheet-row button.active, .sheet-view .sheet-row button[aria-pressed="true"], .sheet-view .view-actions button[aria-pressed="true"] { background:var(--accent); color:#0c0e14; border-color:var(--accent); }
-    .day h2 { top:var(--bar-h, 0px); }
+    .day h2 { min-height:48px; padding:0; }
+    .day h2.stuck .h2-now { font-size:14px; gap:7px; }
+    .day h2.stuck .h2-filter { display:inline-flex; align-items:center; flex:0 0 auto; min-height:36px; padding:0 13px; border:1px solid var(--border); border-radius:999px; background:var(--bg); color:var(--fg); font:inherit; font-size:13px; font-weight:600; position:relative; }
+    .h2-filter::after { content:""; position:absolute; inset:-5px 0; }
     .bucket-head, .city-head { min-height:44px; }
     .past-banner-btn { min-height:40px; }
     /* One continuous list: a hairline between events, the time on the left, everything else beside it */
-    .city-section { border-left:0; padding-left:0; }
-    .event, .event:hover { display:grid; grid-template-columns:62px minmax(0, 1fr); gap:10px; padding:11px 4px; margin:0; background:none; border:0 !important; border-radius:0; transform:none; box-shadow:none; }
+    .bucket { margin:0 -8px; padding:0 6px 0 7px; }
+    .bucket-head { border-left:0; padding-left:3px; }
+    .event, .event:hover { display:grid; grid-template-columns:66px minmax(0, 1fr); gap:8px; padding:11px 4px; margin:0; background:none; border:0 !important; border-radius:0; transform:none; box-shadow:none; }
     .event + .event { border-top:1px solid var(--border) !important; }
     .event .what { padding-top:0; }
     .event .what > a { display:inline; }
@@ -806,7 +821,7 @@ HOME_JS = r"""
       const bucket = list[b._next], sec = bucket.closest('.city-section');
       if (sec) sec.classList.remove('collapsed');
       bucket.classList.remove('collapsed');
-      bucket.style.scrollMarginTop = `${(parseFloat(document.documentElement.style.getPropertyValue('--bar-h')) || 0) + 40}px`;
+      bucket.style.scrollMarginTop = `${uxPhone.matches ? 48 : 92}px`;
       uxScrollTo(bucket);
       const head = bucket.querySelector('.bucket-head');
       if (head) head.focus({ preventScroll: true });
@@ -1027,12 +1042,44 @@ HOME_JS = r"""
     }
 
     // The phone's day headings and time marks stick below the bar, whatever its height is.
-    const uxBar = uxEl('home-bar');
-    const uxBarHeight = () => document.documentElement.style.setProperty('--bar-h',
-      getComputedStyle(uxBar).position === 'sticky' ? `${Math.round(uxBar.getBoundingClientRect().height)}px` : '0px');
-    if (window.ResizeObserver) new ResizeObserver(uxBarHeight).observe(uxBar);
-    window.addEventListener('resize', uxBarHeight);
-    uxBarHeight();
+    // While a day scrolls by, its heading says which area and category you're in, with the filters one tap away.
+    let uxHead = null, uxHeadWait = false;
+    function uxHeadNow() {
+      uxHeadWait = false;
+      const top = uxPhone.matches || !uxEl('home-nav') ? 0 : 52;
+      const day = document.body.classList.contains('searching') ? null
+        : daySections.find(d => { const r = d.getBoundingClientRect(); return r.height && r.top < top - 20 && r.bottom > top + 90; });
+      const h2 = day ? day.querySelector('h2') : null;
+      if (uxHead && uxHead !== h2) { uxHead.classList.remove('stuck'); uxHead = null; }
+      if (!h2) return;
+      let now = h2._now;
+      if (!now || !now.isConnected) {
+        now = h2._now = document.createElement('span');
+        now.className = 'h2-now';
+        now.innerHTML = '<b class="h2-day"></b><span class="h2-area"></span><span class="h2-cat"></span>';
+        const f = document.createElement('button');
+        f.type = 'button'; f.className = 'h2-filter'; f.textContent = 'Filters';
+        f.addEventListener('click', () => mobileToggle.click());
+        h2.append(now, f);
+      }
+      const line = top + h2.offsetHeight + 24;
+      let bucket = null;
+      if (!uxByTime && !nearMeActive) day.querySelectorAll('.city-section:not(.empty) .bucket:not(.empty)').forEach(b => {
+        const r = b.getBoundingClientRect();
+        if (r.height && r.top <= line) bucket = b;
+      });
+      const pill = bucket && bucket.closest('.city-section').querySelector('.city-pill');
+      const area = activeSubarea === 'all' && pill ? pill.textContent.trim() : uxEl('area-label').textContent;
+      const set = (el, t) => { if (el.textContent !== t) el.textContent = t; };
+      set(now.children[0], uxDayWord(day.dataset.date, 0));
+      set(now.children[1], area);
+      set(now.children[2], bucket ? bucket.querySelector('.bucket-name').textContent : '');
+      now.children[2].style.color = bucket ? bucket.style.getPropertyValue('--accent') : '';
+      h2.classList.add('stuck');
+      uxHead = h2;
+    }
+    addEventListener('scroll', () => { if (!uxHeadWait) { uxHeadWait = true; requestAnimationFrame(uxHeadNow); } }, { passive: true });
+    window.addEventListener('resize', uxHeadNow);
 
     document.querySelector('.skip-link').addEventListener('click', e => {
       e.preventDefault();   // the address after # holds the filters, so don't replace it

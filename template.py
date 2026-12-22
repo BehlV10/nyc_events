@@ -3971,7 +3971,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
           </div>''' if is_today else ""
         return f'''
         <section class="{day_class}" data-date="{date_attr}">
-          <h2>{heading_html}<span class="count">{len(events)}</span></h2>
+          <h2><span class="h2-date">{heading_html}</span><span class="count">{len(events)}</span></h2>
           {past_banner_html}
           <div class="near-me-stream" style="display: none;"></div>
           <div class="cities">{"".join(city_blocks)}</div>
@@ -8437,7 +8437,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
         const shortStr = `${{MONTHS[dObj.getMonth()]}} ${{dObj.getDate()}}`;
         // "Today · Thursday, Nov 5", but just "Saturday, Nov 7" for other days (not "Saturday · Saturday")
         const prefix = diffDays === 0 ? 'Today' : diffDays === 1 ? 'Tomorrow' : diffDays === -1 ? 'Yesterday' : '';
-        h2.innerHTML = `${{prefix ? prefix + ' · ' : ''}}${{dayName}}, ${{shortStr}}${{countHtml}}`;
+        h2.innerHTML = `<span class="h2-date">${{prefix ? prefix + ' · ' : ''}}${{dayName}}, ${{shortStr}}</span>${{countHtml}}`;
         day._countEl = null;  // the heading was rebuilt, so the cached count element is gone
       }});
     }}

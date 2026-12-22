@@ -622,7 +622,7 @@ a.ch-feat-media:hover img {{ transform: scale(1.03); }}
 .ch-cta:hover {{ background: var(--c-red-hover); }}
 .ch-cta.soldout {{ background: var(--c-surface-2); color: var(--c-muted) !important; border: 1px solid var(--c-border); pointer-events: none; }}
 .ch-share {{
-  width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--c-border);
+  padding: 0 11px; height: 34px; font: inherit; font-size: 13px; font-weight: 600; border-radius: 8px; border: 1px solid var(--c-border);
   background: var(--c-surface); color: var(--c-muted); cursor: pointer; display: grid; place-items: center;
 }}
 .ch-share:hover {{ border-color: var(--c-red); color: var(--c-red); }}
@@ -679,7 +679,8 @@ a.ch-feat-media:hover img {{ transform: scale(1.03); }}
   .ch-cta {{ flex: 1; min-height: 44px; }}
   .ch-qk {{ min-height: 44px; }}
   .ch-near, .ch-select, .ch-input, .ch-reset {{ min-height: 44px; }}
-  .ch-card-actions .ch-share, .ch-card-actions .ev-star {{ width: 44px; height: 44px; }}
+  .ch-card-actions .ch-share {{ height: 44px; }}
+  .ch-card-actions .ev-star {{ width: 44px; height: 44px; }}
   .ch-chk {{ min-height: 40px; }}
   .ch-hero {{ padding: 20px 14px; }}
 }}
@@ -1413,7 +1414,7 @@ def card_html(s, v, styles=_COMEDY_STYLES):
             + f'<div class="ch-card-main"><h3 class="ch-card-title">{title_html}</h3><p class="ch-card-meta">{meta}</p>'
             + '</div></div><div class="ch-card-actions">' + cta + star_html(title, s.get("e"), v["n"], url, s["d"])
             + f'<button type="button" class="ch-share" title="Share show" aria-label="Share show" data-url="{_h(url)}" '
-            + f'data-title="{_h(title)}">⤴</button></div></div><div class="ch-tags">{tags}</div>{desc}</article>')
+            + f'data-title="{_h(title)}">Share</button></div></div><div class="ch-tags">{tags}</div>{desc}</article>')
 
 
 def first_page_size(shows, step=INITIAL_PAGE_SIZE, cap=FIRST_PAGE_MAX):
@@ -1650,8 +1651,8 @@ COMEDY_JS = """<script>
       if (navigator.share) navigator.share({ title: t, url: u }).catch(function () {});
       else if (navigator.clipboard) {
         navigator.clipboard.writeText(u);
-        sh.textContent = '✓';
-        setTimeout(function () { sh.textContent = '⤴'; }, 1200);
+        sh.textContent = 'Copied';
+        setTimeout(function () { sh.textContent = 'Share'; }, 1200);
       }
     }
   });
@@ -1689,7 +1690,7 @@ COMEDY_JS = """<script>
       (area ? ' · ' + esc(area) : '') + dist +
       (v.p ? ' · <a class="ch-venue-page" href="' + esc(v.p) + '">Venue info</a>' : '') + '</p>' +
       '</div></div><div class="ch-card-actions">' + cta + starHtml(s, v) +
-      '<button type="button" class="ch-share" title="Share show" aria-label="Share show" data-url="' + esc(s.u) + '" data-title="' + esc(s.t) + '">⤴</button>' +
+      '<button type="button" class="ch-share" title="Share show" aria-label="Share show" data-url="' + esc(s.u) + '" data-title="' + esc(s.t) + '">Share</button>' +
       '</div></div><div class="ch-tags">' + tags + '</div>' +
       (s.al ? '<p class="ch-also">' + esc(s.al) + '</p>' : '') +
       (s.x ? '<p class="ch-desc">' + esc(s.x) + '</p>' : '') + '</article>'

@@ -27,8 +27,10 @@ class PhoneCardTest(unittest.TestCase):
         self.assertIn("{geo_btn}", line2)
         self.assertIn("{cal_html}", line2)
 
-    def test_day_heading_still_sticks(self):
-        self.assertIn(".day h2 { top:var(--bar-h, 0px); }", HOME)
+    def test_day_heading_sticks_and_the_buttons_do_not(self):
+        self.assertIn("position: sticky", SRC[SRC.index("  .day h2 {{"):][:260])
+        self.assertNotIn(".home-bar { position:sticky", HOME)
+        self.assertIn("function uxHeadNow()", HOME)  # the heading names the area and category in view
 
     def test_no_scroll_box_ancestors(self):
         # overflow-x: hidden alone turns html/body and .layout into scroll boxes, so nothing
