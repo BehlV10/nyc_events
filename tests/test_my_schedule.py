@@ -51,6 +51,11 @@ class SchedulePage(unittest.TestCase):
         """Two Fridays three weeks apart read as "Sam's weekend"."""
         self.assertIn("span < 3 * 86400", self.page)
 
+    def test_calendar_button_is_hidden_until_something_is_saved(self):
+        """.actions sets display:flex, which beats the browser's own rule for the hidden attribute."""
+        self.assertIn('<div class="actions" id="actions" hidden>', self.page)
+        self.assertIn(".actions[hidden] { display: none; }", self.page)
+
     def test_is_tracked_by_git(self):
         """A bare "index.html" ignore rule hid this page, so it would never have deployed."""
         self.assertIn("!/schedule/index.html", read(".gitignore"))
