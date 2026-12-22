@@ -2973,7 +2973,13 @@ def _merge_duplicates(events, word_freq=None):
                     match[_k] = e[_k]
             if e.get("address") and not match.get("address") and not e.get("_venue_unknown") \
                     and not match.get("_venue_unknown") and _same_physical_venue(e, match):
-                match["address"] = e["address"]
+                # ...and only when it agrees with where the card already is ("Party in New Jersey" merged with a
+                # Brooklyn one, a Long Island City bar's trivia listed at its Brooklyn room)
+                moved = {k: v for k, v in dict(match, address=e["address"]).items() if k not in _MEMO_KEYS}
+                area = lambda x: _event_city(x.get("venue"), x.get("_source_venue"), resolve_event_geo(x), x)
+                if area(moved) == area({k: v for k, v in match.items() if k not in _MEMO_KEYS}):
+                    match["address"] = e["address"]
+                    match["_address_for"] = match.get("venue")
             if not match.get("end") and not match.get("ends_at") and match.get("_time") == e.get("_time"):
                 _end = e.get("ends_at") or e.get("end")
                 if _end:
@@ -2999,6 +3005,10 @@ def _merge_duplicates(events, word_freq=None):
     for ev in out:
         for k in _MEMO_KEYS:
             ev.pop(k, None)
+        # A later copy moved the card to another venue: the address borrowed for the first one goes
+        borrowed_for = ev.pop("_address_for", None)
+        if borrowed_for and not _plain_venue_words(borrowed_for) & _plain_venue_words(ev.get("venue")):
+            ev.pop("address", None)
         if "google.com/search" in (ev.get("url") or "") or not ev.get("url"):
             v_cal = known_venue_calendar(ev.get("venue"))
             if v_cal:

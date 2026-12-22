@@ -126,6 +126,17 @@ class MergeKeepsDetailsTest(unittest.TestCase):
         self.assertEqual(events[0]["about"], "Rotating band leaders, nightly.")
         self.assertTrue(events[0]["ends_at"])
 
+    def test_an_address_in_another_borough_is_not_taken(self):
+        t = _day_at(1, 19)
+        dated = _dated({
+            "DoNYC Citywide": [("Focal Point Trivia Night", t, {"venue": "Focal Point Beer (Long Island City)", "category": "gaming",
+                                                                 "url": "https://donyc.com/events/f"})],
+            "Focal Feed": [("Focal Point Trivia Night", t, {"venue": "Focal Point Beer", "category": "gaming", "url": "https://focal.example/events/f",
+                                                             "address": "12 Smith St, Brooklyn, NY 11201"})],
+        })
+        events = [e for _d, evs in dated for e in evs]
+        self.assertFalse(any("Long Island City" in e["venue"] and "Brooklyn" in (e.get("address") or "") for e in events))
+
 
 if __name__ == "__main__":
     unittest.main()
