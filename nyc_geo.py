@@ -255,9 +255,18 @@ def outside_area(text, lat=None, lng=None):
     return "outside_other"
 
 
+_CITY_NAMES_RE = re.compile(r"long island city|\bwestchester (?=(?:sq|square|ave|avenue)\b)")
+
+
+def city_names_out(low):
+    """Lowercase text without the city's own names that sound suburban: Long Island City is in Queens, and
+    Westchester Square and Avenue are in the Bronx (Port Chester and White Plains name themselves)."""
+    return _CITY_NAMES_RE.sub("", low)
+
+
 def outside_nyc_text(text):
     """True when venue/address text names a place outside the five boroughs."""
-    h = f" {(text or '').lower()} ".replace("long island city", "")
+    h = city_names_out(f" {(text or '').lower()} ")
     if any(n in h for n in TRISTATE_NEEDLES):
         return True
     m = re.search(r"\b(\d{5})(?:-\d{4})?\b", h)
@@ -394,7 +403,7 @@ def city_level_only(address, venue=""):
 _SUFFIX = (r"st|street|ave|avenue|av|blvd|boulevard|rd|road|pl|place|pkwy|parkway|dr|drive|ln|lane|"
            r"ter|terrace|sq|square|way|plaza|plz|hwy|highway|ct|court|tpke|turnpike|broadway|bowery|loop|walk|slip|row")
 _ADDR_RE = re.compile(
-    r"\b(\d{1,5}(?:-\d{1,4})?)\s+((?:[nsew]\.?\s+|north\s+|south\s+|east\s+|west\s+)?"
+    r"\b(\d{1,5}(?:-\d{1,4})?)[a-d]?\s+((?:[nsew]\.?\s+|north\s+|south\s+|east\s+|west\s+)?"
     r"(?:broadway|bowery|avenue of the americas|ave(?:nue)?\.? [a-z](?![a-z])|(?:[a-z0-9.'&]+\s+){1,4}?(?:" + _SUFFIX + r")"
     r"(?:\.?\s+(?:s|south|ext|extension)(?=\.?\s*(?:[,(#]|\d|$|new york|brooklyn|manhattan)))?))\b\.?"
     r"(?:\s*(?:#|suite|ste\.?|fl\.?|floor|unit|apt\.?)\s*[\w-]+)?"
