@@ -120,6 +120,44 @@ class SecondCopiesTest(unittest.TestCase):
              "url": "https://www.smallslive.com/events/34786-in-the-cafe", "_time": WHEN + timedelta(hours=3)}
         self.assertEqual(len(self.fold(a, b)), 2)
 
+    def test_two_comedy_clubs_are_two_shows(self):
+        got = cards(
+            feed("Broadway Comedy Club", {"name": "Friday Night Stand Up Comedy", "venue": "Broadway Comedy Club",
+                                          "category": "comedy", "url": "https://broadwaycomedyclub.com/a"}),
+            feed("Greenwich Village Comedy Club", {"name": "Friday Night Stand Up Comedy Show",
+                                                   "venue": "Greenwich Village Comedy Club", "category": "comedy",
+                                                   "url": "https://greenwichvillagecomedyclub.com/b"}))
+        self.assertEqual(len(got), 2)
+
+    def test_new_years_parties_next_door_to_each_other(self):
+        got = cards(
+            feed("DoNYC Citywide",
+                 {"name": "New Year's Eve 2027 at Yard House Times Square", "venue": "Yard House - NYC", "url": "https://x.com/1"},
+                 {"name": "New Year's Eve 2027 at Haven Rooftop", "venue": "Haven Rooftop NYC", "url": "https://x.com/2"}),
+            feed("AllEvents NYC (All)",
+                 {"name": "NEW YEAR'S EVE at CANTINA AFTER DARK", "venue": "Cantina Rooftop", "url": "https://x.com/3"},
+                 {"name": "BallDrop.com Presents: Yard House Times Square New Years Eve", "venue": "Yard House",
+                  "url": "https://x.com/4"}),
+            feed("Partiful NYC", {"name": "New Year's Eve at Hotel Chantelle", "venue": "Hotel Chantelle", "url": "https://x.com/5"}),
+            feed("Dice.fm NYC", {"name": "&ME (Open-to-Close) - New Year's Eve",
+                                 "venue": "Duggal Greenhouse (Brooklyn Navy Yard) (New York)", "url": "https://x.com/6"}))
+        self.assertEqual(len(got), 5, got)  # only Yard House is listed twice
+
+    def test_one_bars_new_years_party_under_two_titles(self):
+        got = cards(
+            feed("DoNYC Citywide", {"name": "New Year's Eve 2027 at The Mean Fiddler", "venue": "The Mean Fiddler", "url": "https://x.com/1"}),
+            feed("AllEvents NYC (All)", {"name": "BallDrop.com Presents The Mean Fiddler's Times Square NYE Party",
+                                         "venue": "The Mean Fiddler", "url": "https://x.com/2"}))
+        self.assertEqual(len(got), 1, got)
+
+    def test_weak_venue_words(self):
+        words = T._plain_venue_words
+        self.assertEqual(words("Hotel Chantelle"), {"chantelle"})
+        self.assertEqual(words("High Bar New York"), {"high"})
+        self.assertFalse(words("High Bar Rooftop") & words("The High Note"))
+        self.assertFalse(words("Yard House") & words("Brooklyn Navy Yard"))
+        self.assertTrue(words("High Bar") & words("High Bar New York"))
+
 
 if __name__ == "__main__":
     unittest.main()
