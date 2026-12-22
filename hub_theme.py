@@ -340,42 +340,6 @@ STYLE_CSS["markets"] = """
   @media (max-width: 680px) { [data-theme="dark"] .mk-time-col { border-bottom-color:#3a2e26; } }
 """
 
-# DJ & EDM: designed dark (neon club). Light = daylight rave: white surfaces, the neon deepened so it reads
-# on white. The hero art stays a dark stage.
-STYLE_CSS["edm"] = """
-  [data-theme="light"] .edm-hub {
-    --bg:#f4f6fb; --card:#ffffff; --card-hover:#f2f5fb; --fg:#0f1424; --muted:#556079;
-    --cyan:#0891b2; --pink:#db2777; --purple:#7c3aed; --lime:#059669; --yellow:#a16207;
-    --border:rgba(8,145,178,0.22);
-  }
-  [data-theme="light"] .edm-hub header { background:rgba(255,255,255,.92) !important; }
-  [data-theme="light"] .edm-hub .logo { color:#0f1424 !important; }
-  [data-theme="light"] .edm-hub .logo span { text-shadow:none; }
-  [data-theme="light"] .edm-hub .hub-nav a.active { color:#fff; box-shadow:0 2px 10px rgba(8,145,178,.35); }
-  [data-theme="light"] .edm-stat { background:rgba(8,145,178,.08); color:#0e5a70; box-shadow:none; }
-  [data-theme="light"] .edm-hub .cta-btn { color:#fff; box-shadow:0 4px 14px rgba(8,145,178,.35); }
-  [data-theme="light"] .edm-sidebar { background:#ffffff; box-shadow:0 4px 16px rgba(15,20,36,.06); }
-  [data-theme="light"] .edm-sidebar-title, [data-theme="light"] .edm-hub .hub-day,
-  [data-theme="light"] .edm-card-title a { color:#0f1424; }
-  [data-theme="light"] .edm-reset-btn:hover { text-shadow:none; }
-  [data-theme="light"] .edm-select { background-color:#f6f8fc; color:#0f1424;
-    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none' stroke='%230891b2' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E"); }
-  [data-theme="light"] .edm-select:hover, [data-theme="light"] .edm-select:focus { box-shadow:0 0 0 3px rgba(8,145,178,.15); }
-  [data-theme="light"] .edm-city-section { background:rgba(255,255,255,.7); border-color:rgba(15,20,36,.08); }
-  [data-theme="light"] .edm-city-pill.city-manhattan { color:#0e7490; }
-  [data-theme="light"] .edm-city-pill.city-brooklyn { color:#be185d; }
-  [data-theme="light"] .edm-city-pill.city-queens { color:#b45309; }
-  [data-theme="light"] .edm-city-pill.city-bronx { color:#047857; }
-  [data-theme="light"] .edm-city-pill.city-citywide { color:#6d28d9; }
-  [data-theme="light"] .edm-city-head .count { background:rgba(15,20,36,.06); }
-  [data-theme="light"] .hub-card.edm-card { background:#ffffff; border-color:rgba(15,20,36,.09); }
-  [data-theme="light"] .hub-card.edm-card:hover { background:#f6f9fc; border-color:rgba(8,145,178,.35); }
-  [data-theme="light"] .edm-card-venue { color:#556079; }
-  [data-theme="light"] .edm-venue-link { color:#334060; }
-  [data-theme="light"] .edm-hub .badge-free { background:rgba(5,150,105,.10); color:#047857; border-color:#059669; }
-  [data-theme="light"] .edm-hub .badge-price { background:rgba(15,20,36,.06); }
-"""
-
 # Film: designed dark (cinema gold). It already uses the shared palette, so light mode only needs the
 # hard-coded dark borders and the gold deepened for white.
 STYLE_CSS["film"] = """

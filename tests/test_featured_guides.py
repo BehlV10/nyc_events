@@ -33,7 +33,7 @@ class FeaturedGuidesTests(unittest.TestCase):
     def test_only_curated_pages_are_featured(self):
         import comedy_hub
         carousel_hubs = {slug for slug, h in seo.HUBS.items() if h.get("style") in comedy_hub.PROFILES}
-        curated = carousel_hubs | {"film", "highlights", seo.GUIDE_SLUG, "summer-camps", "holiday", "free-museum-days"}
+        curated = carousel_hubs | {"film", "highlights", "dance-parties", seo.GUIDE_SLUG, "summer-camps", "holiday", "free-museum-days"}
         from datetime import date
         hrefs = [h.split("/")[0] for g in T._featured_guides(date(2026, 12, 1)) for h, _ in g[3]]
         self.assertEqual([h for h in hrefs if h not in curated], [])
@@ -72,7 +72,7 @@ class HeaderBar(unittest.TestCase):
             nav = seo._hub_nav(slug)
             self.assertIn(f'<a href="../{slug}/" class="active" aria-current="page">{label}</a>', nav)
             self.assertEqual(nav.count('aria-current="page"'), 1)
-        self.assertIn('href="../film/"', seo._hub_nav("edm"))
+        self.assertIn('href="../film/"', seo._hub_nav("dance-parties"))
 
     def test_a_page_outside_the_bar_is_added_highlighted(self):
         nav = seo._hub_nav("tech")

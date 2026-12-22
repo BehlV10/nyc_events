@@ -22,7 +22,7 @@ from urllib.parse import quote
 import camps
 import camps_hub
 import comedy_hub
-import edm_hub
+import dance_hub
 import guide_hubs
 import film_hub
 import holiday_hub
@@ -299,10 +299,10 @@ HUBS = {
         "subtitle": "Concerts at Brooklyn Steel, Webster Hall, Terminal 5, jazz clubs, and indie rooms across the city.",
         "badge": "LIVE MUSIC", "query": "#cat=Music+%26+nightlife",
     },
-    "edm": {
-        "title": "EDM, Techno & DJ Nights in NYC", "style": "edm", "limit": edm_hub.CARD_LIMIT,
-        "subtitle": "Techno, house, and dance parties at Nowadays, Elsewhere, Knockdown Center, Bossa Nova Civic Club, and more.",
-        "badge": "EDM & DJ NIGHTS", "query": "#cat=Music+%26+nightlife",
+    dance_hub.SLUG: {   # was /edm/: every dance party, not only electronic (dance_hub.py)
+        "title": "NYC Dance Parties, Club Nights & DJ Sets", "style": dance_hub.SLUG, "limit": dance_hub.CARD_LIMIT,
+        "subtitle": "House, techno, disco, reggaeton, soca, K-pop, emo nights and day parties on one list and one map, with times, prices and phone rules.",
+        "badge": "DANCE PARTIES", "query": "#cat=Music+%26+nightlife",
     },
     "comedy": {
         "title": "Stand-Up Comedy Shows in NYC", "cats": {"comedy"}, "style": "comedy",
@@ -806,7 +806,7 @@ def hub_events(hub, dated, limit=None):
             if not ((is_film and e.get("film_only")) or matches_niche(hub["niche"], e)):
                 continue
         else:
-            if hub.get("style") == "edm" and not edm_hub.is_edm_event(e):
+            if hub.get("style") == dance_hub.SLUG and not dance_hub.is_dance_party(e):
                 continue
             cat_ok = True
             if hub.get("cats") or hub.get("bucket"):
@@ -932,7 +932,7 @@ _CORE_NAV_SLUGS = (
     ("things-to-do", "Things to Do"),
     ("highlights", "Highlights"),
     ("music", "Music"),
-    ("edm", "EDM"),
+    (dance_hub.SLUG, "Dance Parties"),
     ("comedy", "Comedy"),
     ("theater", "Theater"),
     ("film", "Film"),
@@ -1120,7 +1120,7 @@ def render_hub_page(slug, dated, site_url=None, max_events=120, info_out=None):
     is_camps = hub.get("style") == "camps"
     events = hub_events(hub, dated)
     city_of = lambda e: _event_city(e.get("venue"), e.get("_source_venue"), geo=resolve_event_geo(e), event=e)
-    if hub.get("style") in ("kids", "edm", "markets", "holiday", "film", "theater", "highlights", *guide_hubs.SPECS):
+    if hub.get("style") in ("kids", dance_hub.SLUG, "markets", "holiday", "film", "theater", "highlights", *guide_hubs.SPECS):
         events = [e for e in events if city_of(e) != "other"]  # the page is laid out by borough
     if is_camps:
         thin = is_thin(events["camps"])
@@ -1228,6 +1228,11 @@ def render_hub_page(slug, dated, site_url=None, max_events=120, info_out=None):
         hero, filters, body = camps_hub.render_body()
         extra_head, extra_css, foot_js = kids_hub._KIDS_FONTS, camps_hub._CAMPS_CSS, camps_hub._CAMPS_FILTER_JS
         body_tag = '<body class="camps-hub">'
+    elif hub.get("style") == dance_hub.SLUG:
+        files_out = info_out.setdefault("files", {}) if info_out is not None else None
+        hero, filters, body = dance_hub.render_body(events, city_of, _is_event_free, files_out=files_out, limit=max_events)
+        extra_head, extra_css, foot_js = dance_hub.HEAD, dance_hub.CSS, dance_hub.JS
+        body_tag = f'<body class="comedy-hub ch-{dance_hub.SLUG}">'
     elif hub.get("style") in comedy_hub.PROFILES:  # comedy, music, edm, markets, kids, theater: one layout (comedy_hub.py)
         files_out = info_out.setdefault("files", {}) if info_out is not None else None
         kind = hub["style"]
@@ -1303,6 +1308,7 @@ def render_hub_page(slug, dated, site_url=None, max_events=120, info_out=None):
         # the generic "Showing 1,500 of 2,476 upcoming listings" above it contradicted that.
         more = ""
 
+    ld_json = json.dumps(ld, ensure_ascii=False).replace("</", "<\\/")   # a title can't close the script tag
     subscribe_html = "" if is_camps else f'<p class="hub-subscribe">{subscribe_links_html(slug + "/", site_url, hub["title"])}</p>'
     more_guides_html = guide_hubs.related_html(slug, hoods=_borough_hoods(hub.get("city"), dated) if slug in _BOROUGH_HUBS else ())
 
@@ -1314,7 +1320,7 @@ def render_hub_page(slug, dated, site_url=None, max_events=120, info_out=None):
 {meta}
 {hub_theme.THEME_HEAD_JS}
 {extra_head}
-<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
+<script type="application/ld+json">{ld_json}</script>
 <script type="application/ld+json">{json.dumps(crumbs, ensure_ascii=False)}</script>
 <style>{_HUB_CSS}{hub_theme.BASE_CSS}{extra_css}{hub_theme.STYLE_CSS.get(hub.get("style"), "")}</style>
 </head>
@@ -1598,7 +1604,7 @@ def build_llms_txt(total_events, n_sources, site_url=None, exclude=()):
 
 # Old hub URLs that moved; each gets a stub page that forwards to the new one.
 # old slug -> new slug, optionally with a #fragment the page opens at (used when the old URL had none)
-HUB_REDIRECTS = {"dj-techno-nights-nyc": "edm", "comedy-nyc": "comedy",
+HUB_REDIRECTS = {"dj-techno-nights-nyc": "dance-parties", "edm": "dance-parties", "comedy-nyc": "comedy",
                  # Christmas markets are the "Holiday & Winter" kind on the markets page now
                  "christmas-markets-nyc": "markets-festivals#type=holiday",
                  # The weekend/weekday hubs and guides were date slices of the same picks as Highlights.

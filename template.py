@@ -957,7 +957,7 @@ FEATURED_GUIDES = [
         ("comedy/", "Stand-up, improv & open mics"),
         ("film/", "Film: showtimes, 35mm & special screenings"),
     ]),
-    ("⚡", "DJ & Electronic", "#00f0ff", [("edm/", "Techno, house & dance parties")]),
+    ("⚡", "DJ & Electronic", "#00f0ff", [("dance-parties/", "Dance parties, club nights & a map")]),
     ("🛍️", "Markets & Festivals", "#ff8f75", [("markets-festivals/", "Farmers markets, fleas & craft fairs")]),
     ("👪", "For parents", "#f27e9a", [
         ("kids-family/", "Kids & family events"),
