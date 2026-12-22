@@ -49,6 +49,15 @@ class PageTimes(unittest.TestCase):
         self.assertEqual(S.performances_from_page(two, DAY, "Jazz Room"), [(18, 30), (21, 0)])
 
 
+    def test_theatre_guide_performance_list(self):
+        page = '"schemaRun":{"occurrences":[{"startsAt":"2030-11-18T14:00:00-05:00"},{"startsAt":"2030-11-18T19:30:00-05:00"},{"startsAt":"2030-11-19T14:00:00-05:00"}]}'
+        self.assertEqual(S.performances_from_page(page, DAY, "Nutcracker"), [(14, 0), (19, 30)])
+
+    def test_pinball_start_without_am_or_pm(self):
+        self.assertEqual(S._parse_ifpa_tournament("<p>Sign ups at 5, starts at 5:30. $10</p>")["hm"], (17, 30))
+        self.assertIsNone(S._parse_ifpa_tournament("<p>Signups: 3:00 PM</p>")["hm"])
+
+
 class FillMissingTimes(unittest.TestCase):
     def fill(self, events, page, cache=None):
         results = [{"venue": "Hall", "url": "https://h.example/", "events": events}]

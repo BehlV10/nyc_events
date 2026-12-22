@@ -15197,6 +15197,9 @@ def _parse_ifpa_tournament(page_html):
             out["hm"] = hm if hm != (0, 0) else None  # "12:00 am" is the form's empty value
     if not out["hm"]:  # many organisers leave the field empty and write "Starts 8PM" in the description
         clocks = {_clock_to_hm(m) for m in _IFPA_START_RE.finditer(soup.get_text(" ", strip=True))} - {None, (0, 0)}
+        if not clocks:  # "starts at 5:30", "Flipping starts 1:30": a bar's tournament, so the afternoon or evening
+            clocks = {(int(h) + 12, int(mi)) for h, mi in
+                      re.findall(r"\bstarts?\s+(?:at\s+|@\s*)?(1[01]|[1-9]):([0-5]\d)\b(?!\s*[ap]\.?\s?m)", soup.get_text(" ", strip=True), re.I)}
         out["hm"] = clocks.pop() if len(clocks) == 1 else None
     site = soup.find("a", string=re.compile(r"^\s*Website\s*$", re.I))
     if site and (site.get("href") or "").startswith("http"):
@@ -22151,6 +22154,11 @@ def performances_from_page(page, day, name):
                     if when:
                         when = when.astimezone(EASTERN)
                         found.add((when.hour, when.minute))
+    run = re.search(r'"schemaRun":\{"occurrences":\[(.*?)\]', page or "")  # New York Theatre Guide's performance list
+    for start in re.findall(r'"startsAt":"([^"]+)"', run.group(1)) if run and not found else []:
+        when = _parse_iso(start)
+        if when and when.astimezone(EASTERN).date() == day:
+            found.add((when.astimezone(EASTERN).hour, when.astimezone(EASTERN).minute))
     if len(found) < 2:
         text = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", page or "")))
         found = {_clock_to_hm(m) for m in re.finditer(
