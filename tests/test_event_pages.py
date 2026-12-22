@@ -72,6 +72,13 @@ class EventPagesTest(unittest.TestCase):
         self.assertIn(f'<link rel="canonical" href="{SITE}/e/{page["slug"]}/">', html)
         self.assertNotIn("?v=", html)  # no hourly cache-buster: unchanged pages aren't re-uploaded
 
+    def test_unknown_price_is_left_out_of_the_offer(self):
+        page = {"slug": "x", "events": [dict(self._page("Late Show")["events"][0], price=p) for p in (None, "$1,250")]}
+        unknown, known = (i["offers"] for i in event_pages._ld_events(page, SITE, "e/x/"))
+        self.assertNotIn("price", unknown)
+        self.assertNotIn("priceCurrency", unknown)
+        self.assertEqual((known["price"], known["priceCurrency"]), ("1250", "USD"))
+
     def test_write_pages_sitemap_and_cleanup(self):
         with tempfile.TemporaryDirectory() as d:
             stale = os.path.join(d, "e", "old-event-abc123")

@@ -378,7 +378,7 @@ def _ld_events(page, site_url, path):
         if not e.get("description") and e.get("about"):
             item["description"] = e["about"][:300]
         if "offers" not in item:  # still say where tickets and details are, without inventing a price
-            item["offers"] = {"@type": "Offer", "url": e.get("url"), "availability": "https://schema.org/InStock"}
+            item["offers"] = seo.event_offer(e, e.get("url"))
         items.append(item)
     return items
 

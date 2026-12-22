@@ -689,8 +689,6 @@ def build_sf_meta_tags(title, description, path, site_url=None):
 
 
 def _sf_event_schema(e, site_url):
-    from template import _is_event_free, listing_sold_out
-
     t = _sf_time(e.get("_time"))
     name = (e.get("name") or "").strip()
     if not t or not name:
@@ -717,12 +715,7 @@ def _sf_event_schema(e, site_url):
         "description": (e.get("description") or f"{name} at {venue}, {locality}.")[:300],
         "organizer": {"@type": "Organization", "name": e.get("_presenter") or venue, "url": url},
     }
-    availability = "SoldOut" if listing_sold_out(e) else "InStock"
-    offer = {"@type": "Offer", "url": url, "priceCurrency": "USD", "availability": f"https://schema.org/{availability}"}
-    if _is_event_free(e):
-        offer["price"] = "0"
-    elif seo._price_number(e.get("price")):
-        offer["price"] = seo._price_number(e.get("price"))
+    offer = seo.event_offer(e, url)
     if "price" in offer:
         item["offers"] = offer
     return item
