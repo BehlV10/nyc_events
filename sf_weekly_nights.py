@@ -8,6 +8,8 @@ the dates its page announces. A date the organizer marks closed is left out.
 
 import base64
 import html
+import json
+import os
 import re
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta, timezone
@@ -399,13 +401,38 @@ def scrape_brainstormer(url, ua):
     return parse_brainstormer(_get(url, ua), url)
 
 
+# These two answer GitHub's servers with a 403 but open normally on a home connection, so CI reads a copy
+# taken on the Mac by scripts/snapshot_sf_home.py (Mondays and Thursdays, launchd). name -> (page, reader).
+HOME_READ_SOURCES = {
+    "Mission City Swing": ("https://missioncityswing.com/classes/upcoming-class-and-event-schedule/", scrape_mission_city_swing),
+    "Cigar Bar & Grill": ("https://www.cigarbarandgrill.com/index.php/entertainment", scrape_cigar_bar),
+}
+SF_HOME_SNAPSHOT_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sf_home_snapshot.json")
+SF_HOME_SNAPSHOT_MAX_AGE_DAYS = 7
+
+
+def scrape_home_snapshot(url, ua, source=None, path=None):
+    """One source's events from the committed copy. A copy older than a week is an error, so the source
+    health summary shows that the Mac job has stopped or that the site no longer opens there either."""
+    with open(path or SF_HOME_SNAPSHOT_FILE, encoding="utf-8") as fh:
+        snap = json.load(fh).get(source)
+    if not snap:
+        raise RuntimeError(f"no home copy of {source} (scripts/snapshot_sf_home.py)")
+    age = datetime.now(timezone.utc) - datetime.fromisoformat(snap["fetched_at"])
+    if age > timedelta(days=SF_HOME_SNAPSHOT_MAX_AGE_DAYS):
+        raise RuntimeError(f"home copy of {source} is {age.days} days old (scripts/snapshot_sf_home.py hasn't read it)")
+    return [dict(e) for e in snap["events"]]
+
+
 SF_WEEKLY_NIGHT_SOURCES = [
     {"name": "Lindy in the Park", "url": "https://lindyinthepark.com/about/", "ua": UA_CHROME, "scraper": scrape_lindy_in_the_park},
     {"name": "Woodchopper's Ball", "url": "https://www.woodchoppersball.com/band-schedule/", "ua": UA_CHROME, "scraper": scrape_woodchoppers},
     {"name": "Cat's Corner", "url": "https://www.catscornersf.com/", "ua": UA_CHROME, "scraper": scrape_cats_corner},
-    {"name": "Mission City Swing", "url": "https://missioncityswing.com/classes/upcoming-class-and-event-schedule/", "ua": UA_CHROME, "scraper": scrape_mission_city_swing},
+    {"name": "Mission City Swing", "url": HOME_READ_SOURCES["Mission City Swing"][0], "ua": UA_CHROME,
+     "scraper": scrape_home_snapshot, "kwargs": {"source": "Mission City Swing"}},
     {"name": "Mission Fusion", "url": "https://www.missionfusion.com/", "ua": UA_CHROME, "scraper": scrape_mission_fusion},
-    {"name": "Cigar Bar & Grill", "url": "https://www.cigarbarandgrill.com/index.php/entertainment", "ua": UA_CHROME, "scraper": scrape_cigar_bar},
+    {"name": "Cigar Bar & Grill", "url": HOME_READ_SOURCES["Cigar Bar & Grill"][0], "ua": UA_CHROME,
+     "scraper": scrape_home_snapshot, "kwargs": {"source": "Cigar Bar & Grill"}},
     {"name": "Alberto's Nightclub", "url": "https://www.albertos.com/", "ua": UA_CHROME, "scraper": scrape_albertos},
     {"name": "Brainstormer Trivia", "url": "https://www.brainstormer.com/Venues/Upcoming_Quizzes?State=CA", "ua": UA_CHROME, "scraper": scrape_brainstormer},
 ]

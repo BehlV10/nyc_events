@@ -9,6 +9,7 @@ from datetime import date, datetime, timedelta, timezone
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import nyc_geo  # noqa: E402
 import scrapers  # noqa: E402
+import source_health  # noqa: E402
 import template  # noqa: E402
 import venues_geo  # noqa: E402
 
@@ -93,6 +94,25 @@ class EventPlaces(unittest.TestCase):
             self.assertEqual(template._event_city("Some Room", "Posh NYC", None, {"name": "Party", "address": address}), city, address)
         self.assertEqual(nyc_geo.extract_address("607A Vanderbilt Avenue, Brooklyn, NY 11238"), "607 vanderbilt avenue, brooklyn")
         self.assertIsNotNone(nyc_geo.extract_address("53 Westchester Square, Bronx, NY 10461"))
+
+    def test_suburban_towns(self):
+        def city(name, address):
+            return template._event_city("Some Group", "Meetup: Hiking", None, {"name": name, "address": address})
+        self.assertEqual(city("Climbing", "60 Skyline Drive, Plainview, NY, Plainview, NY"), "other")
+        self.assertEqual(city("Hike", "Saco Lake, Carroll, NH 03575, USA, Carroll, NH"), "other")
+        self.assertEqual(city("Picnic", "The lawn, New York, NY"), "manhattan")
+
+    def test_meetup_without_a_public_location_is_dropped(self):
+        hidden = ev("Some Group", url="https://www.meetup.com/a/events/1/", venue_unknown=True)
+        shown = ev("Harlem Tavern", url="https://www.meetup.com/a/events/2/", venue_unknown=False)
+        results = [{"venue": "Meetup: Hiking", "events": [hidden, shown]}, {"venue": "Posh NYC", "events": [ev("Secret spot")]}]
+        self.assertEqual(scrapers.drop_meetups_without_place(results), 1)
+        self.assertEqual(results[0]["events"], [shown])
+        self.assertEqual(len(results[1]["events"]), 1)
+        only_hidden = [{"venue": "Meetup group: x", "url": "https://www.meetup.com/x/events/", "events": [dict(hidden)]}]
+        scrapers.drop_meetups_without_place(only_hidden)
+        row = source_health.source_status(only_hidden)[0]
+        self.assertEqual((only_hidden[0]["events"], row["events"], row["status"]), ([], 1, "ok"))  # no "went blank" alert
 
 
 if __name__ == "__main__":

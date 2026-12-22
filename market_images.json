@@ -19,6 +19,10 @@
     "checked": "2026-12-20",
     "image": ""
   },
+  "https://brooklyn.brooklynbowl.com/events/detail/family-bowl-235": {
+    "checked": "2026-12-22",
+    "image": ""
+  },
   "https://brooklynflea.com/": {
     "checked": "2026-12-04",
     "image": "http://static1.squarespace.com/static/678036e38743f46943278731/t/67a93c4a2028860f5448a639/1739144266145/BK+Logo.png?format=1500w"
@@ -94,6 +98,10 @@
   "https://fadmarket.co/empirestores-holiday-market": {
     "checked": "2026-12-04",
     "image": "http://static1.squarespace.com/static/56c378ad1d07c06524ed17b0/t/58c967eb29687f4b3dc935dc/1489594349602/FAD_Black_Final.jpg?format=1500w"
+  },
+  "https://foodwise.org/markets/alemany-farmers-market/": {
+    "checked": "2026-12-22",
+    "image": "https://foodwise.org/wp-content/uploads/2022/08/Foodwise_1500x1000.png"
   },
   "https://foodwise.org/markets/ferry-plaza-farmers-market/": {
     "checked": "2026-12-10",
@@ -539,6 +547,14 @@
     "checked": "2026-12-10",
     "image": ""
   },
+  "https://www.agriculturalinstitute.org/sunday-marin": {
+    "checked": "2026-12-22",
+    "image": ""
+  },
+  "https://www.agriculturalinstitute.org/thursday-marin": {
+    "checked": "2026-12-22",
+    "image": ""
+  },
   "https://www.anbealbochtcafe.com/events-programs/childs-christmas-in-wales": {
     "checked": "2026-12-20",
     "image": ""
@@ -593,6 +609,10 @@
   },
   "https://www.brooklynsymphonyorchestra.org/events/2026/12/20": {
     "checked": "2026-12-19",
+    "image": ""
+  },
+  "https://www.cafarmersmkts.com/fort-mason-center-farmers-market": {
+    "checked": "2026-12-22",
     "image": ""
   },
   "https://www.cafarmersmkts.com/fort-mason-farmers-market": {

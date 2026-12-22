@@ -13872,6 +13872,21 @@ def drop_donyc_film_forum(results):
     return dropped
 
 
+def drop_meetups_without_place(results):
+    """Drop Meetup events whose page shows no location ("Location visible to members", "Needs a location"):
+    nobody outside the group can go to them, and many are test posts, ads or trips abroad."""
+    dropped = 0
+    for r in results:
+        events = r.get("events") or []
+        keep = [e for e in events if not (e.get("venue_unknown") and _host_matches(_host_of(e.get("url")), ("meetup.com",)))]
+        if len(keep) != len(events):
+            r["without_place"] = len(events) - len(keep)  # source_health counts them: the source still works
+            dropped += r["without_place"]
+            r["events"] = keep
+    print(f"Meetup: {dropped} listings without a public location dropped")
+    return dropped
+
+
 def drop_far_away_events(results):
     """Drop events whose own address is in another state or country (nyc_geo.far_away_place). A multi-city
     Meetup group lists every city's night on one page, and a New York club or promoter lists its Los Angeles
@@ -17395,6 +17410,14 @@ CANCELLED_EVENTS = [
     # 2026-12-13: gone from Sony Hall's full show list, and its ticket page "Cannot Be Found". Pulled without a
     # cancellation notice, so delete this line if the venue lists it again.
     (date(2026, 12, 14), "Azealia Banks", ("Sony Hall",), "https://www.ticketmaster.com/event/000065829811748B"),
+    # dogpatch.games, 2026-12-21: the store is closed Dec 25 and Jan 1 and shuts at 4 PM on Dec 31, but these
+    # Meetup groups' weekly repeats still land there. Their other dates stay.
+    (date(2026, 12, 25), "Ladies Night Board Games", ("Dogpatch Games",),
+     "https://www.meetup.com/dogpatchgames/events/317719996/"),
+    (date(2026, 12, 31), "Board Game Playtesting at Dogpatch Games", ("Dogpatch Games",),
+     "https://www.meetup.com/playgoldengate/events/317271817/"),
+    (date(2027, 1, 1), "Ladies Night Board Games", ("Dogpatch Games",),
+     "https://www.meetup.com/dogpatchgames/events/317806294/"),
 ]
 
 
@@ -22886,6 +22909,7 @@ def get_all_events(force=False, soft_deadline_secs=None, failures_path=None):
     print(f"Scraped {len(results)} sources in {time.monotonic() - t_lanes:.1f}s")
     # Before the enrichment passes, so none of them spends a page fetch on a show that is off
     _run_pass("cancelled_events", lambda: drop_cancelled_events(results))
+    _run_pass("meetups_without_place", lambda: drop_meetups_without_place(results))
     _run_pass("online_only", lambda: drop_online_only(
         results, lambda url: fetch_text(url, headers={"User-Agent": UA_CHROME})[1], os.path.join(CACHE_DIR, "_online_pages.json")))
     _run_pass("donyc_film_forum", lambda: drop_donyc_film_forum(results))

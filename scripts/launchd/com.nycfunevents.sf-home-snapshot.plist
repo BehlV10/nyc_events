@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Twice-weekly copy of the SF calendars that refuse GitHub's servers (Mission City Swing, Cigar Bar). Runs
+  scripts/snapshot_sf_home.py in its own clone outside ~/Documents, then commits sf_home_snapshot.json to
+  main with [skip ci]; the 19:00 UTC scrape picks it up.
+  Install:   scripts/launchd/install_sf_home_snapshot.sh
+  Run now:   launchctl kickstart gui/$(id -u)/com.nycfunevents.sf-home-snapshot
+  Log:       /tmp/nycfunevents-sf-home-snapshot.out and .err
+  Remove:    launchctl bootout gui/$(id -u)/com.nycfunevents.sf-home-snapshot && rm ~/Library/LaunchAgents/com.nycfunevents.sf-home-snapshot.plist
+-->
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.nycfunevents.sf-home-snapshot</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/sh</string>
+    <string>-c</string>
+    <string>cd "$HOME/Library/Application Support/nycfunevents/sf-home-repo" &amp;&amp; git pull -q --rebase origin main &amp;&amp; "$HOME/sites-ops/.venv/bin/python" scripts/snapshot_sf_home.py --commit</string>
+  </array>
+  <!-- Mondays and Thursdays 12:45 local, before the 19:00 UTC scrape. The longest gap is 4 days, under
+       the reader's 7-day stale alarm. A missed run (Mac asleep) runs on wake. -->
+  <key>StartCalendarInterval</key>
+  <array>
+    <dict><key>Weekday</key><integer>1</integer><key>Hour</key><integer>12</integer><key>Minute</key><integer>45</integer></dict>
+    <dict><key>Weekday</key><integer>4</integer><key>Hour</key><integer>12</integer><key>Minute</key><integer>45</integer></dict>
+  </array>
+  <key>StandardOutPath</key><string>/tmp/nycfunevents-sf-home-snapshot.out</string>
+  <key>StandardErrorPath</key><string>/tmp/nycfunevents-sf-home-snapshot.err</string>
+  <key>LowPriorityIO</key><true/>
+  <key>Nice</key><integer>10</integer>
+</dict>
+</plist>
