@@ -11,7 +11,7 @@
   {
    "name": "A Few Good Men",
    "venue": "Vivian Beaumont Theater - Lincoln Center Theater",
-   "price": 179,
+   "price": 166,
    "lottery": null,
    "category": "Plays",
    "url": "https://www.todaytix.com/nyc/shows/47264-a-few-good-men"
@@ -31,14 +31,6 @@
    "lottery": null,
    "category": "Musicals",
    "url": "https://www.todaytix.com/nyc/shows/105-aladdin-on-broadway"
-  },
-  {
-   "name": "Blue Man Group “A New Holiday Surprise”",
-   "venue": "Lunt-Fontanne Theatre",
-   "price": 62,
-   "lottery": null,
-   "category": "Plays",
-   "url": "https://www.todaytix.com/nyc/shows/48213-blue-man-group-a-new-holiday-surprise"
   },
   {
    "name": "Buena Vista Social Club",
@@ -119,6 +111,14 @@
    "lottery": null,
    "category": "Plays",
    "url": "https://www.todaytix.com/nyc/shows/47840-here-there-are-blueberries"
+  },
+  {
+   "name": "Imitation of Life",
+   "venue": "The Shed",
+   "price": 82,
+   "lottery": null,
+   "category": "Musicals",
+   "url": "https://www.todaytix.com/nyc/shows/46309-imitation-of-life"
   },
   {
    "name": "Inter Alia",
@@ -211,7 +211,7 @@
   {
    "name": "SIX",
    "venue": "Lena Horne Theatre",
-   "price": 112,
+   "price": 82,
    "lottery": null,
    "category": "Musicals",
    "url": "https://www.todaytix.com/nyc/shows/20737-six-on-broadway"
@@ -337,7 +337,7 @@
    "url": "https://www.todaytix.com/nyc/shows/1-wicked"
   }
  ],
- "fetched_at": "2026-12-22T14:37:38+00:00",
+ "fetched_at": "2026-12-21T19:40:35+00:00",
  "broadway": {
   "week_of": "2026-12-21",
   "shows": [
