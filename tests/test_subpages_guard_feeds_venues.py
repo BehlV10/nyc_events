@@ -168,16 +168,6 @@ class LayoutAndScripts(unittest.TestCase):
         self.assertNotIn("auto-fill, minmax(320px", film_hub.FILM_CSS)
         self.assertIn("grid-template-columns:78px minmax(0,1fr)", seo._HUB_CSS)
 
-    def test_edm_uses_the_shared_listing_layout(self):
-        """/edm/ is drawn by comedy_hub (profile "edm"): single-column cards, descriptions trimmed."""
-        html = seo.render_hub_page("edm", _dated({"Club Feed": [
-            ("Hard Techno All Night", _day_at(1, 23), {"category": "clubbing", "venue": "Nowadays", "description": "Long blurb"})]}), SITE)
-        card = html[html.index('<article class="ch-card"'):]
-        card = card[:card.index("</article>")]
-        self.assertIn("Hard Techno All Night", card)
-        self.assertIn('<span class="ch-tag">Techno</span>', card)
-        self.assertNotIn("Orbitron", html)
-
     def test_maps_use_keyless_tiles(self):
         import comedy_hub, tech_hub
         for mod in (comedy_hub, tech_hub):

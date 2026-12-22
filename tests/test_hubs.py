@@ -131,7 +131,7 @@ class KidsHub(unittest.TestCase):
         ]})
         self.assertIn('<span class="badge-meetup" title="Meetup group event">Meetup</span>', html)
         self.assertEqual(html.count('class="badge-meetup"'), 1)
-        for href in ('href="music/"', 'href="edm/"', 'href="theater/"', 'href="comedy/"',
+        for href in ('href="music/"', 'href="dance-parties/"', 'href="theater/"', 'href="comedy/"',
                      'href="markets-festivals/"', 'href="kids-family/"', 'href="run-clubs/"', 'href="outdoors/"'):
             self.assertIn(href, html)
 
@@ -150,34 +150,7 @@ class SummerCampsHub(unittest.TestCase):
         self.assertIn("Next sign-up &amp; lottery dates", html)
 
 
-class DjHub(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        when = _day_at(2, 23)
-        cls.html = seo.render_hub_page("edm", _dated({"Nowadays": [
-            ("Hard Techno All Night", when, {"category": "clubbing", "venue": "Nowadays", "address": "56-06 Cooper Ave, Queens, NY 11385"}),
-            ("Reggaeton Rooftop Fridays", when, {"category": "clubbing", "venue": "Elsewhere", "address": "599 Johnson Ave, Brooklyn, NY 11237"}),
-            ("Comedy Open Mic", when, {"category": "comedy", "venue": "Elsewhere", "address": "599 Johnson Ave, Brooklyn, NY 11237"}),
-        ]}))
-
-    def test_uses_the_shared_listing_layout_with_filters(self):
-        self.assertIn('<body class="comedy-hub ch-edm">', self.html)  # same layout as /comedy/ and /music/
-        self.assertIn('id="ch-sidebar"', self.html)
-        self.assertIn('id="ch-near"', self.html)
-        self.assertIn('href="../venues/nowadays/">Venue info', self.html)  # pinned clubs link their venue page
-        self.assertNotIn("BOSTON", self.html.upper().replace("BOSTON_EVENTS", ""))
-
-    def test_vibes_include_nyc_club_styles(self):
-        self.assertIn('class="ch-style-chk" value="techno"', self.html)
-        self.assertIn('class="ch-style-chk" value="latin"', self.html)
-
-    def test_comedy_stays_out(self):
-        self.assertNotIn("Comedy Open Mic", self.html)
-
-    def test_area_chips_only_for_boroughs_with_events(self):
-        self.assertIn('class="ch-boro-chk" value="queens"', self.html)
-        self.assertNotIn('class="ch-boro-chk" value="bronx"', self.html)
-
+class DjHub(unittest.TestCase):   # the page itself: tests/test_dance_hub.py
     def test_what_counts(self):
         self.assertTrue(edm_hub.is_edm_event({"name": "Some Party", "category": "clubbing"}))
         self.assertTrue(edm_hub.is_edm_event({"name": "Boiler Room", "category": "music", "genre": "electronic"}))
@@ -274,13 +247,16 @@ if __name__ == "__main__":
 
 
 class HubRedirectTests(unittest.TestCase):
-    def test_old_dj_url_forwards_to_edm(self):
+    def test_old_dj_urls_forward_to_dance_parties(self):
         import tempfile, os
         with tempfile.TemporaryDirectory() as d:
             seo.write_seo_files(d, {}, 0, 0, site_url="https://example.com/")
             # a real 301 in _redirects now, so no stub page is written
             self.assertFalse(os.path.exists(os.path.join(d, "dj-techno-nights-nyc")))
             rules = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "_redirects")).read()
-            self.assertIn("/dj-techno-nights-nyc/* /edm/:splat 301", rules)
-            self.assertTrue(os.path.exists(os.path.join(d, "edm", "index.html")))
+            for old in ("dj-techno-nights-nyc", "edm"):
+                self.assertFalse(os.path.exists(os.path.join(d, old)))
+                for line in (f"/{old} /dance-parties/ 301", f"/{old}/ /dance-parties/ 301", f"/{old}/* /dance-parties/:splat 301"):
+                    self.assertIn(line, rules)
+            self.assertTrue(os.path.exists(os.path.join(d, "dance-parties", "index.html")))
             self.assertNotIn("dj-techno-nights-nyc", open(os.path.join(d, "sitemap-guides.xml")).read())

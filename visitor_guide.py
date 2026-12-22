@@ -277,7 +277,7 @@ GUIDE = [
               ("BAM", "https://www.bam.org/", "The Brooklyn Academy of Music: experimental theater, dance and film."),
               ("Big concert rooms", "../music/", "Madison Square Garden, Barclays Center, Radio City, Terminal 5 and Brooklyn Steel."),
               ("Jazz", "../jazz/", "The Village Vanguard, Blue Note, Smalls and Jazz at Lincoln Center."),
-              ("Clubs & DJs", "../edm/", "Brooklyn warehouses and clubs from Avant Gardner to Nowadays."),
+              ("Clubs & DJs", "../dance-parties/", "Brooklyn warehouses and clubs from Avant Gardner to Nowadays."),
           ]},
          {"title": "Comedy",
           "items": [
