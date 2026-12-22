@@ -1569,6 +1569,27 @@ EXCLUDE_VENUES_OR_SOURCES = {
     "church", "cathedral", "parks", "meetup"
 }
 
+# Words that only say which holiday it is. "New Year's Eve" at two bars is two parties, and "Christmas with Santi
+# Espinosa" is not the "Christmas Spectacular". "X presents" is what's left of "New York Comedy Club Presents".
+_OCCASION_WORDS = {"new", "year", "years", "s", "eve", "nye", "2026", "2027", "christmas", "xmas", "holiday", "day", "party", "bash", "ball",
+                   "celebration", "night", "nyc", "york", "the", "a", "at", "and", "of", "in", "on", "with", "annual", "presents", "present"}
+
+
+# ... and words that two neighbouring bars' parties, or the bars themselves, share without being one place.
+_PARTY_PLACE_WORDS = _OCCASION_WORDS | {
+    "manhattan", "brooklyn", "bklyn", "bk", "queens", "astoria", "harlem", "williamsburg", "bushwick", "bronx", "island", "ny",
+    "times", "midtown", "lower", "upper", "side",
+    "city", "square", "downtown", "east", "west", "st", "ave", "street", "hotel", "rooftop", "roof", "lounge", "bar",
+    "restaurant", "club", "hall", "tavern", "yacht", "cruise", "luxury", "fireworks", "family", "friendly", "gala", "dj",
+    "open", "live", "by", "presented", "balldrop", "com", "singles", "largest", "biggest", "toast", "champagne", "ring", "free",
+    "show", "dance", "pre", "after", "hour", "to", "for", "from", "dec", "december", "26", "27", "31", "1", "tba", "secret", "location",
+    "venue", "warehouse"}
+
+
+def _is_generic_head(head):
+    return head in GENERIC_HEADS or not (set(head.split()) - _OCCASION_WORDS)
+
+
 GENERIC_DESCRIPTOR_PREFIXES = {
     "recital", "concert", "workshop", "screening", "lecture", "class",
     "showcase", "exhibition", "panel", "presentation", "meeting",
@@ -1814,7 +1835,12 @@ _VENUE_GENERIC_WORDS = {
     "co", "downtown", "presented", "by", "music", "arts", "art", "park", "street", "st", "ave", "avenue",
     # building-type and neighborhood words shared by unrelated places
     "square", "sq", "arena", "stadium", "gymnasium", "gym", "ice", "rink", "field",
+    # a word many clubs share: "Greenwich Village Comedy Club" is not "Broadway Comedy Club", Sour Mouse not Sugar Mouse
+    "comedy", "mouse",
 }
+# Words that name a place only when nothing else does: "Hotel Chantelle" is not the "Arlo Hotel", "Yard House"
+# is not in the Navy Yard, and High Bar is not The High Note.
+_WEAK_VENUE_WORDS = {"hotel", "rooftop", "yard", "high", "city"}
 
 
 def _title_variants(title):
@@ -1880,7 +1906,8 @@ def _strip_accents(t):
 
 
 def _plain_venue_words(venue):
-    return {re.sub(r"s$", "", x) for x in re.findall(r"\w+", _mark_street_words((venue or "").lower())) if len(x) >= 2} - _VENUE_GENERIC_WORDS
+    words = {re.sub(r"s$", "", x) for x in re.findall(r"\w+", _mark_street_words((venue or "").lower())) if len(x) >= 2} - _VENUE_GENERIC_WORDS
+    return words - _WEAK_VENUE_WORDS or words
 
 
 def _venue_words(e):
@@ -1902,6 +1929,8 @@ def _same_physical_venue(e1, e2):
         return True
     if _venue_words(e1) & _venue_words(e2):
         return True
+    if _only_occasion_shared(e1, e2):
+        return False  # next-door bars, each with a New Year's Eve party
     g1, g2 = _cached_geo(e1), _cached_geo(e2)
     if g1 and g2:
         return abs(g1["lat"] - g2["lat"]) < 0.0015 and abs(g1["lng"] - g2["lng"]) < 0.0015
@@ -2395,8 +2424,11 @@ _NOT_A_TITLE_NUMBER = re.compile(
 @lru_cache(maxsize=None)
 def _title_numbers(title):
     """Numbers in a title other than years: "Round 3", "Day 2", "No. 5"."""
-    return frozenset(n for n in re.findall(r"\d+", _NOT_A_TITLE_NUMBER.sub(" ", _fold(title)))
-            if not re.fullmatch(r"(?:19|20)\d\d", n))
+    # Dashes become hyphens before folding, which would drop them ("25–49" read as "2549"), and
+    # leading zeros go ("Party 01.01.27" is the "Party - 1.01" from the venue's own calendar).
+    title = re.sub(r"[\u2010-\u2015\u2212]", "-", title or "")
+    return frozenset(str(int(n)) for n in re.findall(r"\d+", _NOT_A_TITLE_NUMBER.sub(" ", _fold(title)))
+                     if not re.fullmatch(r"(?:19|20)\d\d", n))
 
 
 def _numbers_conflict(t1, t2):
@@ -2430,11 +2462,18 @@ def _same_event_retitled(e1, e2, freq):
     if not (vw1 & vw2) or _numbers_conflict(e1.get("name"), e2.get("name")):
         return False
     vw = vw1 | vw2 | {w.rstrip("s") for w in vw1 | vw2}
-    shared = _distinctive_words(e1.get("name"), vw) & _distinctive_words(e2.get("name"), vw)
+    shared = (_distinctive_words(e1.get("name"), vw) & _distinctive_words(e2.get("name"), vw)) - _OCCASION_WORDS
     if len(shared) >= 3:
         return True
     rare = [w for w in shared if freq.get(w, 0) <= 6]
     if len(shared) == 2 and rare:
+        return True
+    # "New Year's Eve 2027 at The Mean Fiddler" and "The Mean Fiddler's Times Square NYE Party": one title only
+    # names the night and the bar, so it is that bar's party that night.
+    own = [set(re.findall(r"[a-z]{2,}", _fold(e.get("name")))) - vw - _PARTY_PLACE_WORDS for e in (e1, e2)]
+    bar1, bar2 = vw1 - _PARTY_PLACE_WORDS, vw2 - _PARTY_PLACE_WORDS
+    if bar1 and bar1 == bar2 and not all(own) and all(re.search(r"\b(?:nye|new years?.? eve)\b", _fold(e.get("name")).replace("'s", "s").replace("’s", "s"))
+                            for e in (e1, e2)):
         return True
     return len(shared) == 1 and len(rare) == 1 and len(rare[0]) >= 5 and freq.get(rare[0], 0) <= 4
 
@@ -2589,6 +2628,34 @@ def _venue_from_address(e):
         e["venue"] = place
 
 
+def _occasion_words_in(e):
+    """A title's words with the holiday spelled one way ("NYE27", "New Years Eve") and the source's own name left out."""
+    words = set(re.findall(r"[a-z]+|[0-9]+", _fold(e.get("name")).replace("'", "").replace("\u2019", "")))
+    if "nye" in words or "years" in words:
+        words |= {"new", "year", "eve"}
+    return words - (set(re.findall(r"[a-z]{3,}", _fold(e.get("_source_venue")))) - _PARTY_PLACE_WORDS)
+
+
+def _only_occasion_shared(e1, e2):
+    """Titles at two differently named venues that share only the occasion: "Le Bain NYE '27" and "Common Ground
+    NYE 27 NYC" are two parties, however close the two bars are. So are two plain "New Years Eve Party"s, unless
+    both are at one spot (a bar's name and its street address)."""
+    vw1, vw2 = (_venue_words(e) - _PARTY_PLACE_WORDS for e in (e1, e2))
+    # "Q.E.D. Astoria" has no word left, but it is a name; "Brooklyn" or "TBA" is not one
+    vw1, vw2 = (vw or {re.sub(r"[^a-z0-9]", "", _fold(e.get("venue")))} if set(re.findall(r"[a-z0-9]+", _fold(e.get("venue")))) - _PARTY_PLACE_WORDS else vw
+                for vw, e in ((vw1, e1), (vw2, e2)))
+    if not vw1 or not vw2 or vw1 & vw2:
+        return False
+    w1, w2 = _occasion_words_in(e1), _occasion_words_in(e2)
+    shared = w1 & w2
+    if not shared & _OCCASION_WORDS or not shared <= _PARTY_PLACE_WORDS:
+        return False
+    if _title_key(e1.get("name")) == _title_key(e2.get("name")):
+        g1, g2 = _cached_geo(e1), _cached_geo(e2)
+        return bool(g1 and g2) and (abs(g1["lat"] - g2["lat"]) > 0.0015 or abs(g1["lng"] - g2["lng"]) > 0.0015)
+    return True
+
+
 def _merge_duplicates(events, word_freq=None):
     """Collapse events sharing a normalized name or head title within the same day bucket.
 
@@ -2632,6 +2699,8 @@ def _merge_duplicates(events, word_freq=None):
         return spec + prio
 
     def _is_different_show(e1, e2):
+        if _only_occasion_shared(e1, e2):
+            return True
         t1 = e1.get("_time")
         t2 = e2.get("_time")
         if not t1 and e1.get("date"):
@@ -2686,10 +2755,14 @@ def _merge_duplicates(events, word_freq=None):
         u1, u2 = (e1.get("url") or "").rstrip("/"), (e2.get("url") or "").rstrip("/")
         if not (s1 and s1 == (e2.get("_source_venue") or "").lower() and u1 and u2 and u1 != u2):
             return False
+        clubbing = {(e1.get("category") or "").lower(), (e2.get("category") or "").lower()} <= {"clubbing", "party"}
+        p1, p2 = _page_id(u1), _page_id(u2)
+        if p1 and p2 and p1 != p2 and not clubbing and _titles_unrelated(e1.get("name"), e2.get("name")):
+            return True  # Ticketmaster's Rangers and Knicks pages at the Garden, a promoter's speed dating and game night
         if (_is_generic_feed(e1) or _is_aggregator_source(s1, e1.get("venue_url"))
                 or s1.startswith(("allevents", "luma", "songkick"))):
             return False
-        if {(e1.get("category") or "").lower(), (e2.get("category") or "").lower()} <= {"clubbing", "party"}:
+        if clubbing:
             return False
         # A shared fallback (the source's calendar page) is not an event page
         return u1 != (e1.get("venue_url") or "").rstrip("/") and u2 != (e2.get("venue_url") or "").rstrip("/")
@@ -2723,10 +2796,13 @@ def _merge_duplicates(events, word_freq=None):
             "public", "library", "branch", "main", "central", "square", "sq", "arena", "stadium",
             # markets share these: "Artists & Fleas Williamsburg" is not the "Brooklyn Flea"
             "flea", "market",
+            # Sour Mouse is not Sugar Mouse, "Old Man Hustle Comedy Club" not "Comedy in Harlem"
+            "mouse", "comedy",
         }
         # len >= 2: the "s" of "Rudy's" / "Lou's" is not a shared venue word
         w1 = {re.sub(r"s$", "", w) for w in re.findall(r"\w+", _mark_street_words(v1_low)) if len(w) >= 2} - generic_vwords
         w2 = {re.sub(r"s$", "", w) for w in re.findall(r"\w+", _mark_street_words(v2_low)) if len(w) >= 2} - generic_vwords
+        w1, w2 = (w - _WEAK_VENUE_WORDS or w for w in (w1, w2))
         if w1 and w2 and (w1 & w2):
             return True
         if e1 and e2:
@@ -2795,7 +2871,7 @@ def _merge_duplicates(events, word_freq=None):
                     break
 
         # 2. Normalized head match check
-        if not match and head and len(head) >= 4 and head not in GENERIC_HEADS and head in seen_head:
+        if not match and head and len(head) >= 4 and not _is_generic_head(head) and head in seen_head:
             for cand in seen_head[head]:
                 c_venue = (cand.get("venue") or "").lower()
                 if _numbers_conflict(raw_name, cand.get("name")) or _separate_listings(e, cand):
@@ -2806,14 +2882,14 @@ def _merge_duplicates(events, word_freq=None):
                         break
 
         # 3. Same physical venue title prefix/containment match
-        if not match and head and len(head) >= 4 and head not in GENERIC_HEADS:
+        if not match and head and len(head) >= 4 and not _is_generic_head(head):
             for cand in out:
                 c_venue = (cand.get("venue") or "").lower()
                 if _numbers_conflict(raw_name, cand.get("name")) or _separate_listings(e, cand):
                     continue
                 if _venue_match(venue, c_venue, e, cand) and not _is_different_show(e, cand):
                     cand_head = _cached_head(cand)
-                    if cand_head and cand_head not in GENERIC_HEADS:
+                    if cand_head and not _is_generic_head(cand_head):
                         if (cand_head.startswith(head) or head.startswith(cand_head)) and min(len(head), len(cand_head)) >= 6:
                             match = cand
                             break
@@ -2829,7 +2905,7 @@ def _merge_duplicates(events, word_freq=None):
                         c_words = cand_head.split()
                         if len(h_words) >= 2 and len(c_words) >= 2 and h_words[:2] == c_words[:2]:
                             prefix2 = " ".join(h_words[:2])
-                            if prefix2 not in GENERIC_HEADS and len(prefix2) >= 6:
+                            if not _is_generic_head(prefix2) and len(prefix2) >= 6:
                                 match = cand
                                 break
 
@@ -2932,7 +3008,8 @@ def _merge_duplicates(events, word_freq=None):
                 t_c = cand.get("_time")
                 if not t_e or not t_c:
                     continue
-                if not _same_physical_venue(e, cand) or _numbers_conflict(raw_name, cand.get("name")):
+                if not _same_physical_venue(e, cand) or _numbers_conflict(raw_name, cand.get("name")) \
+                        or _only_occasion_shared(e, cand):
                     continue
                 w_c = _title_words(cand.get("name"))
                 # One title inside the other ("MJ" / "MJ The Musical Tickets"), not counting words
@@ -3162,7 +3239,7 @@ def _merge_duplicates(events, word_freq=None):
                 seen_url.setdefault(curl, []).append(e)
             if full and len(full) >= 4:
                 seen_exact.setdefault(full, []).append(e)
-            if head and len(head) >= 4 and head not in GENERIC_HEADS:
+            if head and len(head) >= 4 and not _is_generic_head(head):
                 seen_head.setdefault(head, []).append(e)
             out.append(e)
 
