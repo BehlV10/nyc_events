@@ -9588,7 +9588,13 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
               let isVisible = genreOk && venueOk && recurOk && cityOk && subareaOk && searchOk && freeOk && priceOk && lgbtqOk && picksOk && soldoutOk && starOk && todOk && timePastOk;
               if (isVisible && m.show && !starredOnly) {{
                 const first = shows.get(m.show);
-                if (first) {{ first.times.push({{ li, mins: m.timeMins, t: startLabel(m.timeMins) }}); isVisible = false; }}
+                if (first && uxStarted(first.li) && !uxStarted(li)) {{
+                  // The early show is under way: the next one is the card now.
+                  uxShowTimes(first.li, []);
+                  first.li._meta.hidden = true; first.li.classList.add('hidden');
+                  shown.splice(shown.indexOf(first.li), 1); bucketVisible--;
+                  first.li = li; first.times = [];
+                }} else if (first) {{ first.times.push({{ li, mins: m.timeMins, t: startLabel(m.timeMins) }}); isVisible = false; }}
                 else shows.set(m.show, {{ li, times: [] }});
               }}
               if (m.hidden === isVisible) {{ m.hidden = !isVisible; li.classList.toggle('hidden', !isVisible); }}

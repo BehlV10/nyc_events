@@ -184,5 +184,31 @@ class DesktopRowsTest(unittest.TestCase):
         self.assertIn(".tag-row:not([hidden]) ~ #map-view-wrapper { grid-row-start:4; }", src)
 
 
+class UpcomingFirstTest(unittest.TestCase):
+    """The first ten in each category are still to come; what started over 30 minutes ago waits behind the button."""
+    def test_lead_picks_upcoming_and_fills_with_the_latest_started(self):
+        import json
+        import shutil
+        import subprocess
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("needs node")
+        src = open(os.path.join(os.path.dirname(__file__), "..", "ux_home.py"), encoding="utf-8").read()
+        js = src[src.index("    const UX_LIMIT = 10;"):src.index("    function uxLimitBucket(")]
+        run = """
+const now = Date.now() / 1000, card = m => ({ m, dataset: m === null ? {} : { epoch: String(now + m * 60) } });
+const pick = ms => { const l = ms.map(card), s = uxLead(l); return l.filter(c => s.has(c)).map(c => c.m); };
+const soon = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120];
+const out = [pick([-100, -60, -10, ...soon]), pick([-100, -60, -45, 10, 20, 30, 40, 50, 60, 70, 80])];
+showPastToday = true; out.push(pick([-100, -60, ...soon])); console.log(JSON.stringify(out));
+"""
+        r = subprocess.run([node, "-e", "let showPastToday = false;" + js + run], capture_output=True, text=True, timeout=30)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        mixed, few_left, asked_for_earlier = json.loads(r.stdout)
+        self.assertEqual(mixed, [-10, 10, 20, 30, 40, 50, 60, 70, 80, 90])          # just started still counts
+        self.assertEqual(few_left, [-60, -45, 10, 20, 30, 40, 50, 60, 70, 80])      # latest started fill the gap
+        self.assertEqual(asked_for_earlier[:2], [-100, -60])                        # "Show them" shows them
+
+
 if __name__ == "__main__":
     unittest.main()

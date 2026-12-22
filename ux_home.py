@@ -607,25 +607,23 @@ HOME_JS = r"""
       const list = document.createElement('ul');
       list.className = 'time-list';
       const limit = day._timeLimit || 40, now = Date.now() / 1000;
-      // What has already started leads, but only a few, so the list gets to what's next.
-      const isLive = li => { const e = +li.dataset.epoch || 0; return !!e && e <= now && day.dataset.date <= todayISO; };
-      const liveCards = cards.filter(isLive), LIVE = 6;
-      const hiddenLive = day._liveOpen || liveCards.length <= LIVE + 2 ? 0 : liveCards.length - LIVE;
-      if (hiddenLive) { const cut = new Set(liveCards.slice(0, hiddenLive)); cards.splice(0, cards.length, ...cards.filter(li => !cut.has(li))); }
+      // What already started folds into one button on top, so the list opens on what's next.
+      const lead = uxLead(cards), late = cards.filter(li => uxStarted(li) && !lead.has(li));
+      const hiddenLive = day._liveOpen ? 0 : late.length;
+      if (hiddenLive) { const cut = new Set(late); cards.splice(0, cards.length, ...cards.filter(li => !cut.has(li))); }
       const moreLive = () => {
         const row = document.createElement('li');
         row.className = 'more-row';
         row.innerHTML = '<button type="button" class="bucket-more"></button>';
-        row.firstChild.textContent = `Show ${hiddenLive} more that already started`;
+        row.firstChild.textContent = `Show ${hiddenLive} that already started`;
         row.firstChild.addEventListener('click', () => { day._liveOpen = true; uxTimeStream(day, stream, citiesDiv); });
         list.appendChild(row);
       };
-      const shown = cards.slice(0, limit), lastLive = hiddenLive ? shown.filter(isLive).pop() : null;
-      shown.forEach(li => {
+      moreLive();
+      cards.slice(0, limit).forEach(li => {
         const c = li.cloneNode(true);
         c.classList.remove('over');
         list.appendChild(c);
-        if (li === lastLive) moreLive();
       });
       stream.replaceChildren(list);
       if (cards.length > limit) {
@@ -644,10 +642,20 @@ HOME_JS = r"""
 
     // ---- First ten per category ----
     const UX_LIMIT = 10;
+    // Started over half an hour ago: too late to make it, so it doesn't use up one of the first ten.
+    // (Not when the visitor asked to see earlier events.)
+    const uxStarted = li => { const e = +li.dataset.epoch || 0; return !showPastToday && e > 0 && e < Date.now() / 1000 - 1800; };
+    // The first ten still to come, in time order; the latest started ones fill in when fewer are left.
+    function uxLead(list) {
+      const next = list.filter(li => !uxStarted(li)), started = list.filter(uxStarted);
+      const fill = Math.max(0, UX_LIMIT - next.length);
+      return new Set([...(fill ? started.slice(-fill) : []), ...next.slice(0, UX_LIMIT)]);
+    }
     function uxLimitBucket(bucket, shown) {
       const full = bucket._open || starredOnly || shown.length <= UX_LIMIT + 2;
-      shown.forEach((li, i) => {
-        const over = !full && i >= UX_LIMIT;
+      const lead = full ? null : uxLead(shown);
+      shown.forEach(li => {
+        const over = !full && !lead.has(li);
         if (li.classList.contains('over') !== over) li.classList.toggle('over', over);
       });
       let btn = bucket._more;
@@ -666,7 +674,8 @@ HOME_JS = r"""
       bucket._shown = shown;
       btn.hidden = false;
       const name = bucket.querySelector('.bucket-name').textContent;
-      btn.textContent = bucket._open ? `Show fewer in ${name}` : `Show ${shown.length - UX_LIMIT} more in ${name}`;
+      const late = full ? 0 : shown.filter(li => uxStarted(li) && !lead.has(li)).length;
+      btn.textContent = bucket._open ? `Show fewer in ${name}` : `Show ${shown.length - UX_LIMIT} more in ${name}${late ? ` (${late} already started)` : ''}`;
       btn.setAttribute('aria-expanded', bucket._open ? 'true' : 'false');
     }
     // Same show, same place, same day: the next start is the card, the others sit beside its time.
