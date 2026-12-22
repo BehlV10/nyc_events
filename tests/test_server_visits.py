@@ -8,27 +8,18 @@ V = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(V)
 
 
-def html(ip, browser, n=1, device="mobile", path="/"):
-    return {"count": n, "dimensions": {"clientIP": ip, "userAgentBrowser": browser, "clientDeviceType": device, "clientRequestPath": path}}
-
-
-def asset(ip, kind="svg"):
-    return {"count": 1, "dimensions": {"clientIP": ip, "edgeResponseContentTypeName": kind}}
+def html(ip, browser, n=1, visits=1, device="mobile"):
+    return {"count": n, "sum": {"visits": visits}, "dimensions": {"clientIP": ip, "userAgentBrowser": browser, "clientDeviceType": device}}
 
 
 class ServerVisitsTest(unittest.TestCase):
-    def test_counts_browsers_that_load_assets_and_skips_bots(self):
-        rows = [html("1", "MobileSafari", 3, path="/"), html("1", "MobileSafari", 1, path="/music/"),
-                html("2", "Chrome", 2, "desktop"),            # HTML only: a disguised crawler
-                html("3", "GoogleBot", 5), html("4", "Unknown", 9),
-                html("5", "Chrome", 200, "desktop"),          # far too many pages for a person
-                html("6", "ChromeMobile", 1, path="/music/")]
-        assets = [asset("1"), asset("3"), asset("4"), asset("5", "js"), asset("6", "webmanifest"), asset("2", "xml")]
-        out = V.count_day(rows, assets)
-        self.assertEqual(out["visitors"], 2)
-        self.assertEqual(out["page_views"], 5)
-        self.assertEqual(out["devices"], {"mobile": 2})
-        self.assertEqual(out["top_pages"], {"/": 3, "/music/": 2})
+    def test_counts_browsers_and_skips_crawlers(self):
+        rows = [html("1", "MobileSafari", 3, 1), html("1", "MobileSafari", 1, 0),
+                html("2", "Chrome", 2, 1, "desktop"),
+                html("3", "GoogleBot", 5, 5), html("4", "Unknown", 9, 9), html("7", "ChromeHeadless", 4, 4, "desktop"),
+                html("5", "Chrome", 200, 150, "desktop"),     # far too many pages for a person
+                html("6", "ChromeMobile", 1, 1)]
+        self.assertEqual(V.count_day(rows), {"server_visits": 3, "server_phone_visits": 2, "page_views": 7})
 
     def test_day_bounds_are_new_york_midnights(self):
         from datetime import date

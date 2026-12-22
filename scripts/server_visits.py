@@ -1,20 +1,22 @@
-"""Daily visits to both sites from Cloudflare's server logs, so ad blockers can't hide anyone.
+"""Daily visits to both sites from Cloudflare's server logs, next to the in-page counter.
 
 Cloudflare Web Analytics (the visit counter) runs a script in the page, and ad blockers block it. Cloudflare's edge
 logs see every request instead. This reads them through the GraphQL Analytics API (httpRequestsAdaptiveGroups,
-kept 31 days on the free plan) and counts, for each site and New York day:
+kept 31 days on the free plan) and reports, for each site and New York day:
 
-  visitors    distinct client IPs that loaded an HTML page (200/304, not mcp.*) with a real browser's user agent,
-              made at most MAX_PAGES_PER_IP HTML requests that day, and also fetched a page asset (icon, manifest,
-              image, script or stylesheet). Crawlers that pretend to be browsers usually fetch only the HTML.
-  page_views  their HTML requests
-  devices     visitors by device type
-  top_pages   most-viewed paths
+  server_visits        Cloudflare's own visit count (a page load arriving from another site or none) for HTML pages
+                       (200/304, not mcp.*) from real browsers' user agents, leaving out known crawlers, headless
+                       browsers and any IP with more than MAX_PAGES_PER_IP pages that day
+  server_phone_visits  the same, from phones only: crawlers rarely pretend to be phones, so this is the cleanest figure
+  page_views           HTML pages behind server_visits
+  counter_visits       what the in-page counter saw (misses ad-blocker users)
 
-The free logs have no referrer, so sources (Reddit, Google...) come from Web Analytics, which ad blockers can
-hide: shares, not totals. IP addresses are only used inside the counting; nothing about a visitor is stored.
+The free logs can't tell every crawler that pretends to be a desktop browser from a person, so server_visits runs
+high on some days, and counter_visits runs low. Real visits sit between the two. Counts come from Cloudflare's own
+sampling-adjusted totals; IP addresses are only used inside the query to drop heavy crawlers, and nothing about a
+visitor is stored. The free logs have no referrer, so sources come from the counter, as shares.
 
-Environment: CLOUDFLARE_API_TOKEN with "Zone Analytics: Read" (and "Account Analytics: Read" for sources).
+Environment: CLOUDFLARE_API_TOKEN with "Zone Analytics: Read" and "Account Analytics: Read".
 
 Usage:
   python scripts/server_visits.py                  # last 7 complete days, both sites, table on stdout
@@ -41,17 +43,15 @@ NY = ZoneInfo("America/New_York")
 MAX_PAGES_PER_IP = 50
 NOT_A_BROWSER = re.compile(r"bot|crawl|spider|curl|headless|unknown|python|wget|preview|fetch|scrap|http|java|go-|"
                            r"okhttp|node|axios|postman|perl|ruby|php|libwww|apache", re.I)
-ASSET_TYPES = {"svg", "webmanifest", "png", "jpeg", "gif", "webp", "avif", "ico", "js", "css", "woff", "woff2"}
 
 HTML_Q = """query($zone:String!,$since:Time!,$until:Time!){viewer{zones(filter:{zoneTag:$zone}){
   g: httpRequestsAdaptiveGroups(limit:10000, filter:{datetime_geq:$since, datetime_lt:$until,
       edgeResponseContentTypeName:"html", requestSource:"eyeball", edgeResponseStatus_in:[200,304],
       clientRequestHTTPHost_notlike:"mcp.%"}){
-    count dimensions{ clientIP userAgentBrowser clientDeviceType clientRequestPath } } }}}"""
-ASSET_Q = """query($zone:String!,$since:Time!,$until:Time!){viewer{zones(filter:{zoneTag:$zone}){
-  g: httpRequestsAdaptiveGroups(limit:10000, filter:{datetime_geq:$since, datetime_lt:$until,
-      edgeResponseContentTypeName_neq:"html", requestSource:"eyeball", clientRequestHTTPHost_notlike:"mcp.%"}){
-    count dimensions{ clientIP edgeResponseContentTypeName } } }}}"""
+    count sum{ visits } dimensions{ clientIP userAgentBrowser clientDeviceType } } }}}"""
+COUNTER_Q = """query($account:String!,$since:Time!,$until:Time!,$host:String!){viewer{accounts(filter:{accountTag:$account}){
+  g: rumPageloadEventsAdaptiveGroups(limit:1, filter:{datetime_geq:$since, datetime_lt:$until, requestHost_like:$host}){
+    sum{ visits } } }}}"""
 SOURCES_Q = """query($account:String!,$since:Time!,$until:Time!,$host:String!){viewer{accounts(filter:{accountTag:$account}){
   g: rumPageloadEventsAdaptiveGroups(limit:20, filter:{datetime_geq:$since, datetime_lt:$until, requestHost_like:$host},
       orderBy:[sum_visits_DESC]){ sum{ visits } dimensions{ refererHost } } }}}"""
@@ -73,28 +73,23 @@ def day_bounds(d):
     return fmt(start), fmt(end)
 
 
-def count_day(html_rows, asset_rows):
-    """Totals for one site and day from the two log queries. Pure, so it can be tested."""
-    with_assets = {r["dimensions"]["clientIP"] for r in asset_rows
-                   if r["dimensions"]["edgeResponseContentTypeName"] in ASSET_TYPES}
-    per_ip, device, paths = Counter(), {}, {}
+def count_day(html_rows):
+    """Server-side totals for one site and day from the HTML log rows. Pure, so it can be tested."""
+    per_ip = {}
     for r in html_rows:
         d = r["dimensions"]
         if NOT_A_BROWSER.search(d["userAgentBrowser"] or "unknown"):
             continue
-        per_ip[d["clientIP"]] += r["count"]
-        device.setdefault(d["clientIP"], d["clientDeviceType"] or "unknown")
-        paths.setdefault(d["clientIP"], Counter())[d["clientRequestPath"]] += r["count"]
-    people = [ip for ip, n in per_ip.items() if n <= MAX_PAGES_PER_IP and ip in with_assets]
-    pages = Counter()
-    for ip in people:
-        pages.update(paths[ip])
+        p = per_ip.setdefault(d["clientIP"], {"pages": 0, "visits": 0, "phone": 0})
+        p["pages"] += r["count"]
+        p["visits"] += r["sum"]["visits"]
+        if d["clientDeviceType"] == "mobile":
+            p["phone"] += r["sum"]["visits"]
+    people = [p for p in per_ip.values() if p["pages"] <= MAX_PAGES_PER_IP]
     return {
-        "visitors": len(people),
-        "page_views": sum(per_ip[ip] for ip in people),
-        "devices": dict(Counter(device[ip] for ip in people).most_common()),
-        "top_pages": dict(pages.most_common(10)),
-        "browser_ips_before_filters": len(per_ip),
+        "server_visits": sum(p["visits"] for p in people),
+        "server_phone_visits": sum(p["phone"] for p in people),
+        "page_views": sum(p["pages"] for p in people),
     }
 
 
@@ -107,9 +102,13 @@ def collect(token, days, today=None):
             d = today - timedelta(days=i)
             since, until = day_bounds(d)
             v = {"zone": zone, "since": since, "until": until}
-            html = gql(token, HTML_Q, v)["zones"][0]["g"]
-            assets = gql(token, ASSET_Q, v)["zones"][0]["g"]
-            out[site][d.isoformat()] = count_day(html, assets)
+            day = count_day(gql(token, HTML_Q, v)["zones"][0]["g"])
+            try:
+                g = gql(token, COUNTER_Q, {"account": ACCOUNT_ID, "since": since, "until": until, "host": f"%{site}"})["accounts"][0]["g"]
+                day["counter_visits"] = g[0]["sum"]["visits"] if g else 0
+            except Exception:  # noqa: BLE001 - the counter column is extra
+                day["counter_visits"] = None
+            out[site][d.isoformat()] = day
         since, _ = day_bounds(today - timedelta(days=days))
         _, until = day_bounds(today - timedelta(days=1))
         try:
@@ -123,15 +122,18 @@ def collect(token, days, today=None):
 
 
 def markdown(data):
-    lines = ["# Visits from Cloudflare's server logs", "",
-             "Counted on the server, so ad blockers can't hide anyone. Crawlers and bots pretending to be browsers are "
-             "left out as well as the logs allow.", ""]
+    lines = ["# Daily visits: server logs and the in-page counter", "",
+             "Server visits come from Cloudflare's logs, so ad blockers can't hide anyone, but some crawlers that pretend "
+             "to be desktop browsers slip in. The counter misses ad-blocker users. Real visits sit between the two; "
+             "phone visits are the cleanest server figure.", ""]
     for site, days in data.items():
-        lines += [f"## {site}", "", "| Day | Visitors | Page views | Phones |", "|---|---:|---:|---:|"]
+        lines += [f"## {site}", "", "| Day | Server visits | Phone visits (server) | Page views (server) | Counter visits |",
+                  "|---|---:|---:|---:|---:|"]
         for d, v in days.items():
             if d.startswith("_"):
                 continue
-            lines.append(f"| {d} | {v['visitors']} | {v['page_views']} | {v['devices'].get('mobile', 0)} |")
+            counter = "?" if v.get("counter_visits") is None else v["counter_visits"]
+            lines.append(f"| {d} | {v['server_visits']} | {v['server_phone_visits']} | {v['page_views']} | {counter} |")
         src = days.get("_sources_share") or {}
         if src:
             lines += ["", "Sources (share of visits the in-page counter saw; ad blockers hide some): "
@@ -153,7 +155,7 @@ def main():
         data = collect(token, min(max(args.days, 1), 30))
     except (requests.HTTPError, RuntimeError) as e:
         msg = (f"Could not read Cloudflare analytics ({e}). The token needs 'Zone Analytics: Read' for both zones "
-               "(and 'Account Analytics: Read' for sources).")
+               "and 'Account Analytics: Read'.")
         if args.markdown:
             with open(args.markdown, "w") as f:
                 f.write(msg + "\n")
