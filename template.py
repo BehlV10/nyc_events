@@ -61,6 +61,7 @@ from scrapers import (
 from holiday_themes import HOLIDAYS, HOLIDAY_KEYS, greeting_html, holiday_calendar, holiday_on, holiday_theme_css
 from lgbtq import is_lgbtq_event
 from newsletter import PAGE_SLUG as NEWSLETTER_SLUG, newsletter_signup_html
+import split_map
 import ux_home
 from light_theme import LIGHT_THEME_CSS
 from scrapers import (  # noqa: E402
@@ -7655,7 +7656,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
   /* Holiday themes generated from holiday_themes.py: skyline colors, greeting, palettes */
   {holiday_theme_css()}
 
-{ux_home.HOME_CSS}{ux_home.top_bar_css() if not cfg else ""}
+{ux_home.HOME_CSS}{ux_home.top_bar_css() if not cfg else ""}{split_map.CSS}
   /* Light theme overrides (light_theme.py) */
 {light_theme_css}
 </style>
@@ -7841,7 +7842,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
             <span id="map-venue-stat" class="map-venue-stat" hidden>· <strong id="map-venue-count"></strong> <span id="map-venue-noun">venues</span></span>
             <span class="map-hint">· Pins update with your date &amp; filters</span>
           </div>
-          <div class="map-header-actions">
+          <div class="map-header-actions">{split_map.FOLLOW_HTML}
             <button type="button" id="map-label-toggle-btn" class="map-tool-btn" title="Show venue names on pins">🔢 Numbers Only</button>
             <button type="button" id="map-recenter-btn" class="map-tool-btn" title="Center map on {site_place}">🎯 Center {site_place}</button>
           </div>
@@ -7850,7 +7851,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
           <span><span class="chip-icon">📌 </span><strong>Tap the map to drop your pin.</strong> Events will be sorted by distance from it.</span>
           <button type="button" id="pin-cancel-btn" class="map-tool-btn">Cancel</button>
         </div>
-        <div id="leaflet-map" class="leaflet-map hide-pin-names"></div>
+        <div id="leaflet-map" class="leaflet-map hide-pin-names"></div>{split_map.HERE_HTML}
         <div id="map-selected-venue" class="map-venue-card" style="display: none;">
           <div class="map-venue-card-head">
             <div>
@@ -7861,7 +7862,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
           </div>
           <ul id="panel-events-list" class="panel-events"></ul>
         </div>
-      </div>
+      </div>{split_map.BAR_HTML}
       <div id="no-events-msg" class="no-events-msg" style="display: none;" aria-live="polite">
         <p id="no-events-text"></p>
         <p id="no-events-hint" class="no-events-hint">Check your filters (area, category, date or search), or try another day.</p>
@@ -9036,7 +9037,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     }}
 
     function openGlVenue(v) {{
-      if (!glMap || !v) return;
+      if (!glMap || !v || !smWide.matches) return;   // small screens: smPick
       if (glPopup) glPopup.remove();
       glPopup = new maplibregl.Popup({{ maxWidth: '300px', offset: 12, className: 'gl-venue-popup' }})
         .setLngLat([v.lng, v.lat]).setHTML(venuePopupHtml(v)).addTo(glMap);
@@ -9068,7 +9069,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
       let styled = false;
       // A style that never loads (Carto down, WebGL lost) falls back to Leaflet; later tile errors don't.
       glMap.on('error', () => {{ if (!styled) fallBackToLeaflet(); }});
-      glMap.on('style.load', () => {{ styled = true; addGlLayers(); }});
+      glMap.on('style.load', () => {{ styled = true; addGlLayers(); smReady(); }});
       glMap.addControl(new maplibregl.NavigationControl({{ visualizePitch: true }}), 'top-right');
       glMap.on('click', (ev) => {{
         if (pinPlacing) placePin(ev.lngLat.lat, ev.lngLat.lng);
@@ -9133,6 +9134,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
       }});
       drawPin();
       if (pinCoords) leafletMap.setView([pinCoords.lat, pinCoords.lng], 14);  // a shared pin link opens on the pin
+      smReady();
     }}
 
     // The map opens above the feed and is independent of the Category / Near Me choice.
@@ -9153,6 +9155,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
       // Shown by updateMapMarkers once the pins are counted: until the map script loads (or if it
       // never does) the header said "0 venues".
       if (mapStat && mode !== 'map') mapStat.hidden = true;
+      smOpened(mode === 'map');
 
       if (mode === 'map') {{
         loadMapEngine(() => {{
@@ -9160,9 +9163,10 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
           if (leafletMap || glMap) {{
             mapResize();
             updateMapMarkers();
+            if (!smBox) smMoved();
           }}
         }});
-      }}
+      }} else apply(false);
       stateToHash();
     }}
 
@@ -9233,9 +9237,9 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
 
       visibleDaySecs.forEach(day => {{
         const dayDate = day.dataset.date;
-        day.querySelectorAll(day.classList.contains('search-day') ? '.event' : '.cities .event:not(.hidden)').forEach(li => {{
+        day.querySelectorAll(day.classList.contains('search-day') ? '.event' : '.cities .event:not(.hidden), .cities .event.off-map').forEach(li => {{
           // Unchecked boroughs/categories collapse their section (.empty) without hiding each event
-          if (li.closest('.empty')) return;
+          if (!li.classList.contains('off-map')) {{ if (li.closest('.empty')) return; }}
           const lat = parseFloat(li.dataset.lat);
           const lng = parseFloat(li.dataset.lng);
           if (isNaN(lat) || isNaN(lng)) return;
@@ -9259,7 +9263,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
           const isFree = li.dataset.free === 'true';
           const pill = li.querySelector('.cat-pill');
           // Category color: inline on some pills, from the pill's class on others.
-          const color = (pill && (pill.style.getPropertyValue('--cat-c').trim() || getComputedStyle(pill).color)) || '';
+          const color = (pill && (getComputedStyle(pill).getPropertyValue('--cat-c').trim() || getComputedStyle(pill).color)) || '';
 
           venueMap.get(key).events.push({{
             title, url, when, price, isFree, date: dayDate, color
@@ -9301,7 +9305,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
         const marker = L.marker([v.lat, v.lng], {{ icon: icon }});
 
         const popupHtml = venuePopupHtml(v);
-        marker.bindPopup(popupHtml, {{ maxWidth: 300 }});
+        if (smWide.matches) marker.bindPopup(popupHtml, {{ maxWidth: 300 }});
         marker.on('click', () => {{
           showVenuePanel(v);
         }});
@@ -9338,6 +9342,8 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     }}
 
     function showVenuePanel(v) {{
+      if (!smWide.matches) {{ smPick(v); return; }}
+      smUnfold(`${{v.lat.toFixed(4)}},${{v.lng.toFixed(4)}}`);
       uxHotCards(`${{v.lat.toFixed(4)}},${{v.lng.toFixed(4)}}`, true);
       const panel = document.getElementById('map-selected-venue');
       if (!panel) return;
@@ -9519,6 +9525,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
         params.set('d', fmtISO(anchor));
       }}
       if (currentView !== 'list') params.set('v', currentView);
+      if (smOn() && smBox) params.set('at', [(smBox.s + smBox.n) / 2, (smBox.w + smBox.e) / 2].map(x => x.toFixed(4)).concat((glMap ? glMap.getZoom() + 1 : leafletMap.getZoom()).toFixed(1)).join(','));
       if (showPastToday) params.set('past', '1');
 
       return params.toString();
@@ -9553,6 +9560,8 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
         if (params.get('saved') === '1') starredOnly = true;
         if (params.get('past') === '1') showPastToday = true;
         if (params.get('v') === 'map') {{
+          const at = (params.get('at') || '').split(',').map(Number);
+          if (at.length === 3 && at.every(isFinite)) smStart = at;
           switchView('map');
         }}
         const pinParam = params.has('pin') ? params.get('pin').split(',').map(Number) : null;
@@ -9694,7 +9703,8 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
         : (allGenresOn || bucket !== MUSIC_BUCKET || (!!genre && genres.has(genre)));
       const venues = new Set(Array.from(venueBoxes).filter(boxOn).map(b => b.value));
       const recurs = new Set(Array.from(recurBoxes).filter(boxOn).map(b => b.value));
-      const cities = new Set(Array.from(cityBoxes).filter(boxOn).map(b => b.value));
+      const byMap = smBegin();   // split_map.py: with the map open, its frame is the area
+      const cities = new Set(Array.from(cityBoxes).filter(b => byMap || boxOn(b)).map(b => b.value));
       const starDates = starredOnly ? new Set(Array.from(starredEvents).map(k => k.split('|')[0])) : null;
       const searchText = searchInput.value.trim().toLowerCase();
       const searchWords = uxQueryWords(searchText);
@@ -9790,6 +9800,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
           if (container._pruned) return;
           container._pruned = true;
           events.forEach(li => {{
+            if (li._meta && li._meta.offMap) {{ li._meta.offMap = false; li.classList.remove('off-map'); }}
             if (li._meta && !li._meta.hidden) {{ li._meta.hidden = true; li.classList.add('hidden'); }} else if (!li._meta) li.classList.add('hidden');
           }});
         }};
@@ -9852,7 +9863,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
               const venueOk = venues.has(m.venue) || (m.presenter && venues.has(m.presenter));
               const recurOk = recurs.has(m.recur);
               const cityOk = cities.has(m.city);
-              const subareaOk = (activeSubarea === 'all') || (m.subarea === activeSubarea);
+              const subareaOk = byMap || (activeSubarea === 'all') || (m.subarea === activeSubarea);
               const freeOk = !freeOnly || m.free;
               const lgbtqOk = !lgbtqOnly || m.lgbtq;
               const picksOk = !picksOnly || li.dataset.highlight === 'true';
@@ -9898,11 +9909,16 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
                   // The early show is under way: the next one is the card now.
                   uxShowTimes(first.li, []);
                   first.li._meta.hidden = true; first.li.classList.add('hidden');
-                  shown.splice(shown.indexOf(first.li), 1); bucketVisible--;
+                  if (byMap) smStat[first.li._meta.smAt]--;
+                  if (shown.includes(first.li)) {{ shown.splice(shown.indexOf(first.li), 1); bucketVisible--; }}
+                  if (first.li._meta.offMap) {{ first.li._meta.offMap = false; first.li.classList.remove('off-map'); }}
                   first.li = li; first.times = [];
                 }} else if (first) {{ first.times.push({{ li, mins: m.timeMins, t: startLabel(m.timeMins) }}); isVisible = false; }}
                 else shows.set(m.show, {{ li, times: [] }});
               }}
+              const offMap = byMap && isVisible && !smInFrame(li, m);   // still a pin, just not in the list
+              if (offMap) isVisible = false;
+              if (!!m.offMap !== offMap) {{ m.offMap = offMap; li.classList.toggle('off-map', offMap); }}
               if (m.hidden === isVisible) {{ m.hidden = !isVisible; li.classList.toggle('hidden', !isVisible); }}
               if (isVisible) {{
                 bucketVisible++;
@@ -10119,9 +10135,10 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
       }}
 
       updateMobileBadge();
-      if (currentView === 'map' && (leafletMap || glMap)) {{
+      if (currentView === 'map' && (leafletMap || glMap) && !smMoving) {{
         updateMapMarkers();
       }}
+      smEnd();
       uxSync(totalVisible);
       if (syncHash !== false) stateToHash();
     }}
@@ -11465,7 +11482,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
       }});
     }});
 
-{ux_home.HOME_JS}
+{ux_home.HOME_JS}{split_map.JS}
     loadStarredState();
     hashToState();
     apply(false);

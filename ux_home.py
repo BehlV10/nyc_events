@@ -1208,6 +1208,7 @@ HOME_JS = event_panel.JS + r"""
     // ---- Map beside the list: hovering one marks the other ----
     const uxPinKey = li => `${(+li.dataset.lat).toFixed(4)},${(+li.dataset.lng).toFixed(4)}`;
     function uxHotPin(key) {
+      if (glMap) { smHot(key ? mapVenues.find(v => `${v.lat.toFixed(4)},${v.lng.toFixed(4)}` === key) : null); return; }
       if (glMap && glMap.getLayer && glMap.getLayer('venue-hot')) {
         glMap.setFilter('venue-hot', ['==', ['get', 'i'], key ? mapVenues.findIndex(v => `${v.lat.toFixed(4)},${v.lng.toFixed(4)}` === key) : -1]);
       } else {

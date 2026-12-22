@@ -1,0 +1,256 @@
+{
+ "beforeMap": true,
+ "before": {
+  "engine": "gl",
+  "y": 150,
+  "cards": 561,
+  "pins": 365,
+  "dayCount": "561",
+  "zoom": 11,
+  "mapWidth": 474,
+  "mapHeight": 710,
+  "overflowX": 0
+ },
+ "beforeMoved": {
+  "engine": "gl",
+  "y": 150,
+  "cards": 561,
+  "pins": 365,
+  "dayCount": "561",
+  "zoom": 13.6,
+  "mapWidth": 474,
+  "mapHeight": 710,
+  "overflowX": 0
+ },
+ "afterMap": true,
+ "open": {
+  "engine": "gl",
+  "bar": "482 events on this map 45 elsewhere + 48 with no map location Whole city",
+  "y": 220,
+  "cards": 482,
+  "pins": 365,
+  "dayCount": "482",
+  "zoom": 11,
+  "mapWidth": 698,
+  "mapHeight": 670,
+  "overflowX": 0
+ },
+ "outsideFrame": 0,
+ "williamsburg": {
+  "engine": "gl",
+  "bar": "27 events on this map 500 elsewhere + 48 with no map location Whole city",
+  "y": 220,
+  "cards": 27,
+  "pins": 368,
+  "dayCount": "27",
+  "zoom": 13.6,
+  "mapWidth": 698,
+  "mapHeight": 670,
+  "overflowX": 0
+ },
+ "hover": {
+  "card": {
+   "x": 474.39687499999997,
+   "y": 623.578125,
+   "t": "Saturday Night Live NYC"
+  },
+  "lit": 1
+ },
+ "outsideFrame2": 0,
+ "pin": {
+  "pin": {
+   "x": 1058.4599380293294,
+   "y": 577.2660937090358,
+   "name": "St Mazie Bar and Supper Club (Brooklyn, NY)",
+   "n": 3
+  },
+  "popup": "St Mazie Bar and Supper Club (Brooklyn, NY)\n📍 Williamsburg / Greenpoint\n7:30 PM\nJazz with Julian Smith Trio\n$23.18\n8:00",
+  "lit": 2
+ },
+ "followOff": {
+  "engine": "gl",
+  "bar": "27 events on this map 500 elsewhere + 48 with no map location Whole city",
+  "y": 435,
+  "cards": 27,
+  "pins": 368,
+  "dayCount": "27",
+  "zoom": 13,
+  "mapWidth": 698,
+  "mapHeight": 670,
+  "overflowX": 0,
+  "button": true
+ },
+ "followOffPressed": {
+  "engine": "gl",
+  "bar": "27 events on this map 500 elsewhere + 48 with no map location Whole city",
+  "y": 220,
+  "cards": 27,
+  "pins": 368,
+  "dayCount": "27",
+  "zoom": 13,
+  "mapWidth": 698,
+  "mapHeight": 670,
+  "overflowX": 0
+ },
+ "queens": {
+  "engine": "gl",
+  "bar": "147 events on this map 380 elsewhere + 48 with no map location Whole city",
+  "y": 220,
+  "cards": 147,
+  "pins": 368,
+  "dayCount": "147",
+  "zoom": 11.58,
+  "mapWidth": 698,
+  "mapHeight": 670,
+  "overflowX": 0
+ },
+ "whole": {
+  "engine": "gl",
+  "bar": "464 events on this map 63 elsewhere + 48 with no map location Whole city",
+  "y": 220,
+  "cards": 464,
+  "pins": 368,
+  "dayCount": "464",
+  "zoom": 11.54,
+  "mapWidth": 698,
+  "mapHeight": 670,
+  "overflowX": 0
+ },
+ "filters": {
+  "engine": "gl",
+  "bar": "451 events on this map 76 elsewhere + 48 with no map location Whole city",
+  "y": 220,
+  "cards": 451,
+  "pins": 368,
+  "dayCount": "451",
+  "zoom": 11.54,
+  "mapWidth": 563,
+  "mapHeight": 626,
+  "overflowX": 0
+ },
+ "applyMs": {
+  "median": 9,
+  "worst": 15
+ },
+ "weekMs": {
+  "cards": 4697,
+  "shown": 3248,
+  "median": 20,
+  "worst": 23
+ },
+ "link": "#v=map&at=40.7273%2C-73.9481%2C12.5",
+ "closed": {
+  "engine": "gl",
+  "bar": " 464 events on this map 63 elsewhere Back to the whole map ✕ Filters + 48 with no map location Whole city ",
+  "y": 0,
+  "cards": 561,
+  "pins": 365,
+  "dayCount": "561",
+  "zoom": 11.5,
+  "mapWidth": 0,
+  "mapHeight": 0,
+  "overflowX": 0
+ },
+ "linkMap": true,
+ "fromLink": {
+  "engine": "gl",
+  "bar": "71 events on this map 456 elsewhere + 48 with no map location Whole city",
+  "y": 0,
+  "cards": 71,
+  "pins": 365,
+  "dayCount": "71",
+  "zoom": 14.2,
+  "mapWidth": 698,
+  "mapHeight": 670,
+  "overflowX": 0
+ },
+ "scrolled": {
+  "engine": "gl",
+  "bar": "71 events on this map 456 elsewhere + 48 with no map location Whole city",
+  "y": 700,
+  "cards": 71,
+  "pins": 365,
+  "dayCount": "71",
+  "zoom": 14.2,
+  "mapWidth": 698,
+  "mapHeight": 670,
+  "overflowX": 0
+ },
+ "dark1280": {
+  "engine": "gl",
+  "bar": "123 events on this map 404 elsewhere + 48 with no map location Whole city",
+  "y": 160,
+  "cards": 123,
+  "pins": 365,
+  "dayCount": "123",
+  "zoom": 13.2,
+  "mapWidth": 614,
+  "mapHeight": 526,
+  "overflowX": 0
+ },
+ "phoneBeforeMap": true,
+ "phoneBefore": {
+  "engine": "gl",
+  "y": 333,
+  "cards": 561,
+  "pins": 365,
+  "dayCount": "561",
+  "zoom": 11,
+  "mapWidth": 352,
+  "mapHeight": 380,
+  "overflowX": 0
+ },
+ "phoneMap": true,
+ "phoneOpen": {
+  "engine": "gl",
+  "bar": "414 events on this map 113 elsewhere Filters + 48 with no map location Whole city",
+  "y": 344,
+  "cards": 414,
+  "pins": 365,
+  "dayCount": "414",
+  "zoom": 11,
+  "mapWidth": 390,
+  "mapHeight": 490,
+  "overflowX": 0
+ },
+ "phoneSheet": {
+  "y": 764,
+  "tomap": false
+ },
+ "phoneToMap": {
+  "y": 344,
+  "top": 0,
+  "bar": 478
+ },
+ "phoneEV": {
+  "engine": "gl",
+  "bar": "70 events on this map 457 elsewhere Filters + 48 with no map location Whole city",
+  "y": 344,
+  "cards": 70,
+  "pins": 365,
+  "dayCount": "70",
+  "zoom": 13.6,
+  "mapWidth": 390,
+  "mapHeight": 490,
+  "overflowX": 0
+ },
+ "phonePin": {
+  "p2": {
+   "x": 136.89436383409566,
+   "y": 351.8680505720126,
+   "name": "San Antonios",
+   "n": 3
+  },
+  "engine": "gl",
+  "bar": "1 event at Flop House Comedy Back to the whole map ✕ Filters",
+  "y": 344,
+  "cards": 1,
+  "pins": 365,
+  "dayCount": "1",
+  "zoom": 13.6,
+  "mapWidth": 390,
+  "mapHeight": 490,
+  "overflowX": 0
+ },
+ "errors": []
+}
