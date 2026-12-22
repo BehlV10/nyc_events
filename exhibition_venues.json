@@ -1894,20 +1894,6 @@
    "lng": -73.798445
   },
   {
-   "name": "BWAC",
-   "kind": "gallery",
-   "page": "https://www.bwac.org/exhibitions",
-   "link": "^/exhibition-content/[^/?#]*[a-z0-9]/?$",
-   "address": "481 Van Brunt St, Brooklyn, NY 11231",
-   "hood": "Red Hook",
-   "free": true,
-   "tags": [
-    "local"
-   ],
-   "lat": 40.674035,
-   "lng": -74.016696
-  },
-  {
    "name": "Wave Hill",
    "kind": "museum",
    "page": "https://www.wavehill.org/",
@@ -1917,6 +1903,1522 @@
    "hood": "Riverdale",
    "lat": 40.897883,
    "lng": -73.911269
+  },
+  {
+   "name": "Amant",
+   "kind": "museum",
+   "page": "https://www.amant.org/programs",
+   "address": "315 Maujer St, Brooklyn, NY 11206",
+   "hood": "East Williamsburg",
+   "hours": "Th-Su 12:00-20:00",
+   "free": true,
+   "site": "https://www.amant.org/",
+   "lat": 40.712106,
+   "lng": -73.937138
+  },
+  {
+   "name": "Carvalho",
+   "kind": "gallery",
+   "page": "https://www.carvalhopark.com/exhibitions",
+   "mode": "text",
+   "address": "112 Waterbury St, Brooklyn, NY 11206",
+   "hood": "East Williamsburg",
+   "hours": "Th-Sa 12:00-18:00",
+   "free": true,
+   "site": "https://www.carvalhopark.com/",
+   "lat": 40.711314,
+   "lng": -73.937663
+  },
+  {
+   "name": "Ptolemy",
+   "kind": "gallery",
+   "page": "https://www.ptolemy.world/exhibitions",
+   "link": "^/[^/?#]*[a-z0-9]/?$",
+   "address": "6733 Central Ave, Glendale, NY 11385",
+   "hood": "Ridgewood",
+   "hours": "Th-Su 12:00-17:00",
+   "free": true,
+   "site": "https://www.ptolemy.world/",
+   "lat": 40.703466,
+   "lng": -73.886211
+  },
+  {
+   "name": "Mrs.",
+   "kind": "gallery",
+   "page": "https://www.mrsgallery.com/",
+   "link": "^/[^/?#]*[a-z0-9]/?$",
+   "address": "60-40 56th Dr, Maspeth, NY 11378",
+   "hood": "Maspeth",
+   "free": true,
+   "site": "https://www.mrsgallery.com/",
+   "lat": 40.723726,
+   "lng": -73.905558
+  },
+  {
+   "name": "Dreams on Command",
+   "kind": "gallery",
+   "page": "https://dreamsoncommand.com/",
+   "address": "42 West St, Suite 105, Brooklyn, NY 11222",
+   "hood": "Greenpoint",
+   "hours": "We-Fr 14:00-19:00; Sa,Su 13:00-18:00",
+   "free": true,
+   "tags": [
+    "local"
+   ],
+   "site": "https://dreamsoncommand.com/",
+   "lat": 40.727675,
+   "lng": -73.958831
+  },
+  {
+   "name": "Williamsburg Biannual",
+   "kind": "gallery",
+   "page": "https://williamsburgbiannual.org/",
+   "mode": "text",
+   "address": "20 S 4th St, Brooklyn, NY 11249",
+   "hood": "Williamsburg",
+   "hours": "Sa 13:00-16:00",
+   "site": "https://williamsburgbiannual.org/",
+   "lat": 40.713088,
+   "lng": -73.966853
+  },
+  {
+   "name": "Field of Play",
+   "kind": "gallery",
+   "page": "https://www.fieldofplaybk.com/current-exhibition",
+   "mode": "text",
+   "address": "126 13th St, Brooklyn, NY 11215",
+   "hood": "Gowanus",
+   "hours": "Fr-Su 13:00-18:00",
+   "tags": [
+    "local"
+   ],
+   "site": "https://www.fieldofplaybk.com/",
+   "lat": 40.669035,
+   "lng": -73.993133
+  },
+  {
+   "name": "Tappeto Volante",
+   "kind": "gallery",
+   "page": "https://tappetovolantegallery.com/",
+   "address": "126 13th St, Brooklyn, NY 11215",
+   "hood": "Gowanus",
+   "hours": "Fr-Su 13:00-18:00",
+   "free": true,
+   "site": "https://tappetovolantegallery.com/",
+   "strip": ":?\\s*Group Show$",
+   "lat": 40.669035,
+   "lng": -73.993133
+  },
+  {
+   "name": "KAJE",
+   "kind": "gallery",
+   "page": "https://kaje.world/programs",
+   "link": "^/[^/?#]*[a-z0-9]/?$",
+   "address": "74 15th St, Brooklyn, NY 11215",
+   "hood": "Gowanus",
+   "hours": "Sa,Su 12:00-18:00",
+   "site": "https://kaje.world/",
+   "lat": 40.667941,
+   "lng": -73.994367
+  },
+  {
+   "name": "Court Tree Collective",
+   "kind": "gallery",
+   "page": "https://courttree.com/",
+   "mode": "text",
+   "address": "51 35th St, Building 5, 2nd Floor, Suite B236, Brooklyn, NY 11232",
+   "hood": "Sunset Park",
+   "hours": "Th-Sa 12:00-18:00; Su 12:00-17:00",
+   "free": true,
+   "site": "https://courttree.com/",
+   "lat": 40.657083,
+   "lng": -74.007361
+  },
+  {
+   "name": "Welancora Gallery",
+   "kind": "gallery",
+   "page": "https://www.welancoragallery.com/",
+   "address": "33 Herkimer St, Brooklyn, NY 11216",
+   "hood": "Bedford-Stuyvesant",
+   "hours": "Tu-Sa 11:00-18:00",
+   "free": true,
+   "site": "https://www.welancoragallery.com/",
+   "lat": 40.67983,
+   "lng": -73.952116
+  },
+  {
+   "name": "The Bishop Gallery",
+   "kind": "gallery",
+   "page": "https://thebishopgallery.com/exhibitions/",
+   "link": "^/[^/?#]*[a-z0-9]/?$",
+   "skip": "Art Fair|Art Miami",
+   "address": "630 Flushing Ave, Brooklyn, NY 11206",
+   "hood": "Bedford-Stuyvesant",
+   "hours": "Sa 12:00-18:00",
+   "free": true,
+   "site": "https://thebishopgallery.com/",
+   "lat": 40.699941,
+   "lng": -73.948197
+  },
+  {
+   "name": "Higher Pictures",
+   "kind": "gallery",
+   "page": "https://higherpictures.com/exhibitions/",
+   "address": "45 Main St, #723, Brooklyn, NY 11201",
+   "hood": "DUMBO",
+   "hours": "We-Sa 12:00-18:00",
+   "free": true,
+   "tags": [
+    "photo"
+   ],
+   "site": "https://higherpictures.com/",
+   "lat": 40.702716,
+   "lng": -73.990615
+  },
+  {
+   "name": "AMR Art Dumbo",
+   "kind": "gallery",
+   "page": "https://www.amrartdumbo.com/exhibitions",
+   "mode": "text",
+   "address": "53 Bridge St, Suite 706, Brooklyn, NY 11201",
+   "hood": "DUMBO",
+   "hours": "Tu-Fr 12:00-18:00; Sa 12:00-15:00",
+   "free": true,
+   "site": "https://www.amrartdumbo.com/",
+   "lat": 40.702972,
+   "lng": -73.984591
+  },
+  {
+   "name": "UrbanGlass (Agnes Varis Art Center)",
+   "kind": "gallery",
+   "page": "https://urbanglass.org/events",
+   "link": "^/events/detail/[^/?#]*[a-z0-9]/?$",
+   "address": "647 Fulton St, Brooklyn, NY 11217",
+   "hood": "Fort Greene",
+   "tags": [
+    "craft"
+   ],
+   "site": "https://urbanglass.org/",
+   "lat": 40.688277,
+   "lng": -73.979184
+  },
+  {
+   "name": "Brooklyn Public Library",
+   "kind": "museum",
+   "page": "https://www.bklynlibrary.org/exhibitions",
+   "address": "10 Grand Army Plaza, Brooklyn, NY 11238",
+   "hood": "Prospect Heights",
+   "free": true,
+   "site": "https://www.bklynlibrary.org/",
+   "places": [
+    {
+     "match": "Center for Brooklyn History|\\bCBH\\b|Battle of Brooklyn",
+     "name": "Center for Brooklyn History",
+     "address": "128 Pierrepont St, Brooklyn, NY 11201",
+     "hood": "Brooklyn Heights",
+     "lat": 40.694955,
+     "lng": -73.992349
+    }
+   ],
+   "lat": 40.67452,
+   "lng": -73.970479
+  },
+  {
+   "name": "5-50 Gallery",
+   "kind": "gallery",
+   "page": "https://www.5-50gallery.com/exhibitions/",
+   "address": "5-50 51st Ave, Long Island City, NY 11101",
+   "hood": "Long Island City",
+   "hours": "We-Su 11:30-18:00",
+   "free": true,
+   "site": "https://www.5-50gallery.com/",
+   "lat": 40.742205,
+   "lng": -73.955509
+  },
+  {
+   "name": "Queens College Art Center",
+   "kind": "gallery",
+   "page": "https://www.qc.cuny.edu/academics/soa/queens-college-art-center",
+   "mode": "text",
+   "address": "65-30 Kissena Blvd, Flushing, NY 11367",
+   "hood": "Flushing",
+   "hours": "We-Fr 13:00-16:00",
+   "tags": [
+    "local"
+   ],
+   "site": "https://www.qc.cuny.edu/",
+   "strip": "\\s+Exhibit$",
+   "lat": 40.73619,
+   "lng": -73.816162
+  },
+  {
+   "name": "Godwin-Ternbach Museum",
+   "kind": "museum",
+   "page": "https://gtmuseum.org/exhibitions/upcoming-exhibitions/",
+   "mode": "text",
+   "address": "65-30 Kissena Blvd, Flushing, NY 11367",
+   "hood": "Flushing",
+   "hours": "Mo-Th 10:00-16:00",
+   "site": "https://gtmuseum.org/",
+   "strip": "\\s+at the$",
+   "lat": 40.73619,
+   "lng": -73.816162
+  },
+  {
+   "name": "Transmitter",
+   "kind": "gallery",
+   "page": "https://www.transmitter.nyc/",
+   "mode": "text",
+   "address": "1329 Willoughby Ave, 2A, Brooklyn, NY 11237",
+   "hood": "Bushwick",
+   "hours": "Sa,Su 13:00-18:00",
+   "tags": [
+    "local"
+   ],
+   "site": "https://www.transmitter.nyc/",
+   "lat": 40.706734,
+   "lng": -73.920421
+  },
+  {
+   "name": "Ortega y Gasset Projects",
+   "kind": "gallery",
+   "page": "https://www.oygprojects.com/",
+   "mode": "text",
+   "address": "363 3rd Ave, Brooklyn, NY 11215",
+   "hood": "Gowanus",
+   "hours": "Sa,Su 13:00-18:00",
+   "tags": [
+    "local"
+   ],
+   "site": "https://www.oygprojects.com/",
+   "lat": 40.676301,
+   "lng": -73.986893
+  },
+  {
+   "name": "Longwood Art Gallery",
+   "kind": "gallery",
+   "page": "https://bronxarts.org/programs/connector/longwood-art-project/longwood-art-gallery",
+   "mode": "text",
+   "address": "2700 E Tremont Ave, Bronx, NY 10461",
+   "hood": "Westchester Square",
+   "tags": [
+    "local"
+   ],
+   "site": "https://bronxarts.org/",
+   "lat": 40.842689,
+   "lng": -73.845902
+  },
+  {
+   "name": "Kunstraum",
+   "kind": "gallery",
+   "page": "https://www.kunstraumllc.com/gallery",
+   "mode": "text",
+   "address": "20 Grand Ave, Space 509, Brooklyn, NY 11205",
+   "hood": "Clinton Hill",
+   "tags": [
+    "local"
+   ],
+   "site": "https://www.kunstraumllc.com/",
+   "lat": 40.697169,
+   "lng": -73.964841
+  },
+  {
+   "name": "Culture Lab LIC",
+   "kind": "gallery",
+   "page": "https://www.culturelablic.org/current-exhibitions",
+   "mode": "text",
+   "address": "5-25 46th Ave, Long Island City, NY 11101",
+   "hood": "Long Island City",
+   "hours": "Th,Fr 17:00-21:00; Sa,Su 14:00-21:00",
+   "free": true,
+   "tags": [
+    "local"
+   ],
+   "site": "https://www.culturelablic.org/",
+   "lat": 40.747354,
+   "lng": -73.954852
+  },
+  {
+   "name": "Old Stone House",
+   "kind": "museum",
+   "page": "https://theoldstonehouse.org/exhibitions/",
+   "mode": "text",
+   "address": "336 3rd St, Brooklyn, NY 11215",
+   "hood": "Park Slope",
+   "hours": "Fr-Su 12:00-15:00",
+   "tags": [
+    "history",
+    "local"
+   ],
+   "site": "https://theoldstonehouse.org/",
+   "lat": 40.672431,
+   "lng": -73.982668
+  },
+  {
+   "name": "Powerhouse Arts",
+   "kind": "museum",
+   "page": "https://powerhousearts.org/exhibitions",
+   "link": "^/(?:event|exhibition)s?/[^/?#]+",
+   "address": "322 3rd Ave, Brooklyn, NY 11215",
+   "hood": "Gowanus",
+   "hours": "Tu-Fr 09:00-19:00; Sa,Su 10:00-16:00",
+   "free": true,
+   "tags": [
+    "local"
+   ],
+   "site": "https://powerhousearts.org/",
+   "lat": 40.676267,
+   "lng": -73.987102
+  },
+  {
+   "name": "Open Source Gallery",
+   "kind": "gallery",
+   "page": "https://open-source-gallery.org/category/upcoming/",
+   "link": "^/[^/?#]*[a-z0-9]/?$",
+   "skip": "Upcoming in|^in 20",
+   "address": "306 17th St, Brooklyn, NY 11215",
+   "hood": "South Slope",
+   "hours": "Th,Fr 16:00-18:00; Sa,Su 14:00-18:00",
+   "tags": [
+    "local"
+   ],
+   "site": "https://open-source-gallery.org/",
+   "lat": 40.662383,
+   "lng": -73.989211
+  },
+  {
+   "name": "A Space",
+   "kind": "gallery",
+   "page": "https://www.aspacegallery.net/",
+   "link": "^/[^/?#]*[a-z0-9]/?$",
+   "skip": "Open Call",
+   "strip": "\\s+Group Show Exhibition Date$",
+   "address": "13 Grattan St, #402, Brooklyn, NY 11206",
+   "hood": "East Williamsburg",
+   "hours": "Th-Su 14:00-18:00",
+   "free": true,
+   "site": "https://www.aspacegallery.net/",
+   "lat": 40.70555,
+   "lng": -73.932707
+  },
+  {
+   "name": "WallWorks NY",
+   "kind": "gallery",
+   "page": "https://www.wallworksny.com/",
+   "link": "^/current/?$",
+   "strip": "\\s+- A$",
+   "address": "710 Tiffany St, #203, Bronx, NY 10474",
+   "hood": "Hunts Point",
+   "hours": "We-Fr 11:00-16:00",
+   "free": true,
+   "site": "https://www.wallworksny.com/",
+   "lat": 40.814648,
+   "lng": -73.891271
+  },
+  {
+   "name": "Alice Austen House",
+   "kind": "museum",
+   "page": "https://aliceausten.org/italian_story/",
+   "mode": "text",
+   "address": "2 Hylan Blvd, Staten Island, NY 10305",
+   "hood": "Rosebank",
+   "hours": "We-Fr 12:00-16:00; Sa 11:00-16:00",
+   "site": "https://aliceausten.org/",
+   "lat": 40.615517,
+   "lng": -74.063184
+  },
+  {
+   "name": "Art in DUMBO",
+   "kind": "gallery",
+   "page": "https://artindumbo.com/",
+   "link": "^/event/[^/?#]*[a-z0-9]/?$",
+   "places": [
+    {
+     "match": "Canton Projects",
+     "name": "Canton Projects",
+     "address": "142A Plymouth St, Brooklyn, NY 11201",
+     "hood": "DUMBO",
+     "lat": 40.703744,
+     "lng": -73.987863
+    },
+    {
+     "match": "ZAROLAT|HEROES",
+     "name": "ZAROLAT",
+     "address": "140 Plymouth St, Brooklyn, NY 11201",
+     "hood": "DUMBO",
+     "lat": 40.703745,
+     "lng": -73.987883
+    },
+    {
+     "match": "Adams Street Library",
+     "name": "Adams Street Library",
+     "address": "9 Adams St, Brooklyn, NY 11201",
+     "hood": "DUMBO",
+     "lat": 40.704111,
+     "lng": -73.988514
+    },
+    {
+     "match": "Mazlish",
+     "name": "Mazlish | Wright Contemporary",
+     "address": "65B Pearl St, Brooklyn, NY 11201",
+     "hood": "DUMBO",
+     "lat": 40.702591,
+     "lng": -73.987568
+    },
+    {
+     "match": "Cuban Art Space",
+     "name": "Cuban Art Space",
+     "address": "20 Jay St, Suite 301, Brooklyn, NY 11201",
+     "hood": "DUMBO",
+     "lat": 40.704192,
+     "lng": -73.98665
+    },
+    {
+     "match": "Loop of the Loom",
+     "name": "Loop of the Loom",
+     "address": "197 Plymouth St, Brooklyn, NY 11201",
+     "hood": "DUMBO",
+     "lat": 40.703797,
+     "lng": -73.986092
+    },
+    {
+     "match": "Baci Studio",
+     "name": "Baci Studio",
+     "address": "140 Plymouth St, Brooklyn, NY 11201",
+     "hood": "DUMBO",
+     "lat": 40.703745,
+     "lng": -73.987883
+    }
+   ],
+   "hood": "DUMBO",
+   "free": true,
+   "site": "https://artindumbo.com/"
+  },
+  {
+   "name": "The 8th Floor",
+   "kind": "gallery",
+   "hood": "Union Square",
+   "page": "https://www.the8thfloor.org/exhibitions",
+   "site": "https://www.the8thfloor.org/",
+   "link": "^/(?!exhibitions|about|contact|visit|press|events|home|store|archive|search)[a-z0-9][a-z0-9-]+/?$",
+   "address": "17 W 17th St, New York, NY 10011",
+   "hours": "Th-Sa 11:00-18:00",
+   "free": true,
+   "lat": 40.738207,
+   "lng": -73.992759
+  },
+  {
+   "name": "Hunter College Art Galleries, 205 Hudson",
+   "kind": "gallery",
+   "hood": "Hudson Square",
+   "page": "https://www.huntercollegeartgalleries.org/",
+   "site": "https://www.huntercollegeartgalleries.org/",
+   "link": "^/events/20\\d\\d/(?:\\d+/\\d+/)?[^/?#]*[a-z0-9]/?$",
+   "tags": [
+    "student"
+   ],
+   "address": "205 Hudson St, New York, NY 10013",
+   "hours": "Tu-Sa 12:00-18:00",
+   "lat": 40.723468,
+   "lng": -74.008024
+  },
+  {
+   "name": "Leubsdorf Gallery, Hunter College",
+   "kind": "gallery",
+   "hood": "Upper East Side",
+   "page": "https://www.leubsdorfgallery.org/",
+   "site": "https://www.leubsdorfgallery.org/",
+   "mode": "text",
+   "strip": "\\s*/\\s*$",
+   "address": "132 E 68th St, New York, NY 10065",
+   "lat": 40.768219,
+   "lng": -73.965079
+  },
+  {
+   "name": "Hunter East Harlem Gallery",
+   "kind": "gallery",
+   "hood": "East Harlem",
+   "page": "https://www.huntereastharlemgallery.org/exhibitions-2",
+   "site": "https://www.huntereastharlemgallery.org/",
+   "mode": "text",
+   "address": "2180 3rd Ave, New York, NY 10035",
+   "lat": 40.799861,
+   "lng": -73.938706
+  },
+  {
+   "name": "Vera List Center for Art and Politics",
+   "kind": "gallery",
+   "hood": "Greenwich Village",
+   "page": "https://www.veralistcenter.org/exhibitions",
+   "site": "https://www.veralistcenter.org/",
+   "address": "66 W 12th St, New York, NY 10011",
+   "lat": 40.735519,
+   "lng": -73.996747
+  },
+  {
+   "name": "The Latinx Project at NYU",
+   "kind": "gallery",
+   "hood": "NoHo",
+   "page": "https://www.latinxproject.nyu.edu/exhibitions",
+   "site": "https://www.latinxproject.nyu.edu/",
+   "mode": "text",
+   "address": "20 Cooper Sq, 3rd Floor, New York, NY 10003",
+   "hours": "Tu-Fr 11:00-17:00",
+   "free": true,
+   "lat": 40.727879,
+   "lng": -73.991332
+  },
+  {
+   "name": "Leo Baeck Institute",
+   "kind": "museum",
+   "hood": "Union Square",
+   "page": "https://www.lbi.org/exhibitions/",
+   "site": "https://www.lbi.org/",
+   "tags": [
+    "history"
+   ],
+   "address": "15 W 16th St, New York, NY 10011",
+   "hours": "Mo-We 09:30-16:30; Th 09:30-20:00; Fr 10:00-14:00; Su 11:00-17:00",
+   "free": true,
+   "lat": 40.737594,
+   "lng": -73.993124
+  },
+  {
+   "name": "American Jewish Historical Society",
+   "kind": "museum",
+   "hood": "Union Square",
+   "page": "https://ajhs.org/exhibitions/",
+   "site": "https://ajhs.org/",
+   "link": "^/exhibits/[^/?#]*[a-z0-9]/?$",
+   "tags": [
+    "history"
+   ],
+   "address": "15 W 16th St, New York, NY 10011",
+   "hours": "Mo-We 09:30-16:30; Th 09:30-20:00; Fr 10:00-14:00; Su 11:00-17:00",
+   "lat": 40.737594,
+   "lng": -73.993124
+  },
+  {
+   "name": "JTS Library",
+   "kind": "museum",
+   "hood": "Morningside Heights",
+   "page": "https://www.jtsa.edu/library-exhibits/",
+   "site": "https://www.jtsa.edu/",
+   "mode": "text",
+   "tags": [
+    "history"
+   ],
+   "address": "3080 Broadway, New York, NY 10027",
+   "lat": 40.811852,
+   "lng": -73.961008
+  },
+  {
+   "name": "Art Students League of New York",
+   "kind": "gallery",
+   "hood": "Midtown West",
+   "page": "https://www.artstudentsleague.org/exhibitions",
+   "site": "https://www.artstudentsleague.org/",
+   "skip": "Works in Public|Curated Off-Site",
+   "address": "215 W 57th St, New York, NY 10019",
+   "lat": 40.765861,
+   "lng": -73.980684
+  },
+  {
+   "name": "QCC Art Gallery, CUNY",
+   "kind": "museum",
+   "hood": "Bayside",
+   "page": "https://artgallery.qcc.cuny.edu/exhibits/",
+   "site": "https://artgallery.qcc.cuny.edu/",
+   "mode": "text",
+   "address": "222-05 56th Ave, Oakland Gardens, NY 11364",
+   "hours": "Mo-Fr 10:00-17:00",
+   "lat": 40.753925,
+   "lng": -73.756664
+  },
+  {
+   "name": "New York School of Interior Design",
+   "kind": "gallery",
+   "hood": "Upper East Side",
+   "page": "https://www.nysid.edu/",
+   "site": "https://www.nysid.edu/",
+   "tags": [
+    "design"
+   ],
+   "link": "^/exhibitions/.+",
+   "address": "170 E 70th St, New York, NY 10021",
+   "hours": "Mo-Sa 10:00-18:00",
+   "lat": 40.768762,
+   "lng": -73.962485
+  },
+  {
+   "name": "New York Studio School",
+   "kind": "gallery",
+   "hood": "Greenwich Village",
+   "page": "https://nyss.org/exhibitions/",
+   "site": "https://nyss.org/",
+   "link": "^/exhibition/[^/?#]*[a-z0-9]/?$",
+   "address": "8 W 8th St, New York, NY 10011",
+   "hours": "Mo-Su 10:00-18:00",
+   "free": true,
+   "lat": 40.732345,
+   "lng": -73.996719
+  },
+  {
+   "name": "The Gallatin Galleries, NYU",
+   "kind": "gallery",
+   "hood": "Greenwich Village",
+   "page": "https://wp.nyu.edu/gallatingalleries/",
+   "site": "https://wp.nyu.edu/gallatingalleries/",
+   "link": "^/gallatingalleries/(?!opportunities|exhibition-archive|gallatin-arts|about|visit|category|20)[^/?#]*[a-z0-9]/?$",
+   "address": "1 Washington Pl, New York, NY 10003",
+   "hours": "Mo-Fr 10:00-18:00; Sa 10:00-17:00",
+   "lat": 40.729087,
+   "lng": -73.993769
+  },
+  {
+   "name": "Asian/Pacific/American Institute at NYU",
+   "kind": "gallery",
+   "hood": "Greenwich Village",
+   "page": "https://apa.nyu.edu/exhibitions/",
+   "site": "https://apa.nyu.edu/",
+   "link": "^/exhibition/[^/?#]*[a-z0-9]/?$",
+   "address": "20 Cooper Sq, 3rd Floor, New York, NY 10003",
+   "lat": 40.727879,
+   "lng": -73.991332
+  },
+  {
+   "name": "Mishkin Gallery, Baruch College",
+   "kind": "gallery",
+   "hood": "Gramercy",
+   "page": "https://mishkingallery.baruch.cuny.edu/exhibitions/",
+   "site": "https://mishkingallery.baruch.cuny.edu/",
+   "link": "^/mishkin-gallery/exhibitions/[^/?#]*[a-z0-9]/?$",
+   "offsite": true,
+   "address": "135 E 22nd St, New York, NY 10010",
+   "lat": 40.738601,
+   "lng": -73.984509
+  },
+  {
+   "name": "Arthur Ross Architecture Gallery, Columbia GSAPP",
+   "kind": "gallery",
+   "hood": "Morningside Heights",
+   "page": "https://www.arch.columbia.edu/exhibitions",
+   "site": "https://www.arch.columbia.edu/",
+   "tags": [
+    "design"
+   ],
+   "address": "1172 Amsterdam Ave, New York, NY 10027",
+   "hours": "Th-Fr 12:00-17:00",
+   "lat": 40.807858,
+   "lng": -73.960384
+  },
+  {
+   "name": "Galleries at ISAW, NYU",
+   "kind": "museum",
+   "hood": "Upper East Side",
+   "page": "https://isaw.nyu.edu/exhibitions/upcoming",
+   "site": "https://isaw.nyu.edu/",
+   "mode": "text",
+   "tags": [
+    "history"
+   ],
+   "address": "15 E 84th St, New York, NY 10028",
+   "hours": "We,Th,Sa,Su 11:00-18:00; Fr 11:00-20:00",
+   "free": true,
+   "lat": 40.779981,
+   "lng": -73.96062
+  },
+  {
+   "name": "The Grolier Club",
+   "kind": "museum",
+   "hood": "Upper East Side",
+   "page": "https://grolierclub.omeka.net/",
+   "site": "https://www.grolierclub.org/",
+   "tags": [
+    "history"
+   ],
+   "strip": "\\s+Curated by .*$",
+   "address": "47 E 60th St, New York, NY 10022",
+   "hours": "Mo-Sa 10:00-17:00",
+   "free": true,
+   "lat": 40.763996,
+   "lng": -73.970267
+  },
+  {
+   "name": "New York Society Library",
+   "kind": "museum",
+   "hood": "Upper East Side",
+   "page": "https://www.nysoclib.org/exhibitions",
+   "site": "https://www.nysoclib.org/",
+   "link": "^/exhibition-[^/?#]*[a-z0-9]/?$",
+   "tags": [
+    "history"
+   ],
+   "strip": "^(?:Free )?and open to all:?",
+   "address": "53 E 79th St, New York, NY 10075",
+   "free": true,
+   "lat": 40.776197,
+   "lng": -73.961677
+  },
+  {
+   "name": "Poets House",
+   "kind": "museum",
+   "hood": "Battery Park City",
+   "page": "https://poetshouse.org/programs-events/exhibitions/",
+   "site": "https://poetshouse.org/",
+   "mode": "text",
+   "address": "10 River Terrace, New York, NY 10282",
+   "hours": "Tu-Fr 11:00-19:00; Sa 11:00-18:00",
+   "lat": 40.716241,
+   "lng": -74.016366
+  },
+  {
+   "name": "Hispanic Society Museum & Library",
+   "kind": "museum",
+   "hood": "Washington Heights",
+   "page": "https://hispanicsociety.org/exhibitions/",
+   "site": "https://hispanicsociety.org/",
+   "address": "3741 Broadway, New York, NY 10032",
+   "hours": "Th-Su 12:00-17:00",
+   "free": true,
+   "lat": 40.833267,
+   "lng": -73.945545
+  },
+  {
+   "name": "Italian Cultural Institute",
+   "kind": "gallery",
+   "hood": "Upper East Side",
+   "page": "https://iicnewyork.esteri.it/en/gli_eventi/calendario/",
+   "site": "https://iicnewyork.esteri.it/",
+   "link": "^/en/gli_eventi/calendario/[^/?#]*[a-z0-9]/?$",
+   "address": "686 Park Ave, New York, NY 10065",
+   "hours": "Mo-Fr 09:30-20:00",
+   "free": true,
+   "lat": 40.768913,
+   "lng": -73.965511
+  },
+  {
+   "name": "Tenri Cultural Institute",
+   "kind": "gallery",
+   "hood": "Greenwich Village",
+   "page": "https://tenri.org/gallery-3/",
+   "site": "https://tenri.org/",
+   "address": "43A W 13th St, New York, NY 10011",
+   "hours": "Mo-Th 12:00-18:00; Sa 12:00-15:00",
+   "lat": 40.735947,
+   "lng": -73.995472
+  },
+  {
+   "name": "The Ukrainian Museum",
+   "kind": "museum",
+   "hood": "East Village",
+   "page": "https://www.theukrainianmuseum.org/museum-exhibitions/",
+   "site": "https://www.theukrainianmuseum.org/",
+   "link": "^/(?!museum|current|tag|visit|about|exhibition|event|shop|support|donate|news|search|contact|member)[a-z0-9-]{12,}/?$",
+   "address": "222 E 6th St, New York, NY 10003",
+   "hours": "We-Su 12:00-18:00",
+   "lat": 40.727937,
+   "lng": -73.98996
+  },
+  {
+   "name": "American Folk Art Museum",
+   "kind": "museum",
+   "hood": "Upper West Side",
+   "page": "https://folkartmuseum.org/exhibitions/",
+   "site": "https://folkartmuseum.org/",
+   "address": "2 Lincoln Square, New York, NY 10023",
+   "free": true,
+   "lat": 40.770507,
+   "lng": -73.980215
+  },
+  {
+   "name": "Print Center New York",
+   "kind": "museum",
+   "hood": "Chelsea",
+   "page": "https://www.printcenternewyork.org/exhibitions",
+   "site": "https://www.printcenternewyork.org/",
+   "mode": "text",
+   "address": "535 W 24th St, New York, NY 10011",
+   "hours": "Tu-Sa 11:00-18:00",
+   "free": true,
+   "lat": 40.748886,
+   "lng": -74.004791
+  },
+  {
+   "name": "Baxter St at CCNY",
+   "kind": "gallery",
+   "hood": "Lower East Side",
+   "page": "https://www.baxterst.org/all-exhibitions/?schedule=current",
+   "site": "https://www.baxterst.org/",
+   "link": "^/events/[^/?#]*[a-z0-9]/?$",
+   "tags": [
+    "photo"
+   ],
+   "address": "154 Ludlow St, New York, NY 10002",
+   "hours": "Tu-Sa 12:00-18:00",
+   "lat": 40.720998,
+   "lng": -73.987807
+  },
+  {
+   "name": "Bronx Documentary Center",
+   "kind": "gallery",
+   "hood": "Melrose",
+   "page": "https://bronxdoc.org/bronx-documentary-center/exhibits/current-exhibits/",
+   "site": "https://bronxdoc.org/",
+   "link": "/current-exhibits/[^/?#]*[a-z0-9]/?$",
+   "tags": [
+    "photo"
+   ],
+   "places": [
+    {
+     "match": "Annex|151st",
+     "name": "Bronx Documentary Center Annex",
+     "address": "364 E 151st St, Bronx, NY 10455",
+     "hood": "Melrose",
+     "lat": 40.817782,
+     "lng": -73.918413
+    }
+   ],
+   "address": "614 Courtlandt Ave, Bronx, NY 10451",
+   "hours": "Th,Fr 15:00-19:00; Sa 13:00-17:00",
+   "free": true,
+   "lat": 40.818003,
+   "lng": -73.918803
+  },
+  {
+   "name": "The FLAG Art Foundation",
+   "kind": "gallery",
+   "hood": "Chelsea",
+   "page": "https://www.flagartfoundation.org/exhibitions",
+   "site": "https://www.flagartfoundation.org/",
+   "address": "545 W 25th St, 9th Floor, New York, NY 10001",
+   "hours": "We-Sa 11:00-17:00",
+   "free": true,
+   "lat": 40.749567,
+   "lng": -74.004479
+  },
+  {
+   "name": "NoMAA Gallery",
+   "kind": "gallery",
+   "hood": "Washington Heights",
+   "page": "https://www.nomaanyc.org/",
+   "site": "https://www.nomaanyc.org/",
+   "link": "^/events/[^/?#]*[a-z0-9]/?$",
+   "tags": [
+    "local"
+   ],
+   "skip": "Community Subway|Program",
+   "address": "4140 Broadway, New York, NY 10033",
+   "hours": "Sa 13:00-17:00",
+   "lat": 40.846236,
+   "lng": -73.93836
+  },
+  {
+   "name": "Sugar Hill Children's Museum of Art & Storytelling",
+   "kind": "museum",
+   "hood": "Sugar Hill",
+   "page": "https://www.sugarhillmuseum.org/",
+   "site": "https://www.sugarhillmuseum.org/",
+   "link": "^/[a-z0-9-]+-the-[a-z0-9-]+$",
+   "address": "898 St Nicholas Ave, New York, NY 10032",
+   "lat": 40.831208,
+   "lng": -73.941186
+  },
+  {
+   "name": "Derfner Judaica Museum + Art Collection",
+   "kind": "museum",
+   "hood": "Riverdale",
+   "page": "https://www.derfner.org/current-exhibitions/",
+   "site": "https://www.derfner.org/",
+   "mode": "text",
+   "address": "5901 Palisade Ave, Bronx, NY 10471",
+   "hours": "Su-Th 10:30-16:30",
+   "free": true,
+   "lat": 40.908287,
+   "lng": -73.909006
+  },
+  {
+   "name": "BronxArtSpace",
+   "kind": "gallery",
+   "hood": "Hunts Point",
+   "page": "https://www.bronxartspace.com/",
+   "site": "https://www.bronxartspace.com/",
+   "mode": "text",
+   "tags": [
+    "local"
+   ],
+   "address": "700 Manida St, Bronx, NY 10474",
+   "hours": "Th,Fr 14:00-18:00; Sa 12:00-17:00",
+   "free": true,
+   "lat": 40.814294,
+   "lng": -73.888269,
+   "skip": " (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)$"
+  },
+  {
+   "name": "Cathedral of St. John the Divine",
+   "kind": "gallery",
+   "hood": "Morningside Heights",
+   "page": "https://www.stjohndivine.org/art-ideas/art-exhibitions/",
+   "site": "https://www.stjohndivine.org/",
+   "link": "^/art-ideas/(?!art-exhib)[^/?#]*[a-z0-9]/?$",
+   "address": "1047 Amsterdam Ave, New York, NY 10025",
+   "hours": "Mo-Sa 09:30-17:00; Su 12:00-17:00",
+   "lat": 40.803058,
+   "lng": -73.963712
+  },
+  {
+   "name": "Eli Klein Gallery",
+   "kind": "gallery",
+   "hood": "West Village",
+   "page": "https://www.galleryek.com/exhibitions",
+   "site": "https://www.galleryek.com/",
+   "address": "398 West St, New York, NY 10014",
+   "lat": 40.73323,
+   "lng": -74.010082
+  },
+  {
+   "name": "a83",
+   "kind": "gallery",
+   "hood": "SoHo",
+   "page": "https://www.a83.site/exhibition",
+   "site": "https://www.a83.site/",
+   "link": "^/(?!exhibition|about|contact|info|shop|news|events|press|cart|home|store|archive)[a-z0-9][a-z0-9-]+/?$",
+   "tags": [
+    "design"
+   ],
+   "address": "83 Grand St, New York, NY 10013",
+   "hours": "Tu-Sa 12:00-18:00",
+   "lat": 40.721682,
+   "lng": -74.002472
+  },
+  {
+   "name": "R & Company",
+   "kind": "gallery",
+   "hood": "Tribeca",
+   "page": "https://www.r-and-company.com/exhibitions/",
+   "site": "https://www.r-and-company.com/",
+   "skip": "at MCD|Museum of Craft",
+   "tags": [
+    "design"
+   ],
+   "strip": ":?\\s*Featuring$",
+   "address": "82 Franklin St, New York, NY 10013",
+   "hours": "Mo-Fr 11:00-18:00; Sa 12:00-18:00",
+   "lat": 40.718038,
+   "lng": -74.004659
+  },
+  {
+   "name": "Friedman Benda",
+   "kind": "gallery",
+   "hood": "Chelsea",
+   "page": "https://www.friedmanbenda.com/exhibitions/",
+   "site": "https://www.friedmanbenda.com/",
+   "skip": "Museum Exhibition|Triennial|Biennial",
+   "tags": [
+    "design"
+   ],
+   "strip": "^Friedman Benda, NY:",
+   "address": "515 W 26th St, New York, NY 10001",
+   "hours": "Tu-Sa 10:00-18:00",
+   "lat": 40.749833,
+   "lng": -74.003202
+  },
+  {
+   "name": "Printed Matter",
+   "kind": "gallery",
+   "hood": "Chelsea",
+   "page": "https://www.printedmatter.org/programs/1-exhibitions",
+   "site": "https://www.printedmatter.org/",
+   "link": "^/programs/1-exhibitions/.+|^/programs/events/.+",
+   "address": "231 11th Ave, New York, NY 10001",
+   "hours": "Tu-Sa 11:00-19:00; Su 11:00-18:00",
+   "lat": 40.750547,
+   "lng": -74.00589
+  },
+  {
+   "name": "Prince Street Gallery",
+   "kind": "gallery",
+   "hood": "Chelsea",
+   "page": "https://www.princestreetgallery.com/exhibitions/upcoming-exhibitions/",
+   "site": "https://www.princestreetgallery.com/",
+   "mode": "text",
+   "tags": [
+    "local"
+   ],
+   "address": "547 W 27th St, Suite 504, New York, NY 10001",
+   "hours": "Tu-Sa 11:00-18:00",
+   "lat": 40.750823,
+   "lng": -74.003635
+  },
+  {
+   "name": "Bowery Gallery",
+   "kind": "gallery",
+   "hood": "Chelsea",
+   "page": "https://www.bowerygallery.org/",
+   "site": "https://www.bowerygallery.org/",
+   "mode": "text",
+   "tags": [
+    "local"
+   ],
+   "address": "547 W 27th St, Suite 508, New York, NY 10001",
+   "hours": "Tu-Sa 11:00-18:00",
+   "lat": 40.750823,
+   "lng": -74.003635
+  },
+  {
+   "name": "First Street Gallery",
+   "kind": "gallery",
+   "hood": "Chelsea",
+   "page": "https://www.firststreetgallery.org/exhibitions/",
+   "site": "https://www.firststreetgallery.org/",
+   "mode": "text",
+   "tags": [
+    "local"
+   ],
+   "address": "547 W 27th St, Suite 514, New York, NY 10001",
+   "hours": "We-Sa 11:00-18:00",
+   "lat": 40.750823,
+   "lng": -74.003635
+  },
+  {
+   "name": "Atlantic Gallery",
+   "kind": "gallery",
+   "hood": "Chelsea",
+   "page": "https://www.atlanticgallery.org/exhibitions/",
+   "site": "https://www.atlanticgallery.org/",
+   "mode": "text",
+   "tags": [
+    "local"
+   ],
+   "skip": "The Exhibition will be on display|entry-header",
+   "address": "548 W 28th St, Suite 540, New York, NY 10001",
+   "hours": "Tu-Sa 12:00-18:00",
+   "lat": 40.751437,
+   "lng": -74.003484
+  },
+  {
+   "name": "Carter Burden Gallery",
+   "kind": "gallery",
+   "hood": "Chelsea",
+   "page": "https://www.carterburdengallery.org/current-exhibition",
+   "site": "https://www.carterburdengallery.org/",
+   "mode": "text",
+   "title_after": true,
+   "tags": [
+    "local"
+   ],
+   "address": "529 W 20th St, 3W, New York, NY 10011",
+   "hours": "Tu-Fr 11:00-17:00; Sa 11:00-18:00",
+   "lat": 40.746416,
+   "lng": -74.006801
+  },
+  {
+   "name": "Pleiades Gallery",
+   "kind": "gallery",
+   "hood": "Chelsea",
+   "page": "https://www.pleiadesgallery.com/",
+   "site": "https://www.pleiadesgallery.com/",
+   "mode": "text",
+   "tags": [
+    "local"
+   ],
+   "skip": "including small works",
+   "address": "547 W 27th St, Suite 304, New York, NY 10001",
+   "hours": "Tu-Sa 12:00-18:00",
+   "lat": 40.750823,
+   "lng": -74.003635
+  },
+  {
+   "name": "The Painting Center",
+   "kind": "gallery",
+   "hood": "Chelsea",
+   "page": "https://www.thepaintingcenter.org/",
+   "site": "https://www.thepaintingcenter.org/",
+   "mode": "text",
+   "tags": [
+    "local"
+   ],
+   "address": "547 W 27th St, Suite 500, New York, NY 10001",
+   "hours": "Tu 10:00-16:00; We-Sa 11:00-18:00",
+   "lat": 40.750823,
+   "lng": -74.003635
+  },
+  {
+   "name": "Equity Gallery",
+   "kind": "gallery",
+   "hood": "Lower East Side",
+   "page": "https://www.nyartistsequity.org/",
+   "site": "https://www.nyartistsequity.org/",
+   "mode": "text",
+   "tags": [
+    "local"
+   ],
+   "address": "245 Broome St, New York, NY 10002",
+   "hours": "We-Sa 12:00-18:00",
+   "lat": 40.718009,
+   "lng": -73.990058
+  },
+  {
+   "name": "Ivy Brown Gallery",
+   "kind": "gallery",
+   "hood": "West Village",
+   "page": "https://www.ivybrowngallery.org/exhibits",
+   "site": "https://www.ivybrowngallery.org/",
+   "mode": "text",
+   "address": "7 Weehawken St, New York, NY 10014",
+   "lat": 40.733104,
+   "lng": -74.009733
+  },
+  {
+   "name": "Dieu Donné",
+   "kind": "gallery",
+   "hood": "Brooklyn Navy Yard",
+   "page": "https://www.dieudonne.org/exhibitions",
+   "site": "https://www.dieudonne.org/",
+   "mode": "text",
+   "address": "63 Flushing Ave, Building 3, Suite 602, Brooklyn, NY 11205",
+   "hours": "Mo-Fr 10:00-16:00",
+   "lat": 40.698067,
+   "lng": -73.974935
+  },
+  {
+   "name": "Lower East Side Printshop",
+   "kind": "gallery",
+   "hood": "Midtown West",
+   "page": "https://printshop.org/exhibitions/",
+   "site": "https://printshop.org/",
+   "address": "306 W 37th St, 6th Floor, New York, NY 10018",
+   "hours": "Mo-Fr 10:00-18:00",
+   "lat": 40.754139,
+   "lng": -73.992348
+  },
+  {
+   "name": "Asia Art Archive in America",
+   "kind": "gallery",
+   "hood": "Brooklyn Heights",
+   "page": "https://www.aaa-a.org/",
+   "site": "https://www.aaa-a.org/",
+   "link": "^/programs/[^/?#]*[a-z0-9]/?$",
+   "skip": "Talk:|Screening|Workshop",
+   "strip": "^Announcement, Exhibition:",
+   "address": "23 Cranberry St, Brooklyn, NY 11201",
+   "hours": "Tu-Fr 10:00-17:00",
+   "lat": 40.700081,
+   "lng": -73.99434
+  },
+  {
+   "name": "Flushing Town Hall",
+   "kind": "gallery",
+   "hood": "Flushing",
+   "page": "https://www.flushingtownhall.org/",
+   "site": "https://www.flushingtownhall.org/",
+   "link": "^/show-details/.*(?:art|exhib|gallery).*",
+   "skip": "Jazz Jam|Meetup|Workshop$|Concert",
+   "address": "137-35 Northern Blvd, Flushing, NY 11354",
+   "lat": 40.763618,
+   "lng": -73.83016
+  },
+  {
+   "name": "Ford Foundation Gallery",
+   "kind": "gallery",
+   "hood": "Midtown East",
+   "page": "https://www.fordfoundation.org/about/the-ford-foundation-center-for-social-justice/ford-foundation-gallery/exhibitions/",
+   "site": "https://www.fordfoundation.org/",
+   "link": "ford-foundation-gallery/exhibitions/.+",
+   "address": "320 E 43rd St, New York, NY 10017",
+   "hours": "Mo-Fr 11:00-18:00; Sa 10:00-16:00",
+   "free": true,
+   "lat": 40.750275,
+   "lng": -73.97135
+  },
+  {
+   "name": "EFA Studios Gallery",
+   "kind": "gallery",
+   "hood": "Midtown West",
+   "page": "https://www.studios-efanyc.org/exhibitions",
+   "site": "https://www.studios-efanyc.org/",
+   "mode": "text",
+   "address": "323 W 39th St, 3rd Floor, New York, NY 10018",
+   "hours": "Tu-Fr 12:00-17:00",
+   "lat": 40.755664,
+   "lng": -73.991815
+  },
+  {
+   "name": "Penumbra Foundation",
+   "kind": "gallery",
+   "hood": "NoMad",
+   "page": "https://www.penumbrafoundation.org/exhibition-space-current",
+   "site": "https://www.penumbrafoundation.org/",
+   "mode": "text",
+   "tags": [
+    "photo"
+   ],
+   "address": "36 E 30th St, New York, NY 10016",
+   "hours": "Mo-Fr 14:00-18:00",
+   "lat": 40.745079,
+   "lng": -73.984558
+  },
+  {
+   "name": "Austrian Cultural Forum New York",
+   "kind": "museum",
+   "page": "https://acfny.org/exhibitions/",
+   "site": "https://acfny.org/",
+   "address": "11 E 52nd St, New York, NY 10022",
+   "hood": "Midtown East",
+   "hours": "Mo-Su 10:00-18:00",
+   "free": true,
+   "lat": 40.759675,
+   "lng": -73.975865,
+   "follow": true,
+   "local": true,
+   "link": "^/exhibition/"
+  },
+  {
+   "name": "Scandinavia House",
+   "kind": "museum",
+   "page": "https://www.scandinaviahouse.org/exhibitions/",
+   "site": "https://www.scandinaviahouse.org/",
+   "address": "58 Park Ave, New York, NY 10016",
+   "hood": "Murray Hill",
+   "lat": 40.749322,
+   "lng": -73.979795,
+   "follow": true,
+   "local": true,
+   "link": "^/exhibitions/.+"
+  },
+  {
+   "name": "Society of Illustrators",
+   "kind": "museum",
+   "page": "https://societyillustrators.org/exhibitions-2/",
+   "site": "https://societyillustrators.org/",
+   "address": "128 E 63rd St, New York, NY 10065",
+   "hood": "Upper East Side",
+   "lat": 40.764857,
+   "lng": -73.966811,
+   "follow": true,
+   "local": true,
+   "link": "^/event/"
+  },
+  {
+   "name": "Hill Art Foundation",
+   "kind": "gallery",
+   "page": "https://hillartfoundation.org/art/exhibitions/",
+   "site": "https://hillartfoundation.org/",
+   "address": "239 10th Ave, New York, NY 10001",
+   "hood": "Chelsea",
+   "free": true,
+   "lat": 40.748485,
+   "lng": -74.003676,
+   "follow": true,
+   "local": true,
+   "link": "/exhibitions/view/",
+   "strip": "\\s+at the(?: Hill Art Foundation)?$"
+  },
+  {
+   "name": "Taller Boricua Gallery",
+   "kind": "gallery",
+   "page": "https://www.tallerboricua.org/exhibitions",
+   "site": "https://www.tallerboricua.org/",
+   "address": "1680 Lexington Ave, New York, NY 10029",
+   "hood": "East Harlem",
+   "hours": "Th-Su 12:00-18:00",
+   "free": true,
+   "lat": 40.792223,
+   "lng": -73.946383,
+   "manual": true
+  },
+  {
+   "name": "The Clemente",
+   "kind": "gallery",
+   "page": "https://www.theclementecenter.org/exhibitions-1",
+   "site": "https://www.theclementecenter.org/",
+   "address": "107 Suffolk St, New York, NY 10002",
+   "hood": "Lower East Side",
+   "lat": 40.719229,
+   "lng": -73.986046,
+   "follow": true,
+   "local": true,
+   "link": "^/exhibitions-1/(?!category).+"
+  },
+  {
+   "name": "Museum of Chinese in America",
+   "kind": "museum",
+   "page": "https://www.mocanyc.org/",
+   "site": "https://www.mocanyc.org/",
+   "address": "215 Centre St, New York, NY 10013",
+   "hood": "Chinatown",
+   "hours": "We-Sa 11:00-18:00; Su 11:00-16:00",
+   "lat": 40.719444,
+   "lng": -73.998891,
+   "manual": true
+  },
+  {
+   "name": "China Institute Gallery",
+   "kind": "museum",
+   "page": "https://chinainstitute.org/gallery-exhibitions/current-exhibition/",
+   "site": "https://chinainstitute.org/",
+   "address": "100 Washington St, New York, NY 10006",
+   "hood": "Financial District",
+   "lat": 40.708295,
+   "lng": -74.014433,
+   "manual": true
+  },
+  {
+   "name": "Pace University Art Gallery",
+   "kind": "gallery",
+   "page": "https://www.pace.edu/dyson/art-gallery",
+   "site": "https://www.pace.edu/dyson/art-gallery",
+   "address": "41 Park Row, New York, NY 10038",
+   "hood": "Financial District",
+   "lat": 40.71131,
+   "lng": -74.008303,
+   "manual": true
+  },
+  {
+   "name": "Bronx River Art Center",
+   "kind": "gallery",
+   "page": "https://www.bronxriverart.org/",
+   "site": "https://www.bronxriverart.org/",
+   "address": "1087 E Tremont Ave, Bronx, NY 10460",
+   "hood": "West Farms",
+   "lat": 40.84006,
+   "lng": -73.878432,
+   "manual": true
+  },
+  {
+   "name": "Casita Maria Gallery",
+   "kind": "gallery",
+   "page": "https://www.casitamaria.org/",
+   "site": "https://www.casitamaria.org/",
+   "address": "928 Simpson St, Bronx, NY 10459",
+   "hood": "Longwood",
+   "hours": "Mo-Fr 09:00-18:00",
+   "lat": 40.820625,
+   "lng": -73.893074,
+   "manual": true
+  },
+  {
+   "name": "National Arts Club",
+   "kind": "gallery",
+   "page": "https://www.nacnyc.org/",
+   "site": "https://www.nacnyc.org/",
+   "address": "15 Gramercy Park S, New York, NY 10003",
+   "hood": "Gramercy",
+   "hours": "Mo-Fr 09:00-15:00; Sa,Su 10:00-16:00",
+   "free": true,
+   "lat": 40.737679,
+   "lng": -73.986369,
+   "manual": true
+  },
+  {
+   "name": "New York Public Library, Schwarzman Building",
+   "kind": "museum",
+   "page": "https://www.nypl.org/",
+   "site": "https://www.nypl.org/",
+   "address": "476 5th Ave, New York, NY 10018",
+   "hood": "Midtown West",
+   "free": true,
+   "lat": 40.752275,
+   "lng": -73.981852,
+   "manual": true
+  },
+  {
+   "name": "Americas Society",
+   "kind": "museum",
+   "page": "https://www.as-coa.org/",
+   "site": "https://www.as-coa.org/",
+   "address": "680 Park Ave, New York, NY 10065",
+   "hood": "Upper East Side",
+   "lat": 40.768738,
+   "lng": -73.965638,
+   "manual": true
+  },
+  {
+   "name": "Wallach Art Gallery, Columbia",
+   "kind": "gallery",
+   "page": "https://wallach.columbia.edu/",
+   "site": "https://wallach.columbia.edu/",
+   "address": "615 W 129th St, New York, NY 10027",
+   "hood": "Harlem",
+   "lat": 40.816486,
+   "lng": -73.958077,
+   "manual": true
+  },
+  {
+   "name": "Museum of Jewish Heritage",
+   "kind": "museum",
+   "page": "https://mjhnyc.org/",
+   "site": "https://mjhnyc.org/",
+   "address": "36 Battery Pl, New York, NY 10280",
+   "hood": "Battery Park City",
+   "lat": 40.7063,
+   "lng": -74.0186,
+   "manual": true,
+   "tags": [
+    "history"
+   ]
+  },
+  {
+   "name": "High Line Art",
+   "kind": "gallery",
+   "page": "https://www.thehighline.org/art/",
+   "site": "https://www.thehighline.org/art/",
+   "address": "820 Washington St, New York, NY 10014",
+   "hood": "Meatpacking District",
+   "free": true,
+   "lat": 40.739383,
+   "lng": -74.008139,
+   "follow": true,
+   "local": true,
+   "link": "^/art/projects/[a-z0-9]",
+   "tags": [
+    "sculpture",
+    "outdoor"
+   ]
+  },
+  {
+   "name": "AG Gallery",
+   "kind": "gallery",
+   "page": "https://aggallerybrooklyn.com/category/exhibition/",
+   "mode": "text",
+   "title_after": true,
+   "address": "310 Grand St, Brooklyn, NY 11211",
+   "hood": "Williamsburg",
+   "free": true,
+   "lat": 40.712789,
+   "lng": -73.957078
+  },
+  {
+   "name": "440 Gallery",
+   "kind": "gallery",
+   "page": "https://440gallery.com/",
+   "manual": true,
+   "address": "440 6th Ave, Brooklyn, NY 11215",
+   "hood": "Park Slope",
+   "free": true,
+   "tags": [
+    "local"
+   ],
+   "lat": 40.6678,
+   "lng": -73.984225
+  },
+  {
+   "name": "Yeh Art Gallery, St. John's University",
+   "kind": "gallery",
+   "page": "https://www.stjohns.edu/resources/places/dr-m-t-geoffrey-yeh-art-gallery",
+   "manual": true,
+   "address": "8000 Utopia Pkwy, Queens, NY 11439",
+   "hood": "Jamaica"
+  },
+  {
+   "name": "The Morgan Library & Museum",
+   "kind": "museum",
+   "page": "https://www.themorgan.org/exhibitions/current",
+   "manual": true,
+   "address": "225 Madison Ave, New York, NY 10016",
+   "hood": "Murray Hill",
+   "lat": 40.74959,
+   "lng": -73.981543
   }
  ],
  "shows": [
@@ -2226,6 +3728,133 @@
    "url": "https://www.amoseno.org/current",
    "start": "2027-01-14",
    "end": "2027-01-31"
+  },
+  {
+   "venue": "Taller Boricua Gallery",
+   "title": "NATURA: A Dialogue Between Art and Nature in El Yunque",
+   "url": "https://tallerboricua.org/exhibitions/natura/",
+   "start": "2026-09-10",
+   "end": "2027-01-17"
+  },
+  {
+   "venue": "Museum of Chinese in America",
+   "title": "Hilda Shen: Their Landscapes",
+   "url": "https://www.mocanyc.org/event/hilda-shen/",
+   "start": "2026-10-22",
+   "end": "2027-01-24"
+  },
+  {
+   "venue": "Museum of Chinese in America",
+   "title": "Ed Young’s Bright Worlds: Gesture and Feeling in 60 Years of Picture Books for Children",
+   "url": "https://www.mocanyc.org/",
+   "start": "2026-05-14",
+   "end": "2027-01-24"
+  },
+  {
+   "venue": "China Institute Gallery",
+   "title": "China Institute Gallery at 60, 1966 - 2026: Selections from Three Millennia of Chinese Art",
+   "url": "https://chinainstitute.org/gallery-exhibitions/current-exhibition/",
+   "start": "2026-09-10",
+   "end": "2027-01-17"
+  },
+  {
+   "venue": "Pace University Art Gallery",
+   "title": "Armando Guadalupe Cortés: What Lives Forever",
+   "url": "https://www.pace.edu/dyson/art-gallery",
+   "start": "2026-11-06",
+   "end": "2027-01-30"
+  },
+  {
+   "venue": "Bronx River Art Center",
+   "title": "Labor Without A Monument",
+   "url": "https://www.bronxriverart.org/gallery.cfm",
+   "start": "2026-12-10",
+   "end": "2027-01-24"
+  },
+  {
+   "venue": "Casita Maria Gallery",
+   "title": "What Makes Us, Us",
+   "url": "https://www.casitamaria.org/current-exhibition",
+   "start": "2026-09-01",
+   "end": "2027-03-05"
+  },
+  {
+   "venue": "National Arts Club",
+   "title": "The American Landscape: Celebrating America's Semiquincentennial",
+   "url": "https://www.nacnyc.org/arts-and-programs/exhibitions",
+   "start": null,
+   "end": "2027-01-01"
+  },
+  {
+   "venue": "National Arts Club",
+   "title": "CYFEST 17: Hybrid Ecologies: Natura Naturans",
+   "url": "https://www.nacnyc.org/arts-and-programs/exhibitions",
+   "start": "2026-11-30",
+   "end": "2027-01-01"
+  },
+  {
+   "venue": "New York Public Library, Schwarzman Building",
+   "title": "Declaring America: 1776 and Beyond",
+   "url": "https://www.nypl.org/events/exhibitions/declaring-america-1776-beyond",
+   "start": null,
+   "end": "2027-01-10"
+  },
+  {
+   "venue": "Americas Society",
+   "title": "Telenovela",
+   "url": "https://www.as-coa.org/exhibitions/telenovela",
+   "start": "2026-09-09",
+   "end": "2027-03-27"
+  },
+  {
+   "venue": "Wallach Art Gallery, Columbia",
+   "title": "Didier William: Time Portal",
+   "url": "https://wallach.columbia.edu/exhibitions",
+   "start": "2027-01-15",
+   "end": "2027-03-14"
+  },
+  {
+   "venue": "Museum of Jewish Heritage",
+   "title": "Will These Words Reach You? The Underground Archive of the Warsaw Ghetto",
+   "url": "https://mjhnyc.org/exhibitions/will-these-words-reach-you-underground-warsaw-archive/",
+   "start": "2026-09-18",
+   "end": "2027-02-14"
+  },
+  {
+   "venue": "Austrian Cultural Forum New York",
+   "title": "The USA and The (Re)birth of Austrian Modern Culture After 1945",
+   "url": "https://acfny.org/exhibition/austrian-modern-culture-after-1945/",
+   "start": "2026-10-16",
+   "end": "2027-02-07"
+  },
+  {
+   "venue": "The Clemente",
+   "title": "Oda a Volcán, an ode to She*",
+   "url": "https://www.theclementecenter.org/exhibitions-1/oda-a-volcn-an-ode-to-she",
+   "start": "2026-12-09",
+   "end": "2027-01-08"
+  },
+  {
+   "venue": "440 Gallery",
+   "title": "Janet Pedersen and Sohn Plenefisch: Under a Changing Sky",
+   "url": "https://440gallery.com/",
+   "start": "2027-01-07",
+   "end": "2027-02-07"
+  },
+  {
+   "venue": "Yeh Art Gallery, St. John's University",
+   "title": "Siebren Versteeg: TIME FRAMES",
+   "url": "https://www.stjohns.edu/resources/places/dr-m-t-geoffrey-yeh-art-gallery",
+   "start": "2026-09-24",
+   "end": "2027-05-31",
+   "end_label": "Spring 2027"
+  },
+  {
+   "venue": "The Morgan Library & Museum",
+   "title": "Graphic Devotions: Late Medieval European Blockbooks",
+   "url": "https://www.themorgan.org/exhibitions/current",
+   "start": "2026-11-06",
+   "end": "2027-05-16"
   }
  ],
  "shows_checked": "2026-12-20",
