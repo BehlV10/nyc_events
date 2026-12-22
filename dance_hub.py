@@ -110,7 +110,7 @@ _PARTY_TITLE = re.compile(
 _DJ_TITLE = re.compile(r"(?i)\b(?:dj|djs|b2b)\b")
 # Rooms that only ever run dance nights: whatever is on there late is one
 _PURE_CLUBS = re.compile(r"(?i)house of yes|\blisten\b|le bain|\bbasement\b(?!.*(?:church|theat))|\bsignal\b|nowadays|\brefuge\b|\bh0l0\b|\bsilo\b|marquee|\bpacha\b|\bnebula\b|"
-                         r"spinnaverse|bossa nova civic|good room|green room nyc|99 scott|mood ring|jupiter disco|knockdown center|the ruins at knockdown|paragon|tba - ")
+                         r"spinnaverse|bossa nova civic|good room|green room nyc|99 scott|mood ring|jupiter disco|paragon|tba - ")
 # Never a dance party, even in a nightlife category
 _NOT_A_PARTY = re.compile(
     r"(?i)\b(?:open mic|comedy|stand-?up|podcast|karaoke|trivia|bingo|board games?|book club|story ?time|puppet|lego|class(?:es)?|lessons?|workshop|practica|practice|"
@@ -141,6 +141,8 @@ def is_dance_party(e):
     if _NOT_A_PARTY.search(title) and not (strong and re.search(r"(?i)\b(?:dance ?party|rave|disco|dj)\b", title)
                                            and not re.search(r"(?i)\b(?:class(?:es)?|lessons?|workshop|kids|family|children|toddler|crawl|karaoke|bingo|trivia)\b", title)):
         return False
+    if re.search(r"\b(?:v|vs)\.? ", title) and re.search(r"(?i)barclays|madison square|ubs arena|yankee stadium|citi field", venue):
+        return False   # a game's theme night
     if _KID_VENUES.search(venue) or edm_hub._EDM_NOT_CLUB_VENUES.search(venue) and not strong:
         return False
     if strong:

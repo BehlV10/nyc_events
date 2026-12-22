@@ -54,7 +54,8 @@ class WhatCounts(unittest.TestCase):
         for name, venue, cat in (
                 ("Karaoke Night", "Elsewhere", "clubbing"), ("Beginner Salsa Class", "Cucala", "dance"), ("Holiday Cocoa Cruise", "Pier 36", "cruises"),
                 ("Statue of Liberty Skyline Cruise", "Pier 83", "cruises"), ("Cafe Wha? House Band", "Cafe Wha?", "music"), ("Kids Dance Party", "Brooklyn Bowl", "family"),
-                ("Storytime Disco", "Brooklyn Public Library", "community"), ("Ugly Sweater Jazz", "Dizzy's Club", "music"), ("The Vermeer Quartet", "Carnegie Hall", "music")):
+                ("Storytime Disco", "Brooklyn Public Library", "community"), ("Ugly Sweater Jazz", "Dizzy's Club", "music"), ("The Vermeer Quartet", "Carnegie Hall", "music"),
+                ("Brooklyn Nets v. Utah Jazz (Noche Latina)", "Barclays Center", "clubbing")):
             self.assertFalse(D.is_dance_party(party(name, venue, category=cat)), name)
 
     def test_early_music_show_in_a_club_room_is_a_concert(self):
