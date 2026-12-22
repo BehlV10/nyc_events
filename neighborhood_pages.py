@@ -575,7 +575,7 @@ _HOOD_CSS = """
     font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; }
   .hood-hero h1 .pre { margin-bottom:6px; } .hood-hero h1 .post { margin-top:8px; }
   .hood-hero h1 .name { font-family:"Iowan Old Style","Palatino Linotype",Palatino,Charter,Georgia,serif;
-    font-size:clamp(40px,7vw,60px); letter-spacing:-.01em; }
+    font-size:clamp(32px,4.2vw,44px); letter-spacing:-.01em; }
   .hood-meta { color:var(--muted); font-size:14px; margin:4px 0 0; }
   .hood-meta a { color:var(--accent); text-decoration:none; }
   .hood-venues { margin:12px 0 0; font-size:14px; line-height:1.9; color:var(--muted); }
