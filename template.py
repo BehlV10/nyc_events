@@ -600,9 +600,6 @@ def _event_city_from(venue, source, geo=None, event=None):
             return "citywide"  # nothing but "NYC" says where: Location TBA, not Manhattan
     if hit:
         return hit[0]
-    if event and (event.get("venue_unknown") or event.get("_venue_unknown")):
-        # Meetup keeps the venue for members, but the title may say the area: "[EAST VILLAGE] TUE 7-10p"
-        return _title_borough((event.get("name") or "").lower()) or "citywide"
     return _city_from_town((event or {}).get("address")) or "citywide"  # in NYC as far as we know, borough unknown
 
 
