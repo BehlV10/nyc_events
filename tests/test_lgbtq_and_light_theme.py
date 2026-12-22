@@ -71,7 +71,7 @@ class LgbtqFilter(unittest.TestCase):
     def test_filter_is_wired_everywhere_free_is(self):
         self.assertIn("params.set('lgbtq', '1')", self.html)
         self.assertIn("params.get('lgbtq') === '1'", self.html)
-        self.assertEqual(self.html.count("freeOk && lgbtqOk"), 2, "both filter passes")
+        self.assertEqual(self.html.count("freeOk && priceOk && lgbtqOk"), 2, "both filter passes")
 
     def test_no_guestlist_filter(self):
         self.assertNotIn("guestlist-only-chk", self.html)

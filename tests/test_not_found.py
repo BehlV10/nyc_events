@@ -12,6 +12,10 @@ import not_found  # noqa: E402
 
 
 class NotFoundPage(unittest.TestCase):
+    def test_a_past_event_is_not_sent_to_the_event_list(self):
+        page = not_found.render("NYC Fun Events", ["comedy", "e"])
+        self.assertLess(page.index("segs[0] === 'e' && segs.length === 2"), page.index("pages.indexOf(segs[i])"))
+
     def test_lists_page_folders_and_sends_stacked_paths_to_the_last_page(self):
         with tempfile.TemporaryDirectory() as d:
             for name in ("comedy", "film", ".git", "empty"):

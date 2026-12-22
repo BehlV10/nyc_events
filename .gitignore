@@ -72,6 +72,7 @@ index.html
 !/schedule/index.html
 events.html
 deferred_days*.html
+search_index.txt
 geocode_cache.json
 
 # Drafted posts
@@ -104,3 +105,7 @@ geocode_cache.json
 .wrangler/
 chi_events.json
 /chicago/
+
+# Small copies of the carousel pictures (carousel_images.py) and generated pages
+/carousel/
+/404.html

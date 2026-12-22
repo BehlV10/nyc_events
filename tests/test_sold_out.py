@@ -188,7 +188,7 @@ class Highlights(unittest.TestCase):
 
 
 class WeeklyEvents(unittest.TestCase):
-    def test_a_weekly_event_is_marked_weekly(self):
+    def test_a_weekly_event_is_marked_weekly_for_the_filter(self):
         day = (datetime.now(EASTERN) + timedelta(days=2)).replace(hour=21, minute=0, second=0, microsecond=0)
         rows = [{"name": "Friday Party", "date": (day + timedelta(days=7 * i)).astimezone(timezone.utc).isoformat(),
                  "venue": "Kimoto Rooftop", "url": f"https://www.eventbrite.com/e/p-tickets-{i}", "category": "clubbing",
@@ -196,7 +196,7 @@ class WeeklyEvents(unittest.TestCase):
         html = T.render_page({"generated_at": datetime.now(timezone.utc).isoformat(), "venues": [
             {"venue": "Promoter", "url": "https://x.example/", "error": None, "events": rows}]})
         self.assertIn('data-recur="weekly"', html)
-        self.assertIn("↻ weekly", html)
+        self.assertNotIn("↻ weekly", html)  # the Recurrence filter knows; the card doesn\'t say it
         self.assertNotIn("RSVP full</span>", html)  # weekly + free tier gone: no label
 
 

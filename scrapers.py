@@ -1048,6 +1048,13 @@ def is_closed_show(name):
     return any(c in low for c in CLOSED_SHOWS)
 
 
+_CLOSURE_NOTICE_RE = re.compile(
+    r"^(?:special|holiday) hours\b|\(holiday hours\)\s*$|\bearly closing\s*$|\bclosing early\s*$|^closing:\s*(?:christmas|new year|thanksgiving|\w+day\b)|"
+    r"^\s*[\[(]?closed\s*(?:[-–—:|]|(?:christmas|new year|thanksgiving|winter|for)\b)|[-–—:|]\s*closed\b|(?<!wide )\bclosed\s*(?:$|[,–—]|\s-\s)|\bclosed for\b|"
+    r"^winter recess for students|\bcancell?ed\s*$|\bcancell?ed due to\b|\bpostponed due to\b|[-–—]\s*cancell?ed\b|^\d{1,2}/\d{1,2} cancell?ed\b",
+    re.IGNORECASE,
+)
+
 # Calendar notices, sales and calls for entries that feeds list as if they were events
 _NOTICE_TITLE_RE = re.compile(
     r"(?i)^\s*(?:"
@@ -1094,6 +1101,10 @@ def is_placeholder_or_closed_event(title: str) -> bool:
 
     # 3. Check calendar placeholder
     if re.search(r"\bcheck\s+(our\s+)?calendar\b", t, re.I):
+        return True
+
+    # 3b. Calendar notices about hours, school breaks and events called off later in the title
+    if _CLOSURE_NOTICE_RE.search(t):
         return True
 
     # 4. Standalone or holiday closures: "club closed", "closed for Thanksgiving", "closed for private event"
@@ -13768,7 +13779,7 @@ def _cancelled_title_matches(cancelled, listed):
     """True when another source's title is the cancelled show: 'Son Lux (Night #1)' and 'Son Lux in New
     York' are '[Cancelled] Son Lux with Samora Pinderhughes, ...'."""
     def words(s):
-        return re.sub(r"[^\w]+", " ", html.unescape(s or "").lower()).strip()
+        return re.sub(r"[^\w]+", " ", html.unescape(s or "").lower().replace("&", " and ")).strip()
     full = words(cancelled)
     act = words(re.split(r"\s+(?:with|w/|feat\.?|ft\.?)\s+", cancelled or "", maxsplit=1, flags=re.I)[0])
     name = words(re.sub(r"\([^)]*\)", " ", listed or ""))
@@ -13823,6 +13834,27 @@ def drop_cancelled_events(results, tz=None, known=None):
         if len(keep) != len(r.get("events") or []):
             r["events"] = keep
     return dropped
+
+
+_CANCELLED_TITLE_END_RE = re.compile(r"\s*[-–—:|(\[*]*\s*cancel+ed[\s)\]*!.]*$", re.I)
+
+
+def drop_title_cancelled(results, tz=None):
+    """results without the shows a source calls off at the end of the title ("Cat and Mouse Comedy Show cancelled"),
+    and without other sources' copies of them that night. The feeds passed in are left as they are."""
+    out, found = [], False
+    for r in results:
+        events = r.get("events") or []
+        if any(_CANCELLED_TITLE_END_RE.search(e.get("name") or "") for e in events):
+            found = True
+            # No link on the note: it is often the venue's whole calendar, which its other shows share
+            events = [{**e, "name": _CANCELLED_TITLE_END_RE.sub("", e["name"]), "url": "", "venue": e.get("venue") or r.get("venue"),
+                       "_cancelled": True} if _CANCELLED_TITLE_END_RE.search(e.get("name") or "") else e for e in events]
+        out.append({**r, "events": events})
+    if not found:
+        return results
+    drop_cancelled_events(out, tz=tz, known=())
+    return out
 
 
 def drop_donyc_film_forum(results):

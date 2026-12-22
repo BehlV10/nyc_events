@@ -207,6 +207,7 @@ def _end_of(e):
 
 def _row(e):
     """One listing: time, picture or category tile, title, category and price. Same look as the neighbourhood pages."""
+    import comedy_hub
     from neighborhood_pages import _cat_label, _kind
     from template import _is_event_free
 
@@ -223,13 +224,15 @@ def _row(e):
             f'<span class="tag">{escape(str(e["price"]))[:24]}</span>' if e.get("price") else "")
     label = _cat_label(cat) if cat else ""
     meta = " · ".join(x for x in (escape(label), escape(e.get("_also") or "")) if x)
+    star = comedy_hub.star_html(e.get("name") or "Event", 0 if e.get("_time_unknown") else int(t.timestamp()),
+                                display_venue(e.get("venue") or e.get("_source_venue") or ""), e.get("url") or "", t.date().isoformat())
     return (f'<li class="ev" data-cat="{escape(cat)}" data-end="{_end_of(e).isoformat()}"{" data-free" if free else ""}>'
             f'<time class="ev-t" datetime="{t.isoformat()}">{when}</time>'
             f'<a class="ev-img" href="{url}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true" '
             f'style="--h:{hue}"><svg><use href="#i-{icon}"/></svg>{img}</a>'
             f'<div class="ev-b"><h3><a href="{url}" target="_blank" rel="noopener">{escape(e.get("name") or "Event")}</a></h3>'
             + (f'<p class="ev-v">{meta}</p>' if meta else "")
-            + (f'<p class="ev-x">{tags}</p>' if tags else "") + "</div></li>")
+            + (f'<p class="ev-x">{tags}</p>' if tags else "") + f"</div>{star}</li>")
 
 
 def _day_sections(events):
@@ -405,7 +408,7 @@ _VENUE_CSS = """
     font-size:24px; margin:28px 0 4px; display:flex; gap:10px; align-items:baseline; }
   .day h2 span { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; font-size:13px; color:var(--muted); }
   .evs { list-style:none; margin:0; padding:0; }
-  .ev { display:grid; grid-template-columns:58px 64px minmax(0,1fr); gap:14px; align-items:start; padding:14px 0;
+  .ev { display:grid; grid-template-columns:58px 64px minmax(0,1fr) 44px; gap:14px; align-items:start; padding:14px 0;
     border-top:1px solid var(--border); }
   .evs .ev:first-child { border-top:0; }
   .ev-t { font-size:15px; font-weight:600; font-variant-numeric:tabular-nums; padding-top:2px; }
@@ -435,11 +438,7 @@ _VENUE_CSS = """
   [data-theme="light"] .v-near .ic { background:hsl(var(--h) 60% 50% / .12); color:hsl(var(--h) 55% 34%); }
   .v-near .ic svg { width:20px; height:20px; }
   .v-near b { display:block; font-size:15px; } .v-near small { display:block; color:var(--muted); font-size:12px; margin-top:2px; }
-  .venue-dir h2 { font-size:18px; margin:28px 0 12px; }
-  .venue-dir ul { list-style:none; padding:0; margin:0; display:grid; gap:8px; grid-template-columns:repeat(auto-fill, minmax(240px, 1fr)); }
-  .venue-dir a { color:var(--fg); text-decoration:none; font-weight:600; } .venue-dir a:hover { color:var(--accent); }
-  .venue-dir span { display:block; color:var(--muted); font-size:12px; font-weight:400; }
-  .venue-dir li[hidden] { display:none; }
+  .ev-star { width:44px; height:44px; margin:-6px 0 0; border:0; background:none; font-size:20px; }
   .v-find { font:inherit; font-size:15px; padding:9px 14px; border-radius:999px; width:min(360px,100%); box-sizing:border-box;
     border:1px solid var(--border); background:var(--card); color:var(--fg); margin:16px 0 0; }
   @media (max-width:820px) {
@@ -448,7 +447,7 @@ _VENUE_CSS = """
     .v-facts { grid-template-columns:1fr 1fr; gap:12px 16px; }
     .v-facts .wide { grid-column:1 / -1; }
     .v-about { font-size:16px; }
-    .ev { grid-template-columns:46px 52px minmax(0,1fr); gap:10px; }
+    .ev { grid-template-columns:46px 52px minmax(0,1fr) 44px; gap:10px; }
     .ev-img { width:52px; height:52px; }
     .v-bar { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; }
   }
@@ -458,10 +457,6 @@ _VENUE_CSS = """
 # category, and marks whether the venue is open now. The page works without it.
 _VENUE_JS = r"""<script>
 (function(){
-var q=document.getElementById('v-find');
-if(q) q.addEventListener('input',function(){var t=q.value.trim().toLowerCase();
-  document.querySelectorAll('.venue-dir li').forEach(function(li){li.hidden=!!t&&li.textContent.toLowerCase().indexOf(t)<0;});
-  document.querySelectorAll('.venue-dir h2').forEach(function(h){var ul=h.nextElementSibling; h.hidden=!!ul&&!ul.querySelector('li:not([hidden])');});});
 var list=document.getElementById('v-list'); if(!list) return;
 var countEl=document.getElementById('v-count'), empty=document.getElementById('v-empty'), cat='', free=false;
 function apply(){
@@ -512,8 +507,16 @@ if(hrs){
 </script>"""
 
 
-def _shell(meta, ld_blocks, main_html, footer_lead, prefix):
+def _shell(meta, ld_blocks, main_html, footer_lead, prefix, directory=None):
+    """directory: the slug of a list page in the guides' layout (directory_pages.py)."""
     from neighborhood_pages import _SPRITE
+
+    head, css, body = "", "", "<body>"
+    if directory:
+        import comedy_hub
+        import directory_pages
+        head, css = comedy_hub.COMEDY_HEAD, comedy_hub.COMEDY_CSS + directory_pages.CSS
+        body = f'<body class="comedy-hub dir-page ch-{directory}">'
 
     ld = "\n".join(f'<script type="application/ld+json">{json.dumps(b, ensure_ascii=False)}</script>' for b in ld_blocks)
     return f"""<!doctype html>
@@ -524,14 +527,15 @@ def _shell(meta, ld_blocks, main_html, footer_lead, prefix):
 {meta}
 {hub_theme.THEME_HEAD_JS}
 {ld}
-<style>{seo._HUB_CSS}{hub_theme.BASE_CSS}{_VENUE_CSS}</style>
+{head}
+<style>{seo._HUB_CSS}{hub_theme.BASE_CSS}{_VENUE_CSS}{css}</style>
 </head>
-<body>
+{body}
 {_SPRITE}
 <header>
   <a href="{prefix}" class="logo"><span>NYC</span> Fun Events</a>
   <nav class="hub-nav">
-    {seo._hub_nav(None, prefix)}
+    {seo._hub_nav(directory, prefix)}
   </nav>
   {hub_theme.THEME_TOGGLE_HTML}
 </header>
@@ -747,8 +751,30 @@ def render_venue_page(v, venues, site_url=None):
     return _shell(meta, [place, crumbs], main_html, lead, "../../")
 
 
+# The buttons on /venues/: a place can be in more than one ("Bar & music venue")
+_KIND_GROUPS = (
+    ("music", "Music", re.compile(r"music|jazz|concert|arena|opera|amphitheat|piano|ballroom", re.I)),
+    ("club", "Nightclubs", re.compile(r"nightclub|dance club|^club$|disco|rave", re.I)),
+    ("comedy", "Comedy", re.compile(r"comedy|improv", re.I)),
+    ("theater", "Theater", re.compile(r"(?<!comedy )theat(?:er|re)|cabaret|playhouse", re.I)),
+    ("bar", "Bars", re.compile(r"\bbar\b|\bpub\b|brewery|taproom|beer|lounge|tavern|cider|wine", re.I)),
+    ("art", "Museums & art", re.compile(r"museum|galler|\bart\b|arts", re.I)),
+    ("film", "Film", re.compile(r"cinema|movie|film", re.I)),
+    ("books", "Books", re.compile(r"book|librar|literary|poetry", re.I)),
+    ("games", "Games", re.compile(r"game|arcade|chess|bowling", re.I)),
+    ("dance", "Dance", re.compile(r"dance (?:studio|school|hall)|social dance", re.I)),
+    ("parks", "Parks & outdoors", re.compile(r"park|garden|plaza|beach|pier|farm|running", re.I)),
+)
+
+
+def _kind_groups(v):
+    kind = venue_kind(v) or ""
+    return " ".join(k for k, _lbl, rx in _KIND_GROUPS if rx.search(kind))
+
+
 def render_venue_directory(venues, site_url=None):
     """/venues/: every venue that has an indexable page, by borough, busiest first, with a search box."""
+    import directory_pages
     from template import CITY_LABELS
 
     site_url = site_url or seo.get_site_url()
@@ -758,29 +784,24 @@ def render_venue_directory(venues, site_url=None):
         description=f"Upcoming concerts, comedy, theater, and parties at {len(listed):,} New York City venues, "
                     "from jazz clubs and comedy cellars to parks and concert halls. Updated twice a day.",
         path="venues/", site_url=site_url)
-    groups = []
-    order = [k for k in CITY_LABELS if k not in ("other",)] + ["citywide"]
-    for city in dict.fromkeys(order):
-        vs = sorted((v for v in listed if v["city"] == city), key=lambda v: -len(v["events"]))
-        if not vs:
-            continue
-        lis = "".join(f'<li><a href="{v["slug"]}/">{escape(v["name"])}<span>{escape(venue_kind(v))}'
-                      f'{" · " + escape(v["neighborhood"]) if v["neighborhood"] else ""} · '
-                      f'{len(v["events"]):,} upcoming</span></a></li>' for v in vs)
-        groups.append(f'<h2>{escape(CITY_LABELS.get(city, "Citywide"))}</h2><ul>{lis}</ul>')
+    kinds = {k for v in listed for k in _kind_groups(v).split()}
+    places = []
+    for v in listed:
+        icon, hue = _main_kind(v)
+        places.append({"slug": v["slug"], "name": v["name"], "city": v["city"], "ll": (v["lat"], v["lng"]), "events": v["events"],
+                       "line": " · ".join(x for x in (venue_kind(v), v["neighborhood"]) if x), "count": len(v["events"]), "count_word": "upcoming",
+                       "icon": icon, "hue": hue, "group": icon, "kinds": _kind_groups(v), "alt": CITY_LABELS.get(v["city"], "")})
     ld = {"@context": "https://schema.org", "@type": "ItemList", "name": "NYC venues",
           "url": seo.page_url("venues/", site_url),
           "itemListElement": [{"@type": "ListItem", "position": i + 1, "url": seo.page_url(f"venues/{v['slug']}/", site_url),
                                "name": v["name"]}
                               for i, v in enumerate(sorted(listed, key=lambda v: -len(v["events"]))[:100])]}
-    main_html = f"""  <div class="v-hero">
-    <h1>NYC Venues</h1>
-    <p class="v-about">What's on at {len(listed):,} New York City venues. Each page has the venue's upcoming events,
-    what kind of place it is, hours where we know them and its own calendar feed.</p>
-    <input class="v-find" id="v-find" type="search" placeholder="Find a venue, neighborhood or kind of place" aria-label="Find a venue">
-  </div>
-  <div class="venue-dir">{"".join(groups)}</div>"""
-    return _shell(meta, [ld, _crumbs(site_url, ("Venues", "venues/"))], main_html, "", "../")
+    main_html = directory_pages.render(
+        "venues", "NYC Venues", "Clubs, theaters, bars, museums and parks, with what's on next at each. Open one for its full list, "
+        "hours where we know them and its own calendar feed.", places,
+        [(len(listed), "venues"), (sum(len(v["events"]) for v in listed), "upcoming events")], "venue", "Busy this week",
+        "Venue, neighborhood or kind of place", kinds=[(k, lbl) for k, lbl, _rx in _KIND_GROUPS if k in kinds])
+    return _shell(meta, [ld, _crumbs(site_url, ("Venues", "venues/"))], main_html, "", "../", directory="venues")
 
 
 def write_venue_pages(base_dir, venues, site_url=None):

@@ -1,7 +1,7 @@
 """NYC Fun Events Weekly email: the /newsletter/ sign-up page and the footer box that links to it.
 
-The sign-up page embeds the HubSpot form. The footer box on every other page is a
-plain link to /newsletter/, so HubSpot's script only ever loads on the sign-up page.
+The sign-up page embeds the HubSpot form. The footer box on every other page opens the same form in place when
+its button is pressed, so HubSpot's script never loads for someone who didn't ask for the form.
 If the script can't load (blocked or offline), the page shows a link to HubSpot's
 hosted copy of the same form.
 """
@@ -31,8 +31,27 @@ _BOX_CSS = """
 .nl-signup-btn { display:inline-block; padding:10px 20px; border-radius:999px; background:var(--accent, #5d9bff);
                  color:#0c0e14 !important; font-weight:700; font-size:14px; text-decoration:none !important;
                  transition:transform .15s ease; }
+.nl-signup-btn[hidden] { display:none; }
+.nl-inline { text-align:left; min-height:180px; }
+.nl-inline[hidden] { display:none; }
 .nl-signup-btn:hover { transform:translateY(-1px) rotate(-1deg); }
 """
+
+
+_BOX_JS = """(function () {
+  var box = document.currentScript.previousElementSibling, btn = box.querySelector('.nl-signup-btn'), slot = box.querySelector('.nl-inline');
+  btn.addEventListener('click', function (ev) {
+    if (ev.metaKey || ev.ctrlKey || ev.shiftKey) return;
+    ev.preventDefault();
+    var light = document.documentElement.getAttribute('data-theme') === 'light', page = btn.href;
+    slot.hidden = false; btn.hidden = true;
+    slot.innerHTML = '<div class="hs-form-frame" data-region="%s" data-portal-id="%s" data-form-id="' + (light ? '%s' : '%s') + '"></div>';
+    var back = function () { if (!slot.querySelector('iframe')) location.href = page; };   // blocked: the page has a plain link
+    var s = document.createElement('script');
+    s.src = '%s'; s.onerror = back; document.head.appendChild(s);
+    setTimeout(back, 8000);
+  });
+})();""" % (HUBSPOT_REGION, HUBSPOT_PORTAL_ID, HUBSPOT_FORM_ID_LIGHT, HUBSPOT_FORM_ID, EMBED_SCRIPT_URL)
 
 
 def newsletter_signup_html(prefix=""):
@@ -42,7 +61,9 @@ def newsletter_signup_html(prefix=""):
   <h2 id="nl-signup-title">📬 Never miss a good weekend again</h2>
   <p>The best of NYC in your inbox every week: shows, markets, free stuff and hidden gems.</p>
   <a class="nl-signup-btn" href="{prefix}{PAGE_SLUG}/">Get the weekly email ✨</a>
-</section>"""
+  <div class="nl-inline" hidden></div>
+</section>
+<script>{_BOX_JS}</script>"""
 
 
 # --- Sign-up page (/newsletter/) ---

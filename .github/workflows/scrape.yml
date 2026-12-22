@@ -46,6 +46,18 @@ jobs:
           restore-keys: |
             venue-cache-${{ runner.os }}-
 
+      # carousel_images.py makes small copies of up to 150 seconds' worth of new pictures per build and
+      # expects the earlier ones to still be there.
+      - name: Cache small carousel pictures
+        uses: actions/cache@v4
+        with:
+          path: |
+            carousel
+            sanfrancisco/carousel
+          key: carousel-${{ runner.os }}-${{ github.run_id }}
+          restore-keys: |
+            carousel-${{ runner.os }}-
+
       - name: Unit tests
         run: python -m unittest discover tests
 

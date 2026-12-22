@@ -51,7 +51,7 @@ class HubHeaderAndFooter(unittest.TestCase):
         m = re.search(r"@media \(min-width:761px\) \{(.*?)\n  \}", css, re.S)
         self.assertIsNotNone(m, "desktop header rules missing")
         self.assertIn("header { flex-wrap:nowrap; }", m.group(1))
-        self.assertIn("text-overflow:ellipsis", m.group(1))
+        self.assertNotIn("text-overflow", m.group(1))   # the open guide's name is never cut; the bar slides to it
         self.assertIn(".hub-nav { min-width:0; flex-wrap:nowrap;", m.group(1))
 
     def test_one_footer_link_set(self):
