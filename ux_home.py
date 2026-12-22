@@ -12,6 +12,7 @@ links; the page opens just the day files that have matches."""
 import re
 import unicodedata
 from datetime import timedelta
+from html import escape
 
 INDEX_NAME = "search_index.txt"
 STOP_WORDS = {"a", "an", "and", "at", "for", "in", "of", "on", "the", "to", "with"}
@@ -113,7 +114,7 @@ HOME_CSS = r"""
   .quick-btn, .tag-btn, .jump-btn { font:inherit; font-size:13px; font-weight:600; color:var(--fg); background:var(--card); border:1px solid var(--border); border-radius:999px; padding:6px 14px; cursor:pointer; white-space:nowrap; flex-shrink:0; }
   .quick-btn:hover, .tag-btn:hover, .jump-btn:hover { border-color:var(--accent); }
   .quick-btn[aria-pressed="true"] { background:var(--accent); border-color:var(--accent); color:#0c0e14; }
-  .quick-btn.only-phone { display:none; }
+  .quick-btn.only-phone, span.only-phone, .picks-all, .pk-time, .sheet-view { display:none; }
   #mobile-filter-badge:empty { display:none; }
   .tag-row { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
   .tag-row[hidden], .jump-row[hidden], .picks-strip[hidden] { display:none; }
@@ -151,7 +152,7 @@ HOME_CSS = r"""
   .event.over, .hour-chip.over { display:none !important; }
   .bucket-more { display:block; width:100%; font:inherit; font-size:13px; font-weight:600; color:var(--accent); background:transparent; border:1px dashed var(--border); border-radius:8px; padding:10px; margin:4px 0 10px; cursor:pointer; }
   .bucket-more:hover { border-color:var(--accent); }
-  .bucket.collapsed > .bucket-more { display:none; }
+  .bucket.collapsed > .bucket-more, .bucket-more[hidden] { display:none; }
   .venue-tag > .price { margin-left:0; }
   .price.none { background:none; border:0; padding:0; color:var(--muted); font-weight:400; }
   body.simple-view li.event .price.none { display:none; }
@@ -195,7 +196,39 @@ HOME_CSS = r"""
     .view-btn, .map-toggle-btn, .simple-view-btn, .share-filter-btn { min-height:38px; flex:0 0 auto; white-space:nowrap; }
     .jump-btn { min-height:38px; }
     .tag-btn { min-height:36px; }
-    .picks-list { grid-auto-columns:72%; }
+    /* One row of dates, one row with area, Filters and Map; the rest is in the Filters sheet (uxPhoneLayout). */
+    span.only-phone { display:inline; } span.only-wide { display:none; }
+    .home-bar .week-nav { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); overflow:visible; }
+    .home-bar .week-nav button { padding:0 4px; justify-content:center; text-align:center; min-height:44px; }
+    .home-bar .week-nav .chip-time-custom { display:none !important; }
+    .home-bar .quick-row { display:grid; grid-template-columns:minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr); overflow:visible; }
+    .home-bar .quick-row > * { min-height:44px; justify-content:center; border-radius:999px; }
+    .home-bar .quick-row > :not(.only-phone):not(.map-toggle-btn) { display:none; }
+    .home-bar .map-toggle-btn { display:inline-flex; align-items:center; font:inherit; font-size:13px; font-weight:600; color:var(--fg); background:var(--card); border:1px solid var(--border); padding:0 13px; }
+    .home-bar .map-toggle-btn.active { background:var(--accent); color:#0c0e14; border-color:var(--accent); }
+    .home-bar #cal-toggle.phone-on { background:var(--accent); color:#0c0e14; }
+    body.map-open .picks-strip { display:none; }
+    #area-label { overflow:hidden; text-overflow:ellipsis; }
+    main > .view-switch-bar, .jump-row { display:none !important; }
+    .sheet-view { display:block; }
+    .sheet-view h3 { margin-bottom:10px; }
+    .sheet-view .view-switch-bar { flex-direction:column; align-items:stretch; gap:10px; padding:0; border:0; background:none; overflow:visible; }
+    .sheet-view .view-toggle { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); }
+    .sheet-view .view-btn { padding:0 4px; min-height:44px; justify-content:center; }
+    .sheet-view .view-actions, .sheet-view .sheet-row { display:flex; flex-wrap:wrap; gap:8px; margin:0; }
+    .sheet-view .view-actions button, .sheet-view .sheet-row button { display:inline-flex; align-items:center; justify-content:center; flex:1 1 auto; min-height:44px; font:inherit; font-size:14px; font-weight:600; color:var(--fg); background:var(--card); border:1px solid var(--border); border-radius:999px; padding:0 14px; }
+    .sheet-view .sheet-row { margin-bottom:10px; }
+    .sheet-view .sheet-row button.active, .sheet-view .sheet-row button[aria-pressed="true"], .sheet-view .view-actions button[aria-pressed="true"] { background:var(--accent); color:#0c0e14; border-color:var(--accent); }
+    .picks-strip h2 { font-size:16px; margin:4px 0 6px; }
+    .picks-list { display:block; background:var(--card); border:1px solid var(--border); border-radius:var(--radius-md); overflow:hidden; }
+    .picks-list li { display:grid; grid-template-columns:66px minmax(0, 1fr); column-gap:10px; align-items:baseline; background:none; border:0; border-radius:0; padding:12px 14px; }
+    .picks-list li + li { border-top:1px solid var(--border); }
+    .picks-list li:nth-child(n+4), .picks-list .pk-why, .picks-list .pk-when { display:none; }
+    .picks-list .pk-time { display:block; grid-row:1 / span 2; font-size:13px; font-weight:600; color:var(--muted); }
+    .picks-list a { grid-column:2; font-size:15px; }
+    .picks-list .pk-meta { grid-column:2; font-size:13px; }
+    .picks-all { display:block; width:100%; min-height:44px; font:inherit; font-size:14px; font-weight:600; color:var(--accent); background:none; border:0; cursor:pointer; }
+    .picks-all[hidden] { display:none; }
     .day h2 { top:var(--bar-h, 0px); }
     .hour-chip { top:calc(var(--bar-h, 0px) + 35px); }
     .bucket-head, .city-head { min-height:44px; }
@@ -228,6 +261,47 @@ HOME_CSS = r"""
     *, *::before, *::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; scroll-behavior:auto !important; }
   }
 """
+
+
+
+def top_bar_html(prefix=""):
+    """The menu above the banner (NYC): the same links as every other page, and the More menu. The site's name shows
+    only once the big title has scrolled away. On a phone just the More button is left, in the banner's top right."""
+    import guide_hubs
+    import seo
+    links = "".join(f'<a href="{prefix}{slug}/">{escape(label)}</a>' for slug, label in seo._CORE_NAV_SLUGS)
+    return ('<header class="home-nav" id="home-nav"><a class="home-nav-name" href="#" tabindex="-1"><span>NYC</span> Fun Events</a>'
+            f'<nav aria-label="Guides">{links}</nav>{guide_hubs.more_menu_html(prefix)}</header>')
+
+
+def top_bar_css():
+    import hub_theme
+    return hub_theme.MORE_CSS + """
+  .home-nav { position:sticky; top:0; z-index:950; display:flex; align-items:center; gap:8px; height:52px; padding:0 20px; background:var(--card); border-bottom:1px solid var(--border); }
+  .home-nav nav { flex:1; min-width:0; height:44px; overflow:hidden; display:flex; flex-wrap:wrap; }
+  .home-nav nav a { display:inline-flex; align-items:center; height:44px; padding:0 11px; color:var(--fg); opacity:.82; font-size:14px; font-weight:600; text-decoration:none; white-space:nowrap; }
+  .home-nav nav a:hover { opacity:1; color:var(--accent); }
+  .home-nav-name { display:none; font-size:18px; font-weight:800; color:var(--fg); text-decoration:none; white-space:nowrap; margin-right:10px; }
+  .home-nav-name span { color:var(--accent); }
+  .home-nav.past-title .home-nav-name { display:block; }
+  .menu-tools { display:none; }
+  @media (min-width:861px) {
+    html { scroll-padding-top:60px; }
+    .day h2 { top:52px; }
+    body.map-open #map-view-wrapper { top:62px; }
+  }
+  @media (max-width:860px) {
+    .home-nav { position:absolute; top:10px; right:12px; height:auto; padding:0; background:none; border:0; z-index:6; }
+    .home-nav nav, .home-nav .home-nav-name { display:none !important; }
+    .home-nav .hub-more-btn { min-height:44px; padding:0 18px; font-size:15px; color:#fff; background:rgba(12,14,20,.8); border-color:rgba(255,255,255,.28); box-shadow:none; }
+    .banner { padding-top:16px !important; }
+    .banner-title { min-height:34px; line-height:34px; padding-right:110px; }
+    .menu-tools { display:flex; align-items:center; justify-content:space-between; gap:10px; margin:18px 0 0; padding-top:14px; border-top:1px solid var(--border); }
+    .menu-tools .theme-pill-btn { min-width:44px; min-height:44px; }
+    .menu-tools .pill-submit-btn { min-height:44px; padding:0 16px; font-size:14px; }
+  }
+"""
+
 
 HOME_JS = r"""
     // ---- ux_home.py ----
@@ -631,6 +705,9 @@ HOME_JS = r"""
       if (!picks.length) return;
       uxEl('home-picks-title').textContent = timeFilter === 'today' ? 'Our picks for today' : timeFilter === 'tomorrow' ? 'Our picks for tomorrow'
         : timeFilter === 'weekend' ? 'Our picks for the weekend' : 'Our picks';
+      const all = uxEl('picks-all');
+      all.hidden = picks.length < 4;
+      all.textContent = `See all ${picks.length} picks`;
       const ul = box.querySelector('ul');
       ul.replaceChildren(...picks.slice(0, 5).map(([date, li]) => {
         const m = extractEventMetaFromLi(li), item = document.createElement('li');
@@ -638,7 +715,10 @@ HOME_JS = r"""
         const time = mins < 0 ? 'All day' : new Date(2000, 0, 1, 0, mins).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).replace(':00', '');
         const day = timeFilter === 'weekend' ? DAYS_FULL[parseISO(date).getDay()].slice(0, 3) + ' ' : '';
         const why = li.querySelector('.badge-highlight'), price = li.querySelector('.price:not(.none)');
-        item.innerHTML = `<span class="pk-why">${escapeHTML(why ? why.textContent : 'Our pick')}</span><a href="${escapeHTML(m.url)}" target="_blank" rel="noopener">${escapeHTML(m.title)}</a><span class="pk-meta">${escapeHTML([day + time, m.venue, price && price.textContent].filter(Boolean).join(' · '))}</span>`;
+        item.innerHTML = `<span class="pk-why">${escapeHTML(why ? why.textContent : 'Our pick')}</span><a href="${escapeHTML(m.url)}" target="_blank" rel="noopener">${escapeHTML(m.title)}</a><span class="pk-meta"><span class="pk-when">${escapeHTML(day + time)} · </span>${escapeHTML([m.venue, price && price.textContent].filter(Boolean).join(' · '))}</span>`;
+        const at = document.createElement('span');
+        at.className = 'pk-time'; at.textContent = day + time; at.setAttribute('aria-hidden', 'true');
+        item.prepend(at);
         return item;
       }));
     }
@@ -821,6 +901,61 @@ HOME_JS = r"""
       setTimeRange(from, to);
     }));
     [timeFromSelect, timeToSelect].forEach(s => s && s.addEventListener('change', () => { if (!uxByTime) uxSetOrder(true); }));
+
+    // ---- Phone layout: what doesn't fit in two rows of buttons moves into the Filters sheet, and the banner's
+    // theme and Add Event buttons into the More menu. A wide window gets everything back where it was.
+    const uxMoved = [];
+    const uxPhone = window.matchMedia('(max-width: 860px)');
+    const uxSheet = document.createElement('div');
+    uxSheet.className = 'filter-group sheet-view';
+    uxSheet.innerHTML = '<h3>Show and sort</h3><div class="sheet-row"></div>';
+    const uxTools = document.createElement('div');
+    uxTools.className = 'menu-tools';
+    function uxPhoneLayout() {
+      const home = uxEl('home-nav'), move = (el, to) => {
+        if (!el) return;
+        const mark = document.createComment('');
+        el.before(mark); to.append(el); uxMoved.push([el, mark]);
+      };
+      if (uxPhone.matches && !uxMoved.length) {
+        sidebarFilters.querySelector('.filter-group').before(uxSheet);
+        const row = uxSheet.querySelector('.sheet-row');
+        move(document.querySelector('.home-bar [data-when="week"]'), row);
+        move(uxEl('timeframe-toggle-btn'), row);
+        move(uxEl('quick-under20'), row);
+        move(uxEl('btn-view-map'), document.querySelector('.home-bar .quick-row'));
+        move(document.querySelector('main > .view-switch-bar'), uxSheet);
+        if (home) {
+          uxEl('hub-more').append(uxTools);
+          move(document.querySelector('.banner .theme-toggle-wrap'), uxTools);
+          move(uxEl('btn-open-submit-modal'), uxTools);
+        }
+      } else if (!uxPhone.matches && uxMoved.length) {
+        uxMoved.splice(0).forEach(([el, mark]) => mark.replaceWith(el));
+        uxSheet.remove(); uxTools.remove();
+      }
+    }
+    uxPhoneLayout();
+    uxPhone.addEventListener('change', uxPhoneLayout);
+    // These show their result in the list or open a panel above it, so the sheet gets out of the way
+    uxSheet.addEventListener('click', e => {
+      const b = e.target.closest('button');
+      if (b && b.id !== 'quick-under20' && b.id !== 'btn-share-filter') mobileClose.click();
+    });
+    uxEl('btn-open-submit-modal').addEventListener('click', () => {
+      const m = uxEl('hub-more');
+      if (m && m.hidePopover && m.matches(':popover-open')) m.hidePopover();
+    }, true);
+    uxEl('picks-all').addEventListener('click', () => { picksOnlyChk.checked = true; apply(); window.scrollTo({ top: 0, behavior: uxCalm() ? 'auto' : 'smooth' }); });
+    if (uxEl('home-nav')) {
+      const name = document.querySelector('.home-nav-name');
+      new IntersectionObserver(([x]) => {
+        const past = !x.isIntersecting && x.boundingClientRect.top < 60;
+        uxEl('home-nav').classList.toggle('past-title', past);
+        name.tabIndex = past ? 0 : -1;
+      }, { rootMargin: '-52px 0px 0px 0px' }).observe(document.querySelector('.banner-title'));
+      name.addEventListener('click', e => { e.preventDefault(); window.scrollTo({ top: 0, behavior: uxCalm() ? 'auto' : 'smooth' }); });
+    }
 
     // The phone's day headings and time marks stick below the bar, whatever its height is.
     const uxBar = uxEl('home-bar');

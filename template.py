@@ -7427,13 +7427,14 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
   /* Holiday themes generated from holiday_themes.py: skyline colors, greeting, palettes */
   {holiday_theme_css()}
 
-{ux_home.HOME_CSS}
+{ux_home.HOME_CSS}{ux_home.top_bar_css() if not cfg else ""}
   /* Light theme overrides (light_theme.py) */
 {light_theme_css}
 </style>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to events</a>
+  {ux_home.top_bar_html() if not cfg else ""}
   <div class="banner">
     <div class="banner-theme-slot">
       <div class="theme-toggle-wrap">
@@ -7521,9 +7522,9 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
         <div class="week-nav" id="week-nav" role="group" aria-label="Dates">
           <button type="button" data-when="today" id="week-today">Today</button>
           <button type="button" data-when="tomorrow">Tomorrow</button>
-          <button type="button" data-when="weekend">This weekend</button>
+          <button type="button" data-when="weekend"><span class="only-wide">This weekend</span><span class="only-phone">Weekend</span></button>
           <button type="button" data-when="week">Next 7 days</button>
-          <button type="button" id="cal-toggle" aria-expanded="false"><span class="chip-icon">📅 </span>pick date</button>
+          <button type="button" id="cal-toggle" aria-expanded="false"><span class="chip-icon">📅 </span><span class="only-wide">pick date</span><span class="only-phone">Date</span></button>
           <button type="button" id="timeframe-toggle-btn" aria-expanded="false" title="Filter events to a specific time window"><span class="chip-icon">⏱️ </span>time window</button>
           <button type="button" class="chip chip-time-custom" id="quick-custom-time-chip" style="display:none;" title="Click to clear timeframe filter"><span id="active-timeframe-label"></span> <span class="chip-icon" style="margin-left:4px;">✕</span></button>
           <span id="week-label" class="sr-only" aria-live="polite">Today, {today.strftime("%b %d")}</span>
@@ -7606,6 +7607,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
       <section class="picks-strip" id="home-picks" aria-labelledby="home-picks-title" hidden>
         <h2 id="home-picks-title">Our picks for today</h2>
         <ul class="picks-list"></ul>
+        <button type="button" class="picks-all" id="picks-all"></button>
       </section>
       <div class="jump-row" id="cat-jump" aria-label="Jump to a category" hidden></div>
       <div id="map-view-wrapper" class="map-view-wrapper" style="display: none;">
@@ -8615,7 +8617,10 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
         const picked = (timeFilter === 'range' && rangeStart && rangeEnd)
           ? `${{fmtShort(parseISO(rangeStart))}} – ${{fmtShort(parseISO(rangeEnd))}}`
           : (timeFilter === 'day' ? fmtShort(anchor) : '');
-        calToggle.textContent = picked ? `📅 ${{picked}}` : '📅 pick date';
+        const phoneWeek = timeFilter === 'week' ? '7 days' : '';   // the phone keeps "Next 7 days" in the Filters sheet
+        if (picked) calToggle.textContent = `📅 ${{picked}}`;
+        else calToggle.innerHTML = `<span class="only-wide">📅 pick date</span><span class="only-phone">📅 ${{phoneWeek || 'Date'}}</span>`;
+        calToggle.classList.toggle('phone-on', !!phoneWeek);
         calToggle.classList.toggle('active', !!picked);
       }}
       const b = document.getElementById('week-label-b');

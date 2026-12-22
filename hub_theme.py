@@ -115,17 +115,7 @@ THEME_TOGGLE_JS = SITE_JS + """<script>
 
 # Shared shell (header, cards, chips, footer) in light mode. The dark palette is the default in _HUB_CSS.
 # Goes with SITE_JS, for every page that has the shared header
-SITE_CSS = """
-  .skip-link { position:absolute; left:-9999px; top:0; z-index:1000; background:var(--accent); color:#0c0e14; padding:12px 18px; border-radius:0 0 10px 0; font-weight:700; }
-  .skip-link:focus { left:0; }
-  main:focus { outline:none; }
-  :focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
-  .ev-star { cursor:pointer; color:var(--muted); line-height:1; padding:0; display:inline-grid; place-items:center; font-family:inherit; }
-  .ev-star:hover, .ev-star[aria-pressed="true"] { color:#f5b301; }
-  [data-theme="light"] .ev-star[aria-pressed="true"] { color:#b77900; }
-  .my-schedule-pill { position:fixed; right:16px; bottom:calc(16px + env(safe-area-inset-bottom, 0px)); z-index:900; background:#ffd866; color:#1a1400;
-    font-weight:700; font-size:14px; padding:12px 18px; border-radius:999px; text-decoration:none; box-shadow:0 6px 20px rgba(0,0,0,.35); }
-  .my-schedule-pill[hidden] { display:none; }
+MORE_CSS = """
   .hub-more-btn { flex:0 0 auto; position:sticky; right:0; border:1px solid var(--border); background:var(--card); color:var(--fg); font:inherit;
     font-weight:700; padding:5px 13px; border-radius:999px; cursor:pointer; white-space:nowrap; }
   .hub-more-btn:hover { border-color:var(--accent); }
@@ -140,6 +130,24 @@ SITE_CSS = """
   .hub-more-panel ul { list-style:none; margin:0; padding:0; }
   .hub-more-panel .hub-more-grid a { display:block; padding:6px 0; border:0; background:none; border-radius:0; color:var(--fg); font-weight:600; text-decoration:none; white-space:normal; font-size:14.5px; }
   .hub-more-panel .hub-more-grid a:hover, .hub-more-panel .hub-more-grid a[aria-current] { color:var(--accent); text-decoration:underline; box-shadow:none; background:none; }
+  @media (max-width:760px) {
+    .hub-more-grid { grid-template-columns:repeat(2, minmax(0, 1fr)); }
+    .hub-more-panel { padding:14px 16px 20px; }
+    .hub-more-panel .hub-more-grid a { padding:10px 0; }
+  }
+"""
+
+SITE_CSS = MORE_CSS + """
+  .skip-link { position:absolute; left:-9999px; top:0; z-index:1000; background:var(--accent); color:#0c0e14; padding:12px 18px; border-radius:0 0 10px 0; font-weight:700; }
+  .skip-link:focus { left:0; }
+  main:focus { outline:none; }
+  :focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  .ev-star { cursor:pointer; color:var(--muted); line-height:1; padding:0; display:inline-grid; place-items:center; font-family:inherit; }
+  .ev-star:hover, .ev-star[aria-pressed="true"] { color:#f5b301; }
+  [data-theme="light"] .ev-star[aria-pressed="true"] { color:#b77900; }
+  .my-schedule-pill { position:fixed; right:16px; bottom:calc(16px + env(safe-area-inset-bottom, 0px)); z-index:900; background:#ffd866; color:#1a1400;
+    font-weight:700; font-size:14px; padding:12px 18px; border-radius:999px; text-decoration:none; box-shadow:0 6px 20px rgba(0,0,0,.35); }
+  .my-schedule-pill[hidden] { display:none; }
   .hub-guide-card-info > span { display:block; font-size:12.5px; color:var(--muted); line-height:1.35; }
   .hub-more-guides h2 + .hub-hoods + h2 { margin-top:28px; }
   .hub-hoods { display:flex; flex-wrap:wrap; gap:8px; margin:0; }
@@ -147,9 +155,6 @@ SITE_CSS = """
   .hub-hoods a:hover { border-color:var(--accent); }
   .hub-hoods a span { color:var(--muted); font-weight:500; }
   @media (max-width:760px) {
-    .hub-more-grid { grid-template-columns:repeat(2, minmax(0, 1fr)); }
-    .hub-more-panel { padding:14px 16px 20px; }
-    .hub-more-panel .hub-more-grid a { padding:10px 0; }
     .hub-nav a { min-height:44px; display:inline-flex; align-items:center; padding-left:14px !important; padding-right:14px !important; }
     .hub-more-btn { min-height:44px; box-shadow:-12px 0 12px -6px var(--bg); }
     .hub-theme-toggle { width:44px !important; height:44px !important; }
