@@ -124,13 +124,16 @@ _AMOUNT_RE = re.compile(
 _NEXT_AMOUNT_RE = re.compile(r"\s*(?:-|–|—|/|,|to|or)\s*(?=\$)")
 # What people are asked for, not what a ticket costs
 _DONATION_RE = re.compile(r"donat|suggested|pay[- ]what|sliding scale", re.I)
+# A free tier next to a paid one ("Free / $10"), or a cover that only starts later ("$15 after 10 pm"): the amount
+# isn't the cheapest way in, and we can't say who gets in for nothing
+_PART_FREE_RE = re.compile(r"^\s*(?:free|no cover)\s*(?:-|–|—|/|or|to)\s*\$|^\s*\$[\d.,]+\s+after\b", re.I)
 
 
 def price_and_currency(price):
     """The cheapest ticket in a listing's price text as ("25", "USD"), or None when it names no ticket price.
     Of several amounts the first counts ("$15 admission; $10 skate rental"), or the one right after it if lower."""
     text = str(price or "")
-    m = None if _DONATION_RE.search(text) else _AMOUNT_RE.search(text)
+    m = None if _DONATION_RE.search(text) or _PART_FREE_RE.search(text) else _AMOUNT_RE.search(text)
     if not m:
         return None
     low = m.group("n").replace(",", "")

@@ -105,6 +105,7 @@ class TestStructuredData(unittest.TestCase):
             "$15 admission; $10 skate rental": ("15", "USD"), "$15; free for members": ("15", "USD"), "EUR 71.26": ("71.26", "EUR"),
             None: None, "": None, "$": None, "Prices Vary": None, "With museum admission": None, "Suggested donation $10": None,
             "$10 suggested donation": None, "Pay what you wish ($5-$25)": None, "$20 minimum": None, "$5 off": None, "$¥2000": None,
+            "Free - $28.52": None, "Free / $10": None, "Free – $25": None, "No cover / $10": None, "$15 after 10 pm": None,
         }
         for text, want in cases.items():
             self.assertEqual(seo.price_and_currency(text), want, text)
@@ -116,7 +117,7 @@ class TestStructuredData(unittest.TestCase):
         sold_out = offer(price="$40", sold_out=True)
         self.assertEqual((sold_out["price"], sold_out["priceCurrency"]), ("40", "USD"))
         self.assertTrue(sold_out["availability"].endswith("/SoldOut"))
-        for price in (None, "Prices Vary", "$10 suggested donation"):
+        for price in (None, "Prices Vary", "$10 suggested donation", "Free - $28.52"):
             self.assertNotIn("price", offer(price=price))
             self.assertNotIn("priceCurrency", offer(price=price))
 
