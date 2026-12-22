@@ -1172,6 +1172,189 @@
       "default_category": "theater",
       "added": "2026-12-21",
       "check": "Lower East Side; tickets on OvationTix, listings on its own site"
+    },
+    {
+      "name": "Casa Belvedere (own calendar)",
+      "venue": "Casa Belvedere",
+      "url": "https://www.casa-belvedere.org/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "default_category": "community",
+      "added": "2026-12-22",
+      "drop_re": "(?i)virtual",
+      "check": "Staten Island; Italian cultural center: cooking classes, theater, talks. The virtual writing workshop is left out"
+    },
+    {
+      "name": "Kills Boro Brewing (own calendar)",
+      "venue": "Kills Boro Brewing Co.",
+      "url": "https://killsboro.com/events",
+      "scraper": "jsonld",
+      "default_category": "food",
+      "added": "2026-12-22",
+      "check": "Staten Island; jazz, acoustic and mahjong nights. The Wednesday jazz night merges with the older weekly row"
+    },
+    {
+      "name": "Bayside Historical Society (own calendar)",
+      "venue": "Bayside Historical Society",
+      "url": "https://www.baysidehistorical.org/events",
+      "scraper": "wix",
+      "default_category": "community",
+      "added": "2026-12-22",
+      "venue_name": "Bayside Historical Society",
+      "check": "Queens; the castle at Fort Totten. The art show listed as 'Virtual and Live Event' has no address and drops"
+    },
+    {
+      "name": "Queensborough Performing Arts Center (own calendar)",
+      "venue": "Queensborough Performing Arts Center (QPAC)",
+      "url": "https://qpac.qcc.cuny.edu/all-events.html",
+      "scraper": "qpac",
+      "default_category": "theater",
+      "added": "2026-12-22",
+      "check": "Queens; season page, next show Feb 27, 2027, so empty until late January"
+    },
+    {
+      "name": "Musica Reginae (own calendar)",
+      "venue": "Musica Reginae",
+      "url": "https://www.musicareginae.org/current-season",
+      "scraper": "squarespace_page",
+      "kwargs": {
+        "own_location": true,
+        "skip_text_re": "Musica Reginae Productions \\(map\\)"
+      },
+      "default_category": "music",
+      "added": "2026-12-22",
+      "category": "music",
+      "check": "Queens; a concert with only the office address (57th Drive) waits until the site names its hall"
+    },
+    {
+      "name": "Marine Park Alliance (own calendar)",
+      "venue": "Marine Park Alliance",
+      "url": "https://www.marineparkalliance.org/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "default_category": "outdoors",
+      "added": "2026-12-22",
+      "drop_re": "(?i)blood drive|recycling event",
+      "require_place": true,
+      "check": "Brooklyn; nature walks, family readings, festivals at the park's centers"
+    },
+    {
+      "name": "Gleason's Gym (own calendar)",
+      "venue": "Gleason's Gym",
+      "url": "https://www.gleasonsgym.com/events",
+      "scraper": "squarespace_page",
+      "kwargs": {
+        "venue": "Gleason's Gym",
+        "address": "130 Water St, Brooklyn, NY 11201"
+      },
+      "default_category": "sports",
+      "added": "2026-12-22",
+      "category": "sports",
+      "drop_re": "(?i)^TBA\\b|\\(copy\\)|^\\[register here\\]|personal trainer",
+      "check": "Brooklyn; club shows, tournaments and clinics. 'TBA' dates are holds with no show yet"
+    },
+    {
+      "name": "Strong Rope Brewery (own calendar)",
+      "venue": "Strong Rope Brewery",
+      "url": "https://www.strongropebrewery.com/events-calendar",
+      "scraper": "squarespace_page",
+      "kwargs": {
+        "own_location": true
+      },
+      "default_category": "food",
+      "added": "2026-12-22",
+      "check": "Brooklyn; the Red Hook taproom",
+      "category": "food"
+    },
+    {
+      "name": "Cafe con Libros (own calendar)",
+      "venue": "Cafe con Libros",
+      "url": "https://www.cafeconlibrosbk.com/events",
+      "scraper": "wix",
+      "default_category": "books",
+      "added": "2026-12-22",
+      "category": "books",
+      "check": "Brooklyn; bigger launches are at St. Ann & the Holy Trinity, and the feed says so"
+    },
+    {
+      "name": "Gotham Early Music Scene (own calendar)",
+      "venue": "Gotham Early Music Scene",
+      "url": "https://gemsny.org/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "default_category": "music",
+      "added": "2026-12-22",
+      "category": "music",
+      "require_place": true,
+      "check": "Manhattan mostly; early-music groups in many churches, and the free Thursday Midtown Concerts"
+    },
+    {
+      "name": "Music Before 1800 (own calendar)",
+      "venue": "Music Before 1800",
+      "url": "https://mb1800.org/concerts",
+      "scraper": "squarespace_page",
+      "kwargs": {
+        "own_location": true
+      },
+      "default_category": "music",
+      "added": "2026-12-22",
+      "category": "music",
+      "check": "Manhattan; the page prints 5 PM, the site's JSON has the wrong time zone"
+    },
+    {
+      "name": "New York Society for Ethical Culture (own calendar)",
+      "venue": "New York Society for Ethical Culture",
+      "url": "https://ethical.nyc/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "default_category": "community",
+      "added": "2026-12-22",
+      "drop_re": "(?i)\\bonline\\b|\\bvirtual\\b|ethical explorers",
+      "require_place": true,
+      "venue_name": "New York Society for Ethical Culture",
+      "check": "Manhattan; talks and concerts at 2 W 64th St, online groups left out",
+      "category": "community"
+    },
+    {
+      "name": "Albertine Books (own calendar)",
+      "venue": "Albertine Books",
+      "url": "https://www.albertine.com/events/",
+      "scraper": "html_cards",
+      "kwargs": {
+        "venue": "Albertine Books",
+        "address": "972 Fifth Ave, New York, NY 10075",
+        "link_re": "^/events/.",
+        "require_time": true
+      },
+      "default_category": "books",
+      "added": "2026-12-22",
+      "category": "books",
+      "check": "Manhattan; French Embassy bookshop. Cards without a time are image copies of the timed ones"
+    },
+    {
+      "name": "Washington Heights Chamber Orchestra (own calendar)",
+      "venue": "Washington Heights Chamber Orchestra",
+      "url": "https://whco.music/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "default_category": "music",
+      "added": "2026-12-22",
+      "category": "music",
+      "require_place": true,
+      "check": "Manhattan; concerts and family programs at Our Saviour's Atonement"
+    },
+    {
+      "name": "National Museum of Mathematics (own calendar)",
+      "venue": "National Museum of Mathematics (MoMath)",
+      "url": "https://momath.org/upcoming-events/",
+      "scraper": "momath",
+      "default_category": "community",
+      "added": "2026-12-22",
+      "check": "Manhattan; in-person rows only"
+    },
+    {
+      "name": "Intrepid Museum (own calendar)",
+      "venue": "Intrepid Museum",
+      "url": "https://intrepidmuseum.org/events/calendar",
+      "scraper": "intrepid",
+      "default_category": "community",
+      "added": "2026-12-22",
+      "check": "Manhattan; dated programs only, not the standing tours or virtual programs"
     }
   ],
   "pending": [
