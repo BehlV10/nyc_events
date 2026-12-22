@@ -1,0 +1,31 @@
+# PROTOTYPE only (standouts strip): takes the before and after pictures on this branch. Never deploys. Goes away with the branch.
+name: Standouts strip pictures
+on:
+  push:
+    branches: [claude/project-thread-xzydcv]
+    paths: [prototype/standouts-strip/pages/**, prototype/standouts-strip/shots.mjs, .github/workflows/proto-standouts.yml]
+concurrency: { group: standouts-pictures, cancel-in-progress: true }
+permissions:
+  contents: write
+jobs:
+  pictures:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install pillow requests
+      - name: Pictures
+        run: |
+          site="$RUNNER_TEMP/site"; out=prototype/standouts-strip/shots; mkdir -p "$site" $out; rm -rf $out/*
+          cp banner.jpg favicon.svg "$site/"; cp -r static "$site/"
+          for f in prototype/standouts-strip/pages/*.gz; do gunzip -c "$f" > "$site/$(basename "${f%.gz}")"; done
+          python prototype/standouts-strip/fetch_pics.py "$site/after.html" $out/pics
+          (cd "$site" && python -m http.server 8123 >/dev/null 2>&1 &) ; sleep 1
+          timeout 400 node prototype/standouts-strip/shots.mjs "$(which google-chrome)" http://127.0.0.1:8123 $out
+      - name: Keep them on this branch
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A prototype/standouts-strip/shots
+          git commit -m "Standouts strip pictures [skip ci]" || exit 0
+          git pull --rebase origin "$GITHUB_REF_NAME" && git push origin "HEAD:$GITHUB_REF_NAME"
