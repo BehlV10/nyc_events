@@ -82,7 +82,7 @@ from markets_hub import (
 def render_hub_page(slug, dated, site_url=None, max_events=120):
     import seo
     return seo.render_hub_page(slug, dated, site_url=site_url, max_events=max_events)
-from nyc_geo import TRISTATE_NEEDLES, borough_at, city_level_only, city_names_out, near_borough, outside_area
+from nyc_geo import TRISTATE_NEEDLES, borough_at, city_level_only, city_names_out, near_borough, neighborhood_boroughs, outside_area
 
 # Buckets hidden until the visitor opts in (library ESL classes, job fairs, toddler storytimes,
 # Fever's ad-like "experiences").
@@ -600,7 +600,23 @@ def _event_city_from(venue, source, geo=None, event=None):
             return "citywide"  # nothing but "NYC" says where: Location TBA, not Manhattan
     if hit:
         return hit[0]
-    return "citywide"  # in NYC as far as we know, borough unknown
+    return _city_from_town((event or {}).get("address")) or "citywide"  # in NYC as far as we know, borough unknown
+
+
+_TOWN_STATE_RE = re.compile(r",\s*([^,\d]+?)\s*,\s*([a-z]{2})(?:\s+\d{5})?(?:\s*,\s*(?:usa|united states))?\s*$", re.I)
+
+
+def _city_from_town(address):
+    """Borough for an address ending in a city neighborhood, "other" for any other town
+    ("60 Skyline Drive, Plainview, NY"), None when it doesn't end in a town and state."""
+    m = _TOWN_STATE_RE.search(address or "")
+    if not m or city_level_only(m.group(1)):
+        return None
+    town, state = m.group(1).strip().lower(), m.group(2).lower()
+    if state != "ny":
+        return "other" if state in ("nj", "ct", "pa", "vt", "nh", "ma", "ri", "me", "de", "md") else None
+    hoods = {k.lower(): v for k, v in neighborhood_boroughs().items()}
+    return hoods.get(town) or "other"
 
 
 # Manhattan places that name themselves in a title ("Union Square Holiday Market" in a feed that gives no venue)
