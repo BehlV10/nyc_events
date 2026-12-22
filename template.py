@@ -3963,7 +3963,10 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
                     f'{city_labels.get(city, "")} {cat} {bucket} {MUSIC_GENRES[genre]["label"] if genre else ""}',
             "more": desc,
             "flags": [f for f, on in (("free", is_free), ("pick", hl), ("lgbtq", "data-lgbtq" in flag_attrs),
-                                      ("under20", (ux_home.lowest_price(eff_price, free_kind) or 0) < 20 and "data-price" in flag_attrs)) if on],
+                                      ("under20", (ux_home.lowest_price(eff_price, free_kind) or 0) < 20 and "data-price" in flag_attrs),
+                                      # what the area and category filters look for (HOME_JS uxNarrow)
+                                      (f"c-{city}", city), (f"s-{sub_slug}", sub_slug), ("b-" + "-".join(ux_home.words(bucket)), bucket),
+                                      (f"g-{genre}", genre), (f"k-{cat}", bucket == "Arts & culture")) if on],
         })
         return _compact_li(f'''<li class="{li_class}" data-cat="{escape(cat)}" data-bucket="{escape(bucket)}"{genre_attr} data-venue="{escape(source)}"{pres_attr} data-city="{escape(city)}" data-subarea="{escape(sub_slug)}" data-recur="{recur_flag}"{flag_attrs}{epoch_attr}{time_attr}{geo_attrs}>
           <div class="when">{escape(format_when(e))}{_more_dates_html(e)}</div>

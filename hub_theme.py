@@ -77,7 +77,7 @@ SITE_JS = """<script>
     if (at === -1) {
       saved.push(i.key);
       var at0 = a[1] && /^(24|00):00/.test(new Date(a[1] * 1000).toLocaleTimeString('en-US', { timeZone: SF ? 'America/Los_Angeles' : 'America/New_York', hour12: false }));
-      rows[i.key] = [a[0], a[1] || Math.floor(new Date(a[4] + 'T12:00:00').getTime() / 1000), a[2], a[3], a[1] && !at0 ? 0 : 1];
+      rows[i.key] = [a[0], a[1] || Math.floor(new Date(a[4] + 'T17:00:00Z').getTime() / 1000), a[2], a[3], a[1] && !at0 ? 0 : 1];
       // With something saved, keep My Schedule on the phone so it opens without a signal (sw.js)
       if (!SF && 'serviceWorker' in navigator) navigator.serviceWorker.register(root + 'sw.js').catch(function () {});
     } else { saved.splice(at, 1); delete rows[i.key]; }

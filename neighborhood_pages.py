@@ -972,10 +972,12 @@ def render_neighborhood_directory(hoods, site_url=None):
         places.append({"slug": s, "name": info["name"], "city": info["borough"], "ll": _middle(hoods[s]), "events": events,
                        "line": _mostly(events), "count": len(events), "count_word": "this week", "icon": icon, "hue": hue,
                        "group": info["borough"], "alt": CITY_LABELS.get(info["borough"], "")})
+    # Each listing once, though border places are in two neighborhoods and a daily one repeats all week
+    week = sorted({id(e): e for s in listed for e in hoods[s]["events"]}.values(), key=lambda e: e["_time"])
     main_html = directory_pages.render(
         "neighborhoods", "NYC Neighborhoods", f"What's on over the next {NEIGHBORHOOD_DAYS} days, area by area. "
         "Places on a border count in both.", places,
-        [(len(listed), "neighborhoods"), (len({id(e) for s in listed for e in hoods[s]["events"]}), "events this week")],
+        [(len(listed), "neighborhoods"), (len(seo._collapse_series(week)), "events this week")],
         "neighborhood", "Busy this week", "Find a neighborhood")
     return venue_pages._shell(meta, [venue_pages._crumbs(site_url, ("Neighborhoods", "neighborhoods/"))], main_html, "", "../",
                               directory="neighborhoods")

@@ -50,12 +50,32 @@ class DirectoryLayout(unittest.TestCase):
         html = _render([_place(i, group="same") for i in range(8)] + [_place(i, group=str(i)) for i in range(8, 12)])
         self.assertEqual(html.count('class="ch-feat"'), D.PER_GROUP + 4)
 
-    def test_card_shows_the_event_in_its_picture(self):
+    def test_picture_is_from_soon_and_not_shared(self):
         plain, later, far = _event(1, 1, image=False), _event(2, 3), _event(3, 60)
-        self.assertEqual(D.pick_event([plain, later]), (later, later["image"]))
-        self.assertEqual(D.pick_event([plain, later], used={later["image"]}), (plain, ""))
-        self.assertEqual(D.pick_event([plain, far]), (plain, ""), "nothing months away")
-        self.assertEqual(D.pick_event([]), (None, ""))
+        self.assertEqual(D.pick([plain, later])[1], later["image"])
+        self.assertEqual(D.pick([plain, later], used={later["image"]})[1], "")
+        self.assertEqual(D.pick([plain, far])[1], "", "nothing months away")
+        self.assertEqual(D.pick([]), ([], ""))
+
+    def test_picture_matches_the_event_when_one_starts_about_then(self):
+        plain, same = _event(1, 1, image=False), _event(2, 1)
+        self.assertEqual(D.pick([plain, same])[0][0], same)
+        same["_time"] += timedelta(hours=3)
+        self.assertEqual(D.pick([plain, same])[0][0], plain, "three hours later is not what's next")
+
+    def test_card_says_what_is_really_next(self):
+        """A picture from Thursday doesn't hide tonight's show."""
+        card = D._card(_place(1, events=[_event(1, 1, image=False), _event(2, 3)]), set(), datetime.now(EASTERN).date())
+        self.assertIn("img.test/2.jpg", card)
+        self.assertLess(card.index("Show 1"), card.index("Show 2"))
+        self.assertEqual(re.findall(r"data-end=\"[^\"]+\"( hidden)?>", card), ["", " hidden"])
+
+    def test_next_up_moves_on_through_the_day(self):
+        now = datetime(2026, 12, 21, 17, 0, tzinfo=EASTERN)
+        at = lambda d, h: {"_time": datetime(2026, 12, d, h, 0, tzinfo=EASTERN), "name": f"{d}/{h}"}
+        evs = [at(21, 12), at(21, 18), at(21, 19), at(21, 22), at(22, 20), at(23, 20)]
+        self.assertEqual([e["name"] for e in D.next_up(evs, now)], ["21/18", "21/22", "22/20"])
+        self.assertEqual(D.next_up(evs[:1], now), [])
 
     def test_event_over_page_still_finds_the_venue(self):
         self.assertIn("a.dp-card[href]", not_found.render("Site", ["comedy"], [("/comedy/", "Comedy")]))

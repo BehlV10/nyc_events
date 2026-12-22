@@ -431,7 +431,7 @@ HOME_JS = r"""
     }
     function uxQueryWords(text) {
       let all = uxWords(text);
-      if (!CITY_LABELS_MAP.sf) all = all.flatMap(w => UX_SHORT[w] ? UX_SHORT[w].split(' ') : [w]);
+      if (CITY_LABELS_MAP.brooklyn) all = all.flatMap(w => UX_SHORT[w] ? UX_SHORT[w].split(' ') : [w]);
       const real = all.filter(w => !UX_STOP.has(w));
       return real.length ? real : all;
     }
@@ -514,7 +514,39 @@ HOME_JS = r"""
       });
       return best;
     }
-    function uxLookup(query) {
+    // The area, category and style filters, as a test on the index. key: '' when none is on.
+    const uxSlug = t => uxWords(t).join('-');
+    function uxNarrow() {
+      const on = boxes => Array.from(boxes).filter(b => b.checked).map(b => b.value);
+      const cities = on(cityBoxes), cats = on(catBoxes), genres = on(genreBoxes), arts = on(artsBoxes);
+      const byCity = cities.length && cities.length < cityBoxes.length && !isDefaultCities(cities) && !isAllBoroughs(cities);
+      const byHood = activeSubarea && activeSubarea !== 'all', byCat = isCatFilteredFn();
+      const byGenre = genres.length < genreBoxes.length, byArt = arts.length < artsBoxes.length;
+      const anyOf = keys => {
+        const hit = new Uint8Array(uxIndex.total);
+        keys.forEach(k => { const h = uxFind(k, false); if (h) h.forEach((v, i) => { if (v) hit[i] = 2; }); });
+        return hit;
+      };
+      const within = (bucket, keys) => {   // only narrows its own category
+        const all = anyOf([':b-' + uxSlug(bucket)]), some = anyOf(keys);
+        return all.map((v, i) => (v && !some[i] ? 0 : 2));
+      };
+      const kinds = !byCat ? (byGenre || byArt ? 'the styles you picked' : '') : cats.length <= 2 ? cats.join(' + ') : `${cats.length} categories`;
+      return {
+        key: [byCity ? cities : '', byHood ? activeSubarea : '', byCat ? cats : '', byGenre ? genres : '', byArt ? arts : ''].join('|').replace(/^\|+$/, ''),
+        where: byCity || byHood ? uxEl('area-label').textContent : '', kinds,
+        sets() {
+          const out = [];
+          if (byCity) out.push(anyOf(cities.map(c => ':c-' + c)));
+          if (byHood) out.push(anyOf([':s-' + activeSubarea]));
+          if (byCat) out.push(anyOf(cats.map(c => ':b-' + uxSlug(c))));
+          if (byGenre) out.push(within(MUSIC_BUCKET, genres.map(g => ':g-' + g)));
+          if (byArt) out.push(within(ARTS_BUCKET, uxIndex.words.filter(w => w.startsWith(':k-') && arts.includes(artKey(w.slice(3))))));
+          return out;
+        },
+      };
+    }
+    function uxLookup(query, narrow) {
       const used = [], fixed = [];
       const sets = query.map((w, i) => {
         let set = uxFind(w, i === query.length - 1);
@@ -532,6 +564,7 @@ HOME_JS = r"""
       if (picksOnlyChk && picksOnlyChk.checked) flags.push(':pick');
       if (uxUnder20) flags.push(':under20');
       flags.forEach(f => sets.push(uxFind(f, false)));
+      sets.push(...narrow.sets());
       const strong = [], weak = [];
       if (sets.every(Boolean)) {
         for (let id = 0; id < uxIndex.total; id++) {
@@ -585,8 +618,8 @@ HOME_JS = r"""
     }
     const uxOpenDays = new Set();
     async function uxRenderSearch() {
-      const run = ++uxRun, box = uxEl('search-results'), raw = searchInput.value.trim();
-      if (raw !== uxLastQuery) { uxLastQuery = raw; uxShowDays = 0; uxLoose = false; uxOpenDays.clear(); }
+      const run = ++uxRun, box = uxEl('search-results'), raw = searchInput.value.trim(), narrow = uxNarrow();
+      if (raw + narrow.key !== uxLastQuery) { uxLastQuery = raw + narrow.key; uxShowDays = 0; uxLoose = false; uxOpenDays.clear(); }
       box.hidden = false;
       if (!uxIndex) {
         box.innerHTML = '<p class="search-note" role="status">Searching every date…</p>';
@@ -598,7 +631,7 @@ HOME_JS = r"""
         }
         if (run !== uxRun) return;
       }
-      const res = uxLookup(uxQueryWords(raw));
+      const res = uxLookup(uxQueryWords(raw), narrow);
       const loose = uxLoose || !res.strong.length;
       const ids = loose ? res.strong.concat(res.weak).sort((a, b) => a - b) : res.strong;
       const byDay = [];
@@ -631,7 +664,9 @@ HOME_JS = r"""
       note.className = 'search-note';
       const extra = !loose && res.weak.length;
       note.innerHTML = (res.fixed.length ? `No matches for “${escapeHTML(res.fixed.map(f => f[0]).join(' '))}”, so this shows “${escapeHTML(res.fixed.map(f => f[1]).join(' '))}”. ` : '')
-        + (total ? `Every date, area and category, on ${plural(byDay.length, 'date')}. ` : 'Try fewer words, or a venue or neighborhood name. ')
+        + (narrow.key ? `Every date${narrow.where ? ` in ${escapeHTML(narrow.where)}` : ''}${narrow.kinds ? `, only ${escapeHTML(narrow.kinds)}` : ''}${total ? `, on ${plural(byDay.length, 'date')}` : ''}. <button type="button" class="tag-btn clear" id="search-everywhere">Search all areas and categories</button> `
+          : total ? `Every date, area and category, on ${plural(byDay.length, 'date')}. ` : 'Try fewer words, or a venue or neighborhood name. ')
+        + (timeFrom !== null || timeTo !== null || [venueBoxes, recurBoxes].some(l => Array.from(l).some(b => !b.checked)) ? 'Venue, hours and repeat filters only work with “Only this view”. ' : '')
         + (extra ? `<button type="button" class="tag-btn clear" id="search-loose">Include ${res.weak.length.toLocaleString()} that only mention it in the description</button>` : '');
       head.appendChild(note);
       frag.appendChild(head);
@@ -671,6 +706,13 @@ HOME_JS = r"""
       }
       box.replaceChildren(frag);
       uxEl('search-scope').addEventListener('click', () => { uxViewOnly = true; apply(); searchInput.focus(); });
+      const wideBtn = uxEl('search-everywhere');
+      if (wideBtn) wideBtn.addEventListener('click', () => {
+        setDefaultCities(); activeSubarea = 'all';
+        catBoxes.forEach(b => { b.checked = isDefaultCat(b); });
+        genreBoxes.forEach(b => { b.checked = true; }); artsBoxes.forEach(b => { b.checked = true; });
+        syncSubgenreUI(); saveCatChoice(); apply(); searchInput.focus();
+      });
       const looseBtn = uxEl('search-loose');
       if (looseBtn) looseBtn.addEventListener('click', () => { uxLoose = true; uxShowDays = 0; uxRenderSearch(); });
       uxEl('search-live').textContent = total ? `${plural(total, 'event')} found` : 'No events found';
@@ -709,7 +751,7 @@ HOME_JS = r"""
         row.firstChild.addEventListener('click', () => { day._liveOpen = true; uxTimeStream(day, stream, citiesDiv); });
         list.appendChild(row);
       };
-      moreLive();
+      if (hiddenLive) moreLive();
       cards.slice(0, limit).forEach(li => {
         const c = li.cloneNode(true);
         c.classList.remove('over');
@@ -932,7 +974,7 @@ HOME_JS = r"""
         b.setAttribute('aria-pressed', on ? 'true' : 'false');
       });
       const today = document.querySelector('[data-when="today"]');
-      if (today) today.textContent = new Date().toLocaleString('en-US', { timeZone: UX_TZ, hour: 'numeric', hour12: false }) >= 17 ? 'Tonight' : 'Today';
+      if (today) today.textContent = uxHour(Date.now()) >= 17 ? 'Tonight' : 'Today';
       [['quick-free', freeOnlyChk && freeOnlyChk.checked], ['quick-picks', picksOnlyChk && picksOnlyChk.checked],
        ['quick-lgbtq', lgbtqOnlyChk && lgbtqOnlyChk.checked], ['quick-under20', uxUnder20]].forEach(([id, on]) => uxEl(id).setAttribute('aria-pressed', on ? 'true' : 'false'));
       const cities = Array.from(cityBoxes).filter(b => b.checked).map(b => b.value);
@@ -1192,9 +1234,11 @@ HOME_JS = r"""
     };
     const uxTitle = li => { const a = li.querySelector('.what > a'); return a ? a.textContent.trim() : Array.from(li.querySelector('.what').childNodes).filter(n => n.nodeType === 3).map(n => n.nodeValue).join(' ').trim(); };
     const uxWhen = li => Array.from(li.querySelector('.when').childNodes).filter(n => !(n.classList && n.classList.contains('when-alt'))).map(n => n.textContent).join('').trim();
+    // The hour in the city (0-23), wherever the visitor is
+    function uxHour(ms) { return +new Date(ms).toLocaleString('en-US', { timeZone: UX_TZ, hour: 'numeric', hourCycle: 'h23' }); }
     function uxDayWord(iso, epoch) {
       if (!iso || iso === 'tba') return '';
-      if (iso === todayISO) return epoch && new Date(epoch * 1000).getHours() >= 17 ? 'Tonight' : 'Today';
+      if (iso === todayISO) return epoch && uxHour(epoch * 1000) >= 17 ? 'Tonight' : 'Today';
       if (iso === fmtISO(addDays(parseISO(todayISO), 1))) return 'Tomorrow';
       return parseISO(iso).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
     }

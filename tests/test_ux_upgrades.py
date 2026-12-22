@@ -217,6 +217,26 @@ class DefaultAreaTest(unittest.TestCase):
         self.assertEqual(template.INLINE_CITIES, ("manhattan",))   # keeps index.html small
 
 
+class ReviewFixesTest(unittest.TestCase):
+    def test_search_index_carries_area_and_category(self):
+        files = dict(render_page(_payload([("Blue Note Trio", "Blue Note", "music", 2, 20, {})]), split_deferred=True)[1])
+        words = {line.split("\t")[0] for line in files["search_index.txt"].split("\n")[1:]}
+        self.assertTrue({":b-music-nightlife"} <= words, sorted(w for w in words if w.startswith(":")))
+        self.assertTrue(any(w.startswith(":c-") for w in words))
+
+    def test_no_button_for_zero_started_events_and_city_time(self):
+        import hub_theme
+        import ux_home
+        self.assertIn("if (hiddenLive) moreLive();", ux_home.HOME_JS)
+        self.assertNotIn(".getHours()", ux_home.HOME_JS)
+        self.assertNotIn("hour12: false", ux_home.HOME_JS)
+        self.assertIn("'T17:00:00Z'", hub_theme.SITE_JS)   # noon in New York, the same date in the city from anywhere
+
+    def test_schedule_links_work_from_any_address_offline(self):
+        with open(os.path.join(ROOT, "schedule", "index.html"), encoding="utf-8") as f:
+            self.assertNotIn("../#", f.read())
+
+
 class SortAndHoursTest(unittest.TestCase):
     def setUp(self):
         import ux_home

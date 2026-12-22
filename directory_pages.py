@@ -77,7 +77,16 @@ function plain(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036
 items.forEach(function(li){
   li._home=li.parentNode; li._t=plain(li.querySelector('.dp-find').textContent+' '+(li.getAttribute('data-alt')||''));
   var c=li.getAttribute('data-ll'); li._ll=c?c.split(',').map(Number):null;
-  var t=li.querySelector('.dp-next[data-end]'); if(t&&Date.parse(t.getAttribute('data-end'))<Date.now()) t.hidden=true;   // over since the page was built
+});
+// The page is built twice a day: move on from what's over since, and say Today and Tomorrow for the day it is now
+function day(ms){return new Date(ms).toLocaleDateString('en-CA',{timeZone:'America/New_York'});}
+var today=day(Date.now()), tomorrow=new Date(Date.parse(today+'T12:00:00Z')+864e5).toISOString().slice(0,10);
+document.querySelectorAll('.dp-n').forEach(function(n){
+  var prev=n.previousElementSibling, first=!prev||!prev.classList.contains('dp-n');
+  n._shown=!first&&prev._shown; var live=Date.parse(n.getAttribute('data-end'))>Date.now();
+  n.hidden=n._shown||!live; if(live) n._shown=true;
+  var t=n.querySelector('time'), d=t.getAttribute('datetime').slice(0,10);
+  t.textContent=(d===today?'Today':d===tomorrow?'Tomorrow':new Date(d+'T12:00:00Z').toLocaleDateString('en-US',{timeZone:'UTC',weekday:'short',month:'short',day:'numeric'}))+t.getAttribute('data-t');
 });
 function apply(){
   var words=plain(q.value).split(/\s+/).filter(Boolean), on=!!(words.length||pick.city||pick.kind), n=0;
@@ -151,26 +160,60 @@ def _picture(e):
     return url if url.startswith("http") else ""
 
 
-def pick_event(events, used=(), now=None):
-    """What a card shows: the soonest event with a picture no other card has, else the soonest event."""
-    if not events:
-        return None, ""
-    last = (now or datetime.now(EASTERN)) + timedelta(days=PICTURE_DAYS)
+def pick(events, used=(), now=None):
+    """(events to show, picture) for a card. It leads with the soonest event, or one starting within two hours of it
+    that has a picture, so the two match. Failing that the picture is from a later event, two weeks out at most.
+    No picture is used twice."""
+    now = now or datetime.now(EASTERN)
+    shown = next_up(events, now)
+    if not shown:
+        return [], ""
+    for e in events:
+        if shown[0]["_time"] <= e["_time"] <= shown[0]["_time"] + timedelta(hours=2) and _picture(e) and _picture(e) not in used:
+            return next_up(events, now, lead=e), _picture(e)
+    last = now + timedelta(days=PICTURE_DAYS)
     for e in events:
         if e["_time"] > last:
             break
         if _picture(e) and _picture(e) not in used:
-            return e, _picture(e)
-    return events[0], ""
+            return shown, _picture(e)
+    return shown, ""
+
+
+def next_up(events, now=None, lead=None):
+    """What's next, and what the page moves on to as the day goes by before the next build: the soonest event (or
+    `lead`), the first one after it ends, and the first one on a later day."""
+    from venue_pages import _end_of
+
+    now = now or datetime.now(EASTERN)
+    left = [e for e in events if _end_of(e) > now]
+    if not left:
+        return []
+    out = [lead or left[0]]
+    after = next((e for e in left if e["_time"] >= _end_of(out[0])), None)
+    if after:
+        out.append(after)
+        later = next((e for e in left if e["_time"].date() > after["_time"].date()), None)
+        if later and after["_time"].date() == out[0]["_time"].date():
+            out.append(later)
+    return out
 
 
 def _when(e, today):
+    """<time>: the script rewrites the day, so "Tomorrow" doesn't outlive midnight."""
     t = e["_time"]
     d = t.date()
     day = "Today" if d == today else "Tomorrow" if d == today + timedelta(days=1) else f"{t.strftime('%a, %b')} {t.day}"
-    if e.get("_time_unknown") or not (t.hour or t.minute):
-        return day
-    return f"{day}, {t.strftime('%-I:%M %p').replace(':00', '')}"
+    clock = "" if e.get("_time_unknown") or not (t.hour or t.minute) else t.strftime(", %-I:%M %p").replace(":00", "")
+    return f'<time datetime="{t.isoformat()}" data-t="{clock}">{day}{clock}</time>'
+
+
+def _nexts(shown, today, tag, cls, inner):
+    """One element per event from pick(), the first showing. inner(time html, name) is what goes in it."""
+    from venue_pages import _end_of
+
+    return "".join(f'<{tag} class="{cls} dp-n" data-end="{_end_of(e).isoformat()}"{" hidden" if i else ""}>'
+                   f'{inner(_when(e, today), escape(e.get("name") or "Event"))}</{tag}>' for i, e in enumerate(shown))
 
 
 def _media(p, image):
@@ -182,13 +225,10 @@ def _media(p, image):
 
 
 def _card(p, used, today):
-    from venue_pages import _end_of
-
-    e, image = pick_event(p["events"], used)
+    shown, image = pick(p["events"], used)
     if image:
         used.add(image)
-    nxt = (f'<span class="dp-next" data-end="{_end_of(e).isoformat()}"><time datetime="{e["_time"].isoformat()}">{_when(e, today)}</time> '
-           f'{escape(e.get("name") or "Event")}</span>' if e else "")
+    nxt = _nexts(shown, today, "span", "dp-next", lambda when, name: f"{when} {name}")
     ll = f' data-ll="{p["ll"][0]:.4f},{p["ll"][1]:.4f}"' if p.get("ll") else ""
     return (f'<li data-city="{p["city"]}" data-kind="{p.get("kinds", "")}" data-alt="{escape(p.get("alt", ""))}"{ll}>'
             f'<a class="dp-card" href="{p["slug"]}/">{_media(p, image)}<span class="dp-body"><span class="dp-find"><b>{escape(p["name"])}</b> '
@@ -202,15 +242,17 @@ def _featured(places, today):
     ranked = sorted(places, key=lambda p: -sum(1 for e in p["events"] if e["_time"] <= week))
     used, groups, out = set(), {}, []
     for p in ranked:
-        e, image = pick_event(p["events"], used, now)
+        shown, image = pick(p["events"], used, now)
         if not image or groups.get(p["group"], 0) >= PER_GROUP:
             continue
         used.add(image)
         groups[p["group"]] = groups.get(p["group"], 0) + 1
         out.append(f'<article class="ch-feat"><a href="{p["slug"]}/" tabindex="-1" aria-hidden="true">{_media(p, image)}</a>'
                    f'<div class="ch-feat-body"><div class="ch-feat-title"><a href="{p["slug"]}/">{escape(p["name"])}</a></div>'
-                   f'<div class="ch-feat-venue">{escape(p["line"])}</div><div class="ch-feat-times"><span class="ch-feat-time">'
-                   f'{_when(e, today)}</span><span class="ch-feat-venue">{escape(e.get("name") or "Event")}</span></div></div></article>')
+                   f'<div class="ch-feat-venue">{escape(p["line"])}</div>'
+                   + _nexts(shown, today, "div", "ch-feat-times",
+                            lambda when, name: f'<span class="ch-feat-time">{when}</span><span class="ch-feat-venue">{name}</span>')
+                   + '</div></article>')
         if len(out) >= FEATURED:
             break
     return "".join(out) if len(out) >= 4 else ""
