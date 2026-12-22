@@ -449,6 +449,11 @@ JS_POST = r"""
       words.id = 'cl-desc'; words.title = ''; words.className = ''; words.textContent = 'Show descriptions'; words.setAttribute('aria-pressed', 'false');
       simple.replaceWith(words);
       words.addEventListener('click', () => { const on = document.body.classList.toggle('cl-desc'); words.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+      // Distance is a way to sort, so it's in Sort as well; this presses the Near Me button in the Area menu
+      const nearest = document.createElement('button');
+      nearest.type = 'button'; nearest.className = 'view-btn'; nearest.id = 'cl-nearest'; nearest.textContent = 'Nearest to me';
+      uxEl('btn-by-time').after(nearest);
+      nearest.addEventListener('click', () => { if (!nearMeActive || pinCoords) uxEl('btn-near-me').click(); });
       // A name box on top of the 2,000 venues
       const find = document.createElement('input');
       find.type = 'search'; find.id = 'cl-venue-find'; find.placeholder = 'Find a venue'; find.setAttribute('aria-label', 'Find a venue in this list');
@@ -515,8 +520,8 @@ JS_POST = r"""
         say('more', 'More', more, more);
         const all = more + (cats || styles ? 1 : 0) + (freeOnlyChk.checked ? 1 : 0) + (uxUnder20 ? 1 : 0);
         say('all', 'Filters', all, all);
-        const view = document.querySelector('.view-toggle .view-btn.active');
-        say('view', `Sort: ${nearMeActive ? 'nearest' : uxByTime ? (clHours ? 'by hour' : 'start time') : 'category'}`, false);
+        nearest.classList.toggle('active', nearMeActive && !pinCoords);
+        say('view', `Sort: ${nearMeActive ? 'nearest' : uxByTime ? (clHours ? 'by hour' : 'start time') : 'category'}`, nearMeActive);
         uxEl('cl-done').textContent = document.body.classList.contains('searching') ? 'Show results' : `Show ${total.toLocaleString()} event${total === 1 ? '' : 's'}`;
         // The time window gets a tag on every screen here: its button only shows the date
         const row = uxEl('active-tags');
