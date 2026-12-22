@@ -61,6 +61,9 @@
    "lng": -73.974021,
    "tags": [
     "history"
+   ],
+   "also": [
+    "https://www.nyhistory.org/exhibitions/upcoming"
    ]
   },
   {
@@ -167,7 +170,10 @@
    "hood": "Concourse",
    "free": true,
    "lat": 40.83089,
-   "lng": -73.92022
+   "lng": -73.92022,
+   "also": [
+    "https://bronxmuseum.org/exhibitions/?date_filter=upcoming"
+   ]
   },
   {
    "name": "Smack Mellon",
@@ -180,7 +186,8 @@
    "lng": -73.9896,
    "tags": [
     "local"
-   ]
+   ],
+   "local": true
   },
   {
    "name": "The Kitchen",
@@ -236,7 +243,7 @@
   {
    "name": "Queens Museum",
    "kind": "museum",
-   "page": "https://queensmuseum.org/exhibitions/",
+   "page": "https://queensmuseum.org/whats-on/",
    "link": "/exhibition/[a-z0-9-]+",
    "address": "Flushing Meadows Corona Park, Queens, NY 11368",
    "hood": "Flushing Meadows",
@@ -265,7 +272,10 @@
    "hood": "East Village",
    "free": true,
    "lat": 40.728517,
-   "lng": -73.987643
+   "lng": -73.987643,
+   "also": [
+    "https://www.swissinstitute.net/exhibitions/upcoming"
+   ]
   },
   {
    "name": "Gagosian",
@@ -275,7 +285,10 @@
    "hood": "Chelsea",
    "free": true,
    "lat": 40.749102,
-   "lng": -74.005302
+   "lng": -74.005302,
+   "also": [
+    "https://gagosian.com/exhibitions/upcoming/"
+   ]
   },
   {
    "name": "David Zwirner",
@@ -325,7 +338,10 @@
    "hood": "Tribeca",
    "free": true,
    "lat": 40.718217,
-   "lng": -74.002974
+   "lng": -74.002974,
+   "also": [
+    "https://www.mariangoodman.com/exhibitions/all/forthcoming/"
+   ]
   },
   {
    "name": "Matthew Marks Gallery",
@@ -335,7 +351,10 @@
    "hood": "Chelsea",
    "free": true,
    "lat": 40.747247,
-   "lng": -74.005346
+   "lng": -74.005346,
+   "also": [
+    "https://matthewmarks.com/exhibitions/upcoming"
+   ]
   },
   {
    "name": "Luhring Augustine",
@@ -345,7 +364,10 @@
    "hood": "Chelsea",
    "free": true,
    "lat": 40.748843,
-   "lng": -74.004689
+   "lng": -74.004689,
+   "also": [
+    "https://www.luhringaugustine.com/exhibitions/upcoming"
+   ]
   },
   {
    "name": "Sean Kelly",
@@ -395,7 +417,10 @@
    "hood": "Chelsea",
    "free": true,
    "lat": 40.746118,
-   "lng": -74.006094
+   "lng": -74.006094,
+   "also": [
+    "https://jackshainman.com/exhibitions/upcoming"
+   ]
   },
   {
    "name": "Galerie Lelong",
@@ -406,16 +431,6 @@
    "free": true,
    "lat": 40.749896,
    "lng": -74.003663
-  },
-  {
-   "name": "Kasmin",
-   "kind": "gallery",
-   "page": "https://www.kasmingallery.com/exhibitions",
-   "address": "509 W 27th St, New York, NY 10001",
-   "hood": "Chelsea",
-   "free": true,
-   "lat": 40.75038,
-   "lng": -74.002583
   },
   {
    "name": "James Cohan",
@@ -456,7 +471,10 @@
    "hood": "Tribeca",
    "free": true,
    "lat": 40.717321,
-   "lng": -74.003732
+   "lng": -74.003732,
+   "also": [
+    "https://www.alminerech.com/exhibitions/?d=upcoming"
+   ]
   },
   {
    "name": "White Cube",
@@ -466,17 +484,10 @@
    "hood": "Upper East Side",
    "free": true,
    "lat": 40.775415,
-   "lng": -73.962872
-  },
-  {
-   "name": "Mitchell-Innes & Nash",
-   "kind": "gallery",
-   "page": "https://www.miandn.com/exhibitions",
-   "address": "526 W 26th St, New York, NY 10001",
-   "hood": "Chelsea",
-   "free": true,
-   "lat": 40.749872,
-   "lng": -74.003607
+   "lng": -73.962872,
+   "also": [
+    "https://www.whitecube.com/exhibitions/upcoming"
+   ]
   },
   {
    "name": "Andrew Kreps Gallery",
@@ -506,7 +517,10 @@
    "hood": "Tribeca",
    "free": true,
    "lat": 40.718397,
-   "lng": -74.002643
+   "lng": -74.002643,
+   "also": [
+    "https://www.ppowgallery.com/exhibitions/upcoming"
+   ]
   },
   {
    "name": "Alexander Gray Associates",
@@ -516,7 +530,10 @@
    "hood": "Chelsea",
    "free": true,
    "lat": 40.749686,
-   "lng": -74.003165
+   "lng": -74.003165,
+   "also": [
+    "https://www.alexandergray.com/exhibitions/forthcoming/"
+   ]
   },
   {
    "name": "Garth Greenan Gallery",
@@ -576,7 +593,10 @@
    "hood": "Chelsea",
    "free": true,
    "lat": 40.745923,
-   "lng": -74.005944
+   "lng": -74.005944,
+   "also": [
+    "https://www.davidkordanskygallery.com/exhibitions/upcoming"
+   ]
   },
   {
    "name": "Karma",
@@ -634,7 +654,10 @@
    "hood": "Chelsea",
    "free": true,
    "lat": 40.748555,
-   "lng": -74.004003
+   "lng": -74.004003,
+   "also": [
+    "https://www.marianneboeskygallery.com/exhibitions/forthcoming/"
+   ]
   },
   {
    "name": "Anton Kern Gallery",
@@ -694,7 +717,10 @@
    "hood": "Lower East Side",
    "free": true,
    "lat": 40.716165,
-   "lng": -73.987633
+   "lng": -73.987633,
+   "also": [
+    "https://ghebaly.com/exhibitions/upcoming/"
+   ]
   },
   {
    "name": "Yossi Milo",
@@ -776,16 +802,6 @@
    "lng": -74.005134
   },
   {
-   "name": "Cheim & Read",
-   "kind": "gallery",
-   "page": "https://www.cheimread.com/exhibitions",
-   "address": "23 E 67th St, New York, NY 10065",
-   "hood": "Upper East Side",
-   "free": true,
-   "lat": 40.768726,
-   "lng": -73.967911
-  },
-  {
    "name": "Ryan Lee",
    "kind": "gallery",
    "page": "https://ryanleegallery.com/exhibitions",
@@ -836,36 +852,6 @@
    "lng": -74.006801
   },
   {
-   "name": "JTT",
-   "kind": "gallery",
-   "page": "https://www.jttnyc.com/exhibitions",
-   "address": "191 Chrystie St, New York, NY 10002",
-   "hood": "Lower East Side",
-   "free": true,
-   "lat": 40.721741,
-   "lng": -73.992067
-  },
-  {
-   "name": "Venus Over Manhattan",
-   "kind": "gallery",
-   "page": "https://www.venusovermanhattan.com/exhibitions",
-   "address": "39 Great Jones St, New York, NY 10012",
-   "hood": "NoHo",
-   "free": true,
-   "lat": 40.726986,
-   "lng": -73.993156
-  },
-  {
-   "name": "Betty Cuningham Gallery",
-   "kind": "gallery",
-   "page": "https://www.bettycuninghamgallery.com/exhibitions",
-   "address": "15 Rivington St, New York, NY 10002",
-   "hood": "Lower East Side",
-   "free": true,
-   "lat": 40.721286,
-   "lng": -73.992571
-  },
-  {
    "name": "Hales",
    "kind": "gallery",
    "page": "https://www.halesgallery.com/exhibitions",
@@ -884,16 +870,6 @@
    "free": true,
    "lat": 40.776674,
    "lng": -73.963124
-  },
-  {
-   "name": "Templon",
-   "kind": "gallery",
-   "page": "https://www.templon.com/exhibitions",
-   "address": "293 10th Ave, New York, NY 10001",
-   "hood": "Chelsea",
-   "free": true,
-   "lat": 40.750147,
-   "lng": -74.002464
   },
   {
    "name": "Eric Firestone Gallery",
@@ -956,26 +932,6 @@
    "lng": -74.005743
   },
   {
-   "name": "Tilton Gallery",
-   "kind": "gallery",
-   "page": "https://www.jacktiltongallery.com/exhibitions",
-   "address": "8 E 76th St, New York, NY 10021",
-   "hood": "Upper East Side",
-   "free": true,
-   "lat": 40.774824,
-   "lng": -73.964781
-  },
-  {
-   "name": "Galerie Eva Presenhuber",
-   "kind": "gallery",
-   "page": "https://www.presenhuber.com/exhibitions",
-   "hood": "NoHo",
-   "free": true,
-   "address": "39 Great Jones St, New York, NY 10012",
-   "lat": 40.726986,
-   "lng": -73.993156
-  },
-  {
    "name": "David Nolan Gallery",
    "kind": "gallery",
    "page": "https://www.davidnolangallery.com/exhibitions",
@@ -993,7 +949,10 @@
    "hood": "Chelsea",
    "free": true,
    "lat": 40.749872,
-   "lng": -74.003607
+   "lng": -74.003607,
+   "also": [
+    "https://www.morganlehmangallery.com/exhibitions/forthcoming/"
+   ]
   },
   {
    "name": "Fergus McCaffrey",
@@ -1053,7 +1012,10 @@
    "hood": "SoHo",
    "free": true,
    "lat": 40.720209,
-   "lng": -73.999263
+   "lng": -73.999263,
+   "also": [
+    "https://www.peterfreemaninc.com/exhibitions/upcoming"
+   ]
   },
   {
    "name": "Miguel Abreu Gallery",
@@ -1099,16 +1061,6 @@
    "lng": -73.990732
   },
   {
-   "name": "Lyles & King",
-   "kind": "gallery",
-   "page": "https://lylesandking.com/exhibitions",
-   "address": "19 Henry St, New York, NY 10002",
-   "hood": "Lower East Side",
-   "free": true,
-   "lat": 40.712885,
-   "lng": -73.996781
-  },
-  {
    "name": "Hannah Traore Gallery",
    "kind": "gallery",
    "page": "https://www.hannahtraoregallery.com/exhibitions",
@@ -1116,27 +1068,24 @@
    "hood": "Lower East Side",
    "free": true,
    "lat": 40.720582,
-   "lng": -73.988892
+   "lng": -73.988892,
+   "also": [
+    "https://www.hannahtraoregallery.com/exhibitions/?filter=future"
+   ]
   },
   {
    "name": "303 Gallery",
    "kind": "gallery",
-   "page": "https://www.303gallery.com/exhibitions",
+   "page": "https://www.303gallery.com/gallery-exhibitions",
    "address": "555 W 21st St, New York, NY 10011",
    "hood": "Chelsea",
    "free": true,
    "lat": 40.747056,
-   "lng": -74.006502
-  },
-  {
-   "name": "Sperone Westwater",
-   "kind": "gallery",
-   "page": "https://www.speronewestwater.com/exhibitions",
-   "address": "257 Bowery, New York, NY 10002",
-   "hood": "Lower East Side",
-   "free": true,
-   "lat": 40.723134,
-   "lng": -73.992895
+   "lng": -74.006502,
+   "link": "^/gallery-exhibitions/(?!past|upcoming)[a-z0-9-]+",
+   "also": [
+    "https://www.303gallery.com/gallery-exhibitions/upcoming"
+   ]
   },
   {
    "name": "Brooklyn Museum",
@@ -1145,7 +1094,10 @@
    "address": "200 Eastern Pkwy, Brooklyn, NY 11238",
    "hood": "Prospect Heights",
    "lat": 40.671095,
-   "lng": -73.961355
+   "lng": -73.961355,
+   "also": [
+    "https://www.brooklynmuseum.org/exhibitions/upcoming"
+   ]
   },
   {
    "name": "Cooper Hewitt, Smithsonian Design Museum",
@@ -1186,7 +1138,6 @@
    "name": "The Metropolitan Museum of Art",
    "kind": "museum",
    "page": "https://www.metmuseum.org/exhibitions",
-   "manual": true,
    "address": "1000 5th Ave, New York, NY 10028",
    "hood": "Upper East Side",
    "hours": "Mo,Tu,Th,Su 10:00-17:00; Fr,Sa 10:00-21:00",
@@ -1208,11 +1159,11 @@
    "name": "The Drawing Center",
    "kind": "museum",
    "page": "https://drawingcenter.org/exhibitions",
-   "manual": true,
    "address": "35 Wooster St, New York, NY 10013",
    "hood": "SoHo",
    "lat": 40.722268,
-   "lng": -74.002828
+   "lng": -74.002828,
+   "local": true
   },
   {
    "name": "The Noguchi Museum",
@@ -1231,22 +1182,25 @@
    "name": "Neue Galerie New York",
    "kind": "museum",
    "page": "https://www.neuegalerie.org/exhibitions",
-   "manual": true,
    "address": "1048 5th Ave, New York, NY 10028",
    "hood": "Upper East Side",
    "lat": 40.781454,
-   "lng": -73.960387
+   "lng": -73.960387,
+   "local": true
   },
   {
    "name": "Dia Chelsea",
    "kind": "museum",
    "page": "https://www.diaart.org/exhibition/exhibitions-projects",
-   "manual": true,
    "address": "537 W 22nd St, New York, NY 10011",
    "hood": "Chelsea",
    "hours": "We-Sa 12:00-18:00",
    "lat": 40.747301,
-   "lng": -74.00516
+   "lng": -74.00516,
+   "skip": "Dia (?:Bridgehampton|Beacon)",
+   "also": [
+    "https://www.diaart.org/exhibition/exhibitions-projects/type/upcoming"
+   ]
   },
   {
    "name": "El Museo del Barrio",
@@ -1262,7 +1216,6 @@
    "name": "Asia Society Museum",
    "kind": "museum",
    "page": "https://asiasociety.org/new-york/exhibitions/current",
-   "manual": true,
    "address": "725 Park Ave, New York, NY 10021",
    "hood": "Upper East Side",
    "hours": "We-Su 11:00-17:00",
@@ -1286,11 +1239,12 @@
    "name": "Japan Society",
    "kind": "museum",
    "page": "https://japansociety.org/gallery/",
-   "manual": true,
    "address": "333 E 47th St, New York, NY 10017",
    "hood": "Midtown East",
    "lat": 40.752726,
-   "lng": -73.969111
+   "lng": -73.969111,
+   "link": "/gallery/[a-z0-9]",
+   "local": true
   },
   {
    "name": "New Museum",
@@ -1307,12 +1261,16 @@
    "name": "MoMA PS1",
    "kind": "museum",
    "page": "https://www.momaps1.org/en/programs",
-   "manual": true,
    "address": "22-25 Jackson Ave, Long Island City, NY 11101",
    "hood": "Long Island City",
    "hours": "Mo,Th,Fr,Su 12:00-18:00; Sa 10:00-18:00",
    "lat": 40.745256,
-   "lng": -73.947241
+   "lng": -73.947241,
+   "link": "/en/programs/\\d+-",
+   "skip": "School Nite",
+   "also": [
+    "https://www.momaps1.org/en/programs?timeframe=upcoming"
+   ]
   },
   {
    "name": "Mendes Wood DM",
@@ -1536,7 +1494,10 @@
    "address": "18 Cooper Square, New York, NY 10003",
    "hood": "East Village",
    "lat": 40.727854,
-   "lng": -73.991338
+   "lng": -73.991338,
+   "also": [
+    "https://greyartmuseum.nyu.edu/exhibitions/upcoming"
+   ]
   },
   {
    "name": "Forum Gallery",
@@ -1556,7 +1517,10 @@
    "hood": "Chelsea",
    "free": true,
    "lat": 40.749849,
-   "lng": -74.003552
+   "lng": -74.003552,
+   "also": [
+    "https://www.berrycampbell.com/exhibitions/forthcoming/"
+   ]
   },
   {
    "name": "Tiger Strikes Asteroid",
@@ -1581,16 +1545,6 @@
    "free": true,
    "lat": 40.721072,
    "lng": -74.00169
-  },
-  {
-   "name": "Mnuchin Gallery",
-   "kind": "gallery",
-   "page": "https://www.mnuchingallery.com/exhibitions",
-   "address": "45 E 78th St, New York, NY 10075",
-   "hood": "Upper East Side",
-   "free": true,
-   "lat": 40.775598,
-   "lng": -73.962372
   },
   {
    "name": "Madison Square Park Conservancy",
@@ -1690,7 +1644,11 @@
    "hood": "Upper East Side",
    "free": true,
    "lat": 40.77277,
-   "lng": -73.965506
+   "lng": -73.965506,
+   "also": [
+    "https://www.alexandregallery.com/exhibitions/upcoming"
+   ],
+   "skip": "Winter Show|Armory"
   },
   {
    "name": "apexart",
@@ -1751,7 +1709,10 @@
    "hood": "NoHo",
    "free": true,
    "lat": 40.725626,
-   "lng": -73.993456
+   "lng": -73.993456,
+   "also": [
+    "https://www.galeriezurcher.com/upcoming-exhibitions"
+   ]
   },
   {
    "name": "Pratt Galleries",
@@ -1858,7 +1819,10 @@
     "local"
    ],
    "lat": 40.717509,
-   "lng": -73.991931
+   "lng": -73.991931,
+   "also": [
+    "https://www.underdonk.com/upcoming"
+   ]
   },
   {
    "name": "Amos Eno Gallery",
@@ -1957,48 +1921,6 @@
  ],
  "shows": [
   {
-   "venue": "Brooklyn Museum",
-   "title": "Art of Manga",
-   "url": "https://www.brooklynmuseum.org/exhibitions/manga",
-   "start": "2026-10-03",
-   "end": "2027-03-21"
-  },
-  {
-   "venue": "Brooklyn Museum",
-   "title": "Iris van Herpen: Sculpting the Senses",
-   "url": "https://www.brooklynmuseum.org/exhibitions/iris-van-herpen",
-   "start": "2026-05-16",
-   "end": "2027-01-03"
-  },
-  {
-   "venue": "Brooklyn Museum",
-   "title": "Donald Moffett: IMPEACH",
-   "url": "https://www.brooklynmuseum.org/exhibitions/donald-moffett",
-   "start": "2026-06-05",
-   "end": "2027-04-11"
-  },
-  {
-   "venue": "Brooklyn Museum",
-   "title": "Cézanne to Modigliani: Gifts of Modern Art from the Pearlman Collection",
-   "url": "https://www.brooklynmuseum.org/exhibitions/pearlman-collection",
-   "start": "2026-10-02",
-   "end": "2027-04-18"
-  },
-  {
-   "venue": "Brooklyn Museum",
-   "title": "Mika Ninagawa: Feel the Flow(ers)",
-   "url": "https://www.brooklynmuseum.org/exhibitions/mika-ninagawa",
-   "start": "2026-10-02",
-   "end": "2027-04-30"
-  },
-  {
-   "venue": "Brooklyn Museum",
-   "title": "Hopi Kachina Dolls: Blessings for a Balanced World",
-   "url": "https://www.brooklynmuseum.org/exhibitions/hopi-kachina-dolls",
-   "start": "2026-10-02",
-   "end": "2027-06-27"
-  },
-  {
    "venue": "Cooper Hewitt, Smithsonian Design Museum",
    "title": "Frederic Church in Jamaica",
    "url": "https://www.cooperhewitt.org/exhibitions/",
@@ -2039,188 +1961,6 @@
    "url": "https://www.guggenheim.org/exhibition/collection-in-focus-modern-european-currents",
    "start": "2025-07-15",
    "end": "2027-01-10"
-  },
-  {
-   "venue": "The Metropolitan Museum of Art",
-   "title": "Across Wine-Dark Seas: Art and Identity beyond Ancient Greece",
-   "url": "https://www.metmuseum.org/exhibitions/across-wine-dark-seas-art-and-identity-beyond-ancient-greece",
-   "start": null,
-   "end": "2027-04-11"
-  },
-  {
-   "venue": "The Metropolitan Museum of Art",
-   "title": "Krasner and Pollock: Past Continuous",
-   "url": "https://www.metmuseum.org/exhibitions/krasner-and-pollock-past-continuous",
-   "start": null,
-   "end": "2027-01-31"
-  },
-  {
-   "venue": "The Metropolitan Museum of Art",
-   "title": "Costume Art",
-   "url": "https://www.metmuseum.org/exhibitions/costume-art",
-   "start": null,
-   "end": "2027-01-10"
-  },
-  {
-   "venue": "The Metropolitan Museum of Art",
-   "title": "Designing the Gilded Age: Drawings from the Studios of Louis C. Tiffany",
-   "url": "https://www.metmuseum.org/exhibitions/designing-the-gilded-age-drawings-from-the-studios-of-louis-c-tiffany",
-   "start": null,
-   "end": "2027-02-07"
-  },
-  {
-   "venue": "The Metropolitan Museum of Art",
-   "title": "Orientalism: Between Fact and Fantasy",
-   "url": "https://www.metmuseum.org/exhibitions/orientalism-between-fact-and-fantasy",
-   "start": null,
-   "end": "2027-02-28"
-  },
-  {
-   "venue": "The Metropolitan Museum of Art",
-   "title": "The Genesis Facade Commission: Liu Wei, Speculation",
-   "url": "https://www.metmuseum.org/exhibitions/the-genesis-facade-commission-liu-wei",
-   "start": null,
-   "end": "2027-06-08"
-  },
-  {
-   "venue": "The Metropolitan Museum of Art",
-   "title": "Christmas Tree and Neapolitan Baroque Crèche",
-   "url": "https://www.metmuseum.org/exhibitions/christmas-tree-and-neapolitan-baroque-creche-2026",
-   "start": null,
-   "end": "2027-01-05"
-  },
-  {
-   "venue": "The Metropolitan Museum of Art",
-   "title": "City of Memory: Nanjing in the Seventeenth Century",
-   "url": "https://www.metmuseum.org/exhibitions/city-of-memory-nanjing-in-the-17th-century",
-   "start": null,
-   "end": "2027-01-03"
-  },
-  {
-   "venue": "The Metropolitan Museum of Art",
-   "title": "There Are No Words: Si Lewen's Parade",
-   "url": "https://www.metmuseum.org/exhibitions/there-are-no-words-si-lewens-parade",
-   "start": null,
-   "end": "2027-01-05"
-  },
-  {
-   "venue": "The Metropolitan Museum of Art",
-   "title": "Afterlives: Contemporary Art in the Byzantine Crypt",
-   "url": "https://www.metmuseum.org/exhibitions/afterlives-contemporary-art-in-the-byzantine-crypt",
-   "start": null,
-   "end": "2027-01-10"
-  },
-  {
-   "venue": "The Metropolitan Museum of Art",
-   "title": "Ecologies of Painting",
-   "url": "https://www.metmuseum.org/exhibitions/ecologies-of-painting",
-   "start": null,
-   "end": "2027-01-18"
-  },
-  {
-   "venue": "The Metropolitan Museum of Art",
-   "title": "A Long Shadow: Postwar Japan",
-   "url": "https://www.metmuseum.org/exhibitions/a-long-shadow-postwar-japan-through-the-lens",
-   "start": null,
-   "end": "2027-05-02"
-  },
-  {
-   "venue": "The Metropolitan Museum of Art",
-   "title": "Tapa: Art of the Gift in Polynesia",
-   "url": "https://www.metmuseum.org/exhibitions/tapa-art-of-the-gift-in-polynesia",
-   "start": null,
-   "end": "2027-12-12"
-  },
-  {
-   "venue": "The Metropolitan Museum of Art",
-   "title": "Marketing the Gilded Age: Advertising Publications from the Studios of Louis C. Tiffany",
-   "url": "https://www.metmuseum.org/exhibitions/marketing-the-gilded-age-advertising-publications-from-the-studios-of-louis-c-tiffany",
-   "start": null,
-   "end": "2027-02-16"
-  },
-  {
-   "venue": "The Metropolitan Museum of Art",
-   "title": "David Hartt: Peripheries",
-   "url": "https://www.metmuseum.org/exhibitions/david-hartt-peripheries",
-   "start": null,
-   "end": "2027-02-07"
-  },
-  {
-   "venue": "The Metropolitan Museum of Art",
-   "title": "Chasing Clouds",
-   "url": "https://www.metmuseum.org/exhibitions/chasing-clouds",
-   "start": null,
-   "end": "2027-02-28"
-  },
-  {
-   "venue": "The Metropolitan Museum of Art",
-   "title": "A King's Carpet: Louis XIV and the Savonnerie",
-   "url": "https://www.metmuseum.org/exhibitions/a-kings-carpet-louis-xiv-and-the-savonnerie",
-   "start": null,
-   "end": "2028-03-05"
-  },
-  {
-   "venue": "The Metropolitan Museum of Art",
-   "title": "Rediscovering Della Robbia at The Met",
-   "url": "https://www.metmuseum.org/exhibitions/rediscovering-della-robbia-at-the-met",
-   "start": null,
-   "end": "2028-01-17"
-  },
-  {
-   "venue": "The Metropolitan Museum of Art",
-   "title": "Cottage Industry: The Val-Kill Furniture Shop",
-   "url": "https://www.metmuseum.org/exhibitions/cottage-industry-the-val-kill-furniture-shop",
-   "start": null,
-   "end": "2027-05-09"
-  },
-  {
-   "venue": "The Metropolitan Museum of Art",
-   "title": "Flip Sides: Seeing Korean Art Anew",
-   "url": "https://www.metmuseum.org/exhibitions/flip-sides-seeing-korean-art-anew",
-   "start": null,
-   "end": "2027-05-31"
-  },
-  {
-   "venue": "The Metropolitan Museum of Art",
-   "title": "Celebrating the Year of the Horse",
-   "url": "https://www.metmuseum.org/exhibitions/celebrating-the-year-of-the-horse",
-   "start": null,
-   "end": "2027-01-26"
-  },
-  {
-   "venue": "The Metropolitan Museum of Art",
-   "title": "Household Gods: Hindu Devotional Prints, 1860–1930",
-   "url": "https://www.metmuseum.org/exhibitions/household-gods-hindu-devotional-prints-1860-1930",
-   "start": null,
-   "end": "2027-06-27"
-  },
-  {
-   "venue": "The Metropolitan Museum of Art",
-   "title": "The Infinite Artistry of Japanese Ceramics",
-   "url": "https://www.metmuseum.org/exhibitions/the-infinite-artistry-of-japanese-ceramics",
-   "start": null,
-   "end": "2027-08-08"
-  },
-  {
-   "venue": "The Metropolitan Museum of Art",
-   "title": "Graphic Modernity: Selections from the Department of Drawings and Prints",
-   "url": "https://www.metmuseum.org/exhibitions/graphic-modernity-selections-from-the-department-of-drawings-and-prints",
-   "start": "2027-01-07",
-   "end": "2027-05-11"
-  },
-  {
-   "venue": "The Metropolitan Museum of Art",
-   "title": "Architectures of Chinese Painting",
-   "url": "https://www.metmuseum.org/exhibitions/architectures-of-chinese-painting",
-   "start": "2027-01-30",
-   "end": "2028-01-02"
-  },
-  {
-   "venue": "The Metropolitan Museum of Art",
-   "title": "Alexandria: Jewel of the Mediterranean",
-   "url": "https://www.metmuseum.org/exhibitions/alexandria-jewel-of-the-mediterranean",
-   "start": "2027-02-16",
-   "end": "2029-01-07"
   },
   {
    "venue": "MoMA",
@@ -2346,13 +2086,6 @@
    "end_label": "Spring 2027"
   },
   {
-   "venue": "The Drawing Center",
-   "title": "Form, Shadow, Motion: Selections from the Burger Collection, Hong Kong",
-   "url": "https://drawingcenter.org/exhibitions",
-   "start": "2026-10-23",
-   "end": "2027-01-24"
-  },
-  {
    "venue": "The Noguchi Museum",
    "title": "No Ordinary Light: Akari at 75",
    "url": "https://www.noguchi.org/museum/exhibitions/current/",
@@ -2381,27 +2114,6 @@
    "end": "2027-01-03"
   },
   {
-   "venue": "Neue Galerie New York",
-   "title": "25th Anniversary Exhibition",
-   "url": "https://www.neuegalerie.org/exhibitions",
-   "start": null,
-   "end": "2027-01-11"
-  },
-  {
-   "venue": "Dia Chelsea",
-   "title": "Éliane Radigue: States of Listening",
-   "url": "https://www.diaart.org/exhibition/exhibitions-projects",
-   "start": "2026-12-04",
-   "end": "2027-02-13"
-  },
-  {
-   "venue": "Dia Chelsea",
-   "title": "David Lamelas: The Machine",
-   "url": "https://www.diaart.org/exhibition/exhibitions-projects",
-   "start": "2026-03-06",
-   "end": "2027-01-16"
-  },
-  {
    "venue": "El Museo del Barrio",
    "title": "Teddy Sandoval and the Butch Gardens School of Art",
    "url": "https://elmuseo.org/exhibitions/",
@@ -2416,34 +2128,6 @@
    "end": "2027-04-25"
   },
   {
-   "venue": "Asia Society Museum",
-   "title": "Buddha and Shiva, Lotus and Dragon",
-   "url": "https://asiasociety.org/new-york/exhibitions/current",
-   "start": "2026-03-18",
-   "end": "2027-01-03"
-  },
-  {
-   "venue": "Asia Society Museum",
-   "title": "Blanchette Hooker Rockefeller",
-   "url": "https://asiasociety.org/new-york/exhibitions/current",
-   "start": "2026-03-18",
-   "end": "2027-01-03"
-  },
-  {
-   "venue": "Asia Society Museum",
-   "title": "A Legacy Continued: Recent Acquisitions",
-   "url": "https://asiasociety.org/new-york/exhibitions/current",
-   "start": "2026-03-18",
-   "end": "2027-01-03"
-  },
-  {
-   "venue": "Asia Society Museum",
-   "title": "Busy, Busy Towns",
-   "url": "https://asiasociety.org/new-york/exhibitions/current",
-   "start": "2026-03-18",
-   "end": "2027-01-03"
-  },
-  {
    "venue": "American Museum of Natural History",
    "title": "The Origami Holiday Tree",
    "url": "https://www.amnh.org/exhibitions",
@@ -2456,13 +2140,6 @@
    "url": "https://www.amnh.org/exhibitions",
    "start": "2026-05-18",
    "end": "2027-01-03"
-  },
-  {
-   "venue": "Japan Society",
-   "title": "Gen'ichirō Inokuma's NYC Salon",
-   "url": "https://japansociety.org/gallery/",
-   "start": "2026-10-06",
-   "end": "2027-01-10"
   },
   {
    "venue": "New Museum",
@@ -2537,39 +2214,18 @@
   },
   {
    "venue": "MoMA PS1",
-   "title": "Hard Art",
-   "url": "https://www.momaps1.org/en/programs/744-hard-art",
-   "start": null,
-   "end": "2027-03-15"
-  },
-  {
-   "venue": "MoMA PS1",
-   "title": "Masao Gozu: Windows and Bars",
-   "url": "https://www.momaps1.org/en/programs/799-masao-gozu-windows-and-bars",
-   "start": null,
-   "end": "2027-03-15"
-  },
-  {
-   "venue": "MoMA PS1",
-   "title": "New York Fashion at PS1, 1980–1984",
-   "url": "https://www.momaps1.org/en/programs/793-new-york-fashion-at-ps1-1980-1984",
-   "start": null,
-   "end": "2027-03-15"
-  },
-  {
-   "venue": "MoMA PS1",
-   "title": "Modern Spotlight: Fred Wilson",
-   "url": "https://www.momaps1.org/en/programs/884-modern-spotlight-fred-wilson",
-   "start": null,
-   "end": "2027-09-12"
-  },
-  {
-   "venue": "MoMA PS1",
    "title": "Courtyard Commission: Precious Okoyomon",
    "url": "https://www.momaps1.org/en/programs/747-courtyard-commission-precious-okoyomon",
    "start": "2026-07-31",
    "end": "2027-08-31",
    "end_label": "Summer 2027"
+  },
+  {
+   "venue": "Amos Eno Gallery",
+   "title": "Systems of Being",
+   "url": "https://www.amoseno.org/current",
+   "start": "2027-01-14",
+   "end": "2027-01-31"
   }
  ],
  "shows_checked": "2026-12-20",
