@@ -23020,11 +23020,20 @@ EVENT_DETAILS_MISS_TTL = 5 * 86400
 _NO_DETAILS_HOSTS = ("ticketmaster.com", "ticketweb.com", "seatgeek.com", "ra.co", "google.com", "instagram.com", "facebook.com",
                      "allevents.in", "songkick.com", "donyc.com", "theskint.com", "meetup.com", "nyctrivialist.com")
 _DETAIL_BOILERPLATE_RE = re.compile(
-    r"^(?:posh - )?(?:get|buy) tickets\b|^eventbrite - |tickets on sale now|don.t miss .{3,120} at |^\W*(?:mon|tues|wednes|thurs|fri|satur|sun)day, \w+ \d", re.I)
+    r"^(?:posh - )?(?:get|buy) tickets\b|^eventbrite - |tickets on sale now|don.t miss .{3,120} at |^\W*(?:mon|tues|wednes|thurs|fri|satur|sun)day, \w+ \d|"
+    r"\| \w+day, \w+ \d+, \d+:\d\d [ap]m \||^.{3,80} at .{3,80} on \w+day, \w+ \d+, \d{4}\W*$|most comprehensive source|official (?:web)?site\b|"
+    r"^plan your (?:visit|trip)|^visit (?:the|us)\b.{0,60}\.", re.I)
 _POSH_ABOUT_RE = re.compile(r'"shortDescription":(?:null|"(?:[^"\\]|\\.)*"),"description":"((?:[^"\\]|\\.)*)"')
 
 
-def details_from_page(page, url, day):
+def _page_names_event(name, title):
+    """True when a page's title shares a telling word with the event's name. A page without event data that doesn't is
+    about something else: the venue's visit page, its happy hour."""
+    words = lambda t: {w for w in re.findall(r"[a-z0-9]{4,}", (t or "").lower())} - {"with", "event", "events", "york", "tickets", "the"}
+    return not words(name) or bool(words(name) & words(title))
+
+
+def details_from_page(page, url, day, name=""):
     """{about, page_image, ends_at} for the event on `day` from its own page; {} when it says nothing useful."""
     page, out = page or "", {}
     soup = BeautifulSoup(page, "html.parser")
@@ -23043,9 +23052,11 @@ def details_from_page(page, url, day):
         out.pop("ends_at", None)  # Posh hides the end time from guests; its data still has a default one
         m = _POSH_ABOUT_RE.search(page.replace('\\"', '"'))
         texts.insert(0, m and m.group(1))
-    if len(evs) <= 1:
-        for name in ("og:description", "description"):
-            tag = soup.find("meta", attrs={"property": name}) or soup.find("meta", attrs={"name": name})
+    title = soup.find("meta", attrs={"property": "og:title"})
+    title = f"{title.get('content') if title else ''} {soup.title.get_text() if soup.title else ''}"
+    if len(evs) == 1 or (not evs and _page_names_event(name, title)):
+        for key in ("og:description", "description"):
+            tag = soup.find("meta", attrs={"property": key}) or soup.find("meta", attrs={"name": key})
             texts.append(tag and tag.get("content"))
         tag = soup.find("meta", attrs={"property": "og:image"})
         images.append(tag and tag.get("content"))
@@ -23088,30 +23099,31 @@ def _fill_event_details(results, ua=None, limit=None, path=None, fetch=None):
             if (e.get("about") or e.get("description")) and (e.get("page_image") or e.get("image")):
                 continue
             if e.get("film_only") or not url.startswith("http") or url.rstrip("/") == listing \
-                    or not urlparse(url).path.strip("/") or _host_matches(_host_of(url), _NO_DETAILS_HOSTS):
+                    or not urlparse(url).path.strip("/") or _host_matches(_host_of(url), _NO_DETAILS_HOSTS) \
+                    or re.search(r"eventbrite\.com/(?:o|cc)/", url):  # an organizer's page
                 continue
             todo.append((day, url, e))
     todo = [x for x in todo if len(link_names[x[1]]) == 1]  # a link several events share is a calendar, not a page
     # Events with no text at all first, then the ones that only lack a picture
     todo.sort(key=lambda x: (bool(x[2].get("about") or x[2].get("description")), x[0]))
     to_fetch, per_host = {}, collections.Counter()
-    for day, url, _e in todo:
+    for day, url, e in todo:
         hit = cache.get(url)
         fresh = hit and now - hit.get("ts", 0) <= (EVENT_DETAILS_TTL if hit.get("d") else EVENT_DETAILS_MISS_TTL)
         host = _host_of(url)
         if fresh or url in to_fetch or len(to_fetch) >= limit or per_host[host] >= EVENT_DETAILS_PER_HOST:
             continue
-        to_fetch[url] = day
+        to_fetch[url] = day, e.get("name") or ""
         per_host[host] += 1
     default_fetch = fetch is None
     fetch = fetch or (lambda url: fetch_text(url, headers={"User-Agent": ua})[1])
 
     def _get(item):
-        url, day = item
+        url, (day, name) = item
         if _past_run_deadline():
             return url, None, None
         try:
-            return url, day, details_from_page(fetch(url), url, day)
+            return url, day, details_from_page(fetch(url), url, day, name)
         except Exception:  # refused or down: asked again next run
             return url, None, None
 
