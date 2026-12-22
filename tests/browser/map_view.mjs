@@ -52,6 +52,16 @@ await sleep(2500);
 
 const out = { mode };
 try {
+  // ---- ticking one venue leaves only its cards in the list ----
+  const pickVenue = name => evaluate(`(() => {
+    document.getElementById('${name ? "venue-none" : "venue-all"}').click();
+    const c = Array.from(document.querySelectorAll('.venue-chk')).find(c => c.value === ${JSON.stringify(name)});
+    if (c) c.click();
+    return Array.from(document.querySelectorAll('main .day .event')).filter(e => e.getClientRects().length).map(e => e.querySelector('.what a').textContent).sort();
+  })()`);
+  out.oneVenue = await pickVenue("Webster Hall");
+  out.allVenues = (await pickVenue(null)).length;
+
   // ---- open the map ----
   await evaluate("document.getElementById('btn-view-map').click()");
   const ready = mode !== "gl"
