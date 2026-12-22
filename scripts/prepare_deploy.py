@@ -129,7 +129,7 @@ def plant_canaries(text, canaries):
 def plant(root, canaries=None):
     canaries = load_canaries() if canaries is None else canaries
     total = 0
-    for folder in (root, os.path.join(root, "redesign")):   # the trial layouts (redesign.py) carry every listing too
+    for folder in (root, os.path.join(root, "redesign"), os.path.join(root, "redesign", "today")):   # the trial layouts (redesign.py) carry every listing too
         for name in sorted(os.listdir(folder)) if os.path.isdir(folder) else []:
             if name == "index.html" or re.fullmatch(r"deferred_days_\d+\.html", name):
                 path = os.path.join(folder, name)

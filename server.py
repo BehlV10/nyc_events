@@ -332,7 +332,7 @@ def export_html(dest="index.html", source_json="events.json"):
             except Exception as exc:  # noqa: BLE001 - report and keep exporting
                 print(f"Warning: failed to write {label}: {exc}")
     if trial:
-        redesign.finish(trial)
+        redesign.finish(trial, base_dir, html)
     if dest in ("index.html", "events.html"):
         other = "events.html" if dest == "index.html" else "index.html"
         try:
