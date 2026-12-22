@@ -3320,6 +3320,8 @@ def group_by_date(results, include_film_only=False):
                     r"\b(?:nutcracker|new york city ballet|american ballet theatre|swan lake|once upon a ballet)\b", n_low):
                 entry["category"] = "theater"
             entry["url"] = live_link(sanitize_event_url(fix_doubled_url(entry.get("url")), fallback=r.get("url") or None))
+            if entry.get("ticket_url"):  # the same repairs, or the raw copy replaces the link later
+                entry["ticket_url"] = live_link(sanitize_event_url(entry["ticket_url"]))
             entry["venue"] = e.get("venue") or r.get("venue", "")
             if (entry.get("venue") or "").strip().lower() == "flatiron nomad partnership":
                 split = _venue_from_title_or_at(entry.get("name"))
