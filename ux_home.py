@@ -170,7 +170,6 @@ HOME_CSS = r"""
   .bucket-more { display:block; width:100%; min-height:50px; margin:10px 0 22px; padding:7px 14px; line-height:1.35; border:1.5px solid var(--accent); border-radius:12px; background:color-mix(in srgb, var(--accent) 18%, var(--card)); color:var(--fg); font:inherit; font-size:15px; font-weight:700; cursor:pointer; }
   .bucket-more::before { content:"▾ "; color:var(--accent); }
   .bucket-more small { display:block; font-size:12.5px; font-weight:500; opacity:.8; }
-  .bucket-more[aria-expanded="true"]::before { content:"▴ "; }
   .bucket-more:hover { background:var(--accent); color:#0c0e14; }
   .bucket-more:hover::before { color:inherit; }
   [data-theme="light"] .bucket-more:hover { color:#fff; }
@@ -706,25 +705,30 @@ HOME_JS = r"""
         if (li.classList.contains('over') !== over) li.classList.toggle('over', over);
       });
       let btn = bucket._more;
-      if (full && !(bucket._open && shown.length > UX_LIMIT + 2)) { if (btn) btn.hidden = true; return; }
+      if (full) { if (btn) btn.hidden = true; return; }
       if (!btn) {
         btn = bucket._more = document.createElement('button');
         btn.type = 'button';
         btn.className = 'bucket-more';
         btn.addEventListener('click', () => {
-          bucket._open = !bucket._open;
-          uxLimitBucket(bucket, bucket._shown);
-          if (!bucket._open) uxScrollTo(bucket, 'nearest');
+          // Opens for good (no "show fewer"). Earlier events appear above, so hold the last visible card still:
+          // Safari doesn't do that by itself.
+          const list = bucket._shown, last = list.filter(li => !li.classList.contains('over')).pop();
+          const next = list[list.indexOf(last) + 1], top = last ? last.getBoundingClientRect().top : 0;
+          bucket._open = true;
+          uxLimitBucket(bucket, list);
+          if (last) window.scrollBy({ top: last.getBoundingClientRect().top - top, behavior: 'instant' });
+          const link = (next || last || bucket).querySelector('.what > a');
+          if (link) link.focus({ preventScroll: true });
         });
         bucket.appendChild(btn);
       }
       bucket._shown = shown;
       btn.hidden = false;
       const name = bucket.querySelector('.bucket-name').textContent;
-      const late = full ? 0 : shown.filter(li => uxStarted(li) && !lead.has(li)).length;
-      btn.textContent = bucket._open ? `Show fewer in ${name}` : `Show ${shown.length - UX_LIMIT} more in ${name}`;
+      const late = shown.filter(li => uxStarted(li) && !lead.has(li)).length;
+      btn.textContent = `Show ${shown.length - UX_LIMIT} more in ${name}`;
       if (late) { const n = document.createElement('small'); n.textContent = `${late} already started`; btn.append(' ', n); }
-      btn.setAttribute('aria-expanded', bucket._open ? 'true' : 'false');
     }
     // Same show, same place, same day: the next start is the card, the others sit beside its time.
     // The other showtimes of the same show tonight, each linking to its own tickets.

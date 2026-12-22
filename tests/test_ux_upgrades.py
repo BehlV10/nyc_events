@@ -210,6 +210,13 @@ showPastToday = true; out.push(pick([-100, -60, ...soon])); console.log(JSON.str
         self.assertEqual(asked_for_earlier[:2], [-100, -60])                        # "Show them" shows them
 
 
+class ShowMoreTest(unittest.TestCase):
+    def test_opens_once_and_holds_the_scroll_position(self):
+        src = open(os.path.join(os.path.dirname(__file__), "..", "ux_home.py"), encoding="utf-8").read()
+        self.assertNotIn("Show fewer", src)
+        self.assertIn("window.scrollBy({ top: last.getBoundingClientRect().top - top, behavior: 'instant' });", src)
+
+
 class EventPanelTest(unittest.TestCase):
     """A card opens its details in a panel; the ticket link leads it, and modified clicks go straight to the site."""
     SRC = open(os.path.join(os.path.dirname(__file__), "..", "ux_home.py"), encoding="utf-8").read()
