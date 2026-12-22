@@ -167,8 +167,13 @@ HOME_CSS = r"""
     #search-kbd { display:none; }
   }
   .event.over { display:none !important; }
-  .bucket-more { display:block; width:100%; font:inherit; font-size:13px; font-weight:600; color:var(--accent); background:transparent; border:1px dashed var(--border); border-radius:8px; padding:10px; margin:4px 0 10px; cursor:pointer; }
-  .bucket-more:hover { border-color:var(--accent); }
+  .bucket-more { display:block; width:100%; min-height:50px; margin:10px 0 22px; padding:7px 14px; line-height:1.35; border:1.5px solid var(--accent); border-radius:12px; background:color-mix(in srgb, var(--accent) 18%, var(--card)); color:var(--fg); font:inherit; font-size:15px; font-weight:700; cursor:pointer; }
+  .bucket-more::before { content:"▾ "; color:var(--accent); }
+  .bucket-more small { display:block; font-size:12.5px; font-weight:500; opacity:.8; }
+  .bucket-more[aria-expanded="true"]::before { content:"▴ "; }
+  .bucket-more:hover { background:var(--accent); color:#0c0e14; }
+  .bucket-more:hover::before { color:inherit; }
+  [data-theme="light"] .bucket-more:hover { color:#fff; }
   .bucket.collapsed > .bucket-more, .bucket-more[hidden] { display:none; }
   .venue-tag > .price { margin-left:0; }
   .cal-btn { font-size:13px; line-height:1; }
@@ -275,7 +280,6 @@ HOME_CSS = r"""
     .sheet-view .sheet-row button.active, .sheet-view .sheet-row button[aria-pressed="true"], .sheet-view .view-actions button[aria-pressed="true"] { background:var(--accent); color:#0c0e14; border-color:var(--accent); }
     .day h2 { top:var(--bar-h, 0px); }
     .bucket-head, .city-head { min-height:44px; }
-    .bucket-more { min-height:44px; }
     .past-banner-btn { min-height:40px; }
     /* One continuous list: a hairline between events, the time on the left, everything else beside it */
     .city-section { border-left:0; padding-left:0; }
@@ -718,7 +722,8 @@ HOME_JS = r"""
       btn.hidden = false;
       const name = bucket.querySelector('.bucket-name').textContent;
       const late = full ? 0 : shown.filter(li => uxStarted(li) && !lead.has(li)).length;
-      btn.textContent = bucket._open ? `Show fewer in ${name}` : `Show ${shown.length - UX_LIMIT} more in ${name}${late ? ` (${late} already started)` : ''}`;
+      btn.textContent = bucket._open ? `Show fewer in ${name}` : `Show ${shown.length - UX_LIMIT} more in ${name}`;
+      if (late) { const n = document.createElement('small'); n.textContent = `${late} already started`; btn.append(' ', n); }
       btn.setAttribute('aria-expanded', bucket._open ? 'true' : 'false');
     }
     // Same show, same place, same day: the next start is the card, the others sit beside its time.
