@@ -516,3 +516,58 @@ test("usage counts: tool, city and errors per day, never the arguments; written 
   await flushUsage(e);
   assert.equal(puts.length, 0);
 });
+
+test("search_events and events_near rank best first; sort time/distance keeps the old order", async () => {
+  const { bestFirst, clearCache } = await import("./worker.js");
+  clearCache();
+  const now = new Date();
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(now);
+  const later = (h) => new Date(Date.now() + h * 3600 * 1000).toISOString();
+  const store = {
+    [`nyc:day:${today}`]: day(today, [
+      ev("w1", "Library Wreath Craft", later(1), { rank: 20, venue: "Library" }),
+      ev("w2", "Weekly Trivia Night", later(2), { rank: 70, venue: "Bar" }),
+      ev("w3", "Big Headliner Concert", later(3), { rank: 90, venue: "Hall", page_slug: "big-headliner-concert-hall" }),
+      ev("w4", "Sold Out Show", later(4), { rank: 95, venue: "Club", sold_out: true }),
+    ]),
+  };
+  const e = { EVENTS: { get: async (k) => store[k] ?? null } };
+  const call = async (name, args) => (await rpc(e, { jsonrpc: "2.0", id: 9, method: "tools/call", params: { name, arguments: args } })).body.result;
+  const best = await call("search_events", { city: "nyc", when: "today" });
+  assert.deepEqual(best.structuredContent.events.map((x) => x.id), ["w3", "w4", "w1", "w2"]);   // trivia is routine: last
+  assert.equal(best.structuredContent.sort, "best");
+  const byTime = await call("search_events", { city: "nyc", when: "today", sort: "time" });
+  assert.deepEqual(byTime.structuredContent.events.map((x) => x.id), ["w1", "w2", "w3", "w4"]);
+  const near = await call("events_near", { city: "nyc", lat: 40.7203, lng: -73.9844, when: "today" });
+  assert.equal(near.structuredContent.events[0].id, "w3");
+  // Ranking a big day stays bounded and keeps the strongest on top.
+  const many = Array.from({ length: 3000 }, (_, i) => ({ id: `m${i}`, title: `Event ${i}`, start: later(1), venue: `V${i % 400}`, rank: i % 100 }));
+  const top = bestFirst(many, "nyc", 20);
+  assert.equal(top.length, 20);
+  assert.ok(top.every((x) => x.rank >= 90));
+});
+
+test("results link to the site's own event page first, with the source kept", async () => {
+  const now = new Date();
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(now);
+  const start = new Date(Date.now() + 3600 * 1000).toISOString();
+  for (const [city, home] of [["nyc", "https://www.nycfunevents.com/"], ["boston", "https://www.wickedbostonevents.com/"]]) {
+    const store = { [`${city}:day:${today}`]: JSON.stringify({ city, date: today, events: [
+      ev("p1", "With Page", start, { page_slug: "with-page-caveat" }),
+      ev("p2", "No Page", start),
+      ev("p3", "Bad Slug", start, { page_slug: "../evil" }),
+    ] }) };
+    (await import("./worker.js")).clearCache();
+    const e = { EVENTS: { get: async (k) => store[k] ?? null } };
+    const res = (await rpc(e, { jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "search_events", arguments: { city, when: "today", sort: "time" } } })).body.result;
+    const [a, b, c] = res.structuredContent.events;
+    assert.equal(a.url, `${home}e/with-page-caveat/`);
+    assert.equal(a.source_url, "https://x/p1");
+    assert.equal(b.url, "https://x/p2");
+    assert.equal(b.source_url, undefined);
+    assert.equal(c.url, "https://x/p3");
+    assert.match(res.content[0].text, new RegExp(`${home}e/with-page-caveat/ \\(tickets/source: https://x/p1\\)`));
+    const one = (await rpc(e, { jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "get_event", arguments: { city, id: "p1" } } })).body.result;
+    assert.match(one.content[0].text, /Event page: \S+\/e\/with-page-caveat\/\nTickets\/source: https:\/\/x\/p1/);
+  }
+});
