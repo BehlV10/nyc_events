@@ -125,10 +125,12 @@ HOME_CSS = r"""
   @media (min-width:861px) {
     /* Two rows: dates, then area, price, map and the View menu. The left column has the other filters. */
     .home-bar .week-nav { background:none; border:0; padding:0; }
+    .home-bar .week-nav, .home-bar .quick-row { gap:6px; }
     .home-bar .week-nav button, .home-bar .quick-row > button, .view-menu-wrap > button { font-size:13px; font-weight:600; min-height:36px; padding:0 14px; background:var(--card); }
-    .home-bar .quick-row > button, .view-menu-wrap > button { padding:0 12px; }
+    /* Narrow enough that View stays on the second row at 1280px, with a scrollbar */
+    .home-bar .quick-row > button, .view-menu-wrap > button { padding:0 8px; }
     .home-bar .week-nav button.active, .home-bar .quick-row > button[aria-pressed="true"] { background:var(--accent); color:#0c0e14; }
-    .quick-btn.only-phone#area-toggle { display:inline-flex; align-items:center; gap:6px; }
+    .quick-btn.only-phone#area-toggle { display:inline-flex; align-items:center; gap:4px; }
     #quick-picks, #quick-lgbtq { display:none; }
     .home-bar .map-toggle-btn, .home-bar .quick-row > .view-btn, .home-bar .quick-row > .simple-view-btn { display:inline-flex; align-items:center; color:var(--fg); border:1px solid var(--border); border-radius:999px; font-family:inherit; }
     .home-bar .map-toggle-btn.active, .home-bar .quick-row > .view-btn.active, .home-bar .quick-row > .simple-view-btn.active { background:var(--accent) !important; color:#0c0e14; border-color:var(--accent); }
@@ -846,6 +848,31 @@ HOME_JS = event_panel.JS + r"""
       if (head) head.focus({ preventScroll: true });
     });
 
+    // What the visitor changed from the usual categories. Some start unchecked (Kids & Family, Dance Classes...),
+    // so counting every unchecked box would call the usual page filtered. '' when nothing was changed.
+    function uxCatLabel(boxes, isUsual) {
+      const all = Array.from(boxes), on = all.filter(b => b.checked);
+      const shown = on.filter(b => !isUsual(b)), hidden = all.filter(b => !b.checked && isUsual(b));
+      if (!shown.length && !hidden.length) return '';
+      if (!on.length) return 'All categories hidden';
+      if (on.length === all.length) return 'All categories shown';
+      if (on.length <= 2) return on.map(b => b.value).join(' + ');
+      const say = (list, extra, verb) => list.length === 1 ? `${list[0].value} ${verb}` : `${list.length} ${extra}categories ${verb}`;
+      return [shown.length && say(shown, 'extra ', 'shown'), hidden.length && say(hidden, '', 'hidden')].filter(Boolean).join(', ');
+    }
+    // A saved choice keeps only the changes, so a category whose usual setting changes later follows it.
+    function uxCatChanges(boxes, isUsual) {
+      const all = Array.from(boxes);
+      return { v: 2, on: all.filter(b => b.checked && !isUsual(b)).map(b => b.value), off: all.filter(b => !b.checked && isUsual(b)).map(b => b.value) };
+    }
+    // Choices saved before v 2 list every box. Tech & Startups started unchecked then: when it is the only usual
+    // category such a list leaves out, the visitor never hid it.
+    function uxSavedOff(saved, off, boxes, isUsual) {
+      const hid = Array.from(boxes).filter(b => isUsual(b) && off.has(b.value)).map(b => b.value);
+      if (!saved.v && hid.length === 1 && hid[0] === 'Tech & Startups') off.delete(hid[0]);
+      return off;
+    }
+
     function uxTags() {
       const tags = [];
       // A filter the buttons on top already show as on gets no tag of its own.
@@ -863,7 +890,8 @@ HOME_JS = event_panel.JS + r"""
       if (lgbtqOnlyChk && lgbtqOnlyChk.checked) add('LGBTQ+', () => { lgbtqOnlyChk.checked = false; });
       if (skipSoldoutChk && !skipSoldoutChk.checked) add('Sold-out shown', () => { skipSoldoutChk.checked = true; });
       if (!wide && (timeFrom !== null || timeTo !== null)) add(activeTimeframeLabel.textContent.trim() || 'Time window', () => { setTimeRange(null, null, true); });
-      if (isCatFilteredFn()) add(some(catBoxes, b => b.value, 'categories'), () => {
+      const cats = uxCatLabel(catBoxes, isDefaultCat);
+      if (cats) add(cats, () => {
         catBoxes.forEach(b => { b.checked = isDefaultCat(b); });
         genreBoxes.forEach(g => { g.checked = true; });
         artsBoxes.forEach(a => { a.checked = true; });

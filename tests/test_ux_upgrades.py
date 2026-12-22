@@ -3,6 +3,8 @@ import io
 import json
 import os
 import re
+import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -305,6 +307,74 @@ class EventPanelTest(unittest.TestCase):
     def test_top_row_filters_get_no_tag_on_computers(self):
         self.assertIn("if (!wide && freeOnlyChk && freeOnlyChk.checked) add('Free'", self.HOME)
         self.assertNotIn("uxSaveArea(); });\n      }\n      if (activeSubarea", self.HOME)
+
+
+class CategoryTagTest(unittest.TestCase):
+    """The tag above the list names only what differs from the usual categories, some of which start unchecked."""
+
+    @classmethod
+    def setUpClass(cls):
+        import scrapers
+        import template
+        import ux_home
+        js = ux_home.HOME_JS
+        cls.fns = js[js.index("function uxCatLabel("):js.index("function uxTags()")]
+        cls.names = [b for b, _ in scrapers.CATEGORY_BUCKETS]
+        cls.off = sorted(template.DEFAULT_UNCHECKED_BUCKETS)
+
+    def _run(self, expr, unchecked):
+        if not shutil.which("node"):
+            self.skipTest("node is not installed")
+        boxes = [{"value": n, "checked": n not in unchecked} for n in self.names]
+        src = f"""const usualOff = new Set({json.dumps(self.off)}), boxes = {json.dumps(boxes)};
+const isUsual = b => !usualOff.has(b.value);
+{self.fns}
+console.log(JSON.stringify({expr}));"""
+        done = subprocess.run(["node", "-e", src], capture_output=True, text=True, timeout=30)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        return json.loads(done.stdout)
+
+    def _label(self, unchecked):
+        return self._run("uxCatLabel(boxes, isUsual)", unchecked)
+
+    def test_no_tag_for_the_usual_categories(self):
+        self.assertTrue(self.off)
+        self.assertEqual(self._label(self.off), "")
+
+    def test_label_counts_only_the_changes(self):
+        without_kids = [c for c in self.off if c != "Kids & Family"]
+        self.assertEqual(self._label(self.off + ["Community"]), "Community hidden")
+        self.assertEqual(self._label(self.off + ["Community", "Stage"]), "2 categories hidden")
+        self.assertEqual(self._label(without_kids), "Kids & Family shown")
+        self.assertEqual(self._label(self.off[2:]), "2 extra categories shown")
+        self.assertEqual(self._label(without_kids + ["Community"]), "Kids & Family shown, Community hidden")
+        self.assertEqual(self._label([]), "All categories shown")
+        self.assertEqual(self._label(self.names), "All categories hidden")
+        self.assertEqual(self._label([n for n in self.names if n != "Stage"]), "Stage")
+
+    def test_saved_choice_holds_only_the_changes(self):
+        without_kids = [c for c in self.off if c != "Kids & Family"]
+        self.assertEqual(self._run("uxCatChanges(boxes, isUsual)", without_kids + ["Community"]),
+                         {"v": 2, "on": ["Kids & Family"], "off": ["Community"]})
+
+    def test_older_saved_choice_follows_tech_becoming_a_usual_category(self):
+        def off(saved, names):
+            return self._run(f"Array.from(uxSavedOff({json.dumps(saved)}, new Set({json.dumps(names)}), boxes, isUsual))", [])
+        tech = "Tech & Startups"
+        self.assertNotIn(tech, off({}, self.off + [tech]))
+        self.assertIn(tech, off({"v": 2}, [tech]))                              # hidden on purpose since
+        self.assertIn(tech, off({}, [n for n in self.names if n != "Stage"]))   # only Stage was picked
+
+
+class TopButtonsTest(unittest.TestCase):
+    def test_computer_buttons_are_tight_enough_for_two_rows(self):
+        """At 1280px the middle column is 716px (701 with a scrollbar): the eight buttons fit with these sizes."""
+        import ux_home
+        css = ux_home.HOME_CSS
+        wide = css[css.index("@media (min-width:861px)"):]
+        wide = wide[:wide.index("\n  }\n")]
+        self.assertIn(".home-bar .week-nav, .home-bar .quick-row { gap:6px; }", wide)
+        self.assertIn(".home-bar .quick-row > button, .view-menu-wrap > button { padding:0 8px; }", wide)
 
 
 if __name__ == "__main__":
