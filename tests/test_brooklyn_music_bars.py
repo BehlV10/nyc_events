@@ -228,6 +228,33 @@ class TrendyBarsAndBookmanagerTest(unittest.TestCase):
         self.assertEqual(evs[0]["category"], "community")
         self.assertEqual(evs[0]["url"], "https://www.lizsbookbar.com/events/999")
 
+    def _bookmanager_v1(self, weeks):
+        """P&T Knitwear's saved getList answer, moved by whole weeks (weeks=0 starts next week)."""
+        import json
+        import os
+        path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fixtures", "bookmanager_getlist_v1.json")
+        with open(path, encoding="utf-8") as f:
+            data = json.load(f)
+        week = 7 * 86400
+        now = int(datetime.now(scrapers.EASTERN).timestamp())
+        shift = ((now - data["rows"][0]["from"]) // week + 2 + weeks) * week
+        for r in data["rows"]:
+            r["from"] += shift
+            r["to"] += shift
+        posts = [mock.Mock(json=mock.Mock(return_value=x)) for x in ({"session_id": "abc"}, {"rows": []}, data)]
+        with mock.patch.object(scrapers._SESSION, "post", side_effect=posts):
+            return scrapers.scrape_bookmanager_events(
+                "https://ptknitwear.com/events", scrapers.UA_CHROME, san="7802919", store_id=786343,
+                venue="P&T Knitwear", address="180 Orchard St, New York, NY 10002")
+
+    def test_bookmanager_v1_times_are_the_stores_clock(self):
+        """The older list's timestamps hold the store's clock time at UTC-7; they were read as real UTC, two hours
+        late in winter (three in summer)."""
+        for weeks in (0, 13, 26, 39):  # winter and summer time
+            evs = self._bookmanager_v1(weeks)
+            self.assertEqual([datetime.fromisoformat(e["date"]).astimezone(scrapers.EASTERN).strftime("%a %H:%M:%S") for e in evs],
+                             ["Sun 12:00:00", "Wed 18:30:00", "Tue 18:30:00", "Wed 19:00:00"], weeks)
+
 
 if __name__ == "__main__":
     unittest.main()
