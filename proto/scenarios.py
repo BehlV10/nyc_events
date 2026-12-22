@@ -79,7 +79,7 @@ if which == "final":
         add(f"{pg}-phone-list", pg, P, do="toList(1150)", q=92)
     add("ledger-phone-filters", "ledger", P, do="document.querySelector('[data-menu=all]').click()", q=92)
     add("ledger-desktop-date", "ledger", D, do="document.querySelector('[data-menu=date]').click()", q=92)
-    add("ledger-desktop-filters-on", "ledger", D, do="(async () => { for (const q of ['.loc-chip[data-city=brooklyn]', '#quick-under20', '.cat-chk[value=Stage]', '[data-window=\\"17:00-21:00\\"]']) { document.querySelector(q).click(); await nap(150); } })()", q=92)
+    add("ledger-desktop-filters-on", "ledger", D, do="(async () => { for (const q of ['.loc-chip[data-city=brooklyn]', '#quick-under20', '.cat-chk[value=Stage]', '[data-window=\"17:00-21:00\"]']) { document.querySelector(q).click(); await nap(150); } })()", q=92)
     add("ledger-phone-panel", "ledger", P, do="(async () => { await toList(0); Array.from(document.querySelectorAll('main .event')).filter(e => e.offsetHeight > 10)[0].querySelector('.what > a').click(); await nap(1500); })()", q=92)
     add("demo-phone", "demo", P, do="nap(2500)", raw=1)
 if which == "demo":
