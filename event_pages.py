@@ -13,22 +13,28 @@ date, place and price, and goes on to the organizer's page with one button.
   and each one tells the reader to check the organizer's page before going.
 - Past dates drop off at the next build, and a series with no dates left in the window loses its page
   (and its sitemap entry), so Google stops showing it.
+- What the organizer's page doesn't have: the nearest subway stations, a map, and what else is on around it that
+  night (class Around). Those lists are baked in for events in the next AROUND_DAYS days.
+- Share sends the organizer's own link: it has the tickets and stays right when a time changes. Only when that link
+  isn't about this one event (a venue's calendar, a search) does it send this page (own_link).
 - Size: Cloudflare Pages takes up to 20,000 files per deploy and the site already ships about 2,600,
   so pages are made for the next WINDOW_DAYS days, nearest first, at most MAX_PAGES. The pages carry
-  nothing that changes by the hour, so a deploy only uploads the pages that are new or whose dates moved.
+  nothing that changes by the hour, so a deploy only uploads the pages whose event, or evening, changed.
 
 Day pages (/e/ and /e/<date>/) list every event page by date, so crawlers can reach each one by links as
 well as through the sitemap. They are noindex: the calendar and the guides are the pages meant to rank
 for "events today" searches.
 """
+import collections
 import hashlib
 import json
+import math
 import os
 import re
 import shutil
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from html import escape
-from urllib.parse import urlparse
+from urllib.parse import quote, quote_plus, urlparse
 
 import hub_theme
 import seo
@@ -40,6 +46,11 @@ WINDOW_DAYS = 30
 MAX_PAGES = 8000
 MAX_DATES = 12          # dates listed (and marked up) on one page
 _SKIP_CATEGORIES = ("services", "dance class")
+AROUND_DAYS = 14
+NEARBY_MILES = 0.6           # about a 15 minute walk
+SUBWAY_MILES = 0.75
+# MTA Subway Stations, data.ny.gov/resource/39hk-dx4f: [name, daytime routes, complex id, lat, lng] per platform group
+SUBWAY_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "nyc_subway.json")
 NEW_URLS_FILE = os.path.join(".cache", "indexnow_new_urls.txt")
 
 
@@ -117,6 +128,176 @@ def _when(e):
     return t.strftime("%a, %b %-d · %-I:%M %p").replace(":00 ", " ")
 
 
+def _end_time(e):
+    """When it ends, if the source says and it fits one evening."""
+    from scrapers import plausible_end
+
+    if e.get("_time_unknown") or e.get("all_day"):
+        return None
+    end = plausible_end(e["_time"], e.get("end") or e.get("ends_at"))
+    return datetime.fromisoformat(end).astimezone(EASTERN) if end else None
+
+
+def _clock(t):
+    return t.strftime("%-I:%M %p").replace(":00 ", " ")
+
+
+def _when_to_end(e):
+    """"Mon, Dec 21 · 10 PM – 11:55 PM", or as _when when there is no end time."""
+    end = _end_time(e)
+    return _when(e) + (f" – {_clock(end)}" if end else "")
+
+
+def _timed(e):
+    return not e.get("_time_unknown") and bool(e["_time"].hour or e["_time"].minute)
+
+
+def _miles(a, b):
+    r = math.pi / 180
+    x = (b[1] - a[1]) * r * math.cos((a[0] + b[0]) / 2 * r)
+    return math.hypot(x, (b[0] - a[0]) * r) * 3959
+
+
+def _walk_min(miles):
+    """Minutes on foot: streets run about a quarter longer than the straight line, at 3 mph."""
+    return max(1, round(miles * 1.25 * 20))
+
+
+def _pin(e):
+    """(lat, lng) good enough to measure walks from, or None."""
+    import nyc_geo
+    from venues_geo import resolve_event_geo
+
+    geo = resolve_event_geo(e)
+    if not geo or nyc_geo.is_rounded(geo["lat"], geo["lng"]) or nyc_geo.is_placeholder(geo["lat"], geo["lng"]):
+        return None
+    return geo["lat"], geo["lng"]
+
+
+_stations = None
+
+
+def subway_near(pin, limit=2):
+    """[(station, [routes], minutes on foot)] for the closest stations, one row per station complex."""
+    global _stations
+    if _stations is None:
+        try:
+            with open(SUBWAY_FILE, encoding="utf-8") as f:
+                _stations = json.load(f)
+        except (OSError, ValueError):
+            _stations = []
+    if not pin:
+        return []
+    near, routes = {}, collections.defaultdict(list)
+    for name, lines, cid, lat, lng in _stations:
+        routes[cid] += [x for x in lines.split() if x not in routes[cid]]
+        d = _miles(pin, (lat, lng))
+        if d <= SUBWAY_MILES and d < near.get(cid, (9,))[0]:
+            near[cid] = (d, name)
+    return [(name, sorted(routes[cid]), _walk_min(d)) for cid, (d, name) in sorted(near.items(), key=lambda x: x[1])[:limit]]
+
+
+def link_counts(pages):
+    """How many different series each outgoing link serves: a link two series share is a calendar."""
+    return collections.Counter(u for p in pages.values() for u in {e.get("url") for e in p["events"]})
+
+
+def own_link(url, links=None):
+    """True when an organizer's link is about this one event, so it's the one to share."""
+    from template import _is_generic_link
+
+    if not url or (links and links[url] > 1):
+        return False
+    u = urlparse(url)
+    if re.search(r"(?:id|event|showing)[=-]\w*\d{3}", f"{u.query}#{u.fragment}", re.I):
+        return True  # one event inside a calendar page: sonyhall.com/shows/?eid=TWL1484845
+    if _is_generic_link(url) or u.path.startswith("/calendar/ical/"):
+        return False
+    return not ("google." in u.netloc and "/search" in u.path) and not re.search(
+        r"^/(?:[\w-]+/)?(?:events?|calendar|shows?|schedule|whats-on|tickets|programs?)/?$", u.path, re.I)
+
+
+class Around:
+    """What else is on around each event, from the events that have pages."""
+
+    def __init__(self, pages, now=None):
+        from scrapers import category_bucket
+        from venue_pages import display_venue, street_line
+        from venues_geo import resolve_event_geo
+
+        self.links = link_counts(pages)
+        self.last = ((now or datetime.now(EASTERN)) + timedelta(days=AROUND_DAYS)).date()
+        self.by_day, self.by_venue = collections.defaultdict(list), collections.defaultdict(list)
+        streets = collections.defaultdict(collections.Counter)
+        for slug, p in pages.items():
+            for e in p["events"]:
+                venue = display_venue(e.get("venue") or e.get("_source_venue") or "")
+                street = street_line(e) or street_line({"venue": e.get("venue"), "address": (resolve_event_geo(e) or {}).get("address")})
+                if street:
+                    streets[_norm(venue)][street] += 1
+                if e["_time"].date() > self.last or not venue:
+                    continue
+                row = {"e": e, "slug": slug, "t": e["_time"], "pin": _pin(e), "venue": venue, "vkey": _norm(venue),
+                       "name": (e.get("name") or "").strip(), "bucket": category_bucket(e.get("category")),
+                       "kids": e.get("category") in ("family", "kids"), "timed": _timed(e)}
+                self.by_day[e["_time"].date()].append(row)
+                self.by_venue[row["vkey"]].append(row)
+        self.streets = {v: c.most_common(1)[0][0] for v, c in streets.items() if len(c) == 1 or c.most_common(1)[0][1] >= 2}
+        for rows in list(self.by_day.values()) + list(self.by_venue.values()):
+            rows.sort(key=lambda r: (r["t"], r["name"].lower(), r["slug"]))
+
+    def street(self, venue):
+        return self.streets.get(_norm(venue), "")
+
+    def at_venue(self, page, venue, limit=5):
+        """The next other shows there, one row per show."""
+        out, seen = [], {page["slug"]}
+        for r in self.by_venue.get(_norm(venue), ()):
+            if r["slug"] not in seen and r["t"] >= page["events"][0]["_time"] - timedelta(hours=12):
+                seen.add(r["slug"])
+                out.append(r)
+        return out[:limit]
+
+    def that_night(self, page, venue):
+        """(before, after, similar): what's a short walk away an hour or more either side, and the same kind of
+        event starting around the same time. At most one row per venue in each."""
+        e = page["events"][0]
+        if not _timed(e) or e["_time"].date() > self.last:
+            return [], [], []
+        from scrapers import category_bucket
+
+        t, pin, vkey = e["_time"], _pin(e), _norm(venue)
+        bucket, genre, kids = category_bucket(e.get("category")), e.get("genre"), e.get("category") in ("family", "kids")
+        rows = [dict(r, gap=(r["t"] - t).total_seconds() / 3600, mi=_miles(pin, r["pin"]) if pin and r["pin"] else None)
+                for r in self.by_day.get(t.date(), ())
+                if r["timed"] and r["slug"] != page["slug"] and r["vkey"] != vkey and r["kids"] == kids]
+        end = _end_time(e)
+        done = max(1.0, (end - t).total_seconds() / 3600 - 0.25) if end else 1.5
+        used, names = set(), {_norm(e.get("name"))}
+
+        def pick(cands, limit):
+            out, venues = [], set()
+            for r in cands:
+                n = _norm(r["name"])
+                if r["slug"] in used or r["vkey"] in venues or n in names:
+                    continue
+                used.add(r["slug"])
+                names.add(n)
+                venues.add(r["vkey"])
+                out.append(r)
+                if len(out) == limit:
+                    break
+            return out
+
+        close = sorted((r for r in rows if r["mi"] is not None and r["mi"] <= NEARBY_MILES), key=lambda r: (round(r["mi"], 2), r["t"], r["slug"]))
+        before = pick([r for r in close if -4 <= r["gap"] <= -1], 3)
+        after = pick([r for r in close if done <= r["gap"] <= done + 3], 3)
+        alike = [r for r in rows if r["bucket"] == bucket and abs(r["gap"]) <= 2]
+        same = lambda r: 0 if (genre and r["e"].get("genre") == genre) or (not genre and r["e"].get("category") == e.get("category")) else 1
+        similar = pick(sorted(alike, key=lambda r: (same(r), round(r["mi"], 2) if r["mi"] is not None else 99, r["t"], r["slug"])), 4)
+        return tuple(sorted(x, key=lambda r: (r["t"], r["slug"])) for x in (before, after, similar))
+
+
 def _source_name(url):
     host = (urlparse(url or "").hostname or "").lower()
     return host[4:] if host.startswith("www.") else host
@@ -138,8 +319,12 @@ def _ld_events(page, site_url, path):
             continue
         item["@context"] = "https://schema.org"
         item["url"] = seo.page_url(path, site_url)
-        if e.get("image"):
-            item["image"] = [e["image"]]
+        if e.get("image") or e.get("page_image"):
+            item["image"] = [e.get("image") or e["page_image"]]
+        if _end_time(e):
+            item["endDate"] = _end_time(e).isoformat()
+        if not e.get("description") and e.get("about"):
+            item["description"] = e["about"][:300]
         if "offers" not in item:  # still say where tickets and details are, without inventing a price
             item["offers"] = {"@type": "Offer", "url": e.get("url"), "availability": "https://schema.org/InStock"}
         items.append(item)
@@ -165,6 +350,37 @@ _PAGE_CSS = """
   .go { display:inline-block; background:var(--accent); color:#fff; font-weight:700; text-decoration:none;
         padding:12px 20px; border-radius:10px; margin:4px 0 8px; }
   .go:hover { filter:brightness(1.08); }
+  .acts { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:0 0 20px; }
+  .acts .go { margin:0; } .acts .ev-star { margin-left:0; }
+  .act { display:inline-flex; align-items:center; min-height:44px; padding:0 18px; border:1px solid var(--border); border-radius:999px;
+    background:var(--card); color:var(--fg); font:inherit; font-weight:700; font-size:15px; cursor:pointer; text-decoration:none; }
+  .act:hover { border-color:var(--accent); }
+  .cal .y { display:none; }
+  .cal { position:relative; } .cal summary { list-style:none; } .cal summary::-webkit-details-marker { display:none; }
+  .cal div { position:absolute; z-index:5; top:50px; left:0; min-width:190px; background:var(--card); border:1px solid var(--border);
+    border-radius:12px; padding:6px; box-shadow:0 12px 34px rgba(0,0,0,.35); }
+  .cal div a, .cal div button { display:block; width:100%; box-sizing:border-box; text-align:left; padding:11px 12px; border:0; background:none; color:var(--fg);
+    font:inherit; font-size:15px; text-decoration:none; cursor:pointer; border-radius:8px; }
+  .cal div a:hover, .cal div button:hover { background:var(--card-hover); }
+  .when1 { font-size:17px; font-weight:600; margin:0 0 14px; }
+  @media (max-width:520px) { .acts .go { width:100%; box-sizing:border-box; text-align:center; padding:12px; } .acts .act, .acts .ev-star { padding:0 14px; } .cal .x { display:none; } .cal .y { display:inline; } }
+  .dates a { color:var(--accent); font-size:14px; margin-left:8px; }
+  main h2 { font-size:19px; margin:28px 0 10px; }
+  .facts a { color:var(--accent); }
+  .sub { display:block; margin-top:4px; } .rt { display:inline-block; min-width:20px; padding:0 5px; box-sizing:border-box; text-align:center; border-radius:10px;
+    background:#4d5357; color:#fff; font-size:12px; font-weight:700; line-height:20px; margin-right:3px; }
+  .r1 { background:#d82233; } .r4 { background:#009952; } .r7 { background:#9a38a1; } .rA { background:#0062cf; } .rB { background:#eb6800; color:#000; }
+  .rG { background:#799534; color:#000; } .rJ { background:#8e5c33; } .rL { background:#7c858c; color:#000; } .rN { background:#f6bc26; color:#000; } .rSIR { background:#08179c; }
+  .ev-map { position:relative; height:240px; max-width:720px; overflow:hidden; border:1px solid var(--border); border-radius:12px; background:var(--card); }
+  .ev-map img { position:absolute; max-width:none; } .ev-map > a, .tiles { position:absolute; inset:0; }
+  [data-theme="dark"] .tiles, :root:not([data-theme]) .tiles { filter:invert(.92) hue-rotate(180deg) saturate(.6); }
+  .ev-map .dot { position:absolute; left:50%; top:50%; width:18px; height:18px; margin:-11px 0 0 -11px; border:3px solid #fff; border-radius:50%; background:#e5383b; box-shadow:0 1px 6px rgba(0,0,0,.6); }
+  .ev-map small { position:absolute; right:0; bottom:0; padding:2px 6px; font-size:11px; background:rgba(255,255,255,.85); color:#222; } .ev-map small a { color:#222; }
+  .rows { list-style:none; margin:0; padding:0; }
+  .rows a { display:block; padding:10px 0; border-top:1px solid var(--border); color:var(--fg); text-decoration:none; overflow-wrap:anywhere; }
+  .rows li:first-child a { border-top:0; } .rows a:hover b { color:var(--accent); }
+  .rows span { display:block; font-size:14px; color:var(--muted); }
+  .rows-t { font-size:12px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); margin:14px 0 0; }
   .check { font-size:14px; color:var(--muted); margin:0 0 22px; }
   .about { white-space:pre-line; margin:0 0 22px; }
   .more { font-size:14px; }
@@ -239,9 +455,94 @@ def _crumbs(site_url, *trail):
                                  "item": seo.page_url(p, site_url)} for i, (n, p) in enumerate(items)]}
 
 
-def render_event_page(page, site_url=None):
+_ROUTE_CLASS = {r: "r" + g[0] for g in ("123", "456", "7", "ACE", "BDFM", "G", "JZ", "L", "NQRW") for r in g} | {"SIR": "rSIR"}
+
+
+def _routes_html(routes):
+    return "".join(f'<span class="rt {_ROUTE_CLASS.get(r, "")}">{escape(r)}</span>' for r in routes)
+
+
+def _rows_html(rows, day=False):
+    """Other events, each linking to its page here."""
+    out = []
+    for r in rows:
+        bits = [_when(r["e"]) if day else _clock(r["t"])]
+        if not day:
+            bits.append(r["venue"])
+            if r.get("mi") is not None and r["mi"] <= 1.2:
+                bits.append(f"{_walk_min(r['mi'])} min walk")
+        bits.append(_price_line(r["e"]))
+        out.append(f'<li><a href="../{r["slug"]}/"><b>{escape(r["name"])}</b><span>{escape(" · ".join(b for b in bits if b))}</span></a></li>')
+    return f'<ul class="rows">{"".join(out)}</ul>'
+
+
+def _calendar_html(e, name, place, url):
+    """Google Calendar link and an .ics file (built in the page) for the next date."""
+    t = e["_time"]
+    if _timed(e):
+        end = _end_time(e) or t + timedelta(hours=2)
+        dates = [x.astimezone(timezone.utc).strftime("%Y%m%dT%H%M%SZ") for x in (t, end)]
+    else:
+        dates = [x.strftime("%Y%m%d") for x in (t, t + timedelta(days=1))]
+    google = ("https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + quote_plus(name) + "&dates=" + "/".join(dates)
+              + "&details=" + quote_plus(url) + "&location=" + quote_plus(place))
+    data = json.dumps([name, *dates, place, url], ensure_ascii=False)
+    return (f'<details class="cal"><summary class="act" aria-label="Add to calendar"><span class="x">Add to calendar</span><span class="y">Calendar</span></summary><div><a href="{escape(google)}" target="_blank" rel="noopener">Google Calendar</a>'
+            f'<button type="button" data-ics="{escape(data)}">Apple or Outlook</button></div></details>')
+
+
+_PAGE_JS = r"""<script>
+(function () {
+  document.addEventListener('click', function (ev) {
+    var cal = document.querySelector('.cal'), ics = ev.target.closest('[data-ics]'), sh = ev.target.closest('[data-share]');
+    if (cal && cal.open && !ev.target.closest('.cal summary')) cal.open = false;
+    if (ics) {
+      var d = JSON.parse(ics.dataset.ics), day = d[1].length === 8 ? ';VALUE=DATE' : '';
+      var x = function (s) { return s.replace(/([\\;,])/g, '\\$1').replace(/\r?\n/g, ' '); };
+      var stamp = new Date().toISOString().replace(/[-:]|\.\d+/g, '');
+      var text = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//NYC Fun Events//EN', 'BEGIN:VEVENT', 'UID:' + location.pathname.split('/').filter(Boolean).pop() + '-' + d[1] + '@nycfunevents.com',
+        'DTSTAMP:' + stamp, 'DTSTART' + day + ':' + d[1], 'DTEND' + day + ':' + d[2], 'SUMMARY:' + x(d[0]), 'LOCATION:' + x(d[3]), 'URL:' + d[4], 'DESCRIPTION:' + x(d[4]),
+        'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([text], { type: 'text/calendar' }));
+      a.download = 'event.ics';
+      document.body.appendChild(a); a.click(); a.remove();
+    }
+    if (sh) {
+      var u = sh.dataset.share || location.href.split(/[?#]/)[0], done = function () { sh.textContent = 'Link copied'; setTimeout(function () { sh.textContent = 'Share'; }, 1800); };
+      if (navigator.share && matchMedia('(pointer: coarse)').matches) navigator.share({ title: sh.dataset.title, url: u }).catch(function () {});
+      else if (navigator.clipboard) navigator.clipboard.writeText(u).then(done, function () { prompt('Copy this link:', u); });
+      else prompt('Copy this link:', u);
+    }
+  });
+})();
+</script>"""
+
+
+def _map_html(pin, venue, link):
+    """A still map centered on the place, from OpenStreetMap's tiles: plain pictures, so nothing to load or run.
+    (OpenStreetMap's own embed needs WebGL and stays blank without it.) Opens directions."""
+    z, half_w, half_h = 16, 360, 120  # the box is at most 720 x 240
+    n = 2 ** z
+    lat, lng = pin
+    x = (lng + 180) / 360 * n * 256
+    y = (1 - math.asinh(math.tan(math.radians(lat))) / math.pi) / 2 * n * 256
+    tiles = "".join(
+        f'<img src="https://tile.openstreetmap.org/{z}/{tx}/{ty}.png" alt="" width="256" height="256" loading="lazy" decoding="async" '
+        f'style="left:calc(50% + {tx * 256 - x:.0f}px);top:{ty * 256 - y + half_h:.0f}px">'
+        for ty in range(int((y - half_h) // 256), int((y + half_h) // 256) + 1)
+        for tx in range(int((x - half_w) // 256), int((x + half_w) // 256) + 1))
+    return (f'<h2>Getting there</h2><div class="ev-map"><a href="{link}" target="_blank" rel="noopener" '
+            f'aria-label="Directions to {escape(venue or "the event")}"><span class="tiles">{tiles}</span><span class="dot"></span></a>'
+            '<small>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors</small></div>')
+
+
+def render_event_page(page, site_url=None, around=None):
     import comedy_hub
+    import venue_info
     from venue_pages import display_venue, street_line, venue_href
+
+    around = around or Around({page["slug"]: page})
 
     site_url = site_url or seo.get_site_url()
     prefix = "../../"
@@ -250,39 +551,75 @@ def render_event_page(page, site_url=None):
     first = events[0]
     name = (first.get("name") or "Event").strip()
     venue = display_venue(first.get("venue") or first.get("_source_venue") or "")
-    street = street_line(first)
+    street = street_line(first) or around.street(venue)
+    if _norm(street) == _norm(venue):
+        street = ""
     hood = (first.get("neighborhood") or "").strip()
     url = first.get("url")
     source = _source_name(url) or "the organizer's site"
     price = _price_line(first)
-    date_items = "".join(f'<li><time datetime="{e["_time"].isoformat()}">{escape(_when(e))}</time></li>'
-                         for e in events)
+    # Each date has its own ticket page on most sites; the main button only opens the next one's.
+    date_items = "".join(
+        f'<li><time datetime="{e["_time"].isoformat()}">{escape(_when_to_end(e))}</time>'
+        + (f'<a href="{escape(e["url"])}" target="_blank" rel="noopener" aria-label="Details for {escape(_when(e))}">Details</a>'
+           if len({x.get("url") for x in events}) > 1 and own_link(e.get("url")) else "") + "</li>"
+        for e in events)
     vhref = venue_href(first, prefix)
     venue_html = (f'<a href="{escape(vhref)}">{escape(venue)}</a>' if vhref else escape(venue))
     where_bits = [b for b in (venue_html, escape(street), escape(hood)) if b]
     day_slug = first["_time"].date().isoformat()
-    desc_text = re.sub(r"\s+", " ", first.get("description") or "").strip()
+    desc_text = max((re.sub(r"\s+", " ", first.get(k) or "").strip() for k in ("description", "about")), key=len)
+    image = first.get("image") or first.get("page_image")
+    pin = _pin(first)
+    shows_pin = pin and not first.get("venue_unknown") and not first.get("_venue_unknown")
     about = f'<p class="about">{escape(desc_text[:700])}{"…" if len(desc_text) > 700 else ""}</p>' if desc_text else ""
-    hero = (f'<img class="ev-hero" src="{escape(first["image"])}" alt="" loading="lazy" decoding="async" '
-            f'referrerpolicy="no-referrer" onerror="this.remove()">' if first.get("image") else "")
+    hero = (f'<img class="ev-hero" src="{escape(image)}" alt="" loading="lazy" decoding="async" '
+            f'referrerpolicy="no-referrer" onerror="this.remove()" onload="if(this.naturalWidth&lt;400)this.remove()">' if image else "")
     facts = [f'<dt>{"Dates" if len(events) > 1 else "When"}</dt><dd><ul class="dates">{date_items}</ul></dd>']
+    dest = quote(f"{venue}, {street or hood}, New York, NY" if street or hood else f"{venue}, New York, NY")
+    maps_link = f"https://www.google.com/maps/dir/?api=1&amp;destination={dest}"
     if venue:
-        facts.append(f"<dt>Where</dt><dd>{' · '.join(where_bits)}</dd>")
+        directions = f' · <a href="{maps_link}" target="_blank" rel="noopener">Directions</a>' if shows_pin or street else ""
+        facts.append(f"<dt>Where</dt><dd>{' · '.join(where_bits)}{directions}</dd>")
+    stations = subway_near(pin) if shows_pin else []
+    if stations:
+        facts.append("<dt>Subway</dt><dd>" + "".join(
+            f'<span class="sub">{_routes_html(routes)} {escape(station)} · {mins} min walk</span>' for station, routes, mins in stations) + "</dd>")
     if price:
         facts.append(f"<dt>Price</dt><dd>{escape(price)}</dd>")
     ep = 0 if first.get("_time_unknown") else int(first["_time"].timestamp())
     star = (comedy_hub.star_html(name, ep, venue, url or "", day_slug)
             .replace(">☆</button>", '><span class="ev-star-i">☆</span><span class="ev-star-t">Save</span></button>'))
+    share = url if own_link(url, around.links) else ""
+    place = ", ".join(x for x in (venue, street, "New York, NY") if x)
+    before, after, similar = around.that_night(page, venue)
+    more_here = around.at_venue(page, venue)
+    kind = venue_info.info_for(first.get("_venue_slug") or "").get("about") or ""
+    extra = f"<h2>About {escape(venue)}</h2><p>{escape(kind)}</p>" if kind else ""
+    if shows_pin:
+        extra += _map_html(pin, venue, maps_link)
+    if before or after:
+        extra += (f"<h2>Make a night of it</h2>"
+                  + (f'<p class="rows-t">Before, close by</p>{_rows_html(before)}' if before else "")
+                  + (f'<p class="rows-t">After, close by</p>{_rows_html(after)}' if after else ""))
+    if more_here:
+        extra += f"<h2>Also at {escape(venue)}</h2>{_rows_html(more_here, day=True)}"
+    if similar:
+        extra += f"<h2>Similar that {'night' if first['_time'].hour >= 17 else 'day'}</h2>{_rows_html(similar)}"
     main = f"""<p class="crumbs"><a href="{prefix}">All events</a> › <a href="{prefix}{SLUG}/{day_slug}/">{escape(first['_time'].strftime('%A, %B %-d'))}</a></p>
 <h1>{escape(name)}</h1>
-<p class="where">{' · '.join(where_bits)}</p>
-{hero}
-<dl class="facts">{''.join(facts)}</dl>
-<a class="go" href="{escape(url)}" target="_blank" rel="noopener">Tickets &amp; details on {escape(source)} →</a>
+<p class="when1">{escape(_when(first))}{f" · {escape(venue)}" if venue else ""}{f" · {escape(price)}" if price else ""}</p>
+<div class="acts"><a class="go" href="{escape(url)}" target="_blank" rel="noopener">Tickets &amp; details on {escape(source)} →</a>
 {star}
-<p class="check">We list this event from {escape(source)}. Times, prices and tickets can change, so check there before you go.</p>
+{_calendar_html(first, name, place, url)}
+<button type="button" class="act" data-share="{escape(share)}" data-title="{escape(name)}">Share</button></div>
+{hero}
 {about}
-<p class="more">More: <a href="{prefix}today/">Today in NYC</a> · <a href="{prefix}this-weekend/">This weekend</a> · <a href="{prefix}free/">Free events</a>{f' · <a href="{escape(vhref)}">All events at {escape(venue)}</a>' if vhref else ''}</p>"""
+<dl class="facts">{''.join(facts)}</dl>
+<p class="check">We list this event from {escape(source)}. Times, prices and tickets can change, so check there before you go.</p>
+{extra}
+<p class="more">More: <a href="{prefix}today/">Today in NYC</a> · <a href="{prefix}this-weekend/">This weekend</a> · <a href="{prefix}free/">Free events</a>{f' · <a href="{escape(vhref)}">All events at {escape(venue)}</a>' if vhref else ''}</p>
+{_PAGE_JS}"""
     when_short = _when(first).replace(" · ", ", ")
     title = f"{name} at {venue} · {when_short}" if venue else f"{name} · {when_short}"
     description = (f"{name}{f' at {venue}' if venue else ''}{f', {hood}' if hood else ''}. "
@@ -290,7 +627,7 @@ def render_event_page(page, site_url=None):
                    f"{f' {price}.' if price else ''} Tickets and details from {source}.")
     ld = _ld_events(page, site_url, path) + [
         _crumbs(site_url, (first["_time"].strftime("%A, %B %-d"), f"{SLUG}/{day_slug}/"), (name, path))]
-    return _shell(_meta(f"{title} | {seo.SITE_NAME}", description[:300], path, site_url, first.get("image")),
+    return _shell(_meta(f"{title} | {seo.SITE_NAME}", description[:300], path, site_url, image),
                   ld, main, prefix)
 
 
@@ -352,6 +689,7 @@ def write_event_pages(base_dir, dated, site_url=None, now=None):
     root = os.path.join(base_dir, SLUG)
     os.makedirs(root, exist_ok=True)
     days = _days(pages)
+    around = Around(pages, now)
     keep = set(pages) | {d.isoformat() for d in days}
     for name in os.listdir(root):
         if os.path.isdir(os.path.join(root, name)) and name not in keep:
@@ -370,7 +708,7 @@ def write_event_pages(base_dir, dated, site_url=None, now=None):
     for day, rows in days.items():
         put(day.isoformat(), render_day_page(day, rows, site_url))
     for slug, page in pages.items():
-        put(slug, render_event_page(page, site_url))
+        put(slug, render_event_page(page, site_url, around))
         sitemap.append((f"{SLUG}/{slug}/", "daily", "0.5"))
     live = _live_urls(site_url)
     if live is not None:

@@ -1313,6 +1313,7 @@ HOME_JS = r"""
         const img = new Image();
         img.alt = ''; img.referrerPolicy = 'no-referrer';
         img.onerror = () => pic.remove();
+        img.onload = () => { if (img.naturalWidth < 400) pic.remove(); };   // a thumbnail, blurry at this size
         img.src = hero.getAttribute('src');
         pic.appendChild(img);
       }
@@ -1326,7 +1327,9 @@ HOME_JS = r"""
     }
     async function uxPanelShare(btn) {
       const li = uxPanelCard(), a = li.querySelector('.what > a');
-      const url = li.dataset.e ? new URL(`e/${li.dataset.e}/`, document.baseURI).href : a ? a.href : location.href;
+      // The organizer's own link, unless it isn't about this event (data-sp: a calendar, a search)
+      const page = li.dataset.e ? new URL(`e/${li.dataset.e}/`, document.baseURI).href : '';
+      const url = a && !(page && li.dataset.sp) ? a.href : page || location.href;
       if (navigator.share && matchMedia('(pointer: coarse)').matches) {
         try { await navigator.share({ title: uxTitle(li), url }); } catch (_) {}
         return;
