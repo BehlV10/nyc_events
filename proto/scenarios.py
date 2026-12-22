@@ -71,6 +71,17 @@ if which == "act":
     add("hours-stuck", "hours", D, do="toList(900)")
     for t in ("christmas", "indie", "anime"):
         add(f"ledger-{t}", "ledger", D, theme=t, do="toList(100)")
+if which == "final":
+    for pg in ("before", "ledger", "hours"):
+        for t, tag in (("classic", ""), ("light", "-light")):
+            add(f"{pg}-phone{tag}", pg, P, theme=t, q=92)
+            add(f"{pg}-desktop{tag}", pg, D, theme=t, q=92)
+        add(f"{pg}-phone-list", pg, P, do="toList(1150)", q=92)
+    add("ledger-phone-filters", "ledger", P, do="document.querySelector('[data-menu=all]').click()", q=92)
+    add("ledger-desktop-date", "ledger", D, do="document.querySelector('[data-menu=date]').click()", q=92)
+    add("ledger-desktop-filters-on", "ledger", D, do="(async () => { for (const q of ['.loc-chip[data-city=brooklyn]', '#quick-under20', '.cat-chk[value=Stage]', '[data-window=\\"17:00-21:00\\"]']) { document.querySelector(q).click(); await nap(150); } })()", q=92)
+    add("ledger-phone-panel", "ledger", P, do="(async () => { await toList(0); Array.from(document.querySelectorAll('main .event')).filter(e => e.offsetHeight > 10)[0].querySelector('.what > a').click(); await nap(1500); })()", q=92)
+    add("demo-phone", "demo", P, do="nap(2500)", raw=1)
 if which == "demo":
     CLICK = lambda *q: "(async () => { await nap(1500); for (const q of " + json.dumps(q) + ") { document.querySelector(q).click(); await nap(1800); } })()"
     add("demo-wide", "demo", dict(w=1300, h=1000), do=CLICK(), raw=1)

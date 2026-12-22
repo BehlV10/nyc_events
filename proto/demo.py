@@ -5,7 +5,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 src, out = map(os.path.abspath, sys.argv[1:3])
 sys.path.insert(0, ROOT); os.chdir(ROOT)
 from PIL import Image
+import base64
 import template
+FONT = "data:font/woff2;base64," + base64.b64encode(open("static/fonts/barlow-condensed-700.woff2", "rb").read()).decode()
 NOW = 1797978600000
 SITE = "https://nycfunevents.com/"
 data = json.load(open(src))
@@ -35,7 +37,7 @@ end = """
 for name, layout in (("today", ""), ("ledger", "ledger"), ("hours", "hours")):
     os.environ["CLEAN_LAYOUT"] = layout
     h = template.render_page(json.loads(json.dumps(data)), split_deferred=False)
-    h = re.sub(r"banner\.jpg\?v=\d+", "banner.jpg", h).replace("static/fonts/barlow-condensed-700.woff2", "barlow.woff2")
+    h = re.sub(r"banner\.jpg\?v=\d+", "banner.jpg", h).replace("static/fonts/barlow-condensed-700.woff2", FONT)
     h = re.sub(r'<script type="application/ld\+json">.*?</script>', "", h, flags=re.S)
     h = re.sub(r'<link rel="(?:canonical|manifest|icon|apple-touch-icon|preconnect|alternate)[^>]*>|<meta property="og:[^>]*>|<meta name="twitter:[^>]*>', "", h)
     h = re.sub(r"<script[^>]*src=[^>]*></script>", "", h)
@@ -48,9 +50,8 @@ for name, layout in (("today", ""), ("ledger", "ledger"), ("hours", "hours")):
     open(f"{out}/{name}.html", "w").write(h)
     print(name, f"{len(h.encode()):,}", "cards", h.count('<li class="event'))
 im = Image.open("banner.jpg").convert("RGB"); im.thumbnail((1500, 1500)); im.save(f"{out}/banner.jpg", quality=62, optimize=True)
-shutil.copy("static/fonts/barlow-condensed-700.woff2", f"{out}/barlow.woff2")
 shutil.copy("proto/demo.html", f"{out}/index.html")
-page = open(f"{out}/index.html").read()
+page = open(f"{out}/index.html").read().replace("barlow.woff2", FONT)
 m = json.load(open("proto/moves.json"))
 for k, v in (("__COUNTS__", json.load(open("proto/counts.json"))), ("__MOVES__", m["moves"]), ("__PARTS__", m["parts"])):
     page = page.replace(k, json.dumps(v, ensure_ascii=False).replace("</", "<\\/"))

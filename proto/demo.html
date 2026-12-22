@@ -39,7 +39,7 @@ section{padding:46px 0 0}section:last-of-type{padding-bottom:60px}
 .two h3{margin:0 0 6px;font-size:18px}.two p{margin:0 0 10px}
 table{width:100%;border-collapse:collapse;font-size:15px}th{text-align:left;font-size:14px;color:var(--dim);font-weight:600}
 th,td{padding:9px 14px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}td:first-child{font-weight:600;width:34%}
-@media(max-width:700px){.wrap{padding:0 14px}#size{display:none}.seg{flex:1 1 auto}.seg button{flex:1;padding:0 9px;font-size:14px}.stage{padding:0}.phone #fit{border:0;border-radius:0;box-shadow:none}.counts,.two{grid-template-columns:minmax(0,1fr)}
+@media(max-width:700px){.bar{position:static}.w{display:none}#what{display:none}.wrap{padding:0 14px}#size{display:none}.seg{flex:1 1 auto}.seg button{flex:1;padding:0 9px;font-size:14px}.stage{padding:0}.phone #fit{border:0;border-radius:0;box-shadow:none}.counts,.two{grid-template-columns:minmax(0,1fr)}
 thead{display:none}tr{display:block;padding:9px 0;border-bottom:1px solid var(--line)}td{display:block;border:0;padding:1px 0}td:first-child{width:auto}td[data-l]::before{content:attr(data-l) ": ";color:var(--dim)}}
 </style>
 </head>
@@ -47,7 +47,7 @@ thead{display:none}tr{display:block;padding:9px 0;border-bottom:1px solid var(--
 <div class="wrap"><header><h1>A cleaner event list for NYC Fun Events</h1>
 <p>Try it: tap an event, open the filters, scroll. It uses about a third of the real listings for Tuesday, December 22 and Wednesday the 23rd, with the clock set to 5:30 PM. Nothing on the live site has changed.</p></header></div>
 <div class="bar"><div class="wrap">
-<div class="seg" id="which" role="group" aria-label="Version"><button type="button" data-v="today">Today's page</button><button type="button" data-v="ledger" aria-pressed="true">A: One line each</button><button type="button" data-v="hours">B: Hour by hour</button></div>
+<div class="seg" id="which" role="group" aria-label="Version"><button type="button" data-v="today">Today's page</button><button type="button" data-v="ledger" aria-pressed="true">A: One line<span class="w"> each</span></button><button type="button" data-v="hours">B: By hour</button></div>
 <div class="seg" id="size" role="group" aria-label="Screen"><button type="button" data-v="phone" aria-pressed="true">Phone</button><button type="button" data-v="pc">Computer</button></div>
 <div class="seg" id="look" role="group" aria-label="Colors"><button type="button" data-v="classic" aria-pressed="true">Dark</button><button type="button" data-v="light">Light</button></div>
 <p id="what"></p>
@@ -58,7 +58,7 @@ thead{display:none}tr{display:block;padding:9px 0;border-bottom:1px solid var(--
 <p class="note">Whole events in view while scrolling, averaged over ten screens of the full December 22 page. Phone is 390 × 844, computer is 1440 × 900. Today's Simple view fits about as many on a phone, but it hides the price, the neighborhood and the category.</p></section>
 <section><h2>What differs between A and B</h2><div class="two">
 <div><h3>A: One line each</h3><p>Same order as today: borough, then category, then time. On a computer each event is one line with times, venues and prices in columns. The type (jazz, comedy) moves to the details panel, since the category heading already says most of it.</p></div>
-<div><h3>B: Hour by hour</h3><p>Big hours down the side, all boroughs together. Each hour opens with six events from different categories, picks first, and a button for the rest. The type stays in the row, in its color, because there are no category headings.</p></div></div></section>
+<div><h3>B: By hour</h3><p>Big hours down the side, all boroughs together. Each hour opens with six events from different categories, picks first, and a button for the rest. The type stays in the row, in its color, because there are no category headings.</p></div></div></section>
 <section><h2>Where each control went</h2><table><thead><tr><th>Today</th><th>Computer</th><th>Phone</th></tr></thead><tbody id="moves"></tbody></table></section>
 <section><h2>Where each part of a card went</h2><table><thead><tr><th>Today</th><th>New</th></tr></thead><tbody id="parts"></tbody></table></section>
 </div>
