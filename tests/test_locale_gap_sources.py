@@ -123,8 +123,8 @@ class ArtwrldTest(unittest.TestCase):
         self.assertEqual((e["lat"], e["lng"]), (40.75, -74.0))
         self.assertEqual(e["url"], "https://www.artwrld.com/exhibit/dana-levy")
 
-    def test_untimed_opening_and_table_rows(self):
-        self.assertTrue(self.by_venue["Creative Time"]["time_unknown"])
+    def test_table_rows_kept_and_first_days_without_a_reception_dropped(self):
+        self.assertNotIn("Creative Time", self.by_venue)
         self.assertEqual(self.by_venue["ClampArt"]["date"], "2027-01-07T23:00:00+00:00")
 
     def test_beyond_window_dropped(self):

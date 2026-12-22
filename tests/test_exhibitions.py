@@ -89,27 +89,35 @@ class OnViewSection(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         when = (datetime.now(timezone.utc) + timedelta(hours=3)).isoformat()
+        run = lambda name, ends, **kw: {"name": name, "date": None, "ends": ends, "url": "https://x.example/" + name.replace(" ", "-"),
+                                        "venue": "Somewhere", "_exhibition": True, **kw}
         cls.html = T.render_page({"generated_at": when, "venues": [
             {"venue": "Museum Exhibitions", "url": "https://m.example/", "error": None, "events": [
-                {"name": "Later Show", "date": None, "ends": "2027-05-01", "url": "https://m.example/1", "venue": "Whitney Museum of American Art",
-                 "category": "art", "_exhibition": True},
-                {"name": "Closing Soon", "date": None, "ends": "2027-01-03", "url": "https://m.example/2", "venue": "Whitney Museum of American Art",
-                 "category": "art", "_exhibition": True},
-            ]},
+                run("Quiet Paintings", "2099-05-01", category="art"), run("Strange Puppets", "2099-05-01", category="family")]},
+            {"venue": "The Skint NYC (Ongoing)", "url": "https://s.example/", "error": None, "events": [
+                run("Later Rink", "2099-05-01", category="outdoors"), run("Closing Market", "2099-01-03", category="markets"),
+                run("Strange Puppets", "2099-05-01", category="family"), run("Big Sculpture", "2099-05-01", category="art"),
+                run("Holiday Train Show", "2099-02-21", category="art")]},
             {"venue": "Rockwood", "url": "https://r.example/", "error": None,
              "events": [{"name": "Folk Night", "date": when, "venue": "Rockwood", "url": "https://r.example/1", "category": "music"}]},
         ]})
+        section = cls.html[cls.html.index('<section class="ongoing">'):]
+        cls.section = section[:section.index("</section>")]
 
     def test_appears_in_its_own_section_not_date_tba(self):
-        self.assertIn("On view now", self.html)
-        section = self.html[self.html.index('<section class="ongoing">'):]
-        self.assertIn("Closing Soon", section[:section.index("</section>")])
+        self.assertIn("On view now", self.section)
+        self.assertIn("Closing Market", self.section)
         self.assertNotIn("Date TBA", self.html[:self.html.index('<section class="ongoing">')].split("<body")[1].split("<main")[0])
 
+    def test_exhibitions_are_left_to_their_own_page(self):
+        for name in ("Quiet Paintings", "Strange Puppets", "Big Sculpture"):
+            self.assertNotIn(name, self.section)
+        self.assertIn("Holiday Train Show", self.section)
+        self.assertIn('href="exhibitions/"', self.section)
+
     def test_closing_soonest_first_with_the_date_on_the_card(self):
-        section = self.html[self.html.index('<section class="ongoing">'):]
-        self.assertLess(section.index("Closing Soon"), section.index("Later Show"))
-        self.assertIn("thru 1/3", section)
+        self.assertLess(self.section.index("Closing Market"), self.section.index("Later Rink"))
+        self.assertIn("thru 1/3", self.section)
 
     def test_shows_on_the_opening_view(self):
         self.assertIn("timeFilter === 'today'", self.html[self.html.index("const showOngoing"):][:160])

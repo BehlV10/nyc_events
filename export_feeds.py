@@ -42,7 +42,7 @@ def build_rss(events, site_url=None, title=None, description=None, path=""):
     for e in events:
         t = e["_time"]
         venue = e.get("venue") or e.get("_source_venue") or "New York"
-        when = "time TBA" if e.get("_time_unknown") else t.strftime("%-I:%M %p")
+        when = ("all day" if e.get("all_day") else "time TBA") if e.get("_time_unknown") else t.strftime("%-I:%M %p")
         item_title = f"{e.get('name')} — {venue} ({t.strftime('%a %b')} {t.day}, {when})"
         desc = e.get("description") or f"{e.get('name')} at {venue}."
         price = price_with_availability(e)
