@@ -3,6 +3,7 @@ import os
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from datetime import date, datetime, timedelta, timezone
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -56,6 +57,23 @@ class NotEvents(unittest.TestCase):
     def test_park_amenities_are_not_typed_in_as_events(self):
         names = {row[0] for v in scrapers.MANUAL_RECURRING_EVENTS for row in v[3]}
         self.assertFalse([n for n in names if "Ping Pong" in n and "Bryant" in n or "Speed Chess" in n])
+
+
+class CommunityPaperRuns(unittest.TestCase):
+    def test_daily_all_day_runs_are_dropped_and_timed_or_single_ones_kept(self):
+        day = (datetime.now(scrapers.EASTERN) + timedelta(days=2)).strftime("%Y-%m-%d")
+        daily = {"rules": [{"type": "Custom"}]}
+
+        def item(title, clock, all_day, recurrence):
+            return {"title": title, "url": "https://events.amny.com/event/x/", "all_day": all_day, "recurrence": recurrence,
+                    "start_date": f"{day} {clock}", "end_date": f"{day} 23:59:59", "timezone": "America/New_York",
+                    "venue": {"venue": "Hall"}}
+        data = {"events": [item("The Elf Experience", "00:00:00", True, daily), item("Lantern Festival", "17:30:00", False, daily),
+                           item("Street Fair", "00:00:00", True, None)]}
+        resp = mock.Mock(json=lambda: data)
+        with mock.patch.object(scrapers._SESSION, "get", return_value=resp):
+            events = scrapers.scrape_tribe_events_api("https://events.amny.com/wp-json/tribe/events/v1/events", "ua")
+        self.assertEqual({e["name"] for e in events}, {"Lantern Festival", "Street Fair"})
 
 
 class AllDayRuns(unittest.TestCase):

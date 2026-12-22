@@ -12382,8 +12382,8 @@ def drop_overlapping_shifted_ends(events, tz=EASTERN):
     return events
 
 
-# amNY, Brooklyn Paper, Bronx Times and QNS: their "all day" means open through the day (Santa photos,
-# light shows), listed afresh each day, not a missing time
+# amNY, Brooklyn Paper, Bronx Times and QNS list months-long runs (MoMA shows, The Elf Experience, Broadway)
+# afresh every day as "all day": something that is open, not an event that day
 _COMMUNITY_PAPER_HOSTS = ("events.amny.com", "events.brooklynpaper.com", "events.bxtimes.com", "events.qns.com")
 
 
@@ -12440,6 +12440,9 @@ def scrape_tribe_events_api(url, ua, only_nyc=False, max_pages=4, tz=None, add_s
                 if only_nyc:
                     dt = _nyc_tribe_start(item, dt)
             except Exception:
+                continue
+            if item.get("all_day") and (item.get("recurrence") or {}).get("rules") \
+                    and any(h in url for h in _COMMUNITY_PAPER_HOSTS):
                 continue
             start_shift = dt - listed_dt
             if dt.hour == 0 and dt.minute == 0:
@@ -12531,11 +12534,6 @@ def scrape_tribe_events_api(url, ua, only_nyc=False, max_pages=4, tz=None, add_s
             if ev_lat is not None and ev_lng is not None:
                 ev_dict["lat"] = ev_lat
                 ev_dict["lng"] = ev_lng
-            if item.get("all_day") and (dt.hour, dt.minute) == (0, 0) and any(h in url for h in _COMMUNITY_PAPER_HOSTS):
-                if ev_dict["category"] == "art" or re.search(r"(?i)\bexhibition\b", full_desc[:400]):
-                    if _MUSEUMISH_VENUE_RE.search(v_name or ""):
-                        continue  # a museum show open for months; /exhibitions/ reads the museum itself
-                ev_dict["time_unknown"] = ev_dict["all_day"] = True
             events.append(ev_dict)
         drop_overlapping_shifted_ends(events, tz=feed_tz)
     except Exception as e:
