@@ -11,6 +11,7 @@ eventPanel(host) wires the panel up; the page tells it how its cards look:
   info(li)       {title, url, iso, when, epoch, endEpoch, lat, lng, venue, price, paid, cal, slug, sharePage, pic, about,
                  altHTML, whereHTML, noteHTML}
   dayWord(iso, epoch)   "Tonight"                 saved(li), save(li)   the card's own star
+  night(el, ev)  optional (prototype, no page passes it yet): adds "Make a night of it", which draws what's on after ev into el
 """
 
 CSS = r"""
@@ -179,8 +180,10 @@ JS = r"""
             <button type="button" data-act="save"></button>
             ${ev.cal ? '<button type="button" data-act="cal" aria-expanded="false">Calendar</button>' : ''}
             <button type="button" data-act="share">Share</button>
+            ${host.night && ev.lat && ev.epoch ? '<button type="button" class="ev-night-btn" data-act="night" aria-expanded="false">Make a night of it</button>' : ''}
           </div>
           <div class="ev-cal" hidden><button type="button" data-cal="google">Google Calendar</button><button type="button" data-cal="ics">Apple or Outlook</button></div>
+          ${host.night ? '<div class="ev-night" hidden></div>' : ''}
           ${site ? `<p class="ev-src">From ${esc(site)}. Check there before you go: times and prices can change.</p>` : ''}
           ${ev.noteHTML || ''}
           <p class="ev-about">${esc(ev.about)}</p>
@@ -250,6 +253,14 @@ JS = r"""
         if (b.dataset.near) open(near[+b.dataset.near].li);
         else if (b.dataset.cal) evAddToCal(b.dataset.cal, host.info(current()));
         else if (b.dataset.act === 'share') share(b);
+        else if (b.dataset.act === 'night') {
+          const plan = box.querySelector('.ev-night'), old = box.querySelector('.ev-near');
+          if (old) { old.previousElementSibling.remove(); old.remove(); }   // the plan says the same and more
+          b.remove();
+          plan.hidden = false;
+          host.night(plan, host.info(current()));
+          plan.scrollIntoView({ block: 'nearest' });
+        }
         else if (b.dataset.act === 'save') { host.save(current()); paint(); }
         else if (b.dataset.act === 'cal') {
           const row = box.querySelector('.ev-cal');
