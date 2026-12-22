@@ -283,4 +283,4 @@ class HubRedirectTests(unittest.TestCase):
             rules = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "_redirects")).read()
             self.assertIn("/dj-techno-nights-nyc/* /edm/:splat 301", rules)
             self.assertTrue(os.path.exists(os.path.join(d, "edm", "index.html")))
-            self.assertNotIn("dj-techno-nights-nyc", open(os.path.join(d, "sitemap.xml")).read())
+            self.assertNotIn("dj-techno-nights-nyc", open(os.path.join(d, "sitemap-guides.xml")).read())

@@ -47,9 +47,9 @@ class ThinGuard(unittest.TestCase):
         html = seo.render_hub_page("goth", _sample(), SITE, info_out=info)
         self.assertTrue(info["thin"])
         self.assertIn('content="noindex, follow"', html)
-        sm = seo.build_sitemap(SITE, exclude={"goth"})
-        self.assertNotIn("/goth/", sm)
-        self.assertIn("/jazz/", sm)
+        paths = seo.guide_paths(exclude={"goth"})
+        self.assertNotIn("goth/", paths)
+        self.assertIn("jazz/", paths)
         self.assertNotIn("/goth/", seo.build_llms_txt(1, 1, SITE, exclude={"goth"}))
 
     def test_full_hub_is_indexed(self):
@@ -113,7 +113,7 @@ class VenuePages(unittest.TestCase):
             self.assertIn("SUMMARY:Show B", open(os.path.join(d, "venues", "bowery-ballroom", "events.ics")).read())
             thin = open(os.path.join(d, "venues", "mercury-lounge", "index.html")).read()
             self.assertIn('content="noindex, follow"', thin)
-            sm = open(os.path.join(d, "sitemap.xml")).read()
+            sm = open(os.path.join(d, "sitemap-places.xml")).read()
             self.assertIn("https://nycfunevents.com/venues/", sm)
             self.assertIn("https://nycfunevents.com/venues/bowery-ballroom/", sm)
             self.assertNotIn("venues/mercury-lounge", sm)

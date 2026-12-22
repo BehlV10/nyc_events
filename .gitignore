@@ -14,6 +14,8 @@ __pycache__/
 /feed.xml
 /events.ics
 /sitemap.xml
+/sitemap-*.xml
+/sitemap_dates.json
 /robots.txt
 /llms.txt
 /og-*.jpg
