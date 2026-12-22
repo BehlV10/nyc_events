@@ -120,6 +120,8 @@ class Duplicates(unittest.TestCase):
 
     def test_stand_in_goes_when_the_real_night_is_listed(self):
         ours = party("Techno & House Sessions", "Bossa Nova Civic Club"); ours["url"] = "https://www.bossanovacivicclub.com/"
+        self.assertTrue(D._placeholder({"url": "https://www.instagram.com/bossanovacivicclub/"}))
+        self.assertFalse(D._placeholder({"url": "https://ra.co/events/2599615"}))
         self.assertEqual(D.one_per_party([ours, party("Mike Servito", "Bossa Nova Civic Club")])[0]["name"], "Mike Servito")
         self.assertEqual(len(D.one_per_party([ours])), 1)
 
