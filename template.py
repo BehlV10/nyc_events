@@ -9258,8 +9258,9 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
           const price = li.querySelector('.price')?.textContent.trim() || '';
           const isFree = li.dataset.free === 'true';
           const pill = li.querySelector('.cat-pill');
-          // Category color: inline on some pills, from the pill's class on others.
-          const color = (pill && (pill.style.getPropertyValue('--cat-c').trim() || getComputedStyle(pill).color)) || '';
+          // The category's own color, not the pill's text color: the light theme mixes that with black, and
+          // MapLibre can't read a color-mix() result, so it drew every pin black.
+          const color = (pill && getComputedStyle(pill).getPropertyValue('--cat-c').trim()) || '';
 
           venueMap.get(key).events.push({{
             title, url, when, price, isFree, date: dayDate, color
