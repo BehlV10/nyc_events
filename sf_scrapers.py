@@ -18,6 +18,7 @@ import cities
 import scrapers as nyc_scrapers
 from sf_direct_enrichment import is_blocked_aggregator_url, resolve_lead_events
 from sf_direct_venue_pages import SF_DIRECT_VENUE_PAGE_SOURCES
+from sf_weekly_nights import SF_WEEKLY_NIGHT_SOURCES
 from sf_campus_calendars import scrape_livewhale, scrape_localist
 from scrapers import (
     ALLEVENTS_CATEGORY_PAGES,
@@ -2785,25 +2786,6 @@ def scrape_bibliocommons_sf(url, ua, lib_id="oaklandlibrary", city_suffix="Oakla
     return events
 
 
-_BAY_AREA_SWING_AND_DANCE = [
-    # (name, weekday 0=Mon..6=Sun, hour, minute, venue, address, lat, lng, price, url)
-    ("Lindy in the Park (Free Swing Dancing)", 6, 11, 0, "Golden Gate Park (JFK Dr near de Young)", "50 Hagiwara Tea Garden Dr, San Francisco, CA 94118", 37.7715, -122.4687, "Free", "https://www.lindyinthepark.com/"),
-    ("Woodchopper's Ball (Live Swing Dance)", 1, 21, 0, "Verdi Club", "2424 Mariposa St, San Francisco, CA 94110", 37.7634, -122.4063, "$15", "https://www.woodchoppersball.com/"),
-    ("Cat's Corner Swing Dance Party", 2, 21, 0, "Cat's Corner (SF)", "2565 Mission St, San Francisco, CA 94110", 37.7560, -122.4188, "$15", "https://www.catscornersf.com/"),
-    ("The 9:20 Special (Swing & Lindy Hop)", 3, 21, 0, "Russian Center of San Francisco", "2450 Sutter St, San Francisco, CA 94115", 37.7854, -122.4408, "$15", "https://www.920special.com/"),
-    ("Wednesday Night Hop (Live Swing Dance)", 2, 20, 30, "Wednesday Night Hop (Palo Alto)", "4000 Middlefield Rd, Palo Alto, CA 94303", 37.4193, -122.1132, "$15", "https://wednesdaynighthop.com/"),
-    ("Mission City Swing (West Coast Swing)", 2, 20, 0, "Mission City Swing (SF)", "3435 Cesar Chavez St, San Francisco, CA 94110", 37.7484, -122.4184, "$15", "https://www.missioncityswing.com/"),
-    ("Mission Fusion Social Dance", 4, 21, 0, "Mission Fusion (SF)", "3435 Cesar Chavez St, San Francisco, CA 94110", 37.7484, -122.4184, "$15", "https://missionfusion.com/"),
-    ("Cigar Bar & Grill Live Salsa Night (Fri)", 4, 21, 30, "Cigar Bar & Grill", "850 Montgomery St, San Francisco, CA 94133", 37.7971, -122.4036, "$15", "https://www.cigarbarandgrill.com/"),
-    ("Cigar Bar & Grill Live Salsa Night (Sat)", 5, 21, 30, "Cigar Bar & Grill", "850 Montgomery St, San Francisco, CA 94133", 37.7971, -122.4036, "$15", "https://www.cigarbarandgrill.com/"),
-    ("Space 550 Salsa & Bachata Night (Fri)", 4, 21, 30, "Space 550", "550 Barneveld Ave, San Francisco, CA 94124", 37.7438, -122.4018, "$15", "https://space550.com/"),
-    ("Space 550 Salsa & Bachata Night (Sat)", 5, 21, 30, "Space 550", "550 Barneveld Ave, San Francisco, CA 94124", 37.7438, -122.4018, "$15", "https://space550.com/"),
-    ("Bissap Baobab Afrobeat & Salsa Social (Fri)", 4, 22, 0, "Bissap Baobab", "2243 Mission St, San Francisco, CA 94110", 37.7610, -122.4191, "$10", "https://www.bissapbaobab.com/"),
-    ("Alberto's Nightclub Salsa & Bachata (Thu)", 3, 20, 30, "Alberto's Nightclub", "736 W Dana St, Mountain View, CA 94041", 37.3924, -122.0789, "$15", "https://www.albertos.com/"),
-    ("Alberto's Nightclub Salsa & Bachata (Fri)", 4, 21, 0, "Alberto's Nightclub", "736 W Dana St, Mountain View, CA 94041", 37.3924, -122.0789, "$15", "https://www.albertos.com/"),
-]
-
-
 def scrape_bacds(url, ua):
     """Bay Area Country Dance Society: its own feed of contra and English dances. Halls, towns and
     times differ every week. Titles read "Berkeley English: <caller>", so "Dance" is added."""
@@ -2817,68 +2799,20 @@ def scrape_bacds(url, ua):
     return events
 
 
-def scrape_bay_area_swing_and_dance(_url, _ua):
-    """Weekly Bay Area swing dancing, Lindy Hop, West Coast Swing, salsa, bachata, fusion & contra nights."""
-    today = datetime.now(PACIFIC).date()
-    events = []
-    for offset in range(min(HORIZON_DAYS, 28)):
-        d = today + timedelta(days=offset)
-        wd = d.weekday()
-        for name, target_wd, h, mi, venue, address, lat, lng, price, url in _BAY_AREA_SWING_AND_DANCE:
-            if wd != target_wd:
-                continue
-            dt = datetime(d.year, d.month, d.day, h, mi, tzinfo=PACIFIC).astimezone(timezone.utc)
-            events.append({
-                "name": name,
-                "date": dt.isoformat(),
-                "url": url,
-                "venue": venue,
-                "address": address,
-                "lat": lat,
-                "lng": lng,
-                "price": price,
-                "category": "dance",
-            })
-    return events
+def scrape_verdi_club(url, ua, **kwargs):
+    """The hall's calendar, without the Woodchopper's Ball: it repeats every Tuesday there, closed weeks
+    included. The Ball's own band schedule is read in sf_weekly_nights."""
+    return [e for e in scrape_jsonld_sf(url, ua, **kwargs) if not re.search(r"woodchopper", e["name"], re.I)]
 
 
-_BAY_AREA_TRIVIA = [
-    # (name, weekday 0=Mon..6=Sun, hour, minute, venue, address, lat, lng, url)
-    ("Brainstormer Pub Quiz at Standard Deviant Brewing", 1, 19, 0, "Standard Deviant Brewing", "280 14th St, San Francisco, CA 94103", 37.7684, -122.4196, "https://www.brainstormer.com/"),
-    ("Brainstormer Pub Quiz at Black Hammer Brewing", 2, 19, 0, "Black Hammer Brewing", "544 Bryant St, San Francisco, CA 94107", 37.7807, -122.3968, "https://www.brainstormer.com/"),
-    ("Geeks Who Drink Trivia at Fort Point Valencia", 2, 19, 0, "Fort Point Beer Co. (Valencia)", "742 Valencia St, San Francisco, CA 94110", 37.7611, -122.4218, "https://www.geekswhodrink.com/"),
-    ("Trivia Night at Woods Lowside", 2, 19, 30, "Woods Lowside", "530 Haight St, San Francisco, CA 94117", 37.7720, -122.4311, "https://www.woodsbeer.com/"),
-    ("Trivia Night at Temescal Brewing (Oakland)", 1, 19, 0, "Temescal Brewing", "4115 Telegraph Ave, Oakland, CA 94609", 37.8299, -122.2647, "https://www.temescalbrewing.com/"),
-    ("Brainstormer Trivia at Gilman Brewing (Berkeley)", 2, 19, 0, "Gilman Brewing Company", "912 Gilman St, Berkeley, CA 94710", 37.8797, -122.2994, "https://www.brainstormer.com/"),
-    ("Geeks Who Drink Trivia at Freewheel Brewing (Redwood City)", 1, 19, 0, "Freewheel Brewing Company", "3736 Florence St, Redwood City, CA 94063", 37.4757, -122.2121, "https://www.geekswhodrink.com/"),
-    ("Trivia Night at Guildhouse (San Jose)", 2, 19, 0, "Guildhouse", "420 S 1st St, San Jose, CA 95113", 37.3301, -121.8855, "https://www.guildhouse.gg/"),
-    ("King Trivia at San Pedro Social (San Jose)", 1, 19, 0, "San Pedro Social", "163 W Santa Clara St, San Jose, CA 95113", 37.3357, -121.8942, "https://kingtrivia.com/"),
-    ("Trivia Night at Pond Farm Brewing (San Rafael)", 2, 18, 30, "Pond Farm Brewing Co.", "1848 4th St, San Rafael, CA 94901", 37.9739, -122.5364, "https://www.pondfarmbrewing.com/"),
-]
-
-
-def scrape_bay_area_trivia(_url, _ua):
-    """Weekly Bay Area pub trivia nights across SF, Oakland, Berkeley, Peninsula, South Bay & Marin."""
-    today = datetime.now(PACIFIC).date()
-    events = []
-    for offset in range(min(HORIZON_DAYS, 28)):
-        d = today + timedelta(days=offset)
-        wd = d.weekday()
-        for name, target_wd, h, mi, venue, address, lat, lng, url in _BAY_AREA_TRIVIA:
-            if wd != target_wd:
-                continue
-            dt = datetime(d.year, d.month, d.day, h, mi, tzinfo=PACIFIC).astimezone(timezone.utc)
-            events.append({
-                "name": name,
-                "date": dt.isoformat(),
-                "url": url,
-                "venue": venue,
-                "address": address,
-                "lat": lat,
-                "lng": lng,
-                "price": "Free",
-                "category": "games",
-            })
+def scrape_wednesday_night_hop(url, ua):
+    """Wednesday Night Hop (Palo Alto): the calendar page's own event data. "WNH is closed" weeks are entries
+    too, and so are the class series; only the dance parties are kept."""
+    events = scrape_jsonld_sf(url, ua, venue="First United Methodist Church", category="dance",
+                              address="625 Hamilton Ave, Palo Alto, CA 94301", lat=37.4493, lng=-122.1567)
+    events = [e for e in events if re.search(r"/event/\d{8}-", e["url"]) and not re.search(r"\bclosed\b", e["name"], re.I)]
+    for e in events:
+        e["name"], e["category"] = f"Wednesday Night Hop: {e['name']}"[:120], "dance"
     return events
 
 
@@ -3375,9 +3309,9 @@ SF_VENUES = [
     {"name": "Santa Clara County Library", "url": "https://sccl.bibliocommons.com/v2/events", "ua": UA_CHROME, "scraper": scrape_bibliocommons_sf, "kwargs": {"lib_id": "sccl", "city_suffix": "Santa Clara County, CA", "max_pages": 10}},
     {"name": "Marin County Free Library", "url": "https://marinlibrary.bibliocommons.com/v2/events", "ua": UA_CHROME, "scraper": scrape_bibliocommons_sf, "kwargs": {"lib_id": "marinlibrary", "city_suffix": "Marin County, CA", "max_pages": 10}},
     # --- Bay Area Social Dancing, Swing, Trivia & Board Games ---
-    {"name": "Bay Area Swing & Social Dancing", "url": "https://www.lindyinthepark.com/", "ua": UA_CHROME, "scraper": scrape_bay_area_swing_and_dance},
+    *SF_WEEKLY_NIGHT_SOURCES,
+    {"name": "Wednesday Night Hop", "url": "https://wednesdaynighthop.com/calendar", "ua": UA_CHROME, "scraper": scrape_wednesday_night_hop},
     {"name": "Bay Area Country Dance Society", "url": "https://bacds.org/ical", "ua": UA_CHROME, "scraper": scrape_bacds},
-    {"name": "Bay Area Pub Trivia", "url": "https://www.brainstormer.com/", "ua": UA_CHROME, "scraper": scrape_bay_area_trivia},
     {"name": "Bay Area Board Games", "url": "https://thegamepost.com/", "ua": UA_CHROME, "scraper": scrape_bay_area_board_games},
     # --- Direct Bay Area Venue Scrapers ---
     {"name": "Alamo Drafthouse SF", "url": "https://drafthouse.com/s/mother/v2/schedule/market/sf", "ua": UA_CHROME, "scraper": scrape_alamo_sf},
@@ -3447,7 +3381,7 @@ SF_VENUES = [
     {"name": "The UC Theatre (Berkeley)", "url": "https://theuctheatre.org/events", "ua": UA_CHROME, "scraper": scrape_uc_theatre},
     {"name": "SF Public Library", "url": "https://sfpl.org/events", "ua": UA_CHROME, "scraper": scrape_sfpl_events},
     {"name": "Great Star Theater", "url": "https://www.greatstartheater.org/events", "ua": UA_CHROME, "scraper": scrape_jsonld_sf, "kwargs": {"venue": "Great Star Theater", "address": "636 Jackson St, San Francisco, CA 94133", "lat": 37.7960, "lng": -122.4060, "category": "theater"}},
-    {"name": "Verdi Club", "url": "https://verdiclub.net/calendar/", "ua": UA_CHROME, "scraper": scrape_jsonld_sf, "kwargs": {"venue": "Verdi Club", "address": "2424 Mariposa St, San Francisco, CA 94110", "lat": 37.7634, "lng": -122.4050, "category": "dance"}},
+    {"name": "Verdi Club", "url": "https://verdiclub.net/calendar/", "ua": UA_CHROME, "scraper": scrape_verdi_club, "kwargs": {"venue": "Verdi Club", "address": "2424 Mariposa St, San Francisco, CA 94110", "lat": 37.7634, "lng": -122.4050, "category": "dance"}},
     {"name": "Mr. Tipple's Jazz Club", "url": "https://mrtipplessf.com/wp-json/tribe/events/v1/events", "ua": UA_CHROME, "scraper": scrape_tribe_events_api, "kwargs": {"only_nyc": False, "tz": PACIFIC, "max_pages": 2}},
     {"name": "Keys Jazz Bistro", "url": "https://keysjazzbistro.com/calendar/", "ua": UA_CHROME, "scraper": scrape_ics_sf, "kwargs": {"venue": "Keys Jazz Bistro", "address": "498 Broadway, San Francisco, CA 94133", "lat": 37.7980, "lng": -122.4054, "category": "music", "event_url": "https://keysjazzbistro.com/"}},
     {"name": "Bird & Beckett Books & Records", "url": "https://birdbeckett.com/wp-json/tribe/events/v1/events", "ua": UA_CHROME, "scraper": scrape_tribe_events_api, "kwargs": {"only_nyc": False, "tz": PACIFIC, "max_pages": 2}},
