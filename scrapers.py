@@ -2357,6 +2357,99 @@ def _resolve_allevents_links(results, ua=None, page_limit=None, detail_limit=Non
     return relinked
 
 
+EVENTBRITE_SESSIONS_PATH = os.path.join(CACHE_DIR, "_eventbrite_sessions.json")
+EVENTBRITE_SESSIONS_PER_RUN = 60
+
+
+def _eventbrite_sessions(event_id, ua, sleep=time.sleep):
+    """{"sessions": [[event id, local start], ...], "complete": bool} for an Eventbrite event: its one start, or
+    every upcoming date of the series it belongs to. An event page itself only shows the series' first date."""
+    def _get(path):
+        resp = _SESSION.get(f"https://www.eventbrite.com/api/v3/{path}", headers=_eventbrite_api_headers(ua), timeout=12)
+        resp.raise_for_status()
+        return resp.json()
+
+    ev = _get(f"events/{event_id}/")
+    series = str(ev.get("series_id") or (event_id if ev.get("is_series_parent") else "") or "")
+    if not series:
+        return {"sessions": [[str(event_id), (ev.get("start") or {}).get("local")]], "complete": True}
+    sleep(EVENTBRITE_API_GAP)
+    page = _get(f"series/{series}/events/?time_filter=current_future&order_by=start_asc&page_size=50")
+    return {"sessions": [[str(x.get("id")), (x.get("start") or {}).get("local")] for x in page.get("events") or []],
+            "complete": not (page.get("pagination") or {}).get("has_more_items")}
+
+
+def _fill_eventbrite_sessions(results, ua=None, path=None, limit=None, lookup=None, sleep=time.sleep):
+    """AllEvents lists each date of an Eventbrite series without its time. Take the time (and the link to that
+    date) from the series' own sessions. A date Eventbrite doesn't have is AllEvents repeating a one-off or a
+    finished series, so that listing goes. Runs after _resolve_allevents_links; answers are cached."""
+    ua, path = ua or UA_CHROME, path or EVENTBRITE_SESSIONS_PATH
+    limit = EVENTBRITE_SESSIONS_PER_RUN if limit is None else limit
+    lookup = lookup or _eventbrite_sessions
+    now, today = time.time(), datetime.now(EASTERN).date()
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            cache = json.load(f)
+    except (OSError, ValueError):
+        cache = {}
+    todo = []
+    for r in results:
+        if not str(r.get("venue") or "").startswith("AllEvents"):
+            continue
+        for e in r.get("events") or []:
+            m = _EB_EVENT_ID_RE.search(e.get("url") or "")
+            when = _parse_iso(e.get("date")) if m and e.get("time_unknown") else None
+            if when and when.astimezone(EASTERN).date() >= today:
+                todo.append((when.astimezone(EASTERN).date(), m.group(1), r, e))
+    todo.sort(key=lambda t: t[0])
+    fetched = 0
+    for _day, event_id, _r, _e in todo:
+        if now - (cache.get(event_id) or {}).get("ts", 0) < EVENTBRITE_DETAIL_TTL:
+            continue
+        if fetched >= limit or _past_run_deadline():
+            break
+        if fetched:
+            sleep(EVENTBRITE_API_GAP)
+        fetched += 1
+        try:
+            cache[event_id] = {**lookup(event_id, ua), "ts": now}
+        except SiteRefused:
+            break
+        except requests.HTTPError as exc:
+            if exc.response is not None and exc.response.status_code in (401, 403, 405, 429):
+                break
+        except Exception:
+            continue
+    filled = dropped = 0
+    for day, event_id, r, e in todo:
+        hit = cache.get(event_id)
+        if not hit or now - hit.get("ts", 0) >= 2 * EVENTBRITE_DETAIL_TTL:
+            continue
+        starts = sorted((start, sid) for sid, start in hit["sessions"] if start and start[:10] == day.isoformat())
+        if any(start[11:16] == "00:00" for start, _sid in starts):
+            continue  # the organizer left the hour at midnight; the listing stays without a time
+        if starts:
+            for extra, (start, sid) in enumerate(starts):
+                target = e if not extra else dict(e)
+                target["date"] = datetime.fromisoformat(start[:19]).replace(tzinfo=EASTERN).astimezone(timezone.utc).isoformat()
+                target["url"] = f"https://www.eventbrite.com/e/{sid}"
+                target.pop("time_unknown", None)
+                if extra:
+                    r["events"].append(target)
+            filled += 1
+        elif hit.get("complete"):
+            r["events"] = [x for x in r["events"] if x is not e]
+            dropped += 1
+    try:
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump({k: v for k, v in cache.items() if now - v.get("ts", 0) < 3 * EVENTBRITE_DETAIL_TTL}, f)
+    except OSError:
+        pass
+    print(f"Eventbrite sessions: {len(todo)} listings without a time, {fetched} events looked up, {filled} timed, "
+          f"{dropped} dropped (Eventbrite has no session that day)")
+    return filled
+
+
 GUIDE_ORGANIZERS_PATH = os.path.join(CACHE_DIR, "_eventbrite_guide_events.json")
 GUIDE_LOOKUPS_PER_RUN = 60
 GUIDE_LOOKUPS_PER_VENUE = 3       # different shows looked up per venue in a source, over the file's lifetime
@@ -8790,6 +8883,17 @@ def scrape_luma(url, ua):
     return events
 
 
+def _swing_clock(text):
+    """(19, 30) from "7:30-9:30 pm", (21, 30) from "9:30-12:00 midnight", (20, 30) from "8:30 to 12:30am": the
+    first time in a dance's listing, the start of its range. A start left without am/pm is in the evening."""
+    text = re.sub(r"(\d)\s*(?:midnight)\b", r"\1am", text or "", flags=re.I)
+    m = re.search(r"\b(\d{1,2})(?::(\d{2}))?\s*(?:([ap])\.?m\b|(?:[-\u2013\u2014]|to\b)\s*\d{1,2}(?::\d{2})?\s*[ap]\.?m\b)", text, re.I)
+    if not m or not 1 <= int(m.group(1)) <= 12 or int(m.group(2) or 0) > 59:
+        return None
+    half = (m.group(3) or "p").lower()
+    return int(m.group(1)) % 12 + (12 if half == "p" else 0), int(m.group(2) or 0)
+
+
 def scrape_thisweekinswingnyc(url, ua):
     """This Week in Swing NYC — comprehensive weekly calendar of Lindy Hop, Swing, Balboa & Blues dances."""
     events = []
@@ -8902,22 +9006,16 @@ def scrape_thisweekinswingnyc(url, ua):
                 full_text = " ".join(blines)
                 if "this event has been postponed" in full_text.lower() or "no fram" in full_text.lower():
                     continue
+                if re.search(rf"\bno {re.escape(title)}\b|\bbreak\W{{1,5}}returns\b", full_text, re.I):
+                    continue  # "Friday Night Blues / No Friday Night Blues December 25"
                 if len(title) > 90 or title.lower().startswith("eileen") or title.lower().startswith("many thanks"):
                     continue
                 if re.search(r"^\d+\s+[A-Za-z]|^\d+:\d+", title):
                     if len(blines) > 1 and len(blines[1]) < 80:
                         title = blines[1]
 
-                time_m = re.search(r"(\d{1,2})(?::(\d{2}))?\s*(am|pm)", full_text, re.I)
-                hr, mn = 19, 0
-                if time_m:
-                    hr = int(time_m.group(1))
-                    mn = int(time_m.group(2) or 0)
-                    ampm = time_m.group(3).lower()
-                    if ampm == "pm" and hr < 12:
-                        hr += 12
-                    elif ampm == "am" and hr == 12:
-                        hr = 0
+                time_m = _swing_clock(full_text)
+                hr, mn = time_m or (19, 0)
 
                 try:
                     event_date = datetime(year, mon, day_num, hr, mn, tzinfo=EASTERN)
@@ -15117,6 +15215,9 @@ def _parse_ifpa_tournament(page_html):
             out["hm"] = hm if hm != (0, 0) else None  # "12:00 am" is the form's empty value
     if not out["hm"]:  # many organisers leave the field empty and write "Starts 8PM" in the description
         clocks = {_clock_to_hm(m) for m in _IFPA_START_RE.finditer(soup.get_text(" ", strip=True))} - {None, (0, 0)}
+        if not clocks:  # "starts at 5:30", "Flipping starts 1:30": a bar's tournament, so the afternoon or evening
+            clocks = {(int(h) + 12, int(mi)) for h, mi in
+                      re.findall(r"\bstarts?\s+(?:at\s+|@\s*)?(1[01]|[1-9]):([0-5]\d)\b(?!\s*[ap]\.?\s?m)", soup.get_text(" ", strip=True), re.I)}
         out["hm"] = clocks.pop() if len(clocks) == 1 else None
     site = soup.find("a", string=re.compile(r"^\s*Website\s*$", re.I))
     if site and (site.get("href") or "").startswith("http"):
@@ -17639,8 +17740,8 @@ def _run_dates(text, today=None):
 
 def scrape_lamama(url, ua, venue="La MaMa", address="66 E 4th St, New York, NY 10003"):
     """La MaMa's Now Playing page: one card per production with its run ("December 4-20, 2026") and a "More
-    Information" link to the show's page. Performance times only live in the OvationTix box office, so like
-    Lightscape a production sits on its opening day before it opens and in "On view now" while it runs."""
+    Information" link to the show's page, which links its OvationTix production: that has every performance.
+    A production without one sits on its opening day before it opens and in "On view now" while it runs."""
     soup = fetch_soup(url, ua)
     today = datetime.now(EASTERN).date()
     events, seen = [], set()
@@ -17675,7 +17776,7 @@ def scrape_lamama(url, ua, venue="La MaMa", address="66 E 4th St, New York, NY 1
                 event["description"] = f"Runs {start.strftime('%B')} {start.day} - {end.strftime('%B')} {end.day}."
         else:
             event.update({"date": None, "ends": end.isoformat(), "_exhibition": True})
-        events.append(event)
+        events.extend(_show_performances(event, lambda page: _ovationtix_shows(page, ua), ua))
     if not events and not soup.find(string=re.compile("More Information", re.I)):
         raise RuntimeError("La MaMa: no show cards on the Now Playing page (layout changed?)")
     try:  # a transfer in its own run ("A VIEW FROM THE BRIDGE can be seen at La MaMa through February 2027")
@@ -17809,6 +17910,52 @@ def scrape_followed_runs(url, ua, venue, address, link_re, dates, title, index_r
     if failed:
         raise IncompleteListing(events, failed)
     return events
+
+
+def _spektrix_shows(text):
+    """[(datetime, lowest price or None)] from the performance list a show's page hands its Spektrix widget
+    (<event-instances :instances='[...]'>)."""
+    shows = {}
+    for tag in BeautifulSoup(text or "", "html.parser").find_all("event-instances"):
+        try:
+            rows = json.loads(tag.get(":instances") or "[]")
+        except ValueError:
+            continue
+        for row in rows:
+            if row.get("cancelled") or row.get("attribute_InstancePrivateEvent"):
+                continue
+            try:
+                when = datetime.strptime(row.get("start") or "", "%Y-%m-%d %H:%M:%S").replace(tzinfo=EASTERN)
+                low = float(row.get("lowestPrice") or 0)
+            except ValueError:
+                continue
+            shows[when] = f"${low:g}+" if low else None
+    return sorted(shows.items())
+
+
+def _by_performance(card, shows):
+    """A production's run card as one event per upcoming performance; the card itself when none are known."""
+    now = datetime.now(EASTERN)
+    base = {k: v for k, v in card.items() if k not in ("ends", "_exhibition")}
+    return [{**base, "date": when.astimezone(timezone.utc).isoformat(), **({"price": price} if price else {})}
+            for when, price in shows if now < when <= now + timedelta(days=HORIZON_DAYS)] or [card]
+
+
+def _show_performances(card, find, ua):
+    """_by_performance with the performances find(show page) gives; the card stays when the page can't be read."""
+    opens = _parse_iso(card.get("date")) if card.get("date") else None
+    if opens and opens > datetime.now(EASTERN) + timedelta(days=HORIZON_DAYS):
+        return [card]
+    try:
+        return _by_performance(card, find(fetch_text(card["url"], headers={"User-Agent": ua})[1]))
+    except (requests.RequestException, ValueError, KeyError, SiteRefused) as exc:
+        print(f"{card.get('venue')} {card.get('name')}: {exc}")
+        return [card]
+
+
+def scrape_irish_rep(url, ua, **kw):
+    """Irish Repertory Theatre: its run cards, then every performance and price from each show's page."""
+    return [e for card in scrape_run_cards(url, ua, **kw) for e in _show_performances(card, _spektrix_shows, ua)]
 
 
 def _run_event(name, url, run, today, venue, address, image=None):
@@ -18200,8 +18347,13 @@ def scrape_baruch_pac(url, ua, venue="Baruch Performing Arts Center", address="5
         if not name or not run or run[1] < today:
             continue
         link, price = head.find("a", href=True), re.search(r"\$\d+", text)
-        events.append({**_run_event(name, urljoin(url, link["href"]) if link else url, run, today, venue, address),
-                       "price": price.group(0) if price else None})
+        card = {**_run_event(name, urljoin(url, link["href"]) if link else url, run, today, venue, address),
+                "price": price.group(0) if price else None}
+        try:
+            events.extend(_by_performance(card, _ovationtix_shows(card["url"], ua)))
+        except (requests.RequestException, ValueError, SiteRefused) as exc:
+            print(f"Baruch PAC {name}: {exc}")
+            events.append(card)
     return events
 
 
@@ -19615,7 +19767,7 @@ _ALL_VENUES = [
      "kwargs": {"venue": "New Victory Theater", "address": "209 W 42nd St, New York, NY 10036", "link_re": r"^/events/[^/]+/?$", "title": ".event-item__title", "dates": ".event-item__date"}},
     {"name": "Ars Nova", "url": "https://arsnovanyc.com/upcoming-events/", "ua": UA_CHROME, "scraper": scrape_run_cards, "default_category": "theater",
      "kwargs": {"venue": "Ars Nova", "address": "511 W 54th St, New York, NY 10019", "link_re": r"^/events/[^/]+/?$"}},
-    {"name": "Irish Repertory Theatre", "url": "https://irishrep.org/", "ua": UA_CHROME, "scraper": scrape_run_cards, "default_category": "theater",
+    {"name": "Irish Repertory Theatre", "url": "https://irishrep.org/", "ua": UA_CHROME, "scraper": scrape_irish_rep, "default_category": "theater",
      "kwargs": {"venue": "Irish Repertory Theatre", "address": "132 W 22nd St, New York, NY 10011", "link_re": r"^/whats-on/(?!calendar)[^/]+/?$",
                 "elsewhere": {"American Irish Historical Society": "991 5th Ave, New York, NY 10028"}}},
     {"name": "NYU Skirball", "url": "https://nyuskirball.org/whats-on/", "ua": UA_CHROME, "scraper": scrape_run_cards, "default_category": "theater",
@@ -20761,6 +20913,31 @@ def _ovationtix_month(text, base, venue, address, now, tz=EASTERN):
     return events
 
 
+def _ovationtix_production(client, pid, ua):
+    """A production's name and performances, from the API OvationTix's ticketing page calls."""
+    resp = _SESSION.get(f"https://web.ovationtix.com/trs/api/rest/Production({pid})/performance?",
+                        headers={"User-Agent": ua, "clientId": client, "newCIRequest": "true"}, timeout=15)
+    resp.raise_for_status()
+    return resp.json()
+
+
+def _ovationtix_shows(text, ua):
+    """[(datetime, None)] for the one OvationTix production a show's page (or its link) sells; [] when it
+    names none or several."""
+    found = set(re.findall(r"ci\.ovationtix\.com/(\d+)/production/(\d+)", text or ""))
+    if len(found) != 1:
+        return []
+    shows = []
+    for perf in _ovationtix_production(*found.pop(), ua).get("performances") or []:
+        if perf.get("allDay"):
+            continue
+        try:
+            shows.append((datetime.strptime(perf.get("startDate") or "", "%Y-%m-%d %H:%M").replace(tzinfo=EASTERN), None))
+        except ValueError:
+            continue
+    return sorted(set(shows))
+
+
 def _ovationtix_series(text, base, ua, venue, address, now, tz=EASTERN):
     """Series-list layout (one row per production, a date range and no times): read each
     production's performances from the OvationTix API the ticketing page itself calls."""
@@ -20769,10 +20946,7 @@ def _ovationtix_series(text, base, ua, venue, address, now, tz=EASTERN):
     events = []
     for pid in dict.fromkeys(re.findall(r"ci\.ovationtix\.com/%s/production/(\d+)" % re.escape(client), text)):
         try:
-            resp = _SESSION.get(f"https://web.ovationtix.com/trs/api/rest/Production({pid})/performance?",
-                                headers={"User-Agent": ua, "clientId": client, "newCIRequest": "true"}, timeout=15)
-            resp.raise_for_status()
-            data = resp.json()
+            data = _ovationtix_production(client, pid, ua)
         except Exception:
             continue
         title = " ".join(html.unescape(data.get("productionName") or "").split())
@@ -21961,6 +22135,7 @@ DETAIL_TIMES_PATH = os.path.join(CACHE_DIR, "_detail_times.json")
 DETAIL_TIMES_PER_RUN = 150
 DETAIL_TIMES_TTL = 10 * 86400
 DETAIL_TIMES_MISS_TTL = 2 * 86400
+DETAIL_TIMES_VERSION = 2          # raise when start_time_from_page learns something: older "no time" answers are read again
 _DETAIL_CLOCK_RE = re.compile(r"\b(\d{1,2})(?::(\d{2}))?\s*([ap])\.?\s?m\b\.?", re.I)
 _NO_DETAIL_TIME_SOURCES = ("allevents", "meetup", "eventbrite: ", "donyc", "songkick", "seatgeek", "ticketmaster", "danceus")
 
@@ -21968,6 +22143,46 @@ _NO_DETAIL_TIME_SOURCES = ("allevents", "meetup", "eventbrite: ", "donyc", "song
 def _clock_to_hm(m):
     hh = int(m.group(1)) % 12 + (12 if m.group(3).lower() == "p" else 0)
     return (hh, int(m.group(2) or 0)) if int(m.group(1)) <= 12 and int(m.group(2) or 0) < 60 else None
+
+
+_MORE_DATES_RE = re.compile(
+    r"(?:,?\s*\d{4})?(?:[\s,&\u2022]+(?:and\s+)?" + _FULL_MONTHS_RE + r"\s+\d{1,2}(?:,\s*\d{4})?)*", re.I)
+_SHOW_CLOCK_RE = re.compile(r"\W{0,6}(?:show|music|start)s?\b\W{0,3}(?:at\s+)?\d{1,2}(?::\d{2})?\s*[ap]\.?m\b", re.I)
+
+
+def performances_from_page(page, day, name):
+    """[(hour, minute), ...] when an event's own page lists it two or more times on `day`: its schema.org
+    events (BAM: one per performance, "<name> - Mon, Jan 18 at 1:30PM") or a "DOORS 5:30pm | SHOW 6:30pm"
+    line per show after the date (Sony Hall). Else []."""
+    title, found = _title_key(name), set()
+    for block in re.findall(r"<script[^>]*ld\+json[^>]*>(.*?)</script>", page or "", re.S | re.I):
+        try:
+            stack = [json.loads(block)]
+        except ValueError:
+            continue
+        while stack:
+            node = stack.pop()
+            if isinstance(node, list):
+                stack.extend(node)
+            elif isinstance(node, dict):
+                stack.extend(v for v in node.values() if isinstance(v, (dict, list)))
+                start = str(node.get("startDate") or "")
+                if title and _title_key(str(node.get("name") or "")).startswith(title) and re.match(day.isoformat() + r"T\d", start):
+                    when = _parse_iso(start)
+                    if when:
+                        when = when.astimezone(EASTERN)
+                        found.add((when.hour, when.minute))
+    run = re.search(r'"schemaRun":\{"occurrences":\[(.*?)\]', page or "")  # New York Theatre Guide's performance list
+    for start in re.findall(r'"startsAt":"([^"]+)"', run.group(1)) if run and not found else []:
+        when = _parse_iso(start)
+        if when and when.astimezone(EASTERN).date() == day:
+            found.add((when.astimezone(EASTERN).hour, when.astimezone(EASTERN).minute))
+    if len(found) < 2:
+        text = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", page or "")))
+        found = {_clock_to_hm(m) for m in re.finditer(
+            rf"\b{day.strftime('%b')}[a-z]*\.? 0?{day.day}\b(?:,? \d{{4}})?\W{{0,3}}doors\W{{0,3}}\d{{1,2}}(?::\d\d)? ?[ap]m\W{{1,5}}show\W{{0,3}}"
+            r"(\d{1,2})(?::(\d{2}))? ?([ap])m\b", text, re.I)} - {None}
+    return sorted(found) if len(found) > 1 else []
 
 
 def start_time_from_page(page, day):
@@ -21978,6 +22193,8 @@ def start_time_from_page(page, day):
     guessed, and a lone clock time elsewhere on the page (opening hours) is not trusted."""
     page = page or ""
     stamps = re.findall(r'"startDate"\s*:\s*"([^"]+)"', page) + re.findall(r'<time[^>]*\bdatetime="([^"]+)"', page)
+    # Site-search tags (NY Phil, Chamber Music Society) give the hall's wall clock, whatever zone they claim
+    stamps += [m[:16] for m in re.findall(r'<meta[^>]*\bname="start_date"[^>]*\bcontent="([^"]+)"', page)]
     found = set()
     for raw in stamps:
         m = re.match(r"(\d{4}-\d{2}-\d{2})[T ](\d{2}):(\d{2})(?::\d{2}(?:\.\d+)?)?\s*(Z|[+-]\d{2}:?\d{2})?", raw.strip())
@@ -22007,7 +22224,17 @@ def start_time_from_page(page, day):
         for m in re.finditer(dr, text, re.I):
             if re.search(r"\b(?:until|through|thru|ends?|to)\s*:?\s*$", text[:m.start()][-12:], re.I):
                 continue  # "December 24 9:30 PM until December 24 12:30 AM": the second time is the end
-            c = _DETAIL_CLOCK_RE.search(text, m.end(), m.end() + 60)
+            at = _MORE_DATES_RE.match(text, m.end()).end()  # "January 18, 2027 January 25, 2027 7:00pm"
+            c = _DETAIL_CLOCK_RE.search(text, at, at + 60)
+            if c and re.search(r"\bdoors?\b[^|]{0,12}$", text[at:c.start()], re.I):
+                show = _SHOW_CLOCK_RE.match(text, c.end())  # "DOORS 5:30pm | SHOW 6:30pm"
+                c = _DETAIL_CLOCK_RE.search(show.group(0)) if show else c
+            hm = _clock_to_hm(c) if c else None
+            if hm:
+                near.add(hm)
+    if not near:  # a weekly night's page: "Every Wednesday \u00b7 7 PM-midnight"
+        for m in re.finditer(rf"\bevery {day.strftime('%A')}\b\W{{0,4}}(?:(?:at|from)\s+)?(?=\d)", text, re.I):
+            c = _DETAIL_CLOCK_RE.match(text, m.end())
             hm = _clock_to_hm(c) if c else None
             if hm:
                 near.add(hm)
@@ -22087,7 +22314,7 @@ def _fill_missing_times(results, ua=None, limit=None, path=None, fetch=None):
     except (OSError, ValueError):
         cache = {}
     now, today = time.time(), datetime.now(EASTERN).date()
-    todo = []
+    todo, names, home = [], {}, {}  # names: cache key -> title; home: id(event) -> its source
     for r in results:
         source = str(r.get("venue") or "").lower()
         if source.startswith(_NO_DETAIL_TIME_SOURCES):
@@ -22102,12 +22329,16 @@ def _fill_missing_times(results, ua=None, limit=None, path=None, fetch=None):
             midnight = ((when.hour, when.minute) == (0, 0) and e.get("category") not in ("clubbing", "party")) \
                 or (noon_feed and _is_noon_at(e))
             url = e.get("url") or ""
+            if e.get("showtimes"):
+                midnight = False  # a cinema's 12:00 AM showing is a real one
             if not (e.get("time_unknown") or midnight) or when.date() < today:
                 continue
             if midnight:
                 e["time_unknown"] = True
             if url.startswith("http") and url.rstrip("/") != listing:
                 todo.append((when, url, e))
+                names.setdefault(f"{url}|{when.date().isoformat()}", e.get("name"))
+                home[id(e)] = r
     todo.sort(key=lambda x: x[0])
     default_fetch = fetch is None
     fetch = fetch or (lambda url: fetch_text(url, headers={"User-Agent": ua})[1])
@@ -22119,7 +22350,8 @@ def _fill_missing_times(results, ua=None, limit=None, path=None, fetch=None):
         if key in seen_keys:
             continue
         hit = cache.get(key)
-        if hit and now - hit.get("ts", 0) <= (DETAIL_TIMES_TTL if hit.get("hm") else DETAIL_TIMES_MISS_TTL):
+        if hit and now - hit.get("ts", 0) <= (DETAIL_TIMES_TTL if hit.get("hm") else DETAIL_TIMES_MISS_TTL) \
+                and (hit.get("hm") or hit.get("v") == DETAIL_TIMES_VERSION):
             continue
         seen_keys.add(key)
         to_fetch.append((key, url, when.date()))
@@ -22137,8 +22369,12 @@ def _fill_missing_times(results, ua=None, limit=None, path=None, fetch=None):
             if host in refused:
                 return key, None, False
         try:
-            hm = start_time_from_page(fetch(url), day)
-            return key, list(hm) if hm else None, True
+            page = fetch(url)
+            hm = start_time_from_page(page, day)
+            if not hm:
+                several = performances_from_page(page, day, names.get(key))
+                return key, [list(x) for x in several] or None, True
+            return key, [list(hm)], True
         except SiteRefused:
             with refused_lock:
                 refused.add(host)
@@ -22152,9 +22388,11 @@ def _fill_missing_times(results, ua=None, limit=None, path=None, fetch=None):
             time_results = list(ex.map(_get_time, to_fetch))
     else:
         time_results = [_get_time(item) for item in to_fetch]
-    for key, hm, ok in time_results:
+    for key, hms, ok in time_results:
         if ok:
-            cache[key] = {"ts": now, "hm": hm}
+            cache[key] = {"ts": now, "hm": hms[0] if hms else None, "v": DETAIL_TIMES_VERSION}
+            if hms and len(hms) > 1:
+                cache[key]["more"] = hms[1:]
             fetched += 1
 
     for when, url, e in todo:
@@ -22165,6 +22403,8 @@ def _fill_missing_times(results, ua=None, limit=None, path=None, fetch=None):
             e["date"] = when.replace(hour=hh, minute=mm).astimezone(timezone.utc).isoformat()
             e.pop("time_unknown", None)
             filled += 1
+            home[id(e)]["events"].extend({**e, "date": when.replace(hour=h2, minute=m2).astimezone(timezone.utc).isoformat()}
+                                         for h2, m2 in hit.get("more") or [])
     try:
         os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
         with open(path, "w", encoding="utf-8") as f:
@@ -22374,6 +22614,7 @@ def get_all_events(force=False, soft_deadline_secs=None, failures_path=None):
     def _track_allevents():
         t0 = time.monotonic()
         _run_pass("allevents_links", lambda: _resolve_allevents_links(results))
+        _run_pass("eventbrite_sessions", lambda: _fill_eventbrite_sessions(results))
         _run_pass("eventbrite_discovery", lambda: _discover_eventbrite_organizers(discovered_snapshot))
         # Last, for the next run's discovery: a refusal here can't cost us the organizers we already follow.
         _run_pass("guide_organizers", lambda: _lookup_guide_organizers(results))
