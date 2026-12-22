@@ -33,10 +33,12 @@ class Redesign(unittest.TestCase):
     def setUpClass(cls):
         with mock.patch.object(template, "fetch_nyc_weather", return_value=None), mock.patch.object(template, "fetch_luckyseat_nyc", return_value=[]):
             cls.files = dict(redesign.build(RESULTS))
+            cls.home, cls.home_files = template.render_page(RESULTS, split_deferred=True)
+        cls.today = redesign.today_page(cls.home)
         cls.page = cls.files["index.html"]
 
     def test_links_and_pictures_start_at_the_site_root(self):
-        for name, text in self.files.items():
+        for name, text in [*self.files.items(), ("today.html", self.today)]:
             if name.endswith(".html"):
                 self.assertEqual(re.findall(r'(?:href|src)="(?![a-z]+:|[/#$])[^"]+"', text), [], name)
         self.assertIn('href="/privacy/"', self.page)
@@ -50,12 +52,35 @@ class Redesign(unittest.TestCase):
         self.assertIn('content="noindex', self.page)
         self.assertNotIn("canonical", self.page)
 
+    def test_todays_page_keeps_the_switch(self):
+        for page in (self.page, self.today):
+            self.assertIn('href="/redesign/today/" data-v="now"', page)
+            self.assertIn('class="banner', page)
+        self.assertNotIn("rd-bar", self.home)
+        self.assertNotIn('data-layout="', self.today.split("<body>")[0])
+        self.assertIn('content="noindex', self.today)
+        self.assertNotIn("canonical", self.today)
+        # The home page's own later days, not copies: every file it asks for is one the home page has
+        asked = re.findall(r"&quot;src&quot;: &quot;(/?deferred_days_\d+\.html)", self.today)
+        self.assertTrue(asked)
+        self.assertLessEqual({a for a in asked}, {f"/{n}" for n, _ in self.home_files})
+        self.assertIn("data-index='/search_index.txt?v=", self.today)
+
+    def test_todays_page_is_added_when_the_trial_is_ready(self):
+        ready = mock.Mock(**{"wait.return_value": 0})
+        with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
+            self.assertTrue(redesign.finish(ready, tmp, self.home))
+            with open(os.path.join(tmp, "redesign", "today", "index.html"), encoding="utf-8") as f:
+                self.assertEqual(f.read(), self.today)
+            self.assertFalse(redesign.finish(ready, tmp, "<html>changed</html>"))   # never a switch with a dead button
+            self.assertFalse(os.path.exists(os.path.join(tmp, "redesign")))
+
     def test_the_home_page_is_left_alone(self):
         self.assertNotIn("CLEAN_LAYOUT", os.environ)
 
     def test_a_failed_build_only_warns(self):
         with tempfile.TemporaryDirectory() as tmp:
-            self.assertFalse(redesign.finish(redesign.start(tmp, os.path.join(tmp, "missing.json"))))
+            self.assertFalse(redesign.finish(redesign.start(tmp, os.path.join(tmp, "missing.json")), tmp, self.home))
 
     def test_a_build_that_cannot_start_never_stops_the_home_page(self):
         home = "<html>the home page</html>"
