@@ -20,6 +20,8 @@ import re
 import shutil
 import sys
 import time
+from datetime import datetime
+from zoneinfo import ZoneInfo
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LEAD = 10
@@ -150,11 +152,10 @@ VENUE_CSS = """
     background:var(--bg); color:var(--fg); }
   .vs input:focus { outline:2px solid var(--accent); outline-offset:1px; }
   .vs-list { list-style:none; margin:6px 0 0; padding:4px; border:1px solid var(--border-hover); border-radius:var(--radius-md); background:var(--bg); }
-  .vs-list li { display:flex; justify-content:space-between; gap:8px; align-items:baseline; padding:8px; border-radius:var(--radius-sm); font-size:13px;
+  .vs-list li { display:block; padding:8px; border-radius:var(--radius-sm); font-size:13px;
     cursor:pointer; line-height:1.3; }
   .vs-list li[aria-selected="true"], .vs-list li:hover { background:var(--card-hover); }
-  .vs-list li b { font-weight:700; }
-  .vs-list small { color:var(--muted); font-size:11px; white-space:nowrap; }
+  .vs-list small { display:block; color:var(--muted); font-size:12px; margin-top:1px; }
   .vs-chips { display:flex; flex-wrap:wrap; gap:6px; }
   .vs-chips:not(:empty) { margin-bottom:8px; }
   .vs-chips button { font:inherit; font-size:12.5px; font-weight:600; border:1px solid var(--accent); color:var(--accent); background:none; border-radius:999px;
@@ -172,7 +173,7 @@ VENUE_JS = r"""
       const plain = t => uxWords(t).join(' ');
       const picked = () => venueBoxes.length && venueBoxes.some(b => !b.checked) ? venueBoxes.filter(b => b.checked) : [];
       venueLoad = () => venueLoading || (venueLoading = fetch(VENUES_SRC).then(r => r.json()).then(rows => {
-        rows.forEach(([value, n, area]) => venueBoxes.push({ value, n, area, checked: true, key: ' ' + plain(value) }));
+        rows.forEach(([value, n, area, days, also]) => venueBoxes.push({ value, n, area, days, also, checked: true, key: ' ' + plain(value) }));
       }));
       function show() {
         const q = plain(input.value);
@@ -182,7 +183,8 @@ VENUE_JS = r"""
         list.replaceChildren(...hits.map((b, i) => {
           const li = document.createElement('li');
           li.setAttribute('role', 'option'); li.id = 'vs-' + i; li.setAttribute('aria-selected', i === at);
-          li.innerHTML = `<span>${escapeHTML(b.value)}</span><small>${b.area ? escapeHTML(b.area) + ' · ' : ''}${b.n}</small>`;
+          const next = b.days.find(d => d >= todayISO);
+          li.innerHTML = `<span>${escapeHTML(b.value)}</span><small>${[b.area && escapeHTML(b.area), next ? (next === todayISO ? 'today' : 'next ' + DAYS_FULL[parseISO(next).getDay()].slice(0, 3) + ', ' + fmtShort(parseISO(next))) : '', b.n + (b.n === 1 ? ' event' : ' events')].filter(Boolean).join(' · ')}</small>`;
           li.addEventListener('mousedown', e => { e.preventDefault(); choose(b); });
           return li;
         }));
@@ -195,8 +197,16 @@ VENUE_JS = r"""
         const was = picked();
         if (!was.length) venueBoxes.forEach(x => { x.checked = false; });
         b.checked = true; input.value = ''; show(); apply();
+        // Nothing there in this view: go to the first day that has something.
+        const next = b.days.find(d => d > todayISO || (d === todayISO && timeFilter !== 'today'));
+        if (!was.length && next && !document.querySelector('main > .day:not(.out-of-week):not(.empty)') && eventDates.has(next)) {
+          clearRange(); showAll = false; timeFilter = 'day'; anchor = parseISO(next); calMonth = new Date(anchor.getFullYear(), anchor.getMonth(), 1); apply();
+        }
       }
-      input.addEventListener('focus', () => { venueLoad().then(show); });
+      input.addEventListener('focus', () => {
+        venueLoad().then(show);
+        if (window.matchMedia('(max-width: 860px)').matches) setTimeout(() => input.closest('.venues').scrollIntoView({ block: 'start' }), 250);   // above the keyboard
+      });
       input.addEventListener('input', () => { venueLoad().then(show); });
       input.addEventListener('blur', () => { list.hidden = true; });
       input.addEventListener('keydown', e => {
@@ -226,17 +236,29 @@ VENUE_JS = r"""
 """
 
 
+TOWN = re.compile(r"(?:\s*[,(]\s*(?:New York(?: City)?|NYC|NY|Manhattan|Brooklyn|Queens|Bronx|Staten Island)\b[\s,)]*)+$", re.I)
+
+
 def venues_of(cards):
-    """[name, events, area] for each place with something coming up; spellings that differ only in case are one place."""
+    """[name, events, area, first days, other spellings] for each place with something coming up. "House of Yes" and
+    "House of Yes (New York)" are one place."""
     seen = {}
     for c in cards:
         if c["raw"] or not c["vn"]:
             continue
-        name = html.unescape(c["vn"]).strip()
-        p = seen.setdefault(re.sub(r"\W+", " ", name.lower()).strip(), [collections.Counter(), collections.Counter()])
+        full = html.unescape(c["vn"]).strip()
+        name = TOWN.sub("", full).strip() or full
+        key = re.sub(r"\W+", " ", re.sub(r"[’'‘]|^the ", "", name.lower())).strip() or name
+        p = seen.setdefault(key, [collections.Counter(), collections.Counter(), set(), set()])
         p[0][name] += 1
         p[1][html.unescape(re.sub(r"^.*· </i>|</span>$", "", c["area"]))] += 1
-    rows = [[p[0].most_common(1)[0][0], sum(p[0].values()), p[1].most_common(1)[0][0]] for p in seen.values()]
+        p[2].add(full)
+        if c["t"]:
+            p[3].add(datetime.fromtimestamp(c["t"] * 60, ZoneInfo("America/New_York")).date().isoformat())
+    rows = []
+    for names, areas, full, days in seen.values():
+        name = names.most_common(1)[0][0]
+        rows.append([name, sum(names.values()), areas.most_common(1)[0][0], sorted(days)[:6], sorted(full - {name})])
     return sorted(rows, key=lambda r: r[0].lower())
 
 
@@ -319,7 +341,7 @@ def lean(src, dst, now=None):
     page = swap(page, "const venueOk = venues.has(li.dataset.venue) || (li.dataset.presenter && venues.has(li.dataset.presenter));",
                 "const venueOk = !venueSome || venues.has(LEAN.place(li)) || venues.has(li.dataset.venue) || (li.dataset.presenter && venues.has(li.dataset.presenter));")
     page = swap(page, "const venues = new Set(Array.from(venueBoxes).filter(boxOn).map(b => b.value));",
-                "const venueSome = !starredOnly && venueBoxes.some(b => !b.checked), venues = new Set(venueSome ? venueBoxes.filter(b => b.checked).map(b => b.value) : []);")
+                "const venueSome = !starredOnly && venueBoxes.some(b => !b.checked), venues = new Set(venueSome ? venueBoxes.filter(b => b.checked).flatMap(b => [b.value, ...(b.also || [])]) : []);")
     page = swap(page, "holder.innerHTML = restChunk.text;", "holder.innerHTML = restChunk.text; LEAN.arm(holder.content);")
     page = swap(page, "holder.innerHTML = text || '';", "holder.innerHTML = text || ''; LEAN.arm(holder.content);")
     page = swap(page, "holder.innerHTML = text.slice(from, end < 0 ? undefined : end + 10);",

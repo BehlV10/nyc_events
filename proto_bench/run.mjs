@@ -46,7 +46,7 @@ const TAP = sel => `new Promise(r=>{const b=document.querySelector(${JSON.string
 const names = ["before", "banner", "filejs", "filecssjs", "lean"];
 const report = {};
 const NETS = { typical: { mbps: 10, rtt: 60 }, slow: { mbps: 1.6, rtt: 150 } };
-for (const [label, net] of Object.entries(NETS)) for (const name of names) {
+if (process.env.MEASURE === "true") for (const [label, net] of Object.entries(NETS)) for (const name of names) {
   const runs = [], warm = [];
   for (let i = 0; i < (label === "slow" ? 3 : 7); i++) {
     const t = await tab({ phone: true, net, cpu: 4 });
@@ -76,7 +76,7 @@ const SHOWN = `(()=>{const vis=e=>e.getClientRects().length>0;const one=e=>{cons
  return {cards:Array.from(document.querySelectorAll('main .event')).filter(e=>vis(e)&&!e.closest('.ongoing')).map(one),counts:Array.from(document.querySelectorAll('main .day .count, #cat-jump')).filter(vis).map(e=>e.textContent)}})()`;
 const STEPS = [["open", "0"], ["free", "document.getElementById('quick-free').click()"], ["free off, under $20", "document.getElementById('quick-free').click(),document.getElementById('quick-under20').click()"],
   ["under $20 off, Brooklyn", "document.getElementById('quick-under20').click(),document.querySelector('.loc-chip[data-city=brooklyn]').click()"], ["tomorrow", "document.querySelector('[data-when=tomorrow]').click()"],
-  ["all boroughs, weekend", "document.querySelector('.loc-chip[data-city=all]').click(),document.querySelector('[data-when=weekend]').click()"], ["show more", "document.querySelectorAll('.bucket-more:not([hidden])').forEach((b,i)=>i<4&&b.click())"],
+  ["all boroughs, weekend", "document.querySelector('.loc-chip[data-city=all]').click(),document.querySelector('[data-when=weekend]').click()"], ["show more", "Array.from(document.querySelectorAll('main .day .bucket-more:not([hidden])')).filter(b=>b.getClientRects().length).slice(0,4).forEach(b=>b.click())"],
   ["by start time", "document.getElementById('btn-by-time').click()"], ["7 days", "document.getElementById('btn-view-list').click(),document.querySelector('[data-when=week]').click()"],
   ["only music", "document.getElementById('cat-none').click(),(()=>{const b=document.querySelector('.cat-chk');b.checked=true;b.dispatchEvent(new Event('change',{bubbles:true}))})()"],
   ["today, all categories", "document.getElementById('cat-all').click(),document.querySelector('[data-when=today]').click()"],
@@ -102,7 +102,7 @@ for (const phone of [true, false]) for (const name of ["before", "banner", "lean
   if (name !== "before") {
     if (phone) { await t.js("document.getElementById('mobile-filter-toggle').click()"); await sleep(500); }
     await t.js("document.querySelector('.filter-group.venues').scrollIntoView({block:'center'})"); await sleep(400);
-    if (name === "lean") { await t.js("(()=>{const i=document.getElementById('vs-input');i.focus();i.value='house';i.dispatchEvent(new Event('input'))})()"); await sleep(1500); }
+    if (name === "lean") { await t.js("(()=>{const i=document.getElementById('vs-input');i.focus();i.value=window.__q||'house of';i.dispatchEvent(new Event('input'))})()"); await sleep(1500); }
     await shot(t, p + "-venues");
     if (name === "lean") {
       await t.js("document.querySelector('#vs-list li').dispatchEvent(new MouseEvent('mousedown',{bubbles:true,cancelable:true}))"); await sleep(800);

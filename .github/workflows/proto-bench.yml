@@ -18,7 +18,7 @@ jobs:
       - uses: actions/cache/restore@v4
         with:
           path: built/banner
-          key: proto-built-1
+          key: proto-built-2
       - run: |
           git fetch -q --depth 1 origin data && git show FETCH_HEAD:events.json > /tmp/events.json
           python proto_bench/build.py /tmp/events.json built
@@ -26,8 +26,10 @@ jobs:
         continue-on-error: true
         with:
           path: built/banner
-          key: proto-built-1
+          key: proto-built-2
       - run: node proto_bench/run.mjs "$(which google-chrome)" built shots
+        env:
+          MEASURE: ${{ contains(github.event.head_commit.message, '[measure]') }}
       - name: Pictures, as text in the log
         run: |
           pip install -q pillow
