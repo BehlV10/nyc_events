@@ -1,0 +1,32 @@
+# Prototype only: builds a sample of the page both ways and photographs it. Runs on this branch alone, deploys nothing.
+name: Prototype pictures
+on:
+  push:
+    branches: [proto/cleaner-layout]
+permissions:
+  contents: read
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - run: pip install -q -r requirements.txt
+      - name: Build
+        run: |
+          git fetch -q --depth 1 origin data
+          mkdir -p /tmp/site && git show FETCH_HEAD:events.json > /tmp/events.json
+          python proto/build.py sample /tmp/events.json /tmp/sample.json
+          python proto/build.py page /tmp/sample.json /tmp/site/before &
+          CLEAN_LAYOUT=ledger python proto/build.py page /tmp/sample.json /tmp/site/ledger &
+          CLEAN_LAYOUT=hours python proto/build.py page /tmp/sample.json /tmp/site/hours &
+          wait
+      - name: Look
+        run: |
+          (cd /tmp/site && python -m http.server 8123 >/dev/null 2>&1 &)
+          python proto/scenarios.py "$(cat proto/which.txt)"
+          sleep 1; node proto/shots.mjs "$(which google-chrome)" 8123 scenarios.json
