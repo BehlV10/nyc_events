@@ -84,11 +84,12 @@ def event_slug(e):
 
 def tag_pages(events, pages):
     """Mark each event with its page's slug, so the guides' details panel can fetch its picture and description."""
-    slugs = {series_key(p["events"][0]): slug for slug, p in pages.items()}
+    slugs, links = {series_key(p["events"][0]): slug for slug, p in pages.items()}, link_counts(pages)
     for e in events:
         slug = slugs.get(series_key(e))
         if slug:
             e["_page_slug"] = slug
+            e["_share_page"] = not own_link(e.get("url"), links)
 
 
 def event_page_index(dated, now=None, window_days=WINDOW_DAYS, max_pages=MAX_PAGES):

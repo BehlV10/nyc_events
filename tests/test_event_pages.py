@@ -176,6 +176,13 @@ class PageContentTest(unittest.TestCase):
         trio = event_pages.render_event_page(self._named("Same Time Trio"), SITE, self.around)
         self.assertIn('data-share=""', trio)  # its link is the venue's calendar: our page says more
 
+    def test_guides_know_which_page_to_share(self):
+        events = [dict(p["events"][0]) for p in self.pages.values()]
+        event_pages.tag_pages(events, self.pages)
+        share = {e["name"]: e["_share_page"] for e in events}
+        self.assertTrue(share["Same Time Trio"])
+        self.assertFalse(share["Blues Band"])
+
     def test_own_link(self):
         for url in ("https://www.terrablues.com/events/4ljxj53ala7xa8p", "https://dice.fm/event/6aac70d1", "https://sonyhall.com/shows/?eid=TWL1484845",
                     "https://www.anthologyfilmarchives.org/film_screenings/calendar?view=list&month=01&year=2027#showing-62532"):
