@@ -336,8 +336,8 @@ def lean(src, dst, now=None):
     page = swap(page, "const venueBoxes = document.querySelectorAll('.venue-chk');",
                 f"const venueBoxes = [], VENUES_SRC = '{vname}'; let venueLoading = null, venueLoad = null, venueDraw = () => {{}};")
     page = swap(page, "hasAltTime: !!li.querySelector('.when-alt, .also-on'),", "place: LEAN.place(li),")
-    page = swap(page, "const venueOk = venues.has(m.venue) || (m.presenter && venues.has(m.presenter));",
-                "const venueOk = !venueSome || venues.has(m.place) || venues.has(m.venue) || (m.presenter && venues.has(m.presenter));")
+    page = swap(page, "const venueOk = venues.has(m.venue) || (!!m.presenter && venues.has(m.presenter));",
+                "const venueOk = !venueSome || venues.has(m.place) || venues.has(m.venue) || (!!m.presenter && venues.has(m.presenter));")
     page = swap(page, "const venueOk = venues.has(li.dataset.venue) || (li.dataset.presenter && venues.has(li.dataset.presenter));",
                 "const venueOk = !venueSome || venues.has(LEAN.place(li)) || venues.has(li.dataset.venue) || (li.dataset.presenter && venues.has(li.dataset.presenter));")
     page = swap(page, "const venues = new Set(Array.from(venueBoxes).filter(boxOn).map(b => b.value));",
