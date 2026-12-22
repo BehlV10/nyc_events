@@ -4091,6 +4091,19 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
         page_slugs = {event_pages.series_key(pg["events"][0]): (slug, bool(pg["events"][0].get("image") or pg["events"][0].get("page_image")))
                       for slug, pg in pages.items()}
 
+    # PROTOTYPE (standouts.py): ways to open the page, hidden until the address asks for one.
+    standouts_html = ""
+    if not cfg:
+        import event_rank
+        import standouts
+        event_rank.tag(dated)
+        runs = compute_runs(dated)
+        slug_of = (lambda e: (page_slugs.get(event_pages.series_key(e)) or (None,))[0]) if page_slugs else None
+        standouts_html = standouts.home_html(dated, ongoing, datetime.now(tz), slug_of)
+
+        def repeat_of(e):
+            return "r" if run_key(e) in runs else "w" if is_recurring(e) else ""
+
     rendered_cards = []  # words of every card in page order, for the search index
 
     def render_event(e):
@@ -4248,6 +4261,8 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
             flag_attrs += (f' data-e="{slug}"' if slug else "") + (' data-pic="1"' if has_pic else "")
             # The organizer's link isn't about this one event, so Share sends our page instead
             flag_attrs += ' data-sp="1"' if slug and not event_pages.own_link(e.get("url"), links) else ""
+        if standouts_html:
+            flag_attrs += standouts.card_attrs(e, repeat_of(e))
         li_class = ("event soldout" if avail else "event") + hl_class
         rendered_cards.append({
             "main": f'{raw_title} {venue} {source if not _is_aggregator_source(source) else ""} {presenter} {sub_name or ""} '
@@ -7812,6 +7827,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
       </div>
     </aside>
     <main id="main" tabindex="-1">
+      {standouts_html}
       <div class="home-search" role="search">
         <div class="search-input-wrap">
           <input type="search" id="search-input" placeholder="Search every date: events, venues, performers" aria-label="Search events" autocomplete="off" enterkeyhint="search">
@@ -9969,7 +9985,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
               }}
 
               const genreOk = genreOkFor(m.bucket, m.genre, m.cat);
-              let isVisible = genreOk && venueOk && recurOk && cityOk && subareaOk && searchOk && freeOk && priceOk && lgbtqOk && picksOk && soldoutOk && starOk && todOk && timePastOk;
+              let isVisible = soOk(li, m) && genreOk && venueOk && recurOk && cityOk && subareaOk && searchOk && freeOk && priceOk && lgbtqOk && picksOk && soldoutOk && starOk && todOk && timePastOk;
               if (isVisible && m.show && !starredOnly) {{
                 const first = shows.get(m.show);
                 if (first && uxStarted(first.li) && !uxStarted(li)) {{
@@ -10201,6 +10217,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
         updateMapMarkers();
       }}
       uxSync(totalVisible);
+      soLines();
       if (syncHash !== false) stateToHash();
     }}
 
@@ -11544,6 +11561,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     }});
 
 {ux_home.HOME_JS}
+{standouts.JS if standouts_html else "    const soOk = () => true, soLines = () => {{}};"}
     loadStarredState();
     hashToState();
     apply(false);
