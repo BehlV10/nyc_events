@@ -46,6 +46,16 @@ test("bots, other sites, floods and junk add nothing", async () => {
   assert.deepEqual(totalsFor({ ...LINK, h: "x y" }).map(r => r[0]), ["link", "link_page"]);
 });
 
+test("a page view counts the page, and a visit from outside counts its source and device", async () => {
+  const env = { DB: fakeD1() };
+  await worker.fetch(click({ k: "view", e: "reddit", p: "home", d: "phone" }), env);
+  await worker.fetch(click({ k: "view", e: "internal", p: "comedy", d: "phone" }), env);
+  await worker.fetch(click({ k: "view", e: "facebook.com", p: "home", d: "phone" }), env);    // not a source group
+  await worker.fetch(click({ k: "view", e: "direct", p: "home", d: "tablet" }), env);          // not a device
+  await worker.fetch(click({ k: "view", e: "direct", p: "home", d: "phone" }, { "User-Agent": "HeadlessChrome" }), env);
+  assert.deepEqual(rows(env), ["nyc view_page comedy 1", "nyc view_page home 1", "nyc visit_device phone 1", "nyc visit_source reddit 1"]);
+});
+
 test("days turn over at midnight in New York", () => {
   assert.equal(nyDay(new Date("2026-12-22T04:59:00Z")), "2026-12-21");
   assert.equal(nyDay(new Date("2026-12-22T05:01:00Z")), "2026-12-22");

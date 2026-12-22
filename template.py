@@ -772,6 +772,53 @@ _FREE_DESC_PHRASES = [
 ]
 
 
+# "Free" about an extra, not about getting in ("FREE BUFFET", "Free Shirt Friday", "classes with free milonga").
+_FREE_PERK_RE = re.compile(
+    r"\bfree\s+(?:(?:welcome|champagne)\s+)?(?:drinks?|shots?|champagne|buffet|apps|appetizers|(?:t-?)?shirts?|milonga|slot play|"
+    r"parking|biscuits?)\b", re.I)
+
+
+def _says_free_entry(text):
+    """mentions_free, minus the free extras."""
+    return mentions_free(_FREE_PERK_RE.sub(" ", text or ""))
+
+
+# A meal or a menu special posted as an event ("$15 Lunch Special", "Bottomless Brunch"). Its "Free" only means
+# there's no door charge or that booking a table costs nothing; you still pay for the food.
+_MEAL_RE = re.compile(
+    r"\bbottomless\b|\bprix[- ]fixe\b|\bomakase\b|\ball[- ]you[- ]can[- ]eat\b|\bfeast of the (?:seven|7) fishes\b|"
+    r"\b(?:holiday|dinner|lunch|brunch) buffet\b|\bdinner show\b|\b(?:lunch|brunch|dinner) specials?\b", re.I)
+# These can also be the backdrop of a free event ("$1 Wings & Karaoke", "Jazz Brunch"), so an activity in the name wins.
+_FOOD_NAME_RE = re.compile(
+    r"\b(?:lunch|brunch|dinner)\b|\btaco tuesdays?\b|\bwing wednesdays?\b|\b(?:half|1/2)[- ]?(?:off|priced?)\b|"
+    r"\bhappy hour deals?\b|\bfree biscuits?\b|"
+    r"\$\d+(?:\.\d\d)?\s+(?:\S+\s+)?(?:oysters?|wings?|tacos?|burgers?|pizzas?|apps|appetizers|cocktails?|martinis?|margaritas?)\b", re.I)
+_ACTIVITY_RE = re.compile(
+    r"\b(?:comedy|stand-?up|improv|music|jazz|bluegrass|concert|band|dj|party|parties|drag|trivia|bingo|kar(?:ao|oa)ke|open mic|games?|"
+    r"danc(?:e|ing)|bailamos|bailemos|salsa|bachata|tango|show|session|entertainment|watch|class|workshop|talks?|discussion|tour|walk|run|"
+    r"book|film|movie|meet-?up|social|mixer|networking|training|tech|founders?|leaders?|games|service|mass|worship)\b", re.I)
+# Meals somebody else pays for, or that everyone brings.
+_SHARED_MEAL_RE = re.compile(
+    r"\bhomemade\b|\bpot-?luck\b|\bblood\b|\bgiveaway\b|\bluncheon\b|\bseniors?\b|\bveterans?\b|"
+    r"\bcommunity (?:meal|dinner|lunch|brunch|supper|breakfast)\b|\bsoup kitchen\b|\bfood (?:pantry|drive|distribution)\b", re.I)
+_FREE_DOOR_RE = re.compile(r"\bno cover\b|\bfree (?:entry|entrance|admission|to attend|and open)\b|\badmission is free\b", re.I)
+
+
+def _is_paid_meal(e):
+    """True when the event is a meal or a food special that you pay for, whatever its price field says."""
+    name = e.get("name") or ""
+    desc = e.get("description") or ""
+    if not _MEAL_RE.search(name):
+        if not _FOOD_NAME_RE.search(name) or _ACTIVITY_RE.search(name):
+            return False
+        if (e.get("category") or "") in ("music", "comedy", "theater", "dance", "clubbing", "party"):
+            return False   # "Brunch: Eddie Seville" is a free set over brunch
+    if _says_free_entry(name) or _SHARED_MEAL_RE.search(f"{name} {desc}") or _FREE_DOOR_RE.search(desc):
+        return False
+    # Hosts invite you to these ("Finance Leaders' Dinner"), so a free one is free
+    return not re.search(r"(?:^|[/.])(?:lu\.ma|luma\.com|partiful\.com)/", e.get("url") or "", re.I)
+
+
 def _free_signal(e):
     """True when the listing says getting in costs nothing (before any catch is weighed)."""
     price = _effective_price(e).lower()
@@ -807,7 +854,7 @@ def _free_signal(e):
     if ("bryant park" in source or "bryant park" in venue) and not _BRYANT_PARK_PAID_RE.search(name):
         return True
 
-    if mentions_free(name):
+    if _says_free_entry(name):
         return True
 
     if any(p in desc for p in _FREE_DESC_PHRASES):
@@ -816,12 +863,15 @@ def _free_signal(e):
     if _FREE_ACTIVITY_RE.search(name):
         sells_tickets = any(_TICKET_LINK_RE.search(u) for u in urls)
         charges_admission = any(k in venue or k in source for k in _ADMISSION_VENUES)
-        return not (admission_price(desc) or sells_tickets or charges_admission)
+        # With no price given, any amount in the text ("show up at the Producers Club. $5") is reason enough to doubt
+        return not (admission_price(desc) or _ANY_AMOUNT_RE.search(desc) or sells_tickets or charges_admission)
 
     return False
 
 
 
+# Any dollar amount except a prize or a discount ("earn a $1 gift card per book", "$50 bar tab for the winners").
+_ANY_AMOUNT_RE = re.compile(r"\$\s?[1-9][\d,]*(?:\.\d+)?(?![\d,.]*\d)(?!\s*(?:gift|prize|in prizes|off\b|bar tab|cash prize))", re.I)
 # "Free" that isn't: the event is included with a paid ticket, or only some people get in free.
 _NOT_FREE_RE = re.compile(
     r"\b(?:included\s+with|free\s+with|with|price\s+of)\s+(?:paid\s+|museum\s+|general\s+|regular\s+)?admission\b|"
@@ -846,6 +896,8 @@ _PAY_ANYWAY_RE = re.compile(
     r"\$?\d+\s?[/-]\s?\$?\d+\s+(?:nlh?|no[- ]limit|pot[- ]limit|plo)\b|\b(?:hold'?em|omaha|poker)\b.*\b(?:game|rake)\b|"
     r"(?:cost|fee|price|cover|tickets?)\s*(?::|is|are)\s*\$\s?[1-9]|all you can eat[^.$]{0,30}\$\s?[1-9]|prix fixe|"
     r"\b(?:to attend,? )?(?:get|buy) (?:your )?tickets (?:to this event|at\b|here\b|on\b)|must use this link|and the cover charge|场地费|"
+    r"\$\s?\d+[^.$\n]{0,25}\bget in free\b|\bdues must be paid\b|\bpayment process\b|\bfor this dinner\b|\bwetravel\.com\b|现价|\$\s?\d+\s*/\s*人|"
+    r"\b\d{1,2}-day\b[^.]{0,60}\b(?:adventure|safari|retreat|getaway)\b|"
     r"\bladies free\b(?!\s+(?:entry\s+)?(?:before|until|till|b4)\b)|\bfree for (?:the )?(?:ladies|audience members under)",
     re.I,
 )
@@ -853,6 +905,8 @@ _PAY_ANYWAY_RE = re.compile(
 _MEETUP_MEAL_RE = re.compile(
     r"\b(?:dinner|brunch|lunch|ayce|omakase|hot ?pot|dim sum|izakaya|ramen|sushi|bbq|steak ?house|restaurant|food crawl|"
     r"bar crawl|ski|snowboard|broadway|theat(?:er|re) outing|cruise(?! run)|escape room|bowling)\b", re.I)
+# ... and groups that only meet over a meal ("ethnyc-dining-out-meetups", "manhattan-ethnic-foodies")
+_MEETUP_MEAL_GROUP_RE = re.compile(r"meetup\.com/[^/]*(?:dining|dinners|foodies|restaurants?)\b[^/]*/", re.I)
 _BUY_SOMETHING_RE = re.compile(r"\$\s?\d+(?:\.\d\d)?\s+(?:\w+\s+){0,2}(?:purchase|minimum|min\b)|\bwith \$\s?\d+ (?:bar )?purchase", re.I)
 # A free tier next to paid ones ("Free - $28.52", "No cover / $10"): most people will pay, so it isn't free.
 _FREE_TIER_RE = re.compile(r"(?:free|no cover)\s*(?:[-–/]|or|to)\s*\$\s?[1-9]", re.I)
@@ -895,15 +949,16 @@ def _free_kind(e):
                 re.match(r"\s*(?:from\s+)?\$\s?[1-9]", a.get("price") or "", re.I)
                 for a in e.get("_alt_sources") or []):
             return None
-    if not _free_signal(e):
+    if not _free_signal(e) or _is_paid_meal(e):
         return None
-    if not mentions_free(name) or re.search(r"\bladies free\b", name, re.I):
-        text = f"{name} {desc}"
+    if not _says_free_entry(name) or re.search(r"\bladies free\b", name, re.I):
+        text = f"{name} {desc}".replace("\uff04", "$")
         if _BUY_SOMETHING_RE.search(text):
             return "catch"
         if _PAY_ANYWAY_RE.search(text):
             return None
-        if "meetup.com" in (e.get("url") or "") and _MEETUP_MEAL_RE.search(name) \
+        if (_MEETUP_MEAL_GROUP_RE.search(e.get("url") or "")
+                or ("meetup.com" in (e.get("url") or "") and _MEETUP_MEAL_RE.search(name))) \
                 and not re.search(r"\b(?:homemade|potluck|blood drive)\b", name, re.I) and not mentions_free(desc):
             return None
     if _FREE_TIER_RE.search(price) or _FREE_TIER_RE.search(name) or (not price and _FREE_TIER_RE.search(desc)):
@@ -913,7 +968,7 @@ def _free_kind(e):
     # "Tickets: $40 at the door ... no cover charge to enjoy cocktails at the bar" or "Tickets: RESY ... Bar Hours: no cover" is a paid show.
     if not price and not mentions_free(name) and (
             admission_price(desc)
-            or (re.search(r"\btickets?\s*:\s*\S", desc, re.I) and re.search(r"\bno cover\b", desc, re.I))):
+            or (re.search(r"\btickets?\s*(?::\s*\S|here\b)", desc, re.I) and re.search(r"\bno cover\b", desc, re.I))):
         return None
     if _MIN_SPEND_RE.search(_NO_MIN_RE.sub(" ", f"{price} {name} {desc}")):
         return "catch"
@@ -2183,6 +2238,114 @@ def _same_venue_strict(a, b):
     return bool(w1) and w1 == w2
 
 
+_OFFSITE_RE = re.compile(r"(?i)^\W*off-?\s?site\b")
+_PAGE_ID_RES = (
+    ("ticketmaster", re.compile(r"(?i)^(?:[\w-]+\.)*(?:ticketmaster|livenation)\.com/(?:.*/)?event/([0-9a-f]{16})(?:/|$)")),
+    ("eventbrite", re.compile(r"(?i)^(?:[\w-]+\.)*eventbrite\.[a-z.]+/e/(?:[^/]*-)?(\d{9,})/?$")),
+    ("meetup", re.compile(r"(?i)^(?:[\w-]+\.)*meetup\.com/[^/]+/events/(\d{6,})/?$")),
+    # smallslive.com/events/34786-happy-hour. Not a date ("/event/tango/2026-12-22/") or a start time in
+    # milliseconds (tockify.com/<any calendar>/detail/855/1798419600000), which unrelated events share.
+    (None, re.compile(r"(?i)/(?:events?|shows?)/(?!(?:19|20)\d\d(?:[-/]|$))(\d{4,9})(?:-[^/]*)?/?$")),
+)
+
+
+def _page_id(url):
+    """(site, number) of one event's own page, the same however its title or address bar text changes:
+    smallslive.com/events/34786-happy-hour and /events/34786-in-the-cafe are one show, retitled."""
+    try:
+        u = urlparse((url or "").strip())
+    except ValueError:
+        return None
+    host = re.sub(r"^www\.", "", u.netloc.lower())
+    for site, rx in _PAGE_ID_RES:
+        m = rx.search(host + u.path)
+        if m:
+            return site or host, m.group(1).lower()
+    return None
+
+
+def _page_ids(e):
+    return {i for i in [_page_id(e.get("url"))] + [_page_id(a.get("url")) for a in e.get("_alt_sources") or []] if i}
+
+
+def _fold_second_copies(cards, word_freq=None):
+    """One event still on two cards after merging. Both start within 15 minutes and come from different
+    sources, and either:
+      - same title, same room: each had merged with a third listing, so they never met;
+      - both link to the same event page (_page_id), in the same room or one of them a guide's copy;
+      - a citywide guide names a venue whose own calendar has the show in another room (DoNYC puts every
+        SmallsLIVE show at Smalls; the club's calendar says which are at Jazzcultural), by title or page number;
+      - a guide with no page for the event (a web search, or the venue's calendar) names another place than the organizer does;
+      - a shop's calendar gives its own address for an event it calls "Offsite".
+    The same title at two bars ("UFC Fight Night", "Trivia Night") is two events and stays."""
+    aware = lambda t: t if t.tzinfo else t.replace(tzinfo=_tz())
+    guide = lambda e: _is_aggregator_source(e.get("_source_venue"), e.get("venue_url"))
+    timed = [e for e in cards if e.get("name") and isinstance(e.get("_time"), datetime)
+             and not e.get("_time_unknown") and not e.get("_venue_unknown")]
+    groups, ids = {}, {}
+    for e in timed:
+        ids[id(e)] = _page_ids(e)
+        for k in [_title_key(e["name"])] + sorted(ids[id(e)]):
+            if k:
+                groups.setdefault(k, []).append(e)
+
+    def own_calendar_of(c, venue):
+        a, b = _venue_key(venue), _venue_key(c.get("_source_venue"))
+        return len(a) >= 5 and len(b) >= 5 and (a.startswith(b) or b.startswith(a))
+
+    def copy_of(g, c):
+        """Why g is a second copy of c: "twin", "elsewhere" (g has the wrong place), or None."""
+        same_title = _title_key(g["name"]) == _title_key(c["name"])
+        same_room = _same_venue_strict(g, c)
+        pg, pc = _page_id(g.get("url")), _page_id(c.get("url"))
+        no_page = _is_generic_link(g.get("url")) or "google.com/search" in g["url"]
+        # A card's other links can come from a wrong merge, so they only count for a guide's copy, and
+        # only against its own page (or when it has none)
+        if same_room and (same_title or (pg and pg == pc)
+                          or (guide(g) and (pg in ids[id(c)] or (no_page and pc in ids[id(g)])))):
+            if guide(g) != guide(c):
+                return "twin" if guide(g) else None
+            first = lambda e: own_calendar_of(e, e.get("venue")) or (e.get("_source_venue") or "").lower().startswith("ticketmaster")
+            return "twin" if first(c) or not first(g) else None
+        if pg and pg == pc and guide(g) and not guide(c):
+            return "elsewhere"  # the organizer's own listing of that page knows where it is
+        if _venue_key(g.get("venue")) == _venue_key(c.get("venue")):
+            return None
+        if guide(g) and not guide(c):
+            if own_calendar_of(c, g.get("venue")) and (same_title or ids[id(g)] & ids[id(c)]):
+                return "elsewhere"
+            if (same_title and no_page and not _is_generic_link(c.get("url"))
+                    and any((word_freq or {}).get(w, 99) <= 4 for w in _distinctive_words(g["name"]))):
+                return "elsewhere"
+        if same_title and _OFFSITE_RE.match(g["name"]) and own_calendar_of(g, g.get("venue")) and not own_calendar_of(c, c.get("venue")):
+            return "elsewhere"
+        return None
+
+    drop = set()
+    for group in groups.values():
+        for g in group:
+            for c in group:
+                if g is c or id(g) in drop or id(c) in drop or g.get("_source_venue") == c.get("_source_venue"):
+                    continue
+                if abs((aware(g["_time"]) - aware(c["_time"])).total_seconds()) > 900:
+                    continue
+                why = copy_of(g, c)
+                if not why:
+                    continue
+                drop.add(id(g))
+                if why == "twin":
+                    src = g.get("_source_venue") or "source"
+                    alts = c.setdefault("_alt_sources", [])
+                    for a in [{"venue": _source_display_label(src, g.get("url")), "source": src, "url": g.get("url"), "price": g.get("price"),
+                               "name": g.get("name"), "event_venue": g.get("venue")}] + list(g.get("_alt_sources") or []):
+                        if a.get("url") and a["url"] != c.get("url") and not any(x.get("url") == a["url"] for x in alts):
+                            alts.append(a)
+                    if not c.get("price") and g.get("price"):
+                        c["price"] = g["price"]
+                        _copy_availability(g, c)
+    return [e for e in cards if id(e) not in drop]
+
+
 def _is_seller_or_venue_card(c):
     """A listing from the venue's own calendar or a ticket seller (Ticketmaster, DICE, AXS, ...),
     not a community or keyword feed (Meetup, AllEvents) that could be anything at that address."""
@@ -3021,6 +3184,7 @@ def _merge_duplicates(events, word_freq=None):
                 ev["price"] = None
     out = _fold_guide_copies(out)
     out = _drop_contradicted_directory_cards(out)
+    out = _fold_second_copies(out, word_freq)
     for ev in out:
         _carnegie_direct_link(ev)
         _prefer_primary_link(ev)
