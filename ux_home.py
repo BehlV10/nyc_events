@@ -187,6 +187,7 @@ HOME_CSS = r"""
   .h2-now .h2-day { flex:0 0 auto; }
   .h2-now .h2-area { font-weight:500; color:var(--muted); flex-shrink:3; }
   .h2-now .h2-cat:empty, .h2-now .h2-area:empty { display:none; }
+  [data-theme="light"] .h2-now .h2-cat { filter:brightness(.55) saturate(1.4); }
   .event { cursor:pointer; }
   .ev-panel { position:fixed; inset:0 0 0 auto; width:min(460px, 100vw); height:100dvh; max-width:none; max-height:none; margin:0; padding:0; border:0; border-left:1px solid var(--border); background:var(--card); color:var(--fg); overflow-y:auto; overscroll-behavior:contain; font-size:15px; line-height:1.55; }
   .ev-panel::backdrop { background:rgba(5,7,12,.55); }
