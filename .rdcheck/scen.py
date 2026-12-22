@@ -11,17 +11,8 @@ PANEL = "(async () => { const a = Array.from(document.querySelectorAll('main .ev
 SWITCH = "(async () => { document.querySelector('.loc-chip[data-city=brooklyn]').click(); await nap(500); const a = document.querySelector('.rd-bar a[data-v=b]'); a.addEventListener('click', e => e.preventDefault()); a.click(); return [location.href, a.href]; })()"
 STATE = "[document.documentElement.dataset.layout, document.querySelector('.rd-bar [aria-current]')?.textContent, uxByTime, document.querySelector('[data-menu=area]').textContent.trim(), document.querySelectorAll('.hour').length, document.documentElement.scrollWidth - innerWidth]"
 for nm, z in (("d", D), ("p", P)):
-    add("a", f"a-{nm}", z, do=STATE)
-    add("a", f"a-{nm}-search", z, do=SEARCH)
-    add("a", f"a-{nm}-near", z, do="(async () => { " + GEO + "document.getElementById('cl-nearest').click(); await nap(1200); return [document.querySelector('[data-menu=view]').textContent.trim(), " + ROWS + "]; })()")
-    add("a", f"a-{nm}-sort", z, do=f"document.querySelector('[data-menu={'view' if nm == 'd' else 'all'}]').click(); document.getElementById('cl-nearest').scrollIntoView({{block:'center'}})")
-    add("b", f"a-{nm}-pin", z, do=PIN)
-    add("b", f"a-{nm}-pinned", z, do=PIN, after=TAP)
-    add("c", f"b-{nm}", z, q2="&v=b", do=STATE)
-    add("c", f"b-{nm}-brooklyn", z, q2="&v=b", hash="#cities=brooklyn", do=STATE)
-    add("c", f"a-{nm}-panel", z, do=PANEL)
-    add("c", f"a-{nm}-switch", z, do=SWITCH, shot=False)
-    add("c", f"a-{nm}-scrolled", z, do="(async () => { scrollTo(0, 1200); await nap(700); return document.getElementById('cl-bar').getBoundingClientRect().top; })()")
-add("c", "a-d-week", D, do="(async () => { document.querySelector('[data-when=weekend]').click(); await nap(3500); return Array.from(document.querySelectorAll('.day:not(.empty):not(.out-of-week) > h2')).map(e => e.textContent.trim()); })()", shot=False)
-add("c", "a-p-light", P, theme="light"); add("c", "a-360", dict(w=360, h=740)); add("c", "a-900", dict(w=900, h=700))
+    for v, g in (("a", "a"), ("b", "b")):
+        add(g, f"{v}-{nm}-near", z, q2=f"&v={v}", do="(async () => { " + GEO + "document.getElementById('cl-nearest').click(); await nap(1200); document.querySelector('.near-events-list').scrollIntoView(); scrollBy(0, -130); return [document.querySelector('[data-menu=view]').textContent.trim(), Array.from(document.querySelectorAll('.near-events-list .dist-badge')).filter(e => { const r = e.getBoundingClientRect(), p = e.closest('.venue-tag').getBoundingClientRect(); return r.right > p.right + 1; }).length, " + ROWS + "]; })()")
+    add("c", f"b-{nm}-hash", z, q2="&v=b", do="(async () => { location.hash = 'city=brooklyn'; await nap(900); return " + STATE + "; })()", shot=False)
+    add("c", f"b-{nm}-toA", z, q2="&v=b", do="(async () => { document.getElementById('btn-near-me'); location.hash = 'city=brooklyn'; await nap(600); const a = document.querySelector('.rd-bar a[data-v=a]'); a.addEventListener('click', e => e.preventDefault()); a.click(); return a.href; })()", shot=False)
 for g, s in S.items(): json.dump(dict(now=int(time.time() * 1000), helpers=HELP, shots=s), open(f"/tmp/s-{g}.json", "w"))

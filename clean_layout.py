@@ -239,6 +239,11 @@ CSS = r"""
   .event.past-time .when::after { content:none; }
   .past-events-banner { margin:8px 0 !important; padding:6px 0 !important; border:0 !important; background:none !important; }
   .near-events-list, .time-list { list-style:none; margin:0; padding:0; }
+  /* Sorted by distance: how far takes the neighborhood's place, and never gets cut off */
+  .near-events-list .event .venue-tag { display:flex; align-items:baseline; gap:8px; }
+  .near-events-list .event .venue-tag > a { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .near-events-list .event .subarea-tag { display:none; }
+  .near-events-list .event .vt2 { flex:none; }
   .search-day { padding:4px 20px 12px; }
   .search-day h3, .search-head h2, .ongoing h2 { font-family:var(--head); font-size:25px; line-height:1.1; }
   .search-day h3 { padding:10px 0 6px; margin:0; }
@@ -576,5 +581,6 @@ JS_POST = r"""
       }, true);
 
       if (clHours && !new URLSearchParams(location.hash.slice(1)).has('order')) uxByTime = true;
+      window.addEventListener('hashchange', () => { if (clHours && !uxByTime) { uxByTime = true; apply(false); } });
     }
 """
