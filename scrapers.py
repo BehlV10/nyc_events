@@ -10592,13 +10592,15 @@ def scrape_arthurs_tavern(url, ua, venue="Arthur's Tavern", address=None, price=
 
 # --- Venues found through their booking feeds (Ornithology's SpotHopper, The Carlyle's events JSON) ---
 
-def scrape_spothopper_events(url, ua, spot_id=None, venue=None, address=None, events_url=None):
+def scrape_spothopper_events(url, ua, spot_id=None, venue=None, address=None, events_url=None, skip_re=None):
     """Venues whose site runs on SpotHopper (Ornithology Jazz Club, Cafe Ornithology): the events page
-    loads /api/spots/<id>/events, one entry per set with a local date + "HH:MM" start_time."""
+    loads /api/spots/<id>/events, one entry per set with a local date + "HH:MM" start_time.
+    skip_re: names to leave out, such as closing notices and football on the TV."""
     resp = _SESSION.get(f"https://www.spothopperapp.com/api/spots/{spot_id}/events",
                         headers={"User-Agent": ua or UA_CHROME}, timeout=15)
     resp.raise_for_status()
-    return _parse_spothopper_events(resp.json(), venue, address, events_url or url)
+    events = _parse_spothopper_events(resp.json(), venue, address, events_url or url)
+    return [e for e in events if not (skip_re and re.search(skip_re, e["name"], re.I))]
 
 
 def _parse_spothopper_events(data, venue, address, link):
@@ -11804,8 +11806,8 @@ def scrape_jmih(url, ua, venue="National Jazz Museum in Harlem", address="58 W 1
 
 
 
-def scrape_heylo_club(url, ua, community_id, api_key, venue=None, address=None, category="fitness"):
-    """Heylo run-club embed API (e.g. Harlem Run)."""
+def scrape_heylo_club(url, ua, community_id, api_key, venue=None, address=None, category="fitness", price="Free"):
+    """Heylo run-club embed API (e.g. Harlem Run). price: None for a club whose page does not say its runs are free."""
     resp = _SESSION.post(
         "https://us-central1-piccup-82257.cloudfunctions.net/events-fetchEmbedUpcomingEvents",
         json={"communityId": community_id, "apiKey": api_key},
@@ -11837,7 +11839,7 @@ def scrape_heylo_club(url, ua, community_id, api_key, venue=None, address=None, 
             "date": dt.isoformat(),
             "url": ev_url,
             "venue": venue,
-            "price": "Free",
+            "price": price,
             "category": category,
         }
         if address:
@@ -17185,10 +17187,12 @@ def _ical_text(event, key):
     return vals[0][1].replace("\\n", " ").replace("\\,", ",").replace("\\;", ";").strip()
 
 
-def scrape_ical(url, ua, tz=None, venue=None, address=None):
+def scrape_ical(url, ua, tz=None, venue=None, address=None, skip_re=None, only_re=None, holidays_off=False):
     """Public iCal (.ics) feed — Google Calendar, Squarespace, WordPress, etc. Expands RRULEs
     over the horizon and honors EXDATE / RECURRENCE-ID overrides and cancellations.
-    tz: zone for floating times and all-day dates (Eastern by default)."""
+    tz: zone for floating times and all-day dates (Eastern by default). skip_re: titles to leave out.
+    only_re: list nothing but these titles, for a calendar that also holds private bookings.
+    holidays_off: a weekly repeat is not listed on a major US holiday, which these calendars never mark."""
     from dateutil.rrule import rrulestr
 
     resp = _SESSION.get(url, headers={"User-Agent": ua or UA_CHROME, "Accept": "text/calendar,*/*"}, timeout=15)
@@ -17211,6 +17215,8 @@ def scrape_ical(url, ua, tz=None, venue=None, address=None):
         summary = _ical_text(ev, "SUMMARY")
         if not summary or "DTSTART" not in ev or _ical_text(ev, "STATUS").upper() == "CANCELLED":
             continue
+        if (skip_re and re.search(skip_re, summary, re.I)) or (only_re and not re.search(only_re, summary, re.I)):
+            continue
         try:
             start = _ical_parse_dt(*ev["DTSTART"][0], default_tz=tz)
         except ValueError:
@@ -17230,6 +17236,9 @@ def scrape_ical(url, ua, tz=None, venue=None, address=None):
             except (ValueError, TypeError):
                 pass
             starts = [d for d in starts if d.astimezone(timezone.utc) not in excluded]
+            if holidays_off:
+                closed = _recurring_cancelled(venue)
+                starts = [d for d in starts if not closed(d.astimezone(tz or EASTERN).date())]
         event_url = _ical_text(ev, "URL")
         if not event_url.startswith("http") or "google.com/calendar" in event_url or event_url.endswith(".ics"):
             event_url = url
@@ -17297,20 +17306,15 @@ MANUAL_RECURRING_EVENTS = [
         ("Gotham All-Stars Showcase", "https://www.gothamcomedyclub.com/", 5, 20, 0),
         ("Gotham All-Stars Showcase", "https://www.gothamcomedyclub.com/", 6, 19, 30),
     ]),
-    ("Gonzalez y Gonzalez", "https://www.gygnyc.com/", "dance", [
-        ("Live Salsa Band & Dance Party", "https://www.gygnyc.com/", 3, 21, 0),
-        ("Live Salsa Band & Dance Party", "https://www.gygnyc.com/", 4, 21, 0),
-        ("Live Salsa Band & Dance Party", "https://www.gygnyc.com/", 5, 21, 0),
-    ]),
     ("Club Cache", "https://www.instagram.com/clubcachenyc/", "dance", [
         ("Club Cache Thursday Salsa & Bachata Social", "https://www.instagram.com/clubcachenyc/", 3, 20, 0),
         ("Club Cache Saturday Latin Dance Party", "https://www.instagram.com/clubcachenyc/", 5, 20, 0),
     ]),
-    ("Iguana NYC", "https://www.iguananewyork.com/", "dance", [
-        ("Iguana Latin Dance & Salsa Lounge", "https://www.iguananewyork.com/", 2, 20, 0),
-        ("Iguana Latin Dance & Salsa Lounge", "https://www.iguananewyork.com/", 3, 20, 0),
-        ("Iguana Latin Dance & Salsa Lounge", "https://www.iguananewyork.com/", 4, 20, 0),
-        ("Iguana Latin Dance & Salsa Lounge", "https://www.iguananewyork.com/", 5, 20, 0),
+    ("Iguana NYC", "https://www.google.com/maps/search/?api=1&query=Iguana+240+W+54th+St+New+York", "dance", [
+        ("Iguana Latin Dance & Salsa Lounge", "https://www.google.com/maps/search/?api=1&query=Iguana+240+W+54th+St+New+York", 2, 20, 0),
+        ("Iguana Latin Dance & Salsa Lounge", "https://www.google.com/maps/search/?api=1&query=Iguana+240+W+54th+St+New+York", 3, 20, 0),
+        ("Iguana Latin Dance & Salsa Lounge", "https://www.google.com/maps/search/?api=1&query=Iguana+240+W+54th+St+New+York", 4, 20, 0),
+        ("Iguana Latin Dance & Salsa Lounge", "https://www.google.com/maps/search/?api=1&query=Iguana+240+W+54th+St+New+York", 5, 20, 0),
     ]),
     ("Salsa Salsa Dance Studios", "https://www.instagram.com/salsasalsanyc/", "dance", [
         ("Brooklyn Salsa Social & Practice Party", "https://www.instagram.com/salsasalsanyc/", 4, 20, 0),
@@ -17343,23 +17347,10 @@ MANUAL_RECURRING_EVENTS = [
     ("Harlem Swing Dance Society", "http://www.theharlemswingdancesociety.org/", "dance", [
         ("Street Dance Harlem (Lindy Hop Lesson & Social)", "http://www.theharlemswingdancesociety.org/", 5, 15, 0),
     ]),
-    ("Pieces Bar", "https://www.piecesbar.com/", "theater", [
-        ("Nightly West Village Drag Show", "https://www.piecesbar.com/", 0, 21, 0),
-        ("Nightly West Village Drag Show", "https://www.piecesbar.com/", 1, 21, 0),
-        ("Nightly West Village Drag Show", "https://www.piecesbar.com/", 2, 21, 0),
-        ("Nightly West Village Drag Show", "https://www.piecesbar.com/", 3, 21, 0),
-        ("Nightly West Village Drag Show", "https://www.piecesbar.com/", 4, 21, 0),
-        ("Nightly West Village Drag Show", "https://www.piecesbar.com/", 5, 21, 0),
-        ("Nightly West Village Drag Show", "https://www.piecesbar.com/", 6, 21, 0),
-    ]),
     # thestonewallinnnyc.com: Fridays 10 PM; Saturdays "9PM SHOW TIME, 2nd flr/no cover"
     ("The Stonewall Inn", "https://thestonewallinnnyc.com/", "theater", [
         ("Diva & The Friday Night Dance Party @ The Stonewall Inn", "https://thestonewallinnnyc.com/", 4, 22, 0),
         ("Saturday Show Time (Second Floor) @ The Stonewall Inn", "https://thestonewallinnnyc.com/", 5, 21, 0, "No Cover"),
-    ]),
-    ("Mona's", "https://www.facebook.com/monasbar/", "music", [
-        ("Monday Night Irish Trad Music Session", "https://www.facebook.com/monasbar/", 0, 21, 0),
-        ("Mona's Tuesday Night Hot Jazz & Swing Jam", "https://www.facebook.com/MonasTuesdayJazz", 1, 21, 0),
     ]),
 
     # === NEIGHBORHOOD RUN CLUBS & SOCIAL WALKS ===
@@ -17369,16 +17360,9 @@ MANUAL_RECURRING_EVENTS = [
         ("NBR Thursday Night Track @ McCarren Track", "https://northbrooklynrunners.org/nbr-schedule", 3, 19, 30, "Free"),
         ("NBR Saturday Narwhals Long Run @ McCarren Park", "https://northbrooklynrunners.org/nbr-schedule", 5, 8, 0, "Free"),
     ]),
-    ("Midnight Runners NYC", "https://www.midnightrunners.com/cities/new-york", "sports", [
-        ("Midnight Runners 10K Music Run & Social (Tuesday Night)", "https://www.midnightrunners.com/cities/new-york", 1, 19, 0),
-    ]),
-    ("City Girls Who Walk NYC", "https://www.instagram.com/citygirlswhowalk/", "outdoors", [
-        ("City Girls Who Walk Sunday Central Park Social Walk", "https://www.instagram.com/citygirlswhowalk/", 6, 12, 0),
-    ]),
     ("Queens Distance Runners", "https://qdrunners.org/", "sports", [
         ("Queens Distance Runners Monday 5K (Travers Park)", "https://qdrunners.org/", 0, 18, 0),
         ("QDR Track Tuesday @ Astoria Park Track", "https://qdrunners.org/", 1, 19, 0),
-        ("Jackson Heights Community Run", "https://qdrunners.org/", 2, 18, 30),
         ("QDR Saturday Morning Queens Social Run", "https://qdrunners.org/", 5, 8, 0),
     ]),
     ("Crown Heights Run Club", "https://www.instagram.com/crownheightsrunclub/", "sports", [
@@ -17393,23 +17377,14 @@ MANUAL_RECURRING_EVENTS = [
     ("The Strand Book Store", "https://www.strandbooks.com/events", "books", [
         ("Strand Fiction & Non-Fiction Book Club", "https://www.strandbooks.com/events", 2, 19, 0),
     ]),
-    ("Greenlight Bookstore", "https://www.greenlightbookstore.com/events", "books", [
-        ("Greenlight Fiction Book Club (Fort Greene)", "https://www.greenlightbookstore.com/events", 1, 19, 30),
-        ("Greenlight Non-Fiction Book Club (Fort Greene)", "https://www.greenlightbookstore.com/events", 3, 19, 30),
-    ]),
-    ("Yu & Me Books", "https://www.yuandmebooks.com/events", "books", [
-        ("Yu & Me Community Book Club & Discussion", "https://www.yuandmebooks.com/events", 2, 18, 30),
-    ]),
 
     # === BOARD GAME CLUBS, D&D & CHESS ===
+    # uncommonsnyc.com/magic-the-gathering: "Commander: Every Thursday at 6PM", "Friday night drafts: sign up at 6pm, draft
+    # starts at 6:30". Its site refuses the reader, so these are typed (seen 2026-12-22). Tuesday is not on the page.
     ("The Uncommons", "https://uncommonsnyc.com/", "gaming", [
         ("Casual Open Board Games & Social Night", "https://uncommonsnyc.com/", 1, 18, 0),
-        ("Magic: The Gathering Commander Night", "https://uncommonsnyc.com/", 3, 18, 30),
-    ]),
-    ("The Brooklyn Strategist", "https://www.thebrooklynstrategist.com/", "gaming", [
-        ("Adult Board Game Social Night", "https://www.thebrooklynstrategist.com/", 2, 19, 0),
-        ("Dungeons & Dragons Campaign Night", "https://www.thebrooklynstrategist.com/", 3, 19, 0),
-        ("Brooklyn Chess Club Open Play", "https://www.thebrooklynstrategist.com/", 4, 18, 30),
+        ("Magic: The Gathering Commander Night", "https://uncommonsnyc.com/magic-the-gathering/", 3, 18, 0),
+        ("Magic: The Gathering Friday Night Draft", "https://uncommonsnyc.com/magic-the-gathering/", 4, 18, 30),
     ]),
     # sipnplaynyc.com: Commander "Every Wed ... for just $12"; "Nexus nights every Tuesday and Friday 7pm!"
     ("Sip & Play", "https://www.sipnplaynyc.com/", "gaming", [
@@ -17426,12 +17401,6 @@ MANUAL_RECURRING_EVENTS = [
         ("Upper West Side Literary & Pop Trivia", "https://www.thedeadpoet.com/", 0, 20, 0),
     ]),
 
-    # === TRADITIONAL IRISH SESSIONS & OPEN JAZZ JAMS ===
-    ("The 11th St Bar", "https://11thstbar.com/", "music", [
-        ("Sunday Night Traditional Irish Session (since 2006)", "https://11thstbar.com/", 6, 21, 0),
-        # "Every Monday for over 15 years now is Jazz Night at 11th St. Bar" (11thstbar.com); 8 PM per Keyed Up!
-        ("Keyed Up! presents Monday Night Jazz", "https://11thstbar.com/", 0, 20, 0),
-    ]),
     # Phoenix Bar (East Village): weekly nights from phoenixbarnyc.com. Thursday trivia comes from
     # NYC Trivia League; the Sunday BBQ is summer only (May 31 to Sep 6), so it isn't listed here.
     ("Phoenix Bar", "https://www.phoenixbarnyc.com/", "clubbing", [
@@ -17442,9 +17411,6 @@ MANUAL_RECURRING_EVENTS = [
         ("Saturday Bingo with Ariel Sinclair", "https://www.phoenixbarnyc.com/", 5, 18, 0),
         # "1st, 2nd, 3rd & 5th Thursdays, 10 PM-late"
         ("Queer Pong", "https://www.phoenixbarnyc.com/", 3, 22, 0, None, None, None, (1, 2, 3, 5)),
-    ]),
-    ("Hartley's", "https://hartleysbrooklyn.com/", "music", [
-        ("Hartley's Sunday Traditional Irish Session (Clinton Hill)", "https://hartleysbrooklyn.com/", 6, 17, 0),
     ]),
     # theearinn.com/music-schedule. Its Wednesday bands play some weeks only, so they aren't typed in here.
     ("The Ear Inn", "https://www.theearinn.com/music-schedule", "music", [
@@ -17480,10 +17446,6 @@ MANUAL_RECURRING_EVENTS = [
     ("Topos Bookstore Cafe", "https://www.toposbookstore.com/", "books", [
         ("Topos Bookstore Ridgewood Poetry & Author Reading Night", "https://www.toposbookstore.com/", 3, 19, 30),
     ]),
-    ("34th Avenue Open Street", "https://34aveopenstreets.com/", "community", [
-        ("34th Ave Open Street Community Zumba & Fitness (Jackson Heights)", "https://34aveopenstreets.com/", 5, 10, 30),
-        ("34th Ave Open Street Chess, Crafts & Family Programming", "https://34aveopenstreets.com/", 6, 12, 0),
-    ]),
     # 31staveopenstreet.org: "Every weekend from April through December", free
     ("31st Avenue Open Street", "https://31staveopenstreet.org/", "community", [
         ("31st Ave Open Street Astoria Weekend Market & Lawn Games", "https://31staveopenstreet.org/", 5, 12, 0, "Free", (4, 12)),
@@ -17503,11 +17465,8 @@ MANUAL_RECURRING_EVENTS = [
         ("Center for Fiction Fort Greene Literary Discussion & Reading", "https://centerforfiction.org/", 1, 19, 0),
         ("Center for Fiction Bookstore Cafe Community Writing & Reading", "https://centerforfiction.org/", 3, 19, 0),
     ]),
-    ("Jackbar", "https://www.jackbarbrooklyn.com/", "gaming", [
-        ("Jackbar Williamsburg Weekly Pinball Tournament & League Night", "https://www.jackbarbrooklyn.com/", 1, 19, 30),
-    ]),
-    ("Break Bar & Billiards", "https://www.break-ny.com/", "gaming", [
-        ("Break Bar Astoria Pub Trivia, Billiards, Ping Pong & Board Games", "https://www.break-ny.com/", 2, 20, 0),
+    ("Break Bar & Billiards", "https://www.google.com/maps/search/?api=1&query=Break+Bar+%26+Billiards+32-04+Broadway+Astoria", "gaming", [
+        ("Break Bar Astoria Pub Trivia, Billiards, Ping Pong & Board Games", "https://www.google.com/maps/search/?api=1&query=Break+Bar+%26+Billiards+32-04+Broadway+Astoria", 2, 20, 0),
     ]),
     # gracechurchnyc.org: Tuesday-Friday through May 21, 2027; none between Dec 23 and Jan 4
     ("Grace Church", "https://gracechurchnyc.org/music/bach-at-noon/", "music", [
@@ -17536,20 +17495,11 @@ MANUAL_RECURRING_EVENTS = [
     ("Squarrel Cafe", "https://www.squarrelcafe.com/", "gaming", [
         ("D&D One-Shot Night & Board Games @ Squarrel Cafe (Brooklyn)", "https://www.squarrelcafe.com/", 2, 18, 0),
     ]),
-    ("Black Cat LES", "https://www.eventbrite.com/d/ny--new-york/baby-shoes/", "comedy", [
-        ("Baby Shoes Stand-Up Comedy Show @ Black Cat LES", "https://www.eventbrite.com/d/ny--new-york/baby-shoes/", 2, 19, 0),
+    ("Black Cat LES", "https://thecomedybureau.com/series/baby-shoes-comedy-show-in-nyc/", "comedy", [
+        ("Baby Shoes Stand-Up Comedy Show @ Black Cat LES", "https://thecomedybureau.com/series/baby-shoes-comedy-show-in-nyc/", 2, 19, 0),
     ]),
     ("Kills Boro Brewing Company", "https://www.killsboro.com/events", "music", [
         ("Lofi Jazz Night @ Kills Boro Brewing Taproom (Staten Island)", "https://www.killsboro.com/events", 2, 19, 0, "Free"),
-    ]),
-    ("Sanger Hall", "https://sangerhall.com/", "film", [
-        ("Sunnyside Horror Society Cult Movie Screening @ Sanger Hall (Queens)", "https://sangerhall.com/", 2, 20, 0),
-    ]),
-    ("Prohibition", "https://prohibition.net/", "music", [
-        ("Live Music at Prohibition Supper Club (Upper West Side)", "https://prohibition.net/", 2, 20, 30),
-        ("Live Music at Prohibition Supper Club (Upper West Side)", "https://prohibition.net/", 3, 20, 30),
-        ("Live Music at Prohibition Supper Club (Upper West Side)", "https://prohibition.net/", 4, 21, 0),
-        ("Live Music at Prohibition Supper Club (Upper West Side)", "https://prohibition.net/", 5, 21, 0),
     ]),
 ]
 
@@ -17938,6 +17888,76 @@ def _expand_manual_recurring(weeks=8):
         })
 
     return results
+
+
+# --- Nights small venues announce on their own pages ---
+def _upcoming_nights(events):
+    """_dedupe_future, but a night listed without an hour is stored at midnight and stays on for its whole day."""
+    today = datetime.now(EASTERN).date()
+    undated = [e for e in events if e.get("time_unknown") and datetime.fromisoformat(e["date"]).astimezone(EASTERN).date() >= today]
+    return sorted(_dedupe_future([e for e in events if not e.get("time_unknown")]) + undated, key=lambda e: e["date"])
+
+
+def scrape_named_squarespace(url, ua, skip_re, venue=None, address=None):
+    """A bar's Squarespace calendar that lists its drink specials beside its events: skip_re drops the specials by name.
+    Titles in capitals are calmed down."""
+    events = [e for e in scrape_squarespace_page(url, ua, venue, address) if not re.search(skip_re, e["name"], re.I)]
+    calm = lambda name: re.sub(r"\b(?:Nyc|Dj|Rsvp)\b", lambda m: m.group(0).upper(), string.capwords(name))
+    return [{**e, "name": calm(e["name"]) if e["name"].isupper() else e["name"]} for e in events]
+
+
+def _recurring_cancelled(venue):
+    exceptions = _load_recurring_exceptions()
+    return lambda day: _is_recurring_cancelled(day, venue, exceptions=exceptions)
+
+
+def scrape_pieces(url, ua):
+    """Pieces Bar: its weekly nights, one flyer each (venue_night_readers.py)."""
+    import venue_night_readers as v
+    return _upcoming_nights(v.parse_pieces(fetch_text(url, headers={"User-Agent": ua})[1], url, cancelled=_recurring_cancelled(v.PIECES_VENUE)))
+
+
+def scrape_weekly_notice(url, ua, name, notice_re, venue, address=None):
+    """A weekly night stated in one sentence on the venue's or host's page (venue_night_readers.py)."""
+    import venue_night_readers as v
+    page = fetch_text(url, headers={"User-Agent": ua})[1]
+    return _upcoming_nights(v.parse_weekly_notice(page, url, name, notice_re, venue, address, cancelled=_recurring_cancelled(venue)))
+
+
+def scrape_yu_and_me(url, ua, clubs_url):
+    """Yu & Me Books: its events page and its book club dates (venue_night_readers.py)."""
+    import venue_night_readers as v
+    events = v.parse_yu_and_me(fetch_text(url, headers={"User-Agent": ua})[1], url)
+    return _upcoming_nights(events + v.parse_yu_and_me_book_clubs(fetch_text(clubs_url, headers={"User-Agent": ua})[1], clubs_url))
+
+
+def scrape_snug_harbor(url, ua):
+    """Snug Harbor's own calendar up to the horizon (venue_night_readers.py)."""
+    import venue_night_readers as v
+
+    def get_json(first, last):
+        resp = _SESSION.get("https://snug-harbor.org/wp-json/dod/v1/slot", params={"date_from": first.isoformat(), "date_to": last.isoformat()},
+                            headers={"User-Agent": ua}, timeout=20)
+        resp.raise_for_status()
+        return resp.json()
+
+    today = datetime.now(EASTERN).date()
+    return _upcoming_nights(v.fetch_snug_harbor(get_json, today, today + timedelta(days=HORIZON_DAYS)))
+
+
+def scrape_luma_host(url, ua, user_id, name=None):
+    """What one Luma host has coming up, for a host whose events sit on no shared calendar. name: whose event it is,
+    put before titles that do not say ("Weekly Walk")."""
+    resp = _SESSION.get("https://api.lu.ma/user/profile/events-hosting",
+                        params={"user_api_id": user_id, "period": "future", "pagination_limit": 50},
+                        headers={"User-Agent": ua, "Accept": "application/json"}, timeout=15)
+    resp.raise_for_status()
+    now, events = datetime.now(timezone.utc), []
+    for entry in resp.json().get("entries") or []:
+        ev = _luma_entry_to_event(entry, now)
+        if ev and _near_nyc(ev):
+            events.append({**ev, "name": f"{name}: {ev['name']}"} if name and name.lower() not in ev["name"].lower() else ev)
+    return events
 
 
 # --- Registered Venues ---
@@ -21230,6 +21250,42 @@ DIRECT_CALENDARS = [
     {"name": "Gamestoria (own calendar)", "url": "https://calendar.google.com/calendar/ical/c_466cacd680899b6e45791cfacb762598d5d9761d2107579d93e64e6f6571d202@group.calendar.google.com/public/basic.ics",
      "ua": UA_CHROME, "scraper": scrape_ical, "default_category": "gaming",
      "kwargs": {"venue": "Gamestoria", "address": "42-11 Broadway, Astoria, NY 11103"}},
+    # The pages behind nights that used to be typed into MANUAL_RECURRING_EVENTS (found 2026-12-22)
+    # Its calendar also holds customers' table bookings under their names: only titles that open with a game or a club
+    # are listed, and never one that mentions a table, a payment or a party.
+    {"name": "The Brooklyn Strategist (own calendar)", "url": "https://calendar.google.com/calendar/ical/t7n158m0cb7sk0ins03i7qp374%40group.calendar.google.com/public/basic.ics",
+     "ua": UA_CHROME, "scraper": scrape_ical, "default_category": "gaming",
+     "kwargs": {"venue": "The Brooklyn Strategist", "address": "333 Court St, Brooklyn, NY 11231", "holidays_off": True,
+                "only_re": r"^(?:mtg|magic|bstrat|lorcana|disney.s lorcana|star trek|marvel|riftbound|1v1|pok[eé]mon|kill team|warhammer|chess|queer game|board game|d&d|dungeons|open play)\b",
+                "skip_re": r"paid\b|\bt(?:a?b(?:le)?|bl)s?\b|\bbirthday\b|\bparty\b|\bprivate\b|\breserv"}},
+    {"name": "34th Avenue Open Street (own calendar)", "url": "https://calendar.google.com/calendar/ical/eql3ijc9np810vqec6ds2t5o4g%40group.calendar.google.com/public/basic.ics",
+     "ua": UA_CHROME, "scraper": scrape_ical, "default_category": "community", "kwargs": {"venue": "34th Avenue Open Street", "skip_re": r"\bdonations?\b", "holidays_off": True}},
+    {"name": "11th St Bar (own calendar)", "url": "https://11thstbar.com/new-york-east-village-11th-st-bar-events", "ua": UA_CHROME, "scraper": scrape_spothopper_events,
+     "default_category": "music", "kwargs": {"spot_id": 2780, "venue": "The 11th St Bar", "address": "510 E 11th St, New York, NY 10009", "skip_re": r"^liverpool vs|^(?:open|closed) for\b"}},
+    {"name": "Prohibition (own calendar)", "url": "https://prohibition.net/new-york-city-upper-west-side-prohibition-live-music-lineup", "ua": UA_CHROME, "scraper": scrape_spothopper_events,
+     "default_category": "music", "kwargs": {"spot_id": 119902, "venue": "Prohibition", "address": "503 Columbus Ave, New York, NY 10024"}},
+    {"name": "Gonzalez y Gonzalez (own calendar)", "url": "https://www.gygnyc.com/new-york-city-soho-greenwich-village-nyc-gonzalez-y-gonzalez-live-salsa", "ua": UA_CHROME, "scraper": scrape_spothopper_events,
+     "default_category": "dance", "kwargs": {"spot_id": 10420, "venue": "Gonzalez y Gonzalez", "address": "192 Mercer St, New York, NY 10012"}},
+    {"name": "Pieces Bar (own events page)", "url": "https://www.piecesbar.com/events", "ua": UA_CHROME, "scraper": scrape_pieces, "default_category": "theater"},
+    {"name": "Hartley's (own page)", "url": "https://www.hartleysnyc.com/", "ua": UA_CHROME, "scraper": scrape_weekly_notice, "default_category": "music",
+     "kwargs": {"name": "Live Traditional Irish Music at Hartley's", "notice_re": r"live traditional irish music every (?P<day>\w+day) at (?P<time>[\d:]+ ?[ap]m)",
+                "venue": "Hartley's", "address": "14 Putnam Ave, Brooklyn, NY 11238"}},
+    {"name": "Mona's Tuesday jazz (Dennis Lichtman)", "url": "https://www.dennislichtman.com/monas", "ua": UA_CHROME, "scraper": scrape_weekly_notice, "default_category": "music",
+     "kwargs": {"name": "Mona's Hot Five & Trad Jazz Jam", "notice_re": r"live at mona.s every tuesday.{0,160}?at (?P<time>[\d:]+ ?[ap]m) E[DS]T every (?P<day>tuesday)",
+                "venue": "Mona's", "address": "224 Ave B, New York, NY 10009"}},
+    {"name": "Mona's Monday bluegrass (Rick Snell)", "url": "https://www.ricksnell.org/monasbluegrass", "ua": UA_CHROME, "scraper": scrape_weekly_notice, "default_category": "music",
+     "kwargs": {"name": "Mona's Bluegrass Session", "notice_re": r"you can see me there every (?P<day>\w+day)", "venue": "Mona's", "address": "224 Ave B, New York, NY 10009"}},
+    {"name": "Sanger Hall (own calendar)", "url": "https://www.sangerhall.com/calendar", "ua": UA_CHROME, "scraper": scrape_named_squarespace, "default_category": "community",
+     "kwargs": {"venue": "Sanger Hall", "address": "48-20 Skillman Ave, Queens, NY 11104",
+                "skip_re": r"^(?:happy hour|brunch vibes|wacky wing|margarita monday|burger & beer)|\bno event\b|^\W*3?\W*$"}},
+    {"name": "Yu & Me Books (own events page)", "url": "https://yuandmebooks.com/pages/events-at-yu-me-books", "ua": UA_CHROME, "scraper": scrape_yu_and_me, "default_category": "books",
+     "kwargs": {"clubs_url": "https://yuandmebooks.com/pages/book-clubs"}},
+    {"name": "Snug Harbor (own calendar)", "url": "https://snug-harbor.org/events-calendar/", "ua": UA_CHROME, "scraper": scrape_snug_harbor, "default_category": "outdoors"},
+    # The key is the public one in the club's own page
+    {"name": "Midnight Runners NYC (Heylo)", "url": "https://www.midnightrunners.com/cities/new-york", "ua": UA_CHROME, "scraper": scrape_heylo_club, "default_category": "sports",
+     "kwargs": {"community_id": "3e3a9db3-c514-41bb-9218-41c85bc9387d", "api_key": "b990a3b9-3069-459d-9f6e-76dab84eb11f", "venue": "Midnight Runners NYC", "category": "sports", "price": None}},
+    {"name": "City Girls Who Walk NYC (Luma)", "url": "https://luma.com/user/usr-BOtEkKGREDM7cY3", "ua": UA_CHROME, "scraper": scrape_luma_host, "default_category": "outdoors",
+     "kwargs": {"user_id": "usr-BOtEkKGREDM7cY3", "name": "City Girls Who Walk"}},
     {"name": "Twenty Sided Store (own calendar)", "url": "https://calendar.google.com/calendar/ical/5ao0fi9n6ilp8fvs5d0fd51kbo@group.calendar.google.com/public/basic.ics",
      "ua": UA_CHROME, "scraper": scrape_ical, "default_category": "gaming",
      "kwargs": {"venue": "Twenty Sided Store", "address": "362 Grand St, Brooklyn, NY 11211"}},
@@ -21995,7 +22051,7 @@ STATIC_LINKS = [
     ("dance",   "Gonzalez y Gonzalez (Live Salsa & Latin Socials)", "https://www.gygnyc.com/"),
     ("dance",   "Taj Lounge (Monday Night Salsa & Bachata Social)", "https://www.ooonewyork.com/"),
     ("dance",   "Club Cache (Thursday & Saturday Salsa Socials)", "https://www.instagram.com/clubcachenyc/"),
-    ("dance",   "Iguana NYC (Latin Dance & Salsa Lounge)", "https://www.iguananewyork.com/"),
+    ("dance",   "Iguana NYC (Latin Dance & Salsa Lounge)", "https://www.google.com/maps/search/?api=1&query=Iguana+240+W+54th+St+New+York"),
     ("dance",   "Cucala Dance Company (East Village Salsa Classes)", "https://www.cucaladance.com/"),
     ("dance",   "Salsa Salsa Dance Studios (Brooklyn Latin Dance)", "https://www.instagram.com/salsasalsanyc/"),
     ("dance",   "Hudson River Park Sunset Salsa (Pier 45 & Pier 76)", "https://hudsonriverpark.org/event-series/dance-in-hrpk/"),

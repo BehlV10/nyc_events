@@ -1430,7 +1430,6 @@ VENUE_RULES = [
     ("cassette", (40.7026, -73.9012, "Ridgewood", "68-38 Forest Ave, Ridgewood, NY", "Cassette")),
     ("ifc center", (40.7310, -74.0006, "Greenwich Village", "323 6th Ave, New York, NY", "IFC Center")),
     ("chelsea recreation center", (40.7487, -74.0007, "Chelsea", "430 W 25th St, New York, NY", "Chelsea Recreation Center")),
-    ("midnight runners", (40.7308, -73.9973, "Greenwich Village", "Washington Square Park, New York, NY", "Midnight Runners NYC")),
     ("city girls who walk", (40.7690, -73.9740, "Central Park", "Central Park South, New York, NY", "City Girls Who Walk NYC")),
     ("chinatown runners", (40.7145, -73.9996, "Chinatown", "Columbus Park, New York, NY", "Chinatown Runners")),
     ("williamsbridge oval", (40.8778, -73.8777, "Norwood", "3225 Reservoir Oval E, Bronx, NY", "Williamsbridge Oval")),

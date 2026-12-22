@@ -70,8 +70,7 @@
   "hours": "Mo-Th 17:00-00:00; Fr 14:00-00:00; Sa, Su 12:00-00:00",
   "kind": "Brewery taproom",
   "phone": "+1 347-808-0464",
-  "source": "osm",
-  "website": "https://www.alewife.beer"
+  "source": "osm"
  },
  "alphaville": {
   "about": "A Bushwick bar with a back room that books punk, indie and garage bands, plus comedy and DJ dance parties.",
@@ -456,7 +455,6 @@
   "hours": "Mo-Th 16:00-01:00, Fr,Sa 12:00-04:00, Su 12:00-01:00",
   "kind": "Billiards bar",
   "source": "osm",
-  "website": "https://break-ny.com",
   "wheelchair": "no"
  },
  "bric-house": {
@@ -1341,7 +1339,7 @@
   "about": "A Clinton Hill pub with a Sunday traditional Irish music session.",
   "checked": "2026-12-17",
   "kind": "Irish pub",
-  "website": "https://hartleysbrooklyn.com"
+  "website": "https://www.hartleysnyc.com"
  },
  "hayes-theater": {
   "about": "Broadway's smallest house, on West 44th Street. It hosts plays and intimate musicals.",
@@ -1488,8 +1486,7 @@
  "iguana-nyc": {
   "about": "A Midtown Latin dance club on West 54th Street with salsa and bachata nights, often with lessons beforehand.",
   "checked": "2026-12-17",
-  "kind": "Latin dance lounge",
-  "website": "https://iguananewyork.com"
+  "kind": "Latin dance lounge"
  },
  "industry-city": {
   "about": "A large complex of converted warehouses on the Sunset Park waterfront with food halls, breweries, shops and makers. Events include markets, tastings, workshops and comedy.",
@@ -1519,8 +1516,7 @@
  "jackbar": {
   "about": "A Williamsburg bar full of pinball machines, with weekly tournaments and league nights.",
   "checked": "2026-12-17",
-  "kind": "Pinball bar",
-  "website": "https://jackbarbrooklyn.com"
+  "kind": "Pinball bar"
  },
  "jackson-heights-greenmarket": {
   "about": "A Sunday farmers market in Jackson Heights.",
