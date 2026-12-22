@@ -91,9 +91,19 @@ class Page(unittest.TestCase):
         self.assertIn("newsletter/", html)
         self.assertIn('<link rel="canonical" href="https://nycfunevents.com/picks/"', html)
 
-    def test_homepage_block_stays_off_until_turned_on(self):
-        self.assertFalse(picks.HOME_PICKS)
-        self.assertEqual(picks.home_html(dated_of([ev("Big Show", "Bowery Ballroom", 20)]), NOW), "")
+    def test_homepage_block_has_tonight_and_the_email_strip(self):
+        self.assertTrue(picks.HOME_PICKS)
+        events = [ev("Big Show", "Bowery Ballroom", 20), ev("Sat Party", "Elsewhere Brooklyn", 22, day=4)]
+        html = picks.home_html(dated_of(events), NOW, slug_of=lambda e: "big-show-abc" if e["name"] == "Big Show" else None)
+        self.assertIn("Tonight&#x27;s picks", html)
+        self.assertIn('href="e/big-show-abc/"', html)
+        self.assertNotIn("Sat Party", html)          # the weekend joins from Thursday
+        self.assertIn('href="newsletter/"', html)
+        thu = NOW + timedelta(days=2)
+        self.assertIn("Sat Party", picks.home_html(dated_of(events), thu))
+
+    def test_homepage_block_is_empty_with_no_picks(self):
+        self.assertEqual(picks.home_html([], NOW), "")
 
 
 if __name__ == "__main__":
