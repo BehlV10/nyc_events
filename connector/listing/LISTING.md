@@ -74,10 +74,10 @@ Public pages used by both listings:
 
 1. Run every tool once from MCP Inspector or a custom connector against the deployed 1.4.0 (see "Testing"
    below).
-2. Read the privacy policy and terms. They describe what the sites do today (no accounts, analytics or
-   cookies on the calendar; HubSpot for the email; Cloudflare hosting; OpenStreetMap tiles; Boston's flyer
+2. Read the privacy policy and terms. They describe what the sites do today (no accounts, ads or
+   cookies on the calendar; Cloudflare Web Analytics and server-log visit counts; HubSpot for the email; Cloudflare hosting; OpenStreetMap tiles; Boston's flyer
    reader uses Gemini; the connector keeps daily per-tool counts only). Update `policy_pages.py` in both repos
-   if that changes. The usage-count sentence is in this repo's privacy page; Boston's copy still needs it.
+   if that changes.
 
 ## Claude (claude.ai/directory/manage → "MCP connector")
 
