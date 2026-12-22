@@ -11503,5 +11503,569 @@
     "start_date": "2026-12-27",
     "expires": "2026-12-27",
     "note": "Explore intricate miniature locomotives winding through detailed holiday landscapes at Snug Harbor's children's museum."
+  },
+  {
+    "id": "dec28-ugly-sweater-skate-party",
+    "match": {
+      "name_contains": "ugly sweater skate party",
+      "venue_contains": "davis center at the harlem mee"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-28",
+    "expires": "2026-12-28",
+    "note": "Pull out your loudest holiday knit for an evening ice-skating party at Central Park's north end."
+  },
+  {
+    "id": "dec28-spirited-away-35mm",
+    "match": {
+      "name_contains": "spirited away",
+      "venue_contains": "roxy cinema"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-28",
+    "expires": "2026-12-28",
+    "note": "Catch Hayao Miyazaki's animated masterpiece projected on 35mm film in an intimate subterranean screening room."
+  },
+  {
+    "id": "dec28-the-stand-presents-pete",
+    "match": {
+      "name_contains": "the stand presents",
+      "venue_contains": "the stand nyc"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-28",
+    "expires": "2026-12-28",
+    "note": "Kick off the week with a stacked stand-up bill featuring Pete Lee, Jay Jurden, and Janeane Garofalo."
+  },
+  {
+    "id": "dec28-todd-coolman-birth-of-th",
+    "match": {
+      "name_contains": "todd coolman \"birth of the cool\" nonet",
+      "venue_contains": "jazzcultural"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-28",
+    "expires": "2026-12-28",
+    "note": "Bassist Todd Coolman leads a nine-piece ensemble through a live tribute to Miles Davis's landmark *Birth of the Cool* arrangements."
+  },
+  {
+    "id": "dec28-new-york-string-orchestr",
+    "match": {
+      "name_contains": "new york string orchestra",
+      "venue_contains": "carnegie hall"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-28",
+    "expires": "2026-12-28",
+    "note": "Hear an ensemble of young classical musicians take over Carnegie Hall for a year-end orchestral concert."
+  },
+  {
+    "id": "dec28-a-knight-with-talib-kwel",
+    "match": {
+      "name_contains": "a knight with",
+      "venue_contains": "studio 151"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-28",
+    "expires": "2026-12-28",
+    "note": "Spend a late Monday night in a cozy listening lounge with Brooklyn hip-hop veteran Talib Kweli."
+  },
+  {
+    "id": "dec28-synth-cafe-sample-lab-ro",
+    "match": {
+      "name_contains": "synth cafe",
+      "venue_contains": "657 meeker ave"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-28",
+    "expires": "2026-12-28",
+    "note": "Tinker with a classic Roland Alpha JUNO-2 synthesizer and swap patches with fellow electronic music nerds at this free community lab."
+  },
+  {
+    "id": "dec28-dana-lyn-kyle-sanna",
+    "match": {
+      "name_contains": "dana lyn & kyle sanna",
+      "venue_contains": "barbès"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-28",
+    "expires": "2026-12-28",
+    "note": "Violinist Dana Lyn and guitarist Kyle Sanna bring their genre-blurring mix of traditional Irish tunes and original chamber folk to Park Slope's favorite back room."
+  },
+  {
+    "id": "dec28-black-swan-shadowcast-sh",
+    "match": {
+      "name_contains": "black swan • shadowcast show",
+      "venue_contains": "c'mon everybody"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-28",
+    "expires": "2026-12-28",
+    "note": "Experience Darren Aronofsky's psychological ballet thriller with live performers acting out the film in front of the screen."
+  },
+  {
+    "id": "dec29-lectures-on-tap-dark-med",
+    "match": {
+      "name_contains": "lectures on tap-\"dark medical history",
+      "venue_contains": "the grisly pear midtown"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-29",
+    "expires": "2026-12-29",
+    "note": "Sip a drink while diving into the bizarre history of phrenology and skull-reading pseudoscience at this free pub lecture."
+  },
+  {
+    "id": "dec29-reading-rhythms-harlem",
+    "match": {
+      "name_contains": "reading rhythms harlem",
+      "venue_contains": "fumo caffe e vino"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-29",
+    "expires": "2026-12-29",
+    "note": "Bring whatever book you're trying to finish before the new year for a social reading party pairing quiet reading time with lively conversation."
+  },
+  {
+    "id": "dec29-new-york-rangers-vs-detr",
+    "match": {
+      "name_contains": "new york rangers vs. detroit red wings",
+      "venue_contains": "madison square garden"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-29",
+    "expires": "2026-12-29",
+    "note": "Watch an Original Six hockey matchup as the Rangers host the Red Wings under the bright lights of the Garden."
+  },
+  {
+    "id": "dec29-smash-bros-ultimate-tour",
+    "match": {
+      "name_contains": "smash bros. ultimate tournament",
+      "venue_contains": "s.o.b.'s"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-29",
+    "expires": "2026-12-29",
+    "note": "Test your skills or cheer from the crowd at a holiday *Super Smash Bros. Ultimate* bracket featuring special guest Dabuz."
+  },
+  {
+    "id": "dec29-live-band-karaoke-with-t",
+    "match": {
+      "name_contains": "live band karaoke",
+      "venue_contains": "arlene's grocery"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-29",
+    "expires": "2026-12-29",
+    "note": "Belt out your go-to rock anthem backed by a full live band as The Nakatomi5 celebrates its three-year anniversary edition."
+  },
+  {
+    "id": "dec29-the-stand-presents-todd",
+    "match": {
+      "name_contains": "the stand presents",
+      "venue_contains": "the stand nyc"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-29",
+    "expires": "2026-12-29",
+    "note": "Wind down Tuesday night with sharp stand-up sets from Todd Barry, Derek Gaines, and Laurie Kilmartin."
+  },
+  {
+    "id": "dec29-b-horror-in-brooklyn-gho",
+    "match": {
+      "name_contains": "b-horror in brooklyn! (ghostkeeper)",
+      "venue_contains": "brooklyn central library"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-29",
+    "expires": "2026-12-29",
+    "note": "Lean into winter chills with a free library screening of the cult Canadian snowbound horror film *Ghostkeeper*."
+  },
+  {
+    "id": "dec29-high-mighty-brass-band-y",
+    "match": {
+      "name_contains": "high & mighty brass band",
+      "venue_contains": "sleepwalk"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-29",
+    "expires": "2026-12-29",
+    "note": "Shake off the post-holiday lull with a high-energy horn-driven year-end party from Brooklyn's High & Mighty Brass Band."
+  },
+  {
+    "id": "dec29-dar-williams",
+    "match": {
+      "name_contains": "dar williams",
+      "venue_contains": "the bell house"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-29",
+    "expires": "2026-12-29",
+    "note": "Folk singer-songwriter Dar Williams brings her witty, heartfelt catalog to Gowanus for a pre-New Year's concert."
+  },
+  {
+    "id": "dec29-ken-russell-s-the-devils",
+    "match": {
+      "name_contains": "ken russell's the devils",
+      "venue_contains": "syndicated bar theater kitchen"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-29",
+    "expires": "2026-12-29",
+    "note": "Catch a rare big-screen showing of Ken Russell's notoriously wild 1971 historical drama while enjoying dinner and drinks at your seat."
+  },
+  {
+    "id": "dec29-stand-by-me",
+    "match": {
+      "name_contains": "stand by me",
+      "venue_contains": "museum of the moving image"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-29",
+    "expires": "2026-12-29",
+    "note": "Revisit Rob Reiner's beloved coming-of-age classic on the big screen at Astoria's film museum."
+  },
+  {
+    "id": "dec29-free-range-jodi-al-menne",
+    "match": {
+      "name_contains": "free range, jodi & al menne, h. pruz, red pk, came",
+      "venue_contains": "cassette"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-29",
+    "expires": "2026-12-29",
+    "note": "Catch a five-act indie bill spanning folk-rock and bedroom pop in an intimate Ridgewood room."
+  },
+  {
+    "id": "dec30-family-movie-night-elf-2",
+    "match": {
+      "name_contains": "family movie night",
+      "venue_contains": "museum of the city of new york"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-30",
+    "expires": "2026-12-30",
+    "note": "Squeeze one last dose of holiday cheer out of December with a museum screening of NYC's favorite Christmas comedy."
+  },
+  {
+    "id": "dec30-costumed-sketch-night-at",
+    "match": {
+      "name_contains": "costumed sketch night at the society",
+      "venue_contains": "society of illustrators"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-30",
+    "expires": "2026-12-30",
+    "note": "Bring your sketchbook and draw live costumed models inside the historic townhouse of the Society of Illustrators."
+  },
+  {
+    "id": "dec30-modify-murder-a-d-d-murd",
+    "match": {
+      "name_contains": "modify murder",
+      "venue_contains": "peculier pub"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-30",
+    "expires": "2026-12-30",
+    "note": "Team up over pints to solve a tabletop Dungeons & Dragons whodunit hosted at a classic Village beer bar."
+  },
+  {
+    "id": "dec30-merlesque-how-an-adult-w",
+    "match": {
+      "name_contains": "merlesque",
+      "venue_contains": "caveat"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-30",
+    "expires": "2026-12-30",
+    "note": "Enjoy an offbeat comedy-burlesque storytelling show about one woman's quest to become a real-life mermaid."
+  },
+  {
+    "id": "dec30-hot-97-winter-fest",
+    "match": {
+      "name_contains": "hot 97 winter fest",
+      "venue_contains": "barclays center\tbrooklyn\tnew y"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-30",
+    "expires": "2026-12-30",
+    "note": "Head to Barclays Center for Hot 97's arena-sized winter hip-hop and R&B showcase."
+  },
+  {
+    "id": "dec30-the-sloppy-boys",
+    "match": {
+      "name_contains": "the sloppy boys",
+      "venue_contains": "littlefield"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-30",
+    "expires": "2026-12-30",
+    "note": "Comedy party-rock trio The Sloppy Boys bring their loud, tongue-in-cheek anthems to Littlefield for a New Year's Eve Eve blowout."
+  },
+  {
+    "id": "dec30-switch-n-play-s-new-year",
+    "match": {
+      "name_contains": "switch n' play's new year's eve eve",
+      "venue_contains": "the bell house"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-30",
+    "expires": "2026-12-30",
+    "note": "Brooklyn's acclaimed drag and burlesque collective rings in the new year a night early with high-camp spectacle."
+  },
+  {
+    "id": "dec30-jerome-sabbagh-quartet-w",
+    "match": {
+      "name_contains": "jerome sabbagh quartet w/ben monder, joe martin, o",
+      "venue_contains": "bar bayeux"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-30",
+    "expires": "2026-12-30",
+    "note": "Catch a top-flight jazz quartet featuring saxophonist Jerome Sabbagh and guitarist Ben Monder with no cover charge."
+  },
+  {
+    "id": "dec30-mission-passed-the-music",
+    "match": {
+      "name_contains": "mission passed",
+      "venue_contains": "the red pavilion"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-30",
+    "expires": "2026-12-30",
+    "note": "Immerse yourself in neon-drenched '80s Miami synth vibes and live music at Bushwick's theatrical cocktail lounge."
+  },
+  {
+    "id": "dec30-juliana-huxtable-present",
+    "match": {
+      "name_contains": "juliana huxtable presents",
+      "venue_contains": "h0l0"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-30",
+    "expires": "2026-12-30",
+    "note": "Kick off New Year's Eve Eve on the dance floor with multidisciplinary artist and DJ Juliana Huxtable's late-night club showcase."
+  },
+  {
+    "id": "dec30-kids-week-seal-explorati",
+    "match": {
+      "name_contains": "kids week",
+      "venue_contains": "section 2 orchard beach"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-30",
+    "expires": "2026-12-30",
+    "note": "Bundle up for a free NYC Parks winter nature walk along Orchard Beach to look for harbor seals visiting the coastline."
+  },
+  {
+    "id": "dec30-holiday-tea-final-day",
+    "match": {
+      "name_contains": "holiday tea",
+      "venue_contains": "wave hill"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-30",
+    "expires": "2026-12-30",
+    "note": "Catch the final day of Wave Hill's seasonal tea service overlooking the Hudson River and Palisades."
+  },
+  {
+    "id": "dec30-bird-and-nature-walk-gre",
+    "match": {
+      "name_contains": "bird and nature walk",
+      "venue_contains": "staten island museum"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-30",
+    "expires": "2026-12-30",
+    "note": "Explore coastal winter birding and shoreline trails on a free guided walk hosted by the Staten Island Museum."
+  },
+  {
+    "id": "dec31-nye-nicholas-payton-quar",
+    "match": {
+      "name_contains": "new year’s eve",
+      "venue_contains": "smoke jazz club"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-31",
+    "expires": "2026-12-31",
+    "note": "Celebrate New Year's Eve with an all-star jazz lineup uniting trumpeter Nicholas Payton, pianist Bill Charlap, and vocalist Catherine Russell."
+  },
+  {
+    "id": "dec31-sandy-spectacular-20-yea",
+    "match": {
+      "name_contains": "sandy spectacular! 20 years of sandra bernhard",
+      "venue_contains": "joe's pub"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-31",
+    "expires": "2026-12-31",
+    "note": "Catch the closing night of Sandra Bernhard's 20th-anniversary holiday cabaret run blending comedy, storytelling, and live music."
+  },
+  {
+    "id": "dec31-in-bed-by-1-00",
+    "match": {
+      "name_contains": "in bed by 1:00",
+      "venue_contains": "caveat"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-31",
+    "expires": "2026-12-31",
+    "note": "Ring in 2027 with laughs and a midnight celebration designed for New Yorkers who still want to get a full night's sleep."
+  },
+  {
+    "id": "dec31-welcoming-new-year-s-org",
+    "match": {
+      "name_contains": "welcoming new year's organ concert + champagne rec",
+      "venue_contains": "st. bartholomew's episcopal ch"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-31",
+    "expires": "2026-12-31",
+    "note": "Count down to midnight inside a grand Park Avenue sanctuary with a free pipe organ concert followed by a champagne reception."
+  },
+  {
+    "id": "dec31-xanadu-nye-fabulous-apoc",
+    "match": {
+      "name_contains": "xanadu nye",
+      "venue_contains": "xanadu"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-31",
+    "expires": "2026-12-31",
+    "note": "Roll into 2027 at Bushwick's roller-skating club with a massive New Year's Eve bill featuring The Rapture, The Crystal Method, and DāM-FunK."
+  },
+  {
+    "id": "dec31-new-year-s-eve-honky-ton",
+    "match": {
+      "name_contains": "new year’s eve honky tonk",
+      "venue_contains": "jalopy theatre"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-31",
+    "expires": "2026-12-31",
+    "note": "Trade velvet ropes for two-stepping and live honky-tonk music at Red Hook's beloved roots music hall."
+  },
+  {
+    "id": "dec31-when-harry-met-sally",
+    "match": {
+      "name_contains": "when harry met sally...",
+      "venue_contains": "syndicated bar theater kitchen"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-31",
+    "expires": "2026-12-31",
+    "note": "Watch New York's ultimate New Year's Eve rom-com on the big screen with dinner and cocktails served right at your seat."
+  },
+  {
+    "id": "dec31-new-year-s-eve-fireworks",
+    "match": {
+      "name_contains": "new year's eve fireworks, prospect park (46th annu",
+      "venue_contains": "grand army plaza"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-31",
+    "expires": "2026-12-31",
+    "note": "Gather with Brooklyn neighbors under the arch for the 46th annual free midnight fireworks display over Prospect Park."
+  },
+  {
+    "id": "dec31-ny-night-train-18th-annu",
+    "match": {
+      "name_contains": "ny night train 18th annual \"dusk 'til dawn\" new ye",
+      "venue_contains": "tv eye"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-31",
+    "expires": "2026-12-31",
+    "note": "Dance through the night at Jonathan Toubin's 18th annual garage-rock, soul, and multi-room New Year's Eve marathon."
+  },
+  {
+    "id": "dec31-teagather-a-late-night-t",
+    "match": {
+      "name_contains": "teagather",
+      "venue_contains": "dutch kills"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-31",
+    "expires": "2026-12-31",
+    "note": "Skip the loud bars for a cozy, alcohol-free late-night teahouse gathering to welcome the new year in Queens."
+  },
+  {
+    "id": "dec31-new-years-nonstop",
+    "match": {
+      "name_contains": "new years nonstop",
+      "venue_contains": "nowadays"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-31",
+    "expires": "2026-12-31",
+    "note": "Settle in for Nowadays's signature continuous New Year's club marathon featuring underground house and techno on one of NYC's best sound systems."
+  },
+  {
+    "id": "dec31-johnny-seven-s-nye-extra",
+    "match": {
+      "name_contains": "johnny seven's nye extravaganza!",
+      "venue_contains": "an beal bocht cafe"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-31",
+    "expires": "2026-12-31",
+    "note": "Ring in 2027 at Riverdale's neighborhood Irish arts cafe with live music and a warm local crowd."
+  },
+  {
+    "id": "dec31-new-year-s-eve-dance-par",
+    "match": {
+      "name_contains": "new year’s eve dance party and countdown",
+      "venue_contains": "staten island children's museu"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-31",
+    "expires": "2026-12-31",
+    "note": "Let younger revelers celebrate early with a kid-friendly daytime dance party and noon countdown at Snug Harbor."
   }
 ]
