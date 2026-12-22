@@ -128,6 +128,8 @@ HOME_CSS = r"""
   [data-theme="light"] .useful-featured .useful-cat-head, [data-theme="indie"] .useful-featured .useful-cat-head { color:var(--fg) !important; }
   .past-banner-text strong { color:var(--fg); }
   .has-shows .when-alt:not(.show-times) { display:none; }
+  .venue-tag .when-alt { display:inline; font-size:inherit; }
+  .venue-tag .when-alt::before { content:" · "; white-space:pre; }
   .show-times a { color:inherit; text-decoration:underline; text-underline-offset:2px; }
   .show-times a:hover { color:var(--accent); }
   .more-row { list-style:none; }
@@ -140,13 +142,11 @@ HOME_CSS = r"""
     .past-banner-btn { padding:8px 12px; min-height:40px; }
     #search-kbd { display:none; }
   }
-  .event.over, .hour-chip.over { display:none !important; }
+  .event.over { display:none !important; }
   .bucket-more { display:block; width:100%; font:inherit; font-size:13px; font-weight:600; color:var(--accent); background:transparent; border:1px dashed var(--border); border-radius:8px; padding:10px; margin:4px 0 10px; cursor:pointer; }
   .bucket-more:hover { border-color:var(--accent); }
   .bucket.collapsed > .bucket-more, .bucket-more[hidden] { display:none; }
   .venue-tag > .price { margin-left:0; }
-  .price.none { background:none; border:0; padding:0; color:var(--muted); font-weight:400; }
-  body.simple-view li.event .price.none { display:none; }
   .cal-btn { font-size:13px; line-height:1; }
   .cal-menu { position:absolute; z-index:9500; background:var(--card); border:1px solid var(--border); border-radius:10px; padding:4px; box-shadow:0 10px 30px rgba(0,0,0,.4); display:flex; flex-direction:column; min-width:190px; }
   .cal-menu[hidden] { display:none; }
@@ -210,13 +210,25 @@ HOME_CSS = r"""
     .sheet-view .sheet-row { margin-bottom:10px; }
     .sheet-view .sheet-row button.active, .sheet-view .sheet-row button[aria-pressed="true"], .sheet-view .view-actions button[aria-pressed="true"] { background:var(--accent); color:#0c0e14; border-color:var(--accent); }
     .day h2 { top:var(--bar-h, 0px); }
-    .hour-chip { top:calc(var(--bar-h, 0px) + 35px); }
     .bucket-head, .city-head { min-height:44px; }
     .bucket-more { min-height:44px; }
     .past-banner-btn { min-height:40px; }
-    .event { padding-right:48px; min-height:88px; }
-    .what .star-btn { top:0; right:0; padding:0; width:44px; height:44px; font-size:20px; text-align:center; }
-    .venue-tag .cal-btn { position:absolute; right:0; top:44px; width:44px; height:44px; margin:0; padding:0; background:none; border:0; font-size:16px; }
+    /* One continuous list: a hairline between events, the time on the left, everything else beside it */
+    .city-section { border-left:0; padding-left:0; }
+    .event, .event:hover { display:grid; grid-template-columns:62px minmax(0, 1fr); gap:10px; padding:11px 4px; margin:0; background:none; border:0 !important; border-radius:0; transform:none; box-shadow:none; }
+    .event + .event { border-top:1px solid var(--border) !important; }
+    .event .what { padding-top:0; }
+    .event .what > a { display:inline; }
+    .event .what::before { content:""; float:right; width:44px; height:38px; }
+    .event .when { display:block; color:var(--fg); font-size:13px; line-height:1.4; padding-top:1px; }
+    .when .when-alt { display:block; }
+    .what > a { font-size:15px; line-height:1.35; }
+    .event .venue-tag { display:block; font-size:12.5px; line-height:1.75; }
+    .event .venue-tag > * { font-size:12.5px; }
+    .event .venue-tag .cat-pill, .event .venue-tag > .price { font-size:11px; }
+    .what .star-btn { top:2px; right:-2px; padding:0; width:44px; height:44px; font-size:20px; text-align:center; }
+    .venue-tag .cal-btn { position:relative; margin:0 0 0 4px; padding:0 4px; background:none; border:0; font-size:14px; }
+    .venue-tag .cal-btn::after { content:""; position:absolute; inset:-14px -10px; }
     .venue-map-jump { position:relative; }
     .venue-map-jump::after { content:""; position:absolute; inset:-14px -10px; }
     aside.filters.mobile-open { padding-bottom:0; }
@@ -250,7 +262,7 @@ def top_bar_html(prefix=""):
     import seo
     links = "".join(f'<a href="{prefix}{slug}/">{escape(label)}</a>' for slug, label in seo._CORE_NAV_SLUGS)
     return ('<header class="home-nav" id="home-nav"><a class="home-nav-name" href="#" tabindex="-1"><span>NYC</span> Fun Events</a>'
-            f'<nav aria-label="Guides">{links}</nav>{guide_hubs.more_menu_html(prefix)}</header>')
+            f'<nav aria-label="Guides">{links}</nav><button type="button" class="home-theme" id="home-theme" aria-label="Switch between dark and light"></button>{guide_hubs.more_menu_html(prefix)}</header>')
 
 
 def top_bar_css():
@@ -263,7 +275,7 @@ def top_bar_css():
   .home-nav-name { display:none; font-size:18px; font-weight:800; color:var(--fg); text-decoration:none; white-space:nowrap; margin-right:10px; }
   .home-nav-name span { color:var(--accent); }
   .home-nav.past-title .home-nav-name { display:block; }
-  .menu-tools { display:none; }
+  .menu-tools, .home-theme { display:none; }
   @media (min-width:861px) {
     html { scroll-padding-top:60px; }
     .day h2 { top:52px; }
@@ -273,11 +285,17 @@ def top_bar_css():
     .home-nav { position:absolute; top:10px; right:12px; height:auto; padding:0; background:none; border:0; z-index:6; }
     .home-nav nav, .home-nav .home-nav-name { display:none !important; }
     .home-nav .hub-more-btn { min-height:44px; padding:0 18px; font-size:15px; color:#fff; background:rgba(12,14,20,.8); border-color:rgba(255,255,255,.28); box-shadow:none; }
+    .home-theme { display:grid; place-items:center; width:44px; height:44px; border-radius:50%; border:1px solid rgba(255,255,255,.28); background:rgba(12,14,20,.8); font-size:18px; line-height:1; cursor:pointer; }
     .banner { padding-top:16px !important; }
-    .banner-title { min-height:34px; line-height:34px; padding-right:110px; }
+    .banner-theme-slot { top:auto; bottom:12px; right:12px; }
+    .banner .pill-submit-btn { position:relative; min-height:34px; padding:0 14px; font-size:13px; }
+    .banner .pill-submit-btn::after { content:""; position:absolute; inset:-5px 0; }
+    .banner-meta-pill .weather-label, .banner-meta-pill .pill-venues { display:none; }
+    .banner-meta-pill { min-height:34px; }
+    .banner-title { min-height:34px; line-height:34px; padding-right:150px; white-space:nowrap; }
     .menu-tools { display:flex; align-items:center; justify-content:space-between; gap:10px; margin:18px 0 0; padding-top:14px; border-top:1px solid var(--border); }
     .menu-tools .theme-pill-btn { min-width:44px; min-height:44px; }
-    .menu-tools .pill-submit-btn { min-height:44px; padding:0 16px; font-size:14px; }
+    @media (max-width:359px) { .banner-title { font-size:20px; } }
   }
 """
 
@@ -434,7 +452,7 @@ HOME_JS = r"""
     }
     function uxCopyCard(li) {
       const c = li.cloneNode(true);
-      c.classList.remove('hidden', 'over', 'tchip', 'when-time-only', 'live', 'past-time', 'pin-hot');
+      c.classList.remove('hidden', 'over', 'past-time', 'pin-hot');
       c.querySelectorAll('.show-times').forEach(x => x.remove());
       return c;
     }
@@ -567,9 +585,7 @@ HOME_JS = r"""
       const liveCards = cards.filter(isLive), LIVE = 6;
       const hiddenLive = day._liveOpen || liveCards.length <= LIVE + 2 ? 0 : liveCards.length - LIVE;
       if (hiddenLive) { const cut = new Set(liveCards.slice(0, hiddenLive)); cards.splice(0, cards.length, ...cards.filter(li => !cut.has(li))); }
-      let last = null;
       const moreLive = () => {
-        if (!hiddenLive || last !== 'Happening now') return;
         const row = document.createElement('li');
         row.className = 'more-row';
         row.innerHTML = '<button type="button" class="bucket-more"></button>';
@@ -577,25 +593,13 @@ HOME_JS = r"""
         row.firstChild.addEventListener('click', () => { day._liveOpen = true; uxTimeStream(day, stream, citiesDiv); });
         list.appendChild(row);
       };
-      cards.slice(0, limit).forEach(li => {
-        const e = +li.dataset.epoch || 0, mins = parseInt(li.dataset.timeMins || '-1', 10);
-        const live = e && e <= now && day.dataset.date <= todayISO;
-        const label = live ? 'Happening now' : mins < 0 ? 'All day or time not listed'
-          : new Date(2000, 0, 1, 0, mins).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).replace(':00', '');
-        if (label !== last) {
-          moreLive();
-          last = label;
-          const chip = document.createElement('li');
-          chip.className = 'hour-chip time-mark' + (live ? ' now' : '');
-          chip.innerHTML = '<span></span>';
-          chip.firstChild.textContent = label;
-          list.appendChild(chip);
-        }
+      const shown = cards.slice(0, limit), lastLive = hiddenLive ? shown.filter(isLive).pop() : null;
+      shown.forEach(li => {
         const c = li.cloneNode(true);
         c.classList.remove('over');
         list.appendChild(c);
+        if (li === lastLive) moreLive();
       });
-      moreLive();
       stream.replaceChildren(list);
       if (cards.length > limit) {
         const more = document.createElement('button');
@@ -618,8 +622,6 @@ HOME_JS = r"""
       shown.forEach((li, i) => {
         const over = !full && i >= UX_LIMIT;
         if (li.classList.contains('over') !== over) li.classList.toggle('over', over);
-        const chip = li._meta && li._meta.chip;
-        if (chip) chip.classList.toggle('over', over);
       });
       let btn = bucket._more;
       if (full && !(bucket._open && shown.length > UX_LIMIT + 2)) { if (btn) btn.hidden = true; return; }
@@ -643,7 +645,7 @@ HOME_JS = r"""
     // Same show, same place, same day: the next start is the card, the others sit beside its time.
     // The other showtimes of the same show tonight, each linking to its own tickets.
     function uxShowTimes(li, others) {
-      const when = li.querySelector('.when');
+      const when = li.querySelector('.venue-tag');
       let el = when.querySelector('.show-times');
       const alt = when.querySelector('.when-alt:not(.show-times)');
       if (!others.length) { if (el) el.remove(); li.classList.remove('has-shows'); return; }
@@ -651,7 +653,7 @@ HOME_JS = r"""
         const a = o.li.querySelector('.what a'), oAlt = o.li.querySelector('.when-alt:not(.show-times)');
         return { t: o.t, mins: o.mins, url: a ? a.href : '', more: oAlt ? oAlt.textContent.replace(/^\s*also\s*/i, '') : '' };
       }).sort((a, b) => a.mins - b.mins);
-      if (!el) { el = document.createElement('span'); el.className = 'when-alt show-times'; when.appendChild(el); }
+      if (!el) { el = document.createElement('span'); el.className = 'when-alt show-times'; when.insertBefore(el, when.querySelector('.cal-btn')); }
       const seen = new Set(), parts = [];
       const add = (t, url) => {
         const key = t.replace(':00', '').trim();
@@ -665,7 +667,6 @@ HOME_JS = r"""
       if (alt) alt.textContent.replace(/^\s*also\s*/i, '').split(',').forEach(x => add(x, own ? own.href : ''));
       el.innerHTML = 'also ' + parts.sort((a, b) => a[0] - b[0]).map(p => p[1]).join(', ');
       li.classList.add('has-shows');
-      li.classList.remove('when-time-only');
     }
 
     // ---- Category buttons, filter tags ----
@@ -875,7 +876,6 @@ HOME_JS = r"""
         if (home) {
           uxEl('hub-more').append(uxTools);
           move(document.querySelector('.banner .theme-toggle-wrap'), uxTools);
-          move(uxEl('btn-open-submit-modal'), uxTools);
         }
       } else if (!uxPhone.matches && uxMoved.length) {
         uxMoved.splice(0).forEach(([el, mark]) => mark.replaceWith(el));
@@ -889,10 +889,14 @@ HOME_JS = r"""
       const b = e.target.closest('button');
       if (b && b.id !== 'quick-under20' && b.id !== 'btn-share-filter') mobileClose.click();
     });
-    uxEl('btn-open-submit-modal').addEventListener('click', () => {
-      const m = uxEl('hub-more');
-      if (m && m.hidePopover && m.matches(':popover-open')) m.hidePopover();
-    }, true);
+    // Dark or light in one tap; the other looks are in the More menu
+    if (uxEl('home-theme')) {
+      const sw = uxEl('home-theme'), root = document.documentElement;
+      const face = () => { sw.textContent = root.getAttribute('data-theme') === 'light' ? '🌙' : '☀️'; };
+      sw.addEventListener('click', () => setTheme(root.getAttribute('data-theme') === 'light' ? 'classic' : 'light', true));
+      new MutationObserver(face).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+      face();
+    }
     if (uxEl('home-nav')) {
       const name = document.querySelector('.home-nav-name');
       new IntersectionObserver(([x]) => {

@@ -1,4 +1,4 @@
-"""Phones: the "7 PM" hour chip is a sticky row that stays pinned while you scroll that hour."""
+"""Phones: every card shows its own start time, in one continuous list (no pinned time marks between cards)."""
 import os
 import re
 import unittest
@@ -6,22 +6,22 @@ import unittest
 SRC = open(os.path.join(os.path.dirname(__file__), "..", "template.py"), encoding="utf-8").read()
 
 
-class StickyHourChipTest(unittest.TestCase):
-    def test_happening_now_group(self):
-        # Events already under way lead the list under one "Happening now" mark and, on phones,
-        # say when they started (port of boston_events#268).
-        self.assertIn("const live = (isToday || stillLiveFromYesterday) && !isPast && m.epoch > 0 && m.epoch <= nowEpoch;", SRC)
-        self.assertIn("setHourChip(li, m, 'Happening now', 'now')", SRC)
-        self.assertIn('content: "started ";', SRC)
-        self.assertIn(".event.tchip.live.when-time-only:not(.past-time) .when", SRC)  # beats the hide rule
+HOME = open(os.path.join(os.path.dirname(__file__), "..", "ux_home.py"), encoding="utf-8").read()
 
-    def test_chip_is_a_sticky_row_on_phones_only(self):
-        self.assertIn(".hour-chip {{ display: none; }}", SRC)  # desktop has its time column
-        mobile = SRC[SRC.index("@media (max-width: 860px)"):]
-        chip = mobile[mobile.index(".hour-chip {{"):]
-        chip = chip[:chip.index("}}")]
-        self.assertIn("position: sticky;", chip)
-        self.assertIn("background: var(--card);", chip)  # covers the cards scrolling under it
+
+class PhoneCardTest(unittest.TestCase):
+    def test_no_time_marks_or_started_labels(self):
+        for gone in ("hour-chip", "Happening now", 'content: "started "', "Price not listed", "↻ weekly"):
+            self.assertNotIn(gone, SRC, gone)
+            self.assertNotIn(gone, HOME, gone)
+
+    def test_other_times_and_calendar_end_the_details_line(self):
+        line = SRC[SRC.index('<div class="venue-tag">{f"{price_tag}'):]
+        line = line[:line.index("</div>")]
+        self.assertLess(line.index("_other_times_html"), line.index("cal_html"))
+
+    def test_day_heading_still_sticks(self):
+        self.assertIn(".day h2 { top:var(--bar-h, 0px); }", HOME)
 
     def test_no_scroll_box_ancestors(self):
         # overflow-x: hidden alone turns html/body and .layout into scroll boxes, so nothing
@@ -30,29 +30,6 @@ class StickyHourChipTest(unittest.TestCase):
             ctx = SRC[max(0, m.start() - 300):m.start()]
             if "html, body {{" in ctx or ".layout {{" in ctx:
                 self.assertTrue(m.group(2).startswith("overflow-x: clip;"), ctx[-120:])
-
-    def test_old_pseudo_element_chip_is_gone(self):
-        self.assertNotIn("data-hour-head", SRC)
-
-    def test_a_mark_for_every_start_time(self):
-        # One mark per start time ("8 PM", then a lighter "8:30 PM"), so no card repeats its time
-        # on phones and none is left without one.
-        self.assertNotIn("on-hour-only", SRC)
-        self.assertIn("const sKey = live ? -2 : (m.timeMins >= 0 ? m.timeMins : -1);", SRC)
-        self.assertIn("setHourChip(li, m, startLabel(sKey), sKey >= 0 && sKey % 60 !== 0 ? 'minor' : '')", SRC)
-        mobile = SRC[SRC.index("@media (max-width: 860px)"):]
-        self.assertIn(".event.tchip .wt {{", mobile)
-        self.assertNotIn(".event.tchip .wt", SRC[:SRC.index("@media (max-width: 860px)")])  # desktop keeps times
-
-    def test_card_time_wrap_keeps_notes(self):
-        # Only the leading "8:30 PM · " is wrapped; "thru Sun" / "also 9:30" stay visible.
-        self.assertIn(r"match(/^\\s*\\d{{1,2}}:\\d{{2}}\\s*[AP]M(?:\\s*·\\s*)?/)", SRC)
-        self.assertIn("clone.classList.remove('hidden', 'tchip', 'over')", SRC)  # distance list shows times
-
-    def test_filter_manages_chip_rows(self):
-        self.assertIn("const setHourChip = (li, m, label, kind) =>", SRC)
-        self.assertIn("m.chip.className = 'hour-chip'", SRC)
-        self.assertIn("li._meta.hourHead) setHourChip(li, li._meta, '')", SRC)  # pruned days drop chips
 
 
 if __name__ == "__main__":

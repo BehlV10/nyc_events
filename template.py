@@ -3750,7 +3750,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
         elif price_raw:
             price_tag = f'<span class="price">{price_raw}</span>'
         else:
-            price_tag = '<span class="price none">Price not listed</span>'
+            price_tag = ""   # no known price: say nothing
         avail = avail_of(e)
         price_tag += sold_out_badge(avail)
 
@@ -3780,7 +3780,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
         recurring = is_recurring(e)
         recur_flag = "weekly" if recurring else "once"
         is_hourly = len(e.get("_tour_times") or []) > 1
-        recur_badge = '<span class="recur">↻ hourly</span>' if is_hourly else ('<span class="recur">↻ weekly</span>' if recurring else "")
+        recur_badge = '<span class="recur">↻ hourly</span>' if is_hourly else ""
         also_listed_html = ""
         # Other listings of the same event aren't linked (one link per card), except one merged
         # under a different title: maybe a different event (or a tour name vs the band), so its
@@ -3887,9 +3887,9 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
                                       ("under20", (ux_home.lowest_price(eff_price, free_kind) or 0) < 20 and "data-price" in flag_attrs)) if on],
         })
         return _compact_li(f'''<li class="{li_class}" data-cat="{escape(cat)}" data-bucket="{escape(bucket)}"{genre_attr} data-venue="{escape(source)}"{pres_attr} data-city="{escape(city)}" data-subarea="{escape(sub_slug)}" data-recur="{recur_flag}"{flag_attrs}{epoch_attr}{time_attr}{geo_attrs}>
-          <div class="when">{escape(format_when(e))}{_other_times_html(e)}{_more_dates_html(e)}</div>
+          <div class="when">{escape(format_when(e))}{_more_dates_html(e)}</div>
           <div class="what"><button type="button" class="star-btn" aria-label="Add to My Schedule">☆</button>{link}{hl_badge}{guestlist_badge}{meetup_badge}{recur_badge}
-            <div class="venue-tag">{price_tag} · {cat_tag} · {venue_html}{extra_html}{cal_html}</div>
+            <div class="venue-tag">{f"{price_tag} · " if price_tag else ""}{cat_tag} · {venue_html}{extra_html}{_other_times_html(e)}{cal_html}</div>
             {body_desc}
           </div>
         </li>''')
@@ -4672,7 +4672,6 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     font-weight: 700;
     box-shadow: 0 2px 10px var(--accent-glow);
   }}
-  .hour-chip {{ display: none; }}
   .when-alt {{ display: block; font-size: 10px; line-height: 1.25; font-weight: 500; color: var(--muted); cursor: help; overflow-wrap: anywhere; }}
   .badge-special {{ display:inline-block; margin-left: 6px; font-size: 10px; padding: 1px 6px; border-radius: 5px; color: #c678dd; border: 1px solid rgba(198,120,221,.35); white-space: nowrap; }}
   .badge-guestlist {{
@@ -5930,76 +5929,6 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
       padding: 8px 34px 8px 10px;
       border-left: 3px solid var(--accent);
       margin-bottom: 5px;
-    }}
-    /* Start-time marks: one per start time ("8 PM", then a lighter "8:30 PM"), pinned under
-       the day heading until the next one slides up over it. Added by applyFilters. Cards
-       under a mark don't repeat the time (.tchip .wt), so every card reads the same way. */
-    .hour-chip {{
-      display: block;
-      position: sticky;
-      top: 35px; /* just under the sticky day heading */
-      z-index: 1;
-      list-style: none;
-      margin: 8px 0 5px;
-      padding: 3px 0;
-      background: var(--card);
-    }}
-    .hour-chip[hidden] {{
-      display: none;
-    }}
-    .hour-chip span {{
-      display: inline-block;
-      font-size: 10.5px;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      color: var(--muted);
-      text-transform: uppercase;
-      line-height: 1;
-      padding: 3px 7px;
-      border-radius: 4px;
-      background: rgba(127, 127, 127, 0.12);
-      border: 1px solid var(--border);
-    }}
-    .hour-chip.minor {{
-      margin-top: 4px;
-    }}
-    .hour-chip.minor span {{
-      font-size: 10px;
-      font-weight: 600;
-      letter-spacing: 0.02em;
-      background: transparent;
-      border-color: transparent;
-      padding-left: 2px;
-    }}
-    .event.tchip .wt {{
-      display: none;
-    }}
-    .event.tchip.when-time-only:not(.past-time) .when {{
-      display: none;
-    }}
-    /* Happening now: events already under way sit under one red mark at the top and say when
-       they started ("started 7:30 PM"). Port of boston_events#268. */
-    .hour-chip.now span {{
-      color: #fff;
-      background: #d93f3f;
-      border-color: transparent;
-      letter-spacing: 0.06em;
-    }}
-    .hour-chip.now span::before {{
-      content: "● ";
-      animation: live-dot 1.6s ease-in-out infinite;
-    }}
-    @keyframes live-dot {{ 50% {{ opacity: 0.35; }} }}
-    .event.tchip.live .when,
-    .event.tchip.live.when-time-only:not(.past-time) .when {{
-      display: flex;
-    }}
-    .event.tchip.live .wt {{
-      display: inline;
-    }}
-    .event.tchip.live .wt::before {{
-      content: "started ";
-      font-weight: 500;
     }}
     .when {{
       font-size: 11px;
@@ -7461,7 +7390,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
       <div class="banner-meta-pill">
         {weather_pill_html}
         <span class="pill-dot">·</span>
-        <span class="pill-stat"><strong>{total:,}</strong> events · <strong>{len(venue_list):,}</strong> venues &amp; feeds</span>
+        <span class="pill-stat"><strong>{total:,}</strong> events<span class="pill-venues"> · <strong>{len(venue_list):,}</strong> venues &amp; feeds</span></span>
       </div>
     </div>
   </div>
@@ -9545,52 +9474,16 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
         // filtered out, caching each card's parsed attributes, and touching the DOM only when a
         // card's visibility or a count actually changes.
         const setCount = (el, n) => {{ if (el && el._val !== n) {{ el._val = n; el.textContent = n; }} }};
-        // The hour chip ("7 PM") is its own row before the hour's first card, so it can stay
-        // pinned (position: sticky) while you scroll through that hour. Shown on phones only.
-        const setHourChip = (li, m, label, kind) => {{
-          if (m.hourHead === label) return;
-          m.hourHead = label;
-          if (!label) {{ if (m.chip) m.chip.hidden = true; return; }}
-          if (!m.chip) {{
-            m.chip = document.createElement('li');
-            m.chip.className = 'hour-chip';
-            m.chip.setAttribute('aria-hidden', 'true');
-            m.chip.appendChild(document.createElement('span'));
-          }}
-          if (m.chip.nextSibling !== li) li.before(m.chip);
-          m.chip.firstChild.textContent = label;
-          m.chip.classList.toggle('minor', kind === 'minor');
-          m.chip.classList.toggle('now', kind === 'now');
-          m.chip.hidden = false;
-        }};
         const startLabel = (mins) => {{
           if (mins < 0) return 'All Day / TBA';
           const h = Math.floor(mins / 60), mm = mins % 60;
           const h12 = h % 12 || 12, ap = h < 12 ? 'AM' : 'PM';
           return mm ? `${{h12}}:${{String(mm).padStart(2, '0')}} ${{ap}}` : `${{h12}} ${{ap}}`;
         }};
-        // Once per card: wrap the leading "8:30 PM · " of .when in span.wt so phones can hide it
-        // (the mark above says it) while notes like "thru Sun" or "also 9:30" stay.
-        const wrapCardTime = (li, m) => {{
-          m.wt = true;
-          if (m.timeMins < 0) return;
-          const w = li.querySelector('.when'), tn = w && w.firstChild;
-          if (!tn || tn.nodeType !== 3) return;
-          const mt = tn.nodeValue.match(/^\\s*\\d{{1,2}}:\\d{{2}}\\s*[AP]M(?:\\s*·\\s*)?/);
-          if (!mt) return;
-          const sp = document.createElement('span');
-          sp.className = 'wt';
-          sp.textContent = mt[0];
-          tn.nodeValue = tn.nodeValue.slice(mt[0].length);
-          w.insertBefore(sp, tn);
-          li.classList.add('tchip');
-          if (!w.textContent.slice(mt[0].length).trim()) li.classList.add('when-time-only');
-        }};
         const pruneEvents = (container, events) => {{
           if (container._pruned) return;
           container._pruned = true;
           events.forEach(li => {{
-            if (li._meta && li._meta.hourHead) setHourChip(li, li._meta, '');
             if (li._meta && !li._meta.hidden) {{ li._meta.hidden = true; li.classList.add('hidden'); }} else if (!li._meta) li.classList.add('hidden');
           }});
         }};
@@ -9620,7 +9513,6 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
             }}
             b._pruned = false;
             let bucketVisible = 0;
-            let lastStartKey = null;
             const shows = new Map(), shown = [];
             events.forEach(li => {{
               let m = li._meta;
@@ -9642,7 +9534,6 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
                   epoch: li.dataset.epoch ? parseInt(li.dataset.epoch, 10) : 0,
                   endEpoch: li.dataset.endEpoch ? parseInt(li.dataset.endEpoch, 10) : 0,
                   hasAltTime: !!li.querySelector('.when-alt, .also-on'),
-                  hourHead: '',
                   chip: null,
                   wt: false,
                   price: li.dataset.price === undefined ? null : parseFloat(li.dataset.price),
@@ -9705,20 +9596,6 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
                 bucketVisible++;
                 shown.push(li);
                 if ((isToday || stillLiveFromYesterday) && !isPast) visibleTonightCount++;
-                if (!m.wt) wrapCardTime(li, m);
-                // Already under way (started, not ended): these lead the list, so one mark covers them.
-                const live = (isToday || stillLiveFromYesterday) && !isPast && m.epoch > 0 && m.epoch <= nowEpoch;
-                if (m.live !== live) {{ m.live = live; li.classList.toggle('live', live); }}
-                const sKey = live ? -2 : (m.timeMins >= 0 ? m.timeMins : -1);
-                if (sKey !== lastStartKey) {{
-                  lastStartKey = sKey;
-                  if (sKey === -2) setHourChip(li, m, 'Happening now', 'now');
-                  else setHourChip(li, m, startLabel(sKey), sKey >= 0 && sKey % 60 !== 0 ? 'minor' : '');
-                }} else if (m.hourHead) {{
-                  setHourChip(li, m, '');
-                }}
-              }} else if (m.hourHead) {{
-                setHourChip(li, m, '');
               }}
             }});
             shows.forEach(s => uxShowTimes(s.li, s.times));
@@ -9797,7 +9674,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
             eventDistances.forEach(item => {{
               // Clone the element so the master list in citiesDiv remains 100% intact
               const clone = item.ev.cloneNode(true);
-              clone.classList.remove('hidden', 'tchip', 'over'); // no time marks in the distance list, so cards show their own time
+              clone.classList.remove('hidden', 'over');
 
               if (item.dist < 9999) {{
                 const away = origin.kind === 'pin' ? 'from pin' : 'away';
