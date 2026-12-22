@@ -145,7 +145,7 @@ class ResidentAdvisor(unittest.TestCase):
     def test_asks_again_without_the_extras_when_refused(self):
         good = {"data": {"venue": {"name": "Le Bain"}}}
         for refusal in ((400, {}), (200, {"errors": [{"message": "Cannot query field"}], "data": None})):
-            with self._post(refusal, (200, good)) as post:
+            with self._post(refusal, (200, good)) as post, patch.object(scrapers, "_RA_EXTRA", "minimumAge"):
                 self.assertEqual(scrapers._ra_post("{ a #extra }", {}, {}).json(), good)
             asked = [c.kwargs["json"]["query"] for c in post.call_args_list]
             self.assertIn("minimumAge", asked[0])

@@ -4818,7 +4818,8 @@ def scrape_seatgeek_nyc(_url, _ua):
 
 # What a party page wants to know beyond time and place. Asked for in the same request; if RA ever stops
 # knowing one of these it refuses the whole query, and the readers below ask again without them.
-_RA_EXTRA = "minimumAge genres { name } promoters { name }"
+# Paused until the owner decides how much to take from listing sites; to turn on: "minimumAge genres { name } promoters { name }"
+_RA_EXTRA = ""
 
 
 def _ra_post(query, variables, headers):
@@ -4826,7 +4827,7 @@ def _ra_post(query, variables, headers):
     ask = lambda extra: _SESSION.post("https://ra.co/graphql", headers=headers, timeout=15,  # noqa: E731
                                       json={"query": query.replace("#extra", extra), "variables": variables})
     r = ask(_RA_EXTRA)
-    if r.status_code == 400 or (r.status_code == 200 and (r.json() or {}).get("errors") and not any(((r.json() or {}).get("data") or {}).values())):
+    if _RA_EXTRA and (r.status_code == 400 or (r.status_code == 200 and (r.json() or {}).get("errors") and not any(((r.json() or {}).get("data") or {}).values()))):
         r = ask("")
     r.raise_for_status()
     return r
