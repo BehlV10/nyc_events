@@ -16,6 +16,7 @@ from bs4 import BeautifulSoup
 
 import cities
 import scrapers as nyc_scrapers
+from scrape_run import RUN
 from sf_direct_enrichment import is_blocked_aggregator_url, resolve_lead_events
 from sf_direct_venue_pages import SF_DIRECT_VENUE_PAGE_SOURCES
 from sf_farmers_markets import SF_FARMERS_MARKET_SOURCES
@@ -3392,11 +3393,11 @@ def _scrape_sf_one(v, force=False, ttl=3 * 3600):
     vname = v["name"]
     cpath = _sf_cache_path(vname)
     cached_events = None
-    if not force and os.path.exists(cpath):
+    if (not force or RUN.resumed) and os.path.exists(cpath):
         try:
             with open(cpath, "r", encoding="utf-8") as f:
                 blob = json.load(f)
-            if time.time() - blob.get("ts", 0) < ttl:
+            if time.time() - blob.get("ts", 0) < RUN.max_age(ttl, force):
                 return {"venue": vname, "venue_url": v["url"], "events": [_debrand_nyc(e) for e in blob.get("events") or []], "error": None}
             cached_events = blob.get("events")
         except Exception:
@@ -3405,7 +3406,7 @@ def _scrape_sf_one(v, force=False, ttl=3 * 3600):
     t0 = time.time()
     try:
         kw = v.get("kwargs") or {}
-        raw = v["scraper"](v["url"], v.get("ua") or UA_CHROME, **kw)
+        raw = RUN.steady(vname, lambda: v["scraper"](v["url"], v.get("ua") or UA_CHROME, **kw), final=(nyc_scrapers.SiteRefused,))
         evs = [
             _debrand_nyc(e) for e in (raw or [])
             if _is_within_sf_horizon(e) and _near_bay_area(e) and not is_blocked_aggregator_url(e.get("url"))
@@ -3432,6 +3433,7 @@ def _scrape_sf_one(v, force=False, ttl=3 * 3600):
 def get_all_sf_events(force=False):
     """Scrape all SF Bay Area sources in parallel and return the standard site payload."""
     print(f"Scraping {len(SF_VENUES)} SF Bay Area sources...")
+    RUN.begin("sf_scrape", os.path.dirname(os.path.dirname(SF_CACHE_DIR)))
     results = []
     with ThreadPoolExecutor(max_workers=6) as ex:
         futs = {ex.submit(_scrape_sf_one, v, force): v for v in SF_VENUES}
@@ -3446,7 +3448,9 @@ def get_all_sf_events(force=False):
                                       os.path.join(SF_CACHE_DIR, "_online_pages.json"))
     except Exception as exc:
         print(f"  [SF] online check failed: {exc}")
+    unfinished = RUN.finish()
     return {
+        **({"unfinished": unfinished} if unfinished else {}),  # daily.sh: do not count this file as fresh
         "city": "sf",
         "venues": results,
         "weather": fetch_sf_weather(),
