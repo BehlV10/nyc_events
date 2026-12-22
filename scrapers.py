@@ -17306,19 +17306,6 @@ MANUAL_RECURRING_EVENTS = [
         ("Gotham All-Stars Showcase", "https://www.gothamcomedyclub.com/", 5, 20, 0),
         ("Gotham All-Stars Showcase", "https://www.gothamcomedyclub.com/", 6, 19, 30),
     ]),
-    ("Club Cache", "https://www.instagram.com/clubcachenyc/", "dance", [
-        ("Club Cache Thursday Salsa & Bachata Social", "https://www.instagram.com/clubcachenyc/", 3, 20, 0),
-        ("Club Cache Saturday Latin Dance Party", "https://www.instagram.com/clubcachenyc/", 5, 20, 0),
-    ]),
-    ("Iguana NYC", "https://www.google.com/maps/search/?api=1&query=Iguana+240+W+54th+St+New+York", "dance", [
-        ("Iguana Latin Dance & Salsa Lounge", "https://www.google.com/maps/search/?api=1&query=Iguana+240+W+54th+St+New+York", 2, 20, 0),
-        ("Iguana Latin Dance & Salsa Lounge", "https://www.google.com/maps/search/?api=1&query=Iguana+240+W+54th+St+New+York", 3, 20, 0),
-        ("Iguana Latin Dance & Salsa Lounge", "https://www.google.com/maps/search/?api=1&query=Iguana+240+W+54th+St+New+York", 4, 20, 0),
-        ("Iguana Latin Dance & Salsa Lounge", "https://www.google.com/maps/search/?api=1&query=Iguana+240+W+54th+St+New+York", 5, 20, 0),
-    ]),
-    ("Salsa Salsa Dance Studios", "https://www.instagram.com/salsasalsanyc/", "dance", [
-        ("Brooklyn Salsa Social & Practice Party", "https://www.instagram.com/salsasalsanyc/", 4, 20, 0),
-    ]),
     ("Washington Square Park (Garibaldi Plaza)", "https://www.nycgovparks.org/events/dance", "dance", [
         ("Garibaldi Plaza Salsa Social (Free Lesson & Open Dance)", "https://www.nycgovparks.org/events/dance", 2, 18, 0, "Free", (5, 9)),
         ("Washington Square Park Sunday Salsa & Latin Social", "https://www.nycgovparks.org/events/dance", 6, 16, 0, "Free", (5, 9)),
@@ -17344,9 +17331,6 @@ MANUAL_RECURRING_EVENTS = [
     ("Domino Park (Williamsburg Waterfront)", "https://www.dominopark.com/", "dance", [
         ("Domino Park Waterfront Latin & Salsa Social", "https://www.dominopark.com/", 5, 17, 0, "Free", (6, 9)),
     ]),
-    ("Harlem Swing Dance Society", "http://www.theharlemswingdancesociety.org/", "dance", [
-        ("Street Dance Harlem (Lindy Hop Lesson & Social)", "http://www.theharlemswingdancesociety.org/", 5, 15, 0),
-    ]),
     # thestonewallinnnyc.com: Fridays 10 PM; Saturdays "9PM SHOW TIME, 2nd flr/no cover"
     ("The Stonewall Inn", "https://thestonewallinnnyc.com/", "theater", [
         ("Diva & The Friday Night Dance Party @ The Stonewall Inn", "https://thestonewallinnnyc.com/", 4, 22, 0),
@@ -17365,18 +17349,8 @@ MANUAL_RECURRING_EVENTS = [
         ("QDR Track Tuesday @ Astoria Park Track", "https://qdrunners.org/", 1, 19, 0),
         ("QDR Saturday Morning Queens Social Run", "https://qdrunners.org/", 5, 8, 0),
     ]),
-    ("Crown Heights Run Club", "https://www.instagram.com/crownheightsrunclub/", "sports", [
-        ("Crown Heights Tuesday Prospect Park Loop Run", "https://www.instagram.com/crownheightsrunclub/", 1, 18, 30),
-        ("Crown Heights Saturday Morning Community Run", "https://www.instagram.com/crownheightsrunclub/", 5, 9, 0),
-    ]),
-    ("Chinatown Runners", "https://www.instagram.com/chinatownrunners/", "sports", [
-        ("Chinatown Runners Thursday Evening Social Run", "https://www.instagram.com/chinatownrunners/", 3, 18, 30),
-    ]),
 
     # === INDEPENDENT BOOKSHOP BOOK CLUBS & READING CIRCLES ===
-    ("The Strand Book Store", "https://www.strandbooks.com/events", "books", [
-        ("Strand Fiction & Non-Fiction Book Club", "https://www.strandbooks.com/events", 2, 19, 0),
-    ]),
 
     # === BOARD GAME CLUBS, D&D & CHESS ===
     # uncommonsnyc.com/magic-the-gathering: "Commander: Every Thursday at 6PM", "Friday night drafts: sign up at 6pm, draft
@@ -17394,12 +17368,6 @@ MANUAL_RECURRING_EVENTS = [
     ]),
 
     # === NYC PUB TRIVIA NIGHTS ===
-    ("The Boobie Trap", "https://www.instagram.com/theboobietrapbushwick/", "gaming", [
-        ("Bushwick Monday Night Bar Trivia", "https://www.instagram.com/theboobietrapbushwick/", 0, 20, 0),
-    ]),
-    ("The Dead Poet", "https://www.thedeadpoet.com/", "gaming", [
-        ("Upper West Side Literary & Pop Trivia", "https://www.thedeadpoet.com/", 0, 20, 0),
-    ]),
 
     # Phoenix Bar (East Village): weekly nights from phoenixbarnyc.com. Thursday trivia comes from
     # NYC Trivia League; the Sunday BBQ is summer only (May 31 to Sep 6), so it isn't listed here.
@@ -17425,26 +17393,10 @@ MANUAL_RECURRING_EVENTS = [
     ("Fifth Hammer Brewing Co.", "https://www.fifthhammerbrewing.com/", "music", [
         ("Thursday Live Music in the Brewside Lounge @ Fifth Hammer", "https://www.fifthhammerbrewing.com/", 3, 18, 30),
     ]),
-    ("Alewife Brewing", "https://www.alewife.beer/", "gaming", [
-        ("Alewife Brewing Sunnyside Taproom Trivia Night", "https://www.alewife.beer/", 2, 19, 0),
-        ("Alewife Brewing Friday Live Music & Craft Beer Night (Sunnyside)", "https://www.alewife.beer/", 4, 19, 30),
-    ]),
-    ("The Windjammer", "https://www.instagram.com/thewindjammerny/", "music", [
-        ("The Windjammer Ridgewood Indie & Punk Showcase", "https://www.instagram.com/thewindjammerny/", 4, 20, 30),
-        ("The Windjammer Ridgewood Late-Night Karaoke", "https://www.instagram.com/thewindjammerny/", 6, 21, 30),
-    ]),
-    ("Albatross Bar", "https://www.albatrossastoria.com/", "theater", [
-        ("Albatross Astoria Drag Bingo & Trivia Night", "https://www.albatrossastoria.com/", 3, 20, 30),
-        ("Albatross Astoria Weekend Drag Show & Karaoke", "https://www.albatrossastoria.com/", 4, 21, 30),
-        ("Albatross Astoria Saturday Night Drag Spectacular", "https://www.albatrossastoria.com/", 5, 22, 0),
-    ]),
     # donovansny.com/events: "Fridays and Saturdays every week", 8-11 PM
     ("Donovan's Pub", "https://donovansny.com/events", "music", [
         ("Rhythm & Brews Live Music @ Donovan's Pub (Woodside)", "https://donovansny.com/events", 4, 20, 0),
         ("Rhythm & Brews Live Music @ Donovan's Pub (Woodside)", "https://donovansny.com/events", 5, 20, 0),
-    ]),
-    ("Topos Bookstore Cafe", "https://www.toposbookstore.com/", "books", [
-        ("Topos Bookstore Ridgewood Poetry & Author Reading Night", "https://www.toposbookstore.com/", 3, 19, 30),
     ]),
     # 31staveopenstreet.org: "Every weekend from April through December", free
     ("31st Avenue Open Street", "https://31staveopenstreet.org/", "community", [
@@ -17456,17 +17408,6 @@ MANUAL_RECURRING_EVENTS = [
         ("Hellgate Road Runners Wednesday Track Session @ Astoria Park", "https://www.hrronline.org/workouts.html", 2, 19, 30, "Free"),
         ("Hellgate Road Runners Saturday Group Run @ Astoria Park", "https://www.hrronline.org/workouts.html", 5, 9, 0, "Free", (10, 5)),
         ("Hellgate Road Runners Saturday Group Run @ Astoria Park", "https://www.hrronline.org/workouts.html", 5, 8, 0, "Free", (6, 9)),
-    ]),
-    ("McCarren Parkhouse", "https://www.mccarrenparkhouse.com/", "gaming", [
-        ("North Brooklyn Chess Club Meetup @ McCarren Parkhouse", "https://www.mccarrenparkhouse.com/", 2, 18, 0),
-        ("McCarren Parkhouse Williamsburg Social Run & Coffee Club", "https://www.mccarrenparkhouse.com/", 5, 9, 30),
-    ]),
-    ("The Center for Fiction", "https://centerforfiction.org/", "books", [
-        ("Center for Fiction Fort Greene Literary Discussion & Reading", "https://centerforfiction.org/", 1, 19, 0),
-        ("Center for Fiction Bookstore Cafe Community Writing & Reading", "https://centerforfiction.org/", 3, 19, 0),
-    ]),
-    ("Break Bar & Billiards", "https://www.google.com/maps/search/?api=1&query=Break+Bar+%26+Billiards+32-04+Broadway+Astoria", "gaming", [
-        ("Break Bar Astoria Pub Trivia, Billiards, Ping Pong & Board Games", "https://www.google.com/maps/search/?api=1&query=Break+Bar+%26+Billiards+32-04+Broadway+Astoria", 2, 20, 0),
     ]),
     # gracechurchnyc.org: Tuesday-Friday through May 21, 2027; none between Dec 23 and Jan 4
     ("Grace Church", "https://gracechurchnyc.org/music/bach-at-noon/", "music", [
@@ -17480,9 +17421,6 @@ MANUAL_RECURRING_EVENTS = [
     ]),
     ("Whitney Museum of American Art", "https://whitney.org/visit/free-days-and-nights", "art", [
         ("Whitney Free Friday Nights (5–10 PM)", "https://whitney.org/visit/free-days-and-nights", 4, 17, 0, "Free"),
-    ]),
-    ("Snug Harbor Cultural Center", "https://snug-harbor.org/support/volunteer/", "outdoors", [
-        ("Heritage Farm Stewardship Volunteer Morning", "https://snug-harbor.org/support/volunteer/", 5, 9, 0),
     ]),
     # tomijazz.com: cover $10 Monday-Thursday, $15 Friday-Sunday
     ("Tomi Jazz", "https://www.tomijazz.com/", "music", [
@@ -21280,7 +21218,8 @@ DIRECT_CALENDARS = [
                 "skip_re": r"^(?:happy hour|brunch vibes|wacky wing|margarita monday|burger & beer)|\bno event\b|^\W*3?\W*$"}},
     {"name": "Yu & Me Books (own events page)", "url": "https://yuandmebooks.com/pages/events-at-yu-me-books", "ua": UA_CHROME, "scraper": scrape_yu_and_me, "default_category": "books",
      "kwargs": {"clubs_url": "https://yuandmebooks.com/pages/book-clubs"}},
-    {"name": "Snug Harbor (own calendar)", "url": "https://snug-harbor.org/events-calendar/", "ua": UA_CHROME, "scraper": scrape_snug_harbor, "default_category": "outdoors"},
+    # This feed has refused scripts before: it is asked under our own name, and a refusal is taken as a no
+    {"name": "Snug Harbor (own calendar)", "url": "https://snug-harbor.org/events-calendar/", "ua": "Mozilla/5.0 (compatible; NYCFunEvents/1.0)", "scraper": scrape_snug_harbor, "default_category": "outdoors"},
     # The key is the public one in the club's own page
     {"name": "Midnight Runners NYC (Heylo)", "url": "https://www.midnightrunners.com/cities/new-york", "ua": UA_CHROME, "scraper": scrape_heylo_club, "default_category": "sports",
      "kwargs": {"community_id": "3e3a9db3-c514-41bb-9218-41c85bc9387d", "api_key": "b990a3b9-3069-459d-9f6e-76dab84eb11f", "venue": "Midnight Runners NYC", "category": "sports", "price": None}},
@@ -22050,8 +21989,6 @@ STATIC_LINKS = [
     ("gaming",  "start.gg (NYC Super Smash Bros Tournaments)", "https://www.start.gg/"),
     ("dance",   "Gonzalez y Gonzalez (Live Salsa & Latin Socials)", "https://www.gygnyc.com/"),
     ("dance",   "Taj Lounge (Monday Night Salsa & Bachata Social)", "https://www.ooonewyork.com/"),
-    ("dance",   "Club Cache (Thursday & Saturday Salsa Socials)", "https://www.instagram.com/clubcachenyc/"),
-    ("dance",   "Iguana NYC (Latin Dance & Salsa Lounge)", "https://www.google.com/maps/search/?api=1&query=Iguana+240+W+54th+St+New+York"),
     ("dance",   "Cucala Dance Company (East Village Salsa Classes)", "https://www.cucaladance.com/"),
     ("dance",   "Salsa Salsa Dance Studios (Brooklyn Latin Dance)", "https://www.instagram.com/salsasalsanyc/"),
     ("dance",   "Hudson River Park Sunset Salsa (Pier 45 & Pier 76)", "https://hudsonriverpark.org/event-series/dance-in-hrpk/"),

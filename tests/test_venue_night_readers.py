@@ -180,13 +180,19 @@ class TypedRows(unittest.TestCase):
                      "34th Avenue Open Street"):
             self.assertNotIn(name, typed)
 
-    def test_unconfirmed_venues_are_kept_until_someone_decides(self):
+    def test_nights_nobody_confirms_are_gone(self):
         typed = {row[0] for row in S.MANUAL_RECURRING_EVENTS}
-        for name in ("Alewife Brewing", "The Windjammer", "Albatross Bar", "The Dead Poet", "The Boobie Trap", "Black Cat LES", "Break Bar & Billiards",
+        for name in ("Alewife Brewing", "The Windjammer", "Albatross Bar", "The Dead Poet", "The Boobie Trap", "Break Bar & Billiards",
                      "Club Cache", "Iguana NYC", "Salsa Salsa Dance Studios", "Harlem Swing Dance Society", "The Strand Book Store",
-                     "The Center for Fiction", "Topos Bookstore Cafe", "The Uncommons", "Queens Distance Runners", "Crown Heights Run Club",
-                     "Chinatown Runners", "McCarren Parkhouse", "Snug Harbor Cultural Center"):
+                     "The Center for Fiction", "Topos Bookstore Cafe", "Crown Heights Run Club", "Chinatown Runners", "McCarren Parkhouse",
+                     "Snug Harbor Cultural Center"):
+            self.assertNotIn(name, typed)
+        for name in ("The Uncommons", "Queens Distance Runners", "Black Cat LES"):
             self.assertIn(name, typed)
+
+    def test_the_strand_comes_from_its_eventbrite(self):
+        strand = [x for x in S.VENUES if x["name"] == "Strand Book Store"]
+        self.assertEqual([x["scraper"] for x in strand], [S.scrape_eventbrite_organizer])
 
     def test_no_link_to_a_lost_domain(self):
         with open(S.__file__, encoding="utf-8") as f:
