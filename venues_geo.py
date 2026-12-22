@@ -1476,7 +1476,7 @@ _BOROUGH_WORDS = (
 
 
 _NEEDLE_RES = None
-_MANY_PLACES_RE = re.compile(r"^\s*meetup group:|\bbid\b|city parks foundation", re.I)
+_MANY_PLACES_RE = re.compile(r"^\s*meetup group:|\bbid\b|city parks foundation|\bgbh parties\b", re.I)
 _STREET_NAME_RE = re.compile(r"\d{1,5}(?:-\d+)?\s+(?:[\w.']+\s+){0,3}(?:st|street|ave|avenue|blvd|boulevard|rd|road|pl|place|broadway)\.?$", re.I)
 
 
@@ -1490,7 +1490,8 @@ def _needle_pin(name, source=""):
     # The venue's own name first, then with the source's: a feed named for its venue ("Nitehawk Prospect
     # Park") places an event that only says "Theater 1". A Meetup group's feed is named for its URL slug,
     # which describes the group, not where it meets ("brooklyn-bulldog-poker-club-near-barclays-center").
-    # Neither does a feed that covers many places ("City Parks Foundation (SummerStage, ...)" lists Brookville Park).
+    # Neither does a feed that covers many places ("City Parks Foundation (SummerStage, ...)" lists Brookville Park;
+    # "GBH Parties (TV Eye, DROM)" lists a party at Dimes).
     targets = (name, f"{name} {source}") if source and not _MANY_PLACES_RE.search(source) else (name,)
     street = _STREET_NAME_RE.match(name)  # "2465 atlantic ave" is one address, not the needle's stretch of the avenue
     for target in targets:
@@ -1533,6 +1534,59 @@ def _load_venue_pins():
 
 
 VENUE_PINS = _load_venue_pins()
+
+# One place listed under two names in the tables above (or in venue_pins.json) used to get two venue pages: an exact
+# match took one name and a needle or another spelling took the other. {other name: the name the place keeps}. Every
+# pin under the other name becomes the kept name's pin, so all spellings land on one page, and _redirects sends the
+# old page's address to the kept one (both checked in tests/test_duplicate_venues.py).
+# Only the same place under another spelling belongs here: a venue's separately named rooms (Carnegie Hall's
+# Stern Auditorium, The PIT Loft), other branches and neighbors in the same building stay apart.
+SAME_VENUE = {
+    "Union Hall": "Union Hall Brooklyn",
+    "Littlefield": "Littlefield Brooklyn",
+    "Elsewhere": "Elsewhere Brooklyn",
+    "TV Eye": "TV Eye Ridgewood",
+    "Eden NYC": "Eden",
+    "Kings Theatre": "Kings Theatre Flatbush",
+    "P&T Knitwear Books & Podcasts": "P&T Knitwear",
+    "Mehanata Bar": "Mehanata",
+    "The Mercury Lounge": "Mercury Lounge",
+    "The Apollo Theater": "Apollo Theater",
+    "McNally Jackson": "McNally Jackson Books",
+    "Public Records": "Public Records Gowanus",
+    "Pioneer Works": "Pioneer Works Red Hook",
+    "Good Room": "Good Room Greenpoint",
+    "Snug Harbor": "Snug Harbor Cultural Center",
+    "The Uncommons": "The Uncommons Board Game Cafe",
+    "Bluestockings": "Bluestockings Cooperative",
+    "Talea Beer Co (Williamsburg)": "Talea Beer Co",
+    "Prospect Park Board Gaming": "Prospect Park Board Gaming Club",
+    "OS NYC": "OS NYC (Gaming & Smash)",
+    "Midtown Swings (Danznik)": "Danznik Studios (Midtown Swings)",
+    "Wonderville (Smashville)": "Wonderville",
+    "Brooklyn Pacha": "Pacha New York",
+    "The Woodshop": "The Wood Shop",
+    "The House On Locust": "The House",
+    "High Bar NYC": "High Bar New York",
+    "Central Park (King Jagiello)": "King Jagiello Monument (Central Park)",
+}
+
+
+def _join_same_venues():
+    kept = {}
+    for pin in [*VENUE_COORDINATES.values(), *(p for _n, p in VENUE_RULES), *VENUE_PINS.values()]:
+        kept.setdefault(pin[4], pin)
+
+    def one(pin):
+        return kept[SAME_VENUE[pin[4]]] if pin[4] in SAME_VENUE else pin
+
+    for table in (VENUE_COORDINATES, VENUE_PINS):
+        for key, pin in table.items():
+            table[key] = one(pin)
+    VENUE_RULES[:] = [(needle, one(pin)) for needle, pin in VENUE_RULES]
+
+
+_join_same_venues()
 
 
 def _curated(v_lower, address=""):
