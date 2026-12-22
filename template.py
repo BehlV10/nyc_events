@@ -82,7 +82,7 @@ from markets_hub import (
 def render_hub_page(slug, dated, site_url=None, max_events=120):
     import seo
     return seo.render_hub_page(slug, dated, site_url=site_url, max_events=max_events)
-from nyc_geo import TRISTATE_NEEDLES, borough_at, city_level_only, near_borough, outside_area
+from nyc_geo import TRISTATE_NEEDLES, borough_at, city_level_only, city_names_out, near_borough, outside_area
 
 # Buckets hidden until the visitor opts in (library ESL classes, job fairs, toddler storytimes,
 # Fever's ad-like "experiences").
@@ -490,11 +490,14 @@ def _upstate_ny_address(e):
 
 def _is_tristate(hay):
     # Strip "long island city" so Long Island City, Queens is never mistaken for Long Island (Nassau/Suffolk)
-    h = f" {hay.lower()} ".replace("long island city", "")
+    h = city_names_out(f" {hay.lower()} ")
     for n in TRISTATE_NEEDLES:
         if n in h:
             return True
-    return False
+    return bool(_SUBURB_ZIP_RE.search(h))
+
+
+_SUBURB_ZIP_RE = re.compile(r"\b(?:ny|new york)\s+(?:10[5-9]|115|11[7-9]|12\d)\d{2}\b")  # "Valley Stream, NY 11580"
 
 
 def _city_from_zip(hay):
@@ -571,7 +574,8 @@ def _event_city_from(venue, source, geo=None, event=None):
         hay = f"{hay} {(geo.get('neighborhood') or '').lower()} {(geo.get('address') or '').lower()}"
     if event:
         hay = f"{hay} {(event.get('neighborhood') or '').lower()} {(event.get('address') or '').lower()} {(event.get('location') or '').lower()}"
-        if not v or v in ("nyc community location", "tba", "tbd", "various") or v.startswith("nyc meetup"):
+        if not v or v in ("nyc community location", "tba", "tbd", "various") or v.startswith("nyc meetup") \
+                or "secret location" in v:  # "Sofar Sounds - Williamsburg" at "Sofar Sounds - Secret Location"
             hay = f"{hay} {(event.get('name') or '').lower()}"
     # 1. Definitively outside NYC
     if _is_tristate(hay):
