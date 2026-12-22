@@ -2953,7 +2953,7 @@ def scrape_nyc_permitted_events(url, ua):
             "date": dt.isoformat(),
             "url": f"https://www.google.com/search?q={quote_plus(f'{name} {borough} NYC')}",
             "venue": f"{loc.title()}, {borough}" if loc else borough or "New York",
-            "price": "Free",
+            "price": None,  # the permit data has none, and races charge entry
             "category": guess_category(name, cat),
             "description": f"{etype} (NYC event permit)",
         })
@@ -3213,7 +3213,7 @@ def scrape_the_skint(url, ua):
                 ev_link = links[0]
                 text_content = body_soup.get_text(" ", strip=True)
                 venue = _extract_venue(text_content, ev_name)
-                price = "Special Offer"
+                price = None
                 m_p = re.search(r"(\$\d+(?:\.\d+)?|\bfree\b)", text_content, re.I)
                 if m_p:
                     price = m_p.group(1).capitalize()
@@ -3297,7 +3297,7 @@ def scrape_the_skint(url, ua):
             links = [a.get("href") for a in el.find_all("a") if a.get("href") and not a.get("href").startswith("mailto:") and "buymeacoffee" not in a.get("href")]
             ev_link = links[-1] if links else "https://theskint.com"
 
-            price = "Free / Cheap"
+            price = None
             m_price = re.search(r"(\$\d+(?:-\d+)?(?:\s*(?:adv|door|general|students))?|free\s*admission|free\b)", rest, re.I)
             if m_price:
                 price = m_price.group(1).capitalize()
@@ -3742,7 +3742,7 @@ def scrape_greenpointers(url, ua):
                 "date": dt.astimezone(timezone.utc).isoformat(),
                 "venue": venue,
                 "url": link,
-                "price": "Free / Various",
+                "price": None,
                 "category": cat
             }
             if _is_within_horizon(ev_obj):
@@ -3786,7 +3786,7 @@ def scrape_flophouse(url, ua):
                             "date": dt.isoformat(),
                             "venue": loc_name,
                             "url": ticket_url,
-                            "price": "$15 - $20",
+                            "price": None,  # their event data has no price
                             "category": "comedy",
                         }
                         if show_img:
@@ -3796,6 +3796,23 @@ def scrape_flophouse(url, ua):
         except Exception:
             continue
     return events
+
+
+def _parse_sesh_price(page_html):
+    """The ticket price on a Sesh show page, printed right under its date: "Saturday, January 16, 2027 ·
+    11:45 PM", then "$20.00 – $30.00". The page's other dollar amounts are drinks and other shows."""
+    text = BeautifulSoup(page_html or "", "html.parser").get_text("\n", strip=True)
+    m = re.search(r"\b20\d\d\s*·\s*\d{1,2}:\d{2}\s*[AP]M\s*\n\s*(\$\d+(?:\.\d\d)?(?:\s*[–-]\s*\$\d+(?:\.\d\d)?)?|Free)\s*\n",
+                  text, re.I)
+    return m.group(1).replace(".00", "") if m else None
+
+
+def _sesh_price(show_url, ua):
+    try:
+        resp = _SESSION.get(show_url, headers={"User-Agent": ua}, timeout=15)
+        return _parse_sesh_price(resp.text) if resp.ok else None
+    except Exception:
+        return None  # no price rather than a guess
 
 
 def scrape_sesh_comedy(url, ua):
@@ -3833,7 +3850,8 @@ def scrape_sesh_comedy(url, ua):
                 hr = 0
             try:
                 mo_num = datetime.strptime(mo_str, "%b").month
-                dt = datetime(now.year, mo_num, day, hr, mn, tzinfo=EASTERN)
+                d = _resolve_year(mo_num, day, now.date())  # "Fri, Jan 1" has no year
+                dt = datetime(d.year, d.month, d.day, hr, mn, tzinfo=EASTERN)
             except Exception:
                 continue
         else:
@@ -3849,7 +3867,7 @@ def scrape_sesh_comedy(url, ua):
                 "date": dt.astimezone(timezone.utc).isoformat(),
                 "venue": "Sesh Comedy (Chinatown / LES)",
                 "url": ev_url,
-                "price": "$20.00 – $30.00 (BYOB)",
+                "price": _sesh_price(ev_url, ua) if rel_url and _is_within_horizon({"date": dt.isoformat()}) else None,
                 "category": "comedy",
             }
             if is_sold_out:
@@ -4673,7 +4691,7 @@ def parse_victoria_rushton(doc, page_url="https://www.victoriarushton.com/figure
         eh = int(h2) % 12 + (12 if ap2.lower() == "pm" else 0)
         sm, em = int(m1 or 0), int(m2 or 0)
     pm = re.search(r"\$\s*(\d+)", desc)
-    price = f"${pm.group(1)}" if pm else "$20"
+    price = f"${pm.group(1)}" if pm else None
     events = []
     for mon, day, year, note in _RUSHTON_DATE_RE.findall(_portable_text(doc.get("calloutBlock"))):
         try:
@@ -5389,7 +5407,7 @@ def scrape_silvana(url, ua, venue=None, address=None):
                     "url": a["href"],
                     "venue": venue or "Silvana NYC",
                     "address": address or "300 W 116th St, New York, NY 10026",
-                    "price": "Free",
+                    "price": None,  # the page doesn't say
                     "category": "music",
                     "time_unknown": not m_time,
                 })
@@ -7486,6 +7504,8 @@ def parse_petes_candy_store(page_html, now=None):
     soup = BeautifulSoup(page_html, "html.parser")
     events, seen = [], set()
     is_date = lambda c: c and "styledDate" in c
+    # "All shows are free and 21+ to attend (unless otherwise listed)"
+    house_price = "Free" if re.search(r"all shows are free", soup.get_text(" ", strip=True), re.I) else None
     for ev in soup.find_all("div", class_=lambda c: c and c.endswith("__event")):
         day = ev.find_previous("div", class_=is_date)
         m = day and _PETES_DATE_RE.search(day.get_text(" ", strip=True))
@@ -7515,7 +7535,7 @@ def parse_petes_candy_store(page_html, now=None):
             "date": dt.isoformat(),
             "url": "https://www.petescandystore.com/calendar/",
             "venue": "Pete's Candy Store",
-            "price": "Free / 1-drink min",
+            "price": admission_price(re.sub(r"(?i)\$\d+\s+(?:cash\s+prize|bar\s+tab)", "", content.get_text(" ", strip=True))) or house_price,
             "category": "music",
         })
     return events
@@ -7781,7 +7801,7 @@ def parse_nyc_trivia_league(html_text, today=None, weeks=2):
                     "venue": venue_display,
                     "lat": lat_val,
                     "lng": lng_val,
-                    "price": "Free / No Cover",
+                    "price": "Free",  # nyctrivialeague.com/hire-us: "we do not charge players a fee"
                     "category": "gaming",
                 })
     return events
@@ -7900,7 +7920,7 @@ def parse_artwrld(html_text, pins=None, today=None, days_ahead=60):
             "date": local.astimezone(timezone.utc).isoformat(),
             "url": urljoin("https://www.artwrld.com/", href),
             "venue": gallery,
-            "price": "Free",
+            "price": None,  # the listing doesn't say
             "category": "art",
         }
         if hood and hood.strip("—- "):  # "Chelsea", "Tribeca / SoHo", "Brooklyn": the only place the page gives
@@ -8473,7 +8493,7 @@ def scrape_skip_the_small_talk(url, ua):
                 venue = parts[0]
                 address = raw_where
 
-        price = f"${night['cents'] / 100:.2f}".rstrip("0").rstrip(".") if night["cents"] else "$15"
+        price = f"${night['cents'] / 100:.2f}".rstrip("0").rstrip(".") if night["cents"] else None
         key = (clean_title.lower(), dt.strftime("%Y-%m-%d"))
         if key in seen:
             continue
@@ -9861,7 +9881,7 @@ def scrape_the_stone(url, ua):
                 "date": dt.isoformat(),
                 "url": target_url,
                 "venue": "The Stone (The New School)",
-                "price": "$20",
+                "price": None,  # the calendar page gives none
                 "category": "music",
                 "lat": 40.7355,
                 "lng": -73.9961,
@@ -10483,7 +10503,7 @@ def scrape_smalls_live(url, ua):
                 "name": f"Smalls Jazz: {slug}" if (room or "smalls") == "smalls" else slug,
                 "date": dt.isoformat(),
                 "url": full_url,
-                "price": "$25",
+                "price": None,
                 "category": "music",
                 **place,
             })
@@ -12442,12 +12462,15 @@ def scrape_film_forum(url, ua):
     the day of the month in a comment) plus its special events. New releases are regular runs;
     films in a repertory series (a series link above the title) are special screenings."""
     target_url = url or "https://filmforum.org/films/now_playing"
-    rows = []
+    rows, price = [], None
     try:
         resp = _SESSION.get(target_url, headers={"User-Agent": ua or UA_CHROME}, timeout=15)
         if resp.status_code != 200:
             return []
         soup = BeautifulSoup(resp.text, "html.parser")
+        general = re.search(r"\$(\d+(?:\.\d\d)?)\s*General\b", soup.get_text(" ", strip=True))  # "$12.00 Member $18.00 General"
+        if general:
+            price = "$" + general.group(1).removesuffix(".00")
         # The page's film thumbnails, by the film page they link to (only some films have one)
         images = {}
         for img in soup.select("a[href] img[src*='client-uploads']"):
@@ -12488,7 +12511,7 @@ def scrape_film_forum(url, ua):
     except Exception as e:
         print(f"Error scraping Film Forum: {e}")
     events = _cinema_listings(rows, "Film Forum", "209 W Houston St, New York, NY 10014",
-                              40.7283, -74.0039, price="$17", borough="manhattan")
+                              40.7283, -74.0039, price=price, borough="manhattan")
     for e in events:
         e["neighborhood"] = "Greenwich Village"
     return events
@@ -16615,21 +16638,7 @@ def scrape_renegade_craft_fair_nyc(url, ua):
             )
     except Exception:
         pass
-    # Fallback to standard annual weekend dates if remote page markup shifts
-    days = [(year, 11, 14), (year, 11, 15), (year, 12, 5), (year, 12, 6)]
-    schedule = [
-        (datetime(y, m, d, 11, 0, tzinfo=EASTERN), datetime(y, m, d, 17, 0, tzinfo=EASTERN))
-        for y, m, d in days
-    ]
-    return _scrape_holiday_market(
-        url, ua,
-        name="Renegade Craft Fair NYC Holiday Market",
-        default_venue="Metropolitan Pavilion",
-        default_addr="125 W 18th St, New York, NY 10011",
-        schedule=schedule,
-        desc="Curated indie craft and design fair at Chelsea's Metropolitan Pavilion with 170+ contemporary makers, ceramics, prints, jewelry, and apothecary goods.",
-        price="Free",
-    )
+    return []  # no dates on the page: list none rather than guess the usual weekends
 
 
 def scrape_crafts_at_the_cathedral(url, ua):
@@ -16646,7 +16655,7 @@ def scrape_crafts_at_the_cathedral(url, ua):
         default_addr="1047 Amsterdam Ave, New York, NY 10025",
         schedule=schedule,
         desc="Fine craft and holiday artisan fair inside the nave of the Cathedral of St. John the Divine in Morningside Heights with 70+ juried makers.",
-        price="$10",
+        price=None,
     )
 
 
@@ -16663,7 +16672,7 @@ def scrape_oddities_flea_holiday(url, ua):
         default_addr="125 W 18th St, New York, NY 10011",
         schedule=schedule,
         desc="Three floors of curiosities, macabre art, dark jewelry, natural history specimens, and unusual holiday gifts at the Metropolitan Pavilion.",
-        price="$25",
+        price=None,
     )
 
 
@@ -17258,13 +17267,16 @@ def scrape_ical(url, ua, tz=None, venue=None, address=None):
     return events
 
 
+# Weekly nights typed in by hand, for venues with no calendar a reader can use. Checked against the venues'
+# own pages on 2026-12-22: a row with a comment above it matches the page it names. A price is one the venue
+# states (or a street market or park anyone can walk into); where the page couldn't be read, or says nothing,
+# the night is still a guess and has no price. Don't add a night here if a source already lists it.
+_BACH_BREAK = ["2026-12-23", "2026-12-24", "2026-12-25", "2026-12-29", "2026-12-30", "2026-12-31", "2027-01-01"]
 MANUAL_RECURRING_EVENTS = [
-    ("Grand Bazaar NYC", "https://grandbazaarnyc.org/", "community", [
-        ("Grand Bazaar NYC (Upper West Side)", "https://grandbazaarnyc.org/", 6, 10, 0, "Free"),
-    ]),
+    # brooklynflea.com: "Open every Saturday + Sunday through December 20", back in spring
     ("Brooklyn Flea (DUMBO Archway)", "https://brooklynflea.com/", "community", [
-        ("Brooklyn Flea @ DUMBO Archway", "https://brooklynflea.com/", 5, 10, 0, "Free"),
-        ("Brooklyn Flea @ DUMBO Archway", "https://brooklynflea.com/", 6, 10, 0, "Free"),
+        ("Brooklyn Flea @ DUMBO Archway", "https://brooklynflea.com/", 5, 10, 0, "Free", (4, 12), ["2026-12-26"]),
+        ("Brooklyn Flea @ DUMBO Archway", "https://brooklynflea.com/", 6, 10, 0, "Free", (4, 12), ["2026-12-27"]),
     ]),
     ("Smorgasburg NYC", "https://www.smorgasburg.com/", "food", [
         ("Smorgasburg Williamsburg", "https://www.smorgasburg.com/", 5, 11, 0, "Free entry", (4, 10)),
@@ -17286,46 +17298,35 @@ MANUAL_RECURRING_EVENTS = [
         ("Gotham All-Stars Showcase", "https://www.gothamcomedyclub.com/", 6, 19, 30),
     ]),
     ("Gonzalez y Gonzalez", "https://www.gygnyc.com/", "dance", [
-        ("Live Salsa Band & Dance Party", "https://www.gygnyc.com/", 3, 21, 0, "Free Lesson"),
-        ("Live Salsa Band & Dance Party", "https://www.gygnyc.com/", 4, 21, 0, "Live Band"),
-        ("Live Salsa Band & Dance Party", "https://www.gygnyc.com/", 5, 21, 0, "Live Band"),
-    ]),
-    ("Taj Lounge (OOO)", "https://www.ooonewyork.com/", "dance", [
-        ("Taj Monday Night Salsa & Bachata Social", "https://www.ooonewyork.com/", 0, 19, 0, "Dance Lesson & Social"),
+        ("Live Salsa Band & Dance Party", "https://www.gygnyc.com/", 3, 21, 0),
+        ("Live Salsa Band & Dance Party", "https://www.gygnyc.com/", 4, 21, 0),
+        ("Live Salsa Band & Dance Party", "https://www.gygnyc.com/", 5, 21, 0),
     ]),
     ("Club Cache", "https://www.instagram.com/clubcachenyc/", "dance", [
-        ("Club Cache Thursday Salsa & Bachata Social", "https://www.instagram.com/clubcachenyc/", 3, 20, 0, "Dance Class & Social"),
-        ("Club Cache Saturday Latin Dance Party", "https://www.instagram.com/clubcachenyc/", 5, 20, 0, "Dance Class & Social"),
+        ("Club Cache Thursday Salsa & Bachata Social", "https://www.instagram.com/clubcachenyc/", 3, 20, 0),
+        ("Club Cache Saturday Latin Dance Party", "https://www.instagram.com/clubcachenyc/", 5, 20, 0),
     ]),
     ("Iguana NYC", "https://www.iguananewyork.com/", "dance", [
-        ("Iguana Latin Dance & Salsa Lounge", "https://www.iguananewyork.com/", 2, 20, 0, "No Cover / Latin Lounge"),
-        ("Iguana Latin Dance & Salsa Lounge", "https://www.iguananewyork.com/", 3, 20, 0, "No Cover / Latin Lounge"),
-        ("Iguana Latin Dance & Salsa Lounge", "https://www.iguananewyork.com/", 4, 20, 0, "Latin Dance Upstairs"),
-        ("Iguana Latin Dance & Salsa Lounge", "https://www.iguananewyork.com/", 5, 20, 0, "Latin Dance Upstairs"),
-    ]),
-    ("S.O.B.'s (Sounds of Brazil)", "https://sobs.com/", "dance", [
-        ("Live Salsa Orchestra & Latin Dance Party", "https://sobs.com/", 4, 22, 0, "Live Band & Dancing"),
-        ("Live Salsa Orchestra & Latin Dance Party", "https://sobs.com/", 5, 22, 0, "Live Band & Dancing"),
-    ]),
-    ("Cucala Dance Company", "https://www.cucaladance.com/", "dance", [
-        ("Friday Night Salsa Social & Workshops", "https://www.cucaladance.com/", 4, 20, 0, "Dance Lesson & Social"),
+        ("Iguana Latin Dance & Salsa Lounge", "https://www.iguananewyork.com/", 2, 20, 0),
+        ("Iguana Latin Dance & Salsa Lounge", "https://www.iguananewyork.com/", 3, 20, 0),
+        ("Iguana Latin Dance & Salsa Lounge", "https://www.iguananewyork.com/", 4, 20, 0),
+        ("Iguana Latin Dance & Salsa Lounge", "https://www.iguananewyork.com/", 5, 20, 0),
     ]),
     ("Salsa Salsa Dance Studios", "https://www.instagram.com/salsasalsanyc/", "dance", [
-        ("Brooklyn Salsa Social & Practice Party", "https://www.instagram.com/salsasalsanyc/", 4, 20, 0, "Practice Social"),
+        ("Brooklyn Salsa Social & Practice Party", "https://www.instagram.com/salsasalsanyc/", 4, 20, 0),
     ]),
     ("Washington Square Park (Garibaldi Plaza)", "https://www.nycgovparks.org/events/dance", "dance", [
         ("Garibaldi Plaza Salsa Social (Free Lesson & Open Dance)", "https://www.nycgovparks.org/events/dance", 2, 18, 0, "Free", (5, 9)),
         ("Washington Square Park Sunday Salsa & Latin Social", "https://www.nycgovparks.org/events/dance", 6, 16, 0, "Free", (5, 9)),
     ]),
+    # hudsonriverpark.org: Thursdays, 6:30 PM; Pier 76 in summer, then Pier 45 in September
     ("Hudson River Park (Pier 45 & Pier 76)", "https://hudsonriverpark.org/event-series/dance-in-hrpk/", "dance", [
-        ("Sunset Salsa with Talía Castro-Pozo @ Pier 45", "https://hudsonriverpark.org/event-series/dance-in-hrpk/", 3, 18, 30, "Free", (6, 9)),
-        ("Sunset Salsa @ Pier 76 (Waterfront Social & Lesson)", "https://hudsonriverpark.org/event-series/dance-in-hrpk/", 1, 18, 30, "Free", (6, 9)),
+        ("Sunset Salsa with Talía Castro-Pozo @ Pier 45", "https://hudsonriverpark.org/event-series/dance-in-hrpk/", 3, 18, 30, "Free", (9, 9)),
+        ("Sunset Salsa @ Pier 76 (Waterfront Social & Lesson)", "https://hudsonriverpark.org/event-series/dance-in-hrpk/", 3, 18, 30, "Free", (7, 8)),
     ]),
-    ("Bryant Park", "https://bryantpark.org/activities/dance-party", "dance", [
-        ("Bryant Park Dance Party (Live Band & Outdoor Salsa)", "https://bryantpark.org/activities/dance-party", 2, 18, 0, "Free", (5, 7)),
-    ]),
+    # somoslatindance.com: "Every Wednesday from June 17th - September 9 from 6 - 9PM", free
     ("Bella Abzug Park (Hudson Yards)", "https://www.somoslatindance.com/palacallenyc", "dance", [
-        ("Pa' La Calle NYC Latin Dance Social (Intro Lesson & Open Dancing)", "https://www.somoslatindance.com/palacallenyc", 6, 16, 0, "Free", (6, 9)),
+        ("Pa' La Calle NYC Latin Dance Social (Intro Lesson & Open Dancing)", "https://www.somoslatindance.com/palacallenyc", 2, 18, 0, "Free", (6, 9)),
     ]),
     ("Vanderbilt Open Streets (Brooklyn)", "https://www.instagram.com/salsasalsanyc/", "dance", [
         ("Salsa Salsa on Vanderbilt Open Streets (Free Class & Social)", "https://www.instagram.com/salsasalsanyc/", 5, 17, 0, "Free", (5, 9)),
@@ -17339,158 +17340,97 @@ MANUAL_RECURRING_EVENTS = [
     ("Domino Park (Williamsburg Waterfront)", "https://www.dominopark.com/", "dance", [
         ("Domino Park Waterfront Latin & Salsa Social", "https://www.dominopark.com/", 5, 17, 0, "Free", (6, 9)),
     ]),
-    ("The Back Room", "https://www.backroomnyc.com/", "dance", [
-        ("Monday Night Live Jazz & Swing Dancing", "https://www.backroomnyc.com/", 0, 20, 30, "No Cover"),
-    ]),
-    ("You Should Be Dancing (YSBD)", "https://www.instagram.com/youshouldbedancingnyc/", "dance", [
-        ("Frim Fram Jam (Intro Swing Lesson & Social Dance)", "http://www.frimframjam.com/", 3, 20, 30, "$15–$25"),
-        ("Saturday Night Swings (Live Big Band & Lesson)", "https://www.instagram.com/youshouldbedancingnyc/", 5, 19, 15, "$25–$30"),
-        ("Social Swing Dance & Practice Session", "https://www.instagram.com/youshouldbedancingnyc/", 1, 19, 0, "$5"),
-    ]),
-    ("Danznik Studios", "https://midtownswings.com/", "dance", [
-        ("Midtown Swings (Intro Lindy Hop & DJ Social)", "https://midtownswings.com/", 1, 21, 0, "$15–$25"),
-    ]),
-    ("The Keep (Bushwick)", "https://thisweekinswingnyc.com/", "dance", [
-        ("Positively Swingin' (Live Band & Warm-up Lesson)", "https://thisweekinswingnyc.com/", 2, 19, 30, "No Cover"),
-    ]),
-    ("Hungarian House (Blues Dance NY)", "https://www.bluesdancenewyork.com/", "dance", [
-        ("Friday Night Blues (Live Blues Band & Lesson)", "https://www.bluesdancenewyork.com/", 4, 20, 0, "$20–$35"),
-    ]),
-    ("Somewhere Nowhere NYC", "https://prohibitionproductions.com/gothamjazz", "dance", [
-        ("Gotham Jazz (Live Hot Toddies Band, Dance Lesson & Burlesque)", "https://prohibitionproductions.com/gothamjazz", 2, 19, 15, "Free RSVP"),
-    ]),
     ("Harlem Swing Dance Society", "http://www.theharlemswingdancesociety.org/", "dance", [
-        ("Street Dance Harlem (Free Lindy Hop Lesson & Social)", "http://www.theharlemswingdancesociety.org/", 5, 15, 0, "Free"),
-    ]),
-    ("Terra Blues", "https://www.terrablues.com/", "dance", [
-        ("Terra Blues Meet-up (Live Blues Band & Dancing)", "https://www.terrablues.com/", 0, 21, 30, "$20"),
-    ]),
-    ("Good Shepherd Church", "https://swingremix.com/", "dance", [
-        ("Swing Remix Big Band Dance & Workshop", "https://swingremix.com/", 5, 19, 30, "$20–$30"),
-    ]),
-    ("Connolly's Pub (Times Square)", "https://thisweekinswingnyc.com/", "dance", [
-        ("Sock Hop Sundays (50s/60s Rock-n-Roll & Swing Dance)", "https://thisweekinswingnyc.com/", 6, 18, 0, "$25"),
-    ]),
-    ("Kilowatt Dance Studio", "https://thisweekinswingnyc.com/", "dance", [
-        ("Lindy Lab (Self-Directed Practice Session)", "https://thisweekinswingnyc.com/", 5, 17, 0, "Free"),
-    ]),
-    ("The Last Word (Astoria)", "https://thisweekinswingnyc.com/", "dance", [
-        ("Astoria Swing Dance (Free Lesson & DJ Social)", "https://thisweekinswingnyc.com/", 3, 19, 30, "Free"),
-    ]),
-    ("Mehanata (Lower East Side)", "https://thisweekinswingnyc.com/", "dance", [
-        ("Jazz on Ludlow (Swing Lesson & Live Band)", "https://thisweekinswingnyc.com/", 6, 18, 30, "No Cover"),
+        ("Street Dance Harlem (Lindy Hop Lesson & Social)", "http://www.theharlemswingdancesociety.org/", 5, 15, 0),
     ]),
     ("Pieces Bar", "https://www.piecesbar.com/", "theater", [
-        ("Nightly West Village Drag Show", "https://www.piecesbar.com/", 0, 21, 0, "No Cover"),
-        ("Nightly West Village Drag Show", "https://www.piecesbar.com/", 1, 21, 0, "No Cover"),
-        ("Nightly West Village Drag Show", "https://www.piecesbar.com/", 2, 21, 0, "No Cover"),
-        ("Nightly West Village Drag Show", "https://www.piecesbar.com/", 3, 21, 0, "No Cover"),
-        ("Nightly West Village Drag Show", "https://www.piecesbar.com/", 4, 21, 0, "No Cover"),
-        ("Nightly West Village Drag Show", "https://www.piecesbar.com/", 5, 21, 0, "No Cover"),
-        ("Nightly West Village Drag Show", "https://www.piecesbar.com/", 6, 21, 0, "No Cover"),
+        ("Nightly West Village Drag Show", "https://www.piecesbar.com/", 0, 21, 0),
+        ("Nightly West Village Drag Show", "https://www.piecesbar.com/", 1, 21, 0),
+        ("Nightly West Village Drag Show", "https://www.piecesbar.com/", 2, 21, 0),
+        ("Nightly West Village Drag Show", "https://www.piecesbar.com/", 3, 21, 0),
+        ("Nightly West Village Drag Show", "https://www.piecesbar.com/", 4, 21, 0),
+        ("Nightly West Village Drag Show", "https://www.piecesbar.com/", 5, 21, 0),
+        ("Nightly West Village Drag Show", "https://www.piecesbar.com/", 6, 21, 0),
     ]),
+    # thestonewallinnnyc.com: Fridays 10 PM; Saturdays "9PM SHOW TIME, 2nd flr/no cover"
     ("The Stonewall Inn", "https://thestonewallinnnyc.com/", "theater", [
-        ("Stonewall Upstairs Drag & Cabaret", "https://thestonewallinnnyc.com/", 4, 22, 0, "$5–$10"),
-        ("Stonewall Upstairs Drag & Cabaret", "https://thestonewallinnnyc.com/", 5, 22, 0, "$5–$10"),
+        ("Diva & The Friday Night Dance Party @ The Stonewall Inn", "https://thestonewallinnnyc.com/", 4, 22, 0),
+        ("Saturday Show Time (Second Floor) @ The Stonewall Inn", "https://thestonewallinnnyc.com/", 5, 21, 0, "No Cover"),
     ]),
     ("Mona's", "https://www.facebook.com/monasbar/", "music", [
-        ("Monday Night Irish Trad Music Session", "https://www.facebook.com/monasbar/", 0, 21, 0, "Free"),
-        ("Mona's Tuesday Night Hot Jazz & Swing Jam", "https://www.facebook.com/MonasTuesdayJazz", 1, 21, 0, "No Cover"),
-    ]),
-    ("Bossa Nova Civic Club", "https://www.instagram.com/bossanovacivicclub/", "clubbing", [
-        ("Techno & House Sessions (Free Before 11PM)", "https://www.instagram.com/bossanovacivicclub/", 0, 22, 0, "Free before 11PM"),
-        ("Techno & House Sessions (Free Before 11PM)", "https://www.instagram.com/bossanovacivicclub/", 1, 22, 0, "Free before 11PM"),
-        ("Techno & House Sessions (Free Before 11PM)", "https://www.instagram.com/bossanovacivicclub/", 2, 22, 0, "Free before 11PM"),
-        ("Techno & House Sessions (Free Before 11PM)", "https://www.instagram.com/bossanovacivicclub/", 3, 22, 0, "Free before 11PM"),
-        ("Techno & House Sessions (Free Before 11PM)", "https://www.instagram.com/bossanovacivicclub/", 4, 22, 0, "Free before 11PM"),
-        ("Techno & House Sessions (Free Before 11PM)", "https://www.instagram.com/bossanovacivicclub/", 5, 22, 0, "Free before 11PM"),
-        ("Techno & House Sessions (Free Before 11PM)", "https://www.instagram.com/bossanovacivicclub/", 6, 22, 0, "Free before 11PM"),
-    ]),
-    ("Jupiter Disco", "https://www.jupiterdisco.com/", "clubbing", [
-        ("Analog Synth & Underground DJ Night", "https://www.jupiterdisco.com/", 3, 20, 0, "No Cover"),
-        ("Analog Synth & Underground DJ Night", "https://www.jupiterdisco.com/", 4, 20, 0, "No Cover"),
-        ("Analog Synth & Underground DJ Night", "https://www.jupiterdisco.com/", 5, 20, 0, "No Cover"),
-        ("Analog Synth & Underground DJ Night", "https://www.jupiterdisco.com/", 6, 20, 0, "No Cover"),
+        ("Monday Night Irish Trad Music Session", "https://www.facebook.com/monasbar/", 0, 21, 0),
+        ("Mona's Tuesday Night Hot Jazz & Swing Jam", "https://www.facebook.com/MonasTuesdayJazz", 1, 21, 0),
     ]),
 
     # === NEIGHBORHOOD RUN CLUBS & SOCIAL WALKS ===
+    # northbrooklynrunners.org/nbr-schedule; "Join us for free weekly runs"
     ("North Brooklyn Runners", "https://northbrooklynrunners.org/", "sports", [
-        ("NBR McCarren Park Track Tuesday Workout", "https://northbrooklynrunners.org/", 1, 19, 0, "Free"),
-        ("NBR Williamsburg Bridge Run & Social", "https://northbrooklynrunners.org/", 3, 19, 0, "Free"),
-        ("NBR Saturday Morning Long Run @ McCarren", "https://northbrooklynrunners.org/", 5, 8, 30, "Free"),
+        ("NBR Tuesday Night Tempo @ McCarren Park", "https://northbrooklynrunners.org/nbr-schedule", 1, 19, 30, "Free"),
+        ("NBR Thursday Night Track @ McCarren Track", "https://northbrooklynrunners.org/nbr-schedule", 3, 19, 30, "Free"),
+        ("NBR Saturday Narwhals Long Run @ McCarren Park", "https://northbrooklynrunners.org/nbr-schedule", 5, 8, 0, "Free"),
     ]),
     ("Midnight Runners NYC", "https://www.midnightrunners.com/cities/new-york", "sports", [
-        ("Midnight Runners 10K Music Run & Social (Tuesday Night)", "https://www.midnightrunners.com/cities/new-york", 1, 19, 0, "Free"),
+        ("Midnight Runners 10K Music Run & Social (Tuesday Night)", "https://www.midnightrunners.com/cities/new-york", 1, 19, 0),
     ]),
     ("City Girls Who Walk NYC", "https://www.instagram.com/citygirlswhowalk/", "outdoors", [
-        ("City Girls Who Walk Sunday Central Park Social Walk", "https://www.instagram.com/citygirlswhowalk/", 6, 12, 0, "Free"),
+        ("City Girls Who Walk Sunday Central Park Social Walk", "https://www.instagram.com/citygirlswhowalk/", 6, 12, 0),
     ]),
     ("Queens Distance Runners", "https://qdrunners.org/", "sports", [
-        ("Queens Distance Runners Monday 5K (Travers Park)", "https://qdrunners.org/", 0, 18, 0, "Free"),
-        ("QDR Track Tuesday @ Astoria Park Track", "https://qdrunners.org/", 1, 19, 0, "Free"),
-        ("Jackson Heights Community Run", "https://qdrunners.org/", 2, 18, 30, "Free"),
-        ("QDR Saturday Morning Queens Social Run", "https://qdrunners.org/", 5, 8, 0, "Free"),
+        ("Queens Distance Runners Monday 5K (Travers Park)", "https://qdrunners.org/", 0, 18, 0),
+        ("QDR Track Tuesday @ Astoria Park Track", "https://qdrunners.org/", 1, 19, 0),
+        ("Jackson Heights Community Run", "https://qdrunners.org/", 2, 18, 30),
+        ("QDR Saturday Morning Queens Social Run", "https://qdrunners.org/", 5, 8, 0),
     ]),
     ("Crown Heights Run Club", "https://www.instagram.com/crownheightsrunclub/", "sports", [
-        ("Crown Heights Tuesday Prospect Park Loop Run", "https://www.instagram.com/crownheightsrunclub/", 1, 18, 30, "Free"),
-        ("Crown Heights Saturday Morning Community Run", "https://www.instagram.com/crownheightsrunclub/", 5, 9, 0, "Free"),
+        ("Crown Heights Tuesday Prospect Park Loop Run", "https://www.instagram.com/crownheightsrunclub/", 1, 18, 30),
+        ("Crown Heights Saturday Morning Community Run", "https://www.instagram.com/crownheightsrunclub/", 5, 9, 0),
     ]),
     ("Chinatown Runners", "https://www.instagram.com/chinatownrunners/", "sports", [
-        ("Chinatown Runners Thursday Evening Social Run", "https://www.instagram.com/chinatownrunners/", 3, 18, 30, "Free"),
+        ("Chinatown Runners Thursday Evening Social Run", "https://www.instagram.com/chinatownrunners/", 3, 18, 30),
     ]),
 
     # === INDEPENDENT BOOKSHOP BOOK CLUBS & READING CIRCLES ===
     ("The Strand Book Store", "https://www.strandbooks.com/events", "books", [
-        ("Strand Fiction & Non-Fiction Book Club", "https://www.strandbooks.com/events", 2, 19, 0, "Free RSVP"),
+        ("Strand Fiction & Non-Fiction Book Club", "https://www.strandbooks.com/events", 2, 19, 0),
     ]),
     ("Greenlight Bookstore", "https://www.greenlightbookstore.com/events", "books", [
-        ("Greenlight Fiction Book Club (Fort Greene)", "https://www.greenlightbookstore.com/events", 1, 19, 30, "Free"),
-        ("Greenlight Non-Fiction Book Club (Fort Greene)", "https://www.greenlightbookstore.com/events", 3, 19, 30, "Free"),
+        ("Greenlight Fiction Book Club (Fort Greene)", "https://www.greenlightbookstore.com/events", 1, 19, 30),
+        ("Greenlight Non-Fiction Book Club (Fort Greene)", "https://www.greenlightbookstore.com/events", 3, 19, 30),
     ]),
     ("Yu & Me Books", "https://www.yuandmebooks.com/events", "books", [
-        ("Yu & Me Community Book Club & Discussion", "https://www.yuandmebooks.com/events", 2, 18, 30, "Free RSVP"),
+        ("Yu & Me Community Book Club & Discussion", "https://www.yuandmebooks.com/events", 2, 18, 30),
     ]),
 
     # === BOARD GAME CLUBS, D&D & CHESS ===
     ("The Uncommons", "https://uncommonsnyc.com/", "gaming", [
-        ("Casual Open Board Games & Social Night", "https://uncommonsnyc.com/", 1, 18, 0, "$10"),
-        ("Magic: The Gathering Commander Night", "https://uncommonsnyc.com/", 3, 18, 30, "$10"),
+        ("Casual Open Board Games & Social Night", "https://uncommonsnyc.com/", 1, 18, 0),
+        ("Magic: The Gathering Commander Night", "https://uncommonsnyc.com/", 3, 18, 30),
     ]),
     ("The Brooklyn Strategist", "https://www.thebrooklynstrategist.com/", "gaming", [
-        ("Adult Board Game Social Night", "https://www.thebrooklynstrategist.com/", 2, 19, 0, "$10"),
-        ("Dungeons & Dragons Campaign Night", "https://www.thebrooklynstrategist.com/", 3, 19, 0, "$15"),
-        ("Brooklyn Chess Club Open Play", "https://www.thebrooklynstrategist.com/", 4, 18, 30, "$10"),
+        ("Adult Board Game Social Night", "https://www.thebrooklynstrategist.com/", 2, 19, 0),
+        ("Dungeons & Dragons Campaign Night", "https://www.thebrooklynstrategist.com/", 3, 19, 0),
+        ("Brooklyn Chess Club Open Play", "https://www.thebrooklynstrategist.com/", 4, 18, 30),
     ]),
+    # sipnplaynyc.com: Commander "Every Wed ... for just $12"; "Nexus nights every Tuesday and Friday 7pm!"
     ("Sip & Play", "https://www.sipnplaynyc.com/", "gaming", [
-        ("Boba & Board Games Social Mixer", "https://www.sipnplaynyc.com/", 2, 18, 30, "$10"),
-        ("D&D One-Shot Adventures @ Sip & Play", "https://www.sipnplaynyc.com/", 3, 19, 0, "$15"),
+        ("Magic: The Gathering Commander Night @ Sip & Play", "https://www.sipnplaynyc.com/general-5", 2, 18, 30, "$12"),
+        ("Riftbound Nexus Night @ Sip & Play", "https://www.sipnplaynyc.com/general-5", 1, 19, 0),
+        ("Riftbound Nexus Night @ Sip & Play", "https://www.sipnplaynyc.com/general-5", 4, 19, 0),
     ]),
 
     # === NYC PUB TRIVIA NIGHTS ===
-    ("Pete's Candy Store", "https://www.petescandystore.com/", "gaming", [
-        ("Pete's Quizzical Trivia Night (Williamsburg)", "https://www.petescandystore.com/", 2, 19, 30, "Free"),
-    ]),
-    ("The Craic", "https://www.thecraicbrooklyn.com/", "gaming", [
-        ("The Craic Irish Pub Trivia Night (Williamsburg)", "https://www.thecraicbrooklyn.com/", 1, 20, 0, "Free"),
-    ]),
-    ("Sunswick 35/35", "https://www.sunswick3535bar.com/", "gaming", [
-        ("Astoria Craft Beer Trivia @ Sunswick 35/35", "https://www.sunswick3535bar.com/", 2, 19, 30, "Free"),
-    ]),
     ("The Boobie Trap", "https://www.instagram.com/theboobietrapbushwick/", "gaming", [
-        ("Bushwick Monday Night Bar Trivia", "https://www.instagram.com/theboobietrapbushwick/", 0, 20, 0, "Free"),
+        ("Bushwick Monday Night Bar Trivia", "https://www.instagram.com/theboobietrapbushwick/", 0, 20, 0),
     ]),
     ("The Dead Poet", "https://www.thedeadpoet.com/", "gaming", [
-        ("Upper West Side Literary & Pop Trivia", "https://www.thedeadpoet.com/", 0, 20, 0, "Free"),
-    ]),
-    ("Slattery's Midtown Pub", "https://slatterysmidtownpub.com/", "gaming", [
-        ("Midtown Thursday Pop Culture Trivia", "https://slatterysmidtownpub.com/", 3, 20, 0, "Free"),
+        ("Upper West Side Literary & Pop Trivia", "https://www.thedeadpoet.com/", 0, 20, 0),
     ]),
 
     # === TRADITIONAL IRISH SESSIONS & OPEN JAZZ JAMS ===
     ("The 11th St Bar", "https://11thstbar.com/", "music", [
-        ("Sunday Night Traditional Irish Session (since 2006)", "https://11thstbar.com/", 6, 21, 0, "Free"),
+        ("Sunday Night Traditional Irish Session (since 2006)", "https://11thstbar.com/", 6, 21, 0),
         # "Every Monday for over 15 years now is Jazz Night at 11th St. Bar" (11thstbar.com); 8 PM per Keyed Up!
-        ("Keyed Up! presents Monday Night Jazz", "https://11thstbar.com/", 0, 20, 0, "Free"),
+        ("Keyed Up! presents Monday Night Jazz", "https://11thstbar.com/", 0, 20, 0),
     ]),
     # Phoenix Bar (East Village): weekly nights from phoenixbarnyc.com. Thursday trivia comes from
     # NYC Trivia League; the Sunday BBQ is summer only (May 31 to Sep 6), so it isn't listed here.
@@ -17499,156 +17439,82 @@ MANUAL_RECURRING_EVENTS = [
         ("TRL Tuesdays with Giardia the Parasite", "https://www.phoenixbarnyc.com/", 1, 20, 0),
     ]),
     ("Phoenix Bar", "https://www.phoenixbarnyc.com/", "gaming", [
-        ("Saturday Bingo with Ariel Sinclair", "https://www.phoenixbarnyc.com/", 5, 18, 0, "Free"),
+        ("Saturday Bingo with Ariel Sinclair", "https://www.phoenixbarnyc.com/", 5, 18, 0),
         # "1st, 2nd, 3rd & 5th Thursdays, 10 PM-late"
         ("Queer Pong", "https://www.phoenixbarnyc.com/", 3, 22, 0, None, None, None, (1, 2, 3, 5)),
     ]),
-    ("Paddy Reilly's Music Bar", "https://paddyreillysmusicbar.us/", "music", [
-        ("Thursday Night Live Irish Music Session", "https://paddyreillysmusicbar.us/", 3, 21, 0, "Free"),
-        ("Sunday Afternoon Traditional Irish Session", "https://paddyreillysmusicbar.us/", 6, 17, 0, "Free"),
-    ]),
     ("Hartley's", "https://hartleysbrooklyn.com/", "music", [
-        ("Hartley's Sunday Traditional Irish Session (Clinton Hill)", "https://hartleysbrooklyn.com/", 6, 17, 0, "Free"),
+        ("Hartley's Sunday Traditional Irish Session (Clinton Hill)", "https://hartleysbrooklyn.com/", 6, 17, 0),
     ]),
-    ("An Beal Bocht Cafe", "https://anbealbochtcafe.com/", "music", [
-        ("Sunday Traditional Irish Music Session (Riverdale)", "https://anbealbochtcafe.com/", 6, 16, 0, "Free"),
-        ("Wednesday Night Open Mic Night", "https://anbealbochtcafe.com/", 2, 20, 0, "Free"),
-    ]),
-    ("The Ear Inn", "https://theearinn.com/", "music", [
-        ("The EarRegulars Classic Sunday Jazz Session", "https://theearinn.com/", 6, 20, 0, "No Cover"),
-        ("Wednesday Night Live Roots & Blues @ The Ear", "https://theearinn.com/", 2, 20, 0, "No Cover"),
+    # theearinn.com/music-schedule. Its Wednesday bands play some weeks only, so they aren't typed in here.
+    ("The Ear Inn", "https://www.theearinn.com/music-schedule", "music", [
+        ("The EarRegulars Classic Sunday Jazz Session", "https://www.theearinn.com/music-schedule", 6, 20, 0),
     ]),
     # Arthur's Tavern: read from its own calendar now (scrape_arthurs_tavern), with each night's bands.
 
     # === GROWNYC NEIGHBORHOOD GREENMARKETS ===
 
     # === QUEENS NEIGHBORHOOD SPOTS: LIVE MUSIC, BREWERIES, COMEDY, BOOKSHOPS & OPEN STREETS ===
-    ("Terraza 7", "https://terraza7.com/", "music", [
-        ("Terraza 7 Open Mic Poetry & Acoustic Jam (Elmhurst / Jackson Heights)", "https://terraza7.com/", 1, 20, 0, "$10"),
-        ("Terraza 7 Afro-Colombian & Latin Jazz Night", "https://terraza7.com/", 4, 21, 0, "$15–$20"),
-        ("Terraza 7 Live Cumbia & Latin Folklore Night", "https://terraza7.com/", 5, 21, 0, "$15–$20"),
-        ("Terraza 7 Sunday Jazz Jam Session", "https://terraza7.com/", 6, 20, 30, "$15"),
-    ]),
-    ("Bohemian Hall & Beer Garden", "https://bohemianhall.com/", "community", [
-        ("Bohemian Hall Beer Garden Trivia Night (Astoria)", "https://bohemianhall.com/", 3, 19, 30, "Free"),
-        ("Bohemian Hall Weekend Live Music in the Garden", "https://bohemianhall.com/", 5, 18, 0, "Free entry"),
-        ("Bohemian Hall Sunday Beer Garden Hang & Acoustic Music", "https://bohemianhall.com/", 6, 15, 0, "Free entry"),
-    ]),
-    ("Grove 34", "https://www.grove34.com/", "comedy", [
-        ("Grove 34 Astoria Stand-Up Comedy Showcase", "https://www.grove34.com/", 3, 20, 0, "$12–$15"),
-        ("Grove 34 Friday Night Astoria Headliner Comedy", "https://www.grove34.com/", 4, 20, 0, "$15–$20"),
-        ("Grove 34 Saturday Night Astoria Stand-Up & Improv", "https://www.grove34.com/", 5, 20, 0, "$15–$20"),
-    ]),
-    ("Fifth Hammer Brewing Co.", "https://www.fifthhammerbrewing.com/", "gaming", [
-        ("Fifth Hammer LIC Taproom Run Club (Long Island City)", "https://www.fifthhammerbrewing.com/", 1, 19, 0, "Free"),
-        ("Fifth Hammer Brewing Wednesday Taproom Trivia (LIC)", "https://www.fifthhammerbrewing.com/", 2, 19, 0, "Free"),
-        ("Fifth Hammer Thursday Live Taproom Jazz & Funk Jam", "https://www.fifthhammerbrewing.com/", 3, 19, 0, "Free"),
-    ]),
-    ("Focal Point Beer Co.", "https://www.focalpointbeer.com/", "gaming", [
-        ("Focal Point Beer Co. Taproom Trivia Night (Long Island City)", "https://www.focalpointbeer.com/", 3, 19, 0, "Free"),
-    ]),
-    ("SingleCut Beersmiths QNS", "https://singlecut.com/", "gaming", [
-        ("SingleCut Beersmiths Rock & Pop Culture Trivia (Astoria)", "https://singlecut.com/", 3, 19, 30, "Free"),
-        ("SingleCut QNS Saturday Taproom Live Vinyl & Bands", "https://singlecut.com/", 5, 17, 0, "Free"),
+    # fifthhammerbrewing.com: "Live music every Thursday night from 6:30-9PM". Tuesday trivia comes from the trivia lists.
+    ("Fifth Hammer Brewing Co.", "https://www.fifthhammerbrewing.com/", "music", [
+        ("Thursday Live Music in the Brewside Lounge @ Fifth Hammer", "https://www.fifthhammerbrewing.com/", 3, 18, 30),
     ]),
     ("Alewife Brewing", "https://www.alewife.beer/", "gaming", [
-        ("Alewife Brewing Sunnyside Taproom Trivia Night", "https://www.alewife.beer/", 2, 19, 0, "Free"),
-        ("Alewife Brewing Friday Live Music & Craft Beer Night (Sunnyside)", "https://www.alewife.beer/", 4, 19, 30, "Free"),
-    ]),
-    ("Nowadays", "https://nowadays.nyc/", "clubbing", [
-        ("Nowadays Nonstop Saturday Night Dance Marathon (Ridgewood)", "https://nowadays.nyc/", 5, 22, 0, "$20–$30"),
-        ("Mister Sunday @ Nowadays Backyard (Ridgewood)", "https://nowadays.nyc/", 6, 15, 0, "$20–$30"),
+        ("Alewife Brewing Sunnyside Taproom Trivia Night", "https://www.alewife.beer/", 2, 19, 0),
+        ("Alewife Brewing Friday Live Music & Craft Beer Night (Sunnyside)", "https://www.alewife.beer/", 4, 19, 30),
     ]),
     ("The Windjammer", "https://www.instagram.com/thewindjammerny/", "music", [
-        ("The Windjammer Ridgewood Indie & Punk Showcase", "https://www.instagram.com/thewindjammerny/", 4, 20, 30, "$10–$15"),
-        ("The Windjammer Ridgewood Late-Night Karaoke", "https://www.instagram.com/thewindjammerny/", 6, 21, 30, "Free"),
+        ("The Windjammer Ridgewood Indie & Punk Showcase", "https://www.instagram.com/thewindjammerny/", 4, 20, 30),
+        ("The Windjammer Ridgewood Late-Night Karaoke", "https://www.instagram.com/thewindjammerny/", 6, 21, 30),
     ]),
     ("Albatross Bar", "https://www.albatrossastoria.com/", "theater", [
-        ("Albatross Astoria Drag Bingo & Trivia Night", "https://www.albatrossastoria.com/", 3, 20, 30, "Free"),
-        ("Albatross Astoria Weekend Drag Show & Karaoke", "https://www.albatrossastoria.com/", 4, 21, 30, "No Cover"),
-        ("Albatross Astoria Saturday Night Drag Spectacular", "https://www.albatrossastoria.com/", 5, 22, 0, "No Cover"),
+        ("Albatross Astoria Drag Bingo & Trivia Night", "https://www.albatrossastoria.com/", 3, 20, 30),
+        ("Albatross Astoria Weekend Drag Show & Karaoke", "https://www.albatrossastoria.com/", 4, 21, 30),
+        ("Albatross Astoria Saturday Night Drag Spectacular", "https://www.albatrossastoria.com/", 5, 22, 0),
     ]),
-    ("Donovan's Pub", "https://donovansny.com/", "music", [
-        ("Woodside Traditional Irish Music & Pub Session @ Donovan's", "https://donovansny.com/", 3, 20, 0, "Free"),
+    # donovansny.com/events: "Fridays and Saturdays every week", 8-11 PM
+    ("Donovan's Pub", "https://donovansny.com/events", "music", [
+        ("Rhythm & Brews Live Music @ Donovan's Pub (Woodside)", "https://donovansny.com/events", 4, 20, 0),
+        ("Rhythm & Brews Live Music @ Donovan's Pub (Woodside)", "https://donovansny.com/events", 5, 20, 0),
     ]),
     ("Topos Bookstore Cafe", "https://www.toposbookstore.com/", "books", [
-        ("Topos Bookstore Ridgewood Poetry & Author Reading Night", "https://www.toposbookstore.com/", 3, 19, 30, "Free"),
+        ("Topos Bookstore Ridgewood Poetry & Author Reading Night", "https://www.toposbookstore.com/", 3, 19, 30),
     ]),
     ("34th Avenue Open Street", "https://34aveopenstreets.com/", "community", [
-        ("34th Ave Open Street Community Zumba & Fitness (Jackson Heights)", "https://34aveopenstreets.com/", 5, 10, 30, "Free"),
-        ("34th Ave Open Street Chess, Crafts & Family Programming", "https://34aveopenstreets.com/", 6, 12, 0, "Free"),
+        ("34th Ave Open Street Community Zumba & Fitness (Jackson Heights)", "https://34aveopenstreets.com/", 5, 10, 30),
+        ("34th Ave Open Street Chess, Crafts & Family Programming", "https://34aveopenstreets.com/", 6, 12, 0),
     ]),
+    # 31staveopenstreet.org: "Every weekend from April through December", free
     ("31st Avenue Open Street", "https://31staveopenstreet.org/", "community", [
-        ("31st Ave Open Street Astoria Weekend Market & Lawn Games", "https://31staveopenstreet.org/", 5, 12, 0, "Free"),
-        ("31st Ave Open Street Astoria Community Music & Social", "https://31staveopenstreet.org/", 6, 13, 0, "Free"),
+        ("31st Ave Open Street Astoria Weekend Market & Lawn Games", "https://31staveopenstreet.org/", 5, 12, 0, "Free", (4, 12)),
+        ("31st Ave Open Street Astoria Community Music & Social", "https://31staveopenstreet.org/", 6, 13, 0, "Free", (4, 12)),
     ]),
-    ("Woodside-Sunnyside Runners", "https://www.woodsidesunnysiderunners.com/", "sports", [
-        ("Woodside-Sunnyside Runners Tuesday Evening Group Run", "https://www.woodsidesunnysiderunners.com/", 1, 19, 0, "Free"),
-        ("Woodside-Sunnyside Runners Thursday Skillman Ave Social Run", "https://www.woodsidesunnysiderunners.com/", 3, 19, 0, "Free"),
-        ("Woodside-Sunnyside Runners Saturday Morning Queens Bridge Run", "https://www.woodsidesunnysiderunners.com/", 5, 8, 30, "Free"),
-    ]),
+    # hrronline.org/workouts.html; no membership needed to try a workout. Saturdays start at 8 AM June-September.
     ("Hellgate Road Runners", "https://www.hrronline.org/", "sports", [
-        ("Hellgate Road Runners Astoria Park Evening Workout", "https://www.hrronline.org/", 2, 19, 0, "Free"),
-        ("Hellgate Road Runners Saturday Astoria Park Long Run", "https://www.hrronline.org/", 5, 8, 0, "Free"),
-    ]),
-    ("Rockaway Track Club", "https://www.rockawaytc.org/", "sports", [
-        ("Rockaway Beach Boardwalk Saturday Morning 5K & Social Run", "https://www.rockawaytc.org/", 5, 8, 30, "Free"),
-    ]),
-    ("NYC Resistor", "https://www.nycresistor.com/", "community", [
-        ("NYC Resistor Hackerspace Public Craft Night (Boerum Hill)", "https://www.nycresistor.com/", 0, 19, 0, "Free"),
-        ("NYC Resistor Open Make & Electronics Night (Brooklyn)", "https://www.nycresistor.com/", 3, 19, 0, "Free"),
-    ]),
-    ("Nook", "https://www.nookbk.com/", "gaming", [
-        ("Nook Bushwick Community Board Game & Chess Meetup", "https://www.nookbk.com/", 1, 19, 0, "Free"),
-        ("Nook Bushwick Neighborhood Trivia Night", "https://www.nookbk.com/", 2, 20, 0, "Free"),
+        ("Hellgate Road Runners Wednesday Track Session @ Astoria Park", "https://www.hrronline.org/workouts.html", 2, 19, 30, "Free"),
+        ("Hellgate Road Runners Saturday Group Run @ Astoria Park", "https://www.hrronline.org/workouts.html", 5, 9, 0, "Free", (10, 5)),
+        ("Hellgate Road Runners Saturday Group Run @ Astoria Park", "https://www.hrronline.org/workouts.html", 5, 8, 0, "Free", (6, 9)),
     ]),
     ("McCarren Parkhouse", "https://www.mccarrenparkhouse.com/", "gaming", [
-        ("North Brooklyn Chess Club Meetup @ McCarren Parkhouse", "https://www.mccarrenparkhouse.com/", 2, 18, 0, "Free"),
-        ("McCarren Parkhouse Williamsburg Social Run & Coffee Club", "https://www.mccarrenparkhouse.com/", 5, 9, 30, "Free"),
+        ("North Brooklyn Chess Club Meetup @ McCarren Parkhouse", "https://www.mccarrenparkhouse.com/", 2, 18, 0),
+        ("McCarren Parkhouse Williamsburg Social Run & Coffee Club", "https://www.mccarrenparkhouse.com/", 5, 9, 30),
     ]),
     ("The Center for Fiction", "https://centerforfiction.org/", "books", [
-        ("Center for Fiction Fort Greene Literary Discussion & Reading", "https://centerforfiction.org/", 1, 19, 0, "Free RSVP"),
-        ("Center for Fiction Bookstore Cafe Community Writing & Reading", "https://centerforfiction.org/", 3, 19, 0, "Free RSVP"),
-    ]),
-    ("Astoria Food Pantry", "https://www.astoriafoodpantry.com/", "gaming", [
-        ("Astoria Food Pantry Thursday Community Board Game Night", "https://www.astoriafoodpantry.com/", 3, 18, 45, "Free"),
-    ]),
-    ("Cobblestones Pub", "https://cobblestonespub.com/", "gaming", [
-        ("Queens Board Gamers Weekly Game Night @ Cobblestones Pub (Forest Hills)", "https://cobblestonespub.com/", 1, 18, 0, "Free"),
-    ]),
-    ("Downtown Galway Hooker", "https://www.meetup.com/nycboardgames/events/", "gaming", [
-        ("NYC 20s & 30s Weekly Board Game Night @ Downtown Galway Hooker (West Village)", "https://www.meetup.com/nycboardgames/events/", 1, 18, 30, "Free"),
-    ]),
-    ("Cellar Dog", "https://www.cellardog.net/", "gaming", [
-        ("Cellar Dog West Village Live Jazz, Billiards, Ping Pong, Chess & Board Games", "https://www.cellardog.net/", 1, 19, 0, "$5–$10"),
-        ("Cellar Dog West Village Live Jazz, Billiards, Ping Pong, Chess & Board Games", "https://www.cellardog.net/", 3, 19, 0, "$5–$10"),
-        ("Cellar Dog West Village Weekend Jazz & Games Hall", "https://www.cellardog.net/", 4, 20, 0, "$10"),
-        ("Cellar Dog West Village Saturday Night Jazz & Games Hall", "https://www.cellardog.net/", 5, 20, 0, "$10"),
+        ("Center for Fiction Fort Greene Literary Discussion & Reading", "https://centerforfiction.org/", 1, 19, 0),
+        ("Center for Fiction Bookstore Cafe Community Writing & Reading", "https://centerforfiction.org/", 3, 19, 0),
     ]),
     ("Jackbar", "https://www.jackbarbrooklyn.com/", "gaming", [
-        ("Jackbar Williamsburg Weekly Pinball Tournament & League Night", "https://www.jackbarbrooklyn.com/", 1, 19, 30, "No Cover"),
+        ("Jackbar Williamsburg Weekly Pinball Tournament & League Night", "https://www.jackbarbrooklyn.com/", 1, 19, 30),
     ]),
     ("Break Bar & Billiards", "https://www.break-ny.com/", "gaming", [
-        ("Break Bar Astoria Pub Trivia, Billiards, Ping Pong & Board Games", "https://www.break-ny.com/", 2, 20, 0, "Free"),
+        ("Break Bar Astoria Pub Trivia, Billiards, Ping Pong & Board Games", "https://www.break-ny.com/", 2, 20, 0),
     ]),
-    ("Pig Beach BBQ Queens", "https://www.pigbeachnyc.com/", "gaming", [
-        ("Pig Beach BBQ Astoria Beer Garden Trivia & Game Night", "https://www.pigbeachnyc.com/", 3, 19, 0, "Free"),
-    ]),
-    ("Chilo's", "https://www.chilosbk.com/", "gaming", [
-        ("Chilo's Bed-Stuy Mezcal, Tacos & Trivia Night", "https://www.chilosbk.com/", 2, 19, 30, "Free"),
-        ("Chilo's Bed-Stuy Lotería & Patio Social Night", "https://www.chilosbk.com/", 3, 19, 30, "Free"),
-    ]),
+    # gracechurchnyc.org: Tuesday-Friday through May 21, 2027; none between Dec 23 and Jan 4
     ("Grace Church", "https://gracechurchnyc.org/music/bach-at-noon/", "music", [
-        ("Bach at Noon (Free Organ Meditation)", "https://gracechurchnyc.org/music/bach-at-noon/", 1, 12, 20, "Free", (9, 5)),
-        ("Bach at Noon (Free Organ Meditation)", "https://gracechurchnyc.org/music/bach-at-noon/", 2, 12, 20, "Free", (9, 5)),
-        ("Bach at Noon (Free Organ Meditation)", "https://gracechurchnyc.org/music/bach-at-noon/", 3, 12, 20, "Free", (9, 5)),
-        ("Bach at Noon (Free Organ Meditation)", "https://gracechurchnyc.org/music/bach-at-noon/", 4, 12, 20, "Free", (9, 5)),
-    ]),
-    ("The Juilliard School", "https://www.juilliard.edu/stage-beyond/performance-calendar", "music", [
-        ("Wednesdays at One: Music for Piano & Chamber Ensembles", "https://www.juilliard.edu/stage-beyond/performance-calendar", 2, 13, 0, "Free", (9, 5)),
-    ]),
-    ("The PIT Loft", "https://thepit-nyc.com/", "comedy", [
-        ("The Wednesday Show MIC (Open Variety & Comedy Mic)", "https://thepit-nyc.com/", 2, 16, 0, "Free"),
+        ("Bach at Noon (Organ Meditation)", "https://gracechurchnyc.org/music/bach-at-noon/", 1, 12, 20, None, (9, 5), _BACH_BREAK),
+        ("Bach at Noon (Organ Meditation)", "https://gracechurchnyc.org/music/bach-at-noon/", 2, 12, 20, None, (9, 5), _BACH_BREAK),
+        ("Bach at Noon (Organ Meditation)", "https://gracechurchnyc.org/music/bach-at-noon/", 3, 12, 20, None, (9, 5), _BACH_BREAK),
+        ("Bach at Noon (Organ Meditation)", "https://gracechurchnyc.org/music/bach-at-noon/", 4, 12, 20, None, (9, 5), _BACH_BREAK),
     ]),
     ("Museum of the City of New York", "https://www.mcny.org/", "art", [
         ("Free Late-Night Wednesday at MCNY (Pop-Up Bar & Galleries)", "https://www.mcny.org/", 2, 17, 0, "Free"),
@@ -17657,39 +17523,33 @@ MANUAL_RECURRING_EVENTS = [
         ("Whitney Free Friday Nights (5–10 PM)", "https://whitney.org/visit/free-days-and-nights", 4, 17, 0, "Free"),
     ]),
     ("Snug Harbor Cultural Center", "https://snug-harbor.org/support/volunteer/", "outdoors", [
-        ("Heritage Farm Stewardship Volunteer Morning", "https://snug-harbor.org/support/volunteer/", 5, 9, 0, "Free"),
+        ("Heritage Farm Stewardship Volunteer Morning", "https://snug-harbor.org/support/volunteer/", 5, 9, 0),
     ]),
+    # tomijazz.com: cover $10 Monday-Thursday, $15 Friday-Sunday
     ("Tomi Jazz", "https://www.tomijazz.com/", "music", [
-        ("Live Jazz at Tomi Jazz Speakeasy", "https://www.tomijazz.com/", 2, 18, 0, "$10–$15"),
-        ("Live Jazz at Tomi Jazz Speakeasy (Late Set)", "https://www.tomijazz.com/", 2, 21, 0, "$10–$15"),
-        ("Live Jazz at Tomi Jazz Speakeasy", "https://www.tomijazz.com/", 3, 18, 0, "$10–$15"),
+        ("Live Jazz at Tomi Jazz Speakeasy", "https://www.tomijazz.com/", 2, 18, 0, "$10"),
+        ("Live Jazz at Tomi Jazz Speakeasy (Late Set)", "https://www.tomijazz.com/", 2, 21, 0, "$10"),
+        ("Live Jazz at Tomi Jazz Speakeasy", "https://www.tomijazz.com/", 3, 18, 0, "$10"),
         ("Live Jazz at Tomi Jazz Speakeasy", "https://www.tomijazz.com/", 4, 17, 30, "$15"),
         ("Live Jazz at Tomi Jazz Speakeasy", "https://www.tomijazz.com/", 5, 17, 30, "$15"),
     ]),
     ("Squarrel Cafe", "https://www.squarrelcafe.com/", "gaming", [
-        ("D&D One-Shot Night & Board Games @ Squarrel Cafe (Brooklyn)", "https://www.squarrelcafe.com/", 2, 18, 0, "$10"),
+        ("D&D One-Shot Night & Board Games @ Squarrel Cafe (Brooklyn)", "https://www.squarrelcafe.com/", 2, 18, 0),
     ]),
     ("Black Cat LES", "https://www.eventbrite.com/d/ny--new-york/baby-shoes/", "comedy", [
-        ("Baby Shoes Stand-Up Comedy Show @ Black Cat LES", "https://www.eventbrite.com/d/ny--new-york/baby-shoes/", 2, 19, 0, "Free"),
+        ("Baby Shoes Stand-Up Comedy Show @ Black Cat LES", "https://www.eventbrite.com/d/ny--new-york/baby-shoes/", 2, 19, 0),
     ]),
     ("Kills Boro Brewing Company", "https://www.killsboro.com/events", "music", [
         ("Lofi Jazz Night @ Kills Boro Brewing Taproom (Staten Island)", "https://www.killsboro.com/events", 2, 19, 0, "Free"),
     ]),
-    ("David Rubenstein Atrium", "https://www.lincolncenter.org/series/atrium-presents", "music", [
-        ("David Rubenstein Atrium Free Live Performance @ Lincoln Center", "https://www.lincolncenter.org/series/atrium-presents", 2, 19, 30, "Free"),
-        ("David Rubenstein Atrium Free Live Performance @ Lincoln Center", "https://www.lincolncenter.org/series/atrium-presents", 3, 19, 30, "Free"),
-    ]),
-    ("Brooklyn Music Kitchen", "https://www.brooklynmusickitchen.com/", "music", [
-        ("Legendary Locals Open Mic with Live House Band @ Brooklyn Music Kitchen", "https://www.brooklynmusickitchen.com/", 2, 20, 0, "Free / $10"),
-    ]),
     ("Sanger Hall", "https://sangerhall.com/", "film", [
-        ("Sunnyside Horror Society Cult Movie Screening @ Sanger Hall (Queens)", "https://sangerhall.com/", 2, 20, 0, "Free"),
+        ("Sunnyside Horror Society Cult Movie Screening @ Sanger Hall (Queens)", "https://sangerhall.com/", 2, 20, 0),
     ]),
     ("Prohibition", "https://prohibition.net/", "music", [
-        ("Live Music at Prohibition Supper Club (Upper West Side)", "https://prohibition.net/", 2, 20, 30, "Free entry"),
-        ("Live Music at Prohibition Supper Club (Upper West Side)", "https://prohibition.net/", 3, 20, 30, "Free entry"),
-        ("Live Music at Prohibition Supper Club (Upper West Side)", "https://prohibition.net/", 4, 21, 0, "Free entry"),
-        ("Live Music at Prohibition Supper Club (Upper West Side)", "https://prohibition.net/", 5, 21, 0, "Free entry"),
+        ("Live Music at Prohibition Supper Club (Upper West Side)", "https://prohibition.net/", 2, 20, 30),
+        ("Live Music at Prohibition Supper Club (Upper West Side)", "https://prohibition.net/", 3, 20, 30),
+        ("Live Music at Prohibition Supper Club (Upper West Side)", "https://prohibition.net/", 4, 21, 0),
+        ("Live Music at Prohibition Supper Club (Upper West Side)", "https://prohibition.net/", 5, 21, 0),
     ]),
 ]
 
@@ -17822,7 +17682,7 @@ ANNUAL_LANDMARK_EVENTS = [
     },
     {
         "name": "Lunar New Year Chinatown Firecracker Ceremony & Cultural Festival",
-        "date": "2027-02-17T11:00:00-05:00",
+        "date": "2027-02-06T11:00:00-05:00",
         "venue": "Sara D. Roosevelt Park (Chinatown)",
         "url": "https://betterchinatown.com/",
         "price": "Free",

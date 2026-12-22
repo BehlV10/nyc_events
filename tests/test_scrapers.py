@@ -1244,10 +1244,10 @@ class TestNYCEvents(unittest.TestCase):
             def now(cls, tz=None):
                 return datetime(2027, 1, 15, tzinfo=tz)
 
-        class MockJuneDateTime(datetime):
+        class MockSummerDateTime(datetime):  # Pier 76 runs July-August, Pier 45 in September
             @classmethod
             def now(cls, tz=None):
-                return datetime(2027, 6, 15, tzinfo=tz)
+                return datetime(2027, 7, 14, tzinfo=tz)
 
         orig_dt = scrapers.datetime
         try:
@@ -1259,7 +1259,7 @@ class TestNYCEvents(unittest.TestCase):
             self.assertEqual(len(hrp_winter["events"]), 0, "Outdoor Sunset Salsa must not generate dates during late fall/winter")
 
             # Summer date: outdoor summer salsa series must generate weekly occurrences
-            scrapers.datetime = MockJuneDateTime
+            scrapers.datetime = MockSummerDateTime
             summer_res = scrapers._expand_manual_recurring(weeks=8)
             hrp_summer = next((v for v in summer_res if "Hudson River Park (Pier 45 & Pier 76)" in v["venue"]), None)
             self.assertIsNotNone(hrp_summer)
@@ -1297,11 +1297,9 @@ class TestNYCEvents(unittest.TestCase):
         self.assertIsNotNone(geo_grace)
         self.assertAlmostEqual(geo_grace["lat"], 40.7320, places=2)
 
-        # 2. Juilliard Wednesdays at One
-        self.assertIn("The Juilliard School", venue_dict)
-        juilliard_events = venue_dict["The Juilliard School"]
-        self.assertGreaterEqual(len(juilliard_events), 1)
-        self.assertTrue(any("Wednesdays at One" in e["name"] for e in juilliard_events))
+        # 2. Juilliard comes from its own calendar, so its concerts aren't also typed in
+        self.assertNotIn("The Juilliard School", venue_dict)
+        self.assertTrue([v for v in scrapers.VENUES + scrapers.DIRECT_CALENDARS if "Juilliard" in v["name"]])
 
         # 3. Museum of the City of New York (MCNY)
         self.assertIn("Museum of the City of New York", venue_dict)

@@ -8,7 +8,13 @@
   "url": ""
  },
  "16th annual new york game awards": {
-  "checked": "2026-12-15",
+  "checked": "2026-12-22",
+  "tmdb": true,
+  "url": ""
+ },
+ "1900": {
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "20 feet from stardom": {
@@ -28,7 +34,8 @@
   "url": ""
  },
  "2026 sundance film festival short film tour": {
-  "checked": "2026-12-18",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "2046": {
@@ -36,7 +43,8 @@
   "url": "https://upload.wikimedia.org/wikipedia/en/a/a3/2046_movie.jpg"
  },
  "2nd saturday dinner and a movie indoors in san bruno": {
-  "checked": "2026-12-12",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "34th annual african diaspora international film festival": {
@@ -44,7 +52,8 @@
   "url": ""
  },
  "3rd annual a very purple nye with purple rain and sign o the times": {
-  "checked": "2026-12-10",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "400 blows": {
@@ -56,7 +65,8 @@
   "url": ""
  },
  "47 screening and discussion": {
-  "checked": "2026-12-12",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "4th annual new years eve backpacking harriman easy": {
@@ -104,11 +114,13 @@
   "url": "https://upload.wikimedia.org/wikipedia/en/7/73/A_Clockwork_Orange_%281971%29.png"
  },
  "a composer s notes philip glass and the making of an opera": {
-  "checked": "2026-12-12",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "a day in the country la pivellina": {
-  "checked": "2026-12-20",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "a fox under a pink moon": {
@@ -139,9 +151,22 @@
   "checked": "2026-12-10",
   "url": "https://upload.wikimedia.org/wikipedia/en/9/95/Muppet_christmas_carol.jpg"
  },
+ "a separation": {
+  "checked": "2026-12-22",
+  "url": "https://upload.wikimedia.org/wikipedia/en/4/41/A_Separation_%282011_film_poster%29.png"
+ },
  "a tale of the wind": {
   "checked": "2026-12-20",
   "url": "https://upload.wikimedia.org/wikipedia/en/a/aa/A_Tale_of_the_Wind_poster.jpg"
+ },
+ "a tale of winter": {
+  "checked": "2026-12-22",
+  "url": "https://upload.wikimedia.org/wikipedia/en/6/6d/ConteDHiver1992Poster.jpg"
+ },
+ "a world born the journey to greta gerwig snarnia": {
+  "checked": "2026-12-22",
+  "tmdb": true,
+  "url": ""
  },
  "aakasamlo oka tara": {
   "checked": "2026-11-29",
@@ -156,19 +181,23 @@
   "url": "https://upload.wikimedia.org/wikipedia/en/d/d4/Day_night_day_night.jpg"
  },
  "ace presents the history of concrete": {
-  "checked": "2026-12-18",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "activity drawing from film the holy mountain": {
-  "checked": "2026-12-19",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "activity drive in movie frozen 2": {
-  "checked": "2026-12-12",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "activity lego minecraft builds and a minecraft movie": {
-  "checked": "2026-12-12",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "adventure film festival": {
@@ -248,7 +277,8 @@
   "url": "https://upload.wikimedia.org/wikipedia/en/b/be/Airmail_VideoCover.jpeg"
  },
  "ali and cavett the tale of the tapes": {
-  "checked": "2026-12-12",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "alias rukmini": {
@@ -264,7 +294,8 @@
   "url": "https://upload.wikimedia.org/wikipedia/en/9/99/All_of_a_Sudden_2026_film_poster.jpg"
  },
  "all of a sudden oscar shortlisted": {
-  "checked": "2026-12-17",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "all of a sudden q a with star tao okamoto": {
@@ -276,7 +307,8 @@
   "url": ""
  },
  "almost midnights the great silence": {
-  "checked": "2026-12-12",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "amadeus": {
@@ -315,6 +347,10 @@
   "checked": "2026-12-09",
   "url": "https://upload.wikimedia.org/wikipedia/en/0/08/The_Angry_Birds_Movie_3_teaser_poster.jpg"
  },
+ "animal kingdom": {
+  "checked": "2026-12-22",
+  "url": "https://upload.wikimedia.org/wikipedia/en/4/40/Animal_kingdom_poster.jpg"
+ },
  "animation show of shows": {
   "checked": "2026-11-29",
   "url": ""
@@ -336,7 +372,8 @@
   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8b/The_Apartment_%281960_poster%29.jpg/500px-The_Apartment_%281960_poster%29.jpg"
  },
  "arthouse 50 perfumed nightmare": {
-  "checked": "2026-12-21",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "arthouse 50 polyester in odorama": {
@@ -359,9 +396,15 @@
   "checked": "2026-11-29",
   "url": ""
  },
- "assemble movie dinner avengers doomsday": {
-  "checked": "2026-12-10",
+ "assault on precinct 13": {
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
+ },
+ "assemble movie dinner avengers doomsday": {
+  "checked": "2026-12-22",
+  "tmdb": true,
+  "url": "https://image.tmdb.org/t/p/w342/cKUmTyXgmhv8cMRCY9RYTKcAeTn.jpg"
  },
  "ava duvernay s 14th film screening": {
   "checked": "2026-12-10",
@@ -415,13 +458,26 @@
   "checked": "2026-11-29",
   "url": ""
  },
+ "banishment": {
+  "checked": "2026-12-22",
+  "url": "https://upload.wikimedia.org/wikipedia/en/f/fd/The_Banishment_Poster.jpg"
+ },
  "bash bay area sacramento short film festival 2026 part 2 s2 plus": {
   "checked": "2026-12-10",
+  "url": ""
+ },
+ "basic": {
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "basic instinct": {
   "checked": "2026-11-29",
   "url": "https://upload.wikimedia.org/wikipedia/en/f/f9/Basic_Instinct.png"
+ },
+ "batman returns": {
+  "checked": "2026-12-22",
+  "url": "https://upload.wikimedia.org/wikipedia/en/8/83/Batman_returns_poster2.jpg"
  },
  "batman returns 7 30 pm": {
   "checked": "2026-12-10",
@@ -440,11 +496,13 @@
   "url": "https://upload.wikimedia.org/wikipedia/en/7/73/Beau_Travail_poster.jpg"
  },
  "beauty and the beast": {
-  "checked": "2026-12-14",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "beauty and the beast la belle et la b te": {
-  "checked": "2026-12-15",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "bedford park": {
@@ -461,6 +519,7 @@
  },
  "belly": {
   "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "bend in the river": {
@@ -504,7 +563,8 @@
   "url": "https://upload.wikimedia.org/wikipedia/en/3/35/Biglebowskiposter.jpg"
  },
  "big sleep": {
-  "checked": "2026-12-15",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "big trouble in little china": {
@@ -528,7 +588,8 @@
   "url": "https://upload.wikimedia.org/wikipedia/en/1/15/La_Bola_Negra_Teaser.jpg"
  },
  "black christmas": {
-  "checked": "2026-12-09",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "black christmas|2006": {
@@ -539,13 +600,23 @@
   "checked": "2026-11-29",
   "url": ""
  },
+ "black narcissus": {
+  "checked": "2026-12-22",
+  "url": "https://upload.wikimedia.org/wikipedia/en/0/0e/Blacknar.jpg"
+ },
  "black women s hands": {
   "checked": "2026-11-29",
   "url": ""
  },
- "blue black permanent": {
-  "checked": "2026-12-17",
+ "blade runner the final cut": {
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
+ },
+ "blue black permanent": {
+  "checked": "2026-12-22",
+  "tmdb": true,
+  "url": "https://image.tmdb.org/t/p/w342/um6aic4yUAqxrx7CGnhXbI8xk9e.jpg"
  },
  "blue heron": {
   "checked": "2026-12-17",
@@ -558,6 +629,10 @@
  "board games in mountain view": {
   "checked": "2026-12-10",
   "url": ""
+ },
+ "boogie nights": {
+  "checked": "2026-12-22",
+  "url": "https://upload.wikimedia.org/wikipedia/en/d/dc/Boogie_Nights_poster.png"
  },
  "boogie nights 4 30 pm": {
   "checked": "2026-12-19",
@@ -600,7 +675,8 @@
   "url": ""
  },
  "byoc movie night": {
-  "checked": "2026-12-21",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "c at the p": {
@@ -609,6 +685,7 @@
  },
  "cabaret boys": {
   "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "cabin in the sky": {
@@ -620,7 +697,8 @@
   "url": ""
  },
  "candyman": {
-  "checked": "2026-12-12",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "carol": {
@@ -652,7 +730,8 @@
   "url": "https://upload.wikimedia.org/wikipedia/en/e/e7/CharulataG.jpg"
  },
  "chieftain h vdingen": {
-  "checked": "2026-12-21",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "childcare break and enter": {
@@ -717,6 +796,7 @@
  },
  "cinema tehran presents persepolis": {
   "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "cinexp rimentaux a meeting with abigail child": {
@@ -751,6 +831,11 @@
   "checked": "2026-11-29",
   "url": "https://upload.wikimedia.org/wikipedia/en/4/4f/Clayface_%28film%29_poster.jpg"
  },
+ "climax": {
+  "checked": "2026-12-22",
+  "tmdb": true,
+  "url": ""
+ },
  "clock": {
   "checked": "2026-11-29",
   "url": ""
@@ -760,7 +845,8 @@
   "url": "https://upload.wikimedia.org/wikipedia/en/8/8f/Club_Kid_poster.jpeg"
  },
  "clue movie screening dance party": {
-  "checked": "2026-12-13",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "clue the movie": {
@@ -779,6 +865,11 @@
   "checked": "2026-12-18",
   "url": ""
  },
+ "conformist": {
+  "checked": "2026-12-22",
+  "tmdb": true,
+  "url": ""
+ },
  "conversation": {
   "checked": "2026-12-04",
   "url": "https://upload.wikimedia.org/wikipedia/en/e/e0/Theconversation.jpg"
@@ -792,11 +883,13 @@
   "url": ""
  },
  "coward": {
-  "checked": "2026-12-14",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "coward oscar shortlisted": {
-  "checked": "2026-12-18",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "coyote vs acme": {
@@ -812,7 +905,8 @@
   "url": ""
  },
  "crazies": {
-  "checked": "2026-12-12",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "criterion presents kubrick a complete film retrospective": {
@@ -820,7 +914,8 @@
   "url": ""
  },
  "cruise": {
-  "checked": "2026-12-21",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "cult cinema": {
@@ -848,8 +943,14 @@
   "url": "https://upload.wikimedia.org/wikipedia/en/f/fc/Dakan_%28movie_poster%29.jpg"
  },
  "damnation": {
-  "checked": "2026-12-17",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
+ },
+ "damned": {
+  "checked": "2026-12-22",
+  "tmdb": true,
+  "url": "https://image.tmdb.org/t/p/w342/fAXDQny8kEquc1BImiQHhYMGSsW.jpg"
  },
  "dark room film screening salon 4th tuesdays": {
   "checked": "2026-12-10",
@@ -862,6 +963,10 @@
  "david fincher by design": {
   "checked": "2026-12-12",
   "url": ""
+ },
+ "day she returns": {
+  "checked": "2026-12-22",
+  "url": "https://upload.wikimedia.org/wikipedia/en/7/71/The_Day_She_Returns.jpg"
  },
  "day with art 2026 seeds in a dying colony": {
   "checked": "2026-11-29",
@@ -880,12 +985,17 @@
   "url": ""
  },
  "dead": {
-  "checked": "2026-12-17",
-  "url": ""
+  "checked": "2026-12-22",
+  "tmdb": true,
+  "url": "https://image.tmdb.org/t/p/w342/hFLUqiwvvtcUqA5NZNejaaNpTv0.jpg"
  },
  "dead city punx": {
   "checked": "2026-12-05",
   "url": ""
+ },
+ "death to smoochy": {
+  "checked": "2026-12-22",
+  "url": "https://upload.wikimedia.org/wikipedia/en/5/5a/DeathToSmoochy.jpg"
  },
  "debut": {
   "checked": "2026-12-09",
@@ -900,19 +1010,26 @@
   "url": ""
  },
  "detour the ascent": {
-  "checked": "2026-12-14",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "devils": {
   "checked": "2026-12-03",
   "url": "https://upload.wikimedia.org/wikipedia/en/7/75/Thedevils1971poster.png"
  },
+ "dial code santa calus": {
+  "checked": "2026-12-22",
+  "tmdb": true,
+  "url": ""
+ },
  "diana vreeland the eye has to travel 7 30 pm": {
   "checked": "2026-12-10",
   "url": ""
  },
  "diary for my lovers": {
-  "checked": "2026-12-17",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "diciannove": {
@@ -923,8 +1040,13 @@
   "checked": "2026-11-29",
   "url": "https://upload.wikimedia.org/wikipedia/en/c/ca/Die_Hard_%281988_film%29_poster.jpg"
  },
+ "die hard with a vengeance": {
+  "checked": "2026-12-22",
+  "url": "https://upload.wikimedia.org/wikipedia/en/4/4c/Die_Hard_With_A_Vengance.jpg"
+ },
  "die hard xmas day movie screening": {
-  "checked": "2026-12-17",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "different images": {
@@ -936,7 +1058,8 @@
   "url": "https://upload.wikimedia.org/wikipedia/en/7/7b/Digger_%282026_film%29_poster.jpg"
  },
  "dinner and game night": {
-  "checked": "2026-12-10",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "dinner drinks saturday night film dune part 3": {
@@ -944,7 +1067,8 @@
   "url": ""
  },
  "dire duplicity": {
-  "checked": "2026-12-12",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "disasterpiece movie night": {
@@ -971,8 +1095,14 @@
   "checked": "2026-12-09",
   "url": ""
  },
+ "doll": {
+  "checked": "2026-12-22",
+  "tmdb": true,
+  "url": ""
+ },
  "domingos de matin con merienda movie snacks in spanish": {
-  "checked": "2026-12-12",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "doom drop": {
@@ -984,19 +1114,23 @@
   "url": ""
  },
  "downtown 81": {
-  "checked": "2026-12-18",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "dr martin luther king jr film festival": {
-  "checked": "2026-12-18",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "dr strangelove or how i learned to stop worrying": {
-  "checked": "2026-12-21",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "dragon is the frame mundane history": {
-  "checked": "2026-12-17",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "drama experiments brilliant finale": {
@@ -1008,7 +1142,8 @@
   "url": "https://upload.wikimedia.org/wikipedia/en/1/16/Dry_Leaf_2025.jpeg"
  },
  "dry season": {
-  "checked": "2026-12-17",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "dune": {
@@ -1024,7 +1159,8 @@
   "url": "https://upload.wikimedia.org/wikipedia/en/7/7b/Dune_Part_Three_poster.jpg"
  },
  "dune part three the imax": {
-  "checked": "2026-12-14",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "dynamic portraits": {
@@ -1040,7 +1176,8 @@
   "url": "https://upload.wikimedia.org/wikipedia/en/9/94/Earth_Girls_Are_Easy.jpg"
  },
  "east bay movie group digital flicks actual chats": {
-  "checked": "2026-12-17",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "eat blow job": {
@@ -1060,19 +1197,23 @@
   "url": ""
  },
  "ec georges m li s program 1": {
-  "checked": "2026-12-12",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "ec georges m li s program 2": {
-  "checked": "2026-12-12",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "ec georges m li s program 3": {
-  "checked": "2026-12-12",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "ec i was born but": {
-  "checked": "2026-12-12",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "ec kuchar lye": {
@@ -1088,15 +1229,18 @@
   "url": ""
  },
  "ec marie menken": {
-  "checked": "2026-12-12",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "ec mother": {
-  "checked": "2026-12-12",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "ec o neill richter sharits": {
-  "checked": "2026-12-13",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "ec peter kubelka new": {
@@ -1108,23 +1252,33 @@
   "url": ""
  },
  "ec reminiscences of a journey to lithuania": {
-  "checked": "2026-12-14",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "ec robert nelson": {
-  "checked": "2026-12-12",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "ec sidney peterson": {
-  "checked": "2026-12-12",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "ec sunrise": {
-  "checked": "2026-12-12",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "ec the adventures of the exquisite corpse part i huge pupils": {
-  "checked": "2026-12-12",
+  "checked": "2026-12-22",
+  "tmdb": true,
+  "url": ""
+ },
+ "ec the flowers of st francis": {
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "ec the general": {
@@ -1133,6 +1287,7 @@
  },
  "ec the rules of the game": {
   "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "ec walden": {
@@ -1148,7 +1303,13 @@
   "url": "https://upload.wikimedia.org/wikipedia/en/e/e5/Eggshells.JPG"
  },
  "einstein on the beach the changing image of opera": {
-  "checked": "2026-12-12",
+  "checked": "2026-12-22",
+  "tmdb": true,
+  "url": ""
+ },
+ "elena": {
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "elf": {
@@ -1248,8 +1409,9 @@
   "url": ""
  },
  "family movie abominable": {
-  "checked": "2026-12-12",
-  "url": ""
+  "checked": "2026-12-22",
+  "tmdb": true,
+  "url": "https://image.tmdb.org/t/p/w342/20djTLqppfBx5WYA67Y300S6aPD.jpg"
  },
  "family movie club inside out 2": {
   "checked": "2026-12-21",
@@ -1264,7 +1426,8 @@
   "url": "https://upload.wikimedia.org/wikipedia/en/0/03/Ferdinand_%28film%29.png"
  },
  "family movie matin e": {
-  "checked": "2026-12-13",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "family movie night how the grinch stole christmas": {
@@ -1280,8 +1443,9 @@
   "url": "https://upload.wikimedia.org/wikipedia/en/6/63/Monsters_Inc.JPG"
  },
  "family movie night the grinch": {
-  "checked": "2026-12-10",
-  "url": ""
+  "checked": "2026-12-22",
+  "tmdb": true,
+  "url": "https://image.tmdb.org/t/p/w342/Al7DMUp8bqUN4JwXVNxfJYyv5cH.jpg"
  },
  "family movie the muppet christmas carol": {
   "checked": "2026-12-10",
@@ -1295,6 +1459,15 @@
   "checked": "2026-12-12",
   "url": "https://upload.wikimedia.org/wikipedia/en/b/bf/The_Super_Mario_Galaxy_Movie_poster.jpeg"
  },
+ "fanny and alexander": {
+  "checked": "2026-12-22",
+  "url": "https://upload.wikimedia.org/wikipedia/en/5/56/Fanny%26Alexander.jpg"
+ },
+ "fantasia": {
+  "checked": "2026-12-22",
+  "tmdb": true,
+  "url": ""
+ },
  "fantastic mr fox at no such thing as a film club": {
   "checked": "2026-11-29",
   "url": ""
@@ -1304,7 +1477,8 @@
   "url": ""
  },
  "farewell illusions": {
-  "checked": "2026-12-21",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "fatherland": {
@@ -1312,7 +1486,8 @@
   "url": "https://upload.wikimedia.org/wikipedia/en/7/73/Fatherland_poster.jpeg"
  },
  "fatherland oscar shortlisted": {
-  "checked": "2026-12-17",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "fear": {
@@ -1332,8 +1507,9 @@
   "url": "https://upload.wikimedia.org/wikipedia/en/d/d5/Femaletroubleposter.jpg"
  },
  "femme fatale": {
-  "checked": "2026-12-20",
-  "url": ""
+  "checked": "2026-12-22",
+  "tmdb": true,
+  "url": "https://image.tmdb.org/t/p/w342/i2OgxmZVbIsJxaLiYMjCSewsLty.jpg"
  },
  "ferris bueller s day off": {
   "checked": "2026-11-29",
@@ -1352,11 +1528,13 @@
   "url": "https://upload.wikimedia.org/wikipedia/en/f/fc/Fight_Club_poster.jpg"
  },
  "film all of a sudden now playing an unexpected friendship inspires two women to challenge convention and fight for change": {
-  "checked": "2026-12-21",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "film artificial opens jan 8 a two decade ai arms race sparks a battle over the technology that could change humanity": {
-  "checked": "2026-12-21",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "film class december sapphics in sports": {
@@ -1368,7 +1546,8 @@
   "url": ""
  },
  "film club kid now playing a hard partying nyc club promoter discovers he has a 10 year old son that he never knew about": {
-  "checked": "2026-12-21",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "film comment live across the movi verse with j hoberman": {
@@ -1384,11 +1563,13 @@
   "url": ""
  },
  "film dune part three now playing emperor paul atreides faces a growing threat to his rule": {
-  "checked": "2026-12-21",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "film elsinore now playing andrew scott stars as ian charleson in a story of courage art and mortality": {
-  "checked": "2026-12-21",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "film festival celebration and debrief": {
@@ -1412,11 +1593,13 @@
   "url": ""
  },
  "film minotaur now playing a russian executive s life accelerates toward violence in the latest from andrey zvyagintsev": {
-  "checked": "2026-12-21",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "film my undesirable friends part ii exile sat jan 23 2027 young russian journalists fight to report the truth from exile after fleeing their country": {
-  "checked": "2026-12-21",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "film noir monday": {
@@ -1424,7 +1607,8 @@
   "url": ""
  },
  "film paper tiger now playing james gray s latest drama follows two brothers whose bond is threatened by a dangerous scheme": {
-  "checked": "2026-12-21",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "film photography dec 13 dec 20 sunday 1 15 pm 3 45 pm in person outdoors": {
@@ -1440,16 +1624,18 @@
   "url": "https://upload.wikimedia.org/wikipedia/en/1/11/2001_A_Space_Odyssey_%281968%29.png"
  },
  "film screening aelita queen of mars": {
-  "checked": "2026-12-21",
-  "url": ""
+  "checked": "2026-12-22",
+  "tmdb": true,
+  "url": "https://image.tmdb.org/t/p/w342/u1oLjIPDVNHr5iKDs7tx5YNgv13.jpg"
  },
  "film screening and q a lynden miller beatrix farrand and women in landscape design": {
   "checked": "2026-12-03",
   "url": ""
  },
  "film screening brazil": {
-  "checked": "2026-12-12",
-  "url": ""
+  "checked": "2026-12-22",
+  "tmdb": true,
+  "url": "https://image.tmdb.org/t/p/w342/2w09J0KUnVtJvqPYu8N63XjAyCR.jpg"
  },
  "film screening everlasting moments": {
   "checked": "2026-12-12",
@@ -1472,7 +1658,8 @@
   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/25/It%27s_a_Wonderful_Life_%281946_poster%29.jpeg/500px-It%27s_a_Wonderful_Life_%281946_poster%29.jpeg"
  },
  "film screening metropolis": {
-  "checked": "2026-12-12",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "film screening ninotchka": {
@@ -1480,8 +1667,9 @@
   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/aa/Ninotchka_%281939_poster_-_Style_D%29.jpg/500px-Ninotchka_%281939_poster_-_Style_D%29.jpg"
  },
  "film screening one hour with you": {
-  "checked": "2026-12-13",
-  "url": ""
+  "checked": "2026-12-22",
+  "tmdb": true,
+  "url": "https://image.tmdb.org/t/p/w342/oVDJZXwHKD0NgHaHZrkHuqHsJyF.jpg"
  },
  "film screening rome open city": {
   "checked": "2026-12-17",
@@ -1492,11 +1680,13 @@
   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c1/Sherlock_jr_poster.jpg/500px-Sherlock_jr_poster.jpg"
  },
  "film screening so this is paris": {
-  "checked": "2026-12-13",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "film screening the emigrants": {
-  "checked": "2026-12-12",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "film screening the flight of the eagle": {
@@ -1516,8 +1706,9 @@
   "url": "https://upload.wikimedia.org/wikipedia/en/d/db/The_Matrix.png"
  },
  "film screening the new land": {
-  "checked": "2026-12-13",
-  "url": ""
+  "checked": "2026-12-22",
+  "tmdb": true,
+  "url": "https://image.tmdb.org/t/p/w342/eC9SDdBwCa0FGckc76q1MBxlks9.jpg"
  },
  "film screening the shop around the corner": {
   "checked": "2026-12-12",
@@ -1548,11 +1739,13 @@
   "url": ""
  },
  "film tender loving care opens dec 25 a social worker navigates a convergence of work and family in mike leigh s latest drama": {
-  "checked": "2026-12-21",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "film the debut opens dec 25 julianne moore portrays a shy housewife transformed by a bit part at a community theater": {
-  "checked": "2026-12-21",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "film the flying ace": {
@@ -1560,23 +1753,28 @@
   "url": ""
  },
  "film ufo community shorts vol 1 imaginary lines tue jan 12 2027 experimental short films exploring the boundaries between borders and belonging": {
-  "checked": "2026-12-21",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "film werwulf opens dec 25 robert eggers returns with a haunting tale of devotion damnation and the devil within": {
-  "checked": "2026-12-21",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "film wild horse nine now playing two cia agents wrestle with their dark pasts and present conspiracies on easter island": {
-  "checked": "2026-12-21",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "film you can see everything now playing tech founder elizabeth holmes invites nathan fielder to film her before she s sent to prison": {
-  "checked": "2026-12-21",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "first date new york": {
   "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "first friday screening of the nutcracker performed by the paris opera ballet": {
@@ -1611,12 +1809,17 @@
   "checked": "2026-11-29",
   "url": "https://upload.wikimedia.org/wikipedia/en/3/33/Focker_In-Law_poster.jpg"
  },
+ "forbidden planet": {
+  "checked": "2026-12-22",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/50/Forbiddenplanetposter.jpg/500px-Forbiddenplanetposter.jpg"
+ },
  "fortnite at the paley museum": {
   "checked": "2026-11-29",
   "url": ""
  },
  "four american composers philip glass": {
-  "checked": "2026-12-12",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "four christmases": {
@@ -1636,7 +1839,8 @@
   "url": "https://upload.wikimedia.org/wikipedia/en/f/f4/The_Fox_2025_poster.png"
  },
  "frankenstein the reborn cut": {
-  "checked": "2026-12-21",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "free advance screening movie tickets mr irrelevant": {
@@ -1656,8 +1860,9 @@
   "url": ""
  },
  "frida": {
-  "checked": "2026-12-19",
-  "url": ""
+  "checked": "2026-12-22",
+  "tmdb": true,
+  "url": "https://image.tmdb.org/t/p/w342/a4hgR6aKoohB6MHni171jbi9BkU.jpg"
  },
  "friday 12 25 lunch fan szcheuan movie the debut regal essex": {
   "checked": "2026-11-29",
@@ -1674,6 +1879,10 @@
  "friend s house is here q a with filmmakers maryam ataei and hossein keshavarz": {
   "checked": "2026-12-04",
   "url": ""
+ },
+ "from russia with love": {
+  "checked": "2026-12-22",
+  "url": "https://upload.wikimedia.org/wikipedia/en/a/ad/From_Russia_with_Love_%E2%80%93_UK_cinema_poster.jpg"
  },
  "frozen": {
   "checked": "2026-12-02",
@@ -1700,8 +1909,9 @@
   "url": "https://upload.wikimedia.org/wikipedia/en/8/88/The_Gallerist_poster.jpg"
  },
  "game": {
-  "checked": "2026-12-15",
-  "url": ""
+  "checked": "2026-12-22",
+  "tmdb": true,
+  "url": "https://image.tmdb.org/t/p/w342/4UOa079915QjiTA2u5hT2yKVgUu.jpg"
  },
  "george michael the faith tour": {
   "checked": "2026-12-09",
@@ -1712,7 +1922,8 @@
   "url": "https://upload.wikimedia.org/wikipedia/en/3/3f/Germania%2C_anno_zero_poster.jpg"
  },
  "ghost carnival outrage": {
-  "checked": "2026-12-14",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "ghost world q a dvd release with julie klausner": {
@@ -1720,23 +1931,32 @@
   "url": ""
  },
  "gimme shelter": {
-  "checked": "2026-12-12",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "girl with the dragon tattoo": {
-  "checked": "2026-12-15",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "girls": {
-  "checked": "2026-12-17",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "glitzmas holiday movie crafting": {
   "checked": "2026-11-29",
   "url": ""
  },
+ "glue stick social dr jekyll and mr hyde film and junk journaling night|1920": {
+  "checked": "2026-12-22",
+  "tmdb": true,
+  "url": ""
+ },
  "glue stick social half human film and junk journaling night|1955": {
-  "checked": "2026-12-17",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "go": {
@@ -1747,6 +1967,14 @@
   "checked": "2026-12-10",
   "url": ""
  },
+ "godfather": {
+  "checked": "2026-12-22",
+  "url": "https://upload.wikimedia.org/wikipedia/en/1/1c/Godfather_ver1.jpg"
+ },
+ "godfather part ii": {
+  "checked": "2026-12-22",
+  "url": "https://upload.wikimedia.org/wikipedia/en/0/03/Godfather_part_ii.jpg"
+ },
  "godzilla minus zero": {
   "checked": "2026-11-29",
   "url": "https://upload.wikimedia.org/wikipedia/en/0/09/Godzilla_Minus_Zero_poster.jpg"
@@ -1755,9 +1983,18 @@
   "checked": "2026-12-10",
   "url": ""
  },
+ "gold rush": {
+  "checked": "2026-12-22",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4d/Gold_rush_poster.jpg/500px-Gold_rush_poster.jpg"
+ },
  "golem": {
   "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
+ },
+ "goodbye dragon inn": {
+  "checked": "2026-12-22",
+  "url": "https://upload.wikimedia.org/wikipedia/en/8/89/GDI_Poster_Medium1.jpg"
  },
  "goodbye south goodbye": {
   "checked": "2026-11-29",
@@ -1767,8 +2004,14 @@
   "checked": "2026-12-03",
   "url": ""
  },
+ "grandmaster": {
+  "checked": "2026-12-22",
+  "tmdb": true,
+  "url": ""
+ },
  "great expectations": {
-  "checked": "2026-12-15",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "great muppet caper": {
@@ -1803,6 +2046,11 @@
   "checked": "2026-12-10",
   "url": ""
  },
+ "halle lindholm selects you the living": {
+  "checked": "2026-12-22",
+  "tmdb": true,
+  "url": ""
+ },
  "hallucinations": {
   "checked": "2026-11-29",
   "url": ""
@@ -1816,7 +2064,8 @@
   "url": "https://upload.wikimedia.org/wikipedia/en/b/b3/Heatposter1986.jpg"
  },
  "helter skelter": {
-  "checked": "2026-12-12",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "hen": {
@@ -1832,16 +2081,23 @@
   "url": "https://upload.wikimedia.org/wikipedia/en/7/72/Hexed_poster.jpg"
  },
  "high life screening and discussion": {
-  "checked": "2026-12-12",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "his mother s house mors hus": {
-  "checked": "2026-12-19",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "history of concrete": {
   "checked": "2026-11-29",
   "url": "https://upload.wikimedia.org/wikipedia/en/8/89/The_History_of_Concrete_poster.jpg"
+ },
+ "hole": {
+  "checked": "2026-12-22",
+  "tmdb": true,
+  "url": "https://image.tmdb.org/t/p/w342/m7uq3MXRH1iVOAOjouDrHRi4B6s.jpg"
  },
  "holiday": {
   "checked": "2026-11-29",
@@ -1856,7 +2112,8 @@
   "url": ""
  },
  "holiday dinner with friends": {
-  "checked": "2026-12-10",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "holiday film screening the grinch": {
@@ -1872,7 +2129,8 @@
   "url": ""
  },
  "holiday movie snacks elf": {
-  "checked": "2026-12-10",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "holiday movie the muppets christmas carol and sing along with lunar moth": {
@@ -1896,12 +2154,17 @@
   "url": "https://upload.wikimedia.org/wikipedia/en/8/8d/Hoosiers_movie_poster_copyright_fairuse.jpg"
  },
  "hope": {
-  "checked": "2026-12-20",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "hot cocoa grinch": {
   "checked": "2026-11-29",
   "url": ""
+ },
+ "hotel st pauli": {
+  "checked": "2026-12-22",
+  "url": "https://upload.wikimedia.org/wikipedia/en/d/d5/Hotel_St._Pauli_poster.jpg"
  },
  "how the grinch stole christmas": {
   "checked": "2026-12-15",
@@ -1919,6 +2182,10 @@
   "checked": "2026-11-29",
   "url": "https://upload.wikimedia.org/wikipedia/en/9/92/How_to_Rob_a_Bank_poster.jpg"
  },
+ "hudsucker proxy": {
+  "checked": "2026-12-22",
+  "url": "https://upload.wikimedia.org/wikipedia/en/e/e8/The_Hudsucker_Proxy_Movie.jpg"
+ },
  "human": {
   "checked": "2026-11-29",
   "url": ""
@@ -1930,6 +2197,10 @@
  "hunger games sunrise on the reaping": {
   "checked": "2026-12-14",
   "url": "https://upload.wikimedia.org/wikipedia/en/d/da/The_Hunger_Games_-_Sunrise_on_the_Reaping_poster.jpg"
+ },
+ "hunt for red october": {
+  "checked": "2026-12-22",
+  "url": "https://upload.wikimedia.org/wikipedia/en/3/36/The_Hunt_for_Red_October_movie_poster.png"
  },
  "i can no longer hear the guitar": {
   "checked": "2026-12-20",
@@ -1951,8 +2222,22 @@
   "checked": "2026-12-14",
   "url": ""
  },
+ "ikiru": {
+  "checked": "2026-12-22",
+  "url": "https://upload.wikimedia.org/wikipedia/en/3/3a/Ikiru_poster.jpg"
+ },
+ "il posto": {
+  "checked": "2026-12-22",
+  "url": "https://upload.wikimedia.org/wikipedia/en/2/20/Il_Posto_DVD.jpg"
+ },
  "illusions falling lessons": {
-  "checked": "2026-12-13",
+  "checked": "2026-12-22",
+  "tmdb": true,
+  "url": ""
+ },
+ "imitation of life": {
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "in camera effects with oscar hudson": {
@@ -1960,7 +2245,8 @@
   "url": ""
  },
  "in my own little corner world premiere": {
-  "checked": "2026-12-19",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "in the realm of the senses": {
@@ -1992,7 +2278,8 @@
   "url": ""
  },
  "inner frame film festival": {
-  "checked": "2026-12-14",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "inquiring nuns": {
@@ -2006,6 +2293,10 @@
  "iron boy": {
   "checked": "2026-11-29",
   "url": "https://upload.wikimedia.org/wikipedia/en/b/b7/Iron_Boy_film_poster.png"
+ },
+ "it follows": {
+  "checked": "2026-12-22",
+  "url": "https://upload.wikimedia.org/wikipedia/en/9/9e/It_Follows_%28poster%29.jpg"
  },
  "it s a dream|2007": {
   "checked": "2026-11-29",
@@ -2024,8 +2315,9 @@
   "url": ""
  },
  "jane elliott against the world": {
-  "checked": "2026-12-14",
-  "url": ""
+  "checked": "2026-12-22",
+  "tmdb": true,
+  "url": "https://image.tmdb.org/t/p/w342/c08mBqkNPZKtZ5H9Y5KH8UxDD9U.jpg"
  },
  "jean michel basquiat": {
   "checked": "2026-12-05",
@@ -2044,11 +2336,13 @@
   "url": ""
  },
  "joie de vivre": {
-  "checked": "2026-12-20",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "join us for a screening of the acclaimed film tell me everything": {
-  "checked": "2026-12-14",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "jollof films presents the price of forgiveness": {
@@ -2067,6 +2361,10 @@
   "checked": "2026-11-29",
   "url": ""
  },
+ "jurassic park": {
+  "checked": "2026-12-22",
+  "url": "https://upload.wikimedia.org/wikipedia/en/e/e7/Jurassic_Park_poster.jpg"
+ },
  "just look up the revolution against death screening film talk": {
   "checked": "2026-11-29",
   "url": ""
@@ -2076,7 +2374,8 @@
   "url": "https://upload.wikimedia.org/wikipedia/en/f/f1/Kaili_Blues_poster.jpg"
  },
  "kamilla l perjenten": {
-  "checked": "2026-12-20",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "keane": {
@@ -2112,7 +2411,13 @@
   "url": "https://upload.wikimedia.org/wikipedia/en/f/fd/King_%28Hindi_film%29.jpg"
  },
  "king and the mockingbird": {
-  "checked": "2026-12-18",
+  "checked": "2026-12-22",
+  "tmdb": true,
+  "url": ""
+ },
+ "king kong": {
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "king of kings": {
@@ -2160,11 +2465,13 @@
   "url": "https://upload.wikimedia.org/wikipedia/en/1/15/La_Bola_Negra_Teaser.jpg"
  },
  "la bola negra oscar shortlisted": {
-  "checked": "2026-12-17",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "la casa de bernarda alba": {
-  "checked": "2026-12-19",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "la com die fran aise": {
@@ -2187,6 +2494,14 @@
   "checked": "2026-12-17",
   "url": "https://upload.wikimedia.org/wikipedia/en/6/68/Lanotteposter.jpg"
  },
+ "land before time": {
+  "checked": "2026-12-22",
+  "url": "https://upload.wikimedia.org/wikipedia/en/a/ad/The_Land_Before_Time_poster.jpg"
+ },
+ "last action hero": {
+  "checked": "2026-12-22",
+  "url": "https://upload.wikimedia.org/wikipedia/en/0/0e/Last_action_hero_ver2.jpg"
+ },
  "last bohemians life art at the chelsea hotel screening discussion": {
   "checked": "2026-11-29",
   "url": ""
@@ -2200,27 +2515,32 @@
   "url": "https://upload.wikimedia.org/wikipedia/en/1/1b/Late_Fame_poster.png"
  },
  "le franc the little girl who sold the sun": {
-  "checked": "2026-12-17",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "leonora in the morning light": {
   "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "leopard": {
-  "checked": "2026-12-13",
-  "url": ""
+  "checked": "2026-12-22",
+  "tmdb": true,
+  "url": "https://image.tmdb.org/t/p/w342/tgqWxXneLgIKTILOOUvRBLstLY6.jpg"
  },
  "les carabiniers": {
   "checked": "2026-11-29",
   "url": "https://upload.wikimedia.org/wikipedia/en/6/6a/Les-carabiniers.jpg"
  },
  "les enfants": {
-  "checked": "2026-12-20",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "let s keep this conversation to a minimum": {
-  "checked": "2026-12-21",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "letty lynton": {
@@ -2228,7 +2548,8 @@
   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f2/Letty_Lynton_%281932%29_Poster.jpg/500px-Letty_Lynton_%281932%29_Poster.jpg"
  },
  "leviathan": {
-  "checked": "2026-12-14",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "light pillar": {
@@ -2236,11 +2557,13 @@
   "url": ""
  },
  "light reading blind spot": {
-  "checked": "2026-12-12",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "little by little": {
-  "checked": "2026-12-17",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "little children": {
@@ -2248,7 +2571,8 @@
   "url": "https://upload.wikimedia.org/wikipedia/en/8/81/Little_children_post.jpg"
  },
  "little fugitive": {
-  "checked": "2026-12-20",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "little mother": {
@@ -2288,11 +2612,17 @@
   "url": "https://upload.wikimedia.org/wikipedia/en/a/a1/Lord_Rings_Two_Towers.jpg"
  },
  "losing ground": {
-  "checked": "2026-12-17",
-  "url": ""
+  "checked": "2026-12-22",
+  "tmdb": true,
+  "url": "https://image.tmdb.org/t/p/w342/gyB3mBFVRru6bE2yqXDYHIB7c5e.jpg"
+ },
+ "lost highway": {
+  "checked": "2026-12-22",
+  "url": "https://upload.wikimedia.org/wikipedia/en/4/47/Lost_Higway_%281997%29.png"
  },
  "lost world": {
-  "checked": "2026-12-13",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "love actually": {
@@ -2310,6 +2640,10 @@
  "love that remains chime": {
   "checked": "2026-12-17",
   "url": ""
+ },
+ "loveless": {
+  "checked": "2026-12-22",
+  "url": "https://upload.wikimedia.org/wikipedia/en/8/8a/Loveless_%28film%29.png"
  },
  "loving vincent": {
   "checked": "2026-12-10",
@@ -2357,7 +2691,12 @@
  },
  "magnificent ambersons": {
   "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
+ },
+ "magnolia": {
+  "checked": "2026-12-22",
+  "url": "https://upload.wikimedia.org/wikipedia/en/4/4b/Magnolia_poster.png"
  },
  "mahogany": {
   "checked": "2026-12-18",
@@ -2376,8 +2715,9 @@
   "url": "https://upload.wikimedia.org/wikipedia/en/0/0b/Makkal_Kaavalan_poster.jpg"
  },
  "maltese falcon": {
-  "checked": "2026-12-15",
-  "url": ""
+  "checked": "2026-12-22",
+  "tmdb": true,
+  "url": "https://image.tmdb.org/t/p/w342/bf4o6Uzw5wqLjdKwRuiDrN1xyvl.jpg"
  },
  "maltese falcon 85th anniversary": {
   "checked": "2026-11-30",
@@ -2388,8 +2728,9 @@
   "url": "https://upload.wikimedia.org/wikipedia/en/8/87/Man-of-marble-poster.jpg"
  },
  "man s castle|1933": {
-  "checked": "2026-12-10",
-  "url": ""
+  "checked": "2026-12-22",
+  "tmdb": true,
+  "url": "https://image.tmdb.org/t/p/w342/v1FnexSyXDvR7V5ugPXGXve7B8c.jpg"
  },
  "man who shot liberty valance": {
   "checked": "2026-11-29",
@@ -2416,7 +2757,8 @@
   "url": "https://upload.wikimedia.org/wikipedia/en/a/a7/L%26H_Babes_in_Toyland_1934.jpg"
  },
  "marie antoinette": {
-  "checked": "2026-12-13",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "marnie": {
@@ -2432,7 +2774,8 @@
   "url": "https://upload.wikimedia.org/wikipedia/en/b/bd/Mars_attacks_ver1.jpg"
  },
  "martin": {
-  "checked": "2026-12-20",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "marty supreme 3 pm 7 pm": {
@@ -2464,11 +2807,13 @@
   "url": ""
  },
  "metropolis": {
-  "checked": "2026-12-15",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "metropolitan": {
-  "checked": "2026-12-14",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "metropolitan opera samson et dalila encore": {
@@ -2480,7 +2825,8 @@
   "url": ""
  },
  "miami vice director s final cut": {
-  "checked": "2026-12-17",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "midnight cowboy": {
@@ -2503,12 +2849,21 @@
   "checked": "2026-11-29",
   "url": ""
  },
+ "millennium mambo": {
+  "checked": "2026-12-22",
+  "url": "https://upload.wikimedia.org/wikipedia/en/8/89/Millennium_mambo.jpg"
+ },
+ "mind game": {
+  "checked": "2026-12-22",
+  "url": "https://upload.wikimedia.org/wikipedia/en/2/26/Mindgame-2004-poster.jpg"
+ },
  "minecraft at the paley museum": {
   "checked": "2026-11-29",
   "url": ""
  },
  "mini meetup an orphans xmas eve a movie and dinner with friends": {
-  "checked": "2026-12-10",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "minnellis": {
@@ -2524,19 +2879,23 @@
   "url": ""
  },
  "minotaur": {
-  "checked": "2026-12-14",
-  "url": ""
+  "checked": "2026-12-22",
+  "tmdb": true,
+  "url": "https://image.tmdb.org/t/p/w342/bM37B5CuMWrPyGPpNsKzTGict4Q.jpg"
  },
  "minotaur oscar shortlisted": {
-  "checked": "2026-12-17",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "mishima a life in four chapters": {
-  "checked": "2026-12-12",
-  "url": ""
+  "checked": "2026-12-22",
+  "tmdb": true,
+  "url": "https://image.tmdb.org/t/p/w342/4kIXsE4SwUjO0eUqpolsHNO5GLH.jpg"
  },
  "mission bay french bulldog meetup": {
-  "checked": "2026-12-12",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "moca x nyaff film club full moon in new york": {
@@ -2566,6 +2925,10 @@
  "monty python s life of brian": {
   "checked": "2026-12-09",
   "url": "https://upload.wikimedia.org/wikipedia/en/1/18/Lifeofbrianfilmposter.jpg"
+ },
+ "moolaad": {
+  "checked": "2026-12-22",
+  "url": "https://upload.wikimedia.org/wikipedia/en/b/b9/Moolaad%C3%A9_%28film%29.jpg"
  },
  "most wonderful time shorts program": {
   "checked": "2026-12-04",
@@ -2620,7 +2983,8 @@
   "url": "https://upload.wikimedia.org/wikipedia/en/3/30/Daddy%27s_Home_official_poster.png"
  },
  "movie screening summer of 94": {
-  "checked": "2026-12-13",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "movie screening superman|2025": {
@@ -2632,11 +2996,13 @@
   "url": "https://upload.wikimedia.org/wikipedia/en/9/90/Thunderbolts%2A_poster.jpg"
  },
  "movie time abominable": {
-  "checked": "2026-12-10",
-  "url": ""
+  "checked": "2026-12-22",
+  "tmdb": true,
+  "url": "https://image.tmdb.org/t/p/w342/20djTLqppfBx5WYA67Y300S6aPD.jpg"
  },
  "movie time frozen": {
-  "checked": "2026-12-10",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "movie time frozen ii": {
@@ -2684,7 +3050,8 @@
   "url": "https://upload.wikimedia.org/wikipedia/en/b/b7/Museum_Hours_poster.jpg"
  },
  "music with roots in the aether landscape with philip glass": {
-  "checked": "2026-12-12",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "my cousin vinny": {
@@ -2696,7 +3063,8 @@
   "url": ""
  },
  "my man godfrey screening and discussion": {
-  "checked": "2026-12-12",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "my neighbor totoro": {
@@ -2709,6 +3077,7 @@
  },
  "mystic river": {
   "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "n ked movie night w the bate coach": {
@@ -2716,8 +3085,9 @@
   "url": ""
  },
  "nam june paik moon is the oldest tv": {
-  "checked": "2026-12-19",
-  "url": ""
+  "checked": "2026-12-22",
+  "tmdb": true,
+  "url": "https://image.tmdb.org/t/p/w342/ceqIRL4BfHguTnlLz00wNlc8uAN.jpg"
  },
  "narrow rooms terence davies trilogy": {
   "checked": "2026-12-14",
@@ -2744,7 +3114,8 @@
   "url": ""
  },
  "naza oscar shortlisted": {
-  "checked": "2026-12-17",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "nelly and monsieur arnaud post film conversation with star emmanuelle b art co presented by villa albertine": {
@@ -2787,6 +3158,11 @@
   "checked": "2026-12-10",
   "url": ""
  },
+ "new people yi yi": {
+  "checked": "2026-12-22",
+  "tmdb": true,
+  "url": ""
+ },
  "new york new york": {
   "checked": "2026-11-29",
   "url": ""
@@ -2827,6 +3203,10 @@
   "checked": "2026-11-29",
   "url": ""
  },
+ "no home movie": {
+  "checked": "2026-12-22",
+  "url": "https://upload.wikimedia.org/wikipedia/en/2/20/No_Home_Movie.jpg"
+ },
  "no title": {
   "checked": "2026-12-14",
   "url": ""
@@ -2836,7 +3216,8 @@
   "url": "https://upload.wikimedia.org/wikipedia/en/7/78/Norma_rae_ver2.jpg"
  },
  "north star mark di suvero": {
-  "checked": "2026-12-12",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "notebook": {
@@ -2844,8 +3225,9 @@
   "url": "https://upload.wikimedia.org/wikipedia/en/8/86/Posternotebook.jpg"
  },
  "nothing short of a miracle": {
-  "checked": "2026-12-14",
-  "url": ""
+  "checked": "2026-12-22",
+  "tmdb": true,
+  "url": "https://image.tmdb.org/t/p/w342/mWPCpU86TLzM4Dfwvo4fJRquSBI.jpg"
  },
  "november 1963": {
   "checked": "2026-11-29",
@@ -2856,8 +3238,9 @@
   "url": ""
  },
  "nuisance bear": {
-  "checked": "2026-12-14",
-  "url": ""
+  "checked": "2026-12-22",
+  "tmdb": true,
+  "url": "https://image.tmdb.org/t/p/w342/g423nvfrVSgVi6rQLG91VxYjMUb.jpg"
  },
  "nyc film premiere of bc45": {
   "checked": "2026-11-29",
@@ -2876,7 +3259,8 @@
   "url": ""
  },
  "observando el cielo berlin from dawn to dusk": {
-  "checked": "2026-12-17",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "odyssey": {
@@ -2907,8 +3291,13 @@
   "checked": "2026-12-12",
   "url": ""
  },
+ "once upon a time in the west": {
+  "checked": "2026-12-22",
+  "url": "https://upload.wikimedia.org/wikipedia/en/a/a2/Once_upon_a_Time_in_the_West.jpg"
+ },
  "one in a million documentary screening and discussion": {
-  "checked": "2026-12-18",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "one plus one": {
@@ -2972,7 +3361,8 @@
   "url": ""
  },
  "panelstory or how a housing development is born": {
-  "checked": "2026-11-29",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "panic room": {
@@ -2991,12 +3381,18 @@
   "checked": "2026-12-10",
   "url": "https://upload.wikimedia.org/wikipedia/en/6/61/Paran_film_poster.jpg"
  },
+ "parasite": {
+  "checked": "2026-12-22",
+  "tmdb": true,
+  "url": ""
+ },
  "paris vu par": {
   "checked": "2026-11-29",
   "url": "https://upload.wikimedia.org/wikipedia/en/5/5f/Six_in_Paris_FilmPoster.jpeg"
  },
  "paul grimstad presents pink floyd the wall": {
-  "checked": "2026-12-18",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "peggy": {
@@ -3004,7 +3400,8 @@
   "url": ""
  },
  "penbaringen": {
-  "checked": "2026-12-20",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "personal shopper": {
@@ -3012,7 +3409,13 @@
   "url": "https://upload.wikimedia.org/wikipedia/en/6/67/Personal_Shopper_poster.jpg"
  },
  "peter and the wolf": {
-  "checked": "2026-12-12",
+  "checked": "2026-12-22",
+  "tmdb": true,
+  "url": ""
+ },
+ "phantom thread": {
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "phill niblock winter solstice 2026 6 hours of music and film": {
@@ -3060,8 +3463,9 @@
   "url": ""
  },
  "portrait of jason": {
-  "checked": "2026-12-20",
-  "url": ""
+  "checked": "2026-12-22",
+  "tmdb": true,
+  "url": "https://image.tmdb.org/t/p/w342/w8Zu23Lc2OW4Z0ljMVCYppsCJMp.jpg"
  },
  "portugal the man": {
   "checked": "2026-12-19",
@@ -3072,11 +3476,13 @@
   "url": "https://upload.wikimedia.org/wikipedia/en/8/86/Possible_Love_film_poster.png"
  },
  "possible love oscar shortlisted": {
-  "checked": "2026-12-17",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "post manson cinema shorts pgm": {
-  "checked": "2026-12-12",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "postman always rings twice|1946": {
@@ -3099,6 +3505,11 @@
   "checked": "2026-11-29",
   "url": ""
  },
+ "predator": {
+  "checked": "2026-12-22",
+  "tmdb": true,
+  "url": ""
+ },
  "predator|1987": {
   "checked": "2026-11-30",
   "url": "https://upload.wikimedia.org/wikipedia/en/9/95/Predator_Movie.jpg"
@@ -3112,7 +3523,8 @@
   "url": ""
  },
  "prince of nanawa": {
-  "checked": "2026-12-17",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "princess mononoke": {
@@ -3124,7 +3536,8 @@
   "url": ""
  },
  "psycho": {
-  "checked": "2026-12-17",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "psycho ii": {
@@ -3167,6 +3580,10 @@
   "checked": "2026-11-29",
   "url": ""
  },
+ "ran": {
+  "checked": "2026-12-22",
+  "url": "https://upload.wikimedia.org/wikipedia/en/f/f2/Kuroran.jpg"
+ },
  "rango": {
   "checked": "2026-12-10",
   "url": ""
@@ -3196,7 +3613,8 @@
   "url": "https://upload.wikimedia.org/wikipedia/en/e/e6/Repeat_Performance_poster.jpg"
  },
  "return": {
-  "checked": "2026-12-13",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "return to oz": {
@@ -3208,8 +3626,8 @@
   "url": "https://upload.wikimedia.org/wikipedia/en/b/b6/Twilight_%282008_film%29_poster.jpg"
  },
  "rex a dinosaur s story": {
-  "checked": "2026-11-29",
-  "url": ""
+  "checked": "2026-12-22",
+  "url": "https://upload.wikimedia.org/wikipedia/en/2/21/Rex_-_A_Dinosaur%27s_Story_%281993%29_poster.jpg"
  },
  "rinconada library s holiday movie night polar express": {
   "checked": "2026-12-10",
@@ -3217,11 +3635,17 @@
  },
  "ring": {
   "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "risky business": {
   "checked": "2026-11-29",
   "url": "https://upload.wikimedia.org/wikipedia/en/3/33/Risky_Business.jpg"
+ },
+ "river": {
+  "checked": "2026-12-22",
+  "tmdb": true,
+  "url": ""
  },
  "rock n roll high school": {
   "checked": "2026-11-29",
@@ -3256,7 +3680,8 @@
   "url": "https://upload.wikimedia.org/wikipedia/en/3/32/Rose_2026_film_poster.jpg"
  },
  "rose oscar shortlisted": {
-  "checked": "2026-12-17",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "rossellini 120 at film forum": {
@@ -3268,7 +3693,8 @@
   "url": ""
  },
  "route one usa": {
-  "checked": "2026-12-13",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "ruin my life exclusive movie screener": {
@@ -3276,12 +3702,14 @@
   "url": ""
  },
  "run nation film festival 2026": {
-  "checked": "2026-12-15",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "sacrifice": {
-  "checked": "2026-11-29",
-  "url": ""
+  "checked": "2026-12-22",
+  "tmdb": true,
+  "url": "https://image.tmdb.org/t/p/w342/tiUHvX9cpdcaeSYkcZLo6uyR6Jt.jpg"
  },
  "saga of anatahan": {
   "checked": "2026-12-05",
@@ -3307,6 +3735,10 @@
   "checked": "2026-12-05",
   "url": "https://upload.wikimedia.org/wikipedia/en/8/86/The_Santa_Clause.jpg"
  },
+ "saraband": {
+  "checked": "2026-12-22",
+  "url": "https://upload.wikimedia.org/wikipedia/en/8/8d/Saraband_DVD_cover_art.jpg"
+ },
  "sat cookie exchange at joy s movie home alone": {
   "checked": "2026-12-12",
   "url": "https://upload.wikimedia.org/wikipedia/en/7/76/Home_alone_poster.jpg"
@@ -3316,7 +3748,8 @@
   "url": "https://upload.wikimedia.org/wikipedia/en/4/4c/Holiday_poster.jpg"
  },
  "saturday cinema revel in the light": {
-  "checked": "2026-12-13",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "saturday cinema to kill a mockingbird|1962": {
@@ -3328,7 +3761,8 @@
   "url": "https://upload.wikimedia.org/wikipedia/en/8/8a/Say_Anything.jpg"
  },
  "scarface": {
-  "checked": "2026-12-20",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "scenes from the divide": {
@@ -3364,7 +3798,8 @@
   "url": "https://upload.wikimedia.org/wikipedia/en/a/a5/Serendipity_poster.jpg"
  },
  "seven": {
-  "checked": "2026-12-15",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "seventh seal philosophy and film series": {
@@ -3380,7 +3815,8 @@
   "url": ""
  },
  "she adventures film tour": {
-  "checked": "2026-12-19",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "shining": {
@@ -3412,11 +3848,23 @@
   "url": ""
  },
  "sleepaway camp the midnight mass experience": {
-  "checked": "2026-12-17",
+  "checked": "2026-12-22",
+  "tmdb": true,
+  "url": ""
+ },
+ "sleeping beauty": {
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "smiling mme beudet a question of silence": {
-  "checked": "2026-12-15",
+  "checked": "2026-12-22",
+  "tmdb": true,
+  "url": ""
+ },
+ "snowpiercer": {
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "social life of small urban spaces": {
@@ -3424,7 +3872,8 @@
   "url": ""
  },
  "solaris": {
-  "checked": "2026-12-19",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "somi in conversation with claudia rankine and helga davis": {
@@ -3447,8 +3896,14 @@
   "checked": "2026-11-30",
   "url": "https://upload.wikimedia.org/wikipedia/en/9/9a/Spider-Man_Brand_New_Day_poster.jpg"
  },
+ "spider s stratagem": {
+  "checked": "2026-12-22",
+  "tmdb": true,
+  "url": ""
+ },
  "spirited away": {
   "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "spoons toons booze": {
@@ -3472,11 +3927,13 @@
   "url": ""
  },
  "staff pick now voyager": {
-  "checked": "2026-12-19",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "stalker": {
-  "checked": "2026-11-29",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "stand by me": {
@@ -3488,16 +3945,19 @@
   "url": ""
  },
  "still life train trains 2 a bypass": {
-  "checked": "2026-11-29",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "stone wood witches": {
-  "checked": "2026-12-19",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "straight circle": {
-  "checked": "2026-12-20",
-  "url": ""
+  "checked": "2026-12-22",
+  "tmdb": true,
+  "url": "https://image.tmdb.org/t/p/w342/aFrrPS7RJHkY0l36P1gXir4bP6D.jpg"
  },
  "stromboli": {
   "checked": "2026-11-29",
@@ -3512,7 +3972,8 @@
   "url": ""
  },
  "sunnyside horror society cult movie screening sanger hall": {
-  "checked": "2026-12-14",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "suspiria": {
@@ -3520,7 +3981,8 @@
   "url": ""
  },
  "suspiria screening and discussion": {
-  "checked": "2026-12-17",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "sword in the stone": {
@@ -3531,6 +3993,10 @@
   "checked": "2026-12-10",
   "url": ""
  },
+ "tabu a story of the south seas": {
+  "checked": "2026-12-22",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ea/Tabu_A_Story_of_the_South_Seas_%281949_US_re-release_poster%29.jpg/500px-Tabu_A_Story_of_the_South_Seas_%281949_US_re-release_poster%29.jpg"
+ },
  "tainted horseplay": {
   "checked": "2026-11-29",
   "url": "https://upload.wikimedia.org/wikipedia/en/5/57/A_Hoof_Here%2C_a_Hoof_There.jpg"
@@ -3540,12 +4006,17 @@
   "url": ""
  },
  "take off india cabaret": {
-  "checked": "2026-12-13",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "tangles": {
   "checked": "2026-11-29",
   "url": "https://upload.wikimedia.org/wikipedia/en/0/0f/Tangles_2026_poster.jpg"
+ },
+ "taxi driver": {
+  "checked": "2026-12-22",
+  "url": "https://upload.wikimedia.org/wikipedia/en/3/33/Taxi_Driver_%281976_film_poster%29.jpg"
  },
  "tempest": {
   "checked": "2026-12-14",
@@ -3553,6 +4024,7 @@
  },
  "tenant": {
   "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "tender loving care": {
@@ -3562,6 +4034,10 @@
  "terror terroir": {
   "checked": "2026-11-29",
   "url": ""
+ },
+ "testament of orpheus": {
+  "checked": "2026-12-22",
+  "url": "https://upload.wikimedia.org/wikipedia/en/2/2c/Le_testament_d%27Orph%C3%A9e_%281960%29_poster.jpg"
  },
  "texas chain saw massacre": {
   "checked": "2026-12-12",
@@ -3576,15 +4052,26 @@
   "url": "https://upload.wikimedia.org/wikipedia/en/6/61/Thank_God_It%27s_Friday_%28poster%29.jpg"
  },
  "that day on the beach": {
-  "checked": "2026-12-21",
-  "url": ""
+  "checked": "2026-12-22",
+  "tmdb": true,
+  "url": "https://image.tmdb.org/t/p/w342/83GRYRWEXWkfGbDBIpEhXdEhONA.jpg"
+ },
+ "thief": {
+  "checked": "2026-12-22",
+  "url": "https://upload.wikimedia.org/wikipedia/en/6/65/Thief_1981.jpg"
  },
  "thin blue line": {
-  "checked": "2026-12-12",
-  "url": ""
+  "checked": "2026-12-22",
+  "tmdb": true,
+  "url": "https://image.tmdb.org/t/p/w342/4w4BJk3l8y9gYwPPLRs6uPHOmGL.jpg"
+ },
+ "thin man": {
+  "checked": "2026-12-22",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/7/7e/The_Thin_Man_1934_Poster.jpg"
  },
  "thing": {
-  "checked": "2026-12-17",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "third avenue only the strong survive": {
@@ -3647,12 +4134,19 @@
   "checked": "2026-11-29",
   "url": ""
  },
+ "train": {
+  "checked": "2026-12-22",
+  "tmdb": true,
+  "url": ""
+ },
  "tree of life": {
   "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "trivia night at the pressroom alamo drafthouse 28 liberty": {
   "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "tron": {
@@ -3671,9 +4165,19 @@
   "checked": "2026-11-29",
   "url": ""
  },
+ "umbrellas of cherbourg": {
+  "checked": "2026-12-22",
+  "url": "https://upload.wikimedia.org/wikipedia/en/c/cc/The_Umbrellas_of_Cherbourg_%281964_film%29_poster.jpg"
+ },
  "under the radar eternity": {
-  "checked": "2026-12-17",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
+ },
+ "under the skin": {
+  "checked": "2026-12-22",
+  "tmdb": true,
+  "url": "https://image.tmdb.org/t/p/w342/7f3t069KaNTW0qlIKj0BIcP0B9l.jpg"
  },
  "union town": {
   "checked": "2026-12-02",
@@ -3707,6 +4211,10 @@
   "checked": "2026-11-29",
   "url": "https://upload.wikimedia.org/wikipedia/en/a/a2/Violent_Night_2_poster.jpeg"
  },
+ "viridiana": {
+  "checked": "2026-12-22",
+  "url": "https://upload.wikimedia.org/wikipedia/en/9/9f/Viridiana_cover.jpg"
+ },
  "visitor q": {
   "checked": "2026-12-06",
   "url": "https://upload.wikimedia.org/wikipedia/en/6/64/Visitor_Q_poster.jpg"
@@ -3714,6 +4222,11 @@
  "viva italia": {
   "checked": "2026-12-02",
   "url": "https://upload.wikimedia.org/wikipedia/en/b/b6/I_nuovi_mostri.jpg"
+ },
+ "vive l amour": {
+  "checked": "2026-12-22",
+  "tmdb": true,
+  "url": ""
  },
  "voyage to italy": {
   "checked": "2026-11-29",
@@ -3724,7 +4237,8 @@
   "url": "https://upload.wikimedia.org/wikipedia/en/e/ef/Vrushakarma_%28film%29_poster.jpg"
  },
  "wallace gromit the classic shorts": {
-  "checked": "2026-11-29",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "wallace gromit vengeance most fowl": {
@@ -3772,7 +4286,8 @@
   "url": ""
  },
  "where you find me film screening and q a": {
-  "checked": "2026-12-17",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "white christmas": {
@@ -3787,6 +4302,11 @@
   "checked": "2026-11-29",
   "url": "https://upload.wikimedia.org/wikipedia/en/a/a3/Wicker_poster.jpeg"
  },
+ "wild at heart": {
+  "checked": "2026-12-22",
+  "tmdb": true,
+  "url": ""
+ },
  "wild horse nine": {
   "checked": "2026-11-29",
   "url": "https://upload.wikimedia.org/wikipedia/en/4/44/Wild_Horse_Nine_poster.jpeg"
@@ -3800,7 +4320,8 @@
   "url": "https://upload.wikimedia.org/wikipedia/en/7/76/Home_alone_poster.jpg"
  },
  "winter movie at the library": {
-  "checked": "2026-12-10",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "winter movie nights christmas vacation": {
@@ -3820,7 +4341,8 @@
   "url": "https://upload.wikimedia.org/wikipedia/en/5/5e/Wizards-movie-poster-md.jpg"
  },
  "wolf s hole": {
-  "checked": "2026-11-29",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "woman in white": {
@@ -3828,11 +4350,13 @@
   "url": ""
  },
  "wood street film screening and discussion": {
-  "checked": "2026-12-19",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "workers peasants": {
-  "checked": "2026-12-20",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "workshop mini shrink film ornaments": {
@@ -3844,8 +4368,9 @@
   "url": ""
  },
  "worst person in the world": {
-  "checked": "2026-12-19",
-  "url": ""
+  "checked": "2026-12-22",
+  "tmdb": true,
+  "url": "https://image.tmdb.org/t/p/w342/1NxGNQchGBTHXJ6RShLY1IlZqWn.jpg"
  },
  "wreck of the new york subways special surprise": {
   "checked": "2026-12-09",
@@ -3855,8 +4380,14 @@
   "checked": "2026-11-29",
   "url": ""
  },
+ "written on the wind": {
+  "checked": "2026-12-22",
+  "tmdb": true,
+  "url": ""
+ },
  "x": {
   "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "yeh prem mol liya": {
@@ -3876,19 +4407,23 @@
   "url": ""
  },
  "yountville short film festival": {
-  "checked": "2026-12-20",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "your new favorite movie": {
-  "checked": "2026-12-15",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "youth": {
-  "checked": "2026-12-20",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "youth documentary premiere and winter celebration 2027": {
-  "checked": "2026-12-14",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "zero a d the birth of christ": {
@@ -3896,7 +4431,8 @@
   "url": "https://upload.wikimedia.org/wikipedia/en/8/83/Zero_A._D._poster.jpg"
  },
  "zhang yimou s raise the red lantern": {
-  "checked": "2026-12-10",
+  "checked": "2026-12-22",
+  "tmdb": true,
   "url": ""
  },
  "zi": {
