@@ -1,0 +1,34 @@
+# Temporary, on the prototype branch only: pictures of the prototype on real listings.
+name: Prototype pictures
+on:
+  push:
+    branches: [proto/follow-venues]
+permissions:
+  contents: write
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Build a small site and take the pictures
+        run: |
+          git fetch --depth 1 origin data
+          git show FETCH_HEAD:events.json > "$RUNNER_TEMP/events.json"
+          python proto-tmp/sample.py "$RUNNER_TEMP/events.json" "$RUNNER_TEMP/site"
+          mkdir -p proto-tmp/shots && rm -f proto-tmp/shots/*
+          (cd "$RUNNER_TEMP/site" && python -m http.server 8123 >/dev/null 2>&1 &)
+          sleep 2
+          node tests/browser/follow_page.mjs "$(which google-chrome)" http://127.0.0.1:8123/ 9333 the-bell-house bossa-nova-civic-club bushwick proto-tmp/shots \
+            v.smalls-jazz-club,v.comedy-cellar,v.joes-pub | tee proto-tmp/shots/result.json
+      - name: Keep the pictures on this branch
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A proto-tmp/shots && git commit -m "Prototype pictures" && git push origin HEAD:proto/follow-venues

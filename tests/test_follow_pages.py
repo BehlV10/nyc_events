@@ -1,0 +1,157 @@
+"""PROTOTYPE: following venues and neighborhoods (follow_pages.py)."""
+import datetime as dt
+import functools
+import http.server
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import threading
+import unittest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+
+import event_pages  # noqa: E402
+import follow_pages as F  # noqa: E402
+import neighborhood_pages as N  # noqa: E402
+import template  # noqa: E402
+import venue_pages as V  # noqa: E402
+from scrapers import EASTERN  # noqa: E402
+
+SITE = "https://nycfunevents.com"
+
+
+def feed():
+    day = dt.datetime.now(EASTERN).replace(hour=20, minute=0, second=0, microsecond=0) + dt.timedelta(days=1)
+    ev = lambda name, venue, address, n: {  # noqa: E731
+        "name": name, "venue": venue, "address": address, "date": (day + dt.timedelta(days=n)).isoformat(), "category": "music",
+        "price": "$20", "url": f"https://example.com/{re.sub('[^a-z]+', '-', name.lower())}-{n}"}
+    return [{"venue": "Test feed", "url": "https://example.com/", "events":
+             [ev(f"Band {'ABCDEFGH'[i]}", "Bowery Ballroom", "6 Delancey St, New York, NY", i) for i in range(5)]
+             + [ev(f"Trio {'ABCDEFGH'[i]}", "Mercury Lounge", "217 E Houston St, New York, NY", i) for i in range(4)]}]
+
+
+def build(d):
+    dated, _tba, _ongoing = template.group_by_date(feed())
+    venues = V.venue_index(dated)
+    pages = event_pages.event_page_index(dated)
+    event_pages.tag_pages([e for _d, evs in dated for e in evs], pages)
+    hoods = N.neighborhood_index(dated)
+    V.write_venue_pages(d, venues, SITE)
+    N.write_neighborhood_pages(d, hoods, SITE, pages)
+    return venues, hoods, F.write_follow_pages(d, venues, hoods, SITE)
+
+
+class Files(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.d = cls.tmp.name
+        cls.venues, cls.hoods, cls.written = build(cls.d)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def read(self, *p):
+        with open(os.path.join(self.d, *p), encoding="utf-8") as f:
+            return f.read()
+
+    def test_every_venue_page_has_a_button_and_its_events(self):
+        page = self.read("venues", "bowery-ballroom", "index.html")
+        self.assertIn('data-fol="v:bowery-ballroom" data-name="Bowery Ballroom" data-ll="40.72040,-73.99340"', page)
+        self.assertIn("my-venues/follow.js?v=" + F.version(), page)
+        nxt = json.loads(self.read("venues", "bowery-ballroom", "next.json"))
+        self.assertEqual((nxt["name"], nxt["n"], len(nxt["rows"])), ("Bowery Ballroom", 5, 5))
+        self.assertEqual(nxt["rows"][0]["vh"], "venues/bowery-ballroom/")
+        self.assertTrue(all(r.get("pg") for r in nxt["rows"]))
+
+    def test_neighborhood_page_has_a_button(self):
+        self.assertIn('data-fol="a:lower-east-side"', self.read("neighborhoods", "lower-east-side", "index.html"))
+
+    def test_places_lists_what_is_open_and_what_is_quiet(self):
+        p = json.loads(self.read("my-venues", "places.json"))
+        self.assertEqual([v[0] for v in p["v"]], ["bowery-ballroom", "mercury-lounge"])
+        self.assertIn("smalls-jazz-club", p["quiet"])
+        self.assertNotIn("bowery-ballroom", p["quiet"])
+
+    def test_page_stays_out_of_search(self):
+        self.assertRegex(self.read("my-venues", "index.html"), r'<meta name="robots" content="noindex')
+
+    def test_busy_venue_keeps_two_full_weeks(self):
+        v = self.venues["bowery-ballroom"]
+        e = v["events"][0]
+        many = [dict(e, _time=e["_time"] + dt.timedelta(hours=3 * i)) for i in range(200)]
+        self.assertEqual(len(F.next_events(dict(v, events=many))["rows"]), F.FULL_DAYS * 8)
+
+    def test_a_bad_moves_file_moves_nothing(self):
+        path = os.path.join(self.d, "moves.json")
+        for text in ("[1]", "{", ""):
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(text)
+            self.assertEqual(F.load_moves(path), {})
+
+    def test_moves_point_at_venues_we_know(self):
+        known = F.known_slugs()
+        for old, new in F.load_moves().items():
+            self.assertNotIn(old, known, old)
+            self.assertIn(new, known, new)
+
+    def test_a_shared_link_never_becomes_html(self):
+        """#add= is written by whoever sent it: page names only, and names shown with textContent."""
+        self.assertIn(r"/^[va]\.[a-z0-9-]{1,90}$/.test(x)", F.PAGE_JS)
+        after = F.PAGE_JS[F.PAGE_JS.index("function readLink"):]
+        self.assertNotIn("innerHTML", after)
+
+    def test_not_committed(self):
+        with open(os.path.join(ROOT, ".gitignore"), encoding="utf-8") as f:
+            self.assertIn("/my-venues/\n", f.read())
+
+
+class InBrowser(unittest.TestCase):
+    """tests/browser/follow_page.mjs. Skipped without node or Chrome."""
+
+    def test_follow_read_move_and_rename(self):
+        from test_hub_filters_browser import _chrome, _free_port
+        chrome, node = _chrome(), shutil.which("node")
+        if not (chrome and node):
+            self.skipTest("needs node and Chrome")
+        with tempfile.TemporaryDirectory() as d:
+            build(d)
+            with open(os.path.join(d, "index.html"), "w", encoding="utf-8") as f:
+                f.write("<!doctype html><title>x</title>")
+            handler = type("Quiet", (http.server.SimpleHTTPRequestHandler,), {"log_message": lambda *a: None})
+            httpd = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(handler, directory=d))
+            threading.Thread(target=httpd.serve_forever, daemon=True).start()
+            try:
+                proc = subprocess.run([node, os.path.join(ROOT, "tests", "browser", "follow_page.mjs"), chrome, f"http://127.0.0.1:{httpd.server_address[1]}/",
+                                       str(_free_port()), "bowery-ballroom", "mercury-lounge", "lower-east-side"], capture_output=True, text=True, timeout=120)
+            finally:
+                httpd.shutdown()
+                httpd.server_close()
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        r = json.loads(proc.stdout.strip().splitlines()[-1])
+        three = ["v:bowery-ballroom", "a:lower-east-side", "v:mercury-lounge"]
+        self.assertEqual(r["pageErrors"], [], r)
+        self.assertEqual((r["venue"]["was"], r["venue"]["now"], r["venue"]["pill"]), ("♡ Follow", "♥ Following", "♥ My venues (1)"), r)
+        self.assertEqual(r["panel"], {"text": "♡ Follow Mercury Lounge", "now": "♥ Following Mercury Lounge"}, r)
+        self.assertEqual(r["saved"], three, r)
+        self.assertEqual(r["mine"]["places"], ["Bowery Ballroom", "Lower East Side", "Mercury Lounge"], r)
+        self.assertIn("9 events coming up at 2 venues and 1 neighborhood", r["mine"]["sub"], r)
+        self.assertIn("Following", r["mypanel"], r)
+        self.assertTrue(r["empty"]["shown"], r)
+        self.assertEqual(r["asked"], {"title": "Follow these 3 places on this device?", "saved": []}, r)
+        self.assertEqual((r["added"]["saved"], r["added"]["hash"]), (three, ""), r)
+        for part in ("mine", "empty", "added"):
+            self.assertLessEqual(r[part]["overflow"], 0, r)
+        self.assertEqual(r["moved"]["saved"], ["v:bowery-ballroom", "v:closed-cafe"], r)
+        self.assertIn("is now listed as Bowery Ballroom", r["moved"]["note"], r)
+        self.assertIn("Nothing listed right now", r["moved"]["quiet"][1], r)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -10,6 +10,8 @@ The theme lands on <html data-theme="light|dark"> before the page paints. Each p
 designed in, all scoped to [data-theme=...].
 """
 
+import follow_pages
+
 THEME_HEAD_JS = """<script>
 (function () {
   var t = null;
@@ -43,6 +45,7 @@ SITE_JS = """<script>
   var logo = document.querySelector('header .logo'), root = logo ? logo.getAttribute('href') : '/';
   // The Bay Area pages keep their own schedule (cities.py storage_prefix), shown on their own calendar
   var SF = location.pathname.indexOf('/sanfrancisco/') === 0, PRE = SF ? 'sf_' : '', KEYS = PRE + 'nyc_starred_events', ROWS = PRE + 'nyc_schedule_events';
+  if (!SF) { var fol = document.createElement('script'); fol.src = root + 'my-venues/follow.js?v=FOLLOW_V'; document.body.appendChild(fol); }   // follow_pages.py
   function read(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v || d; } catch (e) { return d; } }
   function info(b) {
     try { var a = JSON.parse(b.getAttribute('data-star')); return { key: a[4] + '|' + (a[1] || '') + '|' + a[0], row: a }; } catch (e) { return null; }
@@ -96,6 +99,8 @@ SITE_JS = """<script>
 })();
 </script>"""
 
+SITE_JS = SITE_JS.replace("FOLLOW_V", follow_pages.version())
+
 THEME_TOGGLE_JS = SITE_JS + """<script>
 (function () {
   var b = document.getElementById('hub-theme-toggle');
@@ -137,7 +142,7 @@ MORE_CSS = """
   }
 """
 
-SITE_CSS = MORE_CSS + """
+SITE_CSS = MORE_CSS + follow_pages.CSS + """
   .skip-link { position:absolute; left:-9999px; top:0; z-index:1000; background:var(--accent); color:#0c0e14; padding:12px 18px; border-radius:0 0 10px 0; font-weight:700; }
   .skip-link:focus { left:0; }
   main:focus { outline:none; }

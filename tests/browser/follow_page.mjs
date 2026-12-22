@@ -1,0 +1,104 @@
+// Headless-Chrome end-to-end check of following (follow_pages.py).
+//   node tests/browser/follow_page.mjs <chrome> <site root url> <cdp_port> <venue slug> <second slug> <area slug> [screenshot folder] [more, for the pictures]
+// Follows a venue and a neighborhood from their pages, reads /my-venues/, opens a listing's panel, moves the list with a link,
+// and follows a venue that has since been renamed. With a folder, saves pictures of each step at phone and computer width.
+import { spawn } from "node:child_process";
+import { writeFileSync } from "node:fs";
+
+const [,, chromePath, root, port, venue, second, area, shots, extra] = process.argv;
+const chrome = spawn(chromePath, ["--headless=new", "--no-sandbox", "--hide-scrollbars", `--remote-debugging-port=${port}`,
+  `--user-data-dir=${process.env.TMPDIR || "/tmp"}/follow-page-${port}`, "--no-first-run", "about:blank"], { stdio: "ignore" });
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const done = (out, code = 0) => { console.log(JSON.stringify(out)); chrome.kill(); process.exit(code); };
+setTimeout(() => done({ error: "timeout" }, 1), 110000);
+
+let targets;
+for (let i = 0; i < 80 && !targets; i++) {
+  try { targets = await (await fetch(`http://127.0.0.1:${port}/json`)).json(); } catch { await sleep(250); }
+}
+if (!targets) done({ error: "chrome did not start" }, 1);
+const ws = new WebSocket(targets.find(t => t.type === "page").webSocketDebuggerUrl);
+await new Promise(r => (ws.onopen = r));
+let id = 0;
+const pending = new Map(), pageErrors = [];
+ws.onmessage = m => {
+  const d = JSON.parse(m.data);
+  if (d.method === "Runtime.exceptionThrown") pageErrors.push(d.params?.exceptionDetails?.exception?.description || d.params?.exceptionDetails?.text || "error");
+  if (pending.has(d.id)) { pending.get(d.id)(d); pending.delete(d.id); }
+};
+const send = (method, params = {}) => new Promise(r => { const i = ++id; pending.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
+const run = async expression => {
+  const r = (await send("Runtime.evaluate", { awaitPromise: true, returnByValue: true, userGesture: true, expression })).result;
+  if (r.exceptionDetails) done({ error: r.exceptionDetails.exception?.description || "eval error", expression: expression.slice(0, 200), pageErrors }, 1);
+  return r.result.value;
+};
+const size = (width, height, mobile) => send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: shots ? 2 : 1, mobile });
+const go = async path => { await send("Page.navigate", { url: "about:blank" }); await send("Page.navigate", { url: root + path }); await sleep(1500); };
+const shot = async (name, full = 0) => {
+  if (!shots) return;
+  await sleep(300);
+  const clip = full ? { clip: { x: 0, y: 0, width: await run("innerWidth"), height: Math.min(full, await run("document.documentElement.scrollHeight")), scale: 1 }, captureBeyondViewport: true } : {};
+  writeFileSync(`${shots}/${name}.png`, Buffer.from((await send("Page.captureScreenshot", { format: "png", ...clip })).result.data, "base64"));
+};
+const list = `Object.keys((JSON.parse(localStorage.getItem('nyc_following') || '{}').p) || {})`;
+const overflow = `document.documentElement.scrollWidth - innerWidth`;
+
+await send("Page.enable");
+await send("Runtime.enable");
+await size(1440, 900, false);
+const out = {};
+await go(`venues/${venue}/`);
+await shot("desktop-venue-before");
+out.venue = await run(`(async () => { const b = document.querySelector('.fol[data-fol]'), was = b.textContent; b.click(); await new Promise(r => setTimeout(r, 200));
+  return { was, now: b.textContent, pill: document.querySelector('.my-venues-pill').textContent, toast: document.querySelector('.fol-toast').textContent }; })()`);
+await shot("desktop-venue");
+await go(`neighborhoods/${area}/`);
+out.panel = await run(`(async () => { document.querySelector('.fol[data-fol]').click();
+  const li = [...document.querySelectorAll('#hood-list .ev')].find(x => x.querySelector('.ev-v a[href*="venues/${second}/"]'));
+  li.querySelector('h3 a').click(); await new Promise(r => setTimeout(r, 700));
+  const b = document.querySelector('dialog.ev-panel[open] .fol'), text = b && b.textContent; if (b) b.click(); return { text, now: b && b.textContent }; })()`);
+await shot("desktop-panel");
+out.saved = await run(list);
+if (extra) { await go(`my-venues/#add=${extra}`); await run("document.getElementById('mv-import-yes').click()"); await sleep(900); }
+await go("my-venues/");
+out.mine = await run(`({ sub: document.getElementById('mv-sub').textContent, rows: document.querySelectorAll('#mv-list .ev').length,
+  places: [...document.querySelectorAll('#mv-places b')].map(e => e.textContent), link: document.getElementById('mv-link').value.split('#')[1], overflow: ${overflow} })`);
+await shot("desktop", 1500);
+out.mypanel = await run(`(async () => { document.querySelector('#mv-list .ev h3 a').click(); await new Promise(r => setTimeout(r, 500));
+  const d = document.querySelector('dialog.ev-panel[open]'), t = d && d.querySelector('.fol') ? d.querySelector('.fol').textContent : ''; if (d) d.close(); return t; })()`);
+
+// The same list on a phone that has nothing saved yet
+await run("localStorage.clear()");
+await size(390, 844, true);
+await go("my-venues/");
+out.empty = await run(`({ shown: !document.getElementById('mv-empty').hidden, offers: document.querySelectorAll('#mv-empty .fol').length, overflow: ${overflow} })`);
+await shot("phone-empty");
+await go(`my-venues/#${out.mine.link}`);
+out.asked = await run(`({ title: document.getElementById('mv-import-title').textContent, saved: ${list} })`);
+await shot("phone-link");
+out.added = await run(`(async () => { document.getElementById('mv-import-yes').click(); await new Promise(r => setTimeout(r, 900)); return { saved: ${list}, hash: location.hash, overflow: ${overflow} }; })()`);
+await run(`document.querySelectorAll('.fol-toast').forEach(e => e.remove())`);
+await shot("phone", 1700);
+await go(`venues/${venue}/`);
+await shot("phone-venue");
+await go(`neighborhoods/${area}/`);
+await shot("phone-area");
+await go("");
+out.home = await run(`(async () => { const li = [...document.querySelectorAll('.event[data-lat]')].find(x => x.offsetWidth && x.querySelector('a.venue-link[href^="venues/"]')); if (!li) return null;
+  li.querySelector('.star-btn').click(); li.querySelector('.when').click(); await new Promise(r => setTimeout(r, 800));
+  const d = document.querySelector('dialog.ev-panel[open]'); return { fol: d && d.querySelector('.fol') ? d.querySelector('.fol').textContent : '' }; })()`);
+if (out.home) {
+  await shot("phone-panel");
+  out.bar = await run(`(async () => { document.querySelector('dialog.ev-panel[open]')?.close(); await new Promise(r => setTimeout(r, 300)); const b = document.getElementById('schedule-bar').getBoundingClientRect();
+    return { text: document.getElementById('schedule-bar').textContent.replace(/\\s+/g, ' ').trim(), left: b.left, right: innerWidth - b.right, pill: !!document.querySelector('.my-venues-pill:not([hidden])') }; })()`);
+  await shot("phone-home");
+}
+
+// Followed under a name the site no longer uses
+out.renamed = await run(`(async () => { const P = await (await fetch('${root}my-venues/places.json')).json(), v = P.v.find(x => x[0] === '${venue}');
+  localStorage.setItem('nyc_following', JSON.stringify({ v: 1, p: { 'v:an-old-name': { n: 'Old ' + v[1], ll: v[4], t: 5 }, 'v:closed-cafe': { n: 'Closed Cafe', ll: '40.1,-73.1', t: 6 } } })); return v[1]; })()`);
+await go("my-venues/");
+await sleep(500);
+out.moved = await run(`({ saved: ${list}, note: document.getElementById('mv-note').textContent, quiet: [...document.querySelectorAll('#mv-places small')].map(e => e.textContent) })`);
+await shot("phone-renamed");
+done({ ...out, pageErrors });

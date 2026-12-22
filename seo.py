@@ -1681,12 +1681,18 @@ def write_seo_files(base_dir, dated, total_events, n_sources, site_url=None, ven
         import neighborhood_pages
         event_index = event_pages.event_page_index(dated)   # one index, so the details panels only name pages that get written
         event_pages.tag_pages([e for _d, evs in dated for e in evs], event_index)
+        hoods = neighborhood_pages.neighborhood_index(dated)
         hw, hood_sitemap = neighborhood_pages.write_neighborhood_pages(
-            base_dir, neighborhood_pages.neighborhood_index(dated), site_url, event_index)
+            base_dir, hoods, site_url, event_index)
         written.extend(hw)
         venue_sitemap = list(venue_sitemap) + hood_sitemap
     except Exception as e:  # noqa: BLE001 - neighbourhood pages are extra; never block the hubs
         print(f"Warning: failed to write neighborhood pages: {e}")
+    try:  # /my-venues/ and the follow buttons' files, from the two sets of pages above
+        import follow_pages
+        written.extend(follow_pages.write_follow_pages(base_dir, venues, hoods, site_url))
+    except Exception as e:  # noqa: BLE001 - following is extra too
+        print(f"Warning: failed to write the follow pages: {e}")
     try:  # one page per event for Google's event results (the cards still link to each source)
         import event_pages
         ew, event_sitemap = event_pages.write_event_pages(base_dir, dated, site_url, pages=event_index)
