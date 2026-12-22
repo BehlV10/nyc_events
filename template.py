@@ -48,6 +48,7 @@ from scrapers import (
     special_note,
     is_service_ad,
     fix_doubled_url,
+    is_wrong_listing,
     sanitize_event_url,
     BROADWAY_THEATRES,
     CINEMA_VENUES,
@@ -3305,7 +3306,7 @@ def group_by_date(results, include_film_only=False):
             if _AIRPORT_VENUE_RE.search(str(e.get("venue") or "")):
                 continue  # travel packages that "depart" from JFK, whatever the feed
             n_low = (e.get("name") or "").lower()
-            if online_only(e):
+            if is_wrong_listing(e) or online_only(e):
                 continue
             if re.search(r"\bmerch(?:andise)?\s+(?:bundle|pre-?order)\b", n_low):
                 continue

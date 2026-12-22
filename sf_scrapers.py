@@ -2801,8 +2801,20 @@ _BAY_AREA_SWING_AND_DANCE = [
     ("Bissap Baobab Afrobeat & Salsa Social (Fri)", 4, 22, 0, "Bissap Baobab", "2243 Mission St, San Francisco, CA 94110", 37.7610, -122.4191, "$10", "https://www.bissapbaobab.com/"),
     ("Alberto's Nightclub Salsa & Bachata (Thu)", 3, 20, 30, "Alberto's Nightclub", "736 W Dana St, Mountain View, CA 94041", 37.3924, -122.0789, "$15", "https://www.albertos.com/"),
     ("Alberto's Nightclub Salsa & Bachata (Fri)", 4, 21, 0, "Alberto's Nightclub", "736 W Dana St, Mountain View, CA 94041", 37.3924, -122.0789, "$15", "https://www.albertos.com/"),
-    ("BACDS Bay Area Contra & English Country Dance", 5, 20, 0, "BACDS Dance Hall (Bay Area)", "2240 Piedmont Ave, Berkeley, CA 94720", 37.8700, -122.2508, "$15", "https://www.bacds.org/calendar/"),
 ]
+
+
+def scrape_bacds(url, ua):
+    """Bay Area Country Dance Society: its own feed of contra and English dances. Halls, towns and
+    times differ every week. Titles read "Berkeley English: <caller>", so "Dance" is added."""
+    events = scrape_ics_sf(url, ua, venue="Bay Area Country Dance Society", category="dance",
+                           event_url="https://bacds.org/", use_location=True, skip_pattern=r"\bcamp\b")
+    for e in events:
+        series, sep, caller = e["name"].partition(":")
+        if not re.search(r"\b(?:dance|ball)\b", series, re.I):
+            e["name"] = f"{series} Dance{sep}{caller}"
+        e["category"] = "dance"
+    return events
 
 
 def scrape_bay_area_swing_and_dance(_url, _ua):
@@ -3364,6 +3376,7 @@ SF_VENUES = [
     {"name": "Marin County Free Library", "url": "https://marinlibrary.bibliocommons.com/v2/events", "ua": UA_CHROME, "scraper": scrape_bibliocommons_sf, "kwargs": {"lib_id": "marinlibrary", "city_suffix": "Marin County, CA", "max_pages": 10}},
     # --- Bay Area Social Dancing, Swing, Trivia & Board Games ---
     {"name": "Bay Area Swing & Social Dancing", "url": "https://www.lindyinthepark.com/", "ua": UA_CHROME, "scraper": scrape_bay_area_swing_and_dance},
+    {"name": "Bay Area Country Dance Society", "url": "https://bacds.org/ical", "ua": UA_CHROME, "scraper": scrape_bacds},
     {"name": "Bay Area Pub Trivia", "url": "https://www.brainstormer.com/", "ua": UA_CHROME, "scraper": scrape_bay_area_trivia},
     {"name": "Bay Area Board Games", "url": "https://thegamepost.com/", "ua": UA_CHROME, "scraper": scrape_bay_area_board_games},
     # --- Direct Bay Area Venue Scrapers ---

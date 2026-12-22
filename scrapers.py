@@ -1114,12 +1114,39 @@ def fix_doubled_url(url):
 DEAD_EVENT_DOMAINS = set()
 
 
+# Links that arrive cut short or point at a page that has moved, each checked in a browser on
+# 2026-12-21. DoNYC drops the first part of some hosts ("co.uk/e/..." for eventbrite.co.uk).
+_MOVED_PAGES = [(re.compile(p, re.I), good) for p, good in (
+    (r"^https?://(co\.uk|com\.au|co\.nz|com\.br|com\.mx)/(?=e/)", r"https://www.eventbrite.\1/"),
+    (r"^https?://blackbaudhosting\.com/(\d+)/", r"https://\1.blackbaudhosting.com/\1/"),
+    (r"^https?://(?:www\.)?citywinery\.com/event/", "https://tickets.citywinery.com/event/"),
+    (r"^(https://us\.atgtickets\.com/events/wicked-in-concert/)$", r"\1orpheum-theatre/"),
+    (r"^https?://recpark\.sf\.gov/Calendar\.aspx\?CID=29$", "https://recpark.sf.gov/Calendar.aspx"),
+    (r"^https?://(?:www\.)?franklinparkbrooklyn\.com/?$", "https://www.nyctrivialist.com/venue/franklin-park"),
+)]
+
+# Listings a source gets wrong, by title and venue/address.
+_WRONG_LISTING_RES = [(re.compile(t, re.I), re.compile(p, re.I)) for t, p in (
+    (r"^aea annual meeting washington", r"marriott marquis|1535 broadway"),  # it is in Washington, DC
+    (r"", r"\bparsons paris\b|\brue saint-roch\b"),  # The New School's campus in France
+    (r"^bacds bay area contra", r""),  # a typed-in weekly guess; scrape_bacds reads the real calendar
+    (r"^a clinical research study program\b", r"stanford"),  # a call for patients, listed every day
+)]
+
+
+def is_wrong_listing(e):
+    place = f"{e.get('venue') or ''} {e.get('address') or ''}"
+    return any(t.search((e.get("name") or "").strip()) and p.search(place) for t, p in _WRONG_LISTING_RES)
+
+
 def sanitize_event_url(url, fallback=None):
     """Return a usable absolute event URL, or `fallback` when the scraped link is broken:
     Cloudflare email-obfuscation paths, relative paths, or known-dead domains."""
     if not url:
         return fallback
     u = url.strip()
+    for pat, good in _MOVED_PAGES:
+        u = pat.sub(good, u)
     if not re.match(r"^https?://", u, re.I) or "/cdn-cgi/l/email-protection" in u:
         return fallback
     host = re.sub(r"^https?://(?:www\.)?", "", u, flags=re.I).split("/")[0].split("?")[0].lower()
@@ -5627,9 +5654,16 @@ def scrape_new_school(url, ua):
             continue
         if dt < now_utc:
             # Recurring / multi-day series keep their original first_date; advance to the next upcoming tns_dates entry.
-            future_ts = [ts for ts in (h.get("tns_dates") or []) if isinstance(ts, (int, float)) and ts >= now_ms]
-            if future_ts:
-                dt = datetime.fromtimestamp(min(future_ts) / 1000.0, tz=timezone.utc)
+            # The index pads a one-night concert's tns_dates with 40 more days, so last_date decides.
+            try:
+                last_ms = datetime.fromisoformat((h.get("last_date") or "").replace("Z", "+00:00")).timestamp() * 1000
+            except ValueError:
+                last_ms = float("inf")
+            future_ts = [ts for ts in (h.get("tns_dates") or [])
+                         if isinstance(ts, (int, float)) and now_ms <= ts <= last_ms]
+            if not future_ts:
+                continue
+            dt = datetime.fromtimestamp(min(future_ts) / 1000.0, tz=timezone.utc)
         iso = dt.isoformat()
         link = h.get("localist_url") or h.get("url") or url or "https://events.newschool.edu/"
         loc = h.get("location_name") or "The New School"
@@ -21356,6 +21390,8 @@ def _clean_scraped_events(events):
         e["name"] = name
         v_low = (e.get("venue") or "").strip().lower()
         n_low = name.lower()
+        if is_wrong_listing(e):
+            continue
         if online_only(e):  # hybrid listings like "Writing Workshop (In-Person & Online)" stay
             continue
         # Drop normal multiplex / Meetup "Film - <Movie>" showings unless marked special. Chain
