@@ -2869,6 +2869,38 @@ def scrape_nyc_permitted_events(url, ua):
     return events
 
 
+# A full stop ends a sentence, but not in "st. ann's", "dr. king" or "robert w. wilson".
+_SKINT_BREAK_RE = re.compile(r"(?<!\bst)(?<!\bdr)(?<!\bft)(?<!\bmt)(?<!\bvs)(?<!\b[a-z])[.;:!?]+\s+|,\s+", re.I)
+
+
+def _skint_venue_words(text):
+    """The venue's name at the end of a Skint sentence: what follows the last stop, comma, "at" or "returns to"."""
+    words = _SKINT_BREAK_RE.split((text or "").strip())[-1].strip(" ,.–-")
+    words = re.split(r"\s+(?:at|@|inside)\s+|\b(?:returns?|returning|comes?|coming|moves?|moving)\s+to\s+", words, flags=re.I)[-1].strip()
+    return re.sub(r"^(?:at|in|inside)\s+", "", words, flags=re.I)
+
+
+def _skint_place(text):
+    """"venue (neighborhood)" from a Skint item. The venue comes last, right before the price:
+    "..., featuring green day (greener days), bad religion (american jesus). the gutter (williamsburg), $12".
+    So the last bracket holding a neighborhood counts, never the first bracket of any kind."""
+    found = None
+    for m in re.finditer(r"\(([^()]+)\)", text or ""):
+        inside = m.group(1).strip()
+        area = _SKINT_AREA_LIST.fullmatch(inside)
+        street = not area and re.match(r"(?:between|btwn?|corner of|at|near|off)\b|(?:e|w|east|west)?\.?\s*\d+(?:st|nd|rd|th)\b", inside, re.I)
+        if not area and not street:
+            continue
+        before = _skint_venue_words(text[:m.start()])
+        if street and not re.match(r"\d+\s+\w", before):
+            continue  # "(at 8th ave)" after anything but a street address
+        if 2 < len(before) < 70 and not re.match(r"(?:along with|and|as|with|featuring|plus)\b", before, re.I):
+            found = f"{_skint_title(before)} ({inside if street else _skint_title(inside)})"
+        elif area and not found:
+            found = f"NYC ({_skint_title(inside)})"
+    return found
+
+
 def scrape_the_skint(url, ua):
     """The Skint — NYC's legendary daily free and cheap cultural events blog."""
     events = []
@@ -3049,21 +3081,14 @@ def scrape_the_skint(url, ua):
         if "bronx night market" in low_t or "fordham plaza" in low_r:
             return "1 Fordham Plaza (Bronx)"
 
-        m = re.search(r"([A-Za-z0-9\s&’'\.-]+?)\s*\(([^)]+)\)", rest)
-        if m:
-            cand_v = m.group(1).strip()
-            cand_hood = m.group(2).strip()
-            if not any(skip in cand_v.lower() for skip in ("weather", "note", "save", "reg", "weather permitting", "doors")):
-                cand_v = re.sub(r"^.*?\b(?:at|in|inside)\s+", "", cand_v, flags=re.I).strip()
-                if len(cand_v) > 3 and not cand_v.lower().startswith("the line"):
-                    return f"{cand_v} ({cand_hood})"
-                elif cand_hood:
-                    return f"NYC ({cand_hood})"
+        named = _skint_place(rest)
+        if named:
+            return named
 
         m_at = re.search(r"\b(?:at|@)\s+([A-Z0-9][A-Za-z0-9\s&’'\.-]+?)(?:\.|\,|\;|$)", rest)
         if m_at:
-            v = m_at.group(1).strip()
-            if len(v) > 3:
+            v = re.split(r"\s+(?:as part of|for)\s+", m_at.group(1).strip())[0]
+            if len(v) > 3 and not re.match(r"\d{1,2}(?::\d\d)?\s*(?:am|pm)\b", v, re.I):
                 return v
 
         m_title_at = re.search(r"\b(?:at|@|in)\s+([A-Z0-9][A-Za-z0-9\s&’'\.-]+?)(?:\s*\(|$)", ev_title)
@@ -3232,7 +3257,12 @@ _SKINT_AREAS = (r"les|ues|uws|lic|midtown(?: east| west)?|chelsea|soho|noho|noli
                 r"jackson heights|forest hills|williamsburg|greenpoint|bushwick|bed-stuy|crown heights|prospect heights|park slope|"
                 r"gowanus|red hook|carroll gardens|cobble hill|dumbo|brooklyn heights|fort greene|clinton hill|sunset park|bay ridge|"
                 r"coney island|brooklyn|queens|bronx|staten island|manhattan|battery park|chinatown|little italy|union square|"
-                r"columbus circle|times square|central park|riverside|morningside heights|sugar hill|ridgewood|sunnyside")
+                r"columbus circle|times square|central park|riverside|morningside heights|sugar hill|ridgewood|sunnyside|"
+                r"meatpacking|nomad|hudson square|hudson yards|koreatown|two bridges|kip.s bay|lower manhattan|upper manhattan|downtown|"
+                r"downtown brooklyn|east williamsburg|flatbush|ditmas park|prospect park|bed stuy|boerum hill|brighton beach|"
+                r"sheepshead bay|greenwood|brooklyn navy yard|woodside|elmhurst|corona|jamaica|rockaway|mott haven|south bronx|"
+                r"st\.? george|jersey city|hoboken")
+_SKINT_AREA_LIST = re.compile(rf"(?:{_SKINT_AREAS})(?:\s*(?:/|,|\+|&)\s*(?:{_SKINT_AREAS}))*", re.I)
 _SMALL_WORDS = {"a", "an", "the", "and", "or", "of", "at", "in", "on", "for", "to", "with", "de", "la", "vs"}
 
 
@@ -3305,8 +3335,7 @@ def scrape_skint_ongoing(url, ua):
             venue = None
             areas = list(re.finditer(r"\((" + _SKINT_AREAS + r")\)", desc, re.I))
             if areas:  # "..., and more. metrograph (les), $18." -> the words just before the (area)
-                before = re.split(r"(?<!\bst)[.;:!?]\s+|,\s+", desc[:areas[-1].start()].strip(), flags=re.I)[-1].strip(" ,.")
-                before = re.split(r"\s+at\s+", before, flags=re.I)[-1].strip() if " at " in before.lower() else before
+                before = _skint_venue_words(desc[:areas[-1].start()])
                 if 2 < len(before) < 55:
                     venue = _skint_title(f"{before} ({areas[-1].group(1).strip()})")
             price_m = re.search(r"\$\d+(?:\.\d+)?", desc)
@@ -7671,6 +7700,11 @@ def parse_artwrld(html_text, pins=None, today=None, days_ahead=60):
             "price": "Free",
             "category": "art",
         }
+        if hood and hood.strip("—- "):  # "Chelsea", "Tribeca / SoHo", "Brooklyn": the only place the page gives
+            entry["neighborhood"] = hood.strip()
+        at = re.search(r",\s*(\d+ [^,]+)$", gallery)  # "Karma, 38 White Street"
+        if at:
+            entry["address"] = f"{at.group(1)}, {'Brooklyn' if hood.strip().lower() == 'brooklyn' else 'New York'}, NY"
         slug = href.rstrip("/").rsplit("/", 1)[-1]
         if pins and slug in pins:
             entry["lat"], entry["lng"] = pins[slug]
@@ -22423,37 +22457,62 @@ def _apply_geocodes(results, limit=None, gap=None, cache_path=None):
     import venues_geo
     cache_path = cache_path or nyc_geo.GEOCODE_CACHE_FILE
     cache = nyc_geo.load_geocode_cache(cache_path)
-    wanted = []
+    wanted, rough = [], []
     for res in results:
         for e in res.get("events") or []:
             if e.get("lat") is not None and (nyc_geo.is_placeholder(e.get("lat"), e.get("lng"))
                                              or nyc_geo.city_level_only(e.get("address"), e.get("venue"))
                                              or nyc_geo.pin_contradicts_address(e)):
                 e["lat"] = e["lng"] = None  # the feed's pin is a guess or points at the wrong borough
+            if e.get("lat") is not None and nyc_geo.is_rounded(e["lat"], e.get("lng")) \
+                    and nyc_geo.extract_address(f"{e.get('address') or ''} {e.get('venue') or ''}"):
+                rough.append((e, e["lat"], e["lng"]))  # the address is better; put back if it can't be found
+                e["lat"] = e["lng"] = None
             if e.get("lat") is not None and e.get("lng") is not None:
                 continue
             v = (e.get("venue") or "").strip().lower()
             if v in venues_geo.VENUE_COORDINATES or re.sub(r"[^\w\s]", "", v).strip() in venues_geo.VENUE_COORDINATES:
                 continue
             addr = nyc_geo.extract_address(f"{e.get('address') or ''} {e.get('venue') or ''}")
+            if not addr and not e.get("address"):
+                addr = nyc_geo.bare_street_address(e.get("venue"))
             if addr:
                 wanted.append((e, addr))
-    before = len(cache)
-    looked_up = nyc_geo.geocode_missing([a for _, a in wanted], cache,
-                                        limit=GEOCODE_PER_RUN if limit is None else limit,
-                                        gap=GEOCODE_GAP if gap is None else gap, session=_SESSION)
+    limit = GEOCODE_PER_RUN if limit is None else limit
+    gap = GEOCODE_GAP if gap is None else gap
+    looked_up = nyc_geo.geocode_missing([a for _, a in wanted], cache, limit=limit, gap=gap, session=_SESSION)
+    # An answer in another borough than the address's own ZIP is the wrong street of that name ("172 Norfolk
+    # Street, Manhattan" -> Norfolk St, Brooklyn): ask again with the ZIP, and never use the first answer.
+    zips = {}
+    for e, addr in wanted:
+        said = nyc_geo.zip_borough(e.get("address"))
+        hit = cache.get(addr)
+        if said and hit and not nyc_geo.near_borough(hit[0], hit[1], said):
+            street = nyc_geo._ADDR_RE.search(addr)
+            code = re.findall(r"(?<!\d)1[01]\d{3}(?!\d)", e["address"])[-1]
+            zips[id(e)] = f"{street.group(1)} {street.group(2)}, {code}"
+    if zips:
+        looked_up += nyc_geo.geocode_missing(list(zips.values()), cache, limit=max(limit - looked_up, 0), gap=gap, session=_SESSION)
     pinned = 0
     for e, addr in wanted:
-        hit = cache.get(addr)
+        hit = cache.get(zips.get(id(e), addr))
+        if hit and id(e) in zips and not nyc_geo.near_borough(hit[0], hit[1], nyc_geo.zip_borough(e.get("address"))):
+            hit = None
         if hit:
             e["lat"], e["lng"] = hit[0], hit[1]
             e["borough"] = hit[2]
             pinned += 1
-    if len(cache) != before:
+    for e, lat, lng in rough:
+        if e.get("lat") is None:
+            e["lat"], e["lng"] = lat, lng
+    if looked_up:
         try:
             nyc_geo.save_geocode_cache(cache, cache_path)
         except OSError:
             pass
+    twins = _apply_same_page_pins(results)
+    if twins:
+        print(f"geocode: {twins} events placed from another feed's listing of the same page")
     learned = _apply_learned_pins(results)
     print(f"geocode: {pinned} events pinned from addresses ({looked_up} new lookups, {len(cache)} cached); "
           f"{learned} from the same venue in other feeds")
@@ -22471,6 +22530,55 @@ def _venue_key(venue):
     if v in _GENERIC_VENUE_KEYS:
         return None
     return v if len(v.split()) >= 2 else None  # one-word names ("Overlook") are too ambiguous
+
+
+_NO_VENUE_RE = re.compile(r"^\s*(?:tba|tbd|nyc|new york(?: city)?|new york,? ny|brooklyn|queens|(?:the )?bronx|manhattan|staten island)?\s*$", re.I)
+
+
+def _event_page_key(url):
+    """One event's own page ("eventbrite.com/e/...-200643", "posh.vip/e/la-navidad"), else None: a home
+    page, a search or a calendar is shared by events in different places."""
+    u = urlparse(url or "")
+    host, path = (u.hostname or "").removeprefix("www."), u.path.rstrip("/")
+    if host == "boletosexpress.com":
+        return f"{host}{path}?{u.query}" if "event_id=" in u.query else None
+    if re.fullmatch(r"(?:\w+\.)?(?:eventbrite\.[a-z.]+|posh\.vip|partiful\.com|ra\.co|lu\.ma|luma\.com|dice\.fm|shotgun\.live)", host):
+        number = re.search(r"/e/(?:.*-)?(\d{9,})$", path) if "eventbrite" in host else None
+        if number:
+            return f"eventbrite {number.group(1)}"
+        return f"{host}{path}" if "eventbrite" not in host and path.count("/") >= 1 and len(path) > 6 else None
+    return None
+
+
+def _apply_same_page_pins(results):
+    """Place an unpinned event from another feed's listing of the very same page: Posh only says "Barrio BX",
+    AllEvents gives that party's street address. Used when every pinned listing of the page agrees."""
+    import venues_geo
+    pinned, bare = collections.defaultdict(list), []
+    for res in results:
+        for e in res.get("events") or []:
+            key = _event_page_key(e.get("url"))
+            if not key:
+                continue
+            geo = venues_geo.resolve_event_geo(dict(e, _source_venue=res.get("venue") or ""))
+            if geo and nyc_geo.borough_at(geo["lat"], geo["lng"]):
+                pinned[key].append((geo, e))
+            elif not geo and not nyc_geo.outside_nyc_text(f"{e.get('venue') or ''} {e.get('address') or ''}"):
+                bare.append((key, e))
+    n = 0
+    for key, e in bare:
+        spots = pinned.get(key)
+        if not spots or any(venues_geo._km(spots[0][0]["lat"], spots[0][0]["lng"], g["lat"], g["lng"]) > 0.3 for g, _ in spots):
+            continue
+        geo, twin = spots[0]
+        e["lat"], e["lng"] = geo["lat"], geo["lng"]
+        e["borough"] = nyc_geo.borough_at(geo["lat"], geo["lng"])
+        if _NO_VENUE_RE.match(e.get("venue") or ""):
+            e["venue"] = twin.get("venue")
+            if twin.get("address"):
+                e["address"] = twin["address"]
+        n += 1
+    return n
 
 
 def _apply_learned_pins(results):
