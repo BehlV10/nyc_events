@@ -240,7 +240,7 @@ CSS = r"""
   .past-events-banner { margin:8px 0 !important; padding:6px 0 !important; border:0 !important; background:none !important; }
   .near-events-list, .time-list { list-style:none; margin:0; padding:0; }
   /* Sorted by distance: how far takes the neighborhood's place, and never gets cut off */
-  .near-events-list .event .venue-tag { display:flex; align-items:baseline; gap:8px; }
+  .near-events-list .event .venue-tag { display:flex; flex-wrap:nowrap; align-items:baseline; gap:8px; }
   .near-events-list .event .venue-tag > a { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .near-events-list .event .subarea-tag { display:none; }
   .near-events-list .event .vt2 { flex:none; }
