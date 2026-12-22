@@ -20,7 +20,8 @@ jobs:
           cp banner.jpg favicon.svg "$site/"; cp -r static "$site/"
           for f in prototype/standouts-strip/pages/*.gz; do gunzip -c "$f" > "$site/$(basename "${f%.gz}")"; done
           python prototype/standouts-strip/fetch_pics.py "$site/after.html" $out/pics
-          (cd "$site" && python -m http.server 8123 >/dev/null 2>&1 &) ; sleep 1
+          python prototype/standouts-strip/serve.py "$site" 8123 &
+          sleep 1
           timeout 400 node prototype/standouts-strip/shots.mjs "$(which google-chrome)" http://127.0.0.1:8123 $out
       - name: Keep them on this branch
         if: always()

@@ -120,7 +120,7 @@ CSS = """
   .so-media { position:relative; display:block; aspect-ratio:16/10; overflow:hidden; background:var(--border); }
   .so-media img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:50% 30%; }
   .so-icon { display:none; position:absolute; inset:0; place-items:center; font-size:34px; font-weight:400; }
-  .so-ph { background:linear-gradient(135deg, color-mix(in srgb, var(--c) 55%, var(--card)), color-mix(in srgb, var(--c) 14%, var(--card))); }
+  .so-ph { background:linear-gradient(135deg, color-mix(in srgb, var(--c) 78%, var(--card)), color-mix(in srgb, var(--c) 34%, var(--card))); }
   .so-ph .so-icon { display:grid; }
   .so-price { position:absolute; right:8px; bottom:8px; padding:2px 8px; border-radius:999px; background:rgba(10,12,18,.82); color:#fff; font-size:12px; font-style:normal; font-weight:700; }
   .so-when { padding:8px 10px 0; font-size:12px; font-weight:700; color:var(--accent); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
@@ -141,7 +141,7 @@ CSS = """
   .so-rows a { display:grid; grid-template-columns:66px minmax(0, 1fr); gap:8px; padding:9px 0; color:var(--fg); text-decoration:none; border-top:1px solid var(--border); }
   .so-rows a:hover .so-r-title { color:var(--accent); }
   .so-r-when { font-size:13px; font-weight:700; color:var(--accent); line-height:1.4; }
-  .so-r-title { display:block; font-size:14.5px; font-weight:600; line-height:1.35; }
+  .so-r-title { font-size:14.5px; font-weight:600; line-height:1.35; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
   .so-r-meta { display:block; font-size:12.5px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .so-all { display:block; width:100%; min-height:44px; margin-top:6px; font:inherit; font-size:14px; font-weight:700; color:var(--accent); background:none; border:0; border-top:1px solid var(--border); cursor:pointer; }
   .so-every { list-style:none; margin:12px 0 4px; font-size:12px; font-weight:700; color:var(--muted); }
@@ -157,7 +157,7 @@ CSS = """
     .so-grid:not(.open) .so-card:nth-child(n+5) { display:none; }
     .so-rest { display:block; width:100%; min-height:44px; margin-top:6px; font:inherit; font-size:14px; font-weight:600; color:var(--fg); background:var(--card); border:1px solid var(--border); border-radius:999px; }
     .so-chips { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:6px; }
-    .so-chips .so-chip { min-height:44px; padding:0 2px; font-size:13px; text-align:center; }
+    .so-chips .so-chip { min-height:44px; padding:0 2px; font-size:12.5px; text-align:center; }
     .so-rows { grid-template-columns:minmax(0, 1fr); }
   }
 """
@@ -182,6 +182,7 @@ JS = r"""
       soArrows();
     }
     // Things on once first in every category, then the weekly nights and long runs under a line of their own.
+    document.addEventListener('click', e => { if (e.target.closest && e.target.closest('.bucket-more')) soLines(); });
     const soIsOften = li => !!li.dataset.rep;
     function soOnce(on) {
       document.querySelectorAll('.day .cities .bucket').forEach(b => {
