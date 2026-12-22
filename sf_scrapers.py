@@ -18,6 +18,7 @@ import cities
 import scrapers as nyc_scrapers
 from sf_direct_enrichment import is_blocked_aggregator_url, resolve_lead_events
 from sf_direct_venue_pages import SF_DIRECT_VENUE_PAGE_SOURCES
+from sf_game_stores import SF_GAME_STORE_SOURCES
 from sf_weekly_nights import SF_WEEKLY_NIGHT_SOURCES
 from sf_campus_calendars import scrape_livewhale, scrape_localist
 from scrapers import (
@@ -2816,40 +2817,6 @@ def scrape_wednesday_night_hop(url, ua):
     return events
 
 
-_BAY_AREA_BOARD_GAMES = [
-    ("Open Board Game Night at The Game Post", 2, 18, 0, "The Game Post SF", "1050 Brannan St, San Francisco, CA 94103", 37.7706, -122.4083, "https://thegamepost.com/"),
-    ("Board Game Social at Dogpatch Games", 3, 18, 30, "Dogpatch Games", "2490 3rd St, San Francisco, CA 94107", 37.7577, -122.3883, "https://www.dogpatch.games/"),
-    ("Friday Night Magic & Tabletop at Gamescape SF", 4, 18, 30, "Gamescape SF", "333 Divisadero St, San Francisco, CA 94117", 37.7726, -122.4372, "https://www.gamescapesf.store/"),
-    ("Board Game Meetup at Victory Point Cafe (Berkeley)", 1, 18, 0, "Victory Point Cafe", "1797A Shattuck Ave, Berkeley, CA 94709", 37.8750, -122.2686, "https://www.victorypointcafe.com/"),
-    ("Open Tabletop & Board Games at Guildhouse (San Jose)", 3, 18, 0, "Guildhouse", "420 S 1st St, San Jose, CA 95113", 37.3301, -121.8855, "https://www.guildhouse.gg/"),
-]
-
-
-def scrape_bay_area_board_games(_url, _ua):
-    """Weekly Bay Area board game nights & tabletop socials."""
-    today = datetime.now(PACIFIC).date()
-    events = []
-    for offset in range(min(HORIZON_DAYS, 28)):
-        d = today + timedelta(days=offset)
-        wd = d.weekday()
-        for name, target_wd, h, mi, venue, address, lat, lng, url in _BAY_AREA_BOARD_GAMES:
-            if wd != target_wd:
-                continue
-            dt = datetime(d.year, d.month, d.day, h, mi, tzinfo=PACIFIC).astimezone(timezone.utc)
-            events.append({
-                "name": name,
-                "date": dt.isoformat(),
-                "url": url,
-                "venue": venue,
-                "address": address,
-                "lat": lat,
-                "lng": lng,
-                "price": "Free",
-                "category": "games",
-            })
-    return events
-
-
 _OW_DAY_MAP = {
     "MONDAY": 0, "TUESDAY": 1, "WEDNESDAY": 2, "THURSDAY": 3,
     "FRIDAY": 4, "SATURDAY": 5, "SUNDAY": 6,
@@ -3310,9 +3277,9 @@ SF_VENUES = [
     {"name": "Marin County Free Library", "url": "https://marinlibrary.bibliocommons.com/v2/events", "ua": UA_CHROME, "scraper": scrape_bibliocommons_sf, "kwargs": {"lib_id": "marinlibrary", "city_suffix": "Marin County, CA", "max_pages": 10}},
     # --- Bay Area Social Dancing, Swing, Trivia & Board Games ---
     *SF_WEEKLY_NIGHT_SOURCES,
+    *SF_GAME_STORE_SOURCES,
     {"name": "Wednesday Night Hop", "url": "https://wednesdaynighthop.com/calendar", "ua": UA_CHROME, "scraper": scrape_wednesday_night_hop},
     {"name": "Bay Area Country Dance Society", "url": "https://bacds.org/ical", "ua": UA_CHROME, "scraper": scrape_bacds},
-    {"name": "Bay Area Board Games", "url": "https://thegamepost.com/", "ua": UA_CHROME, "scraper": scrape_bay_area_board_games},
     # --- Direct Bay Area Venue Scrapers ---
     {"name": "Alamo Drafthouse SF", "url": "https://drafthouse.com/s/mother/v2/schedule/market/sf", "ua": UA_CHROME, "scraper": scrape_alamo_sf},
     {"name": "The Chapel", "url": "https://thechapelsf.com/music/", "ua": UA_CHROME, "scraper": scrape_seetickets_wp_sf, "kwargs": {"venue": "The Chapel", "address": "777 Valencia St, San Francisco, CA 94110", "lat": 37.7605, "lng": -122.4214}},
