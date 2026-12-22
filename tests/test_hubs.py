@@ -219,7 +219,7 @@ class GuidePages(unittest.TestCase):
         self.assertRegex(html, r"Brooklyn \(1\)")
         self.assertRegex(html, r"Queens \(1\)")
         self.assertNotRegex(html, r"The Bronx \(")
-        self.assertLess(html.index('<article class="ch-card">'), html.index("getElementById('ch-list')"), "script runs after the cards")
+        self.assertLess(html.index('<article class="ch-card"'), html.index("getElementById('ch-list')"), "script runs after the cards")
 
     def test_a_single_borough_guide_doesnt(self):
         self.assertNotIn('<h3 class="ch-boro-hdr">Brooklyn', seo.render_hub_page("brooklyn", self._dated_boroughs()))

@@ -21,6 +21,7 @@ from html import escape
 from urllib.parse import quote
 
 from scrapers import EASTERN
+import event_panel
 from venues_geo import resolve_event_geo
 
 CARD_LIMIT = 1500
@@ -29,6 +30,7 @@ FIRST_PAGE_MAX = 500       # the first page holds the whole first day (late show
 ENDED_AFTER_HOURS = 2      # in the browser, today's shows that started this many hours ago drop off...
 ENDED_KINDS = ("comedy", "music", "edm")   # ...on these pages only: markets and kids events run all day
 DATA_FILE = "shows.json"   # written next to the page; the first page of shows is in the HTML itself
+PANEL_FILE = "panel.js"   # the details panel (event_panel.py)
 DESC_MAX = 160             # cards clamp descriptions to two lines, so longer text is never seen
 NEAR_RADII = (("0.5", "½ mi"), ("1", "1 mi"), ("2", "2 mi"), ("5", "5 mi"))
 
@@ -684,6 +686,9 @@ a.ch-feat-media:hover img {{ transform: scale(1.03); }}
   .ch-chk {{ min-height: 40px; }}
   .ch-hero {{ padding: 20px 14px; }}
 }}
+""" + event_panel.CSS + """
+  .ev-panel { --card:var(--c-surface); --border:var(--c-border); --fg:var(--c-fg); --muted:var(--c-muted); }
+  .ev-panel .ev-where a { color:var(--accent); }
 """
 
 
@@ -1101,6 +1106,7 @@ def render_body(events, city_of, is_free_fn, query, title, subtitle, city_labels
             "url": (e.get("url") or "").strip(),
             "venue": venue,
             "vpage": f"../venues/{e['_venue_slug']}/" if e.get("_venue_slug") and area.venue_pages else "",
+            "page": e.get("_page_slug") or "", "share_page": bool(e.get("_share_page")),
             "area": clean_area,
             "image": img_url,
             "borough": borough,
@@ -1274,14 +1280,17 @@ def render_body(events, city_of, is_free_fn, query, title, subtitle, city_labels
     step, cap = (GUIDE_STEP, GUIDE_FIRST_MAX) if prof.get("guide") else (INITIAL_PAGE_SIZE, FIRST_PAGE_MAX)
     first_html, first_count, total_default = initial_list_html(payload, step=step, cap=cap)
     noun = prof["noun"]
+    panel_js = event_panel.script()
     if files_out is not None:
         files_out[DATA_FILE] = data_json
+        files_out[PANEL_FILE] = panel_js
         version = hashlib.sha1(data_json.encode("utf-8")).hexdigest()[:10]
-        data_attr, data_tag = f' data-src="{DATA_FILE}?v={version}"', ""
+        data_attr, data_tag = f' data-src="{DATA_FILE}?v={version}"', ''
+        data_tag = f'<script src="{PANEL_FILE}?v={hashlib.sha1(panel_js.encode("utf-8")).hexdigest()[:10]}" defer></script>'
     else:  # no file to write next to the page (tests, previews): keep the data inline
         data_attr = ""
         inline = data_json.replace("</", "<\\/")
-        data_tag = f'<script id="ch-data" type="application/json">{inline}</script>'
+        data_tag = f'<script id="ch-data" type="application/json">{inline}</script><script>{panel_js}</script>'
     ended_attr = f' data-ended="{ENDED_AFTER_HOURS}"' if kind in ENDED_KINDS else ""
     if not area.is_default:   # the page's JS reads these; NYC's are its defaults
         ended_attr += f' data-tz="{area.tz_name}" data-center="{area.center[0]},{area.center[1]},{area.center[2]}"'
@@ -1330,7 +1339,7 @@ def compact_payload(rows, today, styles=_COMEDY_STYLES, area=None):
     """The page's data, small: each venue once (name, area, venue page, pin) and short keys per show.
     Only what the cards, filters and map use; flags are present only when true."""
     venues, vidx = [], {}
-    shows = []
+    shows, pages = [], {}   # pages: each event page's slug once
     style_idx = {k: i for i, (k, _l, _e) in enumerate(styles)}
     order, display = (area.order, area.display) if area else (BOROUGH_ORDER, BOROUGH_DISPLAY)
     for r in rows:
@@ -1351,6 +1360,10 @@ def compact_payload(rows, today, styles=_COMEDY_STYLES, area=None):
         desc = _trim(r["desc"])
         if desc:
             s["x"] = desc
+        if r.get("page"):
+            s["g"] = pages.setdefault(r["page"], len(pages))
+            if r.get("share_page"):
+                s["sp"] = 1   # Share sends our page: the link isn't about this one event
         if r.get("epoch"):
             s["e"] = r["epoch"]
         if r.get("also"):
@@ -1365,7 +1378,7 @@ def compact_payload(rows, today, styles=_COMEDY_STYLES, area=None):
         if not v["p"]:
             del v["p"]
     return {"today": today.isoformat(), "boroOrder": list(order), "boroDisplay": display,
-            "styles": [[k, lbl, emo] for k, lbl, emo in styles], "venues": venues, "shows": shows}
+            "styles": [[k, lbl, emo] for k, lbl, emo in styles], "venues": venues, "shows": shows, "pages": list(pages)}
 
 
 def _h(s):
@@ -1379,8 +1392,8 @@ def star_html(title, epoch, venue, url, day):
             f'aria-label="Save to My Schedule" title="Save to My Schedule">☆</button>')
 
 
-def card_html(s, v, styles=_COMEDY_STYLES):
-    """One show card. Mirrors cardHtml() in COMEDY_JS: the first page is built here, the rest in the browser."""
+def card_html(s, v, styles=_COMEDY_STYLES, n=0):
+    """One show card (n: its place in the payload's shows). Mirrors cardHtml() in COMEDY_JS: the first page is built here, the rest in the browser."""
     _k, style_label, ph = styles[s.get("s", 0)]
     url, title = s.get("u") or "", s.get("t") or ""
     tags = ""
@@ -1410,7 +1423,8 @@ def card_html(s, v, styles=_COMEDY_STYLES):
     desc = f'<p class="ch-desc">{_h(s["x"])}</p>' if s.get("x") else ""
     if s.get("al"):
         desc = f'<p class="ch-also">{_h(s["al"])}</p>' + desc
-    return ('<article class="ch-card"><div class="ch-card-top"><div class="ch-card-lead">' + thumb
+    return (f'<article class="ch-card" data-i="{n}"><div class="ch-card-top">'
+            '<div class="ch-card-lead">' + thumb
             + f'<div class="ch-card-main"><h3 class="ch-card-title">{title_html}</h3><p class="ch-card-meta">{meta}</p>'
             + '</div></div><div class="ch-card-actions">' + cta + star_html(title, s.get("e"), v["n"], url, s["d"])
             + f'<button type="button" class="ch-share" title="Share show" aria-label="Share show" data-url="{_h(url)}" '
@@ -1435,6 +1449,7 @@ def initial_list_html(payload, limit=None, step=INITIAL_PAGE_SIZE, cap=FIRST_PAG
         return ('<div class="ch-empty">Nothing matches these filters. Try resetting filters or widening the date.</div>',
                 0, 0)
     order = payload["boroOrder"]
+    place = {id(s): i for i, s in enumerate(payload["shows"])}
     out, by_date = [], {}
     for s in page:
         by_date.setdefault(s["d"], {}).setdefault(s["b"], []).append(s)
@@ -1446,7 +1461,7 @@ def initial_list_html(payload, limit=None, step=INITIAL_PAGE_SIZE, cap=FIRST_PAG
                 continue
             if not payload.get("one"):
                 out.append(f'<h3 class="ch-boro-hdr">{_h(payload["boroDisplay"].get(order[b], order[b]))}</h3>')
-            out.append('<div class="ch-cards">' + "".join(card_html(s, payload["venues"][s["v"]], payload["styles"])
+            out.append('<div class="ch-cards">' + "".join(card_html(s, payload["venues"][s["v"]], payload["styles"], place[id(s)])
                                                           for s in items) + "</div>")
     return "".join(out), len(page), len(default)
 
@@ -1461,7 +1476,7 @@ COMEDY_JS = """<script>
   var TZ = listEl.getAttribute('data-tz') || 'America/New_York';
   var shownLimit = 0;            // 0 = the first page: all of the first day shown (firstPage)
   var ONE = 0;                   // one borough on the page: no borough headings
-  var SHOWS = null, VENUES = [], BORO_ORDER = [], BORO_DISPLAY = {};
+  var SHOWS = null, PAGES = [], VENUES = [], BORO_ORDER = [], BORO_DISPLAY = {};
   var STYLES = [];               // [key, label, emoji] per style index
   var NOUN = listEl.getAttribute('data-noun') || 'shows';
   var PLACE = listEl.getAttribute('data-place') || 'venue';
@@ -1683,7 +1698,7 @@ COMEDY_JS = """<script>
     var area = s.a != null ? s.a : (v.a || '');
     var dist = distByVenue && distByVenue[s.v] != null ? ' · <span class="ch-dist">' + fmtMi(distByVenue[s.v]) + '</span>' : '';
     return (
-      '<article class="ch-card"><div class="ch-card-top"><div class="ch-card-lead">' + thumbHtml +
+      '<article class="ch-card" data-i="' + s._n + '"><div class="ch-card-top"><div class="ch-card-lead">' + thumbHtml +
       '<div class="ch-card-main"><h3 class="ch-card-title">' + titleHtml + '</h3><p class="ch-card-meta">' +
       '<span class="ch-card-time">' + esc(s.tm) + '</span> · ' +
       '<button type="button" class="ch-venue-btn" data-filter-venue="' + esc(v.n) + '">' + esc(v.n) + '</button>' +
@@ -1810,6 +1825,7 @@ COMEDY_JS = """<script>
   }
   function ready(payload) {
     SHOWS = payload.shows || []; VENUES = payload.venues || []; STYLES = payload.styles || [];
+    PAGES = payload.pages || []; SHOWS.forEach(function (s, i) { s._n = i; });
     ONE = payload.one || 0; BORO_ORDER = payload.boroOrder || []; BORO_DISPLAY = payload.boroDisplay || {};
     // Re-draw when browsers restored form state on Back, or the built page holds shows that are over by now.
     if (pending || today !== buildToday || !isDefault() || SHOWS.some(ended)) render();
@@ -1819,6 +1835,28 @@ COMEDY_JS = """<script>
       updateMap(shown);
     }
   }
+  // A card opens the same details panel as the home page (event_panel.py). Its ticket button still goes straight to the seller.
+  function showOf(li) { return SHOWS && SHOWS[+li.getAttribute('data-i')]; }
+  function cardLink(li) { return li.querySelector('.ch-card-title a'); }
+  function cardStar(li) { return li.querySelector('.ev-star'); }
+  function panelAt(li) { var s = showOf(li) || {}, v = VENUES[s.v] || {}; return { epoch: s.e || 0, lat: v.la || 0, lng: v.lo || 0 }; }
+  function panelInfo(li) {
+    var s = showOf(li), v = VENUES[s.v] || { n: '' }, at = panelAt(li), a = cardLink(li), area = s.a != null ? s.a : (v.a || '');
+    var price = s.f ? 'Free' : ((s.c || '').match(/\\$[\\d.,]+/) || [''])[0];
+    return { title: s.t, epoch: at.epoch, iso: s.d, when: s.tm, venue: v.n, url: a ? a.href : '', lat: at.lat, lng: at.lng,
+      price: s.so ? 'Sold out' : price && !s.f ? 'from ' + price : price, paid: !s.f && !s.so, cal: true,
+      slug: s.g != null ? PAGES[s.g] : '', sharePage: !!s.sp, pic: !!s.i, about: s.x || '', altHTML: esc(s.al || ''), noteHTML: '',
+      whereHTML: (v.p ? '<a class="venue-link" href="' + esc(v.p) + '">' + esc(v.n) + '</a>' : esc(v.n)) + (area ? ' · ' + esc(area) : '') };
+  }
+  document.addEventListener('DOMContentLoaded', function () {
+    if (!window.eventPanel) return;
+    eventPanel({ card: '#ch-list .ch-card', root: function () { return new URL('../', location.href); }, link: cardLink,
+      opens: function (li, el) { return !!el.closest('.ch-card-title a, .ch-thumb'); }, ready: function (li) { return !!showOf(li); },
+      key: function (li) { return li.getAttribute('data-i'); },
+      sameDay: function (iso) { return [].filter.call(listEl.querySelectorAll('.ch-card'), function (li) { var s = showOf(li); return s && s.d === iso && !s.so; }); },
+      at: panelAt, info: panelInfo, dayWord: function (iso, epoch) { return evDayWord(iso, epoch, today, TZ); },
+      saved: function (li) { return cardStar(li).getAttribute('aria-pressed') === 'true'; }, save: function (li) { cardStar(li).click(); } });
+  });
   var fromHash = location.hash.match(/city=(\\w+)/);   // /free/#city=brooklyn
   if (fromHash && boroChks.some(function (c) { return c.value === fromHash[1]; })) {
     boroChks.forEach(function (c) { c.checked = c.value === fromHash[1]; });

@@ -54,7 +54,7 @@ class InitialHtmlTest(unittest.TestCase):
     def test_first_page_skips_sold_out_and_counts(self):
         html, shown, total = C.initial_list_html(self.payload())
         self.assertEqual((shown, total), (C.INITIAL_PAGE_SIZE, 49))
-        self.assertEqual(html.count('<article class="ch-card">'), C.INITIAL_PAGE_SIZE)
+        self.assertEqual(html.count('<article class="ch-card"'), C.INITIAL_PAGE_SIZE)
         self.assertNotIn(">Show 3<", html)
         self.assertIn('<h2 class="ch-day-hdr">Tuesday, December 1</h2>', html)
         self.assertIn('href="/venues/comedy-cellar/">Venue info', html)

@@ -12,7 +12,7 @@ import { SKILLS } from "./skills.js";
 import { placeFor } from "./places.js";
 import { REDDIT_MAX_CHARS, collapseRepeats, defaultCount, isRoutine, postLength, postableLink, rankPicks, redditPost } from "./reddit_post.js";
 
-const SERVER_INFO = { name: "nyc-boston-events", title: "NYC Fun Events, Wicked Boston Events & SF Bay Area", version: "1.4.0" };
+const SERVER_INFO = { name: "nyc-boston-events", title: "NYC Fun Events, Wicked Boston Events & SF Bay Area", version: "1.5.0" };
 const PROTOCOL_VERSIONS = ["2025-06-18", "2025-03-26", "2024-11-05"];   // legacy era: initialize handshake
 const MODERN_VERSIONS = ["2026-07-28"];                                    // stateless: server/discover, per-request _meta
 const ALL_VERSIONS = [...MODERN_VERSIONS, ...PROTOCOL_VERSIONS];
@@ -67,8 +67,8 @@ const INSTRUCTIONS =
   "comedy, nightlife, theater, markets, family, free events and more), refreshed from hundreds of venue calendars. " +
   "Use search_events for 'what's on' questions, events_near for location questions and make_reddit_post to write up " +
   "an area and date range as a Reddit post. Dates and times are " +
-  "local to the city (America/New_York for nyc and boston, America/Los_Angeles for sf). Always give users the " +
-  "event's link and mention the source site.";
+  "local to the city (America/New_York for nyc and boston, America/Los_Angeles for sf). Results come best first. " +
+  "Always give users the event's link (its page on the listings site, which links on to tickets) and mention the source site.";
 
 // ---------- small helpers ----------
 
@@ -154,6 +154,8 @@ function listing(ev, city) {
     address: ev.address, price: ev.price, free: ev.free || undefined, category: ev.category, url: ev.url, source: ev.source,
     sold_out: ev.sold_out || undefined, time_known: ev.time_known === false ? false : undefined, distance_miles: ev.distance_miles,
     venue_page: venuePage(ev, city) };
+  const page = eventPage(ev, city);
+  if (page) { out.url = page; out.source_url = ev.url; }   // the site's own page first; it links on to the source
   return Object.fromEntries(Object.entries(out).filter(([, v]) => v !== undefined && v !== null));
 }
 
@@ -176,12 +178,15 @@ function lineFor(ev, city, withVenue = false) {
   const where = venue ? ` @ ${[venue, area].filter(Boolean).join(", ")}` : area ? ` · ${area}` : "";
   const extras = [ev.price, ev.sold_out ? "SOLD OUT" : null, ev.distance_miles != null ? `${ev.distance_miles} mi` : null].filter(Boolean).join(" · ");
   const vpage = withVenue && venuePage(ev, city);
-  return `- ${when} — ${ev.title}${where}${extras ? ` (${extras})` : ""} ${ev.url}${vpage ? ` · venue page ${vpage}` : ""} [id ${ev.id}]`;
+  const page = eventPage(ev, city);
+  const link = page ? `${page} (tickets/source: ${ev.url})` : ev.url;
+  return `- ${when} — ${ev.title}${where}${extras ? ` (${extras})` : ""} ${link}${vpage ? ` · venue page ${vpage}` : ""} [id ${ev.id}]`;
 }
 
 // ---------- data access (KV with a per-isolate cache) ----------
 
 const memo = new Map();
+export function clearCache() { memo.clear(); }   // tests
 async function kvJson(env, key, ttlMs = 5 * 60 * 1000) {
   const hit = memo.get(key);
   if (hit && Date.now() - hit.at < ttlMs) return hit.value;
@@ -216,15 +221,15 @@ export const TOOLS = [
   {
     name: "search_events",
     title: "Search events",
-    description: "Find upcoming events in NYC, the Boston area or the SF Bay Area by date, area, category, price or keywords. Use for questions like 'free comedy in Brooklyn tonight', 'family events in Cambridge this weekend' or 'live music in Oakland on Saturday'.",
-    inputSchema: { type: "object", properties: { city: CITY_PARAM, when: WHEN_PARAM, area: { type: "string", description: "NYC borough (manhattan, brooklyn, queens, bronx, staten_island), Boston-area city (boston, cambridge, somerville), or Bay Area region (sf, east_bay, peninsula, south_bay, north_bay). See list_areas." }, neighborhood: { type: "string", description: "Neighborhood or town name to match, e.g. 'Williamsburg', 'Lower East Side', 'Jamaica Plain', 'Mission', 'Oakland'." }, after_hour: { type: "integer", minimum: 0, maximum: 23, description: "Only events starting at or after this local hour (e.g. 18 for evening)." }, ...FILTERS }, required: ["city"] },
+    description: "Find upcoming events in NYC, the Boston area or the SF Bay Area by date, area, category, price or keywords, best picks first. Use for questions like 'free comedy in Brooklyn tonight', 'family events in Cambridge this weekend' or 'live music in Oakland on Saturday'.",
+    inputSchema: { type: "object", properties: { city: CITY_PARAM, when: WHEN_PARAM, area: { type: "string", description: "NYC borough (manhattan, brooklyn, queens, bronx, staten_island), Boston-area city (boston, cambridge, somerville), or Bay Area region (sf, east_bay, peninsula, south_bay, north_bay). See list_areas." }, neighborhood: { type: "string", description: "Neighborhood or town name to match, e.g. 'Williamsburg', 'Lower East Side', 'Jamaica Plain', 'Mission', 'Oakland'." }, after_hour: { type: "integer", minimum: 0, maximum: 23, description: "Only events starting at or after this local hour (e.g. 18 for evening)." }, sort: { type: "string", enum: ["best", "time"], description: "'best' (default): the strongest picks first, spread across venues and days. 'time': in start order." }, ...FILTERS }, required: ["city"] },
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   },
   {
     name: "events_near",
     title: "Events near a place",
-    description: "Find events near a point (lat/lng) or a neighborhood name, sorted by distance. Use for 'what's on near me / near Prospect Park / near Harvard Square / near the Mission'.",
-    inputSchema: { type: "object", properties: { city: CITY_PARAM, lat: { type: "number" }, lng: { type: "number" }, near: { type: "string", description: "Neighborhood, town, landmark or venue name to center on when lat/lng aren't known, e.g. 'Mission', 'Golden Gate Park', 'Palo Alto'." }, radius_miles: { type: "number", description: "Default 1, max 5." }, when: WHEN_PARAM, ...FILTERS }, required: ["city"] },
+    description: "Find events near a point (lat/lng) or a neighborhood name, best picks first (or nearest first with sort 'distance'). Use for 'what's on near me / near Prospect Park / near Harvard Square / near the Mission'.",
+    inputSchema: { type: "object", properties: { city: CITY_PARAM, lat: { type: "number" }, lng: { type: "number" }, near: { type: "string", description: "Neighborhood, town, landmark or venue name to center on when lat/lng aren't known, e.g. 'Mission', 'Golden Gate Park', 'Palo Alto'." }, radius_miles: { type: "number", description: "Default 1, max 5." }, when: WHEN_PARAM, sort: { type: "string", enum: ["best", "distance"], description: "'best' (default): the strongest picks within the radius first. 'distance': nearest first." }, ...FILTERS }, required: ["city"] },
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   },
   {
@@ -282,6 +287,30 @@ function hoodUrl(city, entry) {
 /** The event's venue page on the site, when the site has one that lists it (NYC: the day files' venue_slug). */
 export function venuePage(ev, city) {
   return city === "nyc" && ev.venue_slug && /^[a-z0-9-]+$/.test(ev.venue_slug) ? `${CITIES.nyc.home}venues/${ev.venue_slug}/` : undefined;
+}
+
+/** The event's own page on the site (/e/<slug>/), when the build wrote one (export_api's `page_slug`). */
+export function eventPage(ev, city) {
+  return (city === "nyc" || city === "boston") && ev.page_slug && /^[a-z0-9-]+$/.test(ev.page_slug)
+    ? `${CITIES[city].home}e/${ev.page_slug}/` : undefined;
+}
+
+/** Best first, with the Reddit post's ranking (reddit_post.rankPicks: event_rank's `rank`, routine listings last,
+ * repeats of a venue or day count a little less, each day's best before any day's second). Only the strongest few
+ * hundred go through the diversity pass, so a two-week search stays cheap. Sold-out events sink. */
+export function bestFirst(evs, city, most) {
+  const tz = (CITIES[city] || CITIES.nyc).tz;
+  const picks = evs.map((ev) => ({ ev, title: ev.title, url: ev.url, venue: ev.venue, category: ev.category,
+    date: localParts(new Date(ev.start), tz).date, rank: (ev.rank == null ? 50 : ev.rank) - (ev.sold_out ? 40 : 0) }));
+  const keep = Math.max(most * 8, 300);
+  let pool = picks;
+  if (picks.length > keep) {
+    const byScore = [...picks].sort((a, b) => (b.rank - (isRoutine(b) ? 100 : 0)) - (a.rank - (isRoutine(a) ? 100 : 0)));
+    const chosen = new Set(byScore.slice(0, keep)), perDay = {};
+    for (const p of byScore) if ((perDay[p.date] = (perDay[p.date] || 0) + 1) <= 3) chosen.add(p);   // every day's best stays in
+    pool = picks.filter((p) => chosen.has(p));
+  }
+  return rankPicks(pool, most, { linkPenalty: false }).map((p) => p.ev);
 }
 
 const capFirst = (s) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -450,9 +479,10 @@ export async function callTool(env, name, args = {}) {
     const ev = (await eventsBetween(env, city, from, to)).find((e) => e.id === args.id);
     if (!ev) throw new ToolError(`No upcoming event with id ${args.id}. Ids come from search_events results.`);
     const venue = venuePage(ev, city);
+    const page = eventPage(ev, city);
     const seeAll = seeAllPage(city, { category: ev.category });
     const text = `${lineFor(ev, city)}\nAddress: ${ev.address || "see event page"}\nSource: ${ev.source || CITIES[city].site}` +
-      `${venue ? `\nVenue page (everything on at ${ev.venue}): ${venue}` : ""}\nSee all: ${seeAll.label} — ${seeAll.url}`;
+      `${page ? `\nEvent page: ${page}\nTickets/source: ${ev.url}` : ""}${venue ? `\nVenue page (everything on at ${ev.venue}): ${venue}` : ""}\nSee all: ${seeAll.label} — ${seeAll.url}`;
     return { content: [{ type: "text", text }], structuredContent: { ...listing(ev, city), see_all: seeAll } };
   }
 
@@ -468,8 +498,10 @@ export async function callTool(env, name, args = {}) {
     evs = evs.filter((e) => e.lat != null).map((e) => ({ ...e, distance_miles: Math.round(milesBetween(center, e) * 10) / 10 }))
       .filter((e) => e.distance_miles <= radius).sort((a, b) => a.distance_miles - b.distance_miles || a.start.localeCompare(b.start));
     const total = evs.length;
+    const byDistance = norm(args.sort) === "distance";
+    const shown = byDistance ? evs.slice(0, limit) : bestFirst(evs, city, limit);
     const seeAll = seeAllPage(city, { ...args, near: args.lat != null && args.lng != null ? "" : args.near }, evs);
-    return result(city, evs.slice(0, limit), `${total} events within ${radius} mi of ${center.label} in ${CITIES[city].label}, ${range}${total > limit ? ` (showing ${limit})` : ""}:`, { center, radius_miles: radius, total }, seeAll);
+    return result(city, shown, `${total} events within ${radius} mi of ${center.label} in ${CITIES[city].label}, ${range}${total > limit ? ` (showing ${byDistance ? "the nearest" : "the best"} ${limit})` : byDistance ? "" : ", best first"}:`, { center, radius_miles: radius, total, sort: byDistance ? "distance" : "best" }, seeAll);
   }
 
   if (name === "make_reddit_post") {
@@ -480,7 +512,9 @@ export async function callTool(env, name, args = {}) {
   if (name === "search_events") {
     evs.sort((a, b) => a.start.localeCompare(b.start));
     const total = evs.length;
-    return result(city, evs.slice(0, limit), `${total} events in ${CITIES[city].label}, ${range}${total > limit ? ` (showing the first ${limit}; narrow with area, category or query)` : ""}:`, { from, to, total }, seeAllPage(city, args, evs));
+    const byTime = norm(args.sort) === "time";
+    const shown = byTime ? evs.slice(0, limit) : bestFirst(evs, city, limit);
+    return result(city, shown, `${total} events in ${CITIES[city].label}, ${range}${total > limit ? ` (showing ${byTime ? "the first" : "the best"} ${limit}; narrow with area, category or query)` : byTime ? "" : ", best first"}:`, { from, to, total, sort: byTime ? "time" : "best" }, seeAllPage(city, args, evs));
   }
 
   throw new ToolError(`Unknown tool: ${name}`);

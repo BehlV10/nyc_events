@@ -115,6 +115,38 @@ class Refresh(unittest.TestCase):
         with open(self.path) as fh:
             self.assertEqual(json.load(fh)["fetched_at"], snap["fetched_at"])
 
+    def test_missing_box_is_retried_with_the_address(self):
+        queries = []
+
+        def fake(url, params=None, timeout=None):
+            if url == sst.ACCOUNT_URL:
+                return _resp({"total_searches_left": 200})
+            queries.append(params["q"])
+            empty = params["q"] == "AMC Empire 25 showtimes"
+            return _resp({} if empty else _box(["Today"]))
+        with mock.patch.dict(os.environ, {"SERPAPI_KEY": "k"}, clear=True), \
+                mock.patch.object(sst.requests, "get", side_effect=fake):
+            snap = sst.refresh(self.cinemas, self.path, "New York", EASTERN, now=self.now, log=lambda *a: None)
+        self.assertIn("AMC Empire 25 movie times 234 W 42nd St", queries)
+        self.assertTrue(snap["theatres"]["AMC Empire 25"])
+        self.assertNotIn("AMC Empire 25", snap["errors"])
+        self.assertEqual(sum(snap["searches"].values()), 3)
+
+    def test_still_missing_box_keeps_last_good_showtimes(self):
+        old = [{"title": "Old Film", "start": self.now.isoformat(), "format": "Standard"}]
+        with open(self.path, "w") as fh:
+            json.dump({"fetched_at": (self.now - timedelta(days=6)).isoformat(), "theatres": {"AMC Empire 25": old}}, fh)
+
+        def fake(url, params=None, timeout=None):
+            if url == sst.ACCOUNT_URL:
+                return _resp({"total_searches_left": 200})
+            return _resp({} if params["q"].startswith("AMC Empire 25") else _box(["Today"]))
+        with mock.patch.dict(os.environ, {"SERPAPI_KEY": "k"}, clear=True), \
+                mock.patch.object(sst.requests, "get", side_effect=fake):
+            snap = sst.refresh(self.cinemas, self.path, "New York", EASTERN, now=self.now, log=lambda *a: None)
+        self.assertEqual(snap["theatres"]["AMC Empire 25"], old)
+        self.assertIn("AMC Empire 25", snap["errors"])
+
     def test_low_account_balance_keeps_old_snapshot(self):
         with mock.patch.dict(os.environ, {"SERPAPI_KEY": "k"}, clear=True), \
                 mock.patch.object(sst.requests, "get", side_effect=self._get(left=5)) as get:

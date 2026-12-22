@@ -1674,6 +1674,7 @@ def write_seo_files(base_dir, dated, total_events, n_sources, site_url=None, ven
         import event_pages
         import neighborhood_pages
         event_index = event_pages.event_page_index(dated)   # one index, so the details panels only name pages that get written
+        event_pages.tag_pages([e for _d, evs in dated for e in evs], event_index)
         hw, hood_sitemap = neighborhood_pages.write_neighborhood_pages(
             base_dir, neighborhood_pages.neighborhood_index(dated), site_url, event_index)
         written.extend(hw)

@@ -8,13 +8,14 @@ eventPanel(host) wires the panel up; the page tells it how its cards look:
   link(li)       the card's title link            opens(li, el)   a click on el opens the panel, not the link
   ready(li)      false for a card without details  key(li)        finds the card again after a redraw
   sameDay(iso)   the cards showing on that day    at(li)          {epoch, lat, lng}, 0 when not known
-  info(li)       {title, url, iso, when, epoch, endEpoch, lat, lng, venue, price, paid, cal, slug, pic, about,
+  info(li)       {title, url, iso, when, epoch, endEpoch, lat, lng, venue, price, paid, cal, slug, sharePage, pic, about,
                  altHTML, whereHTML, noteHTML}
   dayWord(iso, epoch)   "Tonight"                 saved(li), save(li)   the card's own star
 """
 
 CSS = r"""
   .ev-panel { position:fixed; inset:0 0 0 auto; width:min(460px, 100vw); height:100dvh; max-width:none; max-height:none; margin:0; padding:0; border:0; border-left:1px solid var(--border); background:var(--card); color:var(--fg); overflow-y:auto; overscroll-behavior:contain; font-size:15px; line-height:1.55; }
+  .ev-panel, .ev-panel * { box-sizing:border-box; }
   .ev-panel::backdrop { background:rgba(5,7,12,.55); }
   .ev-panel[open] { animation:ev-in .18s ease-out; }
   @keyframes ev-in { from { transform:translateX(40px); opacity:0; } }
@@ -86,7 +87,7 @@ JS = r"""
     }
     function evIcsText(ev, t) {
       const text = s => String(s || '').replace(/\\/g, '\\\\').replace(/\r?\n/g, ' ').replace(/([,;])/g, '\\$1'), kind = t.allDay ? ';VALUE=DATE' : '';
-      return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//NYC Fun Events//EN', 'BEGIN:VEVENT',
+      return ['BEGIN:VCALENDAR', 'VERSION:2.0', `PRODID:-//${location.hostname || 'events'}//EN`, 'BEGIN:VEVENT',
         `UID:${t.start}-${evFileName(ev.title)}@${location.hostname || 'events'}`, `DTSTAMP:${evCalUTC(new Date())}`,
         `DTSTART${kind}:${t.start}`, `DTEND${kind}:${t.end}`,
         `SUMMARY:${text(ev.title)}`, `LOCATION:${text(ev.venue)}`, `DESCRIPTION:${text(ev.url)}`, ...(ev.url ? [`URL:${String(ev.url).replace(/\s/g, '')}`] : []),
@@ -214,6 +215,7 @@ JS = r"""
           const img = new Image();
           img.alt = ''; img.referrerPolicy = 'no-referrer';
           img.onerror = () => pic.remove();
+          img.onload = () => { if (img.naturalWidth < 400) pic.remove(); };   // a thumbnail, blurry at this size
           img.src = hero.getAttribute('src');
           pic.appendChild(img);
         }
@@ -226,7 +228,9 @@ JS = r"""
         b.setAttribute('aria-pressed', on ? 'true' : 'false');
       }
       async function share(btn) {
-        const ev = host.info(current()), url = ev.slug ? page(ev.slug) : ev.url || location.href;
+        const ev = host.info(current()), own = ev.slug ? page(ev.slug) : '';
+        // The organizer's own link, unless it isn't about this event (sharePage: a calendar, a search)
+        const url = ev.url && !(own && ev.sharePage) ? ev.url : own || location.href;
         if (navigator.share && matchMedia('(pointer: coarse)').matches) {
           try { await navigator.share({ title: ev.title, url }); } catch (_) {}
           return;
