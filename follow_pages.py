@@ -1,6 +1,7 @@
 """PROTOTYPE: follow venues and neighborhoods without an account, and /my-venues/, what's coming up at them.
 
-The list lives in the visitor's browser (localStorage 'nyc_following'), next to My Schedule, and is never sent to us:
+The list lives in the visitor's browser (localStorage 'nyc_following'), next to My Schedule. We never get the list, though the
+page asks for one events file per followed place, so the host's request logs show which files were opened:
     {"v": 1, "p": {"v:bell-house": {"n": "The Bell House", "ll": "40.67370,-73.99140", "t": 1766400000}, "a:bushwick": {...}}}
 Keys are "v:" + the venue page's slug or "a:" + the neighborhood page's slug. n is the name when it was followed.
 
