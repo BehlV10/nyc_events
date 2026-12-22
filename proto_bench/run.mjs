@@ -1,6 +1,7 @@
 // run.mjs <chrome> <built folder> <out folder>: load times, tap times, a same-result check and screenshots.
 import { spawn } from "node:child_process";
 import http from "node:http"; import fs from "node:fs"; import path from "node:path"; import zlib from "node:zlib";
+// The picked venue's cards must all be that venue's (names can carry a town).
 const [,, chromePath, folder, out] = process.argv, root = path.resolve(folder); fs.mkdirSync(out, { recursive: true });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const TYPES = { html: "text/html; charset=utf-8", js: "text/javascript", css: "text/css", json: "application/json", txt: "text/plain", jpg: "image/jpeg", webp: "image/webp" };
