@@ -159,7 +159,7 @@ class HomeTopBar(unittest.TestCase):
     def test_menu_bar_and_phone_labels(self):
         page = render_page(_payload([("Show", "Elsewhere", "music", 1, 19, {})]))
         page = page[0] if isinstance(page, tuple) else page
-        for part in ('id="home-nav"', 'popovertarget="hub-more"', '<span class="only-phone">Weekend</span>', 'id="picks-all"', ".bucket-more[hidden]"):
+        for part in ('id="home-nav"', 'popovertarget="hub-more"', '<span class="only-phone">Weekend</span>', ".bucket-more[hidden]"):
             self.assertIn(part, page)
         self.assertLess(page.index('id="home-nav"'), page.index('class="banner"'))
 

@@ -7604,11 +7604,6 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
         </div>
       </div>
       <div class="tag-row" id="active-tags" aria-label="Active filters" hidden></div>
-      <section class="picks-strip" id="home-picks" aria-labelledby="home-picks-title" hidden>
-        <h2 id="home-picks-title">Our picks for today</h2>
-        <ul class="picks-list"></ul>
-        <button type="button" class="picks-all" id="picks-all"></button>
-      </section>
       <div class="jump-row" id="cat-jump" aria-label="Jump to a category" hidden></div>
       <div id="map-view-wrapper" class="map-view-wrapper" style="display: none;">
         <div class="map-header">

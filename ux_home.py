@@ -1,4 +1,4 @@
-"""Home page extras: search across every date, date and quick-filter buttons, time order, picks strip,
+"""Home page extras: search across every date, date and quick-filter buttons, time order,
 category jump, one calendar menu, map beside the list.
 
 template.py builds the page in one f-string; the CSS and JS here are plain strings it drops into the same
@@ -114,10 +114,10 @@ HOME_CSS = r"""
   .quick-btn, .tag-btn, .jump-btn { font:inherit; font-size:13px; font-weight:600; color:var(--fg); background:var(--card); border:1px solid var(--border); border-radius:999px; padding:6px 14px; cursor:pointer; white-space:nowrap; flex-shrink:0; }
   .quick-btn:hover, .tag-btn:hover, .jump-btn:hover { border-color:var(--accent); }
   .quick-btn[aria-pressed="true"] { background:var(--accent); border-color:var(--accent); color:#0c0e14; }
-  .quick-btn.only-phone, span.only-phone, .picks-all, .pk-time, .sheet-view { display:none; }
+  .quick-btn.only-phone, span.only-phone, .sheet-view { display:none; }
   #mobile-filter-badge:empty { display:none; }
   .tag-row { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
-  .tag-row[hidden], .jump-row[hidden], .picks-strip[hidden] { display:none; }
+  .tag-row[hidden], .jump-row[hidden] { display:none; }
   .tag-btn { font-size:12px; padding:4px 10px; background:transparent; border-color:var(--accent); }
   .tag-btn b { margin-left:5px; font-weight:700; }
   .tag-btn.clear { border-color:transparent; color:var(--accent); text-decoration:underline; }
@@ -125,9 +125,6 @@ HOME_CSS = r"""
   .jump-row::-webkit-scrollbar { display:none; }
   .jump-btn { font-size:12px; padding:5px 12px; background:transparent; }
   .jump-btn span { color:var(--muted); margin-left:4px; font-weight:500; }
-  .picks-strip h2 { font-size:14px; margin:0 0 8px; }
-  .picks-list { list-style:none; margin:0; padding:0; display:grid; grid-auto-flow:column; grid-auto-columns:minmax(210px, 1fr); gap:8px; overflow-x:auto; scroll-snap-type:x proximity; scrollbar-width:thin; }
-  .picks-list li { scroll-snap-align:start; background:var(--card); border:1px solid var(--border); border-radius:var(--radius-md); padding:10px 12px; display:flex; flex-direction:column; gap:4px; min-width:0; }
   [data-theme="light"] .useful-featured .useful-cat-head, [data-theme="indie"] .useful-featured .useful-cat-head { color:var(--fg) !important; }
   .past-banner-text strong { color:var(--fg); }
   .has-shows .when-alt:not(.show-times) { display:none; }
@@ -141,14 +138,8 @@ HOME_CSS = r"""
     .past-banner-badge:not(.badge-done) { display:none; }
     .past-banner-text { font-size:12.5px; line-height:1.35; }
     .past-banner-btn { padding:8px 12px; min-height:40px; }
-    .picks-list li { min-height:0 !important; }
     #search-kbd { display:none; }
   }
-  .picks-list .pk-why { font-size:11px; font-weight:700; color:#ffd866; }
-  .picks-list a { color:var(--fg); font-weight:700; font-size:14px; line-height:1.3; text-decoration:none; }
-  .picks-list a:hover { text-decoration:underline; }
-  .picks-list .pk-meta { font-size:12px; color:var(--muted); margin-top:auto; }
-  [data-theme="light"] .picks-list .pk-why { color:#8a5a00; }
   .event.over, .hour-chip.over { display:none !important; }
   .bucket-more { display:block; width:100%; font:inherit; font-size:13px; font-weight:600; color:var(--accent); background:transparent; border:1px dashed var(--border); border-radius:8px; padding:10px; margin:4px 0 10px; cursor:pointer; }
   .bucket-more:hover { border-color:var(--accent); }
@@ -168,7 +159,7 @@ HOME_CSS = r"""
   .search-day { background:var(--card); border:1px solid var(--border); border-radius:var(--radius-md); padding:12px 14px; margin-bottom:12px; }
   .search-day h3 { font-size:15px; margin:0 0 8px; }
   .search-day ul, .time-list { list-style:none; margin:0; padding:0; }
-  body.searching main > .day, body.searching .ongoing, body.searching .picks-strip, body.searching .jump-row,
+  body.searching main > .day, body.searching .ongoing, body.searching .jump-row,
   body.searching .week-nav.bottom, body.searching #no-events-msg { display:none !important; }
   @media (max-width: 860px) {
     .banner { min-height:0; padding:58px 14px 12px; }
@@ -207,7 +198,6 @@ HOME_CSS = r"""
     .home-bar .map-toggle-btn { display:inline-flex; align-items:center; font:inherit; font-size:13px; font-weight:600; color:var(--fg); background:var(--card); border:1px solid var(--border); padding:0 13px; }
     .home-bar .map-toggle-btn.active { background:var(--accent); color:#0c0e14; border-color:var(--accent); }
     .home-bar #cal-toggle.phone-on { background:var(--accent); color:#0c0e14; }
-    body.map-open .picks-strip { display:none; }
     #area-label { overflow:hidden; text-overflow:ellipsis; }
     main > .view-switch-bar, .jump-row { display:none !important; }
     .sheet-view { display:block; }
@@ -219,16 +209,6 @@ HOME_CSS = r"""
     .sheet-view .view-actions button, .sheet-view .sheet-row button { display:inline-flex; align-items:center; justify-content:center; flex:1 1 auto; min-height:44px; font:inherit; font-size:14px; font-weight:600; color:var(--fg); background:var(--card); border:1px solid var(--border); border-radius:999px; padding:0 14px; }
     .sheet-view .sheet-row { margin-bottom:10px; }
     .sheet-view .sheet-row button.active, .sheet-view .sheet-row button[aria-pressed="true"], .sheet-view .view-actions button[aria-pressed="true"] { background:var(--accent); color:#0c0e14; border-color:var(--accent); }
-    .picks-strip h2 { font-size:16px; margin:4px 0 6px; }
-    .picks-list { display:block; background:var(--card); border:1px solid var(--border); border-radius:var(--radius-md); overflow:hidden; }
-    .picks-list li { display:grid; grid-template-columns:66px minmax(0, 1fr); column-gap:10px; align-items:baseline; background:none; border:0; border-radius:0; padding:12px 14px; }
-    .picks-list li + li { border-top:1px solid var(--border); }
-    .picks-list li:nth-child(n+4), .picks-list .pk-why, .picks-list .pk-when { display:none; }
-    .picks-list .pk-time { display:block; grid-row:1 / span 2; font-size:13px; font-weight:600; color:var(--muted); }
-    .picks-list a { grid-column:2; font-size:15px; }
-    .picks-list .pk-meta { grid-column:2; font-size:13px; }
-    .picks-all { display:block; width:100%; min-height:44px; font:inherit; font-size:14px; font-weight:600; color:var(--accent); background:none; border:0; cursor:pointer; }
-    .picks-all[hidden] { display:none; }
     .day h2 { top:var(--bar-h, 0px); }
     .hour-chip { top:calc(var(--bar-h, 0px) + 35px); }
     .bucket-head, .city-head { min-height:44px; }
@@ -251,7 +231,6 @@ HOME_CSS = r"""
     body.map-open main > * { grid-column:1; }
     body.map-open main > .home-search, body.map-open main > .home-bar, body.map-open main > .view-switch-bar,
     body.map-open main > .tag-row { grid-column:1 / -1; }
-    body.map-open #home-picks { grid-column:1 / -1; }
     body.map-open #map-view-wrapper { grid-column:2; grid-row:5 / span 400; position:sticky; top:10px; }
     body.map-open #map-view-wrapper .leaflet-map { height:calc(100vh - 190px); }
   }
@@ -689,39 +668,7 @@ HOME_JS = r"""
       li.classList.remove('when-time-only');
     }
 
-    // ---- Picks, category buttons, filter tags ----
-    function uxPicks() {
-      const box = uxEl('home-picks');
-      const oneDay = ['today', 'tomorrow', 'day'].includes(timeFilter) || timeFilter === 'weekend';
-      const picks = [];
-      if (oneDay && !starredOnly && !(picksOnlyChk && picksOnlyChk.checked)) {
-        daySections.forEach(day => {
-          if (day.classList.contains('out-of-week') || day.classList.contains('empty')) return;
-          day.querySelectorAll('.event.highlighted:not(.hidden):not(.soldout)').forEach(li => { if (li.closest('.city-section') && !li.closest('.empty')) picks.push([day.dataset.date, li]); });
-        });
-      }
-      picks.sort((a, b) => (b[1].classList.contains('spotlight') - a[1].classList.contains('spotlight')) || (+a[1].dataset.epoch || 9e12) - (+b[1].dataset.epoch || 9e12));
-      box.hidden = !picks.length;
-      if (!picks.length) return;
-      uxEl('home-picks-title').textContent = timeFilter === 'today' ? 'Our picks for today' : timeFilter === 'tomorrow' ? 'Our picks for tomorrow'
-        : timeFilter === 'weekend' ? 'Our picks for the weekend' : 'Our picks';
-      const all = uxEl('picks-all');
-      all.hidden = picks.length < 4;
-      all.textContent = `See all ${picks.length} picks`;
-      const ul = box.querySelector('ul');
-      ul.replaceChildren(...picks.slice(0, 5).map(([date, li]) => {
-        const m = extractEventMetaFromLi(li), item = document.createElement('li');
-        const mins = parseInt(li.dataset.timeMins || '-1', 10);
-        const time = mins < 0 ? 'All day' : new Date(2000, 0, 1, 0, mins).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).replace(':00', '');
-        const day = timeFilter === 'weekend' ? DAYS_FULL[parseISO(date).getDay()].slice(0, 3) + ' ' : '';
-        const why = li.querySelector('.badge-highlight'), price = li.querySelector('.price:not(.none)');
-        item.innerHTML = `<span class="pk-why">${escapeHTML(why ? why.textContent : 'Our pick')}</span><a href="${escapeHTML(m.url)}" target="_blank" rel="noopener">${escapeHTML(m.title)}</a><span class="pk-meta"><span class="pk-when">${escapeHTML(day + time)} · </span>${escapeHTML([m.venue, price && price.textContent].filter(Boolean).join(' · '))}</span>`;
-        const at = document.createElement('span');
-        at.className = 'pk-time'; at.textContent = day + time; at.setAttribute('aria-hidden', 'true');
-        item.prepend(at);
-        return item;
-      }));
-    }
+    // ---- Category buttons, filter tags ----
     function uxJumpRow() {
       const row = uxEl('cat-jump'), counts = new Map();
       if (!uxByTime && !nearMeActive && !starredOnly) {
@@ -868,7 +815,7 @@ HOME_JS = r"""
       uxEl('btn-view-list').classList.toggle('active', !nearMeActive && !uxByTime);
       uxEl('btn-by-time').classList.toggle('active', !nearMeActive && uxByTime);
       if (mobileClose) mobileClose.textContent = searching ? 'Show results' : `Show ${total.toLocaleString()} event${total === 1 ? '' : 's'}`;
-      if (!searching) { uxPicks(); uxJumpRow(); }
+      if (!searching) uxJumpRow();
     }
 
     document.querySelectorAll('[data-when]').forEach(b => b.addEventListener('click', () => {
@@ -946,7 +893,6 @@ HOME_JS = r"""
       const m = uxEl('hub-more');
       if (m && m.hidePopover && m.matches(':popover-open')) m.hidePopover();
     }, true);
-    uxEl('picks-all').addEventListener('click', () => { picksOnlyChk.checked = true; apply(); window.scrollTo({ top: 0, behavior: uxCalm() ? 'auto' : 'smooth' }); });
     if (uxEl('home-nav')) {
       const name = document.querySelector('.home-nav-name');
       new IntersectionObserver(([x]) => {
