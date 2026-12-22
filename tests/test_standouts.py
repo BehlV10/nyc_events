@@ -37,3 +37,5 @@ def test_versions_are_hidden_until_asked_for():
 
 def test_card_attrs():
     assert standouts.card_attrs(ev("Weekly jam", 23, "music"), "w") == ' data-rank="90" data-rep="w"'
+    assert 'data-rep="w"' in standouts.card_attrs(ev("Nebula Tuesdays", 23, "clubbing"), "")
+    assert "data-rep" not in standouts.card_attrs(ev("Tuesday Weld tribute", 23, "film"), "")

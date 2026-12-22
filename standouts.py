@@ -25,6 +25,9 @@ _NOT_A_DATE = re.compile(
     r"(?i)\b(?:open mic|open decks?|jam|workshops?|class(?:es)?|lessons?|skills|decorating|trivia|bingo|karaoke|kids?|family|support group|meet-?ups?|"
     r"networking|auditions?|rehearsal|practice|singles|speed dating|dating game|book club|story ?time|homework|matinee|new joke|improv jam|"
     r"seminar|lecture|screening room|game night|board games?|sketch and character)\b")
+_DAY = r"(?:mon|tues|wednes|thurs|fri|satur|sun)day"
+_WEEKLY_WORDS = re.compile(rf"(?i)\b(?:{_DAY}s|every {_DAY}|weekly)\b")
+_WEEKLY_TEXT = re.compile(rf"(?i)\b(?:every {_DAY}|every week|weekly|{_DAY}s (?:at|from))\b")
 _DATE_GENRES = {"jazz_blues", "classical", "latin_global", "hiphop_rnb"}
 
 
@@ -39,8 +42,14 @@ def is_date_night(e):
     return cat in ("theater", "classical", "comedy", "film") or (cat == "music" and template.event_genre(e) in _DATE_GENRES)
 
 
+def says_weekly(e):
+    """Its own words say it comes round every week ("Nebula Tuesdays", "Every Tuesday 9:30pm"), even if a feed gives one date."""
+    return bool(_WEEKLY_WORDS.search(e.get("name") or "") or _WEEKLY_TEXT.search((e.get("description") or "")[:400]))
+
+
 def card_attrs(e, repeat):
     """Attributes for one listing: how strong a pick it is, whether it suits a date, and "w" / "r" for a weekly night or a long run."""
+    repeat = repeat or ("w" if says_weekly(e) else "")
     out = f' data-rank="{e["_rank"]}"' if e.get("_rank") else ""
     out += ' data-dn="1"' if is_date_night(e) else ""
     return out + (f' data-rep="{repeat}"' if repeat else "")
@@ -145,7 +154,7 @@ CSS = """
   .so-r-meta { display:block; font-size:12.5px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .so-all { display:block; width:100%; min-height:44px; margin-top:6px; font:inherit; font-size:14px; font-weight:700; color:var(--accent); background:none; border:0; border-top:1px solid var(--border); cursor:pointer; }
   .so-every { list-style:none; margin:12px 0 4px; font-size:12px; font-weight:700; color:var(--muted); }
-  body.searching .so { display:none; }
+  body.searching .so, .pk-email[hidden] { display:none; }
   body.map-open main > .so { grid-column:1 / -1; }
   @media (max-width:860px) {
     .so { margin:0 2px; }
