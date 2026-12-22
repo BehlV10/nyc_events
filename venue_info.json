@@ -1004,23 +1004,9 @@
   "website": "https://eastvillecomedy.com"
  },
  "eden": {
-  "about": "A Midtown club that hosts Bollywood and South Asian parties.",
+  "about": "A Midtown club that hosts Bollywood and South Asian parties, DJ nights and tea dances.",
   "checked": "2026-12-17",
   "kind": "Nightclub"
- },
- "eden-nyc": {
-  "about": "A Manhattan club for DJ parties and tea dances.",
-  "checked": "2026-12-17",
-  "kind": "Club"
- },
- "elsewhere": {
-  "about": "A multi-room club in a Bushwick warehouse, with a rooftop. It books indie bands, global music and long DJ nights.",
-  "checked": "2026-12-17",
-  "hours": "Mo-Th, Su 17:00-26:00; Fr, Sa 17:00-28:00",
-  "kind": "Club & concert venue",
-  "source": "osm",
-  "website": "http://elsewherebrooklyn.com",
-  "wheelchair": "yes"
  },
  "elsewhere-brooklyn": {
   "about": "A multi-room club in a Bushwick warehouse, with a rooftop. It books indie bands, global music and long DJ nights.",
@@ -1646,12 +1632,6 @@
   "checked": "2026-12-17",
   "kind": "Dance studio"
  },
- "kings-theatre": {
-  "about": "A restored 1929 movie palace on Flatbush Avenue, one of the largest theaters in the city.",
-  "checked": "2026-12-17",
-  "kind": "Theater",
-  "website": "https://www.kingstheatre.com"
- },
  "kings-theatre-flatbush": {
   "about": "A restored 1929 movie palace on Flatbush Avenue, one of the largest theaters in the city. It hosts concerts, comedy and family shows.",
   "checked": "2026-12-17",
@@ -1728,11 +1708,6 @@
   "checked": "2026-12-17",
   "kind": "Theater company",
   "website": "https://www.lct.org"
- },
- "littlefield": {
-  "about": "A Gowanus performance space for comedy, live podcasts, music and dance parties.",
-  "checked": "2026-12-17",
-  "kind": "Performance space"
  },
  "littlefield-brooklyn": {
   "about": "A Gowanus performance space for comedy, live podcasts, music and dance parties.",
@@ -1854,15 +1829,6 @@
  },
  "mehanata": {
   "about": "The Bulgarian Bar, a Lower East Side institution with two floors of dance parties and an ice-cube vodka room. Nights run from Balkan and Latin parties to new wave, goth and Y2K throwbacks.",
-  "checked": "2026-12-17",
-  "hours": "Th-Sa 20:00-04:00",
-  "kind": "Bar & dance club",
-  "phone": "+1-212-625-0981",
-  "source": "osm",
-  "website": "https://mehanata.com"
- },
- "mehanata-bar": {
-  "about": "The Bulgarian Bar on the Lower East Side, with dance parties on two floors.",
   "checked": "2026-12-17",
   "hours": "Th-Sa 20:00-04:00",
   "kind": "Bar & dance club",
@@ -2190,11 +2156,6 @@
   "kind": "Bar"
  },
  "p-and-t-knitwear": {
-  "about": "A Lower East Side bookstore with a podcast studio, hosting readings and writing workshops.",
-  "checked": "2026-12-17",
-  "kind": "Bookstore & podcast studio"
- },
- "p-and-t-knitwear-books-and-podcasts": {
   "about": "A Lower East Side bookstore with a podcast studio, hosting readings, writing workshops and cabaret.",
   "checked": "2026-12-17",
   "kind": "Bookstore & podcast studio",
@@ -3055,12 +3016,7 @@
   "website": "https://thehighline.org"
  },
  "the-house": {
-  "about": "A Brooklyn venue for parties.",
-  "checked": "2026-12-17",
-  "kind": "Event venue"
- },
- "the-house-on-locust": {
-  "about": "A Brooklyn venue for R&B nights and events.",
+  "about": "A Brooklyn venue for parties and R&B nights.",
   "checked": "2026-12-17",
   "kind": "Event venue"
  },
@@ -3466,14 +3422,6 @@
   "checked": "2026-12-17",
   "kind": "DIY music venue",
   "website": "https://www.thetranspecos.com"
- },
- "tv-eye": {
-  "about": "A Ridgewood bar with a back room for punk, rock and dance parties.",
-  "checked": "2026-12-17",
-  "hours": "Mo, Su 18:00-02:00; Tu-Sa 18:00-04:00",
-  "kind": "Bar & music venue",
-  "source": "osm",
-  "wheelchair": "yes"
  },
  "tv-eye-ridgewood": {
   "about": "A Ridgewood bar with a back room for punk, rock and indie shows, plus DJ parties.",
