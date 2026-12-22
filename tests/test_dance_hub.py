@@ -10,10 +10,12 @@ import sys
 import tempfile
 import threading
 import unittest
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
+from unittest.mock import MagicMock, patch
 
 sys.path[:0] = [os.path.dirname(os.path.dirname(os.path.abspath(__file__))), os.path.dirname(os.path.abspath(__file__))]
 import dance_hub as D  # noqa: E402
+import scrapers  # noqa: E402
 import seo  # noqa: E402
 import template  # noqa: E402
 from scrapers import EASTERN  # noqa: E402
@@ -108,6 +110,45 @@ class Duplicates(unittest.TestCase):
         ours = party("Techno & House Sessions", "Bossa Nova Civic Club"); ours["url"] = "https://www.bossanovacivicclub.com/"
         self.assertEqual(D.one_per_party([ours, party("Mike Servito", "Bossa Nova Civic Club")])[0]["name"], "Mike Servito")
         self.assertEqual(len(D.one_per_party([ours])), 1)
+
+
+class ResidentAdvisor(unittest.TestCase):
+    def _post(self, *answers):
+        out = []
+        for status, body in answers:
+            r = MagicMock(status_code=status)
+            r.json.return_value = body
+            out.append(r)
+        return patch.object(scrapers._SESSION, "post", side_effect=out)
+
+    def test_details(self):
+        start = at(3, 22)
+        got = scrapers._ra_details({"endTime": at(4, 6).strftime("%Y-%m-%dT%H:%M:00.000"), "minimumAge": "21+",
+                                    "genres": [{"name": "Techno"}, {"name": "Techno"}], "promoters": [{"name": " Dada Strain "}, {}]}, start)
+        self.assertEqual(got, {"end": at(4, 6).astimezone(timezone.utc).isoformat(), "min_age": 21, "genres": ["Techno"], "promoters": ["Dada Strain"]})
+        self.assertEqual(scrapers._ra_details({"minimumAge": 0, "genres": None}, start), {})
+
+    def test_asks_again_without_the_extras_when_refused(self):
+        good = {"data": {"venue": {"name": "Le Bain"}}}
+        for refusal in ((400, {}), (200, {"errors": [{"message": "Cannot query field"}], "data": None})):
+            with self._post(refusal, (200, good)) as post:
+                self.assertEqual(scrapers._ra_post("{ a #extra }", {}, {}).json(), good)
+            asked = [c.kwargs["json"]["query"] for c in post.call_args_list]
+            self.assertIn("minimumAge", asked[0])
+            self.assertNotIn("minimumAge", asked[1])
+
+    def test_a_partial_answer_is_kept(self):
+        with self._post((200, {"errors": [{}], "data": {"venue": {"name": "Le Bain"}}})) as post:
+            scrapers._ra_post("{ a #extra }", {}, {})
+        self.assertEqual(post.call_count, 1)
+
+    def test_the_page_shows_them(self):
+        f = feed()
+        f[0]["events"][0].update(genres=["Trance"], promoters=["Dada Strain"], min_age=21)
+        html = seo.render_hub_page("dance-parties", template.group_by_date(f)[0])
+        self.assertIn("Presented by Dada Strain", html)
+        self.assertIn("<li>EDM &amp; trance</li>", html)
+        self.assertIn("<li>21+</li>", html)
 
 
 class Page(unittest.TestCase):

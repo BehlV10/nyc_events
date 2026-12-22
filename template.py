@@ -3131,7 +3131,7 @@ def _merge_duplicates(events, word_freq=None):
 
             # The rest of what an event's page shows. An address only from the same place: a pin or a
             # street from a loosely matched listing would send people to the wrong door.
-            for _k in ("about", "page_image"):
+            for _k in ("about", "page_image", "genres", "promoters", "min_age"):
                 if not match.get(_k) and e.get(_k):
                     match[_k] = e[_k]
             if e.get("address") and not match.get("address") and not e.get("_venue_unknown") \
