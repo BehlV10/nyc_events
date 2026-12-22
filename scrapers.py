@@ -25,6 +25,7 @@ from requests.adapters import HTTPAdapter
 from bs4 import BeautifulSoup, XMLParsedAsHTMLWarning
 
 import editor_desk
+from scrape_run import RUN, Offline
 import nyc_geo
 from online_only import drop_online_only, online_only
 import travel_notes
@@ -21807,10 +21808,15 @@ def _reset_host_breakers():
         _host_failures.clear()
 
 
+def _read_source(v):
+    """The source's events, read again when this computer slept or lost its connection meanwhile."""
+    return RUN.steady(v.get("name") or v.get("url"), lambda: v["scraper"](v["url"], v["ua"], **v.get("kwargs", {})), final=(SiteRefused,))
+
+
 def _run_scraper(v):
     key = _host_key(v.get("url"))
     if key is None:
-        return v["scraper"](v["url"], v["ua"], **v.get("kwargs", {}))
+        return _read_source(v)
     host = _refusal_key(v.get("url"), _host_of(v.get("url")))
     if host in HOST_GATE.refused:
         raise SiteRefused(f"{host} refused us earlier this run ({HOST_GATE.refused[host]})")
@@ -21823,8 +21829,8 @@ def _run_scraper(v):
         if tripped:
             raise RuntimeError(f"skipped: {key} failed {limit}+ times in a row this run")
         try:
-            result = v["scraper"](v["url"], v["ua"], **v.get("kwargs", {}))
-        except SiteRefused:
+            result = _read_source(v)
+        except (SiteRefused, Offline):   # Offline is about this computer, not the host
             raise
         except Exception:
             with _host_failures_lock:
@@ -21881,7 +21887,10 @@ def _pick_rotation_refreshes(venues, host_key, limit, ttl, force=False, now=None
         cache_ts = cached.get("ts", 0) if cached else 0
         if not force and cached and now - cache_ts <= ttl:
             continue
-        last = max(cache_ts, attempts.get(name, 0))
+        tried = attempts.get(name, 0)
+        if RUN.resumed and tried >= RUN.started > cache_ts:
+            tried = 0  # picked by the run we are continuing, which never got to it
+        last = max(cache_ts, tried)
         due.append((cached is not None, last, name))
     due.sort()
     picked = {name for _, _, name in (due if limit is None else due[:limit])}
@@ -21923,8 +21932,8 @@ def _scrape_one(v, force=False, allow_live=True):
         return {"venue": vname, "url": v["url"], "events": [], "error": None, "duration": 0.0, "cached": True}
 
     # 1. Check if cached data exists and is within TTL
-    if not force:
-        cached = _load_venue_cache(vname, max_age=ttl, src=src, code=code)
+    if not force or RUN.resumed:
+        cached = _load_venue_cache(vname, max_age=RUN.max_age(ttl, force), src=src, code=code)
         if cached and cached.get("events") is not None:
             events = [e for e in _clean_scraped_events(cached["events"]) if _is_within_horizon(e, max_days=HORIZON_DAYS) and not is_closed_show(e.get("name"))]
             return {
@@ -22646,6 +22655,7 @@ def get_all_events(force=False, soft_deadline_secs=None, failures_path=None):
             soft_deadline_secs = float(raw_budget) if raw_budget else None
         except ValueError:
             soft_deadline_secs = None
+    RUN.begin("scrape", os.path.dirname(CACHE_DIR))
     run_started = time.monotonic()
     deadline = (run_started + soft_deadline_secs) if soft_deadline_secs else None
 
@@ -22730,6 +22740,8 @@ def get_all_events(force=False, soft_deadline_secs=None, failures_path=None):
     # Past the soft deadline each pass stops starting fetches and applies what it has (cached answers
     # included), so every track ends on its own and nothing edits `results` once we move on.
     global _RUN_DEADLINE
+    if deadline is not None:
+        deadline += RUN.waited  # time spent asleep or offline is not the run's own
     _RUN_DEADLINE = deadline
     try:
         tracks = {"leads": _track_leads, "danceus": _track_danceus, "allevents": _track_allevents}
@@ -22772,6 +22784,9 @@ def get_all_events(force=False, soft_deadline_secs=None, failures_path=None):
         "weather": weather,
         "luckyseat": luckyseat,
     }
+    unfinished = RUN.finish()
+    if unfinished:
+        payload["unfinished"] = unfinished  # daily.sh: do not count this file as fresh
     _cache["ts"] = now
     _cache["data"] = payload
     return payload
