@@ -960,7 +960,8 @@ def _hub_nav(active_slug, prefix="../"):
     if active_slug and active_slug not in seen and (active_slug in HUBS or active_slug in _NAV_CURRENT_LABELS):
         label = _NAV_CURRENT_LABELS.get(active_slug) or HUBS[active_slug]["title"].replace(" in NYC", "").replace(" Calendar", "")
         links.append(f'<a href="{prefix}{active_slug}/" class="active" aria-current="page">{escape(label)}</a>')
-    return "\n    ".join(links) + guide_hubs.more_menu_html(prefix, active_slug)
+    # Only the links scroll sideways; More sits beside them, so it never covers one
+    return '<div class="hub-nav-links">' + "\n    ".join(links) + "</div>" + guide_hubs.more_menu_html(prefix, active_slug)
 
 
 def _series_key(e):
@@ -985,7 +986,7 @@ def _collapse_series(events, show_dates=3):
             if label not in days and r["_time"].date() != first["_time"].date():
                 days.append(label)
         if days:
-            more = f" and {len(days) - show_dates} more dates" if len(days) > show_dates else ""
+            more = f" and {len(days) - show_dates} more date{'s' if len(days) - show_dates != 1 else ''}" if len(days) > show_dates else ""
             first = {**first, "_also": f"Also {' · '.join(days[:show_dates])}{more}."}
         out.append(first)
     return out
@@ -1668,17 +1669,20 @@ def write_seo_files(base_dir, dated, total_events, n_sources, site_url=None, ven
         written.extend(vw)
     except Exception as e:  # noqa: BLE001 - venue pages are extra; never block the hubs
         print(f"Warning: failed to write venue pages: {e}")
+    event_index = None
     try:  # after the venue index, so neighbourhood cards link venue pages
+        import event_pages
         import neighborhood_pages
+        event_index = event_pages.event_page_index(dated)   # one index, so the details panels only name pages that get written
         hw, hood_sitemap = neighborhood_pages.write_neighborhood_pages(
-            base_dir, neighborhood_pages.neighborhood_index(dated), site_url)
+            base_dir, neighborhood_pages.neighborhood_index(dated), site_url, event_index)
         written.extend(hw)
         venue_sitemap = list(venue_sitemap) + hood_sitemap
     except Exception as e:  # noqa: BLE001 - neighbourhood pages are extra; never block the hubs
         print(f"Warning: failed to write neighborhood pages: {e}")
     try:  # one page per event for Google's event results (the cards still link to each source)
         import event_pages
-        ew, event_sitemap = event_pages.write_event_pages(base_dir, dated, site_url)
+        ew, event_sitemap = event_pages.write_event_pages(base_dir, dated, site_url, pages=event_index)
         written.extend(ew)
         venue_sitemap = list(venue_sitemap) + event_sitemap
     except Exception as e:  # noqa: BLE001 - event pages are extra; never block the hubs

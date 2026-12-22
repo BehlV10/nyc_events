@@ -3,6 +3,8 @@ import io
 import json
 import os
 import re
+import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -224,6 +226,14 @@ class ReviewFixesTest(unittest.TestCase):
         self.assertTrue({":b-music-nightlife"} <= words, sorted(w for w in words if w.startswith(":")))
         self.assertTrue(any(w.startswith(":c-") for w in words))
 
+    def test_panel_map_draws_its_own_pin(self):
+        """OpenStreetMap's embedded map took the dark filter as a whole, so its pin went dark green on a dark map."""
+        js, css = __import__("event_panel").JS, __import__("event_panel").CSS
+        self.assertNotIn("export/embed.html", js)
+        self.assertIn("className: 'ev-pin'", js)
+        self.assertIn('.ev-map .leaflet-tile-pane { filter:', css)   # only the streets are darkened
+        self.assertNotRegex(css, r'\.ev-map \{ filter:')
+
     def test_no_button_for_zero_started_events_and_city_time(self):
         import hub_theme
         import ux_home
@@ -259,7 +269,8 @@ class ShowMoreTest(unittest.TestCase):
 
 class EventPanelTest(unittest.TestCase):
     """A card opens its details in a panel; the ticket link leads it, and modified clicks go straight to the site."""
-    SRC = open(os.path.join(os.path.dirname(__file__), "..", "ux_home.py"), encoding="utf-8").read()
+    SRC = open(os.path.join(os.path.dirname(__file__), "..", "event_panel.py"), encoding="utf-8").read()
+    HOME = open(os.path.join(os.path.dirname(__file__), "..", "ux_home.py"), encoding="utf-8").read()
 
     def test_ticket_link_comes_before_the_other_buttons(self):
         acts = self.SRC[self.SRC.index('<div class="ev-acts">'):]
@@ -271,6 +282,23 @@ class EventPanelTest(unittest.TestCase):
 
     def test_back_button_closes_it(self):
         self.assertIn("window.addEventListener('popstate'", self.SRC)
+
+    def test_share_sends_the_organizers_link(self):
+        """Our page only when the link isn't about this one event (data-sp)."""
+        import event_panel
+        import neighborhood_pages
+        import ux_home
+        self.assertIn("ev.url && !(own && ev.sharePage) ? ev.url : own", event_panel.JS)
+        self.assertIn("sharePage: !!li.dataset.sp", ux_home.HOME_JS)
+        self.assertIn(("sp", "sp"), neighborhood_pages._ROW_DATA)
+
+    def test_the_home_page_uses_the_shared_panel(self):
+        import event_panel
+        import ux_home
+        self.assertEqual(ux_home.HOME_JS.count("function eventPanel(host)"), 1)
+        self.assertIn(event_panel.CSS, ux_home.HOME_CSS)
+        self.assertNotIn("showModal", self.HOME)   # no second copy
+        self.assertIn("eventPanel({", self.HOME)
 
     def test_cards_name_the_event_page_the_panel_reads(self):
         import event_pages
@@ -286,8 +314,76 @@ class EventPanelTest(unittest.TestCase):
         self.assertIn(f'data-e="{event_pages.event_slug(ev)}" data-pic="1"', html)
 
     def test_top_row_filters_get_no_tag_on_computers(self):
-        self.assertIn("if (!wide && freeOnlyChk && freeOnlyChk.checked) add('Free'", self.SRC)
-        self.assertNotIn("uxSaveArea(); });\n      }\n      if (activeSubarea", self.SRC)
+        self.assertIn("if (!wide && freeOnlyChk && freeOnlyChk.checked) add('Free'", self.HOME)
+        self.assertNotIn("uxSaveArea(); });\n      }\n      if (activeSubarea", self.HOME)
+
+
+class CategoryTagTest(unittest.TestCase):
+    """The tag above the list names only what differs from the usual categories, some of which start unchecked."""
+
+    @classmethod
+    def setUpClass(cls):
+        import scrapers
+        import template
+        import ux_home
+        js = ux_home.HOME_JS
+        cls.fns = js[js.index("function uxCatLabel("):js.index("function uxTags()")]
+        cls.names = [b for b, _ in scrapers.CATEGORY_BUCKETS]
+        cls.off = sorted(template.DEFAULT_UNCHECKED_BUCKETS)
+
+    def _run(self, expr, unchecked):
+        if not shutil.which("node"):
+            self.skipTest("node is not installed")
+        boxes = [{"value": n, "checked": n not in unchecked} for n in self.names]
+        src = f"""const usualOff = new Set({json.dumps(self.off)}), boxes = {json.dumps(boxes)};
+const isUsual = b => !usualOff.has(b.value);
+{self.fns}
+console.log(JSON.stringify({expr}));"""
+        done = subprocess.run(["node", "-e", src], capture_output=True, text=True, timeout=30)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        return json.loads(done.stdout)
+
+    def _label(self, unchecked):
+        return self._run("uxCatLabel(boxes, isUsual)", unchecked)
+
+    def test_no_tag_for_the_usual_categories(self):
+        self.assertTrue(self.off)
+        self.assertEqual(self._label(self.off), "")
+
+    def test_label_counts_only_the_changes(self):
+        without_kids = [c for c in self.off if c != "Kids & Family"]
+        self.assertEqual(self._label(self.off + ["Community"]), "Community hidden")
+        self.assertEqual(self._label(self.off + ["Community", "Stage"]), "2 categories hidden")
+        self.assertEqual(self._label(without_kids), "Kids & Family shown")
+        self.assertEqual(self._label(self.off[2:]), "2 extra categories shown")
+        self.assertEqual(self._label(without_kids + ["Community"]), "Kids & Family shown, Community hidden")
+        self.assertEqual(self._label([]), "All categories shown")
+        self.assertEqual(self._label(self.names), "All categories hidden")
+        self.assertEqual(self._label([n for n in self.names if n != "Stage"]), "Stage")
+
+    def test_saved_choice_holds_only_the_changes(self):
+        without_kids = [c for c in self.off if c != "Kids & Family"]
+        self.assertEqual(self._run("uxCatChanges(boxes, isUsual)", without_kids + ["Community"]),
+                         {"v": 2, "on": ["Kids & Family"], "off": ["Community"]})
+
+    def test_older_saved_choice_follows_tech_becoming_a_usual_category(self):
+        def off(saved, names):
+            return self._run(f"Array.from(uxSavedOff({json.dumps(saved)}, new Set({json.dumps(names)}), boxes, isUsual))", [])
+        tech = "Tech & Startups"
+        self.assertNotIn(tech, off({}, self.off + [tech]))
+        self.assertIn(tech, off({"v": 2}, [tech]))                              # hidden on purpose since
+        self.assertIn(tech, off({}, [n for n in self.names if n != "Stage"]))   # only Stage was picked
+
+
+class TopButtonsTest(unittest.TestCase):
+    def test_computer_buttons_are_tight_enough_for_two_rows(self):
+        """At 1280px the middle column is 716px (701 with a scrollbar): the eight buttons fit with these sizes."""
+        import ux_home
+        css = ux_home.HOME_CSS
+        wide = css[css.index("@media (min-width:861px)"):]
+        wide = wide[:wide.index("\n  }\n")]
+        self.assertIn(".home-bar .week-nav, .home-bar .quick-row { gap:6px; }", wide)
+        self.assertIn(".home-bar .quick-row > button, .view-menu-wrap > button { padding:0 8px; }", wide)
 
 
 if __name__ == "__main__":

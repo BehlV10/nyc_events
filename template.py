@@ -9477,8 +9477,8 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
         try {{
           const savedCats = JSON.parse(localStorage.getItem('{storage_prefix}nyc_saved_cats') || 'null');
           if (savedCats && Array.isArray(savedCats.on) && Array.isArray(savedCats.off)) {{
-            const on = expandLegacy(savedCats.on), off = expandLegacy(savedCats.off);
-            catBoxes.forEach(b => {{ if (on.has(b.value)) b.checked = true; else if (off.has(b.value)) b.checked = false; }});
+            const on = expandLegacy(savedCats.on), off = uxSavedOff(savedCats, expandLegacy(savedCats.off), catBoxes, isDefaultCat);
+            catBoxes.forEach(b => {{ b.checked = on.has(b.value) || (!off.has(b.value) && isDefaultCat(b)); }});
           }}
         }} catch (_) {{}}
       }}
@@ -10192,9 +10192,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     function saveCatChoice() {{
       try {{
         if (isCatFilteredFn()) {{
-          const boxes = Array.from(catBoxes);
-          localStorage.setItem('{storage_prefix}nyc_saved_cats', JSON.stringify({{
-            on: boxes.filter(b => b.checked).map(b => b.value), off: boxes.filter(b => !b.checked).map(b => b.value) }}));
+          localStorage.setItem('{storage_prefix}nyc_saved_cats', JSON.stringify(uxCatChanges(catBoxes, isDefaultCat)));
         }} else {{
           localStorage.removeItem('{storage_prefix}nyc_saved_cats');
         }}
@@ -10565,12 +10563,6 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
         dt = new Date(y, mo - 1, da, h, m);
       }}
       return {{ title, url, venue, city, dt, dayDate }};
-    }}
-
-    function toCalUTC(d) {{
-      function p(n) {{ return String(n).padStart(2, '0'); }}
-      return d.getUTCFullYear() + p(d.getUTCMonth()+1) + p(d.getUTCDate()) + 'T' +
-             p(d.getUTCHours()) + p(d.getUTCMinutes()) + p(d.getUTCSeconds()) + 'Z';
     }}
 
     // --- Community Event & Venue Submission Modal Logic ---

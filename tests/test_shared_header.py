@@ -6,6 +6,7 @@ import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
+import hub_theme  # noqa: E402
 import policy_pages  # noqa: E402
 import seo  # noqa: E402
 
@@ -34,6 +35,17 @@ class SharedHeader(unittest.TestCase):
             self.assertIn(f'href="{href}"', html)
         self.assertIn('aria-current="page">Privacy</a>', html)
         self.assertIn("hub-theme-toggle", html)
+
+    def test_more_sits_outside_the_scrolling_links(self):
+        for slug in (None, "tech"):
+            scroller, rest = seo._hub_nav(slug).split("</div>", 1)
+            self.assertTrue(scroller.startswith('<div class="hub-nav-links">'))
+            self.assertNotIn("hub-more-btn", scroller)
+            self.assertIn("hub-more-btn", rest)
+        css = hub_theme.SITE_CSS
+        self.assertNotIn("position:sticky", re.search(r"\.hub-more-btn \{[^}]*\}", css).group(0))
+        self.assertIn("overflow-x:auto", re.search(r"\.hub-nav-links \{[^}]*\}", css).group(0))
+        self.assertIn("querySelector('.hub-nav-links')", hub_theme.SITE_JS)  # still slides to the open page
 
 
 if __name__ == "__main__":

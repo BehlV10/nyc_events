@@ -14,6 +14,8 @@ import unicodedata
 from datetime import timedelta
 from html import escape
 
+import event_panel
+
 INDEX_NAME = "search_index.txt"
 STOP_WORDS = {"a", "an", "and", "at", "for", "in", "of", "on", "the", "to", "with"}
 _B36 = "0123456789abcdefghijklmnopqrstuvwxyz"
@@ -123,10 +125,12 @@ HOME_CSS = r"""
   @media (min-width:861px) {
     /* Two rows: dates, then area, price, map and the View menu. The left column has the other filters. */
     .home-bar .week-nav { background:none; border:0; padding:0; }
+    .home-bar .week-nav, .home-bar .quick-row { gap:6px; }
     .home-bar .week-nav button, .home-bar .quick-row > button, .view-menu-wrap > button { font-size:13px; font-weight:600; min-height:36px; padding:0 14px; background:var(--card); }
-    .home-bar .quick-row > button, .view-menu-wrap > button { padding:0 12px; }
+    /* Narrow enough that View stays on the second row at 1280px, with a scrollbar */
+    .home-bar .quick-row > button, .view-menu-wrap > button { padding:0 8px; }
     .home-bar .week-nav button.active, .home-bar .quick-row > button[aria-pressed="true"] { background:var(--accent); color:#0c0e14; }
-    .quick-btn.only-phone#area-toggle { display:inline-flex; align-items:center; gap:6px; }
+    .quick-btn.only-phone#area-toggle { display:inline-flex; align-items:center; gap:4px; }
     #quick-picks, #quick-lgbtq { display:none; }
     .home-bar .map-toggle-btn, .home-bar .quick-row > .view-btn, .home-bar .quick-row > .simple-view-btn { display:inline-flex; align-items:center; color:var(--fg); border:1px solid var(--border); border-radius:999px; font-family:inherit; }
     .home-bar .map-toggle-btn.active, .home-bar .quick-row > .view-btn.active, .home-bar .quick-row > .simple-view-btn.active { background:var(--accent) !important; color:#0c0e14; border-color:var(--accent); }
@@ -190,49 +194,7 @@ HOME_CSS = r"""
   .h2-now .h2-cat:empty, .h2-now .h2-area:empty { display:none; }
   [data-theme="light"] .h2-now .h2-cat { filter:brightness(.55) saturate(1.4); }
   .event { cursor:pointer; }
-  .ev-panel { position:fixed; inset:0 0 0 auto; width:min(460px, 100vw); height:100dvh; max-width:none; max-height:none; margin:0; padding:0; border:0; border-left:1px solid var(--border); background:var(--card); color:var(--fg); overflow-y:auto; overscroll-behavior:contain; font-size:15px; line-height:1.55; }
-  .ev-panel::backdrop { background:rgba(5,7,12,.55); }
-  .ev-panel[open] { animation:ev-in .18s ease-out; }
-  @keyframes ev-in { from { transform:translateX(40px); opacity:0; } }
-  @media (prefers-reduced-motion:reduce) { .ev-panel[open] { animation:none; } }
-  .ev-top { position:sticky; top:0; height:0; z-index:2; }
-  .ev-x { position:absolute; top:12px; right:12px; width:44px; height:44px; border-radius:50%; border:0; background:rgba(12,14,20,.72); color:#fff; font-size:17px; cursor:pointer; }
-  .ev-pic { height:230px; background:var(--border); overflow:hidden; }
-  .ev-top + .ev-body h2 { padding-right:52px; min-height:40px; }
-  .ev-pic img { width:100%; height:100%; object-fit:cover; display:block; }
-  .ev-body { padding:20px 20px 32px; }
-  .ev-panel h2 { margin:0 0 6px; font-size:22px; line-height:1.25; outline:0; overflow-wrap:anywhere; }
-  .ev-panel h3 { margin:22px 0 8px; font-size:14px; color:var(--muted); }
-  .ev-panel p { margin:0 0 4px; }
-  .ev-panel .ev-alt { color:var(--muted); font-size:14px; }
-  .ev-panel .ev-alt a { color:inherit; }
-  .ev-panel .venue-link, .ev-panel .ev-dir a { color:var(--accent); font-size:inherit; }
-  .ev-panel .subarea-tag { font-size:inherit; color:var(--muted); }
-  .ev-acts, .ev-cal { display:flex; flex-wrap:wrap; gap:8px; margin:16px 0 8px; }
-  .ev-cal { margin:0 0 8px; }
-  .ev-cal[hidden] { display:none; }
-  .ev-acts button, .ev-cal button, .ev-go { display:inline-flex; align-items:center; justify-content:center; min-height:46px; padding:0 15px; border:1px solid var(--border); border-radius:10px; background:none; color:var(--fg); font:inherit; font-weight:600; cursor:pointer; text-decoration:none; }
-  .ev-acts button, .ev-cal button { flex:1 1 auto; }
-  .ev-acts button:hover, .ev-cal button:hover { border-color:var(--accent); }
-  .ev-go { flex:1 0 100%; background:var(--accent); border-color:var(--accent); color:#0c0e14; }
-  [data-theme="light"] .ev-go { color:#fff; }
-  .ev-panel .ev-src { font-size:13px; color:var(--muted); margin-bottom:14px; }
-  .ev-panel .ev-about { margin-top:12px; overflow-wrap:anywhere; }
-  .ev-map { width:100%; height:180px; border:0; border-radius:10px; display:block; }
-  .ev-panel .ev-dir { margin-top:8px; }
-  html:not([data-theme="light"]) .ev-map { filter:invert(.92) hue-rotate(180deg); }
-  .ev-near { list-style:none; margin:0; padding:0; }
-  .ev-near li + li { border-top:1px solid var(--border); }
-  .ev-near button { display:block; width:100%; min-height:44px; padding:10px 0; border:0; background:none; color:var(--fg); font:inherit; text-align:left; cursor:pointer; }
-  .ev-near button:hover b { color:var(--accent); }
-  .ev-near span { display:block; font-size:13px; color:var(--muted); }
-  @media (max-width:860px) {
-    .ev-panel { inset:auto 0 0; width:100%; height:auto; max-height:90dvh; border:0; border-radius:16px 16px 0 0; }
-    .ev-pic { height:170px; }
-    .ev-body { padding-bottom:calc(28px + env(safe-area-inset-bottom, 0px)); }
-    @keyframes ev-in { from { transform:translateY(60px); opacity:0; } }
-  }
-  .cal-menu { position:absolute; z-index:9500; background:var(--card); border:1px solid var(--border); border-radius:10px; padding:4px; box-shadow:0 10px 30px rgba(0,0,0,.4); display:flex; flex-direction:column; min-width:190px; }
+""" + event_panel.CSS + r"""  .cal-menu { position:absolute; z-index:9500; background:var(--card); border:1px solid var(--border); border-radius:10px; padding:4px; box-shadow:0 10px 30px rgba(0,0,0,.4); display:flex; flex-direction:column; min-width:190px; }
   .cal-menu[hidden] { display:none; }
   .cal-menu button { font:inherit; font-size:14px; text-align:left; color:var(--fg); background:none; border:0; border-radius:7px; padding:11px 12px; cursor:pointer; }
   .cal-menu button:hover, .cal-menu button:focus-visible { background:var(--accent-glow); }
@@ -417,7 +379,7 @@ def top_bar_css():
 """
 
 
-HOME_JS = r"""
+HOME_JS = event_panel.JS + r"""
     // ---- ux_home.py ----
     const uxEl = id => document.getElementById(id);
     const uxCalm = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -886,6 +848,31 @@ HOME_JS = r"""
       if (head) head.focus({ preventScroll: true });
     });
 
+    // What the visitor changed from the usual categories. Some start unchecked (Kids & Family, Dance Classes...),
+    // so counting every unchecked box would call the usual page filtered. '' when nothing was changed.
+    function uxCatLabel(boxes, isUsual) {
+      const all = Array.from(boxes), on = all.filter(b => b.checked);
+      const shown = on.filter(b => !isUsual(b)), hidden = all.filter(b => !b.checked && isUsual(b));
+      if (!shown.length && !hidden.length) return '';
+      if (!on.length) return 'All categories hidden';
+      if (on.length === all.length) return 'All categories shown';
+      if (on.length <= 2) return on.map(b => b.value).join(' + ');
+      const say = (list, extra, verb) => list.length === 1 ? `${list[0].value} ${verb}` : `${list.length} ${extra}categories ${verb}`;
+      return [shown.length && say(shown, 'extra ', 'shown'), hidden.length && say(hidden, '', 'hidden')].filter(Boolean).join(', ');
+    }
+    // A saved choice keeps only the changes, so a category whose usual setting changes later follows it.
+    function uxCatChanges(boxes, isUsual) {
+      const all = Array.from(boxes);
+      return { v: 2, on: all.filter(b => b.checked && !isUsual(b)).map(b => b.value), off: all.filter(b => !b.checked && isUsual(b)).map(b => b.value) };
+    }
+    // Choices saved before v 2 list every box. Tech & Startups started unchecked then: when it is the only usual
+    // category such a list leaves out, the visitor never hid it.
+    function uxSavedOff(saved, off, boxes, isUsual) {
+      const hid = Array.from(boxes).filter(b => isUsual(b) && off.has(b.value)).map(b => b.value);
+      if (!saved.v && hid.length === 1 && hid[0] === 'Tech & Startups') off.delete(hid[0]);
+      return off;
+    }
+
     function uxTags() {
       const tags = [];
       // A filter the buttons on top already show as on gets no tag of its own.
@@ -903,7 +890,8 @@ HOME_JS = r"""
       if (lgbtqOnlyChk && lgbtqOnlyChk.checked) add('LGBTQ+', () => { lgbtqOnlyChk.checked = false; });
       if (skipSoldoutChk && !skipSoldoutChk.checked) add('Sold-out shown', () => { skipSoldoutChk.checked = true; });
       if (!wide && (timeFrom !== null || timeTo !== null)) add(activeTimeframeLabel.textContent.trim() || 'Time window', () => { setTimeRange(null, null, true); });
-      if (isCatFilteredFn()) add(some(catBoxes, b => b.value, 'categories'), () => {
+      const cats = uxCatLabel(catBoxes, isDefaultCat);
+      if (cats) add(cats, () => {
         catBoxes.forEach(b => { b.checked = isDefaultCat(b); });
         genreBoxes.forEach(g => { g.checked = true; });
         artsBoxes.forEach(a => { a.checked = true; });
@@ -1154,31 +1142,6 @@ HOME_JS = r"""
       if (uxMenuFor) { uxMenuFor.setAttribute('aria-expanded', 'false'); if (refocus) uxMenuFor.focus(); }
       uxMenuFor = null;
     }
-    function uxCalTimes(li) {
-      const day = (li.closest('[data-date]') || {}).dataset || {};
-      const e = +li.dataset.epoch || 0;
-      if (e) return { start: new Date(e * 1000), end: new Date((+li.dataset.endEpoch || e + 7200) * 1000) };
-      if (!day.date || day.date === 'tba') return null;
-      return { allDay: day.date.replace(/-/g, ''), next: fmtISO(addDays(parseISO(day.date), 1)).replace(/-/g, '') };
-    }
-    function uxIcsText(events) {
-      const nl = '\r\n', esc = s => String(s || '').replace(/\\/g, '\\\\').replace(/\r?\n/g, ' ').replace(/([,;])/g, '\\$1');
-      const stamp = toCalUTC(new Date());
-      return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//NYC Fun Events//EN', ...events.flatMap(ev => [
-        'BEGIN:VEVENT', `UID:${ev.start ? toCalUTC(ev.start) : ev.allDay}-${uxWords(ev.title).join('-').slice(0, 60)}@${location.hostname || 'events'}`, `DTSTAMP:${stamp}`,
-        ...(ev.start ? [`DTSTART:${toCalUTC(ev.start)}`, `DTEND:${toCalUTC(ev.end)}`] : [`DTSTART;VALUE=DATE:${ev.allDay}`, `DTEND;VALUE=DATE:${ev.next}`]),
-        `SUMMARY:${esc(ev.title)}`, `LOCATION:${esc(ev.venue)}`, `DESCRIPTION:${esc(ev.url)}`, ...(ev.url ? [`URL:${String(ev.url).replace(/\s/g, '')}`] : []), 'END:VEVENT']),
-        'END:VCALENDAR', ''].join(nl);
-    }
-    function uxSaveIcs(events, name) {
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([uxIcsText(events)], { type: 'text/calendar;charset=utf-8' }));
-      a.download = `${uxWords(name).join('-').slice(0, 60) || 'event'}.ics`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-    }
     document.addEventListener('click', e => {
       const btn = e.target.closest && e.target.closest('.cal-btn');
       if (!btn) { if (!e.target.closest || !e.target.closest('#cal-menu')) uxCloseMenu(false); return; }
@@ -1206,169 +1169,40 @@ HOME_JS = r"""
       uxCloseMenu(true);
       uxAddToCal(kind, li);
     });
-    function uxAddToCal(kind, li) {
-      const m = extractEventMetaFromLi(li), t = uxCalTimes(li);
-      if (!t) return;
-      const enc = encodeURIComponent;
-      if (kind === 'google') {
-        const dates = t.start ? `${toCalUTC(t.start)}/${toCalUTC(t.end)}` : `${t.allDay}/${t.next}`;
-        window.open(`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${enc(m.title)}&dates=${dates}&details=${enc(m.url)}&location=${enc(m.venue)}`, '_blank', 'noopener');
-      } else {
-        uxSaveIcs([{ ...m, ...t }], m.title);
-      }
-    }
+    function uxAddToCal(kind, li) { evAddToCal(kind, uxPanelInfo(li)); }
 
-    // ---- Event panel: a card opens its details beside the list (a sheet on phones). The ticket link comes first.
-    // Cmd/Ctrl-click and middle-click still go straight to the event's own site.
-    const uxPanel = document.createElement('dialog');
-    uxPanel.className = 'ev-panel';
-    uxPanel.setAttribute('aria-labelledby', 'ev-panel-title');
-    document.body.appendChild(uxPanel);
-    let uxPanelLi = null, uxPanelKey = '', uxPushed = false;
-    // The list can be redrawn while the panel is open, so find the card again by its key.
-    const uxPanelCard = () => uxPanelLi && uxPanelLi.isConnected ? uxPanelLi
-      : Array.from(document.querySelectorAll('.event')).find(li => eventKey(li) === uxPanelKey) || uxPanelLi;
-    const uxMiles = (a, b) => {
-      const r = Math.PI / 180, x = (b.lng - a.lng) * r * Math.cos((+a.lat + +b.lat) / 2 * r), y = (b.lat - a.lat) * r;
-      return Math.hypot(x, y) * 3959;
-    };
+    // ---- Event panel (event_panel.py): a card opens its details beside the list, a sheet on phones ----
     const uxTitle = li => { const a = li.querySelector('.what > a'); return a ? a.textContent.trim() : Array.from(li.querySelector('.what').childNodes).filter(n => n.nodeType === 3).map(n => n.nodeValue).join(' ').trim(); };
     const uxWhen = li => Array.from(li.querySelector('.when').childNodes).filter(n => !(n.classList && n.classList.contains('when-alt'))).map(n => n.textContent).join('').trim();
-    // The hour in the city (0-23), wherever the visitor is
-    function uxHour(ms) { return +new Date(ms).toLocaleString('en-US', { timeZone: UX_TZ, hour: 'numeric', hourCycle: 'h23' }); }
-    function uxDayWord(iso, epoch) {
-      if (!iso || iso === 'tba') return '';
-      if (iso === todayISO) return epoch && uxHour(epoch * 1000) >= 17 ? 'Tonight' : 'Today';
-      if (iso === fmtISO(addDays(parseISO(todayISO), 1))) return 'Tomorrow';
-      return parseISO(iso).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
-    }
-    // Up to three others within a mile and a half that start within three hours of this one.
-    function uxNearby(li, iso) {
-      if (!li.dataset.lat || !iso || iso === 'tba') return [];
-      const e = +li.dataset.epoch || 0, seen = new Set([uxTitle(li).toLowerCase()]), now = Date.now() / 1000;
-      if (!e) return [];
-      return Array.from(document.querySelectorAll(`.day[data-date="${iso}"] .cities .event[data-lat]:not(.hidden)`))
-        .map(o => ({ o, t: +o.dataset.epoch || 0, mi: uxMiles(li.dataset, o.dataset) }))
-        .filter(x => x.t && Math.abs(x.t - e) <= 10800 && x.t > now - 1800 && x.mi <= 1.5)
-        .sort((a, b) => a.mi - b.mi)
-        .filter(x => { const k = uxTitle(x.o).toLowerCase(); return !seen.has(k) && seen.add(k); }).slice(0, 3);
-    }
-    function uxOpenPanel(li) {
-      const day = li.closest('[data-date]'), iso = day ? day.dataset.date : '', e = +li.dataset.epoch || 0;
-      const a = li.querySelector('.what > a'), url = a ? a.href : '', title = uxTitle(li), esc = escapeHTML;
+    function uxHour(ms) { return evHour(ms, UX_TZ); }
+    function uxDayWord(iso, epoch) { return evDayWord(iso, epoch, todayISO, UX_TZ); }
+    function uxPanelInfo(li) {
+      const day = li.closest('[data-date]'), a = li.querySelector('.what > a');
       const price = li.querySelector('.venue-tag .price'), venue = li.querySelector('.venue-link'), hood = li.querySelector('.subarea-tag');
       const alt = li.querySelector('.when-alt.show-times') || li.querySelector('.when-alt');
-      const note = li.querySelector('.curator-note'), desc = li.querySelector('.desc'), slug = li.dataset.e;
-      const word = uxDayWord(iso, e), near = uxNearby(li, iso), geo = li.dataset;
-      let host = '';
-      try { host = new URL(url).hostname.replace(/^www\./, ''); } catch (_) {}
-      const paid = price && !li.dataset.free && !li.classList.contains('soldout');
-      const lat = +geo.lat, lng = +geo.lng;
-      uxPanelLi = li; uxPanelKey = eventKey(li);
-      uxPanel.innerHTML = `<div class="ev-top"><button type="button" class="ev-x" aria-label="Close">✕</button></div>
-        ${slug && geo.pic ? '<div class="ev-pic"></div>' : ''}
-        <div class="ev-body">
-          <h2 id="ev-panel-title" tabindex="-1">${esc(title)}</h2>
-          <p class="ev-when"><b>${esc([word, uxWhen(li)].filter(Boolean).join(', '))}</b>${price ? ` · ${esc(price.textContent.trim())}` : ''}</p>
-          ${alt ? `<p class="ev-alt">${alt.innerHTML.replace(/^\s*also\s/, 'Also ')}</p>` : ''}
-          <p class="ev-where">${venue ? venue.outerHTML : ''}${hood ? ` ${hood.outerHTML}` : ''}</p>
-          <div class="ev-acts">
-            ${url ? `<a class="ev-go" href="${esc(url)}" target="_blank" rel="noopener">${paid ? 'Get tickets' : 'Go to event page'} →</a>` : ''}
-            <button type="button" data-act="save"></button>
-            ${li.querySelector('.cal-btn') ? '<button type="button" data-act="cal" aria-expanded="false">Calendar</button>' : ''}
-            <button type="button" data-act="share">Share</button>
-          </div>
-          <div class="ev-cal" hidden><button type="button" data-cal="google">Google Calendar</button><button type="button" data-cal="ics">Apple or Outlook</button></div>
-          ${host ? `<p class="ev-src">From ${esc(host)}. Check there before you go: times and prices can change.</p>` : ''}
-          ${note ? note.outerHTML : ''}
-          <p class="ev-about">${desc ? esc(desc.textContent) : ''}</p>
-          ${geo.lat ? `<h3>Where</h3><iframe class="ev-map" title="Map of the area" loading="lazy" src="https://www.openstreetmap.org/export/embed.html?bbox=${[lng - .006, lat - .0032, lng + .006, lat + .0032].map(n => n.toFixed(5)).join('%2C')}&amp;layer=mapnik&amp;marker=${lat.toFixed(5)}%2C${lng.toFixed(5)}"></iframe>
-            <p class="ev-dir"><a href="https://www.google.com/maps/dir/?api=1&amp;destination=${encodeURIComponent(venue ? venue.textContent.trim() + ' ' : '')}${lat.toFixed(5)}%2C${lng.toFixed(5)}" target="_blank" rel="noopener">Directions →</a></p>` : ''}
-          ${near.length ? `<h3>Also nearby ${word === 'Tonight' ? 'tonight' : 'around then'}</h3><ul class="ev-near">${near.map((x, i) => `<li><button type="button" data-near="${i}"><b>${esc(uxTitle(x.o))}</b><span>${esc([uxWhen(x.o), (x.o.querySelector('.venue-link') || {}).textContent, x.mi < .05 ? 'same spot' : x.mi.toFixed(1) + ' mi'].filter(Boolean).join(' · '))}</span></button></li>`).join('')}</ul>` : ''}
-        </div>`;
-      uxPanel._near = near.map(x => x.o);
-      uxPanel.querySelectorAll('.venue-map-jump').forEach(x => x.remove());
-      uxPanelSaved();
-      if (!uxPanel.open) {
-        uxPanel.showModal();
-        history.pushState(history.state, '');   // the phone's Back button closes the panel
-        uxPushed = true;
-      }
-      uxPanel.scrollTop = 0;
-      uxPanel.querySelector('#ev-panel-title').focus({ preventScroll: true });
-      if (slug) uxPanelMore(slug, uxPanelKey);
+      const note = li.querySelector('.curator-note'), desc = li.querySelector('.desc');
+      return {
+        title: uxTitle(li), url: a ? a.href : '', iso: day ? day.dataset.date : '', when: uxWhen(li),
+        epoch: +li.dataset.epoch || 0, endEpoch: +li.dataset.endEpoch || 0, lat: +li.dataset.lat || 0, lng: +li.dataset.lng || 0,
+        venue: venue ? venue.textContent.trim() : li.dataset.venue || '', price: price ? price.textContent.trim() : '',
+        paid: !!price && !li.dataset.free && !li.classList.contains('soldout'), cal: !!li.querySelector('.cal-btn'),
+        slug: li.dataset.e || '', sharePage: !!li.dataset.sp, pic: !!li.dataset.pic, about: desc ? desc.textContent : '',
+        altHTML: alt ? alt.innerHTML : '', whereHTML: (venue ? venue.outerHTML : '') + (hood ? ` ${hood.outerHTML}` : ''), noteHTML: note ? note.outerHTML : '',
+      };
     }
-    // The picture, the street and the full description come from the event's own page, fetched only when it's opened.
-    async function uxPanelMore(slug, key) {
-      const pic = uxPanel.querySelector('.ev-pic');
-      let doc = null;
-      try {
-        const r = await fetch(new URL(`e/${slug}/`, document.baseURI));
-        if (r.ok) doc = new DOMParser().parseFromString(await r.text(), 'text/html');
-      } catch (_) {}
-      if (key !== uxPanelKey || !uxPanel.open) return;
-      const hero = doc && doc.querySelector('.ev-hero'), about = doc && doc.querySelector('.about');
-      if (pic && !hero) pic.remove();
-      if (pic && hero) {
-        const img = new Image();
-        img.alt = ''; img.referrerPolicy = 'no-referrer';
-        img.onerror = () => pic.remove();
-        img.onload = () => { if (img.naturalWidth < 400) pic.remove(); };   // a thumbnail, blurry at this size
-        img.src = hero.getAttribute('src');
-        pic.appendChild(img);
-      }
-      const box = uxPanel.querySelector('.ev-about');
-      if (about && about.textContent.length > box.textContent.length) box.textContent = about.textContent;
-    }
-    function uxPanelSaved() {
-      const b = uxPanel.querySelector('[data-act="save"]'), on = starredEvents.has(uxPanelKey);
-      b.textContent = on ? '★ Saved' : '☆ Save';
-      b.setAttribute('aria-pressed', on ? 'true' : 'false');
-    }
-    async function uxPanelShare(btn) {
-      const li = uxPanelCard(), a = li.querySelector('.what > a');
-      // The organizer's own link, unless it isn't about this event (data-sp: a calendar, a search)
-      const page = li.dataset.e ? new URL(`e/${li.dataset.e}/`, document.baseURI).href : '';
-      const url = a && !(page && li.dataset.sp) ? a.href : page || location.href;
-      if (navigator.share && matchMedia('(pointer: coarse)').matches) {
-        try { await navigator.share({ title: uxTitle(li), url }); } catch (_) {}
-        return;
-      }
-      try { await navigator.clipboard.writeText(url); } catch (_) {
-        const t = document.createElement('textarea');
-        t.value = url; uxPanel.appendChild(t); t.select(); document.execCommand('copy'); t.remove();
-      }
-      btn.textContent = 'Link copied';
-      setTimeout(() => { btn.textContent = 'Share'; }, 1800);
-    }
-    uxPanel.addEventListener('click', e => {
-      if (e.target === uxPanel || e.target.closest('.ev-x')) { uxPanel.close(); return; }
-      const b = e.target.closest('button');
-      if (!b) return;
-      if (b.dataset.near) uxOpenPanel(uxPanel._near[+b.dataset.near]);
-      else if (b.dataset.cal) uxAddToCal(b.dataset.cal, uxPanelCard());
-      else if (b.dataset.act === 'share') uxPanelShare(b);
-      else if (b.dataset.act === 'save') { uxPanelCard().querySelector('.star-btn').click(); uxPanelSaved(); }
-      else if (b.dataset.act === 'cal') {
-        const row = uxPanel.querySelector('.ev-cal');
-        row.hidden = !row.hidden;
-        b.setAttribute('aria-expanded', row.hidden ? 'false' : 'true');
-      }
-    });
-    uxPanel.addEventListener('close', () => {
-      const li = uxPanelCard(), a = li && li.querySelector('.what > a');
-      uxPanelKey = ''; uxPanel.replaceChildren();
-      if (a) a.focus({ preventScroll: true });
-      if (uxPushed) { uxPushed = false; history.back(); }
-    });
-    window.addEventListener('popstate', () => { if (uxPushed) { uxPushed = false; uxPanel.close(); } });
-    document.addEventListener('click', e => {
-      if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || !e.target.closest) return;
-      const li = e.target.closest('.event'), a = li && li.querySelector('.what > a');
-      if (!li || !li.querySelector('.when') || uxPanel.contains(li)) return;
-      if (!(a && a.contains(e.target)) && (e.target.closest('a, button, input, label') || String(getSelection()))) return;
-      e.preventDefault();
-      uxOpenPanel(li);
+    eventPanel({
+      card: '.event',
+      root: () => document.baseURI,
+      link: li => li.querySelector('.what > a'),
+      opens: (li, target) => { const a = li.querySelector('.what > a'); return !!a && a.contains(target); },
+      ready: li => !!li.querySelector('.when'),
+      key: li => eventKey(li),
+      sameDay: iso => document.querySelectorAll(`.day[data-date="${iso}"] .cities .event[data-lat]:not(.hidden)`),
+      at: li => ({ epoch: +li.dataset.epoch || 0, lat: +li.dataset.lat || 0, lng: +li.dataset.lng || 0 }),
+      info: uxPanelInfo,
+      dayWord: uxDayWord,
+      saved: li => starredEvents.has(eventKey(li)),
+      save: li => li.querySelector('.star-btn').click(),
     });
 
     // ---- Map beside the list: hovering one marks the other ----
