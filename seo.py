@@ -31,7 +31,6 @@ import kids_hub
 import markets_hub
 import newsletter
 import policy_pages
-import tech_hub
 from newsletter import newsletter_signup_html
 from scrapers import EASTERN, category_bucket
 
@@ -312,8 +311,7 @@ HUBS = {
         "badge": "COMEDY", "query": "#cat=Stage&q=comedy",
     },
     "tech": {
-        "title": "NYC Tech, AI & Startup Events", "cats": {"tech"}, "style": "tech",
-        "limit": tech_hub.CARD_LIMIT,
+        "title": "NYC Tech, AI & Startup Events", "cats": {"tech"},
         "subtitle": "AI meetups, startup founder mixers, hackathons, demos, and tech conferences across New York City.",
         "badge": "TECH & AI", "query": "#cat=Tech+%26+Startups",
     },
@@ -948,7 +946,8 @@ _CORE_NAV_SLUGS = (
 # Short names for other pages when they are the one open (the bar stays one row).
 _NAV_CURRENT_LABELS = {"tech": "Tech", "free": "Free", "today": "Today", "this-weekend": "This Weekend",
                        "free-this-weekend": "Free This Weekend", "privacy": "Privacy", "terms": "Terms",
-                       "support": "Help", "free-museum-days": "Free Museum Days", "exhibitions": "Exhibitions"}
+                       "support": "Help", "free-museum-days": "Free Museum Days", "exhibitions": "Exhibitions",
+                       "venues": "Venues", "neighborhoods": "Neighborhoods"}
 
 
 def _hub_nav(active_slug, prefix="../"):
@@ -1243,10 +1242,6 @@ def render_hub_page(slug, dated, site_url=None, max_events=120, info_out=None):
         if kind in guide_hubs.SPECS:
             extra_css += guide_hubs.css(kind)
         body_tag = f'<body class="comedy-hub ch-{kind}">'
-    elif hub.get("style") == "tech":
-        hero, filters, body = tech_hub.render_body(events, city_of, _is_event_free, hub["query"], hub["title"], hub["subtitle"], CITY_LABELS)
-        extra_head, extra_css, foot_js = tech_hub.TECH_HEAD, tech_hub.TECH_CSS, tech_hub.TECH_JS
-        body_tag = '<body class="tech-hub">'
     elif hub.get("style") == "film":
         import film_posters
         try:

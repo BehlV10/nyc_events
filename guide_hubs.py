@@ -147,6 +147,15 @@ SPECS = {
         style_of=_by_title(("cook", r"\b(cooking|baking|class|workshop|making|lesson)"), ("tour", r"\b(tour|crawl|festival|fest)\b"), ("wine", r"\b(wine|sommelier|champagne)"), ("beer", r"\b(beer|brew|cider|tap)"),
                            ("spirits", r"\b(cocktail|whisk|bourbon|tequila|mezcal|sake|spirits|mixolog|distill|gin|rum)"), ("dinner", r"\b(dinner|brunch|supper|chef|tea|table)")),
         style_title="Type", accent="#9f1239", glow="190,24,93", search="Tastings, chefs, classes…", eyebrow="Tables and tastings", noun="food events"),
+    "tech": dict(
+        styles=(("ai", "AI", "🤖"), ("hack", "Hackathons & demos", "⚡"), ("founders", "Startups & investors", "🚀"), ("dev", "Dev & engineering", "💻"),
+                ("web3", "Web3 & crypto", "⛓️"), ("other", "Networking & socials", "🤝")),
+        style_of=_by_title(("hack", r"\b(hackathon|hack night|build night|demo night|demo day|buildathon|shipathon|(code|coding) jam|vibe ?cod)"),
+                           ("ai", r"\b(ai|artificial intelligence|llms?|gpt|agents?|agentic|machine learning|deep learning|genai|claude|openai|anthropic|rag|mcp)\b"),
+                           ("web3", r"\b(web3|crypto|blockchain|ethereum|solana|bitcoin|defi|nft|onchain)"),
+                           ("dev", r"\b(developers?|engineers?|engineering|python|javascript|typescript|rust|golang|react|kubernetes|cloud|devops|data|security|cybersecurity|open source|software)\b"),
+                           ("founders", r"\b(startups?|founders?|entrepreneurs?|pitch|accelerator|y combinator|gtm|saas|fintech|venture|vc|investors?|angel|fundraising)\b")),
+        style_title="Topic", accent="#c2410c", glow="255,90,0", search="AI, startups, hackathons…", eyebrow="Meetups and demos coming up", noun="tech events"),
     "lgbtq": dict(
         styles=(("drag", "Drag & burlesque", "👑"), ("party", "Parties & music", "🪩"), ("stage", "Comedy, theater & film", "🎭"), ("other", "Community & more", "🏳️‍🌈")),
         style_of=_lgbtq_style, style_title="Type", accent="#a21caf", glow="217,70,239", search="Drag, parties, venues…", eyebrow="Out this week", noun="events"),
@@ -203,6 +212,8 @@ LABELS.update({"highlights": "Highlights", "things-to-do": "Visitor's guide", "h
 
 # "Keep exploring" at the end of each guide: the closest guides first.
 RELATED = {
+    "venues": ("neighborhoods", "music", "comedy", "theater", "jazz", "exhibitions"),
+    "neighborhoods": ("venues", "manhattan", "brooklyn", "queens", "bronx", "staten-island"),
     "today": ("this-weekend", "brooklyn-events-tonight", "highlights", "comedy", "music", "free"),
     "brooklyn-events-tonight": ("brooklyn", "today", "edm", "comedy", "music", "this-weekend"),
     "this-weekend": ("free-this-weekend", "highlights", "music", "markets-festivals", "kids-family", "exhibitions"),
@@ -255,12 +266,13 @@ _BLURBS = {
     "talks": "Lectures, panels and debates", "tech": "Meetups, demos and hackathons", "fitness": "Yoga, runs and workouts", "run-clubs": "Group runs and races",
     "outdoors": "Hikes, birding and kayaking", "crafts": "Pottery, knitting, printmaking", "markets-festivals": "Fleas, greenmarkets and fairs", "kids-family": "Storytimes, shows and museum days",
     "summer-camps": "Ages, prices and sign-up dates", "highlights": "Our picks for every day",
+    "venues": "What's next at each place", "neighborhoods": "This week, area by area",
 }
 _ICONS = {"today": "🌆", "this-weekend": "📅", "free-this-weekend": "🎟️", "free": "✨", "manhattan": "🗽", "brooklyn": "🌉", "brooklyn-events-tonight": "🌙", "queens": "🚇",
           "bronx": "🏙️", "staten-island": "⛴️", "music": "🎵", "jazz": "🎷", "classical": "🎻", "metal": "🤘", "goth": "🦇", "latin": "🪇", "edm": "🪩", "comedy": "🎤", "theater": "🎭",
           "karaoke": "🎙️", "trivia": "🧠", "board-games": "🎲", "dance": "💃", "lgbtq": "🏳️‍🌈", "food-drink": "🍷", "exhibitions": "🖼️", "free-museum-days": "🏛️", "art": "🎨", "film": "🎬",
           "books": "📚", "talks": "💬", "tech": "💻", "fitness": "🧘", "run-clubs": "🏃", "outdoors": "🌳", "crafts": "🧶", "markets-festivals": "🛍️", "kids-family": "🧸",
-          "summer-camps": "🏕️", "highlights": "⭐"}
+          "summer-camps": "🏕️", "highlights": "⭐", "venues": "🎟️", "neighborhoods": "🗺️"}
 
 
 def related_html(slug, prefix="../", hoods=()):

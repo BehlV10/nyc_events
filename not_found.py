@@ -104,10 +104,10 @@ def render(brand, slugs, links=(), sections=None):
   $('q').value = '';
   fetch('/venues/').then(function (r) {{ return r.ok ? r.text() : ''; }}).then(function (html) {{
     var slug = '-' + segs[1].replace(/-[0-9a-f]{{6}}$/, '') + '-', best = null;
-    new DOMParser().parseFromString(html, 'text/html').querySelectorAll('.venue-dir a[href]').forEach(function (a) {{
+    new DOMParser().parseFromString(html, 'text/html').querySelectorAll('a.dp-card[href]').forEach(function (a) {{
       var v = a.getAttribute('href').replace(/\\/$/, '');
       if (v.length > 4 && slug.indexOf('-' + v.slice(0, 30).replace(/-$/, '') + '-') !== -1 && (!best || v.length > best.v.length))
-        best = {{ v: v, name: a.firstChild.textContent }};
+        best = {{ v: v, name: a.querySelector('b').textContent }};
     }});
     if (!best) return;
     $('h').href = '/venues/' + best.v + '/';

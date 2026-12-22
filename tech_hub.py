@@ -1,4 +1,5 @@
-"""The /tech/ hub: Clean editorial guide to NYC tech, AI, startup & founder events.
+"""The Bay Area /tech/ hub: Clean editorial guide to tech, AI, startup & founder events.
+(NYC's /tech/ is on the shared guide layout, guide_hubs.SPECS["tech"].)
 
 - Dark editorial hero with Space Grotesk typography and live event/venue counts
 - Clean left sidebar filters (search, date, borough, topic checkboxes with counts, free only) +

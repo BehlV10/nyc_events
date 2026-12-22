@@ -934,18 +934,28 @@ def render_neighborhood_page(n, hoods, site_url=None):
     return _shell(meta, [lst, crumbs], main_html, lead, "../../")
 
 
-def _ll(n):
-    """The middle of a neighborhood's listings, for "use my location" on /neighborhoods/."""
+def _middle(n):
+    """(lat, lng) in the middle of a neighborhood's listings, for Near me and the map on /neighborhoods/."""
     from venues_geo import resolve_event_geo
 
     pts = [(g["lat"], g["lng"]) for g in (resolve_event_geo(e) or {} for e in n["events"]) if g.get("lat") and g.get("lng")]
     if not pts:
-        return ""
+        return None
     mid = len(pts) // 2
-    return f' data-ll="{sorted(p[0] for p in pts)[mid]:.4f},{sorted(p[1] for p in pts)[mid]:.4f}"'
+    return sorted(p[0] for p in pts)[mid], sorted(p[1] for p in pts)[mid]
+
+
+def _mostly(events, limit=3):
+    """ "Comedy, music and theater": what a neighborhood has most of this week."""
+    from collections import Counter
+
+    cats = Counter(_cat_label(c) for c in ((e.get("category") or "").lower() for e in events) if c and c != "other")
+    top = [c if i == 0 else c.lower() for i, (c, _n) in enumerate(cats.most_common(limit))]
+    return ", ".join(top[:-1]) + f" and {top[-1]}" if len(top) > 1 else "".join(top)
 
 
 def render_neighborhood_directory(hoods, site_url=None):
+    import directory_pages
     from template import CITY_LABELS
 
     site_url = site_url or seo.get_site_url()
@@ -955,24 +965,20 @@ def render_neighborhood_directory(hoods, site_url=None):
         description=f"This week's events neighborhood by neighborhood across {len(listed):,} New York City neighborhoods, "
                     "including " + ", ".join(h["name"] for h in NEIGHBORHOODS.values()) + ". Updated twice a day.",
         path="neighborhoods/", site_url=site_url)
-    groups = []
-    for city in ("manhattan", "brooklyn", "queens", "bronx", "staten_island"):
-        slugs = sorted((s for s in listed if area_info(s)["borough"] == city), key=lambda s: area_info(s)["name"])
-        if not slugs:
-            continue
-        lis = "".join(f'<li data-city="{city}"{_ll(hoods[s])}><a href="{s}/">{escape(area_info(s)["name"])}<span>{event_count(hoods[s]):,} events this week'
-                      f'</span></a></li>' for s in slugs)
-        groups.append(f'<h2>{escape(CITY_LABELS.get(city, city.title()))}</h2><ul>{lis}</ul>')
-    main_html = f"""  <div class="hero">
-    <h1>NYC Neighborhoods</h1>
-    <p>What's on this week, neighborhood by neighborhood. Each page lists the next {NEIGHBORHOOD_DAYS} days and has its own calendar feed; places on a border are listed in both neighborhoods.</p>
-    <input class="v-find" id="v-find" type="search" placeholder="Find a neighborhood" aria-label="Find a neighborhood">
-    <button type="button" class="chip dir-here" id="dir-here">📍 Use my location</button>
-    <p class="dir-count" id="dir-near" role="status"></p>
-    <p class="dir-count" id="dir-count" data-word="neighborhood" role="status"></p>
-  </div>
-  <div class="venue-dir">{"".join(groups)}</div>"""
-    return _shell(meta, [venue_pages._crumbs(site_url, ("Neighborhoods", "neighborhoods/"))], main_html, "", "../")
+    places = []
+    for s in listed:
+        info, events = area_info(s), seo._collapse_series(hoods[s]["events"])
+        icon, hue = venue_pages._main_kind({"events": events})
+        places.append({"slug": s, "name": info["name"], "city": info["borough"], "ll": _middle(hoods[s]), "events": events,
+                       "line": _mostly(events), "count": len(events), "count_word": "this week", "icon": icon, "hue": hue,
+                       "group": info["borough"], "alt": CITY_LABELS.get(info["borough"], "")})
+    main_html = directory_pages.render(
+        "neighborhoods", "NYC Neighborhoods", f"What's on over the next {NEIGHBORHOOD_DAYS} days, area by area. "
+        "Places on a border count in both.", places,
+        [(len(listed), "neighborhoods"), (len({id(e) for s in listed for e in hoods[s]["events"]}), "events this week")],
+        "neighborhood", "Busy this week", "Find a neighborhood")
+    return venue_pages._shell(meta, [venue_pages._crumbs(site_url, ("Neighborhoods", "neighborhoods/"))], main_html, "", "../",
+                              directory="neighborhoods")
 
 
 def _shell(meta, ld_blocks, main_html, footer_lead, prefix):
