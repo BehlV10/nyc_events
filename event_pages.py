@@ -14,7 +14,8 @@ date, place and price, and goes on to the organizer's page with one button.
 - Past dates drop off at the next build, and a series with no dates left in the window loses its page
   (and its sitemap entry), so Google stops showing it.
 - What the organizer's page doesn't have: the nearest subway stations, a map, and what else is on around it that
-  night (class Around). Those lists are baked in for events in the next AROUND_DAYS days.
+  night (class Around), plus the act's other dates. A page without a photo opens with the map, and one without a
+  description with what we know about the venue (venue_info.json).
 - Share sends the organizer's own link: it has the tickets and stays right when a time changes. Only when that link
   isn't about this one event (a venue's calendar, a search) does it send this page (own_link).
 - Size: Cloudflare Pages takes up to 20,000 files per deploy and the site already ships about 2,600,
@@ -46,7 +47,6 @@ WINDOW_DAYS = 30
 MAX_PAGES = 8000
 MAX_DATES = 12          # dates listed (and marked up) on one page
 _SKIP_CATEGORIES = ("services", "dance class")
-AROUND_DAYS = 14
 NEARBY_MILES = 0.6           # about a 15 minute walk
 SUBWAY_MILES = 0.75
 # MTA Subway Stations, data.ny.gov/resource/39hk-dx4f: [name, daytime routes, complex id, lat, lng] per platform group
@@ -227,6 +227,26 @@ def own_link(url, links=None):
         r"^/(?:[\w-]+/)?(?:events?|calendar|shows?|schedule|whats-on|tickets|programs?)/?$", u.path, re.I)
 
 
+# Words that make a night, not an act: a title of only these is on in every other bar.
+_FORMAT_WORDS = set("""a an and at the of in on for to with by live music show shows night nights nite open mic stage jam session
+    sessions karaoke trivia quiz bingo comedy standup stand up improv jazz blues rock pop latin salsa dj djs dance dancing party
+    brunch happy hour concert band bands trio quartet quintet duo group orchestra ensemble late early set sets weekly monthly
+    monday tuesday wednesday thursday friday saturday sunday mondays tuesdays wednesdays thursdays fridays saturdays sundays
+    new year years eve nye day holiday christmas special free nyc york city brooklyn queens bronx harlem manhattan presents
+    all star stars best mixer social showcase irish trad traditional acoustic musical evening disco burlesque drag guestlist""".split())
+
+
+def act_name(e):
+    """Who is playing, from the start of a music, comedy or theater title ("Jr Mack Band" from "Jr Mack Band | Late
+    Set"), or "" when the title only names a kind of night."""
+    if e.get("category") not in ("music", "clubbing", "classical", "comedy", "theater", "stage"):
+        return ""
+    head = re.split(r"\s*[|:–—(\[]\s*|\s+-\s+|\s+(?:w/|with|feat\.?|ft\.?|featuring|at|live at|presents)\s+", (e.get("name") or "").strip(), maxsplit=1, flags=re.I)[0]
+    words = _norm(head).split()
+    own = [w for w in words if w not in _FORMAT_WORDS and not w.isdigit()]
+    return head if len(words) >= 2 and sum(map(len, own)) >= 5 else ""
+
+
 class Around:
     """What else is on around each event, from the events that have pages."""
 
@@ -236,8 +256,7 @@ class Around:
         from venues_geo import resolve_event_geo
 
         self.links = link_counts(pages)
-        self.last = ((now or datetime.now(EASTERN)) + timedelta(days=AROUND_DAYS)).date()
-        self.by_day, self.by_venue = collections.defaultdict(list), collections.defaultdict(list)
+        self.by_day, self.by_venue, self.by_act = (collections.defaultdict(list) for _ in range(3))
         streets = collections.defaultdict(collections.Counter)
         for slug, p in pages.items():
             for e in p["events"]:
@@ -245,15 +264,18 @@ class Around:
                 street = street_line(e) or street_line({"venue": e.get("venue"), "address": (resolve_event_geo(e) or {}).get("address")})
                 if street:
                     streets[_norm(venue)][street] += 1
-                if e["_time"].date() > self.last or not venue:
+                if not venue:
                     continue
                 row = {"e": e, "slug": slug, "t": e["_time"], "pin": _pin(e), "venue": venue, "vkey": _norm(venue),
                        "name": (e.get("name") or "").strip(), "bucket": category_bucket(e.get("category")),
                        "kids": e.get("category") in ("family", "kids"), "timed": _timed(e)}
                 self.by_day[e["_time"].date()].append(row)
                 self.by_venue[row["vkey"]].append(row)
+                act = act_name(e)
+                if act:
+                    self.by_act[_norm(act)].append(row)
         self.streets = {v: c.most_common(1)[0][0] for v, c in streets.items() if len(c) == 1 or c.most_common(1)[0][1] >= 2}
-        for rows in list(self.by_day.values()) + list(self.by_venue.values()):
+        for rows in [r for d in (self.by_day, self.by_venue, self.by_act) for r in d.values()]:
             rows.sort(key=lambda r: (r["t"], r["name"].lower(), r["slug"]))
 
     def street(self, venue):
@@ -268,16 +290,33 @@ class Around:
                 out.append(r)
         return out[:limit]
 
+    def more_dates(self, page, venue, limit=4):
+        """The same act's next shows in other rooms. A name on at many venues ("Open Stage") is a format, not an act."""
+        rows = self.by_act.get(_norm(act_name(page["events"][0]) or ""), ())
+        if len({r["vkey"] for r in rows}) > 4:
+            return []
+        pin, here = _pin(page["events"][0]), set(_norm(venue).split())
+
+        def same_place(r):  # one house under two names: "Beacon Theatre - New York", "Stern Auditorium" at Carnegie Hall
+            there = set(r["vkey"].split())
+            return here <= there or there <= here or (pin and r["pin"] and _miles(pin, r["pin"]) < 0.06)
+
+        out, seen = [], {page["slug"]}
+        for r in rows:
+            if r["slug"] not in seen and not same_place(r):
+                seen.add(r["slug"])
+                out.append(r)
+        return out[:limit]
+
     def that_night(self, page, venue):
         """(before, after, similar): what's a short walk away an hour or more either side, and the same kind of
         event starting around the same time. At most one row per venue in each."""
-        e = page["events"][0]
-        if not _timed(e) or e["_time"].date() > self.last:
-            return [], [], []
+        e, timed = page["events"][0], _timed(page["events"][0])
         from scrapers import category_bucket
+        from template import event_genre
 
         t, pin, vkey = e["_time"], _pin(e), _norm(venue)
-        bucket, genre, kids = category_bucket(e.get("category")), e.get("genre"), e.get("category") in ("family", "kids")
+        bucket, genre, kids = category_bucket(e.get("category")), event_genre(e), e.get("category") in ("family", "kids")
         rows = [dict(r, gap=(r["t"] - t).total_seconds() / 3600, mi=_miles(pin, r["pin"]) if pin and r["pin"] else None)
                 for r in self.by_day.get(t.date(), ())
                 if r["timed"] and r["slug"] != page["slug"] and r["vkey"] != vkey and r["kids"] == kids]
@@ -300,10 +339,10 @@ class Around:
             return out
 
         close = sorted((r for r in rows if r["mi"] is not None and r["mi"] <= NEARBY_MILES), key=lambda r: (round(r["mi"], 2), r["t"], r["slug"]))
-        before = pick([r for r in close if -4 <= r["gap"] <= -1], 3)
-        after = pick([r for r in close if done <= r["gap"] <= done + 3], 3)
-        alike = [r for r in rows if r["bucket"] == bucket and abs(r["gap"]) <= 2]
-        same = lambda r: 0 if (genre and r["e"].get("genre") == genre) or (not genre and r["e"].get("category") == e.get("category")) else 1
+        before = pick([r for r in close if -4 <= r["gap"] <= -1], 3) if timed else []
+        after = pick([r for r in close if done <= r["gap"] <= done + 3], 3) if timed else []
+        alike = [r for r in rows if r["bucket"] == bucket and (abs(r["gap"]) <= 2 or not timed)]
+        same = lambda r: 0 if (genre and event_genre(r["e"]) == genre) or (not genre and r["e"].get("category") == e.get("category")) else 1
         similar = pick(sorted(alike, key=lambda r: (same(r), round(r["mi"], 2) if r["mi"] is not None else 99, r["t"], r["slug"])), 4)
         return tuple(sorted(x, key=lambda r: (r["t"], r["slug"])) for x in (before, after, similar))
 
@@ -381,15 +420,25 @@ _PAGE_CSS = """
     background:#4d5357; color:#fff; font-size:12px; font-weight:700; line-height:20px; margin-right:3px; }
   .r1 { background:#d82233; } .r4 { background:#009952; } .r7 { background:#9a38a1; } .rA { background:#0062cf; } .rB { background:#eb6800; color:#000; }
   .rG { background:#799534; color:#000; } .rJ { background:#8e5c33; } .rL { background:#7c858c; color:#000; } .rN { background:#f6bc26; color:#000; } .rSIR { background:#08179c; }
+  .ev-map.top { margin:0 0 18px; }
   .ev-map { position:relative; height:240px; max-width:720px; overflow:hidden; border:1px solid var(--border); border-radius:12px; background:var(--card); }
   .ev-map img { position:absolute; max-width:none; } .ev-map > a, .tiles { position:absolute; inset:0; }
   [data-theme="dark"] .tiles, :root:not([data-theme]) .tiles { filter:invert(.92) hue-rotate(180deg) saturate(.6); }
   .ev-map .dot { position:absolute; left:50%; top:50%; width:18px; height:18px; margin:-11px 0 0 -11px; border:3px solid #fff; border-radius:50%; background:#e5383b; box-shadow:0 1px 6px rgba(0,0,0,.6); }
   .ev-map small { position:absolute; right:0; bottom:0; padding:2px 6px; font-size:11px; background:rgba(255,255,255,.85); color:#222; } .ev-map small a { color:#222; }
   .rows { list-style:none; margin:0; padding:0; }
-  .rows a { display:block; padding:10px 0; border-top:1px solid var(--border); color:var(--fg); text-decoration:none; overflow-wrap:anywhere; }
+  .rows a { display:flex; gap:12px; align-items:center; padding:10px 0; border-top:1px solid var(--border); color:var(--fg); text-decoration:none; overflow-wrap:anywhere; }
+  .rows a > div { min-width:0; }
+  .pic { position:relative; flex:none; width:52px; height:52px; border-radius:10px; overflow:hidden; display:flex; align-items:center; justify-content:center;
+    background:hsl(var(--h) 55% 55% / .16); color:hsl(var(--h) 70% 72%); }
+  [data-theme="light"] .pic { background:hsl(var(--h) 60% 50% / .12); color:hsl(var(--h) 55% 34%); }
+  .pic svg { width:22px; height:22px; } .pic img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 16px; padding:0; list-style:none; }
+  .chips a, .chips span { display:inline-block; padding:5px 12px; border:1px solid var(--border); border-radius:999px; background:var(--card); color:var(--fg); font-size:14px; text-decoration:none; }
+  .chips a:hover { border-color:var(--accent); }
+  .v-about { margin:0 0 6px; } .v-links { margin:0 0 22px; font-size:14px; color:var(--muted); } .v-links a { color:var(--accent); }
   .rows li:first-child a { border-top:0; } .rows a:hover b { color:var(--accent); }
-  .rows span { display:block; font-size:14px; color:var(--muted); }
+  .rows div span { display:block; font-size:14px; color:var(--muted); }
   .rows-t { font-size:12px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); margin:14px 0 0; }
   .check { font-size:14px; color:var(--muted); margin:0 0 22px; }
   .about { white-space:pre-line; margin:0 0 22px; }
@@ -472,17 +521,74 @@ def _routes_html(routes):
     return "".join(f'<span class="rt {_ROUTE_CLASS.get(r, "")}">{escape(r)}</span>' for r in routes)
 
 
-def _rows_html(rows, day=False):
-    """Other events, each linking to its page here."""
+def _pic_html(e):
+    """The event's picture, small, over a tile in its category's color and icon."""
+    from neighborhood_pages import _ICONS, _kind
+
+    icon, hue = _kind(e)
+    src = e.get("image") or e.get("page_image")
+    img = (f'<img src="{escape(src)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">' if src else "")
+    return (f'<span class="pic" style="--h:{hue}" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" '
+            f'stroke-linecap="round" stroke-linejoin="round">{_ICONS[icon]}</svg>{img}</span>')
+
+
+# The guide for a kind of event: music genre or category -> page slug
+_GUIDES = {"jazz_blues": "jazz", "electronic": "edm", "classical": "classical", "latin_global": "latin", "music": "music", "comedy": "comedy",
+           "theater": "theater", "film": "film", "art": "art", "books": "books", "talks": "talks", "tech": "tech", "outdoors": "outdoors",
+           "family": "kids-family", "kids": "kids-family", "markets": "markets-festivals", "food": "food-drink", "dance": "dance"}
+
+
+def _chips_html(e, prefix):
+    """What it is and where, each linking to that guide or neighborhood page."""
+    import neighborhood_pages as NP
+    from scrapers import MUSIC_GENRES
+    from template import event_genre
+
+    cat, genre = (e.get("category") or "").lower(), event_genre(e)
+    chips = []
+    if genre in MUSIC_GENRES:
+        guide = _GUIDES.get(genre) or ("music" if cat == "music" else "")
+        chips.append((f'{MUSIC_GENRES[genre]["icon"]} {MUSIC_GENRES[genre]["label"]}', guide and f"{guide}/"))
+    elif cat and cat not in ("other", "community"):
+        chips.append((NP._cat_label(cat), _GUIDES.get(cat, "") and f"{_GUIDES[cat]}/"))
+    hood = next((s for s in NP.areas_of(e) if NP.area_info(s)), None)
+    if hood:
+        chips.append((NP.area_info(hood)["name"], f"neighborhoods/{hood}/"))
+    return ('<ul class="chips">' + "".join(
+        "<li>" + (f'<a href="{prefix}{href}">{escape(label)}</a>' if href else f"<span>{escape(label)}</span>") + "</li>"
+        for label, href in chips) + "</ul>") if chips else ""
+
+
+def _venue_html(venue, info):
+    """What we know about the place: a line of our own, its site and phone, and wheelchair access."""
+    if not info.get("about"):
+        return ""
+    links = []
+    if info.get("website"):
+        links.append(f'<a href="{escape(info["website"])}" target="_blank" rel="noopener">Venue website</a>')
+    if info.get("phone"):
+        links.append(f'<a href="tel:{escape(re.sub(r"[^0-9+]", "", info["phone"]))}">{escape(info["phone"])}</a>')
+    access = {"yes": "Wheelchair accessible", "limited": "Limited wheelchair access", "no": "No wheelchair access"}.get(info.get("wheelchair"))
+    if access:
+        links.append(access)
+    return (f'<h2>About {escape(venue)}</h2><p class="v-about">{escape(info["about"])}</p>'
+            + (f'<p class="v-links">{" · ".join(links)}</p>' if links else ""))
+
+
+def _rows_html(rows, day=False, where=False):
+    """Other events, each linking to its page here. day: with the date (rows on other days); where: and the venue too."""
     out = []
     for r in rows:
         bits = [_when(r["e"]) if day else _clock(r["t"])]
+        if where:
+            bits.append(r["venue"])
         if not day:
             bits.append(r["venue"])
             if r.get("mi") is not None and r["mi"] <= 1.2:
                 bits.append(f"{_walk_min(r['mi'])} min walk")
         bits.append(_price_line(r["e"]))
-        out.append(f'<li><a href="../{r["slug"]}/"><b>{escape(r["name"])}</b><span>{escape(" · ".join(b for b in bits if b))}</span></a></li>')
+        out.append(f'<li><a href="../{r["slug"]}/">{_pic_html(r["e"])}<div><b>{escape(r["name"])}</b>'
+                   f'<span>{escape(" · ".join(b for b in bits if b))}</span></div></a></li>')
     return f'<ul class="rows">{"".join(out)}</ul>'
 
 
@@ -529,7 +635,7 @@ _PAGE_JS = r"""<script>
 </script>"""
 
 
-def _map_html(pin, venue, link):
+def _map_html(pin, venue, link, top=False):
     """A still map centered on the place, from OpenStreetMap's tiles: plain pictures, so nothing to load or run.
     (OpenStreetMap's own embed needs WebGL and stays blank without it.) Opens directions."""
     z, half_w, half_h = 16, 360, 120  # the box is at most 720 x 240
@@ -542,7 +648,7 @@ def _map_html(pin, venue, link):
         f'style="left:calc(50% + {tx * 256 - x:.0f}px);top:{ty * 256 - y + half_h:.0f}px">'
         for ty in range(int((y - half_h) // 256), int((y + half_h) // 256) + 1)
         for tx in range(int((x - half_w) // 256), int((x + half_w) // 256) + 1))
-    return (f'<h2>Getting there</h2><div class="ev-map"><a href="{link}" target="_blank" rel="noopener" '
+    return (f'{"" if top else "<h2>Getting there</h2>"}<div class="ev-map{" top" if top else ""}"><a href="{link}" target="_blank" rel="noopener" '
             f'aria-label="Directions to {escape(venue or "the event")}"><span class="tiles">{tiles}</span><span class="dot"></span></a>'
             '<small>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors</small></div>')
 
@@ -604,14 +710,17 @@ def render_event_page(page, site_url=None, around=None):
     place = ", ".join(x for x in (venue, street, "New York, NY") if x)
     before, after, similar = around.that_night(page, venue)
     more_here = around.at_venue(page, venue)
-    kind = venue_info.info_for(first.get("_venue_slug") or "").get("about") or ""
-    extra = f"<h2>About {escape(venue)}</h2><p>{escape(kind)}</p>" if kind else ""
-    if shows_pin:
+    more_act = around.more_dates(page, venue)
+    about_venue = _venue_html(venue, venue_info.info_for(first.get("_venue_slug") or ""))
+    extra = about_venue if about else ""
+    if shows_pin and image:
         extra += _map_html(pin, venue, maps_link)
     if before or after:
         extra += (f"<h2>Make a night of it</h2>"
                   + (f'<p class="rows-t">Before, close by</p>{_rows_html(before)}' if before else "")
                   + (f'<p class="rows-t">After, close by</p>{_rows_html(after)}' if after else ""))
+    if more_act:
+        extra += f"<h2>More dates for {escape(act_name(first))}</h2>{_rows_html(more_act, day=True, where=True)}"
     if more_here:
         extra += f"<h2>Also at {escape(venue)}</h2>{_rows_html(more_here, day=True)}"
     if similar:
@@ -619,12 +728,13 @@ def render_event_page(page, site_url=None, around=None):
     main = f"""<p class="crumbs"><a href="{prefix}">All events</a> › <a href="{prefix}{SLUG}/{day_slug}/">{escape(first['_time'].strftime('%A, %B %-d'))}</a></p>
 <h1>{escape(name)}</h1>
 <p class="when1">{escape(_when(first))}{f" · {escape(venue)}" if venue else ""}{f" · {escape(price)}" if price else ""}</p>
+{_chips_html(first, prefix)}
 <div class="acts"><a class="go" href="{escape(url)}" target="_blank" rel="noopener">Tickets &amp; details on {escape(source)} →</a>
 {star}
 {_calendar_html(first, name, place, url)}
 <button type="button" class="act" data-share="{escape(share)}" data-title="{escape(name)}">Share</button></div>
-{hero}
-{about}
+{hero or (_map_html(pin, venue, maps_link, top=True) if shows_pin else "")}
+{about or about_venue}
 <dl class="facts">{''.join(facts)}</dl>
 <p class="check">We list this event from {escape(source)}. Times, prices and tickets can change, so check there before you go.</p>
 {extra}

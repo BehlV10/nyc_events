@@ -3836,6 +3836,8 @@ def event_genre(e):
         return None
     if "_genre" not in e:
         g = e.get("genre")
+        if g == "folk_trad" and re.search(r"\b(?:blues|jazz)\b", e.get("name") or "", re.I) and not re.search(r"\b(?:folk|country|bluegrass)", e.get("name") or "", re.I):
+            g = "jazz_blues"  # listings sites file blues bands under folk: "T Blues Band" at Terra Blues
         if g not in MUSIC_GENRES:
             g = infer_music_genre(e.get("name"), e.get("venue"), description=e.get("description"),
                                   native_genre=g if isinstance(g, str) else None, category=cat)
