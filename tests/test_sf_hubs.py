@@ -399,7 +399,7 @@ class TestSFHubPhotos(unittest.TestCase):
     def test_plain_hub_has_photo_hero_carousel_and_thumbnails(self):
         html = sf_hubs.render_sf_hub_page("jazz", self._events(), site_url="https://nycfunevents.com")
         self.assertIn('class="hero sf-photo-hero"', html)
-        self.assertIn('url("/banner-sf.jpg")', html)
+        self.assertIn('url("/banner-sf.webp?v=', html)
         self.assertIn('class="fc-wrap fc-list"', html)
         self.assertEqual(html.count('class="fc-card"'), 1)
         self.assertIn('class="card has-img"', html)

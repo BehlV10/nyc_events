@@ -26,6 +26,7 @@ import seo
 import tech_hub
 from lgbtq import is_lgbtq_event
 from scrapers import category_bucket
+from static_art import art_url
 
 SF_SITE_NAME = "SF Bay Area Fun Events"
 SF_PATH_PREFIX = "sanfrancisco"
@@ -624,7 +625,7 @@ def _is_free(e):
 # on each listing that has one.
 _SF_PHOTO_CSS = """
 .hero.sf-photo-hero { position:relative; overflow:hidden; border:0; border-radius:16px; padding:56px 20px 40px; margin-bottom:8px;
-  background:linear-gradient(180deg, rgba(8,10,24,.45) 0%, rgba(8,10,24,.78) 100%), url("/banner-sf.jpg") center 38%/cover no-repeat; }
+  background:linear-gradient(180deg, rgba(8,10,24,.45) 0%, rgba(8,10,24,.78) 100%), url("/@BANNER@") center 38%/cover no-repeat; }
 .hero.sf-photo-hero h1 { color:#fff; text-shadow:0 2px 14px rgba(0,0,0,.55); }
 .hero.sf-photo-hero p { color:rgba(255,255,255,.88); text-shadow:0 1px 8px rgba(0,0,0,.6); }
 @media (max-width:520px) { .hero.sf-photo-hero { padding:40px 14px 28px; border-radius:12px; } }
@@ -635,7 +636,7 @@ _SF_PHOTO_CSS = """
 .card.has-img > .thumb img { width:100%; height:100%; object-fit:cover; display:block; }
 @media (max-width:520px) { .card.has-img { grid-template-columns:64px minmax(0,1fr) 72px; }
   .card.has-img > .thumb { width:72px; height:54px; } }
-"""
+""".replace("@BANNER@", art_url("banner-sf.jpg"))
 
 # The tech page's own colors (tech_hub's --t-* variables, light and dark) for the carousel
 _SF_TECH_FC_CSS = """
