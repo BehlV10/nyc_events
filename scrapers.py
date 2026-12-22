@@ -11928,8 +11928,45 @@ def _daily_showtimes_or_cards(url, ua, film_path_re, ticket_host_re, venue, addr
     return _cinema_listings(rows, venue, address, borough="manhattan")
 
 
+_METROGRAPH_DAY_RE = re.compile(r"^calendar-list-day-(\d{4})-(\d{2})-(\d{2})$")
+
+
+def parse_metrograph_showtimes(html_text, base):
+    """Metrograph's showtimes page: one panel per day (id "calendar-list-day-2026-12-22"), each film
+    an item with an a.title link and a div.showtimes of ticket links ("3:45pm"). Sold-out times have
+    no ticket link and are skipped. Returns rows for _cinema_listings."""
+    soup = BeautifulSoup(html_text, "html.parser")
+    rows, seen = [], set()
+    for panel in soup.find_all(id=_METROGRAPH_DAY_RE):
+        y, m, d = (int(x) for x in _METROGRAPH_DAY_RE.match(panel["id"]).groups())
+        for times in panel.find_all(class_="showtimes"):
+            item = times.find_parent(class_="item") or times.parent
+            link = item.find("a", class_="title") or item.find("h4")
+            title = " ".join(link.get_text(" ", strip=True).split()) if link else ""
+            if not title:
+                continue
+            film_url = urljoin(base, link.get("href") or "") if link.name == "a" else base
+            for a in times.find_all("a"):
+                text = a.get_text(" ", strip=True)
+                if not a.get("href") or "sold_out" in (a.get("class") or []) or not _CLOCK_12H_RE.search(text):
+                    continue
+                hour, minute = _parse_12h_time(text)
+                dt = datetime(y, m, d, hour, minute, tzinfo=EASTERN)
+                if hour < 5:
+                    dt += timedelta(days=1)
+                if (title, dt) not in seen:
+                    seen.add((title, dt))
+                    rows.append({"title": title, "dt": dt, "url": film_url, "regular": True})
+    return rows
+
+
 def scrape_metrograph(url, ua, venue="Metrograph", address="7 Ludlow St, New York, NY 10002"):
-    """Every showing on Metrograph's showtimes page (a month of day tabs, all in the HTML)."""
+    """Every showing on Metrograph's showtimes page (about a month of day panels, all in the HTML).
+    Falls back to the generic day-marker reader, then to one card per film, if the page changes."""
+    _status, text = fetch_text(url, headers={"User-Agent": ua, "Accept": "text/html,*/*;q=0.8"}, timeout=20)
+    rows = parse_metrograph_showtimes(text, url)
+    if rows:
+        return _cinema_listings(rows, venue, address, borough="manhattan")
     return _daily_showtimes_or_cards(url, ua, r"^/film/", r"(^|\.)t\.metrograph\.com$|^t\.metrograph",
                                      venue, address, "^/film/")
 
