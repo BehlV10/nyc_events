@@ -2966,6 +2966,25 @@ def _merge_duplicates(events, word_freq=None):
             if not match.get("image") and e.get("image"):
                 match["image"] = e["image"]
 
+            # The rest of what an event's page shows. An address only from the same place: a pin or a
+            # street from a loosely matched listing would send people to the wrong door.
+            for _k in ("about", "page_image"):
+                if not match.get(_k) and e.get(_k):
+                    match[_k] = e[_k]
+            if e.get("address") and not match.get("address") and not e.get("_venue_unknown") \
+                    and not match.get("_venue_unknown") and _same_physical_venue(e, match):
+                # ...and only when it agrees with where the card already is ("Party in New Jersey" merged with a
+                # Brooklyn one, a Long Island City bar's trivia listed at its Brooklyn room)
+                moved = {k: v for k, v in dict(match, address=e["address"]).items() if k not in _MEMO_KEYS}
+                area = lambda x: _event_city(x.get("venue"), x.get("_source_venue"), resolve_event_geo(x), x)
+                if area(moved) == area({k: v for k, v in match.items() if k not in _MEMO_KEYS}):
+                    match["address"] = e["address"]
+                    match["_address_for"] = match.get("venue")
+            if not match.get("end") and not match.get("ends_at") and match.get("_time") == e.get("_time"):
+                _end = e.get("ends_at") or e.get("end")
+                if _end:
+                    match["ends_at"] = _end
+
             for _sk in ("onsale", "presale", "presale_count"):
                 if not match.get(_sk) and e.get(_sk):
                     match[_sk] = e[_sk]
@@ -2986,6 +3005,10 @@ def _merge_duplicates(events, word_freq=None):
     for ev in out:
         for k in _MEMO_KEYS:
             ev.pop(k, None)
+        # A later copy moved the card to another venue: the address borrowed for the first one goes
+        borrowed_for = ev.pop("_address_for", None)
+        if borrowed_for and not _plain_venue_words(borrowed_for) & _plain_venue_words(ev.get("venue")):
+            ev.pop("address", None)
         if "google.com/search" in (ev.get("url") or "") or not ev.get("url"):
             v_cal = known_venue_calendar(ev.get("venue"))
             if v_cal:
@@ -3815,8 +3838,10 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     page_slugs = {}
     if not cfg and split_deferred:
         import event_pages
-        page_slugs = {event_pages.series_key(pg["events"][0]): (slug, bool(pg["events"][0].get("image")))
-                      for slug, pg in event_pages.event_page_index(dated).items()}
+        pages = event_pages.event_page_index(dated)
+        links = event_pages.link_counts(pages)
+        page_slugs = {event_pages.series_key(pg["events"][0]): (slug, bool(pg["events"][0].get("image") or pg["events"][0].get("page_image")))
+                      for slug, pg in pages.items()}
 
     rendered_cards = []  # words of every card in page order, for the search index
 
@@ -3973,6 +3998,8 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
         if page_slugs:
             slug, has_pic = page_slugs.get(event_pages.series_key(e), ("", False))
             flag_attrs += (f' data-e="{slug}"' if slug else "") + (' data-pic="1"' if has_pic else "")
+            # The organizer's link isn't about this one event, so Share sends our page instead
+            flag_attrs += ' data-sp="1"' if slug and not event_pages.own_link(e.get("url"), links) else ""
         li_class = ("event soldout" if avail else "event") + hl_class
         rendered_cards.append({
             "main": f'{raw_title} {venue} {source if not _is_aggregator_source(source) else ""} {presenter} {sub_name or ""} '

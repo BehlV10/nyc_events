@@ -448,14 +448,14 @@ def _event_json(e):
         rec["ll"] = f'{float(geo["lat"]):.5f},{float(geo["lng"]):.5f}'
     page, page_has_picture = e.get("_event_page") or ("", False)
     for key, val in (("vh", venue_pages.venue_href(e, "")), ("i", e.get("image")), ("a", e.get("_also")),
-                     ("pg", page), ("pi", int(page_has_picture))):
+                     ("pg", page), ("pi", int(page_has_picture)), ("sp", int(bool(page) and e.get("_share_page", False)))):
         if val:
             rec[key] = val
     return rec
 
 
 # What the page script reads off a row: record key -> attribute. _HOOD_JS's row() has the same list.
-_ROW_DATA = (("hr", "hr"), ("ll", "ll"), ("x", "end"), ("pg", "e"), ("pi", "pic"))
+_ROW_DATA = (("hr", "hr"), ("ll", "ll"), ("x", "end"), ("pg", "e"), ("pi", "pic"), ("sp", "sp"))
 
 
 def _row(r, prefix="../../", area=None):
@@ -717,7 +717,7 @@ function row(r,area){
   var tags=r.f?'<span class="tag free">Free</span>':(r.p?'<span class="tag">'+esc(r.p)+'</span>':'');
   if(area) tags+='<span class="tag area">'+esc(area)+'</span>';
   var extra=tags+(r.a?'<span class="also">'+esc(r.a)+'</span>':'');
-  var data=[['hr','hr'],['ll','ll'],['x','end'],['pg','e'],['pi','pic']].map(function(k){return k[0] in r?' data-'+k[1]+'="'+esc(r[k[0]])+'"':'';}).join('');
+  var data=[['hr','hr'],['ll','ll'],['x','end'],['pg','e'],['pi','pic'],['sp','sp']].map(function(k){return k[0] in r?' data-'+k[1]+'="'+esc(r[k[0]])+'"':'';}).join('');
   return '<li class="ev" data-id="'+r.id+'" data-day="'+r.d+'" data-cat="'+esc(r.c)+'"'+(r.f?' data-free':'')+data+'><time class="ev-t" datetime="'+r.t+'">'+when+'</time>'
    +'<a class="ev-img" href="'+url+'" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true" style="--h:'+r.h+'"><svg><use href="#i-'+r.k+'"/></svg>'+img+'</a>'
    +'<div class="ev-b"><h3><a href="'+url+'" target="_blank" rel="noopener">'+esc(r.n)+'</a></h3>'
@@ -843,7 +843,7 @@ function info(li){
   var v=li.querySelector('.ev-v'), also=li.querySelector('.also'), price=li.querySelector('.tag:not(.area)'), t=li.querySelector('.ev-t');
   return {title:s[0], epoch:li.hasAttribute('data-hr')?s[1]:0, venue:s[2], url:s[3], iso:s[4], endEpoch:+li.getAttribute('data-end')||0, lat:ll[0], lng:ll[1],
     when:li.hasAttribute('data-hr')?t.firstChild.nodeValue.replace(':00','')+' '+t.lastChild.textContent:s[1]?'all day':'time not listed',
-    price:price?price.textContent:'', paid:!!price&&!li.hasAttribute('data-free'), cal:true, slug:li.getAttribute('data-e')||'', pic:li.hasAttribute('data-pic'),
+    price:price?price.textContent:'', paid:!!price&&!li.hasAttribute('data-free'), cal:true, slug:li.getAttribute('data-e')||'', sharePage:li.hasAttribute('data-sp'), pic:li.hasAttribute('data-pic'),
     about:'', altHTML:also?also.innerHTML:'', whereHTML:v?v.innerHTML:'', noteHTML:''};
 }
 function star(li){return li.querySelector('.ev-star');}
@@ -1191,10 +1191,12 @@ def write_neighborhood_pages(base_dir, hoods, site_url=None, pages=None):
     pages: event_pages.event_page_index, so each listing knows the event page its details come from."""
     from export_feeds import write_page_feeds
 
-    by_series = {event_pages.series_key(p["events"][0]): (slug, bool(p["events"][0].get("image"))) for slug, p in (pages or {}).items()}
+    by_series = {event_pages.series_key(p["events"][0]): (slug, bool(p["events"][0].get("image") or p["events"][0].get("page_image"))) for slug, p in (pages or {}).items()}
+    links = event_pages.link_counts(pages or {})
     for n in hoods.values():
         for e in n["events"]:
             e["_event_page"] = by_series.get(event_pages.series_key(e))
+            e["_share_page"] = not event_pages.own_link(e.get("url"), links)
 
     site_url = site_url or seo.get_site_url()
     root = os.path.join(base_dir, "neighborhoods")

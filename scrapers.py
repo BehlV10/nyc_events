@@ -1518,6 +1518,56 @@ def clean_description(desc):
     return text[:250] if text else None
 
 
+ABOUT_MAX = 700
+
+
+def about_text(raw):
+    """What an event's own page says about it, as plain text for its /e/ page (`about`), else None. Separate from
+    `description`, which is short, printed on the cards and read when sorting events into categories."""
+    if not raw:
+        return None
+    text = str(raw).replace("\\n", " ").replace("\\r", " ").replace('\\"', '"')
+    text = re.sub(r"<(?:style|script)\b.*?</(?:style|script)>", " ", text, flags=re.S | re.I)
+    text = html.unescape(html.unescape(re.sub(r"<[^>]+>", " ", text)))
+    text = re.sub(r"<[^>]+>|\*{2,}|_{2,}|`", " ", text)
+    text = re.sub(r"\[([^\]]+)\]\((?:https?:|mailto:)[^)]*\)", r"\1", text)
+    text = re.sub(r"\s+", " ", text).strip()
+    if len(text) < 25:
+        return None
+    if len(text) > ABOUT_MAX:
+        text = text[:ABOUT_MAX].rsplit(" ", 1)[0].rstrip(" ,;:-") + "…"
+    return text
+
+
+def plausible_end(start, end):
+    """ISO end time (UTC) when it makes sense for one sitting (30 minutes to 14 hours), else None."""
+    try:
+        a, b = (x if isinstance(x, datetime) else datetime.fromisoformat(str(x).replace("Z", "+00:00")) for x in (start, end))
+        ok = timedelta(minutes=30) <= b - a <= timedelta(hours=14)
+    except (TypeError, ValueError):
+        return None
+    return b.astimezone(timezone.utc).isoformat() if ok else None
+
+
+def _squarespace_details(item, start):
+    """{about, page_image, ends_at} from a Squarespace calendar item. An hour exactly is the end time
+    Squarespace fills in by itself, so it says nothing."""
+    out = {}
+    about = about_text(f"{item.get('excerpt') or ''} {item.get('body') or ''}")
+    if about:
+        out["about"] = about
+    asset = item.get("assetUrl") or ""
+    width = re.match(r"(\d+)x", str(item.get("originalSize") or ""))
+    if re.search(r"\.(?:jpe?g|png|webp|gif)$", asset, re.I) and width and int(width.group(1)) >= 500:
+        out["page_image"] = asset + "?format=1000w"
+    if item.get("endDate"):
+        end = datetime.fromtimestamp(item["endDate"] / 1000.0, tz=timezone.utc)
+        end = None if abs((end - start).total_seconds() - 3600) < 2 else plausible_end(start, end)
+        if end:
+            out["ends_at"] = end
+    return out
+
+
 # --- NYC Broadway Lotteries ---
 # --- NYC Broadway Lotteries ---
 LUCKYSEAT_FALLBACK_SHOWS = [
@@ -3829,6 +3879,13 @@ def _ticketmaster_key():
     return key
 
 
+def _ticketing_address(street, city, postal):
+    """"222 W 51st St, New York, NY 10019" from a ticketing API's separate fields, or None unless the first one
+    is a street address (some venues only say "Broadway at 50th" or repeat their name)."""
+    line = ", ".join(p for p in ((street or "").strip(" ,"), (city or "").strip(), f"NY {postal or ''}".strip()) if p)
+    return line if re.match(r"\s*\d", street or "") and nyc_geo.extract_address(line) else None
+
+
 def scrape_ticketmaster_nyc(_url, _ua):
     """Ticketmaster Discovery API for NYC venues (MSG, Barclays, Webster Hall, Bowery, etc.)."""
     api_key = _ticketmaster_key()
@@ -3980,6 +4037,7 @@ def scrape_ticketmaster_nyc(_url, _ua):
                     "image": best_img,
                     "url": ev.get("url"),
                     "venue": venue,
+                    "address": _ticketing_address((vobj.get("address") or {}).get("line1"), city_name, vobj.get("postalCode")),
                     "lat": lat,
                     "lng": lng,
                     "price": price,
@@ -4712,6 +4770,7 @@ def scrape_seatgeek_nyc(_url, _ua):
                     "time_unknown": bool(ev.get("time_tbd") or ev.get("date_tbd")),  # SeatGeek parks these at 3:30AM
                     "url": ev.get("url"),
                     "venue": venue,
+                    "address": _ticketing_address(v_obj.get("address"), city, v_obj.get("postal_code")),
                     "lat": lat,
                     "lng": lng,
                     "price": price,
@@ -4961,6 +5020,9 @@ def _dice_entry(ev, default_cat, fallback_url):
     img_url = _extract_image_url(ev.get("images") or ev.get("image"))
     if img_url:
         entry["image"] = img_url
+    ends_at = plausible_end(start, (ev.get("dates") or {}).get("event_end_date"))
+    if ends_at:
+        entry["ends_at"] = ends_at
     return entry
 
 
@@ -7471,6 +7533,7 @@ def scrape_squarespace_calendar(url, ua, venue=None, address=None, title_strip_r
                 "venue": venue,
                 "price": _squarespace_price(item),
                 "category": "music",
+                **_squarespace_details(item, dt),
             }
             if address:
                 entry["address"] = address
@@ -8375,6 +8438,30 @@ def _meetup_price(base_price, name, description):
     return "Free"
 
 
+def _meetup_photos(soup):
+    """{event id: photo URL} for the events on a Meetup page that have a picture of their own."""
+    nd = soup.find("script", id="__NEXT_DATA__")
+    try:
+        apollo = json.loads(nd.string)["props"]["pageProps"]["__APOLLO_STATE__"]
+    except (AttributeError, KeyError, TypeError, ValueError):
+        return {}
+    out = {}
+    for k, ev in apollo.items():
+        ref = (ev.get("featuredEventPhoto") or {}).get("__ref") if k.startswith("Event:") and isinstance(ev, dict) else None
+        photo = _extract_image_url((apollo.get(ref) or {}).get("highResUrl")) if ref else None
+        if photo:
+            out[str(ev.get("id") or k.split(":")[1])] = photo
+    return out
+
+
+def _meetup_details(ev, start, photos):
+    """{about, page_image, ends_at} for one Meetup event, from its JSON-LD or its page data."""
+    out = {"about": about_text(ev.get("description")), "ends_at": plausible_end(start, ev.get("endDate") or ev.get("endTime"))}
+    m = re.search(r"/events/(\d+)", ev.get("url") or ev.get("eventUrl") or "")
+    out["page_image"] = photos.get(m.group(1)) if m else None
+    return {k: v for k, v in out.items() if v}
+
+
 def scrape_meetup(url, ua):
     """Meetup.com — in-person community events (search pages and direct group pages)."""
     events = []
@@ -8433,6 +8520,8 @@ def scrape_meetup(url, ua):
             if not full_addr and org_name:
                 full_addr = org_name
             return vname, full_addr
+
+        photos = _meetup_photos(soup)
 
         # 1. Parse Schema.org JSON-LD blocks
         for s in soup.find_all("script", type="application/ld+json"):
@@ -8532,6 +8621,7 @@ def scrape_meetup(url, ua):
                         "lng": lng,
                         "price": price,
                         "description": clean_description(desc),
+                        **_meetup_details(ev, dt, photos),
                     }
                     img_url = _extract_image_url(ev.get("image"))
                     if img_url:
@@ -8623,6 +8713,7 @@ def scrape_meetup(url, ua):
                         "lng": lng,
                         "price": price,
                         "description": clean_description(desc),
+                        **_meetup_details(ev, dt, photos),
                     }
                     photo_ref = ((ev.get("featuredEventPhoto") or ev.get("displayPhoto") or {}).get("__ref") or "")
                     photo = apollo.get(photo_ref) if photo_ref else None
@@ -13614,7 +13705,9 @@ def scrape_improv_calendar(url, ua, months=3):
                         continue
             for local in starts:
                 e = {
-                    "name": h3.get_text(" ", strip=True), "date": local.astimezone(timezone.utc).isoformat(),
+                    # Their site sometimes prints a PHP error dump into a title: "Array ( [no] => 2 ... ) Afters with"
+                    "name": re.sub(r"\bArray\s*\(\s*\[no\] =>.*?\n\s*\)\s*", "", h3.get_text(" ", strip=True), flags=re.S),
+                    "date": local.astimezone(timezone.utc).isoformat(),
                     "url": href,
                     "venue": f"{venue_name} ({room})" if room else venue_name, "price": None,
                 }
@@ -22832,6 +22925,151 @@ def _fill_missing_places(results, only=None, ua=None, limit=None, path=None, fet
     return placed
 
 
+# --- What an event is, from its own page ------------------------------------------------------
+# Half the /e/ pages had no description or picture, because the ticket sites' lists leave them out. The event's
+# page has both. Read for the next few weeks' events, soonest first, a share per site so none takes the budget.
+EVENT_DETAILS_PATH = os.path.join(CACHE_DIR, "_event_details.json")
+EVENT_DETAILS_PER_RUN = 500
+EVENT_DETAILS_PER_HOST = 90
+EVENT_DETAILS_DAYS = 31           # event_pages.WINDOW_DAYS: later events have no page yet
+EVENT_DETAILS_TTL = 21 * 86400
+EVENT_DETAILS_MISS_TTL = 5 * 86400
+# Refuse scripts, or resell someone else's event
+_NO_DETAILS_HOSTS = ("ticketmaster.com", "ticketweb.com", "seatgeek.com", "ra.co", "google.com", "instagram.com", "facebook.com",
+                     "allevents.in", "songkick.com", "donyc.com", "theskint.com", "meetup.com", "nyctrivialist.com")
+_DETAIL_BOILERPLATE_RE = re.compile(
+    r"^(?:posh - )?(?:get|buy) tickets\b|^eventbrite - |tickets on sale now|don.t miss .{3,120} at |^\W*(?:mon|tues|wednes|thurs|fri|satur|sun)day, \w+ \d", re.I)
+_POSH_ABOUT_RE = re.compile(r'"shortDescription":(?:null|"(?:[^"\\]|\\.)*"),"description":"((?:[^"\\]|\\.)*)"')
+
+
+def details_from_page(page, url, day):
+    """{about, page_image, ends_at} for the event on `day` from its own page; {} when it says nothing useful."""
+    page, out = page or "", {}
+    soup = BeautifulSoup(page, "html.parser")
+    evs = list(_extract_jsonld_events(soup, url))
+    texts, images = [], []
+    for ev in evs:
+        entry = _jsonld_event_to_entry(ev, url) or {}
+        start = _parse_iso(entry.get("date"))
+        if len(evs) > 1 and not (start and start.astimezone(EASTERN).date() == day):
+            continue  # a calendar of several events: only this day's
+        texts.append(ev.get("description"))
+        images.append(ev.get("image"))
+        if start and start.astimezone(EASTERN).date() == day:
+            out.setdefault("ends_at", plausible_end(start, _local_iso_to_utc(ev.get("endDate"))))
+    if _host_matches(_host_of(url), ("posh.vip",)):
+        out.pop("ends_at", None)  # Posh hides the end time from guests; its data still has a default one
+        m = _POSH_ABOUT_RE.search(page.replace('\\"', '"'))
+        texts.insert(0, m and m.group(1))
+    if len(evs) <= 1:
+        for name in ("og:description", "description"):
+            tag = soup.find("meta", attrs={"property": name}) or soup.find("meta", attrs={"name": name})
+            texts.append(tag and tag.get("content"))
+        tag = soup.find("meta", attrs={"property": "og:image"})
+        images.append(tag and tag.get("content"))
+    about = [re.sub(r"^\d{1,2}/\d{1,2} \d[\d:]* ?[ap]m \| ", "", t)  # NYC Parks starts with the date
+             for t in (about_text(x) for x in texts if isinstance(x, str)) if t and not _DETAIL_BOILERPLATE_RE.search(t)]
+    if about:
+        out["about"] = max(about, key=len)
+    for x in images:
+        img = _extract_image_url(re.sub(r"^https?:(?=https?://)", "", x) if isinstance(x, str) else x)
+        if img and not re.search(r"favicon|logo|placeholder|default[-_]", img, re.I):
+            out["page_image"] = img
+            break
+    return {k: v for k, v in out.items() if v}
+
+
+def _fill_event_details(results, ua=None, limit=None, path=None, fetch=None):
+    """Description, picture and end time for events whose source gave none, from their own pages. Text or a picture
+    that a site puts on three or more events with different names is the site's own, not the event's, and is left out."""
+    ua = ua or UA_CHROME
+    limit = EVENT_DETAILS_PER_RUN if limit is None else limit
+    path = path or EVENT_DETAILS_PATH
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            cache = json.load(f)
+    except (OSError, ValueError):
+        cache = {}
+    now, today = time.time(), datetime.now(EASTERN).date()
+    last = today + timedelta(days=EVENT_DETAILS_DAYS)
+    todo, link_names = [], collections.defaultdict(set)
+    for r in results:
+        listing = (r.get("url") or "").rstrip("/")
+        for e in r.get("events") or []:
+            url = (e.get("url") or "").split("#")[0]
+            when = _parse_iso(e.get("date"))
+            day = when.astimezone(EASTERN).date() if when else None
+            if not day or not today <= day <= last:
+                e.pop("about", None)  # no page to show it on: keep events.json small
+                continue
+            link_names[url].add((e.get("name") or "").strip().lower())
+            if (e.get("about") or e.get("description")) and (e.get("page_image") or e.get("image")):
+                continue
+            if e.get("film_only") or not url.startswith("http") or url.rstrip("/") == listing \
+                    or not urlparse(url).path.strip("/") or _host_matches(_host_of(url), _NO_DETAILS_HOSTS):
+                continue
+            todo.append((day, url, e))
+    todo = [x for x in todo if len(link_names[x[1]]) == 1]  # a link several events share is a calendar, not a page
+    # Events with no text at all first, then the ones that only lack a picture
+    todo.sort(key=lambda x: (bool(x[2].get("about") or x[2].get("description")), x[0]))
+    to_fetch, per_host = {}, collections.Counter()
+    for day, url, _e in todo:
+        hit = cache.get(url)
+        fresh = hit and now - hit.get("ts", 0) <= (EVENT_DETAILS_TTL if hit.get("d") else EVENT_DETAILS_MISS_TTL)
+        host = _host_of(url)
+        if fresh or url in to_fetch or len(to_fetch) >= limit or per_host[host] >= EVENT_DETAILS_PER_HOST:
+            continue
+        to_fetch[url] = day
+        per_host[host] += 1
+    default_fetch = fetch is None
+    fetch = fetch or (lambda url: fetch_text(url, headers={"User-Agent": ua})[1])
+
+    def _get(item):
+        url, day = item
+        if _past_run_deadline():
+            return url, None, None
+        try:
+            return url, day, details_from_page(fetch(url), url, day)
+        except Exception:  # refused or down: asked again next run
+            return url, None, None
+
+    if default_fetch and len(to_fetch) > 1:
+        with ThreadPoolExecutor(max_workers=8) as ex:
+            answers = list(ex.map(_get, to_fetch.items()))
+    else:
+        answers = [_get(x) for x in to_fetch.items()]
+    fetched = 0
+    for url, day, d in answers:
+        if d is not None:
+            cache[url] = {"ts": now, "day": day.isoformat(), "d": d}
+            fetched += 1
+    names = collections.defaultdict(set)
+    for _day, url, e in todo:
+        for k in ("about", "page_image"):
+            v = ((cache.get(url) or {}).get("d") or {}).get(k)
+            if v:
+                names[_host_of(url), v].add((e.get("name") or "").strip().lower())
+    filled = 0
+    for day, url, e in todo:
+        hit = cache.get(url) or {}
+        d, before = hit.get("d") or {}, len(e)
+        for k, have in (("about", "description"), ("page_image", "image")):
+            if d.get(k) and not e.get(k) and not e.get(have) and len(names[_host_of(url), d[k]]) < 3:
+                e[k] = d[k]
+        if d.get("ends_at") and hit.get("day") == day.isoformat() and not e.get("end") and not e.get("ends_at") \
+                and plausible_end(e["date"], d["ends_at"]):
+            e["ends_at"] = d["ends_at"]
+        filled += len(e) > before
+    try:
+        os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump({k: v for k, v in cache.items() if now - v.get("ts", 0) < 2 * EVENT_DETAILS_TTL}, f)
+    except OSError:
+        pass
+    print(f"Event details: {len(todo)} listings missing some, {fetched} pages read, {filled} filled")
+    return filled
+
+
 def _apply_geocodes(results, limit=None, gap=None, cache_path=None):
     """Pin events that carry an NYC street address but no usable coordinates.
 
@@ -22965,38 +23203,120 @@ def _apply_same_page_pins(results):
     return n
 
 
-def _apply_learned_pins(results):
-    """Copy a venue's pin to its unpinned events from other feeds: Ticketmaster knows where
-    "Chelsea Piers" is even when DoNYC only says the name. A name is used only when the pins
-    seen for it agree (80% within ~150 m)."""
+_AT_VENUE_RE = re.compile(r"(?:\bat\b|@)\s+(?=\S)", re.I)
+
+
+_AFTER_VENUE_WORDS = {"in", "on", "by", "with", "w", "ft", "feat", "featuring", "for", "from", "presents"}
+# A corner, an entrance or a spot inside a park is more exact than the street address of the whole place
+_SPOT_RE = re.compile(r"\bentrance\b|\(in |\b(?:st|street|ave|avenue|blvd|boulevard|rd|road)\b\.?\s*(?:&|and|between|bet\.)", re.I)
+
+
+@lru_cache(maxsize=1)
+def _area_names():
+    """Neighborhoods and boroughs: "Chinatown" as a venue is an area, not a place with an address."""
+    names = {nyc_geo._norm_name(part) for area in nyc_geo.neighborhood_boroughs()
+             for part in [area, *re.split(r"[-()]", area)] if part.strip()}
+    boroughs = {"manhattan", "brooklyn", "queens", "bronx", "staten island"}
+    return names | boroughs | {"nyc", "new york", "harlem", "bowery", "midtown", "downtown", "uptown", "lower manhattan",
+                               "midtown manhattan", "upper manhattan", "downtown brooklyn", "times square", "union square"}
+
+
+def _short_venue_key(venue):
+    """The one-word name _venue_key() refuses ("Keybar"), for the stricter test in _known_places()."""
+    v = re.sub(r"^the ", "", nyc_geo._norm_name((venue or "").split("(")[0]))
+    return v if len(v) >= 5 and " " not in v and v not in _GENERIC_VENUE_KEYS and v not in _area_names() else None
+
+
+def _known_places(results):
+    """{venue key: {lat, lng, address, name}} from every listing we can place. Used only when the pins seen
+    for a name agree (80% within ~150 m); a one-word name needs three feeds and no disagreement at all."""
     import venues_geo
-    seen, unpinned = {}, []
+    seen = collections.defaultdict(list)
     for res in results:
+        source = res.get("venue") or ""
         for e in res.get("events") or []:
-            key = _venue_key(e.get("venue"))
-            if not key:
+            key = _venue_key(e.get("venue")) or _short_venue_key(e.get("venue"))
+            if not key or key in _area_names():
                 continue
-            probe = dict(e)
-            probe["_source_venue"] = res.get("venue") or ""
-            geo = venues_geo.resolve_event_geo(probe)
+            geo = venues_geo.resolve_event_geo(dict(e, _source_venue=source))
             if geo:
-                seen.setdefault(key, []).append((geo["lat"], geo["lng"]))
-            elif not nyc_geo.outside_nyc_text(f"{e.get('venue') or ''} {e.get('address') or ''}"):
-                unpinned.append((key, e))
-    table = {}
+                own = e.get("address") or ""
+                address = next((a for a in (own, geo.get("address") or "") if nyc_geo.extract_address(a)), "")
+                # AllEvents repeats the city: "135 Bowery, New York, NY 10013, USA, New York, NY, New York, NY"
+                address = re.sub(r"(,? NY(?: \d{5})?)(?:, (?:USA|United States))?(?:, [A-Z][A-Za-z ]+, NY)+$", r"\1", address)
+                seen[key].append((geo["lat"], geo["lng"], address, source, e["venue"].split("(")[0].strip()))
+    places = {}
     for key, pts in seen.items():
         lat = sorted(p[0] for p in pts)[len(pts) // 2]
         lng = sorted(p[1] for p in pts)[len(pts) // 2]
-        if sum(1 for a, b in pts if abs(a - lat) < 0.0015 and abs(b - lng) < 0.0015) >= 0.8 * len(pts):
-            table[key] = (lat, lng)
+        near = [p for p in pts if abs(p[0] - lat) < 0.0015 and abs(p[1] - lng) < 0.0015]
+        if len(near) < 0.8 * len(pts):
+            continue
+        if " " not in key and (len(near) < len(pts) or len({p[3] for p in pts}) < 3):
+            continue
+        # A park or a plaza is listed under many addresses; a building has one, however feeds spell it
+        spelled = collections.defaultdict(collections.Counter)
+        for p in near:
+            if p[2]:
+                m = nyc_geo._ADDR_RE.search(p[2])
+                spelled[(m.group(1), *nyc_geo._street_key(m.group(2)))][p[2]] += 1
+        same = max(spelled.values(), key=lambda c: sum(c.values()), default=collections.Counter())
+        agreed = same and sum(same.values()) >= 0.8 * sum(sum(c.values()) for c in spelled.values())
+        address = max(same, key=lambda a: (nyc_geo.zip_borough(a) is not None, same[a], -len(a))) if agreed else ""
+        if nyc_geo.park_pin(key):  # Bryant Park's is an office suite on Sixth Avenue
+            address = ""
+        places[key] = {"lat": lat, "lng": lng, "address": address,
+                       "name": collections.Counter(p[4] for p in near).most_common(1)[0][0]}
+    return places
+
+
+def _place_in_title(name, places):
+    """The known venue a title names after "at": "Winter Village at Bryant Park" -> Bryant Park. The name has to
+    end there: "at New York Transit Museum's Grand Central Gallery" is not the museum in Brooklyn."""
+    for m in _AT_VENUE_RE.finditer(name or ""):
+        words = re.sub(r"^the ", "", nyc_geo._norm_name(name[m.end():])).split()
+        for size in range(min(len(words), 8), 0, -1):
+            place = places.get(" ".join(words[:size]))
+            if place and (size == len(words) or words[size] in _AFTER_VENUE_WORDS):
+                return place
+    return None
+
+
+def _apply_learned_pins(results):
+    """Copy a venue's pin and street address to its listings from feeds that only give the name:
+    Ticketmaster knows where "Chelsea Piers" is even when DoNYC does not. A listing with no venue at all
+    is placed from its title. Returns how many listings got a pin."""
+    import venues_geo
+    places = _known_places(results)
     n = 0
-    for key, e in unpinned:
-        if key in table:
-            named = venues_geo._named_borough(f"{e.get('venue') or ''} {e.get('address') or ''}".lower())
-            if named and nyc_geo.borough_at(*table[key]) != named:
-                continue  # "Central Library (Prospect Park)" is not Queens' Central Library
-            e["lat"], e["lng"] = table[key]
-            n += 1
+    for res in results:
+        source = res.get("venue") or ""
+        for e in res.get("events") or []:
+            text = f"{e.get('venue') or ''} {e.get('address') or ''}"
+            if nyc_geo.outside_nyc_text(text):
+                continue
+            geo = venues_geo.resolve_event_geo(dict(e, _source_venue=source))
+            place = places.get(_venue_key(e.get("venue")) or _short_venue_key(e.get("venue")))
+            if not place and not geo and not e.get("address") and (
+                    _NO_VENUE_RE.match(e.get("venue") or "") or e.get("venue") == source) \
+                    and not nyc_geo.outside_nyc_text(e.get("name") or ""):
+                place = _place_in_title(e.get("name"), places)
+                if place:
+                    e["venue"] = place["name"]
+            if not place:
+                continue
+            if not geo:
+                named = venues_geo._named_borough(text.lower())
+                if named and nyc_geo.borough_at(place["lat"], place["lng"]) != named:
+                    continue  # "Central Library (Prospect Park)" is not Queens' Central Library
+                e["lat"], e["lng"] = place["lat"], place["lng"]
+                n += 1
+            elif venues_geo._km(geo["lat"], geo["lng"], place["lat"], place["lng"]) > 0.3:
+                continue  # another branch of the same name
+            if place["address"] and not nyc_geo.extract_address(text) and not _SPOT_RE.search(text) \
+                    and nyc_geo.city_level_only(e.get("address") or "New York", e.get("venue")) \
+                    and not (geo and nyc_geo.extract_address(geo.get("address") or "")):
+                e["address"] = place["address"]
     return n
 
 
@@ -23135,6 +23455,8 @@ def get_all_events(force=False, soft_deadline_secs=None, failures_path=None):
                     _record_failure(f"track:{name}", f"{type(exc).__name__}: {exc}")
         # After the tracks: DoNYC listings have their ticket links by now, and a refusal costs no other pass
         _run_pass("event_places", lambda: _fill_missing_places(results))
+        # Last of the page reads: nice to have, so everything above gets the time first
+        _run_pass("event_details", lambda: _fill_event_details(results))
     finally:
         _RUN_DEADLINE = None
     if deadline is not None and time.monotonic() >= deadline:

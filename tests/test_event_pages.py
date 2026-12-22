@@ -98,6 +98,104 @@ class EventPagesTest(unittest.TestCase):
         self.assertEqual(len(late[0]["events"]), 1)
 
 
+class PageContentTest(unittest.TestCase):
+    """What a page tells a visitor beyond the listing: address, end time, transit, and what's around it."""
+
+    @classmethod
+    def setUpClass(cls):
+        # Terra Blues, and The Bitter End a block away
+        terra = {"venue": "Terra Blues", "category": "music", "lat": 40.7284, "lng": -73.99928}
+        near = {"venue": "The Bitter End", "category": "music", "lat": 40.72836, "lng": -73.99912}
+        far = {"venue": "Far Room Test Hall", "category": "music", "lat": 40.8501, "lng": -73.8662}
+        cls.start = _day_at(1, 20)
+        dated = _dated({
+            "Terra Feed": [
+                ("Blues Band", cls.start, dict(terra, address="149 Bleecker St, New York, NY 10012", url="https://terra.example/events/one",
+                                               about="A nightly blues machine with rotating band leaders.", ends_at=(cls.start + timedelta(hours=2)).isoformat(),
+                                               page_image="https://img.example/band.jpg")),
+                ("Blues Band", _day_at(3, 20), dict(terra, url="https://terra.example/events/two")),
+                ("Acoustic Set", _day_at(2, 19), dict(terra, url="https://terra.example/events/three")),
+            ],
+            "Bitter Feed": [
+                ("Early Songs", _day_at(1, 18), dict(near, url="https://bitter.example/events/a1")),
+                ("Late Jam", _day_at(1, 23), dict(near, url="https://bitter.example/events/a2")),
+                ("Same Time Trio", _day_at(1, 20), dict(near, url="https://bitter.example/calendar/")),
+            ],
+            "Far Feed": [("Bronx Late Set", _day_at(1, 23), dict(far, url="https://far.example/events/z"))],
+        })
+        cls.pages = event_pages.event_page_index(dated)
+        cls.around = event_pages.Around(cls.pages)
+        cls.page = cls._named("Blues Band")
+        cls.html = event_pages.render_event_page(cls.page, SITE, cls.around)
+
+    @classmethod
+    def _named(cls, name):
+        return next(p for p in cls.pages.values() if p["events"][0]["name"] == name)
+
+    def _section(self, start, end="<h2>"):
+        return self.html.split(start, 1)[1].split(end, 1)[0]
+
+    def test_facts(self):
+        self.assertIn("149 Bleecker St", self.html)
+        self.assertIn("8 PM – 10 PM", self.html)
+        self.assertIn("A nightly blues machine", self.html)
+        self.assertIn('class="ev-hero" src="https://img.example/band.jpg"', self.html)
+        self.assertIn('property="og:image" content="https://img.example/band.jpg"', self.html)
+        event = next(b for b in _ld(self.html) if b.get("@type") == "Event")
+        self.assertIn("T22:00:00", event["endDate"])
+
+    def test_subway(self):
+        self.assertIn("<dt>Subway</dt>", self.html)
+        name, routes, mins = event_pages.subway_near((40.7300, -74.0010))[0]
+        self.assertEqual((name, routes), ("W 4 St-Wash Sq", list("ABCDEFM")))
+        self.assertTrue(2 <= mins <= 6)
+        self.assertEqual(event_pages.subway_near(None), [])
+
+    def test_map_is_centered_on_the_place(self):
+        tiles = re.findall(r"tile\.openstreetmap\.org/16/(\d+)/(\d+)\.png.*?50% \+ (-?\d+)px\);top:(-?\d+)px", self.html)
+        self.assertTrue(any(int(left) <= 0 < int(left) + 256 and int(top) <= 120 < int(top) + 256 for _x, _y, left, top in tiles))
+        self.assertIn(("19296", "24636"), {(x, y) for x, y, _l, _t in tiles})  # Bleecker St
+        self.assertIn("openstreetmap.org/copyright", self.html)
+
+    def test_each_date_links_to_its_own_listing(self):
+        dates = self._section('class="dates"', "</ul>")
+        self.assertIn("https://terra.example/events/one", dates)
+        self.assertIn("https://terra.example/events/two", dates)
+
+    def test_what_is_around(self):
+        night = self._section("Make a night of it")
+        before, after = night.split("After, close by")
+        self.assertIn("Early Songs", before)
+        self.assertIn("Late Jam", after)
+        self.assertNotIn("Bronx Late Set", night)
+        self.assertIn("Acoustic Set", self._section("Also at Terra Blues"))
+        self.assertIn("Same Time Trio", self._section("Similar that night", "</ul>"))
+
+    def test_share_sends_the_organizers_link(self):
+        self.assertIn('data-share="https://terra.example/events/one"', self.html)
+        trio = event_pages.render_event_page(self._named("Same Time Trio"), SITE, self.around)
+        self.assertIn('data-share=""', trio)  # its link is the venue's calendar: our page says more
+
+    def test_guides_know_which_page_to_share(self):
+        events = [dict(p["events"][0]) for p in self.pages.values()]
+        event_pages.tag_pages(events, self.pages)
+        share = {e["name"]: e["_share_page"] for e in events}
+        self.assertTrue(share["Same Time Trio"])
+        self.assertFalse(share["Blues Band"])
+
+    def test_own_link(self):
+        for url in ("https://www.terrablues.com/events/4ljxj53ala7xa8p", "https://dice.fm/event/6aac70d1", "https://sonyhall.com/shows/?eid=TWL1484845",
+                    "https://www.anthologyfilmarchives.org/film_screenings/calendar?view=list&month=01&year=2027#showing-62532"):
+            self.assertTrue(event_pages.own_link(url), url)
+        for url in ("", None, "https://cafeornithology.com/", "https://www.petescandystore.com/calendar/", "https://x.example/shows?month=2027-01",
+                    "https://www.google.com/search?q=Late+Show+NYC"):
+            self.assertFalse(event_pages.own_link(url), url)
+        self.assertFalse(event_pages.own_link("https://x.example/lineup", {"https://x.example/lineup": 2}))
+
+    def test_unchanged_pages_are_identical(self):
+        self.assertEqual(self.html, event_pages.render_event_page(self.page, SITE, event_pages.Around(self.pages)))
+
+
 class IndexNowNewEventsTest(unittest.TestCase):
     def test_new_event_urls_join_the_ping(self):
         sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "scripts"))
