@@ -1,13 +1,13 @@
 // run.mjs <chrome> <built folder> <out folder>: load times, tap times, a same-result check and screenshots.
 import { spawn } from "node:child_process";
 import http from "node:http"; import fs from "node:fs"; import path from "node:path"; import zlib from "node:zlib";
-const [,, chromePath, root, out] = process.argv; fs.mkdirSync(out, { recursive: true });
+const [,, chromePath, folder, out] = process.argv, root = path.resolve(folder); fs.mkdirSync(out, { recursive: true });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const TYPES = { html: "text/html; charset=utf-8", js: "text/javascript", css: "text/css", json: "application/json", txt: "text/plain", jpg: "image/jpeg", webp: "image/webp" };
 const packed = new Map();
 const server = http.createServer((q, s) => {
   let p = decodeURIComponent(q.url.split("?")[0]); if (p.endsWith("/")) p += "index.html";
-  const f = path.join(root, path.normalize(p)); if (!f.startsWith(path.resolve(root)) || !fs.existsSync(f)) { s.writeHead(404); return s.end(); }
+  const f = path.join(root, path.normalize(p)); if (!f.startsWith(root) || !fs.existsSync(f)) { s.writeHead(404); return s.end(); }
   const ext = f.split(".").pop(), text = !/jpg|webp/.test(ext);
   if (!packed.has(f)) { const b = fs.readFileSync(f); packed.set(f, text ? zlib.brotliCompressSync(b, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 4 } }) : b); }
   const b = packed.get(f), keep = /assets\/|\.webp$/.test(p);

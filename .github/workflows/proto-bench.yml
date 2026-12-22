@@ -15,13 +15,18 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: "22" }
       - run: pip install -q -r requirements.txt
-      - uses: actions/cache@v4
+      - uses: actions/cache/restore@v4
         with:
           path: built/banner
           key: proto-built-1
       - run: |
           git fetch -q --depth 1 origin data && git show FETCH_HEAD:events.json > /tmp/events.json
           python proto_bench/build.py /tmp/events.json built
+      - uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: built/banner
+          key: proto-built-1
       - run: node proto_bench/run.mjs "$(which google-chrome)" built shots
       - name: Pictures, as text in the log
         run: |
