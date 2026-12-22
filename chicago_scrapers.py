@@ -423,10 +423,10 @@ def _scrape_one(v, force=False, ttl=3 * 3600):
         print(f"  [CHI] {name}: {len(evs)} events ({time.time() - t0:.1f}s)")
         return {"venue": name, "venue_url": v["url"], "events": evs, "error": None}
     except Exception as exc:
-        print(f"  [CHI] {name} ERROR: {exc}")
+        print(f"  [CHI] {name} ERROR: {nyc_scrapers.hide_keys(exc)}")
         if cached:
-            return {"venue": name, "venue_url": v["url"], "events": cached, "error": f"stale cache ({exc})"}
-        return {"venue": name, "venue_url": v["url"], "events": [], "error": str(exc)}
+            return {"venue": name, "venue_url": v["url"], "events": cached, "error": f"stale cache ({nyc_scrapers.hide_keys(exc)})"}
+        return {"venue": name, "venue_url": v["url"], "events": [], "error": nyc_scrapers.hide_keys(exc)}
 
 
 def get_all_chicago_events(force=False, workers=6):

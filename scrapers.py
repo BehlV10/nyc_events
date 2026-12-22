@@ -3806,6 +3806,20 @@ def _use_box_office(ev, vname):
     return ev
 
 
+_KEY_PARAM_RE = re.compile(r"(?i)\b((?:api_?key|key|(?:access_?)?token|client_secret)=)[^&\s\"')]+")
+_KEY_ENV_RE = re.compile(r"_(?:KEY|TOKEN)$")
+
+
+def hide_keys(error):
+    """An error's text without API keys. A failed request's message quotes its whole address, key included,
+    and source errors are saved in files this public repo publishes."""
+    text = _KEY_PARAM_RE.sub(r"\1hidden", str(error))
+    for name, value in os.environ.items():
+        if len(value) >= 12 and _KEY_ENV_RE.search(name):
+            text = text.replace(value, "hidden")
+    return text
+
+
 def _ticketmaster_key():
     """The Ticketmaster Discovery API key, from the TICKETMASTER_API_KEY secret (never in the repo).
     Without it the source raises, so it keeps its last good events and source health shows why."""
@@ -22137,7 +22151,7 @@ def _scrape_one(v, force=False, allow_live=True):
                     "venue": vname,
                     "url": v["url"],
                     "events": [e for e in events + old if _is_within_horizon(e, max_days=HORIZON_DAYS)],
-                    "error": f"{incomplete} (kept earlier listings)" if incomplete else None,
+                    "error": f"{hide_keys(incomplete)} (kept earlier listings)" if incomplete else None,
                     "fallback": True,
                     "duration": dur,
                     "cached": True,
@@ -22178,7 +22192,7 @@ def _scrape_one(v, force=False, allow_live=True):
                 "venue": vname,
                 "url": v["url"],
                 "events": events,
-                "error": None if refused else f"{exc} (serving stale cache)",
+                "error": None if refused else f"{hide_keys(exc)} (serving stale cache)",
                 "fallback": refused,
                 "duration": round(time.time() - t0, 2),
                 "cached": True,
@@ -22187,7 +22201,7 @@ def _scrape_one(v, force=False, allow_live=True):
             "venue": vname,
             "url": v["url"],
             "events": [],
-            "error": str(exc),
+            "error": hide_keys(exc),
             "duration": round(time.time() - t0, 2),
             "cached": False,
         }
