@@ -63,7 +63,8 @@ class SignupPageTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             written = seo.write_seo_files(tmp, _dated(), 1, 1, "https://nycfunevents.com/")
             self.assertIn(os.path.join(tmp, "newsletter", "index.html"), written)
-        self.assertIn("https://nycfunevents.com/newsletter/", seo.build_sitemap("https://nycfunevents.com/"))
+            with open(os.path.join(tmp, "sitemap-guides.xml"), encoding="utf-8") as f:
+                self.assertIn("<loc>https://nycfunevents.com/newsletter/</loc>", f.read())
 
 
 if __name__ == "__main__":

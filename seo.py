@@ -7,7 +7,7 @@ sitemap.xml, robots.txt, llms.txt, feeds, and IndexNow pings all switch over wit
 
 Outputs written by write_seo_files() during `python server.py export html`:
   <hub>/index.html   landing pages for high-intent searches (HUBS)
-  sitemap.xml        every page, with lastmod
+  sitemap*.xml       every page, with the date it last changed (sitemaps.py)
   robots.txt         allow-all incl. AI crawlers, pointing at the sitemap
   llms.txt           summary for AI answer engines (llmstxt.org)
 """
@@ -31,6 +31,7 @@ import kids_hub
 import markets_hub
 import newsletter
 import policy_pages
+import sitemaps
 from newsletter import newsletter_signup_html
 from scrapers import EASTERN, category_bucket
 
@@ -146,7 +147,7 @@ def event_schema(e, site_url=None):
     item = {
         "@type": "Event",
         "name": name,
-        "startDate": t.date().isoformat() if e.get("_time_unknown") else t.isoformat(),
+        "startDate": t.date().isoformat() if e.get("_time_unknown") else t.replace(microsecond=0).isoformat(),
         "eventStatus": "https://schema.org/EventScheduled",
         "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
         "location": place,
@@ -1535,25 +1536,12 @@ def build_seo_directory_html():
 
 # --- Crawler files ---
 
-def build_sitemap(site_url=None, lastmod=None, exclude=(), extra=()):
-    """exclude: hub slugs left out (thin pages, see is_thin). extra: more (path, changefreq, priority)
-    rows, such as the venue pages."""
-    site_url = site_url or get_site_url()
-    lastmod = lastmod or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S+00:00")
-    urls = [("", "hourly", "1.0")] + [(f"{s}/", "hourly", "0.9" if HUBS[s].get("time") else "0.8")
-                                      for s in HUBS if s not in exclude and not HUBS[s].get("canonical")]
-    urls.append((f"{newsletter.PAGE_SLUG}/", "monthly", "0.6"))
-    urls.append((f"{GUIDE_SLUG}/", "monthly", "0.8"))
-    urls.append(("free-museum-days/", "weekly", "0.8"))
-    urls.append(("exhibitions/", "daily", "0.8"))
-    urls.extend((f"{p}/", "yearly", "0.3") for p in policy_pages.PAGES)
-    urls.extend(extra)
-    rows = "\n".join(
-        f"  <url><loc>{escape(page_url(p, site_url))}</loc><lastmod>{lastmod}</lastmod>"
-        f"<changefreq>{cf}</changefreq><priority>{pr}</priority></url>"
-        for p, cf, pr in urls
-    )
-    return f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{rows}\n</urlset>\n'
+def guide_paths(exclude=()):
+    """The home page, every guide and the site's own pages, for the sitemap. exclude: hub slugs left out
+    (thin pages, see is_thin). Venue, neighborhood and event pages are added by write_seo_files."""
+    paths = [""] + [f"{s}/" for s in HUBS if s not in exclude and not HUBS[s].get("canonical")]
+    paths += [f"{newsletter.PAGE_SLUG}/", f"{GUIDE_SLUG}/", "free-museum-days/", "exhibitions/"]
+    return paths + [f"{p}/" for p in policy_pages.PAGES]
 
 
 # Search & AI answer crawlers index pages to cite and link them: allowed.
@@ -1661,7 +1649,7 @@ def write_seo_files(base_dir, dated, total_events, n_sources, site_url=None, ven
     from export_feeds import write_page_feeds
 
     site_url = site_url or get_site_url()
-    written, thin, venue_sitemap = [], set(), []
+    written, thin, place_sitemap, event_sitemap = [], set(), [], []
     remove_redirected_folders(base_dir)
     try:  # theater deals snapshot for /theater/ (keeps the last good copy when a source can't be reached)
         import theater_deals
@@ -1671,7 +1659,7 @@ def write_seo_files(base_dir, dated, total_events, n_sources, site_url=None, ven
     try:
         if venues is None:  # render_page usually built it already (context_out["venue_index"])
             venues = venue_pages.venue_index(dated)
-        vw, venue_sitemap = venue_pages.write_venue_pages(base_dir, venues, site_url)
+        vw, place_sitemap = venue_pages.write_venue_pages(base_dir, venues, site_url)
         written.extend(vw)
     except Exception as e:  # noqa: BLE001 - venue pages are extra; never block the hubs
         print(f"Warning: failed to write venue pages: {e}")
@@ -1684,14 +1672,13 @@ def write_seo_files(base_dir, dated, total_events, n_sources, site_url=None, ven
         hw, hood_sitemap = neighborhood_pages.write_neighborhood_pages(
             base_dir, neighborhood_pages.neighborhood_index(dated), site_url, event_index)
         written.extend(hw)
-        venue_sitemap = list(venue_sitemap) + hood_sitemap
+        place_sitemap = list(place_sitemap) + hood_sitemap
     except Exception as e:  # noqa: BLE001 - neighbourhood pages are extra; never block the hubs
         print(f"Warning: failed to write neighborhood pages: {e}")
     try:  # one page per event for Google's event results (the cards still link to each source)
         import event_pages
         ew, event_sitemap = event_pages.write_event_pages(base_dir, dated, site_url, pages=event_index)
         written.extend(ew)
-        venue_sitemap = list(venue_sitemap) + event_sitemap
     except Exception as e:  # noqa: BLE001 - event pages are extra; never block the hubs
         print(f"Warning: failed to write event pages: {e}")
     for slug in HUBS:
@@ -1755,7 +1742,6 @@ def write_seo_files(base_dir, dated, total_events, n_sources, site_url=None, ven
         print(f"Warning: failed to write the exhibitions page: {e}")
     # /highlights/ is a hub above; /event-highlights/ and the old guide URLs forward to it (HUB_REDIRECTS).
     for name, content in (
-        ("sitemap.xml", build_sitemap(site_url, exclude=thin, extra=venue_sitemap)),
         ("robots.txt", build_robots(site_url)),
         ("llms.txt", build_llms_txt(total_events, n_sources, site_url, exclude=thin)),
     ):
@@ -1763,4 +1749,9 @@ def write_seo_files(base_dir, dated, total_events, n_sources, site_url=None, ven
         with open(path, "w", encoding="utf-8") as f:
             f.write(content)
         written.append(path)
+    written.extend(sitemaps.write_sitemaps(base_dir, site_url, {
+        "guides": guide_paths(exclude=thin),
+        "places": [row[0] for row in place_sitemap],   # venues and neighborhoods
+        "events": [row[0] for row in event_sitemap],
+    }))
     return written

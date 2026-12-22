@@ -25,7 +25,7 @@ class VisitorGuideTests(unittest.TestCase):
         self.assertIn("<h1>Things to Do</h1>", self.html)
 
     def test_in_sitemap_and_footer(self):
-        self.assertIn("things-to-do/</loc>", seo.build_sitemap("https://example.com/"))
+        self.assertIn("things-to-do/", seo.guide_paths())
         self.assertIn("things-to-do/", seo.site_footer_links("../"))
 
 

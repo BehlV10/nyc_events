@@ -259,4 +259,4 @@ class HubRedirectTests(unittest.TestCase):
                 for line in (f"/{old} /dance-parties/ 301", f"/{old}/ /dance-parties/ 301", f"/{old}/* /dance-parties/:splat 301"):
                     self.assertIn(line, rules)
             self.assertTrue(os.path.exists(os.path.join(d, "dance-parties", "index.html")))
-            self.assertNotIn("dj-techno-nights-nyc", open(os.path.join(d, "sitemap.xml")).read())
+            self.assertNotIn("dj-techno-nights-nyc", open(os.path.join(d, "sitemap-guides.xml")).read())

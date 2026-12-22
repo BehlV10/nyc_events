@@ -101,7 +101,7 @@ class Pages(unittest.TestCase):
             self.assertIn("Border Gig", ch)
             directory = open(os.path.join(d, "neighborhoods", "index.html")).read()
             self.assertIn('href="bedford-stuyvesant/"', directory)
-            self.assertIn("https://nycfunevents.com/neighborhoods/bedford-stuyvesant/", open(os.path.join(d, "sitemap.xml")).read())
+            self.assertIn("https://nycfunevents.com/neighborhoods/bedford-stuyvesant/", open(os.path.join(d, "sitemap-places.xml")).read())
             self.assertIn('neighborhoods/">Neighborhoods</a>', open(os.path.join(d, "venues", "index.html")).read())
 
     def test_api_lists_every_area(self):
