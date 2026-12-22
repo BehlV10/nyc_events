@@ -323,7 +323,7 @@ def rows_of(events, city_of, is_free_fn, limit=CARD_LIMIT):
             "promoters": [p for p in promoters if isinstance(p, str) and p.strip() and p.strip().lower() not in venue.lower()][:3],
             "desc": comedy_hub._trim(desc, 200), "pick": bool(hl and not hl.get("auto")),
             "big": comedy_hub._is_major_theater(venue, edm_hub.BIG_ROOMS), "image": bool(e.get("image")),
-            "page": e.get("_page_slug") or "", "share_page": bool(e.get("_share_page")),
+            "page": e.get("_page_slug") or "", "share_page": bool(e.get("_share_page")), "after": e.get("_night") or 0,
             "lat": round(float(lat), 5) if isinstance(lat, (int, float)) else None,
             "lng": round(float(lng), 5) if isinstance(lng, (int, float)) else None,
         })
@@ -362,6 +362,8 @@ def payload_of(rows, today):
             s["pg"] = pages.setdefault(r["page"], len(pages))
             if r["share_page"]:
                 s["sp"] = 1
+            if r["after"]:
+                s["ni"] = r["after"]   # when the last thing to do after it starts (night_plan.py)
         w = 3 * r["pick"] + 2 * r["big"] + 2 * (r["rule"] is not None) + r["image"]
         if w:
             s["w"] = w
@@ -835,7 +837,7 @@ JS = r"""<script>
     if (s.a != null) facts.push(s.a === 0 ? 'All ages' : s.a + '+');
     if (s.pr) facts.push('Presented by ' + s.pr);
     return { title: s.t, epoch: s.e || 0, endEpoch: s.x || 0, iso: s.n, when: (s.tm || 'time TBA') + (s.te ? ' to ' + s.te : ''), venue: v.n, url: s.u, lat: v.la || 0, lng: v.lo || 0,
-      price: s.so ? 'Sold out' : s.p || '', paid: !s.f && !s.so, cal: true, slug: s.pg != null ? D.pages[s.pg] : '', sharePage: !!s.sp, pic: !!s.i, about: s.d || '', altHTML: esc(facts.join(' · ')),
+      price: s.so ? 'Sold out' : s.p || '', paid: !s.f && !s.so, cal: true, slug: s.pg != null ? D.pages[s.pg] : '', sharePage: !!s.sp, pic: !!s.i, night: s.ni || 0, about: s.d || '', altHTML: esc(facts.join(' · ')),
       noteHTML: r ? '<p class="ev-alt">' + esc(r[1]) + ' <a href="' + esc(r[2]) + '" target="_blank" rel="noopener">The venue\'s rule</a></p>' : '',
       whereHTML: (v.p ? '<a class="venue-link" href="' + esc(v.p) + '">' + esc(v.n) + '</a>' : esc(v.n)) + (v.a ? ' · ' + esc(v.a) : '') };
   }

@@ -1186,7 +1186,7 @@ HOME_JS = event_panel.JS + r"""
         epoch: +li.dataset.epoch || 0, endEpoch: +li.dataset.endEpoch || 0, lat: +li.dataset.lat || 0, lng: +li.dataset.lng || 0,
         venue: venue ? venue.textContent.trim() : li.dataset.venue || '', price: price ? price.textContent.trim() : '',
         paid: !!price && !li.dataset.free && !li.classList.contains('soldout'), cal: !!li.querySelector('.cal-btn'),
-        slug: li.dataset.e || '', sharePage: !!li.dataset.sp, pic: !!li.dataset.pic, about: desc ? desc.textContent : '',
+        slug: li.dataset.e || '', sharePage: !!li.dataset.sp, pic: !!li.dataset.pic, night: +li.dataset.night || 0, about: desc ? desc.textContent : '',
         altHTML: alt ? alt.innerHTML : '', whereHTML: (venue ? venue.outerHTML : '') + (hood ? ` ${hood.outerHTML}` : ''), noteHTML: note ? note.outerHTML : '',
       };
     }
