@@ -1,0 +1,42 @@
+name: Visits (server logs)
+
+# Daily visitor counts for both sites from Cloudflare's server logs, which ad blockers can't hide
+# (scripts/server_visits.py). Open the latest run to see the table. Needs the CLOUDFLARE_API_TOKEN
+# secret to include "Zone Analytics: Read" for both zones ("Account Analytics: Read" adds sources).
+
+on:
+  schedule:
+    - cron: "30 11 * * *"   # 6:30 AM New York (7:30 in summer)
+  workflow_dispatch:
+    inputs:
+      days:
+        description: "Days to count (1-30)"
+        default: "14"
+
+permissions:
+  contents: read
+
+jobs:
+  visits:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+      - name: Count visits
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          python scripts/server_visits.py --days "${{ github.event.inputs.days || '14' }}" --json visits.json --markdown summary.md || status=$?
+          cat summary.md >> "$GITHUB_STEP_SUMMARY"
+          exit ${status:-0}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: visits
+          path: visits.json
+          if-no-files-found: ignore
+          retention-days: 90
