@@ -58,10 +58,15 @@ _MONTH_DAY_RE = re.compile(
 _NUMERIC_DATE_RE = re.compile(r"\b(\d{1,2})/(\d{1,2})(?:/(\d{2,4}))?\b")
 
 
+def _month_day(m):
+    """(month, day) of a _MONTH_DAY_RE match."""
+    return _MONTHS[m.group(1).lower()], int(m.group(2))
+
+
 def _dates_in(snippet, today):
     """Calendar dates (within the occurrence horizon) mentioned in `snippet`."""
     found = set()
-    pairs = [(_MONTHS[m.group(1).lower()], int(m.group(2)), None) for m in _MONTH_DAY_RE.finditer(snippet)]
+    pairs = [(*_month_day(m), None) for m in _MONTH_DAY_RE.finditer(snippet)]
     pairs += [(int(m.group(1)), int(m.group(2)), m.group(3)) for m in _NUMERIC_DATE_RE.finditer(snippet)]
     for month, day, year in pairs:
         if year:
@@ -603,6 +608,35 @@ SF_DIRECT_VENUE_PAGE_SOURCES = [
         minute=0,
         match_pattern=r"Trivia Night - Every Tuesday at 7:00 PM",
         price="Free",
+        category="games",
+    ),
+    _venue_source(
+        source_name="Temescal Brewing",
+        url="https://www.temescalbrewing.com/events",
+        event_name="Trivia Night at Temescal Brewing",
+        venue="Temescal Brewing",
+        address="4115 Telegraph Ave, Oakland, CA 94609",
+        lat=37.8302,
+        lng=-122.2644,
+        weekdays=[2],
+        hour=19,
+        minute=0,
+        match_pattern=r"Weekly trivia.{0,40}?every Wednesday.{0,40}?starting at 7PM",
+        category="games",
+    ),
+    # The page's own list of dates carries the time: 6-9 PM. It is closed on Dec 25 and open the Mondays around it.
+    _venue_source(
+        source_name="Pond Farm Brewing",
+        url="https://www.pondfarmbrewing.com/music-events",
+        event_name="Trivia Night at Pond Farm Brewing",
+        venue="Pond Farm Brewing Co.",
+        address="1848 4th St, San Rafael, CA 94901",
+        lat=37.9743,
+        lng=-122.54,
+        weekdays=[0],
+        hour=18,
+        minute=0,
+        match_pattern=r"Trivia Night Every Monday",
         category="games",
     ),
     _venue_source(
