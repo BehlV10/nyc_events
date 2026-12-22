@@ -18,6 +18,7 @@ import cities
 import scrapers as nyc_scrapers
 from sf_direct_enrichment import is_blocked_aggregator_url, resolve_lead_events
 from sf_direct_venue_pages import SF_DIRECT_VENUE_PAGE_SOURCES
+from sf_farmers_markets import SF_FARMERS_MARKET_SOURCES
 from sf_game_stores import SF_GAME_STORE_SOURCES
 from sf_weekly_nights import SF_WEEKLY_NIGHT_SOURCES
 from sf_campus_calendars import scrape_livewhale, scrape_localist
@@ -2591,46 +2592,6 @@ def scrape_commonwealth_club(url, ua, max_events=25):
     return events
 
 
-_BAY_AREA_FARMERS_MARKETS = [
-    # (name, weekday 0=Mon..6=Sun, start_hour, venue, address, lat, lng, url)
-    ("Clement Street Farmers Market", 6, 9, "Clement Street (2nd–4th Ave)", "Clement St & 2nd Ave, San Francisco, CA 94118", 37.7830, -122.4601, "https://www.agriculturalinstitute.org/clement-st-farmers-market"),
-    ("Fort Mason Center Farmers Market", 6, 9, "Fort Mason Center", "2 Marina Blvd, San Francisco, CA 94123", 37.8066, -122.4316, "https://www.cafarmersmkts.com/fort-mason-farmers-market"),
-    ("Alemany Farmers Market", 5, 6, "Alemany Farmers Market", "100 Alemany Blvd, San Francisco, CA 94110", 37.7347, -122.4090, "https://sf.gov/location/alemany-farmers-market"),
-    ("Grand Lake Farmers Market (Oakland)", 5, 9, "Splash Pad Park", "746 Grand Ave, Oakland, CA 94610", 37.8112, -122.2479, "https://www.agriculturalinstitute.org/grand-lake-farmers-market"),
-    ("Temescal Farmers Market (Oakland)", 6, 9, "Temescal DMV Lot", "5300 Claremont Ave, Oakland, CA 94618", 37.8390, -122.2610, "https://www.uvfm.org/temescal-sundays"),
-    ("Downtown Berkeley Farmers Market", 5, 10, "Center St & MLK Jr Way", "Center St & Martin Luther King Jr Way, Berkeley, CA 94704", 37.8700, -122.2731, "https://ecologycenter.org/fm/"),
-    ("California Ave Farmers Market (Palo Alto)", 6, 9, "California Ave", "California Ave, Palo Alto, CA 94306", 37.4267, -122.1445, "https://www.uvfm.org/palo-alto-sundays"),
-    ("Downtown Campbell Farmers Market", 6, 9, "E Campbell Ave", "E Campbell Ave, Campbell, CA 95008", 37.2872, -121.9462, "https://www.uvfm.org/campbell-sundays"),
-    ("Marin Civic Center Farmers Market (Sunday)", 6, 8, "Marin Civic Center", "3501 Civic Center Dr, San Rafael, CA 94903", 38.0007, -122.5310, "https://www.agriculturalinstitute.org/marin-sunday"),
-    ("Marin Civic Center Farmers Market (Thursday)", 3, 8, "Marin Civic Center", "3501 Civic Center Dr, San Rafael, CA 94903", 38.0007, -122.5310, "https://www.agriculturalinstitute.org/marin-thursday"),
-]
-
-
-def scrape_bay_area_farmers_markets(_url, _ua):
-    """Year-round weekly Bay Area farmers markets across SF, East Bay, Peninsula, South Bay & North Bay."""
-    today = datetime.now(PACIFIC).date()
-    events = []
-    for offset in range(min(HORIZON_DAYS, 28)):
-        d = today + timedelta(days=offset)
-        wd = d.weekday()
-        for name, target_wd, hour, venue, address, lat, lng, url in _BAY_AREA_FARMERS_MARKETS:
-            if wd != target_wd:
-                continue
-            dt = datetime(d.year, d.month, d.day, hour, 0, tzinfo=PACIFIC).astimezone(timezone.utc)
-            events.append({
-                "name": name,
-                "date": dt.isoformat(),
-                "url": url,
-                "venue": venue,
-                "address": address,
-                "lat": lat,
-                "lng": lng,
-                "price": "Free",
-                "category": "markets",
-            })
-    return events
-
-
 def scrape_sfstation_calendar(_url, ua):
     """SF Station (sfstation.com/calendar/MM-DD-YYYY) — Schema.org Event microdata across 21 days."""
     now_pt = datetime.now(PACIFIC)
@@ -3278,6 +3239,7 @@ SF_VENUES = [
     # --- Bay Area Social Dancing, Swing, Trivia & Board Games ---
     *SF_WEEKLY_NIGHT_SOURCES,
     *SF_GAME_STORE_SOURCES,
+    *SF_FARMERS_MARKET_SOURCES,
     {"name": "Wednesday Night Hop", "url": "https://wednesdaynighthop.com/calendar", "ua": UA_CHROME, "scraper": scrape_wednesday_night_hop},
     {"name": "Bay Area Country Dance Society", "url": "https://bacds.org/ical", "ua": UA_CHROME, "scraper": scrape_bacds},
     # --- Direct Bay Area Venue Scrapers ---
@@ -3335,7 +3297,6 @@ SF_VENUES = [
     {"name": "Sonoma Community Center", "url": "https://sonomacommunitycenter.org/wp-json/tribe/events/v1/events", "ua": UA_CHROME, "scraper": scrape_tribe_events_api, "kwargs": {"only_nyc": False, "tz": PACIFIC, "max_pages": 2}},
     {"name": "Grace Cathedral (SF)", "url": "https://gracecathedral.org/wp-json/tribe/events/v1/events", "ua": UA_CHROME, "scraper": scrape_tribe_events_api, "kwargs": {"only_nyc": False, "tz": PACIFIC, "max_pages": 3}},
     {"name": "Mayes Oyster House (SF)", "url": "https://www.mayessf.com/upcoming-events", "ua": UA_CHROME, "scraper": scrape_squarespace_calendar, "kwargs": {"venue": "Mayes Oyster House", "address": "1233 Polk St, San Francisco, CA 94109"}},
-    {"name": "Bay Area Farmers Markets", "url": "https://foodwise.org/markets/ferry-plaza-farmers-market/", "ua": UA_CHROME, "scraper": scrape_bay_area_farmers_markets},
     # --- Wave 11: Direct Individual Bay Area Venues Extracted from DoTheBay & Funcheap ---
     {"name": "Make-Out Room", "url": "https://www.makeoutroom.com/events", "ua": UA_CHROME, "scraper": scrape_make_out_room},
     {"name": "El Rio", "url": "https://www.elriosf.com/", "ua": UA_CHROME, "scraper": scrape_tockify_sf, "kwargs": {"calname": "elriosf2", "venue": "El Rio", "address": "3158 Mission St, San Francisco, CA 94110", "lat": 37.7467, "lng": -122.4193, "category": "nightlife"}},
