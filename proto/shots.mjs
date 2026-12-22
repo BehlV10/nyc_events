@@ -34,7 +34,7 @@ for (const s of shots) {
   await send("Emulation.setDeviceMetricsOverride", { width: s.w, height: s.h, deviceScaleFactor: s.dpr || (phone ? 2 : 1), mobile: phone });
   await send("Emulation.setTouchEmulationEnabled", { enabled: phone });
   await send("Page.navigate", { url: `http://127.0.0.1:${webPort}/${s.page}/index.html?theme=${s.theme || "classic"}${s.hash || ""}` });
-  for (let i = 0; i < 100; i++) { await sleep(150); if (await run("document.readyState") === "complete" && await run("!!document.querySelector('.day:not(.empty) .event')")) break; }
+  for (let i = 0; i < (s.raw ? 4 : 100); i++) { await sleep(150); if (await run("document.readyState") === "complete" && await run("!!document.querySelector('.day:not(.empty) .event')")) break; }
   await run("document.fonts.ready.then(() => 1)");
   await sleep(500);
   if (s.do) { const out = await run(s.do); if (out !== undefined && out !== null) console.log("OUT", s.name, JSON.stringify(out)); await sleep(s.wait || 700); }

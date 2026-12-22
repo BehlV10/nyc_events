@@ -71,4 +71,13 @@ if which == "act":
     add("hours-stuck", "hours", D, do="toList(900)")
     for t in ("christmas", "indie", "anime"):
         add(f"ledger-{t}", "ledger", D, theme=t, do="toList(100)")
+if which == "demo":
+    CLICK = lambda *q: "(async () => { await nap(1500); for (const q of " + json.dumps(q) + ") { document.querySelector(q).click(); await nap(1800); } })()"
+    add("demo-wide", "demo", dict(w=1300, h=1000), do=CLICK(), raw=1)
+    add("demo-phone-b-light", "demo", dict(w=1000, h=1000), do=CLICK('[data-v=hours]', '[data-v=phone]', '[data-v=light]'), raw=1)
+    add("demo-today-pc", "demo", dict(w=1300, h=1000), do=CLICK('[data-v=today]', '[data-v=pc]'), raw=1)
+    add("demo-on-phone", "demo", P, do=CLICK(), raw=1)
+    add("demo-tables", "demo", dict(w=1300, h=1500), do="(async () => { await nap(800); document.getElementById('counts').scrollIntoView(); scrollBy(0, -120); })()", raw=1)
+    add("demo-tables-phone", "demo", dict(w=390, h=1800), do="(async () => { await nap(800); document.getElementById('moves').scrollIntoView(); scrollBy(0, -200); })()", raw=1)
+    add("demo-sandbox", "box", dict(w=1300, h=1000), do=CLICK(), raw=1, wait=2500)
 json.dump(dict(now=NOW, helpers=HELPERS, shots=S), open(f"scenarios-{which}.json", "w"))

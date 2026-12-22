@@ -24,6 +24,8 @@ jobs:
           python proto/build.py page /tmp/sample.json /tmp/site/before &
           CLEAN_LAYOUT=ledger python proto/build.py page /tmp/sample.json /tmp/site/ledger &
           CLEAN_LAYOUT=hours python proto/build.py page /tmp/sample.json /tmp/site/hours &
+          python proto/demo.py /tmp/sample.json /tmp/site/demo
+          mkdir -p /tmp/site/box && echo '<body style="margin:0"><iframe sandbox="allow-scripts allow-popups" src="/demo/index.html" style="border:0;width:100vw;height:100vh"></iframe>' > /tmp/site/box/index.html
           wait
       - name: Look
         run: |
