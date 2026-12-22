@@ -124,11 +124,12 @@ HOME_CSS = r"""
     /* Two rows: dates, then area, price, map and the View menu. The left column has the other filters. */
     .home-bar .week-nav { background:none; border:0; padding:0; }
     .home-bar .week-nav button, .home-bar .quick-row > button, .view-menu-wrap > button { font-size:13px; font-weight:600; min-height:36px; padding:0 14px; background:var(--card); }
+    .home-bar .quick-row > button, .view-menu-wrap > button { padding:0 12px; }
     .home-bar .week-nav button.active, .home-bar .quick-row > button[aria-pressed="true"] { background:var(--accent); color:#0c0e14; }
     .quick-btn.only-phone#area-toggle { display:inline-flex; align-items:center; gap:6px; }
     #quick-picks, #quick-lgbtq { display:none; }
-    .home-bar .map-toggle-btn, .home-bar .quick-row > .view-btn { display:inline-flex; align-items:center; color:var(--fg); border:1px solid var(--border); border-radius:999px; font-family:inherit; }
-    .home-bar .map-toggle-btn.active, .home-bar .quick-row > .view-btn.active { background:var(--accent) !important; color:#0c0e14; border-color:var(--accent); }
+    .home-bar .map-toggle-btn, .home-bar .quick-row > .view-btn, .home-bar .quick-row > .simple-view-btn { display:inline-flex; align-items:center; color:var(--fg); border:1px solid var(--border); border-radius:999px; font-family:inherit; }
+    .home-bar .map-toggle-btn.active, .home-bar .quick-row > .view-btn.active, .home-bar .quick-row > .simple-view-btn.active { background:var(--accent) !important; color:#0c0e14; border-color:var(--accent); }
     .view-menu-wrap { display:block; position:relative; margin-left:auto; }
     .view-menu { position:absolute; right:0; top:calc(100% + 6px); z-index:60; width:250px; padding:10px; background:var(--card); border:1px solid var(--border); border-radius:12px; box-shadow:0 12px 34px rgba(0,0,0,.4); }
     .view-menu[hidden] { display:none; }
@@ -268,17 +269,17 @@ HOME_CSS = r"""
     .view-btn, .map-toggle-btn, .simple-view-btn, .share-filter-btn { min-height:38px; flex:0 0 auto; white-space:nowrap; }
     .jump-btn { min-height:38px; }
     .tag-btn { min-height:36px; }
-    /* One row of dates, one with area and Filters, one with Near Me, Drop Pin and Map; the rest is in the Filters sheet (uxPhoneLayout). */
+    /* One row of dates, one with area, Filters and Simple view, one with Near Me, Drop Pin and Map; the rest is in the Filters sheet (uxPhoneLayout). */
     span.only-phone { display:inline; } span.only-wide { display:none; }
     .home-bar .week-nav { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); overflow:visible; }
     .home-bar .week-nav button { padding:0 4px; justify-content:center; text-align:center; min-height:44px; }
     .home-bar .week-nav .chip-time-custom { display:none !important; }
-    .home-bar .quick-row { display:grid; grid-template-columns:repeat(6, minmax(0, 1fr)); overflow:visible; }
-    .home-bar .quick-row > * { grid-column:span 2; } .home-bar .quick-row > .only-phone { grid-column:span 3; }
+    .home-bar .quick-row { display:grid; grid-template-columns:repeat(12, minmax(0, 1fr)); overflow:visible; }
+    .home-bar .quick-row > * { grid-column:span 4; } .home-bar .quick-row > #area-toggle { grid-column:span 5; } .home-bar .quick-row > #mobile-filter-toggle { grid-column:span 3; padding:0 4px; }
     .home-bar .quick-row > * { min-height:44px; justify-content:center; border-radius:999px; }
-    .home-bar .quick-row > :not(.only-phone):not(.map-toggle-btn):not(.view-btn) { display:none; }
-    .home-bar .map-toggle-btn, .home-bar .quick-row > .view-btn { display:inline-flex; align-items:center; font:inherit; font-size:13px; font-weight:600; color:var(--fg); background:var(--card); border:1px solid var(--border); padding:0 8px; }
-    .home-bar .map-toggle-btn.active, .home-bar .quick-row > .view-btn.active { background:var(--accent); color:#0c0e14; border-color:var(--accent); }
+    .home-bar .quick-row > :not(.only-phone):not(.map-toggle-btn):not(.view-btn):not(.simple-view-btn) { display:none; }
+    .home-bar .map-toggle-btn, .home-bar .quick-row > .view-btn, .home-bar .quick-row > .simple-view-btn { display:inline-flex; align-items:center; font:inherit; font-size:13px; font-weight:600; color:var(--fg); background:var(--card); border:1px solid var(--border); padding:0 8px; }
+    .home-bar .map-toggle-btn.active, .home-bar .quick-row > .view-btn.active, .home-bar .quick-row > .simple-view-btn.active { background:var(--accent); color:#0c0e14; border-color:var(--accent); }
     .home-bar #cal-toggle.phone-on { background:var(--accent); color:#0c0e14; }
     #area-label { overflow:hidden; text-overflow:ellipsis; }
     .sheet-view { display:block; }
@@ -350,16 +351,13 @@ HOME_CSS = r"""
     body.map-open main > .tag-row:not([hidden]) ~ #map-view-wrapper { grid-row-start:4; }
     body.map-open #map-view-wrapper .leaflet-map { height:calc(100vh - 190px); }
   }
-  /* Simple view: the map pin sits on the title line, the calendar button beside the venue */
-  body.simple-view .event .what { position:relative; padding-right:34px; }
-  body.simple-view .event .venue-map-jump { position:absolute; top:0; right:0; width:32px; height:26px; margin:0; padding:0; font-size:14px; text-align:center; }
+  /* Simple view: title, then venue, map pin and calendar button on one line */
   @media (max-width: 860px) {
-    body.simple-view .event .what { padding-right:0; }
-    body.simple-view .event .what::before { width:84px; }
-    body.simple-view .event .venue-map-jump { top:2px; right:42px; width:40px; height:44px; font-size:15px; }
     body.simple-view .event .venue-tag { display:flex; align-items:center; min-width:0; }
     body.simple-view .event .vt1 { flex:0 1 auto; gap:0; } body.simple-view .event .vt2 { flex:0 0 auto; gap:0; min-height:0; }
-    body.simple-view .event .vt2 .when-alt { margin-left:8px; max-width:none; }
+    body.simple-view .event .vt2 .venue-map-jump { position:relative; margin:0 6px 0 10px; font-size:13px; }
+    body.simple-view .event .vt2 .venue-map-jump::after { content:""; position:absolute; inset:-14px -8px; }
+    body.simple-view .event .vt2 .when-alt { margin-left:4px; max-width:none; }
   }
   .event.pin-hot { outline:2px solid var(--accent); outline-offset:-1px; border-radius:8px; }
   .venue-marker.pin-hot { background:var(--accent); color:#0c0e14; transform:scale(1.2); }
@@ -992,7 +990,7 @@ HOME_JS = r"""
     const uxViewOpen = on => { uxViewMenu.hidden = !on; uxViewBtn.setAttribute('aria-expanded', on ? 'true' : 'false'); };
     const uxViewName = () => {
       const on = document.querySelector('.view-toggle .view-btn.active');
-      uxViewBtn.textContent = `View: ${nearMeActive ? 'nearest first' : (on ? on.textContent.trim() : 'By category').toLowerCase()} ▾`;
+      uxViewBtn.textContent = `View: ${nearMeActive ? 'nearest' : (on ? on.textContent.trim() : 'By category').replace('By ', '')} ▾`;
     };
     new MutationObserver(uxViewName).observe(document.querySelector('.view-toggle'), { subtree: true, attributes: true, attributeFilter: ['class'], childList: true, characterData: true });
     uxViewName();
@@ -1014,8 +1012,8 @@ HOME_JS = r"""
       if (uxMoved.length) return;
       uxLayout = phone;
       const quick = document.querySelector('.home-bar .quick-row');
-      // Distance and the map, side by side on the page itself
-      ['btn-near-me', 'btn-drop-pin', 'btn-view-map'].forEach(id => move(uxEl(id), quick));
+      // Simple view, distance and the map, on the page itself
+      ['btn-simple-view', 'btn-near-me', 'btn-drop-pin', 'btn-view-map'].forEach(id => move(uxEl(id), quick));
       if (!phone) {
         quick.append(uxView);
         move(document.querySelector('main > .view-switch-bar'), uxViewMenu);

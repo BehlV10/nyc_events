@@ -7539,7 +7539,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
             <span id="map-btn-label">Map</span>
           </button>
           <button type="button" class="simple-view-btn" id="btn-simple-view" aria-pressed="false" title="Toggle compact simple view (time, title, and venue only)">
-            <span>Simple view</span>
+            <span>Simple<span class="only-phone"> view</span></span>
           </button>
           <button type="button" class="share-filter-btn" id="btn-share-filter" title="Copy a link to this view"><span id="share-btn-text">Share</span></button>
         </div>
