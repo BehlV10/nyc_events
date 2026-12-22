@@ -22457,6 +22457,160 @@ def _fill_missing_times(results, ua=None, limit=None, path=None, fetch=None):
     return filled
 
 
+# --- Where an event is, from its own page -----------------------------------------------------
+# Posh's list gives a venue's name and nothing else, and other feeds often leave the place out; the event's
+# page usually has the street address. Read for listings we could not put on the map any other way.
+EVENT_PLACES_PATH = os.path.join(CACHE_DIR, "_event_places.json")
+EVENT_PLACES_PER_RUN = 200
+EVENT_PLACES_TTL = 14 * 86400
+EVENT_PLACES_MISS_TTL = 86400     # "address drops day of event": look again the next day
+# Pages that refuse scripts, sell for someone else, or (Meetup) say no more than the list we already read
+_NO_PLACE_PAGE_HOSTS = ("meetup.com", "ticketmaster.com", "seatgeek.com", "ra.co", "google.com", "instagram.com", "facebook.com",
+                        "sofarsounds.com", "donyc.com", "theskint.com", "allevents.in", "songkick.com", "artwrld.com", "danceus.org")
+_POSH_PLACE_RE = re.compile(
+    r'"venueName":"((?:[^"\\]|\\.)*)","venueAddress":"((?:[^"\\]|\\.)*)","location":\{"lat":(-?[\d.]+),"lng":(-?[\d.]+)')
+
+
+# A guide's listing with no venue that links to a museum's own site is at that museum
+_SITE_VENUES = {"theshed.org": "The Shed", "metmuseum.org": "The Metropolitan Museum of Art",
+                "themorgan.org": "The Morgan Library & Museum", "mcny.org": "Museum of the City of New York"}
+
+
+def place_from_page(page, url, day):
+    """{"address", "lat", "lng", "venue"} for the event on `day` from its own page, or None. A page that
+    lists events in different places that day gives None rather than a guess."""
+    page = page or ""
+    if _host_matches(_host_of(url), ("posh.vip",)):
+        m = _POSH_PLACE_RE.search(page.replace('\\"', '"'))
+        if not m or not m.group(2).strip():
+            return None
+        return {"venue": html.unescape(m.group(1)), "address": html.unescape(m.group(2)).strip(),
+                "lat": float(m.group(3)), "lng": float(m.group(4))}
+    found = []
+    for ev in _extract_jsonld_events(BeautifulSoup(page, "html.parser"), url):
+        x = _jsonld_event_to_entry(ev, url)
+        if x and x.get("address"):
+            start = datetime.fromisoformat(x["date"]).astimezone(EASTERN).date()
+            end = datetime.fromisoformat(x["end"]).astimezone(EASTERN).date() if x.get("end") else start
+            found.append((start <= day <= end, {k: x.get(k) for k in ("venue", "address", "lat", "lng")}))
+    that_day = [x for on, x in found if on]
+    if not that_day or len({x["address"] for x in that_day}) != 1:
+        return None
+    return that_day[0]
+
+
+def _needs_place(e, source):
+    """True for a listing with no pin, no street address and nothing saying it is out of town."""
+    import venues_geo
+    text = f"{e.get('address') or ''} {e.get('venue') or ''}"
+    return not (nyc_geo.outside_nyc_text(text) or nyc_geo.extract_address(text) or nyc_geo.bare_street_address(e.get("venue"))
+                or venues_geo.resolve_event_geo(dict(e, _source_venue=source)))
+
+
+def _apply_page_place(e, place):
+    """Put what the page says on the listing. A street address gives a pin; "Lower East Side, New York, NY"
+    (the address goes to ticket holders) gives the neighborhood and borough but no pin, which would only
+    mark the middle of the area; "New York, NY" gives nothing."""
+    import venues_geo
+    address, lat, lng = place.get("address") or "", place.get("lat"), place.get("lng")
+    if lat is not None and (lng is None or nyc_geo.is_placeholder(lat, lng) or (abs(lat) < 1 and abs(lng) < 1)):
+        lat = lng = None
+    if nyc_geo.outside_nyc_text(address):
+        e["address"] = address
+        return True
+    if nyc_geo.city_level_only(address, ""):
+        borough = venues_geo._named_borough(address.lower())
+        if borough and borough != "manhattan":
+            e["borough"] = borough
+            return True
+        return False
+    at = nyc_geo.borough_at(lat, lng) if lat is not None and lng is not None else None
+    if not re.search(r"\d", address):
+        if not at:
+            return False
+        e["borough"] = at
+        e["neighborhood"] = e.get("neighborhood") or address.split(",")[0].strip()
+        return True
+    e["address"] = address
+    if at:
+        e["lat"], e["lng"], e["borough"] = lat, lng, at
+    if _NO_VENUE_RE.match(e.get("venue") or "") and place.get("venue"):
+        e["venue"] = place["venue"]
+    return True
+
+
+def _fill_missing_places(results, only=None, ua=None, limit=None, path=None, fetch=None):
+    """Place listings we have no location for from their own pages, soonest first within a per-run budget.
+    `only`: just these hosts (Posh runs on its own, being slow). Answers are cached, "it doesn't say" for a day."""
+    ua = ua or UA_CHROME
+    limit = EVENT_PLACES_PER_RUN if limit is None else limit
+    path = path or EVENT_PLACES_PATH
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            cache = json.load(f)
+    except (OSError, ValueError):
+        cache = {}
+    now, today = time.time(), datetime.now(EASTERN).date()
+    todo = []
+    for r in results:
+        source, listing = r.get("venue") or "", (r.get("url") or "").rstrip("/")
+        for e in r.get("events") or []:
+            url = (e.get("url") or "").split("#")[0]
+            host = _host_of(url)
+            if host.removeprefix("www.") in _SITE_VENUES and (e.get("venue") or source) == source:
+                e["venue"] = _SITE_VENUES[host.removeprefix("www.")]
+            if not url.startswith("http") or url.rstrip("/") == listing or not urlparse(url).path.strip("/") \
+                    or _host_matches(host, _NO_PLACE_PAGE_HOSTS) or (only and not _host_matches(host, only)):
+                continue
+            try:
+                day = datetime.fromisoformat(str(e.get("date")).replace("Z", "+00:00")).astimezone(EASTERN).date()
+            except (TypeError, ValueError):
+                continue
+            if day >= today and _needs_place(e, source):
+                todo.append((day, url, e))
+    todo.sort(key=lambda x: x[0])
+    to_fetch = {}
+    for day, url, _e in todo:
+        key = f"{url}|{day.isoformat()}"
+        hit = cache.get(key)
+        fresh = hit and now - hit.get("ts", 0) <= (EVENT_PLACES_TTL if hit.get("place") else EVENT_PLACES_MISS_TTL)
+        if not fresh and len(to_fetch) < limit:
+            to_fetch.setdefault(key, (url, day))
+    default_fetch = fetch is None
+    fetch = fetch or (lambda url: fetch_text(url, headers={"User-Agent": ua})[1])
+
+    def _get(item):
+        key, (url, day) = item
+        if _past_run_deadline():
+            return key, None, False
+        try:
+            return key, place_from_page(fetch(url), url, day), True
+        except Exception:  # refused or down: asked again next run
+            return key, None, False
+
+    if default_fetch and len(to_fetch) > 1:
+        with ThreadPoolExecutor(max_workers=8) as ex:
+            answers = list(ex.map(_get, to_fetch.items()))
+    else:
+        answers = [_get(x) for x in to_fetch.items()]
+    fetched = 0
+    for key, place, ok in answers:
+        if ok:
+            cache[key] = {"ts": now, "place": place}
+            fetched += 1
+    placed = sum(1 for day, url, e in todo
+                 if (hit := cache.get(f"{url}|{day.isoformat()}")) and hit.get("place") and _apply_page_place(e, hit["place"]))
+    try:
+        os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump({k: v for k, v in cache.items() if now - v.get("ts", 0) < 3 * EVENT_PLACES_TTL}, f)
+    except OSError:
+        pass
+    print(f"Event places{' (' + ', '.join(only) + ')' if only else ''}: {len(todo)} listings without one, "
+          f"{fetched} pages read, {placed} placed")
+    return placed
+
+
 def _apply_geocodes(results, limit=None, gap=None, cache_path=None):
     """Pin events that carry an NYC street address but no usable coordinates.
 
@@ -22737,6 +22891,11 @@ def get_all_events(force=False, soft_deadline_secs=None, failures_path=None):
         _run_pass("guide_organizers", lambda: _lookup_guide_organizers(results))
         print(f"Track allevents (+ EB discovery) finished in {time.monotonic() - t0:.1f}s")
 
+    def _track_posh():
+        t0 = time.monotonic()
+        _run_pass("posh_places", lambda: _fill_missing_places(results, only=("posh.vip",)))
+        print(f"Track posh finished in {time.monotonic() - t0:.1f}s")
+
     # Past the soft deadline each pass stops starting fetches and applies what it has (cached answers
     # included), so every track ends on its own and nothing edits `results` once we move on.
     global _RUN_DEADLINE
@@ -22744,7 +22903,7 @@ def get_all_events(force=False, soft_deadline_secs=None, failures_path=None):
         deadline += RUN.waited  # time spent asleep or offline is not the run's own
     _RUN_DEADLINE = deadline
     try:
-        tracks = {"leads": _track_leads, "danceus": _track_danceus, "allevents": _track_allevents}
+        tracks = {"leads": _track_leads, "danceus": _track_danceus, "allevents": _track_allevents, "posh": _track_posh}
         with ThreadPoolExecutor(max_workers=len(tracks)) as ex:
             fut_to_name = {ex.submit(fn): name for name, fn in tracks.items()}
             for f, name in fut_to_name.items():
@@ -22752,6 +22911,8 @@ def get_all_events(force=False, soft_deadline_secs=None, failures_path=None):
                     f.result()
                 except Exception as exc:
                     _record_failure(f"track:{name}", f"{type(exc).__name__}: {exc}")
+        # After the tracks: DoNYC listings have their ticket links by now, and a refusal costs no other pass
+        _run_pass("event_places", lambda: _fill_missing_places(results))
     finally:
         _RUN_DEADLINE = None
     if deadline is not None and time.monotonic() >= deadline:
