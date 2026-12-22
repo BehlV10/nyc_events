@@ -7831,7 +7831,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
           <div class="map-header-title">
             <span class="live-pulse"></span>
             <strong>{site_place} Live Map</strong>
-            <span id="map-venue-stat" class="map-venue-stat" style="display: none;">· <strong id="map-venue-count">0</strong> venues</span>
+            <span id="map-venue-stat" class="map-venue-stat" hidden>· <strong id="map-venue-count"></strong> <span id="map-venue-noun">venues</span></span>
             <span class="map-hint">· Pins update with your date &amp; filters</span>
           </div>
           <div class="map-header-actions">
@@ -7856,7 +7856,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
         </div>
       </div>
       <div id="no-events-msg" class="no-events-msg" style="display: none;" aria-live="polite">
-        <p id="no-events-text">No events match this selection.</p>
+        <p id="no-events-text"></p>
         <p id="no-events-hint" class="no-events-hint">Check your filters (area, category, date or search), or try another day.</p>
         <div id="no-events-actions" style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap;">
           <button type="button" class="chip" id="no-events-week-btn">📅 View Next 7 Days</button>
@@ -9143,7 +9143,9 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
 
       if (mapBtn) mapBtn.classList.toggle('active', mode === 'map');
       if (mapWrapper) mapWrapper.style.display = (mode === 'map') ? 'flex' : 'none';
-      if (mapStat) mapStat.style.display = (mode === 'map') ? 'inline-block' : 'none';
+      // Shown by updateMapMarkers once the pins are counted: until the map script loads (or if it
+      // never does) the header said "0 venues".
+      if (mapStat && mode !== 'map') mapStat.hidden = true;
 
       if (mode === 'map') {{
         loadMapEngine(() => {{
@@ -9260,6 +9262,10 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
 
       const countBadge = document.getElementById('map-venue-count');
       if (countBadge) countBadge.textContent = venueMap.size;
+      const venueNoun = document.getElementById('map-venue-noun');
+      if (venueNoun) venueNoun.textContent = venueMap.size === 1 ? 'venue' : 'venues';
+      const venueStat = document.getElementById('map-venue-stat');
+      if (venueStat) venueStat.hidden = !venueMap.size || currentView !== 'map';
 
       mapVenues = Array.from(venueMap.values());
       mapVenues.forEach(v => {{
