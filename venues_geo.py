@@ -713,6 +713,8 @@ VENUE_COORDINATES: Dict[str, Tuple[float, float, str, str, str]] = {
     "spritzenhaus33": (40.7235, -73.9522, "Greenpoint", "33 Nassau Ave, Brooklyn, NY", "Spritzenhaus33"),
     "kent ale house": (40.7224, -73.9577, "Williamsburg", "51 Kent Ave, Brooklyn, NY", "Kent Ale House"),
     "old stone house": (40.6728, -73.9845, "Park Slope", "336 3rd St, Brooklyn, NY", "Old Stone House"),
+    "intrepid museum": (40.7647, -74.0008, "Hell's Kitchen", "Pier 86, W 46th St & 12th Ave, New York, NY", "Intrepid Museum"),
+    "salt marsh nature center": (40.6041, -73.9306, "Marine Park", "3302 Avenue U, Brooklyn, NY", "Salt Marsh Nature Center"),
     "brooklyn society for ethical culture": (40.6758, -73.9825, "Park Slope", "269 4th Ave, Brooklyn, NY", "Brooklyn Society for Ethical Culture"),
     "new york society for ethical culture": (40.7717, -73.9802, "Upper West Side", "2 W 64th St, New York, NY", "New York Society for Ethical Culture"),
     "265 4th ave": (40.6758, -73.9825, "Park Slope", "265 4th Ave, Brooklyn, NY", "Brooklyn Society for Ethical Culture"),

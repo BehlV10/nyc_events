@@ -21871,6 +21871,32 @@ def scrape_patronticket_wp(url, ua, sections=None, tz=EASTERN, default_time=None
                           grace_hours=24)
 
 
+def scrape_squarespace_page(url, ua, venue=None, address=None, own_location=False, skip_text_re=None):
+    """A Squarespace calendar read from its public page, for sites whose robots.txt closes ?format=json."""
+    import calendar_readers
+    page = fetch_text(url, headers={"User-Agent": ua})[1]
+    return _dedupe_future(calendar_readers.parse_squarespace_page(page, url, venue, address, own_location, skip_text_re))
+
+
+def scrape_momath(url, ua):
+    """National Museum of Mathematics: the in-person rows of its event table (calendar_readers.py)."""
+    import calendar_readers
+    return _dedupe_future(calendar_readers.parse_momath(fetch_text(url, headers={"User-Agent": ua})[1], url))
+
+
+def scrape_intrepid(url, ua):
+    """Intrepid Museum: its paged calendar up to the horizon, without the virtual programs (calendar_readers.py)."""
+    import calendar_readers
+    last_day = datetime.now(EASTERN).date() + timedelta(days=HORIZON_DAYS)
+    return _dedupe_future(calendar_readers.fetch_intrepid(lambda u: fetch_text(u, headers={"User-Agent": ua})[1], url, last_day))
+
+
+def scrape_qpac(url, ua):
+    """Queensborough Performing Arts Center: the season page (calendar_readers.py)."""
+    import calendar_readers
+    return _dedupe_future(calendar_readers.parse_qpac(fetch_text(url, headers={"User-Agent": ua})[1], url))
+
+
 GENERIC_SCRAPERS = {
     "ticketweb_venue": scrape_ticketweb_venue,
     "tribe": scrape_tribe_events_api,
@@ -21890,27 +21916,34 @@ GENERIC_SCRAPERS = {
     "eventon": scrape_eventon,
     "xdgp": scrape_xdgp_calendar,
     "patronticket_wp": scrape_patronticket_wp,
+    "squarespace_page": scrape_squarespace_page,
+    "momath": scrape_momath,
+    "intrepid": scrape_intrepid,
+    "qpac": scrape_qpac,
 }
 _DISCOVERED_KWARGS = {"venue", "address", "widget_id", "link_re", "skip_text_re", "own_location",
                       "address_fallback", "drop_zero_price", "site_id", "skip_genres", "genre_venues",
-                      "sections", "default_time"}
+                      "sections", "default_time", "require_time"}
 
 
-def _discovered_scraper(scraper, venue_name=None, drop_re=None, links=None, category=None):
+def _discovered_scraper(scraper, venue_name=None, drop_re=None, links=None, category=None, require_place=False):
     """Wrap a generic engine: name the venue for engines that can't be told it, drop
     entries that aren't events (a 'Thanksgiving' closure notice), and give events whose only
     link is the feed itself (a Google Calendar .ics) a page people can read: links maps a word
     in the event's name to a page ("Prospect Heights" -> that class's page), "" is the default.
-    category: what the place puts on, for engines that call every event music or community."""
+    category: what the place puts on, for engines that call every event music or community.
+    require_place: drop an event the calendar gives neither a hall nor an address, for groups that use many places."""
     drop = re.compile(drop_re) if drop_re else None
     links = {k: v for k, v in (links or {}).items() if str(v).startswith(("http://", "https://"))}
-    if not (venue_name or drop or links or category):
+    if not (venue_name or drop or links or category or require_place):
         return scraper
 
     def run(url, ua, **kwargs):
         out = []
         for e in scraper(url, ua, **kwargs) or []:
             if drop and drop.search(e.get("name") or ""):
+                continue
+            if require_place and not (e.get("venue") or e.get("address")):
                 continue
             if venue_name and re.match(r"(?:zoom|online|virtual)\b", e.get("venue") or "", re.I):
                 continue  # a Zoom class must not turn into a visit to the building
@@ -21943,7 +21976,7 @@ def load_discovered_sources(path=DISCOVERED_SOURCES_FILE):
             continue
         try:
             scraper = _discovered_scraper(scraper, r.get("venue_name"), r.get("drop_re"), r.get("links"),
-                                          r.get("category"))
+                                          r.get("category"), bool(r.get("require_place")))
         except re.error:
             continue
         entry = {"name": r["name"], "url": r["url"], "ua": UA_CHROME, "scraper": scraper,

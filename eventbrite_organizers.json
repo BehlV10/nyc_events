@@ -3272,6 +3272,30 @@
    "name": "COSRAVES",
    "category": "clubbing",
    "added": "2026-12-22"
+  },
+  {
+   "id": "67409777323",
+   "kind": "organizer",
+   "name": "BronxNet Public Media",
+   "category": "services",
+   "added": "2026-12-22",
+   "upcoming_when_added": 9
+  },
+  {
+   "id": "70958284203",
+   "kind": "organizer",
+   "name": "Lofty Pigeon Books",
+   "category": "books",
+   "added": "2026-12-22",
+   "upcoming_when_added": 3
+  },
+  {
+   "id": "30176517250",
+   "kind": "organizer",
+   "name": "The Grolier Club",
+   "category": "books",
+   "added": "2026-12-22",
+   "upcoming_when_added": 8
   }
  ],
  "excluded": [
