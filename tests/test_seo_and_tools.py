@@ -97,6 +97,29 @@ class TestStructuredData(unittest.TestCase):
         self.assertEqual(sch["offers"]["price"], "35")
         self.assertEqual(sch["location"]["address"]["addressRegion"], "NY")
 
+    def test_price_and_currency_go_together(self):
+        cases = {
+            "$35": ("35", "USD"), "$12.50": ("12.50", "USD"), "From $20": ("20", "USD"), "Tickets start at $17": ("17", "USD"),
+            "$10-15": ("10", "USD"), "$10 – $15": ("10", "USD"), "$25+": ("25", "USD"), "$0-20": ("0", "USD"),
+            "$1,250": ("1250", "USD"), "$950-$3,000": ("950", "USD"), "$187.89 - $185.10": ("185.10", "USD"),
+            "$15 admission; $10 skate rental": ("15", "USD"), "$15; free for members": ("15", "USD"), "EUR 71.26": ("71.26", "EUR"),
+            None: None, "": None, "$": None, "Prices Vary": None, "With museum admission": None, "Suggested donation $10": None,
+            "$10 suggested donation": None, "Pay what you wish ($5-$25)": None, "$20 minimum": None, "$5 off": None, "$¥2000": None,
+        }
+        for text, want in cases.items():
+            self.assertEqual(seo.price_and_currency(text), want, text)
+
+    def test_offer_never_has_half_a_price(self):
+        offer = lambda **kw: seo.event_offer(_ev("Boy Harsher", _at(2, 21), venue="Knockdown Center", **kw), "https://x.example/e/1")
+        for price in ("Free", "Free with RSVP", "Free RSVP", "FREE (Suggested Donation $10)", "No Cover"):
+            self.assertEqual((offer(price=price).get("price"), offer(price=price).get("priceCurrency")), ("0", "USD"), price)
+        sold_out = offer(price="$40", sold_out=True)
+        self.assertEqual((sold_out["price"], sold_out["priceCurrency"]), ("40", "USD"))
+        self.assertTrue(sold_out["availability"].endswith("/SoldOut"))
+        for price in (None, "Prices Vary", "$10 suggested donation"):
+            self.assertNotIn("price", offer(price=price))
+            self.assertNotIn("priceCurrency", offer(price=price))
+
     def test_hub_filters(self):
         events = [
             _ev("Prospect Park Run Club", _at(1, 19), venue="Prospect Park", category="sports"),
