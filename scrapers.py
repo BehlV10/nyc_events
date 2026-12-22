@@ -4307,7 +4307,10 @@ def _stand_cards(soup, base, skip_west):
         except ValueError:
             continue
         href = re.sub(r"(?<!:)//+", "/", urljoin(base, a["href"].strip()))
-        out.append((title, dt.astimezone(timezone.utc).isoformat(), href))
+        card = row or a.find_parent("article") or a.find_parent("li") or a.find_parent("div")
+        img_el = card.find("img") if card else None
+        img_url = _extract_image_url(urljoin(base, img_el.get("data-src") or img_el.get("src") or "")) if img_el else None
+        out.append((title, dt.astimezone(timezone.utc).isoformat(), href, img_url))
     return out
 
 
@@ -4325,7 +4328,8 @@ def scrape_the_stand_nyc(url, ua, days=None):
         "name": t, "date": iso, "url": href, "venue": "The Stand NYC",
         "address": "116 E 16th St, New York, NY 10003",
         "lat": 40.7358, "lng": -73.9877, "price": None, "category": "comedy",
-    } for (t, iso, href) in _fetch_many(urls, _day, workers=6)]
+        **({"image": img} if img else {}),
+    } for (t, iso, href, img) in _fetch_many(urls, _day, workers=6)]
     return _dedupe_future(events)
 
 
@@ -4335,7 +4339,8 @@ def scrape_the_stand_west(url, ua):
     events = [{
         "name": t, "date": iso, "url": href, "venue": "The Stand West",
         "address": "407 W 15th St, New York, NY 10011", "price": None, "category": "comedy",
-    } for (t, iso, href) in _stand_cards(soup, "https://thestandwest.com/", skip_west=False)]
+        **({"image": img} if img else {}),
+    } for (t, iso, href, img) in _stand_cards(soup, "https://thestandwest.com/", skip_west=False)]
     return _dedupe_future(events)
 
 
@@ -4741,6 +4746,9 @@ def scrape_resident_advisor(url, ua):
             endTime
             cost
             contentUrl
+            images {
+              filename
+            }
             venue {
               id
               name
@@ -4853,6 +4861,9 @@ def scrape_resident_advisor(url, ua):
                         pass
                 if vaddr:
                     entry["address"] = vaddr.replace(";", ",")
+                ra_img = next((_extract_image_url(im.get("filename")) for im in (ev.get("images") or []) if isinstance(im, dict) and _extract_image_url(im.get("filename"))), None)
+                if ra_img:
+                    entry["image"] = ra_img
                 if vlat and vlng and abs(vlat) > 1:
                     entry["lat"] = vlat
                     entry["lng"] = vlng
@@ -5454,11 +5465,33 @@ def scrape_bowery_presents(url, ua):
                         "price": price,
                         "category": "music",
                     }
+                    img_url = _pick_aeg_image(ev)
+                    if img_url:
+                        ev_dict["image"] = img_url
                     ev_dict.update(_aeg_sales_info(ev, now=now))
                     events.append(ev_dict)
         except Exception:
             pass
     return events
+
+
+def _pick_aeg_image(ev):
+    """Pick a landscape/square event image from an AEG/Bowery Presents `media` dict."""
+    media = ev.get("media")
+    if not isinstance(media, dict):
+        return None
+    for key in ("17", "86", "18", "1", "23"):
+        item = media.get(key)
+        if isinstance(item, dict):
+            u = _extract_image_url(item.get("file_name"))
+            if u and "/defaults/" not in u:
+                return u
+    for item in media.values():
+        if isinstance(item, dict):
+            u = _extract_image_url(item.get("file_name"))
+            if u and "/defaults/" not in u:
+                return u
+    return None
 
 
 def _tm_sales_info(ev, now=None):
@@ -7441,6 +7474,9 @@ def scrape_squarespace_calendar(url, ua, venue=None, address=None, title_strip_r
             }
             if address:
                 entry["address"] = address
+            img_url = _extract_image_url(item.get("assetUrl"))
+            if img_url:
+                entry["image"] = img_url
             place = item.get("location") or {}
             if own_location and place.get("addressTitle"):
                 entry["venue"] = place["addressTitle"].strip()
@@ -8485,7 +8521,7 @@ def scrape_meetup(url, ua):
                     desc = (ev.get("description") or "").strip()[:250]
                     event_url = ev.get("url") or url
 
-                    events.append({
+                    ev_out = {
                         "name": name,
                         "date": dt.isoformat(),
                         "url": event_url,
@@ -8496,7 +8532,11 @@ def scrape_meetup(url, ua):
                         "lng": lng,
                         "price": price,
                         "description": clean_description(desc),
-                    })
+                    }
+                    img_url = _extract_image_url(ev.get("image"))
+                    if img_url:
+                        ev_out["image"] = img_url
+                    events.append(ev_out)
             except Exception:
                 pass
 
@@ -8572,7 +8612,7 @@ def scrape_meetup(url, ua):
                     desc = (ev.get("description") or "").strip()[:250]
                     event_url = ev.get("eventUrl") or url
 
-                    events.append({
+                    ev_out = {
                         "name": name,
                         "date": dt.isoformat(),
                         "url": event_url,
@@ -8583,7 +8623,14 @@ def scrape_meetup(url, ua):
                         "lng": lng,
                         "price": price,
                         "description": clean_description(desc),
-                    })
+                    }
+                    photo_ref = ((ev.get("featuredEventPhoto") or ev.get("displayPhoto") or {}).get("__ref") or "")
+                    photo = apollo.get(photo_ref) if photo_ref else None
+                    if isinstance(photo, dict):
+                        img_url = _extract_image_url(photo.get("highResUrl") or photo.get("source"))
+                        if img_url:
+                            ev_out["image"] = img_url
+                    events.append(ev_out)
             except Exception:
                 pass
     except requests.exceptions.RequestException:
@@ -11404,6 +11451,9 @@ def scrape_squarespace_months(url, ua, collection_id, venue=None, address=None, 
             }
             if address:
                 e["address"] = address
+            img_url = _extract_image_url(it.get("assetUrl"))
+            if img_url:
+                e["image"] = img_url
             events.append(e)
     return events
 
@@ -12668,6 +12718,9 @@ def scrape_tribe_events_api(url, ua, only_nyc=False, max_pages=4, tz=None, add_s
                 "category": guess_category(f"{title} {desc}", default_cat, venue=v_name or default_vname),
                 "description": desc,
             }
+            img_url = _extract_image_url(item.get("image"))
+            if img_url:
+                ev_dict["image"] = img_url
             if only_nyc and not re.search(r"\b(New York|Brooklyn|Queens|Bronx|Staten Island|NY 1[01]\d{3})\b", f"{ev_addr or ''} {v_name or ''}"):
                 continue
             try:
@@ -13782,6 +13835,9 @@ def scrape_wix_events(url, ua, venue=None, address=None, event_path="/event-deta
                 e["lat"], e["lng"] = float(coords["lat"]), float(coords["lng"])
             if ev.get("description"):
                 e["description"] = clean_description(str(ev["description"])[:600])
+            img_url = _extract_image_url(ev.get("mainImage"))
+            if img_url:
+                e["image"] = img_url
             events.append(e)
     return _dedupe_future(events)
 
@@ -15598,7 +15654,7 @@ def scrape_posh_nyc(url, ua, get=None, max_pages=120):
 # snapshot taken from a home connection by scripts/snapshot_posh.py, run Mondays and Thursdays by launchd.
 POSH_SNAPSHOT_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "posh_snapshot.json")
 POSH_SNAPSHOT_MAX_AGE_DAYS = 7
-POSH_SNAPSHOT_FIELDS = ("url", "title", "venueName", "startDate", "timezone", "groupName", "minTicketPrice")
+POSH_SNAPSHOT_FIELDS = ("url", "title", "venueName", "startDate", "timezone", "groupName", "minTicketPrice", "imageUrl")
 
 
 def scrape_posh_snapshot(url, ua, path=None):
@@ -15652,14 +15708,18 @@ def _posh_events_from_raw(raw):
             # "Ladies free w/ RSVP" or "Free before 11pm" next to a paid general admission. So $0 says
             # nothing about what most people pay: leave the price blank rather than call it free.
             price = None if not p else f"${p:g}+"
-            events.append({
+            ev_out = {
                 "name": " ".join((e.get("title") or "").split()),
                 "date": start.isoformat(),
                 "url": f"https://posh.vip/e/{slug}",
                 "venue": venue,
                 "price": price,
                 "category": "party",
-            })
+            }
+            img_url = _extract_image_url(e.get("imageUrl"))
+            if img_url:
+                ev_out["image"] = img_url
+            events.append(ev_out)
     return events
 
 
