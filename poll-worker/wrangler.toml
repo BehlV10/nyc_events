@@ -1,0 +1,43 @@
+# PROTOTYPE: nothing here is deployed. `npx wrangler dev` runs it on your own machine.
+name = "nyc-friend-polls"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+workers_dev = false
+
+routes = [
+  { pattern = "nycfunevents.com/api/poll*", zone_name = "nycfunevents.com" },
+  { pattern = "www.nycfunevents.com/api/poll*", zone_name = "nycfunevents.com" },
+  { pattern = "nycfunevents.com/p/*", zone_name = "nycfunevents.com" },
+  { pattern = "www.nycfunevents.com/p/*", zone_name = "nycfunevents.com" },
+]
+
+[vars]
+SITE = "https://www.nycfunevents.com"
+ALLOWED_ORIGINS = "https://www.nycfunevents.com,https://nycfunevents.com"
+
+[[durable_objects.bindings]]
+name = "POLLS"
+class_name = "Poll"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Poll"]
+
+# Per visitor, approximate, held in memory only.
+[[ratelimits]]
+name = "NEW_POLLS"
+namespace_id = "4001"
+  [ratelimits.simple]
+  limit = 5
+  period = 60
+
+[[ratelimits]]
+name = "POLL_USE"
+namespace_id = "4002"
+  [ratelimits.simple]
+  limit = 60
+  period = 60
+
+# Off, so no per-request log lines are kept about who opened which poll.
+[observability]
+enabled = false

@@ -11,6 +11,7 @@
   function here() {
     var parts = location.pathname.split('/').filter(function (p) { return p && !/\.html$/.test(p); });
     if (parts[0] === 'e') return 'event-page';
+    if (parts[0] === 'p') return 'friend-poll';   // the rest is the poll's private link
     return parts.slice(0, 2).join('/').toLowerCase().replace(/[^a-z0-9\/-]/g, '') || 'home';
   }
   function count(kind, event, host) {

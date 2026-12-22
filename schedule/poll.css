@@ -1,0 +1,34 @@
+/* The voting view of a shared schedule (poll.js). Colours come from schedule/index.html. */
+.poll-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; }
+.poll-top p { margin: 0; }
+.poll-top .ask { flex-basis: 100%; font-size: 18px; font-weight: 700; }
+.poll-top .who { color: var(--muted); }
+.poll-top.panel { display: grid; gap: 14px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+.poll-top h2 { margin: 0; font-size: 20px; }
+.quiet { border: 0; background: none; padding: 6px 0; color: var(--blue); font: inherit; font-size: 14px; text-decoration: underline; cursor: pointer; }
+.board { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.board li { position: relative; isolation: isolate; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; padding: 9px 12px; border-radius: 8px; background: var(--bg); }
+.board .bar { position: absolute; inset: 0 auto 0 0; z-index: -1; background: color-mix(in srgb, var(--gold) 24%, transparent); }
+.board b { overflow-wrap: anywhere; }
+.board .score { font-weight: 700; font-variant-numeric: tabular-nums; }
+.board .when { grid-column: 1 / -1; font-size: 14px; color: var(--muted); }
+.people { font-size: 14px; color: var(--muted); }
+.chip { margin: 4px 6px 0 0; border: 1px solid var(--line); border-radius: 999px; background: none; color: var(--fg); padding: 7px 12px; font: inherit; font-size: 14px; cursor: pointer; }
+.poll-alert { margin: 0; font-weight: 600; color: var(--gold); }
+.poll-alert:empty { display: none; }
+.poll-note { margin: 0; font-size: 14px; color: var(--muted); }
+.ev.vote { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: start; }
+.vote .words { display: grid; gap: 2px; min-width: 0; }
+.vote .fans { font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+.vote .fans:empty { display: none; }
+.vote.lead .fans { color: var(--gold); }
+.thumb { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-width: 66px; min-height: 44px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--fg); font: inherit; font-weight: 700; font-variant-numeric: tabular-nums; cursor: pointer; }
+.thumb svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
+.thumb:hover:enabled { border-color: var(--blue); }
+.thumb[aria-pressed="true"] { background: var(--blue); border-color: var(--blue); color: var(--on-blue); }
+.thumb[aria-pressed="true"] svg { fill: currentColor; }
+.thumb:disabled { cursor: default; }
+.thumb:focus-visible, .chip:focus-visible, .quiet:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.name-form { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; margin-top: 6px; padding: 12px; border-radius: 8px; background: var(--bg); }
+.name-form label { grid-column: 1 / -1; font-size: 14px; font-weight: 600; }
+.name-form input { min-width: 0; min-height: 44px; padding: 8px 12px; border: 1px solid var(--muted); border-radius: 8px; background: var(--card); color: var(--fg); font: inherit; }
