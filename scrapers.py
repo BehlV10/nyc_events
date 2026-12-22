@@ -10818,6 +10818,60 @@ def scrape_bentobox_events(url, ua, venue=None, address=None):
 
 # --- Jazz rooms, second round (Hot House copies of Winnie's, Five Spot, Cellar Dog) ------------
 
+_LE_BAIN_DAY_RE = re.compile(r"\b(?:mon|tues|wednes|thurs|fri|satur|sun)day\s+(\d{1,2})/(\d{1,2})\b", re.I)
+_LE_BAIN_TIME_RE = re.compile(r"\((\d{1,2})(?::(\d{2}))?\s*([ap])m\)\s*", re.I)
+
+
+def parse_le_bain(page, today=None):
+    """The schedule on lebainnewyork.com: one heading a day, "SATURDAY 12/26 (2pm) Le Bain Sunset (10pm) Nulu Movement
+    w/ special guest Louie Vega". It lists the free afternoon parties, which Resident Advisor doesn't."""
+    today = today or datetime.now(EASTERN).date()
+    out = []
+    for block in BeautifulSoup(page, "html.parser").find_all(["h1", "h2", "h3", "h4", "p"]):
+        text = re.sub(r"\s+", " ", block.get_text(" ")).strip()
+        day = _LE_BAIN_DAY_RE.search(text)
+        if not day:
+            continue
+        month, dom = int(day.group(1)), int(day.group(2))
+        try:
+            when = date(today.year, month, dom)
+            if (today - when).days > 60:  # January's dates, read in December
+                when = date(today.year + 1, month, dom)
+        except ValueError:
+            continue
+        links = {re.sub(r"\s+", " ", a.get_text(" ")).strip(): a["href"] for a in block.find_all("a", href=True)}
+        starts = list(_LE_BAIN_TIME_RE.finditer(text, day.end()))
+        for m, following in zip(starts, starts[1:] + [None]):
+            title = text[m.end():following.start() if following else len(text)]
+            title = re.sub(r"\s*\((?:each|every)\b[^)]*\)", "", title, flags=re.I)
+            title = re.sub(r"\s+([:,])", r"\1", title).strip(" —–-")
+            if len(title) < 3 or re.search(r"\bclosed\b", title, re.I):
+                continue
+            hour = int(m.group(1)) % 12 + (12 if m.group(3).lower() == "p" else 0)
+            start = datetime(when.year, when.month, when.day, hour, int(m.group(2) or 0), tzinfo=EASTERN)
+            link = next((href for words, href in links.items() if words and title[:20] in words), None)
+            out.append({"name": title[:120], "date": start.astimezone(timezone.utc).isoformat(),
+                        "url": link or "https://www.lebainnewyork.com/", "venue": "Le Bain",
+                        "address": "444 W 13th St, New York, NY 10014", "category": "clubbing", "genre": "electronic"})
+    return out
+
+
+def scrape_le_bain(url, ua, ra_url="https://ra.co/clubs/36873"):
+    """Le Bain's own schedule, minus what Resident Advisor already lists: the two name the same night differently
+    ("Vanessa Damiani & Hypebeck", "Le Bain Xmas feat. hypebeck, DJ Kamala & Vanessa Damiani")."""
+    now = datetime.now(timezone.utc)
+
+    def words(name):
+        return {w for w in nyc_geo._norm_name(name).split() if len(w) > 3} - {"bain", "with", "feat", "presents", "special", "guest"}
+
+    def night(e):  # a party that starts after midnight belongs to the evening before
+        return (datetime.fromisoformat(e["date"]).astimezone(EASTERN) - timedelta(hours=6)).date()
+    listed = [(night(e), words(e["name"])) for e in scrape_ra_venue(ra_url, ua)]
+    return [e for e in parse_le_bain(fetch_text(url, headers={"User-Agent": ua})[1])
+            if datetime.fromisoformat(e["date"]) >= now
+            and not any(night(e) == day and words(e["name"]) & theirs for day, theirs in listed)]
+
+
 def scrape_ra_venue(url, ua, venue=None, address=None):
     """Resident Advisor single-club scraper via ra.co/graphql (e.g. Le Bain, The Monster)."""
     m = re.search(r"/clubs/(\d+)", url or "")
@@ -21098,6 +21152,8 @@ DIRECT_CALENDARS = [
     # Direct venue, Uptown/Bronx, salsa, run-club & nightlife calendars (coverage audit)
     {"name": "Le Bain (RA)", "url": "https://ra.co/clubs/36873", "ua": UA_CHROME, "scraper": scrape_ra_venue,
      "default_category": "clubbing", "kwargs": {"venue": "Le Bain", "address": "444 W 13th St, New York, NY 10014"}},
+    {"name": "Le Bain (own schedule)", "url": "https://www.lebainnewyork.com/", "ua": UA_CHROME, "scraper": scrape_le_bain,
+     "default_category": "clubbing", "kwargs": {}},
     {"name": "The Monster (own calendar)", "url": "https://www.spunknyc.com/monster-reservations", "ua": UA_CHROME, "scraper": scrape_wix_events,
      "default_category": "clubbing", "kwargs": {"venue": "The Monster", "address": "80 Grove St, New York, NY 10014", "event_path": "/events/"}},
     {"name": "Baby's All Right (Eventim)", "url": "https://wl.eventim.us/BabysAllRightBrooklyn", "ua": UA_CHROME, "scraper": scrape_tv_eye,
