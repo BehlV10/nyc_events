@@ -22,8 +22,15 @@ Settings → Connectors → **Add custom connector** → paste the endpoint URL.
 | `get_event` | One listing by id |
 | `list_categories` / `list_areas` | Counts for the next three weeks |
 
-Results are short listings (title, time, venue, area, price, category) with a link to each
-event's own page; text output asks the model to share the link and credit the site.
+Results are short listings (title, time, venue, area, price, category). `search_events` and `events_near` come
+best first (`sort: "best"`, the default): the same ranking as `make_reddit_post` (`rankPicks` in `reddit_post.js`,
+from each event's `rank`), with routine listings last, sold-out events lower and repeats of a venue or day spread
+out. `sort: "time"` (search) or `"distance"` (nearby) gives the old order.
+
+Each result's `url` is the event's own page on the site (`/e/<slug>/`, from the day files' `page_slug`, which
+`export_api.py` copies from `event_pages.tag_pages`) when the site has one, with the original listing in
+`source_url`; otherwise `url` is the original listing. Text output gives both and asks the model to share the link
+and credit the site.
 
 Search, nearby and single-event results also carry `see_all` (`{url, label}`): the site page that lists the whole
 match, picked in this order: NYC neighborhood page, category hub, borough/city/region page, `/free/`, `/today/` or

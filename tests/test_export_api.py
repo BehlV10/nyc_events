@@ -114,6 +114,12 @@ class SfGeoTest(unittest.TestCase):
         self.assertNotIn("venue_slug", A.event_record(e, "sf"))
         self.assertNotIn("venue_slug", A.event_record(ev("Show", "2026-11-28T23:00:00+00:00"), "nyc"))
 
+    def test_page_slug_for_site_event_pages(self):
+        e = ev("Show", "2026-11-28T23:00:00+00:00", _page_slug="show-caveat")
+        self.assertEqual(A.event_record(e, "nyc")["page_slug"], "show-caveat")
+        self.assertNotIn("page_slug", A.event_record(e, "sf"))   # the SF section has no /e/ pages
+        self.assertNotIn("page_slug", A.event_record(ev("Show", "2026-11-28T23:00:00+00:00"), "nyc"))
+
 
 if __name__ == "__main__":
     unittest.main()

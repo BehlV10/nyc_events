@@ -2183,6 +2183,114 @@ def _same_venue_strict(a, b):
     return bool(w1) and w1 == w2
 
 
+_OFFSITE_RE = re.compile(r"(?i)^\W*off-?\s?site\b")
+_PAGE_ID_RES = (
+    ("ticketmaster", re.compile(r"(?i)^(?:[\w-]+\.)*(?:ticketmaster|livenation)\.com/(?:.*/)?event/([0-9a-f]{16})(?:/|$)")),
+    ("eventbrite", re.compile(r"(?i)^(?:[\w-]+\.)*eventbrite\.[a-z.]+/e/(?:[^/]*-)?(\d{9,})/?$")),
+    ("meetup", re.compile(r"(?i)^(?:[\w-]+\.)*meetup\.com/[^/]+/events/(\d{6,})/?$")),
+    # smallslive.com/events/34786-happy-hour. Not a date ("/event/tango/2026-12-22/") or a start time in
+    # milliseconds (tockify.com/<any calendar>/detail/855/1798419600000), which unrelated events share.
+    (None, re.compile(r"(?i)/(?:events?|shows?)/(?!(?:19|20)\d\d(?:[-/]|$))(\d{4,9})(?:-[^/]*)?/?$")),
+)
+
+
+def _page_id(url):
+    """(site, number) of one event's own page, the same however its title or address bar text changes:
+    smallslive.com/events/34786-happy-hour and /events/34786-in-the-cafe are one show, retitled."""
+    try:
+        u = urlparse((url or "").strip())
+    except ValueError:
+        return None
+    host = re.sub(r"^www\.", "", u.netloc.lower())
+    for site, rx in _PAGE_ID_RES:
+        m = rx.search(host + u.path)
+        if m:
+            return site or host, m.group(1).lower()
+    return None
+
+
+def _page_ids(e):
+    return {i for i in [_page_id(e.get("url"))] + [_page_id(a.get("url")) for a in e.get("_alt_sources") or []] if i}
+
+
+def _fold_second_copies(cards, word_freq=None):
+    """One event still on two cards after merging. Both start within 15 minutes and come from different
+    sources, and either:
+      - same title, same room: each had merged with a third listing, so they never met;
+      - both link to the same event page (_page_id), in the same room or one of them a guide's copy;
+      - a citywide guide names a venue whose own calendar has the show in another room (DoNYC puts every
+        SmallsLIVE show at Smalls; the club's calendar says which are at Jazzcultural), by title or page number;
+      - a guide with no page for the event (a web search, or the venue's calendar) names another place than the organizer does;
+      - a shop's calendar gives its own address for an event it calls "Offsite".
+    The same title at two bars ("UFC Fight Night", "Trivia Night") is two events and stays."""
+    aware = lambda t: t if t.tzinfo else t.replace(tzinfo=_tz())
+    guide = lambda e: _is_aggregator_source(e.get("_source_venue"), e.get("venue_url"))
+    timed = [e for e in cards if e.get("name") and isinstance(e.get("_time"), datetime)
+             and not e.get("_time_unknown") and not e.get("_venue_unknown")]
+    groups, ids = {}, {}
+    for e in timed:
+        ids[id(e)] = _page_ids(e)
+        for k in [_title_key(e["name"])] + sorted(ids[id(e)]):
+            if k:
+                groups.setdefault(k, []).append(e)
+
+    def own_calendar_of(c, venue):
+        a, b = _venue_key(venue), _venue_key(c.get("_source_venue"))
+        return len(a) >= 5 and len(b) >= 5 and (a.startswith(b) or b.startswith(a))
+
+    def copy_of(g, c):
+        """Why g is a second copy of c: "twin", "elsewhere" (g has the wrong place), or None."""
+        same_title = _title_key(g["name"]) == _title_key(c["name"])
+        same_room = _same_venue_strict(g, c)
+        pg, pc = _page_id(g.get("url")), _page_id(c.get("url"))
+        no_page = _is_generic_link(g.get("url")) or "google.com/search" in g["url"]
+        # A card's other links can come from a wrong merge, so they only count for a guide's copy, and
+        # only against its own page (or when it has none)
+        if same_room and (same_title or (pg and pg == pc)
+                          or (guide(g) and (pg in ids[id(c)] or (no_page and pc in ids[id(g)])))):
+            if guide(g) != guide(c):
+                return "twin" if guide(g) else None
+            first = lambda e: own_calendar_of(e, e.get("venue")) or (e.get("_source_venue") or "").lower().startswith("ticketmaster")
+            return "twin" if first(c) or not first(g) else None
+        if pg and pg == pc and guide(g) and not guide(c):
+            return "elsewhere"  # the organizer's own listing of that page knows where it is
+        if _venue_key(g.get("venue")) == _venue_key(c.get("venue")):
+            return None
+        if guide(g) and not guide(c):
+            if own_calendar_of(c, g.get("venue")) and (same_title or ids[id(g)] & ids[id(c)]):
+                return "elsewhere"
+            if (same_title and no_page and not _is_generic_link(c.get("url"))
+                    and any((word_freq or {}).get(w, 99) <= 4 for w in _distinctive_words(g["name"]))):
+                return "elsewhere"
+        if same_title and _OFFSITE_RE.match(g["name"]) and own_calendar_of(g, g.get("venue")) and not own_calendar_of(c, c.get("venue")):
+            return "elsewhere"
+        return None
+
+    drop = set()
+    for group in groups.values():
+        for g in group:
+            for c in group:
+                if g is c or id(g) in drop or id(c) in drop or g.get("_source_venue") == c.get("_source_venue"):
+                    continue
+                if abs((aware(g["_time"]) - aware(c["_time"])).total_seconds()) > 900:
+                    continue
+                why = copy_of(g, c)
+                if not why:
+                    continue
+                drop.add(id(g))
+                if why == "twin":
+                    src = g.get("_source_venue") or "source"
+                    alts = c.setdefault("_alt_sources", [])
+                    for a in [{"venue": _source_display_label(src, g.get("url")), "source": src, "url": g.get("url"), "price": g.get("price"),
+                               "name": g.get("name"), "event_venue": g.get("venue")}] + list(g.get("_alt_sources") or []):
+                        if a.get("url") and a["url"] != c.get("url") and not any(x.get("url") == a["url"] for x in alts):
+                            alts.append(a)
+                    if not c.get("price") and g.get("price"):
+                        c["price"] = g["price"]
+                        _copy_availability(g, c)
+    return [e for e in cards if id(e) not in drop]
+
+
 def _is_seller_or_venue_card(c):
     """A listing from the venue's own calendar or a ticket seller (Ticketmaster, DICE, AXS, ...),
     not a community or keyword feed (Meetup, AllEvents) that could be anything at that address."""
@@ -3021,6 +3129,7 @@ def _merge_duplicates(events, word_freq=None):
                 ev["price"] = None
     out = _fold_guide_copies(out)
     out = _drop_contradicted_directory_cards(out)
+    out = _fold_second_copies(out, word_freq)
     for ev in out:
         _carnegie_direct_link(ev)
         _prefer_primary_link(ev)
