@@ -13,6 +13,7 @@ const server = http.createServer((q, s) => {
   if (!packed.has(f)) { const b = fs.readFileSync(f); packed.set(f, text ? zlib.brotliCompressSync(b, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 4 } }) : b); }
   const b = packed.get(f), keep = /assets\/|\.webp$/.test(p);
   s.writeHead(200, { "Content-Type": TYPES[ext] || "application/octet-stream", "Content-Length": b.length, ...(text ? { "Content-Encoding": "br" } : {}),
+    ...(p.startsWith("/demo/") ? { "Content-Security-Policy": "default-src 'self' 'unsafe-inline' data: blob:" } : {}),
     "Cache-Control": keep ? "public, max-age=31536000, immutable" : "no-cache" });
   s.end(b);
 }).listen(0, "127.0.0.1");
@@ -115,5 +116,15 @@ for (const phone of [true, false]) for (const name of ["before", "banner", "lean
     }
   }
   if (t.errors.length) console.log("ERRORS", p, t.errors.slice(0, 2)); await t.close();
+}
+// The demo page, under rules like the ones it's shown with (nothing from other sites)
+for (const phone of [true, false]) {
+  const t = await tab({ phone }); await t.c("Page.navigate", { url: `${base}/demo/` }); await sleep(100); await t.js(settled); await sleep(2500);
+  await shot(t, `demo-${phone ? "phone" : "desktop"}`);
+  await t.js("document.getElementById('demo-venue').click()"); await sleep(1200);
+  await t.js("(()=>{const i=document.getElementById('vs-input');i.value='smalls';i.dispatchEvent(new Event('input'))})()"); await sleep(1500);
+  await shot(t, `demo-${phone ? "phone" : "desktop"}-venues`);
+  console.log("DEMO", phone ? "phone" : "desktop", JSON.stringify(await t.js("({stat:document.getElementById('demo-stat').textContent,hits:Array.from(document.querySelectorAll('#vs-list li')).map(l=>l.textContent),links:Array.from(document.querySelectorAll('main .day .event a')).slice(0,400).map(a=>a.href).filter(h=>h.startsWith(location.origin)).slice(0,3)})")), t.errors.slice(0, 2));
+  await t.close();
 }
 fs.writeFileSync(`${out}/report.json`, JSON.stringify(report, null, 1)); chrome.kill(); server.close(); process.exit(0);

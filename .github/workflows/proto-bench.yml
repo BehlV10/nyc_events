@@ -22,6 +22,7 @@ jobs:
       - run: |
           git fetch -q --depth 1 origin data && git show FETCH_HEAD:events.json > /tmp/events.json
           python proto_bench/build.py /tmp/events.json built
+          python proto_bench/demo.py built/lean . built/demo
       - uses: actions/cache/save@v4
         continue-on-error: true
         with:
