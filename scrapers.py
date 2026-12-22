@@ -17363,6 +17363,14 @@ CANCELLED_EVENTS = [
     # 2026-12-13: gone from Sony Hall's full show list, and its ticket page "Cannot Be Found". Pulled without a
     # cancellation notice, so delete this line if the venue lists it again.
     (date(2026, 12, 14), "Azealia Banks", ("Sony Hall",), "https://www.ticketmaster.com/event/000065829811748B"),
+    # dogpatch.games, 2026-12-21: the store is closed Dec 25 and Jan 1 and shuts at 4 PM on Dec 31, but these
+    # Meetup groups' weekly repeats still land there. Their other dates stay.
+    (date(2026, 12, 25), "Ladies Night Board Games", ("Dogpatch Games",),
+     "https://www.meetup.com/dogpatchgames/events/317719996/"),
+    (date(2026, 12, 31), "Board Game Playtesting at Dogpatch Games", ("Dogpatch Games",),
+     "https://www.meetup.com/playgoldengate/events/317271817/"),
+    (date(2027, 1, 1), "Ladies Night Board Games", ("Dogpatch Games",),
+     "https://www.meetup.com/dogpatchgames/events/317806294/"),
 ]
 
 

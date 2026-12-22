@@ -4,7 +4,7 @@ import json
 import os
 import sys
 import unittest
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 from unittest import mock
 from zoneinfo import ZoneInfo
 
@@ -144,6 +144,26 @@ class CancelledShowTests(unittest.TestCase):
         self.assertEqual([(e["name"], e["venue"]) for e in results[0]["events"]], [
             ("Patrice Roberts - I Am Woman", "Big Night Live"), ("Patrice Roberts", "Big Night Live"),
             ("The 8-Bit Big Band", "Sony Hall")])
+
+    def test_dogpatch_meetups_when_the_store_is_closed(self):
+        def ev(name, group, eid, when):
+            return {"name": name, "date": when.replace(tzinfo=PACIFIC).astimezone(timezone.utc).isoformat(),
+                    "venue": "Dogpatch Games (1095 Tennessee St, San Francisco)",
+                    "url": f"https://www.meetup.com/{group}/events/{eid}/"}
+        ladies, playtest = "Ladies Night Board Games", "Board Game Playtesting at Dogpatch Games (San Francisco)"
+        results = [
+            {"venue": "Meetup: SF Board Games & Trivia", "events": [
+                ev(ladies, "dogpatchgames", 317719996, datetime(2026, 12, 25, 18, 30))]},
+            {"venue": "Meetup group: dogpatchgames", "events": [
+                ev(ladies, "dogpatchgames", 317719996, datetime(2026, 12, 25, 18, 30)),
+                ev(ladies, "dogpatchgames", 317806294, datetime(2027, 1, 1, 18, 30)),
+                ev(ladies, "dogpatchgames", 1, datetime(2027, 1, 8, 18, 30))]},
+            {"venue": "Meetup group: playgoldengate", "events": [
+                ev(playtest, "playgoldengate", 317271817, datetime(2026, 12, 31, 18)),
+                ev(playtest, "playgoldengate", 2, datetime(2027, 1, 7, 18))]},
+        ]
+        self.assertEqual(scrapers.drop_cancelled_events(results, tz=PACIFIC), 4)
+        self.assertEqual([e["url"][-3:] for r in results for e in r["events"]], ["/1/", "/2/"])
 
     def test_hand_list_shape(self):
         for day, name, venues, url in scrapers.CANCELLED_EVENTS:
