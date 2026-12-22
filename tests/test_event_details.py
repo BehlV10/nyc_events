@@ -70,9 +70,15 @@ class PageDetailsTest(unittest.TestCase):
 
     def test_boilerplate_and_logos_are_not_details(self):
         for text in ("Posh - Get tickets for MIRARI by MIRARI - on Thu, Dec 31, 2026", "Eventbrite - Ecstatic Dance presents a night of dancing",
-                     "Tuesday, December 22, 2026 Tue 22 Dec 2026 - Tue 22 Dec 2026"):
+                     "Tuesday, December 22, 2026 Tue 22 Dec 2026 - Tue 22 Dec 2026", "Jo Test at Some Hall on Tuesday, December 22, 2026."):
             html = f'<meta property="og:description" content="{text}"><meta property="og:image" content="https://x.example/site-logo.png">'
             self.assertEqual(scrapers.details_from_page(html, "https://x.example/e/1", self.DAY), {})
+
+    def test_a_page_about_something_else_is_not_read(self):
+        page = '<title>Visit | The Test Aquarium</title><meta name="description" content="Each ticket supports our mission to protect the ocean.">'
+        get = lambda name: scrapers.details_from_page(page, "https://aquarium.example/visit", self.DAY, name)
+        self.assertEqual(get("Winter Wonder"), {})
+        self.assertIn("about", get("Aquarium Late Night"))
 
     def test_posh_page_data(self):
         html = '<script>x("\\"shortDescription\\":\\"Short.\\",\\"description\\":\\"Two hours of open bar, then dancing until four.\\"")</script>'

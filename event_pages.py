@@ -145,7 +145,9 @@ def _end_time(e):
     if e.get("_time_unknown") or e.get("all_day"):
         return None
     end = plausible_end(e["_time"], e.get("end") or e.get("ends_at"))
-    return datetime.fromisoformat(end).astimezone(EASTERN) if end else None
+    end = datetime.fromisoformat(end).astimezone(EASTERN) if end else None
+    # 11:55 PM is a calendar's way of staying on one day: Terra Blues' own text says "Band plays until 2 AM"
+    return None if end and end.hour == 23 and end.minute >= 50 else end
 
 
 def _clock(t):
@@ -233,7 +235,7 @@ _FORMAT_WORDS = set("""a an and at the of in on for to with by live music show s
     brunch happy hour concert band bands trio quartet quintet duo group orchestra ensemble late early set sets weekly monthly
     monday tuesday wednesday thursday friday saturday sunday mondays tuesdays wednesdays thursdays fridays saturdays sundays
     new year years eve nye day holiday christmas special free nyc york city brooklyn queens bronx harlem manhattan presents
-    all star stars best mixer social showcase irish trad traditional acoustic musical evening disco burlesque drag guestlist""".split())
+    all star stars best mixer social showcase irish trad traditional acoustic musical evening disco burlesque drag guestlist merry xmas""".split())
 
 
 def act_name(e):
@@ -625,7 +627,7 @@ _PAGE_JS = r"""<script>
       document.body.appendChild(a); a.click(); a.remove();
     }
     if (sh) {
-      var u = sh.dataset.share || location.href.split(/[?#]/)[0], done = function () { sh.textContent = 'Link copied'; setTimeout(function () { sh.textContent = 'Share'; }, 1800); };
+      var u = sh.dataset.share || location.href.split(/[?#]/)[0], done = function () { sh.textContent = 'Copied'; setTimeout(function () { sh.textContent = 'Share'; }, 1800); };
       if (navigator.share && matchMedia('(pointer: coarse)').matches) navigator.share({ title: sh.dataset.title, url: u }).catch(function () {});
       else if (navigator.clipboard) navigator.clipboard.writeText(u).then(done, function () { prompt('Copy this link:', u); });
       else prompt('Copy this link:', u);

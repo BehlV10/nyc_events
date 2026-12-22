@@ -147,6 +147,12 @@ class PageContentTest(unittest.TestCase):
         event = next(b for b in _ld(self.html) if b.get("@type") == "Event")
         self.assertIn("T22:00:00", event["endDate"])
 
+    def test_an_end_just_before_midnight_is_not_shown(self):
+        start = _day_at(1, 22)
+        ends = lambda t: event_pages._end_time({"_time": start, "ends_at": t.isoformat()})
+        self.assertIsNone(ends(start.replace(hour=23, minute=55)))
+        self.assertEqual(ends(start.replace(hour=23, minute=30)).minute, 30)
+
     def test_subway(self):
         self.assertIn("<dt>Subway</dt>", self.html)
         name, routes, mins = event_pages.subway_near((40.7300, -74.0010))[0]
