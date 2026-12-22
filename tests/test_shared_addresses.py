@@ -41,6 +41,38 @@ class VenuePinsTest(unittest.TestCase):
                              ("The Africa Center", "1280 5th Ave"), ("Alke Café", "1838 Adam Clayton Powell Jr Blvd")):
             self.assertIn(street, venues_geo.resolve_event_geo({"venue": name})["address"], name)
 
+    def test_a_leading_the_does_not_hide_a_known_place(self):
+        self.assertIn("1220 5th Ave", venues_geo.resolve_event_geo({"venue": "The Museum of the City of New York"})["address"])
+
+    def test_the_same_name_at_another_address_is_another_place(self):
+        geo = venues_geo.resolve_event_geo({"venue": "The Strand", "address": "450 Columbus Avenue, New York, NY 10024",
+                                            "lat": 40.78335, "lng": -73.97457})
+        self.assertAlmostEqual(geo["lat"], 40.78335, 3)
+
+
+class SharedRoughPinTest(unittest.TestCase):
+    """Ticketmaster pins two dozen Broadway houses at the middle of their ZIP code."""
+    ZIP = (40.7593, -73.990196)
+
+    def _run(self, *extra):
+        tm = [ev(v, None, *self.ZIP) for v in ("Zebra Theatre-NY (New York, NY)", "Yak Playhouse", "Xerus Stage")]
+        results = [{"venue": "Ticketmaster NYC", "events": tm}, *extra]
+        scrapers._apply_learned_pins(results)
+        return tm
+
+    def test_another_feeds_pin_replaces_it(self):
+        zebra, yak, _ = self._run({"venue": "SeatGeek NYC", "events": [ev("Zebra Theatre - New York", None, 40.7569, -73.9848)]})
+        self.assertEqual((zebra["lat"], zebra["lng"]), (40.7569, -73.9848))
+        self.assertEqual(yak["lat"], self.ZIP[0])  # nobody knows better
+
+    def test_a_namesake_across_town_does_not(self):
+        zebra, _, _ = self._run({"venue": "SeatGeek NYC", "events": [ev("Zebra Theatre", None, 40.6869, -73.9848)]})
+        self.assertEqual(zebra["lat"], self.ZIP[0])
+
+    def test_stages_of_one_place_keep_their_pin(self):
+        tm = [ev(f"Zebra Stages - Stage {i}", None, 40.76301, -73.98763) for i in range(4)]
+        self.assertEqual(scrapers._shared_rough_pins([{"venue": "Ticketmaster NYC", "events": tm}]), set())
+
 
 class SharedAddressTest(unittest.TestCase):
     def test_name_only_listing_gets_pin_and_address(self):

@@ -110,7 +110,7 @@ _PARTY_TITLE = re.compile(
 _DJ_TITLE = re.compile(r"(?i)\b(?:dj|djs|b2b)\b")
 # Rooms that only ever run dance nights: whatever is on there late is one
 _PURE_CLUBS = re.compile(r"(?i)house of yes|\blisten\b|le bain|\bbasement\b(?!.*(?:church|theat))|\bsignal\b|nowadays|\brefuge\b|\bh0l0\b|\bsilo\b|marquee|\bpacha\b|\bnebula\b|"
-                         r"spinnaverse|bossa nova civic|good room|green room nyc|99 scott|mood ring|jupiter disco|knockdown center|the ruins at knockdown|paragon|tba - ")
+                         r"spinnaverse|bossa nova civic|good room|green room nyc|99 scott|mood ring|jupiter disco|paragon|tba - ")
 # Never a dance party, even in a nightlife category
 _NOT_A_PARTY = re.compile(
     r"(?i)\b(?:open mic|comedy|stand-?up|podcast|karaoke|trivia|bingo|board games?|book club|story ?time|puppet|lego|class(?:es)?|lessons?|workshop|practica|practice|"
@@ -141,10 +141,12 @@ def is_dance_party(e):
     if _NOT_A_PARTY.search(title) and not (strong and re.search(r"(?i)\b(?:dance ?party|rave|disco|dj)\b", title)
                                            and not re.search(r"(?i)\b(?:class(?:es)?|lessons?|workshop|kids|family|children|toddler|crawl|karaoke|bingo|trivia)\b", title)):
         return False
+    if re.search(r"\b(?:v|vs)\.? ", title) and re.search(r"(?i)barclays|madison square|ubs arena|yankee stadium|citi field", venue):
+        return False   # a game's theme night
     if _KID_VENUES.search(venue) or edm_hub._EDM_NOT_CLUB_VENUES.search(venue) and not strong:
         return False
     if strong:
-        return not _BOAT_TOUR.search(title)
+        return not _BOAT_TOUR.search(title) and not (_SEATED_ROOMS.search(venue) and not re.search(r"(?i)\bdanc|\bdisco|\brave\b|\bparty\b", title))
     t = e.get("_time")
     late = isinstance(t, datetime) and (t.hour >= 21 or t.hour < NIGHT_ENDS)
     if _PURE_CLUBS.search(venue) and (late or cat == "clubbing" or isinstance(t, datetime) and t.hour >= 19 and cat in ("music", "party", "lgbtq", "community", "dance")):
@@ -195,7 +197,10 @@ def end_of(e):
     best = None
     for k in ("ends_at", "end"):
         x = _iso(e.get(k)) if e.get(k) else None
-        if x and timedelta(minutes=45) <= x - start <= timedelta(hours=36):
+        if x and timedelta(minutes=45) <= x - start <= timedelta(hours=36) and not (
+                x - start > timedelta(hours=12) and (x.astimezone(EASTERN).hour, x.astimezone(EASTERN).minute // 5) == (23, 11)):   # 11:59 PM: "all day"
+            if x - start > timedelta(hours=24) and not re.search(r"(?i)non-?stop|marathon|\b\d\d[- ]?h(?:ou)?rs?\b|new year|nye", e.get("name") or ""):
+                continue   # "5 PM to 10 PM" typed a day late, unless it says it's a marathon
             best = max(best, x) if best else x
     return best.astimezone(start.tzinfo or EASTERN) if best else None
 
@@ -229,6 +234,12 @@ def _price(e, free):
     p = re.sub(r"\s+", " ", str(e.get("price") or "")).strip()
     p = re.sub(r"(\$\d+)\.00\b", r"\1", p)
     return p if len(p) <= 34 and re.search(r"\d|free|cover", p, re.I) else ""
+
+
+def _place_name(v):
+    """"Signal (New York)" and "Espresso 77, 35-57 77th St, Jackson Heights, NY 11372, USA" as the place alone."""
+    v = re.sub(r"(?i)\s*\((?:new york|brooklyn|queens|manhattan|(?:the )?bronx|staten island|nyc|[a-z ]+(?=, ny))(?:,? ny)?\)$", "", v).strip()
+    return re.sub(r"^([^,\d][^,]{2,}),\s*\d+\S*\s.*(?:\bNY\b|New York).*$", r"\1", v)
 
 
 def _venue_key(v):
@@ -285,7 +296,7 @@ def rows_of(events, city_of, is_free_fn, limit=CARD_LIMIT):
         if not isinstance(start, datetime):
             continue
         geo = resolve_event_geo(e) or {}
-        venue = comedy_hub._clean_venue(e, "Venue to be announced")
+        venue = _place_name(comedy_hub._clean_venue(e, "Venue to be announced"))
         rule = phone_rule(venue)
         if rule is None and e.get("_source_venue"):
             rule = phone_rule(comedy_hub._clean_venue({"venue": e["_source_venue"]}, ""))
@@ -306,7 +317,7 @@ def rows_of(events, city_of, is_free_fn, limit=CARD_LIMIT):
             "area": "" if hood.lower().startswith("citywide") else hood,
             "borough": borough if borough in comedy_hub.BOROUGH_ORDER else "citywide",
             "night": night_of(start) if not unknown else start.date(), "start": start, "end": end, "unknown": unknown,
-            "mornings": [] if unknown else mornings(start, end),
+            "mornings": [] if unknown or (e.get("category") == "cruises" and 2 <= start.hour < 10) else mornings(start, end),
             "genres": genres_of(e), "price": _price(e, free), "free": free, "soldout": bool(sold_out_state(e)),
             "age": age_limit(e, rule), "rule": rule, "queer": lgbtq.is_lgbtq_event(e),
             "promoters": [p for p in promoters if isinstance(p, str) and p.strip() and p.strip().lower() not in venue.lower()][:3],
@@ -433,12 +444,11 @@ def render_body(events, city_of, is_free_fn, files_out=None, limit=CARD_LIMIT):
     rows = rows_of(one_per_party(events), city_of, is_free_fn, limit)
     data = payload_of(rows, today)
     parties = data["parties"]
-    feat_html, _n = _featured(events)
     late = sum(1 for r in rows if r["mornings"])
     hero = ('<section class="ch-hero"><div class="ch-hero-inner"><div class="ch-hero-top"><h1>NYC Dance Parties</h1>'
             '<p class="ch-sub">Every club night, rave, day party and dance social we can find in the five boroughs, on one list and one map.</p>'
             f'<div class="ch-stats"><span><strong>{len(parties):,}</strong> parties</span><span><strong>{len(data["venues"]):,}</strong> venues</span>'
-            f'<span><strong>{late:,}</strong> open past 6 AM</span></div></div>{feat_html}</div></section>')
+            f'<span><strong>{late:,}</strong> open past 6 AM</span></div></div></div></section>')
     counts = {}
     for s in parties:
         for g in s["g"]:
@@ -450,7 +460,7 @@ def render_body(events, city_of, is_free_fn, files_out=None, limit=CARD_LIMIT):
         boro_count[r["borough"]] = boro_count.get(r["borough"], 0) + 1
     boros = "".join(f'<option value="{i}">{_h(data["boros"][i])} ({boro_count[b]:,})</option>'
                     for i, b in enumerate(comedy_hub.BOROUGH_ORDER) if boro_count.get(b) and b != "citywide")
-    when = "".join(f'<button type="button" class="ch-qk" data-when="{k}" aria-pressed="{str(k == "all").lower()}">{lbl}</button>' for k, lbl in (
+    when = "".join(f'<button type="button" class="ch-qk" data-when="{k}" aria-pressed="{str(k == "week").lower()}">{lbl}</button>' for k, lbl in (
         ("all", "All dates"), ("today", "Tonight"), ("tomorrow", "Tomorrow"), ("weekend", "This weekend"), ("week", "Next 7 days")))
     flags = "".join(f'<button type="button" class="ch-qk" data-flag="{k}" aria-pressed="false">{lbl}</button>' for k, lbl in (
         ("free", "Free"), ("late", "Open past 6 AM"), ("day", "Starts before 6 PM"), ("phones", "Phone rule on the floor"),
@@ -488,33 +498,12 @@ def render_body(events, city_of, is_free_fn, files_out=None, limit=CARD_LIMIT):
     return hero, filters, body
 
 
-def _featured(events):
-    """The "Big Shows" row /edm/ had, same rules (comedy_hub's edm profile)."""
-    from template import _get_event_highlight, _load_highlights, sold_out_state
-    prof = comedy_hub._profile("edm")
-    prof["feat_fetch"], prof["img_by_title"] = comedy_hub.FETCH_FEATURED_IMAGES, {}
-    for e in events:
-        k, img = comedy_hub._feat_key(e.get("name")), e.get("image")
-        if isinstance(img, str) and img.startswith("http") and len(k) >= 5:
-            prof["img_by_title"].setdefault(k, img)
-    hl, keys = _load_highlights("highlights.json"), {k for k, _l, _e in prof["styles"]}
-    last = (datetime.now(EASTERN).date() + timedelta(days=prof["feat_days"])).isoformat()
-    rows = [r for r in (comedy_hub._feat_row(e, prof, lambda x: _get_event_highlight(x, hl), keys, sold_out_state)
-                        for e in events if edm_hub.is_edm_event(e)) if r and r["date"] <= last]
-    cards, n = comedy_hub._build_featured_cards(rows, prof)
-    if not n:
-        return "", 0
-    return ('<div class="ch-carousel-head"><span class="ch-eyebrow">Big Shows · Next Two Months</span><div class="ch-arrows">'
-            '<button type="button" class="ch-arrow" id="ch-prev" aria-label="Scroll left">‹</button>'
-            '<button type="button" class="ch-arrow" id="ch-next" aria-label="Scroll right">›</button></div></div>'
-            f'<div class="ch-carousel" id="ch-carousel">{cards}</div>'), n
-
-
 HEAD = comedy_hub.COMEDY_HEAD
 CSS = comedy_hub.COMEDY_CSS + """
 body.ch-dance-parties { --c-red:#a21caf; --c-red-hover:#86198f; --c-accent-rgb:192,38,211; --dp-link:#e879f9; }
 [data-theme="light"] body.ch-dance-parties { --dp-link:#a21caf; }
-.ch-dance-parties .ch-hero { background:radial-gradient(ellipse 70% 90% at 50% 0%, rgba(192,38,211,.30) 0%, rgba(6,182,212,.12) 45%, #080a14 100%); }
+.ch-dance-parties .ch-hero { padding:22px 20px 18px; background:radial-gradient(ellipse 70% 90% at 50% 0%, rgba(192,38,211,.30) 0%, rgba(6,182,212,.12) 45%, #080a14 100%); }
+.ch-dance-parties .ch-hero-top { margin-bottom:0; }
 .dp-bar, .dp-layout, .dp-notes { max-width:1320px; margin:0 auto; padding:0 20px; }
 .dp-bar { padding-top:18px; display:grid; gap:10px; }
 .dp-views { display:grid; grid-template-columns:repeat(3,1fr); border:1px solid var(--c-border); border-radius:10px; overflow:hidden; max-width:420px; }
@@ -541,6 +530,7 @@ html:not([data-theme="light"]) #dp-map .leaflet-tile-pane { filter:invert(.92) h
 .dp-night { font-family:'Fredoka',system-ui,sans-serif; font-size:20px; font-weight:700; margin:26px 0 0; padding-bottom:8px; border-bottom:2px solid var(--c-border); color:var(--c-fg); }
 .dp-night small { font:500 13.5px/1 system-ui,sans-serif; color:var(--c-muted); }
 #dp-list > .dp-night:first-child { margin-top:14px; }
+.dp-time b, .dp-time span { white-space:nowrap; }
 .dp-row { display:grid; grid-template-columns:78px minmax(0,1fr) auto; gap:4px 14px; padding:13px 0; border-bottom:1px solid var(--c-border); cursor:pointer; }
 .dp-row:hover h4 a { color:var(--dp-link); }
 .dp-time { margin:1px 0 0; font-size:14px; line-height:1.35; font-variant-numeric:tabular-nums; }
@@ -604,14 +594,22 @@ html:not([data-theme="light"]) #dp-map .leaflet-tile-pane { filter:invert(.92) h
   .dp-layout[data-view="map"] .dp-map-col { display:block; }
   .dp-layout[data-view="map"] .dp-list-col { display:none; }
   #dp-map { height:72vh; }
-  .dp-row { grid-template-columns:64px minmax(0,1fr) auto; column-gap:10px; }
+  .dp-row { grid-template-columns:72px minmax(0,1fr) auto; column-gap:8px; }
+  .dp-time span { font-size:12.5px; }
   .dp-side { max-width:88px; }
   .dp-side .ev-star { width:44px; height:44px; margin-right:-8px; }
   .dp-cal { gap:4px; }
   .dp-cal button { min-height:58px; padding:6px; align-items:center; text-align:center; }
   .dp-cal em, .dp-cal i span { display:none; }
 }
-@media (min-width:901px) { .dp-views [data-view="map"] { display:none; } .dp-views { grid-template-columns:repeat(2,1fr); max-width:280px; } }
+@media (min-width:901px) {
+  .dp-views [data-view="map"] { display:none; }
+  .dp-views { grid-template-columns:repeat(2,92px); }
+  .dp-views button { min-height:40px; }
+  .dp-bar { grid-template-columns:auto auto minmax(0,1fr); align-items:center; gap:10px 16px; }
+  .dp-bar > [aria-label="Genre"], .dp-bar > [aria-label="More filters"] { grid-column:1 / -1; flex-wrap:wrap; }
+  .dp-fields { max-width:none; grid-template-columns:minmax(0,1fr) minmax(0,190px); }
+}
 """
 
 JS = r"""<script>
@@ -620,7 +618,8 @@ JS = r"""<script>
   if (!root) return;
   var $ = function (id) { return document.getElementById(id); }, all = function (q, r) { return [].slice.call((r || document).querySelectorAll(q)); };
   var TZ = 'America/New_York', listEl = $('dp-list'), D = null, P = [], V = [], shown = [], nightsOut = 2;
-  var st = { when: 'all', q: '', boro: '', genres: [], flags: {}, venue: null };
+  var DEF = 'week';   // 1,700 pins at once is a blur: start with the next seven days
+  var st = { when: DEF, q: '', boro: '', genres: [], flags: {}, venue: null };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
 
   // --- days: a night runs to 5 AM, so at 2 AM on Saturday "tonight" is still Friday ---
@@ -691,7 +690,7 @@ JS = r"""<script>
         if (d >= isoAt(now) && (inWhen(night) || inWhen(s.n))) (by[d] = by[d] || []).push(s);
       });
     });
-    var days = Object.keys(by).sort(), some = days.slice(0, st.when === 'all' ? 3 : 7);
+    var days = Object.keys(by).sort(), some = days.slice(0, st.when === 'all' || st.when === DEF ? 3 : 7);
     box.hidden = !days.length;
     if (!days.length) return;
     box.innerHTML = '<h2>Still going in the morning</h2><p>Parties open at 6 AM, with when they close.</p>' + some.map(function (d) {
@@ -746,9 +745,9 @@ JS = r"""<script>
   // --- everything together; the address keeps the filters, so a filtered page can be shared ---
   function draw(keepNights) {
     if (!D) return;
-    if (!keepNights) nightsOut = st.when === 'all' ? 2 : 7;
+    if (!keepNights) nightsOut = st.when === 'all' || st.when === DEF ? 2 : 7;
     shown = P.filter(function (s) { return match(s); });
-    var any = st.when !== 'all' || st.q || st.boro !== '' || st.genres.length || st.venue != null || Object.keys(st.flags).some(function (k) { return st.flags[k]; });
+    var any = st.when !== DEF || st.q || st.boro !== '' || st.genres.length || st.venue != null || Object.keys(st.flags).some(function (k) { return st.flags[k]; });
     $('dp-count').textContent = shown.length.toLocaleString() + (shown.length === 1 ? ' party' : ' parties') + (st.venue != null ? ' at ' + V[st.venue].n : '') + (st.when.length === 10 ? ' on ' + longDay(st.when) : '');
     $('dp-reset').hidden = !any;
     all('[data-when]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.when === st.when)); });
@@ -757,7 +756,7 @@ JS = r"""<script>
     drawList(); drawMorning(); drawMap();
     if (root.dataset.view === 'month') drawMonth();
     var h = [];
-    if (st.when !== 'all') h.push('when=' + st.when);
+    if (st.when !== DEF) h.push('when=' + st.when);
     if (st.boro !== '') h.push('boro=' + D.boros[+st.boro].toLowerCase().replace(/\W+/g, '-'));
     if (st.genres.length) h.push('genre=' + st.genres.map(function (g) { return D.genres[g][0]; }).join(','));
     Object.keys(st.flags).forEach(function (k) { if (st.flags[k]) h.push(k + '=1'); });
@@ -774,16 +773,17 @@ JS = r"""<script>
   function readHash() {
     location.hash.slice(1).split('&').forEach(function (kv) {
       var k = kv.split('=')[0], v = decodeURIComponent(kv.split('=')[1] || '');
-      if (k === 'when' && /^(today|tomorrow|weekend|week|\d{4}-\d\d-\d\d)$/.test(v)) st.when = v;
+      if (k === 'when' && /^(all|today|tomorrow|weekend|week|\d{4}-\d\d-\d\d)$/.test(v)) st.when = v;
       else if (k === 'genre') st.genres = v.split(',').map(function (x) { return D.genres.findIndex(function (g) { return g[0] === x; }); }).filter(function (i) { return i >= 0; });
       else if (k === 'boro') { var i = D.boros.findIndex(function (b) { return b.toLowerCase().replace(/\W+/g, '-') === v; }); if (i >= 0) { st.boro = String(i); $('dp-boro').value = st.boro; } }
       else if (k === 'q') { st.q = v.toLowerCase(); $('dp-q').value = v; }
       else if (k === 'view' && /^(map|month)$/.test(v)) root.dataset.view = v;
       else if (/^(free|late|day|phones|young|queer)$/.test(k) && v === '1') st.flags[k] = true;
     });
+    if (st.q && !/when=/.test(location.hash)) st.when = 'all';
   }
-  function reset() { st = { when: 'all', q: '', boro: '', genres: [], flags: {}, venue: null }; $('dp-q').value = ''; $('dp-boro').value = ''; draw(); }
-  function toVenue(i) { st.venue = i; if (map) map.closePopup(); setView('list'); draw(); $('dp-bar').scrollIntoView({ block: 'start' }); }
+  function reset(quiet) { st = { when: DEF, q: '', boro: '', genres: [], flags: {}, venue: null }; $('dp-q').value = ''; $('dp-boro').value = ''; if (quiet !== true) draw(); }
+  function toVenue(i) { st.venue = i; if (st.when === DEF) st.when = 'all'; if (map) map.closePopup(); setView('list'); draw(); $('dp-bar').scrollIntoView({ block: 'start' }); }
 
   // The list as text, for a post or a group chat: one line a party, times, price, age, genre, link
   function asText() {
@@ -811,16 +811,14 @@ JS = r"""<script>
     if (t.dataset.open != null) { var s = P[+t.dataset.open]; return panel && panel.open(cardFor(s)); }
     if (t.dataset.venue != null) { ev.preventDefault(); return toVenue(+t.dataset.venue); }
     if (t.dataset.day) { st.when = t.dataset.day; setView('list'); draw(); return $('dp-count').scrollIntoView({ block: 'center' }); }
-    if (t.dataset.when) { st.when = st.when === t.dataset.when ? 'all' : t.dataset.when; st.venue = null; }
+    if (t.dataset.when) { st.when = t.dataset.when; st.venue = null; }
     else if (t.dataset.genre != null) { var g = +t.dataset.genre, at = st.genres.indexOf(g); if (at < 0) st.genres.push(g); else st.genres.splice(at, 1); }
     else if (t.dataset.flag) st.flags[t.dataset.flag] = !st.flags[t.dataset.flag];
     draw();
   });
   var typing = 0;
-  $('dp-q').addEventListener('input', function () { clearTimeout(typing); var v = this.value; typing = setTimeout(function () { st.q = v.trim().toLowerCase(); draw(); }, 160); });
+  $('dp-q').addEventListener('input', function () { clearTimeout(typing); var v = this.value; typing = setTimeout(function () { st.q = v.trim().toLowerCase(); if (st.q && st.when === DEF) st.when = 'all'; draw(); }, 160); });
   $('dp-boro').addEventListener('change', function () { st.boro = this.value; draw(); });
-  var car = $('ch-carousel');
-  if (car) [['ch-prev', -1], ['ch-next', 1]].forEach(function (x) { $(x[0]).addEventListener('click', function () { car.scrollBy({ left: x[1] * car.clientWidth * .9, behavior: 'smooth' }); }); });
 
   // --- the details panel the other pages use (event_panel.py) ---
   var panel = null, hold = document.createElement('div');
@@ -858,6 +856,7 @@ JS = r"""<script>
     readHash();
     setView(root.dataset.view);
     draw();
+    window.addEventListener('hashchange', function () { root.dataset.view = 'list'; reset(true); readHash(); setView(root.dataset.view); draw(); });
   }
   var inline = $('dp-data');
   if (inline) ready(JSON.parse(inline.textContent));
