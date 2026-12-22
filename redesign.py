@@ -109,11 +109,12 @@ def write(base_dir, source_json="events.json"):
 
 def start(base_dir, source_json="events.json"):
     """Builds in a second process: a render takes minutes, so it runs beside the home page's rather than after it."""
+    shutil.rmtree(os.path.join(base_dir, FOLDER), ignore_errors=True)   # if this build fails, yesterday's page doesn't stay up
     return subprocess.Popen([sys.executable, os.path.join(ROOT, "redesign.py"), base_dir, source_json], cwd=ROOT)
 
 
-def finish(process, timeout=1200):
-    """Waits for start(). On failure there's no page, and the rest of the site goes out as usual."""
+def finish(process, timeout=300):
+    """Waits for start(), which has had the whole home page export to work in. On failure there's no page, and the rest of the site goes out as usual."""
     try:
         ok = process.wait(timeout=timeout) == 0
     except subprocess.TimeoutExpired:

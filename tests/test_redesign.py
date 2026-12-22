@@ -1,15 +1,28 @@
 """/redesign/ (redesign.py): one page for both trial layouts, its links pointing at the site root, out of search engines."""
+import contextlib
+import datetime as dt
+import http.server
+import io
+import json
 import os
 import re
+import shutil
+import subprocess
 import sys
 import tempfile
+import threading
 import unittest
 from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import redesign
+import server
 import template
+from scrapers import EASTERN
+from tests.test_hub_filters_browser import _chrome, _free_port
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 RESULTS = {"venues": [{"venue": "Birdland", "events": [
     {"name": "Late Set", "venue": "Birdland", "date": f"2099-05-{d:02}T21:30:00-04:00", "url": "https://example.com/late", "category": "jazz"} for d in range(1, 12)]}]}
@@ -43,6 +56,66 @@ class Redesign(unittest.TestCase):
     def test_a_failed_build_only_warns(self):
         with tempfile.TemporaryDirectory() as tmp:
             self.assertFalse(redesign.finish(redesign.start(tmp, os.path.join(tmp, "missing.json"))))
+
+    def test_a_build_that_cannot_start_never_stops_the_home_page(self):
+        home = "<html>the home page</html>"
+        with tempfile.TemporaryDirectory() as tmp:
+            with open(os.path.join(tmp, "events.json"), "w", encoding="utf-8") as f:
+                json.dump({"venues": [], "weather": {"temp": 1}, "luckyseat": [1]}, f)
+            os.makedirs(os.path.join(tmp, "redesign"))
+            out, was = io.StringIO(), os.getcwd()
+            os.chdir(tmp)
+            try:
+                with mock.patch.object(server, "render_page", return_value=(home, [])), contextlib.redirect_stdout(out), \
+                        mock.patch.object(redesign.subprocess, "Popen", side_effect=OSError("no memory")):
+                    server.export_html("index.html", "events.json")
+            finally:
+                os.chdir(was)
+            with open(os.path.join(tmp, "index.html"), encoding="utf-8") as f:
+                self.assertEqual(f.read(), home)
+            self.assertIn("/redesign/ was not started", out.getvalue())
+            self.assertFalse(os.path.exists(os.path.join(tmp, "redesign")))   # nor does an old copy stay up
+
+    def test_in_a_browser(self):
+        chrome, node = _chrome(), shutil.which("node")
+        if not (chrome and node):
+            self.skipTest("needs node and Chrome")
+        tonight = dt.datetime.now(EASTERN).replace(hour=23, minute=30, second=0, microsecond=0).isoformat()
+        events = [{"name": n, "venue": v, "address": a, "date": tonight, "url": f"https://example.com/{i}", "category": "jazz"} for i, (n, v, a) in enumerate((
+            ("Late Set", "Birdland", "315 W 44th St, New York, NY 10036"), ("Early Trio", "Smalls", "183 W 10th St, New York, NY 10014"), ("Free Jam", "Bar Bayeux", "1066 Nostrand Ave, Brooklyn, NY 11225")))]
+        with tempfile.TemporaryDirectory() as tmp:
+            os.makedirs(os.path.join(tmp, "redesign"))
+            with mock.patch.object(template, "fetch_nyc_weather", return_value=None), mock.patch.object(template, "fetch_luckyseat_nyc", return_value=[]):
+                files = redesign.build({"venues": [{"venue": "Test feed", "events": events}]})
+            for name, text in files:
+                with open(os.path.join(tmp, "redesign", name), "w", encoding="utf-8") as f:
+                    f.write(text)
+
+            class Quiet(http.server.SimpleHTTPRequestHandler):
+                def __init__(self, *a, **k):
+                    super().__init__(*a, directory=tmp, **k)
+
+                def log_message(self, *a):
+                    pass
+
+            httpd = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Quiet)
+            threading.Thread(target=httpd.serve_forever, daemon=True).start()
+            try:
+                proc = subprocess.run([node, os.path.join(ROOT, "tests", "browser", "redesign.mjs"), chrome,
+                                       f"http://127.0.0.1:{httpd.server_address[1]}/redesign/", str(_free_port())], capture_output=True, text=True, timeout=90)
+            finally:
+                httpd.shutdown()
+                httpd.server_close()
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        got = json.loads(proc.stdout.strip().splitlines()[-1])
+        self.assertEqual(got["errors"], [])
+        self.assertTrue(got["phoneThemes"], "on a phone the theme buttons belong in the More menu, not behind it")
+        self.assertTrue(got["wideThemes"])
+        self.assertEqual(got["hours"], 3)
+        self.assertEqual(got["category"], ["?v=b", "#order=category", 0])
+        self.assertEqual(got["categoryAfterReload"], 0)   # B sorted by category stays that way
+        self.assertEqual(got["near"], [0, 3])             # by distance: no leftover hours on top
+        self.assertEqual(got["backToHours"], [True, 0])
 
 
 if __name__ == "__main__":

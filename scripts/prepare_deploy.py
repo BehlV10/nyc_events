@@ -3,7 +3,7 @@
 the source lists out. Also adds tally.js, the anonymous click totals, to every page.
 
 Canaries (canary_events.json): made-up weekly listings, one hidden card per matching day in index.html
-and deferred_days_*.html. Each sits inside its own <template>: browsers keep template contents inert
+and deferred_days_*.html, and in /redesign/'s. Each sits inside its own <template>: browsers keep template contents inert
 (never rendered, never matched by the page's querySelectorAll, so no counts or map pins), while a
 scraper parsing the HTML reads an ordinary event card. (<noscript> is not enough: the homepage clones
 its days from a <template>, where noscript contents become live elements.) Its link
@@ -129,15 +129,16 @@ def plant_canaries(text, canaries):
 def plant(root, canaries=None):
     canaries = load_canaries() if canaries is None else canaries
     total = 0
-    for name in sorted(os.listdir(root)):
-        if name == "index.html" or re.fullmatch(r"deferred_days_\d+\.html", name):
-            path = os.path.join(root, name)
-            with open(path, encoding="utf-8") as f:
-                text, n = plant_canaries(f.read(), canaries)
-            if n:
-                with open(path, "w", encoding="utf-8") as f:
-                    f.write(text)
-                total += n
+    for folder in (root, os.path.join(root, "redesign")):   # the trial layouts (redesign.py) carry every listing too
+        for name in sorted(os.listdir(folder)) if os.path.isdir(folder) else []:
+            if name == "index.html" or re.fullmatch(r"deferred_days_\d+\.html", name):
+                path = os.path.join(folder, name)
+                with open(path, encoding="utf-8") as f:
+                    text, n = plant_canaries(f.read(), canaries)
+                if n:
+                    with open(path, "w", encoding="utf-8") as f:
+                        f.write(text)
+                    total += n
     return total
 
 
