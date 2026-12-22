@@ -71,6 +71,15 @@ def event_slug(e):
     return "-".join(parts)
 
 
+def tag_pages(events, pages):
+    """Mark each event with its page's slug, so the guides' details panel can fetch its picture and description."""
+    slugs = {series_key(p["events"][0]): slug for slug, p in pages.items()}
+    for e in events:
+        slug = slugs.get(series_key(e))
+        if slug:
+            e["_page_slug"] = slug
+
+
 def event_page_index(dated, now=None, window_days=WINDOW_DAYS, max_pages=MAX_PAGES):
     """{slug: {"slug", "events": [...]}} for events in the next window_days, nearest series first.
     Skips movie showtimes, classes and services, sold-out listings and places outside the five boroughs."""
