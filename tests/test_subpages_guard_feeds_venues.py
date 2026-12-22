@@ -172,7 +172,7 @@ class LayoutAndScripts(unittest.TestCase):
         """/edm/ is drawn by comedy_hub (profile "edm"): single-column cards, descriptions trimmed."""
         html = seo.render_hub_page("edm", _dated({"Club Feed": [
             ("Hard Techno All Night", _day_at(1, 23), {"category": "clubbing", "venue": "Nowadays", "description": "Long blurb"})]}), SITE)
-        card = html[html.index('<article class="ch-card">'):]
+        card = html[html.index('<article class="ch-card"'):]
         card = card[:card.index("</article>")]
         self.assertIn("Hard Techno All Night", card)
         self.assertIn('<span class="ch-tag">Techno</span>', card)

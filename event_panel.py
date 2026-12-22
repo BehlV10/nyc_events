@@ -15,6 +15,7 @@ eventPanel(host) wires the panel up; the page tells it how its cards look:
 
 CSS = r"""
   .ev-panel { position:fixed; inset:0 0 0 auto; width:min(460px, 100vw); height:100dvh; max-width:none; max-height:none; margin:0; padding:0; border:0; border-left:1px solid var(--border); background:var(--card); color:var(--fg); overflow-y:auto; overscroll-behavior:contain; font-size:15px; line-height:1.55; }
+  .ev-panel, .ev-panel * { box-sizing:border-box; }
   .ev-panel::backdrop { background:rgba(5,7,12,.55); }
   .ev-panel[open] { animation:ev-in .18s ease-out; }
   @keyframes ev-in { from { transform:translateX(40px); opacity:0; } }
@@ -86,7 +87,7 @@ JS = r"""
     }
     function evIcsText(ev, t) {
       const text = s => String(s || '').replace(/\\/g, '\\\\').replace(/\r?\n/g, ' ').replace(/([,;])/g, '\\$1'), kind = t.allDay ? ';VALUE=DATE' : '';
-      return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//NYC Fun Events//EN', 'BEGIN:VEVENT',
+      return ['BEGIN:VCALENDAR', 'VERSION:2.0', `PRODID:-//${location.hostname || 'events'}//EN`, 'BEGIN:VEVENT',
         `UID:${t.start}-${evFileName(ev.title)}@${location.hostname || 'events'}`, `DTSTAMP:${evCalUTC(new Date())}`,
         `DTSTART${kind}:${t.start}`, `DTEND${kind}:${t.end}`,
         `SUMMARY:${text(ev.title)}`, `LOCATION:${text(ev.venue)}`, `DESCRIPTION:${text(ev.url)}`, ...(ev.url ? [`URL:${String(ev.url).replace(/\s/g, '')}`] : []),
