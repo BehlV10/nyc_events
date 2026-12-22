@@ -89,7 +89,7 @@ class GeocodePass(unittest.TestCase):
             scrapers._apply_geocodes(results, gap=0, cache_path=os.path.join(d, "c.json"))
 
     def test_resident_advisor_placeholder_and_rounded_pins(self):
-        e = {"venue": "Keybar", "address": "143 Troutman Street, Brooklyn, NY 11206", "lat": 41.0, "lng": -74.0}
+        e = {"venue": "Corner Club", "address": "143 Troutman Street, Brooklyn, NY 11206", "lat": 41.0, "lng": -74.0}
         r = {"venue": "Grey Lady", "address": "77 Delancey St, New York, NY 10002", "lat": 40.72, "lng": -73.99}
         lost = {"venue": "Grey Dog", "address": "9 Nowhere St, New York, NY 10002", "lat": 40.72, "lng": -73.99}
         self._run([{"venue": "RA", "events": [e, r, lost]}],

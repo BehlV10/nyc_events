@@ -3829,6 +3829,13 @@ def _ticketmaster_key():
     return key
 
 
+def _ticketing_address(street, city, postal):
+    """"222 W 51st St, New York, NY 10019" from a ticketing API's separate fields, or None unless the first one
+    is a street address (some venues only say "Broadway at 50th" or repeat their name)."""
+    line = ", ".join(p for p in ((street or "").strip(" ,"), (city or "").strip(), f"NY {postal or ''}".strip()) if p)
+    return line if re.match(r"\s*\d", street or "") and nyc_geo.extract_address(line) else None
+
+
 def scrape_ticketmaster_nyc(_url, _ua):
     """Ticketmaster Discovery API for NYC venues (MSG, Barclays, Webster Hall, Bowery, etc.)."""
     api_key = _ticketmaster_key()
@@ -3980,6 +3987,7 @@ def scrape_ticketmaster_nyc(_url, _ua):
                     "image": best_img,
                     "url": ev.get("url"),
                     "venue": venue,
+                    "address": _ticketing_address((vobj.get("address") or {}).get("line1"), city_name, vobj.get("postalCode")),
                     "lat": lat,
                     "lng": lng,
                     "price": price,
@@ -4707,6 +4715,7 @@ def scrape_seatgeek_nyc(_url, _ua):
                     "time_unknown": bool(ev.get("time_tbd") or ev.get("date_tbd")),  # SeatGeek parks these at 3:30AM
                     "url": ev.get("url"),
                     "venue": venue,
+                    "address": _ticketing_address(v_obj.get("address"), city, v_obj.get("postal_code")),
                     "lat": lat,
                     "lng": lng,
                     "price": price,
@@ -22905,38 +22914,120 @@ def _apply_same_page_pins(results):
     return n
 
 
-def _apply_learned_pins(results):
-    """Copy a venue's pin to its unpinned events from other feeds: Ticketmaster knows where
-    "Chelsea Piers" is even when DoNYC only says the name. A name is used only when the pins
-    seen for it agree (80% within ~150 m)."""
+_AT_VENUE_RE = re.compile(r"(?:\bat\b|@)\s+(?=\S)", re.I)
+
+
+_AFTER_VENUE_WORDS = {"in", "on", "by", "with", "w", "ft", "feat", "featuring", "for", "from", "presents"}
+# A corner, an entrance or a spot inside a park is more exact than the street address of the whole place
+_SPOT_RE = re.compile(r"\bentrance\b|\(in |\b(?:st|street|ave|avenue|blvd|boulevard|rd|road)\b\.?\s*(?:&|and|between|bet\.)", re.I)
+
+
+@lru_cache(maxsize=1)
+def _area_names():
+    """Neighborhoods and boroughs: "Chinatown" as a venue is an area, not a place with an address."""
+    names = {nyc_geo._norm_name(part) for area in nyc_geo.neighborhood_boroughs()
+             for part in [area, *re.split(r"[-()]", area)] if part.strip()}
+    boroughs = {"manhattan", "brooklyn", "queens", "bronx", "staten island"}
+    return names | boroughs | {"nyc", "new york", "harlem", "bowery", "midtown", "downtown", "uptown", "lower manhattan",
+                               "midtown manhattan", "upper manhattan", "downtown brooklyn", "times square", "union square"}
+
+
+def _short_venue_key(venue):
+    """The one-word name _venue_key() refuses ("Keybar"), for the stricter test in _known_places()."""
+    v = re.sub(r"^the ", "", nyc_geo._norm_name((venue or "").split("(")[0]))
+    return v if len(v) >= 5 and " " not in v and v not in _GENERIC_VENUE_KEYS and v not in _area_names() else None
+
+
+def _known_places(results):
+    """{venue key: {lat, lng, address, name}} from every listing we can place. Used only when the pins seen
+    for a name agree (80% within ~150 m); a one-word name needs three feeds and no disagreement at all."""
     import venues_geo
-    seen, unpinned = {}, []
+    seen = collections.defaultdict(list)
     for res in results:
+        source = res.get("venue") or ""
         for e in res.get("events") or []:
-            key = _venue_key(e.get("venue"))
-            if not key:
+            key = _venue_key(e.get("venue")) or _short_venue_key(e.get("venue"))
+            if not key or key in _area_names():
                 continue
-            probe = dict(e)
-            probe["_source_venue"] = res.get("venue") or ""
-            geo = venues_geo.resolve_event_geo(probe)
+            geo = venues_geo.resolve_event_geo(dict(e, _source_venue=source))
             if geo:
-                seen.setdefault(key, []).append((geo["lat"], geo["lng"]))
-            elif not nyc_geo.outside_nyc_text(f"{e.get('venue') or ''} {e.get('address') or ''}"):
-                unpinned.append((key, e))
-    table = {}
+                own = e.get("address") or ""
+                address = next((a for a in (own, geo.get("address") or "") if nyc_geo.extract_address(a)), "")
+                # AllEvents repeats the city: "135 Bowery, New York, NY 10013, USA, New York, NY, New York, NY"
+                address = re.sub(r"(,? NY(?: \d{5})?)(?:, (?:USA|United States))?(?:, [A-Z][A-Za-z ]+, NY)+$", r"\1", address)
+                seen[key].append((geo["lat"], geo["lng"], address, source, e["venue"].split("(")[0].strip()))
+    places = {}
     for key, pts in seen.items():
         lat = sorted(p[0] for p in pts)[len(pts) // 2]
         lng = sorted(p[1] for p in pts)[len(pts) // 2]
-        if sum(1 for a, b in pts if abs(a - lat) < 0.0015 and abs(b - lng) < 0.0015) >= 0.8 * len(pts):
-            table[key] = (lat, lng)
+        near = [p for p in pts if abs(p[0] - lat) < 0.0015 and abs(p[1] - lng) < 0.0015]
+        if len(near) < 0.8 * len(pts):
+            continue
+        if " " not in key and (len(near) < len(pts) or len({p[3] for p in pts}) < 3):
+            continue
+        # A park or a plaza is listed under many addresses; a building has one, however feeds spell it
+        spelled = collections.defaultdict(collections.Counter)
+        for p in near:
+            if p[2]:
+                m = nyc_geo._ADDR_RE.search(p[2])
+                spelled[(m.group(1), *nyc_geo._street_key(m.group(2)))][p[2]] += 1
+        same = max(spelled.values(), key=lambda c: sum(c.values()), default=collections.Counter())
+        agreed = same and sum(same.values()) >= 0.8 * sum(sum(c.values()) for c in spelled.values())
+        address = max(same, key=lambda a: (nyc_geo.zip_borough(a) is not None, same[a], -len(a))) if agreed else ""
+        if nyc_geo.park_pin(key):  # Bryant Park's is an office suite on Sixth Avenue
+            address = ""
+        places[key] = {"lat": lat, "lng": lng, "address": address,
+                       "name": collections.Counter(p[4] for p in near).most_common(1)[0][0]}
+    return places
+
+
+def _place_in_title(name, places):
+    """The known venue a title names after "at": "Winter Village at Bryant Park" -> Bryant Park. The name has to
+    end there: "at New York Transit Museum's Grand Central Gallery" is not the museum in Brooklyn."""
+    for m in _AT_VENUE_RE.finditer(name or ""):
+        words = re.sub(r"^the ", "", nyc_geo._norm_name(name[m.end():])).split()
+        for size in range(min(len(words), 8), 0, -1):
+            place = places.get(" ".join(words[:size]))
+            if place and (size == len(words) or words[size] in _AFTER_VENUE_WORDS):
+                return place
+    return None
+
+
+def _apply_learned_pins(results):
+    """Copy a venue's pin and street address to its listings from feeds that only give the name:
+    Ticketmaster knows where "Chelsea Piers" is even when DoNYC does not. A listing with no venue at all
+    is placed from its title. Returns how many listings got a pin."""
+    import venues_geo
+    places = _known_places(results)
     n = 0
-    for key, e in unpinned:
-        if key in table:
-            named = venues_geo._named_borough(f"{e.get('venue') or ''} {e.get('address') or ''}".lower())
-            if named and nyc_geo.borough_at(*table[key]) != named:
-                continue  # "Central Library (Prospect Park)" is not Queens' Central Library
-            e["lat"], e["lng"] = table[key]
-            n += 1
+    for res in results:
+        source = res.get("venue") or ""
+        for e in res.get("events") or []:
+            text = f"{e.get('venue') or ''} {e.get('address') or ''}"
+            if nyc_geo.outside_nyc_text(text):
+                continue
+            geo = venues_geo.resolve_event_geo(dict(e, _source_venue=source))
+            place = places.get(_venue_key(e.get("venue")) or _short_venue_key(e.get("venue")))
+            if not place and not geo and not e.get("address") and (
+                    _NO_VENUE_RE.match(e.get("venue") or "") or e.get("venue") == source) \
+                    and not nyc_geo.outside_nyc_text(e.get("name") or ""):
+                place = _place_in_title(e.get("name"), places)
+                if place:
+                    e["venue"] = place["name"]
+            if not place:
+                continue
+            if not geo:
+                named = venues_geo._named_borough(text.lower())
+                if named and nyc_geo.borough_at(place["lat"], place["lng"]) != named:
+                    continue  # "Central Library (Prospect Park)" is not Queens' Central Library
+                e["lat"], e["lng"] = place["lat"], place["lng"]
+                n += 1
+            elif venues_geo._km(geo["lat"], geo["lng"], place["lat"], place["lng"]) > 0.3:
+                continue  # another branch of the same name
+            if place["address"] and not nyc_geo.extract_address(text) and not _SPOT_RE.search(text) \
+                    and nyc_geo.city_level_only(e.get("address") or "New York", e.get("venue")) \
+                    and not (geo and nyc_geo.extract_address(geo.get("address") or "")):
+                e["address"] = place["address"]
     return n
 
 
