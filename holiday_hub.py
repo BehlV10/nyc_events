@@ -138,7 +138,7 @@ def collapse_runs(dated, series_key, show_dates=3):
             if label not in days:
                 days.append(label)
         if days:
-            more = f" and {len(days) - show_dates} more dates" if len(days) > show_dates else ""
+            more = f" and {len(days) - show_dates} more date{'s' if len(days) - show_dates != 1 else ''}" if len(days) > show_dates else ""
             first = {**first, "_also": f"Also {' · '.join(days[:show_dates])}{more}."}
         out.append(first)
     return out

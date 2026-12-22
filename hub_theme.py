@@ -29,7 +29,7 @@ THEME_TOGGLE_HTML = ('<button type="button" class="hub-theme-toggle" id="hub-the
 # one schedule holds what was saved anywhere on the site.
 SITE_JS = """<script>
 (function () {
-  var nav = document.querySelector('.hub-nav'), cur = nav && nav.querySelector('a.active');
+  var nav = document.querySelector('.hub-nav-links') || document.querySelector('.hub-nav'), cur = nav && nav.querySelector('a.active');
   if (cur) nav.scrollLeft += cur.getBoundingClientRect().left - nav.getBoundingClientRect().left - (nav.clientWidth - cur.offsetWidth) / 2;
   var main = document.querySelector('main');
   if (main) {
@@ -116,7 +116,7 @@ THEME_TOGGLE_JS = SITE_JS + """<script>
 # Shared shell (header, cards, chips, footer) in light mode. The dark palette is the default in _HUB_CSS.
 # Goes with SITE_JS, for every page that has the shared header
 MORE_CSS = """
-  .hub-more-btn { flex:0 0 auto; position:sticky; right:0; border:1px solid var(--border); background:var(--card); color:var(--fg); font:inherit;
+  .hub-more-btn { flex:0 0 auto; border:1px solid var(--border); background:var(--card); color:var(--fg); font:inherit;
     font-weight:700; padding:5px 13px; border-radius:999px; cursor:pointer; white-space:nowrap; }
   .hub-more-btn:hover { border-color:var(--accent); }
   .hub-more-panel { display:none; inset:0; margin:auto; width:min(860px, calc(100vw - 24px)); max-height:min(86vh, 720px); overflow-y:auto; border:1px solid var(--border);
@@ -149,6 +149,11 @@ SITE_CSS = MORE_CSS + """
     font-weight:700; font-size:14px; padding:12px 18px; border-radius:999px; text-decoration:none; box-shadow:0 6px 20px rgba(0,0,0,.35); }
   .my-schedule-pill[hidden] { display:none; }
   .hub-guide-card-info > span { display:block; font-size:12.5px; color:var(--muted); line-height:1.35; }
+  /* The links scroll beside the More button and fade out before it; the padding lets the last one clear the fade */
+  .hub-nav-links { display:flex; align-items:center; gap:6px; flex:0 1 auto; min-width:0; overflow-x:auto; scrollbar-width:none; padding-right:28px;
+    -webkit-mask-image:linear-gradient(to left, transparent, #000 28px); mask-image:linear-gradient(to left, transparent, #000 28px); }
+  .hub-nav-links::-webkit-scrollbar { display:none; }
+  .hub-nav-links > a { white-space:nowrap; flex-shrink:0; }
   .hub-more-guides h2 + .hub-hoods + h2 { margin-top:28px; }
   .hub-hoods { display:flex; flex-wrap:wrap; gap:8px; margin:0; }
   .hub-hoods a { padding:8px 14px; border:1px solid var(--border); border-radius:999px; background:var(--card); color:var(--fg); text-decoration:none; font-size:13.5px; font-weight:600; }
@@ -156,7 +161,7 @@ SITE_CSS = MORE_CSS + """
   .hub-hoods a span { color:var(--muted); font-weight:500; }
   @media (max-width:760px) {
     .hub-nav a { min-height:44px; display:inline-flex; align-items:center; padding-left:14px !important; padding-right:14px !important; }
-    .hub-more-btn { min-height:44px; box-shadow:-12px 0 12px -6px var(--bg); }
+    .hub-more-btn { min-height:44px; }
     .hub-theme-toggle { width:44px !important; height:44px !important; }
     .hub-hoods a { min-height:44px; display:inline-flex; align-items:center; gap:5px; }
     footer a { padding:10px 4px !important; }

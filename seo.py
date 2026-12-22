@@ -960,7 +960,8 @@ def _hub_nav(active_slug, prefix="../"):
     if active_slug and active_slug not in seen and (active_slug in HUBS or active_slug in _NAV_CURRENT_LABELS):
         label = _NAV_CURRENT_LABELS.get(active_slug) or HUBS[active_slug]["title"].replace(" in NYC", "").replace(" Calendar", "")
         links.append(f'<a href="{prefix}{active_slug}/" class="active" aria-current="page">{escape(label)}</a>')
-    return "\n    ".join(links) + guide_hubs.more_menu_html(prefix, active_slug)
+    # Only the links scroll sideways; More sits beside them, so it never covers one
+    return '<div class="hub-nav-links">' + "\n    ".join(links) + "</div>" + guide_hubs.more_menu_html(prefix, active_slug)
 
 
 def _series_key(e):
@@ -985,7 +986,7 @@ def _collapse_series(events, show_dates=3):
             if label not in days and r["_time"].date() != first["_time"].date():
                 days.append(label)
         if days:
-            more = f" and {len(days) - show_dates} more dates" if len(days) > show_dates else ""
+            more = f" and {len(days) - show_dates} more date{'s' if len(days) - show_dates != 1 else ''}" if len(days) > show_dates else ""
             first = {**first, "_also": f"Also {' · '.join(days[:show_dates])}{more}."}
         out.append(first)
     return out

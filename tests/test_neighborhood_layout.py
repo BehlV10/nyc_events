@@ -5,6 +5,7 @@ import os
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -101,6 +102,35 @@ class Page(unittest.TestCase):
             self.assertIn("prospect-heights", N.neighbors_of("crown-heights", hoods))
         finally:
             N._listed = orig
+
+    def test_combined_page_covers_its_parts(self):
+        slugs = ("prospect-heights", "prospect-park", "park-slope", "crown-heights", "harlem", "east-harlem")
+        hoods = {s: {"slug": s, "events": [], "near": {}} for s in slugs}
+        hoods["prospect-heights"]["near"] = {"prospect-park": 9, "park-slope": 2}
+        with mock.patch.object(N, "_listed", lambda s, h: True):
+            for slug in ("prospect-heights", "crown-heights", "park-slope"):
+                self.assertNotIn("prospect-park", N.neighbors_of(slug, hoods))
+                self.assertNotIn('href="../prospect-park/"', N._others_html(slug, hoods))
+            self.assertIn("park-slope", N.neighbors_of("prospect-heights", hoods))
+            # a name inside another name isn't a part of it
+            self.assertIn("harlem", N.neighbors_of("east-harlem", hoods))
+
+    def test_nearby_list_is_styled_and_spaced(self):
+        hoods = {s: {"slug": s, "events": [], "near": {}} for s in ("prospect-heights", "park-slope")}
+        with mock.patch.object(N, "_listed", lambda s, h: True):
+            html = N._others_html("prospect-heights", hoods)
+        self.assertIn('<ul class="hub-hoods">', html)
+        self.assertIn("Park Slope <span>Brooklyn · 0 this week</span>", html)
+
+    def test_more_dates_wording(self):
+        from datetime import datetime, timedelta
+        import holiday_hub
+
+        first = datetime(2030, 1, 1, 20)
+        for extra, want in ((4, "and 1 more date."), (5, "and 2 more dates.")):
+            run = [{"name": "Tour", "venue": "Hall", "_time": first + timedelta(days=i)} for i in range(extra + 1)]
+            self.assertTrue(seo._collapse_series(run)[0]["_also"].endswith(want))
+            self.assertTrue(holiday_hub.collapse_runs(run, seo._series_key)[0]["_also"].endswith(want))
 
     def test_row_matches_record(self):
         r = {"id": "abc", "d": "2030-01-02", "t": "2030-01-02T20:00:00-05:00", "w": "8:00", "m": "PM", "n": "A <Show>",
