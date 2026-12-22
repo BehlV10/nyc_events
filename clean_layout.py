@@ -242,7 +242,9 @@ CSS = r"""
   .search-day { padding:4px 20px 12px; }
   .search-day h3, .search-head h2, .ongoing h2 { font-family:var(--head); font-size:25px; line-height:1.1; }
   .search-day h3 { padding:10px 0 6px; margin:0; }
-  .ongoing ul { list-style:none; margin:0; padding:0; }
+  .ongoing ul { padding:4px 18px !important; }
+  .ongoing .event:first-child { border-top:0 !important; }
+  .ongoing .hint a { color:var(--accent); }
 
   /* Hour by hour */
   .hour { display:grid; grid-template-columns:84px minmax(0, 1fr); gap:0 18px; border-top:1px solid var(--border-hover); }
@@ -261,16 +263,22 @@ CSS = r"""
 
   /* The details panel's extra lines */
   .ev-body .cl-facts { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:0 0 10px; }
+  .ev-where .venue-link + .subarea-tag::before { content:"· "; }
   .ev-body .cl-facts > * { margin:0; }
   .ev-body .cl-onmap { min-height:36px; padding:0 12px; border:1px solid var(--border); border-radius:9px; background:none; color:var(--accent); font:inherit; font-size:14px; font-weight:600; cursor:pointer; }
 
   @media (max-width:1180px) and (min-width:861px) {
-    .cl-find { flex-basis:100%; max-width:none; }
-    .cl-find .search-status { position:static; }
+    .cl-find { flex:1 1 150px; }
+    .cl-bar .cl-btn, .cl-bar .quick-btn, .cl-bar .map-toggle-btn { padding:0 9px; font-size:13.5px; }
+    /* Two lines per event: title and price, then the venue */
+    .event, .event:hover, [data-layout="hours"] .hour .event { grid-template-columns:68px minmax(0, 1fr) auto 34px; }
+    .event .venue-tag { grid-area:2 / 2 / 3 / 4; }
+    .event .cost { grid-area:1 / 3; } .event .star-btn { grid-area:1 / 4 / 3 / 5; }
   }
+  @media (max-width:960px) and (min-width:861px) { .cl-find { flex-basis:100%; max-width:none; } }
   @media (min-width:861px) {
     body.map-open .layout { grid-template-columns:minmax(0, 1fr); }
-    body.map-open .event { grid-template-columns:70px minmax(0, 1fr) auto 34px; }
+    body.map-open .event, body.map-open .event:hover, [data-layout="hours"] body.map-open .hour .event { grid-template-columns:68px minmax(0, 1fr) auto 34px; }
     body.map-open .event .venue-tag { grid-area:2 / 2 / 3 / 4; }
     body.map-open .event .cost { grid-area:1 / 3; } body.map-open .event .star-btn { grid-area:1 / 4 / 3 / 5; }
     body.map-open #map-view-wrapper { top:calc(var(--cl-top) + var(--cl-h, 59px) + 10px) !important; grid-row-start:1 !important; }
@@ -327,7 +335,7 @@ CSS = r"""
     body.cl-desc .event .desc { grid-area:3 / 2 / 4 / 5; font-size:13px; }
     .event .pick { font-size:12px; margin-left:6px; }
     .hour { display:block; }
-    .hour-n { top:calc(var(--cl-h, 60px) + 33px); z-index:1; display:flex; align-items:baseline; gap:4px; padding:7px 0 3px; background:var(--card); font-size:31px; }
+    .hour-n { top:calc(var(--cl-h, 60px) + 28px); z-index:1; display:flex; align-items:baseline; gap:4px; padding:7px 0 3px; background:var(--card); font-size:31px; }
     .hour-n small { font-size:17px; margin:0; } .hour-n span { margin:0 0 0 6px; }
     .search-day { padding:2px 12px 10px; }
   }

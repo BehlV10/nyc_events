@@ -30,6 +30,13 @@ if which == "look":
     add("ledger-desktop-active", "ledger", D, do="document.querySelector('[data-menu=more]').click(); document.querySelector('.genre-chk[value=jazz_blues]').click(); document.getElementById('picks-only-chk').click(); document.getElementById('picks-only-chk').click(); document.getElementById('skip-soldout-chk').click()")
     add("before-phone", "before", P)
     add("before-phone-list", "before", P, do="toList(700)")
+    add("before-m-simple", "before", P, do="(async () => { document.getElementById('btn-simple-view').click(); return measure(); })()", shot=False)
+    add("before-simple", "before", P, do="document.getElementById('btn-simple-view').click(); toList(700)")
+    add("ledger-ongoing", "ledger", D, do="(async () => { document.querySelector('.ongoing').scrollIntoView(); await nap(500); scrollBy(0, -140); })()")
+    add("before-desktop", "before", D)
+    add("before-desktop-list", "before", D, do="toList(500)")
+    add("before-desktop-light", "before", D, theme="light", do="toList(500)")
+    add("before-phone-light", "before", P, theme="light", do="toList(300)")
     for pg in ("before", "ledger", "hours"):
         add(f"{pg}-m-phone", pg, P, do="measure()", shot=False)
         add(f"{pg}-m-small", pg, dict(w=390, h=664), do="measure()", shot=False)
