@@ -334,6 +334,21 @@ HUBS = {
         "subtitle": "House, techno, disco, reggaeton, soca, K-pop, emo nights and day parties on one list and one map, with times, prices and phone rules.",
         "badge": "DANCE PARTIES", "query": "#cat=Music+%26+nightlife",
     },
+    "edm": {
+        "title": "NYC EDM, House & Techno Parties", "style": dance_hub.SLUG, "scene": "edm", "limit": dance_hub.CARD_LIMIT,
+        "subtitle": "Raves, club nights and DJ sets in New York City: house, techno, trance, drum & bass and more, with times, prices and a map.",
+        "badge": "EDM", "query": "#cat=Music+%26+nightlife",
+    },
+    "bollywood": {
+        "title": "Bollywood & Desi Parties in NYC", "style": dance_hub.SLUG, "scene": "bollywood", "limit": dance_hub.CARD_LIMIT,
+        "subtitle": "Bollywood nights, bhangra and desi parties in New York City, with times, prices and a map.",
+        "badge": "BOLLYWOOD", "query": "#cat=Music+%26+nightlife&q=bollywood",
+    },
+    "afrobeats": {
+        "title": "Afrobeats & Amapiano Parties in NYC", "style": dance_hub.SLUG, "scene": "afrobeats", "limit": dance_hub.CARD_LIMIT,
+        "subtitle": "Afrobeats, amapiano and afro-fusion nights and day parties in New York City, with times, prices and a map.",
+        "badge": "AFROBEATS", "query": "#cat=Music+%26+nightlife&q=afrobeats",
+    },
     "comedy": {
         "title": "Stand-Up Comedy Shows in NYC", "cats": {"comedy"}, "style": "comedy",
         "limit": comedy_hub.CARD_LIMIT,
@@ -836,7 +851,7 @@ def hub_events(hub, dated, limit=None):
             if not ((is_film and e.get("film_only")) or matches_niche(hub["niche"], e)):
                 continue
         else:
-            if hub.get("style") == dance_hub.SLUG and not dance_hub.is_dance_party(e):
+            if hub.get("style") == dance_hub.SLUG and not (dance_hub.is_dance_party(e) and (not hub.get("scene") or dance_hub.in_scene(e, hub["scene"]))):
                 continue
             cat_ok = True
             if hub.get("cats") or hub.get("bucket"):
@@ -977,7 +992,8 @@ _CORE_NAV_SLUGS = (
 _NAV_CURRENT_LABELS = {"tech": "Tech", "free": "Free", "today": "Today", "this-weekend": "This Weekend",
                        "free-this-weekend": "Free This Weekend", "privacy": "Privacy", "terms": "Terms",
                        "support": "Help", "free-museum-days": "Free Museum Days", "exhibitions": "Exhibitions",
-                       "venues": "Venues", "neighborhoods": "Neighborhoods"}
+                       "venues": "Venues", "neighborhoods": "Neighborhoods",
+                       "edm": "EDM", "bollywood": "Bollywood", "afrobeats": "Afrobeats"}
 
 
 def _hub_nav(active_slug, prefix="../"):
@@ -1260,7 +1276,7 @@ def render_hub_page(slug, dated, site_url=None, max_events=120, info_out=None):
         body_tag = '<body class="camps-hub">'
     elif hub.get("style") == dance_hub.SLUG:
         files_out = info_out.setdefault("files", {}) if info_out is not None else None
-        hero, filters, body = dance_hub.render_body(events, city_of, _is_event_free, files_out=files_out, limit=max_events)
+        hero, filters, body = dance_hub.render_body(events, city_of, _is_event_free, files_out=files_out, limit=max_events, scene=hub.get("scene"))
         extra_head, extra_css, foot_js = dance_hub.HEAD, dance_hub.CSS, dance_hub.JS
         body_tag = f'<body class="comedy-hub ch-{dance_hub.SLUG}">'
     elif hub.get("style") in comedy_hub.PROFILES:  # comedy, music, edm, markets, kids, theater: one layout (comedy_hub.py)
@@ -1621,7 +1637,7 @@ def build_llms_txt(total_events, n_sources, site_url=None, exclude=()):
 
 # Old hub URLs that moved; each gets a stub page that forwards to the new one.
 # old slug -> new slug, optionally with a #fragment the page opens at (used when the old URL had none)
-HUB_REDIRECTS = {"dj-techno-nights-nyc": "dance-parties", "edm": "dance-parties", "comedy-nyc": "comedy",
+HUB_REDIRECTS = {"dj-techno-nights-nyc": "edm", "comedy-nyc": "comedy",
                  # Christmas markets are the "Holiday & Winter" kind on the markets page now
                  "christmas-markets-nyc": "markets-festivals#type=holiday",
                  # The weekend/weekday hubs and guides were date slices of the same picks as Highlights.

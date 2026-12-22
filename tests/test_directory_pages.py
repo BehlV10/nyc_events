@@ -83,7 +83,7 @@ class DirectoryLayout(unittest.TestCase):
 
 
 class MoreMenuPages(unittest.TestCase):
-    OWN_DESIGN = {"exhibitions", "free-museum-days", "film", "summer-camps", "venues", "neighborhoods", "dance-parties"}
+    OWN_DESIGN = {"exhibitions", "free-museum-days", "film", "summer-camps", "venues", "neighborhoods", "dance-parties", "edm", "bollywood", "afrobeats"}
 
     def test_every_page_in_the_more_menu_has_a_full_layout(self):
         import comedy_hub
