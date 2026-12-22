@@ -283,6 +283,15 @@ class EventPanelTest(unittest.TestCase):
     def test_back_button_closes_it(self):
         self.assertIn("window.addEventListener('popstate'", self.SRC)
 
+    def test_share_sends_the_organizers_link(self):
+        """Our page only when the link isn't about this one event (data-sp)."""
+        import event_panel
+        import neighborhood_pages
+        import ux_home
+        self.assertIn("ev.url && !(own && ev.sharePage) ? ev.url : own", event_panel.JS)
+        self.assertIn("sharePage: !!li.dataset.sp", ux_home.HOME_JS)
+        self.assertIn(("sp", "sp"), neighborhood_pages._ROW_DATA)
+
     def test_the_home_page_uses_the_shared_panel(self):
         import event_panel
         import ux_home
