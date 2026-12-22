@@ -183,7 +183,7 @@
    "7:30 PM Alvin Ailey American Dance Theater New York City Center",
    "8:00 PM Eric Benét Sony Hall"
   ],
-  "panelHeight": 381,
+  "panelHeight": 303,
   "listed": 155
  },
  "desktop-chips-cheap": {
@@ -197,7 +197,7 @@
    "9:30 PM How David Lynch Stole Christmas! A Lynchian Holiday x The Red Room The Red Pavilion · $17.28",
    "10:00 PM Mike Servito ALL NIGHT Bossa Nova Civic Club · $10"
   ],
-  "panelHeight": 381,
+  "panelHeight": 342,
   "listed": 257
  },
  "desktop-chips-late": {
@@ -510,7 +510,7 @@
    "7:30 PM Alvin Ailey American Dance Theater New York City Center",
    "8:00 PM Eric Benét Sony Hall"
   ],
-  "panelHeight": 573,
+  "panelHeight": 495,
   "listed": 155
  },
  "phone-chips-cheap": {
@@ -524,7 +524,7 @@
    "9:30 PM How David Lynch Stole Christmas! A Lynchian Holiday x The Red Room The Red Pavilion · $17.28",
    "10:00 PM Mike Servito ALL NIGHT Bossa Nova Civic Club · $10"
   ],
-  "panelHeight": 553,
+  "panelHeight": 514,
   "listed": 257
  },
  "phone-chips-late": {
@@ -538,7 +538,7 @@
    "10:30 PM LeClerc, Robby Slowik, Reggie Conquest, Sarah Adelman, Phil Duckett New York Comedy Club on 4th Street · $9",
    "10:30 PM Catherine Berdie Pete's Candy Store · Free / 1-drink min"
   ],
-  "panelHeight": 514,
+  "panelHeight": 495,
   "listed": 30
  },
  "phone-chips-closing": {
@@ -617,5 +617,271 @@
   "sideways": 0,
   "photos": []
  },
+ "jan12": {
+  "listed": 377,
+  "often": 203,
+  "date": {
+   "title": "Date night",
+   "all": "See all 111 in the list below",
+   "rows": [
+    "6:30 PM Collective Radiance: Damon Locks Black Monument Ensemble / Jimetta Rose presents METTASUN / Victor Campbell / aja monet (Winter Jazzfest) Roulette · $35-$45",
+    "6:30 PM Society Alamo Drafthouse (Downtown Brooklyn)",
+    "7:00 PM Ertegun Jazz Hall of Fame: Celebrating Nancy Wilson with Denise Thimes, George Cables, Rufus Reid and Roy McCurdy Dizzy's Club · $24",
+    "7:00 PM On the Town in Concert Carnegie Hall",
+    "7:00 PM Harold Night: Rhubarb & The Mall & suckdog & Hot FM UCB Theatre · $18.50",
+    "7:30 PM LPR Presents: Messer Chups w/ Nicky Diamonds littlefield (Brooklyn, NY) · $29.46"
+   ],
+   "panelHeight": 342,
+   "listed": 111
+  },
+  "cheap": {
+   "title": "Free or under $20",
+   "all": "See all 169 in the list below",
+   "rows": [
+    "6:00 PM Queer Craft Club Meetup 21-07 41st Ave, Queens County · $15",
+    "6:30 PM In Conversation: Nayland Blake & Dan Nadel Hauser & Wirth, 18th Street (New York, NY) · Free",
+    "7:00 PM Silver Arrow Band DROM (New York) · Free",
+    "7:00 PM Harold Night: Rhubarb & The Mall & suckdog & Hot FM UCB Theatre · $18.50",
+    "7:30 PM AXINE M, ZOSHA WARPEHA + JONATHAN KAISER, POUND OF NAME (LOPEZ/MINISSALI/SHAFIEE) Cassette (New York) · $18.04",
+    "7:30 PM PRETTY MAJOR Hosted by Jay Jurden Union Hall (Brooklyn, NY) · $15.92"
+   ],
+   "panelHeight": 342,
+   "listed": 169
+  },
+  "late": {
+   "title": "Starting at 10 PM or later",
+   "all": "See all 13 in the list below",
+   "rows": [
+    "10:00 PM ESOTEK - BOSSANOVA Bossa Nova Civic Club · Free",
+    "10:00 PM T Blues Band | Spady / Ajamu Terra Blues",
+    "10:00 PM 10PM Comedy Show at The Grisly Pear Greenwich Village Grisly Pear · $10",
+    "10:15 PM Kali Rodriguez-Peña Quartet The Django",
+    "10:30 PM INK & Ebony Riley : A Double Feature Blue Note Jazz Club",
+    "10:30 PM New Joke Night at The Grisly Pear Midtown The Grisly Pear Midtown · $10"
+   ],
+   "panelHeight": 323,
+   "listed": 13
+  },
+  "closing": {
+   "title": "Last chance: closing in the next two weeks",
+   "all": "Show all 11",
+   "rows": [
+    "Wed Jan 13 Array Collective: In the Round Irish Arts Center",
+    "Sat Jan 16 David Fincher: By Design The Paris Theater (Midtown) · $17",
+    "Mon Jan 18 Coumba Samba: Stars and Stripes Whitney Museum of American Art",
+    "Mon Jan 18 Gingerbread NYC Museum of the City of New York",
+    "Mon Jan 18 The Book of Esther in the Age of Rembrandt The Jewish Museum",
+    "Mon Jan 18 The Fifth Annual Gingerbread Nyc: the Great Borough Bake-off at Mcny The Museum of the City of New York (East Harlem) · $23"
+   ],
+   "panelHeight": 303,
+   "listed": 375
+  }
+ },
+ "dec26": {
+  "listed": 631,
+  "often": 230,
+  "date": {
+   "title": "Date night",
+   "all": "See all 148 in the list below",
+   "rows": [
+    "6:00 PM Eyes Wide Shut Museum of the Moving Image · $1.50–$17.50",
+    "6:00 PM COUNTDOWN 2027 COLTRANE FESTIVAL: Tia Fuller with the Countdown Festival Quartet featuring Vincent Herring & Eric Scott Reed Smoke Jazz Club",
+    "6:00 PM DANA LYN - every Saturday in December Barbès · $22.90",
+    "7:00 PM The Stand West Presents: Morgan Jay, Olivia Carter, Todd Barry, & More! The Stand West",
+    "7:00 PM Duchovny UCB Theatre",
+    "8:00 PM Marta Sanchez/Alex LoRe Quartet Bar Bayeux · Free"
+   ],
+   "panelHeight": 323,
+   "listed": 148
+  },
+  "cheap": {
+   "title": "Free or under $20",
+   "all": "See all 238 in the list below",
+   "rows": [
+    "5:00 PM Astronomy: The Winter Sky West 218th Street and Indian Road (Inwood Hill Park) · Free",
+    "6:00 PM Eyes Wide Shut Museum of the Moving Image · $1.50–$17.50",
+    "6:00 PM The Jolly Holidays on Arthur Avenue Arthur Avenue (Bronx Little Italy) · Free",
+    "6:30 PM Kwanzaa : Unity in the Community 59 Wright Street (59 Wright St, Staten Island, NY 10304, USA, Staten Island, NY) · Free",
+    "7:00 PM KRISMUSS Skate and Dance Party Xanadu (New York) · $15",
+    "8:00 PM Marta Sanchez/Alex LoRe Quartet Bar Bayeux · Free"
+   ],
+   "panelHeight": 283,
+   "listed": 238
+  },
+  "late": {
+   "title": "Starting at 10 PM or later",
+   "all": "See all 186 in the list below",
+   "rows": [
+    "10:00 PM COUNTDOWN 2027 COLTRANE FESTIVAL: Tia Fuller with the Countdown Festival Quartet featuring Vincent Herring & Eric Scott Reed Smoke Jazz Club",
+    "10:00 PM All Night: Galcher Lustwerk Nowadays · $20+",
+    "10:00 PM Anané's Nulu Movement with Louie Vega Le Bain",
+    "10:00 PM YAASSSFERATU: Emma X, Kilbourne, Jenna Shaw! House of Yes (New York) · $10.82",
+    "10:30 PM Disco Tehran - End of Year Party Elsewhere Brooklyn (Full Venue) · $36.19",
+    "11:00 PM My Bushwick Romance: An Emo Christmas! Market Hotel"
+   ],
+   "panelHeight": 342,
+   "listed": 186
+  },
+  "closing": {
+   "title": "Last chance: closing in the next two weeks",
+   "all": "Show all 22",
+   "rows": [
+    "Sun Dec 27 Bargemusic Free",
+    "Sun Dec 27 Criterion Presents: Kubrick – a Complete Film Retrospective Museum of the Moving Image (Astoria) · $17.50",
+    "Tue Dec 29 Times Square’s Annual New Year’s Eve Wishing Wall Free",
+    "Thu Dec 31 Columbus Circle Holiday Market",
+    "Thu Dec 31 The Nitehawk Holiday Show Spectacular $15",
+    "Sun Jan 3 Herald Holiday Fair"
+   ],
+   "panelHeight": 342,
+   "listed": 617
+  }
+ },
+ "demo-desktop": {
+  "search": 393,
+  "day": 560,
+  "firstEvent": 744,
+  "listed": 616,
+  "often": 350,
+  "first20": [
+   "Eugene presents Merry Christmas with Dj Lisa Silvio , Savion",
+   "Tomohiro Mori",
+   "Christmas with Champian Fulton [r]",
+   "Mannes School of Music Graduation Recitals, Fall 2026",
+   "Pianist Michael Garin [r]",
+   "Alumni Program – Ballet Classes & Performance",
+   "At the Piano with Martin St Lawrence [r]",
+   "BOOGIE ROCK with Jason Ewald Trio",
+   "COUNTDOWN 2027 COLTRANE FESTIVAL: “The John Coltrane and Joh",
+   "DINHO DINHO",
+   "A Kidman Carol [r]",
+   "Open mic comedy Sunday thru Tuesday beginning 5pm [w]",
+   "The Goated Mic [w]",
+   "The Improv Jam",
+   "IN N' OUT IMPROV JAM [w]",
+   "Lounge Asia New York | International Social Meetup & Easy En",
+   "& Juliet [r]",
+   "A Drunk Christmas Carol - New York [r]",
+   "A Few Good Men [r]",
+   "A View from the Bridge [r]"
+  ],
+  "sideways": 0,
+  "photos": []
+ },
+ "demo-desktop-now": {
+  "top": "",
+  "firstEvent": 690,
+  "photos": []
+ },
+ "demo-desktop-picks": {
+  "top": "picks",
+  "firstEvent": 963,
+  "photos": []
+ },
+ "demo-desktop-strip": {
+  "top": "strip",
+  "firstEvent": 967,
+  "photos": [
+   520,
+   "none",
+   520,
+   520,
+   "none",
+   "not loaded",
+   "not loaded",
+   "not loaded"
+  ]
+ },
+ "demo-desktop-grid": {
+  "top": "grid",
+  "firstEvent": 1167,
+  "photos": [
+   520,
+   "none",
+   520,
+   520,
+   "none",
+   250,
+   520,
+   520
+  ]
+ },
+ "demo-desktop-chips": {
+  "top": "chips",
+  "firstEvent": 744,
+  "photos": []
+ },
+ "demo-desktop-once": 0,
+ "demo-phone": {
+  "search": 270,
+  "day": 459,
+  "firstEvent": 687,
+  "listed": 616,
+  "often": 350,
+  "first20": [
+   "Eugene presents Merry Christmas with Dj Lisa Silvio , Savion",
+   "Tomohiro Mori",
+   "Christmas with Champian Fulton [r]",
+   "Mannes School of Music Graduation Recitals, Fall 2026",
+   "Pianist Michael Garin [r]",
+   "Alumni Program – Ballet Classes & Performance",
+   "At the Piano with Martin St Lawrence [r]",
+   "BOOGIE ROCK with Jason Ewald Trio",
+   "COUNTDOWN 2027 COLTRANE FESTIVAL: “The John Coltrane and Joh",
+   "DINHO DINHO",
+   "A Kidman Carol [r]",
+   "Open mic comedy Sunday thru Tuesday beginning 5pm [w]",
+   "The Goated Mic [w]",
+   "The Improv Jam",
+   "IN N' OUT IMPROV JAM [w]",
+   "Lounge Asia New York | International Social Meetup & Easy En",
+   "& Juliet [r]",
+   "A Drunk Christmas Carol - New York [r]",
+   "A Few Good Men [r]",
+   "A View from the Bridge [r]"
+  ],
+  "sideways": 0,
+  "photos": []
+ },
+ "demo-phone-now": {
+  "top": "",
+  "firstEvent": 629,
+  "photos": []
+ },
+ "demo-phone-picks": {
+  "top": "picks",
+  "firstEvent": 797,
+  "photos": []
+ },
+ "demo-phone-strip": {
+  "top": "strip",
+  "firstEvent": 879,
+  "photos": [
+   520,
+   "none",
+   520,
+   "not loaded",
+   "none",
+   "not loaded",
+   "not loaded",
+   "not loaded"
+  ]
+ },
+ "demo-phone-grid": {
+  "top": "grid",
+  "firstEvent": 1134,
+  "photos": [
+   520,
+   "none",
+   520,
+   520
+  ]
+ },
+ "demo-phone-chips": {
+  "top": "chips",
+  "firstEvent": 687,
+  "photos": []
+ },
+ "demo-phone-once": 0,
  "errors": []
 }
