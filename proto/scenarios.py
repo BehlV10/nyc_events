@@ -34,4 +34,34 @@ if which == "look":
         add(f"{pg}-m-phone", pg, P, do="measure()", shot=False)
         add(f"{pg}-m-small", pg, dict(w=390, h=664), do="measure()", shot=False)
         add(f"{pg}-m-desktop", pg, D, do="measure()", shot=False)
-json.dump(dict(now=NOW, helpers=HELPERS, shots=S), open("scenarios.json", "w"))
+if which == "act":
+    # Every control does what it did: count events after each, then photograph the panel, search, map and active filters.
+    N = "Array.from(document.querySelectorAll('.day:not(.empty):not(.out-of-week) > h2 .count')).reduce((n, e) => n + (parseInt(e.textContent) || 0), 0)"
+    steps = "[['Free', '#quick-free'], ['Free off', '#quick-free'], ['Under $20', '#quick-under20'], ['Under $20 off', '#quick-under20'], ['Brooklyn', '.loc-chip[data-city=brooklyn]'], ['A neighborhood', '#subarea-chips-bar .sub-chip:nth-child(3)'], ['All areas', '.loc-chip[data-city=all]'], ['One type off', '.cat-chk[value=Stage]'], ['Types all', '#cat-all'], ['Music style off', '.genre-chk[value=jazz_blues]'], ['Styles all', '#genre-all'], ['Arts kind off', '.artsub-chk[value=film]'], ['Arts kind on', '.artsub-chk[value=film]'], ['Highlights', '#picks-only-chk'], ['Highlights off', '#picks-only-chk'], ['LGBTQ+', '#lgbtq-only-chk'], ['LGBTQ+ off', '#lgbtq-only-chk'], ['Sold out shown', '#skip-soldout-chk'], ['Sold out hidden', '#skip-soldout-chk'], ['One-time off', '.recur-chk[value=once]'], ['One-time on', '.recur-chk[value=once]'], ['Venues none', '#venue-none'], ['Venues all', '#venue-all'], ['Evening', '[data-window=\"17:00-21:00\"]'], ['Any hour', '#btn-clear-time-window'], ['Several areas: none', '#city-none'], ['Several areas: all', '#city-all'], ['Tomorrow', '[data-when=tomorrow]'], ['Weekend', '[data-when=weekend]'], ['7 days', '[data-when=week]'], ['A day', '#mini-cal-grid .d.has-events:not(.anchor)'], ['Today', '[data-when=today]'], ['By start time', '#btn-by-time'], ['By category', '#btn-view-list'], ['Earlier today', '#btn-toggle-past'], ['Earlier hidden', '#btn-toggle-past'], ['Save one', 'main .event:not(.hidden):not(.over) .star-btn'], ['My Schedule', '#schedule-view'], ['Back', '#schedule-view'], ['Reset', '#btn-reset-filters']]"
+    walk = "(async () => { const out = {}; for (const [n, q] of " + steps + ") { const el = document.querySelector(q); if (!el) { out[n] = 'MISSING'; continue; } el.click(); await nap(n.length > 3 && /day|7/i.test(n) ? 900 : 180); out[n] = " + N + "; } return out; })()"
+    for pg in ("before", "ledger", "hours"):
+        for nm, size in (("d", D), ("p", P)):
+            add(f"{pg}-act-{nm}", pg, size, do=walk, shot=False)
+    for pg in ("before", "ledger"):
+        add(f"{pg}-ids", pg, D, shot=False, do="Array.from(document.querySelectorAll('button[id], input[id], select[id]')).map(e => e.id).sort()")
+    PANEL = "(async () => { await toList(0); const li = Array.from(document.querySelectorAll('main .event.highlighted, main .event')).filter(e => e.offsetHeight > 10 && e.dataset.highlight)[0] || Array.from(document.querySelectorAll('main .event')).find(e => e.offsetHeight > 10); li.querySelector('.what > a').click(); await nap(1500); return document.querySelector('.ev-panel').innerText.slice(0, 700); })()"
+    for pg in ("before", "ledger"):
+        add(f"{pg}-panel", pg, P, do=PANEL)
+    add("ledger-panel-d", "ledger", D, do=PANEL)
+    add("ledger-search", "ledger", D, do="const q = document.getElementById('search-input'); q.focus(); q.value = 'jazz'; q.dispatchEvent(new Event('input'))", wait=2500)
+    add("ledger-search-p", "ledger", P, do="const q = document.getElementById('search-input'); q.focus(); q.value = 'jazz'; q.dispatchEvent(new Event('input'))", wait=2500)
+    add("ledger-find-p", "ledger", P, do="(async () => { await toList(900); document.getElementById('cl-mag').click(); })()")
+    add("ledger-map", "ledger", D, do="document.getElementById('btn-view-map').click()", wait=6000)
+    add("ledger-map-p", "ledger", P, do="document.getElementById('btn-view-map').click()", wait=6000)
+    ACTIVE = "(async () => { for (const q of ['.loc-chip[data-city=brooklyn]', '#quick-free', '#lgbtq-only-chk', '[data-window=\"17:00-21:00\"]']) { document.querySelector(q).click(); await nap(150); } })()"
+    add("ledger-active", "ledger", D, do=ACTIVE)
+    add("ledger-active-p", "ledger", P, do=ACTIVE)
+    add("ledger-desc", "ledger", D, do="document.getElementById('cl-desc').click(); toList(0)")
+    add("ledger-more", "ledger", D, do="document.querySelector('[data-menu=more]').click()")
+    add("ledger-tablet", "ledger", dict(w=820, h=1100), do="toList(200)")
+    add("ledger-laptop", "ledger", dict(w=1024, h=720), do="toList(200)")
+    add("ledger-360", "ledger", dict(w=360, h=740), do="toList(200)")
+    add("hours-stuck", "hours", D, do="toList(900)")
+    for t in ("christmas", "indie", "anime"):
+        add(f"ledger-{t}", "ledger", D, theme=t, do="toList(100)")
+json.dump(dict(now=NOW, helpers=HELPERS, shots=S), open(f"scenarios-{which}.json", "w"))

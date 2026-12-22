@@ -25,6 +25,7 @@ def mode(cfg=None):
 
 
 _PLACE_TAIL_RE = re.compile(r"\s*[,(]\s*(?:New York|Brooklyn|Queens|Bronx|NYC)(?:,?\s*NY)?\s*\)?$", re.I)
+_RANGE_RE = re.compile(r"\d\s*(?:-|–|—|to)\s*\$?\d")
 _MONEY_RE = re.compile(r"\$\s?(\d[\d,]*(?:\.\d{1,2})?)")
 
 
@@ -37,7 +38,7 @@ def short_price(text, free_kind):
     if not nums:
         return ""
     low = min(nums, key=float)
-    return f"${low[:-3] if low.endswith('.00') else low}{'+' if len({float(n) for n in nums}) > 1 else ''}"
+    return f"${low[:-3] if low.endswith('.00') else low}{'+' if len({float(n) for n in nums}) > 1 or _RANGE_RE.search(text) else ''}"
 
 
 def short_venue(name):
@@ -61,8 +62,8 @@ def row(*, li_open, when, more_dates, title_link, venue_html, area, price_full, 
     desc = body if "curator-note" not in body else ""
     return (f'{li_open}<div class="when">{when_html(when)}{more_dates}</div>'
             f'<div class="what">{title_link}{pick_html}</div>'
-            f'<div class="venue-tag">{venue_html}<span class="subarea-tag">{escape(area)}</span>'
-            f'<span class="kind">{escape(kind)}</span><span class="vt2">{other_times}</span></div>'
+            f'<div class="venue-tag"><span class="kind">{escape(kind)}<i> · </i></span>{venue_html}<span class="subarea-tag">{escape(area)}</span>'
+            f'<span class="vt2">{other_times}</span></div>'
             f'<div class="cost">{cost}</div>'
             f'<button type="button" class="star-btn" aria-label="Add to My Schedule">☆</button>'
             f'{desc}<div class="row-more"{" data-cal" if has_cal else ""} hidden>{more}</div></li>')
@@ -141,7 +142,7 @@ CSS = r"""
   .cl-chips .tag-btn.clear { background:none; }
 
   /* Its menus: under their button on a computer, one sheet on a phone */
-  .cl-menus { position:absolute; top:calc(100% + 6px); left:24px; width:min(420px, calc(100vw - 32px)); max-height:min(620px, calc(100dvh - 140px)); display:flex; flex-direction:column; background:var(--card); border:1px solid var(--border-hover); border-radius:14px; box-shadow:0 18px 50px rgba(0,0,0,.45); overflow:hidden; }
+  .cl-menus { position:absolute; top:calc(100% + 6px); left:24px; width:min(420px, calc(100vw - 32px)); max-height:min(620px, var(--cl-room, 70vh)); display:flex; flex-direction:column; background:var(--card); border:1px solid var(--border-hover); border-radius:14px; box-shadow:0 18px 50px rgba(0,0,0,.45); overflow:hidden; }
   .cl-menus[hidden] { display:none; }
   .cl-menus[data-open="date"] { width:min(620px, calc(100vw - 32px)); }
   .cl-menus[data-open="view"] { width:270px; }
@@ -204,7 +205,7 @@ CSS = r"""
   .bucket-head .count { font-size:13px; font-weight:500; }
 
   /* Rows: time, title, venue and area, price or badge, star */
-  .event, .event:hover { display:grid; grid-template-columns:76px minmax(0, 1fr) minmax(0, 330px) 74px 34px; column-gap:14px; align-items:baseline; padding:8px 0; margin:0; border:0 !important; border-top:1px solid var(--border) !important; border-radius:0; background:none; box-shadow:none; font-size:15px; line-height:1.35; }
+  .event, .event:hover { display:grid; grid-template-columns:68px minmax(0, 1fr) minmax(0, 310px) 74px 34px; column-gap:14px; align-items:baseline; padding:8px 0; margin:0; border:0 !important; border-top:1px solid var(--border) !important; border-radius:0; background:none; box-shadow:none; font-size:15px; line-height:1.35; }
   .event:hover { background:var(--card-hover) !important; }
   .event .when { padding:0; text-align:right; color:var(--fg); font-size:15px; font-weight:600; font-variant-numeric:tabular-nums; white-space:nowrap; }
   .event .when i { font-style:normal; font-size:12px; font-weight:500; color:var(--muted); }
@@ -233,8 +234,9 @@ CSS = r"""
   .event .desc { display:none; }
   body.cl-desc .event .desc { display:-webkit-box; grid-column:2 / 4; margin:2px 0 0; font-size:13.5px; }
   .row-more { display:none !important; }
-  .bucket-more { min-height:44px; margin:8px 0 6px; border-width:1px; border-radius:10px; background:none; font-size:14px; color:var(--accent); }
+  .bucket-more { min-height:44px; margin:8px 0 6px; border-width:1px; border-radius:10px; border-color:var(--border-hover); background:none; font-size:14px; font-weight:600; color:var(--fg); }
   .bucket-more:hover { color:var(--bg); }
+  .event.past-time .when::after { content:none; }
   .past-events-banner { margin:8px 0 !important; padding:6px 0 !important; border:0 !important; background:none !important; }
   .near-events-list, .time-list { list-style:none; margin:0; padding:0; }
   .search-day { padding:4px 20px 12px; }
@@ -251,12 +253,11 @@ CSS = r"""
   .hour-n.word { font-size:27px; }
   .hour ul { list-style:none; margin:0; padding:4px 0 10px; }
   .hour .event:first-child { border-top:0 !important; }
-  [data-layout="hours"] .hour .event { grid-template-columns:76px minmax(0, 1fr) minmax(0, 320px) 74px 34px; padding:7px 0; }
-  [data-layout="hours"] .time-stream .event { align-items:start; }
-  [data-layout="hours"] .time-stream .event .venue-tag { white-space:normal; }
-  [data-layout="hours"] .time-stream .event .kind { display:block; font-size:12.5px; font-weight:600; color:var(--row-c, var(--muted)); }
-  [data-theme="light"][data-layout="hours"] .time-stream .event .kind { color:color-mix(in srgb, var(--row-c, #555) 60%, #000); }
-  .hour .bucket-more { width:auto; min-height:36px; margin:4px 0 0; padding:0 14px; }
+  [data-layout="hours"] .hour .event { grid-template-columns:68px minmax(0, 1fr) minmax(0, 340px) 74px 34px; }
+  [data-layout="hours"] .time-stream .event .kind { display:inline; font-weight:600; color:var(--row-c, var(--muted)); }
+  .event .kind i { font-style:normal; font-weight:400; color:var(--muted); }
+  [data-theme="light"][data-layout="hours"] .time-stream .event .kind { color:color-mix(in srgb, var(--row-c, #555) 55%, #000); }
+  .hour .bucket-more { width:auto; min-height:36px; margin:0 0 14px; padding:0 14px; }
 
   /* The details panel's extra lines */
   .ev-body .cl-facts { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:0 0 10px; }
@@ -277,7 +278,7 @@ CSS = r"""
   @media (max-width:860px) {
     :root { --cl-top:0px; }
     .banner-title { font-size:34px; }
-    .layout { grid-template-columns:minmax(0, 1fr); padding:8px 10px 40px; }
+    .layout { grid-template-columns:minmax(0, 1fr); padding:8px 6px 40px; }
     [data-wide] { display:none !important; }
     .cl-btn[data-phone] { display:inline-flex !important; }
     h3[data-phone] { display:flex !important; }
@@ -292,6 +293,7 @@ CSS = r"""
     .cl-ctl .cl-btn { flex:1 1 auto; min-width:0; min-height:44px; padding:0 9px; gap:5px; }
     .cl-ctl .cl-map { flex:0 0 auto; }
     .cl-map .map-toggle-btn { min-height:44px; padding:0 13px; }
+    .cl-bar.stuck .cl-ctl .cl-btn i { display:none; }
     .cl-bar.stuck .cl-mag { display:inline-flex !important; flex:0 0 44px; padding:0; }
     .cl-chips .tag-row { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; }
     .cl-chips .tag-btn { min-height:36px; }
@@ -308,26 +310,25 @@ CSS = r"""
     .cl-price { margin-bottom:16px; } .cl-price .quick-btn { flex:1; }
     .cl-cal .mini-cal-grid .d { padding:11px 0; font-size:14px; }
 
-    .day { padding:0 12px 12px; margin:0; }
+    .day { padding:0 8px 12px 12px; margin:0; }
+    .past-banner-btn { min-height:36px; }
     .day h2 { top:var(--cl-h, 60px); font-size:28px; padding:8px 0 6px; }
     .day h2.stuck { padding:4px 0; } .day h2.stuck .h2-now { font-size:18px; }
     .city-head { min-height:44px; padding:10px 0 0; font-size:23px; }
     .bucket { margin:0 0 0 -12px; padding:0 0 0 9px; border-left-width:3px !important; }
     .bucket-head { min-height:36px; padding:0; }
-    .event, .event:hover, body.map-open .event, [data-layout="hours"] .hour .event { grid-template-columns:62px minmax(0, 1fr) auto 36px; column-gap:9px; padding:8px 0; align-items:baseline; border-left:0 !important; }
-    .event .when { grid-area:1 / 1; font-size:14.5px; } .event .when i { font-size:11px; }
-    .event .what { grid-area:1 / 2; } .event .what > a, [data-theme] .event .what > a { font-size:15.5px; line-height:1.3; display:inline; }
-    .event .cost { grid-area:1 / 3; font-size:14.5px; max-width:86px; }
-    .event .venue-tag, body.simple-view .event .venue-tag, body.map-open .event .venue-tag { grid-area:2 / 2 / 3 / 4; font-size:13.5px; line-height:1.4; }
-    .event .star-btn { grid-area:1 / 4 / 3 / 5; position:relative; top:0; right:0; width:36px; height:36px; margin:0; font-size:20px; }
+    .event, .event:hover, body.map-open .event, [data-layout="hours"] .hour .event { grid-template-columns:58px minmax(0, 1fr) auto 34px; column-gap:8px; padding:7px 0; align-items:baseline; border-left:0 !important; }
+    .event .when { grid-area:1 / 1; font-size:14px; } .event .when i { font-size:11px; }
+    .event .what { grid-area:1 / 2 / 2 / 4; } .event .what > a, [data-theme] .event .what > a { font-size:15px; line-height:1.3; display:inline; }
+    .event .cost { grid-area:2 / 3; font-size:14px; }
+    .event .venue-tag, body.simple-view .event .venue-tag, body.map-open .event .venue-tag { grid-area:2 / 2; font-size:13.5px; line-height:1.4; }
+    .event .star-btn { grid-area:1 / 4 / 3 / 5; position:relative; top:0; right:0; width:34px; height:36px; margin:0; font-size:20px; }
     .event .star-btn::after { content:""; position:absolute; inset:-5px -6px -5px -4px; }
     body.cl-desc .event .desc { grid-area:3 / 2 / 4 / 5; font-size:13px; }
     .event .pick { font-size:12px; margin-left:6px; }
     .hour { display:block; }
     .hour-n { top:calc(var(--cl-h, 60px) + 33px); z-index:1; display:flex; align-items:baseline; gap:4px; padding:7px 0 3px; background:var(--card); font-size:31px; }
     .hour-n small { font-size:17px; margin:0; } .hour-n span { margin:0 0 0 6px; }
-    [data-layout="hours"] .time-stream .event .venue-tag { white-space:nowrap; }
-    [data-layout="hours"] .time-stream .event .kind { display:inline; margin-right:6px; font-size:13px; }
     .search-day { padding:2px 12px 10px; }
   }
 """
@@ -473,6 +474,7 @@ JS_POST = r"""
         menus.style.left = '';
         if (uxPhone.matches) document.body.style.overflow = 'hidden';
         else menus.style.left = `${Math.max(12, Math.min(b.getBoundingClientRect().left, document.documentElement.clientWidth - menus.offsetWidth - 12))}px`;
+        menus.style.setProperty('--cl-room', `${Math.max(260, innerHeight - bar.getBoundingClientRect().bottom - 20)}px`);
         menus.querySelector('.cl-body').scrollTop = 0;
       }
       buttons.forEach(b => b.addEventListener('click', () => openMenu(b)));
@@ -540,7 +542,7 @@ JS_POST = r"""
         h.classList.add('cl');
         const [a, b] = h.textContent.split(' · '), iso = h.closest('[data-date]').dataset.date;
         if (!b) return;
-        const word = iso === todayISO && uxHour(Date.now()) >= 17 ? 'Tonight' : a, wk = /^(Today|Tomorrow|Yesterday)/.test(a) ? DAYS_FULL[parseISO(iso).getDay()] + ', ' : '';
+        const word = iso === todayISO && uxHour(Date.now()) >= 17 ? 'Tonight' : a, wk = /^(Today|Tomorrow|Yesterday)/.test(a) && !/day,/.test(b) ? DAYS_FULL[parseISO(iso).getDay()] + ', ' : '';
         h.innerHTML = `${escapeHTML(word)} <span class="d2">${escapeHTML(wk + b)}</span>`;
       });
       const syncDress = uxSync;

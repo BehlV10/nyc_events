@@ -2,12 +2,12 @@
 //   node proto/shots.mjs <chrome> <port of the static server> <scenarios.json>
 import { spawn } from "node:child_process";
 import { readFileSync } from "node:fs";
-const [,, chromePath, webPort, file] = process.argv;
-const chrome = spawn(chromePath, ["--headless=new", "--no-sandbox", "--remote-debugging-port=9333", "--user-data-dir=/tmp/shots", "--no-first-run",
+const [,, chromePath, webPort, file, port = "9333"] = process.argv;
+const chrome = spawn(chromePath, ["--headless=new", "--no-sandbox", `--remote-debugging-port=${port}`, `--user-data-dir=/tmp/shots${port}`, "--no-first-run",
   "--hide-scrollbars", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "about:blank"], { stdio: "ignore" });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 let targets;
-for (let i = 0; i < 80 && !targets; i++) { try { targets = await (await fetch("http://127.0.0.1:9333/json")).json(); } catch { await sleep(250); } }
+for (let i = 0; i < 80 && !targets; i++) { try { targets = await (await fetch(`http://127.0.0.1:${port}/json`)).json(); } catch { await sleep(250); } }
 const ws = new WebSocket(targets.find(t => t.type === "page").webSocketDebuggerUrl);
 await new Promise(r => (ws.onopen = r));
 let id = 0; const pending = new Map();

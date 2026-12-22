@@ -15,7 +15,7 @@ jobs:
         with: { python-version: "3.12", cache: pip }
       - uses: actions/setup-node@v4
         with: { node-version: "22" }
-      - run: pip install -q -r requirements.txt
+      - run: pip install -q -r requirements.txt && sudo apt-get install -y -q fonts-droid-fallback >/dev/null 2>&1 || true
       - name: Build
         run: |
           git fetch -q --depth 1 origin data
@@ -28,5 +28,8 @@ jobs:
       - name: Look
         run: |
           (cd /tmp/site && python -m http.server 8123 >/dev/null 2>&1 &)
-          python proto/scenarios.py "$(cat proto/which.txt)"
-          sleep 1; node proto/shots.mjs "$(which google-chrome)" 8123 scenarios.json
+          sleep 1; n=9333
+          for w in $(cat proto/which.txt); do
+            python proto/scenarios.py $w; n=$((n+1))
+            node proto/shots.mjs "$(which google-chrome)" 8123 scenarios-$w.json $n > /tmp/$w.log 2>&1 &
+          done; wait; cat /tmp/*.log
