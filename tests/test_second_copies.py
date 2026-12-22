@@ -65,6 +65,24 @@ class SecondCopiesTest(unittest.TestCase):
     def fold(self, *cards, freq=None):
         return [c["venue"] for c in T._fold_second_copies([dict({"_time": WHEN}, **c) for c in cards], freq or {})]
 
+    def test_two_links_to_one_ticket_page(self):
+        a = {"name": "Upcoming Event", "venue": "Comic Strip Live NYC", "_source_venue": "DoNYC Citywide",
+             "url": "https://eventbrite.com/e/upcoming-event-tickets-2002831542057?aff=donyc"}
+        b = {"name": "Ruperto Vanderpool, Carla Oakerson & more!", "venue": "Comic Strip Live (New York, NY)",
+             "_source_venue": "The Comic Strip Comedy Club",
+             "url": "https://www.eventbrite.com/e/ruperto-vanderpool-carla-oakerson-more-tickets-2002831542057"}
+        self.assertEqual(self.fold(a, b), ["Comic Strip Live (New York, NY)"])
+        self.assertEqual(self.fold(b, a), ["Comic Strip Live (New York, NY)"])
+
+    def test_page_id_is_not_a_date_or_a_start_time(self):
+        same = T._page_id("https://smallslive.com/events/34786-happy-hour/")
+        self.assertEqual(same, T._page_id("https://www.smallslive.com/events/34786-in-the-cafe/"))
+        for url in ("https://harvardsquare.com/event/jazz/2026-12-22/", "https://x.org/events/2027/",
+                    "https://tockify.com/midway/detail/619/1798419600000", "https://x.org/events/2026/12/23/festivus", None):
+            self.assertIsNone(T._page_id(url), url)
+        self.assertEqual(T._page_id("https://www.ticketmaster.com/event/010065662DC7DA1C"),
+                         T._page_id("https://www.ticketmaster.com/costa-boston-12-31-2026/event/010065662DC7DA1C"))
+
     def test_offsite_event_is_not_at_the_shop(self):
         got = self.fold(
             {"name": "Offsite Storytime w/ Bess Kalb", "venue": "Books Are Magic", "_source_venue": "Books Are Magic (own calendar)",

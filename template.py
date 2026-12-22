@@ -2183,29 +2183,41 @@ def _same_venue_strict(a, b):
     return bool(w1) and w1 == w2
 
 
-_LISTING_ID_RE = re.compile(r"/(\d{4,})(?:-[^/]*)?/?$")
 _OFFSITE_RE = re.compile(r"(?i)^\W*off-?\s?site\b")
+_PAGE_ID_RES = (
+    ("ticketmaster", re.compile(r"(?i)^(?:[\w-]+\.)*(?:ticketmaster|livenation)\.com/(?:.*/)?event/([0-9a-f]{16})(?:/|$)")),
+    ("eventbrite", re.compile(r"(?i)^(?:[\w-]+\.)*eventbrite\.[a-z.]+/e/(?:[^/]*-)?(\d{9,})/?$")),
+    ("meetup", re.compile(r"(?i)^(?:[\w-]+\.)*meetup\.com/[^/]+/events/(\d{6,})/?$")),
+    # smallslive.com/events/34786-happy-hour. Not a date ("/event/tango/2026-12-22/") or a start time in
+    # milliseconds (tockify.com/<any calendar>/detail/855/1798419600000), which unrelated events share.
+    (None, re.compile(r"(?i)/(?:events?|shows?)/(?!(?:19|20)\d\d(?:[-/]|$))(\d{4,9})(?:-[^/]*)?/?$")),
+)
 
 
-def _listing_ids(e):
-    """{(host, number)} of the event pages a card links: smallslive.com/events/34786-happy-hour and
-    /events/34786-in-the-cafe are one show whose title changed."""
-    out = set()
-    for url in [e.get("url")] + [a.get("url") for a in e.get("_alt_sources") or []]:
-        try:
-            u = urlparse((url or "").strip())
-        except ValueError:
-            continue
-        m = _LISTING_ID_RE.search(u.path)
+def _page_id(url):
+    """(site, number) of one event's own page, the same however its title or address bar text changes:
+    smallslive.com/events/34786-happy-hour and /events/34786-in-the-cafe are one show, retitled."""
+    try:
+        u = urlparse((url or "").strip())
+    except ValueError:
+        return None
+    host = re.sub(r"^www\.", "", u.netloc.lower())
+    for site, rx in _PAGE_ID_RES:
+        m = rx.search(host + u.path)
         if m:
-            out.add((re.sub(r"^www\.", "", u.netloc.lower()), m.group(1)))
-    return out
+            return site or host, m.group(1).lower()
+    return None
+
+
+def _page_ids(e):
+    return {i for i in [_page_id(e.get("url"))] + [_page_id(a.get("url")) for a in e.get("_alt_sources") or []] if i}
 
 
 def _fold_second_copies(cards, word_freq=None):
     """One event still on two cards after merging. Both start within 15 minutes and come from different
     sources, and either:
       - same title, same room: each had merged with a third listing, so they never met;
+      - both link to the same event page (_page_id), in the same room or one of them a guide's copy;
       - a citywide guide names a venue whose own calendar has the show in another room (DoNYC puts every
         SmallsLIVE show at Smalls; the club's calendar says which are at Jazzcultural), by title or page number;
       - a guide with no page for the event (a web search, or the venue's calendar) names another place than the organizer does;
@@ -2217,7 +2229,7 @@ def _fold_second_copies(cards, word_freq=None):
              and not e.get("_time_unknown") and not e.get("_venue_unknown")]
     groups, ids = {}, {}
     for e in timed:
-        ids[id(e)] = _listing_ids(e)
+        ids[id(e)] = _page_ids(e)
         for k in [_title_key(e["name"])] + sorted(ids[id(e)]):
             if k:
                 groups.setdefault(k, []).append(e)
@@ -2229,8 +2241,14 @@ def _fold_second_copies(cards, word_freq=None):
     def copy_of(g, c):
         """Why g is a second copy of c: "twin", "elsewhere" (g has the wrong place), or None."""
         same_title = _title_key(g["name"]) == _title_key(c["name"])
-        if same_title and _same_venue_strict(g, c):
-            return "twin" if guide(g) or not guide(c) else None
+        same_room = _same_venue_strict(g, c)
+        pg, pc = _page_id(g.get("url")), _page_id(c.get("url"))
+        if same_room and (same_title or (pg and pg == pc) or (guide(g) and (pg in ids[id(c)] or pc in ids[id(g)]))):
+            if guide(g) != guide(c):
+                return "twin" if guide(g) else None
+            return "twin" if own_calendar_of(c, c.get("venue")) or not own_calendar_of(g, g.get("venue")) else None
+        if pg and pg == pc and guide(g) and not guide(c):
+            return "elsewhere"  # the organizer's own listing of that page knows where it is
         if _venue_key(g.get("venue")) == _venue_key(c.get("venue")):
             return None
         if guide(g) and not guide(c):
