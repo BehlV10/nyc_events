@@ -1,5 +1,7 @@
 """Sources found missing in a comparison against another NYC listings site (Dec 2026): NYC Trivia
 League bingo nights, Pioneer Works' own data, Sony Hall's calendar and Artwrld gallery openings."""
+import os
+import tempfile
 import unittest
 from datetime import date, datetime, timezone
 
@@ -40,6 +42,33 @@ class NycTriviaLeagueTest(unittest.TestCase):
         bingo = next(e for e in events if e["name"] == "Mixtape Bingo @ Vacations Bar")
         self.assertEqual(bingo["date"], "2026-12-20T23:00:00+00:00")  # Sunday Dec 20, 6 PM
         self.assertEqual(bingo["venue"], "Vacations Bar (Brooklyn)")
+
+    def test_a_bars_page_gives_its_street_address_in_either_order(self):
+        for text, want in (("history East 5th Street 531 New York 10009 NY US Get directions", "531 East 5th Street, New York, NY 10009"),
+                           ("per person! 31st Avenue 33-17 11106 NY US", "33-17 31st Avenue, Queens, NY 11106"),
+                           ("Come by 712 3rd Avenue New York 10017 NY US", "712 3rd Avenue, New York, NY 10017"),
+                           ("Avenue A 170 New York 10009 NY US", "170 Avenue A, New York, NY 10009"),
+                           ("Trivia at 7:30 Get directions", None), ("Main Street 12 Hoboken 07030 NJ US", None)):
+            self.assertEqual(scrapers.parse_trivia_league_address(f"<html><body><p>{text}</p></body></html>"), want)
+
+    def test_bar_pages_are_read_once_and_a_refusal_stops_the_run(self):
+        events = scrapers.parse_nyc_trivia_league(
+            "".join(_ntl_card(b, "Trivia Thursdays, 7pm") for b in ("Bar One", "Bar Two", "Bar Three")), today=date(2026, 12, 15), weeks=1)
+        asked = []
+
+        def fetch(url):
+            asked.append(url)
+            if "two" in url:
+                raise OSError("refused")
+            return "<p>3rd Avenue 712 New York 10017 NY US</p>"
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "a.json")
+            scrapers._trivia_league_addresses(events, "", path=path, fetch=fetch)
+            self.assertEqual([e.get("address") for e in events], ["712 3rd Avenue, New York, NY 10017", None, None])
+            self.assertEqual(len(asked), 2)
+            scrapers._trivia_league_addresses(events, "", path=path, limit=0, fetch=fetch)
+            self.assertEqual(len(asked), 2)
+            self.assertEqual(events[0]["address"], "712 3rd Avenue, New York, NY 10017")
 
 
 def _pw(title, start, end=None, start_time="20:00", slug="show"):

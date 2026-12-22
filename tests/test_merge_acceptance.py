@@ -104,6 +104,23 @@ class SameEventMerges(unittest.TestCase):
             _ev("Brutalismus 3000 (18+)", "SeatGeek NYC", "Knockdown Center", t, url="https://seatgeek.com/b3k"),
         ])), 1)
 
+    def test_en_dash_and_leading_zero_numbers_still_merge(self):
+        """Real Dec 2026 pairs that showed twice: PlentyofParties typed "(25-49)" where Posh had
+        "(25–49)" (en dash, which folding dropped: "2549"), and Posh's "Lyra Rooftop Party 01.01.27"
+        is the venue's own "Lyra Rooftop Party - 1.01" ("01" read as another number than "1")."""
+        t = _day_at(5, 19)
+        self.assertEqual(len(_merge([
+            _ev("Christmas Eve Jewish Speed Wine Tasting & Cheese Social (25-49) @ Some Good Wine",
+                "PlentyofParties (own calendar)", "Some Good Wine", t, category="food"),
+            _ev("Christmas Eve Jewish Speed Wine Tasting & Cheese Social @ Some Good Wine (25\u201349)",
+                "Posh NYC", "Some Good Wine", t, category="food"),
+        ])), 1)
+        t = _day_at(5, 22)
+        self.assertEqual(len(_merge([
+            _ev("Lyra Rooftop Party - 1.01", "Magic Hour Rooftop", "Magic Hour Rooftop (New York)", t, category="clubbing"),
+            _ev("Lyra Rooftop Party 01.01.27", "Posh NYC", "Magic Hour Rooftop Bar & Lounge", t, category="clubbing"),
+        ])), 1)
+
 
 class DifferentEventsStaySeparate(unittest.TestCase):
     def test_same_title_at_two_bars_stays_separate(self):
@@ -149,7 +166,7 @@ class DifferentEventsStaySeparate(unittest.TestCase):
             _ev("COMEDY CONTEST PRELIMINARY ROUND 3", "DoNYC Citywide", "City Winery", t, category="comedy"),
             _ev("NY Comedy Contest Preliminary Round 5", "City Winery NYC", "The Loft at City Winery", t, category="comedy"),
         ])), 2)
-        for ages in (("Ages 27-37", "Ages 36-48"), ("(Ages 27-37)", "(Ages 36-48)")):
+        for ages in (("Ages 27-37", "Ages 36-48"), ("(Ages 27-37)", "(Ages 36-48)"), ("Ages 27\u201337", "Ages 36-48")):
             self.assertEqual(len(_merge([
                 _ev(f"Speed Dating {ages[0]}", "Meetup: Speed Dating", "Tavern 29", t, category="community"),
                 _ev(f"Speed Dating {ages[1]}", "Meetup: Speed Dating", "Tavern 29", t, category="community"),
@@ -185,6 +202,8 @@ class TitleHelpers(unittest.TestCase):
         self.assertEqual(T._title_numbers("Round 3"), {"3"})
         self.assertEqual(T._title_numbers("Ages 27-37"), {"27", "37"})
         self.assertEqual(T._title_numbers("Show 2026"), frozenset())
+        self.assertEqual(T._title_numbers("Ages 25\u201349"), {"25", "49"})   # en dash
+        self.assertEqual(T._title_numbers("Party 01.01.27"), {"1", "27"})
         for t in ("Hunxho (16+)", "CamelPhat 21 and over", "11/06 Rooftop", "Friday, December 11th", "Doors 7:30", "Show at 8pm"):
             self.assertFalse(T._title_numbers(t), t)
 
