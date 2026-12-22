@@ -71,6 +71,13 @@ class AllDayRuns(unittest.TestCase):
         self.assertEqual(T._format_when_base({"_time_unknown": True, **weekly["events"][0]}), "Time TBA")
 
 
+    def test_a_show_run_is_not_all_day(self):
+        run = self._source("New York Theatre Guide", (0, 1, 2))
+        for e in run["events"]:
+            e["category"] = "theater"
+        self.assertEqual(scrapers.mark_all_day_runs([run]), 0)
+
+
 class FillMissingTimes(unittest.TestCase):
     def test_placeholder_times_are_replaced_cached_or_left_unknown(self):
         when = (datetime.now(scrapers.EASTERN) + timedelta(days=3)).replace(hour=12, minute=0, second=0, microsecond=0)
