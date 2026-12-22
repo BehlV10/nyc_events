@@ -2,9 +2,10 @@
 
     /redesign/        A, one line per event
     /redesign/?v=b    B, grouped by hour
+    /redesign/today/  today's page with the same switch on top, so nobody loses the comparison
 
 A and B are the same file: the rows are identical and data-layout, set from the address before anything draws,
-decides the rest. Same events, search, filters, map and saved stars as the home page. Kept out of search engines,
+decides the rest. Today's page is a copy of the finished home page and loads the home page's own later days. Same events, search, filters, map and saved stars as the home page. Kept out of search engines,
 the sitemap and the menus. To take the page down, delete its step in server.export_html and this file.
 """
 import json
@@ -17,6 +18,7 @@ import sys
 ROOT = os.path.dirname(os.path.abspath(__file__))
 
 FOLDER = "redesign"
+TODAY = "today"
 TITLE = "NYC Fun Events: which layout do you like?"
 
 # Links and pictures in the page are relative to the site's front page; this one sits a folder down.
@@ -31,7 +33,7 @@ PICK_LAYOUT = """<script>
 
 SWITCH = """
   <div class="rd-bar" id="rd-bar"><b>Which layout do you like?</b>
-    <nav aria-label="Layouts to compare"><a href="/redesign/" data-v="a">A<span>: one line each</span></a><a href="/redesign/?v=b" data-v="b">B<span>: by hour</span></a><a href="/" data-v="now">Today's page</a></nav>
+    <nav aria-label="Layouts to compare"><a href="/redesign/" data-v="a">A<span>: one line each</span></a><a href="/redesign/?v=b" data-v="b">B<span>: by hour</span></a><a href="/redesign/today/" data-v="now">Today's page</a></nav>
   </div>
 """
 
@@ -50,7 +52,7 @@ SWITCH_CSS = """
 SWITCH_JS = """
     // ---- redesign.py: the switch between the layouts ----
     document.querySelectorAll('.rd-bar a').forEach(a => {
-      if (a.dataset.v === (clHours ? 'b' : 'a')) a.setAttribute('aria-current', 'page');
+      if (a.dataset.v === __HERE__) a.setAttribute('aria-current', 'page');
       a.addEventListener('click', () => { const p = new URLSearchParams(location.hash.slice(1)); p.delete('order'); a.hash = p.toString(); });
     });
 """
@@ -66,15 +68,8 @@ def _swap(html, old, new):
     return html.replace(old, new)
 
 
-def build(data):
-    """The page and its later-day files: [(name, text)]."""
-    import template
-    was = os.environ.get("CLEAN_LAYOUT")
-    os.environ["CLEAN_LAYOUT"] = "ledger"
-    try:
-        html, files = template.render_page(data, split_deferred=True)
-    finally:
-        os.environ.pop("CLEAN_LAYOUT") if was is None else os.environ.update(CLEAN_LAYOUT=was)
+def _on_trial(html, path, here, extra_head=""):
+    """A home page render made into one of the pages compared here: links from the site root, out of search engines, the switch on top."""
     html = re.sub(r'<script type="application/ld\+json">.*?</script>\n?', "", html, flags=re.S)
     html = re.sub(r"<title>.*?</title>", f"<title>{TITLE}</title>", _OG_RE.sub("", html), count=1, flags=re.S)
     html = _rooted(html)
@@ -84,12 +79,31 @@ def build(data):
     html = html.replace("<head>\n", f'''<head>
 <meta name="robots" content="noindex, nofollow">
 <meta property="og:title" content="{TITLE}">
-<meta property="og:url" content="https://nycfunevents.com/{FOLDER}/">
-{PICK_LAYOUT}''', 1)
+<meta property="og:url" content="https://nycfunevents.com/{path}">
+{extra_head}''', 1)
     html = _swap(html, "</style>\n</head>\n<body>\n", f"{SWITCH_CSS}</style>\n</head>\n<body>\n")
     skip = '<a class="skip-link" href="#main">Skip to events</a>\n'
     html = _swap(html, skip, skip + SWITCH)
-    html = _swap(html, "    apply(false);\n  </script>", f"    apply(false);\n{SWITCH_JS}  </script>")
+    return _swap(html, "    apply(false);\n  </script>", f"    apply(false);\n{SWITCH_JS.replace('__HERE__', here)}  </script>")
+
+
+def today_page(home):
+    """Today's page from the finished home page. Its later days and search index are the home page's own files."""
+    home = re.sub(r"(data-index=')(?=[^/'])", r"\1/", home)
+    home = home.replace("&quot;src&quot;: &quot;deferred_days_", "&quot;src&quot;: &quot;/deferred_days_")
+    return _on_trial(home, f"{FOLDER}/{TODAY}/", "'now'")
+
+
+def build(data):
+    """The page and its later-day files: [(name, text)]."""
+    import template
+    was = os.environ.get("CLEAN_LAYOUT")
+    os.environ["CLEAN_LAYOUT"] = "ledger"
+    try:
+        html, files = template.render_page(data, split_deferred=True)
+    finally:
+        os.environ.pop("CLEAN_LAYOUT") if was is None else os.environ.update(CLEAN_LAYOUT=was)
+    html = _on_trial(html, f"{FOLDER}/", "(clHours ? 'b' : 'a')", PICK_LAYOUT)
     return [("index.html", html)] + [(n, _rooted(x) if n.endswith(".html") else x) for n, x in files]
 
 
@@ -113,12 +127,23 @@ def start(base_dir, source_json="events.json"):
     return subprocess.Popen([sys.executable, os.path.join(ROOT, "redesign.py"), base_dir, source_json], cwd=ROOT)
 
 
-def finish(process, timeout=300):
-    """Waits for start(), which has had the whole home page export to work in. On failure there's no page, and the rest of the site goes out as usual."""
+def finish(process, base_dir, home, timeout=300):
+    """Waits for start(), which has had the whole home page export to work in, then adds today's page from the home page's
+    html. If either fails there's no /redesign/ at all, and the rest of the site goes out as usual."""
+    out = os.path.join(base_dir, FOLDER)
     try:
         ok = process.wait(timeout=timeout) == 0
+        if ok:
+            page = today_page(home)
+            os.makedirs(os.path.join(out, TODAY), exist_ok=True)
+            with open(os.path.join(out, TODAY, "index.html"), "w", encoding="utf-8") as f:
+                f.write(page)
     except subprocess.TimeoutExpired:
         process.kill()
+        ok = False
+    except (OSError, ValueError) as exc:
+        print(f"Warning: today's page for /redesign/: {exc}")
+        shutil.rmtree(out, ignore_errors=True)
         ok = False
     print("wrote /redesign/" if ok else "Warning: /redesign/ was not built")
     return ok
