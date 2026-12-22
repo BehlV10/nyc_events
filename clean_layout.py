@@ -262,6 +262,7 @@ CSS = r"""
   .hour .event:first-child { border-top:0 !important; }
   [data-layout="hours"] .hour .event { grid-template-columns:68px minmax(0, 1fr) minmax(0, 340px) 74px 34px; }
   [data-layout="hours"] .time-stream .event .kind { display:inline; font-weight:600; color:var(--row-c, var(--muted)); }
+  [data-layout="hours"] .near-events-list .event .kind { display:none; }   /* the venue and distance need the room */
   .event .kind i { font-style:normal; font-weight:400; color:var(--muted); }
   [data-theme="light"][data-layout="hours"] .time-stream .event .kind { color:color-mix(in srgb, var(--row-c, #555) 55%, #000); }
   .hour .bucket-more { width:auto; min-height:36px; margin:0 0 14px; padding:0 14px; }
