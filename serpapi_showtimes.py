@@ -162,17 +162,25 @@ def refresh(cinemas, path, location, tz, now=None, force=False, log=print):
         return snap
     today = now.astimezone(tz).date()
     theatres, errors, spent = {}, {}, 0
+    old_theatres = snap.get("theatres") or {}
     for c in cinemas:
         try:
             spent += 1
-            theatres[c["name"]] = rows_from_result(_search(key, c, location), c, today, tz)
-            if not theatres[c["name"]]:
+            rows = rows_from_result(_search(key, c, location), c, today, tz)
+            if not rows and not c.get("query") and used + spent < cap:
+                # Google sometimes shows no showtimes box for "<cinema> showtimes" (AMC Empire 25 and
+                # Regal Times Square on Dec 21, 2026); one retry with the address usually brings it back.
+                spent += 1
+                retry = dict(c, query=f"{c['name']} movie times {c.get('address', '')}".strip())
+                rows = rows_from_result(_search(key, retry, location), c, today, tz)
+            theatres[c["name"]] = rows
+            if not rows:
                 errors[c["name"]] = "no showtimes box in Google's results"
         except Exception as err:  # one cinema failing keeps the others
             errors[c["name"]] = str(err)[:200]
-            old = (snap.get("theatres") or {}).get(c["name"])
-            if old:
-                theatres[c["name"]] = old
+        if not theatres.get(c["name"]) and old_theatres.get(c["name"]):
+            # Keep the last good showtimes rather than blank the cinema; past ones drop out on their own.
+            theatres[c["name"]] = old_theatres[c["name"]]
     searches = {m: n for m, n in (snap.get("searches") or {}).items() if m >= month[:4]}
     searches[month] = used + spent
     new = {"fetched_at": now.astimezone(timezone.utc).isoformat(), "searches": searches,
