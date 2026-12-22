@@ -1,0 +1,40 @@
+# PROTOTYPE only (split list and map): takes the before and after pictures on this branch. Never deploys. Goes away with the branch.
+name: Split map pictures
+on:
+  workflow_dispatch:
+concurrency: { group: split-map-pictures, cancel-in-progress: true }
+permissions:
+  contents: write
+jobs:
+  pictures:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { ref: main, path: .base }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install -r requirements.txt
+      - name: Build the page before and after
+        run: |
+          mkdir -p "$RUNNER_TEMP/site" prototype/split-map/shots
+          cp banner.jpg favicon.svg "$RUNNER_TEMP/site/"; cp -r static "$RUNNER_TEMP/site/"
+          python prototype/split-map/build_page.py .base "$RUNNER_TEMP/site/before.html" &
+          python prototype/split-map/build_page.py . "$RUNNER_TEMP/site/after.html"
+          wait
+          python prototype/split-map/build_demo.py "$RUNNER_TEMP/site/after.html" "$RUNNER_TEMP/site/demo.html"
+      - name: Pictures
+        run: |
+          python prototype/split-map/serve.py "$RUNNER_TEMP/site" 8123 &
+          sleep 1; rm -f prototype/split-map/shots/*
+          DEMO=1 PORT=9388 timeout 200 node prototype/split-map/shots.mjs "$(which google-chrome)" http://127.0.0.1:8123 prototype/split-map/shots &
+          timeout 420 node prototype/split-map/shots.mjs "$(which google-chrome)" http://127.0.0.1:8123 prototype/split-map/shots
+          wait %2
+      - name: Keep them on this branch
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add prototype/split-map/shots
+          git commit -m "Split map pictures [skip ci]" || exit 0
+          git pull --rebase origin "$GITHUB_REF_NAME" && git push origin "HEAD:$GITHUB_REF_NAME"
