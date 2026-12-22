@@ -6560,7 +6560,10 @@ def scrape_bookmanager_events(
             if not title or not ts:
                 continue
             try:
-                dt = datetime.fromtimestamp(int(ts), tz=timezone.utc)
+                # The store's clock time, written as if the store were at UTC-7: Bookmanager's own pages show it with
+                # utcOffset(-7) all year, wherever the store is. The seconds are noise ("6:30:38").
+                local = datetime.fromtimestamp(int(ts), tz=timezone(timedelta(hours=-7)))
+                dt = local.replace(second=0, tzinfo=EASTERN).astimezone(timezone.utc)
             except (TypeError, ValueError, OSError):
                 continue
         else:
