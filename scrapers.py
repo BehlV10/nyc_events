@@ -7546,59 +7546,77 @@ _CLOSURE_TITLE_RE = re.compile(
 )
 
 
+def _squarespace_events(items, url, venue=None, address=None, title_strip_re=None, own_location=False, title_prefix=""):
+    """Listings from Squarespace calendar items, the page's (squarespace_pages.py) or the JSON copy's: same fields.
+    title_strip_re: a regex for text a club puts before every title ("WED 8 & 9:30 - Band"), removed so the title
+    matches other listings. own_location: a presenter with no house of its own, so each event's hall and address win.
+    title_prefix: put before every title, for a group whose own titles don't name it ("Pop-Up Performance")."""
+    events, now = [], datetime.now(timezone.utc)
+    for item in items:
+        title = html.unescape(item.get("title") or "").strip()
+        if title_strip_re:
+            title = " ".join(re.sub(title_strip_re, "", title, flags=re.I).split()) or title
+        start_ms = item.get("startDate")
+        if not title or not start_ms or _CLOSURE_TITLE_RE.search(title):
+            continue
+        try:
+            dt = datetime.fromtimestamp(start_ms / 1000.0, tz=timezone.utc)
+        except (OverflowError, OSError, TypeError, ValueError):
+            continue
+        if dt < now:
+            continue
+        entry = {
+            "name": title_prefix + title,
+            "date": dt.isoformat(),
+            "url": urljoin(url, item["fullUrl"]) if item.get("fullUrl") else url,
+            "venue": venue,
+            "price": _squarespace_price(item),
+            "category": "music",
+            **_squarespace_details(item, dt),
+        }
+        if address:
+            entry["address"] = address
+        img_url = _extract_image_url(item.get("assetUrl"))
+        if img_url:
+            entry["image"] = img_url
+        place = item.get("location") or {}
+        if own_location and place.get("addressTitle"):
+            entry["venue"] = place["addressTitle"].strip()
+            entry["address"] = ", ".join(x.strip() for x in (place.get("addressLine1"), place.get("addressLine2")) if x)
+        events.append(entry)
+    return events
+
+
+def squarespace_items(url, ua, tz=EASTERN, days=HORIZON_DAYS):
+    """The events on a Squarespace site's public events page (squarespace_pages.py). tz: where the venue is. days: how
+    far ahead to read the text of events the page shortens."""
+    import squarespace_pages
+    return squarespace_pages.fetch_items(url.split("?")[0], lambda u: fetch_text(u, headers={"User-Agent": ua or UA_CHROME})[1],
+                                         tz, CACHE_DIR, days, stop=_past_run_deadline)
+
+
+def scrape_squarespace_listing(url, ua, venue=None, address=None, title_strip_re=None, own_location=False,
+                               title_prefix="", tz=EASTERN):
+    """A Squarespace calendar, read from its public events page. The settings are _squarespace_events's."""
+    try:
+        return _squarespace_events(squarespace_items(url, ua, tz), url, venue, address, title_strip_re, own_location, title_prefix)
+    except Exception:
+        return []
+
+
 def scrape_squarespace_calendar(url, ua, venue=None, address=None, title_strip_re=None, own_location=False,
                                 title_prefix=""):
-    """Squarespace native JSON calendar API scraper. title_strip_re: a regex for text a club puts
-    before every title ("WED 8 & 9:30 - Band"), removed so the title matches other listings.
-    own_location: a presenter with no house of its own, so each event's hall and address win.
-    title_prefix: put before every title, for a group whose own titles don't name it ("Pop-Up Performance")."""
-    events = []
-    now = datetime.now(timezone.utc)
+    """A Squarespace calendar's JSON copy, which Squarespace's robots.txt closes. Only for the calendars whose public
+    page names no events; the rest use scrape_squarespace_listing. The settings are _squarespace_events's."""
     try:
         json_url = url if "format=json" in url else (url + ("&" if "?" in url else "?") + "format=json")
         resp = _SESSION.get(json_url, headers={"User-Agent": ua}, timeout=12)
         resp.raise_for_status()
         data = resp.json()
-        for item in data.get("upcoming", []) or data.get("items", []):
-            title = html.unescape(item.get("title") or "").strip()
-            if title_strip_re:
-                title = " ".join(re.sub(title_strip_re, "", title, flags=re.I).split()) or title
-            start_ms = item.get("startDate")
-            if not title or not start_ms or _CLOSURE_TITLE_RE.search(title):
-                continue
-            try:
-                dt = datetime.fromtimestamp(start_ms / 1000.0, tz=timezone.utc)
-                if dt < now:
-                    continue
-                iso = dt.isoformat()
-            except Exception:
-                continue
-            full_url = item.get("fullUrl")
-            if full_url and not full_url.startswith("http"):
-                domain = "/".join(url.split("/")[:3])
-                full_url = f"{domain}{full_url}"
-            entry = {
-                "name": title_prefix + title,
-                "date": iso,
-                "url": full_url or url,
-                "venue": venue,
-                "price": _squarespace_price(item),
-                "category": "music",
-                **_squarespace_details(item, dt),
-            }
-            if address:
-                entry["address"] = address
-            img_url = _extract_image_url(item.get("assetUrl"))
-            if img_url:
-                entry["image"] = img_url
-            place = item.get("location") or {}
-            if own_location and place.get("addressTitle"):
-                entry["venue"] = place["addressTitle"].strip()
-                entry["address"] = ", ".join(x.strip() for x in (place.get("addressLine1"), place.get("addressLine2")) if x)
-            events.append(entry)
+        return _squarespace_events(data.get("upcoming", []) or data.get("items", []), url, venue, address,
+                                   title_strip_re, own_location, title_prefix)
     except Exception:
-        pass
-    return events
+        return []
 
 
 _WEEKDAYS = {
@@ -8361,26 +8379,48 @@ def scrape_nyc_for_free(url, ua):
     return events
 
 
+def _skip_small_talk_cards(page):
+    """The events on Skip the Small Talk's shop page: {title, fullUrl, category classes}."""
+    cards = []
+    for card in BeautifulSoup(page, "html.parser").select(".ProductList-item"):
+        link, title = card.select_one("a.ProductList-item-link[href]"), card.select_one(".ProductList-title")
+        if link and title:
+            cards.append({"title": " ".join(title.get_text().split()), "fullUrl": link["href"], "classes": card.get("class") or []})
+    return cards
+
+
+def _skip_small_talk_night(page):
+    """{text, cents} from a night's own page: its text (hour, place) and the price of its first ticket."""
+    soup = BeautifulSoup(page, "html.parser")
+    text, tickets = soup.select_one(".ProductItem-details-excerpt"), soup.select_one("[data-variants]")
+    try:
+        first = json.loads(tickets["data-variants"])[0] if tickets else {}
+    except (IndexError, ValueError):
+        first = {}
+    return {"text": " ".join(text.get_text(" ").split()) if text else "", "cents": first.get("salePrice") or first.get("price") or 0}
+
+
 def scrape_skip_the_small_talk(url, ua):
-    """Skip the Small Talk official NYC events calendar from their Squarespace store."""
-    api_url = "https://www.skipthesmalltalk.com/store?format=json"
-    headers = {"User-Agent": ua or UA_CHROME}
+    """Skip the Small Talk's New York nights. The shop page lists every city's with the date in the title; the hour and
+    the place are on each night's own page."""
+    import squarespace_pages
+    base = "https://www.skipthesmalltalk.com"
+    get = lambda u: fetch_text(u, headers={"User-Agent": ua or UA_CHROME})[1]
     events = []
     seen = set()
     now = datetime.now(EASTERN)
+    last = now.date() + timedelta(days=HORIZON_DAYS)
 
     try:
-        resp = _SESSION.get(api_url, headers=headers, timeout=12)
-        resp.raise_for_status()
-        data = resp.json()
+        cards = _skip_small_talk_cards(get(f"{base}/store"))
     except Exception:
         return []
 
-    for it in data.get("items") or []:
-        cats = it.get("categories") or []
-        if "New York City" not in cats or "Online" in cats:
+    nights = []
+    for it in cards:
+        if "category-new-york-city" not in it["classes"] or "category-online" in it["classes"]:
             continue
-        raw_title = (it.get("title") or "").strip()
+        raw_title = it["title"]
         if not raw_title or raw_title.startswith("[RESCHEDULED") or raw_title.startswith("[CANCELLED"):
             continue
 
@@ -8394,11 +8434,18 @@ def scrape_skip_the_small_talk(url, ua):
         clean_title = raw_title[:dm.start()].strip().rstrip(":")
         if not clean_title:
             clean_title = raw_title
+        try:
+            day = datetime.strptime(date_str, "%A, %B %d, %Y").date()
+        except ValueError:
+            continue
+        if now.date() <= day <= last:
+            nights.append((day, clean_title, urljoin(base, it["fullUrl"])))
 
-        excerpt = it.get("excerpt") or ""
-        soup = BeautifulSoup(excerpt, "html.parser")
-        text = soup.get_text(separator="\n")
-
+    pages = squarespace_pages.read_event_pages([n[2] for n in sorted(nights)], get, CACHE_DIR,
+                                               read=_skip_small_talk_night, stop=_past_run_deadline)
+    for day, clean_title, full_url in nights:
+        night = pages.get(full_url) or {"text": "", "cents": 0}
+        text = night["text"]
         tm = re.search(r"EVENT START-END TIME\s*\|\s*(\d{1,2}):(\d{2})\s*(am|pm)", text, re.IGNORECASE)
         wm = re.search(r"WHERE\s*\|\s*(.+)", text, re.IGNORECASE)
 
@@ -8413,12 +8460,7 @@ def scrape_skip_the_small_talk(url, ua):
                 h = 0
             hour, minute = h, m
 
-        try:
-            dt_naive = datetime.strptime(date_str, "%A, %B %d, %Y")
-            dt = dt_naive.replace(hour=hour, minute=minute, tzinfo=EASTERN)
-        except Exception:
-            continue
-
+        dt = datetime(day.year, day.month, day.day, hour, minute, tzinfo=EASTERN)
         if dt < now - timedelta(hours=3):
             continue
 
@@ -8431,18 +8473,7 @@ def scrape_skip_the_small_talk(url, ua):
                 venue = parts[0]
                 address = raw_where
 
-        price = "$15"
-        cents = it.get("salePriceCents") or it.get("priceCents")
-        if cents:
-            price = f"${cents / 100:.2f}".rstrip("0").rstrip(".")
-        else:
-            vars_list = it.get("variants") or []
-            if vars_list:
-                vp = vars_list[0].get("salePrice") or vars_list[0].get("price")
-                if vp:
-                    price = f"${vp / 100:.2f}".rstrip("0").rstrip(".")
-
-        full_url = "https://www.skipthesmalltalk.com" + it.get("fullUrl", "")
+        price = f"${night['cents'] / 100:.2f}".rstrip("0").rstrip(".") if night["cents"] else "$15"
         key = (clean_title.lower(), dt.strftime("%Y-%m-%d"))
         if key in seen:
             continue
@@ -11591,7 +11622,7 @@ def scrape_united_palace(url, ua, venue="United Palace", address="4140 Broadway,
 def scrape_an_beal_bocht(url, ua, venue="An Beal Bocht Cafe", address="445 W 238th St, Bronx, NY 10463"):
     """An Beal Bocht Cafe (Riverdale, Bronx): Squarespace calendar dropping closure notices."""
     return [
-        e for e in scrape_squarespace_calendar(url, ua, venue=venue, address=address)
+        e for e in scrape_squarespace_listing(url, ua, venue=venue, address=address)
         if not re.search(r"\bclosed\b", e.get("name") or "", re.I)
     ]
 
@@ -11647,8 +11678,8 @@ def scrape_word_up_books(url, ua, venue="Word Up Community Bookshop", address="2
 
 
 def scrape_squarespace_months(url, ua, collection_id, venue=None, address=None, category="film"):
-    """Squarespace GetItemsByMonth API across current + next month (for calendars whose
-    ?format=json only returns the current month, e.g. Maysles Documentary Center)."""
+    """Squarespace GetItemsByMonth API across current + next month (Maysles Documentary Center). Its public page
+    lists the current month only, so reading that instead would lose next month's screenings."""
     origin = "{0.scheme}://{0.netloc}".format(urlparse(url))
     now = datetime.now(timezone.utc)
     today = now.astimezone(EASTERN).date()
@@ -20233,8 +20264,8 @@ _ALL_VENUES = [
     {"name": "The Bell House", "url": "https://www.thebellhouseny.com/shows", "ua": UA_CHROME, "scraper": scrape_bell_house, "default_category": "comedy"},
     {"name": "Littlefield Brooklyn", "url": "https://www.eventbrite.com/api/v3/organizers/18046024060/events/?order_by=start_asc", "ua": UA_CHROME, "scraper": scrape_eventbrite_organizer, "default_category": "comedy"},
     # Brooklyn Paramount is a Live Nation room whose own domains 429 scripts; Ticketmaster NYC covers its full calendar.
-    {"name": "The Broadway (Bushwick)", "url": "https://www.thebroadway.nyc/showcalendar", "ua": UA_CHROME, "scraper": scrape_squarespace_calendar, "default_category": "music"},
-    {"name": "Mama Tried", "url": "https://mamatriedbk.com/upcoming-events", "ua": UA_CHROME, "scraper": scrape_squarespace_calendar, "default_category": "music"},
+    {"name": "The Broadway (Bushwick)", "url": "https://www.thebroadway.nyc/showcalendar", "ua": UA_CHROME, "scraper": scrape_squarespace_listing, "default_category": "music"},
+    {"name": "Mama Tried", "url": "https://mamatriedbk.com/upcoming-events", "ua": UA_CHROME, "scraper": scrape_squarespace_listing, "default_category": "music"},
 
     # Queens
     {"name": "Museum of the Moving Image", "url": "https://movingimage.org/wp-json/tribe/events/v1/events?per_page=50", "ua": UA_CHROME, "scraper": scrape_tribe_events_api, "default_category": "film"},
@@ -20266,7 +20297,7 @@ _ALL_VENUES = [
     {"name": "Whitney Museum of American Art", "url": "https://whitney.org/events", "ua": UA_CHROME, "scraper": scrape_html_cards, "default_category": "art", "kwargs": {"link_re": "^/events/[^/]+$", "venue": "Whitney Museum", "address": "99 Gansevoort St, New York, NY 10014"}},
     {"name": "Brooklyn Botanic Garden", "url": "https://www.bbg.org/visit/calendar", "ua": UA_CHROME, "scraper": scrape_html_cards, "default_category": "outdoors", "kwargs": {"link_re": "/(event|classes)/", "venue": "Brooklyn Botanic Garden", "address": "990 Washington Ave, Brooklyn, NY 11225"}},
     {"name": "BBG Lightscape", "url": "https://www.bbg.org/lightscape", "ua": UA_CHROME, "scraper": scrape_bbg_lightscape, "default_category": "outdoors"},
-    {"name": "Brooklyn Symphony Orchestra", "url": "https://www.brooklynsymphonyorchestra.org/events", "ua": UA_CHROME, "scraper": scrape_squarespace_calendar, "default_category": "music",
+    {"name": "Brooklyn Symphony Orchestra", "url": "https://www.brooklynsymphonyorchestra.org/events", "ua": UA_CHROME, "scraper": scrape_squarespace_listing, "default_category": "music",
      "kwargs": {"venue": "Brooklyn Museum", "address": "200 Eastern Parkway, Brooklyn, NY 11238", "own_location": True,
                 "title_strip_re": r"^[^:]{3,30}:\s*", "title_prefix": "Brooklyn Symphony Orchestra: "}},
     {"name": "Brooklyn Community Board 6", "url": "https://brooklyncb6.cityofnewyork.us/wp-json/tribe/events/v1/events?per_page=50", "ua": UA_CHROME, "scraper": scrape_brooklyn_cb6, "default_category": "community"},
@@ -20362,7 +20393,7 @@ _ALL_VENUES = [
      "kwargs": {"venue": "The Triad Theater", "address": "158 W 72nd St, New York, NY 10023"}},
     {"name": "Zinc Bar (Jazz)", "url": "https://www.zincbar.com/wp-json/tribe/events/v1/events?per_page=50", "ua": UA_CHROME, "scraper": scrape_tribe_events_api, "default_category": "music"},
     {"name": "Trans-Pecos", "url": "https://www.thetranspecos.com/", "ua": UA_CHROME, "scraper": scrape_venuepilot, "default_category": "music"},
-    {"name": "Starr Bar (own calendar)", "url": "https://www.starrbar.com/events", "ua": UA_CHROME, "scraper": scrape_squarespace_calendar, "default_category": "music"},
+    {"name": "Starr Bar (own calendar)", "url": "https://www.starrbar.com/events", "ua": UA_CHROME, "scraper": scrape_squarespace_listing, "default_category": "music"},
     {"name": "Bohemian Hall & Beer Garden (own calendar)", "url": "https://www.bohemianhall.com/events", "ua": UA_CHROME, "scraper": scrape_wix_events, "default_category": "community"},
     {"name": "Mercury Lounge (own calendar)", "url": "https://mercuryeastpresents.com/mercurylounge/", "ua": UA_CHROME, "scraper": scrape_html_cards, "default_category": "music", "kwargs": {"link_re": "^/tm-event/", "venue": "Mercury Lounge", "address": "217 E Houston St, New York, NY 10002", "pages": 5}},
     {"name": "Bowery Ballroom (own calendar)", "url": "https://mercuryeastpresents.com/boweryballroom/", "ua": UA_CHROME, "scraper": scrape_html_cards, "default_category": "music", "kwargs": {"link_re": "^/tm-event/", "venue": "Bowery Ballroom", "address": "6 Delancey St, New York, NY 10002", "pages": 5}},
@@ -20383,12 +20414,12 @@ _ALL_VENUES = [
     {"name": "AllEvents NYC (All)", "url": "https://allevents.in/new%20york/all", "ua": UA_CHROME, "scraper": scrape_jsonld_paged, "default_category": "community", "kwargs": {"pages": 12}},
     {"name": "Jacques Marchais Museum of Tibetan Art", "url": "https://www.tibetanmuseum.org/calendar", "ua": UA_CHROME, "scraper": scrape_wix_events, "default_category": "art"},
     {"name": "City Island Chamber Events", "url": "https://cityislandchamber.org/events/", "ua": UA_CHROME, "scraper": scrape_jsonld, "default_category": "community"},
-    {"name": "Uptown Grand Central (East Harlem)", "url": "https://www.uptowngrandcentral.org/events", "ua": UA_CHROME, "scraper": scrape_squarespace_calendar, "default_category": "community"},
-    {"name": "Lewis Latimer House Museum", "url": "https://latimernow.org/events", "ua": UA_CHROME, "scraper": scrape_squarespace_calendar, "default_category": "art"},
+    {"name": "Uptown Grand Central (East Harlem)", "url": "https://www.uptowngrandcentral.org/events", "ua": UA_CHROME, "scraper": scrape_squarespace_listing, "default_category": "community"},
+    {"name": "Lewis Latimer House Museum", "url": "https://latimernow.org/events", "ua": UA_CHROME, "scraper": scrape_squarespace_listing, "default_category": "art"},
     {"name": "Weeksville Heritage Center", "url": "https://www.weeksvillesociety.org/events", "ua": UA_CHROME, "scraper": scrape_jsonld, "default_category": "art"},
     {"name": "Bronx Arts Ensemble", "url": "https://bronxartsensemble.org/", "ua": UA_CHROME, "scraper": scrape_jsonld, "default_category": "music"},
-    {"name": "Historic Richmond Town", "url": "https://www.historicrichmondtown.org/events", "ua": UA_CHROME, "scraper": scrape_squarespace_calendar, "default_category": "family"},
-    {"name": "King Manor Museum", "url": "https://kingmanor.org/events-1-1-1", "ua": UA_CHROME, "scraper": scrape_squarespace_calendar, "default_category": "art"},
+    {"name": "Historic Richmond Town", "url": "https://www.historicrichmondtown.org/events", "ua": UA_CHROME, "scraper": scrape_squarespace_listing, "default_category": "family"},
+    {"name": "King Manor Museum", "url": "https://kingmanor.org/events-1-1-1", "ua": UA_CHROME, "scraper": scrape_squarespace_listing, "default_category": "art"},
     {"name": "JCC Manhattan", "url": "https://mmjccm.org/events", "ua": UA_CHROME, "scraper": scrape_html_cards, "default_category": "community", "kwargs": {"link_re": "^/events/[^/]+$", "venue": "JCC Manhattan", "address": "334 Amsterdam Ave, New York, NY 10023"}},
     {"name": "Brooklyn Children's Museum", "url": "https://www.brooklynkids.org/", "ua": UA_CHROME, "scraper": scrape_html_cards, "default_category": "family", "kwargs": {"link_re": "^/(events|programs)/[^/]+/?$", "venue": "Brooklyn Children's Museum", "address": "145 Brooklyn Ave, Brooklyn, NY 11213"}},
     {"name": "Flushing Town Hall (own calendar)", "url": "https://www.flushingtownhall.org/events", "ua": UA_CHROME, "scraper": scrape_html_cards, "default_category": "music", "kwargs": {"link_re": "^/show-details/", "venue": "Flushing Town Hall", "address": "137-35 Northern Blvd, Flushing, NY 11354"}},
@@ -20412,11 +20443,11 @@ _ALL_VENUES = [
     {"name": "Roxy Cinema (own calendar)", "url": "https://www.roxycinemanewyork.com/", "ua": UA_CHROME, "scraper": scrape_roxy_cinema, "default_category": "film"},
     {"name": "Rooftop Cinema Club (Midtown)", "url": "https://rooftopcinemaclub.com/new-york/", "ua": UA_CHROME, "scraper": scrape_html_cards, "default_category": "film", "kwargs": {"link_re": "/screenings/", "venue": "Rooftop Cinema Club Midtown"}},
     {"name": "Japan Society", "url": "https://japansociety.org/wp-json/events/v1/data", "ua": UA_CHROME, "scraper": scrape_japan_society, "default_category": "art"},
-    {"name": "Film Noir Cinema", "url": "https://www.filmnoircinema.com/program", "ua": UA_CHROME, "scraper": scrape_squarespace_calendar, "default_category": "film"},
+    {"name": "Film Noir Cinema", "url": "https://www.filmnoircinema.com/program", "ua": UA_CHROME, "scraper": scrape_squarespace_listing, "default_category": "film"},
     {"name": "St. Ann's Warehouse", "url": "https://stannswarehouse.org/wp-json/tribe/events/v1/events?per_page=50", "ua": UA_CHROME, "scraper": scrape_tribe_events_api, "default_category": "theater"},
     {"name": "The Brick Theater", "url": "https://www.bricktheater.com/wp-json/tribe/events/v1/events?per_page=50", "ua": UA_CHROME, "scraper": scrape_tribe_events_api, "default_category": "theater"},
-    {"name": "The Chain Theatre", "url": "https://www.chaintheatre.org/whats-on", "ua": UA_CHROME, "scraper": scrape_squarespace_calendar, "default_category": "theater"},
-    {"name": "The Secret Theatre (LIC)", "url": "https://www.secrettheatre.com/shows-events", "ua": UA_CHROME, "scraper": scrape_squarespace_calendar, "default_category": "theater"},
+    {"name": "The Chain Theatre", "url": "https://www.chaintheatre.org/whats-on", "ua": UA_CHROME, "scraper": scrape_squarespace_listing, "default_category": "theater"},
+    {"name": "The Secret Theatre (LIC)", "url": "https://www.secrettheatre.com/shows-events", "ua": UA_CHROME, "scraper": scrape_squarespace_listing, "default_category": "theater"},
     {"name": "Kupferberg Center for the Arts", "url": "https://www.kupferbergcenter.org/events", "ua": UA_CHROME, "scraper": scrape_html_cards, "default_category": "music", "kwargs": {"link_re": "^/event/", "venue": "Kupferberg Center for the Arts", "address": "65-30 Kissena Blvd, Flushing, NY 11367"}},
     {"name": "Theatre for a New Audience", "url": "https://www.tfana.org/current-season", "ua": UA_CHROME, "scraper": scrape_html_cards, "default_category": "theater", "kwargs": {"link_re": "^/events/", "venue": "Polonsky Shakespeare Center (TFANA)", "address": "262 Ashland Pl, Brooklyn, NY 11217"}},
     {"name": "Brooklyn Bird Club Trips", "url": "https://brooklynbirdclub.org/events/", "ua": UA_CHROME, "scraper": scrape_jsonld, "default_category": "outdoors"},
@@ -20428,7 +20459,7 @@ _ALL_VENUES = [
     {"name": "Myrtle Avenue (Fort Greene/Clinton Hill) Bar & Community Events", "url": "https://myrtleavenue.org/wp-json/tribe/events/v1/events?per_page=50", "ua": UA_CHROME, "scraper": scrape_tribe_events_api, "default_category": "community"},
     {"name": "Flatiron NoMad Partnership Events", "url": "https://flatironnomad.nyc/wp-json/tribe/events/v1/events?per_page=50", "ua": UA_CHROME, "scraper": scrape_tribe_events_api, "default_category": "community"},
     {"name": "Madison Avenue BID Events", "url": "https://www.madisonavenuebid.org/wp-json/tribe/events/v1/events?per_page=50", "ua": UA_CHROME, "scraper": scrape_tribe_events_api, "default_category": "community"},
-    {"name": "Coney Island USA", "url": "https://www.coneyisland.com/event", "ua": UA_CHROME, "scraper": scrape_squarespace_calendar, "default_category": "theater"},
+    {"name": "Coney Island USA", "url": "https://www.coneyisland.com/event", "ua": UA_CHROME, "scraper": scrape_squarespace_listing, "default_category": "theater"},
     {"name": "DanceUS: NYC Argentine Tango", "url": "https://www.danceus.org/events/argentine-tango/new-york-nyc-tango-calendar/", "ua": UA_CHROME, "scraper": scrape_jsonld, "default_category": "dance"},
     {"name": "DanceUS: NYC Salsa", "url": "https://www.danceus.org/events/salsa/new-york-ny-salsa-classes/", "ua": UA_CHROME, "scraper": scrape_jsonld, "default_category": "dance"},
     {"name": "DanceUS: NYC Swing", "url": "https://www.danceus.org/events/swing/new-york-nyc-swing-calendar/", "ua": UA_CHROME, "scraper": scrape_jsonld, "default_category": "dance"},
@@ -20466,7 +20497,7 @@ _ALL_VENUES = [
     {"name": "Scandinavia House", "url": "https://www.scandinaviahouse.org/wp-json/tribe/events/v1/events?per_page=50", "ua": UA_CHROME, "scraper": scrape_tribe_events_api, "default_category": "art"},
     {"name": "Ukrainian Institute of America", "url": "https://ukrainianinstitute.org/wp-json/tribe/events/v1/events?per_page=50", "ua": UA_CHROME, "scraper": scrape_tribe_events_api, "default_category": "art"},
     {"name": "Austrian Cultural Forum", "url": "https://www.acfny.org/events/", "ua": UA_CHROME, "scraper": scrape_jsonld, "default_category": "art"},
-    {"name": "Fraunces Tavern Museum", "url": "https://www.frauncestavernmuseum.org/events-calendar", "ua": UA_CHROME, "scraper": scrape_squarespace_calendar, "default_category": "art"},
+    {"name": "Fraunces Tavern Museum", "url": "https://www.frauncestavernmuseum.org/events-calendar", "ua": UA_CHROME, "scraper": scrape_squarespace_listing, "default_category": "art"},
     {"name": "The Poetry Project (St. Mark's Church)", "url": "https://www.poetryproject.org/events/", "ua": UA_CHROME, "scraper": scrape_html_cards, "default_category": "books", "kwargs": {"link_re": "^/events/[^/]+$", "venue": "The Poetry Project", "address": "131 E 10th St, New York, NY 10003"}},
     {"name": "Poetry Society of America", "url": "https://poetrysociety.org/events", "ua": UA_CHROME, "scraper": scrape_html_cards, "default_category": "books", "kwargs": {"link_re": "^/events/[^/]+$"}},
     {"name": "Printed Matter", "url": "https://www.printedmatter.org/programs/events", "ua": UA_CHROME, "scraper": scrape_html_cards, "default_category": "art", "kwargs": {"link_re": "^/programs/events/\\d+", "venue": "Printed Matter", "address": "231 11th Ave, New York, NY 10001"}},
@@ -20500,8 +20531,8 @@ _ALL_VENUES = [
     {"name": "Society of Illustrators", "url": "https://www.societyillustrators.org/wp-json/tribe/events/v1/events?per_page=50", "ua": UA_CHROME, "scraper": scrape_tribe_events_api, "default_category": "art"},
     {"name": "CozyMeal NYC Cooking Classes", "url": "https://www.cozymeal.com/nyc/cooking-classes", "ua": UA_CHROME, "scraper": scrape_html_cards, "default_category": "food", "kwargs": {"link_re": "^/cooking-class/\\d+"}},
     {"name": "CourseHorse NYC Classes (pottery, cocktails, crafts)", "url": "https://coursehorse.com/nyc/classes", "ua": UA_CHROME, "scraper": scrape_html_cards, "default_category": "community", "kwargs": {"link_re": "^/nyc/classes/[^/]+/"}},
-    {"name": "Chelsea Market Events", "url": "https://www.chelseamarket.com/events-all", "ua": UA_CHROME, "scraper": scrape_squarespace_calendar, "default_category": "food"},
-    {"name": "Essex Market Events", "url": "https://www.essexmarket.nyc/events", "ua": UA_CHROME, "scraper": scrape_squarespace_calendar, "default_category": "food"},
+    {"name": "Chelsea Market Events", "url": "https://www.chelseamarket.com/events-all", "ua": UA_CHROME, "scraper": scrape_squarespace_listing, "default_category": "food"},
+    {"name": "Essex Market Events", "url": "https://www.essexmarket.nyc/events", "ua": UA_CHROME, "scraper": scrape_squarespace_listing, "default_category": "food"},
     {"name": "Big Onion Walking Tours", "url": "https://bigonion.com/the-schedule/", "ua": UA_CHROME, "scraper": scrape_jsonld, "default_category": "outdoors", "kwargs": {"drop_zero_price": True}},
     {"name": "The Explorers Club", "url": "https://www.explorers.org/wp-json/tribe/events/v1/events?per_page=50", "ua": UA_CHROME, "scraper": scrape_tribe_events_api, "default_category": "community"},
     {"name": "Municipal Art Society Tours & Talks", "url": "https://www.mas.org/events/", "ua": UA_CHROME, "scraper": scrape_html_cards, "default_category": "outdoors"},
@@ -20517,8 +20548,8 @@ _ALL_VENUES = [
     {"name": "Jackson Heights Insider (Queens events)", "url": "https://www.jacksonheightsinsider.com/events", "ua": UA_CHROME, "scraper": scrape_jsonld, "default_category": "community"},
     {"name": "Industry City", "url": "https://industrycity.com/events/", "ua": UA_CHROME, "scraper": scrape_jsonld, "default_category": "community", "kwargs": {"assume_local_tz": True}},
     {"name": "City Parks Foundation (SummerStage, Marionettes, Playgrounds)", "url": "https://cityparksfoundation.org/calendar/", "ua": UA_CHROME, "scraper": scrape_jsonld, "default_category": "outdoors"},
-    {"name": "Fort Greene Park Conservancy", "url": "https://www.fortgreenepark.org/calendar", "ua": UA_CHROME, "scraper": scrape_squarespace_calendar, "default_category": "outdoors"},
-    {"name": "Pelham Bay Park Conservancy", "url": "https://www.pelhambaypark.org/events", "ua": UA_CHROME, "scraper": scrape_squarespace_calendar, "default_category": "outdoors"},
+    {"name": "Fort Greene Park Conservancy", "url": "https://www.fortgreenepark.org/calendar", "ua": UA_CHROME, "scraper": scrape_squarespace_listing, "default_category": "outdoors"},
+    {"name": "Pelham Bay Park Conservancy", "url": "https://www.pelhambaypark.org/events", "ua": UA_CHROME, "scraper": scrape_squarespace_listing, "default_category": "outdoors"},
     {"name": "NYC Parades, Races & Street Festivals", "url": "https://data.cityofnewyork.us/resource/tvpp-9vvx.json", "ua": UA_CHROME, "scraper": scrape_nyc_permitted_events, "default_category": "community"},
     {"name": "Louis Armstrong House Museum", "url": "https://www.louisarmstronghouse.org/wp-json/tribe/events/v1/events?per_page=50", "ua": UA_CHROME, "scraper": scrape_tribe_events_api, "default_category": "music"},
     {"name": "Grove 34 Astoria", "url": "https://www.eventbrite.com/api/v3/organizers/34913454313/events/", "ua": UA_CHROME, "scraper": scrape_eventbrite_organizer, "default_category": "comedy"},
@@ -20557,7 +20588,7 @@ _ALL_VENUES = [
 
     # Local Neighborhood Bars, Live Jams, Open Mics & Pub Trivia
     {"name": "Pete's Candy Store", "url": "https://www.petescandystore.com/calendar/", "ua": UA_CHROME, "scraper": scrape_petes_candy_store, "default_category": "music"},
-    {"name": "Skinny Dennis", "url": "https://skinnydennisbrooklyn.com/calendar?format=json", "ua": UA_CHROME, "scraper": scrape_squarespace_calendar, "default_category": "music"},
+    {"name": "Skinny Dennis", "url": "https://skinnydennisbrooklyn.com/calendar", "ua": UA_CHROME, "scraper": scrape_squarespace_listing, "default_category": "music"},
     {"name": "NYC Trivia League", "url": "https://nyctrivialeague.com/jm-ajax/get_listings/", "ua": UA_CHROME, "scraper": scrape_nyc_trivia_league, "default_category": "gaming"},
     {"name": "NYC Trivia List", "url": "https://www.nyctrivialist.com/venues/brooklyn", "ua": UA_CHROME, "scraper": scrape_nyc_trivia_list, "default_category": "gaming"},
 
@@ -20609,7 +20640,7 @@ _ALL_VENUES = [
     {"name": "NYC Fashion Shows & Runway", "url": "https://www.eventbrite.com/d/ny--new-york/fashion-show/", "ua": UA_CHROME, "scraper": scrape_eventbrite_jsonld, "default_category": "community"},
     {"name": "NYC Talks & Lectures", "url": "https://www.eventbrite.com/d/ny--new-york/talks/", "ua": UA_CHROME, "scraper": scrape_eventbrite_jsonld, "default_category": "community"},
     {"name": "NYC Panel Discussions & Symposiums", "url": "https://www.eventbrite.com/d/ny--new-york/panel-discussion/", "ua": UA_CHROME, "scraper": scrape_eventbrite_jsonld, "default_category": "community"},
-    {"name": "Skip the Small Talk NYC", "url": "https://www.skipthesmalltalk.com/store?format=json", "ua": UA_CHROME, "scraper": scrape_skip_the_small_talk, "default_category": "community"},
+    {"name": "Skip the Small Talk NYC", "url": "https://www.skipthesmalltalk.com/store", "ua": UA_CHROME, "scraper": scrape_skip_the_small_talk, "default_category": "community"},
 
     # Literary Cafes, Book Bars, Breweries & Neighborhood Hubs
     {"name": "Bibliothèque Wine & Book Bar", "url": "https://www.eventbrite.com/d/ny--new-york/bibliotheque/", "ua": UA_CHROME, "scraper": scrape_eventbrite_jsonld, "default_category": "books"},
@@ -20621,8 +20652,8 @@ _ALL_VENUES = [
     {"name": "Sesh Comedy (Chinatown / LES)", "url": "https://seshcomedy.com/showcases.php", "ua": UA_CHROME, "scraper": scrape_sesh_comedy, "default_category": "comedy"},
 
     # Super Smash Bros (SSB), Arcades & Tabletop Gaming
-    {"name": "OS NYC (Super Smash Bros & Gaming)", "url": "https://www.os-nyc.com/events?format=json", "ua": UA_CHROME, "scraper": scrape_squarespace_calendar, "default_category": "gaming"},
-    {"name": "Wonderville (Indie Arcade & Smashville)", "url": "https://www.wonderville.nyc/events?format=json", "ua": UA_CHROME, "scraper": scrape_squarespace_calendar, "default_category": "gaming"},
+    {"name": "OS NYC (Super Smash Bros & Gaming)", "url": "https://www.os-nyc.com/events", "ua": UA_CHROME, "scraper": scrape_squarespace_listing, "default_category": "gaming"},
+    {"name": "Wonderville (Indie Arcade & Smashville)", "url": "https://www.wonderville.nyc/events/", "ua": UA_CHROME, "scraper": scrape_squarespace_listing, "default_category": "gaming"},
     {"name": "Hex & Company (Board Games & RPG)", "url": "https://www.eventbrite.com/d/ny--new-york/hex-and-company/", "ua": UA_CHROME, "scraper": scrape_eventbrite_jsonld, "default_category": "gaming"},
     {"name": "The Uncommons (Board Game Cafe)", "url": "https://www.eventbrite.com/d/ny--new-york/the-uncommons/", "ua": UA_CHROME, "scraper": scrape_eventbrite_jsonld, "default_category": "gaming"},
     {"name": "The Brooklyn Strategist", "url": "https://www.eventbrite.com/d/ny--brooklyn/the-brooklyn-strategist/", "ua": UA_CHROME, "scraper": scrape_eventbrite_jsonld, "default_category": "gaming"},
@@ -20705,7 +20736,7 @@ _ALL_VENUES = [
     {"name": "230 Fifth Rooftop Nightclub", "url": "https://www.eventbrite.com/api/v3/organizers/34430736779/events/", "ua": UA_CHROME, "scraper": scrape_eventbrite_organizer, "default_category": "clubbing"},
     {"name": "Slate NYC (Chelsea Lounge & Club)", "url": "https://www.eventbrite.com/d/ny--new-york/slate-nyc/", "ua": UA_CHROME, "scraper": scrape_eventbrite_jsonld, "default_category": "clubbing"},
     {"name": "Nebula NYC (Midtown Nightclub)", "url": "https://www.eventbrite.com/d/ny--new-york/nebula/", "ua": UA_CHROME, "scraper": scrape_eventbrite_jsonld, "default_category": "clubbing"},
-    {"name": "Superior Ingredients (Williamsburg)", "url": "https://www.si-bk.com/shows", "ua": UA_CHROME, "scraper": scrape_squarespace_calendar, "default_category": "clubbing"},
+    {"name": "Superior Ingredients (Williamsburg)", "url": "https://www.si-bk.com/shows", "ua": UA_CHROME, "scraper": scrape_squarespace_listing, "default_category": "clubbing"},
 
     # Free Street Fairs, Cultural Fests & Outdoor Celebrations
     {"name": "Diwali at Times Square Festival", "url": "https://diwalitimessquare.com/", "ua": UA_CHROME, "scraper": scrape_diwali_times_square, "default_category": "community"},
@@ -21014,12 +21045,12 @@ def _topic_terms(query):
 # were the only source for some of them).
 _ALL_VENUES += [
     {"name": "Pangea (own calendar)", "url": "http://www.pangeanyc.com/wp-json/tribe/events/v1/events?per_page=50", "ua": UA_CHROME, "scraper": scrape_tribe_events_api, "default_category": "music"},
-    {"name": "The Jazz Gallery", "url": "http://www.jazzgallery.org/calendar", "ua": UA_CHROME, "scraper": scrape_squarespace_calendar, "default_category": "music"},
+    {"name": "The Jazz Gallery", "url": "http://www.jazzgallery.org/calendar", "ua": UA_CHROME, "scraper": scrape_squarespace_listing, "default_category": "music"},
     {"name": "230 Fifth (own calendar)", "url": "https://230-fifth.com/wp-json/tribe/events/v1/events?per_page=50", "ua": UA_CHROME, "scraper": scrape_tribe_events_api, "default_category": "clubbing"},
     {"name": "Upper East Side Comedy Club (own calendar)", "url": "https://www.uppereastsidecomedyclub.com/comedy-shows-bedfordfalls-nyc", "ua": UA_CHROME, "scraper": scrape_jsonld, "default_category": "comedy"},
     {"name": "Keybar", "url": "http://keybar.com/wp-json/tribe/events/v1/events?per_page=50", "ua": UA_CHROME, "scraper": scrape_tribe_events_api, "default_category": "music"},
     {"name": "Soho Live", "url": "https://www.soholivenyc.com/", "ua": UA_CHROME, "scraper": scrape_venuepilot, "default_category": "music"},
-    {"name": "B Scene", "url": "https://www.bscenenyc.com/events", "ua": UA_CHROME, "scraper": scrape_squarespace_calendar, "default_category": "music"},
+    {"name": "B Scene", "url": "https://www.bscenenyc.com/events", "ua": UA_CHROME, "scraper": scrape_squarespace_listing, "default_category": "music"},
     {"name": "Gerald W. Lynch Theater (John Jay)", "url": "https://geraldwlynchtheater.com/calendar-events/", "ua": UA_CHROME, "scraper": scrape_jsonld, "default_category": "theater"},
     {"name": "Medgar Evers College Events", "url": "https://www.mec.cuny.edu/wp-json/tribe/events/v1/events?per_page=50", "ua": UA_CHROME, "scraper": scrape_tribe_events_api, "default_category": "community"},
     {"name": "Urbane Arts Club", "url": "https://www.urbanebrooklyn.com/upcoming-events", "ua": UA_CHROME, "scraper": scrape_wix_events, "default_category": "art"},
@@ -21066,9 +21097,9 @@ def _is_eventbrite_search(v):
 EVENTBRITE_DISCOVERY_SEARCHES = [v["url"] for v in _ALL_VENUES if _is_eventbrite_search(v)]
 # Venues read from their own calendars rather than DoNYC, which stops at each one's next 10 events.
 DIRECT_CALENDARS = [
-    {"name": "Terra Blues (own calendar)", "url": "https://www.terrablues.com/events", "ua": UA_CHROME, "scraper": scrape_squarespace_calendar,
+    {"name": "Terra Blues (own calendar)", "url": "https://www.terrablues.com/events", "ua": UA_CHROME, "scraper": scrape_squarespace_listing,
      "default_category": "music", "kwargs": {"venue": "Terra Blues", "address": "149 Bleecker St, New York, NY 10012"}},
-    {"name": "Club Cumming (own calendar)", "url": "https://clubcummingnyc.com/schedule", "ua": UA_CHROME, "scraper": scrape_squarespace_calendar,
+    {"name": "Club Cumming (own calendar)", "url": "https://clubcummingnyc.com/schedule", "ua": UA_CHROME, "scraper": scrape_squarespace_listing,
      "default_category": "clubbing", "kwargs": {"venue": "Club Cumming", "address": "505 East 6th Street, New York, NY"}},
     {"name": "Nebula (own calendar)", "url": "https://www.nebulanewyork.com/events", "ua": UA_CHROME, "scraper": scrape_html_cards,
      "default_category": "clubbing", "kwargs": {"venue": "Nebula", "address": "135 W 41st St, New York, NY 10036"}},
@@ -21082,16 +21113,17 @@ DIRECT_CALENDARS = [
     {"name": "Chamber Music Society (own calendar)", "url": "https://www.chambermusicsociety.org/our-concerts/at-alice-tully-hall/", "ua": UA_CHROME,
      "scraper": scrape_html_cards, "default_category": "music",
      "kwargs": {"venue": "Chamber Music Society of Lincoln Center", "link_re": r".*lincoln-center/"}},
-    {"name": "Wonderville (own calendar)", "url": "https://www.wonderville.nyc/events", "ua": UA_CHROME, "scraper": scrape_squarespace_calendar,
+    {"name": "Wonderville (own calendar)", "url": "https://www.wonderville.nyc/events", "ua": UA_CHROME, "scraper": scrape_squarespace_listing,
      "default_category": "gaming", "kwargs": {"venue": "Wonderville", "address": "1186 Broadway, Brooklyn, NY 11221"}},
-    {"name": "Mood Ring (own calendar)", "url": "https://www.moodringnyc.club/events", "ua": UA_CHROME, "scraper": scrape_squarespace_calendar,
+    {"name": "Mood Ring (own calendar)", "url": "https://www.moodringnyc.club/events", "ua": UA_CHROME, "scraper": scrape_squarespace_listing,
      "default_category": "clubbing", "kwargs": {"venue": "Mood Ring", "address": "1194 Myrtle Ave, Brooklyn, NY 11221"}},
-    {"name": "Friends and Lovers (own calendar)", "url": "https://www.fnlbk.com/upcoming", "ua": UA_CHROME, "scraper": scrape_squarespace_calendar,
+    {"name": "Friends and Lovers (own calendar)", "url": "https://www.fnlbk.com/upcoming", "ua": UA_CHROME, "scraper": scrape_squarespace_listing,
      "default_category": "music", "kwargs": {"venue": "Friends and Lovers", "address": "641 Classon Ave, Brooklyn, NY 11238"}},
-    {"name": "3 Dollar Bill (own calendar)", "url": "https://www.3dollarbillbk.com/rsvp", "ua": UA_CHROME, "scraper": scrape_squarespace_calendar,
+    {"name": "3 Dollar Bill (own calendar)", "url": "https://www.3dollarbillbk.com/rsvp", "ua": UA_CHROME, "scraper": scrape_squarespace_listing,
      "default_category": "theater", "kwargs": {"venue": "3 Dollar Bill", "address": "260 Meserole St, Brooklyn, NY 11206"}},
     {"name": "The Red Pavilion (own calendar)", "url": "https://www.viewcy.com/api/v1/schools/theredpavilion/courses", "ua": UA_CHROME, "scraper": scrape_viewcy,
      "default_category": "theater", "kwargs": {"venue": "The Red Pavilion", "address": "1241 Flushing Ave, Brooklyn, NY 11237"}},
+    # The page draws its calendar with a script and names no events, so this one stays on the JSON copy.
     {"name": "Bar LunÀtico (own calendar)", "url": "https://www.barlunatico.com/calendar", "ua": UA_CHROME, "scraper": scrape_squarespace_calendar,
      "default_category": "music", "kwargs": {"venue": "Bar LunÀtico", "address": "486 Halsey St, Brooklyn, NY 11233"}},
     # Jazz rooms that reached the site only through the Hot House guide (its link was the card's link)
@@ -21109,7 +21141,7 @@ DIRECT_CALENDARS = [
      "default_category": "music", "kwargs": {"widget_id": "22590b9f-1050-4fcc-bf49-b8448d12120a", "venue": "Red Rooster Harlem",
                                               "address": "310 Lenox Ave, New York, NY 10027", "lat": 40.8081, "lng": -73.9447,
                                               "location_names": {"red rooster harlem": "Red Rooster Harlem", "ginny's supper club": "Ginny's Supper Club"}}},
-    {"name": "Bar Bayeux (own calendar)", "url": "https://www.barbayeux.com/jazz", "ua": UA_CHROME, "scraper": scrape_squarespace_calendar,
+    {"name": "Bar Bayeux (own calendar)", "url": "https://www.barbayeux.com/jazz", "ua": UA_CHROME, "scraper": scrape_squarespace_listing,
      "default_category": "music", "kwargs": {"venue": "Bar Bayeux", "address": "1066 Nostrand Ave, Brooklyn, NY 11225",
                                               "title_strip_re": _DAY_AND_SET_TIMES_PREFIX}},
     {"name": "The Pocket Jazz Club (own calendar)", "url": "https://thepocketnyc.com/calendar/list/", "ua": UA_CHROME, "scraper": scrape_jsonld_crawl,
@@ -21133,7 +21165,7 @@ DIRECT_CALENDARS = [
      "default_category": "music", "kwargs": {"venue": "Winnie's Jazz Club", "address": "63 W 38th St, New York, NY 10018"}},
     {"name": "Five Spot Jazz (own calendar)", "url": "https://www.fivespotjazz.com/upcomingshows", "ua": UA_CHROME, "scraper": scrape_five_spot,
      "default_category": "music", "kwargs": {"venue": "Five Spot Jazz", "address": "231 E 9th St, New York, NY 10003"}},
-    {"name": "Cellar Dog (jazz calendar)", "url": "https://www.cellardog.net/calendar-link", "ua": UA_CHROME, "scraper": scrape_squarespace_calendar,
+    {"name": "Cellar Dog (jazz calendar)", "url": "https://www.cellardog.net/calendar-link", "ua": UA_CHROME, "scraper": scrape_squarespace_listing,
      "default_category": "music", "kwargs": {"venue": "Cellar Dog", "address": "75 Christopher St, New York, NY 10014"}},
     {"name": "Barbès (own calendar)", "url": "https://www.viewcy.com/api/v1/schools/barbes/courses", "ua": UA_CHROME, "scraper": scrape_viewcy,
      "default_category": "music", "kwargs": {"venue": "Barbès", "address": "376 9th St, Brooklyn, NY 11215", "category": "music"}},
@@ -21167,7 +21199,7 @@ DIRECT_CALENDARS = [
      "default_category": "music", "kwargs": {}},
     {"name": "Don't Tell Mama (own calendar)", "url": "https://shows.donttellmamanyc.com/wp-json/tribe/events/v1/events?per_page=50", "ua": UA_CHROME, "scraper": scrape_tribe_events_api,
      "default_category": "music", "kwargs": {}},
-    {"name": "SoHo Playhouse (own calendar)", "url": "https://www.sohoplayhouse.com/calendar", "ua": UA_CHROME, "scraper": scrape_squarespace_calendar,
+    {"name": "SoHo Playhouse (own calendar)", "url": "https://www.sohoplayhouse.com/calendar", "ua": UA_CHROME, "scraper": scrape_squarespace_listing,
      "default_category": "theater", "kwargs": {"venue": "SoHo Playhouse", "address": "15 Vandam St, New York, NY 10013"}},
     {"name": "Kaufman Music Center (own calendar)", "url": "https://www.kaufmanmusiccenter.org/mch/buy-tickets/", "ua": UA_CHROME, "scraper": scrape_html_cards,
      "default_category": "music", "kwargs": {"link_re": "^/mch/event/", "venue": "Kaufman Music Center (Merkin Hall)", "address": "129 W 67th St, New York, NY 10023"}},
@@ -21272,7 +21304,7 @@ DIRECT_CALENDARS = [
      "default_category": "dance", "kwargs": {"link_re": r"/events/empiredancestudionyc/\d+", "max_pages": 15, "venue": "Empire Dance Studio NYC", "address": "224 W 35th St, New York, NY 10001"}},
     {"name": "Randall's Island Park Alliance (own calendar)", "url": "https://randallsisland.org/wp-json/tribe/events/v1/events?per_page=50", "ua": UA_CHROME, "scraper": scrape_tribe_events_api,
      "default_category": "outdoors", "kwargs": {}},
-    {"name": "Dyckman Run Club (own calendar)", "url": "https://www.dyckmanrunclub.org/events", "ua": UA_CHROME, "scraper": scrape_squarespace_calendar,
+    {"name": "Dyckman Run Club (own calendar)", "url": "https://www.dyckmanrunclub.org/events", "ua": UA_CHROME, "scraper": scrape_squarespace_listing,
      "default_category": "fitness", "kwargs": {"venue": "Dyckman Run Club", "address": "Quisqueya Plaza, Dyckman St & Broadway, New York, NY 10040"}},
     {"name": "Harlem Run (Heylo)", "url": "https://www.heylo.com/g/5b9db4eb-7d82-4461-a023-611fa585fd77", "ua": UA_CHROME, "scraper": scrape_heylo_club,
      "default_category": "fitness", "kwargs": {"community_id": "5b9db4eb-7d82-4461-a023-611fa585fd77", "api_key": "5a424074-c231-4e21-9c00-248fe6c1341f", "venue": "Harlem Run", "address": "18 Mt Morris Park W, New York, NY 10027"}},
@@ -21286,7 +21318,7 @@ DIRECT_CALENDARS = [
      "default_category": "clubbing", "kwargs": {}},
     {"name": "Young Ethel's (own calendar)", "url": "https://youngethels.com/events", "ua": UA_CHROME, "scraper": scrape_young_ethels,
      "default_category": "music", "kwargs": {"venue": "Young Ethel's", "address": "506 5th Ave, Brooklyn, NY 11215"}},
-    {"name": "The Wolfhound (own calendar)", "url": "https://www.wolfhoundnyc.com/calendar", "ua": UA_CHROME, "scraper": scrape_squarespace_calendar,
+    {"name": "The Wolfhound (own calendar)", "url": "https://www.wolfhoundnyc.com/calendar", "ua": UA_CHROME, "scraper": scrape_squarespace_listing,
      "default_category": "music", "kwargs": {"venue": "The Wolfhound", "address": "38-14 30th Ave, Astoria, NY 11103"}},
     {"name": "Flux Factory (own calendar)", "url": "https://www.fluxfactory.org/wp-json/tribe/events/v1/events?per_page=50", "ua": UA_CHROME, "scraper": scrape_tribe_events_api,
      "default_category": "art", "kwargs": {}},
@@ -21322,7 +21354,7 @@ DIRECT_CALENDARS = [
      "default_category": "art", "kwargs": {"venue": "Italian Cultural Institute of New York", "address": "686 Park Ave, New York, NY 10065"}},
     {"name": "Hester Street Fair (own calendar)", "url": "https://www.hesterstreetfair.com/events", "ua": UA_CHROME, "scraper": scrape_hester_street_fair,
      "default_category": "community", "kwargs": {"venue": "Hester Street Fair", "address": "185 E Broadway, New York, NY 10002"}},
-    {"name": "Royal Palms Shuffleboard Club (own calendar)", "url": "https://www.royalpalmsbrooklyn.com/events-calendar", "ua": UA_CHROME, "scraper": scrape_squarespace_calendar,
+    {"name": "Royal Palms Shuffleboard Club (own calendar)", "url": "https://www.royalpalmsbrooklyn.com/events-calendar", "ua": UA_CHROME, "scraper": scrape_squarespace_listing,
      "default_category": "gaming", "kwargs": {"venue": "Royal Palms Shuffleboard Club", "address": "514 Union St, Brooklyn, NY 11215"}},
     {"name": "Bar Freda (own calendar)", "url": "https://www.barfreda.com/event", "ua": UA_CHROME, "scraper": scrape_venuepilot,
      "default_category": "music", "kwargs": {"account_id": 1512}},
@@ -21383,7 +21415,7 @@ _ALL_VENUES += [
     {"name": "Andrew Freedman Home", "url": "https://theafh.org/events/", "ua": UA_CHROME, "scraper": scrape_html_cards, "default_category": "art", "kwargs": {"link_re": "^/events/[^/]+$", "venue": "Andrew Freedman Home", "address": "1125 Grand Concourse, Bronx, NY 10452"}},
     {"name": "Barnes & Noble Fifth Avenue", "url": "https://www.eventbrite.com/api/v3/organizers/61336640883/events/?order_by=start_asc", "ua": UA_CHROME, "scraper": scrape_eventbrite_organizer, "default_category": "books"},
     {"name": "Comic Strip Live", "url": "https://www.eventbrite.com/api/v3/organizers/8100188167/events/?order_by=start_asc", "ua": UA_CHROME, "scraper": scrape_eventbrite_organizer, "default_category": "comedy"},
-    {"name": "Lewis Latimer House", "url": "https://www.lewislatimerhouse.org/events", "ua": UA_CHROME, "scraper": scrape_squarespace_calendar, "default_category": "art"},
+    {"name": "Lewis Latimer House", "url": "https://www.lewislatimerhouse.org/events", "ua": UA_CHROME, "scraper": scrape_squarespace_listing, "default_category": "art"},
     {"name": "Melrose Ballroom", "url": "https://melroseballroomnyc.com/events/", "ua": UA_CHROME, "scraper": scrape_html_cards, "default_category": "music", "kwargs": {"link_re": "/event/|/events/", "venue": "Melrose Ballroom", "address": "36-08 33rd St, Astoria, NY 11106"}},
     {"name": "NYU Events (Kimmel Center)", "url": "https://events.nyu.edu/live/json/events/paginate/50", "ua": UA_CHROME, "scraper": scrape_livewhale_json, "default_category": "community"},
     {"name": "The Town Hall", "url": "https://www.thetownhall.org/events", "ua": UA_CHROME, "scraper": scrape_the_town_hall, "default_category": "music"},
@@ -21875,7 +21907,7 @@ def scrape_patronticket_wp(url, ua, sections=None, tz=EASTERN, default_time=None
 
 
 def scrape_squarespace_page(url, ua, venue=None, address=None, own_location=False, skip_text_re=None):
-    """A Squarespace calendar read from its public page, for sites whose robots.txt closes ?format=json."""
+    """A Squarespace calendar's public page, for presenters and rooms whose listing needs its own rules on what counts."""
     import calendar_readers
     page = fetch_text(url, headers={"User-Agent": ua})[1]
     return _dedupe_future(calendar_readers.parse_squarespace_page(page, url, venue, address, own_location, skip_text_re))
@@ -21903,7 +21935,8 @@ def scrape_qpac(url, ua):
 GENERIC_SCRAPERS = {
     "ticketweb_venue": scrape_ticketweb_venue,
     "tribe": scrape_tribe_events_api,
-    "squarespace": scrape_squarespace_calendar,
+    "squarespace": scrape_squarespace_listing,
+    "squarespace_json": scrape_squarespace_calendar,
     "jsonld": scrape_jsonld,
     "ical": scrape_ical,
     "html_cards": scrape_html_cards,

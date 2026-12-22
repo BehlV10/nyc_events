@@ -703,7 +703,7 @@
       "name": "Steel Bonnet Brewing Company (own calendar)",
       "venue": "Steel Bonnet Brewing Company",
       "url": "https://www.steelbon.net/events",
-      "scraper": "squarespace",
+      "scraper": "squarespace_json",
       "kwargs": {
         "venue": "Steel Bonnet Brewing Company"
       },

@@ -254,7 +254,7 @@ class SmallSiteHelpers(unittest.TestCase):
                          ("The Flatiron Room NoMad (own calendar)", S.scrape_elfsight_calendar),
                          ("The Flatiron Room Murray Hill (own calendar)", S.scrape_elfsight_calendar),
                          ("Red Rooster Harlem (own calendar)", S.scrape_elfsight_calendar),
-                         ("Bar Bayeux (own calendar)", S.scrape_squarespace_calendar),
+                         ("Bar Bayeux (own calendar)", S.scrape_squarespace_listing),
                          ("The Pocket Jazz Club (own calendar)", S.scrape_jsonld_crawl),
                          ("The Jazz Club at Aman (own calendar)", S.scrape_aman_jazz_club),
                          ("The Rum House (own calendar)", S.scrape_bentobox_events)]:

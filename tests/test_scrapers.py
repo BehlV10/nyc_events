@@ -898,43 +898,35 @@ class TestNYCEvents(unittest.TestCase):
 
     def test_skip_the_small_talk_direct_scraper(self):
         """Skip the Small Talk scraper parses official store items with venue, date, time, and pricing."""
-        mock_payload = {
-            "items": [
-                {
-                    "title": "Skip the Small Talk Night at McCarren Parkhouse: Tuesday, October 27, 2026",
-                    "fullUrl": "/store/skip-the-small-talk-night-at-mccarren-parkhouse-tuesday-october-27-2026",
-                    "categories": ["New York City"],
-                    "excerpt": "<p><strong>EVENT START-END TIME</strong> | 7:00 pm - 9:00 pm ET <br /><strong>WHERE</strong> | McCarren Parkhouse, 855 Lorimer St, Brooklyn, NY 11222 (<a href=\"#\">map</a>)</p>",
-                    "variants": [{"salePrice": 1500, "price": 2400}],
-                },
-                {
-                    "title": "Friendship Comedy Night at Flop House Comedy Club (East Village): Thursday, October 29, 2026",
-                    "fullUrl": "/store/friendship-comedy-night-at-flop-house-comedy-club-east-village-thursday-october-29-2026",
-                    "categories": ["New York City"],
-                    "excerpt": "<p><strong>EVENT START-END TIME</strong> | 7:00 pm - 9:00 pm ET <br /><strong>WHERE</strong> | Flop House Comedy Club, 312 E 14th St, New York, NY</p>",
-                    "variants": [{"salePrice": 1500, "price": 2000}],
-                },
-                {
-                    "title": "Skip the Small Talk Online: Wednesday, November 4, 2026",
-                    "fullUrl": "/store/online-stst",
-                    "categories": ["New York City", "Online"],
-                    "excerpt": "",
-                }
-            ]
-        }
+        nights = [
+            ("Skip the Small Talk Night at McCarren Parkhouse: Tuesday, October 27, 2026", "category-new-york-city",
+             '<p><strong>EVENT START-END TIME</strong> | 7:00 pm - 9:00 pm ET <br /><strong>WHERE</strong> | McCarren Parkhouse, 855 Lorimer St, Brooklyn, NY 11222 (<a href="#">map</a>)</p>', 2400),
+            ("Friendship Comedy Night at Flop House Comedy Club (East Village): Thursday, October 29, 2026", "category-new-york-city",
+             "<p><strong>EVENT START-END TIME</strong> | 7:00 pm - 9:00 pm ET <br /><strong>WHERE</strong> | Flop House Comedy Club, 312 E 14th St, New York, NY</p>", 2000),
+            ("Skip the Small Talk Online: Wednesday, November 4, 2026", "category-new-york-city category-online", "", 0),
+            ("Skip the Small Talk Night at Aeronaut: Wednesday, November 4, 2026", "category-boston", "", 0),
+        ]
+        base = "https://www.skipthesmalltalk.com"
+        pages = {f"{base}/store": "".join(
+            f'''<div class="ProductList-item hentry {cats}"><a class="ProductList-item-link" href="/store/{i}"></a>
+                <h1 class="ProductList-title">{title}</h1></div>''' for i, (title, cats, _x, _p) in enumerate(nights))}
+        for i, (_t, _c, excerpt, price) in enumerate(nights[:2]):  # the other two are never asked for
+            pages[f"{base}/store/{i}"] = f'''<div class="ProductItem-details-excerpt">{excerpt}</div>
+                <div data-variants='[{{"price": {price}, "salePrice": 1500}}]'></div>'''
 
+        import tempfile
         from datetime import datetime
         from scrapers import EASTERN
-        from unittest.mock import patch, MagicMock
-        mock_resp = MagicMock()
-        mock_resp.json.return_value = mock_payload
-        mock_resp.raise_for_status = MagicMock()
+        from unittest.mock import patch
 
-        fake_now = datetime(2026, 10, 27, 10, 0, tzinfo=EASTERN)
-        with patch("scrapers.datetime") as mock_dt, patch("scrapers._SESSION.get", return_value=mock_resp):
-            mock_dt.now.return_value = fake_now
-            mock_dt.strptime = datetime.strptime
-            events = scrape_skip_the_small_talk("https://www.skipthesmalltalk.com/store?format=json", UA_CHROME)
+        class At(datetime):
+            @classmethod
+            def now(cls, tz=None):
+                return cls(2026, 10, 27, 10, 0, tzinfo=EASTERN).astimezone(tz)
+
+        with tempfile.TemporaryDirectory() as cache, patch("scrapers.datetime", At), patch("scrapers.CACHE_DIR", cache), \
+                patch("squarespace_pages.EVENT_PAGE_GAP", 0), patch("scrapers.fetch_text", lambda url, headers=None: (200, pages[url])):
+            events = scrape_skip_the_small_talk(f"{base}/store", UA_CHROME)
 
         # Online event must be excluded
         self.assertEqual(len(events), 2)

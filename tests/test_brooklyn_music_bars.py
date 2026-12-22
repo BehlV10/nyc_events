@@ -119,7 +119,7 @@ class RegistrationAndGeoTest(unittest.TestCase):
         by_name = {v["name"]: v for v in scrapers.VENUES}
         expect = {
             "Young Ethel's (own calendar)": scrapers.scrape_young_ethels,
-            "The Wolfhound (own calendar)": scrapers.scrape_squarespace_calendar,
+            "The Wolfhound (own calendar)": scrapers.scrape_squarespace_listing,
             "Flux Factory (own calendar)": scrapers.scrape_tribe_events_api,
             "Queens Museum (own calendar)": scrapers.scrape_queens_museum,
             "The Ditty (own calendar)": scrapers.scrape_spothopper_events,
@@ -137,7 +137,7 @@ class RegistrationAndGeoTest(unittest.TestCase):
             "Kew & Willow Books (Humanitix)": scrapers.scrape_humanitix_host,
             "Italian Cultural Institute of New York (own calendar)": scrapers.scrape_italian_cultural_institute,
             "Hester Street Fair (own calendar)": scrapers.scrape_hester_street_fair,
-            "Royal Palms Shuffleboard Club (own calendar)": scrapers.scrape_squarespace_calendar,
+            "Royal Palms Shuffleboard Club (own calendar)": scrapers.scrape_squarespace_listing,
             "Bar Freda (own calendar)": scrapers.scrape_venuepilot,
             "Hex & Company West Side (own calendar)": scrapers.scrape_ical,
             "Hex & Company East Side (own calendar)": scrapers.scrape_ical,

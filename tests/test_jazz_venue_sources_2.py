@@ -110,10 +110,12 @@ class CellarDog(unittest.TestCase):
     def test_squarespace_calendar(self):
         d = _day()
         start = datetime(d.year, d.month, d.day, 19, tzinfo=S.EASTERN)
-        data = {"upcoming": [{"title": "Tardo Hammer Trio", "startDate": int(start.timestamp() * 1000),
-                              "fullUrl": "/calendar-link/tardo-hammer-trio-5"}]}
+        page = f'''<article class="eventlist-event eventlist-event--upcoming">
+            <a class="eventlist-title-link" href="/calendar-link/tardo-hammer-trio-5">Tardo Hammer Trio</a>
+            <time class="event-date" datetime="{d}">{d}</time><time class="event-time-localized-start">7:00 PM</time>
+            <div class="eventlist-description"></div></article>'''
         v = _source("Cellar Dog (jazz calendar)")
-        with mock.patch.object(S._SESSION, "get", return_value=_resp(data=data)):
+        with mock.patch.object(S._SESSION, "get", return_value=_resp(text=page)):
             evs = v["scraper"](v["url"], v["ua"], **v["kwargs"])
         self.assertEqual([(e["name"], e["date"], e["url"], e["venue"]) for e in evs],
                          [("Tardo Hammer Trio", start.astimezone(timezone.utc).isoformat(),
@@ -124,7 +126,7 @@ class Registration(unittest.TestCase):
     def test_sources_registered(self):
         for name, fn in (("Winnie's Jazz Club (own calendar)", S.scrape_winnies_jazz),
                          ("Five Spot Jazz (own calendar)", S.scrape_five_spot),
-                         ("Cellar Dog (jazz calendar)", S.scrape_squarespace_calendar)):
+                         ("Cellar Dog (jazz calendar)", S.scrape_squarespace_listing)):
             self.assertIs(_source(name)["scraper"], fn)
 
     def test_pins(self):
