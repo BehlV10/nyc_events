@@ -16,11 +16,12 @@
   <array>
     <string>/bin/sh</string>
     <string>-c</string>
-    <string>cd "$HOME/Library/Application Support/nycfunevents/posh-repo" &amp;&amp; git pull -q --rebase origin main &amp;&amp; /usr/bin/python3 -I scripts/snapshot_posh.py --commit</string>
+    <string>cd "$HOME/Library/Application Support/nycfunevents/posh-repo" &amp;&amp; /usr/bin/python3 scripts/launchd/when_online.py /usr/bin/python3 -I scripts/snapshot_posh.py --commit</string>
   </array>
   <!-- Mondays and Thursdays 12:30 local, before the 19:00 UTC (2 PM ET) scrape. Posh has no "since"
        filter (every run pages the whole month), so twice a week keeps it light; the longest gap is
-       4 days, under the scrape's 7-day stale alarm. A missed run (Mac asleep) runs on wake. -->
+       4 days, under the scrape's 7-day stale alarm. A missed run (Mac asleep) runs on wake. when_online.py waits for a
+       connection and repeats a run that sleep or a drop cut off. -->
   <key>StartCalendarInterval</key>
   <array>
     <dict><key>Weekday</key><integer>1</integer><key>Hour</key><integer>12</integer><key>Minute</key><integer>30</integer></dict>

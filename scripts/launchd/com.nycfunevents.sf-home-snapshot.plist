@@ -16,10 +16,11 @@
   <array>
     <string>/bin/sh</string>
     <string>-c</string>
-    <string>cd "$HOME/Library/Application Support/nycfunevents/sf-home-repo" &amp;&amp; git pull -q --rebase origin main &amp;&amp; "$HOME/sites-ops/.venv/bin/python" scripts/snapshot_sf_home.py --commit</string>
+    <string>cd "$HOME/Library/Application Support/nycfunevents/sf-home-repo" &amp;&amp; /usr/bin/python3 scripts/launchd/when_online.py "$HOME/sites-ops/.venv/bin/python" scripts/snapshot_sf_home.py --commit</string>
   </array>
   <!-- Mondays and Thursdays 12:45 local, before the 19:00 UTC scrape. The longest gap is 4 days, under
-       the reader's 7-day stale alarm. A missed run (Mac asleep) runs on wake. -->
+       the reader's 7-day stale alarm. A missed run (Mac asleep) runs on wake. when_online.py waits for a
+       connection and repeats a run that sleep or a drop cut off. -->
   <key>StartCalendarInterval</key>
   <array>
     <dict><key>Weekday</key><integer>1</integer><key>Hour</key><integer>12</integer><key>Minute</key><integer>45</integer></dict>
