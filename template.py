@@ -4033,7 +4033,7 @@ def render_page(results, split_deferred=False, context_out=None, city_config=Non
 
 def _render_page_impl(results, split_deferred=False, context_out=None, city_config=None):
     cfg = city_config
-    clean = clean_layout.mode(cfg)   # prototype list layout; "" is the normal page
+    clean = clean_layout.mode(cfg)   # the one-line rows; "" is the page from before (CLEAN_LAYOUT=off)
     tz = cfg.tz if cfg else EASTERN
     site_tz = cfg.tz_name if cfg else "America/New_York"
     city_labels = cfg.city_labels if cfg else CITY_LABELS
