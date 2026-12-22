@@ -696,6 +696,19 @@ _MUSIC_EVIDENCE_RE = re.compile(
 _MUSIC_VENUE_OVERRIDABLE = {"books", "outdoors", "food", "community", "art", "other"}
 
 
+# What a cinema's scraper may call a screening: its hard-coded "music" (Squarespace calendars) or a
+# guess from the synopsis ("musical comedy", "drama" read as theater).
+_FILM_SOURCE_OVERRIDABLE = {"music", "theater", "comedy", "community"}
+
+
+def film_source_category(cat, source_cat):
+    """cat, except at a film source (default "film"), where a "music"/"theater"/"comedy"/"community"
+    label goes back to film: only the title can then move it (guess_category on the name)."""
+    if source_cat == "film" and cat in _FILM_SOURCE_OVERRIDABLE:
+        return "film"
+    return cat
+
+
 def keep_music_venue_category(cat, source_cat, description):
     """cat, unless the source is a music venue and the description says this is music."""
     if source_cat == "music" and cat in _MUSIC_VENUE_OVERRIDABLE and _MUSIC_EVIDENCE_RE.search(description or ""):
@@ -815,7 +828,7 @@ MUSIC_VENUE_ANCHORS = {
     "ornithology": "jazz_blues", "the jazz gallery": "jazz_blues", "swing 46": "jazz_blues",
     "fat cat": "jazz_blues", "cellar dog": "jazz_blues", "the owl music parlor": "jazz_blues",
     "barbès": "jazz_blues", "close up": "jazz_blues", "dizzy's club": "jazz_blues", "fiction bar/cafe": "jazz_blues",
-    "midnight blue": "jazz_blues",
+    "midnight blue": "jazz_blues", "jazz gallery": "jazz_blues",
     # Folk & Trad
     "paddy reilly": "folk_trad", "mona's": "folk_trad", "the jalopy": "folk_trad", "jalopy theatre": "folk_trad",
     "rockwood music hall": "folk_trad", "postcrypt": "folk_trad", "american folk art": "folk_trad",
@@ -852,6 +865,9 @@ MUSIC_VENUE_DEFAULTS = {
     "sony hall": "rock_indie", "beacon theatre": "rock_indie", "kings theatre": "rock_indie",
     "radio city": "pop", "madison square garden": "pop", "barclays center": "pop", "ubs arena": "pop",
     "forest hills stadium": "rock_indie", "brooklyn paramount": "rock_indie",
+    # Jazz rooms whose listings are mostly just the band's name; a "DJ ..." night there stays electronic
+    "jazzcultural": "jazz_blues", "jazz club at aman": "jazz_blues", "winnie's jazz": "jazz_blues",
+    "five spot jazz": "jazz_blues", "the pocket jazz club": "jazz_blues", "roxy bar": "jazz_blues",
 }
 
 MUSIC_GENRE_RULES = [
@@ -859,7 +875,7 @@ MUSIC_GENRE_RULES = [
         r"\b(symphony(\s+no\b|\s+orchestra|\s+hall)?|philharmonic|concerto|sonata|chamber\s+(orchestra|music|ensemble)|opera\b(?!(\s+(house|theatre|theater|pop|rock)))|soprano|tenor\s+solo|mezzo-soprano|baritone\s+solo|choral\s+(society|concert|works)|requiem|cantata|oratorio|sinfonia|allegro|adagio|beethoven|mozart|\bbach\b(?!ata)|chopin|brahms|tchaikovsky|vivaldi|mahler|handel(\s+and\s+haydn)?|haydn\b|debussy|ravel\b|rachmaninoff|shostakovich|stravinsky|dvorak|mendelssohn|schubert|schumann|puccini|verdi\b|string\s+quartet|piano\s+trio|brass\s+quintet|wind\s+quintet|organ\s+recital|flute\s+recital|cello\s+recital|violin\s+recital|harpsichord)\b"
     ]),
     ("jazz_blues", [
-        r"\b(jazz|blues\b(?!(\s+screens|ky))|bebop|post-bop|hard\s+bop|dixieland|big\s+band|trad\s+jazz|jazz\s+fusion|delta\s+blues|chicago\s+blues|rhythm\s+and\s+blues|boogie\s+woogie|stride\s+piano|saxophone\s+(quartet|solo)|coltrane|thelonious|miles\s+davis|charlie\s+parker|bill\s+evans|ella\s+fitzgerald|billie\s+holiday|muddy\s+waters|b\.b\.\s+king|buddy\s+guy|howlin['\''’]?\s*wolf|straight-ahead\s+jazz|jazz\s+(trio|quartet|quintet|ensemble|orchestra|jam|collective|brunch|lounge))\b"
+        r"\b(jazz(?:fest|y)?|blues\b(?!(\s+screens|ky))|bebop|post-bop|hard\s+bop|dixieland|big\s+band|trad\s+jazz|jazz\s+fusion|delta\s+blues|chicago\s+blues|rhythm\s+and\s+blues|boogie\s+woogie|stride\s+piano|saxophone\s+(quartet|solo)|coltrane|thelonious|miles\s+davis|charlie\s+parker|bill\s+evans|ella\s+fitzgerald|billie\s+holiday|muddy\s+waters|b\.b\.\s+king|buddy\s+guy|howlin['\''’]?\s*wolf|straight-ahead\s+jazz|jazz\s+(trio|quartet|quintet|ensemble|orchestra|jam|collective|brunch|lounge))\b"
     ]),
     ("folk_trad", [
         r"\b(folk\b(?!(\s+art))|bluegrass|americana|celtic|irish\s+(session|trad|traditional|music|tunes)|seisi[uú]n|fiddle|banjo|mandolin|singer-songwriter|old-time|flatpicking|sea\s+shant(y|ies)|appalachian|honky\s*tonk|outlaw\s+country|country\s+music|acoustic\s+(folk|guitar|showcase|open\s+mic)|woody\s+guthrie|john\s+prine|townes\s+van\s+zandt|doc\s+watson|cape\s+breton)\b"
@@ -880,6 +896,19 @@ MUSIC_GENRE_RULES = [
         r"\b(pop\s+music|electropop|synth-pop|synthpop|k-pop|kpop|j-pop|jpop|boy\s+band|girl\s+group|dance\s+pop|teen\s+pop|hyperpop|taylor\s+swift|swiftie|beatles\s+tribute|disco(\s+night|\s+party)?|abba\s+night|britpop)\b"
     ]),
 ]
+
+def title_or_venue_genre(name, venue=None):
+    """The genre a title keyword ("Gotham Jazz") or a jazz or classical anchor venue (Birdland,
+    Carnegie Hall) shows, or None. Club anchors don't count: Knockdown Center and S.O.B.'s book
+    rock bands too."""
+    t_str = (name or "").lower()
+    for genre, patterns in MUSIC_GENRE_RULES:
+        if any(re.search(p, t_str, re.IGNORECASE) for p in patterns):
+            return genre
+    v_str = (venue or "").lower()
+    return next((g for anchor, g in MUSIC_VENUE_ANCHORS.items()
+                 if g in ("jazz_blues", "classical") and anchor in v_str), None)
+
 
 def infer_music_genre(name, venue=None, description=None, native_genre=None, category=None):
     """Music subgenre from a source's own genre tag, an anchor venue, title/description
@@ -22320,6 +22349,7 @@ def _scrape_one(v, force=False, allow_live=True):
                 on_topic = any(re.search(r"\b" + re.escape(t), title) for t in v["topic_terms"])
                 default_cat = default_cat if on_topic else "community"
                 existing_cat = None
+            existing_cat = film_source_category(existing_cat, default_cat)
             if not existing_cat or existing_cat == "other":
                 e["category"] = guess_category(e.get("name"), default_cat, venue=e.get("venue"))
             else:

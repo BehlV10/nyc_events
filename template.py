@@ -25,6 +25,7 @@ from scrapers import (
     category_bucket,
     guess_category,
     infer_music_genre,
+    title_or_venue_genre,
     MUSIC_CATEGORIES,
     MUSIC_GENRES,
     fetch_nyc_weather,
@@ -3839,6 +3840,10 @@ def event_genre(e):
         if g not in MUSIC_GENRES:
             g = infer_music_genre(e.get("name"), e.get("venue"), description=e.get("description"),
                                   native_genre=g if isinstance(g, str) else None, category=cat)
+        elif g == "rock_indie":
+            # Feeds file whole rosters under Rock/Pop (Ticketmaster's "Lisa Fischer featuring Orrin
+            # Evans Trio" at Birdland, Dice's "Gotham Jazz"): the title or a jazz/classical club wins.
+            g = title_or_venue_genre(e.get("name"), e.get("venue")) or g
         e["_genre"] = g
     return e["_genre"]
 
