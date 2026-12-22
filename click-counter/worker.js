@@ -1,6 +1,8 @@
 // Anonymous click totals for nycfunevents.com and wickedbostonevents.com.
 //
-// POST /api/tally  from tally.js on the sites: adds one to today's (New York) totals. What's stored is only
+// POST /api/tally  from tally.js on the sites: adds one to today's (New York) totals, for an event opened or
+//                  clicked through, or for a page view (with the kind of site that sent it and phone or
+//                  desktop). What's stored is only
 //                  (day, site, kind, name) -> n, see schema.sql. The IP address is used for the rate limit
 //                  while the request is handled and is never written down; there are no cookies or IDs.
 // GET  /api/tally?days=14  the totals as JSON, only for the nyc_events repo's own GitHub Actions runs
@@ -15,6 +17,8 @@ const BOTS = /bot|crawl|spider|slurp|preview|headless|lighthouse|python|curl|wge
 const NAME = /^[a-z0-9]+(?:-+[a-z0-9]+)*$/;
 const PAGE = /^[a-z0-9][a-z0-9/-]*$/;
 const HOST = /^[a-z0-9-]+(?:\.[a-z0-9-]+)+$/;
+const SOURCE = /^(?:reddit|google|bing|duckduckgo|chatgpt|perplexity|facebook|instagram|newsletter|other|direct|internal)$/;
+const DEVICE = /^(?:phone|desktop)$/;
 
 export function siteOf(hostname) {
   return SITES[hostname.replace(/^www\./, "")] || "";
@@ -28,6 +32,12 @@ export function nyDay(now = new Date()) {
 // stored, so nobody can use the counter to save text of their own.
 export function totalsFor(body) {
   const ok = (v, re, max) => typeof v === "string" && v.length <= max && re.test(v);
+  if (body && body.k === "view") {   // a page view; a visit when it came from outside the site
+    if (!ok(body.e, SOURCE, 20) || !ok(body.p, PAGE, 60) || !ok(body.d, DEVICE, 10)) return [];
+    const rows = [["view_page", body.p]];
+    if (body.e !== "internal") rows.push(["visit_source", body.e], ["visit_device", body.d]);
+    return rows;
+  }
   if (!body || (body.k !== "open" && body.k !== "link") || !ok(body.e, NAME, 120) || !ok(body.p, PAGE, 60)) return [];
   const rows = [[body.k, body.e], [body.k + "_page", body.p]];
   if (body.k === "link" && ok(body.h, HOST, 80)) rows.push(["link_host", body.h]);
@@ -78,7 +88,7 @@ async function report(url, env) {
   const days = Math.min(Math.max(parseInt(url.searchParams.get("days"), 10) || 14, 1), 366);
   const since = nyDay(new Date(Date.now() - (days - 1) * 86400000));
   const [daily, top] = await env.DB.batch([
-    env.DB.prepare("SELECT day, site, kind, SUM(n) AS n FROM totals WHERE day >= ?1 AND kind IN ('open', 'link') " +
+    env.DB.prepare("SELECT day, site, kind, SUM(n) AS n FROM totals WHERE day >= ?1 AND kind IN ('open', 'link', 'view_page', 'visit_device') " +
       "GROUP BY day, site, kind ORDER BY day DESC, site, kind").bind(since),
     env.DB.prepare("SELECT site, kind, name, n FROM (SELECT site, kind, name, SUM(n) AS n, " +
       "ROW_NUMBER() OVER (PARTITION BY site, kind ORDER BY SUM(n) DESC, name) AS r " +

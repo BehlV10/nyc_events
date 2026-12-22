@@ -15,7 +15,7 @@ import sys
 
 URL = "https://nycfunevents.com/api/tally"
 SITES = {"nyc": "NYC Fun Events", "boston": "Wicked Boston Events"}
-TOP = {"link": "Events people clicked through to", "open": "Events people opened", "link_host": "Where the clicks went",
+TOP = {"visit_source": "Where visits came from", "view_page": "Most-viewed pages", "link": "Events people clicked through to", "open": "Events people opened", "link_host": "Where the clicks went",
        "link_page": "Pages the clicks came from"}
 
 
@@ -35,9 +35,11 @@ def fetch(days):
 
 
 def markdown(data):
-    out = [f"## Event clicks since {data['since']}", "",
-           "Opened: someone opened an event's details. Clicked through: someone followed a link to the organizer or "
-           "ticket site. Each event counts once per page view. Totals only; days are New York days."]
+    out = [f"## Visits and event clicks since {data['since']}", "",
+           "Visits: page loads that came from outside the site (Reddit, Google, a typed address...), sent by the "
+           "site's own page, so ad blockers don't hide them. Page views: every page load. Opened: someone opened an "
+           "event's details. Clicked through: someone followed a link to the organizer or ticket site. Each event "
+           "counts once per page view. Totals only; days are New York days."]
     for site, name in SITES.items():
         days = {}
         for r in data["daily"]:
@@ -45,10 +47,14 @@ def markdown(data):
                 days.setdefault(r["day"], {})[r["kind"]] = r["n"]
         out += ["", f"### {name}"]
         if not days:
-            out += ["", "No clicks counted yet."]
+            out += ["", "Nothing counted yet."]
             continue
-        out += ["", "| Day | Opened | Clicked through |", "| --- | ---: | ---: |"]
-        out += [f"| {day} | {n.get('open', 0):,} | {n.get('link', 0):,} |" for day, n in sorted(days.items(), reverse=True)]
+        out += ["", "| Day | Visits | Page views | Opened | Clicked through |", "| --- | ---: | ---: | ---: | ---: |"]
+        out += [f"| {day} | {n.get('visit_device', 0):,} | {n.get('view_page', 0):,} | {n.get('open', 0):,} | {n.get('link', 0):,} |"
+                for day, n in sorted(days.items(), reverse=True)]
+        phones = [r for r in data["top"] if r["site"] == site and r["kind"] == "visit_device"]
+        if phones:
+            out += ["", "Visits by device: " + ", ".join(f"{r['name']} {r['n']:,}" for r in phones)]
         for kind, title in TOP.items():
             rows = [r for r in data["top"] if r["site"] == site and r["kind"] == kind][:15]
             if rows:
