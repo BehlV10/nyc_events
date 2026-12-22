@@ -143,6 +143,26 @@ class SecondCopiesTest(unittest.TestCase):
                                  "venue": "Duggal Greenhouse (Brooklyn Navy Yard) (New York)", "url": "https://x.com/6"}))
         self.assertEqual(len(got), 5, got)  # only Yard House is listed twice
 
+    def test_nye_27_titles_and_plain_titles_at_different_bars(self):
+        got = cards(
+            feed("Le Bain (RA)", {"name": "Le Bain NYE '27 feat. AQUTIE, Zillion & Ultra Violet", "venue": "Le Bain",
+                                  "category": "clubbing", "url": "https://ra.co/events/1"}),
+            feed("Resident Advisor NYC",
+                 {"name": "Room Service NYE 27", "venue": "Room Service Lounge", "category": "clubbing", "url": "https://ra.co/events/2"},
+                 {"name": "Common Ground NYE 27 NYC", "venue": "Common Ground Bar", "category": "clubbing", "url": "https://ra.co/events/3"}),
+            feed("JOONBUG NYC", {"name": "Common Ground NYE 27 NYC", "venue": "Common Ground Bar (New York, NY)",
+                                 "category": "clubbing", "url": "https://joonbug.example/4"}),
+            feed("AllEvents: Queens (all)", {"name": "SUITE 36 NEW YEARS EVE PARTY", "venue": "Suite 36 Astoria",
+                                             "url": "https://x.com/5"}),
+            feed("The Comedy Bureau (NYC indie)", {"name": "QED New Years Eve", "venue": "Q.E.D. Astoria", "url": "https://x.com/6"}))
+        self.assertEqual(len(got), 5, got)  # only Common Ground is listed twice
+
+    def test_trivia_nights_at_two_bars(self):
+        got = cards(
+            feed("NYC Trivia List", {"name": "Trivia Night at Pig Beach", "venue": "Pig Beach", "url": "https://x.com/1"}),
+            feed("NYC Trivia League", {"name": "NYC Trivia Night @ Hei Tiki", "venue": "Hei Tiki (Queens)", "url": "https://x.com/2"}))
+        self.assertEqual(len(got), 2, got)
+
     def test_one_bars_new_years_party_under_two_titles(self):
         got = cards(
             feed("DoNYC Citywide", {"name": "New Year's Eve 2027 at The Mean Fiddler", "venue": "The Mean Fiddler", "url": "https://x.com/1"}),

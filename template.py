@@ -1577,9 +1577,13 @@ _OCCASION_WORDS = {"new", "year", "years", "s", "eve", "nye", "2026", "2027", "c
 
 # ... and words that two neighbouring bars' parties, or the bars themselves, share without being one place.
 _PARTY_PLACE_WORDS = _OCCASION_WORDS | {
-    "times", "square", "midtown", "manhattan", "brooklyn", "queens", "astoria", "harlem", "williamsburg", "bushwick",
-    "bronx", "island", "city", "hotel", "rooftop", "roof", "lounge", "bar", "restaurant", "club", "hall", "tavern",
-    "dinner", "gala", "dj", "open", "live", "by", "presented", "balldrop", "com", "1", "st", "ave", "street", "ny"}
+    "manhattan", "brooklyn", "bklyn", "bk", "queens", "astoria", "harlem", "williamsburg", "bushwick", "bronx", "island", "ny",
+    "times", "midtown", "lower", "upper", "side",
+    "city", "square", "downtown", "east", "west", "st", "ave", "street", "hotel", "rooftop", "roof", "lounge", "bar",
+    "restaurant", "club", "hall", "tavern", "yacht", "cruise", "luxury", "fireworks", "family", "friendly", "gala", "dj",
+    "open", "live", "by", "presented", "balldrop", "com", "singles", "largest", "biggest", "toast", "champagne", "ring", "free",
+    "show", "dance", "pre", "after", "hour", "to", "for", "from", "dec", "december", "26", "27", "31", "1", "tba", "secret", "location",
+    "venue", "warehouse"}
 
 
 def _is_generic_head(head):
@@ -1836,7 +1840,7 @@ _VENUE_GENERIC_WORDS = {
 }
 # Words that name a place only when nothing else does: "Hotel Chantelle" is not the "Arlo Hotel", "Yard House"
 # is not in the Navy Yard, and High Bar is not The High Note.
-_WEAK_VENUE_WORDS = {"hotel", "rooftop", "yard", "high"}
+_WEAK_VENUE_WORDS = {"hotel", "rooftop", "yard", "high", "city"}
 
 
 def _title_variants(title):
@@ -2624,17 +2628,32 @@ def _venue_from_address(e):
         e["venue"] = place
 
 
+def _occasion_words_in(e):
+    """A title's words with the holiday spelled one way ("NYE27", "New Years Eve") and the source's own name left out."""
+    words = set(re.findall(r"[a-z]+|[0-9]+", _fold(e.get("name")).replace("'", "").replace("\u2019", "")))
+    if "nye" in words or "years" in words:
+        words |= {"new", "year", "eve"}
+    return words - (set(re.findall(r"[a-z]{3,}", _fold(e.get("_source_venue")))) - _PARTY_PLACE_WORDS)
+
+
 def _only_occasion_shared(e1, e2):
-    """Titles at two differently named venues that share only the occasion: "New Year's Eve at Voco Roofbar" and
-    "New Year's Eve 2027 at The Media Room" are two parties, however close the two bars are."""
-    if _title_key(e1.get("name")) == _title_key(e2.get("name")):
-        return False
+    """Titles at two differently named venues that share only the occasion: "Le Bain NYE '27" and "Common Ground
+    NYE 27 NYC" are two parties, however close the two bars are. So are two plain "New Years Eve Party"s, unless
+    both are at one spot (a bar's name and its street address)."""
     vw1, vw2 = (_venue_words(e) - _PARTY_PLACE_WORDS for e in (e1, e2))
+    # "Q.E.D. Astoria" has no word left, but it is a name; "Brooklyn" or "TBA" is not one
+    vw1, vw2 = (vw or {re.sub(r"[^a-z0-9]", "", _fold(e.get("venue")))} if set(re.findall(r"[a-z0-9]+", _fold(e.get("venue")))) - _PARTY_PLACE_WORDS else vw
+                for vw, e in ((vw1, e1), (vw2, e2)))
     if not vw1 or not vw2 or vw1 & vw2:
         return False
-    w1, w2 = (set(re.findall(r"[a-z0-9]+", _fold(e.get("name")))) for e in (e1, e2))
+    w1, w2 = _occasion_words_in(e1), _occasion_words_in(e2)
     shared = w1 & w2
-    return bool(shared & _OCCASION_WORDS) and shared <= _PARTY_PLACE_WORDS
+    if not shared & _OCCASION_WORDS or not shared <= _PARTY_PLACE_WORDS:
+        return False
+    if _title_key(e1.get("name")) == _title_key(e2.get("name")):
+        g1, g2 = _cached_geo(e1), _cached_geo(e2)
+        return bool(g1 and g2) and (abs(g1["lat"] - g2["lat"]) > 0.0015 or abs(g1["lng"] - g2["lng"]) > 0.0015)
+    return True
 
 
 def _merge_duplicates(events, word_freq=None):
