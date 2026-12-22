@@ -161,6 +161,7 @@ VENUE_CSS = """
   .vs-chips button { font:inherit; font-size:12.5px; font-weight:600; border:1px solid var(--accent); color:var(--accent); background:none; border-radius:999px;
     padding:5px 10px; cursor:pointer; text-align:left; }
   .vs-note { margin:6px 0 0; font-size:12px; color:var(--muted); }
+  @media (max-width:860px) { .filter-group.venues:focus-within { margin-bottom:55vh; } }   /* room to bring the list above the button and the keyboard */
   .ongoing-more { margin-top:8px; }
 """
 VENUE_JS = r"""

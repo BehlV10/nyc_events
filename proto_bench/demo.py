@@ -19,11 +19,11 @@ p=re.sub(r'<link rel="(?:canonical|alternate|manifest|icon|apple-touch-icon)"[^>
 p=re.sub(r'<script type="application/ld\+json">.*?</script>\n?','',p,flags=re.S)
 note='''<div class="demo-note"><b>Prototype.</b> It should look the same as the site. What's new is under the hood, plus one box: <button type="button" id="demo-venue">try Find a venue</button>. <span id="demo-stat"></span></div>'''
 p=p.replace('<a class="skip-link"',note+'\n  <a class="skip-link"',1)
-p=p.replace("</style>\n</head>","  .demo-note { padding:9px 16px; font-size:13.5px; line-height:1.45; background:#10131c; color:#fff; } .demo-note button { font:inherit; font-weight:600; color:#8fc1ff; background:none; border:0; padding:0; text-decoration:underline; cursor:pointer; }\n</style>\n</head>",1)
+p=p.replace("</style>\n</head>","  .demo-note { padding:9px 16px; font-size:13.5px; line-height:1.45; background:#10131c; color:#fff; } .demo-note button { font:inherit; font-weight:600; color:#8fc1ff; background:none; border:0; padding:0; text-decoration:underline; cursor:pointer; } @media (max-width:860px) { .demo-note { padding-right:160px; min-height:76px; } }\n</style>\n</head>",1)
 p=p.replace("</body>","""<script>
 document.getElementById('demo-venue').addEventListener('click', function () {
   if (matchMedia('(max-width: 860px)').matches) document.getElementById('mobile-filter-toggle').click();
-  setTimeout(function () { var i = document.getElementById('vs-input'); i.scrollIntoView({ block: 'center' }); i.focus({ preventScroll: true }); }, 350);
+  setTimeout(function () { var i = document.getElementById('vs-input'); if (!matchMedia('(max-width: 860px)').matches) i.scrollIntoView({ block: 'center' }); i.focus({ preventScroll: true }); }, 350);
 });
 setInterval(function () {
   var all = document.querySelectorAll('main li.event').length, drawn = all - document.querySelectorAll('main li[data-l]').length;
