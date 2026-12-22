@@ -401,10 +401,13 @@ def city_level_only(address, venue=""):
 
 
 _SUFFIX = (r"st|street|ave|avenue|av|blvd|boulevard|rd|road|pl|place|pkwy|parkway|dr|drive|ln|lane|"
-           r"ter|terrace|sq|square|way|plaza|plz|hwy|highway|ct|court|tpke|turnpike|broadway|bowery|loop|walk|slip|row")
+           r"ter|terrace|sq|square|way|plaza|plz|hwy|highway|ct|court|tpke|turnpike|broadway|bowery|loop|walk|slip|row|"
+           r"cir|circle|alley|concourse")
+# "170 Central Park West", "15 Gramercy Pk S": the side is part of the name
+_PARK_SIDE = r"(?:central|gramercy|prospect|morningside|marcus garvey|van cortlandt)\s+p(?:ar|r)?k\.?\s+(?:southwest|west|south|north|east|sw|[nsew])\b"
 _ADDR_RE = re.compile(
     r"\b(\d{1,5}(?:-\d{1,4})?)[a-d]?\s+((?:[nsew]\.?\s+|north\s+|south\s+|east\s+|west\s+)?"
-    r"(?:broadway|bowery|avenue of the americas|ave(?:nue)?\.? [a-z](?![a-z])|(?:[a-z0-9.'&]+\s+){1,4}?(?:" + _SUFFIX + r")"
+    r"(?:broadway|bowery|avenue of the americas|chelsea piers|" + _PARK_SIDE + r"|ave(?:nue)?\.? [a-z](?![a-z])|(?:[a-z0-9.'&]+\s+){1,4}?(?:" + _SUFFIX + r")"
     r"(?:\.?\s+(?:s|south|ext|extension)(?=\.?\s*(?:[,(#]|\d|$|new york|brooklyn|manhattan)))?))\b\.?"
     r"(?:\s*(?:#|suite|ste\.?|fl\.?|floor|unit|apt\.?)\s*[\w-]+)?"
     r"(?:\s*,\s*([a-z .'-]{3,30}))?", re.I)
@@ -441,17 +444,25 @@ def extract_address(text):
 
 _STREET_WORDS = {"street": "st", "avenue": "ave", "av": "ave", "boulevard": "blvd", "road": "rd", "place": "pl",
                  "parkway": "pkwy", "drive": "dr", "lane": "ln", "terrace": "ter", "square": "sq", "plaza": "plz",
-                 "highway": "hwy", "court": "ct", "turnpike": "tpke", "north": "n", "south": "s", "east": "e", "west": "w"}
+                 "highway": "hwy", "court": "ct", "circle": "cir", "southwest": "sw", "turnpike": "tpke", "north": "n", "south": "s", "east": "e", "west": "w"}
 
 
 def _street_key(street):
     street = re.sub(r"\bb'?way\b", "broadway", (street or "").lower())  # GeoSearch spells it B'WAY
     street = street.replace("avenue of the americas", "6 avenue")
+    street = re.sub(r"\bp(?:r)?k\b", "park", street)
     words = re.sub(r"[^a-z0-9 ]", " ", street).split()
     words = [_STREET_WORDS.get(w, w) for w in words]
     words = [re.sub(r"^(\d+)(st|nd|rd|th)$", r"\1", w) for w in words]
     core = [w for w in words if w not in ("st", "ave", "blvd", "rd", "pl", "pkwy", "dr", "ln", "ter", "sq", "plz", "hwy", "ct", "tpke", "n", "s", "e", "w")]
     return core or words  # "Court St" -> ["ct", "st"], not [] (every Court St used to be rejected)
+
+
+def park_side(street):
+    """"w" for "Central Prk W" and "CENTRAL PARK WEST", "" for a street that isn't along a park."""
+    m = re.search(_PARK_SIDE, street or "", re.I)
+    side = m.group(0).split()[-1].lower() if m else ""
+    return _STREET_WORDS.get(side, side)
 
 
 ANY_BOROUGH = "any borough"
@@ -505,6 +516,8 @@ def geocode(address, session=None, timeout=10):
         want, got = _street_key(street), _street_key(props.get("street") or "")
         if not want or not got or want[0] != got[0]:
             continue
+        if park_side(street) != park_side(props.get("street") or ""):
+            continue  # 111 Central Park North is not 111 Central Park West
         if any(bool(re.search(rx, street, re.I)) != bool(re.search(rx, props.get("street") or "", re.I))
                for rx in (r"\bave(?:nue)?\.? (?:s|south)$", r"\bext(?:ension)?$")):
             continue  # 178 7th Ave S (West Village) is not 178 7th Ave (Chelsea)
