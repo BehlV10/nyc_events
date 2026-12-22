@@ -87,6 +87,7 @@ from markets_hub import (
 def render_hub_page(slug, dated, site_url=None, max_events=120):
     import seo
     return seo.render_hub_page(slug, dated, site_url=site_url, max_events=max_events)
+import nyc_geo
 from nyc_geo import TRISTATE_NEEDLES, borough_at, city_level_only, city_names_out, near_borough, neighborhood_boroughs, outside_area
 
 # Buckets hidden until the visitor opts in (library ESL classes, job fairs, toddler storytimes,
@@ -2300,6 +2301,19 @@ def _page_ids(e):
     return {i for i in [_page_id(e.get("url"))] + [_page_id(a.get("url")) for a in e.get("_alt_sources") or []] if i}
 
 
+def _add_copy_links(g, c):
+    """Card g is a second copy of c: c gets g's links, and its price when c has none."""
+    src = g.get("_source_venue") or "source"
+    alts = c.setdefault("_alt_sources", [])
+    for a in [{"venue": _source_display_label(src, g.get("url")), "source": src, "url": g.get("url"), "price": g.get("price"),
+               "name": g.get("name"), "event_venue": g.get("venue")}] + list(g.get("_alt_sources") or []):
+        if a.get("url") and a["url"] != c.get("url") and not any(x.get("url") == a["url"] for x in alts):
+            alts.append(a)
+    if not c.get("price") and g.get("price"):
+        c["price"] = g["price"]
+        _copy_availability(g, c)
+
+
 def _fold_second_copies(cards, word_freq=None):
     """One event still on two cards after merging. Both start within 15 minutes and come from different
     sources, and either:
@@ -2366,15 +2380,67 @@ def _fold_second_copies(cards, word_freq=None):
                     continue
                 drop.add(id(g))
                 if why == "twin":
-                    src = g.get("_source_venue") or "source"
-                    alts = c.setdefault("_alt_sources", [])
-                    for a in [{"venue": _source_display_label(src, g.get("url")), "source": src, "url": g.get("url"), "price": g.get("price"),
-                               "name": g.get("name"), "event_venue": g.get("venue")}] + list(g.get("_alt_sources") or []):
-                        if a.get("url") and a["url"] != c.get("url") and not any(x.get("url") == a["url"] for x in alts):
-                            alts.append(a)
-                    if not c.get("price") and g.get("price"):
-                        c["price"] = g["price"]
-                        _copy_availability(g, c)
+                    _add_copy_links(g, c)
+    return [e for e in cards if id(e) not in drop]
+
+
+_NYE_TITLE_RE = re.compile(r"\bnye(?:\s*\d\d)?\b|\bnew ?year'?s'? eve\b")
+
+
+def _street_number(text):
+    """"177 2nd Avenue, Brooklyn, NY" and "177 2nd Ave" -> ("177", "2 ave"); None without a street address."""
+    m = nyc_geo._ADDR_RE.search(text or "")
+    if not m:
+        return None
+    words = [nyc_geo._STREET_WORDS.get(w, w) for w in re.sub(r"[^a-z0-9 ]", " ", m.group(2).lower()).split()]
+    return m.group(1).replace("-", ""), " ".join(re.sub(r"^(\d+)(?:st|nd|rd|th)$", r"\1", w) for w in words)
+
+
+def _fold_nye_street_address_copies(cards, word_freq=None):
+    """One New Year's Eve party on two cards: "One Night Only: New Year's Eve 2027" at "177 2nd Ave" and "One Night
+    Only: Brooklyn New Year's Eve at ONE77" at ONE77. The card that names the bar stays and links the other.
+
+    Both titles say New Year's Eve, one venue is only a street address, the other is a name, they come from two
+    sources and start within an hour. Then either:
+      - same spot, and the titles share two words of their own (not the occasion or the area), or one that few titles have; or
+      - same street address, and the address-only title says nothing but the occasion ("New Years Eve in Brooklyn").
+    Two pins on one spot under two different street addresses (a corner building) need three shared words.
+    A card that fits more than one bar's party stays: "10 Columbus Cir" is a dozen places."""
+    title = lambda e: _fold(e.get("name")).replace("\u2019", "'").replace("new york", " ").replace("newyork", " ")
+    nye = [e for e in cards if isinstance(e.get("_time"), datetime) and not e.get("_time_unknown") and not e.get("_venue_unknown")
+           and _NYE_TITLE_RE.search(_fold((e.get("name") or "").replace("\u2019", "'")))]
+    bare = [e for e in nye if nyc_geo.bare_street_address(re.sub(r"\(.*?\)", "", e.get("venue") or ""))]
+    named = [e for e in nye if (e.get("venue") or "").strip() and not _ADDRESS_VENUE_RE.match(e["venue"].lower())
+             and e["venue"].strip().lower() not in _GENERIC_VENUES and not any(e is b for b in bare)]
+
+    def same_party(a, c):
+        if a.get("_source_venue") == c.get("_source_venue") or _numbers_conflict(a.get("name"), c.get("name")):
+            return False
+        if abs((_event_local_time(a) - _event_local_time(c)).total_seconds()) > 3600:
+            return False
+        ga, gc = _cached_geo(a), _cached_geo(c)
+        apart = max(abs(ga["lat"] - gc["lat"]), abs(ga["lng"] - gc["lng"])) if ga and gc else None
+        at_a, at_c = _street_number(a.get("venue")), _street_number(c.get("address")) or _street_number(c.get("venue"))
+        same_address = at_a == at_c and (apart is None or apart < 0.003)  # 47 Main St in Brooklyn is not 47 Main St in Queens
+        if not same_address and (apart is None or apart > 0.0004):
+            return False
+        place = _PARTY_PLACE_WORDS | _venue_words(a) | _venue_words(c)
+        own_a, own_c = (set(re.findall(r"[a-z]{2,}", title(e))) - place for e in (a, c))
+        shared = {w for w in own_a & own_c if len(w) >= 3}
+        telling = len(shared) >= 2 or any((word_freq or {}).get(w, 99) <= 40 for w in shared)
+        if telling and (same_address or not at_c or len(shared) >= 3):
+            return True
+        return same_address and not own_a
+
+    drop = set()
+    for a in bare:
+        found = [c for c in named if same_party(a, c)]
+        if len(found) == 1:
+            c = found[0]
+            seen = c.setdefault("_times_seen", [])
+            seen.extend(t for t in (_event_local_time(c), _event_local_time(a)) if t not in seen)
+            _add_copy_links(a, c)
+            drop.add(id(a))
     return [e for e in cards if id(e) not in drop]
 
 
@@ -3265,6 +3331,7 @@ def _merge_duplicates(events, word_freq=None):
     out = _fold_guide_copies(out)
     out = _drop_contradicted_directory_cards(out)
     out = _fold_second_copies(out, word_freq)
+    out = _fold_nye_street_address_copies(out, word_freq)
     for ev in out:
         _carnegie_direct_link(ev)
         _prefer_primary_link(ev)
@@ -10157,7 +10224,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
       const ongoingEl = document.querySelector('.ongoing');
       if (ongoingEl) {{
         const showOngoing = !starredOnly && (timeFilter === 'all' || timeFilter === 'today' || timeFilter === 'week' || showAll);
-        ongoingEl.style.display = showOngoing ? '' : 'none';
+        let onView = 0;
         if (showOngoing) {{
           ongoingEl.querySelectorAll('.event').forEach(li => {{
             const catOk = cats.has(li.dataset.bucket);
@@ -10174,8 +10241,11 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
             const genreOk = genreOkFor(li.dataset.bucket, li.dataset.genre, li.dataset.cat);
             const isVisible = catOk && genreOk && venueOk && recurOk && cityOk && subareaOk && searchOk && freeOk && priceOk && lgbtqOk && picksOk && soldoutOk;
             li.classList.toggle('hidden', !isVisible);
+            if (isVisible) onView++;
           }});
+          ongoingEl.querySelector('h2 .count').textContent = onView;
         }}
+        ongoingEl.style.display = onView ? '' : 'none';
       }}
 
       const visibleDays = daySections.filter(d => !d.classList.contains('out-of-week') && !d.classList.contains('empty')).length;
