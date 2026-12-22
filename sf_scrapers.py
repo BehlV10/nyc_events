@@ -3424,10 +3424,10 @@ def _scrape_sf_one(v, force=False, ttl=3 * 3600):
         print(f"  [SF] {vname}: {len(evs)} events ({time.time() - t0:.1f}s)")
         return {"venue": vname, "venue_url": v["url"], "events": evs, "error": None}
     except Exception as exc:
-        print(f"  [SF] {vname} ERROR: {exc}")
+        print(f"  [SF] {vname} ERROR: {nyc_scrapers.hide_keys(exc)}")
         if cached_events:
-            return {"venue": vname, "venue_url": v["url"], "events": cached_events, "error": f"stale cache ({exc})"}
-        return {"venue": vname, "venue_url": v["url"], "events": [], "error": str(exc)}
+            return {"venue": vname, "venue_url": v["url"], "events": cached_events, "error": f"stale cache ({nyc_scrapers.hide_keys(exc)})"}
+        return {"venue": vname, "venue_url": v["url"], "events": [], "error": nyc_scrapers.hide_keys(exc)}
 
 
 def get_all_sf_events(force=False):
