@@ -281,8 +281,13 @@ def export_html(dest="index.html", source_json="events.json"):
     if "luckyseat" not in data or not data.get("luckyseat"):
         data["luckyseat"] = fetch_luckyseat_nyc()
     # /redesign/, the trial layouts visitors are asked about (redesign.py): built alongside, only with the real site
-    import redesign
-    trial = redesign.start(os.path.dirname(os.path.abspath(dest)), os.path.abspath(source_json)) if dest == "index.html" and os.path.exists(source_json) else None
+    trial = None
+    if dest == "index.html" and os.path.exists(source_json):
+        try:
+            import redesign
+            trial = redesign.start(os.path.dirname(os.path.abspath(dest)), os.path.abspath(source_json))
+        except Exception as exc:  # noqa: BLE001 - the home page goes out whatever happens to the trial
+            print(f"Warning: /redesign/ was not started: {exc}")
     ctx = {}
     html, deferred_files = render_page(data, split_deferred=True, context_out=ctx)
     with open(dest, "w", encoding="utf-8") as f:

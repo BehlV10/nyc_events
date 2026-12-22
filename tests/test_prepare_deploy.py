@@ -36,6 +36,14 @@ class PlantCanariesTest(unittest.TestCase):
         self.assertIn('<span class="price free">Free</span>', out)
         self.assertNotIn("data-lat", out.split("<template>")[1])
 
+    def test_trial_layouts_carry_them_too(self):
+        with tempfile.TemporaryDirectory() as d:
+            os.makedirs(os.path.join(d, "redesign"))
+            for rel in ("index.html", "redesign/index.html", "redesign/deferred_days_1.html"):
+                with open(os.path.join(d, rel), "w", encoding="utf-8") as f:
+                    f.write(_day("2026-12-17"))
+            self.assertEqual(prepare_deploy.plant(d, [CANARY]), 3)
+
     def test_repo_canaries_are_well_formed(self):
         canaries = prepare_deploy.load_canaries()
         self.assertGreaterEqual(len(canaries), 2)

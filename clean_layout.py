@@ -262,6 +262,7 @@ CSS = r"""
   .hour .event:first-child { border-top:0 !important; }
   [data-layout="hours"] .hour .event { grid-template-columns:68px minmax(0, 1fr) minmax(0, 340px) 74px 34px; }
   [data-layout="hours"] .time-stream .event .kind { display:inline; font-weight:600; color:var(--row-c, var(--muted)); }
+  [data-layout="hours"] .near-events-list .event .kind { display:none; }   /* the venue and distance need the room */
   .event .kind i { font-style:normal; font-weight:400; color:var(--muted); }
   [data-theme="light"][data-layout="hours"] .time-stream .event .kind { color:color-mix(in srgb, var(--row-c, #555) 55%, #000); }
   .hour .bucket-more { width:auto; min-height:36px; margin:0 0 14px; padding:0 14px; }
@@ -430,6 +431,13 @@ JS_POST = r"""
       uxPhone.removeEventListener('change', uxPhoneLayout);
       uxMoved.splice(0).reverse().forEach(([el, mark]) => mark.replaceWith(el));
       uxSheet.remove(); uxView.remove();
+      // ...except the theme buttons: on a phone they stay in the More menu, as on today's page
+      const placeThemes = () => {
+        const pills = one('.theme-toggle-wrap'), hub = uxEl('hub-more');
+        if (uxPhone.matches && hub) { uxTools.append(pills); hub.append(uxTools); }
+        else { one('.banner-theme-slot').prepend(pills); uxTools.remove(); }
+      };
+      placeThemes();
       const group = id => uxEl(id).closest('.filter-group');
       one('.cl-find').append(one('.home-search'));
       one('.cl-chips').append(uxEl('active-tags'));
@@ -468,7 +476,7 @@ JS_POST = r"""
 
       const placePrice = () => (uxPhone.matches ? one('.cl-price') : one('.cl-quick')).append(uxEl('quick-free'), uxEl('quick-under20'));
       placePrice();
-      uxPhone.addEventListener('change', () => { close(); placePrice(); size(); apply(false); });
+      uxPhone.addEventListener('change', () => { close(); placeThemes(); placePrice(); size(); apply(false); });
 
       // ---- Menus ----
       const buttons = Array.from(bar.querySelectorAll('[data-menu]')), titles = { date: 'When', area: 'Where', all: 'Filters' };
@@ -511,6 +519,8 @@ JS_POST = r"""
       const syncWas = uxSync;
       uxSync = function (total) {
         syncWas(total);
+        // Sorted by distance, the list in time order that stood there before goes; it would sit on top of the new one
+        if (nearMeActive) document.querySelectorAll('.near-me-stream > :not(.near-stream-banner):not(.near-events-list)').forEach(x => x.remove());
         const btn = k => bar.querySelector(`[data-menu="${k}"]`);
         const say = (k, label, on, n) => { const b = btn(k); b.querySelector('.cl-label').textContent = label; b.querySelector('.cl-n').textContent = n || ''; b.classList.toggle('on', !!on); };
         const day = one('.cl-days [data-when].active'), picked = timeFilter === 'day' || timeFilter === 'range';
@@ -580,7 +590,12 @@ JS_POST = r"""
         box.close();
       }, true);
 
-      if (clHours && !new URLSearchParams(location.hash.slice(1)).has('order')) uxByTime = true;
-      window.addEventListener('hashchange', () => { if (clHours && !uxByTime) { uxByTime = true; apply(false); } });
+      // B opens by the hour, so there it's "By category" that a copied address or a reload has to remember
+      if (clHours) {
+        const hashWas = buildStateHash, unset = () => !new URLSearchParams(location.hash.slice(1)).has('order');
+        buildStateHash = () => { const p = new URLSearchParams(hashWas()); if (uxByTime) p.delete('order'); else p.set('order', 'category'); return p.toString(); };
+        if (unset()) uxByTime = true;
+        window.addEventListener('hashchange', () => { if (unset() && !uxByTime) { uxByTime = true; apply(false); } });
+      }
     }
 """
