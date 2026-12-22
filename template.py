@@ -372,7 +372,8 @@ SUBAREAS_BY_CITY = {
 # Shown by default; "other" (outside the five boroughs) is opt-in via its chip.
 # "citywide" = in NYC but no borough known (e.g. Meetups that show the venue to members only).
 DEFAULT_CITIES = ("manhattan", "brooklyn", "queens", "bronx", "staten_island", "citywide")
-DEFAULT_VIEW_CITIES = ("manhattan",)
+DEFAULT_VIEW_CITIES = DEFAULT_CITIES  # the page opens on every borough
+INLINE_CITIES = ("manhattan",)  # today's events built into the page; the other boroughs load right after it
 _NO_BOROUGH = ("citywide", "other")
 _OUTSIDE_LABELS = {slug: name for slug, name, _ in SUBAREAS_BY_CITY["other"]}
 
@@ -3616,6 +3617,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     city_colors = cfg.city_colors if cfg else CITY_COLORS
     default_cities = cfg.default_cities if cfg else DEFAULT_CITIES
     default_view_cities = cfg.default_view_cities if cfg else DEFAULT_VIEW_CITIES
+    inline_cities = default_view_cities if cfg else INLINE_CITIES
     subareas_by_city = cfg.subarea_defs if cfg else SUBAREAS_BY_CITY
     city_day_order_cfg = list(city_labels.keys()) if cfg else ["manhattan", "brooklyn", "queens", "bronx", "staten_island", "citywide", "other"]
     asset_prefix = cfg.asset_prefix if cfg else ""
@@ -3950,7 +3952,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
             city_events = by_city.get(cname) or []
             if not city_events:
                 continue
-            later = rest_out is not None and cname not in default_view_cities
+            later = rest_out is not None and cname not in inline_cities
             (rest_out if later else city_blocks).append(f'''
           <div class="city-section" data-city="{escape(cname)}">
             <h3 class="city-head"><span class="city-pill" role="button" tabindex="0" aria-expanded="true"><span class="city-dot"></span>{escape(city_labels[cname])}</span><span class="count">{len(city_events)}</span></h3>
@@ -4267,8 +4269,8 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
         banner_title_text = 'NYC Fun Events'
         banner_home_href = '/'
         area_heading = "Borough / Area"
-        location_chips_html = '''<button type="button" class="loc-chip" data-city="all">📍 All Boroughs</button>
-        <button type="button" class="loc-chip active" data-city="manhattan"><span class="city-dot" style="background:#5d9bff"></span>Manhattan</button>
+        location_chips_html = '''<button type="button" class="loc-chip active" data-city="all">📍 All Boroughs</button>
+        <button type="button" class="loc-chip" data-city="manhattan"><span class="city-dot" style="background:#5d9bff"></span>Manhattan</button>
         <button type="button" class="loc-chip" data-city="brooklyn"><span class="city-dot" style="background:#e05a6b"></span>Brooklyn</button>
         <button type="button" class="loc-chip" data-city="queens"><span class="city-dot" style="background:#f29e4c"></span>Queens</button>
         <button type="button" class="loc-chip" data-city="bronx"><span class="city-dot" style="background:#4ade80"></span>The Bronx</button>
@@ -7873,6 +7875,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     const cityBoxes = document.querySelectorAll('.city-chk');
     // Manhattan is the default initial view; "All Boroughs" selects all five boroughs + citywide.
     const DEFAULT_CITIES = new Set({json.dumps(list(default_view_cities))});
+    const INLINE_CITIES = new Set({json.dumps(list(inline_cities))});
     const ALL_BOROUGH_CITIES = new Set({json.dumps(list(default_cities))});
     function isDefaultCities(checked) {{
       return checked.length === DEFAULT_CITIES.size && checked.every(c => DEFAULT_CITIES.has(c));
@@ -9446,7 +9449,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
           const missing = wanted.filter(dt => eventDates.has(dt) && !loaded.has(dt));
           if (missing.length) ensureDeferredDaysHydrated(missing);
         }}
-        if (starredOnly || Array.from(cities).some(c => !DEFAULT_CITIES.has(c))) loadRestOfToday();
+        if (starredOnly || Array.from(cities).some(c => !INLINE_CITIES.has(c))) loadRestOfToday();
       }}
 
       // Determine active days first so we only filter DOM nodes inside visible days

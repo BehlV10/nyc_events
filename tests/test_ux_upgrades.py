@@ -210,6 +210,13 @@ showPastToday = true; out.push(pick([-100, -60, ...soon])); console.log(JSON.str
         self.assertEqual(asked_for_earlier[:2], [-100, -60])                        # "Show them" shows them
 
 
+class DefaultAreaTest(unittest.TestCase):
+    def test_opens_on_every_borough_but_builds_in_only_manhattan(self):
+        import template
+        self.assertEqual(template.DEFAULT_VIEW_CITIES, template.DEFAULT_CITIES)
+        self.assertEqual(template.INLINE_CITIES, ("manhattan",))   # keeps index.html small
+
+
 class ShowMoreTest(unittest.TestCase):
     def test_opens_once_and_holds_the_scroll_position(self):
         src = open(os.path.join(os.path.dirname(__file__), "..", "ux_home.py"), encoding="utf-8").read()
