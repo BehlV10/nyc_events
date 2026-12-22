@@ -167,9 +167,15 @@ class ResidentAdvisorEndTimeTests(unittest.TestCase):
         expected_end = datetime(2027, 1, 24, 4, 0, tzinfo=EASTERN).astimezone(timezone.utc).isoformat()
         self.assertEqual(evs[0].get("end"), expected_end)
 
+    def test_sixteen_hour_party_keeps_its_end_without_repeating(self):
+        evs = self._scrape("2027-01-24T14:00:00.000")
+        self.assertNotIn("end", evs[0])
+        self.assertEqual(evs[0]["ends_at"], datetime(2027, 1, 24, 14, 0, tzinfo=EASTERN).astimezone(timezone.utc).isoformat())
+
     def test_marathon_party_is_not_repeated_on_later_days(self):
         evs = self._scrape("2027-01-26T00:00:00.000")  # 50 hours
         self.assertNotIn("end", evs[0])
+        self.assertNotIn("ends_at", evs[0])
         before = datetime(2027, 1, 23, 18, 0, tzinfo=EASTERN)
 
         class _FakeDT(datetime):

@@ -4787,6 +4787,41 @@ def scrape_seatgeek_nyc(_url, _ua):
     return events
 
 
+# What a party page wants to know beyond time and place. Asked for in the same request; if RA ever stops
+# knowing one of these it refuses the whole query, and the readers below ask again without them.
+_RA_EXTRA = "minimumAge genres { name } promoters { name }"
+
+
+def _ra_post(query, variables, headers):
+    """RA's answer to a query holding "#extra" where _RA_EXTRA goes; without the extras when RA refuses them."""
+    ask = lambda extra: _SESSION.post("https://ra.co/graphql", headers=headers, timeout=15,  # noqa: E731
+                                      json={"query": query.replace("#extra", extra), "variables": variables})
+    r = ask(_RA_EXTRA)
+    if r.status_code == 400 or (r.status_code == 200 and (r.json() or {}).get("errors") and not any(((r.json() or {}).get("data") or {}).values())):
+        r = ask("")
+    r.raise_for_status()
+    return r
+
+
+def _ra_details(ev, start):
+    """{end or ends_at, min_age, genres, promoters} from an RA event, whichever it has.
+
+    An end past 14 hours goes in ends_at: as "end" it would read as a festival and repeat the party on each later day."""
+    out = {}
+    end = _local_iso_to_utc(ev.get("endTime")) if ev.get("endTime") else None
+    if end and timedelta(0) < end - start <= timedelta(hours=36):
+        out["end" if end - start <= timedelta(hours=14) else "ends_at"] = end.astimezone(timezone.utc).isoformat()
+    age = re.search(r"\d+", str(ev.get("minimumAge") or ""))
+    if age and 16 <= int(age.group()) <= 25:
+        out["min_age"] = int(age.group())
+    for key in ("genres", "promoters"):
+        names = [str(x.get("name") or "").strip()[:60] for x in (ev.get(key) or []) if isinstance(x, dict)]
+        names = [n for n in dict.fromkeys(names) if n]
+        if names:
+            out[key] = names[:4]
+    return out
+
+
 def scrape_resident_advisor(url, ua):
     """Resident Advisor GraphQL API — underground electronic music, DJ sets & nightlife across NYC clubs."""
     now = datetime.now(timezone.utc)
@@ -4805,6 +4840,7 @@ def scrape_resident_advisor(url, ua):
             endTime
             cost
             contentUrl
+            #extra
             images {
               filename
             }
@@ -4834,23 +4870,14 @@ def scrape_resident_advisor(url, ua):
     # RA caps pageSize at 100; NYC typically has 500-750 listings over the horizon.
     for page in range(1, 10):
         try:
-            r = _SESSION.post(
-                "https://ra.co/graphql",
-                json={
-                    "query": query,
-                    "variables": {
-                        "pageSize": 100,
-                        "page": page,
-                        "filters": {
-                            "areas": {"eq": 8},
-                            "listingDate": {"gte": today_str, "lte": month_str}
-                        }
-                    }
-                },
-                headers=headers,
-                timeout=15
-            )
-            r.raise_for_status()
+            r = _ra_post(query, {
+                "pageSize": 100,
+                "page": page,
+                "filters": {
+                    "areas": {"eq": 8},
+                    "listingDate": {"gte": today_str, "lte": month_str}
+                }
+            }, headers)
             data = r.json().get("data", {}).get("eventListings", {})
             items = data.get("data") or []
             if not items:
@@ -4906,18 +4933,7 @@ def scrape_resident_advisor(url, ua):
                     "price": price,
                     "category": guess_category(title, "clubbing"),
                 }
-                end_raw = ev.get("endTime")
-                if end_raw:
-                    try:
-                        end_dt = datetime.fromisoformat(str(end_raw).replace("Z", "+00:00"))
-                        if end_dt.tzinfo is None:
-                            end_dt = end_dt.replace(tzinfo=EASTERN)
-                        # A longer end (a 30-hour New Year's party) would read as a festival and
-                        # repeat the party at 10 PM on each later day (same cap as boston_events).
-                        if timedelta(0) < end_dt - dt <= timedelta(hours=14):
-                            entry["end"] = end_dt.astimezone(timezone.utc).isoformat()
-                    except ValueError:
-                        pass
+                entry.update(_ra_details(ev, dt))
                 if vaddr:
                     entry["address"] = vaddr.replace(";", ",")
                 ra_img = next((_extract_image_url(im.get("filename")) for im in (ev.get("images") or []) if isinstance(im, dict) and _extract_image_url(im.get("filename"))), None)
@@ -10792,21 +10808,16 @@ def scrape_ra_venue(url, ua, venue=None, address=None):
           endTime
           cost
           contentUrl
+          #extra
         }
       }
     }
     """
-    resp = _SESSION.post(
-        "https://ra.co/graphql",
-        json={"query": query, "variables": {"id": club_id}},
-        headers={
-            "User-Agent": ua or UA_CHROME,
-            "Content-Type": "application/json",
-            "Referer": url,
-        },
-        timeout=15,
-    )
-    resp.raise_for_status()
+    resp = _ra_post(query, {"id": club_id}, {
+        "User-Agent": ua or UA_CHROME,
+        "Content-Type": "application/json",
+        "Referer": url,
+    })
     vdata = ((resp.json() or {}).get("data") or {}).get("venue") or {}
     vname = venue or vdata.get("name")
     vaddr = address or vdata.get("address")
@@ -10842,6 +10853,7 @@ def scrape_ra_venue(url, ua, venue=None, address=None):
             "price": price,
             "category": "clubbing",
             "genre": "electronic",
+            **_ra_details(ev, dt),
         }
         if vaddr:
             e["address"] = vaddr
@@ -19877,6 +19889,9 @@ def scrape_refuge(url, ua, default_category="clubbing"):
             "description": (it.get("description") or "")[:300],
             "source": "Refuge",
         }
+        end = plausible_end(dt, it.get("end"))
+        if end:
+            e["end"] = end
         if str(it.get("isSoldOut")).lower() == "true":
             e["sold_out"] = True
         if e["name"]:
