@@ -9845,17 +9845,30 @@ _BRYANT_PARK_AMENITY_RE = re.compile(r"(?i)^(?:bryant park shop|le carrousel|ice
 
 
 def scrape_bryant_park(url, ua):
-    """Bryant Park Events — Official calendar of activities, concerts, classes, and celebrations."""
+    """Bryant Park Events — Official calendar of activities, concerts, classes, and celebrations.
+
+    The month page ends with the month, so next month's page is read too; otherwise the park
+    all but disappears from the site in the last week of every month."""
     events = []
     target_url = url or "https://bryantpark.org/calendar/month"
     now = datetime.now(EASTERN)
     seen = set()
+    following = (now.replace(day=1) + timedelta(days=32)).date()
     try:
-        resp = _SESSION.get(target_url, headers={"User-Agent": ua or UA_CHROME}, timeout=12)
-        if resp.status_code != 200:
-            return []
-        soup = BeautifulSoup(resp.text, "html.parser")
-        for a in soup.find_all("a", href=re.compile(r"/calendar/event/[^/]+/\d{4}-\d{2}-\d{2}")):
+        links = []
+        for page in (target_url, f"https://bryantpark.org/calendar/month/{following:%Y/%m}"):
+            try:
+                resp = _SESSION.get(page, headers={"User-Agent": ua or UA_CHROME}, timeout=12)
+            except Exception as e:
+                if page == target_url:
+                    raise
+                print(f"Bryant Park: next month's page failed: {e}")
+                break
+            if resp.status_code != 200:
+                break
+            links += BeautifulSoup(resp.text, "html.parser").find_all(
+                "a", href=re.compile(r"/calendar/event/[^/]+/\d{4}-\d{2}-\d{2}"))
+        for a in links:
             href = a["href"]
             # Month/week links nest a <span>8:00am-11:59pm</span> inside the <a>; separate title & time.
             time_span = a.find("span")
@@ -9902,6 +9915,49 @@ def scrape_bryant_park(url, ua):
                 continue
     except Exception as e:
         print(f"Error scraping Bryant Park: {e}")
+    return events
+
+
+_KWEEN_BRUNCH_RE = re.compile(
+    r"(?i)drag brunch.{0,120}?\b(saturdays?(?:\s*(?:&|and)\s*sundays?)?|sundays?)\s+at\s+"
+    r"(\d{1,2}(?::\d{2})?)(?:\s*(?:&|and)\s*(\d{1,2}(?::\d{2})?))?\s*(am|pm)", re.S)
+
+
+def scrape_kween(url, ua):
+    """KWEEN in Astoria takes drag brunch bookings on OpenTable, which has no event list, but its own home
+    page states the schedule ("Best Drag Brunch ... Saturdays & Sundays at 1 & 3:30pm"). Read from the page
+    on every crawl: when the line goes, so do the events."""
+    resp = _SESSION.get(url, headers={"User-Agent": ua}, timeout=20)
+    resp.raise_for_status()
+    text = BeautifulSoup(resp.text, "html.parser").get_text(" ", strip=True)
+    m = _KWEEN_BRUNCH_RE.search(text)
+    if not m:
+        return []
+    days = [wd for word, wd in (("saturday", 5), ("sunday", 6)) if word in m.group(1).lower()]
+    seatings = [_parse_clock(f"{clock} {m.group(4)}") for clock in (m.group(2), m.group(3)) if clock]
+    if not days or not all(seatings):
+        return []
+    label = " and ".join(f"{h % 12 or 12}:{mi:02d} {'PM' if h >= 12 else 'AM'}" for h, mi in seatings)
+    name, venue = "Drag Brunch at KWEEN", "KWEEN Astoria"
+    today = datetime.now(EASTERN).date()
+    exceptions = _load_recurring_exceptions()
+    events = []
+    for n in range(HORIZON_DAYS + 1):
+        d = today + timedelta(days=n)
+        if d.weekday() not in days or _is_recurring_cancelled(d, venue, name, exceptions=exceptions):
+            continue
+        events.append({
+            "name": name,
+            "date": datetime(d.year, d.month, d.day, *seatings[0], tzinfo=EASTERN).isoformat(),
+            "url": url,
+            "venue": venue,
+            "address": "34-10 30th Ave, Astoria, NY 11103",
+            "neighborhood": "Astoria",
+            "city": "queens",
+            "category": "food",
+            "price": None,
+            "description": f"Drag brunch with seatings at {label}." if len(seatings) > 1 else "Weekly drag brunch.",
+        })
     return events
 
 
@@ -12433,6 +12489,22 @@ def drop_overlapping_shifted_ends(events, tz=EASTERN):
 _COMMUNITY_PAPER_HOSTS = ("events.amny.com", "events.brooklynpaper.com", "events.bxtimes.com", "events.qns.com")
 
 
+# Their API answers with the first 16 rows whatever per_page or page asks for, and names no next page,
+# so they are read by moving start_date forward this many times
+_COMMUNITY_PAPER_STEPS = 10
+
+
+def _next_paper_url(req_url, rows):
+    """The next request for a community paper: from the day of the last row, or the day after when the
+    whole answer was one day (the rest of that day can't be reached). None when there is nothing after."""
+    days = sorted((r.get("start_date") or "")[:10] for r in rows if r.get("start_date"))
+    m = re.search(r"start_date=(\d{4}-\d{2}-\d{2})", req_url)
+    if not days or not m:
+        return None
+    asked, last = date.fromisoformat(m.group(1)), date.fromisoformat(days[-1])
+    return req_url.replace(m.group(0), f"start_date={max(last, asked + timedelta(days=1)).isoformat()}")
+
+
 def scrape_tribe_events_api(url, ua, only_nyc=False, max_pages=4, tz=None, add_start_date=True):
     """Scrape WordPress Tribe Events v1 REST API endpoints (/wp-json/tribe/events/v1/events).
 
@@ -12462,14 +12534,23 @@ def scrape_tribe_events_api(url, ua, only_nyc=False, max_pages=4, tz=None, add_s
 
     try:
         raw_events = []
-        for _page in range(max_pages):  # the API caps per_page at 50; follow next_rest_url for busy calendars
-            resp = _SESSION.get(req_url, headers={"User-Agent": ua}, timeout=15)
-            resp.raise_for_status()
-            data = resp.json()
+        is_paper = any(h in url for h in _COMMUNITY_PAPER_HOSTS)
+        # the API caps per_page at 50; follow next_rest_url for busy calendars
+        for page_no in range(_COMMUNITY_PAPER_STEPS if is_paper else max_pages):
+            try:
+                resp = _SESSION.get(req_url, headers={"User-Agent": ua}, timeout=15)
+                resp.raise_for_status()
+                data = resp.json()
+            except Exception as e:
+                if is_paper and page_no:  # keep the days already read
+                    print(f"{url}: stopped after {page_no} steps: {e}")
+                    break
+                raise
             if not isinstance(data, dict):
                 break
-            raw_events.extend(data.get("events") or [])
-            req_url = data.get("next_rest_url")
+            rows = data.get("events") or []
+            raw_events.extend(rows)
+            req_url = data.get("next_rest_url") or (_next_paper_url(req_url, rows) if is_paper else None)
             if not req_url:
                 break
         for item in raw_events:
@@ -19918,7 +19999,8 @@ _ALL_VENUES = [
     {"name": "Birdland Jazz Club", "url": "https://www.birdlandjazz.com/", "ua": UA_CHROME, "scraper": scrape_html_cards, "default_category": "music", "kwargs": {"link_re": "^/tm-event/", "venue": "Birdland", "address": "315 W 44th St, New York, NY 10036", "pages": 30}},
     {"name": "Roulette (own calendar)", "url": "https://roulette.org/calendar/", "ua": UA_CHROME, "scraper": scrape_html_cards, "default_category": "music", "kwargs": {"link_re": "^/event/", "venue": "Roulette", "address": "509 Atlantic Ave, Brooklyn, NY 11217"}},
     {"name": "Issue Project Room", "url": "https://issueprojectroom.org/", "ua": UA_CHROME, "scraper": scrape_html_cards, "default_category": "music", "kwargs": {"link_re": "^/event/", "venue": "ISSUE Project Room", "address": "22 Boerum Pl, Brooklyn, NY 11201"}},
-    {"name": "amNY Community Calendar", "url": "https://events.amny.com/wp-json/tribe/events/v1/events?per_page=50", "ua": UA_CHROME, "scraper": scrape_tribe_events_api, "default_category": "community"},
+    # featured=true: the 16 rows amNY's API gives for any day are otherwise all day-long repeats, which are dropped
+    {"name": "amNY Community Calendar", "url": "https://events.amny.com/wp-json/tribe/events/v1/events?per_page=50&featured=true", "ua": UA_CHROME, "scraper": scrape_tribe_events_api, "default_category": "community"},
     {"name": "Brooklyn Paper Community Calendar", "url": "https://events.brooklynpaper.com/wp-json/tribe/events/v1/events?per_page=50", "ua": UA_CHROME, "scraper": scrape_tribe_events_api, "default_category": "community"},
     {"name": "Bronx Times Community Calendar", "url": "https://events.bxtimes.com/wp-json/tribe/events/v1/events?per_page=50", "ua": UA_CHROME, "scraper": scrape_tribe_events_api, "default_category": "community"},
     {"name": "QNS Queens Community Calendar", "url": "https://events.qns.com/wp-json/tribe/events/v1/events?per_page=50", "ua": UA_CHROME, "scraper": scrape_tribe_events_api, "default_category": "community"},
@@ -20083,6 +20165,7 @@ _ALL_VENUES = [
     {"name": "Brooklyn Music Kitchen", "url": "https://brooklynmusickitchen.com/wp-json/tribe/events/v1/events?per_page=50", "ua": UA_CHROME, "scraper": scrape_tribe_events_api, "default_category": "music"},
     {"name": "Sugar Mouse NYC", "url": "https://www.eventbrite.com/api/v3/organizers/121119407255/events/?order_by=start_asc", "ua": UA_CHROME, "scraper": scrape_eventbrite_organizer, "default_category": "gaming"},
     {"name": "Carnegie Hall", "url": "https://www.carnegiehall.org/calendar", "ua": UA_CHROME, "scraper": scrape_carnegie_hall, "default_category": "music"},
+    {"name": "KWEEN Astoria", "url": "https://www.kweenastoria.com/", "ua": UA_CHROME, "scraper": scrape_kween, "default_category": "food"},
     {"name": "Bryant Park NYC", "url": "https://bryantpark.org/calendar/month", "ua": UA_CHROME, "scraper": scrape_bryant_park, "default_category": "outdoors"},
     {"name": "The Stone", "url": "http://thestonenyc.com/calendar.php", "ua": UA_CHROME, "scraper": scrape_the_stone, "default_category": "music"},
     {"name": "Grand Bazaar NYC", "url": "https://grandbazaarnyc.org/events/", "ua": UA_CHROME, "scraper": scrape_grand_bazaar_nyc, "default_category": "community"},
