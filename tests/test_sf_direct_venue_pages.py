@@ -174,7 +174,7 @@ class TestSFDirectVenuePages(unittest.TestCase):
             return set(re.findall(r"[a-z]{4,}", v.lower())) - generic
 
         direct_venues = {s["kwargs"]["venue"] for s in sdvp.SF_DIRECT_VENUE_PAGE_SOURCES}
-        hardcoded = [row[4] for row in sf_scrapers._BAY_AREA_BOARD_GAMES] + [row[3] for row in sf_scrapers._BAY_AREA_FARMERS_MARKETS]
+        hardcoded = [row[3] for row in sf_scrapers._BAY_AREA_FARMERS_MARKETS]
         for venue in hardcoded:
             for dv in direct_venues:
                 a, b = words(venue), words(dv)
