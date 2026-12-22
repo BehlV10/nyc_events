@@ -16,9 +16,16 @@ class PhoneCardTest(unittest.TestCase):
             self.assertNotIn(gone, HOME, gone)
 
     def test_other_times_and_calendar_end_the_details_line(self):
-        line = SRC[SRC.index('<div class="venue-tag">{f"{price_tag}'):]
+        line = SRC[SRC.index('<div class="venue-tag"><span class="vt1">'):]
         line = line[:line.index("</div>")]
         self.assertLess(line.index("_other_times_html"), line.index("cal_html"))
+
+    def test_phone_details_are_two_lines_that_never_wrap(self):
+        self.assertIn(".event .vt1, .event .vt2 { display:flex; align-items:center; gap:5px; min-width:0; white-space:nowrap; }", HOME)
+        line2 = SRC[SRC.index('<span class="vt2">'):]
+        line2 = line2[:line2.index("</div>")]
+        self.assertIn("{geo_btn}", line2)
+        self.assertIn("{cal_html}", line2)
 
     def test_day_heading_still_sticks(self):
         self.assertIn(".day h2 { top:var(--bar-h, 0px); }", HOME)

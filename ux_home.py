@@ -174,7 +174,7 @@ HOME_CSS = r"""
   .bucket-more:hover::before { color:inherit; }
   [data-theme="light"] .bucket-more:hover { color:#fff; }
   .bucket.collapsed > .bucket-more, .bucket-more[hidden] { display:none; }
-  .venue-tag > .price { margin-left:0; }
+  .venue-tag .price { margin-left:0; }
   .cal-btn { font-size:13px; line-height:1; }
   .event { cursor:pointer; }
   .ev-panel { position:fixed; inset:0 0 0 auto; width:min(460px, 100vw); height:100dvh; max-width:none; max-height:none; margin:0; padding:0; border:0; border-left:1px solid var(--border); background:var(--card); color:var(--fg); overflow-y:auto; overscroll-behavior:contain; font-size:15px; line-height:1.55; }
@@ -286,13 +286,25 @@ HOME_CSS = r"""
     .event + .event { border-top:1px solid var(--border) !important; }
     .event .what { padding-top:0; }
     .event .what > a { display:inline; }
-    .event .what::before { content:""; float:right; width:44px; height:38px; }
+    .event .what::before { content:""; float:right; width:44px; height:22px; }
     .event .when { display:block; color:var(--fg); font-size:13px; line-height:1.4; padding-top:1px; }
     .when .when-alt { display:block; }
     .what > a { font-size:15px; line-height:1.35; }
     .event .venue-tag { display:block; font-size:12.5px; line-height:1.75; }
-    .event .venue-tag > * { font-size:12.5px; }
-    .event .venue-tag .cat-pill, .event .venue-tag > .price { font-size:11px; }
+    /* Two lines that never wrap: price, type and venue; then the area, other times and the calendar button. */
+    .event .vt1, .event .vt2 { display:flex; align-items:center; gap:5px; min-width:0; white-space:nowrap; }
+    .event .vt1 > *, .event .vt2 > * { flex:0 0 auto; font-size:12.5px; }
+    .event .vt1 .cat-pill, .event .vt1 .price { font-size:11px; }
+    .event .vt1 .venue-link, .event .vt2 .subarea-tag, .event .vt2 .when-alt, .event .vt2 .also-listed { flex:0 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .event .vt1 { overflow:hidden; }
+    .event .vt1 .venue-link { flex-shrink:20; min-width:44px; }
+    .event .vt1 .cat-pill { flex:0 1 auto; min-width:0; overflow:hidden; }
+    .event .vt1 .price { max-width:45%; overflow:hidden; text-overflow:ellipsis; }
+    .event .vt2 { min-height:26px; }
+    .event .vt2 .subarea-tag { min-width:44px; }
+    .event .vt2 .when-alt { flex-shrink:0; max-width:55%; }
+    .event .vt2 .subarea-tag i { display:none; }
+    .event .vt2 .venue-map-jump { margin:0; padding:0; }
     .what .star-btn { top:2px; right:-2px; padding:0; width:44px; height:44px; font-size:20px; text-align:center; }
     .venue-tag .cal-btn { position:relative; margin:0 0 0 4px; padding:0 4px; background:none; border:0; font-size:14px; }
     .venue-tag .cal-btn::after { content:""; position:absolute; inset:-14px -10px; }
@@ -741,7 +753,7 @@ HOME_JS = r"""
         const a = o.li.querySelector('.what a'), oAlt = o.li.querySelector('.when-alt:not(.show-times)');
         return { t: o.t, mins: o.mins, url: a ? a.href : '', more: oAlt ? oAlt.textContent.replace(/^\s*also\s*/i, '') : '' };
       }).sort((a, b) => a.mins - b.mins);
-      if (!el) { el = document.createElement('span'); el.className = 'when-alt show-times'; when.insertBefore(el, when.querySelector('.cal-btn')); }
+      if (!el) { el = document.createElement('span'); el.className = 'when-alt show-times'; (when.querySelector('.vt2') || when).insertBefore(el, when.querySelector('.cal-btn')); }
       const seen = new Set(), parts = [];
       const add = (t, url) => {
         const key = t.replace(':00', '').trim();
@@ -1141,7 +1153,7 @@ HOME_JS = r"""
     function uxOpenPanel(li) {
       const day = li.closest('[data-date]'), iso = day ? day.dataset.date : '', e = +li.dataset.epoch || 0;
       const a = li.querySelector('.what > a'), url = a ? a.href : '', title = uxTitle(li), esc = escapeHTML;
-      const price = li.querySelector('.venue-tag > .price'), venue = li.querySelector('.venue-link'), hood = li.querySelector('.subarea-tag');
+      const price = li.querySelector('.venue-tag .price'), venue = li.querySelector('.venue-link'), hood = li.querySelector('.subarea-tag');
       const alt = li.querySelector('.when-alt.show-times') || li.querySelector('.when-alt');
       const note = li.querySelector('.curator-note'), desc = li.querySelector('.desc'), slug = li.dataset.e;
       const word = uxDayWord(iso, e), near = uxNearby(li, iso), geo = li.dataset;

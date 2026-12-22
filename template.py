@@ -3783,7 +3783,9 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
 
         city = _event_city(venue, source, geo=geo, event=e)
         sub_name, sub_slug = resolve_subarea(city, e, geo=geo)
-        subarea_tag = f' <span class="subarea-tag">· {escape(sub_name)}</span>' if sub_name and not sub_name.startswith("Other ") else ""
+        # On phones the second line always names a place, so an event without a known area says its borough there.
+        subarea_tag = (f' <span class="subarea-tag"><i>· </i>{escape(sub_name)}</span>' if sub_name and not sub_name.startswith("Other ")
+                       else f' <span class="subarea-tag only-phone"><i>· </i>{escape(city_labels.get(city) or "Area not listed")}</span>')
         recurring = is_recurring(e)
         recur_flag = "weekly" if recurring else "once"
         is_hourly = len(e.get("_tour_times") or []) > 1
@@ -3820,12 +3822,12 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
 
         if venue and e.get("_venue_slug"):
             venue_html = (f'<a class="venue-link" href="venues/{e["_venue_slug"]}/" title="Upcoming events at {escape(venue)}">'
-                          f'{escape(venue)}</a>{geo_btn}{community_badge}{subarea_tag}')
+                          f'{escape(venue)}</a>')
         elif venue:
             maps_url = _maps_link(venue, city)
-            venue_html = f'<a class="venue-link" href="{escape(maps_url)}" target="_blank" rel="noopener">{escape(venue)}</a>{geo_btn}{community_badge}{subarea_tag}'
+            venue_html = f'<a class="venue-link" href="{escape(maps_url)}" target="_blank" rel="noopener">{escape(venue)}</a>'
         else:
-            venue_html = f'{community_badge}{subarea_tag}'.strip()
+            venue_html = ""
 
         cal_html = '<button type="button" class="cal-btn" aria-label="Add to calendar" title="Add to calendar" aria-haspopup="menu" aria-expanded="false">📅</button>' if e.get("date") else ""
 
@@ -3899,7 +3901,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
         return _compact_li(f'''<li class="{li_class}" data-cat="{escape(cat)}" data-bucket="{escape(bucket)}"{genre_attr} data-venue="{escape(source)}"{pres_attr} data-city="{escape(city)}" data-subarea="{escape(sub_slug)}" data-recur="{recur_flag}"{flag_attrs}{epoch_attr}{time_attr}{geo_attrs}>
           <div class="when">{escape(format_when(e))}{_more_dates_html(e)}</div>
           <div class="what"><button type="button" class="star-btn" aria-label="Add to My Schedule">☆</button>{link}{hl_badge}{guestlist_badge}{meetup_badge}{recur_badge}
-            <div class="venue-tag">{f"{price_tag} · " if price_tag else ""}{cat_tag} · {venue_html}{extra_html}{_other_times_html(e)}{cal_html}</div>
+            <div class="venue-tag"><span class="vt1">{f"{price_tag} · " if price_tag else ""}{cat_tag}{f" · {venue_html}" if venue_html else ""}</span><span class="vt2">{geo_btn}{community_badge}{subarea_tag}{extra_html}{_other_times_html(e)}{cal_html}</span></div>
             {body_desc}
           </div>
         </li>''')
@@ -4806,6 +4808,8 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
   .venue-link {{ color: var(--muted); text-decoration: none; border-bottom: 1px dotted rgba(154,163,178,0.4); }}
   .venue-link:hover {{ color: var(--fg); border-bottom-color: var(--fg); }}
   .subarea-tag {{ color: var(--accent); font-weight: 500; font-size: 11px; }}
+  .subarea-tag i {{ font-style: normal; }}
+  .vt1, .vt2 {{ display: contents; }}
   .cat-pill {{ display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px; border-radius: 5px; font-size: 11px; font-weight: 600; line-height: 1.3; border: 1px solid; }}
   .price {{ display:inline-block; margin-left: 8px; background: rgba(255,255,255,0.06); color: var(--muted); font-size: 11px; padding: 2px 7px; border-radius: 5px; font-weight: 500; }}
   .price.free {{ background: var(--green-bg); color: var(--green); border: 1px solid var(--green-border); font-weight: 700; }}
@@ -9696,7 +9700,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
                   badge = document.createElement('span');
                   badge.className = 'dist-badge';
                   const vTag = clone.querySelector('.venue-tag');
-                  if (vTag) vTag.appendChild(badge);
+                  if (vTag) (vTag.querySelector('.vt2') || vTag).insertBefore(badge, vTag.querySelector('.cal-btn'));
                 }}
                 badge.title = `${{item.dist.toFixed(2)}} miles ${{away}}`;
                 badge.innerHTML = `<span class="chip-icon">📍 </span>${{dStr}}`;
