@@ -63,6 +63,7 @@ from lgbtq import is_lgbtq_event
 from newsletter import PAGE_SLUG as NEWSLETTER_SLUG, newsletter_signup_html
 import ux_home
 from light_theme import LIGHT_THEME_CSS
+from static_art import art_url
 from scrapers import (  # noqa: E402
     theater_only_by_lookalike,
     drop_title_cancelled,
@@ -4060,8 +4061,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     all_venue_names = sorted(list({r["venue"] for r in venue_list if r.get("venue")}))
 
     _banner_rel = cfg.banner_image if (cfg and cfg.banner_image) else "banner.jpg"
-    _banner_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), _banner_rel)
-    banner_src = f"{asset_prefix}{_banner_rel}?v={int(os.path.getmtime(_banner_file))}" if os.path.exists(_banner_file) else f"{asset_prefix}{_banner_rel}"
+    banner_src = asset_prefix + art_url(_banner_rel)
     light_theme_css = LIGHT_THEME_CSS.replace("url('banner.jpg')", f"url('{banner_src}')")
 
     weather = (results.get("weather") if isinstance(results, dict) else None) if cfg else fetch_nyc_weather()

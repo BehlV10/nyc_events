@@ -124,7 +124,7 @@ class TestSFCityConfig(unittest.TestCase):
         self.assertIn("sf_nyc_starred_events", html)
         self.assertIn("📍 All SF Bay Area", html)
         self.assertNotIn("📍 All Boroughs", html)
-        self.assertIn("/banner-sf.jpg", html)
+        self.assertIn("/banner-sf.webp", html)
         # Link previews show the SF card, never NYC's og-image.jpg
         self.assertRegex(html, r'<meta property="og:image" content="https://[^"]+/sf-share\.jpg\?v=\d+">')
         self.assertIn('<meta name="twitter:card" content="summary_large_image">', html)
@@ -148,7 +148,7 @@ class SfShareImageTest(unittest.TestCase):
         tags = sf_hubs.build_sf_meta_tags("Comedy", "desc", "sanfrancisco/comedy/", site_url="https://example.com")
         self.assertRegex(tags, r'og:image" content="https://example\.com/sf-share\.jpg\?v=\d+"')
         self.assertIn('og:image:width" content="1200"', tags)
-        self.assertNotIn("banner-sf.jpg", tags)
+        self.assertNotIn("banner-sf", tags)
 
 
 class SfSeasonalDisplaysTest(unittest.TestCase):
