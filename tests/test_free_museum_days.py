@@ -154,7 +154,7 @@ class RealData(unittest.TestCase):
         self.assertIn("../free-museum-days/", box)
 
     def test_in_sitemap_and_llms(self):
-        self.assertIn("free-museum-days/", seo.build_sitemap("https://example.com/"))
+        self.assertIn("free-museum-days/", seo.guide_paths())
         self.assertIn("free-museum-days/", seo.build_llms_txt(100, 10, "https://example.com/"))
         self.assertIn("free-museum-days/", seo.site_footer_links())
 

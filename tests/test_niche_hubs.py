@@ -97,9 +97,9 @@ class TestNicheHubs(unittest.TestCase):
             self.assertEqual(got, [expected], slug)
             html = seo.render_hub_page(slug, dated, "https://nycfunevents.com")
             self.assertIn(expected, html)
-        sitemap = seo.build_sitemap("https://nycfunevents.com")
+        paths = seo.guide_paths()
         for slug in ("goth", "lgbtq", "jazz", "film", "dance", "books", "classical", "metal", "crafts", "karaoke", "fitness", "latin"):
-            self.assertIn(f"https://nycfunevents.com/{slug}/", sitemap)
+            self.assertIn(f"{slug}/", paths)
 
 
 if __name__ == "__main__":

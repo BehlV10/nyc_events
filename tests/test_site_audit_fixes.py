@@ -105,11 +105,11 @@ class OldGuideUrlsRedirect(unittest.TestCase):
             self.assertRegex(headers, rf"(?m)^{re.escape(path)}\n  X-Robots-Tag: noindex$")
 
     def test_sitemap_has_highlights_not_the_old_urls(self):
-        sm = seo.build_sitemap(site_url="https://nycfunevents.com")
+        paths = seo.guide_paths()
         for slug in ("event-highlights", "weekend", "weekdays", "weekend-guide", "weekday-guide"):
-            self.assertNotIn(f"<loc>https://nycfunevents.com/{slug}/</loc>", sm)
-        self.assertIn("<loc>https://nycfunevents.com/highlights/</loc>", sm)
-        self.assertIn("<loc>https://nycfunevents.com/this-weekend/</loc>", sm)
+            self.assertNotIn(f"{slug}/", paths)
+        self.assertIn("highlights/", paths)
+        self.assertIn("this-weekend/", paths)
 
 
 class CampsDatesOnPhones(unittest.TestCase):

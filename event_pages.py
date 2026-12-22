@@ -39,6 +39,7 @@ from urllib.parse import quote, quote_plus, urlparse
 
 import hub_theme
 import seo
+import sitemaps
 from newsletter import newsletter_signup_html
 from scrapers import EASTERN
 
@@ -145,7 +146,9 @@ def _end_time(e):
     if e.get("_time_unknown") or e.get("all_day"):
         return None
     end = plausible_end(e["_time"], e.get("end") or e.get("ends_at"))
-    return datetime.fromisoformat(end).astimezone(EASTERN) if end else None
+    end = datetime.fromisoformat(end).astimezone(EASTERN) if end else None
+    # 11:55 PM is a calendar's way of staying on one day: Terra Blues' own text says "Band plays until 2 AM"
+    return None if end and end.hour == 23 and end.minute >= 50 else end
 
 
 def _clock(t):
@@ -233,7 +236,7 @@ _FORMAT_WORDS = set("""a an and at the of in on for to with by live music show s
     brunch happy hour concert band bands trio quartet quintet duo group orchestra ensemble late early set sets weekly monthly
     monday tuesday wednesday thursday friday saturday sunday mondays tuesdays wednesdays thursdays fridays saturdays sundays
     new year years eve nye day holiday christmas special free nyc york city brooklyn queens bronx harlem manhattan presents
-    all star stars best mixer social showcase irish trad traditional acoustic musical evening disco burlesque drag guestlist""".split())
+    all star stars best mixer social showcase irish trad traditional acoustic musical evening disco burlesque drag guestlist merry xmas""".split())
 
 
 def act_name(e):
@@ -538,8 +541,9 @@ _GUIDES = {"jazz_blues": "jazz", "electronic": "edm", "classical": "classical", 
            "family": "kids-family", "kids": "kids-family", "markets": "markets-festivals", "food": "food-drink", "dance": "dance"}
 
 
-def _chips_html(e, prefix):
-    """What it is and where, each linking to that guide or neighborhood page."""
+def _chips_html(e, prefix, hoods=None):
+    """What it is and where, each linking to that guide or neighborhood page. hoods: the neighborhoods that
+    have a page in this build (None: all). A quiet one without a page is named, not linked."""
     import neighborhood_pages as NP
     from scrapers import MUSIC_GENRES
     from template import event_genre
@@ -553,7 +557,7 @@ def _chips_html(e, prefix):
         chips.append((NP._cat_label(cat), _GUIDES.get(cat, "") and f"{_GUIDES[cat]}/"))
     hood = next((s for s in NP.areas_of(e) if NP.area_info(s)), None)
     if hood:
-        chips.append((NP.area_info(hood)["name"], f"neighborhoods/{hood}/"))
+        chips.append((NP.area_info(hood)["name"], f"neighborhoods/{hood}/" if hoods is None or hood in hoods else ""))
     return ('<ul class="chips">' + "".join(
         "<li>" + (f'<a href="{prefix}{href}">{escape(label)}</a>' if href else f"<span>{escape(label)}</span>") + "</li>"
         for label, href in chips) + "</ul>") if chips else ""
@@ -625,7 +629,7 @@ _PAGE_JS = r"""<script>
       document.body.appendChild(a); a.click(); a.remove();
     }
     if (sh) {
-      var u = sh.dataset.share || location.href.split(/[?#]/)[0], done = function () { sh.textContent = 'Link copied'; setTimeout(function () { sh.textContent = 'Share'; }, 1800); };
+      var u = sh.dataset.share || location.href.split(/[?#]/)[0], done = function () { sh.textContent = 'Copied'; setTimeout(function () { sh.textContent = 'Share'; }, 1800); };
       if (navigator.share && matchMedia('(pointer: coarse)').matches) navigator.share({ title: sh.dataset.title, url: u }).catch(function () {});
       else if (navigator.clipboard) navigator.clipboard.writeText(u).then(done, function () { prompt('Copy this link:', u); });
       else prompt('Copy this link:', u);
@@ -653,7 +657,7 @@ def _map_html(pin, venue, link, top=False):
             '<small>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors</small></div>')
 
 
-def render_event_page(page, site_url=None, around=None):
+def render_event_page(page, site_url=None, around=None, hoods=None):
     import comedy_hub
     import venue_info
     from venue_pages import display_venue, street_line, venue_href
@@ -728,7 +732,7 @@ def render_event_page(page, site_url=None, around=None):
     main = f"""<p class="crumbs"><a href="{prefix}">All events</a> › <a href="{prefix}{SLUG}/{day_slug}/">{escape(first['_time'].strftime('%A, %B %-d'))}</a></p>
 <h1>{escape(name)}</h1>
 <p class="when1">{escape(_when(first))}{f" · {escape(venue)}" if venue else ""}{f" · {escape(price)}" if price else ""}</p>
-{_chips_html(first, prefix)}
+{_chips_html(first, prefix, hoods)}
 <div class="acts"><a class="go" href="{escape(url)}" target="_blank" rel="noopener">Tickets &amp; details on {escape(source)} →</a>
 {star}
 {_calendar_html(first, name, place, url)}
@@ -787,15 +791,11 @@ def render_day_directory(days, site_url=None):
 
 
 def _live_urls(site_url):
-    """Event page URLs in the sitemap that is live now (before this deploy), or None. Only in CI."""
+    """Page URLs in the sitemaps that are live now (before this deploy), or None. Only in CI."""
     if not os.environ.get("GITHUB_ACTIONS"):
         return None
     try:
-        import requests
-
-        resp = requests.get(seo.page_url("sitemap.xml", site_url), timeout=15)
-        resp.raise_for_status()
-        return set(re.findall(r"<loc>([^<]+)</loc>", resp.text))
+        return sitemaps.live_urls(site_url)
     except Exception as exc:  # noqa: BLE001 - only decides which URLs IndexNow hears about first
         print(f"Warning: couldn't read the live sitemap for IndexNow: {exc}")
         return None
@@ -810,6 +810,9 @@ def write_event_pages(base_dir, dated, site_url=None, now=None, pages=None):
     os.makedirs(root, exist_ok=True)
     days = _days(pages)
     around = Around(pages, now)
+    # Neighborhood pages are written first, and only for areas with something on in the next week or so
+    hood_root = os.path.join(base_dir, "neighborhoods")
+    hoods = set(os.listdir(hood_root)) if os.path.isdir(hood_root) else None
     keep = set(pages) | {d.isoformat() for d in days}
     for name in os.listdir(root):
         if os.path.isdir(os.path.join(root, name)) and name not in keep:
@@ -828,7 +831,7 @@ def write_event_pages(base_dir, dated, site_url=None, now=None, pages=None):
     for day, rows in days.items():
         put(day.isoformat(), render_day_page(day, rows, site_url))
     for slug, page in pages.items():
-        put(slug, render_event_page(page, site_url, around))
+        put(slug, render_event_page(page, site_url, around, hoods))
         sitemap.append((f"{SLUG}/{slug}/", "daily", "0.5"))
     live = _live_urls(site_url)
     if live is not None:

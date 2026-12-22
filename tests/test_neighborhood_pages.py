@@ -116,7 +116,7 @@ class Pages(unittest.TestCase):
             self.assertIn('content="noindex, follow"', thin)
             empty = open(os.path.join(d, "neighborhoods", "crown-heights", "index.html")).read()
             self.assertIn("Nothing listed here in the next week yet", empty)
-            sm = open(os.path.join(d, "sitemap.xml")).read()
+            sm = open(os.path.join(d, "sitemap-places.xml")).read()
             self.assertIn("https://nycfunevents.com/neighborhoods/", sm)
             self.assertIn("https://nycfunevents.com/neighborhoods/east-village/", sm)
             self.assertNotIn("neighborhoods/astoria/", sm)

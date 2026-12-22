@@ -10,10 +10,12 @@ import sys
 import tempfile
 import threading
 import unittest
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
+from unittest.mock import MagicMock, patch
 
 sys.path[:0] = [os.path.dirname(os.path.dirname(os.path.abspath(__file__))), os.path.dirname(os.path.abspath(__file__))]
 import dance_hub as D  # noqa: E402
+import scrapers  # noqa: E402
 import seo  # noqa: E402
 import template  # noqa: E402
 from scrapers import EASTERN  # noqa: E402
@@ -52,7 +54,8 @@ class WhatCounts(unittest.TestCase):
         for name, venue, cat in (
                 ("Karaoke Night", "Elsewhere", "clubbing"), ("Beginner Salsa Class", "Cucala", "dance"), ("Holiday Cocoa Cruise", "Pier 36", "cruises"),
                 ("Statue of Liberty Skyline Cruise", "Pier 83", "cruises"), ("Cafe Wha? House Band", "Cafe Wha?", "music"), ("Kids Dance Party", "Brooklyn Bowl", "family"),
-                ("Storytime Disco", "Brooklyn Public Library", "community"), ("Ugly Sweater Jazz", "Dizzy's Club", "music"), ("The Vermeer Quartet", "Carnegie Hall", "music")):
+                ("Storytime Disco", "Brooklyn Public Library", "community"), ("Ugly Sweater Jazz", "Dizzy's Club", "music"), ("The Vermeer Quartet", "Carnegie Hall", "music"),
+                ("Brooklyn Nets v. Utah Jazz (Noche Latina)", "Barclays Center", "clubbing")):
             self.assertFalse(D.is_dance_party(party(name, venue, category=cat)), name)
 
     def test_early_music_show_in_a_club_room_is_a_concert(self):
@@ -79,6 +82,17 @@ class Times(unittest.TestCase):
         self.assertEqual(D.end_of(party("A", ends_at=at(3, 14).isoformat())), at(3, 14))
         self.assertIsNone(D.end_of(party("A", end=at(9, 4).isoformat())))
         self.assertIsNone(D.end_of(party("A")))
+        self.assertIsNone(D.end_of(party("Bollywood Night", start=at(2, 17), ends_at=at(3, 22).isoformat())))
+        self.assertEqual(D.end_of(party("New Years Nonstop", ends_at=at(4, 4).isoformat())), at(4, 4))
+        self.assertIsNone(D.end_of(party("All day", start=at(2, 0), ends_at=at(2, 23, 59).isoformat())))
+
+
+class Names(unittest.TestCase):
+    def test_place_without_its_address(self):
+        for raw, want in (("Signal (New York)", "Signal"), ("Elsewhere (Brooklyn, NY)", "Elsewhere"), ("Freda - Basement", "Freda - Basement"),
+                          ("Espresso 77, 35-57 77th St, Jackson Heights, NY 11372, USA", "Espresso 77"), ("99 Scott", "99 Scott"), ("CODE Astoria (Astoria, NY)", "CODE Astoria"),
+                          ("54 W 21st St, New York, NY", "54 W 21st St, New York, NY"), ("Pier 36 NYC", "Pier 36 NYC")):
+            self.assertEqual(D._place_name(raw), want)
 
 
 class PhoneRules(unittest.TestCase):
@@ -108,6 +122,45 @@ class Duplicates(unittest.TestCase):
         ours = party("Techno & House Sessions", "Bossa Nova Civic Club"); ours["url"] = "https://www.bossanovacivicclub.com/"
         self.assertEqual(D.one_per_party([ours, party("Mike Servito", "Bossa Nova Civic Club")])[0]["name"], "Mike Servito")
         self.assertEqual(len(D.one_per_party([ours])), 1)
+
+
+class ResidentAdvisor(unittest.TestCase):
+    def _post(self, *answers):
+        out = []
+        for status, body in answers:
+            r = MagicMock(status_code=status)
+            r.json.return_value = body
+            out.append(r)
+        return patch.object(scrapers._SESSION, "post", side_effect=out)
+
+    def test_details(self):
+        start = at(3, 22)
+        got = scrapers._ra_details({"endTime": at(4, 6).strftime("%Y-%m-%dT%H:%M:00.000"), "minimumAge": "21+",
+                                    "genres": [{"name": "Techno"}, {"name": "Techno"}], "promoters": [{"name": " Dada Strain "}, {}]}, start)
+        self.assertEqual(got, {"end": at(4, 6).astimezone(timezone.utc).isoformat(), "min_age": 21, "genres": ["Techno"], "promoters": ["Dada Strain"]})
+        self.assertEqual(scrapers._ra_details({"minimumAge": 0, "genres": None}, start), {})
+
+    def test_asks_again_without_the_extras_when_refused(self):
+        good = {"data": {"venue": {"name": "Le Bain"}}}
+        for refusal in ((400, {}), (200, {"errors": [{"message": "Cannot query field"}], "data": None})):
+            with self._post(refusal, (200, good)) as post:
+                self.assertEqual(scrapers._ra_post("{ a #extra }", {}, {}).json(), good)
+            asked = [c.kwargs["json"]["query"] for c in post.call_args_list]
+            self.assertIn("minimumAge", asked[0])
+            self.assertNotIn("minimumAge", asked[1])
+
+    def test_a_partial_answer_is_kept(self):
+        with self._post((200, {"errors": [{}], "data": {"venue": {"name": "Le Bain"}}})) as post:
+            scrapers._ra_post("{ a #extra }", {}, {})
+        self.assertEqual(post.call_count, 1)
+
+    def test_the_page_shows_them(self):
+        f = feed()
+        f[0]["events"][0].update(genres=["Trance"], promoters=["Dada Strain"], min_age=21)
+        html = seo.render_hub_page("dance-parties", template.group_by_date(f)[0])
+        self.assertIn("Presented by Dada Strain", html)
+        self.assertIn("<li>EDM &amp; trance</li>", html)
+        self.assertIn("<li>21+</li>", html)
 
 
 class Page(unittest.TestCase):
@@ -188,7 +241,7 @@ class PageInBrowser(unittest.TestCase):
         self.assertEqual(wide["initial"], [techno, latin, soca], res)
         self.assertIn("3 parties", wide["count"], res)
         self.assertIn(techno, wide["morning"], res)
-        self.assertEqual((wide["search"], wide["hash"]), ([techno], "#q=nowadays"), res)
+        self.assertEqual((wide["search"], wide["hash"]), ([techno], "#when=all&q=nowadays"), res)
         self.assertEqual(wide["reset"], [techno, latin, soca], res)
         self.assertEqual((wide["techno"], wide["free"], wide["late"], wide["venue"]), ([techno], [latin], [techno], [techno]), res)
         self.assertEqual((wide["monthDays"], wide["day"], wide["view"]), (2, [techno, latin], "list"), res)

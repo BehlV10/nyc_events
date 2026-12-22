@@ -176,12 +176,13 @@ class Batch1JsonSourcesTest(unittest.TestCase):
         self.assertEqual(e["price"], "$20")
 
     def test_refuge_price_range(self):
-        data = {"events": [{"name": "Refuge Friday: Skream", "start": "2099-12-05T03:00:00Z", "minPrice": "$25", "maxPrice": "$65",
+        data = {"events": [{"name": "Refuge Friday: Skream", "start": "2099-12-05T03:00:00Z", "end": "2099-12-05T14:00:00Z", "minPrice": "$25", "maxPrice": "$65",
                             "venue": {"name": "Refuge", "address": "366 Ten Eyck, Brooklyn, NY"}, "url": "https://x/e/1", "isSoldOut": "True"}]}
         with self._get(data):
             ev = S.scrape_refuge("https://refuge.nyc/api/events", "ua")
         self.assertEqual(ev[0]["price"], "$25–$65")
         self.assertTrue(ev[0]["sold_out"])
+        self.assertEqual(ev[0]["end"], "2099-12-05T14:00:00+00:00")
 
     def test_delancey_events_js(self):
         js = '''/* comment */

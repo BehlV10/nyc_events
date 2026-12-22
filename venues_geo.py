@@ -832,7 +832,7 @@ VENUE_COORDINATES: Dict[str, Tuple[float, float, str, str, str]] = {
     "the parkside lounge": (40.721, -73.9833, "Manhattan", "317 E Houston St, New York, NY 10002", "The Parkside Lounge"),
     "mercer labs": (40.71, -74.01, "SoHo", "21 Dey St, New York, NY 10007", "Mercer Labs"),
     "the apollo theater": (40.81, -73.95, "Manhattan", "253 W 125th St, New York, NY 10027, USA", "The Apollo Theater"),
-    "mehanata bar": (40.7194, -73.9888, "New York", "113, Ludlow street", "Mehanata Bar"),
+    "mehanata bar": (40.7194, -73.9888, "New York", "113 Ludlow St, New York, NY 10002", "Mehanata Bar"),
     "red eye ny": (40.7578, -73.9925, "Manhattan", "355 W 41st Street, New York, NY 10036", "Red Eye NY"),
     "avenida nyc": (40.75, -73.99, "Midtown", "1 Pennsylvania Plaza, New York, NY 10119, USA", "Avenida NYC"),
     "virgo": (40.7173, -73.9904, "New York", "324 Grand St", "Virgo"),
@@ -1523,7 +1523,8 @@ def _load_venue_pins():
     out = {}
     for key, p in pins.items():
         try:
-            out[key] = (float(p["lat"]), float(p["lng"]), p.get("neighborhood") or "", p.get("address") or "", p.get("name") or key)
+            address = re.sub(r"^(\d[\d-]*),\s+", r"\1 ", p.get("address") or "")  # OpenStreetMap: "34, West 37th Street"
+            out[key] = (float(p["lat"]), float(p["lng"]), p.get("neighborhood") or "", address, p.get("name") or key)
         except (KeyError, TypeError, ValueError):
             continue
     return out
@@ -1532,7 +1533,15 @@ def _load_venue_pins():
 VENUE_PINS = _load_venue_pins()
 
 
-def _curated(v_lower):
+def _curated(v_lower, address=""):
+    """`address` is the listing's own: "The Strand" at 450 Columbus Avenue is not the Strand on Broadway."""
+    hit = _curated_exact(v_lower)
+    if not hit and v_lower.startswith("the ") and not nyc_geo.extract_address(f"{v_lower} {address or ''}"):
+        hit = _curated_exact(v_lower[4:])
+    return hit
+
+
+def _curated_exact(v_lower):
     norm_v = re.sub(r"[^\w\s]", "", v_lower).strip()
     hit = VENUE_COORDINATES.get(v_lower) or VENUE_COORDINATES.get(norm_v) or VENUE_PINS.get(v_lower)
     if hit or "(" not in v_lower:
@@ -1581,7 +1590,7 @@ def resolve_event_geo(event: Dict[str, Any]) -> Optional[Dict[str, Any]]:
 
     # 1. Exact curated match, unless the event's own ZIP is in another borough: one "Alamo Drafthouse"
     # pin (Downtown Brooklyn) must not take "Alamo Drafthouse (Lower Manhattan)", 28 Liberty St 10005.
-    curated = _curated(v_lower)
+    curated = _curated(v_lower, event.get("address"))
     if curated:
         zb = _zip_borough(f"{v_lower} {event.get('address') or ''}")
         if zb and nyc_geo.borough_at(curated[0], curated[1]) not in (None, zb):
@@ -1642,7 +1651,7 @@ def _pin_of(event):
     v_lower = (event.get("venue") or "").strip().lower()
     if not v_lower:
         return None
-    hit = _curated(v_lower)
+    hit = _curated(v_lower, event.get("address"))
     if not hit:
         text = f"{v_lower} {(event.get('address') or '').lower()}"
         if nyc_geo.outside_nyc_text(text):
