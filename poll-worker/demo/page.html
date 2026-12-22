@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Friend polls prototype</title>
+<meta name="claude:search" content="Working prototype of friend polls for NYC Fun Events: a shared list of weekend events where friends tap a thumbs up on what they'd go to. Two phones side by side, the person who made the list and a friend, with pretend friends you can add. Below, notes on names, double votes, leaked links and privacy.">
+<style>
+  :root { --bg: #0c0e14; --card: #151822; --line: #2a2f3e; --fg: #eef1f8; --muted: #a2abc0; --blue: #7fb0ff; --gold: #ffd866; --on-blue: #0c0e14; --field: #1d2540; color-scheme: dark; }
+  :root[data-theme="light"] { --bg: #f5f6fa; --card: #fff; --line: #d8dce8; --fg: #171b28; --muted: #566077; --blue: #1f5fd0; --gold: #8a6500; --on-blue: #fff; --field: #dfe7fb; color-scheme: light; }
+  * { box-sizing: border-box; min-width: 0; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; overflow-x: clip; }
+/*{CSS}*/
+  .wrap { max-width: 1000px; margin: 0 auto; padding: 0 16px; }
+  .stage { background: var(--field); padding: 28px 0 36px; }
+  h1 { font: 400 clamp(2.1rem, 6vw, 3.1rem)/1.05 Impact, "Arial Narrow Bold", "Arial Black", sans-serif; margin: 0 0 6px; }
+  .lede { max-width: 62ch; margin: 0 0 18px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 20px; }
+  .controls .btn { min-height: 44px; }
+  .controls .btn:not(.primary) { border-color: var(--muted); }
+  #said { font-size: 14px; }
+  .phones { display: grid; grid-template-columns: repeat(2, minmax(0, 390px)); gap: 28px; justify-content: center; align-items: start; }
+  .phones > div > h2 { font-size: 16px; margin: 0 0 8px; }
+  .phone { background: var(--bg); border: 8px solid #05060a; border-radius: 34px; padding: 22px 14px 24px; height: 780px; overflow-y: auto; overscroll-behavior: contain; }
+  .phone > .brand { color: var(--muted); font-size: 14px; }
+  .phone > .title { font: 400 2.2rem/1.05 Impact, "Arial Narrow Bold", "Arial Black", sans-serif; margin: 8px 0 0; }
+  .phone > .sub { color: var(--muted); margin: 8px 0 20px; }
+  .phone > .root { display: grid; gap: 20px; }
+  .notes { padding-block: 32px 48px; display: grid; gap: 24px 40px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+  .notes h2 { font-size: 18px; margin: 0 0 4px; }
+  .notes p { margin: 0; }
+  .fine { color: var(--muted); font-size: 14px; padding-bottom: 32px; }
+  @media (max-width: 720px) { .phones { grid-template-columns: minmax(0, 390px); } .phone { height: 640px; } }
+</style>
+</head>
+<body>
+<section class="stage"><div class="wrap">
+  <h1>Friend polls</h1>
+  <p class="lede">Sam ticks "Let friends vote" when sharing a weekend, and drops the link in the group chat. Vote on Mia's phone and watch Sam's.</p>
+  <div class="controls">
+    <button type="button" class="btn primary" id="more">Have a friend vote</button>
+    <button type="button" class="btn" id="stranger">A stranger finds the link</button>
+    <button type="button" class="btn" id="again">Start over</button>
+    <span id="said" role="status"></span>
+  </div>
+  <div class="phones">
+    <div><h2>Sam's phone (made the list)</h2><div class="phone" id="sam"></div></div>
+    <div><h2>Mia's phone (got the link)</h2><div class="phone" id="mia"></div></div>
+  </div>
+</div></section>
+<section class="wrap notes">
+  <div><h2>Names without accounts</h2><p>The first tap asks for a first name, and any nickname works. If two people are called Mia, the second shows as "Mia 2".</p></div>
+  <div><h2>Voting twice</h2><p>One browser gets one vote per event, and taps can be taken back. Someone could vote again from a second device, but every vote shows a name and Sam can take people off.</p></div>
+  <div><h2>If the link gets out</h2><p>Whoever has it can see the list and first names, and can vote. Sam can remove them, close voting or delete the poll. Links can't be guessed and stay out of search. A poll stops at 30 voters.</p></div>
+  <div><h2>How long it's kept</h2><p>Everything is deleted a day after the last event, or as soon as Sam deletes it. The privacy page would need a paragraph saying so, and it's written.</p></div>
+</section>
+<p class="wrap fine">Prototype with pretend friends. The events are real listings from nycfunevents.com, saved Dec 22, 2026. Votes stay in this page and reset when you reload. On the real site other people's votes would show within about 20 seconds.</p>
+<script>
+/*{VOTING}*/
+</script>
+<script type="module">
+/*{SERVICE}*/
+/*{TOOLS}*/
+const LIST = /*{LIST}*/;
+const $ = id => document.getElementById(id), SITE = "https://www.nycfunevents.com";
+// After the weekend the sample's dates move forward by whole weeks, so it keeps working.
+const WEEK = 7 * 86400; while (LIST.e.at(-1)[1] < Date.now() / 1000) LIST.e.forEach(r => { r[1] += WEEK; });
+const FRIENDS = [["Dev", [4, 6, 3]], ["Jo", [4, 3, 0]], ["Priya", [4, 5]], ["Leo", [6, 1]], ["Ana", [4, 2, 6]], ["Kim", [5, 6]]];
+let env, id, views = {}, turn = 0;
+const memory = () => { const m = {}; return { getItem: k => m[k] ?? null, setItem: (k, v) => { m[k] = String(v); } }; };
+const ask = (path, o = {}) => handleApi(new Request(SITE + path, { ...o, headers: { ...o.headers, Origin: SITE } }), env);
+// Browsers won't let a page set Origin itself, so the pretend site doesn't check it.
+const vote = (name, picks) => ask(`/api/poll/${id}/vote`, { method: "PUT", body: JSON.stringify({ name, picks }), headers: { "X-Voter": [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, "0")).join("") } });
+
+function phone(who, store) {
+  const box = $(who), part = (tag, cls, text) => { const n = document.createElement(tag); n.className = cls; n.textContent = text || ""; box.append(n); return n; };
+  box.replaceChildren();
+  part("div", "brand", "NYC Fun Events");
+  const title = part("div", "title"), sub = part("p", "sub"), root = part("div", "root");
+  const other = who === "sam" ? "mia" : "sam";
+  views[who] = NYCPoll.mount({ id, root, store, link: SITE + "/p/" + id, title: t => { title.textContent = t; }, sub: t => { sub.textContent = t; },
+    fetch: async (path, o) => { const r = await ask(path, o); if (o.method !== "GET") views[other]?.refresh(); return r; },
+    tools: { clean, fmt, timeLabel, groupDays, headingFor, span, eventItem } });
+  return views[who].ready;
+}
+async function start() {
+  env = fakeEnv(null); env.ALLOWED_ORIGINS = { split: () => ({ includes: () => true }) };
+  const made = await (await ask("/api/poll", { method: "POST", body: JSON.stringify(LIST) })).json();
+  id = made.id; turn = 0; views = {};
+  const sam = memory();
+  NYCPoll.keyring(sam).set(id, { owner: made.key, ends: made.ends }); NYCPoll.keyring(sam).name("Sam");
+  for (; turn < 2; turn++) await vote(...FRIENDS[turn]);
+  await phone("sam", sam); await phone("mia", memory());
+  $("more").disabled = $("stranger").disabled = false;
+  $("said").textContent = "Dev and Jo have voted.";
+}
+async function join(name, picks) {
+  const r = await vote(name, picks), { error } = await r.json();
+  $("said").textContent = error === "closed" ? "Voting is closed, so that vote was refused." : error ? "The poll is gone, so that vote was refused." : name + " voted.";
+  views.sam.refresh(); views.mia.refresh();
+}
+$("more").onclick = async () => { await join(...FRIENDS[turn++]); $("more").disabled = turn >= FRIENDS.length; };
+$("stranger").onclick = async () => { $("stranger").disabled = true; await join("xX_Rando_Xx", [0, 1, 2, 3, 5]); if (/voted/.test($("said").textContent)) $("said").textContent += " Sam can take them off at the top of the list."; };
+$("again").onclick = start;
+start();
+</script>
+</body>
+</html>

@@ -61,6 +61,7 @@ from scrapers import (
 from holiday_themes import HOLIDAYS, HOLIDAY_KEYS, greeting_html, holiday_calendar, holiday_on, holiday_theme_css
 from lgbtq import is_lgbtq_event
 from newsletter import PAGE_SLUG as NEWSLETTER_SLUG, newsletter_signup_html
+import friend_polls
 import ux_home
 from light_theme import LIGHT_THEME_CSS
 from scrapers import (  # noqa: E402
@@ -11470,7 +11471,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     hashToState();
     apply(false);
   </script>
-</body>
+{friend_polls.share_tags(asset_prefix, storage_prefix)}</body>
 </html>"""
     if split_deferred:
         return page_html, deferred_files

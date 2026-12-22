@@ -8,6 +8,8 @@ in step with what the sites actually do (see "What we collect") when adding a fo
 import os
 from html import escape
 
+import friend_polls
+
 # --- Settings (the only part that differs between the NYC and Boston copies) ---
 SITE_NAME = "NYC Fun Events"
 LOGO_HTML = "<span>NYC</span> Fun Events"
@@ -92,7 +94,7 @@ def _privacy_main():
   is checked for a moment to block spam and isn't stored.</li>
   <li><strong>Settings on your device.</strong> Your theme, saved categories and venues, starred events
   (My Schedule) and any events you add are kept in your browser's local storage. They stay on your device and
-  aren't sent to us. Clearing the site's data in your browser removes them.{schedule}</li>
+  aren't sent to us. Clearing the site's data in your browser removes them.{schedule}</li>{friend_polls.privacy_item()}
   <li><strong>The weekly email.</strong> If you sign up on our newsletter page, your email address and the
   subscriptions you pick are stored by HubSpot, our email provider, and used only for that email. HubSpot records
   which emails you open and which links in them you click, so we can see what readers like. Every email has an
