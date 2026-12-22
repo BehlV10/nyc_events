@@ -210,5 +210,38 @@ showPastToday = true; out.push(pick([-100, -60, ...soon])); console.log(JSON.str
         self.assertEqual(asked_for_earlier[:2], [-100, -60])                        # "Show them" shows them
 
 
+class EventPanelTest(unittest.TestCase):
+    """A card opens its details in a panel; the ticket link leads it, and modified clicks go straight to the site."""
+    SRC = open(os.path.join(os.path.dirname(__file__), "..", "ux_home.py"), encoding="utf-8").read()
+
+    def test_ticket_link_comes_before_the_other_buttons(self):
+        acts = self.SRC[self.SRC.index('<div class="ev-acts">'):]
+        self.assertLess(acts.index('class="ev-go"'), acts.index('data-act="save"'))
+
+    def test_new_tab_clicks_and_card_buttons_skip_the_panel(self):
+        self.assertIn("e.metaKey || e.ctrlKey || e.shiftKey || e.altKey", self.SRC)
+        self.assertIn("e.target.closest('a, button, input, label')", self.SRC)
+
+    def test_back_button_closes_it(self):
+        self.assertIn("window.addEventListener('popstate'", self.SRC)
+
+    def test_cards_name_the_event_page_the_panel_reads(self):
+        import event_pages
+        import template as T
+        from datetime import datetime, timedelta, timezone
+        when = (datetime.now(event_pages.EASTERN) + timedelta(days=1)).replace(hour=20, minute=0, second=0, microsecond=0)
+        ev = {"name": "Panel Test Trio", "date": when.astimezone(timezone.utc).isoformat(), "venue": "Mezzrow",
+              "url": "https://x.example/e/1", "category": "music", "image": "https://x.example/a.jpg"}
+        data = {"generated_at": datetime.now(timezone.utc).isoformat(),
+                "venues": [{"venue": "Mezzrow", "url": "https://x.example/", "error": None, "events": [ev]}]}
+        html, files = T.render_page(data, split_deferred=True)
+        html += "".join(body for _, body in files)
+        self.assertIn(f'data-e="{event_pages.event_slug(ev)}" data-pic="1"', html)
+
+    def test_top_row_filters_get_no_tag_on_computers(self):
+        self.assertIn("if (!wide && freeOnlyChk && freeOnlyChk.checked) add('Free'", self.SRC)
+        self.assertNotIn("uxSaveArea(); });\n      }\n      if (activeSubarea", self.SRC)
+
+
 if __name__ == "__main__":
     unittest.main()

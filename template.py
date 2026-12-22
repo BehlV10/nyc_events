@@ -3728,6 +3728,13 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
             e["_avail"] = sold_out_state(e, is_recurring(e))
         return e["_avail"]
 
+    # Cards whose event has its own page (/e/<slug>/): the panel fetches its picture and full text from there.
+    page_slugs = {}
+    if not cfg and split_deferred:
+        import event_pages
+        page_slugs = {event_pages.series_key(pg["events"][0]): (slug, bool(pg["events"][0].get("image")))
+                      for slug, pg in event_pages.event_page_index(dated).items()}
+
     rendered_cards = []  # words of every card in page order, for the search index
 
     def render_event(e):
@@ -3878,6 +3885,9 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
         flag_attrs += ux_home.price_attr(eff_price, free_kind)
         if e.get("_show_id"):
             flag_attrs += f' data-show="{e["_show_id"]}"'
+        if page_slugs:
+            slug, has_pic = page_slugs.get(event_pages.series_key(e), ("", False))
+            flag_attrs += (f' data-e="{slug}"' if slug else "") + (' data-pic="1"' if has_pic else "")
         li_class = ("event soldout" if avail else "event") + hl_class
         rendered_cards.append({
             "main": f'{raw_title} {venue} {source if not _is_aggregator_source(source) else ""} {presenter} {sub_name or ""} '
