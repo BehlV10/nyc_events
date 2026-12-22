@@ -13,6 +13,8 @@ palette by holiday_theme_css().
 import os
 from datetime import date, timedelta
 
+from static_art import art_url
+
 _ROOT = os.path.abspath(os.path.dirname(__file__))
 
 
@@ -275,9 +277,7 @@ def holiday_theme_css():
         rules.append(f'{sel} .holiday-greeting[data-for="{k}"] {{ display: inline-flex; }}')
         b_url = banner_url(h)
         if b_url:
-            full_b = os.path.join(_ROOT, b_url)
-            if os.path.exists(full_b):
-                b_url = f"{b_url}?v={int(os.path.getmtime(full_b))}"
+            b_url = art_url(b_url)
             pos = h.get("banner_pos", "center 40%")
             pos_mobile = h.get("banner_pos_mobile", h.get("banner_pos", "center 45%"))
             grad = ("linear-gradient(180deg, rgba(0,0,0,0.15) 0%, "
@@ -289,7 +289,7 @@ def holiday_theme_css():
             mob_rel = f"static/holidays/{k}_mobile.jpg"
             mob_full = os.path.join(_ROOT, mob_rel)
             if os.path.exists(mob_full):
-                mob_url = f"{mob_rel}?v={int(os.path.getmtime(mob_full))}"
+                mob_url = art_url(mob_rel)
                 rules.append(
                     f"@media (max-width: 860px) {{ {sel} .banner {{ min-height: 340px; "
                     f"background-image: {grad}, url('{mob_url}'); background-position: center top; }} }}")

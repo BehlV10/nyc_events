@@ -18,7 +18,7 @@ class AssetPathTests(unittest.TestCase):
 
     def test_banner_is_relative(self):
         html = T.render_page({"generated_at": datetime.now(timezone.utc).isoformat(), "venues": []})
-        self.assertRegex(html, r"url\('banner\.jpg(\?v=\d+)?'\)")
+        self.assertRegex(html, r"url\('banner\.webp\?v=[0-9a-f]{10}'\)")
 
 
 if __name__ == "__main__":

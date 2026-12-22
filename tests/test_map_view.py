@@ -8,6 +8,7 @@ from the pin, Near Me replaces the pin, recentering, and hiding the map.
 """
 import json
 import os
+import re
 import shutil
 import socket
 import subprocess
@@ -83,11 +84,16 @@ class MapViewTest(unittest.TestCase):
         cls.located = None
 
     def _common(self, r):
+        # Ticking one venue leaves only its events in the list (others in the same category used to stay).
+        self.assertEqual(r["oneVenue"], ["Indie Rock Double Bill"], r)
+        self.assertEqual(r["allVenues"], len(VENUES), r)
         self.assertTrue(r["opened"], r)
         located = r["venuesOnMap"]
         self.assertGreaterEqual(located, 3, r)            # most test venues have a known spot
         self.assertLess(located, len(VENUES), r)          # the unmappable one stays off the map
         self.assertEqual(r["badge"], located, r)
+        # Pins take plain category colors: MapLibre draws black for anything it can't read, like color-mix() results.
+        self.assertTrue(all(re.fullmatch(r"#[0-9a-fA-F]{6}", c) for c in r["colors"]), r["colors"])
         # Unchecking a category takes its venues off the map; checking it brings them back.
         self.assertIsNotNone(r["filterCategory"], r)
         self.assertLess(r["venuesWithFilterOff"], located, r)

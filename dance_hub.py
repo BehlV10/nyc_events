@@ -254,7 +254,7 @@ def _title_words(t):
 
 def _placeholder(e):
     """A house listing we keep by hand ("Techno & House Sessions"), linked to a front page: a stand-in for the real night."""
-    return bool(re.fullmatch(r"https?://[^/]+/?(?:(?:index\.\w+|events?|calendar|shows?|tickets|upcoming|whats-on)/?)?", (e.get("url") or ""))) and not e.get("end")
+    return bool(re.fullmatch(r"https?://[^/]+/?(?:(?:index\.\w+|events?|calendar|shows?|tickets|upcoming|whats-on)/?)?|https?://(?:www\.)?(?:instagram|facebook)\.com/[^/]+/?", (e.get("url") or ""))) and not e.get("end")
 
 
 def one_per_party(events):
