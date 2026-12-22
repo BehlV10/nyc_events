@@ -31,11 +31,11 @@ class FeedNameIsNotAPlace(unittest.TestCase):
         self.assertEqual(_city("121 University Pl (New York, NY)", "Perreo", "Latin Dance Party in Brooklyn"), "manhattan")
         self.assertEqual(_city("Comedy Cellar", "Comedy Cellar", "Brooklyn's Best Comics"), "manhattan")
         self.assertEqual(_city("Studio (Manhattan)", "Meetup", "Williamsburg Alumni Night"), "manhattan")
-        self.assertEqual(_city("The Skint NYC (Ongoing)", "The Skint NYC (Ongoing)", "Free Jazz at Smalls"), "manhattan")
+        self.assertEqual(_city("The Skint NYC (Ongoing)", "The Skint NYC (Ongoing)", "Union Square Holiday Market"), "manhattan")
 
     def test_venue_names_in_a_title_do_not_count(self):
         # "Sip & Play" is a Park Slope café and "the keep" a Bushwick bar; neither is a place in these titles.
-        self.assertEqual(_city("Posh NYC", "Posh NYC", "Sip & Play Friday's"), "manhattan")
+        self.assertEqual(_city("Posh NYC", "Posh NYC", "Sip & Play Friday's"), "citywide")
         self.assertEqual(_city("NYC Pop-up / Experience", "NYC for FREE", "The Keepsake Café"), "manhattan")
 
     def test_skint_is_not_a_manhattan_needle(self):
@@ -47,6 +47,16 @@ class FeedNameIsNotAPlace(unittest.TestCase):
                                address="New York, NY"), "brooklyn")
         self.assertEqual(_city("Bar 13 (New York, NY)", "AllEvents", "Williamsburg Night", address="35 E 13th St, New York, NY"),
                          "manhattan")
+
+
+    def test_nothing_but_the_feed_name_is_location_tba(self):
+        # "NYC" in the feed's name put a Williamsburg cover show and Bronx parties in Manhattan (2026-12-21)
+        for venue, source, name in (("The Skint NYC (Ongoing)", "The Skint NYC (Ongoing)", "Free Jazz at Smalls"),
+                                    ("The Bush", "Posh NYC", "Ho Ho Hoes"), ("TBA", "Resident Advisor NYC", "Warehouse party"),
+                                    ("New York City", "The Skint NYC", "Cookie swap")):
+            self.assertEqual(_city(venue, source, name), "citywide", venue)
+        self.assertEqual(_city("Rockbar NYC", "DoNYC Citywide", "Drag"), "manhattan")
+        self.assertEqual(_city("ClampArt", "Artwrld (NYC gallery openings)", "Opening", neighborhood="Chelsea"), "manhattan")
 
 
 class CuratedPinRespectsZip(unittest.TestCase):

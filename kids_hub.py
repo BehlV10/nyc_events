@@ -551,7 +551,7 @@ def render_body(events, city_of, is_free, query, title, subtitle, city_labels):
         places.add(raw_venue)
         gmaps_url = escape(f"https://www.google.com/maps/search/?api=1&query={quote_plus(raw_venue + ', ' + city_labels.get(city, 'New York') + ', NY')}")
         t = e["_time"]
-        when = "Time TBA" if e.get("_time_unknown") else ("All day" if (t.hour, t.minute) == (0, 0) else t.strftime("%-I:%M %p"))
+        when = "Time TBA" if e.get("_time_unknown") and not e.get("all_day") else ("All day" if (t.hour, t.minute) == (0, 0) else t.strftime("%-I:%M %p"))
         if not paid:
             badge = '<span class="badge badge-free">Free</span>'
         elif e.get("price"):

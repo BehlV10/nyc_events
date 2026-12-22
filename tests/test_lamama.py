@@ -46,6 +46,7 @@ class NowPlaying(unittest.TestCase):
         home = '<div>A VIEW FROM THE BRIDGE can be seen at La MaMa through February 2099 <a href="https://viewfromthebridgeplay.com/?gclid=x">LEARN MORE</a></div>'
         pages = {"https://lamama.org/now-playing/": page, "https://lamama.org/": home}
         with patch.object(scrapers, "fetch_soup", lambda u, ua: BeautifulSoup(pages[u], "html.parser")), \
+                patch.object(scrapers, "fetch_text", lambda u, headers=None: (None, "no box office link")), \
                 patch.object(scrapers.time, "sleep", lambda s: None):
             events = {e["name"]: e for e in scrapers.scrape_lamama("https://lamama.org/now-playing/", "ua")}
         self.assertEqual(set(events), {"To The Playground", "Elephant Memory", "A View from the Bridge"})

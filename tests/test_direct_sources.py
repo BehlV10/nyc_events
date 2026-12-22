@@ -340,7 +340,7 @@ class NewSchoolTests(unittest.TestCase):
             "hits": [
                 {
                     "title": "Mannes Orchestra at Alice Tully Hall",
-                    "first_date": "2026-12-05T19:30:00-05:00",
+                    "first_date": "2098-12-05T19:30:00-05:00",
                     "location_name": "Ernst C. Stiefel Concert Hall",
                     "localist_url": "https://event.newschool.edu/mannesorchestra",
                     "free": True,
@@ -357,7 +357,7 @@ class NewSchoolTests(unittest.TestCase):
         self.assertEqual(events[0]["price"], "Free")
         self.assertEqual(events[0]["category"], "music")
         self.assertIn("Stiefel Concert Hall", events[0]["venue"])
-        self.assertEqual(events[0]["date"], "2026-12-06T00:30:00+00:00")
+        self.assertEqual(events[0]["date"], "2098-12-06T00:30:00+00:00")
 
 
 class NitehawkTests(unittest.TestCase):

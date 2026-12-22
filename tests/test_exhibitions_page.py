@@ -174,6 +174,126 @@ class CollectAndEventsTests(unittest.TestCase):
             # fresh enough: not read again
             self.assertEqual(ex.refresh(snap_path, venues_path, now=now, fetch=boom)["fetched_at"], snap["fetched_at"])
 
+    def test_refresh_keeps_a_copy_and_dates_blank_venues(self):
+        with tempfile.TemporaryDirectory() as d:
+            snap_path, venues_path = os.path.join(d, "snap.json"), os.path.join(d, "venues.json")
+            venues = {"venues": [{"name": "Quiet Room", "kind": "gallery", "page": "https://q.example/exhibitions"},
+                                 {"name": "Big Museum", "kind": "museum", "page": "https://m.example/ex", "manual": True}],
+                      "shows": [{"venue": "Big Museum", "title": "Last One", "url": "https://m.example/ex/1",
+                                 "start": None, "end": "2027-01-20"}]}
+            with open(venues_path, "w") as f:
+                json.dump(venues, f)
+            first = datetime(2026, 12, 20, 15, tzinfo=timezone.utc)
+            ex.refresh(snap_path, venues_path, now=first, fetch=lambda url: "<p>Back soon</p>")
+            os.remove(snap_path)  # the deploy checkout is reset before each build
+            later = datetime(2027, 1, 12, 15, tzinfo=timezone.utc)
+            snap = ex.refresh(snap_path, venues_path, now=later, fetch=lambda url: "<p>Back soon</p>")
+            self.assertEqual(snap["blank_since"], {"Quiet Room": "2026-12-20"})
+            self.assertEqual([n for n, _, _ in ex.watch_list(snap, venues, later.date())], ["Quiet Room", "Big Museum"])
+            self.assertEqual(ex.watch_list(snap, venues, first.date()), [])
+
+    def test_a_new_venue_is_read_at_once(self):
+        with tempfile.TemporaryDirectory() as d:
+            snap_path, venues_path = os.path.join(d, "snap.json"), os.path.join(d, "venues.json")
+            now = datetime(2026, 12, 20, 15, tzinfo=timezone.utc)
+            for names in (["A"], ["A", "B"]):
+                with open(venues_path, "w") as f:
+                    json.dump({"venues": [{"name": n, "page": f"https://{n}.example/"} for n in names], "shows": []}, f)
+                snap = ex.refresh(snap_path, venues_path, now=now, fetch=lambda url: "")
+            self.assertEqual(set(snap["venues"]), {"A", "B"})
+
+    def test_titles_that_start_with_a_number(self):
+        from bs4 import BeautifulSoup
+        html = ('<div><a href="/exhibitions/25th">25th Anniversary Exhibition</a><span>Through Jan 11, 2027</span></div>'
+                '<div><a href="/exhibitions/aus">Austrian Masterworks</a><span>Jan 13, 2027 &amp; Onward</span></div>'
+                '<div><a href="/exhibitions/x">12 December 2026</a><span>12 December 2026 - 3 January 2027</span></div>')
+        got = ex.extract(BeautifulSoup(html, "html.parser"), "https://n.example/exhibitions", None, TODAY)
+        self.assertEqual([(s["title"], s["start"], s["end"]) for s in got],
+                         [("25th Anniversary Exhibition", None, "2027-01-11"), ("Austrian Masterworks", "2027-01-13", None)])
+
+    def test_city_in_a_title_is_not_the_place(self):
+        show = {"title": "Selections from the Burger Collection, Hong Kong", "text": "Hong Kong October 23, 2026"}
+        self.assertFalse(ex.in_town(show, {}))
+        self.assertTrue(ex.in_town(show, {"local": True}))
+
+    def test_months_with_no_days(self):
+        self.assertEqual(ex.parse_run("August 2026 - February 2027", TODAY), (date(2026, 8, 1), date(2027, 2, 28)))
+        self.assertEqual(ex.parse_run("November - January 2027", TODAY), (date(2026, 11, 1), date(2027, 1, 31)))
+        self.assertEqual(ex.parse_run("November 5, 2026 - January 9, 2027", TODAY), (date(2026, 11, 5), date(2027, 1, 9)))
+
+    def test_also_reads_the_upcoming_page(self):
+        card = '<div><a href="/exhibitions/{0} ">{0}</a><a href="/exhibitions/{0}">{0}</a><p>{1}</p></div>'
+        pages = {"https://g.example/exhibitions": card.format("Now Show", "December 1, 2026 - January 9, 2027"),
+                 "https://g.example/exhibitions/upcoming": card.format("Next Show", "January 14 - February 20, 2027")}
+        venue = {"name": "G", "page": "https://g.example/exhibitions", "also": ["https://g.example/exhibitions/upcoming"]}
+        self.assertEqual([s["title"] for s in ex.scrape_venue(venue, TODAY, pages.__getitem__)], ["Now Show", "Next Show"])
+        del pages["https://g.example/exhibitions/upcoming"]
+        self.assertEqual([s["title"] for s in ex.scrape_venue(venue, TODAY, pages.__getitem__)], ["Now Show"])
+
+    def test_follow_reads_dates_from_each_show_page(self):
+        pages = {"https://f.example/exhibitions": '<a href="/exhibitions/one?utm_source=x">One</a><a href="/exhibitions/one">One</a><a href="/exhibitions/old">Old</a>',
+                 "https://f.example/exhibitions/one": "<main><h1>One Show</h1><p>December 1, 2026 - February 7, 2027</p></main>",
+                 "https://f.example/exhibitions/old": "<main><h1>Old Show</h1><p>March 1 - April 7, 2024</p></main>"}
+        venue = {"name": "F", "page": "https://f.example/exhibitions", "follow": True}
+        got = ex.scrape_venue(venue, TODAY, pages.__getitem__)
+        self.assertEqual([(s["title"], s["url"], s["end"]) for s in got], [("One Show", "https://f.example/exhibitions/one", "2027-02-07")])
+
+    def test_dates_split_by_tags_and_comments(self):
+        from bs4 import BeautifulSoup
+        html = ("<div><h2>Blue Rooms</h2><!-- POST BODY --><p>On view <strong>December 4th</strong> through "
+                "<strong>January 15th</strong></p></div>")
+        got = ex.extract_text(BeautifulSoup(html, "html.parser"), "https://t.example/", TODAY)
+        self.assertEqual([(s["title"], s["start"], s["end"]) for s in got], [("Blue Rooms", "2026-12-04", "2027-01-15")])
+
+    def test_squarespace_event_card(self):
+        from bs4 import BeautifulSoup
+        html = ('<article><a href="/exhibitions/blue-hour"><h2>Blue Hour</h2></a><time class="event-date" datetime="2026-12-04">Dec 4</time>'
+                ' to <time class="event-date" datetime="2027-01-30">Jan 30</time><a href="/exhibitions/blue-hour?format=ical">ICS</a></article>')
+        got = ex.extract(BeautifulSoup(html, "html.parser"), "https://s.example/exhibitions", None, TODAY)
+        self.assertEqual([(s["title"], s["start"], s["end"]) for s in got], [("Blue Hour", "2026-12-04", "2027-01-30")])
+
+    def test_through_inside_a_title(self):
+        self.assertEqual(ex._clean_title("Community Building Through Cookbooks"), "Community Building Through Cookbooks")
+        self.assertEqual(ex._clean_title("Jane Doe through January 5"), "Jane Doe")
+
+    def test_small_spaces_and_sparse_areas_make_walks(self):
+        def show(venue, lat, **kw):
+            return {"venue": venue, "title": venue, "url": "https://x.example/" + venue, "kind": "gallery", "area": "Queens",
+                    "hood": "Long Island City", "address": "1 Main St", "lat": lat, "lng": -73.95, "free": True,
+                    "start": "2026-11-01", "end": "2027-03-01", **kw}
+        shows = [show("A", 40.740), show("B", 40.747, kind="museum", walk=True), show("C", 40.754)]  # 0.8 km apart
+        self.assertEqual([len(w["stops"]) for w in ex.walks(shows, TODAY, legs={})], [3])
+        shows[1]["walk"] = False  # a big museum is not a stop
+        self.assertEqual(ex.walks(shows, TODAY, legs={}), [])
+        shows[1]["walk"] = True
+        for s in shows:
+            s["area"] = "Manhattan"  # galleries are thick there: 0.8 km is too far to join
+        self.assertEqual(ex.walks(shows, TODAY, legs={}), [])
+
+    def test_walk_says_it_charges_only_when_we_know(self):
+        def walk(**last):
+            stops = [{"venue": v, "ll": (40.7, -74 + i / 1000), "address": "1 Main St", "free": True, "shows": []} for i, v in enumerate("ABC")]
+            stops[2].update(last)
+            return ex.walks_html([{"hood": "H", "label": "", "area": "Manhattan", "stops": stops, "km": 1.0, "minutes": 60, "shows": 3,
+                                   "free": all(s["free"] for s in stops), "paid": any(s.get("paid") for s in stops)}])
+        self.assertIn("All free", walk())
+        unknown = walk(free=False)
+        self.assertNotIn("All free", unknown)
+        self.assertNotIn("charge entry", unknown)
+        self.assertNotIn("entry fee", unknown)
+        self.assertIn("Some stops charge entry", walk(free=False, paid=True))
+
+    def test_second_space_is_found_by_its_address(self):
+        venue = {"name": "V", "address": "1 First St, New York, NY", "places": [{"match": "uptown", "address": "9 Tenth Ave, New York, NY 10011"}]}
+        self.assertIs(ex._place({"title": "Show", "address": "9 Tenth Avenue, New York, NY"}, venue), venue["places"][0])
+        self.assertIsNone(ex._place({"title": "Show", "address": "1 First St, New York, NY"}, venue))
+
+    def test_exhibition_leads_skip_venues_we_have(self):
+        from scripts import exhibition_leads as leads
+        ours = [{"name": "Petzel", "page": "https://www.petzel.com/exhibitions"}, {"name": "56 Henry", "page": "https://56henry.nyc/"}]
+        found = [("Petzel Gallery", ""), ("Ellie Rines", "https://56henry.nyc/"), ("New Space", "https://new.example/"), ("New Space", "")]
+        self.assertEqual(leads.missing(found, ours), [("New Space", "https://new.example/")])
+
     def test_page_renders(self):
         shows = ex.collect(self.snap, self.venues, TODAY)
         html = ex.body_html(shows, TODAY)
@@ -266,7 +386,7 @@ class WalkTests(unittest.TestCase):
         html = ex.walks_html([w2])
         self.assertIn("All free", html)
         self.assertIn("0.5 mi on foot", html)
-        shows[1]["free"] = False
+        shows[1].update(free=False, paid=True)
         html = ex.walks_html(ex.walks(shows, TODAY, legs={}))
         self.assertIn("Some stops charge entry", html)
         self.assertIn("entry fee", html)
@@ -278,6 +398,7 @@ class WalkTests(unittest.TestCase):
         self.assertEqual(ex.area_of("250 Bedford Park Blvd W, Bronx, NY 10468"), "The Bronx")
         self.assertEqual(ex.area_of("25 Lowell St, Cambridge, MA 02138"), "Cambridge")
         self.assertEqual(ex.area_of("38 White Street, New York, NY"), "Manhattan")
+        self.assertEqual(ex.area_of("80 Border St, East Boston, MA 02128"), "Boston")
         self.assertEqual(ex.area_of(""), "")
 
     def test_card_naming_another_space_loses_its_pin(self):
@@ -405,6 +526,65 @@ class VenueFileTests(unittest.TestCase):
         for s in data["shows"]:
             self.assertIn(s["venue"], names)
             self.assertTrue(s.get("end"), s["title"])
+
+
+class MultiCityGalleries(unittest.TestCase):
+    """Galleries with branches in several cities: only the shows in this one are kept."""
+    T = date(2026, 12, 21)
+
+    def read(self, pages, **venue):
+        venue = {"name": "Gallery", "page": "https://g.test/exhibitions", "address": "1 Main St, New York, NY 10013", **venue}
+        return ex.scrape_venue(venue, self.T, fetch=pages.__getitem__)
+
+    def test_place_line_beside_the_dates_and_artist_above_the_title(self):
+        html = "".join(f"<div><p>{a}</p><p>{t}</p><p>{d}</p><p>{p}</p></div>" for a, t, d, p in (
+            ("Max Ernst", "Deep Time", "12 December 2026 – 27 March 2027", "St. Moritz"),
+            ("Mike Kelley", "Jerry Meandering", "12 November 2026 – 16 January 2027", "New York, 18th Street")))
+        got = self.read({"https://g.test/exhibitions": html}, mode="text", artist_line=True, only="New York, 18th Street")
+        self.assertEqual([(s["title"], s["end"]) for s in got], [("Mike Kelley: Jerry Meandering", "2027-01-16")])
+        self.assertNotIn("near", got[0])
+
+    def test_only_can_match_the_link(self):
+        card = '<li><a href="/exhibitions/{0}"><h3>{1}</h3><p>7 Jan - 27 Feb 2027 lives in New York</p></a></li>'
+        html = card.format("ann-lee-new-york/", "Ann Lee") + card.format("bo-ray-berlin/", "Bo Ray")
+        got = self.read({"https://g.test/exhibitions": html}, only="-new-york/?$")
+        self.assertEqual([s["title"] for s in got], ["Ann Lee"])
+
+    def test_inertia_page_data(self):
+        def show(i, city, name, own):
+            return {"id": i, "title": name, "original_title": own, "slug": f"s{i}", "city": city, "venue": city,
+                    "start_date": "2027-01-15T00:00:00Z", "end_date": "2027-02-20T00:00:00Z", "image": "https://g.test/a.jpg"}
+        data = {"props": {"currentExhibitions": [show(1, "New York", "Thilo HEINZMANN", "A good ear"),
+                                                 show(2, "Paris", "Panorama", "Panorama")]}}
+        html = f"<div id='app' data-page='{json.dumps(data)}'></div>"
+        got = self.read({"https://g.test/exhibitions": html}, mode="inertia", only="New York")
+        self.assertEqual([(s["title"], s["url"], s["start"], s["end"]) for s in got],
+                         [("Thilo Heinzmann: A good ear", "https://g.test/en/exhibitions/s1/1", "2027-01-15", "2027-02-20")])
+
+    def test_folder_studio_data(self):
+        def show(end, where):
+            return {"template": "exhibition", "title": "I See You", "openingdate": "2026-11-14", "closingdate": end,
+                    "location": where, "files": {"a.jpg": {"type": "image", "url": "/content/a.jpg"}}}
+        raw = json.dumps({"/ny": {"template": "list"}, "/ny/now": show("2027-01-30", "18 Wooster Street, New York"),
+                          "/ny/old": show("2026-10-31", "18 Wooster Street, New York")})
+        got = self.read({"https://g.test/data": raw}, mode="folder", data="https://g.test/data", only="New York")
+        self.assertEqual([(s["url"], s["image"]) for s in got], [("https://g.test/ny/now", "https://g.test/content/a.jpg")])
+
+    def test_day_first_dates_and_recase(self):
+        html = '<li><a href="/exhibitions/317/"><h3>the other</h3><p>5.11.2026 - 9.1.2027</p></a></li>'
+        got = self.read({"https://g.test/exhibitions": html}, day_first=True, recase=True)
+        self.assertEqual([(s["title"], s["start"], s["end"]) for s in got], [("The Other", "2026-11-05", "2027-01-09")])
+        self.assertEqual(ex._day_first("10.9 - 24.10.2026"), "9/10/2026 - 10/24/2026")
+
+    def test_a_far_end_stop_is_left_off_a_walk(self):
+        stop = lambda lat: {"ll": (lat, -74.0), "area": "Manhattan", "address": "1 White St, New York"}
+        near = [stop(40.7180), stop(40.7185), stop(40.7190)]
+        self.assertEqual(ex._trim_ends([stop(40.7300), *near], {}, 3), near)
+        self.assertEqual(ex._trim_ends(near, {}, 3), near)
+
+    def test_main_streets(self):
+        stops = [{"address": a} for a in ("39 Walker St, New York", "47 Walker St, New York", "5-10 White St, New York")]
+        self.assertEqual(ex._main_streets(stops), "Walker St & White St")
 
 
 if __name__ == "__main__":

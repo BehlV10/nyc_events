@@ -13,6 +13,7 @@ import html
 from html import escape, unescape
 from urllib.parse import quote, urlparse
 
+from online_only import online_only
 from scrapers import (
     EASTERN,
     CATEGORY_BUCKETS,
@@ -41,13 +42,14 @@ from scrapers import (
     is_paid_class,
     is_santa_visit,
     _BOAT_CRUISE_RE,
-    _ONLINE_TITLE_RE,
     is_utility_event,
     is_kid_family_event,
     is_deal_event,
     special_note,
     is_service_ad,
     fix_doubled_url,
+    is_wrong_listing,
+    live_link,
     sanitize_event_url,
     BROADWAY_THEATRES,
     CINEMA_VENUES,
@@ -81,7 +83,7 @@ from markets_hub import (
 def render_hub_page(slug, dated, site_url=None, max_events=120):
     import seo
     return seo.render_hub_page(slug, dated, site_url=site_url, max_events=max_events)
-from nyc_geo import TRISTATE_NEEDLES, borough_at, outside_area
+from nyc_geo import TRISTATE_NEEDLES, borough_at, city_level_only, city_names_out, near_borough, outside_area
 
 # Buckets hidden until the visitor opts in (library ESL classes, job fairs, toddler storytimes,
 # Fever's ad-like "experiences").
@@ -290,7 +292,7 @@ CITY_RULES = [
 _EXTRA_CITY_NEEDLES = {
     "brooklyn": ("canarsie", "flatlands", "marine park", "sheepshead", "dyker", "bensonhurst", "gravesend",
                  "brighton beach", "east new york", "brownsville", "bergen beach", "mill basin", "owls head",
-                 "mccarren", "fort greene park", "sunset park", "kaiser park", "floyd bennett"),
+                 "mccarren", "domino park", "bargemusic", "fort greene park", "sunset park", "kaiser park", "floyd bennett"),
     "queens": ("forest park", "alley pond", "cunningham park", "kissena", "fort totten", "juniper valley",
                "baisley", "rockaway beach", "jacob riis", "astoria park", "gantry plaza"),
     "bronx": ("van cortlandt", "crotona", "orchard beach", "soundview", "pelham bay", "ferry point",
@@ -490,11 +492,14 @@ def _upstate_ny_address(e):
 
 def _is_tristate(hay):
     # Strip "long island city" so Long Island City, Queens is never mistaken for Long Island (Nassau/Suffolk)
-    h = f" {hay.lower()} ".replace("long island city", "")
+    h = city_names_out(f" {hay.lower()} ")
     for n in TRISTATE_NEEDLES:
         if n in h:
             return True
-    return False
+    return bool(_SUBURB_ZIP_RE.search(h))
+
+
+_SUBURB_ZIP_RE = re.compile(r"\b(?:ny|new york)\s+(?:10[5-9]|115|11[7-9]|12\d)\d{2}\b")  # "Valley Stream, NY 11580"
 
 
 def _city_from_zip(hay):
@@ -520,8 +525,16 @@ def _city_from_zip(hay):
 _TITLE_OUTSIDE_RE = re.compile(r"(?i),\s*(?:nj|ct)\b|\bnew jersey\b(?!\s+devils)|^long\s+island\b(?!\s+(?:city|iced|university))")
 
 
+def _known_nyc_address(geo):
+    """True when the pin came with its own street address and is inside the five boroughs."""
+    return bool(geo and re.match(r"\s*\d", geo.get("address") or "") and not _is_tristate(geo["address"])
+                and borough_at(geo.get("lat"), geo.get("lng")))
+
+
 def _event_city(venue, source, geo=None, event=None):
-    if event and _TITLE_OUTSIDE_RE.search(event.get("name") or ""):
+    # "New Jersey Spiked Shoe Festival" at the Armory, or a team "vs ..., NJ" on its Bronx court, is in New York:
+    # a street address or ZIP in the city beats the town a title names.
+    if event and _TITLE_OUTSIDE_RE.search(event.get("name") or "") and not _known_nyc_address(geo):
         return "other"
     return _event_city_inner(venue, source, geo, event)
 
@@ -536,14 +549,18 @@ def _event_city_inner(venue, source, geo=None, event=None):
         return _cfg.infer_city(venue, source, geo=geo, event=event)
     if geo and geo.get("lat") is not None and geo.get("lng") is not None:
         own = f"{venue or ''} {(event or {}).get('address') or ''}".lower()
-        if not _is_tristate(own):
+        at = borough_at(geo["lat"], geo["lng"])
+        # AllEvents ends every address with the page it was found on ("420 W 203rd St, Bronx, NY" is in Inwood)
+        page_area = at and (source or "").lower().startswith("allevents")
+        if not page_area and not _is_tristate(own):
+            # Only near the line, though: people mistype ZIPs
             zc = _city_from_zip(own)
-            if zc:
+            if zc and (at is None or near_borough(geo["lat"], geo["lng"], zc)):
                 return zc  # an explicit ZIP beats a pin a few meters across a border (Wyckoff Ave)
             m = re.search(r"\b(brooklyn|queens|bronx|staten island|manhattan)\s*,\s*(?:ny|new york)\b", own)
-            if m:
+            if m and (at is None or near_borough(geo["lat"], geo["lng"], m.group(1).replace(" ", "_"))):
                 return m.group(1).replace(" ", "_")  # "Knockdown Center (Queens, NY)"
-        return borough_at(geo["lat"], geo["lng"]) or "other"
+        return at or "other"
     city = _event_city_from(venue, "", geo, event)
     if city == "citywide" and (event or {}).get("borough") in CITY_LABELS:
         return event["borough"]  # the feed's own borough/area (DoNYC venue area, geocoded address)
@@ -559,7 +576,8 @@ def _event_city_from(venue, source, geo=None, event=None):
         hay = f"{hay} {(geo.get('neighborhood') or '').lower()} {(geo.get('address') or '').lower()}"
     if event:
         hay = f"{hay} {(event.get('neighborhood') or '').lower()} {(event.get('address') or '').lower()} {(event.get('location') or '').lower()}"
-        if not v or v in ("nyc community location", "tba", "tbd", "various") or v.startswith("nyc meetup"):
+        if not v or v in ("nyc community location", "tba", "tbd", "various") or v.startswith("nyc meetup") \
+                or "secret location" in v:  # "Sofar Sounds - Williamsburg" at "Sofar Sounds - Secret Location"
             hay = f"{hay} {(event.get('name') or '').lower()}"
     # 1. Definitively outside NYC
     if _is_tristate(hay):
@@ -576,12 +594,38 @@ def _event_city_from(venue, source, geo=None, event=None):
         # ("The Skint NYC (Ongoing)", "BlkTivity NYC", "CourseHorse NYC Classes"), not a Manhattan
         # address. A specific place in the title wins: "Shop Small Greenpoint Fall Crawl",
         # "Pickleball (Brooklyn)", "Roebling Rink at Brooklyn Bridge Park".
-        named = _title_borough((event.get("name") or "").lower())
+        title = (event.get("name") or "").lower()
+        named = _title_borough(title)
         if named and named != "manhattan":
             return named
+        if not named and not _says_new_york_place(venue, source, event) and not _MANHATTAN_TITLE_RE.search(title):
+            return "citywide"  # nothing but "NYC" says where: Location TBA, not Manhattan
     if hit:
         return hit[0]
     return "citywide"  # in NYC as far as we know, borough unknown
+
+
+# Manhattan places that name themselves in a title ("Union Square Holiday Market" in a feed that gives no venue)
+_MANHATTAN_TITLE_RE = re.compile(
+    r"\b(?:union square|bryant park|central park|rockefeller center|hudson yards|times square|columbus circle|high line|"
+    r"grand central|guggenheim|lincoln (?:square|center)|metropolitan museum|\bmoma\b(?! ps1)|madison square|herald square|"
+    r"new museum|radio city|broadway|museum of (?:the city of new york|the american indian|natural history))\b", re.I)
+
+
+def _says_new_york_place(venue, source, event):
+    """False when the listing's venue and address name no place: empty, only "New York City"/"TBA", or
+    the feed's own name standing in for the venue. "Bar 13 (New York, NY)" or "Slate NYC" is a place."""
+    v = (venue or "").strip().lower()
+    if (event or {}).get("address"):
+        return True
+    feed = (source or (event or {}).get("_source_venue") or "").strip().lower()
+    if not v or v == feed and (v in _AGGREGATOR_SOURCE_NAMES or v == "posh nyc" or _MISDATED_AGGREGATOR_RE.match(v)):
+        return False
+    if re.match(r"(?:tba|tbd)\b|(?:secre\w* )?location\b|(?:addy|address)\b", v):
+        return False
+    if not re.search(r"\b(?:nyc|new york)\b", v):
+        return False  # "The Bush" from a feed called "Posh NYC": only the feed says New York
+    return not city_level_only(v) or v.replace(",", "") == "new york ny"
 
 
 # Needles that only say "somewhere in New York City" (feed names, "New York, NY" addresses).
@@ -1297,7 +1341,7 @@ def format_when(e):
 
 def _format_when_base(e):
     if e.get("_time_unknown"):
-        return "Time TBA"
+        return "All day" if e.get("all_day") else "Time TBA"
     if isinstance(e.get("_time"), datetime):
         # The same value the card is sorted by (data-epoch, data-time-mins), so they can't disagree.
         return e["_time"].astimezone(_tz()).strftime("%-I:%M %p")
@@ -3343,7 +3387,7 @@ def group_by_date(results, include_film_only=False):
             if _AIRPORT_VENUE_RE.search(str(e.get("venue") or "")):
                 continue  # travel packages that "depart" from JFK, whatever the feed
             n_low = (e.get("name") or "").lower()
-            if _ONLINE_TITLE_RE.search(n_low) and not re.search(r"in[- ]person|hybrid|\birl\b", n_low):
+            if is_wrong_listing(e) or online_only(e):
                 continue
             if re.search(r"\bmerch(?:andise)?\s+(?:bundle|pre-?order)\b", n_low):
                 continue
@@ -3355,7 +3399,9 @@ def group_by_date(results, include_film_only=False):
             if (entry.get("category") or "") in ("dance", "community") and re.search(
                     r"\b(?:nutcracker|new york city ballet|american ballet theatre|swan lake|once upon a ballet)\b", n_low):
                 entry["category"] = "theater"
-            entry["url"] = sanitize_event_url(fix_doubled_url(entry.get("url")), fallback=r.get("url") or None)
+            entry["url"] = live_link(sanitize_event_url(fix_doubled_url(entry.get("url")), fallback=r.get("url") or None))
+            if entry.get("ticket_url"):  # the same repairs, or the raw copy replaces the link later
+                entry["ticket_url"] = live_link(sanitize_event_url(entry["ticket_url"]))
             if (entry.get("price") or "").strip().lower() in ("free", "free!") and _free_kind(entry) is None:
                 entry["price"] = ""   # its own words ask for money, so don't print "Free" either
             entry["venue"] = e.get("venue") or r.get("venue", "")
@@ -3491,6 +3537,24 @@ def _run_key(text):
     while words[-2:] == ["new", "york"]:
         words = words[:-2]
     return " ".join(words)
+
+
+_SEASONAL_DISPLAY_RE = re.compile(r"(?i)\b(?:holidays?|christmas|gingerbread|train show|hanukkah|menorah|winter)\b")
+
+
+def _without_exhibitions(ongoing):
+    """The home page's "On view now" without art shows, which /exhibitions/ lists with a map and filters.
+    Shows run in theaters, markets, rinks, film series and seasonal displays stay, wherever they are listed."""
+    shows = {_run_key(e.get("name")) for e in ongoing if e.get("_source_venue") == "Museum Exhibitions"}
+    kept = []
+    for e in ongoing:
+        name, source = e.get("name") or "", e.get("_source_venue") or ""
+        if source.startswith("Seasonal display") or (_SEASONAL_DISPLAY_RE.search(name) and source != "Museum Exhibitions"):
+            kept.append(e)
+        elif not (source == "Museum Exhibitions" or e.get("category") == "art" or _run_key(name) in shows
+                  or is_gallery_run(name, source) or re.search(r"(?i)\bexhibit(?:ion)?s?\b", name)):
+            kept.append(e)
+    return kept
 
 
 def _link_runs_to_showtimes(ongoing, buckets):
@@ -4123,12 +4187,17 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
       </aside>'''
 
     ongoing_section = ""
+    ongoing_hint = "Museum exhibitions and other long runs, closing soonest first."
+    if cfg is None:  # San Francisco has no exhibitions page to send people to
+        ongoing = _without_exhibitions(ongoing)
+        ongoing_hint = ('Shows, markets, rinks and other long runs, closing soonest first. '
+                        'For art, see <a href="exhibitions/">museum and gallery exhibitions</a>.')
     if ongoing:
         items = "\n".join(render_event(e) for e in ongoing)
         ongoing_section = f'''
       <section class="ongoing">
         <h2>On view now<span class="count">{len(ongoing)}</span></h2>
-        <p class="hint">Museum exhibitions and other long runs, closing soonest first.</p>
+        <p class="hint">{ongoing_hint}</p>
         <ul>{items}</ul>
       </section>'''
 
@@ -10545,6 +10614,14 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     if (btnCloseSubmit) btnCloseSubmit.addEventListener('click', closeSubmitModal);
     if (btnCancelSubmit) btnCancelSubmit.addEventListener('click', closeSubmitModal);
     if (btnCancelVenue) btnCancelVenue.addEventListener('click', closeSubmitModal);
+
+    // "Suggest a gallery or show" on /exhibitions/ links here as /?suggest=art
+    const suggestType = new URLSearchParams(location.search).get('suggest');
+    if (suggestType) {{
+      openSubmitModal('venue');
+      const vnCategory = document.getElementById('vn-category');
+      if (vnCategory && [...vnCategory.options].some((o) => o.value === suggestType)) vnCategory.value = suggestType;
+    }}
 
     if (submitModal) {{
       submitModal.addEventListener('click', (e) => {{

@@ -91,6 +91,21 @@ def neighborhood_boroughs():
         return {}
 
 
+def near_borough(lat, lng, borough, m=700):
+    """True when a point is in `borough` or within `m` metres of it: streets on the Brooklyn/Queens line,
+    and piers just outside the drawn shoreline, can be named for either side."""
+    if borough_at(lat, lng) == borough:
+        return True
+    try:
+        y, x = float(lat), float(lng)
+    except (TypeError, ValueError):
+        return False
+    pad = m / 80000
+    return any(name == borough and x0 - pad <= x <= x1 + pad and y0 - pad <= y <= y1 + pad
+               and _dist_to_ring_m(x, y, poly[0]) <= m
+               for name, (x0, y0, x1, y1), poly in _boroughs())
+
+
 BORDER_M = 150   # a place this close to another neighbourhood's edge is listed in both
 
 
@@ -193,7 +208,7 @@ OUTSIDE_AREAS = {
         "wyckoff, nj", "wyckoff nj", "ridgewood, nj", "ridgewood nj",
         "west orange", "paterson", "clifton", "passaic", "teaneck", "ridgefield", "leonia", "tenafly",
         "bogota, nj", "saddle brook", "metlife stadium", "wellmont theater", "count basie",
-        "prudential center", "njpac", "new jersey performing arts", "atlantic city", "red bank",
+        "prudential center", "stone pony", "pnc bank arts center", "njpac", "new jersey performing arts", "atlantic city", "red bank",
     ),
     "ct": (
         "connecticut", ", ct", " ct ", " ct,", "stamford", "greenwich, ct", "greenwich ct",
@@ -203,7 +218,7 @@ OUTSIDE_AREAS = {
         "new rochelle", "white plains", "yonkers", "port chester", "tarrytown", "nyack",
         "scarsdale", "mount vernon, ny", "mount vernon ny", "peekskill", "ossining", "mamaroneck", "rye, ny", "rye ny",
         "bethel woods", "hudson valley", "woodbury", "poughkeepsie", "beacon, ny", "sleepy hollow",
-        "westchester", "valhalla", "catskills",
+        "westchester", "valhalla", "catskills", "bearsville", "woodstock, ny",
     ),
     "long_island": (
         "long island", "nassau county", "suffolk county", "huntington", "garden city", "hempstead",
@@ -240,9 +255,18 @@ def outside_area(text, lat=None, lng=None):
     return "outside_other"
 
 
+_CITY_NAMES_RE = re.compile(r"long island city|\bwestchester (?=(?:sq|square|ave|avenue)\b)")
+
+
+def city_names_out(low):
+    """Lowercase text without the city's own names that sound suburban: Long Island City is in Queens, and
+    Westchester Square and Avenue are in the Bronx (Port Chester and White Plains name themselves)."""
+    return _CITY_NAMES_RE.sub("", low)
+
+
 def outside_nyc_text(text):
     """True when venue/address text names a place outside the five boroughs."""
-    h = f" {(text or '').lower()} ".replace("long island city", "")
+    h = city_names_out(f" {(text or '').lower()} ")
     if any(n in h for n in TRISTATE_NEEDLES):
         return True
     m = re.search(r"\b(\d{5})(?:-\d{4})?\b", h)
@@ -315,8 +339,9 @@ def far_away_place(event):
     return None
 
 
-# Coordinates some feeds use when they only know "New York, NY" (City Hall).
-_PLACEHOLDERS = ((40.7128, -74.0060), (40.7127, -74.0059))
+# Coordinates some feeds use when they only know "New York, NY" (City Hall; Resident Advisor sends 41, -74,
+# which is in New Jersey).
+_PLACEHOLDERS = ((40.7128, -74.0060), (40.7127, -74.0059), (41.0, -74.0))
 
 
 def is_placeholder(lat, lng):
@@ -325,6 +350,35 @@ def is_placeholder(lat, lng):
     except (TypeError, ValueError):
         return False
     return any(abs(y - py) < 0.0003 and abs(x - px) < 0.0003 for py, px in _PLACEHOLDERS)
+
+
+def is_rounded(lat, lng):
+    """True for coordinates cut to two decimals (Resident Advisor's "40.72, -73.99"): up to 700 m off, and
+    every venue in that square lands on one spot."""
+    try:
+        return all(abs(float(v) * 100 - round(float(v) * 100)) < 1e-6 for v in (lat, lng))
+    except (TypeError, ValueError):
+        return False
+
+
+_COUNTY_BOROUGHS = (("kings county", "brooklyn"), ("queens county", "queens"), ("bronx county", "bronx"),
+                    ("richmond county", "staten island"), ("new york county", "manhattan"))
+_BOROUGH_NAMES = ("manhattan", "brooklyn", "queens", "bronx", "staten island")
+
+
+def zip_borough(text):
+    """Borough of the last NYC ZIP code in an address, else None. A five-digit house number
+    ("11201 Shore Rd") is not a ZIP."""
+    for m in reversed(list(re.finditer(r"(?<![\d-])1[01]\d{3}(?!\d)", text or ""))):
+        if re.match(r"\s+(?:[\w.']+\s+){1,3}(?:" + _SUFFIX + r")\b", (text or "")[m.end():], re.I):
+            continue
+        n = int(m.group(0))
+        for lo, hi, name in ((10001, 10282, "manhattan"), (10301, 10314, "staten_island"), (10451, 10475, "bronx"),
+                             (11201, 11256, "brooklyn"), (11004, 11005, "queens"),
+                             (11101, 11120, "queens"), (11351, 11499, "queens"), (11690, 11697, "queens")):  # 115xx is Nassau
+            if lo <= n <= hi:
+                return name
+    return None
 
 
 _CITY_WORDS = {"new", "york", "ny", "nyc", "city", "united", "states", "usa", "us", "of", "america", "manhattan",
@@ -349,8 +403,9 @@ def city_level_only(address, venue=""):
 _SUFFIX = (r"st|street|ave|avenue|av|blvd|boulevard|rd|road|pl|place|pkwy|parkway|dr|drive|ln|lane|"
            r"ter|terrace|sq|square|way|plaza|plz|hwy|highway|ct|court|tpke|turnpike|broadway|bowery|loop|walk|slip|row")
 _ADDR_RE = re.compile(
-    r"\b(\d{1,5}(?:-\d{1,4})?)\s+((?:[nsew]\.?\s+|north\s+|south\s+|east\s+|west\s+)?"
-    r"(?:broadway|bowery|avenue of the americas|ave(?:nue)?\.? [a-z](?![a-z])|(?:[a-z0-9.'&]+\s+){1,4}?(?:" + _SUFFIX + r")))\b\.?"
+    r"\b(\d{1,5}(?:-\d{1,4})?)[a-d]?\s+((?:[nsew]\.?\s+|north\s+|south\s+|east\s+|west\s+)?"
+    r"(?:broadway|bowery|avenue of the americas|ave(?:nue)?\.? [a-z](?![a-z])|(?:[a-z0-9.'&]+\s+){1,4}?(?:" + _SUFFIX + r")"
+    r"(?:\.?\s+(?:s|south|ext|extension)(?=\.?\s*(?:[,(#]|\d|$|new york|brooklyn|manhattan)))?))\b\.?"
     r"(?:\s*(?:#|suite|ste\.?|fl\.?|floor|unit|apt\.?)\s*[\w-]+)?"
     r"(?:\s*,\s*([a-z .'-]{3,30}))?", re.I)
 _LOCALITY_OK = re.compile(r"new york|nyc|\bny\s*,\s*ny\b|(?:kings|queens|bronx|richmond|new york) county|manhattan|brooklyn|queens|bronx|staten island|astoria|flushing|long island city|"
@@ -365,6 +420,8 @@ def extract_address(text):
     t = (text or "").replace("\n", " ")
     if outside_nyc_text(t):
         return None
+    for county, name in _COUNTY_BOROUGHS:  # GeoSearch finds "26 Scott Ave, Kings County" on Staten Island
+        t = re.sub(county, name, t, flags=re.I)
     m = _ADDR_RE.search(t)
     if not m:
         return None
@@ -372,7 +429,13 @@ def extract_address(text):
     zipm = re.search(r"\b(1(?:0[0-4]|1[0-46])\d{2})\b", t)
     if not (zipm or _LOCALITY_OK.search(t)):
         return None
-    where = locality if locality and _LOCALITY_OK.search(locality) else (zipm.group(1) if zipm else "new york")
+    if locality and _LOCALITY_OK.search(locality):
+        where = locality
+    elif zipm:
+        where = zipm.group(1)
+    else:  # "67 West Street, Unit 304, Brooklyn, NY": the borough comes later in the address
+        named = [b for b in _BOROUGH_NAMES if re.search(rf"\b{b}\s*(?:,|$|\))", t[m.end(2):], re.I)]
+        where = named[0] if len(named) == 1 else "new york"
     return re.sub(r"\s+", " ", f"{house} {street}, {where}".lower()).strip()
 
 
@@ -391,7 +454,32 @@ def _street_key(street):
     return core or words  # "Court St" -> ["ct", "st"], not [] (every Court St used to be rejected)
 
 
+ANY_BOROUGH = "any borough"
+
+
+def bare_street_address(venue):
+    """"140 Wilson Ave" or "TBA - 511 W 41st St" given as a venue, with nothing saying which borough ->
+    "140 wilson ave, any borough" (geocode() then accepts it only if one borough has that address)."""
+    v = re.sub(r"^(?:tba|tbd|secret location)\s*[-–:]\s*", "", (venue or "").strip(), flags=re.I)
+    m = _ADDR_RE.match(v)
+    if not m or outside_nyc_text(v) or re.sub(r"[\s.,]+", "", v[m.end(2):]):
+        return None
+    return re.sub(r"\s+", " ", f"{m.group(1)} {m.group(2)}, {ANY_BOROUGH}".lower())
+
+
 GEOSEARCH_URL = "https://geosearch.planninglabs.nyc/v2/search"
+
+
+def _asked_borough(address):
+    last = (address or "").rsplit(",", 1)[-1].strip().lower()
+    return last.replace(" ", "_") if last in _BOROUGH_NAMES else None
+
+
+def _worth_asking_again(address, hit):
+    """A remembered answer in another borough than the one asked for, from before geocode() compared them.
+    Answers checked since carry a fourth item, so each is asked again once."""
+    asked = _asked_borough(address)
+    return bool(asked and hit and len(hit) == 3 and hit[2] != asked)
 
 
 def geocode(address, session=None, timeout=10):
@@ -403,23 +491,37 @@ def geocode(address, session=None, timeout=10):
     if not m:
         return None
     house, street = m.group(1), m.group(2)
-    r = (session or requests).get(GEOSEARCH_URL, params={"text": address, "size": 1}, timeout=timeout)
+    any_borough = address.endswith(f", {ANY_BOROUGH}")
+    text = address[:-len(ANY_BOROUGH) - 2] if any_borough else address
+    r = (session or requests).get(GEOSEARCH_URL, params={"text": text, "size": 10}, timeout=timeout)
     r.raise_for_status()
-    feats = r.json().get("features") or []
-    if not feats:
+    asked = _asked_borough(address)
+    found = []
+    for feat in r.json().get("features") or []:
+        props = feat.get("properties") or {}
+        got_house = str(props.get("housenumber") or "")
+        if not got_house or (got_house != house and got_house not in house.split("-")):
+            continue
+        want, got = _street_key(street), _street_key(props.get("street") or "")
+        if not want or not got or want[0] != got[0]:
+            continue
+        if any(bool(re.search(rx, street, re.I)) != bool(re.search(rx, props.get("street") or "", re.I))
+               for rx in (r"\bave(?:nue)?\.? (?:s|south)$", r"\bext(?:ension)?$")):
+            continue  # 178 7th Ave S (West Village) is not 178 7th Ave (Chelsea)
+        lng, lat = feat["geometry"]["coordinates"][:2]
+        borough = borough_at(lat, lng)
+        if asked and borough != asked and near_borough(lat, lng, asked, m=150):
+            borough = asked  # Furman St and its piers fall just outside Brooklyn's drawn shoreline
+        if borough:
+            found.append((round(lat, 6), round(lng, 6), borough))
+    if not found or (any_borough and len({f[2] for f in found}) > 1):
         return None
-    props = feats[0].get("properties") or {}
-    got_house = str(props.get("housenumber") or "")
-    if not got_house or (got_house != house and got_house not in house.split("-")):
-        return None
-    want, got = _street_key(street), _street_key(props.get("street") or "")
-    if not want or not got or want[0] != got[0]:
-        return None
-    lng, lat = feats[0]["geometry"]["coordinates"][:2]
-    borough = borough_at(lat, lng)
-    if not borough:
-        return None
-    return round(lat, 6), round(lng, 6), borough
+    # The borough asked for, when it has this address; GeoSearch puts "21 Meadow Street, Brooklyn" on Staten Island
+    # first. When it hasn't, the first answer: AllEvents writes "420 W 203rd St, Bronx" for a bar in Inwood.
+    best = next((f for f in found if f[2] == asked), found[0])
+    if asked and best[2] != asked and "staten_island" in (asked, best[2]):
+        return None  # nobody mixes those two up; it is another street of the same name
+    return best
 
 
 GEOCODE_CACHE_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "geocode_cache.json")
@@ -444,7 +546,7 @@ def save_geocode_cache(cache, path=GEOCODE_CACHE_FILE):
 def geocode_missing(addresses, cache, limit=400, gap=0.25, session=None):
     """Look up addresses not yet in `cache` (misses are cached as None too), one request at a
     time, `gap` seconds apart, at most `limit` per call. Returns how many were looked up."""
-    todo = [a for a in dict.fromkeys(addresses) if a not in cache][:limit]
+    todo = [a for a in dict.fromkeys(addresses) if a not in cache or _worth_asking_again(a, cache[a])][:limit]
     for n, addr in enumerate(todo):
         if n:
             time.sleep(gap)
@@ -453,6 +555,8 @@ def geocode_missing(addresses, cache, limit=400, gap=0.25, session=None):
         except (requests.RequestException, ValueError, KeyError):
             break  # service trouble: stop for this run, try the rest next time
         cache[addr] = list(hit) if hit else None
+        if hit and _worth_asking_again(addr, cache[addr]):
+            cache[addr].append("checked")
     return len(todo)
 
 
@@ -513,7 +617,14 @@ def pin_contradicts_address(event):
     paren = venue[venue.find("("):] if "(" in venue else ""
     text = f" {_norm_name(event.get('address'))} {_norm_name(paren)} "
     named = {b for b in ("manhattan", "brooklyn", "queens", "bronx", "staten_island") if f" {b.replace('_', ' ')} " in text}
+    at = borough_at(event.get("lat"), event.get("lng"))
+    zipped = zip_borough(event.get("address"))
+    if not named and zipped:  # "352 Onderdonk Avenue, Ridgewood, NY 11385" pinned in Williamsburg
+        named = {zipped}
     if len(named) != 1:
         return False
-    at = borough_at(event.get("lat"), event.get("lng"))
-    return at is not None and at not in named
+    if at in named:
+        return False
+    if at is None:  # a pin in the Hudson or New Jersey for an address with a New York ZIP
+        return bool(zipped)
+    return not (zipped and near_borough(event.get("lat"), event.get("lng"), zipped))

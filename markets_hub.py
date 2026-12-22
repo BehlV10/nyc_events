@@ -183,7 +183,7 @@ def _market_hours(e):
     if not isinstance(t, datetime):
         return ""
     if e.get("_time_unknown") or re.fullmatch(r"\d{4}-\d{2}-\d{2}", e.get("date") or ""):
-        return "Time TBA"
+        return "All day" if e.get("all_day") else "Time TBA"
     start = t.astimezone(EASTERN)
     end = None
     try:
