@@ -28,6 +28,11 @@ class EnrichEventTimes(unittest.TestCase):
         self.run_enrich([e], {e["url"]: "2099-11-09T18:30:00-05:00"})
         self.assertEqual(e["date"], "2099-11-09T23:30:00+00:00")
 
+    def test_a_timed_listing_is_no_longer_marked_unknown(self):
+        e = {"name": "Class", "date": "2099-11-09T05:00:00+00:00", "url": "https://www.danceus.org/event/1/x/", "time_unknown": True}
+        self.run_enrich([e], {e["url"]: "2099-11-09T18:30:00-05:00"})
+        self.assertNotIn("time_unknown", e)
+
     def test_a_weekly_class_keeps_its_listed_day(self):
         e = {"name": "Class", "date": "2099-11-09T05:00:00+00:00", "url": "https://www.danceus.org/event/2/x/"}
         self.run_enrich([e], {e["url"]: "2099-11-16T18:30:00-05:00"})  # next Monday

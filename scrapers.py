@@ -1047,12 +1047,34 @@ def is_closed_show(name):
     return any(c in low for c in CLOSED_SHOWS)
 
 
+# Calendar notices, sales and calls for entries that feeds list as if they were events
+_NOTICE_TITLE_RE = re.compile(
+    r"(?i)^\s*(?:"
+    r"open\s+\d{1,2}(?::\d\d)?\s*[ap]?m?\s*[-–]\s*\d{1,2}(?::\d\d)?\s*[ap]m?"  # "OPEN 12p-5p"
+    r"|(?:closed|closing)\s*(?::|for\b)?\s*(?:the\s+)?(?:christmas|new year|thanksgiving|winter|spring|summer|holiday|labor day|memorial day|independence day|easter)\b.*"
+    r"|.*\bclosed for (?:winter|spring|summer|fall) (?:recess|break)\b.*"
+    r"|(?:winter|spring|fall|summer|thanksgiving) (?:recess|break)(?: for \w+)?"
+    r"|final exam(?:s| period)\b.*"
+    r"|incomplete grade\b.*"
+    r"|.*\b(?:request|registration|application|withdrawal) deadline"
+    r"|open call\b.*"
+    r"|gift (?:certificates?|cards?)"
+    r"|.*\bannual membership"
+    r"|.*\bgarden is open"
+    r"|.*\bprices (?:now )?(?:rise|increase|go up)\b.*"
+    r"|.*\bmale enhancement\b.*"
+    r"|happy holidays,? from\b.*"
+    r"|.*\bchallenge\b.*\bwrite & get feedback\b.*"  # an online writing exercise, posted as a Meetup
+    r"|(?:week-?long trip|long weekend) to\b.*"  # ski-club holidays in Austria and California
+    r")\s*$")
+
+
 def is_placeholder_or_closed_event(title: str) -> bool:
     """Detect dummy calendar placeholders, cancellations, closures, and private events."""
     if not title:
         return True
     t = title.strip()
-    if is_closed_show(t):
+    if is_closed_show(t) or _NOTICE_TITLE_RE.match(t):
         return True
 
     # 1. Explicit cancellation or postponement at start of title
@@ -1938,6 +1960,7 @@ def _enrich_event_times(results, ua=None, limit=None, path=None, fetch=None):
         if t.weekday() == day.weekday() and (t.hour, t.minute) != (0, 0):
             on_day = day.replace(hour=t.hour, minute=t.minute, second=0)
             e["date"] = on_day.astimezone(timezone.utc).isoformat()
+            e.pop("time_unknown", None)  # the reader marked its midnight as a placeholder
             applied += 1
     cache = {u: d for u, d in cache.items() if now - d.get("ts", 0) < 3 * EVENT_TIME_TTL}
     try:
@@ -7494,7 +7517,7 @@ def _artwrld_time(text):
 def parse_artwrld(html_text, pins=None, today=None, days_ahead=60):
     """Gallery openings and receptions from artwrld.com's New York pages. Cards (this week) and table
     rows (later) both carry class cx-item with data-date and data-type. An opening with no stated
-    reception time is the show's first day: kept, marked time_unknown. pins: slug -> (lat, lng)
+    reception time is only the show's first day, with nothing to attend: left to /exhibitions/. pins: slug -> (lat, lng)
     from the page's own data."""
     today = today or datetime.now(EASTERN).date()
     soup = BeautifulSoup(html_text or "", "html.parser")
@@ -7524,8 +7547,10 @@ def parse_artwrld(html_text, pins=None, today=None, days_ahead=60):
         if not title or not gallery or not href:
             continue
         hm = _artwrld_time(when)
-        local = datetime(d.year, d.month, d.day, *(hm or (12, 0)), tzinfo=EASTERN)
         kind = it.get("data-type") or "opening"
+        if not hm and kind != "event" and not re.search(r"\b(opening|reception)\b", title, re.I):
+            continue
+        local = datetime(d.year, d.month, d.day, *(hm or (12, 0)), tzinfo=EASTERN)
         name = title if kind == "event" or re.search(r"\b(opening|reception)\b", title, re.I) else f"Opening: {title}"
         entry = {
             "name": name[:140],
@@ -9653,6 +9678,10 @@ def scrape_queens_night_market(url, ua):
     return events
 
 
+# What the park has open every day, listed on its calendar like events
+_BRYANT_PARK_AMENITY_RE = re.compile(r"(?i)^(?:bryant park shop|le carrousel|ice skating|games|ping pong|table tennis|chess|reading room|putting green)$")
+
+
 def scrape_bryant_park(url, ua):
     """Bryant Park Events — Official calendar of activities, concerts, classes, and celebrations."""
     events = []
@@ -9676,6 +9705,8 @@ def scrape_bryant_park(url, ua):
             else:
                 name = a.get_text(strip=True)
             if not name or len(name) < 3 or name in ("Learn More", "Details", "View"):
+                continue
+            if _BRYANT_PARK_AMENITY_RE.match(name):
                 continue
             m = re.search(r"(\d{4}-\d{2}-\d{2})", href)
             if not m:
@@ -12235,6 +12266,11 @@ def drop_overlapping_shifted_ends(events, tz=EASTERN):
     return events
 
 
+# amNY, Brooklyn Paper, Bronx Times and QNS: their "all day" means open through the day (Santa photos,
+# light shows), listed afresh each day, not a missing time
+_COMMUNITY_PAPER_HOSTS = ("events.amny.com", "events.brooklynpaper.com", "events.bxtimes.com", "events.qns.com")
+
+
 def scrape_tribe_events_api(url, ua, only_nyc=False, max_pages=4, tz=None, add_start_date=True):
     """Scrape WordPress Tribe Events v1 REST API endpoints (/wp-json/tribe/events/v1/events).
 
@@ -12379,6 +12415,11 @@ def scrape_tribe_events_api(url, ua, only_nyc=False, max_pages=4, tz=None, add_s
             if ev_lat is not None and ev_lng is not None:
                 ev_dict["lat"] = ev_lat
                 ev_dict["lng"] = ev_lng
+            if item.get("all_day") and (dt.hour, dt.minute) == (0, 0) and any(h in url for h in _COMMUNITY_PAPER_HOSTS):
+                if ev_dict["category"] == "art" or re.search(r"(?i)\bexhibition\b", full_desc[:400]):
+                    if _MUSEUMISH_VENUE_RE.search(v_name or ""):
+                        continue  # a museum show open for months; /exhibitions/ reads the museum itself
+                ev_dict["time_unknown"] = ev_dict["all_day"] = True
             events.append(ev_dict)
         drop_overlapping_shifted_ends(events, tz=feed_tz)
     except Exception as e:
@@ -15035,6 +15076,10 @@ _NYC_PLACE_RE = re.compile(
 )
 
 
+_IFPA_START_RE = re.compile(
+    r"\b(?:start time|starts?|tournament begins|begins)\s*(?:is\s*|at\s*|@\s*|:\s*)*(\d{1,2})(?::(\d{2}))?\s*([ap])\.?\s?m\b", re.I)
+
+
 def _parse_ifpa_tournament(page_html):
     """Address, start time (h, m) or None, and website from an IFPA tournament page."""
     soup = BeautifulSoup(page_html or "", "html.parser")
@@ -15052,6 +15097,9 @@ def _parse_ifpa_tournament(page_html):
             m = re.search(r"(\d{1,2})(?::(\d{2}))?\s*([ap])\.?m", text, re.I)
             hm = (int(m.group(1)) % 12 + (12 if m.group(3).lower() == "p" else 0), int(m.group(2) or 0)) if m else None
             out["hm"] = hm if hm != (0, 0) else None  # "12:00 am" is the form's empty value
+    if not out["hm"]:  # many organisers leave the field empty and write "Starts 8PM" in the description
+        clocks = {_clock_to_hm(m) for m in _IFPA_START_RE.finditer(soup.get_text(" ", strip=True))} - {None, (0, 0)}
+        out["hm"] = clocks.pop() if len(clocks) == 1 else None
     site = soup.find("a", string=re.compile(r"^\s*Website\s*$", re.I))
     if site and (site.get("href") or "").startswith("http"):
         out["website"] = site["href"]
@@ -16739,15 +16787,6 @@ MANUAL_RECURRING_EVENTS = [
         ("Boba & Board Games Social Mixer", "https://www.sipnplaynyc.com/", 2, 18, 30, "$10"),
         ("D&D One-Shot Adventures @ Sip & Play", "https://www.sipnplaynyc.com/", 3, 19, 0, "$15"),
     ]),
-    ("Washington Square Park", "https://www.nycgovparks.org/parks/washington-square-park", "gaming", [
-        ("Washington Square Park Speed Chess & Casual Open Play", "https://www.nycgovparks.org/parks/washington-square-park", 5, 12, 0, "Free"),
-        ("Washington Square Park Speed Chess & Casual Open Play", "https://www.nycgovparks.org/parks/washington-square-park", 6, 12, 0, "Free"),
-    ]),
-    ("Bryant Park", "https://bryantpark.org/activities/games", "gaming", [
-        ("Bryant Park Outdoor Board Games & Ping Pong", "https://bryantpark.org/activities/games", 1, 12, 0, "Free"),
-        ("Bryant Park Outdoor Board Games & Ping Pong", "https://bryantpark.org/activities/games", 3, 12, 0, "Free"),
-        ("Bryant Park Outdoor Board Games & Ping Pong", "https://bryantpark.org/activities/games", 5, 12, 0, "Free"),
-    ]),
 
     # === NYC PUB TRIVIA NIGHTS ===
     ("Pete's Candy Store", "https://www.petescandystore.com/", "gaming", [
@@ -16908,24 +16947,11 @@ MANUAL_RECURRING_EVENTS = [
         ("Cellar Dog West Village Weekend Jazz & Games Hall", "https://www.cellardog.net/", 4, 20, 0, "$10"),
         ("Cellar Dog West Village Saturday Night Jazz & Games Hall", "https://www.cellardog.net/", 5, 20, 0, "$10"),
     ]),
-    ("Barcade Brooklyn", "https://barcade.com/brooklyn/", "gaming", [
-        ("Barcade Williamsburg Classic Arcade & Pinball Social Night", "https://barcade.com/brooklyn/", 2, 19, 0, "No Cover"),
-        ("Barcade Williamsburg Friday Retro Arcade & Craft Beer Night", "https://barcade.com/brooklyn/", 4, 20, 0, "No Cover"),
-    ]),
-    ("Barcade Chelsea", "https://barcade.com/", "gaming", [
-        ("Barcade Chelsea Classic Arcade & Pinball Night", "https://barcade.com/", 3, 19, 0, "No Cover"),
-    ]),
     ("Jackbar", "https://www.jackbarbrooklyn.com/", "gaming", [
         ("Jackbar Williamsburg Weekly Pinball Tournament & League Night", "https://www.jackbarbrooklyn.com/", 1, 19, 30, "No Cover"),
-        ("Jackbar Williamsburg Friday Night Pinball & Craft Beer", "https://www.jackbarbrooklyn.com/", 4, 20, 0, "No Cover"),
-    ]),
-    ("Sunshine Laundromat & Pinball", "https://www.sunshinelaundromat.com/", "gaming", [
-        ("Sunshine Laundromat Greenpoint Speakeasy Pinball & Craft Beer Night", "https://www.sunshinelaundromat.com/", 3, 19, 30, "No Cover"),
-        ("Sunshine Laundromat Greenpoint Weekend Pinball Speakeasy", "https://www.sunshinelaundromat.com/", 5, 19, 0, "No Cover"),
     ]),
     ("Break Bar & Billiards", "https://www.break-ny.com/", "gaming", [
         ("Break Bar Astoria Pub Trivia, Billiards, Ping Pong & Board Games", "https://www.break-ny.com/", 2, 20, 0, "Free"),
-        ("Break Bar Astoria Weekend Billiards, Ping Pong & Arcade Social", "https://www.break-ny.com/", 4, 20, 0, "Free entry"),
     ]),
     ("Pig Beach BBQ Queens", "https://www.pigbeachnyc.com/", "gaming", [
         ("Pig Beach BBQ Astoria Beer Garden Trivia & Game Night", "https://www.pigbeachnyc.com/", 3, 19, 0, "Free"),
@@ -21956,11 +21982,13 @@ def start_time_from_page(page, day):
     text = re.sub(r"<script.*?</script>|<style.*?</style>", " ", page, flags=re.S | re.I)
     text = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", text)))
     month, short = day.strftime("%B"), day.strftime("%b")
-    date_res = [rf"\b{month}\s+{day.day}(?:st|nd|rd|th)?\b", rf"\b{short}\.?\s+{day.day}(?:st|nd|rd|th)?\b",
+    date_res = [rf"\b{month}\s+0?{day.day}(?:st|nd|rd|th)?\b", rf"\b{short}\.?\s+0?{day.day}(?:st|nd|rd|th)?\b",
                 rf"\b{day.day}\s+{month}\b", rf"\b0?{day.month}/0?{day.day}(?:/\d{{2,4}})?\b"]
     near = set()
     for dr in date_res:
         for m in re.finditer(dr, text, re.I):
+            if re.search(r"\b(?:until|through|thru|ends?|to)\s*:?\s*$", text[:m.start()][-12:], re.I):
+                continue  # "December 24 9:30 PM until December 24 12:30 AM": the second time is the end
             c = _DETAIL_CLOCK_RE.search(text, m.end(), m.end() + 60)
             hm = _clock_to_hm(c) if c else None
             if hm:
@@ -21989,6 +22017,42 @@ def is_noon_placeholder_feed(events):
     if any(e.get("time_unknown") for e in events):
         return False  # the scraper already flags its placeholders, so an unflagged noon is real
     return len(events) >= 3 and sum(1 for e in events if _is_noon_at(e)) >= 0.8 * len(events)
+
+
+def mark_all_day_runs(results):
+    """Something a calendar lists at midnight three or more days running (a museum's holiday drop-in week,
+    photos with Santa) is open all day: it gets all_day, and the page says "All day" rather than "Time TBA".
+    A single day without a time stays unknown, as a party's poster often just left the hour out.
+    Ticket sellers and aggregators are skipped: their midnights are placeholders."""
+    marked = 0
+    for r in results:
+        if str(r.get("venue") or "").lower().startswith(_NO_DETAIL_TIME_SOURCES):
+            continue
+        by_name = {}
+        for e in r.get("events") or []:
+            day = _local_midnight(e.get("date"))
+            if day and e.get("time_unknown"):
+                by_name.setdefault((e.get("name"), e.get("venue")), {}).setdefault(day.date(), []).append(e)
+        for days in by_name.values():
+            for d, evs in days.items():
+                near = [d + timedelta(days=i) in days for i in (-2, -1, 1, 2)]
+                run = (near[0] and near[1]) or (near[1] and near[2]) or (near[2] and near[3])
+                for e in evs:
+                    end = _parse_iso(e.get("end"))
+                    start = _parse_iso(e["date"])
+                    if run or (end and end - start >= timedelta(days=2, hours=12)):
+                        e["all_day"] = True
+                        marked += 1
+    print(f"All-day runs: {marked} listings")
+    return marked
+
+
+def _parse_iso(value):
+    try:
+        t = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+    except (TypeError, ValueError):
+        return None
+    return t if t.tzinfo else t.replace(tzinfo=EASTERN)
 
 
 def _fill_missing_times(results, ua=None, limit=None, path=None, fetch=None):
@@ -22316,6 +22380,7 @@ def get_all_events(force=False, soft_deadline_secs=None, failures_path=None):
         _record_failure("enrichment", f"hit the soft deadline ({int(soft_deadline_secs)}s); "
                                       "remaining page fetches left for the next run")
     results.extend(discovered_snapshot[base_len:])
+    _run_pass("all_day_runs", lambda: mark_all_day_runs(results))  # after the tracks that look times up
     print(f"Enrichment tracks finished in {time.monotonic() - t_enrich:.1f}s")
 
     # Cheap or cache-backed: these run even past the deadline.

@@ -162,12 +162,10 @@ class BryantParkCalendarTests(unittest.TestCase):
              mock.patch.object(scrapers._SESSION, "get", return_value=resp):
             events = scrapers.scrape_bryant_park("https://bryantpark.org/calendar/month", "ua")
 
-        self.assertEqual(len(events), 2)
-        self.assertEqual(events[0]["name"], "Bryant Park: Ice Skating")
-        self.assertEqual(events[0]["date"], "2026-12-13T08:00:00-05:00")
+        # The rink is open every day: the park has it, but it isn't an event
+        self.assertEqual([e["name"] for e in events], ["Bryant Park: Juggling Class"])
+        self.assertEqual(events[0]["date"], "2026-12-14T11:30:00-05:00")
         self.assertFalse(events[0]["time_unknown"])
-        self.assertEqual(events[1]["name"], "Bryant Park: Juggling Class")
-        self.assertEqual(events[1]["date"], "2026-12-14T11:30:00-05:00")
 
 
 class SourceHealthDuplicateNameTests(unittest.TestCase):
