@@ -4250,13 +4250,20 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
         return e["_avail"]
 
     # Cards whose event has its own page (/e/<slug>/): the panel fetches its picture and full text from there.
-    page_slugs = {}
+    page_slugs, nights = {}, None
     if not cfg and split_deferred:
         import event_pages
+        import night_plan
         pages = event_pages.event_page_index(dated)
         links = event_pages.link_counts(pages)
         page_slugs = {event_pages.series_key(pg["events"][0]): (slug, bool(pg["events"][0].get("image") or pg["events"][0].get("page_image")))
                       for slug, pg in pages.items()}
+        try:
+            nights = night_plan.tag(dated, pages)   # "Make a night of it": marks the events that have something after them
+        except Exception as exc:  # noqa: BLE001 - the button is extra; never block the page
+            print(f"Warning: failed to plan the nights: {exc}")
+    if isinstance(context_out, dict):
+        context_out["nights"] = nights
 
     # A few odd, small or free events above the search box (finds.py).
     home_finds_html = ""
@@ -4428,6 +4435,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
             flag_attrs += (f' data-e="{slug}"' if slug else "") + (' data-pic="1"' if has_pic else "")
             # The organizer's link isn't about this one event, so Share sends our page instead
             flag_attrs += ' data-sp="1"' if slug and not event_pages.own_link(e.get("url"), links) else ""
+            flag_attrs += f' data-night="{e["_night"]}"' if slug and e.get("_night") else ""
         if clean and run_key(e) in show_runs:   # goes last at its start time in the by-hour view (clean_layout.py)
             flag_attrs += ' data-run="1"'
         li_class = ("event soldout" if avail else "event") + hl_class

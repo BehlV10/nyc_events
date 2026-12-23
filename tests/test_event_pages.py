@@ -189,7 +189,7 @@ class PageContentTest(unittest.TestCase):
         self.assertIn("https://terra.example/events/two", dates)
 
     def test_what_is_around(self):
-        night = self._section("Make a night of it")
+        night = self._section("<h2>Make a night of it</h2>")
         before, after = night.split("After, close by")
         self.assertIn("Early Songs", before)
         self.assertIn("Late Jam", after)
