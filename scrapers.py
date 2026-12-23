@@ -17869,6 +17869,48 @@ def scrape_nightlife_page(url, ua, reader, venue=None, address=None):
     return _upcoming_nights(parse(fetch_text(url, headers={"User-Agent": ua})[1], url, **kw))
 
 
+LISTED_PAGE_TTL = 2 * 86400
+
+
+def scrape_listed_bar(url, ua, site, venue, address=None):
+    """A bar whose dated nights are on ma.to, Gathry or Discotech (nightlife_readers.parse_listed). An event's page is
+    read again after two days; if none can be read the source fails, so the last good list is kept."""
+    import nightlife_readers as n
+    page = fetch_text(url, headers={"User-Agent": ua})[1]
+    if site == "discotech":
+        return _dedupe_future(n.parse_listed(page, url, venue, address))
+    links = (n.mato_links if site == "mato" else n.gathry_links)(page, url)
+    path = os.path.join(CACHE_DIR, f"_listed_{site}_{re.sub(r'[^a-z0-9]+', '_', venue.lower())}.json")
+    try:
+        with open(path, encoding="utf-8") as f:
+            cache = json.load(f)
+    except (OSError, ValueError):
+        cache = {}
+    now, events, failed = time.time(), [], 0
+    for link in links:
+        hit = cache.get(link)
+        if not hit or now - hit["ts"] > LISTED_PAGE_TTL:
+            try:
+                hit = cache[link] = {"ts": now, "events": n.parse_listed(fetch_text(link, headers={"User-Agent": ua})[1], link, venue, address)}
+            except Exception:
+                failed += 1
+                if not hit:
+                    continue
+        events += hit["events"]
+    if links and failed == len(links) and not events:
+        raise RuntimeError(f"{venue}: none of {len(links)} event pages could be read")
+    try:
+        os.makedirs(CACHE_DIR, exist_ok=True)
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump({k: v for k, v in cache.items() if k in links}, f)
+    except OSError:
+        pass
+    seen = {}
+    for e in events:
+        seen.setdefault((e["name"].lower(), e["date"]), e)
+    return _dedupe_future(list(seen.values()))
+
+
 def scrape_eagle(url, ua):
     """The Eagle NYC's calendar; its titles carry the cover (nightlife_readers.clean_eagle)."""
     import nightlife_readers as n
@@ -21244,6 +21286,27 @@ DIRECT_CALENDARS = [
      "kwargs": {"reader": "industry", "venue": "Industry Bar"}},
     {"name": "Phoenix Bar (own page)", "url": "https://phoenixbarnyc.com/", "ua": UA_CHROME, "scraper": scrape_nightlife_page, "default_category": "clubbing",
      "kwargs": {"reader": "phoenix", "venue": "Phoenix Bar"}},
+    # Bars with no readable calendar of their own; checked 2026-12-22
+    {"name": "Henrietta Hudson (MATO)", "url": "https://ma.to/venue/henriettahudson", "ua": UA_CHROME, "scraper": scrape_listed_bar, "default_category": "clubbing",
+     "kwargs": {"site": "mato", "venue": "Henrietta Hudson", "address": "438 Hudson St, New York, NY 10014"}},
+    {"name": "The Dickens (MATO)", "url": "https://ma.to/venue/thedickensnyc", "ua": UA_CHROME, "scraper": scrape_listed_bar, "default_category": "clubbing",
+     "kwargs": {"site": "mato", "venue": "The Dickens"}},
+    {"name": "KWEEN Astoria (MATO)", "url": "https://ma.to/venue/kweenastoria", "ua": UA_CHROME, "scraper": scrape_listed_bar, "default_category": "clubbing",
+     "kwargs": {"site": "mato", "venue": "KWEEN Astoria", "address": "34-10 30th Ave, Astoria, NY 11103"}},
+    {"name": "Oberon (MATO)", "url": "https://ma.to/venue/oberonnyc", "ua": UA_CHROME, "scraper": scrape_listed_bar, "default_category": "clubbing",
+     "kwargs": {"site": "mato", "venue": "Oberon"}},
+    {"name": "Icon Astoria (MATO)", "url": "https://ma.to/venue/iconastoria", "ua": UA_CHROME, "scraper": scrape_listed_bar, "default_category": "clubbing",
+     "kwargs": {"site": "mato", "venue": "Icon Astoria", "address": "31-84 33rd St, Astoria, NY 11106"}},
+    {"name": "Balcon Salon (Gathry)", "url": "https://gathryapp.com/venues/balcon-salon", "ua": UA_CHROME, "scraper": scrape_listed_bar, "default_category": "clubbing",
+     "kwargs": {"site": "gathry", "venue": "Balcon Salon", "address": "674 9th Ave, New York, NY 10036"}},
+    {"name": "Boxers NYC (Gathry)", "url": "https://gathryapp.com/venues/boxers-nyc", "ua": UA_CHROME, "scraper": scrape_listed_bar, "default_category": "clubbing",
+     "kwargs": {"site": "gathry", "venue": "Boxers NYC", "address": "37 W 20th St, New York, NY 10011"}},
+    {"name": "Boxers HK (Gathry)", "url": "https://gathryapp.com/venues/boxers-hk", "ua": UA_CHROME, "scraper": scrape_listed_bar, "default_category": "clubbing",
+     "kwargs": {"site": "gathry", "venue": "Boxers HK"}},
+    {"name": "Metropolitan (Gathry)", "url": "https://gathryapp.com/venues/metropolitan", "ua": UA_CHROME, "scraper": scrape_listed_bar, "default_category": "clubbing",
+     "kwargs": {"site": "gathry", "venue": "Metropolitan", "address": "559 Lorimer St, Brooklyn, NY 11211"}},
+    {"name": "Mission Nightclub (Discotech)", "url": "https://app.discotech.me/new-york/mission-nightclub", "ua": UA_CHROME, "scraper": scrape_listed_bar, "default_category": "clubbing",
+     "kwargs": {"site": "discotech", "venue": "Mission Nightclub", "address": "229 W 28th St, New York, NY 10001"}},
     {"name": "Rise Bar (own weekly page)", "url": "https://www.risebarnyc.com/weekly", "ua": UA_CHROME, "scraper": scrape_nightlife_page, "default_category": "clubbing",
      "kwargs": {"reader": "rise", "venue": "Rise Bar"}},
     {"name": "Hartley's (own page)", "url": "https://www.hartleysnyc.com/", "ua": UA_CHROME, "scraper": scrape_weekly_notice, "default_category": "music",

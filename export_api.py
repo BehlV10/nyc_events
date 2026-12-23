@@ -142,6 +142,10 @@ def event_record(e, city, area_fn=None, geo_fn=None, tz=EASTERN):
     return {k: v for k, v in rec.items() if v is not None}
 
 
+# ma.to's robots.txt allows search use of its pages but not feeding them to AI, so its listings stay out of the connector
+_NOT_FOR_AI = ("https://ma.to/",)
+
+
 def build_api(events, city, site_url, area_fn=None, geo_fn=None, now=None, days=DAYS_AHEAD, tz=EASTERN):
     """(index, {date: day_payload}) for the events in the next `days` days, one record per
     title+start+venue (the first wins), in start order. Days are local to `tz`."""
@@ -152,7 +156,7 @@ def build_api(events, city, site_url, area_fn=None, geo_fn=None, now=None, days=
     dance = dance_genres(events, city)
     for e in events:
         rec = event_record(e, city, area_fn, geo_fn, tz)
-        if not rec:
+        if not rec or str(e.get("url") or "").startswith(_NOT_FOR_AI):
             continue
         if id(e) in dance:
             rec["dance"] = list(dance[id(e)])   # on /dance-parties/, with its genres ([] = not known)

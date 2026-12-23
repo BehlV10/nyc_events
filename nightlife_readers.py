@@ -66,6 +66,8 @@ def _kind(name, about=""):
     """A dance night is clubbing; a show is theater; bingo and pong are games; anything else at these bars is nightlife."""
     if re.search(r"(?i)\b(?:bingo|trivia|pong)\b", name):
         return "gaming"
+    if re.search(r"(?i)karaoke|queeraoke", name):
+        return "party"
     if _DANCE_RE.search(name) or not _SHOW_RE.search(name) and (_DANCE_RE.search(about) or not _SHOW_RE.search(about)):
         return "clubbing"
     return "theater" if re.search(r"(?i)drag|show|queen|broadway|musical", f"{name} {about}") else "party"
@@ -295,4 +297,80 @@ def parse_phoenix(page, url, today=None, cancelled=None):
         events += [_night(f"{name} @ Phoenix Bar", d, _hour(about), url, "Phoenix Bar", "447 E 13th St, New York, NY 10009", about,
                           "Free before 10 PM, then $" + g.group(1) if (g := re.search(r"(?i)free before 10 PM, \$(\d+) after", about)) else _cover(about),
                           image=urljoin(url, img["src"]) if img else None) for d in days]
+    return events
+
+
+# --- Bars with no calendar of their own: listing sites that carry their dated nights ----------------------------
+# ma.to (one page per event), Gathry (one page per series, with every date) and Discotech (all of a club's nights on its page).
+def _ld_nodes(page):
+    """Every schema.org object on a page, nested ones included."""
+    def walk(x):
+        if isinstance(x, list):
+            for y in x:
+                yield from walk(y)
+        elif isinstance(x, dict):
+            yield x
+            for y in x.values():
+                if isinstance(y, (list, dict)):
+                    yield from walk(y)
+    for tag in BeautifulSoup(page or "", "html.parser").find_all("script", type="application/ld+json"):
+        try:
+            yield from walk(json.loads(tag.string or ""))
+        except ValueError:
+            continue
+
+
+def mato_links(page, url):
+    return list(dict.fromkeys(n["url"] for n in _ld_nodes(page) if n.get("@type") == "ListItem" and "/event/" in str(n.get("url"))))
+
+
+def gathry_links(page, url):
+    """One page per night's name: each carries all of its dates."""
+    slug, first = url.rstrip("/").rsplit("/", 1)[-1], {}
+    for path, name in re.findall(rf"(/new-york-city/{re.escape(slug)}/\d\d-\d\d-\d\d/([\w-]+))", page or ""):
+        first[name] = max(first.get(name, ""), path)
+    return [urljoin(url, p) for p in first.values()]
+
+
+_FREE_BEFORE = re.compile(r"(?i)\bfree (?:entry |admission )?(?:before|until|till) (\d{1,2}(?::\d\d)? ?[ap]\.?m)")
+_HAPPY = re.compile(r"(?i)^(?:happy hour|happier hour|closed|opening hours|free pool)\b")
+
+
+def _wrong_day(name, when):
+    """'Red Light Fridays' dated on a Saturday: the site has the wrong date, so we can't say which night it is."""
+    night = (when - timedelta(hours=6)).weekday()
+    named = {i for i, d in enumerate(WEEKDAYS) if re.search(rf"(?i)\b{d}s?\b", name)}
+    return bool(named) and night not in named
+
+
+def parse_listed(page, url, venue, address=None):
+    """The scheduled events a page's own data gives for one bar."""
+    from scrapers import admission_price, mentions_free
+    events, seen = [], set()
+    for n in _ld_nodes(page):
+        kind = n.get("@type")
+        if not str(kind).endswith("Event") or not n.get("name") or not re.match(r"\d{4}-\d\d-\d\dT", str(n.get("startDate"))) \
+                or re.search(r"Cancel|Postpone", str(n.get("eventStatus"))) or _HAPPY.search(n["name"].strip()):
+            continue
+        when = datetime.fromisoformat(n["startDate"].replace("Z", "+00:00"))
+        when = (when if when.tzinfo else when.replace(tzinfo=EASTERN)).astimezone(EASTERN)
+        name, about = " ".join(n["name"].split()), " ".join(str(n.get("description") or "").split())
+        if (name.lower(), when) in seen or _wrong_day(name, when):
+            continue
+        seen.add((name.lower(), when))
+        offers = n.get("offers") or []
+        paid = [float(o["price"]) for o in (offers if isinstance(offers, list) else [offers]) if isinstance(o, dict) and re.match(r"\d+(?:\.\d+)?$", str(o.get("price"))) and float(o["price"])]
+        free = _FREE_BEFORE.search(about)
+        price = f"${min(paid):g}" + ("+" if len(set(paid)) > 1 else "") if paid else f"Free before {free.group(1)}" if free \
+            else admission_price(re.sub(r"(?i)[^.!?;,]*\b(?:prizes?|win|wins|jackpot|gift card)\b[^.!?;,]*", " ", about)) or ("Free" if re.search(r"(?i)\b(?:no cover|free (?:entry|admission)|admission is free)\b", about) and mentions_free(about) else None)
+        place = n.get("location") if isinstance(n.get("location"), dict) else {}
+        street = str((place.get("address") or {}).get("streetAddress") or "") if isinstance(place.get("address"), dict) else ""
+        img = n.get("image")
+        img = img[0] if isinstance(img, list) and img else img
+        link = str(n.get("url") or url).split("#")[0]
+        e = _night(name, when.date(), (when.hour, when.minute), link if link.startswith("http") else url, venue, address or street or None, about, price,
+                   image=img if isinstance(img, str) and "X-Amz-" not in img else None)
+        if e["category"] == "clubbing" and "discotech" not in url and not _DANCE_RE.search(f"{name} {about}") and not re.search(r"(?i)party|club", f"{name} {about}"):
+            e["category"] = "party"   # nothing on the page says there is dancing
+        events.append(e)
     return events
