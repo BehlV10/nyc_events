@@ -1705,6 +1705,11 @@ def write_seo_files(base_dir, dated, total_events, n_sources, site_url=None, ven
         place_sitemap = list(place_sitemap) + hood_sitemap
     except Exception as e:  # noqa: BLE001 - neighbourhood pages are extra; never block the hubs
         print(f"Warning: failed to write neighborhood pages: {e}")
+    try:  # /my-venues/ and the follow buttons' files, from the two sets of pages above
+        import follow_pages
+        written.extend(follow_pages.write_follow_pages(base_dir, venues, hoods, site_url))
+    except Exception as e:  # noqa: BLE001 - following is extra too
+        print(f"Warning: failed to write the follow pages: {e}")
     try:  # one page per event for Google's event results (the cards still link to each source)
         import event_pages
         ew, event_sitemap = event_pages.write_event_pages(base_dir, dated, site_url, pages=event_index)

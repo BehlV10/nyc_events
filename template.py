@@ -64,6 +64,7 @@ from newsletter import PAGE_SLUG as NEWSLETTER_SLUG, newsletter_signup_html
 import area_pick
 import clean_layout
 from pro_games import is_pro_game
+import follow_pages
 import ux_home
 from light_theme import LIGHT_THEME_CSS
 from static_art import art_url
@@ -11674,6 +11675,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     hashToState();
 {clean_layout.JS_POST if clean else ''}    apply(false);
   </script>
+  {"" if cfg else follow_pages.script_tag(asset_prefix)}
 </body>
 </html>"""
     if split_deferred:
