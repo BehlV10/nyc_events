@@ -26,6 +26,7 @@ class SourceDetailsTest(unittest.TestCase):
     def test_about_text(self):
         self.assertEqual(scrapers.about_text("<p>Doors at <b>8</b></p>\\n\\nLive band &amp; dancing all night"), "Doors at 8 Live band & dancing all night")
         self.assertIsNone(scrapers.about_text("<p>TBA</p>"))
+        self.assertEqual(scrapers.about_text("A night of salsa and bachata \U0001d42b\ud835"), "A night of salsa and bachata \U0001d42b")  # text cut mid-letter
         long = scrapers.about_text("word " * 400)
         self.assertLessEqual(len(long), scrapers.ABOUT_MAX + 1)
         self.assertTrue(long.endswith("word…"))
