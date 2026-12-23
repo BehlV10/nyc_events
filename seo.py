@@ -853,6 +853,8 @@ def hub_events(hub, dated, limit=None):
         else:
             if hub.get("style") == dance_hub.SLUG and not (dance_hub.is_dance_party(e) and (not hub.get("scene") or dance_hub.in_scene(e, hub["scene"]))):
                 continue
+            if hub.get("style") == "music" and dance_hub.only_a_dj_party(e):
+                continue   # it's on /dance-parties/
             cat_ok = True
             if hub.get("cats") or hub.get("bucket"):
                 cat_ok = cat in (hub.get("cats") or set()) or (hub.get("bucket") and category_bucket(cat) == hub["bucket"])

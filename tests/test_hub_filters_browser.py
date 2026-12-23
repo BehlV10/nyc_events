@@ -45,10 +45,10 @@ def _sample_feeds():
     return [{"venue": "Test feed", "url": "https://example.com/", "events": [
         ev("ALLEYCVT with Lucky", "Brooklyn Steel", "319 Frost St, Brooklyn, NY 11222", later,
            "Heavy bass-filled drops and dubstep night.", "$45", "https://example.com/alleycvt"),
-        ev("Infra Techno Night", "Nowadays", "56-06 Cooper Ave, Ridgewood, NY 11385", now,
-           "Underground techno all night.", "Free", "https://example.com/infra"),
-        ev("Deep House Sunday", "Le Bain", "848 Washington St, New York, NY 10014", later,
-           "Deep house music all night.", "$25", "https://example.com/house", "pop"),
+        ev("Infra Quartet", "Trans-Pecos", "915 Wyckoff Ave, Ridgewood, NY 11385", now,
+           "Underground synth music.", "Free", "https://example.com/infra"),
+        ev("Sunday Songs", "Mercury Lounge", "217 E Houston St, New York, NY 10002", later,
+           "Pop songs with a full band.", "$25", "https://example.com/house", "pop"),
     ]}]
 
 
@@ -100,8 +100,8 @@ class HubFiltersBrowser(unittest.TestCase):
         self.assertLess(len(res["afterBoro"]), 3, res)
         self.assertIsNotNone(res["afterStyle"], "no style checkbox on the page")
         self.assertLess(len(res["afterStyle"]), 3, res)
-        self.assertEqual(res["afterFree"], ["Infra Techno Night"], res)
-        self.assertEqual(res["afterToday"], ["Infra Techno Night"], res)
+        self.assertEqual(res["afterFree"], ["Infra Quartet"], res)
+        self.assertEqual(res["afterToday"], ["Infra Quartet"], res)
         self.assertEqual(len(res["finalTitles"]), 3, res)
 
 
