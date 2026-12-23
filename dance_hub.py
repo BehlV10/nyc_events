@@ -155,7 +155,7 @@ _PURE_CLUBS = re.compile(r"(?i)house of yes|\blisten\b|le bain|\bbasement\b(?!.*
                          r"spinnaverse|bossa nova civic|good room|green room nyc|99 scott|mood ring|jupiter disco|paragon|tba - ")
 # Never a dance party, even in a nightlife category
 _NOT_A_PARTY = re.compile(
-    r"(?i)\b(?:open mic|comedy|stand-?up|podcast|karaoke|trivia|bingo|board games?|book club|story ?time|puppet|lego|class(?:es)?|lessons?|workshop|practica|practice|"
+    r"(?i)\b(?:open mic|comedy|stand-?up|podcast|karaoke|queeraoke|drink (?:&|and) draw|trivia|bingo|board games?|book club|story ?time|puppet|lego|class(?:es)?|lessons?|workshop|practica|practice|"
     r"bootcamp|course|level [1-9]|beginners? (?:salsa|bachata|class)|choreo\w*|audition|training|speed[- ]?dating|singles|"
     r"(?:bar|pub|club|santa|sweater|holiday) ?crawl|crawl|tasting|paint (?:&|and|n)? ?(?:sip|vibe)|sip (?:&|and) paint|pottery|volunteers?|clothing swap|"
     r"watch party|screening|film|movie|bake off|dinner cruise|lunch cruise|brunch cruise|sightseeing|walk(?:ing)? tour|tour of|networking|mixer|"

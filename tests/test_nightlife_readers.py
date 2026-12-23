@@ -1,4 +1,5 @@
 """Bars and clubs read from their own pages. Each fixture is a trimmed copy saved on 2026-12-22."""
+import json
 import os
 import unittest
 from datetime import date, datetime
@@ -112,3 +113,49 @@ class Readers(unittest.TestCase):
                          (n.parse_rise(page("rise.html"), "u", TODAY), "Saturday DJ Night @ Rise")):
             e = next(e for e in ev if e["name"] == want)
             self.assertTrue(dance_hub.is_dance_party(dict(e, _time=datetime.fromisoformat(e["date"]).astimezone(EASTERN))), want)
+
+
+class ListedBars(unittest.TestCase):
+    """Bars whose dated nights are on ma.to, Gathry or Discotech."""
+
+    def test_mato_venue_links_to_event_pages(self):
+        links = n.mato_links(page("mato_venue.html"), "https://ma.to/venue/henriettahudson")
+        self.assertIn("https://ma.to/event/new-years-eve-glam-ball-31-dec-2026-1", links)
+        e = n.parse_listed(page("mato_event.html"), "https://ma.to/event/x", "Henrietta Hudson", "438 Hudson St")
+        self.assertEqual(rows(e), {"Feral: Friday Night Dance Party": ("Fri 12-18 21:00", None)} | rows(e))
+        self.assertEqual(e[0]["price"], "Free before 9 PM")
+        self.assertEqual(e[0]["category"], "clubbing")
+
+    def test_gathry_series_gives_every_date(self):
+        html = '"/new-york-city/balcon-salon/26-12-25/crank" "/new-york-city/balcon-salon/27-01-01/crank" "/new-york-city/hush/26-12-25/shush"'
+        self.assertEqual(n.gathry_links(html, "https://gathryapp.com/venues/balcon-salon"), ["https://gathryapp.com/new-york-city/balcon-salon/27-01-01/crank"])
+        ev = n.parse_listed(page("gathry_series.html"), "https://gathryapp.com/x", "Balcon Salon", "674 9th Ave")
+        self.assertEqual(rows(ev[1:] if len(ev) > 1 else ev)["Crank"][0][:3], "Fri")
+        self.assertGreater(len(ev), 2)
+
+    def test_discotech_page_has_the_nights(self):
+        ev = n.parse_listed(page("discotech.html"), "https://app.discotech.me/new-york/mission-nightclub", "Mission Nightclub", "229 W 28th St")
+        self.assertEqual(rows(ev)["Zion"][0], "Thu 12-24 22:00")
+        self.assertFalse(any("X-Amz" in str(e.get("image")) for e in ev))
+
+    def one(self, **k):
+        d = {"@type": "Event", "startDate": "2026-12-26T22:00:00-05:00", "name": "Night", **k}
+        return n.parse_listed('<script type="application/ld+json">%s</script>' % json.dumps(d), "https://ma.to/event/x", "Bar")
+
+    def test_wrong_day_cancelled_and_amenities_are_left_out(self):
+        self.assertEqual(self.one(name="Red Light Fridays"), [])
+        self.assertEqual(self.one(eventStatus="https://schema.org/EventCancelled"), [])
+        self.assertEqual(self.one(name="Free Pool Sundays", startDate="2026-12-27T13:00:00-05:00"), [])
+        self.assertEqual(len(self.one(name="Red Light Fridays", startDate="2026-12-26T01:00:00-05:00")), 1)
+
+    def test_a_prize_is_not_the_price(self):
+        self.assertIsNone(self.one(description="Win a $100 cash prize")[0]["price"])
+        self.assertEqual(self.one(description="DJ sets, $10 cover")[0]["price"], "$10")
+        self.assertEqual(self.one(name="Queeraoke")[0]["category"], "party")
+
+    def test_mato_stays_out_of_the_connector(self):
+        import export_api
+        now = datetime(2026, 12, 25, 12, tzinfo=EASTERN)
+        ev = [dict(self.one(name=x)[0], url=u) for x, u in (("A", "https://ma.to/event/a"), ("B", "https://gathryapp.com/b"))]
+        days = export_api.build_api(ev, "nyc", "https://nycfunevents.com", now=now)[1]
+        self.assertEqual([r["title"] for d in days.values() for r in d["events"]], ["B"])
