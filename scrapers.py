@@ -17349,11 +17349,6 @@ MANUAL_RECURRING_EVENTS = [
     ("Domino Park (Williamsburg Waterfront)", "https://www.dominopark.com/", "dance", [
         ("Domino Park Waterfront Latin & Salsa Social", "https://www.dominopark.com/", 5, 17, 0, "Free", (6, 9)),
     ]),
-    # thestonewallinnnyc.com: Fridays 10 PM; Saturdays "9PM SHOW TIME, 2nd flr/no cover"
-    ("The Stonewall Inn", "https://thestonewallinnnyc.com/", "theater", [
-        ("Diva & The Friday Night Dance Party @ The Stonewall Inn", "https://thestonewallinnnyc.com/", 4, 22, 0),
-        ("Saturday Show Time (Second Floor) @ The Stonewall Inn", "https://thestonewallinnnyc.com/", 5, 21, 0, "No Cover"),
-    ]),
 
     # === NEIGHBORHOOD RUN CLUBS & SOCIAL WALKS ===
     # northbrooklynrunners.org/nbr-schedule; "Join us for free weekly runs"
@@ -17871,6 +17866,24 @@ def scrape_pieces(url, ua):
     """Pieces Bar: its weekly nights, one flyer each (venue_night_readers.py)."""
     import venue_night_readers as v
     return _upcoming_nights(v.parse_pieces(fetch_text(url, headers={"User-Agent": ua})[1], url, cancelled=_recurring_cancelled(v.PIECES_VENUE)))
+
+
+def scrape_nightlife_page(url, ua, reader, venue=None, address=None):
+    """A bar's or club's own page, read by nightlife_readers.parse_<reader>."""
+    import inspect
+    import nightlife_readers as n
+    parse, kw = getattr(n, f"parse_{reader}"), {}
+    if venue and "venue" in inspect.signature(parse).parameters:
+        kw = {"venue": venue, "address": address}
+    if "cancelled" in inspect.signature(parse).parameters:
+        kw["cancelled"] = _recurring_cancelled(venue)
+    return _upcoming_nights(parse(fetch_text(url, headers={"User-Agent": ua})[1], url, **kw))
+
+
+def scrape_eagle(url, ua):
+    """The Eagle NYC's calendar; its titles carry the cover (nightlife_readers.clean_eagle)."""
+    import nightlife_readers as n
+    return n.clean_eagle(scrape_tribe_events_api(url, ua))
 
 
 def scrape_weekly_notice(url, ua, name, notice_re, venue, address=None):
@@ -21223,6 +21236,25 @@ DIRECT_CALENDARS = [
     {"name": "Gonzalez y Gonzalez (own calendar)", "url": "https://www.gygnyc.com/new-york-city-soho-greenwich-village-nyc-gonzalez-y-gonzalez-live-salsa", "ua": UA_CHROME, "scraper": scrape_spothopper_events,
      "default_category": "dance", "kwargs": {"spot_id": 10420, "venue": "Gonzalez y Gonzalez", "address": "192 Mercer St, New York, NY 10012"}},
     {"name": "Pieces Bar (own events page)", "url": "https://www.piecesbar.com/events", "ua": UA_CHROME, "scraper": scrape_pieces, "default_category": "theater"},
+    {"name": "The Eagle NYC (own calendar)", "url": "https://eagle-ny.com/wp-json/tribe/events/v1/events?per_page=50", "ua": UA_CHROME, "scraper": scrape_eagle, "default_category": "clubbing"},
+    {"name": "Animal (own page)", "url": "https://animal.nyc/", "ua": UA_CHROME, "scraper": scrape_nightlife_page, "default_category": "clubbing",
+     "kwargs": {"reader": "animal", "venue": "Animal"}},
+    {"name": "Good Room (own page)", "url": "https://goodroombk.com/", "ua": UA_CHROME, "scraper": scrape_nightlife_page, "default_category": "clubbing",
+     "kwargs": {"reader": "good_room", "venue": "Good Room"}},
+    {"name": "Playhouse Bar (own events page)", "url": "https://www.playhousebar.com/events", "ua": UA_CHROME, "scraper": scrape_nightlife_page, "default_category": "clubbing",
+     "kwargs": {"reader": "flyers", "venue": "Playhouse Bar", "address": "100 7th Ave S, New York, NY 10014"}},
+    {"name": "Hardware Bar (own events page)", "url": "https://www.hardware-bar.com/events", "ua": UA_CHROME, "scraper": scrape_nightlife_page, "default_category": "clubbing",
+     "kwargs": {"reader": "flyers", "venue": "Hardware Bar", "address": "697 10th Ave, New York, NY 10036"}},
+    {"name": "HUSH HK (own weekly parties)", "url": "https://hushhk.com/weekly-parties/", "ua": UA_CHROME, "scraper": scrape_nightlife_page, "default_category": "clubbing",
+     "kwargs": {"reader": "hush", "venue": "HUSH HK"}},
+    {"name": "VERS (own events page)", "url": "https://www.versnyc.com/events-vers-gay-bar-nyc", "ua": UA_CHROME, "scraper": scrape_nightlife_page, "default_category": "clubbing",
+     "kwargs": {"reader": "vers", "venue": "VERS"}},
+    {"name": "The Stonewall Inn (own weekly nights)", "url": "https://thestonewallinnnyc.com/", "ua": UA_CHROME, "scraper": scrape_nightlife_page, "default_category": "clubbing",
+     "kwargs": {"reader": "stonewall", "venue": "The Stonewall Inn"}},
+    {"name": "Industry Bar (own page)", "url": "https://www.industry-bar.com/", "ua": UA_CHROME, "scraper": scrape_nightlife_page, "default_category": "clubbing",
+     "kwargs": {"reader": "industry", "venue": "Industry Bar"}},
+    {"name": "Rise Bar (own weekly page)", "url": "https://www.risebarnyc.com/weekly", "ua": UA_CHROME, "scraper": scrape_nightlife_page, "default_category": "clubbing",
+     "kwargs": {"reader": "rise", "venue": "Rise Bar"}},
     {"name": "Hartley's (own page)", "url": "https://www.hartleysnyc.com/", "ua": UA_CHROME, "scraper": scrape_weekly_notice, "default_category": "music",
      "kwargs": {"name": "Live Traditional Irish Music at Hartley's", "notice_re": r"live traditional irish music every (?P<day>\w+day) at (?P<time>[\d:]+ ?[ap]m)",
                 "venue": "Hartley's", "address": "14 Putnam Ave, Brooklyn, NY 11238"}},
@@ -23638,6 +23670,9 @@ def get_all_events(force=False, soft_deadline_secs=None, failures_path=None):
         _run_pass("event_places", lambda: _fill_missing_places(results))
         # Last of the page reads: nice to have, so everything above gets the time first
         _run_pass("event_details", lambda: _fill_event_details(results))
+        import event_prices
+        _run_pass("non_prices", lambda: event_prices.drop_non_prices(results))
+        _run_pass("missing_prices", lambda: event_prices.fill_missing_prices(results))
     finally:
         _RUN_DEADLINE = None
     if deadline is not None and time.monotonic() >= deadline:
