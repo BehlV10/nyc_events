@@ -1111,7 +1111,8 @@ class TestLocationPins(unittest.TestCase):
 
     def test_apply_geocodes_pins_and_drops_placeholders(self):
         import tempfile
-        cache = {"358 w 44th st, new york": [40.7595, -73.9915, "manhattan"]}
+        cache = {"358 w 44th st, new york": [40.7595, -73.9915, "manhattan"],
+                 "520 8th ave, new york": [40.7539, -73.9925, "manhattan"]}  # near D's own point, which stays
         with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as f:
             json.dump(cache, f)
         results = [{"events": [

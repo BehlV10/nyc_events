@@ -60,6 +60,31 @@ def _areas(e, geo, city):
         return None
 
 
+def dance_genres(events, city):
+    """{id(event): genre keys} for the parties on /dance-parties/ (dance_hub), with the page's own rules, so the
+    connector's "dance parties" are the page's: a party listed twice counts once. Empty for cities without the page."""
+    if city != "nyc":
+        return {}
+    try:
+        import dance_hub
+    except ImportError:
+        return {}
+    parties = {}
+    for e in events:
+        try:
+            if (isinstance(e.get("_time"), datetime) and not e.get("film_only") and e.get("url")
+                    and (e.get("category") or "").lower() not in ("dance class", "services", "family") and dance_hub.is_dance_party(e)):
+                copy = dict(e)   # one_per_party fills gaps in the copy it keeps
+                parties[id(copy)] = (e, copy)
+        except Exception:
+            continue
+    try:
+        kept = dance_hub.one_per_party([c for _e, c in parties.values()])
+    except Exception:
+        kept = [c for _e, c in parties.values()]
+    return {id(parties[id(c)][0]): dance_hub.genres_of(c) for c in kept}
+
+
 def event_record(e, city, area_fn=None, geo_fn=None, tz=EASTERN):
     """The public listing for one event, or None when it has no title/start/link. Times are
     written in the city's own zone (`tz`)."""
@@ -122,27 +147,37 @@ def build_api(events, city, site_url, area_fn=None, geo_fn=None, now=None, days=
     title+start+venue (the first wins), in start order. Days are local to `tz`."""
     now = (now or datetime.now(tz)).astimezone(tz)
     first, last = now.date(), now.date() + timedelta(days=days - 1)
-    by_day, seen = {}, set()
+    by_day, seen = {}, {}
+    events = list(events)
+    dance = dance_genres(events, city)
     for e in events:
         rec = event_record(e, city, area_fn, geo_fn, tz)
         if not rec:
             continue
+        if id(e) in dance:
+            rec["dance"] = list(dance[id(e)])   # on /dance-parties/, with its genres ([] = not known)
         start = datetime.fromisoformat(rec["start"])
         if not (first <= start.date() <= last) or start < now - timedelta(hours=6):
             continue
         k = (_key(rec["title"]), rec["start"][:16], _key(rec.get("venue")))
         if k in seen:
+            if "dance" in rec:   # the page kept this copy of a listing we already have
+                seen[k].setdefault("dance", rec["dance"])
             continue
-        seen.add(k)
+        seen[k] = rec
         by_day.setdefault(start.date().isoformat(), []).append(rec)
     site = (site_url or "").rstrip("/")
-    days_out, cats, areas = {}, {}, {}
+    days_out, cats, areas, genres, parties = {}, {}, {}, {}, 0
     for d in sorted(by_day):
         evs = sorted(by_day[d], key=lambda r: (r["start"], r["title"].lower()))
         days_out[d] = {"schema_version": SCHEMA_VERSION, "city": city, "date": d, "count": len(evs), "events": evs}
         for r in evs:
             if r.get("category"):
                 cats[r["category"]] = cats.get(r["category"], 0) + 1
+            if "dance" in r:
+                parties += 1
+                for g in r["dance"]:
+                    genres[g] = genres.get(g, 0) + 1
             if r.get("area"):
                 areas[r["area"]] = areas.get(r["area"], 0) + 1
     index = {
@@ -159,6 +194,8 @@ def build_api(events, city, site_url, area_fn=None, geo_fn=None, now=None, days=
         "terms": "Event listings link to each event's own page; check it for current details. "
                  "Please credit the site and link to the event when you show these listings.",
     }
+    if parties:   # they are also counted under their own category (clubbing, music, cruises...)
+        index["dance_parties"] = {"count": parties, "genres": dict(sorted(genres.items(), key=lambda kv: -kv[1]))}
     return index, days_out
 
 

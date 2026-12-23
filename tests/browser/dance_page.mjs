@@ -51,6 +51,13 @@ const wide = await run(`(async () => {
   out.free = await click('[data-flag="free"]'); await click('#dp-reset');
   out.late = await click('[data-flag="late"]'); await click('#dp-reset');
   out.venue = await click('#dp-list .dp-venue'); await click('#dp-reset');
+  const pick = $('dp-when'); pick.value = 'all'; pick.dispatchEvent(new Event('change')); genre('Techno').click(); await click('[data-flag="free"]');
+  out.tags = [...document.querySelectorAll('#dp-active button')].map(b => b.textContent);
+  await click('[data-off="flag:free"]'); out.untagged = await click('[data-off="when"]');
+  await click('#dp-reset'); out.noTags = $('dp-active').hidden;
+  await click('[data-menu="genre"] summary'); await click('[data-menu="more"] summary');
+  out.oneMenu = document.querySelectorAll('.dp-menu[open]').length;
+  document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); out.escaped = document.querySelectorAll('.dp-menu[open]').length;
   await click('.dp-views [data-view="month"]');
   const days = [...document.querySelectorAll('.dp-cal button:not([disabled])')];
   out.monthDays = days.length; days[0].click(); await sleep(150);
@@ -68,7 +75,7 @@ await send("Page.navigate", { url: url + "?phone=1#view=map" });
 await sleep(2000);
 const phone = await run(`(() => {
   const shown = sel => { const e = document.querySelector(sel); return !!(e && e.offsetWidth); };
-  const wide = [...document.querySelectorAll('main *')].filter(e => e.getBoundingClientRect().right > innerWidth + 1 && !e.closest('.dp-chips, .ch-carousel, .leaflet-container')).slice(0, 5).map(e => e.className || e.tagName);
+  const wide = [...document.querySelectorAll('main *')].filter(e => e.getBoundingClientRect().right > innerWidth + 1 && !e.closest('.dp-scenes, .ch-carousel, .leaflet-container')).slice(0, 5).map(e => e.className || e.tagName);
   return { map: shown('#dp-map'), list: shown('#dp-list'), overflow: document.documentElement.scrollWidth - innerWidth, wide, view: document.getElementById('dp').dataset.view, pins: document.querySelectorAll('.dp-pin').length, leaflet: typeof L !== 'undefined' };
 })()`);
 done({ wide, phone, pageErrors });

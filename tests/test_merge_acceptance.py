@@ -270,7 +270,7 @@ class OneTimePerCard(unittest.TestCase):
                 {"name": "Daniel Lanois Trio In The Round", "date": _day_at(1, 19, 30).isoformat(),
                  "venue": "Le Poisson Rouge", "url": "https://kyd.to/KjMophJk", "category": "music"}]},
         ]})
-        cards = re.findall(r'data-time-mins="(\d+)"[^>]*><div class="when">(\d+):(\d\d) ([AP]M)', html)
+        cards = re.findall(r'data-time-mins="(\d+)"[^>]*><div class="when">(\d+):(\d\d)(?:<i>)? ([AP]M)', html)
         self.assertTrue(cards)
         for mins, h, m, ap in cards:
             self.assertEqual(int(mins), (int(h) % 12 + (12 if ap == "PM" else 0)) * 60 + int(m))

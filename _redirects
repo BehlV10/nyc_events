@@ -179,3 +179,9 @@
 /things-to-do-nyc /things-to-do/ 301
 /things-to-do-nyc/ /things-to-do/ 301
 /things-to-do-nyc/* /things-to-do/:splat 301
+# Any neighborhoods together (/neighborhoods/soho+fidi/): one page, whose script reads the names from the address.
+# Some apps turn + into %2B when a link is shared.
+/neighborhoods/:a+:b/ /neighborhoods/mix/ 200
+/neighborhoods/:a%2B:b/ /neighborhoods/mix/ 200
+/neighborhoods/:a+:b /neighborhoods/:a+:b/ 301
+/neighborhoods/:a%2B:b /neighborhoods/:a%2B:b/ 301

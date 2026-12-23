@@ -900,7 +900,7 @@ def _build_featured_cards(rows, prof=None):
         if key not in grouped:
             if fill and (len(order) >= 24 or (_score < 0 and (len(order) >= fill or per_venue.get(vlow)))):
                 continue
-            if len(order) >= _FEAT_MAX or per_venue.get(vlow, 0) >= _FEAT_PER_ROOM \
+            if len(order) >= _FEAT_MAX or per_venue.get(vlow, 0) >= prof.get("feat_per_room", _FEAT_PER_ROOM) \
                     or per_act.get(key[0], 0) >= _FEAT_PER_ACT:
                 continue
             per_venue[vlow] = per_venue.get(vlow, 0) + 1
@@ -921,6 +921,13 @@ def _build_featured_cards(rows, prof=None):
         slot = (f"{r['date_short']} · {r['time_lbl']}", r["url"])
         if slot not in grouped[key]["times"] and len(grouped[key]["times"]) < 2:
             grouped[key]["times"].append(slot)
+    if prof.get("feat_need_image"):   # only the best with a picture (order is still best first here)
+        try:
+            import market_images as _mi
+            _mi.fill_featured_images([grouped[k] for k in order], fetch=bool(prof.get("feat_fetch")))
+        except Exception:
+            pass
+        order = [k for k in order if grouped[k]["image"]][:prof.get("feat_max") or _FEAT_MAX]
     # Shown in date order, so the row reads left to right through the coming weeks.
     order.sort(key=lambda k: (grouped[k]["date"], grouped[k]["hour"], grouped[k]["title"]))
     if prof.get("feat_prefer_image") or prof.get("kind") == "markets":

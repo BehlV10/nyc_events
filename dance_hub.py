@@ -209,6 +209,64 @@ def is_dance_party(e):
     return bool(club or _DANCE_TEXT.search(text) or late and (cat == "clubbing" or re.search(r"(?i)\bparty\b|\bclub\b|\bnightlife\b", title)))
 
 
+# --- Dance party or concert ----------------------------------------------------------------------------------
+_LIVE_ACT = re.compile(r"(?i)\b(?:band|orchestra|orquesta|trio|quartet|quintet|jazz|live music|(?:record|album|ep) release|recital)\b|\[live\]")
+_CONCERT = re.compile(r"(?i)\b(?:concert|tour|live)\b")
+_CONCERT_HALLS = re.compile(r"(?i)brooklyn steel|terminal 5|webster hall|brooklyn paramount|bowery ballroom|irving plaza|kings theatre|beacon theatre|radio city|hammerstein|"
+                            r"apollo theater|sony hall|le poisson rouge|brooklyn bowl|music hall of williamsburg|warsaw|racket|pier 17|madison square|barclays|ubs arena|"
+                            r"forest hills|knockdown center|brooklyn storehouse|avant gardner|brooklyn mirage|united palace|town hall|carnegie|summerstage|east end studios")
+_YEARS_END = re.compile(r"(?i)\b(?:nye|n\.y\.e|new year'?s? ?eve)\b")
+_DJ_ROOMS = re.compile(r"(?i)artspace|somewhere nowhere|\bunveiled\b|\bslate\b|public records|superior ingredients|the wood shop|\b99 scott\b")
+
+
+def only_a_dj_party(e):
+    """A dance party that isn't also a concert: it is on /dance-parties/ and stays off /music/. In doubt it stays on both."""
+    if not is_dance_party(e):
+        return False
+    title, venue, t = e.get("name") or "", e.get("venue") or e.get("_source_venue") or "", e.get("_time")
+    if _LIVE_ACT.search(title):
+        return False
+    if _PARTY_TITLE.search(title) or _DJ_TITLE.search(title):
+        return True
+    if _CONCERT.search(title) or _CONCERT_HALLS.search(venue):
+        return False
+    if (e.get("category") or "").lower() in ("clubbing", "party"):   # the source calls it a club night
+        return True
+    if _PURE_CLUBS.search(venue) and not re.search(r"(?i)\bfreda\b|private loft", venue):   # Freda's basement books bands
+        return True
+    late = isinstance(t, datetime) and (t.hour >= 21 or t.hour < NIGHT_ENDS)
+    return late and bool(_DJ_ROOMS.search(venue) or e.get("genre") == "electronic" or _YEARS_END.search(title))
+
+
+# A night sold on its theme or its date, with nobody named: people go for the party, not to see an act
+_NO_NAME = re.compile(r"(?i)\bparty\b|\brave\b|y2k|reggaeton|perreo|k-?pop|\bdisco$|bar crawl|open decks|\btba\b|artist tbd|\bseries\b|\bnight$|"
+                      r"^(?:new year'?s?(?: eve| day)?|nye)(?: 20\d\d| '?\d\d)?(?: at\b|$)|^\W*halloween\W*$")
+HEADLINER_PRICE = 25
+
+
+def headliner_test(events):
+    """Returns f(e): a DJ night people buy a ticket for to see that DJ (Steve Aoki at Marquee), so it is on /music/ too.
+    An editor's pick, or an electronic night with a name on it in a big room or at $25 and up; never a weekly night."""
+    from template import _get_event_highlight, _load_highlights
+    highlights = _load_highlights("highlights.json")
+    key = lambda e: (comedy_hub._feat_key(e.get("name") or ""), (e.get("venue") or "").lower())  # noqa: E731
+    nights = {}
+    for e in events:
+        nights[key(e)] = nights.get(key(e), 0) + 1
+
+    def test(e):
+        hl = _get_event_highlight(e, highlights)
+        if hl and not hl.get("auto"):
+            return True
+        title = (e.get("name") or "").strip().replace("\u2019", "'")
+        if nights.get(key(e), 0) >= 3 or _NO_NAME.search(title) or comedy_hub._EDM_FEAT_NOISE_RE.search(title):
+            return False
+        if e.get("genre") != "electronic" and not set(genres_of(e)) & set(ELECTRONIC):
+            return False
+        return any(r in (e.get("venue") or "").lower() for r in edm_hub.BIG_ROOMS) or (comedy_hub._price_num(e.get("price") or "") or 0) >= HEADLINER_PRICE
+    return test
+
+
 # --- Details -------------------------------------------------------------------------------------------------
 _AGE = re.compile(r"(?i)(?<![\d$:.])\b(16|18|19|21)\s*(?:\+|(?:&|and|\band)\s*(?:over|up|older)|\s*or\s*(?:over|older)|\s*to\s*enter)|\bages?\s*(16|18|19|21)\s*(?:\+|(?:&|and)\s*(?:over|up))|\bmust be (?:at least )?(16|18|19|21)\b")
 _ALL_AGES = re.compile(r"(?i)\ball[- ]ages\b")
@@ -508,6 +566,22 @@ def scene_links(scene=None):
     return '<nav class="dp-scenes" aria-label="Scenes">' + "".join(f'<a href="../{s}/">{_h(lbl)}</a>' for s, lbl in here) + "</nav>"
 
 
+def picture_row(events, days=21):
+    """The biggest shows of the next three weeks, with a picture each: /edm/ only, where people come for a name."""
+    from template import _get_event_highlight, _load_highlights, sold_out_state
+    prof = dict(comedy_hub._profile("edm"), feat_need_image=True, feat_max=12, feat_per_room=2, feat_fetch=comedy_hub.FETCH_FEATURED_IMAGES, img_by_title={})
+    highlights = _load_highlights("highlights.json")
+    last = (datetime.now(EASTERN).date() + timedelta(days=days)).isoformat()
+    rows = [comedy_hub._feat_row(e, prof, lambda x: _get_event_highlight(x, highlights), [s[0] for s in prof["styles"]], sold_out_state) for e in events]
+    cards, n = comedy_hub._build_featured_cards([r for r in rows if r and r["date"] <= last], prof)
+    if n < 4:   # a few cards look like a mistake
+        return ""
+    return ('<div class="ch-carousel-head"><span class="ch-eyebrow">Big names · Next three weeks</span><div class="ch-arrows">'
+            '<button type="button" class="ch-arrow" id="ch-prev" aria-label="Scroll left">‹</button>'
+            '<button type="button" class="ch-arrow" id="ch-next" aria-label="Scroll right">›</button></div></div>'
+            f'<div class="ch-carousel" id="ch-carousel">{cards}</div>')
+
+
 def render_body(events, city_of, is_free_fn, files_out=None, limit=CARD_LIMIT, scene=None):
     """(hero, filters, body) for seo.render_hub_page. scene: a SCENES key for that page, None for all of them."""
     about = SCENES.get(scene) or {"h1": "NYC Dance Parties", "sub": "Every club night, rave, day party and dance social we can find in the five boroughs, on one list and one map."}
@@ -520,35 +594,43 @@ def render_body(events, city_of, is_free_fn, files_out=None, limit=CARD_LIMIT, s
     hero = ('<section class="ch-hero"><div class="ch-hero-inner"><div class="ch-hero-top"><h1>' + _h(about["h1"]) + '</h1>'
             f'<p class="ch-sub">{_h(about["sub"])}</p>'
             f'<div class="ch-stats"><span><strong>{len(parties):,}</strong> parties</span><span><strong>{len(data["venues"]):,}</strong> venues</span>'
-            + (f'<span><strong>{late:,}</strong> open past 6 AM</span>' if late else "") + '</div>' + scene_links(scene) + '</div></div></section>')
+            + (f'<span><strong>{late:,}</strong> open past 6 AM</span>' if late else "") + '</div>' + scene_links(scene) + '</div>'
+            + (picture_row(one_per_party(events)) if scene == "edm" else "") + '</div></section>')
     counts = {}
     for s in parties:
         for g in s["g"]:
             counts[g] = counts.get(g, 0) + 1
-    genre_opts = "".join(f'<button type="button" class="ch-qk" data-genre="{i}" aria-pressed="false">{_h(lbl)} <small>{counts[i]:,}</small></button>'
-                         for i, (_k, lbl, _r) in enumerate(GENRES) if counts.get(i) and not (scene and counts[i] == len(parties)))
+    item = lambda attr, key, lbl, n=None: (  # noqa: E731
+        f'<button type="button" class="dp-opt" data-{attr}="{key}" aria-pressed="false"><span>{_h(lbl)}</span>{"" if n is None else f"<small>{n:,}</small>"}</button>')
+    if scene == "edm":        # its own styles; a small scene lists what its parties also play
+        listed = [i for i, k in enumerate(GENRE_KEYS) if k in ELECTRONIC and counts.get(i)]
+    elif scene:
+        listed = [i for i, k in enumerate(GENRE_KEYS) if k not in about["genres"] and counts.get(i, 0) >= 3]
+    else:
+        listed = [i for i in range(len(GENRES)) if counts.get(i)]
+    genre_opts = "".join(item("genre", i, GENRES[i][1], counts[i]) for i in listed)
     unknown = sum(1 for s in parties if not s["g"])
     if unknown:
-        genre_opts += f'<button type="button" class="ch-qk" data-genre="-1" aria-pressed="false">Genre not listed <small>{unknown:,}</small></button>'
-    boro_count = {}
-    for r in rows:
-        boro_count[r["borough"]] = boro_count.get(r["borough"], 0) + 1
-    boros = "".join(f'<option value="{i}">{_h(data["boros"][i])} ({boro_count[b]:,})</option>'
-                    for i, b in enumerate(comedy_hub.BOROUGH_ORDER) if boro_count.get(b) and b != "citywide")
-    when = "".join(f'<button type="button" class="ch-qk" data-when="{k}" aria-pressed="{str(k == first_when).lower()}">{lbl}</button>' for k, lbl in (
-        ("all", "All dates"), ("today", "Tonight"), ("tomorrow", "Tomorrow"), ("weekend", "This weekend"), ("week", "Next 7 days")))
-    flags = "".join(f'<button type="button" class="ch-qk" data-flag="{k}" aria-pressed="false">{lbl}</button>' for k, lbl in (
+        genre_opts += item("genre", -1, "Genre not listed", unknown)
+    has_boro = {r["borough"] for r in rows}
+    boros = "".join(f'<option value="{i}">{_h(data["boros"][i])}</option>'
+                    for i, b in enumerate(comedy_hub.BOROUGH_ORDER) if b in has_boro and b != "citywide")
+    when = "".join(f'<option value="{k}"{" selected" if k == first_when else ""}>{lbl}</option>' for k, lbl in (
+        ("week", "Next 7 days"), ("today", "Tonight"), ("tomorrow", "Tomorrow"), ("weekend", "This weekend"), ("all", "All dates")))
+    flags = "".join(item("flag", k, lbl) for k, lbl in (
         ("free", "Free"), ("late", "Open past 6 AM"), ("day", "Starts before 6 PM"), ("phones", "Phone rule on the floor"),
         ("young", "Under 21 OK"), ("queer", "LGBTQ+")))
+    menu = lambda key, lbl, opts: (  # noqa: E731
+        f'<details class="dp-menu" data-menu="{key}"><summary><span>{lbl}</span></summary>'
+        f'<div class="dp-opts" role="group" aria-label="{lbl}">{opts}</div></details>') if opts else ""
     filters = (
         '<div class="dp-bar" id="dp-bar"><div class="dp-views" role="group" aria-label="View">'
         '<button type="button" data-view="list" aria-pressed="true">List</button><button type="button" data-view="map" aria-pressed="false">Map</button>'
         '<button type="button" data-view="month" aria-pressed="false">Month</button></div>'
-        f'<div class="dp-chips" role="group" aria-label="Date">{when}</div>'
-        '<div class="dp-fields"><input type="search" id="dp-q" class="ch-input" placeholder="DJs, parties, venues…" aria-label="Search parties" autocomplete="off">'
-        f'<select id="dp-boro" class="ch-select" aria-label="Borough"><option value="">All boroughs</option>{boros}</select></div>'
-        f'<div class="dp-chips" role="group" aria-label="Genre">{genre_opts}</div>'
-        f'<div class="dp-chips" role="group" aria-label="More filters">{flags}</div></div>')
+        '<input type="search" id="dp-q" class="ch-input" placeholder="Search" aria-label="Search DJs, parties and venues" autocomplete="off">'
+        f'<div class="dp-filters"><select id="dp-when" class="ch-select" aria-label="When">{when}</select>{menu("genre", "Genre", genre_opts)}'
+        f'<select id="dp-boro" class="ch-select" aria-label="Borough"><option value="">All boroughs</option>{boros}</select>{menu("more", "More filters", flags)}</div>'
+        '<div class="dp-active" id="dp-active" role="group" aria-label="Filters in use" hidden></div></div>')
     data_json = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
     panel_js = event_panel.script()
     sha = lambda t: hashlib.sha1(t.encode("utf-8")).hexdigest()[:10]  # noqa: E731
@@ -587,12 +669,26 @@ body.ch-dance-parties { --c-red:#a21caf; --c-red-hover:#86198f; --c-accent-rgb:1
 .dp-views button { min-height:44px; border:0; background:var(--c-surface); color:var(--c-fg); font:inherit; font-size:14px; font-weight:700; cursor:pointer; }
 .dp-views button + button { border-left:1px solid var(--c-border); }
 .dp-views button[aria-pressed="true"] { background:var(--c-red); color:#fff; }
-.dp-chips { display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; padding-bottom:2px; }
-.dp-chips::-webkit-scrollbar { display:none; }
-.dp-chips small { font-size:11.5px; font-weight:500; color:var(--c-muted); }
-.dp-chips [aria-pressed="true"] small { color:inherit; }
-.dp-fields { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,220px); gap:8px; max-width:640px; }
-.dp-fields .ch-input, .dp-fields .ch-select { min-height:42px; background:var(--c-surface); }
+.dp-bar { position:relative; }
+.dp-bar .ch-input, .dp-bar .ch-select, .dp-menu summary { min-height:44px; width:100%; margin:0; background-color:var(--c-surface); font-size:14px; font-weight:600; }
+.dp-filters { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+.dp-menu summary { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:0 12px; border:1px solid var(--c-border); border-radius:8px; color:var(--c-fg); cursor:pointer; list-style:none; white-space:nowrap; }
+.dp-menu summary::-webkit-details-marker { display:none; }
+.dp-menu summary::after { content:""; width:7px; height:7px; margin:-4px 2px 0 0; border:solid currentColor; border-width:0 1.5px 1.5px 0; transform:rotate(45deg); flex:none; }
+.dp-menu[open] summary, .dp-menu.dp-on summary { border-color:var(--dp-link); }
+.dp-opts { position:absolute; z-index:40; left:14px; right:14px; margin-top:6px; padding:6px; max-height:min(60vh,460px); overflow-y:auto; border:1px solid var(--c-border); border-radius:12px; background:var(--c-surface); box-shadow:0 14px 34px rgba(0,0,0,.38); }
+.dp-opt { display:grid; grid-template-columns:20px minmax(0,1fr) auto; gap:10px; align-items:center; width:100%; min-height:44px; padding:0 10px; border:0; border-radius:8px; background:none; color:var(--c-fg); font:inherit; font-size:14.5px; font-weight:600; text-align:left; cursor:pointer; }
+.dp-opt[hidden] { display:none; }
+.dp-opt:hover { background:var(--c-surface-2); }
+.dp-opt::before { content:""; width:18px; height:18px; box-sizing:border-box; border:2px solid var(--c-muted); border-radius:5px; }
+.dp-opt[aria-pressed="true"]::before { content:"✓"; border-color:var(--c-red); background:var(--c-red); color:#fff; font-size:13px; line-height:14px; text-align:center; }
+.dp-opt small { font-size:12.5px; font-weight:500; color:var(--c-muted); }
+.dp-active { display:flex; flex-wrap:wrap; gap:6px; }
+.dp-active[hidden] { display:none; }
+.dp-active button { min-height:34px; padding:0 12px; border:1px solid var(--dp-link); border-radius:8px; background:none; color:var(--c-fg); font:inherit; font-size:13.5px; font-weight:600; cursor:pointer; }
+.dp-active button::after { content:"×"; margin-left:8px; font-size:16px; color:var(--dp-link); }
+.ch-dance-parties .ch-carousel-head { margin-top:18px; }
+.ch-dance-parties .ch-pick-pill { background:rgba(0,0,0,.72); }
 .dp-layout { display:grid; grid-template-columns:minmax(0,1fr) minmax(320px,40%); gap:24px; margin-top:16px; align-items:start; }
 .dp-map-col { position:sticky; top:12px; }
 #dp-map { height:calc(100vh - 70px); min-height:380px; border-radius:12px; border:1px solid var(--c-border); background:var(--c-surface-2); isolation:isolate; }
@@ -666,6 +762,8 @@ html:not([data-theme="light"]) #dp-map .leaflet-tile-pane { filter:invert(.92) h
 @media (max-width:900px) {
   .dp-bar, .dp-layout, .dp-notes { padding-left:14px; padding-right:14px; }
   .dp-views { max-width:none; }
+  .dp-scenes { flex-wrap:nowrap; justify-content:flex-start; overflow-x:auto; scrollbar-width:none; }
+  .dp-scenes a { white-space:nowrap; line-height:44px; }
   .dp-layout { grid-template-columns:minmax(0,1fr); }
   .dp-map-col { display:none; position:static; }
   .dp-layout[data-view="map"] .dp-map-col { display:block; }
@@ -683,9 +781,12 @@ html:not([data-theme="light"]) #dp-map .leaflet-tile-pane { filter:invert(.92) h
   .dp-views [data-view="map"] { display:none; }
   .dp-views { grid-template-columns:repeat(2,92px); }
   .dp-views button { min-height:40px; }
-  .dp-bar { grid-template-columns:auto auto minmax(0,1fr); align-items:center; gap:10px 16px; }
-  .dp-bar > [aria-label="Genre"], .dp-bar > [aria-label="More filters"] { grid-column:1 / -1; flex-wrap:wrap; }
-  .dp-fields { max-width:none; grid-template-columns:minmax(0,1fr) minmax(0,190px); }
+  .dp-bar { grid-template-columns:auto minmax(140px,1fr) auto; align-items:center; gap:10px 12px; }
+  .dp-filters { grid-template-columns:repeat(4,146px); }
+  .dp-active { grid-column:1 / -1; }
+  .dp-menu { position:relative; }
+  .dp-opts { left:auto; right:0; width:290px; }
+  .dp-opt { min-height:38px; }
 }
 """
 
@@ -745,6 +846,40 @@ JS = r"""<script>
       (s.u ? '<a href="' + esc(s.u) + '" target="_blank" rel="noopener">' + esc(s.t) + '</a>' : esc(s.t)) + '</h4><p class="dp-where"><button type="button" class="dp-venue" data-venue="' + s.v + '">' + esc(v.n) + '</button>' +
       (v.a ? ' · ' + esc(v.a) : '') + '</p>' + (s.pr ? '<p class="dp-by">Presented by ' + esc(s.pr) + '</p>' : '') + (tags ? '<ul class="dp-tags">' + tags + '</ul>' : '') + '</div><div class="dp-side">' +
       (s.so ? '<span class="dp-price dp-out">Sold out</span>' : s.p ? '<span class="dp-price' + (s.f ? ' dp-free' : '') + '">' + esc(s.p) + '</span>' : '') + star(s, v) + '</div></article>';
+  }
+
+  // --- the filter bar: menus count what the other filters leave; what is picked shows as tags to take off ---
+  function drawFilters() {
+    var w = $('dp-when'), old = w.querySelector('[data-day-pick]'), tags = [], keep = st.genres, n = {}, flags = 0;
+    if (old) old.remove();
+    if (st.when.length === 10) { var o = new Option(fmtDay(st.when, { weekday: 'short', month: 'short', day: 'numeric' }), st.when); o.setAttribute('data-day-pick', ''); w.add(o); }
+    w.value = st.when; $('dp-boro').value = st.boro;
+    st.genres = [];
+    P.forEach(function (s) { if (match(s)) (s.g.length ? s.g : [-1]).forEach(function (g) { n[g] = (n[g] || 0) + 1; }); });
+    st.genres = keep;
+    all('.dp-opt[data-genre]').forEach(function (b) { var g = +b.dataset.genre; b.querySelector('small').textContent = (n[g] || 0).toLocaleString(); b.hidden = !n[g] && keep.indexOf(g) < 0; });
+    if (st.when !== DEF) tags.push(['when', w.options[w.selectedIndex].text]);
+    keep.forEach(function (g) { tags.push(['genre:' + g, g < 0 ? 'Genre not listed' : D.genres[g][1]]); });
+    if (st.boro !== '') tags.push(['boro', D.boros[+st.boro]]);
+    all('.dp-opt[data-flag]').forEach(function (b) { if (st.flags[b.dataset.flag]) { flags++; tags.push(['flag:' + b.dataset.flag, b.textContent]); } });
+    if (st.venue != null) tags.push(['venue', V[st.venue].n]);
+    if (st.q) tags.push(['q', '“' + $('dp-q').value.trim() + '”']);
+    $('dp-active').hidden = !tags.length;
+    $('dp-active').innerHTML = tags.map(function (x) { return '<button type="button" data-off="' + x[0] + '" aria-label="' + esc('Remove filter: ' + x[1]) + '">' + esc(x[1]) + '</button>'; }).join('');
+    all('.dp-menu').forEach(function (m) {
+      var c = m.dataset.menu === 'genre' ? keep.length : flags;
+      m.classList.toggle('dp-on', c > 0);
+      m.querySelector('summary span').textContent = (m.dataset.menu === 'genre' ? 'Genre' : 'More filters') + (c ? ' (' + c + ')' : '');
+    });
+  }
+  function takeOff(k) {
+    var v = k.split(':')[1];
+    if (k === 'when') st.when = DEF;
+    else if (k === 'boro') st.boro = '';
+    else if (k === 'venue') st.venue = null;
+    else if (k === 'q') { st.q = ''; $('dp-q').value = ''; }
+    else if (/^genre/.test(k)) st.genres = st.genres.filter(function (g) { return g !== +v; });
+    else st.flags[v] = false;
   }
 
   // --- list ---
@@ -827,7 +962,7 @@ JS = r"""<script>
     var any = st.when !== DEF || st.q || st.boro !== '' || st.genres.length || st.venue != null || Object.keys(st.flags).some(function (k) { return st.flags[k]; });
     $('dp-count').textContent = shown.length.toLocaleString() + (shown.length === 1 ? ' party' : ' parties') + (st.venue != null ? ' at ' + V[st.venue].n : '') + (st.when.length === 10 ? ' on ' + longDay(st.when) : '');
     $('dp-reset').hidden = !any;
-    all('[data-when]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.when === st.when)); });
+    drawFilters();
     all('[data-genre]').forEach(function (b) { b.setAttribute('aria-pressed', String(st.genres.indexOf(+b.dataset.genre) >= 0)); });
     all('[data-flag]').forEach(function (b) { b.setAttribute('aria-pressed', String(!!st.flags[b.dataset.flag])); });
     drawList(); drawMorning(); drawMap();
@@ -875,7 +1010,7 @@ JS = r"""<script>
 
   // --- clicks ---
   document.addEventListener('click', function (ev) {
-    var t = ev.target.closest('[data-when],[data-genre],[data-flag],[data-day],[data-venue],[data-open],.dp-views button,#dp-reset,#dp-more,#dp-copy');
+    var t = ev.target.closest('[data-off],[data-genre],[data-flag],[data-day],[data-venue],[data-open],.dp-views button,#dp-reset,#dp-more,#dp-copy');
     if (!t || !D || t === root) return;
     if (t.id === 'dp-reset') return reset();
     if (t.id === 'dp-more') { nightsOut += 3; return drawList(); }
@@ -888,14 +1023,28 @@ JS = r"""<script>
     if (t.dataset.open != null) { var s = P[+t.dataset.open]; return panel && panel.open(cardFor(s)); }
     if (t.dataset.venue != null) { ev.preventDefault(); return toVenue(+t.dataset.venue); }
     if (t.dataset.day) { st.when = t.dataset.day; setView('list'); draw(); return $('dp-count').scrollIntoView({ block: 'center' }); }
-    if (t.dataset.when) { st.when = t.dataset.when; st.venue = null; }
+    if (t.dataset.off) takeOff(t.dataset.off);
     else if (t.dataset.genre != null) { var g = +t.dataset.genre, at = st.genres.indexOf(g); if (at < 0) st.genres.push(g); else st.genres.splice(at, 1); }
     else if (t.dataset.flag) st.flags[t.dataset.flag] = !st.flags[t.dataset.flag];
     draw();
   });
   var typing = 0;
   $('dp-q').addEventListener('input', function () { clearTimeout(typing); var v = this.value; typing = setTimeout(function () { st.q = v.trim().toLowerCase(); if (st.q && st.when === DEF) st.when = 'all'; draw(); }, 160); });
+  $('dp-when').addEventListener('change', function () { if (D) { st.when = this.value; st.venue = null; draw(); } });
+  // one menu at a time; a click elsewhere or Esc closes it
+  document.addEventListener('click', function (ev) { all('.dp-menu[open]').forEach(function (m) { if (!m.contains(ev.target)) m.open = false; }); });
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') all('.dp-menu[open]').forEach(function (m) { m.open = false; m.querySelector('summary').focus(); }); });
   $('dp-boro').addEventListener('change', function () { st.boro = this.value; draw(); });
+
+  // --- the picture row (EDM): arrows, and a card opens the same details as its line in the list ---
+  var car = $('ch-carousel');
+  if (car) {
+    [['ch-prev', -1], ['ch-next', 1]].forEach(function (x) { $(x[0]).addEventListener('click', function () { car.scrollBy({ left: x[1] * Math.max(260, car.clientWidth * 0.8), behavior: 'smooth' }); }); });
+    car.addEventListener('click', function (ev) {
+      var a = ev.target.closest('a'), s = a && D && panel && !ev.metaKey && !ev.ctrlKey && P.filter(function (s) { return s.u === a.getAttribute('href') && !over(s); })[0];
+      if (s) { ev.preventDefault(); panel.open(cardFor(s)); }
+    });
+  }
 
   // --- the details panel the other pages use (event_panel.py) ---
   var panel = null, hold = document.createElement('div');

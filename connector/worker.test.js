@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import worker, { resolveDates, minPrice, TOOLS } from "./worker.js";
+import worker, { resolveDates, minPrice, TOOLS, clearCache } from "./worker.js";
 
 // A Saturday afternoon in New York: 2099-11-28 is a Saturday.
 const SAT = new Date("2099-11-28T17:00:00Z");
@@ -570,4 +570,78 @@ test("results link to the site's own event page first, with the source kept", as
     const one = (await rpc(e, { jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "get_event", arguments: { city, id: "p1" } } })).body.result;
     assert.match(one.content[0].text, /Event page: \S+\/e\/with-page-caveat\/\nTickets\/source: https:\/\/x\/p1/);
   }
+});
+
+// ---------- dance parties, genres and pages ----------
+
+const plusDays = (n) => { const d = new Date(`${new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(new Date())}T12:00:00Z`); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+function danceEnv(city = "nyc", marked = city === "nyc") {
+  const d = plusDays(1);
+  const mk = (id, category, extra = {}) => ev(id, `Party ${id}`, `${d}T22:00:00-05:00`, { category, venue: `Room ${id}`, ...extra });
+  const events = [mk("c1", "clubbing", { dance: ["techno", "house"] }), mk("c2", "clubbing"), mk("m1", "music", { dance: ["edm"] }),
+    mk("b1", "cruises", { dance: ["latin"] }), mk("u1", "party", { dance: [] }), mk("x1", "comedy")];
+  const bare = events.map(({ dance, ...e }) => e);
+  const store = { [`${city}:day:${d}`]: JSON.stringify({ events: marked ? events : bare }),
+    [`${city}:index`]: JSON.stringify({ first_day: d, last_day: d, categories: { clubbing: 2 }, areas: {}, ...(city === "nyc" ? { dance_parties: { count: 4, genres: { edm: 1, techno: 1, afro: 0 } } } : {}) }) };
+  const e = { EVENTS: { get: async (k) => store[k] ?? null } };
+  return async (name, args) => { clearCache(); return (await rpc(e, { jsonrpc: "2.0", id: 1, method: "tools/call", params: { name, arguments: { city, ...args } } })).body.result; };
+}
+const ids = (r) => r.structuredContent.events.map((x) => x.id).sort();
+
+test("dance parties: every marked event whatever its category, and genres", async () => {
+  const call = danceEnv();
+  const all = await call("search_events", { category: "Dance Parties", when: "tomorrow" });
+  assert.deepEqual(ids(all), ["b1", "c1", "m1", "u1"]);
+  assert.equal(all.structuredContent.see_all.url, "https://www.nycfunevents.com/dance-parties/");
+  assert.deepEqual(ids(await call("search_events", { category: "clubbing", when: "tomorrow" })), ["c1", "c2"]);   // the plain category still works
+  const techno = await call("search_events", { genre: "techno", when: "tomorrow" });
+  assert.deepEqual(ids(techno), ["c1"]);
+  assert.equal(techno.structuredContent.no_genre_listed, 1);
+  assert.match(techno.content[0].text, /1 techno dance parties.*1 more dance parties here list no genre/);
+  assert.deepEqual(ids(await call("search_events", { genre: "EDM", when: "tomorrow" })), ["c1", "m1"]);   // all electronic, like /edm/
+  assert.deepEqual((await call("search_events", { genre: "trance", when: "tomorrow" })).structuredContent.events[0].genres, ["trance"]);
+  assert.equal((await call("search_events", { genre: "polka", when: "tomorrow" })).isError, true);
+  const cats = await call("list_categories", {});
+  assert.equal(cats.structuredContent.counts["dance parties"], 4);
+  assert.deepEqual(cats.structuredContent.dance_genres, { trance: 1, techno: 1, afrobeats: 0 });
+});
+
+test("NYC listings without marks: dance parties fall back to clubbing, a genre is refused, never '0 parties'", async () => {
+  const call = danceEnv("nyc", false);
+  assert.deepEqual(ids(await call("search_events", { category: "dance parties", when: "tomorrow" })), ["c1", "c2"]);
+  const r = await call("search_events", { genre: "techno", when: "tomorrow" });
+  assert.equal(r.isError, true);
+  assert.match(r.content[0].text, /aren't marked/);
+});
+
+test("dance parties outside NYC fall back to clubbing; genre is refused there", async () => {
+  const call = danceEnv("boston");
+  const r = await call("search_events", { category: "dance parties", when: "tomorrow" });
+  assert.deepEqual(ids(r), ["c1", "c2"]);
+  assert.equal(r.structuredContent.see_all.url, "https://www.wickedbostonevents.com/edm/");
+  assert.equal((await call("search_events", { genre: "techno", when: "tomorrow" })).isError, true);
+});
+
+test("pages: every event once, in both orders, and none past the last", async () => {
+  const d = plusDays(1);
+  const events = Array.from({ length: 453 }, (_, i) => ev(`e${i}`, `Show ${i}`, `${d}T${String(17 + (i % 6)).padStart(2, "0")}:00:00-05:00`, { venue: `Room ${i % 90}`, rank: (i * 37) % 100 }));
+  const e = { EVENTS: { get: async (k) => (k === `nyc:day:${d}` ? JSON.stringify({ events }) : null) } };
+  const call = async (name, args) => { clearCache(); return (await rpc(e, { jsonrpc: "2.0", id: 1, method: "tools/call", params: { name, arguments: { city: "nyc", when: "tomorrow", limit: 50, ...args } } })).body.result; };
+  for (const [name, extra] of [["search_events", { sort: "best" }], ["search_events", { sort: "time" }], ["search_events", { limit: 20 }], ["events_near", { near: "Lower East Side" }]]) {
+    const got = [];
+    let page = 1, guard = 0;
+    while (page && guard++ < 40) {
+      const s = (await call(name, { ...extra, page })).structuredContent;
+      assert.equal(s.total, 453);
+      got.push(...s.events.map((x) => x.id));
+      page = s.next_page;
+    }
+    assert.equal(got.length, 453, name);
+    assert.equal(new Set(got).size, 453, name);
+  }
+  const text = (await call("search_events", { page: 2 })).content[0].text;
+  assert.match(text, /page 2 of 10: 51-100; for more, call again with page: 3/);
+  const past = await call("search_events", { page: 11 });
+  assert.equal(past.structuredContent.count, 0);
+  assert.match(past.content[0].text, /there is no page 11; the last is 10/);
 });

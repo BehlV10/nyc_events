@@ -60,6 +60,10 @@ class TallyScriptTest(unittest.TestCase):
             views = [b for b in self.sent("/neighborhoods/astoria/", referrer=referrer, ua=ua) if b["k"] == "view"]
             self.assertEqual(views, [{"k": "view", "e": source, "p": "neighborhoods/astoria", "d": device}], referrer)
 
+    def test_combined_neighborhoods_count_as_one_page(self):
+        for path in ("/neighborhoods/soho+fidi/", "/neighborhoods/soho%2Bfidi/"):
+            self.assertEqual([b["p"] for b in self.sent(path)], ["neighborhoods/mix"], path)
+
     def test_open_then_ticket_link(self):
         self.assertEqual(self.run_steps(
             "/", {"open": {"slug": "jazz-smalls-abc123", "title": "Jazz"}},

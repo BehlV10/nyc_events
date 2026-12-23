@@ -12,7 +12,7 @@ import { SKILLS } from "./skills.js";
 import { placeFor } from "./places.js";
 import { REDDIT_MAX_CHARS, collapseRepeats, defaultCount, isRoutine, postLength, postableLink, rankPicks, redditPost } from "./reddit_post.js";
 
-const SERVER_INFO = { name: "nyc-boston-events", title: "NYC Fun Events, Wicked Boston Events & SF Bay Area", version: "1.5.1" };
+const SERVER_INFO = { name: "nyc-boston-events", title: "NYC Fun Events, Wicked Boston Events & SF Bay Area", version: "1.6.0" };
 const PROTOCOL_VERSIONS = ["2025-06-18", "2025-03-26", "2024-11-05"];   // legacy era: initialize handshake
 const MODERN_VERSIONS = ["2026-07-28"];                                    // stateless: server/discover, per-request _meta
 const ALL_VERSIONS = [...MODERN_VERSIONS, ...PROTOCOL_VERSIONS];
@@ -39,20 +39,20 @@ const HOOD_ALIASES = { "bed stuy": "bedford stuyvesant", bedstuy: "bedford stuyv
 // city's `home`; each one is a hub page the site builds (seo.HUBS, Boston's template.HUBS, sf_hubs.SF_HUBS).
 const PAGES = {
   nyc: {
-    categories: { music: "music", comedy: "comedy", theater: "theater", film: "film", clubbing: "edm", family: "kids-family",
+    categories: { music: "music", comedy: "comedy", theater: "theater", film: "film", clubbing: "dance-parties", "dance parties": "dance-parties", family: "kids-family",
       markets: "markets-festivals", outdoors: "outdoors", art: "art", books: "books", food: "food-drink", gaming: "board-games",
       tech: "tech", talks: "talks", classical: "classical", dance: "dance", fitness: "fitness" },
     areas: { manhattan: "manhattan", brooklyn: "brooklyn", queens: "queens", bronx: "bronx", staten_island: "staten-island" },
     hoods: true,   // /neighborhoods/<slug>/
   },
   boston: {
-    categories: { music: "music", comedy: "comedy", theater: "theater", film: "film", clubbing: "edm", family: "kids-family",
+    categories: { music: "music", comedy: "comedy", theater: "theater", film: "film", clubbing: "edm", "dance parties": "edm", family: "kids-family",
       markets: "markets-festivals", art: "art", books: "book", food: "food-drink", gaming: "board-games", tech: "tech",
       talks: "talks", trivia: "trivia", classical: "classical", dance: "dance", fitness: "fitness" },
     areas: { boston: "boston", cambridge: "cambridge", somerville: "somerville" },
   },
   sf: {
-    categories: { music: "live-music", comedy: "comedy", theater: "theater", film: "film", clubbing: "edm", markets: "markets",
+    categories: { music: "live-music", comedy: "comedy", theater: "theater", film: "film", clubbing: "edm", "dance parties": "edm", markets: "markets",
       art: "art", books: "books", gaming: "trivia-board-games", tech: "tech", outdoors: "outdoors", dance: "dance", karaoke: "karaoke" },
     areas: { sf: "sf-city", east_bay: "east-bay", peninsula: "peninsula", south_bay: "south-bay", north_bay: "north-bay" },
   },
@@ -162,6 +162,7 @@ function wantedHood(args) {
 function listing(ev, city) {
   const out = { id: ev.id, city, title: ev.title, start: ev.start, venue: ev.venue, area: ev.area, neighborhood: ev.neighborhood,
     address: ev.address, price: ev.price, free: ev.free || undefined, category: ev.category, url: ev.url, source: ev.source,
+    genres: ev.dance && ev.dance.length ? ev.dance.map((g) => GENRE_NAMES[g] || g) : undefined,
     sold_out: ev.sold_out || undefined, time_known: ev.time_known === false ? false : undefined, distance_miles: ev.distance_miles,
     venue_page: venuePage(ev, city) };
   const page = eventPage(ev, city);
@@ -217,29 +218,45 @@ async function eventsBetween(env, city, from, to) {
 
 const CITY_PARAM = { type: "string", enum: Object.keys(CITIES), description: "'nyc' for New York City, 'boston' for Boston/Cambridge/Somerville, 'sf' for San Francisco and the Bay Area (Oakland, Berkeley, San Jose, Palo Alto, Marin...)." };
 const WHEN_PARAM = { type: "string", description: "'today', 'tonight', 'tomorrow', 'this weekend', 'next weekend', 'this week', 'next 7 days', a weekday like 'saturday', or YYYY-MM-DD. Defaults to today." };
+// Genres of a dance party: dance_hub.GENRES' keys, as the day files give them in an event's `dance`.
+const DANCE_GENRES = { house: "House", techno: "Techno", disco: "Disco & funk", bass: "Bass, D&B & garage", trance: "EDM & trance",
+  electronic: "All electronic (house, techno, bass, trance and the rest)", latin: "Reggaeton & Latin", afrobeats: "Afrobeats & amapiano", caribbean: "Soca, dancehall & reggae", hiphop: "Hip-hop & R&B",
+  bollywood: "Bollywood & desi", kpop: "K-pop, J-pop & city pop", arabic: "Arabic & Middle Eastern", pop: "Pop, 2000s & themes", emo: "Emo, indie & rock",
+  goth: "Goth & darkwave", social: "Salsa, swing & line dance" };
+const GENRE_KEYS = { trance: ["edm"], electronic: ["house", "techno", "bass", "edm", "electronic"], afrobeats: ["afro"] };   // else the name itself
+const GENRE_NAMES = { edm: "trance", afro: "afrobeats" };   // the site's key -> the name used here
+const GENRE_ALIASES = { edm: "electronic", "electronic music": "electronic", rave: "electronic", "drum and bass": "bass", "drum & bass": "bass", dnb: "bass", "d&b": "bass", dubstep: "bass",
+  garage: "bass", jungle: "bass", "deep house": "house", "tech house": "house", "afro house": "house", funk: "disco", reggaeton: "latin", perreo: "latin", amapiano: "afrobeats", afrobeat: "afrobeats",
+  afro: "afrobeats", soca: "caribbean", dancehall: "caribbean", reggae: "caribbean", "hip hop": "hiphop", "r&b": "hiphop", rnb: "hiphop", rap: "hiphop", desi: "bollywood", bhangra: "bollywood",
+  "k pop": "kpop", "j pop": "kpop", jpop: "kpop", "middle eastern": "arabic", y2k: "pop", "2000s": "pop", indie: "emo", rock: "emo", darkwave: "goth", salsa: "social", bachata: "social", swing: "social", "line dance": "social" };
+const isDanceParties = (cat) => /^(?:dance|club) (?:part(?:y|ies)|nights?)$|^(?:raves?|dj (?:parties|nights))$/.test(cat);
+
 const FILTERS = {
   start_date: { type: "string", description: "Range start, YYYY-MM-DD (instead of 'when')." },
   end_date: { type: "string", description: "Range end, YYYY-MM-DD, at most 14 days after start." },
-  category: { type: "string", description: "A category from list_categories, e.g. comedy, music, clubbing, art, family, food, outdoors, theater." },
+  category: { type: "string", description: "A category from list_categories, e.g. comedy, music, art, family, food, outdoors, theater. Use 'dance parties' for club nights, raves, DJ nights and day parties: in NYC it is the full list on the site's Dance Parties page, whichever category each was filed under." },
+  genre: { type: "string", enum: Object.keys(DANCE_GENRES), description: "Dance parties of one genre (NYC only; implies category 'dance parties'). For EDM in general use electronic. Many parties list no genre; the result says how many." },
   free_only: { type: "boolean", description: "Only free events." },
   max_price: { type: "number", description: "Only events whose lowest listed price is at most this many dollars (unknown prices are excluded)." },
   query: { type: "string", description: "Words to match in the title, venue or source, e.g. 'jazz', 'trivia', 'Caveat'." },
   limit: { type: "integer", minimum: 1, maximum: MAX_LIMIT, description: "Maximum results (default 20)." },
 };
 
+const PAGE_PARAM = { type: "integer", minimum: 1, description: "Which page of results (default 1). Keep every other argument the same; the result gives `pages` and `next_page` until the last one." };
+
 export const TOOLS = [
   {
     name: "search_events",
     title: "Search events",
-    description: "Find upcoming events in NYC, the Boston area or the SF Bay Area by date, area, category, price or keywords, best picks first. Use for questions like 'free comedy in Brooklyn tonight', 'family events in Cambridge this weekend' or 'live music in Oakland on Saturday'.",
-    inputSchema: { type: "object", properties: { city: CITY_PARAM, when: WHEN_PARAM, area: { type: "string", description: "NYC borough (manhattan, brooklyn, queens, bronx, staten_island), Boston-area city (boston, cambridge, somerville), or Bay Area region (sf, east_bay, peninsula, south_bay, north_bay). See list_areas." }, neighborhood: { type: "string", description: "Neighborhood or town name to match, e.g. 'Williamsburg', 'Lower East Side', 'Jamaica Plain', 'Mission', 'Oakland'." }, after_hour: { type: "integer", minimum: 0, maximum: 23, description: "Only events starting at or after this local hour (e.g. 18 for evening)." }, sort: { type: "string", enum: ["best", "time"], description: "'best' (default): the strongest picks first, spread across venues and days. 'time': in start order." }, ...FILTERS }, required: ["city"] },
+    description: "Find upcoming events in NYC, the Boston area or the SF Bay Area by date, area, category, price or keywords, best picks first, up to 50 per page. For all dance parties in a date range, use category 'dance parties' and go through the pages. Use for questions like 'free comedy in Brooklyn tonight', 'family events in Cambridge this weekend' or 'live music in Oakland on Saturday'.",
+    inputSchema: { type: "object", properties: { city: CITY_PARAM, when: WHEN_PARAM, area: { type: "string", description: "NYC borough (manhattan, brooklyn, queens, bronx, staten_island), Boston-area city (boston, cambridge, somerville), or Bay Area region (sf, east_bay, peninsula, south_bay, north_bay). See list_areas." }, neighborhood: { type: "string", description: "Neighborhood or town name to match, e.g. 'Williamsburg', 'Lower East Side', 'Jamaica Plain', 'Mission', 'Oakland'." }, after_hour: { type: "integer", minimum: 0, maximum: 23, description: "Only events starting at or after this local hour (e.g. 18 for evening)." }, sort: { type: "string", enum: ["best", "time"], description: "'best' (default): the strongest picks first, spread across venues and days. 'time': in start order." }, ...FILTERS, page: PAGE_PARAM }, required: ["city"] },
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   },
   {
     name: "events_near",
     title: "Events near a place",
     description: "Find events near a point (lat/lng) or a neighborhood name, best picks first (or nearest first with sort 'distance'). Use for 'what's on near me / near Prospect Park / near Harvard Square / near the Mission'.",
-    inputSchema: { type: "object", properties: { city: CITY_PARAM, lat: { type: "number" }, lng: { type: "number" }, near: { type: "string", description: "Neighborhood, town, landmark or venue name to center on when lat/lng aren't known, e.g. 'Mission', 'Golden Gate Park', 'Palo Alto'." }, radius_miles: { type: "number", description: "Default 1, max 5." }, when: WHEN_PARAM, sort: { type: "string", enum: ["best", "distance"], description: "'best' (default): the strongest picks within the radius first. 'distance': nearest first." }, ...FILTERS }, required: ["city"] },
+    inputSchema: { type: "object", properties: { city: CITY_PARAM, lat: { type: "number" }, lng: { type: "number" }, near: { type: "string", description: "Neighborhood, town, landmark or venue name to center on when lat/lng aren't known, e.g. 'Mission', 'Golden Gate Park', 'Palo Alto'." }, radius_miles: { type: "number", description: "Default 1, max 5." }, when: WHEN_PARAM, sort: { type: "string", enum: ["best", "distance"], description: "'best' (default): the strongest picks within the radius first. 'distance': nearest first." }, ...FILTERS, page: PAGE_PARAM }, required: ["city"] },
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   },
   {
@@ -308,11 +325,11 @@ export function eventPage(ev, city) {
 /** Best first, with the Reddit post's ranking (reddit_post.rankPicks: event_rank's `rank`, routine listings last,
  * repeats of a venue or day count a little less, each day's best before any day's second). Only the strongest few
  * hundred go through the diversity pass, so a two-week search stays cheap. Sold-out events sink. */
-export function bestFirst(evs, city, most) {
+export function bestFirst(evs, city, most, pageSize = most) {
   const tz = (CITIES[city] || CITIES.nyc).tz;
   const picks = evs.map((ev) => ({ ev, title: ev.title, url: ev.url, venue: ev.venue, category: ev.category,
     date: startParts(ev, tz).date, rank: (ev.rank == null ? 50 : ev.rank) - (ev.sold_out ? 40 : 0) }));
-  const keep = Math.max(most * 8, 300);
+  const keep = Math.max(pageSize * 8, 300);   // from the page size, so every page is cut from the same order
   let pool = picks;
   if (picks.length > keep) {
     // Strongest by rank first (cheap), then the routine check (regexes) only on those candidates.
@@ -324,7 +341,13 @@ export function bestFirst(evs, city, most) {
     for (const [p] of scored) if ((seen[p.date] = (seen[p.date] || 0) + 1) <= 3) chosen.add(p);
     pool = picks.filter((p) => chosen.has(p));
   }
-  return rankPicks(pool, most, { linkPenalty: false }).map((p) => p.ev);
+  const out = rankPicks(pool, most, { linkPenalty: false }).map((p) => p.ev);
+  if (out.length < most && pool.length < picks.length) {   // a far page: what wasn't in the pool, strongest first
+    const used = new Set(pool);
+    out.push(...picks.filter((p) => !used.has(p)).sort((a, b) => b.rank - a.rank || a.ev.start.localeCompare(b.ev.start) || String(a.ev.id).localeCompare(String(b.ev.id)))
+      .slice(0, most - out.length).map((p) => p.ev));
+  }
+  return out;
 }
 
 const capFirst = (s) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -333,7 +356,8 @@ const capFirst = (s) => s.charAt(0).toUpperCase() + s.slice(1);
  * else the city's calendar. { url, label } */
 export function seeAllPage(city, args, evs = []) {
   const c = CITIES[city], p = PAGES[city];
-  const cat = norm(args.category);
+  let cat = norm(args.category);
+  if (isDanceParties(cat)) cat = "dance parties";
   let area = norm(args.area).replace(/ /g, "_");
   if (c.areas) area = AREA_ALIASES[area] || area;
   const hood = wantedHood(args) || (area && !p.areas[area] ? area.replace(/_/g, " ") : "") || norm(args.near);
@@ -342,6 +366,10 @@ export function seeAllPage(city, args, evs = []) {
     const entry = entries.find((n) => norm(n) === hood) || entries[0];
     const url = entry && hoodUrl(city, entry);
     if (url) return { url, label: `Events in ${withThe(entry.split(" & ").find((part) => norm(part) === hood) || entry)}` };
+  }
+  if (city === "nyc" && args.genre && cat === "dance parties") {
+    const own = { electronic: "edm/", bollywood: "bollywood/", afrobeats: "afrobeats/" }[args.genre];
+    return { url: `${c.home}${own || `dance-parties/#when=all&genre=${(GENRE_KEYS[args.genre] || [args.genre])[0]}`}`, label: `${DANCE_GENRES[args.genre].replace(/ \(.*/, "")} parties in ${c.place}` };
   }
   if (cat && p.categories[cat]) return { url: `${c.home}${p.categories[cat]}/`, label: `${capFirst(cat)} in ${c.place}` };
   if (area && p.areas[area]) return { url: `${c.home}${p.areas[area]}/`, label: `Events in ${withThe(areaLabel(area, city))}` };
@@ -424,6 +452,9 @@ function makeRedditPost(city, evs, args, from, to) {
 function applyFilters(evs, args, tonight, tz = TZ) {
   const q = norm(args.query);
   const cat = norm(args.category);
+  const dance = isDanceParties(cat), genres = args.genre ? GENRE_KEYS[args.genre] || [args.genre] : null;
+  // Only NYC's build marks dance parties; elsewhere the nearest thing is the clubbing category.
+  const marked = dance && evs.some((ev) => ev.dance);
   let area = norm(args.area).replace(/ /g, "_");
   let hood = wantedHood(args);
   if (area && CITIES[args.city] && CITIES[args.city].areas) {
@@ -431,7 +462,8 @@ function applyFilters(evs, args, tonight, tz = TZ) {
     if (!CITIES[args.city].areas[area]) { hood = hood || area.replace(/_/g, " "); area = ""; }   // a town, not a region
   }
   return evs.filter((ev) => {
-    if (cat && norm(ev.category) !== cat) return false;
+    if (dance ? !(marked ? ev.dance : norm(ev.category) === "clubbing") : cat && norm(ev.category) !== cat) return false;
+    if (genres && !(ev.dance || []).some((g) => genres.includes(g))) return false;
     if (area && (ev.area || "") !== area) return false;
     // A place on a border belongs to both sides: the single `neighborhood` tag names only one of them.
     if (hood && !norm(`${ev.neighborhood} ${ev.address} ${ev.venue}`).includes(hood) && !hoodEntries(ev, hood).length) return false;
@@ -446,10 +478,24 @@ function applyFilters(evs, args, tonight, tz = TZ) {
   });
 }
 
+/** One page of a list: { shown, page, pages, from } (from: the first one's place in the list). */
+function pageOf(total, limit, args) {
+  const page = Math.max(Math.floor(Number(args.page) || 1), 1);
+  return { page, pages: Math.ceil(total / limit), from: (page - 1) * limit };
+}
+
+/** The header's note on which part of the list this is, and the structured fields that go with it. */
+function pageNote({ page, pages, from }, count, how) {
+  if (pages <= 1 && page === 1) return how ? `, ${how}` : "";
+  if (!count) return ` (there is no page ${page}; the last is ${pages})`;
+  return ` (${how ? `${how}, ` : ""}page ${page} of ${pages}: ${from + 1}-${from + count}${page < pages ? `; for more, call again with page: ${page + 1}` : ""})`;
+}
+const pageFields = ({ page, pages }) => ({ page, pages, next_page: page < pages ? page + 1 : null });
+
 function result(city, items, header, structured, seeAll) {
   const site = CITIES[city].site;
   const more = `See all: ${seeAll.label} — ${seeAll.url}`;
-  const text = items.length
+  const text = items.length || structured.page > 1 && structured.total
     ? `${header}\n${items.map((e) => lineFor(e, city, true)).join("\n")}\n\n${more}\nListings from ${site} — share each event's link; details can change, so check the event page.`
     : `${header}\nNo matching events. Try a wider date range, another area, or fewer filters.\n${more}`;
   return { content: [{ type: "text", text }], structuredContent: { city, count: items.length, events: items.map((e) => listing(e, city)), ...structured, see_all: seeAll } };
@@ -474,16 +520,27 @@ export async function callTool(env, name, args = {}) {
   const city = normCity(args.city);
   if (!CITIES[city]) throw new ToolError(`city must be one of: ${Object.keys(CITIES).join(", ")} (sf = San Francisco Bay Area)`);
   args = { ...args, city };
+  if (args.genre) {
+    const g = norm(args.genre);
+    args.genre = DANCE_GENRES[g] ? g : GENRE_ALIASES[g];
+    if (!args.genre) throw new ToolError(`genre must be one of: ${Object.keys(DANCE_GENRES).join(", ")}. For another style, use query.`);
+    if (city !== "nyc") throw new ToolError("genre works for NYC only. Here, use category 'dance parties' with the genre as query.");
+    if (!args.category || norm(args.category) === "clubbing") args.category = "dance parties";
+  }
   const tz = CITIES[city].tz;
   const limit = Math.min(Math.max(Number(args.limit) || 20, 1), MAX_LIMIT);
 
   if (name === "list_categories" || name === "list_areas") {
     const index = await kvJson(env, `${city}:index`);
     if (!index) throw new ToolError("Listings are being refreshed; try again shortly.");
-    const map = name === "list_categories" ? index.categories : index.areas;
+    // Dance parties cut across categories, so they come with their own count.
+    const dp = name === "list_categories" ? index.dance_parties : null;
+    const map = dp ? { "dance parties": dp.count, ...index.categories } : name === "list_categories" ? index.categories : index.areas;
+    const genres = dp && Object.fromEntries(Object.entries(dp.genres).map(([g, n]) => [GENRE_NAMES[g] || (g === "electronic" ? "other electronic" : g), n]));
     const text = `${name === "list_categories" ? "Categories" : "Areas"} in ${CITIES[city].label}, ${index.first_day} to ${index.last_day} (event counts):\n` +
-      Object.entries(map).map(([k, v]) => `- ${k}: ${v}`).join("\n");
-    return { content: [{ type: "text", text }], structuredContent: { city, first_day: index.first_day, last_day: index.last_day, counts: map, generated_at: index.generated_at } };
+      Object.entries(map).map(([k, v]) => `- ${k}: ${v}`).join("\n") +
+      (dp ? `\n"dance parties" also counts under clubbing, music and others. By genre: ${Object.entries(genres).map(([k, v]) => `${k} ${v}`).join(", ")}.` : "");
+    return { content: [{ type: "text", text }], structuredContent: { city, first_day: index.first_day, last_day: index.last_day, counts: map, ...(dp ? { dance_genres: genres } : {}), generated_at: index.generated_at } };
   }
 
   if (name === "get_event") {
@@ -502,7 +559,17 @@ export async function callTool(env, name, args = {}) {
 
   if (name === "make_reddit_post" && !args.when && !args.date && !args.start_date) args.when = "next 7 days";
   const { from, to, tonight } = resolveDates(args, new Date(), tz);
-  let evs = applyFilters(await eventsBetween(env, city, from, to), args, tonight, tz);
+  const inRange = await eventsBetween(env, city, from, to);
+  let evs = applyFilters(inRange, args, tonight, tz);
+  // No marks at all means the listings came from a build without them: "0 parties" would be false.
+  if (args.genre && inRange.length && !inRange.some((ev) => ev.dance)) {
+    throw new ToolError("Genres aren't marked on the listings for these dates, so this can't be filtered by genre. Use category 'dance parties' without genre, or put the genre in query.");
+  }
+  // Parties that say nothing about their music can't match a genre: say so rather than look complete.
+  const unlisted = args.genre ? applyFilters(inRange, { ...args, genre: "" }, tonight, tz).filter((ev) => ev.dance && !ev.dance.length).length : 0;
+  const what = args.genre ? `${args.genre} dance parties` : isDanceParties(norm(args.category)) ? "dance parties" : "events";
+  const genreNote = unlisted ? ` ${unlisted} more dance parties here list no genre.` : "";
+  const genreFields = args.genre ? { genre: args.genre, no_genre_listed: unlisted } : {};
   const range = from === to ? from : `${from} to ${to}`;
 
   if (name === "events_near") {
@@ -513,9 +580,10 @@ export async function callTool(env, name, args = {}) {
       .filter((e) => e.distance_miles <= radius).sort((a, b) => a.distance_miles - b.distance_miles || a.start.localeCompare(b.start));
     const total = evs.length;
     const byDistance = norm(args.sort) === "distance";
-    const shown = byDistance ? evs.slice(0, limit) : bestFirst(evs, city, limit);
+    const pg = pageOf(total, limit, args), upTo = pg.from + limit;
+    const shown = (byDistance ? evs : bestFirst(evs, city, upTo, limit)).slice(pg.from, upTo);
     const seeAll = seeAllPage(city, { ...args, near: args.lat != null && args.lng != null ? "" : args.near }, evs);
-    return result(city, shown, `${total} events within ${radius} mi of ${center.label} in ${CITIES[city].label}, ${range}${total > limit ? ` (showing ${byDistance ? "the nearest" : "the best"} ${limit})` : byDistance ? "" : ", best first"}:`, { center, radius_miles: radius, total, sort: byDistance ? "distance" : "best" }, seeAll);
+    return result(city, shown, `${total} ${what} within ${radius} mi of ${center.label} in ${CITIES[city].label}, ${range}${pageNote(pg, shown.length, byDistance ? "nearest first" : "best first")}:${genreNote}`, { center, radius_miles: radius, total, ...pageFields(pg), ...genreFields, sort: byDistance ? "distance" : "best" }, seeAll);
   }
 
   if (name === "make_reddit_post") {
@@ -527,8 +595,9 @@ export async function callTool(env, name, args = {}) {
     evs.sort((a, b) => a.start.localeCompare(b.start));
     const total = evs.length;
     const byTime = norm(args.sort) === "time";
-    const shown = byTime ? evs.slice(0, limit) : bestFirst(evs, city, limit);
-    return result(city, shown, `${total} events in ${CITIES[city].label}, ${range}${total > limit ? ` (showing ${byTime ? "the first" : "the best"} ${limit}; narrow with area, category or query)` : byTime ? "" : ", best first"}:`, { from, to, total, sort: byTime ? "time" : "best" }, seeAllPage(city, args, evs));
+    const pg = pageOf(total, limit, args), upTo = pg.from + limit;
+    const shown = (byTime ? evs : bestFirst(evs, city, upTo, limit)).slice(pg.from, upTo);
+    return result(city, shown, `${total} ${what} in ${CITIES[city].label}, ${range}${pageNote(pg, shown.length, byTime ? "in start order" : "best first")}:${genreNote}`, { from, to, total, ...pageFields(pg), ...genreFields, sort: byTime ? "time" : "best" }, seeAllPage(city, args, evs));
   }
 
   throw new ToolError(`Unknown tool: ${name}`);
