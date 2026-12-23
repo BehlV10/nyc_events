@@ -55,3 +55,9 @@ curl -X POST "$ALERTS_WORKER_URL/subscribe" \
   -H "Content-Type: application/json" \
   -d '{"email":"you@example.com","neighborhoods":["williamsburg","east-village"],"categories":["music","comedy"],"cadence":"weekend"}'
 ```
+
+## Before opening sign-ups to the public
+
+`POST /subscribe` accepts any address, so someone could sign up a person who never asked. Add a confirmation email
+(store the row as pending, activate it from a signed link) before linking a form to it. A sign-up for an address that
+is already stored changes nothing; people edit or restart their alerts from the link in their email.

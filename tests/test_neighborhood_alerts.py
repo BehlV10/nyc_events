@@ -1,7 +1,14 @@
+import contextlib
+import io
+import json
 import os
+import shutil
+import subprocess
 import sys
+import tempfile
 import unittest
 from datetime import date, datetime
+from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if ROOT not in sys.path:
@@ -94,6 +101,83 @@ class TestNeighborhoodAlerts(unittest.TestCase):
         self.assertIn("https://alerts.example.workers.dev/preferences?token=", digest["html"])
         self.assertIn("https://alerts.example.workers.dev/unsubscribe?token=", digest["unsubscribe_url"])
         self.assertIn("Late Night Jazz Trio", digest["text"])
+
+    def test_errors_and_logs_hide_addresses(self):
+        self.assertEqual(na.hide_emails('only to your own address (a.b+c@mail.example.com).'),
+                         "only to your own address ((address hidden)).")
+
+    def test_batch_gives_weekly_subscribers_seven_days_and_survives_one_bad_row(self):
+        spans, sent = {}, []
+
+        def render(sub, _events, _total, days, **_kw):
+            spans[sub["email"]] = len(days)
+            return {}
+
+        def select(_dated, sub, **_kw):
+            if sub["email"] == "bad@example.com":
+                raise ValueError("bad row for bad@example.com")
+            return [{}], 1
+        subs = [{"email": "bad@example.com", "cadence": "weekend"}, {"email": "w@example.com", "cadence": "weekly"}]
+        env = {"RESEND_API_KEY": "k", "ALERTS_WORKER_URL": "https://w.example", "ALERTS_ADMIN_TOKEN": "a", "ALERTS_SIGNING_SECRET": "s"}
+        out = io.StringIO()
+        with mock.patch.dict("os.environ", env), mock.patch.object(na, "_load_dated_and_highlights", return_value=([], [])), \
+                mock.patch.object(na, "fetch_subscribers", return_value=subs), mock.patch.object(na, "select_events", select), \
+                mock.patch.object(na, "render_digest", render), mock.patch.object(na.time, "sleep"), \
+                mock.patch.object(na, "send_via_resend", lambda to, *_a, **_k: sent.append(to)), \
+                contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+            self.assertEqual(na.main(["--send-all", "--no-weather"]), 0)
+            os.environ["ALERTS_SIGNING_SECRET"] = ""
+            self.assertEqual(na.main(["--send-all", "--no-weather"]), 2)   # never send without an unsubscribe link
+        self.assertEqual((sent, spans), (["w@example.com"], {"w@example.com": 7}))
+        self.assertNotIn("bad@example.com", out.getvalue())
+
+
+WORKER = r"""
+const { default: worker, signToken } = await import(process.argv[1]);
+const rows = new Map(), out = {};
+const db = { prepare: sql => ({ bind: (...a) => ({
+  run: async () => {
+    if (sql.includes('INSERT')) { if (!rows.has(a[0]) || !sql.includes('DO NOTHING')) rows.set(a[0], { email: a[0], neighborhoods: a[1], categories: a[2], cadence: a[3], free_only: a[4], status: 'active' }); }
+    else if (sql.includes("'unsubscribed'")) rows.get(a[1]).status = 'unsubscribed';
+    else throw new Error('unexpected ' + sql);
+  },
+  first: async () => rows.get(a[0]) || null }) }) };
+const env = { ALERTS_DB: db, ALERTS_SIGNING_SECRET: 's3cret', ALERTS_ADMIN_TOKEN: 'admin' };
+const call = (path, opts) => worker.fetch(new Request('https://w.example' + path, opts), env);
+const join = hoods => call('/subscribe', { method: 'POST', body: JSON.stringify({ email: 'me@example.com', neighborhoods: hoods }) });
+const token = await signToken('me@example.com', env.ALERTS_SIGNING_SECRET), unsub = '/unsubscribe?token=' + encodeURIComponent(token);
+const first = await (await join(['astoria'])).text();
+out.leaks = first.includes(token.split('.')[1]);
+const second = await (await join(['soho'])).text();
+out.sameShape = Object.keys(JSON.parse(first)).join() === Object.keys(JSON.parse(second)).join();
+out.kept = rows.get('me@example.com').neighborhoods;
+const page = await call(unsub);
+out.afterGet = rows.get('me@example.com').status;
+out.asks = (await page.text()).includes('<form method="POST" action="/unsubscribe?token=');
+out.badBodies = [(await call('/subscribe', { method: 'POST', body: 'null' })).status,
+  (await call('/preferences', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{' })).status];
+out.oneClick = await (await call(unsub, { method: 'POST', body: 'List-Unsubscribe=One-Click' })).json();
+out.afterPost = rows.get('me@example.com').status;
+out.button = (await (await call(unsub, { method: 'POST', headers: { Accept: 'text/html' } })).text()).includes("You're unsubscribed");
+await join(['soho']);
+out.afterRejoin = rows.get('me@example.com').status;
+out.forged = (await call('/unsubscribe?token=' + token.split('.')[0] + '.AAAA', { method: 'POST' })).status;
+console.log(JSON.stringify(out));
+"""
+
+
+@unittest.skipUnless(shutil.which("node"), "needs node")
+class WorkerTest(unittest.TestCase):
+    def test_strangers_cannot_read_change_or_end_a_subscription(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            worker = os.path.join(tmp, "worker.mjs")
+            shutil.copy(os.path.join(na.ROOT, "alerts-worker", "worker.js"), worker)
+            run = subprocess.run(["node", "--input-type=module", "-e", WORKER, worker], capture_output=True, text=True, timeout=60)
+        self.assertEqual(run.returncode, 0, run.stderr)
+        self.assertEqual(json.loads(run.stdout), {
+            "leaks": False, "sameShape": True, "kept": '["astoria"]', "afterGet": "active", "asks": True,
+            "badBodies": [400, 400], "oneClick": {"ok": True, "unsubscribed": True}, "afterPost": "unsubscribed",
+            "button": True, "afterRejoin": "unsubscribed", "forged": 400})
 
 
 if __name__ == "__main__":

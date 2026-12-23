@@ -2,10 +2,10 @@
  * Cloudflare Worker + D1: Personalized neighborhood alert subscribers for NYC Fun Events.
  *
  * Endpoints:
- *   POST /subscribe              Create or update a subscriber (called from /newsletter/ or curl)
+ *   POST /subscribe              Add a subscriber (called from /newsletter/ or curl). Never changes an existing one
  *   GET  /preferences?token=...  HTML preference editor (or JSON with Accept: application/json)
  *   POST /preferences            Update preferences for a signed token
- *   GET  /unsubscribe?token=...  One-click unsubscribe confirmation page
+ *   GET  /unsubscribe?token=...  Asks to confirm; changes nothing, since mail scanners open links
  *   POST /unsubscribe?token=...  RFC 8058 one-click unsubscribe (Gmail / Apple Mail)
  *   GET  /subscribers            Admin endpoint (Bearer ALERTS_ADMIN_TOKEN) for GitHub Actions
  */
@@ -147,6 +147,7 @@ export default {
       } catch {
         return jsonResp({ error: "Invalid JSON body." }, 400, cors);
       }
+      if (!body || typeof body !== "object") return jsonResp({ error: "Invalid JSON body." }, 400, cors);
       const email = String(body.email || "").trim().toLowerCase();
       if (!EMAIL_RE.test(email)) return jsonResp({ error: "Please enter a valid email address." }, 400, cors);
       const neighborhoods = cleanSlugs(body.neighborhoods, 8);
@@ -159,20 +160,14 @@ export default {
       await env.ALERTS_DB.prepare(
         `INSERT INTO subscribers (email, neighborhoods, categories, cadence, free_only, status, created_at, updated_at)
          VALUES (?1, ?2, ?3, ?4, ?5, 'active', ?6, ?6)
-         ON CONFLICT(email) DO UPDATE SET
-           neighborhoods = excluded.neighborhoods,
-           categories = excluded.categories,
-           cadence = excluded.cadence,
-           free_only = excluded.free_only,
-           status = 'active',
-           updated_at = excluded.updated_at`,
+         ON CONFLICT(email) DO NOTHING`,
       )
         .bind(email, JSON.stringify(neighborhoods), JSON.stringify(categories), cadence, freeOnly, now)
         .run();
 
-      const token = env.ALERTS_SIGNING_SECRET ? await signToken(email, env.ALERTS_SIGNING_SECRET) : "";
-      const manageUrl = token ? `${url.origin}/preferences?token=${encodeURIComponent(token)}` : "";
-      return jsonResp({ ok: true, email, neighborhoods, categories, cadence, free_only: Boolean(freeOnly), manage_url: manageUrl }, 200, cors);
+      // Anyone can type anyone's address here, so the reply never carries that person's signed link, and it
+      // reads the same whether or not they were already subscribed. Changes go through the link in their email.
+      return jsonResp({ ok: true, email, neighborhoods, categories, cadence, free_only: Boolean(freeOnly) }, 200, cors);
     }
 
     // GET /preferences?token=...
@@ -226,18 +221,23 @@ export default {
     if (request.method === "POST" && url.pathname === "/preferences") {
       const ct = request.headers.get("Content-Type") || "";
       let data;
-      if (ct.includes("application/json")) {
-        data = await request.json();
-      } else {
-        const fd = await request.formData();
-        data = {
-          token: fd.get("token"),
-          neighborhoods: String(fd.get("neighborhoods") || "").split(","),
-          categories: String(fd.get("categories") || "").split(","),
-          cadence: fd.get("cadence"),
-          free_only: Boolean(fd.get("free_only")),
-        };
+      try {
+        if (ct.includes("application/json")) {
+          data = await request.json();
+        } else {
+          const fd = await request.formData();
+          data = {
+            token: fd.get("token"),
+            neighborhoods: String(fd.get("neighborhoods") || "").split(","),
+            categories: String(fd.get("categories") || "").split(","),
+            cadence: fd.get("cadence"),
+            free_only: Boolean(fd.get("free_only")),
+          };
+        }
+      } catch {
+        data = null;
       }
+      if (!data || typeof data !== "object") return jsonResp({ error: "Invalid request body." }, 400, cors);
       const email = await verifyToken(String(data.token || ""), env.ALERTS_SIGNING_SECRET);
       if (!email) return jsonResp({ error: "Invalid token." }, 401, cors);
       const neighborhoods = cleanSlugs(data.neighborhoods, 8);
@@ -264,14 +264,28 @@ export default {
       const email = await verifyToken(token, env.ALERTS_SIGNING_SECRET);
       if (!email) return new Response(pageShell("Invalid link", "<h1>Link expired or invalid</h1>", siteUrl), { status: 400, headers: HTML_HEADERS });
 
+      if (request.method === "GET") {
+        return new Response(
+          pageShell(
+            "Unsubscribe",
+            `<h1>Unsubscribe?</h1><p>Stop sending neighborhood alerts to <strong>${esc(email)}</strong>.</p>
+            <form method="POST" action="/unsubscribe?token=${encodeURIComponent(token)}">
+              <button type="submit" class="btn">Unsubscribe</button>
+            </form>`,
+            siteUrl,
+          ),
+          { status: 200, headers: HTML_HEADERS },
+        );
+      }
+
       await env.ALERTS_DB.prepare(
         "UPDATE subscribers SET status='unsubscribed', updated_at=?1 WHERE email=?2",
       )
         .bind(new Date().toISOString(), email)
         .run();
 
-      if (request.method === "POST") {
-        return jsonResp({ ok: true, unsubscribed: true }, 200, cors);
+      if (!(request.headers.get("Accept") || "").includes("text/html")) {
+        return jsonResp({ ok: true, unsubscribed: true }, 200, cors);   // a mail app's one-click button
       }
       return new Response(
         pageShell(

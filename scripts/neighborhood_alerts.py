@@ -583,6 +583,11 @@ def render_digest(subscriber, events, matched_total, days, weather_html="",
 
 # --- Resend & Worker HTTP clients (stdlib only) ---
 
+def hide_emails(text):
+    """`text` without email addresses: this repo's workflow logs are public, and Resend's errors quote them."""
+    return re.sub(r"[^\s@\"'<>()]+@[^\s@\"'<>()]+\.[A-Za-z]{2,}", "(address hidden)", str(text))
+
+
 def send_via_resend(to_email, digest, api_key, from_email=DEFAULT_FROM, reply_to=None):
     """Send a single email via Resend's REST API. Returns parsed JSON response."""
     payload = {
@@ -614,7 +619,7 @@ def send_via_resend(to_email, digest, api_key, from_email=DEFAULT_FROM, reply_to
             return json.loads(r.read().decode("utf-8"))
     except urllib.error.HTTPError as exc:
         body = exc.read().decode("utf-8", errors="replace")
-        raise RuntimeError(f"Resend API error {exc.code}: {body}") from exc
+        raise RuntimeError(f"Resend API error {exc.code}: {hide_emails(body)}") from exc
 
 
 def fetch_subscribers(worker_url, admin_token, cadence=None):
@@ -713,35 +718,43 @@ def main(argv=None):
             print("RESEND_API_KEY is required for --send-test.", file=sys.stderr)
             return 2
         res = send_via_resend(target, digest, api_key=api_key, from_email=from_email, reply_to=reply_to)
-        print(f"Sent test email to {target} (Resend id: {res.get('id')})")
+        print(f"Sent the test email (Resend id: {res.get('id')})")
         return 0
 
     # --send-all
     api_key = os.environ.get("RESEND_API_KEY", "").strip()
     admin_token = os.environ.get("ALERTS_ADMIN_TOKEN", "").strip()
-    if not (api_key and worker_url and admin_token):
-        print("RESEND_API_KEY, ALERTS_WORKER_URL, and ALERTS_ADMIN_TOKEN are required for --send-all.", file=sys.stderr)
+    if not (api_key and worker_url and admin_token and signing_secret):   # no secret, no unsubscribe link
+        print("RESEND_API_KEY, ALERTS_WORKER_URL, ALERTS_ADMIN_TOKEN and ALERTS_SIGNING_SECRET are required "
+              "for --send-all.", file=sys.stderr)
         return 2
 
     subs = fetch_subscribers(worker_url, admin_token, cadence=args.cadence)
     print(f"Fetched {len(subs)} active subscribers for cadence={args.cadence}")
     sent, skipped, failed = 0, 0, 0
+    # Thursday's "weekend" run also serves weekly subscribers, whose email covers the next 7 days.
+    by_cadence = {args.cadence: (days, weather_html)}
     for sub in subs:
-        events, total = select_events(dated, sub, today=today, highlights=highlights, limit=args.limit)
-        if not events:
-            skipped += 1
-            continue
-        digest = render_digest(
-            sub, events, total, days, weather_html=weather_html,
-            worker_url=worker_url, signing_secret=signing_secret,
-        )
         try:
+            cad = sub.get("cadence") or args.cadence
+            if cad not in by_cadence:
+                cad_days = cadence_dates(cad, today)
+                by_cadence[cad] = (cad_days, "" if args.no_weather else fetch_weather_html(cad_days))
+            sub_days, sub_weather = by_cadence[cad]
+            events, total = select_events(dated, sub, today=today, highlights=highlights, limit=args.limit)
+            if not events:
+                skipped += 1
+                continue
+            digest = render_digest(
+                sub, events, total, sub_days, weather_html=sub_weather,
+                worker_url=worker_url, signing_secret=signing_secret,
+            )
             send_via_resend(sub["email"], digest, api_key=api_key, from_email=from_email, reply_to=reply_to)
             sent += 1
             time.sleep(0.15)  # stay comfortably under Resend's per-second rate limit
         except Exception as exc:
             failed += 1
-            print(f"Failed sending to subscriber: {exc}", file=sys.stderr)
+            print(f"Failed sending to subscriber: {hide_emails(exc)}", file=sys.stderr)
     print(f"Done: sent={sent}, skipped_empty={skipped}, failed={failed}")
     return 1 if failed and not sent else 0
 
