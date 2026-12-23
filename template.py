@@ -10150,10 +10150,12 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
               // Clone the element so the master list in citiesDiv remains 100% intact
               const clone = item.ev.cloneNode(true);
               clone.classList.remove('hidden', 'over');
+              const bucket = item.ev.closest('.bucket');
+              if (bucket) clone.style.setProperty('--row-c', bucket.style.getPropertyValue('--accent'));
 
               if (item.dist < 9999) {{
                 const away = origin.kind === 'pin' ? 'from pin' : 'away';
-                const dStr = item.dist < 0.1 ? `< 0.1 mi ${{away}}` : `${{item.dist.toFixed(1)}} mi ${{away}}`;
+                const dStr = item.dist < 0.1 ? `< 0.1 mi` : `${{item.dist.toFixed(1)}} mi`;
                 let badge = clone.querySelector('.dist-badge');
                 if (!badge) {{
                   badge = document.createElement('span');
@@ -10162,7 +10164,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
                   if (vTag) (vTag.querySelector('.vt2') || vTag).insertBefore(badge, vTag.querySelector('.cal-btn'));
                 }}
                 badge.title = `${{item.dist.toFixed(2)}} miles ${{away}}`;
-                badge.innerHTML = `<span class="chip-icon">📍 </span>${{dStr}}`;
+                badge.innerHTML = `<span class="chip-icon">📍 </span>${{dStr}}<span class="dist-word"> ${{away}}</span>`;
               }}
 
               list.appendChild(clone);
