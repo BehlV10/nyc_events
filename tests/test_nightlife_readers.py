@@ -159,3 +159,31 @@ class ListedBars(unittest.TestCase):
         ev = [dict(self.one(name=x)[0], url=u) for x, u in (("A", "https://ma.to/event/a"), ("B", "https://gathryapp.com/b"))]
         days = export_api.build_api(ev, "nyc", "https://nycfunevents.com", now=now)[1]
         self.assertEqual([r["title"] for d in days.values() for r in d["events"]], ["B"])
+
+
+class Thotyssey(unittest.TestCase):
+    URL = "https://tockify.com/thotyssey/monthly"
+
+    def setUp(self):
+        self.ev = {e["name"]: e for e in n.parse_thotyssey(page("thotyssey_month.html"), self.URL)}
+
+    def test_only_the_bars_we_miss_and_only_real_nights(self):
+        self.assertEqual(set(self.ev), {"Latin Party at Viva La Heights", "Kick Baq at The Ritz", "Double Trouble at The Ritz", "Rumba Latina at True Colors",
+                         "SERVE at Henrietta Hudson", "Drink & Draw at The Ritz", "New Years Eve at The Exley", "Rewind Fridayz at Lambda Lounge"})
+
+    def test_kinds_address_and_end(self):
+        kind = {k: e["category"] for k, e in self.ev.items()}
+        self.assertEqual(kind["Kick Baq at The Ritz"], "clubbing")
+        self.assertEqual(kind["Double Trouble at The Ritz"], "theater")
+        self.assertEqual(kind["Drink & Draw at The Ritz"], "party")
+        ritz = self.ev["Kick Baq at The Ritz"]
+        self.assertIn("46th", ritz["address"])
+        self.assertIn("/thotyssey/detail/", ritz["url"])
+        self.assertEqual(ritz["end"][:16], "2026-12-25T04:00")
+        self.assertNotIn("end", self.ev["Rumba Latina at True Colors"])   # its end is the same as its start
+
+    def test_a_night_the_bar_already_has_is_not_doubled(self):
+        mine = [self.ev["SERVE at Henrietta Hudson"]]
+        other = dict(mine[0], name="SERVE: Saturday Night Club Night", date="2026-12-26T20:00:00-05:00")
+        self.assertEqual(n.not_already_listed(mine, [other]), [])
+        self.assertEqual(n.not_already_listed(mine, [dict(other, venue="The Dickens")]), mine)
