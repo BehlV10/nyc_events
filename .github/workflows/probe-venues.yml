@@ -1,0 +1,30 @@
+name: Probe venue pages (temporary)
+on:
+  push:
+    branches: [probe/venues-dec23]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -q -r requirements.txt
+      - name: Try readers on Focal Point and Flushing Town Hall
+        run: |
+          python3 - <<'PY'
+          import scrapers, re
+          ua = scrapers.UA_CHROME
+          ev = scrapers.scrape_squarespace_listing("https://www.focalpoint.beer/events", ua, venue="Focal Point Beer Co.", address="43-50 12th St, Long Island City, NY 11101")
+          print("FOCAL", len(ev))
+          for e in ev[:15]: print(" ", e.get("date"), "|", e.get("name"))
+          ev = scrapers.scrape_html_cards("https://www.flushingtownhall.org/events", ua, link_re="^/show-details/", venue="Flushing Town Hall", address="137-35 Northern Blvd, Flushing, NY 11354")
+          print("FTH", len(ev))
+          for e in ev[:20]: print(" ", e.get("date"), "|", e.get("name"))
+          _s, html = scrapers.fetch_text("https://www.flushingtownhall.org/events", headers={"User-Agent": ua}, timeout=20)
+          i = html.find("monthly-jazz-jam-born-in-january")
+          print("SNIP", re.sub(r"\s+", " ", html[max(0,i-1500):i+800]))
+          PY
