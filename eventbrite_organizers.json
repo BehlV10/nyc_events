@@ -3296,6 +3296,38 @@
    "category": "books",
    "added": "2026-12-22",
    "upcoming_when_added": 8
+  },
+  {
+   "id": "15744802485",
+   "kind": "organizer",
+   "name": "Sleepy & Boo",
+   "category": "clubbing",
+   "added": "2026-12-22",
+   "upcoming_when_added": 2
+  },
+  {
+   "id": "17931144493",
+   "kind": "organizer",
+   "name": "Queens lounge New Year's Eve parties (Kiss, Jouvay, Hush)",
+   "category": "clubbing",
+   "added": "2026-12-22",
+   "upcoming_when_added": 4
+  },
+  {
+   "id": "29051314583",
+   "kind": "organizer",
+   "name": "Enigma Events (The Groove Lab)",
+   "category": "clubbing",
+   "added": "2026-12-22",
+   "upcoming_when_added": 1
+  },
+  {
+   "id": "42439319163",
+   "kind": "organizer",
+   "name": "Eric Michael Events (Velvet Room Saturdays)",
+   "category": "clubbing",
+   "added": "2026-12-22",
+   "upcoming_when_added": 13
   }
  ],
  "excluded": [
