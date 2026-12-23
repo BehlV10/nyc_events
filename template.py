@@ -1533,6 +1533,12 @@ def compute_runs(dated, today=None, window_days=RUN_WINDOW_DAYS):
     return {k for k, ds in dates.items() if k[0] and len(ds) >= RUN_MIN_DATES}
 
 
+def repeat_rank(e, runs, recurring):
+    """0 for a one-off, 1 for a weekly event, 2 for a run (`runs` from compute_runs, `recurring` from
+    compute_recurring). Something on 4+ dates in two weeks is a run even if it also looks weekly."""
+    return 2 if run_key(e) in runs else 1 if recurring_key(e) in recurring else 0
+
+
 # Shows that play night after night (Broadway, Ailey, a comedy or DJ residency): picked by a roundup post,
 # they still aren't a highlight. Seasonal things a post picks (Lightscape, a holiday market) stay.
 SHOW_RUN_CATEGORIES = frozenset({"theater", "dance", "comedy", "music", "film", "clubbing", "party"})
@@ -4063,6 +4069,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
         print(f"Warning: venue index failed: {exc}")
         venue_index = None
     recurring_keys = compute_recurring(dated)
+    show_runs = compute_runs(dated)
     total = sum(len(v) for _, v in dated) + len(tba)
     seasonal_key, seasonal_icon, seasonal_label = get_seasonal_theme(datetime.now(tz))
     default_theme = seasonal_key or "classic"
@@ -4366,7 +4373,10 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
             cats = dict(CATEGORY_BUCKETS).get(bname, [])
             accent = CATEGORY_STYLES.get(cats[0], CATEGORY_STYLES["other"])[0] if cats else CATEGORY_STYLES["other"][0]
             # Sold-out and full listings go last (they're hidden while "Skip sold-out events" is on).
-            bucket_events = sorted(bucket_events, key=lambda e: bool(avail_of(e)))
+            # Under Stage, shows with the same start time go one-off, weekly, long run (mostly Broadway), then A-Z.
+            bucket_events = sorted(bucket_events, key=lambda e: (
+                bool(avail_of(e)),
+                *((*_day_order(e)[:3], repeat_rank(e, show_runs, recurring_keys)) if bname == "Stage" else ())))
             ux_home.mark_repeat_shows(bucket_events, "s")
             items = "\n".join(render_event(e) for e in bucket_events)
             bucket_blocks.append(f'''

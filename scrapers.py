@@ -604,22 +604,24 @@ CATEGORY_KEYWORDS = [
     ("community", [r"\b(talk|lecture|panel|discussion|networking|farmers market|flea market|artisan market|expo|festival|parade|sample sale|fashion|symposium|speed-dating|skip the small talk|tech|ai|hackathon|startup|pitch|coworking|founder|mixer)\b"]),
 ]
 
+# The order here is the order on the home page (sections, filter boxes, jump buttons), by what people
+# most often go out for.
 CATEGORY_BUCKETS = [
     ("Music & nightlife",  ["music", "clubbing", "dance", "party", "nightlife", "classical", "karaoke"]),
     ("Stage",              ["theater", "comedy", "stage"]),
     ("Arts & culture",     ["art", "arts", "books", "talks", "film"]),  # with sub-filters (ARTS_SUBCATEGORIES)
+    ("Food & drink",       ["food"]),
+    ("Markets & Festivals", ["markets"]),
     ("Games & trivia",     ["gaming", "games"]),
     ("Outdoors & active",  ["outdoors", "sports", "fitness"]),
-    ("Food & drink",       ["food"]),
     ("Community",          ["community", "other"]),
-    ("Markets & Festivals", ["markets"]),
+    ("Kids & Family",      ["family", "kids"]),
     ("Dance Classes",      ["dance class"]),
     ("Classes & Services", ["services"]),
-    ("Kids & Family",      ["family", "kids"]),
-    ("Deals & Specials",   ["deals"]),
-    ("Tech & Startups",    ["tech"]),
-    ("Boat Parties & Cruises", ["cruises"]),
     ("Ticketed Experiences", ["experiences"]),
+    ("Boat Parties & Cruises", ["cruises"]),
+    ("Tech & Startups",    ["tech"]),
+    ("Deals & Specials",   ["deals"]),
 ]
 
 # Bucket names from before the Dec 2026 split, for old links and saved choices: each maps to
