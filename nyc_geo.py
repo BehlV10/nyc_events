@@ -465,6 +465,30 @@ def park_side(street):
     return _STREET_WORDS.get(side, side)
 
 
+def _other_street(want, got, manhattan=True):
+    """True for a different street of nearly the same name: "East 45th St" and "WEST 45 STREET", "6th Ave" and
+    "EAST 6 STREET". A direction only one of the two gives is a difference outside Manhattan, where 51st St
+    (Sunset Park) and East 51st St (East Flatbush) are two streets."""
+    def parts(street):
+        street = (street or "").lower().replace("avenue of the americas", "6 avenue")
+        words = [_STREET_WORDS.get(w, w) for w in re.sub(r"[^a-z0-9 ]", " ", street).split()]
+        side = words[0] if len(words) > 2 and words[0] in ("n", "s", "e", "w") else ""
+        kind = re.search(r"\b\d+(?:st|nd|rd|th)? (st|ave|pl|rd|dr|ln|ter|ct)\b", " ".join(words))
+        return side, kind.group(1) if kind else ""
+    (side, kind), (got_side, got_kind) = parts(want), parts(got)
+    if kind and got_kind and kind != got_kind:
+        return True
+    return side != got_side and bool((side and got_side) or (not manhattan and kind))
+
+
+def _same_house(want, got, queens=False):
+    """"500-510 8th Ave" is a range that starts at 500; a Queens number like "7-02" is one number, not 7 or 2."""
+    if want.replace("-", "") == got.replace("-", ""):
+        return True
+    first, _, last = want.partition("-")
+    return bool(last) and not queens and not last.startswith("0") and got in (first, last)
+
+
 ANY_BOROUGH = "any borough"
 
 
@@ -486,9 +510,16 @@ def _asked_borough(address):
     return last.replace(" ", "_") if last in _BOROUGH_NAMES else None
 
 
+# Remembered from before geocode() compared East with West, avenues with streets, and Queens numbers whole
+_ANSWERED_WITH_ANOTHER_STREET = {"405 e 45th st, new york", "198 e houston st, new york", "35-58 37th st, 11106",
+                                 "3977-3959 61st street, queens", "7-02 seneca ave, ridgewood"}
+
+
 def _worth_asking_again(address, hit):
     """A remembered answer in another borough than the one asked for, from before geocode() compared them.
     Answers checked since carry a fourth item, so each is asked again once."""
+    if hit and len(hit) == 3 and address in _ANSWERED_WITH_ANOTHER_STREET:
+        return True
     asked = _asked_borough(address)
     return bool(asked and hit and len(hit) == 3 and hit[2] != asked)
 
@@ -507,14 +538,20 @@ def geocode(address, session=None, timeout=10):
     r = (session or requests).get(GEOSEARCH_URL, params={"text": text, "size": 10}, timeout=timeout)
     r.raise_for_status()
     asked = _asked_borough(address)
-    found = []
+    found, near_miss = [], False
     for feat in r.json().get("features") or []:
         props = feat.get("properties") or {}
         got_house = str(props.get("housenumber") or "")
-        if not got_house or (got_house != house and got_house not in house.split("-")):
+        if not got_house or not _same_house(house, got_house, props.get("borough") == "Queens"):
             continue
         want, got = _street_key(street), _street_key(props.get("street") or "")
         if not want or not got or want[0] != got[0]:
+            continue
+        if _other_street(street, props.get("street"), props.get("borough") in (None, "Manhattan")):
+            # The same house on the other side of town: East for West
+            near_miss = near_miss or (props.get("borough") == "Manhattan"
+                                      and re.sub(r"^(?:east|west|e|w)\b\W*", "", street, flags=re.I) != street
+                                      and re.match(r"(?i)(?:east|west) ", props.get("street") or "") is not None)
             continue
         if park_side(street) != park_side(props.get("street") or ""):
             continue  # 111 Central Park North is not 111 Central Park West
@@ -529,6 +566,8 @@ def geocode(address, session=None, timeout=10):
             found.append((round(lat, 6), round(lng, 6), borough))
     if not found or (any_borough and len({f[2] for f in found}) > 1):
         return None
+    if near_miss and address.endswith(", new york") and found[0][2] != "manhattan":
+        return None  # "405 E 45th St, New York": Manhattan only has the West one, and Brooklyn's 45th St isn't meant
     # The borough asked for, when it has this address; GeoSearch puts "21 Meadow Street, Brooklyn" on Staten Island
     # first. When it hasn't, the first answer: AllEvents writes "420 W 203rd St, Bronx" for a bar in Inwood.
     best = next((f for f in found if f[2] == asked), found[0])

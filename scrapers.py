@@ -23220,6 +23220,14 @@ def _fill_event_details(results, ua=None, limit=None, path=None, fetch=None):
 _BPL_BRANCH_RE = re.compile(r"(?i)brooklyn public library\s*[-–:]\s*([^(,]+)")
 
 
+# A feed's own point this far from the address it gives is wrong (Ritmos 60 was 1.7 km from Steinway Street).
+# Not for parks, campuses and the like: their street address is a gate or an office, the point is the place itself.
+FEED_POINT_MAX_KM = 0.3
+_BIG_SITE_RE = re.compile(r"(?i)\b(?:parks?|playground|garden|gardens|zoo|beach|boardwalk|cemetery|farm|college|university|campus|"
+                          r"stadium|arena|gym|gymnasium|field|fields|piers?|navy yard|terminal|airport|island|snug harbor|"
+                          r"lincoln center|united nations|open street)\b")
+
+
 def _apply_geocodes(results, limit=None, gap=None, cache_path=None):
     """Pin events that carry an NYC street address but no usable coordinates.
 
@@ -23229,7 +23237,7 @@ def _apply_geocodes(results, limit=None, gap=None, cache_path=None):
     import venues_geo
     cache_path = cache_path or nyc_geo.GEOCODE_CACHE_FILE
     cache = nyc_geo.load_geocode_cache(cache_path)
-    wanted, rough = [], []
+    wanted, rough, own = [], [], []
     for res in results:
         for e in res.get("events") or []:
             if re.match(r"\d[\d-]*,\s", str(e.get("address") or "")):  # "113, Ludlow street"
@@ -23248,6 +23256,9 @@ def _apply_geocodes(results, limit=None, gap=None, cache_path=None):
                 rough.append((e, e["lat"], e["lng"]))  # the address is better; put back if it can't be found
                 e["lat"] = e["lng"] = None
             if e.get("lat") is not None and e.get("lng") is not None:
+                addr = nyc_geo.extract_address(e.get("address"))
+                if addr and not _BIG_SITE_RE.search(e.get("venue") or ""):
+                    own.append((e, addr))
                 continue
             v = (e.get("venue") or "").strip().lower()
             if v in venues_geo.VENUE_COORDINATES or re.sub(r"[^\w\s]", "", v).strip() in venues_geo.VENUE_COORDINATES:
@@ -23284,6 +23295,22 @@ def _apply_geocodes(results, limit=None, gap=None, cache_path=None):
     for e, lat, lng in rough:
         if e.get("lat") is None:
             e["lat"], e["lng"] = lat, lng
+    # Listings with a point of their own come last (they are on the map already), the busiest addresses first
+    often = collections.Counter(a for _, a in own)
+    looked_up += nyc_geo.geocode_missing(sorted(often, key=lambda a: -often[a]), cache, limit=max(limit - looked_up, 0), gap=gap, session=_SESSION)
+    moved = 0
+    for e, addr in own:
+        hit, text = cache.get(addr), str(e.get("address")).lower()
+        # The borough its address gives ("New York, NY" is Manhattan), so another borough's street of that name never counts
+        said = nyc_geo.zip_borough(text) or venues_geo._named_borough(text) or "manhattan"
+        if not hit or nyc_geo._worth_asking_again(addr, hit) or not nyc_geo.near_borough(hit[0], hit[1], said) \
+                or (re.match(r"\d+-\d", addr) and hit[2] != "queens"):  # "9-91 Wyckoff Ave" in Queens is not 9 Wyckoff, Brooklyn
+            continue
+        if venues_geo._km(float(e["lat"]), float(e["lng"]), hit[0], hit[1]) > FEED_POINT_MAX_KM:
+            e["lat"], e["lng"], e["borough"] = hit[0], hit[1], hit[2]
+            moved += 1
+    if moved:
+        print(f"geocode: {moved} listings moved from their feed's point to their address")
     if looked_up:
         try:
             nyc_geo.save_geocode_cache(cache, cache_path)
