@@ -4326,6 +4326,8 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
             flag_attrs += (f' data-e="{slug}"' if slug else "") + (' data-pic="1"' if has_pic else "")
             # The organizer's link isn't about this one event, so Share sends our page instead
             flag_attrs += ' data-sp="1"' if slug and not event_pages.own_link(e.get("url"), links) else ""
+        if clean and run_key(e) in show_runs:   # goes last at its start time in the by-hour view (clean_layout.py)
+            flag_attrs += ' data-run="1"'
         li_class = ("event soldout" if avail else "event") + hl_class
         rendered_cards.append({
             "main": f'{raw_title} {venue} {source if not _is_aggregator_source(source) else ""} {presenter} {sub_name or ""} '
