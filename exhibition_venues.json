@@ -9,8 +9,8 @@
    "address": "99 Gansevoort St, New York, NY 10014",
    "hood": "Meatpacking District",
    "hours": "Mo,We,Th,Sa,Su 10:30-18:00; Fr 10:30-22:00",
-   "lat": 40.739433,
-   "lng": -74.008236
+   "lat": 40.739636,
+   "lng": -74.008938
   },
   {
    "name": "Museum of Arts and Design",
@@ -44,8 +44,8 @@
    "hood": "Chelsea",
    "hours": "We-Fr 12:00-20:00; Sa,Su 10:00-17:00",
    "free": true,
-   "lat": 40.746872,
-   "lng": -73.994255,
+   "lat": 40.747283,
+   "lng": -73.994751,
    "tags": [
     "design"
    ]
@@ -97,8 +97,8 @@
    "address": "32-01 Vernon Blvd, Long Island City, NY 11106",
    "hood": "Astoria",
    "free": true,
-   "lat": 40.767615,
-   "lng": -73.936219,
+   "lat": 40.766559,
+   "lng": -73.936855,
    "tags": [
     "outdoor",
     "sculpture"
@@ -149,8 +149,8 @@
    "address": "144 W 125th St, New York, NY 10027",
    "hood": "Harlem",
    "free": true,
-   "lat": 40.807929,
-   "lng": -73.946009
+   "lat": 40.80823,
+   "lng": -73.94768
   },
   {
    "name": "International Center of Photography",
@@ -214,8 +214,8 @@
    "address": "91 Horatio St, New York, NY 10014",
    "hood": "West Village",
    "free": true,
-   "lat": 40.738815,
-   "lng": -74.00818,
+   "lat": 40.739069,
+   "lng": -74.00883,
    "tags": [
     "local"
    ],
@@ -290,8 +290,8 @@
    "address": "555 W 24th St, New York, NY 10011",
    "hood": "Chelsea",
    "free": true,
-   "lat": 40.749102,
-   "lng": -74.005302,
+   "lat": 40.749541,
+   "lng": -74.005886,
    "also": [
     "https://gagosian.com/exhibitions/upcoming/"
    ]
@@ -303,8 +303,8 @@
    "address": "533 W 19th St, New York, NY 10011",
    "hood": "Chelsea",
    "free": true,
-   "lat": 40.745571,
-   "lng": -74.006607
+   "lat": 40.746066,
+   "lng": -74.007363
   },
   {
    "name": "Pace Gallery",
@@ -422,8 +422,8 @@
    "address": "521 W 21st St, New York, NY 10011",
    "hood": "Chelsea",
    "free": true,
-   "lat": 40.746693,
-   "lng": -74.005642
+   "lat": 40.747118,
+   "lng": -74.006188
   },
   {
    "name": "Jack Shainman Gallery",
@@ -579,8 +579,8 @@
    "address": "515 W 22nd St, New York, NY 10011",
    "hood": "Chelsea",
    "free": true,
-   "lat": 40.747179,
-   "lng": -74.004868
+   "lat": 40.747622,
+   "lng": -74.005553
   },
   {
    "name": "Hollis Taggart",
@@ -619,8 +619,8 @@
    "address": "520 W 20th St, New York, NY 10011",
    "hood": "Chelsea",
    "free": true,
-   "lat": 40.745923,
-   "lng": -74.005944,
+   "lat": 40.746123,
+   "lng": -74.006813,
    "also": [
     "https://www.davidkordanskygallery.com/exhibitions/upcoming"
    ]
@@ -632,8 +632,8 @@
    "address": "549 W 26th St, New York, NY 10001",
    "hood": "Chelsea",
    "free": true,
-   "lat": 40.750228,
-   "lng": -74.004143,
+   "lat": 40.750686,
+   "lng": -74.004777,
    "places": [
     {
      "match": "tribeca|38 White St",
@@ -805,8 +805,8 @@
    "address": "18 E 79th St, New York, NY 10075",
    "hood": "Upper East Side",
    "free": true,
-   "lat": 40.776701,
-   "lng": -73.963188
+   "lat": 40.776263,
+   "lng": -73.962649
   },
   {
    "name": "Van Doren Waxter",
@@ -825,8 +825,8 @@
    "address": "535 W 22nd St, New York, NY 10011",
    "hood": "Chelsea",
    "free": true,
-   "lat": 40.74729,
-   "lng": -74.005134
+   "lat": 40.747907,
+   "lng": -74.006131
   },
   {
    "name": "Ryan Lee",
@@ -895,8 +895,8 @@
    "address": "20 E 79th St, New York, NY 10075",
    "hood": "Upper East Side",
    "free": true,
-   "lat": 40.776674,
-   "lng": -73.963124
+   "lat": 40.776258,
+   "lng": -73.962524
   },
   {
    "name": "Eric Firestone Gallery",
@@ -1107,8 +1107,8 @@
    "address": "555 W 21st St, New York, NY 10011",
    "hood": "Chelsea",
    "free": true,
-   "lat": 40.747056,
-   "lng": -74.006502,
+   "lat": 40.747599,
+   "lng": -74.007395,
    "link": "^/gallery-exhibitions/(?!past|upcoming)[a-z0-9-]+",
    "also": [
     "https://www.303gallery.com/gallery-exhibitions/upcoming"
@@ -1120,8 +1120,8 @@
    "page": "https://www.brooklynmuseum.org/exhibitions",
    "address": "200 Eastern Pkwy, Brooklyn, NY 11238",
    "hood": "Prospect Heights",
-   "lat": 40.671095,
-   "lng": -73.961355,
+   "lat": 40.670907,
+   "lng": -73.963321,
    "also": [
     "https://www.brooklynmuseum.org/exhibitions/upcoming"
    ]
@@ -1147,8 +1147,8 @@
    "address": "1 E 70th St, New York, NY 10021",
    "hood": "Upper East Side",
    "hours": "Mo,We-Su 10:30-17:30",
-   "lat": 40.77117,
-   "lng": -73.967891
+   "lat": 40.771205,
+   "lng": -73.96673
   },
   {
    "name": "Solomon R. Guggenheim Museum",
@@ -1168,8 +1168,8 @@
    "address": "1000 5th Ave, New York, NY 10028",
    "hood": "Upper East Side",
    "hours": "Mo,Tu,Th,Su 10:00-17:00; Fr,Sa 10:00-21:00",
-   "lat": 40.778391,
-   "lng": -73.962797
+   "lat": 40.779393,
+   "lng": -73.963409
   },
   {
    "name": "MoMA",
@@ -1179,8 +1179,8 @@
    "address": "11 W 53rd St, New York, NY 10019",
    "hood": "Midtown West",
    "hours": "Mo-Th,Sa,Su 10:30-17:30; Fr 10:30-20:30",
-   "lat": 40.760628,
-   "lng": -73.976176
+   "lat": 40.761194,
+   "lng": -73.977013
   },
   {
    "name": "The Drawing Center",
@@ -1223,8 +1223,8 @@
    "address": "537 W 22nd St, New York, NY 10011",
    "hood": "Chelsea",
    "hours": "We-Sa 12:00-18:00",
-   "lat": 40.747301,
-   "lng": -74.00516,
+   "lat": 40.747907,
+   "lng": -74.006131,
    "skip": "Dia (?:Bridgehampton|Beacon)",
    "also": [
     "https://www.diaart.org/exhibition/exhibitions-projects/type/upcoming"
@@ -1258,8 +1258,8 @@
    "manual": true,
    "address": "200 Central Park West, New York, NY 10024",
    "hood": "Upper West Side",
-   "lat": 40.783418,
-   "lng": -73.97079,
+   "lat": 40.78136,
+   "lng": -73.97406,
    "tags": [
     "history"
    ]
@@ -1270,8 +1270,8 @@
    "page": "https://japansociety.org/gallery/",
    "address": "333 E 47th St, New York, NY 10017",
    "hood": "Midtown East",
-   "lat": 40.752726,
-   "lng": -73.969111,
+   "lat": 40.752565,
+   "lng": -73.968248,
    "link": "/gallery/[a-z0-9]",
    "local": true
   },
@@ -1322,8 +1322,8 @@
    "hood": "Chelsea",
    "strip": ":?\\s*kurimanzutto.*$",
    "free": true,
-   "lat": 40.745923,
-   "lng": -74.005944
+   "lat": 40.746123,
+   "lng": -74.006813
   },
   {
    "name": "Opera Gallery",
@@ -1356,8 +1356,8 @@
    "address": "548 W 28th St, New York, NY 10001",
    "hood": "Chelsea",
    "free": true,
-   "lat": 40.751437,
-   "lng": -74.003484,
+   "lat": 40.751354,
+   "lng": -74.004328,
    "tags": [
     "photo"
    ]
@@ -1504,8 +1504,8 @@
    "address": "525 W 22nd St, New York, NY 10011",
    "hood": "Chelsea",
    "free": true,
-   "lat": 40.747234,
-   "lng": -74.005001
+   "lat": 40.747622,
+   "lng": -74.005553
   },
   {
    "name": "Margot Samel",
@@ -1548,8 +1548,8 @@
    "address": "524 W 26th St, New York, NY 10001",
    "hood": "Chelsea",
    "free": true,
-   "lat": 40.749849,
-   "lng": -74.003552,
+   "lat": 40.750007,
+   "lng": -74.004293,
    "also": [
     "https://www.berrycampbell.com/exhibitions/forthcoming/"
    ]
@@ -1562,8 +1562,8 @@
    "address": "1329 Willoughby Ave, Brooklyn, NY 11237",
    "hood": "Bushwick",
    "free": true,
-   "lat": 40.706734,
-   "lng": -73.920421,
+   "lat": 40.706354,
+   "lng": -73.921089,
    "tags": [
     "local"
    ]
@@ -1797,8 +1797,8 @@
    "tags": [
     "local"
    ],
-   "lat": 40.750823,
-   "lng": -74.003635
+   "lat": 40.751354,
+   "lng": -74.004328
   },
   {
    "name": "Ceres Gallery",
@@ -1811,8 +1811,8 @@
    "tags": [
     "local"
    ],
-   "lat": 40.750823,
-   "lng": -74.003635
+   "lat": 40.751354,
+   "lng": -74.004328
   },
   {
    "name": "Viridian Artists",
@@ -1825,8 +1825,8 @@
    "tags": [
     "local"
    ],
-   "lat": 40.751437,
-   "lng": -74.003484
+   "lat": 40.751354,
+   "lng": -74.004328
   },
   {
    "name": "Pen + Brush",
@@ -1838,8 +1838,8 @@
    "tags": [
     "local"
    ],
-   "lat": 40.740324,
-   "lng": -73.988598
+   "lat": 40.74018,
+   "lng": -73.987811
   },
   {
    "name": "Underdonk",
@@ -1934,8 +1934,8 @@
    "skip": "Closing|Closed|Solstice|Weekend|Walk\\b|Workshop|Family|Tour|Class|Yoga|Concert|Tai Chi|Market",
    "address": "4900 Independence Ave, Bronx, NY 10471",
    "hood": "Riverdale",
-   "lat": 40.897883,
-   "lng": -73.911269
+   "lat": 40.89889,
+   "lng": -73.91244
   },
   {
    "name": "Amant",
@@ -2027,8 +2027,8 @@
     "local"
    ],
    "site": "https://www.fieldofplaybk.com/",
-   "lat": 40.669035,
-   "lng": -73.993133
+   "lat": 40.669238,
+   "lng": -73.994119
   },
   {
    "name": "Tappeto Volante",
@@ -2040,8 +2040,8 @@
    "free": true,
    "site": "https://tappetovolantegallery.com/",
    "strip": ":?\\s*Group Show$",
-   "lat": 40.669035,
-   "lng": -73.993133
+   "lat": 40.669238,
+   "lng": -73.994119
   },
   {
    "name": "KAJE",
@@ -2065,8 +2065,8 @@
    "hours": "Th-Sa 12:00-18:00; Su 12:00-17:00",
    "free": true,
    "site": "https://courttree.com/",
-   "lat": 40.657083,
-   "lng": -74.007361
+   "lat": 40.657125,
+   "lng": -74.006418
   },
   {
    "name": "Welancora Gallery",
@@ -2154,8 +2154,8 @@
      "lng": -73.992349
     }
    ],
-   "lat": 40.67452,
-   "lng": -73.970479
+   "lat": 40.6724,
+   "lng": -73.96809
   },
   {
    "name": "5-50 Gallery",
@@ -2210,8 +2210,8 @@
     "local"
    ],
    "site": "https://www.transmitter.nyc/",
-   "lat": 40.706734,
-   "lng": -73.920421
+   "lat": 40.706354,
+   "lng": -73.921089
   },
   {
    "name": "Ortega y Gasset Projects",
@@ -2225,8 +2225,8 @@
     "local"
    ],
    "site": "https://www.oygprojects.com/",
-   "lat": 40.676301,
-   "lng": -73.986893
+   "lat": 40.674804,
+   "lng": -73.987927
   },
   {
    "name": "Longwood Art Gallery",
@@ -2269,8 +2269,8 @@
     "local"
    ],
    "site": "https://www.culturelablic.org/",
-   "lat": 40.747354,
-   "lng": -73.954852
+   "lat": 40.747556,
+   "lng": -73.954088
   },
   {
    "name": "Old Stone House",
@@ -2285,8 +2285,8 @@
     "local"
    ],
    "site": "https://theoldstonehouse.org/",
-   "lat": 40.672431,
-   "lng": -73.982668,
+   "lat": 40.673008,
+   "lng": -73.98462,
    "walk": true
   },
   {
@@ -2302,8 +2302,8 @@
     "local"
    ],
    "site": "https://powerhousearts.org/",
-   "lat": 40.676267,
-   "lng": -73.987102,
+   "lat": 40.676457,
+   "lng": -73.988543,
    "walk": true
   },
   {
@@ -2467,8 +2467,8 @@
    "mode": "text",
    "strip": "\\s*/\\s*$",
    "address": "132 E 68th St, New York, NY 10065",
-   "lat": 40.768219,
-   "lng": -73.965079
+   "lat": 40.767546,
+   "lng": -73.963895
   },
   {
    "name": "Hunter East Harlem Gallery",
@@ -2516,8 +2516,8 @@
    "address": "15 W 16th St, New York, NY 10011",
    "hours": "Mo-We 09:30-16:30; Th 09:30-20:00; Fr 10:00-14:00; Su 11:00-17:00",
    "free": true,
-   "lat": 40.737594,
-   "lng": -73.993124
+   "lat": 40.738071,
+   "lng": -73.993804
   },
   {
    "name": "American Jewish Historical Society",
@@ -2531,8 +2531,8 @@
    ],
    "address": "15 W 16th St, New York, NY 10011",
    "hours": "Mo-We 09:30-16:30; Th 09:30-20:00; Fr 10:00-14:00; Su 11:00-17:00",
-   "lat": 40.737594,
-   "lng": -73.993124
+   "lat": 40.738071,
+   "lng": -73.993804
   },
   {
    "name": "JTS Library",
@@ -2545,8 +2545,8 @@
     "history"
    ],
    "address": "3080 Broadway, New York, NY 10027",
-   "lat": 40.811852,
-   "lng": -73.961008
+   "lat": 40.812154,
+   "lng": -73.960305
   },
   {
    "name": "Art Students League of New York",
@@ -2645,8 +2645,8 @@
    ],
    "address": "1172 Amsterdam Ave, New York, NY 10027",
    "hours": "Th-Fr 12:00-17:00",
-   "lat": 40.807858,
-   "lng": -73.960384
+   "lat": 40.808272,
+   "lng": -73.960941
   },
   {
    "name": "Galleries at ISAW, NYU",
@@ -2706,8 +2706,8 @@
    "mode": "text",
    "address": "10 River Terrace, New York, NY 10282",
    "hours": "Tu-Fr 11:00-19:00; Sa 11:00-18:00",
-   "lat": 40.716241,
-   "lng": -74.016366
+   "lat": 40.715401,
+   "lng": -74.016061
   },
   {
    "name": "Hispanic Society Museum & Library",
@@ -2742,8 +2742,8 @@
    "site": "https://tenri.org/",
    "address": "43A W 13th St, New York, NY 10011",
    "hours": "Mo-Th 12:00-18:00; Sa 12:00-15:00",
-   "lat": 40.735947,
-   "lng": -73.995472
+   "lat": 40.736411,
+   "lng": -73.996095
   },
   {
    "name": "The Ukrainian Museum",
@@ -2765,8 +2765,8 @@
    "site": "https://folkartmuseum.org/",
    "address": "2 Lincoln Square, New York, NY 10023",
    "free": true,
-   "lat": 40.770507,
-   "lng": -73.980215
+   "lat": 40.773148,
+   "lng": -73.98139
   },
   {
    "name": "Print Center New York",
@@ -2859,8 +2859,8 @@
    "site": "https://www.sugarhillmuseum.org/",
    "link": "^/[a-z0-9-]+-the-[a-z0-9-]+$",
    "address": "898 St Nicholas Ave, New York, NY 10032",
-   "lat": 40.831208,
-   "lng": -73.941186
+   "lat": 40.830393,
+   "lng": -73.940947
   },
   {
    "name": "Derfner Judaica Museum + Art Collection",
@@ -2872,8 +2872,8 @@
    "address": "5901 Palisade Ave, Bronx, NY 10471",
    "hours": "Su-Th 10:30-16:30",
    "free": true,
-   "lat": 40.908287,
-   "lng": -73.909006
+   "lat": 40.910207,
+   "lng": -73.90873
   },
   {
    "name": "BronxArtSpace",
@@ -2901,8 +2901,8 @@
    "link": "^/art-ideas/(?!art-exhib)[^/?#]*[a-z0-9]/?$",
    "address": "1047 Amsterdam Ave, New York, NY 10025",
    "hours": "Mo-Sa 09:30-17:00; Su 12:00-17:00",
-   "lat": 40.803058,
-   "lng": -73.963712,
+   "lat": 40.803775,
+   "lng": -73.961788,
    "free": false
   },
   {
@@ -2975,8 +2975,8 @@
    "link": "^/programs/1-exhibitions/.+|^/programs/events/.+",
    "address": "231 11th Ave, New York, NY 10001",
    "hours": "Tu-Sa 11:00-19:00; Su 11:00-18:00",
-   "lat": 40.750547,
-   "lng": -74.00589,
+   "lat": 40.75097,
+   "lng": -74.007195,
    "free": true
   },
   {
@@ -2991,8 +2991,8 @@
    ],
    "address": "547 W 27th St, Suite 504, New York, NY 10001",
    "hours": "Tu-Sa 11:00-18:00",
-   "lat": 40.750823,
-   "lng": -74.003635,
+   "lat": 40.751354,
+   "lng": -74.004328,
    "free": true
   },
   {
@@ -3007,8 +3007,8 @@
    ],
    "address": "547 W 27th St, Suite 508, New York, NY 10001",
    "hours": "Tu-Sa 11:00-18:00",
-   "lat": 40.750823,
-   "lng": -74.003635,
+   "lat": 40.751354,
+   "lng": -74.004328,
    "free": true
   },
   {
@@ -3023,8 +3023,8 @@
    ],
    "address": "547 W 27th St, Suite 514, New York, NY 10001",
    "hours": "We-Sa 11:00-18:00",
-   "lat": 40.750823,
-   "lng": -74.003635,
+   "lat": 40.751354,
+   "lng": -74.004328,
    "free": true
   },
   {
@@ -3040,8 +3040,8 @@
    "skip": "The Exhibition will be on display|entry-header",
    "address": "548 W 28th St, Suite 540, New York, NY 10001",
    "hours": "Tu-Sa 12:00-18:00",
-   "lat": 40.751437,
-   "lng": -74.003484,
+   "lat": 40.751354,
+   "lng": -74.004328,
    "free": true
   },
   {
@@ -3074,8 +3074,8 @@
    "skip": "including small works",
    "address": "547 W 27th St, Suite 304, New York, NY 10001",
    "hours": "Tu-Sa 12:00-18:00",
-   "lat": 40.750823,
-   "lng": -74.003635,
+   "lat": 40.751354,
+   "lng": -74.004328,
    "free": true
   },
   {
@@ -3090,8 +3090,8 @@
    ],
    "address": "547 W 27th St, Suite 500, New York, NY 10001",
    "hours": "Tu 10:00-16:00; We-Sa 11:00-18:00",
-   "lat": 40.750823,
-   "lng": -74.003635,
+   "lat": 40.751354,
+   "lng": -74.004328,
    "free": true
   },
   {
@@ -3131,8 +3131,8 @@
    "mode": "text",
    "address": "63 Flushing Ave, Building 3, Suite 602, Brooklyn, NY 11205",
    "hours": "Mo-Fr 10:00-16:00",
-   "lat": 40.698067,
-   "lng": -73.974935
+   "lat": 40.698647,
+   "lng": -73.975398
   },
   {
    "name": "Lower East Side Printshop",
@@ -3193,8 +3193,8 @@
    "mode": "text",
    "address": "323 W 39th St, 3rd Floor, New York, NY 10018",
    "hours": "Tu-Fr 12:00-17:00",
-   "lat": 40.755664,
-   "lng": -73.991815
+   "lat": 40.756076,
+   "lng": -73.992338
   },
   {
    "name": "Penumbra Foundation",
@@ -3208,8 +3208,8 @@
    ],
    "address": "36 E 30th St, New York, NY 10016",
    "hours": "Mo-Fr 14:00-18:00",
-   "lat": 40.745079,
-   "lng": -73.984558
+   "lat": 40.744688,
+   "lng": -73.984056
   },
   {
    "name": "Austrian Cultural Forum New York",
@@ -3325,8 +3325,8 @@
    "site": "https://www.pace.edu/dyson/art-gallery",
    "address": "41 Park Row, New York, NY 10038",
    "hood": "Financial District",
-   "lat": 40.71131,
-   "lng": -74.008303,
+   "lat": 40.711656,
+   "lng": -74.006197,
    "manual": true
   },
   {
@@ -3373,8 +3373,8 @@
    "address": "476 5th Ave, New York, NY 10018",
    "hood": "Midtown West",
    "free": true,
-   "lat": 40.752275,
-   "lng": -73.981852,
+   "lat": 40.753202,
+   "lng": -73.98225,
    "manual": true
   },
   {
@@ -3396,8 +3396,8 @@
    "site": "https://wallach.columbia.edu/",
    "address": "615 W 129th St, New York, NY 10027",
    "hood": "Harlem",
-   "lat": 40.816486,
-   "lng": -73.958077,
+   "lat": 40.817002,
+   "lng": -73.958488,
    "manual": true
   },
   {
@@ -3495,8 +3495,8 @@
    "address": "447 W 17th St, New York, NY 10011",
    "hood": "Chelsea",
    "free": true,
-   "lat": 40.743477,
-   "lng": -74.00527
+   "lat": 40.743936,
+   "lng": -74.005927
   },
   {
    "name": "57W57 Arts",
@@ -3712,8 +3712,8 @@
    "address": "536 W 24th St, New York, NY 10011",
    "hood": "Chelsea",
    "free": true,
-   "lat": 40.748903,
-   "lng": -74.005142
+   "lat": 40.748886,
+   "lng": -74.005885
   },
   {
    "name": "Fridman Gallery",
@@ -3744,8 +3744,8 @@
    "address": "534 W 22nd St, New York, NY 10011",
    "hood": "Chelsea",
    "free": true,
-   "lat": 40.747382,
-   "lng": -74.005667
+   "lat": 40.747544,
+   "lng": -74.006393
   },
   {
    "name": "James Fuentes",
@@ -3795,8 +3795,8 @@
    "address": "521 W 21st St, New York, NY 10011",
    "hood": "Chelsea",
    "free": true,
-   "lat": 40.746693,
-   "lng": -74.005642
+   "lat": 40.747118,
+   "lng": -74.006188
   },
   {
    "name": "Kristen Lorello",
@@ -3889,8 +3889,8 @@
    "address": "537 W 27th St, New York, NY 10001",
    "hood": "Chelsea",
    "free": true,
-   "lat": 40.750706,
-   "lng": -74.003358
+   "lat": 40.751158,
+   "lng": -74.004073
   },
   {
    "name": "Nancy Hoffman Gallery",
@@ -3961,8 +3961,8 @@
    "address": "534 W 21st St, New York, NY 10011",
    "hood": "Chelsea",
    "free": true,
-   "lat": 40.746743,
-   "lng": -74.00607
+   "lat": 40.746928,
+   "lng": -74.006899
   },
   {
    "name": "Peninsula",
@@ -4260,8 +4260,8 @@
      "lng": -73.999944
     }
    ],
-   "lat": 40.747472,
-   "lng": -74.005882
+   "lat": 40.747654,
+   "lng": -74.006729
   },
   {
    "name": "Perrotin",
@@ -4334,8 +4334,8 @@
    "kind": "gallery",
    "free": true,
    "hours": "Tu-Sa 10:00-18:00",
-   "lat": 40.761516,
-   "lng": -73.97635
+   "lat": 40.762034,
+   "lng": -73.977195
   },
   {
    "name": "Sebastian Gladstone",
