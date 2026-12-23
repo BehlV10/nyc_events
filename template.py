@@ -2656,6 +2656,90 @@ def _drop_misdated_aggregator_listings(buckets, window_days=21):
     return dropped
 
 
+_GAP_SOURCE_RE = re.compile(r"(?i)^thotyssey\b")
+_GAP_KINDS = (("karaoke", r"karaoke|queeraoke|karao-kiki"), ("bingo", r"\bbingo"), ("trivia", r"trivia|triviya"), ("piano", r"\bpiano|pianist|sing-?along"),
+              ("brunch", r"brunch"), ("comedy", r"stand-?up|comedy"), ("game", r"game night|gayme|smash bros"), ("viewing", r"viewing party"))
+_GAP_STOP = set("""the and with for at in on of by new year years eve day nye christmas xmas holiday party parties night nights nightclub club bar lounge dance dancing dj djs
+    show shows host hosts hosted hosting spin spins present presents presented featuring feat live music performs perform weekly special guest guests open tba nyc york brooklyn queens
+    hells kitchen gogo boys drag queen queens plus other rotating include latin free entry tonight from more their this that over all every saturday saturdays friday fridays sunday sundays
+    monday mondays tuesday tuesdays wednesday wednesdays thursday thursdays 2026 2027 room downstairs upstairs celebration gay queer""".split())
+_GAP_DAYS = re.compile(r"(?i)\b(mon|tues|wednes|thurs|fri|satur|sun)days?\b")
+_GAP_NYE = re.compile(r"(?i)\bnye\b|new year'?s? ?eve")
+
+
+def _gap_words(text, venue_words):
+    return {w for w in re.findall(r"[a-z0-9]{3,}", _strip_accents((text or "").lower()).replace("'", ""))} - _GAP_STOP - venue_words
+
+
+def _gap_kind(text):
+    return next((k for k, rx in _GAP_KINDS if re.search(rx, text or "", re.I)), None)
+
+
+def _gap_venue(e):
+    return _memo(e, "_m_gapv", lambda: re.sub(r"\(.*?\)", "", _strip_accents((e.get("venue") or "").lower()).replace("'", "").replace("’", "")))
+
+
+def _gap_same_place(a, b):
+    va, vb = _gap_venue(a), _gap_venue(b)
+    if va and vb and not set(re.findall(r"\w+", va)) & set(re.findall(r"\w+", vb)):
+        return False
+    if "boxers" in va and "boxers" in vb:
+        return ("hk" in va.split()) == ("hk" in vb.split())
+    drop = {"hk", "nyc", "new", "york", "ny", "bar", "club", "the", "inn"}
+    wa, wb = sorted(([w for w in re.findall(r"\w+", v) if w not in drop] for v in (va, vb)), key=len)
+    # "Lips" is "Lips Drag Queen ShowPalace"; "Good Room" isn't "Good Judy"; "Metropolitan" isn't the museum
+    if not wa or wb[:len(wa)] != wa or set(wb[len(wa):]) & {"museum", "opera", "library", "church", "garden", "pool", "city", "park"}:
+        return False
+    ga, gb = _cached_geo(a), _cached_geo(b)
+    return not (ga and gb and ga.get("lat") and gb.get("lat")) or \
+        abs(ga["lat"] - gb["lat"]) <= DISTINCT_PIN_DEG and abs(ga["lng"] - gb["lng"]) <= DISTINCT_PIN_DEG
+
+
+def _gap_already_listed(e, other):
+    """Is `other`, at the same bar, the night Thotyssey's `e` describes? Titles rarely match ("Friday at Rawhide" is the
+    bar's "FRIDAY NIGHT 01.01.27"), so this goes by start time, kind of night, and the names in both."""
+    te, to = _event_local_time(e), _event_local_time(other)
+    if not te or not to:
+        return False
+    apart = abs((te - to).total_seconds()) / 60
+    if other.get("_time_unknown"):
+        apart = 0 if (te - timedelta(hours=6)).date() == to.date() else 999
+    if apart > 300:
+        return False
+    name, oname = e.get("name") or "", other.get("name") or ""
+    if _GAP_NYE.search(name) and _GAP_NYE.search(oname):
+        return True
+    kind, okind = _gap_kind(name), _gap_kind(oname)
+    if kind and okind:
+        return kind == okind and apart <= 150
+    vw = _gap_words(e.get("venue"), set()) | _gap_words(other.get("venue"), set())
+    if _gap_words(f"{name} {e.get('description')}", vw) & _gap_words(oname, vw):
+        return True
+    if kind or okind or _GAP_NYE.search(name) and not re.search(r"(?i)new year", oname):
+        return False   # the bar's usual Thursday is not its New Year's Eve party; karaoke upstairs is not the DJ downstairs
+    days = {d.lower() for d in _GAP_DAYS.findall(name)}
+    plain = not _gap_words(re.sub(r"(?i) at .*", "", name), vw)   # "Friday at ...", "DJ night at ..."
+    return apart <= 45 or apart <= 150 and (plain or bool(days & {d.lower() for d in _GAP_DAYS.findall(oname)}))
+
+
+def _drop_filled_gaps(buckets):
+    """Thotyssey lists every queer bar in the city by hand. Keep only the nights no other source has."""
+    dropped = 0
+    for day, events in list(buckets.items()):
+        mine = [e for e in events if _GAP_SOURCE_RE.search(e.get("_source_venue") or "")]
+        if not mine:
+            continue
+        near = [o for d in (day - timedelta(days=1), day, day + timedelta(days=1)) for o in buckets.get(d, ())
+                if o.get("venue") and not o.get("film_only") and not _GAP_SOURCE_RE.search(o.get("_source_venue") or "")]
+        gone = set()
+        for e in mine:
+            if any(_gap_same_place(e, o) and _gap_already_listed(e, o) for o in near):
+                gone.add(id(e))
+        buckets[day] = [e for e in events if id(e) not in gone]
+        dropped += len(gone)
+    return dropped
+
+
 # Sister rooms a few doors apart that share artists, owners and a TicketWeb account: a show at
 # one is never the same show at the other, though their pins nearly touch.
 NEIGHBOR_VENUE_PAIRS = ({"small", "mezzrow"},)
@@ -3857,6 +3941,7 @@ def group_by_date(results, include_film_only=False):
                 else:
                     buckets.setdefault(key, []).append(entry)
     _drop_misdated_aggregator_listings(buckets)
+    _drop_filled_gaps(buckets)
     word_freq = title_word_freq([e for evs in buckets.values() for e in evs])
     for date_key, events in list(buckets.items()):
         events.sort(key=event_sort_key)

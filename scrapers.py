@@ -9453,7 +9453,10 @@ def scrape_sobs(url, ua):
                 titu_el = card.select_one(".ecard_titu")
                 if not titu_el:
                     continue
-                title = titu_el.get_text(strip=True)
+                small = titu_el.find("small")   # "Presented by ...", a tagline
+                if small:
+                    small.extract()
+                title = titu_el.get_text(" ", strip=True).rstrip(".")
                 if not title:
                     continue
 
@@ -14156,9 +14159,60 @@ def scrape_another_world(url, ua, venue="Another World", address="629 Nostrand A
     return _dedupe_future(events)
 
 
-def scrape_wix_events(url, ua, venue=None, address=None, event_path="/event-details/"):
+WIX_SITEMAP_DAYS, WIX_SITEMAP_PAGES = 21, 60
+
+
+def _wix_unlisted_pages(origin, listed, ua, today=None):
+    """Event pages that a cut-short list leaves out, from the site's own sitemap: repeats dated in their address in the
+    next three weeks, and undated pages (specials) changed in the last six weeks."""
+    today = today or datetime.now(EASTERN).date()
+    _status, text = fetch_text(f"{origin}/event-pages-sitemap.xml", headers={"User-Agent": ua})
+    soon = []
+    for block in re.findall(r"<url>(.*?)</url>", text, re.S):
+        loc = re.search(r"<loc>\s*(.*?)\s*</loc>", block)
+        if not loc or loc.group(1) in listed:
+            continue
+        on = re.search(r"-(20\d\d-\d\d-\d\d)-\d\d-\d\d$", loc.group(1))
+        changed = re.search(r"<lastmod>\s*(\d{4}-\d\d-\d\d)", block)
+        if on and today.isoformat() <= on.group(1) <= (today + timedelta(days=WIX_SITEMAP_DAYS)).isoformat():
+            soon.append((on.group(1), loc.group(1)))
+        elif not on and changed and changed.group(1) >= (today - timedelta(days=42)).isoformat():
+            soon.append(("", loc.group(1)))   # specials first
+    return [u for _, u in sorted(soon)][:WIX_SITEMAP_PAGES]
+
+
+def _wix_event_page(url, ua, venue=None, address=None):
+    """The one event a Wix event page describes, or None (cancelled, no date)."""
+    _status, text = fetch_text(url, headers={"User-Agent": ua})
+    for block in re.findall(r"<script[^>]*ld\+json[^>]*>(.*?)</script>", text, re.S):
+        try:
+            n = json.loads(block)
+        except ValueError:
+            continue
+        if not isinstance(n, dict) or n.get("@type") != "Event" or not n.get("name") or not n.get("startDate") \
+                or re.search(r"Cancel|Postpone", str(n.get("eventStatus"))):
+            continue
+        place = n.get("location") or {}
+        where = place.get("address")
+        dt = _local_iso_to_utc(n["startDate"])
+        if dt is None:
+            return None
+        e = {"name": html.unescape(n["name"]).strip(), "date": dt.isoformat(), "url": url, "venue": venue or place.get("name"), "price": None}
+        if address or isinstance(where, str):
+            e["address"] = address or where.replace(", USA", "")
+        if n.get("description"):
+            e["description"] = clean_description(str(n["description"])[:600])
+        img = _extract_image_url(n.get("image"))
+        if img:
+            e["image"] = img
+        return e
+    return None
+
+
+def scrape_wix_events(url, ua, venue=None, address=None, event_path="/event-details/", whole=False):
     """Wix Events widget: the page's warmup data embeds {"events":{"events":[...]}} with
-    title, slug, scheduling.config.startDate (UTC) and a location."""
+    title, slug, scheduling.config.startDate (UTC) and a location. `whole`: the list on the page stops
+    after about 20, so read the rest from the sitemap."""
     _status, text = fetch_text(url, headers={"User-Agent": ua})
     dec = json.JSONDecoder()
     origin = "{0.scheme}://{0.netloc}".format(urlparse(url))
@@ -14197,6 +14251,18 @@ def scrape_wix_events(url, ua, venue=None, address=None, event_path="/event-deta
             if img_url:
                 e["image"] = img_url
             events.append(e)
+    if whole and '"hasMore":true' in text:
+        try:
+            pages = _wix_unlisted_pages(origin, {e["url"] for e in events}, ua)
+        except Exception:
+            pages = []   # keep what the page itself lists
+        def read(page):
+            try:
+                return _wix_event_page(page, ua, venue, address)
+            except Exception:
+                return None
+        with ThreadPoolExecutor(3) as pool:
+            events += [e for e in pool.map(read, pages) if e]
     return _dedupe_future(events)
 
 
@@ -17911,12 +17977,8 @@ def scrape_listed_bar(url, ua, site, venue, address=None):
     return _dedupe_future(list(seen.values()))
 
 
-MATO_BARS = {v: f"https://ma.to/venue/{h}" for v, h in (("Henrietta Hudson", "henriettahudson"), ("The Dickens", "thedickensnyc"),
-             ("KWEEN Astoria", "kweenastoria"), ("Oberon", "oberonnyc"), ("Icon Astoria", "iconastoria"))}
-
-
 def scrape_thotyssey(url, ua):
-    """Nights at the bars in nightlife_readers.THOTYSSEY_BARS, from the public calendar page: this month's and next month's."""
+    """Every New York night on Thotyssey's public calendar page: this month's and next month's. Doubles go in template._drop_filled_gaps."""
     import nightlife_readers as n
     events = n.parse_thotyssey(fetch_text(url, headers={"User-Agent": ua})[1], url)
     if not events:
@@ -17926,13 +17988,6 @@ def scrape_thotyssey(url, ua):
         events += n.parse_thotyssey(fetch_text(f"{url}?startms={later}", headers={"User-Agent": ua})[1], url)
     except Exception as e:
         print(f"  Thotyssey: next month could not be read ({e})")
-    for bar, page in MATO_BARS.items():
-        mine = [e for e in events if e["venue"] == bar]
-        try:
-            keep = n.not_already_listed(mine, scrape_listed_bar(page, ua, "mato", bar))
-        except Exception:
-            keep = []   # without its ma.to list we can't tell which nights are doubles
-        events = [e for e in events if e["venue"] != bar] + keep
     return _dedupe_future(events)
 
 
@@ -21151,7 +21206,7 @@ DIRECT_CALENDARS = [
     {"name": "Le Bain (own schedule)", "url": "https://www.lebainnewyork.com/", "ua": UA_CHROME, "scraper": scrape_le_bain,
      "default_category": "clubbing", "kwargs": {}},
     {"name": "The Monster (own calendar)", "url": "https://www.spunknyc.com/monster-reservations", "ua": UA_CHROME, "scraper": scrape_wix_events,
-     "default_category": "clubbing", "kwargs": {"venue": "The Monster", "address": "80 Grove St, New York, NY 10014", "event_path": "/events/"}},
+     "default_category": "clubbing", "kwargs": {"venue": "The Monster", "address": "80 Grove St, New York, NY 10014", "event_path": "/events/", "whole": True}},
     {"name": "Baby's All Right (Eventim)", "url": "https://wl.eventim.us/BabysAllRightBrooklyn", "ua": UA_CHROME, "scraper": scrape_tv_eye,
      "default_category": "music", "kwargs": {"venue": "Baby's All Right", "address": "146 Broadway, Brooklyn, NY 11211"}},
     {"name": "Lucinda's (own calendar)", "url": "https://www.lucindasnyc.com/", "ua": UA_CHROME, "scraper": scrape_lucindas,
@@ -21332,7 +21387,7 @@ DIRECT_CALENDARS = [
      "kwargs": {"site": "gathry", "venue": "Metropolitan", "address": "559 Lorimer St, Brooklyn, NY 11211"}},
     {"name": "Mission Nightclub (Discotech)", "url": "https://app.discotech.me/new-york/mission-nightclub", "ua": UA_CHROME, "scraper": scrape_listed_bar, "default_category": "clubbing",
      "kwargs": {"site": "discotech", "venue": "Mission Nightclub", "address": "229 W 28th St, New York, NY 10001"}},
-    # Bars whose nights are only on Instagram (The Ritz, The Cock, True Colors...); allowed by its robots.txt, checked 2026-12-22
+    # Fills in bars and nights nobody else lists (The Ritz, The Cock, True Colors...); allowed by its robots.txt, checked 2026-12-22
     {"name": "Thotyssey nightlife calendar", "url": "https://tockify.com/thotyssey/monthly", "ua": UA_CHROME, "scraper": scrape_thotyssey, "default_category": "clubbing"},
     {"name": "Rise Bar (own weekly page)", "url": "https://www.risebarnyc.com/weekly", "ua": UA_CHROME, "scraper": scrape_nightlife_page, "default_category": "clubbing",
      "kwargs": {"reader": "rise", "venue": "Rise Bar"}},

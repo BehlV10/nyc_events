@@ -376,9 +376,11 @@ def parse_listed(page, url, venue, address=None):
     return events
 
 
-# --- Thotyssey: a hand-kept calendar of queer nightlife, for bars that publish their nights nowhere else -----------------
+# --- Thotyssey: a hand-kept calendar of queer nightlife all over the city -------------------------------------------------
+# It only fills gaps: template._drop_filled_gaps drops a night of its that another source already lists.
 # Its robots.txt closes the /api/ feed but not the public calendar pages, which carry every night as schema.org data.
-# bar name in our listings: (its name there, address). Its own address for The Ritz is wrong.
+# bar name in our listings: (its names there, address; None = as it says). Other places keep the name it gives.
+# Its own address for The Ritz is wrong.
 THOTYSSEY_BARS = {
     "The Ritz": (r"(?:the )?ritz", "369 W 46th St, New York, NY 10036"),
     "The Cock": (r"(?:the )?cock", "93 2nd Ave, New York, NY 10003"),
@@ -410,24 +412,45 @@ THOTYSSEY_BARS = {
     "Someday Bar": (r"someday(?: bar)?(?: nyc)?", "364 Atlantic Ave, Brooklyn, NY 11217"),
     "Sandy Jack's": (r"sandy jack'?s", "683 5th Ave, Brooklyn, NY 11215"),
     "Albatross": (r"albatross(?: bar)?", "36-19 24th Ave, Astoria, NY 11103"),
-    # these list some of their nights on ma.to, which is read first; only nights it lacks are taken from here
     "Henrietta Hudson": (r"henrietta hudson", "438 Hudson St, New York, NY 10014"),
     "The Dickens": (r"(?:the )?dickens", "783 8th Ave, New York, NY 10036"),
     "KWEEN Astoria": (r"kween(?: astoria)?", None),
     "Oberon": (r"oberon", "196 N 10th St, Brooklyn, NY 11211"),
     "Icon Astoria": (r"icon(?: bar| astoria)?", "31-84 33rd St, Astoria, NY 11106"),
+    "The Eagle NYC": (r"(?:the )?eagle(?: nyc)?", None),
+    "Playhouse Bar": (r"playhouse(?: bar)?", None),
+    "Hardware Bar": (r"hardware(?: bar)?", None),
+    "HUSH HK": (r"hush(?: hk)?", None),
+    "The Stonewall Inn": (r"(?:the )?stonewall(?: inn)?", None),
+    "Industry Bar": (r"industry(?: bar)?", None),
+    "Phoenix Bar": (r"phoenix(?: bar)?", None),
+    "Rise Bar": (r"rise(?: bar| new york)?", None),
+    "Rockbar NYC": (r"rockbar(?: nyc)?", None),
+    "Club Rawhide": (r"(?:club )?rawhide", "250 W 26th St, New York, NY 10001"),
+    "Balcon Salon": (r"balcon(?: salon)?", "674 9th Ave, New York, NY 10036"),
+    "Boxers NYC": (r"boxers(?: nyc| chelsea)?", "37 W 20th St, New York, NY 10011"),
+    "Boxers HK": (r"boxers hk", "735 9th Ave, New York, NY 10019"),
+    "Metropolitan": (r"metro(?:politan)?(?: bar)?", "559 Lorimer St, Brooklyn, NY 11211"),
+    "T Lounge": (r"t lounge|134 9th ave", "134 9th Ave, New York, NY 10011"),
 }
 _JUST_OPEN = re.compile(r"(?i)^(?:drink specials at\b(?!.*\bdj)|.*\bserves drinks\b|a beer blast\b|(?:enjoy|have) drinks\b|drinks at\b|.*\bneighborhood bar\b|"
-                        r".*\bis served nightly\b|.*\bopen for business\b|watch bartenders\b)")
-# nights we already read from the bar's own page, a trivia host or Eventbrite
-_READ_ELSEWHERE = {"KWEEN Astoria": r"brunch", "Lips": r"divas|bingo", "Sandy Jack's": r"trivia"}
+                        r".*-centric bar\b|.*\bis served nightly\b|.*\bopen for business\b|watch bartenders\b)")
+_NYC_ZIP = re.compile(r"1(?:0[0-4]|1[1-46])\d\d|1100[45]")
+
+
+def _thotyssey_bar(name):
+    return next((b for b, (rx, _) in THOTYSSEY_BARS.items() if name and re.fullmatch(rx, name.strip(), re.I)), None)
 
 
 def _thotyssey_kind(name, about):
     """Its one-line notes say what a night is: 'X hosts a show', 'DJ Y spins', 'Latin party'."""
-    both = re.sub(r"(?i)atlas social clu?b", "", f"{name} {about}")   # the bar's name isn't a social
-    if re.search(r"(?i)\b(?:dinner shows?|drag brunch)\b", about) and "karaoke" not in both.lower():
+    both = re.sub(r"(?i)atlas social cl?ub", "", f"{name} {about}")   # the bar's name isn't a social
+    if re.search(r"(?i)stand-?up|comedy", both):
+        return "comedy"
+    if re.search(r"(?i)\b(?:dinner shows?|drag brunch|drag revue|variety show|divas night)\b", both) and "karaoke" not in both.lower():
         return "theater"
+    if re.search(r"(?i)\bjazz\b|\bat (?:54 Below|Palladium|Birdland|The Cutting Room|Beacon Theatre)|^pianist .* performs", about) and "karaoke" not in both.lower():
+        return "music"
     if re.search(r"(?i)karaoke|viewing|pianist|piano|crafting|movie|\bgames?\b|music video|draw\b|social\b|early evening", both):
         return "party"
     if re.search(r"(?i)\bhosts? an? (?:\w+ )?show|\bperforms?\b|drag (?:competition|tribute|show)|\bcabaret\b", about) and not re.search(r"(?i)\bspins?\b|\bparty\b", about):
@@ -440,14 +463,20 @@ def parse_thotyssey(page, url):
     for n in _ld_nodes(page):
         if n.get("@type") != "Event" or re.search(r"Cancel|Postpone", str(n.get("eventStatus"))):
             continue
-        there = str((n.get("location") or {}).get("name") or "").replace("’", "'").strip()
-        bar = next((b for b, (rx, _) in THOTYSSEY_BARS.items() if re.fullmatch(rx, there, re.I)), None)
+        place = n.get("location") or {}
+        at = place.get("address") or {}
+        there = str(place.get("name") or "").replace("’", "'").strip()
         name = " ".join(str(n.get("name") or "").replace("’", "'").replace("Karoake", "Karaoke").split())
         about = " ".join(str(n.get("description") or "").split())
-        said = re.search(r"(?i) at (?:the )?([\w' ]+)$", name)
-        if not bar or _JUST_OPEN.search(about) or re.search(_READ_ELSEWHERE.get(bar, "(?!)"), name, re.I) or \
-                said and not re.search(rf"(?i)^{THOTYSSEY_BARS[bar][0]}", said.group(1)):
-            continue   # a night filed under the wrong bar ("Open Call at Balcon" at The Ritz) is one we can't place
+        # the title says where it is; a few nights are filed under another bar ("Open Call at Balcon" at The Ritz)
+        said = re.split(r"(?i) at (?:the )?(?!.* at )", name)[-1] if re.search(r"(?i) at ", name) else ""
+        titled, filed = _thotyssey_bar(said), _thotyssey_bar(there)
+        bar = titled or filed or there
+        if not bar or at.get("addressRegion") != "NY" or not _NYC_ZIP.fullmatch(str(at.get("postalCode") or "")) or _JUST_OPEN.search(about) or \
+                re.match(r"(?i)(?:tonight|evening) at ", name) and not re.search(r"(?i)\bDJs?\b|party|perform|\bhosts?\b|sing\b|shows?\b", about):
+            continue
+        address = THOTYSSEY_BARS.get(bar, (None, None))[1] or ", ".join(
+            str(x) for x in (at.get("streetAddress"), at.get("addressLocality"), f"NY {at.get('postalCode')}") if x)
         when = datetime.fromisoformat(n["startDate"]).astimezone(EASTERN)
         if (bar, name, when) in seen or _wrong_day(name, when):
             continue
@@ -456,7 +485,7 @@ def parse_thotyssey(page, url):
             name = "Latin Party" + name[name.index(" at "):]   # "Tuesdays at Viva La Heights" says nothing on a card
         if bar == "Marie's Crisis" and name.lower().startswith("tonight at"):
             name = "Piano Sing-Along at Marie's Crisis"
-        e = _night(name, when.date(), (when.hour, when.minute), n.get("url") or url, bar, THOTYSSEY_BARS[bar][1], about)
+        e = _night(name, when.date(), (when.hour, when.minute), n.get("url") or url, bar, address, about)
         if e["category"] != "gaming":
             e["category"] = _thotyssey_kind(name, about)
         end = datetime.fromisoformat(n["endDate"]) if n.get("endDate") else None
@@ -464,9 +493,3 @@ def parse_thotyssey(page, url):
             e["end"] = n["endDate"]
         events.append(e)
     return events
-
-
-def not_already_listed(events, listed):
-    """Drop a night when the same bar already has one starting within two hours."""
-    at = lambda e: datetime.fromisoformat(e["date"])
-    return [e for e in events if not any(x["venue"] == e["venue"] and abs(at(x) - at(e)) <= timedelta(hours=2) for x in listed)]
