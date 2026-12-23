@@ -63,6 +63,31 @@ class CategoryBuckets(unittest.TestCase):
         self.assertEqual(set(scrapers.LEGACY_BUCKETS["Social & community"]),
                          {"Games & trivia", "Food & drink", "Community"})
 
+    def test_home_page_order(self):
+        self.assertEqual([b for b, _ in scrapers.CATEGORY_BUCKETS], [
+            "Music & nightlife", "Stage", "Arts & culture", "Food & drink", "Markets & Festivals", "Games & trivia",
+            "Outdoors & active", "Community", "Kids & Family", "Dance Classes", "Classes & Services",
+            "Ticketed Experiences", "Boat Parties & Cruises", "Tech & Startups", "Deals & Specials"])
+
+
+class StageOrder(unittest.TestCase):
+    def test_same_start_goes_one_off_then_weekly_then_run(self):
+        import re
+        from datetime import datetime, timedelta
+        from zoneinfo import ZoneInfo
+        import template
+        day = (datetime.now(ZoneInfo("America/New_York")) + timedelta(days=1)).replace(minute=0, second=0, microsecond=0)
+        shows = [("Alpha Musical", 20, range(6)), ("Bravo Showcase", 20, (0, 7, 14)), ("Zulu Solo Play", 20, (0,)),
+                 ("Early Musical", 19, range(6)), ("Late Solo Play", 21, (0,))]
+        events = [{"name": n, "venue": f"{n} Theater", "category": "theater", "url": f"https://x.com/{i}/{d}",
+                   "date": (day.replace(hour=h) + timedelta(days=d)).isoformat()}
+                  for i, (n, h, days) in enumerate(shows) for d in days]
+        html = template.render_page({"generated_at": day.isoformat(), "venues": [
+            {"venue": "Feed", "url": "https://x.com", "events": events}]})
+        section = html.split(f'data-date="{day.date().isoformat()}"', 1)[1].split("</section>", 1)[0]
+        names = [n for n in re.findall(r">([^<>]+)</a>", section) if n in {s[0] for s in shows}]
+        self.assertEqual(names, ["Early Musical", "Zulu Solo Play", "Bravo Showcase", "Alpha Musical", "Late Solo Play"])
+
 
 class HubLinks(unittest.TestCase):
     def test_hub_links_name_current_buckets(self):
