@@ -94,6 +94,16 @@ class EventPagesTest(unittest.TestCase):
             self.assertIn("noindex", day_html)
             self.assertIn("Late Show", day_html)
 
+    def test_a_bad_character_stops_no_page(self):
+        for _day, evs in self.dated:
+            for e in evs:
+                e["about"] = e["description"] = "The social where music is the prior\ud835"
+        with tempfile.TemporaryDirectory() as d:
+            _written, sitemap = event_pages.write_event_pages(d, self.dated, SITE)
+            self.assertEqual(len(sitemap), len(self.pages))
+            for path, _cf, _pr in sitemap:
+                self.assertTrue(os.path.isfile(os.path.join(d, path, "index.html")))
+
     def test_cap(self):
         pages = event_pages.event_page_index(self.dated, max_pages=1)
         self.assertEqual(len(pages), 1)
