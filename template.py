@@ -61,6 +61,7 @@ from scrapers import (
 from holiday_themes import HOLIDAYS, HOLIDAY_KEYS, greeting_html, holiday_calendar, holiday_on, holiday_theme_css
 from lgbtq import is_lgbtq_event
 from newsletter import PAGE_SLUG as NEWSLETTER_SLUG, newsletter_signup_html
+import area_pick
 import clean_layout
 import ux_home
 from light_theme import LIGHT_THEME_CSS
@@ -8357,7 +8358,9 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     const CITY_LABELS_MAP = {json.dumps(city_labels)};
     let activeSubarea = 'all';
     let renderedSubareaCity = null;
-    // My Schedule: starred cards, kept in this browser. Keys are built from the card itself
+    const uxAllAreas = checked => !checked.length || isAllBoroughs(checked), uxSetAllAreas = setAllBoroughs;
+    const uxLine = () => '', uxClearLine = () => {{}};   // no subway line filter here
+{area_pick.JS}    // My Schedule: starred cards, kept in this browser. Keys are built from the card itself
     // (day|start|title), so the page doesn't carry an id on every event.
     let starredOnly = false;
     let starredEvents = new Set();
@@ -9517,69 +9520,6 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
       panel.style.display = 'block';
     }}
 
-    function renderSubareaChips(city) {{
-      if (!subareaBar) return;
-      if (!city || city === 'all' || !SUBAREAS_DATA[city]) {{
-        subareaBar.style.display = 'none';
-        subareaBar.innerHTML = '';
-        renderedSubareaCity = null;
-        activeSubarea = 'all';
-        return;
-      }}
-
-      if (renderedSubareaCity === city) {{
-        subareaBar.querySelectorAll('.sub-chip').forEach(b => {{
-          b.classList.toggle('active', b.dataset.subarea === activeSubarea);
-        }});
-        return;
-      }}
-
-      renderedSubareaCity = city;
-      const subs = SUBAREAS_DATA[city] || [];
-      const cityLabel = (CITY_LABELS_MAP && CITY_LABELS_MAP[city]) || city;
-      let html = `<button type="button" class="sub-chip ${{activeSubarea === 'all' ? 'active' : ''}}" data-subarea="all">📍 All ${{cityLabel}}</button>`;
-      subs.forEach(s => {{
-        const slug = s[0];
-        const name = s[1];
-        const icon = s[2] || '📍';
-        const isAct = (activeSubarea === slug);
-        html += `<button type="button" class="sub-chip ${{isAct ? 'active' : ''}}" data-subarea="${{slug}}">${{icon}} ${{name}}</button>`;
-      }});
-      subareaBar.innerHTML = html;
-      subareaBar.style.display = 'flex';
-
-      subareaBar.querySelectorAll('.sub-chip').forEach(btn => {{
-        btn.addEventListener('click', () => {{
-          const targetSub = btn.dataset.subarea;
-          if (activeSubarea === targetSub && targetSub !== 'all') {{
-            activeSubarea = 'all';
-          }} else {{
-            activeSubarea = targetSub;
-          }}
-          subareaBar.querySelectorAll('.sub-chip').forEach(b => {{
-            b.classList.toggle('active', b.dataset.subarea === activeSubarea);
-          }});
-          apply();
-        }});
-      }});
-    }}
-
-    function updateLocChipsUI() {{
-      const checkedCities = Array.from(cityBoxes).filter(b => b.checked).map(b => b.value);
-      locChips.forEach(chip => {{
-        const city = chip.dataset.city;
-        if (city === 'all') {{
-          chip.classList.toggle('active', isAllBoroughs(checkedCities) || checkedCities.length === 0);
-        }} else {{
-          chip.classList.toggle('active', checkedCities.length === 1 && checkedCities[0] === city);
-        }}
-      }});
-      if (checkedCities.length === 1) {{
-        renderSubareaChips(checkedCities[0]);
-      }} else {{
-        renderSubareaChips('all');
-      }}
-    }}
 
     function updateSearchUI() {{
       const val = searchInput.value.trim();
@@ -9650,7 +9590,8 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
 
       const checkedCities = Array.from(cityBoxes).filter(b => b.checked).map(b => b.value);
       if (checkedCities.length > 0 && !isDefaultCities(checkedCities)) params.set('city', checkedCities.join(','));
-      if (activeSubarea && activeSubarea !== 'all') params.set('sub', activeSubarea);
+      // With neighborhoods picked the link always names the boroughs too: the others show whole
+      if (uxHoods().length) {{ params.set('city', checkedCities.join(',')); params.set('sub', uxHoods().join(',')); }}
 
       const allRecurs = Array.from(recurBoxes).map(b => b.value);
       const checkedRecurs = Array.from(recurBoxes).filter(b => b.checked).map(b => b.value);
@@ -9768,6 +9709,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
 
         if (params.has('sub')) {{
           activeSubarea = params.get('sub');
+          uxFixHoods(params.has('city'));
         }} else {{
           activeSubarea = 'all';
         }}
@@ -10015,7 +9957,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
               const venueOk = venues.has(m.venue) || (!!m.presenter && venues.has(m.presenter));
               const recurOk = recurs.has(m.recur);
               const cityOk = cities.has(m.city);
-              const subareaOk = (activeSubarea === 'all') || (m.subarea === activeSubarea);
+              const subareaOk = uxHoodOk(m.city, m.subarea);
               const freeOk = !freeOnly || m.free;
               const lgbtqOk = !lgbtqOnly || m.lgbtq;
               const picksOk = !picksOnly || li.dataset.highlight === 'true';
@@ -10234,7 +10176,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
             const venueOk = venues.has(li.dataset.venue) || (li.dataset.presenter && venues.has(li.dataset.presenter));
             const recurOk = recurs.has(li.dataset.recur);
             const cityOk = cities.has(li.dataset.city);
-            const subareaOk = (activeSubarea === 'all') || (li.dataset.subarea === activeSubarea);
+            const subareaOk = uxHoodOk(li.dataset.city, li.dataset.subarea);
             const freeOk = !freeOnly || li.dataset.free === 'true';
             const lgbtqOk = !lgbtqOnly || li.dataset.lgbtq === 'true';
             const picksOk = !picksOnly || li.dataset.highlight === 'true';
@@ -10634,26 +10576,6 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     window.addEventListener('hashchange', () => {{
       hashToState();
       apply(false);
-    }});
-
-    locChips.forEach(chip => {{
-      chip.addEventListener('click', () => {{
-        const targetCity = chip.dataset.city;
-        activeSubarea = 'all';
-        if (targetCity === 'all') {{
-          setAllBoroughs();
-        }} else {{
-          const checked = Array.from(cityBoxes).filter(b => b.checked).map(b => b.value);
-          if (checked.length === 1 && checked[0] === targetCity) {{
-            setAllBoroughs();
-          }} else {{
-            cityBoxes.forEach(b => {{
-              b.checked = (b.value === targetCity);
-            }});
-          }}
-        }}
-        apply();
-      }});
     }});
 
     // Collapsible borough and category/bucket sections on click (delegated so deferred days work too)
