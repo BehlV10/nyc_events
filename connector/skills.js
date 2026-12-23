@@ -46,10 +46,15 @@ the next two weeks; listings refresh at least twice a day.
   \`neighborhood\`.
 - **Categories** are broad: \`music\`, \`comedy\`, \`clubbing\`, \`theater\`, \`film\`, \`art\`, \`family\`, \`food\`,
   \`markets\`, \`dance\`, \`sports\`, \`outdoors\`, \`books\`, \`gaming\`, \`community\` and more (\`list_categories\`
-  gives the live list). Genres and formats are keywords, not categories: jazz = \`category: "music"\` +
-  \`query: "jazz"\`; trivia, karaoke, drag, open mic, salsa, techno = \`query\`.
+  gives the live list). In NYC, \`category: "dance parties"\` is every club night, rave, DJ night, day party and dance
+  social on the site's Dance Parties page; prefer it to \`clubbing\`, which misses about a third of them. Add \`genre\`
+  (\`house\`, \`techno\`, \`electronic\`, \`latin\`, \`afrobeats\`, \`bollywood\`, \`hiphop\`, \`goth\`...) for one style, and say
+  how many parties list no genre when the result does. Other genres and formats are keywords, not categories: jazz = \`category: "music"\` +
+  \`query: "jazz"\`; trivia, karaoke, drag, open mic, salsa = \`query\`.
 - **Price:** \`free_only: true\` for free; \`max_price\` for a budget (events with no listed price are left
   out, so mention that if results look thin).
+- **Long lists:** a result holds at most 50. When it has a \`next_page\`, call again with that \`page\` and the same
+  arguments to go on. Only fetch every page when the person wants the full list; use \`sort: "time"\` for that.
 - Start specific. If nothing comes back, widen one thing at a time: drop the keyword, then the
   neighborhood (keep the area), then try the next day or the whole weekend. Say what you widened.
 

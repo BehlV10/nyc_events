@@ -16,7 +16,7 @@ Settings → Connectors → **Add custom connector** → paste the endpoint URL.
 
 | Tool | What it does |
 | --- | --- |
-| `search_events` | Date words (today, tonight, this weekend, a weekday, YYYY-MM-DD) + area, neighborhood, category, free/max price, keywords |
+| `search_events` | Date words (today, tonight, this weekend, a weekday, YYYY-MM-DD) + area, neighborhood, category, dance genre, free/max price, keywords, pages |
 | `events_near` | Events within a radius of lat/lng or a neighborhood/venue name, nearest first (SF places use fixed centres from `places.js`) |
 | `make_reddit_post` | A neighborhood, area or city over up to 14 days as a Reddit post (title + Markdown). Keeps the strongest (`rank` in the day files, from `event_rank.py`), leaves out routine listings, sold-out events and links posts avoid, and says how many. Text only: it never posts |
 | `get_event` | One listing by id |
@@ -37,6 +37,15 @@ match, picked in this order: NYC neighborhood page, category hub, borough/city/r
 `/this-weekend/`, else the city's calendar (`PAGES` in `worker.js` maps categories and areas to each site's hub
 paths). NYC events on a venue page also carry `venue_page` (from the day files' `venue_slug`, which
 `export_api.py` copies from `venue_pages.venue_index`).
+
+**Dance parties (NYC).** `category: "dance parties"` is the list on `/dance-parties/`, across the categories the feeds
+use (clubbing, music, party, cruises...). `export_api.dance_genres` marks each one in the day files with `dance`, its
+genre keys from `dance_hub.py` (`[]` when no genre is known), after merging parties listed twice; `genre` filters on
+it. Sold-out parties stay in, marked. Boston and SF have no marks: there the category falls back to `clubbing`, and
+`genre` is refused.
+
+**Pages.** `search_events` and `events_near` return up to 50 (`limit`) and take `page`; results carry `total`, `page`,
+`pages` and `next_page` (null on the last). A range is still at most 14 days.
 
 ## Usage counts
 
