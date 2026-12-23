@@ -19,10 +19,20 @@ _NOT_A_PRICE = re.compile(r"(?i)^(?:item min\.?|(?:live band|latin dance|dance (
 _NOT_ENTRY = re.compile(r"(?i)\b(?:vip|tables?|booths?|bottles?|parking|coat ?check|donation)\b")
 
 
+def _price_from_markup(text):
+    """"$24–109" out of a price field that holds a block of HTML (NYU's ticket table), or None."""
+    import scrapers as S
+    amounts = sorted(float(a.replace(",", "")) for a in re.findall(r"\$\s?(\d[\d,]*(?:\.\d{1,2})?)", text.split("Save $")[0]))
+    return S._format_price_range(amounts[0], amounts[-1]) if amounts else None
+
+
 def drop_non_prices(results):
     n = 0
     for r in results:
         for e in r.get("events") or []:
+            if "<" in str(e.get("price") or ""):
+                e["price"] = _price_from_markup(e["price"])
+                n += 1
             if _NOT_A_PRICE.match(str(e.get("price") or "").strip()):
                 e["price"] = None
                 n += 1

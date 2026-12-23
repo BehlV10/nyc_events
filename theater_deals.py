@@ -585,6 +585,8 @@ CSS = """
   .td-kind { font-size:10.5px; font-weight:800; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); }
   .td-rush .td-kind { color:#f59e0b; } .td-lottery .td-kind { color:#a78bfa; } .td-sro .td-kind { color:#34d399; }
   .td-todaytix .td-kind { color:#f472b6; } .td-deal .td-kind { color:#60a5fa; }
+  [data-theme="light"] .td-rush .td-kind { color:#b45309; } [data-theme="light"] .td-lottery .td-kind { color:#6d28d9; } [data-theme="light"] .td-sro .td-kind { color:#047857; }
+  [data-theme="light"] .td-todaytix .td-kind { color:#be185d; } [data-theme="light"] .td-deal .td-kind { color:#1d4ed8; }
   .td-none { color:var(--muted); font-size:12.5px; }
   .td-more { margin:14px 0 0; }
   .td-more summary { cursor:pointer; font-weight:700; }

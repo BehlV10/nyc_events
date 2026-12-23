@@ -30,6 +30,7 @@ def _load_dotenv():
 
 _load_dotenv()
 
+import event_prices  # noqa: E402
 from scrapers import (  # noqa: E402
     CACHE_SECONDS,
     VENUES,
@@ -276,6 +277,8 @@ def export_html(dest="index.html", source_json="events.json"):
             data = None
     if not data:
         data = get_all_events(force=True)
+    # A build between scrapes reuses the saved listings, so odd prices are cleaned here too
+    event_prices.drop_non_prices(data.get("venues") or [])
     if "weather" not in data or not data.get("weather"):
         data["weather"] = fetch_nyc_weather()
     if "luckyseat" not in data or not data.get("luckyseat"):
@@ -381,6 +384,8 @@ def export_sf_html(dest="sanfrancisco/index.html", source_json="sf_events.json")
             data = None
     if not data:
         data = get_all_sf_events(force=False)
+    # A build between scrapes reuses the saved listings, so odd prices are cleaned here too
+    event_prices.drop_non_prices(data.get("venues") or [])
     if "weather" not in data or not data.get("weather"):
         data["weather"] = fetch_sf_weather()
 

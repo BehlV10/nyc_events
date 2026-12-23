@@ -641,7 +641,7 @@ _SF_PHOTO_CSS = """
 # The tech page's own colors (tech_hub's --t-* variables, light and dark) for the carousel
 _SF_TECH_FC_CSS = """
 .fc-wrap.fc-tech { --fc-bg:var(--t-bg); --fc-card:var(--t-surface); --fc-text:var(--t-fg); --fc-muted:var(--t-muted);
-  --fc-accent:var(--t-accent); --fc-accent-text:#fff; max-width:1240px; margin:22px auto 0; padding:0 20px; box-sizing:border-box; }
+  --fc-accent:var(--t-accent); --fc-accent-text:#0c0e14; max-width:1240px; margin:22px auto 0; padding:0 20px; box-sizing:border-box; }
 .fc-tech .fc-card { border-color:var(--t-border); }
 .fc-tech .fc-arrow { border-color:var(--t-border); background:var(--t-surface); color:var(--t-fg); }
 .fc-tech .fc-ph { background:linear-gradient(135deg, color-mix(in srgb, var(--t-accent) 22%, var(--t-surface)), var(--t-surface)); }

@@ -621,7 +621,7 @@ CSS = """
   .fm-g-past { opacity: .35; }
   button.fm-g-any { cursor: pointer; color: var(--fg); opacity: .7; transition: background .12s, transform .12s; }
   button.fm-g-any:hover { background: var(--bg); opacity: 1; }
-  .fm-g-on { background: #1f8a4c; color: #fff; font-weight: 800; transition: transform .12s, background .12s, box-shadow .12s; }
+  .fm-g-on { background: #1c8047; color: #fff; font-weight: 800; transition: transform .12s, background .12s, box-shadow .12s; }
   .fm-g-on.fm-g-busy { background: #136f3a; box-shadow: inset 0 -2px 0 rgba(255,255,255,.35); }
   a.fm-g-on:hover { transform: scale(1.1); box-shadow: 0 3px 10px rgba(31,138,76,.35); }
   .fm-g-today { box-shadow: inset 0 0 0 2px var(--accent); color: var(--fg); font-weight: 800; }
@@ -705,7 +705,7 @@ CSS = """
   .fm-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; font-size: 14px; }
   .fm-prog { font-weight: 700; margin-right: 2px; }
   .fm-kind, .fm-who, .fm-any-tag { font-size: 11.5px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border); white-space: nowrap; }
-  .fm-free { background: #1f8a4c; color: #fff; border-color: transparent; font-weight: 700; }
+  .fm-free { background: #1c8047; color: #fff; border-color: transparent; font-weight: 700; }
   .fm-pwyw { background: var(--amber-bg, #fdecc8); color: var(--amber-fg, #7a4b00); border-color: transparent; font-weight: 700; }
   .fm-line { display: block; color: var(--muted); font-size: 13.8px; line-height: 1.48; margin: 5px 0 0; }
   .fm-book::before { content: "🎟️ "; }
@@ -730,7 +730,7 @@ CSS = """
                border-radius: 999px; border: 1px solid var(--border); background: var(--bg); color: var(--fg);
                text-decoration: none; transition: transform .12s, border-color .12s; }
   .fm-action:hover { transform: translateY(-1px); border-color: var(--accent); text-decoration: none !important; }
-  .fm-action-primary { background: #1f8a4c; color: #fff !important; border-color: transparent; }
+  .fm-action-primary { background: #1c8047; color: #fff !important; border-color: transparent; }
   .fm-action-primary:hover { background: #17723d; }
   .fm-checked { color: var(--muted); font-size: 13.5px; margin-top: 30px; }
   [hidden] { display: none !important; }
@@ -766,10 +766,13 @@ CSS = """
   }
   .fm-teaser { margin: 18px 0 22px; padding: 14px 16px; border: 1px solid var(--border); border-radius: 14px; background: var(--card); }
   .fm-teaser h2 { margin: 0 0 8px; font-size: 18px; }
-  .fm-teaser ul { list-style: none; margin: 0 0 8px; padding: 0; }
-  .fm-teaser li { padding: 3px 0; font-size: 14.5px; }
-  .fm-teaser li strong { display: inline-block; min-width: 46px; }
-  .fm-teaser li span { color: var(--muted); }
+  .fm-teaser ul { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); }
+  .fm-teaser li { padding: 10px 12px; font-size: 14.5px; line-height: 1.4; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); }
+  .fm-teaser a { color: var(--accent); }
+  .fm-teaser li a { color: var(--fg); font-weight: 700; text-decoration: none; }
+  .fm-teaser li a:hover { color: var(--accent); text-decoration: underline; }
+  .fm-teaser li strong { margin-right: 6px; color: var(--green); font-size: 13px; }
+  .fm-teaser li span { display: block; color: var(--muted); font-size: 13.5px; }
   .fm-teaser-all { font-weight: 700; }
 """
 

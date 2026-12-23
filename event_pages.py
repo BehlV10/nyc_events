@@ -399,8 +399,9 @@ _PAGE_CSS = """
   .facts dd { margin:2px 0 0; }
   .dates { list-style:none; margin:0; padding:0; }
   .dates li { padding:2px 0; }
-  .go { display:inline-block; background:var(--accent); color:#fff; font-weight:700; text-decoration:none;
+  .go { display:inline-block; background:var(--accent); color:#0c0e14; font-weight:700; text-decoration:none;
         padding:12px 20px; border-radius:10px; margin:4px 0 8px; }
+  [data-theme="light"] .go { color:#fff; }
   .go:hover { filter:brightness(1.08); }
   .acts { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:0 0 20px; }
   .acts .go { margin:0; } .acts .ev-star { margin-left:0; }

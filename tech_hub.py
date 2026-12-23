@@ -173,7 +173,7 @@ body.tech-hub main { max-width: none; padding: 0 0 56px; }
 .th-more-wrap { text-align: center; margin-top: 20px; }
 .th-more-btn {
   padding: 10px 24px; border-radius: 999px; border: 0;
-  background: var(--t-accent); color: #fff; font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer;
+  background: var(--t-accent); color: #0c0e14; font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer;
 }
 .th-more-btn:hover { background: var(--t-accent-hover); }
 .th-empty { background: var(--t-surface); border: 1px solid var(--t-border); border-radius: 12px; padding: 28px 18px; text-align: center; color: var(--t-muted); }

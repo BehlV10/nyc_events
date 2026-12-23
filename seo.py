@@ -996,6 +996,11 @@ _NAV_CURRENT_LABELS = {"tech": "Tech", "free": "Free", "today": "Today", "this-w
                        "free-this-weekend": "Free This Weekend", "privacy": "Privacy", "terms": "Terms",
                        "support": "Help", "free-museum-days": "Free Museum Days", "exhibitions": "Exhibitions",
                        "venues": "Venues", "neighborhoods": "Neighborhoods",
+                       "art": "Art", "board-games": "Board Games", "books": "Books & Poetry", "classical": "Classical",
+                       "crafts": "Crafts", "dance": "Social Dance", "fitness": "Fitness", "food-drink": "Food & Drink",
+                       "goth": "Goth & Darkwave", "holiday": "Holiday", "jazz": "Jazz & Blues", "karaoke": "Karaoke & Open Mics",
+                       "latin": "Latin Nights", "lgbtq": "LGBTQ+", "metal": "Metal & Punk", "outdoors": "Outdoors",
+                       "run-clubs": "Run Clubs", "talks": "Talks", "trivia": "Trivia",
                        "edm": "EDM", "bollywood": "Bollywood", "afrobeats": "Afrobeats"}
 
 
