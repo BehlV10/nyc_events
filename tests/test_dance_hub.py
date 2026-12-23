@@ -330,6 +330,27 @@ class OnMusicToo(unittest.TestCase):
         self.assertFalse(self.party("Live Salsa Orchestra & Latin Dance Party", "S.O.B.'s", category="clubbing"))
         self.assertFalse(self.party("Reservoir, Slow Loris", "Freda - Basement", 19))
 
+    def test_headliners_are_on_both(self):
+        show = lambda name, venue="Marquee New York", price="$75", genre="electronic", day=2: party(  # noqa: E731
+            name, venue, at(day, 23), "music", price=price, genre=genre)
+        aoki, small, theme = show("Steve Aoki"), show("Nicole Moudaber", "Pacha New York", "$42.44"), show("Y2K Party: New Year's Eve", "S.O.B.'s", "$35")
+        cheap, unnamed = show("Some Local DJ", "Le Bain", "$10"), show("New Year's Eve at Good Company", "Good Company", "$249")
+        weekly = [show("Marquee Fridays Resident", day=2 + 7 * i) for i in range(3)]
+        test = D.headliner_test([aoki, small, theme, cheap, unnamed, *weekly])
+        self.assertTrue(test(aoki) and test(small))
+        for e in (theme, cheap, unnamed, weekly[0]):
+            self.assertFalse(test(e), e["name"])
+
+    def test_a_headliner_on_every_page_it_belongs_to(self):
+        f = feed()
+        for name, venue in (("Steve Aoki", "Marquee New York"), ("Ian Asher", "Terminal 5")):
+            f[0]["events"].append({"name": name, "venue": venue, "address": "New York, NY 10001", "date": at(4, 23).isoformat(),
+                                   "category": "music", "genre": "electronic", "price": "$75", "url": "https://x.test/" + name[:3]})
+        dated = template.group_by_date(f)[0]
+        for slug in ("music", "dance-parties", "edm"):
+            names = {e["name"] for e in seo.hub_events(seo.HUBS[slug], dated)}
+            self.assertLessEqual({"Steve Aoki", "Ian Asher"}, names, slug)
+
     def test_the_music_page(self):
         dated = template.group_by_date(feed())[0]
         on_music = {e["name"] for e in seo.hub_events(seo.HUBS["music"], dated)}
