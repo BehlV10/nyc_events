@@ -16451,6 +16451,9 @@ def scrape_livewhale_json(url, ua, default_venue="NYU", default_address="60 Wash
             continue
         if is_standing_exhibit({"name": title, "url": item.get("url") or ""}):
             continue
+        # "NYU Box Office - Discounted Tickets": seats at Radio City or MetLife, sold only to NYU ID holders
+        if "discounted tickets" in (item.get("group_title") or "").lower():
+            continue
         try:
             dt = datetime.fromisoformat(raw_dt.replace(" ", "T")).replace(tzinfo=timezone.utc)
         except ValueError:
@@ -21461,7 +21464,7 @@ _ALL_VENUES += [
     {"name": "Comic Strip Live", "url": "https://www.eventbrite.com/api/v3/organizers/8100188167/events/?order_by=start_asc", "ua": UA_CHROME, "scraper": scrape_eventbrite_organizer, "default_category": "comedy"},
     {"name": "Lewis Latimer House", "url": "https://www.lewislatimerhouse.org/events", "ua": UA_CHROME, "scraper": scrape_squarespace_listing, "default_category": "art"},
     {"name": "Melrose Ballroom", "url": "https://melroseballroomnyc.com/events/", "ua": UA_CHROME, "scraper": scrape_html_cards, "default_category": "music", "kwargs": {"link_re": "/event/|/events/", "venue": "Melrose Ballroom", "address": "36-08 33rd St, Astoria, NY 11106"}},
-    {"name": "NYU Events (Kimmel Center)", "url": "https://events.nyu.edu/live/json/events/paginate/50", "ua": UA_CHROME, "scraper": scrape_livewhale_json, "default_category": "community"},
+    {"name": "NYU Events (Kimmel Center)", "url": "https://events.nyu.edu/live/json/events/response_fields/group_title/paginate/50", "ua": UA_CHROME, "scraper": scrape_livewhale_json, "default_category": "community"},
     {"name": "The Town Hall", "url": "https://www.thetownhall.org/events", "ua": UA_CHROME, "scraper": scrape_the_town_hall, "default_category": "music"},
     {"name": "The New York Tattoo Convention", "url": "https://thenewyorktattooconvention.com/", "ua": UA_CHROME, "scraper": scrape_ny_tattoo_convention, "default_category": "art"},
     {"name": "New York Comic Con", "url": "https://www.newyorkcomiccon.com/", "ua": UA_CHROME, "scraper": scrape_convention_site, "default_category": "art"},
