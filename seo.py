@@ -802,6 +802,7 @@ def hub_events(hub, dated, limit=None):
 
     highlights = _load_highlights() if hub.get("style") == "highlights" else None
     runs = compute_runs(dated) if highlights else set()
+    headliner = dance_hub.headliner_test(_upcoming(dated)) if hub.get("style") == "music" else None
     today = datetime.now(EASTERN).date()
     time_rule = hub.get("time")
     keywords = tuple(k.lower() for k in hub.get("keywords") or ())
@@ -853,7 +854,7 @@ def hub_events(hub, dated, limit=None):
         else:
             if hub.get("style") == dance_hub.SLUG and not (dance_hub.is_dance_party(e) and (not hub.get("scene") or dance_hub.in_scene(e, hub["scene"]))):
                 continue
-            if hub.get("style") == "music" and dance_hub.only_a_dj_party(e):
+            if hub.get("style") == "music" and dance_hub.only_a_dj_party(e) and not headliner(e):
                 continue   # it's on /dance-parties/
             cat_ok = True
             if hub.get("cats") or hub.get("bucket"):

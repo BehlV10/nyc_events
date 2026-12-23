@@ -238,6 +238,35 @@ def only_a_dj_party(e):
     return late and bool(_DJ_ROOMS.search(venue) or e.get("genre") == "electronic" or _YEARS_END.search(title))
 
 
+# A night sold on its theme or its date, with nobody named: people go for the party, not to see an act
+_NO_NAME = re.compile(r"(?i)\bparty\b|\brave\b|y2k|reggaeton|perreo|k-?pop|\bdisco$|bar crawl|open decks|\btba\b|artist tbd|\bseries\b|\bnight$|"
+                      r"^(?:new year'?s?(?: eve| day)?|nye)(?: 20\d\d| '?\d\d)?(?: at\b|$)|^\W*halloween\W*$")
+HEADLINER_PRICE = 25
+
+
+def headliner_test(events):
+    """Returns f(e): a DJ night people buy a ticket for to see that DJ (Steve Aoki at Marquee), so it is on /music/ too.
+    An editor's pick, or an electronic night with a name on it in a big room or at $25 and up; never a weekly night."""
+    from template import _get_event_highlight, _load_highlights
+    highlights = _load_highlights("highlights.json")
+    key = lambda e: (comedy_hub._feat_key(e.get("name") or ""), (e.get("venue") or "").lower())  # noqa: E731
+    nights = {}
+    for e in events:
+        nights[key(e)] = nights.get(key(e), 0) + 1
+
+    def test(e):
+        hl = _get_event_highlight(e, highlights)
+        if hl and not hl.get("auto"):
+            return True
+        title = (e.get("name") or "").strip().replace("\u2019", "'")
+        if nights.get(key(e), 0) >= 3 or _NO_NAME.search(title) or comedy_hub._EDM_FEAT_NOISE_RE.search(title):
+            return False
+        if e.get("genre") != "electronic" and not set(genres_of(e)) & set(ELECTRONIC):
+            return False
+        return any(r in (e.get("venue") or "").lower() for r in edm_hub.BIG_ROOMS) or (comedy_hub._price_num(e.get("price") or "") or 0) >= HEADLINER_PRICE
+    return test
+
+
 # --- Details -------------------------------------------------------------------------------------------------
 _AGE = re.compile(r"(?i)(?<![\d$:.])\b(16|18|19|21)\s*(?:\+|(?:&|and|\band)\s*(?:over|up|older)|\s*or\s*(?:over|older)|\s*to\s*enter)|\bages?\s*(16|18|19|21)\s*(?:\+|(?:&|and)\s*(?:over|up))|\bmust be (?:at least )?(16|18|19|21)\b")
 _ALL_AGES = re.compile(r"(?i)\ball[- ]ages\b")
