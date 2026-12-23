@@ -372,6 +372,7 @@ def _sf_upcoming(dated, include_tba=False):
     out, tba = [], []
     rows = dated if (dated and isinstance(dated[0], dict)) else [e for _day, evs in (dated or []) for e in evs]
     for e in rows:
+        e = film_hub.with_times_left(e, start)
         t = _sf_time(e.get("_time"))
         if t is not None:
             if t >= start:

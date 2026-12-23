@@ -204,6 +204,7 @@ def _upcoming(dated, days=None, start=None, include_tba=False):
     out, tba = [], []
     rows = dated if (dated and isinstance(dated[0], dict)) else [e for _day, evs in (dated or []) for e in evs]
     for e in rows:
+        e = film_hub.with_times_left(e, start)
         t = e.get("_time")
         if t and t >= start and (end is None or t <= end):
             out.append(e)
