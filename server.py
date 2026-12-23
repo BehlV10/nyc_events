@@ -280,14 +280,6 @@ def export_html(dest="index.html", source_json="events.json"):
         data["weather"] = fetch_nyc_weather()
     if "luckyseat" not in data or not data.get("luckyseat"):
         data["luckyseat"] = fetch_luckyseat_nyc()
-    # /redesign/, the home page beside the one from before (redesign.py): built alongside, only with the real site
-    trial = None
-    if dest == "index.html" and os.path.exists(source_json):
-        try:
-            import redesign
-            trial = redesign.start(os.path.dirname(os.path.abspath(dest)), os.path.abspath(source_json))
-        except Exception as exc:  # noqa: BLE001 - the home page goes out whatever happens to the trial
-            print(f"Warning: /redesign/ was not started: {exc}")
     ctx = {}
     html, deferred_files = render_page(data, split_deferred=True, context_out=ctx)
     with open(dest, "w", encoding="utf-8") as f:
@@ -331,8 +323,6 @@ def export_html(dest="index.html", source_json="events.json"):
                 print(f"wrote {label}: {len(written)} files")
             except Exception as exc:  # noqa: BLE001 - report and keep exporting
                 print(f"Warning: failed to write {label}: {exc}")
-    if trial:
-        redesign.finish(trial, base_dir, html)
     if dest in ("index.html", "events.html"):
         other = "events.html" if dest == "index.html" else "index.html"
         try:

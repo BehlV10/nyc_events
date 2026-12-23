@@ -23,7 +23,7 @@ class CleanLayout(unittest.TestCase):
     def test_the_home_page_uses_it(self):
         page = self.page("")
         self.assertIn('data-layout="ledger"', page)
-        self.assertNotIn("cl-bar", self.page("off"))   # the page from before, at /redesign/today/
+        self.assertNotIn("cl-bar", self.page("off"))   # the page from before
 
     def test_everything_shares_one_page_width(self):
         """The bar, the list and the site name start on the same edge, on big screens too."""

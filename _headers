@@ -6,8 +6,6 @@
   X-Robots-Tag: noindex
 /deferred_days_*
   X-Robots-Tag: noindex
-/redesign/*
-  X-Robots-Tag: noindex
 /sanfrancisco/deferred_days_*
   X-Robots-Tag: noindex
 # Banner art: the pages' addresses carry ?v=<hash of the picture> (static_art.py), so a changed picture is a new address.
