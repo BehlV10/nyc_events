@@ -260,10 +260,16 @@ class Page(unittest.TestCase):
         self.assertIn('href="https://nowadays.nyc/safer-space/"', self.html)
 
     def test_map_month_and_filters_are_there(self):
-        for bit in ('id="dp-map"', 'id="dp-month"', 'id="dp-morning"', 'data-view="map"', 'data-view="month"', 'data-when="weekend"',
+        for bit in ('id="dp-map"', 'id="dp-month"', 'id="dp-morning"', 'data-view="map"', 'data-view="month"', 'id="dp-when"', '<option value="weekend">',
                     'data-flag="free"', 'data-flag="late"', 'id="dp-boro"', 'data-src="parties.json?v='):
             self.assertIn(bit, self.html)
-        self.assertRegex(self.html, r'data-genre="\d+"[^>]*>Techno')
+        self.assertRegex(self.html, r'data-genre="\d+"[^>]*><span>Techno')
+
+    def test_edm_menu_lists_only_electronic_styles(self):
+        html = seo.render_hub_page("edm", template.group_by_date(feed())[0])
+        keys = [D.GENRE_KEYS[int(i)] for i in re.findall(r'class="dp-opt" data-genre="(\d+)"', html)]
+        self.assertTrue(keys)
+        self.assertLessEqual(set(keys), set(D.ELECTRONIC))
 
     def test_empty_page_still_renders(self):
         self.assertIn("No dance parties listed right now", seo.render_hub_page("dance-parties", []))
@@ -275,6 +281,59 @@ class Page(unittest.TestCase):
         self.assertNotIn("<img src=x", re.sub(r"<script.*?</script>", "", html, flags=re.S))
         f[0]["events"][0]["name"] = "Techno </script><b>"
         self.assertNotIn("Techno </script>", seo.render_hub_page("dance-parties", template.group_by_date(f)[0]))
+
+
+class PictureRow(unittest.TestCase):
+    """The big names on /edm/: each card has a picture, two at most per club, and no other dance page has the row."""
+
+    def shows(self, pictures=True, venues=("Marquee New York", "Terminal 5", "Brooklyn Steel")):
+        t = datetime.now(EASTERN).replace(hour=22, minute=0, second=0, microsecond=0)
+        names = ("Steve Aoki", "Oliver Heldens", "Gareth Emery", "Don Diablo", "Ian Asher", "William Black", "Korolova", "Zomboy", "Rinzen")
+        return [{"name": n, "venue": venues[i % len(venues)], "category": "clubbing", "genre": "electronic", "price": "$40",
+                 "url": f"https://example.com/{i}", "image": f"https://example.com/{i}.jpg" if pictures else "",
+                 "_time": t + timedelta(days=1 + i)} for i, n in enumerate(names)]
+
+    def test_two_per_club_each_with_a_picture(self):
+        html = D.picture_row(self.shows())
+        self.assertEqual(html.count('<article class="ch-feat">'), 6)
+        self.assertEqual(html.count("<img "), 6)
+
+    def test_no_row_without_pictures(self):
+        self.assertEqual(D.picture_row(self.shows(pictures=False)), "")
+
+    def test_only_the_next_three_weeks(self):
+        late = [dict(e, _time=e["_time"] + timedelta(days=30)) for e in self.shows()]
+        self.assertEqual(D.picture_row(late), "")
+
+    def test_only_on_edm(self):
+        for slug in ("dance-parties", "bollywood", "afrobeats"):
+            self.assertNotIn('id="ch-carousel"', seo.render_hub_page(slug, template.group_by_date(feed())[0]))
+
+
+class OnMusicToo(unittest.TestCase):
+    """/music/ lists concerts; a DJ party is on /dance-parties/ only."""
+
+    def party(self, name, venue, hour=23, category="music", genre=""):
+        return D.only_a_dj_party({"name": name, "venue": venue, "category": category, "genre": genre,
+                                          "_time": datetime(2026, 12, 26, hour, tzinfo=EASTERN)})
+
+    def test_dj_parties_leave(self):
+        for name, venue, genre in (("Y2K Dance Party", "Mehanata Bar", ""), ("R3HAB", "Marquee New York", "electronic"),
+                                   ("Kancheli b2b 98dots All Night Long", "Signal", ""), ("Scott Grooves, A lana", "Public Records", "electronic")):
+            self.assertTrue(self.party(name, venue, genre=genre), name)
+        self.assertTrue(self.party("Slate Fridays", "Somewhere", category="clubbing"))
+
+    def test_concerts_stay(self):
+        for name, venue, genre in (("Ian Asher", "Terminal 5", "electronic"), ("Polo & Pan", "Knockdown Center", "electronic"),
+                                   ("The Warped Tour Band", "Brooklyn Bowl", "electronic"), ("Plum in the Pit Tour", "Baby's All Right", "")):
+            self.assertFalse(self.party(name, venue, 22, genre=genre), name)
+        self.assertFalse(self.party("Live Salsa Orchestra & Latin Dance Party", "S.O.B.'s", category="clubbing"))
+        self.assertFalse(self.party("Reservoir, Slow Loris", "Freda - Basement", 19))
+
+    def test_the_music_page(self):
+        dated = template.group_by_date(feed())[0]
+        on_music = {e["name"] for e in seo.hub_events(seo.HUBS["music"], dated)}
+        self.assertNotIn("Infra Techno Night", on_music)
 
 
 class PageInBrowser(unittest.TestCase):
@@ -313,6 +372,9 @@ class PageInBrowser(unittest.TestCase):
         self.assertEqual((wide["search"], wide["hash"]), ([techno], "#when=all&q=nowadays"), res)
         self.assertEqual(wide["reset"], [techno, latin, soca], res)
         self.assertEqual((wide["techno"], wide["free"], wide["late"], wide["venue"]), ([techno], [latin], [techno], [techno]), res)
+        self.assertEqual(wide["tags"], ["All dates", "Techno", "Free"], res)
+        self.assertEqual((wide["untagged"], wide["noTags"]), ([techno], True), res)
+        self.assertEqual((wide["oneMenu"], wide["escaped"]), (1, 0), res)
         self.assertEqual((wide["monthDays"], wide["day"], wide["view"]), (2, [techno, latin], "list"), res)
         self.assertIn(techno, wide["panel"], res)
         self.assertLessEqual(wide["overflow"], 0, res)
