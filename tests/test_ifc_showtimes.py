@@ -101,7 +101,11 @@ class MetrographShowtimes(unittest.TestCase):
         self.assertEqual(rows[0]["url"], "https://metrograph.com/film/9999002406-a-separation/")
 
     def test_scraper_builds_film_cards_from_panels(self):
-        with mock.patch.object(scrapers, "fetch_text", return_value=(200, METRO_REAL)):
+        # Pinned: the saved page's last showing was the evening of Dec 23, 2026, after which none are upcoming
+        fake_now = scrapers.datetime(2026, 12, 20, 12, tzinfo=scrapers.timezone.utc)
+        with mock.patch.object(scrapers, "fetch_text", return_value=(200, METRO_REAL)), \
+                mock.patch.object(scrapers, "datetime", wraps=scrapers.datetime) as dt:
+            dt.now.side_effect = lambda tz=None: fake_now.astimezone(tz) if tz else fake_now
             events = scrapers.scrape_metrograph("https://metrograph.com/nyc/", "ua")
         self.assertTrue(events)
         self.assertTrue(all(e.get("film_only") for e in events))
