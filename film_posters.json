@@ -319,6 +319,10 @@
   "checked": "2026-11-29",
   "url": ""
  },
+ "american dollhouse": {
+  "checked": "2026-12-23",
+  "url": "https://upload.wikimedia.org/wikipedia/en/c/c4/American_Dollhouse_poster.jpg"
+ },
  "american fiction": {
   "checked": "2026-12-12",
   "url": "https://upload.wikimedia.org/wikipedia/en/d/d7/American_fiction_xxlg.jpg"
@@ -630,6 +634,11 @@
   "checked": "2026-12-10",
   "url": ""
  },
+ "bonjour tristesse screening and discussion": {
+  "checked": "2026-12-23",
+  "tmdb": true,
+  "url": ""
+ },
  "boogie nights": {
   "checked": "2026-12-22",
   "url": "https://upload.wikimedia.org/wikipedia/en/d/dc/Boogie_Nights_poster.png"
@@ -919,12 +928,18 @@
   "url": ""
  },
  "cult cinema": {
-  "checked": "2026-12-14",
+  "checked": "2026-12-23",
+  "tmdb": true,
   "url": ""
  },
  "curious case of benjamin button": {
   "checked": "2026-12-15",
   "url": "https://upload.wikimedia.org/wikipedia/en/7/7c/The_Curious_Case_of_Benjamin_Button_%28film%29.png"
+ },
+ "cyber ninja": {
+  "checked": "2026-12-23",
+  "tmdb": true,
+  "url": "https://image.tmdb.org/t/p/w342/eMGJvWIrSm5wpyOaYdDs2uoH16W.jpg"
  },
  "cyberpunk cinema night mission dist": {
   "checked": "2026-12-12",
@@ -953,7 +968,8 @@
   "url": "https://image.tmdb.org/t/p/w342/fAXDQny8kEquc1BImiQHhYMGSsW.jpg"
  },
  "dark room film screening salon 4th tuesdays": {
-  "checked": "2026-12-10",
+  "checked": "2026-12-23",
+  "tmdb": true,
   "url": ""
  },
  "daughters of the dust": {
@@ -1294,6 +1310,11 @@
   "checked": "2026-12-14",
   "url": ""
  },
+ "edie arnold is a loser": {
+  "checked": "2026-12-23",
+  "tmdb": true,
+  "url": ""
+ },
  "eetha": {
   "checked": "2026-12-03",
   "url": "https://upload.wikimedia.org/wikipedia/en/3/31/Eetha_poster.jpg"
@@ -1542,7 +1563,8 @@
   "url": ""
  },
  "film club": {
-  "checked": "2026-12-14",
+  "checked": "2026-12-23",
+  "tmdb": true,
   "url": ""
  },
  "film club kid now playing a hard partying nyc club promoter discovers he has a 10 year old son that he never knew about": {
@@ -1913,6 +1935,11 @@
   "tmdb": true,
   "url": "https://image.tmdb.org/t/p/w342/4UOa079915QjiTA2u5hT2yKVgUu.jpg"
  },
+ "gay guy straight guy situation": {
+  "checked": "2026-12-23",
+  "tmdb": true,
+  "url": ""
+ },
  "george michael the faith tour": {
   "checked": "2026-12-09",
   "url": "https://upload.wikimedia.org/wikipedia/en/2/20/The_Faith_Tour_poster.jpg"
@@ -1965,6 +1992,11 @@
  },
  "go 7 30 pm": {
   "checked": "2026-12-10",
+  "url": ""
+ },
+ "go go second time virgin": {
+  "checked": "2026-12-23",
+  "tmdb": true,
   "url": ""
  },
  "godfather": {
@@ -2335,6 +2367,11 @@
   "checked": "2026-12-02",
   "url": ""
  },
+ "johnny 316": {
+  "checked": "2026-12-23",
+  "tmdb": true,
+  "url": "https://image.tmdb.org/t/p/w342/3yknIqlAb38JbeaBn4eBtT2D5mj.jpg"
+ },
  "joie de vivre": {
   "checked": "2026-12-22",
   "tmdb": true,
@@ -2549,6 +2586,11 @@
  },
  "leviathan": {
   "checked": "2026-12-22",
+  "tmdb": true,
+  "url": ""
+ },
+ "life at sandy s": {
+  "checked": "2026-12-23",
   "tmdb": true,
   "url": ""
  },
@@ -3130,12 +3172,22 @@
   "checked": "2026-11-29",
   "url": "https://upload.wikimedia.org/wikipedia/en/9/95/Muppet_christmas_carol.jpg"
  },
+ "new people all of a sudden": {
+  "checked": "2026-12-23",
+  "tmdb": true,
+  "url": ""
+ },
  "new people in the mood for love": {
   "checked": "2026-12-10",
   "url": ""
  },
  "new people merry christmas mr lawrence": {
   "checked": "2026-12-10",
+  "url": ""
+ },
+ "new people ocean waves": {
+  "checked": "2026-12-23",
+  "tmdb": true,
   "url": ""
  },
  "new people rex a dinosaur s story": {
@@ -3148,6 +3200,11 @@
  },
  "new people the promised land": {
   "checked": "2026-12-10",
+  "url": ""
+ },
+ "new people the taste of tea": {
+  "checked": "2026-12-23",
+  "tmdb": true,
   "url": ""
  },
  "new people threeasfour full circle": {
@@ -3303,6 +3360,10 @@
  "one plus one": {
   "checked": "2026-12-20",
   "url": "https://upload.wikimedia.org/wikipedia/en/d/d7/Sympathy_for_the_Devil_poster.jpg"
+ },
+ "ong bak the thai warrior": {
+  "checked": "2026-12-23",
+  "url": "https://upload.wikimedia.org/wikipedia/en/1/11/ONG-BAK.jpg"
  },
  "only living pickpocket in new york": {
   "checked": "2026-11-29",
@@ -3548,6 +3609,11 @@
   "checked": "2026-12-12",
   "url": ""
  },
+ "purgatorio": {
+  "checked": "2026-12-23",
+  "tmdb": true,
+  "url": ""
+ },
  "q a with lynne sachs": {
   "checked": "2026-12-14",
   "url": ""
@@ -3587,6 +3653,10 @@
  "rango": {
   "checked": "2026-12-10",
   "url": ""
+ },
+ "ratatouille": {
+  "checked": "2026-12-23",
+  "url": "https://upload.wikimedia.org/wikipedia/en/5/50/RatatouillePoster.jpg"
  },
  "ray gunn": {
   "checked": "2026-11-29",
@@ -3720,7 +3790,8 @@
   "url": ""
  },
  "san francisco gay men s chorus": {
-  "checked": "2026-12-10",
+  "checked": "2026-12-23",
+  "tmdb": true,
   "url": ""
  },
  "sandpiper": {
@@ -3971,6 +4042,11 @@
   "checked": "2026-12-12",
   "url": ""
  },
+ "sunnyside horror society all freaks welcomed 3 film screening": {
+  "checked": "2026-12-23",
+  "tmdb": true,
+  "url": ""
+ },
  "sunnyside horror society cult movie screening sanger hall": {
   "checked": "2026-12-22",
   "tmdb": true,
@@ -4164,6 +4240,10 @@
  "ucb x abso lutely short film showcase block 2": {
   "checked": "2026-11-29",
   "url": ""
+ },
+ "ugly cry": {
+  "checked": "2026-12-23",
+  "url": "https://upload.wikimedia.org/wikipedia/en/7/72/Ugly_Cry_film_poster.jpg"
  },
  "umbrellas of cherbourg": {
   "checked": "2026-12-22",
