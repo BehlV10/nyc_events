@@ -17911,6 +17911,31 @@ def scrape_listed_bar(url, ua, site, venue, address=None):
     return _dedupe_future(list(seen.values()))
 
 
+MATO_BARS = {v: f"https://ma.to/venue/{h}" for v, h in (("Henrietta Hudson", "henriettahudson"), ("The Dickens", "thedickensnyc"),
+             ("KWEEN Astoria", "kweenastoria"), ("Oberon", "oberonnyc"), ("Icon Astoria", "iconastoria"))}
+
+
+def scrape_thotyssey(url, ua):
+    """Nights at the bars in nightlife_readers.THOTYSSEY_BARS, from the public calendar page: this month's and next month's."""
+    import nightlife_readers as n
+    events = n.parse_thotyssey(fetch_text(url, headers={"User-Agent": ua})[1], url)
+    if not events:
+        raise RuntimeError("Thotyssey: no nights on the calendar page")
+    later = int((datetime.now(EASTERN) + timedelta(days=28)).timestamp() * 1000)
+    try:
+        events += n.parse_thotyssey(fetch_text(f"{url}?startms={later}", headers={"User-Agent": ua})[1], url)
+    except Exception as e:
+        print(f"  Thotyssey: next month could not be read ({e})")
+    for bar, page in MATO_BARS.items():
+        mine = [e for e in events if e["venue"] == bar]
+        try:
+            keep = n.not_already_listed(mine, scrape_listed_bar(page, ua, "mato", bar))
+        except Exception:
+            keep = []   # without its ma.to list we can't tell which nights are doubles
+        events = [e for e in events if e["venue"] != bar] + keep
+    return _dedupe_future(events)
+
+
 def scrape_eagle(url, ua):
     """The Eagle NYC's calendar; its titles carry the cover (nightlife_readers.clean_eagle)."""
     import nightlife_readers as n
@@ -21307,6 +21332,8 @@ DIRECT_CALENDARS = [
      "kwargs": {"site": "gathry", "venue": "Metropolitan", "address": "559 Lorimer St, Brooklyn, NY 11211"}},
     {"name": "Mission Nightclub (Discotech)", "url": "https://app.discotech.me/new-york/mission-nightclub", "ua": UA_CHROME, "scraper": scrape_listed_bar, "default_category": "clubbing",
      "kwargs": {"site": "discotech", "venue": "Mission Nightclub", "address": "229 W 28th St, New York, NY 10001"}},
+    # Bars whose nights are only on Instagram (The Ritz, The Cock, True Colors...); allowed by its robots.txt, checked 2026-12-22
+    {"name": "Thotyssey nightlife calendar", "url": "https://tockify.com/thotyssey/monthly", "ua": UA_CHROME, "scraper": scrape_thotyssey, "default_category": "clubbing"},
     {"name": "Rise Bar (own weekly page)", "url": "https://www.risebarnyc.com/weekly", "ua": UA_CHROME, "scraper": scrape_nightlife_page, "default_category": "clubbing",
      "kwargs": {"reader": "rise", "venue": "Rise Bar"}},
     {"name": "Hartley's (own page)", "url": "https://www.hartleysnyc.com/", "ua": UA_CHROME, "scraper": scrape_weekly_notice, "default_category": "music",
