@@ -1087,6 +1087,11 @@
   "tmdb": true,
   "url": ""
  },
+ "dis a story about love": {
+  "checked": "2026-12-23",
+  "tmdb": true,
+  "url": "https://image.tmdb.org/t/p/w342/dysWKZKjV79Lj8yzKRdCJ9TJ1Rj.jpg"
+ },
  "disasterpiece movie night": {
   "checked": "2026-11-29",
   "url": ""
@@ -1741,8 +1746,9 @@
   "url": "https://upload.wikimedia.org/wikipedia/en/c/c5/The_Smiling_Lieutenant_poster.jpg"
  },
  "film screening the student prince in old heidelberg": {
-  "checked": "2026-12-20",
-  "url": ""
+  "checked": "2026-12-23",
+  "tmdb": true,
+  "url": "https://image.tmdb.org/t/p/w342/3OUjEGUjo9SeO7VwMhukNZofuXF.jpg"
  },
  "film screening to be or not to be": {
   "checked": "2026-12-12",
@@ -1750,6 +1756,11 @@
  },
  "film screening trouble in paradise": {
   "checked": "2026-12-13",
+  "url": ""
+ },
+ "film screening wildwood the new parkway theater": {
+  "checked": "2026-12-23",
+  "tmdb": true,
   "url": ""
  },
  "film series it s a wonderful life": {
@@ -3215,6 +3226,11 @@
   "checked": "2026-12-10",
   "url": ""
  },
+ "new people whisper of the heart": {
+  "checked": "2026-12-23",
+  "tmdb": true,
+  "url": ""
+ },
  "new people yi yi": {
   "checked": "2026-12-22",
   "tmdb": true,
@@ -3368,6 +3384,11 @@
  "only living pickpocket in new york": {
   "checked": "2026-11-29",
   "url": "https://upload.wikimedia.org/wikipedia/en/c/cd/The_Only_Living_Pickpocket_in_New_York_poster.jpeg"
+ },
+ "only living pickpocket in new york open caption": {
+  "checked": "2026-12-23",
+  "tmdb": true,
+  "url": ""
  },
  "orbit of minor satellites": {
   "checked": "2026-11-29",
@@ -3854,6 +3875,11 @@
  },
  "season 3 challenge 9 screening": {
   "checked": "2026-11-29",
+  "url": ""
+ },
+ "second sight trollsyn": {
+  "checked": "2026-12-23",
+  "tmdb": true,
   "url": ""
  },
  "seeing the cinema photographic visions of movie theaters": {
