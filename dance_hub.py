@@ -174,11 +174,46 @@ _CLUBS = re.compile(r"(?i)" + "|".join(re.escape(v) for v in sorted(set(edm_hub.
 _DANCE_TEXT = re.compile(r"(?i)\b(?:djs?|dance ?floor|danc(?:e|ing)|nightclub|club night|rave|reggaeton|perreo|afrobeats?|amapiano|dancehall|soca|hip[- ]?hop|house music|techno|disco|bottle service|top 40|turntables?|vinyl set)\b")
 
 
+# New Year's Eve: a bar, rooftop or hotel party with a DJ or an open bar is a dance party even when its title is only "New Year's Eve at Bar Lola"
+_NYE_TITLE = re.compile(r"(?i)\bnye\b|\bnye ?\d\d|n\.y\.e|new year[’']?s?\b")
+_NYE_PARTY = re.compile(r"(?i)\b(?:party|parties|bash|gala|ball(?! drop)|celebration|soir[ée]e|masquerade|open bar|rooftop|lounge|takeover|countdown|function|djs?|dance)\b")
+_NYE_PLAIN = re.compile(r"(?i)^\W*(?:the )?(?:nye|new year[’']?s?(?: eve)?)\W*(?:20\d\d|[’']?\d\d)?\W*(?:nyc)?\W*(?:$|(?:at|@)\s)")
+_NYE_OTHER = re.compile(r"(?i)\b(?:dinner|prix fixe|tasting menu|seating|service|mass|vigil|run|race|5k|concert|philharmonic|orchestra|symphony|opera|recital|magic|improv|sketch|"
+                        r"fireworks|viewing|cruise|yacht|sail\w*|meditation|sound bath|breathwork|ceremony|retreat|dance class|kids?|noon|early|matinee|sober|swim|plunge|bowling|games?|pianos|alcohol-free|tech|founders|astrology|speed|singles)\b")
+
+
+# "Party" in the title of an early evening that is about something else
+_SOCIAL_PARTY = re.compile(r"(?i)\brelease\b|storytell|founders|\btech\b|\bastrolog|divination|holiday party|chess|birthday|kick ?off|preview|listening|\brace\b|vegan|tantra|bondage|"
+                           r"\bkl?i?nk|sweater|anniversary|\bpre[- ]party|loser'?s lounge|\bbook")
+_NOT_BY_HOUR = re.compile(r"(?i)\b(?:run|bondage|rope|tantra|birthday|kink)\b")
+
+
+def _new_years_party(e, title, cat, venue):
+    t = e.get("_time")
+    if not isinstance(t, datetime) or (t.month, t.day) != (12, 31) or not (t.hour >= 19 or e.get("_time_unknown") or e.get("time_unknown")):
+        return False
+    if cat in ("comedy", "theater") or _NYE_OTHER.search(title) or _BOAT_TOUR.search(title) or _SEATED_ROOMS.search(venue) or _CONCERT_HALLS.search(venue):
+        return False
+    text = (e.get("description") or e.get("about") or "")[:600]
+    if _KIDS_TEXT.search(text):
+        return False
+    if not _NYE_TITLE.search(title):
+        return cat in ("clubbing", "party")
+    if cat == "music":   # a band's New Year's show is a concert
+        return bool(not _LIVE_ACT.search(title) and (_NYE_PARTY.search(title) or _NYE_PLAIN.search(title) or _CLUBS.search(venue)) and not re.search(r"(?i)\bw/|\bft\b|feat", title)
+                    or _DJ_TITLE.search(f"{title} {text}"))
+    return bool(cat in ("clubbing", "party") or _NYE_PARTY.search(title) or _NYE_PLAIN.search(title) or _DANCE_TEXT.search(text))
+
+
 def is_dance_party(e):
     title = (e.get("name") or "").strip()
     cat = (e.get("category") or "").lower()
     venue = e.get("venue") or e.get("_source_venue") or ""
-    if not title or e.get("film_only") or cat not in _CATS or cat == "music" and e.get("genre") in ("jazz_blues", "folk_trad", "classical") and not _PARTY_TITLE.search(title):
+    if not title or e.get("film_only"):
+        return False
+    if (cat in _CATS or cat in ("experiences", "art")) and not _NOT_A_PARTY.search(title) and not _KID_VENUES.search(venue) and _new_years_party(e, title, cat, venue):
+        return True
+    if cat not in _CATS or cat == "music" and e.get("genre") in ("jazz_blues", "folk_trad", "classical") and not _PARTY_TITLE.search(title):
         return False
     strong = bool(_PARTY_TITLE.search(title))
     if _NOT_A_PARTY.search(title) and not (strong and re.search(r"(?i)\b(?:dance ?party|rave|disco|dj)\b", title)
@@ -195,7 +230,10 @@ def is_dance_party(e):
     if _PURE_CLUBS.search(venue) and (late or cat == "clubbing" or isinstance(t, datetime) and t.hour >= 19 and cat in ("music", "party", "lgbtq", "community", "dance")):
         return not _BOAT_TOUR.search(title)
     if cat in ("comedy", "theater", "food", "other", "community", "dance", "lgbtq"):
-        return False   # these need the title to say so
+        # these need the title to say so, or a late night whose own words name both a DJ and dancing
+        about = (e.get("description") or e.get("about") or "")[:600]
+        return bool(late and cat in ("community", "dance", "lgbtq", "other") and _DJ_TITLE.search(about) and re.search(r"(?i)\bdanc(?:e|ing)\b", about)
+                    and not _SEATED_ROOMS.search(venue) and not _BOAT_TOUR.search(title) and not _KIDS_TEXT.search(about))
     if _BOAT_TOUR.search(title) or _SEATED_ROOMS.search(venue) or edm_hub._EDM_NOT_A_CLUB_NIGHT.search(title) and not (late and cat == "clubbing" and _CLUBS.search(venue)):
         return False
     if e.get("genre") == "electronic" or _DJ_TITLE.search(title):
@@ -206,7 +244,8 @@ def is_dance_party(e):
     text = f"{title} {(e.get('description') or e.get('about') or '')[:600]}"
     if _KIDS_TEXT.search(text):
         return False
-    return bool(club or _DANCE_TEXT.search(text) or late and (cat == "clubbing" or re.search(r"(?i)\bparty\b|\bclub\b|\bnightlife\b", title)))
+    return bool(club or _DANCE_TEXT.search(text) or (late or isinstance(t, datetime) and t.hour >= 20 and re.search(r"(?i)\bparty\b", title) and not _SOCIAL_PARTY.search(title)) and (cat == "clubbing" or re.search(r"(?i)\bparty\b|\bclub\b|\bnightlife\b", title))
+                or cat == "party" and isinstance(t, datetime) and (t.hour >= 22 or t.hour < NIGHT_ENDS) and not _NOT_BY_HOUR.search(title))
 
 
 # --- Dance party or concert ----------------------------------------------------------------------------------

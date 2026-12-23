@@ -113,7 +113,7 @@ class BatchRows(unittest.TestCase):
     def test_every_row_loads_with_its_settings(self):
         loaded = {s["name"]: s for s in scrapers.load_discovered_sources()}
         batch = {n: r for n, r in rows().items() if r.get("added") == "2026-12-22"}
-        self.assertEqual(len(batch), 16)
+        self.assertEqual(len(batch), 18)
         for name, row in batch.items():
             self.assertEqual(loaded[name].get("kwargs", {}), row.get("kwargs", {}), name)
 

@@ -1,0 +1,298 @@
+"""Readers for the queer bars and dance clubs that post their nights on their own pages.
+
+Nothing here is typed in: the night, its day, hour and cover charge all come from the page on every scrape, so a night goes
+when the bar takes it down. What a page does not state is left out (no hour: the site shows the night without a time).
+Weekly nights are listed WEEKS ahead. Each parse_* function takes the page, so the tests run on saved copies.
+"""
+import json
+import re
+from datetime import date, datetime, timedelta
+from urllib.parse import urljoin
+
+from bs4 import BeautifulSoup
+
+from calendar_readers import EASTERN, _clock, _text
+from venue_night_readers import WEEKDAYS, _event, _today, _weekly_days
+
+_MONTHS = ("jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec")
+_DAY = r"(?:mon|tue|wed|thu|fri|sat|sun)[a-z]*"
+_TIME = r"(?:\d{1,2}(?::\d\d)? ?[ap]\.?m\.?|midnight)"
+_DANCE_RE = re.compile(r"(?i)\b(?:djs?|dj.s|danc\w+|disco|latin party|pop (?:night|party)|house[- ]pop|perreo|dirty pop|spor-tea|disrobe|undies)\b")
+_SHOW_RE = re.compile(r"(?i)\b(?:drag|show|karaoke|bingo|trivia|piano|musical|broadway|showtunes|viewing|premiere|star search|queen)\b")
+
+
+def _weekday(word):
+    w = (word or "").strip().lower()[:3]
+    return next((i for i, d in enumerate(WEEKDAYS) if d[:3] == w), None) if len(w) == 3 else None
+
+
+def _dated(month, day, today):
+    """'Jan 8' with no year: the next one, or one just gone by (dropped later as past)."""
+    m = _MONTHS.index(month.lower()[:3]) + 1
+    for year in (today.year, today.year + 1):
+        try:
+            d = date(year, m, int(day))
+        except ValueError:
+            continue
+        if d >= today - timedelta(days=60):
+            return d
+    return None
+
+
+def _hour(text):
+    """When it starts. "Free before 10 PM" is about the cover, not the start."""
+    text = re.sub(rf"(?i)\b(?:before|after|till?|until)\W+{_TIME}", " ", text or "")
+    m = re.search(_TIME, text, re.I)
+    if not m:
+        return None
+    return (0, 0) if m.group(0).lower() == "midnight" else _clock(m.group(0).replace(".", ""))
+
+
+def _cover(text):
+    """'Free' or the cover as printed; None when the text names no price."""
+    text = " ".join((text or "").split())
+    paid = re.search(r"(?i)\$\d+(?:\.\d\d)?(?: (?:cash )?cover)?(?: (?:after|at|before) \d{1,2}(?::\d\d)? ?[ap]m)?", text)
+    free = re.search(r"(?i)\bno cover(?: (?:till?|until|before) \d{1,2}(?::\d\d)? ?[ap]m)?|\bfree admission(?: before \d{1,2} ?[ap]m)?", text)
+    if free and re.search(r"(?i)till?|until|before", free.group(0)):
+        when = re.search(r"(?i)\d{1,2}(?::\d\d)? ?[ap]m", free.group(0)).group(0)
+        amount = paid and re.search(r"\$\d+(?:\.\d\d)?", paid.group(0)).group(0)
+        return f"Free before {when}" + (f", then {amount}" if amount else "")
+    if free:
+        return "Free"
+    return re.sub(r"(?i) (?:cash )?cover", "", paid.group(0)) if paid else None
+
+
+def _kind(name, about=""):
+    """A dance night is clubbing; a show is theater; bingo and pong are games; anything else at these bars is nightlife."""
+    if re.search(r"(?i)\b(?:bingo|trivia|pong)\b", name):
+        return "gaming"
+    if _DANCE_RE.search(name) or not _SHOW_RE.search(name) and (_DANCE_RE.search(about) or not _SHOW_RE.search(about)):
+        return "clubbing"
+    return "theater" if re.search(r"(?i)drag|show|queen|broadway|musical", f"{name} {about}") else "party"
+
+
+def _night(name, day, clock, url, venue, address, about="", price=None, **extra):
+    return _event(name, day, clock, url, venue, address, price=price, description=about[:600], category=_kind(name, about), **extra)
+
+
+def _lines(page):
+    soup = BeautifulSoup(page, "html.parser")
+    for tag in soup(["script", "style", "noscript", "svg"]):
+        tag.decompose()
+    return [x for x in (" ".join(l.split()).replace("’", "'") for l in soup.get_text("\n").split("\n")) if x]
+
+
+# --- Animal: schema.org data with the cover in each offer ------------------------------------------
+def parse_animal(page, url):
+    start = page.find('{"@context":"https://schema.org","@type":"ItemList"')
+    if start < 0:
+        return []
+    events = []
+    for it in json.JSONDecoder().raw_decode(page[start:])[0].get("itemListElement") or []:
+        when = datetime.fromisoformat(it["startDate"]).astimezone(EASTERN)
+        cover = (it.get("offers") or {}).get("description")
+        e = _night(it["name"], when.date(), (when.hour, when.minute), url, "Animal", "307 Meeker Ave, Brooklyn, NY 11211",
+                   ". ".join(x for x in ("DJs at Animal, the queer bar in Williamsburg", it.get("description")) if x) + ".",
+                   "Free" if it.get("isAccessibleForFree") else _cover(cover))
+        if it.get("endDate"):
+            e["end"] = it["endDate"]
+        events.append(e)
+    return events
+
+
+# --- The Eagle: titles carry the cover -------------------------------------------------------------
+_EAGLE_SKIP = re.compile(r"(?i)\bclosed\b|happy hour|free pool|locker ?room|back ?room")
+
+
+def clean_eagle(events):
+    out = []
+    for e in events:
+        title = e.get("name") or ""
+        if _EAGLE_SKIP.search(title):
+            continue
+        name = re.split(r"\s*(?:\||[–—-])\s*(?=(?:\$|no cover))", title, maxsplit=1, flags=re.I)[0]
+        name = " ".join(re.sub(r"[^\w\s&+'’.,!?:/()#|-]", " ", name).split()).strip(" |-")
+        if not name:
+            continue
+        name = name.title() if name.isupper() else name
+        out.append({**e, "name": f"{name} @ The Eagle", "price": e.get("price") or _cover(title), "category": "clubbing",
+                    "venue": "The Eagle NYC", "address": "554 W 28th St, New York, NY 10001"})
+    return out
+
+
+# --- Good Room: two rooms a night, no hours on the page --------------------------------------------
+def parse_good_room(page, url):
+    events = []
+    for a in BeautifulSoup(page, "html.parser").select("article.type-events"):
+        day = a.select_one(".event-date [title]")
+        rooms = [_text(a.select_one(f".lineup.{r}")) for r in ("goodroom", "badroom")]
+        if not day or not any(rooms):
+            continue
+        when = datetime.strptime(day["title"], "%A, %B %d, %Y").date()
+        ticket = a.select_one(".event-ticket-link a[href^=http]")
+        img = a.select_one("img[src]")
+        events.append(_night(rooms[0] or rooms[1], when, None, ticket["href"] if ticket else url, "Good Room", "98 Meserole Ave, Brooklyn, NY 11222",
+                             " ".join(f"{label}: {r}." for label, r in zip(("Good Room", "Bad Room"), rooms) if r),
+                             image=urljoin(url, img["src"]) if img else None))
+        events[-1]["category"] = "clubbing"
+    return events
+
+
+# --- Playhouse and Hardware: one flyer per weekly night --------------------------------------------
+_FLYER_RE = re.compile(r"^(?:a )?flyer for (.+?)\s+(" + "|".join(WEEKDAYS) + r")s?$", re.I)
+
+
+def parse_flyers(page, url, venue, address, today=None, cancelled=None):
+    today, events = today or _today(), []
+    for img in BeautifulSoup(page, "html.parser").find_all("img", alt=True):
+        m = _FLYER_RE.match(" ".join(img["alt"].split()))
+        if not m:
+            continue
+        about = f"{m.group(2).capitalize()}s at {venue}."
+        for day in _weekly_days(_weekday(m.group(2)), today, cancelled):
+            events.append(_night(f"{m.group(1)} @ {venue}", day, None, url, venue, address, about, image=urljoin(url, img.get("src") or "")))
+    return events
+
+
+# --- Hush: weekly parties with the date of the next one --------------------------------------------
+def parse_hush(page, url, today=None, cancelled=None):
+    today, events = today or _today(), []
+    for a in BeautifulSoup(page, "html.parser").select("article.mec-event-article"):
+        name, label = _text(a.select_one(".mec-event-title")), _text(a.select_one(".mec-start-date-label"))
+        about = _text(a.select_one(".mec-single-event-description"))
+        weekday = _weekday(label.rsplit("-", 1)[-1])
+        if not name or weekday is None:
+            continue
+        for day in _weekly_days(weekday, today, cancelled):
+            events.append(_night(f"{name.title() if name.isupper() else name} @ Hush", day, _hour(about), url, "HUSH HK", "348 W 52nd St, New York, NY 10019",
+                                 about, _cover(about)))
+            events[-1]["category"] = "clubbing"
+    best = {}   # a party the page lists twice: keep the one with its hour
+    for e in events:
+        k = e["name"].lower(), e["date"][:10] if e.get("time_unknown") else datetime.fromisoformat(e["date"]).astimezone(EASTERN).date().isoformat()
+        if k not in best or best[k].get("time_unknown") and not e.get("time_unknown"):
+            best[k] = e
+    return list(best.values())
+
+
+# --- VERS: a title, then a line with its day and hour ----------------------------------------------
+_NTH = {"1st": 1, "2nd": 2, "3rd": 3, "4th": 4}
+_VERS_WEEKLY = re.compile(rf"^(?:every )?((?:(?:1st|2nd|3rd|4th)(?: and )?)*) ?({_DAY}) at ({_TIME})$", re.I)
+_VERS_DATED = re.compile(rf"^{_DAY},? ([A-Z][a-z]{{2}})[a-z]* (\d{{1,2}})(?:st|nd|rd|th)? (?:at|from) ({_TIME})", re.I)
+
+
+def parse_vers(page, url, today=None, cancelled=None):
+    today, events, lines = today or _today(), [], _lines(page)
+    for i in range(1, len(lines)):
+        name, about = lines[i - 1], lines[i + 1] if i + 1 < len(lines) else ""
+        weekly, dated = _VERS_WEEKLY.match(lines[i]), _VERS_DATED.match(lines[i])
+        if weekly:
+            nth = {_NTH[n] for n in re.findall(r"1st|2nd|3rd|4th", weekly.group(1).lower())}
+            days = [d for d in _weekly_days(_weekday(weekly.group(2)), today, cancelled) if not nth or (d.day - 1) // 7 + 1 in nth]
+            clock = _hour(weekly.group(3))
+        elif dated:
+            day = _dated(dated.group(1), dated.group(2), today)
+            days, clock = [day] if day else [], _hour(dated.group(3))
+        else:
+            continue
+        name = name if re.search(r"(?i)\bvers\b", name) else f"{name[:1].upper()}{name[1:]} @ VERS"
+        events += [_night(name, d, clock, url, "VERS", "714 9th Ave, New York, NY 10019", about, _cover(about)) for d in days]
+    return events
+
+
+# --- The Stonewall Inn: cards headed by a weekday or a date ----------------------------------------
+_STONE_DATE = re.compile(rf"^{_DAY} ([A-Z]{{3}})[A-Z]* (\d{{1,2}})\b", re.I)
+_STONE_NOT_A_TITLE = re.compile(r"(?i)^(?:hosted by|with|see our|\d(?:st|nd|rd) fl|danielle presents|the stonewall inn presents|second floor|she's back|show ?time|\d.*show|dj'?s?$|\.)")
+
+
+def parse_stonewall(page, url, today=None, cancelled=None):
+    today, events = today or _today(), []
+    for card in BeautifulSoup(page, "html.parser").select(".summary-item"):
+        parts = [" ".join(x.split()).replace("’", "'") for x in card.get_text("\n").split("\n") if x.strip()]
+        parts = [p for p in parts if p.lower() != "read more →"]
+        at = next((i for i, p in enumerate(parts) if _STONE_DATE.match(p) or re.match(rf"(?i)^{_DAY}s?(?: nights?)?(?: {_TIME})?$", p) and _weekday(p) is not None), None)
+        if at is None or re.search(r"(?i)we're open|closed", " ".join(parts)):
+            continue
+        after = parts[at + 1:]
+        clock = _hour(parts[at]) or next((_hour(p) for p in after if _hour(p)), None)
+        name = next((p for p in after if not re.match(rf"(?i)^{_TIME}\W*$|^{_DAY}s?$", p) and not _STONE_NOT_A_TITLE.match(p)), None)
+        if not name:
+            continue
+        about = " ".join(after)
+        link = card.find("a", href=True)
+        dated = _STONE_DATE.match(parts[at])
+        if dated:
+            day = _dated(dated.group(1), dated.group(2), today)
+            days = [day] if day else []
+        else:
+            days = _weekly_days(_weekday(parts[at]), today, cancelled)
+        if clock == (0, 0):
+            days = [d + timedelta(days=1) for d in days]   # "SAT DEC 19, MIDNIGHT" is the end of Saturday
+        name = name.title().replace("'S", "'s") if name.isupper() else name
+        events += [_night(f"{name} @ Stonewall", d, clock, urljoin(url, link["href"]) if link else url, "The Stonewall Inn",
+                          "53 Christopher St, New York, NY 10014", about, _cover(about)) for d in days]
+    return events
+
+
+# --- Industry Bar: a line per weekday, then what is on -----------------------------------------------
+def parse_industry(page, url, today=None, cancelled=None):
+    today, events, lines = today or _today(), [], _lines(page)
+    venue, address = "Industry Bar", "355 W 52nd St, New York, NY 10019"
+    heads = [i for i, l in enumerate(lines) if re.match(r"^(?:Mon|Tues?|Wed|Thurs?|Fri|Sat|Sun)$", l)]
+    end = next((i for i, l in enumerate(lines) if re.match(r"(?i)upcoming events", l)), len(lines))
+    for n, i in enumerate(heads):
+        body = lines[i + 1:min(heads[n + 1] if n + 1 < len(heads) else end, end)]
+        clock = _hour(body[0]) if body else None
+        body = body[1:] if clock else body
+        if not body:
+            continue
+        name = body[0].title().replace("'S", "'s") if body[0].isupper() and not body[0].startswith("DJ") else re.sub(r"^DJ (.+)$", lambda m: f"DJ {m.group(1).title()}", body[0])
+        for day in _weekly_days(_weekday(lines[i]), today, cancelled):
+            events.append(_night(f"{name} @ Industry", day, clock, url, venue, address, " ".join(body)))
+    for i in range(end, len(lines)):
+        m = re.match(r"(?i)^new year'?s eve (20\d\d)$", lines[i])
+        if m:
+            about = " ".join(lines[i + 1:i + 4])
+            events.append(_night("New Year's Eve @ Industry", date(int(m.group(1)) - 1, 12, 31), None, url, venue, address, about, _cover(about)))
+    return events
+
+
+# --- Rise: the weekend DJ nights ---------------------------------------------------------------------
+def parse_rise(page, url, today=None, cancelled=None):
+    today, events, lines = today or _today(), [], _lines(page)
+    for i, l in enumerate(lines[:-1]):
+        head = re.match(rf"(?i)^({_DAY})(?: (?:afternoon|night))?$", l)
+        about = lines[i + 1]
+        if not head or _weekday(l) is None or not re.search(r"\bDJ\b", about) or re.search(r"(?i)karaoke|bingo|showtime|show starts", about):
+            continue
+        named = re.search(r"(?i)\bhosts? the ([A-Z][\w-]+)", about)
+        weekday = _weekday(l)
+        name = f"{named.group(1)} @ Rise" if named else f"{WEEKDAYS[weekday].capitalize()} DJ Night @ Rise"
+        clock = _hour((re.search(rf"(?i)at rise ({_TIME}) until", about) or [None, ""])[1])
+        events += [_night(name, d, clock, url, "Rise Bar", "859 9th Ave, New York, NY 10019", about) for d in _weekly_days(weekday, today, cancelled)]
+    return events
+
+
+# --- Phoenix Bar: a card per night, with its rule in words ("First Friday of each month, 10:30 PM-late") ------
+_ORDINALS = {"first": 1, "second": 2, "third": 3, "fourth": 4, "fifth": 5, "1st": 1, "2nd": 2, "3rd": 3, "4th": 4, "5th": 5}
+
+
+def parse_phoenix(page, url, today=None, cancelled=None):
+    today, events = today or _today(), []
+    for card in BeautifulSoup(page, "html.parser").select("article.event-card"):
+        name, about = _text(card.find("h3")), _text(card.find("p"))
+        m = re.match(rf"(?i)^(?:every )?((?:(?:{'|'.join(_ORDINALS)})[ ,&]*)*)({_DAY})\b", about)
+        # A card that names no weekly or monthly rule ("Friday rotation") doesn't say which nights it is on. Trivia comes from the leagues.
+        if not name or not m or not (m.group(1) or m.group(2).lower().endswith("days")) or name.lower() == "trivia":
+            continue
+        nth = {_ORDINALS[w] for w in re.findall("|".join(_ORDINALS), m.group(1).lower())}
+        days = [d for d in _weekly_days(_weekday(m.group(2)), today, cancelled) if not nth or (d.day - 1) // 7 + 1 in nth]
+        season = re.search(r"\b(\d{1,2})/(\d{1,2}) ?[-–] ?(\d{1,2})/(\d{1,2})\b", about)
+        if season:
+            a, b, c, e = map(int, season.groups())
+            days = [d for d in days if (a, b) <= (d.month, d.day) <= (c, e)]
+        img = card.find("img", src=True)
+        events += [_night(f"{name} @ Phoenix Bar", d, _hour(about), url, "Phoenix Bar", "447 E 13th St, New York, NY 10009", about,
+                          "Free before 10 PM, then $" + g.group(1) if (g := re.search(r"(?i)free before 10 PM, \$(\d+) after", about)) else _cover(about),
+                          image=urljoin(url, img["src"]) if img else None) for d in days]
+    return events

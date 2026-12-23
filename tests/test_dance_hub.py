@@ -72,6 +72,30 @@ class WhatCounts(unittest.TestCase):
         self.assertNotIn("house", D.genres_of(party("Cafe Wha? House Band", "Cafe Wha?")))
 
 
+class NewYearsAndNights(unittest.TestCase):
+    NYE = datetime(2026, 12, 31, 21, 0, tzinfo=EASTERN)
+
+    def test_new_years_eve_parties(self):
+        for name, cat in (("New Year's Eve 2027 at Bar Lola", "community"), ("Arlo Soho New Year's Eve 2027", "party"), ("NYE 2027: Midnight In the Park", "party"),
+                          ("Yalla! NYE Bash", "music"), ("New Years Eve 2027 Celebration at Haven Rooftop", "experiences"), ("The Last Toast", "party")):
+            self.assertTrue(D.is_dance_party(party(name, "Bar Lola", self.NYE, cat)), name)
+
+    def test_new_years_eve_things_that_are_not_parties(self):
+        for name, cat, venue in (("New Year's Eve Comedy Spectacular", "comedy", "The Stand"), ("New Year's Eve Prix Fixe Dinner", "food", "Bistro"),
+                                 ("NYE Midnight Run", "party", "Central Park"), ("New Year's Eve Concert for Peace", "music", "Cathedral"), ("NEW YEAR'S EVE w/ Summer Fling", "music", "Arlene's Grocery"),
+                                 ("New Year's Eve All Ages Fireworks Cruise", "community", "Avalon Yacht"), ("New Year's Eve Jazz Trio", "music", "Bar")):
+            self.assertFalse(D.is_dance_party(party(name, venue, self.NYE, cat)), name)
+        self.assertFalse(D.is_dance_party(party("New Year's Eve at Bar Lola", "Bar Lola", self.NYE.replace(hour=11), "community")))
+
+    def test_late_nights_at_bars(self):
+        late, eight = datetime(2026, 12, 26, 22, 0, tzinfo=EASTERN), datetime(2026, 12, 25, 20, 0, tzinfo=EASTERN)
+        self.assertTrue(D.is_dance_party(party("CASA NOVA", "Arlo Williamsburg", late, "party")))
+        self.assertTrue(D.is_dance_party(party("Christmas Day Night Party", "230 Fifth", eight, "clubbing")))
+        self.assertTrue(D.is_dance_party(party("Salsa Na'Ma", "A Bar", late, "dance", description="DJ Lola on the dance floor, dancing till late")))
+        self.assertFalse(D.is_dance_party(party("Album Release Party", "Nook", eight, "clubbing")))
+        self.assertFalse(D.is_dance_party(party("Queer Pong", "Phoenix Bar", late, "gaming")))
+
+
 class Times(unittest.TestCase):
     def test_after_midnight_belongs_to_the_night_before(self):
         self.assertEqual(D.night_of(at(3, 2)), at(2, 0).date())
