@@ -182,6 +182,12 @@ class Thotyssey(unittest.TestCase):
         self.assertEqual(ritz["end"][:16], "2026-12-25T04:00")
         self.assertNotIn("end", self.ev["Rumba Latina at True Colors"])   # its end is the same as its start
 
+    def test_a_bar_that_is_only_open_is_not_an_event(self):
+        ev = {e["name"]: (e["venue"], e["category"]) for e in n.parse_thotyssey(page("thotyssey_more.html"), self.URL)}
+        self.assertEqual(ev, {"Karaoke at Boiler Room": ("The Boiler Room", "party"), "Piano Sing-Along at Marie's Crisis": ("Marie's Crisis", "party"),
+                              "Fab Fridays at The Duplex": ("The Duplex", "theater"), "Karaoke at Lips": ("Lips", "party"),
+                              "Glitz & Glamour at Lips": ("Lips", "theater"), "Saturdays at Atlas Social Club": ("Atlas Social Club", "clubbing")})
+
     def test_a_night_the_bar_already_has_is_not_doubled(self):
         mine = [self.ev["SERVE at Henrietta Hudson"]]
         other = dict(mine[0], name="SERVE: Saturday Night Club Night", date="2026-12-26T20:00:00-05:00")
