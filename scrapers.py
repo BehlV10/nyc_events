@@ -14521,6 +14521,11 @@ def _online_only_card(a, block, href, page_url, pat=None):
     return any(_ONLINE_TAG_RE.fullmatch(t) for t in tags) and not any(_IN_PERSON_TAG_RE.search(t) for t in tags)
 
 
+# A card "title" that is really its day label ("Fri", "Saturday, Jan 9"). Whole weekday words only: the old
+# check ("mon" then any letters) also dropped "Monthly Jazz Jam", "Sunset Salsa", "Friendsgiving", "Wedding Expo".
+_CARD_WEEKDAY_TITLE_RE = re.compile(r"^(?:mon|tues?|wed|thu(?:rs?)?|fri|sat|sun)(?:day|nesday|sday|rsday|urday)?\b", re.I)
+
+
 def scrape_html_cards(url, ua, link_re=None, max_up=5, require_time=False, venue=None, address=None,
                       pages=1, page_path="page/{n}/", tz=None, skip_text_re=None, note_cancelled=False,
                       month_query=None):
@@ -14624,7 +14629,7 @@ def scrape_html_cards(url, ua, link_re=None, max_up=5, require_time=False, venue
                                "url": href, "venue": venue, "price": None, "_cancelled": True})
             continue
         if (len(title) < 3 or _CARD_SKIP_TITLES.match(title) or _CARD_DEAD_TITLES.search(title)
-                or _CARD_DATE_RE.match(title) or re.match(r"^(mon|tue|wed|thu|fri|sat|sun)[a-z]*\b", title, re.I)
+                or _CARD_DATE_RE.match(title) or _CARD_WEEKDAY_TITLE_RE.match(title)
                 or re.fullmatch(r"(\d{1,2}\+|all ages|pg(-13)?|r|nc-17|g|nr)", title, re.I)):
             continue
         seen_blocks.add(id(block))
@@ -17430,9 +17435,15 @@ MANUAL_RECURRING_EVENTS = [
         ("NBR Thursday Night Track @ McCarren Track", "https://northbrooklynrunners.org/nbr-schedule", 3, 19, 30, "Free"),
         ("NBR Saturday Narwhals Long Run @ McCarren Park", "https://northbrooklynrunners.org/nbr-schedule", 5, 8, 0, "Free"),
     ]),
-    ("Queens Distance Runners", "https://qdrunners.org/", "sports", [
+    # The Monday and Tuesday runs meet at Travers Park and Astoria Park, so they're filed under those parks;
+    # filed under the club, all three were pinned to Flushing Meadows and listed as Flushing.
+    ("Travers Park (Jackson Heights)", "https://qdrunners.org/", "sports", [
         ("Queens Distance Runners Monday 5K (Travers Park)", "https://qdrunners.org/", 0, 18, 0),
+    ]),
+    ("Astoria Park Track", "https://qdrunners.org/", "sports", [
         ("QDR Track Tuesday @ Astoria Park Track", "https://qdrunners.org/", 1, 19, 0),
+    ]),
+    ("Queens Distance Runners", "https://qdrunners.org/", "sports", [
         ("QDR Saturday Morning Queens Social Run", "https://qdrunners.org/", 5, 8, 0),
     ]),
 
