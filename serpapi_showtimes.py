@@ -177,7 +177,7 @@ def refresh(cinemas, path, location, tz, now=None, force=False, log=print):
             if not rows:
                 errors[c["name"]] = "no showtimes box in Google's results"
         except Exception as err:  # one cinema failing keeps the others
-            errors[c["name"]] = str(err)[:200]
+            errors[c["name"]] = str(err).replace(key, "hidden")[:200]   # a failed request quotes its address, key included
         if not theatres.get(c["name"]) and old_theatres.get(c["name"]):
             # Keep the last good showtimes rather than blank the cinema; past ones drop out on their own.
             theatres[c["name"]] = old_theatres[c["name"]]

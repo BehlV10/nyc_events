@@ -6334,7 +6334,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
   .seo-directory {{ margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border); line-height: 1.9; }}
   .seo-directory h2 {{ font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; margin: 0 0 6px; color: var(--fg); }}
   .seo-directory p {{ margin: 0 auto; max-width: 980px; }}
-  .seo-directory a {{ color: var(--muted); text-decoration: none; white-space: nowrap; }}
+  .seo-directory a {{ color: var(--muted); text-decoration: none; display: inline-block; max-width: 100%; }}
   .seo-directory a:hover {{ color: var(--accent); text-decoration: underline; }}
 
   /* Mobile Responsive */
