@@ -139,6 +139,9 @@
       "url": "https://calendar.google.com/calendar/ical/brandedsaloon%40gmail.com/public/basic.ics",
       "scraper": "ical",
       "venue_name": "Branded Saloon",
+      "links": {
+        "": "https://www.brandedsaloon.com/"
+      },
       "default_category": "music",
       "added": "2026-12-06",
       "drop_re": "(?i)\\b(?:b-?day|birthday|private|closed|staff|book ?club)\\b|^\\s*$"
@@ -249,6 +252,9 @@
       "url": "https://calendar.google.com/calendar/ical/dogs%40borisandhorton.com/public/basic.ics",
       "scraper": "ical",
       "venue_name": "Boris & Horton",
+      "links": {
+        "": "https://www.borisandhorton.com/events-muJ3R"
+      },
       "drop_re": "(?i)\\b(?:closed|private)\\b",
       "default_category": "community",
       "added": "2026-12-06"
@@ -828,6 +834,9 @@
       "scraper": "ical",
       "default_category": "community",
       "added": "2026-12-13",
+      "links": {
+        "": "https://actions.nyc/place/151"
+      },
       "venue_name": "Another World"
     },
     {
