@@ -5,10 +5,10 @@
 //                  desktop). What's stored is only
 //                  (day, site, kind, name) -> n, see schema.sql. The IP address is used for the rate limit
 //                  while the request is handled and is never written down; there are no cookies or IDs.
-// GET  /api/tally?days=14  the totals as JSON, only for the nyc_events repo's own GitHub Actions runs
-//                  (.github/workflows/clicks.yml), which prove who they are with GitHub's signed OIDC token.
+// GET  /api/tally?days=14  the totals as JSON, only for the private event-stats repo's own GitHub Actions
+//                  runs, where the daily report is, which prove who they are with GitHub's signed OIDC token.
 
-const REPO = "BehlV10/nyc_events";
+const REPO = "BehlV10/event-stats";
 const AUDIENCE = "event-tally";
 const ISSUER = "https://token.actions.githubusercontent.com";
 const SITES = { "nycfunevents.com": "nyc", "wickedbostonevents.com": "boston" };
