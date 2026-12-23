@@ -392,6 +392,24 @@ THOTYSSEY_BARS = {
     "Loafers": (r"loafers(?: cocktail bar)?", "517 Court St, Brooklyn, NY 11231"),
     "The Toolbox": (r"(?:the )?toolbox(?: nyc| bar)?", "1742 2nd Ave, New York, NY 10128"),
     "Wiggle Room": (r"wiggle room", "9 Avenue A, New York, NY 10009"),
+    "Julius'": (r"julius'?(?: bar)?", "159 W 10th St, New York, NY 10014"),
+    "Cubbyhole": (r"(?:the )?cubbyhole", "281 W 12th St, New York, NY 10014"),
+    "The Boiler Room": (r"(?:the )?boiler room", "45 2nd Ave, New York, NY 10003"),
+    "Flaming Saddles": (r"flaming saddles(?: saloon)?", "793 9th Ave, New York, NY 10019"),
+    "Marie's Crisis": (r"marie's crisis(?: caf[eé])?", "59 Grove St, New York, NY 10014"),
+    "The Duplex": (r"(?:the )?duplex", "61 Christopher St, New York, NY 10014"),
+    "Lips": (r"lips(?: drag queen show palace.*)?", "227 E 56th St, New York, NY 10022"),
+    "Uncle Charlie's": (r"uncle charlie'?s(?: piano lounge)?", "139 E 45th St, New York, NY 10017"),
+    "Townhouse": (r"(?:the )?townhouse(?: piano bar of new york)?", "236 E 58th St, New York, NY 10022"),
+    "Atlas Social Club": (r"atlas(?: social club)?", "753 9th Ave, New York, NY 10019"),
+    "Ty's": (r"ty's(?: bar nyc)?", "114 Christopher St, New York, NY 10014"),
+    "Gym Sportsbar": (r"gym (?:bar|sportsbar)", "167 8th Ave, New York, NY 10011"),
+    "Nowhere": (r"nowhere(?: bar)?", "322 E 14th St, New York, NY 10003"),
+    "G Lounge": (r"g lounge", "225 W 19th St, New York, NY 10011"),
+    "Suite": (r"suite", "992 Amsterdam Ave, New York, NY 10025"),
+    "Someday Bar": (r"someday(?: bar)?(?: nyc)?", "364 Atlantic Ave, Brooklyn, NY 11217"),
+    "Sandy Jack's": (r"sandy jack'?s", "683 5th Ave, Brooklyn, NY 11215"),
+    "Albatross": (r"albatross(?: bar)?", "36-19 24th Ave, Astoria, NY 11103"),
     # these list some of their nights on ma.to, which is read first; only nights it lacks are taken from here
     "Henrietta Hudson": (r"henrietta hudson", "438 Hudson St, New York, NY 10014"),
     "The Dickens": (r"(?:the )?dickens", "783 8th Ave, New York, NY 10036"),
@@ -399,13 +417,18 @@ THOTYSSEY_BARS = {
     "Oberon": (r"oberon", "196 N 10th St, Brooklyn, NY 11211"),
     "Icon Astoria": (r"icon(?: bar| astoria)?", "31-84 33rd St, Astoria, NY 11106"),
 }
-_JUST_OPEN = re.compile(r"(?i)^(?:drink specials at\b(?!.*\bdj)|.*\bserves drinks\b|a beer blast\b|.*\bneighborhood bar\b)")
+_JUST_OPEN = re.compile(r"(?i)^(?:drink specials at\b(?!.*\bdj)|.*\bserves drinks\b|a beer blast\b|(?:enjoy|have) drinks\b|drinks at\b|.*\bneighborhood bar\b|"
+                        r".*\bis served nightly\b|.*\bopen for business\b|watch bartenders\b)")
+# nights we already read from the bar's own page, a trivia host or Eventbrite
+_READ_ELSEWHERE = {"KWEEN Astoria": r"brunch", "Lips": r"divas|bingo", "Sandy Jack's": r"trivia"}
 
 
 def _thotyssey_kind(name, about):
     """Its one-line notes say what a night is: 'X hosts a show', 'DJ Y spins', 'Latin party'."""
-    both = f"{name} {about}"
-    if re.search(r"(?i)karaoke|piano|movie|\bgames?\b|music video|draw\b|social\b|early evening", both):
+    both = re.sub(r"(?i)atlas social clu?b", "", f"{name} {about}")   # the bar's name isn't a social
+    if re.search(r"(?i)\b(?:dinner shows?|drag brunch)\b", about) and "karaoke" not in both.lower():
+        return "theater"
+    if re.search(r"(?i)karaoke|viewing|pianist|piano|crafting|movie|\bgames?\b|music video|draw\b|social\b|early evening", both):
         return "party"
     if re.search(r"(?i)\bhosts? an? (?:\w+ )?show|\bperforms?\b|drag (?:competition|tribute|show)|\bcabaret\b", about) and not re.search(r"(?i)\bspins?\b|\bparty\b", about):
         return "theater"
@@ -419,10 +442,10 @@ def parse_thotyssey(page, url):
             continue
         there = str((n.get("location") or {}).get("name") or "").replace("’", "'").strip()
         bar = next((b for b, (rx, _) in THOTYSSEY_BARS.items() if re.fullmatch(rx, there, re.I)), None)
-        name = " ".join(str(n.get("name") or "").replace("’", "'").split())
+        name = " ".join(str(n.get("name") or "").replace("’", "'").replace("Karoake", "Karaoke").split())
         about = " ".join(str(n.get("description") or "").split())
         said = re.search(r"(?i) at (?:the )?([\w' ]+)$", name)
-        if not bar or _JUST_OPEN.search(about) or (bar == "KWEEN Astoria" and "brunch" in name.lower()) or \
+        if not bar or _JUST_OPEN.search(about) or re.search(_READ_ELSEWHERE.get(bar, "(?!)"), name, re.I) or \
                 said and not re.search(rf"(?i)^{THOTYSSEY_BARS[bar][0]}", said.group(1)):
             continue   # a night filed under the wrong bar ("Open Call at Balcon" at The Ritz) is one we can't place
         when = datetime.fromisoformat(n["startDate"]).astimezone(EASTERN)
@@ -431,6 +454,8 @@ def parse_thotyssey(page, url):
         seen.add((bar, name, when))
         if about.lower().startswith("latin party") and re.match(r"(?i)(?:tonight|\w+days?) at ", name):
             name = "Latin Party" + name[name.index(" at "):]   # "Tuesdays at Viva La Heights" says nothing on a card
+        if bar == "Marie's Crisis" and name.lower().startswith("tonight at"):
+            name = "Piano Sing-Along at Marie's Crisis"
         e = _night(name, when.date(), (when.hour, when.minute), n.get("url") or url, bar, THOTYSSEY_BARS[bar][1], about)
         if e["category"] != "gaming":
             e["category"] = _thotyssey_kind(name, about)
