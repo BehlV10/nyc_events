@@ -280,7 +280,7 @@ def export_html(dest="index.html", source_json="events.json"):
         data["weather"] = fetch_nyc_weather()
     if "luckyseat" not in data or not data.get("luckyseat"):
         data["luckyseat"] = fetch_luckyseat_nyc()
-    # /redesign/, the trial layouts visitors are asked about (redesign.py): built alongside, only with the real site
+    # /redesign/, the home page beside the one from before (redesign.py): built alongside, only with the real site
     trial = None
     if dest == "index.html" and os.path.exists(source_json):
         try:
