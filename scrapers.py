@@ -27,6 +27,7 @@ from bs4 import BeautifulSoup, XMLParsedAsHTMLWarning
 import editor_desk
 from scrape_run import RUN, Offline
 import nyc_geo
+from pro_games import is_pro_game
 from online_only import drop_online_only, online_only
 import travel_notes
 import venues_geo
@@ -952,6 +953,8 @@ _FILM_EVENT_RE = re.compile(r"(?i)\bfilm (?:festival|fest|screening|night)s?\b|\
 
 
 def guess_category(text, default="community", venue=None, source_url=None):
+    if is_pro_game(text):
+        return "sports"
     if is_utility_event(text):
         return "services"
     if is_kid_family_event(text, venue):
