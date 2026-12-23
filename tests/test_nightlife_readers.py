@@ -69,7 +69,7 @@ class Readers(unittest.TestCase):
     def test_stonewall_weekly_nights_and_special_events(self):
         r = rows(n.parse_stonewall(page("stonewall.html"), "https://thestonewallinnnyc.com/", TODAY))
         self.assertEqual(r["Thirst Trap @ Stonewall"], ("Thu 12-24 22:00", "Free"))
-        self.assertEqual(r["The Annual New Years Eve Bash @ Stonewall"], ("Thu 12-31 22:00", "Free before 10pm, then $10"))
+        self.assertEqual(r["The Annual New Years Eve Bash @ Stonewall"], ("Thu 12-31 21:00", "Free before 10pm, then $10"))
         self.assertIn("DIVA & The Friday Night Dance Party @ Stonewall", r)
         self.assertFalse([x for x in r if x.lower().startswith(("dj", "hosted", "see our", "we're open", "fridays"))])
 
@@ -80,6 +80,16 @@ class Readers(unittest.TestCase):
         r = rows(n.parse_rise(page("rise.html"), "u", TODAY))
         self.assertEqual(r["Spor-Tea @ Rise"][0], "Sun 12-27 17:00")
         self.assertEqual(r["Saturday DJ Night @ Rise"][0], "Sat 12-26 ??")
+
+    def test_phoenix_reads_the_rule_on_each_card(self):
+        r = rows(n.parse_phoenix(page("phoenix.html"), "https://phoenixbarnyc.com/", TODAY))
+        self.assertEqual(r["TRL Tuesdays @ Phoenix Bar"], ("Tue 12-22 20:00", None))
+        self.assertEqual(r["DJ Talia Fortune @ Phoenix Bar"][0], "Fri 01-01 22:30")
+        self.assertEqual(r["Body @ Phoenix Bar"], ("Fri 12-25 ??", "Free before 10 PM, then $10"))
+        self.assertEqual(r["Spin @ Phoenix Bar"], ("Sat 12-26 ??", "Free"))
+        self.assertEqual(r["Bingo @ Phoenix Bar"][0], "Sat 12-26 18:00")
+        self.assertEqual(r["Queer Pong @ Phoenix Bar"][0], "Thu 12-31 22:00")   # not on fourth Thursdays
+        self.assertFalse([x for x in r if x.startswith(("Sunday Free BBQ", "Karaoke", "Trivia", "Monstera", "Phoenix Bark"))])
 
     def test_a_night_the_bar_takes_down_is_gone(self):
         kept = page("vers.html").replace("Fridays at 10PM", "")

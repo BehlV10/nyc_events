@@ -112,10 +112,10 @@ class TestWeeksOfMonth(unittest.TestCase):
         self.assertFalse([d for d in days if 22 <= d <= 28])
         self.assertTrue(all(d <= 21 or d >= 29 for d in days))
 
-    def test_phoenix_bar_weekly_nights_listed(self):
-        names = {row[0] for v in S.MANUAL_RECURRING_EVENTS if v[0] == "Phoenix Bar" for row in v[3]}
-        self.assertIn("Saturday Bingo with Ariel Sinclair", names)
-        self.assertIn("TRL Tuesdays with Giardia the Parasite", names)
+    def test_bars_with_a_reader_are_not_typed_in(self):
+        typed = {v[0] for v in S.MANUAL_RECURRING_EVENTS}
+        self.assertFalse(typed & {"Phoenix Bar", "The Stonewall Inn"})
+        self.assertTrue({"Phoenix Bar (own page)", "The Stonewall Inn (own weekly nights)"} <= {d["name"] for d in S.DIRECT_CALENDARS})
 
 
 if __name__ == "__main__":

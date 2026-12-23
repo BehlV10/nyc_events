@@ -40,7 +40,9 @@ def _dated(month, day, today):
 
 
 def _hour(text):
-    m = re.search(_TIME, text or "", re.I)
+    """When it starts. "Free before 10 PM" is about the cover, not the start."""
+    text = re.sub(rf"(?i)\b(?:before|after|till?|until)\W+{_TIME}", " ", text or "")
+    m = re.search(_TIME, text, re.I)
     if not m:
         return None
     return (0, 0) if m.group(0).lower() == "midnight" else _clock(m.group(0).replace(".", ""))
@@ -61,7 +63,9 @@ def _cover(text):
 
 
 def _kind(name, about=""):
-    """A dance night is clubbing; a show is theater; anything else at these bars is nightlife."""
+    """A dance night is clubbing; a show is theater; bingo and pong are games; anything else at these bars is nightlife."""
+    if re.search(r"(?i)\b(?:bingo|trivia|pong)\b", name):
+        return "gaming"
     if _DANCE_RE.search(name) or not _SHOW_RE.search(name) and (_DANCE_RE.search(about) or not _SHOW_RE.search(about)):
         return "clubbing"
     return "theater" if re.search(r"(?i)drag|show|queen|broadway|musical", f"{name} {about}") else "party"
@@ -266,4 +270,29 @@ def parse_rise(page, url, today=None, cancelled=None):
         name = f"{named.group(1)} @ Rise" if named else f"{WEEKDAYS[weekday].capitalize()} DJ Night @ Rise"
         clock = _hour((re.search(rf"(?i)at rise ({_TIME}) until", about) or [None, ""])[1])
         events += [_night(name, d, clock, url, "Rise Bar", "859 9th Ave, New York, NY 10019", about) for d in _weekly_days(weekday, today, cancelled)]
+    return events
+
+
+# --- Phoenix Bar: a card per night, with its rule in words ("First Friday of each month, 10:30 PM-late") ------
+_ORDINALS = {"first": 1, "second": 2, "third": 3, "fourth": 4, "fifth": 5, "1st": 1, "2nd": 2, "3rd": 3, "4th": 4, "5th": 5}
+
+
+def parse_phoenix(page, url, today=None, cancelled=None):
+    today, events = today or _today(), []
+    for card in BeautifulSoup(page, "html.parser").select("article.event-card"):
+        name, about = _text(card.find("h3")), _text(card.find("p"))
+        m = re.match(rf"(?i)^(?:every )?((?:(?:{'|'.join(_ORDINALS)})[ ,&]*)*)({_DAY})\b", about)
+        # A card that names no weekly or monthly rule ("Friday rotation") doesn't say which nights it is on. Trivia comes from the leagues.
+        if not name or not m or not (m.group(1) or m.group(2).lower().endswith("days")) or name.lower() == "trivia":
+            continue
+        nth = {_ORDINALS[w] for w in re.findall("|".join(_ORDINALS), m.group(1).lower())}
+        days = [d for d in _weekly_days(_weekday(m.group(2)), today, cancelled) if not nth or (d.day - 1) // 7 + 1 in nth]
+        season = re.search(r"\b(\d{1,2})/(\d{1,2}) ?[-–] ?(\d{1,2})/(\d{1,2})\b", about)
+        if season:
+            a, b, c, e = map(int, season.groups())
+            days = [d for d in days if (a, b) <= (d.month, d.day) <= (c, e)]
+        img = card.find("img", src=True)
+        events += [_night(f"{name} @ Phoenix Bar", d, _hour(about), url, "Phoenix Bar", "447 E 13th St, New York, NY 10009", about,
+                          "Free before 10 PM, then $" + g.group(1) if (g := re.search(r"(?i)free before 10 PM, \$(\d+) after", about)) else _cover(about),
+                          image=urljoin(url, img["src"]) if img else None) for d in days]
     return events

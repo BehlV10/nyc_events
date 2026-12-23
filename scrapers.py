@@ -17382,17 +17382,6 @@ MANUAL_RECURRING_EVENTS = [
 
     # === NYC PUB TRIVIA NIGHTS ===
 
-    # Phoenix Bar (East Village): weekly nights from phoenixbarnyc.com. Thursday trivia comes from
-    # NYC Trivia League; the Sunday BBQ is summer only (May 31 to Sep 6), so it isn't listed here.
-    ("Phoenix Bar", "https://www.phoenixbarnyc.com/", "clubbing", [
-        ("Blue Monday: All-Day Happy Hour (New Wave, Synth & Moody Pop)", "https://www.phoenixbarnyc.com/", 0, 15, 0),
-        ("TRL Tuesdays with Giardia the Parasite", "https://www.phoenixbarnyc.com/", 1, 20, 0),
-    ]),
-    ("Phoenix Bar", "https://www.phoenixbarnyc.com/", "gaming", [
-        ("Saturday Bingo with Ariel Sinclair", "https://www.phoenixbarnyc.com/", 5, 18, 0),
-        # "1st, 2nd, 3rd & 5th Thursdays, 10 PM-late"
-        ("Queer Pong", "https://www.phoenixbarnyc.com/", 3, 22, 0, None, None, None, (1, 2, 3, 5)),
-    ]),
     # theearinn.com/music-schedule. Its Wednesday bands play some weeks only, so they aren't typed in here.
     ("The Ear Inn", "https://www.theearinn.com/music-schedule", "music", [
         ("The EarRegulars Classic Sunday Jazz Session", "https://www.theearinn.com/music-schedule", 6, 20, 0),
@@ -21253,6 +21242,8 @@ DIRECT_CALENDARS = [
      "kwargs": {"reader": "stonewall", "venue": "The Stonewall Inn"}},
     {"name": "Industry Bar (own page)", "url": "https://www.industry-bar.com/", "ua": UA_CHROME, "scraper": scrape_nightlife_page, "default_category": "clubbing",
      "kwargs": {"reader": "industry", "venue": "Industry Bar"}},
+    {"name": "Phoenix Bar (own page)", "url": "https://phoenixbarnyc.com/", "ua": UA_CHROME, "scraper": scrape_nightlife_page, "default_category": "clubbing",
+     "kwargs": {"reader": "phoenix", "venue": "Phoenix Bar"}},
     {"name": "Rise Bar (own weekly page)", "url": "https://www.risebarnyc.com/weekly", "ua": UA_CHROME, "scraper": scrape_nightlife_page, "default_category": "clubbing",
      "kwargs": {"reader": "rise", "venue": "Rise Bar"}},
     {"name": "Hartley's (own page)", "url": "https://www.hartleysnyc.com/", "ua": UA_CHROME, "scraper": scrape_weekly_notice, "default_category": "music",
