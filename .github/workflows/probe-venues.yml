@@ -16,15 +16,18 @@ jobs:
       - name: Try readers on Focal Point and Flushing Town Hall
         run: |
           python3 - <<'PY'
-          import scrapers, re
+          import scrapers, re, json
           ua = scrapers.UA_CHROME
-          ev = scrapers.scrape_squarespace_listing("https://www.focalpoint.beer/events", ua, venue="Focal Point Beer Co.", address="43-50 12th St, Long Island City, NY 11101")
-          print("FOCAL", len(ev))
-          for e in ev[:15]: print(" ", e.get("date"), "|", e.get("name"))
-          ev = scrapers.scrape_html_cards("https://www.flushingtownhall.org/events", ua, link_re="^/show-details/", venue="Flushing Town Hall", address="137-35 Northern Blvd, Flushing, NY 11354")
-          print("FTH", len(ev))
-          for e in ev[:20]: print(" ", e.get("date"), "|", e.get("name"))
           _s, html = scrapers.fetch_text("https://www.flushingtownhall.org/events", headers={"User-Agent": ua}, timeout=20)
-          i = html.find("monthly-jazz-jam-born-in-january")
-          print("SNIP", re.sub(r"\s+", " ", html[max(0,i-1500):i+800]))
+          for slug in ("monthly-jazz-jam-born-in-january", "new-york-classical-players"):
+              i = html.find('show-title"><a href="https://www.flushingtownhall.org/show-details/' + slug)
+              print("SNIP", slug, re.sub(r"\s+", " ", html[i:i+1200]))
+          for u in ("https://www.focalpoint.beer/events?format=json", "https://www.focalpoint.beer/events"):
+              st, t = scrapers.fetch_text(u, headers={"User-Agent": ua}, timeout=20)
+              print("FP", u, st, len(t or ""), (t or "")[:300].replace("\n", " "))
+              if "json" in u:
+                  try:
+                      d = json.loads(t); print("keys", list(d)[:20]); print("upcoming", len(d.get("upcoming") or []), "items", len(d.get("items") or []))
+                      for it in (d.get("upcoming") or d.get("items") or [])[:8]: print("  ", it.get("title"), it.get("startDate"))
+                  except Exception as ex: print("notjson", ex)
           PY

@@ -17429,9 +17429,15 @@ MANUAL_RECURRING_EVENTS = [
         ("NBR Thursday Night Track @ McCarren Track", "https://northbrooklynrunners.org/nbr-schedule", 3, 19, 30, "Free"),
         ("NBR Saturday Narwhals Long Run @ McCarren Park", "https://northbrooklynrunners.org/nbr-schedule", 5, 8, 0, "Free"),
     ]),
-    ("Queens Distance Runners", "https://qdrunners.org/", "sports", [
+    # The Monday and Tuesday runs meet at Travers Park and Astoria Park, so they're filed under those parks;
+    # filed under the club, all three were pinned to Flushing Meadows and listed as Flushing.
+    ("Travers Park (Jackson Heights)", "https://qdrunners.org/", "sports", [
         ("Queens Distance Runners Monday 5K (Travers Park)", "https://qdrunners.org/", 0, 18, 0),
+    ]),
+    ("Astoria Park Track", "https://qdrunners.org/", "sports", [
         ("QDR Track Tuesday @ Astoria Park Track", "https://qdrunners.org/", 1, 19, 0),
+    ]),
+    ("Queens Distance Runners", "https://qdrunners.org/", "sports", [
         ("QDR Saturday Morning Queens Social Run", "https://qdrunners.org/", 5, 8, 0),
     ]),
 
