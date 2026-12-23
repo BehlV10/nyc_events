@@ -1,0 +1,87 @@
+name: Send neighborhood email alerts
+
+# Sends personalized neighborhood & category digests via Resend.
+# - Manual test: run via Actions -> workflow_dispatch with test_email set (no Worker/D1 required).
+# - Scheduled: Thursday morning (weekend + weekly) and Monday morning (weekday), once
+#   ALERTS_WORKER_URL, ALERTS_ADMIN_TOKEN, and RESEND_API_KEY repo secrets are set.
+on:
+  schedule:
+    - cron: "15 14 * * 4"   # Thursday ~9-10 AM ET (weekend + weekly subscribers)
+    - cron: "15 13 * * 1"   # Monday ~8-9 AM ET (weekday subscribers)
+  workflow_dispatch:
+    inputs:
+      cadence:
+        description: "weekend, weekday, or weekly"
+        required: true
+        default: weekend
+        type: choice
+        options: [weekend, weekday, weekly]
+      test_email:
+        description: "Optional: send a single test email only (skips subscriber list)"
+        required: false
+        default: ""
+      neighborhoods:
+        description: "Comma-separated slugs for test_email (e.g. williamsburg,east-village)"
+        required: false
+        default: "williamsburg,east-village"
+      categories:
+        description: "Optional comma-separated categories for test_email (e.g. music,comedy)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Latest events snapshot
+        run: |
+          git fetch -q --depth=1 origin data
+          git show FETCH_HEAD:events.json > events.json
+          git show FETCH_HEAD:geocode_cache.json > geocode_cache.json || true
+      - name: Pick cadence
+        id: cad
+        run: |
+          c="${{ github.event.inputs.cadence }}"
+          if [ -z "$c" ]; then
+            if [ "$(date -u +%u)" = "1" ]; then c=weekday; else c=weekend; fi
+          fi
+          echo "cadence=$c" >> "$GITHUB_OUTPUT"
+      - name: Send personalized alerts
+        env:
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          ALERTS_WORKER_URL: ${{ secrets.ALERTS_WORKER_URL }}
+          ALERTS_ADMIN_TOKEN: ${{ secrets.ALERTS_ADMIN_TOKEN }}
+          ALERTS_SIGNING_SECRET: ${{ secrets.ALERTS_SIGNING_SECRET }}
+          ALERTS_FROM_EMAIL: ${{ secrets.ALERTS_FROM_EMAIL }}
+          ALERTS_REPLY_TO: ${{ secrets.ALERTS_REPLY_TO }}
+          TEST_EMAIL: ${{ github.event.inputs.test_email }}
+          TEST_NEIGHBORHOODS: ${{ github.event.inputs.neighborhoods }}
+          TEST_CATEGORIES: ${{ github.event.inputs.categories }}
+        run: |
+          if [ -n "$TEST_EMAIL" ]; then
+            python scripts/neighborhood_alerts.py \
+              --events events.json \
+              --cadence "${{ steps.cad.outputs.cadence }}" \
+              --send-test "$TEST_EMAIL" \
+              --neighborhoods "$TEST_NEIGHBORHOODS" \
+              --categories "$TEST_CATEGORIES"
+          else
+            if [ -z "$RESEND_API_KEY" ] || [ -z "$ALERTS_WORKER_URL" ] || [ -z "$ALERTS_ADMIN_TOKEN" ]; then
+              echo "Skipping scheduled send: set RESEND_API_KEY, ALERTS_WORKER_URL, and ALERTS_ADMIN_TOKEN secrets first."
+              exit 0
+            fi
+            python scripts/neighborhood_alerts.py \
+              --events events.json \
+              --cadence "${{ steps.cad.outputs.cadence }}" \
+              --send-all
+          fi
