@@ -1,6 +1,6 @@
 """IFC Center: a week of daily showtimes from the home page, one card per film per day."""
 import unittest
-from datetime import date
+from datetime import date, timedelta
 from unittest import mock
 
 import scrapers
@@ -101,7 +101,10 @@ class MetrographShowtimes(unittest.TestCase):
         self.assertEqual(rows[0]["url"], "https://metrograph.com/film/9999002406-a-separation/")
 
     def test_scraper_builds_film_cards_from_panels(self):
-        with mock.patch.object(scrapers, "fetch_text", return_value=(200, METRO_REAL)):
+        # The scraper drops showings that have passed, so the page's two days become tomorrow and the day after
+        today = scrapers.datetime.now(scrapers.EASTERN).date()
+        page = METRO_REAL.replace("2026-12-23", str(today + timedelta(days=2))).replace("2026-12-22", str(today + timedelta(days=1)))
+        with mock.patch.object(scrapers, "fetch_text", return_value=(200, page)):
             events = scrapers.scrape_metrograph("https://metrograph.com/nyc/", "ua")
         self.assertTrue(events)
         self.assertTrue(all(e.get("film_only") for e in events))
