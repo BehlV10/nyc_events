@@ -63,6 +63,7 @@ from lgbtq import is_lgbtq_event
 from newsletter import PAGE_SLUG as NEWSLETTER_SLUG, newsletter_signup_html
 import area_pick
 import clean_layout
+from pro_games import is_pro_game
 import ux_home
 from light_theme import LIGHT_THEME_CSS
 from static_art import art_url
@@ -3869,7 +3870,9 @@ def group_by_date(results, include_film_only=False):
                 existing_cat = None  # health/injury screenings (balance, fall-risk, cancer) aren't movies
             if existing_cat == "theater" and _is_keyword_feed(r) and _title_says_otherwise(e.get("name"), entry["venue"]):
                 existing_cat = None  # the drag-show search also returns Dungeons & Dragons nights
-            if is_utility_event(e.get("name")) or "cozymeal" in (r.get("venue") or "").lower():
+            if is_pro_game(e.get("name")):
+                entry["category"] = "sports"
+            elif is_utility_event(e.get("name")) or "cozymeal" in (r.get("venue") or "").lower():
                 entry["category"] = "services"
             elif is_kid_family_event(e.get("name"), entry["venue"]):
                 entry["category"] = "family"
