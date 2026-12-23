@@ -575,13 +575,13 @@ test("results link to the site's own event page first, with the source kept", as
 // ---------- dance parties, genres and pages ----------
 
 const plusDays = (n) => { const d = new Date(`${new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(new Date())}T12:00:00Z`); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
-function danceEnv(city = "nyc") {
+function danceEnv(city = "nyc", marked = city === "nyc") {
   const d = plusDays(1);
   const mk = (id, category, extra = {}) => ev(id, `Party ${id}`, `${d}T22:00:00-05:00`, { category, venue: `Room ${id}`, ...extra });
   const events = [mk("c1", "clubbing", { dance: ["techno", "house"] }), mk("c2", "clubbing"), mk("m1", "music", { dance: ["edm"] }),
     mk("b1", "cruises", { dance: ["latin"] }), mk("u1", "party", { dance: [] }), mk("x1", "comedy")];
   const bare = events.map(({ dance, ...e }) => e);
-  const store = { [`${city}:day:${d}`]: JSON.stringify({ events: city === "nyc" ? events : bare }),
+  const store = { [`${city}:day:${d}`]: JSON.stringify({ events: marked ? events : bare }),
     [`${city}:index`]: JSON.stringify({ first_day: d, last_day: d, categories: { clubbing: 2 }, areas: {}, ...(city === "nyc" ? { dance_parties: { count: 4, genres: { edm: 1, techno: 1, afro: 0 } } } : {}) }) };
   const e = { EVENTS: { get: async (k) => store[k] ?? null } };
   return async (name, args) => { clearCache(); return (await rpc(e, { jsonrpc: "2.0", id: 1, method: "tools/call", params: { name, arguments: { city, ...args } } })).body.result; };
@@ -604,6 +604,14 @@ test("dance parties: every marked event whatever its category, and genres", asyn
   const cats = await call("list_categories", {});
   assert.equal(cats.structuredContent.counts["dance parties"], 4);
   assert.deepEqual(cats.structuredContent.dance_genres, { trance: 1, techno: 1, afrobeats: 0 });
+});
+
+test("NYC listings without marks: dance parties fall back to clubbing, a genre is refused, never '0 parties'", async () => {
+  const call = danceEnv("nyc", false);
+  assert.deepEqual(ids(await call("search_events", { category: "dance parties", when: "tomorrow" })), ["c1", "c2"]);
+  const r = await call("search_events", { genre: "techno", when: "tomorrow" });
+  assert.equal(r.isError, true);
+  assert.match(r.content[0].text, /aren't marked/);
 });
 
 test("dance parties outside NYC fall back to clubbing; genre is refused there", async () => {

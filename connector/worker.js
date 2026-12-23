@@ -561,6 +561,10 @@ export async function callTool(env, name, args = {}) {
   const { from, to, tonight } = resolveDates(args, new Date(), tz);
   const inRange = await eventsBetween(env, city, from, to);
   let evs = applyFilters(inRange, args, tonight, tz);
+  // No marks at all means the listings came from a build without them: "0 parties" would be false.
+  if (args.genre && inRange.length && !inRange.some((ev) => ev.dance)) {
+    throw new ToolError("Genres aren't marked on the listings for these dates, so this can't be filtered by genre. Use category 'dance parties' without genre, or put the genre in query.");
+  }
   // Parties that say nothing about their music can't match a genre: say so rather than look complete.
   const unlisted = args.genre ? applyFilters(inRange, { ...args, genre: "" }, tonight, tz).filter((ev) => ev.dance && !ev.dance.length).length : 0;
   const what = args.genre ? `${args.genre} dance parties` : isDanceParties(norm(args.category)) ? "dance parties" : "events";
