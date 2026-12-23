@@ -111,13 +111,14 @@ def bar_html():
 CSS = r"""
   /* ---- clean_layout.py ---- */
   @font-face { font-family:"Barlow Condensed"; font-weight:700; font-display:swap; src:url("static/fonts/barlow-condensed-700.woff2") format("woff2"); }
-  :root { --head:"Barlow Condensed","Arial Narrow","Roboto Condensed",sans-serif; --cl-top:52px; }
-  .layout { grid-template-columns:minmax(0, 1fr) 240px; padding-top:16px; }
+  :root { --head:"Barlow Condensed","Arial Narrow","Roboto Condensed",sans-serif; --cl-top:52px; --page-w:clamp(1320px, calc(100vw - 120px), 1500px); }
+  .layout { grid-template-columns:minmax(0, 1fr) 240px; max-width:var(--page-w); padding-top:16px; }
+  .banner-inner { max-width:calc(var(--page-w) - 48px); }   /* the site name starts where the list does */
   aside.filters, .home-bar, main > .view-switch-bar, main > .tag-row { display:none !important; }
 
   /* The bar */
   .cl-bar { position:sticky; top:var(--cl-top); z-index:900; background:var(--bg); border-bottom:1px solid var(--border); }
-  .cl-in { max-width:1320px; margin:0 auto; padding:9px 24px; display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+  .cl-in { max-width:var(--page-w); margin:0 auto; padding:9px 24px; display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
   .cl-find { flex:1 1 180px; min-width:0; }
   .cl-find #search-input { padding:9px 40px 9px 13px; font-size:15px; min-height:40px; }
   .cl-find .search-status { position:absolute; }
@@ -275,6 +276,11 @@ CSS = r"""
   .ev-body .cl-facts > * { margin:0; }
   .ev-body .cl-onmap { min-height:36px; padding:0 12px; border:1px solid var(--border); border-radius:9px; background:none; color:var(--accent); font:inherit; font-size:14px; font-weight:600; cursor:pointer; }
 
+  /* Big screens: the extra width goes to names and venues */
+  @media (min-width:1500px) {
+    .event, .event:hover { grid-template-columns:68px minmax(0, 1fr) minmax(0, 390px) 74px 34px; }
+    .hour .event { grid-template-columns:68px minmax(0, 1fr) minmax(0, 410px) 74px 34px; }
+  }
   @media (max-width:1180px) and (min-width:861px) {
     .cl-find { flex:1 1 150px; }
     .cl-bar .cl-btn, .cl-bar .quick-btn, .cl-bar .map-toggle-btn { padding:0 9px; font-size:13.5px; }
@@ -383,7 +389,9 @@ JS_PRE = r"""
       citiesDiv.style.display = 'none';
       stream.style.display = 'block';
       const cards = Array.from(citiesDiv.querySelectorAll('.event:not(.hidden)')).filter(ev => !ev.closest('.empty'));
-      const byStart = (a, b) => (+a.dataset.epoch || 9e12) - (+b.dataset.epoch || 9e12);
+      // Same start time: one-night events, then weekly ones, then shows that play most nights (Broadway, a tour)
+      const repeats = li => li.dataset.run ? 2 : li.dataset.recur === 'once' ? 0 : 1;
+      const byStart = (a, b) => (+a.dataset.epoch || 9e12) - (+b.dataset.epoch || 9e12) || repeats(a) - repeats(b);
       const groups = new Map(), opened = day._hours || (day._hours = new Set());
       cards.sort(byStart).forEach(li => {
         const e = +li.dataset.epoch || 0, key = !e ? 'any' : uxStarted(li) ? 'on' : Math.floor(e / 3600);
@@ -391,11 +399,14 @@ JS_PRE = r"""
         groups.get(key).push(li);
       });
       const order = Array.from(groups.keys()).sort((a, b) => (a === 'any' ? 1 : b === 'any' ? -1 : a === 'on' ? -1 : b === 'on' ? 1 : a - b));
-      const lead = list => {   // our picks first, then one from each category in turn
-        const picks = list.filter(li => li.dataset.highlight), lanes = new Map();
-        list.filter(li => !li.dataset.highlight).forEach(li => { const b = li.dataset.bucket; lanes.has(b) ? lanes.get(b).push(li) : lanes.set(b, [li]); });
-        const out = picks.slice(0, CL_PER_HOUR);
-        while (out.length < CL_PER_HOUR && Array.from(lanes.values()).some(l => l.length)) lanes.forEach(l => { if (l.length && out.length < CL_PER_HOUR) out.push(l.shift()); });
+      const lead = list => {   // our picks first, then one from each category in turn; long runs only when there's room
+        const out = list.filter(li => li.dataset.highlight).slice(0, CL_PER_HOUR);
+        [li => repeats(li) < 2, li => repeats(li) === 2].forEach(turn => {
+          const lanes = new Map();
+          list.filter(li => !li.dataset.highlight && turn(li)).forEach(li => { const b = li.dataset.bucket; lanes.has(b) ? lanes.get(b).push(li) : lanes.set(b, [li]); });
+          lanes.forEach(l => l.sort((a, b) => repeats(a) - repeats(b)));
+          while (out.length < CL_PER_HOUR && Array.from(lanes.values()).some(l => l.length)) lanes.forEach(l => { if (l.length && out.length < CL_PER_HOUR) out.push(l.shift()); });
+        });
         return out.sort(byStart);
       };
       stream.replaceChildren(...order.map(key => {

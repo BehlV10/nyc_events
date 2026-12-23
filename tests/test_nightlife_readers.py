@@ -167,9 +167,11 @@ class Thotyssey(unittest.TestCase):
     def setUp(self):
         self.ev = {e["name"]: e for e in n.parse_thotyssey(page("thotyssey_month.html"), self.URL)}
 
-    def test_only_the_bars_we_miss_and_only_real_nights(self):
+    def test_every_new_york_bar_and_only_real_nights(self):
         self.assertEqual(set(self.ev), {"Latin Party at Viva La Heights", "Kick Baq at The Ritz", "Double Trouble at The Ritz", "Rumba Latina at True Colors",
-                         "SERVE at Henrietta Hudson", "Drink & Draw at The Ritz", "New Years Eve at The Exley", "Rewind Fridayz at Lambda Lounge"})
+                         "SERVE at Henrietta Hudson", "Drink & Draw at The Ritz", "New Years Eve at The Exley", "Rewind Fridayz at Lambda Lounge",
+                         "Drag Brunch at Kween", "Open Call at Balcon"})
+        self.assertEqual(self.ev["Open Call at Balcon"]["venue"], "Balcon Salon")   # filed under The Ritz there
 
     def test_kinds_address_and_end(self):
         kind = {k: e["category"] for k, e in self.ev.items()}
@@ -182,14 +184,18 @@ class Thotyssey(unittest.TestCase):
         self.assertEqual(ritz["end"][:16], "2026-12-25T04:00")
         self.assertNotIn("end", self.ev["Rumba Latina at True Colors"])   # its end is the same as its start
 
+    def test_kinds_from_the_note(self):
+        for name, about, kind in (("Friday at Atlas Social Club", "DJ Kern spins at Atlas Social Cub.", "clubbing"),
+                                  ("Femmes & Friends at Suite", "Open mic standup comedy at Suite.", "comedy"),
+                                  ("Dyke Drag Brunch at Bareburger HK", "I'm Baby hosts brunch at Bareburger in HK.", "theater"),
+                                  ("Belinda Carlisle at Palladium Times Square", "Belinda Carlisle performs at Palladium Times Square.", "music"),
+                                  ("Karaoke at Lips", "Freeda Kulo hosts karaoke and dinner shows at Lips.", "party")):
+            self.assertEqual(n._thotyssey_kind(name, about), kind, name)
+
     def test_a_bar_that_is_only_open_is_not_an_event(self):
         ev = {e["name"]: (e["venue"], e["category"]) for e in n.parse_thotyssey(page("thotyssey_more.html"), self.URL)}
         self.assertEqual(ev, {"Karaoke at Boiler Room": ("The Boiler Room", "party"), "Piano Sing-Along at Marie's Crisis": ("Marie's Crisis", "party"),
                               "Fab Fridays at The Duplex": ("The Duplex", "theater"), "Karaoke at Lips": ("Lips", "party"),
-                              "Glitz & Glamour at Lips": ("Lips", "theater"), "Saturdays at Atlas Social Club": ("Atlas Social Club", "clubbing")})
+                              "Glitz & Glamour at Lips": ("Lips", "theater"), "Saturdays at Atlas Social Club": ("Atlas Social Club", "clubbing"),
+                              "Divas Night at Lips": ("Lips", "theater"), "Lit Up Trivia at Sandy Jacks": ("Sandy Jack's", "gaming")})
 
-    def test_a_night_the_bar_already_has_is_not_doubled(self):
-        mine = [self.ev["SERVE at Henrietta Hudson"]]
-        other = dict(mine[0], name="SERVE: Saturday Night Club Night", date="2026-12-26T20:00:00-05:00")
-        self.assertEqual(n.not_already_listed(mine, [other]), [])
-        self.assertEqual(n.not_already_listed(mine, [dict(other, venue="The Dickens")]), mine)

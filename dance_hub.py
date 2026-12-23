@@ -3,7 +3,8 @@ techno, house and DJ nights.
 
 What a dancer needs that the shared guide layout (comedy_hub.py) doesn't show:
   - start and end times, grouped by the night a party belongs to (12:30 AM Saturday is Friday night)
-  - parties still going at 6 AM, in a section of their own, by morning
+  - parties still going at 6 AM say so in the list, and have a filter
+  - Near me and Drop a pin: each night closest first
   - genre, age limit, price, promoter, and a venue's own rule about phones with a link to where it says so
   - the whole month at a glance, and a map of whatever the filters leave
 
@@ -555,7 +556,7 @@ def row_html(s, data, i):
     if "a" in s:
         tags += f'<li>{"All ages" if s["a"] == 0 else str(s["a"]) + "+"}</li>'
     if s.get("m"):
-        tags += '<li class="dp-late">Open past 6 AM</li>'
+        tags += f'<li class="dp-late">Open until {_h(s["te"])}</li>'
     if "r" in v:
         r = data["rules"][v["r"]]
         tags += f'<li class="dp-rule"><a href="{_h(r[2])}" target="_blank" rel="noopener" title="{_h(r[1])}">{_h(r[0])}</a></li>'
@@ -654,8 +655,9 @@ def render_body(events, city_of, is_free_fn, files_out=None, limit=CARD_LIMIT, s
     has_boro = {r["borough"] for r in rows}
     boros = "".join(f'<option value="{i}">{_h(data["boros"][i])}</option>'
                     for i, b in enumerate(comedy_hub.BOROUGH_ORDER) if b in has_boro and b != "citywide")
-    when = "".join(f'<option value="{k}"{" selected" if k == first_when else ""}>{lbl}</option>' for k, lbl in (
-        ("week", "Next 7 days"), ("today", "Tonight"), ("tomorrow", "Tomorrow"), ("weekend", "This weekend"), ("all", "All dates")))
+    when = "".join(f'<button type="button" class="ch-qk" data-when="{k}" aria-pressed="{str(k == first_when).lower()}">{lbl}</button>' for k, lbl in sorted((
+        ("today", "Tonight"), ("tomorrow", "Tomorrow"), ("weekend", "This weekend"), ("week", "Next 7 days"), ("all", "All dates")),
+        key=lambda x: x[0] != first_when))   # the one in use first: phones only show three
     flags = "".join(item("flag", k, lbl) for k, lbl in (
         ("free", "Free"), ("late", "Open past 6 AM"), ("day", "Starts before 6 PM"), ("phones", "Phone rule on the floor"),
         ("young", "Under 21 OK"), ("queer", "LGBTQ+")))
@@ -667,8 +669,12 @@ def render_body(events, city_of, is_free_fn, files_out=None, limit=CARD_LIMIT, s
         '<button type="button" data-view="list" aria-pressed="true">List</button><button type="button" data-view="map" aria-pressed="false">Map</button>'
         '<button type="button" data-view="month" aria-pressed="false">Month</button></div>'
         '<input type="search" id="dp-q" class="ch-input" placeholder="Search" aria-label="Search DJs, parties and venues" autocomplete="off">'
-        f'<div class="dp-filters"><select id="dp-when" class="ch-select" aria-label="When">{when}</select>{menu("genre", "Genre", genre_opts)}'
-        f'<select id="dp-boro" class="ch-select" aria-label="Borough"><option value="">All boroughs</option>{boros}</select>{menu("more", "More filters", flags)}</div>'
+        f'<div class="dp-filters">{menu("genre", "Genre", genre_opts)}'
+        f'<select id="dp-boro" class="ch-select" aria-label="Borough"><option value="">Borough</option>{boros}</select>{menu("more", "More filters", flags)}</div>'
+        f'<div class="dp-dates"><div class="ch-quick" role="group" aria-label="Dates">{when}</div><div class="dp-near-wrap">'
+        '<button type="button" class="ch-near" id="dp-near" aria-pressed="false">📍 Near me</button>'
+        '<button type="button" class="ch-near" id="dp-drop" aria-pressed="false">Drop a pin</button></div></div>'
+        '<p class="dp-near-note" id="dp-near-note" role="status"></p>'
         '<div class="dp-active" id="dp-active" role="group" aria-label="Filters in use" hidden></div></div>')
     data_json = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
     panel_js = event_panel.script()
@@ -685,7 +691,6 @@ def render_body(events, city_of, is_free_fn, files_out=None, limit=CARD_LIMIT, s
             f'<div class="dp-head"><p id="dp-count" role="status">{len(parties):,} parties</p><p class="dp-head-acts">'
             '<button type="button" class="dp-link" id="dp-reset" hidden>Clear filters</button>'
             '<button type="button" class="dp-link" id="dp-copy">Copy this list</button></p></div>'
-            '<section id="dp-morning" class="dp-morning" hidden></section>'
             f'<div id="dp-list">{first}</div>'
             f'<p class="dp-more"><button type="button" class="ch-more-btn" id="dp-more"{"" if shown < len(parties) else " hidden"}>Show more nights</button></p></div>'
             '<div class="dp-month-col"><div id="dp-month"></div></div>'
@@ -722,6 +727,19 @@ body.ch-dance-parties { --c-red:#a21caf; --c-red-hover:#86198f; --c-accent-rgb:1
 .dp-opt::before { content:""; width:18px; height:18px; box-sizing:border-box; border:2px solid var(--c-muted); border-radius:5px; }
 .dp-opt[aria-pressed="true"]::before { content:"✓"; border-color:var(--c-red); background:var(--c-red); color:#fff; font-size:13px; line-height:14px; text-align:center; }
 .dp-opt small { font-size:12.5px; font-weight:500; color:var(--c-muted); }
+.dp-dates { display:flex; align-items:center; justify-content:space-between; gap:10px 16px; min-width:0; }
+.dp-dates .ch-quick { margin:0; padding:0; min-width:0; }
+.dp-bar[data-view="month"] .dp-dates { display:none; }
+.dp-near-wrap { display:flex; gap:6px; flex:none; }
+.ch-dance-parties .ch-near { min-height:36px; font-size:13px; }
+.ch-dance-parties .ch-near.on { border-color:var(--dp-link); color:var(--dp-link); }
+.dp-near-note { margin:0; font-size:13.5px; font-weight:600; color:var(--c-fg); }
+.dp-near-note:empty { display:none; }
+.dp-dist { font-weight:700; color:var(--c-fg); white-space:nowrap; }
+.dp-picking #dp-map, .dp-picking #dp-map .leaflet-interactive { cursor:crosshair; }
+.dp-picking #dp-map { outline:3px solid var(--dp-link); outline-offset:2px; }
+.dp-picking #dp-map .leaflet-marker-icon { pointer-events:none !important; opacity:.55; }
+.dp-here { border-radius:50%; box-sizing:border-box; background:#2563eb; border:3px solid #fff; box-shadow:0 0 0 3px rgba(37,99,235,.45), 0 2px 8px rgba(0,0,0,.5); }
 .dp-active { display:flex; flex-wrap:wrap; gap:6px; }
 .dp-active[hidden] { display:none; }
 .dp-active button { min-height:34px; padding:0 12px; border:1px solid var(--dp-link); border-radius:8px; background:none; color:var(--c-fg); font:inherit; font-size:13.5px; font-weight:600; cursor:pointer; }
@@ -763,17 +781,6 @@ html:not([data-theme="light"]) #dp-map .leaflet-tile-pane { filter:invert(.92) h
 [data-theme="light"] .dp-price.dp-free { color:#047857; }
 .dp-price.dp-out { color:var(--c-muted); }
 .dp-side .ev-star { width:36px; height:36px; font-size:18px; border:0; background:none; }
-.dp-morning { margin:14px 0 4px; padding:14px 16px 6px; border:1px solid rgba(245,158,11,.38); border-radius:12px; background:rgba(245,158,11,.07); }
-.dp-morning h2 { margin:0; font-size:17px; color:var(--c-fg); }
-.dp-morning > p { margin:2px 0 6px; font-size:13.5px; color:var(--c-muted); }
-.dp-morning h3 { margin:12px 0 2px; font-size:14px; color:var(--c-amber-text); }
-.dp-morning ul { list-style:none; margin:0; padding:0; }
-.dp-morning li { display:grid; grid-template-columns:104px minmax(0,1fr); gap:10px; padding:7px 0; font-size:14px; border-top:1px solid var(--c-border); }
-.dp-morning li:first-child { border-top:0; }
-.dp-morning li button { border:0; background:none; padding:0; font:inherit; font-weight:600; color:var(--c-fg); text-align:left; cursor:pointer; overflow-wrap:anywhere; }
-.dp-morning li button:hover { color:var(--dp-link); }
-.dp-morning li span { display:block; color:var(--c-muted); font-size:13px; }
-.dp-morning li b { font-variant-numeric:tabular-nums; }
 .dp-more { text-align:center; margin:20px 0 0; }
 .dp-empty { padding:26px 0; color:var(--c-muted); }
 .dp-cal-h { margin:0 0 10px; font-family:'Fredoka',system-ui,sans-serif; font-size:20px; }
@@ -801,6 +808,10 @@ html:not([data-theme="light"]) #dp-map .leaflet-tile-pane { filter:invert(.92) h
 @media (max-width:900px) {
   .dp-bar, .dp-layout, .dp-notes { padding-left:14px; padding-right:14px; }
   .dp-views { max-width:none; }
+  .dp-filters { grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
+  .dp-bar .ch-select, .dp-menu summary { padding-left:9px; padding-right:9px; font-size:13px; }
+  .dp-dates { display:grid; }
+  .dp-near-wrap .ch-near { flex:1; justify-content:center; max-width:none; min-height:44px; }
   .dp-scenes { flex-wrap:nowrap; justify-content:flex-start; overflow-x:auto; scrollbar-width:none; }
   .dp-scenes a { white-space:nowrap; line-height:44px; }
   .dp-layout { grid-template-columns:minmax(0,1fr); }
@@ -821,8 +832,8 @@ html:not([data-theme="light"]) #dp-map .leaflet-tile-pane { filter:invert(.92) h
   .dp-views { grid-template-columns:repeat(2,92px); }
   .dp-views button { min-height:40px; }
   .dp-bar { grid-template-columns:auto minmax(140px,1fr) auto; align-items:center; gap:10px 12px; }
-  .dp-filters { grid-template-columns:repeat(4,146px); }
-  .dp-active { grid-column:1 / -1; }
+  .dp-filters { grid-template-columns:repeat(3,146px); }
+  .dp-active, .dp-dates, .dp-near-note { grid-column:1 / -1; }
   .dp-menu { position:relative; }
   .dp-opts { left:auto; right:0; width:290px; }
   .dp-opt { min-height:38px; }
@@ -836,6 +847,7 @@ JS = r"""<script>
   var $ = function (id) { return document.getElementById(id); }, all = function (q, r) { return [].slice.call((r || document).querySelectorAll(q)); };
   var TZ = 'America/New_York', listEl = $('dp-list'), D = null, P = [], V = [], shown = [], nightsOut = 2;
   var DEF = root.dataset.def || 'week';   // 1,700 pins at once is a blur: start with the next seven days
+  var near = null, picking = false, recentre = false;   // near: { lat, lng, pin } while Near me or a pin is on; never stored or sent
   var st = { when: DEF, q: '', boro: '', genres: [], flags: {}, venue: null };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
 
@@ -879,25 +891,24 @@ JS = r"""<script>
     var v = V[s.v], r = v.r != null ? D.rules[v.r] : null, tags = s.g.map(function (g) { return '<li>' + esc(D.genres[g][1]) + '</li>'; }).join('');
     if (s.q) tags += '<li>LGBTQ+</li>';
     if (s.a != null) tags += '<li>' + (s.a === 0 ? 'All ages' : s.a + '+') + '</li>';
-    if (s.m) tags += '<li class="dp-late">Open past 6 AM</li>';
+    if (s.m) tags += '<li class="dp-late">Open until ' + esc(s.te) + '</li>';
     if (r) tags += '<li class="dp-rule"><a href="' + esc(r[2]) + '" target="_blank" rel="noopener" title="' + esc(r[1]) + '">' + esc(r[0]) + '</a></li>';
     return '<article class="dp-row" data-i="' + s._i + '"><p class="dp-time"><b>' + esc(s.tm || 'Time TBA') + '</b>' + (s.te ? '<span>to ' + esc(s.te) + '</span>' : '') + '</p><div class="dp-main"><h4>' +
       (s.u ? '<a href="' + esc(s.u) + '" target="_blank" rel="noopener">' + esc(s.t) + '</a>' : esc(s.t)) + '</h4><p class="dp-where"><button type="button" class="dp-venue" data-venue="' + s.v + '">' + esc(v.n) + '</button>' +
-      (v.a ? ' · ' + esc(v.a) : '') + '</p>' + (s.pr ? '<p class="dp-by">Presented by ' + esc(s.pr) + '</p>' : '') + (tags ? '<ul class="dp-tags">' + tags + '</ul>' : '') + '</div><div class="dp-side">' +
+      (v.a ? ' · ' + esc(v.a) : '') + (near && v._d != null ? ' · <span class="dp-dist">' + miles(v._d) + '</span>' : '') + '</p>' + (s.pr ? '<p class="dp-by">Presented by ' + esc(s.pr) + '</p>' : '') + (tags ? '<ul class="dp-tags">' + tags + '</ul>' : '') + '</div><div class="dp-side">' +
       (s.so ? '<span class="dp-price dp-out">Sold out</span>' : s.p ? '<span class="dp-price' + (s.f ? ' dp-free' : '') + '">' + esc(s.p) + '</span>' : '') + star(s, v) + '</div></article>';
   }
 
   // --- the filter bar: menus count what the other filters leave; what is picked shows as tags to take off ---
   function drawFilters() {
-    var w = $('dp-when'), old = w.querySelector('[data-day-pick]'), tags = [], keep = st.genres, n = {}, flags = 0;
-    if (old) old.remove();
-    if (st.when.length === 10) { var o = new Option(fmtDay(st.when, { weekday: 'short', month: 'short', day: 'numeric' }), st.when); o.setAttribute('data-day-pick', ''); w.add(o); }
-    w.value = st.when; $('dp-boro').value = st.boro;
+    var tags = [], keep = st.genres, n = {}, flags = 0;
+    $('dp-boro').value = st.boro;
+    all('.ch-qk[data-when]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.when === st.when)); });
     st.genres = [];
     P.forEach(function (s) { if (match(s)) (s.g.length ? s.g : [-1]).forEach(function (g) { n[g] = (n[g] || 0) + 1; }); });
     st.genres = keep;
     all('.dp-opt[data-genre]').forEach(function (b) { var g = +b.dataset.genre; b.querySelector('small').textContent = (n[g] || 0).toLocaleString(); b.hidden = !n[g] && keep.indexOf(g) < 0; });
-    if (st.when !== DEF) tags.push(['when', w.options[w.selectedIndex].text]);
+    if (st.when.length === 10) tags.push(['when', fmtDay(st.when, { weekday: 'short', month: 'short', day: 'numeric' })]);
     keep.forEach(function (g) { tags.push(['genre:' + g, g < 0 ? 'Genre not listed' : D.genres[g][1]]); });
     if (st.boro !== '') tags.push(['boro', D.boros[+st.boro]]);
     all('.dp-opt[data-flag]').forEach(function (b) { if (st.flags[b.dataset.flag]) { flags++; tags.push(['flag:' + b.dataset.flag, b.textContent]); } });
@@ -931,24 +942,49 @@ JS = r"""<script>
     listEl.innerHTML = out.join('') || '<p class="dp-empty">No parties match. Try another date or clear a filter.</p>';
     $('dp-more').hidden = nights.length <= nightsOut;
   }
-  // Parties running at 6 AM, by morning: the night before's listings are easy to miss at breakfast time.
-  function drawMorning() {
-    var by = {}, box = $('dp-morning');
-    P.forEach(function (s) {
-      if (!s.m || !match(s, true)) return;
-      s.m.forEach(function (d) {
-        var night = addDays(d, -1);
-        if (d >= isoAt(now) && (inWhen(night) || inWhen(s.n))) (by[d] = by[d] || []).push(s);
-      });
-    });
-    var days = Object.keys(by).sort(), some = days.slice(0, st.when === 'all' || st.when === DEF ? 3 : 7);
-    box.hidden = !days.length;
-    if (!days.length) return;
-    box.innerHTML = '<h2>Still going in the morning</h2><p>Parties open at 6 AM, with when they close.</p>' + some.map(function (d) {
-      return '<h3>' + esc(fmtDay(d, { weekday: 'long' }) + ' morning, ' + fmtDay(d, { month: 'long', day: 'numeric' })) + '</h3><ul>' + by[d].sort(function (a, b) { return b.x - a.x; }).map(function (s) {
-        return '<li><b>to ' + esc(s.te) + '</b><div><button type="button" data-open="' + s._i + '">' + esc(s.t) + '</button><span>' + esc(V[s.v].n + (V[s.v].a ? ' · ' + V[s.v].a : '') + ' · from ' + fmtDay(isoAt(s.e * 1000), { weekday: 'short' }) + ' ' + s.tm) + '</span></div></li>';
-      }).join('') + '</ul>';
-    }).join('');
+  // --- Near me and Drop a pin: each night closest first. Distances are worked out here; the location never leaves the page. ---
+  function milesTo(v) {
+    var R = Math.PI / 180, a = Math.sin((v.la - near.lat) * R / 2), b = Math.sin((v.lo - near.lng) * R / 2);
+    return 7917.6 * Math.asin(Math.sqrt(a * a + Math.cos(near.lat * R) * Math.cos(v.la * R) * b * b));
+  }
+  function miles(d) { return d < 0.1 ? 'under 0.1 mi' : (d < 10 ? d.toFixed(1) : Math.round(d)) + ' mi'; }
+  function byDistance(a, b) {
+    if (a.n !== b.n) return a.n < b.n ? -1 : 1;
+    var x = V[a.v]._d, y = V[b.v]._d;
+    return (x == null) - (y == null) || (x || 0) - (y || 0) || (a.e || 0) - (b.e || 0) || a._i - b._i;
+  }
+  function note(t) { $('dp-near-note').textContent = t || ''; }
+  function nearLabels() {
+    var me = $('dp-near'), pin = $('dp-drop'), my = !!near && !near.pin, its = !!near && near.pin;
+    me.innerHTML = my ? '📍 Near you <span aria-hidden="true">✕</span>' : '📍 Near me';
+    pin.innerHTML = picking ? 'Cancel' : its ? 'Near your pin <span aria-hidden="true">✕</span>' : 'Drop a pin';
+    [[me, my], [pin, its || picking]].forEach(function (x) { x[0].classList.toggle('on', x[1]); x[0].setAttribute('aria-pressed', String(x[1])); });
+  }
+  function setNear(pt) {
+    near = pt;
+    var best = null;
+    V.forEach(function (v) { v._d = pt && v.la != null ? milesTo(v) : null; if (v._d != null && (best == null || v._d < best)) best = v._d; });
+    recentre = !!pt && best != null && best < 25;   // too far away to be worth moving the map
+    stopPicking();
+    note(pt ? (best > 25 ? 'The closest venue is ' + miles(best) + ' away. ' : '') + 'Each night is sorted closest first.' : '');
+    if (pt && root.dataset.view !== 'list') setView('list'); else draw();
+  }
+  function stopPicking() { picking = false; root.classList.remove('dp-picking'); nearLabels(); }
+  function pickPin() {
+    if (picking) { stopPicking(); note(near ? 'Each night is sorted closest first.' : ''); return setView('list'); }
+    if (near && near.pin) return setNear(null);
+    if (!$('dp-map').offsetWidth) setView('map');
+    if (!map) return note('The map did not load. Reload the page to drop a pin.');
+    picking = true; root.classList.add('dp-picking'); nearLabels(); map.closePopup();
+    note('Tap the map where you want to start from.');
+    if ($('dp-map').getBoundingClientRect().top > innerHeight * 0.6) $('dp-map').scrollIntoView({ block: 'center' });
+  }
+  function findMe() {
+    if (near && !near.pin) return setNear(null);
+    if (!navigator.geolocation) return note('Your browser can\'t share a location here. Drop a pin instead.');
+    $('dp-near').textContent = '📍 Finding you…'; note('');
+    navigator.geolocation.getCurrentPosition(function (p) { setNear({ lat: p.coords.latitude, lng: p.coords.longitude }); },
+      function () { nearLabels(); note('Couldn\'t get your location. Drop a pin instead.'); }, { timeout: 10000, maximumAge: 300000 });
   }
 
   // --- month ---
@@ -977,6 +1013,7 @@ JS = r"""<script>
       map = L.map(el, { scrollWheelZoom: false }).setView([40.715, -73.955], 12);
       L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors' }).addTo(map);
       layer = L.layerGroup().addTo(map);
+      map.on('click', function (ev) { if (picking) setNear({ lat: ev.latlng.lat, lng: ev.latlng.lng, pin: true }); });
     }
     layer.clearLayers();
     var by = {}, off = 0, spots = 0;
@@ -990,6 +1027,8 @@ JS = r"""<script>
         }).join('') + '</ul>' + (n > 6 ? '<button type="button" data-venue="' + k + '">See all ' + n + ' here</button>' : '') + '</div>';
       }, { maxWidth: 270 }).addTo(layer);
     });
+    if (near) L.marker([near.lat, near.lng], { interactive: false, zIndexOffset: 1000, icon: L.divIcon({ className: 'dp-here', iconSize: [20, 20] }) }).addTo(layer);
+    if (near && recentre) { recentre = false; map.setView([near.lat, near.lng], 13); }
     $('dp-map-note').textContent = spots + (spots === 1 ? ' venue' : ' venues') + ' on the map.' + (off ? ' ' + off + (off === 1 ? ' party has' : ' parties have') + ' no address yet.' : '');
   }
 
@@ -998,13 +1037,14 @@ JS = r"""<script>
     if (!D) return;
     if (!keepNights) nightsOut = st.when === 'all' || st.when === DEF ? 2 : 7;
     shown = P.filter(function (s) { return match(s); });
+    if (near) shown.sort(byDistance);
     var any = st.when !== DEF || st.q || st.boro !== '' || st.genres.length || st.venue != null || Object.keys(st.flags).some(function (k) { return st.flags[k]; });
     $('dp-count').textContent = shown.length.toLocaleString() + (shown.length === 1 ? ' party' : ' parties') + (st.venue != null ? ' at ' + V[st.venue].n : '') + (st.when.length === 10 ? ' on ' + longDay(st.when) : '');
     $('dp-reset').hidden = !any;
     drawFilters();
     all('[data-genre]').forEach(function (b) { b.setAttribute('aria-pressed', String(st.genres.indexOf(+b.dataset.genre) >= 0)); });
     all('[data-flag]').forEach(function (b) { b.setAttribute('aria-pressed', String(!!st.flags[b.dataset.flag])); });
-    drawList(); drawMorning(); drawMap();
+    drawList(); drawMap();
     if (root.dataset.view === 'month') drawMonth();
     var h = [];
     if (st.when !== DEF) h.push('when=' + st.when);
@@ -1016,7 +1056,8 @@ JS = r"""<script>
     try { history.replaceState(history.state, '', h.length ? '#' + h.join('&') : location.pathname + location.search); } catch (e) {}
   }
   function setView(v) {
-    root.dataset.view = v;
+    root.dataset.view = v; $('dp-bar').dataset.view = v;
+    if (picking && v !== 'map' && !$('dp-map').offsetWidth) { stopPicking(); note(''); }
     all('[data-view]').forEach(function (b) { if (b !== root) b.setAttribute('aria-pressed', String(b.dataset.view === v)); });
     if (D) draw(true);
     if (map) map.invalidateSize();
@@ -1049,9 +1090,12 @@ JS = r"""<script>
 
   // --- clicks ---
   document.addEventListener('click', function (ev) {
-    var t = ev.target.closest('[data-off],[data-genre],[data-flag],[data-day],[data-venue],[data-open],.dp-views button,#dp-reset,#dp-more,#dp-copy');
+    var t = ev.target.closest('[data-when],#dp-near,#dp-drop,[data-off],[data-genre],[data-flag],[data-day],[data-venue],[data-open],.dp-views button,#dp-reset,#dp-more,#dp-copy');
     if (!t || !D || t === root) return;
     if (t.id === 'dp-reset') return reset();
+    if (t.id === 'dp-near') return findMe();
+    if (t.id === 'dp-drop') return pickPin();
+    if (t.dataset.when) { st.when = t.dataset.when; st.venue = null; return draw(); }
     if (t.id === 'dp-more') { nightsOut += 3; return drawList(); }
     if (t.id === 'dp-copy') {
       var done = function () { t.textContent = 'Copied'; setTimeout(function () { t.textContent = 'Copy this list'; }, 1600); };
@@ -1069,10 +1113,9 @@ JS = r"""<script>
   });
   var typing = 0;
   $('dp-q').addEventListener('input', function () { clearTimeout(typing); var v = this.value; typing = setTimeout(function () { st.q = v.trim().toLowerCase(); if (st.q && st.when === DEF) st.when = 'all'; draw(); }, 160); });
-  $('dp-when').addEventListener('change', function () { if (D) { st.when = this.value; st.venue = null; draw(); } });
   // one menu at a time; a click elsewhere or Esc closes it
   document.addEventListener('click', function (ev) { all('.dp-menu[open]').forEach(function (m) { if (!m.contains(ev.target)) m.open = false; }); });
-  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') all('.dp-menu[open]').forEach(function (m) { m.open = false; m.querySelector('summary').focus(); }); });
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && picking) pickPin(); if (ev.key === 'Escape') all('.dp-menu[open]').forEach(function (m) { m.open = false; m.querySelector('summary').focus(); }); });
   $('dp-boro').addEventListener('change', function () { st.boro = this.value; draw(); });
 
   // --- the picture row (EDM): arrows, and a card opens the same details as its line in the list ---
