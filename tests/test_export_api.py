@@ -45,6 +45,23 @@ class ExportApiTest(unittest.TestCase):
         self.assertEqual(index["areas"], {"manhattan": 2})
         self.assertEqual((index["first_day"], index["last_day"]), ("2026-11-28", "2026-12-18"))
 
+    def test_dance_parties_are_marked_with_the_pages_rules(self):
+        at = datetime(2026, 11, 28, 23, 0, tzinfo=ET)
+        party = lambda name, venue, cat="clubbing", **k: ev(name, at.isoformat(), venue, "$20", _time=at, **{**k, "category": cat})  # noqa: E731
+        events = [party("Hard Techno All Night", "Signal"), party("Hard Techno All Night Tickets", "Signal", "music"),
+                  party("Reggaeton Boat Party", "Pier 36", "cruises"), party("Slate Fridays", "Slate"),
+                  party("Stand-up Comedy Night", "Caveat", "comedy")]
+        before = [(e["name"], e["price"]) for e in events]
+        index, days = A.build_api(events, "nyc", "https://x", now=NOW)
+        marked = {r["title"]: r["dance"] for r in days["2026-11-28"]["events"] if "dance" in r}
+        self.assertEqual(len(marked), 3, marked)   # the techno night is listed twice and counts once; comedy is out
+        self.assertEqual(marked["Reggaeton Boat Party"], ["latin"])
+        self.assertEqual(marked["Slate Fridays"], [])
+        self.assertEqual(index["dance_parties"]["count"], 3)
+        self.assertEqual(index["dance_parties"]["genres"], {"techno": 1, "latin": 1})
+        self.assertEqual([(e["name"], e["price"]) for e in events], before)   # the site's own events are left alone
+        self.assertNotIn("dance_parties", A.build_api(events, "sf", "https://x", now=NOW)[0])
+
     def test_helper_failures_do_not_drop_events(self):
         def boom(*a):
             raise RuntimeError("geocoder down")
