@@ -10,8 +10,8 @@ so change `policy_pages.py` in both repos if this changes.
   calendars and links in the header, footer and menus don't count.
 - **`worker.js`** (Cloudflare Worker `event-tally`, `POST /api/tally` on both domains) adds one to today's totals in
   the D1 database `event-tally` (`schema.sql`). Bots, other origins and bursts are ignored.
-- **`.github/workflows/clicks.yml`** shows the totals: Actions → *Clicks (event totals)* → latest run. It runs every
-  morning, or press *Run workflow* for a longer period. `GET /api/tally` answers only that repo's own runs.
+- **The totals** are in the private repo BehlV10/event-stats: Actions → *Clicks (event totals)* → latest run. It runs
+  once a day, or press *Run workflow* for a longer period. `GET /api/tally` answers only that repo's own runs.
 
 ```bash
 cd click-counter

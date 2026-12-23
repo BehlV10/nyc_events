@@ -68,7 +68,7 @@ async function signer() {
   const pair = await crypto.subtle.generateKey(rsa, true, ["sign", "verify"]);
   const jwk = { ...await crypto.subtle.exportKey("jwk", pair.publicKey), kid: "k1" };
   const now = Math.floor(Date.now() / 1000);
-  const good = { iss: "https://token.actions.githubusercontent.com", aud: "event-tally", repository: "BehlV10/nyc_events", nbf: now - 5, exp: now + 300 };
+  const good = { iss: "https://token.actions.githubusercontent.com", aud: "event-tally", repository: "BehlV10/event-stats", nbf: now - 5, exp: now + 300 };
   const sign = async (claims, alg = "RS256") => {
     const body = `${b64({ alg, kid: "k1" })}.${b64({ ...good, ...claims })}`;
     return `Bearer ${body}.${Buffer.from(await crypto.subtle.sign(rsa.name, pair.privateKey, new TextEncoder().encode(body))).toString("base64url")}`;
@@ -79,7 +79,7 @@ async function signer() {
 test("only this repo's own workflow can read the totals", async t => {
   const { sign, keys, now, jwk } = await signer(), ok = auth => isOurWorkflow(auth, Date.now(), keys);
   assert.equal(await ok(await sign({})), true);
-  assert.equal(await ok(await sign({ repository: "someone/nyc_events" })), false);
+  assert.equal(await ok(await sign({ repository: "BehlV10/nyc_events" })), false);
   assert.equal(await ok(await sign({ aud: "other" })), false);
   assert.equal(await ok(await sign({ exp: now - 10 })), false);
   assert.equal(await ok(await sign({ exp: undefined })), false);
