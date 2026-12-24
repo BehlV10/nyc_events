@@ -207,7 +207,7 @@ class TestSFHubs(unittest.TestCase):
         comedy = sf_hubs.render_sf_hub_page("comedy", dated, site_url="https://nycfunevents.com")
         self.assertIn("Stand-Up Showcase", comedy)
         self.assertIn('<p class="ch-fg-title">Region</p>', comedy)
-        self.assertIn("🌉 San Francisco", comedy)
+        self.assertIn("San Francisco (", comedy)
         self.assertIn('data-tz="America/Los_Angeles"', comedy)
         self.assertIn('data-center="37.79,-122.33,9"', comedy)
         self.assertIn("Comedy Shows · SF Bay Area", comedy)

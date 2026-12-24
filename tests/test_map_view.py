@@ -128,7 +128,7 @@ class MapViewTest(unittest.TestCase):
         # Names start off (dots with counts); the toggle shows them as pills.
         self.assertEqual(r["labelsBefore"], "none")
         self.assertEqual(r["labelsAfterToggle"], "visible")
-        self.assertEqual(r["toggleTextBefore"], "🔢 Numbers Only")
+        self.assertEqual(r["toggleTextBefore"], "Numbers Only")
         self.assertGreater(len(set(r["colors"])), 1, r["colors"])   # dots take their category's color
 
     def test_leaflet_when_asked(self):

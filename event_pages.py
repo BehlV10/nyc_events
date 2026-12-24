@@ -537,9 +537,8 @@ _DAY_CSS = """
   .part .rows b { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; font-size:15.5px; line-height:1.3; }
   .part .rows div .at { color:var(--accent); font-size:13px; font-weight:700; }
   .part .rows div span:last-child { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .part details { margin-top:10px; } .part summary { display:flex; align-items:center; justify-content:center; min-height:46px; border:1px solid var(--border); border-radius:12px;
-    background:var(--card); color:var(--accent); font-weight:700; font-size:15px; cursor:pointer; list-style:none; }
-  .part summary::-webkit-details-marker { display:none; } .part summary:hover { border-color:var(--accent); }
+  .part details { margin-top:10px; } .part summary { list-style:none; }
+  .part summary::-webkit-details-marker { display:none; }
   .part details[open] summary { display:none; }
   @media (max-width:520px) { .day-nav { gap:6px; } .day-nav a { padding:0 12px; font-size:14px; } .part .pic { width:52px; height:52px; } .part .rows { gap:8px; } }
   .months { display:grid; gap:20px; grid-template-columns:repeat(auto-fill, minmax(min(100%, 440px), 1fr)); align-items:start; }
@@ -827,7 +826,7 @@ def _day_row(e, slug):
 
 def _part_html(key, label, items):
     head, rest = items[:_PART_SHOWN], items[_PART_SHOWN:]
-    more = (f'<details><summary>Show {len(rest):,} more</summary><ul class="rows">{"".join(rest)}</ul></details>' if rest else "")
+    more = (f'<details><summary>{len(rest):,} more</summary><ul class="rows">{"".join(rest)}</ul></details>' if rest else "")
     return f'<section class="part" id="{key}"><h2>{label} <small>{len(items):,}</small></h2><ul class="rows">{"".join(head)}</ul>{more}</section>'
 
 

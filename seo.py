@@ -1136,8 +1136,8 @@ NYC_MUSIC_BIG_ROOMS = ("madison square garden", "barclays center", "ubs arena", 
                        "music hall of williamsburg", "warsaw", "racket", "brooklyn made", "blue note", "village vanguard",
                        "jazz at lincoln center", "united palace", "pier 17", "summerstage")
 LIST_HUB_CAROUSELS = {
-    "theater": (BROADWAY_HOUSES, "On stage · next three weeks", "🎭", True),
-    "music": (NYC_MUSIC_BIG_ROOMS, "Big concerts · next three weeks", "🎵", False),
+    "theater": (BROADWAY_HOUSES, "On stage · next three weeks", "ticket", True),
+    "music": (NYC_MUSIC_BIG_ROOMS, "Big concerts · next three weeks", "music", False),
 }
 
 

@@ -341,7 +341,6 @@ def greeting_html():
         lines = h["greeting"].split("\n")
         if len(lines) > 1:
             body = (
-                f'<span>{h["emoji"]}</span>'
                 f'<span class="holiday-greeting-lines">'
                 f'<span>{escape(lines[0])}</span>'
                 f'<span class="holiday-greeting-sub">{escape(lines[1])}</span>'
@@ -349,5 +348,5 @@ def greeting_html():
             )
             out.append(f'<div class="holiday-greeting" data-for="{h["key"]}" data-lines="2">{body}</div>')
         else:
-            out.append(f'<div class="holiday-greeting" data-for="{h["key"]}">{h["emoji"]} {escape(h["greeting"])}</div>')
+            out.append(f'<div class="holiday-greeting" data-for="{h["key"]}">{escape(h["greeting"])}</div>')
     return "".join(out)

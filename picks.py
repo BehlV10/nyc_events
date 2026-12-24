@@ -205,7 +205,7 @@ JS = """<script>(function () {
 
 
 def email_strip_html(prefix=""):
-    return (f'<p class="pk-email"><span>📬 Get the weekend picks by email every Thursday.</span>'
+    return (f'<p class="pk-email"><span>Get the weekend picks by email every Thursday.</span>'
             f'<a href="{prefix}newsletter/">Sign up free →</a></p>')
 
 

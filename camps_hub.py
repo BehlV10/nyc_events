@@ -16,6 +16,7 @@ from urllib.parse import quote, quote_plus
 
 from camps import AREAS, KINDS, load_camps
 from scrapers import EASTERN
+import hub_theme
 
 CARD_LIMIT = 200
 
@@ -216,6 +217,7 @@ _CAMPS_CSS = """
   }
   .camps-main-col { min-width: 0; }
   .camp-panel { background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 18px 20px; margin-bottom: 20px; }
+  .camp-dates-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
   .camp-panel h2 { font-size: 22px; margin: 0 0 4px; color: #14532d; }
   .camp-panel > p { margin: 0 0 12px; color: var(--muted); }
   .camp-date-list { list-style: none; margin: 0; padding: 0; }
@@ -466,7 +468,7 @@ _CAMPS_FILTER_JS = """<script>
       bounds.push([lat, lng]);
       count++;
     });
-    if (mapStatus) mapStatus.textContent = '📍 Showing ' + count + ' camps on map';
+    if (mapStatus) mapStatus.textContent = 'Showing ' + count + ' camps on map';
     if (bounds.length) {
       leafletMap.fitBounds(bounds, { padding: [30, 30], maxZoom: 13 });
     }
@@ -496,7 +498,7 @@ _CAMPS_FILTER_JS = """<script>
       if (!isNaN(lat) && !isNaN(lng)) {
         var d = haversineMiles(userLat, userLng, lat, lng);
         c._dist = d;
-        if (badge) { badge.textContent = '📍 ' + formatDist(d); badge.hidden = false; }
+        if (badge) { badge.textContent = '' + formatDist(d); badge.hidden = false; }
       } else {
         c._dist = 999999;
         if (badge) badge.hidden = true;
@@ -506,7 +508,7 @@ _CAMPS_FILTER_JS = """<script>
     cardArr.sort(function (a, b) { return (a._dist || 0) - (b._dist || 0); });
     if (grid) { cardArr.forEach(function (c) { grid.appendChild(c); }); }
     if (nearInfo) {
-      nearInfo.textContent = '📍 Sorted from ' + originLabel;
+      nearInfo.textContent = 'Sorted from ' + originLabel;
       nearInfo.hidden = false;
     }
   }
@@ -526,7 +528,7 @@ _CAMPS_FILTER_JS = """<script>
     if (originSelect) originSelect.hidden = false;
     if (val === 'here') {
       if (navigator.geolocation) {
-        if (nearInfo) { nearInfo.textContent = '📍 Getting location...'; nearInfo.hidden = false; }
+        if (nearInfo) { nearInfo.textContent = 'Getting location...'; nearInfo.hidden = false; }
         navigator.geolocation.getCurrentPosition(
           function (pos) {
             lastCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
@@ -718,8 +720,8 @@ def _camp_card(c):
     name, url = escape(c["name"]), escape(c["url"])
     is_overnight = c.get("type") == "Overnight"
     type_badge = (
-        '<span class="camp-badge camp-badge-overnight">⛺ Overnight Camp</span>'
-        if is_overnight else '<span class="camp-badge camp-badge-day">☀️ Day Camp</span>'
+        '<span class="camp-badge camp-badge-overnight">Overnight Camp</span>'
+        if is_overnight else '<span class="camp-badge camp-badge-day">Day Camp</span>'
     )
     gmaps_q = f"{c['name']}, {c['town']}, NY"
     gmaps_url = escape(f"https://www.google.com/maps/search/?api=1&query={quote_plus(gmaps_q)}")
@@ -774,7 +776,7 @@ def _camp_card(c):
         {type_badge}
         <span class="camp-dist-badge" hidden></span>
       </div>
-      <p class="camp-where"><a href="{gmaps_url}" target="_blank" rel="noopener" title="Open in Google Maps">📍 {escape(c['town'])}</a> · {escape(where_suffix)}</p>
+      <p class="camp-where"><a href="{gmaps_url}" target="_blank" rel="noopener" title="Open in Google Maps">{escape(c['town'])}</a> · {escape(where_suffix)}</p>
     </div>
     <button type="button" class="camp-save" data-id="{escape(c['id'])}" aria-pressed="false" aria-label="Save {name}">☆ Save</button>
   </div>
@@ -852,8 +854,8 @@ def render_body(today=None):
         items = "".join(f"<li><strong>{escape(e['when'])}:</strong> {escape(who)}, {escape(e['label'])}</li>" for who, e in later)
         later_html = f"<details><summary>Expected soon, exact day TBA</summary><ul>{items}</ul></details>"
 
-    dates_html = f"""<section class="camp-panel" aria-labelledby="camp-dates-h">
-    <h2 id="camp-dates-h">Next sign-up &amp; lottery dates</h2>
+    dates_html = f"""<section class="camp-panel" aria-labelledby="camp-dates-h" data-foldbox="camp-dates">
+    <div class="camp-dates-head fold-head"><h2 id="camp-dates-h">Next sign-up &amp; lottery dates ({len(rows)})</h2>{hub_theme.fold_button("sign-up dates", shut=True)}</div>
     <p>NYC Parks lotteries, Summer Rising, and popular museum/botanic garden camps fill quickly — add these to your calendar.</p>
     <ol class="camp-date-list">{''.join(rows)}</ol>
     {later_html}
@@ -867,9 +869,9 @@ def render_body(today=None):
     <div class="camps-filters" role="group" aria-label="Filter summer camps">
       <div class="camp-filter-group camp-near-group">
         <label class="camp-filter-label" for="camp-near-btn">Distance</label>
-        <button type="button" id="camp-near-btn" class="camp-near-btn">📍 Sort by Distance</button>
+        <button type="button" id="camp-near-btn" class="camp-near-btn">Sort by Distance</button>
         <select id="camp-origin" class="camp-select camp-origin-select" aria-label="Starting location" hidden>
-          <option value="here">📍 Current Location</option>
+          <option value="here">Current Location</option>
           <option value="40.7536,-73.9832">Midtown Manhattan</option>
           <option value="40.7812,-73.9745">Upper West Side / Upper East Side</option>
           <option value="40.6782,-73.9772">Park Slope / Downtown Brooklyn</option>
@@ -883,9 +885,9 @@ def render_body(today=None):
       <div class="camp-filter-group">
         <label class="camp-filter-label" for="camp-type">Camp Format</label>
         <select id="camp-type" class="camp-select" data-group="camp_type" aria-label="Day or Overnight camp">
-          <option class="camp-chip" data-group="camp_type" data-val="all" value="all">☀️ &amp; ⛺ All Formats</option>
-          <option class="camp-chip" data-group="camp_type" data-val="day" value="day">☀️ Day Camps Only</option>
-          <option class="camp-chip" data-group="camp_type" data-val="overnight" value="overnight">⛺ Overnight Camps Only</option>
+          <option class="camp-chip" data-group="camp_type" data-val="all" value="all">All Formats</option>
+          <option class="camp-chip" data-group="camp_type" data-val="day" value="day">Day Camps Only</option>
+          <option class="camp-chip" data-group="camp_type" data-val="overnight" value="overnight">Overnight Camps Only</option>
         </select>
       </div>
       <div class="camp-filter-group">
@@ -916,12 +918,12 @@ def render_body(today=None):
   </aside>"""
 
     area_labels = {
-        "manhattan": "📍 Manhattan",
-        "brooklyn": "📍 Brooklyn",
-        "queens": "📍 Queens",
-        "bronx": "📍 The Bronx",
-        "staten_island": "📍 Staten Island",
-        "away": "⛺ Sleepaway & Hudson Valley / Catskills",
+        "manhattan": "Manhattan",
+        "brooklyn": "Brooklyn",
+        "queens": "Queens",
+        "bronx": "The Bronx",
+        "staten_island": "Staten Island",
+        "away": "Sleepaway & Hudson Valley / Catskills",
     }
     area_order = ["manhattan", "brooklyn", "queens", "bronx", "staten_island", "away"]
     by_area = {}
@@ -956,13 +958,13 @@ def render_body(today=None):
     <div class="camps-count-bar">
       <span><span id="camp-results-count">{len(camps)}</span> camps</span>
       <div class="camp-view-toggle" role="group" aria-label="View mode">
-        <button type="button" id="camp-view-list" class="camp-view-btn active" aria-pressed="true">📋 List</button>
-        <button type="button" id="camp-view-map" class="camp-view-btn" aria-pressed="false">🗺️ Map</button>
+        <button type="button" id="camp-view-list" class="camp-view-btn active" aria-pressed="true">List</button>
+        <button type="button" id="camp-view-map" class="camp-view-btn" aria-pressed="false">Map</button>
       </div>
     </div>
     <div id="camp-map-wrap" class="camp-map-wrap" style="display:none;">
       <div class="camp-map-toolbar">
-        <span id="camp-map-status" class="camp-map-status">📍 Loading summer camps map...</span>
+        <span id="camp-map-status" class="camp-map-status">Loading summer camps map...</span>
         <button type="button" id="camp-map-close" class="camp-map-close-btn" aria-label="Close Map">✕ Close Map</button>
       </div>
       <div id="camp-leaflet-map" class="camp-leaflet-map" style="height:440px; width:100%;"></div>

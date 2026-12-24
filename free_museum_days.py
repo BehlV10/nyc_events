@@ -13,6 +13,9 @@ import os
 from datetime import date, timedelta
 from html import escape
 
+import hub_theme
+import line_icons
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA_FILE = os.path.join(HERE, "free_museum_days.json")
 SLUG = "free-museum-days"
@@ -232,9 +235,9 @@ def any_day(data, today=None):
     return {k: v for k, v in groups.items() if v}
 
 
-ICONS = {"everyone": "🎟️", "nyc": "🗽", "nys": "🗺️", "sf": "🌉", "bay": "🗺️", "boston": "🏙️", "ma": "🗺️",
-         "cambridge": "🏛️", "bostonkids": "🎒", "students": "🎓", "kids": "🧒", "library": "📚", "bofa": "💳",
-         "ebt": "🍎", "military": "🎖️"}
+ICONS = {"everyone": "ticket", "nyc": "museum", "nys": "pin", "sf": "wave", "bay": "pin", "boston": "museum", "ma": "pin",
+         "cambridge": "museum", "bostonkids": "book", "students": "book", "kids": "people", "library": "book", "bofa": "spark",
+         "ebt": "spark", "military": "spark"}
 
 
 def _hue(name):
@@ -251,7 +254,7 @@ def _monogram(name):
 def _badges(who, kind, labels=None):
     labels = labels or AUDIENCE_LABEL
     tag = '<span class="fm-kind fm-free">Free</span>' if kind == "free" else '<span class="fm-kind fm-pwyw">Pay what you wish</span>'
-    return tag + "".join(f'<span class="fm-who fm-who-{w}">{ICONS.get(w, "")} {escape(labels[w])}</span>' for w in who)
+    return tag + "".join(f'<span class="fm-who fm-who-{w}">{escape(labels[w])}</span>' for w in who)
 
 
 def _card(e, labels=None):
@@ -364,7 +367,7 @@ def grid_html(entries, today):
                    f'<span class="fm-gmonth-cnt">{month_free} days</span></div>'
                    f'<div class="fm-grid">{"".join(cells)}</div></div>')
     date_bar = (f'<div class="fm-datebar">'
-                f'<label class="fm-datebar-label" for="fm-date-input">📅 Pick a specific day</label>'
+                f'<label class="fm-datebar-label" for="fm-date-input">Pick a specific day</label>'
                 f'<div class="fm-datebar-controls">'
                 f'<input type="date" id="fm-date-input" class="fm-date-input" min="{start.isoformat()}" max="{end.isoformat()}" aria-label="Choose a specific date">'
                 f'<button type="button" class="fm-date-clear" hidden>All days</button>'
@@ -414,15 +417,15 @@ def any_day_html(groups, audiences=AUDIENCES, links_by_name=None, has_pwyw=True)
         title = ("Always free & PWYW (Everyone)" if has_pwyw else "Always free (Everyone)") if key == "everyone" else chip
         lis = "".join(_any_item_html(n, u, t, links_by_name.get(n)) for n, u, t in items)
         out.append(f'<section class="fm-any{" fm-any-everyone" if key == "everyone" else ""}" data-who="{key}">'
-                   f'<h3><span class="fm-any-ico" aria-hidden="true">{ICONS.get(key, "")}</span>'
+                   f'<h3>{line_icons.tag(ICONS.get(key, "museum"), "fm-any-ico")}'
                    f'{escape(title)} <span class="fm-count">{len(items)}</span></h3>'
                    f'<ul class="fm-anylist">{lis}</ul></section>')
     return f'<div class="fm-anygrid">{"".join(out)}</div>'
 
 
 def chips_html(audiences=AUDIENCES):
-    chips = ['<button type="button" class="fm-chip active" aria-pressed="true" data-ico="✨" data-who="">All</button>']
-    chips += [f'<button type="button" class="fm-chip" aria-pressed="false" data-ico="{ICONS.get(k, "")}" data-who="{k}">{escape(label)}</button>'
+    chips = ['<button type="button" class="fm-chip active" aria-pressed="true" data-who="">All</button>']
+    chips += [f'<button type="button" class="fm-chip" aria-pressed="false" data-who="{k}">{escape(label)}</button>'
               for k, label, _ in audiences]
     return (f'<div class="fm-picker"><span class="fm-picker-label">Who\'s going?<small>pick any</small></span>'
             f'<div class="fm-chips" role="group" aria-label="Filter by who gets in free (select one or more)">{"".join(chips)}</div></div>')
@@ -450,7 +453,7 @@ def _always_top_html(any_groups, has_pwyw=True):
     lis = "".join(_any_item_html(n, u, t) for n, u, t in items)
     label = "free or pay-what-you-wish" if has_pwyw else "free"
     return (f'<details class="fm-always-top">'
-            f'<summary><span class="fm-always-top-title">🏛️ <strong>{len(items)} museums {label} every day</strong>'
+            f'<summary><span class="fm-always-top-title"><strong>{len(items)} museums {label} every day</strong>'
             f' <span class="fm-always-top-hint">No special date needed</span></span>'
             f'<span class="fm-always-top-cta">View list ▾</span></summary>'
             f'<ul class="fm-anylist fm-always-top-list">{lis}</ul></details>')
@@ -480,7 +483,7 @@ def body_html(today, data=None, city="nyc"):
     always_stat = (f'<a class="fm-stat fm-stat-link" href="#any-day"><b>{n_always}</b><span>{"free / PWYW" if has_pwyw else "always free"} any day ↓</span></a>'
                    if n_always else "")
     return f"""<div class="fm-hero">
-  <p class="fm-eyebrow">🏛️ {escape(month_title(today))}</p>
+  <p class="fm-eyebrow">{escape(month_title(today))}</p>
   <h1>Free Museum Days in {escape(cfg["place"])}</h1>
   <p class="fm-lede">Every {kinds} museum day in {escape(cfg["place_long"])}, and who each one is free for.
   Pick a day on the calendar or select one or more groups below — some need no ID at all, others use {escape(cfg["needs"])}.</p>
@@ -536,7 +539,8 @@ def teaser_html(today, days=7, limit=6, data=None, city="nyc"):
                   f'<a href="{escape(e["url"])}" target="_blank" rel="noopener">{escape(e["museum"])}</a> '
                   f'<span>{escape(e["name"])}{", " + escape(e["time"]) if e["time"] else ""}</span></li>'
                   for e in entries[:limit])
-    return (f'<aside class="fm-teaser"><h2>Free museum days this week</h2><ul>{lis}</ul>'
+    return (f'<aside class="fm-teaser" data-foldbox="museums"><div class="fm-teaser-head fold-head"><h2>Free museum days this week</h2>'
+            f'{hub_theme.fold_button("free museum days", shut=True)}</div><ul>{lis}</ul>'
             f'<a class="fm-teaser-all" href="../{SLUG}/">All free museum days, by who gets in free →</a></aside>')
 
 
@@ -577,8 +581,7 @@ CSS = """
   .fm-chip { display: inline-flex; align-items: center; gap: 6px; padding: 7px 13px 7px 10px; border-radius: 999px;
              border: 1px solid var(--border); background: var(--card); color: var(--fg); font: inherit; font-size: 13.5px;
              cursor: pointer; transition: transform .12s, background .12s, border-color .12s, box-shadow .12s; }
-  .fm-chip::before { content: attr(data-ico); font-size: 15px; }
-  .fm-chip:hover { transform: translateY(-1px); border-color: var(--accent); box-shadow: 0 3px 10px rgba(0,0,0,.06); }
+    .fm-chip:hover { transform: translateY(-1px); border-color: var(--accent); box-shadow: 0 3px 10px rgba(0,0,0,.06); }
   .fm-chip.active { background: var(--fg); color: var(--bg); border-color: var(--fg); font-weight: 700;
                     box-shadow: 0 4px 12px rgba(0,0,0,.14); }
   .fm-opts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 10px 0 2px; }
@@ -708,8 +711,7 @@ CSS = """
   .fm-free { background: #1c8047; color: #fff; border-color: transparent; font-weight: 700; }
   .fm-pwyw { background: var(--amber-bg, #fdecc8); color: var(--amber-fg, #7a4b00); border-color: transparent; font-weight: 700; }
   .fm-line { display: block; color: var(--muted); font-size: 13.8px; line-height: 1.48; margin: 5px 0 0; }
-  .fm-book::before { content: "🎟️ "; }
-  .fm-anyday { margin-top: 48px; padding-top: 28px; border-top: 1px solid var(--border); scroll-margin-top: 72px; }
+    .fm-anyday { margin-top: 48px; padding-top: 28px; border-top: 1px solid var(--border); scroll-margin-top: 72px; }
   .fm-anyday-head h2 { font-size: 28px; margin: 0 0 4px; letter-spacing: -.015em; }
   .fm-anyday-head .fm-lede { margin: 0; }
   .fm-anygrid { columns: 2 340px; column-gap: 18px; margin-top: 18px; }
@@ -765,7 +767,9 @@ CSS = """
     .fm-day-banner { flex-direction: column; align-items: flex-start; gap: 8px; }
   }
   .fm-teaser { margin: 18px 0 22px; padding: 14px 16px; border: 1px solid var(--border); border-radius: 14px; background: var(--card); }
-  .fm-teaser h2 { margin: 0 0 8px; font-size: 18px; }
+  .fm-teaser-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 10px; }
+  .fm-teaser.folded .fm-teaser-head { margin: 0; }
+  .fm-teaser h2 { margin: 0; font-size: 18px; }
   .fm-teaser ul { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); }
   .fm-teaser li { padding: 10px 12px; font-size: 14.5px; line-height: 1.4; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); }
   .fm-teaser a { color: var(--accent); }
@@ -851,7 +855,7 @@ _JS_TEMPLATE = r"""<script>
     }
     var labels = whos.map(function (w) {
       var chip = document.querySelector('.fm-chip[data-who="' + w + '"]');
-      return chip ? (chip.dataset.ico ? chip.dataset.ico + ' ' : '') + chip.textContent : w;
+      return chip ? chip.textContent : w;
     });
     var want = expandedKeys(whos);
     var matches = [];
@@ -959,7 +963,7 @@ _JS_TEMPLATE = r"""<script>
     if (banner) {
       banner.hidden = !curDate;
       if (curDate) {
-        bannerTitle.textContent = '📅 ' + formatIso(curDate);
+        bannerTitle.textContent = formatIso(curDate);
         bannerSub.textContent = pickedCount
           ? '· ' + pickedCount + ' free / pay-what-you-wish museum' + (pickedCount === 1 ? '' : 's')
           : '· No special free hours (see always-free museums above/below)';

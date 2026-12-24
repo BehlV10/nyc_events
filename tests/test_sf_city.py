@@ -122,8 +122,8 @@ class TestSFCityConfig(unittest.TestCase):
         self.assertIn("San Francisco", html)
         self.assertIn("center: [37.7749, -122.4194]", html)
         self.assertIn("sf_nyc_starred_events", html)
-        self.assertIn("📍 All SF Bay Area", html)
-        self.assertNotIn("📍 All Boroughs", html)
+        self.assertIn("All SF Bay Area", html)
+        self.assertNotIn('data-city="all">All Boroughs', html)
         self.assertIn("/banner-sf.webp", html)
         # Link previews show the SF card, never NYC's og-image.jpg
         self.assertRegex(html, r'<meta property="og:image" content="https://[^"]+/sf-share\.jpg\?v=\d+">')
