@@ -637,7 +637,7 @@ def fetch_subscribers(worker_url, admin_token, cadence=None):
 
 def _load_dated_and_highlights(events_path):
     import template
-    from server import group_by_date
+    from template import group_by_date
 
     with open(events_path, encoding="utf-8") as f:
         payload = json.load(f)

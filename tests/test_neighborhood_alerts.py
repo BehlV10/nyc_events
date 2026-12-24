@@ -1,7 +1,9 @@
+import json
 import os
 import sys
+import tempfile
 import unittest
-from datetime import date, datetime
+from datetime import date, datetime, timedelta, timezone
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if ROOT not in sys.path:
@@ -13,6 +15,16 @@ import neighborhood_alerts as na  # noqa: E402
 
 
 class TestNeighborhoodAlerts(unittest.TestCase):
+    def test_loads_an_events_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "events.json")
+            start = (datetime.now(timezone.utc) + timedelta(days=2)).isoformat()
+            with open(path, "w") as f:
+                json.dump({"venues": [{"venue": "Room", "url": "https://x.test/", "events": [
+                    {"name": "A Show", "date": start, "url": "https://x.test/a", "venue": "Room"}]}]}, f)
+            dated, _highlights = na._load_dated_and_highlights(path)
+        self.assertEqual([e["name"] for _day, events in dated for e in events], ["A Show"])
+
     def test_cadence_dates_weekend_from_thursday(self):
         # 2026-12-24 is Thursday -> Fri 25, Sat 26, Sun 27
         days = na.cadence_dates("weekend", date(2026, 12, 24))
