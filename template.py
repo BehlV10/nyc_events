@@ -4171,6 +4171,9 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     try:
         import event_rank
         event_rank.tag(dated)   # which picks go in the strip on top (picks_strip.py)
+        _picks = _load_highlights()
+        if clean and _picks:
+            picks_strip.mark(dated, lambda e: _get_event_highlight(e, _picks), lambda e: run_key(e) in show_runs)
     except Exception as ex:  # noqa: BLE001 - only the order of the strip; never stop the page
         print(f"Warning: ranking the picks failed: {ex}")
     total = sum(len(v) for _, v in dated) + len(tba)
@@ -4452,7 +4455,9 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
         if clean and run_key(e) in show_runs:   # goes last at its start time in the by-hour view (clean_layout.py)
             flag_attrs += ' data-run="1"'
         if clean and is_featured_pick(e, hl, show_runs):
-            flag_attrs += f' data-feature="1" data-rank="{e.get("_rank", 0)}"'
+            flag_attrs += ' data-feature="1"'
+        if clean:
+            flag_attrs += picks_strip.attrs(e, is_featured_pick(e, hl, show_runs))
         li_class = ("event soldout" if avail else "event") + hl_class
         rendered_cards.append({
             "main": f'{raw_title} {venue} {source if not _is_aggregator_source(source) else ""} {presenter} {sub_name or ""} '
