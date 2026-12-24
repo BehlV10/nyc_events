@@ -4033,6 +4033,13 @@ def get_seasonal_theme(dt):
     return (h["key"], h["emoji"], h["label"]) if h else (None, None, None)
 
 
+def is_featured_pick(e, hl, runs):
+    """True for a pick the home page brings forward (gold row, first in its hour). A show that plays night after
+    night keeps its "Our pick" label but stays put, unless its highlights.json entry says "feature_run": true."""
+    return bool(hl) and (bool(hl.get("feature_run")) or run_key(e) not in runs
+                         or (e.get("category") or "").lower() not in SHOW_RUN_CATEGORIES)
+
+
 def _load_highlights(filename=None):
     """Editor's picks from highlights.json (written by scripts/curate_highlights.py or by hand), or from
     the active city's own file (SF: sf_highlights.json) when a city page is rendering.
@@ -4421,7 +4428,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
         hl_attr = ' data-highlight="true"' if hl else ""
         b_text = (hl.get("badge") or "Editor's Pick") if hl else ""
         hl_badge = f'<span class="badge-highlight">✨ {escape(b_text.replace("✨", "").strip())}</span>' if hl else ""
-        hl_note = f'<div class="curator-note"><span class="note-label">Why we picked it:</span> {escape(hl["note"])}</div>' if (hl and hl.get("note")) else ""
+        hl_note = f'<div class="curator-note"><span class="note-label">Why we picked it:</span> {clean_layout.note_text(hl["note"])}</div>' if (hl and hl.get("note")) else ""
         body_desc = hl_note or desc_html
 
         # Flags are emitted only when true (the page tests `=== 'true'`), and nothing that the
@@ -4438,10 +4445,12 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
             flag_attrs += f' data-night="{e["_night"]}"' if slug and e.get("_night") else ""
         if clean and run_key(e) in show_runs:   # goes last at its start time in the by-hour view (clean_layout.py)
             flag_attrs += ' data-run="1"'
+        if clean and is_featured_pick(e, hl, show_runs):
+            flag_attrs += ' data-feature="1"'
         li_class = ("event soldout" if avail else "event") + hl_class
         rendered_cards.append({
             "main": f'{raw_title} {venue} {source if not _is_aggregator_source(source) else ""} {presenter} {sub_name or ""} '
-                    f'{city_labels.get(city, "")} {cat} {bucket} {MUSIC_GENRES[genre]["label"] if genre else ""}',
+                    f'{city_labels.get(city, "")} {cat} {bucket} {MUSIC_GENRES[genre]["label"] if genre else ""} {ux_home.meetup_group_name(e)}',
             "more": desc,
             "flags": [f for f, on in (("free", is_free), ("pick", hl), ("lgbtq", "data-lgbtq" in flag_attrs),
                                       ("under20", (ux_home.lowest_price(eff_price, free_kind) or 0) < 20 and "data-price" in flag_attrs),
@@ -4490,6 +4499,10 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
             bucket_events = sorted(bucket_events, key=lambda e: (
                 bool(avail_of(e)),
                 *((*_day_order(e)[:3], repeat_rank(e, show_runs, recurring_keys)) if bname == "Stage" else ())))
+            if clean:
+                bucket_events = clean_layout.picks_first(
+                    bucket_events, lambda e: is_featured_pick(e, _get_event_highlight(e, highlights), show_runs),
+                    lambda e: (bool(avail_of(e)), *_day_order(e)[:2], e["_time"].replace(minute=0, second=0, microsecond=0) if e.get("_time") else None))
             ux_home.mark_repeat_shows(bucket_events, "s")
             items = "\n".join(render_event(e) for e in bucket_events)
             bucket_blocks.append(f'''
@@ -6356,7 +6369,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
   .seo-directory {{ margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border); line-height: 1.9; }}
   .seo-directory h2 {{ font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; margin: 0 0 6px; color: var(--fg); }}
   .seo-directory p {{ margin: 0 auto; max-width: 980px; }}
-  .seo-directory a {{ color: var(--muted); text-decoration: none; white-space: nowrap; }}
+  .seo-directory a {{ color: var(--muted); text-decoration: none; display: inline-block; max-width: 100%; }}
   .seo-directory a:hover {{ color: var(--accent); text-decoration: underline; }}
 
   /* Mobile Responsive */

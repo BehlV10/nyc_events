@@ -3916,7 +3916,7 @@ def _use_box_office(ev, vname):
     return ev
 
 
-_KEY_PARAM_RE = re.compile(r"(?i)\b((?:api_?key|key|(?:access_?)?token|client_secret)=)[^&\s\"')]+")
+_KEY_PARAM_RE = re.compile(r"(?i)\b((?:api_?key|key|(?:access_?)?token|client_(?:secret|id))=)[^&\s\"')]+")
 _KEY_ENV_RE = re.compile(r"_(?:KEY|TOKEN)$")
 
 
@@ -4217,7 +4217,7 @@ def scrape_carnegie_hall_tm(_url, _ua):
                 "category": guess_category(name, cat, venue=vname),
             })
     except Exception as exc:
-        print(f"Error scraping Carnegie Hall TM: {exc}")
+        print(f"Error scraping Carnegie Hall TM: {hide_keys(exc)}")
     return events
 
 
@@ -4841,7 +4841,7 @@ def scrape_seatgeek_nyc(_url, _ua):
                 }, vname))
         except Exception as exc:
             failures += 1
-            print(f"  SeatGeek window {win_start} failed: {exc}")
+            print(f"  SeatGeek window {win_start} failed: {hide_keys(exc)}")
             if failures >= 3:
                 if not events:
                     raise
@@ -8313,6 +8313,22 @@ def scrape_nyc_parks_categories(url, ua, max_pages=4):
     return events
 
 
+_LONG_DATE_RE = re.compile(r"^(?:January|February|March|April|May|June|July|August|September|October|November|December)"
+                           r"\s+\d{1,2},\s+\d{4}$", re.IGNORECASE)
+
+
+def _nyc_for_free_place_and_hours(parts):
+    """(address or None, text from the first date on) of a card's text pieces: category, title, blurb, address,
+    dates, hours. The blurb is not searched: "2027” arrive in Times Square, where..." was once read as an address."""
+    first_date = next((i for i, p in enumerate(parts) if _LONG_DATE_RE.match(p)), None)
+    if first_date is None:
+        return None, ""
+    place = parts[first_date - 1] if first_date >= 3 else ""
+    if len(place) > 120 or place.endswith("…") or place.lower() == "multiple locations":
+        place = ""
+    return re.sub(r",\s*USA$", "", place).strip() or None, " | ".join(parts[first_date:])
+
+
 def scrape_nyc_for_free(url, ua):
     """NYC for FREE — curated free pop-up experiences, brand activations, and giveaways."""
     events = []
@@ -8345,7 +8361,10 @@ def scrape_nyc_for_free(url, ua):
             stamp_matches = re.findall(r"(\d{4}-\d{2}-\d{2})\|(\d{2}:\d{2})", raw_text)
             date_matches = re.findall(r"(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{1,2}),\s+(\d{4})", raw_text, re.IGNORECASE)
 
-            time_m = re.search(r"(\d{1,2})(?::(\d{2}))?\s*(am|pm)", raw_text, re.IGNORECASE)
+            place, hours_text = _nyc_for_free_place_and_hours([p.strip() for p in item.stripped_strings])
+            # Whole words only: "6390 Amboy Road" was read as 90 AM, and that error dropped every later card.
+            time_re = r"\b(1[0-2]|0?[1-9])(?::([0-5]\d))?\s*(am|pm)\b"
+            time_m = re.search(time_re, hours_text, re.IGNORECASE) or re.search(time_re, raw_text, re.IGNORECASE)
             hour = 12
             minute = 0
             if time_m:
@@ -8357,10 +8376,7 @@ def scrape_nyc_for_free(url, ua):
                 elif ampm == "am" and hour == 12:
                     hour = 0
 
-            addr_m = re.search(r"(\d+[^|]+(?:St|Ave|Rd|Blvd|Way|Dr|Lane|Place|Pl|Square|Sq|Parkway|Pkwy)[^|]*(?:NY|USA)?)", raw_text)
-            venue = addr_m.group(1).strip() if addr_m else "NYC Pop-up / Experience"
-            if len(venue) > 60:
-                venue = venue[:60]
+            venue = place or "NYC Pop-up / Experience"
 
             target_dates = []
             if stamp_matches:
@@ -8407,8 +8423,10 @@ def scrape_nyc_for_free(url, ua):
                     "price": "Free",
                     "category": guess_category(title, "community"),
                 })
-    except Exception:
-        pass
+    except Exception as exc:
+        if not events:
+            raise   # the source keeps its last good events and health shows why
+        print(f"NYC for FREE: stopped after {len(events)} events: {hide_keys(exc)}")
     return events
 
 
