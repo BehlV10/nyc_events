@@ -4419,7 +4419,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
         li_class = ("event soldout" if avail else "event") + hl_class
         rendered_cards.append({
             "main": f'{raw_title} {venue} {source if not _is_aggregator_source(source) else ""} {presenter} {sub_name or ""} '
-                    f'{city_labels.get(city, "")} {cat} {bucket} {MUSIC_GENRES[genre]["label"] if genre else ""}',
+                    f'{city_labels.get(city, "")} {cat} {bucket} {MUSIC_GENRES[genre]["label"] if genre else ""} {ux_home.meetup_group_name(e)}',
             "more": desc,
             "flags": [f for f, on in (("free", is_free), ("pick", hl), ("lgbtq", "data-lgbtq" in flag_attrs),
                                       ("under20", (ux_home.lowest_price(eff_price, free_kind) or 0) < 20 and "data-price" in flag_attrs),
