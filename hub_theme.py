@@ -22,6 +22,7 @@ THEME_HEAD_JS = """<script>
 # Sections above the listings that say much the same every day (a carousel, the Broadway board, what's on all
 # season) can be folded to their heading. The box is <... data-foldbox="key"> with a direct child .fold-head that
 # holds fold_button(key). What a visitor picks is kept per key, so a carousel hidden on one guide is hidden on all.
+# A box with .fold-peek styles its own short version instead of folding away (the Broadway board).
 # Everything stays in the page and open without scripts.
 FOLD_HEAD_JS = """<script>
 (function () {
@@ -70,8 +71,9 @@ FOLD_CSS = """
   .fold-btn::after { content:""; width:6px; height:6px; margin:3px 0 0 8px; border:solid currentColor; border-width:2px 0 0 2px; transform:rotate(45deg); }
   .folded .fold-btn::after { margin-top:-4px; transform:rotate(225deg); }
   .fold-btn:hover { background:rgba(127,127,127,.18); }
+  .folded .fold-btn { background:var(--accent); border-color:var(--accent); color:#0c0e14; } [data-theme="light"] .folded .fold-btn { color:#fff; }
   .fold-sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
-  .folded:not(.fold-narrow) > :not(.fold-head) { display:none !important; }
+  .folded:not(.fold-narrow):not(.fold-peek) > :not(.fold-head) { display:none !important; }
   .folded:not(.fold-narrow) .fold-extra { display:none !important; }
   @media (min-width:821px) { .fold-narrow > .fold-head { cursor:auto; } .fold-narrow .fold-btn { display:none; } }
   @media (max-width:820px) { .folded.fold-narrow > :not(.fold-head) { display:none !important; } }

@@ -519,7 +519,7 @@ def render(city, today, snap=None, events=None, lucky=None):
         updated = f" · updated {_dt.datetime.fromisoformat(snap['fetched_at']).astimezone():%b %-d}"
     except (KeyError, TypeError, ValueError):
         pass
-    return f"""<section class="td-board" id="deals" data-foldbox="deals" aria-labelledby="td-title">
+    return f"""<section class="td-board fold-peek" id="deals" data-foldbox="deals" aria-labelledby="td-title">
   <div class="td-top fold-head">
     <div><h2 id="td-title">{title}</h2>
     <p class="td-sub">{when}{updated} · {len(cards)} shows</p></div>{hub_theme.fold_button("showtimes and deals", shut=True)}
@@ -527,7 +527,7 @@ def render(city, today, snap=None, events=None, lucky=None):
   <div class="td-quicks">{_quick_links(city)}</div>
   {_filters(counts)}
   <div class="td-grid{' td-collapsed' if len(cards) > 12 else ''}">{"".join(cards)}</div>
-  {f'<button type="button" class="td-all">Show all {len(cards)} shows</button>' if len(cards) > 12 else ''}
+  <button type="button" class="td-all">See all {len(cards)} shows &amp; lottery links</button>
   {more_html}
   <p class="td-credit">{credit}</p>
 </section>
@@ -535,8 +535,11 @@ def render(city, today, snap=None, events=None, lucky=None):
 (function () {{
   var b = document.querySelector('.td-board'); if (!b) return;
   var grid = b.querySelector('.td-grid'), all = b.querySelector('.td-all');
-  function expand() {{ grid.classList.remove('td-collapsed'); if (all) all.hidden = true; }}
-  if (all) all.addEventListener('click', expand);
+  function expand() {{ grid.classList.remove('td-collapsed'); }}
+  all.addEventListener('click', function () {{
+    expand();
+    if (b.classList.contains('folded')) b.querySelector('.fold-btn').click();   // remembered, like any other section
+  }});
   b.querySelectorAll('.td-filter').forEach(function (btn) {{
     btn.addEventListener('click', function () {{
       var f = btn.getAttribute('data-f');
@@ -553,7 +556,13 @@ def render(city, today, snap=None, events=None, lucky=None):
 
 CSS = """
   .td-board { margin:22px 0 28px; padding:18px; border:1px solid var(--border); border-radius:16px; background:var(--card); }
-  .td-top { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; } .td-board.folded .td-sub { margin-bottom:0; }
+  /* The short version: filters and a row of shows to swipe through, then one button for the rest */
+  .td-board.folded .td-quicks, .td-board.folded .td-more, .td-board.folded .td-credit, .td-board.folded .fold-btn { display:none; }
+  .td-board.folded .td-filters { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; } .td-board.folded .td-filter { flex:none; }
+  .td-board.folded .td-grid { display:flex; overflow-x:auto; scroll-snap-type:x proximity; align-items:stretch; padding-bottom:6px; }
+  .td-board.folded .td-show { flex:0 0 min(310px, 84%); box-sizing:border-box; scroll-snap-align:start; }
+  .td-board:not(.folded) .td-grid:not(.td-collapsed) ~ .td-all { display:none; }
+  .td-top { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
   .td-top h2 { margin:0 0 2px; font-size:clamp(18px,3.4vw,22px); }
   .td-sub { margin:0 0 12px; color:var(--muted); font-size:13px; }
   .td-quicks { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 12px; }
@@ -568,9 +577,9 @@ CSS = """
   .td-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(320px,1fr)); gap:12px; }
   .td-show { border:1px solid var(--border); border-radius:12px; padding:12px; background:var(--bg); display:flex; flex-direction:column; gap:9px; }
   .td-show[hidden], .td-collapsed .td-show:nth-child(n+13) { display:none; }
-  .td-all { display:block; margin:12px auto 0; padding:8px 18px; border-radius:999px; border:1px solid var(--accent);
-            background:transparent; color:var(--accent); font:inherit; font-weight:700; cursor:pointer; }
-  .td-all[hidden] { display:none; }
+  .td-all { display:block; margin:14px auto 0; min-height:46px; padding:10px 24px; border-radius:999px; border:0;
+            background:var(--accent); color:#0c0e14; font:inherit; font-weight:700; cursor:pointer; }
+  [data-theme="light"] .td-all { color:#fff; } .td-all:hover { filter:brightness(1.08); }
   .td-head h3 { margin:0; font-size:16px; line-height:1.25; }
   .td-head h3 a { color:var(--fg); text-decoration:none; }
   .td-head h3 a:hover { color:var(--accent); }
@@ -599,7 +608,7 @@ CSS = """
   .td-more li b { font-size:12.5px; }
   .td-credit { margin:14px 0 0; color:var(--muted); font-size:12px; }
   .td-credit a { color:var(--muted); }
-  @media (max-width:520px) { .td-board { padding:12px; } .td-grid { grid-template-columns:1fr; } }
+  @media (max-width:520px) { .td-board { padding:12px; } .td-all { width:100%; padding:10px 12px; } .td-grid { grid-template-columns:1fr; } }
 """
 
 

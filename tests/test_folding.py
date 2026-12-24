@@ -46,6 +46,12 @@ class Folding(unittest.TestCase):
         self.assertTrue(starts_folded(html, "deals"))
         self.assertIn('id="deals"', html)
 
+    def test_folded_board_still_shows_deals_and_a_button_for_the_rest(self):
+        with open(theater_deals.__file__, encoding="utf-8") as f:
+            self.assertIn('class="td-board fold-peek"', f.read())
+        self.assertIn(".folded:not(.fold-narrow):not(.fold-peek) > :not(.fold-head)", hub_theme.FOLD_CSS)
+        self.assertIn(".td-board.folded .td-grid { display:flex;", theater_deals.CSS)
+
     def test_camp_dates_start_folded(self):
         with open(camps_hub.__file__, encoding="utf-8") as f:
             self.assertIn('data-foldbox="camp-dates"', f.read())
