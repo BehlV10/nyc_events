@@ -34,6 +34,8 @@ npx wrangler d1 execute nyc-events-alerts --remote --file=schema.sql
 # Set the two random secrets (save the same values in GitHub Actions repo secrets)
 npx wrangler secret put ALERTS_ADMIN_TOKEN
 npx wrangler secret put ALERTS_SIGNING_SECRET
+# Sends the confirmation emails; signups stay closed without it
+npx wrangler secret put RESEND_API_KEY
 
 # Deploy
 npx wrangler deploy
@@ -55,3 +57,10 @@ curl -X POST "$ALERTS_WORKER_URL/subscribe" \
   -H "Content-Type: application/json" \
   -d '{"email":"you@example.com","neighborhoods":["williamsburg","east-village"],"categories":["music","comedy"],"cadence":"weekend"}'
 ```
+
+The reply never contains a link to the subscription. Open the email and press the button to confirm.
+
+## Before real subscribers
+
+- There is no signup form on the site yet; only the curl call above reaches `POST /subscribe`.
+- US commercial email needs a postal address in the footer, and the digest has none.

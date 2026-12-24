@@ -8,7 +8,7 @@ CREATE TABLE IF NOT EXISTS subscribers (
   categories TEXT NOT NULL DEFAULT '[]',     -- JSON array of category keys (empty = all)
   cadence TEXT NOT NULL DEFAULT 'weekend',   -- 'weekend' | 'weekday' | 'weekly'
   free_only INTEGER NOT NULL DEFAULT 0,      -- 0 or 1
-  status TEXT NOT NULL DEFAULT 'active',     -- 'active' | 'unsubscribed'
+  status TEXT NOT NULL DEFAULT 'active',     -- 'pending' | 'active' | 'unsubscribed'
   created_at TEXT NOT NULL,
   updated_at TEXT NOT NULL
 );

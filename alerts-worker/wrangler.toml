@@ -5,6 +5,8 @@ compatibility_date = "2026-11-01"
 # Secrets (set with `npx wrangler secret put NAME`, never committed):
 #   ALERTS_ADMIN_TOKEN    random secret used by GitHub Actions to fetch GET /subscribers
 #   ALERTS_SIGNING_SECRET random secret used to sign preference & unsubscribe links (must match GitHub secret)
+#   RESEND_API_KEY        sends the confirm and manage-link emails; without it signups are closed
+#   ALERTS_FROM_EMAIL     optional sender, on a domain verified in Resend
 
 [vars]
 ALLOWED_ORIGINS = "https://www.nycfunevents.com,https://nycfunevents.com,https://nyc-fun-events.pages.dev"

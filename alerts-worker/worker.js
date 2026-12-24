@@ -2,10 +2,11 @@
  * Cloudflare Worker + D1: Personalized neighborhood alert subscribers for NYC Fun Events.
  *
  * Endpoints:
- *   POST /subscribe              Create or update a subscriber (called from /newsletter/ or curl)
+ *   POST /subscribe              Start a signup; emails a confirm link (or a manage link if already active)
+ *   GET/POST /confirm?token=...  Confirm a signup
  *   GET  /preferences?token=...  HTML preference editor (or JSON with Accept: application/json)
  *   POST /preferences            Update preferences for a signed token
- *   GET  /unsubscribe?token=...  One-click unsubscribe confirmation page
+ *   GET  /unsubscribe?token=...  Unsubscribe page with a button
  *   POST /unsubscribe?token=...  RFC 8058 one-click unsubscribe (Gmail / Apple Mail)
  *   GET  /subscribers            Admin endpoint (Bearer ALERTS_ADMIN_TOKEN) for GitHub Actions
  */
@@ -15,6 +16,8 @@ const HTML_HEADERS = { "Content-Type": "text/html; charset=utf-8" };
 const VALID_CADENCES = new Set(["weekend", "weekday", "weekly"]);
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const SLUG_RE = /^[a-z0-9-]{2,50}$/;
+const RESEND_WAIT_MINUTES = 10;
+const MAX_PENDING_PER_HOUR = 50; // a cap on how much mail a script of made-up signups can cause
 
 function b64urlEncode(bytes) {
   let bin = "";
@@ -81,6 +84,23 @@ function cleanSlugs(list, max) {
   return out;
 }
 
+// The one email the worker sends itself: confirm a signup, or (already signed up) manage it.
+async function sendLink(env, email, link, active) {
+  const action = active ? "Change your alert preferences" : "Confirm your neighborhood alerts";
+  const note = active ? "Someone asked to sign this address up again." : "Someone signed this address up for NYC Fun Events alerts.";
+  const res = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      from: env.ALERTS_FROM_EMAIL || "NYC Fun Events <alerts@nycfunevents.com>",
+      to: [email],
+      subject: action,
+      text: `${note}\n\n${action}: ${link}\n\nIf that wasn't you, ignore this email and nothing changes.`,
+    }),
+  });
+  return res.ok;
+}
+
 function corsHeaders(request, env) {
   const origin = request.headers.get("Origin") || "";
   const allowed = String(env.ALLOWED_ORIGINS || "").split(",").map((s) => s.trim()).filter(Boolean);
@@ -140,6 +160,9 @@ export default {
     }
 
     // POST /subscribe
+    // Anyone can type anyone's address, so this changes nothing that gets mailed: a new signup stays
+    // "pending" until the owner of the inbox confirms, and an active one is only sent its manage link.
+    // The answer is the same either way and never carries a token.
     if (request.method === "POST" && url.pathname === "/subscribe") {
       let body;
       try {
@@ -154,25 +177,63 @@ export default {
       const categories = cleanSlugs(body.categories, 12);
       const cadence = VALID_CADENCES.has(body.cadence) ? body.cadence : "weekend";
       const freeOnly = body.free_only ? 1 : 0;
-      const now = new Date().toISOString();
+      if (!env.RESEND_API_KEY || !env.ALERTS_SIGNING_SECRET) {
+        return jsonResp({ error: "Signups are not open yet." }, 503, cors);
+      }
+      const done = jsonResp({ ok: true, message: "Check your email to finish." }, 200, cors);
+      const now = new Date();
+      const ago = (minutes) => new Date(now.getTime() - minutes * 60000).toISOString();
 
-      await env.ALERTS_DB.prepare(
-        `INSERT INTO subscribers (email, neighborhoods, categories, cadence, free_only, status, created_at, updated_at)
-         VALUES (?1, ?2, ?3, ?4, ?5, 'active', ?6, ?6)
-         ON CONFLICT(email) DO UPDATE SET
-           neighborhoods = excluded.neighborhoods,
-           categories = excluded.categories,
-           cadence = excluded.cadence,
-           free_only = excluded.free_only,
-           status = 'active',
-           updated_at = excluded.updated_at`,
-      )
-        .bind(email, JSON.stringify(neighborhoods), JSON.stringify(categories), cadence, freeOnly, now)
+      const row = await env.ALERTS_DB.prepare("SELECT status, updated_at FROM subscribers WHERE email = ?1").bind(email).first();
+      if (row && row.updated_at > ago(RESEND_WAIT_MINUTES)) return done; // one email per address at a time
+      const recent = await env.ALERTS_DB.prepare(
+        "SELECT COUNT(*) AS n FROM subscribers WHERE status = 'pending' AND updated_at > ?1",
+      ).bind(ago(60)).first();
+      if (recent && recent.n >= MAX_PENDING_PER_HOUR) return jsonResp({ error: "Too many signups right now. Try again later." }, 429, cors);
+
+      const active = row && row.status === "active";
+      if (active) {
+        await env.ALERTS_DB.prepare("UPDATE subscribers SET updated_at = ?1 WHERE email = ?2").bind(now.toISOString(), email).run();
+      } else {
+        await env.ALERTS_DB.prepare(
+          `INSERT INTO subscribers (email, neighborhoods, categories, cadence, free_only, status, created_at, updated_at)
+           VALUES (?1, ?2, ?3, ?4, ?5, 'pending', ?6, ?6)
+           ON CONFLICT(email) DO UPDATE SET
+             neighborhoods = excluded.neighborhoods,
+             categories = excluded.categories,
+             cadence = excluded.cadence,
+             free_only = excluded.free_only,
+             status = 'pending',
+             updated_at = excluded.updated_at`,
+        )
+          .bind(email, JSON.stringify(neighborhoods), JSON.stringify(categories), cadence, freeOnly, now.toISOString())
+          .run();
+      }
+      const token = encodeURIComponent(await signToken(email, env.ALERTS_SIGNING_SECRET));
+      const link = `${url.origin}/${active ? "preferences" : "confirm"}?token=${token}`;
+      if (!(await sendLink(env, email, link, active))) return jsonResp({ error: "Couldn't send the email. Try again later." }, 502, cors);
+      return done;
+    }
+
+    // GET /confirm shows a button; only the POST confirms, so a mail scanner opening the link does nothing.
+    if ((request.method === "GET" || request.method === "POST") && url.pathname === "/confirm") {
+      const token = url.searchParams.get("token") || "";
+      const email = await verifyToken(token, env.ALERTS_SIGNING_SECRET);
+      if (!email) return new Response(pageShell("Invalid link", "<h1>Link expired or invalid</h1>", siteUrl), { status: 400, headers: HTML_HEADERS });
+      if (request.method === "GET") {
+        return new Response(
+          pageShell("Confirm", `<h1>Confirm your alerts</h1><p>Send neighborhood alerts to <strong>${esc(email)}</strong>?</p>
+          <form method="POST" action="/confirm?token=${encodeURIComponent(token)}"><button type="submit" class="btn">Yes, send them</button></form>`, siteUrl),
+          { status: 200, headers: HTML_HEADERS },
+        );
+      }
+      await env.ALERTS_DB.prepare("UPDATE subscribers SET status='active', updated_at=?1 WHERE email=?2 AND status='pending'")
+        .bind(new Date().toISOString(), email)
         .run();
-
-      const token = env.ALERTS_SIGNING_SECRET ? await signToken(email, env.ALERTS_SIGNING_SECRET) : "";
-      const manageUrl = token ? `${url.origin}/preferences?token=${encodeURIComponent(token)}` : "";
-      return jsonResp({ ok: true, email, neighborhoods, categories, cadence, free_only: Boolean(freeOnly), manage_url: manageUrl }, 200, cors);
+      return new Response(
+        pageShell("Confirmed", `<h1>You're signed up</h1><p><a href="/preferences?token=${encodeURIComponent(token)}">Change your preferences</a></p>`, siteUrl),
+        { status: 200, headers: HTML_HEADERS },
+      );
     }
 
     // GET /preferences?token=...
@@ -258,11 +319,19 @@ export default {
       return Response.redirect(`${url.origin}/preferences?token=${encodeURIComponent(data.token)}&saved=1`, 303);
     }
 
-    // GET or POST /unsubscribe?token=... (supports RFC 8058 one-click POST)
+    // GET /unsubscribe asks first (mail scanners open links); POST does it, including RFC 8058 one-click.
     if ((request.method === "GET" || request.method === "POST") && url.pathname === "/unsubscribe") {
       const token = url.searchParams.get("token") || "";
       const email = await verifyToken(token, env.ALERTS_SIGNING_SECRET);
       if (!email) return new Response(pageShell("Invalid link", "<h1>Link expired or invalid</h1>", siteUrl), { status: 400, headers: HTML_HEADERS });
+      const q = encodeURIComponent(token);
+      if (request.method === "GET") {
+        return new Response(
+          pageShell("Unsubscribe", `<h1>Unsubscribe?</h1><p>Stop neighborhood alerts to <strong>${esc(email)}</strong>.</p>
+          <form method="POST" action="/unsubscribe?token=${q}"><button type="submit" class="btn">Unsubscribe</button></form>`, siteUrl),
+          { status: 200, headers: HTML_HEADERS },
+        );
+      }
 
       await env.ALERTS_DB.prepare(
         "UPDATE subscribers SET status='unsubscribed', updated_at=?1 WHERE email=?2",
@@ -270,14 +339,14 @@ export default {
         .bind(new Date().toISOString(), email)
         .run();
 
-      if (request.method === "POST") {
+      if (!(request.headers.get("Accept") || "").includes("text/html")) {
         return jsonResp({ ok: true, unsubscribed: true }, 200, cors);
       }
       return new Response(
         pageShell(
           "Unsubscribed",
           `<h1>You're unsubscribed</h1><p>We won't send any more neighborhood alerts to <strong>${esc(email)}</strong>.</p>
-          <p><a href="/preferences?token=${encodeURIComponent(token)}">Changed your mind? Re-subscribe here</a></p>`,
+          <p><a href="/preferences?token=${q}">Changed your mind? Re-subscribe here</a></p>`,
           siteUrl,
         ),
         { status: 200, headers: HTML_HEADERS },

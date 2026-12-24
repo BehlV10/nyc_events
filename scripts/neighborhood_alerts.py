@@ -713,14 +713,15 @@ def main(argv=None):
             print("RESEND_API_KEY is required for --send-test.", file=sys.stderr)
             return 2
         res = send_via_resend(target, digest, api_key=api_key, from_email=from_email, reply_to=reply_to)
-        print(f"Sent test email to {target} (Resend id: {res.get('id')})")
+        print(f"Sent test email (Resend id: {res.get('id')})")  # Actions logs: no address
         return 0
 
     # --send-all
     api_key = os.environ.get("RESEND_API_KEY", "").strip()
     admin_token = os.environ.get("ALERTS_ADMIN_TOKEN", "").strip()
-    if not (api_key and worker_url and admin_token):
-        print("RESEND_API_KEY, ALERTS_WORKER_URL, and ALERTS_ADMIN_TOKEN are required for --send-all.", file=sys.stderr)
+    if not (api_key and worker_url and admin_token and signing_secret):  # no secret, no unsubscribe link
+        print("RESEND_API_KEY, ALERTS_WORKER_URL, ALERTS_ADMIN_TOKEN and ALERTS_SIGNING_SECRET are required "
+              "for --send-all.", file=sys.stderr)
         return 2
 
     subs = fetch_subscribers(worker_url, admin_token, cadence=args.cadence)
@@ -741,7 +742,7 @@ def main(argv=None):
             time.sleep(0.15)  # stay comfortably under Resend's per-second rate limit
         except Exception as exc:
             failed += 1
-            print(f"Failed sending to subscriber: {exc}", file=sys.stderr)
+            print("Failed sending to a subscriber: " + re.sub(r"\S+@\S+", "<address>", str(exc)), file=sys.stderr)
     print(f"Done: sent={sent}, skipped_empty={skipped}, failed={failed}")
     return 1 if failed and not sent else 0
 

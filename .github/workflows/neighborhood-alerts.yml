@@ -76,8 +76,8 @@ jobs:
               --neighborhoods "$TEST_NEIGHBORHOODS" \
               --categories "$TEST_CATEGORIES"
           else
-            if [ -z "$RESEND_API_KEY" ] || [ -z "$ALERTS_WORKER_URL" ] || [ -z "$ALERTS_ADMIN_TOKEN" ]; then
-              echo "Skipping scheduled send: set RESEND_API_KEY, ALERTS_WORKER_URL, and ALERTS_ADMIN_TOKEN secrets first."
+            if [ -z "$RESEND_API_KEY" ] || [ -z "$ALERTS_WORKER_URL" ] || [ -z "$ALERTS_ADMIN_TOKEN" ] || [ -z "$ALERTS_SIGNING_SECRET" ]; then
+              echo "Skipping scheduled send: set RESEND_API_KEY, ALERTS_WORKER_URL, ALERTS_ADMIN_TOKEN and ALERTS_SIGNING_SECRET secrets first."
               exit 0
             fi
             python scripts/neighborhood_alerts.py \
