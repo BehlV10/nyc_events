@@ -1635,6 +1635,57 @@
       "category": "nightlife",
       "added": "2026-12-24",
       "check": "Bay Ridge, Brooklyn; karaoke nights, live music, and holiday parties at 9224 3rd Ave"
+    },
+    {
+      "name": "Mostly Good Studios (own calendar)",
+      "venue": "Mostly Good Studios",
+      "url": "https://www.mostlygoodstudios.com/calendar",
+      "scraper": "squarespace",
+      "kwargs": {
+        "venue": "Mostly Good Studios",
+        "address": "920 35th Ave, Astoria, NY 11106"
+      },
+      "drop_re": "(?i)\\bat heart of gold\\b",
+      "default_category": "art",
+      "added": "2026-12-24"
+    },
+    {
+      "name": "Astoria Trash Club (own calendar)",
+      "venue": "Astoria Trash Club",
+      "url": "https://calendar.google.com/calendar/ical/cf52c6219637f3ea4bb5f6b054ca79010b903789fc125a0d60b7aeb7f7b5d2ff%40group.calendar.google.com/public/basic.ics",
+      "scraper": "ical",
+      "links": {
+        "": "https://astoriatrashclub.org/#events"
+      },
+      "kwargs": {
+        "venue": "Astoria Trash Club"
+      },
+      "default_category": "community",
+      "added": "2026-12-24"
+    },
+    {
+      "name": "Grove 34 (own calendar)",
+      "venue": "Grove 34",
+      "url": "https://grove34.com/",
+      "scraper": "grove34",
+      "default_category": "comedy",
+      "added": "2026-12-24"
+    },
+    {
+      "name": "Our House Queens (own calendar)",
+      "venue": "Our House",
+      "url": "https://ourhousequeens.com/events-calendar",
+      "scraper": "ourhouse",
+      "default_category": "community",
+      "added": "2026-12-24"
+    },
+    {
+      "name": "Malikah (own Partiful)",
+      "venue": "Malikah",
+      "url": "https://partiful.com/u/SMjUHT8ojRtMWUy0gp3d",
+      "scraper": "partiful_venue",
+      "default_category": "community",
+      "added": "2026-12-24"
     }
   ],
   "pending": [

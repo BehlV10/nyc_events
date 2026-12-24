@@ -5,6 +5,8 @@ squarespace_page  A Squarespace events page (squarespace_pages.py) of a presente
 momath            National Museum of Mathematics: one table, online and in-person rows side by side.
 intrepid          Intrepid Museum: cards, six to a page.
 qpac              Queensborough Performing Arts Center: one page for the season.
+grove34           Grove 34 (Astoria comedy): the home page lists the shows, each show's page has its time.
+ourhouse          Our House (Astoria): a hand-built events page, one block of text per night.
 
 Each parse_* function takes the page's HTML, so the tests run on saved pages. Nothing here guesses a place: an event
 that names no hall is dropped unless the calendar belongs to one building.
@@ -133,6 +135,76 @@ def parse_intrepid(page, url):
 
 QPAC_VENUE = "Queensborough Performing Arts Center (QPAC)"
 QPAC_ADDRESS = "222-05 56th Ave, Bayside, NY 11364"
+
+
+_LONG_DAY_RE = re.compile(r"\b([A-Z][a-z]+ \d{1,2}, \d{4})\b")
+
+
+def parse_grove34_links(page, url):
+    """The show pages linked from Grove 34's home page."""
+    links = BeautifulSoup(page, "html.parser").select('a[href*="/shows/"]')
+    return list(dict.fromkeys(urljoin(url, a["href"]) for a in links))
+
+
+def parse_grove34_show(page, url):
+    """One show page: its title (the <h1> is the club's logo), then "January 2, 2027 7:30 PM". None when either is missing."""
+    soup = BeautifulSoup(page, "html.parser")
+    title = _text(soup.find("title"))
+    for tag in soup(["script", "style", "title"]):
+        tag.decompose()
+    text = _text(soup)
+    when = _LONG_DAY_RE.search(text)
+    clock = _clock(text[when.end():when.end() + 20]) if when else None
+    if not (title and clock):
+        return None
+    try:
+        day = datetime.strptime(when.group(1), "%B %d, %Y").date()
+    except ValueError:
+        return None
+    title = re.sub(r"\s+in Astoria, Queens\b.*$|\s*\|.*$", "", title)
+    return {"name": title, "date": _utc(day, clock), "url": url, "venue": "Grove 34",
+            "address": "31-83 34th St, Astoria, NY 11106", "price": None, "category": "comedy"}
+
+
+_OURHOUSE_WHEN_RE = re.compile(
+    r"^(January|February|March|April|May|June|July|August|September|October|November|December) (\d{1,2}), "
+    r"(\d{1,2})(?::(\d\d))?\s*([ap]m)?(?:\s*-\s*(\d{1,2})(?::\d\d)?\s*([ap]m))?$", re.I)
+
+
+def parse_ourhouse(page, url, today=None):
+    """Our House's events page: "December 3, 6:30pm" (or "7-9pm"), the title, a description, then the price.
+    The page prints no year, so each date takes the year that puts it nearest to today."""
+    today = today or datetime.now(EASTERN).date()
+    soup = BeautifulSoup(page, "html.parser")
+    for tag in soup(["script", "style", "svg"]):
+        tag.decompose()
+    lines = [" ".join(s.split()) for s in soup.stripped_strings]
+    starts = [i for i, line in enumerate(lines) if _OURHOUSE_WHEN_RE.match(line)]
+    events, seen = [], set()
+    for n, i in enumerate(starts):
+        block = lines[i + 1:starts[n + 1] if n + 1 < len(starts) else i + 12]
+        if not block or re.search(r"private (?:event|rental)|^closed\b", block[0], re.I):
+            continue
+        month, number, hour, minute, half, end_hour, end_half = _OURHOUSE_WHEN_RE.match(lines[i]).groups()
+        if not (half or end_half):
+            continue
+        if not half:  # "7-9pm" shares the end's am/pm; "11-1pm" starts in the morning
+            half = end_half if int(hour) % 12 <= int(end_hour) % 12 else "am"
+        try:
+            days = [datetime.strptime(f"{month} {number} {year}", "%B %d %Y").date()
+                    for year in (today.year - 1, today.year, today.year + 1)]
+        except ValueError:
+            continue
+        day = min(days, key=lambda d: abs((d - today).days))
+        when = _utc(day, (int(hour) % 12 + (12 if half.lower() == "pm" else 0), int(minute or 0)))
+        if (block[0], when) in seen:  # the page repeats its cards for phones
+            continue
+        seen.add((block[0], when))
+        cost = re.search(r"\bFree event\b|\$\d+(?:\.\d\d)? to attend", " ".join(block))
+        price = None if not cost else "Free" if cost.group(0).lower().startswith("free") else cost.group(0).split()[0]
+        events.append({"name": block[0], "date": when, "url": url, "venue": "Our House",
+                       "address": "23-71 31st Street, Astoria, NY 11103", "price": price})
+    return events
 
 
 def parse_qpac(page, url):

@@ -17032,7 +17032,9 @@ def _partiful_entry(ev, fallback_url):
     loc = ev.get("locationInfo") or {}
     maps = loc.get("mapsInfo") or {}
     addr_lines = maps.get("addressLines")
-    first_addr = str(addr_lines[0]).strip() if isinstance(addr_lines, list) and addr_lines and str(addr_lines[0]).strip() else ""
+    if not addr_lines and loc.get("type") == "freeform" and str(loc.get("value") or "").strip():
+        addr_lines = [str(loc["value"]).strip()]  # a typed-in address
+    first_addr = str(addr_lines[0]).split(",")[0].strip() if isinstance(addr_lines, list) and addr_lines else ""
     vname = (
         loc.get("displayName")
         or maps.get("name")
@@ -17087,11 +17089,12 @@ def _save_partiful_cache(path, cache, now_ts):
         pass
 
 
-def scrape_partiful(url, ua, detail_limit=None, cache_path=None):
+def scrape_partiful(url, ua, detail_limit=None, cache_path=None, own_profile=False):
     """Partiful public NYC events: the city explore feed, plus organizer profiles and single
     event pages listed in partiful_sources.json. Host-profile listings omit locationInfo and
     description, so upcoming ones are enriched from /e/<id> (cached on disk, capped per run,
-    and paced by HOST_POLICY['partiful.com'])."""
+    and paced by HOST_POLICY['partiful.com']). own_profile: url is one venue's profile, read on
+    its own and as far ahead as the site lists; an event that still gives no street is dropped."""
     headers = {"User-Agent": ua or UA_CHROME, "Accept": "text/html,application/xhtml+xml,*/*;q=0.8"}
     limit = PARTIFUL_DETAIL_LIMIT if detail_limit is None else detail_limit
     cpath = cache_path or PARTIFUL_EVENT_CACHE_PATH
@@ -17104,7 +17107,9 @@ def scrape_partiful(url, ua, detail_limit=None, cache_path=None):
     cache_dirty = False
     detail_fetches = 0
 
-    for target_url in _get_partiful_targets(url):
+    if own_profile:
+        detail_cutoff_iso = (now + timedelta(days=HORIZON_DAYS)).isoformat()
+    for target_url in [url] if own_profile else _get_partiful_targets(url):
         try:
             props = _partiful_page_props(target_url, headers)
         except Exception:
@@ -17147,6 +17152,9 @@ def scrape_partiful(url, ua, detail_limit=None, cache_path=None):
                     enriched = _partiful_entry(detail_ev, entry["url"])
                     if enriched:
                         entry = enriched
+            if own_profile and not entry.get("address"):
+                seen.discard(key)
+                continue
             events.append(entry)
     if cache_dirty and cache is not None:
         _save_partiful_cache(cpath, cache, time.time())
@@ -21922,6 +21930,25 @@ def scrape_qpac(url, ua):
     return _dedupe_future(calendar_readers.parse_qpac(fetch_text(url, headers={"User-Agent": ua})[1], url))
 
 
+def scrape_partiful_venue(url, ua):
+    """One venue's Partiful profile (Malikah). Its own cache file: "Partiful NYC" writes the shared one."""
+    return scrape_partiful(url, ua, own_profile=True, cache_path=os.path.join(CACHE_DIR, "_partiful_venues.json"))
+
+
+def scrape_grove34(url, ua):
+    """Grove 34: each show on the home page, with the time from its own page (calendar_readers.py)."""
+    import calendar_readers
+    get = lambda u: fetch_text(u, headers={"User-Agent": ua})[1]
+    shows = [calendar_readers.parse_grove34_show(get(u), u) for u in calendar_readers.parse_grove34_links(get(url), url)]
+    return _dedupe_future([e for e in shows if e])
+
+
+def scrape_ourhouse(url, ua):
+    """Our House (Astoria): the dated blocks of its events page (calendar_readers.py)."""
+    import calendar_readers
+    return _dedupe_future(calendar_readers.parse_ourhouse(fetch_text(url, headers={"User-Agent": ua})[1], url))
+
+
 def scrape_project_tcg(url, ua):
     """Project TCG: Flushing & Queens trading card show calendar (calendar_readers.py)."""
     import calendar_readers
@@ -21981,6 +22008,9 @@ GENERIC_SCRAPERS = {
     "project_tcg": scrape_project_tcg,
     "card_quest": scrape_card_quest,
     "campfire": scrape_campfire_nyc,
+    "grove34": scrape_grove34,
+    "ourhouse": scrape_ourhouse,
+    "partiful_venue": scrape_partiful_venue,
 }
 _DISCOVERED_KWARGS = {"venue", "address", "widget_id", "link_re", "skip_text_re", "own_location",
                       "address_fallback", "drop_zero_price", "site_id", "skip_genres", "genre_venues",
