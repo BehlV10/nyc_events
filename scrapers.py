@@ -9115,17 +9115,36 @@ def _remember_luma_calendar(cal):
         _LUMA_DISCOVERED[api_id] = name
 
 
-_NYC_HIDDEN_LOC_RE = re.compile(
-    r"\b(new york|manhattan|brooklyn|queens|bronx|staten island|nyc|soho|tribeca|flatiron|midtown|"
-    r"williamsburg|dumbo|chelsea|east village|west village|lower east side|nolita|chinatown|fidi|"
-    r"financial district|hell'?s kitchen|upper east side|upper west side|harlem|washington heights|inwood|"
-    r"astoria|long island city|sunnyside|woodside|jackson heights|forest hills|flushing|ridgewood|"
-    r"bushwick|greenpoint|park slope|prospect heights|crown heights|bed-?stuy|fort greene|clinton hill|"
-    r"cobble hill|carroll gardens|boerum hill|gowanus|red hook|sunset park|bay ridge|flatbush|"
-    r"mott haven|riverdale)\b",
+def _build_nyc_hidden_loc_re():
+    terms = {
+        "new york", "manhattan", "brooklyn", "queens", "bronx", "staten island", "nyc",
+        "fidi", "financial district", "lic", "long island city", "bed-stuy", "bedstuy",
+        "hell's kitchen", "hells kitchen", "nolita", "dumbo", "soho", "tribeca", "flatiron",
+        "midtown", "lower east side", "upper east side", "upper west side",
+    }
+    nb_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "nyc_neighborhoods.json")
+    try:
+        with open(nb_path, encoding="utf-8") as f:
+            for name in (json.load(f).get("neighborhoods") or {}):
+                clean = name.strip().lower()
+                if len(clean) >= 4:
+                    terms.add(clean)
+                for part in re.split(r"\s*[-/]\s*", clean):
+                    if len(part) >= 5 and part not in ("north", "south", "east", "west", "upper", "lower", "central"):
+                        terms.add(part)
+    except (OSError, ValueError):
+        pass
+    escaped = "|".join(re.escape(t) for t in sorted(terms, key=len, reverse=True))
+    return re.compile(rf"\b(?:{escaped})\b", re.I)
+
+
+_NYC_HIDDEN_LOC_RE = _build_nyc_hidden_loc_re()
+_ONLINE_LOC_RE = re.compile(r"\b(online|virtual|zoom|webinar|livestream|remote)\b", re.I)
+_NON_NY_LOC_RE = re.compile(
+    r"(?:,\s*(?:AL|AK|AZ|AR|CA|CO|CT|DE|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NM|NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY|DC)\b"
+    r"|\b(?:california|texas|florida|illinois|massachusetts|virginia|london|united kingdom|canada|toronto|vancouver)\b)",
     re.I,
 )
-_ONLINE_LOC_RE = re.compile(r"\b(online|virtual|zoom|webinar|livestream|remote)\b", re.I)
 
 
 def _near_nyc(ev, km=40):
@@ -9135,6 +9154,8 @@ def _near_nyc(ev, km=40):
         # Keep in-person NYC events whose exact street address is hidden until RSVP
         loc = f"{ev.get('venue') or ''} {ev.get('neighborhood') or ''} {ev.get('address') or ''}"
         if _ONLINE_LOC_RE.search(loc) or _ONLINE_LOC_RE.search(ev.get("name") or ""):
+            return False
+        if _NON_NY_LOC_RE.search(loc):
             return False
         return bool(_NYC_HIDDEN_LOC_RE.search(loc))
     dy = (float(lat) - _NYC_CENTER[0]) * 111.0

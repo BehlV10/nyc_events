@@ -43,14 +43,45 @@ AREAS = {
     "astoria": [(40.7560, -73.9330), (40.7700, -73.9400), (40.7860, -73.9230), (40.7790, -73.9020),
                 (40.7570, -73.9050)],
     "lic-sunnyside": [(40.7390, -73.9600), (40.7560, -73.9560), (40.7560, -73.9100), (40.7390, -73.9100)],
-    "ridgewood": [(40.6960, -73.9180), (40.7130, -73.9150), (40.7130, -73.8880), (40.6960, -73.8900)],
-    "bushwick": [(40.6850, -73.9400), (40.7080, -73.9360), (40.7080, -73.9050), (40.6850, -73.9050)],
-    "greenpoint": [(40.7190, -73.9630), (40.7380, -73.9600), (40.7380, -73.9360), (40.7190, -73.9380)],
-    "park-slope": [(40.6600, -73.9920), (40.6820, -73.9880), (40.6820, -73.9680), (40.6600, -73.9720)],
     "bed-stuy": [(40.6780, -73.9580), (40.6960, -73.9580), (40.6960, -73.9220), (40.6780, -73.9220)],
-    "harlem": [(40.7980, -73.9640), (40.8240, -73.9580), (40.8240, -73.9320), (40.7980, -73.9320)],
 }
-GROUPS = {"all": list(AREAS), "prospect-heights+park": ["prospect-heights", "prospect-park"]}
+
+
+def _load_all_nyc_areas():
+    """Load all 243 NYC neighborhood polygons from nyc_neighborhoods.json as (lat, lng) rings."""
+    nb_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "nyc_neighborhoods.json")
+    borough_groups = {}
+    try:
+        with open(nb_path, encoding="utf-8") as f:
+            neighborhoods = json.load(f).get("neighborhoods") or {}
+    except (OSError, ValueError):
+        return borough_groups
+    for name, info in neighborhoods.items():
+        polys = info.get("polygons") or []
+        if not polys:
+            continue
+        # Pick the largest exterior ring and decimate to <= 40 vertices so Overpass poly queries stay fast
+        ring = max((p[0] for p in polys if p and p[0]), key=len, default=[])
+        if len(ring) < 3:
+            continue
+        if len(ring) > 40:
+            step = max(1, len(ring) // 40)
+            ring = ring[::step]
+        slug = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
+        if slug and slug not in AREAS:
+            AREAS[slug] = [(round(pt[1], 5), round(pt[0], 5)) for pt in ring]
+        boro = (info.get("borough") or "").replace("_", "-")
+        if boro and slug:
+            borough_groups.setdefault(boro, []).append(slug)
+    return borough_groups
+
+
+_BOROUGH_GROUPS = _load_all_nyc_areas()
+GROUPS = {
+    "all": sorted(AREAS),
+    "prospect-heights+park": ["prospect-heights", "prospect-park"],
+    **{b: sorted(set(slugs)) for b, slugs in _BOROUGH_GROUPS.items()},
+}
 
 AMENITY = "bar|pub|cafe|restaurant|nightclub|theatre|cinema|arts_centre|library|community_centre|events_venue|music_venue|social_centre|biergarten|coworking_space|studio"
 SHOP = "books|music|games|art|craft|comics|wine|tea|coffee|bicycle|pottery|ceramics|candles|florist|bakery|cheese"

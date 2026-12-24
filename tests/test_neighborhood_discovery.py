@@ -21,6 +21,8 @@ class NeighborhoodDiscoveryTests(unittest.TestCase):
             "Harlem (RSVP for address)",
             "Long Island City (RSVP for address)",
             "Bed-Stuy (RSVP for address)",
+            "Forest Hills (RSVP for address)",
+            "Mott Haven (RSVP for address)",
         ):
             self.assertTrue(
                 S._near_nyc({"name": "Pottery Workshop", "venue": loc}),
@@ -28,6 +30,8 @@ class NeighborhoodDiscoveryTests(unittest.TestCase):
             )
         self.assertFalse(S._near_nyc({"name": "Zoom Pottery", "venue": "Astoria (Online)"}))
         self.assertFalse(S._near_nyc({"name": "Pottery", "venue": "Austin, TX"}))
+        self.assertFalse(S._near_nyc({"name": "Pottery", "venue": "Glendale, CA"}))
+        self.assertFalse(S._near_nyc({"name": "Pottery", "venue": "Chelsea, London"}))
 
     def test_astoria_luma_calendars_seeded(self):
         for cal_id in ("cal-U7KGMwCAA2v4w5g", "cal-6BTpkiNCZaLsB3T", "cal-TBQVZki7Wd086Ah"):
@@ -48,7 +52,11 @@ class NeighborhoodDiscoveryTests(unittest.TestCase):
         leads = R.rank([("https://partiful.com/e/7XXZdLt487AVbf1XkGto", "astoria", "p1", "/r/x", 0)], {})
         self.assertIn("Partiful Event", R.report(leads, 1, 1))
 
-    def test_sweep_neighbourhood_covers_maker_studios_and_workshop_signals(self):
+    def test_sweep_neighbourhood_covers_all_nyc_and_maker_studios(self):
+        self.assertGreaterEqual(len(SW.AREAS), 240)
+        for boro in ("manhattan", "brooklyn", "queens", "bronx", "staten-island"):
+            self.assertIn(boro, SW.GROUPS)
+            self.assertGreater(len(SW.GROUPS[boro]), 10)
         q = SW.overpass_query(SW.AREAS["ridgewood"])
         self.assertIn('["craft"~"', q)
         self.assertIn('["office"~"', q)
