@@ -8824,6 +8824,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
       }}
     }}
 
+    const NEAR_PICK_MILES = 1, NEAR_PICK_COUNT = 3;
     function haversineMiles(lat1, lon1, lat2, lon2) {{
       const R = 3958.8;
       const dLat = (lat2 - lat1) * Math.PI / 180;
@@ -10218,7 +10219,18 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
               </div>
             `;
 
-            let list = nearStream.querySelector('.near-events-list');
+            // Our hand picks within a mile lead, the closest three, one to a venue. Nothing else fills the
+            // block: with no pick that close there is none.
+            nearStream.querySelectorAll('.near-picks, .near-head').forEach(x => x.remove());
+            const pickVenues = new Set();
+            const picks = eventDistances.filter(item => {{
+              const venue = item.ev.dataset.venueName || `${{item.ev.dataset.lat}},${{item.ev.dataset.lng}}`;
+              if (item.dist > NEAR_PICK_MILES || !item.ev.dataset.highlight || item.ev.classList.contains('past-time') || pickVenues.has(venue)) return false;
+              pickVenues.add(venue);
+              return true;
+            }}).slice(0, NEAR_PICK_COUNT);
+
+            let list = nearStream.querySelector('.near-events-list:not(.near-picks)');
             if (!list) {{
               list = document.createElement('ul');
               list.className = 'near-events-list';
@@ -10226,7 +10238,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
             }}
             list.innerHTML = '';
 
-            eventDistances.forEach(item => {{
+            const addTo = (target, item) => {{
               // Clone the element so the master list in citiesDiv remains 100% intact
               const clone = item.ev.cloneNode(true);
               clone.classList.remove('hidden', 'over');
@@ -10247,8 +10259,21 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
                 badge.innerHTML = `<span class="chip-icon">📍 </span>${{dStr}}<span class="dist-word"> ${{away}}</span>`;
               }}
 
-              list.appendChild(clone);
-            }});
+              target.appendChild(clone);
+            }};
+            if (picks.length) {{
+              const head = text => {{
+                const h = document.createElement('h3');
+                h.className = 'near-head';
+                h.textContent = text;
+                return h;
+              }};
+              const top = document.createElement('ul');
+              top.className = 'near-events-list near-picks';
+              picks.forEach(item => addTo(top, item));
+              list.before(head(fromPin ? 'Top picks near your pin' : 'Top picks near you'), top, head('Everything else, nearest first'));
+            }}
+            eventDistances.filter(item => !picks.includes(item)).forEach(item => addTo(list, item));
           }} else if (uxByTime) {{
             uxTimeStream(day, nearStream, citiesDiv);
           }} else {{

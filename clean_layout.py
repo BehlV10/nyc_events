@@ -258,6 +258,8 @@ CSS = r"""
   .event.past-time .when::after { content:none; }
   .past-events-banner { margin:8px 0 !important; padding:6px 0 !important; border:0 !important; background:none !important; }
   .near-events-list, .time-list { list-style:none; margin:0; padding:0; }
+  .near-head { margin:14px 0 4px; font-family:var(--head); font-size:22px; line-height:1.15; color:var(--fg); }
+  .near-picks { padding:0 0 6px; border-bottom:2px solid rgba(255, 196, 0, .45); }
   /* Sorted by distance: the type leads, and how far takes the neighborhood's place and never gets cut off */
   .near-events-list .event .venue-tag { display:flex; flex-wrap:nowrap; align-items:baseline; gap:8px; }
   .near-events-list .event .venue-tag > a { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
@@ -557,7 +559,7 @@ JS_POST = r"""
       uxSync = function (total) {
         syncWas(total);
         // Sorted by distance, the list in time order that stood there before goes; it would sit on top of the new one
-        if (nearMeActive) document.querySelectorAll('.near-me-stream > :not(.near-stream-banner):not(.near-events-list)').forEach(x => x.remove());
+        if (nearMeActive) document.querySelectorAll('.near-me-stream > :not(.near-stream-banner):not(.near-events-list):not(.near-head)').forEach(x => x.remove());
         const btn = k => bar.querySelector(`[data-menu="${k}"]`);
         const say = (k, label, on, n) => { const b = btn(k); b.querySelector('.cl-label').textContent = label; b.querySelector('.cl-n').textContent = n || ''; b.classList.toggle('on', !!on); };
         const day = one('.cl-days [data-when].active'), picked = timeFilter === 'day' || timeFilter === 'range';
