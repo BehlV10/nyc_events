@@ -23,6 +23,7 @@ from urllib.parse import quote
 from scrapers import EASTERN
 import event_panel
 from venues_geo import resolve_event_geo
+import hub_theme
 
 CARD_LIMIT = 1500
 INITIAL_PAGE_SIZE = 35     # "Load More" step, and the smallest first page
@@ -434,7 +435,8 @@ body.comedy-hub.ch-highlights {{ --c-red: #b45309; --c-red-hover: #92400e; --c-a
 .ch-card-actions .ev-star {{ width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--c-border); background: var(--c-surface); font-size: 17px; }}
 .ch-carousel-head {{ display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }}
 .ch-eyebrow {{ font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: rgba(255,255,255,0.75); }}
-.ch-arrows {{ display: flex; gap: 6px; }}
+.ch-arrows {{ display: flex; gap: 6px; align-items: center; color: #fff; }}
+.ch-carousel-head {{ gap: 10px; }} .ch-feat-box.folded .ch-carousel-head {{ margin-bottom: 0; }}
 .ch-arrow {{
   width: 32px; height: 32px; border-radius: 50%;
   border: 1px solid rgba(255,255,255,0.24); background: rgba(0,0,0,0.5);
@@ -1192,13 +1194,13 @@ def render_body(events, city_of, is_free_fn, query, title, subtitle, city_labels
         feat_html, feat_count = "", 0
     if feat_html:
         carousel_block = (
-            '<div class="ch-carousel-head">'
+            '<div class="ch-feat-box" data-foldbox="featured"><div class="ch-carousel-head fold-head">'
             f'<span class="ch-eyebrow">{prof["eyebrow"]}</span>'
             '<div class="ch-arrows">'
-            '<button type="button" class="ch-arrow" id="ch-prev" aria-label="Scroll left">‹</button>'
-            '<button type="button" class="ch-arrow" id="ch-next" aria-label="Scroll right">›</button>'
-            '</div></div>'
-            f'<div class="ch-carousel" id="ch-carousel">{feat_html}</div>'
+            '<button type="button" class="ch-arrow fold-extra" id="ch-prev" aria-label="Scroll left">‹</button>'
+            '<button type="button" class="ch-arrow fold-extra" id="ch-next" aria-label="Scroll right">›</button>'
+            f'{hub_theme.fold_button("featured events")}</div></div>'
+            f'<div class="ch-carousel" id="ch-carousel">{feat_html}</div></div>'
         )
 
     feat_stat = f'<span><strong>{feat_count}</strong> {prof["feat_label"]}</span>' if feat_count else ""

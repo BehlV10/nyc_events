@@ -19,6 +19,64 @@ THEME_HEAD_JS = """<script>
 })();
 </script>"""
 
+# Sections above the listings that say much the same every day (a carousel, the Broadway board, what's on all
+# season) can be folded to their heading. The box is <... data-foldbox="key"> with a direct child .fold-head that
+# holds fold_button(key). What a visitor picks is kept per key, so a carousel hidden on one guide is hidden on all.
+# Everything stays in the page and open without scripts.
+FOLD_HEAD_JS = """<script>
+(function () {
+  var K = 'nyc_events_folds', arrived = location.hash;   // some guides clear the hash while they load
+  function saved() { try { return JSON.parse(localStorage.getItem(K)) || {}; } catch (e) { return {}; } }
+  function set(box, shut) {
+    var b = box.querySelector('.fold-btn');
+    box.classList.toggle('folded', shut);
+    if (b) { b.setAttribute('aria-expanded', shut ? 'false' : 'true'); b.firstChild.textContent = shut ? 'Show' : 'Hide'; }
+  }
+  // Runs right after the button is parsed, so a folded section never flashes open
+  window.nycFold = function (script, shut) {
+    var box = script.closest('[data-foldbox]'), was = saved()[box.getAttribute('data-foldbox')];
+    set(box, was === undefined ? shut : !!was);
+  };
+  window.nycUnfold = function (box) { if (box && box.classList.contains('folded')) set(box, false); };   // for this visit only
+  document.addEventListener('click', function (e) {
+    var head = e.target.closest('.fold-head'), btn = e.target.closest('.fold-btn');
+    if (!head || (!btn && e.target.closest('a, button'))) return;
+    var box = head.closest('[data-foldbox]'), shut = !box.classList.contains('folded'), all = saved();
+    set(box, shut);
+    all[box.getAttribute('data-foldbox')] = shut ? 1 : 0;
+    try { localStorage.setItem(K, JSON.stringify(all)); } catch (err) {}
+  });
+  function toHash(hash) {   // a link to something folded opens it
+    var t = hash.length > 1 && document.getElementById(hash.slice(1)), box = t && t.closest('[data-foldbox]');
+    if (box && box.classList.contains('folded')) { set(box, false); t.scrollIntoView(); }
+  }
+  document.addEventListener('DOMContentLoaded', function () { toHash(arrived); });
+  window.addEventListener('hashchange', function () { toHash(location.hash); });
+})();
+</script>"""
+THEME_HEAD_JS += FOLD_HEAD_JS
+
+
+def fold_button(what, shut=False):
+    """The Show/Hide button of a foldable section. what: names it for screen readers; shut: folded until a visitor opens it."""
+    return (f'<button type="button" class="fold-btn" aria-expanded="true"><span>Hide</span><span class="fold-sr"> {what}</span></button>'
+            f"<script>nycFold(document.currentScript, {'true' if shut else 'false'})</script>")
+
+
+FOLD_CSS = """
+  .fold-head { cursor:pointer; }
+  .fold-btn { flex:none; display:inline-flex; align-items:center; min-height:34px; margin:0; padding:0 14px; border:1px solid currentColor; border-radius:999px;
+    background:none; color:inherit; font:600 13px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; letter-spacing:0; text-transform:none; cursor:pointer; }
+  .fold-btn::after { content:""; width:6px; height:6px; margin:3px 0 0 8px; border:solid currentColor; border-width:2px 0 0 2px; transform:rotate(45deg); }
+  .folded .fold-btn::after { margin-top:-4px; transform:rotate(225deg); }
+  .fold-btn:hover { background:rgba(127,127,127,.18); }
+  .fold-sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+  .folded:not(.fold-narrow) > :not(.fold-head) { display:none !important; }
+  .folded:not(.fold-narrow) .fold-extra { display:none !important; }
+  @media (min-width:821px) { .fold-narrow > .fold-head { cursor:auto; } .fold-narrow .fold-btn { display:none; } }
+  @media (max-width:820px) { .folded.fold-narrow > :not(.fold-head) { display:none !important; } }
+"""
+
 THEME_TOGGLE_HTML = ('<button type="button" class="hub-theme-toggle" id="hub-theme-toggle" '
                      'aria-label="Switch between light and dark mode" title="Light / dark mode">'
                      '<span class="sun">☀️</span><span class="moon">🌙</span></button>')
@@ -137,7 +195,7 @@ MORE_CSS = """
   }
 """
 
-SITE_CSS = MORE_CSS + """
+SITE_CSS = MORE_CSS + FOLD_CSS + """
   .skip-link { position:absolute; left:-9999px; top:0; z-index:1000; background:var(--accent); color:#0c0e14; padding:12px 18px; border-radius:0 0 10px 0; font-weight:700; }
   [data-theme="light"] .skip-link { color:#ffffff; }
   .skip-link:focus { left:0; }

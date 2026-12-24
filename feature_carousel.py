@@ -10,6 +10,8 @@ import re
 from datetime import datetime, timedelta
 from html import escape
 
+import hub_theme
+
 PER_VENUE_MAX = 3
 _PRICE_RE = re.compile(r"\$\s*(\d+(?:\.\d{2})?)")
 _KEY_RE = re.compile(r"[^a-z0-9]+")
@@ -126,9 +128,10 @@ def render(cards, eyebrow, today, variant="", icon=""):
         return ""
     cls = "fc-wrap" + (f" fc-{variant}" if variant else "")
     style = f' style="--fc-icon:&quot;{escape(icon)}&quot;"' if icon else ""
-    return (f'<div class="{cls}"{style}><div class="fc-head"><span class="fc-eyebrow">{escape(eyebrow)}</span>'
-            '<div class="fc-arrows"><button type="button" class="fc-arrow" data-dir="-1" aria-label="Scroll left">‹</button>'
-            '<button type="button" class="fc-arrow" data-dir="1" aria-label="Scroll right">›</button></div></div>'
+    return (f'<div class="{cls}" data-foldbox="featured"{style}><div class="fc-head fold-head"><span class="fc-eyebrow">{escape(eyebrow)}</span>'
+            '<div class="fc-arrows"><button type="button" class="fc-arrow fold-extra" data-dir="-1" aria-label="Scroll left">‹</button>'
+            '<button type="button" class="fc-arrow fold-extra" data-dir="1" aria-label="Scroll right">›</button>'
+            f'{hub_theme.fold_button("featured events")}</div></div>'
             f'<div class="fc-track">{"".join(_card(c, today) for c in cards)}</div></div>' + FC_JS)
 
 
@@ -160,11 +163,12 @@ FC_CSS = """
 .fc-venue { font-size:.8rem; color:var(--fc-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .fc-when { font-size:.8rem; color:var(--fc-text); margin-top:4px; font-weight:600; }
 .fc-more { color:var(--fc-muted); font-weight:500; }
-@media (max-width:760px) { .fc-card { flex-basis:72%; } .fc-arrows { display:none; } }
+@media (max-width:760px) { .fc-card { flex-basis:72%; } .fc-arrow { display:none; } }
 /* Plain list hubs (theater, music): follow the page's own light/dark colors */
 .fc-wrap.fc-list { --fc-bg:var(--bg); --fc-card:var(--card); --fc-text:var(--fg); --fc-muted:var(--muted);
   --fc-accent:var(--accent); --fc-accent-text:#fff; margin:22px auto 0; max-width:1100px; }
 html:not([data-theme="light"]) .fc-wrap.fc-list { --fc-accent-text:#0c0e14; }
+.fc-arrows { align-items:center; color:var(--fc-text); } .fc-wrap.folded .fc-head { margin-bottom:0; }
 .fc-list .fc-card { border-color:var(--border); }
 .fc-list .fc-arrow { border-color:var(--border); background:var(--card); color:var(--fg); }
 .fc-list .fc-ph { background:linear-gradient(135deg, color-mix(in srgb, var(--accent) 22%, var(--card)), var(--card)); }

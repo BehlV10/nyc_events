@@ -13,6 +13,8 @@ import os
 from datetime import date, timedelta
 from html import escape
 
+import hub_theme
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA_FILE = os.path.join(HERE, "free_museum_days.json")
 SLUG = "free-museum-days"
@@ -536,7 +538,8 @@ def teaser_html(today, days=7, limit=6, data=None, city="nyc"):
                   f'<a href="{escape(e["url"])}" target="_blank" rel="noopener">{escape(e["museum"])}</a> '
                   f'<span>{escape(e["name"])}{", " + escape(e["time"]) if e["time"] else ""}</span></li>'
                   for e in entries[:limit])
-    return (f'<aside class="fm-teaser"><h2>Free museum days this week</h2><ul>{lis}</ul>'
+    return (f'<aside class="fm-teaser" data-foldbox="museums"><div class="fm-teaser-head fold-head"><h2>Free museum days this week</h2>'
+            f'{hub_theme.fold_button("free museum days", shut=True)}</div><ul>{lis}</ul>'
             f'<a class="fm-teaser-all" href="../{SLUG}/">All free museum days, by who gets in free →</a></aside>')
 
 
@@ -765,7 +768,9 @@ CSS = """
     .fm-day-banner { flex-direction: column; align-items: flex-start; gap: 8px; }
   }
   .fm-teaser { margin: 18px 0 22px; padding: 14px 16px; border: 1px solid var(--border); border-radius: 14px; background: var(--card); }
-  .fm-teaser h2 { margin: 0 0 8px; font-size: 18px; }
+  .fm-teaser-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 10px; }
+  .fm-teaser.folded .fm-teaser-head { margin: 0; }
+  .fm-teaser h2 { margin: 0; font-size: 18px; }
   .fm-teaser ul { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); }
   .fm-teaser li { padding: 10px 12px; font-size: 14.5px; line-height: 1.4; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); }
   .fm-teaser a { color: var(--accent); }

@@ -14,6 +14,7 @@ from html import escape
 from urllib.parse import quote_plus
 
 from scrapers import EASTERN, NOT_MARKET_FESTIVAL_RE
+import hub_theme
 
 CARD_LIMIT = 600
 
@@ -521,8 +522,8 @@ def _render_market_sections(daily, dated, card_limit, city_of=None, is_free=None
 
     out = []
     if daily:
-        out.append('<section class="mk-daily" data-day="daily">')
-        out.append(f'<h2 class="hub-day mk-daily-head" id="daily" data-day="daily">{daily_head} <span class="mk-count">{len(daily)}</span></h2>')
+        out.append('<section class="mk-daily" data-day="daily" data-foldbox="season">')
+        out.append(f'<h2 class="hub-day mk-daily-head fold-head" id="daily" data-day="daily">{daily_head} <span class="mk-count">{len(daily)}</span>{hub_theme.fold_button("what is open most days", shut=True)}</h2>')
         by_daily_city = {}
         for e in daily:
             by_daily_city.setdefault(_ev_city(e), []).append(e)
@@ -741,6 +742,7 @@ _MARKETS_CSS = """
   .markets-hub .hub-grid { display: flex; flex-direction: column; gap: 12px; }
   .mk-daily { background: linear-gradient(135deg, #2a3560, #7a3f5e); border-radius: 14px; padding: 4px 14px 14px; margin: 4px 0 10px; }
   .markets-hub .mk-daily .hub-day { color: #ffe7a3; border-bottom-color: rgba(255, 231, 163, 0.25); margin-top: 10px; }
+  .markets-hub .mk-daily .fold-btn { margin-left: auto; } .mk-daily.folded { padding-bottom: 6px; } .markets-hub .mk-daily.folded .hub-day { border-bottom: 0; margin-bottom: 0; }
   .markets-hub .mk-daily .mk-count { background: rgba(255, 231, 163, 0.2); color: #ffe7a3; }
   .markets-hub .mk-daily .mk-city-pill { border: 1px solid rgba(255, 255, 255, 0.28); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2); }
   .mk-city { margin: 2px 0 10px; }
@@ -1100,6 +1102,7 @@ _HUB_MARKET_JS = """<script>
     document.querySelectorAll('.hub-type-chip').forEach(function (b) { b.classList.toggle('active', b.dataset.mtype === state.type); });
 
     var isFiltered = state.city !== 'all' || state.type !== 'all' || sorting_dist;
+    if (isFiltered && window.nycUnfold) nycUnfold(document.querySelector('.mk-daily'));   // matches shouldn't be folded away
     if (resetBtn) resetBtn.hidden = !isFiltered;
 
     var none = document.getElementById('hub-none');

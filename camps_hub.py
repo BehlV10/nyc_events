@@ -16,6 +16,7 @@ from urllib.parse import quote, quote_plus
 
 from camps import AREAS, KINDS, load_camps
 from scrapers import EASTERN
+import hub_theme
 
 CARD_LIMIT = 200
 
@@ -216,6 +217,7 @@ _CAMPS_CSS = """
   }
   .camps-main-col { min-width: 0; }
   .camp-panel { background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 18px 20px; margin-bottom: 20px; }
+  .camp-dates-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
   .camp-panel h2 { font-size: 22px; margin: 0 0 4px; color: #14532d; }
   .camp-panel > p { margin: 0 0 12px; color: var(--muted); }
   .camp-date-list { list-style: none; margin: 0; padding: 0; }
@@ -852,8 +854,8 @@ def render_body(today=None):
         items = "".join(f"<li><strong>{escape(e['when'])}:</strong> {escape(who)}, {escape(e['label'])}</li>" for who, e in later)
         later_html = f"<details><summary>Expected soon, exact day TBA</summary><ul>{items}</ul></details>"
 
-    dates_html = f"""<section class="camp-panel" aria-labelledby="camp-dates-h">
-    <h2 id="camp-dates-h">Next sign-up &amp; lottery dates</h2>
+    dates_html = f"""<section class="camp-panel" aria-labelledby="camp-dates-h" data-foldbox="camp-dates">
+    <div class="camp-dates-head fold-head"><h2 id="camp-dates-h">Next sign-up &amp; lottery dates ({len(rows)})</h2>{hub_theme.fold_button("sign-up dates", shut=True)}</div>
     <p>NYC Parks lotteries, Summer Rising, and popular museum/botanic garden camps fill quickly — add these to your calendar.</p>
     <ol class="camp-date-list">{''.join(rows)}</ol>
     {later_html}

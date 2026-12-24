@@ -16,6 +16,7 @@ from datetime import datetime, timedelta, timezone
 from html import escape
 
 from scrapers import EASTERN
+import hub_theme
 
 CARD_LIMIT = 8000   # listings handed to the page (two weeks of showtimes, all cinemas)
 MAX_DAYS = 14
@@ -304,9 +305,9 @@ def render_body(events, city_of=None, query="", title="Movies & Film in NYC", su
     feats = featured_screenings(events, today, tz=area.tz)
     carousel = ""
     if feats:
-        carousel = f"""<div class="fh-carousel-head"><span class="fh-eyebrow">Special screenings · next two weeks</span>
-      <div class="fh-arrows"><button type="button" class="fh-arrow" data-dir="-1" aria-label="Scroll left">‹</button><button type="button" class="fh-arrow" data-dir="1" aria-label="Scroll right">›</button></div></div>
-    <div class="fh-carousel" id="fh-carousel">{"".join(_feat_card(f, today) for f in feats)}</div>"""
+        carousel = f"""<div class="fh-feat-box" data-foldbox="featured"><div class="fh-carousel-head fold-head"><span class="fh-eyebrow">Special screenings · next two weeks</span>
+      <div class="fh-arrows"><button type="button" class="fh-arrow fold-extra" data-dir="-1" aria-label="Scroll left">‹</button><button type="button" class="fh-arrow fold-extra" data-dir="1" aria-label="Scroll right">›</button>{hub_theme.fold_button("special screenings")}</div></div>
+    <div class="fh-carousel" id="fh-carousel">{"".join(_feat_card(f, today) for f in feats)}</div></div>"""
     hero = f"""<div class="film-hero"><div class="film-hero-inner">
     <div class="film-hero-top">
       <h1>{escape(title)}</h1>

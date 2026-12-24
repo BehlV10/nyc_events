@@ -20,6 +20,8 @@ import os
 import re
 import urllib.request
 
+import hub_theme
+
 SNAPSHOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "theater_deals.json")
 _UA = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) "
        "Chrome/130.0 Safari/537.36")
@@ -517,10 +519,10 @@ def render(city, today, snap=None, events=None, lucky=None):
         updated = f" · updated {_dt.datetime.fromisoformat(snap['fetched_at']).astimezone():%b %-d}"
     except (KeyError, TypeError, ValueError):
         pass
-    return f"""<section class="td-board" id="deals" aria-labelledby="td-title">
-  <div class="td-top">
-    <h2 id="td-title">{title}</h2>
-    <p class="td-sub">{when}{updated} · {len(cards)} shows</p>
+    return f"""<section class="td-board" id="deals" data-foldbox="deals" aria-labelledby="td-title">
+  <div class="td-top fold-head">
+    <div><h2 id="td-title">{title}</h2>
+    <p class="td-sub">{when}{updated} · {len(cards)} shows</p></div>{hub_theme.fold_button("showtimes and deals", shut=True)}
   </div>
   <div class="td-quicks">{_quick_links(city)}</div>
   {_filters(counts)}
@@ -551,6 +553,7 @@ def render(city, today, snap=None, events=None, lucky=None):
 
 CSS = """
   .td-board { margin:22px 0 28px; padding:18px; border:1px solid var(--border); border-radius:16px; background:var(--card); }
+  .td-top { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; } .td-board.folded .td-sub { margin-bottom:0; }
   .td-top h2 { margin:0 0 2px; font-size:clamp(18px,3.4vw,22px); }
   .td-sub { margin:0 0 12px; color:var(--muted); font-size:13px; }
   .td-quicks { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 12px; }
