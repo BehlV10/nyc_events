@@ -164,3 +164,235 @@ def fetch_intrepid(get, url, last_day, pages=15):
             break
         time.sleep(1)
     return events
+
+
+# --- Project TCG (Flushing & Queens card shows) -------------------------------------------------
+_PTCG_MONTH_RE = re.compile(r"([A-Z][a-z]{2})[a-z]*\s+(20\d\d)", re.I)
+_PTCG_DAY_RE = re.compile(r"([A-Z][a-z]{2})[a-z]*\s+(\d{1,2})(?:\s*[–-]\s*(\d{1,2}))?", re.I)
+_PTCG_VENUES = {
+    "sheraton": ("Sheraton LaGuardia East Hotel", "135-20 39th Ave, Flushing, NY 11354"),
+    "queens college": ("Queens College", "65-30 Kissena Blvd, Flushing, NY 11367"),
+    "queens center mall": ("Queens Center Mall", "3rd Floor, 90-15 Queens Blvd, Elmhurst, NY 11373"),
+}
+
+
+def parse_project_tcg(page, url, today=None):
+    """Project TCG's Flushing & Queens trading card show calendar (.ptcg-cal).
+
+    The page prints dates and show types without clock hours, so events are marked time_unknown."""
+    today = today or datetime.now(EASTERN).date()
+    soup = BeautifulSoup(page, "html.parser")
+    # Read legend venue addresses from the page itself, falling back to known defaults.
+    legend = dict(_PTCG_VENUES)
+    for box in soup.select(".ptcg-legend .ptcg-venue"):
+        label = _text(box.find("b")).lower()
+        addr = _text(box.find("span", class_=lambda c: not c or "ptcg-dot" not in c))
+        if not label or not addr:
+            continue
+        if "sheraton" in label:
+            legend["sheraton"] = ("Sheraton LaGuardia East Hotel", addr)
+        else:
+            legend[label] = (_text(box.find("b")), addr)
+
+    events = []
+    for month_box in soup.select(".ptcg-month"):
+        mh = _PTCG_MONTH_RE.search(_text(month_box.find("h2")))
+        if not mh:
+            continue
+        year = int(mh.group(2))
+        for card in month_box.select(".ptcg-card"):
+            dm = _PTCG_DAY_RE.search(_text(card.select_one(".ptcg-date")))
+            tag = _text(card.select_one(".ptcg-tag"))
+            show_type = _text(card.select_one(".ptcg-type")) or "Trading Card Show"
+            if not (dm and tag):
+                continue
+            try:
+                month_no = datetime.strptime(dm.group(1)[:3].title(), "%b").month
+                first_day = date(year, month_no, int(dm.group(2)))
+                last_day = date(year, month_no, int(dm.group(3))) if dm.group(3) else first_day
+            except ValueError:
+                continue
+            if last_day < today:
+                continue
+            venue_key = "sheraton" if "sheraton" in tag.lower() else tag.lower()
+            venue, address = legend.get(venue_key, (tag, None))
+            if not address:
+                continue
+            href = card.get("href")
+            ev_url = urljoin(url, href) if href else url
+            free = bool(card.select_one(".ptcg-free")) and "free" in _text(card.select_one(".ptcg-free")).lower()
+            event = {
+                "name": f"Project TCG Card Show: {show_type}",
+                "date": _utc(first_day, (0, 0)),
+                "time_unknown": True,
+                "url": ev_url,
+                "venue": venue,
+                "address": address,
+                "price": "Free" if free else None,
+                "description": f"Project TCG Pokémon, One Piece, Yu-Gi-Oh!, Magic & trading card show at {venue}.",
+            }
+            if last_day > first_day:
+                event["end"] = _utc(last_day, (23, 59))
+            events.append(event)
+    return events
+
+
+# --- Niantic Campfire (Pokémon GO NYC community meetups) ----------------------------------------
+CAMPFIRE_GRAPHQL_URL = "https://niantic-social-api.nianticlabs.com/graphql"
+CAMPFIRE_REALITY_CHANNEL_ID = "8947de81-e387-4e03-89c6-31ce2ca47c3c"
+CAMPFIRE_MEETUP_URL = "https://campfire.scopely.com/discover/meetup/{id}"
+CAMPFIRE_NYC_LATS = (40.49, 40.60, 40.70, 40.81, 40.92)
+CAMPFIRE_NYC_LNGS = (-74.26, -74.12, -73.98, -73.84, -73.70)
+CAMPFIRE_QUERY = """
+query DiscoveryMapObjects($input: RealityChannelMapObjectsInLatLngBoundsInput!) {
+  realityChannelMapObjectsInLatLngBounds(input: $input) {
+    id
+    mapObjectType
+    event {
+      id
+      name
+      eventTime
+      eventEndTime
+      address
+      details
+      coverPhotoUrl
+      createdByCommunityAmbassador
+      club { id name game }
+      members { totalCount }
+      mapObjectLocation { latitude longitude }
+    }
+  }
+}
+"""
+_CAMPFIRE_POGO_RE = re.compile(r"\b(?:pok[eé]mon|pogo)\b", re.I)
+_CAMPFIRE_EDGE_EMOJI_RE = re.compile(r"^[\W_]+|[\W_]+$")
+
+
+def _campfire_clean_title(raw_name, game):
+    name = " ".join((raw_name or "").split())
+    if not name:
+        return ""
+    if (game or "").upper() == "PGO" and not _CAMPFIRE_POGO_RE.search(name):
+        return f"Pokémon GO: {name}"
+    return name
+
+
+def _campfire_venue_and_address(raw_addr, club_name, neighborhood):
+    addr = re.sub(r",?\s*(?:United States|USA)$", "", " ".join((raw_addr or "").split())).strip(" ,")
+    if addr:
+        first = addr.split(",")[0].strip()
+        # Short chain names ("Dunkin'") without a street read better with their neighborhood attached.
+        if first and len(addr.split(",")) == 1 and not re.search(r"\d", first) and neighborhood:
+            venue = f"{first} ({neighborhood})"
+        else:
+            venue = first or club_name
+        return venue, addr
+    if club_name and neighborhood:
+        return f"{club_name} ({neighborhood})", f"{neighborhood}, New York, NY"
+    return club_name or neighborhood or "NYC Meetup", None
+
+
+def parse_campfire_map_objects(map_objects, min_going=2):
+    """Turn Campfire mapObjects into NYC-only events with direct campfire.scopely.com meetup links.
+
+    Filters strictly to the five NYC boroughs using nyc_geo polygons (dropping NJ/Long Island).
+    Official Community Ambassador events (CA_EVENT) always stay; user events need min_going RSVPs."""
+    import nyc_geo
+
+    events, seen = [], set()
+    for obj in map_objects or []:
+        ev = (obj or {}).get("event") or {}
+        eid = ev.get("id")
+        if not eid or eid in seen:
+            continue
+        seen.add(eid)
+        loc = ev.get("mapObjectLocation") or {}
+        try:
+            lat, lng = float(loc["latitude"]), float(loc["longitude"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        if not nyc_geo.borough_at(lat, lng):
+            continue
+        mtype = (obj.get("mapObjectType") or "").upper()
+        is_ca = mtype == "CA_EVENT" or bool(ev.get("createdByCommunityAmbassador"))
+        going = int(((ev.get("members") or {}).get("totalCount")) or 0)
+        if not is_ca and going < min_going:
+            continue
+        raw_start = ev.get("eventTime")
+        if not raw_start:
+            continue
+        try:
+            start_dt = datetime.fromisoformat(str(raw_start).replace("Z", "+00:00")).astimezone(timezone.utc)
+        except ValueError:
+            continue
+        club = ev.get("club") or {}
+        club_name = " ".join((club.get("name") or "").split())
+        game = (club.get("game") or "").upper()
+        name = _campfire_clean_title(ev.get("name"), game)
+        if not name:
+            continue
+        neighborhood = nyc_geo.neighborhood_at(lat, lng)
+        venue, address = _campfire_venue_and_address(ev.get("address"), club_name, neighborhood)
+        desc_parts = []
+        if club_name:
+            host_bit = f"Hosted by {club_name} on Niantic Campfire"
+            if going:
+                host_bit += f" ({going} going)"
+            desc_parts.append(host_bit + ".")
+        details = " ".join((ev.get("details") or "").split())
+        if details:
+            desc_parts.append(details)
+        entry = {
+            "name": name,
+            "date": start_dt.isoformat(),
+            "url": CAMPFIRE_MEETUP_URL.format(id=eid),
+            "venue": venue,
+            "price": "Free",
+            "lat": lat,
+            "lng": lng,
+            "category": "gaming",
+        }
+        if address:
+            entry["address"] = address
+        if neighborhood:
+            entry["neighborhood"] = neighborhood
+        raw_end = ev.get("eventEndTime")
+        if raw_end:
+            try:
+                end_dt = datetime.fromisoformat(str(raw_end).replace("Z", "+00:00")).astimezone(timezone.utc)
+                if end_dt > start_dt:
+                    entry["end"] = end_dt.isoformat()
+            except ValueError:
+                pass
+        if desc_parts:
+            entry["description"] = " ".join(desc_parts)[:600]
+        if ev.get("coverPhotoUrl"):
+            entry["image"] = ev["coverPhotoUrl"]
+        events.append(entry)
+    return events
+
+
+def fetch_campfire_nyc(post_json, channel_id=CAMPFIRE_REALITY_CHANNEL_ID, zoom_level=15):
+    """Query Campfire across a 4x4 NYC tile grid so clustered boroughs (Queens/Flushing, Brooklyn, Manhattan) all return."""
+    all_objs = []
+    for i in range(len(CAMPFIRE_NYC_LATS) - 1):
+        for j in range(len(CAMPFIRE_NYC_LNGS) - 1):
+            payload = {
+                "query": CAMPFIRE_QUERY,
+                "variables": {
+                    "input": {
+                        "bounds": {
+                            "sw": {"lat": CAMPFIRE_NYC_LATS[i], "lng": CAMPFIRE_NYC_LNGS[j]},
+                            "ne": {"lat": CAMPFIRE_NYC_LATS[i + 1], "lng": CAMPFIRE_NYC_LNGS[j + 1]},
+                        },
+                        "zoomLevel": zoom_level,
+                        "sources": [],
+                        "realityChannelId": channel_id,
+                    }
+                },
+            }
+            data = post_json(CAMPFIRE_GRAPHQL_URL, payload)
+            objs = ((data or {}).get("data") or {}).get("realityChannelMapObjectsInLatLngBounds") or []
+            all_objs.extend(objs)
+    return parse_campfire_map_objects(all_objs)
+
