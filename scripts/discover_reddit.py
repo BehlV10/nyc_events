@@ -311,6 +311,7 @@ _HOW = {
     "ra_club": "check the club's own site, then its RA page",
     "luma_calendar": "add to the followed Luma calendars",
     "partiful_host": "one-off parties are usually private; add only public recurring series",
+    "partiful_event": "open the event, find its host, and treat that as a Partiful host lead",
 }
 
 
@@ -347,7 +348,8 @@ LEAD_FIELDS = ["Lead", "Key", "Site", "Kind", "Status", "Notes", "Link", "Posts"
                "First seen", "Last seen", "Reddit post 1", "Reddit post 2", "Reddit post 3"]
 _KIND_LABEL = {"site": "Website", "eventbrite_organizer": "Eventbrite organizer",
                "eventbrite_event": "Eventbrite event", "dice_venue": "DICE venue", "ra_club": "RA club",
-               "luma_calendar": "Luma calendar", "partiful_host": "Partiful host"}
+               "luma_calendar": "Luma calendar", "partiful_host": "Partiful host",
+               "partiful_event": "Partiful event"}
 
 
 def _check_text(p, probed_here):

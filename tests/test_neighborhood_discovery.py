@@ -41,6 +41,13 @@ class NeighborhoodDiscoveryTests(unittest.TestCase):
             ("partiful_event", "7XXZdLt487AVbf1XkGto"),
         )
 
+    def test_every_lead_kind_can_be_reported(self):
+        for kind, _, _ in R._PATHS:
+            self.assertIn(kind, R._HOW)
+            self.assertIn(kind, R._KIND_LABEL)
+        leads = R.rank([("https://partiful.com/e/7XXZdLt487AVbf1XkGto", "astoria", "p1", "/r/x", 0)], {})
+        self.assertIn("Partiful Event", R.report(leads, 1, 1))
+
     def test_sweep_neighbourhood_covers_maker_studios_and_workshop_signals(self):
         q = SW.overpass_query(SW.AREAS["ridgewood"])
         self.assertIn('["craft"~"', q)
