@@ -30,6 +30,7 @@ def _load_dotenv():
 
 _load_dotenv()
 
+import event_prices  # noqa: E402
 from scrapers import (  # noqa: E402
     CACHE_SECONDS,
     VENUES,
@@ -276,18 +277,12 @@ def export_html(dest="index.html", source_json="events.json"):
             data = None
     if not data:
         data = get_all_events(force=True)
+    # A build between scrapes reuses the saved listings, so odd prices are cleaned here too
+    event_prices.drop_non_prices(data.get("venues") or [])
     if "weather" not in data or not data.get("weather"):
         data["weather"] = fetch_nyc_weather()
     if "luckyseat" not in data or not data.get("luckyseat"):
         data["luckyseat"] = fetch_luckyseat_nyc()
-    # /redesign/, the home page beside the one from before (redesign.py): built alongside, only with the real site
-    trial = None
-    if dest == "index.html" and os.path.exists(source_json):
-        try:
-            import redesign
-            trial = redesign.start(os.path.dirname(os.path.abspath(dest)), os.path.abspath(source_json))
-        except Exception as exc:  # noqa: BLE001 - the home page goes out whatever happens to the trial
-            print(f"Warning: /redesign/ was not started: {exc}")
     ctx = {}
     html, deferred_files = render_page(data, split_deferred=True, context_out=ctx)
     with open(dest, "w", encoding="utf-8") as f:
@@ -331,8 +326,6 @@ def export_html(dest="index.html", source_json="events.json"):
                 print(f"wrote {label}: {len(written)} files")
             except Exception as exc:  # noqa: BLE001 - report and keep exporting
                 print(f"Warning: failed to write {label}: {exc}")
-    if trial:
-        redesign.finish(trial, base_dir, html)
     if dest in ("index.html", "events.html"):
         other = "events.html" if dest == "index.html" else "index.html"
         try:
@@ -381,6 +374,8 @@ def export_sf_html(dest="sanfrancisco/index.html", source_json="sf_events.json")
             data = None
     if not data:
         data = get_all_sf_events(force=False)
+    # A build between scrapes reuses the saved listings, so odd prices are cleaned here too
+    event_prices.drop_non_prices(data.get("venues") or [])
     if "weather" not in data or not data.get("weather"):
         data["weather"] = fetch_sf_weather()
 

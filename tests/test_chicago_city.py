@@ -153,10 +153,10 @@ class ChicagoPageTest(unittest.TestCase):
         self.assertIn("South Side", html)
         self.assertIn("Suburbs", html)
         self.assertIn("timeZone: 'America/Chicago'", html)
-        self.assertIn("📍 All Chicago", html)
+        self.assertIn("All Chicago", html)
         self.assertIn("Chicago Area", html)
         self.assertNotIn("Bay Area", html)
-        self.assertNotIn("📍 All Boroughs", html)
+        self.assertNotIn('data-city="all">All Boroughs', html)
         self.assertEqual(template._tz(), template.EASTERN)  # reset after render
 
     def test_do312_tnew_links(self):

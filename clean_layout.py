@@ -1,9 +1,9 @@
-"""The home page list: one line per event (layout A, chosen December 2026 after a trial at /redesign/).
+"""The home page list: one line per event (layout A, chosen December 2026).
 
     ledger   one line per event, grouped by area and category, or under big hour headings (Sort: by hour)
-    hours    the same page opened by hour: /redesign/?v=b, set in the browser (redesign.py)
+    hours    the same page opened by hour (data-layout="hours")
 
-CLEAN_LAYOUT=off builds the cards from before, kept at /redesign/today/ while people compare them.
+CLEAN_LAYOUT=off builds the cards from before.
 San Francisco and Chicago still use those cards.
 
 Three parts:
@@ -58,16 +58,27 @@ def row(*, li_open, when, more_dates, title_link, venue_html, area, price_full, 
         kind, kind_html, pick, badges, other_times, also_listed, body, has_cal):
     price = short_price(price_text, free_kind)
     cost = avail_html or (f'<span class="cost-n{" free" if free_kind else ""}">{escape(price)}</span>' if price else "")
-    pick_html = f'<span class="pick" title="{escape(pick)}">★ Pick</span>' if pick else ""
-    more = "".join(x for x in (price_full, kind_html, badges, also_listed, body if "curator-note" in body else "") if x)
-    desc = body if "curator-note" not in body else ""
+    pick_html = f'<span class="pick" title="{escape(pick)}">Our pick</span>' if pick else ""
+    more = "".join(x for x in (price_full, kind_html, badges, also_listed) if x)
     return (f'{li_open}<div class="when{'' if when[:1].isdigit() else ' word'}">{when_html(when)}{more_dates}</div>'
             f'<div class="what">{title_link}{pick_html}</div>'
             f'<div class="venue-tag"><span class="kind">{escape(kind)}<i> · </i></span>{venue_html}<span class="subarea-tag">{escape(area)}</span>'
             f'<span class="vt2">{other_times}</span></div>'
             f'<div class="cost">{cost}</div>'
             f'<button type="button" class="star-btn" aria-label="Add to My Schedule">☆</button>'
-            f'{desc}<div class="row-more"{" data-cal" if has_cal else ""} hidden>{more}</div></li>')
+            f'{body}<div class="row-more"{" data-cal" if has_cal else ""} hidden>{more}</div></li>')
+
+
+def picks_first(events, is_pick, slot):
+    """`events` in the order they came, except that our picks open their hour: slot(e) names the stretch of the
+    list an event may move within, so nothing ever leaves its hour."""
+    order = {}
+    return sorted(events, key=lambda e: (order.setdefault(slot(e), len(order)), not is_pick(e)))
+
+
+def note_text(note):
+    """A pick's note as HTML: the posts' *italic* titles become real italics."""
+    return re.sub(r"\*([^*\s](?:[^*]*[^*\s])?)\*", r"<em>\1</em>", escape(note))
 
 
 def bar_html():
@@ -111,13 +122,14 @@ def bar_html():
 CSS = r"""
   /* ---- clean_layout.py ---- */
   @font-face { font-family:"Barlow Condensed"; font-weight:700; font-display:swap; src:url("static/fonts/barlow-condensed-700.woff2") format("woff2"); }
-  :root { --head:"Barlow Condensed","Arial Narrow","Roboto Condensed",sans-serif; --cl-top:52px; }
-  .layout { grid-template-columns:minmax(0, 1fr) 240px; padding-top:16px; }
+  :root { --head:"Barlow Condensed","Arial Narrow","Roboto Condensed",sans-serif; --cl-top:52px; --page-w:clamp(1320px, calc(100vw - 120px), 1500px); }
+  .layout { grid-template-columns:minmax(0, 1fr) 240px; max-width:var(--page-w); padding-top:16px; }
+  .banner-inner { max-width:calc(var(--page-w) - 48px); }   /* the site name starts where the list does */
   aside.filters, .home-bar, main > .view-switch-bar, main > .tag-row { display:none !important; }
 
   /* The bar */
   .cl-bar { position:sticky; top:var(--cl-top); z-index:900; background:var(--bg); border-bottom:1px solid var(--border); }
-  .cl-in { max-width:1320px; margin:0 auto; padding:9px 24px; display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+  .cl-in { max-width:var(--page-w); margin:0 auto; padding:9px 24px; display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
   .cl-find { flex:1 1 180px; min-width:0; }
   .cl-find #search-input { padding:9px 40px 9px 13px; font-size:15px; min-height:40px; }
   .cl-find .search-status { position:absolute; }
@@ -217,6 +229,12 @@ CSS = r"""
   .event:hover .what > a { color:var(--accent); text-decoration:none; }
   .event .pick { margin-left:8px; color:#f5c542; font-size:12.5px; font-weight:700; white-space:nowrap; }
   [data-theme="light"] .event .pick { color:#92400e; }
+  /* Our picks: a pale gold row that says why. */
+  .event[data-highlight], .event[data-highlight]:hover { background:rgba(255, 196, 0, .08) !important; }
+  .event[data-highlight]:hover { background:rgba(255, 196, 0, .14) !important; }
+  .event[data-highlight] .pick { padding:1px 8px; border:1px solid rgba(255, 196, 0, .45); border-radius:99px; font-size:12px; }
+  main .event[data-highlight] > .curator-note { display:block !important; grid-column:2 / 4; margin:-2px 0 0; padding:0; border:0; background:none; color:var(--muted); font-size:13.5px; font-style:normal; line-height:1.4; }
+  main .event[data-highlight] > .curator-note .note-label { display:none; }
   .event .venue-tag, body.simple-view .event .venue-tag { display:block; margin:0; font-size:14px; line-height:1.35; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .event .venue-link { color:var(--fg); font-size:inherit; border:0; opacity:.86; }
   .event .venue-link:hover { opacity:1; text-decoration:underline; }
@@ -232,7 +250,7 @@ CSS = r"""
   .event .star-btn { position:static; justify-self:end; align-self:center; width:34px; height:28px; margin:-4px 0; padding:0; font-size:18px; line-height:1; text-align:center; color:var(--muted); }
   .event .star-btn.starred { color:#f5c542; }
   [data-theme="light"] .event .star-btn.starred { color:#b45309; }
-  .event .desc { display:none; }
+  .event .desc, main .event .curator-note { display:none; }
   body.cl-desc .event .desc { display:-webkit-box; grid-column:2 / 4; margin:2px 0 0; font-size:13.5px; }
   .row-more { display:none !important; }
   .bucket-more { min-height:46px; margin:8px 0 6px; border-width:1px; border-radius:10px; font-size:14.5px; }
@@ -275,6 +293,11 @@ CSS = r"""
   .ev-body .cl-facts > * { margin:0; }
   .ev-body .cl-onmap { min-height:36px; padding:0 12px; border:1px solid var(--border); border-radius:9px; background:none; color:var(--accent); font:inherit; font-size:14px; font-weight:600; cursor:pointer; }
 
+  /* Big screens: the extra width goes to names and venues */
+  @media (min-width:1500px) {
+    .event, .event:hover { grid-template-columns:68px minmax(0, 1fr) minmax(0, 390px) 74px 34px; }
+    .hour .event { grid-template-columns:68px minmax(0, 1fr) minmax(0, 410px) 74px 34px; }
+  }
   @media (max-width:1180px) and (min-width:861px) {
     .cl-find { flex:1 1 150px; }
     .cl-bar .cl-btn, .cl-bar .quick-btn, .cl-bar .map-toggle-btn { padding:0 9px; font-size:13.5px; }
@@ -343,6 +366,8 @@ CSS = r"""
     .event .star-btn::after { content:""; position:absolute; inset:-5px -6px -5px -4px; }
     body.cl-desc .event .desc { grid-area:3 / 2 / 4 / 5; font-size:13px; }
     .event .pick { font-size:12px; margin-left:6px; }
+    main .event[data-highlight] > .curator-note { grid-area:3 / 2 / 4 / 4; font-size:13px; }
+    body.cl-desc main .event[data-highlight] > .curator-note { grid-row:4 / 5; }
     /* How far sits under the time, so the type and venue have the line to themselves */
     .near-events-list .event { position:relative; } .near-events-list .event .venue-tag { gap:6px; }
     .near-events-list .event .vt2 { position:absolute; left:0; bottom:8px; width:58px; text-align:right; }
@@ -370,7 +395,7 @@ JS_PRE = r"""
       ev.cal = more.hasAttribute('data-cal');
       more.querySelectorAll('.cat-pill, .badge-highlight, .badge-guestlist, .badge-special, .badge-meetup, .badge-community, .recur').forEach(x => out.push(x.outerHTML));
       if (ev.lat) out.push('<button type="button" class="cl-onmap">Show on the map</button>');
-      const alts = Array.from(li.querySelectorAll('.when .when-alt, .vt2 .when-alt')), also = more.querySelector('.also-listed'), note = more.querySelector('.curator-note');
+      const alts = Array.from(li.querySelectorAll('.when .when-alt, .vt2 .when-alt')), also = more.querySelector('.also-listed'), note = li.querySelector('.curator-note');
       const shows = alts.filter(x => x.classList.contains('show-times'));
       ev.altHTML = (shows.length ? shows : alts).map(x => x.innerHTML).join(' · ');
       ev.noteHTML = (out.length ? `<div class="cl-facts">${out.join('')}</div>` : '') + (note ? note.outerHTML : '') + (also ? also.outerHTML : '');
@@ -383,7 +408,10 @@ JS_PRE = r"""
       citiesDiv.style.display = 'none';
       stream.style.display = 'block';
       const cards = Array.from(citiesDiv.querySelectorAll('.event:not(.hidden)')).filter(ev => !ev.closest('.empty'));
-      const byStart = (a, b) => (+a.dataset.epoch || 9e12) - (+b.dataset.epoch || 9e12);
+      // Same start time: one-night events, then weekly ones, then shows that play most nights (Broadway, a tour)
+      const repeats = li => li.dataset.run ? 2 : li.dataset.recur === 'once' ? 0 : 1;
+      const byStart = (a, b) => (+a.dataset.epoch || 9e12) - (+b.dataset.epoch || 9e12) || repeats(a) - repeats(b);
+      const pickFirst = (a, b) => !!b.dataset.feature - !!a.dataset.feature;   // our picks open their hour
       const groups = new Map(), opened = day._hours || (day._hours = new Set());
       cards.sort(byStart).forEach(li => {
         const e = +li.dataset.epoch || 0, key = !e ? 'any' : uxStarted(li) ? 'on' : Math.floor(e / 3600);
@@ -391,15 +419,18 @@ JS_PRE = r"""
         groups.get(key).push(li);
       });
       const order = Array.from(groups.keys()).sort((a, b) => (a === 'any' ? 1 : b === 'any' ? -1 : a === 'on' ? -1 : b === 'on' ? 1 : a - b));
-      const lead = list => {   // our picks first, then one from each category in turn
-        const picks = list.filter(li => li.dataset.highlight), lanes = new Map();
-        list.filter(li => !li.dataset.highlight).forEach(li => { const b = li.dataset.bucket; lanes.has(b) ? lanes.get(b).push(li) : lanes.set(b, [li]); });
-        const out = picks.slice(0, CL_PER_HOUR);
-        while (out.length < CL_PER_HOUR && Array.from(lanes.values()).some(l => l.length)) lanes.forEach(l => { if (l.length && out.length < CL_PER_HOUR) out.push(l.shift()); });
-        return out.sort(byStart);
+      const lead = list => {   // our picks first, then one from each category in turn; long runs only when there's room
+        const out = list.filter(li => li.dataset.highlight).slice(0, CL_PER_HOUR);
+        [li => repeats(li) < 2, li => repeats(li) === 2].forEach(turn => {
+          const lanes = new Map();
+          list.filter(li => !li.dataset.highlight && turn(li)).forEach(li => { const b = li.dataset.bucket; lanes.has(b) ? lanes.get(b).push(li) : lanes.set(b, [li]); });
+          lanes.forEach(l => l.sort((a, b) => repeats(a) - repeats(b)));
+          while (out.length < CL_PER_HOUR && Array.from(lanes.values()).some(l => l.length)) lanes.forEach(l => { if (l.length && out.length < CL_PER_HOUR) out.push(l.shift()); });
+        });
+        return out.sort(byStart).sort(pickFirst);
       };
       stream.replaceChildren(...order.map(key => {
-        const list = groups.get(key), all = opened.has(key) || (key !== 'on' && list.length <= CL_PER_HOUR + 2);
+        const list = typeof key === 'number' ? groups.get(key).sort(pickFirst) : groups.get(key), all = opened.has(key) || (key !== 'on' && list.length <= CL_PER_HOUR + 2);
         const shown = all ? list : key === 'on' ? [] : lead(list);
         const box = document.createElement('section'), h = document.createElement('h3'), ul = document.createElement('ul');
         box.className = 'hour';

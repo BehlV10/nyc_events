@@ -16,15 +16,50 @@ NIGHT_CATEGORIES = ("clubbing", "party", "music", "dance", "lgbtq", "community",
 _NOT_A_PRICE = re.compile(r"(?i)^(?:item min\.?|(?:live band|latin dance|dance (?:class|lesson)|practice social)\b[^$\d]*)$")
 
 
+# "EUR 205.50": resale links priced for visitors in Europe, for shows sold in dollars. No rate to turn them into
+# dollars honestly, so the listing goes without a price and its ticket link has the real one.
+_FOREIGN_PRICE = re.compile(r"^(?:from\s+)?(?:(?:EUR|GBP|CAD|AUD|CHF|JPY|INR|MXN)\b|[€£¥₹])\s*\d|^\d[\d.,]*\s*(?:(?:EUR|GBP)\b|[€£])", re.I)
 _NOT_ENTRY = re.compile(r"(?i)\b(?:vip|tables?|booths?|bottles?|parking|coat ?check|donation)\b")
+
+
+def _price_from_markup(text):
+    """"$24–109" out of a price field that holds a block of HTML (NYU's ticket table), or None."""
+    import scrapers as S
+    amounts = sorted(float(a.replace(",", "")) for a in re.findall(r"\$\s?(\d[\d,]*(?:\.\d{1,2})?)", text.split("Save $")[0]))
+    return S._format_price_range(amounts[0], amounts[-1]) if amounts else None
 
 
 def drop_non_prices(results):
     n = 0
     for r in results:
         for e in r.get("events") or []:
-            if _NOT_A_PRICE.match(str(e.get("price") or "").strip()):
+            if "<" in str(e.get("price") or ""):
+                e["price"] = _price_from_markup(e["price"])
+                n += 1
+            price = str(e.get("price") or "").strip()
+            if _NOT_A_PRICE.match(price) or _FOREIGN_PRICE.match(price):
                 e["price"] = None
+                n += 1
+    return n
+
+
+_FREE_RANGE = re.compile(r"(?i)^free\s*[-–]\s*\$")
+_STATED_CHARGE = re.compile(r"(?i)\$\s?(\d{1,3}(?:\.\d\d)?)\s+(?:music (?:charge|fee)|cover(?: charge)?)\b")
+_FREE_EARLY = re.compile(r"(?i)\b(?:free (?:entry )?(?:before|until|till|b4)|no cover (?:before|until|till|b4))\b")
+
+
+def use_stated_charges(results):
+    """A "Free - $251.81" range is a free reservation next to a table package; when the listing names the
+    charge at the door ("$15 Music Charge"), that is the price."""
+    n = 0
+    for r in results:
+        for e in r.get("events") or []:
+            if not _FREE_RANGE.match(str(e.get("price") or "")):
+                continue
+            text = f"{e.get('name') or ''} {e.get('description') or ''}"
+            charges = {m.group(1) for m in _STATED_CHARGE.finditer(text)}
+            if len(charges) == 1 and not _FREE_EARLY.search(text):
+                e["price"] = f"${charges.pop()}"
                 n += 1
     return n
 

@@ -1,4 +1,8 @@
 {
+ "10 things i hate about you": {
+  "checked": "2026-12-24",
+  "url": "https://upload.wikimedia.org/wikipedia/en/9/95/10_Things_I_Hate_About_You_film.jpg"
+ },
  "101 dalmatians": {
   "checked": "2026-11-29",
   "url": "https://upload.wikimedia.org/wikipedia/en/c/cd/One_Hundred_and_One_Dalmatians_movie_poster.jpg"
@@ -84,6 +88,10 @@
  "7 train chinatown tourist buses go home": {
   "checked": "2026-12-14",
   "url": ""
+ },
+ "7 women": {
+  "checked": "2026-12-24",
+  "url": "https://upload.wikimedia.org/wikipedia/en/8/8e/7_Women_1966_poster.jpg"
  },
  "8th new york brazilian film series ritas": {
   "checked": "2026-12-21",
@@ -375,6 +383,11 @@
   "checked": "2026-11-29",
   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8b/The_Apartment_%281960_poster%29.jpg/500px-The_Apartment_%281960_poster%29.jpg"
  },
+ "art cinema for tots tales from the forest": {
+  "checked": "2026-12-24",
+  "tmdb": true,
+  "url": ""
+ },
  "arthouse 50 perfumed nightmare": {
   "checked": "2026-12-22",
   "tmdb": true,
@@ -437,6 +450,10 @@
  "bad santa": {
   "checked": "2026-11-30",
   "url": "https://upload.wikimedia.org/wikipedia/en/c/cc/Bad_Santa_film.jpg"
+ },
+ "bad things": {
+  "checked": "2026-12-24",
+  "url": "https://upload.wikimedia.org/wikipedia/en/9/99/Bad-Things-2023-Poster.jpg"
  },
  "balboa christmas halloween mystery marathon first film at 4 30 pm": {
   "checked": "2026-12-10",
@@ -550,6 +567,11 @@
   "checked": "2026-12-15",
   "url": ""
  },
+ "betrayal l perjenten": {
+  "checked": "2026-12-24",
+  "tmdb": true,
+  "url": ""
+ },
  "beyond the screening an independent film gathering": {
   "checked": "2026-11-29",
   "url": ""
@@ -611,6 +633,10 @@
  "black women s hands": {
   "checked": "2026-11-29",
   "url": ""
+ },
+ "blade runner": {
+  "checked": "2026-12-24",
+  "url": "https://upload.wikimedia.org/wikipedia/en/9/9f/Blade_Runner_%281982_poster%29.png"
  },
  "blade runner the final cut": {
   "checked": "2026-12-22",
@@ -675,6 +701,11 @@
   "checked": "2026-11-29",
   "url": ""
  },
+ "bts world tour arirang in jakarta live viewing": {
+  "checked": "2026-12-24",
+  "tmdb": true,
+  "url": ""
+ },
  "bunker": {
   "checked": "2026-12-09",
   "url": "https://upload.wikimedia.org/wikipedia/en/a/a1/Bunker_2026_poster.jpg"
@@ -700,6 +731,11 @@
  "cabin in the sky": {
   "checked": "2026-11-29",
   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c1/Cabin_in_the_Sky_%281943_film_poster%29.jpg/500px-Cabin_in_the_Sky_%281943_film_poster%29.jpg"
+ },
+ "calamity": {
+  "checked": "2026-12-24",
+  "tmdb": true,
+  "url": "https://image.tmdb.org/t/p/w342/aEDeALfc98byScmVfzgYkdC5GqB.jpg"
  },
  "cameron winter at carnegie hall": {
   "checked": "2026-11-29",
@@ -946,7 +982,8 @@
   "url": ""
  },
  "dada": {
-  "checked": "2026-12-17",
+  "checked": "2026-12-24",
+  "tmdb": true,
   "url": ""
  },
  "daisies": {
@@ -979,6 +1016,10 @@
  "david fincher by design": {
   "checked": "2026-12-12",
   "url": ""
+ },
+ "day he arrives": {
+  "checked": "2026-12-24",
+  "url": "https://upload.wikimedia.org/wikipedia/en/1/1f/The_Day_He_Arrives.jpg"
  },
  "day she returns": {
   "checked": "2026-12-22",
@@ -1016,6 +1057,11 @@
  "debut": {
   "checked": "2026-12-09",
   "url": "https://upload.wikimedia.org/wikipedia/en/7/73/The_Debut_poster.jpeg"
+ },
+ "deny defend depose": {
+  "checked": "2026-12-24",
+  "tmdb": true,
+  "url": ""
  },
  "departed 20th anniversary": {
   "checked": "2026-11-30",
@@ -1087,6 +1133,11 @@
   "tmdb": true,
   "url": ""
  },
+ "dis a story about love": {
+  "checked": "2026-12-23",
+  "tmdb": true,
+  "url": "https://image.tmdb.org/t/p/w342/dysWKZKjV79Lj8yzKRdCJ9TJ1Rj.jpg"
+ },
  "disasterpiece movie night": {
   "checked": "2026-11-29",
   "url": ""
@@ -1151,6 +1202,11 @@
  },
  "drama experiments brilliant finale": {
   "checked": "2026-12-14",
+  "url": ""
+ },
+ "drummer boy encore": {
+  "checked": "2026-12-24",
+  "tmdb": true,
   "url": ""
  },
  "dry leaf": {
@@ -1346,7 +1402,8 @@
   "url": "https://upload.wikimedia.org/wikipedia/en/d/dc/Elsinore_Theatrical_Poster.jpg"
  },
  "elsinore open caption": {
-  "checked": "2026-12-15",
+  "checked": "2026-12-24",
+  "tmdb": true,
   "url": ""
  },
  "emily in paris celebrating the final season": {
@@ -1425,6 +1482,10 @@
   "checked": "2026-11-29",
   "url": ""
  },
+ "false face": {
+  "checked": "2026-12-24",
+  "url": "https://upload.wikimedia.org/wikipedia/en/2/20/Scalpel_poster.jpg"
+ },
  "family holiday movie pizza 15": {
   "checked": "2026-12-10",
   "url": ""
@@ -1448,6 +1509,11 @@
  },
  "family movie matin e": {
   "checked": "2026-12-22",
+  "tmdb": true,
+  "url": ""
+ },
+ "family movie matinee": {
+  "checked": "2026-12-24",
   "tmdb": true,
   "url": ""
  },
@@ -1625,7 +1691,8 @@
   "url": ""
  },
  "film noir monday": {
-  "checked": "2026-12-14",
+  "checked": "2026-12-24",
+  "tmdb": true,
   "url": ""
  },
  "film paper tiger now playing james gray s latest drama follows two brothers whose bond is threatened by a dangerous scheme": {
@@ -1741,8 +1808,9 @@
   "url": "https://upload.wikimedia.org/wikipedia/en/c/c5/The_Smiling_Lieutenant_poster.jpg"
  },
  "film screening the student prince in old heidelberg": {
-  "checked": "2026-12-20",
-  "url": ""
+  "checked": "2026-12-23",
+  "tmdb": true,
+  "url": "https://image.tmdb.org/t/p/w342/3OUjEGUjo9SeO7VwMhukNZofuXF.jpg"
  },
  "film screening to be or not to be": {
   "checked": "2026-12-12",
@@ -1750,6 +1818,11 @@
  },
  "film screening trouble in paradise": {
   "checked": "2026-12-13",
+  "url": ""
+ },
+ "film screening wildwood the new parkway theater": {
+  "checked": "2026-12-23",
+  "tmdb": true,
   "url": ""
  },
  "film series it s a wonderful life": {
@@ -1947,6 +2020,10 @@
  "germany year zero": {
   "checked": "2026-11-29",
   "url": "https://upload.wikimedia.org/wikipedia/en/3/3f/Germania%2C_anno_zero_poster.jpg"
+ },
+ "gertrud": {
+  "checked": "2026-12-24",
+  "url": "https://upload.wikimedia.org/wikipedia/en/c/ce/Gertrudposter.jpg"
  },
  "ghost carnival outrage": {
   "checked": "2026-12-22",
@@ -2198,8 +2275,13 @@
   "checked": "2026-12-22",
   "url": "https://upload.wikimedia.org/wikipedia/en/d/d5/Hotel_St._Pauli_poster.jpg"
  },
+ "housemaid": {
+  "checked": "2026-12-24",
+  "url": "https://upload.wikimedia.org/wikipedia/en/b/ba/The_Housemaid_%282025_film_poster%29.jpeg"
+ },
  "how the grinch stole christmas": {
-  "checked": "2026-12-15",
+  "checked": "2026-12-24",
+  "tmdb": true,
   "url": ""
  },
  "how the grinch stole christmas|2000": {
@@ -2209,6 +2291,10 @@
  "how to divorce during the war nordic baltic oscar contenders": {
   "checked": "2026-11-29",
   "url": ""
+ },
+ "how to lose a guy in 10 days": {
+  "checked": "2026-12-24",
+  "url": "https://upload.wikimedia.org/wikipedia/en/0/07/HowToLoseAGuyimp.jpg"
  },
  "how to rob a bank": {
   "checked": "2026-11-29",
@@ -2339,7 +2425,8 @@
   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/25/It%27s_a_Wonderful_Life_%281946_poster%29.jpeg/500px-It%27s_a_Wonderful_Life_%281946_poster%29.jpeg"
  },
  "it s a wonderful life 80th anniversary": {
-  "checked": "2026-12-14",
+  "checked": "2026-12-24",
+  "tmdb": true,
   "url": ""
  },
  "it s a wonderful life 80th anniversary book event": {
@@ -2638,7 +2725,8 @@
   "url": ""
  },
  "look back": {
-  "checked": "2026-12-14",
+  "checked": "2026-12-24",
+  "tmdb": true,
   "url": ""
  },
  "lord of the rings the fellowship of the ring": {
@@ -3177,6 +3265,11 @@
   "tmdb": true,
   "url": ""
  },
+ "new people all of a sudden oscar shortlisted": {
+  "checked": "2026-12-24",
+  "tmdb": true,
+  "url": ""
+ },
  "new people in the mood for love": {
   "checked": "2026-12-10",
   "url": ""
@@ -3213,6 +3306,11 @@
  },
  "new people tokyo godfathers": {
   "checked": "2026-12-10",
+  "url": ""
+ },
+ "new people whisper of the heart": {
+  "checked": "2026-12-23",
+  "tmdb": true,
   "url": ""
  },
  "new people yi yi": {
@@ -3267,6 +3365,10 @@
  "no title": {
   "checked": "2026-12-14",
   "url": ""
+ },
+ "nocturama": {
+  "checked": "2026-12-24",
+  "url": "https://upload.wikimedia.org/wikipedia/en/c/c6/Nocturama_%28film%29.jpg"
  },
  "norma rae": {
   "checked": "2026-12-12",
@@ -3369,6 +3471,11 @@
   "checked": "2026-11-29",
   "url": "https://upload.wikimedia.org/wikipedia/en/c/cd/The_Only_Living_Pickpocket_in_New_York_poster.jpeg"
  },
+ "only living pickpocket in new york open caption": {
+  "checked": "2026-12-23",
+  "tmdb": true,
+  "url": ""
+ },
  "orbit of minor satellites": {
   "checked": "2026-11-29",
   "url": ""
@@ -3450,6 +3557,10 @@
  "paris vu par": {
   "checked": "2026-11-29",
   "url": "https://upload.wikimedia.org/wikipedia/en/5/5f/Six_in_Paris_FilmPoster.jpeg"
+ },
+ "pather panchali": {
+  "checked": "2026-12-24",
+  "url": "https://upload.wikimedia.org/wikipedia/en/7/77/Pather_panchali_poster_in_color_1.jpg"
  },
  "paul grimstad presents pink floyd the wall": {
   "checked": "2026-12-22",
@@ -3588,6 +3699,10 @@
   "tmdb": true,
   "url": ""
  },
+ "princess bride": {
+  "checked": "2026-12-24",
+  "url": "https://upload.wikimedia.org/wikipedia/en/d/db/Princess_bride.jpg"
+ },
  "princess mononoke": {
   "checked": "2026-12-15",
   "url": "https://upload.wikimedia.org/wikipedia/en/8/8c/Princess_Mononoke_Japanese_poster.png"
@@ -3608,6 +3723,10 @@
  "pulse": {
   "checked": "2026-12-12",
   "url": ""
+ },
+ "pulse|2001": {
+  "checked": "2026-12-24",
+  "url": "https://upload.wikimedia.org/wikipedia/en/6/6f/Kairo_Japanese_film_poster.jpg"
  },
  "purgatorio": {
   "checked": "2026-12-23",
@@ -3666,6 +3785,11 @@
   "checked": "2026-12-14",
   "url": ""
  },
+ "reality": {
+  "checked": "2026-12-24",
+  "tmdb": true,
+  "url": "https://image.tmdb.org/t/p/w342/1VrFikUySGShzuUauSqn3Y2yNQK.jpg"
+ },
  "red rocket": {
   "checked": "2026-11-29",
   "url": "https://upload.wikimedia.org/wikipedia/en/e/e7/Red_Rocket_%28film%29.jpg"
@@ -3675,8 +3799,8 @@
   "url": ""
  },
  "remake": {
-  "checked": "2026-11-29",
-  "url": ""
+  "checked": "2026-12-24",
+  "url": "https://upload.wikimedia.org/wikipedia/en/7/76/Remake_2025_poster.jpg"
  },
  "repeat performance": {
   "checked": "2026-12-12",
@@ -3690,6 +3814,11 @@
  "return to oz": {
   "checked": "2026-11-29",
   "url": "https://upload.wikimedia.org/wikipedia/en/5/56/Return_to_Oz_poster.jpg"
+ },
+ "revelation penbaringen": {
+  "checked": "2026-12-24",
+  "tmdb": true,
+  "url": ""
  },
  "rewind presents twilight|2008": {
   "checked": "2026-12-17",
@@ -3856,6 +3985,11 @@
   "checked": "2026-11-29",
   "url": ""
  },
+ "second sight trollsyn": {
+  "checked": "2026-12-23",
+  "tmdb": true,
+  "url": ""
+ },
  "seeing the cinema photographic visions of movie theaters": {
   "checked": "2026-11-29",
   "url": ""
@@ -3912,6 +4046,16 @@
  },
  "simply johanne": {
   "checked": "2026-11-29",
+  "url": ""
+ },
+ "sinners": {
+  "checked": "2026-12-24",
+  "tmdb": true,
+  "url": "https://image.tmdb.org/t/p/w342/fWPgbnt2LSqkQ6cdQc0SZN9CpLm.jpg"
+ },
+ "sintomas": {
+  "checked": "2026-12-24",
+  "tmdb": true,
   "url": ""
  },
  "site interruptions": {
@@ -4233,6 +4377,11 @@
   "checked": "2026-11-30",
   "url": "https://upload.wikimedia.org/wikipedia/en/d/dd/True_stories_poster.JPG"
  },
+ "twilight": {
+  "checked": "2026-12-24",
+  "tmdb": true,
+  "url": "https://image.tmdb.org/t/p/w342/3Gkb6jm6962ADUPaCBqzz9CTbn9.jpg"
+ },
  "ucb x abso lutely short film showcase block 1": {
   "checked": "2026-11-29",
   "url": ""
@@ -4503,6 +4652,11 @@
  },
  "youth documentary premiere and winter celebration 2027": {
   "checked": "2026-12-22",
+  "tmdb": true,
+  "url": ""
+ },
+ "yumemiru": {
+  "checked": "2026-12-24",
   "tmdb": true,
   "url": ""
  },

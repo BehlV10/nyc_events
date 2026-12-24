@@ -9,6 +9,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import film_hub  # noqa: E402
 import scrapers as S  # noqa: E402
 import seo  # noqa: E402
+import sf_hubs  # noqa: E402
 import template as T  # noqa: E402
 from scrapers import EASTERN  # noqa: E402
 
@@ -91,6 +92,35 @@ class FilmOnlyPlacementTests(unittest.TestCase):
         self.assertIn("Basic Instinct", html)
         hub = dict(seo.HUBS["manhattan"])
         self.assertEqual([e["name"] for e in seo.hub_events(hub, dated_all)], ["Basic Instinct (35mm)"])
+
+
+class TodaysRowOutlivesItsFirstShowingTests(unittest.TestCase):
+    """On Dec 23, 2026 every AMC and Regal left /film/ by mid-afternoon: a row was dropped once its first
+    showing was two hours old, with the evening still to come."""
+
+    def _row(self, *hours, **extra):
+        now = datetime.now(EASTERN).replace(microsecond=0)
+        times = [now + timedelta(hours=h) for h in hours]
+        return dict({"name": "Avengers: Doomsday", "venue": "AMC Kips Bay 15", "category": "film", "film_only": True,
+                     "_time": times[0], "date": _iso(times[0]), "showtimes": [_iso(t) for t in times]}, **extra)
+
+    def test_kept_with_only_the_times_left(self):
+        for upcoming in (seo._upcoming, sf_hubs._sf_upcoming):
+            row = self._row(-6, -3, 1, 4)
+            out = upcoming([row])
+            self.assertEqual(len(out), 1)
+            self.assertEqual(out[0]["showtimes"], row["showtimes"][2:])
+            self.assertEqual(out[0]["date"], row["showtimes"][2])
+            self.assertEqual(out[0]["_time"], row["_time"] + timedelta(hours=7))
+            self.assertEqual(len(row["showtimes"]), 4)  # the shared listing itself is untouched
+
+    def test_dropped_after_the_last_showing(self):
+        for upcoming in (seo._upcoming, sf_hubs._sf_upcoming):
+            self.assertEqual(upcoming([self._row(-6, -3)]), [])
+
+    def test_other_events_still_go_by_their_start(self):
+        for upcoming in (seo._upcoming, sf_hubs._sf_upcoming):
+            self.assertEqual(upcoming([self._row(-6, 1, film_only=False)]), [])
 
 
 class FilmKeyTests(unittest.TestCase):

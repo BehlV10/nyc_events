@@ -280,11 +280,12 @@ class Page(unittest.TestCase):
         venue = self.data["venues"][techno["v"]]
         self.assertEqual(self.data["rules"][venue["r"]][2], "https://nowadays.nyc/safer-space/")
         self.assertTrue(venue["la"] and venue["lo"])
-        self.assertIn("Open past 6 AM", self.html)
+        self.assertIn('<li class="dp-late">Open until 9 AM</li>', self.html)
+        self.assertNotIn("Still going in the morning", self.html)
         self.assertIn('href="https://nowadays.nyc/safer-space/"', self.html)
 
     def test_map_month_and_filters_are_there(self):
-        for bit in ('id="dp-map"', 'id="dp-month"', 'id="dp-morning"', 'data-view="map"', 'data-view="month"', 'id="dp-when"', '<option value="weekend">',
+        for bit in ('id="dp-map"', 'id="dp-month"', 'id="dp-near"', 'id="dp-drop"', 'data-view="map"', 'data-view="month"', 'data-when="weekend"',
                     'data-flag="free"', 'data-flag="late"', 'id="dp-boro"', 'data-src="parties.json?v='):
             self.assertIn(bit, self.html)
         self.assertRegex(self.html, r'data-genre="\d+"[^>]*><span>Techno')
@@ -413,12 +414,19 @@ class PageInBrowser(unittest.TestCase):
         self.assertEqual(res["pageErrors"], [], res)
         self.assertEqual(wide["initial"], [techno, latin, soca], res)
         self.assertIn("3 parties", wide["count"], res)
-        self.assertIn(techno, wide["morning"], res)
+        self.assertEqual(wide["late6"], ["Open until 9 AM"], res)
+        # Near me (Bushwick): closest first inside each night, a distance on each row, nothing in the address
+        self.assertEqual(sorted(wide["near"]), sorted([techno, latin, soca]), res)
+        first_night = [float(m.split()[0]) for m in wide["miles"][:2]]
+        self.assertEqual(first_night, sorted(first_night), res)
+        self.assertGreaterEqual(len(wide["miles"]), 2, res)
+        self.assertEqual((wide["nearHash"], wide["nearOff"]), ("", 0), res)
         self.assertEqual((wide["search"], wide["hash"]), ([techno], "#when=all&q=nowadays"), res)
         self.assertEqual(wide["reset"], [techno, latin, soca], res)
         self.assertEqual((wide["techno"], wide["free"], wide["late"], wide["venue"]), ([techno], [latin], [techno], [techno]), res)
-        self.assertEqual(wide["tags"], ["All dates", "Techno", "Free"], res)
+        self.assertEqual(wide["tags"], ["Techno", "Free"], res)
         self.assertEqual((wide["untagged"], wide["noTags"]), ([techno], True), res)
+        self.assertEqual(wide["dates"], ["Next 7 days"], res)
         self.assertEqual((wide["oneMenu"], wide["escaped"]), (1, 0), res)
         self.assertEqual((wide["monthDays"], wide["day"], wide["view"]), (2, [techno, latin], "list"), res)
         self.assertIn(techno, wide["panel"], res)

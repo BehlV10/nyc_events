@@ -139,6 +139,9 @@
       "url": "https://calendar.google.com/calendar/ical/brandedsaloon%40gmail.com/public/basic.ics",
       "scraper": "ical",
       "venue_name": "Branded Saloon",
+      "links": {
+        "": "https://www.brandedsaloon.com/"
+      },
       "default_category": "music",
       "added": "2026-12-06",
       "drop_re": "(?i)\\b(?:b-?day|birthday|private|closed|staff|book ?club)\\b|^\\s*$"
@@ -249,6 +252,9 @@
       "url": "https://calendar.google.com/calendar/ical/dogs%40borisandhorton.com/public/basic.ics",
       "scraper": "ical",
       "venue_name": "Boris & Horton",
+      "links": {
+        "": "https://www.borisandhorton.com/events-muJ3R"
+      },
       "drop_re": "(?i)\\b(?:closed|private)\\b",
       "default_category": "community",
       "added": "2026-12-06"
@@ -828,6 +834,9 @@
       "scraper": "ical",
       "default_category": "community",
       "added": "2026-12-13",
+      "links": {
+        "": "https://actions.nyc/place/151"
+      },
       "venue_name": "Another World"
     },
     {
@@ -1383,6 +1392,300 @@
       "default_category": "lgbtq",
       "added": "2026-12-22",
       "drop_re": "(?i)\\barcade\\b|happy hour|\\bclosed\\b"
+    },
+    {
+      "name": "Fifth Hammer Brewing (own calendar)",
+      "venue": "Fifth Hammer Brewing",
+      "url": "https://www.fifthhammerbrewing.com/fifth-hammer-calendar",
+      "scraper": "squarespace_page",
+      "kwargs": {
+        "venue": "Fifth Hammer Brewing",
+        "address": "10-28 46th Ave, Long Island City, NY 11101"
+      },
+      "default_category": "food",
+      "added": "2026-12-23",
+      "check": "Long Island City craft brewery taproom: trivia, parties, live music and food pop-ups"
+    },
+    {
+      "name": "Long Island City Partnership (LIC calendar)",
+      "venue": "Long Island City Partnership",
+      "url": "https://www.longislandcityqueens.com/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "default_category": "community",
+      "added": "2026-12-23",
+      "require_place": true,
+      "check": "Long Island City neighborhood calendar covering Fifth Hammer, Partake, LPAC, Green Space, NY Irish Center and local bars"
+    },
+    {
+      "name": "Troublesome Trivia (LIC & Astoria bars)",
+      "venue": "Troublesome Trivia",
+      "url": "https://troublesometrivia.com/events",
+      "scraper": "jsonld",
+      "default_category": "gaming",
+      "added": "2026-12-23",
+      "category": "gaming",
+      "check": "Weekly bar trivia at Fifth Hammer Brewing (LIC), Heart of Gold, Madam Marie's and Judy & Punch (Astoria), with live cancellation status"
+    },
+    {
+      "name": "Glow Cultural Center (own calendar)",
+      "venue": "Glow Cultural Center",
+      "url": "https://www.glownyc.org/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "default_category": "community",
+      "added": "2026-12-23",
+      "venue_name": "Glow Cultural Center",
+      "drop_re": "(?i)\\b(?:private event|closed|closure)\\b",
+      "check": "Flushing cultural center at 133-29 41st Ave: dance, chorus, classes and Lunar New Year community programs"
+    },
+    {
+      "name": "Project TCG (Flushing & Queens card shows)",
+      "venue": "Project TCG",
+      "url": "https://projecttcg.com/upcoming-card-shows/",
+      "scraper": "project_tcg",
+      "default_category": "gaming",
+      "added": "2026-12-23",
+      "category": "gaming",
+      "check": "Flushing & Queens Pokemon and trading card shows at Sheraton LaGuardia East Hotel, Queens College and Queens Center Mall"
+    },
+    {
+      "name": "Queens Card Shows (VendorDex)",
+      "venue": "VendorDex Queens",
+      "url": "https://vendordex.app/card-shows/new-york/queens",
+      "scraper": "jsonld_crawl",
+      "kwargs": {
+        "link_re": "^/events/[^/?#]+$",
+        "max_pages": 30
+      },
+      "default_category": "gaming",
+      "added": "2026-12-23",
+      "category": "gaming",
+      "require_place": true,
+      "drop_re": "(?i)^queens culture clash$",
+      "check": "Queens Pokemon, MTG, One Piece & TCG shows at Four Points by Sheraton Flushing, St. John's (Cards Corner), DoubleTree LGA and Astoria"
+    },
+    {
+      "name": "Card Quest Inc. (weekly tournaments)",
+      "venue": "Card Quest Inc.",
+      "url": "https://www.cardquestinc.com/events",
+      "scraper": "card_quest",
+      "default_category": "gaming",
+      "added": "2026-12-23",
+      "category": "gaming",
+      "check": "Corona / Flushing Meadows card shop weekly schedule (MTG Draft, Yu-Gi-Oh!, Weiss Schwarz, Vanguard, Digimon)"
+    },
+    {
+      "name": "Niantic Campfire (Pokémon GO NYC)",
+      "venue": "Niantic Campfire",
+      "url": "https://campfire.scopely.com/discover",
+      "scraper": "campfire",
+      "default_category": "gaming",
+      "added": "2026-12-23",
+      "category": "gaming",
+      "check": "Live NYC + Lower Westchester Pokemon GO community meetups (Flushing, Forest Hills, Midtown, Brooklyn, Bronx, Staten Island, Yonkers, White Plains, New Rochelle) with direct Campfire meetup links"
+    },
+    {
+      "name": "The Merry Meeple (own calendar)",
+      "venue": "The Merry Meeple",
+      "venue_name": "The Merry Meeple",
+      "url": "https://themerrymeeple.com/events/",
+      "scraper": "jsonld",
+      "default_category": "gaming",
+      "category": "gaming",
+      "added": "2026-12-23",
+      "check": "Fort Greene, Brooklyn; board game cafe, card games, and D&D tables at 709 Fulton St"
+    },
+    {
+      "name": "Next Move Cafe (own calendar)",
+      "venue": "Next Move Cafe",
+      "venue_name": "Next Move Cafe",
+      "url": "https://calendar.google.com/calendar/ical/c_2615d6df03f235e73b08a9964d653717c370490ad4529c5b12422248a1110427%40group.calendar.google.com/public/basic.ics",
+      "scraper": "ical",
+      "default_category": "gaming",
+      "category": "gaming",
+      "links": {
+        "": "https://www.nextmovecafe.com/"
+      },
+      "drop_re": "(?i)\\bclosed\\b|private event",
+      "added": "2026-12-23",
+      "check": "Bensonhurst, Brooklyn; board game cafe and TCG nights at 2059 86th St"
+    },
+    {
+      "name": "Marshall Chess Club (own calendar)",
+      "venue": "Marshall Chess Club",
+      "venue_name": "Marshall Chess Club",
+      "url": "https://calendar.google.com/calendar/ical/admin%40marshallchessclub.org/public/basic.ics",
+      "scraper": "ical",
+      "default_category": "gaming",
+      "category": "gaming",
+      "links": {
+        "": "https://www.marshallchessclub.org/"
+      },
+      "drop_re": "(?i)club closed|\\bclosed\\b",
+      "added": "2026-12-23",
+      "check": "Greenwich Village, Manhattan; chess tournaments and classes at 23 W 10th St"
+    },
+    {
+      "name": "The Corner Bookstore (own calendar)",
+      "venue": "The Corner Bookstore",
+      "venue_name": "The Corner Bookstore",
+      "url": "https://cornerbookstorenyc.com/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "default_category": "books",
+      "category": "books",
+      "added": "2026-12-23",
+      "check": "Carnegie Hill / Upper East Side; author talks and book launches at 1313 Madison Ave"
+    },
+    {
+      "name": "P.I.T. Records and Books (own calendar)",
+      "venue": "P.I.T. Records and Books",
+      "venue_name": "P.I.T. Records and Books",
+      "url": "https://www.propertyistheft.org/events",
+      "scraper": "squarespace",
+      "default_category": "books",
+      "added": "2026-12-23",
+      "check": "Williamsburg, Brooklyn; zine releases, book talks, and workshops at 411 S 5th St"
+    },
+    {
+      "name": "HeightSites (Washington Heights & Inwood)",
+      "venue": "HeightSites",
+      "url": "https://heightsites.com/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "default_category": "community",
+      "require_place": true,
+      "added": "2026-12-23",
+      "check": "Washington Heights & Inwood; hyper-local live jazz bars (Dutch Baby, Penny Jo's, 181 Cabrini), parks, and libraries"
+    },
+    {
+      "name": "Sunny's Bar (own calendar)",
+      "venue": "Sunny's Bar",
+      "venue_name": "Sunny's Bar",
+      "url": "https://tockify.com/api/feeds/ics/sunnysmusic",
+      "scraper": "ical",
+      "default_category": "music",
+      "category": "music",
+      "links": {
+        "": "https://www.sunnysredhook.com/calendar2/"
+      },
+      "drop_re": "(?i)\\bclosed\\b|private party",
+      "added": "2026-12-23",
+      "check": "Red Hook, Brooklyn; live music, bluegrass, and gospel jams at 253 Conover St"
+    },
+    {
+      "name": "Parklife (own calendar)",
+      "venue": "Parklife",
+      "venue_name": "Parklife",
+      "url": "https://parklifebk.com/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "default_category": "nightlife",
+      "drop_re": "(?i)\\bclosed\\b|private event",
+      "added": "2026-12-23",
+      "check": "Gowanus, Brooklyn; bar trivia, Drag Race watch parties, and DJ nights at 636 Degraw St"
+    },
+    {
+      "name": "Kissa Kissa (own calendar)",
+      "venue": "Kissa Kissa",
+      "venue_name": "Kissa Kissa",
+      "url": "https://kissakissa.us/upcoming/",
+      "scraper": "jsonld",
+      "default_category": "music",
+      "category": "music",
+      "added": "2026-12-23",
+      "check": "Crown Heights, Brooklyn; Japanese vinyl jazz listening bar at 667 Franklin Ave"
+    },
+    {
+      "name": "New York Live Arts (own calendar)",
+      "venue": "New York Live Arts",
+      "venue_name": "New York Live Arts",
+      "url": "https://newyorklivearts.org/programs/",
+      "scraper": "html_cards",
+      "kwargs": {
+        "link_re": "/event/"
+      },
+      "default_category": "dance",
+      "category": "dance",
+      "added": "2026-12-23",
+      "check": "Chelsea, Manhattan; contemporary dance performances at 219 W 19th St"
+    },
+    {
+      "name": "Noble Maritime Collection (own calendar)",
+      "venue": "Noble Maritime Collection",
+      "venue_name": "Noble Maritime Collection",
+      "url": "https://noblemaritime.org/events",
+      "scraper": "squarespace",
+      "kwargs": {
+        "venue": "Noble Maritime Collection",
+        "address": "1000 Richmond Terrace, Staten Island, NY 10301"
+      },
+      "default_category": "art",
+      "category": "art",
+      "added": "2026-12-24",
+      "check": "Snug Harbor, Staten Island; workshops, sea shanty sessions, gallery walks (10 upcoming)"
+    },
+    {
+      "name": "Delia's Lounge & Restaurant (own calendar)",
+      "venue": "Delia's Lounge & Restaurant",
+      "venue_name": "Delia's Lounge & Restaurant",
+      "url": "https://www.deliaslounge.com/new-events-2",
+      "scraper": "squarespace",
+      "kwargs": {
+        "venue": "Delia's Lounge & Restaurant",
+        "address": "9224 3rd Ave, Brooklyn, NY 11209"
+      },
+      "default_category": "nightlife",
+      "category": "nightlife",
+      "added": "2026-12-24",
+      "check": "Bay Ridge, Brooklyn; karaoke nights, live music, and holiday parties at 9224 3rd Ave"
+    },
+    {
+      "name": "Mostly Good Studios (own calendar)",
+      "venue": "Mostly Good Studios",
+      "url": "https://www.mostlygoodstudios.com/calendar",
+      "scraper": "squarespace",
+      "kwargs": {
+        "venue": "Mostly Good Studios",
+        "address": "920 35th Ave, Astoria, NY 11106"
+      },
+      "drop_re": "(?i)\\bat heart of gold\\b",
+      "default_category": "art",
+      "added": "2026-12-24"
+    },
+    {
+      "name": "Astoria Trash Club (own calendar)",
+      "venue": "Astoria Trash Club",
+      "url": "https://calendar.google.com/calendar/ical/cf52c6219637f3ea4bb5f6b054ca79010b903789fc125a0d60b7aeb7f7b5d2ff%40group.calendar.google.com/public/basic.ics",
+      "scraper": "ical",
+      "links": {
+        "": "https://astoriatrashclub.org/#events"
+      },
+      "kwargs": {
+        "venue": "Astoria Trash Club"
+      },
+      "default_category": "community",
+      "added": "2026-12-24"
+    },
+    {
+      "name": "Grove 34 (own calendar)",
+      "venue": "Grove 34",
+      "url": "https://grove34.com/",
+      "scraper": "grove34",
+      "default_category": "comedy",
+      "added": "2026-12-24"
+    },
+    {
+      "name": "Our House Queens (own calendar)",
+      "venue": "Our House",
+      "url": "https://ourhousequeens.com/events-calendar",
+      "scraper": "ourhouse",
+      "default_category": "community",
+      "added": "2026-12-24"
+    },
+    {
+      "name": "Malikah (own Partiful)",
+      "venue": "Malikah",
+      "url": "https://partiful.com/u/SMjUHT8ojRtMWUy0gp3d",
+      "scraper": "partiful_venue",
+      "default_category": "community",
+      "added": "2026-12-24"
     }
   ],
   "pending": [

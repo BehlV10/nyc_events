@@ -46,8 +46,8 @@ def _nyc():
     return HubArea(
         key="nyc", tz=EASTERN, tz_name="America/New_York",
         order=("manhattan", "brooklyn", "queens", "bronx", "staten_island", "citywide"),
-        display={"manhattan": "🗽 Manhattan", "brooklyn": "🌉 Brooklyn", "queens": "🚇 Queens",
-                 "bronx": "🏙️ The Bronx", "staten_island": "⛴️ Staten Island", "citywide": "📍 NYC"},
+        display={"manhattan": "Manhattan", "brooklyn": "Brooklyn", "queens": "Queens",
+                 "bronx": "The Bronx", "staten_island": "Staten Island", "citywide": "NYC"},
         short={"manhattan": "Manhattan", "brooklyn": "Brooklyn", "queens": "Queens", "bronx": "Bronx",
                "staten_island": "Staten Island", "citywide": "NYC"},
         filter_title="Borough", name="NYC", long_name="New York", center=(40.728, -73.988, 11), geo=_nyc_geo,
@@ -117,8 +117,8 @@ def _sf():
     return HubArea(
         key="sf", tz=PACIFIC, tz_name="America/Los_Angeles",
         order=("sf", "east_bay", "peninsula", "south_bay", "north_bay", "citywide"),
-        display={"sf": "🌉 San Francisco", "east_bay": "🌳 East Bay", "peninsula": "🚆 Peninsula",
-                 "south_bay": "💻 South Bay", "north_bay": "🍇 North Bay", "citywide": "📍 Bay Area"},
+        display={"sf": "San Francisco", "east_bay": "East Bay", "peninsula": "Peninsula",
+                 "south_bay": "South Bay", "north_bay": "North Bay", "citywide": "Bay Area"},
         short={"sf": "SF", "east_bay": "East Bay", "peninsula": "Peninsula", "south_bay": "South Bay",
                "north_bay": "North Bay", "citywide": "Bay Area"},
         filter_title="Region", name="Bay Area", long_name="SF Bay Area", center=(37.79, -122.33, 9), geo=_sf_geo,

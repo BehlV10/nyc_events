@@ -12,10 +12,11 @@ weeks' one-off film events: premieres, Q&As, 35mm/70mm prints, festivals and mov
 """
 
 import re
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from html import escape
 
 from scrapers import EASTERN
+import hub_theme
 
 CARD_LIMIT = 8000   # listings handed to the page (two weeks of showtimes, all cinemas)
 MAX_DAYS = 14
@@ -124,6 +125,20 @@ def _times(e, tz=EASTERN):
                 h = 0
             out.append(start.replace(hour=h, minute=mi, second=0, microsecond=0))
     return sorted(set(out)) or [start]
+
+
+def with_times_left(e, cutoff):
+    """A day's showtime row (`film_only`) is dated at its first showing. Once that is before `cutoff`, return
+    a copy holding only the later showings and dated at the next one, so a cinema that opened at 10am stays
+    listed for the evening. Anything else, or a row with nothing left, comes back as it is."""
+    t = e.get("_time")
+    if not e.get("film_only") or not e.get("showtimes") or not isinstance(t, datetime) or t >= cutoff:
+        return e
+    left = [x for x in _times(e, t.tzinfo or EASTERN) if x >= cutoff]
+    if not left:
+        return e
+    iso = [x.astimezone(timezone.utc).isoformat() for x in left]
+    return dict(e, _time=left[0], date=iso[0], showtimes=iso)
 
 
 def _when(t):
@@ -290,9 +305,9 @@ def render_body(events, city_of=None, query="", title="Movies & Film in NYC", su
     feats = featured_screenings(events, today, tz=area.tz)
     carousel = ""
     if feats:
-        carousel = f"""<div class="fh-carousel-head"><span class="fh-eyebrow">Special screenings · next two weeks</span>
-      <div class="fh-arrows"><button type="button" class="fh-arrow" data-dir="-1" aria-label="Scroll left">‹</button><button type="button" class="fh-arrow" data-dir="1" aria-label="Scroll right">›</button></div></div>
-    <div class="fh-carousel" id="fh-carousel">{"".join(_feat_card(f, today) for f in feats)}</div>"""
+        carousel = f"""<div class="fh-feat-box" data-foldbox="featured"><div class="fh-carousel-head fold-head"><span class="fh-eyebrow">Special screenings · next two weeks</span>
+      <div class="fh-arrows"><button type="button" class="fh-arrow fold-extra" data-dir="-1" aria-label="Scroll left">‹</button><button type="button" class="fh-arrow fold-extra" data-dir="1" aria-label="Scroll right">›</button>{hub_theme.fold_button("special screenings")}</div></div>
+    <div class="fh-carousel" id="fh-carousel">{"".join(_feat_card(f, today) for f in feats)}</div></div>"""
     hero = f"""<div class="film-hero"><div class="film-hero-inner">
     <div class="film-hero-top">
       <h1>{escape(title)}</h1>
@@ -317,7 +332,7 @@ def render_body(events, city_of=None, query="", title="Movies & Film in NYC", su
         th_groups.append(f'<div class="film-th-grp"><div class="film-th-boro">{escape(short[c])}</div>{items}</div>')
     theater_picker = (
         '<div class="film-th-wrap">'
-        f'<button type="button" class="film-th-btn" id="film-th-btn"{"" if area.is_default else f' data-store="{area.store_prefix}film_theaters_v1"'} aria-expanded="false">🎬 Theaters <span id="film-th-badge">All ({len(theaters_all)})</span> ▾</button>'
+        f'<button type="button" class="film-th-btn" id="film-th-btn"{"" if area.is_default else f' data-store="{area.store_prefix}film_theaters_v1"'} aria-expanded="false">Theaters <span id="film-th-badge">All ({len(theaters_all)})</span> ▾</button>'
         '<div class="film-th-panel" id="film-th-panel" hidden><div class="film-th-actions">'
         '<button type="button" class="film-th-act" id="film-th-all">Select all</button>'
         '<button type="button" class="film-th-act" id="film-th-none">Clear</button>'
@@ -378,7 +393,7 @@ FILM_CSS = """
   .fh-media img { width:100%; height:100%; object-fit:cover; display:block; }
   .fh-ph { display:flex; align-items:center; justify-content:center;
     background: radial-gradient(circle at 50% 30%, rgba(245,194,107,.45), rgba(229,72,77,.18) 45%, #15121a 100%); }
-  .fh-ph::before { content:"🎞️"; font-size:38px; filter:drop-shadow(0 4px 12px rgba(0,0,0,.6)); }
+  .fh-ph::before { content:""; width:38px; height:38px; background:#fff; opacity:.75; -webkit-mask:var(--li) center/contain no-repeat; mask:var(--li) center/contain no-repeat; }
   .fh-date { position:absolute; top:8px; left:8px; font-size:11px; font-weight:700; background:rgba(0,0,0,.68); color:#fff;
     border:1px solid rgba(255,255,255,.16); border-radius:999px; padding:2px 8px; }
   .fh-tag { position:absolute; top:8px; right:8px; font-size:10.5px; font-weight:800; color:#f5c26b; background:rgba(26,18,6,.82);
@@ -423,7 +438,7 @@ FILM_CSS = """
   .film-poster { flex:none; width:64px; height:96px; border-radius:8px; overflow:hidden; background:var(--film-tag-bg); }
   .film-poster img { width:100%; height:100%; object-fit:cover; display:block; }
   .film-poster-ph { display:flex; align-items:center; justify-content:center; }
-  .film-poster-ph::after { content:"🎬"; font-size:24px; opacity:.55; }
+  .film-poster-ph::after { content:""; width:24px; height:24px; background:currentColor; opacity:.55; -webkit-mask:var(--li) center/contain no-repeat; mask:var(--li) center/contain no-repeat; }
   .film-main { min-width:0; flex:1; }
   .film-head { display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 8px; }
   .film-head h3 { margin:0; font-size:16px; line-height:1.3; flex:1 1 100%; }

@@ -204,6 +204,7 @@ def _upcoming(dated, days=None, start=None, include_tba=False):
     out, tba = [], []
     rows = dated if (dated and isinstance(dated[0], dict)) else [e for _day, evs in (dated or []) for e in evs]
     for e in rows:
+        e = film_hub.with_times_left(e, start)
         t = e.get("_time")
         if t and t >= start and (end is None or t <= end):
             out.append(e)
@@ -996,6 +997,11 @@ _NAV_CURRENT_LABELS = {"tech": "Tech", "free": "Free", "today": "Today", "this-w
                        "free-this-weekend": "Free This Weekend", "privacy": "Privacy", "terms": "Terms",
                        "support": "Help", "free-museum-days": "Free Museum Days", "exhibitions": "Exhibitions",
                        "venues": "Venues", "neighborhoods": "Neighborhoods",
+                       "art": "Art", "board-games": "Board Games", "books": "Books & Poetry", "classical": "Classical",
+                       "crafts": "Crafts", "dance": "Social Dance", "fitness": "Fitness", "food-drink": "Food & Drink",
+                       "goth": "Goth & Darkwave", "holiday": "Holiday", "jazz": "Jazz & Blues", "karaoke": "Karaoke & Open Mics",
+                       "latin": "Latin Nights", "lgbtq": "LGBTQ+", "metal": "Metal & Punk", "outdoors": "Outdoors",
+                       "run-clubs": "Run Clubs", "talks": "Talks", "trivia": "Trivia",
                        "edm": "EDM", "bollywood": "Bollywood", "afrobeats": "Afrobeats"}
 
 
@@ -1130,8 +1136,8 @@ NYC_MUSIC_BIG_ROOMS = ("madison square garden", "barclays center", "ubs arena", 
                        "music hall of williamsburg", "warsaw", "racket", "brooklyn made", "blue note", "village vanguard",
                        "jazz at lincoln center", "united palace", "pier 17", "summerstage")
 LIST_HUB_CAROUSELS = {
-    "theater": (BROADWAY_HOUSES, "On stage · next three weeks", "🎭", True),
-    "music": (NYC_MUSIC_BIG_ROOMS, "Big concerts · next three weeks", "🎵", False),
+    "theater": (BROADWAY_HOUSES, "On stage · next three weeks", "ticket", True),
+    "music": (NYC_MUSIC_BIG_ROOMS, "Big concerts · next three weeks", "music", False),
 }
 
 

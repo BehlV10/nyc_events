@@ -196,9 +196,11 @@ HOLIDAYS = [
                  "sky": ["#06102a", "#14306e", "#3a64b8"], "skyline": "#050b1e", "water": "#0d2150"}},
     {"key": "christmas", "label": "Christmas", "emoji": "🎄", "motif": "snow",
      "greeting": "Merry Christmas & happy holidays!", "dates": lambda y: [date(y, 12, 24), date(y, 12, 25)],
+     "banner_pos": "center 88%",
      "palette": {"accent": "#ef4444", "accent2": "#22c55e", "bg": "#080d10", "card": "#10191e",
                  "sky": ["#071422", "#16314a", "#3d6680"], "skyline": "#06101a", "water": "#122636"}},
     {"key": "newyearseve", "label": "New Year's Eve", "emoji": "🥂", "motif": "fireworks",
+     "banner_pos": "center 8%",
      "greeting": "Happy New Year's Eve! The ball drops in Times Square tonight", "dates": _fixed(12, 31),
      "palette": {"accent": "#f5c542", "accent2": "#f472b6", "bg": "#0a0814", "card": "#141026",
                  "sky": ["#07051a", "#241a55", "#5b3a8a"], "skyline": "#08061a", "water": "#17123a"}},
@@ -341,7 +343,6 @@ def greeting_html():
         lines = h["greeting"].split("\n")
         if len(lines) > 1:
             body = (
-                f'<span>{h["emoji"]}</span>'
                 f'<span class="holiday-greeting-lines">'
                 f'<span>{escape(lines[0])}</span>'
                 f'<span class="holiday-greeting-sub">{escape(lines[1])}</span>'
@@ -349,5 +350,5 @@ def greeting_html():
             )
             out.append(f'<div class="holiday-greeting" data-for="{h["key"]}" data-lines="2">{body}</div>')
         else:
-            out.append(f'<div class="holiday-greeting" data-for="{h["key"]}">{h["emoji"]} {escape(h["greeting"])}</div>')
+            out.append(f'<div class="holiday-greeting" data-for="{h["key"]}">{escape(h["greeting"])}</div>')
     return "".join(out)

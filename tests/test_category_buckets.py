@@ -87,6 +87,8 @@ class StageOrder(unittest.TestCase):
         section = html.split(f'data-date="{day.date().isoformat()}"', 1)[1].split("</section>", 1)[0]
         names = [n for n in re.findall(r">([^<>]+)</a>", section) if n in {s[0] for s in shows}]
         self.assertEqual(names, ["Early Musical", "Zulu Solo Play", "Bravo Showcase", "Alpha Musical", "Late Solo Play"])
+        runs = {n for n in {s[0] for s in shows} if re.search(r'<li [^>]*data-run="1"[^>]*>(?:(?!</li>).)*' + n, section, re.S)}
+        self.assertEqual(runs, {"Early Musical", "Alpha Musical"})   # last at their start time when sorted by hour
 
 
 class HubLinks(unittest.TestCase):

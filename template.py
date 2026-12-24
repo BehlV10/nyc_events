@@ -63,6 +63,7 @@ from lgbtq import is_lgbtq_event
 from newsletter import PAGE_SLUG as NEWSLETTER_SLUG, newsletter_signup_html
 import area_pick
 import clean_layout
+from pro_games import is_pro_game
 import ux_home
 from light_theme import LIGHT_THEME_CSS
 from static_art import art_url
@@ -1049,7 +1050,7 @@ def _featured_guides(today=None):
 def _featured_guides_html(today=None):
     cats = "".join(
         f'<div class="useful-cat useful-featured" style="margin-bottom:12px"><div class="useful-cat-head" style="color:{color}">'
-        f'<span class="chip-icon">{icon} </span>{escape(label)}</div><ul>'
+        f'{escape(label)}</div><ul>'
         + "".join(f'<li><a href="{href}">{escape(text)}</a></li>' for href, text in links)
         + "</ul></div>"
         for icon, label, color, links in _featured_guides(today)
@@ -2656,6 +2657,90 @@ def _drop_misdated_aggregator_listings(buckets, window_days=21):
     return dropped
 
 
+_GAP_SOURCE_RE = re.compile(r"(?i)^thotyssey\b")
+_GAP_KINDS = (("karaoke", r"karaoke|queeraoke|karao-kiki"), ("bingo", r"\bbingo"), ("trivia", r"trivia|triviya"), ("piano", r"\bpiano|pianist|sing-?along"),
+              ("brunch", r"brunch"), ("comedy", r"stand-?up|comedy"), ("game", r"game night|gayme|smash bros"), ("viewing", r"viewing party"))
+_GAP_STOP = set("""the and with for at in on of by new year years eve day nye christmas xmas holiday party parties night nights nightclub club bar lounge dance dancing dj djs
+    show shows host hosts hosted hosting spin spins present presents presented featuring feat live music performs perform weekly special guest guests open tba nyc york brooklyn queens
+    hells kitchen gogo boys drag queen queens plus other rotating include latin free entry tonight from more their this that over all every saturday saturdays friday fridays sunday sundays
+    monday mondays tuesday tuesdays wednesday wednesdays thursday thursdays 2026 2027 room downstairs upstairs celebration gay queer""".split())
+_GAP_DAYS = re.compile(r"(?i)\b(mon|tues|wednes|thurs|fri|satur|sun)days?\b")
+_GAP_NYE = re.compile(r"(?i)\bnye\b|new year'?s? ?eve")
+
+
+def _gap_words(text, venue_words):
+    return {w for w in re.findall(r"[a-z0-9]{3,}", _strip_accents((text or "").lower()).replace("'", ""))} - _GAP_STOP - venue_words
+
+
+def _gap_kind(text):
+    return next((k for k, rx in _GAP_KINDS if re.search(rx, text or "", re.I)), None)
+
+
+def _gap_venue(e):
+    return _memo(e, "_m_gapv", lambda: re.sub(r"\(.*?\)", "", _strip_accents((e.get("venue") or "").lower()).replace("'", "").replace("’", "")))
+
+
+def _gap_same_place(a, b):
+    va, vb = _gap_venue(a), _gap_venue(b)
+    if va and vb and not set(re.findall(r"\w+", va)) & set(re.findall(r"\w+", vb)):
+        return False
+    if "boxers" in va and "boxers" in vb:
+        return ("hk" in va.split()) == ("hk" in vb.split())
+    drop = {"hk", "nyc", "new", "york", "ny", "bar", "club", "the", "inn"}
+    wa, wb = sorted(([w for w in re.findall(r"\w+", v) if w not in drop] for v in (va, vb)), key=len)
+    # "Lips" is "Lips Drag Queen ShowPalace"; "Good Room" isn't "Good Judy"; "Metropolitan" isn't the museum
+    if not wa or wb[:len(wa)] != wa or set(wb[len(wa):]) & {"museum", "opera", "library", "church", "garden", "pool", "city", "park"}:
+        return False
+    ga, gb = _cached_geo(a), _cached_geo(b)
+    return not (ga and gb and ga.get("lat") and gb.get("lat")) or \
+        abs(ga["lat"] - gb["lat"]) <= DISTINCT_PIN_DEG and abs(ga["lng"] - gb["lng"]) <= DISTINCT_PIN_DEG
+
+
+def _gap_already_listed(e, other):
+    """Is `other`, at the same bar, the night Thotyssey's `e` describes? Titles rarely match ("Friday at Rawhide" is the
+    bar's "FRIDAY NIGHT 01.01.27"), so this goes by start time, kind of night, and the names in both."""
+    te, to = _event_local_time(e), _event_local_time(other)
+    if not te or not to:
+        return False
+    apart = abs((te - to).total_seconds()) / 60
+    if other.get("_time_unknown"):
+        apart = 0 if (te - timedelta(hours=6)).date() == to.date() else 999
+    if apart > 300:
+        return False
+    name, oname = e.get("name") or "", other.get("name") or ""
+    if _GAP_NYE.search(name) and _GAP_NYE.search(oname):
+        return True
+    kind, okind = _gap_kind(name), _gap_kind(oname)
+    if kind and okind:
+        return kind == okind and apart <= 150
+    vw = _gap_words(e.get("venue"), set()) | _gap_words(other.get("venue"), set())
+    if _gap_words(f"{name} {e.get('description')}", vw) & _gap_words(oname, vw):
+        return True
+    if kind or okind or _GAP_NYE.search(name) and not re.search(r"(?i)new year", oname):
+        return False   # the bar's usual Thursday is not its New Year's Eve party; karaoke upstairs is not the DJ downstairs
+    days = {d.lower() for d in _GAP_DAYS.findall(name)}
+    plain = not _gap_words(re.sub(r"(?i) at .*", "", name), vw)   # "Friday at ...", "DJ night at ..."
+    return apart <= 45 or apart <= 150 and (plain or bool(days & {d.lower() for d in _GAP_DAYS.findall(oname)}))
+
+
+def _drop_filled_gaps(buckets):
+    """Thotyssey lists every queer bar in the city by hand. Keep only the nights no other source has."""
+    dropped = 0
+    for day, events in list(buckets.items()):
+        mine = [e for e in events if _GAP_SOURCE_RE.search(e.get("_source_venue") or "")]
+        if not mine:
+            continue
+        near = [o for d in (day - timedelta(days=1), day, day + timedelta(days=1)) for o in buckets.get(d, ())
+                if o.get("venue") and not o.get("film_only") and not _GAP_SOURCE_RE.search(o.get("_source_venue") or "")]
+        gone = set()
+        for e in mine:
+            if any(_gap_same_place(e, o) and _gap_already_listed(e, o) for o in near):
+                gone.add(id(e))
+        buckets[day] = [e for e in events if id(e) not in gone]
+        dropped += len(gone)
+    return dropped
+
+
 # Sister rooms a few doors apart that share artists, owners and a TicketWeb account: a show at
 # one is never the same show at the other, though their pins nearly touch.
 NEIGHBOR_VENUE_PAIRS = ({"small", "mezzrow"},)
@@ -3785,7 +3870,9 @@ def group_by_date(results, include_film_only=False):
                 existing_cat = None  # health/injury screenings (balance, fall-risk, cancer) aren't movies
             if existing_cat == "theater" and _is_keyword_feed(r) and _title_says_otherwise(e.get("name"), entry["venue"]):
                 existing_cat = None  # the drag-show search also returns Dungeons & Dragons nights
-            if is_utility_event(e.get("name")) or "cozymeal" in (r.get("venue") or "").lower():
+            if is_pro_game(e.get("name")):
+                entry["category"] = "sports"
+            elif is_utility_event(e.get("name")) or "cozymeal" in (r.get("venue") or "").lower():
                 entry["category"] = "services"
             elif is_kid_family_event(e.get("name"), entry["venue"]):
                 entry["category"] = "family"
@@ -3857,6 +3944,7 @@ def group_by_date(results, include_film_only=False):
                 else:
                     buckets.setdefault(key, []).append(entry)
     _drop_misdated_aggregator_listings(buckets)
+    _drop_filled_gaps(buckets)
     word_freq = title_word_freq([e for evs in buckets.values() for e in evs])
     for date_key, events in list(buckets.items()):
         events.sort(key=event_sort_key)
@@ -3942,6 +4030,13 @@ def get_seasonal_theme(dt):
     The holiday list, dates and palettes live in holiday_themes.py."""
     h = holiday_on(dt.date() if isinstance(dt, datetime) else dt)
     return (h["key"], h["emoji"], h["label"]) if h else (None, None, None)
+
+
+def is_featured_pick(e, hl, runs):
+    """True for a pick that opens its hour on the home page. A show that plays night after night gets the gold row
+    like any pick but stays at its own time, unless its highlights.json entry says "feature_run": true."""
+    return bool(hl) and (bool(hl.get("feature_run")) or run_key(e) not in runs
+                         or (e.get("category") or "").lower() not in SHOW_RUN_CATEGORIES)
 
 
 def _load_highlights(filename=None):
@@ -4252,7 +4347,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
             if s_clean not in v_clean and v_clean not in s_clean:
                 presenter = source
 
-        community_badge = ' <span class="badge-community" title="Community submitted event">👤 Community</span>' if e.get("_is_community") else ""
+        community_badge = ' <span class="badge-community" title="Community submitted event">Community</span>' if e.get("_is_community") else ""
 
         if venue and e.get("_venue_slug"):
             venue_html = (f'<a class="venue-link" href="venues/{e["_venue_slug"]}/" title="Upcoming events at {escape(venue)}">'
@@ -4277,12 +4372,12 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
         desc = raw_desc[:180]
         desc_html = f'<div class="desc">{escape(desc)}</div>' if desc else ""
         is_guestlist = _is_event_guestlist(e)
-        guestlist_badge = '<span class="badge-guestlist" title="Free club guestlist or RSVP entry">🎟️ Guestlist</span>' if is_guestlist else ""
+        guestlist_badge = '<span class="badge-guestlist" title="Free club guestlist or RSVP entry">Guestlist</span>' if is_guestlist else ""
         is_meetup = "meetup.com" in (e.get("url") or "").lower()
         meetup_badge = '<span class="badge-meetup" title="Meetup group event">Meetup</span>' if is_meetup else ""
         special = special_note(f'{e.get("name") or ""} {e.get("description") or ""}') if cat != "deals" else None
         if special:
-            guestlist_badge += f'<span class="badge-special" title="Special: {escape(special)}">🏷 {escape(special)}</span>'
+            guestlist_badge += f'<span class="badge-special" title="Special: {escape(special)}">{escape(special)}</span>'
         free_flag = "true" if is_free else "false"
         # No epoch for an unknown time: it would read as "started at midnight" and hide the event.
         epoch_attr = f' data-epoch="{int(e["_time"].timestamp())}"' if e.get("_time") and not e.get("_time_unknown") else ''
@@ -4311,8 +4406,8 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
         hl_class = (" highlighted spotlight" if hl.get("spotlight") else " highlighted") if hl else ""
         hl_attr = ' data-highlight="true"' if hl else ""
         b_text = (hl.get("badge") or "Editor's Pick") if hl else ""
-        hl_badge = f'<span class="badge-highlight">✨ {escape(b_text.replace("✨", "").strip())}</span>' if hl else ""
-        hl_note = f'<div class="curator-note"><span class="note-label">Why we picked it:</span> {escape(hl["note"])}</div>' if (hl and hl.get("note")) else ""
+        hl_badge = f'<span class="badge-highlight">{escape(b_text.replace("✨", "").strip())}</span>' if hl else ""
+        hl_note = f'<div class="curator-note"><span class="note-label">Why we picked it:</span> {clean_layout.note_text(hl["note"])}</div>' if (hl and hl.get("note")) else ""
         body_desc = hl_note or desc_html
 
         # Flags are emitted only when true (the page tests `=== 'true'`), and nothing that the
@@ -4326,10 +4421,14 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
             flag_attrs += (f' data-e="{slug}"' if slug else "") + (' data-pic="1"' if has_pic else "")
             # The organizer's link isn't about this one event, so Share sends our page instead
             flag_attrs += ' data-sp="1"' if slug and not event_pages.own_link(e.get("url"), links) else ""
+        if clean and run_key(e) in show_runs:   # goes last at its start time in the by-hour view (clean_layout.py)
+            flag_attrs += ' data-run="1"'
+        if clean and is_featured_pick(e, hl, show_runs):
+            flag_attrs += ' data-feature="1"'
         li_class = ("event soldout" if avail else "event") + hl_class
         rendered_cards.append({
             "main": f'{raw_title} {venue} {source if not _is_aggregator_source(source) else ""} {presenter} {sub_name or ""} '
-                    f'{city_labels.get(city, "")} {cat} {bucket} {MUSIC_GENRES[genre]["label"] if genre else ""}',
+                    f'{city_labels.get(city, "")} {cat} {bucket} {MUSIC_GENRES[genre]["label"] if genre else ""} {ux_home.meetup_group_name(e)}',
             "more": desc,
             "flags": [f for f, on in (("free", is_free), ("pick", hl), ("lgbtq", "data-lgbtq" in flag_attrs),
                                       ("under20", (ux_home.lowest_price(eff_price, free_kind) or 0) < 20 and "data-price" in flag_attrs),
@@ -4378,6 +4477,10 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
             bucket_events = sorted(bucket_events, key=lambda e: (
                 bool(avail_of(e)),
                 *((*_day_order(e)[:3], repeat_rank(e, show_runs, recurring_keys)) if bname == "Stage" else ())))
+            if clean:
+                bucket_events = clean_layout.picks_first(
+                    bucket_events, lambda e: is_featured_pick(e, _get_event_highlight(e, highlights), show_runs),
+                    lambda e: (bool(avail_of(e)), *_day_order(e)[:2], e["_time"].replace(minute=0, second=0, microsecond=0) if e.get("_time") else None))
             ux_home.mark_repeat_shows(bucket_events, "s")
             items = "\n".join(render_event(e) for e in bucket_events)
             bucket_blocks.append(f'''
@@ -4563,7 +4666,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
                         for n, u in pairs
                     )
                     parts.append(
-                        f'<div class="useful-cat"><div class="useful-cat-head" style="color:{color}">{icon} {escape(cat)}</div><ul>{link_items}</ul></div>'
+                        f'<div class="useful-cat"><div class="useful-cat-head" style="color:{color}">{escape(cat)}</div><ul>{link_items}</ul></div>'
                     )
                 useful_block = f'''
         <div class="useful-inner">
@@ -4605,15 +4708,6 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
             recurring_count += 1
         else:
             once_count += 1
-
-    def _bucket_icon_row(bucket_name):
-        cats = dict(CATEGORY_BUCKETS).get(bucket_name, [])
-        icons = []
-        for c in cats:
-            icon = CATEGORY_STYLES[c][1] if c in CATEGORY_STYLES else None
-            if icon and icon not in icons:
-                icons.append(icon)
-        return " ".join(icons) or CATEGORY_STYLES["other"][1]
 
     genre_counts = {g: 0 for g in MUSIC_GENRES}
     for e in all_events_flat:
@@ -4662,7 +4756,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     bucket_boxes = "\n".join(
         f'''<label class="chk">
             <input type="checkbox" class="cat-chk" value="{escape(b)}"{"" if b in DEFAULT_UNCHECKED_BUCKETS else " checked"}>
-            <span><span class="chip-icon">{_bucket_icon_row(b)} </span>{escape(b)} <span class="count">{bucket_counts.get(b, 0)}</span></span>
+            <span>{escape(b)} <span class="count">{bucket_counts.get(b, 0)}</span></span>
           </label>''' + sub_panels.get(b, "")
         for b in bucket_order
     )
@@ -4714,7 +4808,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
         banner_title_text = escape(cfg.title)
         banner_home_href = f"/{cfg.slug}/"
         area_heading = escape(cfg.region_heading)
-        all_areas_label = f"📍 All {escape(cfg.short_name)}"
+        all_areas_label = f"All {escape(cfg.short_name)}"
         loc_chip_items = [f'<button type="button" class="loc-chip active" data-city="all">{all_areas_label}</button>']
         for c in city_order:
             if c == "citywide":
@@ -4728,7 +4822,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
         banner_title_text = 'NYC Fun Events'
         banner_home_href = '/'
         area_heading = "Borough / Area"
-        location_chips_html = '''<button type="button" class="loc-chip active" data-city="all">📍 All Boroughs</button>
+        location_chips_html = '''<button type="button" class="loc-chip active" data-city="all">All Boroughs</button>
         <button type="button" class="loc-chip" data-city="manhattan"><span class="city-dot" style="background:#5d9bff"></span>Manhattan</button>
         <button type="button" class="loc-chip" data-city="brooklyn"><span class="city-dot" style="background:#e05a6b"></span>Brooklyn</button>
         <button type="button" class="loc-chip" data-city="queens"><span class="city-dot" style="background:#f29e4c"></span>Queens</button>
@@ -6244,7 +6338,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
   .seo-directory {{ margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border); line-height: 1.9; }}
   .seo-directory h2 {{ font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; margin: 0 0 6px; color: var(--fg); }}
   .seo-directory p {{ margin: 0 auto; max-width: 980px; }}
-  .seo-directory a {{ color: var(--muted); text-decoration: none; white-space: nowrap; }}
+  .seo-directory a {{ color: var(--muted); text-decoration: none; display: inline-block; max-width: 100%; }}
   .seo-directory a:hover {{ color: var(--accent); text-decoration: underline; }}
 
   /* Mobile Responsive */
@@ -7874,19 +7968,19 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
       <div class="filter-group">
         <label class="free-toggle" for="free-only-chk">
           <input type="checkbox" id="free-only-chk">
-          <span><span class="chip-icon">✨ </span>Free events only</span>
+          <span>Free events only</span>
         </label>
         <label class="lgbtq-toggle" for="lgbtq-only-chk">
           <input type="checkbox" id="lgbtq-only-chk">
-          <span><span class="chip-icon">🏳️‍🌈 </span>LGBTQ+ events only</span>
+          <span>LGBTQ+ events only</span>
         </label>
         <label class="free-toggle" for="picks-only-chk">
           <input type="checkbox" id="picks-only-chk">
-          <span><span class="chip-icon">⭐ </span>Highlights only</span>
+          <span>Highlights only</span>
         </label>
         <label class="soldout-skip-toggle" for="skip-soldout-chk" title="Hides sold-out shows, waitlists and full RSVPs. Searching or viewing My Schedule still shows them.">
           <input type="checkbox" id="skip-soldout-chk" checked>
-          <span><span class="chip-icon">🚫 </span>Skip sold-out events</span>
+          <span>Skip sold-out events</span>
         </label>
       </div>
       <div class="filter-group">
@@ -7924,13 +8018,13 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
           <button type="button" data-when="tomorrow">Tomorrow</button>
           <button type="button" data-when="weekend"><span class="only-wide">This weekend</span><span class="only-phone">Weekend</span></button>
           <button type="button" data-when="week">Next 7 days</button>
-          <button type="button" id="cal-toggle" aria-expanded="false"><span class="chip-icon">📅 </span><span class="only-wide">Pick date</span><span class="only-phone">Date</span></button>
-          <button type="button" id="timeframe-toggle-btn" aria-expanded="false" title="Only show events that start between certain hours"><span class="chip-icon">⏱️ </span>Time of day</button>
+          <button type="button" id="cal-toggle" aria-expanded="false"><span class="only-wide">Pick date</span><span class="only-phone">Date</span></button>
+          <button type="button" id="timeframe-toggle-btn" aria-expanded="false" title="Only show events that start between certain hours">Time of day</button>
           <button type="button" class="chip chip-time-custom" id="quick-custom-time-chip" style="display:none;" title="Click to clear timeframe filter"><span id="active-timeframe-label"></span> <span class="chip-icon" style="margin-left:4px;">✕</span></button>
           <span id="week-label" class="sr-only" aria-live="polite">Today, {today.strftime("%b %d")}</span>
         </div>
         <div class="quick-row" role="group" aria-label="Quick filters">
-          <button type="button" class="quick-btn only-phone" id="area-toggle" aria-expanded="false" aria-controls="location-chips"><span class="chip-icon">📍</span><span id="area-label">Area</span> ▾</button>
+          <button type="button" class="quick-btn only-phone" id="area-toggle" aria-expanded="false" aria-controls="location-chips"><span id="area-label">Area</span> ▾</button>
           <button type="button" class="quick-btn only-phone" id="mobile-filter-toggle">Filters <span id="mobile-filter-badge" class="count"></span></button>
           <button type="button" class="quick-btn" id="quick-free" aria-pressed="false">Free</button>
           <button type="button" class="quick-btn" id="quick-under20" aria-pressed="false" title="Free, or from under $20. Events with no listed price are left out.">Under $20</button>
@@ -7945,7 +8039,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
         <div class="timeframe-popover-head">
           <label class="timeframe-toggle" for="timeframe-enable-chk">
             <input type="checkbox" id="timeframe-enable-chk">
-            <span><span class="chip-icon">⏱️ </span>Starting between</span>
+            <span>Starting between</span>
           </label>
           <button type="button" class="btn-clear-time-range" id="btn-clear-time-window">Clear</button>
         </div>
@@ -8014,8 +8108,8 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
             <span class="map-hint">· Pins update with your date &amp; filters</span>
           </div>
           <div class="map-header-actions">
-            <button type="button" id="map-label-toggle-btn" class="map-tool-btn" title="Show venue names on pins">🔢 Numbers Only</button>
-            <button type="button" id="map-recenter-btn" class="map-tool-btn" title="Center map on {site_place}">🎯 Center {site_place}</button>
+            <button type="button" id="map-label-toggle-btn" class="map-tool-btn" title="Show venue names on pins">Numbers Only</button>
+            <button type="button" id="map-recenter-btn" class="map-tool-btn" title="Center map on {site_place}">Center {site_place}</button>
           </div>
         </div>
         <div id="pin-hint" class="pin-hint" hidden>
@@ -8038,7 +8132,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
         <p id="no-events-text"></p>
         <p id="no-events-hint" class="no-events-hint">Check your filters (area, category, date or search), or try another day.</p>
         <div id="no-events-actions" style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap;">
-          <button type="button" class="chip" id="no-events-week-btn">📅 View Next 7 Days</button>
+          <button type="button" class="chip" id="no-events-week-btn">View Next 7 Days</button>
           <button type="button" class="chip" id="no-events-all-btn">All Upcoming</button>
           <button type="button" class="chip" id="no-events-reset-btn" style="display: none;">↺ Reset All Filters</button>
         </div>
@@ -8106,10 +8200,10 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
 
       <div class="modal-tabs" role="tablist">
         <button type="button" class="modal-tab active" id="tab-btn-event" role="tab" aria-selected="true">
-          <span>📅</span> Add an Event
+          Add an Event
         </button>
         <button type="button" class="modal-tab" id="tab-btn-venue" role="tab" aria-selected="false">
-          <span>📍</span> Suggest a Venue
+          Suggest a Venue
         </button>
       </div>
 
@@ -8170,18 +8264,18 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
                 Category <span class="req">*</span>
               </label>
               <select id="ev-category" name="category" class="form-select" required>
-                <option value="music">🎵 Music / Concert</option>
-                <option value="comedy">🎙️ Comedy</option>
-                <option value="theater">🎭 Stage &amp; Theater</option>
-                <option value="dance">💃 Dance / Social</option>
-                <option value="clubbing">🪩 Clubbing &amp; DJ</option>
-                <option value="art">🎨 Art &amp; Gallery</option>
-                <option value="food">🍷 Food &amp; Drink</option>
-                <option value="fitness">🏃 Fitness &amp; Outdoors</option>
-                <option value="books">📚 Books &amp; Talks</option>
-                <option value="gaming">🎲 Trivia &amp; Games</option>
-                <option value="community">🤝 Community &amp; Pop-up</option>
-                <option value="other" selected>✨ Other</option>
+                <option value="music">Music / Concert</option>
+                <option value="comedy">Comedy</option>
+                <option value="theater">Stage &amp; Theater</option>
+                <option value="dance">Dance / Social</option>
+                <option value="clubbing">Clubbing &amp; DJ</option>
+                <option value="art">Art &amp; Gallery</option>
+                <option value="food">Food &amp; Drink</option>
+                <option value="fitness">Fitness &amp; Outdoors</option>
+                <option value="books">Books &amp; Talks</option>
+                <option value="gaming">Trivia &amp; Games</option>
+                <option value="community">Community &amp; Pop-up</option>
+                <option value="other" selected>Other</option>
               </select>
             </div>
             <div class="form-row">
@@ -8190,7 +8284,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
               </label>
               <div class="price-input-row">
                 <input type="text" id="ev-price" name="price" class="form-input" placeholder="e.g., Free or $15">
-                <button type="button" id="btn-quick-free" class="btn-pill-free">✨ Free</button>
+                <button type="button" id="btn-quick-free" class="btn-pill-free">Free</button>
               </div>
             </div>
           </div>
@@ -8215,12 +8309,12 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
             <button type="button" class="btn-cancel" id="btn-cancel-submit">Cancel</button>
             <button type="submit" class="btn-primary-submit" id="btn-submit-action">
               <span class="btn-text">Publish Event ↗</span>
-              <span class="btn-spinner" style="display:none;">⏳ Adding...</span>
+              <span class="btn-spinner" style="display:none;">Adding...</span>
             </button>
           </div>
 
           <div class="form-footer-note">
-            <span>🛡️ Submissions are instantly verified and added to the live schedule.</span>
+            <span>Submissions are instantly verified and added to the live schedule.</span>
           </div>
         </form>
       </div>
@@ -8258,16 +8352,16 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
                 Primary Genre / Type
               </label>
               <select id="vn-category" name="category" class="form-select">
-                <option value="music" selected>🎵 Live Music &amp; Concerts</option>
-                <option value="comedy">🎙️ Comedy</option>
-                <option value="theater">🎭 Stage &amp; Theater</option>
-                <option value="dance">💃 Dance / Social</option>
-                <option value="clubbing">🪩 Clubbing &amp; DJ</option>
-                <option value="food">🍺 Brewery / Bar / Food</option>
-                <option value="books">📚 Books &amp; Talks</option>
-                <option value="art">🎨 Gallery &amp; Art Space</option>
-                <option value="community">🤝 Community &amp; Pop-up</option>
-                <option value="other">✨ Other</option>
+                <option value="music" selected>Live Music &amp; Concerts</option>
+                <option value="comedy">Comedy</option>
+                <option value="theater">Stage &amp; Theater</option>
+                <option value="dance">Dance / Social</option>
+                <option value="clubbing">Clubbing &amp; DJ</option>
+                <option value="food">Brewery / Bar / Food</option>
+                <option value="books">Books &amp; Talks</option>
+                <option value="art">Gallery &amp; Art Space</option>
+                <option value="community">Community &amp; Pop-up</option>
+                <option value="other">Other</option>
               </select>
             </div>
           </div>
@@ -8292,12 +8386,12 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
             <button type="button" class="btn-cancel" id="btn-cancel-venue">Cancel</button>
             <button type="submit" class="btn-primary-submit" id="btn-submit-venue">
               <span class="btn-text">Submit Suggestion ↗</span>
-              <span class="btn-spinner" style="display:none;">⏳ Submitting...</span>
+              <span class="btn-spinner" style="display:none;">Submitting...</span>
             </button>
           </div>
 
           <div class="form-footer-note">
-            <span>💡 Suggested venues are reviewed and plugged into our automated 30-minute scrapers!</span>
+            <span>Suggested venues are reviewed and plugged into our automated 30-minute scrapers!</span>
           </div>
         </form>
       </div>
@@ -8672,7 +8766,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
           }} else if (timeTo !== null) {{
             label = `Until ${{formatMinutesToLabel(timeTo)}}`;
           }}
-          activeTimeframeLabel.textContent = `⏱️ ${{label}}`;
+          activeTimeframeLabel.textContent = `${{label}}`;
           quickCustomTimeChip.style.display = 'inline-flex';
         }} else {{
           quickCustomTimeChip.style.display = 'none';
@@ -9016,8 +9110,8 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
           ? `${{fmtShort(parseISO(rangeStart))}} – ${{fmtShort(parseISO(rangeEnd))}}`
           : (timeFilter === 'day' ? fmtShort(anchor) : '');
         const phoneWeek = timeFilter === 'week' ? '7 days' : '';   // the phone keeps "Next 7 days" in the Filters sheet
-        if (picked) calToggle.textContent = `📅 ${{picked}}`;
-        else calToggle.innerHTML = `<span class="only-wide">📅 Pick date</span><span class="only-phone">📅 ${{phoneWeek || 'Date'}}</span>`;
+        if (picked) calToggle.textContent = `${{picked}}`;
+        else calToggle.innerHTML = `<span class="only-wide">Pick date</span><span class="only-phone">${{phoneWeek || 'Date'}}</span>`;
         calToggle.classList.toggle('phone-on', !!phoneWeek);
         calToggle.classList.toggle('active', !!picked);
       }}
@@ -10742,11 +10836,11 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
       const isMobile = window.innerWidth <= 860 && !glMap;  // the vector map keeps one setting for every screen
       if (isMobile) {{
         const namesOn = mapEl.classList.contains('show-pin-names-mobile');
-        mapLabelToggleBtn.textContent = namesOn ? '🏷️ Names: On' : '🔢 Numbers Only';
+        mapLabelToggleBtn.textContent = namesOn ? 'Names: On' : 'Numbers Only';
         mapLabelToggleBtn.title = namesOn ? 'Switch to compact numbers only' : 'Show venue names on pins';
       }} else {{
         const namesOff = mapEl.classList.contains('hide-pin-names');
-        mapLabelToggleBtn.textContent = namesOff ? '🔢 Numbers Only' : '🏷️ Names: On';
+        mapLabelToggleBtn.textContent = namesOff ? 'Numbers Only' : 'Names: On';
         mapLabelToggleBtn.title = namesOff ? 'Show venue names on pins' : 'Switch to compact numbers only';
       }}
     }}
@@ -11021,10 +11115,10 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
         <div class="what">
           <a href="${{escapeHTML(ev.url || '#')}}" target="_blank" rel="noopener">${{escapeHTML(ev.name)}}</a>
           ${{priceTag}}
-          <span class="cat-pill" style="--cat-c:#4ade80; background:#4ade8018; border-color:#4ade8033; color:#4ade80">✨ Added Just Now</span>
+          <span class="cat-pill" style="--cat-c:#4ade80; background:#4ade8018; border-color:#4ade8033; color:#4ade80">Added Just Now</span>
           <div class="venue-tag">
             <a class="venue-link" href="${{mapsUrl}}" target="_blank" rel="noopener">${{escapeHTML(ev.venue)}}</a>
-            <span class="badge-community">👤 Community</span>
+            <span class="badge-community">Community</span>
           </div>
         </div>
       `;
@@ -11165,7 +11259,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
         }}
 
         // Submissions are checked by hand before they're published, so the event isn't shown here yet.
-        showFormStatus('🎉 Thanks! We got your event. We check each one by hand, and it will be on the site once it’s approved, usually within a day.', 'success');
+        showFormStatus('Thanks! We got your event. We check each one by hand, and it will be on the site once it’s approved, usually within a day.', 'success');
 
         setTimeout(() => {{
           closeSubmitModal();
@@ -11288,7 +11382,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
           return;
         }}
 
-        showVenueFormStatus('🎉 Venue suggestion received! Thank you for helping {site_name} grow.', 'success');
+        showVenueFormStatus('Venue suggestion received! Thank you for helping {site_name} grow.', 'success');
 
         setTimeout(() => {{
           closeSubmitModal();

@@ -679,7 +679,7 @@
   },
   {
    "slug": "lic-board-games",
-   "category": "community"
+   "category": "gaming"
   },
   {
    "slug": "nyc-photographers",
@@ -1199,7 +1199,7 @@
   },
   {
    "slug": "boardgame-icebreakers",
-   "category": "community"
+   "category": "gaming"
   },
   {
    "slug": "williamsburg-poker-club-the-best-and-most-fun-poker-game",
@@ -2332,6 +2332,224 @@
   {
    "slug": "meetup-group-lgvqnhdl",
    "category": "family"
+  },
+  {
+   "slug": "thebrooklynthirdspace",
+   "category": "gaming"
+  },
+  {
+   "slug": "nyc-vtes",
+   "category": "gaming"
+  },
+  {
+   "slug": "pints-and-prose-irish-book-club",
+   "category": "books"
+  },
+  {
+   "slug": "comics-and-conversation",
+   "category": "books"
+  },
+  {
+   "slug": "downtown-jane-austen-meetup-for-austenites",
+   "category": "books"
+  },
+  {
+   "slug": "nyc-scifi-book-club",
+   "category": "books"
+  },
+  {
+   "slug": "novelsofnewyork",
+   "category": "books"
+  },
+  {
+   "slug": "theartmeetup",
+   "category": "books"
+  },
+  {
+   "slug": "ny-phoenix",
+   "category": "books"
+  },
+  {
+   "slug": "bad-movie-night-brooklyn",
+   "category": "film"
+  },
+  {
+   "slug": "bhakti-center-programs",
+   "category": "music"
+  },
+  {
+   "slug": "unsettled-scores",
+   "category": "music"
+  },
+  {
+   "slug": "nycbrights",
+   "category": "art"
+  },
+  {
+   "slug": "brooklyn-indoor-pickup-soccer",
+   "category": "sports"
+  },
+  {
+   "slug": "new-york-touch-football-meetup-group",
+   "category": "sports"
+  },
+  {
+   "slug": "alleypondtennis",
+   "category": "sports"
+  },
+  {
+   "slug": "sharethehealth",
+   "category": "outdoors"
+  },
+  {
+   "slug": "vegetarian-nyc",
+   "category": "food"
+  },
+  {
+   "slug": "new-york-coffee-and-conversation-sharing-meetup-group",
+   "category": "food"
+  },
+  {
+   "slug": "downtown-seido-karate",
+   "category": "family"
+  },
+  {
+   "slug": "talk-to-strangers-brooklyn",
+   "category": "community"
+  },
+  {
+   "slug": "random-side-quests",
+   "category": "community"
+  },
+  {
+   "slug": "philosophy101",
+   "category": "community"
+  },
+  {
+   "slug": "circulus-latinus-noveboracensis",
+   "category": "community"
+  },
+  {
+   "slug": "english-speaking-practice-nyc",
+   "category": "community"
+  },
+  {
+   "slug": "nycrussian",
+   "category": "community"
+  },
+  {
+   "slug": "new-york-intellectual-conversations",
+   "category": "community"
+  },
+  {
+   "slug": "ethicalnyc",
+   "category": "community"
+  },
+  {
+   "slug": "world-history-enthusiast",
+   "category": "community"
+  },
+  {
+   "slug": "xr-motion-meetup",
+   "category": "community"
+  },
+  {
+   "slug": "nycsinglesboardgames",
+   "category": "gaming"
+  },
+  {
+   "slug": "new-york-come-eat-drink-dance-and-socialize-meetup-group",
+   "category": "gaming"
+  },
+  {
+   "slug": "dungeons-and-dragons-5e-for-beginners",
+   "category": "gaming"
+  },
+  {
+   "slug": "new-york-tango-meetup-group",
+   "category": "dance"
+  },
+  {
+   "slug": "nyc-anime-collective",
+   "category": "gaming"
+  },
+  {
+   "slug": "nyc-connects-social",
+   "category": "dance"
+  },
+  {
+   "slug": "mochagirlsreadharlem",
+   "category": "books"
+  },
+  {
+   "slug": "astoria-board-games-meetup",
+   "category": "gaming"
+  },
+  {
+   "slug": "bronx-c-l-meetup",
+   "category": "art"
+  }
+ ],
+ "excluded": [
+  {
+   "slug": "lovemaze",
+   "reason": "paid speed dating / singles promos"
+  },
+  {
+   "slug": "romantic-cooking-club",
+   "reason": "paid singles promos"
+  },
+  {
+   "slug": "singles-by-neighborhood",
+   "reason": "singles promos"
+  },
+  {
+   "slug": "social-events-in-nyc",
+   "reason": "multi-group singles/speed-dating mirror"
+  },
+  {
+   "slug": "i-love-art-trivia-museums-nyc-events",
+   "reason": "multi-group singles/speed-dating mirror"
+  },
+  {
+   "slug": "jewishprofessionalsnyc",
+   "reason": "multi-group singles/speed-dating mirror"
+  },
+  {
+   "slug": "make-new-friends-from-around-the-world",
+   "reason": "multi-group singles/speed-dating mirror"
+  },
+  {
+   "slug": "new-york-hikes-happy-hours-and-outdoor-adventures",
+   "reason": "multi-group singles/speed-dating mirror"
+  },
+  {
+   "slug": "contemporary-art-lovers",
+   "reason": "mostly speed-dating & singles parties"
+  },
+  {
+   "slug": "nysn-20s",
+   "reason": "speed dating / singles promo mirror"
+  },
+  {
+   "slug": "nysnevents",
+   "reason": "speed dating / singles promo mirror"
+  },
+  {
+   "slug": "nycevents",
+   "reason": "church services (The Rock Churches Queens)"
+  },
+  {
+   "slug": "staten-island-social-club-for-ladies",
+   "reason": "venues hidden from non-members"
+  },
+  {
+   "slug": "ny-manhunt-hunters-vs-runners",
+   "reason": "no specific venue/address (generic New York City placeholder)"
+  },
+  {
+   "slug": "retreatsaroundtheworld",
+   "reason": "worldwide events (Egypt, LA, DC), mostly outside NYC"
   }
  ]
 }

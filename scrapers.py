@@ -27,8 +27,10 @@ from bs4 import BeautifulSoup, XMLParsedAsHTMLWarning
 import editor_desk
 from scrape_run import RUN, Offline
 import nyc_geo
+from pro_games import is_pro_game
 from online_only import drop_online_only, online_only
 import travel_notes
+import listing_checks
 import venues_geo
 
 warnings.filterwarnings("ignore", category=XMLParsedAsHTMLWarning)
@@ -951,7 +953,16 @@ MUSIC_CATEGORIES = ("music", "clubbing", "dance")
 _FILM_EVENT_RE = re.compile(r"(?i)\bfilm (?:festival|fest|screening|night)s?\b|\bshort films?\b|\bscreening of\b")
 
 
+# Dances named for themselves, whatever room they are in: "Line Dancing at S.O.B.'s" was filed under music and "Weekly Swing
+# Dance Party" under clubs. "Line Dance Fitness" stays an exercise class.
+_FOLK_DANCE_RE = re.compile(
+    r"\bcontra ?(?:dances?|dancing)\b|\bcontra\b(?=!|$)|\bline ?(?:dances?|dancing)\b(?! (?:fitness|class))|\bsquare ?(?:dances?|dancing)\b|"
+    r"\benglish country (?:dances?|dancing)\b|\bbarn dance\b|\bc[eé]ilidh?\b|\bcountry swing\b|\bswing (?:dance party|practice)\b|\bwest coast swing (?:party|social)\b", re.I)
+
+
 def guess_category(text, default="community", venue=None, source_url=None):
+    if is_pro_game(text):
+        return "sports"
     if is_utility_event(text):
         return "services"
     if is_kid_family_event(text, venue):
@@ -980,6 +991,10 @@ def guess_category(text, default="community", venue=None, source_url=None):
         return "theater"
     if not text:
         return default
+    if default == "dance class":
+        return default
+    if default in ("dance", "community", "music", "clubbing", "party", "other") and _FOLK_DANCE_RE.search(text):
+        return "dance"
     t = _strip_non_film_screenings(_strip_theater_lookalikes(text.lower()))
     for cat, patterns in CATEGORY_KEYWORDS:
         for p in patterns:
@@ -1557,7 +1572,8 @@ def about_text(raw):
     `description`, which is short, printed on the cards and read when sorting events into categories."""
     if not raw:
         return None
-    text = str(raw).replace("\\n", " ").replace("\\r", " ").replace('\\"', '"')
+    # A page that cuts its text off mid-character leaves half of a fancy letter, which no file can be written with
+    text = re.sub("[\ud800-\udfff]", "", str(raw)).replace("\\n", " ").replace("\\r", " ").replace('\\"', '"')
     text = re.sub(r"<(?:style|script)\b.*?</(?:style|script)>", " ", text, flags=re.S | re.I)
     text = html.unescape(html.unescape(re.sub(r"<[^>]+>", " ", text)))
     text = re.sub(r"<[^>]+>|\*{2,}|_{2,}|`", " ", text)
@@ -3912,7 +3928,7 @@ def _use_box_office(ev, vname):
     return ev
 
 
-_KEY_PARAM_RE = re.compile(r"(?i)\b((?:api_?key|key|(?:access_?)?token|client_secret)=)[^&\s\"')]+")
+_KEY_PARAM_RE = re.compile(r"(?i)\b((?:api_?key|key|(?:access_?)?token|client_(?:secret|id))=)[^&\s\"')]+")
 _KEY_ENV_RE = re.compile(r"_(?:KEY|TOKEN)$")
 
 
@@ -4213,7 +4229,7 @@ def scrape_carnegie_hall_tm(_url, _ua):
                 "category": guess_category(name, cat, venue=vname),
             })
     except Exception as exc:
-        print(f"Error scraping Carnegie Hall TM: {exc}")
+        print(f"Error scraping Carnegie Hall TM: {hide_keys(exc)}")
     return events
 
 
@@ -4837,7 +4853,7 @@ def scrape_seatgeek_nyc(_url, _ua):
                 }, vname))
         except Exception as exc:
             failures += 1
-            print(f"  SeatGeek window {win_start} failed: {exc}")
+            print(f"  SeatGeek window {win_start} failed: {hide_keys(exc)}")
             if failures >= 3:
                 if not events:
                     raise
@@ -8309,6 +8325,22 @@ def scrape_nyc_parks_categories(url, ua, max_pages=4):
     return events
 
 
+_LONG_DATE_RE = re.compile(r"^(?:January|February|March|April|May|June|July|August|September|October|November|December)"
+                           r"\s+\d{1,2},\s+\d{4}$", re.IGNORECASE)
+
+
+def _nyc_for_free_place_and_hours(parts):
+    """(address or None, text from the first date on) of a card's text pieces: category, title, blurb, address,
+    dates, hours. The blurb is not searched: "2027” arrive in Times Square, where..." was once read as an address."""
+    first_date = next((i for i, p in enumerate(parts) if _LONG_DATE_RE.match(p)), None)
+    if first_date is None:
+        return None, ""
+    place = parts[first_date - 1] if first_date >= 3 else ""
+    if len(place) > 120 or place.endswith("…") or place.lower() == "multiple locations":
+        place = ""
+    return re.sub(r",\s*USA$", "", place).strip() or None, " | ".join(parts[first_date:])
+
+
 def scrape_nyc_for_free(url, ua):
     """NYC for FREE — curated free pop-up experiences, brand activations, and giveaways."""
     events = []
@@ -8341,7 +8373,10 @@ def scrape_nyc_for_free(url, ua):
             stamp_matches = re.findall(r"(\d{4}-\d{2}-\d{2})\|(\d{2}:\d{2})", raw_text)
             date_matches = re.findall(r"(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{1,2}),\s+(\d{4})", raw_text, re.IGNORECASE)
 
-            time_m = re.search(r"(\d{1,2})(?::(\d{2}))?\s*(am|pm)", raw_text, re.IGNORECASE)
+            place, hours_text = _nyc_for_free_place_and_hours([p.strip() for p in item.stripped_strings])
+            # Whole words only: "6390 Amboy Road" was read as 90 AM, and that error dropped every later card.
+            time_re = r"\b(1[0-2]|0?[1-9])(?::([0-5]\d))?\s*(am|pm)\b"
+            time_m = re.search(time_re, hours_text, re.IGNORECASE) or re.search(time_re, raw_text, re.IGNORECASE)
             hour = 12
             minute = 0
             if time_m:
@@ -8353,10 +8388,7 @@ def scrape_nyc_for_free(url, ua):
                 elif ampm == "am" and hour == 12:
                     hour = 0
 
-            addr_m = re.search(r"(\d+[^|]+(?:St|Ave|Rd|Blvd|Way|Dr|Lane|Place|Pl|Square|Sq|Parkway|Pkwy)[^|]*(?:NY|USA)?)", raw_text)
-            venue = addr_m.group(1).strip() if addr_m else "NYC Pop-up / Experience"
-            if len(venue) > 60:
-                venue = venue[:60]
+            venue = place or "NYC Pop-up / Experience"
 
             target_dates = []
             if stamp_matches:
@@ -8403,8 +8435,10 @@ def scrape_nyc_for_free(url, ua):
                     "price": "Free",
                     "category": guess_category(title, "community"),
                 })
-    except Exception:
-        pass
+    except Exception as exc:
+        if not events:
+            raise   # the source keeps its last good events and health shows why
+        print(f"NYC for FREE: stopped after {len(events)} events: {hide_keys(exc)}")
     return events
 
 
@@ -9021,6 +9055,15 @@ LUMA_CALENDAR_SEEDS = {
     "cal-E52X2gCs1vqOHxD": "The Salon (Salon on Kingston, Crown Heights)",
     "cal-Q8l315UsVMWb6h6": "Reading Rhythms NYC (Kollectiv, Astoria)",
     "cal-XcMpy1tLcMbeoah": "letters for later (The Rabbit Books and Bar)",
+    "cal-PzcaDOjPfZD7GpC": "Tech Incubator at Queens College (Flushing)",
+    "cal-cPUxi8DGMTg7lZF": "Deja Brew Cafe (Richmond Hill)",
+    "cal-j2YE4qx9tjAPD8K": "Elm Roastery (Elmhurst)",
+    "cal-tfG5r5QDO8uZrQT": "Mimi Circle (Long Island City)",
+    "cal-0qnDHnKDwXsjDLh": "soft(spaces) (South Bronx)",
+    "cal-YyAIQ5oRKlHZPF8": "NYC Disc Golf (Highland Park)",
+    "cal-U7KGMwCAA2v4w5g": "The Collaboratory (Astoria)",
+    "cal-6BTpkiNCZaLsB3T": "Mosaic of Ideas (Astoria)",
+    "cal-TBQVZki7Wd086Ah": "The Nest / Queens Neighborhood Nest (Astoria)",
 }
 LUMA_CALENDARS_CACHE_PATH = os.path.join(CACHE_DIR, "luma_calendars.json")
 # Every calendar we know (seeds + discovered, ~370 in Dec 2026). Reading only the first 80 left
@@ -9070,7 +9113,16 @@ def _remember_luma_calendar(cal):
         _LUMA_DISCOVERED[api_id] = name
 
 
-_NYC_HIDDEN_LOC_RE = re.compile(r"\b(new york|manhattan|brooklyn|queens|bronx|staten island|nyc|soho|tribeca|flatiron|midtown|williamsburg|dumbo|chelsea|east village|west village|lower east side)\b", re.I)
+_NYC_HIDDEN_LOC_RE = re.compile(
+    r"\b(new york|manhattan|brooklyn|queens|bronx|staten island|nyc|soho|tribeca|flatiron|midtown|"
+    r"williamsburg|dumbo|chelsea|east village|west village|lower east side|nolita|chinatown|fidi|"
+    r"financial district|hell'?s kitchen|upper east side|upper west side|harlem|washington heights|inwood|"
+    r"astoria|long island city|sunnyside|woodside|jackson heights|forest hills|flushing|ridgewood|"
+    r"bushwick|greenpoint|park slope|prospect heights|crown heights|bed-?stuy|fort greene|clinton hill|"
+    r"cobble hill|carroll gardens|boerum hill|gowanus|red hook|sunset park|bay ridge|flatbush|"
+    r"mott haven|riverdale)\b",
+    re.I,
+)
 _ONLINE_LOC_RE = re.compile(r"\b(online|virtual|zoom|webinar|livestream|remote)\b", re.I)
 
 
@@ -9254,177 +9306,44 @@ def scrape_luma(url, ua):
     return events
 
 
-def _swing_clock(text):
-    """(19, 30) from "7:30-9:30 pm", (21, 30) from "9:30-12:00 midnight", (20, 30) from "8:30 to 12:30am": the
-    first time in a dance's listing, the start of its range. A start left without am/pm is in the evening."""
-    text = re.sub(r"(\d)\s*(?:midnight)\b", r"\1am", text or "", flags=re.I)
-    m = re.search(r"\b(\d{1,2})(?::(\d{2}))?\s*(?:([ap])\.?m\b|(?:[-\u2013\u2014]|to\b)\s*\d{1,2}(?::\d{2})?\s*[ap]\.?m\b)", text, re.I)
-    if not m or not 1 <= int(m.group(1)) <= 12 or int(m.group(2) or 0) > 59:
-        return None
-    half = (m.group(3) or "p").lower()
-    return int(m.group(1)) % 12 + (12 if half == "p" else 0), int(m.group(2) or 0)
-
-
 def scrape_thisweekinswingnyc(url, ua):
-    """This Week in Swing NYC — comprehensive weekly calendar of Lindy Hop, Swing, Balboa & Blues dances."""
-    events = []
-    now = datetime.now(timezone.utc)
-    now_eastern = datetime.now(EASTERN)
-    min_date = now_eastern.date() - timedelta(days=1)
+    """This Week in Swing NYC: its posts, read by dance_readers.py. Anything wrong is raised, so the last good list stays."""
+    import dance_readers
+    resp = _SESSION.get(url, headers={"User-Agent": ua, "Accept": "application/json, text/html, */*"}, timeout=15)
+    resp.raise_for_status()
+    return dance_readers.parse_swing_week(resp.json())
 
-    month_map = {
-        "january": 1, "february": 2, "march": 3, "april": 4, "may": 5, "june": 6,
-        "july": 7, "august": 8, "september": 9, "october": 10, "november": 11, "december": 12
-    }
 
-    known_venues = [
-        (["frim fram", "ysbd", "you should be dancing", "saturday night swings", "white heat"], "You Should Be Dancing (YSBD)"),
-        (["midtown swings", "danznik"], "Danznik Studios"),
-        (["back room"], "The Back Room"),
-        (["gotham jazz", "somewhere nowhere"], "Somewhere Nowhere NYC"),
-        (["terra blues"], "Terra Blues"),
-        (["friday night blues", "hungarian house"], "Hungarian House (Blues Dance NY)"),
-        (["swing remix", "good shepherd"], "Good Shepherd Church"),
-        (["the keep", "positively swingin"], "The Keep (Bushwick)"),
-        (["young ethel"], "Young Ethel's (South Brooklyn)"),
-        (["the box house", "box house hotel"], "The Box House Hotel (Greenpoint)"),
-        (["the last word", "astoria swing"], "The Last Word (Astoria)"),
-        (["harlem swing dance", "street dance"], "Harlem Swing Dance Society"),
-        (["connolly", "sock hop"], "Connolly's Pub (Times Square)"),
-        (["kilowatt", "lindy lab"], "Kilowatt Dance Studio"),
-        (["mehanata", "jazz on ludlow"], "Mehanata (Lower East Side)"),
-        (["pangea"], "Pangea (East Village)"),
-        (["estonian house", "shanghai mermaid"], "Estonian House (Murray Hill)"),
-        (["mona"], "Mona's (East Village)"),
-        (["ripley-grier", "queer jazz"], "Ripley-Grier Studios"),
-        (["prince george ballroom"], "Prince George Ballroom"),
-        (["the dl"], "The DL Rooftop"),
-        (["transit museum", "subway swing"], "New York Transit Museum"),
-        (["sara d roosevelt", "chinatown swing"], "Sara D. Roosevelt Park"),
-        (["java street"], "Java Street Community Garden"),
-        (["central park swings"], "Central Park (King Jagiello Plaza)"),
-    ]
+def scrape_nyc_swings(url, ua):
+    """NYC Swings (West Coast Swing and Lindy Hop at Danznik Studios): the home page's cards, priced from each one's page."""
+    import dance_readers
+    events, prices = dance_readers.parse_nyc_swings(fetch_text(url, headers={"User-Agent": ua})[1], url), {}
+    for e in events:
+        if e["url"] not in prices:
+            try:
+                prices[e["url"]] = dance_readers.nyc_swings_price(fetch_text(e["url"], headers={"User-Agent": ua})[1])
+            except Exception:
+                prices[e["url"]] = None   # listed without a price
+        e["price"] = prices[e["url"]]
+    return _dedupe_future(events)
 
-    try:
-        resp = _SESSION.get(
-            url,
-            headers={
-                "User-Agent": ua,
-                "Accept": "application/json, text/html, */*",
-            },
-            timeout=15,
-        )
-        resp.raise_for_status()
 
-        posts = []
-        try:
-            posts = resp.json()
-            if not isinstance(posts, list):
-                posts = [posts]
-        except Exception:
-            posts = []
+def scrape_brooklyn_contra(url, ua):
+    """Brooklyn Contra: its Squarespace events page, with the admission from the pages of the dances coming up."""
+    import dance_readers
+    import squarespace_pages
+    get = lambda u: fetch_text(u, headers={"User-Agent": ua})[1]
+    page = get(url)
+    last = (datetime.now(timezone.utc) + timedelta(days=HORIZON_DAYS)).isoformat()
+    links = [e["url"] for e in dance_readers.parse_brooklyn_contra(page, url) if e["date"] <= last]
+    texts = {u: html.unescape(t) for u, t in squarespace_pages.read_event_pages(links, get, CACHE_DIR).items()}
+    return _dedupe_future(dance_readers.parse_brooklyn_contra(page, url, texts))
 
-        date_regex = re.compile(
-            r"^(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday),\s+([A-Za-z]+)\s+(\d{1,2})(?:[a-z]{2})?(?:,?\s*(\d{4}))?(?:\s*[-–].*)?$",
-            re.I,
-        )
 
-        for post in posts:
-            post_url = post.get("link") or "https://thisweekinswingnyc.com/"
-            content_html = post.get("content", {}).get("rendered", "")
-            if not content_html:
-                continue
-            soup = BeautifulSoup(content_html, "html.parser")
-            text = soup.get_text("\n")
-            lines = [l.strip() for l in text.split("\n") if l.strip()]
-
-            sections = []
-            cur_date_info = None
-            cur_lines = []
-
-            for line in lines:
-                m = date_regex.match(line)
-                if m:
-                    if cur_date_info and cur_lines:
-                        if len(cur_lines) == 1 and len(cur_lines[0]) < 80 and not any(k in cur_lines[0].lower() for k in ["cancelled", "postponed"]):
-                            saved_title = cur_lines[0]
-                        else:
-                            saved_title = None
-                            sections.append((cur_date_info, cur_lines))
-                    else:
-                        saved_title = None
-
-                    day_name, mon_name, day_num, yr = m.group(1), m.group(2).lower(), int(m.group(3)), m.group(4)
-                    year = int(yr) if yr else now_eastern.year
-                    if mon_name in month_map:
-                        mon = month_map[mon_name]
-                        if mon < 10 and year == now_eastern.year and now_eastern.month >= 10:
-                            year = now_eastern.year + 1
-                        cur_date_info = (year, mon, day_num, day_name)
-                        cur_lines = [saved_title] if saved_title else []
-                    else:
-                        cur_lines.append(line)
-                else:
-                    if cur_date_info:
-                        cur_lines.append(line)
-            if cur_date_info and cur_lines:
-                sections.append((cur_date_info, cur_lines))
-
-            for (year, mon, day_num, day_name), blines in sections:
-                if not blines:
-                    continue
-                title = blines[0]
-                full_text = " ".join(blines)
-                if "this event has been postponed" in full_text.lower() or "no fram" in full_text.lower():
-                    continue
-                if re.search(rf"\bno {re.escape(title)}\b|\bbreak\W{{1,5}}returns\b", full_text, re.I):
-                    continue  # "Friday Night Blues / No Friday Night Blues December 25"
-                if len(title) > 90 or title.lower().startswith("eileen") or title.lower().startswith("many thanks"):
-                    continue
-                if re.search(r"^\d+\s+[A-Za-z]|^\d+:\d+", title):
-                    if len(blines) > 1 and len(blines[1]) < 80:
-                        title = blines[1]
-
-                time_m = _swing_clock(full_text)
-                hr, mn = time_m or (19, 0)
-
-                try:
-                    event_date = datetime(year, mon, day_num, hr, mn, tzinfo=EASTERN)
-                except ValueError:
-                    continue
-
-                if event_date.date() < min_date:
-                    continue
-
-                venue = None
-                for patterns, vname in known_venues:
-                    if any(p in title.lower() for p in patterns) or any(p in full_text.lower() for p in patterns):
-                        venue = vname
-                        break
-                if not venue:
-                    venue = "This Week in Swing NYC"
-
-                price = None
-                m_price = re.search(r"(\$\d+(?:\s*[-–/]\s*\$?\d+)?|\bfree\b|no cover)", full_text, re.I)
-                if m_price:
-                    price = m_price.group(1).title()
-
-                desc = " ".join(blines[1:5])[:250]
-                dt_utc = event_date.astimezone(timezone.utc)
-
-                events.append({
-                    "name": title,
-                    "date": dt_utc.isoformat(),
-                    "url": post_url,
-                    "venue": venue,
-                    "price": price,
-                    "description": desc,
-                    "category": "dance",
-                    "time_unknown": not time_m,  # 7PM is a guess when the post gives no time
-                })
-    except Exception:
-        pass
-    return events
+def scrape_cdny(url, ua, **settings):
+    """Country Dance New York (contra and English country dances): its public Google Calendar."""
+    import dance_readers
+    return dance_readers.tidy_cdny(scrape_ical(url, ua, **settings))
 
 
 def scrape_sobs(url, ua):
@@ -9453,7 +9372,10 @@ def scrape_sobs(url, ua):
                 titu_el = card.select_one(".ecard_titu")
                 if not titu_el:
                     continue
-                title = titu_el.get_text(strip=True)
+                small = titu_el.find("small")   # "Presented by ...", a tagline
+                if small:
+                    small.extract()
+                title = titu_el.get_text(" ", strip=True).rstrip(".")
                 if not title:
                     continue
 
@@ -12767,6 +12689,7 @@ _TRIBE_VENUE_DEFAULTS = {
     "comedyvillage.com": ("Comedy Village", "352 W 44th St, New York, NY", "Hell's Kitchen", 40.7593, -73.9905, "comedy"),
     "movingimage.org": ("Museum of the Moving Image", "36-01 35th Ave, Queens, NY", "Astoria", 40.7563, -73.9239, "film"),
     "queensbotanical.org": ("Queens Botanical Garden", "43-50 Main St, Queens, NY", "Flushing", 40.7510, -73.8290, "outdoors"),
+    "glownyc.org": ("Glow Cultural Center", "133-29 41st Ave, Flushing, NY 11355", "Flushing", 40.75791, -73.83070, "community"),
     "queensfarm.org": ("Queens County Farm Museum", "73-50 Little Neck Pkwy, Queens, NY", "Floral Park / Glen Oaks", 40.7478, -73.7244, "outdoors"),
     "louisarmstronghouse.org": ("Louis Armstrong House Museum", "34-56 107th St, Queens, NY", "Corona", 40.7556, -73.8614, "music"),
     "oberon.nyc": ("Oberon", "196 N 10th St, Brooklyn, NY 11211", "Williamsburg", 40.7185, -73.9562, "clubbing"),
@@ -14156,9 +14079,60 @@ def scrape_another_world(url, ua, venue="Another World", address="629 Nostrand A
     return _dedupe_future(events)
 
 
-def scrape_wix_events(url, ua, venue=None, address=None, event_path="/event-details/"):
+WIX_SITEMAP_DAYS, WIX_SITEMAP_PAGES = 21, 60
+
+
+def _wix_unlisted_pages(origin, listed, ua, today=None):
+    """Event pages that a cut-short list leaves out, from the site's own sitemap: repeats dated in their address in the
+    next three weeks, and undated pages (specials) changed in the last six weeks."""
+    today = today or datetime.now(EASTERN).date()
+    _status, text = fetch_text(f"{origin}/event-pages-sitemap.xml", headers={"User-Agent": ua})
+    soon = []
+    for block in re.findall(r"<url>(.*?)</url>", text, re.S):
+        loc = re.search(r"<loc>\s*(.*?)\s*</loc>", block)
+        if not loc or loc.group(1) in listed:
+            continue
+        on = re.search(r"-(20\d\d-\d\d-\d\d)-\d\d-\d\d$", loc.group(1))
+        changed = re.search(r"<lastmod>\s*(\d{4}-\d\d-\d\d)", block)
+        if on and today.isoformat() <= on.group(1) <= (today + timedelta(days=WIX_SITEMAP_DAYS)).isoformat():
+            soon.append((on.group(1), loc.group(1)))
+        elif not on and changed and changed.group(1) >= (today - timedelta(days=42)).isoformat():
+            soon.append(("", loc.group(1)))   # specials first
+    return [u for _, u in sorted(soon)][:WIX_SITEMAP_PAGES]
+
+
+def _wix_event_page(url, ua, venue=None, address=None):
+    """The one event a Wix event page describes, or None (cancelled, no date)."""
+    _status, text = fetch_text(url, headers={"User-Agent": ua})
+    for block in re.findall(r"<script[^>]*ld\+json[^>]*>(.*?)</script>", text, re.S):
+        try:
+            n = json.loads(block)
+        except ValueError:
+            continue
+        if not isinstance(n, dict) or n.get("@type") != "Event" or not n.get("name") or not n.get("startDate") \
+                or re.search(r"Cancel|Postpone", str(n.get("eventStatus"))):
+            continue
+        place = n.get("location") or {}
+        where = place.get("address")
+        dt = _local_iso_to_utc(n["startDate"])
+        if dt is None:
+            return None
+        e = {"name": html.unescape(n["name"]).strip(), "date": dt.isoformat(), "url": url, "venue": venue or place.get("name"), "price": None}
+        if address or isinstance(where, str):
+            e["address"] = address or where.replace(", USA", "")
+        if n.get("description"):
+            e["description"] = clean_description(str(n["description"])[:600])
+        img = _extract_image_url(n.get("image"))
+        if img:
+            e["image"] = img
+        return e
+    return None
+
+
+def scrape_wix_events(url, ua, venue=None, address=None, event_path="/event-details/", whole=False):
     """Wix Events widget: the page's warmup data embeds {"events":{"events":[...]}} with
-    title, slug, scheduling.config.startDate (UTC) and a location."""
+    title, slug, scheduling.config.startDate (UTC) and a location. `whole`: the list on the page stops
+    after about 20, so read the rest from the sitemap."""
     _status, text = fetch_text(url, headers={"User-Agent": ua})
     dec = json.JSONDecoder()
     origin = "{0.scheme}://{0.netloc}".format(urlparse(url))
@@ -14197,6 +14171,18 @@ def scrape_wix_events(url, ua, venue=None, address=None, event_path="/event-deta
             if img_url:
                 e["image"] = img_url
             events.append(e)
+    if whole and '"hasMore":true' in text:
+        try:
+            pages = _wix_unlisted_pages(origin, {e["url"] for e in events}, ua)
+        except Exception:
+            pages = []   # keep what the page itself lists
+        def read(page):
+            try:
+                return _wix_event_page(page, ua, venue, address)
+            except Exception:
+                return None
+        with ThreadPoolExecutor(3) as pool:
+            events += [e for e in pool.map(read, pages) if e]
     return _dedupe_future(events)
 
 
@@ -14326,6 +14312,13 @@ def drop_cancelled_events(results, tz=None, known=None):
     def link(url):
         return re.sub(r"^https?://(?:www\.)?|[?#].*$", "", url or "").rstrip("/").lower()
 
+    def same_room(name, key, theirs):
+        """"Danznik Studios – NYC (Midtown Swings)" is the "Danznik Studios" of the note: one pin on our map."""
+        if key in theirs:
+            return True
+        pin = venues_geo.known_pin(name)
+        return bool(pin) and any(venues_geo.known_pin(x) == pin for x in theirs)
+
     notes = [(d, link(url), {_norm_venue_calendar_key(v) for v in venues}, name)
              for d, name, venues, url in (CANCELLED_EVENTS if known is None else known)]
     for r in results:
@@ -14343,7 +14336,7 @@ def drop_cancelled_events(results, tz=None, known=None):
         keep = []
         for e in r.get("events") or []:
             d, u, v = day(e), link(e.get("url")), _norm_venue_calendar_key(e.get("venue"))
-            if any(d == nd and ((nu and u == nu) or (v in nv and _cancelled_title_matches(nn, e.get("name"))))
+            if any(d == nd and ((nu and u == nu) or (_cancelled_title_matches(nn, e.get("name")) and same_room(e.get("venue"), v, nv)))
                    for nd, nu, nv, nn in notes):
                 print(f"Cancelled or online-only per the venue, dropped from {r.get('venue')}: {e.get('name')} ({d})")
                 dropped += 1
@@ -14452,6 +14445,11 @@ def _online_only_card(a, block, href, page_url, pat=None):
     return any(_ONLINE_TAG_RE.fullmatch(t) for t in tags) and not any(_IN_PERSON_TAG_RE.search(t) for t in tags)
 
 
+# A card "title" that is really its day label ("Fri", "Saturday, Jan 9"). Whole weekday words only: the old
+# check ("mon" then any letters) also dropped "Monthly Jazz Jam", "Sunset Salsa", "Friendsgiving", "Wedding Expo".
+_CARD_WEEKDAY_TITLE_RE = re.compile(r"^(?:mon|tues?|wed|thu(?:rs?)?|fri|sat|sun)(?:day|nesday|sday|rsday|urday)?\b", re.I)
+
+
 def scrape_html_cards(url, ua, link_re=None, max_up=5, require_time=False, venue=None, address=None,
                       pages=1, page_path="page/{n}/", tz=None, skip_text_re=None, note_cancelled=False,
                       month_query=None):
@@ -14555,7 +14553,7 @@ def scrape_html_cards(url, ua, link_re=None, max_up=5, require_time=False, venue
                                "url": href, "venue": venue, "price": None, "_cancelled": True})
             continue
         if (len(title) < 3 or _CARD_SKIP_TITLES.match(title) or _CARD_DEAD_TITLES.search(title)
-                or _CARD_DATE_RE.match(title) or re.match(r"^(mon|tue|wed|thu|fri|sat|sun)[a-z]*\b", title, re.I)
+                or _CARD_DATE_RE.match(title) or _CARD_WEEKDAY_TITLE_RE.match(title)
                 or re.fullmatch(r"(\d{1,2}\+|all ages|pg(-13)?|r|nc-17|g|nr)", title, re.I)):
             continue
         seen_blocks.add(id(block))
@@ -16382,6 +16380,9 @@ def scrape_livewhale_json(url, ua, default_venue="NYU", default_address="60 Wash
             continue
         if is_standing_exhibit({"name": title, "url": item.get("url") or ""}):
             continue
+        # "NYU Box Office - Discounted Tickets": seats at Radio City or MetLife, sold only to NYU ID holders
+        if "discounted tickets" in (item.get("group_title") or "").lower():
+            continue
         try:
             dt = datetime.fromisoformat(raw_dt.replace(" ", "T")).replace(tzinfo=timezone.utc)
         except ValueError:
@@ -17031,7 +17032,9 @@ def _partiful_entry(ev, fallback_url):
     loc = ev.get("locationInfo") or {}
     maps = loc.get("mapsInfo") or {}
     addr_lines = maps.get("addressLines")
-    first_addr = str(addr_lines[0]).strip() if isinstance(addr_lines, list) and addr_lines and str(addr_lines[0]).strip() else ""
+    if not addr_lines and loc.get("type") == "freeform" and str(loc.get("value") or "").strip():
+        addr_lines = [str(loc["value"]).strip()]  # a typed-in address
+    first_addr = str(addr_lines[0]).split(",")[0].strip() if isinstance(addr_lines, list) and addr_lines else ""
     vname = (
         loc.get("displayName")
         or maps.get("name")
@@ -17086,11 +17089,12 @@ def _save_partiful_cache(path, cache, now_ts):
         pass
 
 
-def scrape_partiful(url, ua, detail_limit=None, cache_path=None):
+def scrape_partiful(url, ua, detail_limit=None, cache_path=None, own_profile=False):
     """Partiful public NYC events: the city explore feed, plus organizer profiles and single
     event pages listed in partiful_sources.json. Host-profile listings omit locationInfo and
     description, so upcoming ones are enriched from /e/<id> (cached on disk, capped per run,
-    and paced by HOST_POLICY['partiful.com'])."""
+    and paced by HOST_POLICY['partiful.com']). own_profile: url is one venue's profile, read on
+    its own and as far ahead as the site lists; an event that still gives no street is dropped."""
     headers = {"User-Agent": ua or UA_CHROME, "Accept": "text/html,application/xhtml+xml,*/*;q=0.8"}
     limit = PARTIFUL_DETAIL_LIMIT if detail_limit is None else detail_limit
     cpath = cache_path or PARTIFUL_EVENT_CACHE_PATH
@@ -17103,7 +17107,9 @@ def scrape_partiful(url, ua, detail_limit=None, cache_path=None):
     cache_dirty = False
     detail_fetches = 0
 
-    for target_url in _get_partiful_targets(url):
+    if own_profile:
+        detail_cutoff_iso = (now + timedelta(days=HORIZON_DAYS)).isoformat()
+    for target_url in [url] if own_profile else _get_partiful_targets(url):
         try:
             props = _partiful_page_props(target_url, headers)
         except Exception:
@@ -17146,6 +17152,9 @@ def scrape_partiful(url, ua, detail_limit=None, cache_path=None):
                     enriched = _partiful_entry(detail_ev, entry["url"])
                     if enriched:
                         entry = enriched
+            if own_profile and not entry.get("address"):
+                seen.discard(key)
+                continue
             events.append(entry)
     if cache_dirty and cache is not None:
         _save_partiful_cache(cpath, cache, time.time())
@@ -17205,12 +17214,13 @@ def _ical_text(event, key):
     return vals[0][1].replace("\\n", " ").replace("\\,", ",").replace("\\;", ";").strip()
 
 
-def scrape_ical(url, ua, tz=None, venue=None, address=None, skip_re=None, only_re=None, holidays_off=False):
+def scrape_ical(url, ua, tz=None, venue=None, address=None, skip_re=None, only_re=None, holidays_off=False, page=None):
     """Public iCal (.ics) feed — Google Calendar, Squarespace, WordPress, etc. Expands RRULEs
     over the horizon and honors EXDATE / RECURRENCE-ID overrides and cancellations.
     tz: zone for floating times and all-day dates (Eastern by default). skip_re: titles to leave out.
     only_re: list nothing but these titles, for a calendar that also holds private bookings.
-    holidays_off: a weekly repeat is not listed on a major US holiday, which these calendars never mark."""
+    holidays_off: a weekly repeat is not listed on a major US holiday, which these calendars never mark.
+    page: where an event with no link of its own sends people; the feed's own address downloads a file."""
     from dateutil.rrule import rrulestr
 
     resp = _SESSION.get(url, headers={"User-Agent": ua or UA_CHROME, "Accept": "text/calendar,*/*"}, timeout=15)
@@ -17259,7 +17269,7 @@ def scrape_ical(url, ua, tz=None, venue=None, address=None, skip_re=None, only_r
                 starts = [d for d in starts if not closed(d.astimezone(tz or EASTERN).date())]
         event_url = _ical_text(ev, "URL")
         if not event_url.startswith("http") or "google.com/calendar" in event_url or event_url.endswith(".ics"):
-            event_url = url
+            event_url = page or url
         desc = clean_description(re.sub(r"<[^>]+>", " ", _ical_text(ev, "DESCRIPTION")))
         price = "Free" if re.search(r"\bfree\b", summary, re.I) else None
         location = _ical_text(ev, "LOCATION")
@@ -17357,9 +17367,15 @@ MANUAL_RECURRING_EVENTS = [
         ("NBR Thursday Night Track @ McCarren Track", "https://northbrooklynrunners.org/nbr-schedule", 3, 19, 30, "Free"),
         ("NBR Saturday Narwhals Long Run @ McCarren Park", "https://northbrooklynrunners.org/nbr-schedule", 5, 8, 0, "Free"),
     ]),
-    ("Queens Distance Runners", "https://qdrunners.org/", "sports", [
+    # The Monday and Tuesday runs meet at Travers Park and Astoria Park, so they're filed under those parks;
+    # filed under the club, all three were pinned to Flushing Meadows and listed as Flushing.
+    ("Travers Park (Jackson Heights)", "https://qdrunners.org/", "sports", [
         ("Queens Distance Runners Monday 5K (Travers Park)", "https://qdrunners.org/", 0, 18, 0),
+    ]),
+    ("Astoria Park Track", "https://qdrunners.org/", "sports", [
         ("QDR Track Tuesday @ Astoria Park Track", "https://qdrunners.org/", 1, 19, 0),
+    ]),
+    ("Queens Distance Runners", "https://qdrunners.org/", "sports", [
         ("QDR Saturday Morning Queens Social Run", "https://qdrunners.org/", 5, 8, 0),
     ]),
 
@@ -17911,12 +17927,8 @@ def scrape_listed_bar(url, ua, site, venue, address=None):
     return _dedupe_future(list(seen.values()))
 
 
-MATO_BARS = {v: f"https://ma.to/venue/{h}" for v, h in (("Henrietta Hudson", "henriettahudson"), ("The Dickens", "thedickensnyc"),
-             ("KWEEN Astoria", "kweenastoria"), ("Oberon", "oberonnyc"), ("Icon Astoria", "iconastoria"))}
-
-
 def scrape_thotyssey(url, ua):
-    """Nights at the bars in nightlife_readers.THOTYSSEY_BARS, from the public calendar page: this month's and next month's."""
+    """Every New York night on Thotyssey's public calendar page: this month's and next month's. Doubles go in template._drop_filled_gaps."""
     import nightlife_readers as n
     events = n.parse_thotyssey(fetch_text(url, headers={"User-Agent": ua})[1], url)
     if not events:
@@ -17926,13 +17938,6 @@ def scrape_thotyssey(url, ua):
         events += n.parse_thotyssey(fetch_text(f"{url}?startms={later}", headers={"User-Agent": ua})[1], url)
     except Exception as e:
         print(f"  Thotyssey: next month could not be read ({e})")
-    for bar, page in MATO_BARS.items():
-        mine = [e for e in events if e["venue"] == bar]
-        try:
-            keep = n.not_already_listed(mine, scrape_listed_bar(page, ua, "mato", bar))
-        except Exception:
-            keep = []   # without its ma.to list we can't tell which nights are doubles
-        events = [e for e in events if e["venue"] != bar] + keep
     return _dedupe_future(events)
 
 
@@ -20332,7 +20337,7 @@ _ALL_VENUES = [
     {"name": "Juilliard Performance Calendar", "url": "https://www.juilliard.edu/stage-beyond/performance/calendar", "ua": UA_CHROME, "scraper": scrape_juilliard, "default_category": "classical"},
     {"name": "Lehman Center for the Performing Arts (own calendar)", "url": "https://www.lehmancenter.org/events", "ua": UA_CHROME, "scraper": scrape_html_cards, "default_category": "music", "kwargs": {"link_re": "^/events/[^/]+$", "venue": "Lehman Center for the Performing Arts", "address": "250 Bedford Park Blvd W, Bronx, NY 10468"}},
     {"name": "New York Botanical Garden", "url": "https://www.nybg.org/whats-on/", "ua": UA_CHROME, "scraper": scrape_nybg, "default_category": "outdoors", "kwargs": {}},
-    {"name": "Bartow-Pell Mansion Museum", "url": "https://www.bartowpellmansionmuseum.org/events.ics", "ua": UA_CURL, "scraper": scrape_ical, "default_category": "outdoors", "kwargs": {}},
+    {"name": "Bartow-Pell Mansion Museum", "url": "https://www.bartowpellmansionmuseum.org/events.ics", "ua": UA_CURL, "scraper": scrape_ical, "default_category": "outdoors", "kwargs": {"page": "https://www.bartowpellmansionmuseum.org/events/"}},
     {"name": "Museum Exhibitions", "url": "https://whitney.org/exhibitions", "ua": UA_CHROME, "scraper": scrape_museum_exhibitions, "default_category": "art"},
     {"name": "Sid Gold's Request Room (Piano Karaoke)", "url": "https://www.sidgolds.com/wp-json/tribe/events/v1/events?per_page=50", "ua": UA_CHROME, "scraper": scrape_tribe_events_api, "default_category": "music", "kwargs": {"only_nyc": True}},
     {"name": "Feinstein's/54 Below", "url": "https://54below.org/", "ua": UA_CHROME, "scraper": scrape_html_cards, "default_category": "music", "kwargs": {"link_re": "^/events/(?!livestream)[^/]+/?$", "venue": "Feinstein's/54 Below", "address": "254 W 54th St, New York, NY 10019"}},
@@ -20450,7 +20455,7 @@ _ALL_VENUES = [
      "kwargs": {"venue": "Brooklyn Comedy Collective", "address": "167 Graham Ave, Brooklyn, NY 11206"}},
     {"name": "Voelker Orth Museum (own calendar)", "url": "https://www.vomuseum.org/events", "ua": UA_CHROME, "scraper": scrape_voelker_orth, "default_category": "community"},
     {"name": "Pioneer Works", "url": "https://pioneerworks.org/programs", "ua": UA_CHROME, "scraper": scrape_pioneer_works, "default_category": "art"},
-    {"name": "Jackson Heights Insider (Queens events)", "url": "https://www.jacksonheightsinsider.com/events", "ua": UA_CHROME, "scraper": scrape_jsonld, "default_category": "community"},
+    {"name": "Jackson Heights Insider (Queens events)", "url": "https://jacksonheightsinsider.com/wp-json/tribe/events/v1/events?per_page=50", "ua": UA_CHROME, "scraper": scrape_tribe_events_api, "default_category": "community"},
     {"name": "Industry City", "url": "https://industrycity.com/events/", "ua": UA_CHROME, "scraper": scrape_jsonld, "default_category": "community", "kwargs": {"assume_local_tz": True}},
     {"name": "City Parks Foundation (SummerStage, Marionettes, Playgrounds)", "url": "https://cityparksfoundation.org/calendar/", "ua": UA_CHROME, "scraper": scrape_jsonld, "default_category": "outdoors"},
     {"name": "Fort Greene Park Conservancy", "url": "https://www.fortgreenepark.org/calendar", "ua": UA_CHROME, "scraper": scrape_squarespace_listing, "default_category": "outdoors"},
@@ -20609,6 +20614,13 @@ _ALL_VENUES = [
 
     # Swing Dancing, Lindy Hop & Blues
     {"name": "This Week in Swing NYC", "url": "https://thisweekinswingnyc.com/wp-json/wp/v2/posts?per_page=5", "ua": UA_CHROME, "scraper": scrape_thisweekinswingnyc, "default_category": "dance"},
+    {"name": "NYC Swings", "url": "https://www.nycswings.net/", "ua": UA_CHROME, "scraper": scrape_nyc_swings, "default_category": "dance"},
+
+    # Contra & English country dancing
+    {"name": "Country Dance New York (CDNY)", "url": "https://calendar.google.com/calendar/ical/4e2tnmgfn2ph2tvaefa8ldbuqo%40group.calendar.google.com/public/basic.ics",
+     "ua": UA_CHROME, "scraper": scrape_cdny, "default_category": "dance",
+     "kwargs": {"venue": "The Church of the Village", "address": "201 W 13th St, New York, NY 10011", "page": "https://www.cdny.org/calendar-events"}},
+    {"name": "Brooklyn Contra", "url": "https://www.brooklyncontra.org/events", "ua": UA_CHROME, "scraper": scrape_brooklyn_contra, "default_category": "dance"},
     {"name": "NYC Swing Dancing & Lindy Hop", "url": "https://www.eventbrite.com/d/ny--new-york/swing-dancing/", "ua": UA_CHROME, "scraper": scrape_eventbrite_jsonld, "default_category": "dance"},
     {"name": "Frim Fram Jam (YSBD Swing)", "url": "https://www.eventbrite.com/d/ny--new-york/frim-fram-jam/", "ua": UA_CHROME, "scraper": scrape_eventbrite_jsonld, "default_category": "dance"},
     {"name": "Prohibition Productions (Gotham Jazz)", "url": "https://www.eventbrite.com/d/ny--new-york/prohibition-productions/", "ua": UA_CHROME, "scraper": scrape_eventbrite_jsonld, "default_category": "dance"},
@@ -21101,7 +21113,7 @@ DIRECT_CALENDARS = [
     {"name": "National Sawdust (own calendar)", "url": "https://www.nationalsawdust.org/performances", "ua": UA_CHROME, "scraper": scrape_html_cards,
      "default_category": "music", "kwargs": {"link_re": "^/event/[^/]+$", "venue": "National Sawdust", "address": "80 N 6th St, Brooklyn, NY 11249"}},
     {"name": "City Winery NYC (own calendar)", "url": "https://awsapi.citywinery.com/feeds/New%20York%20City/events.ics", "ua": UA_CHROME, "scraper": scrape_ical,
-     "default_category": "music", "kwargs": {}},
+     "default_category": "music", "kwargs": {"page": "https://citywinery.com/pages/events/new-york-city"}},
     {"name": "Don't Tell Mama (own calendar)", "url": "https://shows.donttellmamanyc.com/wp-json/tribe/events/v1/events?per_page=50", "ua": UA_CHROME, "scraper": scrape_tribe_events_api,
      "default_category": "music", "kwargs": {}},
     {"name": "SoHo Playhouse (own calendar)", "url": "https://www.sohoplayhouse.com/calendar", "ua": UA_CHROME, "scraper": scrape_squarespace_listing,
@@ -21151,7 +21163,7 @@ DIRECT_CALENDARS = [
     {"name": "Le Bain (own schedule)", "url": "https://www.lebainnewyork.com/", "ua": UA_CHROME, "scraper": scrape_le_bain,
      "default_category": "clubbing", "kwargs": {}},
     {"name": "The Monster (own calendar)", "url": "https://www.spunknyc.com/monster-reservations", "ua": UA_CHROME, "scraper": scrape_wix_events,
-     "default_category": "clubbing", "kwargs": {"venue": "The Monster", "address": "80 Grove St, New York, NY 10014", "event_path": "/events/"}},
+     "default_category": "clubbing", "kwargs": {"venue": "The Monster", "address": "80 Grove St, New York, NY 10014", "event_path": "/events/", "whole": True}},
     {"name": "Baby's All Right (Eventim)", "url": "https://wl.eventim.us/BabysAllRightBrooklyn", "ua": UA_CHROME, "scraper": scrape_tv_eye,
      "default_category": "music", "kwargs": {"venue": "Baby's All Right", "address": "146 Broadway, Brooklyn, NY 11211"}},
     {"name": "Lucinda's (own calendar)", "url": "https://www.lucindasnyc.com/", "ua": UA_CHROME, "scraper": scrape_lucindas,
@@ -21265,26 +21277,26 @@ DIRECT_CALENDARS = [
      "default_category": "music", "kwargs": {"account_id": 1512}},
     {"name": "Hex & Company West Side (own calendar)", "url": "https://calendar.google.com/calendar/ical/cb0fd583d395ad0cbfe15a42591062dfb3519eaa4d85fdbbc2d6d52f6262fbe9@group.calendar.google.com/public/basic.ics",
      "ua": UA_CHROME, "scraper": scrape_ical, "default_category": "gaming",
-     "kwargs": {"venue": "Hex & Company (West Side)", "address": "2911 Broadway, New York, NY 10025"}},
+     "kwargs": {"venue": "Hex & Company (West Side)", "page": "https://www.hexnyc.com/hexwestevents/", "address": "2911 Broadway, New York, NY 10025"}},
     {"name": "Hex & Company East Side (own calendar)", "url": "https://calendar.google.com/calendar/ical/17ef25aadd33da614bd5b59d47dc1fe1b789138e22365cb64153b94b750dd822@group.calendar.google.com/public/basic.ics",
      "ua": UA_CHROME, "scraper": scrape_ical, "default_category": "gaming",
-     "kwargs": {"venue": "Hex & Company (East Side)", "address": "1462 1st Ave, New York, NY 10075"}},
+     "kwargs": {"venue": "Hex & Company (East Side)", "page": "https://www.hexnyc.com/hexeastevents/", "address": "1462 1st Ave, New York, NY 10075"}},
     {"name": "Hex & Company Union Square (own calendar)", "url": "https://calendar.google.com/calendar/ical/c7686fb14e47ef47a3f2144139ac1740289d3bbd6a2a777d0e28834b72581201@group.calendar.google.com/public/basic.ics",
      "ua": UA_CHROME, "scraper": scrape_ical, "default_category": "gaming",
-     "kwargs": {"venue": "Hex & Company (Union Square)", "address": "801 Broadway, New York, NY 10003"}},
+     "kwargs": {"venue": "Hex & Company (Union Square)", "page": "https://www.hexnyc.com/hexunionevents/", "address": "801 Broadway, New York, NY 10003"}},
     {"name": "Gamestoria (own calendar)", "url": "https://calendar.google.com/calendar/ical/c_466cacd680899b6e45791cfacb762598d5d9761d2107579d93e64e6f6571d202@group.calendar.google.com/public/basic.ics",
      "ua": UA_CHROME, "scraper": scrape_ical, "default_category": "gaming",
-     "kwargs": {"venue": "Gamestoria", "address": "42-11 Broadway, Astoria, NY 11103"}},
+     "kwargs": {"venue": "Gamestoria", "page": "https://gamestoria.com/monthlycalendar", "address": "42-11 Broadway, Astoria, NY 11103"}},
     # The pages behind nights that used to be typed into MANUAL_RECURRING_EVENTS (found 2026-12-22)
     # Its calendar also holds customers' table bookings under their names: only titles that open with a game or a club
     # are listed, and never one that mentions a table, a payment or a party.
     {"name": "The Brooklyn Strategist (own calendar)", "url": "https://calendar.google.com/calendar/ical/t7n158m0cb7sk0ins03i7qp374%40group.calendar.google.com/public/basic.ics",
      "ua": UA_CHROME, "scraper": scrape_ical, "default_category": "gaming",
-     "kwargs": {"venue": "The Brooklyn Strategist", "address": "333 Court St, Brooklyn, NY 11231", "holidays_off": True,
+     "kwargs": {"venue": "The Brooklyn Strategist", "page": "https://thebrooklynstrategist.com/calendar/", "address": "333 Court St, Brooklyn, NY 11231", "holidays_off": True,
                 "only_re": r"^(?:mtg|magic|bstrat|lorcana|disney.s lorcana|star trek|marvel|riftbound|1v1|pok[eé]mon|kill team|warhammer|chess|queer game|board game|d&d|dungeons|open play)\b",
                 "skip_re": r"paid\b|\bt(?:a?b(?:le)?|bl)s?\b|\bbirthday\b|\bparty\b|\bprivate\b|\breserv"}},
     {"name": "34th Avenue Open Street (own calendar)", "url": "https://calendar.google.com/calendar/ical/eql3ijc9np810vqec6ds2t5o4g%40group.calendar.google.com/public/basic.ics",
-     "ua": UA_CHROME, "scraper": scrape_ical, "default_category": "community", "kwargs": {"venue": "34th Avenue Open Street", "skip_re": r"\bdonations?\b", "holidays_off": True}},
+     "ua": UA_CHROME, "scraper": scrape_ical, "default_category": "community", "kwargs": {"venue": "34th Avenue Open Street", "page": "https://www.34aveopenstreets.com/events", "skip_re": r"\bdonations?\b", "holidays_off": True}},
     {"name": "11th St Bar (own calendar)", "url": "https://11thstbar.com/new-york-east-village-11th-st-bar-events", "ua": UA_CHROME, "scraper": scrape_spothopper_events,
      "default_category": "music", "kwargs": {"spot_id": 2780, "venue": "The 11th St Bar", "address": "510 E 11th St, New York, NY 10009", "skip_re": r"^liverpool vs|^(?:open|closed) for\b"}},
     {"name": "Prohibition (own calendar)", "url": "https://prohibition.net/new-york-city-upper-west-side-prohibition-live-music-lineup", "ua": UA_CHROME, "scraper": scrape_spothopper_events,
@@ -21332,7 +21344,7 @@ DIRECT_CALENDARS = [
      "kwargs": {"site": "gathry", "venue": "Metropolitan", "address": "559 Lorimer St, Brooklyn, NY 11211"}},
     {"name": "Mission Nightclub (Discotech)", "url": "https://app.discotech.me/new-york/mission-nightclub", "ua": UA_CHROME, "scraper": scrape_listed_bar, "default_category": "clubbing",
      "kwargs": {"site": "discotech", "venue": "Mission Nightclub", "address": "229 W 28th St, New York, NY 10001"}},
-    # Bars whose nights are only on Instagram (The Ritz, The Cock, True Colors...); allowed by its robots.txt, checked 2026-12-22
+    # Fills in bars and nights nobody else lists (The Ritz, The Cock, True Colors...); allowed by its robots.txt, checked 2026-12-22
     {"name": "Thotyssey nightlife calendar", "url": "https://tockify.com/thotyssey/monthly", "ua": UA_CHROME, "scraper": scrape_thotyssey, "default_category": "clubbing"},
     {"name": "Rise Bar (own weekly page)", "url": "https://www.risebarnyc.com/weekly", "ua": UA_CHROME, "scraper": scrape_nightlife_page, "default_category": "clubbing",
      "kwargs": {"reader": "rise", "venue": "Rise Bar"}},
@@ -21358,7 +21370,7 @@ DIRECT_CALENDARS = [
      "kwargs": {"user_id": "usr-BOtEkKGREDM7cY3", "name": "City Girls Who Walk"}},
     {"name": "Twenty Sided Store (own calendar)", "url": "https://calendar.google.com/calendar/ical/5ao0fi9n6ilp8fvs5d0fd51kbo@group.calendar.google.com/public/basic.ics",
      "ua": UA_CHROME, "scraper": scrape_ical, "default_category": "gaming",
-     "kwargs": {"venue": "Twenty Sided Store", "address": "362 Grand St, Brooklyn, NY 11211"}},
+     "kwargs": {"venue": "Twenty Sided Store", "page": "https://twentysidedstore.com/pages/calendar", "address": "362 Grand St, Brooklyn, NY 11211"}},
 ]
 _ALL_VENUES += DIRECT_CALENDARS
 _ALL_VENUES += [
@@ -21403,7 +21415,7 @@ _ALL_VENUES += [
     {"name": "Comic Strip Live", "url": "https://www.eventbrite.com/api/v3/organizers/8100188167/events/?order_by=start_asc", "ua": UA_CHROME, "scraper": scrape_eventbrite_organizer, "default_category": "comedy"},
     {"name": "Lewis Latimer House", "url": "https://www.lewislatimerhouse.org/events", "ua": UA_CHROME, "scraper": scrape_squarespace_listing, "default_category": "art"},
     {"name": "Melrose Ballroom", "url": "https://melroseballroomnyc.com/events/", "ua": UA_CHROME, "scraper": scrape_html_cards, "default_category": "music", "kwargs": {"link_re": "/event/|/events/", "venue": "Melrose Ballroom", "address": "36-08 33rd St, Astoria, NY 11106"}},
-    {"name": "NYU Events (Kimmel Center)", "url": "https://events.nyu.edu/live/json/events/paginate/50", "ua": UA_CHROME, "scraper": scrape_livewhale_json, "default_category": "community"},
+    {"name": "NYU Events (Kimmel Center)", "url": "https://events.nyu.edu/live/json/events/response_fields/group_title/paginate/50", "ua": UA_CHROME, "scraper": scrape_livewhale_json, "default_category": "community"},
     {"name": "The Town Hall", "url": "https://www.thetownhall.org/events", "ua": UA_CHROME, "scraper": scrape_the_town_hall, "default_category": "music"},
     {"name": "The New York Tattoo Convention", "url": "https://thenewyorktattooconvention.com/", "ua": UA_CHROME, "scraper": scrape_ny_tattoo_convention, "default_category": "art"},
     {"name": "New York Comic Con", "url": "https://www.newyorkcomiccon.com/", "ua": UA_CHROME, "scraper": scrape_convention_site, "default_category": "art"},
@@ -21918,12 +21930,63 @@ def scrape_qpac(url, ua):
     return _dedupe_future(calendar_readers.parse_qpac(fetch_text(url, headers={"User-Agent": ua})[1], url))
 
 
+def scrape_partiful_venue(url, ua):
+    """One venue's Partiful profile (Malikah). Its own cache file: "Partiful NYC" writes the shared one."""
+    return scrape_partiful(url, ua, own_profile=True, cache_path=os.path.join(CACHE_DIR, "_partiful_venues.json"))
+
+
+def scrape_grove34(url, ua):
+    """Grove 34: each show on the home page, with the time from its own page (calendar_readers.py)."""
+    import calendar_readers
+    get = lambda u: fetch_text(u, headers={"User-Agent": ua})[1]
+    shows = [calendar_readers.parse_grove34_show(get(u), u) for u in calendar_readers.parse_grove34_links(get(url), url)]
+    return _dedupe_future([e for e in shows if e])
+
+
+def scrape_ourhouse(url, ua):
+    """Our House (Astoria): the dated blocks of its events page (calendar_readers.py)."""
+    import calendar_readers
+    return _dedupe_future(calendar_readers.parse_ourhouse(fetch_text(url, headers={"User-Agent": ua})[1], url))
+
+
+def scrape_project_tcg(url, ua):
+    """Project TCG: Flushing & Queens trading card show calendar (calendar_readers.py)."""
+    import calendar_readers
+    return _dedupe_future(calendar_readers.parse_project_tcg(fetch_text(url, headers={"User-Agent": ua})[1], url),
+                          grace_hours=24)
+
+
+def scrape_card_quest(url, ua):
+    """Card Quest Inc.: Corona / Flushing weekly tournament schedule (venue_night_readers.py)."""
+    import venue_night_readers
+    page = fetch_text(url, headers={"User-Agent": ua})[1]
+    return _dedupe_future(venue_night_readers.parse_card_quest(page, url))
+
+
+def scrape_campfire_nyc(url, ua):
+    """Niantic Campfire: live NYC Pokemon GO community meetups with direct Campfire links (calendar_readers.py)."""
+    import calendar_readers
+    headers = {
+        "User-Agent": ua or UA_CHROME,
+        "Origin": "https://campfire.scopely.com",
+        "Referer": "https://campfire.scopely.com/",
+    }
+
+    def _post(endpoint, payload):
+        resp = _SESSION.post(endpoint, json=payload, headers=headers, timeout=15)
+        resp.raise_for_status()
+        return resp.json()
+
+    return _dedupe_future(calendar_readers.fetch_campfire_nyc(_post))
+
+
 GENERIC_SCRAPERS = {
     "ticketweb_venue": scrape_ticketweb_venue,
     "tribe": scrape_tribe_events_api,
     "squarespace": scrape_squarespace_listing,
     "squarespace_json": scrape_squarespace_calendar,
     "jsonld": scrape_jsonld,
+    "jsonld_crawl": scrape_jsonld_crawl,
     "ical": scrape_ical,
     "html_cards": scrape_html_cards,
     "dice_venue": scrape_dice_venue,
@@ -21942,10 +22005,16 @@ GENERIC_SCRAPERS = {
     "momath": scrape_momath,
     "intrepid": scrape_intrepid,
     "qpac": scrape_qpac,
+    "project_tcg": scrape_project_tcg,
+    "card_quest": scrape_card_quest,
+    "campfire": scrape_campfire_nyc,
+    "grove34": scrape_grove34,
+    "ourhouse": scrape_ourhouse,
+    "partiful_venue": scrape_partiful_venue,
 }
 _DISCOVERED_KWARGS = {"venue", "address", "widget_id", "link_re", "skip_text_re", "own_location",
                       "address_fallback", "drop_zero_price", "site_id", "skip_genres", "genre_venues",
-                      "sections", "default_time", "require_time"}
+                      "sections", "default_time", "require_time", "max_pages"}
 
 
 def _discovered_scraper(scraper, venue_name=None, drop_re=None, links=None, category=None, require_place=False):
@@ -22028,6 +22097,7 @@ _NON_VENUE_CALENDAR_HOSTS = (
     "partiful.com", "nycgovparks.org", "data.cityofnewyork.us", "google.com", "danceus.org",
     "salsavida.com", "newyorktheatreguide.com", "broadway.com", "playbill.com",
     "theskint.com", "secretnyc.co", "viewcy.com", "aftontickets.com",
+    "campfire.scopely.com", "vendordex.app", "troublesometrivia.com", "longislandcityqueens.com",
 )
 # Scraper URLs that are data feeds (APIs, JSON, iCal), not pages a person can read
 _FEED_URL_RE = re.compile(
@@ -22290,7 +22360,7 @@ def is_dropin_dance_class(name, cat=None, source=""):
     directory = any(d in (source or "").lower() for d in _DANCE_CLASS_DIRECTORIES)
     if cat == "family" or (cat != "dance" and not directory):  # kids' classes stay in Kids & Family
         return False
-    if _DANCE_SOCIAL_RE.search(name):
+    if _DANCE_SOCIAL_RE.search(name) or re.search(r"\bevening dance\b", name, re.I):
         return False
     if _DANCE_CLASS_ONLY_RE.search(name):
         return True
@@ -22313,7 +22383,7 @@ def _clean_scraped_events(events):
         e["name"] = name
         v_low = (e.get("venue") or "").strip().lower()
         n_low = name.lower()
-        if is_wrong_listing(e):
+        if is_wrong_listing(e) or listing_checks.broken_title(name) or (not e.get("_cancelled") and listing_checks.called_off(e.get("description"))):
             continue
         if online_only(e):  # hybrid listings like "Writing Workshop (In-Person & Online)" stay
             continue
@@ -23716,6 +23786,8 @@ def get_all_events(force=False, soft_deadline_secs=None, failures_path=None):
     print(f"Scraped {len(results)} sources in {time.monotonic() - t_lanes:.1f}s")
     # Before the enrichment passes, so none of them spends a page fetch on a show that is off
     _run_pass("cancelled_events", lambda: drop_cancelled_events(results))
+    import dance_readers
+    _run_pass("swing_guide_copies", lambda: dance_readers.drop_guide_copies(results))
     _run_pass("meetups_without_place", lambda: drop_meetups_without_place(results))
     _run_pass("online_only", lambda: drop_online_only(
         results, lambda url: fetch_text(url, headers={"User-Agent": UA_CHROME})[1], os.path.join(CACHE_DIR, "_online_pages.json")))
@@ -23780,6 +23852,7 @@ def get_all_events(force=False, soft_deadline_secs=None, failures_path=None):
         _run_pass("event_details", lambda: _fill_event_details(results))
         import event_prices
         _run_pass("non_prices", lambda: event_prices.drop_non_prices(results))
+        _run_pass("stated_charges", lambda: event_prices.use_stated_charges(results))
         _run_pass("missing_prices", lambda: event_prices.fill_missing_prices(results))
     finally:
         _RUN_DEADLINE = None
