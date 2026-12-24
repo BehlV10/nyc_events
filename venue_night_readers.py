@@ -191,3 +191,49 @@ def fetch_snug_harbor(get_json, first, last):
         return parse_snug_harbor(data)
     middle = first + (last - first) // 2
     return fetch_snug_harbor(get_json, first, middle) + fetch_snug_harbor(get_json, middle + timedelta(days=1), last)
+
+
+# --- Card Quest Inc. (Corona / Flushing) --------------------------------------------------------
+CARD_QUEST_VENUE = "Card Quest Inc."
+CARD_QUEST_ADDRESS = "112-02 Roosevelt Ave, Corona, NY 11368"
+_CQ_WHEN_RE = re.compile(r"^(" + "|".join(WEEKDAYS) + r")\s+(\d{1,2}(?::\d\d)?\s*[ap]\.?m)\b", re.I)
+_CQ_PRICE_RE = re.compile(r"entry\s+fee\s*:\s*(\$\d+(?:\.\d{2})?)", re.I)
+
+
+def parse_card_quest(page, url, today=None, cancelled=None):
+    """Card Quest's Weekly Event Schedule: weekday + clock line, title, description and entry fee.
+
+    Stops at "Monthly Event Schedule" because monthly events give no week-of-month."""
+    lines = [" ".join(line.split()) for line in BeautifulSoup(page, "html.parser").get_text("\n").splitlines()]
+    lines = [line for line in lines if line]
+    start = next((i + 1 for i, l in enumerate(lines) if "weekly event schedule" in l.lower()), None)
+    if start is None:
+        return []
+    section = []
+    for line in lines[start:]:
+        low = line.lower()
+        if "monthly event schedule" in low or "special events" in low:
+            break
+        section.append(line)
+
+    blocks = []
+    for line in section:
+        m = _CQ_WHEN_RE.match(line)
+        if m:
+            blocks.append((m.group(1).lower(), _clock(m.group(2)), []))
+        elif blocks:
+            blocks[-1][2].append(line)
+
+    today, events = today or _today(), []
+    for weekday_name, clock, body in blocks:
+        if not body or clock is None:
+            continue
+        title = body[0]
+        price_m = _CQ_PRICE_RE.search(" ".join(body[1:]))
+        price = price_m.group(1) if price_m else None
+        desc = " · ".join(body[1:])[:600] if len(body) > 1 else None
+        for day in _weekly_days(WEEKDAYS.index(weekday_name), today, cancelled):
+            events.append(_event(title, day, clock, url, CARD_QUEST_VENUE, CARD_QUEST_ADDRESS,
+                                 price=price, description=desc, category="gaming"))
+    return events
+
