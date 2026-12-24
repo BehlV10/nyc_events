@@ -203,8 +203,24 @@ def areas_heading(slugs):
     return f"{', '.join(names[:-1])} & {names[-1]}"
 
 
-def browse_url(slugs):
-    """Direct link to the matching neighborhood mix page or borough page on nycfunevents.com."""
+_CATEGORY_URLS = {
+    "music": "/live-music-nyc/",
+    "comedy": "/comedy-nyc/",
+    "clubbing": "/dance-parties-nyc/",
+    "theater": "/theater-nyc/",
+    "art": "/exhibitions/",
+    "film": "/film-nyc/",
+    "dance": "/dance-nyc/",
+    "markets": "/markets-festivals-nyc/",
+    "outdoors": "/hiking-outdoors-nyc/",
+    "books": "/books-nyc/",
+    "gaming": "/board-games-trivia-nyc/",
+    "family": "/kids-family-events-nyc/",
+}
+
+
+def browse_url(slugs, categories=None, free_only=False):
+    """Direct link to the matching neighborhood mix page, borough page, or category hub on nycfunevents.com."""
     hoods = [s for s in slugs if s not in BOROUGH_SLUGS]
     boroughs = [s for s in slugs if s in BOROUGH_SLUGS]
     if hoods:
@@ -214,7 +230,30 @@ def browse_url(slugs):
         return f"{SITE_URL}/neighborhoods/{'+'.join(tokens)}/"
     if len(boroughs) == 1:
         return f"{SITE_URL}/{boroughs[0]}/"
+    if free_only and not categories:
+        return f"{SITE_URL}/free-events-nyc/"
+    if categories and len(categories) == 1 and categories[0] in _CATEGORY_URLS:
+        return f"{SITE_URL}{_CATEGORY_URLS[categories[0]]}"
     return f"{SITE_URL}/picks/"
+
+
+def digest_title(slugs, categories=None, free_only=False):
+    """Human-friendly title for the email header & subject line."""
+    cats = [CATEGORY_OPTIONS.get(c, c.title()) for c in (categories or []) if c]
+    if slugs:
+        place = areas_heading(slugs)
+        if len(cats) == 1:
+            return f"{place} {cats[0]}"
+        if free_only and not cats:
+            return f"Free {place} Events"
+        return place
+    if free_only and not cats:
+        return "Free NYC Events"
+    if len(cats) == 1:
+        return f"Free NYC {cats[0]}" if free_only else f"NYC {cats[0]}"
+    if len(cats) == 2:
+        return f"NYC {cats[0]} & {cats[1]}"
+    return "NYC Fun Events"
 
 
 def _matches_category(event, wanted_cats):
@@ -431,16 +470,18 @@ def render_digest(subscriber, events, matched_total, days, weather_html="",
                   worker_url="", signing_secret=""):
     """Render {subject, preheader, html, text, event_count, matched_total, unsubscribe_url}."""
     slugs = resolve_area_slugs(subscriber.get("neighborhoods") or [])
-    place_title = areas_heading(slugs)
+    cats = [_norm_slug(c) for c in (subscriber.get("categories") or []) if _norm_slug(c)]
+    free_only = bool(subscriber.get("free_only"))
+    place_title = digest_title(slugs, categories=cats, free_only=free_only)
     range_lbl = _date_range_label(days)
     cad = (subscriber.get("cadence") or "weekend").strip().lower()
     cad_word = "This Weekend" if cad == "weekend" else "This Week" if cad == "weekday" else "Next 7 Days"
 
     subject = f"{place_title}: {len(events)} picks for {cad_word} ({range_lbl})"
     first_titles = ", ".join(e.get("name", "") for e in events[:3])
-    preheader = f"{first_titles} — plus {max(0, matched_total - len(events))} more nearby."
+    preheader = f"{first_titles} — plus {max(0, matched_total - len(events))} more matching your picks."
 
-    cta_url = browse_url(slugs)
+    cta_url = browse_url(slugs, categories=cats, free_only=free_only)
     show_area_tag = len(slugs) != 1 or slugs[0] in BOROUGH_SLUGS
 
     token = sign_token(subscriber.get("email", ""), signing_secret)
