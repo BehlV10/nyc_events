@@ -234,6 +234,19 @@ class ReviewFixesTest(unittest.TestCase):
                              capture_output=True, text=True, check=True).stdout
         self.assertEqual(json.loads(out), [ux_home.words("Boardgames at The Hugh"), ["board", "game"]])
 
+    def test_a_meetup_is_found_by_its_group(self):
+        """Light Game Night never says "board game"; its group, meetup.com/boardgames-boston, does."""
+        import ux_home
+        url = "https://www.meetup.com/boardgames-boston/events/315167947/"
+        self.assertEqual(ux_home.meetup_group_name({"url": url}), "boardgames boston")
+        self.assertEqual(ux_home.meetup_group_name({"url": "https://x.com/1", "_alt_sources": [{"url": url}]}), "boardgames boston")
+        self.assertEqual(ux_home.meetup_group_name({"url": "https://www.meetup.com/find/?keywords=games"}), "")
+        self.assertEqual(ux_home.meetup_group_name({}), "")
+        rows = [("Light Night", "Main Lobby", "music", 2, 19, {"url": url, "address": "325 Broadway, New York, NY 10007"})]
+        files = dict(render_page(_payload(rows), split_deferred=True)[1])
+        words = {line.split("\t")[0] for line in files["search_index.txt"].split("\n")[1:]}
+        self.assertIn("board", words)
+
     def test_search_index_carries_area_and_category(self):
         files = dict(render_page(_payload([("Blue Note Trio", "Blue Note", "music", 2, 20, {})]), split_deferred=True)[1])
         words = {line.split("\t")[0] for line in files["search_index.txt"].split("\n")[1:]}

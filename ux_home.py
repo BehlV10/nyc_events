@@ -30,6 +30,17 @@ def words(text):
     return re.findall(r"[a-z0-9]+", t)
 
 
+_MEETUP_GROUP_RE = re.compile(r"(?i)//(?:www\.)?meetup\.com/([\w-]+)/events/")
+
+
+def meetup_group_name(e):
+    """The Meetup group in an event's links, as words ("meetup.com/boardgames-boston/..." -> "boardgames boston"), so
+    a search finds "Light Game Night" by its group when the title and source don't say what it is."""
+    urls = [e.get("url")] + [a.get("url") for a in e.get("_alt_sources") or []]
+    slugs = dict.fromkeys(m.group(1).lower() for m in (_MEETUP_GROUP_RE.search(u or "") for u in urls) if m)
+    return " ".join(s.replace("-", " ") for s in slugs)
+
+
 def _b36(n):
     out = ""
     while True:
