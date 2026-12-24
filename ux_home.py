@@ -15,6 +15,7 @@ from datetime import timedelta
 from html import escape
 
 import event_panel
+import follow_pages
 
 INDEX_NAME = "search_index.txt"
 STOP_WORDS = {"a", "an", "and", "at", "for", "in", "of", "on", "the", "to", "with"}
@@ -206,7 +207,7 @@ HOME_CSS = r"""
   .h2-now .h2-cat:empty, .h2-now .h2-area:empty { display:none; }
   [data-theme="light"] .h2-now .h2-cat { filter:brightness(.55) saturate(1.4); }
   .event { cursor:pointer; }
-""" + event_panel.CSS + r"""  .cal-menu { position:absolute; z-index:9500; background:var(--card); border:1px solid var(--border); border-radius:10px; padding:4px; box-shadow:0 10px 30px rgba(0,0,0,.4); display:flex; flex-direction:column; min-width:190px; }
+""" + event_panel.CSS + follow_pages.CSS + r"""  .cal-menu { position:absolute; z-index:9500; background:var(--card); border:1px solid var(--border); border-radius:10px; padding:4px; box-shadow:0 10px 30px rgba(0,0,0,.4); display:flex; flex-direction:column; min-width:190px; }
   .cal-menu[hidden] { display:none; }
   .cal-menu button { font:inherit; font-size:14px; text-align:left; color:var(--fg); background:none; border:0; border-radius:7px; padding:11px 12px; cursor:pointer; }
   .cal-menu button:hover, .cal-menu button:focus-visible { background:var(--accent-glow); }
@@ -1197,7 +1198,7 @@ HOME_JS = event_panel.JS + r"""
         epoch: +li.dataset.epoch || 0, endEpoch: +li.dataset.endEpoch || 0, lat: +li.dataset.lat || 0, lng: +li.dataset.lng || 0,
         venue: venue ? venue.textContent.trim() : li.dataset.venue || '', price: price ? price.textContent.trim() : '',
         paid: !!price && !li.dataset.free && !li.classList.contains('soldout'), cal: !!li.querySelector('.cal-btn'),
-        slug: li.dataset.e || '', sharePage: !!li.dataset.sp, pic: !!li.dataset.pic, about: desc ? desc.textContent : '',
+        slug: li.dataset.e || '', sharePage: !!li.dataset.sp, pic: !!li.dataset.pic, night: +li.dataset.night || 0, about: desc ? desc.textContent : '',
         altHTML: alt ? alt.innerHTML : '', whereHTML: (venue ? venue.outerHTML : '') + (hood ? ` ${hood.outerHTML}` : ''), noteHTML: note ? note.outerHTML : '',
       };
     }

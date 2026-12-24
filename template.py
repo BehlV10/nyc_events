@@ -63,7 +63,9 @@ from lgbtq import is_lgbtq_event
 from newsletter import PAGE_SLUG as NEWSLETTER_SLUG, newsletter_signup_html
 import area_pick
 import clean_layout
+import picks_strip
 from pro_games import is_pro_game
+import follow_pages
 import ux_home
 from light_theme import LIGHT_THEME_CSS
 from static_art import art_url
@@ -4166,6 +4168,14 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
         venue_index = None
     recurring_keys = compute_recurring(dated)
     show_runs = compute_runs(dated)
+    try:
+        import event_rank
+        event_rank.tag(dated)   # which picks go in the strip on top (picks_strip.py)
+        _picks = _load_highlights()
+        if clean and _picks:
+            picks_strip.mark(dated, lambda e: _get_event_highlight(e, _picks), lambda e: run_key(e) in show_runs)
+    except Exception as ex:  # noqa: BLE001 - only the order of the strip; never stop the page
+        print(f"Warning: ranking the picks failed: {ex}")
     total = sum(len(v) for _, v in dated) + len(tba)
     seasonal_key, seasonal_icon, seasonal_label = get_seasonal_theme(datetime.now(tz))
     default_theme = seasonal_key or "classic"
@@ -4256,13 +4266,33 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
         return e["_avail"]
 
     # Cards whose event has its own page (/e/<slug>/): the panel fetches its picture and full text from there.
-    page_slugs = {}
+    page_slugs, nights = {}, None
     if not cfg and split_deferred:
         import event_pages
+        import night_plan
         pages = event_pages.event_page_index(dated)
         links = event_pages.link_counts(pages)
         page_slugs = {event_pages.series_key(pg["events"][0]): (slug, bool(pg["events"][0].get("image") or pg["events"][0].get("page_image")))
                       for slug, pg in pages.items()}
+        try:
+            nights = night_plan.tag(dated, pages)   # "Make a night of it": marks the events that have something after them
+        except Exception as exc:  # noqa: BLE001 - the button is extra; never block the page
+            print(f"Warning: failed to plan the nights: {exc}")
+    if isinstance(context_out, dict):
+        context_out["nights"] = nights
+
+    # A few odd, small or free events above the search box (finds.py).
+    home_finds_html = ""
+    if not cfg:
+        import finds
+        slug_of = None
+        if page_slugs:
+            import event_pages
+            slug_of = lambda e: (page_slugs.get(event_pages.series_key(e)) or (None,))[0]
+        try:
+            home_finds_html = finds.home_html(dated, prefix=asset_prefix, slug_of=slug_of)
+        except Exception as ex:  # noqa: BLE001 - this block is extra; never stop the page
+            print(f"Warning: homepage finds failed: {ex}")
 
     rendered_cards = []  # words of every card in page order, for the search index
 
@@ -4421,10 +4451,13 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
             flag_attrs += (f' data-e="{slug}"' if slug else "") + (' data-pic="1"' if has_pic else "")
             # The organizer's link isn't about this one event, so Share sends our page instead
             flag_attrs += ' data-sp="1"' if slug and not event_pages.own_link(e.get("url"), links) else ""
+            flag_attrs += f' data-night="{e["_night"]}"' if slug and e.get("_night") else ""
         if clean and run_key(e) in show_runs:   # goes last at its start time in the by-hour view (clean_layout.py)
             flag_attrs += ' data-run="1"'
         if clean and is_featured_pick(e, hl, show_runs):
             flag_attrs += ' data-feature="1"'
+        if clean:
+            flag_attrs += picks_strip.attrs(e, is_featured_pick(e, hl, show_runs))
         li_class = ("event soldout" if avail else "event") + hl_class
         rendered_cards.append({
             "main": f'{raw_title} {venue} {source if not _is_aggregator_source(source) else ""} {presenter} {sub_name or ""} '
@@ -7924,7 +7957,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
 {ux_home.HOME_CSS}{ux_home.top_bar_css() if not cfg else ""}
   /* Light theme overrides (light_theme.py) */
 {light_theme_css}
-{clean_layout.CSS if clean else ''}</style>
+{clean_layout.CSS + picks_strip.CSS if clean else ''}</style>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to events</a>
@@ -8001,6 +8034,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
       </div>
     </aside>
     <main id="main" tabindex="-1">
+      {home_finds_html}
       <div class="home-search" role="search">
         <div class="search-input-wrap">
           <input type="search" id="search-input" placeholder="Search every date: events, venues, performers" aria-label="Search events" autocomplete="off" enterkeyhint="search">
@@ -11662,8 +11696,9 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
 {clean_layout.JS_PRE if clean else ''}{ux_home.HOME_JS}
     loadStarredState();
     hashToState();
-{clean_layout.JS_POST if clean else ''}    apply(false);
+{clean_layout.JS_POST + picks_strip.JS if clean else ''}    apply(false);
   </script>
+  {"" if cfg else follow_pages.script_tag(asset_prefix)}
 </body>
 </html>"""
     if split_deferred:

@@ -10,6 +10,7 @@ The theme lands on <html data-theme="light|dark"> before the page paints. Each p
 designed in, all scoped to [data-theme=...].
 """
 
+import follow_pages
 import line_icons
 
 THEME_HEAD_JS = """<script>
@@ -114,6 +115,7 @@ SITE_JS = """<script>
   var logo = document.querySelector('header .logo'), root = logo ? logo.getAttribute('href') : '/';
   // The Bay Area pages keep their own schedule (cities.py storage_prefix), shown on their own calendar
   var SF = location.pathname.indexOf('/sanfrancisco/') === 0, PRE = SF ? 'sf_' : '', KEYS = PRE + 'nyc_starred_events', ROWS = PRE + 'nyc_schedule_events';
+  if (!SF) { var fol = document.createElement('script'); fol.src = root + 'my-venues/follow.js'; document.body.appendChild(fol); }   // follow_pages.py
   function read(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v || d; } catch (e) { return d; } }
   function info(b) {
     try { var a = JSON.parse(b.getAttribute('data-star')); return { key: a[4] + '|' + (a[1] || '') + '|' + a[0], row: a }; } catch (e) { return null; }
@@ -208,7 +210,7 @@ MORE_CSS = """
   }
 """
 
-SITE_CSS = MORE_CSS + FOLD_CSS + line_icons.CSS + """
+SITE_CSS = MORE_CSS + FOLD_CSS + line_icons.CSS + follow_pages.CSS + """
   .skip-link { position:absolute; left:-9999px; top:0; z-index:1000; background:var(--accent); color:#0c0e14; padding:12px 18px; border-radius:0 0 10px 0; font-weight:700; }
   [data-theme="light"] .skip-link { color:#ffffff; }
   .skip-link:focus { left:0; }

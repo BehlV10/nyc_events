@@ -1679,7 +1679,7 @@ def remove_redirected_folders(base_dir):
     return removed
 
 
-def write_seo_files(base_dir, dated, total_events, n_sources, site_url=None, venues=None):
+def write_seo_files(base_dir, dated, total_events, n_sources, site_url=None, venues=None, nights=None):
     """Write hub pages, sitemap.xml, robots.txt, and llms.txt into base_dir."""
     import venue_pages
     from export_feeds import write_page_feeds
@@ -1699,6 +1699,11 @@ def write_seo_files(base_dir, dated, total_events, n_sources, site_url=None, ven
         written.extend(vw)
     except Exception as e:  # noqa: BLE001 - venue pages are extra; never block the hubs
         print(f"Warning: failed to write venue pages: {e}")
+    try:  # /night/: what starts after each event, for the "Make a night of it" button (render_page chose it)
+        import night_plan
+        written.extend(night_plan.write(base_dir, nights or {}))
+    except Exception as e:  # noqa: BLE001 - the button is extra; never block the hubs
+        print(f"Warning: failed to write the nights: {e}")
     event_index = hoods = None
     try:  # after the venue index, so neighbourhood cards link venue pages
         import event_pages
@@ -1711,6 +1716,11 @@ def write_seo_files(base_dir, dated, total_events, n_sources, site_url=None, ven
         place_sitemap = list(place_sitemap) + hood_sitemap
     except Exception as e:  # noqa: BLE001 - neighbourhood pages are extra; never block the hubs
         print(f"Warning: failed to write neighborhood pages: {e}")
+    try:  # /my-venues/ and the follow buttons' files, from the two sets of pages above
+        import follow_pages
+        written.extend(follow_pages.write_follow_pages(base_dir, venues, hoods, site_url))
+    except Exception as e:  # noqa: BLE001 - following is extra too
+        print(f"Warning: failed to write the follow pages: {e}")
     try:  # one page per event for Google's event results (the cards still link to each source)
         import event_pages
         ew, event_sitemap = event_pages.write_event_pages(base_dir, dated, site_url, pages=event_index)
