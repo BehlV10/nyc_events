@@ -115,7 +115,7 @@ def _get_venue_ttl(vname, v=None):
         return POSH_TTL
     if isinstance(v, dict) and v.get("scraper") is scrape_donyc_calendar:
         return DEFAULT_VENUE_TTL  # ~300 page loads; hourly would hammer DoNYC
-    if any(k in low for k in ["ticketmaster", "seatgeek", "resident advisor", "dice.fm", "donyc", "the skint", "secret nyc", "greenpointers", "flop house", "sesh comedy", "luma"]):
+    if any(k in low for k in ["ticketmaster", "seatgeek", "resident advisor", "dice.fm", "donyc", "the skint", "secret nyc", "greenpointers", "curious astoria", "flop house", "sesh comedy", "luma"]):
         return FAST_VENUE_TTL
     if any(k in low for k in ["parks", "trivia", "library", "flea", "greenmarket"]):
         return SLOW_VENUE_TTL
@@ -2104,12 +2104,12 @@ def _enrich_event_times(results, ua=None, limit=None, path=None, fetch=None):
 # Those pages publish what the lead often lacks: the start time, ticket price, street address and
 # coordinates. This pass reads them (schema.org Event data, or a Fever plan page) and fills the gaps.
 # Ticketing and social hosts we already cover directly, or that refuse scripts, are skipped.
-PRIMARY_LEAD_SOURCES = ("DoNYC", "The Skint", "Greenpointers", "NYC for FREE")
+PRIMARY_LEAD_SOURCES = ("DoNYC", "The Skint", "Greenpointers", "Curious Astoria", "NYC for FREE")
 PRIMARY_SKIP_HOSTS = (
     "instagram.com", "facebook.com", "fb.me", "twitter.com", "x.com", "tiktok.com", "youtube.com", "youtu.be", "linktr.ee",
     "bit.ly", "forms.gle", "google.com", "eventbrite.com", "meetup.com", "dice.fm", "ra.co", "ticketmaster.com",
     "seatgeek.com", "partiful.com", "lu.ma", "allevents.in", "songkick.com", "kyd.to", "tixr.com", "axs.com",
-    "etix.com", "ticketweb.com", "donyc.com", "theskint.com", "secretnyc.co", "nycforfree.co", "venmo.com", "paypal.com",
+    "etix.com", "ticketweb.com", "donyc.com", "theskint.com", "secretnyc.co", "nycforfree.co", "curiousastoria.com", "venmo.com", "paypal.com",
 )
 PRIMARY_PAGES_PATH = os.path.join(CACHE_DIR, "_primary_pages.json")
 PRIMARY_PAGES_PER_RUN = 150
@@ -3772,6 +3772,154 @@ def scrape_greenpointers(url, ua):
             }
             if _is_within_horizon(ev_obj):
                 events.append(ev_obj)
+
+    return events
+
+
+_CURIOUS_ASTORIA_CAT_MAP = {
+    "make": "art",
+    "move": "sports",
+    "play": "gaming",
+    "taste": "food",
+    "read": "books",
+    "explore": "outdoors",
+    "watch": "community",
+}
+
+_CURIOUS_ASTORIA_FREE_RE = re.compile(
+    r"(?i)(?:^|[.;!\s])free(?:\s+admission|\s+entry|\s+to\s+attend|\s+event|[.;,]|$)"
+)
+
+
+def _curious_astoria_address(cal_href, venue):
+    """Extract a clean street address from Curious Astoria's Google Calendar link."""
+    if not cal_href:
+        return "Astoria, NY"
+    loc = (parse_qs(urlparse(cal_href).query).get("location") or [""])[0].strip()
+    if not loc:
+        return "Astoria, NY"
+    # Strip the leading venue name when Google Calendar location starts with "<Venue>, <Address>"
+    if venue and loc.lower().startswith(venue.lower() + ","):
+        loc = loc[len(venue) + 1:].strip()
+    # Normalize "Astoria, NY, 11105" -> "Astoria, NY 11105"
+    loc = re.sub(r",\s*NY,\s*(\d{5})\b", r", NY \1", loc)
+    return loc or "Astoria, NY"
+
+
+def _parse_curious_astoria_cards(soup, base_url, now):
+    """Parse <article class='event-card'> listings from Curious Astoria HTML."""
+    out = []
+    for card in soup.select("article.event-card"):
+        title_el = card.select_one("a.event-title-link") or card.find(["h2", "h3"])
+        if not title_el:
+            continue
+        title = title_el.get_text(" ", strip=True)
+        if not title:
+            continue
+
+        # Prefer the <span><time> elements (start and optional end); fall back to first <time>
+        time_els = card.select("div.event-date-time span time[datetime]")
+        if not time_els:
+            time_els = card.select("div.event-date-time time[datetime]")
+        if not time_els:
+            continue
+
+        try:
+            start_dt = datetime.fromisoformat(time_els[0]["datetime"].replace("Z", "+00:00")).astimezone(EASTERN)
+        except Exception:
+            continue
+
+        end_dt = None
+        if len(time_els) >= 2:
+            try:
+                end_dt = datetime.fromisoformat(time_els[1]["datetime"].replace("Z", "+00:00")).astimezone(EASTERN)
+            except Exception:
+                end_dt = None
+
+        venue_el = card.select_one("p.event-location")
+        venue = venue_el.get_text(" ", strip=True) if venue_el else "Astoria"
+
+        cal_el = card.select_one("a.calendar-add[href]")
+        address = _curious_astoria_address(cal_el["href"] if cal_el else "", venue)
+
+        link_el = card.select_one("a.event-link[href]") or card.select_one("a.event-art[href]")
+        href = link_el["href"].strip() if link_el else ""
+        if not href and title_el.name == "a" and title_el.get("href"):
+            href = urljoin(base_url, title_el["href"].strip())
+        elif href.startswith("/"):
+            href = urljoin(base_url, href)
+        link = href or base_url
+
+        desc_el = card.select_one("div.event-description > p")
+        desc = desc_el.get_text(" ", strip=True) if desc_el else ""
+
+        price = "Free" if (desc and _CURIOUS_ASTORIA_FREE_RE.search(desc)) else None
+
+        cat_el = card.select_one("p.event-category")
+        raw_cat = (cat_el.get("data-category") or "").strip().lower() if cat_el else ""
+        default_cat = _CURIOUS_ASTORIA_CAT_MAP.get(raw_cat, "community")
+        if raw_cat == "watch":
+            vlow = venue.lower()
+            if "moving image" in vlow:
+                default_cat = "film"
+            elif "q.e.d." in vlow or "grove 34" in vlow:
+                default_cat = "comedy"
+        cat = guess_category(title, default_cat, venue=venue)
+
+        ev_obj = {
+            "name": title,
+            "venue": venue,
+            "address": address,
+            "url": link,
+            "price": price,
+            "category": cat,
+            "borough": "queens",
+        }
+        if desc:
+            ev_obj["description"] = desc
+
+        # Multi-day runs (>= 2 days apart) vs single-day / overnight events
+        if end_dt and (end_dt.date() - start_dt.date()).days >= 2:
+            if end_dt.date() < now.date():
+                continue
+            if start_dt.date() < now.date():
+                ev_obj["date"] = None
+                ev_obj["ends"] = end_dt.date().isoformat()
+            else:
+                ev_obj["date"] = start_dt.astimezone(timezone.utc).isoformat()
+                ev_obj["ends"] = end_dt.date().isoformat()
+        else:
+            ev_obj["date"] = start_dt.astimezone(timezone.utc).isoformat()
+            if end_dt and end_dt > start_dt:
+                ev_obj["end"] = end_dt.astimezone(timezone.utc).isoformat()
+
+        if _is_within_horizon(ev_obj):
+            out.append(ev_obj)
+    return out
+
+
+def scrape_curious_astoria(url, ua):
+    """Curious Astoria — curated Astoria, Queens community events, markets, workshops, and shows."""
+    events = []
+    seen = set()
+    now = datetime.now(EASTERN)
+    pages = [url or "https://curiousastoria.com/more-this-month"]
+    if pages[0].rstrip("/") != "https://curiousastoria.com":
+        pages.append("https://curiousastoria.com/")
+
+    for page_url in pages:
+        try:
+            resp = _SESSION.get(page_url, headers={"User-Agent": ua}, timeout=15)
+            resp.raise_for_status()
+            soup = BeautifulSoup(resp.content, "html.parser")
+        except Exception:
+            continue
+        for ev in _parse_curious_astoria_cards(soup, page_url, now):
+            date_key = (ev.get("date") or "")[:10] or ev.get("ends") or ""
+            key = (ev["name"].lower(), date_key)
+            if key not in seen:
+                seen.add(key)
+                events.append(ev)
 
     return events
 
@@ -20447,6 +20595,7 @@ _ALL_VENUES = [
     {"name": "The Skint NYC (Ongoing)", "url": "https://www.theskint.com/ongoing-events/", "ua": UA_CHROME, "scraper": scrape_skint_ongoing, "default_category": "community"},
     {"name": "Secret NYC", "url": "https://secretnyc.co/", "ua": UA_CHROME, "scraper": scrape_secret_nyc, "default_category": "community"},
     {"name": "Greenpointers Brooklyn", "url": "https://greenpointers.com/", "ua": UA_CHROME, "scraper": scrape_greenpointers, "default_category": "community"},
+    {"name": "Curious Astoria", "url": "https://curiousastoria.com/more-this-month", "ua": UA_CHROME, "scraper": scrape_curious_astoria, "default_category": "community"},
     {"name": "Ticketmaster NYC", "url": "https://www.ticketmaster.com/", "ua": UA_CHROME, "scraper": scrape_ticketmaster_nyc, "default_category": "music"},
     {"name": "SeatGeek NYC", "url": "https://api.seatgeek.com/2/events", "ua": UA_CHROME, "scraper": scrape_seatgeek_nyc, "default_category": None},
     {"name": "Resident Advisor NYC", "url": "https://ra.co/events/us/newyorkcity", "ua": UA_CHROME, "scraper": scrape_resident_advisor, "default_category": "clubbing"},
