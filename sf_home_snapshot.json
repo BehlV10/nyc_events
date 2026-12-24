@@ -1,6 +1,6 @@
 {
  "Mission City Swing": {
-  "fetched_at": "2026-12-22T02:45:17+00:00",
+  "fetched_at": "2026-12-24T17:45:22+00:00",
   "events": [
    {
     "name": "Mission City Swing: West Coast Swing Dance Party",
@@ -47,6 +47,17 @@
     "category": "dance"
    },
    {
+    "name": "Mission City Swing: West Coast Swing Dance Party",
+    "date": "2027-02-04T05:00:00+00:00",
+    "url": "https://missioncityswing.com/classes/upcoming-class-and-event-schedule/",
+    "venue": "Russian Center of San Francisco",
+    "address": "2460 Sutter St, San Francisco, CA 94115",
+    "lat": 37.7852,
+    "lng": -122.4409,
+    "price": "$10",
+    "category": "dance"
+   },
+   {
     "name": "Mission City Swing: Sunday Practice (West Coast Swing)",
     "date": "2027-01-25T00:00:00+00:00",
     "url": "https://missioncityswing.com/classes/upcoming-class-and-event-schedule/",
@@ -71,30 +82,8 @@
   ]
  },
  "Cigar Bar & Grill": {
-  "fetched_at": "2026-12-22T02:45:17+00:00",
+  "fetched_at": "2026-12-24T17:45:22+00:00",
   "events": [
-   {
-    "name": "Texas Tuesdays - Line Dancing with Cassaundra",
-    "date": "2026-12-23T03:00:00+00:00",
-    "url": "https://www.cigarbarandgrill.com/index.php/monthly-calendar/cigar-bar-grill/texas-tuesdays/texas-tuesdays-line-dancing-with-cassaundra-tuesday-december-22-2026",
-    "venue": "Cigar Bar & Grill",
-    "address": "850 Montgomery St, San Francisco, CA 94133",
-    "lat": 37.7971,
-    "lng": -122.4036,
-    "price": "$10",
-    "category": "dance"
-   },
-   {
-    "name": "Takeover Wednesdays: Industry Night – DJ Mobando",
-    "date": "2026-12-24T03:00:00+00:00",
-    "url": "https://www.cigarbarandgrill.com/index.php/monthly-calendar/cigar-bar-grill/industry-wednesday/takeover-wednesdays-industry-night-dj-mobando-december-23-2026",
-    "venue": "Cigar Bar & Grill",
-    "address": "850 Montgomery St, San Francisco, CA 94133",
-    "lat": 37.7971,
-    "lng": -122.4036,
-    "price": null,
-    "category": "clubbing"
-   },
    {
     "name": "Bachata Party with Inessence Dance Co.",
     "date": "2026-12-25T03:00:00+00:00",
@@ -314,6 +303,17 @@
     "lng": -122.4036,
     "price": "$20",
     "category": "dance"
+   },
+   {
+    "name": "Bachata Party with Inessence Dance Co.",
+    "date": "2027-01-29T03:00:00+00:00",
+    "url": "https://www.cigarbarandgrill.com/index.php/monthly-calendar/cigar-bar-grill/bachata-lessons/bachata-party-with-inessence-dance-co-thursday-january-28-2027",
+    "venue": "Cigar Bar & Grill",
+    "address": "850 Montgomery St, San Francisco, CA 94133",
+    "lat": 37.7971,
+    "lng": -122.4036,
+    "price": "$8",
+    "category": "clubbing"
    }
   ]
  }

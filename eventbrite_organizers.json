@@ -3480,6 +3480,48 @@
    "category": "comedy",
    "added": "2026-12-24",
    "upcoming_when_added": 2
+  },
+  {
+   "id": "121589343945",
+   "kind": "organizer",
+   "name": "Julieta & Javier live music (Be Pasta, GOGYO)",
+   "category": "music",
+   "added": "2026-12-24"
+  },
+  {
+   "id": "120749071928",
+   "kind": "organizer",
+   "name": "Marian's Brooklyn",
+   "category": "community",
+   "added": "2026-12-24"
+  },
+  {
+   "id": "121935656280",
+   "kind": "organizer",
+   "name": "Amor-Tal en Nueva York (CHOWK)",
+   "category": "comedy",
+   "added": "2026-12-24"
+  },
+  {
+   "id": "77093280653",
+   "kind": "organizer",
+   "name": "PYO Chai",
+   "category": "community",
+   "added": "2026-12-24"
+  },
+  {
+   "id": "60036372273",
+   "kind": "organizer",
+   "name": "United States Professional Mahjong League",
+   "category": "gaming",
+   "added": "2026-12-24"
+  },
+  {
+   "id": "78654976533",
+   "kind": "organizer",
+   "name": "Living Muses NYC",
+   "category": "art",
+   "added": "2026-12-24"
   }
  ],
  "excluded": [
