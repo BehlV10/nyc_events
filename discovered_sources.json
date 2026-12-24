@@ -1686,6 +1686,160 @@
       "scraper": "partiful_venue",
       "default_category": "community",
       "added": "2026-12-24"
+    },
+    {
+      "name": "Bohemian National Hall (own calendar)",
+      "venue": "Bohemian National Hall",
+      "url": "https://www.bohemianbenevolent.org/upcoming-events",
+      "scraper": "squarespace",
+      "kwargs": {
+        "venue": "Bohemian National Hall",
+        "address": "321 E 73rd St, New York, NY 10021"
+      },
+      "default_category": "art",
+      "added": "2026-12-24",
+      "drop_re": "(?i)^(?:closed|holiday hours|private event)"
+    },
+    {
+      "name": "Church of the Heavenly Rest (own calendar)",
+      "venue": "Church of the Heavenly Rest",
+      "url": "https://www.heavenlyrest.org/calendar",
+      "scraper": "squarespace",
+      "kwargs": {
+        "venue": "Church of the Heavenly Rest",
+        "address": "1085 5th Ave, New York, NY 10128"
+      },
+      "default_category": "music",
+      "added": "2026-12-24",
+      "drop_re": "(?i)(?:online|zoom|compline|eucharist|morning prayer|evening prayer|holy communion|worship|service\\b|bible study|vestry|office closed|senior women|advent heavenly)"
+    },
+    {
+      "name": "651 ARTS (own calendar)",
+      "venue": "651 ARTS",
+      "url": "https://651arts.org/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "venue_name": "651 ARTS",
+      "default_category": "dance",
+      "added": "2026-12-24",
+      "drop_re": "(?i)^(?:closed|private event)"
+    },
+    {
+      "name": "Powerhouse Arts (own calendar)",
+      "venue": "Powerhouse Arts",
+      "url": "https://powerhousearts.org/calendar",
+      "scraper": "html_cards",
+      "kwargs": {
+        "venue": "Powerhouse Arts",
+        "address": "322 3rd Ave, Brooklyn, NY 11215"
+      },
+      "default_category": "art",
+      "added": "2026-12-24",
+      "drop_re": "(?i)^(?:closed|holiday hours|private event)"
+    },
+    {
+      "name": "Brooklyn Community Board 6 (own calendar)",
+      "venue": "Brooklyn Community Board 6",
+      "url": "https://brooklyncb6.cityofnewyork.us/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "default_category": "community",
+      "added": "2026-12-24",
+      "drop_re": "(?i)(?:alternate side parking|\\bASP\\b|committee meeting|board meeting|public hearing|executive committee|land use|transportation committee|sanitation|trash|recycling|office closed)"
+    },
+    {
+      "name": "Lucky 13 Saloon (own calendar)",
+      "venue": "Lucky 13 Saloon",
+      "url": "https://www.lucky13saloon.com/events",
+      "scraper": "squarespace",
+      "kwargs": {
+        "venue": "Lucky 13 Saloon",
+        "address": "644 Sackett St, Brooklyn, NY 11217"
+      },
+      "default_category": "music",
+      "added": "2026-12-24",
+      "drop_re": "(?i)^(?:closed|private event)"
+    },
+    {
+      "name": "Inwood Art Works (own calendar)",
+      "venue": "Inwood Art Works",
+      "url": "https://www.inwoodartworks.nyc/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "venue_name": "Inwood Art Works",
+      "default_category": "art",
+      "added": "2026-12-24",
+      "drop_re": "(?i)^(?:closed|private event)"
+    },
+    {
+      "name": "Hispanic Society Museum & Library (own calendar)",
+      "venue": "Hispanic Society Museum & Library",
+      "url": "https://hispanicsociety.org/whats-on/events-calendar/",
+      "scraper": "html_cards",
+      "kwargs": {
+        "link_re": "/event/",
+        "venue": "Hispanic Society Museum & Library",
+        "address": "3741 Broadway, New York, NY 10032"
+      },
+      "default_category": "art",
+      "added": "2026-12-24",
+      "drop_re": "(?i)^(?:closed|holiday hours)"
+    },
+    {
+      "name": "Dyckman Farmhouse Museum (own calendar)",
+      "venue": "Dyckman Farmhouse Museum",
+      "url": "https://dyckmanfarmhouse.org/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "venue_name": "Dyckman Farmhouse Museum",
+      "default_category": "art",
+      "added": "2026-12-24",
+      "drop_re": "(?i)^(?:closed|museum closed|private event)"
+    },
+    {
+      "name": "Gun Hill Brewing Co. (own calendar)",
+      "venue": "Gun Hill Brewing Co.",
+      "url": "https://www.gunhillbrewing.com/events",
+      "scraper": "squarespace",
+      "kwargs": {
+        "venue": "Gun Hill Brewing Co.",
+        "address": "3227 Laconia Ave, Bronx, NY 10469"
+      },
+      "default_category": "food",
+      "added": "2026-12-24",
+      "drop_re": "(?i)^(?:closed|private event)"
+    },
+    {
+      "name": "Forest Hills Station House Trivia (Let's Go Trivia)",
+      "venue": "Forest Hills Station House",
+      "url": "https://letsgotrivia.com/wp-json/tribe/events/v1/events?venue=261413",
+      "scraper": "tribe",
+      "venue_name": "Forest Hills Station House",
+      "default_category": "gaming",
+      "added": "2026-12-24"
+    },
+    {
+      "name": "Bronx Alehouse Trivia (Let's Go Trivia)",
+      "venue": "Bronx Alehouse",
+      "url": "https://letsgotrivia.com/wp-json/tribe/events/v1/events?venue=230356",
+      "scraper": "tribe",
+      "venue_name": "Bronx Alehouse",
+      "default_category": "gaming",
+      "added": "2026-12-24"
+    },
+    {
+      "name": "The Bronx Brewery Trivia (Let's Go Trivia)",
+      "venue": "The Bronx Brewery",
+      "url": "https://letsgotrivia.com/wp-json/tribe/events/v1/events?venue=273423",
+      "scraper": "tribe",
+      "venue_name": "The Bronx Brewery",
+      "default_category": "gaming",
+      "added": "2026-12-24"
+    },
+    {
+      "name": "Dakota's Bronx Trivia (Let's Go Trivia)",
+      "venue": "Dakota's",
+      "url": "https://letsgotrivia.com/wp-json/tribe/events/v1/events?venue=276606",
+      "scraper": "tribe",
+      "venue_name": "Dakota's",
+      "default_category": "gaming",
+      "added": "2026-12-24"
     }
   ],
   "pending": [

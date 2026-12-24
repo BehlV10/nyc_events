@@ -237,3 +237,37 @@ def parse_card_quest(page, url, today=None, cancelled=None):
                                  price=price, description=desc, category="gaming"))
     return events
 
+
+# --- Painting with a Twist studio calendar ------------------------------------------------------
+_PWAT_TIME_RE = re.compile(r"(\d{1,2}(?::\d{2})?\s*[ap]m)", re.I)
+
+
+def parse_painting_with_a_twist(page, url, venue, address=None, today=None):
+    """Parse event cards (.event-article) on a Painting with a Twist studio calendar page."""
+    from urllib.parse import urljoin
+    today, events, seen = today or _today(), [], set()
+    for card in BeautifulSoup(page, "html.parser").select("div.event-article"):
+        link = card.select_one("div.event-title a[href]") or card.find("a", href=re.compile(r"/event/\d+/"))
+        title = _text(link) if link else ""
+        dt_el = card.select_one("time.event-datetime")
+        if not (link and title and dt_el):
+            continue
+        raw_date = (dt_el.get("datetime") or "")[:10]
+        try:
+            day = date.fromisoformat(raw_date)
+        except ValueError:
+            continue
+        if day < today:
+            continue
+        event_url = urljoin(url, link["href"])
+        if event_url in seen:
+            continue
+        seen.add(event_url)
+        # The datetime attribute uses 12-hour clock without AM/PM, so read the hour from the visible text.
+        tm = _PWAT_TIME_RE.search(_text(dt_el))
+        clock = _clock(tm.group(1)) if tm else None
+        price = _text(card.select_one("strong.event-price")) or None
+        events.append(_event(title, day, clock, event_url, venue, address, price=price, category="art"))
+    return events
+
+

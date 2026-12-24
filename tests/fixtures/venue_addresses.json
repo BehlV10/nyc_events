@@ -7,9 +7,17 @@
 40.82882,
 -73.926474
 ],
+"1 E 70th St, New York, NY 10021": [
+40.771205,
+-73.96673
+],
 "1 Pennsylvania Plaza, New York, NY 10119, USA": [
 40.751165,
 -73.992034
+],
+"1 Tennis Pl, Forest Hills, NY 11375": [
+40.719606,
+-73.847302
 ],
 "1 Tennis Pl, Queens, NY": [
 40.719606,
@@ -34,6 +42,10 @@
 "10 Grand Army Plaza, Brooklyn, NY": [
 40.6724,
 -73.96809
+],
+"10 Lafayette Ave, Brooklyn, NY 11217": [
+40.686172,
+-73.978456
 ],
 "10 Lincoln Center Plaza, New York, NY": [
 40.772826,
@@ -127,6 +139,18 @@
 40.737206,
 -73.987458
 ],
+"106-03 Metropolitan Ave, Forest Hills, NY 11375": [
+40.710084,
+-73.846765
+],
+"106-06 Queens Blvd, Forest Hills, NY 11375": [
+40.721671,
+-73.847517
+],
+"106-11 71st Ave, Forest Hills, NY 11375": [
+40.720177,
+-73.84547
+],
 "1066 Nostrand Ave, Brooklyn, NY": [
 40.662018,
 -73.951007
@@ -139,9 +163,17 @@
 40.783008,
 -73.958886
 ],
+"108-22 Queens Blvd, Forest Hills, NY 11375": [
+40.72047,
+-73.843578
+],
 "1080 Wyckoff Ave, Ridgewood, NY 11385, USA": [
 40.69422,
 -73.902797
+],
+"1085 5th Ave, New York, NY 10128": [
+40.783697,
+-73.958205
 ],
 "1090 Wyckoff Ave, Queens, NY": [
 40.694228,
@@ -159,6 +191,10 @@
 40.574867,
 -73.9791
 ],
+"1109 5th Ave, New York, NY 10128": [
+40.785413,
+-73.957187
+],
 "111 Broadway, New York, NY 10006, USA": [
 40.70872,
 -74.01164
@@ -166,6 +202,14 @@
 "1114 DeKalb Ave, Brooklyn, NY": [
 40.693698,
 -73.929813
+],
+"1118 1st Ave, New York, NY 10065": [
+40.761011,
+-73.960591
+],
+"112 Seaman Ave, New York, NY 10034": [
+40.86875,
+-73.92406
 ],
 "112 W 25th St, New York, NY": [
 40.74431,
@@ -222,6 +266,10 @@
 "117 MacDougal St, New York, NY": [
 40.730202,
 -74.000566
+],
+"117-18 Queens Blvd, Forest Hills, NY 11375": [
+40.714975,
+-73.832738
 ],
 "117-18 Queens Blvd, Queens, NY": [
 40.714975,
@@ -291,6 +339,10 @@
 40.756087,
 -73.984389
 ],
+"1230 5th Ave, New York, NY 10029": [
+40.793115,
+-73.951396
+],
 "1237 Flushing Ave, Brooklyn, NY": [
 40.708234,
 -73.923588
@@ -343,6 +395,10 @@
 40.739896,
 -73.984931
 ],
+"127-15 Kew Gardens Rd, Kew Gardens, NY 11415": [
+40.707222,
+-73.824149
+],
 "1271 Myrtle Ave, Brooklyn, NY": [
 40.697947,
 -73.927932
@@ -350,6 +406,10 @@
 "1272 Broadway, Brooklyn, NY": [
 40.690903,
 -73.924947
+],
+"128 Pierrepont St, Brooklyn, NY 11201": [
+40.694798,
+-73.992413
 ],
 "1280 5th Ave, New York, NY 10029": [
 40.796308,
@@ -360,10 +420,18 @@
 -73.982988
 ],
 "13 Main St, Tarrytown, NY": null,
+"13 Station Sq, Forest Hills, NY 11375": [
+40.719328,
+-73.845557
+],
 "130 NY-22, Pawling, NY": null,
 "130 W 46th St, New York, NY": [
 40.757789,
 -73.98378
+],
+"131 Alexander Ave, Bronx, NY 10454": [
+40.807264,
+-73.927552
 ],
 "131 W 3rd St, New York, NY": [
 40.730952,
@@ -409,9 +477,17 @@
 40.763883,
 -73.830072
 ],
+"138 Bruckner Blvd, Bronx, NY 10454": [
+40.80346,
+-73.92063
+],
 "138 W 48th St, New York, NY": [
 40.759129,
 -73.983074
+],
+"1395 Lexington Ave, New York, NY 10128": [
+40.782943,
+-73.952519
 ],
 "14 Putnam Ave, Brooklyn, NY": [
 40.682535,
@@ -457,6 +533,14 @@
 40.758259,
 -73.983617
 ],
+"1453 3rd Ave, New York, NY 10028": [
+40.776253,
+-73.955529
+],
+"1454 2nd Ave, New York, NY 10021": [
+40.771159,
+-73.956241
+],
 "146 Broadway, Brooklyn, NY": [
 40.709994,
 -73.963495
@@ -464,6 +548,14 @@
 "146 Flushing Ave. Brooklyn,NY 11205": [
 40.697543,
 -73.970975
+],
+"1462 1st Ave, New York, NY 10075": [
+40.770385,
+-73.953782
+],
+"1467 1st Ave, New York, NY 10075": [
+40.770727,
+-73.954321
 ],
 "147 Bleecker St, New York, NY": [
 40.728433,
@@ -495,6 +587,10 @@
 -73.98683
 ],
 "15 Lafayette Ave, Brooklyn, NY": [
+40.687051,
+-73.978589
+],
+"15 Lafayette Ave, Brooklyn, NY 11217": [
 40.687051,
 -73.978589
 ],
@@ -637,6 +733,10 @@
 40.77931,
 -73.974266
 ],
+"172 Classon Ave, Brooklyn, NY 11205": [
+40.694655,
+-73.961618
+],
 "172 E 2nd St, New York, NY": [
 40.72274,
 -73.984665
@@ -685,6 +785,10 @@
 40.72679,
 -73.99795
 ],
+"181 Smith St, Brooklyn, NY 11201": [
+40.685613,
+-73.990945
+],
 "183 W 10th St, New York, NY": [
 40.734396,
 -74.002705
@@ -732,6 +836,10 @@
 "195 Avenue A, New York, NY": [
 40.729338,
 -73.981619
+],
+"195 Centre St, Brooklyn, NY 11231": [
+40.673887,
+-73.999079
 ],
 "195 E 3rd St, New York, NY": [
 40.723057,
@@ -794,6 +902,10 @@
 40.722696,
 -73.955605
 ],
+"200 Willoughby Ave, Brooklyn, NY 11205": [
+40.691783,
+-73.964165
+],
 "201 Allen St, New York, NY": [
 40.72254,
 -73.989177
@@ -817,6 +929,10 @@
 "2059 86th St, Brooklyn, NY 11214": [
 40.603953,
 -73.996593
+],
+"206 E 67th St, New York, NY 10065": [
+40.766188,
+-73.962504
 ],
 "206 East 67th Street, New York, NY": [
 40.766188,
@@ -842,6 +958,10 @@
 "211 Elizabeth St, New York, NY": [
 40.72258,
 -73.994388
+],
+"2113 Amsterdam Ave, New York, NY 10032": [
+40.837641,
+-73.938236
 ],
 "2124 Broadway, New York, NY": [
 40.780522,
@@ -879,6 +999,10 @@
 "21A Clinton St, New York, NY": [
 40.720766,
 -73.984504
+],
+"22 Boerum Pl, Brooklyn, NY 11201": [
+40.690802,
+-73.990001
 ],
 "22 W 15th St, New York, NY": [
 40.737061,
@@ -1000,6 +1124,14 @@
 40.705556,
 -73.92234
 ],
+"2344 Arthur Ave, Bronx, NY 10458": [
+40.854158,
+-73.888097
+],
+"235 E 84th St, New York, NY 10028": [
+40.777121,
+-73.95346
+],
 "235 W 46th St, New York, NY": [
 40.75965,
 -73.987
@@ -1056,6 +1188,10 @@
 "247 W 30th St, New York, NY": [
 40.749383,
 -73.994072
+],
+"2474 Westchester Ave, Bronx, NY 10461": [
+40.838246,
+-73.844566
 ],
 "2475 Amsterdam Avenue, New York, NY": [
 40.848989,
@@ -1118,6 +1254,10 @@
 40.710858,
 -73.922424
 ],
+"256 4th Ave, Brooklyn, NY 11215": [
+40.676518,
+-73.984016
+],
 "256 W 47th St, New York, NY": [
 40.759958,
 -73.986987
@@ -1134,6 +1274,10 @@
 40.722416,
 -73.948306
 ],
+"262 Ashland Pl, Brooklyn, NY 11217": [
+40.687446,
+-73.978796
+],
 "262 Starr St, Brooklyn, NY": [
 40.706435,
 -73.921458
@@ -1141,6 +1285,10 @@
 "263 W 86th St, New York, NY": [
 40.788946,
 -73.977292
+],
+"2636 Hylan Blvd, Staten Island, NY 10306": [
+40.566575,
+-74.109672
 ],
 "265 4th Ave, Brooklyn, NY": [
 40.675485,
@@ -1163,6 +1311,10 @@
 -73.937971
 ],
 "28 Liberty St, New York, NY": [
+40.707858,
+-74.008983
+],
+"28 Liberty St, New York, NY 10005": [
 40.707858,
 -74.008983
 ],
@@ -1220,6 +1372,10 @@
 -74.25168
 ],
 "29th Ave & 155th St, Flushing, NY": null,
+"3 Lafayette Ave, Brooklyn, NY 11217": [
+40.687027,
+-73.978892
+],
 "3 W 51st St, New York, NY": [
 40.759662,
 -73.977314
@@ -1244,6 +1400,10 @@
 "300 W 116th St, New York, NY": [
 40.804394,
 -73.955811
+],
+"301 E 91st St, New York, NY 10128": [
+40.781058,
+-73.94908
 ],
 "303 Ten Eyck St, Brooklyn NY 11206": [
 40.711592,
@@ -1338,15 +1498,23 @@
 40.76162,
 -73.924
 ],
-"321 E 73rd St, New York, NY": [
+"321 E 73rd St, New York, NY 10021": [
 40.769134,
 -73.956429
+],
+"322 3rd Ave, Brooklyn, NY 11215": [
+40.676457,
+-73.988543
 ],
 "322 E. 14th St, New York, NY 10003, USA": [
 40.73177,
 -73.984124
 ],
 "3225 Reservoir Oval E, Bronx, NY": null,
+"3227 Laconia Ave, Bronx, NY 10469": [
+40.872127,
+-73.855933
+],
 "323 6th Ave, New York, NY": [
 40.731233,
 -74.001667
@@ -1530,6 +1698,10 @@
 40.76167,
 -73.91832
 ],
+"3741 Broadway, New York, NY 10032": [
+40.833154,
+-73.946118
+],
 "376 9th St, Brooklyn, NY": [
 40.667744,
 -73.9839
@@ -1558,6 +1730,10 @@
 "39-31 29th St, Queens, NY": [
 40.7526,
 -73.934972
+],
+"391 Van Brunt St, Brooklyn, NY 11231": [
+40.675957,
+-74.014255
 ],
 "395 WYTHE AVE, BROOKLYN, NEW YORK": [
 40.711144,
@@ -1588,6 +1764,10 @@
 40.76384,
 -73.914302
 ],
+"40-18 Queens Blvd, Sunnyside, NY 11104": [
+40.743331,
+-73.923699
+],
 "40-19 Gleane St, Queens, NY": [
 40.747603,
 -73.881805
@@ -1604,6 +1784,7 @@
 40.75773,
 -74.002562
 ],
+"40th St-Lowery Plaza, Sunnyside, NY 11104": null,
 "41 Seaver Way, Queens, NY": [
 40.757011,
 -73.844638
@@ -1612,9 +1793,17 @@
 40.746948,
 -73.925244
 ],
+"41-11 39th St, Sunnyside, NY 11104": [
+40.746948,
+-73.925244
+],
 "41-15 Skillman Ave, Sunnyside, NY": [
 40.74735,
 -73.92161
+],
+"41-17 Greenpoint Ave, Sunnyside, NY 11104": [
+40.740324,
+-73.923728
 ],
 "41-17 Main St, Flushing, NY": [
 40.757744,
@@ -1632,9 +1821,17 @@
 40.846457,
 -73.937867
 ],
+"4140 Broadway, New York, NY 10033": [
+40.846457,
+-73.937867
+],
 "415 Lafayette St, New York, NY 10003": [
 40.728514,
 -73.992243
+],
+"419 Myrtle Ave, Brooklyn, NY 11205": [
+40.693293,
+-73.969053
 ],
 "42-11 Broadway, Astoria, NY": [
 40.758175,
@@ -1662,6 +1859,14 @@
 ],
 "42nd St & 6th Ave, New York, NY 10018": null,
 "43 51st St, Brooklyn, NY 11232": null,
+"43-02 43rd Ave, Sunnyside, NY 11104": [
+40.744993,
+-73.920685
+],
+"43-13 Queens Blvd, Sunnyside, NY 11104": [
+40.743775,
+-73.920832
+],
 "43-32 22nd St, Long Island City, NY 11101": [
 40.749526,
 -73.945497
@@ -1682,6 +1887,10 @@
 40.743081,
 -74.00572
 ],
+"438 E 163rd St, Bronx, NY 10451": [
+40.824561,
+-73.911691
+],
 "44 E 32nd St, New York, NY": [
 40.745844,
 -73.982936
@@ -1693,6 +1902,10 @@
 "44 Wilson Ave, Brooklyn, NY": [
 40.702633,
 -73.929618
+],
+"442 Court St, Brooklyn, NY 11231": [
+40.67895,
+-73.997731
 ],
 "445 Albee Square W, Brooklyn, NY": [
 40.69107,
@@ -1726,6 +1939,10 @@
 40.784992,
 -73.977328
 ],
+"450 Grand Concourse, Bronx, NY 10451": [
+40.817413,
+-73.927211
+],
 "453 Fulton St, Brooklyn, NY 11201": [
 40.691528,
 -73.986906
@@ -1741,6 +1958,10 @@
 "46-01 5th St, Queens, NY": [
 40.747074,
 -73.954843
+],
+"46-02 Skillman Ave, Sunnyside, NY 11104": [
+40.746319,
+-73.917915
 ],
 "46-63 Metropolitan Ave, Queens, NY, 11385, USA": [
 40.713999,
@@ -1786,6 +2007,10 @@
 40.746031,
 -73.915542
 ],
+"48-21 39th Ave, Sunnyside, NY 11104": [
+40.749594,
+-73.914831
+],
 "481 8th Ave, New York, NY": [
 40.752739,
 -73.993635
@@ -1806,6 +2031,10 @@
 40.71854,
 -73.955158
 ],
+"4881 Broadway, New York, NY 10034": [
+40.867386,
+-73.922889
+],
 "4900 Independence Ave, Bronx, NY": [
 40.89889,
 -73.91244
@@ -1813,6 +2042,14 @@
 "4900 Independence Ave, Bronx, NY 10471": [
 40.89889,
 -73.91244
+],
+"4946 Broadway, New York, NY 10034": [
+40.867516,
+-73.920737
+],
+"4957 Broadway, New York, NY 10034": [
+40.868159,
+-73.920548
 ],
 "5 E 48th St, New York, NY 10017": [
 40.757217,
@@ -1837,6 +2074,10 @@
 "503 Columbus Ave, New York, NY": [
 40.785225,
 -73.972737
+],
+"505 Carroll St, Brooklyn, NY 11215": [
+40.67711,
+-73.98518
 ],
 "505 E 6th St, New York, NY": [
 40.725405,
@@ -1899,13 +2140,25 @@
 40.73389,
 -74.002177
 ],
+"53-22 Roosevelt Ave, Woodside, NY 11377": [
+40.744426,
+-73.910884
+],
 "54 Mercer St, New York, NY": [
 40.721712,
 -74.00053
 ],
+"54 Nagle Ave, New York, NY 10040": [
+40.860223,
+-73.929531
+],
 "54 W 21st St, New York, NY": [
 40.741185,
 -73.993219
+],
+"54-20 Roosevelt Ave, Woodside, NY 11377": [
+40.744742,
+-73.909932
 ],
 "540 President St, Brooklyn, NY 11215": [
 40.67711,
@@ -1914,6 +2167,10 @@
 "542 W 36th St, New York, NY": [
 40.75648,
 -74.00021
+],
+"545 President St, Brooklyn, NY 11215": [
+40.677524,
+-73.984747
 ],
 "545 W 30th St, New York, NY": [
 40.75327,
@@ -1968,6 +2225,14 @@
 40.684361,
 -73.978945
 ],
+"575 Degraw St, Brooklyn, NY 11217": [
+40.679767,
+-73.983922
+],
+"575 Walton Ave, Bronx, NY 10451": [
+40.819584,
+-73.928358
+],
 "579 Metropolitan Ave, Brooklyn, NY": [
 40.714299,
 -73.949742
@@ -1976,6 +2241,10 @@
 "58 Warren St, New York, NY": [
 40.714947,
 -74.009149
+],
+"59 E 59th St, New York, NY 10022": [
+40.763412,
+-73.970382
 ],
 "59 Java St, Brooklyn, NY": [
 40.73143,
@@ -2010,6 +2279,10 @@
 "60 Lincoln Center Plaza, New York, NY": [
 40.773823,
 -73.98315
+],
+"60-02 Woodside Ave, Woodside, NY 11377": [
+40.744813,
+-73.904238
 ],
 "603 Vanderbilt Ave, Brooklyn, NY": [
 40.679244,
@@ -2096,13 +2369,25 @@
 40.678566,
 -73.958539
 ],
+"643 Park Ave, New York, NY 10065": [
+40.76724,
+-73.965501
+],
 "644 Sackett St, Brooklyn, NY": [
+40.678211,
+-73.9836
+],
+"644 Sackett St, Brooklyn, NY 11217": [
 40.678211,
 -73.9836
 ],
 "647 Fulton St, Brooklyn, NY": [
 40.688666,
 -73.979088
+],
+"65 Jumel Terrace, New York, NY 10032": [
+40.834471,
+-73.938581
 ],
 "65-30 Kissena Blvd, Queens, NY": [
 40.73619,
@@ -2136,6 +2421,10 @@
 40.675668,
 -73.955938
 ],
+"67-09 108th St, Forest Hills, NY 11375": [
+40.728719,
+-73.847087
+],
 "675 Central Ave, Brooklyn, NY": [
 40.687233,
 -73.905733
@@ -2159,6 +2448,10 @@
 "686 Park Ave, New York, NY": [
 40.768996,
 -73.965819
+],
+"695 Park Ave, New York, NY 10065": [
+40.768601,
+-73.964704
 ],
 "7 E 7th St, New York, NY": [
 40.729377,
@@ -2193,6 +2486,10 @@
 40.718099,
 -73.95029
 ],
+"71 Lafayette Ave, Brooklyn, NY 11217": [
+40.687369,
+-73.975468
+],
 "711 W 168th St, New York, NY 10032": [
 40.842758,
 -73.942613
@@ -2201,6 +2498,14 @@
 40.72662,
 -73.93776
 ],
+"72-27 Austin St, Forest Hills, NY 11375": [
+40.719221,
+-73.841755
+],
+"725 Park Ave, New York, NY 10021": [
+40.769847,
+-73.964293
+],
 "73-50 Little Neck Pkwy, Queens, NY": [
 40.748426,
 -73.720186
@@ -2208,6 +2513,10 @@
 "730 Fifth Ave, New York, NY": [
 40.762869,
 -73.97472
+],
+"733 Fulton St, Brooklyn, NY 11217": [
+40.686783,
+-73.9751
 ],
 "74 Wythe Ave, Brooklyn, NY": [
 40.722303,
@@ -2281,6 +2590,10 @@
 40.755186,
 -73.886722
 ],
+"801 Broadway, New York, NY 10003": [
+40.732847,
+-73.991801
+],
 "801 Seneca Ave, Queens, NY": [
 40.70159,
 -73.905193
@@ -2297,6 +2610,10 @@
 40.644447,
 -74.099451
 ],
+"82-70 Austin St, Kew Gardens, NY 11415": [
+40.709406,
+-73.830063
+],
 "828 Broadway, New York, NY": [
 40.733199,
 -73.990661
@@ -2304,6 +2621,10 @@
 "83-30 Broadway, Elmhurst, NY 11373": [
 40.740352,
 -73.879336
+],
+"839 W 181st St, New York, NY 10033": [
+40.851564,
+-73.939803
 ],
 "84-26 37th Ave, Jackson Heights, NY 11372": [
 40.749778,
@@ -2325,6 +2646,10 @@
 40.716215,
 -73.963156
 ],
+"85 S Oxford St, Brooklyn, NY 11217": [
+40.686995,
+-73.97328
+],
 "85 Washington Pl, New York, NY": [
 40.732234,
 -73.999988
@@ -2332,6 +2657,10 @@
 "855 Lorimer St, Brooklyn, NY": [
 40.722021,
 -73.951848
+],
+"856 E 136th St, Bronx, NY 10454": [
+40.801916,
+-73.910595
 ],
 "860 Manhattan Ave, Brooklyn, NY": [
 40.729317,
@@ -2411,6 +2740,10 @@
 40.618834,
 -74.033286
 ],
+"928 Simpson St, Bronx, NY 10459": [
+40.820399,
+-73.892962
+],
 "93 Scott Ave, Brooklyn, NY": [
 40.710578,
 -73.923404
@@ -2455,6 +2788,10 @@
 40.67791,
 -73.958196
 ],
+"966 Fulton St, Brooklyn, NY 11238": [
+40.682252,
+-73.962218
+],
 "97 N 10th St, Brooklyn, NY 11249": [
 40.721023,
 -73.957822
@@ -2463,9 +2800,21 @@
 40.749103,
 -73.868087
 ],
+"97-14 Metropolitan Ave, Forest Hills, NY 11375": [
+40.710969,
+-73.855178
+],
+"972 5th Ave, New York, NY 10075": [
+40.776569,
+-73.963652
+],
 "98 Meserole Ave, Brooklyn, NY": [
 40.72688,
 -73.952869
+],
+"980 Park Ave, New York, NY 10028": [
+40.778617,
+-73.95876
 ],
 "987 2nd Ave, New York, NY": [
 40.756424,
@@ -2474,6 +2823,10 @@
 "99 MacDougal St, New York, NY": [
 40.72966,
 -74.001082
+],
+"99 Margaret Corbin Dr, New York, NY 10040": [
+40.864819,
+-73.931805
 ],
 "99 Schermerhorn St, Brooklyn, NY": [
 40.690802,
@@ -2487,6 +2840,7 @@
 40.696055,
 -73.934117
 ],
+"Albee Square, Brooklyn, NY 11201": null,
 "Astoria Park Track, Astoria, NY": null,
 "Atlantic Ave between 4th Ave & Hicks St, Brooklyn, NY": null,
 "Atlantic Ave, Brooklyn, NY": null,
@@ -2499,6 +2853,7 @@
 "Broadway between 46th & 48th St, New York, NY": null,
 "Bryant Park, New York, NY": null,
 "Building 293, Brooklyn Navy Yard, Brooklyn, NY": null,
+"Carroll Park, Brooklyn, NY 11231": null,
 "Central Park East, New York, NY": null,
 "Central Park South, New York, NY": null,
 "Central Park, New York, NY": null,
@@ -2514,6 +2869,7 @@
 "Flatiron Public Plaza, New York, NY": null,
 "Flushing Meadows Corona Park, Queens, NY": null,
 "Forest Park Drive, Queens, NY": null,
+"Forest Park, Queens, NY 11375": null,
 "Fulton St & Flatbush Ave, Brooklyn, NY": null,
 "Gansevoort St & 9th Ave, New York, NY": null,
 "Gansevoort St & Washington St, New York, NY": null,
@@ -2543,6 +2899,7 @@
 "Union Square W & E 17th St, New York, NY": null,
 "Vanderbilt Ave, Brooklyn, NY": null,
 "Washington Square Park, New York, NY": null,
+"Webster Ave & E 233rd St, Bronx, NY 10470": null,
 "Windmuller Park, 52-40 39th Dr, Queens, NY": [
 40.746704,
 -73.910645
