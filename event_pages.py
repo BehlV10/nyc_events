@@ -914,7 +914,7 @@ def write_event_pages(base_dir, dated, site_url=None, now=None, pages=None):
         d = os.path.join(root, rel)
         os.makedirs(d, exist_ok=True)
         path = os.path.join(d, "index.html")
-        with open(path, "w", encoding="utf-8") as f:
+        with open(path, "w", encoding="utf-8", errors="replace") as f:  # one bad character mustn't stop every later page
             f.write(html)
         written.append(path)
 

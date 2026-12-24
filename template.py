@@ -4419,7 +4419,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
         li_class = ("event soldout" if avail else "event") + hl_class
         rendered_cards.append({
             "main": f'{raw_title} {venue} {source if not _is_aggregator_source(source) else ""} {presenter} {sub_name or ""} '
-                    f'{city_labels.get(city, "")} {cat} {bucket} {MUSIC_GENRES[genre]["label"] if genre else ""}',
+                    f'{city_labels.get(city, "")} {cat} {bucket} {MUSIC_GENRES[genre]["label"] if genre else ""} {ux_home.meetup_group_name(e)}',
             "more": desc,
             "flags": [f for f, on in (("free", is_free), ("pick", hl), ("lgbtq", "data-lgbtq" in flag_attrs),
                                       ("under20", (ux_home.lowest_price(eff_price, free_kind) or 0) < 20 and "data-price" in flag_attrs),
@@ -6334,7 +6334,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
   .seo-directory {{ margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border); line-height: 1.9; }}
   .seo-directory h2 {{ font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; margin: 0 0 6px; color: var(--fg); }}
   .seo-directory p {{ margin: 0 auto; max-width: 980px; }}
-  .seo-directory a {{ color: var(--muted); text-decoration: none; white-space: nowrap; }}
+  .seo-directory a {{ color: var(--muted); text-decoration: none; display: inline-block; max-width: 100%; }}
   .seo-directory a:hover {{ color: var(--accent); text-decoration: underline; }}
 
   /* Mobile Responsive */

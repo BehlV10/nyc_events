@@ -139,6 +139,9 @@
       "url": "https://calendar.google.com/calendar/ical/brandedsaloon%40gmail.com/public/basic.ics",
       "scraper": "ical",
       "venue_name": "Branded Saloon",
+      "links": {
+        "": "https://www.brandedsaloon.com/"
+      },
       "default_category": "music",
       "added": "2026-12-06",
       "drop_re": "(?i)\\b(?:b-?day|birthday|private|closed|staff|book ?club)\\b|^\\s*$"
@@ -249,6 +252,9 @@
       "url": "https://calendar.google.com/calendar/ical/dogs%40borisandhorton.com/public/basic.ics",
       "scraper": "ical",
       "venue_name": "Boris & Horton",
+      "links": {
+        "": "https://www.borisandhorton.com/events-muJ3R"
+      },
       "drop_re": "(?i)\\b(?:closed|private)\\b",
       "default_category": "community",
       "added": "2026-12-06"
@@ -828,6 +834,9 @@
       "scraper": "ical",
       "default_category": "community",
       "added": "2026-12-13",
+      "links": {
+        "": "https://actions.nyc/place/151"
+      },
       "venue_name": "Another World"
     },
     {
@@ -1383,6 +1392,96 @@
       "default_category": "lgbtq",
       "added": "2026-12-22",
       "drop_re": "(?i)\\barcade\\b|happy hour|\\bclosed\\b"
+    },
+    {
+      "name": "Fifth Hammer Brewing (own calendar)",
+      "venue": "Fifth Hammer Brewing",
+      "url": "https://www.fifthhammerbrewing.com/fifth-hammer-calendar",
+      "scraper": "squarespace_page",
+      "kwargs": {
+        "venue": "Fifth Hammer Brewing",
+        "address": "10-28 46th Ave, Long Island City, NY 11101"
+      },
+      "default_category": "food",
+      "added": "2026-12-23",
+      "check": "Long Island City craft brewery taproom: trivia, parties, live music and food pop-ups"
+    },
+    {
+      "name": "Long Island City Partnership (LIC calendar)",
+      "venue": "Long Island City Partnership",
+      "url": "https://www.longislandcityqueens.com/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "default_category": "community",
+      "added": "2026-12-23",
+      "require_place": true,
+      "check": "Long Island City neighborhood calendar covering Fifth Hammer, Partake, LPAC, Green Space, NY Irish Center and local bars"
+    },
+    {
+      "name": "Troublesome Trivia (LIC & Astoria bars)",
+      "venue": "Troublesome Trivia",
+      "url": "https://troublesometrivia.com/events",
+      "scraper": "jsonld",
+      "default_category": "gaming",
+      "added": "2026-12-23",
+      "category": "gaming",
+      "check": "Weekly bar trivia at Fifth Hammer Brewing (LIC), Heart of Gold, Madam Marie's and Judy & Punch (Astoria), with live cancellation status"
+    },
+    {
+      "name": "Glow Cultural Center (own calendar)",
+      "venue": "Glow Cultural Center",
+      "url": "https://www.glownyc.org/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "default_category": "community",
+      "added": "2026-12-23",
+      "venue_name": "Glow Cultural Center",
+      "drop_re": "(?i)\\b(?:private event|closed|closure)\\b",
+      "check": "Flushing cultural center at 133-29 41st Ave: dance, chorus, classes and Lunar New Year community programs"
+    },
+    {
+      "name": "Project TCG (Flushing & Queens card shows)",
+      "venue": "Project TCG",
+      "url": "https://projecttcg.com/upcoming-card-shows/",
+      "scraper": "project_tcg",
+      "default_category": "gaming",
+      "added": "2026-12-23",
+      "category": "gaming",
+      "check": "Flushing & Queens Pokemon and trading card shows at Sheraton LaGuardia East Hotel, Queens College and Queens Center Mall"
+    },
+    {
+      "name": "Queens Card Shows (VendorDex)",
+      "venue": "VendorDex Queens",
+      "url": "https://vendordex.app/card-shows/new-york/queens",
+      "scraper": "jsonld_crawl",
+      "kwargs": {
+        "link_re": "^/events/[^/?#]+$",
+        "max_pages": 30
+      },
+      "default_category": "gaming",
+      "added": "2026-12-23",
+      "category": "gaming",
+      "require_place": true,
+      "drop_re": "(?i)^queens culture clash$",
+      "check": "Queens Pokemon, MTG, One Piece & TCG shows at Four Points by Sheraton Flushing, St. John's (Cards Corner), DoubleTree LGA and Astoria"
+    },
+    {
+      "name": "Card Quest Inc. (weekly tournaments)",
+      "venue": "Card Quest Inc.",
+      "url": "https://www.cardquestinc.com/events",
+      "scraper": "card_quest",
+      "default_category": "gaming",
+      "added": "2026-12-23",
+      "category": "gaming",
+      "check": "Corona / Flushing Meadows card shop weekly schedule (MTG Draft, Yu-Gi-Oh!, Weiss Schwarz, Vanguard, Digimon)"
+    },
+    {
+      "name": "Niantic Campfire (Pokémon GO NYC)",
+      "venue": "Niantic Campfire",
+      "url": "https://campfire.scopely.com/discover",
+      "scraper": "campfire",
+      "default_category": "gaming",
+      "added": "2026-12-23",
+      "category": "gaming",
+      "check": "Live NYC + Yonkers Pokemon GO community meetups (Flushing, Forest Hills, Midtown, Brooklyn, Bronx, Staten Island, Yonkers) with direct Campfire meetup links"
     }
   ],
   "pending": [

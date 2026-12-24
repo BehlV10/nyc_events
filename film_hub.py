@@ -12,7 +12,7 @@ weeks' one-off film events: premieres, Q&As, 35mm/70mm prints, festivals and mov
 """
 
 import re
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from html import escape
 
 from scrapers import EASTERN
@@ -124,6 +124,20 @@ def _times(e, tz=EASTERN):
                 h = 0
             out.append(start.replace(hour=h, minute=mi, second=0, microsecond=0))
     return sorted(set(out)) or [start]
+
+
+def with_times_left(e, cutoff):
+    """A day's showtime row (`film_only`) is dated at its first showing. Once that is before `cutoff`, return
+    a copy holding only the later showings and dated at the next one, so a cinema that opened at 10am stays
+    listed for the evening. Anything else, or a row with nothing left, comes back as it is."""
+    t = e.get("_time")
+    if not e.get("film_only") or not e.get("showtimes") or not isinstance(t, datetime) or t >= cutoff:
+        return e
+    left = [x for x in _times(e, t.tzinfo or EASTERN) if x >= cutoff]
+    if not left:
+        return e
+    iso = [x.astimezone(timezone.utc).isoformat() for x in left]
+    return dict(e, _time=left[0], date=iso[0], showtimes=iso)
 
 
 def _when(t):

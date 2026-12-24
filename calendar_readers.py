@@ -164,3 +164,356 @@ def fetch_intrepid(get, url, last_day, pages=15):
             break
         time.sleep(1)
     return events
+
+
+# --- Project TCG (Flushing & Queens card shows) -------------------------------------------------
+_PTCG_MONTH_RE = re.compile(r"([A-Z][a-z]{2})[a-z]*\s+(20\d\d)", re.I)
+_PTCG_DAY_RE = re.compile(r"([A-Z][a-z]{2})[a-z]*\s+(\d{1,2})(?:\s*[–-]\s*(\d{1,2}))?", re.I)
+_PTCG_VENUES = {
+    "sheraton": ("Sheraton LaGuardia East Hotel", "135-20 39th Ave, Flushing, NY 11354"),
+    "queens college": ("Queens College", "65-30 Kissena Blvd, Flushing, NY 11367"),
+    "queens center mall": ("Queens Center Mall", "3rd Floor, 90-15 Queens Blvd, Elmhurst, NY 11373"),
+}
+
+
+def parse_project_tcg(page, url, today=None):
+    """Project TCG's Flushing & Queens trading card show calendar (.ptcg-cal).
+
+    The page prints dates and show types without clock hours, so events are marked time_unknown."""
+    today = today or datetime.now(EASTERN).date()
+    soup = BeautifulSoup(page, "html.parser")
+    # Read legend venue addresses from the page itself, falling back to known defaults.
+    legend = dict(_PTCG_VENUES)
+    for box in soup.select(".ptcg-legend .ptcg-venue"):
+        label = _text(box.find("b")).lower()
+        addr = _text(box.find("span", class_=lambda c: not c or "ptcg-dot" not in c))
+        if not label or not addr:
+            continue
+        if "sheraton" in label:
+            legend["sheraton"] = ("Sheraton LaGuardia East Hotel", addr)
+        else:
+            legend[label] = (_text(box.find("b")), addr)
+
+    events = []
+    for month_box in soup.select(".ptcg-month"):
+        mh = _PTCG_MONTH_RE.search(_text(month_box.find("h2")))
+        if not mh:
+            continue
+        year = int(mh.group(2))
+        for card in month_box.select(".ptcg-card"):
+            dm = _PTCG_DAY_RE.search(_text(card.select_one(".ptcg-date")))
+            tag = _text(card.select_one(".ptcg-tag"))
+            show_type = _text(card.select_one(".ptcg-type")) or "Trading Card Show"
+            if not (dm and tag):
+                continue
+            try:
+                month_no = datetime.strptime(dm.group(1)[:3].title(), "%b").month
+                first_day = date(year, month_no, int(dm.group(2)))
+                last_day = date(year, month_no, int(dm.group(3))) if dm.group(3) else first_day
+            except ValueError:
+                continue
+            if last_day < today:
+                continue
+            venue_key = "sheraton" if "sheraton" in tag.lower() else tag.lower()
+            venue, address = legend.get(venue_key, (tag, None))
+            if not address:
+                continue
+            href = card.get("href")
+            ev_url = urljoin(url, href) if href else url
+            free = bool(card.select_one(".ptcg-free")) and "free" in _text(card.select_one(".ptcg-free")).lower()
+            event = {
+                "name": f"Project TCG Card Show: {show_type}",
+                "date": _utc(first_day, (0, 0)),
+                "time_unknown": True,
+                "url": ev_url,
+                "venue": venue,
+                "address": address,
+                "price": "Free" if free else None,
+                "description": f"Project TCG Pokémon, One Piece, Yu-Gi-Oh!, Magic & trading card show at {venue}.",
+            }
+            if last_day > first_day:
+                event["end"] = _utc(last_day, (23, 59))
+            events.append(event)
+    return events
+
+
+# --- Niantic Campfire (Pokémon GO NYC + Yonkers community meetups) ------------------------------
+CAMPFIRE_GRAPHQL_URL = "https://niantic-social-api.nianticlabs.com/graphql"
+CAMPFIRE_REALITY_CHANNEL_ID = "8947de81-e387-4e03-89c6-31ce2ca47c3c"
+CAMPFIRE_MEETUP_URL = "https://campfire.scopely.com/discover/meetup/{id}"
+CAMPFIRE_NYC_LATS = (40.49, 40.60, 40.70, 40.81, 40.92)
+CAMPFIRE_NYC_LNGS = (-74.26, -74.12, -73.98, -73.84, -73.70)
+# Extra tile north of the Bronx line covering Yonkers (Getty Sq, Tibbetts Brook, Cross County, Ridge Hill, Untermyer).
+CAMPFIRE_YONKERS_BOUNDS = {"sw": {"lat": 40.90, "lng": -73.91}, "ne": {"lat": 40.99, "lng": -73.81}}
+# Inner Bronx + Yonkers box for official PGO live-event lookup (catches non-CA meetups hidden by map clustering).
+CAMPFIRE_BRONX_YONKERS_BOUNDS = {"sw": {"lat": 40.79, "lng": -73.94}, "ne": {"lat": 40.99, "lng": -73.76}}
+CAMPFIRE_HORIZON_DAYS = 45
+
+CAMPFIRE_QUERY = """
+query DiscoveryMapObjects($input: RealityChannelMapObjectsInLatLngBoundsInput!) {
+  realityChannelMapObjectsInLatLngBounds(input: $input) {
+    id
+    mapObjectType
+    event {
+      id
+      name
+      eventTime
+      eventEndTime
+      address
+      details
+      coverPhotoUrl
+      createdByCommunityAmbassador
+      club { id name game }
+      members { totalCount }
+      mapObjectLocation { latitude longitude }
+    }
+  }
+}
+"""
+CAMPFIRE_LIVE_EVENTS_QUERY = """
+query LiveEvents($input: MarketableCampfireLiveEventsInput!) {
+  marketableCampfireLiveEvents(input: $input) {
+    id
+    eventName
+    localStartTime
+    localEndTime
+  }
+}
+"""
+CAMPFIRE_LIVE_MEETUPS_QUERY = """
+query ByLiveEvent($input: MeetupMapObjectsByLiveEventIdInLatLngBoundsInput!) {
+  meetupMapObjectsByLiveEventIdInLatLngBounds(input: $input) {
+    mapObjects {
+      id
+      mapObjectType
+      event {
+        id
+        name
+        eventTime
+        eventEndTime
+        address
+        details
+        coverPhotoUrl
+        createdByCommunityAmbassador
+        club { id name game }
+        members { totalCount }
+        mapObjectLocation { latitude longitude }
+      }
+    }
+  }
+}
+"""
+_CAMPFIRE_POGO_RE = re.compile(r"\b(?:pok[eé]mon|pogo)\b", re.I)
+_CAMPFIRE_RAW_COORDS_RE = re.compile(r"^\s*-?\d+(?:\.\d+)?\s*,\s*-?\d+(?:\.\d+)?\s*$")
+_CAMPFIRE_LEADING_NON_ALNUM_RE = re.compile(r"^[^A-Za-z0-9]+")
+_CAMPFIRE_NJ_RE = re.compile(r",\s*(?:NJ|New Jersey)\b", re.I)
+
+
+def _campfire_in_yonkers(lat, lng, raw_addr=""):
+    """True when (lat, lng) sits in Yonkers on the NY side of the Hudson River (never NJ)."""
+    if not (40.90 <= lat <= 40.99 and -73.910 <= lng <= -73.815):
+        return False
+    # Centerline of the Hudson River from Riverdale/Ludlow (-73.910 at 40.90) to Hastings (-73.894 at 40.99).
+    hudson_lng = -73.910 + 0.18 * (lat - 40.90)
+    if lng < hudson_lng:
+        return False
+    if raw_addr and _CAMPFIRE_NJ_RE.search(raw_addr):
+        return False
+    return True
+
+
+def _campfire_clean_title(raw_name, game):
+    name = " ".join((raw_name or "").split())
+    if not name:
+        return ""
+    if (game or "").upper() == "PGO" and not _CAMPFIRE_POGO_RE.search(name):
+        return f"Pokémon GO: {name}"
+    return name
+
+
+def _campfire_venue_and_address(raw_addr, club_name, neighborhood):
+    raw = " ".join((raw_addr or "").split())
+    if _CAMPFIRE_RAW_COORDS_RE.match(raw):
+        raw = ""
+    addr = re.sub(r",?\s*(?:United States|USA)$", "", raw, flags=re.I).strip(" ,")
+    addr = _CAMPFIRE_LEADING_NON_ALNUM_RE.sub("", addr).strip(" ,")
+    if addr:
+        first = _CAMPFIRE_LEADING_NON_ALNUM_RE.sub("", addr.split(",")[0].strip()).strip()
+        # Short chain names ("Dunkin'") without a street read better with their neighborhood attached.
+        if first and len(addr.split(",")) == 1 and not re.search(r"\d", first) and neighborhood:
+            venue = first if neighborhood.lower() in first.lower() else f"{first} ({neighborhood})"
+        else:
+            venue = first or club_name
+        return venue, addr
+    if club_name and neighborhood:
+        city_suffix = "Yonkers, NY" if neighborhood == "Yonkers" else f"{neighborhood}, New York, NY"
+        return f"{club_name} ({neighborhood})", city_suffix
+    return club_name or neighborhood or "NYC Meetup", None
+
+
+def parse_campfire_map_objects(map_objects, min_going=2):
+    """Turn Campfire mapObjects into NYC + Yonkers events with direct campfire.scopely.com meetup links.
+
+    Filters strictly to the five NYC boroughs (nyc_geo polygons) plus Yonkers on the NY side of the
+    Hudson River (dropping NJ/Long Island). Official Community Ambassador events (CA_EVENT) always stay;
+    user events need min_going RSVPs. Double-posted identical meetups collapse to the higher-RSVP entry."""
+    import nyc_geo
+
+    seen_ids = set()
+    by_dedupe_key = {}
+    for obj in map_objects or []:
+        ev = (obj or {}).get("event") or {}
+        eid = ev.get("id")
+        if not eid or eid in seen_ids:
+            continue
+        seen_ids.add(eid)
+        loc = ev.get("mapObjectLocation") or {}
+        try:
+            lat, lng = float(loc["latitude"]), float(loc["longitude"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        in_nyc = bool(nyc_geo.borough_at(lat, lng))
+        in_yonkers = (not in_nyc) and _campfire_in_yonkers(lat, lng, ev.get("address") or "")
+        if not (in_nyc or in_yonkers):
+            continue
+        mtype = (obj.get("mapObjectType") or "").upper()
+        is_ca = mtype == "CA_EVENT" or bool(ev.get("createdByCommunityAmbassador"))
+        going = int(((ev.get("members") or {}).get("totalCount")) or 0)
+        if not is_ca and going < min_going:
+            continue
+        raw_start = ev.get("eventTime")
+        if not raw_start:
+            continue
+        try:
+            start_dt = datetime.fromisoformat(str(raw_start).replace("Z", "+00:00")).astimezone(timezone.utc)
+        except ValueError:
+            continue
+        club = ev.get("club") or {}
+        club_name = " ".join((club.get("name") or "").split())
+        game = (club.get("game") or "").upper()
+        name = _campfire_clean_title(ev.get("name"), game)
+        if not name:
+            continue
+        neighborhood = nyc_geo.neighborhood_at(lat, lng) if in_nyc else "Yonkers"
+        venue, address = _campfire_venue_and_address(ev.get("address"), club_name, neighborhood)
+        desc_parts = []
+        if club_name:
+            host_bit = f"Hosted by {club_name} on Niantic Campfire"
+            if going:
+                host_bit += f" ({going} going)"
+            desc_parts.append(host_bit + ".")
+        details = " ".join((ev.get("details") or "").split())
+        if details:
+            desc_parts.append(details)
+        entry = {
+            "name": name,
+            "date": start_dt.isoformat(),
+            "url": CAMPFIRE_MEETUP_URL.format(id=eid),
+            "venue": venue,
+            "price": "Free",
+            "lat": lat,
+            "lng": lng,
+            "category": "gaming",
+        }
+        if address:
+            entry["address"] = address
+        if neighborhood:
+            entry["neighborhood"] = neighborhood
+        raw_end = ev.get("eventEndTime")
+        if raw_end:
+            try:
+                end_dt = datetime.fromisoformat(str(raw_end).replace("Z", "+00:00")).astimezone(timezone.utc)
+                if end_dt > start_dt:
+                    entry["end"] = end_dt.isoformat()
+            except ValueError:
+                pass
+        if desc_parts:
+            entry["description"] = " ".join(desc_parts)[:600]
+        if ev.get("coverPhotoUrl"):
+            entry["image"] = ev["coverPhotoUrl"]
+        dedupe_key = (club_name.lower(), name.lower(), start_dt.isoformat())
+        rank = (1 if is_ca else 0, going, 1 if address else 0)
+        prev = by_dedupe_key.get(dedupe_key)
+        if prev is None or rank > prev[0]:
+            by_dedupe_key[dedupe_key] = (rank, entry)
+    return [item[1] for item in by_dedupe_key.values()]
+
+
+def _campfire_live_in_window(local_start_str, ref_now, horizon_days):
+    if not local_start_str:
+        return True
+    try:
+        dt = datetime.strptime(local_start_str.strip(), "%Y/%m/%d %H:%M:%S").replace(tzinfo=EASTERN).astimezone(timezone.utc)
+    except ValueError:
+        return True
+    return (ref_now - timedelta(days=1)) <= dt <= (ref_now + timedelta(days=horizon_days))
+
+
+def fetch_campfire_nyc(
+    post_json,
+    channel_id=CAMPFIRE_REALITY_CHANNEL_ID,
+    zoom_level=15,
+    horizon_days=CAMPFIRE_HORIZON_DAYS,
+    now=None,
+):
+    """Query Campfire across a 4x4 NYC tile grid + Yonkers tile, plus upcoming PGO live events
+    over the Bronx & Yonkers so smaller non-Ambassador clubs hidden by clustering still return."""
+    ref_now = now or datetime.now(timezone.utc)
+    tiles = [
+        {
+            "sw": {"lat": CAMPFIRE_NYC_LATS[i], "lng": CAMPFIRE_NYC_LNGS[j]},
+            "ne": {"lat": CAMPFIRE_NYC_LATS[i + 1], "lng": CAMPFIRE_NYC_LNGS[j + 1]},
+        }
+        for i in range(len(CAMPFIRE_NYC_LATS) - 1)
+        for j in range(len(CAMPFIRE_NYC_LNGS) - 1)
+    ]
+    tiles.append(CAMPFIRE_YONKERS_BOUNDS)
+
+    all_objs = []
+    for bounds in tiles:
+        payload = {
+            "query": CAMPFIRE_QUERY,
+            "variables": {
+                "input": {
+                    "bounds": bounds,
+                    "zoomLevel": zoom_level,
+                    "sources": [],
+                    "realityChannelId": channel_id,
+                }
+            },
+        }
+        data = post_json(CAMPFIRE_GRAPHQL_URL, payload)
+        objs = ((data or {}).get("data") or {}).get("realityChannelMapObjectsInLatLngBounds") or []
+        all_objs.extend(objs)
+
+    try:
+        le_data = post_json(
+            CAMPFIRE_GRAPHQL_URL,
+            {"query": CAMPFIRE_LIVE_EVENTS_QUERY, "variables": {"input": {"game": "PGO"}}},
+        )
+        live_events = ((le_data or {}).get("data") or {}).get("marketableCampfireLiveEvents") or []
+        for le in live_events:
+            lid = (le or {}).get("id")
+            if not lid or not _campfire_live_in_window(le.get("localStartTime"), ref_now, horizon_days):
+                continue
+            by_le = post_json(
+                CAMPFIRE_GRAPHQL_URL,
+                {
+                    "query": CAMPFIRE_LIVE_MEETUPS_QUERY,
+                    "variables": {
+                        "input": {
+                            "liveEventId": lid,
+                            "bounds": CAMPFIRE_BRONX_YONKERS_BOUNDS,
+                            "zoomLevel": zoom_level,
+                        }
+                    },
+                },
+            )
+            objs = (((by_le or {}).get("data") or {}).get("meetupMapObjectsByLiveEventIdInLatLngBounds") or {}).get("mapObjects") or []
+            all_objs.extend(objs)
+    except Exception:
+        pass
+
+    return parse_campfire_map_objects(all_objs)
+
+

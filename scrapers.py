@@ -1560,7 +1560,8 @@ def about_text(raw):
     `description`, which is short, printed on the cards and read when sorting events into categories."""
     if not raw:
         return None
-    text = str(raw).replace("\\n", " ").replace("\\r", " ").replace('\\"', '"')
+    # A page that cuts its text off mid-character leaves half of a fancy letter, which no file can be written with
+    text = re.sub("[\ud800-\udfff]", "", str(raw)).replace("\\n", " ").replace("\\r", " ").replace('\\"', '"')
     text = re.sub(r"<(?:style|script)\b.*?</(?:style|script)>", " ", text, flags=re.S | re.I)
     text = html.unescape(html.unescape(re.sub(r"<[^>]+>", " ", text)))
     text = re.sub(r"<[^>]+>|\*{2,}|_{2,}|`", " ", text)
@@ -3915,7 +3916,7 @@ def _use_box_office(ev, vname):
     return ev
 
 
-_KEY_PARAM_RE = re.compile(r"(?i)\b((?:api_?key|key|(?:access_?)?token|client_secret)=)[^&\s\"')]+")
+_KEY_PARAM_RE = re.compile(r"(?i)\b((?:api_?key|key|(?:access_?)?token|client_(?:secret|id))=)[^&\s\"')]+")
 _KEY_ENV_RE = re.compile(r"_(?:KEY|TOKEN)$")
 
 
@@ -4216,7 +4217,7 @@ def scrape_carnegie_hall_tm(_url, _ua):
                 "category": guess_category(name, cat, venue=vname),
             })
     except Exception as exc:
-        print(f"Error scraping Carnegie Hall TM: {exc}")
+        print(f"Error scraping Carnegie Hall TM: {hide_keys(exc)}")
     return events
 
 
@@ -4840,7 +4841,7 @@ def scrape_seatgeek_nyc(_url, _ua):
                 }, vname))
         except Exception as exc:
             failures += 1
-            print(f"  SeatGeek window {win_start} failed: {exc}")
+            print(f"  SeatGeek window {win_start} failed: {hide_keys(exc)}")
             if failures >= 3:
                 if not events:
                     raise
@@ -8312,6 +8313,22 @@ def scrape_nyc_parks_categories(url, ua, max_pages=4):
     return events
 
 
+_LONG_DATE_RE = re.compile(r"^(?:January|February|March|April|May|June|July|August|September|October|November|December)"
+                           r"\s+\d{1,2},\s+\d{4}$", re.IGNORECASE)
+
+
+def _nyc_for_free_place_and_hours(parts):
+    """(address or None, text from the first date on) of a card's text pieces: category, title, blurb, address,
+    dates, hours. The blurb is not searched: "2027” arrive in Times Square, where..." was once read as an address."""
+    first_date = next((i for i, p in enumerate(parts) if _LONG_DATE_RE.match(p)), None)
+    if first_date is None:
+        return None, ""
+    place = parts[first_date - 1] if first_date >= 3 else ""
+    if len(place) > 120 or place.endswith("…") or place.lower() == "multiple locations":
+        place = ""
+    return re.sub(r",\s*USA$", "", place).strip() or None, " | ".join(parts[first_date:])
+
+
 def scrape_nyc_for_free(url, ua):
     """NYC for FREE — curated free pop-up experiences, brand activations, and giveaways."""
     events = []
@@ -8344,7 +8361,10 @@ def scrape_nyc_for_free(url, ua):
             stamp_matches = re.findall(r"(\d{4}-\d{2}-\d{2})\|(\d{2}:\d{2})", raw_text)
             date_matches = re.findall(r"(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{1,2}),\s+(\d{4})", raw_text, re.IGNORECASE)
 
-            time_m = re.search(r"(\d{1,2})(?::(\d{2}))?\s*(am|pm)", raw_text, re.IGNORECASE)
+            place, hours_text = _nyc_for_free_place_and_hours([p.strip() for p in item.stripped_strings])
+            # Whole words only: "6390 Amboy Road" was read as 90 AM, and that error dropped every later card.
+            time_re = r"\b(1[0-2]|0?[1-9])(?::([0-5]\d))?\s*(am|pm)\b"
+            time_m = re.search(time_re, hours_text, re.IGNORECASE) or re.search(time_re, raw_text, re.IGNORECASE)
             hour = 12
             minute = 0
             if time_m:
@@ -8356,10 +8376,7 @@ def scrape_nyc_for_free(url, ua):
                 elif ampm == "am" and hour == 12:
                     hour = 0
 
-            addr_m = re.search(r"(\d+[^|]+(?:St|Ave|Rd|Blvd|Way|Dr|Lane|Place|Pl|Square|Sq|Parkway|Pkwy)[^|]*(?:NY|USA)?)", raw_text)
-            venue = addr_m.group(1).strip() if addr_m else "NYC Pop-up / Experience"
-            if len(venue) > 60:
-                venue = venue[:60]
+            venue = place or "NYC Pop-up / Experience"
 
             target_dates = []
             if stamp_matches:
@@ -8406,8 +8423,10 @@ def scrape_nyc_for_free(url, ua):
                     "price": "Free",
                     "category": guess_category(title, "community"),
                 })
-    except Exception:
-        pass
+    except Exception as exc:
+        if not events:
+            raise   # the source keeps its last good events and health shows why
+        print(f"NYC for FREE: stopped after {len(events)} events: {hide_keys(exc)}")
     return events
 
 
@@ -9024,6 +9043,7 @@ LUMA_CALENDAR_SEEDS = {
     "cal-E52X2gCs1vqOHxD": "The Salon (Salon on Kingston, Crown Heights)",
     "cal-Q8l315UsVMWb6h6": "Reading Rhythms NYC (Kollectiv, Astoria)",
     "cal-XcMpy1tLcMbeoah": "letters for later (The Rabbit Books and Bar)",
+    "cal-PzcaDOjPfZD7GpC": "Tech Incubator at Queens College (Flushing)",
 }
 LUMA_CALENDARS_CACHE_PATH = os.path.join(CACHE_DIR, "luma_calendars.json")
 # Every calendar we know (seeds + discovered, ~370 in Dec 2026). Reading only the first 80 left
@@ -12773,6 +12793,7 @@ _TRIBE_VENUE_DEFAULTS = {
     "comedyvillage.com": ("Comedy Village", "352 W 44th St, New York, NY", "Hell's Kitchen", 40.7593, -73.9905, "comedy"),
     "movingimage.org": ("Museum of the Moving Image", "36-01 35th Ave, Queens, NY", "Astoria", 40.7563, -73.9239, "film"),
     "queensbotanical.org": ("Queens Botanical Garden", "43-50 Main St, Queens, NY", "Flushing", 40.7510, -73.8290, "outdoors"),
+    "glownyc.org": ("Glow Cultural Center", "133-29 41st Ave, Flushing, NY 11355", "Flushing", 40.75791, -73.83070, "community"),
     "queensfarm.org": ("Queens County Farm Museum", "73-50 Little Neck Pkwy, Queens, NY", "Floral Park / Glen Oaks", 40.7478, -73.7244, "outdoors"),
     "louisarmstronghouse.org": ("Louis Armstrong House Museum", "34-56 107th St, Queens, NY", "Corona", 40.7556, -73.8614, "music"),
     "oberon.nyc": ("Oberon", "196 N 10th St, Brooklyn, NY 11211", "Williamsburg", 40.7185, -73.9562, "clubbing"),
@@ -14521,6 +14542,11 @@ def _online_only_card(a, block, href, page_url, pat=None):
     return any(_ONLINE_TAG_RE.fullmatch(t) for t in tags) and not any(_IN_PERSON_TAG_RE.search(t) for t in tags)
 
 
+# A card "title" that is really its day label ("Fri", "Saturday, Jan 9"). Whole weekday words only: the old
+# check ("mon" then any letters) also dropped "Monthly Jazz Jam", "Sunset Salsa", "Friendsgiving", "Wedding Expo".
+_CARD_WEEKDAY_TITLE_RE = re.compile(r"^(?:mon|tues?|wed|thu(?:rs?)?|fri|sat|sun)(?:day|nesday|sday|rsday|urday)?\b", re.I)
+
+
 def scrape_html_cards(url, ua, link_re=None, max_up=5, require_time=False, venue=None, address=None,
                       pages=1, page_path="page/{n}/", tz=None, skip_text_re=None, note_cancelled=False,
                       month_query=None):
@@ -14624,7 +14650,7 @@ def scrape_html_cards(url, ua, link_re=None, max_up=5, require_time=False, venue
                                "url": href, "venue": venue, "price": None, "_cancelled": True})
             continue
         if (len(title) < 3 or _CARD_SKIP_TITLES.match(title) or _CARD_DEAD_TITLES.search(title)
-                or _CARD_DATE_RE.match(title) or re.match(r"^(mon|tue|wed|thu|fri|sat|sun)[a-z]*\b", title, re.I)
+                or _CARD_DATE_RE.match(title) or _CARD_WEEKDAY_TITLE_RE.match(title)
                 or re.fullmatch(r"(\d{1,2}\+|all ages|pg(-13)?|r|nc-17|g|nr)", title, re.I)):
             continue
         seen_blocks.add(id(block))
@@ -17277,12 +17303,13 @@ def _ical_text(event, key):
     return vals[0][1].replace("\\n", " ").replace("\\,", ",").replace("\\;", ";").strip()
 
 
-def scrape_ical(url, ua, tz=None, venue=None, address=None, skip_re=None, only_re=None, holidays_off=False):
+def scrape_ical(url, ua, tz=None, venue=None, address=None, skip_re=None, only_re=None, holidays_off=False, page=None):
     """Public iCal (.ics) feed — Google Calendar, Squarespace, WordPress, etc. Expands RRULEs
     over the horizon and honors EXDATE / RECURRENCE-ID overrides and cancellations.
     tz: zone for floating times and all-day dates (Eastern by default). skip_re: titles to leave out.
     only_re: list nothing but these titles, for a calendar that also holds private bookings.
-    holidays_off: a weekly repeat is not listed on a major US holiday, which these calendars never mark."""
+    holidays_off: a weekly repeat is not listed on a major US holiday, which these calendars never mark.
+    page: where an event with no link of its own sends people; the feed's own address downloads a file."""
     from dateutil.rrule import rrulestr
 
     resp = _SESSION.get(url, headers={"User-Agent": ua or UA_CHROME, "Accept": "text/calendar,*/*"}, timeout=15)
@@ -17331,7 +17358,7 @@ def scrape_ical(url, ua, tz=None, venue=None, address=None, skip_re=None, only_r
                 starts = [d for d in starts if not closed(d.astimezone(tz or EASTERN).date())]
         event_url = _ical_text(ev, "URL")
         if not event_url.startswith("http") or "google.com/calendar" in event_url or event_url.endswith(".ics"):
-            event_url = url
+            event_url = page or url
         desc = clean_description(re.sub(r"<[^>]+>", " ", _ical_text(ev, "DESCRIPTION")))
         price = "Free" if re.search(r"\bfree\b", summary, re.I) else None
         location = _ical_text(ev, "LOCATION")
@@ -17429,9 +17456,15 @@ MANUAL_RECURRING_EVENTS = [
         ("NBR Thursday Night Track @ McCarren Track", "https://northbrooklynrunners.org/nbr-schedule", 3, 19, 30, "Free"),
         ("NBR Saturday Narwhals Long Run @ McCarren Park", "https://northbrooklynrunners.org/nbr-schedule", 5, 8, 0, "Free"),
     ]),
-    ("Queens Distance Runners", "https://qdrunners.org/", "sports", [
+    # The Monday and Tuesday runs meet at Travers Park and Astoria Park, so they're filed under those parks;
+    # filed under the club, all three were pinned to Flushing Meadows and listed as Flushing.
+    ("Travers Park (Jackson Heights)", "https://qdrunners.org/", "sports", [
         ("Queens Distance Runners Monday 5K (Travers Park)", "https://qdrunners.org/", 0, 18, 0),
+    ]),
+    ("Astoria Park Track", "https://qdrunners.org/", "sports", [
         ("QDR Track Tuesday @ Astoria Park Track", "https://qdrunners.org/", 1, 19, 0),
+    ]),
+    ("Queens Distance Runners", "https://qdrunners.org/", "sports", [
         ("QDR Saturday Morning Queens Social Run", "https://qdrunners.org/", 5, 8, 0),
     ]),
 
@@ -20393,7 +20426,7 @@ _ALL_VENUES = [
     {"name": "Juilliard Performance Calendar", "url": "https://www.juilliard.edu/stage-beyond/performance/calendar", "ua": UA_CHROME, "scraper": scrape_juilliard, "default_category": "classical"},
     {"name": "Lehman Center for the Performing Arts (own calendar)", "url": "https://www.lehmancenter.org/events", "ua": UA_CHROME, "scraper": scrape_html_cards, "default_category": "music", "kwargs": {"link_re": "^/events/[^/]+$", "venue": "Lehman Center for the Performing Arts", "address": "250 Bedford Park Blvd W, Bronx, NY 10468"}},
     {"name": "New York Botanical Garden", "url": "https://www.nybg.org/whats-on/", "ua": UA_CHROME, "scraper": scrape_nybg, "default_category": "outdoors", "kwargs": {}},
-    {"name": "Bartow-Pell Mansion Museum", "url": "https://www.bartowpellmansionmuseum.org/events.ics", "ua": UA_CURL, "scraper": scrape_ical, "default_category": "outdoors", "kwargs": {}},
+    {"name": "Bartow-Pell Mansion Museum", "url": "https://www.bartowpellmansionmuseum.org/events.ics", "ua": UA_CURL, "scraper": scrape_ical, "default_category": "outdoors", "kwargs": {"page": "https://www.bartowpellmansionmuseum.org/events/"}},
     {"name": "Museum Exhibitions", "url": "https://whitney.org/exhibitions", "ua": UA_CHROME, "scraper": scrape_museum_exhibitions, "default_category": "art"},
     {"name": "Sid Gold's Request Room (Piano Karaoke)", "url": "https://www.sidgolds.com/wp-json/tribe/events/v1/events?per_page=50", "ua": UA_CHROME, "scraper": scrape_tribe_events_api, "default_category": "music", "kwargs": {"only_nyc": True}},
     {"name": "Feinstein's/54 Below", "url": "https://54below.org/", "ua": UA_CHROME, "scraper": scrape_html_cards, "default_category": "music", "kwargs": {"link_re": "^/events/(?!livestream)[^/]+/?$", "venue": "Feinstein's/54 Below", "address": "254 W 54th St, New York, NY 10019"}},
@@ -21162,7 +21195,7 @@ DIRECT_CALENDARS = [
     {"name": "National Sawdust (own calendar)", "url": "https://www.nationalsawdust.org/performances", "ua": UA_CHROME, "scraper": scrape_html_cards,
      "default_category": "music", "kwargs": {"link_re": "^/event/[^/]+$", "venue": "National Sawdust", "address": "80 N 6th St, Brooklyn, NY 11249"}},
     {"name": "City Winery NYC (own calendar)", "url": "https://awsapi.citywinery.com/feeds/New%20York%20City/events.ics", "ua": UA_CHROME, "scraper": scrape_ical,
-     "default_category": "music", "kwargs": {}},
+     "default_category": "music", "kwargs": {"page": "https://citywinery.com/pages/events/new-york-city"}},
     {"name": "Don't Tell Mama (own calendar)", "url": "https://shows.donttellmamanyc.com/wp-json/tribe/events/v1/events?per_page=50", "ua": UA_CHROME, "scraper": scrape_tribe_events_api,
      "default_category": "music", "kwargs": {}},
     {"name": "SoHo Playhouse (own calendar)", "url": "https://www.sohoplayhouse.com/calendar", "ua": UA_CHROME, "scraper": scrape_squarespace_listing,
@@ -21326,26 +21359,26 @@ DIRECT_CALENDARS = [
      "default_category": "music", "kwargs": {"account_id": 1512}},
     {"name": "Hex & Company West Side (own calendar)", "url": "https://calendar.google.com/calendar/ical/cb0fd583d395ad0cbfe15a42591062dfb3519eaa4d85fdbbc2d6d52f6262fbe9@group.calendar.google.com/public/basic.ics",
      "ua": UA_CHROME, "scraper": scrape_ical, "default_category": "gaming",
-     "kwargs": {"venue": "Hex & Company (West Side)", "address": "2911 Broadway, New York, NY 10025"}},
+     "kwargs": {"venue": "Hex & Company (West Side)", "page": "https://www.hexnyc.com/hexwestevents/", "address": "2911 Broadway, New York, NY 10025"}},
     {"name": "Hex & Company East Side (own calendar)", "url": "https://calendar.google.com/calendar/ical/17ef25aadd33da614bd5b59d47dc1fe1b789138e22365cb64153b94b750dd822@group.calendar.google.com/public/basic.ics",
      "ua": UA_CHROME, "scraper": scrape_ical, "default_category": "gaming",
-     "kwargs": {"venue": "Hex & Company (East Side)", "address": "1462 1st Ave, New York, NY 10075"}},
+     "kwargs": {"venue": "Hex & Company (East Side)", "page": "https://www.hexnyc.com/hexeastevents/", "address": "1462 1st Ave, New York, NY 10075"}},
     {"name": "Hex & Company Union Square (own calendar)", "url": "https://calendar.google.com/calendar/ical/c7686fb14e47ef47a3f2144139ac1740289d3bbd6a2a777d0e28834b72581201@group.calendar.google.com/public/basic.ics",
      "ua": UA_CHROME, "scraper": scrape_ical, "default_category": "gaming",
-     "kwargs": {"venue": "Hex & Company (Union Square)", "address": "801 Broadway, New York, NY 10003"}},
+     "kwargs": {"venue": "Hex & Company (Union Square)", "page": "https://www.hexnyc.com/hexunionevents/", "address": "801 Broadway, New York, NY 10003"}},
     {"name": "Gamestoria (own calendar)", "url": "https://calendar.google.com/calendar/ical/c_466cacd680899b6e45791cfacb762598d5d9761d2107579d93e64e6f6571d202@group.calendar.google.com/public/basic.ics",
      "ua": UA_CHROME, "scraper": scrape_ical, "default_category": "gaming",
-     "kwargs": {"venue": "Gamestoria", "address": "42-11 Broadway, Astoria, NY 11103"}},
+     "kwargs": {"venue": "Gamestoria", "page": "https://gamestoria.com/monthlycalendar", "address": "42-11 Broadway, Astoria, NY 11103"}},
     # The pages behind nights that used to be typed into MANUAL_RECURRING_EVENTS (found 2026-12-22)
     # Its calendar also holds customers' table bookings under their names: only titles that open with a game or a club
     # are listed, and never one that mentions a table, a payment or a party.
     {"name": "The Brooklyn Strategist (own calendar)", "url": "https://calendar.google.com/calendar/ical/t7n158m0cb7sk0ins03i7qp374%40group.calendar.google.com/public/basic.ics",
      "ua": UA_CHROME, "scraper": scrape_ical, "default_category": "gaming",
-     "kwargs": {"venue": "The Brooklyn Strategist", "address": "333 Court St, Brooklyn, NY 11231", "holidays_off": True,
+     "kwargs": {"venue": "The Brooklyn Strategist", "page": "https://thebrooklynstrategist.com/calendar/", "address": "333 Court St, Brooklyn, NY 11231", "holidays_off": True,
                 "only_re": r"^(?:mtg|magic|bstrat|lorcana|disney.s lorcana|star trek|marvel|riftbound|1v1|pok[eé]mon|kill team|warhammer|chess|queer game|board game|d&d|dungeons|open play)\b",
                 "skip_re": r"paid\b|\bt(?:a?b(?:le)?|bl)s?\b|\bbirthday\b|\bparty\b|\bprivate\b|\breserv"}},
     {"name": "34th Avenue Open Street (own calendar)", "url": "https://calendar.google.com/calendar/ical/eql3ijc9np810vqec6ds2t5o4g%40group.calendar.google.com/public/basic.ics",
-     "ua": UA_CHROME, "scraper": scrape_ical, "default_category": "community", "kwargs": {"venue": "34th Avenue Open Street", "skip_re": r"\bdonations?\b", "holidays_off": True}},
+     "ua": UA_CHROME, "scraper": scrape_ical, "default_category": "community", "kwargs": {"venue": "34th Avenue Open Street", "page": "https://www.34aveopenstreets.com/events", "skip_re": r"\bdonations?\b", "holidays_off": True}},
     {"name": "11th St Bar (own calendar)", "url": "https://11thstbar.com/new-york-east-village-11th-st-bar-events", "ua": UA_CHROME, "scraper": scrape_spothopper_events,
      "default_category": "music", "kwargs": {"spot_id": 2780, "venue": "The 11th St Bar", "address": "510 E 11th St, New York, NY 10009", "skip_re": r"^liverpool vs|^(?:open|closed) for\b"}},
     {"name": "Prohibition (own calendar)", "url": "https://prohibition.net/new-york-city-upper-west-side-prohibition-live-music-lineup", "ua": UA_CHROME, "scraper": scrape_spothopper_events,
@@ -21419,7 +21452,7 @@ DIRECT_CALENDARS = [
      "kwargs": {"user_id": "usr-BOtEkKGREDM7cY3", "name": "City Girls Who Walk"}},
     {"name": "Twenty Sided Store (own calendar)", "url": "https://calendar.google.com/calendar/ical/5ao0fi9n6ilp8fvs5d0fd51kbo@group.calendar.google.com/public/basic.ics",
      "ua": UA_CHROME, "scraper": scrape_ical, "default_category": "gaming",
-     "kwargs": {"venue": "Twenty Sided Store", "address": "362 Grand St, Brooklyn, NY 11211"}},
+     "kwargs": {"venue": "Twenty Sided Store", "page": "https://twentysidedstore.com/pages/calendar", "address": "362 Grand St, Brooklyn, NY 11211"}},
 ]
 _ALL_VENUES += DIRECT_CALENDARS
 _ALL_VENUES += [
@@ -21979,12 +22012,44 @@ def scrape_qpac(url, ua):
     return _dedupe_future(calendar_readers.parse_qpac(fetch_text(url, headers={"User-Agent": ua})[1], url))
 
 
+def scrape_project_tcg(url, ua):
+    """Project TCG: Flushing & Queens trading card show calendar (calendar_readers.py)."""
+    import calendar_readers
+    return _dedupe_future(calendar_readers.parse_project_tcg(fetch_text(url, headers={"User-Agent": ua})[1], url),
+                          grace_hours=24)
+
+
+def scrape_card_quest(url, ua):
+    """Card Quest Inc.: Corona / Flushing weekly tournament schedule (venue_night_readers.py)."""
+    import venue_night_readers
+    page = fetch_text(url, headers={"User-Agent": ua})[1]
+    return _dedupe_future(venue_night_readers.parse_card_quest(page, url))
+
+
+def scrape_campfire_nyc(url, ua):
+    """Niantic Campfire: live NYC Pokemon GO community meetups with direct Campfire links (calendar_readers.py)."""
+    import calendar_readers
+    headers = {
+        "User-Agent": ua or UA_CHROME,
+        "Origin": "https://campfire.scopely.com",
+        "Referer": "https://campfire.scopely.com/",
+    }
+
+    def _post(endpoint, payload):
+        resp = _SESSION.post(endpoint, json=payload, headers=headers, timeout=15)
+        resp.raise_for_status()
+        return resp.json()
+
+    return _dedupe_future(calendar_readers.fetch_campfire_nyc(_post))
+
+
 GENERIC_SCRAPERS = {
     "ticketweb_venue": scrape_ticketweb_venue,
     "tribe": scrape_tribe_events_api,
     "squarespace": scrape_squarespace_listing,
     "squarespace_json": scrape_squarespace_calendar,
     "jsonld": scrape_jsonld,
+    "jsonld_crawl": scrape_jsonld_crawl,
     "ical": scrape_ical,
     "html_cards": scrape_html_cards,
     "dice_venue": scrape_dice_venue,
@@ -22003,10 +22068,13 @@ GENERIC_SCRAPERS = {
     "momath": scrape_momath,
     "intrepid": scrape_intrepid,
     "qpac": scrape_qpac,
+    "project_tcg": scrape_project_tcg,
+    "card_quest": scrape_card_quest,
+    "campfire": scrape_campfire_nyc,
 }
 _DISCOVERED_KWARGS = {"venue", "address", "widget_id", "link_re", "skip_text_re", "own_location",
                       "address_fallback", "drop_zero_price", "site_id", "skip_genres", "genre_venues",
-                      "sections", "default_time", "require_time"}
+                      "sections", "default_time", "require_time", "max_pages"}
 
 
 def _discovered_scraper(scraper, venue_name=None, drop_re=None, links=None, category=None, require_place=False):
@@ -22089,6 +22157,7 @@ _NON_VENUE_CALENDAR_HOSTS = (
     "partiful.com", "nycgovparks.org", "data.cityofnewyork.us", "google.com", "danceus.org",
     "salsavida.com", "newyorktheatreguide.com", "broadway.com", "playbill.com",
     "theskint.com", "secretnyc.co", "viewcy.com", "aftontickets.com",
+    "campfire.scopely.com", "vendordex.app", "troublesometrivia.com", "longislandcityqueens.com",
 )
 # Scraper URLs that are data feeds (APIs, JSON, iCal), not pages a person can read
 _FEED_URL_RE = re.compile(
