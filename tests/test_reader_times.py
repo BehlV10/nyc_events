@@ -10,6 +10,7 @@ from unittest.mock import patch
 from bs4 import BeautifulSoup
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import dance_text
 import scrapers as S  # noqa: E402
 
 DAY = date(2030, 11, 18)  # a Monday
@@ -174,7 +175,7 @@ class SwingNightOff(unittest.TestCase):
     def test_the_start_of_a_range(self):
         for text, hm in (("7:30-9:30 pm", (19, 30)), ("9:30-12:00 midnight or later", (21, 30)), ("(8:30 to 12:30am)", (20, 30)),
                          ("6:00pm – 9:00pm", (18, 0)), ("28 Liberty Street", None), ("11am-2pm", (11, 0))):
-            self.assertEqual(S._swing_clock(text), hm, text)
+            self.assertEqual(dance_text.swing_clock(text), hm, text)
 
     def test_a_night_called_off_is_not_listed(self):
         day = datetime.now(S.EASTERN) + timedelta(days=4)
@@ -182,11 +183,11 @@ class SwingNightOff(unittest.TestCase):
         def post(body):
             class R:
                 def raise_for_status(self): pass
-                def json(self): return [{"link": "https://s.example/", "content": {"rendered": f"<p>{head}</p><p>Friday Night Blues</p><p>{body}</p>"}}]
+                def json(self): return [{"link": "https://s.example/", "content": {"rendered": f"<p><strong>{head}</strong></p><h4>Friday Night Blues</h4><p>{body}</p>"}}]
             return R()
         for body, n in (("No Friday Night Blues this week. Happy Holidays!", 0), ("Christmas Break – Returns January 5th.", 0), ("Hungarian House, 8:00pm, $20", 1)):
             with patch.object(S._SESSION, "get", lambda *a, **k: post(body)):
-                self.assertEqual(len(S.scrape_thisweekinswingnyc("https://s.example/", "ua")), n, body)
+                self.assertEqual(sum(not e.get("_cancelled") for e in S.scrape_thisweekinswingnyc("https://s.example/", "ua")), n, body)
 
 
 if __name__ == "__main__":

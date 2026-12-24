@@ -30,6 +30,7 @@ import nyc_geo
 from pro_games import is_pro_game
 from online_only import drop_online_only, online_only
 import travel_notes
+import listing_checks
 import venues_geo
 
 warnings.filterwarnings("ignore", category=XMLParsedAsHTMLWarning)
@@ -952,6 +953,13 @@ MUSIC_CATEGORIES = ("music", "clubbing", "dance")
 _FILM_EVENT_RE = re.compile(r"(?i)\bfilm (?:festival|fest|screening|night)s?\b|\bshort films?\b|\bscreening of\b")
 
 
+# Dances named for themselves, whatever room they are in: "Line Dancing at S.O.B.'s" was filed under music and "Weekly Swing
+# Dance Party" under clubs. "Line Dance Fitness" stays an exercise class.
+_FOLK_DANCE_RE = re.compile(
+    r"\bcontra ?(?:dances?|dancing)\b|\bcontra\b(?=!|$)|\bline ?(?:dances?|dancing)\b(?! (?:fitness|class))|\bsquare ?(?:dances?|dancing)\b|"
+    r"\benglish country (?:dances?|dancing)\b|\bbarn dance\b|\bc[eé]ilidh?\b|\bcountry swing\b|\bswing (?:dance party|practice)\b|\bwest coast swing (?:party|social)\b", re.I)
+
+
 def guess_category(text, default="community", venue=None, source_url=None):
     if is_pro_game(text):
         return "sports"
@@ -983,6 +991,10 @@ def guess_category(text, default="community", venue=None, source_url=None):
         return "theater"
     if not text:
         return default
+    if default == "dance class":
+        return default
+    if default in ("dance", "community", "music", "clubbing", "party", "other") and _FOLK_DANCE_RE.search(text):
+        return "dance"
     t = _strip_non_film_screenings(_strip_theater_lookalikes(text.lower()))
     for cat, patterns in CATEGORY_KEYWORDS:
         for p in patterns:
@@ -9277,177 +9289,44 @@ def scrape_luma(url, ua):
     return events
 
 
-def _swing_clock(text):
-    """(19, 30) from "7:30-9:30 pm", (21, 30) from "9:30-12:00 midnight", (20, 30) from "8:30 to 12:30am": the
-    first time in a dance's listing, the start of its range. A start left without am/pm is in the evening."""
-    text = re.sub(r"(\d)\s*(?:midnight)\b", r"\1am", text or "", flags=re.I)
-    m = re.search(r"\b(\d{1,2})(?::(\d{2}))?\s*(?:([ap])\.?m\b|(?:[-\u2013\u2014]|to\b)\s*\d{1,2}(?::\d{2})?\s*[ap]\.?m\b)", text, re.I)
-    if not m or not 1 <= int(m.group(1)) <= 12 or int(m.group(2) or 0) > 59:
-        return None
-    half = (m.group(3) or "p").lower()
-    return int(m.group(1)) % 12 + (12 if half == "p" else 0), int(m.group(2) or 0)
-
-
 def scrape_thisweekinswingnyc(url, ua):
-    """This Week in Swing NYC — comprehensive weekly calendar of Lindy Hop, Swing, Balboa & Blues dances."""
-    events = []
-    now = datetime.now(timezone.utc)
-    now_eastern = datetime.now(EASTERN)
-    min_date = now_eastern.date() - timedelta(days=1)
+    """This Week in Swing NYC: its posts, read by dance_readers.py. Anything wrong is raised, so the last good list stays."""
+    import dance_readers
+    resp = _SESSION.get(url, headers={"User-Agent": ua, "Accept": "application/json, text/html, */*"}, timeout=15)
+    resp.raise_for_status()
+    return dance_readers.parse_swing_week(resp.json())
 
-    month_map = {
-        "january": 1, "february": 2, "march": 3, "april": 4, "may": 5, "june": 6,
-        "july": 7, "august": 8, "september": 9, "october": 10, "november": 11, "december": 12
-    }
 
-    known_venues = [
-        (["frim fram", "ysbd", "you should be dancing", "saturday night swings", "white heat"], "You Should Be Dancing (YSBD)"),
-        (["midtown swings", "danznik"], "Danznik Studios"),
-        (["back room"], "The Back Room"),
-        (["gotham jazz", "somewhere nowhere"], "Somewhere Nowhere NYC"),
-        (["terra blues"], "Terra Blues"),
-        (["friday night blues", "hungarian house"], "Hungarian House (Blues Dance NY)"),
-        (["swing remix", "good shepherd"], "Good Shepherd Church"),
-        (["the keep", "positively swingin"], "The Keep (Bushwick)"),
-        (["young ethel"], "Young Ethel's (South Brooklyn)"),
-        (["the box house", "box house hotel"], "The Box House Hotel (Greenpoint)"),
-        (["the last word", "astoria swing"], "The Last Word (Astoria)"),
-        (["harlem swing dance", "street dance"], "Harlem Swing Dance Society"),
-        (["connolly", "sock hop"], "Connolly's Pub (Times Square)"),
-        (["kilowatt", "lindy lab"], "Kilowatt Dance Studio"),
-        (["mehanata", "jazz on ludlow"], "Mehanata (Lower East Side)"),
-        (["pangea"], "Pangea (East Village)"),
-        (["estonian house", "shanghai mermaid"], "Estonian House (Murray Hill)"),
-        (["mona"], "Mona's (East Village)"),
-        (["ripley-grier", "queer jazz"], "Ripley-Grier Studios"),
-        (["prince george ballroom"], "Prince George Ballroom"),
-        (["the dl"], "The DL Rooftop"),
-        (["transit museum", "subway swing"], "New York Transit Museum"),
-        (["sara d roosevelt", "chinatown swing"], "Sara D. Roosevelt Park"),
-        (["java street"], "Java Street Community Garden"),
-        (["central park swings"], "Central Park (King Jagiello Plaza)"),
-    ]
+def scrape_nyc_swings(url, ua):
+    """NYC Swings (West Coast Swing and Lindy Hop at Danznik Studios): the home page's cards, priced from each one's page."""
+    import dance_readers
+    events, prices = dance_readers.parse_nyc_swings(fetch_text(url, headers={"User-Agent": ua})[1], url), {}
+    for e in events:
+        if e["url"] not in prices:
+            try:
+                prices[e["url"]] = dance_readers.nyc_swings_price(fetch_text(e["url"], headers={"User-Agent": ua})[1])
+            except Exception:
+                prices[e["url"]] = None   # listed without a price
+        e["price"] = prices[e["url"]]
+    return _dedupe_future(events)
 
-    try:
-        resp = _SESSION.get(
-            url,
-            headers={
-                "User-Agent": ua,
-                "Accept": "application/json, text/html, */*",
-            },
-            timeout=15,
-        )
-        resp.raise_for_status()
 
-        posts = []
-        try:
-            posts = resp.json()
-            if not isinstance(posts, list):
-                posts = [posts]
-        except Exception:
-            posts = []
+def scrape_brooklyn_contra(url, ua):
+    """Brooklyn Contra: its Squarespace events page, with the admission from the pages of the dances coming up."""
+    import dance_readers
+    import squarespace_pages
+    get = lambda u: fetch_text(u, headers={"User-Agent": ua})[1]
+    page = get(url)
+    last = (datetime.now(timezone.utc) + timedelta(days=HORIZON_DAYS)).isoformat()
+    links = [e["url"] for e in dance_readers.parse_brooklyn_contra(page, url) if e["date"] <= last]
+    texts = {u: html.unescape(t) for u, t in squarespace_pages.read_event_pages(links, get, CACHE_DIR).items()}
+    return _dedupe_future(dance_readers.parse_brooklyn_contra(page, url, texts))
 
-        date_regex = re.compile(
-            r"^(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday),\s+([A-Za-z]+)\s+(\d{1,2})(?:[a-z]{2})?(?:,?\s*(\d{4}))?(?:\s*[-–].*)?$",
-            re.I,
-        )
 
-        for post in posts:
-            post_url = post.get("link") or "https://thisweekinswingnyc.com/"
-            content_html = post.get("content", {}).get("rendered", "")
-            if not content_html:
-                continue
-            soup = BeautifulSoup(content_html, "html.parser")
-            text = soup.get_text("\n")
-            lines = [l.strip() for l in text.split("\n") if l.strip()]
-
-            sections = []
-            cur_date_info = None
-            cur_lines = []
-
-            for line in lines:
-                m = date_regex.match(line)
-                if m:
-                    if cur_date_info and cur_lines:
-                        if len(cur_lines) == 1 and len(cur_lines[0]) < 80 and not any(k in cur_lines[0].lower() for k in ["cancelled", "postponed"]):
-                            saved_title = cur_lines[0]
-                        else:
-                            saved_title = None
-                            sections.append((cur_date_info, cur_lines))
-                    else:
-                        saved_title = None
-
-                    day_name, mon_name, day_num, yr = m.group(1), m.group(2).lower(), int(m.group(3)), m.group(4)
-                    year = int(yr) if yr else now_eastern.year
-                    if mon_name in month_map:
-                        mon = month_map[mon_name]
-                        if mon < 10 and year == now_eastern.year and now_eastern.month >= 10:
-                            year = now_eastern.year + 1
-                        cur_date_info = (year, mon, day_num, day_name)
-                        cur_lines = [saved_title] if saved_title else []
-                    else:
-                        cur_lines.append(line)
-                else:
-                    if cur_date_info:
-                        cur_lines.append(line)
-            if cur_date_info and cur_lines:
-                sections.append((cur_date_info, cur_lines))
-
-            for (year, mon, day_num, day_name), blines in sections:
-                if not blines:
-                    continue
-                title = blines[0]
-                full_text = " ".join(blines)
-                if "this event has been postponed" in full_text.lower() or "no fram" in full_text.lower():
-                    continue
-                if re.search(rf"\bno {re.escape(title)}\b|\bbreak\W{{1,5}}returns\b", full_text, re.I):
-                    continue  # "Friday Night Blues / No Friday Night Blues December 25"
-                if len(title) > 90 or title.lower().startswith("eileen") or title.lower().startswith("many thanks"):
-                    continue
-                if re.search(r"^\d+\s+[A-Za-z]|^\d+:\d+", title):
-                    if len(blines) > 1 and len(blines[1]) < 80:
-                        title = blines[1]
-
-                time_m = _swing_clock(full_text)
-                hr, mn = time_m or (19, 0)
-
-                try:
-                    event_date = datetime(year, mon, day_num, hr, mn, tzinfo=EASTERN)
-                except ValueError:
-                    continue
-
-                if event_date.date() < min_date:
-                    continue
-
-                venue = None
-                for patterns, vname in known_venues:
-                    if any(p in title.lower() for p in patterns) or any(p in full_text.lower() for p in patterns):
-                        venue = vname
-                        break
-                if not venue:
-                    venue = "This Week in Swing NYC"
-
-                price = None
-                m_price = re.search(r"(\$\d+(?:\s*[-–/]\s*\$?\d+)?|\bfree\b|no cover)", full_text, re.I)
-                if m_price:
-                    price = m_price.group(1).title()
-
-                desc = " ".join(blines[1:5])[:250]
-                dt_utc = event_date.astimezone(timezone.utc)
-
-                events.append({
-                    "name": title,
-                    "date": dt_utc.isoformat(),
-                    "url": post_url,
-                    "venue": venue,
-                    "price": price,
-                    "description": desc,
-                    "category": "dance",
-                    "time_unknown": not time_m,  # 7PM is a guess when the post gives no time
-                })
-    except Exception:
-        pass
-    return events
+def scrape_cdny(url, ua, **settings):
+    """Country Dance New York (contra and English country dances): its public Google Calendar."""
+    import dance_readers
+    return dance_readers.tidy_cdny(scrape_ical(url, ua, **settings))
 
 
 def scrape_sobs(url, ua):
@@ -14416,6 +14295,13 @@ def drop_cancelled_events(results, tz=None, known=None):
     def link(url):
         return re.sub(r"^https?://(?:www\.)?|[?#].*$", "", url or "").rstrip("/").lower()
 
+    def same_room(name, key, theirs):
+        """"Danznik Studios – NYC (Midtown Swings)" is the "Danznik Studios" of the note: one pin on our map."""
+        if key in theirs:
+            return True
+        pin = venues_geo.known_pin(name)
+        return bool(pin) and any(venues_geo.known_pin(x) == pin for x in theirs)
+
     notes = [(d, link(url), {_norm_venue_calendar_key(v) for v in venues}, name)
              for d, name, venues, url in (CANCELLED_EVENTS if known is None else known)]
     for r in results:
@@ -14433,7 +14319,7 @@ def drop_cancelled_events(results, tz=None, known=None):
         keep = []
         for e in r.get("events") or []:
             d, u, v = day(e), link(e.get("url")), _norm_venue_calendar_key(e.get("venue"))
-            if any(d == nd and ((nu and u == nu) or (v in nv and _cancelled_title_matches(nn, e.get("name"))))
+            if any(d == nd and ((nu and u == nu) or (_cancelled_title_matches(nn, e.get("name")) and same_room(e.get("venue"), v, nv)))
                    for nd, nu, nv, nn in notes):
                 print(f"Cancelled or online-only per the venue, dropped from {r.get('venue')}: {e.get('name')} ({d})")
                 dropped += 1
@@ -20703,6 +20589,13 @@ _ALL_VENUES = [
 
     # Swing Dancing, Lindy Hop & Blues
     {"name": "This Week in Swing NYC", "url": "https://thisweekinswingnyc.com/wp-json/wp/v2/posts?per_page=5", "ua": UA_CHROME, "scraper": scrape_thisweekinswingnyc, "default_category": "dance"},
+    {"name": "NYC Swings", "url": "https://www.nycswings.net/", "ua": UA_CHROME, "scraper": scrape_nyc_swings, "default_category": "dance"},
+
+    # Contra & English country dancing
+    {"name": "Country Dance New York (CDNY)", "url": "https://calendar.google.com/calendar/ical/4e2tnmgfn2ph2tvaefa8ldbuqo%40group.calendar.google.com/public/basic.ics",
+     "ua": UA_CHROME, "scraper": scrape_cdny, "default_category": "dance",
+     "kwargs": {"venue": "The Church of the Village", "address": "201 W 13th St, New York, NY 10011", "page": "https://www.cdny.org/calendar-events"}},
+    {"name": "Brooklyn Contra", "url": "https://www.brooklyncontra.org/events", "ua": UA_CHROME, "scraper": scrape_brooklyn_contra, "default_category": "dance"},
     {"name": "NYC Swing Dancing & Lindy Hop", "url": "https://www.eventbrite.com/d/ny--new-york/swing-dancing/", "ua": UA_CHROME, "scraper": scrape_eventbrite_jsonld, "default_category": "dance"},
     {"name": "Frim Fram Jam (YSBD Swing)", "url": "https://www.eventbrite.com/d/ny--new-york/frim-fram-jam/", "ua": UA_CHROME, "scraper": scrape_eventbrite_jsonld, "default_category": "dance"},
     {"name": "Prohibition Productions (Gotham Jazz)", "url": "https://www.eventbrite.com/d/ny--new-york/prohibition-productions/", "ua": UA_CHROME, "scraper": scrape_eventbrite_jsonld, "default_category": "dance"},
@@ -22420,7 +22313,7 @@ def is_dropin_dance_class(name, cat=None, source=""):
     directory = any(d in (source or "").lower() for d in _DANCE_CLASS_DIRECTORIES)
     if cat == "family" or (cat != "dance" and not directory):  # kids' classes stay in Kids & Family
         return False
-    if _DANCE_SOCIAL_RE.search(name):
+    if _DANCE_SOCIAL_RE.search(name) or re.search(r"\bevening dance\b", name, re.I):
         return False
     if _DANCE_CLASS_ONLY_RE.search(name):
         return True
@@ -22443,7 +22336,7 @@ def _clean_scraped_events(events):
         e["name"] = name
         v_low = (e.get("venue") or "").strip().lower()
         n_low = name.lower()
-        if is_wrong_listing(e):
+        if is_wrong_listing(e) or listing_checks.broken_title(name) or (not e.get("_cancelled") and listing_checks.called_off(e.get("description"))):
             continue
         if online_only(e):  # hybrid listings like "Writing Workshop (In-Person & Online)" stay
             continue
@@ -23846,6 +23739,8 @@ def get_all_events(force=False, soft_deadline_secs=None, failures_path=None):
     print(f"Scraped {len(results)} sources in {time.monotonic() - t_lanes:.1f}s")
     # Before the enrichment passes, so none of them spends a page fetch on a show that is off
     _run_pass("cancelled_events", lambda: drop_cancelled_events(results))
+    import dance_readers
+    _run_pass("swing_guide_copies", lambda: dance_readers.drop_guide_copies(results))
     _run_pass("meetups_without_place", lambda: drop_meetups_without_place(results))
     _run_pass("online_only", lambda: drop_online_only(
         results, lambda url: fetch_text(url, headers={"User-Agent": UA_CHROME})[1], os.path.join(CACHE_DIR, "_online_pages.json")))

@@ -466,6 +466,15 @@ VENUE_COORDINATES: Dict[str, Tuple[float, float, str, str, str]] = {
     "the broadway": (40.69090, -73.92495, "Bushwick", "1272 Broadway, Brooklyn, NY", "The Broadway"),
     "sleepwalk": (40.70734, -73.93954, "Bushwick", "251 Bushwick Ave, Brooklyn, NY", "Sleepwalk"),
     "the red pavilion": (40.70823, -73.92359, "Bushwick", "1241 Flushing Ave, Brooklyn, NY", "The Red Pavilion"),
+    # Dance halls, placed at their address in the city's list (GeoSearch, 2026-12-24)
+    "church of the village": (40.73817, -74.00039, "West Village", "201 W 13th St, New York, NY", "The Church of the Village"),
+    "camp friendship": (40.66908, -73.98377, "Park Slope", "339 8th St, Brooklyn, NY", "Camp Friendship"),
+    "press room": (40.70775, -74.00883, "Financial District", "28 Liberty St, New York, NY", "The Press Room"),   # Alamo Drafthouse's bar
+    "empress room": (40.75642, -73.96779, "Midtown East", "987 2nd Ave, New York, NY", "The Empress Room"),
+    "three west club": (40.75966, -73.97731, "Midtown", "3 W 51st St, New York, NY", "Three West Club"),
+    "new yorker hotel": (40.75274, -73.99364, "Hell's Kitchen", "481 8th Ave, New York, NY", "New Yorker Hotel"),
+    "st paul st andrew united methodist church": (40.78895, -73.97729, "Upper West Side", "263 W 86th St, New York, NY", "St Paul St Andrew United Methodist Church"),
+    "urbane arts club": (40.64357, -73.96942, "Flatbush", "1016 Beverley Rd, Brooklyn, NY", "The Urbane Arts Club"),
     "red pavilion": (40.70823, -73.92359, "Bushwick", "1241 Flushing Ave, Brooklyn, NY", "The Red Pavilion"),
     "purgatory": (40.6872, -73.9057, "Bushwick", "675 Central Ave, Brooklyn, NY", "Purgatory"),
     "starr bar": (40.70498, -73.92291, "Bushwick", "214 Starr St, Brooklyn, NY", "Starr Bar"),
@@ -1600,6 +1609,15 @@ def _join_same_venues():
 
 
 _join_same_venues()
+
+
+def known_pin(name):
+    """(lat, lng) of a venue in the hand-entered tables, however a feed writes its name, else None."""
+    low = (name or "").strip().lower()
+    if not low:
+        return None
+    hit = _curated(low) or next((pin for needle, pin in VENUE_RULES if re.search(rf"(?<!\w){re.escape(needle)}(?!\w)", low)), None)
+    return tuple(hit[:2]) if hit else None
 
 
 def _curated(v_lower, address=""):
