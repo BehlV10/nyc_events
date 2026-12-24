@@ -9061,6 +9061,9 @@ LUMA_CALENDAR_SEEDS = {
     "cal-tfG5r5QDO8uZrQT": "Mimi Circle (Long Island City)",
     "cal-0qnDHnKDwXsjDLh": "soft(spaces) (South Bronx)",
     "cal-YyAIQ5oRKlHZPF8": "NYC Disc Golf (Highland Park)",
+    "cal-U7KGMwCAA2v4w5g": "The Collaboratory (Astoria)",
+    "cal-6BTpkiNCZaLsB3T": "Mosaic of Ideas (Astoria)",
+    "cal-TBQVZki7Wd086Ah": "The Nest / Queens Neighborhood Nest (Astoria)",
 }
 LUMA_CALENDARS_CACHE_PATH = os.path.join(CACHE_DIR, "luma_calendars.json")
 # Every calendar we know (seeds + discovered, ~370 in Dec 2026). Reading only the first 80 left
@@ -9110,7 +9113,16 @@ def _remember_luma_calendar(cal):
         _LUMA_DISCOVERED[api_id] = name
 
 
-_NYC_HIDDEN_LOC_RE = re.compile(r"\b(new york|manhattan|brooklyn|queens|bronx|staten island|nyc|soho|tribeca|flatiron|midtown|williamsburg|dumbo|chelsea|east village|west village|lower east side)\b", re.I)
+_NYC_HIDDEN_LOC_RE = re.compile(
+    r"\b(new york|manhattan|brooklyn|queens|bronx|staten island|nyc|soho|tribeca|flatiron|midtown|"
+    r"williamsburg|dumbo|chelsea|east village|west village|lower east side|nolita|chinatown|fidi|"
+    r"financial district|hell'?s kitchen|upper east side|upper west side|harlem|washington heights|inwood|"
+    r"astoria|long island city|sunnyside|woodside|jackson heights|forest hills|flushing|ridgewood|"
+    r"bushwick|greenpoint|park slope|prospect heights|crown heights|bed-?stuy|fort greene|clinton hill|"
+    r"cobble hill|carroll gardens|boerum hill|gowanus|red hook|sunset park|bay ridge|flatbush|"
+    r"mott haven|riverdale)\b",
+    re.I,
+)
 _ONLINE_LOC_RE = re.compile(r"\b(online|virtual|zoom|webinar|livestream|remote)\b", re.I)
 
 
