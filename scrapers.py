@@ -3782,7 +3782,7 @@ _CURIOUS_ASTORIA_CAT_MAP = {
     "play": "gaming",
     "taste": "food",
     "read": "books",
-    "explore": "outdoors",
+    "explore": "community",
     "watch": "community",
 }
 
@@ -3838,6 +3838,8 @@ def _parse_curious_astoria_cards(soup, base_url, now):
 
         venue_el = card.select_one("p.event-location")
         venue = venue_el.get_text(" ", strip=True) if venue_el else "Astoria"
+        if title.lower() == venue.lower():
+            continue
 
         cal_el = card.select_one("a.calendar-add[href]")
         address = _curious_astoria_address(cal_el["href"] if cal_el else "", venue)

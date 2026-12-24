@@ -151,6 +151,26 @@ class CuriousAstoriaParserTests(unittest.TestCase):
         self.assertEqual(evs[0]["category"], "comedy")
         self.assertEqual(evs[0]["address"], "Astoria, NY")
 
+    def test_skips_venue_name_only_card(self):
+        d1 = _future_day(2)
+        html = f"""
+        <article class="event-card">
+          <div class="event-content">
+            <div class="event-meta">
+              <div class="event-date-time">
+                <time datetime="{d1.isoformat()}T18:00:00-05:00">Sat</time>
+                <span><time datetime="{d1.isoformat()}T18:00:00-05:00">6:00 PM</time></span>
+              </div>
+            </div>
+            <h2><a class="event-title-link" href="/event/foo">Bohemian Beer Garden</a></h2>
+            <p class="event-location">Bohemian Beer Garden</p>
+          </div>
+        </article>
+        """
+        soup = BeautifulSoup(html, "html.parser")
+        evs = S._parse_curious_astoria_cards(soup, "https://curiousastoria.com/more-this-month", datetime.now(S.EASTERN))
+        self.assertEqual(evs, [])
+
     def test_registered_as_aggregator_and_lead_source(self):
         names = [v["name"] for v in S._ALL_VENUES]
         self.assertIn("Curious Astoria", names)
