@@ -16,6 +16,9 @@ NIGHT_CATEGORIES = ("clubbing", "party", "music", "dance", "lgbtq", "community",
 _NOT_A_PRICE = re.compile(r"(?i)^(?:item min\.?|(?:live band|latin dance|dance (?:class|lesson)|practice social)\b[^$\d]*)$")
 
 
+# "EUR 205.50": resale links priced for visitors in Europe, for shows sold in dollars. No rate to turn them into
+# dollars honestly, so the listing goes without a price and its ticket link has the real one.
+_FOREIGN_PRICE = re.compile(r"^(?:from\s+)?(?:(?:EUR|GBP|CAD|AUD|CHF|JPY|INR|MXN)\b|[€£¥₹])\s*\d|^\d[\d.,]*\s*(?:(?:EUR|GBP)\b|[€£])", re.I)
 _NOT_ENTRY = re.compile(r"(?i)\b(?:vip|tables?|booths?|bottles?|parking|coat ?check|donation)\b")
 
 
@@ -33,7 +36,8 @@ def drop_non_prices(results):
             if "<" in str(e.get("price") or ""):
                 e["price"] = _price_from_markup(e["price"])
                 n += 1
-            if _NOT_A_PRICE.match(str(e.get("price") or "").strip()):
+            price = str(e.get("price") or "").strip()
+            if _NOT_A_PRICE.match(price) or _FOREIGN_PRICE.match(price):
                 e["price"] = None
                 n += 1
     return n

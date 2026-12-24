@@ -47,6 +47,14 @@ class Prices(unittest.TestCase):
         self.assertEqual(got[1:], [None, "$20"])
 
 
+class ForeignPrices(unittest.TestCase):
+    def test_only_other_currencies_are_dropped(self):
+        prices = ["EUR 205.50", "€20", "£15 - £30", "20 EUR", "$25", "Free - $40", "CADillac night $5", "20"]
+        rows = [{"events": [{"price": p} for p in prices]}]
+        event_prices.drop_non_prices(rows)
+        self.assertEqual([e["price"] for e in rows[0]["events"]], [None] * 4 + prices[4:])
+
+
 class DayPages(unittest.TestCase):
     def test_listings_are_grouped_by_part_of_the_day(self):
         rows = [(ev("Night", 22), "night"), (ev("Brunch", 11), "brunch"), (ev("Someday", 0, _time_unknown=True), "someday"),
