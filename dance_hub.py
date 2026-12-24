@@ -674,7 +674,7 @@ def render_body(events, city_of, is_free_fn, files_out=None, limit=CARD_LIMIT, s
         f'<div class="dp-filters">{menu("genre", "Genre", genre_opts)}'
         f'<select id="dp-boro" class="ch-select" aria-label="Borough"><option value="">Borough</option>{boros}</select>{menu("more", "More filters", flags)}</div>'
         f'<div class="dp-dates"><div class="ch-quick" role="group" aria-label="Dates">{when}</div><div class="dp-near-wrap">'
-        '<button type="button" class="ch-near" id="dp-near" aria-pressed="false">📍 Near me</button>'
+        '<button type="button" class="ch-near" id="dp-near" aria-pressed="false">Near me</button>'
         '<button type="button" class="ch-near" id="dp-drop" aria-pressed="false">Drop a pin</button></div></div>'
         '<p class="dp-near-note" id="dp-near-note" role="status"></p>'
         '<div class="dp-active" id="dp-active" role="group" aria-label="Filters in use" hidden></div></div>')
@@ -694,7 +694,7 @@ def render_body(events, city_of, is_free_fn, files_out=None, limit=CARD_LIMIT, s
             '<button type="button" class="dp-link" id="dp-reset" hidden>Clear filters</button>'
             '<button type="button" class="dp-link" id="dp-copy">Copy this list</button></p></div>'
             f'<div id="dp-list">{first}</div>'
-            f'<p class="dp-more"><button type="button" class="ch-more-btn" id="dp-more"{"" if shown < len(parties) else " hidden"}>Show more nights</button></p></div>'
+            f'<p class="dp-more"><button type="button" class="ch-more-btn" id="dp-more"{"" if shown < len(parties) else " hidden"}>More nights</button></p></div>'
             '<div class="dp-month-col"><div id="dp-month"></div></div>'
             '<aside class="dp-map-col"><div id="dp-map" aria-label="Map of dance parties"></div><p class="dp-map-note" id="dp-map-note"></p></aside></div>'
             f'{faq_html()}{tail}')
@@ -760,7 +760,7 @@ html:not([data-theme="light"]) #dp-map .leaflet-tile-pane { filter:invert(.92) h
 .dp-head p { margin:0; font-size:14px; font-weight:600; color:var(--c-muted); }
 .dp-link { border:0; background:none; padding:8px 0 8px 14px; font:inherit; font-size:13.5px; font-weight:600; color:var(--dp-link); cursor:pointer; text-decoration:underline; text-underline-offset:3px; }
 .dp-night { font-family:'Fredoka',system-ui,sans-serif; font-size:20px; font-weight:700; margin:26px 0 0; padding-bottom:8px; border-bottom:2px solid var(--c-border); color:var(--c-fg); }
-.dp-night small { font:500 13.5px/1 system-ui,sans-serif; color:var(--c-muted); }
+.dp-night small { white-space:nowrap; font:500 13.5px/1 system-ui,sans-serif; color:var(--c-muted); }
 #dp-list > .dp-night:first-child { margin-top:14px; }
 .dp-time b, .dp-time span { white-space:nowrap; }
 .dp-row { display:grid; grid-template-columns:78px minmax(0,1fr) auto; gap:4px 14px; padding:13px 0; border-bottom:1px solid var(--c-border); cursor:pointer; }
@@ -774,7 +774,7 @@ html:not([data-theme="light"]) #dp-map .leaflet-tile-pane { filter:invert(.92) h
 .dp-venue { border:0; background:none; padding:0; font:inherit; font-weight:600; color:var(--c-fg); cursor:pointer; text-align:left; }
 .dp-venue:hover { color:var(--dp-link); text-decoration:underline; }
 .dp-tags { list-style:none; display:flex; flex-wrap:wrap; gap:3px 10px; margin:5px 0 0; padding:0; font-size:12.5px; color:var(--c-muted); }
-.dp-tags li + li::before { content:"·"; margin-right:10px; }
+.dp-tags li:not(:last-child)::after { content:"·"; margin-left:10px; }
 .dp-tags .dp-late { color:var(--c-amber-text); font-weight:600; }
 .dp-tags a { color:var(--dp-link); font-weight:600; text-underline-offset:2px; }
 .dp-side { display:flex; flex-direction:column; align-items:flex-end; gap:4px; max-width:130px; text-align:right; }
@@ -958,7 +958,7 @@ JS = r"""<script>
   function note(t) { $('dp-near-note').textContent = t || ''; }
   function nearLabels() {
     var me = $('dp-near'), pin = $('dp-drop'), my = !!near && !near.pin, its = !!near && near.pin;
-    me.innerHTML = my ? '📍 Near you <span aria-hidden="true">✕</span>' : '📍 Near me';
+    me.innerHTML = my ? 'Near you <span aria-hidden="true">✕</span>' : 'Near me';
     pin.innerHTML = picking ? 'Cancel' : its ? 'Near your pin <span aria-hidden="true">✕</span>' : 'Drop a pin';
     [[me, my], [pin, its || picking]].forEach(function (x) { x[0].classList.toggle('on', x[1]); x[0].setAttribute('aria-pressed', String(x[1])); });
   }
@@ -984,7 +984,7 @@ JS = r"""<script>
   function findMe() {
     if (near && !near.pin) return setNear(null);
     if (!navigator.geolocation) return note('Your browser can\'t share a location here. Drop a pin instead.');
-    $('dp-near').textContent = '📍 Finding you…'; note('');
+    $('dp-near').textContent = 'Finding you…'; note('');
     navigator.geolocation.getCurrentPosition(function (p) { setNear({ lat: p.coords.latitude, lng: p.coords.longitude }); },
       function () { nearLabels(); note('Couldn\'t get your location. Drop a pin instead.'); }, { timeout: 10000, maximumAge: 300000 });
   }

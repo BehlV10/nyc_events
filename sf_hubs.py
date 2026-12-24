@@ -21,6 +21,7 @@ import edm_hub
 import film_hub
 import hub_area
 import hub_theme
+import line_icons
 import markets_hub
 import seo
 import tech_hub
@@ -49,7 +50,7 @@ SF_HUBS = {
         "badge": "TODAY IN SF BAY AREA",
         "query": "",
         "group": "time",
-        "icon": "📅",
+        "icon": "calendar",
     },
     "this-weekend": {
         "title": "Things to Do in SF Bay Area This Weekend",
@@ -58,7 +59,7 @@ SF_HUBS = {
         "badge": "THIS WEEKEND",
         "query": "#t=weekend",
         "group": "time",
-        "icon": "🗓️",
+        "icon": "calendar",
     },
     "highlights": {
         "title": "SF Bay Area Event Highlights: The Best Things to Do",
@@ -67,7 +68,7 @@ SF_HUBS = {
         "badge": "EVENT HIGHLIGHTS",
         "query": "#picks=1",
         "group": "time",
-        "icon": "⭐",
+        "icon": "star",
     },
     # Categories & Vibes
     "live-music": {
@@ -79,7 +80,7 @@ SF_HUBS = {
         "badge": "LIVE MUSIC",
         "query": "#cat=Music+%26+nightlife",
         "group": "vibe",
-        "icon": "🎸",
+        "icon": "music",
     },
     "edm": {
         "style": "edm", "limit": edm_hub.CARD_LIMIT,
@@ -89,7 +90,7 @@ SF_HUBS = {
         "badge": "EDM & DJ NIGHTS",
         "query": "#cat=Music+%26+nightlife",
         "group": "vibe",
-        "icon": "⚡",
+        "icon": "music",
     },
     "comedy": {
         "style": "comedy", "limit": 1500,
@@ -99,7 +100,7 @@ SF_HUBS = {
         "badge": "COMEDY",
         "query": "#cat=Arts+%26+culture",
         "group": "vibe",
-        "icon": "🎤",
+        "icon": "mic",
     },
     "free": {
         "title": "Free Events & Things to Do in SF Bay Area",
@@ -108,7 +109,7 @@ SF_HUBS = {
         "badge": "FREE EVENTS",
         "query": "#free=1",
         "group": "vibe",
-        "icon": "🆓",
+        "icon": "ticket",
     },
     "jazz": {
         "title": "Live Jazz & Blues in SF Bay Area",
@@ -117,7 +118,7 @@ SF_HUBS = {
         "badge": "JAZZ & BLUES",
         "query": "#cat=Music+%26+nightlife&q=jazz",
         "group": "vibe",
-        "icon": "🎷",
+        "icon": "music",
     },
     "film": {
         "title": "SF Bay Area Movie Showtimes & Film Screenings",
@@ -128,7 +129,7 @@ SF_HUBS = {
         "badge": "MOVIES & FILM",
         "query": "#cat=Arts+%26+culture&q=film",
         "group": "vibe",
-        "icon": "🎬",
+        "icon": "film",
     },
     "markets": {
         "style": "markets", "limit": 600,
@@ -138,7 +139,7 @@ SF_HUBS = {
         "badge": "MARKETS & FESTIVALS",
         "query": "#cat=Markets+%26+Festivals",
         "group": "vibe",
-        "icon": "🛍️",
+        "icon": "bag",
     },
     "dance": {
         "title": "Social Dance in SF Bay Area — Salsa, Bachata, Swing & Tango",
@@ -147,7 +148,7 @@ SF_HUBS = {
         "badge": "SOCIAL DANCE",
         "query": "#cat=Music+%26+nightlife&q=dance",
         "group": "vibe",
-        "icon": "💃",
+        "icon": "people",
     },
     "books": {
         "title": "Book Talks, Author Readings & Poetry in SF Bay Area",
@@ -156,7 +157,7 @@ SF_HUBS = {
         "badge": "BOOKS & LITERARY",
         "query": "#cat=Arts+%26+culture",
         "group": "vibe",
-        "icon": "📚",
+        "icon": "book",
     },
     "trivia-board-games": {
         "title": "Trivia, Board Games & Game Nights in SF Bay Area",
@@ -165,7 +166,7 @@ SF_HUBS = {
         "badge": "GAMES & TRIVIA",
         "query": "#q=trivia",
         "group": "vibe",
-        "icon": "🎲",
+        "icon": "dice",
     },
     "theater": {
         "style": "theater", "limit": 2000,
@@ -175,7 +176,7 @@ SF_HUBS = {
         "badge": "THEATER",
         "query": "#cat=Stage",
         "group": "vibe",
-        "icon": "🎭",
+        "icon": "ticket",
     },
     "art": {
         "title": "Art Exhibitions, Galleries & Museums in SF Bay Area",
@@ -184,7 +185,7 @@ SF_HUBS = {
         "badge": "ART & MUSEUMS",
         "query": "#cat=Arts+%26+culture",
         "group": "vibe",
-        "icon": "🎨",
+        "icon": "palette",
     },
     "lgbtq": {
         "title": "LGBTQ+, Queer & Drag Events in SF Bay Area",
@@ -193,7 +194,7 @@ SF_HUBS = {
         "badge": "LGBTQ+ & QUEER",
         "query": "#lgbtq=1",
         "group": "vibe",
-        "icon": "🏳️‍🌈",
+        "icon": "people",
     },
     "tech": {
         "style": "tech", "limit": tech_hub.CARD_LIMIT,
@@ -203,7 +204,7 @@ SF_HUBS = {
         "badge": "TECH & AI",
         "query": "#cat=Tech+%26+Startups",
         "group": "vibe",
-        "icon": "💻",
+        "icon": "laptop",
     },
     "karaoke": {
         "title": "Karaoke, Open Mics & Spoken Word in SF Bay Area",
@@ -212,7 +213,7 @@ SF_HUBS = {
         "badge": "KARAOKE & OPEN MICS",
         "query": "#q=karaoke",
         "group": "vibe",
-        "icon": "🎙️",
+        "icon": "mic",
     },
     "outdoors": {
         "title": "Hikes, Run Clubs & Outdoor Events in SF Bay Area",
@@ -221,7 +222,7 @@ SF_HUBS = {
         "badge": "OUTDOORS",
         "query": "#cat=Outdoors+%26+active",
         "group": "vibe",
-        "icon": "🌲",
+        "icon": "tree",
     },
     # Regional hubs
     "sf-city": {
@@ -231,7 +232,7 @@ SF_HUBS = {
         "badge": "SAN FRANCISCO",
         "query": "#city=sf",
         "group": "region",
-        "icon": "🌉",
+        "icon": "wave",
     },
     "east-bay": {
         "title": "East Bay Events Calendar (Oakland & Berkeley)",
@@ -240,7 +241,7 @@ SF_HUBS = {
         "badge": "EAST BAY",
         "query": "#city=east_bay",
         "group": "region",
-        "icon": "🌳",
+        "icon": "tree",
     },
     "south-bay": {
         "title": "South Bay Events Calendar (San Jose & Silicon Valley)",
@@ -249,7 +250,7 @@ SF_HUBS = {
         "badge": "SOUTH BAY",
         "query": "#city=south_bay",
         "group": "region",
-        "icon": "☀️",
+        "icon": "spark",
     },
     "peninsula": {
         "title": "Peninsula Events Calendar (Palo Alto to San Mateo)",
@@ -258,7 +259,7 @@ SF_HUBS = {
         "badge": "PENINSULA",
         "query": "#city=peninsula",
         "group": "region",
-        "icon": "🌿",
+        "icon": "tree",
     },
     "north-bay": {
         "title": "North Bay Events Calendar (Marin, Napa & Sonoma)",
@@ -267,7 +268,7 @@ SF_HUBS = {
         "badge": "NORTH BAY",
         "query": "#city=north_bay",
         "group": "region",
-        "icon": "🍷",
+        "icon": "glass",
     },
 }
 
@@ -642,7 +643,7 @@ _SF_PHOTO_CSS = """
 # The tech page's own colors (tech_hub's --t-* variables, light and dark) for the carousel
 _SF_TECH_FC_CSS = """
 .fc-wrap.fc-tech { --fc-bg:var(--t-bg); --fc-card:var(--t-surface); --fc-text:var(--t-fg); --fc-muted:var(--t-muted);
-  --fc-accent:var(--t-accent); --fc-accent-text:#fff; max-width:1240px; margin:22px auto 0; padding:0 20px; box-sizing:border-box; }
+  --fc-accent:var(--t-accent); --fc-accent-text:#0c0e14; max-width:1240px; margin:22px auto 0; padding:0 20px; box-sizing:border-box; }
 .fc-tech .fc-card { border-color:var(--t-border); }
 .fc-tech .fc-arrow { border-color:var(--t-border); background:var(--t-surface); color:var(--t-fg); }
 .fc-tech .fc-ph { background:linear-gradient(135deg, color-mix(in srgb, var(--t-accent) 22%, var(--t-surface)), var(--t-surface)); }
@@ -752,15 +753,15 @@ def _sf_hub_nav(active_slug):
 
 
 _SF_MORE_GUIDES_CARDS = (
-    ("highlights", "⭐", "Highlights", "Our hand-picked standouts across the Bay"),
-    ("this-weekend", "🗓️", "This Weekend", "Concerts, comedy, DJ nights & markets this weekend"),
-    ("live-music", "🎸", "Live Music", "The Fillmore, Independent, Fox Theater & Bay venues"),
-    ("edm", "⚡", "DJ & EDM Nights", "Techno, house & dance parties across the Bay"),
-    ("comedy", "🎤", "Comedy", "Punch Line, Cobb's, San Jose Improv & showcases"),
-    ("free", "🆓", "Free Events", "Free concerts, museum days, parks & community nights"),
-    ("film", "🎬", "Movies & Film", "Roxie, Castro, Alamo Drafthouse, BAMPFA & showtimes"),
-    ("markets", "🛍️", "Markets & Festivals", "Farmers markets, fleas, craft fairs & street fests"),
-    ("tech", "💻", "Tech & AI", "AI meetups, hackathons, demo days & founder mixers"),
+    ("highlights", "star", "Highlights", "Our hand-picked standouts across the Bay"),
+    ("this-weekend", "calendar", "This Weekend", "Concerts, comedy, DJ nights & markets this weekend"),
+    ("live-music", "music", "Live Music", "The Fillmore, Independent, Fox Theater & Bay venues"),
+    ("edm", "music", "DJ & EDM Nights", "Techno, house & dance parties across the Bay"),
+    ("comedy", "mic", "Comedy", "Punch Line, Cobb's, San Jose Improv & showcases"),
+    ("free", "ticket", "Free Events", "Free concerts, museum days, parks & community nights"),
+    ("film", "film", "Movies & Film", "Roxie, Castro, Alamo Drafthouse, BAMPFA & showtimes"),
+    ("markets", "bag", "Markets & Festivals", "Farmers markets, fleas, craft fairs & street fests"),
+    ("tech", "laptop", "Tech & AI", "AI meetups, hackathons, demo days & founder mixers"),
 )
 
 
@@ -770,7 +771,7 @@ def _sf_more_guides_html(active_slug):
         cls = " active" if slug == active_slug else ""
         cards.append(
             f'<a href="/{SF_PATH_PREFIX}/{slug}/" class="hub-guide-card{cls}">'
-            f'<span class="hub-guide-card-icon">{icon}</span>'
+            f'{line_icons.tag(icon, "hub-guide-card-icon")}'
             f'<div class="hub-guide-card-info"><strong>{escape(label)}</strong>'
             f'<p>{escape(blurb)}</p></div></a>'
         )
@@ -815,7 +816,7 @@ def _render_styled(hub, events, max_events, files_out):
                                                    hub["subtitle"], labels, area=hub_area.SF)
         today = datetime.now(cities.PACIFIC).date()
         hero += fc.render(_sf_photo_picks(events, today, limit=16), "Coming up · next two weeks", today,
-                          variant="tech", icon="💻")
+                          variant="tech", icon="laptop")
         return (hero, filters, body, tech_hub.TECH_HEAD, tech_hub.TECH_CSS + fc.FC_CSS + _SF_TECH_FC_CSS,
                 tech_hub.TECH_JS, '<body class="tech-hub">')
     if style == "film":
@@ -1068,11 +1069,11 @@ def write_sf_hub_pages(sf_dir, dated, dated_all, total_events, n_sources, site_u
 def build_sf_featured_guides_html():
     """Sidebar Featured Guides block for /sanfrancisco/ linking to SF hub subpages."""
     return """<h3>Featured Guides</h3>
-          <div class="useful-cat" style="margin-bottom:12px"><div class="useful-cat-head" style="color:#5d9bff"><span class="chip-icon">🗓️ </span>Right Now</div><ul><li><a href="/sanfrancisco/highlights/">Highlights: our best picks</a></li><li><a href="/sanfrancisco/today/">Events today &amp; tonight</a></li><li><a href="/sanfrancisco/this-weekend/">This weekend in the Bay Area</a></li><li><a href="/sanfrancisco/free/">Free events &amp; things to do</a></li><li><a href="/sanfrancisco/free-museum-days/">Free museum days, by who gets in free</a></li></ul></div>
-          <div class="useful-cat" style="margin-bottom:12px"><div class="useful-cat-head" style="color:#00d4ff"><span class="chip-icon">⚡ </span>Music &amp; Nightlife</div><ul><li><a href="/sanfrancisco/live-music/">Live music &amp; concerts</a></li><li><a href="/sanfrancisco/edm/">EDM, techno &amp; DJ nights</a></li><li><a href="/sanfrancisco/jazz/">Live jazz &amp; blues</a></li><li><a href="/sanfrancisco/dance/">Social dance (salsa, swing, tango)</a></li></ul></div>
-          <div class="useful-cat" style="margin-bottom:12px"><div class="useful-cat-head" style="color:#f59e0b"><span class="chip-icon">🎭 </span>Arts, Comedy &amp; Culture</div><ul><li><a href="/sanfrancisco/comedy/">Stand-up comedy &amp; improv</a></li><li><a href="/sanfrancisco/film/">Movie showtimes &amp; film screenings</a></li><li><a href="/sanfrancisco/theater/">Theater &amp; performing arts</a></li><li><a href="/sanfrancisco/art/">Art exhibitions &amp; museums</a></li><li><a href="/sanfrancisco/books/">Book talks &amp; poetry</a></li></ul></div>
-          <div class="useful-cat" style="margin-bottom:12px"><div class="useful-cat-head" style="color:#4ade80"><span class="chip-icon">🛍️ </span>Community &amp; More</div><ul><li><a href="/sanfrancisco/markets/">Markets, fleas &amp; festivals</a></li><li><a href="/sanfrancisco/tech/">Tech, AI &amp; startup events</a></li><li><a href="/sanfrancisco/lgbtq/">LGBTQ+, queer &amp; drag</a></li><li><a href="/sanfrancisco/trivia-board-games/">Trivia &amp; board games</a></li><li><a href="/sanfrancisco/karaoke/">Karaoke &amp; open mics</a></li><li><a href="/sanfrancisco/outdoors/">Hikes, run clubs &amp; outdoors</a></li></ul></div>
-          <div class="useful-cat" style="margin-bottom:12px"><div class="useful-cat-head" style="color:#a97af0"><span class="chip-icon">🌉 </span>By Region</div><ul><li><a href="/sanfrancisco/sf-city/">San Francisco</a></li><li><a href="/sanfrancisco/east-bay/">East Bay (Oakland &amp; Berkeley)</a></li><li><a href="/sanfrancisco/peninsula/">Peninsula</a></li><li><a href="/sanfrancisco/south-bay/">South Bay (San Jose)</a></li><li><a href="/sanfrancisco/north-bay/">North Bay (Marin &amp; Wine Country)</a></li></ul></div>"""
+          <div class="useful-cat" style="margin-bottom:12px"><div class="useful-cat-head" style="color:#5d9bff">Right Now</div><ul><li><a href="/sanfrancisco/highlights/">Highlights: our best picks</a></li><li><a href="/sanfrancisco/today/">Events today &amp; tonight</a></li><li><a href="/sanfrancisco/this-weekend/">This weekend in the Bay Area</a></li><li><a href="/sanfrancisco/free/">Free events &amp; things to do</a></li><li><a href="/sanfrancisco/free-museum-days/">Free museum days, by who gets in free</a></li></ul></div>
+          <div class="useful-cat" style="margin-bottom:12px"><div class="useful-cat-head" style="color:#00d4ff">Music &amp; Nightlife</div><ul><li><a href="/sanfrancisco/live-music/">Live music &amp; concerts</a></li><li><a href="/sanfrancisco/edm/">EDM, techno &amp; DJ nights</a></li><li><a href="/sanfrancisco/jazz/">Live jazz &amp; blues</a></li><li><a href="/sanfrancisco/dance/">Social dance (salsa, swing, tango)</a></li></ul></div>
+          <div class="useful-cat" style="margin-bottom:12px"><div class="useful-cat-head" style="color:#f59e0b">Arts, Comedy &amp; Culture</div><ul><li><a href="/sanfrancisco/comedy/">Stand-up comedy &amp; improv</a></li><li><a href="/sanfrancisco/film/">Movie showtimes &amp; film screenings</a></li><li><a href="/sanfrancisco/theater/">Theater &amp; performing arts</a></li><li><a href="/sanfrancisco/art/">Art exhibitions &amp; museums</a></li><li><a href="/sanfrancisco/books/">Book talks &amp; poetry</a></li></ul></div>
+          <div class="useful-cat" style="margin-bottom:12px"><div class="useful-cat-head" style="color:#4ade80">Community &amp; More</div><ul><li><a href="/sanfrancisco/markets/">Markets, fleas &amp; festivals</a></li><li><a href="/sanfrancisco/tech/">Tech, AI &amp; startup events</a></li><li><a href="/sanfrancisco/lgbtq/">LGBTQ+, queer &amp; drag</a></li><li><a href="/sanfrancisco/trivia-board-games/">Trivia &amp; board games</a></li><li><a href="/sanfrancisco/karaoke/">Karaoke &amp; open mics</a></li><li><a href="/sanfrancisco/outdoors/">Hikes, run clubs &amp; outdoors</a></li></ul></div>
+          <div class="useful-cat" style="margin-bottom:12px"><div class="useful-cat-head" style="color:#a97af0">By Region</div><ul><li><a href="/sanfrancisco/sf-city/">San Francisco</a></li><li><a href="/sanfrancisco/east-bay/">East Bay (Oakland &amp; Berkeley)</a></li><li><a href="/sanfrancisco/peninsula/">Peninsula</a></li><li><a href="/sanfrancisco/south-bay/">South Bay (San Jose)</a></li><li><a href="/sanfrancisco/north-bay/">North Bay (Marin &amp; Wine Country)</a></li></ul></div>"""
 
 
 def build_sf_hub_directory_html():

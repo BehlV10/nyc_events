@@ -150,4 +150,4 @@ class MapPinNamesDefault(unittest.TestCase):
     def test_map_starts_with_numbers_only(self):
         html = _render()
         self.assertIn('<div id="leaflet-map" class="leaflet-map hide-pin-names">', html)
-        self.assertIn(">🔢 Numbers Only</button>", html)
+        self.assertIn(">Numbers Only</button>", html)

@@ -6,6 +6,8 @@ If the script can't load (blocked or offline), the page shows a link to HubSpot'
 hosted copy of the same form.
 """
 
+import line_icons
+
 HUBSPOT_PORTAL_ID = "21877722"
 HUBSPOT_FORM_ID = "65446c3d-95c0-4913-9394-b90c4af4a6af"        # dark-styled (the default)
 # Keep the two forms identical apart from styling (fields, Weekday/Weekend subscription checkboxes, automation):
@@ -23,7 +25,7 @@ PAGE_DESCRIPTION = ("A free weekly email with the best things to do in New York 
 # --- Footer box (every page) ---
 
 _BOX_CSS = """
-.nl-signup { max-width:600px; margin:0 auto 22px; padding:18px 20px; border-radius:18px; text-align:center;
+.nl-signup { box-sizing:border-box; width:min(600px, calc(100% - 32px)); margin:0 auto 22px; padding:18px 20px; border-radius:18px; text-align:center;
              background:linear-gradient(135deg, rgba(93,155,255,.16), rgba(255,216,102,.12));
              border:1px solid rgba(93,155,255,.35); }
 .nl-signup h2 { font-size:18px; margin:0 0 4px; color:var(--fg, #eef1f8); }
@@ -58,9 +60,9 @@ def newsletter_signup_html(prefix=""):
     """Footer box linking to the sign-up page. `prefix` is the path back to the site root ("" or "../")."""
     return f"""<style>{_BOX_CSS}</style>
 <section class="nl-signup" aria-labelledby="nl-signup-title">
-  <h2 id="nl-signup-title">📬 Never miss a good weekend again</h2>
+  <h2 id="nl-signup-title">Never miss a good weekend again</h2>
   <p>The best of NYC in your inbox every week: shows, markets, free stuff and hidden gems.</p>
-  <a class="nl-signup-btn" href="{prefix}{PAGE_SLUG}/">Get the weekly email ✨</a>
+  <a class="nl-signup-btn" href="{prefix}{PAGE_SLUG}/">Get the weekly email</a>
   <div class="nl-inline" hidden></div>
 </section>
 <script>{_BOX_JS}</script>"""
@@ -82,7 +84,7 @@ PAGE_CSS = """
   .nl-perks li { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:14px 12px;
                  font-size:14px; transition:transform .15s ease, border-color .15s ease; }
   .nl-perks li:hover { transform:translateY(-2px) rotate(-1deg); border-color:var(--accent); }
-  .nl-perks .ic { display:block; font-size:26px; margin-bottom:6px; }
+  .nl-perks .ic { display:block; font-size:24px; margin:0 auto 6px; }
   .nl-card { background:var(--card); color:var(--fg); border-radius:20px; padding:22px 20px 10px; text-align:left;
              box-shadow:0 18px 50px rgba(0,0,0,.35); border:3px solid var(--accent); }
   .nl-card h2 { margin:0 0 4px; font-size:20px; text-align:center; }
@@ -102,13 +104,13 @@ def newsletter_page_main():
   <p class="nl-lede">One fun email a week with the best things to do in New York City: picked from
   20,000+ events so you don't have to dig.</p>
   <ul class="nl-perks">
-    <li><span class="ic">🎸</span>Concerts &amp; DJ nights</li>
-    <li><span class="ic">😂</span>Comedy shows</li>
-    <li><span class="ic">🎄</span>Markets &amp; pop-ups</li>
-    <li><span class="ic">🆓</span>Free stuff to do</li>
+    <li>{line_icons.tag("music", "ic")}Concerts &amp; DJ nights</li>
+    <li>{line_icons.tag("mic", "ic")}Comedy shows</li>
+    <li>{line_icons.tag("bag", "ic")}Markets &amp; pop-ups</li>
+    <li>{line_icons.tag("ticket", "ic")}Free stuff to do</li>
   </ul>
   <div class="nl-card">
-    <h2>Join the list 💌</h2>
+    <h2>Join the list</h2>
     <div class="hs-form-frame" data-region="{HUBSPOT_REGION}" data-form-id="{HUBSPOT_FORM_ID}"
          data-portal-id="{HUBSPOT_PORTAL_ID}"></div>
     <script>

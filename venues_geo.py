@@ -466,6 +466,15 @@ VENUE_COORDINATES: Dict[str, Tuple[float, float, str, str, str]] = {
     "the broadway": (40.69090, -73.92495, "Bushwick", "1272 Broadway, Brooklyn, NY", "The Broadway"),
     "sleepwalk": (40.70734, -73.93954, "Bushwick", "251 Bushwick Ave, Brooklyn, NY", "Sleepwalk"),
     "the red pavilion": (40.70823, -73.92359, "Bushwick", "1241 Flushing Ave, Brooklyn, NY", "The Red Pavilion"),
+    # Dance halls, placed at their address in the city's list (GeoSearch, 2026-12-24)
+    "church of the village": (40.73817, -74.00039, "West Village", "201 W 13th St, New York, NY", "The Church of the Village"),
+    "camp friendship": (40.66908, -73.98377, "Park Slope", "339 8th St, Brooklyn, NY", "Camp Friendship"),
+    "press room": (40.70775, -74.00883, "Financial District", "28 Liberty St, New York, NY", "The Press Room"),   # Alamo Drafthouse's bar
+    "empress room": (40.75642, -73.96779, "Midtown East", "987 2nd Ave, New York, NY", "The Empress Room"),
+    "three west club": (40.75966, -73.97731, "Midtown", "3 W 51st St, New York, NY", "Three West Club"),
+    "new yorker hotel": (40.75274, -73.99364, "Hell's Kitchen", "481 8th Ave, New York, NY", "New Yorker Hotel"),
+    "st paul st andrew united methodist church": (40.78895, -73.97729, "Upper West Side", "263 W 86th St, New York, NY", "St Paul St Andrew United Methodist Church"),
+    "urbane arts club": (40.64357, -73.96942, "Flatbush", "1016 Beverley Rd, Brooklyn, NY", "The Urbane Arts Club"),
     "red pavilion": (40.70823, -73.92359, "Bushwick", "1241 Flushing Ave, Brooklyn, NY", "The Red Pavilion"),
     "purgatory": (40.6872, -73.9057, "Bushwick", "675 Central Ave, Brooklyn, NY", "Purgatory"),
     "starr bar": (40.70498, -73.92291, "Bushwick", "214 Starr St, Brooklyn, NY", "Starr Bar"),
@@ -730,6 +739,18 @@ VENUE_COORDINATES: Dict[str, Tuple[float, float, str, str, str]] = {
     "cobblestones pub": (40.71498, -73.83274, "Forest Hills", "117-18 Queens Blvd, Queens, NY", "Cobblestones Pub"),
     "pete's grill": (40.74360, -73.92557, "Sunnyside", "39-14 Queens Blvd, Queens, NY", "Pete's Grill"),
     "the queensboro": (40.7556, -73.8869, "Jackson Heights", "80-02 Northern Blvd, Queens, NY", "The Queensboro"),
+    "glow cultural center": (40.75791, -73.83070, "Flushing", "133-29 41st Ave, Flushing, NY", "Glow Cultural Center"),
+    "glow community center": (40.75791, -73.83070, "Flushing", "133-29 41st Ave, Flushing, NY", "Glow Cultural Center"),
+    "card quest inc.": (40.75178, -73.85431, "Corona", "112-02 Roosevelt Ave, Corona, NY", "Card Quest Inc."),
+    "card quest": (40.75178, -73.85431, "Corona", "112-02 Roosevelt Ave, Corona, NY", "Card Quest Inc."),
+    "sheraton laguardia east hotel": (40.75954, -73.83148, "Flushing", "135-20 39th Ave, Flushing, NY", "Sheraton LaGuardia East Hotel"),
+    "four points by sheraton flushing": (40.76478, -73.83234, "Flushing", "33-68 Farrington St, Flushing, NY", "Four Points by Sheraton Flushing"),
+    "queens center mall": (40.73463, -73.87071, "Elmhurst", "90-15 Queens Blvd, Elmhurst, NY", "Queens Center Mall"),
+    "cozy art land": (40.74759, -73.95066, "Long Island City", "10-40 45th Ave, Long Island City, NY", "Cozy Art Land"),
+    "queens library at flushing": (40.75774, -73.82884, "Flushing", "41-17 Main St, Flushing, NY", "Queens Library at Flushing"),
+    "doubletree lga hilton": (40.76691, -73.86691, "East Elmhurst", "104-04 Ditmars Blvd, East Elmhurst, NY", "DoubleTree by Hilton New York LaGuardia Airport"),
+    "st. louise de marillac hall": (40.72190, -73.79498, "Jamaica Estates", "80-00 Utopia Pkwy, Queens, NY", "St. Louise de Marillac Hall (St. John's University)"),
+    "our lady of mt carmel parish gym": (40.77097, -73.92380, "Astoria", "23-25 Newtown Ave, Astoria, NY", "Our Lady of Mt. Carmel Parish Gym"),
     "maxs bratwurst und bier": (40.76103, -73.90942, "Astoria", "47-02 30th Ave, Queens, NY", "Max Bratwurst und Bier"),
     "tech incubator at queens college": (40.7367, -73.8202, "Flushing", "65-30 Kissena Blvd, Queens, NY", "Tech Incubator at Queens College"),
     "downtown galway hooker": (40.7347, -74.0016, "West Village", "133 7th Ave S, New York, NY", "Downtown Galway Hooker"),
@@ -978,6 +999,33 @@ VENUE_COORDINATES: Dict[str, Tuple[float, float, str, str, str]] = {
     "bartow-pell mansion museum": (40.8718, -73.8056, "Pelham Bay Park", "895 Shore Rd, Bronx, NY 10464", "Bartow-Pell Mansion Museum"),
     "bartow pell mansion museum": (40.8718, -73.8056, "Pelham Bay Park", "895 Shore Rd, Bronx, NY 10464", "Bartow-Pell Mansion Museum"),
     "wave hill": (40.89889, -73.91244, "Riverdale", "4900 Independence Ave, Bronx, NY 10471", "Wave Hill"),
+    "the merry meeple": (40.68759, -73.97703, "Fort Greene", "709 Fulton St, Brooklyn, NY 11217", "The Merry Meeple"),
+    "next move cafe": (40.60395, -73.99659, "Bensonhurst", "2059 86th St, Brooklyn, NY 11214", "Next Move Cafe"),
+    "marshall chess club": (40.73413, -73.99664, "Greenwich Village", "23 W 10th St, New York, NY 10011", "Marshall Chess Club"),
+    "the corner bookstore": (40.78512, -73.95543, "Upper East Side", "1313 Madison Ave, New York, NY 10128", "The Corner Bookstore"),
+    "p.i.t. records and books": (40.70735, -73.95184, "Williamsburg", "411 S 5th St, Brooklyn, NY 11211", "P.I.T. Records and Books"),
+    "pit records and books": (40.70735, -73.95184, "Williamsburg", "411 S 5th St, Brooklyn, NY 11211", "P.I.T. Records and Books"),
+    "sunny's bar": (40.67563, -74.01680, "Red Hook", "253 Conover St, Brooklyn, NY 11231", "Sunny's Bar"),
+    "sunnys bar": (40.67563, -74.01680, "Red Hook", "253 Conover St, Brooklyn, NY 11231", "Sunny's Bar"),
+    "parklife": (40.67862, -73.98342, "Gowanus", "636 Degraw St, Brooklyn, NY 11217", "Parklife"),
+    "kissa kissa": (40.67567, -73.95594, "Crown Heights", "667 Franklin Ave, Brooklyn, NY 11238", "Kissa Kissa"),
+    "camp friendship": (40.66908, -73.98377, "Park Slope", "339 8th St, Brooklyn, NY 11215", "Camp Friendship"),
+    "tryon public house": (40.86505, -73.92768, "Inwood", "4740 Broadway, New York, NY 10040", "Tryon Public House"),
+    "bat haus": (40.71137, -73.95238, "Williamsburg", "459 Grand St, Brooklyn, NY 11211", "Bat Haus"),
+    "buunni coffee - haven plaza": (40.84276, -73.94261, "Washington Heights", "711 W 168th St, New York, NY 10032", "Buunni Coffee - Haven Plaza"),
+    "buunni coffee haven plaza": (40.84276, -73.94261, "Washington Heights", "711 W 168th St, New York, NY 10032", "Buunni Coffee - Haven Plaza"),
+    "lithos mediterranean cuisine": (40.70576, -74.00508, "Financial District", "151 Maiden Ln, New York, NY 10038", "Lithos Mediterranean Cuisine"),
+    "noble maritime collection": (40.64405, -74.10176, "Staten Island", "1000 Richmond Terrace, Staten Island, NY 10301", "Noble Maritime Collection"),
+    "delia's lounge & restaurant": (40.61883, -74.03329, "Bay Ridge", "9224 3rd Ave, Brooklyn, NY 11209", "Delia's Lounge & Restaurant"),
+    "delias lounge": (40.61883, -74.03329, "Bay Ridge", "9224 3rd Ave, Brooklyn, NY 11209", "Delia's Lounge & Restaurant"),
+    "the red doors": (40.57582, -73.97995, "Coney Island", "1205 Surf Ave, Brooklyn, NY 11224", "The Red Doors"),
+    "bronx documentary center": (40.81802, -73.91867, "South Bronx", "614 Courtlandt Ave, Bronx, NY 10451", "Bronx Documentary Center"),
+    "bronx documentary center annex": (40.81757, -73.91794, "South Bronx", "364 E 151st St, Bronx, NY 10455", "Bronx Documentary Center"),
+    "deja brew cafe": (40.69501, -73.84492, "Richmond Hill", "102-10 Jamaica Ave, Richmond Hill, NY 11418", "Deja Brew Cafe"),
+    "elm roastery": (40.74035, -73.87934, "Elmhurst", "83-30 Broadway, Elmhurst, NY 11373", "Elm Roastery"),
+    "mimi circle": (40.74953, -73.94550, "Long Island City", "43-32 22nd St, Long Island City, NY 11101", "Mimi Circle"),
+    "art retail therapy": (40.74978, -73.88195, "Jackson Heights", "84-26 37th Ave, Jackson Heights, NY 11372", "Art Retail Therapy"),
+    "ballet factory": (40.74910, -73.86809, "Corona", "97-12 Roosevelt Ave, Corona, NY 11368", "Ballet Factory"),
 }
 
 # Substring needle rules for matching venues in event or source titles
@@ -1588,6 +1636,15 @@ def _join_same_venues():
 
 
 _join_same_venues()
+
+
+def known_pin(name):
+    """(lat, lng) of a venue in the hand-entered tables, however a feed writes its name, else None."""
+    low = (name or "").strip().lower()
+    if not low:
+        return None
+    hit = _curated(low) or next((pin for needle, pin in VENUE_RULES if re.search(rf"(?<!\w){re.escape(needle)}(?!\w)", low)), None)
+    return tuple(hit[:2]) if hit else None
 
 
 def _curated(v_lower, address=""):

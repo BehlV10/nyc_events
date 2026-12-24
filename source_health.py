@@ -10,6 +10,8 @@ import os
 from datetime import datetime, timedelta, timezone
 from urllib.parse import urlparse
 
+import listing_checks
+
 WINDOW_DAYS = 14
 
 # Sites with real events that we can't read, and why. Kept by hand; re-check now and then.
@@ -144,6 +146,7 @@ def source_status(venues, refused=None, now=None, days=WINDOW_DAYS):
 
 
 HISTORY_PATH = os.path.join(".cache", "venues", "_source_history.json")  # in the CI-cached folder
+PROBLEMS_PATH = os.path.join(".cache", "venues", "_listing_problems.json")  # in the CI-cached folder
 ALERTS_PATH = os.path.join(".cache", "source_alerts.md")
 HISTORY_RUNS = 20        # crawls remembered per source (ten days at two a day)
 SHRINK_MIN_RUNS = 5      # history needed before a drop means anything
@@ -240,6 +243,38 @@ def track_history(rows, path=HISTORY_PATH, now=None):
     return fresh
 
 
+def new_problems(venues, path=PROBLEMS_PATH, now=None):
+    """Listings that contradict themselves (listing_checks.py) and weren't reported by an earlier crawl. A listing is
+    remembered by source, title and problem, so a weekly night is reported once."""
+    today = (now or datetime.now(timezone.utc)).date()
+    try:
+        with open(path, encoding="utf-8") as f:
+            known = json.load(f)
+    except (OSError, ValueError):
+        known = {}
+    fresh, seen = [], {}
+    for p in listing_checks.problems(venues):
+        key = "\t".join(str(p[k] or "") for k in ("source", "title", "problem"))
+        if key not in known and key not in seen:
+            fresh.append(p)
+        seen[key] = today.isoformat()
+    keep = (today - timedelta(days=60)).isoformat()   # one that comes and goes isn't news each time
+    try:
+        os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump({**{k: d for k, d in known.items() if d >= keep}, **seen}, f)
+    except OSError:
+        pass
+    return fresh
+
+
+def problems_table(problems):
+    cell = lambda x: str(x or "").replace("|", "/")
+    return ("These listings contradict themselves. The reader of their source may be misreading its page.\n\n"
+            "| Source | Listing | Date | Problem |\n|---|---|---|---|\n"
+            + "".join(f"| {cell(p['source'])} | [{cell(p['title'])}]({p['url']}) | {str(p['date'] or '')[:10]} | {cell(p['problem'])} |\n" for p in problems[:40]))
+
+
 def _markdown(rows):
     count = lambda s: sum(1 for r in rows if r["status"] == s)
     out = ["## Source health", "",
@@ -265,7 +300,7 @@ def _markdown(rows):
 
 
 def write_report(venues, refused=None, path=os.path.join(".cache", "source_status.json"), history_path=HISTORY_PATH,
-                 alerts_path=ALERTS_PATH):
+                 alerts_path=ALERTS_PATH, problems_path=PROBLEMS_PATH):
     rows = source_status(venues, refused)
     fresh = track_history(rows, history_path)
     # Newly shrunk and long-blank sources go in a file the scrape workflow turns into a GitHub issue.
@@ -274,8 +309,9 @@ def write_report(venues, refused=None, path=os.path.join(".cache", "source_statu
     blank_table = (f"These sources used to have events and have had none for {BLANK_DAYS} days or more. Check whether the venue is "
                    "between seasons, closed, or has a new page.\n\n| Source | Last had events | Most at once |\n|---|---|---|\n"
                    + "".join(f"| [{r['source']}]({r['url']}) | {r['blank_since']} | {r['most_events'] or ''} |\n" for r in blank))
+    odd = new_problems(venues, problems_path)
     try:
-        if fresh or blank:
+        if fresh or blank or odd:
             os.makedirs(os.path.dirname(alerts_path) or ".", exist_ok=True)
             with open(alerts_path, "w", encoding="utf-8") as f:
                 if blank:
@@ -284,6 +320,8 @@ def write_report(venues, refused=None, path=os.path.join(".cache", "source_statu
                     f.write("These sources returned half or less of their usual number of events in the last crawl. "
                             "The scraper may be partly broken.\n\n| Source | Events now | Usually |\n|---|---|---|\n"
                             + "".join(f"| [{r['source']}]({r['url']}) | {r['events']} | {r['shrunk_from']} |\n" for r in fresh))
+                if odd:
+                    f.write(("\n" if fresh or blank else "") + problems_table(odd))
         elif os.path.exists(alerts_path):
             os.remove(alerts_path)
     except OSError:
@@ -292,6 +330,8 @@ def write_report(venues, refused=None, path=os.path.join(".cache", "source_statu
         print(f"source blank   {r['source']}: no events since {r['blank_since']}")
     for r in fresh:
         print(f"source shrank  {r['source']}: {r['events']} events, usually {r['shrunk_from']}")
+    for p in odd:
+        print(f"listing check  {p['source']}: {p['title']} ({str(p['date'])[:10]}): {p['problem']}")
     os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
     with open(path, "w", encoding="utf-8") as f:
         json.dump({"generated_at": datetime.now(timezone.utc).isoformat(), "window_days": WINDOW_DAYS,

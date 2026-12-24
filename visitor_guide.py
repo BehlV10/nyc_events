@@ -20,6 +20,8 @@ import os
 from datetime import datetime, timedelta
 from html import escape
 
+import line_icons
+
 from visitor_guide_data import (AIRPORTS, DEALS_MUSEUMS, DEALS_SHOWS, DECKS, FAQ, FOOD, FOOD_TIPS, HOODS, LAST_REVIEWED, MUSEUMS,
                                 PLACES, PLANS, SEASONS, SHOWS, TAGS, TRANSIT, TRANSIT_TIPS, TRIPS)
 
@@ -146,17 +148,17 @@ def _a(name, url, cls=""):
     return f'<a{c} href="{escape(url)}"{ext}>{escape(name)}</a>'
 
 
-def _pic(key, alt="", icon="📍"):
+def _pic(key, alt="", icon="pin"):
     """A card's picture: the div and img are written the way carousel_images looks for them."""
     p = PHOTOS.get(key)
     return _pic_src(p["src"] if p else "", alt, icon)
 
 
-def _pic_src(src, alt="", icon="📍"):
+def _pic_src(src, alt="", icon="pin"):
     if not src or not src.startswith("http"):
-        return f'<div class="ch-feat-media" aria-hidden="true"><span>{icon}</span></div>'
+        return f'<div class="ch-feat-media" aria-hidden="true">{line_icons.tag(icon)}</div>'
     return (f'<div class="ch-feat-media"><img src="{escape(src)}" alt="{escape(alt)}" loading="lazy" decoding="async" '
-            f'onerror="this.remove()"><span aria-hidden="true">{icon}</span></div>')
+            f'onerror="this.remove()">{line_icons.tag(icon)}</div>')
 
 
 def _table(table, cls=""):
@@ -216,7 +218,7 @@ def hero_html(live):
 </div></div>"""
 
 
-_ICONS = {"music": "🎵", "stage": "🎭", "arts": "🎨", "games": "🎲", "outdoors": "🌳", "food": "🍷", "markets": "🛍️", "kids": "🧸"}
+_ICONS = {"music": "music", "stage": "ticket", "arts": "palette", "games": "dice", "outdoors": "tree", "food": "glass", "markets": "bag", "kids": "balloon"}
 
 
 def event_kind(e):
@@ -234,7 +236,7 @@ def _event_cards(events, with_day):
         href, ext = _event_link(e)
         bits = [b for b in (display_venue(e.get("venue") or e.get("_source_venue") or ""), picks._price(e)) if b]
         out.append(f'<li data-epoch="{int(e["_time"].timestamp())}"><a class="vg-ev" href="{href}"{ext}>'
-                   f'{_pic_src(e.get("image") or "", "", _ICONS.get(event_kind(e), "🎟️"))}<span class="vg-ev-in"><span class="vg-when">{escape(picks._when(e, with_day))}</span>'
+                   f'{_pic_src(e.get("image") or "", "", _ICONS.get(event_kind(e), "ticket"))}<span class="vg-ev-in"><span class="vg-when">{escape(picks._when(e, with_day))}</span>'
                    f'<strong>{escape(e["name"].strip())}</strong><span class="vg-line">{escape(" · ".join(bits))}</span></span></a></li>')
     return "".join(out)
 
@@ -256,9 +258,9 @@ def _leg(a, b):
 
     mins = event_pages._walk_min(event_pages._miles(a[1:3], b[1:3]))
     if mins <= WALK_MAX_MIN:
-        return f'<span class="vg-leg">🚶 About {max(5, round(mins / 5) * 5)} min on foot</span>'
+        return f'<span class="vg-leg">About {max(5, round(mins / 5) * 5)} min on foot</span>'
     url = (f"https://www.google.com/maps/dir/?api=1&origin={a[1]},{a[2]}&destination={b[1]},{b[2]}&travelmode=transit")
-    return f'<span class="vg-leg">🚇 <a href="{escape(url)}" target="_blank" rel="noopener">Subway or bus directions</a></span>'
+    return f'<span class="vg-leg"><a href="{escape(url)}" target="_blank" rel="noopener">Subway or bus directions</a></span>'
 
 
 def plans_html(live):
@@ -288,7 +290,7 @@ def _place_card(pid):
     import event_pages
 
     near = event_pages.subway_near(PLACES[pid][1:3], limit=1)
-    sub = f'<span class="vg-sub">🚇 {escape(near[0][0])} ({escape(" ".join(near[0][1]))})</span>' if near else ""
+    sub = f'<span class="vg-sub">{escape(near[0][0])} ({escape(" ".join(near[0][1]))})</span>' if near else ""
     free = '<span class="vg-free">Free</span>' if "free" in tags.split() else ""
     return (f'<li class="vg-place" id="p-{pid}" data-id="{pid}" data-tags="{tags}">{_pic(photo, name)}'
             f'<button type="button" class="vg-heart" aria-pressed="false" aria-label="Save {escape(name)} to my plan" hidden>♡</button>'
@@ -304,7 +306,7 @@ def sights_html():
         "sights", "Sights & map", "Tap the hearts to build your own plan, then open it as a route in Google Maps.",
         f"""<div class="vg-bar" id="vg-bar" hidden><button type="button" class="vg-chip" data-tag="all">All {len(PLACES)}</button>{chips}
   <button type="button" class="vg-chip vg-mine" data-tag="mine">♥ My plan <span id="vg-n">0</span></button>
-  <button type="button" class="vg-chip vg-map-btn" id="vg-map-btn" aria-pressed="false">🗺️ Map</button></div>
+  <button type="button" class="vg-chip vg-map-btn" id="vg-map-btn" aria-pressed="false">Map</button></div>
 <div class="vg-route" id="vg-route" hidden><strong id="vg-route-t"></strong><span id="vg-route-a"></span></div>
 <div class="vg-explore"><ul class="vg-places" id="vg-places">{"".join(_place_card(k) for k in PLACES)}</ul>
 <p id="vg-more" hidden><button type="button" class="vg-chip"></button></p>
@@ -366,7 +368,7 @@ def museums_html(live):
 
 
 def shows_html():
-    cards = "".join(f'<li><a class="vg-show" href="{u}">{_pic(photo, "", "🪩")}<span><strong>{escape(n)}</strong><span class="vg-line">{escape(line)}</span></span></a></li>'
+    cards = "".join(f'<li><a class="vg-show" href="{u}">{_pic(photo, "", "music")}<span><strong>{escape(n)}</strong><span class="vg-line">{escape(line)}</span></span></a></li>'
                     for n, photo, u, line in SHOWS)
     return _section("shows", "Shows, music, comedy & sports", "Each one opens our listings, with tonight's times and tickets.", f'<ul class="vg-shows">{cards}</ul>')
 
