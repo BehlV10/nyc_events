@@ -21488,7 +21488,7 @@ DIRECT_CALENDARS = [
      "kwargs": {"name": "Mona's Bluegrass Session", "notice_re": r"you can see me there every (?P<day>\w+day)", "venue": "Mona's", "address": "224 Ave B, New York, NY 10009"}},
     {"name": "The Stumble Inn Friday DJ (own page)", "url": "https://www.thestumbleinnnyc.com/entertainment/", "ua": UA_CHROME, "scraper": scrape_weekly_notice, "default_category": "clubbing",
      "kwargs": {"name": "Friday Night Live DJ at The Stumble Inn", "notice_re": r"(?P<day>friday) and saturday nights bring a live dj", "venue": "The Stumble Inn", "address": "1454 2nd Ave, New York, NY 10021"}},
-    {"name": "The Stumble Inn Saturday DJ (own page)", "url": "https://www.thestumbleinnnyc.com/entertainment/", "ua": UA_CHROME, "scraper": scrape_weekly_notice, "default_category": "clubbing",
+    {"name": "The Stumble Inn Saturday DJ (own page)", "url": "https://www.thestumbleinnnyc.com/entertainment/#saturday", "ua": UA_CHROME, "scraper": scrape_weekly_notice, "default_category": "clubbing",
      "kwargs": {"name": "Saturday Night Live DJ at The Stumble Inn", "notice_re": r"friday and (?P<day>saturday) nights bring a live dj", "venue": "The Stumble Inn", "address": "1454 2nd Ave, New York, NY 10021"}},
     {"name": "Claret Wine Bar Friday live music (own page)", "url": "https://www.claretwinebar.com/", "ua": UA_CHROME, "scraper": scrape_weekly_notice, "default_category": "music",
      "kwargs": {"name": "Friday Night Live Music at Claret Wine Bar", "notice_re": r"live music on (?P<day>friday) nights", "venue": "Claret Wine Bar", "address": "46-02 Skillman Ave, Sunnyside, NY 11104"}},
