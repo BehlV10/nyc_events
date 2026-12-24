@@ -438,6 +438,10 @@
   "checked": "2026-11-30",
   "url": "https://upload.wikimedia.org/wikipedia/en/c/cc/Bad_Santa_film.jpg"
  },
+ "bad things": {
+  "checked": "2026-12-24",
+  "url": "https://upload.wikimedia.org/wikipedia/en/9/99/Bad-Things-2023-Poster.jpg"
+ },
  "balboa christmas halloween mystery marathon first film at 4 30 pm": {
   "checked": "2026-12-10",
   "url": ""
@@ -550,6 +554,11 @@
   "checked": "2026-12-15",
   "url": ""
  },
+ "betrayal l perjenten": {
+  "checked": "2026-12-24",
+  "tmdb": true,
+  "url": ""
+ },
  "beyond the screening an independent film gathering": {
   "checked": "2026-11-29",
   "url": ""
@@ -611,6 +620,10 @@
  "black women s hands": {
   "checked": "2026-11-29",
   "url": ""
+ },
+ "blade runner": {
+  "checked": "2026-12-24",
+  "url": "https://upload.wikimedia.org/wikipedia/en/9/9f/Blade_Runner_%281982_poster%29.png"
  },
  "blade runner the final cut": {
   "checked": "2026-12-22",
@@ -1630,7 +1643,8 @@
   "url": ""
  },
  "film noir monday": {
-  "checked": "2026-12-14",
+  "checked": "2026-12-24",
+  "tmdb": true,
   "url": ""
  },
  "film paper tiger now playing james gray s latest drama follows two brothers whose bond is threatened by a dangerous scheme": {
@@ -2220,6 +2234,10 @@
  "how to divorce during the war nordic baltic oscar contenders": {
   "checked": "2026-11-29",
   "url": ""
+ },
+ "how to lose a guy in 10 days": {
+  "checked": "2026-12-24",
+  "url": "https://upload.wikimedia.org/wikipedia/en/0/07/HowToLoseAGuyimp.jpg"
  },
  "how to rob a bank": {
   "checked": "2026-11-29",
@@ -3630,6 +3648,10 @@
   "checked": "2026-12-12",
   "url": ""
  },
+ "pulse|2001": {
+  "checked": "2026-12-24",
+  "url": "https://upload.wikimedia.org/wikipedia/en/6/6f/Kairo_Japanese_film_poster.jpg"
+ },
  "purgatorio": {
   "checked": "2026-12-23",
   "tmdb": true,
@@ -3711,6 +3733,11 @@
  "return to oz": {
   "checked": "2026-11-29",
   "url": "https://upload.wikimedia.org/wikipedia/en/5/56/Return_to_Oz_poster.jpg"
+ },
+ "revelation penbaringen": {
+  "checked": "2026-12-24",
+  "tmdb": true,
+  "url": ""
  },
  "rewind presents twilight|2008": {
   "checked": "2026-12-17",
@@ -3938,6 +3965,16 @@
  },
  "simply johanne": {
   "checked": "2026-11-29",
+  "url": ""
+ },
+ "sinners": {
+  "checked": "2026-12-24",
+  "tmdb": true,
+  "url": "https://image.tmdb.org/t/p/w342/fWPgbnt2LSqkQ6cdQc0SZN9CpLm.jpg"
+ },
+ "sintomas": {
+  "checked": "2026-12-24",
+  "tmdb": true,
   "url": ""
  },
  "site interruptions": {
@@ -4529,6 +4566,11 @@
  },
  "youth documentary premiere and winter celebration 2027": {
   "checked": "2026-12-22",
+  "tmdb": true,
+  "url": ""
+ },
+ "yumemiru": {
+  "checked": "2026-12-24",
   "tmdb": true,
   "url": ""
  },
