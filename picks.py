@@ -135,19 +135,20 @@ def _price(e):
     return p if p and len(p) <= 14 else ""
 
 
-def _href(e, prefix):
-    if e.get("_page_slug"):
-        return f"{prefix}e/{e['_page_slug']}/", False
+def _href(e, prefix, slug_of=None):
+    slug = e.get("_page_slug") or (slug_of(e) if slug_of else None)
+    if slug:
+        return f"{prefix}e/{slug}/", False
     return e["url"], True
 
 
-def cards_html(events, prefix="", with_day=False):
+def cards_html(events, prefix="", with_day=False, slug_of=None):
     """<ol> of pick cards: time, title, venue, price, category."""
     from venue_pages import display_venue
 
     items = []
     for e in events:
-        href, external = _href(e, prefix)
+        href, external = _href(e, prefix, slug_of)
         target = ' target="_blank" rel="noopener"' if external else ""
         venue = display_venue(e.get("venue") or e.get("_source_venue") or "")
         bits = [b for b in (venue, _price(e), _CAT_LABELS.get((e.get("category") or "").lower(), "")) if b]
@@ -202,26 +203,26 @@ def email_strip_html(prefix=""):
             f'<a href="{prefix}newsletter/">Sign up free →</a></p>')
 
 
-def section_html(title, events, prefix="", more_href=None, more_label="See all", with_day=False, sec_id=None):
+def section_html(title, events, prefix="", more_href=None, more_label="See all", with_day=False, sec_id=None, slug_of=None):
     if not events:
         return ""
     more = f'<a href="{escape(more_href)}">{escape(more_label)} →</a>' if more_href else ""
     sid = f' id="{sec_id}"' if sec_id else ""
     return (f'<section class="pk-wrap"{sid} aria-label="{escape(title)}"><div class="pk-head"><h2>{escape(title)}</h2>{more}</div>'
-            f'{cards_html(events, prefix, with_day)}</section>')
+            f'{cards_html(events, prefix, with_day, slug_of)}</section>')
 
 
-def home_html(dated, now=None, prefix=""):
+def home_html(dated, now=None, prefix="", slug_of=None, enabled=None):
     """The homepage block: tonight's picks, the weekend's (from Thursday on, or when tonight has none),
-    and the email strip. Empty unless HOME_PICKS."""
-    if not HOME_PICKS:
+    and the email strip. Empty unless HOME_PICKS (or enabled=True, as on /staging/)."""
+    if not (HOME_PICKS if enabled is None else enabled):
         return ""
     now = now or datetime.now(EASTERN)
     t = tonight(dated, now, limit=6)
-    out = [section_html("Tonight's picks", t, prefix, f"{prefix}{SLUG}/", "All picks")]
+    out = [section_html("Tonight's picks", t, prefix, f"{prefix}{SLUG}/", "All picks", slug_of=slug_of)]
     if now.weekday() >= 3 or not t:
         w = weekend(dated, now, limit=6)
-        out.append(section_html("This weekend's picks", w, prefix, f"{prefix}{SLUG}/#weekend", "More", with_day=True))
+        out.append(section_html("This weekend's picks", w, prefix, f"{prefix}{SLUG}/#weekend", "More", with_day=True, slug_of=slug_of))
     body = "".join(out)
     if not body:
         return ""

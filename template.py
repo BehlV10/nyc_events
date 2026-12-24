@@ -4256,6 +4256,8 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
         links = event_pages.link_counts(pages)
         page_slugs = {event_pages.series_key(pg["events"][0]): (slug, bool(pg["events"][0].get("image") or pg["events"][0].get("page_image")))
                       for slug, pg in pages.items()}
+    if isinstance(context_out, dict):
+        context_out["page_slugs"] = page_slugs
 
     rendered_cards = []  # words of every card in page order, for the search index
 

@@ -333,6 +333,18 @@ def export_html(dest="index.html", source_json="events.json"):
                 print(f"Warning: failed to write {label}: {exc}")
     if trial:
         redesign.finish(trial, base_dir, html)
+    if dest == "index.html":
+        try:
+            import staging
+            page_slugs = ctx.get("page_slugs") or {}
+            if page_slugs:
+                import event_pages
+                slug_of = lambda e: (page_slugs.get(event_pages.series_key(e)) or (None,))[0]
+            else:
+                slug_of = None
+            staging.write(base_dir, html, dated=ctx.get("dated"), slug_of=slug_of)
+        except Exception as exc:  # noqa: BLE001 - staging is extra; never block the live site
+            print(f"Warning: /staging/ was not built: {exc}")
     if dest in ("index.html", "events.html"):
         other = "events.html" if dest == "index.html" else "index.html"
         try:
