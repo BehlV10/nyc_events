@@ -33,8 +33,7 @@ import alerts_signup
 import newsletter
 import policy_pages
 import sitemaps
-from newsletter import alerts_signup
-import newsletter_signup_html
+from newsletter import newsletter_signup_html
 from scrapers import EASTERN, category_bucket
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
