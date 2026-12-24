@@ -672,7 +672,7 @@ def render_body(events, city_of, is_free_fn, files_out=None, limit=CARD_LIMIT, s
         f'<div class="dp-filters">{menu("genre", "Genre", genre_opts)}'
         f'<select id="dp-boro" class="ch-select" aria-label="Borough"><option value="">Borough</option>{boros}</select>{menu("more", "More filters", flags)}</div>'
         f'<div class="dp-dates"><div class="ch-quick" role="group" aria-label="Dates">{when}</div><div class="dp-near-wrap">'
-        '<button type="button" class="ch-near" id="dp-near" aria-pressed="false">📍 Near me</button>'
+        '<button type="button" class="ch-near" id="dp-near" aria-pressed="false">Near me</button>'
         '<button type="button" class="ch-near" id="dp-drop" aria-pressed="false">Drop a pin</button></div></div>'
         '<p class="dp-near-note" id="dp-near-note" role="status"></p>'
         '<div class="dp-active" id="dp-active" role="group" aria-label="Filters in use" hidden></div></div>')
@@ -956,7 +956,7 @@ JS = r"""<script>
   function note(t) { $('dp-near-note').textContent = t || ''; }
   function nearLabels() {
     var me = $('dp-near'), pin = $('dp-drop'), my = !!near && !near.pin, its = !!near && near.pin;
-    me.innerHTML = my ? '📍 Near you <span aria-hidden="true">✕</span>' : '📍 Near me';
+    me.innerHTML = my ? 'Near you <span aria-hidden="true">✕</span>' : 'Near me';
     pin.innerHTML = picking ? 'Cancel' : its ? 'Near your pin <span aria-hidden="true">✕</span>' : 'Drop a pin';
     [[me, my], [pin, its || picking]].forEach(function (x) { x[0].classList.toggle('on', x[1]); x[0].setAttribute('aria-pressed', String(x[1])); });
   }
@@ -982,7 +982,7 @@ JS = r"""<script>
   function findMe() {
     if (near && !near.pin) return setNear(null);
     if (!navigator.geolocation) return note('Your browser can\'t share a location here. Drop a pin instead.');
-    $('dp-near').textContent = '📍 Finding you…'; note('');
+    $('dp-near').textContent = 'Finding you…'; note('');
     navigator.geolocation.getCurrentPosition(function (p) { setNear({ lat: p.coords.latitude, lng: p.coords.longitude }); },
       function () { nearLabels(); note('Couldn\'t get your location. Drop a pin instead.'); }, { timeout: 10000, maximumAge: 300000 });
   }

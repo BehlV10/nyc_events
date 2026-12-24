@@ -52,25 +52,25 @@ _NOT_MARKET_RE = re.compile(
 
 # First match wins: "Winter Farmers Market" is a farmers market, "Holiday Craft Fair" a holiday one.
 _MARKET_TYPES = (
-    ("farmers", "🥕 Farmers & Produce", re.compile(
+    ("farmers", "Farmers & Produce", re.compile(
         r"(?i)\b(?:farmers'?|farm\s+stand|farm\s+market|farmstand|produce|fruit|apples?|orchard|berr(?:y|ies)|"
         r"harvest|greenmarket|youthmarket|down\s+to\s+earth|haymarket|csa)\b")),
-    ("holiday", "🎄 Holiday & Winter", re.compile(
+    ("holiday", "Holiday & Winter", re.compile(
         r"(?i)\b(?:holiday|christmas|xmas|winter|snow|yule|julbutik|julemarked|julmarknad|julebazar|christkindlmarkt|"
         r"norwegian\s+seamen|church\s+of\s+sweden|danish\s+seamen|"
         r"hanukkah|chanukah|kwanzaa|diwali|lunar\s+new\s+year|"
         r"santa|jingle|festive|gift|merry|noel|advent|solstice|mistletoe|thanksgiving|stocking|wonderland|holiday-topia)\b")),
-    ("flea", "🧺 Flea, Vintage & Thrift", re.compile(
+    ("flea", "Flea, Vintage & Thrift", re.compile(
         r"(?i)\b(?:flea|vintage|antiques?|thrift|swap|yard\s+sale|record|vinyl|secondhand|second-hand|"
         r"used\s+books?|collectibles?|estate|free\s+market|oddities|grand\s+bazaar)\b")),
-    ("craft", "🎨 Craft, Art & Makers", re.compile(
+    ("craft", "Craft, Art & Makers", re.compile(
         r"(?i)\b(?:craft|crafts|artisan|makers?|maker's|handmade|art|artists'?|design|zine|jewelry|ceramics|"
         r"pottery|indie|small\s+business|local\s+business|shop\s+small|book\s+fair|plants?|pop[- ]?up|fad\s+market|renegade)\b")),
-    ("night", "🌙 Night & Food Markets", re.compile(
+    ("night", "Night & Food Markets", re.compile(
         r"(?i)\b(?:night|food|eats|dumplings?|asian|street\s+food|cultural|bazaar|souk|smorgasburg|dragon\s+fest|japan\s+fes)\b")),
 )
-_FESTIVAL_TYPE = ("festival", "🎪 Festivals & Fairs")
-_MARKET_OTHER = ("other", "🛍️ Other markets")
+_FESTIVAL_TYPE = ("festival", "Festivals & Fairs")
+_MARKET_OTHER = ("other", "Other markets")
 
 
 def is_market(e):
@@ -477,7 +477,7 @@ def _render_market_card(e, day_attr, city_of=None, is_free=None, city_labels=Non
         <span class="mk-dist-badge" hidden></span>
       </div>
     </div>
-    <div class="hub-meta">{(f'<a class="hub-venue hub-venue-link" href="../venues/{e["_venue_slug"]}/" title="Upcoming events at {venue}">📍 {venue}</a>' if e.get("_venue_slug") else f'<a class="hub-venue hub-venue-link" href="{gmaps_url}" target="_blank" rel="noopener" title="Open {venue} in Google Maps">📍 {venue}</a>')} <span class="hub-city">({place})</span></div>
+    <div class="hub-meta">{(f'<a class="hub-venue hub-venue-link" href="../venues/{e["_venue_slug"]}/" title="Upcoming events at {venue}">{venue}</a>' if e.get("_venue_slug") else f'<a class="hub-venue hub-venue-link" href="{gmaps_url}" target="_blank" rel="noopener" title="Open {venue} in Google Maps">{venue}</a>')} <span class="hub-city">({place})</span></div>
     {desc_html}
   </div>
 </article>"""
@@ -505,7 +505,7 @@ _HUB_CITY_CHIPS = (
 
 
 def _render_market_sections(daily, dated, card_limit, city_of=None, is_free=None, city_labels=None, today=None,
-                            kind_of=None, label_of=None, daily_head="✨ Open every day"):
+                            kind_of=None, label_of=None, daily_head="Open every day"):
     """HTML for the "Open every day" strip, then each day, split by borough."""
     from venues_geo import resolve_event_geo
 
@@ -621,8 +621,10 @@ _MARKETS_CSS = """
   .mk-stats { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
   .mk-stat { background: #fdf0e3; color: #7a3a1c; border: 1px solid #f1d9bf; border-radius: 999px;
     padding: 5px 12px; font-size: 14px; font-weight: 700; }
-  .markets-hub .cta-btn { display: inline-block; background: var(--accent); color: #fff; padding: 9px 18px;
-    border-radius: 999px; font-weight: 700; font-size: 14px; text-decoration: none; margin-left: auto; white-space: nowrap; }
+  .markets-hub .cta-btn { display: inline-block; background: color-mix(in srgb, currentColor 11%, transparent); border: 1px solid color-mix(in srgb, currentColor 28%, transparent);
+    color: inherit; padding: 9px 18px; border-radius: 10px; font-weight: 700; font-size: 14px; text-decoration: none; margin-left: auto; white-space: nowrap; }
+  .markets-hub .cta-btn:hover { background: color-mix(in srgb, currentColor 19%, transparent); }
+  @media (max-width: 600px) { .markets-hub .cta-btn { width: 100%; box-sizing: border-box; padding: 12px 18px; text-align: center; } }
 
   /* Controls & Filter Bar */
   .mk-controls-bar { margin: 0 0 20px; }
@@ -784,6 +786,7 @@ _MARKETS_CSS = """
   .markets-hub .mk-card .hub-title a { color: #2a1f1a; text-decoration: none; }
   .markets-hub .mk-card .hub-title a:hover { color: var(--accent); text-decoration: underline; }
   .mk-badges { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; white-space: nowrap; }
+  .markets-hub .hub-desc { overflow-wrap: anywhere; } @media (max-width: 600px) { .mk-badges { flex-wrap: wrap; white-space: normal; } }
   .mk-kind { font-size: 11.5px; font-weight: 700; color: #7a3a1c; background: #fdf0e3; border-radius: 999px; padding: 2px 8px; }
   .mk-k-farmers { background: #e8f3e6; color: #2f6f4f; } .mk-k-holiday { background: #fbe6e2; color: #a8321f; }
   .mk-k-flea { background: #efe7f6; color: #5d3f8a; } .mk-k-craft { background: #fdf0d8; color: #8a5a10; }
@@ -934,7 +937,7 @@ _HUB_MARKET_JS = """<script>
       var marker = L.marker([lat, lng]);
       var popupHtml = '<div style="font-family:sans-serif;font-size:13px;line-height:1.4;">' +
                       '<strong style="font-size:14px;"><a href="' + url + '" target="_blank" rel="noopener" style="color:#b23a26;text-decoration:none;">' + title + '</a></strong><br>' +
-                      (venue ? '<a href="' + gmaps + '" target="_blank" rel="noopener" style="color:#6b5a4e;text-decoration:underline;">📍 ' + venue + '</a><br>' : '') +
+                      (venue ? '<a href="' + gmaps + '" target="_blank" rel="noopener" style="color:#6b5a4e;text-decoration:underline;"><span class="li li-pin"></span> ' + venue + '</a><br>' : '') +
                       (timeText ? '<span style="color:#2f6f4f;font-weight:700;">' + timeText + '</span><br>' : '') +
                       '<a href="' + url + '" target="_blank" rel="noopener" style="display:inline-block;margin-top:4px;color:#b23a26;font-size:12px;font-weight:600;">Event Info →</a>' +
                       '</div>';
@@ -943,7 +946,7 @@ _HUB_MARKET_JS = """<script>
       bounds.push([lat, lng]);
       count++;
     });
-    if (mapStatus) mapStatus.textContent = '📍 Showing ' + count + ' markets & festivals on map';
+    if (mapStatus) mapStatus.textContent = 'Showing ' + count + ' markets & festivals on map';
     if (bounds.length) {
       leafletMap.fitBounds(bounds, { padding: [30, 30], maxZoom: 15 });
     }
@@ -975,7 +978,7 @@ _HUB_MARKET_JS = """<script>
         var d = haversineMiles(userLat, userLng, lat, lng);
         c._dist = d;
         if (badge) {
-          badge.textContent = '📍 ' + formatDist(d);
+          badge.textContent = formatDist(d);
           badge.hidden = false;
         }
       } else {
@@ -1008,7 +1011,7 @@ _HUB_MARKET_JS = """<script>
     });
 
     if (nearInfo) {
-      nearInfo.textContent = '📍 Sorted by date, closest first from ' + originLabel;
+      nearInfo.textContent = 'Sorted by date, closest first from ' + originLabel;
       nearInfo.hidden = false;
     }
   }
@@ -1038,7 +1041,7 @@ _HUB_MARKET_JS = """<script>
     if (originSelect) originSelect.hidden = false;
     if (val === 'here') {
       if (navigator.geolocation) {
-        if (nearInfo) { nearInfo.textContent = '📍 Getting your location...'; nearInfo.hidden = false; }
+        if (nearInfo) { nearInfo.textContent = 'Getting your location...'; nearInfo.hidden = false; }
         navigator.geolocation.getCurrentPosition(
           function (pos) {
             lastCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
@@ -1219,23 +1222,22 @@ def render_body(events, city_of, is_free, query, title, subtitle, city_labels, t
         label_of = holiday_hub.holiday_kind_label
     cards_html = _render_market_sections(mk_daily, mk_dated, holiday_hub.CARD_LIMIT if holiday else CARD_LIMIT,
                                          city_of, is_free, city_labels, today=today, kind_of=kind_of, label_of=label_of,
-                                         daily_head="✨ On all season" if holiday else "✨ Open every day")
+                                         daily_head="On all season" if holiday else "Open every day")
     joined = "".join(cards_html)
 
     present = {c for c, _ in _HUB_CITY_CHIPS if c != "all" and f'data-city="{c}"' in joined}
     kinds = (list(holiday_hub.HOLIDAY_KINDS) if holiday
              else [(k, lbl) for k, lbl, _rx in _MARKET_TYPES] + [_FESTIVAL_TYPE, _MARKET_OTHER])
     counts = {k: joined.count(f'data-mtype="{k}"') for k, _ in kinds}
-    all_icon = "🎄" if holiday else "🛍️"
     kind_options = (
-        f'<option class="hub-city-chip hub-type-chip active" data-mtype="all" value="all">{all_icon} All Types</option>'
+        f'<option class="hub-city-chip hub-type-chip active" data-mtype="all" value="all">All Types</option>'
         + "".join(
             f'<option class="hub-city-chip hub-type-chip" data-mtype="{k}" value="{k}">{lbl} ({counts[k]})</option>'
             for k, lbl in kinds if counts[k]
         )
     )
     city_options = (
-        '<option class="hub-city-chip active" data-city="all" value="all">📍 All Boroughs</option>'
+        '<option class="hub-city-chip active" data-city="all" value="all">All Boroughs</option>'
         + "".join(
             f'<option class="hub-city-chip" data-city="{k}" value="{k}">{lbl}</option>'
             for k, lbl in _HUB_CITY_CHIPS if k != "all" and k in present
@@ -1252,9 +1254,9 @@ def render_body(events, city_of, is_free, query, title, subtitle, city_labels, t
     <select id="mk-city-select" class="mk-select" aria-label="Filter by borough">
       {city_options}
     </select>
-    <button type="button" id="mk-near-btn" class="mk-near-btn" title="Sort by distance from your location">📍 Near Me</button>
+    <button type="button" id="mk-near-btn" class="mk-near-btn" title="Sort by distance from your location">Near Me</button>
     <select id="mk-origin-select" class="mk-select mk-origin-select" aria-label="Choose starting point" hidden>
-      <option value="here">📍 My Current Location</option>
+      <option value="here">My Current Location</option>
       <option value="40.7536,-73.9832">Midtown / Bryant Park</option>
       <option value="40.7359,-73.9911">Union Square / Downtown</option>
       <option value="40.7181,-73.9571">Williamsburg / Greenpoint</option>
@@ -1263,15 +1265,15 @@ def render_body(events, city_of, is_free, query, title, subtitle, city_labels, t
       <option value="40.7812,-73.9745">Upper West Side / Harlem</option>
     </select>
     <div class="mk-view-toggle" role="group" aria-label="View mode">
-      <button type="button" id="mk-view-list" class="mk-view-btn active" aria-pressed="true">📋 List</button>
-      <button type="button" id="mk-view-map" class="mk-view-btn" aria-pressed="false">🗺️ Map</button>
+      <button type="button" id="mk-view-list" class="mk-view-btn active" aria-pressed="true">List</button>
+      <button type="button" id="mk-view-map" class="mk-view-btn" aria-pressed="false">Map</button>
     </div>
     <button type="button" id="mk-reset-btn" class="mk-reset-btn" hidden>✕ Reset</button>
   </div>
   <div id="mk-near-info" class="mk-near-info" hidden></div>
   <div id="mk-map-wrap" class="mk-map-wrap" style="display:none;">
     <div class="mk-map-toolbar">
-      <span id="mk-map-status" class="mk-map-status">📍 Loading markets map...</span>
+      <span id="mk-map-status" class="mk-map-status">Loading markets map...</span>
       <button type="button" id="mk-map-close" class="mk-map-close-btn" aria-label="Close Map">✕ Close Map</button>
     </div>
     <div id="mk-leaflet-map" class="mk-leaflet-map" style="height:440px; width:100%;"></div>
@@ -1298,7 +1300,7 @@ def render_body(events, city_of, is_free, query, title, subtitle, city_labels, t
       <h1>{escape(title)}<small>Manhattan · Brooklyn · Queens · The Bronx · Staten Island</small></h1>
       <p>{escape(subtitle)}</p>
       <div class="mk-hero-bar">
-        <div class="mk-stats"><span class="mk-stat">{all_icon} {this_week} this week</span>{f'<span class="mk-stat">☀️ {open_today} open today</span>' if open_today else ''}<span class="mk-stat">📍 {len(places)} neighborhoods &amp; boroughs</span></div>
+        <div class="mk-stats"><span class="mk-stat">{this_week} this week</span>{f'<span class="mk-stat">{open_today} open today</span>' if open_today else ''}<span class="mk-stat">{len(places)} neighborhoods &amp; boroughs</span></div>
         <a href="../{query}" class="cta-btn">Full calendar →</a>
       </div>
     </div>

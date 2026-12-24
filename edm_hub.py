@@ -21,13 +21,13 @@ _EDM_NOT_A_CLUB_NIGHT = re.compile(
 _EDM_NOT_CLUB_VENUES = re.compile(r'(?i)\b(museum|moma|shopping\s+center|kings\s+plaza|mall|cheese\s+shop|caterers)\b')
 
 _EDM_SUBGENRE_PATTERNS = [
-    ('techno', '⚡ Techno', '⚡', re.compile(r'(?i)\b(techno|acid\s+techno|hard\s+techno|industrial(\s+dance|\s+techno)?|ebm\b|dark\s+techno|minimal\s+techno)\b')),
-    ('house', '🎛️ House', '🎛️', re.compile(r'(?i)\b(house\s+music|tech\s+house|deep\s+house|afro\s+house|acid\s+house|disco\s+house|prog(ressive)?\s+house|chicago\s+house|house\s+party)\b')),
-    ('bass', '🔊 Bass & D&B', '🔊', re.compile(r'(?i)\b(drum\s*(&|and)\s*bass|\bdnb\b|\bd&b\b|dubstep|riddim|breakbeat|bass\s+music|jungle|bass\s+house|heavy\s+bass|bass[- ]filled|bass\s+drops?|future\s+bass|melodic\s+bass|midtempo|uk\s+garage|\bukg\b)\b')),
-    ('synth', '🌌 Synth & Darkwave', '🌌', re.compile(r'(?i)\b(synthwave|darkwave|electro|electropop|modular\s+synth|synthesizer|vaporwave|ebm|cyberpunk)\b')),
-    ('latin', '🌴 Latin & Reggaeton', '🌴', re.compile(r'(?i)\b(reggaeton|perreo|latin|salsa|bachata|dembow|cumbia|afrobeats?|amapiano|soca)\b')),
-    ('hiphop', '🎤 Hip-Hop & R&B', '🎤', re.compile(r'(?i)\b(hip[- ]?hop|r&b|rnb|trap|drill)\b')),
-    ('club', '🪩 DJ Sets & Dance', '🪩', re.compile(r'(?i)\b(dj\s+(set|night|party|session|lineup|residency)|dance\s+party|club\s+night|all-night\s+dance|rave\b|boiler\s+room|turntablism|guest\s+dj|resident\s+dj|producer.{0,30}\bdj\b|\bdj\b.{0,30}producer|\bb2b\b|open\s+to\s+close)\b')),
+    ('techno', 'Techno', 'music', re.compile(r'(?i)\b(techno|acid\s+techno|hard\s+techno|industrial(\s+dance|\s+techno)?|ebm\b|dark\s+techno|minimal\s+techno)\b')),
+    ('house', 'House', 'music', re.compile(r'(?i)\b(house\s+music|tech\s+house|deep\s+house|afro\s+house|acid\s+house|disco\s+house|prog(ressive)?\s+house|chicago\s+house|house\s+party)\b')),
+    ('bass', 'Bass & D&B', 'music', re.compile(r'(?i)\b(drum\s*(&|and)\s*bass|\bdnb\b|\bd&b\b|dubstep|riddim|breakbeat|bass\s+music|jungle|bass\s+house|heavy\s+bass|bass[- ]filled|bass\s+drops?|future\s+bass|melodic\s+bass|midtempo|uk\s+garage|\bukg\b)\b')),
+    ('synth', 'Synth & Darkwave', 'music', re.compile(r'(?i)\b(synthwave|darkwave|electro|electropop|modular\s+synth|synthesizer|vaporwave|ebm|cyberpunk)\b')),
+    ('latin', 'Latin & Reggaeton', 'music', re.compile(r'(?i)\b(reggaeton|perreo|latin|salsa|bachata|dembow|cumbia|afrobeats?|amapiano|soca)\b')),
+    ('hiphop', 'Hip-Hop & R&B', 'mic', re.compile(r'(?i)\b(hip[- ]?hop|r&b|rnb|trap|drill)\b')),
+    ('club', 'DJ Sets & Dance', 'music', re.compile(r'(?i)\b(dj\s+(set|night|party|session|lineup|residency)|dance\s+party|club\s+night|all-night\s+dance|rave\b|boiler\s+room|turntablism|guest\s+dj|resident\s+dj|producer.{0,30}\bdj\b|\bdj\b.{0,30}producer|\bb2b\b|open\s+to\s+close)\b')),
 ]
 
 BIG_ROOMS = ("avant gardner", "brooklyn mirage", "kings hall", "the great hall", "knockdown center", "brooklyn storehouse",
@@ -92,7 +92,7 @@ def is_dj_night(e, big_room=False):
 
 def _vibe(e):
     text = f"{e.get('name') or ''} {e.get('venue') or ''} {e.get('description') or ''}"
-    for key, label, emoji, rx in _EDM_SUBGENRE_PATTERNS:
+    for key, label, icon, rx in _EDM_SUBGENRE_PATTERNS:
         if rx.search(text):
-            return key, label.split(" ", 1)[1], emoji
-    return "club", "DJ Sets & Dance", "🪩"
+            return key, label, icon
+    return "club", "DJ Sets & Dance", "music"

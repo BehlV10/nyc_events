@@ -24,6 +24,7 @@ from scrapers import EASTERN
 import event_panel
 from venues_geo import resolve_event_geo
 import hub_theme
+import line_icons
 
 CARD_LIMIT = 1500
 INITIAL_PAGE_SIZE = 35     # "Load More" step, and the smallest first page
@@ -94,19 +95,19 @@ _PRICE_NUM_RE = re.compile(r"\$\s*(\d+(?:\.\d{2})?)")
 
 BOROUGH_ORDER = ("manhattan", "brooklyn", "queens", "bronx", "staten_island", "citywide")
 BOROUGH_DISPLAY = {
-    "manhattan": "🗽 Manhattan",
-    "brooklyn": "🌉 Brooklyn",
-    "queens": "🚇 Queens",
-    "bronx": "🏙️ The Bronx",
-    "staten_island": "⛴️ Staten Island",
-    "citywide": "📍 NYC",
+    "manhattan": "Manhattan",
+    "brooklyn": "Brooklyn",
+    "queens": "Queens",
+    "bronx": "The Bronx",
+    "staten_island": "Staten Island",
+    "citywide": "NYC",
 }
 
-_COMEDY_STYLES = (("standup", "Stand-Up", "🎤"), ("improv", "Improv & Sketch", "🎭"), ("openmic", "Open Mic", "🎙️"))
-_MUSIC_STYLES = (("rock_indie", "Rock & Indie", "🎸"), ("jazz_blues", "Jazz & Blues", "🎷"), ("pop", "Pop", "🎤"),
-                 ("hiphop_rnb", "Hip-Hop & R&B", "🎧"), ("electronic", "Electronic & Club", "🎛️"),
-                 ("folk_trad", "Folk & Trad", "🪕"), ("latin_global", "Latin & Global", "🪇"),
-                 ("classical", "Classical", "🎻"), ("other", "Other Live Music", "🎵"))
+_COMEDY_STYLES = (("standup", "Stand-Up", "mic"), ("improv", "Improv & Sketch", "ticket"), ("openmic", "Open Mic", "mic"))
+_MUSIC_STYLES = (("rock_indie", "Rock & Indie", "music"), ("jazz_blues", "Jazz & Blues", "music"), ("pop", "Pop", "mic"),
+                 ("hiphop_rnb", "Hip-Hop & R&B", "music"), ("electronic", "Electronic & Club", "music"),
+                 ("folk_trad", "Folk & Trad", "music"), ("latin_global", "Latin & Global", "music"),
+                 ("classical", "Classical", "music"), ("other", "Other Live Music", "music"))
 
 
 def _music_style(e):
@@ -117,9 +118,9 @@ def _music_style(e):
 
 def _edm_styles():
     import edm_hub
-    out = [(k, label.split(" ", 1)[1], emoji) for k, label, emoji, _rx in edm_hub._EDM_SUBGENRE_PATTERNS]
+    out = [(k, label, icon) for k, label, icon, _rx in edm_hub._EDM_SUBGENRE_PATTERNS]
     if "club" not in {k for k, _l, _e in out}:
-        out.append(("club", "DJ Sets & Dance", "🪩"))
+        out.append(("club", "DJ Sets & Dance", "music"))
     return tuple(out)
 
 
@@ -128,12 +129,14 @@ def _edm_style(e):
     return edm_hub._vibe(e)[0]
 
 
+_MARKET_ICONS = {"farmers": "tree", "holiday": "spark", "craft": "palette", "night": "moon", "festival": "ticket"}
+
+
 def _markets_styles():
     import markets_hub
     out = []
     for k, lbl in [(k, lbl) for k, lbl, _rx in markets_hub._MARKET_TYPES] + [markets_hub._FESTIVAL_TYPE, markets_hub._MARKET_OTHER]:
-        parts = lbl.split(" ", 1)
-        out.append((k, parts[1] if len(parts) > 1 else lbl, parts[0] if len(parts) > 1 else "🛍️"))
+        out.append((k, lbl, _MARKET_ICONS.get(k, "bag")))
     return tuple(out)
 
 
@@ -153,12 +156,12 @@ def _kids_style(e):
 
 
 _THEATER_STYLES = (
-    ("broadway", "Broadway & Musicals", "🎭"),
-    ("dance", "Dance & Ballet", "🩰"),
-    ("opera", "Opera & Classical", "🎼"),
-    ("cabaret", "Cabaret & Drag", "✨"),
-    ("plays", "Plays & Off-Broadway", "🎬"),
-    ("other", "Other Stage", "🎟️"),
+    ("broadway", "Broadway & Musicals", "ticket"),
+    ("dance", "Dance & Ballet", "ticket"),
+    ("opera", "Opera & Classical", "music"),
+    ("cabaret", "Cabaret & Drag", "mic"),
+    ("plays", "Plays & Off-Broadway", "ticket"),
+    ("other", "Other Stage", "ticket"),
 )
 _TH_DANCE_RE = re.compile(r"\b(ballet|nutcracker|dance|choreograph|alvin ailey|nycb|abt|flamenco|tango)\b", re.I)
 _TH_OPERA_RE = re.compile(r"\b(opera|metropolitan opera|symphony|philharmonic|oratorio|operetta|chamber)\b", re.I)
@@ -181,13 +184,13 @@ def _theater_style(e):
 
 
 _HIGHLIGHTS_STYLES = (
-    ("music", "Live Music & DJs", "🎵"),
-    ("theater", "Theater & Dance", "🎭"),
-    ("comedy", "Comedy", "🎤"),
-    ("film_art", "Film & Art", "🎬"),
-    ("markets", "Markets & Food", "🛍️"),
-    ("talks", "Talks & Books", "📚"),
-    ("community", "Community & Sports", "✨"),
+    ("music", "Live Music & DJs", "music"),
+    ("theater", "Theater & Dance", "ticket"),
+    ("comedy", "Comedy", "mic"),
+    ("film_art", "Film & Art", "film"),
+    ("markets", "Markets & Food", "bag"),
+    ("talks", "Talks & Books", "book"),
+    ("community", "Community & Sports", "spark"),
 )
 
 
@@ -610,7 +613,7 @@ a.ch-feat-media:hover img {{ transform: scale(1.03); }}
 .ch-thumb-ph {{ display: flex; align-items: center; justify-content: center; text-decoration: none;
   background: radial-gradient(circle at 50% 18%, rgba(255,210,140,0.34), rgba(255,210,140,0) 62%), linear-gradient(160deg, rgba(var(--c-accent-rgb, 231,44,33),.42) 0%, rgba(var(--c-accent-rgb, 231,44,33),.14) 100%), #17141a;
   border-color: rgba(var(--c-accent-rgb, 231,44,33),0.28); }}
-.ch-thumb-ph::after {{ content: attr(data-ph); font-size: 26px; line-height: 1; filter: drop-shadow(0 3px 8px rgba(0,0,0,0.55)); }}
+.ch-thumb-ph::after {{ content: ""; font-size: 24px; color: #fff; opacity: .8; }}
 .ch-card-main {{ min-width: 0; flex: 1; }}
 .ch-card-title {{ font-size: 16px; font-weight: 700; line-height: 1.25; margin: 0 0 4px; }}
 .ch-card-title a {{ color: var(--c-fg); text-decoration: none; }}
@@ -843,7 +846,7 @@ def _build_featured_cards(rows, prof=None):
     """Big rooms, Editor's Picks and (comedy) higher-ticket advance-booking shows."""
     prof = prof or _profile("comedy")
     min_price = prof["feat_price"]
-    emoji = prof["styles"][0][2]
+    icon = prof["styles"][0][2]
     candidates = []
     seen = {}
     if prof.get("feat_skip_weekly"):
@@ -915,7 +918,7 @@ def _build_featured_cards(rows, prof=None):
                 "title": r["title"],
                 "venue": r["venue"],
                 "image": r.get("image") or "",
-                "tag": "✨ Editor's Pick" if r["pick"] else (prof["big_tag"] if r["major"] else (f"${int(r['price_num'])}+" if r["price_num"] else "")),
+                "tag": "Editor's Pick" if r["pick"] else (prof["big_tag"] if r["major"] else (f"${int(r['price_num'])}+" if r["price_num"] else "")),
                 "times": [],
             }
             order.append(key)
@@ -946,8 +949,8 @@ def _build_featured_cards(rows, prof=None):
         badge = f'<span class="ch-pick-pill">{escape(c["tag"])}</span>' if c["tag"] else ""
         media_inner = (
             f'<img src="{escape(c["image"])}" alt="{escape(c["title"])}" loading="lazy" '
-            f'onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{{className:\'ch-feat-mic\',textContent:\'{emoji}\'}}))">'
-            if c["image"] else f'<span class="ch-feat-mic" aria-hidden="true">{emoji}</span>'
+            f'onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{{className:\'ch-feat-mic li li-{icon}\'}}))">'
+            if c["image"] else line_icons.tag(icon, "ch-feat-mic")
         )
         media_box = (
             f'<a class="ch-feat-media" href="{escape(first_url)}" target="_blank" rel="noopener">'
@@ -1048,14 +1051,14 @@ def _build_onsale_strip(rows, prof, now_utc=None):
             f'<div class="ch-onsale-title">{title_html}</div>'
             f'<div class="ch-onsale-meta">{escape(r["venue"])} · Show {escape(r["date_short"])}</div>'
             f'<div class="ch-onsale-actions">'
-            f'<a class="ch-onsale-remind" href="{escape(remind_url)}" target="_blank" rel="noopener">🔔 + Remind me</a>'
+            f'<a class="ch-onsale-remind" href="{escape(remind_url)}" target="_blank" rel="noopener">+ Remind me</a>'
             f'{tix_link}</div>'
             '</article>'
         )
     return (
         '<div class="ch-onsale-wrap">'
         '<div class="ch-onsale-head">'
-        f'<span class="ch-eyebrow">🎟️ Going On Sale Soon ({len(cards)})</span>'
+        f'<span class="ch-eyebrow">Going On Sale Soon ({len(cards)})</span>'
         '<span class="ch-onsale-sub">High-demand drops · set a reminder before tickets open</span>'
         '</div>'
         f'<div class="ch-onsale-strip">{"".join(cards)}</div>'
@@ -1323,7 +1326,7 @@ def render_body(events, city_of, is_free_fn, query, title, subtitle, city_labels
 
     filters = (
         '<div class="ch-mob-bar">'
-        f'<button type="button" class="ch-mob-btn" id="ch-mob-toggle" aria-expanded="false" aria-controls="ch-sidebar"><span>⚙️ {prof["mob"]}</span><span id="ch-mob-status">All</span></button>'
+        f'<button type="button" class="ch-mob-btn" id="ch-mob-toggle" aria-expanded="false" aria-controls="ch-sidebar"><span>{prof["mob"]}</span><span id="ch-mob-status">All</span></button>'
         '</div>'
     )
 
@@ -1334,7 +1337,7 @@ def render_body(events, city_of, is_free_fn, query, title, subtitle, city_labels
         f'<div class="ch-quick" role="group" aria-label="Quick filters">{quick_html}</div>'
         f'<div class="ch-feed-head"><span class="ch-feed-count" id="ch-count" role="status">{count_text}</span>'
         '<div class="ch-near-wrap">'
-        '<button type="button" class="ch-near" id="ch-near" aria-pressed="false">📍 Near me</button>'
+        '<button type="button" class="ch-near" id="ch-near" aria-pressed="false">Near me</button>'
         f'<select id="ch-radius" class="ch-select ch-radius" aria-label="Distance" hidden>{radius_opts}</select>'
         '</div></div>'
         '<p class="ch-near-note" id="ch-near-note" role="status"></p>'
@@ -1421,7 +1424,7 @@ def card_html(s, v, styles=_COMEDY_STYLES, n=0):
     url, title = s.get("u") or "", s.get("t") or ""
     tags = ""
     if s.get("pk"):
-        tags += '<span class="ch-tag pick">✨ Editor\'s Pick</span>'
+        tags += '<span class="ch-tag pick">Editor\'s Pick</span>'
     if s.get("f"):
         tags += '<span class="ch-tag free">Free</span>'
     tags += f'<span class="ch-tag">{_h(style_label)}</span>'
@@ -1500,7 +1503,7 @@ COMEDY_JS = """<script>
   var shownLimit = 0;            // 0 = the first page: all of the first day shown (firstPage)
   var ONE = 0;                   // one borough on the page: no borough headings
   var SHOWS = null, PAGES = [], VENUES = [], BORO_ORDER = [], BORO_DISPLAY = {};
-  var STYLES = [];               // [key, label, emoji] per style index
+  var STYLES = [];               // [key, label, icon] per style index
   var NOUN = listEl.getAttribute('data-noun') || 'shows';
   var PLACE = listEl.getAttribute('data-place') || 'venue';
   var pending = false;          // a filter changed before the data arrived
@@ -1647,8 +1650,8 @@ COMEDY_JS = """<script>
     distByVenue = pt ? VENUES.map(function (v) { return v.la == null ? null : miles(pt.lat, pt.lng, v.la, v.lo); }) : null;
     nearBtn.classList.toggle('on', !!pt);
     nearBtn.setAttribute('aria-pressed', pt ? 'true' : 'false');
-    if (pt) nearBtn.innerHTML = '<span class="ch-near-lbl">📍 ' + esc(pt.you ? 'Near you' : 'Near ' + pt.label) + '</span><span aria-hidden="true">✕</span>';
-    else nearBtn.textContent = '📍 Near me';
+    if (pt) nearBtn.innerHTML = '<span class="ch-near-lbl">' + esc(pt.you ? 'Near you' : 'Near ' + pt.label) + '</span><span aria-hidden="true">✕</span>';
+    else nearBtn.textContent = 'Near me';
     nearBtn.title = pt ? 'Stop filtering by distance' : '';
     radiusSel.hidden = !pt;
     if (pt) nearNote.textContent = '';
@@ -1657,11 +1660,11 @@ COMEDY_JS = """<script>
   nearBtn.addEventListener('click', function () {
     if (near) { setNear(null); return; }
     if (!navigator.geolocation) { nearNote.textContent = 'Location isn\\'t available here. Tap a club on the map and choose “Shows near here”.'; return; }
-    nearBtn.textContent = '📍 Finding you…';
+    nearBtn.textContent = 'Finding you…';
     navigator.geolocation.getCurrentPosition(function (pos) {
       setNear({ lat: pos.coords.latitude, lng: pos.coords.longitude, you: true });
     }, function () {
-      nearBtn.textContent = '📍 Near me';
+      nearBtn.textContent = 'Near me';
       nearNote.textContent = 'Couldn\\'t get your location. Tap a club on the map and choose “Shows near here”.';
     }, { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 });
   });
@@ -1698,10 +1701,10 @@ COMEDY_JS = """<script>
   // Mirrors card_html() in comedy_hub.py, which builds the first page into the HTML.
   function cardHtml(s) {
     var v = VENUES[s.v] || { n: '' };
-    var st = STYLES[s.s || 0] || ['', '', '🎵'];
+    var st = STYLES[s.s || 0] || ['', '', 'music'];
     var styleLabel = esc(st[1]);
     var tags = '';
-    if (s.pk) tags += '<span class="ch-tag pick">✨ Editor\\'s Pick</span>';
+    if (s.pk) tags += '<span class="ch-tag pick">Editor\\'s Pick</span>';
     if (s.f) tags += '<span class="ch-tag free">Free</span>';
     tags += '<span class="ch-tag">' + styleLabel + '</span>';
     var cta = s.so

@@ -24,7 +24,7 @@ class AddEventFormTest(unittest.TestCase):
         self.assertNotIn("now live in your feed", h)
         self.assertNotIn("injectUserEventIntoDOM(newEvent)", h)
         self.assertIn("resp.ok", h)
-        self.assertLess(h.index("if (!sent)"), h.index("showFormStatus('🎉"))
+        self.assertLess(h.index("if (!sent)"), h.index("showFormStatus('Thanks!"))
 
     def test_without_endpoint_says_not_taking_submissions(self):
         self.assertIn("not taking event submissions yet", self.handler)
@@ -53,7 +53,7 @@ class AddEventFormTest(unittest.TestCase):
         start = src.index("suggestVenueForm.addEventListener('submit'")
         h = src[start:src.index("repositionPastBanner();", start)]
         self.assertIn("resp.ok", h)
-        self.assertLess(h.index("if (!venueSent)"), h.index("showVenueFormStatus('🎉"))
+        self.assertLess(h.index("if (!venueSent)"), h.index("showVenueFormStatus('Venue suggestion received!"))
 
 
 if __name__ == "__main__":

@@ -10,6 +10,8 @@ The theme lands on <html data-theme="light|dark"> before the page paints. Each p
 designed in, all scoped to [data-theme=...].
 """
 
+import line_icons
+
 THEME_HEAD_JS = """<script>
 (function () {
   var t = null;
@@ -206,7 +208,7 @@ MORE_CSS = """
   }
 """
 
-SITE_CSS = MORE_CSS + FOLD_CSS + """
+SITE_CSS = MORE_CSS + FOLD_CSS + line_icons.CSS + """
   .skip-link { position:absolute; left:-9999px; top:0; z-index:1000; background:var(--accent); color:#0c0e14; padding:12px 18px; border-radius:0 0 10px 0; font-weight:700; }
   [data-theme="light"] .skip-link { color:#ffffff; }
   .skip-link:focus { left:0; }
@@ -294,7 +296,6 @@ STYLE_CSS["kids"] = """
   [data-theme="dark"] .kids-hub .hero h1 small { color:#e0b884; }
   [data-theme="dark"] .kids-stat { color:#cfe7fb; }
   [data-theme="dark"] .kids-stats a.kids-stat { background:#173a24 !important; color:#b9ecc9 !important; }
-  [data-theme="dark"] .kids-hub .cta-btn { box-shadow:0 4px 0 #174a72; }
   [data-theme="dark"] .kids-sidebar { background:#1f1d2b; border-color:#34304a; box-shadow:0 4px 14px rgba(0,0,0,.25); }
   [data-theme="dark"] .kids-filter-header { border-bottom-color:#34304a; }
   [data-theme="dark"] .kid-reset-btn:hover { background:#3a2030; }
@@ -381,7 +382,6 @@ STYLE_CSS["markets"] = """
   [data-theme="dark"] .markets-hub header { background:#1a1411 !important; }
   [data-theme="dark"] .markets-hub .logo { color:#f1e7de !important; }
   [data-theme="dark"] .markets-hub .hub-nav a.active,
-  [data-theme="dark"] .markets-hub .cta-btn,
   [data-theme="dark"] .mk-view-btn.active { color:#1a0f0b; }
   [data-theme="dark"] .markets-hub .hero { background:#211a16; box-shadow:0 10px 30px rgba(0,0,0,.4); }
   [data-theme="dark"] .mk-hero-art { filter:brightness(.8); }

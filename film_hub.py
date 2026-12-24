@@ -332,7 +332,7 @@ def render_body(events, city_of=None, query="", title="Movies & Film in NYC", su
         th_groups.append(f'<div class="film-th-grp"><div class="film-th-boro">{escape(short[c])}</div>{items}</div>')
     theater_picker = (
         '<div class="film-th-wrap">'
-        f'<button type="button" class="film-th-btn" id="film-th-btn"{"" if area.is_default else f' data-store="{area.store_prefix}film_theaters_v1"'} aria-expanded="false">🎬 Theaters <span id="film-th-badge">All ({len(theaters_all)})</span> ▾</button>'
+        f'<button type="button" class="film-th-btn" id="film-th-btn"{"" if area.is_default else f' data-store="{area.store_prefix}film_theaters_v1"'} aria-expanded="false">Theaters <span id="film-th-badge">All ({len(theaters_all)})</span> ▾</button>'
         '<div class="film-th-panel" id="film-th-panel" hidden><div class="film-th-actions">'
         '<button type="button" class="film-th-act" id="film-th-all">Select all</button>'
         '<button type="button" class="film-th-act" id="film-th-none">Clear</button>'
@@ -393,7 +393,7 @@ FILM_CSS = """
   .fh-media img { width:100%; height:100%; object-fit:cover; display:block; }
   .fh-ph { display:flex; align-items:center; justify-content:center;
     background: radial-gradient(circle at 50% 30%, rgba(245,194,107,.45), rgba(229,72,77,.18) 45%, #15121a 100%); }
-  .fh-ph::before { content:"🎞️"; font-size:38px; filter:drop-shadow(0 4px 12px rgba(0,0,0,.6)); }
+  .fh-ph::before { content:""; width:38px; height:38px; background:#fff; opacity:.75; -webkit-mask:var(--li) center/contain no-repeat; mask:var(--li) center/contain no-repeat; }
   .fh-date { position:absolute; top:8px; left:8px; font-size:11px; font-weight:700; background:rgba(0,0,0,.68); color:#fff;
     border:1px solid rgba(255,255,255,.16); border-radius:999px; padding:2px 8px; }
   .fh-tag { position:absolute; top:8px; right:8px; font-size:10.5px; font-weight:800; color:#f5c26b; background:rgba(26,18,6,.82);
@@ -438,7 +438,7 @@ FILM_CSS = """
   .film-poster { flex:none; width:64px; height:96px; border-radius:8px; overflow:hidden; background:var(--film-tag-bg); }
   .film-poster img { width:100%; height:100%; object-fit:cover; display:block; }
   .film-poster-ph { display:flex; align-items:center; justify-content:center; }
-  .film-poster-ph::after { content:"🎬"; font-size:24px; opacity:.55; }
+  .film-poster-ph::after { content:""; width:24px; height:24px; background:currentColor; opacity:.55; -webkit-mask:var(--li) center/contain no-repeat; mask:var(--li) center/contain no-repeat; }
   .film-main { min-width:0; flex:1; }
   .film-head { display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 8px; }
   .film-head h3 { margin:0; font-size:16px; line-height:1.3; flex:1 1 100%; }

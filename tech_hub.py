@@ -18,23 +18,23 @@ CARD_LIMIT = 1500
 INITIAL_PAGE_SIZE = 35
 
 CHANNELS = [
-    ("ai", "Artificial Intelligence", "🤖", re.compile(r"\b(ai|artificial intelligence|llm|gpt|agent|agents|agentic|machine learning|deep learning|genai|claude|openai|anthropic|rag|mcp|neural|hugging face|vision)\b", re.I)),
-    ("startups", "Startups & Founders", "🚀", re.compile(r"\b(startup|startups|founder|founders|entrepreneur|pitch|demo day|accelerator|yc|y combinator|bootstrap|seed|series a|gtm|b2b|saas)\b", re.I)),
-    ("hackathons", "Hackathons & Demos", "⚡", re.compile(r"\b(hackathon|hack night|build night|demo night|vibecod|vibe cod|coding jam|buildathon|shipathon|code jam)\b", re.I)),
-    ("fintech", "FinTech & VC", "💼", re.compile(r"\b(fintech|venture|vc|investor|investors|angel|capital|family office|fundraising|finance|banking|payments)\b", re.I)),
-    ("dev", "Dev & Engineering", "💻", re.compile(r"\b(developer|developers|engineer|engineering|python|javascript|typescript|rust|golang|react|kubernetes|cloud|devops|data|security|cybersecurity|open source|infra|software)\b", re.I)),
-    ("networking", "Networking & Socials", "🤝", re.compile(r"\b(networking|happy hour|mixer|social|meetup|coffee|breakfast|fireside|panel|dinner|drinks|community|coworking|techwalk)\b", re.I)),
-    ("web3", "Web3 & Crypto", "⛓️", re.compile(r"\b(web3|crypto|blockchain|ethereum|solana|bitcoin|defi|nft|onchain|zk)\b", re.I)),
+    ("ai", "Artificial Intelligence", "laptop", re.compile(r"\b(ai|artificial intelligence|llm|gpt|agent|agents|agentic|machine learning|deep learning|genai|claude|openai|anthropic|rag|mcp|neural|hugging face|vision)\b", re.I)),
+    ("startups", "Startups & Founders", "laptop", re.compile(r"\b(startup|startups|founder|founders|entrepreneur|pitch|demo day|accelerator|yc|y combinator|bootstrap|seed|series a|gtm|b2b|saas)\b", re.I)),
+    ("hackathons", "Hackathons & Demos", "music", re.compile(r"\b(hackathon|hack night|build night|demo night|vibecod|vibe cod|coding jam|buildathon|shipathon|code jam)\b", re.I)),
+    ("fintech", "FinTech & VC", "people", re.compile(r"\b(fintech|venture|vc|investor|investors|angel|capital|family office|fundraising|finance|banking|payments)\b", re.I)),
+    ("dev", "Dev & Engineering", "laptop", re.compile(r"\b(developer|developers|engineer|engineering|python|javascript|typescript|rust|golang|react|kubernetes|cloud|devops|data|security|cybersecurity|open source|infra|software)\b", re.I)),
+    ("networking", "Networking & Socials", "people", re.compile(r"\b(networking|happy hour|mixer|social|meetup|coffee|breakfast|fireside|panel|dinner|drinks|community|coworking|techwalk)\b", re.I)),
+    ("web3", "Web3 & Crypto", "laptop", re.compile(r"\b(web3|crypto|blockchain|ethereum|solana|bitcoin|defi|nft|onchain|zk)\b", re.I)),
 ]
 
 BOROUGH_ORDER = ("manhattan", "brooklyn", "queens", "bronx", "staten_island", "citywide")
 BOROUGH_DISPLAY = {
-    "manhattan": "🗽 Manhattan",
-    "brooklyn": "🌉 Brooklyn",
-    "queens": "🚇 Queens",
-    "bronx": "🏙️ The Bronx",
-    "staten_island": "⛴️ Staten Island",
-    "citywide": "📍 NYC",
+    "manhattan": "Manhattan",
+    "brooklyn": "Brooklyn",
+    "queens": "Queens",
+    "bronx": "The Bronx",
+    "staten_island": "Staten Island",
+    "citywide": "NYC",
 }
 
 TECH_HEAD = (
@@ -266,8 +266,8 @@ def render_body(events, city_of, is_free_fn, query, title, subtitle, city_labels
     )
     topic_chks = "".join(
         f'<label class="th-chk"><input type="checkbox" class="th-topic-chk" value="{k}" checked>'
-        f'<span>{ic} {escape(lbl)}</span><span class="th-chk-cnt">{chan_counts.get(k, 0)}</span></label>'
-        for k, lbl, ic, _ in CHANNELS
+        f'<span>{escape(lbl)}</span><span class="th-chk-cnt">{chan_counts.get(k, 0)}</span></label>'
+        for k, lbl, _ic, _ in CHANNELS
     )
 
     sidebar = (
@@ -294,7 +294,7 @@ def render_body(events, city_of, is_free_fn, query, title, subtitle, city_labels
 
     filters = (
         '<div class="th-mob-bar">'
-        '<button type="button" class="th-mob-btn" id="th-mob-toggle"><span>⚙️ Filter Tech Events</span><span>Tap to open</span></button>'
+        '<button type="button" class="th-mob-btn" id="th-mob-toggle"><span>Filter Tech Events</span><span>Tap to open</span></button>'
         '</div>'
     )
 

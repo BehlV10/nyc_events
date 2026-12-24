@@ -127,12 +127,11 @@ def render(cards, eyebrow, today, variant="", icon=""):
     if not cards:
         return ""
     cls = "fc-wrap" + (f" fc-{variant}" if variant else "")
-    style = f' style="--fc-icon:&quot;{escape(icon)}&quot;"' if icon else ""
-    return (f'<div class="{cls}" data-foldbox="featured"{style}><div class="fc-head fold-head"><span class="fc-eyebrow">{escape(eyebrow)}</span>'
+    return (f'<div class="{cls}" data-foldbox="featured"><div class="fc-head fold-head"><span class="fc-eyebrow">{escape(eyebrow)}</span>'
             '<div class="fc-arrows"><button type="button" class="fc-arrow fold-extra" data-dir="-1" aria-label="Scroll left">‹</button>'
             '<button type="button" class="fc-arrow fold-extra" data-dir="1" aria-label="Scroll right">›</button>'
             f'{hub_theme.fold_button("featured events")}</div></div>'
-            f'<div class="fc-track">{"".join(_card(c, today) for c in cards)}</div></div>' + FC_JS)
+            f'<div class="fc-track li-{icon or "music"}">{"".join(_card(c, today) for c in cards)}</div></div>' + FC_JS)
 
 
 FC_CSS = """
@@ -152,7 +151,7 @@ FC_CSS = """
 .fc-media img { width:100%; height:100%; object-fit:cover; display:block; }
 .fc-ph { background:radial-gradient(circle at 30% 30%, rgba(201,255,61,.28), transparent 55%),
   radial-gradient(circle at 75% 70%, rgba(255,61,201,.30), transparent 55%), var(--fc-bg); }
-.fc-ph::after { content:var(--fc-icon, "⚡"); position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:2rem; opacity:.75; }
+.fc-ph::after { content:""; position:absolute; inset:0; margin:auto; font-size:30px; opacity:.75; }
 .fc-date, .fc-tag { position:absolute; top:8px; font-size:.7rem; font-weight:800; padding:3px 8px; border-radius:999px; z-index:1; }
 .fc-date { left:8px; background:rgba(0,0,0,.72); color:#fff; }
 .fc-tag { right:8px; background:var(--fc-accent); color:var(--fc-accent-text); }
