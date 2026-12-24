@@ -23852,6 +23852,7 @@ def get_all_events(force=False, soft_deadline_secs=None, failures_path=None):
         _run_pass("event_details", lambda: _fill_event_details(results))
         import event_prices
         _run_pass("non_prices", lambda: event_prices.drop_non_prices(results))
+        _run_pass("stated_charges", lambda: event_prices.use_stated_charges(results))
         _run_pass("missing_prices", lambda: event_prices.fill_missing_prices(results))
     finally:
         _RUN_DEADLINE = None
