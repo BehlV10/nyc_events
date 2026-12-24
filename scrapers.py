@@ -9055,6 +9055,7 @@ LUMA_CALENDAR_SEEDS = {
     "cal-E52X2gCs1vqOHxD": "The Salon (Salon on Kingston, Crown Heights)",
     "cal-Q8l315UsVMWb6h6": "Reading Rhythms NYC (Kollectiv, Astoria)",
     "cal-XcMpy1tLcMbeoah": "letters for later (The Rabbit Books and Bar)",
+    "cal-PzcaDOjPfZD7GpC": "Tech Incubator at Queens College (Flushing)",
 }
 LUMA_CALENDARS_CACHE_PATH = os.path.join(CACHE_DIR, "luma_calendars.json")
 # Every calendar we know (seeds + discovered, ~370 in Dec 2026). Reading only the first 80 left
@@ -12671,6 +12672,7 @@ _TRIBE_VENUE_DEFAULTS = {
     "comedyvillage.com": ("Comedy Village", "352 W 44th St, New York, NY", "Hell's Kitchen", 40.7593, -73.9905, "comedy"),
     "movingimage.org": ("Museum of the Moving Image", "36-01 35th Ave, Queens, NY", "Astoria", 40.7563, -73.9239, "film"),
     "queensbotanical.org": ("Queens Botanical Garden", "43-50 Main St, Queens, NY", "Flushing", 40.7510, -73.8290, "outdoors"),
+    "glownyc.org": ("Glow Cultural Center", "133-29 41st Ave, Flushing, NY 11355", "Flushing", 40.75791, -73.83070, "community"),
     "queensfarm.org": ("Queens County Farm Museum", "73-50 Little Neck Pkwy, Queens, NY", "Floral Park / Glen Oaks", 40.7478, -73.7244, "outdoors"),
     "louisarmstronghouse.org": ("Louis Armstrong House Museum", "34-56 107th St, Queens, NY", "Corona", 40.7556, -73.8614, "music"),
     "oberon.nyc": ("Oberon", "196 N 10th St, Brooklyn, NY 11211", "Williamsburg", 40.7185, -73.9562, "clubbing"),
@@ -21903,12 +21905,44 @@ def scrape_qpac(url, ua):
     return _dedupe_future(calendar_readers.parse_qpac(fetch_text(url, headers={"User-Agent": ua})[1], url))
 
 
+def scrape_project_tcg(url, ua):
+    """Project TCG: Flushing & Queens trading card show calendar (calendar_readers.py)."""
+    import calendar_readers
+    return _dedupe_future(calendar_readers.parse_project_tcg(fetch_text(url, headers={"User-Agent": ua})[1], url),
+                          grace_hours=24)
+
+
+def scrape_card_quest(url, ua):
+    """Card Quest Inc.: Corona / Flushing weekly tournament schedule (venue_night_readers.py)."""
+    import venue_night_readers
+    page = fetch_text(url, headers={"User-Agent": ua})[1]
+    return _dedupe_future(venue_night_readers.parse_card_quest(page, url))
+
+
+def scrape_campfire_nyc(url, ua):
+    """Niantic Campfire: live NYC Pokemon GO community meetups with direct Campfire links (calendar_readers.py)."""
+    import calendar_readers
+    headers = {
+        "User-Agent": ua or UA_CHROME,
+        "Origin": "https://campfire.scopely.com",
+        "Referer": "https://campfire.scopely.com/",
+    }
+
+    def _post(endpoint, payload):
+        resp = _SESSION.post(endpoint, json=payload, headers=headers, timeout=15)
+        resp.raise_for_status()
+        return resp.json()
+
+    return _dedupe_future(calendar_readers.fetch_campfire_nyc(_post))
+
+
 GENERIC_SCRAPERS = {
     "ticketweb_venue": scrape_ticketweb_venue,
     "tribe": scrape_tribe_events_api,
     "squarespace": scrape_squarespace_listing,
     "squarespace_json": scrape_squarespace_calendar,
     "jsonld": scrape_jsonld,
+    "jsonld_crawl": scrape_jsonld_crawl,
     "ical": scrape_ical,
     "html_cards": scrape_html_cards,
     "dice_venue": scrape_dice_venue,
@@ -21927,10 +21961,13 @@ GENERIC_SCRAPERS = {
     "momath": scrape_momath,
     "intrepid": scrape_intrepid,
     "qpac": scrape_qpac,
+    "project_tcg": scrape_project_tcg,
+    "card_quest": scrape_card_quest,
+    "campfire": scrape_campfire_nyc,
 }
 _DISCOVERED_KWARGS = {"venue", "address", "widget_id", "link_re", "skip_text_re", "own_location",
                       "address_fallback", "drop_zero_price", "site_id", "skip_genres", "genre_venues",
-                      "sections", "default_time", "require_time"}
+                      "sections", "default_time", "require_time", "max_pages"}
 
 
 def _discovered_scraper(scraper, venue_name=None, drop_re=None, links=None, category=None, require_place=False):
@@ -22013,6 +22050,7 @@ _NON_VENUE_CALENDAR_HOSTS = (
     "partiful.com", "nycgovparks.org", "data.cityofnewyork.us", "google.com", "danceus.org",
     "salsavida.com", "newyorktheatreguide.com", "broadway.com", "playbill.com",
     "theskint.com", "secretnyc.co", "viewcy.com", "aftontickets.com",
+    "campfire.scopely.com", "vendordex.app", "troublesometrivia.com", "longislandcityqueens.com",
 )
 # Scraper URLs that are data feeds (APIs, JSON, iCal), not pages a person can read
 _FEED_URL_RE = re.compile(

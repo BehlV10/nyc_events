@@ -3328,6 +3328,14 @@
    "category": "clubbing",
    "added": "2026-12-22",
    "upcoming_when_added": 13
+  },
+  {
+   "id": "121499531629",
+   "kind": "organizer",
+   "name": "The Spotlight Comedy (NYC) — Secret Comedy Show LIC",
+   "category": "comedy",
+   "added": "2026-12-23",
+   "upcoming_when_added": 1
   }
  ],
  "excluded": [
