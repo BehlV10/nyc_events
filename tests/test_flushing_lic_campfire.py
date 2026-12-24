@@ -179,19 +179,111 @@ class CampfireReader(unittest.TestCase):
         self.assertEqual(yk["address"], "Untermyer Park, 945 N Broadway, Yonkers, NY")
         self.assertNotIn("https://campfire.scopely.com/discover/meetup/66666666-6666-6666-6666-666666666666", by_url)
 
+    def test_includes_lower_westchester_while_dropping_ct_and_rockland(self):
+        sample = [
+            {
+                "id": "wp1",
+                "mapObjectType": "CA_EVENT",
+                "event": {
+                    "id": "77777777-7777-7777-7777-777777777777",
+                    "name": "White Plains Raid Hour",
+                    "eventTime": "2027-01-06T22:50:00Z",
+                    "address": "Renaissance Plaza, White Plains, NY, USA",
+                    "createdByCommunityAmbassador": True,
+                    "club": {"id": "cwp", "name": "Westchester Trainers", "game": "PGO"},
+                    "members": {"totalCount": 18},
+                    "mapObjectLocation": {"latitude": 41.0339, "longitude": -73.7629},
+                },
+            },
+            {
+                "id": "nr1",
+                "mapObjectType": "EVENT",
+                "event": {
+                    "id": "88888888-8888-8888-8888-888888888888",
+                    "name": "New Rochelle Library Meetup",
+                    "eventTime": "2027-01-09T19:00:00Z",
+                    "address": "1 Library Plaza, New Rochelle, NY, USA",
+                    "createdByCommunityAmbassador": False,
+                    "club": {"id": "cnr", "name": "Sound Shore PoGO", "game": "PGO"},
+                    "members": {"totalCount": 5},
+                    "mapObjectLocation": {"latitude": 40.9115, "longitude": -73.7824},
+                },
+            },
+            {
+                "id": "ct1",
+                "mapObjectType": "CA_EVENT",
+                "event": {
+                    "id": "99999999-9999-9999-9999-999999999999",
+                    "name": "Greenwich Ave Raid Hour",
+                    "eventTime": "2027-01-06T22:50:00Z",
+                    "address": "Greenwich Ave, Greenwich, CT, USA",
+                    "createdByCommunityAmbassador": True,
+                    "club": {"id": "cct", "name": "Greenwich PoGO", "game": "PGO"},
+                    "members": {"totalCount": 15},
+                    "mapObjectLocation": {"latitude": 41.0262, "longitude": -73.6282},
+                },
+            },
+            {
+                "id": "rk1",
+                "mapObjectType": "CA_EVENT",
+                "event": {
+                    "id": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+                    "name": "Nyack Waterfront Raid",
+                    "eventTime": "2027-01-06T22:50:00Z",
+                    "address": "Memorial Park, Nyack, NY, USA",
+                    "createdByCommunityAmbassador": True,
+                    "club": {"id": "crk", "name": "Rockland PoGO", "game": "PGO"},
+                    "members": {"totalCount": 11},
+                    "mapObjectLocation": {"latitude": 41.0885, "longitude": -73.9179},
+                },
+            },
+        ]
+        evs = calendar_readers.parse_campfire_map_objects(sample)
+        by_url = {e["url"]: e for e in evs}
+        self.assertEqual(len(by_url), 2)
+        wp = by_url["https://campfire.scopely.com/discover/meetup/77777777-7777-7777-7777-777777777777"]
+        self.assertEqual(wp["neighborhood"], "White Plains")
+        nr = by_url["https://campfire.scopely.com/discover/meetup/88888888-8888-8888-8888-888888888888"]
+        self.assertEqual(nr["neighborhood"], "New Rochelle")
+
 
 class NewSourcesAndPins(unittest.TestCase):
     def test_batch_loads_in_scrapers(self):
+        expected_names = {
+            "Fifth Hammer Brewing (own calendar)",
+            "Long Island City Partnership (LIC calendar)",
+            "Troublesome Trivia (LIC & Astoria bars)",
+            "Glow Cultural Center (own calendar)",
+            "Project TCG (Flushing & Queens card shows)",
+            "Queens Card Shows (VendorDex)",
+            "Card Quest Inc. (weekly tournaments)",
+            "Niantic Campfire (Pokémon GO NYC)",
+            "Noble Maritime Collection (own calendar)",
+            "Delia's Lounge & Restaurant (own calendar)",
+        }
         with open(os.path.join(ROOT, "discovered_sources.json"), encoding="utf-8") as f:
-            rows = {r["name"]: r for r in json.load(f)["sources"] if r.get("added") == "2026-12-23"}
+            rows = {r["name"]: r for r in json.load(f)["sources"]}
         loaded = {s["name"]: s for s in scrapers.load_discovered_sources()}
-        self.assertEqual(len(rows), 8)
-        for name, row in rows.items():
+        for name in expected_names:
+            self.assertIn(name, rows)
             self.assertIn(name, loaded)
-            self.assertEqual(loaded[name].get("kwargs", {}), row.get("kwargs", {}), name)
+            self.assertEqual(loaded[name].get("kwargs", {}), rows[name].get("kwargs", {}), name)
+
+    def test_jackson_heights_insider_uses_tribe_api(self):
+        jhi = next(s for s in scrapers.VENUES if "Jackson Heights Insider" in s["name"])
+        self.assertIs(jhi["scraper"], scrapers.scrape_tribe_events_api)
+        self.assertIn("/wp-json/tribe/events/v1/events", jhi["url"])
 
     def test_luma_seed_and_pins(self):
-        self.assertIn("cal-PzcaDOjPfZD7GpC", scrapers.LUMA_CALENDAR_SEEDS)
+        for cal_id in (
+            "cal-PzcaDOjPfZD7GpC",
+            "cal-cPUxi8DGMTg7lZF",
+            "cal-j2YE4qx9tjAPD8K",
+            "cal-tfG5r5QDO8uZrQT",
+            "cal-0qnDHnKDwXsjDLh",
+            "cal-YyAIQ5oRKlHZPF8",
+        ):
+            self.assertIn(cal_id, scrapers.LUMA_CALENDAR_SEEDS)
         for venue, hood in (
             ("Glow Cultural Center", "Flushing"),
             ("Sheraton LaGuardia East Hotel", "Flushing"),
@@ -199,6 +291,16 @@ class NewSourcesAndPins(unittest.TestCase):
             ("Queens Library at Flushing", "Flushing"),
             ("Cozy Art Land", "Long Island City"),
             ("Card Quest Inc.", "Corona"),
+            ("Noble Maritime Collection", "Staten Island"),
+            ("Delia's Lounge & Restaurant", "Bay Ridge"),
+            ("The Red Doors", "Coney Island"),
+            ("Bronx Documentary Center", "South Bronx"),
+            ("Bronx Documentary Center Annex", "South Bronx"),
+            ("Deja Brew Cafe", "Richmond Hill"),
+            ("Elm Roastery", "Elmhurst"),
+            ("Mimi Circle", "Long Island City"),
+            ("Art Retail Therapy", "Jackson Heights"),
+            ("Ballet Factory", "Corona"),
         ):
             geo = resolve_event_geo({"name": "x", "venue": venue})
             self.assertIsNotNone(geo, venue)

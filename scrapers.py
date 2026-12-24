@@ -9056,6 +9056,11 @@ LUMA_CALENDAR_SEEDS = {
     "cal-Q8l315UsVMWb6h6": "Reading Rhythms NYC (Kollectiv, Astoria)",
     "cal-XcMpy1tLcMbeoah": "letters for later (The Rabbit Books and Bar)",
     "cal-PzcaDOjPfZD7GpC": "Tech Incubator at Queens College (Flushing)",
+    "cal-cPUxi8DGMTg7lZF": "Deja Brew Cafe (Richmond Hill)",
+    "cal-j2YE4qx9tjAPD8K": "Elm Roastery (Elmhurst)",
+    "cal-tfG5r5QDO8uZrQT": "Mimi Circle (Long Island City)",
+    "cal-0qnDHnKDwXsjDLh": "soft(spaces) (South Bronx)",
+    "cal-YyAIQ5oRKlHZPF8": "NYC Disc Golf (Highland Park)",
 }
 LUMA_CALENDARS_CACHE_PATH = os.path.join(CACHE_DIR, "luma_calendars.json")
 # Every calendar we know (seeds + discovered, ~370 in Dec 2026). Reading only the first 80 left
@@ -20430,7 +20435,7 @@ _ALL_VENUES = [
      "kwargs": {"venue": "Brooklyn Comedy Collective", "address": "167 Graham Ave, Brooklyn, NY 11206"}},
     {"name": "Voelker Orth Museum (own calendar)", "url": "https://www.vomuseum.org/events", "ua": UA_CHROME, "scraper": scrape_voelker_orth, "default_category": "community"},
     {"name": "Pioneer Works", "url": "https://pioneerworks.org/programs", "ua": UA_CHROME, "scraper": scrape_pioneer_works, "default_category": "art"},
-    {"name": "Jackson Heights Insider (Queens events)", "url": "https://www.jacksonheightsinsider.com/events", "ua": UA_CHROME, "scraper": scrape_jsonld, "default_category": "community"},
+    {"name": "Jackson Heights Insider (Queens events)", "url": "https://jacksonheightsinsider.com/wp-json/tribe/events/v1/events?per_page=50", "ua": UA_CHROME, "scraper": scrape_tribe_events_api, "default_category": "community"},
     {"name": "Industry City", "url": "https://industrycity.com/events/", "ua": UA_CHROME, "scraper": scrape_jsonld, "default_category": "community", "kwargs": {"assume_local_tz": True}},
     {"name": "City Parks Foundation (SummerStage, Marionettes, Playgrounds)", "url": "https://cityparksfoundation.org/calendar/", "ua": UA_CHROME, "scraper": scrape_jsonld, "default_category": "outdoors"},
     {"name": "Fort Greene Park Conservancy", "url": "https://www.fortgreenepark.org/calendar", "ua": UA_CHROME, "scraper": scrape_squarespace_listing, "default_category": "outdoors"},
