@@ -26,6 +26,7 @@ def words(text):
     t = unicodedata.normalize("NFKD", str(text or "")).lower()
     t = "".join(c for c in t if not unicodedata.combining(c))
     t = re.sub(r"['’‘`]", "", t)
+    t = re.sub(r"\bboardgam", "board gam", t)  # "Boardgames" and "board games" find each other
     return re.findall(r"[a-z0-9]+", t)
 
 
@@ -389,7 +390,7 @@ HOME_JS = event_panel.JS + r"""
 
     function uxWords(text) {
       return (String(text || '').normalize('NFKD').toLowerCase().replace(/[\u0300-\u036f]/g, '')
-        .replace(/['\u2019\u2018`]/g, '').match(/[a-z0-9]+/g)) || [];
+        .replace(/['\u2019\u2018`]/g, '').replace(/\bboardgam/g, 'board gam').match(/[a-z0-9]+/g)) || [];
     }
     function uxQueryWords(text) {
       let all = uxWords(text);
