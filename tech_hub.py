@@ -171,11 +171,6 @@ body.tech-hub main { max-width: none; padding: 0 0 56px; }
 .th-arrow { font-size: 18px; color: var(--t-muted); padding-top: 6px; flex-shrink: 0; }
 .th-row:hover .th-arrow { color: var(--t-accent); transform: translateX(2px); }
 .th-more-wrap { text-align: center; margin-top: 20px; }
-.th-more-btn {
-  padding: 10px 24px; border-radius: 999px; border: 0;
-  background: var(--t-accent); color: #0c0e14; font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer;
-}
-.th-more-btn:hover { background: var(--t-accent-hover); }
 .th-empty { background: var(--t-surface); border: 1px solid var(--t-border); border-radius: 12px; padding: 28px 18px; text-align: center; color: var(--t-muted); }
 
 @media (max-width: 900px) {
@@ -316,7 +311,7 @@ def render_body(events, city_of, is_free_fn, query, title, subtitle, city_labels
         '<div class="th-feed-bar"><span id="th-count"></span></div>'
         '<div id="th-list"></div>'
         '<div class="th-more-wrap" id="th-more-wrap" hidden>'
-        '<button type="button" class="th-more-btn" id="th-more">Load More Events</button>'
+        '<button type="button" class="th-more-btn" id="th-more">More events</button>'
         '</div>'
         '</div>'
         '</div>'

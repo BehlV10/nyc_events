@@ -175,7 +175,7 @@ def profiles_for(hubs):
             "feat_price": None, "feat_skip_style": None, "feat_prefer_image": True, "feat_fill": 12, "feat_min": 3,
             "feat_window": 1 if hub.get("time") == "today" else 21,
             "search_ph": s["search"], "venue_title": "Venue", "map_title": "Map",
-            "mob": f"Filter {noun}", "fallback_venue": "New York City", "more": "Load more",
+            "mob": f"Filter {noun}", "fallback_venue": "New York City", "more": "More events",
             "disclaimer": "Times and prices can change. Check with the venue before you go.",
             "free_lbl": f"Free {noun} only", "soldout_lbl": "Hide sold-out",
             "guide": True, "time": hub.get("time"), "one_area": bool(hub.get("city")), "one_price": bool(hub.get("free")),

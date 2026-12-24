@@ -66,12 +66,21 @@ def fold_button(what, shut=False):
 
 FOLD_CSS = """
   .fold-head { cursor:pointer; }
-  .fold-btn { flex:none; display:inline-flex; align-items:center; min-height:34px; margin:0; padding:0 14px; border:1px solid currentColor; border-radius:999px;
-    background:none; color:inherit; font:600 13px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; letter-spacing:0; text-transform:none; cursor:pointer; }
-  .fold-btn::after { content:""; width:6px; height:6px; margin:3px 0 0 8px; border:solid currentColor; border-width:2px 0 0 2px; transform:rotate(45deg); }
-  .folded .fold-btn::after { margin-top:-4px; transform:rotate(225deg); }
-  .fold-btn:hover { background:rgba(127,127,127,.18); }
-  .folded .fold-btn { background:var(--accent); border-color:var(--accent); color:#0c0e14; } [data-theme="light"] .folded .fold-btn { color:#fff; }
+  /* Plain words and a thin arrow in the text's own color, as on /exhibitions/: no filled pills */
+  .fold-btn { flex:none; display:inline-flex; align-items:center; min-height:44px; margin:-8px 0; padding:0 2px 0 12px; border:0; background:none; color:inherit;
+    font:600 14px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; letter-spacing:0; text-transform:none; cursor:pointer; }
+  .fold-btn::after, body .td-all::after, body .ch-more-btn::after, body .th-more-btn::after, body .dp-more.ch-qk::after, .part summary::after {
+    content:""; flex:none; width:7px; height:7px; margin:-4px 3px 0 9px; border:solid currentColor; border-width:0 1.5px 1.5px 0; transform:rotate(45deg); }
+  .fold-btn[aria-expanded="true"]::after { margin-top:4px; transform:rotate(225deg); }
+  .fold-head:hover .fold-btn > span:first-child, body .td-all:hover, body .ch-more-btn:hover, body .th-more-btn:hover, body .dp-more.ch-qk:hover, .part summary:hover {
+    text-decoration:underline; text-underline-offset:4px; }
+  /* The end of a list that goes on: a row of the list, not a button floating under it */
+  body .td-all, body .ch-more-btn, body .th-more-btn, body .dp-more.ch-qk:not([hidden]), body .part summary {
+    display:flex; align-items:center; justify-content:space-between; width:100%; min-height:52px; box-sizing:border-box; margin:14px 0 0; padding:0 2px; border:0; border-radius:0;
+    border-top:1px solid color-mix(in srgb, currentColor 20%, transparent); border-bottom:1px solid color-mix(in srgb, currentColor 20%, transparent);
+    background:none; color:inherit; font:600 15px/1.3 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; text-align:left; cursor:pointer; filter:none; }
+  body .td-all { border-bottom:0; margin-bottom:-6px; }
+  body .ch-more-btn[hidden], body .th-more-btn[hidden] { display:none; }
   .fold-sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
   .folded:not(.fold-narrow):not(.fold-peek) > :not(.fold-head) { display:none !important; }
   .folded:not(.fold-narrow) .fold-extra { display:none !important; }

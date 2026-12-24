@@ -219,7 +219,7 @@ PROFILES = {
         "feat_days": 120,   # headliners tour months out; the row looks that far even if the listing stops sooner
         "feat_prefer_image": True,
         "search_ph": "Comics, shows, clubs…", "venue_title": "Club / Venue", "map_title": "Club Map",
-        "mob": "Filter Comedy Shows", "fallback_venue": "NYC Comedy Club", "more": "Load More Shows",
+        "mob": "Filter Comedy Shows", "fallback_venue": "NYC Comedy Club", "more": "More shows",
         "disclaimer": "*Lineups and showtimes are subject to change. Click through to confirm with the club.",
         "free_lbl": "Free shows only", "soldout_lbl": "Hide sold-out shows",
     },
@@ -230,7 +230,7 @@ PROFILES = {
         "big_rooms": None, "big_tag": "", "feat_price": None, "feat_skip_style": None,
         "feat_prefer_image": True,
         "search_ph": "Artists, venues, genres…", "venue_title": "Venue", "map_title": "Venue Map",
-        "mob": "Filter Concerts", "fallback_venue": "NYC Venue", "more": "Load More Shows",
+        "mob": "Filter Concerts", "fallback_venue": "NYC Venue", "more": "More shows",
         "disclaimer": "*Lineups and set times change. Click through to confirm with the venue.",
         "free_lbl": "Free shows only", "soldout_lbl": "Hide sold-out shows",
     },
@@ -244,7 +244,7 @@ PROFILES = {
         # and weekly nights stay in the listing.
         "feat_days": 60, "feat_small_room_price": 25, "feat_skip_weekly": True, "feat_prefer_image": True,
         "search_ph": "DJs, parties, clubs…", "venue_title": "Club / Venue", "map_title": "Club Map",
-        "mob": "Filter DJ Nights", "fallback_venue": "NYC Club", "more": "Load More",
+        "mob": "Filter DJ Nights", "fallback_venue": "NYC Club", "more": "More nights",
         "disclaimer": "*Lineups and set times change. Click through to confirm with the venue.",
         "free_lbl": "Free / no cover only", "soldout_lbl": "Hide sold-out nights",
     },
@@ -255,7 +255,7 @@ PROFILES = {
         "big_rooms": None, "big_tag": "Market", "feat_price": None, "feat_skip_style": None,
         "feat_prefer_image": True,
         "search_ph": "Markets, fleas, craft fairs…", "venue_title": "Location / Market", "map_title": "Market Map",
-        "mob": "Filter Markets", "fallback_venue": "NYC Market", "more": "Load More Markets",
+        "mob": "Filter Markets", "fallback_venue": "NYC Market", "more": "More markets",
         "disclaimer": "*Hours and vendor lineups can change with weather. Click through to confirm.",
         "free_lbl": "Free entry only", "soldout_lbl": "Hide sold-out events",
     },
@@ -266,7 +266,7 @@ PROFILES = {
         "big_rooms": None, "big_tag": "Featured", "feat_price": None, "feat_skip_style": None,
         "feat_prefer_image": True,
         "search_ph": "Storytimes, museums, parks…", "venue_title": "Venue / Library", "map_title": "Family Map",
-        "mob": "Filter Family Events", "fallback_venue": "NYC Family Venue", "more": "Load More Events",
+        "mob": "Filter Family Events", "fallback_venue": "NYC Family Venue", "more": "More events",
         "disclaimer": "*Times and age ranges can change. Click through to confirm with the venue.",
         "free_lbl": "Free events only", "soldout_lbl": "Hide sold-out events",
     },
@@ -277,7 +277,7 @@ PROFILES = {
         "big_rooms": None, "big_tag": "Stage", "feat_price": None, "feat_skip_style": None,
         "feat_prefer_image": True,
         "search_ph": "Shows, musicals, theaters…", "venue_title": "Theater / Venue", "map_title": "Theater Map",
-        "mob": "Filter Theater Shows", "fallback_venue": "NYC Theater", "more": "Load More Shows",
+        "mob": "Filter Theater Shows", "fallback_venue": "NYC Theater", "more": "More shows",
         "disclaimer": "*Showtimes and casting are subject to change. Click through to confirm with the box office.",
         "free_lbl": "Free shows only", "soldout_lbl": "Hide sold-out shows",
     },
@@ -287,7 +287,7 @@ PROFILES = {
         "eyebrow": "Top Editor's Picks · Upcoming", "feat_label": "top picks",
         "big_rooms": None, "big_tag": "Highlight", "feat_price": None, "feat_skip_style": None, "feat_prefer_image": True,
         "search_ph": "Concerts, theater, comedy, markets…", "venue_title": "Venue", "map_title": "Highlights Map",
-        "mob": "Filter Highlights", "fallback_venue": "NYC Venue", "more": "Load More Highlights",
+        "mob": "Filter Highlights", "fallback_venue": "NYC Venue", "more": "More highlights",
         "disclaimer": "*Lineups, times, and ticket availability can change. Click through to confirm with the venue.",
         "free_lbl": "Free picks only", "soldout_lbl": "Hide sold-out events",
     },
@@ -649,11 +649,6 @@ a.ch-feat-media:hover img {{ transform: scale(1.03); }}
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }}
 .ch-more-wrap {{ text-align: center; margin-top: 20px; }}
-.ch-more-btn {{
-  padding: 10px 26px; border-radius: 999px; border: 0;
-  background: var(--c-red); color: #fff; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
-}}
-.ch-more-btn:hover {{ background: var(--c-red-hover); }}
 .ch-empty {{
   background: var(--c-surface); border: 1px solid var(--c-border); border-radius: 12px;
   padding: 28px 18px; text-align: center; color: var(--c-muted);

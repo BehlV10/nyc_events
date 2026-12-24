@@ -692,7 +692,7 @@ def render_body(events, city_of, is_free_fn, files_out=None, limit=CARD_LIMIT, s
             '<button type="button" class="dp-link" id="dp-reset" hidden>Clear filters</button>'
             '<button type="button" class="dp-link" id="dp-copy">Copy this list</button></p></div>'
             f'<div id="dp-list">{first}</div>'
-            f'<p class="dp-more"><button type="button" class="ch-more-btn" id="dp-more"{"" if shown < len(parties) else " hidden"}>Show more nights</button></p></div>'
+            f'<p class="dp-more"><button type="button" class="ch-more-btn" id="dp-more"{"" if shown < len(parties) else " hidden"}>More nights</button></p></div>'
             '<div class="dp-month-col"><div id="dp-month"></div></div>'
             '<aside class="dp-map-col"><div id="dp-map" aria-label="Map of dance parties"></div><p class="dp-map-note" id="dp-map-note"></p></aside></div>'
             f'{faq_html()}{tail}')
