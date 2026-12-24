@@ -164,6 +164,7 @@ FC_CSS = """
 /* Plain list hubs (theater, music): follow the page's own light/dark colors */
 .fc-wrap.fc-list { --fc-bg:var(--bg); --fc-card:var(--card); --fc-text:var(--fg); --fc-muted:var(--muted);
   --fc-accent:var(--accent); --fc-accent-text:#fff; margin:22px auto 0; max-width:1100px; }
+html:not([data-theme="light"]) .fc-wrap.fc-list { --fc-accent-text:#0c0e14; }
 .fc-list .fc-card { border-color:var(--border); }
 .fc-list .fc-arrow { border-color:var(--border); background:var(--card); color:var(--fg); }
 .fc-list .fc-ph { background:linear-gradient(135deg, color-mix(in srgb, var(--accent) 22%, var(--card)), var(--card)); }

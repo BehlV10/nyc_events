@@ -786,7 +786,9 @@ _MARKETS_CSS = """
   .mk-k-farmers { background: #e8f3e6; color: #2f6f4f; } .mk-k-holiday { background: #fbe6e2; color: #a8321f; }
   .mk-k-flea { background: #efe7f6; color: #5d3f8a; } .mk-k-craft { background: #fdf0d8; color: #8a5a10; }
   .mk-k-festival { background: #e3eef8; color: #2d5d8a; }
-  .mk-dist-badge { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 999px; background: #e8f3e6; color: #2f6f4f; border: 1px solid #c2e2be; }
+  .mk-dist-badge[hidden] { display: none; }
+  .markets-hub .badge-price { max-width: 180px; overflow: hidden; text-overflow: ellipsis; }
+  .mk-dist-badge:not([hidden]) { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 999px; background: #e8f3e6; color: #2f6f4f; border: 1px solid #c2e2be; }
   .markets-hub .badge-free {
     display: inline-flex;
     align-items: center;

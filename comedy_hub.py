@@ -351,7 +351,7 @@ _BRICK_SVG = (
 
 COMEDY_CSS = f"""
 body.comedy-hub {{
-  --c-red: #E72C21;
+  --c-red: #DC281D;
   --c-red-hover: #C91F1A;
   --c-amber: #F59E0B;
   --c-amber-text: #F59E0B;
@@ -371,7 +371,7 @@ html[data-theme="light"] body.comedy-hub {{
   --c-surface-2: #f1f5f9;
   --c-border: #e2e8f0;
   --c-fg: #111827;
-  --c-muted: #64748b;
+  --c-muted: #5b6779;
   --c-amber-text: #b45309;
 }}
 body.comedy-hub main {{ max-width: none; padding: 0 0 56px; }}
@@ -380,9 +380,9 @@ body.comedy-hub main {{ max-width: none; padding: 0 0 56px; }}
 body.comedy-hub.ch-music {{ --c-red: #6d4aff; --c-red-hover: #5835ee; --c-accent-rgb: 109,74,255; }}
 body.comedy-hub.ch-edm {{ --c-red: #c026d3; --c-red-hover: #a21caf; --c-accent-rgb: 192,38,211; }}
 body.comedy-hub.ch-markets {{ --c-red: #c2410c; --c-red-hover: #9a3412; --c-accent-rgb: 194,65,12; }}
-body.comedy-hub.ch-kids {{ --c-red: #0284c7; --c-red-hover: #0369a1; --c-accent-rgb: 2,132,199; }}
+body.comedy-hub.ch-kids {{ --c-red: #0276b3; --c-red-hover: #0369a1; --c-accent-rgb: 2,132,199; }}
 body.comedy-hub.ch-theater {{ --c-red: #be123c; --c-red-hover: #9f1239; --c-accent-rgb: 190,18,60; }}
-body.comedy-hub.ch-highlights {{ --c-red: #d97706; --c-red-hover: #b45309; --c-accent-rgb: 217,119,6; }}
+body.comedy-hub.ch-highlights {{ --c-red: #b45309; --c-red-hover: #92400e; --c-accent-rgb: 217,119,6; }}
 .ch-music .ch-hero {{
   background: radial-gradient(ellipse 70% 90% at 50% 0%, rgba(109,74,255,0.32) 0%, rgba(236,72,153,0.10) 45%, #0c0a16 100%);
 }}
@@ -532,6 +532,10 @@ a.ch-feat-media:hover img {{ transform: scale(1.03); }}
   display: grid; grid-template-columns: 270px minmax(0, 1fr);
   gap: 24px; align-items: start;
 }}
+/* Boxes some guides put between the hero and the list: lined up with the list, not the window */
+.comedy-hub main > .fm-teaser, .comedy-hub main > .td-board {{
+  box-sizing: border-box; width: min(1220px, calc(100% - 40px)); margin: 22px auto 0;
+}}
 .ch-mob-bar {{ display: none; padding: 12px 14px 0; max-width: 1260px; margin: 0 auto; }}
 .ch-mob-btn {{
   width: 100%; padding: 10px 14px; border-radius: 10px;
@@ -579,7 +583,8 @@ a.ch-feat-media:hover img {{ transform: scale(1.03); }}
   display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px;
   margin-bottom: 10px;
 }}
-.ch-feed-count {{ font-size: 13.5px; color: var(--c-muted); font-weight: 600; }}
+/* Shrinks before "Near me" would drop to a line of its own on phones */
+.ch-feed-count {{ flex: 1 1 130px; min-width: 0; font-size: 13.5px; color: var(--c-muted); font-weight: 600; }}
 .ch-day-hdr {{
   font-family: 'Fredoka', system-ui, sans-serif;
   font-size: 20px; font-weight: 700; margin: 24px 0 10px; padding-bottom: 6px;
@@ -611,7 +616,7 @@ a.ch-feat-media:hover img {{ transform: scale(1.03); }}
 .ch-card-meta {{ font-size: 13px; color: var(--c-muted); margin: 0; }}
 .ch-card-time {{ font-weight: 700; color: var(--c-amber-text); }}
 .ch-venue-btn {{
-  background: none; border: 0; padding: 0; font: inherit; color: var(--c-fg); font-weight: 600; cursor: pointer;
+  background: none; border: 0; padding: 0; font: inherit; color: var(--c-fg); font-weight: 600; cursor: pointer; text-align: left;
 }}
 .ch-venue-btn:hover {{ color: var(--c-red); text-decoration: underline; }}
 .ch-venue-page {{ color: var(--c-muted); font-size: 12.5px; text-decoration: underline; text-underline-offset: 2px; }}
@@ -673,6 +678,7 @@ a.ch-feat-media:hover img {{ transform: scale(1.03); }}
 .ch-layout ~ .hub-more-guides, main > .hub-more-guides {{ max-width: 1260px; margin: 40px auto 0; padding: 24px 20px 0; }}
 
 @media (max-width: 900px) {{
+  .comedy-hub main > .fm-teaser, .comedy-hub main > .td-board {{ width: calc(100% - 28px); }}
   .ch-mob-bar {{ display: block; }}
   .ch-layout {{ grid-template-columns: minmax(0, 1fr); padding: 0 14px; margin-top: 12px; }}
   .ch-sidebar {{ display: none; position: static; max-height: none; }}

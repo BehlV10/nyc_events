@@ -23,7 +23,7 @@ PAGE_DESCRIPTION = ("A free weekly email with the best things to do in New York 
 # --- Footer box (every page) ---
 
 _BOX_CSS = """
-.nl-signup { max-width:600px; margin:0 auto 22px; padding:18px 20px; border-radius:18px; text-align:center;
+.nl-signup { box-sizing:border-box; width:min(600px, calc(100% - 32px)); margin:0 auto 22px; padding:18px 20px; border-radius:18px; text-align:center;
              background:linear-gradient(135deg, rgba(93,155,255,.16), rgba(255,216,102,.12));
              border:1px solid rgba(93,155,255,.35); }
 .nl-signup h2 { font-size:18px; margin:0 0 4px; color:var(--fg, #eef1f8); }

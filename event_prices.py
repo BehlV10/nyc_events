@@ -16,14 +16,28 @@ NIGHT_CATEGORIES = ("clubbing", "party", "music", "dance", "lgbtq", "community",
 _NOT_A_PRICE = re.compile(r"(?i)^(?:item min\.?|(?:live band|latin dance|dance (?:class|lesson)|practice social)\b[^$\d]*)$")
 
 
+# "EUR 205.50": resale links priced for visitors in Europe, for shows sold in dollars. No rate to turn them into
+# dollars honestly, so the listing goes without a price and its ticket link has the real one.
+_FOREIGN_PRICE = re.compile(r"^(?:from\s+)?(?:(?:EUR|GBP|CAD|AUD|CHF|JPY|INR|MXN)\b|[€£¥₹])\s*\d|^\d[\d.,]*\s*(?:(?:EUR|GBP)\b|[€£])", re.I)
 _NOT_ENTRY = re.compile(r"(?i)\b(?:vip|tables?|booths?|bottles?|parking|coat ?check|donation)\b")
+
+
+def _price_from_markup(text):
+    """"$24–109" out of a price field that holds a block of HTML (NYU's ticket table), or None."""
+    import scrapers as S
+    amounts = sorted(float(a.replace(",", "")) for a in re.findall(r"\$\s?(\d[\d,]*(?:\.\d{1,2})?)", text.split("Save $")[0]))
+    return S._format_price_range(amounts[0], amounts[-1]) if amounts else None
 
 
 def drop_non_prices(results):
     n = 0
     for r in results:
         for e in r.get("events") or []:
-            if _NOT_A_PRICE.match(str(e.get("price") or "").strip()):
+            if "<" in str(e.get("price") or ""):
+                e["price"] = _price_from_markup(e["price"])
+                n += 1
+            price = str(e.get("price") or "").strip()
+            if _NOT_A_PRICE.match(price) or _FOREIGN_PRICE.match(price):
                 e["price"] = None
                 n += 1
     return n

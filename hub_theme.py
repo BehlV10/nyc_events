@@ -139,6 +139,7 @@ MORE_CSS = """
 
 SITE_CSS = MORE_CSS + """
   .skip-link { position:absolute; left:-9999px; top:0; z-index:1000; background:var(--accent); color:#0c0e14; padding:12px 18px; border-radius:0 0 10px 0; font-weight:700; }
+  [data-theme="light"] .skip-link { color:#ffffff; }
   .skip-link:focus { left:0; }
   main:focus { outline:none; }
   :focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
@@ -340,6 +341,9 @@ STYLE_CSS["markets"] = """
   @media (max-width: 680px) { [data-theme="dark"] .mk-time-col { border-bottom-color:#3a2e26; } }
 """
 
+# /holiday/ is drawn by markets_hub in the markets style, plus holiday_hub's own kinds
+STYLE_CSS["holiday"] = STYLE_CSS["markets"]
+
 # Film: designed dark (cinema gold). It already uses the shared palette, so light mode only needs the
 # hard-coded dark borders and the gold deepened for white.
 STYLE_CSS["film"] = """
@@ -350,7 +354,7 @@ STYLE_CSS["film"] = """
   [data-theme="light"] .film-day-tab, [data-theme="light"] .film-search, [data-theme="light"] .film-chip,
   [data-theme="light"] .film-kind, [data-theme="light"] .film-card, [data-theme="light"] .film-time { border-color:var(--border); }
   [data-theme="light"] .film-day-tab.active { background:#fdf0d5; }
-  [data-theme="light"] .film-chip.active, [data-theme="light"] .film-kind.active { color:#fff; }
+  [data-theme="light"] .film-chip.active, [data-theme="light"] .film-kind.active { background:#8a5a0a; border-color:#8a5a0a; color:#fff; }
   [data-theme="light"] .film-card.film-special { border-color:#e8c98a; }
-  [data-theme="light"] .film-tag { background:#fdf0d5; }
+  [data-theme="light"] .film-tag, [data-theme="light"] .film-tag strong { background:#fdf0d5; color:#7a4a05; }
 """
