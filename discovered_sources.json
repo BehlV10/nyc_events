@@ -1481,7 +1481,160 @@
       "default_category": "gaming",
       "added": "2026-12-23",
       "category": "gaming",
-      "check": "Live NYC + Yonkers Pokemon GO community meetups (Flushing, Forest Hills, Midtown, Brooklyn, Bronx, Staten Island, Yonkers) with direct Campfire meetup links"
+      "check": "Live NYC + Lower Westchester Pokemon GO community meetups (Flushing, Forest Hills, Midtown, Brooklyn, Bronx, Staten Island, Yonkers, White Plains, New Rochelle) with direct Campfire meetup links"
+    },
+    {
+      "name": "The Merry Meeple (own calendar)",
+      "venue": "The Merry Meeple",
+      "venue_name": "The Merry Meeple",
+      "url": "https://themerrymeeple.com/events/",
+      "scraper": "jsonld",
+      "default_category": "gaming",
+      "category": "gaming",
+      "added": "2026-12-23",
+      "check": "Fort Greene, Brooklyn; board game cafe, card games, and D&D tables at 709 Fulton St"
+    },
+    {
+      "name": "Next Move Cafe (own calendar)",
+      "venue": "Next Move Cafe",
+      "venue_name": "Next Move Cafe",
+      "url": "https://calendar.google.com/calendar/ical/c_2615d6df03f235e73b08a9964d653717c370490ad4529c5b12422248a1110427%40group.calendar.google.com/public/basic.ics",
+      "scraper": "ical",
+      "default_category": "gaming",
+      "category": "gaming",
+      "links": {
+        "": "https://www.nextmovecafe.com/"
+      },
+      "drop_re": "(?i)\\bclosed\\b|private event",
+      "added": "2026-12-23",
+      "check": "Bensonhurst, Brooklyn; board game cafe and TCG nights at 2059 86th St"
+    },
+    {
+      "name": "Marshall Chess Club (own calendar)",
+      "venue": "Marshall Chess Club",
+      "venue_name": "Marshall Chess Club",
+      "url": "https://calendar.google.com/calendar/ical/admin%40marshallchessclub.org/public/basic.ics",
+      "scraper": "ical",
+      "default_category": "gaming",
+      "category": "gaming",
+      "links": {
+        "": "https://www.marshallchessclub.org/"
+      },
+      "drop_re": "(?i)club closed|\\bclosed\\b",
+      "added": "2026-12-23",
+      "check": "Greenwich Village, Manhattan; chess tournaments and classes at 23 W 10th St"
+    },
+    {
+      "name": "The Corner Bookstore (own calendar)",
+      "venue": "The Corner Bookstore",
+      "venue_name": "The Corner Bookstore",
+      "url": "https://cornerbookstorenyc.com/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "default_category": "books",
+      "category": "books",
+      "added": "2026-12-23",
+      "check": "Carnegie Hill / Upper East Side; author talks and book launches at 1313 Madison Ave"
+    },
+    {
+      "name": "P.I.T. Records and Books (own calendar)",
+      "venue": "P.I.T. Records and Books",
+      "venue_name": "P.I.T. Records and Books",
+      "url": "https://www.propertyistheft.org/events",
+      "scraper": "squarespace",
+      "default_category": "books",
+      "added": "2026-12-23",
+      "check": "Williamsburg, Brooklyn; zine releases, book talks, and workshops at 411 S 5th St"
+    },
+    {
+      "name": "HeightSites (Washington Heights & Inwood)",
+      "venue": "HeightSites",
+      "url": "https://heightsites.com/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "default_category": "community",
+      "require_place": true,
+      "added": "2026-12-23",
+      "check": "Washington Heights & Inwood; hyper-local live jazz bars (Dutch Baby, Penny Jo's, 181 Cabrini), parks, and libraries"
+    },
+    {
+      "name": "Sunny's Bar (own calendar)",
+      "venue": "Sunny's Bar",
+      "venue_name": "Sunny's Bar",
+      "url": "https://tockify.com/api/feeds/ics/sunnysmusic",
+      "scraper": "ical",
+      "default_category": "music",
+      "category": "music",
+      "links": {
+        "": "https://www.sunnysredhook.com/calendar2/"
+      },
+      "drop_re": "(?i)\\bclosed\\b|private party",
+      "added": "2026-12-23",
+      "check": "Red Hook, Brooklyn; live music, bluegrass, and gospel jams at 253 Conover St"
+    },
+    {
+      "name": "Parklife (own calendar)",
+      "venue": "Parklife",
+      "venue_name": "Parklife",
+      "url": "https://parklifebk.com/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "default_category": "nightlife",
+      "drop_re": "(?i)\\bclosed\\b|private event",
+      "added": "2026-12-23",
+      "check": "Gowanus, Brooklyn; bar trivia, Drag Race watch parties, and DJ nights at 636 Degraw St"
+    },
+    {
+      "name": "Kissa Kissa (own calendar)",
+      "venue": "Kissa Kissa",
+      "venue_name": "Kissa Kissa",
+      "url": "https://kissakissa.us/upcoming/",
+      "scraper": "jsonld",
+      "default_category": "music",
+      "category": "music",
+      "added": "2026-12-23",
+      "check": "Crown Heights, Brooklyn; Japanese vinyl jazz listening bar at 667 Franklin Ave"
+    },
+    {
+      "name": "New York Live Arts (own calendar)",
+      "venue": "New York Live Arts",
+      "venue_name": "New York Live Arts",
+      "url": "https://newyorklivearts.org/programs/",
+      "scraper": "html_cards",
+      "kwargs": {
+        "link_re": "/event/"
+      },
+      "default_category": "dance",
+      "category": "dance",
+      "added": "2026-12-23",
+      "check": "Chelsea, Manhattan; contemporary dance performances at 219 W 19th St"
+    },
+    {
+      "name": "Noble Maritime Collection (own calendar)",
+      "venue": "Noble Maritime Collection",
+      "venue_name": "Noble Maritime Collection",
+      "url": "https://noblemaritime.org/events",
+      "scraper": "squarespace",
+      "kwargs": {
+        "venue": "Noble Maritime Collection",
+        "address": "1000 Richmond Terrace, Staten Island, NY 10301"
+      },
+      "default_category": "art",
+      "category": "art",
+      "added": "2026-12-24",
+      "check": "Snug Harbor, Staten Island; workshops, sea shanty sessions, gallery walks (10 upcoming)"
+    },
+    {
+      "name": "Delia's Lounge & Restaurant (own calendar)",
+      "venue": "Delia's Lounge & Restaurant",
+      "venue_name": "Delia's Lounge & Restaurant",
+      "url": "https://www.deliaslounge.com/new-events-2",
+      "scraper": "squarespace",
+      "kwargs": {
+        "venue": "Delia's Lounge & Restaurant",
+        "address": "9224 3rd Ave, Brooklyn, NY 11209"
+      },
+      "default_category": "nightlife",
+      "category": "nightlife",
+      "added": "2026-12-24",
+      "check": "Bay Ridge, Brooklyn; karaoke nights, live music, and holiday parties at 9224 3rd Ave"
     }
   ],
   "pending": [
