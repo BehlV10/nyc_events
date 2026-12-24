@@ -9040,6 +9040,8 @@ def _luma_entry_to_event(entry, now, default_category="community"):
 # Luma calendars to follow. Seeded by hand; scrape_luma and other sources' lu.ma links add more
 # (cached), so new NYC organizers on Luma get picked up without code changes.
 LUMA_CALENDAR_SEEDS = {
+    "cal-kmyWUIihs0feuCw": "Bio-Health Athletic Club",
+    "cal-2iTl5qv3QIttSr5": "mobius (run and fitness club)",
     "cal-kg8nCyYpt6LUZ89": "Context Engineering Guild of New York City",
     "cal-v16GxkbCbT7bTxk": "Higgsfield AI",
     "cal-k16J0uoB4bUd2M9": "Databento",
@@ -9057,6 +9059,14 @@ LUMA_CALENDAR_SEEDS = {
     "cal-Q8l315UsVMWb6h6": "Reading Rhythms NYC (Kollectiv, Astoria)",
     "cal-XcMpy1tLcMbeoah": "letters for later (The Rabbit Books and Bar)",
     "cal-PzcaDOjPfZD7GpC": "Tech Incubator at Queens College (Flushing)",
+    "cal-cPUxi8DGMTg7lZF": "Deja Brew Cafe (Richmond Hill)",
+    "cal-j2YE4qx9tjAPD8K": "Elm Roastery (Elmhurst)",
+    "cal-tfG5r5QDO8uZrQT": "Mimi Circle (Long Island City)",
+    "cal-0qnDHnKDwXsjDLh": "soft(spaces) (South Bronx)",
+    "cal-YyAIQ5oRKlHZPF8": "NYC Disc Golf (Highland Park)",
+    "cal-U7KGMwCAA2v4w5g": "The Collaboratory (Astoria)",
+    "cal-6BTpkiNCZaLsB3T": "Mosaic of Ideas (Astoria)",
+    "cal-TBQVZki7Wd086Ah": "The Nest / Queens Neighborhood Nest (Astoria)",
 }
 LUMA_CALENDARS_CACHE_PATH = os.path.join(CACHE_DIR, "luma_calendars.json")
 # Every calendar we know (seeds + discovered, ~370 in Dec 2026). Reading only the first 80 left
@@ -9106,7 +9116,16 @@ def _remember_luma_calendar(cal):
         _LUMA_DISCOVERED[api_id] = name
 
 
-_NYC_HIDDEN_LOC_RE = re.compile(r"\b(new york|manhattan|brooklyn|queens|bronx|staten island|nyc|soho|tribeca|flatiron|midtown|williamsburg|dumbo|chelsea|east village|west village|lower east side)\b", re.I)
+_NYC_HIDDEN_LOC_RE = re.compile(
+    r"\b(new york|manhattan|brooklyn|queens|bronx|staten island|nyc|soho|tribeca|flatiron|midtown|"
+    r"williamsburg|dumbo|chelsea|east village|west village|lower east side|nolita|chinatown|fidi|"
+    r"financial district|hell'?s kitchen|upper east side|upper west side|harlem|washington heights|inwood|"
+    r"astoria|long island city|sunnyside|woodside|jackson heights|forest hills|flushing|ridgewood|"
+    r"bushwick|greenpoint|park slope|prospect heights|crown heights|bed-?stuy|fort greene|clinton hill|"
+    r"cobble hill|carroll gardens|boerum hill|gowanus|red hook|sunset park|bay ridge|flatbush|"
+    r"mott haven|riverdale)\b",
+    re.I,
+)
 _ONLINE_LOC_RE = re.compile(r"\b(online|virtual|zoom|webinar|livestream|remote)\b", re.I)
 
 
@@ -11762,6 +11781,115 @@ def scrape_heylo_club(url, ua, community_id, api_key, venue=None, address=None, 
         events.append(e)
     return events
 
+
+
+HEYLO_CLUBS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "heylo_run_clubs.json")
+_RUN_WORDS_RE = re.compile(r"\brun(?:s|ners?|ning)?\b|track club", re.I)
+
+
+def _heylo_page_data(url, ua, kind):
+    """The record a public Heylo page carries for itself ("groupPage" or "event")."""
+    resp = _SESSION.get(url, headers={"User-Agent": ua or UA_CHROME}, timeout=20)
+    resp.raise_for_status()
+    blob = re.search(r'<script id="__NEXT_DATA__"[^>]*>(.*?)</script>', resp.text, re.S)
+    if not blob:
+        return {}
+    queries = json.loads(blob.group(1))["props"]["pageProps"].get("dehydratedState", {}).get("queries") or []
+    for q in queries:
+        if (q.get("queryKey") or [None])[0] == kind:
+            return q.get("state", {}).get("data") or {}
+    return {}
+
+
+def scrape_heylo_groups(url, ua, path=HEYLO_CLUBS_FILE, days=30, per_club=8):
+    """Public runs of the clubs in heylo_run_clubs.json, from their Heylo pages. Each run's own page says
+    where it meets; one that hides the place, or meets outside the city, is left out."""
+    with open(path, encoding="utf-8") as f:
+        clubs = json.load(f)["clubs"]
+    now = datetime.now(timezone.utc)
+    until = now + timedelta(days=days)
+    events, seen, failed = [], set(), 0
+    for club in clubs:
+        try:
+            rows = _heylo_page_data(f"https://www.heylo.com/g/{club['id']}", ua, "groupPage").get("events") or []
+        except Exception:
+            failed += 1
+            continue
+        upcoming = sorted((datetime.fromtimestamp(r["timestamp"] / 1000, tz=timezone.utc), r["id"])
+                          for r in rows if r.get("id") and r.get("timestamp"))
+        for dt, event_id in [u for u in upcoming if now <= u[0] <= until][:per_club]:
+            page = f"https://www.heylo.com/event/{event_id}"
+            try:
+                ev = _heylo_page_data(page, ua, "event").get("event") or {}
+            except Exception:
+                continue
+            place = ev.get("locationData") or {}
+            label = re.sub(r"^[A-Z0-9]{4}\+[A-Z0-9]{2,3}\s+", "", (place.get("label") or "").strip())
+            title = " ".join(html.unescape(ev.get("name") or "").split())
+            if (not title or not label or ev.get("locationHidden") or ev.get("isVisibleToPublic") is False
+                    or not _near_nyc({"lat": place.get("lat"), "lng": place.get("long"), "name": title, "venue": label})):
+                continue
+            name = club["name"]
+            if name.lower() not in title.lower():
+                title = f"{name}: {title}"
+            if (title.lower(), dt) in seen:
+                continue
+            seen.add((title.lower(), dt))
+            events.append({"name": title[:120], "date": dt.isoformat(), "url": page, "venue": label.split(",")[0],
+                           "address": label, "price": None, "category": "sports"})
+    if clubs and failed == len(clubs):
+        raise RuntimeError("no Heylo club page could be read")
+    return events
+
+
+def scrape_ical_starts(url, ua, name, page, places=None, skip_re=None):
+    """A club's own calendar, each run named for the club and given the place it starts.
+    places: (pattern, venue, address) for a calendar that says where only in its notes, first match wins.
+    Without places the location field is used. A run that names no place is left out."""
+    events = []
+    for ev in scrape_ical(url, ua, page=page, skip_re=skip_re):
+        notes = ev.pop("description", "") or ""
+        if places:
+            found = next(((v, a) for pattern, v, a in places if re.search(pattern, notes, re.I)), None)
+        else:
+            found = (ev["address"].split(",")[0].strip(), ev["address"]) if ev.get("address") else None
+        if found:
+            events.append({**ev, "name": f"{name}: {ev['name']}", "venue": found[0], "address": found[1]})
+    return events
+
+
+_BDBR_RUN_RE = re.compile(r"(Tuesday|Thursday|Saturday|Sunday) (Community Run|Track Speed|Trail Run|Long Run)\b")
+
+
+def scrape_boogie_down_runners(url, ua, weeks=4):
+    """Boogie Down Bronx Runners' weekly runs, read from their own site. Their runs page and calendar page
+    disagree about some start times; a run is listed only while the two give the same one."""
+    def text_of(u):
+        resp = _SESSION.get(u, headers={"User-Agent": ua or UA_CHROME}, timeout=20)
+        resp.raise_for_status()
+        soup = BeautifulSoup(resp.text, "html.parser")
+        return " ".join(soup.get_text(" ", strip=True).split())
+
+    runs, calendar = text_of(url), text_of(urljoin(url, "/calendar"))
+    detail = {}
+    for m in re.finditer(_BDBR_RUN_RE.pattern + r"(?:(?!\U0001F552).){0,120}\U0001F552 (\d{1,2}:\d\d [AP]M) \U0001F4CD (.*?) \U0001F4CF", runs):
+        detail[(m[1], m[2])] = (m[3].replace(" ", "").lower(), m[4].strip())
+    today = datetime.now(EASTERN)
+    days = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
+    events = []
+    for (day, kind), (at, place) in detail.items():
+        listed = re.search(rf"{day} {kind} Every {day} (\d{{1,2}}:\d\d[ap]m)", calendar)
+        if not listed or listed[1] != at:
+            continue
+        clock = datetime.strptime(at.upper(), "%I:%M%p")
+        first = today.date() + timedelta(days=(days.index(day) - today.weekday()) % 7)
+        for week in range(weeks):
+            d = first + timedelta(weeks=week)
+            dt = datetime(d.year, d.month, d.day, clock.hour, clock.minute, tzinfo=EASTERN)
+            if dt > today and not _recurring_cancelled("Boogie Down Bronx Runners")(d):
+                events.append({"name": f"Boogie Down Bronx Runners: {day} {kind}", "date": dt.astimezone(timezone.utc).isoformat(),
+                               "url": url, "venue": place, "address": f"{place}, Bronx, NY", "price": None, "category": "sports"})
+    return events
 
 
 def scrape_davis_center(url, ua, venue="Davis Center at the Harlem Meer", address="1067 Fifth Ave, New York, NY 10029"):
@@ -17016,7 +17144,9 @@ def _partiful_entry(ev, fallback_url):
     loc = ev.get("locationInfo") or {}
     maps = loc.get("mapsInfo") or {}
     addr_lines = maps.get("addressLines")
-    first_addr = str(addr_lines[0]).strip() if isinstance(addr_lines, list) and addr_lines and str(addr_lines[0]).strip() else ""
+    if not addr_lines and loc.get("type") == "freeform" and str(loc.get("value") or "").strip():
+        addr_lines = [str(loc["value"]).strip()]  # a typed-in address
+    first_addr = str(addr_lines[0]).split(",")[0].strip() if isinstance(addr_lines, list) and addr_lines else ""
     vname = (
         loc.get("displayName")
         or maps.get("name")
@@ -17071,11 +17201,12 @@ def _save_partiful_cache(path, cache, now_ts):
         pass
 
 
-def scrape_partiful(url, ua, detail_limit=None, cache_path=None):
+def scrape_partiful(url, ua, detail_limit=None, cache_path=None, own_profile=False):
     """Partiful public NYC events: the city explore feed, plus organizer profiles and single
     event pages listed in partiful_sources.json. Host-profile listings omit locationInfo and
     description, so upcoming ones are enriched from /e/<id> (cached on disk, capped per run,
-    and paced by HOST_POLICY['partiful.com'])."""
+    and paced by HOST_POLICY['partiful.com']). own_profile: url is one venue's profile, read on
+    its own and as far ahead as the site lists; an event that still gives no street is dropped."""
     headers = {"User-Agent": ua or UA_CHROME, "Accept": "text/html,application/xhtml+xml,*/*;q=0.8"}
     limit = PARTIFUL_DETAIL_LIMIT if detail_limit is None else detail_limit
     cpath = cache_path or PARTIFUL_EVENT_CACHE_PATH
@@ -17088,7 +17219,9 @@ def scrape_partiful(url, ua, detail_limit=None, cache_path=None):
     cache_dirty = False
     detail_fetches = 0
 
-    for target_url in _get_partiful_targets(url):
+    if own_profile:
+        detail_cutoff_iso = (now + timedelta(days=HORIZON_DAYS)).isoformat()
+    for target_url in [url] if own_profile else _get_partiful_targets(url):
         try:
             props = _partiful_page_props(target_url, headers)
         except Exception:
@@ -17131,6 +17264,9 @@ def scrape_partiful(url, ua, detail_limit=None, cache_path=None):
                     enriched = _partiful_entry(detail_ev, entry["url"])
                     if enriched:
                         entry = enriched
+            if own_profile and not entry.get("address"):
+                seen.discard(key)
+                continue
             events.append(entry)
     if cache_dirty and cache is not None:
         _save_partiful_cache(cpath, cache, time.time())
@@ -21365,6 +21501,18 @@ DIRECT_CALENDARS = [
      "default_category": "fitness", "kwargs": {"venue": "Dyckman Run Club", "address": "Quisqueya Plaza, Dyckman St & Broadway, New York, NY 10040"}},
     {"name": "Harlem Run (Heylo)", "url": "https://www.heylo.com/g/5b9db4eb-7d82-4461-a023-611fa585fd77", "ua": UA_CHROME, "scraper": scrape_heylo_club,
      "default_category": "fitness", "kwargs": {"community_id": "5b9db4eb-7d82-4461-a023-611fa585fd77", "api_key": "5a424074-c231-4e21-9c00-248fe6c1341f", "venue": "Harlem Run", "address": "18 Mt Morris Park W, New York, NY 10027"}},
+    {"name": "Run Clubs (Heylo)", "url": "https://www.heylo.com/", "ua": UA_CHROME, "scraper": scrape_heylo_groups,
+     "default_category": "sports", "kwargs": {}},
+    {"name": "Front Runners New York (own calendar)", "url": "https://calendar.google.com/calendar/ical/calendar%40frny.org/public/basic.ics", "ua": UA_CHROME, "scraper": scrape_ical_starts,
+     "default_category": "sports", "kwargs": {"name": "Front Runners New York", "skip_re": r"members only", "page": "https://frny.org/calendar"}},
+    {"name": "Crown Heights Running Club (own calendar)", "url": "https://calendar.google.com/calendar/ical/c_8a3bf046909974a02a68d344dd49c3e04c1016fa34f7ab5544155c7d2ed4e026%40group.calendar.google.com/public/basic.ics", "ua": UA_CHROME,
+     "scraper": scrape_ical_starts, "default_category": "sports", "kwargs": {"name": "Crown Heights Running Club", "page": "https://crownheightsrunningclub.nyc/",
+         "places": [(r"Franklin Ave.{0,5}Eastern Parkway", "Franklin Ave & Eastern Parkway", "Franklin Ave & Eastern Pkwy, Brooklyn, NY 11238"),
+                    (r"Grand Army Plaza", "Grand Army Plaza", "Grand Army Plaza, Brooklyn, NY 11238")]}},
+    {"name": "Boogie Down Bronx Runners (own site)", "url": "https://www.boogiedownbronxrunners.org/runs", "ua": UA_CHROME, "scraper": scrape_boogie_down_runners,
+     "default_category": "sports", "kwargs": {}},
+    {"name": "StartLine Runners (Eventbrite)", "url": "https://www.eventbrite.com/api/v3/organizers/31156520587/events/", "ua": UA_CHROME, "scraper": scrape_eventbrite_organizer,
+     "default_category": "sports", "kwargs": {}},
     {"name": "Davis Center at the Harlem Meer (own calendar)", "url": "https://daviscenter.centralparknyc.org/calendar", "ua": UA_CHROME, "scraper": scrape_davis_center,
      "default_category": "outdoors", "kwargs": {}},
     {"name": "NYC Bird Alliance (own calendar)", "url": "https://neon-calendar-widget.vercel.app/api/events", "ua": UA_CHROME, "scraper": scrape_nyc_bird_alliance,
@@ -22074,6 +22222,25 @@ def scrape_qpac(url, ua):
     return _dedupe_future(calendar_readers.parse_qpac(fetch_text(url, headers={"User-Agent": ua})[1], url))
 
 
+def scrape_partiful_venue(url, ua):
+    """One venue's Partiful profile (Malikah). Its own cache file: "Partiful NYC" writes the shared one."""
+    return scrape_partiful(url, ua, own_profile=True, cache_path=os.path.join(CACHE_DIR, "_partiful_venues.json"))
+
+
+def scrape_grove34(url, ua):
+    """Grove 34: each show on the home page, with the time from its own page (calendar_readers.py)."""
+    import calendar_readers
+    get = lambda u: fetch_text(u, headers={"User-Agent": ua})[1]
+    shows = [calendar_readers.parse_grove34_show(get(u), u) for u in calendar_readers.parse_grove34_links(get(url), url)]
+    return _dedupe_future([e for e in shows if e])
+
+
+def scrape_ourhouse(url, ua):
+    """Our House (Astoria): the dated blocks of its events page (calendar_readers.py)."""
+    import calendar_readers
+    return _dedupe_future(calendar_readers.parse_ourhouse(fetch_text(url, headers={"User-Agent": ua})[1], url))
+
+
 def scrape_project_tcg(url, ua):
     """Project TCG: Flushing & Queens trading card show calendar (calendar_readers.py)."""
     import calendar_readers
@@ -22133,6 +22300,9 @@ GENERIC_SCRAPERS = {
     "project_tcg": scrape_project_tcg,
     "card_quest": scrape_card_quest,
     "campfire": scrape_campfire_nyc,
+    "grove34": scrape_grove34,
+    "ourhouse": scrape_ourhouse,
+    "partiful_venue": scrape_partiful_venue,
 }
 _DISCOVERED_KWARGS = {"venue", "address", "widget_id", "link_re", "skip_text_re", "own_location",
                       "address_fallback", "drop_zero_price", "site_id", "skip_genres", "genre_venues",
@@ -23974,6 +24144,7 @@ def get_all_events(force=False, soft_deadline_secs=None, failures_path=None):
         _run_pass("event_details", lambda: _fill_event_details(results))
         import event_prices
         _run_pass("non_prices", lambda: event_prices.drop_non_prices(results))
+        _run_pass("stated_charges", lambda: event_prices.use_stated_charges(results))
         _run_pass("missing_prices", lambda: event_prices.fill_missing_prices(results))
     finally:
         _RUN_DEADLINE = None

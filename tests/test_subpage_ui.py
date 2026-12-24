@@ -70,7 +70,7 @@ class DayPages(unittest.TestCase):
     def test_long_parts_fold_but_keep_every_link(self):
         rows = [(ev(f"Show {i}", 20), f"show-{i}") for i in range(40)]
         html = event_pages.render_day_page(DAY, rows, SITE)
-        self.assertIn("<summary>Show 16 more</summary>", html)
+        self.assertIn("<summary>16 more</summary>", html)
         self.assertEqual(len(set(re.findall(r'href="\.\./(show-\d+)/"', html))), 40)
 
     def test_calendar_lines_days_up_with_their_weekday(self):

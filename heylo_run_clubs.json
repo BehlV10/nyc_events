@@ -1,0 +1,221 @@
+{
+ "_doc": "Run clubs read from their public Heylo group pages (scrape_heylo_groups). A club with nothing posted costs one request and lists nothing. Add a club by its group id: heylo.group/<name> redirects to heylo.com/g/<id>. Clubs with a source of their own in scrapers.py stay off this list.",
+ "clubs": [
+  {
+   "id": "70d9da5e-2f36-4daa-bd51-aaeb13f69bd4",
+   "name": "718RUN"
+  },
+  {
+   "id": "7a2031a2-28b7-4b66-864a-549e74dc74ae",
+   "name": "Achilles International"
+  },
+  {
+   "id": "62b8c2ae-daef-4419-9148-6e28cf533d7a",
+   "name": "Ave C Run Club"
+  },
+  {
+   "id": "1176432d-6ad6-4453-a21e-26c8fbf27218",
+   "name": "Bed-Stuy Flyers"
+  },
+  {
+   "id": "c558e884-51f1-4331-b72a-4fc3ad89cfde",
+   "name": "Block 2 Block Run Club"
+  },
+  {
+   "id": "aaea9dc8-dded-4109-99c7-8239b1dc2402",
+   "name": "Blockhouse Run Club"
+  },
+  {
+   "id": "59c0de8e-2633-461b-934e-5dc9d2751e43",
+   "name": "Blockhouse Run Club NYC"
+  },
+  {
+   "id": "25c15562-cf25-4fd0-939c-abfa22070652",
+   "name": "Boogie Down Bronx Runners"
+  },
+  {
+   "id": "c22d81b3-f2ea-4877-918d-04424eeccd8d",
+   "name": "Brasil Run Club"
+  },
+  {
+   "id": "6adfff64-52cf-40e6-b6d1-798d77fc9294",
+   "name": "Bronx Sole"
+  },
+  {
+   "id": "334d43e9-7fc8-4bd7-b113-f49893e81a4b",
+   "name": "BronxRockets"
+  },
+  {
+   "id": "-LjTMzqqUlJi20bHsuzb",
+   "name": "Brooklyn Track Club"
+  },
+  {
+   "id": "569111ae-901d-466d-ad71-3148a4874588",
+   "name": "Brooklyn Tri Club"
+  },
+  {
+   "id": "c2948a2f-ddcf-452d-87cd-3bffbf4694e8",
+   "name": "Chilltown Street Club"
+  },
+  {
+   "id": "2cee7c60-f8b5-486c-bfc2-89cc7723f0bb",
+   "name": "East River Runners"
+  },
+  {
+   "id": "d399e14c-a268-4160-b0b3-ae893b4f5a81",
+   "name": "Fleet Feet NYC"
+  },
+  {
+   "id": "3b1f1abf-6d0e-46d3-8b5c-d40c93d65ff4",
+   "name": "Forest Park Runners"
+  },
+  {
+   "id": "-N0r5fVeKx8HdgyLJlaW",
+   "name": "Fort Greene Runners"
+  },
+  {
+   "id": "-N6uHJ61vcft9rjdsLfo",
+   "name": "Front Runners New York"
+  },
+  {
+   "id": "e413d531-f5de-4706-b119-0880e0034929",
+   "name": "Galloway NYC Running Club"
+  },
+  {
+   "id": "95d0a474-ec47-44d5-8472-312ac87b9f13",
+   "name": "Girls Runnin Collective"
+  },
+  {
+   "id": "371f1db9-0a61-44cd-b3ee-2b73c156808b",
+   "name": "GirlsThatRunn"
+  },
+  {
+   "id": "261da253-f31f-493c-8425-7ab5245be0a9",
+   "name": "Goldfinger Track Club"
+  },
+  {
+   "id": "f9254630-74b9-4467-b111-6b02a5abb124",
+   "name": "Great Hill Track Club"
+  },
+  {
+   "id": "61927886-b0f5-46a3-b64d-7f51bd7ce3d9",
+   "name": "Manhattan Track Club"
+  },
+  {
+   "id": "-N7GpQXAm_DGTnrF4l0d",
+   "name": "Mile High Run Club"
+  },
+  {
+   "id": "6cd39099-9e26-46d9-a902-f94a39b401ae",
+   "name": "Mile Style"
+  },
+  {
+   "id": "b7bf1310-ca40-4d4d-9da5-2b7f4f3c197e",
+   "name": "NewBee Running Club"
+  },
+  {
+   "id": "3ffb3271-fc0f-4027-a695-999339323e3f",
+   "name": "Not So Serious Running Group NYC"
+  },
+  {
+   "id": "70e87f96-51af-4209-9625-4af0ab84cba4",
+   "name": "November Project"
+  },
+  {
+   "id": "november-project-nyc",
+   "name": "November Project NYC"
+  },
+  {
+   "id": "c77bffe0-3780-4f2c-a586-73823620d577",
+   "name": "NYC Sprint Collective"
+  },
+  {
+   "id": "a0f2e668-bd3b-41e3-81c0-27921d8ad092",
+   "name": "OMRC"
+  },
+  {
+   "id": "a9f6d518-868b-4b04-b7a4-ca2e06c2e330",
+   "name": "Pitch And Run"
+  },
+  {
+   "id": "4fc887bc-e1be-4f1c-a39c-5cb5442d5233",
+   "name": "Powerhouse Street Club"
+  },
+  {
+   "id": "c7e11c36-69f5-402b-9510-7a10b226002b",
+   "name": "Recess Run Club"
+  },
+  {
+   "id": "00842a86-e81b-4440-b891-62d6bac3fdb5",
+   "name": "Ridgewood Runners"
+  },
+  {
+   "id": "-N9L2JsfFlI1ThHZ9qUw",
+   "name": "Run For Chinatown"
+  },
+  {
+   "id": "4840474b-e857-4e83-a35d-5b3511934aff",
+   "name": "RunHustleRun"
+  },
+  {
+   "id": "-NCXcidvQ0v2xk5EQSdS",
+   "name": "Slow Girl Run Club"
+  },
+  {
+   "id": "-N6Fdfo5XGF6Ri_W81C3",
+   "name": "South Brooklyn Running Club"
+  },
+  {
+   "id": "c33dfdf9-adb0-42a9-8ac0-546908e7fb93",
+   "name": "Spartan Sundays Run Club"
+  },
+  {
+   "id": "2ff59e4b-a963-4f52-a9bd-17318c0457e0",
+   "name": "Street Miles NYC Run Club"
+  },
+  {
+   "id": "fb210782-b6ee-4976-b0e8-8647aaa27783",
+   "name": "Streets101"
+  },
+  {
+   "id": "3520d900-43b2-40f0-9c43-35f9a0563fea",
+   "name": "Team WEPA"
+  },
+  {
+   "id": "-N1a8xPV8s6TCvZdVgnk",
+   "name": "TeamWRK"
+  },
+  {
+   "id": "8684b296-dbc3-457d-916e-c22c1462d593",
+   "name": "Ukrainian Running Club"
+  },
+  {
+   "id": "238a6748-d121-4a5a-bd37-bc4acd906bcb",
+   "name": "Upper East Side Run Club"
+  },
+  {
+   "id": "8c722742-cdb7-4eb1-887e-4098775e6b74",
+   "name": "Upper West Side Run Club"
+  },
+  {
+   "id": "23fb8b55-fae0-4ba5-9a2b-ad70dabb9752",
+   "name": "Upper West Side Runners"
+  },
+  {
+   "id": "4ca6b587-422a-4c3f-985b-7a86d65b54b9",
+   "name": "Van Cortlandt Track Club"
+  },
+  {
+   "id": "0ad96d01-99b4-49a1-bfcb-9fea9a1d27c1",
+   "name": "We Are NYC Running Club"
+  },
+  {
+   "id": "17966c8a-13fa-4264-a085-3b716a2599d1",
+   "name": "Wolf runners Of Queens"
+  },
+  {
+   "id": "5e2c136c-cb57-490c-90fe-c35d31ccc237",
+   "name": "Women⚡️Make⚡️Moves"
+  }
+ ]
+}

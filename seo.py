@@ -718,6 +718,8 @@ def matches_niche(niche, e):
                     or (cat in ("music", "clubbing") and _GOTH_RE.search(desc)))
     if niche == "lgbtq":
         return bool(is_lgbtq_event(e))
+    if niche == "run-clubs" and "run clubs (heylo)" in venue:  # every club on that list runs; most titles don't say so
+        return not _NOT_RUN_RE.search(title)
     if niche == "jazz":
         if kids or cat in ("dance", "services") or re.search(r"(?i)\b(?:candlelight|open mic)\b", title):
             return False
@@ -1136,8 +1138,8 @@ NYC_MUSIC_BIG_ROOMS = ("madison square garden", "barclays center", "ubs arena", 
                        "music hall of williamsburg", "warsaw", "racket", "brooklyn made", "blue note", "village vanguard",
                        "jazz at lincoln center", "united palace", "pier 17", "summerstage")
 LIST_HUB_CAROUSELS = {
-    "theater": (BROADWAY_HOUSES, "On stage · next three weeks", "🎭", True),
-    "music": (NYC_MUSIC_BIG_ROOMS, "Big concerts · next three weeks", "🎵", False),
+    "theater": (BROADWAY_HOUSES, "On stage · next three weeks", "ticket", True),
+    "music": (NYC_MUSIC_BIG_ROOMS, "Big concerts · next three weeks", "music", False),
 }
 
 

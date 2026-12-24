@@ -5,6 +5,8 @@ squarespace_page  A Squarespace events page (squarespace_pages.py) of a presente
 momath            National Museum of Mathematics: one table, online and in-person rows side by side.
 intrepid          Intrepid Museum: cards, six to a page.
 qpac              Queensborough Performing Arts Center: one page for the season.
+grove34           Grove 34 (Astoria comedy): the home page lists the shows, each show's page has its time.
+ourhouse          Our House (Astoria): a hand-built events page, one block of text per night.
 
 Each parse_* function takes the page's HTML, so the tests run on saved pages. Nothing here guesses a place: an event
 that names no hall is dropped unless the calendar belongs to one building.
@@ -135,6 +137,76 @@ QPAC_VENUE = "Queensborough Performing Arts Center (QPAC)"
 QPAC_ADDRESS = "222-05 56th Ave, Bayside, NY 11364"
 
 
+_LONG_DAY_RE = re.compile(r"\b([A-Z][a-z]+ \d{1,2}, \d{4})\b")
+
+
+def parse_grove34_links(page, url):
+    """The show pages linked from Grove 34's home page."""
+    links = BeautifulSoup(page, "html.parser").select('a[href*="/shows/"]')
+    return list(dict.fromkeys(urljoin(url, a["href"]) for a in links))
+
+
+def parse_grove34_show(page, url):
+    """One show page: its title (the <h1> is the club's logo), then "January 2, 2027 7:30 PM". None when either is missing."""
+    soup = BeautifulSoup(page, "html.parser")
+    title = _text(soup.find("title"))
+    for tag in soup(["script", "style", "title"]):
+        tag.decompose()
+    text = _text(soup)
+    when = _LONG_DAY_RE.search(text)
+    clock = _clock(text[when.end():when.end() + 20]) if when else None
+    if not (title and clock):
+        return None
+    try:
+        day = datetime.strptime(when.group(1), "%B %d, %Y").date()
+    except ValueError:
+        return None
+    title = re.sub(r"\s+in Astoria, Queens\b.*$|\s*\|.*$", "", title)
+    return {"name": title, "date": _utc(day, clock), "url": url, "venue": "Grove 34",
+            "address": "31-83 34th St, Astoria, NY 11106", "price": None, "category": "comedy"}
+
+
+_OURHOUSE_WHEN_RE = re.compile(
+    r"^(January|February|March|April|May|June|July|August|September|October|November|December) (\d{1,2}), "
+    r"(\d{1,2})(?::(\d\d))?\s*([ap]m)?(?:\s*-\s*(\d{1,2})(?::\d\d)?\s*([ap]m))?$", re.I)
+
+
+def parse_ourhouse(page, url, today=None):
+    """Our House's events page: "December 3, 6:30pm" (or "7-9pm"), the title, a description, then the price.
+    The page prints no year, so each date takes the year that puts it nearest to today."""
+    today = today or datetime.now(EASTERN).date()
+    soup = BeautifulSoup(page, "html.parser")
+    for tag in soup(["script", "style", "svg"]):
+        tag.decompose()
+    lines = [" ".join(s.split()) for s in soup.stripped_strings]
+    starts = [i for i, line in enumerate(lines) if _OURHOUSE_WHEN_RE.match(line)]
+    events, seen = [], set()
+    for n, i in enumerate(starts):
+        block = lines[i + 1:starts[n + 1] if n + 1 < len(starts) else i + 12]
+        if not block or re.search(r"private (?:event|rental)|^closed\b", block[0], re.I):
+            continue
+        month, number, hour, minute, half, end_hour, end_half = _OURHOUSE_WHEN_RE.match(lines[i]).groups()
+        if not (half or end_half):
+            continue
+        if not half:  # "7-9pm" shares the end's am/pm; "11-1pm" starts in the morning
+            half = end_half if int(hour) % 12 <= int(end_hour) % 12 else "am"
+        try:
+            days = [datetime.strptime(f"{month} {number} {year}", "%B %d %Y").date()
+                    for year in (today.year - 1, today.year, today.year + 1)]
+        except ValueError:
+            continue
+        day = min(days, key=lambda d: abs((d - today).days))
+        when = _utc(day, (int(hour) % 12 + (12 if half.lower() == "pm" else 0), int(minute or 0)))
+        if (block[0], when) in seen:  # the page repeats its cards for phones
+            continue
+        seen.add((block[0], when))
+        cost = re.search(r"\bFree event\b|\$\d+(?:\.\d\d)? to attend", " ".join(block))
+        price = None if not cost else "Free" if cost.group(0).lower().startswith("free") else cost.group(0).split()[0]
+        events.append({"name": block[0], "date": when, "url": url, "venue": "Our House",
+                       "address": "23-71 31st Street, Astoria, NY 11103", "price": price})
+    return events
+
+
 def parse_qpac(page, url):
     events = []
     for item in BeautifulSoup(page, "html.parser").select("div.all-events-item"):
@@ -237,16 +309,20 @@ def parse_project_tcg(page, url, today=None):
     return events
 
 
-# --- Niantic Campfire (Pokémon GO NYC + Yonkers community meetups) ------------------------------
+# --- Niantic Campfire (Pokémon GO NYC + Lower Westchester community meetups) --------------------
 CAMPFIRE_GRAPHQL_URL = "https://niantic-social-api.nianticlabs.com/graphql"
 CAMPFIRE_REALITY_CHANNEL_ID = "8947de81-e387-4e03-89c6-31ce2ca47c3c"
 CAMPFIRE_MEETUP_URL = "https://campfire.scopely.com/discover/meetup/{id}"
 CAMPFIRE_NYC_LATS = (40.49, 40.60, 40.70, 40.81, 40.92)
 CAMPFIRE_NYC_LNGS = (-74.26, -74.12, -73.98, -73.84, -73.70)
-# Extra tile north of the Bronx line covering Yonkers (Getty Sq, Tibbetts Brook, Cross County, Ridge Hill, Untermyer).
+# 2x2 tiles north of the Bronx covering Lower Westchester (Yonkers, Mount Vernon, New Rochelle,
+# Pelham, Bronxville, Scarsdale, White Plains, Tarrytown, Rye, Mamaroneck, Port Chester).
+CAMPFIRE_LOWER_WESTCHESTER_LATS = (40.90, 40.99, 41.08)
+CAMPFIRE_LOWER_WESTCHESTER_LNGS = (-73.92, -73.79, -73.66)
 CAMPFIRE_YONKERS_BOUNDS = {"sw": {"lat": 40.90, "lng": -73.91}, "ne": {"lat": 40.99, "lng": -73.81}}
-# Inner Bronx + Yonkers box for official PGO live-event lookup (catches non-CA meetups hidden by map clustering).
-CAMPFIRE_BRONX_YONKERS_BOUNDS = {"sw": {"lat": 40.79, "lng": -73.94}, "ne": {"lat": 40.99, "lng": -73.76}}
+# Bronx + Lower Westchester box for official PGO live-event lookup (catches non-CA meetups hidden by clustering).
+CAMPFIRE_BRONX_LOWER_WESTCHESTER_BOUNDS = {"sw": {"lat": 40.79, "lng": -73.94}, "ne": {"lat": 41.08, "lng": -73.66}}
+CAMPFIRE_BRONX_YONKERS_BOUNDS = CAMPFIRE_BRONX_LOWER_WESTCHESTER_BOUNDS
 CAMPFIRE_HORIZON_DAYS = 45
 
 CAMPFIRE_QUERY = """
@@ -306,20 +382,50 @@ query ByLiveEvent($input: MeetupMapObjectsByLiveEventIdInLatLngBoundsInput!) {
 _CAMPFIRE_POGO_RE = re.compile(r"\b(?:pok[eé]mon|pogo)\b", re.I)
 _CAMPFIRE_RAW_COORDS_RE = re.compile(r"^\s*-?\d+(?:\.\d+)?\s*,\s*-?\d+(?:\.\d+)?\s*$")
 _CAMPFIRE_LEADING_NON_ALNUM_RE = re.compile(r"^[^A-Za-z0-9]+")
-_CAMPFIRE_NJ_RE = re.compile(r",\s*(?:NJ|New Jersey)\b", re.I)
+_CAMPFIRE_OUT_OF_STATE_RE = re.compile(r",\s*(?:NJ|New Jersey|CT|Connecticut)\b", re.I)
+_CAMPFIRE_LOWER_WESTCHESTER_TOWNS = (
+    "Yonkers", "Mount Vernon", "New Rochelle", "Pelham Manor", "Pelham", "Bronxville",
+    "Tuckahoe", "Eastchester", "Scarsdale", "Hartsdale", "White Plains", "Larchmont",
+    "Mamaroneck", "Harrison", "Rye", "Port Chester", "Hastings-on-Hudson", "Dobbs Ferry",
+    "Ardsley", "Irvington", "Tarrytown", "Sleepy Hollow", "Elmsford", "Valhalla",
+)
+_CAMPFIRE_LW_TOWN_RE = re.compile(
+    r"\b(" + "|".join(re.escape(t) for t in _CAMPFIRE_LOWER_WESTCHESTER_TOWNS) + r")\b",
+    re.I,
+)
+_CAMPFIRE_LW_TOWN_CANON = {t.lower(): t for t in _CAMPFIRE_LOWER_WESTCHESTER_TOWNS}
+
+
+def _campfire_in_lower_westchester(lat, lng, raw_addr=""):
+    """True when (lat, lng) sits in Lower Westchester on the NY side of the Hudson (never NJ or CT)."""
+    if not (40.90 <= lat <= 41.08 and -73.910 <= lng <= -73.660):
+        return False
+    # Centerline of the Hudson River from Riverdale/Ludlow (-73.910 at 40.90) to Tarrytown (-73.874 at 41.08).
+    hudson_lng = -73.910 + 0.20 * (lat - 40.90)
+    if lng < hudson_lng:
+        return False
+    # Western edge of Connecticut (Byram River at Port Chester -73.660 angling NW past Greenwich).
+    ct_lng = -73.660 - 0.50 * max(0.0, lat - 41.00)
+    if lng > ct_lng:
+        return False
+    if raw_addr and _CAMPFIRE_OUT_OF_STATE_RE.search(raw_addr):
+        return False
+    return True
 
 
 def _campfire_in_yonkers(lat, lng, raw_addr=""):
-    """True when (lat, lng) sits in Yonkers on the NY side of the Hudson River (never NJ)."""
-    if not (40.90 <= lat <= 40.99 and -73.910 <= lng <= -73.815):
-        return False
-    # Centerline of the Hudson River from Riverdale/Ludlow (-73.910 at 40.90) to Hastings (-73.894 at 40.99).
-    hudson_lng = -73.910 + 0.18 * (lat - 40.90)
-    if lng < hudson_lng:
-        return False
-    if raw_addr and _CAMPFIRE_NJ_RE.search(raw_addr):
-        return False
-    return True
+    """Backward-compatible helper for Yonkers-bounded Lower Westchester coordinates."""
+    return _campfire_in_lower_westchester(lat, lng, raw_addr) and lat <= 40.99 and lng <= -73.815
+
+
+def _campfire_lower_westchester_neighborhood(lat, lng, raw_addr=""):
+    if raw_addr:
+        m = _CAMPFIRE_LW_TOWN_RE.search(raw_addr)
+        if m:
+            return _CAMPFIRE_LW_TOWN_CANON[m.group(1).lower()]
+    if lat <= 40.985 and lng <= -73.845:
+        return "Yonkers"
+    return "Lower Westchester"
 
 
 def _campfire_clean_title(raw_name, game):
@@ -331,7 +437,7 @@ def _campfire_clean_title(raw_name, game):
     return name
 
 
-def _campfire_venue_and_address(raw_addr, club_name, neighborhood):
+def _campfire_venue_and_address(raw_addr, club_name, neighborhood, in_nyc=True):
     raw = " ".join((raw_addr or "").split())
     if _CAMPFIRE_RAW_COORDS_RE.match(raw):
         raw = ""
@@ -346,17 +452,18 @@ def _campfire_venue_and_address(raw_addr, club_name, neighborhood):
             venue = first or club_name
         return venue, addr
     if club_name and neighborhood:
-        city_suffix = "Yonkers, NY" if neighborhood == "Yonkers" else f"{neighborhood}, New York, NY"
+        city_suffix = f"{neighborhood}, New York, NY" if in_nyc else f"{neighborhood}, NY"
         return f"{club_name} ({neighborhood})", city_suffix
     return club_name or neighborhood or "NYC Meetup", None
 
 
 def parse_campfire_map_objects(map_objects, min_going=2):
-    """Turn Campfire mapObjects into NYC + Yonkers events with direct campfire.scopely.com meetup links.
+    """Turn Campfire mapObjects into NYC + Lower Westchester events with direct campfire.scopely.com links.
 
-    Filters strictly to the five NYC boroughs (nyc_geo polygons) plus Yonkers on the NY side of the
-    Hudson River (dropping NJ/Long Island). Official Community Ambassador events (CA_EVENT) always stay;
-    user events need min_going RSVPs. Double-posted identical meetups collapse to the higher-RSVP entry."""
+    Filters strictly to the five NYC boroughs (nyc_geo polygons) plus Lower Westchester on the NY side
+    of the Hudson River and west of Connecticut (dropping NJ/CT/Long Island). Official Community
+    Ambassador events (CA_EVENT) always stay; user events need min_going RSVPs. Double-posted
+    identical meetups collapse to the higher-RSVP entry."""
     import nyc_geo
 
     seen_ids = set()
@@ -373,8 +480,8 @@ def parse_campfire_map_objects(map_objects, min_going=2):
         except (KeyError, TypeError, ValueError):
             continue
         in_nyc = bool(nyc_geo.borough_at(lat, lng))
-        in_yonkers = (not in_nyc) and _campfire_in_yonkers(lat, lng, ev.get("address") or "")
-        if not (in_nyc or in_yonkers):
+        in_lw = (not in_nyc) and _campfire_in_lower_westchester(lat, lng, ev.get("address") or "")
+        if not (in_nyc or in_lw):
             continue
         mtype = (obj.get("mapObjectType") or "").upper()
         is_ca = mtype == "CA_EVENT" or bool(ev.get("createdByCommunityAmbassador"))
@@ -394,8 +501,12 @@ def parse_campfire_map_objects(map_objects, min_going=2):
         name = _campfire_clean_title(ev.get("name"), game)
         if not name:
             continue
-        neighborhood = nyc_geo.neighborhood_at(lat, lng) if in_nyc else "Yonkers"
-        venue, address = _campfire_venue_and_address(ev.get("address"), club_name, neighborhood)
+        neighborhood = (
+            nyc_geo.neighborhood_at(lat, lng)
+            if in_nyc
+            else _campfire_lower_westchester_neighborhood(lat, lng, ev.get("address") or "")
+        )
+        venue, address = _campfire_venue_and_address(ev.get("address"), club_name, neighborhood, in_nyc=in_nyc)
         desc_parts = []
         if club_name:
             host_bit = f"Hosted by {club_name} on Niantic Campfire"
@@ -456,8 +567,8 @@ def fetch_campfire_nyc(
     horizon_days=CAMPFIRE_HORIZON_DAYS,
     now=None,
 ):
-    """Query Campfire across a 4x4 NYC tile grid + Yonkers tile, plus upcoming PGO live events
-    over the Bronx & Yonkers so smaller non-Ambassador clubs hidden by clustering still return."""
+    """Query Campfire across a 4x4 NYC tile grid + 2x2 Lower Westchester tiles, plus upcoming PGO live events
+    over the Bronx & Lower Westchester so smaller non-Ambassador clubs hidden by clustering still return."""
     ref_now = now or datetime.now(timezone.utc)
     tiles = [
         {
@@ -467,7 +578,14 @@ def fetch_campfire_nyc(
         for i in range(len(CAMPFIRE_NYC_LATS) - 1)
         for j in range(len(CAMPFIRE_NYC_LNGS) - 1)
     ]
-    tiles.append(CAMPFIRE_YONKERS_BOUNDS)
+    tiles.extend(
+        {
+            "sw": {"lat": CAMPFIRE_LOWER_WESTCHESTER_LATS[i], "lng": CAMPFIRE_LOWER_WESTCHESTER_LNGS[j]},
+            "ne": {"lat": CAMPFIRE_LOWER_WESTCHESTER_LATS[i + 1], "lng": CAMPFIRE_LOWER_WESTCHESTER_LNGS[j + 1]},
+        }
+        for i in range(len(CAMPFIRE_LOWER_WESTCHESTER_LATS) - 1)
+        for j in range(len(CAMPFIRE_LOWER_WESTCHESTER_LNGS) - 1)
+    )
 
     all_objs = []
     for bounds in tiles:
@@ -503,7 +621,7 @@ def fetch_campfire_nyc(
                     "variables": {
                         "input": {
                             "liveEventId": lid,
-                            "bounds": CAMPFIRE_BRONX_YONKERS_BOUNDS,
+                            "bounds": CAMPFIRE_BRONX_LOWER_WESTCHESTER_BOUNDS,
                             "zoomLevel": zoom_level,
                         }
                     },

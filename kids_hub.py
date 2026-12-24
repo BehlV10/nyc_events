@@ -8,11 +8,13 @@ import re
 from html import escape
 from urllib.parse import quote_plus
 
+import line_icons
+
 _KID_AGE_BUCKETS = (  # key, label, (lo, hi) years
-    ("baby", "👶 Babies (0–1)", (0, 1.5)),
-    ("toddler", "🧸 Toddlers (1–3)", (1, 3)),
-    ("preschool", "🖍️ Preschool (3–5)", (3, 5)),
-    ("bigkid", "🎒 Kids (5–12)", (5, 12)),
+    ("baby", "Babies (0–1)", (0, 1.5)),
+    ("toddler", "Toddlers (1–3)", (1, 3)),
+    ("preschool", "Preschool (3–5)", (3, 5)),
+    ("bigkid", "Kids (5–12)", (5, 12)),
 )
 _KID_AGE_WORDS = (
     ("baby", r"\b(?:bab(?:y|ies)|newborns?|infants?|pre-?walkers?|lap ?(?:sit|time)|wee ones|0\s*[-–]\s*18 months)\b"),
@@ -29,21 +31,21 @@ _KID_RANGE_RES = (
 _KID_GRADE_RE = re.compile(r"(?i)\bgrades?\s*(k|pre-?k|\d{1,2})\s*(?:-|–|—|to|&)\s*(\d{1,2})\b")
 _KID_SINGLE_AGE_RE = re.compile(r"(?i)\bages?\s*(\d{1,2})\s*(?:\+|and up|& up|and older)")
 
-_KID_KINDS = (  # key, label, emoji, pattern (checked in order)
-    ("show", "Shows", "🎭", r"\b(?:puppets?|theat(?:er|re)|musical|magic(?:ian)?|circus|ballet|film|movie|cinema|perform(?:ance|ers)?|concert)\b"),
-    ("story", "Storytime", "📚", r"\b(?:stor(?:y|ies)|storytimes?|read(?:ing|-?alouds?)?|books?|lap ?time|tales|rhymes?)\b"),
-    ("music", "Music & movement", "🎵", r"\b(?:sing(?:-?along|ing)?|songs?|music(?:al)?|danc(?:e|ing)|movement|rave|jam|drums?|rhythm|beats|wiggles?|yoga|groove|ukulele|guitar)\b"),
-    ("nature", "Nature & animals", "🌿", r"\b(?:nature|walks?|hikes?|owls?|birds?|birding|gardens?|farm|goats?|animals?|zoo|aquarium|arboretum|ponds?|leaf|leaves|trails?|outdoors?|bugs?|insects?|trees?|turkeys?|fish|penguins?|seals?|whales?)\b"),
-    ("make", "Arts, crafts & STEAM", "🎨", r"\b(?:crafts?|art|arts|make|makers?|lego|paint(?:ing)?|draw(?:ing)?|build(?:ing|ers)?|steam|stem|science|scientists?|cook(?:ing)?|bak(?:e|ing)|sew(?:ing)?|clay|creat(?:e|ive|ivity)|engineer(?:ing)?|robots?|coding|experiments?|dinosaurs?|museum)\b"),
-    ("play", "Play & games", "🧸", r"\b(?:play(?:group|time|date)?s?|open gym|drop-?in|games?|puzzles?|blocks|chess|pokemon|pokémon|playground|sensory)\b"),
+_KID_KINDS = (  # key, label, icon, pattern (checked in order)
+    ("show", "Shows", "ticket", r"\b(?:puppets?|theat(?:er|re)|musical|magic(?:ian)?|circus|ballet|film|movie|cinema|perform(?:ance|ers)?|concert)\b"),
+    ("story", "Storytime", "book", r"\b(?:stor(?:y|ies)|storytimes?|read(?:ing|-?alouds?)?|books?|lap ?time|tales|rhymes?)\b"),
+    ("music", "Music & movement", "music", r"\b(?:sing(?:-?along|ing)?|songs?|music(?:al)?|danc(?:e|ing)|movement|rave|jam|drums?|rhythm|beats|wiggles?|yoga|groove|ukulele|guitar)\b"),
+    ("nature", "Nature & animals", "tree", r"\b(?:nature|walks?|hikes?|owls?|birds?|birding|gardens?|farm|goats?|animals?|zoo|aquarium|arboretum|ponds?|leaf|leaves|trails?|outdoors?|bugs?|insects?|trees?|turkeys?|fish|penguins?|seals?|whales?)\b"),
+    ("make", "Arts, crafts & STEAM", "palette", r"\b(?:crafts?|art|arts|make|makers?|lego|paint(?:ing)?|draw(?:ing)?|build(?:ing|ers)?|steam|stem|science|scientists?|cook(?:ing)?|bak(?:e|ing)|sew(?:ing)?|clay|creat(?:e|ive|ivity)|engineer(?:ing)?|robots?|coding|experiments?|dinosaurs?|museum)\b"),
+    ("play", "Play & games", "balloon", r"\b(?:play(?:group|time|date)?s?|open gym|drop-?in|games?|puzzles?|blocks|chess|pokemon|pokémon|playground|sensory)\b"),
 )
 _KID_KIND_RES = [(k, lbl, emo, re.compile("(?i)" + pat)) for k, lbl, emo, pat in _KID_KINDS]
-_KID_OTHER = ("other", "Everything else", "🎈")
+_KID_OTHER = ("other", "Everything else", "balloon")
 
 
 def _kid_tags(e):
-    """(age bucket keys, kind key, emoji, age label) for a Kids & Family card, from its title and
-    description: "Toddler Tales (ages 1.5-3)" -> (["toddler"], "story", "📚", "Ages 1.5–3")."""
+    """(age bucket keys, kind key, icon, age label) for a Kids & Family card, from its title and
+    description: "Toddler Tales (ages 1.5-3)" -> (["toddler"], "story", "book", "Ages 1.5–3")."""
     title = e.get("name") or e.get("title") or ""
     desc = (e.get("description") or "")[:300]
     blob = f"{title} {desc}"
@@ -205,16 +207,14 @@ _KIDS_CSS = """
   .kids-hero-art { display: block; width: 100%; height: 190px; }
   .kids-hero-copy { padding: 18px 22px 24px; }
   .kids-hub .hero h1 { font-size: clamp(30px, 6vw, 44px); line-height: 1.05; margin: 0 0 8px; color: #2b5d86; letter-spacing: -0.01em; }
-  .kids-hub .hero h1 .wave { display: inline-block; transform-origin: 70% 70%; animation: kid-wave 2.4s ease-in-out infinite; }
-  @keyframes kid-wave { 0%, 60%, 100% { transform: rotate(0); } 10%, 30% { transform: rotate(14deg); } 20%, 40% { transform: rotate(-8deg); } }
-  @media (prefers-reduced-motion: reduce) { .kids-hub .hero h1 .wave { animation: none; } }
   .kids-hub .hero h1 small { display: block; font-size: 0.45em; color: #b08a5a; font-weight: 700; letter-spacing: 0.01em; margin-top: 4px; }
   .kids-hub .hero p { color: var(--muted); font-size: 16px; margin: 0 0 14px; max-width: 720px; }
   .kids-hero-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin: 0; }
   .kids-stats { display: flex; gap: 10px; flex-wrap: wrap; margin: 0; }
   .kids-stat { background: var(--sky); color: #24648f; border-radius: 999px; padding: 4px 14px; font-weight: 800; font-size: 14px; }
-  .kids-hub .cta-btn { display: inline-block; background: #2f86c8; color: #fff; box-shadow: 0 4px 0 #1f6aa3; font-weight: 700; font-size: 15px; padding: 9px 20px; border-radius: 999px; text-decoration: none; margin-left: auto; white-space: nowrap; }
-  .kids-hub .cta-btn:hover { transform: translateY(-1px); filter: brightness(1.05); }
+  .kids-hub .cta-btn { display: inline-block; background: color-mix(in srgb, currentColor 11%, transparent); border: 1px solid color-mix(in srgb, currentColor 28%, transparent); color: inherit; font-weight: 700; font-size: 15px; padding: 9px 20px; border-radius: 10px; text-decoration: none; margin-left: auto; white-space: nowrap; }
+  .kids-hub .cta-btn:hover { background: color-mix(in srgb, currentColor 19%, transparent); }
+  @media (max-width: 600px) { .kids-hub .cta-btn { width: 100%; box-sizing: border-box; padding: 12px 20px; text-align: center; } }
   .kids-layout {
     display: grid;
     grid-template-columns: 260px minmax(0, 1fr);
@@ -516,7 +516,7 @@ _KIDS_FILTER_JS = """<script>
 
 _CITY_ORDER = ("manhattan", "brooklyn", "queens", "bronx", "staten_island", "citywide")
 _CITY_CHIPS = (
-    ("all", "📍 All boroughs"),
+    ("all", "All boroughs"),
     ("manhattan", "Manhattan"),
     ("brooklyn", "Brooklyn"),
     ("queens", "Queens"),
@@ -539,7 +539,7 @@ def render_body(events, city_of, is_free, query, title, subtitle, city_labels):
 
     def card(e, city):
         nonlocal free
-        ages, kind, emoji, age_label = _kid_tags(e)
+        ages, kind, icon, age_label = _kid_tags(e)
         for a in ages:
             age_counts[a] = age_counts.get(a, 0) + 1
         kind_counts[kind] = kind_counts.get(kind, 0) + 1
@@ -565,11 +565,11 @@ def render_body(events, city_of, is_free, query, title, subtitle, city_labels):
         return f"""<article class="hub-card kid-k-{kind}" data-city="{escape(city)}" data-day="{t.date().isoformat()}" data-age="{' '.join(ages)}" data-kind="{kind}" data-price="{'paid' if paid else 'free'}">
   <div class="kid-card-band"></div>
   <div class="kid-card-body">
-    <div class="kid-emoji" aria-hidden="true">{emoji}</div>
+    <div class="kid-emoji" aria-hidden="true">{line_icons.tag(icon)}</div>
     <div class="kid-card-main">
       <div class="hub-card-head"><time class="hub-date">{when}</time><div class="hub-badges">{badge}</div></div>
       <h3 class="hub-title"><a href="{escape(e.get('url') or '../')}" target="_blank" rel="noopener">{escape(e.get('name') or 'Event')}</a></h3>
-      <div class="hub-meta">{(f'<a class="hub-venue hub-venue-link" href="../venues/{e["_venue_slug"]}/" title="Upcoming events at {escape(raw_venue)}">📍 {escape(raw_venue)}</a>' if e.get("_venue_slug") else f'<a class="hub-venue hub-venue-link" href="{gmaps_url}" target="_blank" rel="noopener" title="Open {escape(raw_venue)} in Google Maps">📍 {escape(raw_venue)}</a>')}</div>
+      <div class="hub-meta">{(f'<a class="hub-venue hub-venue-link" href="../venues/{e["_venue_slug"]}/" title="Upcoming events at {escape(raw_venue)}">{escape(raw_venue)}</a>' if e.get("_venue_slug") else f'<a class="hub-venue hub-venue-link" href="{gmaps_url}" target="_blank" rel="noopener" title="Open {escape(raw_venue)} in Google Maps">{escape(raw_venue)}</a>')}</div>
       {desc_html}
       <div class="kid-ages">{pills_html}</div>
     </div>
@@ -602,14 +602,14 @@ def render_body(events, city_of, is_free, query, title, subtitle, city_labels):
 
     where = "".join(_opt("city", k, lbl, is_active=(k == "all")) for k, lbl in _CITY_CHIPS if k == "all" or k in present)
     ages = (
-        _opt("age", "all", "👶 Any age", is_active=True)
+        _opt("age", "all", "Any age", is_active=True)
         + "".join(_opt("age", k, lbl) for k, lbl, _r in _KID_AGE_BUCKETS if age_counts.get(k))
-        + (_opt("age", "family", "🏡 All Ages / Family") if age_counts.get("family") else "")
+        + (_opt("age", "family", "All Ages / Family") if age_counts.get("family") else "")
     )
-    kinds = _opt("kind", "all", "🎨 Everything", is_active=True) + "".join(
+    kinds = _opt("kind", "all", "Everything", is_active=True) + "".join(
         _opt("kind", k, f"{emo} {lbl}") for k, lbl, emo, _rx in _KID_KIND_RES if kind_counts.get(k)
     )
-    prices = _opt("price", "all", "🎟️ Any price", is_active=True) + _opt("price", "free", "💛 Free only")
+    prices = _opt("price", "all", "Any price", is_active=True) + _opt("price", "free", "Free only")
 
     sidebar_html = f"""<aside class="kids-sidebar" aria-label="Kids event filters">
     <div class="kids-filter-header">
@@ -620,7 +620,7 @@ def render_body(events, city_of, is_free, query, title, subtitle, city_labels):
       <div class="kid-filter-group">
         <label class="kid-filter-label" for="kid-when">Date</label>
         <select class="kid-select" id="kid-when" data-group="when" aria-label="Filter by Date">
-          <option class="kid-chip active" data-group="when" data-val="all" value="all">🗓️ Any day</option>
+          <option class="kid-chip active" data-group="when" data-val="all" value="all">Any day</option>
         </select>
       </div>
       <div class="kid-filter-group">
@@ -646,10 +646,10 @@ def render_body(events, city_of, is_free, query, title, subtitle, city_labels):
     hero = f"""<div class="hero">
     {_KIDS_HERO_ART}
     <div class="kids-hero-copy">
-      <h1>{escape(title)} <span class="wave" aria-hidden="true">👋</span><small>Manhattan · Brooklyn · Queens · The Bronx · Staten Island</small></h1>
+      <h1>{escape(title)} <small>Manhattan · Brooklyn · Queens · The Bronx · Staten Island</small></h1>
       <p>{escape(subtitle)}</p>
       <div class="kids-hero-bar">
-        <div class="kids-stats"><span class="kids-stat">🗓️ {n_cards} activities in the next {len(by_day)} days</span><span class="kids-stat">💛 {free} free</span><span class="kids-stat">📍 {len(places)} places</span><a href="../summer-camps/" class="kids-stat" style="text-decoration:none;background:#e2f3e6;color:#14532d;">⛺ NYC Summer Camps →</a></div>
+        <div class="kids-stats"><span class="kids-stat">{n_cards} activities in the next {len(by_day)} days</span><span class="kids-stat">{free} free</span><span class="kids-stat">{len(places)} places</span><a href="../summer-camps/" class="kids-stat" style="text-decoration:none;background:#e2f3e6;color:#14532d;">NYC Summer Camps →</a></div>
         <a href="../{query}" class="cta-btn">Full calendar →</a>
       </div>
     </div>

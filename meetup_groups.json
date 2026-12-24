@@ -2452,6 +2452,50 @@
   {
    "slug": "xr-motion-meetup",
    "category": "community"
+  },
+  {
+   "slug": "nycsinglesboardgames",
+   "category": "gaming"
+  },
+  {
+   "slug": "new-york-come-eat-drink-dance-and-socialize-meetup-group",
+   "category": "gaming"
+  },
+  {
+   "slug": "dungeons-and-dragons-5e-for-beginners",
+   "category": "gaming"
+  },
+  {
+   "slug": "new-york-tango-meetup-group",
+   "category": "dance"
+  },
+  {
+   "slug": "nyc-anime-collective",
+   "category": "gaming"
+  },
+  {
+   "slug": "nyc-connects-social",
+   "category": "dance"
+  },
+  {
+   "slug": "mochagirlsreadharlem",
+   "category": "books"
+  },
+  {
+   "slug": "astoria-board-games-meetup",
+   "category": "gaming"
+  },
+  {
+   "slug": "bronx-c-l-meetup",
+   "category": "art"
+  },
+  {
+   "slug": "feral-bitch-run-club-nyc",
+   "category": "sports"
+  },
+  {
+   "slug": "running-257",
+   "category": "sports"
   }
  ],
  "excluded": [

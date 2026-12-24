@@ -83,7 +83,7 @@ class MarketsHub(unittest.TestCase):
 
 class KidTags(unittest.TestCase):
     def test_ages_and_activity_from_the_title(self):
-        self.assertEqual(kids_hub._kid_tags({"name": "Toddler Tales (ages 1.5-3)"}), (["toddler"], "story", "📚", "Ages 1.5–3"))
+        self.assertEqual(kids_hub._kid_tags({"name": "Toddler Tales (ages 1.5-3)"}), (["toddler"], "story", "book", "Ages 1.5–3"))
         self.assertEqual(kids_hub._kid_tags({"name": "Baby Laptime (prewalkers)"})[:2], (["baby"], "story"))
         self.assertEqual(kids_hub._kid_tags({"name": "Family Night Hike and Owl Prowl"})[:2], (["family"], "nature"))
         self.assertEqual(kids_hub._kid_tags({"name": "LEGO Club Grades 3-5"})[0], ["bigkid"])

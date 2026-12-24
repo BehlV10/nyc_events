@@ -42,13 +42,22 @@ AREAS = {
     "east-village": [(40.7246, -73.9926), (40.7337, -73.9876), (40.7306, -73.9740), (40.7195, -73.9770)],
     "astoria": [(40.7560, -73.9330), (40.7700, -73.9400), (40.7860, -73.9230), (40.7790, -73.9020),
                 (40.7570, -73.9050)],
+    "lic-sunnyside": [(40.7390, -73.9600), (40.7560, -73.9560), (40.7560, -73.9100), (40.7390, -73.9100)],
+    "ridgewood": [(40.6960, -73.9180), (40.7130, -73.9150), (40.7130, -73.8880), (40.6960, -73.8900)],
+    "bushwick": [(40.6850, -73.9400), (40.7080, -73.9360), (40.7080, -73.9050), (40.6850, -73.9050)],
+    "greenpoint": [(40.7190, -73.9630), (40.7380, -73.9600), (40.7380, -73.9360), (40.7190, -73.9380)],
+    "park-slope": [(40.6600, -73.9920), (40.6820, -73.9880), (40.6820, -73.9680), (40.6600, -73.9720)],
+    "bed-stuy": [(40.6780, -73.9580), (40.6960, -73.9580), (40.6960, -73.9220), (40.6780, -73.9220)],
+    "harlem": [(40.7980, -73.9640), (40.8240, -73.9580), (40.8240, -73.9320), (40.7980, -73.9320)],
 }
 GROUPS = {"all": list(AREAS), "prospect-heights+park": ["prospect-heights", "prospect-park"]}
 
-AMENITY = "bar|pub|cafe|restaurant|nightclub|theatre|cinema|arts_centre|library|community_centre|events_venue|music_venue|social_centre|biergarten"
-SHOP = "books|music|games|art|craft|comics|wine|tea|coffee|bicycle"
+AMENITY = "bar|pub|cafe|restaurant|nightclub|theatre|cinema|arts_centre|library|community_centre|events_venue|music_venue|social_centre|biergarten|coworking_space|studio"
+SHOP = "books|music|games|art|craft|comics|wine|tea|coffee|bicycle|pottery|ceramics|candles|florist|bakery|cheese"
 TOURISM = "museum|gallery"
 LEISURE = "dance|hackerspace|escape_game"
+CRAFT = "pottery|ceramics|painter|printmaker|handicraft|brewery|winery|distillery"
+OFFICE = "coworking"
 
 UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
 
@@ -68,13 +77,18 @@ _SIGNALS = {
     "timely": re.compile(r"time\.ly/|timely\.fun"),
     "tockify": re.compile(r"tockify\.com/"),
     "eventbrite embed": re.compile(r"eventbrite\.com/static/widgets"),
+    "workshops/classes": re.compile(
+        r"(?i)(?:href=[\"'][^\"']*(?:/workshops|/classes|/collections/[^\"']*(?:class|workshop))|"
+        r"acuityscheduling\.com|bookeo\.com|hisawyer\.com|coursehorse\.com)"
+    ),
 }
 
 
 def overpass_query(poly):
     p = " ".join(f"{lat} {lng}" for lat, lng in poly)
     parts = [f'nwr["amenity"~"^({AMENITY})$"](poly:"{p}");', f'nwr["shop"~"^({SHOP})$"](poly:"{p}");',
-             f'nwr["tourism"~"^({TOURISM})$"](poly:"{p}");', f'nwr["leisure"~"^({LEISURE})$"](poly:"{p}");']
+             f'nwr["tourism"~"^({TOURISM})$"](poly:"{p}");', f'nwr["leisure"~"^({LEISURE})$"](poly:"{p}");',
+             f'nwr["craft"~"^({CRAFT})$"](poly:"{p}");', f'nwr["office"~"^({OFFICE})$"](poly:"{p}");']
     return "[out:json][timeout:120];(" + "".join(parts) + ");out center tags;"
 
 
@@ -88,7 +102,7 @@ def places(area):
         name = (t.get("name") or "").strip()
         if not name:
             continue
-        kind = next((f"{k}={t[k]}" for k in ("amenity", "shop", "tourism", "leisure") if k in t), "")
+        kind = next((f"{k}={t[k]}" for k in ("amenity", "shop", "tourism", "leisure", "craft", "office") if k in t), "")
         site = t.get("website") or t.get("contact:website") or t.get("url") or ""
         if site and not site.startswith("http"):
             site = "https://" + site

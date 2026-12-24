@@ -3336,6 +3336,192 @@
    "category": "comedy",
    "added": "2026-12-23",
    "upcoming_when_added": 1
+  },
+  {
+   "id": "111684892731",
+   "kind": "organizer",
+   "name": "Comedy In Harlem",
+   "category": "comedy",
+   "added": "2026-12-23",
+   "upcoming_when_added": 4
+  },
+  {
+   "id": "33506248345",
+   "kind": "organizer",
+   "name": "Adanne Bookshop",
+   "category": "books",
+   "added": "2026-12-23",
+   "upcoming_when_added": 4
+  },
+  {
+   "id": "76372278723",
+   "kind": "organizer",
+   "name": "District 385",
+   "category": "clubbing",
+   "added": "2026-12-23",
+   "upcoming_when_added": 5
+  },
+  {
+   "id": "50468120093",
+   "kind": "organizer",
+   "name": "QUEENS NIGHT CLUB #4 (Hush Cafe Lounge Maspeth / Kiss Lounge)",
+   "category": "clubbing",
+   "added": "2026-12-23",
+   "upcoming_when_added": 12
+  },
+  {
+   "id": "28618288471",
+   "kind": "organizer",
+   "name": "Jouvay Nightclub",
+   "category": "clubbing",
+   "added": "2026-12-23",
+   "upcoming_when_added": 15
+  },
+  {
+   "id": "45422355263",
+   "kind": "organizer",
+   "name": "YM & YWHA of Washington Heights and Inwood",
+   "category": "community",
+   "added": "2026-12-23",
+   "upcoming_when_added": 3
+  },
+  {
+   "id": "10662501681",
+   "kind": "organizer",
+   "name": "The Harlem Swing Dance Society",
+   "category": "dance",
+   "added": "2026-12-23",
+   "upcoming_when_added": 1
+  },
+  {
+   "id": "18937575538",
+   "kind": "organizer",
+   "name": "Bembe Brooklyn",
+   "category": "clubbing",
+   "added": "2026-12-23",
+   "upcoming_when_added": 1
+  },
+  {
+   "id": "112296635161",
+   "kind": "organizer",
+   "name": "College of Staten Island Center for the Arts",
+   "category": "theater",
+   "added": "2026-12-23",
+   "upcoming_when_added": 1
+  },
+  {
+   "id": "60043159453",
+   "kind": "organizer",
+   "name": "Brooklyn Hearts Club",
+   "category": "art",
+   "added": "2026-12-23",
+   "upcoming_when_added": 1
+  },
+  {
+   "id": "57291703143",
+   "kind": "organizer",
+   "name": "Wiggle Room NYC",
+   "category": "clubbing",
+   "added": "2026-12-23",
+   "upcoming_when_added": 1
+  },
+  {
+   "id": "121280626948",
+   "kind": "organizer",
+   "name": "HobbyCon NYC",
+   "category": "gaming",
+   "added": "2026-12-23",
+   "upcoming_when_added": 2
+  },
+  {
+   "id": "7969776632",
+   "kind": "organizer",
+   "name": "Harlem Bomb Shelter",
+   "category": "music",
+   "added": "2026-12-23",
+   "upcoming_when_added": 1
+  },
+  {
+   "id": "31642804915",
+   "kind": "organizer",
+   "name": "Jazz Power Initiative",
+   "category": "music",
+   "added": "2026-12-23",
+   "upcoming_when_added": 1
+  },
+  {
+   "id": "32323184465",
+   "kind": "organizer",
+   "name": "Bitches' Brew (Halyards)",
+   "category": "comedy",
+   "added": "2026-12-23",
+   "upcoming_when_added": 1
+  },
+  {
+   "id": "122013682668",
+   "kind": "organizer",
+   "name": "Stoop Comedy",
+   "category": "comedy",
+   "added": "2026-12-23",
+   "upcoming_when_added": 1
+  },
+  {
+   "id": "71218533283",
+   "kind": "organizer",
+   "name": "The Victoria Theater Restaurant & Lounge",
+   "category": "clubbing",
+   "added": "2026-12-23",
+   "upcoming_when_added": 1
+  },
+  {
+   "id": "115297676421",
+   "kind": "organizer",
+   "name": "The Red Doors",
+   "category": "comedy",
+   "added": "2026-12-24",
+   "upcoming_when_added": 2
+  },
+  {
+   "id": "121589343945",
+   "kind": "organizer",
+   "name": "Julieta & Javier live music (Be Pasta, GOGYO)",
+   "category": "music",
+   "added": "2026-12-24"
+  },
+  {
+   "id": "120749071928",
+   "kind": "organizer",
+   "name": "Marian's Brooklyn",
+   "category": "community",
+   "added": "2026-12-24"
+  },
+  {
+   "id": "121935656280",
+   "kind": "organizer",
+   "name": "Amor-Tal en Nueva York (CHOWK)",
+   "category": "comedy",
+   "added": "2026-12-24"
+  },
+  {
+   "id": "77093280653",
+   "kind": "organizer",
+   "name": "PYO Chai",
+   "category": "community",
+   "added": "2026-12-24"
+  },
+  {
+   "id": "60036372273",
+   "kind": "organizer",
+   "name": "United States Professional Mahjong League",
+   "category": "gaming",
+   "added": "2026-12-24"
+  },
+  {
+   "id": "78654976533",
+   "kind": "organizer",
+   "name": "Living Muses NYC",
+   "category": "art",
+   "added": "2026-12-24"
   }
  ],
  "excluded": [

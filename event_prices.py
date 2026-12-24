@@ -43,6 +43,27 @@ def drop_non_prices(results):
     return n
 
 
+_FREE_RANGE = re.compile(r"(?i)^free\s*[-–]\s*\$")
+_STATED_CHARGE = re.compile(r"(?i)\$\s?(\d{1,3}(?:\.\d\d)?)\s+(?:music (?:charge|fee)|cover(?: charge)?)\b")
+_FREE_EARLY = re.compile(r"(?i)\b(?:free (?:entry )?(?:before|until|till|b4)|no cover (?:before|until|till|b4))\b")
+
+
+def use_stated_charges(results):
+    """A "Free - $251.81" range is a free reservation next to a table package; when the listing names the
+    charge at the door ("$15 Music Charge"), that is the price."""
+    n = 0
+    for r in results:
+        for e in r.get("events") or []:
+            if not _FREE_RANGE.match(str(e.get("price") or "")):
+                continue
+            text = f"{e.get('name') or ''} {e.get('description') or ''}"
+            charges = {m.group(1) for m in _STATED_CHARGE.finditer(text)}
+            if len(charges) == 1 and not _FREE_EARLY.search(text):
+                e["price"] = f"${charges.pop()}"
+                n += 1
+    return n
+
+
 def price_from_page(page, url, day):
     """'$20' or '$20–30' for the event on `day`, or None."""
     import scrapers as S
