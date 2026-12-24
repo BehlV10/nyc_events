@@ -47,3 +47,16 @@ class Prices(unittest.TestCase):
         ev = [{"price": x} for x in ("Live Band & Dancing", "item min.", "Dance Class & Social", "$10", "Free", "With museum admission", "Live band $10")]
         self.assertEqual(p.drop_non_prices([{"events": ev}]), 3)
         self.assertEqual([e["price"] for e in ev][3:], ["$10", "Free", "With museum admission", "Live band $10"])
+
+class StatedCharges(unittest.TestCase):
+    def test_free_range_with_a_named_charge(self):
+        ev = [{"price": "Free - $251.81", "description": "Show until 12:30 am | $15 Music Charge & 2 Item Minimum"},
+              {"price": "Free - $482.02", "description": "Rooftop party"},
+              {"price": "Free - $30", "description": "Free before 11PM, $20 cover after"}]
+        self.assertEqual(p.use_stated_charges([{"events": ev}]), 1)
+        self.assertEqual([e["price"] for e in ev], ["$15", "Free - $482.02", "Free - $30"])
+
+    def test_free_range_is_not_a_starting_price(self):
+        import comedy_hub
+        self.assertEqual(comedy_hub._cta_label("Free - $251.81", False, False), "Get Tickets →")
+
