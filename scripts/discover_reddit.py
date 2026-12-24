@@ -54,7 +54,12 @@ import discover_venues as dv  # noqa: E402
 
 # --- Per-site settings (the Boston copy of this file differs only here) ---------------------
 SITE_NAME = "NYC Fun Events"       # the "Site" column in the leads CSV
-SUBREDDITS = ("nycevents", "whatshappeningnyc", "NYCbitcheswithtaste")   # event-focused subreddits first
+SUBREDDITS = (
+    "nycevents", "whatshappeningnyc", "NYCbitcheswithtaste",
+    "astoria", "SunnysideQueens", "longislandcity", "ridgewood", "Bushwick",
+    "Greenpoint", "williamsburg", "parkslope", "BedStuy", "CrownHeights",
+    "Harlem", "Queens", "Brooklyn", "bronx",
+)
 # ---------------------------------------------------------------------------------------------
 
 EVENT_THREAD = re.compile(r"(?i)\b(?:this weekend|weekend plans|things to do|what'?s happening|"
@@ -63,7 +68,7 @@ TOKEN_URL = "https://www.reddit.com/api/v1/access_token"
 API = "https://oauth.reddit.com"
 REQUEST_GAP = 1.0          # seconds between API calls (Reddit allows 100 a minute)
 POSTS_PER_SUB = 100
-MAX_THREADS = 15           # event threads whose comments are read per run
+MAX_THREADS = 25           # event threads whose comments are read per run
 MIN_POSTS = 1              # leads need this many different posts
 
 _URL = re.compile(r"https?://[^\s<>()\[\]\"'`|]+")
@@ -74,6 +79,7 @@ _PATHS = [  # (kind, host pattern, path pattern) -> the organizer or venue a tic
     ("ra_club", re.compile(r"(?:^|\.)ra\.co$"), re.compile(r"^/clubs/(\d+)")),
     ("luma_calendar", re.compile(r"^(?:lu\.ma|luma\.com)$"), re.compile(r"^/(?!e/|event/|user/|discover|signin)([a-z0-9-]{3,})/?$")),
     ("partiful_host", re.compile(r"^partiful\.com$"), re.compile(r"^/u/([A-Za-z0-9_-]+)")),
+    ("partiful_event", re.compile(r"^partiful\.com$"), re.compile(r"^/e/([A-Za-z0-9_-]+)")),
 ]
 _NOT_A_LEAD = {"reddit.com", "redd.it", "redditmedia.com", "redditstatic.com", "imgur.com",
                "giphy.com", "wikipedia.org", "nytimes.com", "gothamist.com", "timeout.com",
@@ -203,7 +209,7 @@ def lead_for(url):
             m = path_rx.match(parsed.path or "/")
             if not m or (kind == "luma_calendar" and re.fullmatch(r"(?=.*\d)[a-z0-9]{8}", m.group(1))):
                 continue  # lu.ma/x7k2abcd is one event, not a calendar
-            return (kind, m.group(1).lower() if kind != "partiful_host" else m.group(1), url)
+            return (kind, m.group(1) if kind in ("partiful_host", "partiful_event") else m.group(1).lower(), url)
     if platform:
         return None
     base = dv._base_domain(host)
