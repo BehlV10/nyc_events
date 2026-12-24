@@ -9044,6 +9044,7 @@ LUMA_CALENDAR_SEEDS = {
     "cal-v16GxkbCbT7bTxk": "Higgsfield AI",
     "cal-k16J0uoB4bUd2M9": "Databento",
     "cal-1o9fV45TOfLySKM": "Index Chinatown",
+    "cal-qdFtD4iSoH7Xj4m": "Index Greenpoint",
     "cal-bwxXhCsVdVffTmW": "ElevenLabs",
     "cal-qeFdfuQasKizGRs": "Protege",
     "cal-EDisCieHa0mXu0b": "AI After 5",
@@ -17342,6 +17343,10 @@ MANUAL_RECURRING_EVENTS = [
         ("NBR Thursday Night Track @ McCarren Track", "https://northbrooklynrunners.org/nbr-schedule", 3, 19, 30, "Free"),
         ("NBR Saturday Narwhals Long Run @ McCarren Park", "https://northbrooklynrunners.org/nbr-schedule", 5, 8, 0, "Free"),
     ]),
+    # greenpointrunners.com: "greenpoint runners community runs saturday @ 9:30am" (from Bandit Running, 37 Noble St)
+    ("Greenpoint Runners", "https://www.greenpointrunners.com/", "sports", [
+        ("Greenpoint Runners Saturday Community Run", "https://www.greenpointrunners.com/", 5, 9, 30, "Free"),
+    ]),
     # The Monday and Tuesday runs meet at Travers Park and Astoria Park, so they're filed under those parks;
     # filed under the club, all three were pinned to Flushing Meadows and listed as Flushing.
     ("Travers Park (Jackson Heights)", "https://qdrunners.org/", "sports", [
@@ -17372,6 +17377,10 @@ MANUAL_RECURRING_EVENTS = [
     ]),
 
     # === NYC PUB TRIVIA NIGHTS ===
+    # Black Rabbit (91 Greenpoint Ave): weekly Nerd Alert! Trivia every Tuesday at 8 PM (no cover)
+    ("Black Rabbit", "https://blackrabbitbar.com/", "gaming", [
+        ("Nerd Alert! Trivia at Black Rabbit", "https://blackrabbitbar.com/", 1, 20, 0, "Free"),
+    ]),
 
     # theearinn.com/music-schedule. Its Wednesday bands play some weeks only, so they aren't typed in here.
     ("The Ear Inn", "https://www.theearinn.com/music-schedule", "music", [
@@ -17846,6 +17855,155 @@ def scrape_pieces(url, ua):
     """Pieces Bar: its weekly nights, one flyer each (venue_night_readers.py)."""
     import venue_night_readers as v
     return _upcoming_nights(v.parse_pieces(fetch_text(url, headers={"User-Agent": ua})[1], url, cancelled=_recurring_cancelled(v.PIECES_VENUE)))
+
+
+def scrape_nbk_parks(url, ua):
+    """North Brooklyn Parks Alliance (nbkparks.org/programs-events/): McGolrick, McCarren, Bushwick Inlet, Under the K."""
+    _, html = fetch_text(url, headers={"User-Agent": ua})
+    soup = BeautifulSoup(html, "html.parser")
+    today = datetime.now(EASTERN).date()
+    events, seen = [], set()
+    time_re = re.compile(r"\b(\d{1,2})(?::(\d{2}))?\s*(AM|PM)\b", re.I)
+    for sec in soup.select("section.event"):
+        date_el = sec.select_one(".event-date")
+        title_el = sec.select_one(".event-title")
+        if not date_el or not title_el:
+            continue
+        date_s = date_el.get_text(" ", strip=True)
+        name = " ".join(title_el.get_text(" ", strip=True).split())
+        if not name:
+            continue
+        try:
+            d = datetime.strptime(date_s, "%m/%d/%Y").date()
+        except ValueError:
+            continue
+        if d < today or d > today + timedelta(days=120):
+            continue
+        copy_el = sec.select_one(".copy")
+        desc = " ".join(copy_el.get_text(" ", strip=True).split()) if copy_el else ""
+        low = f"{name} {desc}".lower()
+        if "mcgolrick" in low:
+            venue, addr = "McGolrick Park", "McGolrick Park, Brooklyn, NY 11222"
+        elif "mccarren" in low:
+            venue, addr = "McCarren Park", "McCarren Park, Brooklyn, NY 11222"
+        elif "bushwick inlet" in low:
+            venue, addr = "Bushwick Inlet Park", "86 Kent Ave, Brooklyn, NY 11249"
+        elif "under the k" in low:
+            venue, addr = "Under the K Bridge Park", "140 Gardner Ave, Brooklyn, NY 11222"
+        else:
+            venue, addr = "North Brooklyn Parks Alliance", "McGolrick Park, Brooklyn, NY 11222"
+        tm = time_re.search(desc)
+        if tm:
+            hh, mm = int(tm.group(1)), int(tm.group(2) or 0)
+            ampm = tm.group(3).upper()
+            if ampm == "PM" and hh < 12:
+                hh += 12
+            elif ampm == "AM" and hh == 12:
+                hh = 0
+            dt = datetime(d.year, d.month, d.day, hh, mm, tzinfo=EASTERN)
+            time_known = True
+        else:
+            dt = datetime(d.year, d.month, d.day, 10, 0, tzinfo=EASTERN)
+            time_known = False
+        link_el = sec.select_one("a[href^=http]")
+        ev_url = link_el["href"] if link_el else url
+        key = (name.lower(), d.isoformat())
+        if key in seen:
+            continue
+        seen.add(key)
+        ev = {
+            "name": name,
+            "date": dt.isoformat(),
+            "url": ev_url,
+            "venue": venue,
+            "address": addr,
+            "price": "Free",
+            "category": "outdoors",
+            "description": desc[:400],
+        }
+        if not time_known:
+            ev["time_known"] = False
+        pic = sec.select_one(".pic-tile[style]")
+        if pic:
+            im = re.search(r"url\(([^)]+)\)", pic.get("style") or "")
+            if im:
+                ev["image"] = im.group(1).strip("'\"")
+        events.append(ev)
+    return events
+
+
+_KETTL_VARIANT_RE = re.compile(
+    r"^(?P<m>\d{1,2})/(?P<d>\d{1,2})\s+\w+\s+(?P<h>\d{1,2}):(?P<min>\d{2})\s*(?P<ap>am|pm)\b", re.I
+)
+
+
+def scrape_kettl_greenpoint(url, ua):
+    """Kettl Greenpoint (70 Greenpoint Ave): Shopify class/tasting collection JSON."""
+    resp = _SESSION.get(url, headers={"User-Agent": ua}, timeout=20)
+    resp.raise_for_status()
+    products = resp.json().get("products") or []
+    now = datetime.now(EASTERN)
+    today = now.date()
+    events, seen = [], set()
+    for p in products:
+        title = " ".join((p.get("title") or "").split())
+        tags = [str(t).lower() for t in (p.get("tags") or [])]
+        if not title or "voucher" in title.lower() or "pass" in title.lower():
+            continue
+        if "los angeles" in title.lower() or any("los angeles" in t or "los feliz" in t for t in tags):
+            continue
+        if not ("kettl greenpoint" in tags or title.lower().startswith("class |")):
+            continue
+        clean_title = re.sub(r"^Class\s*\|\s*", "", title, flags=re.I).strip()
+        handle = p.get("handle") or ""
+        ev_url = f"https://kettl.co/products/{handle}" if handle else "https://kettl.co/collections/class"
+        body = BeautifulSoup(p.get("body_html") or "", "html.parser").get_text(" ", strip=True)
+        img = next((im.get("src") for im in (p.get("images") or []) if im.get("src")), None)
+        for v in p.get("variants") or []:
+            if not v.get("available", True):
+                continue
+            m = _KETTL_VARIANT_RE.match((v.get("title") or "").strip())
+            if not m:
+                continue
+            mon, day = int(m.group("m")), int(m.group("d"))
+            hh, mm = int(m.group("h")), int(m.group("min"))
+            ap = m.group("ap").lower()
+            if ap == "pm" and hh < 12:
+                hh += 12
+            elif ap == "am" and hh == 12:
+                hh = 0
+            year = today.year
+            try:
+                cand = datetime(year, mon, day, hh, mm, tzinfo=EASTERN)
+            except ValueError:
+                continue
+            if cand.date() < today - timedelta(days=30):
+                try:
+                    cand = datetime(year + 1, mon, day, hh, mm, tzinfo=EASTERN)
+                except ValueError:
+                    continue
+            if cand.date() < today or cand.date() > today + timedelta(days=90):
+                continue
+            key = (clean_title.lower(), cand.isoformat())
+            if key in seen:
+                continue
+            seen.add(key)
+            price_raw = v.get("price")
+            price = f"${int(float(price_raw))}" if price_raw and float(price_raw) > 0 else ""
+            ev = {
+                "name": clean_title,
+                "date": cand.isoformat(),
+                "url": ev_url,
+                "venue": "Kettl Greenpoint",
+                "address": "70 Greenpoint Ave, Brooklyn, NY 11222",
+                "price": price,
+                "category": "food",
+                "description": body[:400],
+            }
+            if img:
+                ev["image"] = img
+            events.append(ev)
+    return events
 
 
 def scrape_nightlife_page(url, ua, reader, venue=None, address=None):
@@ -20430,7 +20588,14 @@ _ALL_VENUES = [
      "kwargs": {"venue": "Brooklyn Comedy Collective", "address": "167 Graham Ave, Brooklyn, NY 11206"}},
     {"name": "Voelker Orth Museum (own calendar)", "url": "https://www.vomuseum.org/events", "ua": UA_CHROME, "scraper": scrape_voelker_orth, "default_category": "community"},
     {"name": "Pioneer Works", "url": "https://pioneerworks.org/programs", "ua": UA_CHROME, "scraper": scrape_pioneer_works, "default_category": "art"},
-    {"name": "Jackson Heights Insider (Queens events)", "url": "https://www.jacksonheightsinsider.com/events", "ua": UA_CHROME, "scraper": scrape_jsonld, "default_category": "community"},
+    {"name": "Jackson Heights Insider (Queens events)", "url": "https://jacksonheightsinsider.com/wp-json/tribe/events/v1/events?per_page=50", "ua": UA_CHROME, "scraper": scrape_tribe_events_api, "default_category": "community"},
+    {"name": "82nd Street Partnership (Jackson Heights)", "url": "https://82ndstreet.org/events", "ua": UA_CHROME, "scraper": scrape_squarespace_listing, "default_category": "community",
+     "kwargs": {"venue": "82nd Street Partnership", "address": "37-06 82nd St, Jackson Heights, NY 11372"}},
+    {"name": "D'Antigua Restaurant Bar (Jackson Heights)", "url": "https://www.dantiguanyc.com/events", "ua": UA_CHROME, "scraper": scrape_jsonld, "default_category": "music",
+     "kwargs": {"venue": "D'Antigua Restaurant Bar", "address": "84-16 Northern Blvd, Jackson Heights, NY 11372"}},
+    {"name": "Go Green Brooklyn (Greenpoint & North Brooklyn)", "url": "https://gogreenbk.org/wp-json/tribe/events/v1/events?per_page=50", "ua": UA_CHROME, "scraper": scrape_tribe_events_api, "default_category": "outdoors"},
+    {"name": "North Brooklyn Parks Alliance (Greenpoint)", "url": "https://nbkparks.org/programs-events/", "ua": UA_CHROME, "scraper": scrape_nbk_parks, "default_category": "outdoors"},
+    {"name": "Kettl Greenpoint (tea classes & tastings)", "url": "https://kettl.co/collections/class/products.json?limit=50", "ua": UA_CHROME, "scraper": scrape_kettl_greenpoint, "default_category": "food"},
     {"name": "Industry City", "url": "https://industrycity.com/events/", "ua": UA_CHROME, "scraper": scrape_jsonld, "default_category": "community", "kwargs": {"assume_local_tz": True}},
     {"name": "City Parks Foundation (SummerStage, Marionettes, Playgrounds)", "url": "https://cityparksfoundation.org/calendar/", "ua": UA_CHROME, "scraper": scrape_jsonld, "default_category": "outdoors"},
     {"name": "Fort Greene Park Conservancy", "url": "https://www.fortgreenepark.org/calendar", "ua": UA_CHROME, "scraper": scrape_squarespace_listing, "default_category": "outdoors"},
@@ -21284,6 +21449,10 @@ DIRECT_CALENDARS = [
      "kwargs": {"reader": "animal", "venue": "Animal"}},
     {"name": "Good Room (own page)", "url": "https://goodroombk.com/", "ua": UA_CHROME, "scraper": scrape_nightlife_page, "default_category": "clubbing",
      "kwargs": {"reader": "good_room", "venue": "Good Room"}},
+    {"name": "Eavesdrop (own calendar)", "url": "https://www.eavesdrop.nyc/calendar", "ua": UA_CHROME, "scraper": scrape_nightlife_page, "default_category": "music",
+     "kwargs": {"reader": "eavesdrop", "venue": "Eavesdrop"}},
+    {"name": "Troost (own calendar)", "url": "https://calendar.google.com/calendar/ical/troostlive%40gmail.com/public/basic.ics", "ua": UA_CHROME, "scraper": scrape_ical, "default_category": "music",
+     "kwargs": {"venue": "Troost", "page": "https://troostny.com/calendar/", "address": "1011 Manhattan Ave, Brooklyn, NY 11222"}},
     {"name": "Playhouse Bar (own events page)", "url": "https://www.playhousebar.com/events", "ua": UA_CHROME, "scraper": scrape_nightlife_page, "default_category": "clubbing",
      "kwargs": {"reader": "flyers", "venue": "Playhouse Bar", "address": "100 7th Ave S, New York, NY 10014"}},
     {"name": "Hardware Bar (own events page)", "url": "https://www.hardware-bar.com/events", "ua": UA_CHROME, "scraper": scrape_nightlife_page, "default_category": "clubbing",
