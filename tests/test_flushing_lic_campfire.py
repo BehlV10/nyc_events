@@ -122,6 +122,63 @@ class CampfireReader(unittest.TestCase):
         self.assertIn("43 going", ev["description"])
         self.assertIn("end", ev)
 
+    def test_includes_bronx_and_yonkers_while_dropping_nj_across_hudson(self):
+        sample = [
+            {
+                "id": "bx1",
+                "mapObjectType": "CA_EVENT",
+                "event": {
+                    "id": "44444444-4444-4444-4444-444444444444",
+                    "name": "Legendary Year-End Showdown",
+                    "eventTime": "2026-12-30T22:45:00Z",
+                    "address": "Dunkin'",
+                    "createdByCommunityAmbassador": True,
+                    "club": {"id": "cbx", "name": "Co-op City PoGo Raids Squad", "game": "PGO"},
+                    "members": {"totalCount": 9},
+                    "mapObjectLocation": {"latitude": 40.8698, "longitude": -73.8295},
+                },
+            },
+            {
+                "id": "yk1",
+                "mapObjectType": "CA_EVENT",
+                "event": {
+                    "id": "55555555-5555-5555-5555-555555555555",
+                    "name": "Treecko Community Day Classic",
+                    "eventTime": "2027-01-02T19:00:00Z",
+                    "address": "Untermyer Park, 945 N Broadway, Yonkers, NY, USA",
+                    "createdByCommunityAmbassador": True,
+                    "club": {"id": "cyk", "name": "Yonkers PoGO Trainers", "game": "PGO"},
+                    "members": {"totalCount": 14},
+                    "mapObjectLocation": {"latitude": 40.9675, "longitude": -73.8888},
+                },
+            },
+            {
+                "id": "nj-alpine",
+                "mapObjectType": "CA_EVENT",
+                "event": {
+                    "id": "66666666-6666-6666-6666-666666666666",
+                    "name": "Alpine Palisades Raid",
+                    "eventTime": "2027-01-02T19:00:00Z",
+                    "address": "Alpine Boat Basin, Alpine, NJ, USA",
+                    "createdByCommunityAmbassador": True,
+                    "club": {"id": "cnj", "name": "Bergen PoGO", "game": "PGO"},
+                    "members": {"totalCount": 12},
+                    "mapObjectLocation": {"latitude": 40.9465, "longitude": -73.9185},
+                },
+            },
+        ]
+        evs = calendar_readers.parse_campfire_map_objects(sample)
+        by_url = {e["url"]: e for e in evs}
+        self.assertEqual(len(by_url), 2)
+        bx = by_url["https://campfire.scopely.com/discover/meetup/44444444-4444-4444-4444-444444444444"]
+        self.assertEqual(bx["venue"], "Dunkin' (Co-op City)")
+        self.assertEqual(bx["neighborhood"], "Co-op City")
+        yk = by_url["https://campfire.scopely.com/discover/meetup/55555555-5555-5555-5555-555555555555"]
+        self.assertEqual(yk["venue"], "Untermyer Park")
+        self.assertEqual(yk["neighborhood"], "Yonkers")
+        self.assertEqual(yk["address"], "Untermyer Park, 945 N Broadway, Yonkers, NY")
+        self.assertNotIn("https://campfire.scopely.com/discover/meetup/66666666-6666-6666-6666-666666666666", by_url)
+
 
 class NewSourcesAndPins(unittest.TestCase):
     def test_batch_loads_in_scrapers(self):
