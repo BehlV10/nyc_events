@@ -83,6 +83,10 @@
 40.660263,
 -73.962367
 ],
+"1011 Manhattan Ave, Brooklyn, NY": [
+40.733471,
+-73.955036
+],
 "1016 Beverley Rd, Brooklyn, NY": [
 40.643572,
 -73.969422
@@ -1485,6 +1489,10 @@
 40.755079,
 -73.925106
 ],
+"35-57 77th St, Jackson Heights, NY": [
+40.749557,
+-73.888538
+],
 "352 Onderdonk Ave, Queens, NY": [
 40.708298,
 -73.914979
@@ -1522,9 +1530,17 @@
 -73.917939
 ],
 "366 Ten Eyck St, Brooklyn, NY 11206": null,
+"37 Noble St, Brooklyn, NY": [
+40.728466,
+-73.959536
+],
 "37 W 26th St, New York, NY": [
 40.744624,
 -73.990418
+],
+"37-06 82nd St, Jackson Heights, NY": [
+40.749481,
+-73.884556
 ],
 "37-14 31st Ave, Queens, NY": [
 40.76167,
@@ -2136,6 +2152,10 @@
 40.675668,
 -73.955938
 ],
+"674 Manhattan Ave, Brooklyn, NY": [
+40.724901,
+-73.951187
+],
 "675 Central Ave, Brooklyn, NY": [
 40.687233,
 -73.905733
@@ -2160,6 +2180,10 @@
 40.768996,
 -73.965819
 ],
+"698 Manhattan Ave, Brooklyn, NY": [
+40.725341,
+-73.951461
+],
 "7 E 7th St, New York, NY": [
 40.729377,
 -73.99043
@@ -2173,6 +2197,10 @@
 -73.992863
 ],
 "7-02 Seneca Ave, Ridgewood, NY 11385": null,
+"70 Greenpoint Ave, Brooklyn, NY": [
+40.729591,
+-73.958171
+],
 "70 N 7th St, Brooklyn, NY 11249": [
 40.7198,
 -73.961331
@@ -2305,6 +2333,10 @@
 40.740352,
 -73.879336
 ],
+"84-16 Northern Blvd, Jackson Heights, NY": [
+40.755588,
+-73.88282
+],
 "84-26 37th Ave, Jackson Heights, NY 11372": [
 40.749778,
 -73.881946
@@ -2402,6 +2434,10 @@
 "900 Fulton St, Brooklyn, NY": [
 40.68286,
 -73.965163
+],
+"91 Greenpoint Ave, Brooklyn, NY": [
+40.730177,
+-73.956636
 ],
 "915 Wyckoff Ave, Queens, NY": [
 40.697066,
@@ -2525,6 +2561,7 @@
 "JFK Access Road, Queens, NY": null,
 "Knickerbocker Ave & Starr St, Brooklyn, NY": null,
 "McCarren Park Track, Brooklyn, NY": null,
+"McGolrick Park, Brooklyn, NY": null,
 "Mulberry St between Canal & Houston, New York, NY": null,
 "New York City Building, Flushing Meadows Corona Park, Queens, NY": null,
 "New York, NY": null,
