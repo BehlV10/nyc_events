@@ -416,6 +416,7 @@ _PAGE_CSS = """
   .cal div a, .cal div button { display:block; width:100%; box-sizing:border-box; text-align:left; padding:11px 12px; border:0; background:none; color:var(--fg);
     font:inherit; font-size:15px; text-decoration:none; cursor:pointer; border-radius:8px; }
   .cal div a:hover, .cal div button:hover { background:var(--card-hover); }
+  .act[hidden], .night[hidden] { display:none; }
   .when1 { font-size:17px; font-weight:600; margin:0 0 14px; }
   @media (max-width:520px) { .acts .go { width:100%; box-sizing:border-box; text-align:center; padding:12px; } .acts .act, .acts .ev-star { padding:0 14px; } .cal .x { display:none; } .cal .y { display:inline; } }
   .dates a { color:var(--accent); font-size:14px; margin-left:8px; }
@@ -650,8 +651,26 @@ def _calendar_html(e, name, place, url):
 
 _PAGE_JS = r"""<script>
 (function () {
+  // "Make a night of it" (night_plan.js): there only while something after this event has yet to start
+  var after = document.querySelector('[data-night]'), root = new URL('../../', location.href).href;
+  if (after && +after.dataset.night > Date.now() / 1000) after.hidden = false;
+  function night(b) {
+    var list = document.querySelector('.night'), show = list.hidden;
+    var go = function () { window.nightAfter(list, { root: root, slug: b.dataset.slug, epoch: +b.dataset.at }); };
+    list.hidden = !show;
+    document.querySelectorAll('[data-after]').forEach(function (x) { x.hidden = show; });
+    b.setAttribute('aria-expanded', show ? 'true' : 'false');
+    if (!show) return;
+    if (window.nightAfter) return go();
+    var s = document.createElement('script');
+    s.src = root + 'night/night.js'; s.onload = go;
+    s.onerror = function () { s.remove(); list.textContent = 'This didn\u2019t load. Close it and try again.'; };
+    document.head.appendChild(s);
+  }
   document.addEventListener('click', function (ev) {
     var cal = document.querySelector('.cal'), ics = ev.target.closest('[data-ics]'), sh = ev.target.closest('[data-share]');
+    var nb = ev.target.closest('[data-night]');
+    if (nb) night(nb);
     if (cal && cal.open && !ev.target.closest('.cal summary')) cal.open = false;
     if (ics) {
       var d = JSON.parse(ics.dataset.ics), day = d[1].length === 8 ? ';VALUE=DATE' : '';
@@ -749,6 +768,11 @@ def render_event_page(page, site_url=None, around=None, hoods=None):
             .replace(">☆</button>", '><span class="ev-star-i">☆</span><span class="ev-star-t">Save</span></button>'))
     share = url if own_link(url, around.links) else ""
     place = ", ".join(x for x in (venue, street, "New York, NY") if x)
+    night_btn = night_box = ""
+    if first.get("_night"):   # night_plan.py found something to go on to
+        night_btn = (f'\n<button type="button" class="act" data-night="{first["_night"]}" data-slug="{page["slug"]}" data-at="{ep}" '
+                     'aria-expanded="false" hidden>Make a night of it</button>')
+        night_box = '\n<div class="night" role="status" hidden></div>'
     before, after, similar = around.that_night(page, venue)
     more_here = around.at_venue(page, venue)
     more_act = around.more_dates(page, venue)
@@ -757,9 +781,10 @@ def render_event_page(page, site_url=None, around=None, hoods=None):
     if shows_pin and image:
         extra += _map_html(pin, venue, maps_link)
     if before or after:
-        extra += (f"<h2>Make a night of it</h2>"
-                  + (f'<p class="rows-t">Before, close by</p>{_rows_html(before)}' if before else "")
-                  + (f'<p class="rows-t">After, close by</p>{_rows_html(after)}' if after else ""))
+        # data-after: the button's list says the same and more, so it takes this one's place while it's open
+        rest = f'<div data-after><p class="rows-t">After, close by</p>{_rows_html(after)}</div>' if after else ""
+        extra += (f'<h2>Make a night of it</h2><p class="rows-t">Before, close by</p>{_rows_html(before)}{rest}' if before
+                  else f'<div data-after><h2>Make a night of it</h2>{rest}</div>')
     if more_act:
         extra += f"<h2>More dates for {escape(act_name(first))}</h2>{_rows_html(more_act, day=True, where=True)}"
     if more_here:
@@ -773,7 +798,7 @@ def render_event_page(page, site_url=None, around=None, hoods=None):
 <div class="acts"><a class="go" href="{escape(url)}" target="_blank" rel="noopener">Tickets &amp; details on {escape(source)} →</a>
 {star}
 {_calendar_html(first, name, place, url)}
-<button type="button" class="act" data-share="{escape(share)}" data-title="{escape(name)}">Share</button></div>
+<button type="button" class="act" data-share="{escape(share)}" data-title="{escape(name)}">Share</button>{night_btn}</div>{night_box}
 {hero or (_map_html(pin, venue, maps_link, top=True) if shows_pin else "")}
 {about or about_venue}
 <dl class="facts">{''.join(facts)}</dl>
