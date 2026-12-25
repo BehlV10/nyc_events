@@ -103,7 +103,7 @@ def event_page_index(dated, now=None, window_days=WINDOW_DAYS, max_pages=MAX_PAG
     now = now or datetime.now(EASTERN)
     end = now + timedelta(days=window_days)
     out, by_key, outside = {}, {}, set()
-    for e in seo._upcoming(dated, start=now - timedelta(hours=2)):
+    for e in seo._upcoming(dated, live=True, now=now):
         t = e.get("_time")
         if not t or t > end:
             continue

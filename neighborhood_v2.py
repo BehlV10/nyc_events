@@ -207,6 +207,7 @@ _V2_CSS = """
   .tag.free { border-color:transparent; background:color-mix(in srgb, var(--hood-accent) 14%, transparent); color:var(--hood-accent); font-weight:600; }
   .ev-x .also { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; color:var(--muted); }
   .tag.area { border-color:color-mix(in srgb, var(--row-accent, var(--hood-accent)) 45%, transparent); color:var(--row-accent, var(--hood-accent)); }
+  .tag.now { border-color:transparent; background:color-mix(in srgb, var(--hood-accent) 14%, transparent); color:var(--hood-accent); font-weight:600; }
   .tag.border-tag { border-style:dashed; border-color:var(--hood-rule); color:var(--fg); }
   .hood-empty { margin:0; padding:20px 0; color:var(--muted); }
   .hood-about { margin:36px 0 0; color:var(--muted); font-size:14px; }
@@ -386,7 +387,7 @@ function row(r,area,opts){
   if(opts.border) tags+='<span class="tag border-tag">On border</span>';
   if(area) tags+='<span class="tag area">'+esc(area)+'</span>';
   var extra=icoHtml+tags+(r.a?'<span class="also">'+esc(r.a)+'</span>':'');
-  var data=[['hr','hr'],['ll','ll'],['x','end'],['pg','e'],['pi','pic'],['sp','sp']].map(function(k){return k[0] in r?' data-'+k[1]+'="'+esc(r[k[0]])+'"':'';}).join('');
+  var data=[['hr','hr'],['ll','ll'],['x','end'],['o','over'],['pg','e'],['pi','pic'],['sp','sp']].map(function(k){return k[0] in r?' data-'+k[1]+'="'+esc(r[k[0]])+'"':'';}).join('');
   var cls='ev'+(opts.stripe?' has-stripe':'');
   var noImg=hasImg?'':' data-no-img';
   var st=opts.accent?' style="--row-accent:'+esc(opts.accent)+'"':'';
@@ -646,14 +647,17 @@ function stillFollowed(s){
   F.toast('Removed from this page. You still follow '+names[s]+'.','Unfollow',function(){var rec=F.remove(k), back={}; back[k]=rec; F.toast('Stopped following '+names[s]+'.','Undo',function(){F.put(back);});});
 }
 document.addEventListener('follow-change',followAll); document.addEventListener('follow-ready',followAll);
+__MARK_NOW_JS__// The day a row counts under: its own, or today for last night's party that's still on. '' once it's over.
+function liveDay(li,d,t,now){var o=+li.getAttribute('data-over')||0; return o&&now>=o?'':d>=t?d:o?t:'';}
 function apply(){
-  var t=today(), we=day==='weekend'?weekend():null, n=0, want=slugs(), counted={};
+  var now=Date.now()/1000, t=today(), we=day==='weekend'?weekend():null, n=0, want=slugs(), counted={};
   list.querySelectorAll('.day').forEach(function(sec){
     var d=sec.getAttribute('data-day'), any=false;
     sec.querySelectorAll('.ev').forEach(function(li){
-      var dayOk=d>=t&&(day==='week'||(day==='today'&&d===t)||(we&&we[d]));
+      var on=liveDay(li,d,t,now), dayOk=!!on&&(day==='week'||(day==='today'&&on===t)||(we&&we[on]));
+      markNow(li,now,+li.getAttribute('data-over')||0,+li.getAttribute('data-end')||0);
       var areaOk=!focusArea||(focusArea==='border'?li.hasAttribute('data-border'):(li.getAttribute('data-area-slug')||'').split(' ').indexOf(focusArea)>=0);
-      var ok=dayOk&&areaOk&&(!rd||rd.dayOk(d))&&(!cat||li.getAttribute('data-cat')===cat)&&(!free||li.hasAttribute('data-free'))&&inHours(li)&&matches(li);
+      var ok=dayOk&&areaOk&&(!rd||rd.dayOk(on))&&(!cat||li.getAttribute('data-cat')===cat)&&(!free||li.hasAttribute('data-free'))&&inHours(li)&&matches(li);
       li.hidden=!ok; if(ok){any=true; var id=li.getAttribute('data-id'); if(!counted[id]){counted[id]=1; n++;}}
     });
     sec.hidden=!any;
@@ -677,6 +681,15 @@ function apply(){
   followAll();
   if(rd) rd.sync();
 }
+// Left open, the page keeps up: redrawn only when a listing it shows has ended, so the map isn't moved for nothing
+setInterval(function(){
+  var now=Date.now()/1000, t=today(), ended=false;
+  list.querySelectorAll('.day').forEach(function(sec){var d=sec.getAttribute('data-day');
+    sec.querySelectorAll('.ev:not([hidden])').forEach(function(li){
+      if(!liveDay(li,d,t,now)) ended=true;
+      else markNow(li,now,+li.getAttribute('data-over')||0,+li.getAttribute('data-end')||0);});});
+  if(ended) apply();
+},5*60*1000);
 function address(){
   var parts=(me?[me]:[]).concat(on.map(function(s){return short[s]||s;}));
   var more=document.getElementById('hood-more'); if(more) more.href='../mix/?with='+parts.join(',');
@@ -757,7 +770,7 @@ if(themeBtn) themeBtn.addEventListener('click',function(){
 function dayWord(iso,epoch){return window.evDayWord?evDayWord(iso,epoch,today(),'America/New_York'):'';}
 function info(li){
   var s=JSON.parse(li.querySelector('.ev-star').getAttribute('data-star')), ll=(li.getAttribute('data-ll')||'0,0').split(',').map(Number);
-  var v=li.querySelector('.ev-v'), also=li.querySelector('.also'), price=li.querySelector('.tag:not(.area):not(.border-tag)'), t=li.querySelector('.ev-t');
+  var v=li.querySelector('.ev-v'), also=li.querySelector('.also'), price=li.querySelector('.tag:not(.area):not(.border-tag):not(.now)'), t=li.querySelector('.ev-t');
   return {title:s[0], epoch:li.hasAttribute('data-hr')?s[1]:0, venue:s[2], url:s[3], iso:s[4], endEpoch:+li.getAttribute('data-end')||0, lat:ll[0], lng:ll[1],
     when:li.hasAttribute('data-hr')?t.firstChild.nodeValue.replace(':00','')+' '+t.lastChild.textContent:s[1]?'all day':'time not listed',
     price:price?price.textContent:'', paid:!!price&&!li.hasAttribute('data-free'), cal:true, slug:li.getAttribute('data-e')||'', sharePage:li.hasAttribute('data-sp'), pic:li.hasAttribute('data-pic'),
@@ -885,7 +898,7 @@ function startMix(){
 function unlisted(){ if(!rdBtn||location.hash!=='#reddit') return; rdBtn.parentNode.hidden=false; if(!rd||document.getElementById('hood-reddit').hidden) reddit(); }
 unlisted(); window.addEventListener('hashchange',unlisted);
 })();
-</script>"""
+</script>""".replace("__MARK_NOW_JS__", venue_pages.MARK_NOW_JS)
 
 
 def _row(r, prefix="../../", area=None):
