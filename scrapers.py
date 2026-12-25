@@ -9115,6 +9115,16 @@ def _remember_luma_calendar(cal):
         _LUMA_DISCOVERED[api_id] = name
 
 
+_AMBIGUOUS_NYC_LOC_TERMS = {
+    "arlington", "bedford", "belmont", "charleston", "civic center", "clifton", "concourse",
+    "corona", "country club", "fox hills", "glendale", "green", "highland park", "jamaica",
+    "madison", "manhattan beach", "melrose", "midland beach", "new brighton", "norwood",
+    "oakwood", "op city", "park hill", "rosedale", "rugby", "silver lake", "south beach",
+    "st. george", "travis", "union square", "university heights", "utopia", "wood cemetery",
+    "woodrow",
+}
+
+
 def _build_nyc_hidden_loc_re():
     terms = {
         "new york", "manhattan", "brooklyn", "queens", "bronx", "staten island", "nyc",
@@ -9127,10 +9137,14 @@ def _build_nyc_hidden_loc_re():
         with open(nb_path, encoding="utf-8") as f:
             for name in (json.load(f).get("neighborhoods") or {}):
                 clean = name.strip().lower()
-                if len(clean) >= 4:
+                if len(clean) >= 4 and clean not in _AMBIGUOUS_NYC_LOC_TERMS:
                     terms.add(clean)
                 for part in re.split(r"\s*[-/]\s*", clean):
-                    if len(part) >= 5 and part not in ("north", "south", "east", "west", "upper", "lower", "central"):
+                    if (
+                        len(part) >= 5
+                        and part not in ("north", "south", "east", "west", "upper", "lower", "central")
+                        and part not in _AMBIGUOUS_NYC_LOC_TERMS
+                    ):
                         terms.add(part)
     except (OSError, ValueError):
         pass
@@ -9142,7 +9156,7 @@ _NYC_HIDDEN_LOC_RE = _build_nyc_hidden_loc_re()
 _ONLINE_LOC_RE = re.compile(r"\b(online|virtual|zoom|webinar|livestream|remote)\b", re.I)
 _NON_NY_LOC_RE = re.compile(
     r"(?:,\s*(?:AL|AK|AZ|AR|CA|CO|CT|DE|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NM|NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY|DC)\b"
-    r"|\b(?:california|texas|florida|illinois|massachusetts|virginia|london|united kingdom|canada|toronto|vancouver)\b)",
+    r"|\b(?:california|texas|florida|illinois|massachusetts|virginia|san francisco|los angeles|chicago|boston|miami|seattle|austin|denver|atlanta|philadelphia|london|united kingdom|canada|toronto|vancouver|paris|berlin|australia|india)\b)",
     re.I,
 )
 

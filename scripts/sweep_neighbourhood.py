@@ -65,7 +65,7 @@ def _load_all_nyc_areas():
         if len(ring) < 3:
             continue
         if len(ring) > 40:
-            step = max(1, len(ring) // 40)
+            step = (len(ring) + 39) // 40
             ring = ring[::step]
         slug = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
         if slug and slug not in AREAS:

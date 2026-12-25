@@ -23,15 +23,29 @@ class NeighborhoodDiscoveryTests(unittest.TestCase):
             "Bed-Stuy (RSVP for address)",
             "Forest Hills (RSVP for address)",
             "Mott Haven (RSVP for address)",
+            "Ditmas Park (RSVP for address)",
+            "Bayside (RSVP for address)",
         ):
             self.assertTrue(
                 S._near_nyc({"name": "Pottery Workshop", "venue": loc}),
                 f"Expected _near_nyc to accept {loc}",
             )
-        self.assertFalse(S._near_nyc({"name": "Zoom Pottery", "venue": "Astoria (Online)"}))
-        self.assertFalse(S._near_nyc({"name": "Pottery", "venue": "Austin, TX"}))
-        self.assertFalse(S._near_nyc({"name": "Pottery", "venue": "Glendale, CA"}))
-        self.assertFalse(S._near_nyc({"name": "Pottery", "venue": "Chelsea, London"}))
+        for loc in (
+            "Astoria (Online)",
+            "Austin, TX",
+            "Glendale, CA",
+            "Chelsea, London",
+            "Green Room (RSVP for address)",
+            "Silver Lake (RSVP for address)",
+            "South Beach (RSVP for address)",
+            "Charleston (RSVP for address)",
+            "Union Square, San Francisco",
+        ):
+            self.assertFalse(
+                S._near_nyc({"name": "Pottery", "venue": loc}),
+                f"Expected _near_nyc to reject {loc}",
+            )
+        self.assertFalse(S._near_nyc({"name": "Zoom Pottery", "venue": "Astoria (RSVP for address)"}))
 
     def test_astoria_luma_calendars_seeded(self):
         for cal_id in ("cal-U7KGMwCAA2v4w5g", "cal-6BTpkiNCZaLsB3T", "cal-TBQVZki7Wd086Ah"):
@@ -54,6 +68,8 @@ class NeighborhoodDiscoveryTests(unittest.TestCase):
 
     def test_sweep_neighbourhood_covers_all_nyc_and_maker_studios(self):
         self.assertGreaterEqual(len(SW.AREAS), 240)
+        for slug, ring in SW.AREAS.items():
+            self.assertLessEqual(len(ring), 40, f"{slug} ring has {len(ring)} vertices")
         for boro in ("manhattan", "brooklyn", "queens", "bronx", "staten-island"):
             self.assertIn(boro, SW.GROUPS)
             self.assertGreater(len(SW.GROUPS[boro]), 10)
