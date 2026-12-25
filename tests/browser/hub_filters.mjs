@@ -45,7 +45,13 @@ await send("Page.enable");
 await send("Network.enable");
 await send("Runtime.enable");
 await send("Page.navigate", { url });
-await sleep(1500);
+// However slow the machine: until the page is there, up to 15 seconds, then a moment for its data
+for (let i = 0; i < 100; i++) {
+  const r = await send("Runtime.evaluate", { returnByValue: true, expression: "document.readyState === 'complete' && !!document.getElementById('ch-search')" });
+  if (r.result?.result?.value) break;
+  await sleep(150);
+}
+await sleep(1000);
 
 const expr = `(async () => {
   const sleep = ms => new Promise(r => setTimeout(r, ms));

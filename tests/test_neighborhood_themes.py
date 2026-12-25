@@ -1,4 +1,4 @@
-"""Tests for neighborhood_themes.py and the /neighborhoods-v2/ preview pages."""
+"""Tests for neighborhood_themes.py and how the pages use it."""
 
 import json
 import os
@@ -34,14 +34,13 @@ class NeighborhoodV2Test(unittest.TestCase):
         self.assertEqual(bw["arch"], "zine")
         self.assertNotEqual(ev["accent"], ph["accent"])
 
-    def test_v2_pages_written_noindex_with_shapes_json(self):
+    def test_pages_written_with_shapes_json(self):
         with tempfile.TemporaryDirectory() as d:
             hoods = N.neighborhood_index(_sample())
             N.write_neighborhood_pages(d, hoods, SITE)
-            V2.write_v2_neighborhood_pages(d, hoods, SITE)
-            with open(os.path.join(d, "neighborhoods-v2", "east-village", "index.html"), encoding="utf-8") as f:
+            with open(os.path.join(d, "neighborhoods", "east-village", "index.html"), encoding="utf-8") as f:
                 ev_html = f.read()
-            self.assertIn('content="noindex, follow"', ev_html)
+            self.assertNotIn('noindex', ev_html)
             self.assertIn('data-arch="stage"', ev_html)
             self.assertIn('class="hood-svg"', ev_html)
             self.assertIn('class="mta-row"', ev_html)
@@ -49,12 +48,12 @@ class NeighborhoodV2Test(unittest.TestCase):
             self.assertIn('id="hood-combo-rule"', ev_html)
             self.assertIn('placeholder="Find a neighborhood"', ev_html)
 
-            with open(os.path.join(d, "neighborhoods-v2", "mix", "index.html"), encoding="utf-8") as f:
+            with open(os.path.join(d, "neighborhoods", "mix", "index.html"), encoding="utf-8") as f:
                 mix_html = f.read()
             self.assertIn('content="noindex, follow"', mix_html)
             self.assertIn('class="hood-svg"', mix_html)  # NYC outline present on first paint
 
-            with open(os.path.join(d, "neighborhoods-v2", "shapes.json"), encoding="utf-8") as f:
+            with open(os.path.join(d, "neighborhoods", "shapes.json"), encoding="utf-8") as f:
                 shapes = json.load(f)
             self.assertIn("east-village", shapes["hoods"])
             self.assertIn("manhattan", shapes["boroughs"])

@@ -34,7 +34,13 @@ await send("Page.enable");
 await send("Runtime.enable");
 await send("Emulation.setDeviceMetricsOverride", { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
 await send("Page.navigate", { url });
-await sleep(2000);
+// However slow the machine: until the page is there, up to 15 seconds, then a moment for its data
+for (let i = 0; i < 100; i++) {
+  const r = await send("Runtime.evaluate", { returnByValue: true, expression: "document.readyState === 'complete' && !!document.getElementById('dp-count')" });
+  if (r.result?.result?.value) break;
+  await sleep(150);
+}
+await sleep(1000);
 
 const wide = await run(`(async () => {
   const sleep = ms => new Promise(r => setTimeout(r, ms)), $ = id => document.getElementById(id);
