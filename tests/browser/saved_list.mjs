@@ -96,6 +96,15 @@ out.removeButton = await run(`(async () => { const b = [...document.querySelecto
 await sleep(2000);
 out.merged = await run(SAVED);
 if (JSON.stringify(await online(key)) !== JSON.stringify(out.merged)) done({ error: "not the same online", out }, 1);
+// Undo after the removal was saved online: the place is back where it was, and still there once that's saved too
+const chips = "[...document.querySelectorAll('#mv-chips [data-drop]')].map(e => e.dataset.drop)";
+out.order = { before: await run(chips) };
+await run("document.querySelector('#mv-chips [data-drop]').click()"); await sleep(2000);
+out.order.online = (await online(key)).length;
+await run("document.querySelector('.fol-toast button').click()"); await sleep(2000);
+out.order.after = await run(chips);
+await go("my-venues/"); await sleep(1200);
+out.order.reloaded = await run(chips);
 
 await wipe(false);   // the browser clears localStorage and keeps our cookie
 await go("venues/bowery-ballroom/"); await until(KEY, "the list back from the cookie"); await sleep(300);
