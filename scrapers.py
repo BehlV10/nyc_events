@@ -7724,6 +7724,13 @@ def _trivia_dates(weekday, note, today, weeks):
     return [d for d in days if (d.month, d.day) not in _TRIVIA_HOLIDAYS]
 
 
+_TRIVIA_LIST_SKIP_SLUGS = {
+    # Marian's Brooklyn is scraped directly from Eventbrite (Trivia is Fridays 7 PM, Sundays are Bingo 6 PM);
+    # NYC Trivia List still lists a stale Sunday 7:30 PM trivia night.
+    "marians-brooklyn",
+}
+
+
 def scrape_nyc_trivia_list(_url, ua, weeks=3):
     """Weekly pub quizzes from NYC Trivia List, ~300 bars citywide (Geeks Who Drink, Brainy Trivia...). The link
     is the quiz host's page for that bar or the bar's website from trivia_links.json (scripts/
@@ -7736,6 +7743,9 @@ def scrape_nyc_trivia_list(_url, ua, weeks=3):
     today = datetime.now(EASTERN).date()
     events = []
     for v in nyc_trivia_list_venues(ua):
+        slug = v["slug"]["current"]
+        if slug in _TRIVIA_LIST_SKIP_SLUGS:
+            continue
         weekday = _WEEKDAYS.get(((v.get("day") or {}).get("name") or "").lower())
         tm = re.match(r"\s*(\d{1,2})(?::(\d{2}))?\s*([ap])m", v.get("time") or "", re.I)
         name = " ".join((v.get("name") or "").split())
@@ -7747,7 +7757,6 @@ def scrape_nyc_trivia_list(_url, ua, weeks=3):
         city = _TRIVIA_CITY_FIX.get(city.lower(), city)
         address = ", ".join(x for x in (loc.get("street"), city, " ".join(x for x in ("NY", loc.get("zipcode")) if x)) if x)
         coords = v.get("coordinates") or {}
-        slug = v["slug"]["current"]
         for d in _trivia_dates(weekday, v.get("dayNote"), today, weeks):
             dt = datetime(d.year, d.month, d.day, hour, int(tm.group(2) or 0), tzinfo=EASTERN)
             e = {"name": f"Trivia Night at {name}", "date": dt.astimezone(timezone.utc).isoformat(),
@@ -18225,6 +18234,13 @@ def scrape_weekly_notice(url, ua, name, notice_re, venue, address=None):
     return _upcoming_nights(v.parse_weekly_notice(page, url, name, notice_re, venue, address, cancelled=_recurring_cancelled(venue)))
 
 
+def scrape_painting_with_a_twist(url, ua, venue, address=None):
+    """A Painting with a Twist studio calendar page (venue_night_readers.py)."""
+    import venue_night_readers as v
+    page = fetch_text(url, headers={"User-Agent": ua})[1]
+    return _upcoming_nights(v.parse_painting_with_a_twist(page, url, venue, address))
+
+
 def scrape_yu_and_me(url, ua, clubs_url):
     """Yu & Me Books: its events page and its book club dates (venue_night_readers.py)."""
     import venue_night_readers as v
@@ -21650,6 +21666,16 @@ DIRECT_CALENDARS = [
                 "venue": "Mona's", "address": "224 Ave B, New York, NY 10009"}},
     {"name": "Mona's Monday bluegrass (Rick Snell)", "url": "https://www.ricksnell.org/monasbluegrass", "ua": UA_CHROME, "scraper": scrape_weekly_notice, "default_category": "music",
      "kwargs": {"name": "Mona's Bluegrass Session", "notice_re": r"you can see me there every (?P<day>\w+day)", "venue": "Mona's", "address": "224 Ave B, New York, NY 10009"}},
+    {"name": "The Stumble Inn Friday DJ (own page)", "url": "https://www.thestumbleinnnyc.com/entertainment/", "ua": UA_CHROME, "scraper": scrape_weekly_notice, "default_category": "clubbing",
+     "kwargs": {"name": "Friday Night Live DJ at The Stumble Inn", "notice_re": r"(?P<day>friday) and saturday nights bring a live dj", "venue": "The Stumble Inn", "address": "1454 2nd Ave, New York, NY 10021"}},
+    {"name": "The Stumble Inn Saturday DJ (own page)", "url": "https://www.thestumbleinnnyc.com/entertainment/#saturday", "ua": UA_CHROME, "scraper": scrape_weekly_notice, "default_category": "clubbing",
+     "kwargs": {"name": "Saturday Night Live DJ at The Stumble Inn", "notice_re": r"friday and (?P<day>saturday) nights bring a live dj", "venue": "The Stumble Inn", "address": "1454 2nd Ave, New York, NY 10021"}},
+    {"name": "Claret Wine Bar Friday live music (own page)", "url": "https://www.claretwinebar.com/", "ua": UA_CHROME, "scraper": scrape_weekly_notice, "default_category": "music",
+     "kwargs": {"name": "Friday Night Live Music at Claret Wine Bar", "notice_re": r"live music on (?P<day>friday) nights", "venue": "Claret Wine Bar", "address": "46-02 Skillman Ave, Sunnyside, NY 11104"}},
+    {"name": "Sean Og's Irish Pub Friday live music (own page)", "url": "https://seanogsirishpub.site/", "ua": UA_CHROME, "scraper": scrape_weekly_notice, "default_category": "music",
+     "kwargs": {"name": "Friday Live Music at Sean Og's Irish Pub", "notice_re": r"enjoy live music on (?P<day>fridays?)", "venue": "Sean Og's Irish Pub", "address": "60-02 Woodside Ave, Woodside, NY 11377"}},
+    {"name": "Painting with a Twist - Forest Hills (own calendar)", "url": "https://www.paintingwithatwist.com/studio/queens-forest-hills/calendar/", "ua": UA_CHROME, "scraper": scrape_painting_with_a_twist, "default_category": "art",
+     "kwargs": {"venue": "Painting with a Twist (Forest Hills)", "address": "97-14 Metropolitan Ave, Forest Hills, NY 11375"}},
     {"name": "Sanger Hall (own calendar)", "url": "https://www.sangerhall.com/calendar", "ua": UA_CHROME, "scraper": scrape_named_squarespace, "default_category": "community",
      "kwargs": {"venue": "Sanger Hall", "address": "48-20 Skillman Ave, Queens, NY 11104",
                 "skip_re": r"^(?:happy hour|brunch vibes|wacky wing|margarita monday|burger & beer)|\bno event\b|^\W*3?\W*$"}},

@@ -38,6 +38,7 @@ KNOWN_APART = {frozenset(p) for p in (
     ("Coney Island USA", "Coney Island USA Freak Bar"),
     ("The Capitol Theatre", "Garcia's at The Capitol Theatre"),
     ("Highbridge Park", "Highbridge Park Soccer Field"),
+    ("Arts Gowanus", "Textile Arts Center"),
 )}
 _GENERIC = {"the", "at", "of", "and", "a", "in", "nyc", "ny", "new", "york", "brooklyn", "manhattan", "queens", "bronx",
             "bar", "club", "theater", "theatre", "books", "co"}
