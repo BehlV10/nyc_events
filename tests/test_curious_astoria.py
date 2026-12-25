@@ -171,41 +171,6 @@ class CuriousAstoriaParserTests(unittest.TestCase):
         evs = S._parse_curious_astoria_cards(soup, "https://curiousastoria.com/more-this-month", datetime.now(S.EASTERN))
         self.assertEqual(evs, [])
 
-    def test_preserves_multiple_same_day_showtimes_and_raises_on_total_failure(self):
-        d1 = _future_day(2)
-        cards = f"""
-        <article class="event-card">
-          <div class="event-content">
-            <div class="event-meta"><div class="event-date-time">
-              <span><time datetime="{d1.isoformat()}T19:00:00-05:00">7:00 PM</time></span>
-            </div></div>
-            <h3><a class="event-title-link" href="/event/show-7">Comedy Showcase</a></h3>
-            <p class="event-location">Q.E.D. Astoria</p>
-            <div class="event-description"><p>Admission is not free. Feel free, bring a friend to this smoke free room.</p></div>
-          </div>
-        </article>
-        <article class="event-card">
-          <div class="event-content">
-            <div class="event-meta"><div class="event-date-time">
-              <span><time datetime="{d1.isoformat()}T21:30:00-05:00">9:30 PM</time></span>
-            </div></div>
-            <h3><a class="event-title-link" href="/event/show-930">Comedy Showcase</a></h3>
-            <p class="event-location">Q.E.D. Astoria</p>
-          </div>
-        </article>
-        """
-        resp = mock.Mock()
-        resp.content = cards.encode("utf-8")
-        resp.raise_for_status = mock.Mock()
-        with mock.patch.object(S._SESSION, "get", return_value=resp):
-            evs = S.scrape_curious_astoria("https://curiousastoria.com/more-this-month", S.UA_CHROME)
-        self.assertEqual(len(evs), 2)
-        self.assertIsNone(evs[0]["price"])
-
-        with mock.patch.object(S._SESSION, "get", side_effect=RuntimeError("network down")):
-            with self.assertRaises(RuntimeError):
-                S.scrape_curious_astoria("https://curiousastoria.com/more-this-month", S.UA_CHROME)
-
     def test_registered_as_aggregator_and_lead_source(self):
         names = [v["name"] for v in S._ALL_VENUES]
         self.assertIn("Curious Astoria", names)

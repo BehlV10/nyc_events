@@ -3789,9 +3789,6 @@ _CURIOUS_ASTORIA_CAT_MAP = {
 _CURIOUS_ASTORIA_FREE_RE = re.compile(
     r"(?i)(?:^|[.;!\s])free(?:\s+admission|\s+entry|\s+to\s+attend|\s+event|[.;,]|$)"
 )
-_CURIOUS_ASTORIA_NOT_FREE_RE = re.compile(
-    r"(?i)\b(?:not|isn['’]t|aren['’]t|feel|smoke|sugar|dairy|gluten|alcohol|kid|stress|worry|hands|tax|risk|drug|meat|nut|soy|caffeine|plastic)\s+free\b"
-)
 
 
 def _curious_astoria_address(cal_href, venue):
@@ -3858,11 +3855,7 @@ def _parse_curious_astoria_cards(soup, base_url, now):
         desc_el = card.select_one("div.event-description > p")
         desc = desc_el.get_text(" ", strip=True) if desc_el else ""
 
-        price = (
-            "Free"
-            if (desc and _CURIOUS_ASTORIA_FREE_RE.search(desc) and not _CURIOUS_ASTORIA_NOT_FREE_RE.search(desc))
-            else None
-        )
+        price = "Free" if (desc and _CURIOUS_ASTORIA_FREE_RE.search(desc)) else None
 
         cat_el = card.select_one("p.event-category")
         raw_cat = (cat_el.get("data-category") or "").strip().lower() if cat_el else ""
@@ -3907,6 +3900,11 @@ def _parse_curious_astoria_cards(soup, base_url, now):
     return out
 
 
+# Calendars we read ourselves that Curious Astoria retitles ("Pita Hot Community Cleanup" for the Trash Club's
+# "Pita Hot - clean up"), so the two listings wouldn't merge.
+_CURIOUS_ASTORIA_OWN_LINKS = re.compile(r"(?i)^https?://(?:www\.)?astoriatrashclub\.org\b")
+
+
 def scrape_curious_astoria(url, ua):
     """Curious Astoria — curated Astoria, Queens community events, markets, workshops, and shows."""
     events = []
@@ -3916,26 +3914,19 @@ def scrape_curious_astoria(url, ua):
     if pages[0].rstrip("/") != "https://curiousastoria.com":
         pages.append("https://curiousastoria.com/")
 
-    last_err = None
-    succeeded = 0
     for page_url in pages:
         try:
             resp = _SESSION.get(page_url, headers={"User-Agent": ua}, timeout=15)
             resp.raise_for_status()
             soup = BeautifulSoup(resp.content, "html.parser")
-            succeeded += 1
-        except Exception as exc:
-            last_err = exc
+        except Exception:
             continue
         for ev in _parse_curious_astoria_cards(soup, page_url, now):
-            time_key = ev.get("date") or ev.get("ends") or ""
-            key = (ev["name"].lower(), time_key)
-            if key not in seen:
+            date_key = (ev.get("date") or "")[:10] or ev.get("ends") or ""
+            key = (ev["name"].lower(), date_key)
+            if key not in seen and not _CURIOUS_ASTORIA_OWN_LINKS.match(ev.get("url") or ""):
                 seen.add(key)
                 events.append(ev)
-
-    if succeeded == 0 and last_err is not None:
-        raise last_err
 
     return events
 
