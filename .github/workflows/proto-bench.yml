@@ -1,0 +1,44 @@
+name: Prototype measurements
+on:
+  push:
+    branches: [proto/faster-pages]
+permissions:
+  contents: read
+jobs:
+  bench:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - run: pip install -q -r requirements.txt
+      - uses: actions/cache/restore@v4
+        with:
+          path: built/banner
+          key: proto-built-3
+      - run: |
+          git fetch -q --depth 1 origin data && git show FETCH_HEAD:events.json > /tmp/events.json
+          python proto_bench/build.py /tmp/events.json built
+          python proto_bench/demo.py built/lean . built/demo
+      - uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: built/banner
+          key: proto-built-3
+      - run: node proto_bench/run.mjs "$(which google-chrome)" built shots
+        env:
+          MEASURE: ${{ contains(github.event.head_commit.message, '[measure]') }}
+      - name: Pictures, as text in the log
+        run: |
+          pip install -q pillow
+          python - <<'P'
+          import base64, glob, io, os
+          from PIL import Image
+          for f in sorted(glob.glob("shots/*.png")):
+              b = io.BytesIO(); Image.open(f).convert("RGB").save(b, "WEBP", quality=88)
+              s = base64.b64encode(b.getvalue()).decode()
+              for i in range(0, len(s), 8000): print("IMG", os.path.basename(f)[:-4], i // 8000, s[i:i + 8000])
+          P
