@@ -2,7 +2,7 @@
 import inspect
 import json
 import unittest
-from datetime import datetime
+from datetime import date, datetime
 from unittest import mock
 from zoneinfo import ZoneInfo
 
@@ -302,6 +302,47 @@ class TestBridgeAndTunnelBrewery(unittest.TestCase):
         self.assertEqual(evs[1]["name"], "My Cousin's Girlfriend's House / Career Day")
         self.assertEqual(evs[1]["date"][:16], "2026-12-18T19:30")
         self.assertEqual(evs[1]["price"], "$15")
+
+
+class TestLpac(unittest.TestCase):
+    URL = "https://www.lpac.nyc/upcoming-events"
+
+    def show(self, line, subtitle="", today=date(2026, 12, 24)):
+        page = f'<meta property="og:title" content="A Show"><h1>A Show</h1><p>{subtitle}</p><p>{line}</p>'
+        return calendar_readers.parse_lpac_show(page, self.URL + "/a-show", today=today)
+
+    def starts(self, line, **kw):
+        return [datetime.fromisoformat(e["date"]).astimezone(ET).strftime("%Y-%m-%d %H:%M") for e in self.show(line, **kw)]
+
+    def test_links(self):
+        page = ('<a href="https://www.lpac.nyc/upcoming-events/a-show">A</a><a href="/upcoming-events/a-show">DETAILS</a>'
+                '<a href="/upcoming-events">All</a><a href="/about">About</a>')
+        self.assertEqual(calendar_readers.parse_lpac_links(page, self.URL), [self.URL + "/a-show"])
+
+    def test_dates_and_times(self):
+        end = " Location: Little Theater Tickets: $20 General Admission"
+        for line, want in (
+                ("Event Date: Friday, January 22nd from 7:00PM (Runtime: 90 mins)", ["2027-01-22 19:00"]),
+                ("Event Date: Wednesday, March 3rd at 2:30pm &amp; 6pm", ["2027-03-03 14:30", "2027-03-03 18:00"]),
+                ("Event Date: Saturday, March 6th, 7pm - 9pm", ["2027-03-06 19:00"]),
+                ("Event Dates: Friday, January 22nd &amp; 23rd at 7pm", ["2027-01-22 19:00", "2027-01-23 19:00"]),
+                ("Event Date: Friday, January 22, 2027 at 7pm", ["2027-01-22 19:00"])):
+            with self.subTest(line):
+                self.assertEqual(self.starts(line + end), want)
+
+    def test_last_seasons_show_stays_in_the_past(self):
+        self.assertEqual(self.starts("Event Date: Friday, October 23rd at 7pm Location: X Hall Tickets: $5"), ["2026-10-23 19:00"])
+
+    def test_price_and_unknown_time(self):
+        e = self.show("Event Date: Sunday, March 7th Location: Mainstage Theater Ticket Price: $30 General Admission")[0]
+        self.assertEqual((e["price"], e["time_unknown"]), ("$30", True))
+        e = self.show("Event Date: Sunday, March 7th at 3pm Location: Mainstage Theater Tickets: Free with registration")[0]
+        self.assertEqual((e["price"], e["time_unknown"]), ("Free", False))
+
+    def test_leaves_out_industry_showcases_and_undated_pages(self):
+        self.assertEqual(self.show("Event Date: Sunday, January 17th at 9AM Location: LPAC Ticket Price: FREE",
+                                   subtitle="An LPAC Industry Showcase"), [])
+        self.assertEqual(self.show("Coming soon"), [])
 
 
 if __name__ == "__main__":

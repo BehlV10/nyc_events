@@ -2203,6 +2203,15 @@
       "default_category": "clubbing",
       "added": "2026-12-24",
       "check": "Direct Eventbrite organizer 17210750791 (Crown Heights, Brooklyn); 1 live upcoming event verified (Popcaan Concert After Party Dec 27, 2026)"
+    },
+    {
+      "name": "LaGuardia Performing Arts Center (own calendar)",
+      "venue": "LaGuardia Performing Arts Center",
+      "url": "https://www.lpac.nyc/upcoming-events",
+      "scraper": "lpac",
+      "default_category": "theater",
+      "added": "2026-12-24",
+      "check": "Reads each show's page; Jan-Mar 2027 shows verified live. Industry showcases are left out"
     }
   ],
   "pending": [

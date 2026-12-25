@@ -1193,3 +1193,64 @@ def parse_bridge_and_tunnel_brewery(
             item["price"] = "Free"
         out.append(item)
     return out
+
+
+_LPAC_DAYS_RE = re.compile(
+    r"(January|February|March|April|May|June|July|August|September|October|November|December)\s+"
+    r"(\d{1,2}(?!\d)(?:st|nd|rd|th)?(?:\s*(?:,|&|and)\s*\d{1,2}(?:st|nd|rd|th)?(?![\d:]|\s*[ap]\.?m))*)", re.I)
+# "2:30pm & 6pm" is two showings; the end of "7pm - 9pm" is not one
+_LPAC_TIME_RE = re.compile(r"(?<![\d:])(?P<end>(?:-|\u2013|\bto\b)\s*)?(\d{1,2})(?::(\d\d))?\s*([ap])\.?m\b", re.I)
+_LPAC_WEEKDAYS = ("monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday")
+
+
+def parse_lpac_links(page, url):
+    """LaGuardia Performing Arts Center's listing: the page of each show."""
+    base = url.rstrip("/") + "/"
+    links = [urljoin(url, a["href"]).split("#")[0].split("?")[0] for a in BeautifulSoup(page, "html.parser").find_all("a", href=True)]
+    return list(dict.fromkeys(u for u in links if u.startswith(base) and u != base))
+
+
+def parse_lpac_show(page, url, today=None):
+    """One LPAC show page: "Event Date: Wednesday, March 3rd at 2:30pm & 6pm Location: Little Theater Tickets: $20".
+    One event per showing. The page prints no year: the weekday picks it, else the year nearest to today.
+    Industry showcases (breakfast and networking for presenters) are left out."""
+    today = today or datetime.now(EASTERN).date()
+    soup = BeautifulSoup(page, "html.parser")
+    meta = lambda name: ((soup.find("meta", property=name) or {}).get("content") or "").strip()
+    title, about, image = meta("og:title"), meta("og:description"), meta("og:image")
+    for tag in soup(["script", "style"]):
+        tag.decompose()
+    text = re.sub(r"[\s\u200b]+", " ", soup.get_text(" ", strip=True))
+    m = re.search(r"Event Dates?\s*:\s*(.{4,200}?)\s*Location\s*:\s*(.{3,80}?)\s*Tickets?(?: Prices?)?\s*:\s*(.{0,60})", text, re.I)
+    if not (title and m) or re.search(r"\bindustry showcase\b", text[:m.start()], re.I):
+        return []
+    when, room, cost = m.groups()
+    times = [(int(h) % 12 + (12 if half.lower() == "p" else 0), int(mn or 0))
+             for end, h, mn, half in _LPAC_TIME_RE.findall(when) if not end]
+    weekday = next((i for i, name in enumerate(_LPAC_WEEKDAYS) if name in when.lower()), None)
+    paid = re.match(r"\$\d+(?:\.\d\d)?", cost)
+    price = paid.group(0) if paid else "Free" if re.match(r"free\b", cost, re.I) else None
+    events = []
+    first = True
+    for month, numbers in _LPAC_DAYS_RE.findall(when):
+        for number in re.findall(r"\d+", numbers):
+            days = []
+            for year in (today.year - 1, today.year, today.year + 1):
+                try:
+                    days.append(datetime.strptime(f"{month} {number} {year}", "%B %d %Y").date())
+                except ValueError:
+                    pass
+            if first and weekday is not None:
+                days = [d for d in days if d.weekday() == weekday] or days
+            if not days:
+                continue
+            day = min(days, key=lambda d: abs((d - today).days))
+            first = False
+            for clock in times or [None]:
+                e = {"name": title, "date": _utc(day, clock or (12, 0)), "url": url,
+                     "venue": "LaGuardia Performing Arts Center", "address": "45-50 Van Dam St, Long Island City, NY 11101",
+                     "price": price, "time_unknown": clock is None, "description": f"{re.sub(r'^LPAC.s ', '', room)}. {about}".strip()}
+                if image:
+                    e["image"] = image
+                events.append(e)
+    return events
