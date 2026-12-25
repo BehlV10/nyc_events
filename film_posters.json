@@ -548,7 +548,8 @@
   "url": ""
  },
  "beneath the blue suburban skies": {
-  "checked": "2026-12-14",
+  "checked": "2026-12-25",
+  "tmdb": true,
   "url": ""
  },
  "benimana": {
@@ -686,8 +687,9 @@
   "url": ""
  },
  "brigadoon": {
-  "checked": "2026-11-29",
-  "url": ""
+  "checked": "2026-12-25",
+  "tmdb": true,
+  "url": "https://image.tmdb.org/t/p/w342/va3DcpyZDnnWdRB0FTPKzObo3Uz.jpg"
  },
  "brighton beach": {
   "checked": "2026-12-14",
