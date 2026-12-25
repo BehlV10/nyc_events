@@ -592,15 +592,16 @@ function inArea(s,p){
   var q=areaBox(s); if(p[0]<q[0]||p[0]>q[2]||p[1]<q[1]||p[1]>q[3]) return false;
   return shapes.hoods[s].p.some(function(r){var c=false; for(var i=0,j=r.length-1;i<r.length;j=i++) if((r[i][1]>p[1])!==(r[j][1]>p[1])&&p[0]<(r[j][0]-r[i][0])*(p[1]-r[i][1])/(r[j][1]-r[i][1])+r[i][0]) c=!c; return c;});
 }
+function ctxArea(s,proj){
+  var h=shapes.hoods[s], d=h.p.map(function(r){return 'M'+r.map(function(p){return proj(p).join(',');}).join('L')+'Z';}).join('');
+  return h.t?'<a href="'+esc(hoodHref(s))+'" class="ctx" tabindex="-1" data-map-add="'+esc(s)+'" data-name="'+esc(h.n)+'" data-short="'+esc(h.t)+'"><title>'+esc(h.n)+'</title><path d="'+d+'"/></a>':'<path class="ctx" d="'+d+'"/>';
+}
 // What's around the neighborhoods on the map, faintly and by name (surroundings_svg() in neighborhood_themes.py: keep in step)
 function around(active,proj,unproj,W,H,taken){
   var a=unproj(0,H), b=unproj(W,0), S=shapes.hoods, cells={}, used={}, out='', names='';
   function ours(p){return active.some(function(s){return inArea(s,p);});}
   var seen=Object.keys(S).filter(function(s){var q=areaBox(s); return active.indexOf(s)<0&&q[0]<b[0]&&q[2]>a[0]&&q[1]<b[1]&&q[3]>a[1];});
-  seen.slice().reverse().forEach(function(s){
-    var h=S[s], d=h.p.map(function(r){return 'M'+r.map(function(p){return proj(p).join(',');}).join('L')+'Z';}).join('');
-    out+=h.t?'<a href="'+esc(hoodHref(s))+'" class="ctx" tabindex="-1" data-map-add="'+esc(s)+'" data-name="'+esc(h.n)+'" data-short="'+esc(h.t)+'"><title>'+esc(h.n)+'</title><path d="'+d+'"/></a>':'<path class="ctx" d="'+d+'"/>';
-  });
+  seen.slice().reverse().forEach(function(s){out+=ctxArea(s,proj);});
   function owner(x,y){var at=unproj(x,y); if(ours(at)) return ''; for(var i=0;i<seen.length;i++) if(inArea(seen[i],at)) return seen[i]; return null;}   // '': one of ours, null: water
   for(var x=6;x<W;x+=12) for(var y=6;y<H;y+=12){var o=owner(x,y); if(o) (cells[o]=cells[o]||[]).push([x,y]);}
   var n0=taken.length;

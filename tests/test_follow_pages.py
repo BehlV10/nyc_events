@@ -157,6 +157,32 @@ class InBrowser(unittest.TestCase):
         self.assertEqual(r["mine"]["places"], ["Bowery Ballroom", "Lower East Side", "Mercury Lounge"], r)
         self.assertIn("9 events coming up at 2 venues and 1 neighborhood", r["mine"]["sub"], r)
         self.assertIn("Following", r["mypanel"], r)
+        # Dragging the map
+        g = r["drag"]
+        self.assertEqual((g["before"], g["recentered"]), ("translate(0.0 0.0)", "translate(0.0 0.0)"), g)
+        self.assertNotEqual(g["after"], g["before"], g)
+        self.assertEqual((g["saved"], g["path"], g["button"]), (three, "/my-venues/", True), g)
+        self.assertGreater(g["names"], 0, g)
+        self.assertEqual(g["picked"], three + [g["spot"]], g)
+        self.assertLess(g["off"], 4, g)
+        t = r["touch"]
+        self.assertNotEqual(t["side"]["at"], "translate(0.0 0.0)", t)
+        self.assertEqual((t["side"]["y"], t["saved"]), (0, []), t)
+        self.assertGreater(t["up"]["y"], 40, t)   # up and down still scrolls the page
+        c = r["city"]
+        self.assertEqual((c["colored"], c["cap"], c["followed"]), (0, "Drag to move, pick to follow", ["a:lower-east-side"]), c)
+        self.assertGreater(c["names"], 0, c)
+        self.assertGreater(c["size"], 40, c)
+        self.assertAlmostEqual(c["grew"], 1, delta=.02, msg=c)
+        self.assertLess(c["off"], 4, c)
+        z = r["zoom"]
+        self.assertAlmostEqual(z["in"] / z["start"], 1.7, delta=.05, msg=z)
+        self.assertAlmostEqual(z["out"], z["start"], delta=1, msg=z)
+        self.assertAlmostEqual(z["pinched"] / z["out"], 2, delta=.1, msg=z)
+        self.assertAlmostEqual(z["wheel"] / z["pinched"], .607, delta=.05, msg=z)
+        self.assertEqual((z["focus"], z["still"], z["saved"], z["page"]), ("mv-in", z["under"], ["a:lower-east-side"], 1), z)
+        self.assertEqual(z["farthest"], {"off": "true", "cap": "Pick a part of the city"}, z)
+        self.assertEqual(z["closer"], {"saved": ["a:lower-east-side"], "cap": "Drag to move, pick to follow"}, z)
         self.assertTrue(r["empty"]["shown"], r)
         self.assertEqual(r["empty"]["offers"], 2, r)
         self.assertGreater(r["empty"]["hoods"], 0, r)
