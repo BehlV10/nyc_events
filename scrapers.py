@@ -22340,6 +22340,14 @@ def scrape_bridge_and_tunnel_brewery(url, ua):
     return _dedupe_future(calendar_readers.parse_bridge_and_tunnel_brewery(page, base_url=url))
 
 
+def scrape_lpac(url, ua):
+    """LaGuardia Performing Arts Center: each show's own page, which has the times and price (calendar_readers.py)."""
+    import calendar_readers
+    get = lambda u: fetch_text(u, headers={"User-Agent": ua})[1]
+    links = calendar_readers.parse_lpac_links(get(url), url)
+    return _dedupe_future(_fetch_many(links, lambda u: calendar_readers.parse_lpac_show(get(u), u), workers=3))
+
+
 GENERIC_SCRAPERS = {
     "ticketweb_venue": scrape_ticketweb_venue,
     "tribe": scrape_tribe_events_api,
@@ -22380,6 +22388,7 @@ GENERIC_SCRAPERS = {
     "club_room_nyc": scrape_club_room_nyc,
     "queens_historical_society": scrape_queens_historical_society,
     "bridge_and_tunnel_brewery": scrape_bridge_and_tunnel_brewery,
+    "lpac": scrape_lpac,
 }
 _DISCOVERED_KWARGS = {"venue", "address", "widget_id", "link_re", "skip_text_re", "own_location",
                       "address_fallback", "drop_zero_price", "site_id", "skip_genres", "genre_venues",
