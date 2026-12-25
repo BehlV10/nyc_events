@@ -195,8 +195,8 @@ HOLIDAYS = [
      "palette": {"accent": "#7cb7ff", "accent2": "#e8eef8", "bg": "#070c18", "card": "#0f172a",
                  "sky": ["#06102a", "#14306e", "#3a64b8"], "skyline": "#050b1e", "water": "#0d2150"}},
     {"key": "christmas", "label": "Christmas", "emoji": "🎄", "motif": "snow",
-     "greeting": "Merry Christmas & happy holidays!", "dates": lambda y: [date(y, 12, 24), date(y, 12, 25)],
-     "banner_pos": "center 88%",
+     "greeting": "Merry Christmas!", "dates": lambda y: [date(y, 12, 24), date(y, 12, 25)],
+     "compact": True, "banner_pos": "center 14%", "banner_pos_mobile": "center 18%",
      "palette": {"accent": "#ef4444", "accent2": "#22c55e", "bg": "#080d10", "card": "#10191e",
                  "sky": ["#071422", "#16314a", "#3d6680"], "skyline": "#06101a", "water": "#122636"}},
     {"key": "newyearseve", "label": "New Year's Eve", "emoji": "🥂", "motif": "fireworks",
@@ -261,6 +261,21 @@ def banner_url(h):
     return None
 
 
+# A holiday marked "compact" keeps the everyday banner height so the events stay near the top of the
+# page: its greeting sits in the empty bottom-right corner on a computer, and on a phone it shares
+# the title's 34px row (22px title + 12px greeting) instead of adding one.
+def _compact_greeting_css(sel):
+    g = f"{sel} .holiday-greeting"
+    return [
+        f"@media (min-width: 861px) {{ {sel} .banner-inner {{ position: relative; }}"
+        f" {g} {{ position: absolute; right: 0; bottom: 0; padding: 4px 12px; font-size: 12.5px; }} }}",
+        f"@media (max-width: 860px) {{ {sel} .banner-inner:has(.holiday-greeting) .banner-title {{ min-height: 22px; line-height: 22px; }}"
+        f" {g} {{ order: 1; margin-top: -12px; padding: 0; border: 0; background: none; backdrop-filter: none;"
+        f" font-size: 11px; line-height: 12px; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9); }}"
+        f" {sel} .banner-meta-pill {{ order: 2; }} }}",
+    ]
+
+
 def holiday_theme_css():
     """CSS for every holiday: the banner art and greeting for all, plus a full palette for
     holidays without hand-written CSS. Inserted into the page as an f-string value, so braces are literal."""
@@ -284,8 +299,10 @@ def holiday_theme_css():
             pos_mobile = h.get("banner_pos_mobile", h.get("banner_pos", "center 45%"))
             grad = ("linear-gradient(180deg, rgba(0,0,0,0.15) 0%, "
                     "rgba(0,0,0,0.05) 30%, rgba(0,0,0,0.35) 62%, rgba(12,14,20,0.92) 100%)")
+            compact = h.get("compact")
+            tall, tall_mobile = ("", "") if compact else ("min-height: 360px; ", "min-height: 340px; ")
             rules.append(
-                f"{sel} .banner {{ min-height: 360px; background-image: {grad}, url('{b_url}'); "
+                f"{sel} .banner {{ {tall}background-image: {grad}, url('{b_url}'); "
                 f"background-position: {pos}; background-size: cover; }}"
             )
             mob_rel = f"static/holidays/{k}_mobile.jpg"
@@ -293,10 +310,12 @@ def holiday_theme_css():
             if os.path.exists(mob_full):
                 mob_url = art_url(mob_rel)
                 rules.append(
-                    f"@media (max-width: 860px) {{ {sel} .banner {{ min-height: 340px; "
-                    f"background-image: {grad}, url('{mob_url}'); background-position: center top; }} }}")
+                    f"@media (max-width: 860px) {{ {sel} .banner {{ {tall_mobile}"
+                    f"background-image: {grad}, url('{mob_url}'); background-position: {pos_mobile if compact else 'center top'}; }} }}")
             else:
-                rules.append(f"@media (max-width: 860px) {{ {sel} .banner {{ min-height: 300px; background-position: {pos_mobile}; }} }}")
+                rules.append(f"@media (max-width: 860px) {{ {sel} .banner {{ {'' if compact else 'min-height: 300px; '}background-position: {pos_mobile}; }} }}")
+            if compact:
+                rules += _compact_greeting_css(sel)
             rules.append(f"{sel} .banner-svg-wrap {{ display: none !important; }}")
             rules.append(f"{sel} .banner-gradient-overlay {{ display: none !important; }}")
         p = h.get("palette")

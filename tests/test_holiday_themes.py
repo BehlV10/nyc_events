@@ -59,6 +59,14 @@ class HolidayCss(unittest.TestCase):
             self.assertGreater(os.path.getsize(full_path), 5000, f"Banner file too small: {full_path}")
             self.assertIn(f'[data-theme="{key}"] .banner', css)
 
+    def test_christmas_keeps_the_everyday_banner_height(self):
+        css = H.holiday_theme_css()
+        rules = [ln for ln in css.splitlines() if '[data-theme="christmas"] .banner {' in ln]
+        self.assertGreaterEqual(len(rules), 2)   # computer and phone art
+        for rule in rules:
+            self.assertNotIn("min-height", rule)
+        self.assertIn('[data-theme="newyearseve"] .banner { min-height: 360px;', css)
+
     def test_thanksgiving_banner_position_override(self):
         import re
         css = H.holiday_theme_css()
