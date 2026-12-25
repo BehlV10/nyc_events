@@ -180,6 +180,8 @@ _V2_CSS = """
   .st-card h3 a { color:var(--fg); text-decoration:none; } .st-card h3 a:hover { text-decoration:underline; }
   .st-foot { margin:auto 0 0; padding-top:8px; border-top:1px solid var(--border); font-size:12.5px; color:var(--muted); }
   .st-foot strong { color:var(--fg); font-weight:500; }
+  .st-area { display:flex; align-items:center; gap:6px; margin-top:4px; font-family:var(--hood-mono); font-size:11px; }
+  .st-area i { width:8px; height:8px; flex:none; }
 
   /* Day schedule & rows */
   .day h2 { font-family:var(--hood-display); font-weight:600; font-size:23px; margin:30px 0 0; padding-bottom:7px;
@@ -332,6 +334,37 @@ function loadShapes(){
   if(shapes) return Promise.resolve(shapes);
   if(!shapesReq) shapesReq=fetch('../shapes.json').then(function(r){return r.ok?r.json():null;}).then(function(d){shapes=d; return d;}).catch(function(){return null;});
   return shapesReq;
+}
+var stData=null, stReq=null, serverStandouts=standoutsEl?standoutsEl.innerHTML:'', stKey='';
+function loadStandouts(){
+  if(!stReq) stReq=fetch('../standouts.json').then(function(r){return r.ok?r.json():null;}).then(function(d){stData=d;}).catch(function(){stReq=null;});
+  return stReq;
+}
+// Standouts across combined neighborhoods, from the listings showing now: the best of each area, then the best of the rest.
+// One per venue, and different kinds of events while there are enough (_standouts_html() does this for one area).
+function comboStandouts(want,shown){
+  var good={}, picks=[], venues={}, cats={}, max=want.length>3?6:3;
+  want.forEach(function(s){((stData&&stData.ids[s])||[]).forEach(function(id){good[id]=1;});});
+  var rows=lastRows.filter(function(x){return shown[x[0].id];});
+  var ranked=rows.filter(function(x){return good[x[0].id];}).sort(function(a,b){return (b[0].q||0)-(a[0].q||0)||(a[0].t<b[0].t?-1:a[0].t>b[0].t?1:0);});
+  function take(x,anyKind){
+    var v=(x[0].v||'').toLowerCase(), c=x[0].c;
+    if(picks.length>=max||picks.indexOf(x)>=0||(v&&venues[v])||(!anyKind&&c&&cats[c])) return false;
+    picks.push(x); venues[v]=1; cats[c]=1; return true;
+  }
+  if(!focusArea) want.forEach(function(s){
+    var here=ranked.filter(function(x){return x[1].indexOf(s)>=0;});
+    if(!picks.some(function(x){return x[1].indexOf(s)>=0;})&&!here.some(function(x){return take(x);})) here.some(function(x){return take(x,true);});});
+  ranked.forEach(function(x){take(x);}); ranked.forEach(function(x){take(x,true);});
+  if(rows.length<4||picks.length<2) picks=[];
+  var key=isLight()+'|'+want.join('+')+'|'+picks.map(function(x){return x[0].id;}).join(',');
+  standoutsEl.hidden=!picks.length; if(key===stKey) return; stKey=key;
+  picks.sort(function(a,b){return (b[0].q||0)-(a[0].q||0);});
+  standoutsEl.innerHTML='<p class="st-eyebrow">Standouts this week</p><div class="st-grid">'+picks.map(function(x){
+    var r=x[0], s=focusArea&&x[1].indexOf(focusArea)>=0?focusArea:x[1][0], when=new Date(r.d+'T12:00:00Z').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',timeZone:'UTC'})+(r.w?' \u00b7 '+r.w+' '+r.m:'');
+    return '<article class="st-card" data-ref="'+esc(r.id)+'" style="border-top-color:'+areaColor(s)+'"><div class="st-top"><span>'+esc(when)+'</span><span class="st-badge">'+esc(r.f?'Free':r.p||(stData.cats[r.c]||''))+'</span></div>'
+      +'<h3><a href="'+esc(r.u||base)+'" target="_blank" rel="noopener">'+esc(r.n)+'</a></h3><p class="st-foot"><strong>'+esc([r.v,r.s].filter(Boolean).join(' \u00b7 '))+'</strong>'
+      +(want.length>1?'<span class="st-area"><i style="background:'+areaColor(s)+'"></i>'+esc(x[1].map(areaShort).join(' + '))+'</span>':'')+'</p></article>';}).join('')+'</div>';
 }
 function row(r,area,opts){
   opts=opts||{};
@@ -561,12 +594,13 @@ function draw(){
     focusArea=''; splitView=false; lastRows=[]; lastSvgKey='';
     list.innerHTML=serverHTML;
     if(heroMap&&serverMapHTML) heroMap.innerHTML=serverMapHTML;
+    if(standoutsEl){standoutsEl.innerHTML=serverStandouts; stKey='';}
     updateComboChrome(want);
     if(pulseEl){pulseEl.hidden=true; pulseEl.innerHTML='';}
     apply(); return;
   }
   if(want.length!==2) splitView=false;
-  Promise.all([loadShapes(),Promise.all(want.map(load))]).then(function(res){
+  Promise.all([loadShapes(),Promise.all(want.map(load)),loadStandouts()]).then(function(res){
     if(mine!==drawn) return;
     var all=res[1], byId={}, rows=[];
     all.forEach(function(rs,i){rs.forEach(function(r){
@@ -597,9 +631,10 @@ function apply(){
   });
   list.querySelectorAll('.split-col').forEach(function(c){
     var k=c.querySelectorAll('.ev:not([hidden])').length; c.querySelector('.split-col-head span').textContent=k+' event'+(k===1?'':'s');});
-  if(standoutsEl){   // only what the list below shows: not a day that's over, nor what the filters leave out
+  if(standoutsEl&&on.length) comboStandouts(want,counted);
+  else if(standoutsEl){   // only what the list below shows: not a day that's over, nor what the filters leave out
     var cards=0; standoutsEl.querySelectorAll('.st-card').forEach(function(c){c.hidden=!counted[c.getAttribute('data-ref')]; if(!c.hidden) cards++;});
-    standoutsEl.hidden=on.length>0||!cards;
+    standoutsEl.hidden=!cards;
   }
   var where=placeNames();
   var span={week:'in the next 7 days',weekend:'this weekend',today:'today'}[day];
@@ -872,15 +907,34 @@ def _day_sections(rows):
     return "\n".join(out)
 
 
+def _stands_out(r, eligible=None):
+    import picks
+
+    return (r.get("q") or 0) >= picks.MIN_RANK and r.get("c") not in picks.SKIP_CATEGORIES and (eligible is None or r["id"] in eligible)
+
+
+def _eligible_ids(n):
+    import picks
+
+    if "_standout_ids" not in n:
+        n["_standout_ids"] = {N._event_id(e) for e in N.page_events(n) if picks._eligible(e)}
+    return n["_standout_ids"]
+
+
+def standouts_payload(hoods):
+    """standouts.json: which of each neighborhood's listings could be a standout, so a combined page can choose among them."""
+    ids = {s: [r["id"] for r in N.page_rows(n) if _stands_out(r, _eligible_ids(n))] for s, n in hoods.items() if N.area_info(s)}
+    cats = {r["c"] for n in hoods.values() for r in N.page_rows(n) if r.get("c")}
+    return {"ids": {s: v for s, v in ids.items() if v}, "cats": {c: N._cat_label(c) for c in sorted(cats)}}
+
+
 def _standouts_html(rows, prefix="../../", eligible=None):
     """Top 2-3 ranked distinct-venue picks as an editorial feature strip above the full schedule, held to the
     same bar as /picks/. eligible: ids of the listings picks.py would consider (not sold out, a known time)."""
-    import picks as site_picks
-
+    empty = '<section class="hood-standouts" id="hood-standouts" aria-label="Standouts this week" hidden></section>'  # the script fills it
     if len(rows) < 4:
-        return ""
-    good = [r for r in rows if (r.get("q") or 0) >= site_picks.MIN_RANK and r.get("c") not in site_picks.SKIP_CATEGORIES
-            and (eligible is None or r["id"] in eligible)]
+        return empty
+    good = [r for r in rows if _stands_out(r, eligible)]
     ranked = sorted(good, key=lambda r: (-(r.get("q") or 0), r["t"]))
     picks, seen_v, seen_c = [], set(), set()
     for r in ranked:
@@ -897,7 +951,7 @@ def _standouts_html(rows, prefix="../../", eligible=None):
         if r.get("c"):
             seen_c.add(r["c"])
     if len(picks) < 2:
-        return ""
+        return empty
     cards = []
     for r in picks:
         d = datetime.fromisoformat(r["d"])
@@ -922,8 +976,6 @@ def _shell(meta, ld_blocks, main_html, footer_lead, prefix):
 
 
 def render_v2_page(n, hoods, site_url=None):
-    import picks
-
     site_url = site_url or seo.get_site_url()
     slug = n["slug"]
     h = N.area_info(slug)
@@ -945,7 +997,6 @@ def render_v2_page(n, hoods, site_url=None):
         f'+ {escape(N.area_info(s)["name"])} <span>{N.event_count(hoods[s]):,}</span></a>' for s in near)
     near_row = (f'<div class="row hood-near" data-fade>{"<span class=lbl>Merge nearby</span>" if near_html else ""}{near_html}'
                 f'<a class="chip" id="hood-more" href="../mix/?with={slug}">Add any neighborhood</a></div>')
-    standout_ids = {N._event_id(e) for e in shown if picks._eligible(e)}
     theme = T.theme_for(slug, h, rows)
     kicker_parts = ([f'<span>{escape(theme["coords"])}</span>'] if theme["coords"] else []) + (
         [T.subway_bullets_html(theme["subway"])] if theme["subway"] else []
@@ -983,7 +1034,7 @@ def render_v2_page(n, hoods, site_url=None):
   <div class="combo-rule" id="hood-combo-rule"></div>
   {near_row}
   <div class="pulse-wrap" id="hood-pulse" hidden></div>
-{N._bar_html(rows)}  {_standouts_html(rows, eligible=standout_ids)}
+{N._bar_html(rows)}  {_standouts_html(rows, eligible=_eligible_ids(n))}
   <div class="rd-open js-only" hidden>{N._reddit_button("../../neighborhoods/") if shown else ""}</div>
   <section id="hood-reddit" aria-label="Make a Reddit post" hidden></section>
   <div id="hood-list">{_day_sections(rows)}</div>
@@ -1029,7 +1080,8 @@ def render_v2_mix_page(hoods, site_url=None):
   <p class="mix-note" id="mix-note" role="status"></p>
   <div class="pulse-wrap" id="hood-pulse" hidden></div>
   <p class="hood-empty" id="mix-start" hidden>Add a few neighborhoods to see their week in one list. The page's address keeps your choice, so you can bookmark or share it.</p>
-{N._bar_html(rows)}  <div id="hood-list"></div>
+{N._bar_html(rows)}  {_standouts_html(())}
+  <div id="hood-list"></div>
   </div>
 <script type="application/json" id="mix-areas">{data}</script>
 <script src="../../neighborhoods/panel.js?v={pv}"></script>
@@ -1066,6 +1118,10 @@ def write_v2_neighborhood_pages(base_dir, hoods, site_url=None):
     path = os.path.join(root, "shapes.json")
     with open(path, "w", encoding="utf-8") as f:
         json.dump(T.shapes_payload(hoods), f, ensure_ascii=False, separators=(",", ":"))
+    written.append(path)
+    path = os.path.join(root, "standouts.json")
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(standouts_payload(hoods), f, ensure_ascii=False, separators=(",", ":"))
     written.append(path)
     for slug, n in hoods.items():
         if not N.area_info(slug):

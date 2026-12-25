@@ -105,4 +105,14 @@ out.mapRemoved = await run(around);
 await visit("neighborhoods-v2/mix/?with=east-village", "[data-map-add]");
 await tap("lower-east-side"); await until("document.querySelector('[data-map-area]')");
 out.mapMix = await run(around);
+// Standouts for combined neighborhoods: some from each, following the filters, and the page's own again once it is alone
+const cards = `(() => { const s = document.getElementById('hood-standouts'); return s.hidden ? [] : [...s.querySelectorAll('.st-card:not([hidden])')].map(e => [e.querySelector('h3').textContent, e.querySelector('.st-area')?.textContent || '']); })()`;
+await visit("neighborhoods-v2/east-village/?with=lower-east-side", ".st-area");
+out.comboCards = await run(cards);
+await click('.chip.f[data-k="day"][data-v="today"]'); await sleep(200);
+out.comboCardsToday = await run(cards);
+await click('.chip.near[data-slug="lower-east-side"]'); await click('.chip.f[data-k="day"][data-v="week"]'); await sleep(300);
+out.aloneCards = await run(cards);
+await visit("neighborhoods-v2/mix/?with=east-village,lower-east-side", ".st-area");
+out.mixCards = await run(cards);
 done(out);
