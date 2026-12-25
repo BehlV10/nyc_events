@@ -1377,6 +1377,7 @@ def render_body(events, city_of, is_free_fn, query, title, subtitle, city_labels
         '<option value="early">Early (5–8 PM)</option>'
         '<option value="late">Late (8 PM+)</option>'
         '</select></div>'
+        '<div class="ch-fg" id="ch-dist-home" hidden><p class="ch-fg-title">Distance</p></div>'   # phones, once Near me or a pin is on
         f'<div class="ch-fg"{" hidden" if prof.get("one_area") else ""}><p class="ch-fg-title">{area.filter_title}</p>{boro_chks}</div>'
         f'<div class="ch-fg"><p class="ch-fg-title">{prof["venue_title"]}</p>'
         f'<select id="ch-venue" class="ch-select" aria-label="Venue"><option value="all">All Venues ({unique_venues})</option>{"".join(optgroups)}</select></div>'
@@ -1682,6 +1683,7 @@ COMEDY_JS = """<script>
     put(byId('ch-sidebar'), on ? byId('ch-sheet-body') : layout, true);
     put(byId('ch-map-box'), on ? byId('ch-map-col') : byId('ch-map-home'));
     put(document.querySelector('.ch-near-wrap'), on && mapView ? document.querySelector('.ch-map-wrap') : document.querySelector('.ch-feed-head'));
+    put(radiusSel, on ? byId('ch-dist-home') : document.querySelector('.ch-near-wrap'));
     if (on && mapView) put(nearNote, bar); else if (nearNote.parentNode !== feed) feed.insertBefore(nearNote, listEl);
     if (!on && sheet.open) sheet.close();
   }
@@ -1833,7 +1835,7 @@ COMEDY_JS = """<script>
     if (on) nearBtn.innerHTML = '<span class="ch-near-lbl">' + esc(near.you ? (phone() ? 'Near me' : 'Near you') : phone() ? 'Near here' : 'Near ' + near.label) + '</span>' + off;
     else nearBtn.textContent = 'Near me';
     dropBtn.innerHTML = picking ? 'Cancel' : pin ? 'Your pin' + off : 'Drop a pin';
-    radiusSel.hidden = !near;
+    radiusSel.hidden = !near; byId('ch-dist-home').hidden = !near || !phone();
   }
   function stopPicking() { picking = false; document.body.classList.remove('ch-picking'); nearNote.textContent = ''; nearLabels(); }
   function setNear(pt) {
@@ -1862,7 +1864,7 @@ COMEDY_JS = """<script>
     pinFrom = layout.getAttribute('data-view');
     if (phone() && pinFrom !== 'map') setView('map');
     if (!map) { nearNote.textContent = 'The map did not load. Reload the page to drop a pin.'; return; }
-    picking = true; document.body.classList.add('ch-picking'); map.closePopup(); nearLabels();
+    picking = true; document.body.classList.add('ch-picking'); map.closePopup(); spotEl.hidden = true; nearLabels();
     nearNote.textContent = 'Tap the map where you want to start from.';
     if (phone()) toList(); else byId('ch-map').scrollIntoView({ block: 'nearest' });
   });
@@ -1927,7 +1929,7 @@ COMEDY_JS = """<script>
       ev.preventDefault();
       var panel = fv.closest('.ev-panel'), name = fv.getAttribute('data-filter-venue');
       if (panel) {   // closing the details goes back one step first
-        window.addEventListener('popstate', function () { toVenue(name); }, { once: true });
+        window.addEventListener('popstate', function () { setTimeout(function () { toVenue(name); }, 60); }, { once: true });   // after the browser has put the scroll back
         panel.close();
       } else toVenue(name);
     }

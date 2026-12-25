@@ -107,7 +107,7 @@ class HubFiltersBrowser(unittest.TestCase):
         self.assertEqual(res["near"], {"titles": [infra, alley, sunday], "oneMile": [infra], "off": 3, "miles": 0, "barHidden": True, "sidebar": True}, res)
         self.assertEqual(res["phone"], {
             "first": 3, "inBar": True, "zoomSafe": True, "open": True, "show": "Show 1 result", "shut": True, "free": [infra],
-            "tag": "Mercury Lounge ×", "button": "Filters (1)", "untagged": 3, "map": True, "nearOnMap": True, "nearInList": True, "panel": True, "overflow": 0}, res)
+            "tag": "Mercury Lounge ×", "button": "Filters (1)", "untagged": 3, "map": True, "nearOnMap": True, "nearInList": True, "panel": True, "distanceInSheet": True, "overflow": 0}, res)
 
 
 if __name__ == "__main__":

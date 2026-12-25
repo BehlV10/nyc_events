@@ -167,6 +167,10 @@ const phone = await value(`(async () => {
   out.map = !!$('ch-map').offsetHeight && !$('ch-list').offsetHeight; out.nearOnMap = !!$('ch-near').closest('.ch-map-wrap');
   document.querySelector('[data-chview="list"]').click(); await sleep(150); out.nearInList = !!$('ch-near').closest('.ch-feed-head');
   document.querySelector('.ch-card .ch-card-meta').click(); await sleep(300); out.panel = !!document.querySelector('.ev-panel[open]');
+  document.querySelector('.ev-close').click(); await sleep(200);
+  navigator.geolocation.getCurrentPosition = ok => ok({ coords: { latitude: 40.7000, longitude: -73.9080 } });
+  $('ch-near').click(); await sleep(150);
+  out.distanceInSheet = !!$('ch-radius').closest('.ch-sheet') && !$('ch-dist-home').hidden;
   out.overflow = document.documentElement.scrollWidth - innerWidth;
   return out;
 })()`);
