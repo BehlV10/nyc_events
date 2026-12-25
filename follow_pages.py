@@ -672,10 +672,10 @@ function chips(P,keys){
 
 // The map: what you follow, on what's around it. An area you don't follow yet can be picked there.
 // It can be dragged: `pan` is how far, in the drawing's own units, from the frame that fits what you follow. An area picked
-// on the map leaves it where it is, so the next one over can be picked too.
+// on the map slides to the middle at the same zoom, so the next one over can be picked too.
 // It zooms with its buttons, two fingers, or a trackpad pinch. From far out, areas are too small to name or to hit: a click on
 // one that isn't followed only goes closer (zoomTo).
-var mapKey='', frame=null, frameOf='', pan=[0,0], stay=false, drag=null, pinch=null, nameMap=null, FAR=340/.2, OUT=380, IN=24000;
+var mapKey='', frame=null, frameOf='', pan=[0,0], stay=false, drag=null, pinch=null, slide=null, nameMap=null, FAR=340/.2, OUT=380, IN=24000;
 function drawMap(P,keys){
   if(!shapes||pinch||(drag&&drag.on)) return;   // drawn when it's let go
   var H=shapes.hoods, act=keys.filter(function(k){return k.charAt(0)==='a'&&H[k.slice(2)];}).map(function(k){return k.slice(2);}), dots=[];
@@ -719,6 +719,18 @@ function panTo(x,y){   // the middle of the map stays inside the city
   pan=[Math.max(Math.min(0,(frame.mx-q[2])*kx),Math.min(Math.max(0,(frame.mx-q[0])*kx),x)),Math.max(Math.min(0,(q[1]-frame.my)*ky),Math.min(Math.max(0,(q[3]-frame.my)*ky),y))];
   $('mv-pan').setAttribute('transform','translate('+pan[0].toFixed(1)+' '+pan[1].toFixed(1)+')'); $('mv-recenter').hidden=!pan[0]&&!pan[1]&&!frame.zoomed;
 }
+function slideTo(s){
+  var q=areaBox(s), f=frame, from=pan.slice(), named=pan.slice(), t0=0, run=slide={};
+  var to=[((f.mx-(q[0]+q[2])/2)*f.cos*f.sc),((q[1]+q[3])/2-f.my)*f.sc];
+  function step(t){
+    if(slide!==run||frame!==f||drag||pinch) return;   // dragged, zoomed or picked again meanwhile
+    t0=t0||t; var k=Math.min(1,(t-t0)/350), e=1-Math.pow(1-k,3);
+    panTo(from[0]+(to[0]-from[0])*e,from[1]+(to[1]-from[1])*e);
+    if(k===1||Math.abs(pan[0]-named[0])+Math.abs(pan[1]-named[1])>36){named=pan.slice(); nameMap();}
+    if(k<1) requestAnimationFrame(step);
+  }
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){panTo(to[0],to[1]); nameMap();} else requestAnimationFrame(step);
+}
 function within(f){return Math.max(OUT/frame.sc,Math.min(IN/frame.sc,f));}
 function rescale(f,x,y){   // drawn again f times the size, with what's now at 0,0 of the drawing moved to x,y
   var q=frame.box, kx=frame.cos*frame.sc*f, ky=frame.sc*f, mx=frame.mx+(170-x-170*f)/kx, my=frame.my-(108-y-108*f)/ky;
@@ -739,6 +751,7 @@ function zoomTo(x,y){   // about 6 miles across, around that spot, or around the
   function middle(){var k=340/pinch.r.width; return [((pinch.a.x+pinch.b.x)/2-pinch.r.left)*k,((pinch.a.y+pinch.b.y)/2-pinch.r.top)*k];}
   card.addEventListener('pointerdown',function(ev){
     var svg=ev.target.closest('svg'); if(!svg||!frame||pinch||ev.button) return;
+    if(slide){slide=null; nameMap();}
     if(drag&&ev.pointerType==='touch'&&!ev.isPrimary){   // a second finger
       card.classList.remove('dragging'); pinch={a:{id:drag.id,x:drag.nx,y:drag.ny},b:{id:ev.pointerId,x:ev.clientX,y:ev.clientY},r:svg.getBoundingClientRect(),from:pan.slice(),f:1,at:pan.slice()};
       drag=null; pinch.d=spread(); pinch.m=middle(); return;
@@ -813,7 +826,7 @@ document.addEventListener('click',function(ev){
   var b=ev.target.closest&&ev.target.closest('button, [data-only], [data-map-add]'); if(!b||!root.contains(b)) return;
   if(b.hasAttribute('data-when')){when=b.getAttribute('data-when'); days=DAYS; draw();}
   else if(b.hasAttribute('data-only')){var o=b.getAttribute('data-only'); only=o===only?'':o; days=DAYS; draw();}
-  else if(b.hasAttribute('data-map-add')){if(shared||ev.metaKey||ev.ctrlKey||ev.shiftKey) return; ev.preventDefault(); stay=true; flip('a:'+b.getAttribute('data-map-add'),b.getAttribute('data-name'));}
+  else if(b.hasAttribute('data-map-add')){if(shared||ev.metaKey||ev.ctrlKey||ev.shiftKey) return; ev.preventDefault(); stay=true; var s=b.getAttribute('data-map-add'); flip('a:'+s,b.getAttribute('data-name')); if(F.has('a:'+s)) slideTo(s);}
   else if(b.hasAttribute('data-drop')){var k=b.getAttribute('data-drop'); if(F.has(k)) flip(k,F.all()[k].n);}
   else if(b.hasAttribute('data-hood')) flip('a:'+b.getAttribute('data-hood'),b.getAttribute('data-name'));
   else if(b.hasAttribute('data-into')) into('i',b.getAttribute('data-into'));

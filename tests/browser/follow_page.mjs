@@ -67,9 +67,12 @@ await shot("desktop", 1500);
 out.mypanel = await run(`(async () => { document.querySelector('#mv-list .ev h3 a').click(); await new Promise(r => setTimeout(r, 500));
   const d = document.querySelector('dialog.ev-panel[open]'), t = d && d.querySelector('.fol') ? d.querySelector('.fol').textContent : ''; if (d) d.close(); return t; })()`);
 
-// Drag the map: it moves and nothing is picked, a click then follows an area without moving it, and Re-center puts it back
+// Drag the map: it moves and nothing is picked, a click then follows an area and slides to it at the same zoom, and Re-center puts it back
 const mouse = (type, x, y, buttons = 1) => send("Input.dispatchMouseEvent", { type, x, y, button: "left", buttons, clickCount: 1 });
 const at = `document.getElementById('mv-pan').getAttribute('transform')`;
+const offCenter = slug => run(`(() => { const m = document.querySelector('#mv-map svg').getBoundingClientRect(), rs = [...document.querySelectorAll('#mv-map path[data-only="a:${slug}"]')].map(e => e.getBoundingClientRect());
+  const l = Math.min(...rs.map(r => r.left)), r = Math.max(...rs.map(r => r.right)), t = Math.min(...rs.map(r => r.top)), b = Math.max(...rs.map(r => r.bottom));
+  return Math.hypot((l + r) / 2 - m.left - m.width / 2, (t + b) / 2 - m.top - m.height / 2); })()`);
 const mid = await run(`(() => { scrollTo(0, 0); const r = document.querySelector('#mv-map svg').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()`);
 out.drag = { before: await run(at) };
 await mouse("mousePressed", ...mid);
@@ -79,8 +82,8 @@ Object.assign(out.drag, await run(`({ after: ${at}, saved: ${list}, path: locati
 await shot("desktop-dragged");
 const spot = await run(`(() => { const r = document.querySelector('#mv-map svg').getBoundingClientRect();
   for (let x = r.left + 20; x < r.right - 20; x += 9) for (let y = r.top + 60; y < r.bottom - 20; y += 9) { const a = document.elementFromPoint(x, y)?.closest('[data-map-add]'); if (a) return [x, y, 'a:' + a.getAttribute('data-map-add')]; } })()`);
-await mouse("mousePressed", spot[0], spot[1]); await mouse("mouseReleased", spot[0], spot[1], 0); await sleep(400);
-Object.assign(out.drag, { spot: spot[2], picked: await run(list), stayed: await run(at) });
+await mouse("mousePressed", spot[0], spot[1]); await mouse("mouseReleased", spot[0], spot[1], 0); await sleep(700);
+Object.assign(out.drag, { spot: spot[2], picked: await run(list), off: await offCenter(spot[2].slice(2)) });
 await shot("desktop-dragged-picked");
 await run("document.getElementById('mv-recenter').click()"); await sleep(200);
 out.drag.recentered = await run(at);
@@ -97,7 +100,7 @@ const swipe = async (dx, dy) => { const [x, y] = await run(`(() => { const r = d
 out.touch = { side: await swipe(100, 10), up: await swipe(0, -100), saved: await run(list) };
 await run("document.getElementById('mv-recenter').click(); scrollTo(0, 0)");
 await shot("phone-empty");
-// With nothing followed it opens on downtown and midtown, with names and nothing colored in; a tap follows, and the map stays there
+// With nothing followed it opens on downtown and midtown, with names and nothing colored in; a tap follows, and the map slides there at the same zoom
 const tap = async (x, y) => { await finger("touchStart", x, y); await finger("touchEnd"); await sleep(500); };
 const cap = `document.querySelector('#mv-map .hood-map-cap span').textContent`;
 out.city = await run(`({ colored: document.querySelectorAll('#mv-pan path[fill]').length, cap: ${cap}, names: document.querySelectorAll('#mv-names text').length })`);
@@ -105,9 +108,9 @@ const place = (slug, from) => run(`(() => { const r = document.querySelector('#m
   return [r.left - m.left + r.width / 2, r.top - m.top + r.height / 2, r.width]; })()`);
 const next = await run(`document.querySelector('#mv-map [data-map-add]:not([data-map-add="${area}"])').getAttribute('data-map-add')`);
 const target = await place(area), was = await place(next, true);
-await tap(target[0], target[1]);
-const now = await place(next, true);   // within the map: the text above it gets shorter
-Object.assign(out.city, { followed: await run(list), size: target[2], moved: Math.hypot(now[0] - was[0], now[1] - was[1]) });
+await tap(target[0], target[1]); await sleep(300);
+const now = await place(next, true);
+Object.assign(out.city, { followed: await run(list), size: target[2], grew: now[2] / was[2], off: await offCenter(area) });
 await shot("phone-zoomed-picked");
 // Zoom: the buttons, then two fingers, then a trackpad pinch. What's under the fingers stays there and nothing is picked
 const press = async id => { await run(`(() => { const b = document.getElementById('${id}'); b.focus(); b.click(); })()`); await sleep(100); };
