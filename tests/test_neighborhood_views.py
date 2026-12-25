@@ -17,6 +17,7 @@ sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import neighborhood_pages as N  # noqa: E402
+import follow_pages  # noqa: E402
 import neighborhood_v2 as V2  # noqa: E402
 from test_hub_filters_browser import _chrome, _free_port  # noqa: E402
 from test_neighborhood_pages import SITE, _sample  # noqa: E402
@@ -33,6 +34,9 @@ class NeighborhoodViews(unittest.TestCase):
                 hoods = N.neighborhood_index(_sample())
                 N.write_neighborhood_pages(d, hoods, SITE)
                 V2.write_v2_neighborhood_pages(d, hoods, SITE)
+            os.makedirs(os.path.join(d, "my-venues"))
+            with open(os.path.join(d, "my-venues", "follow.js"), "w", encoding="utf-8") as f:
+                f.write(follow_pages.FOLLOW_JS)
             # "Webster Show 0" is on the border: in the Lower East Side's list too
             east, les = (os.path.join(d, "neighborhoods", s, "week.json") for s in ("east-village", "lower-east-side"))
             with open(east, encoding="utf-8") as f:
@@ -143,6 +147,15 @@ class NeighborhoodViews(unittest.TestCase):
         self.assertNotIn("lower-east-side", added["adds"], "it is one of the page's own now")
         self.assertEqual(removed["adds"], before["adds"])
         self.assertEqual(sorted(mix["on"]), ["east-village", "lower-east-side"])
+
+    def test_follow_one_or_all(self):
+        one, before, both, none, undo = (self.res[k] for k in ("folOne", "folBefore", "folBoth", "folNone", "folUndo"))
+        two = ["a:east-village", "a:lower-east-side"]
+        self.assertEqual((one["shown"], one["saved"]), (["♥ Following East Village"], two[:1]))
+        self.assertEqual((before["shown"], before["saved"]), (["♡ Follow both"], two[:1]))
+        self.assertEqual((both["shown"], both["saved"]), (["♥ Following both"], two))
+        self.assertEqual((none["shown"], none["saved"]), (["♡ Follow both"], []))
+        self.assertEqual(undo["saved"], two)
 
 
 class Parity(unittest.TestCase):

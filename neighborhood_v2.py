@@ -13,6 +13,7 @@ from html import escape
 
 import comedy_hub
 import event_panel
+import follow_pages
 import neighborhood_pages as N
 import neighborhood_themes as T
 import seo
@@ -74,6 +75,10 @@ _V2_CSS = """
     display:flex; flex-direction:column; gap:6px; min-height:218px; }
   #hood[data-arch="zine"] .hood-map-card { border:2px solid var(--hood-rule); box-shadow:3px 3px 0 var(--hood-accent); }
   .hood-svg { width:100%; height:176px; display:block; }
+  .hood-follow { display:flex; flex-wrap:wrap; gap:8px; margin:14px 0 0; }
+  .hood-follow .fol { border-radius:var(--hood-radius); border-color:var(--hood-accent, var(--accent)); color:var(--fg); font-size:13px; }
+  .hood-follow .fol:hover, .hood-follow .fol[aria-pressed="true"] { background:color-mix(in srgb, var(--hood-accent, var(--accent)) 18%, transparent); }
+  #hood.is-combo .fol[data-fol] { display:none; }
   .hood-svg .ctx { fill:color-mix(in srgb, var(--fg) 5%, var(--card)); stroke:color-mix(in srgb, var(--fg) 24%, var(--card)); stroke-width:.8; stroke-linejoin:round; }
   .hood-svg [data-map-add] { cursor:pointer; }
   .hood-svg a.ctx:hover, .hood-svg a.ctx:focus-visible { fill:color-mix(in srgb, var(--hood-accent, var(--accent)) 26%, var(--card)); }
@@ -583,6 +588,22 @@ function draw(){
     apply();
   });
 }
+// "Follow all" for combined neighborhoods (follow_pages.py keeps the list and has the button for a single one)
+var allBtn=document.getElementById('hood-follow-all');
+function followAll(){
+  var F=window.nycFollow, want=slugs(); if(!allBtn) return;
+  allBtn.hidden=!F||!(want.length>1||(mix&&want.length)); if(allBtn.hidden) return;
+  var all=want.every(function(s){return F.has('a:'+s);}), what=want.length>1?(want.length===2?'both':'all '+want.length):names[want[0]];
+  allBtn.setAttribute('aria-pressed',all?'true':'false'); allBtn.textContent=(all?'\u2665 Following ':'\u2661 Follow ')+what;
+}
+if(allBtn) allBtn.addEventListener('click',function(){
+  var F=window.nycFollow, want=slugs(), had=F.all(), now=Math.floor(Date.now()/1000), recs={}, all=want.every(function(s){return F.has('a:'+s);});
+  want.forEach(function(s){var k='a:'+s; if(all) recs[k]=had[k]; else if(!had[k]) recs[k]={n:s===me?root.getAttribute('data-name'):names[s],t:now};});
+  var said=joined(placeNames());
+  if(all){Object.keys(recs).forEach(F.remove); F.toast('Stopped following '+said+'.','Undo',function(){F.put(recs);});}
+  else {F.put(recs); F.toast('Following '+said+'.','My venues',F.home);}
+});
+document.addEventListener('follow-change',followAll); document.addEventListener('follow-ready',followAll);
 function apply(){
   var t=today(), we=day==='weekend'?weekend():null, n=0, want=slugs(), counted={};
   list.querySelectorAll('.day').forEach(function(sec){
@@ -610,6 +631,7 @@ function apply(){
   if(want.length>1||(mix&&want.length)) renderComboSVG(want);
   drawMap();
   address();
+  followAll();
   if(rd) rd.sync();
 }
 function address(){
@@ -915,6 +937,9 @@ def _standouts_html(rows, prefix="../../", eligible=None):
             f'<p class="st-eyebrow">Standouts this week</p><div class="st-grid">{"".join(cards)}</div></section>')
 
 
+_FOLLOW_ALL = '<button type="button" class="fol" id="hood-follow-all" aria-pressed="false" hidden></button>'
+
+
 def _shell(meta, ld_blocks, main_html, footer_lead, prefix):
     html = venue_pages._shell(meta, ld_blocks, main_html, footer_lead, prefix)
     html = html.replace("<style>", T.FONTS_HEAD + "<style>", 1)
@@ -976,6 +1001,7 @@ def render_v2_page(n, hoods, site_url=None):
         {deck_html}
         <p class="hood-meta">{count}{more} <a href="{escape(N._calendar_href(slug))}">Full calendar</a></p>
         {N._venue_strip(n)}
+        <p class="hood-follow">{follow_pages.button("a", slug, h["name"], long=True)}{_FOLLOW_ALL}</p>
       </div>
       {hero_map_html}
     </div>
@@ -1016,6 +1042,7 @@ def render_v2_mix_page(hoods, site_url=None):
     <div class="hood-hero-grid">
       <div class="hood-hero-copy">
         <h1><span class="pre">Things to do in</span><span class="name">your neighborhoods</span><span class="post">this week</span></h1>
+        <p class="hood-follow">{_FOLLOW_ALL}</p>
       </div>
       {T.nyc_outline_svg()}
     </div>

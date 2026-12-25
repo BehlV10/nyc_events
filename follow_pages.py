@@ -202,6 +202,7 @@ FOLLOW_JS = r"""// follow_pages.py: the places this browser follows. Kept in loc
   document.addEventListener('ev-open', function () { var box = document.querySelector('dialog.ev-panel[open]'); if (box) inPanel(box); });
 
   paint(document); bar();
+  document.dispatchEvent(new CustomEvent('follow-ready'));   // neighborhood_v2.py's "Follow all" waits for it
   window.addEventListener('storage', function (e) { if (!e.key || e.key === KEY) { paint(document); bar(); document.dispatchEvent(new CustomEvent('follow-change')); } });
 })();
 """
