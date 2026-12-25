@@ -225,7 +225,7 @@ _V2_CSS = """
   @media (max-width:760px) {
     .hood-hero-grid { grid-template-columns:1fr; gap:16px; }
     .hood-map-card { min-height:172px; }
-    .hood-svg { height:136px; }
+    .hood-svg { height:186px; }
     .split-cols { grid-template-columns:1fr; }
     .nearby li a { padding:11px 14px; }
   }
