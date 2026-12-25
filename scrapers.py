@@ -19157,7 +19157,7 @@ def scrape_pools_org(url, ua, venue, address, category="film", max_pages=30):
             if when >= now:
                 events.append({"name": data["name"], "date": when.astimezone(timezone.utc).isoformat(), "url": page,
                                "venue": venue, "address": address, "category": category,
-                               "price": f"${min(prices):g}" if prices else None, "image": (data.get("image") or [None])[0]})
+                               "price": (f"${min(prices):g}" if min(prices) else "Free") if prices else None, "image": (data.get("image") or [None])[0]})
     if failed:
         raise IncompleteListing(events, failed)
     return events
@@ -22566,6 +22566,27 @@ def scrape_lpac(url, ua):
     return _dedupe_future(_fetch_many(links, lambda u: calendar_readers.parse_lpac_show(get(u), u), workers=3))
 
 
+def scrape_peoples_theatre(url, ua):
+    """The People's Theatre (Inwood): the site's own list of show pages, newest first, then each page
+    (calendar_readers.py). The season page leaves out shows announced but not on sale."""
+    import calendar_readers
+    get = lambda u: fetch_text(u, headers={"User-Agent": ua})[1]
+    links = [row["link"] for row in json.loads(get(url)) if str(row.get("link") or "").startswith("https://thepeoplestheatre.org/")]
+    return _dedupe_future(_fetch_many(links, lambda u: calendar_readers.parse_peoples_theatre_show(get(u), u), workers=3))
+
+
+def scrape_sculpture_center(url, ua):
+    """SculptureCenter's events page (calendar_readers.py)."""
+    import calendar_readers
+    return _dedupe_future(calendar_readers.parse_sculpture_center(fetch_text(url, headers={"User-Agent": ua})[1], url))
+
+
+def scrape_dia_chelsea(url, ua):
+    """Dia Chelsea's own listings, the next 30 days (calendar_readers.py). Dia's main calendar is mostly Beacon."""
+    import calendar_readers
+    return _dedupe_future(calendar_readers.parse_dia_chelsea(fetch_text(url, headers={"User-Agent": ua})[1], url))
+
+
 GENERIC_SCRAPERS = {
     "ticketweb_venue": scrape_ticketweb_venue,
     "tribe": scrape_tribe_events_api,
@@ -22607,6 +22628,10 @@ GENERIC_SCRAPERS = {
     "queens_historical_society": scrape_queens_historical_society,
     "bridge_and_tunnel_brewery": scrape_bridge_and_tunnel_brewery,
     "lpac": scrape_lpac,
+    "peoples_theatre": scrape_peoples_theatre,
+    "sculpture_center": scrape_sculpture_center,
+    "dia_chelsea": scrape_dia_chelsea,
+    "pools_org": scrape_pools_org,
 }
 _DISCOVERED_KWARGS = {"venue", "address", "widget_id", "link_re", "skip_text_re", "own_location",
                       "address_fallback", "drop_zero_price", "site_id", "skip_genres", "genre_venues",

@@ -378,7 +378,7 @@ def neighborhood_index(dated, days=NEIGHBORHOOD_DAYS):
     # Whole days: "the next 7 days" runs to midnight on the last one, so on a Sunday afternoon next Sunday
     # evening's shows are listed too (they used to fall off at this time of day a week out).
     last_day = (datetime.now(EASTERN) + timedelta(days=days)).date()
-    for e in seo._upcoming(dated, days=days + 1):
+    for e in seo._upcoming(dated, days=days + 1, live=True):
         if e["_time"].date() > last_day:
             continue
         if e.get("film_only") or (e.get("category") or "") in _SKIP_CATEGORIES or listing_sold_out(e):
@@ -395,7 +395,7 @@ def neighborhood_index(dated, days=NEIGHBORHOOD_DAYS):
 
 def event_count(n):
     """Distinct events this week: a listing repeated every day counts once."""
-    return len(seo._collapse_series(n["events"]))
+    return len(seo._collapse_series(n["events"], split_weekends=True))
 
 
 def is_thin_neighborhood(n):
@@ -406,7 +406,7 @@ def page_events(n):
     """What the page shows: repeating listings once, at most PER_DAY a day. A day over the cap keeps listings
     spread over the whole day (not just the earliest), in start order."""
     by_day = {}
-    for e in seo._collapse_series(n["events"]):
+    for e in seo._collapse_series(n["events"], split_weekends=True):
         by_day.setdefault(e["_time"].date(), []).append(e)
     out = []
     for evs in by_day.values():
@@ -449,7 +449,7 @@ def _event_id(e):
 
 def _event_json(e):
     """One event of week.json: what the page's script needs to draw the same row as _row."""
-    from template import _is_event_free, trusted_end
+    from template import _is_event_free, known_end, over_at
 
     t = e["_time"]
     timed = (t.hour or t.minute) and not e.get("_time_unknown")
@@ -469,9 +469,10 @@ def _event_json(e):
         rec["p"] = str(e["price"])[:24]
     if timed:
         rec["hr"] = t.hour
-        end = trusted_end(e)
-        if end and end > t:
+        end = known_end(e)
+        if end:
             rec["x"] = int(end.timestamp())
+    rec["o"] = int(over_at(e).timestamp())
     geo = _usable_geo(e)
     if geo:
         rec["ll"] = f'{float(geo["lat"]):.5f},{float(geo["lng"]):.5f}'
@@ -484,7 +485,7 @@ def _event_json(e):
 
 
 # What the page scripts read off a row: record key -> attribute. row() in ROW_JS has the same list.
-_ROW_DATA = (("hr", "hr"), ("ll", "ll"), ("x", "end"), ("pg", "e"), ("pi", "pic"), ("sp", "sp"))
+_ROW_DATA = (("hr", "hr"), ("ll", "ll"), ("x", "end"), ("o", "over"), ("pg", "e"), ("pi", "pic"), ("sp", "sp"))
 
 
 def _without_covered(slug, picks):
@@ -524,7 +525,7 @@ def _venue_strip(n, limit=8, width=105):
     from venues_geo import _pin_of
 
     counts, names = {}, {}
-    for e in seo._collapse_series(n["events"]):
+    for e in seo._collapse_series(n["events"], split_weekends=True):
         slug, pin = e.get("_venue_slug"), _pin_of(e)
         if slug and pin:
             counts[slug] = counts.get(slug, 0) + 1
@@ -567,7 +568,7 @@ function row(r,area,opts){
   if(opts.border) tags+='<span class="tag border-tag">On border</span>';
   if(area) tags+='<span class="tag area">'+esc(area)+'</span>';
   var extra=icoHtml+tags+(r.a?'<span class="also">'+esc(r.a)+'</span>':'');
-  var data=[['hr','hr'],['ll','ll'],['x','end'],['pg','e'],['pi','pic'],['sp','sp']].map(function(k){return k[0] in r?' data-'+k[1]+'="'+esc(r[k[0]])+'"':'';}).join('');
+  var data=[['hr','hr'],['ll','ll'],['x','end'],['o','over'],['pg','e'],['pi','pic'],['sp','sp']].map(function(k){return k[0] in r?' data-'+k[1]+'="'+esc(r[k[0]])+'"':'';}).join('');
   var cls='ev'+(opts.stripe?' has-stripe':'');
   var noImg=hasImg?'':' data-no-img';
   var st=opts.accent?' style="--row-accent:'+esc(opts.accent)+'"':'';
@@ -624,7 +625,7 @@ INFO_JS = r"""// A listing's details, for the panel and the map
 function dayWord(iso,epoch){return window.evDayWord?evDayWord(iso,epoch,today(),'America/New_York'):'';}
 function info(li){
   var s=JSON.parse(li.querySelector('.ev-star').getAttribute('data-star')), ll=(li.getAttribute('data-ll')||'0,0').split(',').map(Number);
-  var v=li.querySelector('.ev-v'), also=li.querySelector('.also'), price=li.querySelector('.tag:not(.area):not(.border-tag)'), t=li.querySelector('.ev-t');
+  var v=li.querySelector('.ev-v'), also=li.querySelector('.also'), price=li.querySelector('.tag:not(.area):not(.border-tag):not(.now)'), t=li.querySelector('.ev-t');
   return {title:s[0], epoch:li.hasAttribute('data-hr')?s[1]:0, venue:s[2], url:s[3], iso:s[4], endEpoch:+li.getAttribute('data-end')||0, lat:ll[0], lng:ll[1],
     when:li.hasAttribute('data-hr')?t.firstChild.nodeValue.replace(':00','')+' '+t.lastChild.textContent:s[1]?'all day':'time not listed',
     price:price?price.textContent:'', paid:!!price&&!li.hasAttribute('data-free'), cal:true, slug:li.getAttribute('data-e')||'', sharePage:li.hasAttribute('data-sp'), pic:li.hasAttribute('data-pic'),
@@ -852,7 +853,7 @@ def render_neighborhood_directory(hoods, site_url=None):
         path="neighborhoods/", site_url=site_url)
     places = []
     for s in listed:
-        info, events = area_info(s), seo._collapse_series(hoods[s]["events"])
+        info, events = area_info(s), seo._collapse_series(hoods[s]["events"], split_weekends=True)
         icon, hue = venue_pages._main_kind({"events": events})
         places.append({"slug": s, "name": info["name"], "city": info["borough"], "ll": _middle(hoods[s]), "events": events,
                        "line": _mostly(events), "count": len(events), "count_word": "this week", "icon": icon, "hue": hue,
@@ -862,7 +863,7 @@ def render_neighborhood_directory(hoods, site_url=None):
     main_html = directory_pages.render(
         "neighborhoods", "NYC Neighborhoods", f"What's on over the next {NEIGHBORHOOD_DAYS} days, area by area. "
         "Places on a border count in both.", places,
-        [(len(listed), "neighborhoods"), (len(seo._collapse_series(week)), "events this week")],
+        [(len(listed), "neighborhoods"), (len(seo._collapse_series(week, split_weekends=True)), "events this week")],
         "neighborhood", "Busy this week", "Find a neighborhood",
         extra='<a class="ch-qk" href="mix/" style="text-decoration:none">Combine areas</a>')
     return venue_pages._shell(meta, [venue_pages._crumbs(site_url, ("Neighborhoods", "neighborhoods/"))], main_html, "", "../",

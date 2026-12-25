@@ -69,9 +69,9 @@ class GroupTests(unittest.TestCase):
     def test_started_festival_only_shows_remaining_days(self):
         today = datetime.now(EASTERN).date()
         ev = {"name": "Winter Fest", "date": _iso(today - timedelta(days=1), 11), "end": _iso(today + timedelta(days=1), 20), "venue": "Park"}
-        # an earlier start is "past": it goes to the ongoing list, as before this feature
         dated, _t, ongoing = T.group_by_date([{"venue": "Src", "url": "", "events": [ev]}])
-        self.assertEqual(len(ongoing), 1)
+        self.assertEqual([d for d, _ in dated], [today, today + timedelta(days=1)])
+        self.assertEqual(ongoing, [])
 
     def test_single_day_events_unchanged(self):
         fri = _next(4)

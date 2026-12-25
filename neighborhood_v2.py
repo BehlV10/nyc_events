@@ -207,6 +207,7 @@ _V2_CSS = """
   .tag.free { border-color:transparent; background:color-mix(in srgb, var(--hood-accent) 14%, transparent); color:var(--hood-accent); font-weight:600; }
   .ev-x .also { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; color:var(--muted); }
   .tag.area { border-color:color-mix(in srgb, var(--row-accent, var(--hood-accent)) 45%, transparent); color:var(--row-accent, var(--hood-accent)); }
+  .tag.now { border-color:transparent; background:color-mix(in srgb, var(--hood-accent) 14%, transparent); color:var(--hood-accent); font-weight:600; }
   .tag.border-tag { border-style:dashed; border-color:var(--hood-rule); color:var(--fg); }
   .hood-empty { margin:0; padding:20px 0; color:var(--muted); }
   .hood-about { margin:36px 0 0; color:var(--muted); font-size:14px; }
@@ -583,14 +584,17 @@ function stillFollowed(s){
   F.toast('Removed from this page. You still follow '+names[s]+'.','Unfollow',function(){var rec=F.remove(k), back={}; back[k]=rec; F.toast('Stopped following '+names[s]+'.','Undo',function(){F.put(back);});});
 }
 document.addEventListener('follow-change',followAll); document.addEventListener('follow-ready',followAll);
+__MARK_NOW_JS__// The day a row counts under: its own, or today for last night's party that's still on. '' once it's over.
+function liveDay(li,d,t,now){var o=+li.getAttribute('data-over')||0; return o&&now>=o?'':d>=t?d:o?t:'';}
 function apply(){
-  var t=today(), we=day==='weekend'?weekend():null, n=0, want=slugs(), counted={};
+  var now=Date.now()/1000, t=today(), we=day==='weekend'?weekend():null, n=0, want=slugs(), counted={};
   list.querySelectorAll('.day').forEach(function(sec){
     var d=sec.getAttribute('data-day'), any=false;
     sec.querySelectorAll('.ev').forEach(function(li){
-      var dayOk=d>=t&&(day==='week'||(day==='today'&&d===t)||(we&&we[d]));
+      var on=liveDay(li,d,t,now), dayOk=!!on&&(day==='week'||(day==='today'&&on===t)||(we&&we[on]));
+      markNow(li,now,+li.getAttribute('data-over')||0,+li.getAttribute('data-end')||0);
       var areaOk=!focusArea||(focusArea==='border'?li.hasAttribute('data-border'):(li.getAttribute('data-area-slug')||'').split(' ').indexOf(focusArea)>=0);
-      var ok=dayOk&&areaOk&&(!rd||rd.dayOk(d))&&(!cat||li.getAttribute('data-cat')===cat)&&(!free||li.hasAttribute('data-free'))&&inHours(li)&&matches(li);
+      var ok=dayOk&&areaOk&&(!rd||rd.dayOk(on))&&(!cat||li.getAttribute('data-cat')===cat)&&(!free||li.hasAttribute('data-free'))&&inHours(li)&&matches(li);
       li.hidden=!ok; if(ok){any=true; var id=li.getAttribute('data-id'); if(!counted[id]){counted[id]=1; n++;}}
     });
     sec.hidden=!any;
@@ -614,6 +618,15 @@ function apply(){
   followAll();
   if(rd) rd.sync();
 }
+// Left open, the page keeps up: redrawn only when a listing it shows has ended, so the map isn't moved for nothing
+setInterval(function(){
+  var now=Date.now()/1000, t=today(), ended=false;
+  list.querySelectorAll('.day').forEach(function(sec){var d=sec.getAttribute('data-day');
+    sec.querySelectorAll('.ev:not([hidden])').forEach(function(li){
+      if(!liveDay(li,d,t,now)) ended=true;
+      else markNow(li,now,+li.getAttribute('data-over')||0,+li.getAttribute('data-end')||0);});});
+  if(ended) apply();
+},5*60*1000);
 function address(){
   var parts=(me?[me]:[]).concat(on.map(function(s){return short[s]||s;}));
   var more=document.getElementById('hood-more'); if(more) more.href='../mix/?with='+parts.join(',');
@@ -813,7 +826,7 @@ function startMix(){
 function unlisted(){ if(!rdBtn||location.hash!=='#reddit') return; rdBtn.parentNode.hidden=false; if(!rd||document.getElementById('hood-reddit').hidden) reddit(); }
 unlisted(); window.addEventListener('hashchange',unlisted);
 })();
-</script>""".replace("__ROW_JS__\n", N.ROW_JS).replace("__MAP_JS__\n", N.MAP_JS).replace("__INFO_JS__\n", N.INFO_JS)
+</script>""".replace("__ROW_JS__\n", N.ROW_JS).replace("__MAP_JS__\n", N.MAP_JS).replace("__INFO_JS__\n", N.INFO_JS).replace("__MARK_NOW_JS__", venue_pages.MARK_NOW_JS)
 
 
 def _row(r, prefix="../../", area=None):

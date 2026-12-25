@@ -3585,6 +3585,13 @@
    "name": "Gun Hill Brewing Company (Eventbrite)",
    "category": "food",
    "added": "2026-12-24"
+  },
+  {
+   "id": "31654933223",
+   "kind": "organizer",
+   "name": "Mount Vernon Hotel Museum (Eventbrite)",
+   "category": "community",
+   "added": "2026-12-25"
   }
  ],
  "excluded": [

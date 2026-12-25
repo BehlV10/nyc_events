@@ -580,13 +580,15 @@ function settleHidden(){
 }
 function inWhen(d,t,we){return d>=t&&(when==='all'||(when==='today'&&d===t)||(when==='weekend'&&we[d])||(when==='week'&&d<addDays(t,7)));}
 function addDays(d,n){var x=new Date(d+'T12:00:00Z'); x.setUTCDate(x.getUTCDate()+n); return iso(x);}
-function over(r,now){return r.x?r.x<now:r.e&&r.w?r.e+10800<now:false;}
+function over(r,now){return r.o?r.o<=now:r.x?r.x<now:r.e&&r.w?r.e+10800<now:false;}
+// Last night's party that's still on counts as today's
+function liveDay(r,t){return r.d<t&&r.o?t:r.d;}
 // Rows by day, each once, under the first place that has it. Venues before neighborhoods, so a followed venue keeps its own events.
 function collect(){
   var F0=all(), keys=Object.keys(F0).filter(function(k){return !only||k===only;}).sort(function(a,b){return (a.charAt(0)==='a')-(b.charAt(0)==='a');});
   var t=today(), we=weekend(), now=Date.now()/1000, seen={}, by={}, n=0, left=0;
   keys.forEach(function(k){(data[k]?data[k].rows:[]).forEach(function(r){
-    if(seen[r.id]||over(r,now)||!inWhen(r.d,t,we)||(free&&!r.f)) return;
+    if(seen[r.id]||over(r,now)||!inWhen(liveDay(r,t),t,we)||(free&&!r.f)) return;
     seen[r.id]=1; if(hid(r)){left++; return;}
     n++; var day=by[r.d]||(by[r.d]={}); (day[k]||(day[k]=[])).push(r);});});
   return {by:by,n:n,left:left,names:F0};
@@ -641,7 +643,7 @@ function tint(keys){
   });
 }
 function colorOf(k){return colors[k]||(k.charAt(0)==='a'?'var(--hood-accent)':'var(--fg)');}
-function upcoming(k){var now=Date.now()/1000, t=today(); return (data[k]?data[k].rows:[]).filter(function(r){return !over(r,now)&&r.d>=t&&!hid(r);});}
+function upcoming(k){var now=Date.now()/1000, t=today(); return (data[k]?data[k].rows:[]).filter(function(r){return !over(r,now)&&liveDay(r,t)>=t&&!hid(r);});}
 function chips(P,keys){
   var box=$('mv-chips'), had=box.contains(document.activeElement)?document.activeElement:null, at=had?[].indexOf.call(box.querySelectorAll('button'),had):-1, CAP=14;
   function one(k){
