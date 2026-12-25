@@ -74,6 +74,12 @@ _V2_CSS = """
     display:flex; flex-direction:column; gap:6px; min-height:218px; }
   #hood[data-arch="zine"] .hood-map-card { border:2px solid var(--hood-rule); box-shadow:3px 3px 0 var(--hood-accent); }
   .hood-svg { width:100%; height:176px; display:block; }
+  .hood-svg .ctx { fill:color-mix(in srgb, var(--fg) 5%, var(--card)); stroke:color-mix(in srgb, var(--fg) 24%, var(--card)); stroke-width:.8; stroke-linejoin:round; }
+  .hood-svg [data-map-add] { cursor:pointer; }
+  .hood-svg a.ctx:hover, .hood-svg a.ctx:focus-visible { fill:color-mix(in srgb, var(--hood-accent, var(--accent)) 26%, var(--card)); }
+  .hood-svg .here, .hood-svg circle { pointer-events:none; }
+  .hood-svg [data-map-area] { pointer-events:auto; }
+  .ctx-name { font:600 7px var(--hood-mono); text-anchor:middle; fill:var(--muted); pointer-events:none; paint-order:stroke; stroke:var(--card); stroke-width:2px; stroke-linejoin:round; }
   .hood-map-cap { display:flex; justify-content:space-between; gap:8px; font-family:var(--hood-mono);
     font-size:10.5px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); }
 
@@ -174,6 +180,8 @@ _V2_CSS = """
   .st-card h3 a { color:var(--fg); text-decoration:none; } .st-card h3 a:hover { text-decoration:underline; }
   .st-foot { margin:auto 0 0; padding-top:8px; border-top:1px solid var(--border); font-size:12.5px; color:var(--muted); }
   .st-foot strong { color:var(--fg); font-weight:500; }
+  .st-area { display:flex; align-items:center; gap:6px; margin-top:4px; font-family:var(--hood-mono); font-size:11px; }
+  .st-area i { width:8px; height:8px; flex:none; }
 
   /* Day schedule & rows */
   .day h2 { font-family:var(--hood-display); font-weight:600; font-size:23px; margin:30px 0 0; padding-bottom:7px;
@@ -214,7 +222,7 @@ _V2_CSS = """
   @media (max-width:760px) {
     .hood-hero-grid { grid-template-columns:1fr; gap:16px; }
     .hood-map-card { min-height:172px; }
-    .hood-svg { height:136px; }
+    .hood-svg { height:186px; }
     .split-cols { grid-template-columns:1fr; }
     .nearby li a { padding:11px 14px; }
   }
@@ -327,6 +335,37 @@ function loadShapes(){
   if(!shapesReq) shapesReq=fetch('../shapes.json').then(function(r){return r.ok?r.json():null;}).then(function(d){shapes=d; return d;}).catch(function(){return null;});
   return shapesReq;
 }
+var stData=null, stReq=null, serverStandouts=standoutsEl?standoutsEl.innerHTML:'', stKey='';
+function loadStandouts(){
+  if(!stReq) stReq=fetch('../standouts.json').then(function(r){return r.ok?r.json():null;}).then(function(d){stData=d;}).catch(function(){stReq=null;});
+  return stReq;
+}
+// Standouts across combined neighborhoods, from the listings showing now: the best of each area, then the best of the rest.
+// One per venue, and different kinds of events while there are enough (_standouts_html() does this for one area).
+function comboStandouts(want,shown){
+  var good={}, picks=[], venues={}, cats={}, max=want.length>3?6:3;
+  want.forEach(function(s){((stData&&stData.ids[s])||[]).forEach(function(id){good[id]=1;});});
+  var rows=lastRows.filter(function(x){return shown[x[0].id];});
+  var ranked=rows.filter(function(x){return good[x[0].id];}).sort(function(a,b){return (b[0].q||0)-(a[0].q||0)||(a[0].t<b[0].t?-1:a[0].t>b[0].t?1:0);});
+  function take(x,anyKind){
+    var v=(x[0].v||'').toLowerCase(), c=x[0].c;
+    if(picks.length>=max||picks.indexOf(x)>=0||(v&&venues[v])||(!anyKind&&c&&cats[c])) return false;
+    picks.push(x); venues[v]=1; cats[c]=1; return true;
+  }
+  if(!focusArea) want.forEach(function(s){
+    var here=ranked.filter(function(x){return x[1].indexOf(s)>=0;});
+    if(!picks.some(function(x){return x[1].indexOf(s)>=0;})&&!here.some(function(x){return take(x);})) here.some(function(x){return take(x,true);});});
+  ranked.forEach(function(x){take(x);}); ranked.forEach(function(x){take(x,true);});
+  if(rows.length<4||picks.length<2) picks=[];
+  var key=isLight()+'|'+want.join('+')+'|'+picks.map(function(x){return x[0].id;}).join(',');
+  standoutsEl.hidden=!picks.length; if(key===stKey) return; stKey=key;
+  picks.sort(function(a,b){return (b[0].q||0)-(a[0].q||0);});
+  standoutsEl.innerHTML='<p class="st-eyebrow">Standouts this week</p><div class="st-grid">'+picks.map(function(x){
+    var r=x[0], s=focusArea&&x[1].indexOf(focusArea)>=0?focusArea:x[1][0], when=new Date(r.d+'T12:00:00Z').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',timeZone:'UTC'})+(r.w?' \u00b7 '+r.w+' '+r.m:'');
+    return '<article class="st-card" data-ref="'+esc(r.id)+'" style="border-top-color:'+areaColor(s)+'"><div class="st-top"><span>'+esc(when)+'</span><span class="st-badge">'+esc(r.f?'Free':r.p||(stData.cats[r.c]||''))+'</span></div>'
+      +'<h3><a href="'+esc(r.u||base)+'" target="_blank" rel="noopener">'+esc(r.n)+'</a></h3><p class="st-foot"><strong>'+esc([r.v,r.s].filter(Boolean).join(' \u00b7 '))+'</strong>'
+      +(want.length>1?'<span class="st-area"><i style="background:'+areaColor(s)+'"></i>'+esc(x[1].map(areaShort).join(' + '))+'</span>':'')+'</p></article>';}).join('')+'</div>';
+}
 function row(r,area,opts){
   opts=opts||{};
   var url=esc(r.u||base), when=r.w?esc(r.w)+'<small>'+esc(r.m)+'</small>':'All<small>day</small>';
@@ -384,6 +423,39 @@ function centroid(polys){
   polys.forEach(function(r){r.forEach(function(p){sx+=p[0];sy+=p[1];n++;});});
   return n?[sx/n,sy/n]:[-73.95,40.72];
 }
+// What's around the neighborhoods on the map, faintly and by name (surroundings_svg() in neighborhood_themes.py: keep in step)
+function around(active,proj,unproj,W,H,taken){
+  var a=unproj(0,H), b=unproj(W,0), S=shapes.hoods, cells={}, used={}, out='', names='';
+  function box(s){var h=S[s]; if(!h.bb){h.bb=[999,999,-999,-999]; h.p.forEach(function(r){r.forEach(function(p){h.bb=[Math.min(h.bb[0],p[0]),Math.min(h.bb[1],p[1]),Math.max(h.bb[2],p[0]),Math.max(h.bb[3],p[1])];});});} return h.bb;}
+  function hit(s,p){
+    var q=box(s); if(p[0]<q[0]||p[0]>q[2]||p[1]<q[1]||p[1]>q[3]) return false;
+    return S[s].p.some(function(r){var c=false; for(var i=0,j=r.length-1;i<r.length;j=i++) if((r[i][1]>p[1])!==(r[j][1]>p[1])&&p[0]<(r[j][0]-r[i][0])*(p[1]-r[i][1])/(r[j][1]-r[i][1])+r[i][0]) c=!c; return c;});
+  }
+  function ours(p){return active.some(function(s){return hit(s,p);});}
+  var seen=Object.keys(S).filter(function(s){var q=box(s); return active.indexOf(s)<0&&q[0]<b[0]&&q[2]>a[0]&&q[1]<b[1]&&q[3]>a[1];});
+  seen.slice().reverse().forEach(function(s){
+    var h=S[s], d=h.p.map(function(r){return 'M'+r.map(function(p){return proj(p).join(',');}).join('L')+'Z';}).join('');
+    out+=h.t?'<a href="../'+esc(s)+'/" class="ctx" tabindex="-1" data-map-add="'+esc(s)+'" data-name="'+esc(h.n)+'" data-short="'+esc(h.t)+'"><title>'+esc(h.n)+'</title><path d="'+d+'"/></a>':'<path class="ctx" d="'+d+'"/>';
+  });
+  function owner(x,y){var at=unproj(x,y); if(ours(at)) return ''; for(var i=0;i<seen.length;i++) if(hit(seen[i],at)) return seen[i]; return null;}   // '': one of ours, null: water
+  for(var x=6;x<W;x+=12) for(var y=6;y<H;y+=12){var o=owner(x,y); if(o) (cells[o]=cells[o]||[]).push([x,y]);}
+  var n0=taken.length;
+  Object.keys(cells).sort(function(m,n){return cells[n].length-cells[m].length;}).forEach(function(s){
+    var spots=cells[s], h=S[s], mx=0, my=0; if(spots.length<5||taken.length-n0>=14||!h.t) return;
+    spots.forEach(function(p){mx+=p[0]/spots.length; my+=p[1]/spots.length;});
+    function far(p){return Math.pow(p[0]-mx,2)+Math.pow(p[1]-my,2);}
+    spots.sort(function(p,q){return far(p)-far(q);});
+    // The full name if it stays inside its area (or runs over water), else a nickname such as LES or LIC
+    [[h.s,true],[h.k||h.s,false]].some(function(l){
+      var text=l[0], half=text.length*2.15+2; if(used[text]||(text===h.s&&spots.length<9)) return false;
+      return spots.some(function(p){
+        if(p[0]-half<2||p[0]+half>W-2||p[1]<10||p[1]>H-6||taken.some(function(t){return Math.abs(p[0]-t[0])<half+t[2]&&Math.abs(p[1]-t[1])<11;})) return false;
+        if([-1,-.6,-.3,0,.3,.6,1].some(function(k){var o=owner(p[0]+k*half,p[1]); return o===''||(l[1]&&o&&o!==s);})) return false;
+        used[text]=1; taken.push([p[0],p[1],half]); names+='<text class="ctx-name" x="'+p[0]+'" y="'+(p[1]+2)+'">'+esc(text.toUpperCase())+'</text>'; return true;});
+    });
+  });
+  return [out,names];
+}
 function renderComboSVG(want){
   if(!heroMap||!shapes||!shapes.hoods) return;
   var active=want.filter(function(s){return shapes.hoods[s]&&shapes.hoods[s].p;});
@@ -408,10 +480,19 @@ function renderComboSVG(want){
     active.forEach(function(s){shapes.hoods[s].p.forEach(exp);});
   }
   var cosLat=Math.cos(((y0+y1)/2)*Math.PI/180), dx=Math.max((x1-x0)*cosLat,0.004), dy=Math.max(y1-y0,0.004);
-  var sc=Math.min((W-PAD*2)/dx,(H-PAD*2)/dy), ox=(W-dx*sc)/2, oy=(H-dy*sc)/2;
+  var zoom=active.length>1?.76:.62;   // the rest of the map shows what's around
+  var sc=adj?Math.min(W*zoom/dx,H*zoom/dy):Math.min((W-PAD*2)/dx,(H-PAD*2)/dy), ox=(W-dx*sc)/2, oy=(H-dy*sc)/2;
   function proj(p){return [(ox+(p[0]-x0)*cosLat*sc).toFixed(1),(H-oy-(p[1]-y0)*sc).toFixed(1)];}
+  function unproj(x,y){return [x0+(x-ox)/(cosLat*sc),y0+(H-oy-y)/sc];}
   function pathOf(r){return 'M'+r.map(function(p){return proj(p).join(',');}).join('L')+'Z';}
-  var svg='<svg class="hood-svg" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Combined neighborhoods map">';
+  var svg='<svg class="hood-svg" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Map of these neighborhoods'+(adj?' and the ones around them':'')+'">', near=['',''];
+  // A name wider than its own area gives way to a nickname
+  function nameOf(s){var h=shapes.hoods[s], xs=[], t=areaShort(s); h.p.forEach(function(r){r.forEach(function(p){xs.push(+proj(p)[0]);});}); return !labels[s]&&h.k&&t.length*5.2>Math.max.apply(null,xs)-Math.min.apply(null,xs)?h.k:t;}
+  if(adj){
+    near=around(active,proj,unproj,W,H,active.length<2?[]:active.map(function(s){var c=proj(centroid(shapes.hoods[s].p)); return [+c[0],+c[1]-3,nameOf(s).length*2.6+2];}));
+    svg+=near[0];
+    active.forEach(function(s){shapes.hoods[s].p.forEach(function(r){svg+='<path class="here" d="'+pathOf(r)+'" fill="var(--card)"/>';});});
+  }
   if(!adj&&shapes.boroughs){
     Object.keys(shapes.boroughs).forEach(function(b){shapes.boroughs[b].forEach(function(r){
       svg+='<path d="'+pathOf(r)+'" fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".15" stroke-width=".7"/>';
@@ -422,7 +503,7 @@ function renderComboSVG(want){
   active.forEach(function(s){
     var col=areaColor(s), dim=focusArea&&focusArea!==s&&focusArea!=='border';
     shapes.hoods[s].p.forEach(function(r){
-      svg+='<path d="'+pathOf(r)+'" fill="'+col+'" fill-opacity="'+(dim?'.06':'.18')+'" stroke="'+col+'" stroke-width="'+(adj?'2':'1.5')+'" stroke-linejoin="round" style="cursor:pointer" data-map-area="'+esc(s)+'"/>';
+      svg+='<path d="'+pathOf(r)+'" fill="'+col+'" fill-opacity="'+(dim?'.06':'.18')+'" stroke="'+col+'" stroke-width="'+(adj?'2':'1.5')+'" stroke-linejoin="round" '+(active.length>1?'style="cursor:pointer" data-map-area="'+esc(s)+'"':'class="here"')+'/>';
     });
   });
   pinPts.forEach(function(p){
@@ -432,10 +513,10 @@ function renderComboSVG(want){
   if(active.length>1){
     active.forEach(function(s){
       var pt=proj(centroid(shapes.hoods[s].p));
-      svg+='<text x="'+pt[0]+'" y="'+pt[1]+'" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="8.5" font-weight="600" fill="var(--fg)" style="pointer-events:none;text-shadow:0 1px 3px var(--bg),0 -1px 3px var(--bg)">'+esc(areaShort(s).toUpperCase())+'</text>';
+      svg+='<text x="'+pt[0]+'" y="'+pt[1]+'" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="8.5" font-weight="600" fill="var(--fg)" style="pointer-events:none;text-shadow:0 1px 3px var(--bg),0 -1px 3px var(--bg)">'+esc(nameOf(s).toUpperCase())+'</text>';
     });
   }
-  svg+='</svg><div class="hood-map-cap"><span>'+(active.length>1?(adj?'Stitched neighborhoods':'Cross-city corridor'):'Neighborhood footprint')+'</span><span>'+pinPts.length+' venue'+(pinPts.length===1?'':'s')+' mapped</span></div>';
+  svg+=near[1]+'</svg><div class="hood-map-cap"><span>'+(adj?'Pick an area to add it':'Cross-city corridor')+'</span><span>'+pinPts.length+' venue'+(pinPts.length===1?'':'s')+' mapped</span></div>';
   heroMap.innerHTML=svg;
   heroMap.querySelectorAll('[data-map-area]').forEach(function(p){
     p.addEventListener('click',function(){
@@ -513,12 +594,13 @@ function draw(){
     focusArea=''; splitView=false; lastRows=[]; lastSvgKey='';
     list.innerHTML=serverHTML;
     if(heroMap&&serverMapHTML) heroMap.innerHTML=serverMapHTML;
+    if(standoutsEl){standoutsEl.innerHTML=serverStandouts; stKey='';}
     updateComboChrome(want);
     if(pulseEl){pulseEl.hidden=true; pulseEl.innerHTML='';}
     apply(); return;
   }
   if(want.length!==2) splitView=false;
-  Promise.all([loadShapes(),Promise.all(want.map(load))]).then(function(res){
+  Promise.all([loadShapes(),Promise.all(want.map(load)),loadStandouts()]).then(function(res){
     if(mine!==drawn) return;
     var all=res[1], byId={}, rows=[];
     all.forEach(function(rs,i){rs.forEach(function(r){
@@ -549,9 +631,10 @@ function apply(){
   });
   list.querySelectorAll('.split-col').forEach(function(c){
     var k=c.querySelectorAll('.ev:not([hidden])').length; c.querySelector('.split-col-head span').textContent=k+' event'+(k===1?'':'s');});
-  if(standoutsEl){   // only what the list below shows: not a day that's over, nor what the filters leave out
+  if(standoutsEl&&on.length) comboStandouts(want,counted);
+  else if(standoutsEl){   // only what the list below shows: not a day that's over, nor what the filters leave out
     var cards=0; standoutsEl.querySelectorAll('.st-card').forEach(function(c){c.hidden=!counted[c.getAttribute('data-ref')]; if(!c.hidden) cards++;});
-    standoutsEl.hidden=on.length>0||!cards;
+    standoutsEl.hidden=!cards;
   }
   var where=placeNames();
   var span={week:'in the next 7 days',weekend:'this weekend',today:'today'}[day];
@@ -678,11 +761,27 @@ function reddit(){
 }
 if(rdBtn) rdBtn.addEventListener('click',reddit);
 
-document.querySelectorAll('.chip.near').forEach(function(a){
+// An area picked on the map: the same as its chip, which is made if the page didn't come with one
+var mixAdd=null;
+if(heroMap) heroMap.addEventListener('click',function(ev){
+  var a=ev.target.closest('[data-map-add]'); if(!a||ev.metaKey||ev.ctrlKey||ev.shiftKey) return;
+  ev.preventDefault();
+  var s=a.getAttribute('data-map-add'); if(slugs().indexOf(s)>=0) return;
+  if(mix){mixAdd(s); return;}
+  var chip=document.querySelector('.chip.near[data-slug="'+s+'"]');
+  if(!chip){
+    names[s]=a.getAttribute('data-name'); short[s]=a.getAttribute('data-short');
+    chip=document.createElement('a'); chip.className='chip near'; chip.href='../'+s+'/'; chip.setAttribute('data-slug',s); chip.textContent='+ '+names[s];
+    var more=document.getElementById('hood-more'); more.parentNode.insertBefore(chip,more); nearChip(chip);
+  }
+  chip.click();
+});
+document.querySelectorAll('.chip.near').forEach(nearChip);
+function nearChip(a){
   a.setAttribute('role','button'); a.setAttribute('aria-pressed','false');
   a.addEventListener('click',function(ev){ev.preventDefault(); var s=a.getAttribute('data-slug'), i=on.indexOf(s);
     if(i<0) on.push(s); else on.splice(i,1); a.setAttribute('aria-pressed',i<0?'true':'false'); draw();});
-});
+}
 document.querySelectorAll('.chip.f').forEach(function(b){
   b.addEventListener('click',function(){
     var k=b.getAttribute('data-k'), v=b.getAttribute('data-v');
@@ -723,6 +822,7 @@ function startMix(){
     if(on.length&&!list.children.length) countEl.textContent='Loading events\u2026';
     draw();
   }
+  mixAdd=function(s){on.push(s); edited=true; note.textContent=''; show();};
   function pick(v){
     if(!v.trim()) return;
     var had=on.length;
@@ -807,15 +907,34 @@ def _day_sections(rows):
     return "\n".join(out)
 
 
+def _stands_out(r, eligible=None):
+    import picks
+
+    return (r.get("q") or 0) >= picks.MIN_RANK and r.get("c") not in picks.SKIP_CATEGORIES and (eligible is None or r["id"] in eligible)
+
+
+def _eligible_ids(n):
+    import picks
+
+    if "_standout_ids" not in n:
+        n["_standout_ids"] = {N._event_id(e) for e in N.page_events(n) if picks._eligible(e)}
+    return n["_standout_ids"]
+
+
+def standouts_payload(hoods):
+    """standouts.json: which of each neighborhood's listings could be a standout, so a combined page can choose among them."""
+    ids = {s: [r["id"] for r in N.page_rows(n) if _stands_out(r, _eligible_ids(n))] for s, n in hoods.items() if N.area_info(s)}
+    cats = {r["c"] for n in hoods.values() for r in N.page_rows(n) if r.get("c")}
+    return {"ids": {s: v for s, v in ids.items() if v}, "cats": {c: N._cat_label(c) for c in sorted(cats)}}
+
+
 def _standouts_html(rows, prefix="../../", eligible=None):
     """Top 2-3 ranked distinct-venue picks as an editorial feature strip above the full schedule, held to the
     same bar as /picks/. eligible: ids of the listings picks.py would consider (not sold out, a known time)."""
-    import picks as site_picks
-
+    empty = '<section class="hood-standouts" id="hood-standouts" aria-label="Standouts this week" hidden></section>'  # the script fills it
     if len(rows) < 4:
-        return ""
-    good = [r for r in rows if (r.get("q") or 0) >= site_picks.MIN_RANK and r.get("c") not in site_picks.SKIP_CATEGORIES
-            and (eligible is None or r["id"] in eligible)]
+        return empty
+    good = [r for r in rows if _stands_out(r, eligible)]
     ranked = sorted(good, key=lambda r: (-(r.get("q") or 0), r["t"]))
     picks, seen_v, seen_c = [], set(), set()
     for r in ranked:
@@ -832,7 +951,7 @@ def _standouts_html(rows, prefix="../../", eligible=None):
         if r.get("c"):
             seen_c.add(r["c"])
     if len(picks) < 2:
-        return ""
+        return empty
     cards = []
     for r in picks:
         d = datetime.fromisoformat(r["d"])
@@ -857,8 +976,6 @@ def _shell(meta, ld_blocks, main_html, footer_lead, prefix):
 
 
 def render_v2_page(n, hoods, site_url=None):
-    import picks
-
     site_url = site_url or seo.get_site_url()
     slug = n["slug"]
     h = N.area_info(slug)
@@ -880,14 +997,13 @@ def render_v2_page(n, hoods, site_url=None):
         f'+ {escape(N.area_info(s)["name"])} <span>{N.event_count(hoods[s]):,}</span></a>' for s in near)
     near_row = (f'<div class="row hood-near" data-fade>{"<span class=lbl>Merge nearby</span>" if near_html else ""}{near_html}'
                 f'<a class="chip" id="hood-more" href="../mix/?with={slug}">Add any neighborhood</a></div>')
-    standout_ids = {N._event_id(e) for e in shown if picks._eligible(e)}
     theme = T.theme_for(slug, h, rows)
     kicker_parts = ([f'<span>{escape(theme["coords"])}</span>'] if theme["coords"] else []) + (
         [T.subway_bullets_html(theme["subway"])] if theme["subway"] else []
     )
     kicker_html = f'<div class="hood-kicker">{"".join(kicker_parts)}</div>' if kicker_parts else ""
     deck_html = f'<p class="hood-deck">{escape(theme["deck"])}</p>' if theme["deck"] else ""
-    hero_map_html = T.hero_svg(slug, rows)
+    hero_map_html = T.hero_svg(slug, rows, hoods)
     more = (f" The busiest days show the first {N.PER_DAY}; the calendar has them all." if total > len(shown) else "")
     count = (f"{total:,} event{'s' if total != 1 else ''} in the next {N.NEIGHBORHOOD_DAYS} days." if shown else
              "Nothing listed here in the next week yet. The calendar updates twice a day.")
@@ -918,7 +1034,7 @@ def render_v2_page(n, hoods, site_url=None):
   <div class="combo-rule" id="hood-combo-rule"></div>
   {near_row}
   <div class="pulse-wrap" id="hood-pulse" hidden></div>
-{N._bar_html(rows)}  {_standouts_html(rows, eligible=standout_ids)}
+{N._bar_html(rows)}  {_standouts_html(rows, eligible=_eligible_ids(n))}
   <div class="rd-open js-only" hidden>{N._reddit_button("../../neighborhoods/") if shown else ""}</div>
   <section id="hood-reddit" aria-label="Make a Reddit post" hidden></section>
   <div id="hood-list">{_day_sections(rows)}</div>
@@ -964,7 +1080,8 @@ def render_v2_mix_page(hoods, site_url=None):
   <p class="mix-note" id="mix-note" role="status"></p>
   <div class="pulse-wrap" id="hood-pulse" hidden></div>
   <p class="hood-empty" id="mix-start" hidden>Add a few neighborhoods to see their week in one list. The page's address keeps your choice, so you can bookmark or share it.</p>
-{N._bar_html(rows)}  <div id="hood-list"></div>
+{N._bar_html(rows)}  {_standouts_html(())}
+  <div id="hood-list"></div>
   </div>
 <script type="application/json" id="mix-areas">{data}</script>
 <script src="../../neighborhoods/panel.js?v={pv}"></script>
@@ -1001,6 +1118,10 @@ def write_v2_neighborhood_pages(base_dir, hoods, site_url=None):
     path = os.path.join(root, "shapes.json")
     with open(path, "w", encoding="utf-8") as f:
         json.dump(T.shapes_payload(hoods), f, ensure_ascii=False, separators=(",", ":"))
+    written.append(path)
+    path = os.path.join(root, "standouts.json")
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(standouts_payload(hoods), f, ensure_ascii=False, separators=(",", ":"))
     written.append(path)
     for slug, n in hoods.items():
         if not N.area_info(slug):

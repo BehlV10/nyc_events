@@ -110,7 +110,7 @@ class NeighborhoodViews(unittest.TestCase):
 
     def test_two_far_apart_pairs_are_not_one_piece(self):
         self.assertIn("Cross-city", self.res["twoPairs"]["map"])
-        self.assertIn("Stitched", self.res["sameLine"]["map"])
+        self.assertIn("Pick an area", self.res["sameLine"]["map"])
 
     def test_standouts_follow_the_filters(self):
         self.assertGreaterEqual(len(self.res["standouts"]["standouts"]), 2)
@@ -130,6 +130,29 @@ class NeighborhoodViews(unittest.TestCase):
 
     def test_directory_search(self):
         self.assertEqual(set(self.res["directory"]) & {"astoria/", "lower-east-side/"}, {"astoria/"})
+
+
+    def test_map_shows_whats_around_and_a_click_adds_it(self):
+        before, added, removed, mix = (self.res[k] for k in ("mapBefore", "mapAdded", "mapRemoved", "mapMix"))
+        self.assertIn("lower-east-side", before["adds"])
+        self.assertNotIn("east-village", before["adds"])
+        self.assertTrue({"LOWER EAST SIDE", "LES"} & set(before["names"]), before["names"])
+        self.assertEqual((before["on"], removed["on"]), ([], []))
+        self.assertEqual(added["on"], ["lower-east-side"])
+        self.assertTrue(added["at"].endswith("/east-village+lower-east-side/"), added["at"])
+        self.assertNotIn("lower-east-side", added["adds"], "it is one of the page's own now")
+        self.assertEqual(removed["adds"], before["adds"])
+        self.assertEqual(sorted(mix["on"]), ["east-village", "lower-east-side"])
+
+    def test_standouts_for_combined_neighborhoods(self):
+        cards = self.res["comboCards"]
+        self.assertGreaterEqual(len(cards), 2)
+        for area in ("East Village", "Lower East Side"):
+            self.assertTrue(any(area in where for _name, where in cards), cards)
+        self.assertEqual(len({name for name, _where in cards}), len(cards))
+        self.assertEqual(self.res["comboCardsToday"], [], "nothing is on today, so nothing stands out")
+        self.assertEqual([name for name, _where in self.res["aloneCards"]], self.res["standouts"]["standouts"])
+        self.assertEqual(self.res["mixCards"], cards)
 
 
 class Parity(unittest.TestCase):

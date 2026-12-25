@@ -91,4 +91,28 @@ out.shared = await run(`(() => { const x = [...document.querySelectorAll('.ev')]
 await visit("neighborhoods-v2/", ".dp-card");
 await run("(() => { const f = document.getElementById('v-find'); f.value = 'astoria'; f.dispatchEvent(new Event('input')); })()"); await sleep(300);
 out.directory = await run("[...document.querySelectorAll('.dp-card')].filter(e => e.offsetParent).map(e => e.getAttribute('href'))");
+// What's around on the map: a click adds it, with a chip of its own if the page has none
+const around = `(() => { const m = document.getElementById('hood-hero-map'); return { adds: [...m.querySelectorAll('[data-map-add]')].map(e => e.getAttribute('data-map-add')), names: [...m.querySelectorAll('.ctx-name')].map(e => e.textContent),
+  on: [...document.querySelectorAll('.chip.near[aria-pressed="true"]')].map(e => e.getAttribute('data-slug')), at: location.pathname }; })()`;
+const tap = s => run(`document.querySelector('[data-map-add="${s}"]').dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }))`);
+await visit("neighborhoods-v2/east-village/", "[data-map-add]");
+out.mapBefore = await run(around);
+await run(`document.querySelectorAll('.chip.near[data-slug="lower-east-side"]').forEach(e => e.remove())`);
+await tap("lower-east-side"); await until("document.querySelector('[data-map-area]')");
+out.mapAdded = await run(around);
+await click('.chip.near[data-slug="lower-east-side"]'); await sleep(300);
+out.mapRemoved = await run(around);
+await visit("neighborhoods-v2/mix/?with=east-village", "[data-map-add]");
+await tap("lower-east-side"); await until("document.querySelector('[data-map-area]')");
+out.mapMix = await run(around);
+// Standouts for combined neighborhoods: some from each, following the filters, and the page's own again once it is alone
+const cards = `(() => { const s = document.getElementById('hood-standouts'); return s.hidden ? [] : [...s.querySelectorAll('.st-card:not([hidden])')].map(e => [e.querySelector('h3').textContent, e.querySelector('.st-area')?.textContent || '']); })()`;
+await visit("neighborhoods-v2/east-village/?with=lower-east-side", ".st-area");
+out.comboCards = await run(cards);
+await click('.chip.f[data-k="day"][data-v="today"]'); await sleep(200);
+out.comboCardsToday = await run(cards);
+await click('.chip.near[data-slug="lower-east-side"]'); await click('.chip.f[data-k="day"][data-v="week"]'); await sleep(300);
+out.aloneCards = await run(cards);
+await visit("neighborhoods-v2/mix/?with=east-village,lower-east-side", ".st-area");
+out.mixCards = await run(cards);
 done(out);

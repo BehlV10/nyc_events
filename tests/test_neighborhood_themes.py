@@ -74,7 +74,7 @@ class NeighborhoodV2Test(unittest.TestCase):
                     "n": f"Event {i}", "u": "https://x.example/", "v": f"Venue {i}", "s": "", "c": category, "q": rank}
 
         weak = [row(0, "dance class", 80), row(1, "cruises", 70), row(2, "music", 20), row(3, "tech", 90)]
-        self.assertEqual(V2._standouts_html(weak), "")
+        self.assertNotIn("st-card", V2._standouts_html(weak))
         html = V2._standouts_html(weak + [row(4, "music", 60), row(5, "comedy", 55), row(6, "theater", 75)], eligible={"4", "5"})
         self.assertEqual(re.findall(r">(Event \d)<", html), ["Event 4", "Event 5"])
 
@@ -82,6 +82,17 @@ class NeighborhoodV2Test(unittest.TestCase):
         js = re.sub(r"^<script>|</script>$", "", V2._V2_JS.strip())
         proc = subprocess.run(["node", "--check"], input=js, text=True, capture_output=True)
         self.assertEqual(proc.returncode, 0, proc.stderr)
+
+
+class Nicknames(unittest.TestCase):
+    def test_only_real_areas_and_shorter_than_the_name(self):
+        every = {**N.NEIGHBORHOODS, **N.city_areas()}
+        self.assertEqual(set(T.NICKNAMES) - set(every), set())
+        nick = {s: T.nickname(s, i["name"]) for s, i in every.items()}
+        self.assertEqual([nick[s] for s in ("lower-east-side", "long-island-city-hunters-point", "green-wood-cemetery", "bedford-stuyvesant", "bushwick")],
+                         ["LES", "LIC", "Green-Wood", "", ""])
+        for s, k in nick.items():
+            self.assertTrue(not k or len(k) < len(T.short_label(s, every[s]["name"])), s)
 
 
 if __name__ == "__main__":

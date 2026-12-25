@@ -287,6 +287,23 @@ def short_label(slug, name):
     return name
 
 
+# What people call an area, for a map with no room for the full name
+NICKNAMES = {
+    "lower-east-side": "LES", "long-island-city-hunters-point": "LIC", "upper-west-side": "UWS", "upper-west-side-lincoln-square": "Lincoln Sq",
+    "upper-west-side-manhattan-valley": "Manhattan Valley", "upper-east-side-lenox-hill-roosevelt-island": "UES", "upper-east-side-yorkville": "Yorkville",
+    "upper-east-side-carnegie-hill": "Carnegie Hill", "financial-district-battery-park-city": "FiDi", "prospect-lefferts-gardens-wingate": "PLG",
+    "stuyvesant-town-peter-cooper-village": "Stuy Town", "downtown-brooklyn-dumbo-boerum-hill": "Downtown BK", "midtown-times-square": "Times Sq",
+    "east-midtown-turtle-bay": "Turtle Bay", "green-wood-cemetery": "Green-Wood", "co-op-city": "Co-op City", "washington-heights": "Wash Heights", "east-williamsburg": "E Williamsburg", "south-williamsburg": "S Williamsburg",
+}
+
+
+def nickname(slug, name):
+    """A shorter name than short_label, or "": a common nickname, the first part of a joined name, or "Hts" for Heights."""
+    label = short_label(slug, name)
+    nick = NICKNAMES.get(slug) or label.split("-")[0].strip().replace(" Heights", " Hts")
+    return nick if len(nick) < len(label) and label != "Bed-Stuy" else ""
+
+
 def theme_for(slug, info, rows=()):
     """Visual identity dict for one neighborhood: arch, accent, accent_dark, paper_light, paper_dark, subway, deck, coords."""
     ov = OVERRIDES.get(slug, {})
@@ -336,8 +353,99 @@ def theme_for(slug, info, rows=()):
     }
 
 
-def hero_svg(slug, rows, width=300, height=180, pad=14):
-    """Inline SVG silhouette of this neighborhood with this week's geocoded event pins plotted on top."""
+ZOOM = 0.62  # how much of the map one neighborhood fills; the rest shows what's around it
+
+
+@lru_cache(maxsize=1)
+def _boxes():
+    """{slug: (min lng, min lat, max lng, max lat)} for every outline, the hand-drawn neighborhoods first: they are
+    drawn over the city areas they cover."""
+    import neighborhood_pages as N
+
+    out = {}
+    for s in {**N.NEIGHBORHOODS, **N.city_areas()}:
+        pts = [p for r in polys_for(s) for p in r]
+        if pts:
+            out[s] = (min(p[0] for p in pts), min(p[1] for p in pts), max(p[0] for p in pts), max(p[1] for p in pts))
+    return out
+
+
+def _clickable(slug, hoods):
+    import neighborhood_pages as N
+
+    return slug in hoods and bool(N.area_info(slug))
+
+
+def surroundings_svg(slug, hoods, proj, unproj, width, height):
+    """(outlines, names) of what's around a neighborhood, each a link to its page. The page's script turns a click into
+    adding that neighborhood, and draws the same thing for combined ones (around() in neighborhood_v2.py: keep in step)."""
+    import neighborhood_pages as N
+
+    x0, y0 = unproj(0, height)
+    x1, y1 = unproj(width, 0)
+    boxes = _boxes()
+    seen = [s for s, b in boxes.items() if s != slug and b[0] < x1 and b[2] > x0 and b[1] < y1 and b[3] > y0]
+
+    def hit(s, x, y):
+        b = boxes[s]
+        return b[0] <= x <= b[2] and b[1] <= y <= b[3] and any(nyc_geo._in_ring(x, y, r) for r in polys_for(s))
+
+    shapes = []
+    for s in reversed(seen):
+        d = "".join(f'M{"L".join(",".join(proj(*p)) for p in ring)}Z' for ring in polys_for(s))
+        if _clickable(s, hoods):
+            name = escape(N.area_info(s)["name"])
+            shapes.append(f'<a href="../{s}/" class="ctx" tabindex="-1" data-map-add="{s}" data-name="{name}" data-short="{N.area_token(s)}">'
+                          f'<title>{name}</title><path d="{d}"/></a>')
+        else:
+            shapes.append(f'<path class="ctx" d="{d}"/>')
+
+    # A name goes where most of its area shows, clear of the other names and of the neighborhood itself. The full name if
+    # it stays inside its area (or runs over water), else a nickname such as LES or LIC
+    def owner(px, py):
+        at = unproj(px, py)
+        return slug if hit(slug, *at) else next((s for s in seen if hit(s, *at)), None)
+
+    cells = {}
+    for px in range(6, width, 12):
+        for py in range(6, height, 12):
+            s = owner(px, py)
+            if s and s != slug:
+                cells.setdefault(s, []).append((px, py))
+    used, taken, names = set(), [], []
+    for s, spots in sorted(cells.items(), key=lambda kv: -len(kv[1])):
+        if len(spots) < 5 or len(names) == 14 or not _clickable(s, hoods):
+            continue
+        full = N.area_info(s)["name"]
+        text, nick = short_label(s, full), nickname(s, full)
+        mx, my = (sum(p[i] for p in spots) / len(spots) for i in (0, 1))
+        spots.sort(key=lambda p: (p[0] - mx) ** 2 + (p[1] - my) ** 2)
+
+        def place(label, inside):
+            half = len(label) * 2.15 + 2
+            for px, py in spots:
+                if (px - half < 2 or px + half > width - 2 or py < 10 or py > height - 6
+                        or any(abs(px - tx) < half + th and abs(py - ty) < 11 for tx, ty, th in taken)):
+                    continue
+                under = [owner(px + k * half, py) for k in (-1, -.6, -.3, 0, .3, .6, 1)]
+                if slug not in under and not (inside and any(o not in (s, None) for o in under)):
+                    return px, py, half
+            return None
+
+        for label, inside in ((text, True), (nick or text, False)):
+            if label in used or (label == text and len(spots) < 9):
+                continue
+            at = place(label, inside)
+            if at:
+                used.add(label)
+                taken.append(at)
+                names.append(f'<text class="ctx-name" x="{at[0]}" y="{at[1] + 2}">{escape(label.upper())}</text>')
+                break
+    return "".join(shapes), "".join(names)
+
+
+def hero_svg(slug, rows, hoods=None, width=300, height=176):
+    """Inline SVG outline of this neighborhood among the ones around it, with this week's geocoded event pins on top."""
     polys = polys_for(slug)
     if not polys:
         return ""
@@ -347,7 +455,7 @@ def hero_svg(slug, rows, width=300, height=180, pad=14):
     cos_lat = math.cos(math.radians((y0 + y1) / 2))
     dx = max((x1 - x0) * cos_lat, 0.004)
     dy = max(y1 - y0, 0.004)
-    scale = min((width - pad * 2) / dx, (height - pad * 2) / dy)
+    scale = min(width * ZOOM / dx, height * ZOOM / dy)
     ox = (width - dx * scale) / 2
     oy = (height - dy * scale) / 2
 
@@ -356,8 +464,13 @@ def hero_svg(slug, rows, width=300, height=180, pad=14):
         py = height - oy - (lat - y0) * scale
         return f"{px:.1f}", f"{py:.1f}"
 
+    def unproj(px, py):
+        return x0 + (px - ox) / (cos_lat * scale), y0 + (height - oy - py) / scale
+
+    around, names = surroundings_svg(slug, hoods or {}, proj, unproj, width, height)
     paths = "".join(
-        f'<path d="M{"L".join(",".join(proj(p[0], p[1])) for p in ring)}Z" '
+        f'<path class="here" d="M{"L".join(",".join(proj(p[0], p[1])) for p in ring)}Z" fill="var(--card)"/>'
+        f'<path class="here" d="M{"L".join(",".join(proj(p[0], p[1])) for p in ring)}Z" '
         f'fill="var(--hood-accent)" fill-opacity=".16" stroke="var(--hood-accent)" stroke-width="2" stroke-linejoin="round"/>'
         for ring in polys
     )
@@ -386,9 +499,9 @@ def hero_svg(slug, rows, width=300, height=180, pad=14):
     pin_note = f"{len(seen_pts)} venue{'s' if len(seen_pts) != 1 else ''} mapped" if seen_pts else "Neighborhood outline"
     return (
         f'<div class="hood-map-card" id="hood-hero-map">'
-        f'<svg class="hood-svg" viewBox="0 0 {width} {height}" role="img" aria-label="Neighborhood outline map">'
-        f"{paths}{''.join(circles)}</svg>"
-        f'<div class="hood-map-cap"><span id="hood-map-cap-l">Neighborhood footprint</span>'
+        f'<svg class="hood-svg" viewBox="0 0 {width} {height}" role="img" aria-label="Map of the neighborhood and the ones around it">'
+        f"{around}{paths}{''.join(circles)}{names}</svg>"
+        f'<div class="hood-map-cap"><span id="hood-map-cap-l">Pick an area to add it</span>'
         f'<span id="hood-map-cap-r">{pin_note}</span></div></div>'
     )
 
@@ -440,5 +553,8 @@ def shapes_payload(hoods):
             "s": t["short"],
             "b": info.get("borough", ""),
             "m": list(t["subway"]),
+            "n": info["name"],
+            "k": nickname(slug, info["name"]),
+            **({"t": N.area_token(slug)} if _clickable(slug, hoods) else {}),   # none: drawn on the maps, but has no page
         }
     return {"hoods": out_hoods, "boroughs": borough_silhouettes()}
