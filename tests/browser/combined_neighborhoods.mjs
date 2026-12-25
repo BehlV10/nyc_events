@@ -1,4 +1,4 @@
-// Headless-Chrome end-to-end check of a combined neighborhoods address (neighborhood_pages.render_mix_page).
+// Headless-Chrome end-to-end check of a combined neighborhoods address (neighborhood_v2.render_mix_page).
 //   node tests/browser/combined_neighborhoods.mjs <chrome> <site root url> <cdp_port>
 import { spawn } from "node:child_process";
 

@@ -18,7 +18,6 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import neighborhood_pages as N  # noqa: E402
 import follow_pages  # noqa: E402
-import neighborhood_v2 as V2  # noqa: E402
 from test_hub_filters_browser import _chrome, _free_port  # noqa: E402
 from test_neighborhood_pages import SITE, _sample  # noqa: E402
 
@@ -33,7 +32,6 @@ class NeighborhoodViews(unittest.TestCase):
             with mock.patch.object(N, "_listed", return_value=True):
                 hoods = N.neighborhood_index(_sample())
                 N.write_neighborhood_pages(d, hoods, SITE)
-                V2.write_v2_neighborhood_pages(d, hoods, SITE)
             os.makedirs(os.path.join(d, "my-venues"))
             with open(os.path.join(d, "my-venues", "follow.js"), "w", encoding="utf-8") as f:
                 f.write(follow_pages.FOLLOW_JS)
@@ -51,7 +49,7 @@ class NeighborhoodViews(unittest.TestCase):
                     super().__init__(*a, directory=d, **k)
 
                 def translate_path(self, path):   # the rule in _redirects
-                    return super().translate_path(re.sub(r"^/neighborhoods-v2/[^/]+\+[^/]+/", "/neighborhoods-v2/mix/", path))
+                    return super().translate_path(re.sub(r"^/neighborhoods/[^/]+\+[^/]+/", "/neighborhoods/mix/", path))
 
                 def log_message(self, *a):
                     pass
@@ -129,7 +127,6 @@ class NeighborhoodViews(unittest.TestCase):
         self.assertEqual((len(days), len(set(days))), (3, 3))
         self.assertEqual(post.count("Webster Show 0"), 1)
         self.assertIn("/neighborhoods/east-village/", post)
-        self.assertNotIn("neighborhoods-v2", post)
         self.assertEqual(self.res["shared"], [False, False], "unticking a shared event unticks both copies")
 
     def test_directory_search(self):
@@ -169,29 +166,42 @@ class NeighborhoodViews(unittest.TestCase):
         self.assertEqual([name for name, _where in self.res["aloneCards"]], self.res["standouts"]["standouts"])
         self.assertEqual(self.res["mixCards"], cards)
 
+    def test_phone(self):
+        for path, r in self.res["phone"].items():
+            self.assertEqual(r["cut"], [], path)
+        self.assertLess(self.res["phone"]["neighborhoods/east-village/"]["first"], 1100)
 
-class Parity(unittest.TestCase):
-    def test_preview_has_everything_the_current_pages_have(self):
-        def parts(page):
-            page = re.sub(r"<style>.*?</style>", "", page, flags=re.S)
-            return (set(re.findall(r'\bid="([^"]+)"', page)) | set(re.findall(r'"@type": "(\w+)"', page))
-                    | set(re.findall(r'href="((?:https?|webcal):[^"]*(?:rss|ics|feed)[^"]*)"', page)))
 
+class Page(unittest.TestCase):
+    def test_everything_the_first_design_had(self):
         with tempfile.TemporaryDirectory() as d:
-            hoods = N.neighborhood_index(_sample())
-            N.write_neighborhood_pages(d, hoods, SITE)
-            V2.write_v2_neighborhood_pages(d, hoods, SITE)
-            for name in ("index.html", "mix/index.html", "east-village/index.html"):
-                pages = []
-                for folder in ("neighborhoods", "neighborhoods-v2"):
-                    with open(os.path.join(d, folder, name), encoding="utf-8") as f:
-                        pages.append(f.read())
-                self.assertEqual(parts(pages[0]) - parts(pages[1]), set(), name)
-                self.assertIn("noindex", pages[1])
-            for link in ("reddit.js", "panel.js", "feed.xml"):   # files the preview borrows
-                for path in re.findall(rf'(?:href|src)="(\.\./\.\./neighborhoods/[^"?]*{re.escape(link)})', pages[1]):
-                    self.assertTrue(os.path.exists(os.path.join(d, "neighborhoods-v2", "east-village", path)), path)
-                self.assertRegex(pages[1], rf'"\.\./\.\./neighborhoods/[^"]*{re.escape(link)}')
+            N.write_neighborhood_pages(d, N.neighborhood_index(_sample()), SITE)
+            page = {}
+            for name in ("mix", "east-village"):
+                with open(os.path.join(d, "neighborhoods", name, "index.html"), encoding="utf-8") as f:
+                    page[name] = re.sub(r"<style>.*?</style>", "", f.read(), flags=re.S)
+            files = {f for f in ("areas.json", "shapes.json", "standouts.json", "panel.js", "reddit.js", "east-village/week.json",
+                                 "east-village/feed.xml", "east-village/events.ics") if os.path.exists(os.path.join(d, "neighborhoods", f))}
+        self.assertEqual(len(files), 8, files)
+        both = {"hood", "hood-find", "hood-hours", "hood-map-btn", "hood-map", "hood-map-note", "hood-count", "hood-empty", "hood-list"}
+        for name, more in (("mix", {"mix-picks", "mix-q", "mix-dl", "mix-copy", "mix-note", "mix-start", "mix-areas"}),
+                           ("east-village", {"hood-q", "hood-dl", "hood-more", "hood-rd-btn", "hood-reddit"})):
+            self.assertEqual((both | more) - set(re.findall(r'\bid="([^"]+)"', page[name])), set(), name)
+            self.assertNotIn("neighborhoods-v2", page[name])
+            self.assertNotIn("Preview", page[name])
+        hood = page["east-village"]
+        self.assertLessEqual({"ItemList", "Event", "BreadcrumbList"}, set(re.findall(r'"@type": "(\w+)"', hood)))
+        self.assertIn('<link rel="canonical" href="https://nycfunevents.com/neighborhoods/east-village/">', hood)
+        self.assertIn('content="Things to do in the East Village, Manhattan this week: 4 events, including ', hood)
+        for part in ("What counts as East Village", "Nearby and other neighborhoods", "Add any neighborhood", "feed.xml"):
+            self.assertIn(part, hood)
+
+    def test_preview_addresses_redirect(self):
+        with open(os.path.join(ROOT, "_redirects"), encoding="utf-8") as f:
+            rules = f.read()
+        self.assertIn("/neighborhoods-v2 /neighborhoods/ 301\n/neighborhoods-v2/* /neighborhoods/:splat 301\n", rules)
+        import seo
+        self.assertIn("neighborhoods-v2", seo.redirected_slugs(), "a leftover folder isn't published")
 
 
 if __name__ == "__main__":

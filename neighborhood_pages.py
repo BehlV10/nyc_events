@@ -22,7 +22,8 @@ within nyc_geo.BORDER_M of another neighbourhood's edge is listed on both pages 
 in Prospect Heights and Crown Heights). The four hand-drawn outlines above replace the city's area of the
 same name; areas_of(e) is the full list, neighborhood_of(e) only the hand-drawn one.
 
-The page is a list of rows (time, photo or a category tile, title, venue and street). Under the title, the
+neighborhood_v2.py draws the page (it began as a preview at /neighborhoods-v2/, which redirects here); this module chooses
+its events and writes the files. The page is a list of rows (time, photo, title, venue and street). Under the title, the
 neighbourhoods that touch this one (nyc_geo.adjacent_areas) are chips: plain links without script, and with it
 they add that area's events to the list in place, read from its week.json, and the URL keeps the choice
 (/neighborhoods/crown-heights+bed-stuy/). Any neighbourhoods joined by "+" make such an address, typed by hand
@@ -481,53 +482,8 @@ def _event_json(e):
     return rec
 
 
-# What the page script reads off a row: record key -> attribute. _HOOD_JS's row() has the same list.
+# What the page scripts read off a row: record key -> attribute. row() has the same list, in ROW_JS and in neighborhood_v2.py.
 _ROW_DATA = (("hr", "hr"), ("ll", "ll"), ("x", "end"), ("pg", "e"), ("pi", "pic"), ("sp", "sp"))
-
-
-def _row(r, prefix="../../", area=None):
-    """One listing: time, photo or category tile, title, venue and street, tags. The page script draws the same
-    markup from week.json (see _HOOD_JS's row()), so keep the two in step."""
-    url = escape(r["u"] or prefix)
-    when = (f'{escape(r["w"])}<small>{escape(r["m"])}</small>' if r["w"] else "All<small>day</small>")
-    img = (f'<img src="{escape(r["i"])}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" '
-           f'onerror="this.remove()">' if r.get("i") else "")
-    venue = escape(r["v"])
-    if r.get("vh") and venue:
-        venue = f'<a href="{escape(prefix + r["vh"])}">{venue}</a>'
-    where = " · ".join(x for x in (venue, escape(r["s"])) if x)
-    tags = ('<span class="tag free">Free</span>' if r.get("f") else
-            f'<span class="tag">{escape(r["p"])}</span>' if r.get("p") else "")
-    if area:
-        tags += f'<span class="tag area">{escape(area)}</span>'
-    extra = tags + (f'<span class="also">{escape(r["a"])}</span>' if r.get("a") else "")
-    data = "".join(f' data-{name}="{escape(str(r[key]))}"' for key, name in _ROW_DATA if key in r)
-    return (f'<li class="ev" data-id="{r["id"]}" data-day="{r["d"]}" data-cat="{escape(r["c"])}"'
-            f'{" data-free" if r.get("f") else ""}{data}><time class="ev-t" datetime="{r["t"]}">{when}</time>'
-            f'<a class="ev-img" href="{url}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true" '
-            f'style="--h:{r["h"]}"><svg><use href="#i-{r["k"]}"/></svg>{img}</a>'
-            f'<div class="ev-b"><h3><a href="{url}" target="_blank" rel="noopener">{escape(r["n"])}</a></h3>'
-            + (f'<p class="ev-v">{where}</p>' if where else "")
-            + (f'<p class="ev-x">{extra}</p>' if extra else "") + "</div>"
-            + comedy_hub.star_html(r["n"], r.get("e"), r["v"], r["u"], r["d"]) + "</li>")
-
-
-def _day_sections(rows):
-    out, cur, items = [], None, []
-
-    def flush():
-        if items:
-            d = datetime.fromisoformat(cur)
-            out.append(f'<section class="day" data-day="{cur}"><h2>{d.strftime("%A")}<span>{d.strftime("%B")} {d.day}</span>'
-                       f'</h2><ul class="evs">{"".join(items)}</ul></section>')
-
-    for r in rows:
-        if r["d"] != cur:
-            flush()
-            cur, items = r["d"], []
-        items.append(_row(r))
-    flush()
-    return "\n".join(out)
 
 
 def _without_covered(slug, picks):
@@ -591,6 +547,7 @@ def _top_categories(rows, limit=5):
     return [c for c, n in sorted(counts.items(), key=lambda kv: -kv[1]) if n >= 2][:limit]
 
 
+# /my-venues/ (follow_pages.py) uses these; the neighborhood pages have their own in neighborhood_v2.py
 _HOOD_CSS = """
   main { max-width:880px; }
   #hood [hidden] { display:none !important; }
@@ -724,7 +681,7 @@ _HOOD_CSS = """
   }
 """ + event_panel.CSS + "  .ev-panel .ev-where a { color:var(--accent); }\n"
 
-# Drawing a row and reading one back. follow_pages.py uses both too; `base` is the way to the front page.
+# Drawing a row and reading one back, for follow_pages.py; `base` is the way to the front page.
 ROW_JS = r"""function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function today(){return new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York'}).format(new Date());}
 function iso(d){return d.toISOString().slice(0,10);}
@@ -758,252 +715,6 @@ function info(li){
 }
 function star(li){return li.querySelector('.ev-star');}
 """
-
-# The page works without this (rows, links to the nearby pages); with it the nearby chips add those areas'
-# events to the list in place (from their week.json), and the day and category chips filter.
-_HOOD_JS = r"""<script>
-(function(){
-var root=document.getElementById('hood'); if(!root) return;
-document.documentElement.classList.add('hood-js');
-var me=root.getAttribute('data-slug'), base=root.getAttribute('data-base');
-var list=document.getElementById('hood-list'), countEl=document.getElementById('hood-count');
-var serverHTML=list.innerHTML, on=[], day='week', cat='', free=false, words=[], hours='', cache={}, names={}, rd=null;
-var find=document.getElementById('hood-find'), hourSel=document.getElementById('hood-hours'), clears=document.querySelectorAll('.hood-clear');
-var mapBox=document.getElementById('hood-map'), mapBtn=document.getElementById('hood-map-btn'), mapNote=document.getElementById('hood-map-note'), map=null, pins=null, panel=null;
-var short={}, home=location.pathname, drawn=0;
-document.querySelectorAll('.chip.near').forEach(function(a){var s=a.getAttribute('data-slug'); names[s]=a.getAttribute('data-name'); short[s]=a.getAttribute('data-short');});
-// The combined page (/neighborhoods/soho+fidi/) has no area of its own: me is '' and its areas are all in `on`
-var mixData=document.getElementById('mix-areas'), mix=mixData?JSON.parse(mixData.textContent):null, edited=false;
-if(mix) Object.keys(mix.areas).forEach(function(s){names[s]=mix.areas[s][0]; short[s]=mix.areas[s][1];});
-function slugs(){return me?[me].concat(on):on.slice();}
-function label(s){return s===me?'':names[s];}
-function placeNames(){return slugs().map(function(s){return s===me?root.getAttribute('data-name'):names[s];});}
-function joined(a){return a.length>1?a.slice(0,-1).join(', ')+' and '+a[a.length-1]:a[0]||'';}
-""" + ROW_JS + r"""function load(slug){
-  if(!cache[slug]) cache[slug]=fetch('../'+slug+'/week.json').then(function(r){return r.ok?r.json():[];}).catch(function(){return [];});
-  return cache[slug];
-}
-// Search: every word typed has to start a word of the listing (title, place, street, category, area), accents aside
-function plain(s){return (String(s||'').normalize('NFKD').toLowerCase().replace(/[\u0300-\u036f'\u2019\u2018`]/g,'').match(/[a-z0-9]+/g))||[];}
-function matches(li){
-  if(!words.length) return true;
-  if(!li._t) li._t=' '+plain(li.querySelector('.ev-b').textContent+' '+li.getAttribute('data-cat')).join(' ');
-  return words.every(function(w){return li._t.indexOf(' '+w)>=0;});
-}
-// Morning to noon, afternoon to 5, evening to 9, late until 6 AM: the start times on the home page's buttons
-function partOf(h){return h<6||h>=21?'late':h<12?'morning':h<17?'afternoon':'evening';}
-function inHours(li){var h=li.getAttribute('data-hr'); return !hours||(h!==null&&partOf(+h)===hours);}
-function draw(){
-  var mine=++drawn, want=slugs();
-  if(!on.length){list.innerHTML=serverHTML; apply(); return;}
-  Promise.all(want.map(load)).then(function(all){
-    if(mine!==drawn) return;   // another area was added or taken off meanwhile
-    var seen={},rows=[];
-    all.forEach(function(rs,i){rs.forEach(function(r){if(!seen[r.id]){seen[r.id]=1;rows.push([r,label(want[i])]);}});});
-    rows.sort(function(a,b){return a[0].t<b[0].t?-1:a[0].t>b[0].t?1:(a[0].n<b[0].n?-1:1);});
-    var html='',cur=null,dt;
-    rows.forEach(function(x){var r=x[0]; if(r.d!==cur){ if(cur) html+='</ul></section>'; cur=r.d; dt=new Date(r.d+'T12:00:00Z');
-      html+='<section class="day" data-day="'+r.d+'"><h2>'+dt.toLocaleDateString('en-US',{weekday:'long',timeZone:'UTC'})
-        +'<span>'+dt.toLocaleDateString('en-US',{month:'long',day:'numeric',timeZone:'UTC'})+'</span></h2><ul class="evs">';}
-      html+=row(r,x[1]);});
-    if(cur) html+='</ul></section>';
-    list.innerHTML=html; apply();
-  });
-}
-function apply(){
-  var t=today(), we=day==='weekend'?weekend():null, n=0;
-  list.querySelectorAll('.day').forEach(function(sec){
-    var d=sec.getAttribute('data-day'), dayOk=d>=t&&(day==='week'||(day==='today'&&d===t)||(we&&we[d])), any=false;
-    sec.querySelectorAll('.ev').forEach(function(li){
-      var ok=dayOk&&(!rd||rd.dayOk(d))&&(!cat||li.getAttribute('data-cat')===cat)&&(!free||li.hasAttribute('data-free'))&&inHours(li)&&matches(li);
-      li.hidden=!ok; if(ok){any=true;n++;}
-    });
-    sec.hidden=!any;
-  });
-  var where=placeNames();
-  var span={week:'in the next 7 days',weekend:'this weekend',today:'today'}[day];
-  var narrowed=day!=='week'||cat||free||hours||words.length, custom=on.length||narrowed;
-  countEl.textContent=!custom?'':n?(n+' event'+(n===1?'':'s')+' '+span+' in '+(where.length>4?where.length+' neighborhoods':joined(where))):'';
-  var empty=document.getElementById('hood-empty'); empty.hidden=!!n||!slugs().length;
-  clears.forEach(function(b){b.hidden=!narrowed||(!n&&!empty.contains(b));});
-  drawMap();
-  address();
-  if(rd) rd.sync();
-}
-// The address names every area listed, to share or bookmark. What someone typed is left alone until they change it.
-function address(){
-  var parts=(me?[me]:[]).concat(on.map(function(s){return short[s]||s;}));
-  var more=document.getElementById('hood-more'); if(more) more.href='../mix/?with='+parts.join(',');
-  if(!history.replaceState||(mix&&!edited)) return;
-  history.replaceState(null,'',(parts.length>1?'../'+parts.join('+')+'/':me?home:'../mix/'+(parts.length?'?with='+parts[0]:''))+location.hash);
-}
-// The bar stays on screen, so a filter used halfway down the list goes back to the top of the results.
-function results(){
-  apply();
-  var off=countEl.parentNode.getBoundingClientRect().top-find.parentNode.getBoundingClientRect().bottom; if(off<0) window.scrollBy(0,off);
-}
-find.addEventListener('input',function(){words=plain(find.value); results();});
-hourSel.addEventListener('change',function(){hours=hourSel.value; hourSel.classList.toggle('on',!!hours); results();});
-function press(k,v){document.querySelectorAll('.chip.f[data-k='+k+']').forEach(function(x){x.setAttribute('aria-pressed',x.getAttribute('data-v')===v?'true':'false');});}
-clears.forEach(function(b){b.addEventListener('click',function(){
-  find.value=hourSel.value=hours=cat=''; words=[]; free=false; day='week'; hourSel.classList.remove('on');
-  press('day','week'); press('cat',''); press('free',''); results(); find.focus({preventScroll:true});});});
-
-// The map: one pin a place, for whatever the list shows. Leaflet is loaded when it's first opened.
-function drawMap(){
-  if(!map||mapBox.parentNode.hidden) return;
-  var places={}, pts=[], left=0;
-  list.querySelectorAll('.day:not([hidden]) .ev:not([hidden])').forEach(function(li){
-    var ll=li.getAttribute('data-ll'); if(!ll){left++; return;}
-    if(!places[ll]){places[ll]=[]; pts.push(ll.split(',').map(Number));} places[ll].push(li);});
-  pins.clearLayers();
-  var color=getComputedStyle(root).getPropertyValue('--accent').trim();
-  Object.keys(places).forEach(function(ll){
-    var lis=places[ll];
-    L.circleMarker(ll.split(',').map(Number),{radius:Math.min(13,6+Math.sqrt(lis.length)),weight:1.5,color:'#fff',fillColor:color,fillOpacity:.9})
-      .bindPopup(function(){return popup(lis);},{maxWidth:250,minWidth:190,maxHeight:190}).addTo(pins);});
-  mapNote.textContent=left?left+(left===1?' event has':' events have')+' no exact address, so '+(left===1?'it isn\'t':'they aren\'t')+' on the map. ':'';
-  if(pts.length) map.fitBounds(pts,{padding:[28,28],maxZoom:16,animate:false});
-}
-function popup(lis){
-  var box=document.createElement('div'), name=document.createElement('b'), ul=document.createElement('ul');
-  name.textContent=info(lis[0]).venue; ul.className='pin-list'; box.appendChild(name); box.appendChild(ul);
-  lis.forEach(function(li){
-    var ev=info(li), item=document.createElement('li'), b=document.createElement('button'), when=document.createElement('span');
-    b.type='button'; when.textContent=[dayWord(ev.iso,0),ev.when].filter(Boolean).join(', ')+' '; b.appendChild(when); b.appendChild(document.createTextNode(ev.title));
-    b.addEventListener('click',function(){if(panel) panel.open(li); else window.open(ev.url,'_blank','noopener');});
-    item.appendChild(b); ul.appendChild(item);});
-  return box;
-}
-function openMap(){
-  mapBox.parentNode.hidden=false; mapBtn.setAttribute('aria-pressed','true');
-  if(!map){
-    map=L.map(mapBox,{scrollWheelZoom:false}).setView([40.73,-73.95],12);
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',maxZoom:19}).addTo(map);
-    pins=L.layerGroup().addTo(map);
-  }
-  map.invalidateSize(); drawMap();
-  // All of the map in view, under the bar
-  var box=mapBox.getBoundingClientRect(), off=Math.min(box.top-find.parentNode.getBoundingClientRect().height-60,Math.max(0,box.bottom+12-innerHeight));
-  if(off) window.scrollBy({top:off,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
-}
-mapBtn.addEventListener('click',function(){
-  if(!mapBox.parentNode.hidden){mapBox.parentNode.hidden=true; mapBtn.setAttribute('aria-pressed','false'); return;}
-  if(window.L){openMap(); return;}
-  if(mapBtn.disabled) return; mapBtn.disabled=true;
-  var css=document.createElement('link'), js=document.createElement('script');
-  css.rel='stylesheet'; css.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'; js.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
-  js.onload=function(){mapBtn.disabled=false; openMap();};
-  js.onerror=function(){mapBtn.disabled=false; js.remove(); countEl.textContent='The map could not load. Try again in a moment.';};
-  document.head.appendChild(css); document.head.appendChild(js);
-});
-
-""" + INFO_JS + r"""if(window.eventPanel) panel=eventPanel({card:'#hood-list .ev', root:function(){return new URL(base,location.href);},
-  link:function(li){return li.querySelector('h3 a');}, opens:function(li,el){return !!el.closest('h3 a, .ev-img');}, ready:function(){return true;},
-  key:function(li){return li.getAttribute('data-id');}, sameDay:function(iso){return list.querySelectorAll('.day[data-day="'+iso+'"] .ev:not([hidden])');},
-  at:function(li){var i=info(li); return {epoch:i.epoch,lat:i.lat,lng:i.lng};}, info:info, dayWord:dayWord,
-  saved:function(li){return star(li).getAttribute('aria-pressed')==='true';}, save:function(li){star(li).click();}});
-
-// Rows that scroll sideways on phones fade at the right until their end
-var fades=document.querySelectorAll('#hood [data-fade]');
-function fade(el){el.classList.toggle('more',el.scrollWidth-el.clientWidth-el.scrollLeft>4);}
-fades.forEach(function(el){el.addEventListener('scroll',function(){fade(el);},{passive:true}); fade(el);});
-window.addEventListener('resize',function(){fades.forEach(fade);});
-
-var rdBtn=document.getElementById('hood-rd-btn');
-function reddit(){
-  if(rd){rd.toggle(); return;}
-  if(rdBtn.disabled) return; rdBtn.disabled=true;
-  var s=document.createElement('script'); s.src=rdBtn.getAttribute('data-src');
-  s.onerror=function(){rdBtn.disabled=false; s.remove();};
-  s.onload=function(){rdBtn.disabled=false; rd=window.hoodReddit({root:root,list:list,esc:esc,today:today,apply:apply,
-    names:placeNames,
-    records:function(){var want=slugs(); return Promise.all(want.map(load)).then(function(all){var seen={},out=[];
-      all.forEach(function(rs,i){rs.forEach(function(r){if(!seen[r.id]){seen[r.id]=1; out.push(Object.assign({},r,{_area:label(want[i])}));}});}); return out;});}});
-    rd.toggle();};
-  document.head.appendChild(s);
-}
-if(rdBtn) rdBtn.addEventListener('click',reddit);
-document.querySelectorAll('.chip.near').forEach(function(a){
-  a.setAttribute('role','button'); a.setAttribute('aria-pressed','false');
-  a.addEventListener('click',function(ev){ev.preventDefault(); var s=a.getAttribute('data-slug'), i=on.indexOf(s);
-    if(i<0) on.push(s); else on.splice(i,1); a.setAttribute('aria-pressed',i<0?'true':'false'); draw();});
-});
-document.querySelectorAll('.chip.f').forEach(function(b){
-  b.addEventListener('click',function(){
-    var k=b.getAttribute('data-k'), v=b.getAttribute('data-v');
-    if(k==='day'){day=v; press('day',v);}
-    else if(k==='free'){free=!free; b.setAttribute('aria-pressed',free?'true':'false');}
-    else {cat=cat===v?'':v; press('cat',cat);}
-    results();
-  });
-});
-var input=document.getElementById('hood-q'), areas=null;
-if(input){
-  input.addEventListener('focus',function(){ if(areas) return; areas={};
-    fetch('../areas.json').then(function(r){return r.json();}).then(function(m){areas=m; var dl=document.getElementById('hood-dl');
-      dl.innerHTML=Object.keys(m).sort().map(function(k){return '<option value="'+esc(k)+'">';}).join('');}).catch(function(){});});
-  function go(){var v=input.value.trim().toLowerCase(); if(!areas) return;
-    for(var k in areas){ if(k.toLowerCase()===v){ location.href='../'+areas[k]+'/'; return; } } }
-  input.addEventListener('change',go); input.addEventListener('keydown',function(e){if(e.key==='Enter') go();});
-}
-var want=(new URLSearchParams(location.search).get('with')||'').split(',').filter(function(s){return names[s];});
-if(me) want.forEach(function(s){on.push(s); var a=document.querySelector('.chip.near[data-slug="'+s+'"]'); if(a) a.setAttribute('aria-pressed','true');});
-if(mix) startMix(); else if(on.length) draw(); else apply();
-
-function startMix(){
-  var picks=document.getElementById('mix-picks'), add=document.getElementById('mix-q'), note=document.getElementById('mix-note'), copy=document.getElementById('mix-copy');
-  function key(v){return plain(v).join('-');}
-  // A name as typed: a page's own name, else a nickname or part of a joined name, which can be several areas
-  function take(v){
-    var k=[key(v).replace(/^the-/,''),key(v)].filter(function(x){return mix.areas[x]||mix.alias[x];})[0], got=!k?[]:mix.areas[k]?[k]:mix.alias[k];
-    got.forEach(function(s){if(on.indexOf(s)<0){on.push(s); if(got.length===1) short[s]=k;}}); return got.length;
-  }
-  // "Gowanus" in the heading for someone who asked for Gowanus; the chips under it give the area's whole name
-  function called(s){return names[s].split('-').filter(function(p){return key(p)===short[s];})[0]||names[s];}
-  function show(){
-    var all=on.map(called), title=all.length>3?all.slice(0,2).join(', ')+' and '+(all.length-2)+' more':joined(all);
-    picks.innerHTML=on.map(function(s){return '<button type="button" class="chip near" aria-pressed="true" data-slug="'+s+'" aria-label="Remove '+esc(names[s])+'">'
-      +esc(names[s])+' <span>'+mix.areas[s][2].toLocaleString('en-US')+' \u00d7</span></button>';}).join('');
-    document.querySelector('.hood-hero h1 .name').textContent=title||'your neighborhoods';
-    document.title='Things to do in '+(title||'your neighborhoods')+' this week \u00b7 '+root.getAttribute('data-site');
-    copy.hidden=!on.length; document.getElementById('mix-start').hidden=!!on.length;
-    if(on.length&&!list.children.length) countEl.textContent='Loading events\u2026';
-    draw();
-  }
-  function pick(v){
-    if(!v.trim()) return;
-    var had=on.length;
-    if(!take(v)){
-      var k=key(v), near=k?Object.keys(mix.areas).filter(function(s){return key(names[s]).indexOf(k)>=0;}):[];
-      if(near.length!==1){note.textContent=near.length?'Several neighborhoods match \u201c'+v.trim()+'\u201d. Pick one from the list.':'No neighborhood called \u201c'+v.trim()+'\u201d. Try a nearby one.'; return;}
-      if(on.indexOf(near[0])<0) on.push(near[0]);
-    }
-    add.value=''; note.textContent=on.length===had?'That one is already here.':''; edited=true; show();
-  }
-  document.getElementById('mix-dl').innerHTML=Object.keys(mix.areas).filter(function(s){return mix.areas[s][2];})
-    .sort(function(a,b){return names[a]<names[b]?-1:1;}).map(function(s){return '<option value="'+esc(names[s])+'">';}).join('');
-  add.form.addEventListener('submit',function(e){e.preventDefault(); pick(add.value);});
-  add.addEventListener('input',function(e){if(e.inputType==='insertReplacementText'||!e.inputType){if(mix.areas[key(add.value)]) pick(add.value);}});   // chosen from the list
-  picks.addEventListener('click',function(e){
-    var b=e.target.closest('.chip'); if(!b) return;
-    on.splice(on.indexOf(b.getAttribute('data-slug')),1); edited=true; note.textContent=''; show(); (picks.querySelector('.chip')||add).focus({preventScroll:true});});
-  copy.addEventListener('click',function(){
-    function said(t){copy.textContent=t; setTimeout(function(){copy.textContent='Copy link';},2500);}
-    if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(location.href.split('#')[0]).then(function(){said('Link copied');},function(){said('Copy it from the address bar');});
-    else said('Copy it from the address bar');});
-  var last=location.pathname.replace(/\/(index\.html)?$/,'').split('/').pop(), typed;
-  try{last=decodeURIComponent(last);}catch(e){}
-  typed=last.indexOf('+')>=0?last.split('+'):(new URLSearchParams(location.search).get('with')||'').split(',');
-  var unknown=typed.filter(function(v){return v.trim()&&!take(v);});
-  if(unknown.length) note.textContent='We don\u2019t know '+joined(unknown.map(function(v){return '\u201c'+v.trim()+'\u201d';}))+'. Add the nearest neighborhood instead.';
-  show();
-}
-function unlisted(){ if(!rdBtn||location.hash!=='#reddit') return; rdBtn.parentNode.hidden=false; if(!rd||document.getElementById('hood-reddit').hidden) reddit(); }
-unlisted(); window.addEventListener('hashchange',unlisted);
-})();
-</script>"""
-
 
 # "Make a Reddit post" (for a neighborhood subreddit's moderator): not shown to ordinary visitors. Only a link to the
 # page's #reddit shows the button and loads this. reddit_post.js is the layout, shared with the connector's make_reddit_post tool; this is the panel.
@@ -1191,94 +902,6 @@ def _events_ld(name, borough, shown, path, site_url):
                                 for i, s in enumerate(x for x in (seo.event_schema(e, site_url) for e in shown[:50]) if x)]}
 
 
-def render_neighborhood_page(n, hoods, site_url=None):
-    site_url = site_url or seo.get_site_url()
-    slug = n["slug"]
-    h = area_info(slug)
-    path = f"neighborhoods/{slug}/"
-    borough = _borough_label(slug)
-    shown = page_events(n)
-    total = event_count(n)
-    sample = "; ".join(dict.fromkeys(e.get("name") or "" for e in shown[:5]))[:150]
-    desc = (f"Things to do in {h['short']}, {borough} this week: {total:,} event{'s' if total != 1 else ''}"
-            f"{f', including {sample}' if sample else ''}. Updated twice a day.")
-    meta = seo.build_seo_meta_tags(
-        title=f"Things to Do in {h['place']} This Week · {h['name']}, {borough} Events",
-        description=desc, path=path, site_url=site_url, noindex=is_thin_neighborhood(n),
-        feed_path=f"{path}feed.xml", feed_title=f"{h['name']} · {seo.SITE_NAME}")
-    lst = _events_ld(h["name"], borough, shown, path, site_url)
-    crumbs = venue_pages._crumbs(site_url, ("Neighborhoods", "neighborhoods/"), (h["name"], path))
-    rows = page_rows(n)
-    near = neighbors_of(slug, hoods)
-    near_html = "".join(
-        f'<a class="chip near" href="../{s}/" data-slug="{s}" data-name="{escape(area_info(s)["name"])}" data-short="{area_token(s)}">'
-        f'+ {escape(area_info(s)["name"])} <span>{event_count(hoods[s]):,}</span></a>' for s in near)
-    near_row = (f'<div class="row hood-near" data-fade>{"<span class=lbl>Add nearby</span>" if near_html else ""}{near_html}'
-                f'<a class="chip" id="hood-more" href="../mix/?with={slug}">Add any neighborhood</a></div>')
-    more = (f" The busiest days show the first {PER_DAY}; the calendar has them all." if total > len(shown) else "")
-    count = (f"{total:,} event{'s' if total != 1 else ''} in the next {NEIGHBORHOOD_DAYS} days." if shown else
-             "Nothing listed here in the next week yet. The calendar updates twice a day.")
-    about = (f'<details class="hood-about"><summary>What counts as {escape(h["name"])}</summary>'
-             f'<p>{escape(h["about"])} Places within a block or two of the edge are listed on both neighborhoods\' pages.</p></details>'
-             if h.get("about") else "")
-    main_html = f"""  {_SPRITE}
-  <div id="hood" data-slug="{slug}" data-name="{escape(h['name'])}" data-place="{escape(h['place'])}" data-base="../../"
-    data-site="{escape(seo.SITE_NAME)}" data-url="{escape(seo.page_url(path, site_url))}">
-  <div class="hood-hero">
-    <div class="hood-top"><p class="hood-crumb"><a href="../">Neighborhoods</a> / {escape(borough)}</p>
-      <label class="hood-search js-only"><input id="hood-q" list="hood-dl" placeholder="Find an area" aria-label="Go to another neighborhood"><datalist id="hood-dl"></datalist></label></div>
-    <h1><span class="pre">Things to do in</span><span class="name">{escape(h['name'])}</span><span class="post">this week</span></h1>
-    <p class="hood-meta">{count}{more} <a href="{escape(_calendar_href(slug))}">Full calendar</a></p>
-    {follow_pages.button("a", slug, h["name"])}
-    {_venue_strip(n)}
-  </div>
-  {near_row}
-{_bar_html(rows)}  <div class="rd-open js-only" hidden>{_reddit_button() if shown else ""}</div>
-  <section id="hood-reddit" aria-label="Make a Reddit post" hidden></section>
-  <div id="hood-list">{_day_sections(rows)}</div>
-  {about}
-  {_others_html(slug, hoods)}
-  </div>
-<script src="../panel.js?v={_version(event_panel.script())}"></script>
-{_HOOD_JS}"""
-    lead = f'<p class="hub-subscribe">{seo.subscribe_links_html(path, site_url, h["name"])}</p>'
-    return _shell(meta, [lst, crumbs], main_html, lead, "../../")
-
-
-def render_mix_page(hoods, site_url=None):
-    """/neighborhoods/mix/: any neighborhoods together, named in the address (/neighborhoods/soho+fidi/) or picked here.
-    Out of search: every combination would be a page of the same listings."""
-    site_url = site_url or seo.get_site_url()
-    meta = seo.build_seo_meta_tags(
-        title=f"Your NYC Neighborhoods: Things to Do This Week · {seo.SITE_NAME}",
-        description="This week's events in the New York City neighborhoods you pick, in one list with its own link to share.",
-        path="neighborhoods/mix/", site_url=site_url, noindex=True)
-    every = {**NEIGHBORHOODS, **city_areas()}
-    areas = {s: [every[s]["name"], area_token(s), event_count(hoods[s]) if s in hoods else 0] for s in every}
-    data = json.dumps({"areas": areas, "alias": area_aliases()}, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
-    rows = list({r["id"]: r for n in hoods.values() if area_info(n["slug"]) for r in page_rows(n)}.values())
-    main_html = f"""  {_SPRITE}
-  <div id="hood" data-slug="" data-name="" data-base="../../" data-site="{escape(seo.SITE_NAME)}">
-  <div class="hood-hero">
-    <div class="hood-top"><p class="hood-crumb"><a href="../">Neighborhoods</a> / Combined</p></div>
-    <h1><span class="pre">Things to do in</span><span class="name">your neighborhoods</span><span class="post">this week</span></h1>
-  </div>
-  <noscript><p>This page needs JavaScript. <a href="../">Every neighborhood</a> also has a page of its own.</p></noscript>
-  <div class="row hood-near mix-row js-only"><span id="mix-picks" style="display:contents"></span>
-    <form class="mix-add"><input id="mix-q" list="mix-dl" placeholder="Add a neighborhood" aria-label="Add a neighborhood" autocomplete="off"><datalist id="mix-dl"></datalist>
-      <button class="chip">Add</button></form>
-    <button type="button" class="chip" id="mix-copy" hidden>Copy link</button></div>
-  <p class="mix-note" id="mix-note" role="status"></p>
-  <p class="hood-empty" id="mix-start" hidden>Add a few neighborhoods to see their week in one list. The page's address keeps your choice, so you can bookmark or share it.</p>
-{_bar_html(rows)}  <div id="hood-list"></div>
-  </div>
-<script type="application/json" id="mix-areas">{data}</script>
-<script src="../panel.js?v={_version(event_panel.script())}"></script>
-{_HOOD_JS}"""
-    crumbs = venue_pages._crumbs(site_url, ("Neighborhoods", "neighborhoods/"), ("Combined", "neighborhoods/mix/"))
-    return _shell(meta, [crumbs], main_html, "", "../../")
-
-
 def _middle(n):
     """(lat, lng) in the middle of a neighborhood's listings, for Near me and the map on /neighborhoods/."""
     from venues_geo import resolve_event_geo
@@ -1299,8 +922,7 @@ def _mostly(events, limit=3):
     return ", ".join(top[:-1]) + f" and {top[-1]}" if len(top) > 1 else "".join(top)
 
 
-def render_neighborhood_directory(hoods, site_url=None, folder="neighborhoods", preview=""):
-    """folder, preview: neighborhood_v2.py's copy of the page (kept out of search) and the note at its top."""
+def render_neighborhood_directory(hoods, site_url=None):
     import directory_pages
     from template import CITY_LABELS
 
@@ -1310,7 +932,7 @@ def render_neighborhood_directory(hoods, site_url=None, folder="neighborhoods", 
         title=f"NYC Neighborhoods: Things to Do This Week · {seo.SITE_NAME}",
         description=f"This week's events neighborhood by neighborhood across {len(listed):,} New York City neighborhoods, "
                     "including " + ", ".join(h["name"] for h in NEIGHBORHOODS.values()) + ". Updated twice a day.",
-        path=f"{folder}/", site_url=site_url, noindex=bool(preview))
+        path="neighborhoods/", site_url=site_url)
     places = []
     for s in listed:
         info, events = area_info(s), seo._collapse_series(hoods[s]["events"])
@@ -1320,17 +942,18 @@ def render_neighborhood_directory(hoods, site_url=None, folder="neighborhoods", 
                        "group": info["borough"], "alt": CITY_LABELS.get(info["borough"], "")})
     # Each listing once, though border places are in two neighborhoods and a daily one repeats all week
     week = sorted({id(e): e for s in listed for e in hoods[s]["events"]}.values(), key=lambda e: e["_time"])
-    main_html = preview + directory_pages.render(
+    main_html = directory_pages.render(
         "neighborhoods", "NYC Neighborhoods", f"What's on over the next {NEIGHBORHOOD_DAYS} days, area by area. "
         "Places on a border count in both.", places,
         [(len(listed), "neighborhoods"), (len(seo._collapse_series(week)), "events this week")],
         "neighborhood", "Busy this week", "Find a neighborhood",
         extra='<a class="ch-qk" href="mix/" style="text-decoration:none">Combine areas</a>')
-    return venue_pages._shell(meta, [venue_pages._crumbs(site_url, ("Neighborhoods", f"{folder}/"))], main_html, "", "../",
+    return venue_pages._shell(meta, [venue_pages._crumbs(site_url, ("Neighborhoods", "neighborhoods/"))], main_html, "", "../",
                               directory="neighborhoods")
 
 
 def _shell(meta, ld_blocks, main_html, footer_lead, prefix):
+    """/my-venues/."""
     html = venue_pages._shell(meta, ld_blocks, main_html, footer_lead, prefix)
     return html.replace("</style>", _HOOD_CSS + "</style>", 1)
 
@@ -1338,6 +961,8 @@ def _shell(meta, ld_blocks, main_html, footer_lead, prefix):
 def write_neighborhood_pages(base_dir, hoods, site_url=None, pages=None):
     """Write /neighborhoods/ and every neighbourhood's page + feeds. Returns (files written, sitemap rows).
     pages: event_pages.event_page_index, so each listing knows the event page its details come from."""
+    import neighborhood_themes
+    import neighborhood_v2
     from export_feeds import write_page_feeds
 
     by_series = {event_pages.series_key(p["events"][0]): (slug, bool(p["events"][0].get("image") or p["events"][0].get("page_image"))) for slug, p in (pages or {}).items()}
@@ -1361,13 +986,19 @@ def write_neighborhood_pages(base_dir, hoods, site_url=None, pages=None):
     os.makedirs(os.path.join(root, "mix"), exist_ok=True)
     path = os.path.join(root, "mix", "index.html")
     with open(path, "w", encoding="utf-8") as f:
-        f.write(render_mix_page(hoods, site_url))
+        f.write(neighborhood_v2.render_mix_page(hoods, site_url))
     written.append(path)
     path = os.path.join(root, "areas.json")  # {name: slug} for the "another neighborhood" box
     with open(path, "w", encoding="utf-8") as f:
         json.dump({area_info(s)["name"]: s for s in hoods if area_info(s) and _listed(s, hoods)}, f,
                   ensure_ascii=False, separators=(",", ":"))
     written.append(path)
+    # Outlines for the maps of combined neighborhoods, and which listings could be a standout there
+    for name, data in (("shapes.json", neighborhood_themes.shapes_payload(hoods)), ("standouts.json", neighborhood_v2.standouts_payload(hoods))):
+        path = os.path.join(root, name)
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
+        written.append(path)
     for name, js in (("reddit.js", reddit_js()), ("panel.js", event_panel.script())):
         if js:
             path = os.path.join(root, name)
@@ -1382,7 +1013,7 @@ def write_neighborhood_pages(base_dir, hoods, site_url=None, pages=None):
         os.makedirs(d, exist_ok=True)
         path = os.path.join(d, "index.html")
         with open(path, "w", encoding="utf-8") as f:
-            f.write(render_neighborhood_page(n, hoods, site_url))
+            f.write(neighborhood_v2.render_page(n, hoods, site_url))
         written.append(path)
         path = os.path.join(d, "week.json")  # the page script reads a nearby area's events from here
         with open(path, "w", encoding="utf-8") as f:

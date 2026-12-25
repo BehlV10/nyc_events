@@ -1,4 +1,4 @@
-// Headless-Chrome check of the breakdown, Side by side and standouts on /neighborhoods-v2/ (tests/test_neighborhood_views.py).
+// Headless-Chrome check of the breakdown, Side by side and standouts on /neighborhoods/ (tests/test_neighborhood_views.py).
 //   node tests/browser/neighborhood_views.mjs <chrome> <site root url> <cdp_port>
 import { spawn } from "node:child_process";
 
@@ -58,29 +58,29 @@ const contrast = () => run(`(() => {
   return Math.min(...[...document.querySelectorAll('.chip.near[aria-pressed="true"]')].map(e => { const s = getComputedStyle(e), a = lum(s.color), b = lum(s.backgroundColor); return (Math.max(a, b) + .05) / (Math.min(a, b) + .05); })); })()`);
 
 const out = { pageErrors };
-await visit("neighborhoods-v2/east-village+astoria+les/");
+await visit("neighborhoods/east-village+astoria+les/");
 await click('.pulse-key[data-focus="lower-east-side"]'); out.focusShared = await state();
 await click('.pulse-key[data-focus="astoria"]'); out.focused = await state();
 await click('#mix-picks .chip[data-slug="astoria"]'); out.removedFocused = await state();
 await click('[data-split="1"]'); out.split = await state();
 await click('#mix-picks .chip'); await click('#mix-picks .chip'); out.none = await state();
 
-await visit("neighborhoods-v2/astoria+les/");
+await visit("neighborhoods/astoria+les/");
 const pin = () => run("document.querySelector('#hood-hero-map circle')?.getAttribute('cx')");
 await click('.pulse-key[data-focus="astoria"]'); await click('.pulse-key[data-focus="astoria"]');
 const search = async q => { await run(`(() => { const f = document.getElementById('hood-find'); f.value = ${JSON.stringify(q)}; f.dispatchEvent(new Event('input')); })()`); await sleep(200); return pin(); };
 out.pins = [await search("screening"), await search("bowery")];
 
-await visit("neighborhoods-v2/bushwick+ridgewood+greenpoint+astoria+williamsburg/");
+await visit("neighborhoods/bushwick+ridgewood+greenpoint+astoria+williamsburg/");
 out.dark = await contrast();
 await click('#hub-theme-toggle'); out.light = await contrast();
-await visit("neighborhoods-v2/chelsea-hudson-yards+hells-kitchen/"); out.sameLine = await state();
-await visit("neighborhoods-v2/upper-east-side-carnegie-hill+upper-east-side-lenox-hill-roosevelt-island/"); out.sameName = await state();
-await visit("neighborhoods-v2/east-village+les+astoria+old-astoria-hallets-point/"); out.twoPairs = await state();
+await visit("neighborhoods/chelsea-hudson-yards+hells-kitchen/"); out.sameLine = await state();
+await visit("neighborhoods/upper-east-side-carnegie-hill+upper-east-side-lenox-hill-roosevelt-island/"); out.sameName = await state();
+await visit("neighborhoods/east-village+les+astoria+old-astoria-hallets-point/"); out.twoPairs = await state();
 
-await visit("neighborhoods-v2/east-village/"); out.standouts = await state();
+await visit("neighborhoods/east-village/"); out.standouts = await state();
 await click('.chip.f[data-k="cat"]'); out.standoutsFiltered = await state();
-await visit("neighborhoods-v2/east-village/?with=lower-east-side#reddit", ".split-toggle");
+await visit("neighborhoods/east-village/?with=lower-east-side#reddit", ".split-toggle");
 await until("document.querySelector('.ev-pick')");
 const post = async () => { await run("(() => { const s = document.getElementById('rd-count'); s.value = s.max; s.dispatchEvent(new Event('input')); })()"); return run("document.getElementById('rd-body').value"); };
 out.redditUnified = await post();
@@ -88,30 +88,30 @@ await click('[data-split="1"]'); await until("document.querySelector('.split-col
 out.redditSplit = await post();
 out.shared = await run(`(() => { const x = [...document.querySelectorAll('.ev')].filter(e => e.querySelector('h3').textContent === "Webster Show 0").map(e => e.querySelector('.ev-pick'));
   x[0].click(); return x.map(e => e.checked); })()`);
-await visit("neighborhoods-v2/", ".dp-card");
+await visit("neighborhoods/", ".dp-card");
 await run("(() => { const f = document.getElementById('v-find'); f.value = 'astoria'; f.dispatchEvent(new Event('input')); })()"); await sleep(300);
 out.directory = await run("[...document.querySelectorAll('.dp-card')].filter(e => e.offsetParent).map(e => e.getAttribute('href'))");
 // What's around on the map: a click adds it, with a chip of its own if the page has none
 const around = `(() => { const m = document.getElementById('hood-hero-map'); return { adds: [...m.querySelectorAll('[data-map-add]')].map(e => e.getAttribute('data-map-add')), names: [...m.querySelectorAll('.ctx-name')].map(e => e.textContent),
   on: [...document.querySelectorAll('.chip.near[aria-pressed="true"]')].map(e => e.getAttribute('data-slug')), at: location.pathname }; })()`;
 const tap = s => run(`document.querySelector('[data-map-add="${s}"]').dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }))`);
-await visit("neighborhoods-v2/east-village/", "[data-map-add]");
+await visit("neighborhoods/east-village/", "[data-map-add]");
 out.mapBefore = await run(around);
 await run(`document.querySelectorAll('.chip.near[data-slug="lower-east-side"]').forEach(e => e.remove())`);
 await tap("lower-east-side"); await until("document.querySelector('[data-map-area]')");
 out.mapAdded = await run(around);
 await click('.chip.near[data-slug="lower-east-side"]'); await sleep(300);
 out.mapRemoved = await run(around);
-await visit("neighborhoods-v2/mix/?with=east-village", "[data-map-add]");
+await visit("neighborhoods/mix/?with=east-village", "[data-map-add]");
 await tap("lower-east-side"); await until("document.querySelector('[data-map-area]')");
 out.mapMix = await run(around);
 // Following from the preview: one neighborhood, then both at once
 const fol = `(() => { const shown = [...document.querySelectorAll('.hood-follow .fol')].filter(e => e.offsetParent).map(e => e.textContent);
   return { shown, saved: Object.keys((JSON.parse(localStorage.getItem('nyc_following') || '{}').p) || {}).sort() }; })()`;
-await visit("neighborhoods-v2/east-village/", ".hood-follow .fol[data-fol]:not([hidden])");
+await visit("neighborhoods/east-village/", ".hood-follow .fol[data-fol]:not([hidden])");
 await click(".hood-follow .fol[data-fol]"); await sleep(200);
 out.folOne = await run(fol);
-await visit("neighborhoods-v2/mix/?with=east-village,lower-east-side", "#hood-follow-all:not([hidden])");
+await visit("neighborhoods/mix/?with=east-village,lower-east-side", "#hood-follow-all:not([hidden])");
 out.folBefore = await run(fol);
 await click("#hood-follow-all"); await sleep(200);
 out.folBoth = await run(fol);
@@ -126,12 +126,21 @@ await click(".fol-toast button"); await sleep(200);
 out.folOffThen = (await run(fol)).saved;
 // Standouts for combined neighborhoods: some from each, following the filters, and the page's own again once it is alone
 const cards = `(() => { const s = document.getElementById('hood-standouts'); return s.hidden ? [] : [...s.querySelectorAll('.st-card:not([hidden])')].map(e => [e.querySelector('h3').textContent, e.querySelector('.st-area')?.textContent || '']); })()`;
-await visit("neighborhoods-v2/east-village/?with=lower-east-side", ".st-area");
+await visit("neighborhoods/east-village/?with=lower-east-side", ".st-area");
 out.comboCards = await run(cards);
 await click('.chip.f[data-k="day"][data-v="today"]'); await sleep(200);
 out.comboCardsToday = await run(cards);
 await click('.chip.near[data-slug="lower-east-side"]'); await click('.chip.f[data-k="day"][data-v="week"]'); await sleep(300);
 out.aloneCards = await run(cards);
-await visit("neighborhoods-v2/mix/?with=east-village,lower-east-side", ".st-area");
+await visit("neighborhoods/mix/?with=east-village,lower-east-side", ".st-area");
 out.mixCards = await run(cards);
+// On a phone nothing in the page is cut off at the right, and the first event isn't far down
+await send("Emulation.setDeviceMetricsOverride", { width: 375, height: 812, deviceScaleFactor: 1, mobile: true });
+out.phone = {};
+for (const path of ["neighborhoods/east-village/", "neighborhoods/east-village+les/", "neighborhoods/mix/"]) {
+  await visit(path, path.endsWith("mix/") ? "#mix-start:not([hidden])" : "#hood-list .ev");
+  out.phone[path] = await run(`(() => { const inRow = e => e.closest('[data-fade], .st-grid, svg') !== null;
+    return { cut: [...document.querySelectorAll('#hood *')].filter(e => e.offsetParent && !inRow(e.parentElement) && e.getBoundingClientRect().right > innerWidth + 1).map(e => e.className || e.tagName).slice(0, 5),
+      first: Math.round((document.querySelector('#hood-list .ev:not([hidden])')?.getBoundingClientRect().top || 0) + scrollY) }; })()`);
+}
 done(out);

@@ -13,6 +13,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import neighborhood_pages as N  # noqa: E402
+import neighborhood_v2 as V2  # noqa: E402
 import nyc_geo  # noqa: E402
 import seo  # noqa: E402
 import venue_pages as V  # noqa: E402
@@ -135,7 +136,7 @@ class Page(unittest.TestCase):
         r = {"id": "abc", "d": "2030-01-02", "t": "2030-01-02T20:00:00-05:00", "w": "8:00", "m": "PM", "n": "A <Show>",
              "u": "https://x.example/", "v": "Bar", "vh": "venues/bar/", "s": "1 Main St", "c": "music", "k": "music",
              "h": 265, "f": 1, "a": "Also Fri."}
-        html = N._row(r, area="Bed-Stuy")
+        html = V2._row(r, area="Bed-Stuy")
         self.assertIn("A &lt;Show&gt;", html)
         self.assertIn('<a href="../../venues/bar/">Bar</a> · 1 Main St', html)
         self.assertIn('<span class="tag free">Free</span><span class="tag area">Bed-Stuy</span>', html)
@@ -198,8 +199,9 @@ class Page(unittest.TestCase):
     def test_row_and_script_carry_the_same_data(self):
         r = {"id": "a", "d": "2030-01-02", "t": "2030-01-02T20:00:00-05:00", "w": "8:00", "m": "PM", "n": "Show", "u": "https://x.example/",
              "v": "Bar", "s": "", "c": "music", "k": "music", "h": 265, "hr": 20, "ll": "40.67000,-73.95000", "x": 1893639600, "pg": "show-bar-abc123", "pi": 1}
-        self.assertIn(' data-hr="20" data-ll="40.67000,-73.95000" data-end="1893639600" data-e="show-bar-abc123" data-pic="1">', N._row(r))
-        self.assertIn("[" + ",".join(f"['{k}','{a}']" for k, a in N._ROW_DATA) + "]", N._HOOD_JS)
+        self.assertIn(' data-hr="20" data-ll="40.67000,-73.95000" data-end="1893639600" data-e="show-bar-abc123" data-pic="1">', V2._row(r))
+        for script in (V2._V2_JS, N.ROW_JS):
+            self.assertIn("[" + ",".join(f"['{k}','{a}']" for k, a in N._ROW_DATA) + "]", script)
         untimed = N._event_json({"name": "Fair", "venue": "Bar", "_time": datetime(2030, 1, 2, tzinfo=EASTERN), "_time_unknown": True})
         self.assertNotIn("hr", untimed)   # an hours filter leaves out listings without a time
 
