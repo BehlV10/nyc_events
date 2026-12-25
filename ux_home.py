@@ -348,7 +348,8 @@ def top_bar_html(prefix=""):
     only once the big title has scrolled away. On a phone just the More button is left, in the banner's top right."""
     import guide_hubs
     import seo
-    links = "".join(f'<a href="{prefix}{slug}/">{escape(label)}</a>' for slug, label in seo._CORE_NAV_SLUGS)
+    links = guide_hubs.neighborhoods_button_html() + guide_hubs.my_venues_link_html(prefix) + "".join(
+        f'<a href="{prefix}{slug}/">{escape(label)}</a>' for slug, label in seo._CORE_NAV_SLUGS)
     return ('<header class="home-nav" id="home-nav"><a class="home-nav-name" href="#" tabindex="-1"><span>NYC</span> Fun Events</a>'
             f'<nav aria-label="Guides">{links}</nav><button type="button" class="home-theme" id="home-theme" aria-label="Switch between dark and light"></button>{guide_hubs.more_menu_html(prefix)}</header>')
 
@@ -358,8 +359,9 @@ def top_bar_css():
     return hub_theme.MORE_CSS + """
   .home-nav { position:sticky; top:0; z-index:950; display:flex; align-items:center; gap:8px; height:52px; padding:0 20px; background:var(--card); border-bottom:1px solid var(--border); }
   .home-nav nav { flex:1; min-width:0; height:44px; overflow:hidden; display:flex; flex-wrap:wrap; }
-  .home-nav nav a { display:inline-flex; align-items:center; height:44px; padding:0 11px; color:var(--fg); opacity:.82; font-size:14px; font-weight:600; text-decoration:none; white-space:nowrap; }
-  .home-nav nav a:hover { opacity:1; color:var(--accent); }
+  .home-nav nav a, .home-nav nav .hood-menu-btn { display:inline-flex; align-items:center; height:44px; padding:0 11px; color:var(--fg); opacity:.82; font-size:14px; font-weight:600; text-decoration:none; white-space:nowrap; }
+  .home-nav nav .hood-menu-btn { gap:.3em; }
+  .home-nav nav a:hover, .home-nav nav .hood-menu-btn:hover { opacity:1; color:var(--accent); }
   .home-nav-name { display:none; font-size:18px; font-weight:800; color:var(--fg); text-decoration:none; white-space:nowrap; margin-right:10px; }
   .home-nav-name span { color:var(--accent); }
   .home-nav.past-title .home-nav-name { display:block; }

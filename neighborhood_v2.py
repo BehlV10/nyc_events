@@ -296,22 +296,15 @@ function slugs(){return me?[me].concat(on):on.slice();}
 function label(s){return s===me?'':names[s];}
 function placeNames(){return slugs().map(function(s){return s===me?root.getAttribute('data-name'):names[s];});}
 function joined(a){return a.length>1?a.slice(0,-1).join(', ')+' and '+a[a.length-1]:a[0]||'';}
-function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+__ROW_JS__
 function isLight(){return document.documentElement.getAttribute('data-theme')==='light';}
-function today(){return new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York'}).format(new Date());}
-function iso(d){return d.toISOString().slice(0,10);}
-function weekend(){var t=today(),d=new Date(t+'T12:00:00Z'),out={},n=0;
-  for(var i=0;i<8;i++){var w=d.getUTCDay(); if(w===5||w===6||w===0){out[iso(d)]=1;n++;} else if(n&&w===1) break; d.setUTCDate(d.getUTCDate()+1);} return out;}
+function hoodHref(s){return '../'+s+'/';}
 function areaColor(slug){
   if(colors[slug]) return colors[slug];
   if(shapes&&shapes.hoods&&shapes.hoods[slug]) return shapes.hoods[slug].a[isLight()?0:1];
   return getComputedStyle(root).getPropertyValue('--hood-accent').trim()||'#2D6A4F';
 }
-// Many areas share a subway line's color. Areas shown together each need their own: the first keeps its color, and
-// a later one too close to it takes the spare that is furthest from those in use. [light theme, dark theme]
-var SPARE=[['#1D4ED8','#60A5FA'],['#15803D','#4ADE80'],['#B45309','#FBBF24'],['#7E22CE','#C084FC'],['#BE123C','#FB7185'],['#0F766E','#2DD4BF'],['#4B5563','#CBD5E1'],['#C2410C','#FB923C']];
-function rgb(c){var m=/^#([0-9a-f]{6})$/i.exec(c); return m?[0,2,4].map(function(i){return parseInt(m[1].substr(i,2),16);}):null;}
-function apart(a,b){a=rgb(a); b=rgb(b); return a&&b?Math.sqrt(Math.pow(a[0]-b[0],2)+Math.pow(a[1]-b[1],2)+Math.pow(a[2]-b[2],2)):0;}
+__MAP_JS__
 function tell(want){
   var used=[], light=isLight(), byLabel={};
   function gap(c){return used.reduce(function(m,u){return Math.min(m,apart(c,u));},999);}
@@ -374,29 +367,6 @@ function comboStandouts(want,shown){
       +'<h3><a href="'+esc(r.u||base)+'" target="_blank" rel="noopener">'+esc(r.n)+'</a></h3><p class="st-foot"><strong>'+esc([r.v,r.s].filter(Boolean).join(' \u00b7 '))+'</strong>'
       +(want.length>1?'<span class="st-area"><i style="background:'+areaColor(s)+'"></i>'+esc(x[1].map(areaShort).join(' + '))+'</span>':'')+'</p></article>';}).join('')+'</div>';
 }
-function row(r,area,opts){
-  opts=opts||{};
-  var url=esc(r.u||base), when=r.w?esc(r.w)+'<small>'+esc(r.m)+'</small>':'All<small>day</small>';
-  var hasImg=!!r.i;
-  var imgHtml=hasImg?'<a class="ev-img" href="'+url+'" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><svg><use href="#i-'+r.k+'"/></svg><img src="'+esc(r.i)+'" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()"></a>':'';
-  var icoHtml=hasImg?'':'<svg class="ev-ico" aria-hidden="true"><use href="#i-'+r.k+'"/></svg>';
-  var v=esc(r.v); if(r.vh&&v) v='<a href="'+esc(base+r.vh)+'">'+v+'</a>';
-  var where=[v,esc(r.s)].filter(Boolean).join(' · ');
-  var tags=r.f?'<span class="tag free">Free</span>':(r.p?'<span class="tag">'+esc(r.p)+'</span>':'');
-  if(opts.border) tags+='<span class="tag border-tag">On border</span>';
-  if(area) tags+='<span class="tag area">'+esc(area)+'</span>';
-  var extra=icoHtml+tags+(r.a?'<span class="also">'+esc(r.a)+'</span>':'');
-  var data=[['hr','hr'],['ll','ll'],['x','end'],['pg','e'],['pi','pic'],['sp','sp']].map(function(k){return k[0] in r?' data-'+k[1]+'="'+esc(r[k[0]])+'"':'';}).join('');
-  var cls='ev'+(opts.stripe?' has-stripe':'');
-  var noImg=hasImg?'':' data-no-img';
-  var st=opts.accent?' style="--row-accent:'+esc(opts.accent)+'"':'';
-  var areaAttr=opts.slug?' data-area-slug="'+esc(opts.slug)+'"':'';
-  var bAttr=opts.border?' data-border="1"':'';
-  return '<li class="'+cls+'"'+noImg+' data-id="'+r.id+'" data-day="'+r.d+'" data-cat="'+esc(r.c)+'"'+(r.f?' data-free':'')+areaAttr+bAttr+data+st+'><time class="ev-t" datetime="'+r.t+'">'+when+'</time>'
-   +imgHtml+'<div class="ev-b"><h3><a href="'+url+'" target="_blank" rel="noopener">'+esc(r.n)+'</a></h3>'
-   +(where?'<p class="ev-v">'+where+'</p>':'')+(extra?'<p class="ev-x">'+extra+'</p>':'')+'</div>'
-   +'<button type="button" class="ev-star" data-star="'+esc(JSON.stringify([r.n,r.e||0,r.v||'',r.u||'',r.d]))+'" aria-pressed="false" aria-label="Save to My Schedule" title="Save to My Schedule">☆</button></li>';
-}
 function load(slug){
   if(!cache[slug]) cache[slug]=fetch('../'+slug+'/week.json').then(function(r){return r.ok?r.json():[];}).catch(function(){return [];});
   return cache[slug];
@@ -430,39 +400,6 @@ function centroid(polys){
   var sx=0,sy=0,n=0;
   polys.forEach(function(r){r.forEach(function(p){sx+=p[0];sy+=p[1];n++;});});
   return n?[sx/n,sy/n]:[-73.95,40.72];
-}
-// What's around the neighborhoods on the map, faintly and by name (surroundings_svg() in neighborhood_themes.py: keep in step)
-function around(active,proj,unproj,W,H,taken){
-  var a=unproj(0,H), b=unproj(W,0), S=shapes.hoods, cells={}, used={}, out='', names='';
-  function box(s){var h=S[s]; if(!h.bb){h.bb=[999,999,-999,-999]; h.p.forEach(function(r){r.forEach(function(p){h.bb=[Math.min(h.bb[0],p[0]),Math.min(h.bb[1],p[1]),Math.max(h.bb[2],p[0]),Math.max(h.bb[3],p[1])];});});} return h.bb;}
-  function hit(s,p){
-    var q=box(s); if(p[0]<q[0]||p[0]>q[2]||p[1]<q[1]||p[1]>q[3]) return false;
-    return S[s].p.some(function(r){var c=false; for(var i=0,j=r.length-1;i<r.length;j=i++) if((r[i][1]>p[1])!==(r[j][1]>p[1])&&p[0]<(r[j][0]-r[i][0])*(p[1]-r[i][1])/(r[j][1]-r[i][1])+r[i][0]) c=!c; return c;});
-  }
-  function ours(p){return active.some(function(s){return hit(s,p);});}
-  var seen=Object.keys(S).filter(function(s){var q=box(s); return active.indexOf(s)<0&&q[0]<b[0]&&q[2]>a[0]&&q[1]<b[1]&&q[3]>a[1];});
-  seen.slice().reverse().forEach(function(s){
-    var h=S[s], d=h.p.map(function(r){return 'M'+r.map(function(p){return proj(p).join(',');}).join('L')+'Z';}).join('');
-    out+=h.t?'<a href="../'+esc(s)+'/" class="ctx" tabindex="-1" data-map-add="'+esc(s)+'" data-name="'+esc(h.n)+'" data-short="'+esc(h.t)+'"><title>'+esc(h.n)+'</title><path d="'+d+'"/></a>':'<path class="ctx" d="'+d+'"/>';
-  });
-  function owner(x,y){var at=unproj(x,y); if(ours(at)) return ''; for(var i=0;i<seen.length;i++) if(hit(seen[i],at)) return seen[i]; return null;}   // '': one of ours, null: water
-  for(var x=6;x<W;x+=12) for(var y=6;y<H;y+=12){var o=owner(x,y); if(o) (cells[o]=cells[o]||[]).push([x,y]);}
-  var n0=taken.length;
-  Object.keys(cells).sort(function(m,n){return cells[n].length-cells[m].length;}).forEach(function(s){
-    var spots=cells[s], h=S[s], mx=0, my=0; if(spots.length<5||taken.length-n0>=14||!h.t) return;
-    spots.forEach(function(p){mx+=p[0]/spots.length; my+=p[1]/spots.length;});
-    function far(p){return Math.pow(p[0]-mx,2)+Math.pow(p[1]-my,2);}
-    spots.sort(function(p,q){return far(p)-far(q);});
-    // The full name if it stays inside its area (or runs over water), else a nickname such as LES or LIC
-    [[h.s,true],[h.k||h.s,false]].some(function(l){
-      var text=l[0], half=text.length*2.15+2; if(used[text]||(text===h.s&&spots.length<9)) return false;
-      return spots.some(function(p){
-        if(p[0]-half<2||p[0]+half>W-2||p[1]<10||p[1]>H-6||taken.some(function(t){return Math.abs(p[0]-t[0])<half+t[2]&&Math.abs(p[1]-t[1])<11;})) return false;
-        if([-1,-.6,-.3,0,.3,.6,1].some(function(k){var o=owner(p[0]+k*half,p[1]); return o===''||(l[1]&&o&&o!==s);})) return false;
-        used[text]=1; taken.push([p[0],p[1],half]); names+='<text class="ctx-name" x="'+p[0]+'" y="'+(p[1]+2)+'">'+esc(text.toUpperCase())+'</text>'; return true;});
-    });
-  });
-  return [out,names];
 }
 function renderComboSVG(want){
   if(!heroMap||!shapes||!shapes.hoods) return;
@@ -754,16 +691,7 @@ if(themeBtn) themeBtn.addEventListener('click',function(){
   setTimeout(function(){var w=slugs(); if(w.length>1){lastSvgKey=''; updateComboChrome(w); renderList(w); renderPulse(w); apply();}},0);
 });
 
-function dayWord(iso,epoch){return window.evDayWord?evDayWord(iso,epoch,today(),'America/New_York'):'';}
-function info(li){
-  var s=JSON.parse(li.querySelector('.ev-star').getAttribute('data-star')), ll=(li.getAttribute('data-ll')||'0,0').split(',').map(Number);
-  var v=li.querySelector('.ev-v'), also=li.querySelector('.also'), price=li.querySelector('.tag:not(.area):not(.border-tag)'), t=li.querySelector('.ev-t');
-  return {title:s[0], epoch:li.hasAttribute('data-hr')?s[1]:0, venue:s[2], url:s[3], iso:s[4], endEpoch:+li.getAttribute('data-end')||0, lat:ll[0], lng:ll[1],
-    when:li.hasAttribute('data-hr')?t.firstChild.nodeValue.replace(':00','')+' '+t.lastChild.textContent:s[1]?'all day':'time not listed',
-    price:price?price.textContent:'', paid:!!price&&!li.hasAttribute('data-free'), cal:true, slug:li.getAttribute('data-e')||'', sharePage:li.hasAttribute('data-sp'), pic:li.hasAttribute('data-pic'),
-    about:'', altHTML:also?also.innerHTML:'', whereHTML:v?v.innerHTML:'', noteHTML:''};
-}
-function star(li){return li.querySelector('.ev-star');}
+__INFO_JS__
 if(window.eventPanel) panel=eventPanel({card:'#hood-list .ev', root:function(){return new URL(base,location.href);},
   link:function(li){return li.querySelector('h3 a');}, opens:function(li,el){return !!el.closest('h3 a, .ev-img');}, ready:function(){return true;},
   key:function(li){return li.getAttribute('data-id');}, sameDay:function(iso){return list.querySelectorAll('.day[data-day="'+iso+'"] .ev:not([hidden])');},
@@ -885,7 +813,7 @@ function startMix(){
 function unlisted(){ if(!rdBtn||location.hash!=='#reddit') return; rdBtn.parentNode.hidden=false; if(!rd||document.getElementById('hood-reddit').hidden) reddit(); }
 unlisted(); window.addEventListener('hashchange',unlisted);
 })();
-</script>"""
+</script>""".replace("__ROW_JS__\n", N.ROW_JS).replace("__MAP_JS__\n", N.MAP_JS).replace("__INFO_JS__\n", N.INFO_JS)
 
 
 def _row(r, prefix="../../", area=None):
@@ -1002,8 +930,8 @@ def _standouts_html(rows, prefix="../../", eligible=None):
 _FOLLOW_ALL = '<button type="button" class="fol" id="hood-follow-all" aria-pressed="false" hidden></button>'
 
 
-def _shell(meta, ld_blocks, main_html, footer_lead, prefix):
-    html = venue_pages._shell(meta, ld_blocks, main_html, footer_lead, prefix)
+def _shell(meta, ld_blocks, main_html, footer_lead, prefix, nav="neighborhoods"):
+    html = venue_pages._shell(meta, ld_blocks, main_html, footer_lead, prefix, nav=nav)
     html = html.replace("<style>", T.FONTS_HEAD + "<style>", 1)
     return html.replace("</style>", _V2_CSS + "</style>", 1)
 

@@ -297,13 +297,53 @@ def related_html(slug, prefix="../", hoods=()):
             f'<div class="hub-more-guides-grid">{cards}</div></nav>')
 
 
+# The Neighborhoods menu in the top bar: the areas people look for, by borough. They're on every page, so the list is
+# fixed (a page that changes is uploaded again); opening the menu adds the rest from neighborhoods/menu.json (follow_pages.py).
+HOOD_MENU = (
+    ("Manhattan", (("east-village", "East Village"), ("lower-east-side", "Lower East Side"), ("west-village", "West Village"), ("greenwich-village", "Greenwich Village"),
+                   ("chelsea-hudson-yards", "Chelsea & Hudson Yards"), ("hells-kitchen", "Hell's Kitchen"), ("midtown-times-square", "Midtown & Times Square"),
+                   ("midtown-south-flatiron-union-square", "Flatiron & Union Square"), ("gramercy", "Gramercy"), ("soho-little-italy-hudson-square", "SoHo & Little Italy"),
+                   ("tribeca-civic-center", "Tribeca"), ("chinatown-two-bridges", "Chinatown"), ("financial-district-battery-park-city", "Financial District"),
+                   ("upper-west-side", "Upper West Side"), ("upper-east-side-carnegie-hill", "Upper East Side"), ("harlem", "Harlem"), ("washington-heights", "Washington Heights"))),
+    ("Brooklyn", (("williamsburg", "Williamsburg"), ("east-williamsburg", "East Williamsburg"), ("bushwick", "Bushwick"), ("greenpoint", "Greenpoint"),
+                  ("bedford-stuyvesant", "Bed-Stuy"), ("crown-heights", "Crown Heights"), ("prospect-heights", "Prospect Heights"), ("park-slope", "Park Slope"),
+                  ("carroll-gardens-cobble-hill-gowanus-red-hook", "Gowanus, Cobble Hill & Red Hook"), ("downtown-brooklyn-dumbo-boerum-hill", "Downtown Brooklyn & Dumbo"),
+                  ("fort-greene", "Fort Greene"), ("brooklyn-heights", "Brooklyn Heights"), ("sunset-park", "Sunset Park"))),
+    ("Queens", (("astoria", "Astoria"), ("long-island-city-hunters-point", "Long Island City"), ("ridgewood", "Ridgewood"), ("jackson-heights", "Jackson Heights"),
+                ("sunnyside", "Sunnyside"), ("elmhurst", "Elmhurst"), ("flushing-willets-point", "Flushing"), ("forest-hills", "Forest Hills"))),
+    ("The Bronx", (("mott-haven-port-morris", "Mott Haven"), ("belmont", "Belmont & Arthur Ave"), ("riverdale-spuyten-duyvil", "Riverdale"), ("kingsbridge-marble-hill", "Kingsbridge"))),
+    ("Staten Island", (("st-george-new-brighton", "St. George"), ("snug-harbor", "Snug Harbor"))),
+)
+
+
+def neighborhoods_button_html(active=False):
+    return (f'<button type="button" class="hood-menu-btn{" active" if active else ""}" popovertarget="hood-menu" aria-haspopup="true">'
+            'Neighborhoods<span aria-hidden="true"> ▾</span></button>')
+
+
+def my_venues_link_html(prefix="../", active=False):
+    return f'<a href="{prefix}my-venues/"{" class=active aria-current=page" if active else ""}>My venues</a>'
+
+
+def neighborhoods_menu_html(prefix="../"):
+    groups = "".join(
+        f'<section data-boro="{escape(title)}"><h3>{escape(title)}</h3><ul>' + "".join(
+            f'<li><a href="{prefix}neighborhoods/{s}/">{escape(label)}</a></li>' for s, label in items) + "</ul></section>"
+        for title, items in HOOD_MENU)
+    return ('<div class="hub-more-panel hood-menu" id="hood-menu" popover><p class="hub-more-head"><strong>Neighborhoods</strong>'
+            '<button type="button" popovertarget="hood-menu" popovertargetaction="hide" aria-label="Close">✕</button></p>'
+            f'<p class="hood-menu-top"><a href="{prefix}neighborhoods/">See them on a map</a><a href="{prefix}neighborhoods/mix/">Combine a few</a>'
+            f'<a href="{prefix}my-venues/">Follow yours</a></p>'
+            f'<div class="hood-menu-list">{groups}</div></div>')
+
+
 def more_menu_html(prefix="../", active=None):
-    """The More button and its panel (a native popover, so it opens above the scrolling bar without script)."""
+    """The More button, its panel and the Neighborhoods menu (native popovers, so they open above the scrolling bar without script)."""
     groups = "".join(
         f'<section><h3>{escape(title)}</h3><ul>' + "".join(
             f'<li><a href="{prefix}{s}/"{" aria-current=page" if s == active else ""}>{escape(label)}</a></li>' for s, label in items) + "</ul></section>"
         for title, items in GUIDE_GROUPS)
     return ('<button type="button" class="hub-more-btn" popovertarget="hub-more" aria-haspopup="true">More<span aria-hidden="true"> ▾</span></button>'
             f'<div class="hub-more-panel" id="hub-more" popover><p class="hub-more-head"><strong>All guides</strong>'
-            '<button type="button" popovertarget="hub-more" popovertargetaction="hide" aria-label="Close">✕</button></p>'
-            f'<div class="hub-more-grid">{groups}</div></div>')
+            '<button type="button" class="hub-more-hoods" popovertarget="hood-menu">Neighborhoods</button><button type="button" popovertarget="hub-more" popovertargetaction="hide" aria-label="Close">✕</button></p>'
+            f'<div class="hub-more-grid">{groups}</div></div>{neighborhoods_menu_html(prefix)}')

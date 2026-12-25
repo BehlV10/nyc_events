@@ -44,6 +44,7 @@ from html import escape
 import comedy_hub
 import event_pages
 import event_panel
+import guide_hubs
 import event_rank
 import follow_pages
 import nyc_geo
@@ -482,7 +483,7 @@ def _event_json(e):
     return rec
 
 
-# What the page scripts read off a row: record key -> attribute. row() has the same list, in ROW_JS and in neighborhood_v2.py.
+# What the page scripts read off a row: record key -> attribute. row() in ROW_JS has the same list.
 _ROW_DATA = (("hr", "hr"), ("ll", "ll"), ("x", "end"), ("pg", "e"), ("pi", "pic"), ("sp", "sp"))
 
 
@@ -548,166 +549,82 @@ def _top_categories(rows, limit=5):
 
 
 # /my-venues/ (follow_pages.py) uses these; the neighborhood pages have their own in neighborhood_v2.py
-_HOOD_CSS = """
-  main { max-width:880px; }
-  #hood [hidden] { display:none !important; }
-  .hood-hero { padding:28px 0 6px; }
-  .hood-crumb { font-size:13px; color:var(--muted); margin:0 0 10px; }
-  .hood-crumb a { color:var(--muted); text-decoration:none; } .hood-crumb a:hover { color:var(--fg); }
-  .hood-hero h1 { margin:0; font-weight:400; line-height:1.05; }
-  .hood-hero h1 .pre, .hood-hero h1 .post { display:block; font-size:15px; color:var(--muted); letter-spacing:.01em;
-    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; }
-  .hood-hero h1 .pre { margin-bottom:6px; } .hood-hero h1 .post { margin-top:8px; }
-  .hood-hero h1 .name { font-family:"Iowan Old Style","Palatino Linotype",Palatino,Charter,Georgia,serif;
-    font-size:clamp(32px,4.2vw,44px); letter-spacing:-.01em; }
-  .hood-meta { color:var(--muted); font-size:14px; margin:4px 0 0; }
-  .hood-meta a { color:var(--accent); text-decoration:none; }
-  .hood-venues { margin:12px 0 0; font-size:14px; line-height:1.9; color:var(--muted); }
-  .hood-venues a { color:var(--fg); text-decoration:none; } .hood-venues a:hover { color:var(--accent); }
-  .hood-near { margin:14px 0 0; } #hood .hood-near .lbl { margin-left:0; }
-  .mix-add { display:contents; } .mix-add input { font:inherit; font-size:14px; box-sizing:border-box; height:36px; width:210px; padding:0 12px;
-    border-radius:999px; border:1px solid var(--border); background:var(--card); color:var(--fg); }
-  .mix-row .chip span { white-space:nowrap; }
-  .mix-note { margin:8px 0 0; font-size:14px; color:var(--muted); } .mix-note:empty { display:none; }
-  .hood-bar { display:none; } .hood-js .hood-bar { display:block; }
-  .hood-bar { position:sticky; top:0; z-index:5; background:var(--bg); padding:10px 0; margin:6px 0 0; border-bottom:1px solid var(--border); }
-  .hood-find input, .hood-find select { font:inherit; font-size:14px; box-sizing:border-box; height:36px; padding:0 12px; border-radius:999px;
-    border:1px solid var(--border); background:var(--card); color:var(--fg); }
-  .hood-find input { flex:1 1 0; min-width:0; } .hood-find select { flex:0 0 auto; }
-  .hood-find .chip { flex:0 0 auto; min-height:36px; padding:0 16px; font-size:14px; }
-  .hood-find [aria-pressed="true"], .hood-find select.on { background:var(--fg); color:var(--bg); border-color:var(--fg); }
-  .hood-map { margin:14px 0 0; } .hood-map p { margin:6px 0 0; font-size:13px; color:var(--muted); }
-  #hood-map { position:relative; z-index:0; height:380px; border:1px solid var(--border); border-radius:12px; overflow:hidden; background:var(--card); }
-  html:not([data-theme="light"]) #hood-map .leaflet-tile-pane { filter:invert(.92) hue-rotate(180deg); }
-  #hood-map .leaflet-popup-content-wrapper, #hood-map .leaflet-popup-tip { background:var(--card); color:var(--fg); }
-  #hood-map .leaflet-popup-content { margin:12px 14px; font-size:13px; }
-  .pin-list { list-style:none; margin:4px 0 0; padding:0; }
-  .pin-list button { display:block; width:100%; padding:7px 0; border:0; background:none; color:var(--fg); font:inherit; line-height:1.35; text-align:left; cursor:pointer; }
-  .pin-list button:hover { color:var(--accent); } .pin-list span { color:var(--muted); }
-  .hood-top { display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin:0 0 10px; }
-  .hood-top .hood-crumb { margin:0; }
-  #hood .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
-  .hood-bar .row + .row { margin-top:8px; }
-  #hood .hood-chips { gap:6px; } .hood-chips .chip { padding:6px 10px; }   /* one line on a computer */
-  #hood .lbl { font-size:12px; color:var(--muted); margin:0 2px 0 6px; white-space:nowrap; }
-  .chip { display:inline-flex; align-items:center; gap:6px; padding:6px 12px; border-radius:999px; font:inherit;
-    font-size:13px; line-height:1.2; border:1px solid var(--border); background:transparent; color:var(--fg);
-    cursor:pointer; text-decoration:none; white-space:nowrap; }
-  .chip:hover { border-color:var(--muted); }
-  .chip span { color:var(--muted); font-size:12px; }
-  .chip.here { background:var(--fg); color:var(--bg); border-color:var(--fg); cursor:default; }
-  .chip.near[aria-pressed="true"] { background:color-mix(in srgb, var(--accent) 18%, transparent);
-    border-color:var(--accent); color:var(--fg); }
-  .chip.near[aria-pressed="true"] span { color:inherit; }
-  .chip.f[aria-pressed="true"] { background:var(--fg); color:var(--bg); border-color:var(--fg); }
-  .hood-search { margin-left:auto; }
-  .hood-search input { font:inherit; font-size:13px; padding:6px 12px; border-radius:999px; width:190px;
-    border:1px solid var(--border); background:var(--card); color:var(--fg); }
-  .js-only { display:none !important; } .hood-js .js-only { display:flex !important; }
-  .hood-count { font-size:13px; color:var(--muted); margin:10px 0 0; }
-  .hood-clear { padding:4px 0; border:0; background:none; color:var(--accent); font:inherit; cursor:pointer; text-decoration:underline; }
-  .hood-count .hood-clear { margin-left:6px; }
-  .day h2 { font-family:"Iowan Old Style","Palatino Linotype",Palatino,Charter,Georgia,serif; font-weight:400;
-    font-size:24px; margin:30px 0 4px; display:flex; gap:10px; align-items:baseline; }
-  .day h2 span { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; font-size:13px; color:var(--muted); }
-  .evs { list-style:none; margin:0; padding:0; }
-  .ev { cursor:pointer; display:grid; grid-template-columns:58px 64px minmax(0,1fr) 44px; gap:14px; align-items:start; padding:14px 0;
-    border-top:1px solid var(--border); }
-  .evs .ev:first-child { border-top:0; }
-  .ev-t { font-size:15px; font-weight:600; font-variant-numeric:tabular-nums; padding-top:2px; }
-  .ev-t small { display:block; font-size:11px; font-weight:400; color:var(--muted); text-transform:lowercase; }
-  .ev-img { position:relative; width:64px; height:64px; border-radius:10px; overflow:hidden; display:flex;
-    align-items:center; justify-content:center; background:hsl(var(--h) 55% 55% / .16); color:hsl(var(--h) 70% 72%); }
-  [data-theme="light"] .ev-img { background:hsl(var(--h) 60% 50% / .12); color:hsl(var(--h) 55% 34%); }
-  .ev-img svg { width:26px; height:26px; }
-  .ev-img img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
-  .ev-b h3 { margin:0; font-size:16px; font-weight:600; line-height:1.3; }
-  .ev-b h3 a { color:var(--fg); text-decoration:none; } .ev-b h3 a:hover { text-decoration:underline; }
-  .ev-v { margin:3px 0 0; font-size:14px; color:var(--muted); }
-  .ev-v a { color:inherit; text-decoration:none; border-bottom:1px solid var(--border); }
-  .ev-x { margin:6px 0 0; font-size:12px; color:var(--muted); display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
-  .tag { padding:1px 8px; border-radius:999px; background:var(--card); border:1px solid var(--border); color:var(--fg); }
-  .tag.free { background:color-mix(in srgb, var(--green) 16%, transparent); border-color:transparent; color:var(--green); }
-  .ev-x .also { color:var(--muted); }
-  .tag.area { background:color-mix(in srgb, var(--accent) 16%, transparent); border-color:transparent; color:var(--accent); }
-  .hood-empty { margin:0; padding:20px 0; color:var(--muted); }
-  .hood-about { margin:36px 0 0; color:var(--muted); font-size:14px; }
-  .hood-about summary { cursor:pointer; color:var(--fg); }
-  .hood-about p { max-width:680px; }
-  .nearby { margin-top:36px; }
-  .nearby h2 { font-size:18px; margin:0 0 14px; }
-  .nearby ul { list-style:none; padding:0; }
-  .nearby li a { display:inline-block; }
-  @media (max-width:760px) { .nearby li a { padding:11px 14px; } }
-  .nearby p { margin:14px 0 0; font-size:14px; } .nearby p a { color:var(--accent); text-decoration:none; }
-  .rd-open { margin:14px 0 0; }
-  #hood-reddit { margin:12px 0 0; padding:16px; border:1px solid var(--border); border-radius:12px; background:var(--card); font-size:14px; }
-  #hood-reddit h2 { margin:0 0 4px; font-size:17px; } #hood-reddit p { margin:0 0 12px; color:var(--muted); }
-  #hood-reddit p:last-child { margin:10px 0 0; }
-  #hood-reddit select, #hood-reddit .rd-f input, #hood-reddit textarea { font:inherit; font-size:16px; color:var(--fg); background:var(--bg);
-    border:1px solid var(--border); border-radius:8px; padding:6px 8px; }
-  #hood-reddit .rd-f { display:block; margin:0 0 10px; color:var(--muted); font-size:13px; }
-  #hood-reddit .rd-f input, #hood-reddit textarea { display:block; box-sizing:border-box; width:100%; margin-top:4px; }
-  #hood-reddit textarea { font:13px/1.45 ui-monospace,Menlo,Consolas,monospace; resize:vertical; }
-  #hood-reddit .chip.here { cursor:pointer; } #hood-reddit .chip:disabled { opacity:.5; cursor:default; }
-  .rd-row { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin:0 0 10px; }
-  #hood-reddit .rd-slide span { color:var(--fg); font-size:14px; } #hood-reddit .rd-slide b { margin-left:6px; }
-  #hood-reddit .rd-slide input { padding:0; height:28px; border:0; background:none; accent-color:var(--accent); cursor:pointer; }
-  #hood-reddit .rd-chars { margin:-4px 0 12px; font-size:13px; font-variant-numeric:tabular-nums; }
-  #hood-reddit .rd-chars.over { color:#e5484d; font-weight:600; }
-  .rd-check { display:flex; gap:8px; align-items:center; margin:0 0 12px; }
-  .rd-on .ev { grid-template-columns:24px 58px 64px minmax(0,1fr) 44px; }
-  .ev-pick { width:20px; height:20px; margin:3px 0 0; accent-color:var(--accent); }
-  @media (max-width:640px) {
-    .ev { grid-template-columns:46px 52px minmax(0,1fr) 44px; gap:10px; }
-    .rd-on .ev { grid-template-columns:22px 46px 52px minmax(0,1fr) 44px; }
-    .ev-img { width:52px; height:52px; }
-    .hood-search input { width:150px; }
-    #hood .row { flex-wrap:nowrap; } #hood .mix-row { flex-wrap:wrap; }
-    .mix-row .chip { min-height:44px; max-width:100%; white-space:normal; text-align:left; } .mix-add input { height:44px; font-size:16px; flex:1 1 180px; }
-    /* Only the search row stays on screen; the chips scroll away with the page */
-    .hood-js .hood-bar { display:contents; }
-    .hood-find { position:sticky; top:0; z-index:5; background:var(--bg); padding:8px 0; margin:4px 0 0; }
-    .hood-find input, .hood-find select { height:44px; font-size:16px; } .hood-find select { width:116px; padding:0 8px 0 12px; }
-    .hood-find .chip { min-height:44px; }
-    .hood-chips { padding:2px 0 10px; border-bottom:1px solid var(--border); }
-    #hood-map { height:300px; } .pin-list button { padding:11px 0; }
-    .ev-v, .ev-x { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-    .ev-x { flex-wrap:nowrap; } .ev-x .tag { flex:0 0 auto; } .ev-x .also { min-width:0; overflow:hidden; text-overflow:ellipsis; }
-    /* Rows that scroll sideways fade out at the right until their end (the script sets .more) */
-    #hood [data-fade] { overflow-x:auto; white-space:nowrap; scrollbar-width:none; }
-    #hood [data-fade]::-webkit-scrollbar { display:none; }
-    #hood [data-fade].more { -webkit-mask-image:linear-gradient(to right, #000 calc(100% - 44px), transparent); mask-image:linear-gradient(to right, #000 calc(100% - 44px), transparent); }
-  }
-""" + event_panel.CSS + "  .ev-panel .ev-where a { color:var(--accent); }\n"
-
-# Drawing a row and reading one back, for follow_pages.py; `base` is the way to the front page.
+# Scripts shared by the neighborhood pages (neighborhood_v2.py) and /my-venues/ (follow_pages.py). `base` is the way to the front page.
 ROW_JS = r"""function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function today(){return new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York'}).format(new Date());}
 function iso(d){return d.toISOString().slice(0,10);}
 function weekend(){var t=today(),d=new Date(t+'T12:00:00Z'),out={},n=0;
   for(var i=0;i<8;i++){var w=d.getUTCDay(); if(w===5||w===6||w===0){out[iso(d)]=1;n++;} else if(n&&w===1) break; d.setUTCDate(d.getUTCDate()+1);} return out;}
-function row(r,area){
+function row(r,area,opts){
+  opts=opts||{};
   var url=esc(r.u||base), when=r.w?esc(r.w)+'<small>'+esc(r.m)+'</small>':'All<small>day</small>';
-  var img=r.i?'<img src="'+esc(r.i)+'" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">':'';
+  var hasImg=!!r.i;
+  var imgHtml=hasImg?'<a class="ev-img" href="'+url+'" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><svg><use href="#i-'+r.k+'"/></svg><img src="'+esc(r.i)+'" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()"></a>':'';
+  var icoHtml=hasImg?'':'<svg class="ev-ico" aria-hidden="true"><use href="#i-'+r.k+'"/></svg>';
   var v=esc(r.v); if(r.vh&&v) v='<a href="'+esc(base+r.vh)+'">'+v+'</a>';
   var where=[v,esc(r.s)].filter(Boolean).join(' · ');
   var tags=r.f?'<span class="tag free">Free</span>':(r.p?'<span class="tag">'+esc(r.p)+'</span>':'');
+  if(opts.border) tags+='<span class="tag border-tag">On border</span>';
   if(area) tags+='<span class="tag area">'+esc(area)+'</span>';
-  var extra=tags+(r.a?'<span class="also">'+esc(r.a)+'</span>':'');
+  var extra=icoHtml+tags+(r.a?'<span class="also">'+esc(r.a)+'</span>':'');
   var data=[['hr','hr'],['ll','ll'],['x','end'],['pg','e'],['pi','pic'],['sp','sp']].map(function(k){return k[0] in r?' data-'+k[1]+'="'+esc(r[k[0]])+'"':'';}).join('');
-  return '<li class="ev" data-id="'+r.id+'" data-day="'+r.d+'" data-cat="'+esc(r.c)+'"'+(r.f?' data-free':'')+data+'><time class="ev-t" datetime="'+r.t+'">'+when+'</time>'
-   +'<a class="ev-img" href="'+url+'" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true" style="--h:'+r.h+'"><svg><use href="#i-'+r.k+'"/></svg>'+img+'</a>'
-   +'<div class="ev-b"><h3><a href="'+url+'" target="_blank" rel="noopener">'+esc(r.n)+'</a></h3>'
+  var cls='ev'+(opts.stripe?' has-stripe':'');
+  var noImg=hasImg?'':' data-no-img';
+  var st=opts.accent?' style="--row-accent:'+esc(opts.accent)+'"':'';
+  var areaAttr=opts.slug?' data-area-slug="'+esc(opts.slug)+'"':'';
+  var bAttr=opts.border?' data-border="1"':'';
+  return '<li class="'+cls+'"'+noImg+' data-id="'+r.id+'" data-day="'+r.d+'" data-cat="'+esc(r.c)+'"'+(r.f?' data-free':'')+areaAttr+bAttr+data+st+'><time class="ev-t" datetime="'+r.t+'">'+when+'</time>'
+   +imgHtml+'<div class="ev-b"><h3><a href="'+url+'" target="_blank" rel="noopener">'+esc(r.n)+'</a></h3>'
    +(where?'<p class="ev-v">'+where+'</p>':'')+(extra?'<p class="ev-x">'+extra+'</p>':'')+'</div>'
    +'<button type="button" class="ev-star" data-star="'+esc(JSON.stringify([r.n,r.e||0,r.v||'',r.u||'',r.d]))+'" aria-pressed="false" aria-label="Save to My Schedule" title="Save to My Schedule">☆</button></li>';
+}
+"""
+# Telling areas apart by color, and the map around them. The page has shapes (shapes.json) and hoodHref(slug).
+MAP_JS = r"""// Many areas share a subway line's color. Areas shown together each need their own: the first keeps its color, and
+// a later one too close to it takes the spare that is furthest from those in use. [light theme, dark theme]
+var SPARE=[['#1D4ED8','#60A5FA'],['#15803D','#4ADE80'],['#B45309','#FBBF24'],['#7E22CE','#C084FC'],['#BE123C','#FB7185'],['#0F766E','#2DD4BF'],['#4B5563','#CBD5E1'],['#C2410C','#FB923C']];
+function rgb(c){var m=/^#([0-9a-f]{6})$/i.exec(c); return m?[0,2,4].map(function(i){return parseInt(m[1].substr(i,2),16);}):null;}
+function apart(a,b){a=rgb(a); b=rgb(b); return a&&b?Math.sqrt(Math.pow(a[0]-b[0],2)+Math.pow(a[1]-b[1],2)+Math.pow(a[2]-b[2],2)):0;}
+var hoodBoxes={};
+function areaBox(s){var h=shapes.hoods[s], b=hoodBoxes[s]; if(!b){b=hoodBoxes[s]=[999,999,-999,-999]; h.p.forEach(function(r){r.forEach(function(p){b[0]=Math.min(b[0],p[0]); b[1]=Math.min(b[1],p[1]); b[2]=Math.max(b[2],p[0]); b[3]=Math.max(b[3],p[1]);});});} return b;}
+function inArea(s,p){
+  var q=areaBox(s); if(p[0]<q[0]||p[0]>q[2]||p[1]<q[1]||p[1]>q[3]) return false;
+  return shapes.hoods[s].p.some(function(r){var c=false; for(var i=0,j=r.length-1;i<r.length;j=i++) if((r[i][1]>p[1])!==(r[j][1]>p[1])&&p[0]<(r[j][0]-r[i][0])*(p[1]-r[i][1])/(r[j][1]-r[i][1])+r[i][0]) c=!c; return c;});
+}
+// What's around the neighborhoods on the map, faintly and by name (surroundings_svg() in neighborhood_themes.py: keep in step)
+function around(active,proj,unproj,W,H,taken){
+  var a=unproj(0,H), b=unproj(W,0), S=shapes.hoods, cells={}, used={}, out='', names='';
+  function ours(p){return active.some(function(s){return inArea(s,p);});}
+  var seen=Object.keys(S).filter(function(s){var q=areaBox(s); return active.indexOf(s)<0&&q[0]<b[0]&&q[2]>a[0]&&q[1]<b[1]&&q[3]>a[1];});
+  seen.slice().reverse().forEach(function(s){
+    var h=S[s], d=h.p.map(function(r){return 'M'+r.map(function(p){return proj(p).join(',');}).join('L')+'Z';}).join('');
+    out+=h.t?'<a href="'+esc(hoodHref(s))+'" class="ctx" tabindex="-1" data-map-add="'+esc(s)+'" data-name="'+esc(h.n)+'" data-short="'+esc(h.t)+'"><title>'+esc(h.n)+'</title><path d="'+d+'"/></a>':'<path class="ctx" d="'+d+'"/>';
+  });
+  function owner(x,y){var at=unproj(x,y); if(ours(at)) return ''; for(var i=0;i<seen.length;i++) if(inArea(seen[i],at)) return seen[i]; return null;}   // '': one of ours, null: water
+  for(var x=6;x<W;x+=12) for(var y=6;y<H;y+=12){var o=owner(x,y); if(o) (cells[o]=cells[o]||[]).push([x,y]);}
+  var n0=taken.length;
+  Object.keys(cells).sort(function(m,n){return cells[n].length-cells[m].length;}).forEach(function(s){
+    var spots=cells[s], h=S[s], mx=0, my=0; if(spots.length<5||taken.length-n0>=14||!h.t) return;
+    spots.forEach(function(p){mx+=p[0]/spots.length; my+=p[1]/spots.length;});
+    function far(p){return Math.pow(p[0]-mx,2)+Math.pow(p[1]-my,2);}
+    spots.sort(function(p,q){return far(p)-far(q);});
+    // The full name if it stays inside its area (or runs over water), else a nickname such as LES or LIC
+    [[h.s,true],[h.k||h.s,false]].some(function(l){
+      var text=l[0], half=text.length*2.15+2; if(used[text]||(text===h.s&&spots.length<9)) return false;
+      return spots.some(function(p){
+        if(p[0]-half<2||p[0]+half>W-2||p[1]<10||p[1]>H-6||taken.some(function(t){return Math.abs(p[0]-t[0])<half+t[2]&&Math.abs(p[1]-t[1])<11;})) return false;
+        if([-1,-.6,-.3,0,.3,.6,1].some(function(k){var o=owner(p[0]+k*half,p[1]); return o===''||(l[1]&&o&&o!==s);})) return false;
+        used[text]=1; taken.push([p[0],p[1],half]); names+='<text class="ctx-name" x="'+p[0]+'" y="'+(p[1]+2)+'">'+esc(text.toUpperCase())+'</text>'; return true;});
+    });
+  });
+  return [out,names];
 }
 """
 INFO_JS = r"""// A listing's details, for the panel and the map
 function dayWord(iso,epoch){return window.evDayWord?evDayWord(iso,epoch,today(),'America/New_York'):'';}
 function info(li){
   var s=JSON.parse(li.querySelector('.ev-star').getAttribute('data-star')), ll=(li.getAttribute('data-ll')||'0,0').split(',').map(Number);
-  var v=li.querySelector('.ev-v'), also=li.querySelector('.also'), price=li.querySelector('.tag:not(.area)'), t=li.querySelector('.ev-t');
+  var v=li.querySelector('.ev-v'), also=li.querySelector('.also'), price=li.querySelector('.tag:not(.area):not(.border-tag)'), t=li.querySelector('.ev-t');
   return {title:s[0], epoch:li.hasAttribute('data-hr')?s[1]:0, venue:s[2], url:s[3], iso:s[4], endEpoch:+li.getAttribute('data-end')||0, lat:ll[0], lng:ll[1],
     when:li.hasAttribute('data-hr')?t.firstChild.nodeValue.replace(':00','')+' '+t.lastChild.textContent:s[1]?'all day':'time not listed',
     price:price?price.textContent:'', paid:!!price&&!li.hasAttribute('data-free'), cal:true, slug:li.getAttribute('data-e')||'', sharePage:li.hasAttribute('data-sp'), pic:li.hasAttribute('data-pic'),
@@ -952,10 +869,12 @@ def render_neighborhood_directory(hoods, site_url=None):
                               directory="neighborhoods")
 
 
-def _shell(meta, ld_blocks, main_html, footer_lead, prefix):
-    """/my-venues/."""
-    html = venue_pages._shell(meta, ld_blocks, main_html, footer_lead, prefix)
-    return html.replace("</style>", _HOOD_CSS + "</style>", 1)
+def menu_payload(hoods):
+    by = {}
+    for s in sorted((s for s in hoods if area_info(s) and _listed(s, hoods)), key=lambda s: area_info(s)["name"]):
+        by.setdefault(_borough_label(s), []).append([s, area_info(s)["name"]])
+    order = [title for title, _items in guide_hubs.HOOD_MENU]
+    return sorted(by.items(), key=lambda kv: order.index(kv[0]) if kv[0] in order else len(order))
 
 
 def write_neighborhood_pages(base_dir, hoods, site_url=None, pages=None):
@@ -992,6 +911,10 @@ def write_neighborhood_pages(base_dir, hoods, site_url=None, pages=None):
     with open(path, "w", encoding="utf-8") as f:
         json.dump({area_info(s)["name"]: s for s in hoods if area_info(s) and _listed(s, hoods)}, f,
                   ensure_ascii=False, separators=(",", ":"))
+    written.append(path)
+    path = os.path.join(root, "menu.json")  # [[borough, [[slug, name], ...]], ...] for the Neighborhoods menu in the top bar
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(menu_payload(hoods), f, ensure_ascii=False, separators=(",", ":"))
     written.append(path)
     # Outlines for the maps of combined neighborhoods, and which listings could be a standout there
     for name, data in (("shapes.json", neighborhood_themes.shapes_payload(hoods)), ("standouts.json", neighborhood_v2.standouts_payload(hoods))):
