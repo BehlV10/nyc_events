@@ -124,6 +124,7 @@ def newsletter_page_main():
       <a href="{HOSTED_FORM_URL}" rel="noopener">Sign up here instead →</a></p>
     <noscript><p class="nl-fallback"><a href="{HOSTED_FORM_URL}" rel="noopener">Sign up here →</a></p></noscript>
   </div>
+  <p class="nl-fine">Want alerts for just your neighborhood or favorite category? <a href="../alerts/" style="color:var(--accent);font-weight:600;">Build a custom neighborhood alert →</a></p>
   <p class="nl-fine">We only use your email to send NYC Fun Events Weekly. No spam, no selling your info.</p>
 </div>
 <script src="{EMBED_SCRIPT_URL}" defer onerror="document.getElementById('nl-fallback').hidden=false"></script>

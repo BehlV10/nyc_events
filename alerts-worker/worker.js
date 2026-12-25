@@ -173,10 +173,12 @@ export default {
       const email = String(body.email || "").trim().toLowerCase();
       if (!EMAIL_RE.test(email)) return jsonResp({ error: "Please enter a valid email address." }, 400, cors);
       const neighborhoods = cleanSlugs(body.neighborhoods, 8);
-      if (neighborhoods.length === 0) return jsonResp({ error: "Pick at least one neighborhood or borough." }, 400, cors);
       const categories = cleanSlugs(body.categories, 12);
       const cadence = VALID_CADENCES.has(body.cadence) ? body.cadence : "weekend";
       const freeOnly = body.free_only ? 1 : 0;
+      if (neighborhoods.length === 0 && categories.length === 0 && !freeOnly) {
+        return jsonResp({ error: "Pick at least one neighborhood, category, or free-only filter." }, 400, cors);
+      }
       if (!env.RESEND_API_KEY || !env.ALERTS_SIGNING_SECRET) {
         return jsonResp({ error: "Signups are not open yet." }, 503, cors);
       }
@@ -264,8 +266,8 @@ export default {
         ${saved}
         <form method="POST" action="/preferences">
           <input type="hidden" name="token" value="${esc(token)}">
-          <label for="neighborhoods">Neighborhoods or boroughs (comma-separated slugs)</label>
-          <input type="text" id="neighborhoods" name="neighborhoods" value="${esc(sub.neighborhoods.join(", "))}" required>
+          <label for="neighborhoods">Neighborhoods or boroughs (comma-separated slugs, leave blank for all NYC)</label>
+          <input type="text" id="neighborhoods" name="neighborhoods" value="${esc(sub.neighborhoods.join(", "))}" placeholder="williamsburg, east-village, astoria">
           <label for="categories">Categories (optional, leave blank for all)</label>
           <input type="text" id="categories" name="categories" value="${esc(sub.categories.join(", "))}" placeholder="music, comedy, art, food">
           <label for="cadence">Cadence</label>
@@ -302,10 +304,12 @@ export default {
       const email = await verifyToken(String(data.token || ""), env.ALERTS_SIGNING_SECRET);
       if (!email) return jsonResp({ error: "Invalid token." }, 401, cors);
       const neighborhoods = cleanSlugs(data.neighborhoods, 8);
-      if (!neighborhoods.length) return jsonResp({ error: "Pick at least one neighborhood." }, 400, cors);
       const categories = cleanSlugs(data.categories, 12);
       const cadence = VALID_CADENCES.has(data.cadence) ? data.cadence : "weekend";
       const freeOnly = data.free_only ? 1 : 0;
+      if (!neighborhoods.length && !categories.length && !freeOnly) {
+        return jsonResp({ error: "Pick at least one neighborhood, category, or free-only filter." }, 400, cors);
+      }
 
       await env.ALERTS_DB.prepare(
         `UPDATE subscribers SET neighborhoods=?1, categories=?2, cadence=?3, free_only=?4, status='active', updated_at=?5 WHERE email=?6`,

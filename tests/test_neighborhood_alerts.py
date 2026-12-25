@@ -11,6 +11,7 @@ if ROOT not in sys.path:
 if os.path.join(ROOT, "scripts") not in sys.path:
     sys.path.insert(0, os.path.join(ROOT, "scripts"))
 
+import alerts_signup  # noqa: E402
 import neighborhood_alerts as na  # noqa: E402
 
 
@@ -97,7 +98,7 @@ class TestNeighborhoodAlerts(unittest.TestCase):
         )
         self.assertEqual(digest["event_count"], 2)
         self.assertEqual(digest["matched_total"], 12)
-        self.assertIn("Brooklyn: 2 picks for This Weekend", digest["subject"])
+        self.assertIn("Brooklyn Live Music: 2 picks for This Weekend", digest["subject"])
         self.assertIn("Late Night Jazz Trio", digest["html"])
         self.assertIn("https://nycfunevents.com/e/late-night-jazz-trio/", digest["html"])
         self.assertIn("FREE", digest["html"])
@@ -106,6 +107,20 @@ class TestNeighborhoodAlerts(unittest.TestCase):
         self.assertIn("https://alerts.example.workers.dev/preferences?token=", digest["html"])
         self.assertIn("https://alerts.example.workers.dev/unsubscribe?token=", digest["unsubscribe_url"])
         self.assertIn("Late Night Jazz Trio", digest["text"])
+
+    def test_citywide_category_and_free_titles_and_urls(self):
+        self.assertEqual(na.digest_title([], categories=["comedy"]), "NYC Comedy")
+        self.assertEqual(na.browse_url([], categories=["comedy"]), "https://nycfunevents.com/comedy-nyc/")
+        self.assertEqual(na.digest_title([], free_only=True), "Free NYC Events")
+        self.assertEqual(na.browse_url([], free_only=True), "https://nycfunevents.com/free-events-nyc/")
+        self.assertEqual(na.digest_title(["brooklyn"], categories=["music"]), "Brooklyn Live Music")
+
+    def test_alerts_signup_page_html_and_presets(self):
+        html = alerts_signup.alerts_page_main(worker_url="https://alerts.example.workers.dev")
+        self.assertIn('id="al-form"', html)
+        self.assertIn("https://alerts.example.workers.dev", html)
+        for key in ("astoria", "prospect-heights", "brooklyn", "comedy", "free"):
+            self.assertIn(key, alerts_signup.PRESETS)
 
 
 if __name__ == "__main__":

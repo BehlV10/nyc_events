@@ -140,6 +140,60 @@ def parse_good_room(page, url):
     return events
 
 
+# --- Eavesdrop: Greenpoint listening bar, Sanity/Next.js RSC calendar payload ----------------------
+_EAVESDROP_EVENT_RE = re.compile(
+    r'\{\s*"_key"\s*:\s*"[^"]+"\s*,\s*"_type"\s*:\s*"event"\s*,\s*"endTime"\s*:\s*"([^"]+)"\s*,'
+    r'\s*"lineup"\s*:\s*\[([^\]]*)\]\s*,\s*"startTime"\s*:\s*"([^"]+)"\s*\}'
+)
+_EAVESDROP_NAME_RE = re.compile(r'"name"\s*:\s*"([^"]+)"')
+_EAVESDROP_SKIP_RE = re.compile(r"(?i)\b(?:closed|private event|holiday)\b")
+
+
+def parse_eavesdrop(page, url):
+    unescaped = page.replace('\\"', '"')
+    events, seen = [], set()
+    for end_s, lineup_raw, start_s in _EAVESDROP_EVENT_RE.findall(unescaped):
+        names = []
+        for raw_name in _EAVESDROP_NAME_RE.findall(lineup_raw):
+            try:
+                raw_name = json.loads(f'"{raw_name}"')
+            except ValueError:
+                pass
+            if raw_name.strip():
+                names.append(raw_name.strip())
+        if not names:
+            continue
+        title = " & ".join(names)
+        if _EAVESDROP_SKIP_RE.search(title):
+            continue
+        try:
+            start_dt = datetime.fromisoformat(start_s.replace("Z", "+00:00")).astimezone(EASTERN)
+        except ValueError:
+            continue
+        key = (title.lower(), start_dt.isoformat())
+        if key in seen:
+            continue
+        seen.add(key)
+        ev = _night(
+            f"{title} at Eavesdrop",
+            start_dt.date(),
+            (start_dt.hour, start_dt.minute),
+            url,
+            "Eavesdrop",
+            "674 Manhattan Ave, Brooklyn, NY 11222",
+            f"Vinyl/DJ set by {title} at Eavesdrop listening bar in Greenpoint.",
+        )
+        ev["category"] = "music"
+        try:
+            end_dt = datetime.fromisoformat(end_s.replace("Z", "+00:00")).astimezone(EASTERN)
+            if timedelta(0) < end_dt - start_dt <= timedelta(hours=12):
+                ev["end"] = end_dt.isoformat()
+        except ValueError:
+            pass
+        events.append(ev)
+    return events
+
+
 # --- Playhouse and Hardware: one flyer per weekly night --------------------------------------------
 _FLYER_RE = re.compile(r"^(?:a )?flyer for (.+?)\s+(" + "|".join(WEEKDAYS) + r")s?$", re.I)
 
