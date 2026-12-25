@@ -7,6 +7,9 @@ intrepid          Intrepid Museum: cards, six to a page.
 qpac              Queensborough Performing Arts Center: one page for the season.
 grove34           Grove 34 (Astoria comedy): the home page lists the shows, each show's page has its time.
 ourhouse          Our House (Astoria): a hand-built events page, one block of text per night.
+peoples_theatre   The People's Theatre (Inwood): each show's page has a Schedule box with its dates and hours.
+sculpture_center  SculptureCenter (Long Island City): one page with every event since 2004.
+dia_chelsea       Dia Art Foundation's listings for Dia Chelsea.
 
 Each parse_* function takes the page's HTML, so the tests run on saved pages. Nothing here guesses a place: an event
 that names no hall is dropped unless the calendar belongs to one building.
@@ -1254,3 +1257,126 @@ def parse_lpac_show(page, url, today=None):
                     e["image"] = image
                 events.append(e)
     return events
+
+
+_SITE_DATE_RE = re.compile(r"\b(Jan|Feb|Mar|Apr|May|June?|July?|Aug|Sept?|Oct|Nov|Dec)[a-z]*\.?\s+(\d{1,2}),\s*(20\d\d)\b", re.I)
+
+
+def _printed_day(text):
+    """The first "January 7, 2027" in the text. The year must be printed: a list that keeps its old events would
+    otherwise bring them back next year."""
+    m = _SITE_DATE_RE.search(text or "")
+    try:
+        return datetime.strptime(f"{m.group(1)[:3]} {m.group(2)} {m.group(3)}", "%b %d %Y").date() if m else None
+    except ValueError:
+        return None
+
+
+def _start_clocks(text):
+    """Start times in a line such as "7:00 PM & 9:00 PM", "6-8pm" or "4pm-1am": the end of a range is left out,
+    and a start without am/pm takes the end's ("11-1pm" starts in the morning)."""
+    clocks = []
+    for h, mn, half, h2, half2 in re.findall(
+            r"(?<![\d:])(\d{1,2})(?::(\d\d))?\s*([ap]\.?m\b\.?)?(?:\s*(?:-|–|—|to)\s*(\d{1,2})(?::\d\d)?\s*([ap]\.?m\b\.?))?", text or "", flags=re.I):
+        if not (half or half2) or not 1 <= int(h) <= 12:
+            continue
+        pm = (half or half2).lower().startswith("p")
+        if not half and pm and int(h) % 12 > int(h2) % 12:
+            pm = False
+        clocks.append((int(h) % 12 + (12 if pm else 0), int(mn or 0)))
+    return list(dict.fromkeys(clocks))
+
+
+PEOPLES_THEATRE = ("The People's Theatre", "419 W 206th St, New York, NY 10034")
+
+
+def parse_peoples_theatre_show(page, url):
+    """One People's Theatre show page: each date in its Schedule box, then lines such as "Events begin: 7:00 PM &
+    9:00 PM" or "Reception: 6:00-8:00 PM". The hour the lobby or bar opens is not a start; a day with no other hour
+    is listed without one. A show at another address is left out."""
+    soup = BeautifulSoup(page, "html.parser")
+    title = _text(soup.find("title")).split(" - The People")[0].strip()
+    meta = lambda name: ((soup.find("meta", property=name) or {}).get("content") or "").strip()
+    text = _text(soup)
+    if not title or "206th" not in text:
+        return []
+    cost = re.search(r"Tickets(?: from)?:\s*(\$\d+(?:\.\d\d)?)", text)
+    price = cost.group(1) if cost else "Free" if re.search(r"\bFree with RSVP\b", text, re.I) else None
+    events = []
+    for node in soup.select(".domino-highlight-date"):
+        day = _printed_day(_text(node))
+        if not day:
+            continue
+        info = node.find_next_sibling()
+        lines = []
+        if info is not None and "domino-highlight-date" not in (info.get("class") or []):
+            for br in info.find_all("br"):
+                br.replace_with("\n")
+            lines = [ln for ln in info.get_text().split("\n") if not re.search(r"\b(?:open|opens|doors?)\b", ln, re.I)]
+        begins = [ln for ln in lines if re.search(r"\bEvents? begins?\b", ln, re.I)]
+        clocks = _start_clocks(begins[0]) if begins else sorted(_start_clocks(" ".join(lines)))[:1]
+        for clock in clocks or [None]:
+            e = {"name": title, "date": _utc(day, clock or (12, 0)), "url": url, "venue": PEOPLES_THEATRE[0],
+                 "address": PEOPLES_THEATRE[1], "price": price, "time_unknown": clock is None}
+            if meta("og:description"):
+                e["description"] = meta("og:description")[:600]
+            if meta("og:image"):
+                e["image"] = meta("og:image")
+            events.append(e)
+    return events
+
+
+def parse_sculpture_center(page, url):
+    """SculptureCenter (Long Island City): one page holds every event since 2004, so only a card that prints its year
+    is read. "Off-Site Program" events happen elsewhere and the card doesn't say where."""
+    events = []
+    for card in BeautifulSoup(page, "html.parser").select(".item__wrap"):
+        link, when = card.select_one(".item__title a[href]"), _text(card.select_one(".item__subtitle"))
+        day = _printed_day(when)
+        if not link or not day or re.match(r"(?i)off-?site\b", _text(link)):
+            continue
+        clock = (_start_clocks(_SITE_DATE_RE.sub(" ", when)) or [None])[0]
+        e = {"name": _text(link), "date": _utc(day, clock or (12, 0)), "url": urljoin(url, link["href"]),
+             "venue": "SculptureCenter", "address": "44-19 Purves St, Long Island City, NY 11101", "price": None,
+             "time_unknown": clock is None}
+        image = card.select_one("img[data-original]")
+        if image:
+            e["image"] = urljoin(url, image["data-original"])
+        events.append(e)
+    return list({(e["url"], e["date"]): e for e in events}.values())
+
+
+def parse_dia_chelsea(page, url):
+    """Dia Art Foundation's calendar for one of its places (Dia Chelsea): "Friday, January 15, 7 pm, and Saturday,
+    January 16, 2027, 2:30 pm". One event per date; a date without a year takes the next one's."""
+    events = []
+    for card in BeautifulSoup(page, "html.parser").select("article"):
+        link, when, body = card.select_one(".col-content h1 a[href]"), _text(card.select_one("time")), _text(card)
+        if not link or "Dia Chelsea" not in _text(card.select_one(".col-content p")):
+            continue
+        found = list(re.finditer(r"\b(" + "|".join(_DIA_MONTHS) + r")\s+(\d{1,2})(?:,\s*(20\d\d))?", when))
+        year = None
+        for i in range(len(found) - 1, -1, -1):
+            m = found[i]
+            year = int(m.group(3)) if m.group(3) else year
+            if not year:
+                continue
+            try:
+                day = datetime.strptime(f"{m.group(1)} {m.group(2)} {year}", "%B %d %Y").date()
+            except ValueError:
+                continue
+            tail = when[m.end():found[i + 1].start() if i + 1 < len(found) else None]
+            clocks = _start_clocks(tail) or _start_clocks(when[m.end():])
+            for clock in clocks or [None]:
+                e = {"name": _text(link), "date": _utc(day, clock or (12, 0)), "url": urljoin(url, link["href"]),
+                     "venue": "Dia Chelsea", "address": "537 W 22nd St, New York, NY 10011",
+                     "price": "Free" if re.search(r"New York, New York Free\b", body) else None, "time_unknown": clock is None}
+                image = card.select_one(".col-image img[src]")
+                if image:
+                    e["image"] = urljoin(url, image["src"])
+                events.append(e)
+    return events
+
+
+_DIA_MONTHS = ("January", "February", "March", "April", "May", "June", "July", "August", "September", "October",
+               "November", "December")
