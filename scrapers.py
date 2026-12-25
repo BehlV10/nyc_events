@@ -9282,17 +9282,75 @@ def _remember_luma_calendar(cal):
         _LUMA_DISCOVERED[api_id] = name
 
 
-_NYC_HIDDEN_LOC_RE = re.compile(
-    r"\b(new york|manhattan|brooklyn|queens|bronx|staten island|nyc|soho|tribeca|flatiron|midtown|"
-    r"williamsburg|dumbo|chelsea|east village|west village|lower east side|nolita|chinatown|fidi|"
-    r"financial district|hell'?s kitchen|upper east side|upper west side|harlem|washington heights|inwood|"
-    r"astoria|long island city|sunnyside|woodside|jackson heights|forest hills|flushing|ridgewood|"
-    r"bushwick|greenpoint|park slope|prospect heights|crown heights|bed-?stuy|fort greene|clinton hill|"
-    r"cobble hill|carroll gardens|boerum hill|gowanus|red hook|sunset park|bay ridge|flatbush|"
-    r"mott haven|riverdale)\b",
-    re.I,
-)
+# Neighborhood names too common elsewhere to mean NYC on their own; "Jamaica, Queens" still counts.
+_AMBIGUOUS_NYC_LOC_TERMS = {
+    "arlington", "bedford", "belmont", "charleston", "city line", "civic center", "claremont", "clifton",
+    "concourse", "corona", "country club", "forest park", "fox hills", "glendale", "green", "highland park",
+    "hillcrest", "jamaica", "kensington", "madison", "manhattan beach", "melrose", "midland beach",
+    "new brighton", "norwood", "oakwood", "op city", "park hill", "rockaway", "rosedale", "rugby", "silver lake",
+    "south beach", "st. george", "stapleton", "travis", "union square", "university heights", "utopia",
+    "wakefield", "wood cemetery", "woodrow",
+}
+# Always accepted, with or without nyc_neighborhoods.json.
+_NYC_LOC_TERMS = {
+    "new york", "manhattan", "brooklyn", "queens", "bronx", "staten island", "nyc", "soho", "tribeca",
+    "flatiron", "midtown", "williamsburg", "dumbo", "chelsea", "east village", "west village",
+    "lower east side", "nolita", "chinatown", "fidi", "financial district", "hell's kitchen", "hells kitchen",
+    "upper east side", "upper west side", "harlem", "washington heights", "inwood", "astoria", "lic",
+    "long island city", "sunnyside", "woodside", "jackson heights", "forest hills", "flushing", "ridgewood",
+    "bushwick", "greenpoint", "park slope", "prospect heights", "crown heights", "bed-stuy", "bed stuy",
+    "bedstuy", "fort greene", "clinton hill", "cobble hill", "carroll gardens", "boerum hill", "gowanus",
+    "red hook", "sunset park", "bay ridge", "flatbush", "mott haven", "riverdale",
+}
+
+
+def _build_nyc_hidden_loc_re():
+    """Matches every neighborhood in nyc_neighborhoods.json, and each part of a joined name
+    ("Mott Haven" from "Mott Haven-Port Morris"), on top of _NYC_LOC_TERMS."""
+    terms = set(_NYC_LOC_TERMS)
+    nb_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "nyc_neighborhoods.json")
+    try:
+        with open(nb_path, encoding="utf-8") as f:
+            for name in (json.load(f).get("neighborhoods") or {}):
+                clean = name.strip().lower()
+                if len(clean) >= 4 and clean not in _AMBIGUOUS_NYC_LOC_TERMS:
+                    terms.add(clean)
+                terms.update(part for part in re.split(r"\s*[-/]\s*", clean)
+                             if len(part) >= 5 and part not in _AMBIGUOUS_NYC_LOC_TERMS)
+    except (OSError, ValueError):
+        pass
+    escaped = "|".join(re.escape(t) for t in sorted(terms, key=len, reverse=True))
+    return re.compile(rf"\b(?:{escaped})\b", re.I)
+
+
+_NYC_HIDDEN_LOC_RE = _build_nyc_hidden_loc_re()
 _ONLINE_LOC_RE = re.compile(r"\b(online|virtual|zoom|webinar|livestream|remote)\b", re.I)
+# Where a place name has to end to be the town in an address: "Chelsea, London", not "London Terrace, Chelsea".
+_LOC_END = r"\s*(?=$|[,(])"
+# "New York, <any state>" counts: some feeds put the wrong state on city addresses ("New York, SC 10024").
+_NY_STATE_RE = re.compile(r",\s*(?:NY|N\.Y\.)(?:\s+\d{5}(?:-\d{4})?)?" + _LOC_END + r"|\bNew York,\s*[A-Z]{2}\b")
+_NYC_TOWN_RE = re.compile(
+    r"(?:^|,)\s*(?:new york(?: city)?|nyc|manhattan|brooklyn|queens|(?:the )?bronx|staten island)"
+    r"(?:\s+\d{5})?" + _LOC_END, re.I)
+# Capitals only, and only where an address has its state, so "Bar, in Brooklyn" isn't Indiana.
+_OTHER_STATE_RE = re.compile(
+    r",\s*(?:AL|AK|AZ|AR|CA|CO|CT|DE|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NM|NC|ND|OH|"
+    r"OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY|DC)(?:\s+\d{5}(?:-\d{4})?)?" + _LOC_END)
+_OTHER_TOWN_RE = re.compile(
+    r",\s*(?:california|texas|florida|illinois|massachusetts|connecticut|pennsylvania|virginia|san francisco|"
+    r"los angeles|san diego|chicago|boston|miami|tampa|seattle|austin|denver|atlanta|philadelphia|london|england|"
+    r"united kingdom|uk|canada|ontario|toronto|vancouver|paris|france|berlin|germany|australia|india)" + _LOC_END, re.I)
+
+
+def _outside_ny(parts):
+    """Whether an address names a town elsewhere. A New York state or city in it wins: streets and venues
+    here are called Boston Road, India Street and Paris Theater."""
+    loc = ", ".join(p.strip() for p in parts if p and p.strip())
+    if _NY_STATE_RE.search(loc):
+        return False
+    if _OTHER_STATE_RE.search(loc):
+        return True
+    return bool(_OTHER_TOWN_RE.search(loc)) and not _NYC_TOWN_RE.search(loc)
 
 
 def _near_nyc(ev, km=40):
@@ -9303,7 +9361,9 @@ def _near_nyc(ev, km=40):
         loc = f"{ev.get('venue') or ''} {ev.get('neighborhood') or ''} {ev.get('address') or ''}"
         if _ONLINE_LOC_RE.search(loc) or _ONLINE_LOC_RE.search(ev.get("name") or ""):
             return False
-        return bool(_NYC_HIDDEN_LOC_RE.search(loc))
+        if _outside_ny((ev.get("venue"), ev.get("neighborhood"), ev.get("address"))):
+            return False
+        return bool(_NYC_HIDDEN_LOC_RE.search(loc.replace("\u2019", "'")))
     dy = (float(lat) - _NYC_CENTER[0]) * 111.0
     dx = (float(lng) - _NYC_CENTER[1]) * 111.0 * math.cos(math.radians(_NYC_CENTER[0]))
     return math.hypot(dx, dy) <= km
