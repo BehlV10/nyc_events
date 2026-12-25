@@ -1101,6 +1101,19 @@ _CLOSURE_NOTICE_RE = re.compile(
     re.IGNORECASE,
 )
 
+# "CLOSED ON CHRISTMAS DAY DEC. 25", "Library closed: New Year's Day", "No Class Today". A holiday, day or date (or
+# a kind of place) has to be there, so "Case Closed: A True Crime Show" and "Closing Reception" stay.
+_CLOSED_WHEN = (
+    r"(?:the\s+)?(?:christmas|xmas|new year|thanksgiving|hanukkah|easter|good friday|juneteenth|holidays?\b|today\b|tonight\b|tomorrow\b|"
+    r"(?:mlk|martin luther king|presidents|memorial|labor|independence|veterans|columbus|indigenous peoples)\b|"
+    r"(?:mon|tues|wednes|thurs|fri|satur|sun)day\b|(?:jan|feb|mar|apr|may|june?|july?|aug|sept?|oct|nov|dec)[a-z]*\.?\s+\d|\d{1,2}/\d{1,2}\b)")
+_CLOSED_WHEN_RE = re.compile(
+    rf"^\W*(?:(?:we(?:['’]re| are)|we will be|will be)\s+)?closed\s+(?:on\s+)?{_CLOSED_WHEN}"
+    rf"|^(?!.*\bcase closed)[^:]*\bclosed\s*:\s*{_CLOSED_WHEN}"
+    r"|\b(?:library|museum|gallery|garden|park|zoo|club|venue|bar|branch|office|center|centre|studio|gym|school)\s+closed\s*:"
+    rf"|^\W*no class(?:es)?(?:\s+(?:on\s+|for\s+)?(?:this week\b|{_CLOSED_WHEN}).*)?\W*$",
+    re.IGNORECASE)
+
 # Calendar notices, sales and calls for entries that feeds list as if they were events
 _NOTICE_TITLE_RE = re.compile(
     r"(?i)^\s*(?:"
@@ -1150,7 +1163,7 @@ def is_placeholder_or_closed_event(title: str) -> bool:
         return True
 
     # 3b. Calendar notices about hours, school breaks and events called off later in the title
-    if _CLOSURE_NOTICE_RE.search(t):
+    if _CLOSURE_NOTICE_RE.search(t) or _CLOSED_WHEN_RE.search(t):
         return True
 
     # 4. Standalone or holiday closures: "club closed", "closed for Thanksgiving", "closed for private event"
