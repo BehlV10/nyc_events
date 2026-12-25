@@ -129,18 +129,27 @@ FOLLOW_JS = r"""// follow_pages.py: the places this browser follows, kept in loc
     document.dispatchEvent(new CustomEvent('follow-change'));
     return !memory;
   }
+  // Places are listed in the order they were added. One that's removed leaves a note of what came after it, so Undo can put it back there.
+  var gone = {};
+  function drop(p, k) { var ks = Object.keys(p); if (has(p, k)) gone[k] = { t: p[k].t, after: ks.slice(ks.indexOf(k) + 1) }; delete p[k]; }
+  function back(p, k, rec) {   // -> the places with this one in them: where it was if it's the same record, else last
+    var g = has(gone, k) && !has(p, k) && gone[k].t === rec.t ? gone[k] : null, next = g && g.after.filter(function (x) { return has(p, x); })[0], out = {};
+    if (!next) { p[k] = rec; return p; }
+    Object.keys(p).forEach(function (x) { if (x === next) out[k] = rec; out[x] = p[x]; });
+    return out;
+  }
   var api = window.nycFollow = {
     home: HOME,
     all: read,
     has: function (k) { return has(read(), k); },
     hidden: function () { return saved().h; },
     // Hide a venue, which also stops following it. Returns what to put back for Undo.
-    hide: function (k, name, ll) { var d = saved(), was = { p: d.p[k], h: d.h[k] }; delete d.p[k]; d.h[k] = { n: String(name).slice(0, 120), t: Math.floor(Date.now() / 1000) }; if (ll) d.h[k].ll = ll; write(d.p, false, d.h); return was; },
-    unhide: function (k, was) { var d = saved(), rec = d.h[k]; delete d.h[k]; if (was && was.p) d.p[k] = was.p; write(d.p, false, d.h); return rec; },
+    hide: function (k, name, ll) { var d = saved(), was = { p: d.p[k], h: d.h[k] }; drop(d.p, k); d.h[k] = { n: String(name).slice(0, 120), t: Math.floor(Date.now() / 1000) }; if (ll) d.h[k].ll = ll; write(d.p, false, d.h); return was; },
+    unhide: function (k, was) { var d = saved(), rec = d.h[k]; delete d.h[k]; if (was && was.p) d.p = back(d.p, k, was.p); write(d.p, false, d.h); return rec; },
     putHidden: function (recs) { var d = saved(); Object.keys(recs).forEach(function (k) { if (!has(d.p, k)) d.h[k] = recs[k]; }); return write(d.p, false, d.h); },
     add: function (k, name, ll) { var d = saved(), p = d.p; delete d.h[k]; p[k] = { n: String(name).slice(0, 120), t: Math.floor(Date.now() / 1000) }; if (ll) p[k].ll = ll; return write(p, false, d.h); },
-    remove: function (k) { var p = read(), r = p[k]; delete p[k]; write(p); return r; },
-    put: function (recs) { var d = saved(); Object.keys(recs).forEach(function (k) { d.p[k] = recs[k]; delete d.h[k]; }); return write(d.p, false, d.h); },
+    remove: function (k) { var p = read(), r = p[k]; drop(p, k); write(p); return r; },
+    put: function (recs) { var d = saved(); Object.keys(recs).forEach(function (k) { d.p = back(d.p, k, recs[k]); delete d.h[k]; }); return write(d.p, false, d.h); },
     // The site's own name and pin for a place that was followed from a listing
     fix: function (k, name, ll) { var p = read(), r = p[k]; if (r && (r.n !== name || (ll && r.ll !== ll))) { r.n = name; if (ll) r.ll = ll; write(p, true); } },
     // A venue that has a new address on the site keeps its place in the list
@@ -280,6 +289,7 @@ FOLLOW_JS = r"""// follow_pages.py: the places this browser follows, kept in loc
     var d = since(b, mine()), m = JSON.parse(JSON.stringify(theirs)), st = state();
     PARTS.forEach(function (x) { d.del[x].forEach(function (key) { delete m[x][key]; }); Object.keys(d.set[x]).forEach(function (key) { m[x][key] = d.set[x][key]; }); });
     Object.keys(d.set.p).forEach(function (key) { delete m.h[key]; }); Object.keys(d.set.h).forEach(function (key) { delete m.p[key]; });
+    var order = {}; Object.keys(read()).concat(Object.keys(m.p)).forEach(function (key) { if (has(m.p, key)) order[key] = m.p[key]; }); m.p = order;   // in this browser's order, not the server's
     keep({ k: k, v: v, b: theirs, at: Math.floor(Date.now() / 1000), told: st.told });
     put(m);
   }

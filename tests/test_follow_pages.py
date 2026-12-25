@@ -198,7 +198,7 @@ class InBrowser(unittest.TestCase):
             self.assertEqual((r[step]["rows"], r[step]["left"]), (5, "4 events at places you hid are left out."), r)
             self.assertEqual(r[step]["names"], ["Mercury Lounge"], r)
             self.assertLessEqual(r[step]["overflow"], 0, r)
-        self.assertEqual((sorted(r["undone"]["saved"]), r["undone"]["hidden"], r["undone"]["rows"], r["undone"]["left"]), (sorted(three), [], 9, ""), r)
+        self.assertEqual((r["undone"]["saved"], r["undone"]["hidden"], r["undone"]["rows"], r["undone"]["left"]), (three, [], 9, ""), r)
         self.assertEqual(r["hits"], ["Show again", "♡ Follow"], r)
         self.assertEqual(r["hideLink"], "add=v.bowery-ballroom,a.lower-east-side&hide=v.mercury-lounge", r)
         self.assertIn("It also hides Mercury Lounge.", r["hideAsked"], r)
@@ -211,7 +211,7 @@ class InBrowser(unittest.TestCase):
         self.assertIn("“trio”", r["kept"]["why"], r)
         self.assertIn("No other places match", r["noMatch"], r)
         self.assertEqual(r["dropped"], {"saved": ["a:lower-east-side"], "toast": "Stopped following Bowery Ballroom."}, r)
-        self.assertEqual(sorted(r["putBack"]), sorted(three[:2]), r)
+        self.assertEqual(r["putBack"], three[:2], "Undo puts a place back where it was")
         self.assertEqual((r["menu"]["open"], r["menu"]["yours"], r["menu"]["overflow"]), (True, ["Lower East Side"], 0), r)
         self.assertGreater(r["menu"]["all"], 40, r)
         self.assertEqual(r["found"], ["Bushwick"], r)
@@ -249,6 +249,8 @@ class InBrowser(unittest.TestCase):
         self.assertEqual((r["joined"]["saved"], r["joined"]["online"], r["joined"]["stars"]), (both, both, 1), r)
         # Changes made on two devices
         self.assertEqual(r["merged"], ["a:harlem", "a:lower-east-side", "v:bowery-ballroom"], r)
+        self.assertEqual((len(r["order"]["before"]), r["order"]["online"]), (3, 2), r)
+        self.assertEqual((r["order"]["after"], r["order"]["reloaded"]), (r["order"]["before"], r["order"]["before"]), "Undo puts a place back where it was")
         self.assertEqual(r["removeButton"], ["Remove", "Stopped following Mercury Lounge."], r)
         # A cleared browser
         self.assertEqual(r["cleared"], {"saved": r["merged"], "stars": 1, "key": first["key"]}, r)
