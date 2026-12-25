@@ -92,7 +92,7 @@ out.joined = { saved: await run(SAVED), online: await online(key), stars: await 
 
 // The first device adds Harlem while this one removes Mercury Lounge
 await api({ do: "save", key, set: { p: { "a:harlem": { n: "Harlem", t: 5 } } } });
-out.removeButton = await run(`(async () => { const b = [...document.querySelectorAll('#mv-places li')].find(l => /Mercury/.test(l.textContent)).querySelector('button'), t = b.textContent; b.click(); await new Promise(r => setTimeout(r, 100)); return [t, document.querySelector('.fol-toast span').textContent]; })()`);
+out.removeButton = await run(`(async () => { const b = [...document.querySelectorAll('#mv-places li')].find(l => /Mercury/.test(l.textContent)).querySelector('.fol'), t = b.textContent; b.click(); await new Promise(r => setTimeout(r, 100)); return [t, document.querySelector('.fol-toast span').textContent]; })()`);
 await sleep(2000);
 out.merged = await run(SAVED);
 if (JSON.stringify(await online(key)) !== JSON.stringify(out.merged)) done({ error: "not the same online", out }, 1);
@@ -105,6 +105,18 @@ await run("document.querySelector('.fol-toast button').click()"); await sleep(20
 out.order.after = await run(chips);
 await go("my-venues/"); await sleep(1200);
 out.order.reloaded = await run(chips);
+
+// The chips: two rows, A to Z, a new one lit up in its place, and a long row cut short
+const kept = await run("JSON.stringify(Object.assign({}, localStorage))"), row = t => `[...document.querySelectorAll('.mv-row[data-kind="${t}"] [data-only] b')].map(e => e.textContent)`;
+const lit = "[...document.querySelectorAll('.mv-place.new b')].map(e => e.textContent)", put = p => run(`localStorage.clear(); localStorage.setItem('nyc_list', '{"off":1}'); localStorage.setItem('nyc_following', JSON.stringify({ v: 1, p: ${JSON.stringify(p)}, h: {} }))`);
+await put({ "v:mercury-lounge": { n: "Mercury Lounge", t: 1 }, "a:the-loop": { n: "The Loop", t: 1 }, "v:bowery-ballroom": { n: "bowery ballroom", t: 1 }, "a:harlem": { n: "Harlem", t: 1 }, "v:apollo": { n: "The Apollo", t: 1 }, "a:astoria": { n: "Astoria", t: 1 } });
+await go("my-venues/"); await sleep(300);
+out.rows = { Neighborhoods: await run(row("a")), Venues: await run(row("v")), list: await run("document.querySelectorAll('#mv-places li').length"), lit: await run(lit) };
+await run("nycFollow.add('a:bushwick', 'Bushwick', '')"); await sleep(100); out.rows.lit2 = await run(lit);
+await put(Object.fromEntries([...Array(15)].map((_, i) => ["v:x" + i, { n: "X" + i, t: 1 }]).concat([["a:harlem", { n: "Harlem", t: 1 }]]))); await go("my-venues/"); await sleep(300);
+out.rows.more = await run("(() => { const b = document.querySelector('[data-unfold]'), t = b.textContent; b.click(); return t; })()"); out.rows.all = await run("document.querySelectorAll('.mv-row [data-only]').length");
+out.rows.phone = await run("document.documentElement.scrollWidth - innerWidth");
+await run(`localStorage.clear(); Object.entries(${kept}).forEach(([k, v]) => localStorage.setItem(k, v))`);
 
 await wipe(false);   // the browser clears localStorage and keeps our cookie
 await go("venues/bowery-ballroom/"); await until(KEY, "the list back from the cookie"); await sleep(300);
@@ -147,4 +159,27 @@ out.deleted = { saved: await run(SAVED), stars: await run(STARS), online: (await
 await run(`Object.entries(${copy}).forEach(([k, v]) => localStorage.setItem(k, v))`);   // the device that wasn't there when it was deleted
 await go("my-venues/"); await until(`!${KEY}`); await sleep(300);
 out.elsewhere = await run(`({ saved: ${SAVED}, key: ${KEY} })`);
+
+// Groups, and only some of what's on at a venue
+await wipe(true);
+const chipNames = "[...document.querySelectorAll('.mv-row [data-only] b')].map(e => e.textContent)", listed = "[...document.querySelectorAll('#mv-list .ev h3')].map(e => e.textContent)", hugh = "document.querySelector('button[data-only=\"v:the-hugh\"]')";
+const w = out.wider = {};
+await go("neighborhoods/east-midtown-turtle-bay/"); await run("(() => { const a = [...document.querySelectorAll('.ev h3 a')].find(x => x.textContent === 'Board Game Night'); a.click(); })()"); await until("document.querySelector('.ev-panel .ev-host .fol')");
+w.panel = await run("({ text: document.querySelector('.ev-host').textContent })"); await run("document.querySelector('.ev-host .fol').click()"); w.panel.now = await run("document.querySelector('.ev-host .fol').textContent");
+await run("nycFollow.add('v:the-hugh', 'The Hugh', ''); nycFollow.add('a:east-midtown-turtle-bay', 'Midtown East', '')");
+await go("my-venues/"); await run("document.getElementById('mv-open').click(); (() => { const i = document.getElementById('mv-find'); i.value = 'mew york'; i.dispatchEvent(new Event('input')); })()"); await until("document.querySelector('#mv-hits .fol')");
+w.found = await run("[...document.querySelectorAll('#mv-hits b')].map(e => e.textContent)"); await run("document.querySelector('#mv-hits .fol').click(); document.getElementById('mv-shut').click()"); await sleep(700);
+w.rows = Object.fromEntries(await Promise.all(["a", "v", "g"].map(async t => [t, await run(row(t))]))); w.all = await run(listed);
+await run(`${hugh}.click()`); w.kinds = await run("[...document.querySelectorAll('#mv-only-kinds .chip')].map(e => e.textContent)");
+await run("document.querySelector('[data-kind-of=comedy]').click()"); await sleep(200); w.chip = await run(`${hugh}.textContent.replace(/\\d+$/, '')`); await run(`${hugh}.click()`); w.comedy = await run(listed);
+await run(`${hugh}.click(); document.querySelector('[data-kind-of=comedy]').click(); document.getElementById('mv-only-word').value = 'Quiz'; document.querySelector('#mv-only-form button').click()`); await sleep(200); w.word = await run(listed); await shot("only-phone");
+w.overflow = await run("document.documentElement.scrollWidth - innerWidth");
+await sleep(1800); const kept2 = await run(KEY), theirs = (await (await api({ do: "open", key: kept2 })).json()).list.p;
+w.online = { o: theirs["v:the-hugh"].o, groups: Object.keys(theirs).filter(k => k[0] === "g").sort() };
+const see2 = await run("nycFollow.list.share().split('#')[1]");
+await wipe(false); await go("my-venues/"); await until(KEY); await sleep(900); w.reloaded = (await run(chipNames))[1];
+await run(`${hugh}.click(); document.querySelector('[data-kind-of=""]').click()`); await sleep(1800); w.everything = (await (await api({ do: "open", key: kept2 })).json()).list.p["v:the-hugh"].o ?? null;
+await run("nycFollow.only('v:the-hugh', ['=quiz'])"); await sleep(1800);
+await wipe(true); await go(`l/#${see2}`); await until("document.querySelectorAll('#mv-places li').length"); await sleep(600); w.friend = { chips: await run(chipNames) };
+await run("document.getElementById('mv-shared-copy').click()"); await sleep(300); w.friend.copied = await run("nycFollow.all()['v:the-hugh'].o");
 done({ ...out, pageErrors });

@@ -309,6 +309,8 @@ def export_html(dest="index.html", source_json="events.json"):
         from export_og import write_og_images
         steps = (
             ("landing pages & crawler files", lambda: seo.write_seo_files(base_dir, ctx.get("dated_all") or ctx["dated"], ctx["total"], ctx["n_sources"], ctx["site_url"], venues=ctx.get("venue_index"))),
+            # Not inside the step above: tests call that one with made-up events
+            ("venue page addresses", lambda: __import__("auto_venues").remember(ctx.get("venue_index") or {}, seo.datetime.now(seo.EASTERN).date().isoformat())),
             ("carousel pictures", lambda: __import__("carousel_images").localize(base_dir)),
             ("RSS & iCal feeds", lambda: write_feeds(base_dir, ctx["dated"], ctx["site_url"])),
             ("OpenGraph images", lambda: write_og_images(base_dir, ctx["dated"], ctx["total"], ctx["site_url"])),

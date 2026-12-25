@@ -481,11 +481,13 @@ def _event_json(e):
                      ("pg", page), ("pi", int(page_has_picture)), ("sp", int(bool(page) and e.get("_share_page", False)))):
         if val:
             rec[key] = val
+    if e.get("_groups"):   # as text: it goes into an attribute the way it is
+        rec["gr"] = json.dumps(e["_groups"], ensure_ascii=False, separators=(",", ":"))
     return rec
 
 
 # What the page scripts read off a row: record key -> attribute. row() in ROW_JS has the same list.
-_ROW_DATA = (("hr", "hr"), ("ll", "ll"), ("x", "end"), ("o", "over"), ("pg", "e"), ("pi", "pic"), ("sp", "sp"))
+_ROW_DATA = (("hr", "hr"), ("ll", "ll"), ("x", "end"), ("o", "over"), ("pg", "e"), ("pi", "pic"), ("sp", "sp"), ("gr", "h"))
 
 
 def _without_covered(slug, picks):
@@ -568,7 +570,7 @@ function row(r,area,opts){
   if(opts.border) tags+='<span class="tag border-tag">On border</span>';
   if(area) tags+='<span class="tag area">'+esc(area)+'</span>';
   var extra=icoHtml+tags+(r.a?'<span class="also">'+esc(r.a)+'</span>':'');
-  var data=[['hr','hr'],['ll','ll'],['x','end'],['o','over'],['pg','e'],['pi','pic'],['sp','sp']].map(function(k){return k[0] in r?' data-'+k[1]+'="'+esc(r[k[0]])+'"':'';}).join('');
+  var data=[['hr','hr'],['ll','ll'],['x','end'],['o','over'],['pg','e'],['pi','pic'],['sp','sp'],['gr','h']].map(function(k){return k[0] in r?' data-'+k[1]+'="'+esc(r[k[0]])+'"':'';}).join('');
   var cls='ev'+(opts.stripe?' has-stripe':'');
   var noImg=hasImg?'':' data-no-img';
   var st=opts.accent?' style="--row-accent:'+esc(opts.accent)+'"':'';
@@ -630,7 +632,7 @@ function info(li){
   return {title:s[0], epoch:li.hasAttribute('data-hr')?s[1]:0, venue:s[2], url:s[3], iso:s[4], endEpoch:+li.getAttribute('data-end')||0, lat:ll[0], lng:ll[1],
     when:li.hasAttribute('data-hr')?t.firstChild.nodeValue.replace(':00','')+' '+t.lastChild.textContent:s[1]?'all day':'time not listed',
     price:price?price.textContent:'', paid:!!price&&!li.hasAttribute('data-free'), cal:true, slug:li.getAttribute('data-e')||'', sharePage:li.hasAttribute('data-sp'), pic:li.hasAttribute('data-pic'),
-    about:'', altHTML:also?also.innerHTML:'', whereHTML:v?v.innerHTML:'', noteHTML:''};
+    about:'', altHTML:also?also.innerHTML:'', whereHTML:v?v.innerHTML:'', noteHTML:'', hosts:JSON.parse(li.getAttribute('data-h')||'[]')};
 }
 function star(li){return li.querySelector('.ev-star');}
 """

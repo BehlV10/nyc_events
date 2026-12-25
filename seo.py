@@ -985,7 +985,7 @@ def site_footer_links(prefix="../"):
             f'{policy_pages.footer_links_html(prefix)}')
 
 
-# The same bar, in the same order, on every subpage. Neighborhoods (a menu) and My venues come before these.
+# The same bar, in the same order, on every subpage. Neighborhoods (a menu) and Following come before these.
 # Kids & Family and Summer Camps are in the More menu.
 _CORE_NAV_SLUGS = (
     ("things-to-do", "Things to Do"),
@@ -1756,7 +1756,8 @@ def write_seo_files(base_dir, dated, total_events, n_sources, site_url=None, ven
         print(f"Warning: failed to write neighborhood pages: {e}")
     try:  # /my-venues/ and the follow buttons' files, from the two sets of pages above
         import follow_pages
-        written.extend(follow_pages.write_follow_pages(base_dir, venues, hoods, site_url))
+        import hosts
+        written.extend(follow_pages.write_follow_pages(base_dir, venues, hoods, site_url, hosts.group_index(dated, venues)))
     except Exception as e:  # noqa: BLE001 - following is extra too
         print(f"Warning: failed to write the follow pages: {e}")
     try:  # one page per event for Google's event results (the cards still link to each source)

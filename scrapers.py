@@ -8998,6 +8998,8 @@ def scrape_meetup(url, ua):
                         "description": clean_description(desc),
                         **_meetup_details(ev, dt, photos),
                     }
+                    if org_name:
+                        ev_out["host"] = org_name.strip()
                     img_url = _extract_image_url(ev.get("image"))
                     if img_url:
                         ev_out["image"] = img_url
@@ -9090,6 +9092,8 @@ def scrape_meetup(url, ua):
                         "description": clean_description(desc),
                         **_meetup_details(ev, dt, photos),
                     }
+                    if org_name:
+                        ev_out["host"] = org_name.strip()
                     photo_ref = ((ev.get("featuredEventPhoto") or ev.get("displayPhoto") or {}).get("__ref") or "")
                     photo = apollo.get(photo_ref) if photo_ref else None
                     if isinstance(photo, dict):
@@ -9207,6 +9211,10 @@ def _luma_entry_to_event(entry, now, default_category="community"):
         ev_dict["address"] = address
     if neighborhood:
         ev_dict["neighborhood"] = neighborhood
+    if cal_name.strip() and cal_name.strip().lower() != "personal":   # a person's own calendar isn't a group
+        ev_dict["host"] = cal_name.strip()
+        if cal.get("slug"):
+            ev_dict["host_url"] = f"https://lu.ma/{cal['slug']}"
     cover = ev.get("cover_url") or ev.get("social_image_url")
     if isinstance(cover, str) and cover.startswith("http"):
         ev_dict["image"] = cover
@@ -16423,6 +16431,8 @@ def _posh_events_from_raw(raw):
                 "price": price,
                 "category": "party",
             }
+            if group:
+                ev_out["host"] = group
             img_url = _extract_image_url(e.get("imageUrl"))
             if img_url:
                 ev_out["image"] = img_url
