@@ -32,22 +32,29 @@ const run = async expression => {
 await send("Page.enable");
 await send("Runtime.enable");
 await send("Emulation.setDeviceMetricsOverride", { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
-const visit = async path => { await send("Page.navigate", { url: url + path }); await sleep(1200); };
+// The list loads over the network, however slow the machine: wait until the page has nothing left to fetch, up to 15 seconds
+await send("Page.addScriptToEvaluateOnNewDocument", { source: `window.__busy = 0; const real = window.fetch;
+  window.fetch = (...a) => { window.__busy++; const done = () => setTimeout(() => window.__busy--, 50); const p = real(...a); p.then(done, done); return p; };` });
+const settle = async () => {
+  await sleep(300);
+  for (let i = 0, idle = 0; i < 100 && idle < 2; i++) { idle = await run("document.readyState === 'complete' && window.__busy === 0") ? idle + 1 : 0; await sleep(150); }
+};
+const visit = async path => { await send("Page.navigate", { url: url + path }); await settle(); };
 const state = () => run(`({
   path: location.pathname + location.search, name: document.querySelector('.hood-hero h1 .name').textContent,
   chips: [...document.querySelectorAll('#mix-picks .chip')].map(c => c.dataset.slug), note: document.getElementById('mix-note')?.textContent,
   titles: [...document.querySelectorAll('#hood-list .ev:not([hidden]) h3')].map(e => e.textContent).sort() })`);
-const add = async name => { await run(`(() => { const q = document.getElementById('mix-q'); q.value = ${JSON.stringify(name)}; q.form.requestSubmit(); })()`); await sleep(400); return state(); };
+const add = async name => { await run(`(() => { const q = document.getElementById('mix-q'); q.value = ${JSON.stringify(name)}; q.form.requestSubmit(); })()`); await settle(); return state(); };
 
 const out = { pageErrors };
 await visit("neighborhoods/alphabet-city+Astoria+east-village+nowhere/");
 out.typed = await state();
 out.added = await add("LES");
-await run("document.querySelector('#mix-picks .chip').click()"); await sleep(400);
+await run("document.querySelector('#mix-picks .chip').click()"); await settle();
 out.removed = await state();
 await visit("neighborhoods/mix/?with=astoria,gowanus");
 out.withQuery = await state();
 await visit("neighborhoods/east-village/");
-await run("document.querySelector('.chip.near').click()"); await sleep(400);
+await run("document.querySelector('.chip.near').click()"); await settle();
 out.nearby = await state();
 done(out);
