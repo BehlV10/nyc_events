@@ -58,6 +58,29 @@ curl -X POST "$ALERTS_WORKER_URL/subscribe" \
   -d '{"email":"you@example.com","neighborhoods":["williamsburg","east-village"],"categories":["music","comedy"],"cadence":"weekend"}'
 ```
 
+## 5. Individual signup links for each Reddit post / newsletter type
+
+`/alerts/` reads URL query parameters to render a tailored 1-field signup for any post:
+
+- **Neighborhood posts:**
+  - Astoria: `https://nycfunevents.com/alerts/?preset=astoria`
+  - Prospect Heights: `https://nycfunevents.com/alerts/?preset=prospect-heights`
+  - Crown Heights: `https://nycfunevents.com/alerts/?preset=crown-heights`
+  - East Village: `https://nycfunevents.com/alerts/?preset=east-village`
+  - Williamsburg: `https://nycfunevents.com/alerts/?preset=williamsburg`
+- **Borough posts:**
+  - Brooklyn: `https://nycfunevents.com/alerts/?preset=brooklyn`
+  - Queens: `https://nycfunevents.com/alerts/?preset=queens`
+  - Manhattan: `https://nycfunevents.com/alerts/?preset=manhattan`
+- **Category / Free posts:**
+  - Comedy: `https://nycfunevents.com/alerts/?preset=comedy`
+  - Live Music: `https://nycfunevents.com/alerts/?preset=live-music`
+  - DJ & Nightlife: `https://nycfunevents.com/alerts/?preset=dj-nightlife`
+  - Free Events: `https://nycfunevents.com/alerts/?preset=free`
+- **Any custom combo:**
+  - `https://nycfunevents.com/alerts/?area=williamsburg+greenpoint&cat=music,comedy&cadence=weekend`
+
+
 The reply never contains a link to the subscription. Open the email and press the button to confirm.
 
 ## Before real subscribers

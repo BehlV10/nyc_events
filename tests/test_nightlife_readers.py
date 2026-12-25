@@ -199,3 +199,23 @@ class Thotyssey(unittest.TestCase):
                               "Glitz & Glamour at Lips": ("Lips", "theater"), "Saturdays at Atlas Social Club": ("Atlas Social Club", "clubbing"),
                               "Divas Night at Lips": ("Lips", "theater"), "Lit Up Trivia at Sandy Jacks": ("Sandy Jack's", "gaming")})
 
+
+class Eavesdrop(unittest.TestCase):
+    def test_parses_rsc_lineup_and_converts_utc_to_eastern(self):
+        sample = (
+            r'self.__next_f.push([1,"[{\"_key\":\"a1\",\"_type\":\"event\",\"endTime\":\"2026-12-25T04:00:00.000Z\",'
+            r'\"lineup\":[{\"_key\":\"s1\",\"_type\":\"selector\",\"name\":\"Nick \u0026 Friends\",\"resident\":false}],'
+            r'\"startTime\":\"2026-12-25T01:00:00.000Z\"},'
+            r'{\"_key\":\"a2\",\"_type\":\"event\",\"endTime\":\"2026-12-25T10:00:00.000Z\",'
+            r'\"lineup\":[{\"_key\":\"s2\",\"_type\":\"selector\",\"name\":\"Christmas (CLOSED)\",\"resident\":false}],'
+            r'\"startTime\":\"2026-12-25T05:00:00.000Z\"}]"])'
+        )
+        evs = n.parse_eavesdrop(sample, "https://www.eavesdrop.nyc/calendar")
+        self.assertEqual(len(evs), 1)
+        self.assertEqual(evs[0]["name"], "Nick & Friends at Eavesdrop")
+        self.assertEqual(evs[0]["venue"], "Eavesdrop")
+        self.assertEqual(evs[0]["date"], "2026-12-25T01:00:00+00:00")
+        self.assertEqual(evs[0]["end"], "2026-12-24T23:00:00-05:00")
+        self.assertEqual(evs[0]["category"], "music")
+
+

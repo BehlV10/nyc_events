@@ -1499,6 +1499,11 @@
   "checked": "2026-12-21",
   "url": "https://upload.wikimedia.org/wikipedia/en/f/f7/Inside_Out_2_poster.jpg"
  },
+ "family movie club matilda": {
+  "checked": "2026-12-25",
+  "tmdb": true,
+  "url": "https://image.tmdb.org/t/p/w342/wYoDpWInsBEVSmWStnRH06ddoyk.jpg"
+ },
  "family movie club polar express": {
   "checked": "2026-12-10",
   "url": "https://upload.wikimedia.org/wikipedia/en/2/24/The_Polar_Express_%282004%29_poster.jpg"
@@ -1518,7 +1523,8 @@
   "url": ""
  },
  "family movie night how the grinch stole christmas": {
-  "checked": "2026-12-10",
+  "checked": "2026-12-25",
+  "tmdb": true,
   "url": ""
  },
  "family movie night k pop demon hunters": {
@@ -1533,6 +1539,11 @@
   "checked": "2026-12-22",
   "tmdb": true,
   "url": "https://image.tmdb.org/t/p/w342/Al7DMUp8bqUN4JwXVNxfJYyv5cH.jpg"
+ },
+ "family movie snacks": {
+  "checked": "2026-12-25",
+  "tmdb": true,
+  "url": ""
  },
  "family movie the muppet christmas carol": {
   "checked": "2026-12-10",
@@ -1833,8 +1844,18 @@
   "checked": "2026-11-29",
   "url": ""
  },
+ "film tender loving care now playing a social worker navigates a convergence of work and family in mike leigh s latest drama": {
+  "checked": "2026-12-25",
+  "tmdb": true,
+  "url": ""
+ },
  "film tender loving care opens dec 25 a social worker navigates a convergence of work and family in mike leigh s latest drama": {
   "checked": "2026-12-22",
+  "tmdb": true,
+  "url": ""
+ },
+ "film the debut now playing julianne moore portrays a shy housewife transformed by a bit part at a community theater": {
+  "checked": "2026-12-25",
   "tmdb": true,
   "url": ""
  },
@@ -1852,6 +1873,11 @@
   "tmdb": true,
   "url": ""
  },
+ "film werwulf now playing robert eggers returns with a haunting tale of devotion damnation and the devil within": {
+  "checked": "2026-12-25",
+  "tmdb": true,
+  "url": ""
+ },
  "film werwulf opens dec 25 robert eggers returns with a haunting tale of devotion damnation and the devil within": {
   "checked": "2026-12-22",
   "tmdb": true,
@@ -1864,6 +1890,11 @@
  },
  "film you can see everything now playing tech founder elizabeth holmes invites nathan fielder to film her before she s sent to prison": {
   "checked": "2026-12-22",
+  "tmdb": true,
+  "url": ""
+ },
+ "first annual judean film awards jcc uws": {
+  "checked": "2026-12-25",
   "tmdb": true,
   "url": ""
  },

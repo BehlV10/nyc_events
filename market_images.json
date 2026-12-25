@@ -148,7 +148,7 @@
     "image": "https://foodwise.org/wp-content/uploads/2022/08/Foodwise_1500x1000.png"
   },
   "https://foodwise.org/markets/ferry-plaza-farmers-market/": {
-    "checked": "2026-12-10",
+    "checked": "2026-12-25",
     "image": ""
   },
   "https://fortmason.org/event/fort-mason-night-market-2026-3/": {
@@ -261,6 +261,10 @@
   },
   "https://newyorkcomedyclub.com/events/a-very-jewdy-christmas-2026-12-24181500": {
     "checked": "2026-12-04",
+    "image": "https://newyorkcomedyclub.com/img/shows/image-30-88a50855-main-image.png"
+  },
+  "https://newyorkcomedyclub.com/events/a-very-jewdy-christmas-2026-12-24203000": {
+    "checked": "2026-12-25",
     "image": "https://newyorkcomedyclub.com/img/shows/image-30-88a50855-main-image.png"
   },
   "https://newyorkcomedyclub.com/events/angelo-colina-en-espanol-12-17-26-07-30-pm": {
@@ -958,6 +962,10 @@
   "https://www.green-wood.com/event/night-of-the-invincible-sun-2/": {
     "checked": "2026-12-20",
     "image": "https://gwc-14060.kxcdn.com/wp-content/uploads/2026/12/night-of-the-invincible-sun-2c4d95.png"
+  },
+  "https://www.grislypearstandup.com/events/neuberger-malev-friends": {
+    "checked": "2026-12-25",
+    "image": "https://www.grislypearstandup.com/img/events/Eit-5d0b06d6-main-image.png"
   },
   "https://www.grislypearstandup.com/events/nye-karaoke-party-vip-drink-package-in-times-square-12-31-26-09-00-pm": {
     "checked": "2026-12-10",
