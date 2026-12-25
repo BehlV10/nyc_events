@@ -2221,6 +2221,221 @@
       "added": "2026-12-25",
       "from_website": "https://meetu.ps/e/QsTbS/lZW1P/i",
       "venue": "Queens Borough Public Library - Jackson Heights Branch"
+    },
+    {
+      "name": "The People's Theatre (own calendar)",
+      "venue": "The People's Theatre",
+      "url": "https://thepeoplestheatre.org/wp-json/wp/v2/events?per_page=20&_fields=link",
+      "scraper": "peoples_theatre",
+      "default_category": "theater",
+      "added": "2026-12-25",
+      "check": "Citywide sweep. Reads each show's page"
+    },
+    {
+      "name": "Cornerstone Makerspace (own calendar)",
+      "venue": "Cornerstone Makerspace",
+      "url": "https://calendar.google.com/calendar/ical/cornerstonemakerspace%40gmail.com/public/basic.ics",
+      "scraper": "ical",
+      "kwargs": {
+        "venue": "Cornerstone Makerspace",
+        "address": "178 Bennett Ave, New York, NY 10040"
+      },
+      "venue_name": "Cornerstone Makerspace",
+      "links": {
+        "": "https://cornerstonemakerspace.neocities.org/calendar.html"
+      },
+      "default_category": "community",
+      "added": "2026-12-25",
+      "check": "Citywide sweep"
+    },
+    {
+      "name": "Chaotic Good Cafe (own calendar)",
+      "venue": "Chaotic Good Cafe",
+      "url": "https://www.chaoticgoodcafe.com/event",
+      "scraper": "wix",
+      "kwargs": {
+        "venue": "Chaotic Good Cafe",
+        "address": "200 W 84th St, New York, NY 10024"
+      },
+      "venue_name": "Chaotic Good Cafe",
+      "default_category": "gaming",
+      "added": "2026-12-25",
+      "check": "Citywide sweep"
+    },
+    {
+      "name": "Fil\u00e9 Gumbo Bar (own calendar)",
+      "venue": "Fil\u00e9 Gumbo Bar",
+      "url": "https://www.filenyc.com/events/",
+      "scraper": "jsonld",
+      "kwargs": {
+        "venue": "Fil\u00e9 Gumbo Bar",
+        "address": "275 Church St, New York, NY 10013"
+      },
+      "default_category": "music",
+      "added": "2026-12-25",
+      "check": "Citywide sweep"
+    },
+    {
+      "name": "Mochi Dolci (own calendar)",
+      "venue": "Mochi Dolci",
+      "url": "https://mochidolci.com/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "default_category": "gaming",
+      "added": "2026-12-25",
+      "check": "Citywide sweep; mahjong nights"
+    },
+    {
+      "name": "Schnitzel Haus (own calendar)",
+      "venue": "Schnitzel Haus",
+      "url": "https://www.schnitzelhausbk.com/calendar-1",
+      "scraper": "squarespace_page",
+      "kwargs": {
+        "venue": "Schnitzel Haus",
+        "address": "114 Bay Ridge Ave, Brooklyn, NY 11220"
+      },
+      "default_category": "community",
+      "added": "2026-12-25",
+      "check": "Citywide sweep. Moved from 5th Ave to Bay Ridge Ave (its own site)"
+    },
+    {
+      "name": "Tutto Apposto (own calendar)",
+      "venue": "Tutto Apposto",
+      "url": "https://tuttoappostosi.com/events/",
+      "scraper": "jsonld",
+      "kwargs": {
+        "venue": "Tutto Apposto",
+        "address": "31 Page Ave, Staten Island, NY 10309"
+      },
+      "default_category": "gaming",
+      "added": "2026-12-25",
+      "check": "Citywide sweep; music bingo"
+    },
+    {
+      "name": "Recess Grove (own calendar)",
+      "venue": "Recess Grove",
+      "url": "https://www.recessgrove.com/events",
+      "scraper": "jsonld",
+      "kwargs": {
+        "venue": "Recess Grove",
+        "address": "327 Grand St, Brooklyn, NY 11211"
+      },
+      "drop_re": "(?i)^foundations\\b",
+      "default_category": "art",
+      "added": "2026-12-25",
+      "check": "Citywide sweep. Foundations are courses over several weeks, $625 and up"
+    },
+    {
+      "name": "SculptureCenter (own calendar)",
+      "venue": "SculptureCenter",
+      "url": "https://www.sculpture-center.org/events/",
+      "scraper": "sculpture_center",
+      "default_category": "art",
+      "added": "2026-12-25",
+      "check": "Citywide sweep. The page keeps every event since 2004, so only cards that print the year are read"
+    },
+    {
+      "name": "Dia Chelsea (own calendar)",
+      "venue": "Dia Chelsea",
+      "url": "https://diaart.org/program/calendar/venue/dia-chelsea-new-york-united-states",
+      "scraper": "dia_chelsea",
+      "default_category": "art",
+      "added": "2026-12-25",
+      "check": "Citywide sweep. Dia's main calendar is mostly Dia Beacon, 60 miles away"
+    },
+    {
+      "name": "The Skyscraper Museum (own calendar)",
+      "venue": "The Skyscraper Museum",
+      "url": "https://www.skyscraper.org/programs/",
+      "scraper": "html_cards",
+      "kwargs": {
+        "venue": "The Skyscraper Museum",
+        "address": "39 Battery Pl, New York, NY 10280",
+        "require_time": true
+      },
+      "default_category": "community",
+      "added": "2026-12-25",
+      "check": "Citywide sweep"
+    },
+    {
+      "name": "The City Reliquary (own calendar)",
+      "venue": "The City Reliquary",
+      "url": "https://pools.events/o/the_city_reliquary/",
+      "scraper": "pools_org",
+      "kwargs": {
+        "venue": "The City Reliquary",
+        "address": "370 Metropolitan Ave, Brooklyn, NY 11211"
+      },
+      "drop_re": "(?i)\\bat poster house\\b",
+      "category": "community",
+      "default_category": "community",
+      "added": "2026-12-25",
+      "check": "Citywide sweep. Event links on its own site are dead (404), so its ticket page is read"
+    },
+    {
+      "name": "The Office of Mr. Moto (own calendar)",
+      "venue": "The Office of Mr. Moto",
+      "url": "https://www.dearmrmoto.com/calendar",
+      "scraper": "squarespace",
+      "kwargs": {
+        "venue": "The Office of Mr. Moto",
+        "address": "120 St Marks Pl, New York, NY 10009"
+      },
+      "category": "theater",
+      "default_category": "theater",
+      "added": "2026-12-25",
+      "check": "Citywide sweep; dinner and a magic show, through January 31"
+    },
+    {
+      "name": "Hart Bar (own calendar)",
+      "venue": "Hart Bar",
+      "url": "https://calendar.google.com/calendar/ical/qhsrkjv5s7mb4vidjem575jvt4%40group.calendar.google.com/public/basic.ics",
+      "scraper": "ical",
+      "kwargs": {
+        "venue": "Hart Bar",
+        "address": "538 Hart St, Brooklyn, NY 11221"
+      },
+      "venue_name": "Hart Bar",
+      "links": {
+        "": "https://www.hartbarnyc.com/"
+      },
+      "drop_re": "(?i)\\b(?:closed|private)\\b",
+      "default_category": "music",
+      "added": "2026-12-25",
+      "check": "Citywide sweep; its other listings cover 7 of 34 nights",
+      "category": "music"
+    },
+    {
+      "name": "Boyfriend Co-op (own calendar)",
+      "venue": "Boyfriend Co-op",
+      "url": "https://calendar.google.com/calendar/ical/c_864bc7c87177a0b19abf835f6a811479c2ff8f30ce8689f56a8d9912e17cb31f%40group.calendar.google.com/public/basic.ics",
+      "scraper": "ical",
+      "kwargs": {
+        "venue": "Boyfriend Co-op",
+        "address": "1157 Myrtle Ave, Brooklyn, NY 11206"
+      },
+      "venue_name": "Boyfriend Co-op",
+      "links": {
+        "": "https://boyfriend.coop/events"
+      },
+      "drop_re": "(?i)\\b(?:closed|private|staff|meeting)\\b",
+      "default_category": "lgbtq",
+      "added": "2026-12-25",
+      "check": "Citywide sweep"
+    },
+    {
+      "name": "Bierhaus NYC (own calendar)",
+      "venue": "Bierhaus NYC",
+      "url": "https://www.bierhausnyc.com/events",
+      "scraper": "elfsight",
+      "kwargs": {
+        "venue": "Bierhaus NYC",
+        "address": "712 3rd Ave, New York, NY 10017",
+        "widget_id": "b78642d2-8a07-4de3-906a-741c429d9755"
+      },
+      "drop_re": "(?i)\\btrivia\\b|\\bNFL\\b",
+      "default_category": "music",
+      "added": "2026-12-25",
+      "check": "Citywide sweep. Trivia comes from the trivia leagues; football on TV is left out"
     }
   ],
   "pending": [
