@@ -18232,6 +18232,13 @@ def scrape_weekly_notice(url, ua, name, notice_re, venue, address=None):
     return _upcoming_nights(v.parse_weekly_notice(page, url, name, notice_re, venue, address, cancelled=_recurring_cancelled(venue)))
 
 
+def scrape_painting_with_a_twist(url, ua, venue, address=None):
+    """A Painting with a Twist studio calendar page (venue_night_readers.py)."""
+    import venue_night_readers as v
+    page = fetch_text(url, headers={"User-Agent": ua})[1]
+    return _upcoming_nights(v.parse_painting_with_a_twist(page, url, venue, address))
+
+
 def scrape_yu_and_me(url, ua, clubs_url):
     """Yu & Me Books: its events page and its book club dates (venue_night_readers.py)."""
     import venue_night_readers as v
@@ -21657,6 +21664,16 @@ DIRECT_CALENDARS = [
                 "venue": "Mona's", "address": "224 Ave B, New York, NY 10009"}},
     {"name": "Mona's Monday bluegrass (Rick Snell)", "url": "https://www.ricksnell.org/monasbluegrass", "ua": UA_CHROME, "scraper": scrape_weekly_notice, "default_category": "music",
      "kwargs": {"name": "Mona's Bluegrass Session", "notice_re": r"you can see me there every (?P<day>\w+day)", "venue": "Mona's", "address": "224 Ave B, New York, NY 10009"}},
+    {"name": "The Stumble Inn Friday DJ (own page)", "url": "https://www.thestumbleinnnyc.com/entertainment/", "ua": UA_CHROME, "scraper": scrape_weekly_notice, "default_category": "clubbing",
+     "kwargs": {"name": "Friday Night Live DJ at The Stumble Inn", "notice_re": r"(?P<day>friday) and saturday nights bring a live dj", "venue": "The Stumble Inn", "address": "1454 2nd Ave, New York, NY 10021"}},
+    {"name": "The Stumble Inn Saturday DJ (own page)", "url": "https://www.thestumbleinnnyc.com/entertainment/#saturday", "ua": UA_CHROME, "scraper": scrape_weekly_notice, "default_category": "clubbing",
+     "kwargs": {"name": "Saturday Night Live DJ at The Stumble Inn", "notice_re": r"friday and (?P<day>saturday) nights bring a live dj", "venue": "The Stumble Inn", "address": "1454 2nd Ave, New York, NY 10021"}},
+    {"name": "Claret Wine Bar Friday live music (own page)", "url": "https://www.claretwinebar.com/", "ua": UA_CHROME, "scraper": scrape_weekly_notice, "default_category": "music",
+     "kwargs": {"name": "Friday Night Live Music at Claret Wine Bar", "notice_re": r"live music on (?P<day>friday) nights", "venue": "Claret Wine Bar", "address": "46-02 Skillman Ave, Sunnyside, NY 11104"}},
+    {"name": "Sean Og's Irish Pub Friday live music (own page)", "url": "https://seanogsirishpub.site/", "ua": UA_CHROME, "scraper": scrape_weekly_notice, "default_category": "music",
+     "kwargs": {"name": "Friday Live Music at Sean Og's Irish Pub", "notice_re": r"enjoy live music on (?P<day>fridays?)", "venue": "Sean Og's Irish Pub", "address": "60-02 Woodside Ave, Woodside, NY 11377"}},
+    {"name": "Painting with a Twist - Forest Hills (own calendar)", "url": "https://www.paintingwithatwist.com/studio/queens-forest-hills/calendar/", "ua": UA_CHROME, "scraper": scrape_painting_with_a_twist, "default_category": "art",
+     "kwargs": {"venue": "Painting with a Twist (Forest Hills)", "address": "97-14 Metropolitan Ave, Forest Hills, NY 11375"}},
     {"name": "Sanger Hall (own calendar)", "url": "https://www.sangerhall.com/calendar", "ua": UA_CHROME, "scraper": scrape_named_squarespace, "default_category": "community",
      "kwargs": {"venue": "Sanger Hall", "address": "48-20 Skillman Ave, Queens, NY 11104",
                 "skip_re": r"^(?:happy hour|brunch vibes|wacky wing|margarita monday|burger & beer)|\bno event\b|^\W*3?\W*$"}},
