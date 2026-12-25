@@ -6,7 +6,8 @@ shows up on Eventbrite, Luma or AllEvents stays invisible to it. This starts fro
 
   1. Places: every bar, pub, cafe, restaurant, nightclub, theatre, cinema, arts centre, gallery,
      museum, library, community centre, bookshop and record shop inside the neighbourhood's
-     outline in OpenStreetMap, with the website OSM has for it.
+     outline in OpenStreetMap, with the website OSM has for it. Read from .cache/osm_nyc_places.json,
+     which scripts/osm_places.py makes from a downloaded map file: nothing is asked of Overpass.
   2. Covered: a place whose website domain (or name) a source already reads is marked covered.
   3. Probe: the rest go through discover_venues.candidates() (embedded ticket widgets, the
      WordPress Events Calendar, Squarespace, JSON-LD, iCal, plain-HTML calendars) plus a few
@@ -19,9 +20,8 @@ usage:
   python3 scripts/sweep_neighbourhood.py crown-heights --out /tmp/ch.json
   python3 scripts/sweep_neighbourhood.py queens --out /tmp/queens.json --workers 6
 
-A borough or "all" needs more map queries than overpass_client allows in a day. The sweep then reports
-on the areas it has and keeps them in OUT.progress.json: run the same command again (the next day) and
-it carries on from there. The progress file goes away once every area is in.
+Probed websites are kept in OUT.progress.json until the sweep is done, so running the same command
+again after an interruption carries on from there.
 """
 import argparse
 import concurrent.futures
@@ -36,6 +36,7 @@ sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import discover_venues as dv  # noqa: E402
+import osm_places  # noqa: E402
 
 # Rough outlines, (lat, lng) going round. Generous at the edges: the roundup's own venue filter
 # decides what's in a post; this only decides which websites get checked. An area is a list of outlines:
@@ -58,26 +59,6 @@ _HAND_DRAWN = {
 }
 
 
-MAX_POINTS = 40       # per outline, so the map query stays short
-MIN_SHAPE = 0.01      # leave out shapes under this share of a neighborhood: piers and rocks
-MAX_SHAPES = 8        # the biggest ones; only the marsh islands of Jamaica Bay come to more
-
-
-def _size(ring):
-    return abs(sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(ring, ring[1:] + ring[:1]))) / 2
-
-
-def _simplify(ring):
-    """The ring in at most MAX_POINTS points, dropping whichever point changes its shape least each time."""
-    ring = [tuple(p[:2]) for p in ring]
-    if len(ring) > 1 and ring[0] == ring[-1]:
-        ring.pop()
-    while len(ring) > MAX_POINTS:
-        n = len(ring)
-        ring.pop(min(range(n), key=lambda i: _size([ring[i - 1], ring[i], ring[(i + 1) % n]])))
-    return ring
-
-
 def _load_areas():
     """({slug: [outline, ...]}, {borough: [slug, ...]}) for every neighborhood in nyc_neighborhoods.json."""
     areas = {slug: [ring] for slug, ring in _HAND_DRAWN.items()}
@@ -85,29 +66,17 @@ def _load_areas():
     with open(os.path.join(ROOT, "nyc_neighborhoods.json"), encoding="utf-8") as f:
         neighborhoods = json.load(f)["neighborhoods"]
     for name, info in neighborhoods.items():
-        rings = [p[0] for p in info.get("polygons") or [] if p and len(p[0]) > 3]
-        rings.sort(key=_size, reverse=True)
-        total = sum(map(_size, rings))
-        slug = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
-        shapes = [[(round(lat, 5), round(lng, 5)) for lng, lat in _simplify(r)]
-                  for r in rings[:MAX_SHAPES] if _size(r) >= MIN_SHAPE * total]
-        if not shapes:
-            continue
-        areas.setdefault(slug, []).extend(shapes)
-        boroughs.setdefault(info["borough"].replace("_", "-"), []).append(slug)
+        shapes = [[(p[1], p[0]) for p in poly[0]] for poly in info.get("polygons") or [] if poly]
+        if shapes:
+            slug = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
+            areas.setdefault(slug, []).extend(shapes)
+            boroughs.setdefault(info["borough"].replace("_", "-"), []).append(slug)
     return areas, boroughs
 
 
 AREAS, _BOROUGHS = _load_areas()
 GROUPS = {"all": sorted(AREAS), "prospect-heights+park": ["prospect-heights", "prospect-park"],
           **{b: sorted(slugs) for b, slugs in _BOROUGHS.items()}}
-
-AMENITY = "bar|pub|cafe|restaurant|nightclub|theatre|cinema|arts_centre|library|community_centre|events_venue|music_venue|social_centre|biergarten|coworking_space|studio"
-SHOP = "books|music|games|art|craft|comics|wine|tea|coffee|bicycle|pottery|ceramics|candles|florist|bakery|cheese"
-TOURISM = "museum|gallery"
-LEISURE = "dance|hackerspace|escape_game"
-CRAFT = "pottery|ceramics|painter|printmaker|handicraft|brewery|winery|distillery"
-OFFICE = "coworking"
 
 UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
 
@@ -134,37 +103,22 @@ _SIGNALS = {
 }
 
 
-def overpass_query(rings):
-    parts = []
-    for ring in rings:
-        p = " ".join(f"{lat} {lng}" for lat, lng in ring)
-        parts += [f'nwr["{key}"~"^({values})$"](poly:"{p}");' for key, values in
-                  (("amenity", AMENITY), ("shop", SHOP), ("tourism", TOURISM), ("leisure", LEISURE),
-                   ("craft", CRAFT), ("office", OFFICE))]
-    return "[out:json][timeout:120];(" + "".join(parts) + ");out center tags;"
+def _inside(lat, lng, ring):
+    hit = False
+    for (y1, x1), (y2, x2) in zip(ring, ring[-1:] + ring[:-1]):
+        if (y1 > lat) != (y2 > lat) and lng < (x2 - x1) * (lat - y1) / (y2 - y1) + x1:
+            hit = not hit
+    return hit
 
 
-def places(area):
-    """The area's places, or None when Overpass gives no answer."""
-    text = dv._overpass(overpass_query(AREAS[area]))   # overpass_client waits and backs off itself
-    if not text:
-        return None
+def places(area, found):
+    """Those of found (osm_places.load()) inside the area."""
     out = []
-    for el in json.loads(text).get("elements", []):
-        t = el.get("tags") or {}
-        name = (t.get("name") or "").strip()
-        if not name:
-            continue
-        kind = next((f"{k}={t[k]}" for k in ("amenity", "shop", "tourism", "leisure", "craft", "office") if k in t), "")
-        site = t.get("website") or t.get("contact:website") or t.get("url") or ""
-        if site and not site.startswith("http"):
-            site = "https://" + site
-        addr = " ".join(x for x in (t.get("addr:housenumber"), t.get("addr:street")) if x)
-        lat = el.get("lat") or (el.get("center") or {}).get("lat")
-        lng = el.get("lon") or (el.get("center") or {}).get("lon")
-        out.append({"area": area, "name": name, "kind": kind, "website": site, "address": addr,
-                    "lat": lat, "lng": lng, "instagram": t.get("contact:instagram") or ""})
-    return out
+    for ring in AREAS[area]:
+        lats, lngs = zip(*ring)
+        s, n, w, e = min(lats), max(lats), min(lngs), max(lngs)
+        out += [p for p in found if s <= p["lat"] <= n and w <= p["lng"] <= e and _inside(p["lat"], p["lng"], ring)]
+    return [{"area": area, **p} for p in out]
 
 
 def known_coverage():
@@ -249,34 +203,18 @@ def _key(p):
     return f"{dv.norm(p['name'])}|{round(p['lat'] or 0, 3)}|{round(p['lng'] or 0, 3)}|{p['website']}"
 
 
-def _load_progress(path):
+def _load_probed(path):
     try:
         with open(path, encoding="utf-8") as f:
             return json.load(f)
     except FileNotFoundError:
-        return {"places": {}, "probed": {}, "failed": []}
+        return {}
 
 
 def _save(path, data):
     with open(path + ".tmp", "w", encoding="utf-8") as f:
         json.dump(data, f, indent=1, ensure_ascii=False)
     os.replace(path + ".tmp", path)
-
-
-def collect(areas, progress, path):
-    """Fill progress["places"] for areas, saving after each. Stops at the first refusal, so we never keep
-    asking a busy Overpass. The refused area goes last next time, so one bad area can't block the rest."""
-    todo = [a for a in areas if a not in progress["places"]]
-    for a in sorted(todo, key=lambda a: a in progress["failed"]):
-        found = places(a)
-        if found is None:
-            progress["failed"] = [f for f in progress["failed"] if f != a] + [a]
-            _save(path, progress)
-            break
-        progress["places"][a] = found
-        progress["failed"] = [f for f in progress["failed"] if f != a]
-        _save(path, progress)
-    return [a for a in areas if a not in progress["places"]]
 
 
 def main():
@@ -287,11 +225,11 @@ def main():
     args = ap.parse_args()
     areas = GROUPS.get(args.area, [args.area])
     progress_path = args.out + ".progress.json"
-    progress = _load_progress(progress_path)
-    missing = collect(areas, progress, progress_path)
+    probed = _load_probed(progress_path)
+    found = osm_places.load()
     allp, seen_keys = [], set()
     for a in areas:
-        for p in progress["places"].get(a, []):
+        for p in places(a, found):
             key = (dv.norm(p["name"]), round(p["lat"] or 0, 3), round(p["lng"] or 0, 3))
             if key not in seen_keys:
                 seen_keys.add(key)
@@ -304,17 +242,17 @@ def main():
             rows.append({**p, "status": "covered"})
         elif not p["website"]:
             rows.append({**p, "status": "no website"})
-        elif _key(p) in progress["probed"]:
-            rows.append(progress["probed"][_key(p)])
+        elif _key(p) in probed:
+            rows.append(probed[_key(p)])
         else:
             todo.append(p)
     print(f"{len(allp)} places: {len(rows)} covered, checked before or without a website, probing {len(todo)}", file=sys.stderr)
     with concurrent.futures.ThreadPoolExecutor(max_workers=args.workers) as pool:
         for i, row in enumerate(pool.map(probe, todo), 1):
             rows.append(row)
-            progress["probed"][_key(row)] = row
+            probed[_key(row)] = row
             if i % 20 == 0:
-                _save(progress_path, progress)
+                _save(progress_path, probed)
                 print(f"  probed {i}/{len(todo)}", file=sys.stderr)
     rows.sort(key=lambda r: (r["area"], r["status"], r["name"].lower()))
     _save(args.out, rows)
@@ -322,10 +260,6 @@ def main():
     for r in rows:
         counts[r["status"]] = counts.get(r["status"], 0) + 1
     print(json.dumps(counts), file=sys.stderr)
-    if missing:
-        _save(progress_path, progress)
-        raise SystemExit(f"{len(areas) - len(missing)} of {len(areas)} areas done; Overpass refused the next one. "
-                         f"Run the same command again later to do the other {len(missing)}.")
     if os.path.exists(progress_path):
         os.remove(progress_path)
 

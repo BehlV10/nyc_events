@@ -2,8 +2,10 @@
 import json
 import os
 import sys
+import struct
 import tempfile
 import unittest
+import zlib
 from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -12,6 +14,7 @@ sys.path.append(os.path.join(ROOT, "scripts"))
 
 import scrapers as S  # noqa: E402
 import discover_reddit as R  # noqa: E402
+import osm_places as OSM  # noqa: E402
 import sweep_neighbourhood as SW  # noqa: E402
 
 
@@ -93,71 +96,85 @@ class NeighborhoodDiscoveryTests(unittest.TestCase):
 
     def test_sweep_neighbourhood_covers_all_nyc_and_maker_studios(self):
         self.assertGreaterEqual(len(SW.AREAS), 240)
-        for slug, rings in SW.AREAS.items():
-            for ring in rings:
-                self.assertLessEqual(len(ring), SW.MAX_POINTS, f"{slug} outline has {len(ring)} points")
         for slug, ring in SW._HAND_DRAWN.items():
             self.assertIn(ring, SW.AREAS[slug], f"{slug} lost its hand-drawn outline")
         for boro in ("manhattan", "brooklyn", "queens", "bronx", "staten-island"):
             self.assertIn(boro, SW.GROUPS)
             self.assertGreater(len(SW.GROUPS[boro]), 10)
-        q = SW.overpass_query(SW.AREAS["ridgewood"])
-        self.assertIn('["craft"~"', q)
-        self.assertIn('["office"~"', q)
-        self.assertIn("coworking_space", q)
-        self.assertIn("pottery", q)
+        self.assertIn("coworking_space", OSM.KINDS["amenity"])
+        self.assertIn("pottery", OSM.KINDS["craft"])
         sigs = SW.signals(['<a href="/collections/workshops">Pottery Classes</a>'])
         self.assertIn("workshops/classes", sigs)
 
-    def test_sweep_outlines_cover_whole_neighborhoods(self):
-        """Neighborhoods come in several shapes (Bushwick, Harlem, Inwood): all of the sizeable ones count."""
+    def test_sweep_uses_every_shape_of_a_neighborhood(self):
+        """Neighborhoods come in several shapes (Bushwick, Harlem, Inwood): all of them count."""
         with open(os.path.join(ROOT, "nyc_neighborhoods.json"), encoding="utf-8") as f:
             data = json.load(f)["neighborhoods"]
-        for name, slug in (("Bushwick", "bushwick"), ("Harlem", "harlem"), ("Inwood", "inwood"),
-                           ("Washington Heights", "washington-heights"), ("Crown Heights", "crown-heights")):
-            real = sum(SW._size(p[0]) for p in data[name]["polygons"])
-            shapes = [r for r in SW.AREAS[slug] if r not in SW._HAND_DRAWN.values()]
-            self.assertGreater(sum(map(SW._size, shapes)) / real, 0.95, name)
+        for name in ("Bushwick", "Harlem", "Inwood", "Crown Heights"):
+            hand = name.lower().replace(" ", "-") in SW._HAND_DRAWN
+            self.assertEqual(len(SW.AREAS[name.lower().replace(" ", "-")]), len(data[name]["polygons"]) + hand, name)
 
-    def _sweep(self, out, answers):
-        """One run over prospect-heights+park; answers: {area: places or None}. Returns the areas asked for."""
-        asked = []
+    def test_places_picks_those_inside_the_area(self):
+        found = [{"name": "In", "lat": 40.7630, "lng": -73.9230}, {"name": "Out", "lat": 40.6700, "lng": -73.9700}]
+        self.assertEqual([(p["area"], p["name"]) for p in SW.places("astoria", found)][0], ("astoria", "In"))
+        self.assertNotIn("Out", [p["name"] for p in SW.places("astoria", found)])
 
-        def places(area):
-            asked.append(area)
-            return answers[area]
-        with mock.patch.object(SW, "places", places), \
-                mock.patch.object(SW, "known_coverage", return_value=(set(), set())), \
-                mock.patch.object(SW, "probe", side_effect=lambda p: {**p, "status": "no calendar"}) as probe, \
-                mock.patch.object(sys, "argv", ["sweep", "prospect-heights+park", "--out", out]):
-            try:
-                SW.main()
-                finished = True
-            except SystemExit:
-                finished = False
-        return asked, probe.call_count, finished
+    def test_interrupted_sweep_does_not_probe_twice(self):
+        found = [{"name": n, "website": f"https://{n}.com", "lat": 40.6700, "lng": -73.9700} for n in ("one", "two")]
+        calls = []
 
-    def test_sweep_saves_and_resumes_when_overpass_refuses(self):
-        def place(area, name):
-            return {"area": area, "name": name, "website": f"https://{name}.com", "lat": 40.67, "lng": -73.97}
+        def probe(p):
+            calls.append(p["name"])
+            return {**p, "status": "no calendar"}
         with tempfile.TemporaryDirectory() as d:
             out = os.path.join(d, "o.json")
-            first = {"prospect-heights": [place("prospect-heights", "one")], "prospect-park": None}
-            self.assertEqual(self._sweep(out, first), (["prospect-heights", "prospect-park"], 1, False))
+            done = {**found[0], "area": "prospect-park", "status": "found"}
+            SW._save(out + ".progress.json", {SW._key(done): done})
+            with mock.patch.object(OSM, "load", return_value=found), mock.patch.object(SW, "probe", probe), \
+                    mock.patch.object(SW, "known_coverage", return_value=(set(), set())), \
+                    mock.patch.object(sys, "argv", ["sweep", "prospect-park", "--out", out]):
+                SW.main()
             with open(out) as f:
-                self.assertEqual([r["name"] for r in json.load(f)], ["one"])
-            second = {"prospect-park": [place("prospect-park", "two")]}
-            self.assertEqual(self._sweep(out, second), (["prospect-park"], 1, True))
-            with open(out) as f:
-                self.assertEqual([r["name"] for r in json.load(f)], ["one", "two"])
+                self.assertEqual({r["name"]: r["status"] for r in json.load(f)}, {"one": "found", "two": "no calendar"})
+            self.assertEqual(calls, ["two"])
             self.assertEqual(os.listdir(d), ["o.json"])
 
-    def test_refused_area_stops_the_sweep_and_goes_last_next_time(self):
+    def test_reads_points_and_buildings_from_a_map_file(self):
+        def num(n):
+            out = b""
+            while n > 127:
+                out, n = out + bytes([n & 127 | 128]), n >> 7
+            return out + bytes([n])
+
+        def msg(field, body):
+            return num(field << 3 | 2) + num(len(body)) + body
+
+        def deltas(values):
+            steps = [b - a for a, b in zip([0] + values, values)]
+            return b"".join(num(s << 1 if s >= 0 else (-s << 1) - 1) for s in steps)
+
+        def units(values):
+            return deltas([round(v * 1e7) for v in values])
+        strings = ["", "name", "Corner Books", "shop", "books", "Upstate Books", "The Hall", "amenity", "theatre",
+                   "website", "hall.org", "Quad Museum", "tourism", "museum"]
+        # node 1 is a bookshop, node 2 one in Albany, nodes 10 and 300 two corners of a theatre
+        dense = (msg(1, deltas([1, 2, 10, 300])) + msg(8, units([40.70, 42.65, 40.72, 40.74]))
+                 + msg(9, units([-73.95, -73.75, -73.99, -73.97])) + msg(10, bytes([1, 2, 3, 4, 0, 1, 5, 3, 4, 0, 0, 0])))
+        way = b"\x08\x05" + msg(2, bytes([1, 7, 9])) + msg(3, bytes([6, 8, 10])) + msg(8, deltas([10, 300]))
+        relation = b"\x08\x06" + msg(2, bytes([1, 12])) + msg(3, bytes([11, 13])) + msg(9, deltas([5])) + msg(10, b"\x01")
+        block = msg(1, b"".join(msg(1, s.encode()) for s in strings)) + b"".join(
+            msg(2, g) for g in (msg(2, dense), msg(3, way), msg(4, relation)))
+        blob = msg(3, zlib.compress(block))
+        head = msg(1, b"OSMData") + b"\x18" + num(len(blob))
         with tempfile.TemporaryDirectory() as d:
-            out = os.path.join(d, "o.json")
-            refused = {"prospect-heights": None, "prospect-park": []}
-            self.assertEqual(self._sweep(out, refused)[0], ["prospect-heights"])
-            self.assertEqual(self._sweep(out, refused)[0], ["prospect-park", "prospect-heights"])
+            path = os.path.join(d, "x.osm.pbf")
+            with open(path, "wb") as f:
+                f.write(struct.pack(">I", len(head)) + head + blob)
+            got = OSM.extract(path)
+        self.assertEqual([(p["name"], p["kind"], p["website"], p["lat"], p["lng"]) for p in got], [
+            ("Corner Books", "shop=books", "", 40.70, -73.95),
+            ("Quad Museum", "tourism=museum", "", 40.73, -73.98),
+            ("The Hall", "amenity=theatre", "https://hall.org", 40.73, -73.98)])
 
 
 if __name__ == "__main__":
