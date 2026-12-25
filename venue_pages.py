@@ -4,15 +4,16 @@ Events are gone the day after they happen, so they don't get URLs of their own. 
 years, and "Bell House events" or "Smalls Jazz Club tonight" is how people actually search, so
 the venue is the entity that gets a page.
 
-Only venues with a hand-checked pin get a page (venues_geo._pin_of: VENUE_COORDINATES,
+Venues with a hand-checked pin come first (venues_geo._pin_of: VENUE_COORDINATES,
 VENUE_RULES and venue_pins.json). Those have a canonical name and street address, so one venue
 spelled five ways by five feeds is still one page, and a page never sits under a feed's
-misspelling. Venues outside the five boroughs are left out.
+misspelling. Any other place whose listings give its name, street address and map location gets
+one too (auto_venues.py). Venues outside the five boroughs are left out.
 
 A venue with at least one upcoming event gets a page. Fewer than VENUE_MIN_EVENTS keeps it
 noindex and out of the sitemap (the same thin-page rule as the guides, see seo.is_thin), so a
 venue that has a quiet month doesn't 404 but isn't put in front of search engines either.
-Each page also gets its own feed.xml and events.ics.
+Each hand-checked venue's page also gets its own feed.xml and events.ics.
 
 The page shows what kind of place it is and a short description we wrote (venue_info.json, see venue_info.py),
 hours, website and phone where known, facts worked out from the listings (when events start, ticket prices,
@@ -28,8 +29,10 @@ from datetime import datetime
 from html import escape
 from urllib.parse import quote
 
+import auto_venues
 import follow_pages
 import hub_theme
+import nyc_geo
 import seo
 import venue_info
 from newsletter import newsletter_signup_html
@@ -126,36 +129,56 @@ def venue_key(e):
     return venue_slug(hit[0]) if hit else None
 
 
-def venue_index(dated):
-    """{slug: venue} for every pinned NYC venue with upcoming events, events in start order.
+def venue_index(dated, known=None):
+    """{slug: venue} for every NYC venue with upcoming events, events in start order: the hand-checked pins, then places
+    known only from their listings (auto_venues, "auto": True). `known` is the file of the latter's page addresses.
     A venue is {"slug", "name", "address", "neighborhood", "city", "lat", "lng", "events"}.
     Each event listed on a venue page is tagged e["_venue_slug"], so the calendar and the guides
     link a venue name to its page only when that page exists and lists the event."""
-    from template import _event_city, listing_sold_out
+    from template import CITY_LABELS, _event_city, listing_sold_out
     from venues_geo import _pin_of
 
-    out, outside = {}, set()
+    def page(slug, name, lat, lng, neigh, addr):
+        """The venue at this address on the site, made when it's new. None outside NYC."""
+        if not slug or slug in outside:
+            return None
+        if slug not in out:
+            geo = {"lat": lat, "lng": lng, "venue": name, "neighborhood": neigh, "address": addr}
+            city = _event_city(name, "", geo=geo, event={"address": addr})
+            if city == "other":
+                outside.add(slug)
+                return None
+            out[slug] = {"slug": slug, "name": name, "address": addr or "", "neighborhood": neigh or "",
+                         "city": city, "lat": lat, "lng": lng, "events": []}
+        return out[slug]
+
+    out, outside, unplaced = {}, set(), []
     for e in seo._upcoming(dated, live=True):
         if e.get("film_only") or (e.get("category") or "") in _SKIP_CATEGORIES or listing_sold_out(e):
             continue
         hit = _pin_of(e)
         if not hit:
+            unplaced.append(e)
             continue
         name, (lat, lng, neigh, addr, _cname) = hit
-        slug = venue_slug(name)
-        if not slug or slug in outside:
-            continue
-        v = out.get(slug)
-        if v is None:
-            geo = {"lat": lat, "lng": lng, "venue": name, "neighborhood": neigh, "address": addr}
-            city = _event_city(name, "", geo=geo, event={"address": addr})
-            if city == "other":
-                outside.add(slug)
-                continue
-            v = out[slug] = {"slug": slug, "name": name, "address": addr or "", "neighborhood": neigh or "",
-                             "city": city, "lat": lat, "lng": lng, "events": []}
-        v["events"].append(e)
-        e["_venue_slug"] = slug
+        v = page(venue_slug(name), name, lat, lng, neigh, addr)
+        if v:
+            v["events"].append(e)
+            e["_venue_slug"] = v["slug"]
+    for spot in auto_venues.find(unplaced, known):
+        pin = spot.get("pin")
+        if pin:
+            v = page(venue_slug(pin[4]), pin[4], pin[0], pin[1], pin[2], pin[3])
+        else:
+            borough = CITY_LABELS.get(nyc_geo.borough_at(spot["lat"], spot["lng"]), "")
+            v = page(spot["slug"], spot["name"], spot["lat"], spot["lng"], nyc_geo.neighborhood_at(spot["lat"], spot["lng"]),
+                     ", ".join(x for x in (spot["street"], "New York" if borough == "Manhattan" else borough.replace("The ", ""), "NY") if x))
+            if v and v["slug"] == spot["slug"]:
+                v.update(auto=True, street=spot["street"])
+        if v:
+            v["events"] = sorted(v["events"] + spot["events"], key=lambda e: e["_time"])
+            for e in spot["events"]:
+                e["_venue_slug"] = v["slug"]
     return out
 
 
@@ -656,8 +679,8 @@ def render_venue_page(v, venues, site_url=None):
         desc = desc[:297].rsplit(" ", 1)[0] + "…"
     meta = seo.build_seo_meta_tags(
         title=f"{v['name']} Events & Tickets · {seo.SITE_NAME}", description=desc, path=path,
-        site_url=site_url, noindex=is_thin_venue(v), feed_path=f"{path}feed.xml",
-        feed_title=f"{v['name']} · {seo.SITE_NAME}")
+        site_url=site_url, noindex=is_thin_venue(v), feed_path="feed.xml" if v.get("auto") else f"{path}feed.xml",
+        feed_title=None if v.get("auto") else f"{v['name']} · {seo.SITE_NAME}")
     hours_html, week = _hours_card(info)
     place = {"@context": "https://schema.org", "@type": _schema_type(kind), "name": v["name"],
              "url": seo.page_url(path, site_url), "description": about,
@@ -707,6 +730,8 @@ def render_venue_page(v, venues, site_url=None):
                          for k, val in facts)
     btns = [f'<a class="v-btn primary" href="{escape(_directions_url(v))}" target="_blank" rel="noopener">Directions</a>',
             '<a class="v-btn" href="events.ics">Add to calendar</a>']
+    if v.get("auto"):   # no feeds of its own (write_venue_pages)
+        btns.pop()
     side = (f'<aside class="v-side">{hours_html}'
             f'<section class="v-card fold-narrow" data-foldbox="venue-facts"><h2 class="fold-head">Good to know{hub_theme.fold_button("the venue")}</h2><dl class="v-facts">{facts_html}</dl></section>'
             f'<div class="v-btns">{"".join(btns)}</div></aside>')
@@ -727,8 +752,8 @@ def render_venue_page(v, venues, site_url=None):
     if 0 < n_free < len(shown):
         chips.append(f'<button type="button" class="chip" data-k="free" aria-pressed="false">Free<span>{n_free}</span></button>')
     bar = f'<div class="v-bar" role="group" aria-label="Filter events">{"".join(chips)}</div>' if chips else ""
-    more = (f'<p class="v-more">Showing the next {len(shown):,} of {n:,} listings. '
-            f'<a href="events.ics">The calendar feed</a> has them all.</p>') if n > len(shown) else ""
+    more = (f'<p class="v-more">Showing the next {len(shown):,} of {n:,} listings.'
+            f'{"" if v.get("auto") else " <a href=\"events.ics\">The calendar feed</a> has them all."}</p>') if n > len(shown) else ""
     nb = _nearby(v, venues)
     near_html = ""
     if nb:
@@ -764,7 +789,7 @@ def render_venue_page(v, venues, site_url=None):
     {side}
   </div>
   {near_html}"""
-    lead = f'<p class="hub-subscribe">{seo.subscribe_links_html(path, site_url, v["name"])}</p>'
+    lead = "" if v.get("auto") else f'<p class="hub-subscribe">{seo.subscribe_links_html(path, site_url, v["name"])}</p>'
     return _shell(meta, [place, crumbs], main_html, lead, "../../")
 
 
@@ -844,8 +869,9 @@ def write_venue_pages(base_dir, venues, site_url=None):
         with open(path, "w", encoding="utf-8") as f:
             f.write(render_venue_page(v, venues, site_url))
         written.append(path)
-        written.extend(write_page_feeds(d, v["events"], f"venues/{slug}/", v["name"],
-                                        f"Upcoming events at {v['name']}, New York.", site_url))
+        if not v.get("auto"):   # there are many of them, and a deploy has room for so many files
+            written.extend(write_page_feeds(d, v["events"], f"venues/{slug}/", v["name"],
+                                            f"Upcoming events at {v['name']}, New York.", site_url))
         if not is_thin_venue(v):
             sitemap.append((f"venues/{slug}/", "daily", "0.6"))
     return written, sitemap

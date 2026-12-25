@@ -61,6 +61,7 @@ from scrapers import (
 from holiday_themes import HOLIDAYS, HOLIDAY_KEYS, greeting_html, holiday_calendar, holiday_on, holiday_theme_css
 from lgbtq import is_lgbtq_event
 import follow_pages
+import hosts
 from newsletter import PAGE_SLUG as NEWSLETTER_SLUG, newsletter_signup_html
 import area_pick
 import clean_layout
@@ -3372,6 +3373,7 @@ def _merge_duplicates(events, word_freq=None):
 
             # The rest of what an event's page shows. An address only from the same place: a pin or a
             # street from a loosely matched listing would send people to the wrong door.
+            hosts.merge(match, e)
             for _k in ("about", "page_image", "genres", "promoters", "min_age"):
                 if not match.get(_k) and e.get(_k):
                     match[_k] = e[_k]
@@ -3912,6 +3914,7 @@ def group_by_date(results, include_film_only=False):
                 entry["ticket_url"] = live_link(sanitize_event_url(entry["ticket_url"]))
             if (entry.get("price") or "").strip().lower() in ("free", "free!") and _free_kind(entry) is None:
                 entry["price"] = ""   # its own words ask for money, so don't print "Free" either
+            entry["_hosts"] = hosts.hosts_of(entry, r)
             entry["venue"] = e.get("venue") or r.get("venue", "")
             if (entry.get("venue") or "").strip().lower() == "flatiron nomad partnership":
                 split = _venue_from_title_or_at(entry.get("name"))
@@ -4236,6 +4239,8 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     except Exception as exc:  # noqa: BLE001 - venue links are extra; never block the page
         print(f"Warning: venue index failed: {exc}")
         venue_index = None
+    if not cfg and venue_index is not None:
+        hosts.group_index(dated_all, venue_index)   # tags events with the groups people can follow
     recurring_keys = compute_recurring(dated)
     show_runs = compute_runs(dated)
     total = sum(len(v) for _, v in dated) + len(tba)
@@ -4493,6 +4498,8 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
             flag_attrs += (f' data-e="{slug}"' if slug else "") + (' data-pic="1"' if has_pic else "")
             # The organizer's link isn't about this one event, so Share sends our page instead
             flag_attrs += ' data-sp="1"' if slug and not event_pages.own_link(e.get("url"), links) else ""
+        if e.get("_groups"):   # who's putting it on, to follow from the details panel
+            flag_attrs += f' data-h="{escape(json.dumps(e["_groups"], ensure_ascii=False, separators=(",", ":")))}"'
         if clean and run_key(e) in show_runs:   # goes last at its start time in the by-hour view (clean_layout.py)
             flag_attrs += ' data-run="1"'
         if clean and is_featured_pick(e, hl, show_runs):
