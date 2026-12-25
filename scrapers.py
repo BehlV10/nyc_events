@@ -19042,10 +19042,12 @@ def scrape_abrons(url, ua, venue="Abrons Arts Center", address="466 Grand St, Ne
         shows = []
         for row in soup.select("ul.ul--rows > li"):
             spans = row.select("h1 span")
-            day = _run_dates(f"{spans[-1].get_text(strip=True)}, {run[1].year}", today) if spans else None
+            # The rows name no year: in a run over New Year, a day past the end belongs to the year before
+            days = [_run_dates(f"{spans[-1].get_text(strip=True)}, {y}", today) for y in (run[1].year, run[0].year)] if spans else []
+            day = next((d for d in days if d and run[0] <= d[0] <= run[1]), None)
             for at in row.select("h2 span"):
                 clock = _stage_clock(at.get_text())
-                if day and clock and today <= day[0] <= run[1]:
+                if day and clock and today <= day[0]:
                     shows.append({**base, "date": _eastern_iso(day[0], clock)})
         events.extend(shows or [_run_event(name, page, run, today, venue, address)])
     if failed:
