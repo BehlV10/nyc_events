@@ -53,7 +53,7 @@ _V2_CSS = """
   .hood-crumb a { color:var(--muted); text-decoration:none; } .hood-crumb a:hover { color:var(--fg); }
   .hood-kicker { display:flex; flex-wrap:wrap; align-items:center; gap:8px 10px; margin:0 0 10px;
     font-family:var(--hood-mono); font-size:11.5px; letter-spacing:.05em; text-transform:uppercase; color:var(--muted); }
-  .mta-row { display:inline-flex; gap:4px; align-items:center; }
+  .mta-row { display:inline-flex; flex-wrap:wrap; gap:4px; align-items:center; }
   .mta { width:19px; height:19px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center;
     font-family:"Helvetica Neue",Helvetica,Arial,sans-serif; font-weight:700; font-size:11px; line-height:1; }
 
@@ -104,6 +104,7 @@ _V2_CSS = """
   .split-col-head { display:flex; align-items:baseline; justify-content:space-between; padding-bottom:6px;
     border-bottom:3px solid var(--col-accent, var(--hood-accent)); margin-bottom:6px; }
   .split-col-head h2 { margin:0; font-family:var(--hood-display); font-size:21px; font-weight:600; }
+  .split-cols .day h2 { font-size:18px; margin-top:20px; }
   .split-col-head span { font-family:var(--hood-mono); font-size:11px; color:var(--muted); text-transform:uppercase; }
 
   /* Editorial filter bar */
@@ -137,8 +138,9 @@ _V2_CSS = """
   .chip.here { background:var(--fg); color:var(--bg); border-color:var(--fg); cursor:default; }
   .chip.near { border-style:dashed; border-color:var(--hood-rule); }
   .chip.near[aria-pressed="true"] { background:var(--chip-accent, var(--hood-accent));
-    border-style:solid; border-color:var(--chip-accent, var(--hood-accent)); color:#fff; }
-  .chip.near[aria-pressed="true"] span { color:rgba(255,255,255,.85); }
+    border-style:solid; border-color:var(--chip-accent, var(--hood-accent)); color:var(--chip-ink, #0c0e14); }
+  [data-theme="light"] .chip.near[aria-pressed="true"] { color:var(--chip-ink, #fff); }
+  .chip.near[aria-pressed="true"] span { color:inherit; }
 
   .hood-chips .chip.f[data-k="day"] { border:0; border-bottom:2px solid transparent; border-radius:0;
     padding:4px 0 10px; margin-bottom:-1px; color:var(--muted); font-weight:500; }
@@ -249,7 +251,7 @@ var serverHTML=list.innerHTML, on=[], day='week', cat='', free=false, words=[], 
 var find=document.getElementById('hood-find'), hourSel=document.getElementById('hood-hours'), clears=document.querySelectorAll('.hood-clear');
 var mapBox=document.getElementById('hood-map'), mapBtn=document.getElementById('hood-map-btn'), mapNote=document.getElementById('hood-map-note'), map=null, pins=null, panel=null;
 var heroMap=document.getElementById('hood-hero-map'), serverMapHTML=heroMap?heroMap.innerHTML:'', comboRule=document.getElementById('hood-combo-rule'), pulseEl=document.getElementById('hood-pulse'), standoutsEl=document.getElementById('hood-standouts');
-var short={}, home=location.pathname, drawn=0, shapes=null, shapesReq=null, focusArea='', splitView=false, lastRows=[], lastSvgKey='';
+var short={}, home=location.pathname, drawn=0, shapes=null, shapesReq=null, focusArea='', splitView=false, lastRows=[], lastSvgKey='', colors={}, labels={};
 document.querySelectorAll('.chip.near').forEach(function(a){var s=a.getAttribute('data-slug'); names[s]=a.getAttribute('data-name'); short[s]=a.getAttribute('data-short');});
 var mixData=document.getElementById('mix-areas'), mix=mixData?JSON.parse(mixData.textContent):null, edited=false;
 if(mix) Object.keys(mix.areas).forEach(function(s){names[s]=mix.areas[s][0]; short[s]=mix.areas[s][1];});
@@ -264,10 +266,38 @@ function iso(d){return d.toISOString().slice(0,10);}
 function weekend(){var t=today(),d=new Date(t+'T12:00:00Z'),out={},n=0;
   for(var i=0;i<8;i++){var w=d.getUTCDay(); if(w===5||w===6||w===0){out[iso(d)]=1;n++;} else if(n&&w===1) break; d.setUTCDate(d.getUTCDate()+1);} return out;}
 function areaColor(slug){
+  if(colors[slug]) return colors[slug];
   if(shapes&&shapes.hoods&&shapes.hoods[slug]) return shapes.hoods[slug].a[isLight()?0:1];
   return getComputedStyle(root).getPropertyValue('--hood-accent').trim()||'#2D6A4F';
 }
+// Many areas share a subway line's color. Areas shown together each need their own: the first keeps its color, and
+// a later one too close to it takes the spare that is furthest from those in use. [light theme, dark theme]
+var SPARE=[['#1D4ED8','#60A5FA'],['#15803D','#4ADE80'],['#B45309','#FBBF24'],['#7E22CE','#C084FC'],['#BE123C','#FB7185'],['#0F766E','#2DD4BF'],['#4B5563','#CBD5E1'],['#C2410C','#FB923C']];
+function rgb(c){var m=/^#([0-9a-f]{6})$/i.exec(c); return m?[0,2,4].map(function(i){return parseInt(m[1].substr(i,2),16);}):null;}
+function apart(a,b){a=rgb(a); b=rgb(b); return a&&b?Math.sqrt(Math.pow(a[0]-b[0],2)+Math.pow(a[1]-b[1],2)+Math.pow(a[2]-b[2],2)):0;}
+function tell(want){
+  var used=[], light=isLight(), byLabel={};
+  function gap(c){return used.reduce(function(m,u){return Math.min(m,apart(c,u));},999);}
+  colors={}; labels={};
+  if(want.length<2) return;
+  want.forEach(function(s){
+    var c=areaColor(s);
+    if(gap(c)<70) SPARE.forEach(function(p){var x=p[light?0:1]; if(gap(x)>gap(c)) c=x;});
+    used.push(c); colors[s]=c;
+    var l=areaShort(s); (byLabel[l]=byLabel[l]||[]).push(s);
+  });
+  // "Upper East Side" twice: say Carnegie Hill and Lenox Hill-Roosevelt Island instead
+  Object.keys(byLabel).forEach(function(l){ if(byLabel[l].length>1) byLabel[l].forEach(function(s){
+    var name=s===me?root.getAttribute('data-name'):names[s]||l; if(name.indexOf(l+'-')===0) labels[s]=name.slice(l.length+1);});});
+}
+// Black or white, whichever reads better on a color
+function inkOn(c){
+  var p=rgb(c); if(!p) return '';
+  p=p.map(function(v){v/=255; return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4);});
+  return .2126*p[0]+.7152*p[1]+.0722*p[2]>.183?'#0c0e14':'#fff';
+}
 function areaShort(slug){
+  if(labels[slug]) return labels[slug];
   if(shapes&&shapes.hoods&&shapes.hoods[slug]) return shapes.hoods[slug].s;
   return slug===me?(root.getAttribute('data-short')||root.getAttribute('data-name')):names[slug]||slug;
 }
@@ -320,15 +350,13 @@ function areAdjacent(want){
     return [x0,y0,x1,y1];
   }).filter(Boolean);
   if(boxes.length<2) return true;
-  for(var i=0;i<boxes.length;i++){
-    var ok=false;
-    for(var j=0;j<boxes.length;j++){
-      if(i===j) continue;
-      if(boxes[i][0]<=boxes[j][2]+0.012&&boxes[i][2]>=boxes[j][0]-0.012&&boxes[i][1]<=boxes[j][3]+0.012&&boxes[i][3]>=boxes[j][1]-0.012) ok=true;
-    }
-    if(!ok) return false;
-  }
-  return true;
+  var reached=[boxes.shift()];   // walk out from the first: two far-apart pairs are not one piece
+  for(var i=0;i<reached.length;i++) boxes=boxes.filter(function(b){
+    var a=reached[i], touch=a[0]<=b[2]+0.012&&a[2]>=b[0]-0.012&&a[1]<=b[3]+0.012&&a[3]>=b[1]-0.012;
+    if(touch) reached.push(b);
+    return !touch;
+  });
+  return !boxes.length;
 }
 function centroid(polys){
   var sx=0,sy=0,n=0;
@@ -344,9 +372,9 @@ function renderComboSVG(want){
     var ll=li.getAttribute('data-ll'); if(!ll) return;
     var parts=ll.split(',').map(Number), key=parts[0].toFixed(4)+','+parts[1].toFixed(4);
     if(seenPts[key]) return; seenPts[key]=1;
-    pinPts.push([parts[1],parts[0],li.getAttribute('data-area-slug')||active[0],li.hasAttribute('data-border')]);
+    pinPts.push([parts[1],parts[0],(li.getAttribute('data-area-slug')||active[0]).split(' ')[0],li.hasAttribute('data-border')]);
   });
-  var svgKey=active.join('+')+'|'+focusArea+'|'+isLight()+'|'+pinPts.length;
+  var svgKey=active.join('+')+'|'+focusArea+'|'+isLight()+'|'+pinPts.join(';');
   if(svgKey===lastSvgKey) return;
   lastSvgKey=svgKey;
   var W=300,H=176,PAD=14,adj=areAdjacent(active);
@@ -400,11 +428,11 @@ function renderComboSVG(want){
 function renderPulse(want){
   if(!pulseEl) return;
   if(want.length<2){pulseEl.hidden=true; pulseEl.innerHTML=''; return;}
-  var counts={}, borderN=0, total=lastRows.length;
-  want.forEach(function(s){counts[s]=0;});
-  lastRows.forEach(function(x){if(x[2]) borderN++; else counts[x[1]]=(counts[x[1]]||0)+1;});
+  var counts={}, only={}, borderN=0, total=lastRows.length;   // counts: all of an area's events; only: those in no other area here
+  want.forEach(function(s){counts[s]=only[s]=0;});
+  lastRows.forEach(function(x){x[1].forEach(function(s){counts[s]++;}); if(x[2]) borderN++; else only[x[1][0]]++;});
   var toggle=want.length===2?'<div class="split-toggle"><button type="button" data-split="0" class="'+(splitView?'':'active')+'">Unified</button><button type="button" data-split="1" class="'+(splitView?'active':'')+'">Side by side</button></div>':'';
-  var segs=want.map(function(s){return '<div class="pulse-seg" data-focus="'+esc(s)+'" style="flex:'+Math.max(counts[s],0.3)+';background:'+areaColor(s)+'" title="'+esc(areaShort(s))+': '+counts[s]+'"></div>';}).join('')
+  var segs=want.map(function(s){return '<div class="pulse-seg" data-focus="'+esc(s)+'" style="flex:'+Math.max(only[s],0.3)+';background:'+areaColor(s)+'" title="'+esc(areaShort(s))+': '+counts[s]+'"></div>';}).join('')
     +(borderN?'<div class="pulse-seg" data-focus="border" style="flex:'+borderN+';background:repeating-linear-gradient(45deg,var(--fg),var(--fg) 4px,transparent 4px,transparent 8px)" title="On the border: '+borderN+'"></div>':'');
   var keys='<button type="button" class="pulse-key'+(focusArea===''?' active':'')+'" data-focus="">All ('+total+')</button>'
     +want.map(function(s){return '<button type="button" class="pulse-key'+(focusArea===s?' active':'')+'" data-focus="'+esc(s)+'"><span class="pulse-swatch" style="background:'+areaColor(s)+'"></span>'+esc(areaShort(s))+' ('+counts[s]+')</button>';}).join('')
@@ -415,43 +443,47 @@ function renderPulse(want){
     b.addEventListener('click',function(){var v=b.getAttribute('data-focus'); focusArea=focusArea===v?'':v; renderPulse(want); apply();});
   });
   pulseEl.querySelectorAll('[data-split]').forEach(function(b){
-    b.addEventListener('click',function(){splitView=b.getAttribute('data-split')==='1'; renderList(want); apply();});
+    b.addEventListener('click',function(){var v=b.getAttribute('data-split'); splitView=v==='1'; renderList(want); renderPulse(want); apply(); pulseEl.querySelector('[data-split="'+v+'"]').focus({preventScroll:true});});
   });
 }
-function renderList(want){
-  var isCombo=want.length>1;
-  if(isCombo&&splitView&&want.length===2){
-    var html='<div class="split-cols">'+want.map(function(s){
-      var evs=lastRows.filter(function(x){return x[1]===s;});
-      var items=evs.map(function(x){return row(x[0],'',{slug:s,border:x[2],accent:areaColor(s)});}).join('');
-      return '<div><div class="split-col-head" style="--col-accent:'+areaColor(s)+'"><h2>'+esc(areaShort(s))+'</h2><span>'+evs.length+' events</span></div><section class="day" data-day="all"><ul class="evs">'+items+'</ul></section></div>';
-    }).join('')+'</div>';
-    list.innerHTML=html;
-    return;
-  }
+// Rows under a heading for each day
+function daysHTML(rows,draw1){
   var html='',cur=null,dt;
-  lastRows.forEach(function(x){
-    var r=x[0], s=x[1], b=x[2];
+  rows.forEach(function(x){
+    var r=x[0];
     if(r.d!==cur){
       if(cur) html+='</ul></section>';
       cur=r.d; dt=new Date(r.d+'T12:00:00Z');
       html+='<section class="day" data-day="'+r.d+'"><h2>'+dt.toLocaleDateString('en-US',{weekday:'long',timeZone:'UTC'})
         +'<span>'+dt.toLocaleDateString('en-US',{month:'long',day:'numeric',timeZone:'UTC'})+'</span></h2><ul class="evs">';
     }
-    html+=row(r,label(s),{stripe:isCombo,slug:s,border:b,accent:isCombo?areaColor(s):''});
+    html+=draw1(x);
   });
-  if(cur) html+='</ul></section>';
-  list.innerHTML=html;
+  return html+(cur?'</ul></section>':'');
+}
+function renderList(want){
+  var isCombo=want.length>1;
+  if(isCombo&&splitView&&want.length===2){
+    // A shared event is in both columns, so what counts or copies the rows goes by data-id
+    list.innerHTML='<div class="split-cols">'+want.map(function(s){
+      var evs=lastRows.filter(function(x){return x[1].indexOf(s)>=0;});
+      return '<div class="split-col"><div class="split-col-head" style="--col-accent:'+areaColor(s)+'"><h2>'+esc(areaShort(s))+'</h2><span></span></div>'
+        +daysHTML(evs,function(x){return row(x[0],'',{slug:x[1].join(' '),border:x[2],accent:areaColor(s)});})+'</div>';
+    }).join('')+'</div>';
+    return;
+  }
+  list.innerHTML=daysHTML(lastRows,function(x){
+    var s=x[1][0]; return row(x[0],label(s),{stripe:isCombo,slug:x[1].join(' '),border:x[2],accent:isCombo?areaColor(s):''});});
 }
 function updateComboChrome(want){
   var isCombo=want.length>1;
+  tell(want);
   root.classList.toggle('is-combo',isCombo);
-  if(standoutsEl) standoutsEl.hidden=isCombo;
   if(comboRule) comboRule.style.background=isCombo?'linear-gradient(90deg,'+want.map(areaColor).join(',')+')':'transparent';
   document.querySelectorAll('.chip.near').forEach(function(a){
     var s=a.getAttribute('data-slug');
-    if(a.getAttribute('aria-pressed')==='true') a.style.setProperty('--chip-accent',areaColor(s));
-    else a.style.removeProperty('--chip-accent');
+    if(a.getAttribute('aria-pressed')==='true') {a.style.setProperty('--chip-accent',areaColor(s)); a.style.setProperty('--chip-ink',inkOn(areaColor(s)));}
+    else {a.style.removeProperty('--chip-accent'); a.style.removeProperty('--chip-ink');}
   });
 }
 function draw(){
@@ -469,11 +501,13 @@ function draw(){
     if(mine!==drawn) return;
     var all=res[1], byId={}, rows=[];
     all.forEach(function(rs,i){rs.forEach(function(r){
-      if(!byId[r.id]){byId[r.id]={r:r,s:want[i],n:1}; rows.push(byId[r.id]);}
-      else byId[r.id].n++;
+      if(!byId[r.id]){byId[r.id]={r:r,s:[want[i]]}; rows.push(byId[r.id]);}
+      else if(byId[r.id].s.indexOf(want[i])<0) byId[r.id].s.push(want[i]);
     });});
     rows.sort(function(a,b){return a.r.t<b.r.t?-1:a.r.t>b.r.t?1:(a.r.n<b.r.n?-1:1);});
-    lastRows=rows.map(function(x){return [x.r,x.s,x.n>1];});
+    lastRows=rows.map(function(x){return [x.r,x.s,x.s.length>1];});   // [listing, its areas here, in more than one]
+    // The area picked out in the breakdown may just have been removed
+    if(focusArea&&(want.length<2||(focusArea==='border'?!lastRows.some(function(x){return x[2];}):want.indexOf(focusArea)<0))) focusArea='';
     updateComboChrome(want);
     renderList(want);
     renderPulse(want);
@@ -481,18 +515,23 @@ function draw(){
   });
 }
 function apply(){
-  var t=today(), we=day==='weekend'?weekend():null, n=0, want=slugs();
+  var t=today(), we=day==='weekend'?weekend():null, n=0, want=slugs(), counted={};
   list.querySelectorAll('.day').forEach(function(sec){
     var d=sec.getAttribute('data-day'), any=false;
     sec.querySelectorAll('.ev').forEach(function(li){
-      var ld=d==='all'?li.getAttribute('data-day'):d;
-      var dayOk=ld>=t&&(day==='week'||(day==='today'&&ld===t)||(we&&we[ld]));
-      var areaOk=!focusArea||(focusArea==='border'?li.hasAttribute('data-border'):li.getAttribute('data-area-slug')===focusArea);
+      var dayOk=d>=t&&(day==='week'||(day==='today'&&d===t)||(we&&we[d]));
+      var areaOk=!focusArea||(focusArea==='border'?li.hasAttribute('data-border'):(li.getAttribute('data-area-slug')||'').split(' ').indexOf(focusArea)>=0);
       var ok=dayOk&&areaOk&&(!cat||li.getAttribute('data-cat')===cat)&&(!free||li.hasAttribute('data-free'))&&inHours(li)&&matches(li);
-      li.hidden=!ok; if(ok){any=true;n++;}
+      li.hidden=!ok; if(ok){any=true; var id=li.getAttribute('data-id'); if(!counted[id]){counted[id]=1; n++;}}
     });
     sec.hidden=!any;
   });
+  list.querySelectorAll('.split-col').forEach(function(c){
+    var k=c.querySelectorAll('.ev:not([hidden])').length; c.querySelector('.split-col-head span').textContent=k+' event'+(k===1?'':'s');});
+  if(standoutsEl){   // only what the list below shows: not a day that's over, nor what the filters leave out
+    var cards=0; standoutsEl.querySelectorAll('.st-card').forEach(function(c){c.hidden=!counted[c.getAttribute('data-ref')]; if(!c.hidden) cards++;});
+    standoutsEl.hidden=on.length>0||!cards;
+  }
   var where=placeNames();
   var span={week:'in the next 7 days',weekend:'this weekend',today:'today'}[day];
   var narrowed=day!=='week'||cat||free||hours||words.length||focusArea, custom=on.length||narrowed;
@@ -530,9 +569,9 @@ if(standoutsEl) standoutsEl.addEventListener('click',function(e){
 
 function drawMap(){
   if(!map||mapBox.parentNode.hidden) return;
-  var places={}, pts=[], left=0;
+  var places={}, pts=[], left=0, seen={};
   list.querySelectorAll('.day:not([hidden]) .ev:not([hidden])').forEach(function(li){
-    var ll=li.getAttribute('data-ll'); if(!ll){left++; return;}
+    var id=li.getAttribute('data-id'), ll=li.getAttribute('data-ll'); if(seen[id]) return; seen[id]=1; if(!ll){left++; return;}
     if(!places[ll]){places[ll]=[]; pts.push(ll.split(',').map(Number));} places[ll].push(li);});
   pins.clearLayers();
   var color=getComputedStyle(root).getPropertyValue('--hood-accent').trim()||getComputedStyle(root).getPropertyValue('--accent').trim();
@@ -728,10 +767,16 @@ def _day_sections(rows):
     return "\n".join(out)
 
 
-def _standouts_html(rows, prefix="../../"):
+def _standouts_html(rows, prefix="../../", eligible=None):
+    """Top 2-3 ranked distinct-venue picks as an editorial feature strip above the full schedule, held to the
+    same bar as /picks/. eligible: ids of the listings picks.py would consider (not sold out, a known time)."""
+    import picks as site_picks
+
     if len(rows) < 4:
         return ""
-    ranked = sorted(rows, key=lambda r: (-(r.get("q") or 0), r["t"]))
+    good = [r for r in rows if (r.get("q") or 0) >= site_picks.MIN_RANK and r.get("c") not in site_picks.SKIP_CATEGORIES
+            and (eligible is None or r["id"] in eligible)]
+    ranked = sorted(good, key=lambda r: (-(r.get("q") or 0), r["t"]))
     picks, seen_v, seen_c = [], set(), set()
     for r in ranked:
         if len(picks) >= 3:
@@ -772,6 +817,8 @@ def _shell(meta, ld_blocks, main_html, footer_lead, prefix):
 
 
 def render_v2_page(n, hoods, site_url=None):
+    import picks
+
     site_url = site_url or seo.get_site_url()
     slug = n["slug"]
     h = N.area_info(slug)
@@ -791,6 +838,7 @@ def render_v2_page(n, hoods, site_url=None):
         f'+ {escape(N.area_info(s)["name"])} <span>{N.event_count(hoods[s]):,}</span></a>' for s in near)
     near_row = (f'<div class="row hood-near" data-fade>{"<span class=lbl>Merge nearby</span>" if near_html else ""}{near_html}'
                 f'<a class="chip" id="hood-more" href="../mix/?with={slug}">Add any neighborhood</a></div>')
+    standout_ids = {N._event_id(e) for e in shown if picks._eligible(e)}
     theme = T.theme_for(slug, h, rows)
     kicker_parts = ([f'<span>{escape(theme["coords"])}</span>'] if theme["coords"] else []) + (
         [T.subway_bullets_html(theme["subway"])] if theme["subway"] else []
@@ -828,7 +876,7 @@ def render_v2_page(n, hoods, site_url=None):
   <div class="combo-rule" id="hood-combo-rule"></div>
   {near_row}
   <div class="pulse-wrap" id="hood-pulse" hidden></div>
-{N._bar_html(rows)}  {_standouts_html(rows)}
+{N._bar_html(rows)}  {_standouts_html(rows, eligible=standout_ids)}
   <div id="hood-list">{_day_sections(rows)}</div>
   {about}
   {N._others_html(slug, hoods)}

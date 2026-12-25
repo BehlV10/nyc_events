@@ -89,15 +89,10 @@ OVERRIDES = {
         "accent": ("#B91C1C", "#F87171"),
         "deck": "Broadway marquees, comedy clubs, concert halls & theater-district stages.",
     },
-    "harlem-north": {
+    "harlem": {
         "arch": "broadsheet",
         "accent": ("#9A3412", "#FB923C"),
         "deck": "Historic jazz rooms, uptown stages, literary salons & neighborhood dance nights.",
-    },
-    "harlem-south": {
-        "arch": "broadsheet",
-        "accent": ("#9A3412", "#FB923C"),
-        "deck": "116th to 125th — jazz clubs, community arts centers, live music & neighborhood galleries.",
     },
     "chinatown-two-bridges": {
         "arch": "zine",
@@ -259,7 +254,7 @@ def subway_lines(slug):
             for tok in lstr.split():
                 if tok in MTA_BULLET_COLORS:
                     found.add(tok)
-    return tuple(sorted(found, key=lambda c: _LINE_ORDER.index(c) if c in _LINE_ORDER else 99)[:6])
+    return tuple(sorted(found, key=lambda c: _LINE_ORDER.index(c) if c in _LINE_ORDER else 99))
 
 
 def subway_bullets_html(lines):
@@ -269,7 +264,7 @@ def subway_bullets_html(lines):
         f'<span class="mta" style="background:{MTA_BULLET_COLORS[l][0]};color:{MTA_BULLET_COLORS[l][1]}">{l}</span>'
         for l in lines if l in MTA_BULLET_COLORS
     )
-    return f'<span class="mta-row" aria-label="Subway lines {", ".join(lines)}">{spans}</span>' if spans else ""
+    return f'<span class="mta-row" role="img" aria-label="Subway lines {", ".join(lines)}">{spans}</span>' if spans else ""
 
 
 def coords_label(slug):

@@ -60,6 +60,24 @@ class NeighborhoodV2Test(unittest.TestCase):
             self.assertIn("manhattan", shapes["boroughs"])
             self.assertTrue(shapes["hoods"]["east-village"]["p"])
 
+    def test_overrides_are_real_areas(self):
+        self.assertEqual([s for s in T.OVERRIDES if not N.area_info(s)], [])
+        self.assertTrue(T.theme_for("harlem", N.area_info("harlem"))["deck"].startswith("Historic jazz"))
+
+    def test_every_subway_line_is_listed(self):
+        self.assertLessEqual(set("1237ACENQRW"), set(T.subway_lines("midtown-times-square")))
+        self.assertLessEqual(set("ACEBDFM"), set(T.subway_lines("greenwich-village")))
+
+    def test_standouts_have_a_bar(self):
+        def row(i, category, rank):
+            return {"id": str(i), "d": "2030-01-02", "t": f"2030-01-02T{10 + i}:00:00-05:00", "w": "8:00", "m": "PM",
+                    "n": f"Event {i}", "u": "https://x.example/", "v": f"Venue {i}", "s": "", "c": category, "q": rank}
+
+        weak = [row(0, "dance class", 80), row(1, "cruises", 70), row(2, "music", 20), row(3, "tech", 90)]
+        self.assertEqual(V2._standouts_html(weak), "")
+        html = V2._standouts_html(weak + [row(4, "music", 60), row(5, "comedy", 55), row(6, "theater", 75)], eligible={"4", "5"})
+        self.assertEqual(re.findall(r">(Event \d)<", html), ["Event 4", "Event 5"])
+
     def test_v2_js_syntax_valid(self):
         js = re.sub(r"^<script>|</script>$", "", V2._V2_JS.strip())
         proc = subprocess.run(["node", "--check"], input=js, text=True, capture_output=True)
