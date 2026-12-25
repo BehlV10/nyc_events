@@ -7724,6 +7724,13 @@ def _trivia_dates(weekday, note, today, weeks):
     return [d for d in days if (d.month, d.day) not in _TRIVIA_HOLIDAYS]
 
 
+_TRIVIA_LIST_SKIP_SLUGS = {
+    # Marian's Brooklyn is scraped directly from Eventbrite (Trivia is Fridays 7 PM, Sundays are Bingo 6 PM);
+    # NYC Trivia List still lists a stale Sunday 7:30 PM trivia night.
+    "marians-brooklyn",
+}
+
+
 def scrape_nyc_trivia_list(_url, ua, weeks=3):
     """Weekly pub quizzes from NYC Trivia List, ~300 bars citywide (Geeks Who Drink, Brainy Trivia...). The link
     is the quiz host's page for that bar or the bar's website from trivia_links.json (scripts/
@@ -7736,6 +7743,9 @@ def scrape_nyc_trivia_list(_url, ua, weeks=3):
     today = datetime.now(EASTERN).date()
     events = []
     for v in nyc_trivia_list_venues(ua):
+        slug = v["slug"]["current"]
+        if slug in _TRIVIA_LIST_SKIP_SLUGS:
+            continue
         weekday = _WEEKDAYS.get(((v.get("day") or {}).get("name") or "").lower())
         tm = re.match(r"\s*(\d{1,2})(?::(\d{2}))?\s*([ap])m", v.get("time") or "", re.I)
         name = " ".join((v.get("name") or "").split())
@@ -7747,7 +7757,6 @@ def scrape_nyc_trivia_list(_url, ua, weeks=3):
         city = _TRIVIA_CITY_FIX.get(city.lower(), city)
         address = ", ".join(x for x in (loc.get("street"), city, " ".join(x for x in ("NY", loc.get("zipcode")) if x)) if x)
         coords = v.get("coordinates") or {}
-        slug = v["slug"]["current"]
         for d in _trivia_dates(weekday, v.get("dayNote"), today, weeks):
             dt = datetime(d.year, d.month, d.day, hour, int(tm.group(2) or 0), tzinfo=EASTERN)
             e = {"name": f"Trivia Night at {name}", "date": dt.astimezone(timezone.utc).isoformat(),

@@ -1416,7 +1416,9 @@ class TestNycTriviaList(unittest.TestCase):
     def test_weekly_quiz_nights(self):
         monthly = dict(self.VENUE, _id="00000000-0000-0000-0000-000000000001", name="Monthly Bar", dayNote="Monthly",
                        slug={"current": "monthly-bar"})
-        with patch("scrapers._SESSION.get", return_value=_resp(text=self._page([self.VENUE, monthly]))), \
+        marians = dict(self.VENUE, _id="00000000-0000-0000-0000-000000000002", name="Marian's Brooklyn",
+                       day={"name": "Sunday"}, slug={"current": "marians-brooklyn"})
+        with patch("scrapers._SESSION.get", return_value=_resp(text=self._page([self.VENUE, monthly, marians]))), \
                 patch("scrapers.open", side_effect=OSError, create=True):
             evs = scrapers.scrape_nyc_trivia_list("x", "UA", weeks=2)
         self.assertEqual({e["venue"] for e in evs}, {"The Crown Inn"})
