@@ -10,7 +10,8 @@ and nowhere else. A place is followed or hidden, never both: the last button pre
 What gets written:
     my-venues/index.html     the page (one static file; its script reads the list and fetches the places on it)
     my-venues/follow.js      the follow buttons, the "My venues" pill and the list itself, on every NYC page
-    my-venues/places.json    every venue and neighborhood with a page, for the search box and for venues that moved
+    my-venues/places.json    every venue and neighborhood with a page, for the search box, the suggestions and venues that moved
+    my-venues/whats-on.json  the names of each venue's next listings, so a keyword ("vinyl") finds the places that do it
     venues/<slug>/next.json  that venue's next events, as neighborhood_pages.week.json rows
 Neighborhoods use the week.json they already have.
 
@@ -20,6 +21,10 @@ venue has no next.json, the page looks it up in places.json, in this order (sett
     2. "quiet": a venue we still know that has nothing listed. It stays on the list and says so.
     3. a venue at the same spot (40 meters) whose name shares a real word: switched, and the page says so
     4. otherwise it stays on the list as quiet, with whatever else is at that address offered beside it
+
+Suggestions (suggest() in PAGE_JS) come from those two files, in the browser: the interests and keywords the visitor picked, else what
+the venues they follow are like, with places in or near what they follow first. The picks are kept in localStorage 'nyc_interests'
+({"i": ["comedy"], "w": ["vinyl"]}) and nowhere else.
 
 The saved copy (list-worker/, SYNC in FOLLOW_JS): the first time someone follows, hides or stars something, the browser gets a list of its
 own at /api/list, with two links. Places and starred events (My Schedule) are on the same list.
@@ -34,13 +39,38 @@ themselves (/my-venues/#add=v.bell-house,a.bushwick&hide=v.some-bar), which asks
 
 import json
 import os
+import re
+from collections import Counter
 from datetime import timedelta
 from html import escape
 
 SLUG = "my-venues"
 MAX_ROWS = 60        # of a venue's events in next.json, or all of the next FULL_DAYS if that's more; its own page has the rest
 FULL_DAYS = 14
-SUGGESTED = 8        # busy venues offered on an empty page
+TITLES = 14          # listing names per venue in whats-on.json
+# What the visitor can say they're into: key, label, the listing categories that count, and words in a listing's name that do too
+INTERESTS = (
+    ("comedy", "Comedy", {"comedy"}, r"stand-?up|comedy|improv"),
+    ("live", "Live music", {"music", "classical"}, ""),
+    ("jazz", "Jazz & blues", set(), r"jazz|blues|bebop"),
+    ("dj", "DJs & dancing", {"clubbing", "party", "nightlife", "dance"}, r"djs?|dance party|techno|disco"),
+    ("latin", "Latin nights", set(), r"salsa|bachata|cumbia|reggaeton|latin"),
+    ("theater", "Theater", {"theater"}, ""),
+    ("film", "Film", {"film"}, r"screening"),
+    ("games", "Trivia & games", {"gaming"}, r"trivia|board games?|bingo|chess|dungeons"),
+    ("art", "Art & museums", {"art"}, r"gallery|exhibition|museum"),
+    ("books", "Books & talks", {"books", "talks"}, r"poetry|book club|author|lecture"),
+    ("karaoke", "Karaoke & open mics", set(), r"karaoke|open mic"),
+    ("lgbtq", "LGBTQ+", set(), r"drag|queer|lgbtq?\+?|lesbian|gay"),
+    ("food", "Food & drink", {"food"}, r"tasting|wine|brunch"),
+    ("crafts", "Crafts & classes", {"dance class"}, r"pottery|knit\w*|crafts?|paint\w*|workshop|sewing"),
+    ("outdoors", "Outdoors & fitness", {"outdoors", "fitness"}, r"yoga|run club|hike|birding"),
+    ("markets", "Markets", {"markets"}, r"flea|greenmarket|market"),
+)
+_INTEREST_RES = {key: re.compile(rf"\b(?:{words})\b", re.I) for key, _l, _c, words in INTERESTS if words}
+# Offered as chips on the page; the Neighborhoods menu has the rest
+FIRST_HOODS = ("williamsburg", "bushwick", "east-village", "lower-east-side", "astoria", "greenpoint", "park-slope", "west-village", "bedford-stuyvesant",
+               "crown-heights", "harlem", "long-island-city-hunters-point", "hells-kitchen", "ridgewood")
 _HERE = os.path.dirname(os.path.abspath(__file__))
 
 
@@ -320,6 +350,49 @@ FOLLOW_JS = r"""// follow_pages.py: the places this browser follows, kept in loc
     else if (st.k ? onPage || since(base(st), mine()).n || Date.now() / 1000 - (st.at || 0) > FRESH : onPage && !link) api.list.ready = sync();
   })();
 
+  // --- The Neighborhoods menu in the top bar (guide_hubs.py): every neighborhood, a box to find one, and the ones you follow ---
+  var menu = document.getElementById('hood-menu'), filled = false;
+  function item(ul, slug, name) {
+    var li = document.createElement('li'), a = document.createElement('a');
+    a.href = new URL('../neighborhoods/' + slug + '/', HOME).href; a.textContent = name; li.appendChild(a); ul.appendChild(li);
+  }
+  function plainly(s) { return String(s).normalize('NFKD').toLowerCase().replace(/[\u0300-\u036f'\u2019.]/g, ''); }
+  function yours() {
+    var list = menu.querySelector('.hood-menu-list'), was = list.querySelector('.yours'), p = read(), ks = Object.keys(p).filter(function (k) { return k.charAt(0) === 'a'; });
+    if (was) was.remove(); if (!ks.length) return;
+    var s = document.createElement('section'), h = document.createElement('h3'), ul = document.createElement('ul');
+    s.className = 'yours'; h.textContent = 'You follow'; s.appendChild(h); s.appendChild(ul); list.insertBefore(s, list.firstChild);
+    ks.forEach(function (k) { item(ul, k.slice(2), p[k].n); });
+  }
+  function fill() {
+    filled = true;
+    var list = menu.querySelector('.hood-menu-list'), box = document.createElement('input'), none = document.createElement('p');
+    box.type = 'search'; box.placeholder = 'Find a neighborhood'; box.autocomplete = 'off'; box.setAttribute('aria-label', 'Find a neighborhood');
+    none.className = 'hood-menu-none'; none.hidden = true; none.textContent = 'No neighborhood by that name has events this week.'; list.appendChild(none);
+    menu.querySelector('.hood-menu-top').appendChild(box);
+    function filter() {
+      var q = plainly(box.value.trim()), any = false;
+      [].forEach.call(list.querySelectorAll('section'), function (s) {
+        var here = false; [].forEach.call(s.querySelectorAll('li'), function (li) { li.hidden = plainly(li.textContent).indexOf(q) < 0; here = here || !li.hidden; });
+        s.hidden = !here; any = any || here;
+      });
+      none.hidden = any;
+    }
+    box.addEventListener('input', filter);
+    box.addEventListener('keydown', function (e) { if (e.key === 'Enter' && box.value.trim()) { var a = list.querySelector('section:not([hidden]) li:not([hidden]) a'); if (a) a.click(); } });
+    if (window.matchMedia && matchMedia('(hover:hover)').matches) box.focus({ preventScroll: true });
+    fetch(new URL('../neighborhoods/menu.json', HOME).href).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (all) {
+      var have = {}; [].forEach.call(list.querySelectorAll('section[data-boro] a'), function (a) { have[a.getAttribute('href').replace(/\/$/, '').split('/').pop()] = 1; });
+      all.forEach(function (b) {
+        var s = [].filter.call(list.querySelectorAll('section[data-boro]'), function (x) { return x.getAttribute('data-boro') === b[0]; })[0], rest = b[1].filter(function (h) { return !have[h[0]]; });
+        if (!s || !rest.length) return;
+        var ul = document.createElement('ul'); ul.className = 'more'; s.appendChild(ul); rest.forEach(function (h) { item(ul, h[0], h[1]); });
+      });
+      filter();
+    }).catch(function () { filled = null; });   // the areas already in the menu still work
+  }
+  if (menu) menu.addEventListener('toggle', function (e) { if (e.newState !== 'open') return; yours(); if (filled === false) fill(); });
+
   paint(document); bar();
   document.dispatchEvent(new CustomEvent('follow-ready'));   // neighborhood_v2.py's "Follow all" waits for it
   window.addEventListener('storage', function (e) { if (!e.key || e.key === KEY) { paint(document); bar(); document.dispatchEvent(new CustomEvent('follow-change')); } });
@@ -335,44 +408,92 @@ def script_tag(prefix):
 # --- the page -------------------------------------------------------------------------------------------------
 
 PAGE_CSS = """
-  main { max-width:1040px; }
-  [hidden] { display:none !important; }
-  .mv-hero { padding:28px 0 4px; }
-  .mv-hero h1 { margin:0; font-family:"Iowan Old Style","Palatino Linotype",Palatino,Charter,Georgia,serif; font-weight:400; font-size:clamp(38px,6.5vw,60px); line-height:1.04; letter-spacing:-.01em; }
-  .mv-sub { color:var(--muted); font-size:16px; margin:10px 0 0; max-width:640px; }
-  .mv-row { display:flex; flex-wrap:wrap; gap:8px; margin:14px 0 0; }
-  .mv-row .chip span { font-variant-numeric:tabular-nums; }
-  .chip[aria-pressed="true"] { background:var(--fg); color:var(--bg); border-color:var(--fg); }
-  .mv-when { margin-top:18px; }
-  .mv-note, .mv-card { border:1px solid var(--border); border-radius:14px; background:var(--card); padding:16px 18px; margin:18px 0 0; }
-  .mv-note p, .mv-card p { margin:0; } .mv-card h2 { font-size:19px; margin:0 0 6px; }
-  .mv-note p + p, .mv-card p + p { margin-top:8px; }
-  .mv-card .mv-muted, .mv-muted { color:var(--muted); font-size:14px; }
-  .mv-acts { display:flex; flex-wrap:wrap; gap:10px; margin:14px 0 0; }
-  .mv-btn { display:inline-flex; align-items:center; min-height:44px; padding:0 18px; border:1px solid var(--border); border-radius:999px; background:none; color:var(--fg); font:inherit; font-size:15px; font-weight:700; cursor:pointer; text-decoration:none; }
-  .mv-btn:hover { border-color:var(--accent); }
-  .mv-btn.main { background:var(--accent); border-color:var(--accent); color:#0c0e14; } [data-theme="light"] .mv-btn.main { color:#fff; }
-  .mv-link { display:block; width:100%; box-sizing:border-box; margin:14px 0 0; padding:11px 12px; border:1px solid var(--border); border-radius:10px; background:var(--bg); color:var(--fg); font-family:inherit; font-size:16px; }
-  .mv-more { margin:0; padding:10px 0; border-top:1px solid var(--border); font-size:14px; }
-  .mv-more button, .mv-more a { color:var(--accent); background:none; border:0; padding:10px 0; font:inherit; font-weight:600; cursor:pointer; text-decoration:none; }
+  /* On top of the neighborhood pages' own styles (neighborhood_v2.py) */
+  #hood { --hood-accent-l:#2563eb; --hood-accent-d:#5d9bff; }
+  .mv-hero h1 { font-family:var(--hood-display); font-weight:700; font-size:clamp(38px,6vw,60px); letter-spacing:-.025em; line-height:1; }
+  .mv-hero .hood-deck { font-size:16px; }
+  .mv-hero .hood-hero-grid { grid-template-columns:minmax(0,1fr) minmax(260px,1fr); }
+  .mv-hero .hood-svg { height:auto; aspect-ratio:340/216; }
+  .mv-hero circle[data-only], .mv-hero path[data-only] { cursor:pointer; pointer-events:auto; }
+  .mv-acts { display:flex; flex-wrap:wrap; gap:10px; margin:16px 0 0; }
+  .mv-btn, #mv .fol { display:inline-flex; align-items:center; min-height:40px; padding:0 16px; border:1px solid var(--border); border-radius:var(--hood-radius); background:none; color:var(--fg);
+    font:inherit; font-size:14px; font-weight:600; cursor:pointer; text-decoration:none; }
+  #mv .fol { border-color:var(--hood-accent); }
+  .mv-btn:hover { border-color:var(--hood-accent); color:var(--hood-accent); }
+  .mv-btn.main { background:var(--fg); border-color:var(--fg); color:var(--bg); }
+  .mv-btn.main:hover { background:var(--hood-accent); border-color:var(--hood-accent); color:var(--bg); }
+
+  /* What you follow: a name to look at just that place, a cross to stop following it */
+  .mv-chips { display:flex; flex-wrap:wrap; gap:8px; padding:14px 0; }
+  .mv-chips:empty { display:none; }
+  .mv-place { display:inline-flex; align-items:stretch; max-width:100%; border:1px solid var(--border); border-radius:var(--hood-radius); background:var(--card); }
+  .mv-place button { display:inline-flex; align-items:center; gap:8px; min-width:0; min-height:36px; padding:0 11px; border:0; background:none; color:var(--fg); font:inherit; font-size:13.5px; font-weight:600; cursor:pointer; }
+  .mv-place i { flex:none; width:9px; height:9px; border-radius:2px; background:var(--c); } .mv-place .venue { border-radius:50%; }
+  .mv-place b { min-width:0; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .mv-place small { color:var(--muted); font-family:var(--hood-mono); font-size:11.5px; font-weight:400; white-space:nowrap; }
+  .mv-place .x { flex:none; justify-content:center; width:34px; padding:0; border-left:1px solid var(--border); color:var(--muted); font-size:17px; font-weight:400; }
+  .mv-place .x:hover { background:color-mix(in srgb, #e5484d 16%, transparent); color:var(--fg); }
+  .mv-place:has([aria-pressed="true"]) { border-color:var(--fg); box-shadow:inset 0 -2px 0 var(--c); }
+  .mv-place.quiet b { color:var(--muted); font-weight:500; }
+  .mv-place.more button { color:var(--muted); }
+  .mv-when { border-bottom:1px solid var(--border); }
+
+  .mv-h2 { font-family:var(--hood-display); font-weight:600; font-size:23px; line-height:1.2; margin:0; }
+  .mv-h3 { font-size:15px; font-weight:600; margin:22px 0 10px; }
+  .mv-muted, .mv-left { color:var(--muted); font-size:14px; } .mv-left { margin:14px 0 0; } .mv-left a { color:var(--hood-accent); }
+  .mv-note, .mv-card { border:1px solid var(--border); border-radius:var(--hood-radius); background:var(--card); padding:16px 18px; margin:18px 0 0; }
+  .mv-note p, .mv-card p { margin:0; } .mv-note p + p, .mv-card p + p { margin-top:8px; }
+  .mv-card h2 { font-size:19px; margin:0 0 6px; }
+
+  .mv-add { margin:16px 0 26px; padding:20px 22px 24px; border:1px solid var(--border); border-radius:var(--hood-radius); background:var(--card); }
+  .mv-head { display:flex; justify-content:space-between; align-items:center; gap:12px; }
+  .mv-close { width:44px; height:44px; margin:-10px -14px -10px 0; border:0; background:none; color:var(--muted); font:inherit; font-size:22px; cursor:pointer; }
+  .mv-find { width:100%; box-sizing:border-box; min-height:48px; margin:10px 0 0; padding:0 2px; border:0; border-bottom:1.5px solid var(--hood-rule); border-radius:0; background:none; color:var(--fg); font:inherit; font-size:17px; }
+  .mv-find:focus { outline:none; border-bottom-color:var(--hood-accent); box-shadow:0 1px 0 var(--hood-accent); }
+  .mv-picks { display:flex; flex-wrap:wrap; gap:8px; }
+  .mv-picks .chip { min-height:36px; padding:0 12px; font-size:13.5px; }
+  .mv-picks .chip[aria-pressed="true"] { background:var(--fg); border-color:var(--fg); color:var(--bg); }
+  .mv-picks .chip[aria-pressed="true"] span { color:inherit; }
+  .mv-sugs { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:12px; }
+  .mv-sug { display:flex; flex-direction:column; gap:5px; padding:14px 15px; border:1px solid var(--border); border-radius:var(--hood-radius); background:var(--bg); }
+  .mv-sug h3 { margin:0; font-size:16px; line-height:1.28; } .mv-sug h3 a { color:var(--fg); text-decoration:none; } .mv-sug h3 a:hover { text-decoration:underline; }
+  .mv-sug p { margin:0; font-size:13.5px; line-height:1.45; color:var(--muted); }
+  .mv-sug .why { color:var(--hood-accent); font-weight:600; font-size:13px; }
+  .mv-sug .on { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; }
+  .mv-sug .fol { align-self:flex-start; margin-top:auto; }
+  .mv-sug .on + .fol, .mv-sug .why + .fol { margin-top:auto; }
+  .mv-again { margin:14px 0 0; }
+
+  .mv-more { margin:0; padding:10px 0; font-size:14px; }
+  .mv-more button { color:var(--hood-accent); background:none; border:0; padding:10px 0; font:inherit; font-weight:600; cursor:pointer; }
   .mv-later { display:flex; justify-content:center; margin:26px 0 0; }
-  .mv-manage { margin:44px 0 0; }
-  .mv-manage > h2 { font-family:"Iowan Old Style","Palatino Linotype",Palatino,Charter,Georgia,serif; font-weight:400; font-size:28px; margin:0; }
-  .mv-places { list-style:none; margin:14px 0 0; padding:0; }
-  .mv-places li { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:4px 14px; align-items:center; padding:12px 0; border-top:1px solid var(--border); }
+  .mv-sec { margin:46px 0 0; padding-top:14px; border-top:2px solid var(--hood-rule); }
+  .mv-places { list-style:none; margin:8px 0 0; padding:0; }
+  .mv-places li { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:4px 14px; align-items:center; padding:11px 0; border-bottom:1px solid var(--border); }
+  #mv-places { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:32px; }
+  #mv-places li { padding-left:14px; box-shadow:inset 3px 0 0 -0px var(--c, transparent); }
+  .mv-places b { font-size:15px; font-weight:600; }
   .mv-places b a { color:var(--fg); text-decoration:none; } .mv-places b a:hover { text-decoration:underline; }
-  .mv-places small { display:block; color:var(--muted); font-size:13.5px; margin-top:2px; }
-  .mv-places small a { color:var(--accent); }
+  .mv-places small { display:block; color:var(--muted); font-size:13.5px; margin-top:2px; } .mv-places small a { color:var(--hood-accent); }
+  #mv .fol[data-remove][aria-pressed="true"] { padding:0 10px; border-color:transparent; background:none; color:var(--muted); font-weight:500; }
+  #mv .fol[data-remove][aria-pressed="true"]:hover { color:var(--fg); text-decoration:underline; text-underline-offset:3px; }
+  #mv-keepword { justify-self:start; }
   .mv-btns { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:0 4px; }
-  .mv-card h3 { font-size:16px; margin:22px 0 4px; }
-  .mv-card .mv-end { display:flex; flex-wrap:wrap; gap:0 18px; margin:16px 0 0; font-size:14px; }
+
+  .mv-keep { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px 40px; }
+  .mv-keep .mv-h2, .mv-keep .wide { grid-column:1/-1; } .mv-keep p { margin:0; } .mv-keep h3 { margin:0 0 6px; font-size:15px; font-weight:600; }
+  .mv-link { display:block; width:100%; box-sizing:border-box; margin:12px 0 0; padding:10px 11px; border:1px solid var(--border); border-radius:var(--hood-radius); background:var(--card); color:var(--fg); font-family:var(--hood-mono); font-size:16px; }
+  .mv-keep .mv-acts { margin-top:10px; }
+  .mv-end { display:flex; flex-wrap:wrap; gap:0 18px; font-size:14px; }
   .mv-end button, .mv-end a { color:var(--muted); background:none; border:0; padding:10px 0; font:inherit; text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
   .mv-end button:hover, .mv-end a:hover { color:var(--fg); }
-  .mv-left a { color:var(--accent); }
-  .mv-left { color:var(--muted); font-size:14px; margin:14px 0 0; }
-  .mv-find { font:inherit; font-size:16px; min-height:46px; padding:0 16px; border-radius:999px; width:min(440px,100%); box-sizing:border-box; border:1px solid var(--border); background:var(--card); color:var(--fg); margin:12px 0 0; }
-  .mv-foot { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:18px; margin:32px 0 0; } .mv-foot .mv-card { margin:0; }
-  @media (max-width:760px) { .mv-foot { grid-template-columns:minmax(0,1fr); } .chip { min-height:40px; } .mv-chips { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; } .mv-chips .chip { flex:0 0 auto; } }
+  @media (max-width:760px) {
+    .mv-hero .hood-hero-grid, #mv-places, .mv-keep { grid-template-columns:minmax(0,1fr); }
+    .mv-add { padding:16px 16px 20px; }
+    .mv-place button, .mv-picks .chip { min-height:44px; } .mv-place .x { width:42px; } .mv-btn, #mv .fol { min-height:44px; }
+    #mv .mv-chips { flex-wrap:nowrap; margin:0 -16px; padding:12px 16px; overflow-x:auto; scrollbar-width:none; } .mv-chips::-webkit-scrollbar { display:none; } .mv-place { flex:0 0 auto; max-width:78vw; }
+    #mv-sugs2 { display:flex; overflow-x:auto; scrollbar-width:none; margin:0 -16px; padding:0 16px; } #mv-sugs2 .mv-sug { flex:0 0 74%; box-sizing:border-box; }
+  }
 """
 
 PAGE_JS = r"""<script>
@@ -381,8 +502,11 @@ var root=document.getElementById('mv'), F=window.nycFollow; if(!root||!F) return
 var base='../', list=document.getElementById('mv-list'), DAYS=10, PER_VENUE=3, PER_AREA=5;
 var shared=null;   // the places on somebody else's view-only list, while looking at one
 function all(){return shared||F.all();}
-var data={}, state={}, when='all', only='', days=DAYS, opened={}, places=null, notes=[];
+var data={}, state={}, when='all', only='', free=false, days=DAYS, opened={}, places=null, notes=[], unfolded=false;
+var shapes=null, colors={};
+function hoodHref(s){return base+'neighborhoods/'+s+'/';}
 __ROW_JS__
+__MAP_JS__
 __INFO_JS__
 function $(id){return document.getElementById(id);}
 function el(tag,cls,text){var n=document.createElement(tag); if(cls) n.className=cls; if(text) n.textContent=text; return n;}
@@ -464,7 +588,7 @@ function collect(){
   var F0=all(), keys=Object.keys(F0).filter(function(k){return !only||k===only;}).sort(function(a,b){return (a.charAt(0)==='a')-(b.charAt(0)==='a');});
   var t=today(), we=weekend(), now=Date.now()/1000, seen={}, by={}, n=0, left=0;
   keys.forEach(function(k){(data[k]?data[k].rows:[]).forEach(function(r){
-    if(seen[r.id]||over(r,now)||!inWhen(liveDay(r,t),t,we)) return;
+    if(seen[r.id]||over(r,now)||!inWhen(liveDay(r,t),t,we)||(free&&!r.f)) return;
     seen[r.id]=1; if(hid(r)){left++; return;}
     n++; var day=by[r.d]||(by[r.d]={}); (day[k]||(day[k]=[])).push(r);});});
   return {by:by,n:n,left:left,names:F0};
@@ -472,7 +596,8 @@ function collect(){
 function draw(){
   var P=all(), keys=Object.keys(P), got=collect(), dates=Object.keys(got.by).sort(), html='';
   if(only&&!P[only]){only=''; return draw();}
-  $('mv-empty').hidden=!!keys.length||!!importing; $('mv-main').hidden=!keys.length; $('mv-foot').hidden=!!importing||!!shared; $('mv-shared').hidden=!shared;
+  tint(keys);
+  $('mv-empty').hidden=!!keys.length||!!importing; $('mv-adding').hidden=!$('mv-empty').hidden; $('mv-main').hidden=!keys.length; panel(keys); $('mv-foot').hidden=!!importing||!!shared; $('mv-shared').hidden=!shared;
   $('mv-title').textContent=shared?'A shared list':'My venues'; $('mv-places-title').textContent=shared?'Places on this list':'Places you follow';
   dates.slice(0,days).forEach(function(d){
     var dt=new Date(d+'T12:00:00Z'), rows=[], more=[];
@@ -482,11 +607,11 @@ function draw(){
         var keep=area?rs.slice().sort(function(a,b){return (b.q||0)-(a.q||0);}).slice(0,cap):rs.slice(0,cap);
         more.push([id,rs.length-cap,P[k].n]); rs=keep;
       }
-      rs.forEach(function(r){rows.push([r,area&&!only?P[k].n:'']);});
+      rs.forEach(function(r){rows.push([r,area&&!only?P[k].n:'',{stripe:keys.length>1&&!only,accent:colorOf(k)}]);});
     });
     rows.sort(function(a,b){return a[0].t<b[0].t?-1:a[0].t>b[0].t?1:0;});
     html+='<section class="day" data-day="'+esc(d)+'"><h2>'+dt.toLocaleDateString('en-US',{weekday:'long',timeZone:'UTC'})+'<span>'+dt.toLocaleDateString('en-US',{month:'long',day:'numeric',timeZone:'UTC'})+'</span></h2><ul class="evs">'
-      +rows.map(function(x){return row(x[0],x[1]);}).join('')+'</ul>'
+      +rows.map(function(x){return row(x[0],x[1],x[2]);}).join('')+'</ul>'
       +(more.length?'<p class="mv-more">'+more.map(function(m){return '<button type="button" data-open="'+esc(m[0])+'">'+m[1]+' more '+(m[0].charAt(10)==='a'?'in ':'at ')+esc(m[2])+'</button>';}).join(' · ')+'</p>':'')+'</section>';
   });
   list.innerHTML=html;
@@ -495,21 +620,82 @@ function draw(){
   hiddenList();
   var span={all:'coming up',today:'today',weekend:'this weekend',week:'in the next 7 days'}[when];
   var vs=keys.filter(function(k){return k.charAt(0)==='v';}).length, as=keys.length-vs;
-  $('mv-sub').textContent=!keys.length?'':busy&&!got.n?'Loading what\u2019s coming up\u2026':!got.n?'':plural(got.n,'event')+' '+span+(only?' '+(only.charAt(0)==='a'?'in ':'at ')+P[only].n:' at '+[vs?plural(vs,'venue'):'',as?plural(as,'neighborhood'):''].filter(Boolean).join(' and ')+(shared?' on this list':' you follow'))+'.';
+  $('mv-sub').textContent=!keys.length?(importing?'':'Follow the neighborhoods and venues you care about, and this page becomes their calendar. There\u2019s no account to make.'):busy&&!got.n?'Loading what\u2019s coming up\u2026':!got.n?'':plural(got.n,free?'free event':'event')+' '+span+(only?' '+(only.charAt(0)==='a'?'in ':'at ')+P[only].n:' at '+[vs?plural(vs,'venue'):'',as?plural(as,'neighborhood'):''].filter(Boolean).join(' and ')+(shared?' on this list':' you follow'))+'.';
   $('mv-none').hidden=!!got.n||!keys.length||!!busy; list.setAttribute('aria-busy',busy?'true':'false');
-  $('mv-none').textContent=when==='all'?'Nothing is listed at '+(only?P[only].n:shared?'the places on this list':'the places you follow')+' right now. New dates show up here as soon as they\u2019re announced.':'Nothing '+span+' at '+(only?P[only].n:shared?'the places on this list':'the places you follow')+'. Try a longer stretch.';
-  var chips='<button type="button" class="chip" data-only="" aria-pressed="'+(!only)+'">All places</button>'+keys.filter(function(k){return state[k]==='ok';}).map(function(k){
-    return '<button type="button" class="chip" data-only="'+esc(k)+'" aria-pressed="'+(k===only)+'">'+esc(P[k].n)+'</button>';}).join('');
-  $('mv-chips').innerHTML=keys.length>1?chips:'';
+  $('mv-none').textContent=free?'Nothing free is listed '+(when==='all'?'':span+' ')+'at '+(only?P[only].n:shared?'the places on this list':'the places you follow')+'.':when==='all'?'Nothing is listed at '+(only?P[only].n:shared?'the places on this list':'the places you follow')+' right now. New dates show up here as soon as they\u2019re announced.':'Nothing '+span+' at '+(only?P[only].n:shared?'the places on this list':'the places you follow')+'. Try a longer stretch.';
+  chips(P,keys);
   document.querySelectorAll('[data-when]').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-when')===when);});
+  $('mv-free').setAttribute('aria-pressed',free);
+  drawMap(P,keys); suggest();
   manage(P,keys);
   var box=$('mv-note'); box.hidden=!notes.length; box.textContent=''; notes.forEach(function(t){box.appendChild(el('p','',t));});
   saving();
 }
-function manage(P,keys){
-  var ul=$('mv-places'), now=Date.now()/1000; ul.textContent='';
+function isLight(){return document.documentElement.getAttribute('data-theme')==='light';}
+// Each followed neighborhood has the color of its own page, unless one before it is too close to that. Venues are in the text color.
+function tint(keys){
+  var i=isLight()?0:1, used=[]; colors={};
+  function gap(c){return used.reduce(function(m,u){return Math.min(m,apart(c,u));},999);}
   keys.forEach(function(k){
-    var li=el('li'), b=el('b'), a=el('a','',P[k].n), left=el('div'), s=el('small'), rows=(data[k]?data[k].rows:[]).filter(function(r){return !over(r,now)&&liveDay(r,today())>=today()&&!hid(r);});
+    var h=k.charAt(0)==='a'&&shapes&&shapes.hoods[k.slice(2)]; if(!h) return;
+    var c=h.a[i]; if(gap(c)<70) SPARE.forEach(function(p){if(gap(p[i])>gap(c)) c=p[i];});
+    used.push(c); colors[k]=c;
+  });
+}
+function colorOf(k){return colors[k]||(k.charAt(0)==='a'?'var(--hood-accent)':'var(--fg)');}
+function upcoming(k){var now=Date.now()/1000, t=today(); return (data[k]?data[k].rows:[]).filter(function(r){return !over(r,now)&&liveDay(r,t)>=t&&!hid(r);});}
+function chips(P,keys){
+  var box=$('mv-chips'), had=box.contains(document.activeElement)?document.activeElement:null, at=had?[].indexOf.call(box.querySelectorAll('button'),had):-1, CAP=14;
+  function one(k){
+    var n=state[k]==='ok'?data[k].n-data[k].rows.filter(hid).length:0;
+    return '<span class="mv-place'+(state[k]==='quiet'?' quiet':'')+'" style="--c:'+colorOf(k)+'"><button type="button" data-only="'+esc(k)+'" aria-pressed="'+(k===only)+'"><i'+(k.charAt(0)==='v'?' class="venue"':'')+'></i><b>'+esc(P[k].n)+'</b>'
+      +(n?'<small>'+n.toLocaleString('en-US')+'</small>':state[k]==='quiet'?'<small>none listed</small>':'')+'</button>'
+      +(shared?'':'<button type="button" class="x" data-drop="'+esc(k)+'" aria-label="Stop following '+esc(P[k].n)+'" title="Stop following">\u00d7</button>')+'</span>';
+  }
+  var some=unfolded||keys.length<=CAP+2?keys:keys.slice(0,CAP); if(only&&some.indexOf(only)<0) some=some.concat(only);
+  box.innerHTML=!keys.length?'':(keys.length>1?'<span class="mv-place" style="--c:var(--fg)"><button type="button" data-only="" aria-pressed="'+(!only)+'">Everything</button></span>':'')+some.map(one).join('')
+    +(some.length<keys.length?'<span class="mv-place more"><button type="button" id="mv-unfold">'+(keys.length-some.length)+' more</button></span>':'');
+  if(had){var bs=box.querySelectorAll('button'); (bs[Math.min(at,bs.length-1)]||$('mv-open')).focus({preventScroll:true});}
+}
+
+// The map: what you follow, on what's around it. An area you don't follow yet can be picked there.
+var mapKey='';
+function drawMap(P,keys){
+  if(!shapes) return;
+  var H=shapes.hoods, act=keys.filter(function(k){return k.charAt(0)==='a'&&H[k.slice(2)];}).map(function(k){return k.slice(2);}), dots=[];
+  keys.forEach(function(k){var ll=k.charAt(0)==='v'&&String((data[k]&&data[k].ll)||P[k].ll||'').split(',').map(Number); if(ll&&ll[0]&&ll[1]) dots.push([ll[1],ll[0],k]);});
+  var key=[isLight(),only,act.join('+'),dots.join(';'),!!shared].join('|'); if(key===mapKey) return; mapKey=key;
+  var W=340, T=216, b=[999,999,-999,-999], city=!act.length&&!dots.length;
+  function fit(p){b[0]=Math.min(b[0],p[0]); b[1]=Math.min(b[1],p[1]); b[2]=Math.max(b[2],p[0]); b[3]=Math.max(b[3],p[1]);}
+  if(city) ['manhattan','brooklyn','queens','bronx'].forEach(function(x){(shapes.boroughs[x]||[]).forEach(function(r){r.forEach(fit);});});
+  act.forEach(function(s){H[s].p.forEach(function(r){r.forEach(fit);});}); dots.forEach(fit);
+  var cos=Math.cos((b[1]+b[3])/2*Math.PI/180), w=Math.max((b[2]-b[0])*cos,.012), h=Math.max(b[3]-b[1],.008), z=city?.96:.74, sc=Math.min(W*z/w,T*z/h), mx=(b[0]+b[2])/2, my=(b[1]+b[3])/2;
+  function proj(p){return [(W/2+(p[0]-mx)*cos*sc).toFixed(1),(T/2-(p[1]-my)*sc).toFixed(1)];}
+  function unproj(x,y){return [mx+(x-W/2)/(cos*sc),my-(y-T/2)/sc];}
+  if(city){sc=T/h*1.32; my-=h*.03;}   // closer in, where most of the events are
+  function path(r){return 'M'+r.map(function(p){return proj(p).join(',');}).join('L')+'Z';}
+  var names=[];
+  act.forEach(function(s){   // its name where it fits: whole, or a nickname, or not at all when another name is there
+    var q=areaBox(s), c=proj([(q[0]+q[2])/2,(q[1]+q[3])/2]), wide=(q[2]-q[0])*cos*sc;
+    [H[s].s,H[s].k].some(function(t,i){var half=String(t||'').length*2.7+3; if(!t||(!i&&H[s].k&&half*2>wide*1.5)||names.some(function(n){return Math.abs(n[0]-c[0])<n[2]+half&&Math.abs(n[1]-c[1])<12;})) return false; names.push([+c[0],+c[1],half,t]); return true;});
+  });
+  var near=around(act,proj,unproj,W,T,names.map(function(n){return n.slice(0,3);}).concat(dots.map(function(d){var p=proj(d); return [+p[0],+p[1],5];}))), dim=function(k){return only&&only!==k;};
+  $('mv-map').innerHTML='<svg class="hood-svg" viewBox="0 0 '+W+' '+T+'" role="img" aria-label="Map of '+(city?'New York City':'the places on this page')+'">'+near[0]
+    +act.map(function(s){var k='a:'+s, c=colorOf(k); return H[s].p.map(function(r){return '<path data-only="'+esc(k)+'" d="'+path(r)+'" fill="color-mix(in srgb, '+c+' '+(dim(k)?8:26)+'%, var(--card))" stroke="'+c+'" stroke-width="1.8" stroke-linejoin="round"><title>'+esc(H[s].n)+'</title></path>';}).join('');}).join('')
+    +(city?[].map.call(root.querySelectorAll('[data-hood]'),function(b){   // nothing followed yet: the areas offered below, in their own colors
+      var s=b.getAttribute('data-hood'), h=H[s], c=h&&h.a[isLight()?0:1]; if(!h) return ''; 
+      return '<g data-map-add="'+esc(s)+'" data-name="'+esc(h.n)+'"><title>'+esc(h.n)+'</title><path d="'+h.p.map(path).join('')+'" fill="color-mix(in srgb, '+c+' 34%, var(--card))" stroke="'+c+'" stroke-width="1.1" stroke-linejoin="round"/></g>';}).join(''):'')
+    +near[1]+dots.map(function(d){var p=proj(d); return '<circle data-only="'+esc(d[2])+'" cx="'+p[0]+'" cy="'+p[1]+'" r="'+(only===d[2]?6:4.2)+'" fill="var(--fg)" fill-opacity="'+(dim(d[2])?.35:1)+'" stroke="var(--card)" stroke-width="1.4"><title>'+esc(P[d[2]].n)+'</title></circle>';}).join('')
+    +names.map(function(n){return '<text x="'+n[0]+'" y="'+(n[1]+3)+'" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="8.5" font-weight="600" fill="var(--fg)" style="pointer-events:none;paint-order:stroke;stroke:var(--card);stroke-width:2.5px">'+esc(n[3].toUpperCase())+'</text>';}).join('')
+    +'</svg><div class="hood-map-cap"><span>'+(shared?'On this list':city?'Pick your neighborhood':'Pick an area to follow it')+'</span><span>'+(city?'NYC':[act.length?plural(act.length,'area'):'',dots.length?plural(dots.length,'venue'):''].filter(Boolean).join(' \u00b7 '))+'</span></div>';
+}
+fetch(base+'neighborhoods/shapes.json').then(function(r){if(!r.ok) throw 0; return r.json();}).then(function(d){shapes=d; draw();}).catch(function(){$('mv-map').hidden=true; root.querySelector('.hood-hero-grid').classList.add('no-map');});
+new MutationObserver(function(){draw();}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+
+function manage(P,keys){
+  var ul=$('mv-places'); ul.textContent='';
+  keys.forEach(function(k){
+    var li=el('li'), b=el('b'), a=el('a','',P[k].n), left=el('div'), s=el('small'), rows=upcoming(k); li.style.setProperty('--c',colorOf(k));
     if(state[k]==='quiet'&&k.charAt(0)==='v') b.textContent=P[k].n; else {a.href=hrefOf(k); b.appendChild(a);}
     if(state[k]==='loading') s.textContent='Loading\u2026';
     else if(state[k]==='failed') s.textContent='Couldn\u2019t load this one. Reload the page to try again.';
@@ -528,31 +714,120 @@ function fol(k,name,ll,remove){var b=el('button','fol'); b.type='button'; b.setA
   var on=F.has(k); b.setAttribute('aria-pressed',on); b.setAttribute('aria-label',(remove&&on?'Remove ':'Follow ')+name); b.textContent=on?(remove?'Remove':'\u2665 Following'):'\u2661 Follow'; return b;}
 
 document.addEventListener('click',function(ev){
-  var b=ev.target.closest&&ev.target.closest('button'); if(!b||!root.contains(b)) return;
+  var b=ev.target.closest&&ev.target.closest('button, [data-only], [data-map-add]'); if(!b||!root.contains(b)) return;
   if(b.hasAttribute('data-when')){when=b.getAttribute('data-when'); days=DAYS; draw();}
-  else if(b.hasAttribute('data-only')){only=b.getAttribute('data-only'); days=DAYS; draw();}
+  else if(b.hasAttribute('data-only')){var o=b.getAttribute('data-only'); only=o===only?'':o; days=DAYS; draw();}
+  else if(b.hasAttribute('data-map-add')){if(shared||ev.metaKey||ev.ctrlKey||ev.shiftKey) return; ev.preventDefault(); flip('a:'+b.getAttribute('data-map-add'),b.getAttribute('data-name'));}
+  else if(b.hasAttribute('data-drop')){var k=b.getAttribute('data-drop'); if(F.has(k)) flip(k,F.all()[k].n);}
+  else if(b.hasAttribute('data-hood')) flip('a:'+b.getAttribute('data-hood'),b.getAttribute('data-name'));
+  else if(b.hasAttribute('data-into')) into('i',b.getAttribute('data-into'));
+  else if(b.hasAttribute('data-word')){into('w',b.getAttribute('data-word')); if(b.id==='mv-keepword'){find.value=''; search();}}
+  else if(b.id==='mv-open'||b.hasAttribute('data-open-add')){adding=b.id!=='mv-open'||!adding; draw(); if(adding){$('mv-add').scrollIntoView({block:'nearest'}); if(matchMedia('(hover:hover)').matches) find.focus({preventScroll:true});}}
+  else if(b.id==='mv-shut'){adding=false; draw(); $('mv-open').focus();}
+  else if(b.id==='mv-free'){free=!free; days=DAYS; draw();}
+  else if(b.id==='mv-golink') $('mv-foot').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});   // not a # link: the list's key is there
+  else if(b.id==='mv-unfold'){unfolded=true; draw();}
+  else if(b.id==='mv-again'){skip+=SHOWN; suggest();}
   else if(b.hasAttribute('data-open')){opened[b.getAttribute('data-open')]=1; draw();}
   else if(b.id==='mv-later-btn'){days+=DAYS; draw();}
 });
 document.addEventListener('follow-change',function(){start(); search();});
 
-// Search every venue and neighborhood
+// Follow or stop following, with a message that can undo it
+function flip(k,name){
+  if(F.has(k)){var rec=F.remove(k); F.toast('Stopped following '+name+'.','Undo',function(){var back={}; back[k]=rec; F.put(back);});}
+  else {F.add(k,name,''); F.toast('Following '+name+'.');}
+}
+
+// --- Adding places: the panel, the visitor's interests and what they lead to ---
+var adding=false, skip=0, SHOWN=6, whats=null, LABELS={}, PICKED='nyc_interests', picked=(function(){
+  var d=null; try{d=JSON.parse(localStorage.getItem(PICKED));}catch(e){}
+  function part(k){return d&&Array.isArray(d[k])?d[k].filter(function(x){return typeof x==='string'&&x;}).slice(0,20):[];} return {i:part('i'),w:part('w')};})();
+root.querySelectorAll('[data-into]').forEach(function(b){LABELS[b.getAttribute('data-into')]=b.textContent;});
+picked.i=picked.i.filter(function(i){return LABELS[i];});
+function into(part,x){
+  var at=picked[part].indexOf(x); if(at<0) picked[part].push(x); else picked[part].splice(at,1);
+  try{localStorage.setItem(PICKED,JSON.stringify(picked));}catch(e){} skip=0; draw();
+}
+function loadWhats(){
+  if(!whats) whats=fetch('whats-on.json').then(function(r){if(!r.ok) throw 0; return r.json();}).catch(function(){whats=null; return {};});
+  return whats;
+}
+function panel(keys){
+  var open=!shared&&!importing&&(adding||!keys.length);
+  $('mv-add').hidden=!open; $('mv-shut').hidden=!keys.length; $('mv-open').hidden=!!shared||!keys.length; $('mv-open').setAttribute('aria-expanded',open);
+  $('mv-also').hidden=open||!keys.length||!!shared;
+  root.querySelectorAll('[data-hood]').forEach(function(b){var on=F.has('a:'+b.getAttribute('data-hood')); b.setAttribute('aria-pressed',on); b.textContent=(on?'\u2665 ':'+ ')+b.getAttribute('data-name');});
+  root.querySelectorAll('[data-into]').forEach(function(b){b.setAttribute('aria-pressed',picked.i.indexOf(b.getAttribute('data-into'))>=0);});
+  var box=$('mv-words'); box.textContent='';
+  picked.w.forEach(function(w){var b=el('button','chip','\u201c'+w+'\u201d '); b.type='button'; b.setAttribute('data-word',w); b.setAttribute('aria-pressed','true'); b.setAttribute('aria-label','Remove the keyword '+w); b.appendChild(el('span','','\u00d7')); box.appendChild(b);});
+}
+function starts(text,q){var t=' '+plain(text).join(' '); return q.every(function(w){return t.indexOf(' '+w)>=0;});}
+function titled(titles,q){return (titles||[]).filter(function(t){return starts(t,q);});}
+// Venues worth following, best first: [venue, why]
+function rank(P,W){
+  var mine=P.v.filter(function(v){return F.has('v:'+v[0]);}), like={}, H=F.hidden(), chose=picked.i.length+picked.w.length;
+  mine.forEach(function(v){(v[5]||'').split(' ').filter(Boolean).forEach(function(t){like[t]=(like[t]||0)+1/mine.length;});});   // how much of what they follow does it
+  var areas=Object.keys(F.all()).filter(function(k){return k.charAt(0)==='a'&&shapes&&shapes.hoods[k.slice(2)];}).map(function(k){return k.slice(2);});
+  var out=P.v.filter(function(v){return v[3]>1&&!F.has('v:'+v[0])&&!H['v:'+v[0]];}).map(function(v){
+    var tags=(v[5]||'').split(' ').filter(Boolean), why=[], hit=false, s=Math.log(1+v[3])/Math.LN10, p=String(v[4]||'').split(',').map(Number), where='';
+    picked.w.forEach(function(w){var q=plain(w), t=titled(W[v[0]],q); if(t.length||starts(v[1]+' '+v[2],q)){s+=4; hit=true; why.push('\u201c'+w+'\u201d');}});
+    picked.i.forEach(function(i){var at=tags.indexOf(i); if(at>=0){s+=3.4-Math.min(at,3)*.6; hit=true; why.push(LABELS[i]);}});
+    if(chose&&!hit) return null;
+    if(!chose){var best=tags.slice(0,2).filter(function(t){return like[t];}).sort(function(a,b){return like[b]-like[a];})[0]; if(best){s+=2.5*like[best]; why.push(LABELS[best]);}}
+    if(p[0]&&p[1]){
+      areas.some(function(a){if(!inArea(a,[p[1],p[0]])) return false; where='in '+shapes.hoods[a].s; return true;});
+      if(where) s+=3; else {var by=mine.filter(function(m){return meters(m[4],v[4])<700;})[0]; if(by){s+=1.5; where='near '+by[1];}}
+    }
+    if(where) why.push(where);
+    return [v,why.join(', '),s,tags[0]||''];
+  }).filter(Boolean).sort(function(a,b){return b[2]-a[2];});
+  // Without a pick, not six comedy clubs in a row: each more of one kind counts for a little less
+  var got=[], kinds={}, pool=out.slice(0,60);
+  while(pool.length){var top=0, val=-1e9; pool.forEach(function(x,i){var y=x[2]-(chose?0:(kinds[x[3]]||0)*.9); if(y>val){val=y; top=i;}}); var x=pool.splice(top,1)[0]; kinds[x[3]]=(kinds[x[3]]||0)+1; got.push(x);}
+  return got;
+}
+function card(x,W){
+  var v=x[0], a=el('article','mv-sug'), h=el('h3'), n=el('a','',v[1]), words=picked.w.map(plain), t=W[v[0]]||[];
+  var on=t.filter(function(y){return words.some(function(q){return starts(y,q);});}); on=on.concat(t.filter(function(y){return on.indexOf(y)<0;})).slice(0,2);
+  n.href=hrefOf('v:'+v[0]); h.appendChild(n); a.appendChild(h); a.appendChild(el('p','',v[2]));
+  a.appendChild(el('p','why',x[1]?x[1].charAt(0).toUpperCase()+x[1].slice(1):plural(v[3],'event')+' coming up'));
+  if(on.length) a.appendChild(el('p','on',on.join(' \u00b7 ')));
+  a.appendChild(fol('v:'+v[0],v[1],v[4])); return a;
+}
+var turn=0;
+function suggest(){
+  if(shared||importing) return; var mineTurn=++turn;
+  Promise.all([loadPlaces(),loadWhats()]).then(function(got){
+    if(mineTurn!==turn) return; var P=got[0], W=got[1], box=$('mv-sugs'), few=$('mv-sugs2'); box.textContent=few.textContent='';
+    if(!P){$('mv-again').hidden=true; box.appendChild(el('p','mv-muted','Suggestions couldn\u2019t load. Try again in a moment.')); $('mv-also').hidden=true; return;}
+    var all=rank(P,W); if(skip>=all.length) skip=0;
+    all.slice(skip,skip+SHOWN).forEach(function(x){box.appendChild(card(x,W));}); all.slice(0,3).forEach(function(x){few.appendChild(card(x,W));});
+    $('mv-again').hidden=all.length<=SHOWN; if(!all.length){$('mv-also').hidden=true; box.appendChild(el('p','mv-muted','No other places match right now. Try another interest or keyword.'));}
+  });
+}
+
+// Search every venue and neighborhood by name, then by what's on
 var find=$('mv-find'), hits=$('mv-hits');
 function plain(s){return String(s||'').normalize('NFKD').toLowerCase().replace(/[\u0300-\u036f'\u2019\u2018`]/g,'').match(/[a-z0-9]+/g)||[];}
 function search(){
-  var q=plain(find.value); if(!q.length){hits.textContent=''; return;}
-  loadPlaces().then(function(P){
-    hits.textContent='';
-    if(!P){hits.appendChild(el('li','mv-muted','The list of places couldn\u2019t load. Try again in a moment.')); return;}
+  var q=plain(find.value), said=find.value.trim(); if(!q.length){hits.textContent=''; return;}
+  Promise.all([loadPlaces(),loadWhats()]).then(function(got){
+    if(find.value.trim()!==said) return;
+    var P=got[0], W=got[1]; hits.textContent='';
+    if(!P){hits.appendChild(el('li','mv-muted','The list of places couldn’t load. Try again in a moment.')); return;}
     var all=P.a.map(function(a){return ['a:'+a[0],a[1],'Neighborhood in '+a[2],a[3],''];}).concat(P.v.map(function(v){return ['v:'+v[0],v[1],v[2],v[3],v[4]];}));
-    var ok=all.filter(function(x){var t=' '+plain(x[1]).join(' '); return q.every(function(w){return t.indexOf(' '+w)>=0;});}).sort(function(a,b){return b[3]-a[3];}).slice(0,6);
-    if(!ok.length) hits.appendChild(el('li','mv-muted','No venue or neighborhood by that name has events listed.'));
-    ok.forEach(function(x){var li=el('li'), d=el('div'), b=el('b'), a=el('a','',x[1]); a.href=hrefOf(x[0]); b.appendChild(a); d.appendChild(b);
-      d.appendChild(el('small','',[x[2],plural(x[3],'event')].filter(Boolean).join(' · '))); li.appendChild(d);
+    var ok=all.filter(function(x){return starts(x[1],q);}).sort(function(a,b){return b[3]-a[3];}).slice(0,6), named={}; ok.forEach(function(x){named[x[0]]=1;});
+    var does=all.map(function(x){var t=named[x[0]]||x[0].charAt(0)==='a'?[]:titled(W[x[0].slice(2)],q), kind=!named[x[0]]&&x[0].charAt(0)==='v'&&starts(x[2],q); return t.length||kind?x.concat([t,t.length+(kind?2:0)]):null;})
+      .filter(Boolean).sort(function(a,b){return b[6]-a[6]||b[3]-a[3];});
+    if(!ok.length&&!does.length) hits.appendChild(el('li','mv-muted','No venue, neighborhood or listing matches that right now.'));
+    ok.concat(does.slice(0,ok.length>3?3:6)).forEach(function(x){var li=el('li'), d=el('div'), b=el('b'), a=el('a','',x[1]); a.href=hrefOf(x[0]); b.appendChild(a); d.appendChild(b);
+      d.appendChild(el('small','',[x[2],plural(x[3],'event')].filter(Boolean).join(' · ')+(x[5]&&x[5].length?'. Has “'+x[5][0]+'”':''))); li.appendChild(d);
       var bs=el('div','mv-btns'); if(x[0].charAt(0)==='v'&&!F.has(x[0])) bs.appendChild(F.hideButton(x[0],x[1],x[4])); bs.appendChild(fol(x[0],x[1],x[4])); li.appendChild(bs); hits.appendChild(li);});
+    if(does.length&&picked.w.indexOf(said.toLowerCase())<0){var li=el('li'), k=el('button','mv-btn','Keep “'+said+'” as an interest'); k.type='button'; k.id='mv-keepword'; k.setAttribute('data-word',said.toLowerCase().slice(0,40)); li.appendChild(k); hits.appendChild(li);}
   });
 }
-find.addEventListener('focus',loadPlaces); find.addEventListener('input',search);
+find.addEventListener('focus',function(){loadPlaces(); loadWhats();}); find.addEventListener('input',search);
 
 // Its links. saving() says where the list is kept: online under its links, or only here
 function oldLink(){function keys(o){return Object.keys(o).map(function(k){return k.replace(':','.');}).join(',');}
@@ -567,7 +842,7 @@ function saving(){
     :'Your list couldn\u2019t be saved online just now, so it\u2019s only in this browser. We\u2019ll try again. This link holds the places on it.';
   $('mv-behind').hidden=!(on&&L.behind()); $('mv-behind').textContent=L.behind()===413?'Your list is too long to save the latest changes online. They\u2019re still in this browser.':'Your latest changes are only in this browser so far. We\u2019ll save them when the connection is back.';
   $('mv-link').value=on?L.link():any?oldLink():''; $('mv-linkbox').hidden=!any||how==='wait';
-  $('mv-sharebox').hidden=!on||!Object.keys(F.all()).length; $('mv-share').value=on?L.share():'';
+  $('mv-sharebox').hidden=!on||!Object.keys(F.all()).length; $('mv-golink').hidden=!any||!!shared; $('mv-share').value=on?L.share():'';
   $('mv-online').hidden=how!=='off'; $('mv-here').hidden=!on; $('mv-delete').hidden=!any&&!on;
   var n=L.stars(); $('mv-stars').hidden=!n||!!shared; $('mv-stars-n').textContent='\u2605 '+plural(n,'starred event')+' on your list too.';
   if(on&&!shared&&!importing&&!location.hash) history.replaceState(null,'',location.pathname+location.search+'#my-'+L.key());
@@ -665,69 +940,71 @@ readLink(); start(); settleHidden();
 </script>"""
 
 
-def render_page(venues, site_url=None):
+def render_page(hoods, site_url=None):
     import event_panel
     import neighborhood_pages as NP
+    import neighborhood_v2
     import seo
-    import venue_pages
 
     site_url = site_url or seo.get_site_url()
     meta = seo.build_seo_meta_tags(
         title=f"My Venues · {seo.SITE_NAME}", path=f"{SLUG}/", site_url=site_url, noindex=True,
         description="Everything coming up at the venues and neighborhoods you follow. No account needed.")
-    busy = sorted((v for v in venues.values() if not venue_pages.is_thin_venue(v)), key=lambda v: (-len(v["events"]), v["slug"]))
-    seen, picks = set(), []
-    for v in busy:  # one of each kind of place first, so the suggestions aren't eight comedy clubs
-        kind = venue_pages._main_kind(v)[0]
-        if kind not in seen and len(picks) < SUGGESTED:
-            seen.add(kind)
-            picks.append(v)
-    suggest = "".join(
-        f'<li><div><b><a href="../venues/{v["slug"]}/">{escape(v["name"])}</a></b><small>'
-        f'{escape(" · ".join(x for x in (venue_pages.venue_kind(v), v["neighborhood"]) if x))}</small></div>'
-        f'{button("v", v["slug"], v["name"], pin_text(v))}</li>' for v in picks)
-    chips = "".join(f'<button type="button" class="chip" data-when="{k}" aria-pressed="{str(k == "all").lower()}">{label}</button>'
-                    for k, label in (("all", "Everything"), ("today", "Today"), ("weekend", "Weekend"), ("week", "7 days")))
-    main_html = f"""  <div id="mv">
-  <div class="mv-hero"><h1 id="mv-title">My venues</h1><p class="mv-sub" id="mv-sub" aria-live="polite"></p></div>
+    hoods_row = "".join(f'<button type="button" class="chip" data-hood="{s}" data-name="{escape(NP.area_info(s)["name"])}" aria-pressed="false">+ {escape(NP.area_info(s)["name"])}</button>'
+                        for s in FIRST_HOODS if s in hoods)
+    into = "".join(f'<button type="button" class="chip" data-into="{key}" aria-pressed="false">{escape(label)}</button>' for key, label, _c, _w in INTERESTS)
+    chips = "".join(f'<button type="button" class="chip f" data-k="day" data-when="{k}" aria-pressed="{str(k == "all").lower()}">{label}</button>'
+                    for k, label in (("all", "All dates"), ("today", "Today"), ("weekend", "This weekend"), ("week", "Next 7 days")))
+    main_html = f"""  <div id="hood" data-arch="broadsheet"><div id="mv">
+  <div class="hood-hero mv-hero"><div class="hood-hero-grid"><div>
+      <h1 id="mv-title">My venues</h1><p class="hood-deck" id="mv-sub" aria-live="polite"></p>
+      <div class="mv-acts"><button type="button" class="mv-btn main" id="mv-open" aria-expanded="false" aria-controls="mv-add" hidden>+ Add places</button><button type="button" class="mv-btn" id="mv-golink" hidden>Save or share my list</button></div>
+    </div><div class="hood-map-card" id="mv-map"><div class="hood-svg"></div></div></div></div>
   <section class="mv-card" id="mv-import" hidden><h2 id="mv-import-title"></h2><p id="mv-import-list"></p>
     <div class="mv-acts"><button type="button" class="mv-btn main" id="mv-import-yes">Follow them</button><button type="button" class="mv-btn" id="mv-import-no">Not now</button></div></section>
   <section class="mv-card" id="mv-shared" hidden><p id="mv-shared-text"></p>
     <div class="mv-acts"><button type="button" class="mv-btn main" id="mv-shared-copy" hidden>Follow these too</button><button type="button" class="mv-btn" id="mv-shared-mine">Go to my venues</button></div></section>
-  <p class="mv-left" id="mv-stars" hidden><span id="mv-stars-n"></span> <a href="../schedule/">See My Schedule</a></p>
   <div class="mv-note" id="mv-note" role="status" hidden></div>
-  <section class="mv-card" id="mv-empty" hidden><h2>Follow a place to start your list</h2>
-    <p>Press ♡ Follow on any venue or neighborhood, or search below. Everything coming up there shows on this page. There's no account to make: your list gets a private link of its own.</p>
-    <ul class="mv-places">{suggest}</ul></section>
+  <div class="mv-chips" id="mv-chips" role="group" aria-label="Places you follow"></div>
+  <section class="mv-add" id="mv-add" aria-labelledby="mv-add-title" hidden>
+    <div class="mv-head"><h2 class="mv-h2" id="mv-add-title"><span id="mv-empty" hidden>Start your list</span><span id="mv-adding">Add places</span></h2><button type="button" class="mv-close" id="mv-shut" aria-label="Close">×</button></div>
+    <input type="search" class="mv-find" id="mv-find" placeholder="Venue, neighborhood or keyword" aria-label="Find a venue or neighborhood by name or by what's on" autocomplete="off">
+    <ul class="mv-places" id="mv-hits" aria-live="polite"></ul>
+    <h3 class="mv-h3">Neighborhoods</h3>
+    <div class="mv-picks">{hoods_row}<button type="button" class="chip" popovertarget="hood-menu">See all</button></div>
+    <h3 class="mv-h3">What are you into?</h3>
+    <div class="mv-picks">{into}<span id="mv-words" style="display:contents"></span></div>
+    <h3 class="mv-h3">Suggested venues</h3>
+    <div class="mv-sugs" id="mv-sugs"></div>
+    <button type="button" class="mv-btn mv-again" id="mv-again" hidden>Show others</button>
+  </section>
   <div id="mv-main" hidden>
-    <div class="mv-row mv-when" role="group" aria-label="When">{chips}</div>
-    <div class="mv-row mv-chips" id="mv-chips" role="group" aria-label="Which place"></div>
-    <p class="v-empty" id="mv-none" hidden></p>
+    <div class="row hood-chips mv-when" role="group" aria-label="When">{chips}<button type="button" class="chip f" id="mv-free" aria-pressed="false">Free</button></div>
+    <p class="hood-empty" id="mv-none" hidden></p>
     <div id="mv-list"></div>
     <p class="mv-left" id="mv-left" hidden></p>
     <div class="mv-later" id="mv-later" hidden><button type="button" class="mv-btn" id="mv-later-btn">Show later dates</button></div>
-    <section class="mv-manage"><h2 id="mv-places-title">Places you follow</h2><ul class="mv-places" id="mv-places"></ul></section>
+    <section class="mv-sec" id="mv-also" hidden><div class="mv-head"><h2 class="mv-h2">You might like</h2><button type="button" class="mv-btn" data-open-add>Choose interests</button></div>
+      <div class="mv-sugs" id="mv-sugs2" style="margin-top:14px"></div></section>
+    <section class="mv-sec"><h2 class="mv-h2" id="mv-places-title">Places you follow</h2><ul class="mv-places" id="mv-places"></ul></section>
   </div>
-  <section class="mv-manage" id="mv-hidden-box" hidden><h2>Places you hid</h2><p class="mv-left">Left out of the neighborhoods on this page. The rest of the site still lists them.</p><ul class="mv-places" id="mv-hidden"></ul></section>
-  <div class="mv-foot" id="mv-foot">
-    <section class="mv-card"><h2>Follow or hide a place</h2><p class="mv-muted">Search every venue and neighborhood with events listed. You can hide a venue here too.</p>
-      <input type="search" class="mv-find" id="mv-find" placeholder="Venue or neighborhood" aria-label="Find a venue or neighborhood" autocomplete="off">
-      <ul class="mv-places" id="mv-hits" aria-live="polite"></ul></section>
-    <section class="mv-card"><h2>Keep your list</h2>
-      <p class="mv-muted" id="mv-saved"></p><p class="mv-muted" id="mv-behind" role="status" hidden></p>
+  <section class="mv-sec" id="mv-hidden-box" hidden><h2 class="mv-h2">Places you hid</h2><p class="mv-left">Left out of the neighborhoods on this page. The rest of the site still lists them.</p><ul class="mv-places" id="mv-hidden"></ul></section>
+  <section class="mv-sec mv-keep" id="mv-foot"><h2 class="mv-h2">Save or share your list</h2>
+    <p class="mv-muted wide" id="mv-stars" hidden><span id="mv-stars-n"></span> <a href="../schedule/" style="color:var(--hood-accent)">See My Schedule</a></p>
+    <div><h3>Your private link</h3><p class="mv-muted" id="mv-saved"></p><p class="mv-muted" id="mv-behind" role="status" hidden></p>
       <div id="mv-linkbox" hidden><input class="mv-link" id="mv-link" readonly aria-label="Your list's private link">
-      <div class="mv-acts"><button type="button" class="mv-btn main" data-copy="mv-link">Copy link</button><button type="button" class="mv-btn" data-send="mv-link" hidden>Send</button></div></div>
-      <div id="mv-sharebox" hidden><h3>Share it with a friend</h3><p class="mv-muted">This link shows the places you follow and can't change them. The places you hid and your starred events aren't on it.</p>
+      <div class="mv-acts"><button type="button" class="mv-btn main" data-copy="mv-link">Copy link</button><button type="button" class="mv-btn" data-send="mv-link" hidden>Send</button></div></div></div>
+    <div id="mv-sharebox" hidden><h3>Share it with a friend</h3><p class="mv-muted">This link shows the places you follow and can't change them. The places you hid and your starred events aren't on it.</p>
       <input class="mv-link" id="mv-share" readonly aria-label="View-only link to your list">
       <div class="mv-acts"><button type="button" class="mv-btn" data-copy="mv-share">Copy link</button><button type="button" class="mv-btn" data-send="mv-share" hidden>Send</button></div></div>
-      <p class="mv-end"><button type="button" id="mv-online" hidden>Save it online</button><button type="button" id="mv-here" hidden>Keep it in this browser only</button><button type="button" id="mv-delete" hidden>Delete my list</button> <a href="../privacy/">Privacy</a></p></section>
-  </div>
+    <p class="mv-end wide"><button type="button" id="mv-online" hidden>Save it online</button><button type="button" id="mv-here" hidden>Keep it in this browser only</button><button type="button" id="mv-delete" hidden>Delete my list</button> <a href="../privacy/">Privacy</a></p>
+  </section>
   <noscript><p class="v-empty">Your list is kept in your browser, so this page needs JavaScript.</p></noscript>
-  </div>
+  </div></div>
 <script src="../neighborhoods/panel.js?v={NP._version(event_panel.script())}"></script>
 <script src="follow.js"></script>
-{PAGE_JS.replace("__ROW_JS__", NP.ROW_JS).replace("__INFO_JS__", NP.INFO_JS)}"""
-    page = NP._shell(meta, [], main_html, "", "../")
+{PAGE_JS.replace("__ROW_JS__", NP.ROW_JS).replace("__MAP_JS__", NP.MAP_JS).replace("__INFO_JS__", NP.INFO_JS)}"""
+    page = neighborhood_v2._shell(meta, [], main_html, "", "../", nav=SLUG)
     return page.replace("</style>", PAGE_CSS + "</style>", 1)
 
 
@@ -751,11 +1028,41 @@ def known_slugs():
     return {venue_pages.venue_slug(p[4]) for p in pins} - {""}
 
 
+def interests_of(v):
+    """The INTERESTS a venue is about, strongest first: what it is (a jazz club), or a fair share of its listings."""
+    import venue_pages
+
+    n, total = Counter(), len(v["events"])
+    kind = venue_pages.venue_kind(v)
+    for e in v["events"]:
+        cat, name = (e.get("category") or "").lower(), e.get("name") or ""
+        for key, _label, cats, _words in INTERESTS:
+            if cat in cats or (key in _INTEREST_RES and _INTEREST_RES[key].search(name)):
+                n[key] += 1
+    for key, regex in _INTEREST_RES.items():
+        if regex.search(kind):
+            n[key] = total + 1
+    return [k for k, c in n.most_common() if c >= total * .2 or (c >= 6 and c >= total * .1)]
+
+
+def whats_on(venues):
+    """{venue slug: the names of its next listings, each once}"""
+    out = {}
+    for slug, v in sorted(venues.items()):
+        names = {}
+        for e in v["events"]:
+            name = " ".join((e.get("name") or "").split())
+            if name and len(names) < TITLES:
+                names.setdefault(name.lower(), name if len(name) <= 70 else name[:69].rstrip() + "…")
+        out[slug] = list(names.values())
+    return out
+
+
 def places(venues, hoods):
     import neighborhood_pages as NP
     import venue_pages
 
-    vs = [[v["slug"], v["name"], " · ".join(x for x in (venue_pages.venue_kind(v), v["neighborhood"]) if x), len(v["events"]), pin_text(v)]
+    vs = [[v["slug"], v["name"], " · ".join(x for x in (venue_pages.venue_kind(v), v["neighborhood"]) if x), len(v["events"]), pin_text(v), " ".join(interests_of(v))]
           for v in sorted(venues.values(), key=lambda v: v["slug"])]
     areas = [[s, NP.area_info(s)["name"], NP._borough_label(s), NP.event_count(hoods[s])]
              for s in sorted(hoods) if NP.area_info(s) and NP._listed(s, hoods)]
@@ -785,9 +1092,10 @@ def write_follow_pages(base_dir, venues, hoods, site_url=None):
 
     written, d = [], os.path.join(base_dir, SLUG)
     os.makedirs(d, exist_ok=True)
-    dump(os.path.join(d, "index.html"), render_page(venues, site_url))
+    dump(os.path.join(d, "index.html"), render_page(hoods, site_url))
     dump(os.path.join(d, "follow.js"), FOLLOW_JS)
     dump(os.path.join(d, "places.json"), places(venues, hoods))
+    dump(os.path.join(d, "whats-on.json"), whats_on(venues))
     for slug, v in venues.items():
         folder = os.path.join(base_dir, "venues", slug)
         if os.path.isdir(folder):
