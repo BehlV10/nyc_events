@@ -456,13 +456,15 @@ function settleHidden(){
 }
 function inWhen(d,t,we){return d>=t&&(when==='all'||(when==='today'&&d===t)||(when==='weekend'&&we[d])||(when==='week'&&d<addDays(t,7)));}
 function addDays(d,n){var x=new Date(d+'T12:00:00Z'); x.setUTCDate(x.getUTCDate()+n); return iso(x);}
-function over(r,now){return r.x?r.x<now:r.e&&r.w?r.e+10800<now:false;}
+function over(r,now){return r.o?r.o<=now:r.x?r.x<now:r.e&&r.w?r.e+10800<now:false;}
+// Last night's party that's still on counts as today's
+function liveDay(r,t){return r.d<t&&r.o?t:r.d;}
 // Rows by day, each once, under the first place that has it. Venues before neighborhoods, so a followed venue keeps its own events.
 function collect(){
   var F0=all(), keys=Object.keys(F0).filter(function(k){return !only||k===only;}).sort(function(a,b){return (a.charAt(0)==='a')-(b.charAt(0)==='a');});
   var t=today(), we=weekend(), now=Date.now()/1000, seen={}, by={}, n=0, left=0;
   keys.forEach(function(k){(data[k]?data[k].rows:[]).forEach(function(r){
-    if(seen[r.id]||over(r,now)||!inWhen(r.d,t,we)) return;
+    if(seen[r.id]||over(r,now)||!inWhen(liveDay(r,t),t,we)) return;
     seen[r.id]=1; if(hid(r)){left++; return;}
     n++; var day=by[r.d]||(by[r.d]={}); (day[k]||(day[k]=[])).push(r);});});
   return {by:by,n:n,left:left,names:F0};
@@ -507,7 +509,7 @@ function draw(){
 function manage(P,keys){
   var ul=$('mv-places'), now=Date.now()/1000; ul.textContent='';
   keys.forEach(function(k){
-    var li=el('li'), b=el('b'), a=el('a','',P[k].n), left=el('div'), s=el('small'), rows=(data[k]?data[k].rows:[]).filter(function(r){return !over(r,now)&&r.d>=today()&&!hid(r);});
+    var li=el('li'), b=el('b'), a=el('a','',P[k].n), left=el('div'), s=el('small'), rows=(data[k]?data[k].rows:[]).filter(function(r){return !over(r,now)&&liveDay(r,today())>=today()&&!hid(r);});
     if(state[k]==='quiet'&&k.charAt(0)==='v') b.textContent=P[k].n; else {a.href=hrefOf(k); b.appendChild(a);}
     if(state[k]==='loading') s.textContent='Loading\u2026';
     else if(state[k]==='failed') s.textContent='Couldn\u2019t load this one. Reload the page to try again.';
