@@ -84,5 +84,16 @@ class NeighborhoodV2Test(unittest.TestCase):
         self.assertEqual(proc.returncode, 0, proc.stderr)
 
 
+class Nicknames(unittest.TestCase):
+    def test_only_real_areas_and_shorter_than_the_name(self):
+        every = {**N.NEIGHBORHOODS, **N.city_areas()}
+        self.assertEqual(set(T.NICKNAMES) - set(every), set())
+        nick = {s: T.nickname(s, i["name"]) for s, i in every.items()}
+        self.assertEqual([nick[s] for s in ("lower-east-side", "long-island-city-hunters-point", "green-wood-cemetery", "bedford-stuyvesant", "bushwick")],
+                         ["LES", "LIC", "Green-Wood", "", ""])
+        for s, k in nick.items():
+            self.assertTrue(not k or len(k) < len(T.short_label(s, every[s]["name"])), s)
+
+
 if __name__ == "__main__":
     unittest.main()
