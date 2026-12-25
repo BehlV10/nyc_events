@@ -1,4 +1,4 @@
-"""Any neighborhoods together: /neighborhoods/soho+fidi/ (neighborhood_pages.render_mix_page and _redirects)."""
+"""Any neighborhoods together: /neighborhoods/soho+fidi/ (neighborhood_v2.render_mix_page and _redirects)."""
 import http.server
 import json
 import os

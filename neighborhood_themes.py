@@ -507,7 +507,7 @@ def hero_svg(slug, rows, hoods=None, width=300, height=176):
 
 
 def nyc_outline_svg(width=300, height=176, pad=12):
-    """Minimal NYC borough silhouette for the empty /neighborhoods-v2/mix/ hero so adding neighborhoods never jumps."""
+    """Minimal NYC borough silhouette for the empty /neighborhoods/mix/ hero so adding neighborhoods never jumps."""
     boros = borough_silhouettes()
     rings = [r for b in ("manhattan", "brooklyn", "queens", "bronx") for r in boros.get(b, ())]
     if not rings:
