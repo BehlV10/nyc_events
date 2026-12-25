@@ -174,8 +174,8 @@ _WATERFRONT_WORDS = (
 FONTS_HEAD = (
     '<link rel="preconnect" href="https://fonts.googleapis.com">\n'
     '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n'
-    '<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Fraunces:opsz,wght@9..144,500;9..144,700'
-    '&family=Instrument+Serif&family=JetBrains+Mono:wght@400;500;600&family=Syne:wght@700;800&display=swap" rel="stylesheet">\n'
+    '<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700'
+    '&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">\n'
 )
 
 
@@ -395,6 +395,35 @@ def hero_svg(slug, rows, width=300, height=180, pad=14):
         f"{paths}{''.join(circles)}</svg>"
         f'<div class="hood-map-cap"><span id="hood-map-cap-l">Neighborhood footprint</span>'
         f'<span id="hood-map-cap-r">{pin_note}</span></div></div>'
+    )
+
+
+def nyc_outline_svg(width=300, height=176, pad=12):
+    """Minimal NYC borough silhouette for the empty /neighborhoods-v2/mix/ hero so adding neighborhoods never jumps."""
+    boros = borough_silhouettes()
+    rings = [r for b in ("manhattan", "brooklyn", "queens", "bronx") for r in boros.get(b, ())]
+    if not rings:
+        return '<div class="hood-map-card" id="hood-hero-map"><div class="hood-svg"></div></div>'
+    xs = [p[0] for r in rings for p in r]
+    ys = [p[1] for r in rings for p in r]
+    x0, x1, y0, y1 = min(xs), max(xs), min(ys), max(ys)
+    cos_lat = math.cos(math.radians((y0 + y1) / 2))
+    dx, dy = max((x1 - x0) * cos_lat, 0.01), max(y1 - y0, 0.01)
+    scale = min((width - pad * 2) / dx, (height - pad * 2) / dy)
+    ox, oy = (width - dx * scale) / 2, (height - dy * scale) / 2
+
+    def proj(lng, lat):
+        return f"{ox + (lng - x0) * cos_lat * scale:.1f},{height - oy - (lat - y0) * scale:.1f}"
+
+    paths = "".join(
+        f'<path d="M{"L".join(proj(p[0], p[1]) for p in r)}Z" fill="currentColor" fill-opacity=".07" '
+        f'stroke="currentColor" stroke-opacity=".2" stroke-width=".8"/>'
+        for r in rings
+    )
+    return (
+        f'<div class="hood-map-card" id="hood-hero-map">'
+        f'<svg class="hood-svg" viewBox="0 0 {width} {height}" role="img" aria-label="New York City map">{paths}</svg>'
+        f'<div class="hood-map-cap"><span>Pick neighborhoods to stitch</span><span>NYC</span></div></div>'
     )
 
 
