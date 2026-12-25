@@ -637,6 +637,11 @@ if(allBtn) allBtn.addEventListener('click',function(){
   if(all){Object.keys(recs).forEach(F.remove); F.toast('Stopped following '+said+'.','Undo',function(){F.put(recs);});}
   else {F.put(recs); F.toast('Following '+said+'.','My venues',F.home);}
 });
+// Taking a neighborhood off the page doesn't unfollow it: say so, and offer to
+function stillFollowed(s){
+  var F=window.nycFollow, k='a:'+s; if(!F||!F.has(k)) return;
+  F.toast('Removed from this page. You still follow '+names[s]+'.','Unfollow',function(){var rec=F.remove(k), back={}; back[k]=rec; F.toast('Stopped following '+names[s]+'.','Undo',function(){F.put(back);});});
+}
 document.addEventListener('follow-change',followAll); document.addEventListener('follow-ready',followAll);
 function apply(){
   var t=today(), we=day==='weekend'?weekend():null, n=0, want=slugs(), counted={};
@@ -802,7 +807,7 @@ document.querySelectorAll('.chip.near').forEach(nearChip);
 function nearChip(a){
   a.setAttribute('role','button'); a.setAttribute('aria-pressed','false');
   a.addEventListener('click',function(ev){ev.preventDefault(); var s=a.getAttribute('data-slug'), i=on.indexOf(s);
-    if(i<0) on.push(s); else on.splice(i,1); a.setAttribute('aria-pressed',i<0?'true':'false'); draw();});
+    if(i<0) on.push(s); else on.splice(i,1); a.setAttribute('aria-pressed',i<0?'true':'false'); draw(); if(i>=0) stillFollowed(s);});
 }
 document.querySelectorAll('.chip.f').forEach(function(b){
   b.addEventListener('click',function(){
@@ -862,7 +867,7 @@ function startMix(){
   add.addEventListener('input',function(e){if(e.inputType==='insertReplacementText'||!e.inputType){if(mix.areas[key(add.value)]) pick(add.value);}});
   picks.addEventListener('click',function(e){
     var b=e.target.closest('.chip'); if(!b) return;
-    on.splice(on.indexOf(b.getAttribute('data-slug')),1); edited=true; note.textContent=''; show(); (picks.querySelector('.chip')||add).focus({preventScroll:true});});
+    var s=b.getAttribute('data-slug'); on.splice(on.indexOf(s),1); edited=true; note.textContent=''; show(); stillFollowed(s); (picks.querySelector('.chip')||add).focus({preventScroll:true});});
   copy.addEventListener('click',function(){
     function said(t){copy.textContent=t; setTimeout(function(){copy.textContent='Copy link';},2500);}
     if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(location.href.split('#')[0]).then(function(){said('Link copied');},function(){said('Copy it from the address bar');});

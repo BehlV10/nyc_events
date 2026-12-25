@@ -155,7 +155,7 @@ SITE_JS = """<script>
       if (!SF && 'serviceWorker' in navigator) navigator.serviceWorker.register(root + 'sw.js').catch(function () {});
     } else { saved.splice(at, 1); delete rows[i.key]; }
     try { localStorage.setItem(KEYS, JSON.stringify(saved)); localStorage.setItem(ROWS, JSON.stringify(rows)); } catch (e) {}
-    all(document); bar();
+    all(document); bar(); document.dispatchEvent(new CustomEvent('stars-saved'));   // follow_pages.py saves them online
   });
   all(document); bar();
   if (window.MutationObserver) new MutationObserver(function (list) {   // lists drawn after the page
@@ -165,7 +165,7 @@ SITE_JS = """<script>
       [].forEach.call(n.querySelectorAll('.ev-star'), function (b) { paint(b, s || (s = read(KEYS, []))); });
     }); });
   }).observe(document.body, { childList: true, subtree: true });
-  window.addEventListener('storage', function () { all(document); bar(); });
+  ['storage', 'stars-change'].forEach(function (n) { (n === 'storage' ? window : document).addEventListener(n, function () { all(document); bar(); }); });
 })();
 </script>"""
 

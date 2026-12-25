@@ -1,4 +1,4 @@
-"""PROTOTYPE: following venues and neighborhoods (follow_pages.py)."""
+"""Following venues and neighborhoods, and the list saved online for it (follow_pages.py, list-worker/)."""
 import datetime as dt
 import functools
 import http.server
@@ -164,6 +164,57 @@ class InBrowser(unittest.TestCase):
         self.assertEqual(r["moved"]["saved"], ["v:bowery-ballroom", "v:closed-cafe"], r)
         self.assertIn("is now listed as Bowery Ballroom", r["moved"]["note"], r)
         self.assertIn("Nothing listed right now", r["moved"]["quiet"][1], r)
+
+    def test_saved_online(self):
+        """tests/browser/saved_list.mjs, with the real list-worker/worker.js behind it."""
+        from test_hub_filters_browser import _chrome, _free_port
+        chrome, node = _chrome(), shutil.which("node")
+        if not (chrome and node) or subprocess.run([node, "-e", "require('node:sqlite')"], capture_output=True).returncode:
+            self.skipTest("needs Chrome and node 22.13 or later")
+        with tempfile.TemporaryDirectory() as d:
+            build(d)
+            proc = subprocess.run([node, os.path.join(ROOT, "tests", "browser", "saved_list.mjs"), chrome, d, str(_free_port()), str(_free_port())],
+                                  capture_output=True, text=True, timeout=120)
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        r = json.loads(proc.stdout.strip().splitlines()[-1])
+        self.assertEqual(r["pageErrors"], [], r)
+        self.assertEqual(r["nothingYet"], 0, "a visitor who saves nothing gets no list")
+        first = r["first"]
+        self.assertRegex(first["key"], r"^[0-9A-Za-z]{16}$")
+        self.assertEqual((first["lists"], first["pill"]), (1, f"#my-{first['key']}"), r)
+        self.assertEqual((r["reload"]["key"], r["reload"]["hash"], r["reload"]["lists"]), (first["key"], f"#my-{first['key']}", 1), r)
+        self.assertEqual(r["reload"]["places"], ["Bowery Ballroom"], r)
+        self.assertEqual(r["starred"], 1, r)
+        self.assertEqual(r["quick"], ["a:lower-east-side", "v:bowery-ballroom"], "a change made just before leaving the page is saved")
+        # Another device
+        self.assertEqual(r["asked"]["title"], "Use this saved list on this device?", r)
+        self.assertIn("Also 1 starred event.", r["asked"]["text"], r)
+        self.assertIn("will be added to it", r["asked"]["text"], r)
+        self.assertEqual((r["asked"]["saved"], r["asked"]["cookie"]), (["v:mercury-lounge"], ""), "nothing is used before the button is pressed")
+        both = ["a:lower-east-side", "v:bowery-ballroom", "v:mercury-lounge"]
+        self.assertEqual((r["joined"]["saved"], r["joined"]["online"], r["joined"]["stars"]), (both, both, 1), r)
+        # Changes made on two devices
+        self.assertEqual(r["merged"], ["a:harlem", "a:lower-east-side", "v:bowery-ballroom"], r)
+        self.assertEqual(r["removeButton"], ["Remove", "Stopped following Mercury Lounge."], r)
+        # A cleared browser
+        self.assertEqual(r["cleared"], {"saved": r["merged"], "stars": 1, "key": first["key"]}, r)
+        self.assertEqual(r["starsLost"], 1, "losing the stars alone doesn't remove them everywhere")
+        # View only
+        self.assertEqual(r["shared"]["title"], "A shared list", r)
+        self.assertEqual(sorted(r["shared"]["places"]), ["Bowery Ballroom", "Harlem", "Lower East Side"], r)
+        self.assertEqual((r["shared"]["saved"], r["shared"]["foot"], r["shared"]["lists"]), ([], True, 1), r)
+        self.assertGreater(r["shared"]["rows"], 0, r)
+        self.assertEqual(r["copied"], {"saved": r["merged"], "own": True, "lists": 2}, r)
+        self.assertEqual(r["badLink"], "That list no longer exists. It may have been deleted.", r)
+        # The service down, then back
+        self.assertEqual(r["down"], {"saved": ["v:bowery-ballroom"], "text": True, "old": True}, r)
+        self.assertEqual(r["back"], ["v:bowery-ballroom"], r)
+        # Off our server
+        self.assertEqual(r["hereOnly"], {"saved": ["v:bowery-ballroom"], "online": 410, "hash": "", "again": r["hereOnly"]["again"]}, r)
+        self.assertEqual(r["hereOnly"]["again"], "off", r)
+        self.assertEqual(r["deleted"], {"saved": [], "stars": 0, "online": 410, "lists": 0, "cookie": ""}, r)
+        self.assertEqual(r["elsewhere"], {"saved": [], "key": ""}, "a device whose list was deleted forgets it")
+        self.assertLessEqual(r["overflow"], 0, r)
 
 
 if __name__ == "__main__":

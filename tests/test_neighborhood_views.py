@@ -156,6 +156,8 @@ class NeighborhoodViews(unittest.TestCase):
         self.assertEqual((both["shown"], both["saved"]), (["♥ Following both"], two))
         self.assertEqual((none["shown"], none["saved"]), (["♡ Follow both"], []))
         self.assertEqual(undo["saved"], two)
+        self.assertEqual(self.res["folOff"], {"said": "Removed from this page. You still follow Lower East Side.", "saved": two})
+        self.assertEqual(self.res["folOffThen"], two[:1])
 
     def test_standouts_for_combined_neighborhoods(self):
         cards = self.res["comboCards"]

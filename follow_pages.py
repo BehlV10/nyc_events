@@ -1,7 +1,7 @@
-"""PROTOTYPE: follow venues and neighborhoods without an account, and /my-venues/, what's coming up at them.
+"""Follow venues and neighborhoods without an account, and /my-venues/, what's coming up at them.
 
-The list lives in the visitor's browser (localStorage 'nyc_following'), next to My Schedule. We never get the list, though the
-page asks for one events file per followed place, so the host's request logs show which files were opened:
+The list lives in the visitor's browser (localStorage 'nyc_following'), next to My Schedule, and is saved online under a private link
+(see "The saved copy" below). The page also asks for one events file per followed place, so the host's request logs show which were opened:
     {"v": 1, "p": {"v:bell-house": {"n": "The Bell House", "ll": "40.67370,-73.99140", "t": 1766400000}, "a:bushwick": {...}}}
 Keys are "v:" + the venue page's slug or "a:" + the neighborhood page's slug. n is the name when it was followed.
 Venues the visitor doesn't want are kept the same way under "h". They're left out of the followed neighborhoods on /my-venues/
@@ -21,8 +21,15 @@ venue has no next.json, the page looks it up in places.json, in this order (sett
     3. a venue at the same spot (40 meters) whose name shares a real word: switched, and the page says so
     4. otherwise it stays on the list as quiet, with whatever else is at that address offered beside it
 
-Moving to another phone or computer: a link that holds only the place names (/my-venues/#add=v.bell-house,a.bushwick). The other
-browser shows them and asks before adding. Hidden venues ride along as &hide=v.some-bar. The same link, bookmarked, brings the list back if a browser clears it.
+The saved copy (list-worker/, SYNC in FOLLOW_JS): the first time someone follows, hides or stars something, the browser gets a list of its
+own at /api/list, with two links. Places and starred events (My Schedule) are on the same list.
+    /l/#my-<16 letters>      private: whoever has it can change the list. It's in the address bar on /my-venues/ and in the "My venues" links.
+    /l/#see-<12 letters>     view only: the followed places, not the hidden ones or the starred events
+Both are after the #, which browsers don't send, so they aren't in request logs. localStorage 'nyc_list' holds {"k": key, "v": view id,
+"b": the list as we last got it, "at": when}. What changed since "b" is sent, never the whole list, so two devices can't undo each other.
+A cookie our server sets brings the list back when a browser clears localStorage (Safari does after a week without a visit). When the
+service can't be reached everything still works from the browser, and the page offers an older kind of link that holds the place names
+themselves (/my-venues/#add=v.bell-house,a.bushwick&hide=v.some-bar), which asks before adding them.
 """
 
 import json
@@ -71,7 +78,7 @@ CSS = """
   .fol-toast a, .fol-toast button { color:inherit; background:none; border:0; padding:8px 0; font:inherit; font-weight:700; text-decoration:underline; text-underline-offset:3px; cursor:pointer; white-space:nowrap; }
 """
 
-FOLLOW_JS = r"""// follow_pages.py: the places this browser follows. Kept in localStorage only.
+FOLLOW_JS = r"""// follow_pages.py: the places this browser follows, kept in localStorage and saved under a private link.
 (function () {
   if (window.nycFollow) return;
   var KEY = 'nyc_following', me = document.currentScript, HOME = me && me.src ? new URL('.', me.src).href : '/my-venues/';
@@ -112,7 +119,7 @@ FOLLOW_JS = r"""// follow_pages.py: the places this browser follows. Kept in loc
       Object.keys(p).forEach(function (k) { if (k !== from) { if (!out[k]) out[k] = p[k]; } else if (!p[to]) out[to] = { n: name, t: p[k].t, ll: ll || p[k].ll }; });
       return write(out);
     },
-    toast: toast
+    toast: toast, list: {}
   };
 
   function paint(root) {
@@ -120,8 +127,9 @@ FOLLOW_JS = r"""// follow_pages.py: the places this browser follows. Kept in loc
     [].forEach.call(root.querySelectorAll('.fol[data-fol]'), function (b) {
       var on = Object.prototype.hasOwnProperty.call(p, b.getAttribute('data-fol')), name = b.getAttribute('data-name');
       var text = (on ? '\u2665 Following' : '\u2661 Follow') + (b.hasAttribute('data-long') ? ' ' + name : '');
+      if (b.hasAttribute('data-remove')) text = on ? 'Remove' : '\u2661 Follow';   // on the list of what you follow
       b.hidden = false; b.setAttribute('aria-pressed', on ? 'true' : 'false');
-      b.setAttribute('aria-label', 'Follow ' + name);
+      b.setAttribute('aria-label', (b.hasAttribute('data-remove') && on ? 'Remove ' : 'Follow ') + name);
       if (b.textContent !== text) b.textContent = text;
     });
   }
@@ -131,12 +139,13 @@ FOLLOW_JS = r"""// follow_pages.py: the places this browser follows. Kept in loc
     var n = Object.keys(read()).length, sched = document.getElementById('schedule-bar'), shown = !!sched && sched.style.display !== 'none';
     if (onPage) return;
     if (sched && !inBar) {   // the home page's My Schedule bar sits in the middle of the bottom, so the link joins it there
-      inBar = document.createElement('a'); inBar.className = 'my-venues-link'; inBar.href = HOME;
+      inBar = document.createElement('a'); inBar.className = 'my-venues-link'; inBar.href = api.home;
       sched.insertBefore(inBar, sched.lastElementChild);
       if (window.MutationObserver) new MutationObserver(bar).observe(sched, { attributes: true, attributeFilter: ['style'] });
     }
+    if (inBar) inBar.href = api.home; if (pill) pill.href = api.home;
     if (inBar) { inBar.hidden = !n; inBar.style.display = n ? '' : 'none'; inBar.textContent = '\u2665 My venues (' + n + ')'; }
-    if (!pill && n) { pill = document.createElement('a'); pill.className = 'my-venues-pill'; pill.href = HOME; document.body.appendChild(pill); }
+    if (!pill && n) { pill = document.createElement('a'); pill.className = 'my-venues-pill'; pill.href = api.home; document.body.appendChild(pill); }
     if (pill) { pill.hidden = !n || shown; pill.textContent = '\u2665 My venues (' + n + ')'; }
   }
 
@@ -175,7 +184,7 @@ FOLLOW_JS = r"""// follow_pages.py: the places this browser follows. Kept in loc
       var rec = api.remove(k);
       toast('Stopped following ' + name + '.', 'Undo', function () { var back = {}; back[k] = rec; api.put(back); });
     } else if (api.add(k, name, b.getAttribute('data-ll') || '')) {
-      if (onPage) toast('Following ' + name + '.'); else toast('Following ' + name + '.', 'My venues', HOME);
+      if (onPage) toast('Following ' + name + '.'); else toast('Following ' + name + '.', 'My venues', api.home);
     } else toast('Following ' + name + ' until you close this window. This browser isn\u2019t letting the site save anything.');
   });
 
@@ -200,6 +209,116 @@ FOLLOW_JS = r"""// follow_pages.py: the places this browser follows. Kept in loc
     if (onPage) b.insertAdjacentElement('afterend', hideButton('v:' + m[1], b.getAttribute('data-name'), ''));
   }
   document.addEventListener('ev-open', function () { var box = document.querySelector('dialog.ev-panel[open]'); if (box) inPanel(box); });
+
+  // --- The saved copy (list-worker/worker.js) ---
+  var MINE = 'nyc_list', STARS = 'nyc_starred_events', ROWS = 'nyc_schedule_events', PARTS = ['p', 'h', 's'], WAIT = 1200, FRESH = 600;
+  var API = location.hostname === 'staging.nyc-fun-events.pages.dev' ? 'https://nycfunevents.com/api/list' : new URL('../api/list', HOME).href;
+  var trouble = 0, soon = 0;   // trouble: the last answer that wasn't 200, 1 when there was none
+  function get(k, d) { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } }
+  function none() { return { p: {}, h: {}, s: {} }; }
+  function state() { var st = get(MINE, {}); if (!st.b) st.b = none(); return st; }
+  function keep(st) { try { localStorage.setItem(MINE, JSON.stringify(st)); } catch (e) {} api.home = HOME + (st.k ? '#my-' + st.k : ''); bar(); }
+  function mine() {   // what this browser has now
+    var d = saved(), rows = get(ROWS, {}), s = {};
+    get(STARS, []).forEach(function (k) { if (Array.isArray(rows[k])) s[k] = rows[k]; });
+    return { p: d.p, h: d.h, s: s };
+  }
+  function count(d) { return PARTS.reduce(function (n, x) { return n + Object.keys(d[x]).length; }, 0); }
+  function since(b, c) {   // what changed from b to c
+    var set = none(), del = { p: [], h: [], s: [] }, n = 0;
+    PARTS.forEach(function (x) {
+      Object.keys(c[x]).forEach(function (k) { if (!has(b[x], k)) { set[x][k] = c[x][k]; n++; } });
+      Object.keys(b[x]).forEach(function (k) { if (!has(c[x], k)) { del[x].push(k); n++; } });
+    });
+    return { set: set, del: del, n: n };
+  }
+  function base(st) {   // localStorage lost only some of what we keep: that's not the visitor removing it
+    var b = { p: st.b.p || {}, h: st.b.h || {}, s: st.b.s || {} };
+    try { if (localStorage.getItem(KEY) === null) { b.p = {}; b.h = {}; } if (localStorage.getItem(STARS) === null) b.s = {}; } catch (e) {}
+    return b;
+  }
+  function put(m) {   // into this browser, telling the page what changed
+    var was = mine(), same = function (x) { return JSON.stringify(was[x]) === JSON.stringify(m[x]); };
+    if (!same('s')) {
+      var rows = get(ROWS, {}), bare = get(STARS, []).filter(function (k) { return !Array.isArray(rows[k]); });   // starred long ago, without its details
+      try { localStorage.setItem(STARS, JSON.stringify(bare.concat(Object.keys(m.s)))); localStorage.setItem(ROWS, JSON.stringify(m.s)); } catch (e) {}
+      document.dispatchEvent(new CustomEvent('stars-change'));
+    }
+    if (!same('p') || !same('h')) write(m.p, false, m.h);
+  }
+  function adopt(k, v, theirs, b) {   // their list, with what changed here since b on top
+    var d = since(b, mine()), m = JSON.parse(JSON.stringify(theirs)), st = state();
+    PARTS.forEach(function (x) { d.del[x].forEach(function (key) { delete m[x][key]; }); Object.keys(d.set[x]).forEach(function (key) { m[x][key] = d.set[x][key]; }); });
+    Object.keys(d.set.p).forEach(function (key) { delete m.h[key]; }); Object.keys(d.set.h).forEach(function (key) { delete m.p[key]; });
+    keep({ k: k, v: v, b: theirs, at: Math.floor(Date.now() / 1000), told: st.told });
+    put(m);
+  }
+  function ask(body) {   // -> {status, body}. status 1: no answer from the service (offline, or a copy of the site without it)
+    return fetch(API, { method: 'POST', body: JSON.stringify(body), keepalive: JSON.stringify(body).length < 60000, credentials: 'same-origin' })
+      .then(function (r) { return r.json().then(function (j) { return { status: r.status, body: j }; }); }).catch(function () { return { status: 1, body: {} }; });
+  }
+  function alone(run) { return navigator.locks ? navigator.locks.request(MINE, run) : Promise.resolve(run()); }   // one tab at a time
+  function told() { document.dispatchEvent(new CustomEvent('list-saved')); }
+  function sync() {
+    clearTimeout(soon); soon = 0;
+    if (memory) return Promise.resolve();
+    return alone(function () {
+      var st = state(), b = st.k ? base(st) : none(), now = mine(); if (st.off || (!st.k && !count(now))) return;
+      var d = since(b, now);
+      return ask(st.k ? { do: 'save', key: st.k, set: d.set, del: d.del } : { do: 'create', set: d.set }).then(function (r) {
+        trouble = r.status === 200 ? 0 : r.status;
+        if (r.status === 200) adopt(st.k || r.body.key, r.body.view, r.body.list, b);
+        else if (r.status === 404 && st.k) { keep({ told: st.told }); later(); }   // a year unopened: start a new one from what's here
+        else if (r.status === 410 && r.body.kept) keep({ off: 1 });
+        else if (r.status === 410) { keep({}); put(none()); toast('This list was deleted.'); }
+      });
+    }).then(function () { told(); remind(); });
+  }
+  function later() { clearTimeout(soon); soon = setTimeout(sync, WAIT); }
+  function changed() { var st = state(); if (!st.off && !memory && since(st.k ? base(st) : none(), mine()).n) later(); }
+  function remind() {   // once, when there's something worth keeping
+    var st = state(); if (!st.k || st.told || onPage || count(mine()) < 3) return;
+    st.told = 1; keep(st);
+    setTimeout(function () { toast('Your list has its own private link. Save it so you can\u2019t lose your list.', 'Get my link', api.home); }, note && note.isConnected ? 4500 : 0);
+  }
+  api.list = {
+    saving: function () { var st = state(); return st.off ? 'off' : memory ? 'cant' : st.k ? 'on' : trouble ? 'trouble' : 'wait'; },
+    behind: function () { return trouble; },
+    key: function () { return state().k || ''; },
+    link: function () { var st = state(); return st.k ? new URL('../l/#my-' + st.k, HOME).href : ''; },
+    share: function () { var st = state(); return st.v ? new URL('../l/#see-' + st.v, HOME).href : ''; },
+    stars: function () { return Object.keys(mine().s).length; },
+    start: function () { keep({}); return sync(); },
+    sync: sync,
+    open: function (key) { return ask({ do: 'open', key: key }); },
+    view: function (id) { return ask({ do: 'view', id: id }); },
+    // Use a list from a link here. What this browser had is added to it.
+    use: function (key, got) { return alone(function () { adopt(key, got.view, got.list, none()); }).then(sync); },
+    // Off our server. keepHere: this browser and the list's other devices each keep their own copy.
+    remove: function (keepHere) {
+      clearTimeout(soon);
+      return alone(function () {
+        var st = state(); if (!st.k) return done({ status: 200 });
+        return ask({ do: 'delete', key: st.k, keep: !!keepHere }).then(done);
+      });
+      function done(r) { if (r.status === 200) { keep(keepHere ? { off: 1 } : {}); if (!keepHere) put(none()); } told(); return r.status === 200; }
+    }
+  };
+  document.addEventListener('follow-change', changed);
+  document.addEventListener('stars-saved', changed);
+  window.addEventListener('pagehide', function () {   // leaving before the wait is over. The next page sends it again if this doesn't arrive.
+    var st = state(); if (!soon || !st.k || st.off) return;
+    var d = since(base(st), mine()); if (d.n) ask({ do: 'save', key: st.k, set: d.set, del: d.del });
+  });
+  (function () {
+    var st = state(), link = /^#(my|see)-/.test(location.hash) && onPage;
+    if (st.k) api.home = HOME + '#my-' + st.k;
+    if (st.off || memory) return;
+    if (!st.k && /(?:^|; )nyc_list_on=1/.test(document.cookie)) api.list.ready = alone(function () {
+      return ask({ do: 'mine' }).then(function (r) { if (r.status === 200 && r.body.key && !state().k) { adopt(r.body.key, r.body.view, r.body.list, none()); changed(); } });
+    }).then(told);
+    else if (st.k ? onPage || since(base(st), mine()).n || Date.now() / 1000 - (st.at || 0) > FRESH : onPage && !link) api.list.ready = sync();
+  })();
 
   paint(document); bar();
   document.dispatchEvent(new CustomEvent('follow-ready'));   // neighborhood_v2.py's "Follow all" waits for it
@@ -245,6 +364,11 @@ PAGE_CSS = """
   .mv-places small { display:block; color:var(--muted); font-size:13.5px; margin-top:2px; }
   .mv-places small a { color:var(--accent); }
   .mv-btns { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:0 4px; }
+  .mv-card h3 { font-size:16px; margin:22px 0 4px; }
+  .mv-card .mv-end { display:flex; flex-wrap:wrap; gap:0 18px; margin:16px 0 0; font-size:14px; }
+  .mv-end button, .mv-end a { color:var(--muted); background:none; border:0; padding:10px 0; font:inherit; text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
+  .mv-end button:hover, .mv-end a:hover { color:var(--fg); }
+  .mv-left a { color:var(--accent); }
   .mv-left { color:var(--muted); font-size:14px; margin:14px 0 0; }
   .mv-find { font:inherit; font-size:16px; min-height:46px; padding:0 16px; border-radius:999px; width:min(440px,100%); box-sizing:border-box; border:1px solid var(--border); background:var(--card); color:var(--fg); margin:12px 0 0; }
   .mv-foot { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:18px; margin:32px 0 0; } .mv-foot .mv-card { margin:0; }
@@ -255,6 +379,8 @@ PAGE_JS = r"""<script>
 (function(){
 var root=document.getElementById('mv'), F=window.nycFollow; if(!root||!F) return;
 var base='../', list=document.getElementById('mv-list'), DAYS=10, PER_VENUE=3, PER_AREA=5;
+var shared=null;   // the places on somebody else's view-only list, while looking at one
+function all(){return shared||F.all();}
 var data={}, state={}, when='all', only='', days=DAYS, opened={}, places=null, notes=[];
 __ROW_JS__
 __INFO_JS__
@@ -273,7 +399,7 @@ function load(k){
     if(r.status===404) return null; if(!r.ok) throw 0; return r.json();
   }).then(function(d){
     if(!d){state[k]='quiet'; data[k]={rows:[],n:0}; return area?null:k;}
-    data[k]=area?{rows:d,n:d.length}:{rows:d.rows,n:d.n,name:d.name,ll:d.ll}; state[k]=data[k].rows.length?'ok':'quiet'; if(d.name) F.fix(k,d.name,d.ll); return null;
+    data[k]=area?{rows:d,n:d.length}:{rows:d.rows,n:d.n,name:d.name,ll:d.ll}; state[k]=data[k].rows.length?'ok':'quiet'; if(d.name&&!shared) F.fix(k,d.name,d.ll); return null;
   }).catch(function(){state[k]='failed'; data[k]={rows:[],n:0}; return null;});
 }
 
@@ -295,7 +421,7 @@ function settle(k,rec,P){   // -> {to, name, ll} when it moved, {near:[...]} whe
 }
 var near={}, busy=0;
 function start(){
-  var fresh=Object.keys(F.all()).filter(function(k){return !state[k]||state[k]==='failed';});
+  var fresh=Object.keys(all()).filter(function(k){return !state[k]||state[k]==='failed';});
   if(!fresh.length){draw(); return Promise.resolve();}
   busy++; fresh.forEach(function(k){state[k]='loading';}); draw();
   return Promise.all(fresh.map(load)).then(function(lost){
@@ -304,10 +430,10 @@ function start(){
       if(!P) return;
       var again=[];
       lost.forEach(function(k){
-        var rec=F.all()[k]; if(!rec) return;
+        var rec=all()[k]; if(!rec) return;
         var s=settle(k,rec,P); near[k]=s.near||[];
         if(s.to&&('v:'+s.to)!==k){
-          var old=rec.n, had=F.has('v:'+s.to); delete data[k]; delete state[k]; if(!state['v:'+s.to]){state['v:'+s.to]='loading'; again.push(load('v:'+s.to));} F.rename(k,'v:'+s.to,s.name,s.ll);
+          var old=rec.n, had=!!all()['v:'+s.to]; delete data[k]; delete state[k]; if(!state['v:'+s.to]){state['v:'+s.to]='loading'; again.push(load('v:'+s.to));} if(shared){delete shared[k]; shared['v:'+s.to]={n:s.name,ll:s.ll}; return;} F.rename(k,'v:'+s.to,s.name,s.ll);
           notes.push(had?old+' is now part of '+s.name+', which you already follow.':old+' is now listed as '+s.name+'. You still follow it.');
         }
       });
@@ -317,7 +443,7 @@ function start(){
 }
 
 // Hidden venues. A renamed one is followed to its new address, like the ones on the list.
-function hid(r){var m=/^venues\/([a-z0-9-]+)\/$/.exec(r.vh||''); return !!m&&Object.prototype.hasOwnProperty.call(F.hidden(),'v:'+m[1]);}
+function hid(r){if(shared) return false; var m=/^venues\/([a-z0-9-]+)\/$/.exec(r.vh||''); return !!m&&Object.prototype.hasOwnProperty.call(F.hidden(),'v:'+m[1]);}
 function settleHidden(){
   var H=F.hidden(); if(!Object.keys(H).length) return;
   loadPlaces().then(function(P){
@@ -333,7 +459,7 @@ function addDays(d,n){var x=new Date(d+'T12:00:00Z'); x.setUTCDate(x.getUTCDate(
 function over(r,now){return r.x?r.x<now:r.e&&r.w?r.e+10800<now:false;}
 // Rows by day, each once, under the first place that has it. Venues before neighborhoods, so a followed venue keeps its own events.
 function collect(){
-  var F0=F.all(), keys=Object.keys(F0).filter(function(k){return !only||k===only;}).sort(function(a,b){return (a.charAt(0)==='a')-(b.charAt(0)==='a');});
+  var F0=all(), keys=Object.keys(F0).filter(function(k){return !only||k===only;}).sort(function(a,b){return (a.charAt(0)==='a')-(b.charAt(0)==='a');});
   var t=today(), we=weekend(), now=Date.now()/1000, seen={}, by={}, n=0, left=0;
   keys.forEach(function(k){(data[k]?data[k].rows:[]).forEach(function(r){
     if(seen[r.id]||over(r,now)||!inWhen(r.d,t,we)) return;
@@ -342,9 +468,10 @@ function collect(){
   return {by:by,n:n,left:left,names:F0};
 }
 function draw(){
-  var P=F.all(), keys=Object.keys(P), got=collect(), dates=Object.keys(got.by).sort(), html='';
+  var P=all(), keys=Object.keys(P), got=collect(), dates=Object.keys(got.by).sort(), html='';
   if(only&&!P[only]){only=''; return draw();}
-  $('mv-empty').hidden=!!keys.length||!!importing; $('mv-main').hidden=!keys.length; $('mv-foot').hidden=!!importing;
+  $('mv-empty').hidden=!!keys.length||!!importing; $('mv-main').hidden=!keys.length; $('mv-foot').hidden=!!importing||!!shared; $('mv-shared').hidden=!shared;
+  $('mv-title').textContent=shared?'A shared list':'My venues'; $('mv-places-title').textContent=shared?'Places on this list':'Places you follow';
   dates.slice(0,days).forEach(function(d){
     var dt=new Date(d+'T12:00:00Z'), rows=[], more=[];
     Object.keys(got.by[d]).forEach(function(k){
@@ -366,16 +493,16 @@ function draw(){
   hiddenList();
   var span={all:'coming up',today:'today',weekend:'this weekend',week:'in the next 7 days'}[when];
   var vs=keys.filter(function(k){return k.charAt(0)==='v';}).length, as=keys.length-vs;
-  $('mv-sub').textContent=!keys.length?'':busy&&!got.n?'Loading what\u2019s coming up\u2026':!got.n?'':plural(got.n,'event')+' '+span+(only?' '+(only.charAt(0)==='a'?'in ':'at ')+P[only].n:' at '+[vs?plural(vs,'venue'):'',as?plural(as,'neighborhood'):''].filter(Boolean).join(' and ')+' you follow')+'.';
+  $('mv-sub').textContent=!keys.length?'':busy&&!got.n?'Loading what\u2019s coming up\u2026':!got.n?'':plural(got.n,'event')+' '+span+(only?' '+(only.charAt(0)==='a'?'in ':'at ')+P[only].n:' at '+[vs?plural(vs,'venue'):'',as?plural(as,'neighborhood'):''].filter(Boolean).join(' and ')+(shared?' on this list':' you follow'))+'.';
   $('mv-none').hidden=!!got.n||!keys.length||!!busy; list.setAttribute('aria-busy',busy?'true':'false');
-  $('mv-none').textContent=when==='all'?'Nothing is listed at '+(only?P[only].n:'the places you follow')+' right now. New dates show up here as soon as they\u2019re announced.':'Nothing '+span+' at '+(only?P[only].n:'the places you follow')+'. Try a longer stretch.';
+  $('mv-none').textContent=when==='all'?'Nothing is listed at '+(only?P[only].n:shared?'the places on this list':'the places you follow')+' right now. New dates show up here as soon as they\u2019re announced.':'Nothing '+span+' at '+(only?P[only].n:shared?'the places on this list':'the places you follow')+'. Try a longer stretch.';
   var chips='<button type="button" class="chip" data-only="" aria-pressed="'+(!only)+'">All places</button>'+keys.filter(function(k){return state[k]==='ok';}).map(function(k){
     return '<button type="button" class="chip" data-only="'+esc(k)+'" aria-pressed="'+(k===only)+'">'+esc(P[k].n)+'</button>';}).join('');
   $('mv-chips').innerHTML=keys.length>1?chips:'';
   document.querySelectorAll('[data-when]').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-when')===when);});
   manage(P,keys);
   var box=$('mv-note'); box.hidden=!notes.length; box.textContent=''; notes.forEach(function(t){box.appendChild(el('p','',t));});
-  $('mv-link').value=link();
+  saving();
 }
 function manage(P,keys){
   var ul=$('mv-places'), now=Date.now()/1000; ul.textContent='';
@@ -387,15 +514,16 @@ function manage(P,keys){
     else if(!rows.length) s.textContent='Nothing listed right now. It stays on your list, and new dates show up here.';
     else {var r=rows[0]; s.textContent='Next: '+r.n+', '+[dayWord(r.d,r.e),r.w?r.w.replace(':00','')+' '+r.m:''].filter(Boolean).join(' ')+' · '+(data[k].n-data[k].rows.filter(hid).length).toLocaleString('en-US')+(k.charAt(0)==='a'?' this week':' coming up');}
     (near[k]||[]).forEach(function(v){ s.appendChild(document.createTextNode(' Now at this address: ')); var n=el('a','',v[1]); n.href=base+'venues/'+v[0]+'/'; s.appendChild(n); });
-    left.appendChild(b); left.appendChild(s); li.appendChild(left); li.appendChild(fol(k,P[k].n,P[k].ll)); ul.appendChild(li);
+    left.appendChild(b); left.appendChild(s); li.appendChild(left); li.appendChild(fol(k,P[k].n,P[k].ll,!shared)); ul.appendChild(li);
   });
 }
 function hiddenList(){
-  var H=F.hidden(), keys=Object.keys(H), ul=$('mv-hidden'); $('mv-hidden-box').hidden=!keys.length; ul.textContent='';
+  var H=F.hidden(), keys=Object.keys(H), ul=$('mv-hidden'); $('mv-hidden-box').hidden=!keys.length||!!shared; ul.textContent='';
   keys.forEach(function(k){var li=el('li'), b=el('b'), a=el('a','',H[k].n); a.href=hrefOf(k); b.appendChild(a); li.appendChild(b); li.appendChild(F.hideButton(k,H[k].n)); ul.appendChild(li);});
 }
-function fol(k,name,ll){var b=el('button','fol'); b.type='button'; b.setAttribute('data-fol',k); b.setAttribute('data-name',name); if(ll) b.setAttribute('data-ll',ll);
-  var on=F.has(k); b.setAttribute('aria-pressed',on); b.setAttribute('aria-label','Follow '+name); b.textContent=on?'\u2665 Following':'\u2661 Follow'; return b;}
+function fol(k,name,ll,remove){var b=el('button','fol'); b.type='button'; b.setAttribute('data-fol',k); b.setAttribute('data-name',name); if(ll) b.setAttribute('data-ll',ll);
+  if(remove) b.setAttribute('data-remove','');
+  var on=F.has(k); b.setAttribute('aria-pressed',on); b.setAttribute('aria-label',(remove&&on?'Remove ':'Follow ')+name); b.textContent=on?(remove?'Remove':'\u2665 Following'):'\u2661 Follow'; return b;}
 
 document.addEventListener('click',function(ev){
   var b=ev.target.closest&&ev.target.closest('button'); if(!b||!root.contains(b)) return;
@@ -424,27 +552,89 @@ function search(){
 }
 find.addEventListener('focus',loadPlaces); find.addEventListener('input',search);
 
-// Another phone or computer
-function link(){function keys(o){return Object.keys(o).map(function(k){return k.replace(':','.');}).join(',');}
+// Its links. saving() says where the list is kept: online under its links, or only here
+function oldLink(){function keys(o){return Object.keys(o).map(function(k){return k.replace(':','.');}).join(',');}
   var h=keys(F.hidden()); return new URL('#add='+keys(F.all())+(h?'&hide='+h:''),location.href).href;}
-$('mv-copy').addEventListener('click',function(){
-  var b=this, box=$('mv-link'), done=function(){b.textContent='Copied'; setTimeout(function(){b.textContent='Copy link';},1600);};
+var L=F.list;
+function saving(){
+  var how=L.saving(), on=how==='on', any=Object.keys(F.all()).length+Object.keys(F.hidden()).length+L.stars();
+  $('mv-saved').textContent=on?'Your list is saved online under this private link. Bookmark it or send it to yourself: it opens your list on any phone or computer, and gets it back if this browser forgets it. Anyone who has it can change your list.'
+    :how==='off'?'Your list is kept in this browser and nowhere else. If its data is cleared, the list is gone.'
+    :how==='cant'?'This browser isn\u2019t letting the site save anything, so your list goes when you close the window. This link holds the places on it.'
+    :how==='wait'?(any?'Saving your list\u2026':'Follow a place or star an event and your list gets a private link here, so you can\u2019t lose it.')
+    :'Your list couldn\u2019t be saved online just now, so it\u2019s only in this browser. We\u2019ll try again. This link holds the places on it.';
+  $('mv-behind').hidden=!(on&&L.behind()); $('mv-behind').textContent=L.behind()===413?'Your list is too long to save the latest changes online. They\u2019re still in this browser.':'Your latest changes are only in this browser so far. We\u2019ll save them when the connection is back.';
+  $('mv-link').value=on?L.link():any?oldLink():''; $('mv-linkbox').hidden=!any||how==='wait';
+  $('mv-sharebox').hidden=!on||!Object.keys(F.all()).length; $('mv-share').value=on?L.share():'';
+  $('mv-online').hidden=how!=='off'; $('mv-here').hidden=!on; $('mv-delete').hidden=!any&&!on;
+  var n=L.stars(); $('mv-stars').hidden=!n||!!shared; $('mv-stars-n').textContent='\u2605 '+plural(n,'starred event')+' on your list too.';
+  if(on&&!shared&&!importing&&!location.hash) history.replaceState(null,'',location.pathname+location.search+'#my-'+L.key());
+}
+document.addEventListener('list-saved',saving); document.addEventListener('stars-change',saving);
+root.addEventListener('click',function(ev){
+  var b=ev.target.closest('[data-copy], [data-send]'); if(!b) return;
+  var box=$(b.getAttribute('data-copy')||b.getAttribute('data-send'));
+  if(b.hasAttribute('data-send')){navigator.share({title:box.id==='mv-share'?'Places I follow':'My venues',url:box.value}).catch(function(){}); return;}
+  var done=function(){b.textContent='Copied'; setTimeout(function(){b.textContent='Copy link';},1600);};
   box.select(); if(navigator.clipboard) navigator.clipboard.writeText(box.value).then(done,function(){document.execCommand('copy'); done();}); else {document.execCommand('copy'); done();}
 });
-if(navigator.share){$('mv-send').hidden=false; $('mv-send').addEventListener('click',function(){navigator.share({title:'My venues',url:link()}).catch(function(){});});}
+if(navigator.share) root.querySelectorAll('[data-send]').forEach(function(b){b.hidden=false;});
+function bare(){if(/^#my-/.test(location.hash)) history.replaceState(null,'',location.pathname+location.search);}
+$('mv-online').addEventListener('click',function(){L.start().then(draw);});
+$('mv-here').addEventListener('click',function(){
+  if(!confirm('Take your list off our server? This browser keeps it, but its links stop working. Other devices that use it keep their own copy.')) return;
+  L.remove(true).then(function(ok){if(ok) bare(); draw(); F.toast(ok?'Your list is now only in this browser.':'That didn\u2019t work. Try again in a minute.');});});
+$('mv-delete').addEventListener('click',function(){
+  if(!confirm('Delete your list? The places you follow or hid and the events you starred are removed here and on every device that uses this list. This can\u2019t be undone.')) return;
+  L.remove(false).then(function(ok){if(ok) bare(); draw(); F.toast(ok?'Your list is deleted.':'That didn\u2019t work. Try again in a minute.');});});
 
 // #add=v.bell-house,a.bushwick: anyone can write one of these, so only plain page names are read, the names shown come from
 // our own list, and nothing is added until the button is pressed.
 var importing=null;
+// #my-<key> is a private link and #see-<id> a view-only one. A private link is used only once the button is pressed.
+function names(P){var name={}, ll={}; if(P){P.v.forEach(function(v){name['v:'+v[0]]=v[1]; ll['v:'+v[0]]=v[4];}); P.a.forEach(function(a){name['a:'+a[0]]=a[1];});}
+  return {of:function(k){return name[k]||k.slice(2).replace(/-/g,' ').replace(/\b[a-z]/g,function(c){return c.toUpperCase();});}, ll:ll};}
+function failed(status){return status===404||status===410?'That list no longer exists. It may have been deleted.':'That list couldn\u2019t be loaded. Try again in a minute.';}
+function openMine(key){
+  if(key===L.key()) return; importing=[key]; var turn=importing; draw();
+  Promise.all([L.open(key),loadPlaces()]).then(function(got){
+    if(importing!==turn) return; var r=got[0], N=names(got[1]);
+    if(r.status!==200){finish(); draw(); start(); F.toast(failed(r.status)); return;}
+    var l=r.body.list, ks=Object.keys(l.p), s=Object.keys(l.s).length, h=Object.keys(l.h).length, here=Object.keys(F.all()).length+Object.keys(F.hidden()).length+L.stars();
+    $('mv-import-title').textContent='Use this saved list on this device?';
+    $('mv-import-list').textContent=[ks.length?ks.slice(0,12).map(N.of).join(', ')+(ks.length>12?' and '+(ks.length-12)+' more':'')+'.':'',
+      s?'Also '+plural(s,'starred event')+'.':'',h?plural(h,'hidden place')+'.':'',!ks.length&&!s&&!h?'It\u2019s empty right now.':'',
+      here?'What you\u2019ve saved in this browser will be added to it.':'','Changes you make here show up everywhere the list is used.'].filter(Boolean).join(' ');
+    $('mv-import-yes').textContent='Use it here'; $('mv-import').hidden=false;
+    $('mv-import-yes').onclick=function(){finish(); L.use(key,r.body).then(function(){draw(); F.toast('This list is now on this device.');});};
+    $('mv-import-no').onclick=function(){finish(); draw(); start();};
+  });
+}
+function openShared(id){
+  shared={}; busy++; draw();
+  Promise.all([L.view(id),loadPlaces()]).then(function(got){
+    busy--; var r=got[0], N=names(got[1]);
+    if(r.status!==200||!Array.isArray(r.body.places)){shared=null; finish(); draw(); start(); F.toast(failed(r.status)); return;}
+    r.body.places.forEach(function(k){if(/^[va]:[a-z0-9-]{1,90}$/.test(k)) shared[k]={n:N.of(k),ll:N.ll[k]};});
+    var n=Object.keys(shared).length; $('mv-shared-text').textContent=n?'Someone shared the '+plural(n,'place')+' they follow. It stays up to date as they change it, and only they can change it.':'There\u2019s nothing on this list right now.';
+    $('mv-shared-copy').hidden=!n; start();
+  });
+}
+$('mv-shared-copy').addEventListener('click',function(){
+  var now=Math.floor(Date.now()/1000), recs={}, n=0; Object.keys(shared).forEach(function(k){if(!F.has(k)){recs[k]={n:shared[k].n,t:now}; if(shared[k].ll) recs[k].ll=shared[k].ll; n++;}});
+  if(n) F.put(recs); F.toast(n?'Following '+n+(n===1?' more place':' more places')+'.':'You already follow all of these.','My venues',F.home);});
+$('mv-shared-mine').addEventListener('click',function(){shared=null; only=''; finish(); draw(); start();});
 function readLink(){
+  var own=/^#(my|see)-([0-9A-Za-z]{12,16})$/.exec(location.hash);
+  if(own){shared=null; importing=null; $('mv-import').hidden=true; if(own[1]==='my') openMine(own[2]); else openShared(own[2]); return;}
+  if(shared&&!location.hash) return;
   var m=/^#add=([^&]*)(?:&hide=([^&]*))?$/.exec(location.hash); importing=null; $('mv-import').hidden=true; if(!m) return;
   function parse(t,ok){var raw=''; try{raw=decodeURIComponent(t||'');}catch(e){} var ks=raw.split(',').filter(function(x){return ok.test(x);}).slice(0,200).map(function(x){return x.replace('.',':');}); return ks.filter(function(k,i){return ks.indexOf(k)===i;});}
   var keys=parse(m[1],/^[va]\.[a-z0-9-]{1,90}$/), hide=parse(m[2],/^v\.[a-z0-9-]{1,90}$/).filter(function(k){return keys.indexOf(k)<0;}); if(!keys.length&&!hide.length) return;
   importing=keys;
   loadPlaces().then(function(P){
     if(importing!==keys) return;
-    var name={}, ll={}; if(P){P.v.forEach(function(v){name['v:'+v[0]]=v[1]; ll['v:'+v[0]]=v[4];}); P.a.forEach(function(a){name['a:'+a[0]]=a[1];});}
-    var nameOf=function(k){return name[k]||k.slice(2).replace(/-/g,' ').replace(/\b[a-z]/g,function(c){return c.toUpperCase();});};
+    var N=names(P), ll=N.ll, nameOf=N.of;
     var fresh=keys.filter(function(k){return !F.has(k);}), have=keys.length-fresh.length, H=F.hidden();
     var drop=hide.filter(function(k){return !H[k]&&!F.has(k);});   // a place followed here stays followed
     if(!fresh.length&&!drop.length){finish(); draw(); F.toast(keys.length?'You already follow '+(keys.length===1?'that place':'all '+keys.length+' of those places')+' here.':'Those places are already on your list.'); return;}
@@ -497,12 +687,15 @@ def render_page(venues, site_url=None):
     chips = "".join(f'<button type="button" class="chip" data-when="{k}" aria-pressed="{str(k == "all").lower()}">{label}</button>'
                     for k, label in (("all", "Everything"), ("today", "Today"), ("weekend", "Weekend"), ("week", "7 days")))
     main_html = f"""  <div id="mv">
-  <div class="mv-hero"><h1>My venues</h1><p class="mv-sub" id="mv-sub" aria-live="polite"></p></div>
+  <div class="mv-hero"><h1 id="mv-title">My venues</h1><p class="mv-sub" id="mv-sub" aria-live="polite"></p></div>
   <section class="mv-card" id="mv-import" hidden><h2 id="mv-import-title"></h2><p id="mv-import-list"></p>
     <div class="mv-acts"><button type="button" class="mv-btn main" id="mv-import-yes">Follow them</button><button type="button" class="mv-btn" id="mv-import-no">Not now</button></div></section>
+  <section class="mv-card" id="mv-shared" hidden><p id="mv-shared-text"></p>
+    <div class="mv-acts"><button type="button" class="mv-btn main" id="mv-shared-copy" hidden>Follow these too</button><button type="button" class="mv-btn" id="mv-shared-mine">Go to my venues</button></div></section>
+  <p class="mv-left" id="mv-stars" hidden><span id="mv-stars-n"></span> <a href="../schedule/">See My Schedule</a></p>
   <div class="mv-note" id="mv-note" role="status" hidden></div>
   <section class="mv-card" id="mv-empty" hidden><h2>Follow a place to start your list</h2>
-    <p>Press ♡ Follow on any venue or neighborhood, or search below. Everything coming up there shows on this page. There's no account to make.</p>
+    <p>Press ♡ Follow on any venue or neighborhood, or search below. Everything coming up there shows on this page. There's no account to make: your list gets a private link of its own.</p>
     <ul class="mv-places">{suggest}</ul></section>
   <div id="mv-main" hidden>
     <div class="mv-row mv-when" role="group" aria-label="When">{chips}</div>
@@ -511,17 +704,21 @@ def render_page(venues, site_url=None):
     <div id="mv-list"></div>
     <p class="mv-left" id="mv-left" hidden></p>
     <div class="mv-later" id="mv-later" hidden><button type="button" class="mv-btn" id="mv-later-btn">Show later dates</button></div>
-    <section class="mv-manage"><h2>Places you follow</h2><ul class="mv-places" id="mv-places"></ul></section>
+    <section class="mv-manage"><h2 id="mv-places-title">Places you follow</h2><ul class="mv-places" id="mv-places"></ul></section>
   </div>
   <section class="mv-manage" id="mv-hidden-box" hidden><h2>Places you hid</h2><p class="mv-left">Left out of the neighborhoods on this page. The rest of the site still lists them.</p><ul class="mv-places" id="mv-hidden"></ul></section>
   <div class="mv-foot" id="mv-foot">
     <section class="mv-card"><h2>Follow or hide a place</h2><p class="mv-muted">Search every venue and neighborhood with events listed. You can hide a venue here too.</p>
       <input type="search" class="mv-find" id="mv-find" placeholder="Venue or neighborhood" aria-label="Find a venue or neighborhood" autocomplete="off">
       <ul class="mv-places" id="mv-hits" aria-live="polite"></ul></section>
-    <section class="mv-card"><h2>Use your list on another device</h2>
-      <p class="mv-muted">Your list is saved in this browser and nowhere else. Open this link on your other phone or computer to follow the same places there. Bookmark it too: some browsers, Safari included, clear a site's saved data when you haven't visited for a while.</p>
-      <input class="mv-link" id="mv-link" readonly aria-label="Link with your list">
-      <div class="mv-acts"><button type="button" class="mv-btn main" id="mv-copy">Copy link</button><button type="button" class="mv-btn" id="mv-send" hidden>Send</button></div></section>
+    <section class="mv-card"><h2>Keep your list</h2>
+      <p class="mv-muted" id="mv-saved"></p><p class="mv-muted" id="mv-behind" role="status" hidden></p>
+      <div id="mv-linkbox" hidden><input class="mv-link" id="mv-link" readonly aria-label="Your list's private link">
+      <div class="mv-acts"><button type="button" class="mv-btn main" data-copy="mv-link">Copy link</button><button type="button" class="mv-btn" data-send="mv-link" hidden>Send</button></div></div>
+      <div id="mv-sharebox" hidden><h3>Share it with a friend</h3><p class="mv-muted">This link shows the places you follow and can't change them. The places you hid and your starred events aren't on it.</p>
+      <input class="mv-link" id="mv-share" readonly aria-label="View-only link to your list">
+      <div class="mv-acts"><button type="button" class="mv-btn" data-copy="mv-share">Copy link</button><button type="button" class="mv-btn" data-send="mv-share" hidden>Send</button></div></div>
+      <p class="mv-end"><button type="button" id="mv-online" hidden>Save it online</button><button type="button" id="mv-here" hidden>Keep it in this browser only</button><button type="button" id="mv-delete" hidden>Delete my list</button> <a href="../privacy/">Privacy</a></p></section>
   </div>
   <noscript><p class="v-empty">Your list is kept in your browser, so this page needs JavaScript.</p></noscript>
   </div>
