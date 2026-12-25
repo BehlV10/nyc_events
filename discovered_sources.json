@@ -202,12 +202,12 @@
       "added": "2026-12-06"
     },
     {
-      "name": "Centro Español de Queens (own calendar)",
-      "venue": "Centro Español de Queens",
+      "name": "Centro Espa\u00f1ol de Queens (own calendar)",
+      "venue": "Centro Espa\u00f1ol de Queens",
       "url": "https://centroespanoldequeens.org/en/events",
       "scraper": "squarespace",
       "kwargs": {
-        "venue": "Centro Español de Queens",
+        "venue": "Centro Espa\u00f1ol de Queens",
         "address": "41-01 Broadway, Astoria, NY 11103"
       },
       "default_category": "community",
@@ -1474,7 +1474,7 @@
       "check": "Corona / Flushing Meadows card shop weekly schedule (MTG Draft, Yu-Gi-Oh!, Weiss Schwarz, Vanguard, Digimon)"
     },
     {
-      "name": "Niantic Campfire (Pokémon GO NYC)",
+      "name": "Niantic Campfire (Pok\u00e9mon GO NYC)",
       "venue": "Niantic Campfire",
       "url": "https://campfire.scopely.com/discover",
       "scraper": "campfire",
@@ -2212,6 +2212,15 @@
       "default_category": "theater",
       "added": "2026-12-24",
       "check": "Reads each show's page; Jan-Mar 2027 shows verified live. Industry showcases are left out"
+    },
+    {
+      "name": "Queens Borough Public Library - Jackson Heights Branch",
+      "url": "https://meetu.ps/e/QsTbS/lZW1P/i",
+      "scraper": "jsonld",
+      "default_category": "gaming",
+      "added": "2026-12-25",
+      "from_website": "https://meetu.ps/e/QsTbS/lZW1P/i",
+      "venue": "Queens Borough Public Library - Jackson Heights Branch"
     }
   ],
   "pending": [
