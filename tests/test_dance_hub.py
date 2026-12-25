@@ -458,7 +458,8 @@ class PageInBrowser(unittest.TestCase):
             self.assertRegex(busy["mapNote"], r"^\w+, \w+ \d+: \d+ venues? on the map", res)   # one night, not "to" the next
         busy.pop("mapNote", None)
         self.assertEqual(busy, {"when": "Tonight", "rows": 30, "hash": "", "firstOnScreen": True, "barStays": True, "all": 40,
-                                "more": "See tomorrow's parties", "next": "Tomorrow", "nextRows": 2, "backUp": True}, res)
+                                "more": "See tomorrow's parties", "next": "Tomorrow", "nextRows": 2, "backUp": True,
+                                "onMap": True, "stays": "map", "filters": "Filters", "inHead": True, "sort": "Near me", "back": "Time"}, res)
 
 
 if __name__ == "__main__":

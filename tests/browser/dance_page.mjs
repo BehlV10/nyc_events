@@ -125,6 +125,15 @@ const busy = await run(`(async () => {
   out.next = pressed(); out.nextRows = rows(); out.backUp = document.querySelector('#dp-list .dp-row').getBoundingClientRect().top > 0;
   document.querySelector('[data-view="map"]').click(); await sleep(400);
   out.mapNote = $('dp-map-note').textContent;
+  // Near me and Drop a pin sort: a row over the list, buttons on the map, never counted as filters
+  navigator.geolocation.getCurrentPosition = ok => ok({ coords: { latitude: 40.6943, longitude: -73.9086 } });
+  const sorted = () => [...document.querySelectorAll('.dp-near-wrap [aria-pressed="true"]')].map(b => b.textContent).join();
+  out.onMap = !!$('dp-near').closest('.dp-map-wrap');
+  $('dp-near').click(); await sleep(150);
+  out.stays = $('dp').dataset.view; out.filters = $('dp-open-sheet').textContent;
+  document.querySelector('[data-view="list"]').click(); await sleep(150);
+  out.inHead = !!$('dp-near').closest('.dp-head'); out.sort = sorted();
+  $('dp-by-time').click(); await sleep(100); out.back = sorted();
   return out;
 })()`);
 done({ wide, phone, sheet, busy, pageErrors });
