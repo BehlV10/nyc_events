@@ -217,6 +217,27 @@ def _save(path, data):
     os.replace(path + ".tmp", path)
 
 
+MAX_PER_SITE = 3      # a website more places than this share is a chain or a library system: look once
+
+
+def _one_per_chain(todo):
+    """(places to probe, rows for the rest): a chain's site is probed for one of its places only."""
+    by_site = {}
+    for p in todo:
+        by_site.setdefault(dv._domain(p["website"]), []).append(p)
+    keep, rows = [], []
+    for site, group in by_site.items():
+        if dv._skip_domain(site):      # Instagram, Facebook and the like
+            rows += [{**p, "status": "no own website"} for p in group]
+        elif len(group) > MAX_PER_SITE:
+            first = min(group, key=lambda p: len(p["website"]))
+            keep.append(first)
+            rows += [{**p, "status": "shared website", "checked_as": first["name"]} for p in group if p is not first]
+        else:
+            keep += group
+    return keep, rows
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("area", choices=sorted(AREAS) + sorted(GROUPS))
@@ -242,11 +263,12 @@ def main():
             rows.append({**p, "status": "covered"})
         elif not p["website"]:
             rows.append({**p, "status": "no website"})
-        elif _key(p) in probed:
-            rows.append(probed[_key(p)])
         else:
             todo.append(p)
-    print(f"{len(allp)} places: {len(rows)} covered, checked before or without a website, probing {len(todo)}", file=sys.stderr)
+    todo, shared = _one_per_chain(todo)
+    rows += shared + [probed[_key(p)] for p in todo if _key(p) in probed]
+    todo = [p for p in todo if _key(p) not in probed]
+    print(f"{len(allp)} places: {len(rows)} need no check or have had one, probing {len(todo)}", file=sys.stderr)
     with concurrent.futures.ThreadPoolExecutor(max_workers=args.workers) as pool:
         for i, row in enumerate(pool.map(probe, todo), 1):
             rows.append(row)

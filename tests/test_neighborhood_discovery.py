@@ -139,6 +139,13 @@ class NeighborhoodDiscoveryTests(unittest.TestCase):
             self.assertEqual(calls, ["two"])
             self.assertEqual(os.listdir(d), ["o.json"])
 
+    def test_chain_website_is_checked_once(self):
+        chain = [{"name": f"Cafe {i}", "website": f"https://www.chain.com/store/{i}"} for i in range(8, 13)]
+        own = [{"name": "Own", "website": "https://own.com"}, {"name": "Insta", "website": "https://www.instagram.com/x"}]
+        keep, rows = SW._one_per_chain(chain + own)
+        self.assertEqual([p["name"] for p in keep], ["Cafe 8", "Own"])
+        self.assertEqual(sorted(r["status"] for r in rows), ["no own website"] + ["shared website"] * 4)
+
     def test_reads_points_and_buildings_from_a_map_file(self):
         def num(n):
             out = b""
