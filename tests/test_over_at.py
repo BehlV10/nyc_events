@@ -20,7 +20,7 @@ def ev(start, end=None, category="music", **k):
             "date": start.isoformat(), **({"end": end.isoformat()} if end else {}), **k}
 
 
-def listed(now, *events):
+def listed(now, *events, source="Src"):
     """[(day, start, over)] as the build at `now` puts them on a location page."""
     class Clock(datetime):
         @classmethod
@@ -29,7 +29,7 @@ def listed(now, *events):
 
     feed = [{k: v for k, v in e.items() if k != "_time"} for e in events]
     with patch.object(T, "datetime", Clock), patch.object(seo, "datetime", Clock):
-        dated, _tba, _ongoing = T.group_by_date([{"venue": "Src", "url": "https://x.example", "events": feed}])
+        dated, _tba, _ongoing = T.group_by_date([{"venue": source, "url": "https://x.example", "events": feed}])
         return [(e["_time"].day, e["_time"].hour, T.over_at(e)) for e in seo._upcoming(dated, live=True)]
 
 
@@ -68,10 +68,20 @@ class BuildTests(unittest.TestCase):
         self.assertEqual(listed(at(23, 18), e), [sat])
         self.assertEqual(listed(at(24, 1), e), [])
 
+    def test_feeds_with_only_an_end_date_keep_the_last_day(self):
+        camp = ev(at(20, 9), at(22, 0), "community")   # "three days of gymnastics", the 20th to the 22nd
+        for source in ("AllEvents NYC", "AllEvents: Brooklyn (all)", "DanceUS: NYC Belly Dance", "FindBachata NYC"):
+            with self.subTest(source):
+                self.assertEqual(listed(at(20, 8), camp, source=source), [(20, 9, at(21, 0)), (21, 9, at(22, 0)), (22, 9, at(23, 0))])
+
     def test_last_day_that_ends_before_the_start_hour_has_no_start(self):
         e = ev(at(22, 22), at(23, 18), "community")
         self.assertEqual(listed(at(22, 9), e), [(22, 22, at(23, 0)), (23, 0, at(23, 18))])
         self.assertEqual(listed(at(23, 19), e), [])
+
+    def test_a_longer_run_keeps_its_show_time(self):
+        run = ev(at(20, 19), at(22, 15), "theater")
+        self.assertEqual([(d, h) for d, h, _ in listed(at(20, 8), run)], [(20, 19), (21, 19), (22, 19)])
 
     def test_guide_pages_keep_their_own_cutoff(self):
         with patch.object(seo, "datetime", wraps=datetime) as clock:

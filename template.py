@@ -3665,6 +3665,10 @@ _SPAN_UNTIL_RE = re.compile(r"(?:goes until|through|thru)\s+(\d{1,2})/(\d{1,2})"
 MULTIDAY_MAX_DAYS = 10  # longer runs are "on view" listings, not a festival to repeat on every day
 
 
+# Feeds that give a run's last day as a bare date, which reaches us as midnight at the start of that day
+_DATE_ONLY_ENDS = ("allevents", "danceus", "findbachata")
+
+
 def _detect_event_date_span(entry, start_date):
     """Last day of a multi-day event or festival (2 to 10 days), or None.
 
@@ -3688,7 +3692,8 @@ def _detect_event_date_span(entry, start_date):
                 if isinstance(t0, datetime) and dt_end - t0 < timedelta(hours=16):
                     pass
                 elif isinstance(t0, datetime) and (dt_end.hour, dt_end.minute) == (0, 0) \
-                        and (t0.astimezone(_tz()).hour or t0.astimezone(_tz()).minute):
+                        and (t0.astimezone(_tz()).hour or t0.astimezone(_tz()).minute) \
+                        and not (entry.get("_source_venue") or "").lower().startswith(_DATE_ONLY_ENDS):
                     # Noon Friday to midnight Saturday: Saturday is the last day, not Sunday
                     last = dt_end.date() - timedelta(days=1)
                     if last > start_date:
@@ -3999,7 +4004,8 @@ def group_by_date(results, include_film_only=False):
                             continue
                         day_entry = dict(entry)
                         day_time = entry["_time"] + timedelta(days=i)
-                        if cur_day == span_end and i and run_end and run_end.date() == cur_day and run_end <= day_time:
+                        if cur_day == span_end and i == 1 and run_end and run_end.date() == cur_day \
+                                and (run_end.hour or run_end.minute) and run_end < day_time:
                             # Friday 10 PM to Saturday 6 PM: Saturday has no 10 PM start, it's on until 6
                             day_time = datetime.combine(cur_day, datetime.min.time(), tzinfo=_tz())
                             day_entry["_time_unknown"] = day_entry["all_day"] = True
