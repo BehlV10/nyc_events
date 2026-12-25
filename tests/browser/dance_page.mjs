@@ -90,4 +90,50 @@ const phone = await run(`(() => {
   const wide = [...document.querySelectorAll('main *')].filter(e => e.getBoundingClientRect().right > innerWidth + 1 && !e.closest('.dp-scenes, .ch-quick, .ch-carousel, .leaflet-container')).slice(0, 5).map(e => e.className || e.tagName);
   return { map: shown('#dp-map'), list: shown('#dp-list'), overflow: document.documentElement.scrollWidth - innerWidth, wide, view: document.getElementById('dp').dataset.view, pins: document.querySelectorAll('.dp-pin').length, leaflet: typeof L !== 'undefined' };
 })()`);
-done({ wide, phone, pageErrors });
+
+// The filters are in a sheet on phones, and a tap on a line opens its details, not the venue's other parties
+await send("Page.navigate", { url: url + "?phone=2" });
+await sleep(1500);
+const sheet = await run(`(async () => {
+  const sleep = ms => new Promise(r => setTimeout(r, ms)), $ = id => document.getElementById(id), out = {};
+  const titles = () => [...document.querySelectorAll('#dp-list .dp-row h4')].map(e => e.textContent.trim());
+  out.zoomSafe = ['dp-q', 'dp-boro'].every(i => parseFloat(getComputedStyle($(i)).fontSize) >= 16);
+  $('dp-open-sheet').click(); await sleep(100);
+  out.open = $('dp-sheet').open; out.menus = $('dp-sheet').querySelectorAll('.dp-menu[open]').length;
+  $('dp-sheet').querySelector('[data-flag="free"]').click(); await sleep(100);
+  out.show = $('dp-show').textContent; out.stays = $('dp-sheet').open;
+  $('dp-show').click(); await sleep(100);
+  out.shut = !$('dp-sheet').open; out.free = titles(); out.button = $('dp-open-sheet').textContent; out.hash = location.hash;
+  document.querySelector('#dp-reset').click(); await sleep(100);
+  document.querySelector('#dp-list .dp-venue').click(); await sleep(300);
+  out.panel = !!document.querySelector('.ev-panel[open]');
+  return out;
+})()`);
+
+// A busy night: tonight first, 30 lines until asked for the rest, then on to tomorrow
+await send("Page.navigate", { url: url.replace("/dance-parties/", "/busy/") });
+await sleep(1500);
+const busy = await run(`(async () => {
+  const sleep = ms => new Promise(r => setTimeout(r, ms)), $ = id => document.getElementById(id), out = {};
+  const rows = () => document.querySelectorAll('#dp-list .dp-row').length;
+  const pressed = () => document.querySelector('.ch-qk[aria-pressed="true"]').textContent;
+  out.when = pressed(); out.rows = rows(); out.hash = location.hash; out.firstOnScreen = document.querySelector('#dp-list .dp-row').getBoundingClientRect().top < 500;
+  scrollTo(0, 1200); await sleep(150);
+  out.barStays = Math.abs(document.querySelector('.dp-dates').getBoundingClientRect().top) < 12;
+  document.querySelector('[data-whole]').click(); await sleep(100); out.all = rows();
+  out.more = $('dp-more').textContent; $('dp-more').click(); await sleep(150);
+  out.next = pressed(); out.nextRows = rows(); out.backUp = document.querySelector('#dp-list .dp-row').getBoundingClientRect().top > 0;
+  document.querySelector('[data-view="map"]').click(); await sleep(400);
+  out.mapNote = $('dp-map-note').textContent;
+  // Near me and Drop a pin sort: a row over the list, buttons on the map, never counted as filters
+  navigator.geolocation.getCurrentPosition = ok => ok({ coords: { latitude: 40.6943, longitude: -73.9086 } });
+  const sorted = () => [...document.querySelectorAll('.dp-near-wrap [aria-pressed="true"]')].map(b => b.textContent).join();
+  out.onMap = !!$('dp-near').closest('.dp-map-wrap');
+  $('dp-near').click(); await sleep(150);
+  out.stays = $('dp').dataset.view; out.filters = $('dp-open-sheet').textContent;
+  document.querySelector('[data-view="list"]').click(); await sleep(150);
+  out.inHead = !!$('dp-near').closest('.dp-head'); out.sort = sorted();
+  $('dp-by-time').click(); await sleep(100); out.back = sorted();
+  return out;
+})()`);
+done({ wide, phone, sheet, busy, pageErrors });
