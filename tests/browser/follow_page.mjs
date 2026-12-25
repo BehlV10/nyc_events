@@ -97,14 +97,10 @@ const swipe = async (dx, dy) => { const [x, y] = await run(`(() => { const r = d
 out.touch = { side: await swipe(100, 10), up: await swipe(0, -100), saved: await run(list) };
 await run("document.getElementById('mv-recenter').click(); scrollTo(0, 0)");
 await shot("phone-empty");
-// With nothing followed, a tap on the city only goes closer; the next one follows, and the map stays there
+// With nothing followed it opens on downtown and midtown, with names and nothing colored in; a tap follows, and the map stays there
 const tap = async (x, y) => { await finger("touchStart", x, y); await finger("touchEnd"); await sleep(500); };
 const cap = `document.querySelector('#mv-map .hood-map-cap span').textContent`;
-const east = await run(`(() => { const r = document.querySelector('#mv-map [data-map-add="${area}"]').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()`);
-out.city = { colored: await run("document.querySelectorAll('#mv-pan path[fill]').length"), cap: await run(cap) };
-await tap(...east);
-Object.assign(out.city, { saved: await run(list), closer: await run(cap), button: await run("document.getElementById('mv-recenter').textContent") });
-await shot("phone-zoomed");
+out.city = await run(`({ colored: document.querySelectorAll('#mv-pan path[fill]').length, cap: ${cap}, names: document.querySelectorAll('#mv-names text').length })`);
 const place = (slug, from) => run(`(() => { const r = document.querySelector('#mv-map [data-map-add="${slug}"]').getBoundingClientRect(), m = ${from ? "document.querySelector('#mv-map svg').getBoundingClientRect()" : "{ left: 0, top: 0 }"};
   return [r.left - m.left + r.width / 2, r.top - m.top + r.height / 2, r.width]; })()`);
 const next = await run(`document.querySelector('#mv-map [data-map-add]:not([data-map-add="${area}"])').getAttribute('data-map-add')`);
@@ -113,6 +109,29 @@ await tap(target[0], target[1]);
 const now = await place(next, true);   // within the map: the text above it gets shorter
 Object.assign(out.city, { followed: await run(list), size: target[2], moved: Math.hypot(now[0] - was[0], now[1] - was[1]) });
 await shot("phone-zoomed-picked");
+// Zoom: the buttons, then two fingers, then a trackpad pinch. What's under the fingers stays there and nothing is picked
+const press = async id => { await run(`(() => { const b = document.getElementById('${id}'); b.focus(); b.click(); })()`); await sleep(100); };
+const width = async () => (await place(next))[2];
+out.zoom = { start: await width() };
+await press("mv-in"); out.zoom.in = await width(); out.zoom.focus = await run("document.activeElement.id");
+await press("mv-out"); out.zoom.out = await width();
+const c = await run(`(() => { const r = document.querySelector('#mv-map svg').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()`);
+const two = (type, d) => send("Input.dispatchTouchEvent", { type, touchPoints: [{ x: c[0] - d, y: c[1], id: 0 }, { x: c[0] + d, y: c[1], id: 1 }] });
+const under = `document.elementFromPoint(${c[0]}, ${c[1]}).closest('[data-map-add], [data-only], svg').querySelector('title').textContent`;
+out.zoom.under = await run(under);
+await send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: c[0] - 40, y: c[1], id: 0 }] }); await two("touchStart", 40);
+for (let d = 44; d <= 80; d += 4) { await two("touchMove", d); await sleep(16); }
+await finger("touchEnd"); await sleep(300);
+Object.assign(out.zoom, { pinched: await width(), still: await run(under), saved: await run(list), page: await run("visualViewport.scale") });
+await shot("phone-pinched");
+await send("Input.dispatchMouseEvent", { type: "mouseWheel", x: c[0], y: c[1], deltaX: 0, deltaY: 50, modifiers: 2 }); await sleep(300);
+out.zoom.wheel = await width();
+for (let i = 0; i < 12; i++) await press("mv-out");
+out.zoom.farthest = await run(`({ off: document.getElementById('mv-out').getAttribute('aria-disabled'), cap: ${cap} })`);
+await shot("phone-farthest");
+const far = await place(next);   // from here a tap only goes closer
+await tap(far[0], far[1]);
+out.zoom.closer = await run(`({ saved: ${list}, cap: ${cap} })`);
 await run("localStorage.clear()");
 await go(`my-venues/#${out.mine.link}`);
 out.asked = await run(`({ title: document.getElementById('mv-import-title').textContent, saved: ${list} })`);

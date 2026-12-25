@@ -169,10 +169,18 @@ class InBrowser(unittest.TestCase):
         self.assertEqual((t["side"]["y"], t["saved"]), (0, []), t)
         self.assertGreater(t["up"]["y"], 40, t)   # up and down still scrolls the page
         c = r["city"]
-        self.assertEqual((c["colored"], c["cap"], c["saved"]), (0, "Pick a part of the city", []), c)
-        self.assertEqual((c["closer"], c["button"], c["followed"]), ("Drag to move, pick to follow", "Whole city", ["a:lower-east-side"]), c)
+        self.assertEqual((c["colored"], c["cap"], c["followed"]), (0, "Drag to move, pick to follow", ["a:lower-east-side"]), c)
+        self.assertGreater(c["names"], 0, c)
         self.assertGreater(c["size"], 40, c)
         self.assertLess(c["moved"], 3, c)
+        z = r["zoom"]
+        self.assertAlmostEqual(z["in"] / z["start"], 1.7, delta=.05, msg=z)
+        self.assertAlmostEqual(z["out"], z["start"], delta=1, msg=z)
+        self.assertAlmostEqual(z["pinched"] / z["out"], 2, delta=.1, msg=z)
+        self.assertAlmostEqual(z["wheel"] / z["pinched"], .607, delta=.05, msg=z)
+        self.assertEqual((z["focus"], z["still"], z["saved"], z["page"]), ("mv-in", z["under"], ["a:lower-east-side"], 1), z)
+        self.assertEqual(z["farthest"], {"off": "true", "cap": "Pick a part of the city"}, z)
+        self.assertEqual(z["closer"], {"saved": ["a:lower-east-side"], "cap": "Drag to move, pick to follow"}, z)
         self.assertTrue(r["empty"]["shown"], r)
         self.assertEqual(r["empty"]["offers"], 2, r)
         self.assertGreater(r["empty"]["hoods"], 0, r)

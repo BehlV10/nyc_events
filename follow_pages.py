@@ -416,11 +416,17 @@ PAGE_CSS = """
   .mv-hero .hood-svg { height:auto; aspect-ratio:340/216; }
   .mv-hero circle[data-only], .mv-hero path[data-only] { cursor:pointer; pointer-events:auto; }
   #mv-map { position:relative; }
-  #mv-map svg { cursor:grab; touch-action:pan-y pinch-zoom; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }   /* a finger going up or down still scrolls the page */
+  #mv-map svg { cursor:grab; touch-action:pan-y; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }   /* a finger going up or down still scrolls the page; two fingers zoom the map */
   #mv-map.dragging svg, #mv-map.dragging svg * { cursor:grabbing; }
   #mv-recenter { position:absolute; top:8px; right:8px; min-height:36px; padding:0 12px; border:1px solid var(--border); border-radius:var(--hood-radius); background:var(--card); color:var(--fg);
     font:inherit; font-size:13px; font-weight:600; cursor:pointer; }
   #mv-recenter[hidden] { display:none; }
+  .mv-zoom { position:absolute; top:8px; left:8px; display:flex; flex-direction:column; border:1px solid var(--border); border-radius:var(--hood-radius); background:var(--card); overflow:hidden; }
+  .mv-zoom button { width:40px; height:40px; padding:0; border:0; background:none; color:var(--fg); font:inherit; font-size:20px; line-height:1; cursor:pointer; }
+  .mv-zoom button + button { border-top:1px solid var(--border); }
+  .mv-zoom button:hover { color:var(--hood-accent); }
+  .mv-zoom button[aria-disabled="true"] { color:var(--muted); opacity:.5; cursor:default; }
+  .mv-zoom button:focus-visible { outline:2px solid var(--hood-accent); outline-offset:-3px; }
   .mv-acts { display:flex; flex-wrap:wrap; gap:10px; margin:16px 0 0; }
   .mv-btn, #mv .fol { display:inline-flex; align-items:center; min-height:40px; padding:0 16px; border:1px solid var(--border); border-radius:var(--hood-radius); background:none; color:var(--fg);
     font:inherit; font-size:14px; font-weight:600; cursor:pointer; text-decoration:none; }
@@ -666,25 +672,26 @@ function chips(P,keys){
 
 // The map: what you follow, on what's around it. An area you don't follow yet can be picked there.
 // It can be dragged: `pan` is how far, in the drawing's own units, from the frame that fits what you follow. An area picked
-// on a map that was dragged leaves the map where it is, so the next one over can be picked too.
-// With nothing followed yet it's the whole city, where areas are too small to name or to hit: a click there only goes closer (zoomTo).
-var mapKey='', frame=null, frameOf='', pan=[0,0], stay=false, drag=null, nameMap=null;
+// on the map leaves it where it is, so the next one over can be picked too.
+// It zooms with its buttons, two fingers, or a trackpad pinch. From far out, areas are too small to name or to hit: a click on
+// one that isn't followed only goes closer (zoomTo).
+var mapKey='', frame=null, frameOf='', pan=[0,0], stay=false, drag=null, pinch=null, nameMap=null, FAR=340/.2, OUT=380, IN=24000;
 function drawMap(P,keys){
-  if(!shapes||(drag&&drag.on)) return;   // drawn when it's let go
+  if(!shapes||pinch||(drag&&drag.on)) return;   // drawn when it's let go
   var H=shapes.hoods, act=keys.filter(function(k){return k.charAt(0)==='a'&&H[k.slice(2)];}).map(function(k){return k.slice(2);}), dots=[];
   keys.forEach(function(k){var ll=k.charAt(0)==='v'&&String((data[k]&&data[k].ll)||P[k].ll||'').split(',').map(Number); if(ll&&ll[0]&&ll[1]) dots.push([ll[1],ll[0],k]);});
   var key=[isLight(),only,act.join('+'),dots.join(';'),!!shared].join('|'); if(key===mapKey) return; mapKey=key;
   var W=340, T=216, b=[999,999,-999,-999], city=!act.length&&!dots.length;
   function fit(p){b[0]=Math.min(b[0],p[0]); b[1]=Math.min(b[1],p[1]); b[2]=Math.max(b[2],p[0]); b[3]=Math.max(b[3],p[1]);}
-  if(city) ['manhattan','brooklyn','queens','bronx'].forEach(function(x){(shapes.boroughs[x]||[]).forEach(function(r){r.forEach(fit);});});
+  if(city) [[-74.03,40.7],[-73.92,40.77]].forEach(fit);   // nothing followed yet: downtown and midtown, close enough for names
   act.forEach(function(s){H[s].p.forEach(function(r){r.forEach(fit);});}); dots.forEach(fit);
-  var cos=Math.cos((b[1]+b[3])/2*Math.PI/180), w=Math.max((b[2]-b[0])*cos,.012), h=Math.max(b[3]-b[1],.008), z=city?.96:.74, sc=Math.min(W*z/w,T*z/h), mx=(b[0]+b[2])/2, my=(b[1]+b[3])/2;
+  var cos=Math.cos((b[1]+b[3])/2*Math.PI/180), w=Math.max((b[2]-b[0])*cos,.012), h=Math.max(b[3]-b[1],.008), z=city?1:.74, sc=Math.min(W*z/w,T*z/h), mx=(b[0]+b[2])/2, my=(b[1]+b[3])/2;
   function proj(p){return [(W/2+(p[0]-mx)*cos*sc).toFixed(1),(T/2-(p[1]-my)*sc).toFixed(1)];}
   function unproj(x,y){return [mx+(x-W/2)/(cos*sc),my-(y-T/2)/sc];}
-  if(city){sc=T/h*1.32; my-=h*.03;}   // closer in, where most of the events are
   var set=act.concat(dots.map(function(d){return d[2];})).join('|');
-  if(frame&&(set===frameOf||(stay&&(frame.zoomed||pan[0]||pan[1])))){cos=frame.cos; sc=frame.sc; mx=frame.mx; my=frame.my;}
+  if(frame&&(set===frameOf||stay)){cos=frame.cos; sc=frame.sc; mx=frame.mx; my=frame.my;}
   else {frame={cos:cos,sc:sc,mx:mx,my:my}; pan=[0,0];}
+  if(stay) frame.zoomed=true;   // so Re-center is offered
   frameOf=set; stay=false;
   function path(r){return 'M'+r.map(function(p){return proj(p).join(',');}).join('L')+'Z';}
   var names=[];
@@ -698,12 +705,13 @@ function drawMap(P,keys){
     var x=pan[0], y=pan[1], g=$('mv-names'); g.setAttribute('transform','translate('+-x+' '+-y+')');
     g.innerHTML=around(act,function(p){var q=proj(p); return [(+q[0]+x).toFixed(1),(+q[1]+y).toFixed(1)];},function(a,b){return unproj(a-x,b-y);},W,T,taken.map(function(t){return [t[0]+x,t[1]+y,t[2]];}))[1];
   };
+  var had=document.activeElement&&$('mv-map').contains(document.activeElement)&&document.activeElement.id;
   $('mv-map').innerHTML='<svg class="hood-svg" viewBox="0 0 '+W+' '+T+'" role="img" aria-label="Map of '+(city?'New York City':'the places on this page')+'"><g id="mv-pan">'+Object.keys(H).filter(function(s){return act.indexOf(s)<0;}).reverse().map(function(s){return ctxArea(s,proj);}).join('')
     +act.map(function(s){var k='a:'+s, c=colorOf(k); return H[s].p.map(function(r){return '<path data-only="'+esc(k)+'" d="'+path(r)+'" fill="color-mix(in srgb, '+c+' '+(dim(k)?8:26)+'%, var(--card))" stroke="'+c+'" stroke-width="1.8" stroke-linejoin="round"><title>'+esc(H[s].n)+'</title></path>';}).join('');}).join('')
     +'<g id="mv-names"></g>'+dots.map(function(d){var p=proj(d); return '<circle data-only="'+esc(d[2])+'" cx="'+p[0]+'" cy="'+p[1]+'" r="'+(only===d[2]?6:4.2)+'" fill="var(--fg)" fill-opacity="'+(dim(d[2])?.35:1)+'" stroke="var(--card)" stroke-width="1.4"><title>'+esc(P[d[2]].n)+'</title></circle>';}).join('')
     +names.map(function(n){return '<text x="'+n[0]+'" y="'+(n[1]+3)+'" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="8.5" font-weight="600" fill="var(--fg)" style="pointer-events:none;paint-order:stroke;stroke:var(--card);stroke-width:2.5px">'+esc(n[3].toUpperCase())+'</text>';}).join('')
-    +'</g></svg><button type="button" id="mv-recenter" hidden>'+(city?'Whole city':'Re-center')+'</button><div class="hood-map-cap"><span>'+(shared?'On this list':city&&!frame.zoomed?'Pick a part of the city':'Drag to move, pick to follow')+'</span><span>'+(city?'NYC':[act.length?plural(act.length,'area'):'',dots.length?plural(dots.length,'venue'):''].filter(Boolean).join(' \u00b7 '))+'</span></div>';
-  nameMap(); panTo(pan[0],pan[1]);
+    +'</g></svg><div class="mv-zoom"><button type="button" id="mv-in" aria-label="Zoom in" aria-disabled="'+(frame.sc>=IN)+'">+</button><button type="button" id="mv-out" aria-label="Zoom out" aria-disabled="'+(frame.sc<=OUT)+'">\u2212</button></div><button type="button" id="mv-recenter" hidden>Re-center</button><div class="hood-map-cap"><span>'+(shared?'On this list':frame.sc<FAR?'Pick a part of the city':'Drag to move, pick to follow')+'</span><span>'+(city?'NYC':[act.length?plural(act.length,'area'):'',dots.length?plural(dots.length,'venue'):''].filter(Boolean).join(' \u00b7 '))+'</span></div>';
+  nameMap(); panTo(pan[0],pan[1]); if(had&&$(had)) $(had).focus({preventScroll:true});
 }
 function panTo(x,y){   // the middle of the map stays inside the city
   if(!frame.box) frame.box=Object.keys(shapes.hoods).map(areaBox).reduce(function(m,q){return [Math.min(m[0],q[0]),Math.min(m[1],q[1]),Math.max(m[2],q[2]),Math.max(m[3],q[3])];});
@@ -711,6 +719,12 @@ function panTo(x,y){   // the middle of the map stays inside the city
   pan=[Math.max(Math.min(0,(frame.mx-q[2])*kx),Math.min(Math.max(0,(frame.mx-q[0])*kx),x)),Math.max(Math.min(0,(q[1]-frame.my)*ky),Math.min(Math.max(0,(q[3]-frame.my)*ky),y))];
   $('mv-pan').setAttribute('transform','translate('+pan[0].toFixed(1)+' '+pan[1].toFixed(1)+')'); $('mv-recenter').hidden=!pan[0]&&!pan[1]&&!frame.zoomed;
 }
+function within(f){return Math.max(OUT/frame.sc,Math.min(IN/frame.sc,f));}
+function rescale(f,x,y){   // drawn again f times the size, with what's now at 0,0 of the drawing moved to x,y
+  var q=frame.box, kx=frame.cos*frame.sc*f, ky=frame.sc*f, mx=frame.mx+(170-x-170*f)/kx, my=frame.my-(108-y-108*f)/ky;
+  frame={cos:frame.cos,sc:ky,mx:Math.max(q[0],Math.min(q[2],mx)),my:Math.max(q[1],Math.min(q[3],my)),zoomed:true}; pan=[0,0]; mapKey=''; draw();
+}
+function zoomBy(f,x,y){f=within(f); if(Math.abs(f-1)>.001) rescale(f,x-f*(x-pan[0]),y-f*(y-pan[1]));}   // x,y stays put
 function zoomTo(x,y){   // about 6 miles across, around that spot, or around the closest area if it's in the water
   var p=[frame.mx+(x-170-pan[0])/(frame.cos*frame.sc),frame.my-(y-108-pan[1])/frame.sc], S=Object.keys(shapes.hoods);
   if(!S.some(function(s){return inArea(s,p);})){
@@ -720,13 +734,26 @@ function zoomTo(x,y){   // about 6 miles across, around that spot, or around the
   frame={cos:frame.cos,sc:340/.09,mx:p[0],my:p[1],zoomed:true}; pan=[0,0]; mapKey=''; draw();
 }
 (function(){
-  var card=$('mv-map'), dragged=false;
+  var card=$('mv-map'), dragged=false, wheel=null;
+  function spread(){return Math.max(20,Math.sqrt(Math.pow(pinch.a.x-pinch.b.x,2)+Math.pow(pinch.a.y-pinch.b.y,2)));}
+  function middle(){var k=340/pinch.r.width; return [((pinch.a.x+pinch.b.x)/2-pinch.r.left)*k,((pinch.a.y+pinch.b.y)/2-pinch.r.top)*k];}
   card.addEventListener('pointerdown',function(ev){
-    var svg=ev.target.closest('svg'); if(!svg||!frame||drag||ev.button||!ev.isPrimary) return;
-    dragged=false; drag={id:ev.pointerId,x:ev.clientX,y:ev.clientY,from:pan.slice(),named:pan.slice(),k:340/svg.getBoundingClientRect().width,on:false};
+    var svg=ev.target.closest('svg'); if(!svg||!frame||pinch||ev.button) return;
+    if(drag&&ev.pointerType==='touch'&&!ev.isPrimary){   // a second finger
+      card.classList.remove('dragging'); pinch={a:{id:drag.id,x:drag.nx,y:drag.ny},b:{id:ev.pointerId,x:ev.clientX,y:ev.clientY},r:svg.getBoundingClientRect(),from:pan.slice(),f:1,at:pan.slice()};
+      drag=null; pinch.d=spread(); pinch.m=middle(); return;
+    }
+    if(drag||!ev.isPrimary) return;
+    dragged=false; drag={id:ev.pointerId,x:ev.clientX,y:ev.clientY,nx:ev.clientX,ny:ev.clientY,from:pan.slice(),named:pan.slice(),k:340/svg.getBoundingClientRect().width,on:false};
   });
   window.addEventListener('pointermove',function(ev){
+    if(pinch){
+      var t=ev.pointerId===pinch.a.id?pinch.a:ev.pointerId===pinch.b.id?pinch.b:null; if(!t) return; t.x=ev.clientX; t.y=ev.clientY;
+      var m=middle(), f=pinch.f=within(spread()/pinch.d); pinch.at=[m[0]-f*(pinch.m[0]-pinch.from[0]),m[1]-f*(pinch.m[1]-pinch.from[1])];
+      $('mv-pan').setAttribute('transform','translate('+pinch.at[0].toFixed(1)+' '+pinch.at[1].toFixed(1)+') scale('+f.toFixed(4)+')'); return;
+    }
     if(!drag||ev.pointerId!==drag.id) return;
+    drag.nx=ev.clientX; drag.ny=ev.clientY;
     if(ev.pointerType==='mouse'&&!ev.buttons) return end(ev);   // let go outside the window
     var dx=ev.clientX-drag.x, dy=ev.clientY-drag.y;
     if(!drag.on){
@@ -737,15 +764,24 @@ function zoomTo(x,y){   // about 6 miles across, around that spot, or around the
     if(Math.abs(pan[0]-drag.named[0])+Math.abs(pan[1]-drag.named[1])>36){drag.named=pan.slice(); nameMap();}
   });
   function end(ev){
+    if(pinch&&(ev.pointerId===pinch.a.id||ev.pointerId===pinch.b.id)){
+      var p=pinch; pinch=null; dragged=true; setTimeout(function(){dragged=false;},60); rescale(p.f,p.at[0],p.at[1]); return;
+    }
     if(!drag||ev.pointerId!==drag.id) return;
     var on=drag.on; drag=null; if(!on) return;
     card.classList.remove('dragging'); dragged=true; setTimeout(function(){dragged=false;},60); nameMap(); draw();
   }
   window.addEventListener('pointerup',end); window.addEventListener('pointercancel',end);
+  card.addEventListener('wheel',function(ev){   // a trackpad pinch arrives as this with ctrlKey; plain scrolling is the page's
+    var svg=ev.target.closest('svg'); if(!ev.ctrlKey||!svg||!frame) return;
+    ev.preventDefault(); var r=svg.getBoundingClientRect(), dy=ev.deltaY*(ev.deltaMode?16:1), first=!wheel;
+    wheel={f:(wheel?wheel.f:1)*Math.exp(-Math.max(-60,Math.min(60,dy))*.01),x:(ev.clientX-r.left)*340/r.width,y:(ev.clientY-r.top)*340/r.width};
+    if(first) requestAnimationFrame(function(){var w=wheel; wheel=null; if(!drag&&!pinch) zoomBy(w.f,w.x,w.y);});
+  },{passive:false});
   card.addEventListener('dragstart',function(ev){ev.preventDefault();});   // the areas are links
   card.addEventListener('click',function(ev){
     if(dragged){dragged=false; ev.preventDefault(); ev.stopPropagation(); return;}   // the end of a drag isn't a pick
-    var svg=ev.target.closest('svg'); if(!svg||!frame||frameOf||frame.zoomed||ev.metaKey||ev.ctrlKey||ev.shiftKey) return;
+    var svg=ev.target.closest('svg'); if(!svg||!frame||frame.sc>=FAR||ev.target.closest('[data-only]')||ev.metaKey||ev.ctrlKey||ev.shiftKey) return;
     var r=svg.getBoundingClientRect(); ev.preventDefault(); ev.stopPropagation(); zoomTo((ev.clientX-r.left)*340/r.width,(ev.clientY-r.top)*216/r.height);
   },true);
 })();
@@ -786,6 +822,7 @@ document.addEventListener('click',function(ev){
   else if(b.id==='mv-shut'){adding=false; draw(); $('mv-open').focus();}
   else if(b.id==='mv-free'){free=!free; days=DAYS; draw();}
   else if(b.id==='mv-golink') $('mv-foot').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});   // not a # link: the list's key is there
+  else if(b.id==='mv-in'||b.id==='mv-out') zoomBy(b.id==='mv-in'?1.7:1/1.7,170,108);
   else if(b.id==='mv-recenter'){frame=null; mapKey=''; draw();}
   else if(b.id==='mv-unfold'){unfolded=true; draw();}
   else if(b.id==='mv-again'){skip+=SHOWN; suggest();}
