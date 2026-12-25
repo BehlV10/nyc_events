@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Make a night of it prototype</title>
+<meta name="claude:search" content="A working prototype of a night planner for an NYC events site. Open an event to see what is on afterward within a short walk, or pick a neighborhood, a night and a start time to get an early, a main and a late stop. Every stop can be swapped. Styled like the site's own dark and light listings, on three saved nights.">
+<style>
+:root { color-scheme:light dark; --bg:light-dark(#f5f6fa,#0c0e14); --card:light-dark(#fff,#151822); --card-hover:light-dark(#f0f2f8,#1c202e); --fg:light-dark(#161a24,#eef1f8);
+  --muted:light-dark(#5b6475,#9aa2b4); --accent:light-dark(#2563eb,#5d9bff); --border:light-dark(rgba(15,23,42,.14),rgba(255,255,255,.12)); --on:light-dark(#fff,#0c0e14); }
+:root[data-theme=light] { color-scheme:light } :root[data-theme=dark] { color-scheme:dark }
+* { box-sizing:border-box; min-width:0 }
+body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; overflow-x:clip }
+header { background:var(--card); border-bottom:1px solid var(--border) }
+header div { max-width:1080px; margin:0 auto; padding:13px 16px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:2px 16px }
+.logo { font-weight:800; font-size:17px } .logo b { color:var(--accent) }
+header small { font-size:13px; color:var(--muted); align-self:center }
+main { max-width:1080px; margin:0 auto; padding:26px 16px 64px }
+h1 { margin:0; font-size:clamp(28px,5vw,40px); line-height:1.08; letter-spacing:-.02em }
+main > p { margin:8px 0 20px; max-width:62ch; color:var(--muted) }
+button, select, input { font:inherit; color:inherit }
+:focus-visible { outline:2px solid var(--accent); outline-offset:2px }
+.tabs { display:flex; gap:4px; border-bottom:1px solid var(--border); margin-bottom:18px }
+.tabs button { min-height:46px; padding:0 14px; border:0; border-bottom:3px solid transparent; background:none; font-weight:700; color:var(--muted); cursor:pointer }
+.tabs button[aria-selected=true] { color:var(--fg); border-color:var(--accent) }
+.bar { display:flex; flex-wrap:wrap; gap:12px 16px; align-items:end; margin-bottom:16px }
+.bar label { display:grid; gap:4px; font-size:13px; font-weight:600; color:var(--muted) }
+.bar select, .bar input { min-height:44px; padding:0 12px; font-size:16px; font-weight:400; color:var(--fg); background:var(--card); border:1px solid var(--border); border-radius:10px; max-width:100% }
+.card { background:var(--card); border:1px solid var(--border); border-radius:14px }
+[hidden] { display:none !important }
+/* From a neighborhood: controls beside the night */
+.hood { display:grid; gap:20px } .hood .card { padding:6px 18px 20px }
+.hood .bar { margin:0 }
+#hood-title { margin:14px 0 4px; font-size:20px }
+@media (min-width:861px) { .hood { grid-template-columns:270px minmax(0,1fr); gap:32px; align-items:start } .hood .bar { display:grid } }
+/* From an event: the site's own rows */
+#list { list-style:none; margin:0; padding:0 }
+#list li { display:grid; grid-template-columns:84px minmax(0,1fr); gap:12px; padding:13px 16px; border-top:1px solid var(--border); cursor:pointer }
+#list li:first-child { border-top:0 } #list li:hover { background:var(--card-hover) }
+#list time { font-weight:700; font-variant-numeric:tabular-nums }
+#list a { color:var(--fg); font-weight:600; text-decoration:none; overflow-wrap:anywhere } #list li:hover a { color:var(--accent) }
+#list span { display:block; font-size:14px; color:var(--muted) }
+#none { padding:16px; margin:0; color:var(--muted) }
+/*PANEL_CSS*/
+/*PLAN_CSS*/
+.ev-go, .np-main { color:var(--on) !important }
+.ev-panel .ev-acts .ev-night-btn { flex:1 0 100%; border-color:var(--accent); color:var(--accent) }
+.ev-night { margin:18px 0; padding-top:4px; border-top:1px solid var(--border) } .ev-night .np > ol { padding-top:12px }
+.ev-panel .np p { margin:2px 0 0 }
+.ev-map, .ev-panel h3:has(+ .ev-map) { display:none }   /* the street map can't load inside this preview */
+</style>
+</head>
+<body>
+<header><div><span class="logo"><b>NYC</b> Fun Events</span><small>Prototype on real listings saved December 22</small></div></header>
+<main>
+<h1>Make a night of it</h1>
+<p>Start from something you want to see, or just a neighborhood, and get the next stop on foot.</p>
+<div class="tabs" role="tablist" aria-label="Where to start">
+  <button type="button" role="tab" id="tab-event" aria-controls="event">From an event</button>
+  <button type="button" role="tab" id="tab-neighborhood" aria-controls="neighborhood">From a neighborhood</button>
+</div>
+<section id="event" role="tabpanel" aria-labelledby="tab-event">
+  <div class="bar"><label>Night<select id="ev-night"></select></label><label>Find an event or venue<input id="ev-find" type="search" placeholder="comedy, Birdland, Bushwick"></label></div>
+  <div class="card"><ul id="list"></ul><p id="none" hidden>Nothing that evening matches.</p></div>
+</section>
+<section id="neighborhood" class="hood" role="tabpanel" aria-labelledby="tab-neighborhood">
+  <div class="bar"><label>Night<select id="nb-night"></select></label><label>Neighborhood<select id="nb-hood"></select></label>
+    <label>Start around<select id="nb-start"><option value="1020">5 PM</option><option value="1080" selected>6 PM</option><option value="1140">7 PM</option><option value="1200">8 PM</option><option value="1260">9 PM</option></select></label>
+    <label>Longest walk<select id="nb-walk"><option value="10">10 minutes</option><option value="15">15 minutes</option><option value="20">20 minutes</option></select></label></div>
+  <div class="card"><h2 id="hood-title"></h2><div id="plan"></div></div>
+</section>
+</main>
+<script>/*ENGINE*/</script>
+<script>/*UI*/</script>
+<script>/*PANEL_JS*/</script>
+<script>
+{
+const nights = /*NIGHTS*/[], P = NightPlan, byNight = Object.fromEntries(nights.map(n => [n.night, P.read(n)])), $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const dayName = iso => new Date(iso + 'T12:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric' });
+const options = nights.map(n => `<option value="${n.night}">${dayName(n.night)}${n.night.endsWith('12-24') ? ' (Christmas Eve)' : ''}</option>`).join('');
+$('ev-night').innerHTML = $('nb-night').innerHTML = options;
+$('ev-night').value = $('nb-night').value = nights[nights.length - 1].night;
+
+// ---- From an event ----
+const epoch = (iso, m) => Date.parse(iso + 'T05:00:00Z') / 1000 + m * 60;   // New York in December is UTC-5
+const saved = new Set();
+let shown = null;
+function list() {
+  shown = byNight[$('ev-night').value];
+  const q = $('ev-find').value.trim().toLowerCase(), hoods = {}, kinds = {};
+  let rows = shown.events.filter(e => e.start >= 17 * 60 && e.start <= 22 * 60);
+  if (q) rows = rows.filter(e => `${e.name} ${e.venue} ${e.hood} ${e.label}`.toLowerCase().includes(q)).slice(0, 40);
+  else rows = rows.filter(e => e.start >= 18 * 60 && e.start <= 20.5 * 60 && !e.open).sort((a, b) => b.rank - a.rank || a.id - b.id)   // a few to try: good ones, spread out
+    .filter(e => (hoods[e.hood] = (hoods[e.hood] || 0) + 1) < 3 && (kinds[e.kind] = (kinds[e.kind] || 0) + 1) < 4).slice(0, 12).sort((a, b) => a.start - b.start || a.id - b.id);
+  $('list').innerHTML = rows.map(e => `<li class="event" data-id="${e.id}"><time>${P.clock(e.start)}</time><div><a href="${esc(e.url)}" target="_blank" rel="noopener">${esc(e.name)}</a><span>${esc([e.venue, e.hood, e.price].filter(Boolean).join(' · '))}</span></div></li>`).join('');
+  $('none').hidden = rows.length > 0;
+}
+$('ev-night').onchange = $('ev-find').oninput = list;
+const of = li => li.ev || shown.events[+li.dataset.id], a = li => li.querySelector('a');
+eventPanel({
+  card: '#list .event', root: () => document.baseURI, link: a, opens: (li, el) => a(li).contains(el), ready: () => true, key: li => shown.night + li.dataset.id,
+  sameDay: () => shown.events.map(e => Object.assign(document.createElement('li'), { ev: e, innerHTML: '<a></a>' })), at: li => { const e = of(li); return { epoch: epoch(shown.night, e.start), lat: e.lat, lng: e.lng }; }, saved: li => saved.has(shown.night + li.dataset.id), dayWord: iso => dayName(iso),
+  save: li => { const k = shown.night + li.dataset.id; if (!saved.delete(k)) saved.add(k); },
+  info: li => { const e = of(li); return { title: e.name, url: e.url, iso: shown.night, when: P.clock(e.start), epoch: epoch(shown.night, e.start), endEpoch: epoch(shown.night, e.end), lat: e.lat, lng: e.lng,
+    venue: e.venue, price: e.price, paid: /\$/.test(e.price), cal: false, slug: '', about: '', whereHTML: esc([e.venue, e.hood].filter(Boolean).join(' · ')), id: e.id }; },
+  night: location.hash === '#today' ? null : (el, ev) => nightPlan(el, shown, { events: [shown.events[ev.id]] }),   // #today: the panel as the site has it now
+});
+
+// ---- From a neighborhood ----
+let plan = null, planNight = '';
+function hoods() {
+  const n = byNight[$('nb-night').value], start = +$('nb-start').value, was = $('nb-hood').value || 'Greenwich Village', count = {};
+  for (const e of n.events) if (e.hood) count[e.hood] = (count[e.hood] || 0) + 1;
+  $('nb-hood').innerHTML = Object.keys(count).sort().map(h => `<option value="${esc(h)}">${esc(h)}</option>`).join('');
+  $('nb-hood').value = count[was] ? was : 'East Village';
+}
+function draw() {
+  const iso = $('nb-night').value, o = { hood: $('nb-hood').value, start: +$('nb-start').value, walk: +$('nb-walk').value };
+  $('hood-title').textContent = `${dayName(iso)}, starting in ${o.hood}`;
+  if (planNight !== iso) { const el = document.createElement('div'); el.id = 'plan'; $('plan').replaceWith(el); plan = nightPlan(el, byNight[iso], Object.assign(o, { onWalk: w => { $('nb-walk').value = w; } })); planNight = iso; }
+  else plan.set(o);
+}
+$('nb-night').onchange = () => { hoods(); draw(); };
+$('nb-hood').onchange = $('nb-start').onchange = $('nb-walk').onchange = draw;
+
+// ---- Tabs ----
+function tab() {
+  const on = location.hash === '#neighborhood' ? 'neighborhood' : 'event';
+  for (const t of ['event', 'neighborhood']) { $(t).hidden = t !== on; $('tab-' + t).setAttribute('aria-selected', t === on); }
+}
+for (const t of ['event', 'neighborhood']) $('tab-' + t).onclick = () => { location.hash = t; tab(); };
+addEventListener('hashchange', tab);
+list(); hoods(); draw(); tab();
+}
+</script>
+</body>
+</html>
