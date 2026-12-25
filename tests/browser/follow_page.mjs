@@ -79,6 +79,31 @@ await shot("phone-link");
 out.added = await run(`(async () => { document.getElementById('mv-import-yes').click(); await new Promise(r => setTimeout(r, 900)); return { saved: ${list}, hash: location.hash, overflow: ${overflow} }; })()`);
 await run(`document.querySelectorAll('.fol-toast').forEach(e => e.remove())`);
 await shot("phone", 1700);
+
+// Hide a venue from a listing's panel: it goes from the followed neighborhood too, Undo brings it back, and a link carries it
+const state = `({ saved: ${list}, hidden: Object.keys(JSON.parse(localStorage.getItem('nyc_following')).h || {}), rows: document.querySelectorAll('#mv-list .ev').length,
+  there: [...document.querySelectorAll('#mv-list .ev-v')].filter(e => e.querySelector('a[href*="venues/${second}/"]')).length, left: document.getElementById('mv-left').hidden ? '' : document.getElementById('mv-left').textContent,
+  names: [...document.querySelectorAll('#mv-hidden b')].map(e => e.textContent), overflow: ${overflow} })`;
+const hide = `(async () => { [...document.querySelectorAll('#mv-list .ev')].find(x => x.querySelector('.ev-v a[href*="venues/${second}/"]')).querySelector('h3 a').click(); await new Promise(r => setTimeout(r, 500));
+  document.querySelector('dialog.ev-panel[open] .fol-hide').click(); await new Promise(r => setTimeout(r, 400)); return document.querySelector('.fol-toast span').textContent; })()`;
+out.hideToast = await run(hide);
+out.hid = await run(state);
+await run("document.querySelector('.fol-toast button').click()"); await sleep(400);
+out.undone = await run(state);
+await run(hide);
+await run("document.querySelectorAll('.fol-toast').forEach(e => e.remove())");
+await shot("phone-hidden", 2600);
+await run(`(() => { const f = document.getElementById('mv-find'); f.value = 'mercury'; f.dispatchEvent(new Event('input')); })()`); await sleep(500);
+out.hits = await run("[...document.querySelectorAll('#mv-hits button')].map(e => e.textContent)");
+out.hideLink = await run("document.getElementById('mv-link').value.split('#')[1]");
+await run("localStorage.clear()");
+await go(`my-venues/#${out.hideLink}`);
+out.hideAsked = await run("document.getElementById('mv-import-list').textContent");
+await run("document.getElementById('mv-import-yes').click()"); await sleep(900);
+out.hideMoved = await run(state);
+await run("document.querySelector('#mv-hidden .fol-hide').click()"); await sleep(400);
+out.shownAgain = await run(state);
+await run(`document.querySelectorAll('.fol-toast').forEach(e => e.remove())`);
 await go(`venues/${venue}/`);
 await shot("phone-venue");
 await go(`neighborhoods/${area}/`);

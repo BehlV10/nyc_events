@@ -103,7 +103,8 @@ class Files(unittest.TestCase):
 
     def test_a_shared_link_never_becomes_html(self):
         """#add= is written by whoever sent it: page names only, and names shown with textContent."""
-        self.assertIn(r"/^[va]\.[a-z0-9-]{1,90}$/.test(x)", F.PAGE_JS)
+        for only in (r"parse(m[1],/^[va]\.[a-z0-9-]{1,90}$/)", r"parse(m[2],/^v\.[a-z0-9-]{1,90}$/)"):
+            self.assertIn(only, F.PAGE_JS)
         after = F.PAGE_JS[F.PAGE_JS.index("function readLink"):]
         self.assertNotIn("innerHTML", after)
 
@@ -148,6 +149,18 @@ class InBrowser(unittest.TestCase):
         self.assertEqual((r["added"]["saved"], r["added"]["hash"]), (three, ""), r)
         for part in ("mine", "empty", "added"):
             self.assertLessEqual(r[part]["overflow"], 0, r)
+        # Hiding
+        self.assertEqual(r["hideToast"], "Hiding Mercury Lounge, and no longer following it.", r)
+        for step in ("hid", "hideMoved"):
+            self.assertEqual((r[step]["saved"], r[step]["hidden"], r[step]["there"]), (three[:2], [three[2]], 0), r)
+            self.assertEqual((r[step]["rows"], r[step]["left"]), (5, "4 events at places you hid are left out."), r)
+            self.assertEqual(r[step]["names"], ["Mercury Lounge"], r)
+            self.assertLessEqual(r[step]["overflow"], 0, r)
+        self.assertEqual((sorted(r["undone"]["saved"]), r["undone"]["hidden"], r["undone"]["rows"], r["undone"]["left"]), (sorted(three), [], 9, ""), r)
+        self.assertEqual(r["hits"], ["Show again", "♡ Follow"], r)
+        self.assertEqual(r["hideLink"], "add=v.bowery-ballroom,a.lower-east-side&hide=v.mercury-lounge", r)
+        self.assertIn("It also hides Mercury Lounge.", r["hideAsked"], r)
+        self.assertEqual((r["shownAgain"]["saved"], r["shownAgain"]["hidden"], r["shownAgain"]["rows"]), (three[:2], [], 9), r)
         self.assertEqual(r["moved"]["saved"], ["v:bowery-ballroom", "v:closed-cafe"], r)
         self.assertIn("is now listed as Bowery Ballroom", r["moved"]["note"], r)
         self.assertIn("Nothing listed right now", r["moved"]["quiet"][1], r)
