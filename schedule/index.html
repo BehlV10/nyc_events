@@ -239,6 +239,9 @@
       var more = document.querySelector('#actions a.btn');
       more.textContent = 'Share or change it';
       more.href = '/#saved=1';
+      var keep = el('a', 'btn', 'Open it on another device');   // the list's private link (follow_pages.py)
+      keep.href = '../my-venues/';
+      more.after(keep);
       if (!navigator.onLine) document.getElementById('sub').textContent += ' · you\u2019re offline, this is your saved copy';
     }
     document.getElementById('actions').hidden = false;

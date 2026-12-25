@@ -105,6 +105,25 @@ out.mapRemoved = await run(around);
 await visit("neighborhoods-v2/mix/?with=east-village", "[data-map-add]");
 await tap("lower-east-side"); await until("document.querySelector('[data-map-area]')");
 out.mapMix = await run(around);
+// Following from the preview: one neighborhood, then both at once
+const fol = `(() => { const shown = [...document.querySelectorAll('.hood-follow .fol')].filter(e => e.offsetParent).map(e => e.textContent);
+  return { shown, saved: Object.keys((JSON.parse(localStorage.getItem('nyc_following') || '{}').p) || {}).sort() }; })()`;
+await visit("neighborhoods-v2/east-village/", ".hood-follow .fol[data-fol]:not([hidden])");
+await click(".hood-follow .fol[data-fol]"); await sleep(200);
+out.folOne = await run(fol);
+await visit("neighborhoods-v2/mix/?with=east-village,lower-east-side", "#hood-follow-all:not([hidden])");
+out.folBefore = await run(fol);
+await click("#hood-follow-all"); await sleep(200);
+out.folBoth = await run(fol);
+await click("#hood-follow-all"); await sleep(200);
+out.folNone = await run(fol);
+await click(".fol-toast button"); await sleep(200);
+out.folUndo = await run(fol);
+// Taking a followed one off the page says it's still followed
+await click('#mix-picks .chip[data-slug="lower-east-side"]'); await sleep(200);
+out.folOff = { said: await run("document.querySelector('.fol-toast span').textContent"), saved: (await run(fol)).saved };
+await click(".fol-toast button"); await sleep(200);
+out.folOffThen = (await run(fol)).saved;
 // Standouts for combined neighborhoods: some from each, following the filters, and the page's own again once it is alone
 const cards = `(() => { const s = document.getElementById('hood-standouts'); return s.hidden ? [] : [...s.querySelectorAll('.st-card:not([hidden])')].map(e => [e.querySelector('h3').textContent, e.querySelector('.st-area')?.textContent || '']); })()`;
 await visit("neighborhoods-v2/east-village/?with=lower-east-side", ".st-area");
