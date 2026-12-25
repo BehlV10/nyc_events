@@ -1,0 +1,6 @@
+{
+  "name": "saved-lists",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --test" }
+}

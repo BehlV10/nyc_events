@@ -60,6 +60,7 @@ from scrapers import (
 )
 from holiday_themes import HOLIDAYS, HOLIDAY_KEYS, greeting_html, holiday_calendar, holiday_on, holiday_theme_css
 from lgbtq import is_lgbtq_event
+import follow_pages
 from newsletter import PAGE_SLUG as NEWSLETTER_SLUG, newsletter_signup_html
 import area_pick
 import clean_layout
@@ -11522,14 +11523,31 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
         localStorage.setItem(STARRED_KEY, JSON.stringify(Array.from(starredEvents)));
         localStorage.setItem(SCHEDULE_DETAILS_KEY, JSON.stringify(details));
       }} catch (_) {{}}
+      document.dispatchEvent(new CustomEvent('stars-saved'));   // follow_pages.py saves them online
     }}
 
-    // My Schedule keeps an event for 24 hours after it starts
-    function loadStarredState() {{
+    const readStars = () => {{
       try {{
         const raw = JSON.parse(localStorage.getItem(STARRED_KEY) || '[]');
         if (Array.isArray(raw)) starredEvents = new Set(raw);
       }} catch (_) {{}}
+    }};
+    // Starred or removed in another tab, or on another device with the same list
+    const starsChanged = () => {{
+      readStars();
+      document.querySelectorAll('.event .star-btn').forEach(btn => {{
+        const on = starredEvents.has(eventKey(btn.closest('.event')));
+        if (btn.classList.contains('starred') !== on) setStar(btn, on);
+      }});
+      updateScheduleBar();
+      if (starredOnly) apply();
+    }};
+    document.addEventListener('stars-change', starsChanged);
+    window.addEventListener('storage', e => {{ if (e.key === STARRED_KEY) starsChanged(); }});
+
+    // My Schedule keeps an event for 24 hours after it starts
+    function loadStarredState() {{
+      readStars();
       const details = scheduleDetails();
       const cutoff = Math.floor(Date.now() / 1000) - 86400;
       const past = Object.keys(details).filter(k => Array.isArray(details[k]) && details[k][1] < cutoff);
@@ -11547,6 +11565,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
       const li = btn.closest('.event');
       if (!li) return;
       const key = eventKey(li);
+      readStars();
       const nowStarred = !starredEvents.has(key);
       const details = scheduleDetails();
       if (nowStarred) {{
@@ -11665,6 +11684,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     hashToState();
 {clean_layout.JS_POST if clean else ''}    apply(false);
   </script>
+  {"" if cfg else follow_pages.script_tag(asset_prefix)}
 </body>
 </html>"""
     if split_deferred:
