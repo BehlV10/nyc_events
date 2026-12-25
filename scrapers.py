@@ -22600,6 +22600,35 @@ def scrape_dia_chelsea(url, ua):
     return _dedupe_future(calendar_readers.parse_dia_chelsea(fetch_text(url, headers={"User-Agent": ua})[1], url))
 
 
+def _own_reader(parse, pages=lambda url: [url], dated=False):
+    """A scraper for a venue with a parser of its own in calendar_readers.py. `pages` lists the addresses to read;
+    `dated` parsers also take today's date, because their page leaves out the year."""
+    def scrape(url, ua):
+        import calendar_readers
+        extra = (datetime.now(EASTERN).date(),) if dated else ()
+        events = []
+        for page in pages(url):
+            events += getattr(calendar_readers, parse)(fetch_text(page, headers={"User-Agent": ua})[1], page, *extra)
+        return _dedupe_future(events)
+    return scrape
+
+
+def _month_pages(pattern):
+    """This month's and next month's address, where a calendar shows one month at a time."""
+    def pages(url):
+        first = datetime.now(EASTERN).date().replace(day=1)
+        return [url + pattern.format(d=d) for d in (first, (first + timedelta(days=32)).replace(day=1))]
+    return pages
+
+
+def scrape_chocolate_factory(url, ua):
+    """The Chocolate Factory Theater: the season's list, then each show's page for its performances."""
+    import calendar_readers
+    get = lambda u: fetch_text(u, headers={"User-Agent": ua})[1]
+    rows = calendar_readers.parse_chocolate_factory_list(get(url), url)
+    return _dedupe_future(_fetch_many(rows, lambda r: calendar_readers.parse_chocolate_factory_show(get(r[0]), *r), workers=3))
+
+
 GENERIC_SCRAPERS = {
     "ticketweb_venue": scrape_ticketweb_venue,
     "tribe": scrape_tribe_events_api,
@@ -22644,6 +22673,15 @@ GENERIC_SCRAPERS = {
     "peoples_theatre": scrape_peoples_theatre,
     "sculpture_center": scrape_sculpture_center,
     "dia_chelsea": scrape_dia_chelsea,
+    "icp": _own_reader("parse_icp", lambda url: [url, url + "?page=1"]),
+    "mad_museum": _own_reader("parse_mad_museum", dated=True),
+    "signature_theatre": _own_reader("parse_signature_theatre", _month_pages("?ym={d:%Y-%m}")),
+    "chocolate_factory": scrape_chocolate_factory,
+    "graham_studio": _own_reader("parse_graham_studio"),
+    "asia_society": _own_reader("parse_asia_society"),
+    "africa_center": _own_reader("parse_africa_center"),
+    "hudson_river_park": _own_reader("parse_hudson_river_park", dated=True),
+    "museum_of_the_dog": _own_reader("parse_museum_of_the_dog", _month_pages("?yr={d:%Y}&month={d.month}")),
     "pools_org": scrape_pools_org,
 }
 _DISCOVERED_KWARGS = {"venue", "address", "widget_id", "link_re", "skip_text_re", "own_location",

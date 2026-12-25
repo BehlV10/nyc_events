@@ -10,13 +10,24 @@ ourhouse          Our House (Astoria): a hand-built events page, one block of te
 peoples_theatre   The People's Theatre (Inwood): each show's page has a Schedule box with its dates and hours.
 sculpture_center  SculptureCenter (Long Island City): one page with every event since 2004.
 dia_chelsea       Dia Art Foundation's listings for Dia Chelsea.
+icp               International Center of Photography: its own events page, two pages of cards.
+mad_museum        Museum of Arts and Design: cards that name the day but not the year.
+signature_theatre Signature Theatre (42nd Street): one month of performances per page.
+chocolate_factory The Chocolate Factory Theater (Long Island City): a season list, then each show's own dates.
+graham_studio     Martha Graham Studio Series.
+asia_society      Asia Society New York.
+africa_center     The Africa Center (Harlem).
+hudson_river_park Hudson River Park, all piers.
+museum_of_the_dog AKC Museum of the Dog: its feed writes New York times as UTC.
 
 Each parse_* function takes the page's HTML, so the tests run on saved pages. Nothing here guesses a place: an event
 that names no hall is dropped unless the calendar belongs to one building.
 """
+import json
 import re
 import time
 from datetime import date, datetime, timedelta, timezone
+from html import unescape
 from urllib.parse import parse_qs, urljoin, urlparse
 from zoneinfo import ZoneInfo
 
@@ -1380,3 +1391,228 @@ def parse_dia_chelsea(page, url):
 
 _DIA_MONTHS = ("January", "February", "March", "April", "May", "June", "July", "August", "September", "October",
                "November", "December")
+
+
+_WEEKDAYS = ("mon", "tue", "wed", "thu", "fri", "sat", "sun")
+
+
+def _weekday_day(text, today):
+    """"Thu, Jan 14" or "Friday, Jan 8": the next such date from today, but only if it falls on that weekday. A date
+    left over from an earlier year is on another day of the week, so it is not brought back."""
+    m = re.search(r"\b(Mon|Tue|Wed|Thu|Fri|Sat|Sun)[a-z]*,?\s+(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+(\d{1,2})\b",
+                  text or "", re.I)
+    if not m:
+        return None
+    for year in (today.year, today.year + 1):
+        try:
+            day = datetime.strptime(f"{m.group(2)} {m.group(3)} {year}", "%b %d %Y").date()
+        except ValueError:
+            continue
+        if day >= today:
+            return day if _WEEKDAYS[day.weekday()] == m.group(1).lower() else None
+    return None
+
+
+def _listing(name, day, clock, url, venue, address, price=None, image=None, description=None):
+    e = {"name": name, "date": _utc(day, clock or (12, 0)), "url": url, "venue": venue, "address": address,
+         "price": price, "time_unknown": clock is None}
+    if image:
+        e["image"] = image
+    if description:
+        e["description"] = description[:600]
+    return e
+
+
+def _card_image(card, url):
+    image = card.select_one("img[src]")
+    return urljoin(url, image["src"]) if image and not image["src"].startswith("data:") else None
+
+
+def parse_icp(page, url):
+    """International Center of Photography. Left out: admissions sessions for its school, members' events, and what is
+    only online ("ICP's Library & Online" can be attended)."""
+    events = []
+    for card in BeautifulSoup(page, "html.parser").select(".views-row-extra-cards__container"):
+        link, tag = card.select_one(".event-card__title a[href]"), _text(card.select_one(".event-card__tag"))
+        where = _text(card.select_one(".event-card__location"))
+        date = _text(card.select_one(".event-date-group__date"))
+        m = re.match(r"(20\d\d) (\d{1,2}) ([A-Z][a-z]{2})", date)
+        if not link or not m or tag in ("School", "Member Events", "Private Event") or where.lower() in ("online", "zoom"):
+            continue
+        day = datetime.strptime(" ".join(m.groups()), "%Y %d %b").date()
+        clock = (_start_clocks(_text(card.select_one(".event-card__date"))) or [None])[0]
+        events.append(_listing(_text(link), day, clock, urljoin(url, link["href"]), "International Center of Photography",
+                               "84 Ludlow St, New York, NY 10002", image=_card_image(card, url)))
+    return events
+
+
+def parse_mad_museum(page, url, today):
+    """Museum of Arts and Design: "Thu, Jan 14 / 6-8 pm". Courses of several weeks and exhibitions print a range
+    without a weekday date ("Weds, Jan 20-Feb 17, 2027") and are left out."""
+    events = []
+    for card in BeautifulSoup(page, "html.parser").select(".views-row"):
+        link, when = card.select_one(".grid-title a[href]"), _text(card.select_one(".grid-dates"))
+        if not link or "/events/" not in link["href"] or re.search(r"\d\s*[-–—]\s*[A-Z][a-z]", when):
+            continue
+        day = _weekday_day(when, today)
+        if day:
+            clock = (_start_clocks(when.partition("/")[2].replace(" –", "–").replace("– ", "–")) or [None])[0]
+            events.append(_listing(_text(link), day, clock, urljoin(url, link["href"]), "Museum of Arts and Design",
+                                   "2 Columbus Cir, New York, NY 10019", image=_card_image(card, url)))
+    return list({(e["url"], e["date"]): e for e in events}.values())
+
+
+def parse_signature_theatre(page, url):
+    """One month of Signature Theatre's calendar: a box per day, a row per performance. A row with seats left links to
+    the checkout, so the show's own page is used where the same page names it."""
+    soup = BeautifulSoup(page, "html.parser")
+    shows = {_text(a).lower(): a["href"] for a in soup.select('.jixaw-cal__name a[href*="/show/"]')}
+    events = []
+    for box in soup.select(".jixaw-cal__day[id^=cal-20]"):
+        day = datetime.strptime(box["id"][4:], "%Y-%m-%d").date()
+        for row in box.select(".jixaw-cal__row"):
+            link = row.select_one(".jixaw-cal__name a[href]")
+            clocks = _start_clocks(_text(row.select_one(".jixaw-cal__time")))
+            if not link or not clocks:
+                continue
+            name = _text(link)
+            e = _listing(name, day, clocks[0], urljoin(url, shows.get(name.lower(), link["href"])), "Signature Theatre",
+                         "480 W 42nd St, New York, NY 10036")
+            if row.select_one(".jixaw-badge--sold_out"):
+                e["sold_out"] = True
+            events.append(e)
+    return events
+
+
+CHOCOLATE_FACTORY = ("The Chocolate Factory Theater", "38-33 24th St, Long Island City, NY 11101")
+
+
+def parse_chocolate_factory_list(page, url):
+    """[(url, name, price)] of the season's shows with a dated page of their own."""
+    rows = []
+    for card in BeautifulSoup(page, "html.parser").select(".title-meta-wrapper"):
+        link, when = card.select_one(".the-title a[href]"), _text(card.select_one(".event-data"))
+        if link and re.search(r"[A-Z][a-z]+ \d{1,2}\b", when) and re.search(r"20\d\d", when):
+            title, cost = _text(card.select_one(".second-title")), _text(card.select_one(".event-price"))
+            free = re.match(r"free\b", cost, re.I)
+            rows.append((urljoin(url, link["href"]), ": ".join(x for x in (_text(link), title) if x),
+                         "Free" if free else re.sub(r"\s*[-–]\s*\$?", "–$", cost, count=1) if cost.startswith("$") else None))
+    return rows
+
+
+def parse_chocolate_factory_show(page, url, name, price):
+    """A show's dates: "January 10-23, 2027", then a line per performance ("Sunday January 10 at 7pm"), or a single
+    date and its hour. The hour the doors open is not the start."""
+    box = next((b for b in BeautifulSoup(page, "html.parser").select(".mk-fancy-title") if re.search(r"20\d\d", _text(b))), None)
+    if box is None:
+        return []
+    for br in box.find_all("br"):
+        br.replace_with("\n")
+    lines = [" ".join(ln.split()) for ln in box.get_text().split("\n") if ln.strip()]
+    year = int(re.search(r"20\d\d", " ".join(lines)).group())
+    months = "January|February|March|April|May|June|July|August|September|October|November|December"
+    made = lambda m, clock: _listing(name, datetime.strptime(f"{m.group(1)} {m.group(2)} {year}", "%B %d %Y").date(), clock, url,
+                                     *CHOCOLATE_FACTORY, price=price)
+    events = []
+    for ln in lines:
+        m = re.match(rf"\w+day,? ({months}) (\d{{1,2}})\b(.*)", ln)
+        if m:
+            events += [made(m, clock) for clock in _start_clocks(m.group(3)) or [None]]
+    if events:
+        return events
+    day = next(filter(None, (re.match(rf"(?:\w+day,? )?({months}) (\d{{1,2}}), 20\d\d", ln) for ln in lines)), None)
+    if not day:
+        return []
+    clocks = _start_clocks(_SITE_DATE_RE.sub(" ", " ".join(ln for ln in lines if not re.search(r"\bdoors?\b", ln, re.I))))
+    return [made(day, clocks[0] if clocks else None)]
+
+
+def parse_graham_studio(page, url):
+    """Martha Graham Studio Series, at the company's home since 2026 (it left 55 Bethune Street): headings for the title, then one for the date ("March 29 & 30, 2027 at 6:30pm")."""
+    events, title = [], []
+    for h in BeautifulSoup(page, "html.parser").select("h2, h3, h4"):
+        text = _text(h)
+        m = re.match(r"([A-Z][a-z]+) (\d{1,2})(?:\s*[&+]\s*(\d{1,2}))?, (20\d\d)\b(.*)", text)
+        if not m:
+            title.append(text)
+            continue
+        name, title = re.sub(r"\s+([:,])", r"\1", " ".join(t for t in title if t)).strip(" :"), []
+        for d in filter(None, (m.group(2), m.group(3))):
+            try:
+                day = datetime.strptime(f"{m.group(1)} {d} {m.group(4)}", "%B %d %Y").date()
+            except ValueError:
+                continue
+            if name:
+                events.append(_listing(name, day, (_start_clocks(m.group(5)) or [None])[0], url, "Martha Graham Center",
+                                       "1501 Broadway, 11th Floor, New York, NY 10036"))
+    return events
+
+
+def parse_asia_society(page, url):
+    """Asia Society New York: "Saturday 16 Jan 2027 / 7:30 - 9 p.m." Webcasts are left out."""
+    events = []
+    for card in BeautifulSoup(page, "html.parser").select(".node--type-event"):
+        link, when = card.select_one(".card-title a[href]"), _text(card.select_one(".datetime"))
+        kind = _text(card.select_one(".webcast-label")).lower()
+        m = re.search(r"(\d{1,2}) ([A-Z][a-z]{2})[a-z]* (20\d\d)(.*)", when)
+        if not link or not m or not link["href"].startswith("/new-york/") or (kind and "in-person" not in kind):
+            continue
+        day = datetime.strptime(" ".join(m.groups()[:3]), "%d %b %Y").date()
+        events.append(_listing(_text(link), day, (_start_clocks(m.group(4)) or [None])[0], urljoin(url, link["href"]),
+                               "Asia Society", "725 Park Ave, New York, NY 10021", image=_card_image(card, url),
+                               description=_text(card.select_one(".teaser-text"))))
+    return list({(e["url"], e["date"]): e for e in events}.values())
+
+
+def parse_africa_center(page, url):
+    """The Africa Center: the date and hour are attributes of each card."""
+    events = []
+    for card in BeautifulSoup(page, "html.parser").select("[data-event-start-date]"):
+        link = card.select_one(".eventsItemTitle a[href]")
+        if not link or "Virtual" in _text(card):
+            continue
+        try:
+            day = datetime.strptime(card["data-event-start-date"], "%Y-%m-%d").date()
+        except ValueError:
+            continue
+        events.append(_listing(_text(link), day, (_start_clocks(card.get("data-event-start-time")) or [None])[0],
+                               urljoin(url, link["href"]), "The Africa Center", "1280 5th Ave, New York, NY 10029"))
+    return events
+
+
+def parse_hudson_river_park(page, url, today):
+    """Hudson River Park's events at every pier. Board and committee meetings are left out."""
+    events = []
+    for card in BeautifulSoup(page, "html.parser").select("a.events-listing__card-link[href]"):
+        when, kind = _text(card.select_one(".events-listing__date")), _text(card.select_one(".events-listing__format"))
+        name, where = _text(card.select_one(".events-listing__title-text")), _text(card.select_one(".events-listing__location"))
+        day = _weekday_day(when, today)
+        if not name or not day or "Public Meetings" in kind:
+            continue
+        clock = (_start_clocks(re.sub(r"^.*?[A-Z][a-z]{2} \d{1,2}\b", "", when)) or [None])[0]
+        address = "25 11th Ave, New York, NY 10011" if where == "Pier 57" else ", ".join(
+            x for x in (where, "Hudson River Park, New York, NY") if x)
+        events.append(_listing(name, day, clock, urljoin(url, card["href"]),
+                               f"Hudson River Park ({where})" if where else "Hudson River Park", address, image=_card_image(card, url)))
+    return list({(e["url"], e["date"]): e for e in events}.values())
+
+
+def parse_museum_of_the_dog(page, url):
+    """AKC Museum of the Dog: event data for one month. Its plugin writes noon in New York as "12:00:00+00:00", so the
+    zone is ignored. Trips to dog shows in other cities are left out."""
+    events = []
+    for script in BeautifulSoup(page, "html.parser").select('script[type="application/ld+json"]'):
+        try:
+            rows = json.loads(script.string or "", strict=False)
+        except ValueError:
+            continue
+        for row in rows if isinstance(rows, list) else [rows]:
+            place = row.get("location") if isinstance(row, dict) else None
+            if not isinstance(place, dict) or "101 Park" not in json.dumps(place) or not re.match(r"20\d\d-\d\d-\d\dT", str(row.get("startDate"))):
+                continue
+            start = datetime.fromisoformat(row["startDate"][:16])
+            clock = (start.hour, start.minute) if start.hour else None
+            image = row.get("image")
+            events.append(_listing(unescape(row.get("name") or ""), start.date(), clock, row.get("url") or url, "AKC Museum of the Dog",
+                                   "101 Park Ave, New York, NY 10178", image=image if isinstance(image, str) else None))
+    return [e for e in events if e["name"]]
