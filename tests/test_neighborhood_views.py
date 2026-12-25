@@ -157,6 +157,16 @@ class NeighborhoodViews(unittest.TestCase):
         self.assertEqual((none["shown"], none["saved"]), (["♡ Follow both"], []))
         self.assertEqual(undo["saved"], two)
 
+    def test_standouts_for_combined_neighborhoods(self):
+        cards = self.res["comboCards"]
+        self.assertGreaterEqual(len(cards), 2)
+        for area in ("East Village", "Lower East Side"):
+            self.assertTrue(any(area in where for _name, where in cards), cards)
+        self.assertEqual(len({name for name, _where in cards}), len(cards))
+        self.assertEqual(self.res["comboCardsToday"], [], "nothing is on today, so nothing stands out")
+        self.assertEqual([name for name, _where in self.res["aloneCards"]], self.res["standouts"]["standouts"])
+        self.assertEqual(self.res["mixCards"], cards)
+
 
 class Parity(unittest.TestCase):
     def test_preview_has_everything_the_current_pages_have(self):

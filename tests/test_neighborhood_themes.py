@@ -74,7 +74,7 @@ class NeighborhoodV2Test(unittest.TestCase):
                     "n": f"Event {i}", "u": "https://x.example/", "v": f"Venue {i}", "s": "", "c": category, "q": rank}
 
         weak = [row(0, "dance class", 80), row(1, "cruises", 70), row(2, "music", 20), row(3, "tech", 90)]
-        self.assertEqual(V2._standouts_html(weak), "")
+        self.assertNotIn("st-card", V2._standouts_html(weak))
         html = V2._standouts_html(weak + [row(4, "music", 60), row(5, "comedy", 55), row(6, "theater", 75)], eligible={"4", "5"})
         self.assertEqual(re.findall(r">(Event \d)<", html), ["Event 4", "Event 5"])
 
