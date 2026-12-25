@@ -80,6 +80,18 @@ class Files(unittest.TestCase):
         self.assertIn("smalls-jazz-club", p["quiet"])
         self.assertNotIn("bowery-ballroom", p["quiet"])
 
+    def test_interests_come_from_what_a_place_is_and_lists(self):
+        def about(venue, *events):
+            return F.interests_of({"slug": "no-such-venue", "name": venue, "events": [{"name": n, "category": c} for n, c in events]})
+        self.assertCountEqual(about("Bar", ("Trivia Night", "gaming"), ("Karaoke", "nightlife")), ["games", "karaoke", "dj"])
+        self.assertEqual(about("Bar", *[("Band", "music")] * 30, ("One Drag Show", "party")), ["live"])
+        self.assertEqual(json.loads(self.read("my-venues", "whats-on.json"))["mercury-lounge"], ["Trio A", "Trio B", "Trio C", "Trio D"])
+        self.assertTrue(all(v[5] == "live" for v in json.loads(self.read("my-venues", "places.json"))["v"]))
+
+    def test_menu_lists_neighborhoods_by_borough(self):
+        menu = json.loads(self.read("neighborhoods", "menu.json"))
+        self.assertIn("lower-east-side", [h[0] for h in dict(menu)["Manhattan"]])
+
     def test_page_stays_out_of_search(self):
         self.assertRegex(self.read("my-venues", "index.html"), r'<meta name="robots" content="noindex')
 
@@ -146,6 +158,9 @@ class InBrowser(unittest.TestCase):
         self.assertIn("9 events coming up at 2 venues and 1 neighborhood", r["mine"]["sub"], r)
         self.assertIn("Following", r["mypanel"], r)
         self.assertTrue(r["empty"]["shown"], r)
+        self.assertEqual(r["empty"]["offers"], 2, r)
+        self.assertGreater(r["empty"]["hoods"], 0, r)
+        self.assertGreater(r["empty"]["areas"], 0, r)
         self.assertEqual(r["asked"], {"title": "Follow these 3 places on this device?", "saved": []}, r)
         self.assertEqual((r["added"]["saved"], r["added"]["hash"]), (three, ""), r)
         for part in ("mine", "empty", "added"):
@@ -162,6 +177,18 @@ class InBrowser(unittest.TestCase):
         self.assertEqual(r["hideLink"], "add=v.bowery-ballroom,a.lower-east-side&hide=v.mercury-lounge", r)
         self.assertIn("It also hides Mercury Lounge.", r["hideAsked"], r)
         self.assertEqual((r["shownAgain"]["saved"], r["shownAgain"]["hidden"], r["shownAgain"]["rows"]), (three[:2], [], 9), r)
+        # Adding by what's on, and removing
+        self.assertEqual(r["word"], {"hits": ["Mercury Lounge"], "why": r["word"]["why"]}, r)
+        self.assertIn("Has “Trio A”", r["word"]["why"], r)
+        self.assertEqual(json.loads(r["kept"]["picks"]), {"i": [], "w": ["trio"]}, r)
+        self.assertEqual((r["kept"]["cards"], r["kept"]["overflow"]), (["Mercury Lounge"], 0), r)
+        self.assertIn("“trio”", r["kept"]["why"], r)
+        self.assertIn("No other places match", r["noMatch"], r)
+        self.assertEqual(r["dropped"], {"saved": ["a:lower-east-side"], "toast": "Stopped following Bowery Ballroom."}, r)
+        self.assertEqual(sorted(r["putBack"]), sorted(three[:2]), r)
+        self.assertEqual((r["menu"]["open"], r["menu"]["yours"], r["menu"]["overflow"]), (True, ["Lower East Side"], 0), r)
+        self.assertGreater(r["menu"]["all"], 40, r)
+        self.assertEqual(r["found"], ["Bushwick"], r)
         self.assertEqual(r["moved"]["saved"], ["v:bowery-ballroom", "v:closed-cafe"], r)
         self.assertIn("is now listed as Bowery Ballroom", r["moved"]["note"], r)
         self.assertIn("Nothing listed right now", r["moved"]["quiet"][1], r)

@@ -6,13 +6,13 @@ import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
+import guide_hubs  # noqa: E402
 import hub_theme  # noqa: E402
 import policy_pages  # noqa: E402
 import seo  # noqa: E402
 
-BAR = ["../", "../things-to-do/", "../highlights/", "../music/", "../dance-parties/", "../comedy/", "../theater/",
-       "../film/", "../exhibitions/", "../free-museum-days/", "../markets-festivals/", "../kids-family/",
-       "../summer-camps/"]
+BAR = ["../", "../my-venues/", "../things-to-do/", "../highlights/", "../music/", "../dance-parties/", "../comedy/", "../theater/",
+       "../film/", "../exhibitions/", "../free-museum-days/", "../markets-festivals/"]
 
 
 def links(nav):
@@ -23,6 +23,25 @@ class SharedHeader(unittest.TestCase):
     def test_same_bar_on_every_page(self):
         for slug in (None, "music", "dance-parties", "theater", "jazz", "tech", "kids-family"):
             self.assertEqual(links(seo._hub_nav(slug))[:len(BAR)], BAR, slug)
+
+    def test_neighborhoods_menu_is_in_the_bar(self):
+        import neighborhood_pages as N
+        nav = seo._hub_nav("neighborhoods")
+        bar, menus = nav.split("</div>", 1)
+        self.assertIn('class="hood-menu-btn active" popovertarget="hood-menu"', bar)
+        self.assertEqual(menus.count('id="hood-menu"'), 1)
+        for title, items in guide_hubs.HOOD_MENU:
+            for slug, _label in items:
+                self.assertIn(f'href="../neighborhoods/{slug}/"', menus)
+                self.assertTrue(N.area_info(slug), slug)
+                self.assertEqual(N._borough_label(slug), title, slug)
+
+    def test_kids_and_camps_are_under_more(self):
+        bar, menus = seo._hub_nav("music").split("</div>", 1)
+        for slug in ("kids-family", "summer-camps"):
+            self.assertNotIn(f"../{slug}/", bar)
+            self.assertIn(f'href="../{slug}/"', menus)
+        self.assertIn('class="active" aria-current="page">Kids &amp; Family</a>', seo._hub_nav("kids-family"))
 
     def test_dance_parties_label(self):
         self.assertIn('href="../dance-parties/" class="active" aria-current="page">Dance Parties</a>', seo._hub_nav("dance-parties"))

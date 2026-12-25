@@ -523,8 +523,8 @@ if(hrs){
 </script>"""
 
 
-def _shell(meta, ld_blocks, main_html, footer_lead, prefix, directory=None):
-    """directory: the slug of a list page in the guides' layout (directory_pages.py)."""
+def _shell(meta, ld_blocks, main_html, footer_lead, prefix, directory=None, nav=None):
+    """directory: the slug of a list page in the guides' layout (directory_pages.py). nav: the open item of the top bar."""
     from neighborhood_pages import _SPRITE
 
     head, css, body = "", "", "<body>"
@@ -551,7 +551,7 @@ def _shell(meta, ld_blocks, main_html, footer_lead, prefix, directory=None):
 <header>
   <a href="{prefix}" class="logo"><span>NYC</span> Fun Events</a>
   <nav class="hub-nav">
-    {seo._hub_nav(directory, prefix)}
+    {seo._hub_nav(nav or directory, prefix)}
   </nav>
   {hub_theme.THEME_TOGGLE_HTML}
 </header>

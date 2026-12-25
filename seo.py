@@ -25,6 +25,7 @@ import comedy_hub
 import dance_hub
 import guide_hubs
 import film_hub
+import follow_pages
 import holiday_hub
 import hub_theme
 import kids_hub
@@ -984,7 +985,8 @@ def site_footer_links(prefix="../"):
             f'{policy_pages.footer_links_html(prefix)}')
 
 
-# The same bar, in the same order, on every subpage (matches the Boston site).
+# The same bar, in the same order, on every subpage. Neighborhoods (a menu) and My venues come before these.
+# Kids & Family and Summer Camps are in the More menu.
 _CORE_NAV_SLUGS = (
     ("things-to-do", "Things to Do"),
     ("highlights", "Highlights"),
@@ -996,15 +998,13 @@ _CORE_NAV_SLUGS = (
     ("exhibitions", "Exhibitions"),
     ("free-museum-days", "Free Museum Days"),
     ("markets-festivals", "Markets & Festivals"),
-    ("kids-family", "Kids & Family"),
-    ("summer-camps", "Summer Camps"),
 )
 
 # Short names for other pages when they are the one open (the bar stays one row).
 _NAV_CURRENT_LABELS = {"tech": "Tech", "free": "Free", "today": "Today", "this-weekend": "This Weekend",
                        "free-this-weekend": "Free This Weekend", "privacy": "Privacy", "terms": "Terms",
                        "support": "Help", "free-museum-days": "Free Museum Days", "exhibitions": "Exhibitions",
-                       "venues": "Venues", "neighborhoods": "Neighborhoods",
+                       "venues": "Venues", "kids-family": "Kids & Family", "summer-camps": "Summer Camps",
                        "art": "Art", "board-games": "Board Games", "books": "Books & Poetry", "classical": "Classical",
                        "crafts": "Crafts", "dance": "Social Dance", "fitness": "Fitness", "food-drink": "Food & Drink",
                        "goth": "Goth & Darkwave", "holiday": "Holiday", "jazz": "Jazz & Blues", "karaoke": "Karaoke & Open Mics",
@@ -1014,8 +1014,9 @@ _NAV_CURRENT_LABELS = {"tech": "Tech", "free": "Free", "today": "Today", "this-w
 
 
 def _hub_nav(active_slug, prefix="../"):
-    links = [f'<a href="{prefix}">All Events</a>']
-    seen = set()
+    links = [f'<a href="{prefix}">All Events</a>', guide_hubs.neighborhoods_button_html(active_slug == "neighborhoods"),
+             guide_hubs.my_venues_link_html(prefix, active_slug == follow_pages.SLUG)]
+    seen = {"neighborhoods", follow_pages.SLUG}
     for slug, label in _CORE_NAV_SLUGS:
         seen.add(slug)
         cls = ' class="active" aria-current="page"' if slug == active_slug else ""

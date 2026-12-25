@@ -71,7 +71,7 @@ out.mypanel = await run(`(async () => { document.querySelector('#mv-list .ev h3 
 await run("localStorage.clear()");
 await size(390, 844, true);
 await go("my-venues/");
-out.empty = await run(`({ shown: !document.getElementById('mv-empty').hidden, offers: document.querySelectorAll('#mv-empty .fol').length, overflow: ${overflow} })`);
+out.empty = await run(`({ shown: !document.getElementById('mv-empty').hidden, offers: document.querySelectorAll('#mv-sugs .fol').length, hoods: document.querySelectorAll('[data-hood]').length, areas: document.querySelectorAll('#mv-map [data-map-add]').length, overflow: ${overflow} })`);
 await shot("phone-empty");
 await go(`my-venues/#${out.mine.link}`);
 out.asked = await run(`({ title: document.getElementById('mv-import-title').textContent, saved: ${list} })`);
@@ -104,6 +104,29 @@ out.hideMoved = await run(state);
 await run("document.querySelector('#mv-hidden .fol-hide').click()"); await sleep(400);
 out.shownAgain = await run(state);
 await run(`document.querySelectorAll('.fol-toast').forEach(e => e.remove())`);
+// Suggestions: a word finds the place that has it on, and kept as an interest it leads the suggestions. The cross on a chip stops following.
+await run("document.getElementById('mv-open').click()");
+await run(`(() => { const f = document.getElementById('mv-find'); f.value = 'trio'; f.dispatchEvent(new Event('input')); })()`); await sleep(500);
+await run("document.querySelector('#mv-hidden .fol-hide')?.click()");
+out.word = await run(`({ hits: [...document.querySelectorAll('#mv-hits b')].map(e => e.textContent), why: document.querySelector('#mv-hits small').textContent })`);
+await run("document.getElementById('mv-keepword').click()"); await sleep(400);
+out.kept = await run(`({ picks: localStorage.getItem('nyc_interests'), cards: [...document.querySelectorAll('#mv-sugs h3')].map(e => e.textContent), why: document.querySelector('#mv-sugs .why').textContent, overflow: ${overflow} })`);
+await shot("phone-add", 2200);
+await run("document.querySelector('[data-word]').click(); document.querySelector('[data-into=\"comedy\"]').click()"); await sleep(400);
+out.noMatch = await run("document.getElementById('mv-sugs').textContent");
+await run("document.querySelector('[data-into=\"comedy\"]').click(); document.getElementById('mv-shut').click()");
+await run(`document.querySelector('[data-drop="v:${venue}"]').click()`); await sleep(300);
+out.dropped = await run(`({ saved: ${list}, toast: document.querySelector('.fol-toast span').textContent })`);
+await run("document.querySelector('.fol-toast button').click()"); await sleep(300);
+out.putBack = await run(list);
+await run(`document.querySelectorAll('.fol-toast').forEach(e => e.remove())`);
+// The Neighborhoods menu, on any page
+await go(`venues/${venue}/`);
+await run("document.querySelector('.hood-menu-btn').click()"); await sleep(500);
+const menu = `[...document.querySelectorAll('#hood-menu section:not([hidden]) li:not([hidden]) a')].map(e => e.textContent)`;
+out.menu = await run(`({ open: document.getElementById('hood-menu').matches(':popover-open'), yours: [...document.querySelectorAll('#hood-menu .yours a')].map(e => e.textContent), all: ${menu}.length, overflow: ${overflow} })`);
+await run(`(() => { const f = document.querySelector('#hood-menu input'); f.value = 'bushw'; f.dispatchEvent(new Event('input')); })()`);
+out.found = await run(menu);
 await go(`venues/${venue}/`);
 await shot("phone-venue");
 await go(`neighborhoods/${area}/`);
