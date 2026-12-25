@@ -621,10 +621,12 @@ def picture_row(events, days=21):
     cards, n = comedy_hub._build_featured_cards([r for r in rows if r and r["date"] <= last], prof)
     if n < 4:   # a few cards look like a mistake
         return ""
-    return ('<div class="ch-carousel-head"><span class="ch-eyebrow">Big names · Next three weeks</span><div class="ch-arrows">'
-            '<button type="button" class="ch-arrow" id="ch-prev" aria-label="Scroll left">‹</button>'
-            '<button type="button" class="ch-arrow" id="ch-next" aria-label="Scroll right">›</button></div></div>'
-            f'<div class="ch-carousel" id="ch-carousel">{cards}</div>')
+    import hub_theme
+    return ('<div class="ch-feat-box" data-foldbox="featured"><div class="ch-carousel-head fold-head"><span class="ch-eyebrow">Big names · Next three weeks</span><div class="ch-arrows">'
+            '<button type="button" class="ch-arrow fold-extra" id="ch-prev" aria-label="Scroll left">‹</button>'
+            '<button type="button" class="ch-arrow fold-extra" id="ch-next" aria-label="Scroll right">›</button>'
+            f'{hub_theme.fold_button("featured events")}</div></div>'
+            f'<div class="ch-carousel" id="ch-carousel">{cards}</div></div>')
 
 
 def render_body(events, city_of, is_free_fn, files_out=None, limit=CARD_LIMIT, scene=None):
@@ -1117,7 +1119,7 @@ JS = r"""<script>
     pinFrom = root.dataset.view;
     if (!$('dp-map').offsetWidth) { setView('map'); toList(); }
     if (!map) return note('The map did not load. Reload the page to drop a pin.');
-    picking = true; root.classList.add('dp-picking'); nearLabels(); map.closePopup();
+    picking = true; root.classList.add('dp-picking'); nearLabels(); map.closePopup(); hideCard();
     note('Tap the map where you want to start from.');
     if ($('dp-map').getBoundingClientRect().top > innerHeight * 0.6) $('dp-map').scrollIntoView({ block: 'center' });
   }
@@ -1292,7 +1294,7 @@ JS = r"""<script>
       ev.preventDefault();
       var box = t.closest('.ev-panel'), to = +t.dataset.venue;
       if (!box) return toVenue(to);
-      window.addEventListener('popstate', function () { toVenue(to); }, { once: true });   // closing the details goes back one step first
+      window.addEventListener('popstate', function () { setTimeout(function () { toVenue(to); }, 60); }, { once: true });   // closing the details goes back one step first
       return box.close();
     }
     if (t.dataset.day) { st.when = t.dataset.day; setView('list', true); draw(); return phone() ? toList() : $('dp-count').scrollIntoView({ block: 'center' }); }
