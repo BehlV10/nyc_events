@@ -312,7 +312,7 @@ class OsmKindsSkipsKnownFeeds(unittest.TestCase):
         hit = {"found": True, "scraper": "eventbrite_org", "url": feed, "kwargs": {}, "own_events": 4,
                "matched": 0, "extra": 4, "with_description": 0, "with_price": 0, "sample": [], "tried": []}
         with tempfile.TemporaryDirectory() as tmp:
-            args = SimpleNamespace(osm_kinds="bookstores", top=10, workers=1, dry_run=True,
+            args = SimpleNamespace(osm_kinds="bookstores", top=10, workers=1, dry_run=True, recheck=True,
                                    report=os.path.join(tmp, "r.md"), json_out=os.path.join(tmp, "r.json"))
             with mock.patch.object(dv, "osm_kind_places", return_value=[place]), \
                     mock.patch.object(dv, "_city_sources", return_value=[{"name": "Book Shop", "url": feed}]), \
