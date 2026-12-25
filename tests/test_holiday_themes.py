@@ -59,6 +59,14 @@ class HolidayCss(unittest.TestCase):
             self.assertGreater(os.path.getsize(full_path), 5000, f"Banner file too small: {full_path}")
             self.assertIn(f'[data-theme="{key}"] .banner', css)
 
+    def test_every_holiday_keeps_the_everyday_banner_height(self):
+        self.assertNotRegex(H.holiday_theme_css(), r"\.banner \{[^}]*min-height")
+
+    def test_phone_greetings_fit_beside_the_buttons(self):
+        for h in H.HOLIDAYS:
+            self.assertLessEqual(len(H.short_greeting(h)), 32, h["key"])
+            self.assertGreaterEqual(len(H.short_greeting(h)), 5, h["key"])
+
     def test_thanksgiving_banner_position_override(self):
         import re
         css = H.holiday_theme_css()
@@ -67,9 +75,9 @@ class HolidayCss(unittest.TestCase):
         pos_mobile = re.escape(tg["banner_pos_mobile"])
         self.assertRegex(css, rf'\[data-theme="thanksgiving"\] \.banner \{{[^}}]*background-position: {pos};')
         if os.path.exists(os.path.join(H._ROOT, "static/holidays/thanksgiving_mobile.jpg")):
-            self.assertRegex(css, r'@media \(max-width: 860px\) \{ \[data-theme="thanksgiving"\] \.banner \{ min-height: 340px; background-image: .*thanksgiving_mobile\.webp.*background-position: center top; \} \}')
+            self.assertRegex(css, r'@media \(max-width: 860px\) \{ \[data-theme="thanksgiving"\] \.banner \{ background-image: .*thanksgiving_mobile\.webp.*background-position: ' + pos_mobile + r'; \} \}')
         else:
-            self.assertRegex(css, rf'@media \(max-width: 860px\) \{{ \[data-theme="thanksgiving"\] \.banner \{{ min-height: 300px; background-position: {pos_mobile}; \}} \}}')
+            self.assertRegex(css, rf'@media \(max-width: 860px\) \{{ \[data-theme="thanksgiving"\] \.banner \{{ background-position: {pos_mobile}; \}} \}}')
 
 
 class HolidayPage(unittest.TestCase):

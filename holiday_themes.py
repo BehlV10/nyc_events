@@ -11,6 +11,7 @@ palette by holiday_theme_css().
 """
 
 import os
+import re
 from datetime import date, timedelta
 
 from static_art import art_url
@@ -76,6 +77,7 @@ def _fixed(m, d):
 # Order matters only when two land on the same day (the first one wins).
 HOLIDAYS = [
     {"key": "newyear", "label": "New Year's Day", "emoji": "🎆", "motif": "fireworks",
+     "banner_pos": "center 29%",
      "greeting": "Happy New Year, New York!", "dates": _fixed(1, 1),
      "palette": {"accent": "#f5c542", "accent2": "#a78bfa", "bg": "#0b0a1a", "card": "#15132b",
                  "sky": ["#0b0a2a", "#2a1d5c", "#6b3fa0"], "skyline": "#0d0b1f", "water": "#1a1440"}},
@@ -132,6 +134,7 @@ HOLIDAYS = [
      "palette": {"accent": "#ff8c00", "accent2": "#732982", "bg": "#0f0a20", "card": "#1a1230",
                  "sky": ["#1a1040", "#3a2a7a", "#7a5aba"], "skyline": "#140c30", "water": "#2a1a5a"}},
     {"key": "prparade", "label": "Puerto Rican Day Parade", "emoji": "🇵🇷", "motif": "confetti",
+     "short": "Puerto Rican Day Parade",
      "greeting": "¡Wepa! The Puerto Rican Day Parade is on Fifth Avenue today", "dates": lambda y: [_nth_weekday(y, 6, 6, 2)],
      "palette": {"accent": "#ef4444", "accent2": "#3b82f6", "bg": "#0a0e1a", "card": "#131a2c",
                  "sky": ["#1e3a8a", "#3b82f6", "#fca5a5"], "skyline": "#0a1022", "water": "#152448"}},
@@ -156,6 +159,7 @@ HOLIDAYS = [
      "palette": {"accent": "#e07a3f", "accent2": "#2bb3a3", "bg": "#120c08", "card": "#1f1610",
                  "sky": ["#2a1a3a", "#a0482a", "#f0a050"], "skyline": "#160d08", "water": "#3a2418"}},
     {"key": "diwali", "label": "Diwali", "emoji": "🪔",
+     "banner_pos": "center 21%",
      "greeting": "Happy Diwali! Festival of lights", "dates": lambda y: [_DIWALI[y], _DIWALI[y] + timedelta(days=1)] if y in _DIWALI else [],
      "palette": {"accent": "#ffcf3f", "accent2": "#ff7ab8", "bg": "#0e0618", "card": "#1a0c26",
                  "sky": ["#0b0420", "#2a0f4a", "#7a2a5a"], "skyline": "#140a24", "water": "#3a1a4a"}},
@@ -171,36 +175,42 @@ HOLIDAYS = [
      "palette": {"sky": ["#0b1530", "#2b3f8a", "#b0404a"], "skyline": "#0a1022", "water": "#152448",
                  "accent": "#ef4444", "accent2": "#3b82f6"}},
     {"key": "veterans", "label": "Veterans Day Parade", "emoji": "🎖️", "css": "custom", "motif": "veterans",
+     "banner_pos": "center 44%",
      "greeting": "Veterans Day: thank you to everyone who served. The parade is on Fifth Avenue", "dates": _fixed(11, 11),
      "palette": {"sky": ["#070d1f", "#1b2d5c", "#c9874a"], "skyline": "#070b18", "water": "#13213f",
                  "accent": "#d4af37", "accent2": "#b91c1c"}},
     {"key": "thanksgiving", "label": "Thanksgiving", "emoji": "🦃", "css": "custom", "motif": "leaves",
-     "banner_pos": "center 92%", "banner_pos_mobile": "center 95%",
+     "banner_pos": "center 92%", "banner_pos_mobile": "center 58%",
+
      "greeting": "Happy Thanksgiving, New York!\nMacy's Parade moved to Saturday", "dates": lambda y: [_thanksgiving(y) - timedelta(days=1), _thanksgiving(y)],
      "palette": {"sky": ["#2a1408", "#8a3a14", "#f0a040"], "skyline": "#170b05", "water": "#3a1c0c",
                  "accent": "#ea580c", "accent2": "#be123c"}},
     {"key": "blackfriday", "label": "Black Friday", "emoji": "🏷️", "css": "custom", "motif": "confetti",
+     "banner_pos": "center 90%", "banner_pos_mobile": "center 50%",
      "greeting": "Black Friday: skip the mall, go see a show", "dates": lambda y: [_thanksgiving(y) + timedelta(days=1), _thanksgiving(y) + timedelta(days=2)],
-     "banner_pos": "center 90%", "banner_pos_mobile": "center 94%",
+
      "palette": {"sky": ["#000000", "#1a1a1a", "#3a3000"], "skyline": "#000000", "water": "#141414",
                  "accent": "#facc15", "accent2": "#ffffff"}},
     {"key": "cybermonday", "label": "Cyber Monday", "emoji": "⚡", "css": "custom", "motif": "stars",
+     "banner_pos": "center 86%", "banner_pos_mobile": "center 50%",
      "greeting": "Cyber Monday: log off, head out", "dates": lambda y: [_thanksgiving(y) + timedelta(days=4)],
-     "banner_pos": "center 90%", "banner_pos_mobile": "center 94%",
+
      "palette": {"sky": ["#03061a", "#0b2a5c", "#06b6d4"], "skyline": "#020414", "water": "#062040",
                  "accent": "#22d3ee", "accent2": "#a855f7"}},
     {"key": "hanukkah", "label": "Hanukkah", "emoji": "🕎", "motif": "candles",
+     "banner_pos": "center 64%", "banner_pos_mobile": "center 50%",
      "greeting": "Happy Hanukkah! The first candle is lit tonight", "dates": lambda y: [_HANUKKAH_FIRST_NIGHT[y]] if y in _HANUKKAH_FIRST_NIGHT else [],
-     "banner_pos": "center 88%", "banner_pos_mobile": "center 92%",
+
      "palette": {"accent": "#7cb7ff", "accent2": "#e8eef8", "bg": "#070c18", "card": "#0f172a",
                  "sky": ["#06102a", "#14306e", "#3a64b8"], "skyline": "#050b1e", "water": "#0d2150"}},
     {"key": "christmas", "label": "Christmas", "emoji": "🎄", "motif": "snow",
-     "greeting": "Merry Christmas & happy holidays!", "dates": lambda y: [date(y, 12, 24), date(y, 12, 25)],
-     "banner_pos": "center 88%",
+     "banner_pos": "center 14%", "banner_pos_mobile": "center 18%",
+     "greeting": "Merry Christmas!", "dates": lambda y: [date(y, 12, 24), date(y, 12, 25)],
+
      "palette": {"accent": "#ef4444", "accent2": "#22c55e", "bg": "#080d10", "card": "#10191e",
                  "sky": ["#071422", "#16314a", "#3d6680"], "skyline": "#06101a", "water": "#122636"}},
     {"key": "newyearseve", "label": "New Year's Eve", "emoji": "🥂", "motif": "fireworks",
-     "banner_pos": "center 8%",
+     "banner_pos": "center 17%", "banner_pos_mobile": "center 45%",
      "greeting": "Happy New Year's Eve! The ball drops in Times Square tonight", "dates": _fixed(12, 31),
      "palette": {"accent": "#f5c542", "accent2": "#f472b6", "bg": "#0a0814", "card": "#141026",
                  "sky": ["#07051a", "#241a55", "#5b3a8a"], "skyline": "#08061a", "water": "#17123a"}},
@@ -261,6 +271,24 @@ def banner_url(h):
     return None
 
 
+# Every holiday keeps the everyday banner height, so the events stay near the top of the page: the
+# greeting sits in the empty bottom-right corner on a computer, and on a phone a short version of it
+# shares the title's 34px row (22px title + 12px greeting) instead of adding one.
+def _greeting_layout_css():
+    sel = ":is(" + ", ".join(f'[data-theme="{k}"]' for k in HOLIDAY_KEYS) + ")"
+    g = f"{sel} .holiday-greeting"
+    return [
+        ".greeting-short { display: none; }",
+        f"@media (min-width: 861px) {{ {sel} .banner-inner {{ position: relative; }}"
+        f" {g} {{ position: absolute; right: 0; bottom: 0; max-width: calc(100% - 490px); padding: 4px 12px; font-size: 12.5px; }} }}",
+        f"@media (max-width: 860px) {{ {sel} .banner-inner:has(.holiday-greeting) .banner-title {{ min-height: 22px; line-height: 22px; }}"
+        f" {g} {{ order: 1; margin-top: -12px; max-width: calc(100% - 150px); padding: 0; border: 0; background: none;"
+        f" backdrop-filter: none; font-size: 11px; line-height: 12px; white-space: nowrap; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9); }}"
+        f" {sel} .greeting-full {{ display: none; }} {sel} .greeting-short {{ display: inline; overflow: hidden; text-overflow: ellipsis; }}"
+        f" {sel} .banner-meta-pill {{ order: 2; }} }}",
+    ]
+
+
 def holiday_theme_css():
     """CSS for every holiday: the banner art and greeting for all, plus a full palette for
     holidays without hand-written CSS. Inserted into the page as an f-string value, so braces are literal."""
@@ -272,7 +300,7 @@ def holiday_theme_css():
         '.holiday-greeting[data-lines="2"] { border-radius: 16px; padding: 8px 14px; }',
         ".holiday-greeting-lines { display: flex; flex-direction: column; line-height: 1.3; }",
         ".holiday-greeting-sub { font-size: 12.5px; font-weight: 600; opacity: 0.92; }",
-    ]
+    ] + _greeting_layout_css()
     for h in HOLIDAYS:
         k = h["key"]
         sel = f'[data-theme="{k}"]'
@@ -281,11 +309,11 @@ def holiday_theme_css():
         if b_url:
             b_url = art_url(b_url)
             pos = h.get("banner_pos", "center 40%")
-            pos_mobile = h.get("banner_pos_mobile", h.get("banner_pos", "center 45%"))
+            pos_mobile = h.get("banner_pos_mobile", pos)
             grad = ("linear-gradient(180deg, rgba(0,0,0,0.15) 0%, "
                     "rgba(0,0,0,0.05) 30%, rgba(0,0,0,0.35) 62%, rgba(12,14,20,0.92) 100%)")
             rules.append(
-                f"{sel} .banner {{ min-height: 360px; background-image: {grad}, url('{b_url}'); "
+                f"{sel} .banner {{ background-image: {grad}, url('{b_url}'); "
                 f"background-position: {pos}; background-size: cover; }}"
             )
             mob_rel = f"static/holidays/{k}_mobile.jpg"
@@ -293,10 +321,10 @@ def holiday_theme_css():
             if os.path.exists(mob_full):
                 mob_url = art_url(mob_rel)
                 rules.append(
-                    f"@media (max-width: 860px) {{ {sel} .banner {{ min-height: 340px; "
-                    f"background-image: {grad}, url('{mob_url}'); background-position: center top; }} }}")
+                    f"@media (max-width: 860px) {{ {sel} .banner {{ "
+                    f"background-image: {grad}, url('{mob_url}'); background-position: {pos_mobile}; }} }}")
             else:
-                rules.append(f"@media (max-width: 860px) {{ {sel} .banner {{ min-height: 300px; background-position: {pos_mobile}; }} }}")
+                rules.append(f"@media (max-width: 860px) {{ {sel} .banner {{ background-position: {pos_mobile}; }} }}")
             rules.append(f"{sel} .banner-svg-wrap {{ display: none !important; }}")
             rules.append(f"{sel} .banner-gradient-overlay {{ display: none !important; }}")
         p = h.get("palette")
@@ -336,19 +364,26 @@ def holiday_theme_css():
     return "\n  ".join(rules)
 
 
+def short_greeting(h):
+    """The phone greeting: h["short"], or the greeting up to its first "!" or before its first ":"."""
+    first = h["greeting"].split("\n")[0]
+    return h.get("short") or re.match(r"[^!:]*!?", first)[0]
+
+
 def greeting_html():
     from html import escape
     out = []
     for h in HOLIDAYS:
         lines = h["greeting"].split("\n")
+        short = f'<span class="greeting-short">{escape(short_greeting(h))}</span>'
         if len(lines) > 1:
             body = (
-                f'<span class="holiday-greeting-lines">'
+                f'<span class="holiday-greeting-lines greeting-full">'
                 f'<span>{escape(lines[0])}</span>'
                 f'<span class="holiday-greeting-sub">{escape(lines[1])}</span>'
                 f'</span>'
             )
-            out.append(f'<div class="holiday-greeting" data-for="{h["key"]}" data-lines="2">{body}</div>')
+            out.append(f'<div class="holiday-greeting" data-for="{h["key"]}" data-lines="2">{body}{short}</div>')
         else:
-            out.append(f'<div class="holiday-greeting" data-for="{h["key"]}">{escape(h["greeting"])}</div>')
+            out.append(f'<div class="holiday-greeting" data-for="{h["key"]}"><span class="greeting-full">{escape(h["greeting"])}</span>{short}</div>')
     return "".join(out)
