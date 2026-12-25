@@ -80,4 +80,15 @@ await visit("neighborhoods-v2/east-village+les+astoria+old-astoria-hallets-point
 
 await visit("neighborhoods-v2/east-village/"); out.standouts = await state();
 await click('.chip.f[data-k="cat"]'); out.standoutsFiltered = await state();
+await visit("neighborhoods-v2/east-village/?with=lower-east-side#reddit", ".split-toggle");
+await until("document.querySelector('.ev-pick')");
+const post = async () => { await run("(() => { const s = document.getElementById('rd-count'); s.value = s.max; s.dispatchEvent(new Event('input')); })()"); return run("document.getElementById('rd-body').value"); };
+out.redditUnified = await post();
+await click('[data-split="1"]'); await until("document.querySelector('.split-col .ev-pick')");
+out.redditSplit = await post();
+out.shared = await run(`(() => { const x = [...document.querySelectorAll('.ev')].filter(e => e.querySelector('h3').textContent === "Webster Show 0").map(e => e.querySelector('.ev-pick'));
+  x[0].click(); return x.map(e => e.checked); })()`);
+await visit("neighborhoods-v2/", ".dp-card");
+await run("(() => { const f = document.getElementById('v-find'); f.value = 'astoria'; f.dispatchEvent(new Event('input')); })()"); await sleep(300);
+out.directory = await run("[...document.querySelectorAll('.dp-card')].filter(e => e.offsetParent).map(e => e.getAttribute('href'))");
 done(out);

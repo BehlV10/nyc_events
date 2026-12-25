@@ -219,7 +219,28 @@ _V2_CSS = """
     .nearby li a { padding:11px 14px; }
   }
   .nearby p { margin:14px 0 0; font-size:14px; } .nearby p a { color:var(--hood-accent); text-decoration:none; }
+  .rd-open { margin:14px 0 0; }
+  #hood-reddit { margin:12px 0 0; padding:16px; border:1px solid var(--border); border-radius:var(--hood-radius); background:var(--card); font-size:14px; }
+  #hood-reddit h2 { margin:0 0 4px; font-size:17px; } #hood-reddit p { margin:0 0 12px; color:var(--muted); }
+  #hood-reddit p:last-child { margin:10px 0 0; }
+  #hood-reddit select, #hood-reddit .rd-f input, #hood-reddit textarea { font:inherit; font-size:16px; color:var(--fg); background:var(--bg);
+    border:1px solid var(--border); border-radius:var(--hood-radius); padding:6px 8px; }
+  #hood-reddit .rd-f { display:block; margin:0 0 10px; color:var(--muted); font-size:13px; }
+  #hood-reddit .rd-f input, #hood-reddit textarea { display:block; box-sizing:border-box; width:100%; margin-top:4px; }
+  #hood-reddit textarea { font:13px/1.45 ui-monospace,Menlo,Consolas,monospace; resize:vertical; }
+  #hood-reddit .chip.here { cursor:pointer; } #hood-reddit .chip:disabled { opacity:.5; cursor:default; }
+  .rd-row { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin:0 0 10px; }
+  #hood-reddit .rd-slide span { color:var(--fg); font-size:14px; } #hood-reddit .rd-slide b { margin-left:6px; }
+  #hood-reddit .rd-slide input { padding:0; height:28px; border:0; background:none; accent-color:var(--hood-accent); cursor:pointer; }
+  #hood-reddit .rd-chars { margin:-4px 0 12px; font-size:13px; font-variant-numeric:tabular-nums; }
+  #hood-reddit .rd-chars.over { color:#e5484d; font-weight:600; }
+  .rd-check { display:flex; gap:8px; align-items:center; margin:0 0 12px; }
+  .rd-on .ev { grid-template-columns:24px 64px 58px minmax(0,1fr) 40px; }
+  .rd-on .ev[data-no-img] { grid-template-columns:24px 64px minmax(0,1fr) 40px; }
+  .ev-pick { width:20px; height:20px; margin:3px 0 0; accent-color:var(--hood-accent); }
   @media (max-width:640px) {
+    .rd-on .ev { grid-template-columns:22px 50px 48px minmax(0,1fr) 40px; }
+    .rd-on .ev[data-no-img] { grid-template-columns:22px 50px minmax(0,1fr) 40px; }
     .ev { grid-template-columns:50px 48px minmax(0,1fr) 40px; gap:10px; }
     .ev[data-no-img] { grid-template-columns:50px minmax(0,1fr) 40px; }
     .ev-img { width:48px; height:48px; }
@@ -247,7 +268,7 @@ var root=document.getElementById('hood'); if(!root) return;
 document.documentElement.classList.add('hood-js');
 var me=root.getAttribute('data-slug'), base=root.getAttribute('data-base');
 var list=document.getElementById('hood-list'), countEl=document.getElementById('hood-count');
-var serverHTML=list.innerHTML, on=[], day='week', cat='', free=false, words=[], hours='', cache={}, names={};
+var serverHTML=list.innerHTML, on=[], day='week', cat='', free=false, words=[], hours='', cache={}, names={}, rd=null;
 var find=document.getElementById('hood-find'), hourSel=document.getElementById('hood-hours'), clears=document.querySelectorAll('.hood-clear');
 var mapBox=document.getElementById('hood-map'), mapBtn=document.getElementById('hood-map-btn'), mapNote=document.getElementById('hood-map-note'), map=null, pins=null, panel=null;
 var heroMap=document.getElementById('hood-hero-map'), serverMapHTML=heroMap?heroMap.innerHTML:'', comboRule=document.getElementById('hood-combo-rule'), pulseEl=document.getElementById('hood-pulse'), standoutsEl=document.getElementById('hood-standouts');
@@ -521,7 +542,7 @@ function apply(){
     sec.querySelectorAll('.ev').forEach(function(li){
       var dayOk=d>=t&&(day==='week'||(day==='today'&&d===t)||(we&&we[d]));
       var areaOk=!focusArea||(focusArea==='border'?li.hasAttribute('data-border'):(li.getAttribute('data-area-slug')||'').split(' ').indexOf(focusArea)>=0);
-      var ok=dayOk&&areaOk&&(!cat||li.getAttribute('data-cat')===cat)&&(!free||li.hasAttribute('data-free'))&&inHours(li)&&matches(li);
+      var ok=dayOk&&areaOk&&(!rd||rd.dayOk(d))&&(!cat||li.getAttribute('data-cat')===cat)&&(!free||li.hasAttribute('data-free'))&&inHours(li)&&matches(li);
       li.hidden=!ok; if(ok){any=true; var id=li.getAttribute('data-id'); if(!counted[id]){counted[id]=1; n++;}}
     });
     sec.hidden=!any;
@@ -541,6 +562,7 @@ function apply(){
   if(want.length>1||(mix&&want.length)) renderComboSVG(want);
   drawMap();
   address();
+  if(rd) rd.sync();
 }
 function address(){
   var parts=(me?[me]:[]).concat(on.map(function(s){return short[s]||s;}));
@@ -640,6 +662,22 @@ function fade(el){el.classList.toggle('more',el.scrollWidth-el.clientWidth-el.sc
 fades.forEach(function(el){el.addEventListener('scroll',function(){fade(el);},{passive:true}); fade(el);});
 window.addEventListener('resize',function(){fades.forEach(fade);});
 
+// "Make a Reddit post": shown only by a link to the page's #reddit (neighborhood_pages.py _REDDIT_PANEL_JS)
+var rdBtn=document.getElementById('hood-rd-btn');
+function reddit(){
+  if(rd){rd.toggle(); return;}
+  if(rdBtn.disabled) return; rdBtn.disabled=true;
+  var s=document.createElement('script'); s.src=rdBtn.getAttribute('data-src');
+  s.onerror=function(){rdBtn.disabled=false; s.remove();};
+  s.onload=function(){rdBtn.disabled=false; rd=window.hoodReddit({root:root,list:list,esc:esc,today:today,apply:apply,
+    names:placeNames,
+    records:function(){var want=slugs(); return Promise.all(want.map(load)).then(function(all){var seen={},out=[];
+      all.forEach(function(rs,i){rs.forEach(function(r){if(!seen[r.id]){seen[r.id]=1; out.push(Object.assign({},r,{_area:label(want[i])}));}});}); return out;});}});
+    rd.toggle();};
+  document.head.appendChild(s);
+}
+if(rdBtn) rdBtn.addEventListener('click',reddit);
+
 document.querySelectorAll('.chip.near').forEach(function(a){
   a.setAttribute('role','button'); a.setAttribute('aria-pressed','false');
   a.addEventListener('click',function(ev){ev.preventDefault(); var s=a.getAttribute('data-slug'), i=on.indexOf(s);
@@ -714,6 +752,8 @@ function startMix(){
   if(unknown.length) note.textContent='We don\u2019t know '+joined(unknown.map(function(v){return '\u201c'+v.trim()+'\u201d';}))+'. Add the nearest neighborhood instead.';
   show();
 }
+function unlisted(){ if(!rdBtn||location.hash!=='#reddit') return; rdBtn.parentNode.hidden=false; if(!rd||document.getElementById('hood-reddit').hidden) reddit(); }
+unlisted(); window.addEventListener('hashchange',unlisted);
 })();
 </script>"""
 
@@ -823,13 +863,15 @@ def render_v2_page(n, hoods, site_url=None):
     slug = n["slug"]
     h = N.area_info(slug)
     path = f"neighborhoods-v2/{slug}/"
+    live = f"neighborhoods/{slug}/"   # the feeds are there, and a Reddit post should never link to a preview
     borough = N._borough_label(slug)
     shown = N.page_events(n)
     total = N.event_count(n)
     meta = seo.build_seo_meta_tags(
         title=f"[v2 Preview] Things to Do in {h['place']} This Week · {h['name']}, {borough}",
         description=f"Preview of the redesigned {h['name']} neighborhood page.",
-        path=path, site_url=site_url, noindex=True)
+        path=path, site_url=site_url, noindex=True,
+        feed_path=f"{live}feed.xml", feed_title=f"{h['name']} · {seo.SITE_NAME}")
     crumbs = venue_pages._crumbs(site_url, ("Neighborhoods v2", "neighborhoods-v2/"), (h["name"], path))
     rows = N.page_rows(n)
     near = N.neighbors_of(slug, hoods)
@@ -857,7 +899,7 @@ def render_v2_page(n, hoods, site_url=None):
     pv = N._version(event_panel.script())
     main_html = f"""  {N._SPRITE}
   <div id="hood" data-slug="{slug}" data-name="{escape(h['name'])}" data-short="{escape(theme['short'])}" data-place="{escape(h['place'])}" data-base="../../"
-    data-site="{escape(seo.SITE_NAME)}" data-url="{escape(seo.page_url(path, site_url))}" data-arch="{theme['arch']}" style="{style_vars}">
+    data-site="{escape(seo.SITE_NAME)}" data-url="{escape(seo.page_url(live, site_url))}" data-arch="{theme['arch']}" style="{style_vars}">
   <p class="v2-note"><span>Neighborhoods v2 preview (noindex)</span><a href="../../neighborhoods/{slug}/">Compare with current page →</a></p>
   <div class="hood-hero">
     <div class="hood-top"><p class="hood-crumb"><a href="../">Neighborhoods v2</a> / {escape(borough)}</p>
@@ -877,13 +919,17 @@ def render_v2_page(n, hoods, site_url=None):
   {near_row}
   <div class="pulse-wrap" id="hood-pulse" hidden></div>
 {N._bar_html(rows)}  {_standouts_html(rows, eligible=standout_ids)}
+  <div class="rd-open js-only" hidden>{N._reddit_button("../../neighborhoods/") if shown else ""}</div>
+  <section id="hood-reddit" aria-label="Make a Reddit post" hidden></section>
   <div id="hood-list">{_day_sections(rows)}</div>
   {about}
   {N._others_html(slug, hoods)}
   </div>
 <script src="../../neighborhoods/panel.js?v={pv}"></script>
 {_V2_JS}"""
-    return _shell(meta, [crumbs], main_html, "", "../../")
+    follow = seo.subscribe_links_html(live, site_url, h["name"]).replace('href="feed.xml"', f'href="../../{live}feed.xml"')
+    lead = f'<p class="hub-subscribe">{follow}</p>'
+    return _shell(meta, [N._events_ld(h["name"], borough, shown, live, site_url), crumbs], main_html, lead, "../../")
 
 
 def render_v2_mix_page(hoods, site_url=None):
@@ -928,30 +974,10 @@ def render_v2_mix_page(hoods, site_url=None):
 
 
 def render_v2_directory(hoods, site_url=None):
-    site_url = site_url or seo.get_site_url()
-    listed = sorted(
-        (s for s in hoods if N.area_info(s) and N._listed(s, hoods)),
-        key=lambda s: (-N.event_count(hoods[s]), N.area_info(s)["name"]),
-    )
-    meta = seo.build_seo_meta_tags(
-        title=f"[v2 Preview] NYC Neighborhoods · {seo.SITE_NAME}",
-        description="Preview directory for redesigned NYC neighborhood pages.",
-        path="neighborhoods-v2/", site_url=site_url, noindex=True)
-    items = "".join(
-        f'<li><a href="{s}/">{escape(N.area_info(s)["name"])} '
-        f'<span>{escape(N._borough_label(s))} · {N.event_count(hoods[s]):,} this week</span></a></li>'
-        for s in listed
-    )
-    main_html = f"""  <div id="hood" data-arch="broadsheet">
-  <p class="v2-note"><span>Neighborhoods v2 preview directory (noindex)</span><a href="../neighborhoods/">Current /neighborhoods/ →</a></p>
-  <div class="hood-hero">
-    <h1><span class="pre">Preview</span><span class="name">NYC Neighborhoods v2</span><span class="post">{len(listed):,} neighborhoods</span></h1>
-    <p class="hood-meta"><a href="mix/">Combine any neighborhoods →</a></p>
-  </div>
-  <nav class="nearby" aria-label="All neighborhoods v2"><ul class="hub-hoods">{items}</ul></nav>
-  </div>"""
-    crumbs = venue_pages._crumbs(site_url, ("Neighborhoods v2", "neighborhoods-v2/"))
-    return _shell(meta, [crumbs], main_html, "", "../")
+    """The current directory (map, Near me, search, boroughs), whose links lead to the v2 pages."""
+    note = ('<p style="max-width:1160px;margin:10px auto 0;padding:0 16px;font-size:13px;color:var(--muted)">'
+            'Neighborhoods v2 preview. <a href="../neighborhoods/" style="color:var(--accent)">Current page</a></p>')
+    return N.render_neighborhood_directory(hoods, site_url, folder="neighborhoods-v2", preview=note)
 
 
 def write_v2_neighborhood_pages(base_dir, hoods, site_url=None):

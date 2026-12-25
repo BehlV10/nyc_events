@@ -118,6 +118,43 @@ class NeighborhoodViews(unittest.TestCase):
         self.assertTrue(set(res["standouts"]) <= set(res["titles"]))
         self.assertLess(len(res["standouts"]), len(self.res["standouts"]["standouts"]))
 
+    def test_reddit_post_is_the_same_side_by_side(self):
+        post = self.res["redditSplit"]
+        self.assertEqual(post, self.res["redditUnified"])
+        days = re.findall(r"(?m)^## (.+)$", post)
+        self.assertEqual((len(days), len(set(days))), (3, 3))
+        self.assertEqual(post.count("Webster Show 0"), 1)
+        self.assertIn("/neighborhoods/east-village/", post)
+        self.assertNotIn("neighborhoods-v2", post)
+        self.assertEqual(self.res["shared"], [False, False], "unticking a shared event unticks both copies")
+
+    def test_directory_search(self):
+        self.assertEqual(set(self.res["directory"]) & {"astoria/", "lower-east-side/"}, {"astoria/"})
+
+
+class Parity(unittest.TestCase):
+    def test_preview_has_everything_the_current_pages_have(self):
+        def parts(page):
+            page = re.sub(r"<style>.*?</style>", "", page, flags=re.S)
+            return (set(re.findall(r'\bid="([^"]+)"', page)) | set(re.findall(r'"@type": "(\w+)"', page))
+                    | set(re.findall(r'href="((?:https?|webcal):[^"]*(?:rss|ics|feed)[^"]*)"', page)))
+
+        with tempfile.TemporaryDirectory() as d:
+            hoods = N.neighborhood_index(_sample())
+            N.write_neighborhood_pages(d, hoods, SITE)
+            V2.write_v2_neighborhood_pages(d, hoods, SITE)
+            for name in ("index.html", "mix/index.html", "east-village/index.html"):
+                pages = []
+                for folder in ("neighborhoods", "neighborhoods-v2"):
+                    with open(os.path.join(d, folder, name), encoding="utf-8") as f:
+                        pages.append(f.read())
+                self.assertEqual(parts(pages[0]) - parts(pages[1]), set(), name)
+                self.assertIn("noindex", pages[1])
+            for link in ("reddit.js", "panel.js", "feed.xml"):   # files the preview borrows
+                for path in re.findall(rf'(?:href|src)="(\.\./\.\./neighborhoods/[^"?]*{re.escape(link)})', pages[1]):
+                    self.assertTrue(os.path.exists(os.path.join(d, "neighborhoods-v2", "east-village", path)), path)
+                self.assertRegex(pages[1], rf'"\.\./\.\./neighborhoods/[^"]*{re.escape(link)}')
+
 
 if __name__ == "__main__":
     unittest.main()
