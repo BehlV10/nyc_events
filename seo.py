@@ -1743,6 +1743,8 @@ def write_seo_files(base_dir, dated, total_events, n_sources, site_url=None, ven
         hw, hood_sitemap = neighborhood_pages.write_neighborhood_pages(base_dir, hoods, site_url, event_index)
         written.extend(hw)
         place_sitemap = list(place_sitemap) + hood_sitemap
+        import neighborhood_v2
+        written.extend(neighborhood_v2.write_v2_neighborhood_pages(base_dir, hoods, site_url))
     except Exception as e:  # noqa: BLE001 - neighbourhood pages are extra; never block the hubs
         print(f"Warning: failed to write neighborhood pages: {e}")
     try:  # one page per event for Google's event results (the cards still link to each source)
