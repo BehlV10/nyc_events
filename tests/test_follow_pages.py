@@ -157,6 +157,22 @@ class InBrowser(unittest.TestCase):
         self.assertEqual(r["mine"]["places"], ["Bowery Ballroom", "Lower East Side", "Mercury Lounge"], r)
         self.assertIn("9 events coming up at 2 venues and 1 neighborhood", r["mine"]["sub"], r)
         self.assertIn("Following", r["mypanel"], r)
+        # Dragging the map
+        g = r["drag"]
+        self.assertEqual((g["before"], g["recentered"]), ("translate(0.0 0.0)", "translate(0.0 0.0)"), g)
+        self.assertNotEqual(g["after"], g["before"], g)
+        self.assertEqual((g["saved"], g["path"], g["button"]), (three, "/my-venues/", True), g)
+        self.assertGreater(g["names"], 0, g)
+        self.assertEqual((g["picked"], g["stayed"]), (three + [g["spot"]], g["after"]), g)
+        t = r["touch"]
+        self.assertNotEqual(t["side"]["at"], "translate(0.0 0.0)", t)
+        self.assertEqual((t["side"]["y"], t["saved"]), (0, []), t)
+        self.assertGreater(t["up"]["y"], 40, t)   # up and down still scrolls the page
+        c = r["city"]
+        self.assertEqual((c["colored"], c["cap"], c["saved"]), (0, "Pick a part of the city", []), c)
+        self.assertEqual((c["closer"], c["button"], c["followed"]), ("Drag to move, pick to follow", "Whole city", ["a:lower-east-side"]), c)
+        self.assertGreater(c["size"], 40, c)
+        self.assertLess(c["moved"], 3, c)
         self.assertTrue(r["empty"]["shown"], r)
         self.assertEqual(r["empty"]["offers"], 2, r)
         self.assertGreater(r["empty"]["hoods"], 0, r)

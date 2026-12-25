@@ -67,12 +67,53 @@ await shot("desktop", 1500);
 out.mypanel = await run(`(async () => { document.querySelector('#mv-list .ev h3 a').click(); await new Promise(r => setTimeout(r, 500));
   const d = document.querySelector('dialog.ev-panel[open]'), t = d && d.querySelector('.fol') ? d.querySelector('.fol').textContent : ''; if (d) d.close(); return t; })()`);
 
+// Drag the map: it moves and nothing is picked, a click then follows an area without moving it, and Re-center puts it back
+const mouse = (type, x, y, buttons = 1) => send("Input.dispatchMouseEvent", { type, x, y, button: "left", buttons, clickCount: 1 });
+const at = `document.getElementById('mv-pan').getAttribute('transform')`;
+const mid = await run(`(() => { scrollTo(0, 0); const r = document.querySelector('#mv-map svg').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()`);
+out.drag = { before: await run(at) };
+await mouse("mousePressed", ...mid);
+for (let i = 1; i <= 10; i++) await mouse("mouseMoved", mid[0] + i * 15, mid[1] + i * 5);
+await mouse("mouseReleased", mid[0] + 150, mid[1] + 50, 0); await sleep(200);
+Object.assign(out.drag, await run(`({ after: ${at}, saved: ${list}, path: location.pathname, button: !document.getElementById('mv-recenter').hidden, names: document.querySelectorAll('#mv-names text').length })`));
+await shot("desktop-dragged");
+const spot = await run(`(() => { const r = document.querySelector('#mv-map svg').getBoundingClientRect();
+  for (let x = r.left + 20; x < r.right - 20; x += 9) for (let y = r.top + 60; y < r.bottom - 20; y += 9) { const a = document.elementFromPoint(x, y)?.closest('[data-map-add]'); if (a) return [x, y, 'a:' + a.getAttribute('data-map-add')]; } })()`);
+await mouse("mousePressed", spot[0], spot[1]); await mouse("mouseReleased", spot[0], spot[1], 0); await sleep(400);
+Object.assign(out.drag, { spot: spot[2], picked: await run(list), stayed: await run(at) });
+await shot("desktop-dragged-picked");
+await run("document.getElementById('mv-recenter').click()"); await sleep(200);
+out.drag.recentered = await run(at);
+
 // The same list on a phone that has nothing saved yet
 await run("localStorage.clear()");
 await size(390, 844, true);
 await go("my-venues/");
 out.empty = await run(`({ shown: !document.getElementById('mv-empty').hidden, offers: document.querySelectorAll('#mv-sugs .fol').length, hoods: document.querySelectorAll('[data-hood]').length, areas: document.querySelectorAll('#mv-map [data-map-add]').length, overflow: ${overflow} })`);
+const finger = (type, x, y) => send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y }] });
+await send("Emulation.setTouchEmulationEnabled", { enabled: true });
+const swipe = async (dx, dy) => { const [x, y] = await run(`(() => { const r = document.querySelector('#mv-map svg').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()`);
+  await finger("touchStart", x, y); for (let i = 1; i <= 10; i++) { await finger("touchMove", x + dx * i / 10, y + dy * i / 10); await sleep(16); } await finger("touchEnd"); await sleep(400); return run(`({ at: ${at}, y: scrollY })`); };
+out.touch = { side: await swipe(100, 10), up: await swipe(0, -100), saved: await run(list) };
+await run("document.getElementById('mv-recenter').click(); scrollTo(0, 0)");
 await shot("phone-empty");
+// With nothing followed, a tap on the city only goes closer; the next one follows, and the map stays there
+const tap = async (x, y) => { await finger("touchStart", x, y); await finger("touchEnd"); await sleep(500); };
+const cap = `document.querySelector('#mv-map .hood-map-cap span').textContent`;
+const east = await run(`(() => { const r = document.querySelector('#mv-map [data-map-add="${area}"]').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()`);
+out.city = { colored: await run("document.querySelectorAll('#mv-pan path[fill]').length"), cap: await run(cap) };
+await tap(...east);
+Object.assign(out.city, { saved: await run(list), closer: await run(cap), button: await run("document.getElementById('mv-recenter').textContent") });
+await shot("phone-zoomed");
+const place = (slug, from) => run(`(() => { const r = document.querySelector('#mv-map [data-map-add="${slug}"]').getBoundingClientRect(), m = ${from ? "document.querySelector('#mv-map svg').getBoundingClientRect()" : "{ left: 0, top: 0 }"};
+  return [r.left - m.left + r.width / 2, r.top - m.top + r.height / 2, r.width]; })()`);
+const next = await run(`document.querySelector('#mv-map [data-map-add]:not([data-map-add="${area}"])').getAttribute('data-map-add')`);
+const target = await place(area), was = await place(next, true);
+await tap(target[0], target[1]);
+const now = await place(next, true);   // within the map: the text above it gets shorter
+Object.assign(out.city, { followed: await run(list), size: target[2], moved: Math.hypot(now[0] - was[0], now[1] - was[1]) });
+await shot("phone-zoomed-picked");
+await run("localStorage.clear()");
 await go(`my-venues/#${out.mine.link}`);
 out.asked = await run(`({ title: document.getElementById('mv-import-title').textContent, saved: ${list} })`);
 await shot("phone-link");
