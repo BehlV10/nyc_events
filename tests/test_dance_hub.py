@@ -41,6 +41,17 @@ def feed():
     ]}]
 
 
+def busy_night():
+    """40 parties tonight and two tomorrow. Tonight lasts until 5 AM, as on the page."""
+    night = (datetime.now(EASTERN) - timedelta(hours=5)).date()
+    words = ("Amber", "Bronze", "Cobalt", "Denim", "Ebony", "Fuchsia", "Garnet", "Hazel", "Indigo", "Jade")
+    names = [f"{a} {b} Dance Party" for a in words for b in ("Tiger", "Falcon", "Orchid", "Comet")]
+    start = lambda n: datetime(night.year, night.month, night.day, 23, tzinfo=EASTERN) + timedelta(days=n)  # noqa: E731
+    return [{"venue": "Test feed", "url": "https://x.test/", "events": [
+        {"name": name, "venue": f"Club {name[:-12]}", "address": f"{100 + 10 * i} Johnson Ave, Brooklyn, NY 11237", "date": start(day).isoformat(), "category": "clubbing",
+         "url": "https://x.test/" + name.lower().replace(" ", "-") + f"-{day}"} for day, some in ((0, names), (1, names[:2])) for i, name in enumerate(some)]}]
+
+
 class WhatCounts(unittest.TestCase):
     def test_every_kind_of_dance_party(self):
         for name, venue, cat in (
@@ -296,6 +307,10 @@ class Page(unittest.TestCase):
         self.assertTrue(keys)
         self.assertLessEqual(set(keys), set(D.ELECTRONIC))
 
+    def test_phones_hide_the_long_tail_of_a_night(self):
+        html = seo.render_hub_page("dance-parties", template.group_by_date(busy_night())[0])
+        self.assertEqual(tuple(len(re.findall(rf'<article class="{c}" data-i="\d', html)) for c in ("dp-row", "dp-row dp-over")), (32, 10))
+
     def test_empty_page_still_renders(self):
         self.assertIn("No dance parties listed right now", seo.render_hub_page("dance-parties", []))
 
@@ -390,13 +405,14 @@ class PageInBrowser(unittest.TestCase):
         chrome, node = _chrome(), shutil.which("node")
         if not (chrome and node):
             self.skipTest("needs node and Chrome")
-        info = {}
-        html = seo.render_hub_page("dance-parties", template.group_by_date(feed())[0], info_out=info)
         with tempfile.TemporaryDirectory() as d:
-            os.makedirs(os.path.join(d, "dance-parties"))
-            for name, content in {"index.html": html, **info["files"]}.items():
-                with open(os.path.join(d, "dance-parties", name), "w", encoding="utf-8") as f:
-                    f.write(content)
+            for folder, events in (("dance-parties", feed()), ("busy", busy_night())):
+                info = {}
+                html = seo.render_hub_page("dance-parties", template.group_by_date(events)[0], info_out=info)
+                os.makedirs(os.path.join(d, folder))
+                for name, content in {"index.html": html, **info["files"]}.items():
+                    with open(os.path.join(d, folder, name), "w", encoding="utf-8") as f:
+                        f.write(content)
             handler = type("Quiet", (http.server.SimpleHTTPRequestHandler,), {"log_message": lambda *a: None})
             httpd = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(handler, directory=d))
             threading.Thread(target=httpd.serve_forever, daemon=True).start()
@@ -434,7 +450,15 @@ class PageInBrowser(unittest.TestCase):
         self.assertEqual((phone["view"], phone["map"], phone["list"], phone["wide"]), ("map", True, False, []), res)
         self.assertLessEqual(phone["overflow"], 0, res)
         if phone["leaflet"]:
-            self.assertGreaterEqual(phone["pins"], 2, res)
+            self.assertGreaterEqual(phone["pins"], 1, res)   # two venues close together can share one
+        self.assertEqual(res["sheet"], {"zoomSafe": True, "open": True, "menus": 2, "show": "Show 1 party", "stays": True, "shut": True,
+                                        "free": [latin], "button": "Filters (1)", "hash": "#free=1", "panel": True}, res)
+        busy = res["busy"]
+        if phone["leaflet"]:
+            self.assertRegex(busy["mapNote"], r"^\w+, \w+ \d+: \d+ venues? on the map", res)   # one night, not "to" the next
+        busy.pop("mapNote", None)
+        self.assertEqual(busy, {"when": "Tonight", "rows": 30, "hash": "", "firstOnScreen": True, "barStays": True, "all": 40,
+                                "more": "See tomorrow's parties", "next": "Tomorrow", "nextRows": 2, "backUp": True}, res)
 
 
 if __name__ == "__main__":

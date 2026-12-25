@@ -6,7 +6,9 @@ What a dancer needs that the shared guide layout (comedy_hub.py) doesn't show:
   - parties still going at 6 AM say so in the list, and have a filter
   - Near me and Drop a pin: each night closest first
   - genre, age limit, price, promoter, and a venue's own rule about phones with a link to where it says so
-  - the whole month at a glance, and a map of whatever the filters leave
+  - the whole month at a glance, and a map of the nights the list is showing
+Phones (900px and down) get the same page with less in the way: tonight first, NIGHT_CAP parties a night until asked for
+the rest, the dates and a Filters button that stay at the top, and the filters themselves in a sheet.
 
 is_dance_party(e) decides what is on the page; party(e) reads the details; render_body() draws it for
 seo.render_hub_page. Everything shown comes from the listing itself or from PHONE_RULES, which are the venues' own
@@ -27,6 +29,7 @@ from scrapers import EASTERN
 SLUG = "dance-parties"
 CARD_LIMIT = 4000          # the whole five-week calendar
 FIRST_NIGHTS, FIRST_MAX = 2, 160   # what the HTML itself carries; the rest is DATA_FILE
+NIGHT_CAP = 30             # phones: rows a night before "Show all" (the script has the same number)
 DATA_FILE, PANEL_FILE = "parties.json", "panel.js"
 NIGHT_ENDS = 5             # a start before 5 AM belongs to the night before
 MORNING = 6                # "still going in the morning": running at 6 AM
@@ -544,7 +547,7 @@ def _calendar_day(s):
     return datetime.fromtimestamp(s["e"], EASTERN).date().isoformat() if s.get("e") else s["n"]
 
 
-def row_html(s, data, i):
+def row_html(s, data, i, over=False):
     """One party. rowHtml() in JS draws the same thing: change both."""
     v = data["venues"][s["v"]]
     when = f'<b>{_h(s.get("tm") or "Time TBA")}</b>' + (f'<span>to {_h(s["te"])}</span>' if s.get("te") else "")
@@ -563,7 +566,7 @@ def row_html(s, data, i):
     price = '<span class="dp-price dp-out">Sold out</span>' if s.get("so") else (
         f'<span class="dp-price{" dp-free" if s.get("f") else ""}">{_h(s["p"])}</span>' if s.get("p") else "")
     by = f'<p class="dp-by">Presented by {_h(s["pr"])}</p>' if s.get("pr") else ""
-    return (f'<article class="dp-row" data-i="{i}"><p class="dp-time">{when}</p><div class="dp-main"><h4>{title}</h4>'
+    return (f'<article class="dp-row{" dp-over" if over else ""}" data-i="{i}"><p class="dp-time">{when}</p><div class="dp-main"><h4>{title}</h4>'
             f'<p class="dp-where">{where}</p>{by}{f"<ul class=dp-tags>{tags}</ul>" if tags else ""}</div>'
             f'<div class="dp-side">{price}{comedy_hub.star_html(s["t"], s.get("e"), v["n"], s["u"], _calendar_day(s))}</div></article>')
 
@@ -574,7 +577,7 @@ def _night_label(d):
 
 def first_html(data):
     """The first nights, for readers and search engines without the script."""
-    out, nights, n = [], [], 0
+    out, nights, n, tonight = [], [], 0, 0
     for i, s in enumerate(data["parties"]):
         if s["n"] < data["today"]:
             continue
@@ -582,10 +585,11 @@ def first_html(data):
             if len(nights) == FIRST_NIGHTS or n >= FIRST_MAX:
                 break
             nights.append(s["n"])
+            tonight = 0
             out.append(f'<h3 class="dp-night">{_h(_night_label(date.fromisoformat(s["n"])))}</h3>')
         if n < FIRST_MAX:
-            out.append(row_html(s, data, i))
-            n += 1
+            out.append(row_html(s, data, i, over=tonight >= NIGHT_CAP))
+            n, tonight = n + 1, tonight + 1
     return "".join(out) or '<p class="dp-empty">No dance parties listed right now. Check back after the next update.</p>', n
 
 
@@ -599,11 +603,11 @@ def faq_html():
             'No end time means the venue didn\'t give one. Missing a party? Use the Add Event button on <a href="../">the main calendar</a>.</p></section>')
 
 
-def scene_links(scene=None):
-    """The other pages of this kind, under the title."""
+def scene_links(scene=None, end=False):
+    """The other pages of this kind, under the title; end: the copy phones show under the list instead."""
     here = [("dance-parties", "All dance parties")] if scene else []
     here += [(s, c["label"]) for s, c in SCENES.items() if s != scene] + [("latin", "Latin nights"), ("goth", "Goth & darkwave")]
-    return '<nav class="dp-scenes" aria-label="Scenes">' + "".join(f'<a href="../{s}/">{_h(lbl)}</a>' for s, lbl in here) + "</nav>"
+    return f'<nav class="dp-scenes{" dp-scenes-end" if end else ""}" aria-label="Scenes">' + "".join(f'<a href="../{s}/">{_h(lbl)}</a>' for s, lbl in here) + "</nav>"
 
 
 def picture_row(events, days=21):
@@ -665,17 +669,24 @@ def render_body(events, city_of, is_free_fn, files_out=None, limit=CARD_LIMIT, s
         f'<details class="dp-menu" data-menu="{key}"><summary><span>{lbl}</span></summary>'
         f'<div class="dp-opts" role="group" aria-label="{lbl}">{opts}</div></details>') if opts else ""
     filters = (
-        '<div class="dp-bar" id="dp-bar"><div class="dp-views" role="group" aria-label="View">'
+        f'<div class="dp-bar" id="dp-bar" data-def="{first_when}"><div class="dp-views" role="group" aria-label="View">'
         '<button type="button" data-view="list" aria-pressed="true">List</button><button type="button" data-view="map" aria-pressed="false">Map</button>'
         '<button type="button" data-view="month" aria-pressed="false">Month</button></div>'
         '<input type="search" id="dp-q" class="ch-input" placeholder="Search" aria-label="Search DJs, parties and venues" autocomplete="off">'
         f'<div class="dp-filters">{menu("genre", "Genre", genre_opts)}'
         f'<select id="dp-boro" class="ch-select" aria-label="Borough"><option value="">Borough</option>{boros}</select>{menu("more", "More filters", flags)}</div>'
-        f'<div class="dp-dates"><div class="ch-quick" role="group" aria-label="Dates">{when}</div><div class="dp-near-wrap">'
+        f'<div class="dp-dates"><div class="ch-quick" role="group" aria-label="Dates">{when}</div>'
+        '<button type="button" class="dp-open-sheet" id="dp-open-sheet" aria-haspopup="dialog">Filters</button><div class="dp-near-wrap">'
         '<button type="button" class="ch-near" id="dp-near" aria-pressed="false">Near me</button>'
         '<button type="button" class="ch-near" id="dp-drop" aria-pressed="false">Drop a pin</button></div></div>'
         '<p class="dp-near-note" id="dp-near-note" role="status"></p>'
         '<div class="dp-active" id="dp-active" role="group" aria-label="Filters in use" hidden></div></div>')
+    # Phones: the script moves the menus and the two location buttons in here
+    sheet = ('<dialog class="dp-sheet" id="dp-sheet" aria-labelledby="dp-sheet-h"><div class="dp-sheet-in">'
+             '<div class="dp-sheet-top"><h2 id="dp-sheet-h">Filters</h2><button type="button" class="dp-x" data-shut aria-label="Close">✕</button></div>'
+             '<div class="dp-sheet-body" id="dp-sheet-body"></div>'
+             '<div class="dp-sheet-foot"><button type="button" class="dp-clear" id="dp-clear">Clear</button>'
+             '<button type="button" class="dp-show" id="dp-show" data-shut>Show parties</button></div></div></dialog>')
     data_json = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
     panel_js = event_panel.script()
     sha = lambda t: hashlib.sha1(t.encode("utf-8")).hexdigest()[:10]  # noqa: E731
@@ -686,7 +697,8 @@ def render_body(events, city_of, is_free_fn, files_out=None, limit=CARD_LIMIT, s
         inline = data_json.replace("</", "<\\/")
         src, tail = "", f'<script id="dp-data" type="application/json">{inline}</script><script>{panel_js}</script>'
     first, shown = first_html(data)
-    body = (f'<div class="dp-layout" id="dp" data-view="list" data-def="{first_when}" data-today="{today.isoformat()}"{src}>'
+    # The bar sits in dp-page with the list, so on phones it stays at the top for as long as the list lasts
+    body = (f'<div class="dp-page">{filters}<div class="dp-layout" id="dp" data-view="list" data-def="{first_when}" data-today="{today.isoformat()}"{src}>'
             '<div class="dp-list-col">'
             f'<div class="dp-head"><p id="dp-count" role="status">{len(parties):,} parties</p><p class="dp-head-acts">'
             '<button type="button" class="dp-link" id="dp-reset" hidden>Clear filters</button>'
@@ -694,9 +706,11 @@ def render_body(events, city_of, is_free_fn, files_out=None, limit=CARD_LIMIT, s
             f'<div id="dp-list">{first}</div>'
             f'<p class="dp-more"><button type="button" class="ch-more-btn" id="dp-more"{"" if shown < len(parties) else " hidden"}>More nights</button></p></div>'
             '<div class="dp-month-col"><div id="dp-month"></div></div>'
-            '<aside class="dp-map-col"><div id="dp-map" aria-label="Map of dance parties"></div><p class="dp-map-note" id="dp-map-note"></p></aside></div>'
-            f'{faq_html()}{tail}')
-    return hero, filters, body
+            '<aside class="dp-map-col"><div class="dp-map-wrap"><div id="dp-map" aria-label="Map of dance parties"></div>'
+            '<div class="dp-card" id="dp-card" role="region" aria-label="Parties at this spot" hidden></div></div>'
+            '<p class="dp-map-note" id="dp-map-note"></p></aside></div></div>'
+            f'{scene_links(scene, end=True)}{faq_html()}{sheet}{tail}')
+    return hero, "", body
 
 
 HEAD = comedy_hub.COMEDY_HEAD
@@ -750,6 +764,10 @@ body.ch-dance-parties { --c-red:#a21caf; --c-red-hover:#86198f; --c-accent-rgb:1
 .dp-map-col { position:sticky; top:12px; }
 #dp-map { height:calc(100vh - 70px); min-height:380px; border-radius:12px; border:1px solid var(--c-border); background:var(--c-surface-2); isolation:isolate; }
 html:not([data-theme="light"]) #dp-map .leaflet-tile-pane { filter:invert(.92) hue-rotate(180deg) brightness(.95); }
+.dp-map-note .dp-link { padding:8px 6px; font-size:12.5px; }
+.dp-map-wrap { position:relative; }
+.dp-card, .dp-open-sheet, .dp-scenes-end, .dp-all { display:none; }
+.dp-sheet { color:var(--c-fg); }
 .dp-map-note { margin:6px 0 0; font-size:12.5px; color:var(--c-muted); }
 .dp-month-col { display:none; }
 .dp-layout[data-view="month"] .dp-month-col { display:block; }
@@ -794,10 +812,12 @@ html:not([data-theme="light"]) #dp-map .leaflet-tile-pane { filter:invert(.92) h
 .dp-cal i { font-style:normal; font-size:12px; font-weight:600; }
 .dp-cal em { font-style:normal; font-size:11.5px; line-height:1.3; color:var(--c-muted); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
 .dp-pin { background:#a21caf; color:#fff; font-weight:800; font-size:11.5px; border:2px solid #fff; border-radius:50%; box-shadow:0 2px 6px rgba(0,0,0,.4); display:flex; align-items:center; justify-content:center; }
+.dp-many { background:#701a75; border-color:#f5d0fe; font-size:13px; }
 .dp-pop { max-height:240px; overflow-y:auto; font-size:13px; }
 .dp-pop strong { font-size:14px; }
 .dp-pop ul { list-style:none; margin:6px 0; padding:0; }
 .dp-pop li { padding:5px 0; border-top:1px solid #e2e8f0; }
+.dp-pop small { display:block; font-size:13px; font-weight:400; color:#475569; }
 .dp-pop button { border:0; background:none; padding:0; font:inherit; font-weight:600; color:#86198f; cursor:pointer; text-align:left; }
 .dp-notes { margin-top:44px; color:var(--c-muted); font-size:14.5px; line-height:1.6; }
 .dp-notes h2 { font-size:18px; color:var(--c-fg); margin:24px 0 6px; }
@@ -807,18 +827,75 @@ html:not([data-theme="light"]) #dp-map .leaflet-tile-pane { filter:invert(.92) h
 .dp-notes ~ .hub-more-guides { max-width:1320px; margin:40px auto 0; padding:24px 20px 0; }
 @media (max-width:900px) {
   .dp-bar, .dp-layout, .dp-notes { padding-left:14px; padding-right:14px; }
-  .dp-views { max-width:none; }
-  .dp-filters { grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
-  .dp-bar .ch-select, .dp-menu summary { padding-left:9px; padding-right:9px; font-size:13px; }
-  .dp-dates { display:grid; }
-  .dp-near-wrap .ch-near { flex:1; justify-content:center; max-width:none; min-height:44px; }
-  .dp-scenes { flex-wrap:nowrap; justify-content:flex-start; overflow-x:auto; scrollbar-width:none; }
-  .dp-scenes a { white-space:nowrap; line-height:44px; }
-  .dp-layout { grid-template-columns:minmax(0,1fr); }
+  .ch-dance-parties .ch-hero { padding:14px 14px 12px; }
+  .ch-dance-parties .ch-hero h1 { font-size:24px; margin:0 0 4px; }
+  .ch-dance-parties .ch-sub, .ch-hero .dp-scenes { display:none; }
+  .ch-dance-parties .ch-stats { gap:2px 14px; font-size:13px; }
+  .ch-dance-parties .ch-stats strong { font-size:14px; }
+  .dp-scenes-end { display:flex; justify-content:flex-start; padding:0 14px; margin-top:28px; }
+  .dp-scenes-end a { color:var(--dp-link); line-height:44px; }
+
+  /* Search and the views scroll off; the dates, Filters and what is picked stay. --dp-top (set by the script) is how tall that part is. */
+  .dp-bar { position:sticky; top:-60px; z-index:30; grid-template-columns:minmax(0,1fr) auto; gap:8px; padding-top:12px; padding-bottom:8px; background:var(--c-bg); }
+  .dp-bar[data-view="map"] { top:0; }
+  .dp-bar > * { grid-column:1 / -1; }
+  .dp-bar > #dp-q { grid-column:1; grid-row:1; }
+  .dp-bar > .dp-views { grid-column:2; grid-row:1; }
+  .dp-views button { padding:0 11px; }
+  .dp-bar .ch-input, .dp-filters .ch-select { font-size:16px; }   /* under 16px, iPhones zoom the page in on a tap */
+  .dp-bar > .dp-filters, .dp-dates > .dp-near-wrap { display:none; }
+  .dp-dates { gap:8px; }
+  .dp-dates .ch-quick { flex:1; -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 22px),transparent); mask-image:linear-gradient(90deg,#000 calc(100% - 22px),transparent); padding-right:18px; }
+  .dp-bar[data-def="week"] [data-when="week"] { order:1; }
+  .dp-bar[data-def="week"] [data-when="all"] { order:2; }
+  .dp-bar[data-view="month"] .dp-dates { display:flex; }
+  .dp-bar[data-view="month"] .ch-quick { visibility:hidden; }
+  .dp-open-sheet { display:block; flex:none; min-height:44px; padding:0 14px; border:1px solid var(--c-border); border-radius:10px; background:var(--c-surface); color:var(--c-fg); font:inherit; font-size:14px; font-weight:700; cursor:pointer; }
+  .dp-open-sheet.dp-on { border-color:var(--dp-link); color:var(--dp-link); }
+  .dp-active { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; }
+  .dp-active button { flex:none; min-height:40px; }
+
+  .dp-sheet { width:100%; max-width:560px; max-height:88vh; max-height:88dvh; margin:auto auto 0; padding:0; border:0; border-radius:16px 16px 0 0; background:var(--c-bg); overflow:hidden; }
+  .dp-sheet::backdrop { background:rgba(5,7,12,.55); }
+  html:has(.dp-sheet[open]) { overflow:hidden; }
+  .dp-sheet-in { display:flex; flex-direction:column; max-height:88vh; max-height:88dvh; }
+  .dp-sheet-top { display:flex; align-items:center; justify-content:space-between; padding:8px 8px 4px 16px; }
+  .dp-sheet-top h2 { margin:0; font-size:18px; }
+  .dp-x { width:44px; height:44px; border:0; background:none; color:var(--c-fg); font-size:17px; cursor:pointer; }
+  .dp-sheet-body { overflow-y:auto; overscroll-behavior:contain; padding:4px 16px 18px; }
+  .dp-sheet .dp-near-wrap .ch-near { flex:1; justify-content:center; max-width:none; min-height:44px; }
+  .dp-sheet .dp-filters { grid-template-columns:minmax(0,1fr); gap:0; margin-top:10px; }
+  .dp-sheet .ch-select { order:-1; width:100%; min-height:44px; background-color:var(--c-surface); font-weight:600; }
+  .dp-sheet .dp-menu summary { min-height:0; margin:18px 0 8px; padding:0; border:0; background:none; font-size:15px; font-weight:700; pointer-events:none; }
+  .dp-sheet .dp-menu summary::after { display:none; }
+  .dp-sheet .dp-opts { position:static; display:flex; flex-wrap:wrap; gap:8px; margin:0; padding:0; max-height:none; overflow:visible; border:0; background:none; box-shadow:none; }
+  .dp-sheet .dp-opt:not([hidden]) { display:inline-flex; gap:7px; width:auto; min-height:44px; padding:0 13px; border:1px solid var(--c-border); border-radius:10px; background:var(--c-surface); font-size:14px; }
+  .dp-sheet .dp-opt::before { display:none; }
+  .dp-sheet .dp-opt[aria-pressed="true"] { border-color:var(--c-red); background:var(--c-red); color:#fff; }
+  .dp-sheet .dp-opt[aria-pressed="true"] small { color:inherit; }
+  .dp-sheet-foot { display:flex; gap:8px; padding:10px 16px calc(10px + env(safe-area-inset-bottom, 0px)); border-top:1px solid var(--c-border); }
+  .dp-sheet-foot button { min-height:48px; padding:0 18px; border:1px solid var(--c-border); border-radius:10px; background:none; color:var(--c-fg); font:inherit; font-weight:700; cursor:pointer; }
+  .dp-sheet-foot .dp-show { flex:1; border-color:var(--c-red); background:var(--c-red); color:#fff; }
+
+  .dp-layout { grid-template-columns:minmax(0,1fr); margin-top:0; }
+  .dp-night { position:sticky; top:calc(var(--dp-top, 60px) - 1px); z-index:5; padding-top:8px; background:var(--c-bg); }
+  #dp-list > .dp-night:first-child { margin-top:0; }
+  .dp-over { display:none; }
+  .dp-all { display:block; width:100%; min-height:48px; margin-top:12px; border:1px solid var(--c-border); border-radius:10px; background:var(--c-surface); color:var(--c-fg); font:inherit; font-size:14px; font-weight:700; cursor:pointer; }
+  .dp-row .dp-venue { pointer-events:none; }   /* a tap on a line opens it; "See all" at a venue is in the details */
+  .ev-panel .dp-here-too { min-height:44px; padding:0; border:0; background:none; color:var(--dp-link); font:inherit; font-size:14px; font-weight:600; text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
   .dp-map-col { display:none; position:static; }
   .dp-layout[data-view="map"] .dp-map-col { display:block; }
   .dp-layout[data-view="map"] .dp-list-col { display:none; }
-  #dp-map { height:72vh; }
+  #dp-map { height:calc(100vh - var(--dp-top, 120px) - 64px); height:calc(100dvh - var(--dp-top, 120px) - 64px); min-height:300px; }
+  .dp-card:not([hidden]) { display:block; position:absolute; left:8px; right:8px; bottom:8px; max-height:58%; overflow-y:auto; overscroll-behavior:contain; border:1px solid var(--c-border); border-radius:14px; background:var(--c-surface); color:var(--c-fg); box-shadow:0 10px 30px rgba(0,0,0,.4); }
+  .dp-card .dp-x { position:sticky; float:right; top:0; background:var(--c-surface); border-radius:14px; }
+  .dp-card .dp-pop { max-height:none; overflow:visible; padding:12px 14px; font-size:13.5px; }
+  .dp-card .dp-pop strong { font-size:16px; }
+  .dp-card .dp-pop li { padding:0; border-color:var(--c-border); }
+  .dp-card .dp-pop button { width:100%; min-height:44px; padding:8px 0; color:var(--c-fg); font-size:14.5px; }
+  .dp-card .dp-pop small { display:block; font-size:13px; font-weight:500; color:var(--c-muted); }
+  .dp-card .dp-pop .dp-see { color:var(--dp-link); }
   .dp-row { grid-template-columns:72px minmax(0,1fr) auto; column-gap:8px; }
   .dp-time span { font-size:12.5px; }
   .dp-side { max-width:88px; }
@@ -846,7 +923,10 @@ JS = r"""<script>
   if (!root) return;
   var $ = function (id) { return document.getElementById(id); }, all = function (q, r) { return [].slice.call((r || document).querySelectorAll(q)); };
   var TZ = 'America/New_York', listEl = $('dp-list'), D = null, P = [], V = [], shown = [], nightsOut = 2;
-  var DEF = root.dataset.def || 'week';   // 1,700 pins at once is a blur: start with the next seven days
+  var mq = window.matchMedia('(max-width:900px)'), phone = function () { return mq.matches; }, bar = $('dp-bar'), sheet = $('dp-sheet');
+  // BASE is what an address without a date means, on any screen. Phones start on tonight instead of the next seven days.
+  var BASE = root.dataset.def || 'week', DEF = phone() && BASE === 'week' ? 'today' : BASE;
+  var CAP = 30, whole = {}, lastNight = '';   // phones: rows a night, the nights opened in full; the last night the list shows
   var near = null, picking = false, recentre = false;   // near: { lat, lng, pin } while Near me or a pin is on; never stored or sent
   var st = { when: DEF, q: '', boro: '', genres: [], flags: {}, venue: null };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
@@ -894,9 +974,27 @@ JS = r"""<script>
     if (s.m) tags += '<li class="dp-late">Open until ' + esc(s.te) + '</li>';
     if (r) tags += '<li class="dp-rule"><a href="' + esc(r[2]) + '" target="_blank" rel="noopener" title="' + esc(r[1]) + '">' + esc(r[0]) + '</a></li>';
     return '<article class="dp-row" data-i="' + s._i + '"><p class="dp-time"><b>' + esc(s.tm || 'Time TBA') + '</b>' + (s.te ? '<span>to ' + esc(s.te) + '</span>' : '') + '</p><div class="dp-main"><h4>' +
-      (s.u ? '<a href="' + esc(s.u) + '" target="_blank" rel="noopener">' + esc(s.t) + '</a>' : esc(s.t)) + '</h4><p class="dp-where"><button type="button" class="dp-venue" data-venue="' + s.v + '">' + esc(v.n) + '</button>' +
+      (s.u ? '<a href="' + esc(s.u) + '" target="_blank" rel="noopener">' + esc(s.t) + '</a>' : esc(s.t)) + '</h4><p class="dp-where">' + (phone() ? '<span class="dp-venue">' + esc(v.n) + '</span>' : '<button type="button" class="dp-venue" data-venue="' + s.v + '">' + esc(v.n) + '</button>') +
       (v.a ? ' · ' + esc(v.a) : '') + (near && v._d != null ? ' · <span class="dp-dist">' + miles(v._d) + '</span>' : '') + '</p>' + (s.pr ? '<p class="dp-by">Presented by ' + esc(s.pr) + '</p>' : '') + (tags ? '<ul class="dp-tags">' + tags + '</ul>' : '') + '</div><div class="dp-side">' +
       (s.so ? '<span class="dp-price dp-out">Sold out</span>' : s.p ? '<span class="dp-price' + (s.f ? ' dp-free' : '') + '">' + esc(s.p) + '</span>' : '') + star(s, v) + '</div></article>';
+  }
+
+  // --- phones: the filters live in a sheet, and the dates stay at the top ---
+  function place() {
+    var f = document.querySelector('.dp-filters'), n = document.querySelector('.dp-near-wrap'), body = $('dp-sheet-body'), on = phone();
+    if (on === (f.parentNode === body)) return;
+    if (on) { body.appendChild(n); body.appendChild(f); } else { shut(); bar.insertBefore(f, bar.querySelector('.dp-dates')); bar.querySelector('.dp-dates').appendChild(n); }
+    all('.dp-menu').forEach(function (m) { m.open = on; m.querySelector('summary').tabIndex = on ? -1 : 0; });
+  }
+  function shut() { if (sheet.open) sheet.close(); }
+  function measure() {   // how much of the bar stays on screen: all of it over the map, else all but the search row
+    document.body.style.setProperty('--dp-top', bar.offsetHeight + (parseFloat(getComputedStyle(bar).top) || 0) + 'px');
+  }
+  function toList() {   // phones: after a change made far down the list, back to where it starts
+    if (!phone()) return;
+    measure();
+    var gap = root.getBoundingClientRect().top - (parseFloat(document.body.style.getPropertyValue('--dp-top')) || 0);
+    if (gap < 0 || root.dataset.view === 'map') window.scrollBy({ top: gap, behavior: 'instant' });
   }
 
   // --- the filter bar: menus count what the other filters leave; what is picked shows as tags to take off ---
@@ -904,6 +1002,11 @@ JS = r"""<script>
     var tags = [], keep = st.genres, n = {}, flags = 0;
     $('dp-boro').value = st.boro;
     all('.ch-qk[data-when]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.when === st.when)); });
+    var strip = document.querySelector('.ch-quick'), day = strip.querySelector('[aria-pressed="true"]');
+    if (day && phone()) {   // the date in use stays in sight
+      var a = day.getBoundingClientRect(), b = strip.getBoundingClientRect();
+      if (a.left < b.left) strip.scrollLeft += a.left - b.left; else if (a.right > b.right - 24) strip.scrollLeft += a.right - b.right + 24;
+    }
     st.genres = [];
     P.forEach(function (s) { if (match(s)) (s.g.length ? s.g : [-1]).forEach(function (g) { n[g] = (n[g] || 0) + 1; }); });
     st.genres = keep;
@@ -914,6 +1017,11 @@ JS = r"""<script>
     all('.dp-opt[data-flag]').forEach(function (b) { if (st.flags[b.dataset.flag]) { flags++; tags.push(['flag:' + b.dataset.flag, b.textContent]); } });
     if (st.venue != null) tags.push(['venue', V[st.venue].n]);
     if (st.q) tags.push(['q', '“' + $('dp-q').value.trim() + '”']);
+    if (near && phone()) tags.push(['near', near.pin ? 'Near your pin' : 'Near you']);
+    var on = keep.length + flags + (st.boro !== '' ? 1 : 0) + (near ? 1 : 0), many = shown.length;
+    $('dp-open-sheet').textContent = 'Filters' + (on ? ' (' + on + ')' : '');
+    $('dp-open-sheet').classList.toggle('dp-on', on > 0);
+    $('dp-show').textContent = root.dataset.view === 'month' ? 'Show the month' : many ? 'Show ' + many.toLocaleString() + (many === 1 ? ' party' : ' parties') : 'No parties match';
     $('dp-active').hidden = !tags.length;
     $('dp-active').innerHTML = tags.map(function (x) { return '<button type="button" data-off="' + x[0] + '" aria-label="' + esc('Remove filter: ' + x[1]) + '">' + esc(x[1]) + '</button>'; }).join('');
     all('.dp-menu').forEach(function (m) {
@@ -927,6 +1035,7 @@ JS = r"""<script>
     if (k === 'when') st.when = DEF;
     else if (k === 'boro') st.boro = '';
     else if (k === 'venue') st.venue = null;
+    else if (k === 'near') setNear(null);
     else if (k === 'q') { st.q = ''; $('dp-q').value = ''; }
     else if (/^genre/.test(k)) st.genres = st.genres.filter(function (g) { return g !== +v; });
     else st.flags[v] = false;
@@ -936,11 +1045,21 @@ JS = r"""<script>
   function drawList() {
     var byNight = {}, nights = [];
     shown.forEach(function (s) { if (!byNight[s.n]) { byNight[s.n] = []; nights.push(s.n); } byNight[s.n].push(s); });
+    lastNight = nights[Math.min(nightsOut, nights.length) - 1] || '';
     var out = nights.slice(0, nightsOut).map(function (n) {
-      return '<h3 class="dp-night">' + esc((n === tonight ? 'Tonight, ' : '') + longDay(n)) + ' <small>' + byNight[n].length + (byNight[n].length === 1 ? ' party' : ' parties') + '</small></h3>' + byNight[n].map(rowHtml).join('');
+      var list = byNight[n], cut = phone() && !whole[n] && list.length > CAP + 5;   // not worth a button for the last few
+      return '<h3 class="dp-night">' + esc((n === tonight ? 'Tonight, ' : '') + longDay(n)) + ' <small>' + byNight[n].length + (byNight[n].length === 1 ? ' party' : ' parties') + '</small></h3>' + (cut ? list.slice(0, CAP) : list).map(rowHtml).join('') +
+        (cut ? '<button type="button" class="dp-all" data-whole="' + n + '">Show all ' + list.length + ' on ' + esc(fmtDay(n, { weekday: 'long' })) + '</button>' : '');
     });
     listEl.innerHTML = out.join('') || '<p class="dp-empty">No parties match. Try another date or clear a filter.</p>';
-    $('dp-more').hidden = nights.length <= nightsOut;
+    var next = phone() && st.when === 'today' && hasTomorrow();
+    $('dp-more').hidden = !next && nights.length <= nightsOut;
+    $('dp-more').textContent = next ? 'See tomorrow\'s parties' : 'More nights';
+  }
+  function hasTomorrow() { var t = addDays(tonight, 1); return P.some(function (s) { return s.n === t && match(s, true); }); }
+  function moreNights() {
+    if (phone() && st.when === 'today') { st.when = 'tomorrow'; draw(); return toList(); }
+    nightsOut += 3; drawList(); drawMap();
   }
   // --- Near me and Drop a pin: each night closest first. Distances are worked out here; the location never leaves the page. ---
   function milesTo(v) {
@@ -968,6 +1087,7 @@ JS = r"""<script>
     stopPicking();
     note(pt ? (best > 25 ? 'The closest venue is ' + miles(best) + ' away. ' : '') + 'Each night is sorted closest first.' : '');
     if (pt && root.dataset.view !== 'list') setView('list'); else draw();
+    toList();
   }
   function stopPicking() { picking = false; root.classList.remove('dp-picking'); nearLabels(); }
   function pickPin() {
@@ -982,7 +1102,7 @@ JS = r"""<script>
   function findMe() {
     if (near && !near.pin) return setNear(null);
     if (!navigator.geolocation) return note('Your browser can\'t share a location here. Drop a pin instead.');
-    $('dp-near').textContent = 'Finding you…'; note('');
+    $('dp-near').textContent = 'Finding you…'; note(phone() ? 'Finding you…' : '');
     navigator.geolocation.getCurrentPosition(function (p) { setNear({ lat: p.coords.latitude, lng: p.coords.longitude }); },
       function () { nearLabels(); note('Couldn\'t get your location. Drop a pin instead.'); }, { timeout: 10000, maximumAge: 300000 });
   }
@@ -1004,8 +1124,8 @@ JS = r"""<script>
     $('dp-month').innerHTML = '<h2 class="dp-cal-h">The next six weeks</h2><div class="dp-cal">' + out.join('') + '</div>';
   }
 
-  // --- map: the parties the filters leave, one pin per venue ---
-  var map = null, layer = null;
+  // --- map: the nights the list is showing, one pin per venue; pins that would overlap are one, with their parties added up ---
+  var map = null, layer = null, spots = [];
   function drawMap() {
     var el = $('dp-map');
     if (typeof L === 'undefined' || !el.offsetWidth) return;
@@ -1013,29 +1133,59 @@ JS = r"""<script>
       map = L.map(el, { scrollWheelZoom: false }).setView([40.715, -73.955], 12);
       L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors' }).addTo(map);
       layer = L.layerGroup().addTo(map);
-      map.on('click', function (ev) { if (picking) setNear({ lat: ev.latlng.lat, lng: ev.latlng.lng, pin: true }); });
+      map.on('click', function (ev) { hideCard(); if (picking) setNear({ lat: ev.latlng.lat, lng: ev.latlng.lng, pin: true }); });
+      map.on('zoomend', drawPins);
     }
-    layer.clearLayers();
-    var by = {}, off = 0, spots = 0;
-    shown.forEach(function (s) { if (V[s.v].la == null) off++; else (by[s.v] = by[s.v] || []).push(s); });
-    Object.keys(by).forEach(function (k) {
-      var v = V[k], list = by[k], n = list.length, z = n > 9 ? 30 : 24;
-      spots++;
-      L.marker([v.la, v.lo], { title: v.n, icon: L.divIcon({ className: 'dp-pin', html: String(n), iconSize: [z, z] }) }).bindPopup(function () {
-        return '<div class="dp-pop"><strong>' + esc(v.n) + '</strong>' + (v.a ? '<br>' + esc(v.a) : '') + '<ul>' + list.slice(0, 6).map(function (s) {
-          return '<li><button type="button" data-open="' + s._i + '">' + esc(s.t) + '</button><br>' + esc(fmtDay(s.n, { weekday: 'short', month: 'short', day: 'numeric' }) + (s.tm ? ', ' + s.tm : '') + (s.te ? ' to ' + s.te : '')) + '</li>';
-        }).join('') + '</ul>' + (n > 6 ? '<button type="button" data-venue="' + k + '">See all ' + n + ' here</button>' : '') + '</div>';
-      }, { maxWidth: 270 }).addTo(layer);
+    var by = {}, off = 0, days = [], more = false;
+    shown.forEach(function (s) {
+      if (s.n > lastNight) { more = true; return; }
+      if (days.indexOf(s.n) < 0) days.push(s.n);
+      if (V[s.v].la == null) off++; else (by[s.v] = by[s.v] || []).push(s);
+    });
+    days.sort();
+    spots = Object.keys(by).map(function (k) { return { k: k, v: V[k], list: by[k] }; }).sort(function (a, b) { return b.list.length - a.list.length; });
+    if (near && recentre) { recentre = false; map.setView([near.lat, near.lng], 13); }
+    drawPins();
+    var day = function (n) { return fmtDay(n, { weekday: 'short', month: 'short', day: 'numeric' }); };
+    $('dp-map-note').innerHTML = esc((days.length ? day(days[0]) + (days.length > 1 ? ' to ' + day(days[days.length - 1]) : '') + ': ' : '') + spots.length + (spots.length === 1 ? ' venue' : ' venues') + ' on the map.' +
+      (off ? ' ' + off + (off === 1 ? ' party has' : ' parties have') + ' no address yet.' : '')) + (more ? ' <button type="button" class="dp-link" data-more>Add more nights</button>' : '');
+  }
+  function drawPins() {
+    var groups = [], z = map.getZoom();
+    layer.clearLayers(); hideCard();
+    spots.forEach(function (sp) {   // busiest first, so the big rooms gather the small ones around them
+      var pt = map.project([sp.v.la, sp.v.lo], z), g = groups.filter(function (x) { return x.pt.distanceTo(pt) < 34; })[0];
+      if (g) { g.spots.push(sp); g.n += sp.list.length; } else groups.push({ pt: pt, spots: [sp], n: sp.list.length });
+    });
+    groups.forEach(function (g) {
+      var one = g.spots.length === 1, v = g.spots[0].v, size = one ? (g.n > 9 ? 30 : 26) : g.n > 99 ? 42 : 36;
+      var m = L.marker([v.la, v.lo], { title: one ? v.n : g.spots.length + ' venues, ' + g.n + ' parties', icon: L.divIcon({ className: 'dp-pin' + (one ? '' : ' dp-many'), html: String(g.n), iconSize: [size, size] }) }).addTo(layer);
+      m.on('click', function () {
+        if (picking) return;
+        if (!one) {
+          var box = L.latLngBounds(g.spots.map(function (x) { return [x.v.la, x.v.lo]; })), to = Math.min(17, map.getBoundsZoom(box, false, L.point(60, 60)));
+          if (to > z) return map.setView(box.getCenter(), to);   // else they share a building: list them
+        }
+        var html = g.spots.map(spotHtml).join('');
+        if (!phone()) return L.popup({ maxWidth: 270 }).setLatLng([v.la, v.lo]).setContent(html).openOn(map);
+        $('dp-card').innerHTML = '<button type="button" class="dp-x" data-uncard aria-label="Close">✕</button>' + html;
+        $('dp-card').hidden = false; $('dp-card').scrollTop = 0;
+      });
     });
     if (near) L.marker([near.lat, near.lng], { interactive: false, zIndexOffset: 1000, icon: L.divIcon({ className: 'dp-here', iconSize: [20, 20] }) }).addTo(layer);
-    if (near && recentre) { recentre = false; map.setView([near.lat, near.lng], 13); }
-    $('dp-map-note').textContent = spots + (spots === 1 ? ' venue' : ' venues') + ' on the map.' + (off ? ' ' + off + (off === 1 ? ' party has' : ' parties have') + ' no address yet.' : '');
+  }
+  function hideCard() { $('dp-card').hidden = true; }
+  function spotHtml(sp) {
+    var v = sp.v, n = sp.list.length;
+    return '<div class="dp-pop"><strong>' + esc(v.n) + '</strong>' + (v.a ? '<br>' + esc(v.a) : '') + '<ul>' + sp.list.slice(0, 6).map(function (s) {
+      return '<li><button type="button" data-open="' + s._i + '">' + esc(s.t) + '<small>' + esc(fmtDay(s.n, { weekday: 'short', month: 'short', day: 'numeric' }) + (s.tm ? ', ' + s.tm : '') + (s.te ? ' to ' + s.te : '') + (s.so ? ' · Sold out' : s.p ? ' · ' + s.p : '')) + '</small></button></li>';
+    }).join('') + '</ul>' + (n > 6 ? '<button type="button" class="dp-see" data-venue="' + sp.k + '">See all ' + n + ' here</button>' : '') + '</div>';
   }
 
   // --- everything together; the address keeps the filters, so a filtered page can be shared ---
   function draw(keepNights) {
     if (!D) return;
-    if (!keepNights) nightsOut = st.when === 'all' || st.when === DEF ? 2 : 7;
+    if (!keepNights) { nightsOut = st.when === 'all' || st.when === DEF || (phone() && st.when === 'week') ? 2 : 7; whole = {}; }
     shown = P.filter(function (s) { return match(s); });
     if (near) shown.sort(byDistance);
     var any = st.when !== DEF || st.q || st.boro !== '' || st.genres.length || st.venue != null || Object.keys(st.flags).some(function (k) { return st.flags[k]; });
@@ -1044,10 +1194,10 @@ JS = r"""<script>
     drawFilters();
     all('[data-genre]').forEach(function (b) { b.setAttribute('aria-pressed', String(st.genres.indexOf(+b.dataset.genre) >= 0)); });
     all('[data-flag]').forEach(function (b) { b.setAttribute('aria-pressed', String(!!st.flags[b.dataset.flag])); });
-    drawList(); drawMap();
+    drawList(); drawMap(); measure();
     if (root.dataset.view === 'month') drawMonth();
     var h = [];
-    if (st.when !== DEF) h.push('when=' + st.when);
+    if (any && (st.when !== BASE || DEF !== BASE)) h.push('when=' + st.when);
     if (st.boro !== '') h.push('boro=' + D.boros[+st.boro].toLowerCase().replace(/\W+/g, '-'));
     if (st.genres.length) h.push('genre=' + st.genres.map(function (g) { return g < 0 ? 'unlisted' : D.genres[g][0]; }).join(','));
     Object.keys(st.flags).forEach(function (k) { if (st.flags[k]) h.push(k + '=1'); });
@@ -1055,12 +1205,13 @@ JS = r"""<script>
     if (root.dataset.view !== 'list') h.push('view=' + root.dataset.view);
     try { history.replaceState(history.state, '', h.length ? '#' + h.join('&') : location.pathname + location.search); } catch (e) {}
   }
-  function setView(v) {
-    root.dataset.view = v; $('dp-bar').dataset.view = v;
+  function setView(v, quiet) {   // quiet: the caller draws
+    root.dataset.view = v; bar.dataset.view = v;
     if (picking && v !== 'map' && !$('dp-map').offsetWidth) { stopPicking(); note(''); }
     all('[data-view]').forEach(function (b) { if (b !== root) b.setAttribute('aria-pressed', String(b.dataset.view === v)); });
-    if (D) draw(true);
+    measure();
     if (map) map.invalidateSize();
+    if (D && !quiet) draw(true);
   }
   function readHash() {
     location.hash.slice(1).split('&').forEach(function (kv) {
@@ -1072,10 +1223,17 @@ JS = r"""<script>
       else if (k === 'view' && /^(map|month)$/.test(v)) root.dataset.view = v;
       else if (/^(free|late|day|phones|young|queer)$/.test(k) && v === '1') st.flags[k] = true;
     });
-    if (st.q && !/when=/.test(location.hash)) st.when = 'all';
+    // A shared filter without a date was made on the page's usual dates
+    if (!/when=/.test(location.hash) && /(genre|boro|q|free|late|day|phones|young|queer)=/.test(location.hash)) st.when = st.q ? 'all' : BASE;
   }
   function reset(quiet) { st = { when: DEF, q: '', boro: '', genres: [], flags: {}, venue: null }; $('dp-q').value = ''; $('dp-boro').value = ''; if (quiet !== true) draw(); }
-  function toVenue(i) { st.venue = i; if (st.when === DEF) st.when = 'all'; if (map) map.closePopup(); setView('list'); draw(); $('dp-bar').scrollIntoView({ block: 'start' }); }
+  function toVenue(i) {
+    st.venue = i;
+    if (st.when === DEF || phone()) st.when = 'all';
+    if (map) map.closePopup();
+    setView('list', true); draw();
+    if (phone()) toList(); else bar.scrollIntoView({ block: 'start' });
+  }
 
   // The list as text, for a post or a group chat: one line a party, times, price, age, genre, link
   function asText() {
@@ -1090,32 +1248,48 @@ JS = r"""<script>
 
   // --- clicks ---
   document.addEventListener('click', function (ev) {
-    var t = ev.target.closest('[data-when],#dp-near,#dp-drop,[data-off],[data-genre],[data-flag],[data-day],[data-venue],[data-open],.dp-views button,#dp-reset,#dp-more,#dp-copy');
+    var t = ev.target.closest('[data-when],#dp-near,#dp-drop,[data-off],[data-genre],[data-flag],[data-day],[data-venue],[data-open],.dp-views button,#dp-reset,#dp-clear,#dp-more,[data-more],[data-whole],[data-uncard],#dp-copy');
     if (!t || !D || t === root) return;
-    if (t.id === 'dp-reset') return reset();
-    if (t.id === 'dp-near') return findMe();
-    if (t.id === 'dp-drop') return pickPin();
-    if (t.dataset.when) { st.when = t.dataset.when; st.venue = null; return draw(); }
-    if (t.id === 'dp-more') { nightsOut += 3; return drawList(); }
+    if (t.id === 'dp-clear' && near) setNear(null);
+    if (t.id === 'dp-reset' || t.id === 'dp-clear') return reset();
+    if (t.id === 'dp-near') { shut(); return findMe(); }
+    if (t.id === 'dp-drop') { shut(); return pickPin(); }
+    if (t.dataset.when) { st.when = t.dataset.when; st.venue = null; draw(); return toList(); }
+    if (t.id === 'dp-more' || t.dataset.more != null) return moreNights();
+    if (t.dataset.whole) { whole[t.dataset.whole] = 1; return drawList(); }
+    if (t.dataset.uncard != null) return hideCard();
     if (t.id === 'dp-copy') {
       var done = function () { t.textContent = 'Copied'; setTimeout(function () { t.textContent = 'Copy this list'; }, 1600); };
       if (navigator.clipboard) navigator.clipboard.writeText(asText()).then(done, function () {});
       return;
     }
-    if (t.parentNode.className === 'dp-views') return setView(t.dataset.view);
+    if (t.parentNode.className === 'dp-views') { setView(t.dataset.view); return toList(); }
     if (t.dataset.open != null) { var s = P[+t.dataset.open]; return panel && panel.open(cardFor(s)); }
-    if (t.dataset.venue != null) { ev.preventDefault(); return toVenue(+t.dataset.venue); }
-    if (t.dataset.day) { st.when = t.dataset.day; setView('list'); draw(); return $('dp-count').scrollIntoView({ block: 'center' }); }
+    if (t.dataset.venue != null) {
+      ev.preventDefault();
+      var box = t.closest('.ev-panel'), to = +t.dataset.venue;
+      if (!box) return toVenue(to);
+      window.addEventListener('popstate', function () { toVenue(to); }, { once: true });   // closing the details goes back one step first
+      return box.close();
+    }
+    if (t.dataset.day) { st.when = t.dataset.day; setView('list', true); draw(); return phone() ? toList() : $('dp-count').scrollIntoView({ block: 'center' }); }
     if (t.dataset.off) takeOff(t.dataset.off);
     else if (t.dataset.genre != null) { var g = +t.dataset.genre, at = st.genres.indexOf(g); if (at < 0) st.genres.push(g); else st.genres.splice(at, 1); }
     else if (t.dataset.flag) st.flags[t.dataset.flag] = !st.flags[t.dataset.flag];
     draw();
+    if (t.dataset.off) toList();
   });
+  var was = '';
+  $('dp-open-sheet').addEventListener('click', function () { if (D && !sheet.open) { was = location.hash; sheet.showModal(); } });
+  sheet.addEventListener('click', function (ev) { if (ev.target === sheet || ev.target.closest('[data-shut]')) shut(); });
+  sheet.addEventListener('close', function () { if (location.hash !== was) toList(); });
+  mq.addEventListener('change', function () { place(); measure(); draw(true); });
+  window.addEventListener('resize', measure);
   var typing = 0;
-  $('dp-q').addEventListener('input', function () { clearTimeout(typing); var v = this.value; typing = setTimeout(function () { st.q = v.trim().toLowerCase(); if (st.q && st.when === DEF) st.when = 'all'; draw(); }, 160); });
+  $('dp-q').addEventListener('input', function () { clearTimeout(typing); var v = this.value; typing = setTimeout(function () { st.q = v.trim().toLowerCase(); if (st.q && st.when === DEF) st.when = 'all'; draw(); toList(); }, 160); });
   // one menu at a time; a click elsewhere or Esc closes it
-  document.addEventListener('click', function (ev) { all('.dp-menu[open]').forEach(function (m) { if (!m.contains(ev.target)) m.open = false; }); });
-  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && picking) pickPin(); if (ev.key === 'Escape') all('.dp-menu[open]').forEach(function (m) { m.open = false; m.querySelector('summary').focus(); }); });
+  document.addEventListener('click', function (ev) { if (!phone()) all('.dp-menu[open]').forEach(function (m) { if (!m.contains(ev.target)) m.open = false; }); });
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && picking) pickPin(); if (ev.key === 'Escape' && !phone()) all('.dp-menu[open]').forEach(function (m) { m.open = false; m.querySelector('summary').focus(); }); });
   $('dp-boro').addEventListener('change', function () { st.boro = this.value; draw(); });
 
   // --- the picture row (EDM): arrows, and a card opens the same details as its line in the list ---
@@ -1142,17 +1316,21 @@ JS = r"""<script>
     var s = partyOf(li), v = V[s.v], r = v.r != null ? D.rules[v.r] : null, facts = s.g.map(function (g) { return D.genres[g][1]; });
     if (s.a != null) facts.push(s.a === 0 ? 'All ages' : s.a + '+');
     if (s.pr) facts.push('Presented by ' + s.pr);
+    var here = phone() ? P.filter(function (x) { return x.v === s.v && !over(x); }).length : 0;
     return { title: s.t, epoch: s.e || 0, endEpoch: s.x || 0, iso: s.n, when: (s.tm || 'time TBA') + (s.te ? ' to ' + s.te : ''), venue: v.n, url: s.u, lat: v.la || 0, lng: v.lo || 0,
       price: s.so ? 'Sold out' : s.p || '', paid: !s.f && !s.so, cal: true, slug: s.pg != null ? D.pages[s.pg] : '', sharePage: !!s.sp, pic: !!s.i, about: s.d || '', altHTML: esc(facts.join(' · ')),
       noteHTML: r ? '<p class="ev-alt">' + esc(r[1]) + ' <a href="' + esc(r[2]) + '" target="_blank" rel="noopener">The venue\'s rule</a></p>' : '',
-      whereHTML: (v.p ? '<a class="venue-link" href="' + esc(v.p) + '">' + esc(v.n) + '</a>' : esc(v.n)) + (v.a ? ' · ' + esc(v.a) : '') };
+      whereHTML: (v.p ? '<a class="venue-link" href="' + esc(v.p) + '">' + esc(v.n) + '</a>' : esc(v.n)) + (v.a ? ' · ' + esc(v.a) : '') +
+        (here > 1 ? '<br><button type="button" class="dp-here-too" data-venue="' + s.v + '">See all ' + here + ' parties here</button>' : '') };
   }
   document.addEventListener('DOMContentLoaded', function () {
     if (!window.eventPanel) return;
-    var starOf = function (li) { return li.querySelector('.ev-star'); };
+    var starOf = function (li) { return li.querySelector('.ev-star') || cardFor(partyOf(li)).querySelector('.ev-star'); };
     panel = eventPanel({ card: '.dp-row', root: function () { return new URL('../', location.href); }, link: link,
       opens: function (li, el) { return !!el.closest('h4 a'); }, ready: function (li) { return !!(D && partyOf(li)); }, key: function (li) { return li.getAttribute('data-i'); },
-      sameDay: function (iso) { return all('.dp-row', listEl).filter(function (li) { var s = partyOf(li); return s && s.n === iso && !s.so; }); },
+      sameDay: function (iso) {    // every party that night, drawn or not: a stand-in is enough to read its details
+        return shown.filter(function (s) { return s.n === iso && !s.so; }).map(function (s) { var li = document.createElement('article'); li.setAttribute('data-i', s._i); return li; });
+      },
       at: function (li) { var s = partyOf(li), v = V[s.v]; return { epoch: s.e || 0, lat: v.la || 0, lng: v.lo || 0 }; }, info: info,
       dayWord: function (iso, epoch) { return evDayWord(iso, epoch, tonight, TZ); },
       saved: function (li) { return starOf(li).getAttribute('aria-pressed') === 'true'; }, save: function (li) { starOf(li).click(); } });
@@ -1161,11 +1339,14 @@ JS = r"""<script>
   function ready(d) {
     D = d; P = d.parties; V = d.venues;
     P.forEach(function (s, i) { s._i = i; });
+    if (DEF !== BASE && !P.some(function (s) { return s.n === tonight && !over(s); })) st.when = DEF = BASE;   // nothing on tonight
     readHash();
-    setView(root.dataset.view);
+    setView(root.dataset.view, true);
     draw();
-    window.addEventListener('hashchange', function () { root.dataset.view = 'list'; reset(true); readHash(); setView(root.dataset.view); draw(); });
+    window.addEventListener('hashchange', function () { root.dataset.view = 'list'; reset(true); readHash(); setView(root.dataset.view, true); draw(); });
   }
+  place(); measure();
+  all('.ch-qk[data-when]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.when === st.when)); });
   var inline = $('dp-data');
   if (inline) ready(JSON.parse(inline.textContent));
   else fetch(root.dataset.src).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(ready)
