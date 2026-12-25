@@ -9067,6 +9067,8 @@ LUMA_CALENDAR_SEEDS = {
     "cal-U7KGMwCAA2v4w5g": "The Collaboratory (Astoria)",
     "cal-6BTpkiNCZaLsB3T": "Mosaic of Ideas (Astoria)",
     "cal-TBQVZki7Wd086Ah": "The Nest / Queens Neighborhood Nest (Astoria)",
+    "cal-3yvybJfvZulYvyU": "Make Fun Studio (East Williamsburg)",
+    "cal-zM0LMUyQsjRG7xU": "Craft Club (NYC Brewery Meetups)",
 }
 LUMA_CALENDARS_CACHE_PATH = os.path.join(CACHE_DIR, "luma_calendars.json")
 # Every calendar we know (seeds + discovered, ~370 in Dec 2026). Reading only the first 80 left
@@ -22272,6 +22274,46 @@ def scrape_campfire_nyc(url, ua):
     return _dedupe_future(calendar_readers.fetch_campfire_nyc(_post))
 
 
+def _calendar_page(parser):
+    """A scraper for a one-page calendar: fetch it and hand it to calendar_readers.<parser>. A refused page raises,
+    so the source keeps its old events."""
+    def run(url, ua):
+        import calendar_readers
+        page = fetch_text(url, headers={"User-Agent": ua or UA_CHROME})[1]
+        return _dedupe_future(getattr(calendar_readers, parser)(page, base_url=url))
+    run.__name__ = parser.replace("parse_", "scrape_", 1)
+    return run
+
+
+scrape_other_half = _calendar_page("parse_other_half_events")
+scrape_light_industry = _calendar_page("parse_light_industry_calendar")
+scrape_rooftop_films = _calendar_page("parse_rooftop_films")
+scrape_socrates_sculpture_park = _calendar_page("parse_socrates_sculpture_park")
+scrape_jazz_nyc = _calendar_page("parse_jazz_nyc")
+scrape_club_room_nyc = _calendar_page("parse_club_room_nyc")
+scrape_queens_historical_society = _calendar_page("parse_queens_historical_society")
+
+
+def scrape_pickleball_index(url, ua):
+    """The Pickleball Index: each NYC event's own page, which names the club (calendar_readers.py)."""
+    import calendar_readers
+    links = calendar_readers.parse_pickleball_index_links(fetch_text(url, headers={"User-Agent": ua})[1], url)
+    events = [e for e in _fetch_many(links, lambda u: scrape_jsonld(u, ua), workers=3) if e.get("venue")]
+    return _dedupe_future([{**e, "category": "sports"} for e in events], grace_hours=24)
+
+
+def scrape_bridge_and_tunnel_brewery(url, ua):
+    """Bridge and Tunnel Brewery: the calendar its events page embeds (calendar_readers.py)."""
+    import calendar_readers
+    headers = {"User-Agent": ua}
+    frame = BeautifulSoup(fetch_text(url, headers=headers)[1], "html.parser").find("iframe", src=re.compile(r"bt-events", re.I))
+    if not frame:
+        raise RuntimeError("Bridge and Tunnel Brewery: the events page no longer embeds its calendar")
+    page = fetch_text(urljoin(url, frame["src"]), headers=headers)[1]
+    page = re.sub(r'src="data:image/[^"]+"', 'src=""', page)  # megabytes of inline posters
+    return _dedupe_future(calendar_readers.parse_bridge_and_tunnel_brewery(page, base_url=url))
+
+
 GENERIC_SCRAPERS = {
     "ticketweb_venue": scrape_ticketweb_venue,
     "tribe": scrape_tribe_events_api,
@@ -22303,22 +22345,34 @@ GENERIC_SCRAPERS = {
     "grove34": scrape_grove34,
     "ourhouse": scrape_ourhouse,
     "partiful_venue": scrape_partiful_venue,
+    "other_half": scrape_other_half,
+    "light_industry": scrape_light_industry,
+    "pickleball_index": scrape_pickleball_index,
+    "rooftop_films": scrape_rooftop_films,
+    "socrates_sculpture_park": scrape_socrates_sculpture_park,
+    "jazz_nyc": scrape_jazz_nyc,
+    "club_room_nyc": scrape_club_room_nyc,
+    "queens_historical_society": scrape_queens_historical_society,
+    "bridge_and_tunnel_brewery": scrape_bridge_and_tunnel_brewery,
 }
 _DISCOVERED_KWARGS = {"venue", "address", "widget_id", "link_re", "skip_text_re", "own_location",
                       "address_fallback", "drop_zero_price", "site_id", "skip_genres", "genre_venues",
-                      "sections", "default_time", "require_time", "max_pages"}
+                      "sections", "default_time", "require_time", "max_pages", "only_nyc"}
 
 
-def _discovered_scraper(scraper, venue_name=None, drop_re=None, links=None, category=None, require_place=False):
+def _discovered_scraper(scraper, venue_name=None, drop_re=None, links=None, category=None, require_place=False,
+                        venue_from_address=False):
     """Wrap a generic engine: name the venue for engines that can't be told it, drop
     entries that aren't events (a 'Thanksgiving' closure notice), and give events whose only
     link is the feed itself (a Google Calendar .ics) a page people can read: links maps a word
     in the event's name to a page ("Prospect Heights" -> that class's page), "" is the default.
     category: what the place puts on, for engines that call every event music or community.
-    require_place: drop an event the calendar gives neither a hall nor an address, for groups that use many places."""
+    require_place: drop an event the calendar gives neither a hall nor an address, for groups that use many places.
+    venue_from_address: a neighbourhood calendar whose entries give only "Bungalow Bar, 377 Beach 92nd St": name
+    the venue from it, or the listing would carry the calendar's name as its venue."""
     drop = re.compile(drop_re) if drop_re else None
     links = {k: v for k, v in (links or {}).items() if str(v).startswith(("http://", "https://"))}
-    if not (venue_name or drop or links or category or require_place):
+    if not (venue_name or drop or links or category or require_place or venue_from_address):
         return scraper
 
     def run(url, ua, **kwargs):
@@ -22328,6 +22382,11 @@ def _discovered_scraper(scraper, venue_name=None, drop_re=None, links=None, cate
                 continue
             if require_place and not (e.get("venue") or e.get("address")):
                 continue
+            if venue_from_address and not e.get("venue"):
+                # "Section 2, Orchard Beach, ..." is one place
+                place = re.sub(r"(?i)^(section \d+),", r"\1", e.get("address") or "").split(",")[0].strip()
+                if place and not re.match(r"\d", place):
+                    e["venue"] = place
             if venue_name and re.match(r"(?:zoom|online|virtual)\b", e.get("venue") or "", re.I):
                 continue  # a Zoom class must not turn into a visit to the building
             if venue_name:
@@ -22359,7 +22418,7 @@ def load_discovered_sources(path=DISCOVERED_SOURCES_FILE):
             continue
         try:
             scraper = _discovered_scraper(scraper, r.get("venue_name"), r.get("drop_re"), r.get("links"),
-                                          r.get("category"), bool(r.get("require_place")))
+                                          r.get("category"), bool(r.get("require_place")), bool(r.get("venue_from_address")))
         except re.error:
             continue
         entry = {"name": r["name"], "url": r["url"], "ua": UA_CHROME, "scraper": scraper,
