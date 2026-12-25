@@ -1686,6 +1686,532 @@
       "scraper": "partiful_venue",
       "default_category": "community",
       "added": "2026-12-24"
+    },
+    {
+      "name": "Bohemian National Hall (own calendar)",
+      "venue": "Bohemian National Hall",
+      "url": "https://www.bohemianbenevolent.org/upcoming-events",
+      "scraper": "squarespace",
+      "kwargs": {
+        "venue": "Bohemian National Hall",
+        "address": "321 E 73rd St, New York, NY 10021"
+      },
+      "default_category": "art",
+      "added": "2026-12-24",
+      "drop_re": "(?i)^(?:closed|holiday hours|private event)"
+    },
+    {
+      "name": "Church of the Heavenly Rest (own calendar)",
+      "venue": "Church of the Heavenly Rest",
+      "url": "https://www.heavenlyrest.org/calendar",
+      "scraper": "squarespace",
+      "kwargs": {
+        "venue": "Church of the Heavenly Rest",
+        "address": "1085 5th Ave, New York, NY 10128"
+      },
+      "default_category": "music",
+      "added": "2026-12-24",
+      "drop_re": "(?i)(?:online|zoom|compline|eucharist|morning prayer|evening prayer|holy communion|worship|service\\b|bible study|vestry|office closed|senior women|advent heavenly)"
+    },
+    {
+      "name": "651 ARTS (own calendar)",
+      "venue": "651 ARTS",
+      "url": "https://651arts.org/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "venue_name": "651 ARTS",
+      "default_category": "dance",
+      "added": "2026-12-24",
+      "drop_re": "(?i)^(?:closed|private event)"
+    },
+    {
+      "name": "Powerhouse Arts (own calendar)",
+      "venue": "Powerhouse Arts",
+      "url": "https://powerhousearts.org/calendar",
+      "scraper": "html_cards",
+      "kwargs": {
+        "venue": "Powerhouse Arts",
+        "address": "322 3rd Ave, Brooklyn, NY 11215"
+      },
+      "default_category": "art",
+      "added": "2026-12-24",
+      "drop_re": "(?i)^(?:closed|holiday hours|private event)"
+    },
+    {
+      "name": "Brooklyn Community Board 6 (own calendar)",
+      "venue": "Brooklyn Community Board 6",
+      "url": "https://brooklyncb6.cityofnewyork.us/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "default_category": "community",
+      "added": "2026-12-24",
+      "drop_re": "(?i)(?:alternate side parking|\\bASP\\b|committee meeting|board meeting|public hearing|executive committee|land use|transportation committee|sanitation|trash|recycling|office closed)"
+    },
+    {
+      "name": "Lucky 13 Saloon (own calendar)",
+      "venue": "Lucky 13 Saloon",
+      "url": "https://www.lucky13saloon.com/events",
+      "scraper": "squarespace",
+      "kwargs": {
+        "venue": "Lucky 13 Saloon",
+        "address": "644 Sackett St, Brooklyn, NY 11217"
+      },
+      "default_category": "music",
+      "added": "2026-12-24",
+      "drop_re": "(?i)^(?:closed|private event)"
+    },
+    {
+      "name": "Inwood Art Works (own calendar)",
+      "venue": "Inwood Art Works",
+      "url": "https://www.inwoodartworks.nyc/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "venue_name": "Inwood Art Works",
+      "default_category": "art",
+      "added": "2026-12-24",
+      "drop_re": "(?i)^(?:closed|private event)"
+    },
+    {
+      "name": "Hispanic Society Museum & Library (own calendar)",
+      "venue": "Hispanic Society Museum & Library",
+      "url": "https://hispanicsociety.org/whats-on/events-calendar/",
+      "scraper": "html_cards",
+      "kwargs": {
+        "link_re": "/event/",
+        "venue": "Hispanic Society Museum & Library",
+        "address": "3741 Broadway, New York, NY 10032"
+      },
+      "default_category": "art",
+      "added": "2026-12-24",
+      "drop_re": "(?i)^(?:closed|holiday hours)"
+    },
+    {
+      "name": "Dyckman Farmhouse Museum (own calendar)",
+      "venue": "Dyckman Farmhouse Museum",
+      "url": "https://dyckmanfarmhouse.org/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "venue_name": "Dyckman Farmhouse Museum",
+      "default_category": "art",
+      "added": "2026-12-24",
+      "drop_re": "(?i)^(?:closed|museum closed|private event)"
+    },
+    {
+      "name": "Gun Hill Brewing Co. (own calendar)",
+      "venue": "Gun Hill Brewing Co.",
+      "url": "https://www.gunhillbrewing.com/events",
+      "scraper": "squarespace",
+      "kwargs": {
+        "venue": "Gun Hill Brewing Co.",
+        "address": "3227 Laconia Ave, Bronx, NY 10469"
+      },
+      "default_category": "food",
+      "added": "2026-12-24",
+      "drop_re": "(?i)^(?:closed|private event)"
+    },
+    {
+      "name": "Forest Hills Station House Trivia (Let's Go Trivia)",
+      "venue": "Forest Hills Station House",
+      "url": "https://letsgotrivia.com/wp-json/tribe/events/v1/events?venue=261413",
+      "scraper": "tribe",
+      "venue_name": "Forest Hills Station House",
+      "default_category": "gaming",
+      "added": "2026-12-24"
+    },
+    {
+      "name": "Bronx Alehouse Trivia (Let's Go Trivia)",
+      "venue": "Bronx Alehouse",
+      "url": "https://letsgotrivia.com/wp-json/tribe/events/v1/events?venue=230356",
+      "scraper": "tribe",
+      "venue_name": "Bronx Alehouse",
+      "default_category": "gaming",
+      "added": "2026-12-24"
+    },
+    {
+      "name": "The Bronx Brewery Trivia (Let's Go Trivia)",
+      "venue": "The Bronx Brewery",
+      "url": "https://letsgotrivia.com/wp-json/tribe/events/v1/events?venue=273423",
+      "scraper": "tribe",
+      "venue_name": "The Bronx Brewery",
+      "default_category": "gaming",
+      "added": "2026-12-24"
+    },
+    {
+      "name": "Dakota's Bronx Trivia (Let's Go Trivia)",
+      "venue": "Dakota's",
+      "url": "https://letsgotrivia.com/wp-json/tribe/events/v1/events?venue=276606",
+      "scraper": "tribe",
+      "venue_name": "Dakota's",
+      "default_category": "gaming",
+      "added": "2026-12-24"
+    },
+    {
+      "name": "MAHJ MAHJ (NYC Mahjong Events)",
+      "venue": "MAHJ MAHJ",
+      "url": "https://mahjmahj.co/events/new-york",
+      "scraper": "jsonld",
+      "default_category": "gaming",
+      "category": "gaming",
+      "require_place": true,
+      "added": "2026-12-24",
+      "check": "19 live JSON-LD Event objects across NYC mahjong venues and clubs; Mojo Coffee is in Hoboken, NJ",
+      "drop_re": "(?i)\\bat mojo\\b|keep mahjing"
+    },
+    {
+      "name": "SingleCut Beersmiths QNS (own calendar)",
+      "venue": "SingleCut Beersmiths QNS",
+      "url": "https://www.singlecut.com/tap-room-events",
+      "scraper": "elfsight",
+      "kwargs": {
+        "widget_id": "d10c1bc7-fe9f-45be-a253-a419824d7c58",
+        "venue": "SingleCut Beersmiths QNS",
+        "address": "19-33 37th St, Astoria, NY 11105"
+      },
+      "default_category": "nightlife",
+      "added": "2026-12-24",
+      "drop_re": "(?i)^(?:closed|private (?:party|event)|thanksgiving|christmas(?: eve| day)?|new year'?s (?:eve|day)|holiday hours)$"
+    },
+    {
+      "name": "The Gutter / Spare Room (own calendar)",
+      "venue": "The Gutter / Spare Room",
+      "url": "https://gutterbarbowl.com/spareroom",
+      "scraper": "squarespace",
+      "kwargs": {
+        "venue": "The Gutter / Spare Room",
+        "address": "200 N 14th St, Brooklyn, NY 11249"
+      },
+      "default_category": "music",
+      "added": "2026-12-24",
+      "drop_re": "(?i)^(?:closed|private (?:party|event)|thanksgiving|christmas(?: eve| day)?|new year'?s (?:eve|day)|holiday hours)$"
+    },
+    {
+      "name": "Focal Point Beer Co (own calendar)",
+      "venue": "Focal Point Beer Co",
+      "url": "https://www.focalpoint.beer/events",
+      "scraper": "squarespace",
+      "kwargs": {
+        "venue": "Focal Point Beer Co",
+        "address": "43-50 12th St, Long Island City, NY 11101"
+      },
+      "default_category": "nightlife",
+      "added": "2026-12-24",
+      "drop_re": "(?i)^(?:closed|private (?:party|event)|thanksgiving|christmas(?: eve| day)?|new year'?s (?:eve|day)|holiday hours)$"
+    },
+    {
+      "name": "Brewstoria (own calendar)",
+      "venue": "Brewstoria",
+      "url": "https://www.brewstoria.com/events",
+      "scraper": "squarespace",
+      "kwargs": {
+        "venue": "Brewstoria"
+      },
+      "default_category": "food",
+      "added": "2026-12-24",
+      "drop_re": "(?i)^(?:closed|private (?:party|event)|thanksgiving|christmas(?: eve| day)?|new year'?s (?:eve|day)|holiday hours)$"
+    },
+    {
+      "name": "The Bronx is Reading (own calendar)",
+      "venue": "The Bronx is Reading",
+      "url": "https://www.thebronxisreading.com/events",
+      "scraper": "squarespace",
+      "kwargs": {
+        "venue": "The Bronx is Reading"
+      },
+      "default_category": "books",
+      "added": "2026-12-24",
+      "drop_re": "(?i)^(?:closed|private (?:party|event)|thanksgiving|christmas(?: eve| day)?|new year'?s (?:eve|day)|holiday hours)$"
+    },
+    {
+      "name": "Other Half Brewing (NYC taprooms)",
+      "venue": "Other Half Brewing",
+      "url": "https://otherhalfbrewing.com/events/",
+      "scraper": "other_half",
+      "default_category": "nightlife",
+      "added": "2026-12-24",
+      "check": "Filters event_type-nyc cards at Centre Street, Domino Park, and Rockefeller Center"
+    },
+    {
+      "name": "Light Industry (own calendar)",
+      "venue": "Light Industry",
+      "url": "http://www.lightindustry.org/calendar/",
+      "scraper": "light_industry",
+      "default_category": "film",
+      "added": "2026-12-24",
+      "check": "35 screenings in 2026 calendar"
+    },
+    {
+      "name": "The Pickleball Index (NYC events)",
+      "venue": "The Pickleball Index",
+      "url": "https://pickleballindex.com/nyc/events",
+      "scraper": "pickleball_index",
+      "default_category": "sports",
+      "added": "2026-12-24",
+      "check": "24 NYC-only pickleball events parsed from /nyc/events (drops NJ/CT)"
+    },
+    {
+      "name": "Rooftop Films (own calendar)",
+      "venue": "Rooftop Films",
+      "url": "https://rooftopfilms.com/calendar/",
+      "scraper": "rooftop_films",
+      "default_category": "film",
+      "added": "2026-12-24",
+      "check": "5 events parsed from div.card listings (Green-Wood, Pier 57, Gansevoort Plaza, Socrates)"
+    },
+    {
+      "name": "Socrates Sculpture Park (public programs)",
+      "venue": "Socrates Sculpture Park",
+      "url": "https://www.socratessculpturepark.org/public-programs/",
+      "scraper": "socrates_sculpture_park",
+      "default_category": "art",
+      "added": "2026-12-24",
+      "check": "10 events parsed from /public-programs/ (Halloween Harvest Festival, Flamenco, Cinema Kids, MexFest)"
+    },
+    {
+      "name": "Team Dumbo / Dumbo BID (events)",
+      "venue": "DUMBO BID",
+      "url": "https://dumbo.nyc/wp-json/tribe/events/v1/events?per_page=50",
+      "scraper": "tribe",
+      "default_category": "community",
+      "category": "community",
+      "added": "2026-12-24",
+      "check": "DUMBO First Thursdays, festivals, markets, gallery walks (50 events returned by Tribe v1 API)",
+      "require_place": true,
+      "kwargs": {
+        "only_nyc": true
+      },
+      "drop_re": "(?i)\\bcamps?\\b"
+    },
+    {
+      "name": "Official Chess (NYC events)",
+      "venue": "Official Chess",
+      "url": "https://officialchess.org/wp-json/tribe/events/v1/events?per_page=50",
+      "scraper": "tribe",
+      "default_category": "gaming",
+      "category": "gaming",
+      "added": "2026-12-24",
+      "check": "NYC scholastic & open chess tournaments and events (23 events returned by Tribe v1 API)",
+      "require_place": true,
+      "kwargs": {
+        "only_nyc": true
+      }
+    },
+    {
+      "name": "Downtown Jamaica Partnership (Jamaica Center BID)",
+      "venue": "Downtown Jamaica Partnership",
+      "url": "https://www.downtownjamaica.org/events/all-events",
+      "scraper": "squarespace",
+      "kwargs": {
+        "own_location": true
+      },
+      "default_category": "community",
+      "added": "2026-12-24",
+      "drop_re": "(?i)^(?:closed|annual meeting|turkey giveaway|street sweep|tree pit clean up|board meeting)$",
+      "check": "12 events on Squarespace listing (Riddim & Jazz Fest, Fall Festival, Making Moves Dance Festival, Jamaica JAMS)"
+    },
+    {
+      "name": "jazz-nyc.com (daily NYC live jazz)",
+      "venue": "jazz-nyc.com",
+      "url": "https://jazz-nyc.com/",
+      "scraper": "jazz_nyc",
+      "default_category": "music",
+      "category": "music",
+      "added": "2026-12-24",
+      "check": "425 future NYC-only jazz shows parsed (filters out NJ/LI/PA/WT/RK; includes MT, BK, QS, BX, SI)"
+    },
+    {
+      "name": "Commune Cafe + Wine Bar (own calendar)",
+      "venue": "Commune Cafe + Wine Bar",
+      "url": "https://calendar.google.com/calendar/ical/c_0481010970bf29e82dccad71d4d52fe04c347733d420b91a5d2531b1af3939ce%40group.calendar.google.com/public/basic.ics",
+      "scraper": "ical",
+      "venue_name": "Commune Cafe + Wine Bar",
+      "kwargs": {
+        "venue": "Commune Cafe + Wine Bar",
+        "address": "415 Classon Ave, Brooklyn, NY 11238"
+      },
+      "links": {
+        "": "https://www.commune-nyc.com/"
+      },
+      "default_category": "nightlife",
+      "added": "2026-12-24",
+      "drop_re": "(?i)\\b(?:closed|private event|private rental)\\b",
+      "check": "Direct Google Calendar ICS embedded on commune-nyc.com (47 VEVENTs)"
+    },
+    {
+      "name": "Queens Public Library (Eventbrite)",
+      "venue": "Queens Public Library",
+      "url": "https://www.eventbrite.com/api/v3/organizers/7919638102/events/",
+      "scraper": "eventbrite_org",
+      "default_category": "community",
+      "added": "2026-12-24",
+      "check": "Official Eventbrite organizer 7919638102 linked from QPL LibNet PDFs (bypasses queenslibrary.org CAPTCHA)"
+    },
+    {
+      "name": "Club Room NYC (Soho Grand live jazz)",
+      "venue": "Club Room NYC",
+      "url": "https://www.clubroomnyc.com/events/",
+      "scraper": "club_room_nyc",
+      "default_category": "music",
+      "category": "music",
+      "added": "2026-12-24",
+      "check": "Direct jazz venue schedule (23 live future shows parsed from Google Calendar action links; closes jazz-nyc.com gap)"
+    },
+    {
+      "name": "The Bronx is Blooming (volunteer & park events)",
+      "venue": "The Bronx is Blooming",
+      "url": "https://www.bronxisblooming.org/upcoming-events",
+      "scraper": "squarespace",
+      "kwargs": {
+        "own_location": true
+      },
+      "default_category": "outdoors",
+      "category": "outdoors",
+      "added": "2026-12-24",
+      "check": "Squarespace events-stacked calendar, read from the public page (seasonal, 0 upcoming Dec 24)"
+    },
+    {
+      "name": "Bay Ridge 5th Avenue BID (events)",
+      "venue": "Bay Ridge 5th Avenue BID",
+      "url": "https://www.bayridgebid.com/events",
+      "scraper": "wix",
+      "venue_name": "Bay Ridge 5th Avenue BID",
+      "default_category": "community",
+      "added": "2026-12-24",
+      "check": "South Brooklyn BID on Wix Events (Coffee Crawl, Halloween Fest, Small Business Saturday)"
+    },
+    {
+      "name": "City Island Splash (events)",
+      "venue": "City Island Splash",
+      "url": "https://cityislandsplash.com/events.ics",
+      "scraper": "ical",
+      "default_category": "community",
+      "links": {
+        "": "https://cityislandsplash.com/"
+      },
+      "drop_re": "(?i)\\b(?:closed|private|cancel(?:led|ed)?)\\b",
+      "added": "2026-12-24",
+      "check": "Direct RFC 5545 ICS feed (113 VEVENTs, 19 Dec 24-31 2026 + 94 in 2027+) covering 15 City Island & Pelham Bay venues (Bartow-Pell, City Island Gallery, City Island Library, The Snug, The Silent Sea, Starving Artist, Vistamar, Orchard Beach & Pelham Bay Nature Centers)",
+      "venue_from_address": true
+    },
+    {
+      "name": "Bronx Community Events (calendar)",
+      "venue": "Bronx Community Events",
+      "url": "https://calendar.google.com/calendar/ical/442badfb9f6ab2bc4a266ae7edffa4f28b627566186d9f4a768368022070d42f%40group.calendar.google.com/public/basic.ics",
+      "scraper": "ical",
+      "default_category": "community",
+      "links": {
+        "": "https://bronxcommunityevents.com/"
+      },
+      "drop_re": "(?i)\\b(?:closed|private|cancel(?:led|ed)?|osha training|online|community board|mobile pantry)\\b",
+      "added": "2026-12-24",
+      "check": "Direct public Google Calendar ICS linked from bronxcommunityevents.com (346 VEVENTs, 13 Dec 24-31 2026 + 16 in 2027+; covers Roberto Clemente State Park, St. Mary's & Kwame Ture Rec Centers, Davidson Community Center)",
+      "venue_from_address": true
+    },
+    {
+      "name": "Queens Historical Society (events)",
+      "venue": "Queens Historical Society (Kingsland Homestead)",
+      "url": "https://queenshistoricalsociety.org/events/",
+      "scraper": "queens_historical_society",
+      "default_category": "community",
+      "added": "2026-12-24",
+      "check": "Direct WordPress event cards at Kingsland Homestead (143-35 37th Ave, Flushing); 14 cards verified in HTML (most recent Dec 13, 2026)"
+    },
+    {
+      "name": "Brooklyn Brewery (DICE)",
+      "venue": "Brooklyn Brewery",
+      "url": "https://dice.fm/venue/brooklyn-brewery-yegr",
+      "scraper": "dice_venue",
+      "default_category": "nightlife",
+      "venue_name": "Brooklyn Brewery",
+      "added": "2026-12-24",
+      "check": "New 1 Wythe Ave Williamsburg home (opens Dec 31, 2026); DICE venue profile verified 200 with upcoming events (NYE w/ DR. GABBA, Vinyl Tap Fridays)"
+    },
+    {
+      "name": "Bridge and Tunnel Brewery (Ridgewood, Queens)",
+      "venue": "Bridge and Tunnel Brewery",
+      "url": "https://www.bridgeandtunnelbrewery.com/events",
+      "scraper": "bridge_and_tunnel_brewery",
+      "default_category": "music",
+      "added": "2026-12-24",
+      "check": "Follows embedded bt-events iframe and scopes strictly to div#ridgewood (excludes Liberty, NY); 6 Ridgewood events verified (live music, trivia, variety shows)"
+    },
+    {
+      "name": "Gowanus Dredgers Canoe Club (own calendar)",
+      "venue": "Gowanus Dredgers Canoe Club Boathouse",
+      "url": "https://gowanusdredgers.org/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "default_category": "outdoors",
+      "added": "2026-12-24",
+      "check": "Direct WordPress Tribe v1 API at 165 2nd St, Brooklyn (6 live upcoming events Jan 6 - Mar 17, 2027: The Boathouse Jam: Winter Edition)"
+    },
+    {
+      "name": "Rockaway Events (calendar)",
+      "venue": "Rockaway Events",
+      "url": "https://rockawayevents.org/calendar.ics",
+      "scraper": "ical",
+      "default_category": "community",
+      "links": {
+        "": "https://rockawayevents.org/"
+      },
+      "drop_re": "(?i)\\b(?:closed|private|cancel(?:led|ed)?|tap that|community board 14|saturday pickup)\\b",
+      "added": "2026-12-24",
+      "check": "Direct RFC 5545 ICS feed (99 VEVENTs, 12 Dec 24-31 2026 + 87 in 2027+; covers 9 Rockaway Peninsula & Broad Channel venues including Bungalow Bar trivia, Rockaway Running Club, RISE Center, Broad Channel/Far Rockaway/Seaside Libraries)",
+      "venue_from_address": true
+    },
+    {
+      "name": "The Flying Fox Tavern (Ridgewood, Queens)",
+      "venue": "The Flying Fox Tavern",
+      "url": "https://www.flyingfoxtavern.com/events",
+      "scraper": "wix",
+      "venue_name": "The Flying Fox Tavern",
+      "default_category": "nightlife",
+      "added": "2026-12-24",
+      "check": "Direct Wix Events page at 6-78 Woodward Ave, Ridgewood, Queens; HTTP 200 (821 KB) with live SSR events verified (House of Know lecture series, Unkle Spooky's Spookorama, NYE Halloween Party, trivia, markets)"
+    },
+    {
+      "name": "161st Street BID (South Bronx)",
+      "venue": "161st Street BID",
+      "url": "https://calendar.google.com/calendar/ical/5ff56c35ff89f377ca43fa15136abe53bc61bdbbbcc720edce3fd993912a5603%40group.calendar.google.com/public/basic.ics",
+      "scraper": "ical",
+      "default_category": "community",
+      "links": {
+        "": "https://www.161bid.org/event-calendar"
+      },
+      "added": "2026-12-24",
+      "check": "Public Google Calendar ICS feed embedded on 161bid.org/event-calendar (900 Grand Concourse, South Bronx); HTTP 200, 25.5 KB, 33 VEVENTs (seasonal through Oct 24, 2026; covers spring-fall 2027 plaza programming)",
+      "venue_from_address": true
+    },
+    {
+      "name": "Leonard & Claire Tow Center for the Performing Arts (Brooklyn College)",
+      "venue": "Leonard & Claire Tow Center for the Performing Arts",
+      "url": "https://www.brooklyn.edu/wp-json/tribe/events/v1/events/?per_page=50&categories=leonard-claire-tow-center-for-the-performing-arts",
+      "scraper": "tribe",
+      "default_category": "music",
+      "added": "2026-12-24",
+      "check": "Direct WordPress Tribe Events v1 REST API (2920 Campus Rd, Flatbush, Brooklyn); 21 upcoming Feb-May 2027 concerts & performances verified (Conservatory Concerto Competition, Sonic Arts M.F.A. Concert, Winter Composers Concert, Electroacoustic Music Festival, chamber & piano series)",
+      "note": "per_page=50 fits the season on one page: the site's next-page link drops the category filter"
+    },
+    {
+      "name": "Commonpoint Queens (Events)",
+      "venue": "Commonpoint Queens",
+      "url": "https://www.commonpoint.org/wp-json/tribe/events/v1/events?categories=event&per_page=50",
+      "scraper": "tribe",
+      "default_category": "community",
+      "added": "2026-12-24",
+      "check": "Direct WordPress Tribe Events v1 REST API filtered to categories=event (skips 3,526 after-school/bus registrations); 4 upcoming open houses/clinics verified (Forest Hills / Little Neck, Queens)"
+    },
+    {
+      "name": "Pacific BK (Crown Heights, Eventbrite)",
+      "venue": "Pacific BK",
+      "url": "https://www.eventbrite.com/api/v3/organizers/17210750791/events/",
+      "scraper": "eventbrite_org",
+      "default_category": "clubbing",
+      "added": "2026-12-24",
+      "check": "Direct Eventbrite organizer 17210750791 (Crown Heights, Brooklyn); 1 live upcoming event verified (Popcaan Concert After Party Dec 27, 2026)"
+    },
+    {
+      "name": "LaGuardia Performing Arts Center (own calendar)",
+      "venue": "LaGuardia Performing Arts Center",
+      "url": "https://www.lpac.nyc/upcoming-events",
+      "scraper": "lpac",
+      "default_category": "theater",
+      "added": "2026-12-24",
+      "check": "Reads each show's page; Jan-Mar 2027 shows verified live. Industry showcases are left out"
     }
   ],
   "pending": [

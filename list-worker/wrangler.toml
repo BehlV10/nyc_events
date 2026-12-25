@@ -1,0 +1,37 @@
+name = "saved-lists"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+workers_dev = false
+
+routes = [
+  { pattern = "nycfunevents.com/api/list", zone_name = "nycfunevents.com" },
+  { pattern = "www.nycfunevents.com/api/list", zone_name = "nycfunevents.com" },
+]
+
+# Deletes lists nobody has opened for a year
+[triggers]
+crons = ["17 9 * * *"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "saved-lists"
+database_id = "216df6ec-8a1b-4eb3-8400-05141a8ddc5d"
+
+# Per visitor, approximate, held in memory only: 60 requests and 5 new lists a minute
+[[ratelimits]]
+name = "RATE"
+namespace_id = "3002"
+  [ratelimits.simple]
+  limit = 60
+  period = 60
+
+[[ratelimits]]
+name = "NEW_RATE"
+namespace_id = "3003"
+  [ratelimits.simple]
+  limit = 5
+  period = 60
+
+# Off, so no per-request log lines are kept.
+[observability]
+enabled = false

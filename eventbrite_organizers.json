@@ -3522,6 +3522,69 @@
    "name": "Living Muses NYC",
    "category": "art",
    "added": "2026-12-24"
+  },
+  {
+   "id": "10604531712",
+   "kind": "organizer",
+   "name": "Mark Morris Dance Center",
+   "category": "dance",
+   "added": "2026-12-24"
+  },
+  {
+   "id": "16866172510",
+   "kind": "organizer",
+   "name": "Strong Rope Brewery (Eventbrite)",
+   "category": "community",
+   "added": "2026-12-24"
+  },
+  {
+   "id": "16599481651",
+   "kind": "organizer",
+   "name": "Inwood Art Works (Eventbrite)",
+   "category": "art",
+   "added": "2026-12-24"
+  },
+  {
+   "id": "45978581783",
+   "kind": "organizer",
+   "name": "Hispanic Society Museum & Library (Eventbrite)",
+   "category": "art",
+   "added": "2026-12-24"
+  },
+  {
+   "id": "52767131303",
+   "kind": "organizer",
+   "name": "Dyckman Farmhouse Museum (Eventbrite)",
+   "category": "art",
+   "added": "2026-12-24"
+  },
+  {
+   "id": "20065053018",
+   "kind": "organizer",
+   "name": "The Lit. Bar",
+   "category": "books",
+   "added": "2026-12-24"
+  },
+  {
+   "id": "4354738269",
+   "kind": "organizer",
+   "name": "The Bronx Museum (Eventbrite)",
+   "category": "art",
+   "added": "2026-12-24"
+  },
+  {
+   "id": "10614292563",
+   "kind": "organizer",
+   "name": "The Bronx Brewery (Eventbrite)",
+   "category": "music",
+   "added": "2026-12-24"
+  },
+  {
+   "id": "7915700732",
+   "kind": "organizer",
+   "name": "Gun Hill Brewing Company (Eventbrite)",
+   "category": "food",
+   "added": "2026-12-24"
   }
  ],
  "excluded": [

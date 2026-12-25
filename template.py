@@ -60,6 +60,7 @@ from scrapers import (
 )
 from holiday_themes import HOLIDAYS, HOLIDAY_KEYS, greeting_html, holiday_calendar, holiday_on, holiday_theme_css
 from lgbtq import is_lgbtq_event
+import follow_pages
 from newsletter import PAGE_SLUG as NEWSLETTER_SLUG, newsletter_signup_html
 import area_pick
 import clean_layout
@@ -1712,7 +1713,7 @@ def _url_priority(url, source=None):
     if any(h in u for h in ("ticketnetwork.com", "vividseats.com", "stubhub.com", "edgetix.us", "tickpick.com",
                             "gametime.co", "viagogo.com", "ticketsmarter.com", "boxofficeticketsales.com")):
         return 1  # resale marketplaces: never the main link when anyone else lists the event
-    if any(h in u for h in ("hothousejazz.com", "thecomedybureau.com", "bandsintown.com", "jambase.com",
+    if any(h in u for h in ("hothousejazz.com", "jazz-nyc.com", "thecomedybureau.com", "bandsintown.com", "jambase.com",
                             "newyorktheatreguide.com")):
         return 1  # show listings guides: the club's or theater's own page is the source
     if "meetup.com" in u or "meetup" in s:
@@ -2033,6 +2034,7 @@ _AGGREGATOR_SOURCE_NAMES = {
     "nyc broadway lotteries", "luckyseat nyc broadway lotteries", "songkick nyc concerts",
     "partiful nyc", "luma nyc", "nyc parks hikes, rangers & outdoor programs", "secret nyc",
     "greenpointers brooklyn", "nyc for free (pop-ups & experiences)", "community submissions", "jambase nyc",
+    "jazz-nyc.com (daily nyc live jazz)", "the pickleball index (nyc events)", "mahj mahj (nyc mahjong events)",
 }
 
 
@@ -2062,7 +2064,7 @@ _TM_LINK_RE = re.compile(r"(?i)^https?://(?:www\.)?(?:ticketmaster\.com|livenati
 # links the same show's Ticketmaster page instead. A venue's own website, AXS, DICE and other
 # original sellers stay the main link.
 _GUIDE_LINK_RE = re.compile(
-    r"(?i)^https?://(?:[\w-]+\.)*(?:hothousejazz\.com|amny\.com|brooklynpaper\.com|bronxtimes\.com|qns\.com|"
+    r"(?i)^https?://(?:[\w-]+\.)*(?:hothousejazz\.com|jazz-nyc\.com|amny\.com|brooklynpaper\.com|bronxtimes\.com|qns\.com|"
     r"newyorktheatreguide\.com|thecomedybureau\.com|nycgovparks\.org|donyc\.com|theskint\.com|secretnyc\.co|"
     r"greenpointers\.com|nycforfree\.co|allevents\.in|songkick\.com|bandsintown\.com|jambase\.com|"
     r"seatgeek\.com|stubhub\.com|vividseats\.com|tickpick\.com|ticketnetwork\.com|google\.com/search)(?:[/:?#]|$)")
@@ -2836,7 +2838,7 @@ def _merge_duplicates(events, word_freq=None):
         "ticketmaster", "seatgeek", "donyc citywide", "the skint nyc",
         "ticketmaster nyc", "seatgeek nyc", "dice.fm nyc", "resident advisor nyc",
         "nyc parks department", "meetup nyc", "nyc broadway lotteries", "luckyseat nyc broadway lotteries",
-        "jambase nyc",
+        "jambase nyc", "jazz-nyc.com (daily nyc live jazz)",
     }
 
     def _is_generic_feed(ev):
@@ -11521,14 +11523,31 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
         localStorage.setItem(STARRED_KEY, JSON.stringify(Array.from(starredEvents)));
         localStorage.setItem(SCHEDULE_DETAILS_KEY, JSON.stringify(details));
       }} catch (_) {{}}
+      document.dispatchEvent(new CustomEvent('stars-saved'));   // follow_pages.py saves them online
     }}
 
-    // My Schedule keeps an event for 24 hours after it starts
-    function loadStarredState() {{
+    const readStars = () => {{
       try {{
         const raw = JSON.parse(localStorage.getItem(STARRED_KEY) || '[]');
         if (Array.isArray(raw)) starredEvents = new Set(raw);
       }} catch (_) {{}}
+    }};
+    // Starred or removed in another tab, or on another device with the same list
+    const starsChanged = () => {{
+      readStars();
+      document.querySelectorAll('.event .star-btn').forEach(btn => {{
+        const on = starredEvents.has(eventKey(btn.closest('.event')));
+        if (btn.classList.contains('starred') !== on) setStar(btn, on);
+      }});
+      updateScheduleBar();
+      if (starredOnly) apply();
+    }};
+    document.addEventListener('stars-change', starsChanged);
+    window.addEventListener('storage', e => {{ if (e.key === STARRED_KEY) starsChanged(); }});
+
+    // My Schedule keeps an event for 24 hours after it starts
+    function loadStarredState() {{
+      readStars();
       const details = scheduleDetails();
       const cutoff = Math.floor(Date.now() / 1000) - 86400;
       const past = Object.keys(details).filter(k => Array.isArray(details[k]) && details[k][1] < cutoff);
@@ -11546,6 +11565,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
       const li = btn.closest('.event');
       if (!li) return;
       const key = eventKey(li);
+      readStars();
       const nowStarred = !starredEvents.has(key);
       const details = scheduleDetails();
       if (nowStarred) {{
@@ -11664,6 +11684,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     hashToState();
 {clean_layout.JS_POST if clean else ''}    apply(false);
   </script>
+  {"" if cfg else follow_pages.script_tag(asset_prefix)}
 </body>
 </html>"""
     if split_deferred:

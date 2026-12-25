@@ -7724,6 +7724,13 @@ def _trivia_dates(weekday, note, today, weeks):
     return [d for d in days if (d.month, d.day) not in _TRIVIA_HOLIDAYS]
 
 
+_TRIVIA_LIST_SKIP_SLUGS = {
+    # Marian's Brooklyn is scraped directly from Eventbrite (Trivia is Fridays 7 PM, Sundays are Bingo 6 PM);
+    # NYC Trivia List still lists a stale Sunday 7:30 PM trivia night.
+    "marians-brooklyn",
+}
+
+
 def scrape_nyc_trivia_list(_url, ua, weeks=3):
     """Weekly pub quizzes from NYC Trivia List, ~300 bars citywide (Geeks Who Drink, Brainy Trivia...). The link
     is the quiz host's page for that bar or the bar's website from trivia_links.json (scripts/
@@ -7736,6 +7743,9 @@ def scrape_nyc_trivia_list(_url, ua, weeks=3):
     today = datetime.now(EASTERN).date()
     events = []
     for v in nyc_trivia_list_venues(ua):
+        slug = v["slug"]["current"]
+        if slug in _TRIVIA_LIST_SKIP_SLUGS:
+            continue
         weekday = _WEEKDAYS.get(((v.get("day") or {}).get("name") or "").lower())
         tm = re.match(r"\s*(\d{1,2})(?::(\d{2}))?\s*([ap])m", v.get("time") or "", re.I)
         name = " ".join((v.get("name") or "").split())
@@ -7747,7 +7757,6 @@ def scrape_nyc_trivia_list(_url, ua, weeks=3):
         city = _TRIVIA_CITY_FIX.get(city.lower(), city)
         address = ", ".join(x for x in (loc.get("street"), city, " ".join(x for x in ("NY", loc.get("zipcode")) if x)) if x)
         coords = v.get("coordinates") or {}
-        slug = v["slug"]["current"]
         for d in _trivia_dates(weekday, v.get("dayNote"), today, weeks):
             dt = datetime(d.year, d.month, d.day, hour, int(tm.group(2) or 0), tzinfo=EASTERN)
             e = {"name": f"Trivia Night at {name}", "date": dt.astimezone(timezone.utc).isoformat(),
@@ -9046,6 +9055,7 @@ LUMA_CALENDAR_SEEDS = {
     "cal-v16GxkbCbT7bTxk": "Higgsfield AI",
     "cal-k16J0uoB4bUd2M9": "Databento",
     "cal-1o9fV45TOfLySKM": "Index Chinatown",
+    "cal-qdFtD4iSoH7Xj4m": "Index Greenpoint",
     "cal-bwxXhCsVdVffTmW": "ElevenLabs",
     "cal-qeFdfuQasKizGRs": "Protege",
     "cal-EDisCieHa0mXu0b": "AI After 5",
@@ -9066,6 +9076,8 @@ LUMA_CALENDAR_SEEDS = {
     "cal-U7KGMwCAA2v4w5g": "The Collaboratory (Astoria)",
     "cal-6BTpkiNCZaLsB3T": "Mosaic of Ideas (Astoria)",
     "cal-TBQVZki7Wd086Ah": "The Nest / Queens Neighborhood Nest (Astoria)",
+    "cal-3yvybJfvZulYvyU": "Make Fun Studio (East Williamsburg)",
+    "cal-zM0LMUyQsjRG7xU": "Craft Club (NYC Brewery Meetups)",
 }
 LUMA_CALENDARS_CACHE_PATH = os.path.join(CACHE_DIR, "luma_calendars.json")
 # Every calendar we know (seeds + discovered, ~370 in Dec 2026). Reading only the first 80 left
@@ -17513,6 +17525,10 @@ MANUAL_RECURRING_EVENTS = [
         ("NBR Thursday Night Track @ McCarren Track", "https://northbrooklynrunners.org/nbr-schedule", 3, 19, 30, "Free"),
         ("NBR Saturday Narwhals Long Run @ McCarren Park", "https://northbrooklynrunners.org/nbr-schedule", 5, 8, 0, "Free"),
     ]),
+    # greenpointrunners.com: "greenpoint runners community runs saturday @ 9:30am" (from Bandit Running, 37 Noble St)
+    ("Greenpoint Runners", "https://www.greenpointrunners.com/", "sports", [
+        ("Greenpoint Runners Saturday Community Run", "https://www.greenpointrunners.com/", 5, 9, 30, "Free"),
+    ]),
     # The Monday and Tuesday runs meet at Travers Park and Astoria Park, so they're filed under those parks;
     # filed under the club, all three were pinned to Flushing Meadows and listed as Flushing.
     ("Travers Park (Jackson Heights)", "https://qdrunners.org/", "sports", [
@@ -17543,6 +17559,10 @@ MANUAL_RECURRING_EVENTS = [
     ]),
 
     # === NYC PUB TRIVIA NIGHTS ===
+    # Black Rabbit (91 Greenpoint Ave): weekly Nerd Alert! Trivia every Tuesday at 8 PM (no cover)
+    ("Black Rabbit", "https://blackrabbitbar.com/", "gaming", [
+        ("Nerd Alert! Trivia at Black Rabbit", "https://blackrabbitbar.com/", 1, 20, 0, "Free"),
+    ]),
 
     # theearinn.com/music-schedule. Its Wednesday bands play some weeks only, so they aren't typed in here.
     ("The Ear Inn", "https://www.theearinn.com/music-schedule", "music", [
@@ -18019,6 +18039,155 @@ def scrape_pieces(url, ua):
     return _upcoming_nights(v.parse_pieces(fetch_text(url, headers={"User-Agent": ua})[1], url, cancelled=_recurring_cancelled(v.PIECES_VENUE)))
 
 
+def scrape_nbk_parks(url, ua):
+    """North Brooklyn Parks Alliance (nbkparks.org/programs-events/): McGolrick, McCarren, Bushwick Inlet, Under the K."""
+    _, html = fetch_text(url, headers={"User-Agent": ua})
+    soup = BeautifulSoup(html, "html.parser")
+    today = datetime.now(EASTERN).date()
+    events, seen = [], set()
+    time_re = re.compile(r"\b(\d{1,2})(?::(\d{2}))?\s*(AM|PM)\b", re.I)
+    for sec in soup.select("section.event"):
+        date_el = sec.select_one(".event-date")
+        title_el = sec.select_one(".event-title")
+        if not date_el or not title_el:
+            continue
+        date_s = date_el.get_text(" ", strip=True)
+        name = " ".join(title_el.get_text(" ", strip=True).split())
+        if not name:
+            continue
+        try:
+            d = datetime.strptime(date_s, "%m/%d/%Y").date()
+        except ValueError:
+            continue
+        if d < today or d > today + timedelta(days=120):
+            continue
+        copy_el = sec.select_one(".copy")
+        desc = " ".join(copy_el.get_text(" ", strip=True).split()) if copy_el else ""
+        low = f"{name} {desc}".lower()
+        if "mcgolrick" in low:
+            venue, addr = "McGolrick Park", "McGolrick Park, Brooklyn, NY 11222"
+        elif "mccarren" in low:
+            venue, addr = "McCarren Park", "McCarren Park, Brooklyn, NY 11222"
+        elif "bushwick inlet" in low:
+            venue, addr = "Bushwick Inlet Park", "86 Kent Ave, Brooklyn, NY 11249"
+        elif "under the k" in low:
+            venue, addr = "Under the K Bridge Park", "140 Gardner Ave, Brooklyn, NY 11222"
+        else:
+            venue, addr = "North Brooklyn Parks Alliance", "McGolrick Park, Brooklyn, NY 11222"
+        tm = time_re.search(desc)
+        if tm:
+            hh, mm = int(tm.group(1)), int(tm.group(2) or 0)
+            ampm = tm.group(3).upper()
+            if ampm == "PM" and hh < 12:
+                hh += 12
+            elif ampm == "AM" and hh == 12:
+                hh = 0
+            dt = datetime(d.year, d.month, d.day, hh, mm, tzinfo=EASTERN)
+            time_known = True
+        else:
+            dt = datetime(d.year, d.month, d.day, 10, 0, tzinfo=EASTERN)
+            time_known = False
+        link_el = sec.select_one("a[href^=http]")
+        ev_url = link_el["href"] if link_el else url
+        key = (name.lower(), d.isoformat())
+        if key in seen:
+            continue
+        seen.add(key)
+        ev = {
+            "name": name,
+            "date": dt.isoformat(),
+            "url": ev_url,
+            "venue": venue,
+            "address": addr,
+            "price": "Free",
+            "category": "outdoors",
+            "description": desc[:400],
+        }
+        if not time_known:
+            ev["time_known"] = False
+        pic = sec.select_one(".pic-tile[style]")
+        if pic:
+            im = re.search(r"url\(([^)]+)\)", pic.get("style") or "")
+            if im:
+                ev["image"] = im.group(1).strip("'\"")
+        events.append(ev)
+    return events
+
+
+_KETTL_VARIANT_RE = re.compile(
+    r"^(?P<m>\d{1,2})/(?P<d>\d{1,2})\s+\w+\s+(?P<h>\d{1,2}):(?P<min>\d{2})\s*(?P<ap>am|pm)\b", re.I
+)
+
+
+def scrape_kettl_greenpoint(url, ua):
+    """Kettl Greenpoint (70 Greenpoint Ave): Shopify class/tasting collection JSON."""
+    resp = _SESSION.get(url, headers={"User-Agent": ua}, timeout=20)
+    resp.raise_for_status()
+    products = resp.json().get("products") or []
+    now = datetime.now(EASTERN)
+    today = now.date()
+    events, seen = [], set()
+    for p in products:
+        title = " ".join((p.get("title") or "").split())
+        tags = [str(t).lower() for t in (p.get("tags") or [])]
+        if not title or "voucher" in title.lower() or "pass" in title.lower():
+            continue
+        if "los angeles" in title.lower() or any("los angeles" in t or "los feliz" in t for t in tags):
+            continue
+        if not ("kettl greenpoint" in tags or title.lower().startswith("class |")):
+            continue
+        clean_title = re.sub(r"^Class\s*\|\s*", "", title, flags=re.I).strip()
+        handle = p.get("handle") or ""
+        ev_url = f"https://kettl.co/products/{handle}" if handle else "https://kettl.co/collections/class"
+        body = BeautifulSoup(p.get("body_html") or "", "html.parser").get_text(" ", strip=True)
+        img = next((im.get("src") for im in (p.get("images") or []) if im.get("src")), None)
+        for v in p.get("variants") or []:
+            if not v.get("available", True):
+                continue
+            m = _KETTL_VARIANT_RE.match((v.get("title") or "").strip())
+            if not m:
+                continue
+            mon, day = int(m.group("m")), int(m.group("d"))
+            hh, mm = int(m.group("h")), int(m.group("min"))
+            ap = m.group("ap").lower()
+            if ap == "pm" and hh < 12:
+                hh += 12
+            elif ap == "am" and hh == 12:
+                hh = 0
+            year = today.year
+            try:
+                cand = datetime(year, mon, day, hh, mm, tzinfo=EASTERN)
+            except ValueError:
+                continue
+            if cand.date() < today - timedelta(days=30):
+                try:
+                    cand = datetime(year + 1, mon, day, hh, mm, tzinfo=EASTERN)
+                except ValueError:
+                    continue
+            if cand.date() < today or cand.date() > today + timedelta(days=90):
+                continue
+            key = (clean_title.lower(), cand.isoformat())
+            if key in seen:
+                continue
+            seen.add(key)
+            price_raw = v.get("price")
+            price = f"${int(float(price_raw))}" if price_raw and float(price_raw) > 0 else ""
+            ev = {
+                "name": clean_title,
+                "date": cand.isoformat(),
+                "url": ev_url,
+                "venue": "Kettl Greenpoint",
+                "address": "70 Greenpoint Ave, Brooklyn, NY 11222",
+                "price": price,
+                "category": "food",
+                "description": body[:400],
+            }
+            if img:
+                ev["image"] = img
+            events.append(ev)
+    return events
+
+
 def scrape_nightlife_page(url, ua, reader, venue=None, address=None):
     """A bar's or club's own page, read by nightlife_readers.parse_<reader>."""
     import inspect
@@ -18098,6 +18267,13 @@ def scrape_weekly_notice(url, ua, name, notice_re, venue, address=None):
     import venue_night_readers as v
     page = fetch_text(url, headers={"User-Agent": ua})[1]
     return _upcoming_nights(v.parse_weekly_notice(page, url, name, notice_re, venue, address, cancelled=_recurring_cancelled(venue)))
+
+
+def scrape_painting_with_a_twist(url, ua, venue, address=None):
+    """A Painting with a Twist studio calendar page (venue_night_readers.py)."""
+    import venue_night_readers as v
+    page = fetch_text(url, headers={"User-Agent": ua})[1]
+    return _upcoming_nights(v.parse_painting_with_a_twist(page, url, venue, address))
 
 
 def scrape_yu_and_me(url, ua, clubs_url):
@@ -18901,10 +19077,12 @@ def scrape_abrons(url, ua, venue="Abrons Arts Center", address="466 Grand St, Ne
         shows = []
         for row in soup.select("ul.ul--rows > li"):
             spans = row.select("h1 span")
-            day = _run_dates(f"{spans[-1].get_text(strip=True)}, {run[1].year}", today) if spans else None
+            # The rows name no year: in a run over New Year, a day past the end belongs to the year before
+            days = [_run_dates(f"{spans[-1].get_text(strip=True)}, {y}", today) for y in (run[1].year, run[0].year)] if spans else []
+            day = next((d for d in days if d and run[0] <= d[0] <= run[1]), None)
             for at in row.select("h2 span"):
                 clock = _stage_clock(at.get_text())
-                if day and clock and today <= day[0] <= run[1]:
+                if day and clock and today <= day[0]:
                     shows.append({**base, "date": _eastern_iso(day[0], clock)})
         events.extend(shows or [_run_event(name, page, run, today, venue, address)])
     if failed:
@@ -20602,6 +20780,13 @@ _ALL_VENUES = [
     {"name": "Voelker Orth Museum (own calendar)", "url": "https://www.vomuseum.org/events", "ua": UA_CHROME, "scraper": scrape_voelker_orth, "default_category": "community"},
     {"name": "Pioneer Works", "url": "https://pioneerworks.org/programs", "ua": UA_CHROME, "scraper": scrape_pioneer_works, "default_category": "art"},
     {"name": "Jackson Heights Insider (Queens events)", "url": "https://jacksonheightsinsider.com/wp-json/tribe/events/v1/events?per_page=50", "ua": UA_CHROME, "scraper": scrape_tribe_events_api, "default_category": "community"},
+    {"name": "82nd Street Partnership (Jackson Heights)", "url": "https://82ndstreet.org/events", "ua": UA_CHROME, "scraper": scrape_squarespace_listing, "default_category": "community",
+     "kwargs": {"venue": "82nd Street Partnership", "address": "37-06 82nd St, Jackson Heights, NY 11372"}},
+    {"name": "D'Antigua Restaurant Bar (Jackson Heights)", "url": "https://www.dantiguanyc.com/events", "ua": UA_CHROME, "scraper": scrape_jsonld, "default_category": "music",
+     "kwargs": {"venue": "D'Antigua Restaurant Bar", "address": "84-16 Northern Blvd, Jackson Heights, NY 11372"}},
+    {"name": "Go Green Brooklyn (Greenpoint & North Brooklyn)", "url": "https://gogreenbk.org/wp-json/tribe/events/v1/events?per_page=50", "ua": UA_CHROME, "scraper": scrape_tribe_events_api, "default_category": "outdoors"},
+    {"name": "North Brooklyn Parks Alliance (Greenpoint)", "url": "https://nbkparks.org/programs-events/", "ua": UA_CHROME, "scraper": scrape_nbk_parks, "default_category": "outdoors"},
+    {"name": "Kettl Greenpoint (tea classes & tastings)", "url": "https://kettl.co/collections/class/products.json?limit=50", "ua": UA_CHROME, "scraper": scrape_kettl_greenpoint, "default_category": "food"},
     {"name": "Industry City", "url": "https://industrycity.com/events/", "ua": UA_CHROME, "scraper": scrape_jsonld, "default_category": "community", "kwargs": {"assume_local_tz": True}},
     {"name": "City Parks Foundation (SummerStage, Marionettes, Playgrounds)", "url": "https://cityparksfoundation.org/calendar/", "ua": UA_CHROME, "scraper": scrape_jsonld, "default_category": "outdoors"},
     {"name": "Fort Greene Park Conservancy", "url": "https://www.fortgreenepark.org/calendar", "ua": UA_CHROME, "scraper": scrape_squarespace_listing, "default_category": "outdoors"},
@@ -21467,6 +21652,10 @@ DIRECT_CALENDARS = [
      "kwargs": {"reader": "animal", "venue": "Animal"}},
     {"name": "Good Room (own page)", "url": "https://goodroombk.com/", "ua": UA_CHROME, "scraper": scrape_nightlife_page, "default_category": "clubbing",
      "kwargs": {"reader": "good_room", "venue": "Good Room"}},
+    {"name": "Eavesdrop (own calendar)", "url": "https://www.eavesdrop.nyc/calendar", "ua": UA_CHROME, "scraper": scrape_nightlife_page, "default_category": "music",
+     "kwargs": {"reader": "eavesdrop", "venue": "Eavesdrop"}},
+    {"name": "Troost (own calendar)", "url": "https://calendar.google.com/calendar/ical/troostlive%40gmail.com/public/basic.ics", "ua": UA_CHROME, "scraper": scrape_ical, "default_category": "music",
+     "kwargs": {"venue": "Troost", "page": "https://troostny.com/calendar/", "address": "1011 Manhattan Ave, Brooklyn, NY 11222"}},
     {"name": "Playhouse Bar (own events page)", "url": "https://www.playhousebar.com/events", "ua": UA_CHROME, "scraper": scrape_nightlife_page, "default_category": "clubbing",
      "kwargs": {"reader": "flyers", "venue": "Playhouse Bar", "address": "100 7th Ave S, New York, NY 10014"}},
     {"name": "Hardware Bar (own events page)", "url": "https://www.hardware-bar.com/events", "ua": UA_CHROME, "scraper": scrape_nightlife_page, "default_category": "clubbing",
@@ -21514,6 +21703,16 @@ DIRECT_CALENDARS = [
                 "venue": "Mona's", "address": "224 Ave B, New York, NY 10009"}},
     {"name": "Mona's Monday bluegrass (Rick Snell)", "url": "https://www.ricksnell.org/monasbluegrass", "ua": UA_CHROME, "scraper": scrape_weekly_notice, "default_category": "music",
      "kwargs": {"name": "Mona's Bluegrass Session", "notice_re": r"you can see me there every (?P<day>\w+day)", "venue": "Mona's", "address": "224 Ave B, New York, NY 10009"}},
+    {"name": "The Stumble Inn Friday DJ (own page)", "url": "https://www.thestumbleinnnyc.com/entertainment/", "ua": UA_CHROME, "scraper": scrape_weekly_notice, "default_category": "clubbing",
+     "kwargs": {"name": "Friday Night Live DJ at The Stumble Inn", "notice_re": r"(?P<day>friday) and saturday nights bring a live dj", "venue": "The Stumble Inn", "address": "1454 2nd Ave, New York, NY 10021"}},
+    {"name": "The Stumble Inn Saturday DJ (own page)", "url": "https://www.thestumbleinnnyc.com/entertainment/#saturday", "ua": UA_CHROME, "scraper": scrape_weekly_notice, "default_category": "clubbing",
+     "kwargs": {"name": "Saturday Night Live DJ at The Stumble Inn", "notice_re": r"friday and (?P<day>saturday) nights bring a live dj", "venue": "The Stumble Inn", "address": "1454 2nd Ave, New York, NY 10021"}},
+    {"name": "Claret Wine Bar Friday live music (own page)", "url": "https://www.claretwinebar.com/", "ua": UA_CHROME, "scraper": scrape_weekly_notice, "default_category": "music",
+     "kwargs": {"name": "Friday Night Live Music at Claret Wine Bar", "notice_re": r"live music on (?P<day>friday) nights", "venue": "Claret Wine Bar", "address": "46-02 Skillman Ave, Sunnyside, NY 11104"}},
+    {"name": "Sean Og's Irish Pub Friday live music (own page)", "url": "https://seanogsirishpub.site/", "ua": UA_CHROME, "scraper": scrape_weekly_notice, "default_category": "music",
+     "kwargs": {"name": "Friday Live Music at Sean Og's Irish Pub", "notice_re": r"enjoy live music on (?P<day>fridays?)", "venue": "Sean Og's Irish Pub", "address": "60-02 Woodside Ave, Woodside, NY 11377"}},
+    {"name": "Painting with a Twist - Forest Hills (own calendar)", "url": "https://www.paintingwithatwist.com/studio/queens-forest-hills/calendar/", "ua": UA_CHROME, "scraper": scrape_painting_with_a_twist, "default_category": "art",
+     "kwargs": {"venue": "Painting with a Twist (Forest Hills)", "address": "97-14 Metropolitan Ave, Forest Hills, NY 11375"}},
     {"name": "Sanger Hall (own calendar)", "url": "https://www.sangerhall.com/calendar", "ua": UA_CHROME, "scraper": scrape_named_squarespace, "default_category": "community",
      "kwargs": {"venue": "Sanger Hall", "address": "48-20 Skillman Ave, Queens, NY 11104",
                 "skip_re": r"^(?:happy hour|brunch vibes|wacky wing|margarita monday|burger & beer)|\bno event\b|^\W*3?\W*$"}},
@@ -22138,6 +22337,54 @@ def scrape_campfire_nyc(url, ua):
     return _dedupe_future(calendar_readers.fetch_campfire_nyc(_post))
 
 
+def _calendar_page(parser):
+    """A scraper for a one-page calendar: fetch it and hand it to calendar_readers.<parser>. A refused page raises,
+    so the source keeps its old events."""
+    def run(url, ua):
+        import calendar_readers
+        page = fetch_text(url, headers={"User-Agent": ua or UA_CHROME})[1]
+        return _dedupe_future(getattr(calendar_readers, parser)(page, base_url=url))
+    run.__name__ = parser.replace("parse_", "scrape_", 1)
+    return run
+
+
+scrape_other_half = _calendar_page("parse_other_half_events")
+scrape_light_industry = _calendar_page("parse_light_industry_calendar")
+scrape_rooftop_films = _calendar_page("parse_rooftop_films")
+scrape_socrates_sculpture_park = _calendar_page("parse_socrates_sculpture_park")
+scrape_jazz_nyc = _calendar_page("parse_jazz_nyc")
+scrape_club_room_nyc = _calendar_page("parse_club_room_nyc")
+scrape_queens_historical_society = _calendar_page("parse_queens_historical_society")
+
+
+def scrape_pickleball_index(url, ua):
+    """The Pickleball Index: each NYC event's own page, which names the club (calendar_readers.py)."""
+    import calendar_readers
+    links = calendar_readers.parse_pickleball_index_links(fetch_text(url, headers={"User-Agent": ua})[1], url)
+    events = [e for e in _fetch_many(links, lambda u: scrape_jsonld(u, ua), workers=3) if e.get("venue")]
+    return _dedupe_future([{**e, "category": "sports"} for e in events], grace_hours=24)
+
+
+def scrape_bridge_and_tunnel_brewery(url, ua):
+    """Bridge and Tunnel Brewery: the calendar its events page embeds (calendar_readers.py)."""
+    import calendar_readers
+    headers = {"User-Agent": ua}
+    frame = BeautifulSoup(fetch_text(url, headers=headers)[1], "html.parser").find("iframe", src=re.compile(r"bt-events", re.I))
+    if not frame:
+        raise RuntimeError("Bridge and Tunnel Brewery: the events page no longer embeds its calendar")
+    page = fetch_text(urljoin(url, frame["src"]), headers=headers)[1]
+    page = re.sub(r'src="data:image/[^"]+"', 'src=""', page)  # megabytes of inline posters
+    return _dedupe_future(calendar_readers.parse_bridge_and_tunnel_brewery(page, base_url=url))
+
+
+def scrape_lpac(url, ua):
+    """LaGuardia Performing Arts Center: each show's own page, which has the times and price (calendar_readers.py)."""
+    import calendar_readers
+    get = lambda u: fetch_text(u, headers={"User-Agent": ua})[1]
+    links = calendar_readers.parse_lpac_links(get(url), url)
+    return _dedupe_future(_fetch_many(links, lambda u: calendar_readers.parse_lpac_show(get(u), u), workers=3))
+
+
 GENERIC_SCRAPERS = {
     "ticketweb_venue": scrape_ticketweb_venue,
     "tribe": scrape_tribe_events_api,
@@ -22169,22 +22416,35 @@ GENERIC_SCRAPERS = {
     "grove34": scrape_grove34,
     "ourhouse": scrape_ourhouse,
     "partiful_venue": scrape_partiful_venue,
+    "other_half": scrape_other_half,
+    "light_industry": scrape_light_industry,
+    "pickleball_index": scrape_pickleball_index,
+    "rooftop_films": scrape_rooftop_films,
+    "socrates_sculpture_park": scrape_socrates_sculpture_park,
+    "jazz_nyc": scrape_jazz_nyc,
+    "club_room_nyc": scrape_club_room_nyc,
+    "queens_historical_society": scrape_queens_historical_society,
+    "bridge_and_tunnel_brewery": scrape_bridge_and_tunnel_brewery,
+    "lpac": scrape_lpac,
 }
 _DISCOVERED_KWARGS = {"venue", "address", "widget_id", "link_re", "skip_text_re", "own_location",
                       "address_fallback", "drop_zero_price", "site_id", "skip_genres", "genre_venues",
-                      "sections", "default_time", "require_time", "max_pages"}
+                      "sections", "default_time", "require_time", "max_pages", "only_nyc"}
 
 
-def _discovered_scraper(scraper, venue_name=None, drop_re=None, links=None, category=None, require_place=False):
+def _discovered_scraper(scraper, venue_name=None, drop_re=None, links=None, category=None, require_place=False,
+                        venue_from_address=False):
     """Wrap a generic engine: name the venue for engines that can't be told it, drop
     entries that aren't events (a 'Thanksgiving' closure notice), and give events whose only
     link is the feed itself (a Google Calendar .ics) a page people can read: links maps a word
     in the event's name to a page ("Prospect Heights" -> that class's page), "" is the default.
     category: what the place puts on, for engines that call every event music or community.
-    require_place: drop an event the calendar gives neither a hall nor an address, for groups that use many places."""
+    require_place: drop an event the calendar gives neither a hall nor an address, for groups that use many places.
+    venue_from_address: a neighbourhood calendar whose entries give only "Bungalow Bar, 377 Beach 92nd St": name
+    the venue from it, or the listing would carry the calendar's name as its venue."""
     drop = re.compile(drop_re) if drop_re else None
     links = {k: v for k, v in (links or {}).items() if str(v).startswith(("http://", "https://"))}
-    if not (venue_name or drop or links or category or require_place):
+    if not (venue_name or drop or links or category or require_place or venue_from_address):
         return scraper
 
     def run(url, ua, **kwargs):
@@ -22194,6 +22454,11 @@ def _discovered_scraper(scraper, venue_name=None, drop_re=None, links=None, cate
                 continue
             if require_place and not (e.get("venue") or e.get("address")):
                 continue
+            if venue_from_address and not e.get("venue"):
+                # "Section 2, Orchard Beach, ..." is one place
+                place = re.sub(r"(?i)^(section \d+),", r"\1", e.get("address") or "").split(",")[0].strip()
+                if place and not re.match(r"\d", place):
+                    e["venue"] = place
             if venue_name and re.match(r"(?:zoom|online|virtual)\b", e.get("venue") or "", re.I):
                 continue  # a Zoom class must not turn into a visit to the building
             if venue_name:
@@ -22225,7 +22490,7 @@ def load_discovered_sources(path=DISCOVERED_SOURCES_FILE):
             continue
         try:
             scraper = _discovered_scraper(scraper, r.get("venue_name"), r.get("drop_re"), r.get("links"),
-                                          r.get("category"), bool(r.get("require_place")))
+                                          r.get("category"), bool(r.get("require_place")), bool(r.get("venue_from_address")))
         except re.error:
             continue
         entry = {"name": r["name"], "url": r["url"], "ua": UA_CHROME, "scraper": scraper,

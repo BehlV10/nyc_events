@@ -29,6 +29,7 @@ import holiday_hub
 import hub_theme
 import kids_hub
 import markets_hub
+import alerts_signup
 import newsletter
 import policy_pages
 import sitemaps
@@ -1436,6 +1437,37 @@ def render_newsletter_page(site_url=None):
 </html>"""
 
 
+def render_alerts_page(site_url=None):
+    """The /alerts/ custom & per-post signup page, in the same shell as /newsletter/."""
+    site_url = site_url or get_site_url()
+    meta = build_seo_meta_tags(alerts_signup.PAGE_TITLE, alerts_signup.PAGE_DESCRIPTION,
+                               f"{alerts_signup.PAGE_SLUG}/", site_url=site_url)
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+{meta}
+{hub_theme.THEME_HEAD_JS}
+<style>{_HUB_CSS}{hub_theme.BASE_CSS}{alerts_signup.PAGE_CSS}</style>
+</head>
+<body>
+<header>
+  <a href="../" class="logo"><span>NYC</span> Fun Events</a>
+  <nav class="hub-nav">
+    {_hub_nav(None)}
+  </nav>
+  {hub_theme.THEME_TOGGLE_HTML}
+</header>
+<main>
+  {alerts_signup.alerts_page_main()}
+</main>
+<footer>{site_footer_links("../")}</footer>
+{hub_theme.THEME_TOGGLE_JS}
+</body>
+</html>"""
+
+
 GUIDE_SLUG = "things-to-do"
 GUIDE_TITLE = "Things to Do in NYC: A Visitor's Guide"
 GUIDE_DESCRIPTION = ("A thorough guide to New York City: what to see in each neighborhood, the big museums, "
@@ -1711,8 +1743,15 @@ def write_seo_files(base_dir, dated, total_events, n_sources, site_url=None, ven
         hw, hood_sitemap = neighborhood_pages.write_neighborhood_pages(base_dir, hoods, site_url, event_index)
         written.extend(hw)
         place_sitemap = list(place_sitemap) + hood_sitemap
+        import neighborhood_v2
+        written.extend(neighborhood_v2.write_v2_neighborhood_pages(base_dir, hoods, site_url))
     except Exception as e:  # noqa: BLE001 - neighbourhood pages are extra; never block the hubs
         print(f"Warning: failed to write neighborhood pages: {e}")
+    try:  # /my-venues/ and the follow buttons' files, from the two sets of pages above
+        import follow_pages
+        written.extend(follow_pages.write_follow_pages(base_dir, venues, hoods, site_url))
+    except Exception as e:  # noqa: BLE001 - following is extra too
+        print(f"Warning: failed to write the follow pages: {e}")
     try:  # one page per event for Google's event results (the cards still link to each source)
         import event_pages
         ew, event_sitemap = event_pages.write_event_pages(base_dir, dated, site_url, pages=event_index)
@@ -1757,6 +1796,11 @@ def write_seo_files(base_dir, dated, total_events, n_sources, site_url=None, ven
     path = os.path.join(base_dir, newsletter.PAGE_SLUG, "index.html")
     with open(path, "w", encoding="utf-8") as f:
         f.write(render_newsletter_page(site_url))
+    written.append(path)
+    os.makedirs(os.path.join(base_dir, alerts_signup.PAGE_SLUG), exist_ok=True)
+    path = os.path.join(base_dir, alerts_signup.PAGE_SLUG, "index.html")
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(render_alerts_page(site_url))
     written.append(path)
     written.extend(policy_pages.write_policy_pages(base_dir, site_url, nav_for=lambda page: _hub_nav(page)))
     os.makedirs(os.path.join(base_dir, GUIDE_SLUG), exist_ok=True)
