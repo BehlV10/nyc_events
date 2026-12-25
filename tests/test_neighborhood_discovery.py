@@ -132,12 +132,13 @@ class NeighborhoodDiscoveryTests(unittest.TestCase):
             SW._save(out + ".progress.json", {SW._key(done): done})
             with mock.patch.object(OSM, "load", return_value=found), mock.patch.object(SW, "probe", probe), \
                     mock.patch.object(SW, "known_coverage", return_value=(set(), set())), \
+                    mock.patch.object(SW.checked_sites, "PATH", os.path.join(d, "checked.json")), \
                     mock.patch.object(sys, "argv", ["sweep", "prospect-park", "--out", out]):
                 SW.main()
             with open(out) as f:
                 self.assertEqual({r["name"]: r["status"] for r in json.load(f)}, {"one": "found", "two": "no calendar"})
             self.assertEqual(calls, ["two"])
-            self.assertEqual(os.listdir(d), ["o.json"])
+            self.assertEqual(sorted(os.listdir(d)), ["checked.json", "o.json"])
 
     def test_chain_website_is_checked_once(self):
         chain = [{"name": f"Cafe {i}", "website": f"https://www.chain.com/store/{i}"} for i in range(8, 13)]

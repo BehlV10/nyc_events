@@ -19,6 +19,7 @@ first:
 
 Hits are written to discovered_sources.json under "pending", which the scrape doesn't read.
 Move each to "sources" after a look (or to "excluded" so it is never suggested again).
+A website that gave no calendar is noted in checked_sites.json and left alone for some months (checked_sites.py).
 Venues with a website but no working engine are listed in the report for a hand-written scraper.
 
 usage:
@@ -843,7 +844,7 @@ def probe(cand, ua, now=None):
         if pages and page_outside_region(pages[0]):
             return {"found": False, "outside": True, "tried": ["home page address is outside the area"]}
     hit = try_candidates(cands, cand, ua, now, tried)
-    return hit or {"found": False, "tried": tried, "links_to": outbound(pages)}
+    return hit or {"found": False, "tried": tried, "links_to": outbound(pages), "reached": bool(pages)}
 
 
 # --- 3b. render: sites whose calendar only appears after JavaScript runs ---------------------
@@ -1133,10 +1134,25 @@ def probe_place(place, ua, now=None, min_events=2):
                 "with_price": sum(1 for e in found if e.get("price")),
                 "sample": [{"name": e.get("name"), "date": e.get("date"), "url": e.get("url")} for e in found[:6]],
                 "tried": tried}
-    return {"found": False, "tried": tried, "links_to": outbound(pages)}
+    return {"found": False, "tried": tried, "links_to": outbound(pages), "reached": bool(pages)}
+
+
+def record_checked(checked, results):
+    """Note every website that was opened and gave no calendar, so the next run leaves it alone for a while."""
+    import checked_sites
+    looks = []
+    for c in results:
+        p = c.get("probe") or {}
+        if c.get("website") and (p.get("found") or "reached" in p):  # not one that crashed or is out of town
+            looks.append((c["website"], None if p.get("found") else
+                          checked_sites.outcome(c["website"], p["reached"], bool(p.get("links_to")))))
+    n = checked.record_all(looks)
+    checked.save()
+    return n
 
 
 def main_osm_kinds(args):
+    import checked_sites
     import scrapers
     kinds = [k.strip() for k in args.osm_kinds.split(",") if k.strip()]
     bad = [k for k in kinds if k not in OSM_KINDS]
@@ -1147,7 +1163,13 @@ def main_osm_kinds(args):
     known |= {_domain(r.get("from_website") or r.get("url")) for rows in load_discovered().values() for r in rows}
     known_urls = {v.get("url") for v in _city_sources()}
     places = [p for p in osm_kind_places(kinds) if _domain(p["website"]) not in known
-              and (not p["coords"] or _in_region(p["coords"]))][:args.top]
+              and (not p["coords"] or _in_region(p["coords"]))]
+    checked = checked_sites.CheckedSites()
+    if not args.recheck:
+        before = len(places)
+        places = [p for p in places if not checked.not_due(p["website"])]
+        print(f"{before - len(places)} checked lately, left alone (--recheck looks again)", flush=True)
+    places = places[:args.top]
     print(f"{len(places)} {'/'.join(kinds)} with a website we don't read yet; probing...", flush=True)
     results = []
     with concurrent.futures.ThreadPoolExecutor(args.workers) as pool:
@@ -1173,6 +1195,7 @@ def main_osm_kinds(args):
         json.dump(results, f, indent=1, default=str)
     print(f"Report: {args.report}")
     if not args.dry_run:
+        print(f"Noted {record_checked(checked, results)} sites in checked_sites.json")
         print(f"Added {add_pending(results)} to {os.path.basename(DISCOVERED_FILE)} (pending)")
     return 0
 
@@ -1191,6 +1214,8 @@ def main(argv=None):
                     help="also read AllEvents' topic pages for the city (cached a day) as one more aggregator: "
                          "its venues are leads for direct calendars, never listings")
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--recheck", action="store_true",
+                    help="look again at sites that gave nothing lately (checked_sites.json)")
     ap.add_argument("--workers", type=int, default=12)
     ap.add_argument("--render", type=int, default=0, metavar="N",
                     help="render the N busiest sites no reader could handle in headless Chromium (0 = off; needs playwright)")
@@ -1202,6 +1227,7 @@ def main(argv=None):
     args.report = args.report or os.path.join(ROOT, ".cache", f"venue_discovery{tag}.md")
     args.json_out = args.json_out or os.path.join(ROOT, ".cache", f"venue_discovery{tag}.json")
 
+    import checked_sites
     import scrapers
     if args.osm_kinds:
         return main_osm_kinds(args)
@@ -1261,6 +1287,14 @@ def main(argv=None):
     for i, c in enumerate(extra, len(top) + 1):
         c["rank"] = i
     top = top + extra
+    checked = checked_sites.CheckedSites()
+    if not args.recheck:   # a ticket-platform page is still worth reading; the venue's own site isn't opened
+        before = len(top)
+        top = [c for c in top if c["direct"] or not checked.not_due(c["website"])]
+        for c in top:
+            if c["website"] and checked.not_due(c["website"]):
+                c["website"] = None
+        print(f"{before - len(top)} venues' sites were checked lately, left alone (--recheck looks again)", flush=True)
     todo = [c for c in top if c["website"] or c["direct"]]
     print(f"{len(todo)} with a website or ticket-platform page; probing...", flush=True)
     with concurrent.futures.ThreadPoolExecutor(args.workers) as pool:
@@ -1307,6 +1341,7 @@ def main(argv=None):
         json.dump([{**c, "domains": dict(c["domains"])} for c in top], f, indent=1, default=str)
     print(f"Report: {args.report}")
     if not args.dry_run:
+        print(f"Noted {record_checked(checked, top)} sites in checked_sites.json")
         print(f"Added {add_pending(top)} to {os.path.basename(DISCOVERED_FILE)} (pending)")
     return 0
 

@@ -12,8 +12,9 @@ shows up on Eventbrite, Luma or AllEvents stays invisible to it. This starts fro
   3. Probe: the rest go through discover_venues.candidates() (embedded ticket widgets, the
      WordPress Events Calendar, Squarespace, JSON-LD, iCal, plain-HTML calendars) plus a few
      signals it doesn't follow: Google Calendar embeds (read as iCal), Luma, Viewcy, Instagram.
+     A site that gave nothing last time is left alone until it is due again: see checked_sites.py.
   4. Report: JSON with one row per place: covered / found (engine, url, upcoming count, sample) /
-     signals only / no calendar / no website / unreachable. Nothing is added to the scrape:
+     signals only / no calendar / no website / refused / unreachable / checked before / set aside. Nothing is added to the scrape:
      hits go into discovered_sources.json by hand after a look.
 
 usage:
@@ -21,7 +22,7 @@ usage:
   python3 scripts/sweep_neighbourhood.py queens --out /tmp/queens.json --workers 6
 
 Probed websites are kept in OUT.progress.json until the sweep is done, so running the same command
-again after an interruption carries on from there.
+again after an interruption carries on from there. What a sweep learns goes into checked_sites.json: commit it.
 """
 import argparse
 import concurrent.futures
@@ -35,6 +36,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+import checked_sites  # noqa: E402
 import discover_venues as dv  # noqa: E402
 import osm_places  # noqa: E402
 
@@ -172,7 +174,7 @@ def probe(place):
         row.update(status="unreachable", error=f"{type(ex).__name__}")
         return row
     if not seen:
-        row.update(status="unreachable")
+        row.update(status=checked_sites.outcome(site, False))
         return row
     sig = signals(seen)
     engines = dv._engines()
@@ -192,7 +194,8 @@ def probe(place):
                        sample=[f"{e.get('date', '')[:16]} {e.get('name', '')[:60]}" for e in found[:5]])
             break
     else:
-        row["status"] = "signals" if sig else "no calendar"
+        result = checked_sites.outcome(site, True, bool(sig))
+        row["status"] = "signals" if result == "links only" else result
     if sig:
         row["signals"] = sig
     row["outbound"] = dv.outbound(seen)
@@ -238,11 +241,36 @@ def _one_per_chain(todo):
     return keep, rows
 
 
+def set_aside():
+    """Domains excluded by hand or waiting for a decision in discovered_sources.json."""
+    d = dv.load_discovered()
+    found = {dv._domain(r.get("from_website") or r.get("url")) for k in ("excluded", "pending") for r in d[k]}
+    return {x for x in found if x and not dv._skip_domain(x)}
+
+
+def _leave_alone(todo, checked, aside, recheck=False):
+    """(places to probe, rows for the sites that were set aside by hand or, unless recheck, looked at lately)"""
+    keep, rows = [], []
+    for p in todo:
+        last = None if recheck else checked.not_due(p["website"])
+        if dv._domain(p["website"]) in aside:
+            rows.append({**p, "status": "set aside"})
+        elif last:
+            rows.append({**p, "status": "checked before", "last": last, "next_look": checked.next_look(last).isoformat()})
+        else:
+            keep.append(p)
+    return keep, rows
+
+
+_RESULT = {"signals": "links only", "found": None}
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("area", choices=sorted(AREAS) + sorted(GROUPS))
     ap.add_argument("--out", required=True)
     ap.add_argument("--workers", type=int, default=6)
+    ap.add_argument("--recheck", action="store_true", help="look again at sites checked lately")
     args = ap.parse_args()
     areas = GROUPS.get(args.area, [args.area])
     progress_path = args.out + ".progress.json"
@@ -267,17 +295,24 @@ def main():
             todo.append(p)
     todo, shared = _one_per_chain(todo)
     rows += shared + [probed[_key(p)] for p in todo if _key(p) in probed]
+    looked = [probed[_key(p)] for p in todo if _key(p) in probed]
     todo = [p for p in todo if _key(p) not in probed]
+    checked = checked_sites.CheckedSites()
+    todo, left = _leave_alone(todo, checked, set_aside(), args.recheck)
+    rows += left
     print(f"{len(allp)} places: {len(rows)} need no check or have had one, probing {len(todo)}", file=sys.stderr)
     with concurrent.futures.ThreadPoolExecutor(max_workers=args.workers) as pool:
         for i, row in enumerate(pool.map(probe, todo), 1):
             rows.append(row)
+            looked.append(row)
             probed[_key(row)] = row
             if i % 20 == 0:
                 _save(progress_path, probed)
                 print(f"  probed {i}/{len(todo)}", file=sys.stderr)
     rows.sort(key=lambda r: (r["area"], r["status"], r["name"].lower()))
     _save(args.out, rows)
+    checked.record_all((r["website"], _RESULT.get(r["status"], r["status"])) for r in looked)
+    checked.save()
     counts = {}
     for r in rows:
         counts[r["status"]] = counts.get(r["status"], 0) + 1
