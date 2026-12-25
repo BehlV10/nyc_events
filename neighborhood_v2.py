@@ -74,6 +74,12 @@ _V2_CSS = """
     display:flex; flex-direction:column; gap:6px; min-height:218px; }
   #hood[data-arch="zine"] .hood-map-card { border:2px solid var(--hood-rule); box-shadow:3px 3px 0 var(--hood-accent); }
   .hood-svg { width:100%; height:176px; display:block; }
+  .hood-svg .ctx { fill:color-mix(in srgb, var(--fg) 5%, var(--card)); stroke:color-mix(in srgb, var(--fg) 24%, var(--card)); stroke-width:.8; stroke-linejoin:round; }
+  .hood-svg [data-map-add] { cursor:pointer; }
+  .hood-svg a.ctx:hover, .hood-svg a.ctx:focus-visible { fill:color-mix(in srgb, var(--hood-accent, var(--accent)) 26%, var(--card)); }
+  .hood-svg .here, .hood-svg circle { pointer-events:none; }
+  .hood-svg [data-map-area] { pointer-events:auto; }
+  .ctx-name { font:600 7px var(--hood-mono); text-anchor:middle; fill:var(--muted); pointer-events:none; paint-order:stroke; stroke:var(--card); stroke-width:2px; stroke-linejoin:round; }
   .hood-map-cap { display:flex; justify-content:space-between; gap:8px; font-family:var(--hood-mono);
     font-size:10.5px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); }
 
@@ -384,6 +390,39 @@ function centroid(polys){
   polys.forEach(function(r){r.forEach(function(p){sx+=p[0];sy+=p[1];n++;});});
   return n?[sx/n,sy/n]:[-73.95,40.72];
 }
+// What's around the neighborhoods on the map, faintly and by name (surroundings_svg() in neighborhood_themes.py: keep in step)
+function around(active,proj,unproj,W,H,taken){
+  var a=unproj(0,H), b=unproj(W,0), S=shapes.hoods, cells={}, used={}, out='', names='';
+  function box(s){var h=S[s]; if(!h.bb){h.bb=[999,999,-999,-999]; h.p.forEach(function(r){r.forEach(function(p){h.bb=[Math.min(h.bb[0],p[0]),Math.min(h.bb[1],p[1]),Math.max(h.bb[2],p[0]),Math.max(h.bb[3],p[1])];});});} return h.bb;}
+  function hit(s,p){
+    var q=box(s); if(p[0]<q[0]||p[0]>q[2]||p[1]<q[1]||p[1]>q[3]) return false;
+    return S[s].p.some(function(r){var c=false; for(var i=0,j=r.length-1;i<r.length;j=i++) if((r[i][1]>p[1])!==(r[j][1]>p[1])&&p[0]<(r[j][0]-r[i][0])*(p[1]-r[i][1])/(r[j][1]-r[i][1])+r[i][0]) c=!c; return c;});
+  }
+  function ours(p){return active.some(function(s){return hit(s,p);});}
+  var seen=Object.keys(S).filter(function(s){var q=box(s); return active.indexOf(s)<0&&q[0]<b[0]&&q[2]>a[0]&&q[1]<b[1]&&q[3]>a[1];});
+  seen.slice().reverse().forEach(function(s){
+    var h=S[s], d=h.p.map(function(r){return 'M'+r.map(function(p){return proj(p).join(',');}).join('L')+'Z';}).join('');
+    out+=h.t?'<a href="../'+esc(s)+'/" class="ctx" tabindex="-1" data-map-add="'+esc(s)+'" data-name="'+esc(h.n)+'" data-short="'+esc(h.t)+'"><title>'+esc(h.n)+'</title><path d="'+d+'"/></a>':'<path class="ctx" d="'+d+'"/>';
+  });
+  function owner(x,y){var at=unproj(x,y); if(ours(at)) return ''; for(var i=0;i<seen.length;i++) if(hit(seen[i],at)) return seen[i]; return null;}   // '': one of ours, null: water
+  for(var x=6;x<W;x+=12) for(var y=6;y<H;y+=12){var o=owner(x,y); if(o) (cells[o]=cells[o]||[]).push([x,y]);}
+  var n0=taken.length;
+  Object.keys(cells).sort(function(m,n){return cells[n].length-cells[m].length;}).forEach(function(s){
+    var spots=cells[s], h=S[s], mx=0, my=0; if(spots.length<5||taken.length-n0>=14||!h.t) return;
+    spots.forEach(function(p){mx+=p[0]/spots.length; my+=p[1]/spots.length;});
+    function far(p){return Math.pow(p[0]-mx,2)+Math.pow(p[1]-my,2);}
+    spots.sort(function(p,q){return far(p)-far(q);});
+    // The full name if it stays inside its area (or runs over water), else a nickname such as LES or LIC
+    [[h.s,true],[h.k||h.s,false]].some(function(l){
+      var text=l[0], half=text.length*2.15+2; if(used[text]||(text===h.s&&spots.length<9)) return false;
+      return spots.some(function(p){
+        if(p[0]-half<2||p[0]+half>W-2||p[1]<10||p[1]>H-6||taken.some(function(t){return Math.abs(p[0]-t[0])<half+t[2]&&Math.abs(p[1]-t[1])<11;})) return false;
+        if([-1,-.6,-.3,0,.3,.6,1].some(function(k){var o=owner(p[0]+k*half,p[1]); return o===''||(l[1]&&o&&o!==s);})) return false;
+        used[text]=1; taken.push([p[0],p[1],half]); names+='<text class="ctx-name" x="'+p[0]+'" y="'+(p[1]+2)+'">'+esc(text.toUpperCase())+'</text>'; return true;});
+    });
+  });
+  return [out,names];
+}
 function renderComboSVG(want){
   if(!heroMap||!shapes||!shapes.hoods) return;
   var active=want.filter(function(s){return shapes.hoods[s]&&shapes.hoods[s].p;});
@@ -408,10 +447,19 @@ function renderComboSVG(want){
     active.forEach(function(s){shapes.hoods[s].p.forEach(exp);});
   }
   var cosLat=Math.cos(((y0+y1)/2)*Math.PI/180), dx=Math.max((x1-x0)*cosLat,0.004), dy=Math.max(y1-y0,0.004);
-  var sc=Math.min((W-PAD*2)/dx,(H-PAD*2)/dy), ox=(W-dx*sc)/2, oy=(H-dy*sc)/2;
+  var zoom=active.length>1?.76:.62;   // the rest of the map shows what's around
+  var sc=adj?Math.min(W*zoom/dx,H*zoom/dy):Math.min((W-PAD*2)/dx,(H-PAD*2)/dy), ox=(W-dx*sc)/2, oy=(H-dy*sc)/2;
   function proj(p){return [(ox+(p[0]-x0)*cosLat*sc).toFixed(1),(H-oy-(p[1]-y0)*sc).toFixed(1)];}
+  function unproj(x,y){return [x0+(x-ox)/(cosLat*sc),y0+(H-oy-y)/sc];}
   function pathOf(r){return 'M'+r.map(function(p){return proj(p).join(',');}).join('L')+'Z';}
-  var svg='<svg class="hood-svg" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Combined neighborhoods map">';
+  var svg='<svg class="hood-svg" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Map of these neighborhoods'+(adj?' and the ones around them':'')+'">', near=['',''];
+  // A name wider than its own area gives way to a nickname
+  function nameOf(s){var h=shapes.hoods[s], xs=[], t=areaShort(s); h.p.forEach(function(r){r.forEach(function(p){xs.push(+proj(p)[0]);});}); return !labels[s]&&h.k&&t.length*5.2>Math.max.apply(null,xs)-Math.min.apply(null,xs)?h.k:t;}
+  if(adj){
+    near=around(active,proj,unproj,W,H,active.length<2?[]:active.map(function(s){var c=proj(centroid(shapes.hoods[s].p)); return [+c[0],+c[1]-3,nameOf(s).length*2.6+2];}));
+    svg+=near[0];
+    active.forEach(function(s){shapes.hoods[s].p.forEach(function(r){svg+='<path class="here" d="'+pathOf(r)+'" fill="var(--card)"/>';});});
+  }
   if(!adj&&shapes.boroughs){
     Object.keys(shapes.boroughs).forEach(function(b){shapes.boroughs[b].forEach(function(r){
       svg+='<path d="'+pathOf(r)+'" fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".15" stroke-width=".7"/>';
@@ -422,7 +470,7 @@ function renderComboSVG(want){
   active.forEach(function(s){
     var col=areaColor(s), dim=focusArea&&focusArea!==s&&focusArea!=='border';
     shapes.hoods[s].p.forEach(function(r){
-      svg+='<path d="'+pathOf(r)+'" fill="'+col+'" fill-opacity="'+(dim?'.06':'.18')+'" stroke="'+col+'" stroke-width="'+(adj?'2':'1.5')+'" stroke-linejoin="round" style="cursor:pointer" data-map-area="'+esc(s)+'"/>';
+      svg+='<path d="'+pathOf(r)+'" fill="'+col+'" fill-opacity="'+(dim?'.06':'.18')+'" stroke="'+col+'" stroke-width="'+(adj?'2':'1.5')+'" stroke-linejoin="round" '+(active.length>1?'style="cursor:pointer" data-map-area="'+esc(s)+'"':'class="here"')+'/>';
     });
   });
   pinPts.forEach(function(p){
@@ -432,10 +480,10 @@ function renderComboSVG(want){
   if(active.length>1){
     active.forEach(function(s){
       var pt=proj(centroid(shapes.hoods[s].p));
-      svg+='<text x="'+pt[0]+'" y="'+pt[1]+'" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="8.5" font-weight="600" fill="var(--fg)" style="pointer-events:none;text-shadow:0 1px 3px var(--bg),0 -1px 3px var(--bg)">'+esc(areaShort(s).toUpperCase())+'</text>';
+      svg+='<text x="'+pt[0]+'" y="'+pt[1]+'" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="8.5" font-weight="600" fill="var(--fg)" style="pointer-events:none;text-shadow:0 1px 3px var(--bg),0 -1px 3px var(--bg)">'+esc(nameOf(s).toUpperCase())+'</text>';
     });
   }
-  svg+='</svg><div class="hood-map-cap"><span>'+(active.length>1?(adj?'Stitched neighborhoods':'Cross-city corridor'):'Neighborhood footprint')+'</span><span>'+pinPts.length+' venue'+(pinPts.length===1?'':'s')+' mapped</span></div>';
+  svg+=near[1]+'</svg><div class="hood-map-cap"><span>'+(adj?'Pick an area to add it':'Cross-city corridor')+'</span><span>'+pinPts.length+' venue'+(pinPts.length===1?'':'s')+' mapped</span></div>';
   heroMap.innerHTML=svg;
   heroMap.querySelectorAll('[data-map-area]').forEach(function(p){
     p.addEventListener('click',function(){
@@ -678,11 +726,27 @@ function reddit(){
 }
 if(rdBtn) rdBtn.addEventListener('click',reddit);
 
-document.querySelectorAll('.chip.near').forEach(function(a){
+// An area picked on the map: the same as its chip, which is made if the page didn't come with one
+var mixAdd=null;
+if(heroMap) heroMap.addEventListener('click',function(ev){
+  var a=ev.target.closest('[data-map-add]'); if(!a||ev.metaKey||ev.ctrlKey||ev.shiftKey) return;
+  ev.preventDefault();
+  var s=a.getAttribute('data-map-add'); if(slugs().indexOf(s)>=0) return;
+  if(mix){mixAdd(s); return;}
+  var chip=document.querySelector('.chip.near[data-slug="'+s+'"]');
+  if(!chip){
+    names[s]=a.getAttribute('data-name'); short[s]=a.getAttribute('data-short');
+    chip=document.createElement('a'); chip.className='chip near'; chip.href='../'+s+'/'; chip.setAttribute('data-slug',s); chip.textContent='+ '+names[s];
+    var more=document.getElementById('hood-more'); more.parentNode.insertBefore(chip,more); nearChip(chip);
+  }
+  chip.click();
+});
+document.querySelectorAll('.chip.near').forEach(nearChip);
+function nearChip(a){
   a.setAttribute('role','button'); a.setAttribute('aria-pressed','false');
   a.addEventListener('click',function(ev){ev.preventDefault(); var s=a.getAttribute('data-slug'), i=on.indexOf(s);
     if(i<0) on.push(s); else on.splice(i,1); a.setAttribute('aria-pressed',i<0?'true':'false'); draw();});
-});
+}
 document.querySelectorAll('.chip.f').forEach(function(b){
   b.addEventListener('click',function(){
     var k=b.getAttribute('data-k'), v=b.getAttribute('data-v');
@@ -723,6 +787,7 @@ function startMix(){
     if(on.length&&!list.children.length) countEl.textContent='Loading events\u2026';
     draw();
   }
+  mixAdd=function(s){on.push(s); edited=true; note.textContent=''; show();};
   function pick(v){
     if(!v.trim()) return;
     var had=on.length;
@@ -887,7 +952,7 @@ def render_v2_page(n, hoods, site_url=None):
     )
     kicker_html = f'<div class="hood-kicker">{"".join(kicker_parts)}</div>' if kicker_parts else ""
     deck_html = f'<p class="hood-deck">{escape(theme["deck"])}</p>' if theme["deck"] else ""
-    hero_map_html = T.hero_svg(slug, rows)
+    hero_map_html = T.hero_svg(slug, rows, hoods)
     more = (f" The busiest days show the first {N.PER_DAY}; the calendar has them all." if total > len(shown) else "")
     count = (f"{total:,} event{'s' if total != 1 else ''} in the next {N.NEIGHBORHOOD_DAYS} days." if shown else
              "Nothing listed here in the next week yet. The calendar updates twice a day.")
