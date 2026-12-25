@@ -2436,6 +2436,278 @@
       "default_category": "music",
       "added": "2026-12-25",
       "check": "Citywide sweep. Trivia comes from the trivia leagues; football on TV is left out"
+    },
+    {
+      "name": "International Center of Photography (own calendar)",
+      "venue": "International Center of Photography",
+      "url": "https://www.icp.org/events",
+      "scraper": "icp",
+      "kwargs": {},
+      "drop_re": "(?i)\\binfinity awards\\b",
+      "category": "art",
+      "default_category": "art",
+      "added": "2026-12-25",
+      "check": "Second look at the citywide sweep. Its school's admissions sessions and online-only events are left out"
+    },
+    {
+      "name": "Museum of Arts and Design (own calendar)",
+      "venue": "Museum of Arts and Design",
+      "url": "https://www.madmuseum.org/calendar?t=All",
+      "scraper": "mad_museum",
+      "kwargs": {},
+      "category": "art",
+      "default_category": "art",
+      "added": "2026-12-25",
+      "check": "Second look at the citywide sweep. Courses of several weeks are left out"
+    },
+    {
+      "name": "Signature Theatre (own calendar)",
+      "venue": "Signature Theatre",
+      "url": "https://signaturetheatre.org/calendar/",
+      "scraper": "signature_theatre",
+      "kwargs": {},
+      "category": "theater",
+      "default_category": "theater",
+      "added": "2026-12-25",
+      "check": "Second look at the citywide sweep"
+    },
+    {
+      "name": "The Chocolate Factory Theater (own calendar)",
+      "venue": "The Chocolate Factory Theater",
+      "url": "https://chocolatefactorytheater.org/events/",
+      "scraper": "chocolate_factory",
+      "kwargs": {},
+      "category": "theater",
+      "default_category": "theater",
+      "added": "2026-12-25",
+      "check": "Second look at the citywide sweep"
+    },
+    {
+      "name": "Martha Graham Center (own calendar)",
+      "venue": "Martha Graham Center",
+      "url": "https://marthagraham.org/studioseries",
+      "scraper": "graham_studio",
+      "kwargs": {},
+      "category": "theater",
+      "default_category": "theater",
+      "added": "2026-12-25",
+      "check": "Second look at the citywide sweep. Studio Series only; the company tours elsewhere"
+    },
+    {
+      "name": "Asia Society (own calendar)",
+      "venue": "Asia Society",
+      "url": "https://asiasociety.org/new-york/events",
+      "scraper": "asia_society",
+      "kwargs": {},
+      "default_category": "art",
+      "added": "2026-12-25",
+      "check": "Second look at the citywide sweep"
+    },
+    {
+      "name": "The Africa Center (own calendar)",
+      "venue": "The Africa Center",
+      "url": "https://theafricacenter.org/programs",
+      "scraper": "africa_center",
+      "kwargs": {},
+      "default_category": "art",
+      "added": "2026-12-25",
+      "check": "Second look at the citywide sweep"
+    },
+    {
+      "name": "Hudson River Park (own calendar)",
+      "venue": "Hudson River Park",
+      "url": "https://hudsonriverpark.org/visit/events/",
+      "scraper": "hudson_river_park",
+      "kwargs": {},
+      "drop_re": "(?i)\\bboard of directors\\b|\\badvisory council\\b",
+      "default_category": "community",
+      "added": "2026-12-25",
+      "check": "Second look at the citywide sweep. Every pier; busiest from May to October"
+    },
+    {
+      "name": "AKC Museum of the Dog (own calendar)",
+      "venue": "AKC Museum of the Dog",
+      "url": "https://museumofthedog.org/events-and-education/calendar/",
+      "scraper": "museum_of_the_dog",
+      "kwargs": {},
+      "drop_re": "(?i)\\bspecial hours\\b|\\bclosed\\b|\\bmember",
+      "default_category": "family",
+      "added": "2026-12-25",
+      "check": "Second look at the citywide sweep"
+    },
+    {
+      "name": "Print Center New York (own calendar)",
+      "venue": "Print Center New York",
+      "url": "https://www.printcenternewyork.org/public-programs",
+      "scraper": "squarespace_page",
+      "kwargs": {
+        "venue": "Print Center New York",
+        "address": "535 W 24th St, New York, NY 10011"
+      },
+      "drop_re": "(?i)^members event",
+      "category": "art",
+      "default_category": "art",
+      "added": "2026-12-25",
+      "check": "Second look at the citywide sweep. Members' tours are left out"
+    },
+    {
+      "name": "The 8th Floor (own calendar)",
+      "venue": "The 8th Floor",
+      "url": "https://www.the8thfloor.org/newevents",
+      "scraper": "squarespace_page",
+      "kwargs": {
+        "venue": "The 8th Floor",
+        "address": "17 W 17th St, New York, NY 10011"
+      },
+      "category": "art",
+      "default_category": "art",
+      "added": "2026-12-25",
+      "check": "Second look at the citywide sweep"
+    },
+    {
+      "name": "440 Gallery (own calendar)",
+      "venue": "440 Gallery",
+      "url": "https://440gallery.com/new-events",
+      "scraper": "squarespace_page",
+      "kwargs": {
+        "venue": "440 Gallery",
+        "address": "440 6th Ave, Brooklyn, NY 11215"
+      },
+      "drop_re": "(?i)\\bzoom\\b",
+      "category": "art",
+      "default_category": "art",
+      "added": "2026-12-25",
+      "check": "Second look at the citywide sweep"
+    },
+    {
+      "name": "EFA Robert Blackburn Printmaking Workshop (own calendar)",
+      "venue": "EFA Robert Blackburn Printmaking Workshop",
+      "url": "https://www.rbpmw-efanyc.org/events-1",
+      "scraper": "squarespace_page",
+      "kwargs": {
+        "venue": "EFA Robert Blackburn Printmaking Workshop",
+        "address": "323 W 39th St, New York, NY 10018",
+        "own_location": true
+      },
+      "category": "art",
+      "default_category": "art",
+      "added": "2026-12-25",
+      "check": "Second look at the citywide sweep. Its other events page lists shows since 2016 without a year"
+    },
+    {
+      "name": "Ki Smith Gallery (own calendar)",
+      "venue": "Ki Smith Gallery",
+      "url": "https://www.kismithgallery.com/events-2",
+      "scraper": "wix",
+      "kwargs": {
+        "venue": "Ki Smith Gallery",
+        "address": "170 Forsyth St, New York, NY 10002"
+      },
+      "category": "art",
+      "default_category": "art",
+      "added": "2026-12-25",
+      "check": "Second look at the citywide sweep"
+    },
+    {
+      "name": "Producers' Club (own calendar)",
+      "venue": "Producers' Club",
+      "url": "https://producersclub.com/",
+      "scraper": "jsonld",
+      "kwargs": {
+        "venue": "Producers' Club",
+        "address": "358 W 44th St, New York, NY 10036"
+      },
+      "category": "film",
+      "default_category": "film",
+      "added": "2026-12-25",
+      "check": "Second look at the citywide sweep. Movie Night only; its open mics come from Meetup"
+    },
+    {
+      "name": "Brooklyn Seltzer Museum (own calendar)",
+      "venue": "Brooklyn Seltzer Museum",
+      "url": "https://brooklynseltzermuseum.org/events/",
+      "scraper": "html_cards",
+      "kwargs": {
+        "venue": "Brooklyn Seltzer Museum",
+        "address": "474 Hemlock St, Brooklyn, NY 11208"
+      },
+      "drop_re": "(?i)\\bseltzerfest\\b",
+      "category": "community",
+      "default_category": "community",
+      "added": "2026-12-25",
+      "check": "Second look at the citywide sweep. SeltzerFest is held in Industry City, so it is left out here"
+    },
+    {
+      "name": "Quick Eternity (own calendar)",
+      "venue": "Quick Eternity",
+      "url": "https://www.quicketernity.nyc/calendar",
+      "scraper": "squarespace_page",
+      "kwargs": {
+        "venue": "Quick Eternity",
+        "address": "22 Peck Slip, New York, NY 10038"
+      },
+      "drop_re": "(?i)\\bclosed\\b|\\bprivate\\b",
+      "default_category": "community",
+      "added": "2026-12-25",
+      "check": "Second look at the citywide sweep"
+    },
+    {
+      "name": "Althea's Hideaway (own calendar)",
+      "venue": "Althea's Hideaway",
+      "url": "https://www.altheasrooftop.com/events",
+      "scraper": "squarespace_page",
+      "kwargs": {
+        "venue": "Althea's Hideaway",
+        "address": "603 W 44th St, New York, NY 10036"
+      },
+      "drop_re": "(?i)^(?:NYE|surprise guest)$|\\bprivate\\b|\\bclosed\\b",
+      "category": "clubbing",
+      "default_category": "clubbing",
+      "added": "2026-12-25",
+      "check": "Second look at the citywide sweep. Its New Year's Eve and guest nights are already listed from Posh and Dice"
+    },
+    {
+      "name": "Ngatso (own calendar)",
+      "venue": "Ngatso",
+      "url": "https://www.ngatso.com/events",
+      "scraper": "squarespace_page",
+      "kwargs": {
+        "venue": "Ngatso",
+        "address": "39-08 63rd St, Woodside, NY 11377",
+        "own_location": true
+      },
+      "category": "community",
+      "default_category": "community",
+      "added": "2026-12-25",
+      "check": "Second look at the citywide sweep. Tibetan community events around Queens; each names its hall"
+    },
+    {
+      "name": "Spitfire Cheese & Sundry (own calendar)",
+      "venue": "Spitfire Cheese & Sundry",
+      "url": "https://www.spitfirecheese.com/events-data",
+      "scraper": "squarespace_page",
+      "kwargs": {
+        "venue": "Spitfire Cheese & Sundry",
+        "address": "927 8th Ave, New York, NY 10019"
+      },
+      "category": "food",
+      "default_category": "food",
+      "added": "2026-12-25",
+      "check": "Second look at the citywide sweep"
+    },
+    {
+      "name": "Citrico Cafe (own calendar)",
+      "venue": "Citrico Cafe",
+      "url": "https://www.citricocafe.com/events",
+      "scraper": "wix",
+      "kwargs": {
+        "venue": "Citrico Cafe",
+        "address": "32-90 36th St, Long Island City, NY 11106"
+      },
+      "category": "nightlife",
+      "default_category": "nightlife",
+      "added": "2026-12-25",
+      "check": "Second look at the citywide sweep"
     }
   ],
   "pending": [
