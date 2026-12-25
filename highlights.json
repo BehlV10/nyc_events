@@ -12607,5 +12607,29 @@
     "start_date": "2027-01-03",
     "expires": "2027-01-03",
     "note": "Explore the park's wooded trails at dusk with rangers on the lookout for owls and other nocturnal wildlife."
+  },
+  {
+    "id": "dec26-astronomy-the-winter-sky-2",
+    "match": {
+      "name_contains": "nyc parks",
+      "venue_contains": "inwood hill park west 218th st"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-26",
+    "expires": "2026-12-26",
+    "note": "Bundle up and join Urban Park Rangers to spot winter constellations and deep-sky objects away from Midtown's glare."
+  },
+  {
+    "id": "dec26-kwanzaa-unity-in-the-com-2",
+    "match": {
+      "name_contains": "5th annual kwanzaa celebration! unity in the commu",
+      "venue_contains": "central family life center"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-26",
+    "expires": "2026-12-26",
+    "note": "Kick off the first night of Kwanzaa with a free neighborhood gathering celebrating Umoja (Unity) on Staten Island."
   }
 ]

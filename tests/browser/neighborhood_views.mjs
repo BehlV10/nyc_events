@@ -1,0 +1,94 @@
+// Headless-Chrome check of the breakdown, Side by side and standouts on /neighborhoods-v2/ (tests/test_neighborhood_views.py).
+//   node tests/browser/neighborhood_views.mjs <chrome> <site root url> <cdp_port>
+import { spawn } from "node:child_process";
+
+const [,, chromePath, url, port] = process.argv;
+const chrome = spawn(chromePath, ["--headless=new", "--no-sandbox", `--remote-debugging-port=${port}`,
+  `--user-data-dir=${process.env.TMPDIR || "/tmp"}/hood-views-${port}`, "--no-first-run", "about:blank"], { stdio: "ignore" });
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const done = (out, code = 0) => { console.log(JSON.stringify(out)); chrome.kill(); process.exit(code); };
+setTimeout(() => done({ error: "timeout" }, 1), 45000);
+
+let targets;
+for (let i = 0; i < 80 && !targets; i++) {
+  try { targets = await (await fetch(`http://127.0.0.1:${port}/json`)).json(); } catch { await sleep(250); }
+}
+if (!targets) done({ error: "chrome did not start" }, 1);
+const ws = new WebSocket(targets.find(t => t.type === "page").webSocketDebuggerUrl);
+await new Promise(r => (ws.onopen = r));
+let id = 0;
+const pending = new Map(), pageErrors = [];
+ws.onmessage = m => {
+  const d = JSON.parse(m.data);
+  if (d.method === "Runtime.exceptionThrown") pageErrors.push(d.params?.exceptionDetails?.exception?.description || d.params?.exceptionDetails?.text || "error");
+  if (pending.has(d.id)) { pending.get(d.id)(d); pending.delete(d.id); }
+};
+const send = (method, params = {}) => new Promise(r => { const i = ++id; pending.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
+const run = async expression => {
+  const r = (await send("Runtime.evaluate", { awaitPromise: true, returnByValue: true, expression })).result;
+  if (r.exceptionDetails) done({ error: r.exceptionDetails.exception?.description || "eval error", pageErrors }, 1);
+  return r.result.value;
+};
+await send("Page.enable");
+await send("Runtime.enable");
+await send("Emulation.setDeviceMetricsOverride", { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
+// Wait for things to appear instead of a set time: a busy machine is slow
+const until = async test => { for (let i = 0; i < 150; i++) { if (await run(`!!(${test})`)) return; await sleep(100); } done({ error: "never happened: " + test, pageErrors }, 1); };
+const visit = async (path, ready) => {
+  await run("window.leaving = true"); await send("Page.navigate", { url: url + path });
+  await until(`!window.leaving && document.readyState === "complete" && document.querySelector(${JSON.stringify(ready || (path.includes("+") ? ".pulse-key" : "#hood-list .ev"))})`);
+};
+
+const click = async sel => {
+  await until(`document.querySelector(${JSON.stringify(sel)})`);
+  await run(`document.querySelector(${JSON.stringify(sel)}).dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }))`); await sleep(250);
+};
+const state = () => run(`({
+  titles: [...document.querySelectorAll('#hood-list .ev:not([hidden]) h3')].map(e => e.textContent),
+  columns: [...document.querySelectorAll('.split-col')].map(c => ({ head: c.querySelector('.split-col-head').textContent, days: c.querySelectorAll('.day:not([hidden]) > h2').length,
+    titles: [...c.querySelectorAll('.ev:not([hidden]) h3')].map(e => e.textContent) })),
+  count: document.getElementById('hood-count').textContent, empty: !document.getElementById('hood-empty').hidden,
+  keys: [...document.querySelectorAll('.pulse-key')].map(k => k.textContent), split: document.querySelector('.split-toggle .active')?.textContent,
+  swatches: [...document.querySelectorAll('.pulse-key[data-focus]:not([data-focus=""]):not([data-focus=border]) .pulse-swatch')].map(e => e.style.background),
+  map: document.getElementById('hood-hero-map').hidden ? '' : document.querySelector('.hood-map-cap').textContent,
+  standouts: document.getElementById('hood-standouts')?.hidden ? [] : [...document.querySelectorAll('.st-card:not([hidden]) h3')].map(e => e.textContent) })`);
+// Text on every selected chip against its background
+const contrast = () => run(`(() => {
+  const lum = c => { const v = c.match(/[\\d.]+/g).slice(0, 3).map(x => { x /= 255; return x <= .03928 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4; }); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };
+  return Math.min(...[...document.querySelectorAll('.chip.near[aria-pressed="true"]')].map(e => { const s = getComputedStyle(e), a = lum(s.color), b = lum(s.backgroundColor); return (Math.max(a, b) + .05) / (Math.min(a, b) + .05); })); })()`);
+
+const out = { pageErrors };
+await visit("neighborhoods-v2/east-village+astoria+les/");
+await click('.pulse-key[data-focus="lower-east-side"]'); out.focusShared = await state();
+await click('.pulse-key[data-focus="astoria"]'); out.focused = await state();
+await click('#mix-picks .chip[data-slug="astoria"]'); out.removedFocused = await state();
+await click('[data-split="1"]'); out.split = await state();
+await click('#mix-picks .chip'); await click('#mix-picks .chip'); out.none = await state();
+
+await visit("neighborhoods-v2/astoria+les/");
+const pin = () => run("document.querySelector('#hood-hero-map circle')?.getAttribute('cx')");
+await click('.pulse-key[data-focus="astoria"]'); await click('.pulse-key[data-focus="astoria"]');
+const search = async q => { await run(`(() => { const f = document.getElementById('hood-find'); f.value = ${JSON.stringify(q)}; f.dispatchEvent(new Event('input')); })()`); await sleep(200); return pin(); };
+out.pins = [await search("screening"), await search("bowery")];
+
+await visit("neighborhoods-v2/bushwick+ridgewood+greenpoint+astoria+williamsburg/");
+out.dark = await contrast();
+await click('#hub-theme-toggle'); out.light = await contrast();
+await visit("neighborhoods-v2/chelsea-hudson-yards+hells-kitchen/"); out.sameLine = await state();
+await visit("neighborhoods-v2/upper-east-side-carnegie-hill+upper-east-side-lenox-hill-roosevelt-island/"); out.sameName = await state();
+await visit("neighborhoods-v2/east-village+les+astoria+old-astoria-hallets-point/"); out.twoPairs = await state();
+
+await visit("neighborhoods-v2/east-village/"); out.standouts = await state();
+await click('.chip.f[data-k="cat"]'); out.standoutsFiltered = await state();
+await visit("neighborhoods-v2/east-village/?with=lower-east-side#reddit", ".split-toggle");
+await until("document.querySelector('.ev-pick')");
+const post = async () => { await run("(() => { const s = document.getElementById('rd-count'); s.value = s.max; s.dispatchEvent(new Event('input')); })()"); return run("document.getElementById('rd-body').value"); };
+out.redditUnified = await post();
+await click('[data-split="1"]'); await until("document.querySelector('.split-col .ev-pick')");
+out.redditSplit = await post();
+out.shared = await run(`(() => { const x = [...document.querySelectorAll('.ev')].filter(e => e.querySelector('h3').textContent === "Webster Show 0").map(e => e.querySelector('.ev-pick'));
+  x[0].click(); return x.map(e => e.checked); })()`);
+await visit("neighborhoods-v2/", ".dp-card");
+await run("(() => { const f = document.getElementById('v-find'); f.value = 'astoria'; f.dispatchEvent(new Event('input')); })()"); await sleep(300);
+out.directory = await run("[...document.querySelectorAll('.dp-card')].filter(e => e.offsetParent).map(e => e.getAttribute('href'))");
+done(out);

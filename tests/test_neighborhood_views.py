@@ -1,0 +1,160 @@
+"""The combined view of neighborhoods in a real browser: isolating an area, Side by side, colors, names and standouts."""
+
+import http.server
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import threading
+import unittest
+from unittest import mock
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+import neighborhood_pages as N  # noqa: E402
+import neighborhood_v2 as V2  # noqa: E402
+from test_hub_filters_browser import _chrome, _free_port  # noqa: E402
+from test_neighborhood_pages import SITE, _sample  # noqa: E402
+
+
+class NeighborhoodViews(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        chrome, node = _chrome(), shutil.which("node")
+        if not (chrome and node):
+            raise unittest.SkipTest("needs node and Chrome")
+        with tempfile.TemporaryDirectory() as d:
+            with mock.patch.object(N, "_listed", return_value=True):
+                hoods = N.neighborhood_index(_sample())
+                N.write_neighborhood_pages(d, hoods, SITE)
+                V2.write_v2_neighborhood_pages(d, hoods, SITE)
+            # "Webster Show 0" is on the border: in the Lower East Side's list too
+            east, les = (os.path.join(d, "neighborhoods", s, "week.json") for s in ("east-village", "lower-east-side"))
+            with open(east, encoding="utf-8") as f:
+                shared = next(r for r in json.load(f) if r["n"] == "Webster Show 0")
+            with open(les, encoding="utf-8") as f:
+                rows = json.load(f)
+            with open(les, "w", encoding="utf-8") as f:
+                json.dump(rows + [shared], f)
+
+            class Site(http.server.SimpleHTTPRequestHandler):
+                def __init__(self, *a, **k):
+                    super().__init__(*a, directory=d, **k)
+
+                def translate_path(self, path):   # the rule in _redirects
+                    return super().translate_path(re.sub(r"^/neighborhoods-v2/[^/]+\+[^/]+/", "/neighborhoods-v2/mix/", path))
+
+                def log_message(self, *a):
+                    pass
+
+            httpd = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Site)
+            threading.Thread(target=httpd.serve_forever, daemon=True).start()
+            try:
+                proc = subprocess.run(
+                    [node, os.path.join(ROOT, "tests", "browser", "neighborhood_views.mjs"), chrome,
+                     f"http://127.0.0.1:{httpd.server_address[1]}/", str(_free_port())],
+                    capture_output=True, text=True, timeout=90)
+            finally:
+                httpd.shutdown()
+                httpd.server_close()
+        if proc.returncode:
+            raise AssertionError(proc.stdout + proc.stderr)
+        cls.res = json.loads(proc.stdout.strip().splitlines()[-1])
+
+    def test_no_page_errors(self):
+        self.assertEqual(self.res["pageErrors"], [])
+
+    def test_shared_event_belongs_to_both_areas(self):
+        res = self.res["focusShared"]
+        self.assertEqual(sorted(res["titles"]), ["Bowery Show", "Webster Show 0"])
+        self.assertIn("Lower East Side (2)", res["keys"])
+        self.assertIn("On the border (1)", res["keys"])
+
+    def test_removing_the_isolated_area_shows_the_rest(self):
+        self.assertEqual(self.res["focused"]["titles"], ["Screening Talk"])
+        res = self.res["removedFocused"]
+        self.assertEqual(len(res["titles"]), 5)
+        self.assertFalse(res["empty"])
+
+    def test_side_by_side(self):
+        res = self.res["split"]
+        self.assertEqual(res["split"], "Side by side")
+        east, les = res["columns"]
+        self.assertEqual((east["days"], les["days"]), (3, 1), "a heading for each day")
+        self.assertIn("Webster Show 0", east["titles"])
+        self.assertIn("Webster Show 0", les["titles"])
+        self.assertIn("2 events", les["head"])
+        self.assertTrue(res["count"].startswith("5 events"), "a shared event counts once: " + res["count"])
+
+    def test_nothing_left_brings_back_the_city_map(self):
+        self.assertIn("Pick neighborhoods", self.res["none"]["map"])
+
+    def test_pins_follow_the_search(self):
+        screening, bowery = self.res["pins"]
+        self.assertTrue(screening and bowery)
+        self.assertNotEqual(screening, bowery)
+
+    def test_selected_chips_are_readable(self):
+        self.assertGreaterEqual(self.res["dark"], 4.5)
+        self.assertGreaterEqual(self.res["light"], 4.5)
+
+    def test_areas_can_be_told_apart(self):
+        self.assertEqual(len(set(self.res["sameLine"]["swatches"])), 2)
+        self.assertEqual([k.rsplit(" (", 1)[0] for k in self.res["sameName"]["keys"][1:3]],
+                         ["Carnegie Hill", "Lenox Hill-Roosevelt Island"])
+
+    def test_two_far_apart_pairs_are_not_one_piece(self):
+        self.assertIn("Cross-city", self.res["twoPairs"]["map"])
+        self.assertIn("Stitched", self.res["sameLine"]["map"])
+
+    def test_standouts_follow_the_filters(self):
+        self.assertGreaterEqual(len(self.res["standouts"]["standouts"]), 2)
+        res = self.res["standoutsFiltered"]
+        self.assertTrue(set(res["standouts"]) <= set(res["titles"]))
+        self.assertLess(len(res["standouts"]), len(self.res["standouts"]["standouts"]))
+
+    def test_reddit_post_is_the_same_side_by_side(self):
+        post = self.res["redditSplit"]
+        self.assertEqual(post, self.res["redditUnified"])
+        days = re.findall(r"(?m)^## (.+)$", post)
+        self.assertEqual((len(days), len(set(days))), (3, 3))
+        self.assertEqual(post.count("Webster Show 0"), 1)
+        self.assertIn("/neighborhoods/east-village/", post)
+        self.assertNotIn("neighborhoods-v2", post)
+        self.assertEqual(self.res["shared"], [False, False], "unticking a shared event unticks both copies")
+
+    def test_directory_search(self):
+        self.assertEqual(set(self.res["directory"]) & {"astoria/", "lower-east-side/"}, {"astoria/"})
+
+
+class Parity(unittest.TestCase):
+    def test_preview_has_everything_the_current_pages_have(self):
+        def parts(page):
+            page = re.sub(r"<style>.*?</style>", "", page, flags=re.S)
+            return (set(re.findall(r'\bid="([^"]+)"', page)) | set(re.findall(r'"@type": "(\w+)"', page))
+                    | set(re.findall(r'href="((?:https?|webcal):[^"]*(?:rss|ics|feed)[^"]*)"', page)))
+
+        with tempfile.TemporaryDirectory() as d:
+            hoods = N.neighborhood_index(_sample())
+            N.write_neighborhood_pages(d, hoods, SITE)
+            V2.write_v2_neighborhood_pages(d, hoods, SITE)
+            for name in ("index.html", "mix/index.html", "east-village/index.html"):
+                pages = []
+                for folder in ("neighborhoods", "neighborhoods-v2"):
+                    with open(os.path.join(d, folder, name), encoding="utf-8") as f:
+                        pages.append(f.read())
+                self.assertEqual(parts(pages[0]) - parts(pages[1]), set(), name)
+                self.assertIn("noindex", pages[1])
+            for link in ("reddit.js", "panel.js", "feed.xml"):   # files the preview borrows
+                for path in re.findall(rf'(?:href|src)="(\.\./\.\./neighborhoods/[^"?]*{re.escape(link)})', pages[1]):
+                    self.assertTrue(os.path.exists(os.path.join(d, "neighborhoods-v2", "east-village", path)), path)
+                self.assertRegex(pages[1], rf'"\.\./\.\./neighborhoods/[^"]*{re.escape(link)}')
+
+
+if __name__ == "__main__":
+    unittest.main()

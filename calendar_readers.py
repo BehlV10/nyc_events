@@ -14,7 +14,7 @@ that names no hall is dropped unless the calendar belongs to one building.
 import re
 import time
 from datetime import date, datetime, timedelta, timezone
-from urllib.parse import urljoin
+from urllib.parse import parse_qs, urljoin, urlparse
 from zoneinfo import ZoneInfo
 
 from bs4 import BeautifulSoup
@@ -635,3 +635,622 @@ def fetch_campfire_nyc(
     return parse_campfire_map_objects(all_objs)
 
 
+# ---------------------------------------------------------------------------
+# Outer-borough readers added 2026-12-24
+# ---------------------------------------------------------------------------
+
+_OTHER_HALF_ADDRESSES = {
+    "centre street": ("Other Half Brewing Centre Street", "195 Centre St, Brooklyn, NY 11231"),
+    "domino park": ("Other Half Brewing Domino Park", "290 Kent Ave, Brooklyn, NY 11249"),
+    "rockefeller center": ("Other Half Brewing Rockefeller Center", "30 Rockefeller Plaza, New York, NY 10112"),
+}
+_OTHER_HALF_SKIP_RE = re.compile(r"(?:closure|closed|private (?:party|event)|taproom hours)", re.I)
+
+
+def parse_other_half_events(html_text, base_url="https://otherhalfbrewing.com/events/", now=None):
+    """Other Half Brewing events page: keep only event_type-nyc cards at named NYC taprooms."""
+    ref_now = (now or datetime.now(EASTERN)).astimezone(EASTERN)
+    today = ref_now.date()
+    soup = BeautifulSoup(html_text, "html.parser")
+    out = []
+    seen = set()
+    for a in soup.select("a.excerpt-box[href]"):
+        classes = " ".join(a.get("class") or [])
+        if "event_type-nyc" not in classes:
+            continue
+        href = urljoin(base_url, a["href"].strip())
+        if href in seen:
+            continue
+        title_el = a.select_one(".excerpt-box-title")
+        if not title_el:
+            continue
+        title = title_el.get_text(" ", strip=True)
+        if not title or _OTHER_HALF_SKIP_RE.search(title):
+            continue
+        loc_el = a.select_one(".excerpt-box-location")
+        loc_name = loc_el.get_text(" ", strip=True) if loc_el else ""
+        venue_info = _OTHER_HALF_ADDRESSES.get(loc_name.lower())
+        if not venue_info:
+            continue
+        venue, address = venue_info
+
+        # Year from URL slug (e.g. ...-2026-12-31/), else infer from month/day
+        ym = re.search(r"(20\d{2})-(\d{2})-(\d{2})", href)
+        ev_date = None
+        if ym:
+            try:
+                ev_date = date(int(ym.group(1)), int(ym.group(2)), int(ym.group(3)))
+            except ValueError:
+                ev_date = None
+        if not ev_date:
+            date_el = a.select_one(".excerpt-box-date")
+            dm = re.search(r"([A-Za-z]{3,9})\s+(\d{1,2})", date_el.get_text(" ", strip=True) if date_el else "")
+            if not dm:
+                continue
+            try:
+                mon = datetime.strptime(dm.group(1)[:3], "%b").month
+                yr = today.year + (1 if mon < today.month - 2 else 0)
+                ev_date = date(yr, mon, int(dm.group(2)))
+            except ValueError:
+                continue
+        if ev_date < today:
+            continue
+
+        img_el = a.select_one("img[src]")
+        cat = "gaming" if "trivia" in title.lower() or "event_type-trivia" in classes else "nightlife"
+        ev = {
+            "name": title,
+            "date": datetime(ev_date.year, ev_date.month, ev_date.day, 19, 0, tzinfo=EASTERN).isoformat(),
+            "venue": venue,
+            "address": address,
+            "url": href,
+            "category": cat,
+            "time_unknown": True,  # the card gives no hour; _fill_missing_times reads the event's page
+            "source": "Other Half Brewing",
+        }
+        if img_el and str(img_el.get("src", "")).startswith("http"):
+            ev["image"] = img_el["src"]
+        seen.add(href)
+        out.append(ev)
+    return out
+
+
+_LIGHT_INDUSTRY_LINE_RE = re.compile(
+    r"<strong>\s*([A-Za-z]{3,9})\s+(\d{1,2})\s*</strong>\s*:\s*(.*?)(?=<br\s*/?>|</p>|$)",
+    re.I | re.S,
+)
+
+# Its programs at other places, some abroad: "An Evening with Light Industry at Ibraaz" (London)
+_LIGHT_INDUSTRY_AWAY_RE = re.compile(r"\blight industry at\b", re.I)
+
+
+def parse_light_industry_calendar(html_text, base_url="https://www.lightindustry.org/calendar/", now=None):
+    """Light Industry calendar: '<p><strong>2026</strong></p>' followed by '<strong>Month D</strong>: <a>Title</a>'."""
+    ref_now = (now or datetime.now(EASTERN)).astimezone(EASTERN)
+    today = ref_now.date()
+    soup = BeautifulSoup(html_text, "html.parser")
+    container = soup.select_one("#content .container") or soup
+    year = today.year
+    out = []
+    seen = set()
+    for p in container.find_all("p"):
+        raw = str(p)
+        ym = re.fullmatch(r"\s*<p>\s*<strong>\s*(20\d{2})\s*</strong>\s*</p>\s*", raw, re.I)
+        if ym:
+            year = int(ym.group(1))
+            continue
+        for m in _LIGHT_INDUSTRY_LINE_RE.finditer(raw):
+            mon_s, day_s, body_html = m.group(1), m.group(2), m.group(3)
+            try:
+                mon = datetime.strptime(mon_s[:3], "%b").month
+                ev_date = date(year, mon, int(day_s))
+            except ValueError:
+                continue
+            if ev_date < today:
+                continue
+            frag = BeautifulSoup(body_html, "html.parser")
+            title = re.sub(r"\s+", " ", frag.get_text(" ", strip=True)).strip()
+            if not title or _LIGHT_INDUSTRY_AWAY_RE.search(title):
+                continue
+            a = frag.find("a", href=True)
+            link = urljoin(base_url, a["href"]) if a else base_url
+            key = (ev_date.isoformat(), title.lower())
+            if key in seen:
+                continue
+            seen.add(key)
+            out.append({
+                "name": title,
+                "date": datetime(ev_date.year, ev_date.month, ev_date.day, 19, 0, tzinfo=EASTERN).isoformat(),
+                "venue": "Light Industry",
+                "address": "155 Freeman St, Brooklyn, NY 11222",
+                "url": link,
+                "category": "film",
+                "time_unknown": True,  # the calendar lists dates only
+                "source": "Light Industry",
+            })
+    return out
+
+
+_PBI_NYC_PLACE_RE = re.compile(
+    r"\b(?:New York|Manhattan|Brooklyn|Queens|Bronx|Staten Island|Long Island City|LIC|Astoria|Flushing|Williamsburg|Greenpoint|Park Slope|Gowanus|Bushwick|Harlem|Tribeca|SoHo|Chelsea|Forest Hills|Bayside|Jamaica|Ridgewood|Sunnyside)\b",
+    re.I,
+)
+_PBI_LINE_RE = re.compile(
+    r"^(?P<title>.+?)\s*[—–-]\s*(?:[A-Za-z]{3},\s*)?(?P<mon>[A-Za-z]{3})\s+(?P<day>\d{1,2}),\s*(?P<year>20\d{2})\s*[·•]\s*(?P<place>.+)$"
+)
+
+
+def parse_pickleball_index_links(html_text, base_url="https://pickleballindex.com/nyc/events", now=None):
+    """The Pickleball Index NYC events page: links to upcoming events in the five boroughs (no NJ/CT). The list
+    gives only a city and a day; each event's own page names the club and its address."""
+    ref_now = (now or datetime.now(EASTERN)).astimezone(EASTERN)
+    today = ref_now.date()
+    soup = BeautifulSoup(html_text, "html.parser")
+    out = []
+    seen = set()
+    for li in soup.select("li"):
+        a = li.select_one("a[href*='/events/']")
+        if not a:
+            continue
+        href = urljoin(base_url, (a.get("href") or "").strip())
+        if href.rstrip("/") == base_url.rstrip("/") or href in seen:
+            continue
+        text = re.sub(r"\s+", " ", li.get_text(" ", strip=True)).strip()
+        m = _PBI_LINE_RE.match(text)
+        if not m:
+            continue
+        place = m.group("place").strip()
+        if not re.search(r",\s*NY\b", place, re.I) or not _PBI_NYC_PLACE_RE.search(place):
+            continue
+        try:
+            mon = datetime.strptime(m.group("mon")[:3], "%b").month
+            ev_date = date(int(m.group("year")), mon, int(m.group("day")))
+        except ValueError:
+            continue
+        if ev_date < today:
+            continue
+        seen.add(href)
+        out.append(href)
+    return out
+
+
+def parse_rooftop_films(html_text, base_url="https://rooftopfilms.com/calendar/", now=None):
+    """Rooftop Films calendar: div.card elements with .card-title, .event-month/.event-date/.event-time, .card-location."""
+    ref_now = (now or datetime.now(EASTERN)).astimezone(EASTERN)
+    today = ref_now.date()
+    soup = BeautifulSoup(html_text, "html.parser")
+    out = []
+    seen = set()
+    for card in soup.select("div.card"):
+        title_el = card.select_one(".card-title")
+        if not title_el:
+            continue
+        title = re.sub(r"\s+", " ", title_el.get_text(" ", strip=True)).strip()
+        if not title:
+            continue
+        mon_el = card.select_one(".event-month")
+        day_el = card.select_one(".event-date")
+        if not (mon_el and day_el):
+            continue
+        try:
+            mon = datetime.strptime(mon_el.get_text(strip=True)[:3], "%b").month
+            day = int(re.sub(r"\D", "", day_el.get_text(strip=True)))
+            yr = today.year + (1 if mon < today.month - 2 else 0)
+            ev_date = date(yr, mon, day)
+        except ValueError:
+            continue
+        if ev_date < today:
+            continue
+        hr, mn, timed = 20, 0, False
+        time_el = card.select_one(".event-time")
+        if time_el:
+            tm = re.search(r"(\d{1,2}):(\d{2})\s*([AP]M)", time_el.get_text(strip=True), re.I)
+            if tm:
+                hr = int(tm.group(1)) % 12 + (12 if tm.group(3).upper() == "PM" else 0)
+                mn, timed = int(tm.group(2)), True
+        loc_el = card.select_one(".card-location")
+        loc = re.sub(r"\s+", " ", loc_el.get_text(" ", strip=True)).strip() if loc_el else ""
+        if not loc:
+            continue
+        a = card.select_one("a.card-detail[href]") or card.select_one("a[href]")
+        link = urljoin(base_url, a["href"]) if a else base_url
+        if link in seen:
+            continue
+        seen.add(link)
+        img_el = card.select_one("img[src]")
+        ev = {
+            "name": title,
+            "date": datetime(ev_date.year, ev_date.month, ev_date.day, hr, mn, tzinfo=EASTERN).isoformat(),
+            "venue": loc.split(",")[0].strip(),
+            "address": loc,
+            "url": link,
+            "category": "film",
+            "source": "Rooftop Films",
+        }
+        if not timed:
+            ev["time_unknown"] = True
+        if img_el and str(img_el.get("src", "")).startswith("http"):
+            ev["image"] = img_el["src"]
+        out.append(ev)
+    return out
+
+
+_SOCRATES_DATE_RE = re.compile(
+    r"(?P<mon>[A-Za-z]{3,9})\s+(?P<day>\d{1,2}),\s*(?P<year>20\d{2})"
+    r"(?:.*?(?P<hr>\d{1,2})(?::(?P<mn>\d{2}))?\s*(?P<ampm>[ap]m)?"
+    r"(?:\s*[-\u2013\u2014]\s*(?P<endhr>\d{1,2})(?::\d{2})?\s*(?P<endampm>[ap]m))?)?",
+    re.I,
+)
+
+
+def parse_socrates_sculpture_park(html_text, base_url="https://www.socratessculpturepark.org/public-programs/", now=None):
+    """Socrates Sculpture Park public programs: h3 title + uppercase date/time line."""
+    ref_now = (now or datetime.now(EASTERN)).astimezone(EASTERN)
+    today = ref_now.date()
+    soup = BeautifulSoup(html_text, "html.parser")
+    out = []
+    seen = set()
+    for h3 in soup.select("h3"):
+        title = re.sub(r"\s+", " ", h3.get_text(" ", strip=True)).strip()
+        if not title:
+            continue
+        p = h3.find_next_sibling("p")
+        if not p:
+            continue
+        dtxt = re.sub(r"\s+", " ", p.get_text(" ", strip=True)).strip()
+        m = _SOCRATES_DATE_RE.search(dtxt)
+        if not m:
+            continue
+        try:
+            mon = datetime.strptime(m.group("mon")[:3], "%b").month
+            ev_date = date(int(m.group("year")), mon, int(m.group("day")))
+        except ValueError:
+            continue
+        if ev_date < today:
+            continue
+        hr, mn, timed = 12, 0, False
+        half = (m.group("ampm") or m.group("endampm") or "").lower()
+        if m.group("hr") and half:
+            hr = int(m.group("hr")) % 12
+            if not m.group("ampm") and half == "pm" and hr > int(m.group("endhr")) % 12:
+                half = "am"  # "11 - 1pm" starts in the morning
+            hr, mn, timed = hr + (12 if half == "pm" else 0), int(m.group("mn") or 0), True
+        parent_a = h3.find_parent("a", href=True)
+        link = urljoin(base_url, parent_a["href"]) if parent_a else base_url
+        key = (ev_date.isoformat(), title.lower())
+        if key in seen:
+            continue
+        seen.add(key)
+        out.append({
+            "name": title,
+            "date": datetime(ev_date.year, ev_date.month, ev_date.day, hr, mn, tzinfo=EASTERN).isoformat(),
+            "time_unknown": not timed,
+            "venue": "Socrates Sculpture Park",
+            "address": "32-01 Vernon Blvd, Queens, NY 11106",
+            "url": link,
+            "category": "art",
+            "source": "Socrates Sculpture Park",
+        })
+    return out
+
+
+_JAZZ_NYC_AREAS = {
+    "MT": "Manhattan",
+    "BK": "Brooklyn",
+    "QS": "Queens",
+    "QN": "Queens",
+    "BX": "Bronx",
+    "SI": "Staten Island",
+}
+_JAZZ_NYC_TIME_RE = re.compile(r"(\d{1,2})(?::(\d{2}))?\s*([AP]M)", re.I)
+_JAZZ_NYC_CLOSED_RE = re.compile(r"(?i)\b(?:closed|merry christmas|happy holidays|no music|private event|tba)\b")
+
+
+def parse_jazz_nyc(html_text, base_url="https://jazz-nyc.com/", now=None):
+    """Parse jazz-nyc.com daily live jazz table, keeping only NYC boroughs."""
+    ref_now = (now or datetime.now(EASTERN)).astimezone(EASTERN)
+    today = ref_now.date()
+    soup = BeautifulSoup(html_text, "html.parser")
+    out = []
+    seen = set()
+    for tr in soup.find_all("tr"):
+        cols = [re.sub(r"\s+", " ", c.get_text(" ", strip=True)).strip() for c in tr.find_all("td")]
+        if len(cols) < 5:
+            continue
+        date_s, time_s, area_s, venue_s, perf_s = cols[0], cols[1], cols[2].upper(), cols[3], cols[4]
+        borough = _JAZZ_NYC_AREAS.get(area_s)
+        if not borough or not venue_s or not perf_s:
+            continue
+        if _JAZZ_NYC_CLOSED_RE.search(perf_s) or perf_s.startswith("http"):
+            continue
+        m_d = re.match(r"^(\d{1,2})/(\d{1,2})/(\d{2,4})$", date_s)
+        if not m_d:
+            continue
+        yr = int(m_d.group(3))
+        if yr < 100:
+            yr += 2000
+        try:
+            ev_date = date(yr, int(m_d.group(1)), int(m_d.group(2)))
+        except ValueError:
+            continue
+        if ev_date < today:
+            continue
+        hr, mn = 20, 0
+        m_t = _JAZZ_NYC_TIME_RE.search(time_s)
+        if m_t:
+            hr = int(m_t.group(1)) % 12 + (12 if m_t.group(3).upper() == "PM" else 0)
+            mn = int(m_t.group(2) or 0)
+        key = (ev_date.isoformat(), venue_s.lower(), perf_s.lower())
+        if key in seen:
+            continue
+        seen.add(key)
+        out.append({
+            "name": perf_s,
+            "date": datetime(ev_date.year, ev_date.month, ev_date.day, hr, mn, tzinfo=EASTERN).isoformat(),
+            "time_unknown": not m_t,
+            "venue": venue_s,
+            "borough": borough.lower(),
+            "url": base_url,
+            "category": "music",
+            "source": "jazz-nyc.com",
+        })
+    return out
+
+
+_CLUB_ROOM_CLOSED_RE = re.compile(
+    r"(?i)\b(?:closed|merry christmas|private event|private party|holiday hours)\b"
+)
+
+
+def parse_club_room_nyc(html_text, base_url="https://www.clubroomnyc.com/events/", now=None):
+    """Parse live jazz schedule cards from Club Room NYC (Soho Grand)."""
+    ref_now = now or datetime.now(EASTERN)
+    if ref_now.tzinfo is None:
+        ref_now = ref_now.replace(tzinfo=EASTERN)
+    today = ref_now.date()
+    soup = BeautifulSoup(html_text, "html.parser")
+    out = []
+    seen = set()
+    for card in soup.select("div.event__overlay--container"):
+        a_cal = card.select_one("a[href*='calendar/event']")
+        if not a_cal:
+            continue
+        qs = parse_qs(urlparse(a_cal["href"]).query)
+        dates_raw = (qs.get("dates") or [""])[0]
+        m = re.match(r"^(\d{8}T\d{6})", dates_raw)
+        if not m:
+            continue
+        try:
+            dt = datetime.strptime(m.group(1), "%Y%m%dT%H%M%S").replace(tzinfo=EASTERN)
+        except ValueError:
+            continue
+        if dt.date() < today:
+            continue
+        title_el = card.select_one("h1, h2, h3, h4, .event__title, .title")
+        if title_el:
+            title = re.sub(r"\s+", " ", title_el.get_text(" ", strip=True)).strip()
+        else:
+            title = next(iter(card.stripped_strings), "").strip()
+        if not title or _CLUB_ROOM_CLOSED_RE.search(title):
+            continue
+        key = (dt.isoformat(), title.lower())
+        if key in seen:
+            continue
+        seen.add(key)
+        out.append({
+            "name": title,
+            "date": dt.isoformat(),
+            "venue": "Club Room NYC (Soho Grand)",
+            "address": "310 West Broadway, New York, NY 10013",
+            "url": base_url,
+            "category": "music",
+            "source": "Club Room NYC",
+        })
+    return out
+
+
+def parse_queens_historical_society(
+    html_text, base_url="https://queenshistoricalsociety.org/events/", now=None
+):
+    """Parse event cards from Queens Historical Society (Kingsland Homestead, Flushing)."""
+    ref_now = now or datetime.now(EASTERN)
+    if ref_now.tzinfo is None:
+        ref_now = ref_now.replace(tzinfo=EASTERN)
+    today = ref_now.date()
+    soup = BeautifulSoup(html_text, "html.parser")
+    out = []
+    seen = set()
+    for card in soup.select("div.card.event-card"):
+        title_el = card.select_one("p.content-headline")
+        date_el = card.select_one("p.date")
+        if not title_el or not date_el:
+            continue
+        title = re.sub(r"\s+", " ", title_el.get_text(" ", strip=True)).strip()
+        date_raw = re.sub(r"(\d+)(?:st|nd|rd|th)\b", r"\1", date_el.get_text(" ", strip=True))
+        date_raw = re.sub(r"\s+", " ", date_raw).strip()
+        time_el = card.select_one("p.time")
+        time_raw = re.sub(r"\s+", " ", time_el.get_text(" ", strip=True)).strip() if time_el else ""
+        try:
+            d = datetime.strptime(date_raw, "%B %d, %Y").date()
+        except ValueError:
+            try:
+                d = datetime.strptime(date_raw, "%b %d, %Y").date()
+            except ValueError:
+                continue
+        if d < today:
+            continue
+        hr, mn = 12, 0
+        m_time = re.search(r"(\d{1,2})(?::(\d{2}))?\s*(am|pm)", time_raw, re.I)
+        if m_time:
+            hr = int(m_time.group(1))
+            mn = int(m_time.group(2) or 0)
+            ap = m_time.group(3).lower()
+            if ap == "pm" and hr != 12:
+                hr += 12
+            elif ap == "am" and hr == 12:
+                hr = 0
+        dt = datetime(d.year, d.month, d.day, hr, mn, tzinfo=EASTERN)
+        a_el = card.select_one("a[href]")
+        href = urljoin(base_url, a_el["href"].strip()) if a_el and a_el.get("href") else base_url
+        des_el = card.select_one("p.content-des")
+        desc = re.sub(r"\s+", " ", des_el.get_text(" ", strip=True)).strip() if des_el else ""
+        key = (dt.isoformat(), title.lower())
+        if key in seen:
+            continue
+        seen.add(key)
+        item = {
+            "name": title,
+            "date": dt.isoformat(),
+            "time_unknown": not m_time,
+            "venue": "Queens Historical Society (Kingsland Homestead)",
+            "address": "143-35 37th Avenue, Flushing, NY 11354",
+            "url": href,
+            "category": "community",
+            "source": "Queens Historical Society",
+        }
+        if desc:
+            item["description"] = desc
+        out.append(item)
+    return out
+
+
+def parse_bridge_and_tunnel_brewery(
+    html_text, base_url="https://www.bridgeandtunnelbrewery.com/events", now=None
+):
+    """Parse Ridgewood, Queens events from Bridge and Tunnel Brewery's calendar iframe.
+
+    Explicitly scopes to div#ridgewood so Liberty, NY (Catskills) events are never included.
+    """
+    ref_now = now or datetime.now(EASTERN)
+    if ref_now.tzinfo is None:
+        ref_now = ref_now.replace(tzinfo=EASTERN)
+    today = ref_now.date()
+    soup = BeautifulSoup(html_text, "html.parser")
+    section = soup.select_one("div.venue-section#ridgewood")
+    if not section:
+        return []
+    out = []
+    seen = set()
+    for card in section.select("div.event-card"):
+        date_el = card.select_one(".event-date")
+        desc_el = card.select_one(".event-description")
+        if not date_el or not desc_el:
+            continue
+        date_raw = re.sub(r"\s+", " ", date_el.get_text(" ", strip=True)).strip()
+        m_date = re.search(r"([A-Za-z]+\s+\d{1,2},\s+\d{4})", date_raw)
+        if not m_date:
+            continue
+        try:
+            d = datetime.strptime(m_date.group(1), "%B %d, %Y").date()
+        except ValueError:
+            continue
+        if d < today:
+            continue
+        desc = re.sub(r"\s+", " ", desc_el.get_text(" ", strip=True)).strip()
+        # Title sits before "Bridge and Tunnel Brewery" / "Bridge & Tunnel Brewery"
+        parts = re.split(r"\.\s+Bridge\s+(?:and|&)\s+Tunnel\s+Brewery\b", desc, maxsplit=1, flags=re.I)
+        title = parts[0].strip().rstrip(".")
+        if not title:
+            continue
+        hr, mn = 19, 0
+        m_time = (
+            re.search(r"\b(?:Music|Show|Noise|Kickoff|Starts?)\s+(\d{1,2})(?::(\d{2}))?\s*(AM|PM)\b", desc, re.I)
+            or re.search(r"\bDoors\s+(\d{1,2})(?::(\d{2}))?\s*(AM|PM)\b", desc, re.I)
+            or re.search(r"\b(\d{1,2})(?::(\d{2}))?\s*(AM|PM)\b", desc, re.I)
+        )
+        if m_time:
+            hr = int(m_time.group(1))
+            mn = int(m_time.group(2) or 0)
+            ap = m_time.group(3).upper()
+            if ap == "PM" and hr != 12:
+                hr += 12
+            elif ap == "AM" and hr == 12:
+                hr = 0
+        dt = datetime(d.year, d.month, d.day, hr, mn, tzinfo=EASTERN)
+        btn = card.select_one(".card-btn-desktop a.event-btn, a.event-btn")
+        href = btn["href"].strip() if btn and btn.get("href") else base_url
+        low = desc.lower()
+        cat = "gaming" if "trivia" in low else "comedy" if "comedy" in low else "music"
+        key = (dt.isoformat(), title.lower())
+        if key in seen:
+            continue
+        seen.add(key)
+        item = {
+            "name": title,
+            "date": dt.isoformat(),
+            "time_unknown": not m_time,
+            "venue": "Bridge and Tunnel Brewery",
+            "address": "15-35 Decatur St, Ridgewood, NY 11385",
+            "url": href,
+            "category": cat,
+            "source": "Bridge and Tunnel Brewery",
+            "description": desc,
+        }
+        m_price = re.search(r"(\$\d+(?:\.\d{2})?)", desc)
+        if m_price:
+            item["price"] = m_price.group(1)
+        elif re.search(r"\bfree\b", desc, re.I):
+            item["price"] = "Free"
+        out.append(item)
+    return out
+
+
+_LPAC_DAYS_RE = re.compile(
+    r"(January|February|March|April|May|June|July|August|September|October|November|December)\s+"
+    r"(\d{1,2}(?!\d)(?:st|nd|rd|th)?(?:\s*(?:,|&|and)\s*\d{1,2}(?:st|nd|rd|th)?(?![\d:]|\s*[ap]\.?m))*)", re.I)
+# "2:30pm & 6pm" is two showings; the end of "7pm - 9pm" is not one
+_LPAC_TIME_RE = re.compile(r"(?<![\d:])(?P<end>(?:-|\u2013|\bto\b)\s*)?(\d{1,2})(?::(\d\d))?\s*([ap])\.?m\b", re.I)
+_LPAC_WEEKDAYS = ("monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday")
+
+
+def parse_lpac_links(page, url):
+    """LaGuardia Performing Arts Center's listing: the page of each show."""
+    base = url.rstrip("/") + "/"
+    links = [urljoin(url, a["href"]).split("#")[0].split("?")[0] for a in BeautifulSoup(page, "html.parser").find_all("a", href=True)]
+    return list(dict.fromkeys(u for u in links if u.startswith(base) and u != base))
+
+
+def parse_lpac_show(page, url, today=None):
+    """One LPAC show page: "Event Date: Wednesday, March 3rd at 2:30pm & 6pm Location: Little Theater Tickets: $20".
+    One event per showing. The page prints no year: the weekday picks it, else the year nearest to today.
+    Industry showcases (breakfast and networking for presenters) are left out."""
+    today = today or datetime.now(EASTERN).date()
+    soup = BeautifulSoup(page, "html.parser")
+    meta = lambda name: ((soup.find("meta", property=name) or {}).get("content") or "").strip()
+    title, about, image = meta("og:title"), meta("og:description"), meta("og:image")
+    for tag in soup(["script", "style"]):
+        tag.decompose()
+    text = re.sub(r"[\s\u200b]+", " ", soup.get_text(" ", strip=True))
+    m = re.search(r"Event Dates?\s*:\s*(.{4,200}?)\s*Location\s*:\s*(.{3,80}?)\s*Tickets?(?: Prices?)?\s*:\s*(.{0,60})", text, re.I)
+    if not (title and m) or re.search(r"\bindustry showcase\b", text[:m.start()], re.I):
+        return []
+    when, room, cost = m.groups()
+    times = [(int(h) % 12 + (12 if half.lower() == "p" else 0), int(mn or 0))
+             for end, h, mn, half in _LPAC_TIME_RE.findall(when) if not end]
+    weekday = next((i for i, name in enumerate(_LPAC_WEEKDAYS) if name in when.lower()), None)
+    paid = re.match(r"\$\d+(?:\.\d\d)?", cost)
+    price = paid.group(0) if paid else "Free" if re.match(r"free\b", cost, re.I) else None
+    events = []
+    first = True
+    for month, numbers in _LPAC_DAYS_RE.findall(when):
+        for number in re.findall(r"\d+", numbers):
+            days = []
+            for year in (today.year - 1, today.year, today.year + 1):
+                try:
+                    days.append(datetime.strptime(f"{month} {number} {year}", "%B %d %Y").date())
+                except ValueError:
+                    pass
+            if first and weekday is not None:
+                days = [d for d in days if d.weekday() == weekday] or days
+            if not days:
+                continue
+            day = min(days, key=lambda d: abs((d - today).days))
+            first = False
+            for clock in times or [None]:
+                e = {"name": title, "date": _utc(day, clock or (12, 0)), "url": url,
+                     "venue": "LaGuardia Performing Arts Center", "address": "45-50 Van Dam St, Long Island City, NY 11101",
+                     "price": price, "time_unknown": clock is None, "description": f"{re.sub(r'^LPAC.s ', '', room)}. {about}".strip()}
+                if image:
+                    e["image"] = image
+                events.append(e)
+    return events

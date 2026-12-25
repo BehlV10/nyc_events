@@ -1044,7 +1044,10 @@ window.hoodReddit=function(api){
     return out;
   }
   function write(){
-    var all=shown().map(function(li){return recs[li.getAttribute('data-id')];}).filter(Boolean), top={};
+    var got={}, top={}, all=shown().map(function(li){return recs[li.getAttribute('data-id')];})
+      .filter(function(r){if(!r||got[r.id]) return false; got[r.id]=1; return true;});
+    // Side by side (neighborhood_v2.py) lists one area's week and then the other's: back to the order of one list
+    if(list.querySelector('.split-col')) all.sort(function(a,b){return a.t<b.t?-1:a.t>b.t?1:a.n<b.n?-1:1;});
     var most=rank(all);   // also works out `best`
     best.slice(0,most).forEach(function(p){top[p.id]=1;});
     var on={}, rows=all.filter(function(r){return on[r.id]=r.id in byHand?byHand[r.id]:!!top[r.id];});
@@ -1119,11 +1122,11 @@ def _version(text):
     return hashlib.md5(text.encode("utf-8")).hexdigest()[:8]
 
 
-def _reddit_button():
+def _reddit_button(folder="../"):
     js = reddit_js()
     if not js:
         return ""
-    return (f'<button type="button" class="chip" id="hood-rd-btn" data-src="../reddit.js?v={_version(js)}" aria-expanded="false" '
+    return (f'<button type="button" class="chip" id="hood-rd-btn" data-src="{folder}reddit.js?v={_version(js)}" aria-expanded="false" '
             f'aria-controls="hood-reddit">Make a Reddit post</button>')
 
 
@@ -1181,6 +1184,13 @@ def _bar_html(rows):
 """
 
 
+def _events_ld(name, borough, shown, path, site_url):
+    return {"@context": "https://schema.org", "@type": "ItemList", "name": f"Events in {name}, {borough}",
+            "url": seo.page_url(path, site_url),
+            "itemListElement": [{"@type": "ListItem", "position": i + 1, "item": s}
+                                for i, s in enumerate(x for x in (seo.event_schema(e, site_url) for e in shown[:50]) if x)]}
+
+
 def render_neighborhood_page(n, hoods, site_url=None):
     site_url = site_url or seo.get_site_url()
     slug = n["slug"]
@@ -1196,10 +1206,7 @@ def render_neighborhood_page(n, hoods, site_url=None):
         title=f"Things to Do in {h['place']} This Week · {h['name']}, {borough} Events",
         description=desc, path=path, site_url=site_url, noindex=is_thin_neighborhood(n),
         feed_path=f"{path}feed.xml", feed_title=f"{h['name']} · {seo.SITE_NAME}")
-    lst = {"@context": "https://schema.org", "@type": "ItemList", "name": f"Events in {h['name']}, {borough}",
-           "url": seo.page_url(path, site_url),
-           "itemListElement": [{"@type": "ListItem", "position": i + 1, "item": s}
-                               for i, s in enumerate(x for x in (seo.event_schema(e, site_url) for e in shown[:50]) if x)]}
+    lst = _events_ld(h["name"], borough, shown, path, site_url)
     crumbs = venue_pages._crumbs(site_url, ("Neighborhoods", "neighborhoods/"), (h["name"], path))
     rows = page_rows(n)
     near = neighbors_of(slug, hoods)
@@ -1292,7 +1299,8 @@ def _mostly(events, limit=3):
     return ", ".join(top[:-1]) + f" and {top[-1]}" if len(top) > 1 else "".join(top)
 
 
-def render_neighborhood_directory(hoods, site_url=None):
+def render_neighborhood_directory(hoods, site_url=None, folder="neighborhoods", preview=""):
+    """folder, preview: neighborhood_v2.py's copy of the page (kept out of search) and the note at its top."""
     import directory_pages
     from template import CITY_LABELS
 
@@ -1302,7 +1310,7 @@ def render_neighborhood_directory(hoods, site_url=None):
         title=f"NYC Neighborhoods: Things to Do This Week · {seo.SITE_NAME}",
         description=f"This week's events neighborhood by neighborhood across {len(listed):,} New York City neighborhoods, "
                     "including " + ", ".join(h["name"] for h in NEIGHBORHOODS.values()) + ". Updated twice a day.",
-        path="neighborhoods/", site_url=site_url)
+        path=f"{folder}/", site_url=site_url, noindex=bool(preview))
     places = []
     for s in listed:
         info, events = area_info(s), seo._collapse_series(hoods[s]["events"])
@@ -1312,13 +1320,13 @@ def render_neighborhood_directory(hoods, site_url=None):
                        "group": info["borough"], "alt": CITY_LABELS.get(info["borough"], "")})
     # Each listing once, though border places are in two neighborhoods and a daily one repeats all week
     week = sorted({id(e): e for s in listed for e in hoods[s]["events"]}.values(), key=lambda e: e["_time"])
-    main_html = directory_pages.render(
+    main_html = preview + directory_pages.render(
         "neighborhoods", "NYC Neighborhoods", f"What's on over the next {NEIGHBORHOOD_DAYS} days, area by area. "
         "Places on a border count in both.", places,
         [(len(listed), "neighborhoods"), (len(seo._collapse_series(week)), "events this week")],
         "neighborhood", "Busy this week", "Find a neighborhood",
         extra='<a class="ch-qk" href="mix/" style="text-decoration:none">Combine areas</a>')
-    return venue_pages._shell(meta, [venue_pages._crumbs(site_url, ("Neighborhoods", "neighborhoods/"))], main_html, "", "../",
+    return venue_pages._shell(meta, [venue_pages._crumbs(site_url, ("Neighborhoods", f"{folder}/"))], main_html, "", "../",
                               directory="neighborhoods")
 
 

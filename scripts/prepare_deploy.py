@@ -36,7 +36,7 @@ from datetime import date
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = "https://nycfunevents.com"
 
-PRIVATE_DIRS = ["api", "sanfrancisco/api", "chicago/api", "click-counter"]
+PRIVATE_DIRS = ["api", "sanfrancisco/api", "chicago/api", "click-counter", "alerts-worker"]
 
 # Root-level files only (a hub's shows.json is not touched).
 PRIVATE_FILES = [
