@@ -103,6 +103,11 @@ class HubFiltersBrowser(unittest.TestCase):
         self.assertEqual(res["afterFree"], ["Infra Quartet"], res)
         self.assertEqual(res["afterToday"], ["Infra Quartet"], res)
         self.assertEqual(len(res["finalTitles"]), 3, res)
+        infra, alley, sunday = "Infra Quartet", "ALLEYCVT with Lucky", "Sunday Songs"   # tonight; then the same later night, near and far
+        self.assertEqual(res["near"], {"titles": [infra, alley, sunday], "oneMile": [infra], "off": 3, "miles": 0, "barHidden": True, "sidebar": True}, res)
+        self.assertEqual(res["phone"], {
+            "first": 3, "inBar": True, "zoomSafe": True, "open": True, "show": "Show 1 result", "shut": True, "free": [infra],
+            "tag": "Mercury Lounge ×", "button": "Filters (1)", "untagged": 3, "map": True, "nearOnMap": True, "nearInList": True, "panel": True, "overflow": 0}, res)
 
 
 if __name__ == "__main__":
