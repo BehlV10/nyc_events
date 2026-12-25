@@ -129,27 +129,18 @@ FOLLOW_JS = r"""// follow_pages.py: the places this browser follows, kept in loc
     document.dispatchEvent(new CustomEvent('follow-change'));
     return !memory;
   }
-  // Places are listed in the order they were added. One that's removed leaves a note of what came after it, so Undo can put it back there.
-  var gone = {};
-  function drop(p, k) { var ks = Object.keys(p); if (has(p, k)) gone[k] = { t: p[k].t, after: ks.slice(ks.indexOf(k) + 1) }; delete p[k]; }
-  function back(p, k, rec) {   // -> the places with this one in them: where it was if it's the same record, else last
-    var g = has(gone, k) && !has(p, k) && gone[k].t === rec.t ? gone[k] : null, next = g && g.after.filter(function (x) { return has(p, x); })[0], out = {};
-    if (!next) { p[k] = rec; return p; }
-    Object.keys(p).forEach(function (x) { if (x === next) out[k] = rec; out[x] = p[x]; });
-    return out;
-  }
   var api = window.nycFollow = {
     home: HOME,
     all: read,
     has: function (k) { return has(read(), k); },
     hidden: function () { return saved().h; },
     // Hide a venue, which also stops following it. Returns what to put back for Undo.
-    hide: function (k, name, ll) { var d = saved(), was = { p: d.p[k], h: d.h[k] }; drop(d.p, k); d.h[k] = { n: String(name).slice(0, 120), t: Math.floor(Date.now() / 1000) }; if (ll) d.h[k].ll = ll; write(d.p, false, d.h); return was; },
-    unhide: function (k, was) { var d = saved(), rec = d.h[k]; delete d.h[k]; if (was && was.p) d.p = back(d.p, k, was.p); write(d.p, false, d.h); return rec; },
+    hide: function (k, name, ll) { var d = saved(), was = { p: d.p[k], h: d.h[k] }; delete d.p[k]; d.h[k] = { n: String(name).slice(0, 120), t: Math.floor(Date.now() / 1000) }; if (ll) d.h[k].ll = ll; write(d.p, false, d.h); return was; },
+    unhide: function (k, was) { var d = saved(), rec = d.h[k]; delete d.h[k]; if (was && was.p) d.p[k] = was.p; write(d.p, false, d.h); return rec; },
     putHidden: function (recs) { var d = saved(); Object.keys(recs).forEach(function (k) { if (!has(d.p, k)) d.h[k] = recs[k]; }); return write(d.p, false, d.h); },
     add: function (k, name, ll) { var d = saved(), p = d.p; delete d.h[k]; p[k] = { n: String(name).slice(0, 120), t: Math.floor(Date.now() / 1000) }; if (ll) p[k].ll = ll; return write(p, false, d.h); },
-    remove: function (k) { var p = read(), r = p[k]; drop(p, k); write(p); return r; },
-    put: function (recs) { var d = saved(); Object.keys(recs).forEach(function (k) { d.p = back(d.p, k, recs[k]); delete d.h[k]; }); return write(d.p, false, d.h); },
+    remove: function (k) { var p = read(), r = p[k]; delete p[k]; write(p); return r; },
+    put: function (recs) { var d = saved(); Object.keys(recs).forEach(function (k) { d.p[k] = recs[k]; delete d.h[k]; }); return write(d.p, false, d.h); },
     // The site's own name and pin for a place that was followed from a listing
     fix: function (k, name, ll) { var p = read(), r = p[k]; if (r && (r.n !== name || (ll && r.ll !== ll))) { r.n = name; if (ll) r.ll = ll; write(p, true); } },
     // A venue that has a new address on the site keeps its place in the list
@@ -289,7 +280,6 @@ FOLLOW_JS = r"""// follow_pages.py: the places this browser follows, kept in loc
     var d = since(b, mine()), m = JSON.parse(JSON.stringify(theirs)), st = state();
     PARTS.forEach(function (x) { d.del[x].forEach(function (key) { delete m[x][key]; }); Object.keys(d.set[x]).forEach(function (key) { m[x][key] = d.set[x][key]; }); });
     Object.keys(d.set.p).forEach(function (key) { delete m.h[key]; }); Object.keys(d.set.h).forEach(function (key) { delete m.p[key]; });
-    var order = {}; Object.keys(read()).concat(Object.keys(m.p)).forEach(function (key) { if (has(m.p, key)) order[key] = m.p[key]; }); m.p = order;   // in this browser's order, not the server's
     keep({ k: k, v: v, b: theirs, at: Math.floor(Date.now() / 1000), told: st.told });
     put(m);
   }
@@ -368,7 +358,7 @@ FOLLOW_JS = r"""// follow_pages.py: the places this browser follows, kept in loc
   }
   function plainly(s) { return String(s).normalize('NFKD').toLowerCase().replace(/[\u0300-\u036f'\u2019.]/g, ''); }
   function yours() {
-    var list = menu.querySelector('.hood-menu-list'), was = list.querySelector('.yours'), p = read(), ks = Object.keys(p).filter(function (k) { return k.charAt(0) === 'a'; });
+    var list = menu.querySelector('.hood-menu-list'), was = list.querySelector('.yours'), p = read(), ks = Object.keys(p).filter(function (k) { return k.charAt(0) === 'a'; }).sort(function (a, b) { return p[a].n.localeCompare(p[b].n); });
     if (was) was.remove(); if (!ks.length) return;
     var s = document.createElement('section'), h = document.createElement('h3'), ul = document.createElement('ul');
     s.className = 'yours'; h.textContent = 'You follow'; s.appendChild(h); s.appendChild(ul); list.insertBefore(s, list.firstChild);
@@ -434,7 +424,10 @@ PAGE_CSS = """
   .mv-btn.main:hover { background:var(--hood-accent); border-color:var(--hood-accent); color:var(--bg); }
 
   /* What you follow: a name to look at just that place, a cross to stop following it */
-  .mv-chips { display:flex; flex-wrap:wrap; gap:8px; padding:14px 0; }
+  .mv-chips { display:grid; grid-template-columns:auto auto minmax(0,1fr); align-items:start; row-gap:10px; padding:14px 0; }
+  .mv-chips > .mv-place { grid-area:1/1; margin-right:20px; }
+  .mv-kind { grid-column:2; margin:0 14px 0 0; font-family:var(--hood-mono); font-size:11px; font-weight:400; line-height:38px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); }
+  .mv-row { grid-column:3; position:relative; display:flex; flex-wrap:wrap; gap:8px; }
   .mv-chips:empty { display:none; }
   .mv-place { display:inline-flex; align-items:stretch; max-width:100%; border:1px solid var(--border); border-radius:var(--hood-radius); background:var(--card); }
   .mv-place button { display:inline-flex; align-items:center; gap:8px; min-width:0; min-height:36px; padding:0 11px; border:0; background:none; color:var(--fg); font:inherit; font-size:13.5px; font-weight:600; cursor:pointer; }
@@ -446,6 +439,8 @@ PAGE_CSS = """
   .mv-place:has([aria-pressed="true"]) { border-color:var(--fg); box-shadow:inset 0 -2px 0 var(--c); }
   .mv-place.quiet b { color:var(--muted); font-weight:500; }
   .mv-place.more button { color:var(--muted); }
+  .mv-place.new { animation:mv-new 2.4s ease-out both; }
+  @keyframes mv-new { from, 40% { border-color:var(--c); background:color-mix(in srgb, var(--c) 30%, var(--card)); } }
   .mv-when { border-bottom:1px solid var(--border); }
 
   .mv-h2 { font-family:var(--hood-display); font-weight:600; font-size:23px; line-height:1.2; margin:0; }
@@ -501,7 +496,8 @@ PAGE_CSS = """
     .mv-hero .hood-hero-grid, #mv-places, .mv-keep { grid-template-columns:minmax(0,1fr); }
     .mv-add { padding:16px 16px 20px; }
     .mv-place button, .mv-picks .chip { min-height:44px; } .mv-place .x { width:42px; } .mv-btn, #mv .fol { min-height:44px; }
-    #mv .mv-chips { flex-wrap:nowrap; margin:0 -16px; padding:12px 16px; overflow-x:auto; scrollbar-width:none; } .mv-chips::-webkit-scrollbar { display:none; } .mv-place { flex:0 0 auto; max-width:78vw; }
+    .mv-chips { grid-template-columns:minmax(0,1fr) auto; align-items:center; row-gap:8px; padding:12px 0; } .mv-kind { grid-column:1; line-height:1.4; } .mv-chips > .mv-place { grid-area:1/2; margin:0; }
+    #mv .mv-row { grid-column:1/-1; flex-wrap:nowrap; margin:0 -16px; padding:0 16px; overflow-x:auto; scrollbar-width:none; } .mv-row::-webkit-scrollbar { display:none; } .mv-place { flex:0 0 auto; max-width:78vw; }
     #mv-sugs2 { display:flex; overflow-x:auto; scrollbar-width:none; margin:0 -16px; padding:0 16px; } #mv-sugs2 .mv-sug { flex:0 0 74%; box-sizing:border-box; }
   }
 """
@@ -512,7 +508,7 @@ var root=document.getElementById('mv'), F=window.nycFollow; if(!root||!F) return
 var base='../', list=document.getElementById('mv-list'), DAYS=10, PER_VENUE=3, PER_AREA=5;
 var shared=null;   // the places on somebody else's view-only list, while looking at one
 function all(){return shared||F.all();}
-var data={}, state={}, when='all', only='', free=false, days=DAYS, opened={}, places=null, notes=[], unfolded=false;
+var data={}, state={}, when='all', only='', free=false, days=DAYS, opened={}, places=null, notes=[], unfolded={};
 var shapes=null, colors={};
 function hoodHref(s){return base+'neighborhoods/'+s+'/';}
 __ROW_JS__
@@ -603,8 +599,13 @@ function collect(){
     n++; var day=by[r.d]||(by[r.d]={}); (day[k]||(day[k]=[])).push(r);});});
   return {by:by,n:n,left:left,names:F0};
 }
+// Neighborhoods, then venues, each A to Z. "The" at the start doesn't count.
+function az(P){
+  function name(k){return P[k].n.replace(/^the\s+/i,'');}
+  return Object.keys(P).sort(function(a,b){return (a.charAt(0)==='v')-(b.charAt(0)==='v')||name(a).localeCompare(name(b),'en',{sensitivity:'base',numeric:true});});
+}
 function draw(){
-  var P=all(), keys=Object.keys(P), got=collect(), dates=Object.keys(got.by).sort(), html='';
+  var P=all(), keys=az(P), got=collect(), dates=Object.keys(got.by).sort(), html='';
   if(only&&!P[only]){only=''; return draw();}
   tint(keys);
   $('mv-empty').hidden=!!keys.length||!!importing; $('mv-adding').hidden=!$('mv-empty').hidden; $('mv-main').hidden=!keys.length; panel(keys); $('mv-foot').hidden=!!importing||!!shared; $('mv-shared').hidden=!shared;
@@ -654,17 +655,28 @@ function tint(keys){
 }
 function colorOf(k){return colors[k]||(k.charAt(0)==='a'?'var(--hood-accent)':'var(--fg)');}
 function upcoming(k){var now=Date.now()/1000, t=today(); return (data[k]?data[k].rows:[]).filter(function(r){return !over(r,now)&&liveDay(r,t)>=t&&!hid(r);});}
+// Two rows, one of neighborhoods and one of venues. A place that was just added lights up for a moment, as it can land anywhere in its row.
+var known=null, added={}, NEW=2400;
 function chips(P,keys){
-  var box=$('mv-chips'), had=box.contains(document.activeElement)?document.activeElement:null, at=had?[].indexOf.call(box.querySelectorAll('button'),had):-1, CAP=14;
+  var box=$('mv-chips'), had=box.contains(document.activeElement)?document.activeElement:null, at=had?[].indexOf.call(box.querySelectorAll('button'),had):-1, CAP=10, now=Date.now(), were={}, fresh='';
+  box.querySelectorAll('.mv-row').forEach(function(u){were[u.getAttribute('data-kind')]=u.scrollLeft;});
+  var more=known&&keys.filter(function(k){return !known[k];}); if(more&&more.length===1&&keys.length>1){fresh=more[0]; added[fresh]=now;}   // not a whole list at once
+  known={}; keys.forEach(function(k){known[k]=1;});
   function one(k){
-    var n=state[k]==='ok'?data[k].n-data[k].rows.filter(hid).length:0;
-    return '<span class="mv-place'+(state[k]==='quiet'?' quiet':'')+'" style="--c:'+colorOf(k)+'"><button type="button" data-only="'+esc(k)+'" aria-pressed="'+(k===only)+'"><i'+(k.charAt(0)==='v'?' class="venue"':'')+'></i><b>'+esc(P[k].n)+'</b>'
+    var n=state[k]==='ok'?data[k].n-data[k].rows.filter(hid).length:0, age=now-(added[k]||0), lit=age<NEW;
+    return '<span class="mv-place'+(state[k]==='quiet'?' quiet':'')+(lit?' new':'')+'" style="--c:'+colorOf(k)+(lit?';animation-delay:-'+age+'ms':'')+'"><button type="button" data-only="'+esc(k)+'" aria-pressed="'+(k===only)+'"><i'+(k.charAt(0)==='v'?' class="venue"':'')+'></i><b>'+esc(P[k].n)+'</b>'
       +(n?'<small>'+n.toLocaleString('en-US')+'</small>':state[k]==='quiet'?'<small>none listed</small>':'')+'</button>'
       +(shared?'':'<button type="button" class="x" data-drop="'+esc(k)+'" aria-label="Stop following '+esc(P[k].n)+'" title="Stop following">\u00d7</button>')+'</span>';
   }
-  var some=unfolded||keys.length<=CAP+2?keys:keys.slice(0,CAP); if(only&&some.indexOf(only)<0) some=some.concat(only);
-  box.innerHTML=!keys.length?'':(keys.length>1?'<span class="mv-place" style="--c:var(--fg)"><button type="button" data-only="" aria-pressed="'+(!only)+'">Everything</button></span>':'')+some.map(one).join('')
-    +(some.length<keys.length?'<span class="mv-place more"><button type="button" id="mv-unfold">'+(keys.length-some.length)+' more</button></span>':'');
+  function kind(t,label){
+    var mine=keys.filter(function(k){return k.charAt(0)===t;}); if(!mine.length) return '';
+    var some=unfolded[t]||mine.length<=CAP+2?mine:mine.filter(function(k,i){return i<CAP||k===only||added[k];}), more=mine.length-some.length;
+    return '<h2 class="mv-kind" id="mv-kind-'+t+'">'+label+'</h2><div class="mv-row" data-kind="'+t+'" role="group" aria-labelledby="mv-kind-'+t+'">'+some.map(one).join('')
+      +(more?'<span class="mv-place more"><button type="button" data-unfold="'+t+'">'+more+' more</button></span>':'')+'</div>';
+  }
+  box.innerHTML=(keys.length>1?'<span class="mv-place" style="--c:var(--fg)"><button type="button" data-only="" aria-pressed="'+(!only)+'">Everything</button></span>':'')+kind('a','Neighborhoods')+kind('v','Venues');
+  box.querySelectorAll('.mv-row').forEach(function(u){u.scrollLeft=were[u.getAttribute('data-kind')]||0;});
+  if(fresh){var b=box.querySelector('[data-only="'+fresh+'"]').parentNode; b.parentNode.scrollLeft=b.offsetLeft-16;}   // on a phone a row is one line that scrolls
   if(had){var bs=box.querySelectorAll('button'); (bs[Math.min(at,bs.length-1)]||$('mv-open')).focus({preventScroll:true});}
 }
 
@@ -716,7 +728,7 @@ function manage(P,keys){
   });
 }
 function hiddenList(){
-  var H=F.hidden(), keys=Object.keys(H), ul=$('mv-hidden'); $('mv-hidden-box').hidden=!keys.length||!!shared; ul.textContent='';
+  var H=F.hidden(), keys=az(H), ul=$('mv-hidden'); $('mv-hidden-box').hidden=!keys.length||!!shared; ul.textContent='';
   keys.forEach(function(k){var li=el('li'), b=el('b'), a=el('a','',H[k].n); a.href=hrefOf(k); b.appendChild(a); li.appendChild(b); li.appendChild(F.hideButton(k,H[k].n)); ul.appendChild(li);});
 }
 function fol(k,name,ll,remove){var b=el('button','fol'); b.type='button'; b.setAttribute('data-fol',k); b.setAttribute('data-name',name); if(ll) b.setAttribute('data-ll',ll);
@@ -736,7 +748,7 @@ document.addEventListener('click',function(ev){
   else if(b.id==='mv-shut'){adding=false; draw(); $('mv-open').focus();}
   else if(b.id==='mv-free'){free=!free; days=DAYS; draw();}
   else if(b.id==='mv-golink') $('mv-foot').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});   // not a # link: the list's key is there
-  else if(b.id==='mv-unfold'){unfolded=true; draw();}
+  else if(b.hasAttribute('data-unfold')){unfolded[b.getAttribute('data-unfold')]=1; draw();}
   else if(b.id==='mv-again'){skip+=SHOWN; suggest();}
   else if(b.hasAttribute('data-open')){opened[b.getAttribute('data-open')]=1; draw();}
   else if(b.id==='mv-later-btn'){days+=DAYS; draw();}

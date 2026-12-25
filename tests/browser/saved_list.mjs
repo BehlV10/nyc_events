@@ -106,6 +106,18 @@ out.order.after = await run(chips);
 await go("my-venues/"); await sleep(1200);
 out.order.reloaded = await run(chips);
 
+// The chips: two rows, A to Z, a new one lit up in its place, and a long row cut short
+const kept = await run("JSON.stringify(Object.assign({}, localStorage))"), row = t => `[...document.querySelectorAll('.mv-row[data-kind="${t}"] [data-only] b')].map(e => e.textContent)`;
+const lit = "[...document.querySelectorAll('.mv-place.new b')].map(e => e.textContent)", put = p => run(`localStorage.clear(); localStorage.setItem('nyc_list', '{"off":1}'); localStorage.setItem('nyc_following', JSON.stringify({ v: 1, p: ${JSON.stringify(p)}, h: {} }))`);
+await put({ "v:mercury-lounge": { n: "Mercury Lounge", t: 1 }, "a:the-loop": { n: "The Loop", t: 1 }, "v:bowery-ballroom": { n: "bowery ballroom", t: 1 }, "a:harlem": { n: "Harlem", t: 1 }, "v:apollo": { n: "The Apollo", t: 1 }, "a:astoria": { n: "Astoria", t: 1 } });
+await go("my-venues/"); await sleep(300);
+out.rows = { Neighborhoods: await run(row("a")), Venues: await run(row("v")), list: await run("document.querySelectorAll('#mv-places li').length"), lit: await run(lit) };
+await run("nycFollow.add('a:bushwick', 'Bushwick', '')"); await sleep(100); out.rows.lit2 = await run(lit);
+await put(Object.fromEntries([...Array(15)].map((_, i) => ["v:x" + i, { n: "X" + i, t: 1 }]).concat([["a:harlem", { n: "Harlem", t: 1 }]]))); await go("my-venues/"); await sleep(300);
+out.rows.more = await run("(() => { const b = document.querySelector('[data-unfold]'), t = b.textContent; b.click(); return t; })()"); out.rows.all = await run("document.querySelectorAll('.mv-row [data-only]').length");
+out.rows.phone = await run("document.documentElement.scrollWidth - innerWidth");
+await run(`localStorage.clear(); Object.entries(${kept}).forEach(([k, v]) => localStorage.setItem(k, v))`);
+
 await wipe(false);   // the browser clears localStorage and keeps our cookie
 await go("venues/bowery-ballroom/"); await until(KEY, "the list back from the cookie"); await sleep(300);
 out.cleared = await run(`({ saved: ${SAVED}, stars: ${STARS}, key: ${KEY} })`);
