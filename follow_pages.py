@@ -14,12 +14,12 @@ What gets written:
     following/places.json    every venue and neighborhood with a page, for the search box, the suggestions and venues that moved
     following/whats-on.json  the names of each venue's next listings, so a keyword ("vinyl") finds the places that do it
     following/groups/<n>.json  every group's next events, {slug: {name, url, n, rows}}, in GROUP_FILES files. Quiet groups too (hosts.with_quiet)
-    venues/<slug>/next.json  that venue's next events, as neighborhood_pages.week.json rows
+    following/venues/<n>.json  every venue's next events, {slug: {name, ll, n, rows}}, in VENUE_FILES files. Rows as in neighborhood_pages' week.json
 Neighborhoods use the week.json they already have.
 All of it was at /my-venues/ until Dec 25, 2026. _redirects sends that address on, page and files, and browsers keep what's after the #.
 
 A venue's address on the site comes from its name (venue_pages.venue_slug), so a new name is a new address. When a followed
-venue has no next.json, the page looks it up in places.json, in this order (settle() in PAGE_JS):
+venue isn't in its file, the page looks it up in places.json, in this order (settle() in PAGE_JS):
     1. "moved", kept by hand in venue_moves.json: {"old-slug": "new-slug"}
     2. "quiet": a venue we still know that has nothing listed. It stays on the list and says so.
     3. a venue at the same spot (40 meters) whose name shares a real word: switched, and the page says so
@@ -48,7 +48,7 @@ from datetime import timedelta
 from html import escape
 
 SLUG = "following"
-MAX_ROWS = 60        # of a venue's events in next.json, or all of the next FULL_DAYS if that's more; its own page has the rest
+MAX_ROWS = 60        # of a venue's events in its list, or all of the next FULL_DAYS if that's more; its own page has the rest
 FULL_DAYS = 14
 GROUP_TITLES = 4     # and per group
 TITLES = 14          # listing names per venue in whats-on.json
@@ -75,7 +75,8 @@ _INTEREST_RES = {key: re.compile(rf"\b(?:{words})\b", re.I) for key, _l, _c, wor
 # Offered as chips on the page; the Neighborhoods menu has the rest
 FIRST_HOODS = ("williamsburg", "bushwick", "east-village", "lower-east-side", "astoria", "greenpoint", "park-slope", "west-village", "bedford-stuyvesant",
                "crown-heights", "harlem", "long-island-city-hunters-point", "hells-kitchen", "ridgewood")
-GROUP_FILES = 64     # every group's events, in this many files: a file each would be thousands
+GROUP_FILES = 64     # every group's events, in this many files: a file each would be thousands, and Cloudflare Pages takes 20,000 in all
+VENUE_FILES = 256    # every venue's, the same way: about 5 KB to download for each one followed
 _HERE = os.path.dirname(os.path.abspath(__file__))
 
 
@@ -545,7 +546,7 @@ PAGE_CSS = """
 PAGE_JS = r"""<script>
 (function(){
 var root=document.getElementById('mv'), F=window.nycFollow; if(!root||!F) return;
-var base='../', list=document.getElementById('mv-list'), DAYS=10, PER_VENUE=3, PER_AREA=5, GROUP_FILES=__GROUP_FILES__;
+var base='../', list=document.getElementById('mv-list'), DAYS=10, PER_VENUE=3, PER_AREA=5, FILES={v:__VENUE_FILES__,g:__GROUP_FILES__};
 var shared=null, sharedName='', TITLE=document.title;   // the places on somebody else's view-only list, while looking at one, and what they call it
 function all(){return shared||F.all();}
 var TOP='nyc_follow_top', top=false; try{top=localStorage.getItem(TOP)==='1';}catch(e){}   // "Top picks only": a few events per place and day
@@ -565,17 +566,18 @@ function loadPlaces(){
   if(!places) places=fetch('places.json').then(function(r){if(!r.ok) throw 0; return r.json();}).catch(function(){places=null; return null;});
   return places;
 }
-// A group's events are in one of GROUP_FILES files, by its slug (group_file() in follow_pages.py)
-var groupFiles={};
-function groupFile(slug){
-  for(var i=0,h=7;i<slug.length;i++) h=(h*31+slug.charCodeAt(i))%1000003;
-  var f=h%GROUP_FILES; if(!groupFiles[f]) groupFiles[f]=fetch('groups/'+f+'.json').then(function(r){if(!r.ok) throw 0; return r.json();}).catch(function(e){delete groupFiles[f]; throw e;});
-  return groupFiles[f];
+// A venue's or group's events are in one of a set of files, by its slug (file_of() in follow_pages.py)
+var shelf={};
+function lists(k){
+  for(var s=k.slice(2),i=0,h=7;i<s.length;i++) h=(h*31+s.charCodeAt(i))%1000003;
+  var f=(isGroup(k)?'groups/':'venues/')+h%FILES[k.charAt(0)]+'.json';
+  if(!shelf[f]) shelf[f]=fetch(f).then(function(r){if(!r.ok) throw 0; return r.json();}).catch(function(e){delete shelf[f]; throw e;});
+  return shelf[f].then(function(all){return Object.prototype.hasOwnProperty.call(all,s)?all[s]:null;});
 }
 // One place's events. state[k]: 'ok', 'quiet' (nothing listed) or 'failed' (couldn't be fetched)
 function load(k){
   var area=k.charAt(0)==='a';
-  return (isGroup(k)?groupFile(k.slice(2)).then(function(all){return all[k.slice(2)];}):fetch(hrefOf(k)+(area?'week.json':'next.json')).then(function(r){
+  return (!area?lists(k):fetch(hrefOf(k)+'week.json').then(function(r){
     if(r.status===404) return null; if(!r.ok) throw 0; return r.json();
   })).then(function(d){
     if(!d){state[k]='quiet'; data[k]={rows:[],n:0}; return k.charAt(0)==='v'?k:null;}
@@ -1229,7 +1231,7 @@ def render_page(hoods, site_url=None):
   </div></div>
 <script src="../neighborhoods/panel.js?v={NP._version(event_panel.script())}"></script>
 <script src="follow.js?v={NP._version(FOLLOW_JS)}"></script>
-{PAGE_JS.replace("__GROUP_FILES__", str(GROUP_FILES)).replace("__ROW_JS__", NP.ROW_JS).replace("__MAP_JS__", NP.MAP_JS).replace("__INFO_JS__", NP.INFO_JS)}"""
+{PAGE_JS.replace("__GROUP_FILES__", str(GROUP_FILES)).replace("__VENUE_FILES__", str(VENUE_FILES)).replace("__ROW_JS__", NP.ROW_JS).replace("__MAP_JS__", NP.MAP_JS).replace("__INFO_JS__", NP.INFO_JS)}"""
     page = neighborhood_v2._shell(meta, [], main_html, "", "../", nav=SLUG)
     return page.replace("</style>", PAGE_CSS + "</style>", 1)
 
@@ -1312,16 +1314,16 @@ def group_line(g):
     return f"{kind} · {'mostly at' if len(at) > 1 else 'at'} {top}" if top else kind
 
 
-def group_file(slug):
-    """Which of groups/<n>.json a group is in. groupFile() in PAGE_JS does the same sum."""
+def file_of(slug, files):
+    """Which of groups/<n>.json or venues/<n>.json a group or venue is in. lists() in PAGE_JS does the same sum."""
     h = 7
     for c in slug:
         h = (h * 31 + ord(c)) % 1000003
-    return h % GROUP_FILES
+    return h % files
 
 
 def next_events(v):
-    """A venue's next.json: its next events (MAX_ROWS, FULL_DAYS) as week.json rows, with the kinds each one is ("tg"). A group's too."""
+    """A venue's list: its next events (MAX_ROWS, FULL_DAYS) as week.json rows, with the kinds each one is ("tg"). A group's too."""
     import neighborhood_pages as NP
 
     events = v["events"]
@@ -1354,16 +1356,16 @@ def write_follow_pages(base_dir, venues, hoods, site_url=None, groups=None):
     dump(os.path.join(d, "follow.js"), FOLLOW_JS)
     dump(os.path.join(d, "places.json"), places(venues, hoods, groups))
     dump(os.path.join(d, "whats-on.json"), whats_on(venues, groups))
-    files = [{} for _ in range(GROUP_FILES)]
+    shelves = {"groups": [{} for _ in range(GROUP_FILES)], "venues": [{} for _ in range(VENUE_FILES)]}
     for slug, g in sorted((groups or {}).items()):
         data = next_events(g)
         for s in [slug, *g.get("also", ())]:
-            files[group_file(s)][s] = data
-    os.makedirs(os.path.join(d, "groups"), exist_ok=True)
-    for i, data in enumerate(files):
-        dump(os.path.join(d, "groups", f"{i}.json"), data)
-    for slug, v in venues.items():
-        folder = os.path.join(base_dir, "venues", slug)
-        if os.path.isdir(folder):
-            dump(os.path.join(folder, "next.json"), next_events(v))
+            shelves["groups"][file_of(s, GROUP_FILES)][s] = data
+    for slug, v in sorted(venues.items()):
+        if os.path.isdir(os.path.join(base_dir, "venues", slug)):
+            shelves["venues"][file_of(slug, VENUE_FILES)][slug] = next_events(v)
+    for name, files in shelves.items():
+        os.makedirs(os.path.join(d, name), exist_ok=True)
+        for i, data in enumerate(files):
+            dump(os.path.join(d, name, f"{i}.json"), data)
     return written

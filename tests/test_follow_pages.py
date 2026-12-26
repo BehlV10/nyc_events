@@ -84,7 +84,7 @@ class Files(unittest.TestCase):
         page = self.read("venues", "bowery-ballroom", "index.html")
         self.assertIn('data-fol="v:bowery-ballroom" data-name="Bowery Ballroom" data-ll="40.72040,-73.99340"', page)
         self.assertIn("following/follow.js'", page)
-        nxt = json.loads(self.read("venues", "bowery-ballroom", "next.json"))
+        nxt = json.loads(self.read("following", "venues", f"{F.file_of('bowery-ballroom', F.VENUE_FILES)}.json"))["bowery-ballroom"]
         self.assertEqual((nxt["name"], nxt["n"], len(nxt["rows"])), ("Bowery Ballroom", 5, 5))
         self.assertEqual(nxt["rows"][0]["vh"], "venues/bowery-ballroom/")
         self.assertTrue(all(r.get("pg") for r in nxt["rows"]))
@@ -180,7 +180,7 @@ class Groups(unittest.TestCase):
         v = self.venues["es-bar"]
         self.assertEqual((v["auto"], v["neighborhood"], v["address"]), (True, "Upper West Side", "511 Amsterdam Ave, New York, NY"))
         folder = os.path.join(self.tmp.name, "venues", "es-bar")
-        self.assertEqual(sorted(os.listdir(folder)), ["index.html", "next.json"])
+        self.assertEqual(sorted(os.listdir(folder)), ["index.html"], "one file a venue: Cloudflare Pages takes 20,000 in all")
         with open(os.path.join(folder, "index.html"), encoding="utf-8") as f:
             page = f.read()
         self.assertIn('data-fol="v:es-bar"', page)
@@ -190,7 +190,7 @@ class Groups(unittest.TestCase):
         got = {g[0]: g for g in self.read("following", "places.json")["g"]}
         self.assertEqual(sorted(got), ["boardgame-icebreakers", "mew-york-city", "old-town-pogo"], "a host that is a venue isn't a group")
         self.assertEqual(got["boardgame-icebreakers"][1:], ["Board Game Icebreakers", "Group · at The Hugh", 2, "https://www.meetup.com/boardgame-icebreakers/"])
-        g = self.read("following", "groups", f"{F.group_file('mew-york-city')}.json")["mew-york-city"]
+        g = self.read("following", "groups", f"{F.file_of('mew-york-city', F.GROUP_FILES)}.json")["mew-york-city"]
         self.assertEqual((g["name"], [r["n"] for r in g["rows"]]), ("Mew York City", ["Raid Hour"]))
         self.assertEqual(json.loads(g["rows"][0]["gr"]), [["mew-york-city", "Mew York City"]])
 
@@ -199,10 +199,10 @@ class Groups(unittest.TestCase):
         self.assertEqual(got["old-town-pogo"][1:], ["Old Town PoGO", "Pokémon GO group · Old Town", 0, ""])
         self.assertNotIn("g:old-town-pogo", self.read("following", "whats-on.json"))
         for slug in ("old-town-pogo", "oldtown-pogo"):
-            self.assertEqual(self.read("following", "groups", f"{F.group_file(slug)}.json")[slug], {"name": "Old Town PoGO", "url": "", "n": 0, "rows": []})
+            self.assertEqual(self.read("following", "groups", f"{F.file_of(slug, F.GROUP_FILES)}.json")[slug], {"name": "Old Town PoGO", "url": "", "n": 0, "rows": []})
 
     def test_a_venues_events_say_what_kind_they_are(self):
-        rows = self.read("venues", "the-hugh", "next.json")["rows"]
+        rows = self.read("following", "venues", f"{F.file_of('the-hugh', F.VENUE_FILES)}.json")["the-hugh"]["rows"]
         self.assertEqual([(r["n"], r.get("tg")) for r in rows], [("Board Game Night", ["games"]), ("Stand-Up Hour", ["comedy"]), ("Quiz of the Year", ["games"]), ("Board Game Night", ["games"])])
 
 
