@@ -62,6 +62,7 @@ from holiday_themes import HOLIDAYS, HOLIDAY_KEYS, greeting_html, holiday_calend
 from lgbtq import is_lgbtq_event
 import follow_pages
 import hosts
+import near_copies
 from newsletter import PAGE_SLUG as NEWSLETTER_SLUG, newsletter_signup_html
 import area_pick
 import clean_layout
@@ -2821,6 +2822,29 @@ def _only_occasion_shared(e1, e2):
     return True
 
 
+# Calendars and guides that list other people's events under names of their own
+_NEAR_COPY_GUIDE_RE = re.compile(r"(?i)community|allevents|songkick|bureau|partner|trivia l(?:ist|eague)|thotyssey|chamber|events guide|curious|nightlife cal")
+
+
+def _fold_near_copies(cards):
+    """Listings of one event under nearly the same title, SeatGeek's among them (near_copies.py)."""
+    def tier(e):
+        src = e.get("_source_venue") or ""
+        if _is_aggregator_source(src, e.get("venue_url")) or _NEAR_COPY_GUIDE_RE.search(src):
+            return 0
+        return 1 if "meetup" in src.lower() else 2
+
+    return near_copies.merge(
+        cards,
+        venue_words=lambda e: _plain_venue_words(e.get("venue")),
+        pin=_cached_geo,
+        is_resale=lambda e: _is_resale_link({"venue": e.get("_source_venue"), "url": e.get("url")}),
+        rank=lambda e: (tier(e), near_copies.own_listing(e), bool(e.get("price")), bool(e.get("image")), _url_priority(e.get("url"), e.get("_source_venue"))),
+        as_link=lambda e: {"venue": _source_display_label(e.get("_source_venue") or "source", e.get("url")), "source": e.get("_source_venue") or "source",
+                           "url": e.get("url"), "price": e.get("price"), "name": e.get("name"), "event_venue": e.get("venue")},
+    )
+
+
 def _merge_duplicates(events, word_freq=None):
     """Collapse events sharing a normalized name or head title within the same day bucket.
 
@@ -3430,6 +3454,7 @@ def _merge_duplicates(events, word_freq=None):
     out = _drop_contradicted_directory_cards(out)
     out = _fold_second_copies(out, word_freq)
     out = _fold_nye_street_address_copies(out, word_freq)
+    out = _fold_near_copies(out)
     for ev in out:
         _carnegie_direct_link(ev)
         _prefer_primary_link(ev)
