@@ -112,7 +112,7 @@ class NeighborhoodViews(unittest.TestCase):
 
     def test_two_far_apart_pairs_are_not_one_piece(self):
         self.assertIn("Cross-city", self.res["twoPairs"]["map"])
-        self.assertIn("Pick an area", self.res["sameLine"]["map"])
+        self.assertIn("Pick to add", self.res["sameLine"]["map"])
 
     def test_standouts_follow_the_filters(self):
         self.assertGreaterEqual(len(self.res["standouts"]["standouts"]), 2)
@@ -144,6 +144,13 @@ class NeighborhoodViews(unittest.TestCase):
         self.assertNotIn("lower-east-side", added["adds"], "it is one of the page's own now")
         self.assertEqual(removed["adds"], before["adds"])
         self.assertEqual(sorted(mix["on"]), ["east-village", "lower-east-side"])
+
+    def test_a_second_click_on_the_map_takes_an_area_off(self):
+        self.assertEqual(self.res["mapMixOff"]["on"], ["east-village"])
+        self.assertIn("add or remove", self.res["mapHint"])
+        self.assertEqual(self.res["mapOff"]["on"], [])
+        self.assertIn("lower-east-side", self.res["mapOff"]["adds"])
+        self.assertTrue(self.res["mapOff"]["at"].endswith("/east-village/"), self.res["mapOff"]["at"])
 
     def test_follow_one_or_all(self):
         one, before, both, none, undo = (self.res[k] for k in ("folOne", "folBefore", "folBoth", "folNone", "folUndo"))

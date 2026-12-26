@@ -105,6 +105,17 @@ out.mapRemoved = await run(around);
 await visit("neighborhoods/mix/?with=east-village", "[data-map-add]");
 await tap("lower-east-side"); await until("document.querySelector('[data-map-area]')");
 out.mapMix = await run(around);
+// A second click takes an area off again: on a mix, beside the page's own area, and that area itself
+await click('[data-map-area="lower-east-side"]'); await sleep(300);
+out.mapMixOff = await run(around);
+await visit("neighborhoods/east-village/", "[data-map-add]");
+await tap("lower-east-side"); await until("document.querySelector('[data-map-area]')");
+out.mapHint = await run("document.querySelector('.hood-map-cap').textContent");
+await click('[data-map-area="lower-east-side"]'); await sleep(300);
+out.mapOff = await run(around);
+await tap("lower-east-side"); await until("document.querySelector('[data-map-area]')");
+await run("window.leaving = true"); await click('[data-map-area="east-village"]');
+await until("!window.leaving && document.readyState === 'complete' && location.pathname.endsWith('/lower-east-side/')");
 // Following from the preview: one neighborhood, then both at once
 const fol = `(() => { const shown = [...document.querySelectorAll('.hood-follow .fol')].filter(e => e.offsetParent).map(e => e.textContent);
   return { shown, saved: Object.keys((JSON.parse(localStorage.getItem('nyc_following') || '{}').p) || {}).sort() }; })()`;
