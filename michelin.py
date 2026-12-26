@@ -2,9 +2,10 @@
 
 Not linked from the site, left out of the sitemap and marked noindex, until it's wanted there. Michelin-starred places and
 famous spots are one tap away. The list is michelin.json, kept by hand; nothing is fetched when the site is built.
-- "bib": from news coverage that names them, because the terms of guide.michelin.com (and of sites tracking its list) forbid
-  copying. "year" is the latest guide a source names the place in: 2026 from Resy, Eater and PIX11; 2025 from Resy, Cititour
-  and Fine Dining Lovers; 2024 from Gothamist; 2023 from Time Out; 2021 from QNS (Queens). The 2026 guide has 78 in all.
+- "bib": "year" is the latest guide a place is known to be in. 2026 is from news coverage (Resy, Eater, PIX11), which names 42
+  of the 78. 2025 is everyone else on the list of December 2, 2026 in github.com/ngshiheng/michelin-my-maps, the last before
+  the new guide: when its CSV has the 2026 guide, use it for every place. Only facts are kept from it (name, food, address,
+  award), no text or photos. It's gathered from guide.michelin.com, whose terms forbid copying; the site's owner chose to use it.
   "branches" are the same restaurant's other addresses in the city, which don't hold the award themselves.
 - "starred": Wikipedia's "List of Michelin-starred restaurants in New York City" (CC BY-SA), the five boroughs only.
 - "famous": restaurants whose own Wikipedia article had at least "min_readers" readers (not bots) in "readers_month", from
@@ -165,7 +166,7 @@ def body_html(data):
     guide = data["guide"]
     bib, starred, famous = with_branches(data["bib"]), data["starred"], data["famous"]
     current, branches = sum(r["year"] == guide for r in data["bib"]), len(bib) - len(data["bib"])
-    groups = [(f"Bib Gourmand in {guide}", [r for r in bib if r["year"] == guide]), ("Bib Gourmand in earlier guides", [r for r in bib if r["year"] != guide])]
+    groups = [(f"Bib Gourmand in {guide}", [r for r in bib if r["year"] == guide]), (f"Bib Gourmand in {guide - 1}", [r for r in bib if r["year"] != guide])]
     groups += [(_STARS[n], [r for r in starred if r["stars"] == n]) for n in (3, 2, 1)] + [("Famous spots", famous)]
     sections = "".join(f'<section class="dp-sec"><h2>{label} <span>{len(rs)} place{"" if len(rs) == 1 else "s"}</span></h2>'
                        f'<ul class="r-list">{"".join(_item(r, guide) for r in sorted(rs, key=lambda r: r["name"].lower().removeprefix("the ")))}</ul></section>'
@@ -180,7 +181,7 @@ def body_html(data):
     month = date.fromisoformat(data["readers_month"] + "-01")
     return f"""<section class="ch-hero"><div class="ch-hero-inner">
   <div class="ch-hero-top"><h1>Bib Gourmands Near You in NYC</h1><p class="ch-sub">Michelin's picks for good food at a good price, with their other locations in the city. Tap Near me to see what's closest.</p>
-  <div class="ch-stats"><span><strong>{current}</strong> in the {guide} guide</span><span><strong>{len(data["bib"]) - current}</strong> from earlier guides</span><span><strong>{branches}</strong> other locations</span></div></div>
+  <div class="ch-stats"><span><strong>{current}</strong> in the {guide} guide</span><span><strong>{len(data["bib"]) - current}</strong> from the {guide - 1} guide</span><span><strong>{branches}</strong> other locations</span></div></div>
 </div></section>
 <div class="dp-wrap">
   <div class="dp-bar">
@@ -193,7 +194,7 @@ def body_html(data):
   <p class="dp-note" id="dp-note" role="status"></p>
   <div class="dp-map" id="dp-map" role="region" aria-label="Map of the restaurants"></div>
   <div id="r-lists">{sections}</div>
-  <p class="r-src"><b>Bib Gourmand</b> places come from news coverage of the Michelin Guide, not from Michelin, so this isn't the whole list: the {guide} guide has 78 in the city. A year on a place is the latest guide we've seen it named in, and it may have lost the award since. An outlined B is another location of the same restaurant, which doesn't hold the award itself.
+  <p class="r-src"><b>Bib Gourmand</b> places marked {guide} are in the newest guide, by news reports. The others were on the {guide - 1} list, by way of <a href="https://github.com/ngshiheng/michelin-my-maps">michelin-my-maps</a>; most still have the award, but a few lost it in {guide}. An outlined B is another location of the same restaurant, which doesn't hold the award itself.
   <b>Stars</b> are from the {guide} guide, by way of Wikipedia's <a href="https://en.wikipedia.org/wiki/List_of_Michelin-starred_restaurants_in_New_York_City">list of starred restaurants</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA</a>). <b>Famous spots</b> are restaurants whose own Wikipedia page had {data["min_readers"]:,} or more readers in {month:%B %Y}.
   Checked {date.fromisoformat(data["checked"]):%B %-d, %Y}. We aren't connected with Michelin. Places close and move, so check before a special trip.</p>
 </div>
