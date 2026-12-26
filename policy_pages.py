@@ -80,7 +80,8 @@ def _privacy_main():
   list online so you don't lose it: what you follow or hid, the kinds of events you picked at a venue, each starred event's name, time, venue and link, and the list's name if you give it one. It isn't linked to
   your name, email address or IP address, and we don't use it for anything except showing it back to you. It has a private
   link, and anyone who has that link can see and change the list, so keep it to yourself. We store a scrambled form of the
-  link's key, not the key. A second link is for sharing: it shows only what you follow and the list's name. To limit abuse we check
+  link's key, not the key. A second link is for sharing: it shows only what you follow and the list's name. If you use your list's RSS feed, its address
+  has that second link's code in it, so it can be in our host's request logs, and the app you add it to sees it. To limit abuse we check
   your IP address for a moment and don't store it. To bring your list back if your browser forgets it, we set two cookies
   the first time you save something. They hold your list's key and a note that there is one, last up to 400 days,
   and are used for nothing else.

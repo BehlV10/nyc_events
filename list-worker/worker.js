@@ -10,6 +10,8 @@
 //   {do: "delete", key, keep}      empties it. Its other devices get 410 and forget it too, or with keep, hold on to
 //                                  their own copy and stop saving here.
 //   {do: "forget"}                 drops this browser's cookie
+// GET /api/list/<view-only id>.xml is what's coming up from a list as RSS, for a phone's widget. It reads feed/rss/<n>.json, which
+// follow_pages.py writes. Unlike the calls above it's for any app, and its address is in request logs, so it takes the view-only id.
 // set is {p: {...}, h: {...}, s: {...}} and del is {p: [...], h: [...], s: [...]}, as in follow_pages.py. name is what the list is called:
 // left out to leave it as it is, "" for none.
 
@@ -168,8 +170,75 @@ async function handle(body, request, env, live, now) {
   return [400];
 }
 
+const RSS_FILES = 256, RSS_READ = 40, RSS_DAYS = 7, RSS_ITEMS = 40, PER_PLACE = { v: 3, g: 3, a: 5 };   // a Worker may fetch 50 files a visit on the free plan
+const nyDay = at => new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(new Date(at * 1000));
+const plain = s => String(s || "").normalize("NFKD").toLowerCase().replace(/[\u0300-\u036f'\u2019\u2018`]/g, "").match(/[a-z0-9]+/g) || [];
+const xml = s => String(s).replace(/[^\t\n\r\u0020-\ud7ff\ue000-\ufffd\u{10000}-\u{10ffff}]/gu, "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+export function rssFile(key) {   // file_of() in follow_pages.py
+  let h = 7;
+  for (let i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) % 1000003;
+  return h % RSS_FILES;
+}
+
+// What My Feed shows with "Top picks only": each event once, a few per place and day, nothing from hidden venues or that's over.
+export function upcoming(list, rows, now) {
+  const today = nyDay(now), last = nyDay(now + RSS_DAYS * DAY), P = object(list.p), H = object(list.h), cut = new Set(), seen = new Set(), out = [];
+  const passes = (r, only) => !only || only.some(x => x[0] === "=" ? plain(x.slice(1)).every(w => (" " + plain(r.n).join(" ")).includes(" " + w)) : (r.g || []).includes(x));
+  for (const k of Object.keys(P)) if (P[k].o) for (const r of rows[k] || []) if (!passes(r, P[k].o)) cut.add(r.i);
+  for (const k of Object.keys(P).sort((a, b) => "gva".indexOf(a[0]) - "gva".indexOf(b[0]))) {
+    const days = {};
+    for (const r of rows[k] || []) {
+      if (seen.has(r.i) || r.o <= now || r.d >= last || !passes(r, P[k].o) || (k[0] !== "g" && (cut.has(r.i) || H["v:" + r.h]))) continue;
+      seen.add(r.i);
+      (days[r.d] ||= []).push(r);
+    }
+    for (const day of Object.values(days)) out.push(...(k[0] === "a" ? day.sort((a, b) => (b.q || 0) - (a.q || 0)) : day).slice(0, PER_PLACE[k[0]]));
+  }
+  const day = r => r.d < today ? today : r.d;   // last night's party that's still on
+  return out.sort((a, b) => day(a) < day(b) ? -1 : day(a) > day(b) ? 1 : (a.e || 0) - (b.e || 0)).slice(0, RSS_ITEMS);
+}
+
+// Readers put the newest first, so the soonest event gets the latest date. On its day an event comes again as a new item
+// ("Today 8 PM"): a reader that saw it days ago would otherwise keep it far down.
+export function rss(list, events, now, self) {
+  const today = nyDay(now), site = LIVE[0] + "/", date = at => new Date(at * 1000).toUTCString();
+  const items = events.map((r, i) => {
+    const now_on = r.e && r.w && r.e <= now, soon = r.d <= today;
+    const when = now_on ? "On now" : (soon ? "Today" : new Date(r.d + "T12:00:00Z").toLocaleDateString("en-US", { weekday: "short", timeZone: "UTC" })) + (r.w ? " " + r.w : "");
+    return `<item><title>${xml(`${when}: ${r.n}`)}</title><link>${xml(/^https?:/.test(r.u) ? r.u : site + (r.u || ""))}</link><guid isPermaLink="false">${xml(r.i)}${soon ? "-today" : ""}</guid>`
+      + `<pubDate>${date(now - i * 60)}</pubDate><description>${xml([r.v, r.p].filter(Boolean).join(" · "))}</description>${r.m ? `<media:content url="${xml(r.m)}" medium="image"/>` : ""}</item>`;
+  });
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/"><channel>`
+    + `<title>${xml(list.n || "My Feed")} · NYC Fun Events</title><link>${site}feed/</link><description>What's coming up from the places on this list.</description><language>en-us</language><ttl>60</ttl>`
+    + `<atom:link href="${xml(self)}" rel="self" type="application/rss+xml"/>\n${items.join("\n")}\n</channel></rss>\n`;
+}
+
+async function feed(view, request, env, now) {
+  const headers = { "Content-Type": "application/rss+xml; charset=utf-8", "Cache-Control": "private, max-age=900", "X-Robots-Tag": "noindex" };
+  const no = status => new Response("", { status, headers: { "Cache-Control": "no-store" } });
+  if (env.RATE && !(await env.RATE.limit({ key: request.headers.get("CF-Connecting-IP") || "unknown" })).success) return no(429);
+  try {
+    const row = await env.DB.prepare("SELECT data, seen FROM lists WHERE view = ?1").bind(view).first(), day = Math.floor(now / DAY);
+    if (!row || !inUse(row)) return no(row ? 410 : 404);
+    if (row.seen <= day - SEEN_EVERY) await env.DB.prepare("UPDATE lists SET seen = ?2 WHERE view = ?1").bind(view, day).run();   // a list read only by a widget is in use too
+    const list = JSON.parse(row.data), keys = Object.keys(object(list.p)), files = [...new Set(keys.map(rssFile))].slice(0, RSS_READ), rows = {};
+    const got = await Promise.all(files.map(async n => {
+      try {
+        const r = await fetch(`${LIVE[0]}/feed/rss/${n}.json`, { cf: { cacheTtl: 600, cacheEverything: true } });
+        return r.ok ? await r.json() : null;
+      } catch { return null; }
+    }));
+    if (files.length && got.every(g => !g)) return no(503);   // the app keeps what it has
+    for (const g of got) for (const k of keys) if (g && Array.isArray(g[k])) rows[k] = g[k];
+    return new Response(rss(list, upcoming(list, rows, now), now, request.url), { headers });
+  } catch { return no(503); }
+}
+
 export default {
   async fetch(request, env, ctx, now = Math.floor(Date.now() / 1000)) {
+    const asked = /^\/api\/list\/([0-9A-Za-z]{12})\.xml$/.exec(new URL(request.url).pathname);
+    if (asked && request.method === "GET") return feed(asked[1], request, env, now);
     if (new URL(request.url).pathname !== "/api/list" || request.method !== "POST") return new Response("Not found", { status: 404 });
     const origin = request.headers.get("Origin"), live = LIVE.includes(origin);
     const headers = new Headers({ "Content-Type": "application/json", "Cache-Control": "no-store" });

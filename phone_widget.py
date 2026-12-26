@@ -195,12 +195,18 @@ CSS = """
 .pw.android #android { order:-1; }
 .pw-copy { font:inherit; font-size:15px; font-weight:600; min-height:44px; padding:0 18px; border-radius:999px; border:0; background:var(--accent); color:#fff; cursor:pointer; margin:6px 0; }
 [data-theme="dark"] .pw-copy, :root:not([data-theme="light"]) .pw-copy { color:#0c0e14; }
+.pw-copy[hidden] { display:none; }
 .pw code { word-break:break-all; font-size:14px; }
 .pw-note { color:var(--muted); font-size:14px; }
 """
 
 JS = """<script>(function () {
   if (/android/i.test(navigator.userAgent)) document.querySelector('.pw').classList.add('android');
+  // Somebody with a saved list (follow_pages.py) gets its address here
+  try {
+    var view = JSON.parse(localStorage.getItem('nyc_list') || '{}').v, mine = document.getElementById('pw-mine');
+    if (/^[0-9A-Za-z]{12}$/.test(view)) { mine.setAttribute('data-text', new URL('../api/list/' + view + '.xml', location.href).href); mine.hidden = false; document.getElementById('pw-mine-how').hidden = true; }
+  } catch (e) {}
   document.querySelectorAll('.pw-copy').forEach(function (b) {
     var label = b.textContent, text = b.getAttribute('data-text') || '', src = b.getAttribute('data-src');
     // Fetched ahead: iPhones only allow copying straight from the tap
@@ -277,7 +283,10 @@ gets new events at least twice a day.</p>
 <p>Any RSS app with a widget works. <a href="{ANDROID_URL}" target="_blank" rel="noopener">{ANDROID_APP}</a> is a free one that needs no account.</p>
 <ol>
 <li>Install <a href="{ANDROID_URL}" target="_blank" rel="noopener">{ANDROID_APP}</a> from Google Play.</li>
-<li>Copy the address of our picks feed and add it in the app as an RSS feed:<br><button type="button" class="pw-copy" data-text="{escape(feed)}">Copy the feed address</button><br><code>{escape(feed)}</code></li>
+<li>Copy a feed's address and add it in the app as an RSS feed.<br>
+<b>Your own feed</b> has what's coming up at the places you follow. <span id="pw-mine-how">Follow some on <a href="../feed/">My Feed</a>, then copy its address under "Save or share your list".</span>
+<button type="button" class="pw-copy" id="pw-mine" hidden>Copy my feed's address</button><br>
+<b>Our picks</b> are tonight's and the weekend's best:<br><button type="button" class="pw-copy" data-text="{escape(feed)}">Copy the feed address</button><br><code>{escape(feed)}</code></li>
 <li>Touch and hold an empty spot on your home screen, tap <b>Widgets</b>, find {ANDROID_APP}, and drag its widget to a page. Stretch it to fill the page.</li>
 </ol>
 <h3>Can it replace the Google page on the left?</h3>
