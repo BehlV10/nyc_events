@@ -14811,6 +14811,124 @@ def _online_only_card(a, block, href, page_url, pat=None):
 _CARD_WEEKDAY_TITLE_RE = re.compile(r"^(?:mon|tues?|wed|thu(?:rs?)?|fri|sat|sun)(?:day|nesday|sday|rsday|urday)?\b", re.I)
 
 
+def _js_literal(text, pos, cache):
+    """One value of the JavaScript literal a TanStack page embeds its data as (`{a:1,b:$R[2]={...},c:!0}`),
+    from `pos`. Returns (value, end). `$R[n]` alone points back to the value first written as `$R[n]=`."""
+    ref = re.compile(r"\$R\[(\d+)\](=?)").match(text, pos)
+    if ref:
+        n = ref.group(1)
+        if ref.group(2):
+            cache[n], end = _js_literal(text, ref.end(), cache)
+            return cache[n], end
+        if n not in cache:
+            first = text.find(f"$R[{n}]=")
+            cache[n] = _js_literal(text, first + len(n) + 5, cache)[0] if first >= 0 else None
+        return cache[n], ref.end()
+    ch = text[pos]
+    if ch in "{[":
+        out, close = ({}, "}") if ch == "{" else ([], "]")
+        pos += 1
+        while text[pos] != close:
+            if ch == "{":
+                key = re.compile(r'"?([A-Za-z_$][\w$]*)"?:').match(text, pos)
+                out[key.group(1)], pos = _js_literal(text, key.end(), cache)
+            else:
+                value, pos = _js_literal(text, pos, cache)
+                out.append(value)
+            if text[pos] == ",":
+                pos += 1
+        return out, pos + 1
+    if ch == '"':
+        raw = re.compile(r'"(?:[^"\\]|\\.)*"', re.S).match(text, pos)
+        body = re.sub(r"\\x([0-9a-fA-F]{2})", r"\\u00\1", raw.group(0))
+        return json.loads(body, strict=False), raw.end()
+    word = re.compile(r"!0|!1|null|void 0|-?\d+(?:\.\d+)?(?:e\d+)?").match(text, pos)
+    token = word.group(0)
+    fixed = {"!0": True, "!1": False, "null": None, "void 0": None}
+    return (fixed[token] if token in fixed else float(token)), word.end()
+
+
+def _volo_borough(address):
+    """The borough of a New York City address, from its ZIP code; None outside the city."""
+    zip_code = re.search(r"\bNY (\d{5})\b", address)
+    if not zip_code:
+        return None
+    prefix = zip_code.group(1)[:3]
+    by_prefix = {"100": "manhattan", "101": "manhattan", "102": "manhattan", "103": "staten_island", "104": "bronx",
+                 "112": "brooklyn", "110": "queens", "111": "queens", "113": "queens", "114": "queens", "116": "queens"}
+    return by_prefix.get(prefix)
+
+
+def volo_rows(page):
+    """The session rows of a volosports.com/discover page: one per pickup (a `league`) or drop-in (a `game`)."""
+    rows, cache = [], {}
+    for m in re.finditer(r'\{__typename:"discover_daily",_id:"', page):
+        row = _js_literal(page, m.start(), cache)[0]
+        if row.get("event_start_date") and (row.get("league") or row.get("game")):
+            rows.append(row)
+    return rows
+
+
+def scrape_volo_daily(url, ua):
+    """Volo Sports pickups and drop-ins, read from the public list a signed-out visitor sees (no account,
+    so Volo Pass-only sessions are not in it). Priced for non-members, fees included."""
+    rows = {}
+    for page_no in range(1, 11):
+        resp = _SESSION.get(url, params={"page": page_no}, headers={"User-Agent": ua}, timeout=45)
+        resp.raise_for_status()
+        total = re.search(r"primaryCount:(\d+)", resp.text)
+        if not total:
+            raise ValueError("Volo list page has changed: no session count in it")
+        new = [r for r in volo_rows(resp.text) if r["_id"] not in rows]
+        rows.update((r["_id"], r) for r in new)
+        if not new or len(rows) >= int(total.group(1)):
+            break
+    if int(total.group(1)) and not rows:
+        raise ValueError(f"Volo lists {total.group(1)} sessions but none could be read")
+
+    events = []
+    for row in rows.values():
+        game = row.get("game")
+        league = (game or {}).get("leagueByLeague") or row.get("league") or {}
+        venue = (game or league).get("venueByVenue") or {}
+        sport = (league.get("sportBySport") or {}).get("name")
+        if not sport or not venue.get("shorthand_name"):
+            continue
+        kind = "Drop-In" if game else {"CLINIC": "Clinic", "PRACTICE": "Practice"}.get(league.get("program_type"), "Pickup")
+        key = "discover_dropin_non_member_price" if game else "discover_current_phase_non_member_price"
+        cents = league.get(f"{key}_with_fees_cents")
+        if cents is None:
+            cents = league.get(f"{key}_cents")
+        price = None if cents is None else "Free" if not cents else f"${cents / 100:.2f}".replace(".00", "")
+        start = datetime.fromisoformat(row["event_start_date"].replace("Z", "+00:00")).astimezone(EASTERN)
+        address = (venue.get("formatted_address") or "").removesuffix(", USA")
+        borough = _volo_borough(address)
+        if not borough:
+            continue
+        hood = (venue.get("neighborhoodByNeighborhoodId") or {}).get("name") or ""
+        event = {
+            "name": f"{sport} {kind} with Volo Sports" + (f" ({hood})" if hood else ""),
+            "date": start.isoformat(),
+            "url": f"https://www.volosports.com/{'game' if game else 'd'}/{row['game_id'] if game else row['league_id']}",
+            "venue": venue["shorthand_name"],
+            "address": address,
+            "neighborhood": hood,
+            "city": borough,
+            "price": price,
+            "category": "sports",
+            "description": (f"One game as a fill-in player on a Volo {sport.lower()} league team." if game
+                            else f"Volo {sport.lower()} {kind.lower()}; sign up on your own.")
+                           + " Price is for non-members, fees included.",
+        }
+        if row.get("event_end_time_str"):
+            hour, minute = map(int, row["event_end_time_str"].split(":")[:2])
+            end = start.replace(hour=hour, minute=minute)
+            if end > start:
+                event["end"] = end.isoformat()
+        events.append(event)
+    return events
+
+
 def scrape_html_cards(url, ua, link_re=None, max_up=5, require_time=False, venue=None, address=None,
                       pages=1, page_path="page/{n}/", tz=None, skip_text_re=None, note_cancelled=False,
                       month_query=None):
@@ -20894,7 +21012,7 @@ _ALL_VENUES = [
     {"name": "Linnaean Society Bird Walks", "url": "https://linnaeannewyork.org/events/", "ua": UA_CHROME, "scraper": scrape_jsonld, "default_category": "outdoors"},
     {"name": "NYCRUNS Races", "url": "https://nycruns.com/races", "ua": UA_CHROME, "scraper": scrape_html_cards, "default_category": "sports", "kwargs": {"link_re": "^/race/"}},
     {"name": "Transportation Alternatives (Rides & Walks)", "url": "https://transalt.org/events", "ua": UA_CHROME, "scraper": scrape_html_cards, "default_category": "outdoors", "kwargs": {"link_re": "^/events/[^/]+$"}},
-    {"name": "Volo Sports NYC (Pickup Pickleball, Basketball, Volleyball)", "url": "https://www.volosports.com/new-york", "ua": UA_CHROME, "scraper": scrape_html_cards, "default_category": "sports", "kwargs": {"link_re": "^/d/"}},
+    {"name": "Volo Sports NYC", "url": "https://www.volosports.com/discover/new-york-metro-area?category=daily-sports", "ua": UA_CHROME, "scraper": scrape_volo_daily, "default_category": "sports"},
     {"name": "The Comedy Bureau (NYC indie & bar shows)", "url": "https://thecomedybureau.com/wp-json/tribe/events/v1/events?per_page=50", "ua": UA_CHROME, "scraper": scrape_tribe_events_api, "default_category": "comedy", "kwargs": {"only_nyc": True, "max_pages": 12}},
     {"name": "Myrtle Avenue (Fort Greene/Clinton Hill) Bar & Community Events", "url": "https://myrtleavenue.org/wp-json/tribe/events/v1/events?per_page=50", "ua": UA_CHROME, "scraper": scrape_tribe_events_api, "default_category": "community"},
     {"name": "Flatiron NoMad Partnership Events", "url": "https://flatironnomad.nyc/wp-json/tribe/events/v1/events?per_page=50", "ua": UA_CHROME, "scraper": scrape_tribe_events_api, "default_category": "community"},
