@@ -42,13 +42,13 @@ def feed():
 
 
 def busy_night():
-    """40 parties tonight and two tomorrow. Tonight lasts until 5 AM, as on the page."""
+    """40 parties tonight and two tomorrow. Tonight lasts until 5 AM, as on the page, and so do they: one with no end time leaves the page at 2 AM."""
     night = (datetime.now(EASTERN) - timedelta(hours=5)).date()
     words = ("Amber", "Bronze", "Cobalt", "Denim", "Ebony", "Fuchsia", "Garnet", "Hazel", "Indigo", "Jade")
     names = [f"{a} {b} Dance Party" for a in words for b in ("Tiger", "Falcon", "Orchid", "Comet")]
     start = lambda n: datetime(night.year, night.month, night.day, 23, tzinfo=EASTERN) + timedelta(days=n)  # noqa: E731
     return [{"venue": "Test feed", "url": "https://x.test/", "events": [
-        {"name": name, "venue": f"Club {name[:-12]}", "address": f"{100 + 10 * i} Johnson Ave, Brooklyn, NY 11237", "date": start(day).isoformat(), "category": "clubbing",
+        {"name": name, "venue": f"Club {name[:-12]}", "address": f"{100 + 10 * i} Johnson Ave, Brooklyn, NY 11237", "date": start(day).isoformat(), "end": (start(day) + timedelta(hours=6)).isoformat(), "category": "clubbing",
          "url": "https://x.test/" + name.lower().replace(" ", "-") + f"-{day}"} for day, some in ((0, names), (1, names[:2])) for i, name in enumerate(some)]}]
 
 
