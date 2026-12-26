@@ -10,7 +10,7 @@ function sameWords(t,q){
   while((m=re.exec(t))){
     var a=gaps(m[0].slice(1)), b=gaps(q), first=0, last=0;   // where one has a space and the other doesn't
     for(var i=1;i<s.length;i++) if(!a[i]!==!b[i]){first=first||i; last=i;}
-    if(!first||(first>1&&!stop.test(s.slice(0,first))&&(s.length-last>3||(s.length-last>1&&/^s? /.test(t.slice(re.lastIndex)))))) return true;
+    if(!first||(first>1&&(first<last||!stop.test(s.slice(0,first)))&&(s.length-last>3||(s.length-last>1&&/^s? /.test(t.slice(re.lastIndex)))))) return true;
     re.lastIndex=m.index+1;
   }
   return false;
