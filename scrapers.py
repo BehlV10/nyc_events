@@ -10313,10 +10313,11 @@ def scrape_queens_night_market(url, ua):
         if m:
             mon = month_map.get(m.group(1).lower()[:3])
             day = int(m.group(2))
-            yr = now.year
             try:
-                dt = datetime(yr, mon, day, 16, 0, tzinfo=EASTERN)
-                if dt >= now - timedelta(hours=12):
+                d = _resolve_year(mon, day, now.date())   # in December, the next one can be in January
+                dt = datetime(d.year, mon, day, 16, 0, tzinfo=EASTERN)
+                # It runs weekly from spring to fall: "Oct 31" still up in January is the old season, not next fall
+                if now - timedelta(hours=12) <= dt <= now + timedelta(days=150):
                     events.append({
                         "name": "Queens Night Market (Flushing Meadows Corona Park)",
                         "date": dt.isoformat(),
@@ -10652,7 +10653,8 @@ def scrape_smalls_live(url, ua):
             if m_date:
                 mon = month_map.get(m_date.group(1).lower()[:3], now.month)
                 day = int(m_date.group(2))
-                yr = now.year
+                d = _resolve_year(mon, day, now.date())   # in December, January is next year's
+                yr = d.year if d else now.year
             else:
                 mon = now.month
                 day = now.day
