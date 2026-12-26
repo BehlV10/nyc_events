@@ -48,6 +48,7 @@ class Tonight(unittest.TestCase):
             ev("Salsa Class", "Taj Lounge", 19, cat="dance class"),
             ev("Showtimes", "Film Forum", 19, cat="film", film_only=True),
             ev("Jersey Show", "Starland Ballroom, Sayreville, NJ", 20, address="570 Jernee Mill Rd, Sayreville, NJ 08872"),
+            ev("Nowhere Party", "00:00", 22),
             ev("Good One", "Joe's Pub", 21),
         ]
         self.assertEqual([e["name"] for e in picks.tonight(dated_of(events), NOW)], ["Good One"])
