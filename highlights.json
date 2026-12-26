@@ -11166,7 +11166,7 @@
     "spotlight": true,
     "start_date": "2026-12-26",
     "expires": "2026-12-26",
-    "note": "Disco Tehran takes over Elsewhere's full venue for a sprawling year-end dance party blending 1970s Iranian disco, funk, and global grooves."
+    "note": "Disco Tehran takes over Elsewhere's full venue for a big year-end party, with a live set from Matias Aguayo. 21+."
   },
   {
     "id": "dec26-my-bushwick-romance-an-e",
@@ -11181,18 +11181,6 @@
     "note": "Shout along to 2000s emo anthems under the J/M/Z tracks at Market Hotel's holiday-themed late-night dance party."
   },
   {
-    "id": "dec26-empanadas-galore-in-jack",
-    "match": {
-      "name_contains": "empanadas galore in jackson heights",
-      "venue_contains": "la gran uruguaya"
-    },
-    "badge": "✨ Editor's Pick",
-    "spotlight": true,
-    "start_date": "2026-12-26",
-    "expires": "2026-12-26",
-    "note": "Combine street photography with a neighborhood empanada crawl on this year-end group photo walk through Jackson Heights."
-  },
-  {
     "id": "dec26-eyes-wide-shut",
     "match": {
       "name_contains": "eyes wide shut",
@@ -11202,7 +11190,7 @@
     "spotlight": true,
     "start_date": "2026-12-26",
     "expires": "2026-12-26",
-    "note": "Revisit Stanley Kubrick's eerie, Christmas-lit New York psychological thriller on the big screen in Astoria."
+    "note": "Sold out. Stanley Kubrick's eerie, Christmas-lit New York thriller on 35mm; standby tickets may open up at the museum this evening."
   },
   {
     "id": "dec26-dj-ralph-mcdaniels-featu",
@@ -11251,18 +11239,6 @@
     "start_date": "2026-12-26",
     "expires": "2026-12-26",
     "note": "Stroll Bronx Little Italy for cannoli and fresh mozzarella while Victorian-costumed carolers serenade the neighborhood."
-  },
-  {
-    "id": "dec26-gather-around-the-holida",
-    "match": {
-      "name_contains": "gather around the holiday campfire",
-      "venue_contains": "potter avenue and royal oak ro"
-    },
-    "badge": "✨ Editor's Pick",
-    "spotlight": true,
-    "start_date": "2026-12-26",
-    "expires": "2026-12-26",
-    "note": "Warm up outdoors by a ranger-led campfire in Clove Lakes Park for a relaxed winter morning in the woods."
   },
   {
     "id": "dec26-kwanzaa-unity-in-the-com",
@@ -12693,18 +12669,6 @@
     "note": "A free NYC Parks walk looking for the ducks and other waterbirds that spend the winter in Van Cortlandt Park."
   },
   {
-    "id": "dec26-topspin-the-nyc-ping-pon",
-    "match": {
-      "name_contains": "topspin",
-      "venue_contains": "1626 broadway"
-    },
-    "badge": "✨ Editor's Pick",
-    "spotlight": true,
-    "start_date": "2026-12-26",
-    "expires": "2026-12-26",
-    "note": "Drop-in social table tennis meetup where players rotate partners all afternoon."
-  },
-  {
     "id": "dec26-social-chess",
     "match": {
       "name_contains": "social chess",
@@ -12738,7 +12702,7 @@
     "spotlight": true,
     "start_date": "2026-12-26",
     "expires": "2026-12-26",
-    "note": "Group stroll past Midtown's holiday lights and window displays, geared toward meeting fellow locals."
+    "note": "Group stroll past Midtown's holiday lights and window displays. Limited to 20, and you have to book through the link on the Meetup page."
   },
   {
     "id": "dec26-boxing-day-karaoke-meetu",
@@ -12789,18 +12753,6 @@
     "note": "Drop-in neighborhood craft hangout for making things and chatting with strangers."
   },
   {
-    "id": "dec26-drawing-club-open-sessio",
-    "match": {
-      "name_contains": "drawing club open session 03",
-      "venue_contains": "selva"
-    },
-    "badge": "✨ Editor's Pick",
-    "spotlight": true,
-    "start_date": "2026-12-26",
-    "expires": "2026-12-26",
-    "note": "Free community sketching session — bring a sketchbook and draw alongside other locals."
-  },
-  {
     "id": "dec26-holiday-cookie-swap",
     "match": {
       "name_contains": "holiday cookie swap",
@@ -12810,7 +12762,7 @@
     "spotlight": true,
     "start_date": "2026-12-26",
     "expires": "2026-12-26",
-    "note": "Bring a batch of cookies, trade treats, and hang out with neighbors."
+    "note": "Bring at least a dozen cookies, trade treats, and hang out with neighbors. Masks required indoors."
   },
   {
     "id": "dec26-games-with-strangers",
@@ -12834,7 +12786,7 @@
     "spotlight": true,
     "start_date": "2026-12-26",
     "expires": "2026-12-26",
-    "note": "Beginner-friendly tabletop RPG one-shot night at Greenpoint's game lounge."
+    "note": "Beginner-friendly tabletop RPG one-shot night at Greenpoint's game lounge. BYOB, and you have to email to reserve (no walk-ins)."
   },
   {
     "id": "dec26-brooklyn-pride-milonga",
@@ -12870,7 +12822,7 @@
     "spotlight": true,
     "start_date": "2026-12-26",
     "expires": "2026-12-26",
-    "note": "Guided group journaling and reflection hangout to wrap up 2026."
+    "note": "Guided group journaling and reflection hangout to wrap up 2026, held mostly in Chinese."
   },
   {
     "id": "dec26-open-mic-at-starving-art",
