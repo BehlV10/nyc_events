@@ -60,6 +60,8 @@ def _eligible(e):
         return False
     if not (e.get("name") or "").strip() or not e.get("url"):
         return False
+    if not any(c.isalpha() for c in e.get("venue") or e.get("_source_venue") or ""):
+        return False   # a feed's "00:00" for a place
     if (e.get("category") or "").lower() in SKIP_CATEGORIES:
         return False
     if template.listing_sold_out(e):
@@ -258,7 +260,8 @@ def render_page(dated, site_url=None, now=None):
     title = "Tonight's picks and the best things to do in NYC this weekend"
     desc = (f"The {len(t) + len(w)} NYC events we'd open first: tonight's best shows, parties and free things, "
             f"and this weekend's picks ({label}). Chosen from every listing on {seo.SITE_NAME}, updated twice a day.")
-    meta = seo.build_seo_meta_tags(title=f"{title} · {seo.SITE_NAME}", description=desc, path=f"{SLUG}/", site_url=site_url)
+    meta = seo.build_seo_meta_tags(title=f"{title} · {seo.SITE_NAME}", description=desc, path=f"{SLUG}/", site_url=site_url,
+                                   feed_path=f"{SLUG}/feed.xml", feed_title=f"Tonight and this weekend · {seo.SITE_NAME}")
     tonight_title = f"Tonight, {now.strftime('%A %b')} {now.day}"
     sections = [
         section_html(tonight_title, t, prefix, f"{prefix}today/", "Everything tonight"),
@@ -300,7 +303,8 @@ def render_page(dated, site_url=None, now=None):
 <main class="pk-page">
 <h1>Tonight's picks &amp; this weekend</h1>
 <p class="pk-intro">The listings we'd open first, out of the thousands on the calendar: one per venue, a mix of
-music, comedy, parties and free things. Check the organizer's page before you go.</p>
+music, comedy, parties and free things. Check the organizer's page before you go.
+<a href="{prefix}widget/">Put these on your phone's home screen →</a></p>
 {email_strip_html(prefix)}
 {body}
 </main>
