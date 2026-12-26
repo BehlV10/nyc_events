@@ -1017,7 +1017,7 @@ _CORE_NAV_SLUGS = (
 # Short names for other pages when they are the one open (the bar stays one row).
 _NAV_CURRENT_LABELS = {"tech": "Tech", "free": "Free", "today": "Today", "this-weekend": "This Weekend",
                        "free-this-weekend": "Free This Weekend", "privacy": "Privacy", "terms": "Terms",
-                       "support": "Help", "free-museum-days": "Free Museum Days", "exhibitions": "Exhibitions", "rock": "Rock & Indie", "folk": "Folk & Country",
+                       "support": "Help", "free-museum-days": "Free Museum Days", "new-years-eve": "New Year's Eve", "exhibitions": "Exhibitions", "rock": "Rock & Indie", "folk": "Folk & Country",
                        "venues": "Venues", "kids-family": "Kids & Family", "summer-camps": "Summer Camps",
                        "art": "Art", "board-games": "Board Games", "books": "Books & Poetry", "classical": "Classical",
                        "crafts": "Crafts", "dance": "Social Dance", "fitness": "Fitness", "food-drink": "Food & Drink",
@@ -1030,6 +1030,10 @@ _NAV_CURRENT_LABELS = {"tech": "Tech", "free": "Free", "today": "Today", "this-w
 def _hub_nav(active_slug, prefix="../"):
     links = [f'<a href="{prefix}">All Events</a>', guide_hubs.my_feed_link_html(prefix, active_slug == follow_pages.SLUG)]
     seen = {"neighborhoods", follow_pages.SLUG}
+    new_years = guide_hubs.new_years_link_html(prefix, active_slug == "new-years-eve")
+    if new_years:
+        links.append(new_years)
+        seen.add("new-years-eve")
     for slug, label in _CORE_NAV_SLUGS:
         seen.add(slug)
         cls = ' class="active" aria-current="page"' if slug == active_slug else ""
@@ -1574,6 +1578,55 @@ def render_free_museum_days_page(site_url=None, today=None):
 </html>"""
 
 
+def new_years_data(dated, today=None):
+    """What /new-years-eve/ shows (new_years.py), from the same day-by-day events the guides use."""
+    import new_years
+    from template import _event_city, _get_event_highlight, _is_event_free, _load_highlights, listing_sold_out
+    from venues_geo import resolve_event_geo
+    import comedy_hub
+    picks = _load_highlights("highlights.json")
+    return new_years.build(
+        dated, "nyc", today or datetime.now(EASTERN).date(), highlight_of=lambda e: _get_event_highlight(e, picks), is_free=_is_event_free,
+        area_of=lambda e: _event_city(e.get("venue"), e.get("_source_venue"), geo=resolve_event_geo(e), event=e), sold_out=listing_sold_out,
+        star=lambda e: comedy_hub.star_html(e.get("name") or "Event", 0 if new_years.clock(e["_time"]) == "Time TBA" else int(e["_time"].timestamp()),
+                                            e.get("venue"), e.get("url"), e["_time"].date().isoformat()))
+
+
+def render_new_years_page(site_url=None, data=None):
+    """/new-years-eve/: picks, listings by kind of night, and how to get home."""
+    import event_panel
+    import new_years as ny
+    site_url = site_url or get_site_url()
+    meta = build_seo_meta_tags(f"{ny.title('nyc', data['eve'])} · {SITE_NAME}", ny.description(data), f"{ny.SLUG}/", "static/holidays/newyearseve.jpg", site_url=site_url, noindex=ny.thin(data))
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+{meta}
+{ny.json_ld(data, page_url(f"{ny.SLUG}/", site_url))}
+{hub_theme.THEME_HEAD_JS}
+<style>{_HUB_CSS}{hub_theme.BASE_CSS}{event_panel.CSS}{ny.CSS}</style>
+</head>
+<body>
+<header>
+  <a href="../" class="logo"><span>NYC</span> Fun Events</a>
+  <nav class="hub-nav">
+    {_hub_nav(ny.SLUG)}
+  </nav>
+  {hub_theme.THEME_TOGGLE_HTML}
+</header>
+<main class="ny-main">
+{ny.body_html(data)}
+</main>
+{newsletter.newsletter_signup_html("../")}
+<footer>{site_footer_links("../")}</footer>
+{ny.script_tags()}
+{hub_theme.THEME_TOGGLE_JS}
+</body>
+</html>"""
+
+
 EXHIBITIONS_TITLE = "Art Exhibitions in NYC: Museum & Gallery Shows On View Now"
 
 
@@ -1636,6 +1689,8 @@ def guide_paths(exclude=()):
     (thin pages, see is_thin). Venue, neighborhood and event pages are added by write_seo_files."""
     paths = [""] + [f"{s}/" for s in HUBS if s not in exclude and not HUBS[s].get("canonical")]
     paths += [f"{newsletter.PAGE_SLUG}/", f"{GUIDE_SLUG}/", "free-museum-days/", "exhibitions/"]
+    if "new-years-eve" not in exclude:
+        paths.append("new-years-eve/")
     return paths + [f"{p}/" for p in policy_pages.PAGES]
 
 
@@ -1872,6 +1927,23 @@ def write_seo_files(base_dir, dated, total_events, n_sources, site_url=None, ven
         written.append(path)
     except Exception as e:  # noqa: BLE001
         print(f"Warning: failed to write the free museum days page: {e}")
+    try:  # New Year's Eve (new_years.py); all year at one address, out of search until venues post their plans
+        import new_years
+        data = new_years_data(dated)
+        import comedy_hub
+        if comedy_hub.FETCH_FEATURED_IMAGES:   # real builds only (tests never fetch)
+            new_years.fill_pictures(data)
+        if new_years.thin(data):
+            thin.add(new_years.SLUG)
+        os.makedirs(os.path.join(base_dir, new_years.SLUG), exist_ok=True)
+        path = os.path.join(base_dir, new_years.SLUG, "index.html")
+        html = render_new_years_page(site_url, data)
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(html)
+        written.append(path)
+    except Exception as e:  # noqa: BLE001
+        thin.add("new-years-eve")   # not written, so not in the sitemap
+        print(f"Warning: failed to write the New Year's Eve page: {e}")
     try:  # hand-kept list (michelin.json), not linked or in the sitemap; a bad edit there must not block the build
         import michelin
         os.makedirs(os.path.join(base_dir, michelin.SLUG), exist_ok=True)
