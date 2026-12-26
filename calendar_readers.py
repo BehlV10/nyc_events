@@ -1468,6 +1468,8 @@ def parse_signature_theatre(page, url):
     """One month of Signature Theatre's calendar: a box per day, a row per performance. A row with seats left links to
     the checkout, so the show's own page is used where the same page names it."""
     soup = BeautifulSoup(page, "html.parser")
+    if not soup.select_one('[class*="jixaw-cal"]'):
+        raise RuntimeError("Signature Theatre: no calendar on the page (layout changed?)")
     shows = {_text(a).lower(): a["href"] for a in soup.select('.jixaw-cal__name a[href*="/show/"]')}
     events = []
     for box in soup.select(".jixaw-cal__day[id^=cal-20]"):

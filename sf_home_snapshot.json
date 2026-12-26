@@ -316,5 +316,68 @@
     "category": "clubbing"
    }
   ]
+ },
+ "Signature Theatre": {
+  "fetched_at": "2026-12-26T07:33:26+00:00",
+  "events": [
+   {
+    "name": "TERCE: A PRACTICAL BREVIARY",
+    "date": "2027-01-16T16:00:00+00:00",
+    "url": "https://signaturetheatre.org/show/terce-a-practical-breviary/",
+    "venue": "Signature Theatre",
+    "address": "480 W 42nd St, New York, NY 10036",
+    "price": null,
+    "time_unknown": false,
+    "sold_out": true
+   },
+   {
+    "name": "TERCE: A PRACTICAL BREVIARY",
+    "date": "2027-01-16T19:00:00+00:00",
+    "url": "https://signaturetheatre.org/show/terce-a-practical-breviary/",
+    "venue": "Signature Theatre",
+    "address": "480 W 42nd St, New York, NY 10036",
+    "price": null,
+    "time_unknown": false
+   },
+   {
+    "name": "TERCE: A PRACTICAL BREVIARY",
+    "date": "2027-01-17T15:30:00+00:00",
+    "url": "https://signaturetheatre.org/show/terce-a-practical-breviary/",
+    "venue": "Signature Theatre",
+    "address": "480 W 42nd St, New York, NY 10036",
+    "price": null,
+    "time_unknown": false,
+    "sold_out": true
+   },
+   {
+    "name": "TERCE: A PRACTICAL BREVIARY",
+    "date": "2027-01-18T17:00:00+00:00",
+    "url": "https://signaturetheatre.org/show/terce-a-practical-breviary/",
+    "venue": "Signature Theatre",
+    "address": "480 W 42nd St, New York, NY 10036",
+    "price": null,
+    "time_unknown": false,
+    "sold_out": true
+   },
+   {
+    "name": "TERCE: A PRACTICAL BREVIARY",
+    "date": "2027-01-18T21:00:00+00:00",
+    "url": "https://signaturetheatre.org/show/terce-a-practical-breviary/",
+    "venue": "Signature Theatre",
+    "address": "480 W 42nd St, New York, NY 10036",
+    "price": null,
+    "time_unknown": false,
+    "sold_out": true
+   },
+   {
+    "name": "Artists on Artists",
+    "date": "2027-01-29T00:15:00+00:00",
+    "url": "https://signaturetheatre.org/checkout/?dest=tickets&inst=16801",
+    "venue": "Signature Theatre",
+    "address": "480 W 42nd St, New York, NY 10036",
+    "price": null,
+    "time_unknown": false
+   }
+  ]
  }
 }

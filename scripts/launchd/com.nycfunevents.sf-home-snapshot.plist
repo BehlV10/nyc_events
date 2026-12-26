@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <!--
-  Twice-weekly copy of the SF calendars that refuse GitHub's servers (Mission City Swing, Cigar Bar). Runs
+  Twice-weekly copy of the calendars that refuse GitHub's servers (Mission City Swing, Cigar Bar, and New York's
+  Signature Theatre). Runs
   scripts/snapshot_sf_home.py in its own clone outside ~/Documents, then commits sf_home_snapshot.json to
   main with [skip ci]; the 19:00 UTC scrape picks it up.
   Install:   scripts/launchd/install_sf_home_snapshot.sh
