@@ -635,7 +635,7 @@ def render_body(events, city_of, is_free_fn, files_out=None, limit=CARD_LIMIT, s
     """(hero, filters, body) for seo.render_hub_page. scene: a SCENES key for that page, None for all of them."""
     about = SCENES.get(scene) or {"h1": "NYC Dance Parties", "sub": "Every club night, rave, day party and dance social we can find in the five boroughs, on one list and one map."}
     first_when = "week" if scene in (None, "edm") else "all"   # a small scene shows every date at once
-    today = datetime.now(EASTERN).date()
+    today = night_of(datetime.now(EASTERN))   # as in the script: at 2 AM it's still last night
     rows = rows_of(one_per_party(events), city_of, is_free_fn, limit)
     data = payload_of(rows, today)
     parties = data["parties"]
