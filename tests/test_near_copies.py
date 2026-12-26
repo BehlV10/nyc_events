@@ -68,6 +68,7 @@ class SameTitleTests(unittest.TestCase):
                      ("CHAMPAGNE DREAMS NEW YEAR\u2019S EVE BALL \u2728", "CHAMPAGNE DREAMS \u201cTHE NYE BALL\u201d"),
                      ("Levels 'N' Stuff [Golden Era EDM Rave]", "LEVELS 'N' STUFF"), ("@", "@"),
                      ("DIONYSUS NYE: CAPITALE", "Capitale NYE 27 NYC"),
+                     ("Friday Night Salsa \u2013 Salsa in New York", "Sabor After Hours | Free Salsa Dance Party"),
                      ("T\u00d6RSO, Warboy, 100% Happiness, Get A Gun", "T\u00f8rs\u00f8, Warboy, 100% Happiness, Get a Gun, Dog Breath")):
             self.assertTrue(N.near_identical(a, b), (a, b))
             self.assertTrue(N.near_identical(b, a), (b, a))
@@ -83,8 +84,20 @@ class SameTitleTests(unittest.TestCase):
                      ("Speed Dating (35 to 50) @ Bourbon Street", "Rooftop Speed Dating @ Bourbon Street | 5 Spots Left I (Ages 35 to 50)"),
                      ("New Year\u2019s Eve at Off the Rails", "Boots & Bubbly - Country New Year's Eve at Off the Rails"),
                      ("New Year's Eve 2027 Annual Bar Crawl", "New Year's Eve at West End Johnnie's"),
+                     ("New Beginner Salsa Class", "Advanced Salsa Class"), ("Salsa Class", "Salsa Social"),
+                     ("Friday Salsa Night", "Saturday Salsa Party"),
                      ("BiG Room Saturdays (The Sexiest Caribbean Dance Party)", "RnB Saturdays (The Sexiest R&B Party in Queens )")):
             self.assertFalse(N.near_identical(a, b, {"jouvay", "virgin", "west", "end", "johnnies", "pianos", "bourbon", "off", "rails"}), (a, b))
+
+    def test_the_venues_own_listing_stays(self):
+        words = lambda e: {"time", "out", "market", "union", "square", "usq"}  # noqa: E731
+        at = "Time Out Market Union Square (New York, NY)"
+        for mine, other, who in (("Sabor After Hours at Time Out Market USQ | Free Salsa Dance Party", "Friday Night Salsa at Time Out Market Union Square \u2013 Salsa in New York", "Sabaki Dance NYC (Salsa & Bachata)"),
+                                 ("Prime Time Tuesday with NYC Trivia League at Time Out Market USQ | Free", "NYC Trivia Night @ Time Out Market \u2014 Union Square", "NYC Trivia League")):
+            own, copy = ev(mine, at, "Time Out Market Union Square", 19), ev(other, at, who, 19)
+            for cards in ([own, copy], [copy, own]):
+                found = N.pairs(cards, words, lambda e: None, lambda e: False, lambda e: N.own_listing(e))
+                self.assertEqual([(g["name"], c["name"]) for g, c, _ in found], [(other, mine)])
 
     def test_two_meetup_groups_half_an_hour_apart_stay(self):
         field = "Fallon Sports Park"
