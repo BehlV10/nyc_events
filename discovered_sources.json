@@ -1907,6 +1907,215 @@
       "default_category": "food",
       "added": "2026-12-25",
       "check": "Bushwick, Brooklyn; Kings County Brewers Collective taproom"
+    },
+    {
+      "name": "Sony Hall",
+      "venue": "Sony Hall",
+      "url": "https://www.ticketweb.com/venue/sony-hall-new-york-ny/456915",
+      "scraper": "ticketweb_venue",
+      "default_category": "music",
+      "added": "2026-12-26"
+    },
+    {
+      "name": "Brooklyn Improv (The Lab)",
+      "venue": "Brooklyn Improv (The Lab)",
+      "url": "https://www.ticketweb.com/venue/brooklyn-improv-the-lab-brooklyn-ny/722373",
+      "scraper": "ticketweb_venue",
+      "default_category": "comedy",
+      "added": "2026-12-26"
+    },
+    {
+      "name": "Brooklyn Improv (The Main Room)",
+      "venue": "Brooklyn Improv (The Main Room)",
+      "url": "https://www.ticketweb.com/venue/brooklyn-improv-the-main-room-brooklyn-ny/786184",
+      "scraper": "ticketweb_venue",
+      "default_category": "comedy",
+      "added": "2026-12-26"
+    },
+    {
+      "name": "Lucinda's",
+      "venue": "Lucinda's",
+      "url": "https://www.ticketweb.com/venue/lucinda-s-new-york-ny/455825",
+      "scraper": "ticketweb_venue",
+      "default_category": "music",
+      "added": "2026-12-26"
+    },
+    {
+      "name": "Gramercy Theatre",
+      "venue": "Gramercy Theatre",
+      "url": "https://www.ticketweb.com/venue/gramercy-theatre-new-york-ny/232944",
+      "scraper": "ticketweb_venue",
+      "default_category": "music",
+      "added": "2026-12-26"
+    },
+    {
+      "name": "S.O.B.'s",
+      "venue": "S.O.B.'s",
+      "url": "https://www.ticketweb.com/venue/s-o-b-s-new-york-ny/26274",
+      "scraper": "ticketweb_venue",
+      "default_category": "music",
+      "added": "2026-12-26"
+    },
+    {
+      "name": "Kaye Playhouse at Hunter College",
+      "venue": "Kaye Playhouse at Hunter College",
+      "url": "https://www.ticketweb.com/venue/kaye-playhouse-at-hunter-college-new-york-ny/11119",
+      "scraper": "ticketweb_venue",
+      "default_category": "music",
+      "added": "2026-12-26"
+    },
+    {
+      "name": "The Bitter End",
+      "venue": "The Bitter End",
+      "url": "https://www.ticketweb.com/venue/the-bitter-end-new-york-ny/18961",
+      "scraper": "ticketweb_venue",
+      "default_category": "music",
+      "added": "2026-12-26"
+    },
+    {
+      "name": "Jackson Heights Insider",
+      "venue": "Jackson Heights Insider",
+      "url": "https://jacksonheightsinsider.com/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "default_category": "community",
+      "added": "2026-12-26"
+    },
+    {
+      "name": "South Bronx Unite",
+      "venue": "South Bronx Unite",
+      "url": "https://www.southbronxunite.org/events",
+      "scraper": "squarespace",
+      "default_category": "community",
+      "added": "2026-12-26",
+      "kwargs": {
+        "venue": "South Bronx Unite"
+      }
+    },
+    {
+      "name": "The QueensWay",
+      "venue": "The QueensWay",
+      "url": "https://thequeensway.org/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "default_category": "outdoors",
+      "added": "2026-12-26"
+    },
+    {
+      "name": "East Harlem Community Alliance",
+      "venue": "East Harlem Community Alliance",
+      "url": "https://eastharlemalliance.org/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "default_category": "community",
+      "added": "2026-12-26"
+    },
+    {
+      "name": "Gowanus Dredgers",
+      "venue": "Gowanus Dredgers",
+      "url": "https://gowanusdredgers.org/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "default_category": "outdoors",
+      "added": "2026-12-26"
+    },
+    {
+      "name": "Go Green Brooklyn",
+      "venue": "Go Green Brooklyn",
+      "url": "https://gogreenbk.org/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "default_category": "outdoors",
+      "added": "2026-12-26"
+    },
+    {
+      "name": "ArtTable New York",
+      "venue": "ArtTable New York",
+      "url": "https://www.arttable.org/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "default_category": "art",
+      "added": "2026-12-26"
+    },
+    {
+      "name": "Don't Tell Mama",
+      "venue": "Don't Tell Mama",
+      "url": "https://shows.donttellmamanyc.com/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "default_category": "comedy",
+      "added": "2026-12-26"
+    },
+    {
+      "name": "We Love Elmhurst",
+      "venue": "We Love Elmhurst",
+      "url": "https://weloveelmhurst.com/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "default_category": "community",
+      "added": "2026-12-26"
+    },
+    {
+      "name": "The Gotham Center for NYC History",
+      "venue": "The Gotham Center for NYC History",
+      "url": "https://www.gothamcenter.org/upcoming-events",
+      "scraper": "squarespace",
+      "default_category": "community",
+      "added": "2026-12-26",
+      "kwargs": {
+        "venue": "The Gotham Center for NYC History"
+      }
+    },
+    {
+      "name": "New York Book Forum",
+      "venue": "New York Book Forum",
+      "url": "https://newyorkbookforum.org/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "default_category": "books",
+      "added": "2026-12-26"
+    },
+    {
+      "name": "The New York Classical Club",
+      "venue": "The New York Classical Club",
+      "url": "https://www.thenewyorkclassicalclub.org/calendarevents",
+      "scraper": "squarespace",
+      "default_category": "community",
+      "added": "2026-12-26",
+      "kwargs": {
+        "venue": "The New York Classical Club"
+      }
+    },
+    {
+      "name": "NYC Urban Debate League",
+      "venue": "NYC Urban Debate League",
+      "url": "https://debate.nyc/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "default_category": "community",
+      "added": "2026-12-26"
+    },
+    {
+      "name": "The Billie Holiday Theatre",
+      "venue": "The Billie Holiday Theatre",
+      "url": "https://thebillieholidaytheatre.org/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "default_category": "theater",
+      "added": "2026-12-26"
+    },
+    {
+      "name": "Park Slope Civic Council",
+      "venue": "Park Slope Civic Council",
+      "url": "https://parkslopeciviccouncil.org/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "default_category": "community",
+      "added": "2026-12-26"
+    },
+    {
+      "name": "Wyckoff House Museum",
+      "venue": "Wyckoff House Museum",
+      "url": "https://wyckoffmuseum.org/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "default_category": "art",
+      "added": "2026-12-26"
+    },
+    {
+      "name": "Kingsbridge Historical Society",
+      "venue": "Kingsbridge Historical Society",
+      "url": "https://kingsbridgehistoricalsociety.org/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "default_category": "community",
+      "added": "2026-12-26"
     }
   ],
   "pending": [

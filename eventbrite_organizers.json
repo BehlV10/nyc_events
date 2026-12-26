@@ -3857,6 +3857,307 @@
    "category": "books",
    "added": "2026-12-25",
    "upcoming_when_added": 3
+  },
+  {
+   "id": "12736454433",
+   "kind": "organizer",
+   "name": "FABSCRAP",
+   "category": "art",
+   "added": "2026-12-26"
+  },
+  {
+   "id": "113464906211",
+   "kind": "organizer",
+   "name": "Kings Bay Library (BPL)",
+   "category": "community",
+   "added": "2026-12-26"
+  },
+  {
+   "id": "72883043863",
+   "kind": "organizer",
+   "name": "NYPL 67th Street Library",
+   "category": "community",
+   "added": "2026-12-26"
+  },
+  {
+   "id": "107976705861",
+   "kind": "organizer",
+   "name": "NYPL 125th Street Library",
+   "category": "community",
+   "added": "2026-12-26"
+  },
+  {
+   "id": "31064796985",
+   "kind": "organizer",
+   "name": "BrookLAN New York",
+   "category": "gaming",
+   "added": "2026-12-26"
+  },
+  {
+   "id": "58900123823",
+   "kind": "organizer",
+   "name": "Central Lounge",
+   "category": "clubbing",
+   "added": "2026-12-26"
+  },
+  {
+   "id": "19074784323",
+   "kind": "organizer",
+   "name": "Langston Hughes Library",
+   "category": "community",
+   "added": "2026-12-26"
+  },
+  {
+   "id": "194927004",
+   "kind": "organizer",
+   "name": "Brooklyn Ethical",
+   "category": "community",
+   "added": "2026-12-26"
+  },
+  {
+   "id": "121317604995",
+   "kind": "organizer",
+   "name": "The Writing Group",
+   "category": "books",
+   "added": "2026-12-26"
+  },
+  {
+   "id": "83232013073",
+   "kind": "organizer",
+   "name": "The Champagne Club",
+   "category": "clubbing",
+   "added": "2026-12-26"
+  },
+  {
+   "id": "121734680227",
+   "kind": "organizer",
+   "name": "TOP TIER SUNDAYS",
+   "category": "clubbing",
+   "added": "2026-12-26"
+  },
+  {
+   "id": "121961697300",
+   "kind": "organizer",
+   "name": "SOUND & CULTURE",
+   "category": "music",
+   "added": "2026-12-26"
+  },
+  {
+   "id": "121119407255",
+   "kind": "organizer",
+   "name": "Sugar Mouse NYC (Events)",
+   "category": "music",
+   "added": "2026-12-26"
+  },
+  {
+   "id": "115279550421",
+   "kind": "organizer",
+   "name": "Ayza Wine & Chocolate Bar",
+   "category": "food",
+   "added": "2026-12-26"
+  },
+  {
+   "id": "121313132908",
+   "kind": "organizer",
+   "name": "Mosaic Of Ideas",
+   "category": "art",
+   "added": "2026-12-26"
+  },
+  {
+   "id": "10750596055",
+   "kind": "organizer",
+   "name": "Cultural Center of the Lycée Français de NY",
+   "category": "film",
+   "added": "2026-12-26"
+  },
+  {
+   "id": "88340373023",
+   "kind": "organizer",
+   "name": "Siembra Today",
+   "category": "community",
+   "added": "2026-12-26"
+  },
+  {
+   "id": "13064382976",
+   "kind": "organizer",
+   "name": "Greenlight Bookstore (Events)",
+   "category": "books",
+   "added": "2026-12-26"
+  },
+  {
+   "id": "51519710053",
+   "kind": "organizer",
+   "name": "Meat Hook Events",
+   "category": "food",
+   "added": "2026-12-26"
+  },
+  {
+   "id": "17899496497",
+   "kind": "organizer",
+   "name": "Union Hall",
+   "category": "comedy",
+   "added": "2026-12-26"
+  },
+  {
+   "id": "122042911850",
+   "kind": "organizer",
+   "name": "Once Upon A Shining City",
+   "category": "outdoors",
+   "added": "2026-12-26"
+  },
+  {
+   "id": "86184718333",
+   "kind": "organizer",
+   "name": "Millesima USA",
+   "category": "food",
+   "added": "2026-12-26"
+  },
+  {
+   "id": "119114478311",
+   "kind": "organizer",
+   "name": "Harlem River Farms",
+   "category": "outdoors",
+   "added": "2026-12-26"
+  },
+  {
+   "id": "121961682195",
+   "kind": "organizer",
+   "name": "The Frequency NYC",
+   "category": "music",
+   "added": "2026-12-26"
+  },
+  {
+   "id": "48285749693",
+   "kind": "organizer",
+   "name": "CrazyLaugh Comedy",
+   "category": "comedy",
+   "added": "2026-12-26"
+  },
+  {
+   "id": "37042856513",
+   "kind": "organizer",
+   "name": "Musica Reginae Productions",
+   "category": "music",
+   "added": "2026-12-26"
+  },
+  {
+   "id": "8027745594",
+   "kind": "organizer",
+   "name": "651 ARTS",
+   "category": "art",
+   "added": "2026-12-26"
+  },
+  {
+   "id": "113214153141",
+   "kind": "organizer",
+   "name": "New York Improv Theater",
+   "category": "comedy",
+   "added": "2026-12-26"
+  },
+  {
+   "id": "67123185123",
+   "kind": "organizer",
+   "name": "NYPL Webster Library",
+   "category": "film",
+   "added": "2026-12-26"
+  },
+  {
+   "id": "31111316357",
+   "kind": "organizer",
+   "name": "The Children's Art Carnival",
+   "category": "art",
+   "added": "2026-12-26"
+  },
+  {
+   "id": "119652760091",
+   "kind": "organizer",
+   "name": "Devoción Coffee",
+   "category": "food",
+   "added": "2026-12-26"
+  },
+  {
+   "id": "6259295495",
+   "kind": "organizer",
+   "name": "Queens Botanical Garden (Events)",
+   "category": "outdoors",
+   "added": "2026-12-26"
+  },
+  {
+   "id": "30058841244",
+   "kind": "organizer",
+   "name": "Strand Bookstore",
+   "category": "books",
+   "added": "2026-12-26"
+  },
+  {
+   "id": "16901317817",
+   "kind": "organizer",
+   "name": "The Art Students League of New York",
+   "category": "art",
+   "added": "2026-12-26"
+  },
+  {
+   "id": "121798796924",
+   "kind": "organizer",
+   "name": "Rockaway Neighbors Helping Neighbors",
+   "category": "community",
+   "added": "2026-12-26"
+  },
+  {
+   "id": "50838192593",
+   "kind": "organizer",
+   "name": "Caribbeanjams1",
+   "category": "music",
+   "added": "2026-12-26"
+  },
+  {
+   "id": "106237435601",
+   "kind": "organizer",
+   "name": "Fountain Bookshop",
+   "category": "books",
+   "added": "2026-12-26"
+  },
+  {
+   "id": "122045663981",
+   "kind": "organizer",
+   "name": "Notai",
+   "category": "games",
+   "added": "2026-12-26"
+  },
+  {
+   "id": "31268670177",
+   "kind": "organizer",
+   "name": "Marsha P. Johnson State Park",
+   "category": "outdoors",
+   "added": "2026-12-26"
+  },
+  {
+   "id": "26335030769",
+   "kind": "organizer",
+   "name": "Bloomingdale School of Music",
+   "category": "music",
+   "added": "2026-12-26"
+  },
+  {
+   "id": "76532754243",
+   "kind": "organizer",
+   "name": "Pottery Studio 1",
+   "category": "art",
+   "added": "2026-12-26"
+  },
+  {
+   "id": "60209878373",
+   "kind": "organizer",
+   "name": "Roc-A-Natural Cultural Foundation",
+   "category": "community",
+   "added": "2026-12-26"
+  },
+  {
+   "id": "4224335797",
+   "kind": "organizer",
+   "name": "New York Social Network",
+   "category": "community",
+   "added": "2026-12-26"
   }
  ],
  "excluded": [

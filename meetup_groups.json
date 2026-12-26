@@ -2836,6 +2836,38 @@
   {
    "slug": "tuesday-board-games",
    "category": "gaming"
+  },
+  {
+   "slug": "brooklyn-soccer-meetup-bggxxbni",
+   "category": "sports"
+  },
+  {
+   "slug": "content-creators-exchange-of-new-york",
+   "category": "community"
+  },
+  {
+   "slug": "indras-awarehouse-nyc-ecstatic-dance-n-energy-technology",
+   "category": "dance"
+  },
+  {
+   "slug": "newyork-italians-org",
+   "category": "community"
+  },
+  {
+   "slug": "nyc-bim",
+   "category": "community"
+  },
+  {
+   "slug": "ohm-ordo-hermeticus-mysteriorum-study-group-nyc",
+   "category": "community"
+  },
+  {
+   "slug": "short-cuts",
+   "category": "film"
+  },
+  {
+   "slug": "virtual-concert-halls-live-music-performance-streams",
+   "category": "community"
   }
  ],
  "excluded": [
