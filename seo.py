@@ -985,7 +985,7 @@ def site_footer_links(prefix="../"):
             f'{policy_pages.footer_links_html(prefix)}')
 
 
-# The same bar, in the same order, on every subpage. Neighborhoods (a menu) and Following come before these.
+# The same bar, in the same order, on every subpage. My Feed comes before these, and Neighborhoods (a menu) after them, by More.
 # Kids & Family and Summer Camps are in the More menu.
 _CORE_NAV_SLUGS = (
     ("things-to-do", "Things to Do"),
@@ -1014,8 +1014,7 @@ _NAV_CURRENT_LABELS = {"tech": "Tech", "free": "Free", "today": "Today", "this-w
 
 
 def _hub_nav(active_slug, prefix="../"):
-    links = [f'<a href="{prefix}">All Events</a>', guide_hubs.neighborhoods_button_html(active_slug == "neighborhoods"),
-             guide_hubs.my_venues_link_html(prefix, active_slug == follow_pages.SLUG)]
+    links = [f'<a href="{prefix}">All Events</a>', guide_hubs.my_feed_link_html(prefix, active_slug == follow_pages.SLUG)]
     seen = {"neighborhoods", follow_pages.SLUG}
     for slug, label in _CORE_NAV_SLUGS:
         seen.add(slug)
@@ -1025,7 +1024,10 @@ def _hub_nav(active_slug, prefix="../"):
         label = _NAV_CURRENT_LABELS.get(active_slug) or HUBS[active_slug]["title"].replace(" in NYC", "").replace(" Calendar", "")
         links.append(f'<a href="{prefix}{active_slug}/" class="active" aria-current="page">{escape(label)}</a>')
     # Only the links scroll sideways; More sits beside them, so it never covers one
-    return '<div class="hub-nav-links">' + "\n    ".join(links) + "</div>" + guide_hubs.more_menu_html(prefix, active_slug)
+    in_hoods = active_slug == "neighborhoods"
+    links.append(guide_hubs.neighborhoods_link_html(prefix, in_hoods, "strip"))
+    return ('<div class="hub-nav-links">' + "\n    ".join(links) + "</div>" + guide_hubs.neighborhoods_link_html(prefix, in_hoods)
+            + guide_hubs.more_menu_html(prefix, active_slug))
 
 
 def _series_key(e):
@@ -1764,7 +1766,7 @@ def write_seo_files(base_dir, dated, total_events, n_sources, site_url=None, ven
         place_sitemap = list(place_sitemap) + hood_sitemap
     except Exception as e:  # noqa: BLE001 - neighbourhood pages are extra; never block the hubs
         print(f"Warning: failed to write neighborhood pages: {e}")
-    try:  # /following/ and the follow buttons' files, from the two sets of pages above
+    try:  # /feed/ and the follow buttons' files, from the two sets of pages above
         import follow_pages
         import hosts
         groups = hosts.group_index(dated, venues)
