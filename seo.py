@@ -821,7 +821,8 @@ def hub_events(hub, dated, limit=None):
     is_holiday = bool(hub.get("holiday"))
     out = []
     is_film = hub.get("style") == "film"
-    for e in _upcoming(dated, include_tba=is_markets or is_holiday):
+    # A party stays until it ends: at 1 AM most of the night's started over two hours ago
+    for e in _upcoming(dated, include_tba=is_markets or is_holiday, live=hub.get("style") == dance_hub.SLUG):
         if e.get("film_only") and not is_film:  # regular movie showtimes live on /film/ only
             continue
         if listing_sold_out(e):  # guide pages list what you can still go to
