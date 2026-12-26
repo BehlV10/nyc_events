@@ -2708,6 +2708,398 @@
       "default_category": "nightlife",
       "added": "2026-12-25",
       "check": "Second look at the citywide sweep"
+    },
+    {
+      "name": "Blazers Sports Bar (own Partiful)",
+      "url": "https://partiful.com/u/1OzaPrKDXR7nGf9PRkpS",
+      "scraper": "partiful_venue",
+      "kwargs": {
+        "only_nyc": true
+      },
+      "default_category": "community",
+      "added": "2026-12-26"
+    },
+    {
+      "name": "Astoria Gay Book Club (own Partiful)",
+      "url": "https://partiful.com/u/2O8XSkBkzG7g9PBsw3Pf",
+      "scraper": "partiful_venue",
+      "kwargs": {
+        "only_nyc": true
+      },
+      "default_category": "community",
+      "added": "2026-12-26"
+    },
+    {
+      "name": "Queer Museum Sketching NYC (own Partiful)",
+      "url": "https://partiful.com/u/2sI18FoAfmx0Kvhj4fEI",
+      "scraper": "partiful_venue",
+      "kwargs": {
+        "only_nyc": true
+      },
+      "default_category": "community",
+      "added": "2026-12-26"
+    },
+    {
+      "name": "Bad Movie Night Brooklyn (own Partiful)",
+      "url": "https://partiful.com/u/4MvheXow7Ws0wJy2Hufm",
+      "scraper": "partiful_venue",
+      "kwargs": {
+        "only_nyc": true
+      },
+      "default_category": "community",
+      "added": "2026-12-26"
+    },
+    {
+      "name": "456 Social (own Partiful)",
+      "url": "https://partiful.com/u/8I7BdsQdhDhYThhYKKJ8",
+      "scraper": "partiful_venue",
+      "kwargs": {
+        "only_nyc": true
+      },
+      "default_category": "community",
+      "added": "2026-12-26"
+    },
+    {
+      "name": "Rose Gold Presents (own Partiful)",
+      "url": "https://partiful.com/u/9C4BMiRTJaB3NEe3oe75",
+      "scraper": "partiful_venue",
+      "kwargs": {
+        "only_nyc": true
+      },
+      "default_category": "community",
+      "added": "2026-12-26"
+    },
+    {
+      "name": "PREWAR (own Partiful)",
+      "url": "https://partiful.com/u/9ZWgJHrA374DqKjFcXKI",
+      "scraper": "partiful_venue",
+      "kwargs": {
+        "only_nyc": true
+      },
+      "default_category": "community",
+      "added": "2026-12-26"
+    },
+    {
+      "name": "Dance Social Club (own Partiful)",
+      "url": "https://partiful.com/u/LleMlUAPXeCIqoj2zTjn",
+      "scraper": "partiful_venue",
+      "kwargs": {
+        "only_nyc": true
+      },
+      "default_category": "community",
+      "added": "2026-12-26"
+    },
+    {
+      "name": "Double A Comedy Show (own Partiful)",
+      "url": "https://partiful.com/u/EQCpWbFBh10yk6uW1zWf",
+      "scraper": "partiful_venue",
+      "kwargs": {
+        "only_nyc": true
+      },
+      "default_category": "comedy",
+      "added": "2026-12-26"
+    },
+    {
+      "name": "Nü Girl Order (own Partiful)",
+      "url": "https://partiful.com/u/FiCVgmvVAMbbAfve7hYv",
+      "scraper": "partiful_venue",
+      "kwargs": {
+        "only_nyc": true
+      },
+      "default_category": "community",
+      "added": "2026-12-26"
+    },
+    {
+      "name": "Fort Greene Fianchetto (own Partiful)",
+      "url": "https://partiful.com/u/G3ttJQqLrbkj1o1M8ubB",
+      "scraper": "partiful_venue",
+      "kwargs": {
+        "only_nyc": true
+      },
+      "default_category": "community",
+      "added": "2026-12-26"
+    },
+    {
+      "name": "Butch/Femme Social Club (own Partiful)",
+      "url": "https://partiful.com/u/GLbBn9ozG31fig2W5gLj",
+      "scraper": "partiful_venue",
+      "kwargs": {
+        "only_nyc": true
+      },
+      "default_category": "community",
+      "added": "2026-12-26"
+    },
+    {
+      "name": "Le Pistol (own Partiful)",
+      "url": "https://partiful.com/u/HT3kK2E4rzxBADhVIdta",
+      "scraper": "partiful_venue",
+      "kwargs": {
+        "only_nyc": true
+      },
+      "default_category": "community",
+      "added": "2026-12-26"
+    },
+    {
+      "name": "WhatIfWeNYC (own Partiful)",
+      "url": "https://partiful.com/u/L47QPLukq7luvQ13nBRJ",
+      "scraper": "partiful_venue",
+      "kwargs": {
+        "only_nyc": true
+      },
+      "default_category": "community",
+      "added": "2026-12-26"
+    },
+    {
+      "name": "Beyond The Margins Book Club (own Partiful)",
+      "url": "https://partiful.com/u/SBgTY1Ece3RoEfaAT7NB",
+      "scraper": "partiful_venue",
+      "kwargs": {
+        "only_nyc": true
+      },
+      "default_category": "community",
+      "added": "2026-12-26"
+    },
+    {
+      "name": "Querencia (own Partiful)",
+      "url": "https://partiful.com/u/TYfdqNZVKImI1AGRgxhx",
+      "scraper": "partiful_venue",
+      "kwargs": {
+        "only_nyc": true
+      },
+      "default_category": "community",
+      "added": "2026-12-26"
+    },
+    {
+      "name": "Blank Wall Project NYC (own Partiful)",
+      "url": "https://partiful.com/u/U1bajHdCtPmM88sYdqaD",
+      "scraper": "partiful_venue",
+      "kwargs": {
+        "only_nyc": true
+      },
+      "default_category": "community",
+      "added": "2026-12-26"
+    },
+    {
+      "name": "The Chai Rave (own Partiful)",
+      "url": "https://partiful.com/u/UJvIADaW4lveHiKbKvBE",
+      "scraper": "partiful_venue",
+      "kwargs": {
+        "only_nyc": true
+      },
+      "default_category": "community",
+      "added": "2026-12-26"
+    },
+    {
+      "name": "Azure Day Party (own Partiful)",
+      "url": "https://partiful.com/u/VTjNfFe1xpatDb5gWTnW",
+      "scraper": "partiful_venue",
+      "kwargs": {
+        "only_nyc": true
+      },
+      "default_category": "community",
+      "added": "2026-12-26"
+    },
+    {
+      "name": "Friends of Friends (own Partiful)",
+      "url": "https://partiful.com/u/VkMBBDtX6LNfzIFo60MP",
+      "scraper": "partiful_venue",
+      "kwargs": {
+        "only_nyc": true
+      },
+      "default_category": "community",
+      "added": "2026-12-26"
+    },
+    {
+      "name": "VERS (own Partiful)",
+      "url": "https://partiful.com/u/WeObx7GaDpCO3E8uElqI",
+      "scraper": "partiful_venue",
+      "kwargs": {
+        "only_nyc": true
+      },
+      "default_category": "community",
+      "added": "2026-12-26"
+    },
+    {
+      "name": "7th Borough (own Partiful)",
+      "url": "https://partiful.com/u/XkwcQZ6s4b9TbPq7qInO",
+      "scraper": "partiful_venue",
+      "kwargs": {
+        "only_nyc": true
+      },
+      "default_category": "community",
+      "added": "2026-12-26"
+    },
+    {
+      "name": "Rocknite (own Partiful)",
+      "url": "https://partiful.com/u/XtjDgw2DHFJsQ83JTSGD",
+      "scraper": "partiful_venue",
+      "kwargs": {
+        "only_nyc": true
+      },
+      "category": "music",
+      "default_category": "music",
+      "added": "2026-12-26"
+    },
+    {
+      "name": "Sleepy & Boo (own Partiful)",
+      "url": "https://partiful.com/u/baNlyv55rj3a1DizmxdP",
+      "scraper": "partiful_venue",
+      "kwargs": {
+        "only_nyc": true
+      },
+      "default_category": "community",
+      "added": "2026-12-26"
+    },
+    {
+      "name": "Comets Sports Club (own Partiful)",
+      "url": "https://partiful.com/u/cAHD80tpFR5pRooEEgjY",
+      "scraper": "partiful_venue",
+      "kwargs": {
+        "only_nyc": true
+      },
+      "default_category": "community",
+      "added": "2026-12-26"
+    },
+    {
+      "name": "The Greats of Craft (own Partiful)",
+      "url": "https://partiful.com/u/fwz8Ne8y72X14ZcwPySx",
+      "scraper": "partiful_venue",
+      "kwargs": {
+        "only_nyc": true
+      },
+      "default_category": "community",
+      "added": "2026-12-26"
+    },
+    {
+      "name": "QommuniT (own Partiful)",
+      "url": "https://partiful.com/u/lV9WyZc6Oq6Fxtm9KdyT",
+      "scraper": "partiful_venue",
+      "kwargs": {
+        "only_nyc": true
+      },
+      "default_category": "community",
+      "added": "2026-12-26"
+    },
+    {
+      "name": "West of Lincoln NYC (own Partiful)",
+      "url": "https://partiful.com/u/liKPFZ7I2T2lDSY4pIfG",
+      "scraper": "partiful_venue",
+      "kwargs": {
+        "only_nyc": true
+      },
+      "default_category": "community",
+      "added": "2026-12-26"
+    },
+    {
+      "name": "Maysuns (own Partiful)",
+      "url": "https://partiful.com/u/vEGoKHyHze7BzHgfaGwn",
+      "scraper": "partiful_venue",
+      "kwargs": {
+        "only_nyc": true
+      },
+      "default_category": "community",
+      "added": "2026-12-26"
+    },
+    {
+      "name": "Joie Room (own Partiful)",
+      "url": "https://partiful.com/u/w7EHMBuTjADWUjNOio6j",
+      "scraper": "partiful_venue",
+      "kwargs": {
+        "only_nyc": true
+      },
+      "default_category": "community",
+      "added": "2026-12-26"
+    },
+    {
+      "name": "Subtle Asian Mixers (own Partiful)",
+      "url": "https://partiful.com/u/Xz9v599g4WueZJQQR6qN",
+      "scraper": "partiful_venue",
+      "kwargs": {
+        "only_nyc": true
+      },
+      "default_category": "community",
+      "added": "2026-12-26"
+    },
+    {
+      "name": "JunXion (own Partiful)",
+      "url": "https://partiful.com/u/5SfFoWzqUNkLSNahL5I5",
+      "scraper": "partiful_venue",
+      "kwargs": {
+        "only_nyc": true
+      },
+      "default_category": "community",
+      "added": "2026-12-26"
+    },
+    {
+      "name": "Dionysus (own Partiful)",
+      "url": "https://partiful.com/u/I7Tnon6MtqkQJ5Unu83Z",
+      "scraper": "partiful_venue",
+      "kwargs": {
+        "only_nyc": true
+      },
+      "default_category": "community",
+      "added": "2026-12-26"
+    },
+    {
+      "name": "Coffee Rave (own Partiful)",
+      "url": "https://partiful.com/u/cUycAbwLR15RO9GODxBa",
+      "scraper": "partiful_venue",
+      "kwargs": {
+        "only_nyc": true
+      },
+      "default_category": "community",
+      "added": "2026-12-26"
+    },
+    {
+      "name": "New Collectives (own Partiful)",
+      "url": "https://partiful.com/u/cIU4ObdMDQrh1Eht0fZW",
+      "scraper": "partiful_venue",
+      "kwargs": {
+        "only_nyc": true
+      },
+      "default_category": "community",
+      "added": "2026-12-26"
+    },
+    {
+      "name": "Fostr NYC (own Partiful)",
+      "url": "https://partiful.com/u/6ULIpuqJjtzh0iB958oz",
+      "scraper": "partiful_venue",
+      "kwargs": {
+        "only_nyc": true
+      },
+      "default_category": "community",
+      "added": "2026-12-26"
+    },
+    {
+      "name": "Solara Sounds (own Partiful)",
+      "url": "https://partiful.com/u/DoYfKA6lIS09EjUFAA4Q",
+      "scraper": "partiful_venue",
+      "kwargs": {
+        "only_nyc": true
+      },
+      "default_category": "community",
+      "added": "2026-12-26"
+    },
+    {
+      "name": "Zero Vision Cinema (own Partiful)",
+      "url": "https://partiful.com/u/GGfjIuDoDw3xgbwzkTmf",
+      "scraper": "partiful_venue",
+      "kwargs": {
+        "only_nyc": true
+      },
+      "category": "film",
+      "default_category": "film",
+      "added": "2026-12-26"
+    },
+    {
+      "name": "NYC Trout Unlimited (own calendar)",
+      "url": "https://www.nyctu.org/events",
+      "scraper": "squarespace",
+      "require_place": true,
+      "address_from_about": true,
+      "category": "community",
+      "default_category": "community",
+      "added": "2026-12-26"
     }
   ],
   "pending": [

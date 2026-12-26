@@ -245,11 +245,11 @@ class TestFeedScrapers(unittest.TestCase):
         start = _future_local(3, 18).astimezone(timezone.utc).isoformat()
         far_start = _future_local(14, 18).astimezone(timezone.utc).isoformat()
         host_nd = {"props": {"pageProps": {"initialPublishedEvents": [
-            {"id": "silk1", "title": "Weekend Gallery", "startDate": start},
-            {"id": "far1", "title": "Future Gallery", "startDate": far_start},
+            {"id": "silk1", "title": "Weekend Gallery", "startDate": start, "isPublic": True},
+            {"id": "far1", "title": "Future Gallery", "startDate": far_start, "isPublic": True},
         ]}}}
         detail_nd = {"props": {"pageProps": {"event": {
-            "id": "silk1", "title": "Weekend Gallery", "startDate": start,
+            "id": "silk1", "title": "Weekend Gallery", "startDate": start, "isPublic": True,
             "description": "Free open house in Brooklyn!",
             "locationInfo": {"displayName": "Private Residence", "mapsInfo": {"addressLines": ["Crown Heights, NY"]}},
         }}}}
