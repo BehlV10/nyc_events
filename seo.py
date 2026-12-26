@@ -1631,6 +1631,9 @@ SEARCH_CRAWLERS = ("Googlebot", "Bingbot", "OAI-SearchBot", "ChatGPT-User", "Per
 # opt-outs that don't affect Google Search or Apple search.
 TRAINING_CRAWLERS = ("GPTBot", "ClaudeBot", "anthropic-ai", "Google-Extended", "Applebot-Extended", "CCBot",
                      "Bytespider", "meta-externalagent", "cohere-ai", "cohere-training-data-crawler")
+# Allowed, but asked to wait this many seconds between pages. ShapBot (Parallel's search index for AI tools)
+# made about 18,800 requests on Dec 25, 2026; its operator says it honors Crawl-delay in its own group.
+SLOWED_CRAWLERS = {"ShapBot": 30}
 
 
 def build_robots(site_url=None):
@@ -1639,10 +1642,11 @@ def build_robots(site_url=None):
     site_url = site_url or get_site_url()
     allowed = "\n\n".join(f"User-agent: {a}\nAllow: /" for a in SEARCH_CRAWLERS)
     blocked = "\n\n".join(f"User-agent: {a}\nDisallow: /" for a in TRAINING_CRAWLERS)
+    slowed = "\n\n".join(f"User-agent: {a}\nAllow: /\nCrawl-delay: {d}" for a, d in SLOWED_CRAWLERS.items())
     # Blocked groups first: parsers that take the first group whose name is contained in the bot's
     # name (Python's urllib.robotparser) would otherwise read Applebot-Extended as Applebot.
     # Google and Apple pick the most specific group, so the order doesn't change what they do.
-    return (f"User-agent: *\nAllow: /\n\n{blocked}\n\n{allowed}\n\n"
+    return (f"User-agent: *\nAllow: /\n\n{blocked}\n\n{allowed}\n\n{slowed}\n\n"
             f"Sitemap: {page_url('sitemap.xml', site_url)}\n")
 
 
