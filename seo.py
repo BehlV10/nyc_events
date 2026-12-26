@@ -1024,7 +1024,7 @@ _NAV_CURRENT_LABELS = {"tech": "Tech", "free": "Free", "today": "Today", "this-w
                        "goth": "Goth & Darkwave", "holiday": "Holiday", "jazz": "Jazz & Blues", "karaoke": "Karaoke & Open Mics",
                        "latin": "Latin Nights", "lgbtq": "LGBTQ+", "metal": "Metal & Punk", "outdoors": "Outdoors",
                        "run-clubs": "Run Clubs", "talks": "Talks", "trivia": "Trivia",
-                       "edm": "EDM", "bollywood": "Bollywood", "afrobeats": "Afrobeats"}
+                       "edm": "EDM", "bollywood": "Bollywood", "afrobeats": "Afrobeats", "classes": "Classes"}
 
 
 def _hub_nav(active_slug, prefix="../"):
