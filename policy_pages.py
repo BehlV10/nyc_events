@@ -84,7 +84,7 @@ def _privacy_main():
   your IP address for a moment and don't store it. To bring your list back if your browser forgets it, we set two cookies
   the first time you save something. They hold your list's key and a note that there is one, last up to 400 days,
   and are used for nothing else.
-  On your <a href="../my-venues/">Following</a> page you can delete your list, or keep it in your browser only.</li>"""
+  On your <a href="../following/">Following</a> page you can delete your list, or keep it in your browser only.</li>"""
     cookies = ("No accounts, ads or tracking cookies.</strong> We don't build a profile of you or follow you\n  to other sites. The only cookies the calendar sets are for a list you save, described below."
                if SAVED_LISTS else "No accounts, ads or cookies on the calendar.</strong> We don't build a profile of you or follow you\n  to other sites.")
     limits = """ To stop spam we count submissions per IP address and delete the count

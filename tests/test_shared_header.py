@@ -11,7 +11,7 @@ import hub_theme  # noqa: E402
 import policy_pages  # noqa: E402
 import seo  # noqa: E402
 
-BAR = ["../", "../my-venues/", "../things-to-do/", "../highlights/", "../music/", "../dance-parties/", "../comedy/", "../theater/",
+BAR = ["../", "../following/", "../things-to-do/", "../highlights/", "../music/", "../dance-parties/", "../comedy/", "../theater/",
        "../film/", "../exhibitions/", "../free-museum-days/", "../markets-festivals/"]
 
 
@@ -39,12 +39,12 @@ class SharedHeader(unittest.TestCase):
     def test_following_is_a_button_beside_neighborhoods(self):
         """In the bar and at the top of the More menu, and no longer a small link inside the Neighborhoods menu."""
         nav = seo._hub_nav("music")
-        link = '<a href="../my-venues/" class="following-btn">Following</a>'
+        link = '<a href="../following/" class="following-btn">Following</a>'
         bar, menus = nav.split('class="hub-more-btn"', 1)
         self.assertRegex(bar, r'popovertarget="hood-menu"[^\n]*</button>\s*' + re.escape(link))
         more, hoods = menus.split('id="hood-menu"', 1)
         self.assertIn('popovertarget="hood-menu">Neighborhoods</button>' + link, more)
-        self.assertNotIn("my-venues", hoods)
+        self.assertNotIn("following", hoods)
 
     def test_kids_and_camps_are_under_more(self):
         bar, menus = seo._hub_nav("music").split("</div>", 1)

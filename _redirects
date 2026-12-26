@@ -192,8 +192,12 @@
 /staging https://staging.nyc-fun-events.pages.dev/ 302
 /staging/* https://staging.nyc-fun-events.pages.dev/:splat 302
 # A saved list's links: /l/#my-... and /l/#see-... (follow_pages.py). The browser carries the part after the # over.
-/l /my-venues/ 302
-/l/ /my-venues/ 302
+/l /following/ 302
+/l/ /following/ 302
+# The Following page's first address. Links people saved keep what's after the #, and pages open since before the move still get its files
+/my-venues /following/ 301
+/my-venues/ /following/ 301
+/my-venues/* /following/:splat 301
 # The layout trial is over
 /redesign / 301
 /redesign/* / 301
