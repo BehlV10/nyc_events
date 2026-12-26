@@ -19,7 +19,7 @@ const LIVE = ["https://nycfunevents.com", "https://www.nycfunevents.com"];
 const STAGING = "https://staging.nyc-fun-events.pages.dev";
 const BOTS = /bot|crawl|spider|slurp|preview|headless|lighthouse|python|curl|wget/i;
 const KEY = /^[0-9A-Za-z]{16}$/, VIEW = /^[0-9A-Za-z]{12}$/;
-const PLACE = { p: /^[vag]:[a-z0-9-]{1,90}$/, h: /^v:[a-z0-9-]{1,90}$/ };
+const PLACE = { p: /^[vagm]:[a-z0-9-]{1,90}$/, h: /^v:[a-z0-9-]{1,90}$/ };
 const ONLY = /^(?:[a-z]{1,20}|=[a-z0-9 ]{1,38})$/;
 const STAR = /^\d{4}-\d\d-\d\d\|\d*\|[^]{0,400}$/;
 const MAX_ITEMS = 300, MAX_NAME = 60, MAX_BYTES = 150000, MAX_NEW_PER_DAY = 5000;
@@ -170,7 +170,7 @@ async function handle(body, request, env, live, now) {
   return [400];
 }
 
-const RSS_FILES = 256, RSS_READ = 40, RSS_DAYS = 7, RSS_ITEMS = 40, PER_PLACE = { v: 3, g: 3, a: 5 };   // a Worker may fetch 50 files a visit on the free plan
+const RSS_FILES = 256, RSS_READ = 40, RSS_DAYS = 7, RSS_ITEMS = 40, PER_PLACE = { v: 3, g: 3, m: 5, a: 5 };   // a Worker may fetch 50 files a visit on the free plan
 const nyDay = at => new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(new Date(at * 1000));
 const plain = s => String(s || "").normalize("NFKD").toLowerCase().replace(/[\u0300-\u036f'\u2019\u2018`]/g, "").match(/[a-z0-9]+/g) || [];
 const xml = s => String(s).replace(/[^\t\n\r\u0020-\ud7ff\ue000-\ufffd\u{10000}-\u{10ffff}]/gu, "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -186,14 +186,14 @@ export function upcoming(list, rows, now) {
   const today = nyDay(now), last = nyDay(now + RSS_DAYS * DAY), P = object(list.p), H = object(list.h), cut = new Set(), seen = new Set(), out = [];
   const passes = (r, only) => !only || only.some(x => x[0] === "=" ? plain(x.slice(1)).every(w => (" " + plain(r.n).join(" ")).includes(" " + w)) : (r.g || []).includes(x));
   for (const k of Object.keys(P)) if (P[k].o) for (const r of rows[k] || []) if (!passes(r, P[k].o)) cut.add(r.i);
-  for (const k of Object.keys(P).sort((a, b) => "gva".indexOf(a[0]) - "gva".indexOf(b[0]))) {
+  for (const k of Object.keys(P).sort((a, b) => "gvma".indexOf(a[0]) - "gvma".indexOf(b[0]))) {
     const days = {};
     for (const r of rows[k] || []) {
-      if (seen.has(r.i) || r.o <= now || r.d >= last || !passes(r, P[k].o) || (k[0] !== "g" && (cut.has(r.i) || H["v:" + r.h]))) continue;
+      if (seen.has(r.i) || r.o <= now || r.d >= last || !passes(r, P[k].o) || ("va".includes(k[0]) && cut.has(r.i)) || (k[0] !== "g" && H["v:" + r.h])) continue;
       seen.add(r.i);
       (days[r.d] ||= []).push(r);
     }
-    for (const day of Object.values(days)) out.push(...(k[0] === "a" ? day.sort((a, b) => (b.q || 0) - (a.q || 0)) : day).slice(0, PER_PLACE[k[0]]));
+    for (const day of Object.values(days)) out.push(...("am".includes(k[0]) ? day.sort((a, b) => (b.q || 0) - (a.q || 0)) : day).slice(0, PER_PLACE[k[0]]));
   }
   const day = r => r.d < today ? today : r.d;   // last night's party that's still on
   return out.sort((a, b) => day(a) < day(b) ? -1 : day(a) > day(b) ? 1 : (a.e || 0) - (b.e || 0)).slice(0, RSS_ITEMS);
