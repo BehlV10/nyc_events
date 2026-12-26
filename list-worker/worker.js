@@ -63,7 +63,8 @@ export function clean(part, key, rec, now) {
   if (!PLACE[part].test(key) || !name) return null;
   const out = { n: name, t: whole(r.t) };
   if (/^-?\d{1,3}\.\d{1,6},-?\d{1,3}\.\d{1,6}$/.test(r.ll)) out.ll = r.ll;
-  const only = part === "p" && key[0] === "v" && Array.isArray(r.o) ? r.o.filter(x => typeof x === "string" && ONLY.test(x)).slice(0, 8) : [];
+  const only = part !== "p" || !Array.isArray(r.o) ? [] : key[0] === "v" ? r.o.filter(x => typeof x === "string" && ONLY.test(x)).slice(0, 8)
+    : key[0] === "m" && r.o.includes("all") ? ["all"] : [];   // a genre: everything, not just its top picks
   if (only.length) out.o = only;   // only some of what's on there
   return out;
 }
@@ -185,11 +186,11 @@ export function rssFile(key) {   // file_of() in follow_pages.py
 export function upcoming(list, rows, now) {
   const today = nyDay(now), last = nyDay(now + RSS_DAYS * DAY), P = object(list.p), H = object(list.h), cut = new Set(), seen = new Set(), out = [];
   const passes = (r, only) => !only || only.some(x => x[0] === "=" ? plain(x.slice(1)).every(w => (" " + plain(r.n).join(" ")).includes(" " + w)) : (r.g || []).includes(x));
-  for (const k of Object.keys(P)) if (P[k].o) for (const r of rows[k] || []) if (!passes(r, P[k].o)) cut.add(r.i);
+  for (const k of Object.keys(P)) if (P[k].o && k[0] === "v") for (const r of rows[k] || []) if (!passes(r, P[k].o)) cut.add(r.i);
   for (const k of Object.keys(P).sort((a, b) => "gvma".indexOf(a[0]) - "gvma".indexOf(b[0]))) {
     const days = {};
     for (const r of rows[k] || []) {
-      if (seen.has(r.i) || r.o <= now || r.d >= last || !passes(r, P[k].o) || ("va".includes(k[0]) && cut.has(r.i)) || (k[0] !== "g" && H["v:" + r.h])) continue;
+      if (seen.has(r.i) || r.o <= now || r.d >= last || (k[0] === "m" ? !P[k].o && !r.k : !passes(r, P[k].o)) || ("va".includes(k[0]) && cut.has(r.i)) || (k[0] !== "g" && H["v:" + r.h])) continue;
       seen.add(r.i);
       (days[r.d] ||= []).push(r);
     }

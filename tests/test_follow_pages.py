@@ -11,6 +11,7 @@ import sys
 import tempfile
 import threading
 import unittest
+from unittest import mock
 import xml.etree.ElementTree as ET
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -59,7 +60,8 @@ def jazz():
     return feed() + [{"venue": "Jazz feed", "url": "https://example.net/", "events": [
         ev("Horn Quartet Jazz", 0, **{"venue": "Smalls Jazz Club", "address": "183 W 10th St, New York, NY"}),
         ev("Late Jazz Jam", 1, **{"venue": "Barbes", "address": "376 9th St, Brooklyn, NY"}),
-        ev("Jazz Brunch", 2, **{"venue": "Village Vanguard", "address": "178 7th Ave S, New York, NY"})]}]
+        ev("Jazz Brunch", 2, **{"venue": "Village Vanguard", "address": "178 7th Ave S, New York, NY"}),
+        ev("Midnight Jazz Set", 0, **{"venue": "Smalls Jazz Club", "address": "183 W 10th St, New York, NY", "date": (day + dt.timedelta(hours=3)).isoformat()})]}]
 
 
 def build(d, results=None):
@@ -274,7 +276,7 @@ class Genres(unittest.TestCase):
 
     def test_its_file_has_the_whole_citys_events(self):
         got = json.loads(self.read("feed", "genres", "jazz.json"))
-        self.assertEqual((got["n"], [r["n"] for r in got["rows"]]), (3, ["Horn Quartet Jazz", "Late Jazz Jam", "Jazz Brunch"]))
+        self.assertEqual((got["n"], [r["n"] for r in got["rows"]]), (4, ["Horn Quartet Jazz", "Midnight Jazz Set", "Late Jazz Jam", "Jazz Brunch"]))
         self.assertEqual(len({r["vh"] for r in got["rows"]}), 3, "three venues in three neighborhoods")
 
     def test_every_genre_has_a_file_and_can_be_found(self):
@@ -285,12 +287,32 @@ class Genres(unittest.TestCase):
             self.assertIn("rows", json.loads(self.read("feed", "genres", f"{s}.json")), s)
             self.assertEqual(listed[s][1], guide_hubs.LABELS[s])
             self.assertIn(f'data-genre="{s}"', page)
-        self.assertEqual(listed["jazz"][2], 3)
+        self.assertEqual(listed["jazz"][2], 4)
         self.assertEqual(json.loads(self.read("feed", "genres", "metal.json")), {"n": 0, "rows": []})
 
     def test_a_guide_has_the_button_only_for_a_genre(self):
         self.assertIn('data-fol="m:jazz"', F.genre_button("jazz"))
         self.assertEqual(F.genre_button("comedy"), "")
+
+    def test_only_a_browser_that_asked_sees_it(self):
+        """GENRES_ON is off: what a visitor gets has the genres hidden, and none of their words."""
+        self.assertFalse(F.GENRES_ON)
+        self.assertIn("var genres = false,", self.read("feed", "follow.js"))
+        self.assertTrue(F.genre_button("jazz").startswith('<p class="ch-follow" hidden>'))
+        page = re.sub(r"(?s)<script.*?</script>|<style.*?</style>", "", self.read("feed", "index.html"))
+        self.assertIn('<div id="mv-genres" hidden>', page)
+        shown = re.sub(r'(?s)<div id="mv-genres" hidden>.*?</div></div>|<p[^>]* hidden>.*?</p>', "", page)
+        self.assertNotIn("genre", shown.lower())
+
+    def test_top_picks(self):
+        day = dt.datetime.now(EASTERN).replace(hour=20, minute=0, second=0, microsecond=0)
+        ev = lambda n, name, rank, **kw: {"name": name, "_time": day + dt.timedelta(days=n), "_rank": rank, **kw}  # noqa: E731
+        few = [ev(i // 2, f"Show {i}", 50) for i in range(F.GENRE_SMALL)]
+        self.assertEqual(len(F.top_picks(few)), len(few), "a small genre brings all of them")
+        many = [ev(n, "Weekly Jam", 90) for n in range(5)] + [ev(n, f"Band {n}", 60) for n in range(20)] + [ev(n, f"Other {n}", 55) for n in range(20)]
+        many += [ev(21, "Weak", 20), ev(22, "Gone", 99, sold_out=True)]
+        top = [e["name"] for e in many if id(e) in F.top_picks(many)]
+        self.assertEqual(top, ["Weekly Jam"] * 2 + [f"Band {n}" for n in range(2, 20)], "the strongest of each day, the same show twice at most")
 
     def test_a_long_genre_is_cut_after_two_full_weeks(self):
         now = dt.datetime.now(EASTERN)
@@ -415,7 +437,8 @@ class InBrowser(unittest.TestCase):
         if not (chrome and node) or subprocess.run([node, "-e", "require('node:sqlite')"], capture_output=True).returncode:
             self.skipTest("needs Chrome and node 22.13 or later")
         with tempfile.TemporaryDirectory() as d:
-            build(d, more() + jazz()[-1:])
+            with mock.patch.object(F, "GENRE_SMALL", 2):
+                build(d, more() + jazz()[-1:])
             proc = subprocess.run([node, os.path.join(ROOT, "tests", "browser", "saved_list.mjs"), chrome, d, str(_free_port()), str(_free_port())],
                                   capture_output=True, text=True, timeout=120)
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
@@ -497,13 +520,19 @@ class InBrowser(unittest.TestCase):
         self.assertEqual(w["reloaded"], "The Hugh: “quiz”", r)
         self.assertEqual(w["friend"], {"chips": ["East Midtown Turtle Bay", "The Hugh: “quiz”", "Board Game Icebreakers", "Mew York City"], "copied": ["=quiz"]}, r)
         self.assertEqual((w["everything"], w["overflow"]), (None, 0), r)
-        # A genre: the whole city's, on this device, online, and for a friend
+        # A genre: the whole city's, on this device, online, and for a friend. Only where it's switched on (?genres=on)
         g = r["genre"]
-        self.assertEqual(g["found"], ["Jazz & blues", "Genre, all over the city · 3 events", 0], g)
-        self.assertEqual((g["row"], g["rows"]), (["Jazz & blues"], ["Horn Quartet Jazz", "Late Jazz Jam", "Jazz Brunch"]), g)
+        self.assertEqual(g["off"], {"found": 0, "row": True, "words": False, "rows": [], "chips": []}, g)
+        self.assertEqual(g["found"], ["Jazz & blues", "Genre, all over the city · 4 events", 0], g)
+        self.assertEqual((g["row"], g["rows"]), (["Jazz & blues: top picks"], ["Horn Quartet Jazz", "Late Jazz Jam", "Jazz Brunch"]), "the best of each day first")
         self.assertIn("3 events coming up from 1 genre you follow", g["sub"], g)
+        self.assertEqual(g["note"], "Jazz & blues shows the top pick of each day. Show all 4", g)
+        self.assertEqual((g["all"], g["allRow"]), (["Horn Quartet Jazz", "Midnight Jazz Set", "Late Jazz Jam", "Jazz Brunch"], ["Jazz & blues"]), g)
+        self.assertEqual((g["online"], g["onlineAll"]), (["m:jazz"], ["all"]), g)
+        self.assertEqual(g["interests"], {"jazz": True, "latin": True, "comedy": False}, "one list of genres, not two")
         self.assertEqual(g["both"], ["Horn Quartet Jazz", "Late Jazz Jam"], "a hidden venue stays hidden in a genre too")
-        self.assertEqual((g["online"], g["friend"], g["copied"], g["overflow"]), (["m:jazz"], [["Jazz & blues"], 3], ["m:jazz"], 0), g)
+        self.assertEqual((g["friend"], g["friendOff"], g["copied"], g["overflow"]), ([["Jazz & blues"], 4], ["The Hugh"], ["m:jazz", "v:the-hugh"], 0), g)
+        self.assertEqual(g["unseen"], {"chips": ["The Hugh"], "saved": ["m:jazz", "v:the-hugh"]}, "switched off, it's unseen but still on the list")
         # Off our server
         self.assertEqual(r["hereOnly"], {"saved": ["v:bowery-ballroom"], "online": 410, "hash": "", "again": r["hereOnly"]["again"]}, r)
         self.assertEqual(r["hereOnly"]["again"], "off", r)

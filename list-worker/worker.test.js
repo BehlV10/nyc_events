@@ -214,12 +214,18 @@ test("a genre is kept like a place, shows on the view-only link, and can't be hi
   const env = { DB: fakeD1() }, JAZZ = { n: "Jazz & blues", t: NOW }, a = await make(env, { p: { "v:bell-house": BAR, "m:jazz": JAZZ, "m:../x": JAZZ }, h: { "m:edm": JAZZ } });
   assert.deepEqual(Object.keys(a.list.p).sort(), ["m:jazz", "v:bell-house"]);
   assert.deepEqual(a.list.h, {});
+  const every = await ask(env, { do: "save", key: a.key, set: { p: { "m:jazz": { ...JAZZ, o: ["all", "comedy"] }, "m:edm": { ...JAZZ, o: ["comedy"] } } } });
+  assert.deepEqual([every.list.p["m:jazz"].o, every.list.p["m:edm"].o], [["all"], undefined]);
+  await ask(env, { do: "save", key: a.key, del: { p: ["m:edm"] } });
   assert.deepEqual((await ask(env, { do: "view", id: a.view })).places.sort(), ["m:jazz", "v:bell-house"]);
 });
 
 test("a genre in the RSS: its best of the day, without hidden venues, and what was cut at one venue still shows", async () => {
   const env = { DB: fakeD1() }, a = await make(env, { p: { "v:bell-house": { ...BAR, o: ["comedy"] }, "m:jazz": { n: "Jazz & blues", t: NOW }, "a:bushwick": AREA }, h: { "v:bad-bar": BAR } });
-  const jam = show("jam", "Jazz Jam", T0 + H, { g: ["live"], q: 9 });
-  const shelf = { "v:bell-house": [jam], "a:bushwick": [jam], "m:jazz": [jam, show("bad", "Bad", T0 + H, { h: "bad-bar", q: 9 }), ...[1, 2, 3, 4, 5].map(q => show("j" + q, "Trio " + q, T0 + 2 * H + q, { q }))] };
-  assert.deepEqual((await rssOf(env, a.view, shelf)).titles.map(t => t.replace(/^.*: /, "")), ["Jazz Jam", "Trio 2", "Trio 3", "Trio 4", "Trio 5"]);
+  const all = await make(env, { p: { "m:jazz": { n: "Jazz & blues", t: NOW, o: ["all"] } } });
+  const jam = show("jam", "Jazz Jam", T0 + H, { g: ["live"], q: 9, k: 1 });
+  const shelf = { "v:bell-house": [jam], "a:bushwick": [jam], "m:jazz": [jam, show("bad", "Bad", T0 + H, { h: "bad-bar", q: 9, k: 1 }), ...[1, 2, 3, 4, 5].map(q => show("j" + q, "Trio " + q, T0 + 2 * H + q, { q }))] };
+  const titles = async view => (await rssOf(env, view, shelf)).titles.map(t => t.replace(/^.*: /, ""));
+  assert.deepEqual(await titles(a.view), ["Jazz Jam"], "its top picks, unless everything was asked for");
+  assert.deepEqual(await titles(all.view), ["Jazz Jam", "Bad", "Trio 3", "Trio 4", "Trio 5"]);
 });
