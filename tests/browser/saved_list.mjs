@@ -15,7 +15,7 @@ const env = { DB: { prepare: sql => ({ bind: (...a) => ({ first: async () => db.
 const api = async (body, headers = {}) => worker.fetch(new Request("https://nycfunevents.com/api/list", { method: "POST", body: typeof body === "string" ? body : JSON.stringify(body),
   headers: { "User-Agent": "Mozilla/5.0", ...headers, Origin: "https://nycfunevents.com" } }), env);
 let down = false, slow = 0, kept = false;   // kept: the browser still has a follow.js from before lists had names
-const RULES = readFileSync(new URL("../../_redirects", import.meta.url), "utf8").split("\n").map(l => l.split(/\s+/)).filter(l => /^\/(l|my-venues)(\/|$)/.test(l[0]));
+const RULES = readFileSync(new URL("../../_redirects", import.meta.url), "utf8").split("\n").map(l => l.split(/\s+/)).filter(l => /^\/(l|my-venues|following)(\/|$)/.test(l[0]));
 const TYPES = { html: "text/html", js: "text/javascript", json: "application/json" };
 createServer(async (req, res) => {
   const path = req.url.split("?")[0];
@@ -70,21 +70,20 @@ const settled = async () => { await sleep(200); for (let i = 0; i < 60; i++) { i
 
 await send("Page.enable"); await send("Runtime.enable"); await send("Network.enable");
 await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
-const FEED = "(e => e.hidden ? '' : e.textContent)(document.getElementById('mv-yours'))";
-await go("following/"); await sleep(500); out.feed = { empty: await run(FEED) };
+await go("feed/"); await sleep(500);
 out.nothingYet = lists();
 await go("venues/bowery-ballroom/");
 await run("document.querySelector('.fol[data-fol]').click()"); await until(KEY, "a list after the first follow");
 const key = await run(KEY);
 out.first = { key, lists: lists(), pill: await run("new URL(document.querySelector('.my-venues-pill').href).hash") };
-await go("following/"); await until("document.querySelectorAll('#mv-places li').length && location.hash");
-out.feed.mine = await run(FEED);
+await go("feed/"); await until("document.querySelectorAll('#mv-places li').length && location.hash");
+
 out.reload = { key: await run(KEY), hash: await run("location.hash"), lists: lists(), places: await run("[...document.querySelectorAll('#mv-places b')].map(e => e.textContent)") };
 await go("venues/bowery-ballroom/");
 await run("document.querySelector('.ev-star').click()"); await settled();
 out.starred = Object.keys((await (await api({ do: "open", key })).json()).list.s).length;
 await go("neighborhoods/lower-east-side/");
-await run("document.querySelector('.fol[data-fol]').click()"); await go("following/"); await sleep(600);
+await run("document.querySelector('.fol[data-fol]').click()"); await go("feed/"); await sleep(600);
 out.quick = await online(key);
 await shot("list-phone");
 
@@ -111,17 +110,17 @@ await run("document.querySelector('#mv-chips [data-drop]').click()"); await slee
 out.order.online = (await online(key)).length;
 await run("document.querySelector('.fol-toast button').click()"); await sleep(2000);
 out.order.after = await run(chips);
-await go("following/"); await sleep(1200);
+await go("feed/"); await sleep(1200);
 out.order.reloaded = await run(chips);
 
 // The chips: two rows, A to Z, a new one lit up in its place, and a long row cut short
 const before = await run("JSON.stringify(Object.assign({}, localStorage))"), row = t => `[...document.querySelectorAll('.mv-row[data-kind="${t}"] [data-only] b')].map(e => e.textContent)`;
 const lit = "[...document.querySelectorAll('.mv-place.new b')].map(e => e.textContent)", put = p => run(`localStorage.clear(); localStorage.setItem('nyc_list', '{"off":1}'); localStorage.setItem('nyc_following', JSON.stringify({ v: 1, p: ${JSON.stringify(p)}, h: {} }))`);
 await put({ "v:mercury-lounge": { n: "Mercury Lounge", t: 1 }, "a:the-loop": { n: "The Loop", t: 1 }, "v:bowery-ballroom": { n: "bowery ballroom", t: 1 }, "a:harlem": { n: "Harlem", t: 1 }, "v:apollo": { n: "The Apollo", t: 1 }, "a:astoria": { n: "Astoria", t: 1 } });
-await go("following/"); await sleep(300);
+await go("feed/"); await sleep(300);
 out.rows = { Neighborhoods: await run(row("a")), Venues: await run(row("v")), list: await run("document.querySelectorAll('#mv-places li').length"), lit: await run(lit) };
 await run("nycFollow.add('a:bushwick', 'Bushwick', '')"); await sleep(100); out.rows.lit2 = await run(lit);
-await put(Object.fromEntries([...Array(15)].map((_, i) => ["v:x" + i, { n: "X" + i, t: 1 }]).concat([["a:harlem", { n: "Harlem", t: 1 }]]))); await go("following/"); await sleep(300);
+await put(Object.fromEntries([...Array(15)].map((_, i) => ["v:x" + i, { n: "X" + i, t: 1 }]).concat([["a:harlem", { n: "Harlem", t: 1 }]]))); await go("feed/"); await sleep(300);
 out.rows.more = await run("(() => { const b = document.querySelector('[data-unfold]'), t = b.textContent; b.click(); return t; })()"); out.rows.all = await run("document.querySelectorAll('.mv-row [data-only]').length");
 out.rows.phone = await run("document.documentElement.scrollWidth - innerWidth");
 await run(`localStorage.clear(); Object.entries(${before}).forEach(([k, v]) => localStorage.setItem(k, v))`);
@@ -129,7 +128,7 @@ await run(`localStorage.clear(); Object.entries(${before}).forEach(([k, v]) => l
 await wipe(false);   // the browser clears localStorage and keeps our cookie
 await go("venues/bowery-ballroom/"); await until(KEY, "the list back from the cookie"); await sleep(300);
 out.cleared = await run(`({ saved: ${SAVED}, stars: ${STARS}, key: ${KEY} })`);
-await run("localStorage.removeItem('nyc_starred_events')"); await go("following/"); await sleep(1200);
+await run("localStorage.removeItem('nyc_starred_events')"); await go("feed/"); await sleep(1200);
 out.starsLost = Object.keys((await (await api({ do: "open", key })).json()).list.s).length;
 await send("Emulation.setDeviceMetricsOverride", { width: 1200, height: 900, deviceScaleFactor: 1, mobile: false });
 await shot("list-desktop");
@@ -148,11 +147,11 @@ await type("Free tickets at evil.com"); n.refused = await run(said); await enter
 await type(NAMED); await enter(); await until(`${said}.includes('Sam')`); n.said = await run(said); n.online = await nameOf(key); await sleep(1300);
 n.places = await online(key);
 await shot("name-phone"); n.overflow = await run("document.documentElement.scrollWidth - innerWidth");
-await go("following/"); await sleep(900); n.reloaded = await run("({ box: document.getElementById('mv-name').value, h1: document.getElementById('mv-title').textContent, tab: document.title })");
-kept = true; await go("following/"); await sleep(900);
+await go("feed/"); await sleep(900); n.reloaded = await run("({ box: document.getElementById('mv-name').value, h1: document.getElementById('mv-title').textContent, tab: document.title })");
+kept = true; await go("feed/"); await sleep(900);
 n.oldScript = await run("({ box: document.getElementById('mv-naming').hidden, rows: document.querySelectorAll('#mv-list .ev').length > 0, link: !!document.getElementById('mv-share').value })"); kept = false;
-await go("following/"); await sleep(900);
-await type("Half a na"); await send("Page.navigate", { url: "about:blank" }); await go("following/"); await sleep(900); n.leaving = await nameOf(key);   // left before it was saved
+await go("feed/"); await sleep(900);
+await type("Half a na"); await send("Page.navigate", { url: "about:blank" }); await go("feed/"); await sleep(900); n.leaving = await nameOf(key);   // left before it was saved
 await type(NAMED); await enter(); await sleep(600);
 
 await wipe(true);   // a friend
@@ -174,26 +173,26 @@ await run("document.getElementById('mv-shared-copy').click()"); await until(KEY)
 out.copied = { saved: await run(SAVED), own: (await run(KEY)) !== key, lists: lists() };
 await api({ do: "delete", key: await run(KEY) });
 await wipe(true);
-await go("following/#my-0000000000000000"); await until("document.querySelector('.fol-toast')");
+await go("feed/#my-0000000000000000"); await until("document.querySelector('.fol-toast')");
 out.badLink = await run("document.querySelector('.fol-toast span').textContent");
 
 await wipe(true); down = true;
-await go("venues/bowery-ballroom/"); await run("document.querySelector('.fol[data-fol]').click()"); await sleep(1800); await go("following/"); await sleep(900);
+await go("venues/bowery-ballroom/"); await run("document.querySelector('.fol[data-fol]').click()"); await sleep(1800); await go("feed/"); await sleep(900);
 out.down = await run(`({ saved: ${SAVED}, text: /only in this browser/.test(document.getElementById('mv-saved').textContent), old: /#add=v\\.bowery-ballroom$/.test(document.getElementById('mv-link').value) })`);
-down = false; await go("following/"); await until(KEY); await sleep(300);
+down = false; await go("feed/"); await until(KEY); await sleep(300);
 const second = await run(KEY);
 out.back = await online(second);
 await run("document.getElementById('mv-here').click()"); await until("nycFollow.list.saving() === 'off'"); await sleep(300);
 out.hereOnly = { saved: await run(SAVED), online: (await api({ do: "open", key: second })).status, hash: await run("location.hash") };
-await go("following/"); await sleep(400); out.hereOnly.again = await run("nycFollow.list.saving()");
+await go("feed/"); await sleep(400); out.hereOnly.again = await run("nycFollow.list.saving()");
 
 await wipe(true);
-await go(`following/#my-${key}`); await until("!document.getElementById('mv-import').hidden"); await run("document.getElementById('mv-import-yes').click()"); await until(KEY); await sleep(1500);
+await go(`feed/#my-${key}`); await until("!document.getElementById('mv-import').hidden"); await run("document.getElementById('mv-import-yes').click()"); await until(KEY); await sleep(1500);
 const copy = await run("JSON.stringify(Object.assign({}, localStorage))");
 await run("document.getElementById('mv-delete').click()"); await until(`!${KEY}`); await sleep(400);
 out.deleted = { saved: await run(SAVED), stars: await run(STARS), online: (await api({ do: "open", key })).status, lists: lists(), cookie: await run("document.cookie") };
 await run(`Object.entries(${copy}).forEach(([k, v]) => localStorage.setItem(k, v))`);   // the device that wasn't there when it was deleted
-await go("following/"); await until(`!${KEY}`); await sleep(300);
+await go("feed/"); await until(`!${KEY}`); await sleep(300);
 out.elsewhere = await run(`({ saved: ${SAVED}, key: ${KEY} })`);
 
 // Groups, and only some of what's on at a venue
@@ -203,7 +202,7 @@ const w = out.wider = {};
 await go("neighborhoods/east-midtown-turtle-bay/"); await run("(() => { const a = [...document.querySelectorAll('.ev h3 a')].find(x => x.textContent === 'Board Game Night'); a.click(); })()"); await until("document.querySelector('.ev-panel .ev-host .fol')");
 w.panel = await run("({ text: document.querySelector('.ev-host').textContent })"); await run("document.querySelector('.ev-host .fol').click()"); w.panel.now = await run("document.querySelector('.ev-host .fol').textContent");
 await run("nycFollow.add('v:the-hugh', 'The Hugh', ''); nycFollow.add('a:east-midtown-turtle-bay', 'Midtown East', '')");
-await go("following/"); await run("document.getElementById('mv-open').click(); (() => { const i = document.getElementById('mv-find'); i.value = 'mew york'; i.dispatchEvent(new Event('input')); })()"); await until("document.querySelector('#mv-hits .fol')");
+await go("feed/"); await run("document.getElementById('mv-open').click(); (() => { const i = document.getElementById('mv-find'); i.value = 'mew york'; i.dispatchEvent(new Event('input')); })()"); await until("document.querySelector('#mv-hits .fol')");
 w.found = await run("[...document.querySelectorAll('#mv-hits b')].map(e => e.textContent)"); await run("document.querySelector('#mv-hits .fol').click(); document.getElementById('mv-shut').click()"); await sleep(700);
 // A group with nothing coming up: found by its name or what it is, and it stays on the list
 const look = q => run(`(() => { const i = document.getElementById('mv-find'); i.value = '${q}'; i.dispatchEvent(new Event('input')); })()`).then(() => sleep(300));
@@ -219,17 +218,24 @@ w.overflow = await run("document.documentElement.scrollWidth - innerWidth");
 await sleep(1800); const kept2 = await run(KEY), theirs = (await (await api({ do: "open", key: kept2 })).json()).list.p;
 w.online = { o: theirs["v:the-hugh"].o, groups: Object.keys(theirs).filter(k => k[0] === "g").sort() };
 const see2 = await run("nycFollow.list.share().split('#')[1]");
-await wipe(false); await go("following/"); await until(KEY); await sleep(900); w.reloaded = (await run(chipNames))[1];
+await wipe(false); await go("feed/"); await until(KEY); await sleep(900); w.reloaded = (await run(chipNames))[1];
 await run(`${hugh}.click(); document.querySelector('[data-kind-of=""]').click()`); await sleep(1800); w.everything = (await (await api({ do: "open", key: kept2 })).json()).list.p["v:the-hugh"].o ?? null;
 await run("nycFollow.only('v:the-hugh', ['=quiz'])"); await sleep(1800);
 await wipe(true); await go(`l/#${see2}`); await until("document.querySelectorAll('#mv-places li').length"); await sleep(600); w.friend = { chips: await run(chipNames) };
 await run("document.getElementById('mv-shared-copy').click()"); await sleep(300); w.friend.copied = await run("nycFollow.all()['v:the-hugh'].o");
 
-// The page's first address, /my-venues/: links people saved or posted, and pages open since before the move
-const at = "location.pathname + location.hash", m = out.old = {};
-await go(`my-venues/#${see2}`); await until("document.querySelectorAll('#mv-places li').length"); m.shared = [await run(at), see2]; out.feed.shared = await run(FEED);
-await wipe(true); await go("my-venues/#add=v.bowery-ballroom"); await until("!document.getElementById('mv-import').hidden"); m.named = await run(at);
-await run("nycFollow.add('v:some-place', 'Some Place')"); await go(`my-venues/#my-${kept2}`); await until("!document.getElementById('mv-import').hidden"); m.mine = [await run(at), kept2]; m.list = await run(SAVED);
-await go("venues/bowery-ballroom/"); m.script = await run(`new Promise(done => { delete window.nycFollow; const s = document.createElement('script'); s.src = '/my-venues/follow.js'; s.onload = async () => {
-  const F = window.nycFollow, r = await fetch(new URL('places.json', F.home).href); done({ home: new URL(F.home).pathname, places: (await r.json()).v.length > 0 }); }; document.body.appendChild(s); })`);
+// The page's earlier addresses: links people saved or posted, and pages open since before the moves
+const at = "location.pathname + location.hash", olds = out.old = {};
+for (const was of ["my-venues", "following"]) {
+  const m = olds[was] = {}; await wipe(true);
+  await go(`${was}/#${see2}`); await until("document.querySelectorAll('#mv-places li').length"); m.shared = [await run(at), see2];
+  await wipe(true); await go(`${was}/#add=v.bowery-ballroom`); await until("!document.getElementById('mv-import').hidden"); m.named = await run(at);
+  await run("nycFollow.add('v:some-place', 'Some Place')"); await go(`${was}/#my-${kept2}`); await until("!document.getElementById('mv-import').hidden"); m.mine = [await run(at), kept2]; m.list = await run(SAVED);
+  await go("venues/bowery-ballroom/"); m.script = await run(`new Promise(done => { delete window.nycFollow; const s = document.createElement('script'); s.src = '/${was}/follow.js'; s.onload = async () => {
+    const F = window.nycFollow, r = await fetch(new URL('places.json', F.home).href); done({ home: new URL(F.home).pathname, places: (await r.json()).v.length > 0 }); }; document.body.appendChild(s); })`);
+  // a list started and named from the old address
+  await wipe(true); await go("venues/bowery-ballroom/"); await run("document.querySelector('.fol[data-fol]').click()"); await settled(); await go(`${was}/`); await sleep(900);
+  await type("Weekend plans"); await enter(); await until(`${said}.includes('Weekend')`); await sleep(1300); const named = await run(KEY);
+  await go(`${was}/`); await sleep(900); m.name = [await run("location.pathname"), await run("document.getElementById('mv-name').value"), await nameOf(named)];
+}
 done({ ...out, pageErrors });

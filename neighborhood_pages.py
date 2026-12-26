@@ -551,8 +551,8 @@ def _top_categories(rows, limit=5):
     return [c for c, n in sorted(counts.items(), key=lambda kv: -kv[1]) if n >= 2][:limit]
 
 
-# /following/ (follow_pages.py) uses these; the neighborhood pages have their own in neighborhood_v2.py
-# Scripts shared by the neighborhood pages (neighborhood_v2.py) and /following/ (follow_pages.py). `base` is the way to the front page.
+# /feed/ (follow_pages.py) uses these; the neighborhood pages have their own in neighborhood_v2.py
+# Scripts shared by the neighborhood pages (neighborhood_v2.py) and /feed/ (follow_pages.py). `base` is the way to the front page.
 ROW_JS = r"""function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function today(){return new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York'}).format(new Date());}
 function iso(d){return d.toISOString().slice(0,10);}

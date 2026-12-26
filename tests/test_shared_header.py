@@ -11,7 +11,7 @@ import hub_theme  # noqa: E402
 import policy_pages  # noqa: E402
 import seo  # noqa: E402
 
-BAR = ["../", "../following/", "../things-to-do/", "../highlights/", "../music/", "../dance-parties/", "../comedy/", "../theater/",
+BAR = ["../", "../feed/", "../things-to-do/", "../highlights/", "../music/", "../dance-parties/", "../comedy/", "../theater/",
        "../film/", "../exhibitions/", "../free-museum-days/", "../markets-festivals/"]
 
 
@@ -28,7 +28,7 @@ class SharedHeader(unittest.TestCase):
         import neighborhood_pages as N
         nav = seo._hub_nav("neighborhoods")
         bar, menus = nav.split("</div>", 1)
-        self.assertIn('class="hood-menu-btn active" popovertarget="hood-menu"', bar)
+        self.assertIn('class="hood-menu-btn in-strip active" data-hood-menu', bar)
         self.assertEqual(menus.count('id="hood-menu"'), 1)
         for title, items in guide_hubs.HOOD_MENU:
             for slug, _label in items:
@@ -36,15 +36,17 @@ class SharedHeader(unittest.TestCase):
                 self.assertTrue(N.area_info(slug), slug)
                 self.assertEqual(N._borough_label(slug), title, slug)
 
-    def test_following_is_a_button_beside_neighborhoods(self):
-        """In the bar and at the top of the More menu, and no longer a small link inside the Neighborhoods menu."""
+    def test_my_feed_and_neighborhoods_look_like_the_other_items(self):
+        """My Feed is second, Neighborhoods sits beside More, and neither has a style of its own, in the bar or in the More menu."""
         nav = seo._hub_nav("music")
-        link = '<a href="../following/" class="following-btn">Following</a>'
         bar, menus = nav.split('class="hub-more-btn"', 1)
-        self.assertRegex(bar, r'popovertarget="hood-menu"[^\n]*</button>\s*' + re.escape(link))
+        self.assertRegex(bar, r'<a href="\.\./"[^>]*>All Events</a>\s*<a href="\.\./feed/">My Feed</a>')
+        self.assertRegex(bar, r'</div><a href="\.\./neighborhoods/" class="hood-menu-btn" data-hood-menu[^>]*>Neighborhoods.*</a><button type="button" $')
         more, hoods = menus.split('id="hood-menu"', 1)
-        self.assertIn('popovertarget="hood-menu">Neighborhoods</button>' + link, more)
-        self.assertNotIn("following", hoods)
+        self.assertIn('<ul><li><a href="../feed/">My Feed</a></li>', more)
+        self.assertIn('<li><a href="../neighborhoods/" data-hood-menu>Neighborhoods&nbsp;▾</a></li>', more)
+        self.assertNotIn("/feed/", hoods)
+        self.assertIn('<a href="../feed/" class="active" aria-current="page">My Feed</a>', seo._hub_nav("feed"))
 
     def test_kids_and_camps_are_under_more(self):
         bar, menus = seo._hub_nav("music").split("</div>", 1)
