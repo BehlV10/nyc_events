@@ -246,15 +246,6 @@ class MoreTheaters(unittest.TestCase):
             ("2026-11-29 14:00", None), ("2026-12-01 19:00", None), ("2026-12-31 14:00", "$109+"),
             ("2026-12-31 19:30", "$89+"), ("2027-01-02 14:00", None)])
 
-    def test_signature_calendar_rows(self):
-        day = TODAY + timedelta(days=3)
-        page = (f'<div class="jixaw-cal__day" id="cal-{day.isoformat()}"><div class="jixaw-cal__row"><span class="jixaw-cal__time">'
-                '7:30 PM</span><span class="jixaw-cal__name"><a href="https://signaturetheatre.org/show/t/">TERCE</a>'
-                '<span class="jixaw-badge--sold_out">Sold Out</span></span></div></div>')
-        with patch.object(scrapers, "fetch_soup", return_value=_soup(page)):   # the same page for each month
-            e, = scrapers.scrape_signature_theatre("https://signaturetheatre.org/calendar/", None)
-        self.assertEqual((e["name"], _local(e).date(), _local(e).hour, e["sold_out"]), ("TERCE", day, 19, True))
-
     def test_repertorio_lists_live_nights_only(self):
         when = (datetime.now(scrapers.timezone.utc) + timedelta(days=4)).replace(microsecond=0)
 

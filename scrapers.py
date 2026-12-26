@@ -19161,39 +19161,6 @@ def scrape_nytw(url, ua, venue="New York Theatre Workshop", address="79 E 4th St
     return events
 
 
-def scrape_signature_theatre(url, ua, venue="Signature Theatre", address="480 W 42nd St, New York, NY 10036"):
-    """Signature Theatre's month calendar (?ym=2027-01): every performance with its time."""
-    now = datetime.now(EASTERN)
-    month, last = now.date().replace(day=1), now.date() + timedelta(days=HORIZON_DAYS)
-    events, seen = [], set()
-    while month <= last:
-        soup = fetch_soup(f"{url}?ym={month:%Y-%m}", ua)
-        if not soup.select_one('[class*="jixaw-cal"]'):
-            raise RuntimeError("Signature Theatre: no calendar on the page (layout changed?)")
-        for cell in soup.select('.jixaw-cal__day[id^="cal-"]'):
-            try:
-                day = datetime.strptime(cell["id"], "cal-%Y-%m-%d")
-            except ValueError:
-                continue
-            for row in cell.select(".jixaw-cal__row"):
-                link, at = row.select_one(".jixaw-cal__name a"), row.select_one(".jixaw-cal__time")
-                clock = _stage_clock(at.get_text(" ", strip=True)) if at else None
-                if not link or not clock:
-                    continue
-                when = datetime(day.year, day.month, day.day, *clock, tzinfo=EASTERN)
-                key = (link["href"], when)
-                if when < now or key in seen:
-                    continue
-                seen.add(key)
-                event = {"name": link.get_text(" ", strip=True), "date": when.astimezone(timezone.utc).isoformat(),
-                         "url": urljoin(url, link["href"]), "venue": venue, "address": address, "category": "theater"}
-                if row.select_one(".jixaw-badge--sold_out"):
-                    event["sold_out"] = True
-                events.append(event)
-        month = (month + timedelta(days=32)).replace(day=1)
-    return events
-
-
 def scrape_repertorio(url, ua, venue="Repertorio Español", address="138 E 27th St, New York, NY 10016"):
     """Repertorio Español: the site loads every performance, with prices, from its own /api/data."""
     resp = _SESSION.get(url, headers={"User-Agent": ua}, timeout=25)
@@ -22751,6 +22718,16 @@ def _month_pages(pattern):
     return pages
 
 
+scrape_signature_theatre = _own_reader("parse_signature_theatre", _month_pages("?ym={d:%Y-%m}"))
+
+
+def scrape_signature_theatre_copy(url, ua):
+    """Signature Theatre answers GitHub's servers with a 403 but opens on a home connection, so the scrape reads the
+    copy scripts/snapshot_sf_home.py takes on the Mac (sf_weekly_nights.HOME_READ_SOURCES)."""
+    from sf_weekly_nights import scrape_home_snapshot
+    return _dedupe_future(scrape_home_snapshot(url, ua, source="Signature Theatre"))
+
+
 def scrape_chocolate_factory(url, ua):
     """The Chocolate Factory Theater: the season's list, then each show's page for its performances."""
     import calendar_readers
@@ -22805,7 +22782,7 @@ GENERIC_SCRAPERS = {
     "dia_chelsea": scrape_dia_chelsea,
     "icp": _own_reader("parse_icp", lambda url: [url, url + "?page=1"]),
     "mad_museum": _own_reader("parse_mad_museum", dated=True),
-    "signature_theatre": _own_reader("parse_signature_theatre", _month_pages("?ym={d:%Y-%m}")),
+    "signature_theatre": scrape_signature_theatre_copy,
     "chocolate_factory": scrape_chocolate_factory,
     "graham_studio": _own_reader("parse_graham_studio"),
     "asia_society": _own_reader("parse_asia_society"),

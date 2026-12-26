@@ -7,10 +7,12 @@ import sys
 import tempfile
 import unittest
 from datetime import datetime, timedelta, timezone
+from unittest.mock import patch
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
+import scrapers
 import sf_scrapers
 import sf_weekly_nights as W
 
@@ -53,7 +55,15 @@ class TestReader(unittest.TestCase):
             self.assertIs(v["scraper"], W.scrape_home_snapshot)
             self.assertEqual(v["kwargs"], {"source": name})
 
-    def test_committed_copy_has_both_sources(self):
+    def test_new_york_reads_signature_theatre_from_the_copy(self):
+        source = next(s for s in scrapers.load_discovered_sources() if s["name"] == "Signature Theatre (own calendar)")
+        with patch.object(W, "scrape_home_snapshot", return_value=[{**ev(3), "sold_out": True}]) as copy, \
+                patch.object(scrapers, "fetch_text", side_effect=AssertionError("asked the site itself")):
+            events = source["scraper"](source["url"], source["ua"], **(source.get("kwargs") or {}))
+        self.assertEqual(copy.call_args.kwargs, {"source": "Signature Theatre"})
+        self.assertEqual([(e["name"], e["sold_out"]) for e in events], [("in 3 days", True)])
+
+    def test_committed_copy_has_every_source(self):
         with open(W.SF_HOME_SNAPSHOT_FILE, encoding="utf-8") as fh:
             snap = json.load(fh)
         self.assertEqual(set(snap), set(W.HOME_READ_SOURCES))

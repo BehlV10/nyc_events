@@ -20,7 +20,7 @@ from bs4 import BeautifulSoup
 from dateutil.easter import easter
 from dateutil.rrule import rrulestr
 
-from scrapers import HORIZON_DAYS, UA_CHROME, _SESSION, _ical_events, _ical_parse_dt, _ical_text, guess_category
+from scrapers import HORIZON_DAYS, UA_CHROME, _SESSION, _ical_events, _ical_parse_dt, _ical_text, guess_category, scrape_signature_theatre
 from sf_direct_venue_pages import _month_day, _MONTH_DAY_RE, scrape_verified_venue_page
 
 PACIFIC = ZoneInfo("America/Los_Angeles")
@@ -401,11 +401,12 @@ def scrape_brainstormer(url, ua):
     return parse_brainstormer(_get(url, ua), url)
 
 
-# These two answer GitHub's servers with a 403 but open normally on a home connection, so CI reads a copy
+# These answer GitHub's servers with a 403 but open normally on a home connection, so CI reads a copy
 # taken on the Mac by scripts/snapshot_sf_home.py (Mondays and Thursdays, launchd). name -> (page, reader).
 HOME_READ_SOURCES = {
     "Mission City Swing": ("https://missioncityswing.com/classes/upcoming-class-and-event-schedule/", scrape_mission_city_swing),
     "Cigar Bar & Grill": ("https://www.cigarbarandgrill.com/index.php/entertainment", scrape_cigar_bar),
+    "Signature Theatre": ("https://signaturetheatre.org/calendar/", scrape_signature_theatre),  # New York
 }
 SF_HOME_SNAPSHOT_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sf_home_snapshot.json")
 SF_HOME_SNAPSHOT_MAX_AGE_DAYS = 7

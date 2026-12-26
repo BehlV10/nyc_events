@@ -2469,7 +2469,7 @@
       "category": "theater",
       "default_category": "theater",
       "added": "2026-12-25",
-      "check": "Second look at the citywide sweep"
+      "check": "Second look at the citywide sweep. Refuses GitHub's servers (403), so it is read from the Mac twice a week (scripts/snapshot_sf_home.py)"
     },
     {
       "name": "The Chocolate Factory Theater (own calendar)",

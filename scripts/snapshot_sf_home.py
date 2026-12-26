@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Copy the few SF calendars that refuse GitHub's servers into sf_home_snapshot.json, from a home connection.
+"""Copy the few calendars that refuse GitHub's servers into sf_home_snapshot.json, from a home connection.
+
+Two are in San Francisco, where this started; Signature Theatre is in New York.
 
 The scrape reads the committed copy (sf_weekly_nights.scrape_home_snapshot). Run twice a week on the
 Mac by launchd (scripts/launchd/com.nycfunevents.sf-home-snapshot.plist), with the site's Python:
@@ -56,7 +58,7 @@ def commit_and_push():
         print("copy unchanged; nothing to commit")
         return
     stamp = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ")
-    git("commit", "-q", "-m", f"Update SF home snapshot, {stamp} [skip ci]", "--", NAME)
+    git("commit", "-q", "-m", f"Update home snapshot, {stamp} [skip ci]", "--", NAME)
     for attempt in range(3):
         try:
             git("pull", "--rebase", "-q", "origin", "main")

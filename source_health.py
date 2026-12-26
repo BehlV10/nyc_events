@@ -24,8 +24,6 @@ KNOWN_UNSCRAPABLE = [
      "next_step": "Ask for a calendar feed"},
     {"venue": "Brooklyn Museum", "url": "https://www.brooklynmuseum.org/calendar", "reason": "429 to scripts",
      "next_step": "Ask for a calendar feed"},
-    {"venue": "Hudson River Park", "url": "https://hudsonriverpark.org/events/",
-     "reason": "403 to scripts", "next_step": "Ask for a calendar feed"},
     {"venue": "New-York Historical", "url": "https://www.nyhistory.org/programs", "reason": "403 to scripts",
      "next_step": "Ask for a calendar feed"},
     {"venue": "The Morgan Library", "url": "https://www.themorgan.org/exhibitions/current", "reason": "403 to scripts",
@@ -45,8 +43,6 @@ KNOWN_UNSCRAPABLE = [
     {"venue": "NYC.gov events", "url": "https://www.nyc.gov/events/", "reason": "Calendar API needs a key",
      "next_step": "Request a key from NYC's developer portal"},
     # Retired Dec 21, 2026: these refused or rate-limited our scraper on every run for days and returned nothing.
-    {"venue": "Signature Theatre", "url": "https://signaturetheatre.org/calendar/", "reason": "403 to scripts",
-     "next_step": "Ask for a calendar feed"},
     {"venue": "Queens Theatre", "url": "https://queenstheatre.org/events/", "reason": "403 to scripts",
      "next_step": "Ask for a calendar feed"},
     {"venue": "Poets House", "url": "https://www.poetshouse.org/events/", "reason": "403 to scripts",
