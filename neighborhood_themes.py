@@ -174,15 +174,80 @@ FONTS_HEAD = (
 )
 
 
-def _simplify(ring, max_pts=34):
-    if len(ring) <= max_pts:
-        pts = ring
-    else:
-        step = max(1, len(ring) // max_pts)
-        pts = ring[::step]
-        if pts[-1] != ring[-1]:
-            pts.append(ring[-1])
-    return [[round(p[0], 4), round(p[1], 4)] for p in pts]
+def _round(ring):
+    out = []
+    for x, y in ring:
+        p = [round(x, 4), round(y, 4)]
+        if not out or out[-1] != p:
+            out.append(p)
+    return out
+
+
+def _seg_dist(p, a, b):
+    """(degrees from p to the line a-b, how far along it), degrees taken as a flat grid."""
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    t = max(0.0, min(1.0, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / ((dx * dx + dy * dy) or 1e-18)))
+    return ((p[0] - a[0] - t * dx) ** 2 + (p[1] - a[1] - t * dy) ** 2) ** 0.5, t
+
+
+def _keep_corners(pts, tol):
+    """Douglas-Peucker: drops a point only where the line without it stays within tol. The same line drawn the other way
+    round gives the same points, so two neighbors keep one shared border."""
+    keep, todo = {0, len(pts) - 1}, [(0, len(pts) - 1)]
+    while todo:
+        a, b = todo.pop()
+        if b - a < 2:
+            continue
+        d, _p, i = max((_seg_dist(pts[i], pts[a], pts[b])[0], pts[i], i) for i in range(a + 1, b))
+        if d > tol:
+            keep.add(i)
+            todo += [(a, i), (i, b)]
+    return [pts[i] for i in sorted(keep)]
+
+
+_WELD = 0.00015   # degrees: the source keeps shared borders to within 0.0001 of each other (scripts/build_neighborhoods.py)
+
+
+def _simplify_together(rings, tol):
+    """Simplify the rings of a whole map ([[x, y], ...], closed) so each keeps its shape and neighbors still meet."""
+    rings = [[tuple(p) for p in (r if r[0] == r[-1] else [*r, r[0]])] for r in rings]
+    # A border point only one neighbor has goes into the other's line too
+    size, grid = 0.005, {}
+    for n, r in enumerate(rings):
+        for p in set(r):
+            grid.setdefault((int(p[0] // size), int(p[1] // size)), []).append((p, n))
+    welded = []
+    for n, r in enumerate(rings):
+        have, out = set(r), [r[0]]
+        for a, b in zip(r, r[1:]):
+            found = {}
+            for gx in range(int((min(a[0], b[0]) - _WELD) // size), int((max(a[0], b[0]) + _WELD) // size) + 1):
+                for gy in range(int((min(a[1], b[1]) - _WELD) // size), int((max(a[1], b[1]) + _WELD) // size) + 1):
+                    for p, m in grid.get((gx, gy), ()):
+                        if m != n and p not in have:
+                            d, t = _seg_dist(p, a, b)
+                            if d <= _WELD and 0 < t < 1:
+                                found[p] = t
+            have.update(found)
+            out += sorted(found, key=found.get) + [b]
+        welded.append(out)
+    owners = {}
+    for n, r in enumerate(welded):
+        for p in r:
+            owners.setdefault(p, set()).add(n)
+    result = []
+    for r in welded:
+        ring, n = r[:-1], len(r) - 1
+        ends = [i for i in range(n) if not owners[ring[i]] == owners[ring[i - 1]] == owners[ring[(i + 1) % n]]]   # where a border starts or stops
+        if len(ends) < 2:   # an island, or an area inside one other: cut at a point both would choose, and at the one farthest from it
+            a = min(range(n), key=lambda i: ring[i])
+            ends = sorted({a, max(range(n), key=lambda i: ((ring[i][0] - ring[a][0]) ** 2 + (ring[i][1] - ring[a][1]) ** 2, ring[i]))})
+        out = []
+        for a, b in zip(ends, ends[1:] + [ends[0] + n]):
+            out += _keep_corners([ring[i % n] for i in range(a, b + 1)], tol)[:-1]
+        out = _round(out + out[:1])
+        result.append(out if len(out) >= 4 else _round(r))
+    return result
 
 
 @lru_cache(maxsize=1)
@@ -204,10 +269,12 @@ def _nta_polys():
     out = {}
     for name, entry in raw.items():
         slug = venue_pages.venue_slug(name)
-        polys = [_simplify(poly[0], 34) for poly in entry.get("polygons", []) if len(poly[0]) >= 4]
+        polys = [poly[0] for poly in entry.get("polygons", []) if len(poly[0]) >= 4]
         if polys:
             out[slug] = polys
-    return out
+    drawn = iter(_simplify_together([r for polys in out.values() for r in polys], 0.0003))   # about 30 m, a pixel or two
+    out = {slug: [next(drawn) for _r in polys] for slug, polys in out.items()}
+    return {slug: [r for r in rings if len(r) >= 4] or rings for slug, rings in out.items()}   # not the slivers a few meters wide
 
 
 @lru_cache(maxsize=1)
@@ -219,10 +286,11 @@ def borough_silhouettes():
         return {}
     out = {}
     for bname, polys in raw.items():
-        kept = [_simplify(poly[0], 40) for poly in polys if len(poly[0]) >= 12]
+        kept = [poly[0] for poly in polys if len(poly[0]) >= 12]
         if kept:
             out[bname] = kept
-    return out
+    drawn = iter(_simplify_together([r for polys in out.values() for r in polys], 0.001))   # only seen from far out
+    return {bname: [next(drawn) for _r in polys] for bname, polys in out.items()}
 
 
 def polys_for(slug):
@@ -233,7 +301,7 @@ def polys_for(slug):
         ring = [(lng, lat) for lat, lng in N.NEIGHBORHOODS[slug]["ring"]]
         if ring and ring[0] != ring[-1]:
             ring.append(ring[0])
-        return [_simplify(ring, 45)]
+        return [_round(ring)]
     return _nta_polys().get(slug, [])
 
 
