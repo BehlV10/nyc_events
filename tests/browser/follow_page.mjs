@@ -61,8 +61,8 @@ await shot("desktop-panel");
 out.saved = await run(list);
 if (extra) { await go(`feed/#add=${extra}`); await run("document.getElementById('mv-import-yes').click()"); await sleep(900); }
 await go("feed/");
-out.mine = await run(`({ sub: document.getElementById('mv-sub').textContent, rows: document.querySelectorAll('#mv-list .ev').length,
-  places: [...document.querySelectorAll('#mv-places b')].map(e => e.textContent), link: document.getElementById('mv-link').value.split('#')[1], overflow: ${overflow} })`);
+out.mine = await run(`({ sub: document.getElementById('fv-count').textContent + ' from ' + document.getElementById('mv-sub').textContent, rows: document.querySelectorAll('#mv-list .ev').length,
+  places: [...document.querySelectorAll('#fv-list [data-only] b')].map(e => e.firstChild.textContent), link: document.getElementById('mv-link').value.split('#')[1], overflow: ${overflow} })`);
 await shot("desktop", 1500);
 out.mypanel = await run(`(async () => { document.querySelector('#mv-list .ev h3 a').click(); await new Promise(r => setTimeout(r, 500));
   const d = document.querySelector('dialog.ev-panel[open]'), t = d && d.querySelector('.fol') ? d.querySelector('.fol').textContent : ''; if (d) d.close(); return t; })()`);
@@ -92,7 +92,7 @@ out.drag.held = await run(list);
 const inside = await run(`(() => { const r = document.querySelector('#mv-map svg').getBoundingClientRect();
   for (let x = r.left + 60; x < r.right - 20; x += 5) for (let y = r.top + 20; y < r.bottom - 20; y += 5) if (document.elementFromPoint(x, y)?.closest('[data-map-drop="${spot[2]}"]')) return [x, y]; })()`);
 await mouse("mousePressed", ...inside); await mouse("mouseReleased", ...inside, 0); await sleep(400);
-out.drag.again = await run(`({ saved: ${list}, toast: [...document.querySelectorAll('.fol-toast')].pop().textContent, narrowed: document.querySelectorAll('#mv-chips [data-only^="a:"][aria-pressed="true"]').length })`);
+out.drag.again = await run(`({ saved: ${list}, toast: [...document.querySelectorAll('.fol-toast')].pop().textContent, narrowed: document.querySelectorAll('#fv-list [data-only^="a:"][aria-pressed="true"]').length })`);
 await run("document.getElementById('mv-recenter').click()"); await sleep(200);
 out.drag.recentered = await run(at);
 
@@ -100,7 +100,7 @@ out.drag.recentered = await run(at);
 await run("localStorage.clear()");
 await size(390, 844, true);
 await go("feed/");
-out.empty = await run(`({ shown: !document.getElementById('mv-empty').hidden, offers: document.querySelectorAll('#mv-sugs .fol').length, hoods: document.querySelectorAll('[data-hood]').length, areas: document.querySelectorAll('#mv-map [data-map-add]').length, overflow: ${overflow} })`);
+out.empty = await run(`({ shown: document.getElementById('mv').classList.contains('is-empty'), offers: document.querySelectorAll('#mv-sugs .fol').length, hoods: document.querySelectorAll('[data-hood]').length, areas: document.querySelectorAll('#mv-map [data-map-add]').length, overflow: ${overflow} })`);
 const finger = (type, x, y) => send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y }] });
 await send("Emulation.setTouchEmulationEnabled", { enabled: true });
 const swipe = async (dx, dy) => { const [x, y] = await run(`(() => { const r = document.querySelector('#mv-map svg').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()`);
@@ -181,11 +181,11 @@ await run(`(() => { const f = document.getElementById('mv-find'); f.value = 'tri
 await run("document.querySelector('#mv-hidden .fol-hide')?.click()");
 out.word = await run(`({ hits: [...document.querySelectorAll('#mv-hits b')].map(e => e.textContent), why: document.querySelector('#mv-hits small').textContent })`);
 await run("document.getElementById('mv-keepword').click()"); await sleep(400);
-out.kept = await run(`({ picks: localStorage.getItem('nyc_interests'), cards: [...document.querySelectorAll('#mv-sugs h3')].map(e => e.textContent), why: document.querySelector('#mv-sugs .why').textContent, overflow: ${overflow} })`);
+out.kept = await run(`({ picks: localStorage.getItem('nyc_interests'), cards: [...document.querySelectorAll('#mv-sugs h3')].map(e => e.textContent), why: document.querySelector('#mv-sugs').textContent, overflow: ${overflow} })`);
 await shot("phone-add", 2200);
 await run("document.querySelector('[data-word]').click(); document.querySelector('[data-into=\"comedy\"]').click()"); await sleep(400);
 out.noMatch = await run("document.getElementById('mv-sugs').textContent");
-await run("document.querySelector('[data-into=\"comedy\"]').click(); document.getElementById('mv-shut').click()");
+await run("document.querySelector('[data-into=\"comedy\"]').click(); document.getElementById('mv-open').click()");
 await run(`document.querySelector('[data-drop="v:${venue}"]').click()`); await sleep(300);
 out.dropped = await run(`({ saved: ${list}, toast: document.querySelector('.fol-toast span').textContent })`);
 await run("document.querySelector('.fol-toast button').click()"); await sleep(300);
@@ -232,8 +232,8 @@ await go("feed/"); out.top = { all: await run(busy) }; await shot("phone-everyth
 await run("document.getElementById('mv-top').click()"); await sleep(200); out.top.short = await run(busy);
 await go("feed/"); out.top.reload = await run(busy); await shot("phone-top-picks");
 await run("document.getElementById('mv-top').click()"); await sleep(200); out.top.back = await run(busy);
-const seen = c => `[...document.querySelectorAll('#mv-list ${c}')].filter(e => getComputedStyle(e).display !== 'none').length`;   // four of the seven have no picture
-const lefts = `({ lefts: new Set([...document.querySelectorAll('#mv-list .ev-b')].map(e => Math.round(e.getBoundingClientRect().left))).size, tiles: ${seen('.ev-tile')}, icons: ${seen('.ev-ico')} })`;
+// The names start on one line, with or without a picture. The day's best has its own shape, so it isn't counted
+const lefts = `new Set([...document.querySelectorAll('#mv-list .ev:not(.lead) h3')].map(e => Math.round(e.getBoundingClientRect().left))).size`;
 out.lined = { phone: await run(lefts) }; await size(1280, 900, false); await sleep(200); out.lined.desktop = await run(lefts); await shot("desktop-lined-up"); await size(390, 844, true);
 await send("Page.removeScriptToEvaluateOnNewDocument", { identifier: patch });
 
@@ -242,6 +242,6 @@ out.renamed = await run(`(async () => { const P = await (await fetch('${root}fee
   localStorage.setItem('nyc_following', JSON.stringify({ v: 1, p: { 'v:an-old-name': { n: v[1] + ' NYC', ll: v[4], t: 5 }, 'v:closed-cafe': { n: 'Closed Cafe', ll: '40.1,-73.1', t: 6 } } })); return v[1]; })()`);
 await go("feed/");
 await sleep(500);
-out.moved = await run(`({ saved: ${list}, note: document.getElementById('mv-note').textContent, quiet: [...document.querySelectorAll('#mv-places small')].map(e => e.textContent) })`);
+out.moved = await run(`({ saved: ${list}, note: document.getElementById('mv-note').textContent, quiet: [...document.querySelectorAll('#fv-list .quiet')].map(e => e.querySelector('b').textContent + ', ' + e.querySelector('small').textContent) })`);
 await shot("phone-renamed");
 done({ ...out, pageErrors });
