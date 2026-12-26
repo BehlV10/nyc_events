@@ -574,7 +574,7 @@ def _pic_html(e):
 
 
 # The guide for a kind of event: music genre or category -> page slug
-_GUIDES = {"jazz_blues": "jazz", "electronic": "edm", "classical": "classical", "latin_global": "latin", "music": "music", "comedy": "comedy",
+_GUIDES = {"rock_indie": "rock", "folk_trad": "folk", "jazz_blues": "jazz", "electronic": "edm", "classical": "classical", "latin_global": "latin", "music": "music", "comedy": "comedy",
            "theater": "theater", "film": "film", "art": "art", "books": "books", "talks": "talks", "tech": "tech", "outdoors": "outdoors",
            "family": "kids-family", "kids": "kids-family", "markets": "markets-festivals", "food": "food-drink", "dance": "dance"}
 
