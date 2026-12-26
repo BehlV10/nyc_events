@@ -1,0 +1,12 @@
+{
+  "volo-pickleball": {
+    "name": "Volo Pickleball",
+    "line": "Pickleball pickups and drop-ins from Volo Sports",
+    "url": "https://www.volosports.com/discover/new-york-metro-area?category=daily-sports&sports=pickleball"
+  },
+  "volo-sports": {
+    "name": "Volo Sports",
+    "line": "Pickup games and drop-ins",
+    "url": "https://www.volosports.com/discover/new-york-metro-area?category=daily-sports"
+  }
+}
