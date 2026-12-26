@@ -17615,14 +17615,27 @@ PARTIFUL_DETAIL_HORIZON_DAYS = 7
 PARTIFUL_DETAIL_LIMIT = 25
 
 
-# Each explore page shows ~16 events; the category/date facets surface different ones (16 -> ~90).
-PARTIFUL_NYC_FACETS = ("parties", "live-music", "lgbtq", "raves", "tomorrow", "today", "food", "popups",
-                       "free-events", "this-weekend", "run-clubs", "trivia")
+# The city's main page lists about 200 events in its sections; these category pages add the most to it (Dec 2026:
+# 227 events from the five, where thirteen category pages gave 146).
+PARTIFUL_NYC_URL = "https://partiful.com/explore/nyc"
+PARTIFUL_NYC_FACETS = ("raves", "rock", "free-events", "live-music")
+
+
+def _partiful_page_events(props):
+    """The events on an explore page (a flat list, or the main page's sections), an event page or a profile."""
+    sections = [props.get("trendingSection"), *(props.get("sections") or [])]
+    items = [it for s in sections for it in (s or {}).get("items") or []]
+    items += (props.get("feedItems") or []) + (props.get("items") or [])
+    found = [it["event"] if isinstance(it.get("event"), dict) else (it.get("item") or {}).get("event") or {}
+             for it in items if isinstance(it, dict)]
+    if isinstance(props.get("event"), dict):
+        found.append(props["event"])
+    return found + (props.get("initialPublishedEvents") or [])
 
 
 def _get_partiful_targets(primary_url):
     targets = [primary_url] if primary_url else []
-    if primary_url and "/explore/l/nyc/" in primary_url:
+    if primary_url == PARTIFUL_NYC_URL:
         targets += [f"https://partiful.com/explore/l/nyc/{f}" for f in PARTIFUL_NYC_FACETS]
     if os.path.exists(PARTIFUL_SOURCES_FILE):
         try:
@@ -17761,6 +17774,7 @@ def scrape_partiful(url, ua, detail_limit=None, cache_path=None, own_profile=Fal
     cache_dirty = False
     detail_fetches = 0
 
+    main_page_read = url != PARTIFUL_NYC_URL
     if own_profile:
         detail_cutoff_iso = (now + timedelta(days=HORIZON_DAYS)).isoformat()
     for target_url in [url] if own_profile else _get_partiful_targets(url):
@@ -17768,10 +17782,8 @@ def scrape_partiful(url, ua, detail_limit=None, cache_path=None, own_profile=Fal
             props = _partiful_page_props(target_url, headers)
         except Exception:
             continue
-        raw = [(it.get("item") or {}).get("event") or {} for it in props.get("items") or []]  # explore feed
-        if isinstance(props.get("event"), dict):
-            raw.append(props["event"])  # single event page
-        raw.extend(props.get("initialPublishedEvents") or [])  # organizer profile
+        raw = _partiful_page_events(props)
+        main_page_read = main_page_read or (target_url == PARTIFUL_NYC_URL and bool(raw))
         if status is not None and props.get("user"):
             status["loaded"] = True
         _note_partiful_groups(raw, os.path.join(os.path.dirname(cpath), PARTIFUL_LEADS_FILE))
@@ -17823,6 +17835,8 @@ def scrape_partiful(url, ua, detail_limit=None, cache_path=None, own_profile=Fal
             events.append(entry)
     if cache_dirty and cache is not None:
         _save_partiful_cache(cpath, cache, time.time())
+    if not main_page_read:  # most events are on it: keep the earlier listings rather than save a short list
+        raise IncompleteListing(events, "Partiful's main NYC page didn't load")
     return events
 
 
@@ -20963,7 +20977,7 @@ _ALL_VENUES = [
     {"name": "Dice.fm NYC", "url": "https://dice.fm/browse/new_york-5bbf4db0f06331478e9b2c59", "ua": UA_CHROME, "scraper": scrape_dice_nyc, "default_category": "music"},
     {"name": "Songkick NYC Concerts", "url": "https://www.songkick.com/metro-areas/7644-us-new-york-nyc", "ua": UA_CHROME, "scraper": scrape_songkick_metro, "default_category": "music"},
     {"name": "JamBase NYC", "url": "https://www.jambase.com/", "ua": UA_CHROME, "scraper": scrape_jambase_venues, "default_category": "music"},
-    {"name": "Partiful NYC", "url": "https://partiful.com/explore/l/nyc/events", "ua": UA_CHROME, "scraper": scrape_partiful, "default_category": "community"},
+    {"name": "Partiful NYC", "url": PARTIFUL_NYC_URL, "ua": UA_CHROME, "scraper": scrape_partiful, "default_category": "community"},
     {"name": "NYC Parks Hikes, Rangers & Outdoor Programs", "url": "https://www.nycgovparks.org/events/hiking", "ua": UA_CHROME, "scraper": scrape_nyc_parks_categories, "default_category": "outdoors"},
     {"name": "Riverside Park Conservancy", "url": "https://riversideparknyc.org/wp-json/tribe/events/v1/events?per_page=50", "ua": UA_CHROME, "scraper": scrape_tribe_events_api, "default_category": "outdoors"},
     {"name": "Prospect Park Alliance", "url": "https://www.prospectpark.org/wp-json/tribe/events/v1/events?per_page=50", "ua": UA_CHROME, "scraper": scrape_tribe_events_api, "default_category": "outdoors"},

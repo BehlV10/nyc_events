@@ -46,6 +46,40 @@ class LeadsTest(unittest.TestCase):
         self.assertEqual(read.call_count, 1)
 
 
+class MainPageTest(unittest.TestCase):
+    def read(self, pages):
+        reads = []
+
+        def props(url, headers):
+            reads.append(url)
+            return pages.get(url.rsplit("/", 1)[-1], {})
+
+        with tempfile.TemporaryDirectory() as tmp, patch("scrapers._partiful_page_props", side_effect=props):
+            try:
+                return reads, scrapers.scrape_partiful(scrapers.PARTIFUL_NYC_URL, scrapers.UA_CHROME,
+                                                       cache_path=os.path.join(tmp, "c.json")), None
+            except scrapers.IncompleteListing as exc:
+                return reads, exc.events, exc
+
+    def event(self, name):
+        return {"id": name, "title": f"Night {name}", "startDate": when(3), "isPublic": True,
+                "locationInfo": {"mapsInfo": {"addressLines": ["1 Broadway", "New York, NY 10004"]}}}
+
+    def test_sections_trending_feed_and_category_pages(self):
+        a, b, c, d = (self.event(x) for x in "abcd")
+        main = {"trendingSection": {"items": [{"event": a}]}, "sections": [{"items": [{"event": a}, {"event": b}]}, {"items": None}],
+                "feedItems": [{"event": c}, {"event": None}, {}]}
+        reads, events, error = self.read({"nyc": main, "raves": {"items": [{"item": {"event": d}}, {"item": {"event": a}}]}})
+        self.assertEqual([e["name"] for e in events], ["Night a", "Night b", "Night c", "Night d"])
+        self.assertIsNone(error)
+        self.assertEqual(len(reads), 5)
+
+    def test_a_missing_main_page_keeps_earlier_listings(self):
+        _reads, events, error = self.read({"raves": {"items": [{"item": {"event": self.event("d")}}]}})
+        self.assertEqual([e["name"] for e in events], ["Night d"])
+        self.assertIsNotNone(error)
+
+
 class DiscoverTest(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
