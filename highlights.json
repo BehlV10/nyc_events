@@ -12691,5 +12691,197 @@
     "start_date": "2026-12-26",
     "expires": "2026-12-26",
     "note": "A free NYC Parks walk looking for the ducks and other waterbirds that spend the winter in Van Cortlandt Park."
+  },
+  {
+    "id": "dec26-topspin-the-nyc-ping-pon",
+    "match": {
+      "name_contains": "topspin",
+      "venue_contains": "1626 broadway"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-26",
+    "expires": "2026-12-26",
+    "note": "Drop-in social table tennis meetup where players rotate partners all afternoon."
+  },
+  {
+    "id": "dec26-social-chess",
+    "match": {
+      "name_contains": "social chess",
+      "venue_contains": "pier 57"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-26",
+    "expires": "2026-12-26",
+    "note": "Casual, all-levels chess hangout inside Pier 57's indoor market hall."
+  },
+  {
+    "id": "dec26-langroops-nyc-language-e",
+    "match": {
+      "name_contains": "langroops nyc 🗣language exchange",
+      "venue_contains": "590 madison avenue"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-26",
+    "expires": "2026-12-26",
+    "note": "Friendly multilingual conversation tables spanning Spanish, French, Mandarin, Japanese, Korean, and more."
+  },
+  {
+    "id": "dec26-christmas-walk-in-nyc",
+    "match": {
+      "name_contains": "christmas walk in nyc",
+      "venue_contains": "starbucks"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-26",
+    "expires": "2026-12-26",
+    "note": "Group stroll past Midtown's holiday lights and window displays, geared toward meeting fellow locals."
+  },
+  {
+    "id": "dec26-boxing-day-karaoke-meetu",
+    "match": {
+      "name_contains": "karaoke event",
+      "venue_contains": "planet rose"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-26",
+    "expires": "2026-12-26",
+    "note": "Low-pressure group karaoke session at the iconic zebra-print East Village dive."
+  },
+  {
+    "id": "dec26-the-holiday-hangout-game",
+    "match": {
+      "name_contains": "\"the holiday hangout\" game night connect!",
+      "venue_contains": "sour mouse"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-26",
+    "expires": "2026-12-26",
+    "note": "Social game night with ping-pong, billiards, and board games designed for mixing and mingling."
+  },
+  {
+    "id": "dec26-friendship-comedy-night",
+    "match": {
+      "name_contains": "friendship comedy night",
+      "venue_contains": "flop house comedy club"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-26",
+    "expires": "2026-12-26",
+    "note": "Stand-up show paired with Skip the Small Talk's structured prompts to actually make new friends."
+  },
+  {
+    "id": "dec26-free-craft-afternoon-leg",
+    "match": {
+      "name_contains": "free craft afternoon—play",
+      "venue_contains": "the tiny cupboard"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-26",
+    "expires": "2026-12-26",
+    "note": "Drop-in neighborhood craft hangout for making things and chatting with strangers."
+  },
+  {
+    "id": "dec26-drawing-club-open-sessio",
+    "match": {
+      "name_contains": "drawing club open session 03",
+      "venue_contains": "selva"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-26",
+    "expires": "2026-12-26",
+    "note": "Free community sketching session — bring a sketchbook and draw alongside other locals."
+  },
+  {
+    "id": "dec26-holiday-cookie-swap",
+    "match": {
+      "name_contains": "holiday cookie swap",
+      "venue_contains": "342 hewes st"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-26",
+    "expires": "2026-12-26",
+    "note": "Bring a batch of cookies, trade treats, and hang out with neighbors."
+  },
+  {
+    "id": "dec26-games-with-strangers",
+    "match": {
+      "name_contains": "games",
+      "venue_contains": "the brooklyn strategist"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-26",
+    "expires": "2026-12-26",
+    "note": "Welcoming tabletop board game night built specifically for solo attendees looking to join a table."
+  },
+  {
+    "id": "dec26-drunk-dungeons-dragons",
+    "match": {
+      "name_contains": "drunk dungeons & dragons",
+      "venue_contains": "last place on earth"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-26",
+    "expires": "2026-12-26",
+    "note": "Beginner-friendly tabletop RPG one-shot night at Greenpoint's game lounge."
+  },
+  {
+    "id": "dec26-brooklyn-pride-milonga",
+    "match": {
+      "name_contains": "brooklyn pride milonga",
+      "venue_contains": "1138 eastern pkwy"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-26",
+    "expires": "2026-12-26",
+    "note": "Last-Saturday queer partner dance social welcoming all experience levels."
+  },
+  {
+    "id": "dec26-boardgames-at-flushing-h",
+    "match": {
+      "name_contains": "boardgames at flushing hyatt@ 1pm",
+      "venue_contains": "hyatt place"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-26",
+    "expires": "2026-12-26",
+    "note": "Free afternoon tabletop meetup hosted by Queens Board Gamers Group."
+  },
+  {
+    "id": "dec26-year-end-journaling",
+    "match": {
+      "name_contains": "year-end journaling 📝",
+      "venue_contains": "43-32 22nd st"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-26",
+    "expires": "2026-12-26",
+    "note": "Guided group journaling and reflection hangout to wrap up 2026."
+  },
+  {
+    "id": "dec26-open-mic-at-starving-art",
+    "match": {
+      "name_contains": "open mic",
+      "venue_contains": "starving artist"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-26",
+    "expires": "2026-12-26",
+    "note": "Cozy neighborhood open mic welcoming musicians, poets, and listeners."
   }
 ]
