@@ -58,7 +58,7 @@ from scrapers import (
     is_noon_placeholder_feed,
     _is_noon_at,
 )
-from holiday_themes import HOLIDAYS, HOLIDAY_KEYS, greeting_html, holiday_calendar, holiday_on, holiday_theme_css
+from holiday_themes import HOLIDAYS, HOLIDAY_KEYS, feed_note_html, feed_note_js, greeting_html, holiday_calendar, holiday_on, holiday_theme_css
 from lgbtq import is_lgbtq_event
 import follow_pages
 import genre_hubs
@@ -4995,6 +4995,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
   try {{
     document.documentElement.setAttribute('data-theme', pickTheme());
   }} catch (e) {{}}
+  {"" if cfg else feed_note_js()}
 </script>
 <style>
   {_pill_css()}
@@ -8074,7 +8075,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     <div class="banner-gradient-overlay"></div>
     <div class="banner-inner">
       <div class="banner-top-tag"><span class="live-pulse"></span> {banner_top_tag}</div>
-      {"" if cfg else greeting_html()}
+      {"" if cfg else greeting_html() + feed_note_html(datetime.now(tz).date())}
       <h1 class="banner-title"><a href="{banner_home_href}" class="banner-home" title="Back to all events">{banner_title_text}</a></h1>
       <div class="banner-meta-pill">
         {weather_pill_html}

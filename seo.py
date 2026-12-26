@@ -1024,7 +1024,7 @@ _NAV_CURRENT_LABELS = {"tech": "Tech", "free": "Free", "today": "Today", "this-w
                        "goth": "Goth & Darkwave", "holiday": "Holiday", "jazz": "Jazz & Blues", "karaoke": "Karaoke & Open Mics",
                        "latin": "Latin Nights", "lgbtq": "LGBTQ+", "metal": "Metal & Punk", "outdoors": "Outdoors",
                        "run-clubs": "Run Clubs", "talks": "Talks", "trivia": "Trivia",
-                       "edm": "EDM", "bollywood": "Bollywood", "afrobeats": "Afrobeats"}
+                       "edm": "EDM", "bollywood": "Bollywood", "afrobeats": "Afrobeats", "classes": "Classes"}
 
 
 def _hub_nav(active_slug, prefix="../"):
@@ -1798,7 +1798,7 @@ def write_seo_files(base_dir, dated, total_events, n_sources, site_url=None, ven
         groups = hosts.group_index(dated, venues)
         if sources is not None:
             groups = hosts.with_quiet(groups, venues, sources, datetime.now(EASTERN).date().isoformat())
-        written.extend(follow_pages.write_follow_pages(base_dir, {**venues, **studios}, hoods, site_url, groups))
+        written.extend(follow_pages.write_follow_pages(base_dir, {**venues, **studios}, hoods, site_url, groups, follow_pages.genre_index(dated)))
     except Exception as e:  # noqa: BLE001 - following is extra too
         print(f"Warning: failed to write the follow pages: {e}")
     try:  # one page per event for Google's event results (the cards still link to each source)

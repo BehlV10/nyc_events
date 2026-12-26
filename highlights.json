@@ -11166,7 +11166,7 @@
     "spotlight": true,
     "start_date": "2026-12-26",
     "expires": "2026-12-26",
-    "note": "Disco Tehran takes over Elsewhere's full venue for a sprawling year-end dance party blending 1970s Iranian disco, funk, and global grooves."
+    "note": "Disco Tehran takes over Elsewhere's full venue for a big year-end party, with a live set from Matias Aguayo. 21+."
   },
   {
     "id": "dec26-my-bushwick-romance-an-e",
@@ -11181,18 +11181,6 @@
     "note": "Shout along to 2000s emo anthems under the J/M/Z tracks at Market Hotel's holiday-themed late-night dance party."
   },
   {
-    "id": "dec26-empanadas-galore-in-jack",
-    "match": {
-      "name_contains": "empanadas galore in jackson heights",
-      "venue_contains": "la gran uruguaya"
-    },
-    "badge": "✨ Editor's Pick",
-    "spotlight": true,
-    "start_date": "2026-12-26",
-    "expires": "2026-12-26",
-    "note": "Combine street photography with a neighborhood empanada crawl on this year-end group photo walk through Jackson Heights."
-  },
-  {
     "id": "dec26-eyes-wide-shut",
     "match": {
       "name_contains": "eyes wide shut",
@@ -11202,7 +11190,7 @@
     "spotlight": true,
     "start_date": "2026-12-26",
     "expires": "2026-12-26",
-    "note": "Revisit Stanley Kubrick's eerie, Christmas-lit New York psychological thriller on the big screen in Astoria."
+    "note": "Sold out. Stanley Kubrick's eerie, Christmas-lit New York thriller on 35mm; standby tickets may open up at the museum this evening."
   },
   {
     "id": "dec26-dj-ralph-mcdaniels-featu",
@@ -11251,18 +11239,6 @@
     "start_date": "2026-12-26",
     "expires": "2026-12-26",
     "note": "Stroll Bronx Little Italy for cannoli and fresh mozzarella while Victorian-costumed carolers serenade the neighborhood."
-  },
-  {
-    "id": "dec26-gather-around-the-holida",
-    "match": {
-      "name_contains": "gather around the holiday campfire",
-      "venue_contains": "potter avenue and royal oak ro"
-    },
-    "badge": "✨ Editor's Pick",
-    "spotlight": true,
-    "start_date": "2026-12-26",
-    "expires": "2026-12-26",
-    "note": "Warm up outdoors by a ranger-led campfire in Clove Lakes Park for a relaxed winter morning in the woods."
   },
   {
     "id": "dec26-kwanzaa-unity-in-the-com",
@@ -12691,5 +12667,209 @@
     "start_date": "2026-12-26",
     "expires": "2026-12-26",
     "note": "A free NYC Parks walk looking for the ducks and other waterbirds that spend the winter in Van Cortlandt Park."
+  },
+  {
+    "id": "dec26-social-chess",
+    "match": {
+      "name_contains": "social chess",
+      "venue_contains": "pier 57"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-26",
+    "expires": "2026-12-26",
+    "note": "Casual, all-levels chess hangout inside Pier 57's indoor market hall."
+  },
+  {
+    "id": "dec26-langroops-nyc-language-e",
+    "match": {
+      "name_contains": "langroops nyc 🗣language exchange",
+      "venue_contains": "590 madison avenue"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-26",
+    "expires": "2026-12-26",
+    "note": "Friendly multilingual conversation tables spanning Spanish, French, Mandarin, Japanese, Korean, and more."
+  },
+  {
+    "id": "dec26-christmas-walk-in-nyc",
+    "match": {
+      "name_contains": "christmas walk in nyc",
+      "venue_contains": "starbucks"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-26",
+    "expires": "2026-12-26",
+    "note": "Group stroll past Midtown's holiday lights and window displays. Limited to 20, and you have to book through the link on the Meetup page."
+  },
+  {
+    "id": "dec26-boxing-day-karaoke-meetu",
+    "match": {
+      "name_contains": "karaoke event",
+      "venue_contains": "planet rose"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-26",
+    "expires": "2026-12-26",
+    "note": "Low-pressure group karaoke session at the iconic zebra-print East Village dive."
+  },
+  {
+    "id": "dec26-the-holiday-hangout-game",
+    "match": {
+      "name_contains": "\"the holiday hangout\" game night connect!",
+      "venue_contains": "sour mouse"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-26",
+    "expires": "2026-12-26",
+    "note": "Social game night with ping-pong, billiards, and board games designed for mixing and mingling."
+  },
+  {
+    "id": "dec26-friendship-comedy-night",
+    "match": {
+      "name_contains": "friendship comedy night",
+      "venue_contains": "flop house comedy club"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-26",
+    "expires": "2026-12-26",
+    "note": "Stand-up show paired with Skip the Small Talk's structured prompts to actually make new friends."
+  },
+  {
+    "id": "dec26-free-craft-afternoon-leg",
+    "match": {
+      "name_contains": "free craft afternoon—play",
+      "venue_contains": "the tiny cupboard"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-26",
+    "expires": "2026-12-26",
+    "note": "Drop-in neighborhood craft hangout for making things and chatting with strangers."
+  },
+  {
+    "id": "dec26-holiday-cookie-swap",
+    "match": {
+      "name_contains": "holiday cookie swap",
+      "venue_contains": "342 hewes st"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-26",
+    "expires": "2026-12-26",
+    "note": "Bring at least a dozen cookies, trade treats, and hang out with neighbors. Masks required indoors."
+  },
+  {
+    "id": "dec26-games-with-strangers",
+    "match": {
+      "name_contains": "games",
+      "venue_contains": "the brooklyn strategist"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-26",
+    "expires": "2026-12-26",
+    "note": "Welcoming tabletop board game night built specifically for solo attendees looking to join a table."
+  },
+  {
+    "id": "dec26-drunk-dungeons-dragons",
+    "match": {
+      "name_contains": "drunk dungeons & dragons",
+      "venue_contains": "last place on earth"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-26",
+    "expires": "2026-12-26",
+    "note": "Beginner-friendly tabletop RPG one-shot night at Greenpoint's game lounge. BYOB, and you have to email to reserve (no walk-ins)."
+  },
+  {
+    "id": "dec26-brooklyn-pride-milonga",
+    "match": {
+      "name_contains": "brooklyn pride milonga",
+      "venue_contains": "1138 eastern pkwy"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-26",
+    "expires": "2026-12-26",
+    "note": "Last-Saturday queer partner dance social welcoming all experience levels."
+  },
+  {
+    "id": "dec26-boardgames-at-flushing-h",
+    "match": {
+      "name_contains": "boardgames at flushing hyatt@ 1pm",
+      "venue_contains": "hyatt place"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-26",
+    "expires": "2026-12-26",
+    "note": "Free afternoon tabletop meetup hosted by Queens Board Gamers Group."
+  },
+  {
+    "id": "dec26-year-end-journaling",
+    "match": {
+      "name_contains": "year-end journaling 📝",
+      "venue_contains": "43-32 22nd st"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-26",
+    "expires": "2026-12-26",
+    "note": "Guided group journaling and reflection hangout to wrap up 2026, held mostly in Chinese."
+  },
+  {
+    "id": "dec26-open-mic-at-starving-art",
+    "match": {
+      "name_contains": "open mic",
+      "venue_contains": "starving artist"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-26",
+    "expires": "2026-12-26",
+    "note": "Cozy neighborhood open mic welcoming musicians, poets, and listeners."
+  },
+  {
+    "id": "dec26-baila-bachata-holiday-pa",
+    "match": {
+      "name_contains": "baila bachata holiday party at sob’s",
+      "venue_contains": "sob’s"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-26",
+    "expires": "2026-12-26",
+    "note": "Bachata lesson at 7PM, then the party. Free with RSVP from 6 to 6:30PM if there's room. 18+."
+  },
+  {
+    "id": "dec26-social-deduction-saturda",
+    "match": {
+      "name_contains": "social deduction saturdays",
+      "venue_contains": "the merry meeple"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-26",
+    "expires": "2026-12-26",
+    "note": "Staff-run Werewolf and bluffing games. Walk in any time, no ticket needed."
+  },
+  {
+    "id": "dec26-winter-lantern-festival",
+    "match": {
+      "name_contains": "winter lantern festival",
+      "venue_contains": "snug harbor cultural center"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-26",
+    "expires": "2026-12-26",
+    "note": "Glowing handmade Chinese lanterns across the grounds, plus an acrobatics show that's included with your ticket. Last entry is 9PM."
   }
 ]

@@ -618,7 +618,7 @@ test("dance parties outside NYC fall back to clubbing; genre is refused there", 
   const call = danceEnv("boston");
   const r = await call("search_events", { category: "dance parties", when: "tomorrow" });
   assert.deepEqual(ids(r), ["c1", "c2"]);
-  assert.equal(r.structuredContent.see_all.url, "https://www.wickedbostonevents.com/edm/");
+  assert.equal(r.structuredContent.see_all.url, "https://www.wickedbostonevents.com/dance-parties/");
   assert.equal((await call("search_events", { genre: "techno", when: "tomorrow" })).isError, true);
 });
 

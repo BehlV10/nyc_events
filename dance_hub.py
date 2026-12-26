@@ -25,6 +25,7 @@ from html import escape
 import comedy_hub
 import edm_hub
 import event_panel
+import follow_pages
 from scrapers import EASTERN
 
 SLUG = "dance-parties"
@@ -643,7 +644,7 @@ def render_body(events, city_of, is_free_fn, files_out=None, limit=CARD_LIMIT, s
     hero = ('<section class="ch-hero"><div class="ch-hero-inner"><div class="ch-hero-top"><h1>' + _h(about["h1"]) + '</h1>'
             f'<p class="ch-sub">{_h(about["sub"])}</p>'
             f'<div class="ch-stats"><span><strong>{len(parties):,}</strong> parties</span><span><strong>{len(data["venues"]):,}</strong> venues</span>'
-            + (f'<span><strong>{late:,}</strong> open past 6 AM</span>' if late else "") + '</div>' + scene_links(scene) + '</div>'
+            + (f'<span><strong>{late:,}</strong> open past 6 AM</span>' if late else "") + '</div>' + follow_pages.genre_button(scene or "") + scene_links(scene) + '</div>'
             + (picture_row(one_per_party(events)) if scene == "edm" else "") + '</div></section>')
     counts = {}
     for s in parties:

@@ -33,6 +33,11 @@ class Belongs(unittest.TestCase):
             (ev("Let's Taste Some Sake!", "Kato Sake Works"), False),
             (ev("Free Karaoke", "The Tiny Cupboard"), False),
             (ev("Emo Karaoke", "Gold Sounds", "rock_indie"), False),
+            (ev("The World Famous Harlem Gospel Choir - Christmas Show", "Sony Hall", "rock_indie"), False),   # the ticket site's word
+            (ev("MULANEY TAKES MANHATTAN", "Bowery Ballroom", "rock_indie"), False),
+            (ev("Open for Bowling!", "Brooklyn Bowl", "rock_indie"), False),
+            (ev("Loose Buttons, Break Right, Bowling Shoes", "Trans-Pecos", "rock_indie"), True),
+            (ev("Phish", "Madison Square Garden", "rock_indie"), True),
         ):
             self.assertEqual(seo.matches_niche("rock", e), want, e["name"])
         self.assertIsNone(scrapers.infer_music_genre("Magic of Lights", "Northwell Health at Jones Beach"))

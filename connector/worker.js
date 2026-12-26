@@ -46,7 +46,7 @@ const PAGES = {
     hoods: true,   // /neighborhoods/<slug>/
   },
   boston: {
-    categories: { music: "music", comedy: "comedy", theater: "theater", film: "film", clubbing: "edm", "dance parties": "edm", family: "kids-family",
+    categories: { music: "music", comedy: "comedy", theater: "theater", film: "film", clubbing: "dance-parties", "dance parties": "dance-parties", family: "kids-family",
       markets: "markets-festivals", art: "art", books: "book", food: "food-drink", gaming: "board-games", tech: "tech",
       talks: "talks", trivia: "trivia", classical: "classical", dance: "dance", fitness: "fitness" },
     areas: { boston: "boston", cambridge: "cambridge", somerville: "somerville" },
