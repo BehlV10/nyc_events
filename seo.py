@@ -980,7 +980,7 @@ def site_footer_links(prefix="../"):
             f'<a href="{prefix}exhibitions/">Art Exhibitions</a> · '
             f'<a href="{prefix}venues/">Venues</a> · <a href="{prefix}neighborhoods/">Neighborhoods</a> · '
             f'<a href="{prefix}e/">Events by date</a> · '
-            f'<a href="{prefix}newsletter/">Newsletter</a> · '
+            f'<a href="{prefix}newsletter/">Newsletter</a> · <a href="{prefix}widget/">Phone widget</a> · '
             f'<a href="{prefix}feed.xml">All events RSS</a> · <a href="{prefix}events.ics">All events (iCal)</a> · '
             f'{policy_pages.footer_links_html(prefix)}')
 
@@ -1787,6 +1787,12 @@ def write_seo_files(base_dir, dated, total_events, n_sources, site_url=None, ven
         place_sitemap = list(place_sitemap) + [(f"{picks.SLUG}/", "daily", "0.8")]
     except Exception as e:  # noqa: BLE001 - the picks page is extra; never block the hubs
         print(f"Warning: failed to write the picks page: {e}")
+    try:  # /widget/ and the lists phone widgets read: the same picks
+        import phone_widget
+        written.extend(phone_widget.write(base_dir, dated, site_url))
+        place_sitemap = list(place_sitemap) + [(f"{phone_widget.SLUG}/", "weekly", "0.5")]
+    except Exception as e:  # noqa: BLE001 - extra too
+        print(f"Warning: failed to write the phone widget files: {e}")
     for slug in HUBS:
         os.makedirs(os.path.join(base_dir, slug), exist_ok=True)
         path = os.path.join(base_dir, slug, "index.html")
