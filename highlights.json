@@ -12883,5 +12883,41 @@
     "start_date": "2026-12-26",
     "expires": "2026-12-26",
     "note": "Cozy neighborhood open mic welcoming musicians, poets, and listeners."
+  },
+  {
+    "id": "dec26-baila-bachata-holiday-pa",
+    "match": {
+      "name_contains": "baila bachata holiday party at sob’s",
+      "venue_contains": "sob’s"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-26",
+    "expires": "2026-12-26",
+    "note": "Bachata lesson at 7PM, then the party. Free with RSVP from 6 to 6:30PM if there's room. 18+."
+  },
+  {
+    "id": "dec26-social-deduction-saturda",
+    "match": {
+      "name_contains": "social deduction saturdays",
+      "venue_contains": "the merry meeple"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-26",
+    "expires": "2026-12-26",
+    "note": "Staff-run Werewolf and bluffing games. Walk in any time, no ticket needed."
+  },
+  {
+    "id": "dec26-winter-lantern-festival",
+    "match": {
+      "name_contains": "winter lantern festival",
+      "venue_contains": "snug harbor cultural center"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-26",
+    "expires": "2026-12-26",
+    "note": "Glowing handmade Chinese lanterns across the grounds, plus an acrobatics show that's included with your ticket. Last entry is 9PM."
   }
 ]
