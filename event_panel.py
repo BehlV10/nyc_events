@@ -9,7 +9,8 @@ eventPanel(host) wires the panel up; the page tells it how its cards look:
   ready(li)      false for a card without details  key(li)        finds the card again after a redraw
   sameDay(iso)   the cards showing on that day    at(li)          {epoch, lat, lng}, 0 when not known
   info(li)       {title, url, iso, when, epoch, endEpoch, lat, lng, venue, price, paid, cal, slug, sharePage, pic, about,
-                 altHTML, whereHTML, noteHTML}
+                 altHTML, whereHTML, noteHTML, hosts, night}   hosts: [[slug, name]] of who's putting it on (hosts.py), if known
+                 night: when the last thing to do after it starts (night_plan.py)
   dayWord(iso, epoch)   "Tonight"                 saved(li), save(li)   the card's own star
 """
 
@@ -183,6 +184,15 @@ JS = SWIPE_JS + r"""
         html: '<svg viewBox="0 0 34 44" width="34" height="44" aria-hidden="true"><path d="M17 42C17 42 31 26 31 16A14 14 0 0 0 3 16C3 26 17 42 17 42Z" fill="#e5322d" stroke="#fff" stroke-width="2.5"/><circle cx="17" cy="16" r="5" fill="#fff"/></svg>' }) }).addTo(evMapOn);
     }
 
+    // "Make a night of it" (night_plan.js): what starts after an event, a short walk away. Loads when the button is used.
+    let evNightJs = null;
+    function evLoadNight(root) {
+      if (window.nightAfter) return Promise.resolve();
+      if (!evNightJs) evNightJs = new Promise((ok, no) => document.head.appendChild(Object.assign(document.createElement('script'), { src: new URL('night/night.js', root).href, onload: ok, onerror: no })));
+      evNightJs.catch(() => { evNightJs = null; });
+      return evNightJs;
+    }
+
     // The ticket link comes first. Cmd/Ctrl-click and middle-click still go straight to the event's own site.
     function eventPanel(host) {
       const box = document.createElement('dialog');
@@ -223,13 +233,16 @@ JS = SWIPE_JS + r"""
           <p class="ev-when"><b>${esc([word, ev.when].filter(Boolean).join(', '))}</b>${ev.price ? ` · ${esc(ev.price)}` : ''}</p>
           ${ev.altHTML ? `<p class="ev-alt">${ev.altHTML.replace(/^\s*also\s/, 'Also ')}</p>` : ''}
           <p class="ev-where">${ev.whereHTML}</p>
+          ${(ev.hosts || []).map(h => `<p class="ev-host" data-h="${esc(JSON.stringify(h))}">Hosted by ${esc(h[1])}</p>`).join('')}
           <div class="ev-acts">
             ${ev.url ? `<a class="ev-go" href="${esc(ev.url)}" target="_blank" rel="noopener">${ev.paid ? 'Get tickets' : 'Go to event page'} →</a>` : ''}
             <button type="button" data-act="save"></button>
             ${ev.cal ? '<button type="button" data-act="cal" aria-expanded="false">Calendar</button>' : ''}
             <button type="button" data-act="share">Share</button>
+            ${ev.slug && ev.night > Date.now() / 1000 ? '<button type="button" data-act="night" aria-expanded="false">Make a night of it</button>' : ''}
           </div>
           <div class="ev-cal" hidden><button type="button" data-cal="google">Google Calendar</button><button type="button" data-cal="ics">Apple or Outlook</button></div>
+          <div class="ev-night" role="status" hidden></div>
           ${site ? `<p class="ev-src">From ${esc(site)}. Check there before you go: times and prices can change.</p>` : ''}
           ${ev.noteHTML || ''}
           <p class="ev-about">${esc(ev.about)}</p>
@@ -277,6 +290,14 @@ JS = SWIPE_JS + r"""
         b.textContent = on ? '★ Saved' : '☆ Save';
         b.setAttribute('aria-pressed', on ? 'true' : 'false');
       }
+      async function night(btn) {
+        const list = box.querySelector('.ev-night'), show = list.hidden, ev = host.info(current()), root = host.root();
+        list.hidden = !show;
+        btn.setAttribute('aria-expanded', show ? 'true' : 'false');
+        if (!show) return;
+        try { await evLoadNight(root); } catch (_) { list.textContent = 'This didn’t load. Close it and try again.'; return; }
+        nightAfter(list, { root, slug: ev.slug, epoch: ev.epoch, newTab: true });
+      }
       async function share(btn) {
         const ev = host.info(current()), own = ev.slug ? page(ev.slug) : '';
         // The organizer's own link, unless it isn't about this event (sharePage: a calendar, a search)
@@ -300,6 +321,7 @@ JS = SWIPE_JS + r"""
         if (b.dataset.near) open(near[+b.dataset.near].li);
         else if (b.dataset.cal) evAddToCal(b.dataset.cal, host.info(current()));
         else if (b.dataset.act === 'share') share(b);
+        else if (b.dataset.act === 'night') night(b);
         else if (b.dataset.act === 'save') { host.save(current()); paint(); }
         else if (b.dataset.act === 'cal') {
           const row = box.querySelector('.ev-cal');

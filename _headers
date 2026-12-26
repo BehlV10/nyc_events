@@ -15,3 +15,7 @@
   Cache-Control: public, max-age=31536000, immutable
 /static/holidays/*.webp
   Cache-Control: public, max-age=31536000, immutable
+# What the "Make a night of it" button loads (night_plan.py): the pages don't carry a version for it, so ask each time.
+/night/*
+  Cache-Control: no-cache
+  X-Robots-Tag: noindex

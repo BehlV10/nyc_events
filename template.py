@@ -61,9 +61,11 @@ from scrapers import (
 from holiday_themes import HOLIDAYS, HOLIDAY_KEYS, greeting_html, holiday_calendar, holiday_on, holiday_theme_css
 from lgbtq import is_lgbtq_event
 import follow_pages
+import hosts
 from newsletter import PAGE_SLUG as NEWSLETTER_SLUG, newsletter_signup_html
 import area_pick
 import clean_layout
+import picks_strip
 from pro_games import is_pro_game
 import ux_home
 from light_theme import LIGHT_THEME_CSS
@@ -3372,6 +3374,7 @@ def _merge_duplicates(events, word_freq=None):
 
             # The rest of what an event's page shows. An address only from the same place: a pin or a
             # street from a loosely matched listing would send people to the wrong door.
+            hosts.merge(match, e)
             for _k in ("about", "page_image", "genres", "promoters", "min_age"):
                 if not match.get(_k) and e.get(_k):
                     match[_k] = e[_k]
@@ -3912,6 +3915,7 @@ def group_by_date(results, include_film_only=False):
                 entry["ticket_url"] = live_link(sanitize_event_url(entry["ticket_url"]))
             if (entry.get("price") or "").strip().lower() in ("free", "free!") and _free_kind(entry) is None:
                 entry["price"] = ""   # its own words ask for money, so don't print "Free" either
+            entry["_hosts"] = hosts.hosts_of(entry, r)
             entry["venue"] = e.get("venue") or r.get("venue", "")
             if (entry.get("venue") or "").strip().lower() == "flatiron nomad partnership":
                 split = _venue_from_title_or_at(entry.get("name"))
@@ -4236,8 +4240,18 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     except Exception as exc:  # noqa: BLE001 - venue links are extra; never block the page
         print(f"Warning: venue index failed: {exc}")
         venue_index = None
+    if not cfg and venue_index is not None:
+        hosts.group_index(dated_all, venue_index)   # tags events with the groups people can follow
     recurring_keys = compute_recurring(dated)
     show_runs = compute_runs(dated)
+    try:
+        import event_rank
+        event_rank.tag(dated)   # which picks go in the strip on top (picks_strip.py)
+        _picks = _load_highlights()
+        if clean and _picks:
+            picks_strip.mark(dated, lambda e: _get_event_highlight(e, _picks), lambda e: run_key(e) in show_runs)
+    except Exception as ex:  # noqa: BLE001 - only the order of the strip; never stop the page
+        print(f"Warning: ranking the picks failed: {ex}")
     total = sum(len(v) for _, v in dated) + len(tba)
     seasonal_key, seasonal_icon, seasonal_label = get_seasonal_theme(datetime.now(tz))
     default_theme = seasonal_key or "classic"
@@ -4328,13 +4342,20 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
         return e["_avail"]
 
     # Cards whose event has its own page (/e/<slug>/): the panel fetches its picture and full text from there.
-    page_slugs = {}
+    page_slugs, nights = {}, None
     if not cfg and split_deferred:
         import event_pages
+        import night_plan
         pages = event_pages.event_page_index(dated)
         links = event_pages.link_counts(pages)
         page_slugs = {event_pages.series_key(pg["events"][0]): (slug, bool(pg["events"][0].get("image") or pg["events"][0].get("page_image")))
                       for slug, pg in pages.items()}
+        try:
+            nights = night_plan.tag(dated, pages)   # "Make a night of it": marks the events that have something after them
+        except Exception as exc:  # noqa: BLE001 - the button is extra; never block the page
+            print(f"Warning: failed to plan the nights: {exc}")
+    if isinstance(context_out, dict):
+        context_out["nights"] = nights
 
     rendered_cards = []  # words of every card in page order, for the search index
 
@@ -4493,10 +4514,15 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
             flag_attrs += (f' data-e="{slug}"' if slug else "") + (' data-pic="1"' if has_pic else "")
             # The organizer's link isn't about this one event, so Share sends our page instead
             flag_attrs += ' data-sp="1"' if slug and not event_pages.own_link(e.get("url"), links) else ""
+            flag_attrs += f' data-night="{e["_night"]}"' if slug and e.get("_night") else ""
+        if e.get("_groups"):   # who's putting it on, to follow from the details panel
+            flag_attrs += f' data-h="{escape(json.dumps(e["_groups"], ensure_ascii=False, separators=(",", ":")))}"'
         if clean and run_key(e) in show_runs:   # goes last at its start time in the by-hour view (clean_layout.py)
             flag_attrs += ' data-run="1"'
         if clean and is_featured_pick(e, hl, show_runs):
             flag_attrs += ' data-feature="1"'
+        if clean:
+            flag_attrs += picks_strip.attrs(e, is_featured_pick(e, hl, show_runs))
         li_class = ("event soldout" if avail else "event") + hl_class
         rendered_cards.append({
             "main": f'{raw_title} {venue} {source if not _is_aggregator_source(source) else ""} {presenter} {sub_name or ""} '
@@ -7996,7 +8022,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
 {ux_home.HOME_CSS}{ux_home.top_bar_css() if not cfg else ""}
   /* Light theme overrides (light_theme.py) */
 {light_theme_css}
-{clean_layout.CSS if clean else ''}</style>
+{clean_layout.CSS + picks_strip.CSS if clean else ''}</style>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to events</a>
@@ -11752,7 +11778,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
 {clean_layout.JS_PRE if clean else ''}{ux_home.HOME_JS}
     loadStarredState();
     hashToState();
-{clean_layout.JS_POST if clean else ''}    apply(false);
+{clean_layout.JS_POST + picks_strip.JS if clean else ''}    apply(false);
   </script>
   {"" if cfg else follow_pages.script_tag(asset_prefix)}
 </body>
