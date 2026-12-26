@@ -80,6 +80,20 @@ class TestSiteUrl(unittest.TestCase):
         for bot in ("GPTBot", "ClaudeBot", "CCBot", "Google-Extended", "Applebot-Extended", "Bytespider"):
             self.assertFalse(rp.can_fetch(bot, f"{site}/comedy/"), bot)
 
+    def test_robots_slows_shapbot_and_no_one_else(self):
+        from urllib.robotparser import RobotFileParser
+        site = "https://nycevents.example"
+        text = seo.build_robots(site)
+        self.assertIn("\n\nUser-agent: ShapBot\nAllow: /\nCrawl-delay: 30\n\n", text)
+        self.assertEqual(text.count("Crawl-delay"), 1)
+        rp = RobotFileParser()
+        rp.parse(text.splitlines())
+        rp.modified()  # crawl_delay() answers None until the file counts as read
+        self.assertTrue(rp.can_fetch("ShapBot", f"{site}/comedy/"))
+        self.assertEqual(rp.crawl_delay("ShapBot"), 30)
+        for bot in ("Googlebot", "Bingbot", "PerplexityBot", "GPTBot", "SomeBrowser"):
+            self.assertIsNone(rp.crawl_delay(bot), bot)
+
     def test_every_hub_output_is_gitignored(self):
         with open(os.path.join(BASE_DIR, ".gitignore")) as f:
             ignored = f.read()
