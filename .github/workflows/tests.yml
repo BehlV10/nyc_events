@@ -24,7 +24,7 @@ jobs:
   card-diff:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30   # it takes 18-20 on the full crawl
     continue-on-error: true
     permissions:
       contents: read
