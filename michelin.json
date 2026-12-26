@@ -88,6 +88,19 @@
     {"year": 2025, "name": "Win Son", "food": "Taiwanese American", "area": "Williamsburg", "addr": "159 Graham Avenue", "boro": "brooklyn", "ll": [40.70744, -73.94323]},
     {"year": 2025, "name": "Zaab Zaab", "food": "Thai, Isan", "area": "Elmhurst", "addr": "76-04 Woodside Avenue", "boro": "queens", "ll": [40.74341, -73.88871], "branches": [{"area": "Lower East Side", "addr": "88 Essex Street", "boro": "manhattan", "ll": [40.71819, -73.98838]}, {"area": "Chelsea", "addr": "25 Eleventh Avenue", "boro": "manhattan", "ll": [40.74308, -74.00865]}]}
   ],
+  "past": [
+    {"year": 2025, "name": "Little Alley", "food": "Chinese, Shanghai style", "area": "Murray Hill", "addr": "550 Third Avenue", "boro": "manhattan", "ll": [40.74732, -73.97697]},
+    {"year": 2025, "name": "Sal Tang's", "food": "Chinese American", "area": "Carroll Gardens", "addr": "521 Hicks Street", "boro": "brooklyn", "ll": [40.68554, -74.0005]},
+    {"year": 2024, "name": "Bayon", "food": "Cambodian", "area": "Upper East Side", "addr": "408 East 64th Street", "boro": "manhattan", "ll": [40.76238, -73.95888]},
+    {"year": 2023, "name": "Flora", "food": "Italian", "area": "Park Slope", "addr": "1021 Eighth Avenue", "boro": "brooklyn", "ll": [40.66497, -73.97986]},
+    {"year": 2023, "name": "Kru", "food": "Thai", "area": "Williamsburg", "addr": "190 North 14th Street", "boro": "brooklyn", "ll": [40.723, -73.95567]},
+    {"year": 2021, "name": "Angel", "food": "Indian, vegetarian", "area": "Jackson Heights", "addr": "75-18 37th Avenue", "boro": "queens", "ll": [40.74907, -73.89056]},
+    {"year": 2021, "name": "Gregory's 26 Corner Taverna", "food": "Greek", "area": "Astoria", "addr": "26-02 23rd Avenue", "boro": "queens", "ll": [40.77643, -73.91581]},
+    {"year": 2021, "name": "Hahm Ji Bach", "food": "Korean barbecue", "area": "Murray Hill, Queens", "addr": "40-11 149th Place", "boro": "queens", "ll": [40.76312, -73.81513]},
+    {"year": 2021, "name": "Mar's", "food": "Seafood", "area": "Astoria", "addr": "34-21 34th Avenue", "boro": "queens", "ll": [40.75844, -73.92462]},
+    {"year": 2021, "name": "Spy C Cuisine", "food": "Chinese, Sichuan", "area": "Forest Hills", "addr": "72-06 Austin Street", "boro": "queens", "ll": [40.71919, -73.84231]},
+    {"year": 2021, "name": "Sweet Yummy House", "food": "Chinese, Sichuan", "area": "Elmhurst", "addr": "83-13 Broadway", "boro": "queens", "ll": [40.74089, -73.87973]}
+  ],
   "starred": [
     {"name": "Eleven Madison Park", "stars": 3, "food": "Contemporary", "area": "Midtown South", "boro": "manhattan", "addr": "11 Madison Avenue", "ll": [40.74152, -73.98649]},
     {"name": "Jungsik", "stars": 3, "food": "Korean", "area": "Tribeca", "boro": "manhattan", "addr": "6 Harrison Street", "ll": [40.71887, -74.00912]},

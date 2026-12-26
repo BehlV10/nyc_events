@@ -39,6 +39,7 @@ await send("Page.navigate", { url });
 for (let i = 0; i < 60 && !(await run("document.readyState === 'complete' && !!document.getElementById('r-lists')")); i++) await sleep(250);
 const out = { start: await run(`${shown}.length`) };
 await press("bib"); out.all = await run(`${shown}.length`);
+await press("past"); out.past = await run(`${shown}.length`);
 await press("starred"); out.starred = await run(`${shown}.length`);
 await press("3"); out.three = await run(`${shown}.length`);
 await press("bib");   // clears the stars

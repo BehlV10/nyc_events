@@ -25,7 +25,7 @@ SITE = "https://nycfunevents.com"
 class Data(unittest.TestCase):
     def setUp(self):
         self.data = R.load()
-        self.all = R.with_branches(self.data["bib"]) + self.data["starred"] + self.data["famous"]
+        self.all = R.with_branches(self.data["bib"]) + self.data["past"] + self.data["starred"] + self.data["famous"]
 
     def test_every_place_is_whole_and_in_its_borough(self):
         for r in self.all:
@@ -35,6 +35,7 @@ class Data(unittest.TestCase):
 
     def test_kinds(self):
         self.assertTrue(all(2020 < r["year"] <= self.data["guide"] for r in self.data["bib"]))
+        self.assertTrue(all(r["year"] < self.data["guide"] for r in self.data["past"]))
         self.assertTrue(all(r["stars"] in (1, 2, 3) for r in self.data["starred"]))
         self.assertTrue(all(r["readers"] >= self.data["min_readers"] for r in self.data["famous"]))
 
@@ -48,6 +49,7 @@ class Page(unittest.TestCase):
         html = R.render(SITE)
         data = R.load()
         self.assertEqual(html.count('data-kind="bib"'), len(R.with_branches(data["bib"])))
+        self.assertEqual(html.count('data-kind="past"'), len(data["past"]))
         self.assertEqual(html.count('data-kind="starred"'), len(data["starred"]))
         self.assertEqual(html.count('data-kind="famous"'), len(data["famous"]))
         self.assertIn("List_of_Michelin-starred_restaurants_in_New_York_City", html)
@@ -97,7 +99,8 @@ class InBrowser(unittest.TestCase):
         bibs = len(R.with_branches(data["bib"]))
         self.assertEqual(r["errors"], [], r)
         self.assertEqual(r["start"], bibs, r)
-        self.assertEqual(r["all"], bibs + len(data["starred"]) + len(data["famous"]), r)
+        self.assertEqual(r["all"], bibs + len(data["past"]) + len(data["starred"]) + len(data["famous"]), r)
+        self.assertEqual(r["past"], len(data["past"]), r)
         self.assertEqual(r["starred"], len(data["starred"]), r)
         self.assertEqual(r["three"], sum(x["stars"] == 3 for x in data["starred"]), r)
         self.assertEqual(r["found"], ["103 Bowery", "133-42 39th Avenue", "Thomson Avenue"], r)
