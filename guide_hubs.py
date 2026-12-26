@@ -247,6 +247,7 @@ RELATED = {
     "tech": ("talks", "board-games", "free", "books", "this-weekend", "today"),
     "crafts": ("art", "food-drink", "markets-festivals", "books", "board-games", "kids-family"),
     "fitness": ("classes", "run-clubs", "outdoors", "dance", "free", "this-weekend", "kids-family"),
+    "classes": ("fitness", "run-clubs", "dance", "latin", "crafts", "this-weekend"),
     "run-clubs": ("fitness", "outdoors", "free", "this-weekend", "trivia", "dance"),
     "outdoors": ("run-clubs", "fitness", "free", "kids-family", "markets-festivals", "this-weekend"),
     "markets-festivals": ("food-drink", "crafts", "free", "kids-family", "this-weekend", "outdoors"),
