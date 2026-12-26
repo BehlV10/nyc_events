@@ -25,6 +25,7 @@ from requests.adapters import HTTPAdapter
 from bs4 import BeautifulSoup, XMLParsedAsHTMLWarning
 
 import editor_desk
+import genre_hubs
 from scrape_run import RUN, Offline
 import nyc_geo
 from pro_games import is_pro_game
@@ -834,8 +835,7 @@ MUSIC_VENUE_ANCHORS = {
     "barbès": "jazz_blues", "close up": "jazz_blues", "dizzy's club": "jazz_blues", "fiction bar/cafe": "jazz_blues",
     "midnight blue": "jazz_blues", "jazz gallery": "jazz_blues",
     # Folk & Trad
-    "paddy reilly": "folk_trad", "mona's": "folk_trad", "the jalopy": "folk_trad", "jalopy theatre": "folk_trad",
-    "rockwood music hall": "folk_trad", "postcrypt": "folk_trad", "american folk art": "folk_trad",
+    "paddy reilly": "folk_trad", "the jalopy": "folk_trad", "jalopy theatre": "folk_trad", "postcrypt": "folk_trad", "skinny dennis": "folk_trad",
     # Electronic / club
     "bossa nova civic club": "electronic", "nowadays": "electronic", "elsewhere": "electronic",
     "basement": "electronic", "good room": "electronic", "public records": "electronic",
@@ -881,9 +881,7 @@ MUSIC_GENRE_RULES = [
     ("jazz_blues", [
         r"\b(jazz(?:fest|y)?|blues\b(?!(\s+screens|ky))|bebop|post-bop|hard\s+bop|dixieland|big\s+band|trad\s+jazz|jazz\s+fusion|delta\s+blues|chicago\s+blues|rhythm\s+and\s+blues|boogie\s+woogie|stride\s+piano|saxophone\s+(quartet|solo)|coltrane|thelonious|miles\s+davis|charlie\s+parker|bill\s+evans|ella\s+fitzgerald|billie\s+holiday|muddy\s+waters|b\.b\.\s+king|buddy\s+guy|howlin['\''’]?\s*wolf|straight-ahead\s+jazz|jazz\s+(trio|quartet|quintet|ensemble|orchestra|jam|collective|brunch|lounge))\b"
     ]),
-    ("folk_trad", [
-        r"\b(folk\b(?!(\s+art))|bluegrass|americana|celtic|irish\s+(session|trad|traditional|music|tunes)|seisi[uú]n|fiddle|banjo|mandolin|singer-songwriter|old-time|flatpicking|sea\s+shant(y|ies)|appalachian|honky\s*tonk|outlaw\s+country|country\s+music|acoustic\s+(folk|guitar|showcase|open\s+mic)|woody\s+guthrie|john\s+prine|townes\s+van\s+zandt|doc\s+watson|cape\s+breton)\b"
-    ]),
+    ("folk_trad", []),   # genre_hubs.folk_said, which /folk/ goes by too
     ("electronic", [
         r"\b(electronic(a)?|edm\b|techno\b|house\s+music|deep\s+house|tech\s+house|drum\s*&\s*bass|drum\s+and\s+bass|\bdnb\b|\bd&b\b|dubstep|synthwave|darkwave|ebm\b|industrial\s+(dance|music)|trance\b|psytrance|ambient\s+music|dj\s+(set|night|party)|all-night\s+dance|dance\s+party|rave\b|turntabli(sm|st)|boiler\s+room|club\s+night|modular\s+synth|synthesizer\s+music|nightclub|electro-pop|electronic\s+dance|heavy\s+bass|bass[- ]filled|bass\s+drops?|future\s+bass|melodic\s+bass|midtempo|hardstyle|uk\s+garage|\bukg\b|\bb2b\b|open\s+to\s+close|producer.{0,30}\bdj\b|\bdj\b.{0,30}producer)\b"
     ]),
@@ -907,7 +905,7 @@ def title_or_venue_genre(name, venue=None):
     rock bands too."""
     t_str = (name or "").lower()
     for genre, patterns in MUSIC_GENRE_RULES:
-        if any(re.search(p, t_str, re.IGNORECASE) for p in patterns):
+        if any(re.search(p, t_str, re.IGNORECASE) for p in patterns) or (genre == "folk_trad" and genre_hubs.folk_said(name)):
             return genre
     v_str = (venue or "").lower()
     return next((g for anchor, g in MUSIC_VENUE_ANCHORS.items()
@@ -916,8 +914,8 @@ def title_or_venue_genre(name, venue=None):
 
 def infer_music_genre(name, venue=None, description=None, native_genre=None, category=None):
     """Music subgenre from a source's own genre tag, an anchor venue, title/description
-    keywords, then a venue default. Social-dance listings (swing, salsa, ballroom) only get a
-    genre from real evidence; everything else falls back to Rock & Indie."""
+    keywords, then a venue default. None when nothing says: the Music page files it under
+    "Other Live Music". (The guess was Rock & Indie until Dec 2026.)"""
     if native_genre:
         mapped = map_native_genre(native_genre)
         if mapped:
@@ -930,6 +928,8 @@ def infer_music_genre(name, venue=None, description=None, native_genre=None, cat
         if anchor in v_str:
             return g
     for genre, patterns in MUSIC_GENRE_RULES:
+        if genre == "folk_trad" and genre_hubs.folk_said(name, description):
+            return genre
         for p in patterns:
             if re.search(p, t_str, re.IGNORECASE):
                 return genre
@@ -944,7 +944,7 @@ def infer_music_genre(name, venue=None, description=None, native_genre=None, cat
     for v_prefix, g in MUSIC_VENUE_DEFAULTS.items():
         if v_prefix in v_str:
             return g
-    return "rock_indie"
+    return None
 
 
 MUSIC_CATEGORIES = ("music", "clubbing", "dance")

@@ -23,6 +23,7 @@ import camps
 import camps_hub
 import comedy_hub
 import dance_hub
+import genre_hubs
 import guide_hubs
 import film_hub
 import follow_pages
@@ -419,6 +420,16 @@ HUBS = {
         "subtitle": "Live jazz and blues sets at Village Vanguard, Blue Note, Smalls, Mezzrow, Birdland, Smoke, Ornithology, and more.",
         "badge": "JAZZ & BLUES", "query": "#cat=Music+%26+nightlife&q=jazz",
     },
+    "rock": {
+        "title": "Rock & Indie Shows in NYC", "niche": "rock", "limit": 1000,
+        "subtitle": "Indie, punk, metal, jam bands, and tributes, from Pianos, Gold Sounds, and Union Pool to Brooklyn Steel, Irving Plaza, and Madison Square Garden.",
+        "badge": "ROCK & INDIE", "query": "#cat=Music+%26+nightlife&q=rock",
+    },
+    "folk": {
+        "title": "Folk, Country & Irish Music in NYC", "niche": "folk", "limit": 1000,
+        "subtitle": "Bluegrass jams, honky-tonk, songwriters, and Irish sessions, at the Jalopy Theatre, Skinny Dennis, Sunny's Bar, and pubs across the city.",
+        "badge": "FOLK & COUNTRY", "query": "#cat=Music+%26+nightlife&q=folk",
+    },
     "film": {
         "title": "NYC Movie Showtimes & Film Screenings", "niche": "film", "style": "film",
         "limit": film_hub.CARD_LIMIT,
@@ -733,6 +744,8 @@ def matches_niche(niche, e):
         if cat in ("music", "clubbing") and any(v in venue for v in _JAZZ_VENUES):
             return True
         return bool(_JAZZ_RE.search(title)) or (genre == "jazz_blues" and cat in ("music", "clubbing"))
+    if niche in ("rock", "folk"):
+        return genre_hubs.belongs(niche, e)
     if niche == "film":
         if kids:
             return False
@@ -1004,7 +1017,7 @@ _CORE_NAV_SLUGS = (
 # Short names for other pages when they are the one open (the bar stays one row).
 _NAV_CURRENT_LABELS = {"tech": "Tech", "free": "Free", "today": "Today", "this-weekend": "This Weekend",
                        "free-this-weekend": "Free This Weekend", "privacy": "Privacy", "terms": "Terms",
-                       "support": "Help", "free-museum-days": "Free Museum Days", "exhibitions": "Exhibitions",
+                       "support": "Help", "free-museum-days": "Free Museum Days", "exhibitions": "Exhibitions", "rock": "Rock & Indie", "folk": "Folk & Country",
                        "venues": "Venues", "kids-family": "Kids & Family", "summer-camps": "Summer Camps",
                        "art": "Art", "board-games": "Board Games", "books": "Books & Poetry", "classical": "Classical",
                        "crafts": "Crafts", "dance": "Social Dance", "fitness": "Fitness", "food-drink": "Food & Drink",

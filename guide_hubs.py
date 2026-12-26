@@ -8,6 +8,7 @@ Also the site-wide list of guides by topic (GUIDE_GROUPS, the More menu) and whi
 import re
 from html import escape
 
+import genre_hubs
 import line_icons
 
 # (key, label, icon) by home-page category; the last is the catch-all
@@ -94,6 +95,15 @@ SPECS = {
         style_of=_by_title(("shoegaze", r"\b(shoegaze|noise rock)"), ("hardcore", r"\b(hardcore|emo|screamo)"), ("punk", r"\bpunk"),
                            ("metal", r"\b(metal|doom|thrash|sludge|grindcore|deathcore|stoner)")),
         style_title="Sound", accent="#b91c1c", glow="185,28,28", search="Bands, venues…", eyebrow="Loud and coming up", noun="shows"),
+    "rock": dict(
+        styles=genre_hubs.styles("rock"), style_of=genre_hubs.style_of("rock"),
+        style_title="Sound", accent="#c2410c", glow="249,115,22", search="Bands, venues…", eyebrow="Big shows & picks", noun="shows", unit="shows",
+        rooms=("madison square", "barclays", "radio city", "beacon theat", "brooklyn paramount", "terminal 5", "irving plaza", "webster hall", "brooklyn steel", "music hall of williamsburg",
+               "bowery ballroom", "forest hills", "prudential", "ubs arena", "sony hall", "gramercy", "kings theatre", "warsaw", "racket", "knockdown")),
+    "folk": dict(
+        styles=genre_hubs.styles("folk"), style_of=genre_hubs.style_of("folk"),
+        style_title="Style", accent="#4d7c0f", glow="132,204,22", search="Artists, sessions, bars…", eyebrow="Concerts coming up", noun="shows & sessions", unit="shows",
+        rooms=("jalopy", "skinny dennis", "sony hall", "city winery", "irish arts center", "town hall", "beacon theat", "carnegie", "brooklyn bowl", "bowery ballroom")),
     "jazz": dict(
         styles=(("blues", "Blues", "music"), ("latin", "Latin jazz", "music"), ("big", "Big band & swing", "music"), ("vocal", "Vocalists", "mic"), ("brunch", "Jazz brunch", "glass"), ("other", "Jazz", "music")),
         style_of=_by_title(("brunch", r"\bbrunch"), ("blues", r"\bblues"), ("latin", r"\b(latin|afro[- ]?cuban|bossa|brazil|salsa)"), ("big", r"\b(big band|orchestra|swing)"), ("vocal", r"\b(sings|vocal|singer)")),
@@ -200,7 +210,7 @@ GUIDE_GROUPS = (
                       ("neighborhoods", "Neighborhoods"), ("venues", "Venues"))),
     ("Boroughs", (("manhattan", "Manhattan"), ("brooklyn", "Brooklyn"), ("brooklyn-events-tonight", "Brooklyn tonight"), ("queens", "Queens"),
                   ("bronx", "The Bronx"), ("staten-island", "Staten Island"))),
-    ("Music", (("music", "Live music"), ("jazz", "Jazz & blues"), ("classical", "Classical & opera"), ("metal", "Metal & punk"), ("goth", "Goth & darkwave"),
+    ("Music", (("music", "Live music"), ("rock", "Rock & indie"), ("folk", "Folk, country & Irish"), ("jazz", "Jazz & blues"), ("classical", "Classical & opera"), ("metal", "Metal & punk"), ("goth", "Goth & darkwave"),
                ("latin", "Latin nights"), ("dance-parties", "Dance parties"), ("edm", "EDM, house & techno"),
                ("bollywood", "Bollywood & desi"), ("afrobeats", "Afrobeats & amapiano"))),
     ("Going out", (("comedy", "Comedy"), ("theater", "Theater"), ("karaoke", "Karaoke & open mics"), ("trivia", "Trivia nights"), ("board-games", "Games"),
@@ -222,10 +232,12 @@ RELATED = {
     "this-weekend": ("free-this-weekend", "highlights", "music", "markets-festivals", "kids-family", "exhibitions"),
     "free-this-weekend": ("this-weekend", "free", "free-museum-days", "markets-festivals", "outdoors", "kids-family"),
     "free": ("free-this-weekend", "free-museum-days", "talks", "run-clubs", "trivia", "kids-family"),
-    "music": ("jazz", "latin", "classical", "metal", "goth", "dance-parties"),
-    "jazz": ("music", "latin", "classical", "karaoke", "food-drink", "today"),
+    "music": ("rock", "jazz", "folk", "latin", "classical", "metal"),
+    "rock": ("metal", "music", "folk", "goth", "brooklyn-events-tonight", "this-weekend"),
+    "folk": ("music", "rock", "jazz", "dance", "karaoke", "this-weekend"),
+    "jazz": ("music", "latin", "classical", "folk", "food-drink", "today"),
     "classical": ("music", "jazz", "theater", "free", "talks", "highlights"),
-    "metal": ("goth", "music", "dance-parties", "brooklyn-events-tonight", "comedy", "this-weekend"),
+    "metal": ("goth", "rock", "dance-parties", "brooklyn-events-tonight", "comedy", "this-weekend"),
     "goth": ("metal", "dance-parties", "music", "lgbtq", "brooklyn-events-tonight", "this-weekend"),
     "latin": ("dance", "music", "dance-parties", "jazz", "lgbtq", "this-weekend"),
     "dance-parties": ("edm", "latin", "bollywood", "afrobeats", "dance", "lgbtq"),
@@ -265,7 +277,7 @@ _BLURBS = {
     "today": "Everything on today and tonight", "this-weekend": "Friday to Sunday, all five boroughs", "free-this-weekend": "No ticket needed",
     "free": "Concerts, talks, parks and more", "manhattan": "From the Village to Harlem", "brooklyn": "The next seven days", "brooklyn-events-tonight": "Shows and parties tonight",
     "queens": "Astoria to the Rockaways", "bronx": "Parks, concerts and culture", "staten-island": "Snug Harbor and beyond",
-    "music": "Concerts at rooms big and small", "jazz": "Tonight's sets, club by club", "classical": "Orchestras, recitals and opera", "metal": "Metal, punk and hardcore",
+    "music": "Concerts at rooms big and small", "rock": "Club gigs and arena tours", "folk": "Bluegrass, songwriters, sessions", "jazz": "Tonight's sets, club by club", "classical": "Orchestras, recitals and opera", "metal": "Metal, punk and hardcore",
     "goth": "Darkwave, industrial, post-punk", "latin": "Reggaeton, salsa, cumbia", "dance-parties": "Every club night, on a map", "edm": "Raves, club nights and DJ sets",
     "bollywood": "Desi parties and bhangra nights", "afrobeats": "Afrobeats, amapiano, day parties", "comedy": "Stand-up, improv and open mics",
     "theater": "Broadway, off-Broadway and deals", "karaoke": "Karaoke, open mics, poetry", "trivia": "Bar trivia every night", "board-games": "Board games, chess, tabletop",
@@ -277,7 +289,7 @@ _BLURBS = {
     "venues": "What's next at each place", "neighborhoods": "This week, area by area",
 }
 _ICONS = {"today": "moon", "this-weekend": "calendar", "free-this-weekend": "ticket", "free": "spark", "manhattan": "museum", "brooklyn": "wave", "brooklyn-events-tonight": "moon", "queens": "pin",
-          "bronx": "museum", "staten-island": "wave", "music": "music", "jazz": "music", "classical": "music", "metal": "music", "goth": "music", "latin": "music", "dance-parties": "music", "edm": "music", "bollywood": "people", "afrobeats": "spark", "comedy": "mic", "theater": "ticket",
+          "bronx": "museum", "staten-island": "wave", "music": "music", "rock": "music", "folk": "music", "jazz": "music", "classical": "music", "metal": "music", "goth": "music", "latin": "music", "dance-parties": "music", "edm": "music", "bollywood": "people", "afrobeats": "spark", "comedy": "mic", "theater": "ticket",
           "karaoke": "mic", "trivia": "dice", "board-games": "dice", "dance": "people", "lgbtq": "people", "food-drink": "glass", "exhibitions": "palette", "free-museum-days": "museum", "art": "palette", "film": "film",
           "books": "book", "talks": "people", "tech": "laptop", "fitness": "ball", "classes": "ball", "run-clubs": "ball", "outdoors": "tree", "crafts": "palette", "markets-festivals": "bag", "kids-family": "balloon",
           "summer-camps": "tree", "highlights": "star", "venues": "ticket", "neighborhoods": "pin"}

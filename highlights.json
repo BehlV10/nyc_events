@@ -12631,5 +12631,65 @@
     "start_date": "2026-12-26",
     "expires": "2026-12-26",
     "note": "Kick off the first night of Kwanzaa with a free neighborhood gathering celebrating Umoja (Unity) on Staten Island."
+  },
+  {
+    "id": "dec26-boxing-day-contra-dance",
+    "match": {
+      "name_contains": "boxing day contra dance",
+      "venue_contains": "the church of the village"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-26",
+    "expires": "2026-12-26",
+    "note": "A Boxing Day contra dance, a festive way to dance off the Christmas leftovers with a crowd."
+  },
+  {
+    "id": "dec26-the-world-famous-harlem",
+    "match": {
+      "name_contains": "the world famous harlem gospel choir",
+      "venue_contains": "sony hall"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-26",
+    "expires": "2026-12-26",
+    "note": "The World Famous Harlem Gospel Choir brings its Christmas show to Sony Hall, a live gospel night for one more dose of holiday spirit."
+  },
+  {
+    "id": "dec26-big-shrimp-visions-album",
+    "match": {
+      "name_contains": "big shrimp",
+      "venue_contains": "mercury lounge"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-26",
+    "expires": "2026-12-26",
+    "note": "Big Shrimp celebrates the release of their album *Visions* at one of the Lower East Side's classic small rooms."
+  },
+  {
+    "id": "dec26-krismuss-skate-and-dance",
+    "match": {
+      "name_contains": "krismuss skate and dance party",
+      "venue_contains": "xanadu"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-26",
+    "expires": "2026-12-26",
+    "note": "A holiday-themed roller skate and dance party, for anyone who wants something more active than the couch tonight."
+  },
+  {
+    "id": "dec26-birding-winter-waterfowl",
+    "match": {
+      "name_contains": "birding",
+      "venue_contains": "van cortlandt nature center"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-26",
+    "expires": "2026-12-26",
+    "note": "A free NYC Parks walk looking for the ducks and other waterbirds that spend the winter in Van Cortlandt Park."
   }
 ]

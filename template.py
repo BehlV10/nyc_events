@@ -61,6 +61,7 @@ from scrapers import (
 from holiday_themes import HOLIDAYS, HOLIDAY_KEYS, greeting_html, holiday_calendar, holiday_on, holiday_theme_css
 from lgbtq import is_lgbtq_event
 import follow_pages
+import genre_hubs
 import hosts
 import near_copies
 from newsletter import PAGE_SLUG as NEWSLETTER_SLUG, newsletter_signup_html
@@ -4196,7 +4197,7 @@ def event_genre(e):
             # Feeds file whole rosters under Rock/Pop (Ticketmaster's "Lisa Fischer featuring Orrin
             # Evans Trio" at Birdland, Dice's "Gotham Jazz"): the title or a jazz/classical club wins.
             g = title_or_venue_genre(e.get("name"), e.get("venue")) or g
-        e["_genre"] = g
+        e["_genre"] = genre_hubs.tidy(e, g)
     return e["_genre"]
 
 
