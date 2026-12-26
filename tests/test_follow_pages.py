@@ -55,6 +55,8 @@ def build(d, results=None):
     dated, _tba, _ongoing = template.group_by_date(results or feed())
     venues = V.venue_index(dated, known=os.path.join(d, "no-such-file"))
     groups = hosts.group_index(dated, venues)
+    if results:   # and a group we know that has nothing coming up (hosts.with_quiet)
+        groups["old-town-pogo"] = {"slug": "old-town-pogo", "name": "Old Town PoGO", "url": "", "line": "Pokémon GO group · Old Town", "events": [], "also": ["oldtown-pogo"]}
     pages = event_pages.event_page_index(dated)
     event_pages.tag_pages([e for _d, evs in dated for e in evs], pages)
     hoods = N.neighborhood_index(dated)
@@ -168,11 +170,18 @@ class Groups(unittest.TestCase):
 
     def test_groups_are_in_the_search_and_have_their_events(self):
         got = {g[0]: g for g in self.read("my-venues", "places.json")["g"]}
-        self.assertEqual(sorted(got), ["boardgame-icebreakers", "mew-york-city"], "a host that is a venue isn't a group")
+        self.assertEqual(sorted(got), ["boardgame-icebreakers", "mew-york-city", "old-town-pogo"], "a host that is a venue isn't a group")
         self.assertEqual(got["boardgame-icebreakers"][1:], ["Board Game Icebreakers", "Group · at The Hugh", 2, "https://www.meetup.com/boardgame-icebreakers/"])
         g = self.read("my-venues", "groups", f"{F.group_file('mew-york-city')}.json")["mew-york-city"]
         self.assertEqual((g["name"], [r["n"] for r in g["rows"]]), ("Mew York City", ["Raid Hour"]))
         self.assertEqual(json.loads(g["rows"][0]["gr"]), [["mew-york-city", "Mew York City"]])
+
+    def test_a_group_with_nothing_coming_up_can_be_found_and_followed(self):
+        got = {g[0]: g for g in self.read("my-venues", "places.json")["g"]}
+        self.assertEqual(got["old-town-pogo"][1:], ["Old Town PoGO", "Pokémon GO group · Old Town", 0, ""])
+        self.assertNotIn("g:old-town-pogo", self.read("my-venues", "whats-on.json"))
+        for slug in ("old-town-pogo", "oldtown-pogo"):
+            self.assertEqual(self.read("my-venues", "groups", f"{F.group_file(slug)}.json")[slug], {"name": "Old Town PoGO", "url": "", "n": 0, "rows": []})
 
     def test_a_venues_events_say_what_kind_they_are(self):
         rows = self.read("venues", "the-hugh", "next.json")["rows"]
@@ -331,6 +340,8 @@ class InBrowser(unittest.TestCase):
         w = r["wider"]
         self.assertEqual(w["panel"], {"text": "Hosted by Board Game Icebreakers♡ Follow", "now": "♥ Following"}, r)
         self.assertEqual(w["found"], ["Mew York City"], r)
+        self.assertEqual(w["quiet"], {"found": ["Old Town PoGO | Pokémon GO group · Old Town · nothing listed right now"], "chip": "Old Town PoGOnone listed",
+                                      "says": "Nothing listed right now. It stays on your list, and new dates show up here.", "overflow": 0}, r)
         self.assertEqual(w["rows"], {"a": ["Midtown East"], "v": ["The Hugh"], "g": ["Board Game Icebreakers", "Mew York City"]}, r)
         self.assertEqual(w["all"], ["Board Game Night", "Stand-Up Hour", "Quiz of the Year", "Raid Hour", "Board Game Night"], r)
         self.assertEqual(w["kinds"], ["Everything", "Trivia & games 3", "Comedy 1"], r)

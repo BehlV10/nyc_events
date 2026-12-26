@@ -1726,8 +1726,9 @@ def remove_redirected_folders(base_dir):
     return removed
 
 
-def write_seo_files(base_dir, dated, total_events, n_sources, site_url=None, venues=None, nights=None):
-    """Write hub pages, sitemap.xml, robots.txt, and llms.txt into base_dir."""
+def write_seo_files(base_dir, dated, total_events, n_sources, site_url=None, venues=None, nights=None, sources=None):
+    """Write hub pages, sitemap.xml, robots.txt, and llms.txt into base_dir. `sources`: the scraped sources, for the groups that
+    have nothing coming up (tests, with made-up events, leave it out)."""
     import venue_pages
     from export_feeds import write_page_feeds
 
@@ -1766,7 +1767,10 @@ def write_seo_files(base_dir, dated, total_events, n_sources, site_url=None, ven
     try:  # /my-venues/ and the follow buttons' files, from the two sets of pages above
         import follow_pages
         import hosts
-        written.extend(follow_pages.write_follow_pages(base_dir, venues, hoods, site_url, hosts.group_index(dated, venues)))
+        groups = hosts.group_index(dated, venues)
+        if sources is not None:
+            groups = hosts.with_quiet(groups, venues, sources, datetime.now(EASTERN).date().isoformat())
+        written.extend(follow_pages.write_follow_pages(base_dir, venues, hoods, site_url, groups))
     except Exception as e:  # noqa: BLE001 - following is extra too
         print(f"Warning: failed to write the follow pages: {e}")
     try:  # one page per event for Google's event results (the cards still link to each source)

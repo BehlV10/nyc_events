@@ -169,6 +169,12 @@ w.panel = await run("({ text: document.querySelector('.ev-host').textContent })"
 await run("nycFollow.add('v:the-hugh', 'The Hugh', ''); nycFollow.add('a:east-midtown-turtle-bay', 'Midtown East', '')");
 await go("my-venues/"); await run("document.getElementById('mv-open').click(); (() => { const i = document.getElementById('mv-find'); i.value = 'mew york'; i.dispatchEvent(new Event('input')); })()"); await until("document.querySelector('#mv-hits .fol')");
 w.found = await run("[...document.querySelectorAll('#mv-hits b')].map(e => e.textContent)"); await run("document.querySelector('#mv-hits .fol').click(); document.getElementById('mv-shut').click()"); await sleep(700);
+// A group with nothing coming up: found by its name or what it is, and it stays on the list
+const look = q => run(`(() => { const i = document.getElementById('mv-find'); i.value = '${q}'; i.dispatchEvent(new Event('input')); })()`).then(() => sleep(300));
+await run("document.getElementById('mv-open').click()"); await look("old town pokemon"); w.quiet = { found: await run("[...document.querySelectorAll('#mv-hits li')].map(e => e.querySelector('b').textContent + ' | ' + e.querySelector('small').textContent)") };
+await look("old town"); await shot("quiet-phone"); await run("document.querySelector('#mv-hits .fol').click()"); await until("document.querySelector('.mv-place.quiet')"); await sleep(300);
+w.quiet.chip = await run("document.querySelector('.mv-place.quiet button').textContent"); w.quiet.says = await run("[...document.querySelectorAll('#mv-places li')].find(e => e.textContent.includes('Old Town')).querySelector('small').textContent"); w.quiet.overflow = await run("document.documentElement.scrollWidth - innerWidth");
+await run("nycFollow.remove('g:old-town-pogo'); document.getElementById('mv-shut').click()"); await sleep(300);
 w.rows = Object.fromEntries(await Promise.all(["a", "v", "g"].map(async t => [t, await run(row(t))]))); w.all = await run(listed);
 await run(`${hugh}.click()`); w.kinds = await run("[...document.querySelectorAll('#mv-only-kinds .chip')].map(e => e.textContent)");
 await run("document.querySelector('[data-kind-of=comedy]').click()"); await sleep(200); w.chip = await run(`${hugh}.textContent.replace(/\\d+$/, '')`); await run(`${hugh}.click()`); w.comedy = await run(listed);
