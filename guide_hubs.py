@@ -204,7 +204,7 @@ GUIDE_GROUPS = (
                ("latin", "Latin nights"), ("dance-parties", "Dance parties"), ("edm", "EDM, house & techno"),
                ("bollywood", "Bollywood & desi"), ("afrobeats", "Afrobeats & amapiano"))),
     ("Going out", (("comedy", "Comedy"), ("theater", "Theater"), ("karaoke", "Karaoke & open mics"), ("trivia", "Trivia nights"), ("board-games", "Games"),
-                   ("dance", "Social dance"), ("lgbtq", "LGBTQ+"), ("food-drink", "Food & drink"), ("restaurants", "Restaurants"))),
+                   ("dance", "Social dance"), ("lgbtq", "LGBTQ+"), ("food-drink", "Food & drink"))),
     ("Arts & ideas", (("exhibitions", "Exhibitions"), ("free-museum-days", "Free museum days"), ("art", "Art events"), ("film", "Film"), ("books", "Books & poetry"),
                       ("talks", "Talks & lectures"), ("tech", "Tech & startups"))),
     ("Active & hands-on", (("fitness", "Fitness"), ("run-clubs", "Run clubs"), ("outdoors", "Outdoors"), ("crafts", "Crafts & workshops"),
@@ -240,8 +240,7 @@ RELATED = {
     "board-games": ("trivia", "karaoke", "crafts", "comedy", "tech", "free"),
     "dance": ("dance-parties", "latin", "fitness", "music", "lgbtq", "this-weekend"),
     "lgbtq": ("dance-parties", "comedy", "theater", "karaoke", "dance", "this-weekend"),
-    "food-drink": ("restaurants", "markets-festivals", "crafts", "trivia", "jazz", "this-weekend", "free"),
-    "restaurants": ("food-drink", "neighborhoods", "markets-festivals", "jazz", "theater", "this-weekend"),
+    "food-drink": ("markets-festivals", "crafts", "trivia", "jazz", "this-weekend", "free"),
     "art": ("exhibitions", "free-museum-days", "talks", "crafts", "film", "free"),
     "books": ("talks", "karaoke", "art", "film", "free", "crafts"),
     "talks": ("books", "art", "tech", "exhibitions", "free", "classical"),
@@ -269,7 +268,7 @@ _BLURBS = {
     "goth": "Darkwave, industrial, post-punk", "latin": "Reggaeton, salsa, cumbia", "dance-parties": "Every club night, on a map", "edm": "Raves, club nights and DJ sets",
     "bollywood": "Desi parties and bhangra nights", "afrobeats": "Afrobeats, amapiano, day parties", "comedy": "Stand-up, improv and open mics",
     "theater": "Broadway, off-Broadway and deals", "karaoke": "Karaoke, open mics, poetry", "trivia": "Bar trivia every night", "board-games": "Board games, chess, tabletop",
-    "dance": "Salsa, swing, tango socials", "lgbtq": "Drag, parties and community", "food-drink": "Tastings, classes and dinners", "restaurants": "Michelin stars on a map", "exhibitions": "Every show on view now",
+    "dance": "Salsa, swing, tango socials", "lgbtq": "Drag, parties and community", "food-drink": "Tastings, classes and dinners", "exhibitions": "Every show on view now",
     "free-museum-days": "Which museums are free, and when", "art": "Openings, tours and talks", "film": "Showtimes and special screenings", "books": "Readings and author talks",
     "talks": "Lectures, panels and debates", "tech": "Meetups, demos and hackathons", "fitness": "Yoga, runs and workouts", "run-clubs": "Group runs and races",
     "outdoors": "Hikes, birding and kayaking", "crafts": "Pottery, knitting, printmaking", "markets-festivals": "Fleas, greenmarkets and fairs", "kids-family": "Storytimes, shows and museum days",
@@ -278,7 +277,7 @@ _BLURBS = {
 }
 _ICONS = {"today": "moon", "this-weekend": "calendar", "free-this-weekend": "ticket", "free": "spark", "manhattan": "museum", "brooklyn": "wave", "brooklyn-events-tonight": "moon", "queens": "pin",
           "bronx": "museum", "staten-island": "wave", "music": "music", "jazz": "music", "classical": "music", "metal": "music", "goth": "music", "latin": "music", "dance-parties": "music", "edm": "music", "bollywood": "people", "afrobeats": "spark", "comedy": "mic", "theater": "ticket",
-          "karaoke": "mic", "trivia": "dice", "board-games": "dice", "dance": "people", "lgbtq": "people", "food-drink": "glass", "restaurants": "star", "exhibitions": "palette", "free-museum-days": "museum", "art": "palette", "film": "film",
+          "karaoke": "mic", "trivia": "dice", "board-games": "dice", "dance": "people", "lgbtq": "people", "food-drink": "glass", "exhibitions": "palette", "free-museum-days": "museum", "art": "palette", "film": "film",
           "books": "book", "talks": "people", "tech": "laptop", "fitness": "ball", "run-clubs": "ball", "outdoors": "tree", "crafts": "palette", "markets-festivals": "bag", "kids-family": "balloon",
           "summer-camps": "tree", "highlights": "star", "venues": "ticket", "neighborhoods": "pin"}
 
@@ -325,7 +324,7 @@ def neighborhoods_button_html(active=False):
 def my_venues_link_html(prefix="../", active=False):
     """The blue Following button that goes beside Neighborhoods, in the top bar and at the top of the More menu."""
     here = ' active" aria-current="page"' if active else '"'
-    return f'<a href="{prefix}my-venues/" class="following-btn{here}>Following</a>'
+    return f'<a href="{prefix}following/" class="following-btn{here}>Following</a>'
 
 
 def neighborhoods_menu_html(prefix="../"):
@@ -348,5 +347,5 @@ def more_menu_html(prefix="../", active=None):
     return ('<button type="button" class="hub-more-btn" popovertarget="hub-more" aria-haspopup="true">More<span aria-hidden="true"> ▾</span></button>'
             f'<div class="hub-more-panel" id="hub-more" popover><p class="hub-more-head"><strong>All guides</strong>'
             '<button type="button" class="hub-more-hoods" popovertarget="hood-menu">Neighborhoods</button>'
-            f'{my_venues_link_html(prefix, active == "my-venues")}<button type="button" popovertarget="hub-more" popovertargetaction="hide" aria-label="Close">✕</button></p>'
+            f'{my_venues_link_html(prefix, active == "following")}<button type="button" popovertarget="hub-more" popovertargetaction="hide" aria-label="Close">✕</button></p>'
             f'<div class="hub-more-grid">{groups}</div></div>{neighborhoods_menu_html(prefix)}')

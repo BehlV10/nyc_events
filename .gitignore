@@ -23,6 +23,7 @@ __pycache__/
 /venues/
 /e/
 /neighborhoods/
+/following/
 /my-venues/
 /night/
 /weekdays/
@@ -67,7 +68,7 @@ __pycache__/
 /holiday/
 /art/
 /food-drink/
-/restaurants/
+/michelin/
 /trivia/
 /talks/
 

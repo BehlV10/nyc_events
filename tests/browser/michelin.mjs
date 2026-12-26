@@ -1,11 +1,11 @@
-// Headless-Chrome check of /restaurants/ (restaurants.py): the filters, the search box and Near me.
-//   node tests/browser/restaurants.mjs <chrome> <page url> <cdp_port>
+// Headless-Chrome check of /michelin/ (michelin.py): the filters, the search box and Near me.
+//   node tests/browser/michelin.mjs <chrome> <page url> <cdp_port>
 // The map library may not load where there's no internet, so this reads the list, which has to work without it.
 import { spawn } from "node:child_process";
 
 const [,, chromePath, url, port] = process.argv;
 const chrome = spawn(chromePath, ["--headless=new", "--no-sandbox", `--remote-debugging-port=${port}`,
-  `--user-data-dir=${process.env.TMPDIR || "/tmp"}/restaurants-${port}`, "--no-first-run", "about:blank"], { stdio: "ignore" });
+  `--user-data-dir=${process.env.TMPDIR || "/tmp"}/michelin-${port}`, "--no-first-run", "about:blank"], { stdio: "ignore" });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const done = (out, code = 0) => { console.log(JSON.stringify(out)); chrome.kill(); process.exit(code); };
 setTimeout(() => done({ error: "timeout" }, 1), 50000);
@@ -34,15 +34,16 @@ await send("Page.enable");
 await send("Runtime.enable");
 await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
 await send("Browser.grantPermissions", { permissions: ["geolocation"] });
-await send("Emulation.setGeolocationOverride", { latitude: 40.7681, longitude: -73.9819, accuracy: 10 });   // Columbus Circle
+await send("Emulation.setGeolocationOverride", { latitude: 40.7596, longitude: -73.8300, accuracy: 10 });   // Main Street, Flushing
 await send("Page.navigate", { url });
 for (let i = 0; i < 60 && !(await run("document.readyState === 'complete' && !!document.getElementById('r-lists')")); i++) await sleep(250);
 const out = { start: await run(`${shown}.length`) };
-await press("michelin"); out.michelin = await run(`${shown}.length`);
+await press("bib"); out.all = await run(`${shown}.length`);
+await press("starred"); out.starred = await run(`${shown}.length`);
 await press("3"); out.three = await run(`${shown}.length`);
-await press("3"); await press("michelin");
+await press("bib");   // clears the stars
 const type = t => run(`(() => { const f = document.getElementById('r-find'); f.value = '${t}'; f.dispatchEvent(new Event('input')); })()`);
-await type("bernardin"); out.found = await run(`${shown}.map(e => e.querySelector('h3').textContent)`);
+await type("jiang nan"); out.found = await run(`${shown}.map(e => e.querySelector('p').textContent.split(" · ").pop()).sort()`);
 await type("");
 await run("document.getElementById('dp-near').click()"); await sleep(800);
 out.near = await run(`({ n: ${shown}.length, first: ${shown}[0].querySelector('h3').textContent, miles: ${shown}.map(e => e._mi) })`);

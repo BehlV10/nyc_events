@@ -1004,7 +1004,7 @@ _CORE_NAV_SLUGS = (
 _NAV_CURRENT_LABELS = {"tech": "Tech", "free": "Free", "today": "Today", "this-weekend": "This Weekend",
                        "free-this-weekend": "Free This Weekend", "privacy": "Privacy", "terms": "Terms",
                        "support": "Help", "free-museum-days": "Free Museum Days", "exhibitions": "Exhibitions",
-                       "venues": "Venues", "restaurants": "Restaurants", "kids-family": "Kids & Family", "summer-camps": "Summer Camps",
+                       "venues": "Venues", "kids-family": "Kids & Family", "summer-camps": "Summer Camps",
                        "art": "Art", "board-games": "Board Games", "books": "Books & Poetry", "classical": "Classical",
                        "crafts": "Crafts", "dance": "Social Dance", "fitness": "Fitness", "food-drink": "Food & Drink",
                        "goth": "Goth & Darkwave", "holiday": "Holiday", "jazz": "Jazz & Blues", "karaoke": "Karaoke & Open Mics",
@@ -1619,7 +1619,7 @@ def guide_paths(exclude=()):
     """The home page, every guide and the site's own pages, for the sitemap. exclude: hub slugs left out
     (thin pages, see is_thin). Venue, neighborhood and event pages are added by write_seo_files."""
     paths = [""] + [f"{s}/" for s in HUBS if s not in exclude and not HUBS[s].get("canonical")]
-    paths += [f"{newsletter.PAGE_SLUG}/", f"{GUIDE_SLUG}/", "free-museum-days/", "exhibitions/", "restaurants/"]
+    paths += [f"{newsletter.PAGE_SLUG}/", f"{GUIDE_SLUG}/", "free-museum-days/", "exhibitions/"]
     return paths + [f"{p}/" for p in policy_pages.PAGES]
 
 
@@ -1669,7 +1669,6 @@ def build_llms_txt(total_events, n_sources, site_url=None, exclude=()):
 ## Guides
 {hubs}
 - [Art Exhibitions in NYC]({page_url('exhibitions/', site_url)}): every museum and gallery show on view now and opening soon, with dates, neighborhoods, hours and opening receptions.
-- [Michelin-Starred Restaurants in NYC]({page_url('restaurants/', site_url)}): every starred restaurant in the five boroughs on a map, with stars, food, neighborhood and address.
 - [Free Museum Days in NYC]({page_url('free-museum-days/', site_url)}): every free and pay-what-you-wish museum day this month and next, and who each is free for (NYC/NY State residents, students, kids, library card, Bank of America, SNAP/EBT, military).
 """
 
@@ -1765,7 +1764,7 @@ def write_seo_files(base_dir, dated, total_events, n_sources, site_url=None, ven
         place_sitemap = list(place_sitemap) + hood_sitemap
     except Exception as e:  # noqa: BLE001 - neighbourhood pages are extra; never block the hubs
         print(f"Warning: failed to write neighborhood pages: {e}")
-    try:  # /my-venues/ and the follow buttons' files, from the two sets of pages above
+    try:  # /following/ and the follow buttons' files, from the two sets of pages above
         import follow_pages
         import hosts
         groups = hosts.group_index(dated, venues)
@@ -1839,16 +1838,16 @@ def write_seo_files(base_dir, dated, total_events, n_sources, site_url=None, ven
         written.append(path)
     except Exception as e:  # noqa: BLE001
         print(f"Warning: failed to write the free museum days page: {e}")
-    try:  # hand-kept list (restaurants.json); a bad edit there must not block the build
-        import restaurants
-        os.makedirs(os.path.join(base_dir, restaurants.SLUG), exist_ok=True)
-        path = os.path.join(base_dir, restaurants.SLUG, "index.html")
-        html = restaurants.render(site_url)
+    try:  # hand-kept list (michelin.json), not linked or in the sitemap; a bad edit there must not block the build
+        import michelin
+        os.makedirs(os.path.join(base_dir, michelin.SLUG), exist_ok=True)
+        path = os.path.join(base_dir, michelin.SLUG, "index.html")
+        html = michelin.render(site_url)
         with open(path, "w", encoding="utf-8") as f:
             f.write(html)
         written.append(path)
     except Exception as e:  # noqa: BLE001
-        print(f"Warning: failed to write the restaurants page: {e}")
+        print(f"Warning: failed to write the michelin page: {e}")
     try:  # museum and gallery pages, read at most every 20 hours (exhibitions.json keeps each venue's last good list)
         import exhibitions
         exhibitions.refresh()

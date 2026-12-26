@@ -1,0 +1,112 @@
+"""/michelin/ (michelin.py): the hand-kept list stays well formed, and the page works in a browser."""
+import functools
+import http.server
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import threading
+import unittest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+import guide_hubs  # noqa: E402
+import nyc_geo  # noqa: E402
+import michelin as R  # noqa: E402
+import seo  # noqa: E402
+
+SITE = "https://nycfunevents.com"
+
+
+class Data(unittest.TestCase):
+    def setUp(self):
+        self.data = R.load()
+        self.all = R.with_branches(self.data["bib"]) + self.data["starred"] + self.data["famous"]
+
+    def test_every_place_is_whole_and_in_its_borough(self):
+        for r in self.all:
+            self.assertTrue(r["name"] and r["food"] and r["area"] and r["addr"], r)
+            self.assertEqual(nyc_geo.borough_at(*r["ll"]), r["boro"], r)
+            self.assertNotRegex(json.dumps(r), r"<|\|", r)
+
+    def test_kinds(self):
+        self.assertTrue(all(2020 < r["year"] <= self.data["guide"] for r in self.data["bib"]))
+        self.assertTrue(all(r["stars"] in (1, 2, 3) for r in self.data["starred"]))
+        self.assertTrue(all(r["readers"] >= self.data["min_readers"] for r in self.data["famous"]))
+
+    def test_no_place_twice(self):
+        places = [(r["name"], r["addr"]) for r in self.all]
+        self.assertEqual(len(places), len(set(places)))
+
+
+class Page(unittest.TestCase):
+    def test_page(self):
+        html = R.render(SITE)
+        data = R.load()
+        self.assertEqual(html.count('data-kind="bib"'), len(R.with_branches(data["bib"])))
+        self.assertEqual(html.count('data-kind="starred"'), len(data["starred"]))
+        self.assertEqual(html.count('data-kind="famous"'), len(data["famous"]))
+        self.assertIn("List_of_Michelin-starred_restaurants_in_New_York_City", html)
+        self.assertIn("We aren't connected with Michelin", html)
+
+    def test_other_locations_say_where_the_award_is(self):
+        html = R.render(SITE)
+        self.assertRegex(html, r"Another location</span>.{0,60}</div><h3>Jiang Nan</h3><p>Chinese · Chinatown · 103 Bowery</p>"
+                               r"<p>The Bib Gourmand is for the one at 133-42 39th Avenue, Flushing.</p>")
+
+    def test_names_are_escaped(self):
+        data = R.load()
+        data["bib"] = [dict(data["bib"][0], name="<b>x</b> & Co")]
+        self.assertNotIn("<b>x</b>", R.render(SITE, data))
+
+    def test_not_linked_or_indexed(self):
+        self.assertIn('content="noindex, follow"', R.render(SITE))
+        self.assertNotIn("michelin/", seo.guide_paths())
+        self.assertNotIn("/michelin/", guide_hubs.more_menu_html("../") + seo.build_llms_txt(100, 10, SITE))
+
+
+class InBrowser(unittest.TestCase):
+    """tests/browser/michelin.mjs. Skipped without node or Chrome."""
+
+    def test_filters_and_near_me(self):
+        from test_hub_filters_browser import _chrome, _free_port
+        chrome, node = _chrome(), shutil.which("node")
+        if not (chrome and node):
+            self.skipTest("needs node and Chrome")
+        with tempfile.TemporaryDirectory() as d:
+            os.makedirs(os.path.join(d, "michelin"))
+            with open(os.path.join(d, "michelin", "index.html"), "w", encoding="utf-8") as f:
+                f.write(R.render(SITE))
+            handler = type("Quiet", (http.server.SimpleHTTPRequestHandler,), {"log_message": lambda *a: None})
+            httpd = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(handler, directory=d))
+            threading.Thread(target=httpd.serve_forever, daemon=True).start()
+            try:
+                proc = subprocess.run([node, os.path.join(ROOT, "tests", "browser", "michelin.mjs"), chrome,
+                                       f"http://127.0.0.1:{httpd.server_address[1]}/michelin/", str(_free_port())],
+                                      capture_output=True, text=True, timeout=60)
+            finally:
+                httpd.shutdown()
+                httpd.server_close()
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        r = json.loads(proc.stdout.strip().splitlines()[-1])
+        data = R.load()
+        bibs = len(R.with_branches(data["bib"]))
+        self.assertEqual(r["errors"], [], r)
+        self.assertEqual(r["start"], bibs, r)
+        self.assertEqual(r["all"], bibs + len(data["starred"]) + len(data["famous"]), r)
+        self.assertEqual(r["starred"], len(data["starred"]), r)
+        self.assertEqual(r["three"], sum(x["stars"] == 3 for x in data["starred"]), r)
+        self.assertEqual(r["found"], ["103 Bowery", "133-42 39th Avenue", "Thomson Avenue"], r)
+        self.assertEqual(r["near"]["n"], bibs, r)
+        self.assertEqual(r["near"]["miles"], sorted(r["near"]["miles"]), r)
+        self.assertIn(r["near"]["first"], ("CheLi", "Jiang Nan", "Alley 41"), r)
+        self.assertEqual(r["off"], [bibs, ""], r)
+        self.assertLessEqual(r["overflow"], 0, r)
+
+
+if __name__ == "__main__":
+    unittest.main()
