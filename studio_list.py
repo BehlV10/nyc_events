@@ -5,6 +5,17 @@ import re
 
 import nyc_geo
 
+CITIES = (("manhattan", "Manhattan"), ("brooklyn", "Brooklyn"), ("queens", "Queens"), ("bronx", "The Bronx"), ("staten_island", "Staten Island"))
+# How people type a brand when it isn't how the studio writes it
+ALIASES = {"CycleBar": "cycle bar", "CorePower Yoga": "core power cpy", "[solidcore]": "solid core", "SoulCycle": "soul cycle", "JETSET Pilates": "jet set", "BODYROK – Chelsea": "body rok bodyrock",
+           "BODYROK – Downtown Brooklyn": "body rok bodyrock", "New York Pilates": "nyp", "Physique 57": "physique57 p57", "SotoMethod": "soto method", "Body & Pole": "body and pole dance", "BollyX – Chelsea": "bolly x bollywood dance fitness", "Steps on Broadway": "steps nyc",
+           "305 Fitness": "305fitness", "Fhitting Room": "fitting room", "Movement": "the cliffs climbing"}
+# /classes/, in this city's words
+PAGE = {"title": "NYC Classes Today: Dance, Yoga, Pilates, Cycling & Strength",
+        "description": "Dance, yoga, Pilates, cycling and strength classes in New York City by day and time, at {n} studios including Barry's, SoulCycle, SLT, CorePower Yoga and "
+                       "Steps on Broadway. Follow the locations you go to and their classes show up in your feed.",
+        "list": "New York City dance and workout studios", "place": "Borough", "what": "dance, yoga, Pilates, cycling and strength classes"}
+
 STATE = "NY"
 BRAND_PAGES = {"corepower": "https://www.corepoweryoga.com/yoga-studios/ny/new-york-city/"}
 
@@ -16,6 +27,19 @@ def near(lat, lng):
 
 def city_key(city, address="", lat=None, lng=None):
     return nyc_geo.borough_at(float(lat), float(lng)) or "other"
+
+
+def hood_of(lat, lng):
+    import neighborhood_pages as NP
+    return next((NP.area_info(a)["name"] for a in NP.areas_of({}, {"lat": lat, "lng": lng}) if NP.area_info(a)), "")
+
+
+def event_place(e):
+    """(borough, neighborhood) of a class that's on the calendar, ("", "") outside the city or when we can't tell."""
+    import neighborhood_pages as NP
+    import template
+    city = template._event_city(e.get("venue"), e.get("_source_venue"), event=e)
+    return (city, next(iter(NP.area_names(e)), "")) if city in dict(CITIES) else ("", "")
 
 
 def address_of(street, town, lat, lng):
@@ -159,6 +183,15 @@ SINGLES = (
      "https://bodyandpole.com/training-schedule/", "healcode", "4195090b9d5"),
     ("Trooper Fitness", "Strength & HIIT studio", "strength class", "226 East 54th Street, New York", "manhattan", (40.75802, -73.96835),
      "https://trooperfitness.com/classes/class-schedule/", "healcode", "93209933eca3"),
+    ("Steps on Broadway", "Dance studio", "dance class", "2121 Broadway, New York", "manhattan", (40.78035, -73.98158),
+     "https://www.stepsnyc.com/classes/schedule/", "healcode", "001574820e76"),
+    ("Gibney – Dance classes", "Dance studio", "dance class", "280 Broadway, New York", "manhattan", (40.71439, -74.00604),
+     "https://gibneydance.org/classes/", "healcode", "4c10831d8ec"),
+    ("Mark Morris Dance Center – Classes", "Dance studio", "dance class", "3 Lafayette Avenue, Brooklyn", "brooklyn", (40.68679, -73.97889),
+     "https://markmorrisdancegroup.org/dance-center/adult-classes/", "healcode", "c246238a5da"),
+    # BollyX's finder, by Google's number for the city, and what it calls the place
+    ("BollyX – Chelsea", "Bollywood dance fitness", "dance class", "430 West 25th Street, New York", "manhattan", (40.74834, -74.00191),
+     "https://bollyx.com/classes-and-events/", "bollyx", ("ChIJOwg_06VPwokRYv534QaPC8g", "Chelsea Recreation Center")),
 )
 
 
@@ -176,6 +209,9 @@ DIRECTORY = (
     ("TMPL – Avenue A", "Health club", "28-30 Avenue A, New York", "manhattan", _TMPL + "tmpl-avenue-a"),
     ("TMPL – Astor Place", "Health club", "4 Astor Place, New York", "manhattan", _TMPL + "tmpl-astor-place"),
     ("TMPL – 53rd & Lexington", "Health club", "155 E 53rd St, New York", "manhattan", _TMPL + "tmpl-lexington"),
+    ("Broadway Dance Center", "Dance studio", "322 W 45th St, New York", "manhattan", "https://broadwaydancecenter.com/schedule"),
+    ("Peridance Center", "Dance studio", "126 E 13th St, New York", "manhattan", "https://www.peridance.com/open-classes"),
+    ("Ailey Extension", "Dance studio", "405 W 55th St, New York", "manhattan", "https://ailey.org/classes"),
     ("Mercedes Club", "Health club", "550 W 54th St, New York", "manhattan", "https://www.themercedesclub.com/"),
     ("Chelsea Piers Fitness – Chelsea", "Health club", "Pier 60, New York", "manhattan", "https://www.chelseapiers.com/fitness/classes/schedule"),
     ("Chelsea Piers Fitness – Downtown Brooklyn", "Health club", "Downtown Brooklyn", "brooklyn", "https://www.chelseapiers.com/fitness/classes/schedule"),

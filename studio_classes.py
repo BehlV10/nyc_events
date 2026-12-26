@@ -40,7 +40,7 @@ KEEP_DAYS = 10     # a studio that hasn't been readable for this long is dropped
 TYPES = (
     ("cycling class", r"cycl(?:e|ing)|\bride\b|\bspin(?:ning)?\b|\brhythm ride|\bbike\b"),
     ("boxing class", r"box(?:ing)?\b|\bbags\b|\bmitts\b|kick-?boxing|\b\d+v\d+\b|martial"),
-    ("dance class", r"salsa|bachata|rumba|timba|zumba|afro|\bdance|ballet|hip.?hop"),
+    ("dance class", r"salsa|bachata|rumba|timba|zumba|afro|\bdance|ballet|hip.?hop|bollyx|bollywood"),
     ("pilates class", r"pilates|reformer|sculpt|barre|\btoned?\b|tower"),
     ("yoga class", r"yoga|vinyasa|\bflow\b|hot ?26|bikram|\byin\b|ashtanga|meditat|breathwork|stretch|restor|iyengar|hatha"),
     ("strength class", r"strength|hiit|lift|run\b|tread|train|boot ?camp|circuit|conditioning|cardio|\babs\b|core|body|hyrox|\btrx\b|road\b|kettlebell|step\b|interval|pump"),
@@ -80,7 +80,7 @@ def tidy(title, native=""):
         letters = re.sub(r"[^A-Za-z]", "", s)
         return re.sub(r"[A-Za-z][A-Za-z&'’]*", _word, s) if len(letters) > 2 and letters.isupper() else s
 
-    title = re.sub(r"(?i)\s*[-–:]\s*in[- ](?:person|studio)(?: only)?\b|\s*\(\d+ ?min(?:ute)?s?\)", "", title or "")   # they all are, and the length is shown
+    title = re.sub(r"(?i)^in-studio\s+|\s*[-–:]\s*in[- ](?:person|studio)(?: only)?\b|\s*\(\d+ ?min(?:ute)?s?\)", "", title or "")   # they all are, and the length is shown
     name, kind = calm(title), calm(native).split(":")[0]
     if kind and class_type(name, default="") != class_type(kind, default="") and kind.lower() not in name.lower():
         name = f"{name} ({kind})"
@@ -280,8 +280,48 @@ def parse_healcode(markup, default):
     return out
 
 
+def tribe_rows(events, default):
+    """The Dance Complex's calendar (WordPress's The Events Calendar). Its children's classes and online ones are left out."""
+    out = []
+    for x in events:
+        cats = {c["slug"] for c in x.get("categories") or []}
+        if x.get("all_day") or (cats and "classes-for-adults" not in cats and "classes" not in cats):
+            continue
+        out.append(row(_utc(x["utc_start_date"].replace(" ", "T") + "Z"), _minutes(x["start_date"].replace(" ", "T"), x["end_date"].replace(" ", "T")), html.unescape(x["title"]), "", default, "", x.get("url")))
+    return out
+
+
+def bollyx_rows(page, venue, today):
+    """BollyX's class finder: the classes coming up near a city, of which we keep one place's."""
+    from bs4 import BeautifulSoup
+    out, soup = [], BeautifulSoup(page, "html.parser")
+    if not soup.select_one(".js-autocomplete, .cr-class, .cr-filter, form"):
+        raise RuntimeError("BollyX's class finder isn't what it was")
+    for x in soup.select(".cr-class"):
+        where, when = x.select_one(".cr-class__location"), [li.get_text(" ", strip=True) for li in x.select(".-dateTime li")]
+        if not where or where.get_text(strip=True) != venue or len(when) < 3:
+            continue
+        day = datetime.strptime(when[1].replace(".", ""), "%b %d, %Y").date()
+        a, b = (datetime.strptime(f"{day} {t.strip()}", "%Y-%m-%d %I:%M %p") for t in when[2].split(" to "))
+        if today <= day <= today + timedelta(days=DAYS):
+            who_ = x.select_one('a[href*="/instructor/"]')
+            link = x.select_one("a.btn--details")
+            out.append(row(_utc(a.isoformat()), (b - a).seconds // 60, "BollyX", "", "dance class", who_.get_text(strip=True) if who_ else "", link["href"] if link else ""))
+    return out
+
+
 def read_single(name, kind, default, address, city, ll, url, reader, key, today):
-    if reader == "branded":
+    if reader == "bollyx":
+        classes = bollyx_rows(_get(f"https://bollyx.com/class-results?place_id={key[0]}").text, key[1], today)
+        slug, s = studio(name, name, kind, address, city, *ll, url, classes)   # once a week, and off for weeks at a time: none is fine
+        return {slug: s}
+    if reader == "tribe":
+        classes, page = [], f"{key}/wp-json/tribe/events/v1/events?per_page=50&start_date={today}&end_date={today + timedelta(days=DAYS - 1)}"
+        while page and len(classes) < 1000:
+            got = _get(page).json()
+            classes += tribe_rows(got["events"], default)
+            page = got.get("next_rest_url")
+    elif reader == "branded":
         classes = branded_rows(parse_branded(_get(BRANDED % key).text), default)
     elif reader == "healcode":
         classes = []
