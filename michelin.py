@@ -19,6 +19,7 @@ import json
 import os
 from datetime import date
 from html import escape
+import near_words
 from urllib.parse import quote_plus
 
 SLUG = "michelin"
@@ -61,7 +62,7 @@ html:not([data-theme="light"]) .ch-michelin #dp-map .leaflet-tile-pane { filter:
   .ch-michelin .ch-hero-inner { padding-bottom:18px; } .r-list { grid-template-columns:minmax(0,1fr); } .r-do a, .r-do button { min-height:44px; } }
 """
 
-JS = r"""<script>
+JS = near_words.add_to(r"""<script>
 (function(){
 var root=document.getElementById('r-lists'), q=document.getElementById('r-find'), note=document.getElementById('dp-note'), here=document.getElementById('dp-near'), box=document.getElementById('dp-map');
 var items=[].slice.call(root.querySelectorAll('li')), secs=[].slice.call(root.querySelectorAll('.dp-sec')), pick={stars:'',city:''}, kinds={bib:true,past:true}, near=null, map=null, pins=null, you=null;
@@ -74,7 +75,7 @@ function apply(fit){
   var any=Object.keys(kinds).some(function(k){return kinds[k];});   // none on: every kind
   items.forEach(function(li){
     var kind=li.getAttribute('data-kind');
-    li._ok=words.every(function(w){return li._t.indexOf(w)>=0;})&&(!any||kinds[kind])&&(!pick.stars||kind!=='starred'||li.getAttribute('data-stars')===pick.stars)&&(!pick.city||li.getAttribute('data-city')===pick.city);
+    li._ok=words.every(function(w,i){return li._t.indexOf(w)>=0||nearWord(li._w=li._w||flatWords(li._t),w,i,words);})&&(!any||kinds[kind])&&(!pick.stars||kind!=='starred'||li.getAttribute('data-stars')===pick.stars)&&(!pick.city||li.getAttribute('data-city')===pick.city);
     li.hidden=!li._ok; if(li._ok) n++; li.querySelector('.r-mi').textContent=near?far(li._mi)+' away':'';});
   var order=near?items.slice().sort(function(a,b){return a._mi-b._mi;}):items;
   order.forEach(function(li){(near?nearSec.lastChild:li._home).appendChild(li);});
@@ -126,7 +127,7 @@ here.addEventListener('click',function(){
 });
 start(); apply(false);
 })();
-</script>"""
+</script>""")
 
 
 def load(path=FILE):

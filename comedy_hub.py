@@ -26,6 +26,7 @@ import follow_pages
 from venues_geo import resolve_event_geo
 import hub_theme
 import line_icons
+import near_words
 
 CARD_LIMIT = 1500
 INITIAL_PAGE_SIZE = 35     # "Load More" step, and the smallest first page
@@ -1606,7 +1607,7 @@ def initial_list_html(payload, limit=None, step=INITIAL_PAGE_SIZE, cap=FIRST_PAG
 
 
 # Plain string (not an f-string): braces are JavaScript's own. __PAGE__ is filled in below.
-COMEDY_JS = """<script>
+COMEDY_JS = near_words.add_to("""<script>
 (function () {
   var listEl = document.getElementById('ch-list');
   if (!listEl) return;
@@ -2030,7 +2031,7 @@ COMEDY_JS = """<script>
   function render() {
     syncQuick();
     if (!SHOWS) { pending = true; countEl.textContent = 'Loading ' + NOUN + '…'; return; }   // ready() re-renders
-    var q = (searchIn.value || '').trim().toLowerCase();
+    var q = (searchIn.value || '').trim().toLowerCase(), qw = flatWords(q);
     var df = dateSel.value, tf = timeSel.value, vf = venueSel.value;
     var freeOnly = freeChk.checked, availOnly = availChk.checked;
     var activeBoros = new Set(boroChks.filter(function (c) { return c.checked; }).map(function (c) { return c.value; }));
@@ -2054,7 +2055,7 @@ COMEDY_JS = """<script>
       if (tf === 'early' && (s.h < 17 || s.h >= 20)) return false;
       if (tf === 'late' && s.h < 20) return false;
       if (radius && !(distByVenue[s.v] != null && distByVenue[s.v] <= radius)) return false;
-      if (q && (s.t + ' ' + v.n + ' ' + (s.a || v.a || '') + ' ' + (s.x || '')).toLowerCase().indexOf(q) === -1) return false;
+      if (q && (s.t + ' ' + v.n + ' ' + (s.a || v.a || '') + ' ' + (s.x || '')).toLowerCase().indexOf(q) === -1 && !(qw && sameWords(s._w = s._w || flatWords([s.t, v.n, s.a || v.a, s.x].join(' ')), qw))) return false;
       return true;
     });
 
@@ -2188,4 +2189,4 @@ COMEDY_JS = """<script>
     .then(ready)
     .catch(function () { countEl.textContent += ' · reload to filter'; });
 })();
-</script>""".replace("__PAGE__", str(INITIAL_PAGE_SIZE)).replace("__FIRST_MAX__", str(FIRST_PAGE_MAX))
+</script>""").replace("__PAGE__", str(INITIAL_PAGE_SIZE)).replace("__FIRST_MAX__", str(FIRST_PAGE_MAX))
