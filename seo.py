@@ -1758,7 +1758,7 @@ def write_seo_files(base_dir, dated, total_events, n_sources, site_url=None, ven
         vw, place_sitemap = venue_pages.write_venue_pages(base_dir, venues, site_url, keep=studios)
         written.extend(vw)
         if studio_pages:   # with no schedules yet it still lists the studios we only link to
-            place_sitemap = list(place_sitemap) + studio_pages.write(base_dir, studios, site_url)
+            place_sitemap = list(place_sitemap) + studio_pages.write(base_dir, studios, site_url, dated)
             print(f"wrote workout studios: {len(studios)}, {sum(len(v['events']) for v in studios.values()):,} classes")
     except Exception as e:  # noqa: BLE001 - venue pages are extra; never block the hubs
         print(f"Warning: failed to write venue pages: {e}")

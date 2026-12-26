@@ -207,7 +207,7 @@ GUIDE_GROUPS = (
                    ("dance", "Social dance"), ("lgbtq", "LGBTQ+"), ("food-drink", "Food & drink"))),
     ("Arts & ideas", (("exhibitions", "Exhibitions"), ("free-museum-days", "Free museum days"), ("art", "Art events"), ("film", "Film"), ("books", "Books & poetry"),
                       ("talks", "Talks & lectures"), ("tech", "Tech & startups"))),
-    ("Active & hands-on", (("fitness", "Fitness"), ("classes", "Workout classes"), ("run-clubs", "Run clubs"), ("outdoors", "Outdoors"), ("crafts", "Crafts & workshops"),
+    ("Active & hands-on", (("fitness", "Fitness"), ("classes", "Classes"), ("run-clubs", "Run clubs"), ("outdoors", "Outdoors"), ("crafts", "Crafts & workshops"),
                            ("markets-festivals", "Markets & festivals"), ("kids-family", "Kids & family"), ("summer-camps", "Summer camps"))),
 )
 LABELS = {slug: label for _g, items in GUIDE_GROUPS for slug, label in items}
@@ -270,7 +270,7 @@ _BLURBS = {
     "theater": "Broadway, off-Broadway and deals", "karaoke": "Karaoke, open mics, poetry", "trivia": "Bar trivia every night", "board-games": "Board games, chess, tabletop",
     "dance": "Salsa, swing, tango socials", "lgbtq": "Drag, parties and community", "food-drink": "Tastings, classes and dinners", "exhibitions": "Every show on view now",
     "free-museum-days": "Which museums are free, and when", "art": "Openings, tours and talks", "film": "Showtimes and special screenings", "books": "Readings and author talks",
-    "talks": "Lectures, panels and debates", "tech": "Meetups, demos and hackathons", "fitness": "Yoga, runs and workouts", "classes": "Studio schedules, by location", "run-clubs": "Group runs and races",
+    "talks": "Lectures, panels and debates", "tech": "Meetups, demos and hackathons", "fitness": "Yoga, runs and workouts", "classes": "Dance, yoga, cycling and more", "run-clubs": "Group runs and races",
     "outdoors": "Hikes, birding and kayaking", "crafts": "Pottery, knitting, printmaking", "markets-festivals": "Fleas, greenmarkets and fairs", "kids-family": "Storytimes, shows and museum days",
     "summer-camps": "Ages, prices and sign-up dates", "highlights": "Our picks for every day",
     "venues": "What's next at each place", "neighborhoods": "This week, area by area",
