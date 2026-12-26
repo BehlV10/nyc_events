@@ -786,6 +786,7 @@ VENUE_COORDINATES: Dict[str, Tuple[float, float, str, str, str]] = {
     "break bar": (40.7615, -73.9242, "Astoria", "32-04 Broadway, Queens, NY", "Break Bar & Billiards"),
     "pig beach bbq queens": (40.75508, -73.92511, "Astoria", "35-37 36th St, Queens, NY", "Pig Beach BBQ Queens"),
     "chilo's": (40.68837, -73.95690, "Bed-Stuy", "323 Franklin Ave, Brooklyn, NY", "Chilo's"),
+    "chilo's greenwood": (40.65969, -73.99571, "Sunset Park", "740 5th Ave, Brooklyn, NY 11215", "Chilo's Greenwood"),
     "chilos": (40.68837, -73.95690, "Bed-Stuy", "323 Franklin Ave, Brooklyn, NY", "Chilo's"),
     "the juilliard school": (40.7737, -73.9832, "Lincoln Square", "60 Lincoln Center Plaza, New York, NY", "The Juilliard School"),
     # === Pinned 2026-11-05 from OpenStreetMap (Nominatim) / NYC GeoSearch lookups ===
@@ -1915,7 +1916,7 @@ def resolve_event_geo(event: Dict[str, Any]) -> Optional[Dict[str, Any]]:
 def _pin_of(event):
     """(canonical name, pin) when a curated pin or name needle would place this event, else None.
     Same order resolve_event_geo uses, without falling back to the event's own coordinates."""
-    v_lower = (event.get("venue") or "").strip().lower()
+    v_lower = (event.get("venue") or "").strip().lower().replace("’", "'")   # feeds write "Lou’s", the tables "Lou's"
     if not v_lower:
         return None
     hit = _curated(v_lower, event.get("address"))
