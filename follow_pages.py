@@ -1,24 +1,25 @@
-"""Follow venues, neighborhoods and groups without an account, and /my-venues/ ("Following"), what's coming up from them.
+"""Follow venues, neighborhoods and groups without an account, and /following/ ("Following"), what's coming up from them.
 
 The list lives in the visitor's browser (localStorage 'nyc_following'), next to My Schedule, and is saved online under a private link
 (see "The saved copy" below). The page also asks for one events file per followed place, so the host's request logs show which were opened:
     {"v": 1, "p": {"v:bell-house": {"n": "The Bell House", "ll": "40.67370,-73.99140", "t": 1766400000}, "a:bushwick": {...}}}
 Keys are "v:" + the venue page's slug or "a:" + the neighborhood page's slug or "g:" + a group's (hosts.py). n is the name when it was followed.
 A venue followed for some of its events only has "o": INTERESTS keys and words in the name, ["games", "=board game"].
-Venues the visitor doesn't want are kept the same way under "h". They're left out of the followed neighborhoods on /my-venues/
+Venues the visitor doesn't want are kept the same way under "h". They're left out of the followed neighborhoods on /following/
 and nowhere else. A place is followed or hidden, never both: the last button pressed wins.
 
 What gets written:
-    my-venues/index.html     the page (one static file; its script reads the list and fetches the places on it)
-    my-venues/follow.js      the follow buttons, the "Following" pill and the list itself, on every NYC page
-    my-venues/places.json    every venue and neighborhood with a page, for the search box, the suggestions and venues that moved
-    my-venues/whats-on.json  the names of each venue's next listings, so a keyword ("vinyl") finds the places that do it
-    my-venues/groups/<n>.json  every group's next events, {slug: {name, url, n, rows}}, in GROUP_FILES files. Quiet groups too (hosts.with_quiet)
-    venues/<slug>/next.json  that venue's next events, as neighborhood_pages.week.json rows
+    following/index.html     the page (one static file; its script reads the list and fetches the places on it)
+    following/follow.js      the follow buttons, the "Following" pill and the list itself, on every NYC page
+    following/places.json    every venue and neighborhood with a page, for the search box, the suggestions and venues that moved
+    following/whats-on.json  the names of each venue's next listings, so a keyword ("vinyl") finds the places that do it
+    following/groups/<n>.json  every group's next events, {slug: {name, url, n, rows}}, in GROUP_FILES files. Quiet groups too (hosts.with_quiet)
+    following/venues/<n>.json  every venue's next events, {slug: {name, ll, n, rows}}, in VENUE_FILES files. Rows as in neighborhood_pages' week.json
 Neighborhoods use the week.json they already have.
+All of it was at /my-venues/ until Dec 25, 2026. _redirects sends that address on, page and files, and browsers keep what's after the #.
 
 A venue's address on the site comes from its name (venue_pages.venue_slug), so a new name is a new address. When a followed
-venue has no next.json, the page looks it up in places.json, in this order (settle() in PAGE_JS):
+venue isn't in its file, the page looks it up in places.json, in this order (settle() in PAGE_JS):
     1. "moved", kept by hand in venue_moves.json: {"old-slug": "new-slug"}
     2. "quiet": a venue we still know that has nothing listed. It stays on the list and says so.
     3. a venue at the same spot (40 meters) whose name shares a real word: switched, and the page says so
@@ -30,13 +31,13 @@ the venues they follow are like, with places in or near what they follow first. 
 
 The saved copy (list-worker/, SYNC in FOLLOW_JS): the first time someone follows, hides or stars something, the browser gets a list of its
 own at /api/list, with two links. Places and starred events (My Schedule) are on the same list.
-    /l/#my-<16 letters>      private: whoever has it can change the list. It's in the address bar on /my-venues/ and in the "Following" links.
+    /l/#my-<16 letters>      private: whoever has it can change the list. It's in the address bar on /following/ and in the "Following" links.
     /l/#see-<12 letters>     view only: the followed places, not the hidden ones or the starred events. Its title is the list's name, if it has one
 Both are after the #, which browsers don't send, so they aren't in request logs. localStorage 'nyc_list' holds {"k": key, "v": view id,
 "b": the list as we last got it, "at": when, "n": its name, "u": 1 while that name isn't saved online yet}. What changed since "b" is sent, never the whole list, so two devices can't undo each other.
 A cookie our server sets brings the list back when a browser clears localStorage (Safari does after a week without a visit). When the
 service can't be reached everything still works from the browser, and the page offers an older kind of link that holds the place names
-themselves (/my-venues/#add=v.bell-house,a.bushwick&hide=v.some-bar), which asks before adding them.
+themselves (/following/#add=v.bell-house,a.bushwick&hide=v.some-bar), which asks before adding them.
 """
 
 import json
@@ -46,8 +47,8 @@ from collections import Counter
 from datetime import timedelta
 from html import escape
 
-SLUG = "my-venues"
-MAX_ROWS = 60        # of a venue's events in next.json, or all of the next FULL_DAYS if that's more; its own page has the rest
+SLUG = "following"
+MAX_ROWS = 60        # of a venue's events in its list, or all of the next FULL_DAYS if that's more; its own page has the rest
 FULL_DAYS = 14
 GROUP_TITLES = 4     # and per group
 TITLES = 14          # listing names per venue in whats-on.json
@@ -74,7 +75,8 @@ _INTEREST_RES = {key: re.compile(rf"\b(?:{words})\b", re.I) for key, _l, _c, wor
 # Offered as chips on the page; the Neighborhoods menu has the rest
 FIRST_HOODS = ("williamsburg", "bushwick", "east-village", "lower-east-side", "astoria", "greenpoint", "park-slope", "west-village", "bedford-stuyvesant",
                "crown-heights", "harlem", "long-island-city-hunters-point", "hells-kitchen", "ridgewood")
-GROUP_FILES = 64     # every group's events, in this many files: a file each would be thousands
+GROUP_FILES = 64     # every group's events, in this many files: a file each would be thousands, and Cloudflare Pages takes 20,000 in all
+VENUE_FILES = 256    # every venue's, the same way: about 5 KB to download for each one followed
 _HERE = os.path.dirname(os.path.abspath(__file__))
 
 
@@ -117,7 +119,7 @@ CSS = """
 FOLLOW_JS = r"""// follow_pages.py: the places this browser follows, kept in localStorage and saved under a private link.
 (function () {
   if (window.nycFollow) return;
-  var KEY = 'nyc_following', me = document.currentScript, HOME = me && me.src ? new URL('.', me.src).href : '/my-venues/';
+  var KEY = 'nyc_following', me = document.currentScript, HOME = me && me.src ? new URL('.', me.src).href : '/following/';
   var memory = null;   // used when the browser refuses to save (some private windows)
   function has(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
   function saved() {
@@ -431,7 +433,7 @@ PAGE_CSS = """
   .mv-hero h1 { font-family:var(--hood-display); font-weight:700; font-size:clamp(38px,6vw,60px); letter-spacing:-.025em; line-height:1; }
   .mv-hero h1.named { font-size:clamp(32px,4.6vw,48px); line-height:1.05; overflow-wrap:anywhere; }   /* a visitor's own words, up to 60 characters */
   .mv-kick { margin:0 0 8px; color:var(--muted); font-family:var(--hood-mono); font-size:13px; }
-  .mv-hero .hood-deck { font-size:16px; }
+  .mv-hero .hood-deck { font-size:16px; } .mv-hero .mv-yours { color:var(--fg); font-weight:600; } .mv-yours:not([hidden]) + .hood-deck { margin-top:4px; }
   .mv-hero .hood-hero-grid { grid-template-columns:minmax(0,1fr) minmax(260px,1fr); }
   .mv-hero .hood-svg { height:auto; aspect-ratio:340/216; }
   .mv-hero circle[data-only], .mv-hero path[data-only] { cursor:pointer; pointer-events:auto; }
@@ -544,7 +546,7 @@ PAGE_CSS = """
 PAGE_JS = r"""<script>
 (function(){
 var root=document.getElementById('mv'), F=window.nycFollow; if(!root||!F) return;
-var base='../', list=document.getElementById('mv-list'), DAYS=10, PER_VENUE=3, PER_AREA=5, GROUP_FILES=__GROUP_FILES__;
+var base='../', list=document.getElementById('mv-list'), DAYS=10, PER_VENUE=3, PER_AREA=5, FILES={v:__VENUE_FILES__,g:__GROUP_FILES__};
 var shared=null, sharedName='', TITLE=document.title;   // the places on somebody else's view-only list, while looking at one, and what they call it
 function all(){return shared||F.all();}
 var TOP='nyc_follow_top', top=false; try{top=localStorage.getItem(TOP)==='1';}catch(e){}   // "Top picks only": a few events per place and day
@@ -564,17 +566,18 @@ function loadPlaces(){
   if(!places) places=fetch('places.json').then(function(r){if(!r.ok) throw 0; return r.json();}).catch(function(){places=null; return null;});
   return places;
 }
-// A group's events are in one of GROUP_FILES files, by its slug (group_file() in follow_pages.py)
-var groupFiles={};
-function groupFile(slug){
-  for(var i=0,h=7;i<slug.length;i++) h=(h*31+slug.charCodeAt(i))%1000003;
-  var f=h%GROUP_FILES; if(!groupFiles[f]) groupFiles[f]=fetch('groups/'+f+'.json').then(function(r){if(!r.ok) throw 0; return r.json();}).catch(function(e){delete groupFiles[f]; throw e;});
-  return groupFiles[f];
+// A venue's or group's events are in one of a set of files, by its slug (file_of() in follow_pages.py)
+var shelf={};
+function lists(k){
+  for(var s=k.slice(2),i=0,h=7;i<s.length;i++) h=(h*31+s.charCodeAt(i))%1000003;
+  var f=(isGroup(k)?'groups/':'venues/')+h%FILES[k.charAt(0)]+'.json';
+  if(!shelf[f]) shelf[f]=fetch(f).then(function(r){if(!r.ok) throw 0; return r.json();}).catch(function(e){delete shelf[f]; throw e;});
+  return shelf[f].then(function(all){return Object.prototype.hasOwnProperty.call(all,s)?all[s]:null;});
 }
 // One place's events. state[k]: 'ok', 'quiet' (nothing listed) or 'failed' (couldn't be fetched)
 function load(k){
   var area=k.charAt(0)==='a';
-  return (isGroup(k)?groupFile(k.slice(2)).then(function(all){return all[k.slice(2)];}):fetch(hrefOf(k)+(area?'week.json':'next.json')).then(function(r){
+  return (!area?lists(k):fetch(hrefOf(k)+'week.json').then(function(r){
     if(r.status===404) return null; if(!r.ok) throw 0; return r.json();
   })).then(function(d){
     if(!d){state[k]='quiet'; data[k]={rows:[],n:0}; return k.charAt(0)==='v'?k:null;}
@@ -691,7 +694,8 @@ function draw(){
   var span={all:'coming up',today:'today',weekend:'this weekend',week:'in the next 7 days'}[when];
   function many(t){return keys.filter(function(k){return k.charAt(0)===t;}).length;}
   var vs=many('v'), as=many('a'), gs=many('g'), those=only?({a:'in ',v:'at ',g:'from '}[only.charAt(0)])+P[only].n:shared?'on this list':'from what you follow', kinds=[vs?plural(vs,'venue'):'',as?plural(as,'neighborhood'):'',gs?plural(gs,'group'):''].filter(Boolean);
-  $('mv-sub').textContent=!keys.length?(importing?'':'Follow the neighborhoods, venues and groups you care about, and this page becomes their calendar. There\u2019s no account to make.'):busy&&!got.n?'Loading what\u2019s coming up\u2026':!got.n?'':plural(got.n,free?'free event':'event')+' '+span+(only?' '+those+(onlyOf(only)?' ('+onlyText(only)+' only)':''):' from '+(kinds.length>1?kinds.slice(0,-1).join(', ')+' and ':'')+kinds.slice(-1)+(shared?' on this list':' you follow'))+'.';
+  $('mv-yours').hidden=!!shared||!keys.length;   // not on a shared list, which its visitors can't change; an empty page says how to start instead
+  $('mv-sub').textContent=!keys.length?(importing?'':'Follow the neighborhoods, venues and groups you care about, and this page becomes your event feed. There\u2019s no account to make.'):busy&&!got.n?'Loading what\u2019s coming up\u2026':!got.n?'':plural(got.n,free?'free event':'event')+' '+span+(only?' '+those+(onlyOf(only)?' ('+onlyText(only)+' only)':''):' from '+(kinds.length>1?kinds.slice(0,-1).join(', ')+' and ':'')+kinds.slice(-1)+(shared?' on this list':' you follow'))+'.';
   $('mv-none').hidden=!!got.n||!keys.length||!!busy; list.setAttribute('aria-busy',busy?'true':'false');
   $('mv-none').textContent=free?'Nothing free is listed '+(when==='all'?'':span+' ')+those+'.':when==='all'?'Nothing is listed '+those+' right now. New dates show up here as soon as they\u2019re announced.':'Nothing '+span+' '+those+'. Try a longer stretch.';
   chips(P,keys); subset(P);
@@ -1175,7 +1179,7 @@ def render_page(hoods, site_url=None):
                     for k, label in (("all", "All dates"), ("today", "Today"), ("weekend", "This weekend"), ("week", "Next 7 days")))
     main_html = f"""  <div id="hood" data-arch="broadsheet"><div id="mv">
   <div class="hood-hero mv-hero"><div class="hood-hero-grid"><div>
-      <p class="mv-kick" id="mv-kick" hidden>A shared list</p><h1 id="mv-title" dir="auto">Following</h1><p class="hood-deck" id="mv-sub" aria-live="polite"></p>
+      <p class="mv-kick" id="mv-kick" hidden>A shared list</p><h1 id="mv-title" dir="auto">Following</h1><p class="hood-deck mv-yours" id="mv-yours" hidden>Your event feed</p><p class="hood-deck" id="mv-sub" aria-live="polite"></p>
       <div class="mv-acts"><button type="button" class="mv-btn main" id="mv-open" aria-expanded="false" aria-controls="mv-add" hidden>+ Add</button><button type="button" class="mv-btn" id="mv-golink" hidden>Save or share my list</button></div>
     </div><div class="hood-map-card" id="mv-map"><div class="hood-svg"></div></div></div></div>
   <section class="mv-card" id="mv-import" hidden><h2 id="mv-import-title"></h2><p id="mv-import-list"></p>
@@ -1227,7 +1231,7 @@ def render_page(hoods, site_url=None):
   </div></div>
 <script src="../neighborhoods/panel.js?v={NP._version(event_panel.script())}"></script>
 <script src="follow.js?v={NP._version(FOLLOW_JS)}"></script>
-{PAGE_JS.replace("__GROUP_FILES__", str(GROUP_FILES)).replace("__ROW_JS__", NP.ROW_JS).replace("__MAP_JS__", NP.MAP_JS).replace("__INFO_JS__", NP.INFO_JS)}"""
+{PAGE_JS.replace("__GROUP_FILES__", str(GROUP_FILES)).replace("__VENUE_FILES__", str(VENUE_FILES)).replace("__ROW_JS__", NP.ROW_JS).replace("__MAP_JS__", NP.MAP_JS).replace("__INFO_JS__", NP.INFO_JS)}"""
     page = neighborhood_v2._shell(meta, [], main_html, "", "../", nav=SLUG)
     return page.replace("</style>", PAGE_CSS + "</style>", 1)
 
@@ -1310,16 +1314,16 @@ def group_line(g):
     return f"{kind} · {'mostly at' if len(at) > 1 else 'at'} {top}" if top else kind
 
 
-def group_file(slug):
-    """Which of groups/<n>.json a group is in. groupFile() in PAGE_JS does the same sum."""
+def file_of(slug, files):
+    """Which of groups/<n>.json or venues/<n>.json a group or venue is in. lists() in PAGE_JS does the same sum."""
     h = 7
     for c in slug:
         h = (h * 31 + ord(c)) % 1000003
-    return h % GROUP_FILES
+    return h % files
 
 
 def next_events(v):
-    """A venue's next.json: its next events (MAX_ROWS, FULL_DAYS) as week.json rows, with the kinds each one is ("tg"). A group's too."""
+    """A venue's list: its next events (MAX_ROWS, FULL_DAYS) as week.json rows, with the kinds each one is ("tg"). A group's too."""
     import neighborhood_pages as NP
 
     events = v["events"]
@@ -1352,16 +1356,16 @@ def write_follow_pages(base_dir, venues, hoods, site_url=None, groups=None):
     dump(os.path.join(d, "follow.js"), FOLLOW_JS)
     dump(os.path.join(d, "places.json"), places(venues, hoods, groups))
     dump(os.path.join(d, "whats-on.json"), whats_on(venues, groups))
-    files = [{} for _ in range(GROUP_FILES)]
+    shelves = {"groups": [{} for _ in range(GROUP_FILES)], "venues": [{} for _ in range(VENUE_FILES)]}
     for slug, g in sorted((groups or {}).items()):
         data = next_events(g)
         for s in [slug, *g.get("also", ())]:
-            files[group_file(s)][s] = data
-    os.makedirs(os.path.join(d, "groups"), exist_ok=True)
-    for i, data in enumerate(files):
-        dump(os.path.join(d, "groups", f"{i}.json"), data)
-    for slug, v in venues.items():
-        folder = os.path.join(base_dir, "venues", slug)
-        if os.path.isdir(folder):
-            dump(os.path.join(folder, "next.json"), next_events(v))
+            shelves["groups"][file_of(s, GROUP_FILES)][s] = data
+    for slug, v in sorted(venues.items()):
+        if os.path.isdir(os.path.join(base_dir, "venues", slug)):
+            shelves["venues"][file_of(slug, VENUE_FILES)][slug] = next_events(v)
+    for name, files in shelves.items():
+        os.makedirs(os.path.join(d, name), exist_ok=True)
+        for i, data in enumerate(files):
+            dump(os.path.join(d, name, f"{i}.json"), data)
     return written
