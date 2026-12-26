@@ -36,6 +36,16 @@ class SharedHeader(unittest.TestCase):
                 self.assertTrue(N.area_info(slug), slug)
                 self.assertEqual(N._borough_label(slug), title, slug)
 
+    def test_following_is_a_button_beside_neighborhoods(self):
+        """In the bar and at the top of the More menu, and no longer a small link inside the Neighborhoods menu."""
+        nav = seo._hub_nav("music")
+        link = '<a href="../my-venues/" class="following-btn">Following</a>'
+        bar, menus = nav.split('class="hub-more-btn"', 1)
+        self.assertRegex(bar, r'popovertarget="hood-menu"[^\n]*</button>\s*' + re.escape(link))
+        more, hoods = menus.split('id="hood-menu"', 1)
+        self.assertIn('popovertarget="hood-menu">Neighborhoods</button>' + link, more)
+        self.assertNotIn("my-venues", hoods)
+
     def test_kids_and_camps_are_under_more(self):
         bar, menus = seo._hub_nav("music").split("</div>", 1)
         for slug in ("kids-family", "summer-camps"):
