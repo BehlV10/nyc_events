@@ -8,6 +8,7 @@
 // Tools (all read-only): search_events, events_near, get_event, list_categories, list_areas, make_reddit_post.
 // Results are the short public listing with a link back to each event's own page.
 
+import { flatWords, nearWord } from "./near_words.js";
 import { SKILLS } from "./skills.js";
 import { placeFor } from "./places.js";
 import { REDDIT_MAX_CHARS, collapseRepeats, defaultCount, isRoutine, postLength, postableLink, rankPicks, redditPost } from "./reddit_post.js";
@@ -469,7 +470,7 @@ function applyFilters(evs, args, tonight, tz = TZ) {
     if (hood && !norm(`${ev.neighborhood} ${ev.address} ${ev.venue}`).includes(hood) && !hoodEntries(ev, hood).length) return false;
     if (args.free_only && !ev.free) return false;
     if (args.max_price != null) { const p = minPrice(ev); if (p == null || p > args.max_price) return false; }
-    if (q && !q.split(/\s+/).every((w) => norm(`${ev.title} ${ev.venue} ${ev.source} ${ev.category}`).includes(w))) return false;
+    if (q && !q.split(/\s+/).every((w, i, all) => norm(`${ev.title} ${ev.venue} ${ev.source} ${ev.category}`).includes(w) || nearWord(flatWords(`${ev.title}, ${ev.venue}`), w, i, all))) return false;
     const hour = ev.time_known === false ? null : startParts(ev, tz).hour;
     if (args.after_hour != null && (hour == null || hour < args.after_hour)) return false;
     if (tonight && (hour == null || hour < 17)) return false;

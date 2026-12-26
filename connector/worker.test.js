@@ -78,6 +78,14 @@ test("search_events filters and links back", async () => {
   assert.match(q.content[0].text, /nycfunevents\.com/);
 });
 
+test("a name is found with or without its spaces", async () => {
+  const e = env(new Date());
+  const titles = async (query) => (await rpc(e, { jsonrpc: "2.0", id: 3, method: "tools/call", params: { name: "search_events", arguments: { city: "nyc", when: "next 2 days", query } } })).body.result.structuredContent.events.map((x) => x.title);
+  assert.deepEqual(await titles("sundaystandup"), ["Sunday Standup"]);
+  assert.deepEqual(await titles("stand up sunday"), ["Sunday Standup"]);
+  assert.deepEqual(await titles("sundayscaries"), []);
+});
+
 test("events_near sorts by distance from a named neighborhood", async () => {
   const e = env(new Date());
   const r = (await rpc(e, { jsonrpc: "2.0", id: 4, method: "tools/call", params: { name: "events_near", arguments: { city: "nyc", near: "Lower East Side", radius_miles: 5, when: "next 2 days" } } })).body.result;

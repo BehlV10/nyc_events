@@ -50,6 +50,7 @@ import re
 from collections import Counter
 from datetime import timedelta
 from html import escape
+import near_words
 
 SLUG = "feed"
 NAME = "My Feed"   # its name in the menus and on the page
@@ -160,7 +161,7 @@ CSS = """
 FOLLOW_JS = r"""// follow_pages.py: the places this browser follows, kept in localStorage and saved under a private link.
 (function () {
   if (window.nycFollow) return;
-  var KEY = 'nyc_following', me = document.currentScript, HOME = me && me.src ? new URL('.', me.src).href : '/feed/';
+__NEAR_JS__  var KEY = 'nyc_following', me = document.currentScript, HOME = me && me.src ? new URL('.', me.src).href : '/feed/';
   var memory = null;   // used when the browser refuses to save (some private windows)
   function has(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
   var genres = __GENRES_ON__, LOOK = 'nyc_genres';   // following a genre: for everyone, or for a browser that asked to see it (GENRES_ON)
@@ -443,7 +444,7 @@ FOLLOW_JS = r"""// follow_pages.py: the places this browser follows, kept in loc
     function filter() {
       var q = plainly(box.value.trim()), any = false;
       [].forEach.call(list.querySelectorAll('section'), function (s) {
-        var here = false; [].forEach.call(s.querySelectorAll('li'), function (li) { li.hidden = plainly(li.textContent).indexOf(q) < 0; here = here || !li.hidden; });
+        var here = false; [].forEach.call(s.querySelectorAll('li'), function (li) { li.hidden = plainly(li.textContent).indexOf(q) < 0 && !sameWords(flatWords(li.textContent), flatWords(q)); here = here || !li.hidden; });
         s.hidden = !here; any = any || here;
       });
       none.hidden = any;
@@ -467,7 +468,7 @@ FOLLOW_JS = r"""// follow_pages.py: the places this browser follows, kept in loc
   document.dispatchEvent(new CustomEvent('follow-ready'));   // neighborhood_v2.py's "Follow all" waits for it
   window.addEventListener('storage', function (e) { if (!e.key || e.key === KEY) { paint(document); bar(); document.dispatchEvent(new CustomEvent('follow-change')); } });
 })();
-""".replace("__GENRES_ON__", "true" if GENRES_ON else "false")
+""".replace("__GENRES_ON__", "true" if GENRES_ON else "false").replace("__NEAR_JS__", near_words.JS)
 
 
 def script_tag(prefix):
@@ -602,7 +603,7 @@ PAGE_CSS = """
   }
 """
 
-PAGE_JS = r"""<script>
+PAGE_JS = near_words.add_to(r"""<script>
 (function(){
 var root=document.getElementById('mv'), F=window.nycFollow; if(!root||!F) return;
 var base='../', list=document.getElementById('mv-list'), DAYS=10, PER_VENUE=3, PER_AREA=5, FILES={v:__VENUE_FILES__,g:__GROUP_FILES__};
@@ -698,7 +699,7 @@ function settleHidden(){
 }
 // Only some of what's on at a venue. An event passes when it's one of the kinds picked or has one of the words in its name.
 function onlyOf(k){var P=all(), o=P[k]&&k.charAt(0)==='v'&&P[k].o; return Array.isArray(o)&&o.length?o:null;}
-function passes(r,o){return !o||o.some(function(x){return x.charAt(0)==='='?starts(r.n,plain(x.slice(1))):(r.tg||[]).indexOf(x)>=0;});}
+function passes(r,o){return !o||o.some(function(x){return x.charAt(0)==='='?begins(' '+plain(r.n).join(' '),plain(x.slice(1))):(r.tg||[]).indexOf(x)>=0;});}   // as list-worker/worker.js does for the feed
 // A genre brings its top pick of each day ("tp" on the row), not its hundreds of shows, until "all" is asked for. One with few shows brings them all.
 function allOf(k){var P=all(), o=P[k]&&P[k].o; return Array.isArray(o)&&o.indexOf('all')>=0;}
 function picks(k){return data[k]?data[k].rows.filter(function(r){return r.tp;}):[];}
@@ -1057,7 +1058,8 @@ function panel(keys){
   var box=$('mv-words'); box.textContent='';
   picked.w.forEach(function(w){var b=el('button','chip','\u201c'+w+'\u201d '); b.type='button'; b.setAttribute('data-word',w); b.setAttribute('aria-pressed','true'); b.setAttribute('aria-label','Remove the keyword '+w); b.appendChild(el('span','','\u00d7')); box.appendChild(b);});
 }
-function starts(text,q){var t=' '+plain(text).join(' '); return q.every(function(w){return t.indexOf(' '+w)>=0;});}
+function begins(t,q){return q.every(function(w){return t.indexOf(' '+w)>=0;});}
+function starts(text,q){var t=' '+plain(text).join(' '); return q.every(function(w,i){return t.indexOf(' '+w)>=0||nearWord(t.slice(1),w,i,q);});}
 function titled(titles,q){return (titles||[]).filter(function(t){return starts(t,q);});}
 // Venues worth following, best first: [venue, why]
 function rank(P,W){
@@ -1253,7 +1255,7 @@ if(window.eventPanel) eventPanel({card:'#mv-list .ev', root:function(){return ne
   saved:function(li){return star(li).getAttribute('aria-pressed')==='true';}, save:function(li){star(li).click();}});
 readLink(); start(); settleHidden();
 })();
-</script>"""
+</script>""")
 
 
 def render_page(hoods, site_url=None):

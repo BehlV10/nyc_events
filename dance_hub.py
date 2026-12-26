@@ -27,6 +27,7 @@ import edm_hub
 import event_panel
 import follow_pages
 from scrapers import EASTERN
+import near_words
 
 SLUG = "dance-parties"
 CARD_LIMIT = 4000          # the whole five-week calendar
@@ -937,7 +938,7 @@ html:not([data-theme="light"]) #dp-map .leaflet-tile-pane { filter:invert(.92) h
 }
 """
 
-JS = r"""<script>
+JS = near_words.add_to(r"""<script>
 (function () {
   var root = document.getElementById('dp');
   if (!root) return;
@@ -979,7 +980,8 @@ JS = r"""<script>
     if (f.young && !(s.a != null && s.a < 21)) return false;
     if (f.queer && !s.q) return false;
     if (f.day && !(s.e && startHour(s) >= 5 && startHour(s) < 18)) return false;
-    if (st.q && (s.t + ' ' + v.n + ' ' + v.a + ' ' + (s.pr || '') + ' ' + (s.d || '') + ' ' + s.g.map(function (g) { return D.genres[g][1]; }).join(' ')).toLowerCase().indexOf(st.q) < 0) return false;
+    if (st.q && (s.t + ' ' + v.n + ' ' + v.a + ' ' + (s.pr || '') + ' ' + (s.d || '') + ' ' + s.g.map(function (g) { return D.genres[g][1]; }).join(' ')).toLowerCase().indexOf(st.q) < 0
+        && !sameWords(s._w = s._w || flatWords([s.t, v.n, v.a, s.pr, s.d].join(' ')), flatWords(st.q))) return false;
     return true;
   }
 
@@ -1380,4 +1382,4 @@ JS = r"""<script>
   else fetch(root.dataset.src).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(ready)
     .catch(function () { $('dp-count').textContent += '. Reload to filter.'; });
 })();
-</script>"""
+</script>""")
