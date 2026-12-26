@@ -22,3 +22,7 @@ not here. When asked to make, edit or post a roundup:
 - Tell the user which picks the sync lists as "not found" (they aren't in the site's calendar, so they
   can't be on /highlights/). Don't pass `--no-sync` unless asked, and don't hand-edit `highlights.json` or
   push it for a roundup: the sync does that (it uses its own temporary checkout, not this one).
+- **Posting to Reddit:** take the text from `python3 ~/Documents/event_roundups/prep_reddit_posts.py <post file> --json`.
+  When a subreddit in the output has its own `body`, paste that one there, not the post's: r/WhatsHappeningNYC's has half
+  its picks linking to our event pages (`/e/...`). If it has a `body_error` instead, run the command again before posting there.
+  Never change a pick's link by hand, and never link a pick to a venue page (`/venues/...`).
