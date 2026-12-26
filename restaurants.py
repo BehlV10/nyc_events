@@ -160,7 +160,7 @@ def body_html(data):
     about = (f' <b>Famous spots</b> are restaurants whose own Wikipedia page had {data["min_readers"]:,} or more readers in {month:%B %Y}. '
              "It shows how well known a place is, not how good it is." if famous else "")
     return f"""<section class="ch-hero"><div class="ch-hero-inner">
-  <div class="ch-hero-top"><h1>Michelin-Starred Restaurants in NYC</h1><p class="ch-sub">Every starred restaurant in the five boroughs{", plus the city's most famous places to eat," if famous else ""} on one map. Tap Near me to see what's closest.</p>
+  <div class="ch-hero-top"><h1>Michelin-Starred Restaurants in NYC</h1><p class="ch-sub">Every starred restaurant in the five boroughs{", plus some of the city's most famous places to eat," if famous else ""} on one map. Tap Near me to see what's closest.</p>
   <div class="ch-stats"><span><strong>{len(michelin)}</strong> with Michelin stars</span>{f"<span><strong>{len(famous)}</strong> famous spots</span>" if famous else ""}</div></div>
 </div></section>
 <div class="dp-wrap">
