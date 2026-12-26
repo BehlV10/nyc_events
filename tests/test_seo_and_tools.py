@@ -435,6 +435,7 @@ class TestFetchResilience(unittest.TestCase):
                  patch.object(scrapers, "_enrich_event_times", side_effect=lambda r: ran.append("danceus")), \
                  patch.object(scrapers, "_resolve_allevents_links", side_effect=lambda r: ran.append("allevents")), \
                  patch.object(scrapers, "_discover_eventbrite_organizers", side_effect=lambda r: ran.append("eb")), \
+                 patch.object(scrapers, "_discover_partiful_groups", side_effect=lambda r: None), \
                  patch.object(scrapers, "_report_allevents_overlap", side_effect=lambda r: ran.append("overlap")), \
                  patch.object(scrapers, "_apply_geocodes", side_effect=lambda r: ran.append("geo")), \
                  patch.object(scrapers, "fetch_nyc_weather", return_value={"temp": 60}), \
@@ -477,6 +478,7 @@ class TestFetchResilience(unittest.TestCase):
                  patch.object(scrapers, "_enrich_event_times", side_effect=cooperative_pass), \
                  patch.object(scrapers, "_resolve_allevents_links", side_effect=lambda r: None), \
                  patch.object(scrapers, "_discover_eventbrite_organizers", side_effect=lambda r: None), \
+                 patch.object(scrapers, "_discover_partiful_groups", side_effect=lambda r: None), \
                  patch.object(scrapers, "_report_allevents_overlap", side_effect=lambda r: None), \
                  patch.object(scrapers, "_apply_geocodes", side_effect=lambda r: None), \
                  patch.object(scrapers, "fetch_nyc_weather", return_value=None), \

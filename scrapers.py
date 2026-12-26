@@ -2774,6 +2774,144 @@ def _discover_eventbrite_organizers(results, details_path=None, path=None, scrap
     return added
 
 
+DISCOVERED_PARTIFUL_PATH = os.path.join(CACHE_DIR, "_partiful_discovered_groups.json")
+PARTIFUL_NEW_PER_RUN = 25           # groups checked per run, one page each
+PARTIFUL_LINKS_PER_RUN = 10         # event links from other sources opened per run to see who hosts
+PARTIFUL_MAX_TRACKED = 300
+PARTIFUL_MIN_EVENTS = 3             # public New York events, upcoming or in the last PARTIFUL_RECENT_DAYS
+PARTIFUL_RECENT_DAYS = 90
+PARTIFUL_RECHECK_DAYS = 14          # a group that wasn't active enough is looked at again
+PARTIFUL_DROP_DAYS = 90             # a followed group with nothing listed for this long is let go
+# Never followed: they relist other people's events, are covered elsewhere, or meet outside the city.
+PARTIFUL_SKIP_GROUPS = {
+    "2KgDoRZix3CnC9fcdYUz": "Partiful Picks NYC: relists other hosts' events",
+    "cH2kEyPpWdfQf0Vq59nG": "Partiful Concerts NYC: relists concerts",
+    "mLUJspVnK7a9px71hET0": "Partiful Concerts: relists concerts",
+    "o7EDM3y5tr24Cnnq3Qay": "field notes nyc: relists museum and street events",
+    "W2S93tzNVH3tm4aiUTo7": "Skip the Small Talk: read from its own site",
+    "9thUhvxfbokg5Z7LK0AK": "Build & Create Lounge: Plainfield, NJ",
+    "h44D8hx7Yui7xJWVLErU": "The Living Room: Rutherford, NJ",
+}
+_PARTIFUL_LINK_RE = re.compile(r"partiful\.com/([eu])/([A-Za-z0-9]{20})(?![A-Za-z0-9])")
+
+
+def _partiful_group_check(props, now=None):
+    """(name, titles of its public New York events, upcoming or recent) for a group's profile page,
+    or None when the page isn't a public group's."""
+    user = props.get("user") or {}
+    if not user.get("isManaged") or not str(user.get("name") or "").strip():
+        return None
+    now = now or datetime.now(timezone.utc)
+    since = (now - timedelta(days=PARTIFUL_RECENT_DAYS)).isoformat()
+    titles = [ev.get("title") for ev in props.get("initialPublishedEvents") or []
+              if ev.get("isPublic") and ev.get("timezone") == "America/New_York" and (ev.get("startDate") or "") >= since]
+    return str(user["name"]).strip(), titles
+
+
+def _discover_partiful_groups(results, folder=None, scrape=None, fetch=None, tracked=None, reddit_path=None,
+                              max_new=None, max_total=None, max_links=None):
+    """Follow the Partiful groups behind events we already see, without searching Partiful for them. Leads are the
+    hosts named on the pages read this run (_note_partiful_groups), Partiful links in other sources' listings, and
+    the Reddit report. A group with PARTIFUL_MIN_EVENTS public New York events is read directly from then on, in
+    this and later runs; `results` gains one entry per followed group with events. The rest wait
+    PARTIFUL_RECHECK_DAYS. `scrape(v, live)` runs one source; `fetch(url)` returns a page's props."""
+    folder = folder or CACHE_DIR
+    path = os.path.join(folder, os.path.basename(DISCOVERED_PARTIFUL_PATH))
+    leads_path = os.path.join(folder, PARTIFUL_LEADS_FILE)
+    reddit_path = reddit_path or os.path.join(os.path.dirname(folder), "reddit_discovery.json")
+    scrape = scrape or (lambda v, live: _scrape_one(v, allow_live=live))
+    fetch = fetch or (lambda url: _partiful_page_props(url, {"User-Agent": UA_CHROME}))
+    max_new = PARTIFUL_NEW_PER_RUN if max_new is None else max_new
+    max_total = PARTIFUL_MAX_TRACKED if max_total is None else max_total
+    max_links = PARTIFUL_LINKS_PER_RUN if max_links is None else max_links
+    now = time.time()
+    state = _load_partiful_cache(path)
+    found, opened = state.get("groups") or {}, state.get("links") or {}
+    if tracked is None:
+        tracked = {m.group(2) for v in _ALL_VENUES for m in [_PARTIFUL_LINK_RE.search(v["url"])] if m}
+    skip = set(tracked) | set(PARTIFUL_SKIP_GROUPS)
+
+    # Links other sources and the Reddit report carry. A profile link names the group; an event link needs one read.
+    links = [e.get("url") for r in results if "partiful.com" not in (r.get("url") or "") for e in r.get("events") or []]
+    try:
+        with open(reddit_path, encoding="utf-8") as f:
+            links += [x.get("url") for x in json.load(f) if isinstance(x, dict)]
+    except (OSError, ValueError):
+        pass
+    linked = [m.groups() for m in (_PARTIFUL_LINK_RE.search(u or "") for u in links) if m]
+    refused = False
+    for event_id in list(dict.fromkeys(i for kind, i in linked if kind == "e" and i not in opened))[:max_links]:
+        if _past_run_deadline():
+            break
+        try:
+            ev = fetch(f"https://partiful.com/e/{event_id}").get("event")
+        except SiteRefused:
+            refused = True
+            break
+        except Exception:
+            continue
+        if isinstance(ev, dict):
+            opened[event_id] = now
+            _note_partiful_groups([ev], leads_path)
+    leads = [i for kind, i in linked if kind == "u"] + list(_load_partiful_cache(leads_path))
+
+    kept = [i for i, rec in found.items() if rec.get("status") == "ok" and i not in skip]
+    added, tried, held = 0, 0, []
+    for gid in dict.fromkeys(leads):
+        rec = found.get(gid) or {}
+        if gid in skip or rec.get("status") == "ok" or now - rec.get("ts", 0) < PARTIFUL_RECHECK_DAYS * 86400:
+            continue
+        if refused or tried >= max_new or len(kept) >= max_total or _past_run_deadline():
+            break
+        tried += 1
+        try:
+            props = fetch(f"https://partiful.com/u/{gid}")
+        except SiteRefused:
+            refused = True
+            break
+        except Exception:
+            continue
+        if not props.get("user"):
+            continue  # didn't load: next run
+        name, titles = _partiful_group_check(props) or (None, [])
+        reasons = vendor_signals(name, titles)
+        if len(titles) < PARTIFUL_MIN_EVENTS:
+            found[gid] = {"status": "rejected", "name": name, "events": len(titles), "ts": now}
+        elif reasons:
+            found[gid] = {"status": "held", "name": name, "reasons": reasons, "ts": now}
+            held.append(f"{name} ({gid}): {'; '.join(reasons)}")
+        else:
+            found[gid] = {"status": "ok", "name": name, "ts": now, "live": now}
+            kept.append(gid)
+            added += 1
+
+    live, names = 0, {v["name"].lower() for v in _ALL_VENUES}
+    for gid in kept:
+        rec = found[gid]
+        name = f"{rec['name']} (own Partiful)"
+        if name.lower() in names:
+            name = f"{rec['name']} {gid[:4]} (own Partiful)"
+        names.add(name.lower())
+        res = scrape({"name": name, "url": f"https://partiful.com/u/{gid}", "ua": UA_CHROME, "scraper": scrape_partiful_venue,
+                      "kwargs": {"only_nyc": True}, "default_category": "community"}, not refused and not _past_run_deadline())
+        if res.get("events"):
+            rec["live"] = now
+            results.append(res)
+            live += len(res["events"])
+        elif now - rec.get("live", now) > PARTIFUL_DROP_DAYS * 86400:
+            found[gid] = {"status": "rejected", "name": rec["name"], "events": 0, "ts": now}
+    try:
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump({"groups": found, "links": {k: v for k, v in opened.items() if now - v < 180 * 86400}}, f)
+    except OSError:
+        pass
+    following = sum(1 for g in kept if found[g].get("status") == "ok")
+    print(f"Partiful groups followed: {added} new of {tried} checked; {following} followed, {live} events")
+    for line in held:
+        print(f"  held for review (looks like a vendor): {line}")
+    return added
+
+
 def _report_pin_disagreements(results, limit=10):
     """Print the curated venue pins that listings from two or more feeds contradict (a stale
     address, a second location sharing one name). The pins are hand-kept, so this only reports;
@@ -17576,12 +17714,41 @@ def _save_partiful_cache(path, cache, now_ts):
         pass
 
 
-def scrape_partiful(url, ua, detail_limit=None, cache_path=None, own_profile=False):
+# Groups found on Partiful pages we read anyway (hosts and co-hosts of public events), waiting for
+# _discover_partiful_groups to check them. Kept beside the event cache.
+PARTIFUL_LEADS_FILE = "_partiful_group_leads.json"
+PARTIFUL_LEADS_PATH = os.path.join(CACHE_DIR, PARTIFUL_LEADS_FILE)
+_PARTIFUL_GROUP_ID_RE = re.compile(r"[A-Za-z0-9]{20}")  # a person's own account has a 28-character id
+_PARTIFUL_LEADS_LOCK = threading.Lock()
+
+
+def _note_partiful_groups(events, path):
+    """Add the groups hosting these public events to the leads file: no extra page reads."""
+    ids = {o for ev in events if ev.get("isPublic") for o in ev.get("ownerIds") or []
+           if isinstance(o, str) and _PARTIFUL_GROUP_ID_RE.fullmatch(o)}
+    if not ids:
+        return
+    with _PARTIFUL_LEADS_LOCK:
+        leads = _load_partiful_cache(path)
+        if ids <= set(leads):
+            return
+        now = int(time.time())
+        leads.update({i: now for i in ids if i not in leads})
+        try:
+            with open(path, "w", encoding="utf-8") as f:
+                json.dump(leads, f)
+        except OSError:
+            pass
+
+
+def scrape_partiful(url, ua, detail_limit=None, cache_path=None, own_profile=False, only_nyc=False, status=None):
     """Partiful public NYC events: the city explore feed, plus organizer profiles and single
     event pages listed in partiful_sources.json. Host-profile listings omit locationInfo and
     description, so upcoming ones are enriched from /e/<id> (cached on disk, capped per run,
     and paced by HOST_POLICY['partiful.com']). own_profile: url is one venue's profile, read on
-    its own and as far ahead as the site lists; an event that still gives no street is dropped."""
+    its own and as far ahead as the site lists; an event that still gives no street is dropped.
+    only_nyc: leave a touring group's events in other time zones unread. status: a dict that gets
+    "loaded" when the profile was read and "failed" when an event page wasn't."""
     headers = {"User-Agent": ua or UA_CHROME, "Accept": "text/html,application/xhtml+xml,*/*;q=0.8"}
     limit = PARTIFUL_DETAIL_LIMIT if detail_limit is None else detail_limit
     cpath = cache_path or PARTIFUL_EVENT_CACHE_PATH
@@ -17605,9 +17772,14 @@ def scrape_partiful(url, ua, detail_limit=None, cache_path=None, own_profile=Fal
         if isinstance(props.get("event"), dict):
             raw.append(props["event"])  # single event page
         raw.extend(props.get("initialPublishedEvents") or [])  # organizer profile
+        if status is not None and props.get("user"):
+            status["loaded"] = True
+        _note_partiful_groups(raw, os.path.join(os.path.dirname(cpath), PARTIFUL_LEADS_FILE))
         for ev in raw:
             if not ev.get("isPublic"):
                 continue  # a profile can list its invite-only parties too; unmarked ones count as private
+            if only_nyc and ev.get("timezone") not in (None, "America/New_York"):
+                continue
             entry = _partiful_entry(ev, target_url)
             if not entry or entry["date"] < now_iso:
                 continue
@@ -17637,6 +17809,8 @@ def scrape_partiful(url, ua, detail_limit=None, cache_path=None, own_profile=Fal
                             cache_dirty = True
                     except Exception:
                         pass
+                if status is not None and not isinstance(detail_ev, dict):
+                    status["failed"] = True
                 if isinstance(detail_ev, dict):
                     if not detail_ev.get("isPublic"):
                         continue
@@ -22588,17 +22762,28 @@ def scrape_qpac(url, ua):
     return _dedupe_future(calendar_readers.parse_qpac(fetch_text(url, headers={"User-Agent": ua})[1], url))
 
 
+PARTIFUL_QUIET_DAYS = 6.5  # a week, less the drift between daily runs
+
+
 def scrape_partiful_venue(url, ua, only_nyc=False):
     """One host's Partiful profile (Malikah, Bad Movie Night Brooklyn). Each profile has its own cache
     file: hosts are read side by side, and a shared file would lose whichever was saved first.
     only_nyc: a group that moves around or tours -- keep events with a New York City street address
-    ("New York, NY" alone is a hidden location)."""
+    ("New York, NY" alone is a hidden location).
+    A group with nothing to list is read again after a week, not on every run."""
     host = re.sub(r"[^A-Za-z0-9_-]", "", url.rstrip("/").rsplit("/", 1)[-1])
-    events = scrape_partiful(url, ua, own_profile=True,
-                             cache_path=os.path.join(CACHE_DIR, f"_partiful_host_{host}.json"))
+    path = os.path.join(CACHE_DIR, f"_partiful_host_{host}.json")
+    quiet = _load_partiful_cache(path).get("_quiet") or {}
+    if time.time() - quiet.get("ts", 0) < PARTIFUL_QUIET_DAYS * 86400:
+        return []
+    status = {}
+    events = scrape_partiful(url, ua, own_profile=True, cache_path=path, only_nyc=only_nyc, status=status)
     if only_nyc:
         events = [e for e in events if re.search(r"(?i)\d.*\bNY 1(?:0[0-4]|1[0-6])\d\d\b", e.get("address") or "")
                   and not nyc_geo.outside_nyc_text(e["address"])]
+    if not events and status.get("loaded") and not status.get("failed"):
+        now = time.time()
+        _save_partiful_cache(path, {**_load_partiful_cache(path), "_quiet": {"ts": now}}, now)
     return events
 
 
@@ -24644,6 +24829,11 @@ def get_all_events(force=False, soft_deadline_secs=None, failures_path=None):
         _run_pass("posh_places", lambda: _fill_missing_places(results, only=("posh.vip",)))
         print(f"Track posh finished in {time.monotonic() - t0:.1f}s")
 
+    def _track_partiful():
+        t0 = time.monotonic()
+        _run_pass("partiful_groups", lambda: _discover_partiful_groups(discovered_snapshot))
+        print(f"Track partiful finished in {time.monotonic() - t0:.1f}s")
+
     # Past the soft deadline each pass stops starting fetches and applies what it has (cached answers
     # included), so every track ends on its own and nothing edits `results` once we move on.
     global _RUN_DEADLINE
@@ -24651,7 +24841,8 @@ def get_all_events(force=False, soft_deadline_secs=None, failures_path=None):
         deadline += RUN.waited  # time spent asleep or offline is not the run's own
     _RUN_DEADLINE = deadline
     try:
-        tracks = {"leads": _track_leads, "danceus": _track_danceus, "allevents": _track_allevents, "posh": _track_posh}
+        tracks = {"leads": _track_leads, "danceus": _track_danceus, "allevents": _track_allevents, "posh": _track_posh,
+                  "partiful": _track_partiful}
         with ThreadPoolExecutor(max_workers=len(tracks)) as ex:
             fut_to_name = {ex.submit(fn): name for name, fn in tracks.items()}
             for f, name in fut_to_name.items():
