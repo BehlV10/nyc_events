@@ -3454,12 +3454,12 @@ def _merge_duplicates(events, word_freq=None):
     out = _drop_contradicted_directory_cards(out)
     out = _fold_second_copies(out, word_freq)
     out = _fold_nye_street_address_copies(out, word_freq)
-    out = _fold_near_copies(out)
     for ev in out:
         _carnegie_direct_link(ev)
         _prefer_primary_link(ev)
         ev.pop("_price_rank", None)
         ev.pop("_genre_rank", None)
+    out = _fold_near_copies(out)  # after the links are settled: the card that stays keeps its own
     # One start time per card: "date" (labels, calendar links, .ics, schedule keys, guide pages)
     # always follows _time (sort order, data-epoch), whichever listing's time won above.
     for e in out:
