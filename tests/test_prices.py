@@ -56,6 +56,8 @@ class PartifulTest(unittest.TestCase):
         self.assertEqual(_partiful_price({"title": "Craft Meetup", "description": "Free, bring a project!"}), "Free")
         self.assertIsNone(_partiful_price({"title": "Craft Meetup", "isPublic": True, "description": "Bring a project!"}))
         self.assertIsNone(_partiful_price({"title": "Warehouse Party", "description": "Tickets at the link"}))
+        self.assertIsNone(_partiful_price({"title": "Warehouse Party", "description": "THIS IS NOT A FREE EVENT*"}))
+        self.assertEqual(_partiful_price({"title": "Party", "description": "Not free. $10 cover"}), "$10")
 
 
 class TicketmasterZeroTest(unittest.TestCase):

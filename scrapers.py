@@ -17478,7 +17478,7 @@ PARTIFUL_DETAIL_LIMIT = 25
 
 
 # Each explore page shows ~16 events; the category/date facets surface different ones (16 -> ~90).
-PARTIFUL_NYC_FACETS = ("parties", "live-music", "lgbtq", "fall", "tomorrow", "today", "food", "popups",
+PARTIFUL_NYC_FACETS = ("parties", "live-music", "lgbtq", "raves", "tomorrow", "today", "food", "popups",
                        "free-events", "this-weekend", "run-clubs", "trivia")
 
 
@@ -17502,7 +17502,10 @@ def _partiful_price(ev):
     """A cover the host names in the description ("21+, $10 CASH ONLY cover"), or "Free" if they
     say so. Otherwise unknown: being public on Partiful doesn't make an event free."""
     text = f"{ev.get('title') or ''}\n{ev.get('description') or ''}"
-    return admission_price(text) or ("Free" if mentions_free(text) else None)
+    price = admission_price(text)
+    if price or re.search(r"(?i)\bnot\s+(?:a\s+)?free\b", text):  # "THIS IS NOT A FREE EVENT"
+        return price
+    return "Free" if mentions_free(text) else None
 
 
 def _partiful_entry(ev, fallback_url):
@@ -17603,6 +17606,8 @@ def scrape_partiful(url, ua, detail_limit=None, cache_path=None, own_profile=Fal
             raw.append(props["event"])  # single event page
         raw.extend(props.get("initialPublishedEvents") or [])  # organizer profile
         for ev in raw:
+            if not ev.get("isPublic"):
+                continue  # a profile can list its invite-only parties too; unmarked ones count as private
             entry = _partiful_entry(ev, target_url)
             if not entry or entry["date"] < now_iso:
                 continue
@@ -17633,6 +17638,8 @@ def scrape_partiful(url, ua, detail_limit=None, cache_path=None, own_profile=Fal
                     except Exception:
                         pass
                 if isinstance(detail_ev, dict):
+                    if not detail_ev.get("isPublic"):
+                        continue
                     enriched = _partiful_entry(detail_ev, entry["url"])
                     if enriched:
                         entry = enriched
@@ -22581,9 +22588,18 @@ def scrape_qpac(url, ua):
     return _dedupe_future(calendar_readers.parse_qpac(fetch_text(url, headers={"User-Agent": ua})[1], url))
 
 
-def scrape_partiful_venue(url, ua):
-    """One venue's Partiful profile (Malikah). Its own cache file: "Partiful NYC" writes the shared one."""
-    return scrape_partiful(url, ua, own_profile=True, cache_path=os.path.join(CACHE_DIR, "_partiful_venues.json"))
+def scrape_partiful_venue(url, ua, only_nyc=False):
+    """One host's Partiful profile (Malikah, Bad Movie Night Brooklyn). Each profile has its own cache
+    file: hosts are read side by side, and a shared file would lose whichever was saved first.
+    only_nyc: a group that moves around or tours -- keep events with a New York City street address
+    ("New York, NY" alone is a hidden location)."""
+    host = re.sub(r"[^A-Za-z0-9_-]", "", url.rstrip("/").rsplit("/", 1)[-1])
+    events = scrape_partiful(url, ua, own_profile=True,
+                             cache_path=os.path.join(CACHE_DIR, f"_partiful_host_{host}.json"))
+    if only_nyc:
+        events = [e for e in events if re.search(r"(?i)\d.*\bNY 1(?:0[0-4]|1[0-6])\d\d\b", e.get("address") or "")
+                  and not nyc_geo.outside_nyc_text(e["address"])]
+    return events
 
 
 def scrape_grove34(url, ua):
@@ -22800,7 +22816,7 @@ _DISCOVERED_KWARGS = {"venue", "address", "widget_id", "link_re", "skip_text_re"
 
 
 def _discovered_scraper(scraper, venue_name=None, drop_re=None, links=None, category=None, require_place=False,
-                        venue_from_address=False):
+                        venue_from_address=False, address_from_about=False):
     """Wrap a generic engine: name the venue for engines that can't be told it, drop
     entries that aren't events (a 'Thanksgiving' closure notice), and give events whose only
     link is the feed itself (a Google Calendar .ics) a page people can read: links maps a word
@@ -22808,10 +22824,11 @@ def _discovered_scraper(scraper, venue_name=None, drop_re=None, links=None, cate
     category: what the place puts on, for engines that call every event music or community.
     require_place: drop an event the calendar gives neither a hall nor an address, for groups that use many places.
     venue_from_address: a neighbourhood calendar whose entries give only "Bungalow Bar, 377 Beach 92nd St": name
-    the venue from it, or the listing would carry the calendar's name as its venue."""
+    the venue from it, or the listing would carry the calendar's name as its venue.
+    address_from_about: a group that meets somewhere new each time and writes where only in the description."""
     drop = re.compile(drop_re) if drop_re else None
     links = {k: v for k, v in (links or {}).items() if str(v).startswith(("http://", "https://"))}
-    if not (venue_name or drop or links or category or require_place or venue_from_address):
+    if not (venue_name or drop or links or category or require_place or venue_from_address or address_from_about):
         return scraper
 
     def run(url, ua, **kwargs):
@@ -22819,6 +22836,11 @@ def _discovered_scraper(scraper, venue_name=None, drop_re=None, links=None, cate
         for e in scraper(url, ua, **kwargs) or []:
             if drop and drop.search(e.get("name") or ""):
                 continue
+            if address_from_about and not (e.get("venue") or e.get("address")):
+                street = nyc_geo.extract_address(e.get("about") or "")
+                if street:
+                    e["address"] = re.sub(r"(?<!\S)[a-z]", lambda m: m.group().upper(), street)
+                    e["venue"] = e["address"].split(",")[0]
             if require_place and not (e.get("venue") or e.get("address")):
                 continue
             if venue_from_address and not e.get("venue"):
@@ -22857,7 +22879,8 @@ def load_discovered_sources(path=DISCOVERED_SOURCES_FILE):
             continue
         try:
             scraper = _discovered_scraper(scraper, r.get("venue_name"), r.get("drop_re"), r.get("links"),
-                                          r.get("category"), bool(r.get("require_place")), bool(r.get("venue_from_address")))
+                                          r.get("category"), bool(r.get("require_place")), bool(r.get("venue_from_address")),
+                                          bool(r.get("address_from_about")))
         except re.error:
             continue
         entry = {"name": r["name"], "url": r["url"], "ua": UA_CHROME, "scraper": scraper,
