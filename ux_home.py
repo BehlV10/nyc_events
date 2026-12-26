@@ -352,7 +352,7 @@ def top_bar_html(prefix=""):
     only once the big title has scrolled away. On a phone just the More button is left, in the banner's top right."""
     import guide_hubs
     import seo
-    links = guide_hubs.my_feed_link_html(prefix) + "".join(
+    links = guide_hubs.my_feed_link_html(prefix) + guide_hubs.new_years_link_html(prefix) + "".join(
         f'<a href="{prefix}{slug}/">{escape(label)}</a>' for slug, label in seo._CORE_NAV_SLUGS)
     return ('<header class="home-nav" id="home-nav"><a class="home-nav-name" href="#" tabindex="-1"><span>NYC</span> Fun Events</a>'
             f'<nav aria-label="Guides">{links}</nav><button type="button" class="home-theme" id="home-theme" aria-label="Switch between dark and light"></button>{guide_hubs.neighborhoods_link_html(prefix)}{guide_hubs.more_menu_html(prefix)}</header>')

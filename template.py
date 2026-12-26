@@ -1048,8 +1048,14 @@ def _featured_guides(today=None):
     today = today or datetime.now(_tz()).date()
     in_season = today.month in (11, 12) or (today.month == 1 and today <= holiday_hub.season_end(today))
     if FEATURE_HOLIDAY_GUIDE and in_season:
-        return FEATURED_GUIDES[:1] + [HOLIDAY_GUIDE] + FEATURED_GUIDES[1:]
-    return FEATURED_GUIDES
+        return _with_new_years(FEATURED_GUIDES[:1] + [HOLIDAY_GUIDE] + FEATURED_GUIDES[1:], today)
+    return _with_new_years(FEATURED_GUIDES, today)
+
+
+def _with_new_years(guides, today):
+    """New Year's Eve first, while it's in season (new_years.in_season)."""
+    import new_years
+    return [("🥂", "This week", "#f5c542", [(f"{new_years.SLUG}/", "New Year's Eve: picks, parties & free events")])] + guides if new_years.in_season(today) else guides
 
 
 def _featured_guides_html(today=None):
