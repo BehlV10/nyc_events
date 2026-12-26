@@ -65,6 +65,7 @@ import hosts
 from newsletter import PAGE_SLUG as NEWSLETTER_SLUG, newsletter_signup_html
 import area_pick
 import clean_layout
+import picks_strip
 from pro_games import is_pro_game
 import ux_home
 from light_theme import LIGHT_THEME_CSS
@@ -4243,6 +4244,14 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
         hosts.group_index(dated_all, venue_index)   # tags events with the groups people can follow
     recurring_keys = compute_recurring(dated)
     show_runs = compute_runs(dated)
+    try:
+        import event_rank
+        event_rank.tag(dated)   # which picks go in the strip on top (picks_strip.py)
+        _picks = _load_highlights()
+        if clean and _picks:
+            picks_strip.mark(dated, lambda e: _get_event_highlight(e, _picks), lambda e: run_key(e) in show_runs)
+    except Exception as ex:  # noqa: BLE001 - only the order of the strip; never stop the page
+        print(f"Warning: ranking the picks failed: {ex}")
     total = sum(len(v) for _, v in dated) + len(tba)
     seasonal_key, seasonal_icon, seasonal_label = get_seasonal_theme(datetime.now(tz))
     default_theme = seasonal_key or "classic"
@@ -4512,6 +4521,8 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
             flag_attrs += ' data-run="1"'
         if clean and is_featured_pick(e, hl, show_runs):
             flag_attrs += ' data-feature="1"'
+        if clean:
+            flag_attrs += picks_strip.attrs(e, is_featured_pick(e, hl, show_runs))
         li_class = ("event soldout" if avail else "event") + hl_class
         rendered_cards.append({
             "main": f'{raw_title} {venue} {source if not _is_aggregator_source(source) else ""} {presenter} {sub_name or ""} '
@@ -8011,7 +8022,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
 {ux_home.HOME_CSS}{ux_home.top_bar_css() if not cfg else ""}
   /* Light theme overrides (light_theme.py) */
 {light_theme_css}
-{clean_layout.CSS if clean else ''}</style>
+{clean_layout.CSS + picks_strip.CSS if clean else ''}</style>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to events</a>
@@ -11767,7 +11778,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
 {clean_layout.JS_PRE if clean else ''}{ux_home.HOME_JS}
     loadStarredState();
     hashToState();
-{clean_layout.JS_POST if clean else ''}    apply(false);
+{clean_layout.JS_POST + picks_strip.JS if clean else ''}    apply(false);
   </script>
   {"" if cfg else follow_pages.script_tag(asset_prefix)}
 </body>
