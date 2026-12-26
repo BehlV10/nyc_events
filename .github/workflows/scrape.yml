@@ -72,6 +72,7 @@ jobs:
           echo "scrape_sf=true" >> "$GITHUB_OUTPUT"
           if git fetch -q --depth=1 origin data; then
             git show FETCH_HEAD:geocode_cache.json > geocode_cache.json || true
+            git show FETCH_HEAD:studio_classes.json > studio_classes.json 2>/dev/null || rm -f studio_classes.json
             if [ "${{ github.event_name }}" = "push" ] && git show FETCH_HEAD:events.json > events.json.snapshot \
                && [ "$(wc -c < events.json.snapshot)" -gt 100000 ]; then
               mv events.json.snapshot events.json
@@ -123,6 +124,13 @@ jobs:
           # any recorded failures are listed at the end by `log-failures` (the run still passes).
           SCRAPE_SOFT_DEADLINE_SECS: "2400"
         run: python -u server.py export events.json
+
+      # Workout studios' class schedules, a few minutes. Kept apart from the events; a studio that can't be read keeps its last list.
+      - name: Read the workout studios' schedules
+        if: steps.restore.outputs.scrape == 'true'
+        continue-on-error: true
+        timeout-minutes: 8
+        run: python studio_classes.py
 
       # A source that returns half or less of its usual events is probably a half-broken
       # scraper (see source_health.track_history). One issue per newly shrunk batch.
@@ -196,6 +204,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           rm -rf "$RUNNER_TEMP/data" && mkdir -p "$RUNNER_TEMP/data"
           cp events.json geocode_cache.json "$RUNNER_TEMP/data/"
+          if [ -s studio_classes.json ]; then cp studio_classes.json "$RUNNER_TEMP/data/"; fi
           if [ -s sf_events.json ]; then
             cp sf_events.json "$RUNNER_TEMP/data/"
           fi

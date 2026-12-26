@@ -207,7 +207,7 @@ GUIDE_GROUPS = (
                    ("dance", "Social dance"), ("lgbtq", "LGBTQ+"), ("food-drink", "Food & drink"))),
     ("Arts & ideas", (("exhibitions", "Exhibitions"), ("free-museum-days", "Free museum days"), ("art", "Art events"), ("film", "Film"), ("books", "Books & poetry"),
                       ("talks", "Talks & lectures"), ("tech", "Tech & startups"))),
-    ("Active & hands-on", (("fitness", "Fitness"), ("run-clubs", "Run clubs"), ("outdoors", "Outdoors"), ("crafts", "Crafts & workshops"),
+    ("Active & hands-on", (("fitness", "Fitness"), ("classes", "Workout classes"), ("run-clubs", "Run clubs"), ("outdoors", "Outdoors"), ("crafts", "Crafts & workshops"),
                            ("markets-festivals", "Markets & festivals"), ("kids-family", "Kids & family"), ("summer-camps", "Summer camps"))),
 )
 LABELS = {slug: label for _g, items in GUIDE_GROUPS for slug, label in items}
@@ -246,7 +246,7 @@ RELATED = {
     "talks": ("books", "art", "tech", "exhibitions", "free", "classical"),
     "tech": ("talks", "board-games", "free", "books", "this-weekend", "today"),
     "crafts": ("art", "food-drink", "markets-festivals", "books", "board-games", "kids-family"),
-    "fitness": ("run-clubs", "outdoors", "dance", "free", "this-weekend", "kids-family"),
+    "fitness": ("classes", "run-clubs", "outdoors", "dance", "free", "this-weekend", "kids-family"),
     "run-clubs": ("fitness", "outdoors", "free", "this-weekend", "trivia", "dance"),
     "outdoors": ("run-clubs", "fitness", "free", "kids-family", "markets-festivals", "this-weekend"),
     "markets-festivals": ("food-drink", "crafts", "free", "kids-family", "this-weekend", "outdoors"),
@@ -270,7 +270,7 @@ _BLURBS = {
     "theater": "Broadway, off-Broadway and deals", "karaoke": "Karaoke, open mics, poetry", "trivia": "Bar trivia every night", "board-games": "Board games, chess, tabletop",
     "dance": "Salsa, swing, tango socials", "lgbtq": "Drag, parties and community", "food-drink": "Tastings, classes and dinners", "exhibitions": "Every show on view now",
     "free-museum-days": "Which museums are free, and when", "art": "Openings, tours and talks", "film": "Showtimes and special screenings", "books": "Readings and author talks",
-    "talks": "Lectures, panels and debates", "tech": "Meetups, demos and hackathons", "fitness": "Yoga, runs and workouts", "run-clubs": "Group runs and races",
+    "talks": "Lectures, panels and debates", "tech": "Meetups, demos and hackathons", "fitness": "Yoga, runs and workouts", "classes": "Studio schedules, by location", "run-clubs": "Group runs and races",
     "outdoors": "Hikes, birding and kayaking", "crafts": "Pottery, knitting, printmaking", "markets-festivals": "Fleas, greenmarkets and fairs", "kids-family": "Storytimes, shows and museum days",
     "summer-camps": "Ages, prices and sign-up dates", "highlights": "Our picks for every day",
     "venues": "What's next at each place", "neighborhoods": "This week, area by area",
@@ -278,7 +278,7 @@ _BLURBS = {
 _ICONS = {"today": "moon", "this-weekend": "calendar", "free-this-weekend": "ticket", "free": "spark", "manhattan": "museum", "brooklyn": "wave", "brooklyn-events-tonight": "moon", "queens": "pin",
           "bronx": "museum", "staten-island": "wave", "music": "music", "jazz": "music", "classical": "music", "metal": "music", "goth": "music", "latin": "music", "dance-parties": "music", "edm": "music", "bollywood": "people", "afrobeats": "spark", "comedy": "mic", "theater": "ticket",
           "karaoke": "mic", "trivia": "dice", "board-games": "dice", "dance": "people", "lgbtq": "people", "food-drink": "glass", "exhibitions": "palette", "free-museum-days": "museum", "art": "palette", "film": "film",
-          "books": "book", "talks": "people", "tech": "laptop", "fitness": "ball", "run-clubs": "ball", "outdoors": "tree", "crafts": "palette", "markets-festivals": "bag", "kids-family": "balloon",
+          "books": "book", "talks": "people", "tech": "laptop", "fitness": "ball", "classes": "ball", "run-clubs": "ball", "outdoors": "tree", "crafts": "palette", "markets-festivals": "bag", "kids-family": "balloon",
           "summer-camps": "tree", "highlights": "star", "venues": "ticket", "neighborhoods": "pin"}
 
 

@@ -1743,11 +1743,23 @@ def write_seo_files(base_dir, dated, total_events, n_sources, site_url=None, ven
         theater_deals.refresh("nyc")
     except Exception as e:  # noqa: BLE001
         print(f"Warning: theater deals refresh failed: {e}")
+    studios = {}
     try:
         if venues is None:  # render_page usually built it already (context_out["venue_index"])
             venues = venue_pages.venue_index(dated)
-        vw, place_sitemap = venue_pages.write_venue_pages(base_dir, venues, site_url)
+        try:   # workout studios (studio_classes.py): their own pages, followed in My Feed, and nowhere else
+            import studio_classes
+            import studio_pages
+            # A studio we already have as a venue would write over its page
+            studios = {slug: v for slug, v in studio_pages.index(studio_classes.load()).items() if slug not in venues}
+        except Exception as e:  # noqa: BLE001
+            studio_pages = None
+            print(f"Warning: failed to read the workout studios: {e}")
+        vw, place_sitemap = venue_pages.write_venue_pages(base_dir, venues, site_url, keep=studios)
         written.extend(vw)
+        if studio_pages:   # with no schedules yet it still lists the studios we only link to
+            place_sitemap = list(place_sitemap) + studio_pages.write(base_dir, studios, site_url)
+            print(f"wrote workout studios: {len(studios)}, {sum(len(v['events']) for v in studios.values()):,} classes")
     except Exception as e:  # noqa: BLE001 - venue pages are extra; never block the hubs
         print(f"Warning: failed to write venue pages: {e}")
     try:  # /night/: what starts after each event, for the "Make a night of it" button (render_page chose it)
@@ -1773,7 +1785,7 @@ def write_seo_files(base_dir, dated, total_events, n_sources, site_url=None, ven
         groups = hosts.group_index(dated, venues)
         if sources is not None:
             groups = hosts.with_quiet(groups, venues, sources, datetime.now(EASTERN).date().isoformat())
-        written.extend(follow_pages.write_follow_pages(base_dir, venues, hoods, site_url, groups))
+        written.extend(follow_pages.write_follow_pages(base_dir, {**venues, **studios}, hoods, site_url, groups))
     except Exception as e:  # noqa: BLE001 - following is extra too
         print(f"Warning: failed to write the follow pages: {e}")
     try:  # one page per event for Google's event results (the cards still link to each source)
