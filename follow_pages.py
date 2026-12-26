@@ -15,6 +15,8 @@ What gets written:
     feed/whats-on.json  the names of each venue's next listings, so a keyword ("vinyl") finds the places that do it
     feed/groups/<n>.json  every group's next events, {slug: {name, url, n, rows}}, in GROUP_FILES files. Quiet groups too (hosts.with_quiet)
     feed/venues/<n>.json  every venue's next events, {slug: {name, ll, n, rows}}, in VENUE_FILES files. Rows as in neighborhood_pages' week.json
+    feed/rss/<n>.json   the next RSS_DAYS of every place, cut down to what a list's RSS feed needs, {"v:bell-house": [rows]}, in RSS_FILES files.
+                        list-worker/ reads them for /api/list/<view-only id>.xml: week.json is too big for it to read many of
 Neighborhoods use the week.json they already have.
 All of it was at /my-venues/ until Dec 25, 2026, then at /following/ for a day. _redirects sends both on, page and files, and browsers keep what's after the #.
 
@@ -77,6 +79,9 @@ _INTEREST_RES = {key: re.compile(rf"\b(?:{words})\b", re.I) for key, _l, _c, wor
 FIRST_HOODS = ("williamsburg", "bushwick", "east-village", "lower-east-side", "astoria", "greenpoint", "park-slope", "west-village", "bedford-stuyvesant",
                "crown-heights", "harlem", "long-island-city-hunters-point", "hells-kitchen", "ridgewood")
 GROUP_FILES = 64     # every group's events, in this many files: a file each would be thousands, and Cloudflare Pages takes 20,000 in all
+RSS_FILES = 256      # rss_file() in list-worker/worker.js has the same number
+RSS_DAYS = 9         # the feed shows 7; the rest is for a day without a build
+RSS_PER_DAY = 10     # of a neighborhood's events, the best ones. The feed shows 5, after the venues someone hid
 VENUE_FILES = 256    # every venue's, the same way: about 5 KB to download for each one followed
 _HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -1060,6 +1065,7 @@ function saving(){
   $('mv-behind').hidden=!(on&&L.behind()); $('mv-behind').textContent=L.behind()===413?'Your list is too long to save the latest changes online. They\u2019re still in this browser.':'Your latest changes are only in this browser so far. We\u2019ll save them when the connection is back.';
   $('mv-link').value=on?L.link():any?oldLink():''; $('mv-linkbox').hidden=!any||how==='wait';
   $('mv-sharebox').hidden=!on||!Object.keys(F.all()).length; $('mv-golink').hidden=!any||!!shared; $('mv-share').value=on?L.share():'';
+  $('mv-rssbox').hidden=$('mv-sharebox').hidden; $('mv-rss').value=on?new URL('../api/list/'+L.share().split('#see-')[1]+'.xml',location.href).href:'';
   naming();
   $('mv-online').hidden=how!=='off'; $('mv-here').hidden=!on; $('mv-delete').hidden=!any&&!on;
   var n=L.stars(); $('mv-stars').hidden=!n||!!shared; $('mv-stars-n').textContent='\u2605 '+plural(n,'starred event')+' on your list too.';
@@ -1235,6 +1241,10 @@ def render_page(hoods, site_url=None):
       <p class="mv-muted" id="mv-named" role="status"></p></div>
       <input class="mv-link" id="mv-share" readonly aria-label="View-only link to your list">
       <div class="mv-acts"><button type="button" class="mv-btn" data-copy="mv-share">Copy link</button><button type="button" class="mv-btn" data-send="mv-share" hidden>Send</button></div></div>
+    <div id="mv-rssbox" hidden><h3>Put it on your phone's home screen</h3><p class="mv-muted">This RSS feed has the next 40 events from what you follow, up to a week ahead, and changes when your list does.
+      An RSS app with a widget can show it: <a href="../widget/#android" style="color:var(--hood-accent)">how to set it up</a>. Anyone with the address can read it, but not change your list.</p>
+      <input class="mv-link" id="mv-rss" readonly aria-label="Your list's RSS feed">
+      <div class="mv-acts"><button type="button" class="mv-btn" data-copy="mv-rss">Copy feed address</button></div></div>
     <p class="mv-end wide"><button type="button" id="mv-online" hidden>Save it online</button><button type="button" id="mv-here" hidden>Keep it in this browser only</button><button type="button" id="mv-delete" hidden>Delete my list</button> <a href="../privacy/">Privacy</a></p>
   </section>
   <noscript><p class="v-empty">Your list is kept in your browser, so this page needs JavaScript.</p></noscript>
@@ -1353,6 +1363,27 @@ def next_events(v):
     return {"name": v["name"], "ll": pin_text(v), "n": len(v["events"]), "rows": rows}
 
 
+def rss_rows(rows, today, area=False):
+    """week.json rows cut down for a list's RSS feed: only the next RSS_DAYS, and a neighborhood's best RSS_PER_DAY a day."""
+    first, last = ((today + timedelta(days=n)).isoformat() for n in (-1, RSS_DAYS))
+    rows, days = [r for r in rows if first <= r["d"] < last], Counter()
+    if area:
+        best = set()
+        for r in sorted(rows, key=lambda r: -r.get("q", 0)):
+            if days[r["d"]] < RSS_PER_DAY:
+                days[r["d"]] += 1
+                best.add(r["id"])
+        rows = [r for r in rows if r["id"] in best]
+    out = []
+    for r in rows:
+        time = f"{r['w'].removesuffix(':00')} {r['m']}" if r["w"] else ""
+        slim = {"i": r["id"], "d": r["d"], "e": r.get("e", 0), "o": r["o"], "w": time, "n": r["n"], "v": r["v"], "p": "Free" if r.get("f") else r.get("p"),
+                "u": f"e/{r['pg']}/" if r.get("pg") else r["u"], "h": (r.get("vh") or "").removeprefix("venues/").strip("/"), "q": r.get("q"), "g": r.get("tg"),
+                "m": r.get("i") if str(r.get("i") or "").startswith("https://") else None}
+        out.append({k: v for k, v in slim.items() if v})
+    return out
+
+
 def write_follow_pages(base_dir, venues, hoods, site_url=None, groups=None):
     """After the venue and neighborhood pages, so event pages and ranks are known. Returns the files written."""
     def dump(path, data):
@@ -1374,6 +1405,17 @@ def write_follow_pages(base_dir, venues, hoods, site_url=None, groups=None):
     for slug, v in sorted(venues.items()):
         if os.path.isdir(os.path.join(base_dir, "venues", slug)):
             shelves["venues"][file_of(slug, VENUE_FILES)][slug] = next_events(v)
+    import neighborhood_pages as NP
+    today, rss = NP.datetime.now(NP.EASTERN).date(), [{} for _ in range(RSS_FILES)]
+    for kind, files in (("g", shelves["groups"]), ("v", shelves["venues"])):
+        for s, data in (x for shelf in files for x in shelf.items()):
+            rss[file_of(f"{kind}:{s}", RSS_FILES)][f"{kind}:{s}"] = rss_rows(data["rows"], today)
+    for s in sorted(hoods):
+        week = os.path.join(base_dir, "neighborhoods", s, "week.json")
+        if os.path.isfile(week):
+            with open(week, encoding="utf-8") as f:
+                rss[file_of(f"a:{s}", RSS_FILES)][f"a:{s}"] = rss_rows(json.load(f), today, area=True)
+    shelves["rss"] = [{k: rows for k, rows in shelf.items() if rows} for shelf in rss]
     for name, files in shelves.items():
         os.makedirs(os.path.join(d, name), exist_ok=True)
         for i, data in enumerate(files):

@@ -10,6 +10,9 @@ described on /privacy/, so change `policy_pages.py` if this changes.
 - A list can have a name (`n` in its data), which the view-only link shows in place of "A shared list". It's one visitor's words read by
   strangers, so `listName()` keeps one line of 60 characters with no web address in it, and the page shows it as plain text under
   the words "A shared list". A `worker.js` from before names drops the name of each list it saves.
+- `GET /api/list/<view-only id>.xml` is a list's next week as RSS, for a phone's widget or any reader: each event once, up to 3 per
+  venue or group and 5 per neighborhood a day, 40 in all. It leaves out venues the owner hid. The events come from the site's
+  `feed/rss/<n>.json`, so deploy the site before this. It reads at most 40 of those files, about 40 places; the rest of a longer list is left out.
 - A list goes a year after it was last opened (the daily cron), and a starred event a day after it starts.
 - Limits: 300 places, 300 hidden and 300 starred per list, 5 new lists a minute per visitor, 5,000 new lists a day. Past a limit,
   or when the service is down, the page keeps working from the browser and tries again later.

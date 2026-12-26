@@ -11,6 +11,7 @@ import sys
 import tempfile
 import threading
 import unittest
+import xml.etree.ElementTree as ET
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
@@ -63,6 +64,44 @@ def build(d, results=None):
     V.write_venue_pages(d, venues, SITE)
     N.write_neighborhood_pages(d, hoods, SITE, pages)
     return venues, hoods, F.write_follow_pages(d, venues, hoods, SITE, groups)
+
+
+class ListFeed(unittest.TestCase):
+    """feed/rss/<n>.json, and the RSS that list-worker/worker.js makes from it."""
+
+    def test_files(self):
+        with tempfile.TemporaryDirectory() as d:
+            build(d, more())
+            shelves = []
+            for n in range(F.RSS_FILES):
+                with open(os.path.join(d, "feed", "rss", f"{n}.json"), encoding="utf-8") as f:
+                    shelves.append(json.load(f))
+            places = {k: rows for shelf in shelves for k, rows in shelf.items()}
+            self.assertTrue({"v:bowery-ballroom", "a:lower-east-side"} <= set(places), sorted(places))
+            for n, shelf in enumerate(shelves):
+                self.assertTrue(all(F.file_of(k, F.RSS_FILES) == n for k in shelf))
+            row = places["v:bowery-ballroom"][0]
+            self.assertEqual((row["n"], row["w"], row["p"], row["h"]), ("Band A", "8 PM", "$20", "bowery-ballroom"))
+            self.assertTrue(os.path.isfile(os.path.join(d, "feed", "index.html")))
+            node = shutil.which("node")
+            if not node:
+                self.skipTest("needs node")
+            script = """
+              const { rssFile, upcoming, rss } = await import(process.argv[1]), { readFileSync } = await import('node:fs');
+              const list = { p: { 'v:bowery-ballroom': {}, 'a:lower-east-side': {} }, h: { 'v:mercury-lounge': {} } }, rows = {}, now = Date.now() / 1000;
+              for (const k of Object.keys(list.p)) rows[k] = JSON.parse(readFileSync(`${process.argv[2]}/feed/rss/${rssFile(k)}.json`, 'utf8'))[k];
+              console.log(rss(list, upcoming(list, rows, now), now, 'https://x.test/'));"""
+            p = subprocess.run([node, "--input-type=module", "-e", script, "file://" + os.path.join(ROOT, "list-worker", "worker.js"), d], capture_output=True, text=True, timeout=60)
+            self.assertEqual(p.returncode, 0, p.stderr)
+            titles = [i.findtext("title") for i in ET.fromstring(p.stdout.strip().encode()).findall("channel/item")]
+        self.assertEqual([t.split(": ")[1] for t in titles], [f"Band {c}" for c in "ABCDE"], "in order, without the hidden Mercury Lounge")
+
+    def test_only_the_next_days_and_a_neighborhoods_best(self):
+        day = dt.date(2026, 12, 26)
+        row = lambda i, n, q=0: {"id": str(i), "d": (day + dt.timedelta(days=n)).isoformat(), "o": 1, "w": "", "n": "x", "v": "y", "u": "https://x.test/", "q": q}  # noqa: E731
+        rows = [row(i, 0, q=i) for i in range(1, 15)] + [row(90, 5), row(91, -3), row(92, 40)]
+        self.assertEqual([r["i"] for r in F.rss_rows(rows, day, area=True)], [str(i) for i in range(5, 15)] + ["90"])
+        self.assertEqual(len(F.rss_rows(rows, day)), 15)
 
 
 class Files(unittest.TestCase):

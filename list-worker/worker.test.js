@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import worker, { idOf, listName, randomId } from "./worker.js";
+import worker, { idOf, listName, randomId, rssFile } from "./worker.js";
 
 // D1's prepare/bind/first/run/batch on top of Node's own SQLite, so the real SQL runs.
 function fakeD1() {
@@ -14,7 +14,7 @@ function fakeD1() {
   } });
   return { db, prepare, batch: async list => { for (const s of list) await s.run(); } };
 }
-const NOW = 1798000000, SITE = "https://nycfunevents.com", STAGING = "https://staging.nyc-fun-events.pages.dev";
+const DAY_S = 86400, NOW = 1798000000, SITE = "https://nycfunevents.com", STAGING = "https://staging.nyc-fun-events.pages.dev";
 const BAR = { n: "The Bell House", ll: "40.67370,-73.99140", t: NOW }, AREA = { n: "Bushwick", t: NOW };
 const STAR = "2026-12-28|1798100000|Big Show", ROW = ["Big Show", 1798100000, "Bell House", "https://example.com/x", 0];
 async function ask(env, body, { origin = SITE, headers = {}, now = NOW } = {}) {
@@ -158,4 +158,54 @@ test("a name is one short line of plain characters with no web address", () => {
   assert.equal(listName(" \u200b\u2800\u3164 \u200d "), "");
   for (const ok of ["Sam\u2019s picks <b>& more</b>", "J.Cole, B.B. King, St.Patrick", "Dr. Dog 8 p.m.", "Caf\u00e9 \u65e5\u672c\u8a9e \u0648\u0633\u0637", "\u{1f468}\u200d\u{1f469}\u200d\u{1f467} days", "24/7 and/or"]) assert.equal(listName(ok), ok);
   for (const bad of ["evil.com", "see https://x", "WWW.Evil.example", "go to bit.ly/abc", "a.b.zip/x", "me@mail.org", "evil\uff0ecom", "e\u200bvil.c\u200bom"]) assert.equal(listName(bad), null, bad);
+});
+
+// The site's feed/rss files, as follow_pages.py writes them
+const T0 = Date.parse("2026-12-26T18:00:00-05:00") / 1000, H = 3600;
+const show = (i, n, at, more = {}) => ({ i, d: new Date((at - 5 * H) * 1000).toISOString().slice(0, 10), e: at, o: at + 3 * H, w: "8 PM", n, v: "Bell House", u: `e/${i}/`, ...more });
+async function rssOf(env, view, shelf, { now = T0, status = 200 } = {}) {
+  const real = globalThis.fetch, asked = [];
+  globalThis.fetch = async url => {
+    asked.push(String(url)); const n = +/\/feed\/rss\/(\d+)\.json$/.exec(url)[1];
+    return shelf ? new Response(JSON.stringify(Object.fromEntries(Object.entries(shelf).filter(([k]) => rssFile(k) === n)))) : new Response("", { status: 404 });
+  };
+  try {
+    const r = await worker.fetch(new Request(`${SITE}/api/list/${view}.xml`, { headers: { "User-Agent": "okhttp/4.12" } }), env, null, now), body = await r.text();
+    assert.equal(r.status, status);
+    return { body, asked, titles: [...body.matchAll(/<item><title>(.*?)<\/title>/g)].map(m => m[1]), type: r.headers.get("Content-Type") };
+  } finally { globalThis.fetch = real; }
+}
+
+test("a list as RSS: soonest first, each event once, without hidden venues or what's over", async () => {
+  const env = { DB: fakeD1() }, a = await make(env, { p: { "v:bell-house": { ...BAR, o: ["comedy", "=board game"] }, "a:bushwick": AREA }, h: { "v:bad-bar": BAR } });
+  const shelf = { "v:bell-house": [show("over", "Over", T0 - 4 * H), show("on", "Jokes & <Laughs>", T0 - H, { g: ["comedy"], p: "Free" }), show("rock", "Rock", T0 + H, { g: ["live"] }),
+      show("bg", "Board Games Night", T0 + 26 * H)],
+    "a:bushwick": [show("on", "Jokes & <Laughs>", T0 - H), show("rock", "Rock", T0 + H), show("bad", "Bad", T0 + H, { h: "bad-bar" }), show("tba", "Fair", T0 - 2 * H, { e: 0, w: "", o: T0 + 6 * H }),
+      show("far", "Far off", T0 + 8 * DAY_S), ...[1, 2, 3, 4, 5, 6].map(q => show("x" + q, "Sunday " + q, T0 + 28 * H + q, { q, u: "https://x.test/?a=1&b=2" }))] };
+  const r = await rssOf(env, a.view, shelf);
+  assert.deepEqual(r.titles, ["Today: Fair", "On now: Jokes &amp; &lt;Laughs&gt;", "Sun 8 PM: Board Games Night", ...[2, 3, 4, 5, 6].map(q => `Sun 8 PM: Sunday ${q}`)]);
+  assert.match(r.type, /rss\+xml/);
+  assert.ok(r.body.includes(`<link>${SITE}/e/on/</link>`) && r.body.includes("<link>https://x.test/?a=1&amp;b=2</link>") && r.body.includes("Bell House · Free"));
+  assert.ok(r.body.includes(">on-today</guid>") && r.body.includes(">bg</guid>"));
+  const dates = [...r.body.matchAll(/<pubDate>(.*?)</g)].map(m => Date.parse(m[1]));
+  assert.deepEqual(dates, [...dates].sort((x, y) => y - x));
+  assert.ok(!r.body.includes(a.key) && !r.body.includes("bad-bar"));
+});
+
+test("the RSS address takes only a view-only id, keeps the list alive, and says when it can't answer", async () => {
+  const env = { DB: fakeD1() }, a = await make(env, { p: { "a:bushwick": AREA } });
+  await rssOf(env, "x".repeat(12), {}, { status: 404 });
+  await rssOf(env, a.key, {}, { status: 404 });
+  await rssOf(env, a.view, null, { status: 503 });
+  assert.deepEqual((await rssOf(env, a.view, {})).titles, []);
+  const later = NOW + 30 * DAY_S;
+  await rssOf(env, a.view, {}, { now: later });
+  assert.equal(env.DB.db.prepare("SELECT seen FROM lists").get().seen, Math.floor(later / DAY_S));
+  await ask(env, { do: "delete", key: a.key });
+  await rssOf(env, a.view, {}, { status: 410 });
+});
+
+test("a long list stays under the number of files a Worker may fetch", async () => {
+  const env = { DB: fakeD1() }, a = await make(env, { p: Object.fromEntries([...Array(200)].map((_, i) => [`v:place-${i}`, BAR])) });
+  assert.equal((await rssOf(env, a.view, {})).asked.length, 40);
 });
