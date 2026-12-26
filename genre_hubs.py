@@ -25,6 +25,9 @@ _NOT_FOLK = re.compile(r"(?i)\b(?:folk danc\w*|exhibitions?|crafting|karaoke|tri
 
 _NOT_ROCK = re.compile(
     r"(?i)karaoke|karovation|\bpoetry\b|\bqueeraoke\b|\bquiz\b|\btrivia\b|\bbingo\b|\bopen mic\b|\bcomedy\b|\bdrag\b|lesque\b|\bcabaret\b|watch party|\bcareer summit\b|\(\d{4}\)\s*$|vinyl night|listening party|"
+    r"\bgospel choir\b|\ba cappella\b|\bamapiano\b|reggaet[oó]n|\bbailable\b|\bk-?pop\b|\bfunk fest\b|romeo (?:&|and) juliet|^frozen$|\bgift card\b|open for bowling|bowling lane|\bfamily bowl\b|love (?:&|and) lights|\bsheet metal\b|\btalk [|I] |\bpaperweight\b|"
+    r"\bgame show\b|\baerobi|\bsong lab\b|\bball ?drop\b|@ hard rock\b|exploring the neighborhood|making music from our|"
+    r"\bmulaney\b|\bseinfeld\b|\bbushnell\b|\bpalahniuk\b|\bkiriakou\b|\bmeladze\b|\bfred hammond\b|\bimran khan\b|\bwonho\b|"   # comics, writers and other singers at the big rooms, whose ticket sites say rock
     r"\bcandlelight\b|with the stars\b|\bsoca\b|\breggae\b|\bwailer|\bdance party\b|\bspeed dating\b|\bhip[- ]?hop\b|\bhonors mlk\b|\bshoot your shot\b|\bhot in herre\b|singer[- /]songwriter night")
 
 _STYLES = {
