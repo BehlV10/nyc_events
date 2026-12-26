@@ -3585,6 +3585,278 @@
    "name": "Gun Hill Brewing Company (Eventbrite)",
    "category": "food",
    "added": "2026-12-24"
+  },
+  {
+   "id": "29548067683",
+   "kind": "organizer",
+   "name": "Jolly Tinker",
+   "category": "nightlife",
+   "added": "2026-12-25",
+   "upcoming_when_added": 60
+  },
+  {
+   "id": "4701927701",
+   "kind": "organizer",
+   "name": "Trivia, AD",
+   "category": "gaming",
+   "added": "2026-12-25",
+   "upcoming_when_added": 23
+  },
+  {
+   "id": "93322042303",
+   "kind": "organizer",
+   "name": "Drag Queen Sip and Paint",
+   "category": "art",
+   "added": "2026-12-25",
+   "upcoming_when_added": 10
+  },
+  {
+   "id": "88539225313",
+   "kind": "organizer",
+   "name": "Flatbush Library",
+   "category": "community",
+   "added": "2026-12-25",
+   "upcoming_when_added": 8
+  },
+  {
+   "id": "121290201504",
+   "kind": "organizer",
+   "name": "Quicksand Ceramics",
+   "category": "art",
+   "added": "2026-12-25",
+   "upcoming_when_added": 8
+  },
+  {
+   "id": "7839097235",
+   "kind": "organizer",
+   "name": "Just Fun Events",
+   "category": "community",
+   "added": "2026-12-25",
+   "upcoming_when_added": 7
+  },
+  {
+   "id": "1072470105",
+   "kind": "organizer",
+   "name": "Queens Historical Society",
+   "category": "art",
+   "added": "2026-12-25",
+   "upcoming_when_added": 4
+  },
+  {
+   "id": "115341007631",
+   "kind": "organizer",
+   "name": "YMCA of Greater New York - Queens",
+   "category": "community",
+   "added": "2026-12-25",
+   "upcoming_when_added": 4
+  },
+  {
+   "id": "109817229971",
+   "kind": "organizer",
+   "name": "United Cultural Association",
+   "category": "community",
+   "added": "2026-12-25",
+   "upcoming_when_added": 3
+  },
+  {
+   "id": "121606485099",
+   "kind": "organizer",
+   "name": "Hyde & Seek",
+   "category": "nightlife",
+   "added": "2026-12-25",
+   "upcoming_when_added": 2
+  },
+  {
+   "id": "121926721169",
+   "kind": "organizer",
+   "name": "The Paris Cafe",
+   "category": "music",
+   "added": "2026-12-25",
+   "upcoming_when_added": 2
+  },
+  {
+   "id": "29730004387",
+   "kind": "organizer",
+   "name": "Staten Island Arts",
+   "category": "art",
+   "added": "2026-12-25",
+   "upcoming_when_added": 1
+  },
+  {
+   "id": "104102454621",
+   "kind": "organizer",
+   "name": "Black Box Theatre Rockaway Beach NYC",
+   "category": "theater",
+   "added": "2026-12-25",
+   "upcoming_when_added": 1
+  },
+  {
+   "id": "112452599321",
+   "kind": "organizer",
+   "name": "Cometry Nite",
+   "category": "comedy",
+   "added": "2026-12-25",
+   "upcoming_when_added": 1
+  },
+  {
+   "id": "14031161382",
+   "kind": "organizer",
+   "name": "South Beach Astoria",
+   "category": "clubbing",
+   "added": "2026-12-25",
+   "upcoming_when_added": 1
+  },
+  {
+   "id": "2274306479",
+   "kind": "organizer",
+   "name": "Dolly's NYC",
+   "category": "nightlife",
+   "added": "2026-12-25",
+   "upcoming_when_added": 1
+  },
+  {
+   "id": "98573561401",
+   "kind": "organizer",
+   "name": "St. Agnes Library NYPL",
+   "category": "community",
+   "added": "2026-12-25",
+   "upcoming_when_added": 1
+  },
+  {
+   "id": "14989457827",
+   "kind": "organizer",
+   "name": "NYC Municipal Archives (DORIS)",
+   "category": "art",
+   "added": "2026-12-25",
+   "upcoming_when_added": 1
+  },
+  {
+   "id": "7919638102",
+   "kind": "organizer",
+   "name": "Queens Public Library (Eventbrite)",
+   "category": "community",
+   "added": "2026-12-25",
+   "upcoming_when_added": 1
+  },
+  {
+   "id": "56737742373",
+   "kind": "organizer",
+   "name": "Sanctuary Events NYC",
+   "category": "music",
+   "added": "2026-12-25",
+   "upcoming_when_added": 1
+  },
+  {
+   "id": "989881",
+   "kind": "organizer",
+   "name": "Folk Music Society of NY",
+   "category": "music",
+   "added": "2026-12-25",
+   "upcoming_when_added": 1
+  },
+  {
+   "id": "121984160449",
+   "kind": "organizer",
+   "name": "Fred Bolarinwa & the Uptown Collective",
+   "category": "music",
+   "added": "2026-12-25",
+   "upcoming_when_added": 1
+  },
+  {
+   "id": "85554044303",
+   "kind": "organizer",
+   "name": "Harlem Opera Theater",
+   "category": "music",
+   "added": "2026-12-25",
+   "upcoming_when_added": 1
+  },
+  {
+   "id": "12421778010",
+   "kind": "organizer",
+   "name": "Hangar 11 Events",
+   "category": "nightlife",
+   "added": "2026-12-25",
+   "upcoming_when_added": 1
+  },
+  {
+   "id": "51815476023",
+   "kind": "organizer",
+   "name": "La!lan!",
+   "category": "books",
+   "added": "2026-12-25",
+   "upcoming_when_added": 1
+  },
+  {
+   "id": "40039174943",
+   "kind": "organizer",
+   "name": "The Wolfhound",
+   "category": "nightlife",
+   "added": "2026-12-25",
+   "upcoming_when_added": 2
+  },
+  {
+   "id": "78986883733",
+   "kind": "organizer",
+   "name": "Ovono Agency",
+   "category": "wellness",
+   "added": "2026-12-25",
+   "upcoming_when_added": 8
+  },
+  {
+   "id": "10926385024",
+   "kind": "organizer",
+   "name": "Staten Island Black Heritage",
+   "category": "community",
+   "added": "2026-12-25",
+   "upcoming_when_added": 1
+  },
+  {
+   "id": "78746442343",
+   "kind": "organizer",
+   "name": "DROPIN COMEDY!",
+   "category": "comedy",
+   "added": "2026-12-25",
+   "upcoming_when_added": 5
+  },
+  {
+   "id": "59027348203",
+   "kind": "organizer",
+   "name": "The Dram Shop Bar",
+   "category": "food",
+   "added": "2026-12-25",
+   "upcoming_when_added": 77
+  },
+  {
+   "id": "77390385933",
+   "kind": "organizer",
+   "name": "Sheba Mason",
+   "category": "comedy",
+   "added": "2026-12-25",
+   "upcoming_when_added": 63
+  },
+  {
+   "id": "18618505574",
+   "kind": "organizer",
+   "name": "New York Family",
+   "category": "family",
+   "added": "2026-12-25",
+   "upcoming_when_added": 2
+  },
+  {
+   "id": "15248391765",
+   "kind": "organizer",
+   "name": "The Center at West Park",
+   "category": "art",
+   "added": "2026-12-25",
+   "upcoming_when_added": 5
+  },
+  {
+   "id": "121727396596",
+   "kind": "organizer",
+   "name": "Lit Society by Bond & Grace",
+   "category": "books",
+   "added": "2026-12-25",
+   "upcoming_when_added": 3
   }
  ],
  "excluded": [

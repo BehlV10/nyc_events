@@ -18,6 +18,10 @@
    "name": "Bed-Stuy Flyers"
   },
   {
+   "id": "4b1b8fb6-4629-4bcc-8088-80ca80aef27f",
+   "name": "Billionaire Run Club"
+  },
+  {
    "id": "c558e884-51f1-4331-b72a-4fc3ad89cfde",
    "name": "Block 2 Block Run Club"
   },
@@ -78,6 +82,10 @@
    "name": "Front Runners New York"
   },
   {
+   "id": "19b94fcd-3ca0-40e3-941b-6d5b8262f3b8",
+   "name": "G-Force Run"
+  },
+  {
    "id": "e413d531-f5de-4706-b119-0880e0034929",
    "name": "Galloway NYC Running Club"
   },
@@ -98,8 +106,16 @@
    "name": "Great Hill Track Club"
   },
   {
+   "id": "5b9db4eb-7d82-4461-a023-611fa585fd77",
+   "name": "Harlem Run"
+  },
+  {
    "id": "61927886-b0f5-46a3-b64d-7f51bd7ce3d9",
    "name": "Manhattan Track Club"
+  },
+  {
+   "id": "3e3a9db3-c514-41bb-9218-41c85bc9387d",
+   "name": "Midnight Runners New York"
   },
   {
    "id": "-N7GpQXAm_DGTnrF4l0d",
@@ -110,8 +126,16 @@
    "name": "Mile Style"
   },
   {
+   "id": "-N-iwzVGtuu3PsgpGLho",
+   "name": "New York Flyers Running Club"
+  },
+  {
    "id": "b7bf1310-ca40-4d4d-9da5-2b7f4f3c197e",
    "name": "NewBee Running Club"
+  },
+  {
+   "id": "167af2ea-f881-481a-aec8-0b028711a43e",
+   "name": "Nice Jewish Runners - New York"
   },
   {
    "id": "3ffb3271-fc0f-4027-a695-999339323e3f",
@@ -162,12 +186,20 @@
    "name": "Slow Girl Run Club"
   },
   {
+   "id": "76cdfaee-a172-4979-999f-06f9a57f43f1",
+   "name": "Social Striders Running Club"
+  },
+  {
    "id": "-N6Fdfo5XGF6Ri_W81C3",
    "name": "South Brooklyn Running Club"
   },
   {
    "id": "c33dfdf9-adb0-42a9-8ac0-546908e7fb93",
    "name": "Spartan Sundays Run Club"
+  },
+  {
+   "id": "23937100-0d46-4578-923d-c2eeb3afdaba",
+   "name": "Station Square Running"
   },
   {
    "id": "2ff59e4b-a963-4f52-a9bd-17318c0457e0",
@@ -184,6 +216,10 @@
   {
    "id": "-N1a8xPV8s6TCvZdVgnk",
    "name": "TeamWRK"
+  },
+  {
+   "id": "0d54ad0b-e7b3-4ef2-b42c-6d54efb11d5d",
+   "name": "The Most Informal Running Club, Ever!"
   },
   {
    "id": "8684b296-dbc3-457d-916e-c22c1462d593",

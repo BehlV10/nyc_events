@@ -1840,6 +1840,73 @@
       "venue_name": "Dakota's",
       "default_category": "gaming",
       "added": "2026-12-24"
+    },
+    {
+      "name": "BrownstoneJAZZ (TicketWeb)",
+      "venue": "BrownstoneJAZZ",
+      "url": "https://www.ticketweb.com/venue/brownstonejazz-brooklyn-ny/417015",
+      "scraper": "ticketweb_venue",
+      "default_category": "music",
+      "added": "2026-12-25",
+      "check": "Bed-Stuy, Brooklyn; historic parlor jazz venue at 107 Macon St"
+    },
+    {
+      "name": "Birdland Theater (TicketWeb)",
+      "venue": "Birdland Theater",
+      "url": "https://www.ticketweb.com/venue/birdland-theater-new-york-ny/553788",
+      "scraper": "ticketweb_venue",
+      "default_category": "music",
+      "added": "2026-12-25",
+      "check": "Hell's Kitchen, Manhattan; downstairs room at 315 W 44th St (separate schedule from Birdland Jazz Club)"
+    },
+    {
+      "name": "Jazzcultural (TicketWeb)",
+      "venue": "Jazzcultural",
+      "url": "https://www.ticketweb.com/venue/jazzcultural-new-york-ny/802984",
+      "scraper": "ticketweb_venue",
+      "default_category": "music",
+      "added": "2026-12-25",
+      "check": "Hell's Kitchen, Manhattan; jazz club at 349 W 46th St"
+    },
+    {
+      "name": "Ellen's Stardust Theater (TicketWeb)",
+      "venue": "Ellen's Stardust Theater",
+      "url": "https://www.ticketweb.com/venue/ellen-s-stardust-theater-new-york-ny/516985",
+      "scraper": "ticketweb_venue",
+      "default_category": "music",
+      "added": "2026-12-25",
+      "check": "Midtown West, Manhattan; 1650 Broadway"
+    },
+    {
+      "name": "Bleecker Bell (TicketWeb)",
+      "venue": "Bleecker Bell",
+      "url": "https://www.ticketweb.com/venue/bleecker-bell-new-york-ny/733573",
+      "scraper": "ticketweb_venue",
+      "default_category": "music",
+      "added": "2026-12-25",
+      "check": "Greenwich Village, Manhattan; 163 Bleecker St"
+    },
+    {
+      "name": "The Cutting Room (TicketWeb)",
+      "venue": "The Cutting Room",
+      "url": "https://www.ticketweb.com/venue/cutting-room-new-york-ny/11299",
+      "scraper": "ticketweb_venue",
+      "default_category": "music",
+      "added": "2026-12-25",
+      "check": "Midtown East, Manhattan; 44 E 32nd St"
+    },
+    {
+      "name": "KCBC Beer (own calendar)",
+      "venue": "KCBC Beer",
+      "url": "https://kcbcbeer.com/location/taproom/",
+      "scraper": "html_cards",
+      "kwargs": {
+        "venue": "KCBC Beer",
+        "address": "381 Troutman St, Brooklyn, NY 11237"
+      },
+      "default_category": "food",
+      "added": "2026-12-25",
+      "check": "Bushwick, Brooklyn; Kings County Brewers Collective taproom"
     }
   ],
   "pending": [

@@ -1172,6 +1172,22 @@ VENUE_COORDINATES: Dict[str, Tuple[float, float, str, str, str]] = {
     "cobblestones pub": (40.71498, -73.83274, "Forest Hills", "117-18 Queens Blvd, Forest Hills, NY 11375", "Cobblestones Pub"),
     "dirty pierre's": (40.71933, -73.84556, "Forest Hills", "13 Station Sq, Forest Hills, NY 11375", "Dirty Pierre's"),
     "banter irish bar & kitchen": (40.72047, -73.84358, "Forest Hills", "108-22 Queens Blvd, Forest Hills, NY 11375", "Banter Irish Bar & Kitchen"),
+    # Deep NYC expansion (TicketWeb, Eventbrite, direct calendars)
+    "brownstonejazz": (40.68157, -73.94705, "Bed-Stuy", "107 Macon St, Brooklyn, NY 11216", "BrownstoneJAZZ"),
+    "birdland theater": (40.75910, -73.98964, "Hell's Kitchen", "315 W 44th St, New York, NY 10036", "Birdland Theater"),
+    "ellen's stardust theater": (40.76176, -73.98327, "Midtown West", "1650 Broadway, New York, NY 10019", "Ellen's Stardust Theater"),
+    "bleecker bell": (40.72882, -73.99994, "Greenwich Village", "163 Bleecker St, New York, NY 10012", "Bleecker Bell"),
+    "kcbc beer": (40.70609, -73.92373, "Bushwick", "381 Troutman St, Brooklyn, NY 11237", "KCBC Beer"),
+    "jolly tinker": (40.86762, -73.88360, "Bedford Park", "2875 Webster Ave, Bronx, NY 10458", "Jolly Tinker"),
+    "flatbush library": (40.65193, -73.95824, "Flatbush", "22 Linden Blvd, Brooklyn, NY 11226", "Flatbush Library"),
+    "quicksand ceramics": (40.70703, -73.93348, "Bushwick", "96 Bogart St, Brooklyn, NY 11206", "Quicksand Ceramics"),
+    "queens historical society": (40.76362, -73.82416, "Flushing", "143-35 37th Ave, Flushing, NY 11354", "Queens Historical Society"),
+    "the paris cafe": (40.70733, -74.00159, "Financial District", "119 South St, New York, NY 10038", "The Paris Cafe"),
+    "staten island arts": (40.64206, -74.07733, "St. George", "25 Hyatt St, Staten Island, NY 10301", "Staten Island Arts"),
+    "south beach astoria": (40.77028, -73.90963, "Astoria", "23-44 Steinway St, Astoria, NY 11105", "South Beach Astoria"),
+    "st. agnes library nypl": (40.78486, -73.97748, "Upper West Side", "444 Amsterdam Ave, New York, NY 10024", "St. Agnes Library"),
+    "the dram shop bar": (40.66888, -73.98505, "Park Slope", "339 9th St, Brooklyn, NY 11215", "The Dram Shop Bar"),
+    "the center at west park": (40.78775, -73.97450, "Upper West Side", "165 W 86th St, New York, NY 10024", "The Center at West Park"),
 }
 
 # Substring needle rules for matching venues in event or source titles
