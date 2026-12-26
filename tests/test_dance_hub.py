@@ -41,9 +41,9 @@ def feed():
     ]}]
 
 
-def busy_night():
+def busy_night(night=None):
     """40 parties tonight and two tomorrow. Tonight lasts until 5 AM, as on the page."""
-    night = (datetime.now(EASTERN) - timedelta(hours=5)).date()
+    night = night or (datetime.now(EASTERN) - timedelta(hours=5)).date()
     words = ("Amber", "Bronze", "Cobalt", "Denim", "Ebony", "Fuchsia", "Garnet", "Hazel", "Indigo", "Jade")
     names = [f"{a} {b} Dance Party" for a in words for b in ("Tiger", "Falcon", "Orchid", "Comet")]
     start = lambda n: datetime(night.year, night.month, night.day, 23, tzinfo=EASTERN) + timedelta(days=n)  # noqa: E731
@@ -308,7 +308,7 @@ class Page(unittest.TestCase):
         self.assertLessEqual(set(keys), set(D.ELECTRONIC))
 
     def test_phones_hide_the_long_tail_of_a_night(self):
-        html = seo.render_hub_page("dance-parties", template.group_by_date(busy_night())[0])
+        html = seo.render_hub_page("dance-parties", template.group_by_date(busy_night(datetime.now(EASTERN).date()))[0])   # after midnight, last night's are left out
         self.assertEqual(tuple(len(re.findall(rf'<article class="{c}" data-i="\d', html)) for c in ("dp-row", "dp-row dp-over")), (32, 10))
 
     def test_empty_page_still_renders(self):

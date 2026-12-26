@@ -10313,8 +10313,8 @@ def scrape_queens_night_market(url, ua):
         if m:
             mon = month_map.get(m.group(1).lower()[:3])
             day = int(m.group(2))
-            yr = now.year
             try:
+                yr = _resolve_year(mon, day, now.date()).year   # in December, a January date is next year's
                 dt = datetime(yr, mon, day, 16, 0, tzinfo=EASTERN)
                 if dt >= now - timedelta(hours=12):
                     events.append({
