@@ -17,14 +17,6 @@
    "url": "https://www.todaytix.com/nyc/shows/47264-a-few-good-men"
   },
   {
-   "name": "A View from the Bridge",
-   "venue": "La MaMa Experimental Theatre Club",
-   "price": 199,
-   "lottery": 10,
-   "category": "Plays",
-   "url": "https://www.todaytix.com/nyc/shows/46495-a-view-from-the-bridge"
-  },
-  {
    "name": "Aladdin",
    "venue": "New Amsterdam Theatre",
    "price": 62,
@@ -51,7 +43,7 @@
   {
    "name": "Damn Yankees",
    "venue": "Marquis Theatre",
-   "price": 92,
+   "price": 82,
    "lottery": null,
    "category": "Musicals",
    "url": "https://www.todaytix.com/nyc/shows/48253-damn-yankees"
@@ -83,7 +75,7 @@
   {
    "name": "Galileo",
    "venue": "Shubert Theatre",
-   "price": 49,
+   "price": 62,
    "lottery": null,
    "category": "Musicals",
    "url": "https://www.todaytix.com/nyc/shows/46289-galileo-on-broadway"
@@ -139,7 +131,7 @@
   {
    "name": "Just in Time",
    "venue": "Circle In The Square Theater",
-   "price": 87,
+   "price": 116,
    "lottery": null,
    "category": "Musicals",
    "url": "https://www.todaytix.com/nyc/shows/42905-just-in-time-on-broadway"
@@ -209,6 +201,14 @@
    "url": "https://www.todaytix.com/nyc/shows/47066-other-desert-cities"
   },
   {
+   "name": "Paddington The Musical",
+   "venue": "Al Hirschfeld Theatre",
+   "price": 84,
+   "lottery": null,
+   "category": "Musicals",
+   "url": "https://www.todaytix.com/nyc/shows/47209-paddington-the-musical"
+  },
+  {
    "name": "Paranormal Activity ",
    "venue": "August Wilson Theatre",
    "price": 59,
@@ -227,7 +227,7 @@
   {
    "name": "SIX",
    "venue": "Lena Horne Theatre",
-   "price": 122,
+   "price": 166,
    "lottery": null,
    "category": "Musicals",
    "url": "https://www.todaytix.com/nyc/shows/20737-six-on-broadway"
@@ -337,7 +337,7 @@
    "url": "https://www.todaytix.com/nyc/shows/1-wicked"
   }
  ],
- "fetched_at": "2026-12-25T18:14:35+00:00",
+ "fetched_at": "2026-12-26T07:10:39+00:00",
  "broadway": {
   "week_of": "2026-12-21",
   "shows": [
