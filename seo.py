@@ -1617,9 +1617,8 @@ def render_new_years_page(site_url=None, data=None):
   {hub_theme.THEME_TOGGLE_HTML}
 </header>
 <main class="ny-main">
-{ny.body_html(data)}
+{ny.body_html(data, newsletter.newsletter_signup_html("../"))}
 </main>
-{newsletter.newsletter_signup_html("../")}
 <footer>{site_footer_links("../")}</footer>
 {ny.script_tags()}
 {hub_theme.THEME_TOGGLE_JS}
