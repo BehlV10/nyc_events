@@ -6,6 +6,8 @@ workers_dev = false
 routes = [
   { pattern = "nycfunevents.com/api/list", zone_name = "nycfunevents.com" },
   { pattern = "www.nycfunevents.com/api/list", zone_name = "nycfunevents.com" },
+  { pattern = "nycfunevents.com/api/list/*", zone_name = "nycfunevents.com" },
+  { pattern = "www.nycfunevents.com/api/list/*", zone_name = "nycfunevents.com" },
 ]
 
 # Deletes lists nobody has opened for a year
