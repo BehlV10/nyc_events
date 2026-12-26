@@ -65,7 +65,7 @@ class TestSiteUrl(unittest.TestCase):
         site = "https://nycevents.example"
         paths = seo.guide_paths()
         hubs = [s for s in seo.HUBS if not seo.HUBS[s].get("canonical")]  # aliases point elsewhere (highlights is a hub)
-        self.assertEqual(len(paths), 8 + len(hubs))  # home + hubs + newsletter + visitor guide + free museum days + exhibitions + privacy/terms/support
+        self.assertEqual(len(paths), 9 + len(hubs))  # home + hubs + newsletter + visitor guide + free museum days + exhibitions + restaurants + privacy/terms/support
         self.assertIn("run-clubs/", paths)
         self.assertIn(f"Sitemap: {site}/sitemap.xml", seo.build_robots(site))
         self.assertIn(f"{site}/events.ics", seo.build_llms_txt(12345, 600, site))

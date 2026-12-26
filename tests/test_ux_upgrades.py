@@ -88,7 +88,7 @@ class Guides(unittest.TestCase):
         self.assertIn(f'data-date="{day}"', page)
 
     def test_more_menu_links_exist(self):
-        have = set(seo.HUBS) | {"neighborhoods", "my-venues", "venues", "exhibitions", "free-museum-days", "summer-camps", ""}
+        have = set(seo.HUBS) | {"neighborhoods", "my-venues", "venues", "exhibitions", "free-museum-days", "summer-camps", "restaurants", ""}
         for slug in re.findall(r'href="\.\./([\w-]*)/?"', guide_hubs.more_menu_html("../")):
             self.assertIn(slug, have)
 
