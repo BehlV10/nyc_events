@@ -2,6 +2,7 @@
 
 A brand on a shared booking system is one row (its locations come from the system); the rest are listed place by place."""
 import re
+from datetime import date
 
 import nyc_geo
 
@@ -276,3 +277,20 @@ DIRECTORY = (
     ("SKY TING", "Yoga studio", "17 Allen St, New York", "manhattan", "https://www.skyting.com/"),
     ("the ness", "Trampoline & sculpt studio", "200 Church St, New York", "manhattan", "https://www.thenessnyc.com/classes/"),
 )
+
+# What one class costs, for the studios whose schedule doesn't say: brand or studio -> its pricing page ("{page}" is the studio's own page), what to find in the
+# page's text, and how to show it when it isn't just "$31". Never an intro offer, a pack or a plan. The MARIANA and MOMENCE ones come with their schedules.
+_IN_2027 = date.today() >= date(2027, 1, 1)   # both dance schools' pages have the old and the new price side by side
+PRICES = {
+    # Its prices are for the city last looked at, which is ours once its schedule has been read
+    "SoulCycle": ("https://www.soul-cycle.com/series/", r"Main Content NYC United States .*? 1 SOULCYCLE 1 Class \$(\d+)"),
+    "JETSET Pilates": ("{page}/pricing", r"(?<!Offer )(?<!Offer - )Single Class \$(\d+)"),
+    "New York Pilates": ("https://www.newyorkpilates.com/reformer-class-pricing/", r"single-class drop-in is \$(\d+)"),
+    "Body & Pole": ("https://bodyandpole.com/pricing/", r"CLASS PACKAGES 1 Class \$ ?(\d+)"),
+    # "$25.00 $26.00": the second is from January 4, 2027. One price: that one
+    "Steps on Broadway": ("https://www.stepsnyc.com/classes/rates-regulations/",
+                          r"Single \(30-day expiration\) (?:\$\d+\.00 )?\$(\d+)" if date.today() >= date(2027, 1, 4) else r"Single \(30-day expiration\) \$(\d+)"),
+    # Student, drop-in and pay-it-forward rates, in this order: "$20 (no change) $23 (previously $22)" in the 2027 table
+    "Mark Morris Dance Center – Classes": ("https://markmorrisdancegroup.org/dance-center/adult-classes/adult-class-policies/",
+                                           ((r"as of January 1, 2027 .*?\(In Person\) \$\d+ (?:\(no change\) )?\$(\d+)",) if _IN_2027 else ()) + (r"\(In Person\) \$\d+ \$(\d+)",)),
+}
