@@ -21,7 +21,7 @@ _CAMPFIRE = re.compile(r"^Hosted by (.{2,80}?) on Niantic Campfire")
 _NOT_A_HOST = {"personal", "events", "event", "nyc", "new-york", "new-york-city", "brooklyn", "manhattan", "queens", "bronx", "private",
                "organizer", "host", "tba", "n-a", "none", "eventbrite", "meetup", "luma", "posh"}
 _CAPS = {"nyc", "ny", "lgbtq", "lgbt", "bipoc", "dj", "ai", "uws", "ues", "les", "bk", "usa", "rpg", "ux", "yoga4all"}
-_NO_NAME = re.compile(r"meetup-group-[a-z]{8}$")   # a Meetup group that never picked an address: its name isn't in it
+_NO_NAME = re.compile(r"meetup-group-[a-z]{8}$|https-|.*-test-\d+$")   # a Meetup group that never picked an address: its name isn't in it
 MAX_HOSTS = 3
 _HERE = os.path.dirname(os.path.abspath(__file__))
 PATH = os.path.join(_HERE, ".cache", "venues", "_known_groups.json")
