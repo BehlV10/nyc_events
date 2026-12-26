@@ -64,20 +64,22 @@ html:not([data-theme="light"]) .ch-michelin #dp-map .leaflet-tile-pane { filter:
 JS = r"""<script>
 (function(){
 var root=document.getElementById('r-lists'), q=document.getElementById('r-find'), note=document.getElementById('dp-note'), here=document.getElementById('dp-near'), box=document.getElementById('dp-map');
-var items=[].slice.call(root.querySelectorAll('li')), secs=[].slice.call(root.querySelectorAll('.dp-sec')), pick={kind:'bib',stars:'',city:''}, near=null, map=null, pins=null, you=null;
+var items=[].slice.call(root.querySelectorAll('li')), secs=[].slice.call(root.querySelectorAll('.dp-sec')), pick={stars:'',city:''}, kinds={bib:true,past:true}, near=null, map=null, pins=null, you=null;
 var nearSec=document.createElement('section'); nearSec.className='dp-sec'; nearSec.hidden=true; nearSec.innerHTML='<h2>Closest to you</h2><ul class="r-list"></ul>'; root.insertBefore(nearSec,root.firstChild);
 function plain(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f'’.]/g,'');}
 items.forEach(function(li){li._home=li.parentNode; li._t=plain(li.querySelector('h3').textContent+' '+li.querySelector('p').textContent+' '+li.querySelector('.r-top').textContent); li._ll=li.getAttribute('data-ll').split(',').map(Number);});
 function far(mi){return mi<.1?Math.max(50,Math.round(mi*5280/50)*50)+' ft':mi.toFixed(mi<10?1:0)+' mi';}
 function apply(fit){
   var words=plain(q.value).split(/\s+/).filter(Boolean), n=0;
+  var any=Object.keys(kinds).some(function(k){return kinds[k];});   // none on: every kind
   items.forEach(function(li){
-    li._ok=words.every(function(w){return li._t.indexOf(w)>=0;})&&(!pick.kind||li.getAttribute('data-kind')===pick.kind)&&(!pick.stars||li.getAttribute('data-stars')===pick.stars)&&(!pick.city||li.getAttribute('data-city')===pick.city);
+    var kind=li.getAttribute('data-kind');
+    li._ok=words.every(function(w){return li._t.indexOf(w)>=0;})&&(!any||kinds[kind])&&(!pick.stars||kind!=='starred'||li.getAttribute('data-stars')===pick.stars)&&(!pick.city||li.getAttribute('data-city')===pick.city);
     li.hidden=!li._ok; if(li._ok) n++; li.querySelector('.r-mi').textContent=near?far(li._mi)+' away':'';});
   var order=near?items.slice().sort(function(a,b){return a._mi-b._mi;}):items;
   order.forEach(function(li){(near?nearSec.lastChild:li._home).appendChild(li);});
   nearSec.hidden=!near||!n; secs.forEach(function(s){s.hidden=!!near||![].some.call(s.querySelectorAll('li'),function(li){return li._ok;});});
-  note.textContent=!n?'No restaurant matches. Try fewer letters or turn off a button.':words.length||pick.kind!=='bib'||pick.stars||pick.city||near?n+(n===1?' restaurant':' restaurants')+(near?', closest first':''):'';
+  note.textContent=!n?'No restaurant matches. Try fewer letters or turn off a button.':words.length||!kinds.bib||!kinds.past||kinds.starred||kinds.famous||pick.city||near?n+(n===1?' restaurant':' restaurants')+(near?', closest first':''):'';
   draw(fit);
 }
 // The map is there from the start. Pins say B or their number of stars, so the kinds don't rely on color.
@@ -104,9 +106,9 @@ function draw(fit){
 }
 q.addEventListener('input',function(){apply(true);});
 document.querySelectorAll('.dp-chips .ch-qk').forEach(function(b){b.addEventListener('click',function(){
-  var k=b.getAttribute('data-dk'), v=b.getAttribute('data-v'); pick[k]=pick[k]===v?'':v;
-  if(k==='stars'&&pick.stars) pick.kind='starred'; if(k==='kind'&&pick.kind!=='starred') pick.stars='';
-  document.querySelectorAll('.dp-chips .ch-qk').forEach(function(x){x.setAttribute('aria-pressed',x.getAttribute('data-v')===pick[x.getAttribute('data-dk')]?'true':'false');});
+  var k=b.getAttribute('data-dk'), v=b.getAttribute('data-v'); if(k==='kind') kinds[v]=!kinds[v]; else pick[k]=pick[k]===v?'':v;
+  if(k==='stars'&&pick.stars) kinds={starred:true}; if(!kinds.starred) pick.stars='';
+  document.querySelectorAll('.dp-chips .ch-qk').forEach(function(x){var xk=x.getAttribute('data-dk'), xv=x.getAttribute('data-v'); x.setAttribute('aria-pressed',(xk==='kind'?kinds[xv]:pick[xk]===xv)?'true':'false');});
   apply(true);});});
 root.addEventListener('click',function(ev){
   var b=ev.target.closest('button[data-show]'); if(!b||!map) return; var li=b.closest('li');
@@ -181,12 +183,12 @@ def body_html(data):
 
     def chips(key, pairs, label):
         return (f'<div class="dp-chips" role="group" aria-label="{label}">' + "".join(
-            f'<button type="button" class="ch-qk" data-dk="{key}" data-v="{k}" aria-pressed="{str(k == "bib").lower()}">{escape(lbl)}</button>' for k, lbl in pairs) + "</div>")
+            f'<button type="button" class="ch-qk" data-dk="{key}" data-v="{k}" aria-pressed="{str(k in ("bib", "past")).lower()}">{escape(lbl)}</button>' for k, lbl in pairs) + "</div>")
 
     kinds = chips("kind", [("bib", "Bib Gourmand"), ("past", "Past Bib Gourmand"), ("starred", "Michelin stars"), ("famous", "Famous spots")], "Kind")
     month = date.fromisoformat(data["readers_month"] + "-01")
     return f"""<section class="ch-hero"><div class="ch-hero-inner">
-  <div class="ch-hero-top"><h1>Bib Gourmands Near You in NYC</h1><p class="ch-sub">Michelin's picks for good food at a good price, with their other locations in the city. Tap Near me to see what's closest.</p>
+  <div class="ch-hero-top"><h1>Bib Gourmands Near You in NYC</h1><p class="ch-sub">Michelin's picks for good food at a good price, past and present, with their other locations in the city. Tap Near me to see what's closest.</p>
   <div class="ch-stats"><span><strong>{current}</strong> in the {guide} guide</span><span><strong>{len(data["bib"]) - current}</strong> from the {guide - 1} guide</span><span><strong>{branches}</strong> other locations</span></div></div>
 </div></section>
 <div class="dp-wrap">

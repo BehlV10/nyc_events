@@ -38,11 +38,11 @@ await send("Emulation.setGeolocationOverride", { latitude: 40.7596, longitude: -
 await send("Page.navigate", { url });
 for (let i = 0; i < 60 && !(await run("document.readyState === 'complete' && !!document.getElementById('r-lists')")); i++) await sleep(250);
 const out = { start: await run(`${shown}.length`) };
-await press("bib"); out.all = await run(`${shown}.length`);
-await press("past"); out.past = await run(`${shown}.length`);
+await press("bib"); out.past = await run(`${shown}.length`);
+await press("past"); out.all = await run(`${shown}.length`);   // none on: everything
 await press("starred"); out.starred = await run(`${shown}.length`);
 await press("3"); out.three = await run(`${shown}.length`);
-await press("bib");   // clears the stars
+await press("starred"); await press("bib"); await press("past");   // back to how it opens; clears the stars
 const type = t => run(`(() => { const f = document.getElementById('r-find'); f.value = '${t}'; f.dispatchEvent(new Event('input')); })()`);
 await type("jiang nan"); out.found = await run(`${shown}.map(e => e.querySelector('p').textContent.split(" · ").pop()).sort()`);
 await type("");

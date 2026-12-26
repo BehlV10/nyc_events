@@ -96,10 +96,10 @@ class InBrowser(unittest.TestCase):
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
         r = json.loads(proc.stdout.strip().splitlines()[-1])
         data = R.load()
-        bibs = len(R.with_branches(data["bib"]))
+        bibs = len(R.with_branches(data["bib"])) + len(data["past"])   # both are on when it opens
         self.assertEqual(r["errors"], [], r)
         self.assertEqual(r["start"], bibs, r)
-        self.assertEqual(r["all"], bibs + len(data["past"]) + len(data["starred"]) + len(data["famous"]), r)
+        self.assertEqual(r["all"], bibs + len(data["starred"]) + len(data["famous"]), r)
         self.assertEqual(r["past"], len(data["past"]), r)
         self.assertEqual(r["starred"], len(data["starred"]), r)
         self.assertEqual(r["three"], sum(x["stars"] == 3 for x in data["starred"]), r)
