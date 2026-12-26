@@ -546,8 +546,9 @@ if(hrs){
 </script>"""
 
 
-def _shell(meta, ld_blocks, main_html, footer_lead, prefix, directory=None, nav=None):
-    """directory: the slug of a list page in the guides' layout (directory_pages.py). nav: the open item of the top bar."""
+def _shell(meta, ld_blocks, main_html, footer_lead, prefix, directory=None, nav=None, look=None):
+    """directory: the slug of a list page in the guides' layout (directory_pages.py). nav: the open item of the top bar.
+    look: (head, css, body classes) of a page that lays itself out like a guide (studio_pages.py)."""
     from neighborhood_pages import _SPRITE
 
     head, css, body = "", "", "<body>"
@@ -556,6 +557,8 @@ def _shell(meta, ld_blocks, main_html, footer_lead, prefix, directory=None, nav=
         import directory_pages
         head, css = comedy_hub.COMEDY_HEAD, comedy_hub.COMEDY_CSS + directory_pages.CSS
         body = f'<body class="comedy-hub dir-page ch-{directory}">'
+    elif look:
+        head, css, body = look[0], look[1], f'<body class="{look[2]}">'
 
     ld = "\n".join(f'<script type="application/ld+json">{json.dumps(b, ensure_ascii=False)}</script>' for b in ld_blocks)
     return f"""<!doctype html>
