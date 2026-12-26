@@ -1801,6 +1801,11 @@ def write_seo_files(base_dir, dated, total_events, n_sources, site_url=None, ven
         written.extend(follow_pages.write_follow_pages(base_dir, {**venues, **studios}, hoods, site_url, groups, follow_pages.genre_index(dated)))
     except Exception as e:  # noqa: BLE001 - following is extra too
         print(f"Warning: failed to write the follow pages: {e}")
+    try:  # /feed/v2/: a new look for that page, being tried out and not linked from anywhere
+        import feed_v2
+        written.extend(feed_v2.write(base_dir, hoods, site_url))
+    except Exception as e:  # noqa: BLE001 - a page nobody is sent to never blocks the rest
+        print(f"Warning: failed to write the new look of My Feed: {e}")
     try:  # one page per event for Google's event results (the cards still link to each source)
         import event_pages
         ew, event_sitemap = event_pages.write_event_pages(base_dir, dated, site_url, pages=event_index)
