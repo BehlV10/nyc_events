@@ -139,6 +139,22 @@ class CarouselPictures(unittest.TestCase):
             self.assertRegex(html, r'src="\.\./carousel/[0-9a-f]{16}\.webp"')
             self.assertIn('src="https://a.com/bad.jpg?x=1&amp;y=2"', html)
 
+    def test_the_home_page_picks_get_small_copies_too(self):
+        with tempfile.TemporaryDirectory() as d:
+            for name in ("index.html", "deferred_days_1.html"):
+                with open(os.path.join(d, name), "w") as f:
+                    f.write('<li data-img="https://a.com/good.jpg?x=1&amp;y=2"></li><li data-img="https://a.com/bad.jpg"></li>')
+            real = carousel_images._fetch
+            carousel_images._fetch = lambda u, p, dl: "good" in u and bool(open(p, "wb").write(b"x"))
+            try:
+                carousel_images.localize(d)
+            finally:
+                carousel_images._fetch = real
+            for name in ("index.html", "deferred_days_1.html"):
+                html = open(os.path.join(d, name)).read()
+                self.assertRegex(html, r'data-img="carousel/[0-9a-f]{16}\.webp"')
+                self.assertIn('data-img="https://a.com/bad.jpg"', html)
+
 
 class FreeMeansFree(unittest.TestCase):
     def test_words_that_ask_for_money(self):
