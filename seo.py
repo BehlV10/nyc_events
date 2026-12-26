@@ -1838,6 +1838,16 @@ def write_seo_files(base_dir, dated, total_events, n_sources, site_url=None, ven
         written.append(path)
     except Exception as e:  # noqa: BLE001
         print(f"Warning: failed to write the free museum days page: {e}")
+    try:  # hand-kept list (michelin.json), not linked or in the sitemap; a bad edit there must not block the build
+        import michelin
+        os.makedirs(os.path.join(base_dir, michelin.SLUG), exist_ok=True)
+        path = os.path.join(base_dir, michelin.SLUG, "index.html")
+        html = michelin.render(site_url)
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(html)
+        written.append(path)
+    except Exception as e:  # noqa: BLE001
+        print(f"Warning: failed to write the michelin page: {e}")
     try:  # museum and gallery pages, read at most every 20 hours (exhibitions.json keeps each venue's last good list)
         import exhibitions
         exhibitions.refresh()
