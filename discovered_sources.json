@@ -202,12 +202,12 @@
       "added": "2026-12-06"
     },
     {
-      "name": "Centro Español de Queens (own calendar)",
-      "venue": "Centro Español de Queens",
+      "name": "Centro Espa\u00f1ol de Queens (own calendar)",
+      "venue": "Centro Espa\u00f1ol de Queens",
       "url": "https://centroespanoldequeens.org/en/events",
       "scraper": "squarespace",
       "kwargs": {
-        "venue": "Centro Español de Queens",
+        "venue": "Centro Espa\u00f1ol de Queens",
         "address": "41-01 Broadway, Astoria, NY 11103"
       },
       "default_category": "community",
@@ -1474,7 +1474,7 @@
       "check": "Corona / Flushing Meadows card shop weekly schedule (MTG Draft, Yu-Gi-Oh!, Weiss Schwarz, Vanguard, Digimon)"
     },
     {
-      "name": "Niantic Campfire (Pokémon GO NYC)",
+      "name": "Niantic Campfire (Pok\u00e9mon GO NYC)",
       "venue": "Niantic Campfire",
       "url": "https://campfire.scopely.com/discover",
       "scraper": "campfire",
@@ -2113,6 +2113,109 @@
       "name": "Kingsbridge Historical Society",
       "venue": "Kingsbridge Historical Society",
       "url": "https://kingsbridgehistoricalsociety.org/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "default_category": "community",
+      "added": "2026-12-26"
+    },
+    {
+      "name": "Park Ave Kitchen by David Burke",
+      "venue": "Park Ave Kitchen by David Burke",
+      "url": "https://parkavekitchenbydb.com/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "default_category": "food",
+      "added": "2026-12-26"
+    },
+    {
+      "name": "Waterfront Museum",
+      "venue": "Waterfront Museum",
+      "url": "https://waterfrontmuseum.org/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "default_category": "art",
+      "added": "2026-12-26"
+    },
+    {
+      "name": "Kid On The Town",
+      "venue": "Kid On The Town",
+      "url": "https://www.kidonthetown.com/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "default_category": "community",
+      "added": "2026-12-26"
+    },
+    {
+      "name": "The Paper Bag Players",
+      "venue": "The Paper Bag Players",
+      "url": "https://store.thepaperbagplayers.org/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "default_category": "theater",
+      "added": "2026-12-26"
+    },
+    {
+      "name": "The Neighborhood BK",
+      "venue": "The Neighborhood BK",
+      "url": "https://www.theneighborhoodbk.org/events",
+      "scraper": "wix",
+      "default_category": "community",
+      "added": "2026-12-26",
+      "kwargs": {
+        "venue": "The Neighborhood BK"
+      }
+    },
+    {
+      "name": "Artful Souls & Wellness",
+      "venue": "Artful Souls & Wellness",
+      "url": "https://www.artfulsoulsandwellness.org/events",
+      "scraper": "wix",
+      "default_category": "music",
+      "added": "2026-12-26",
+      "kwargs": {
+        "venue": "Artful Souls & Wellness"
+      }
+    },
+    {
+      "name": "B. Stuyvesant Champagne",
+      "venue": "B. Stuyvesant Champagne",
+      "url": "https://www.stuyvesantchampagne.com/events",
+      "scraper": "wix",
+      "default_category": "food",
+      "added": "2026-12-26",
+      "kwargs": {
+        "venue": "B. Stuyvesant Champagne"
+      }
+    },
+    {
+      "name": "Egypt Astoria",
+      "venue": "Egypt Astoria",
+      "url": "https://www.egyptastoria.com/events-1",
+      "scraper": "wix",
+      "default_category": "nightlife",
+      "added": "2026-12-26",
+      "kwargs": {
+        "venue": "Egypt Astoria"
+      }
+    },
+    {
+      "name": "Global Kids",
+      "venue": "Global Kids",
+      "url": "https://www.globalkids.org/gk-events",
+      "scraper": "wix",
+      "default_category": "community",
+      "added": "2026-12-26",
+      "kwargs": {
+        "venue": "Global Kids"
+      }
+    },
+    {
+      "name": "Atolye NYC",
+      "venue": "Atolye NYC",
+      "url": "https://atolyenyc.com/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "default_category": "nightlife",
+      "added": "2026-12-26"
+    },
+    {
+      "name": "AAARI CUNY",
+      "venue": "AAARI CUNY",
+      "url": "https://aaari.info/wp-json/tribe/events/v1/events",
       "scraper": "tribe",
       "default_category": "community",
       "added": "2026-12-26"

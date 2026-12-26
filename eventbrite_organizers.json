@@ -600,7 +600,7 @@
   {
    "id": "83466825333",
    "kind": "organizer",
-   "name": "Liz’s Book Bar",
+   "name": "Liz\u2019s Book Bar",
    "category": "books",
    "added": "2026-11-05",
    "upcoming_when_added": 6
@@ -608,7 +608,7 @@
   {
    "id": "2617805256",
    "kind": "organizer",
-   "name": "The Hidden Jewel Box Theater – The Love Show NYC",
+   "name": "The Hidden Jewel Box Theater \u2013 The Love Show NYC",
    "category": "theater",
    "added": "2026-11-05",
    "upcoming_when_added": 17
@@ -1088,7 +1088,7 @@
   {
    "id": "71776965133",
    "kind": "organizer",
-   "name": "Matinée Social Club",
+   "name": "Matin\u00e9e Social Club",
    "category": "music",
    "added": "2026-11-05",
    "upcoming_when_added": 12
@@ -1440,7 +1440,7 @@
   {
    "id": "34466069388",
    "kind": "organizer",
-   "name": "La Maison Française of NYU",
+   "name": "La Maison Fran\u00e7aise of NYU",
    "category": "film",
    "added": "2026-11-05",
    "upcoming_when_added": 12
@@ -1648,7 +1648,7 @@
   {
    "id": "17386711957",
    "kind": "organizer",
-   "name": "Whiskey Stories® Luxury Events",
+   "name": "Whiskey Stories\u00ae Luxury Events",
    "category": "food",
    "added": "2026-11-05",
    "upcoming_when_added": 3
@@ -1864,7 +1864,7 @@
   {
    "id": "8017453047",
    "kind": "organizer",
-   "name": "Marta Hernández",
+   "name": "Marta Hern\u00e1ndez",
    "category": "sports",
    "added": "2026-11-05",
    "upcoming_when_added": 15
@@ -2423,7 +2423,7 @@
   {
    "id": "115705219391",
    "kind": "organizer",
-   "name": "Tin Marín Tapas",
+   "name": "Tin Mar\u00edn Tapas",
    "category": "music",
    "added": "2026-11-16",
    "upcoming_when_added": 2
@@ -3015,7 +3015,7 @@
   {
    "id": "120411192211",
    "kind": "organizer",
-   "name": "纽约喜剧演出",
+   "name": "\u7ebd\u7ea6\u559c\u5267\u6f14\u51fa",
    "category": "comedy",
    "added": "2026-11-25",
    "upcoming_when_added": 5
@@ -3332,7 +3332,7 @@
   {
    "id": "121499531629",
    "kind": "organizer",
-   "name": "The Spotlight Comedy (NYC) — Secret Comedy Show LIC",
+   "name": "The Spotlight Comedy (NYC) \u2014 Secret Comedy Show LIC",
    "category": "comedy",
    "added": "2026-12-23",
    "upcoming_when_added": 1
@@ -3966,7 +3966,7 @@
   {
    "id": "10750596055",
    "kind": "organizer",
-   "name": "Cultural Center of the Lycée Français de NY",
+   "name": "Cultural Center of the Lyc\u00e9e Fran\u00e7ais de NY",
    "category": "film",
    "added": "2026-12-26"
   },
@@ -4071,7 +4071,7 @@
   {
    "id": "119652760091",
    "kind": "organizer",
-   "name": "Devoción Coffee",
+   "name": "Devoci\u00f3n Coffee",
    "category": "food",
    "added": "2026-12-26"
   },
@@ -4158,6 +4158,83 @@
    "name": "New York Social Network",
    "category": "community",
    "added": "2026-12-26"
+  },
+  {
+   "id": "75932290213",
+   "kind": "organizer",
+   "name": "The Brooklyn Classical Guitar Society",
+   "category": "music",
+   "added": "2026-12-26"
+  },
+  {
+   "id": "8502263127",
+   "kind": "organizer",
+   "name": "The Chelsea Symphony",
+   "category": "music",
+   "added": "2026-12-26"
+  },
+  {
+   "id": "31654933223",
+   "kind": "organizer",
+   "name": "Mount Vernon Hotel Museum & Garden",
+   "category": "art",
+   "added": "2026-12-26"
+  },
+  {
+   "id": "12616066576",
+   "kind": "organizer",
+   "name": "JizzaBella",
+   "category": "nightlife",
+   "added": "2026-12-26"
+  },
+  {
+   "id": "121971074484",
+   "kind": "organizer",
+   "name": "Arielle Dawn",
+   "category": "arts",
+   "added": "2026-12-26"
+  },
+  {
+   "id": "52900669573",
+   "kind": "organizer",
+   "name": "Casa Wellness NYC",
+   "category": "wellness",
+   "added": "2026-12-26"
+  },
+  {
+   "id": "11329813392",
+   "kind": "organizer",
+   "name": "The Armory",
+   "category": "sports",
+   "added": "2026-12-26"
+  },
+  {
+   "id": "86666285873",
+   "kind": "organizer",
+   "name": "Contact Improv NYC",
+   "category": "arts",
+   "added": "2026-12-26"
+  },
+  {
+   "id": "25272895505",
+   "kind": "organizer",
+   "name": "SHEBA Belly Dance NYC",
+   "category": "wellness",
+   "added": "2026-12-26"
+  },
+  {
+   "id": "42218564623",
+   "kind": "organizer",
+   "name": "Astoria Chess Club",
+   "category": "community",
+   "added": "2026-12-26"
+  },
+  {
+   "id": "118069343221",
+   "kind": "organizer",
+   "name": "IGC Hospitality",
+   "category": "nightlife",
+   "added": "2026-12-26"
   }
  ],
  "excluded": [
@@ -4206,7 +4283,7 @@
   {
    "id": "121210947583",
    "kind": "organizer",
-   "name": "Sugar Daddy’s NYC",
+   "name": "Sugar Daddy\u2019s NYC",
    "reason": "adults-only male revue"
   },
   {
@@ -4230,7 +4307,7 @@
   {
    "id": "120673398899",
    "kind": "organizer",
-   "name": "Lycée Français de New York",
+   "name": "Lyc\u00e9e Fran\u00e7ais de New York",
    "reason": "school admissions events, not public events"
   },
   {
