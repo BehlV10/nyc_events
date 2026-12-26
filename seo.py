@@ -1764,7 +1764,7 @@ def write_seo_files(base_dir, dated, total_events, n_sources, site_url=None, ven
         place_sitemap = list(place_sitemap) + hood_sitemap
     except Exception as e:  # noqa: BLE001 - neighbourhood pages are extra; never block the hubs
         print(f"Warning: failed to write neighborhood pages: {e}")
-    try:  # /my-venues/ and the follow buttons' files, from the two sets of pages above
+    try:  # /following/ and the follow buttons' files, from the two sets of pages above
         import follow_pages
         import hosts
         groups = hosts.group_index(dated, venues)
