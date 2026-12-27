@@ -12967,5 +12967,101 @@
     "start_date": "2026-12-29",
     "expires": "2026-12-31",
     "note": "Final week of the after-dark light trail through the garden; timed tickets, so book ahead."
+  },
+  {
+    "id": "jan01-new-year-s-day-high-brid",
+    "match": {
+      "name_contains": "new year's day high bridge walking tour",
+      "venue_contains": "high bridge"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2027-01-01",
+    "expires": "2027-01-01",
+    "note": "The project manager of the bridge's renovation leads a walk across the city's oldest standing bridge."
+  },
+  {
+    "id": "jan01-salute-to-vienna-new-yea",
+    "match": {
+      "name_contains": "salute to vienna new year's concert",
+      "venue_contains": "salute to vienna"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2027-01-01",
+    "expires": "2027-01-01",
+    "note": "The Viennese-style New Year's Day concert comes to Lincoln Center."
+  },
+  {
+    "id": "jan01-new-year-new-jokes-100-c",
+    "match": {
+      "name_contains": "new year, new jokes, 100 comedians perform",
+      "venue_contains": "grove 34, 34th street"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2027-01-01",
+    "expires": "2027-01-01",
+    "note": "100 comedians get one minute each on New Year's Day."
+  },
+  {
+    "id": "jan02-bradley-zero-alex-mccrac-2",
+    "match": {
+      "name_contains": "bradley zero, alex mccracken",
+      "venue_contains": "good room"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2027-01-02",
+    "expires": "2027-01-02",
+    "note": "London's Rhythm Section founder Bradley Zero headlines Good Room's first Saturday party of 2027 alongside Alex McCracken."
+  },
+  {
+    "id": "jan03-birding-bald-eagle-watch-2",
+    "match": {
+      "name_contains": "inwood hill park",
+      "venue_contains": "inwood hill park, isham st. & "
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2027-01-03",
+    "expires": "2027-01-03",
+    "note": "Join rangers along the Hudson River shoreline to spot wintering bald eagles and other raptors in northern Manhattan."
+  },
+  {
+    "id": "jan01-christmas-spectacular-st",
+    "match": {
+      "name_contains": "christmas spectacular starring the radio city rock",
+      "venue_contains": "radio city music hall"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2027-01-01",
+    "expires": "2027-01-03",
+    "note": "Final weekend for the Rockettes' holiday show; it closes Monday, Jan 4."
+  },
+  {
+    "id": "jan01-holiday-train-show",
+    "match": {
+      "name_contains": "holiday train show ®",
+      "venue_contains": "new york botanical garden"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2027-01-01",
+    "expires": "2027-01-03",
+    "note": "Model trains run past nearly 200 miniature NYC landmarks; on through Jan 10."
+  },
+  {
+    "id": "jan01-lightscape-at-brooklyn-b",
+    "match": {
+      "name_contains": "lightscape returns to brooklyn botanic garden",
+      "venue_contains": "brooklyn botanic garden"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2027-01-01",
+    "expires": "2027-01-03",
+    "note": "Final weekend of the after-dark light trail through the garden; timed tickets, so book ahead."
   }
 ]
