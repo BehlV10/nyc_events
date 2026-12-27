@@ -573,6 +573,11 @@
   "tmdb": true,
   "url": ""
  },
+ "beware the devil s wrath": {
+  "checked": "2026-12-27",
+  "tmdb": true,
+  "url": ""
+ },
  "beyond the screening an independent film gathering": {
   "checked": "2026-11-29",
   "url": ""
@@ -758,8 +763,9 @@
   "url": "https://upload.wikimedia.org/wikipedia/en/8/8c/Poster-_case_137_big.jpg"
  },
  "cat in the hat": {
-  "checked": "2026-12-14",
-  "url": ""
+  "checked": "2026-12-27",
+  "tmdb": true,
+  "url": "https://image.tmdb.org/t/p/w342/mWN6knIVJ2o7eGwSm7mOgSCwNUc.jpg"
  },
  "catch me if you can": {
   "checked": "2026-11-30",
@@ -1432,6 +1438,10 @@
  "ene repeat": {
   "checked": "2026-11-29",
   "url": "https://upload.wikimedia.org/wikipedia/en/9/95/Ene_repeat_poster.png"
+ },
+ "eternal sunshine of the spotless mind": {
+  "checked": "2026-12-27",
+  "url": "https://upload.wikimedia.org/wikipedia/en/a/a4/Eternal_Sunshine_of_the_Spotless_Mind.png"
  },
  "eternity screenings": {
   "checked": "2026-12-14",
@@ -2146,7 +2156,8 @@
   "url": "https://upload.wikimedia.org/wikipedia/en/0/09/Godzilla_Minus_Zero_poster.jpg"
  },
  "gold greed and genocide with the international indian treaty council": {
-  "checked": "2026-12-10",
+  "checked": "2026-12-27",
+  "tmdb": true,
   "url": ""
  },
  "gold rush": {
@@ -2633,6 +2644,10 @@
  "koyaanisqatsi": {
   "checked": "2026-12-12",
   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8d/Koyaanisqatsi_%281982_poster%29.jpg/500px-Koyaanisqatsi_%281982_poster%29.jpg"
+ },
+ "krysar": {
+  "checked": "2026-12-27",
+  "url": "https://upload.wikimedia.org/wikipedia/en/d/d0/Krysardvd.jpg"
  },
  "kundun": {
   "checked": "2026-12-12",
@@ -4272,6 +4287,11 @@
   "checked": "2026-11-29",
   "url": ""
  },
+ "still life": {
+  "checked": "2026-12-27",
+  "tmdb": true,
+  "url": ""
+ },
  "still life train trains 2 a bypass": {
   "checked": "2026-12-22",
   "tmdb": true,
@@ -4286,6 +4306,11 @@
   "checked": "2026-12-22",
   "tmdb": true,
   "url": "https://image.tmdb.org/t/p/w342/aFrrPS7RJHkY0l36P1gXir4bP6D.jpg"
+ },
+ "stridulum": {
+  "checked": "2026-12-27",
+  "tmdb": true,
+  "url": "https://image.tmdb.org/t/p/w342/o8UceYrcX1KuFznKxMtp9N7JpQR.jpg"
  },
  "stromboli": {
   "checked": "2026-11-29",
@@ -4439,6 +4464,10 @@
  "thriving while trans w trey jordan": {
   "checked": "2026-11-29",
   "url": ""
+ },
+ "thunder soul": {
+  "checked": "2026-12-27",
+  "url": "https://upload.wikimedia.org/wikipedia/en/1/12/Thunder_soul.jpg"
  },
  "time indefinite": {
   "checked": "2026-11-29",
