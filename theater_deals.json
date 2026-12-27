@@ -25,6 +25,14 @@
    "url": "https://www.todaytix.com/nyc/shows/105-aladdin-on-broadway"
   },
   {
+   "name": "Blue Man Group “A New Holiday Surprise”",
+   "venue": "Lunt-Fontanne Theatre",
+   "price": 62,
+   "lottery": null,
+   "category": "Plays",
+   "url": "https://www.todaytix.com/nyc/shows/48213-blue-man-group-a-new-holiday-surprise"
+  },
+  {
    "name": "Buena Vista Social Club",
    "venue": "Gerald Schoenfeld Theatre ",
    "price": 82,
@@ -39,14 +47,6 @@
    "lottery": null,
    "category": "Musicals",
    "url": "https://www.todaytix.com/nyc/shows/22-chicago"
-  },
-  {
-   "name": "Damn Yankees",
-   "venue": "Marquis Theatre",
-   "price": 82,
-   "lottery": null,
-   "category": "Musicals",
-   "url": "https://www.todaytix.com/nyc/shows/48253-damn-yankees"
   },
   {
    "name": "Dirty Dancing",
@@ -75,7 +75,7 @@
   {
    "name": "Galileo",
    "venue": "Shubert Theatre",
-   "price": 62,
+   "price": 49,
    "lottery": null,
    "category": "Musicals",
    "url": "https://www.todaytix.com/nyc/shows/46289-galileo-on-broadway"
@@ -107,7 +107,7 @@
   {
    "name": "Here There Are Blueberries",
    "venue": "Barrymore Theatre",
-   "price": 92,
+   "price": 53,
    "lottery": null,
    "category": "Plays",
    "url": "https://www.todaytix.com/nyc/shows/47840-here-there-are-blueberries"
@@ -131,7 +131,7 @@
   {
    "name": "Just in Time",
    "venue": "Circle In The Square Theater",
-   "price": 116,
+   "price": 97,
    "lottery": null,
    "category": "Musicals",
    "url": "https://www.todaytix.com/nyc/shows/42905-just-in-time-on-broadway"
@@ -153,14 +153,6 @@
    "url": "https://www.todaytix.com/nyc/shows/41018-maybe-happy-ending-on-broadway"
   },
   {
-   "name": "Mix and Master",
-   "venue": "Todd Haimes Theatre",
-   "price": 53,
-   "lottery": null,
-   "category": "Plays",
-   "url": "https://www.todaytix.com/nyc/shows/46813-mix-and-master"
-  },
-  {
    "name": "MJ The Musical",
    "venue": "Neil Simon Theatre",
    "price": 67,
@@ -171,7 +163,7 @@
   {
    "name": "Much Ado About Nothing",
    "venue": "Winter Garden Theatre",
-   "price": 117,
+   "price": 109,
    "lottery": null,
    "category": "Plays",
    "url": "https://www.todaytix.com/nyc/shows/46347-much-ado-about-nothing-on-broadway"
@@ -179,10 +171,18 @@
   {
    "name": "Now You See Me Live",
    "venue": "Al Hirschfeld Theatre",
-   "price": 49,
+   "price": 52,
    "lottery": null,
    "category": "Plays",
    "url": "https://www.todaytix.com/nyc/shows/48040-now-you-see-me-live"
+  },
+  {
+   "name": "Nutcracker Rouge by Company XIV",
+   "venue": "Théâtre XIV",
+   "price": 39,
+   "lottery": null,
+   "category": "Cabaret",
+   "url": "https://www.todaytix.com/nyc/shows/26672-nutcracker-rouge-by-company-xiv"
   },
   {
    "name": "Operation Mincemeat",
@@ -199,14 +199,6 @@
    "lottery": null,
    "category": "Plays",
    "url": "https://www.todaytix.com/nyc/shows/47066-other-desert-cities"
-  },
-  {
-   "name": "Paddington The Musical",
-   "venue": "Al Hirschfeld Theatre",
-   "price": 84,
-   "lottery": null,
-   "category": "Musicals",
-   "url": "https://www.todaytix.com/nyc/shows/47209-paddington-the-musical"
   },
   {
    "name": "Paranormal Activity ",
@@ -231,6 +223,14 @@
    "lottery": null,
    "category": "Musicals",
    "url": "https://www.todaytix.com/nyc/shows/20737-six-on-broadway"
+  },
+  {
+   "name": "Slam Frank",
+   "venue": "Orpheum Theatre",
+   "price": 72,
+   "lottery": null,
+   "category": "Musicals",
+   "url": "https://www.todaytix.com/nyc/shows/47340-slam-frank"
   },
   {
    "name": "Spring Awakening",
@@ -337,7 +337,7 @@
    "url": "https://www.todaytix.com/nyc/shows/1-wicked"
   }
  ],
- "fetched_at": "2026-12-26T07:10:39+00:00",
+ "fetched_at": "2026-12-26T23:57:55+00:00",
  "broadway": {
   "week_of": "2026-12-21",
   "shows": [
