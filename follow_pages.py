@@ -571,7 +571,13 @@ PAGE_CSS = """
   .as-cards .ev-img { width:100%; height:100%; border-radius:0; background:none; } .fv-pic > b { display:none; }
   .bare .fv-pic > b { position:absolute; inset:0 0 40px; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:5; margin:15px 50px 0 14px; overflow:hidden; font-size:20px; line-height:1.18; font-weight:750; letter-spacing:-.022em; pointer-events:none; overflow-wrap:anywhere; height:max-content; max-height:calc(100% - 58px); }
   .fv-at { position:absolute; left:0; right:0; bottom:0; margin:0; padding:26px 12px 9px; background:linear-gradient(transparent, rgba(0,0,0,.78)); color:#fff; font-size:14px; font-weight:600; pointer-events:none; } .fv-at .ev-t { padding:0; font-size:14px; } .fv-at .ev-t small { color:inherit; }
-  .bare .fv-at { background:none; color:var(--fg); } .as-cards .bare h3 { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }   /* it's on the tile */
+  /* No picture: a poster for its kind of event (ART in the script), the same in light and dark. The tones are dark enough for white words on them */
+  .bare .fv-pic { background:oklch(.31 .085 var(--h)); color:#fff; } .bare .fv-pic > b { text-shadow:0 1px 10px oklch(.25 .08 var(--h)); }
+  .fv-art { position:absolute; inset:0; width:100%; height:100%; } .bare .ev-img { position:absolute; inset:0; } .bare .fv-at { background:linear-gradient(transparent, oklch(.2 .06 var(--h) / .8)); }
+  .bare .fv-pic.long .ev-img { background:linear-gradient(oklch(.31 .085 var(--h) / .82) 45%, transparent 80%); }   /* a long name reaches the bright parts */
+  .fv-art .a { fill:oklch(.385 .1 var(--h)); } .fv-art .b { fill:oklch(.47 .125 var(--h)); } .fv-art .c { fill:oklch(.74 .13 calc(var(--h) + 45)); } .fv-art .g { fill:oklch(.31 .085 var(--h)); }
+  .fv-art .l, .fv-art .k { fill:none; stroke:oklch(.74 .13 calc(var(--h) + 45)); stroke-width:2.5; stroke-linecap:round; } .fv-art .k { stroke:oklch(.31 .085 var(--h)); }
+  .as-cards .bare h3 { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }   /* it's on the tile */
   .as-cards .ev-b { margin:9px 0 0; } .as-cards h3 { font-size:15.5px; line-height:1.3; } .as-cards h3 a { -webkit-line-clamp:2; } .as-cards .fv-l { display:block; font-size:13.5px; } .as-cards .ev-v, .as-cards .fv-src { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .as-cards .fv-src .dot { display:inline-block; margin-right:6px; }
   .as-cards .fv-cost { display:flex; flex-wrap:wrap; align-items:baseline; gap:0 10px; margin:3px 0 0; } .as-cards .tag { margin:0; font-weight:600; color:var(--fg); } .as-cards .fv-cost .also { flex:none; margin:0; line-height:inherit; }
   .as-cards .ev-star { top:8px; right:8px; border-radius:50%; background:rgba(12,14,20,.55); color:#fff !important; } .as-cards .ev-star[aria-pressed="true"] { color:#ffd54a !important; }
@@ -837,14 +843,51 @@ function item(r,k,big,tile){   // tile: {on: "Tomorrow", more: how many other da
   var title='<h3><a href="'+url+'" target="_blank" rel="noopener">'+esc(r.n).replace(/\S+\s*$/,'<span class="fv-w">$&</span>')+'</a></h3>'+star;
   if(tile){   // with no picture, the name is the picture
     var at='<p class="fv-at">'+esc(tile.on)+', '+time+'</p>';
-    pic=r.i?pic.replace('onerror="this.parentNode.remove()"','onerror="this.closest(\'.ev\').classList.add(\'bare\'); this.remove()"'):'<a class="ev-img" href="'+url+'" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"></a>';
-    pic='<div class="fv-pic" style="--c:'+tileOf(k,r.v)+'">'+pic+'<b aria-hidden="true">'+esc(r.n)+'</b>'+at+'</div>';
+    pic=r.i?pic.replace(' onerror="this.parentNode.remove()"',''):'<a class="ev-img" href="'+url+'" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"></a>';
+    pic='<div class="fv-pic'+(r.n.length>32?' long':'')+'" data-art="'+esc(r.k)+'" style="--c:'+tileOf(k,r.v)+';--h:'+hueOf(r)+'">'+(r.i?'':artOf(r.k,r.n+r.v))+pic+'<b aria-hidden="true">'+esc(r.n)+'</b>'+at+'</div>';
     line=line.replace(/<span class="also">.*?<\/span>/,'')+(cost||tile.more?'<p class="fv-cost">'+cost+(tile.more?'<span class="also">+ '+plural(tile.more,'more date')+'</span>':'')+'</p>':'');
   }
   return '<li class="ev'+(big?' lead':tile&&!r.i?' bare':'')+'" data-id="'+r.id+'" data-day="'+r.d+'" data-cat="'+esc(r.c)+'"'+(r.f?' data-free':'')+data+'>'
     +(tile?pic+'<div class="ev-b">'+title+line+'</div>':big?pic+'<div class="ev-b"><p class="fv-why">Top pick \u00b7 '+time+'</p>'+title+line+(cost?'<p class="fv-cost">'+cost+'</p>':'')+'</div>':time+'<div class="ev-b">'+title+line+'</div>'+cost+pic)+'</li>';
 }
-// A card with no picture gets its area's color, or one of its own for each venue
+// A card with no picture gets a small poster: a drawing for its kind of event (line_icons' names, as r.k), in that kind's color.
+// The name and venue decide the details, so two shows look different and one show always looks the same
+function seedOf(x){var h=2166136261; for(var i=0;i<x.length;i++) h=Math.imul(h^x.charCodeAt(i),16777619); return h>>>0;}
+function hueOf(r){return ((r.k==='tree'?145:r.h===undefined?220:r.h)+seedOf(r.n+r.v)%37-18+360)%360;}
+var ART={
+  music:function(R){var x=R(125,160),y=R(120,145),o=''; [88,74,60,46].forEach(function(r,i){o+=C(x,y,r,i%2?'a':'b');}); return o+C(x,y,20,'c')+C(x,y,5,'g');},   // a record
+  moon:function(R){var x=R(120,155),y=R(105,125),o='',i,j,w; for(i=0;i<5;i++) o+=S('M'+x+' '+y+'L'+(i*62-50)+' 215h'+R(18,34)+'z','a');   // a mirror ball
+    o+=S('M'+(x-1)+' 0h2v'+y+'h-2z','b')+C(x,y,40,'b'); for(j=-2;j<3;j++) for(w=Math.sqrt(1500-j*j*196),i=-2;i<3;i++) if(R(0,9)>2) o+=B(x+i*w*.38-w*.15,y+j*14-5,w*.3,10,1.5,R(0,9)>6?'c':'a'); return o;},
+  mic:function(R){var x=R(125,150); return S('M'+x+' -10L'+(x-85)+' 200h170z','a')+'<ellipse class="b" cx="'+x+'" cy="186" rx="78" ry="13"/>'+S('M'+(x-2)+' 112h4v72h-4z','c')+B(x-13,74,26,46,13,'c')+S('M'+(x-13)+' 92h26v3h-26zM'+(x-13)+' 100h26v3h-26z','b');},   // a microphone in a spotlight
+  ticket:function(R){var o='',n=R(6,8),w=200/n,i; for(i=0;i<n;i++) o+=S('M'+i*w+' 0h'+w+'v'+(178-Math.abs(i-n/2+.5)*-6)+'q'+(-w/2)+' 14 '+(-w)+' 0z',i%2?'a':'b'); return o+S('M0 190h200v10H0z','c');},   // a stage curtain
+  film:function(R){var y=R(118,138),o=S('M200 '+(y-8)+'L-10 '+(y-92)+'V'+(y+70)+'z','a')+'<g transform="rotate('+R(-14,-6)+' 100 '+y+')">'+B(-30,y-32,270,64,0,'b'),i; for(i=-2;i<16;i++) o+=B(i*16,y-27,8,8,2,'g')+B(i*16,y+19,8,8,2,'g'); for(i=-1;i<5;i++) o+=B(i*54+4,y-14,46,28,2,i===2?'c':'a'); return o+'</g>';},
+  palette:function(R){var o='',i; for(i=0;i<4;i++) o+='<ellipse class="'+'abab'.charAt(i)+'" cx="'+R(60,190)+'" cy="'+R(95,185)+'" rx="'+R(34,58)+'" ry="'+R(22,40)+'" transform="rotate('+R(-50,50)+' 120 140)"/>'; return o+C(R(110,165),R(115,155),R(12,20),'c')+'<path class="l" d="M20 '+R(150,175)+'c40-60 60 40 95-10s50-20 95-50"/>';},   // cut paper
+  book:function(R){var o='',x=62,w,h,i=0; while(x<200){w=R(13,24); h=R(62,112); o+=B(x,192-h,w,h,2,i===3?'c':i%2?'a':'b')+B(x+3,200-h,w-6,3,0,'g'); x+=w+2; i++;} return o+B(0,192,200,8,0,'b');},   // a shelf
+  people:function(R){var o='',i,x,y; for(i=0;i<7;i++){x=i*33+R(-6,8); y=R(112,140); o+=C(x,y,14,i===4?'c':i%2?'a':'b')+S('M'+(x-25)+' 210v-30a25 25 0 0 1 50 0v30z'.replace('-30a','-'+(188-y)/2+'a'),i===4?'c':i%2?'a':'b');} return o;},
+  dice:function(R){function die(x,y,s,n,t,c,p){var q=s/4,o='<g transform="rotate('+t+' '+x+' '+y+')">'+B(x-s/2,y-s/2,s,s,s/6,c); [[0,0,1],[-1,-1,2],[1,1,2],[1,-1,4],[-1,1,4],[-1,0,6],[1,0,6]].forEach(function(d){if(d[2]===1?n%2:n>=d[2]) o+=C(x+d[0]*q,y+d[1]*q,s/11,p);}); return o+'</g>';}
+    return die(R(138,155),R(112,125),84,R(3,6),R(8,30),'b','g')+die(R(62,80),R(152,162),54,R(1,6),R(-28,-8),'a','c');},
+  ball:function(R){var x=R(130,155),y=R(118,135); return S('M0 '+(y+42)+'h200v60H0z','a')+C(x,y,56,'b')+'<g transform="rotate('+R(-40,40)+' '+x+' '+y+')"><path class="k" d="M'+(x-56)+' '+y+'h112M'+x+' '+(y-56)+'v112M'+(x-40)+' '+(y-39)+'q36 39 0 78M'+(x+40)+' '+(y-39)+'q-36 39 0 78"/></g>';},
+  tree:function(R){var o=C(R(130,165),R(92,108),24,'c')+S('M-10 210V'+R(140,155)+'q55-46 110-8t110-14v90z','a'),i,x,y; for(i=0;i<5;i++){x=i*42+R(0,22); y=R(118,138); o+=S('M'+x+' '+y+'l17 34h-9l14 30h-44l14-30h-9z','b');} return o+S('M-10 210v-32q100-18 220 0v32z','b');},   // a park
+  balloon:function(R){var o='',i,x,y; for(i=0;i<4;i++){x=52+i*40+R(-6,6); y=R(98,138); o+='<path class="l" d="M'+x+' '+(y+26)+'q-8 30 '+(120-x)/3+' 90"/><ellipse class="'+'abcb'.charAt(i)+'" cx="'+x+'" cy="'+y+'" rx="22" ry="27"/>'+S('M'+x+' '+(y+25)+'l5 8h-10z','abcb'.charAt(i));} return o;},
+  bag:function(R){var o=B(12,120,176,90,0,'a'),n=R(5,7),w=184/n,i; for(i=0;i<n;i++) o+=S('M'+(8+i*w)+' 92h'+w+'v28a'+w/2+' '+w/2+' 0 0 1-'+w+' 0z',i%2?'c':'b'); return o+B(28,158,144,8,0,'b')+C(R(50,70),150,9,'c')+C(R(88,108),149,10,'b')+C(R(126,146),150,9,'c');},   // a market stall
+  spark:function(R){var x=R(125,160),y=R(120,145),n=R(9,13),o='',i,a,b; for(i=0;i<n;i++){a=i*6.2832/n; b=a+3.1416/n; o+=S('M'+x+' '+y+'L'+F2(x+190*Math.cos(a))+' '+F2(y+190*Math.sin(a))+'L'+F2(x+190*Math.cos(b))+' '+F2(y+190*Math.sin(b))+'z','a');} return o+C(x,y,40,'b')+C(x,y,20,'c');},
+  wave:function(R){var o=C(R(125,160),R(98,108),22,'c'),i,y; for(i=0;i<4;i++){y=122+i*22; o+=S('M'+(-R(0,40))+' '+y+'q15-16 30 0t30 0 30 0 30 0 30 0 30 0 30 0 30 0V210H-40z',i%2?'b':'a');} return o;},
+  calendar:function(R){var o='',i,x=0,w,h; for(i=0;x<200;i++){w=R(20,36); h=R(45,105); o+=B(x,200-h,w,h,0,i%2?'a':'b'); for(var y=208-h;y<190;y+=13) for(var z=x+5;z<x+w-6;z+=9) if(R(0,9)>5) o+=B(z,y,4,6,0,'c'); x+=w;} return o;}   // the skyline, for anything else
+};
+function F2(n){return Math.round(n*10)/10;}
+function C(x,y,r,c){return '<circle class="'+c+'" cx="'+F2(x)+'" cy="'+F2(y)+'" r="'+F2(r)+'"/>';}
+function B(x,y,w,h,r,c){return '<rect class="'+c+'" x="'+F2(x)+'" y="'+F2(y)+'" width="'+F2(w)+'" height="'+F2(h)+'" rx="'+F2(r)+'"/>';}
+function S(d,c){return '<path class="'+c+'" d="'+d+'"/>';}
+function artOf(kind,name){
+  var s=seedOf(name); function R(a,b){s=(Math.imul(s,1664525)+1013904223)>>>0; return a+Math.floor(s/4294967296*(b-a+1));}   // whole numbers from a to b
+  return '<svg class="fv-art" viewBox="0 0 200 200" aria-hidden="true">'+(ART[kind]||ART.calendar)(R)+'</svg>';
+}
+// A picture that doesn't load leaves the poster in its place. Errors don't bubble, so this listens on the way down
+$('mv-list').addEventListener('error',function(e){
+  var img=e.target, box=img.tagName==='IMG'&&img.closest('.fv-pic'), li=box&&box.closest('.ev'); if(!li) return;
+  img.remove(); li.classList.add('bare'); box.insertAdjacentHTML('afterbegin',artOf(box.getAttribute('data-art'),box.querySelector('b').textContent));
+},true);
+// Behind a picture while it loads: its area's color, or one of its own for each venue
 function tileOf(k,v){if('am'.indexOf(k.charAt(0))>=0) return colorOf(k); var h=7, x=String(v||k); for(var i=0;i<x.length;i++) h=(h*31+x.charCodeAt(i))%9973; var c=SPARE.filter(function(p){return p[0]!=='#4B5563';}); return c[h%c.length][isLight()?0:1];}   // not the gray one
 // The best listing of a full day, by the same rank as "Top picks", when it has a picture. The same show or room doesn't lead twice
 function leadOf(rows,used){

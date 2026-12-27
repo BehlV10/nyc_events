@@ -433,6 +433,21 @@ class InBrowser(unittest.TestCase):
         self.assertIn("is now listed as Bowery Ballroom", r["moved"]["note"], r)
         self.assertIn("Closed Cafe, None now", r["moved"]["quiet"], r)
 
+    def test_a_poster_for_every_kind(self):
+        """Cards with no picture: each kind of event has its own drawing, and the script draws it the same way each time."""
+        js = F.PAGE_JS[F.PAGE_JS.index("function seedOf"):F.PAGE_JS.index("// A picture that doesn't load")]
+        kinds = sorted({icon for icon, _hue in N._KINDS.values()} | {"calendar"})
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("needs node")
+        p = subprocess.run([node, "-e", js + """
+          const kinds = JSON.parse(process.argv[1]), names = Array.from({length: 200}, (_, i) => 'Show ' + i);
+          console.log(JSON.stringify({ none: kinds.filter(k => !ART[k]), bad: kinds.filter(k => names.some(n => /NaN|undefined|Infinity/.test(artOf(k, n)))),
+            changes: kinds.filter(k => artOf(k, 'A') !== artOf(k, 'A')), alike: kinds.filter(k => new Set(names.map(n => artOf(k, n))).size < 3), other: artOf('new kind', 'A') === artOf('calendar', 'A') }));""", json.dumps(kinds)],
+                           capture_output=True, text=True, timeout=60)
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertEqual(json.loads(p.stdout), {"none": [], "bad": [], "changes": [], "alike": [], "other": True})
+
     def test_follow_share_and_map(self):
         """tests/browser/feed_page.mjs, with the real list-worker/worker.js behind it. Skipped without Chrome."""
         from test_hub_filters_browser import _chrome, _free_port
