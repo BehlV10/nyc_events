@@ -10960,6 +10960,8 @@ def _carlyle_nights(entry):
         try:
             a = datetime.strptime(f"{m[1]} {m[2]} {year}", "%B %d %Y").date()
             b = datetime.strptime(f"{m[3] or m[1]} {m[4] or m[2]} {year}", "%B %d %Y").date()
+            if a > b:  # "December 31 - January 1, 2027": the year belongs to the last night
+                a = a.replace(year=year - 1)
         except ValueError:
             continue
         nights += [a + timedelta(days=i) for i in range((b - a).days + 1)]
