@@ -6,6 +6,7 @@ import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
+import exhibitions  # noqa: E402
 import guide_hubs  # noqa: E402
 import hub_theme  # noqa: E402
 import policy_pages  # noqa: E402
@@ -78,7 +79,11 @@ class SharedHeader(unittest.TestCase):
         css = hub_theme.SITE_CSS
         self.assertNotIn("position:sticky", re.search(r"\.hub-more-btn \{[^}]*\}", css).group(0))
         self.assertIn("overflow-x:auto", re.search(r"\.hub-nav-links \{[^}]*\}", css).group(0))
-        self.assertIn("querySelector('.hub-nav-links')", hub_theme.SITE_JS)  # still slides to the open page
+        self.assertIn("querySelector('.hub-nav-links')", hub_theme.SITE_JS)
+
+    def test_bar_always_starts_at_the_left(self):
+        for js in (hub_theme.SITE_JS, exhibitions.JS):
+            self.assertNotIn("nav.scrollLeft", js)
 
 
 if __name__ == "__main__":
