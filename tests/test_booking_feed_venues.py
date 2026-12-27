@@ -86,6 +86,13 @@ class CafeCarlyle(unittest.TestCase):
         self.assertTrue(all((d.hour, d.minute) == (20, 45) for d in days))
         self.assertEqual(evs[0]["url"], "https://www.rosewoodhotels.com/en/the-carlyle-new-york/experiences/calendar/isaac-mizrahi")
 
+    def test_runs_across_new_year(self):
+        def nights(text, first="2026-12-28", last="2027-01-02"):
+            return [d.strftime("%m-%d") for d in S._carlyle_nights({"startDate": first, "endDate": last, "occurrenceDisplayText": text})]
+        self.assertEqual(nights("December 28 - 29, 2026 and December 31 - January 1, 2027"), ["12-28", "12-29", "12-31", "01-01"])
+        self.assertEqual(nights("December 31 - January 2"), ["12-31", "01-01", "01-02"])
+        self.assertEqual(nights("December 28 and January 2"), ["12-28", "01-02"])
+
     def test_single_night_and_fallback_to_date_range(self):
         a = _day(3)
         one = _carlyle(a, a, f"Sunday, {_fmt(a)}", name="Earl Rose & Friends", time="Doors 4:00 PM | Performance 5:45 PM")
