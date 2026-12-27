@@ -13003,5 +13003,89 @@
     "start_date": "2027-01-01",
     "expires": "2027-01-03",
     "note": "Final weekend of the after-dark light trail through the garden; timed tickets, so book ahead."
+  },
+  {
+    "id": "dec27-the-many-worlds-of-m-c-e",
+    "match": {
+      "name_contains": "the many worlds of m.c. escher",
+      "venue_contains": "national museum of mathematics"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-27",
+    "expires": "2026-12-27",
+    "note": "Take a guided tour exploring M.C. Escher's mathematical art and visual illusions with Jeffrey Price."
+  },
+  {
+    "id": "dec27-holiday-phone-photo-walk",
+    "match": {
+      "name_contains": "holiday phone photo walk",
+      "venue_contains": "grand central terminal"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-27",
+    "expires": "2026-12-27",
+    "note": "Join a group walk across Midtown from Grand Central to the Vessel to shoot holiday scenes on your phone."
+  },
+  {
+    "id": "dec27-birds-of-a-feather-count",
+    "match": {
+      "name_contains": "birds of a feather, count together! a family winte",
+      "venue_contains": "prospect park"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-27",
+    "expires": "2026-12-27",
+    "note": "Head into the park for a free, family-friendly winter bird count spotting seasonal species around the grounds."
+  },
+  {
+    "id": "dec27-holiday-concert-in-celeb",
+    "match": {
+      "name_contains": "holiday concert in celebration of new year’s",
+      "venue_contains": "bargemusic"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-27",
+    "expires": "2026-12-27",
+    "note": "Hear Vivaldi's *The Four Seasons* and other chamber works performed live on DUMBO's floating concert hall."
+  },
+  {
+    "id": "dec27-the-atrium-eli-escobar-o",
+    "match": {
+      "name_contains": "the atrium",
+      "venue_contains": "public records"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-27",
+    "expires": "2026-12-27",
+    "note": "NYC house veteran Eli Escobar takes over the Atrium for an open-to-close Sunday afternoon and evening set."
+  },
+  {
+    "id": "dec27-discovery-hike-winter-wi",
+    "match": {
+      "name_contains": "discovery hike",
+      "venue_contains": "kissena velodrome parking lot"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-27",
+    "expires": "2026-12-27",
+    "note": "Join a free morning guided hike starting from the Kissena Velodrome parking lot to look for local winter wildlife."
+  },
+  {
+    "id": "dec27-prom-nite-cicada-paper-t",
+    "match": {
+      "name_contains": "prom nite",
+      "venue_contains": "trans-pecos"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-27",
+    "expires": "2026-12-27",
+    "note": "Catch a five-band indie bill featuring Cicada, Paper Town, Progidy, Katmoji, and Polybius at Ridgewood's DIY venue."
   }
 ]
