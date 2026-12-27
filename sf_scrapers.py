@@ -15,6 +15,7 @@ from zoneinfo import ZoneInfo
 from bs4 import BeautifulSoup
 
 import cities
+import free_claims
 import scrapers as nyc_scrapers
 from scrape_run import RUN
 from sf_direct_enrichment import is_blocked_aggregator_url, resolve_lead_events
@@ -1871,7 +1872,7 @@ def scrape_eventbrite_organizer_sf(
     end_pt = today_pt + timedelta(days=HORIZON_DAYS + 1)
     api_url = (
         f"https://www.eventbrite.com/api/v3/organizers/{org_id}/events/"
-        "?order_by=start_asc&status=live&expand=venue,ticket_availability"
+        "?order_by=start_asc&status=live&expand=venue,ticket_availability,ticket_classes"
         f"&start_date.range_start={today_pt.isoformat()}T00:00:00"
         f"&start_date.range_end={end_pt.isoformat()}T00:00:00"
     )
@@ -1915,17 +1916,12 @@ def scrape_eventbrite_organizer_sf(
                 except (TypeError, ValueError):
                     pass
             price = None
-            ta = ev.get("ticket_availability") if isinstance(ev.get("ticket_availability"), dict) else {}
             if ev.get("is_free"):
                 price = "Free"
             else:
-                min_p = (ta.get("minimum_ticket_price") or {}).get("major_value")
-                if min_p is not None:
-                    try:
-                        val = float(min_p)
-                        price = "Free" if val == 0 else f"${val:.0f}" if val.is_integer() else f"${val:.2f}"
-                    except (TypeError, ValueError):
-                        pass
+                val = free_claims.eb_amounts(ev)[0]
+                if val is not None:
+                    price = "Free" if val == 0 else f"${val:.0f}" if val.is_integer() else f"${val:.2f}"
             ev_url = ev.get("url") or url
             img = ((ev.get("logo") or {}).get("original") or {}).get("url")
             key = (name.lower(), dt.date().isoformat())
@@ -1943,6 +1939,8 @@ def scrape_eventbrite_organizer_sf(
                 "price": price,
                 "category": guess_category(name, category, venue=ev_venue or ""),
             }
+            if free_claims.eb_sold_out(ev):
+                entry["sold_out"] = True
             if img:
                 entry["image"] = img
             events.append(entry)

@@ -65,7 +65,7 @@ class EventbriteRefusalScopeTest(unittest.TestCase):
     def test_one_private_event_does_not_refuse_the_feeds(self):
         """Dec 20 run: '/api/v3/events/2007029931553/' answered 403 after every source had been read,
         and the report then called all ~480 organizer feeds refused."""
-        lookup = "https://www.eventbrite.com/api/v3/events/2007029931553/?expand=ticket_availability,organizer"
+        lookup = "https://www.eventbrite.com/api/v3/events/2007029931553/?expand=ticket_availability,ticket_classes,organizer"
         feed = "https://www.eventbrite.com/api/v3/organizers/1/events/"
         self.assertTrue(scrapers._is_eventbrite_event_lookup(lookup))
         self.assertFalse(scrapers._is_eventbrite_event_lookup(feed))
