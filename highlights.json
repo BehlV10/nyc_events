@@ -12871,5 +12871,101 @@
     "start_date": "2026-12-26",
     "expires": "2026-12-26",
     "note": "Glowing handmade Chinese lanterns across the grounds, plus an acrobatics show that's included with your ticket. Last entry is 9PM."
+  },
+  {
+    "id": "dec28-times-square-new-year-s",
+    "match": {
+      "name_contains": "times square new year's eve wishing wall",
+      "venue_contains": "times square"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-28",
+    "expires": "2026-12-28",
+    "note": "Write a wish on official confetti and it gets dropped over Times Square at midnight on New Year's Eve."
+  },
+  {
+    "id": "dec29-arturo-o-farrill-the-afr",
+    "match": {
+      "name_contains": "arturo o'farrill & the afro latin jazz orchestra",
+      "venue_contains": "the pocket jazz club"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-29",
+    "expires": "2026-12-29",
+    "note": "The Grammy-winning big band plays two sets in Times Square."
+  },
+  {
+    "id": "dec30-aparna-nancherla-is-tryi",
+    "match": {
+      "name_contains": "aparna nancherla is trying…one more time this year",
+      "venue_contains": "union hall"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-30",
+    "expires": "2026-12-30",
+    "note": "One last 2026 set from stand-up Aparna Nancherla."
+  },
+  {
+    "id": "dec31-rare-look-inside-m-s-sch",
+    "match": {
+      "name_contains": "rare look inside m&s schmalberg",
+      "venue_contains": "m & s schmalberg"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-31",
+    "expires": "2026-12-31",
+    "note": "Tour the century-old Midtown factory that still makes custom fabric flowers for film and fashion."
+  },
+  {
+    "id": "dec31-sandy-spectacular-20-yea-2",
+    "match": {
+      "name_contains": "sandy spectacular! 20 years of sandra bernhard",
+      "venue_contains": "joe’s pub @ the public theater"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-31",
+    "expires": "2026-12-31",
+    "note": "Catch the closing night of Sandra Bernhard's 20th-anniversary holiday cabaret run blending comedy, storytelling, and live music."
+  },
+  {
+    "id": "dec28-christmas-spectacular-st",
+    "match": {
+      "name_contains": "christmas spectacular starring the radio city rock",
+      "venue_contains": "radio city music hall"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-28",
+    "expires": "2026-12-31",
+    "note": "The Rockettes' holiday show is in its last full week; it closes Jan 4."
+  },
+  {
+    "id": "dec28-holiday-train-show",
+    "match": {
+      "name_contains": "holiday train show ®",
+      "venue_contains": "new york botanical garden"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-28",
+    "expires": "2026-12-31",
+    "note": "Model trains run past nearly 200 miniature NYC landmarks; on through Jan 10."
+  },
+  {
+    "id": "dec29-lightscape-at-brooklyn-b",
+    "match": {
+      "name_contains": "lightscape returns to brooklyn botanic garden",
+      "venue_contains": "brooklyn botanic garden"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-29",
+    "expires": "2026-12-31",
+    "note": "Final week of the after-dark light trail through the garden; timed tickets, so book ahead."
   }
 ]
