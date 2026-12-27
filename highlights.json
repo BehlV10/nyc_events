@@ -11562,7 +11562,7 @@
     "spotlight": true,
     "start_date": "2026-12-28",
     "expires": "2026-12-28",
-    "note": "Tinker with a classic Roland Alpha JUNO-2 synthesizer and swap patches with fellow electronic music nerds at this free community lab."
+    "note": "Tinker with a classic Roland Alpha JUNO-2 synthesizer and swap patches with fellow electronic music nerds at this community lab."
   },
   {
     "id": "dec28-dana-lyn-kyle-sanna",
@@ -11587,18 +11587,6 @@
     "start_date": "2026-12-28",
     "expires": "2026-12-28",
     "note": "Experience Darren Aronofsky's psychological ballet thriller with live performers acting out the film in front of the screen."
-  },
-  {
-    "id": "dec29-lectures-on-tap-dark-med",
-    "match": {
-      "name_contains": "lectures on tap-\"dark medical history",
-      "venue_contains": "the grisly pear midtown"
-    },
-    "badge": "✨ Editor's Pick",
-    "spotlight": true,
-    "start_date": "2026-12-29",
-    "expires": "2026-12-29",
-    "note": "Sip a drink while diving into the bizarre history of phrenology and skull-reading pseudoscience at this free pub lecture."
   },
   {
     "id": "dec29-reading-rhythms-harlem",
@@ -11731,18 +11719,6 @@
     "start_date": "2026-12-29",
     "expires": "2026-12-29",
     "note": "Catch a five-act indie bill spanning folk-rock and bedroom pop in an intimate Ridgewood room."
-  },
-  {
-    "id": "dec30-family-movie-night-elf-2",
-    "match": {
-      "name_contains": "family movie night",
-      "venue_contains": "museum of the city of new york"
-    },
-    "badge": "✨ Editor's Pick",
-    "spotlight": true,
-    "start_date": "2026-12-30",
-    "expires": "2026-12-30",
-    "note": "Squeeze one last dose of holiday cheer out of December with a museum screening of NYC's favorite Christmas comedy."
   },
   {
     "id": "dec30-costumed-sketch-night-at",
@@ -11934,7 +11910,7 @@
     "spotlight": true,
     "start_date": "2026-12-31",
     "expires": "2026-12-31",
-    "note": "Count down to midnight inside a grand Park Avenue sanctuary with a free pipe organ concert followed by a champagne reception."
+    "note": "Count down to midnight inside a grand Park Avenue sanctuary with a pipe organ concert followed by a champagne reception."
   },
   {
     "id": "dec31-xanadu-nye-fabulous-apoc",
@@ -11959,18 +11935,6 @@
     "start_date": "2026-12-31",
     "expires": "2026-12-31",
     "note": "Trade velvet ropes for two-stepping and live honky-tonk music at Red Hook's beloved roots music hall."
-  },
-  {
-    "id": "dec31-when-harry-met-sally",
-    "match": {
-      "name_contains": "when harry met sally...",
-      "venue_contains": "syndicated bar theater kitchen"
-    },
-    "badge": "✨ Editor's Pick",
-    "spotlight": true,
-    "start_date": "2026-12-31",
-    "expires": "2026-12-31",
-    "note": "Watch New York's ultimate New Year's Eve rom-com on the big screen with dinner and cocktails served right at your seat."
   },
   {
     "id": "dec31-new-year-s-eve-fireworks",
@@ -12187,18 +12151,6 @@
     "start_date": "2027-01-01",
     "expires": "2027-01-01",
     "note": "Tackle a brisk winter trek through NYC's largest park with Urban Park Rangers guiding the way."
-  },
-  {
-    "id": "jan02-joshua-bell-plays-vivald",
-    "match": {
-      "name_contains": "joshua bell plays vivaldi’s four seasons",
-      "venue_contains": "new york philharmonic"
-    },
-    "badge": "✨ Editor's Pick",
-    "spotlight": true,
-    "start_date": "2027-01-02",
-    "expires": "2027-01-02",
-    "note": "Virtuoso violinist Joshua Bell leads the New York Philharmonic in a midday performance of Vivaldi's beloved baroque showcase."
   },
   {
     "id": "jan02-george-balanchine-s-the",
@@ -12511,18 +12463,6 @@
     "start_date": "2027-01-03",
     "expires": "2027-01-03",
     "note": "\"Fluffy\" brings his signature storytelling and high-energy stand-up to a club setting in Williamsburg."
-  },
-  {
-    "id": "jan03-mark-normand-headlines",
-    "match": {
-      "name_contains": "mark normand headlines!",
-      "venue_contains": "eastville comedy club"
-    },
-    "badge": "✨ Editor's Pick",
-    "spotlight": true,
-    "start_date": "2027-01-03",
-    "expires": "2027-01-03",
-    "note": "Rapid-fire comic Mark Normand closes out the weekend with a Sunday night headlining set in Brooklyn."
   },
   {
     "id": "jan03-the-bad-and-the-beautifu",

@@ -25,6 +25,7 @@ from requests.adapters import HTTPAdapter
 from bs4 import BeautifulSoup, XMLParsedAsHTMLWarning
 
 import editor_desk
+import free_claims
 import genre_hubs
 from scrape_run import RUN, Offline
 import nyc_geo
@@ -2344,7 +2345,7 @@ def _allevents_ticket_link(page):
 
 def _eventbrite_event_details(event_id, ua):
     """Price text and sold-out flag for one Eventbrite event from the public v3 API."""
-    resp = _SESSION.get(f"https://www.eventbrite.com/api/v3/events/{event_id}/?expand=ticket_availability,organizer",
+    resp = _SESSION.get(f"https://www.eventbrite.com/api/v3/events/{event_id}/?expand=ticket_availability,ticket_classes,organizer",
                         headers=_eventbrite_api_headers(ua), timeout=12)
     resp.raise_for_status()
     ev = resp.json()
@@ -7546,7 +7547,7 @@ def _eb_availability(ev):
     """{"sold_out", "waitlist", "series"} for one Eventbrite event. The price stays the ticket price:
     the page decides how to word a sold-out listing (a free RSVP that filled up isn't a sold-out show)."""
     ta = ev.get("ticket_availability") or {}
-    sold_out = bool(ta.get("is_sold_out"))
+    sold_out = free_claims.eb_sold_out(ev)
     return {"sold_out": sold_out, "waitlist": sold_out and bool(ta.get("waitlist_available")),
             "series": bool(ev.get("is_series"))}
 
@@ -7565,14 +7566,7 @@ def _apply_sold_out(e, info):
 def _eb_price(ev):
     if ev.get("is_free"):
         return "Free"
-    ta = ev.get("ticket_availability") or {}
-    lo = ((ta.get("minimum_ticket_price") or {}).get("major_value"))
-    hi = ((ta.get("maximum_ticket_price") or {}).get("major_value"))
-    try:
-        lo_f = float(lo) if lo is not None else None
-        hi_f = float(hi) if hi is not None else None
-    except (TypeError, ValueError):
-        return None
+    lo_f, hi_f = free_claims.eb_amounts(ev)
     if lo_f == 0 and not hi_f:
         return "Free"  # $0 RSVP tickets
     lo_s = ("Free" if lo_f == 0 else f"${lo_f:.2f}".replace(".00", "")) if lo_f is not None else None
@@ -7598,7 +7592,7 @@ def scrape_eventbrite_organizer(url, ua, max_pages=4):
     today = datetime.now(EASTERN).date()
     window_end = today + timedelta(days=HORIZON_DAYS + 1)
     api_url = (f"https://www.eventbrite.com/api/v3/{kind}/{obj_id}/events/"
-               "?order_by=start_asc&status=live&expand=venue,ticket_availability"
+               "?order_by=start_asc&status=live&expand=venue,ticket_availability,ticket_classes"
                f"&start_date.range_start={today.isoformat()}T00:00:00"
                f"&start_date.range_end={window_end.isoformat()}T00:00:00")
     headers = _eventbrite_api_headers(ua)
@@ -24872,6 +24866,8 @@ def get_all_events(force=False, soft_deadline_secs=None, failures_path=None):
         _run_pass("non_prices", lambda: event_prices.drop_non_prices(results))
         _run_pass("stated_charges", lambda: event_prices.use_stated_charges(results))
         _run_pass("missing_prices", lambda: event_prices.fill_missing_prices(results))
+        _run_pass("free_claims", lambda: free_claims.clean(results))
+        _run_pass("free_claim_pages", lambda: free_claims.check_pages(results))
     finally:
         _RUN_DEADLINE = None
     if deadline is not None and time.monotonic() >= deadline:
