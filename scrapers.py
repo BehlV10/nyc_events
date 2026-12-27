@@ -3584,6 +3584,8 @@ def scrape_skint_ongoing(url, ua):
                 end = datetime(year, int(m.group(1)), int(m.group(2))).date()
                 if not m.group(3) and end < today - timedelta(days=30):
                     end = end.replace(year=year + 1)
+                elif not m.group(3) and end > today + timedelta(days=330):  # "thru 12/28" read in January has just ended
+                    end = end.replace(year=year - 1)
             except ValueError:
                 continue
             if end < today:
@@ -19048,6 +19050,8 @@ def _run_dates(text, today=None):
             end = make(m2 or m1, d2 or d1, today.year)
             if (today - end).days > 120:
                 end = make(m2 or m1, d2 or d1, today.year + 1)
+            elif (end - today).days > 300:  # "December 30" read on January 2 has just ended
+                end = make(m2 or m1, d2 or d1, today.year - 1)
             start = make(m1, d1, end.year)
             if start > end:
                 start = make(m1, d1, end.year - 1)

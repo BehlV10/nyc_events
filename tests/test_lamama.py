@@ -33,6 +33,8 @@ class RunDates(unittest.TestCase):
         self.assertEqual(scrapers._run_dates("January 14-17", today), (date(2027, 1, 14), date(2027, 1, 17)))
         self.assertEqual(scrapers._run_dates("December 28-January 3, 2027", today), (date(2026, 12, 28), date(2027, 1, 3)))
         self.assertIsNone(scrapers._run_dates("Runtime: 75 mins", today))
+        self.assertEqual(scrapers._run_dates("December 28-30", date(2027, 1, 2)), (date(2026, 12, 28), date(2026, 12, 30)))
+        self.assertEqual(scrapers._run_dates("December 30-January 5", date(2027, 1, 2)), (date(2026, 12, 30), date(2027, 1, 5)))
 
 
 class NowPlaying(unittest.TestCase):
