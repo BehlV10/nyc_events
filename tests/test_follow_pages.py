@@ -422,6 +422,7 @@ class InBrowser(unittest.TestCase):
         self.assertEqual(bar["desktop"][-2:], ["Neighborhoods", "More"], bar)
         self.assertEqual(bar["phone"], bar["desktop"], "one of each on a phone too, in the same order")
         self.assertEqual(bar["alike"], 1, "every item in the bar looks the same, but for the highlighted ones")
+        self.assertEqual(bar["inView"], {"phone": True, "desktop": True}, bar)
         self.assertEqual((bar["fromMore"], bar["taps"]), ([True, False], [True, False, True]), bar)
         self.assertEqual((r["menu"]["open"], r["menu"]["yours"], r["menu"]["overflow"]), (True, ["Lower East Side"], 0), r)
         self.assertGreater(r["menu"]["all"], 40, r)
