@@ -370,6 +370,16 @@ class EventPanelTest(unittest.TestCase):
         html += "".join(body for _, body in files)
         self.assertIn(f'data-e="{event_pages.event_slug(ev)}" data-pic="1"', html)
 
+    def test_music_preview_uses_itunes_and_stops_on_close(self):
+        import event_panel
+        import neighborhood_pages
+        import ux_home
+        self.assertIn("https://itunes.apple.com/search?term=", event_panel.JS)
+        self.assertIn("ev.cat === 'music'", event_panel.JS)
+        self.assertIn("stopAudio();", event_panel.JS)
+        self.assertIn("cat: li.dataset.cat || ''", ux_home.HOME_JS)
+        self.assertIn("cat:li.getAttribute('data-cat')||''", neighborhood_pages.INFO_JS)
+
     def test_top_row_filters_get_no_tag_on_computers(self):
         self.assertIn("if (!wide && freeOnlyChk && freeOnlyChk.checked) add('Free'", self.HOME)
         self.assertNotIn("uxSaveArea(); });\n      }\n      if (activeSubarea", self.HOME)
