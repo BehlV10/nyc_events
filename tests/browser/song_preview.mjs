@@ -62,9 +62,9 @@ for (const width of [320, 360, 390, 1280]) {
     const inside = q => { const r = s.querySelector(q).getBoundingClientRect(); return r.width > 0 && r.left >= box.left && r.right <= box.right + .5 && r.top >= box.top && r.bottom <= box.bottom + .5; };
     return { shown: !s.hidden, link: inside('.ev-pv-from a'), credit: inside('.ev-pv-from span'), button: inside('.ev-pv-btn'), name: s.querySelector('.ev-pv-meta span').clientWidth >= 100, over: panel.scrollWidth - panel.clientWidth, markup: !!s.querySelector('b b') }; })()`);
   if (shots) writeFileSync(`${shots}/song-${width}.png`, Buffer.from((await send("Page.captureScreenshot", { format: "png" })).result.data, "base64"));
-  if (width !== 390) await shut();
+  await shut();
 }
-await shut(); await open(0);
+await open(0);
 out.button = [await button()];
 await run("document.querySelector('.ev-pv-btn').click()"); out.button.push(await button());
 await run("player.pause()"); out.button.push(await button());   // from the phone's own controls
