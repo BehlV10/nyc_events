@@ -21880,6 +21880,23 @@ _ALL_VENUES += [
     {"name": "Gerald W. Lynch Theater (John Jay)", "url": "https://geraldwlynchtheater.com/calendar-events/", "ua": UA_CHROME, "scraper": scrape_jsonld, "default_category": "theater"},
     {"name": "Medgar Evers College Events", "url": "https://www.mec.cuny.edu/wp-json/tribe/events/v1/events?per_page=50", "ua": UA_CHROME, "scraper": scrape_tribe_events_api, "default_category": "community"},
     {"name": "Urbane Arts Club", "url": "https://www.urbanebrooklyn.com/upcoming-events", "ua": UA_CHROME, "scraper": scrape_wix_events, "default_category": "art"},
+    {"name": "Bronx Zoo Holiday Lights", "url": "https://bronxzoo.com/holiday-lights", "ua": UA_CHROME, "scraper": scrape_seasonal_nights,
+     "default_category": "outdoors",
+     "kwargs": {
+         "name": "Bronx Zoo Holiday Lights",
+         "venue": "Bronx Zoo",
+         "address": "2300 Southern Blvd, Bronx, NY 10460",
+         "start": "2026-11-21",
+         "end": "2027-01-03",
+         "open_time": "13:00",
+         "close_time": "21:00",
+         "closed": ("2026-11-26", "2026-12-24", "2026-12-25", "2027-01-01"),
+         "price": "Timed tickets",
+         "category": "outdoors",
+         "lat": 40.8506,
+         "lng": -73.8770,
+         "description": "Lantern safaris and light displays across the Bronx Zoo. New this year, the Children's Zoo farmyard plus the reptile and darkness houses stay open after dark, with tickets letting you in at 1 PM for the animals before the lights.",
+     }},
 ]
 
 _ALL_VENUES += [
