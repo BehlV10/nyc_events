@@ -856,6 +856,16 @@
    "neighborhood": "Midtown-Times Square",
    "source": "verified"
   },
+  "102nd street field house": {
+   "added": "2026-12-28",
+   "address": "",
+   "lat": 40.80054,
+   "lng": -73.97331,
+   "matched": "only place with this name: OpenStreetMap",
+   "name": "102nd Street Field House",
+   "neighborhood": "Upper West Side-Manhattan Valley",
+   "source": "verified"
+  },
   "1096 broadway": {
    "added": "2026-11-25",
    "address": "1096 BROADWAY, Brooklyn, NY, USA",
@@ -1136,6 +1146,36 @@
    "neighborhood": "East Williamsburg",
    "source": "verified"
   },
+  "@ripley grier studios": {
+   "added": "2026-12-28",
+   "address": "131 west 72nd street, new york",
+   "lat": 40.77814,
+   "lng": -73.97976,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "@Ripley Grier Studios",
+   "neighborhood": "Upper West Side-Lincoln Square",
+   "source": "verified"
+  },
+  "a.mano brooklyn": {
+   "added": "2026-12-28",
+   "address": "585 dean st, brooklyn",
+   "lat": 40.68136,
+   "lng": -73.97063,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "A.MANO Brooklyn",
+   "neighborhood": "Prospect Heights",
+   "source": "verified"
+  },
+  "abhaya yoga": {
+   "added": "2026-12-28",
+   "address": "55 prospect street, brooklyn",
+   "lat": 40.7009,
+   "lng": -73.9882,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Abhaya Yoga",
+   "neighborhood": "Downtown Brooklyn-DUMBO-Boerum Hill",
+   "source": "verified"
+  },
   "abilene": {
    "added": "2026-12-28",
    "address": "442 court street, brooklyn",
@@ -1144,6 +1184,16 @@
    "matched": "same name and address: restaurant inspections",
    "name": "Abilene",
    "neighborhood": "Carroll Gardens-Cobble Hill-Gowanus-Red Hook",
+   "source": "verified"
+  },
+  "above staten island": {
+   "added": "2026-12-28",
+   "address": "1100 south ave, new york",
+   "lat": 40.61495,
+   "lng": -74.1765,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Above Staten Island",
+   "neighborhood": "New Springville-Willowbrook-Bulls Head-Travis",
    "source": "verified"
   },
   "above the heights": {
@@ -1164,6 +1214,16 @@
    "matched": "the venue's own calendar",
    "name": "Abrons Arts Center",
    "neighborhood": "Lower East Side",
+   "source": "verified"
+  },
+  "aca galleries": {
+   "added": "2026-12-28",
+   "address": "529 West 20th Street, New York, NY 10011",
+   "lat": 40.74654,
+   "lng": -74.00685,
+   "matched": "only place with this name: OpenStreetMap",
+   "name": "ACA Galleries",
+   "neighborhood": "Chelsea-Hudson Yards",
    "source": "verified"
   },
   "ace bar": {
@@ -1224,6 +1284,16 @@
    "matched": "the venue's own calendar",
    "name": "Adanne Bookshop",
    "neighborhood": "Bedford-Stuyvesant",
+   "source": "verified"
+  },
+  "addey ababa": {
+   "added": "2026-12-28",
+   "address": "736 west 181st street, new york",
+   "lat": 40.8503,
+   "lng": -73.93762,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Addey Ababa",
+   "neighborhood": "Washington Heights",
    "source": "verified"
   },
   "adorama": {
@@ -1296,6 +1366,16 @@
    "neighborhood": "Murray Hill-Kips Bay",
    "source": "verified"
   },
+  "akdeniz": {
+   "added": "2026-12-28",
+   "address": "43 w. 46th street, manhattan",
+   "lat": 40.75697,
+   "lng": -73.98062,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Akdeniz",
+   "neighborhood": "Midtown-Times Square",
+   "source": "verified"
+  },
   "al hirschfeld theatre": {
    "added": "2026-12-28",
    "address": "302 west 45th street, new york",
@@ -1304,6 +1384,16 @@
    "matched": "same name and address: liquor licenses, restaurant inspections",
    "name": "Al Hirschfeld Theatre",
    "neighborhood": "Hell's Kitchen",
+   "source": "verified"
+  },
+  "alamo drafthouse cinema lower manhattan": {
+   "added": "2026-12-28",
+   "address": "28 Liberty Street, New York, NY 10005",
+   "lat": 40.70788,
+   "lng": -74.00899,
+   "matched": "only place with this name: OpenStreetMap",
+   "name": "Alamo Drafthouse Cinema Lower Manhattan",
+   "neighborhood": "Financial District-Battery Park City",
    "source": "verified"
   },
   "albatross": {
@@ -1364,6 +1454,16 @@
    "matched": "the venue's own calendar",
    "name": "Alley Pond Golf Center",
    "neighborhood": "Alley Pond Park",
+   "source": "verified"
+  },
+  "alley pond tennis center": {
+   "added": "2026-12-28",
+   "address": "79-20 winchester blvd, queens village",
+   "lat": 40.73934,
+   "lng": -73.73587,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Alley Pond Tennis Center",
+   "neighborhood": "Bellerose",
    "source": "verified"
   },
   "alligator lounge": {
@@ -1516,6 +1616,16 @@
    "neighborhood": "Upper West Side",
    "source": "verified"
   },
+  "amc bay plaza cinema 13": {
+   "added": "2026-12-28",
+   "address": "2210 bartow ave, bronx",
+   "lat": 40.86671,
+   "lng": -73.82541,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "AMC Bay Plaza Cinema 13",
+   "neighborhood": "Co-op City",
+   "source": "verified"
+  },
   "amc empire 25": {
    "added": "2026-12-28",
    "address": "234 w 42nd st, new york",
@@ -1644,6 +1754,16 @@
    "matched": "same name and address: liquor licenses, restaurant inspections",
    "name": "An Beal Bocht Cafe, Bronx",
    "neighborhood": "Riverdale-Spuyten Duyvil",
+   "source": "verified"
+  },
+  "andrew freedman home": {
+   "added": "2026-12-28",
+   "address": "1125 grand concourse, bronx",
+   "lat": 40.83285,
+   "lng": -73.92029,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Andrew Freedman Home",
+   "neighborhood": "Concourse-Concourse Village",
    "source": "verified"
   },
   "andy's rehearsal studios": {
@@ -1976,6 +2096,26 @@
    "neighborhood": "Astoria",
    "source": "verified"
   },
+  "astoria skate park": {
+   "added": "2026-12-28",
+   "address": "",
+   "lat": 40.7778,
+   "lng": -73.9254,
+   "matched": "only place with this name: OpenStreetMap",
+   "name": "Astoria Skate Park",
+   "neighborhood": "Astoria",
+   "source": "verified"
+  },
+  "astoria world manor": {
+   "added": "2026-12-28",
+   "address": "25-18 astoria blvd, astoria",
+   "lat": 40.77081,
+   "lng": -73.92228,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Astoria World Manor",
+   "neighborhood": "Astoria",
+   "source": "verified"
+  },
   "atheras spirits": {
    "added": "2026-12-28",
    "address": "68 34th street, brooklyn",
@@ -2076,6 +2216,16 @@
    "neighborhood": "East Williamsburg",
    "source": "verified"
   },
+  "avant garden": {
+   "added": "2026-12-28",
+   "address": "95 avenue a, new york",
+   "lat": 40.72567,
+   "lng": -73.98412,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Avant Garden",
+   "neighborhood": "East Village",
+   "source": "verified"
+  },
   "avenues": {
    "added": "2026-12-28",
    "address": "259 10th ave, new york",
@@ -2094,6 +2244,16 @@
    "matched": "same name and address: liquor licenses, restaurant inspections",
    "name": "AVO TACO",
    "neighborhood": "Bay Terrace-Clearview",
+   "source": "verified"
+  },
+  "azal coffee": {
+   "added": "2026-12-28",
+   "address": "107-27 71st ave, forest hills",
+   "lat": 40.72097,
+   "lng": -73.84456,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Azal Coffee",
+   "neighborhood": "Forest Hills",
    "source": "verified"
   },
   "b scene": {
@@ -2176,6 +2336,16 @@
    "neighborhood": "Hell's Kitchen",
    "source": "verified"
   },
+  "ballet academy east": {
+   "added": "2026-12-28",
+   "address": "1651 3rd Avenue, New York, NY 10128",
+   "lat": 40.78267,
+   "lng": -73.95071,
+   "matched": "only place with this name: OpenStreetMap",
+   "name": "Ballet Academy East",
+   "neighborhood": "Upper East Side-Yorkville",
+   "source": "verified"
+  },
   "ballet academy east (bae)": {
    "added": "2026-11-13",
    "address": "1651, 3rd Avenue, New York",
@@ -2256,6 +2426,16 @@
    "neighborhood": "Sunnyside",
    "source": "verified"
   },
+  "bar 54": {
+   "added": "2026-12-28",
+   "address": "135 west 45th street, new york city",
+   "lat": 40.75758,
+   "lng": -73.98403,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Bar 54",
+   "neighborhood": "Midtown-Times Square",
+   "source": "verified"
+  },
   "bar bas": {
    "added": "2026-12-28",
    "address": "357 west 44th street, new york",
@@ -2324,6 +2504,16 @@
    "matched": "same name and address: liquor licenses, restaurant inspections",
    "name": "Barcelona Bar",
    "neighborhood": "Hell's Kitchen",
+   "source": "verified"
+  },
+  "barclays center - brooklyn, ny": {
+   "added": "2026-12-28",
+   "address": "620 atlantic ave, brooklyn",
+   "lat": 40.68258,
+   "lng": -73.97526,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Barclays Center - Brooklyn, NY",
+   "neighborhood": "Park Slope",
    "source": "verified"
   },
   "bardough nyc": {
@@ -2426,6 +2616,16 @@
    "neighborhood": "Midtown-Times Square",
    "source": "verified"
   },
+  "baruch college": {
+   "added": "2026-12-28",
+   "address": "55 lexington ave, new york",
+   "lat": 40.7402,
+   "lng": -73.98332,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Baruch College",
+   "neighborhood": "Gramercy",
+   "source": "verified"
+  },
   "baruch performing arts center": {
    "added": "2026-12-28",
    "address": "55 lexington ave, new york",
@@ -2434,6 +2634,26 @@
    "matched": "the venue's own calendar",
    "name": "Baruch Performing Arts Center",
    "neighborhood": "Gramercy",
+   "source": "verified"
+  },
+  "barzakh• café, brooklyn": {
+   "added": "2026-12-28",
+   "address": "147 utica ave, brooklyn",
+   "lat": 40.67379,
+   "lng": -73.93042,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "BARZAKH• CAFÉ, Brooklyn",
+   "neighborhood": "Crown Heights",
+   "source": "verified"
+  },
+  "battery park city ball fields": {
+   "added": "2026-12-28",
+   "address": "",
+   "lat": 40.7161,
+   "lng": -74.01399,
+   "matched": "only place with this name: OpenStreetMap",
+   "name": "Battery Park City Ball fields",
+   "neighborhood": "Financial District-Battery Park City",
    "source": "verified"
   },
   "battery park city library": {
@@ -2576,6 +2796,16 @@
    "neighborhood": "Williamsburg",
    "source": "verified"
   },
+  "berkeley carroll school – athletic center": {
+   "added": "2026-12-28",
+   "address": "762 president street, brooklyn",
+   "lat": 40.67416,
+   "lng": -73.97777,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Berkeley Carroll School – Athletic Center",
+   "neighborhood": "Park Slope",
+   "source": "verified"
+  },
   "bernard b. jacobs theatre": {
    "added": "2026-12-28",
    "address": "242 w 45th st, new york",
@@ -2703,6 +2933,16 @@
    "lng": -73.98964,
    "matched": "same address from allevents/eventbrite, jazz-nyc.com, songkick, thotyssey nightlife calendar, ticketmaster",
    "name": "Birdland Jazz Club",
+   "neighborhood": "Hell's Kitchen",
+   "source": "verified"
+  },
+  "birdland jazz club - new york": {
+   "added": "2026-12-28",
+   "address": "315 west 44th st, new york",
+   "lat": 40.7591,
+   "lng": -73.98964,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Birdland Jazz Club - New York",
    "neighborhood": "Hell's Kitchen",
    "source": "verified"
   },
@@ -3066,6 +3306,16 @@
    "neighborhood": "Midtown South-Flatiron-Union Square",
    "source": "verified"
   },
+  "books of wonder, new york": {
+   "added": "2026-12-28",
+   "address": "42 w 17th st, new york",
+   "lat": 40.73862,
+   "lng": -73.9944,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Books of Wonder, New York",
+   "neighborhood": "Midtown South-Flatiron-Union Square",
+   "source": "verified"
+  },
   "booth theatre": {
    "added": "2026-12-28",
    "address": "222 w 45th st, new york",
@@ -3206,6 +3456,16 @@
    "neighborhood": "Midtown-Times Square",
    "source": "verified"
   },
+  "box of moonlight": {
+   "added": "2026-12-28",
+   "address": "17 saratoga avenue, 11233",
+   "lat": 40.68646,
+   "lng": -73.91762,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Box of Moonlight",
+   "neighborhood": "Ocean Hill",
+   "source": "verified"
+  },
   "boxers hk": {
    "added": "2026-12-28",
    "address": "735 9th ave, new york",
@@ -3256,6 +3516,16 @@
    "neighborhood": "Upper West Side-Lincoln Square",
    "source": "verified"
   },
+  "brasserie cognac américain": {
+   "added": "2026-12-28",
+   "address": "461 5th ave, new york",
+   "lat": 40.75226,
+   "lng": -73.98139,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Brasserie Cognac Américain",
+   "neighborhood": "Midtown-Times Square",
+   "source": "verified"
+  },
   "bravo pizza and sports bar": {
    "added": "2026-12-28",
    "address": "413 new dorp ln, staten island",
@@ -3286,6 +3556,16 @@
    "neighborhood": "East Williamsburg",
    "source": "verified"
   },
+  "bridge for dance": {
+   "added": "2026-12-28",
+   "address": "2726 broadway, 10025",
+   "lat": 40.79994,
+   "lng": -73.9677,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Bridge For Dance",
+   "neighborhood": "Upper West Side-Manhattan Valley",
+   "source": "verified"
+  },
   "brighton beach library": {
    "added": "2026-12-28",
    "address": "16 brighton first road, brooklyn",
@@ -3296,6 +3576,16 @@
    "neighborhood": "Brighton Beach",
    "source": "verified"
   },
+  "broad channel library": {
+   "added": "2026-12-28",
+   "address": "16-26 Cross Bay Boulevard, New York, NY 11693",
+   "lat": 40.60074,
+   "lng": -73.82005,
+   "matched": "only place with this name: OpenStreetMap",
+   "name": "Broad Channel Library",
+   "neighborhood": "Breezy Point-Belle Harbor-Rockaway Park-Broad Channel",
+   "source": "verified"
+  },
   "broadhurst theatre": {
    "added": "2026-12-28",
    "address": "235 west 44th street, new york",
@@ -3304,6 +3594,16 @@
    "matched": "same name and address: liquor licenses, restaurant inspections",
    "name": "Broadhurst Theatre",
    "neighborhood": "Midtown-Times Square",
+   "source": "verified"
+  },
+  "broadway magic hour: magic show": {
+   "added": "2026-12-28",
+   "address": "318 west 53rd street, new york",
+   "lat": 40.76434,
+   "lng": -73.98564,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Broadway Magic Hour: Magic Show",
+   "neighborhood": "Hell's Kitchen",
    "source": "verified"
   },
   "broadway theatre": {
@@ -3376,6 +3676,16 @@
    "neighborhood": "East Concourse",
    "source": "nyc-geosearch"
   },
+  "bronx native": {
+   "added": "2026-12-28",
+   "address": "127 lincoln ave, bronx",
+   "lat": 40.80813,
+   "lng": -73.92955,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Bronx Native",
+   "neighborhood": "Mott Haven-Port Morris",
+   "source": "verified"
+  },
   "bronx river art center": {
    "added": "2026-12-28",
    "address": "1087 east tremont avenue, bronx",
@@ -3384,6 +3694,16 @@
    "matched": "the venue's own calendar",
    "name": "Bronx River Art Center",
    "neighborhood": "West Farms",
+   "source": "verified"
+  },
+  "bronx river house": {
+   "added": "2026-12-28",
+   "address": "1490 sheridan blvd, bronx",
+   "lat": 40.83283,
+   "lng": -73.88288,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Bronx River House",
+   "neighborhood": "Crotona Park East",
    "source": "verified"
   },
   "bronxlandia": {
@@ -3406,6 +3726,16 @@
    "neighborhood": "Melrose",
    "source": "verified"
   },
+  "brookfield place, new york": {
+   "added": "2026-12-28",
+   "address": "230 vesey st, new york",
+   "lat": 40.71399,
+   "lng": -74.01588,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Brookfield Place, New York",
+   "neighborhood": "Financial District-Battery Park City",
+   "source": "verified"
+  },
   "brooklyn academy of music": {
    "added": "2026-12-28",
    "address": "30 lafayette ave, brooklyn",
@@ -3424,6 +3754,26 @@
    "matched": "only place with this name: city facilities",
    "name": "Brooklyn Army Terminal",
    "neighborhood": "",
+   "source": "verified"
+  },
+  "brooklyn banya": {
+   "added": "2026-12-28",
+   "address": "602 coney island ave, brooklyn",
+   "lat": 40.64258,
+   "lng": -73.97017,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Brooklyn Banya",
+   "neighborhood": "Kensington",
+   "source": "verified"
+  },
+  "brooklyn boulders queensbridge": {
+   "added": "2026-12-28",
+   "address": "23-10 41st ave, queens",
+   "lat": 40.75269,
+   "lng": -73.94046,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Brooklyn Boulders Queensbridge",
+   "neighborhood": "Queensbridge-Ravenswood-Dutch Kills",
    "source": "verified"
   },
   "brooklyn bowl - ny": {
@@ -3576,6 +3926,16 @@
    "neighborhood": "Sheepshead Bay-Manhattan Beach-Gerritsen Beach",
    "source": "verified"
   },
+  "brooklyn seltzer museum": {
+   "added": "2026-12-28",
+   "address": "474 hemlock st, brooklyn",
+   "lat": 40.67779,
+   "lng": -73.86994,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Brooklyn Seltzer Museum",
+   "neighborhood": "East New York-City Line",
+   "source": "verified"
+  },
   "brooklyn sports club": {
    "added": "2026-11-25",
    "address": "1540, Van Siclen Avenue, New York",
@@ -3594,6 +3954,16 @@
    "matched": "the venue's own calendar",
    "name": "Brooklyn Swings",
    "neighborhood": "Bushwick",
+   "source": "verified"
+  },
+  "brooklyn terminal: brooklyn cruise terminal": {
+   "added": "2026-12-28",
+   "address": "",
+   "lat": 40.68265,
+   "lng": -74.01349,
+   "matched": "only place with this name: OpenStreetMap",
+   "name": "Brooklyn Terminal: Brooklyn Cruise Terminal",
+   "neighborhood": "Carroll Gardens-Cobble Hill-Gowanus-Red Hook",
    "source": "verified"
   },
   "brooklyn warehouse": {
@@ -3806,6 +4176,16 @@
    "neighborhood": "Chelsea-Hudson Yards",
    "source": "verified"
   },
+  "cannelle": {
+   "added": "2026-12-28",
+   "address": "5-11 47th ave, long island city",
+   "lat": 40.74625,
+   "lng": -73.95511,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Cannelle",
+   "neighborhood": "Long Island City-Hunters Point",
+   "source": "verified"
+  },
   "cantaritos mexican restaurant": {
    "added": "2026-12-28",
    "address": "108-02 northern boulevard, queens",
@@ -3854,6 +4234,16 @@
    "matched": "same name and address: liquor licenses, restaurant inspections",
    "name": "Captain Dan's Good Time Tavern",
    "neighborhood": "Bedford-Stuyvesant",
+   "source": "verified"
+  },
+  "captain gerald mcdonald": {
+   "added": "2026-12-28",
+   "address": "",
+   "lat": 40.72197,
+   "lng": -73.84603,
+   "matched": "only place with this name: OpenStreetMap",
+   "name": "Captain Gerald McDonald",
+   "neighborhood": "Forest Hills",
    "source": "verified"
   },
   "caravan of dreams, new york": {
@@ -4046,6 +4436,16 @@
    "neighborhood": "Hell's Kitchen",
    "source": "verified"
   },
+  "centro español de queens": {
+   "added": "2026-12-28",
+   "address": "41-01 broadway, astoria",
+   "lat": 40.75872,
+   "lng": -73.91786,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Centro Español de Queens",
+   "neighborhood": "Astoria-Woodside",
+   "source": "verified"
+  },
   "champagne problems": {
    "added": "2026-12-28",
    "address": "207 Bowery, New York, NY 10002",
@@ -4104,6 +4504,16 @@
    "matched": "same address from allevents/eventbrite, fest productions, posh",
    "name": "Chelsea Industrial",
    "neighborhood": "Chelsea-Hudson Yards",
+   "source": "verified"
+  },
+  "chelsea piers field house - brooklyn": {
+   "added": "2026-12-28",
+   "address": "601 dean st, brooklyn",
+   "lat": 40.68086,
+   "lng": -73.96946,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Chelsea Piers Field House - Brooklyn",
+   "neighborhood": "Prospect Heights",
    "source": "verified"
   },
   "chelsea table & stage": {
@@ -4196,6 +4606,16 @@
    "neighborhood": "Financial District-Battery Park City",
    "source": "verified"
   },
+  "chinatown soup, new york": {
+   "added": "2026-12-28",
+   "address": "16 orchard st, new york",
+   "lat": 40.71508,
+   "lng": -73.9915,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Chinatown Soup, New York",
+   "neighborhood": "Chinatown-Two Bridges",
+   "source": "verified"
+  },
   "chinese theatre works": {
    "added": "2026-12-28",
    "address": "3718 northern blvd, long island city",
@@ -4216,6 +4636,16 @@
    "neighborhood": "Woodside",
    "source": "verified"
   },
+  "christ church bay ridge": {
+   "added": "2026-12-28",
+   "address": "7301 ridge blvd, brooklyn",
+   "lat": 40.63302,
+   "lng": -74.0295,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Christ Church Bay Ridge",
+   "neighborhood": "Bay Ridge",
+   "source": "verified"
+  },
   "christopher columbus statue (q299+66, new york, ny 10019, usa)": {
    "added": "2026-11-13",
    "address": "Cadman Plaza West, New York",
@@ -4234,6 +4664,16 @@
    "matched": "same address from allevents/eventbrite, greenbelt conservancy",
    "name": "Church of St. Andrew",
    "neighborhood": "Todt Hill-Emerson Hill-Lighthouse Hill-Manor Heights",
+   "source": "verified"
+  },
+  "church of st. paul and st. andrew": {
+   "added": "2026-12-28",
+   "address": "263 w 86th st, new york",
+   "lat": 40.78895,
+   "lng": -73.97729,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Church of St. Paul and St. Andrew",
+   "neighborhood": "Upper West Side",
    "source": "verified"
   },
   "church st school for music and art": {
@@ -4276,6 +4716,16 @@
    "neighborhood": "Tribeca-Civic Center",
    "source": "verified"
   },
+  "circa brewing co": {
+   "added": "2026-12-28",
+   "address": "141 lawrence st, brooklyn",
+   "lat": 40.69164,
+   "lng": -73.9858,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Circa Brewing Co",
+   "neighborhood": "Downtown Brooklyn-DUMBO-Boerum Hill",
+   "source": "verified"
+  },
   "circle in the square theatre": {
    "added": "2026-12-28",
    "address": "235 w 50th st, new york",
@@ -4286,6 +4736,16 @@
    "neighborhood": "Midtown-Times Square",
    "source": "verified"
   },
+  "citrico cafe": {
+   "added": "2026-12-28",
+   "address": "32-90 36th st, long island city",
+   "lat": 40.75805,
+   "lng": -73.92338,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Citrico Cafe",
+   "neighborhood": "Astoria",
+   "source": "verified"
+  },
   "city point bklyn": {
    "added": "2026-12-28",
    "address": "445 albee square, brooklyn",
@@ -4294,6 +4754,16 @@
    "matched": "same address from allevents/eventbrite, gensa",
    "name": "City Point BKLYN",
    "neighborhood": "Downtown Brooklyn-DUMBO-Boerum Hill",
+   "source": "verified"
+  },
+  "city smiles dental": {
+   "added": "2026-12-28",
+   "address": "2063 bartow ave, bronx",
+   "lat": 40.87025,
+   "lng": -73.82821,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "City Smiles Dental",
+   "neighborhood": "Co-op City",
    "source": "verified"
   },
   "city swiggers": {
@@ -4334,6 +4804,26 @@
    "matched": "same address from allevents/eventbrite, long island city partnership",
    "name": "CityPickle Long Island City",
    "neighborhood": "Long Island City-Hunters Point",
+   "source": "verified"
+  },
+  "civic hall": {
+   "added": "2026-12-28",
+   "address": "124 e 14th st, new york",
+   "lat": 40.73367,
+   "lng": -73.98877,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Civic Hall",
+   "neighborhood": "East Village",
+   "source": "verified"
+  },
+  "civic hall, new york": {
+   "added": "2026-12-28",
+   "address": "124 e 14th st, new york",
+   "lat": 40.73367,
+   "lng": -73.98877,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Civic Hall, New York",
+   "neighborhood": "East Village",
    "source": "verified"
   },
   "clara’s gramercy": {
@@ -4526,6 +5016,16 @@
    "neighborhood": "Prospect Park",
    "source": "verified"
   },
+  "conference house museum": {
+   "added": "2026-12-28",
+   "address": "298 satterlee street, staten island",
+   "lat": 40.50228,
+   "lng": -74.25168,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Conference House Museum",
+   "neighborhood": "Tottenville-Charleston",
+   "source": "verified"
+  },
   "confessions bar": {
    "added": "2026-11-25",
    "address": "333, Marcus Garvey Boulevard, New York",
@@ -4616,6 +5116,16 @@
    "neighborhood": "Upper East Side-Lenox Hill-Roosevelt Island",
    "source": "verified"
   },
+  "cornerstone makerspace": {
+   "added": "2026-12-28",
+   "address": "178 bennett ave, new york",
+   "lat": 40.85603,
+   "lng": -73.93439,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Cornerstone Makerspace",
+   "neighborhood": "Washington Heights",
+   "source": "verified"
+  },
   "cortelyou library": {
    "added": "2026-12-28",
    "address": "1305 cortelyou road, brooklyn",
@@ -4696,6 +5206,16 @@
    "neighborhood": "Bellerose",
    "source": "verified"
   },
+  "crossbar nyc": {
+   "added": "2026-12-28",
+   "address": "250 west 86th st, manhattan",
+   "lat": 40.78835,
+   "lng": -73.9772,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Crossbar NYC",
+   "neighborhood": "Upper West Side",
+   "source": "verified"
+  },
   "croton reservoir tavern": {
    "added": "2026-12-28",
    "address": "108 w. 40th street, new york city",
@@ -4754,6 +5274,16 @@
    "matched": "the venue's own calendar",
    "name": "Cultural Center, Lycée Français de New York",
    "neighborhood": "Upper East Side-Lenox Hill-Roosevelt Island",
+   "source": "verified"
+  },
+  "cuny advanced science research center, new york": {
+   "added": "2026-12-28",
+   "address": "85 st nicholas ter, new york",
+   "lat": 40.81588,
+   "lng": -73.95049,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "CUNY Advanced Science Research Center, New York",
+   "neighborhood": "Manhattanville-West Harlem",
    "source": "verified"
   },
   "cuny graduate center": {
@@ -5056,6 +5586,16 @@
    "neighborhood": "South Jamaica",
    "source": "verified"
   },
+  "deutsche bank center": {
+   "added": "2026-12-28",
+   "address": "10 columbus cir, new york",
+   "lat": 40.76855,
+   "lng": -73.98318,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Deutsche Bank Center",
+   "neighborhood": "Upper West Side-Lincoln Square",
+   "source": "verified"
+  },
   "dharma drum meditation center": {
    "added": "2026-12-28",
    "address": "122 west 26th street, new york",
@@ -5094,6 +5634,16 @@
    "matched": "same name and address: liquor licenses, restaurant inspections",
    "name": "Diane's",
    "neighborhood": "East Williamsburg",
+   "source": "verified"
+  },
+  "diner bar": {
+   "added": "2026-12-28",
+   "address": "97-45 queens blvd, queens",
+   "lat": 40.72966,
+   "lng": -73.85946,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Diner Bar",
+   "neighborhood": "Rego Park",
    "source": "verified"
   },
   "ding-a-ling": {
@@ -5246,6 +5796,16 @@
    "neighborhood": "Upper West Side",
    "source": "verified"
   },
+  "dou yoga, brooklyn": {
+   "added": "2026-12-28",
+   "address": "281 greene ave, brooklyn",
+   "lat": 40.68755,
+   "lng": -73.96055,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Dou Yoga, Brooklyn",
+   "neighborhood": "Clinton Hill",
+   "source": "verified"
+  },
   "doublé": {
    "added": "2026-12-28",
    "address": "1332 halsey street, brooklyn",
@@ -5294,6 +5854,16 @@
    "matched": "same name and address: restaurant inspections",
    "name": "Drop Off Service",
    "neighborhood": "East Village",
+   "source": "verified"
+  },
+  "dsk brooklyn": {
+   "added": "2026-12-28",
+   "address": "710 fulton st, brooklyn",
+   "lat": 40.68578,
+   "lng": -73.97359,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "DSK Brooklyn",
+   "neighborhood": "Fort Greene",
    "source": "verified"
   },
   "due west": {
@@ -5536,6 +6106,16 @@
    "neighborhood": "Astoria-Woodside",
    "source": "verified"
   },
+  "el barrio's artspace ps109": {
+   "added": "2026-12-28",
+   "address": "215 e 99th st, new york",
+   "lat": 40.78701,
+   "lng": -73.94665,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "El Barrio's Artspace PS109",
+   "neighborhood": "East Harlem",
+   "source": "verified"
+  },
   "el cartel": {
    "added": "2026-12-28",
    "address": "2542 e tremont ave, bronx",
@@ -5624,6 +6204,16 @@
    "matched": "same name and address: restaurant inspections",
    "name": "Elevated at Partake",
    "neighborhood": "Long Island City-Hunters Point",
+   "source": "verified"
+  },
+  "elinor bunin munroe film center": {
+   "added": "2026-12-28",
+   "address": "144 w 65th st, new york",
+   "lat": 40.77336,
+   "lng": -73.98356,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Elinor Bunin Munroe Film Center",
+   "neighborhood": "Upper West Side-Lincoln Square",
    "source": "verified"
   },
   "elite williamsburg": {
@@ -5836,6 +6426,16 @@
    "neighborhood": "East Midtown-Turtle Bay",
    "source": "verified"
   },
+  "every thing goes book cafe": {
+   "added": "2026-12-28",
+   "address": "208 bay street, staten island",
+   "lat": 40.63691,
+   "lng": -74.07673,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Every Thing Goes Book Cafe",
+   "neighborhood": "Tompkinsville-Stapleton-Clifton-Fox Hills",
+   "source": "verified"
+  },
   "everything's jake nyc bar & lounge": {
    "added": "2026-12-28",
    "address": "54 east 13th street, new york",
@@ -5914,6 +6514,36 @@
    "matched": "same name and address: liquor licenses, restaurant inspections",
    "name": "Farm.One",
    "neighborhood": "Prospect Heights",
+   "source": "verified"
+  },
+  "fat cat fab lab": {
+   "added": "2026-12-28",
+   "address": "224 west 4th street, new york",
+   "lat": 40.73379,
+   "lng": -74.00315,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Fat Cat Fab Lab",
+   "neighborhood": "West Village",
+   "source": "verified"
+  },
+  "fat cat fab lab, new york": {
+   "added": "2026-12-28",
+   "address": "224 w 4th st, new york",
+   "lat": 40.73379,
+   "lng": -74.00315,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Fat Cat Fab Lab, New York",
+   "neighborhood": "West Village",
+   "source": "verified"
+  },
+  "father knows best": {
+   "added": "2026-12-28",
+   "address": "611 wilson ave, brooklyn",
+   "lat": 40.69026,
+   "lng": -73.90699,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Father Knows Best",
+   "neighborhood": "Bushwick",
    "source": "verified"
   },
   "ferdi, new york": {
@@ -6066,6 +6696,16 @@
    "neighborhood": "East Flatbush-Erasmus",
    "source": "verified"
   },
+  "five points academy": {
+   "added": "2026-12-28",
+   "address": "148 lafayette street, new york",
+   "lat": 40.71947,
+   "lng": -73.99993,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Five Points Academy",
+   "neighborhood": "SoHo-Little Italy-Hudson Square",
+   "source": "verified"
+  },
   "five star loft": {
    "added": "2026-12-28",
    "address": "13-05 43rd ave, long island city",
@@ -6105,6 +6745,16 @@
    "name": "Fleur Room",
    "neighborhood": "Chelsea District",
    "source": "osm"
+  },
+  "fleur room nyc": {
+   "added": "2026-12-28",
+   "address": "105 w 28th st, new york",
+   "lat": 40.74648,
+   "lng": -73.99096,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Fleur Room NYC",
+   "neighborhood": "Midtown South-Flatiron-Union Square",
+   "source": "verified"
   },
   "flex": {
    "added": "2026-12-28",
@@ -6306,6 +6956,16 @@
    "neighborhood": "West Village",
    "source": "verified"
   },
+  "frames bowling lounge nyc": {
+   "added": "2026-12-28",
+   "address": "550 9th ave, new york",
+   "lat": 40.75689,
+   "lng": -73.99149,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Frames Bowling Lounge NYC",
+   "neighborhood": "Hell's Kitchen",
+   "source": "verified"
+  },
   "franklin park": {
    "added": "2026-12-28",
    "address": "766 franklin avenue, 11238",
@@ -6486,6 +7146,16 @@
    "neighborhood": "Park Slope",
    "source": "verified"
   },
+  "gansevoort peninsula": {
+   "added": "2026-12-28",
+   "address": "427-429 gansevoort st, new york",
+   "lat": 40.73998,
+   "lng": -74.01089,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Gansevoort Peninsula",
+   "neighborhood": "West Village",
+   "source": "verified"
+  },
   "garibaldi de noche": {
    "added": "2026-12-28",
    "address": "1087 Broadway, New York, NY 11221",
@@ -6554,6 +7224,16 @@
    "matched": "same address from allevents/eventbrite, negro ensemble company inc",
    "name": "Gene Frankel Theatre",
    "neighborhood": "Greenwich Village",
+   "source": "verified"
+  },
+  "george washington bridge bus station": {
+   "added": "2026-12-28",
+   "address": "",
+   "lat": 40.84889,
+   "lng": -73.93842,
+   "matched": "only place with this name: OpenStreetMap",
+   "name": "George Washington Bridge Bus Station",
+   "neighborhood": "Washington Heights",
    "source": "verified"
   },
   "george washington carver high school for the sciences": {
@@ -6766,6 +7446,16 @@
    "neighborhood": "Gramercy",
    "source": "verified"
   },
+  "grand central": {
+   "added": "2026-12-28",
+   "address": "89 e 42nd st, new york",
+   "lat": 40.75273,
+   "lng": -73.97722,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Grand Central",
+   "neighborhood": "East Midtown-Turtle Bay",
+   "source": "verified"
+  },
   "grand central oyster bar": {
    "added": "2026-12-28",
    "address": "89 east 42nd street, new york",
@@ -6836,6 +7526,16 @@
    "neighborhood": "Todt Hill-Emerson Hill-Lighthouse Hill-Manor Heights",
    "source": "verified"
   },
+  "greenbelt recreation center": {
+   "added": "2026-12-28",
+   "address": "501 brielle avenue, new york",
+   "lat": 40.59178,
+   "lng": -74.13925,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Greenbelt Recreation Center",
+   "neighborhood": "Todt Hill-Emerson Hill-Lighthouse Hill-Manor Heights",
+   "source": "verified"
+  },
   "greenlight bookstore in fort greene": {
    "added": "2026-12-28",
    "address": "686 fulton street, brooklyn",
@@ -6874,6 +7574,36 @@
    "matched": "same name and address: liquor licenses, restaurant inspections",
    "name": "Greenwood Park",
    "neighborhood": "Windsor Terrace-South Slope",
+   "source": "verified"
+  },
+  "gregor gracie jiu-jitsu, brooklyn": {
+   "added": "2026-12-28",
+   "address": "153 bridge park dr, brooklyn",
+   "lat": 40.69351,
+   "lng": -74.00018,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Gregor Gracie Jiu-Jitsu, Brooklyn",
+   "neighborhood": "Brooklyn Heights",
+   "source": "verified"
+  },
+  "grey art museum": {
+   "added": "2026-12-28",
+   "address": "18 cooper sq, new york",
+   "lat": 40.72791,
+   "lng": -73.99179,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Grey Art Museum",
+   "neighborhood": "Greenwich Village",
+   "source": "verified"
+  },
+  "grey art museum, new york": {
+   "added": "2026-12-28",
+   "address": "18 cooper sq, new york",
+   "lat": 40.72791,
+   "lng": -73.99179,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Grey Art Museum, New York",
+   "neighborhood": "Greenwich Village",
    "source": "verified"
   },
   "grey lady": {
@@ -6916,6 +7646,26 @@
    "neighborhood": "Hell's Kitchen",
    "source": "verified"
   },
+  "guesthouse restaurant & bar": {
+   "added": "2026-12-28",
+   "address": "265 graham avenue, brooklyn",
+   "lat": 40.71121,
+   "lng": -73.94407,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "GuestHouse Restaurant & Bar",
+   "neighborhood": "East Williamsburg",
+   "source": "verified"
+  },
+  "gun hill publick house": {
+   "added": "2026-12-28",
+   "address": "52 34th street, brooklyn",
+   "lat": 40.65713,
+   "lng": -74.00642,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Gun Hill Publick House",
+   "neighborhood": "Sunset Park",
+   "source": "verified"
+  },
   "gym sportsbar": {
    "added": "2026-12-28",
    "address": "167 8th ave, new york",
@@ -6934,6 +7684,16 @@
    "matched": "same name and address: liquor licenses, restaurant inspections",
    "name": "Habana Outpost - Brooklyn",
    "neighborhood": "Fort Greene",
+   "source": "verified"
+  },
+  "hack manhattan": {
+   "added": "2026-12-28",
+   "address": "34 west 37th street, new york",
+   "lat": 40.75086,
+   "lng": -73.985,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Hack Manhattan",
+   "neighborhood": "Midtown-Times Square",
    "source": "verified"
   },
   "hack manhattan (, new york, ny)": {
@@ -6975,6 +7735,16 @@
    "name": "Hampton Inn LaGuardia",
    "neighborhood": "Queens",
    "source": "osm"
+  },
+  "hangar 11 burgers & brews": {
+   "added": "2026-12-28",
+   "address": "119-11 metropolitan avenue, queens",
+   "lat": 40.70627,
+   "lng": -73.83128,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Hangar 11 Burgers & Brews",
+   "neighborhood": "Kew Gardens",
+   "source": "verified"
   },
   "hank’s bar": {
    "added": "2026-12-28",
@@ -7096,6 +7866,16 @@
    "neighborhood": "Midtown-Times Square",
    "source": "verified"
   },
+  "hasenstüble": {
+   "added": "2026-12-28",
+   "address": "1184 nostrand ave, brooklyn",
+   "lat": 40.65857,
+   "lng": -73.95071,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "HasenStüble",
+   "neighborhood": "Prospect Lefferts Gardens-Wingate",
+   "source": "verified"
+  },
   "haswell green's": {
    "added": "2026-12-28",
    "address": "240 w 52nd st, new york",
@@ -7124,6 +7904,16 @@
    "matched": "same name and address: liquor licenses, restaurant inspections",
    "name": "Havana Tacos",
    "neighborhood": "Inwood",
+   "source": "verified"
+  },
+  "haven rooftop nyc": {
+   "added": "2026-12-28",
+   "address": "132 w 47th st, new york",
+   "lat": 40.75842,
+   "lng": -73.98328,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Haven Rooftop NYC",
+   "neighborhood": "Midtown-Times Square",
    "source": "verified"
   },
   "heaven & earth brooklyn": {
@@ -7536,6 +8326,16 @@
    "neighborhood": "Lower East Side",
    "source": "verified"
   },
+  "hotel on rivington": {
+   "added": "2026-12-28",
+   "address": "107 rivington street, new york",
+   "lat": 40.71979,
+   "lng": -73.98809,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Hotel on Rivington",
+   "neighborhood": "Lower East Side",
+   "source": "verified"
+  },
   "house of nancy": {
    "added": "2026-12-28",
    "address": "219 central ave, brooklyn",
@@ -7554,6 +8354,16 @@
    "matched": "the venue's own calendar",
    "name": "House of the Redeemer",
    "neighborhood": "Upper East Side-Carnegie Hill",
+   "source": "verified"
+  },
+  "house of wax": {
+   "added": "2026-12-28",
+   "address": "445 albee square, 11201",
+   "lat": 40.69107,
+   "lng": -73.98287,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "House of Wax",
+   "neighborhood": "Downtown Brooklyn-DUMBO-Boerum Hill",
    "source": "verified"
   },
   "housing works bookstore cafe": {
@@ -7624,6 +8434,26 @@
    "matched": "the venue's own calendar",
    "name": "Hungarian House of New York",
    "neighborhood": "Upper East Side-Yorkville",
+   "source": "verified"
+  },
+  "hunter college": {
+   "added": "2026-12-28",
+   "address": "695 Park Avenue, New York, NY 10065",
+   "lat": 40.76831,
+   "lng": -73.96441,
+   "matched": "only place with this name: OpenStreetMap",
+   "name": "Hunter College",
+   "neighborhood": "Upper East Side-Carnegie Hill",
+   "source": "verified"
+  },
+  "hunts point recreation center": {
+   "added": "2026-12-28",
+   "address": "765 manida street, bronx",
+   "lat": 40.81497,
+   "lng": -73.88924,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Hunts Point Recreation Center",
+   "neighborhood": "Hunts Point",
    "source": "verified"
   },
   "hush cafe lounge and garden": {
@@ -7736,6 +8566,16 @@
    "neighborhood": "Midtown-Times Square",
    "source": "verified"
   },
+  "indian road playground": {
+   "added": "2026-12-28",
+   "address": "570 w 214th st, new york",
+   "lat": 40.87165,
+   "lng": -73.92033,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Indian Road Playground",
+   "neighborhood": "Inwood",
+   "source": "verified"
+  },
   "industry bar": {
    "added": "2026-12-28",
    "address": "355 w 52nd st, new york",
@@ -7744,6 +8584,16 @@
    "matched": "same name and address: liquor licenses, restaurant inspections",
    "name": "Industry Bar",
    "neighborhood": "Hell's Kitchen",
+   "source": "verified"
+  },
+  "industry city": {
+   "added": "2026-12-28",
+   "address": "268 36th street, 11232",
+   "lat": 40.65623,
+   "lng": -74.00795,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Industry City",
+   "neighborhood": "Sunset Park",
    "source": "verified"
   },
   "inine bistro": {
@@ -7906,6 +8756,16 @@
    "neighborhood": "Forest Park",
    "source": "nyc-geosearch"
   },
+  "jacob k. javits convention center": {
+   "added": "2026-12-28",
+   "address": "655 w 34th st, 10001",
+   "lat": 40.75773,
+   "lng": -74.00256,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Jacob K. Javits Convention Center",
+   "neighborhood": "Chelsea-Hudson Yards",
+   "source": "verified"
+  },
   "jacques marchais museum of tibetan art": {
    "added": "2026-12-28",
    "address": "338 lighthouse ave, staten island",
@@ -8036,6 +8896,16 @@
    "neighborhood": "East Village",
    "source": "verified"
   },
+  "jj murphy gallery": {
+   "added": "2026-12-28",
+   "address": "53 Stanton Street, New York, NY 10002",
+   "lat": 40.72193,
+   "lng": -73.99039,
+   "matched": "only place with this name: OpenStreetMap",
+   "name": "JJ Murphy Gallery",
+   "neighborhood": "Lower East Side",
+   "source": "verified"
+  },
   "joe's pub, public theater": {
    "added": "2026-12-28",
    "address": "425 lafayette st, manhattan",
@@ -8043,6 +8913,16 @@
    "lng": -73.99176,
    "matched": "same name and address: restaurant inspections",
    "name": "Joe's Pub, Public Theater",
+   "neighborhood": "Greenwich Village",
+   "source": "verified"
+  },
+  "joe’s pub": {
+   "added": "2026-12-28",
+   "address": "425 lafayette st, new york",
+   "lat": 40.72892,
+   "lng": -73.99176,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Joe’s Pub",
    "neighborhood": "Greenwich Village",
    "source": "verified"
   },
@@ -8264,6 +9144,16 @@
    "matched": "same name and address: liquor licenses",
    "name": "KGC Pilates and Wellness Club, Brooklyn",
    "neighborhood": "East Flatbush-Erasmus",
+   "source": "verified"
+  },
+  "ki smith gallery": {
+   "added": "2026-12-28",
+   "address": "170 forsyth st, new york",
+   "lat": 40.72117,
+   "lng": -73.9912,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Ki Smith Gallery",
+   "neighborhood": "Lower East Side",
    "source": "verified"
   },
   "kidszone indoor playground": {
@@ -8596,6 +9486,16 @@
    "neighborhood": "Todt Hill-Emerson Hill-Lighthouse Hill-Manor Heights",
    "source": "verified"
   },
+  "laughing floor": {
+   "added": "2026-12-28",
+   "address": "44-01 northern boulevard, queens",
+   "lat": 40.7543,
+   "lng": -73.91788,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Laughing Floor",
+   "neighborhood": "Astoria-Woodside",
+   "source": "verified"
+  },
   "laurie beechman theatre": {
    "added": "2026-12-28",
    "address": "407 west 42nd street, new york",
@@ -8695,6 +9595,26 @@
    "name": "Le Réveil",
    "neighborhood": "Lenox Hill",
    "source": "osm"
+  },
+  "lefrak center at lakeside": {
+   "added": "2026-12-28",
+   "address": "171 east drive, brooklyn",
+   "lat": 40.65691,
+   "lng": -73.9642,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "LeFrak Center at Lakeside",
+   "neighborhood": "Prospect Park",
+   "source": "verified"
+  },
+  "legasea bar & grill": {
+   "added": "2026-12-28",
+   "address": "485 7th ave, new york",
+   "lat": 40.75229,
+   "lng": -73.98915,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Legasea Bar & Grill",
+   "neighborhood": "Midtown-Times Square",
+   "source": "verified"
   },
   "leica store and gallery new york": {
    "added": "2026-12-28",
@@ -8986,6 +9906,16 @@
    "neighborhood": "Carroll Gardens-Cobble Hill-Gowanus-Red Hook",
    "source": "verified"
   },
+  "lock yard": {
+   "added": "2026-12-28",
+   "address": "9221 5th ave, brooklyn",
+   "lat": 40.61733,
+   "lng": -74.02953,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Lock Yard",
+   "neighborhood": "Bay Ridge",
+   "source": "verified"
+  },
   "loft 51": {
    "added": "2026-12-28",
    "address": "627 w 51st st, new york",
@@ -9046,6 +9976,26 @@
    "neighborhood": "Midtown-Times Square",
    "source": "verified"
   },
+  "lorenz latin dance studio": {
+   "added": "2026-12-28",
+   "address": "2153 second avenue, new york",
+   "lat": 40.79376,
+   "lng": -73.94046,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Lorenz Latin Dance Studio",
+   "neighborhood": "East Harlem",
+   "source": "verified"
+  },
+  "lorenz latin dance studio manhattan": {
+   "added": "2026-12-28",
+   "address": "2153 second avenue, new york",
+   "lat": 40.79376,
+   "lng": -73.94046,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Lorenz Latin Dance Studio Manhattan",
+   "neighborhood": "East Harlem",
+   "source": "verified"
+  },
   "lost battalion hall recreation center": {
    "added": "2026-12-28",
    "address": "93-29 queens blvd, rego park",
@@ -9084,6 +10034,16 @@
    "matched": "same name and address: city facilities",
    "name": "Louis Armstrong Center",
    "neighborhood": "North Corona",
+   "source": "verified"
+  },
+  "love & legends books": {
+   "added": "2026-12-28",
+   "address": "667 washington avenue, brooklyn",
+   "lat": 40.67719,
+   "lng": -73.96342,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Love & Legends Books",
+   "neighborhood": "Prospect Heights",
    "source": "verified"
   },
   "love's club": {
@@ -9166,6 +10126,16 @@
    "neighborhood": "Carroll Gardens-Cobble Hill-Gowanus-Red Hook",
    "source": "verified"
   },
+  "lt joseph p. kennedy center": {
+   "added": "2026-12-28",
+   "address": "34 west 134th street, new york",
+   "lat": 40.81262,
+   "lng": -73.93996,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Lt Joseph P. Kennedy Center",
+   "neighborhood": "Harlem",
+   "source": "verified"
+  },
   "lucille lortel theatre": {
    "added": "2026-12-28",
    "address": "121 christopher st, new york",
@@ -9214,6 +10184,16 @@
    "matched": "same name and address: liquor licenses",
    "name": "Lucky Strike Times Square",
    "neighborhood": "Midtown-Times Square",
+   "source": "verified"
+  },
+  "lula mae": {
+   "added": "2026-12-28",
+   "address": "472 myrtle avenue, brooklyn",
+   "lat": 40.69318,
+   "lng": -73.96638,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Lula Mae",
+   "neighborhood": "Clinton Hill",
    "source": "verified"
   },
   "lulla nyc": {
@@ -9506,6 +10486,16 @@
    "neighborhood": "Pelham Bay-Country Club-City Island",
    "source": "verified"
   },
+  "mangoseed restaurant": {
+   "added": "2026-12-28",
+   "address": "755 flatbush avenue, brooklyn",
+   "lat": 40.65451,
+   "lng": -73.95929,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "MangoSeed Restaurant",
+   "neighborhood": "Flatbush",
+   "source": "verified"
+  },
   "manhattan jewish experience": {
    "added": "2026-12-28",
    "address": "131 w 86th st, new york",
@@ -9606,6 +10596,26 @@
    "neighborhood": "West Village",
    "source": "verified"
   },
+  "marlene meyerson jcc manhattan": {
+   "added": "2026-12-28",
+   "address": "334 amsterdam ave, 10023",
+   "lat": 40.78114,
+   "lng": -73.98021,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Marlene Meyerson JCC Manhattan",
+   "neighborhood": "Upper West Side",
+   "source": "verified"
+  },
+  "marquis theatre": {
+   "added": "2026-12-28",
+   "address": "210 west 46th street, new york",
+   "lat": 40.75861,
+   "lng": -73.98618,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Marquis Theatre",
+   "neighborhood": "Midtown-Times Square",
+   "source": "verified"
+  },
   "marquis theatre - new york": {
    "added": "2026-12-28",
    "address": "1535 broadway, new york",
@@ -9636,6 +10646,16 @@
    "neighborhood": "East Village",
    "source": "verified"
   },
+  "masonic hall": {
+   "added": "2026-12-28",
+   "address": "71 w 23rd st, new york",
+   "lat": 40.74304,
+   "lng": -73.99233,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Masonic Hall",
+   "neighborhood": "Midtown South-Flatiron-Union Square",
+   "source": "verified"
+  },
   "massa cafe": {
    "added": "2026-12-28",
    "address": "234 grand st, brooklyn",
@@ -9644,6 +10664,16 @@
    "matched": "same name and address: restaurant inspections",
    "name": "MASSA CAFE",
    "neighborhood": "Williamsburg",
+   "source": "verified"
+  },
+  "materials for the arts": {
+   "added": "2026-12-28",
+   "address": "33-00 northern boulevard, 11101",
+   "lat": 40.75156,
+   "lng": -73.93098,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Materials for the Arts",
+   "neighborhood": "Sunnyside Yards",
    "source": "verified"
   },
   "mathilde": {
@@ -9703,6 +10733,16 @@
    "lng": -73.95185,
    "matched": "same name and address: restaurant inspections",
    "name": "McCarren Parkhouse, Brooklyn",
+   "neighborhood": "Williamsburg",
+   "source": "verified"
+  },
+  "mccarren play center": {
+   "added": "2026-12-28",
+   "address": "776 lorimer street, williamsburg",
+   "lat": 40.72043,
+   "lng": -73.94995,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "McCarren Play Center",
    "neighborhood": "Williamsburg",
    "source": "verified"
   },
@@ -9796,6 +10836,16 @@
    "neighborhood": "Lower East Side",
    "source": "verified"
   },
+  "mercury store": {
+   "added": "2026-12-28",
+   "address": "131 8th street, brooklyn",
+   "lat": 40.67263,
+   "lng": -73.99117,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Mercury Store",
+   "neighborhood": "Carroll Gardens-Cobble Hill-Gowanus-Red Hook",
+   "source": "verified"
+  },
   "mess hall": {
    "added": "2026-12-28",
    "address": "2194 frederick douglass boulevard, manhattan",
@@ -9803,6 +10853,16 @@
    "lng": -73.954,
    "matched": "same name and address: liquor licenses",
    "name": "Mess Hall",
+   "neighborhood": "Harlem",
+   "source": "verified"
+  },
+  "mess hall – harlem": {
+   "added": "2026-12-28",
+   "address": "2194 frederick douglass boulevard, new york",
+   "lat": 40.80585,
+   "lng": -73.954,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Mess Hall – Harlem",
    "neighborhood": "Harlem",
    "source": "verified"
   },
@@ -9946,6 +11006,16 @@
    "neighborhood": "Marine Park-Mill Basin-Bergen Beach",
    "source": "verified"
   },
+  "millie's coffee co, queens": {
+   "added": "2026-12-28",
+   "address": "25-83 31st st, 11102",
+   "lat": 40.76839,
+   "lng": -73.91949,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Millie's Coffee Co, Queens",
+   "neighborhood": "Astoria",
+   "source": "verified"
+  },
   "mimmo’s pizza shoppe": {
    "added": "2026-12-28",
    "address": "1547 arthur kill road, staten island",
@@ -9974,6 +11044,16 @@
    "matched": "the venue's own calendar",
    "name": "Mingles2.0",
    "neighborhood": "Eastchester-Edenwald-Baychester",
+   "source": "verified"
+  },
+  "minibar": {
+   "added": "2026-12-28",
+   "address": "482 court st, brooklyn",
+   "lat": 40.67747,
+   "lng": -73.99845,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Minibar",
+   "neighborhood": "Carroll Gardens-Cobble Hill-Gowanus-Red Hook",
    "source": "verified"
   },
   "minnie’s bar": {
@@ -10166,6 +11246,16 @@
    "neighborhood": "Upper East Side-Lenox Hill-Roosevelt Island",
    "source": "verified"
   },
+  "movement lic": {
+   "added": "2026-12-28",
+   "address": "11-11 44th drive, queens",
+   "lat": 40.74867,
+   "lng": -73.94877,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Movement LIC",
+   "neighborhood": "Long Island City-Hunters Point",
+   "source": "verified"
+  },
   "moxy brooklyn williamsburg": {
    "added": "2026-12-28",
    "address": "353 bedford ave, brooklyn",
@@ -10214,6 +11304,16 @@
    "matched": "same address from allevents/eventbrite, bedford ave comedy club at the moxy hotel, funny people at",
    "name": "Moxy Williamsburg",
    "neighborhood": "Williamsburg",
+   "source": "verified"
+  },
+  "moynihan train hall": {
+   "added": "2026-12-28",
+   "address": "350 west 33rd street, new york",
+   "lat": 40.75154,
+   "lng": -73.99585,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Moynihan Train Hall",
+   "neighborhood": "Chelsea-Hudson Yards",
    "source": "verified"
   },
   "mr fire bar and grill": {
@@ -10546,6 +11646,16 @@
    "neighborhood": "Bath Beach",
    "source": "verified"
   },
+  "new victory theater": {
+   "added": "2026-12-28",
+   "address": "209 w 42nd st, new york",
+   "lat": 40.75657,
+   "lng": -73.98745,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "New Victory Theater",
+   "neighborhood": "Midtown-Times Square",
+   "source": "verified"
+  },
   "new world stages - stage 2": {
    "added": "2026-12-28",
    "address": "340 w 50th st, new york",
@@ -10586,6 +11696,16 @@
    "neighborhood": "Hell's Kitchen",
    "source": "verified"
   },
+  "new york aquarium": {
+   "added": "2026-12-28",
+   "address": "602 surf avenue, brooklyn",
+   "lat": 40.57401,
+   "lng": -73.97567,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "New York Aquarium",
+   "neighborhood": "Coney Island-Sea Gate",
+   "source": "verified"
+  },
   "new york comedy club on 4th street": {
    "added": "2026-12-28",
    "address": "85 east 4th street, new york",
@@ -10604,6 +11724,16 @@
    "matched": "same name and address: liquor licenses",
    "name": "New York Hilton Midtown",
    "neighborhood": "Midtown-Times Square",
+   "source": "verified"
+  },
+  "new york laguardia airport marriott": {
+   "added": "2026-12-28",
+   "address": "102-05 ditmars boulevard, queens",
+   "lat": 40.76902,
+   "lng": -73.8677,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "New York LaGuardia Airport Marriott",
+   "neighborhood": "East Elmhurst",
    "source": "verified"
   },
   "new york live arts": {
@@ -10644,6 +11774,16 @@
    "matched": "same name and address: liquor licenses, restaurant inspections",
    "name": "New York Sid Gold’s Request Room",
    "neighborhood": "Midtown South-Flatiron-Union Square",
+   "source": "verified"
+  },
+  "new york stock exchange": {
+   "added": "2026-12-28",
+   "address": "11 wall st, new york",
+   "lat": 40.70719,
+   "lng": -74.01115,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "New York Stock Exchange",
+   "neighborhood": "Financial District-Battery Park City",
    "source": "verified"
   },
   "new york theatre workshop": {
@@ -10886,6 +12026,16 @@
    "neighborhood": "Midtown-Times Square",
    "source": "verified"
   },
+  "ny irish center": {
+   "added": "2026-12-28",
+   "address": "1040 jackson ave, 11101",
+   "lat": 40.7421,
+   "lng": -73.95306,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "NY Irish Center",
+   "neighborhood": "Long Island City-Hunters Point",
+   "source": "verified"
+  },
   "nyc organic deli": {
    "added": "2026-12-28",
    "address": "3340 broadway, new york",
@@ -10934,6 +12084,26 @@
    "matched": "same name and address: liquor licenses, restaurant inspections",
    "name": "O'Keefe's Bar & Grill",
    "neighborhood": "Brooklyn Heights",
+   "source": "verified"
+  },
+  "oak ridge": {
+   "added": "2026-12-28",
+   "address": "1 Forest Park Drive, New York, NY 11421",
+   "lat": 40.69603,
+   "lng": -73.86643,
+   "matched": "only place with this name: OpenStreetMap",
+   "name": "Oak Ridge",
+   "neighborhood": "Forest Park",
+   "source": "verified"
+  },
+  "oakland lake": {
+   "added": "2026-12-28",
+   "address": "",
+   "lat": 40.75863,
+   "lng": -73.75974,
+   "matched": "only place with this name: OpenStreetMap",
+   "name": "Oakland Lake",
+   "neighborhood": "Bayside",
    "source": "verified"
   },
   "oasis new york bar & lounge": {
@@ -11186,6 +12356,26 @@
    "neighborhood": "Chinatown-Two Bridges",
    "source": "verified"
   },
+  "othership flatiron": {
+   "added": "2026-12-28",
+   "address": "23 w 20th st, new york",
+   "lat": 40.74053,
+   "lng": -73.99243,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Othership Flatiron",
+   "neighborhood": "Midtown South-Flatiron-Union Square",
+   "source": "verified"
+  },
+  "othership flatiron, new york": {
+   "added": "2026-12-28",
+   "address": "23 w 20th st, new york",
+   "lat": 40.74053,
+   "lng": -73.99243,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Othership Flatiron, New York",
+   "neighborhood": "Midtown South-Flatiron-Union Square",
+   "source": "verified"
+  },
   "otto's shrunken head": {
    "added": "2026-12-28",
    "address": "538 e 14th st, new york",
@@ -11203,6 +12393,16 @@
    "lng": -73.91444,
    "matched": "the venue's own calendar",
    "name": "Our House",
+   "neighborhood": "Astoria-Ditmars-Steinway",
+   "source": "verified"
+  },
+  "our house queens": {
+   "added": "2026-12-28",
+   "address": "23-71 31st street, astoria",
+   "lat": 40.77276,
+   "lng": -73.91444,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Our House Queens",
    "neighborhood": "Astoria-Ditmars-Steinway",
    "source": "verified"
   },
@@ -11566,6 +12766,16 @@
    "neighborhood": "Long Island City-Hunters Point",
    "source": "verified"
   },
+  "pasta louise": {
+   "added": "2026-12-28",
+   "address": "1114 8th Avenue, New York, NY 11215",
+   "lat": 40.66421,
+   "lng": -73.98071,
+   "matched": "only place with this name: OpenStreetMap",
+   "name": "Pasta Louise",
+   "neighborhood": "Park Slope",
+   "source": "verified"
+  },
   "patisserie des ambassades": {
    "added": "2026-12-28",
    "address": "2190 frederick douglass boulevard, new york",
@@ -11584,6 +12794,16 @@
    "matched": "same name and address: liquor licenses, restaurant inspections",
    "name": "Patrick's on the Hill",
    "neighborhood": "Hamilton Heights-Sugar Hill",
+   "source": "verified"
+  },
+  "paul taylor dance company": {
+   "added": "2026-12-28",
+   "address": "551 grand street, new york",
+   "lat": 40.71388,
+   "lng": -73.98045,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Paul Taylor Dance Company",
+   "neighborhood": "Lower East Side",
    "source": "verified"
   },
   "paul's casablanca": {
@@ -11674,6 +12894,16 @@
    "matched": "same address from donyc citywide, social events",
    "name": "Peggy's Bar & Lounge",
    "neighborhood": "East Midtown-Turtle Bay",
+   "source": "verified"
+  },
+  "penn 1, new york": {
+   "added": "2026-12-28",
+   "address": "1 pennsylvania plaza, new york",
+   "lat": 40.75117,
+   "lng": -73.99203,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "PENN 1, New York",
+   "neighborhood": "Midtown South-Flatiron-Union Square",
    "source": "verified"
   },
   "penny jo's": {
@@ -11796,6 +13026,16 @@
    "neighborhood": "Upper East Side-Yorkville",
    "source": "verified"
   },
+  "photomanhattan": {
+   "added": "2026-12-28",
+   "address": "51 w 14th st, new york",
+   "lat": 40.73725,
+   "lng": -73.99586,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "PhotoManhattan",
+   "neighborhood": "Midtown South-Flatiron-Union Square",
+   "source": "verified"
+  },
   "pianos: showroom": {
    "added": "2026-12-28",
    "address": "158 ludlow st, new york",
@@ -11836,6 +13076,16 @@
    "neighborhood": "Financial District-Battery Park City",
    "source": "verified"
   },
+  "pier 36": {
+   "added": "2026-12-28",
+   "address": "299 south street, new york",
+   "lat": 40.71011,
+   "lng": -73.98618,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Pier 36",
+   "neighborhood": "Chinatown-Two Bridges",
+   "source": "verified"
+  },
   "pier 36 nyc": {
    "added": "2026-12-28",
    "address": "299 s st, new york",
@@ -11863,6 +13113,16 @@
    "lng": -74.0099,
    "matched": "same name and address: city facilities",
    "name": "Pier 57, New York",
+   "neighborhood": "Chelsea-Hudson Yards",
+   "source": "verified"
+  },
+  "pier 81": {
+   "added": "2026-12-28",
+   "address": "",
+   "lat": 40.76212,
+   "lng": -74.00341,
+   "matched": "only place with this name: OpenStreetMap",
+   "name": "Pier 81",
    "neighborhood": "Chelsea-Hudson Yards",
    "source": "verified"
   },
@@ -11976,6 +13236,16 @@
    "neighborhood": "Brooklyn Heights",
    "source": "verified"
   },
+  "pmt house of dance": {
+   "added": "2026-12-28",
+   "address": "28 w 25th st, 10010",
+   "lat": 40.74338,
+   "lng": -73.9905,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "PMT House of Dance",
+   "neighborhood": "Midtown South-Flatiron-Union Square",
+   "source": "verified"
+  },
   "pod times square": {
    "added": "2026-12-28",
    "address": "400 w 42nd st, new york",
@@ -11984,6 +13254,16 @@
    "matched": "same address from amber guesa, donyc citywide, juan carlos cabrera, meetup, onspeeddating, single and the city",
    "name": "Pod Times Square",
    "neighborhood": "Hell's Kitchen",
+   "source": "verified"
+  },
+  "poe building": {
+   "added": "2026-12-28",
+   "address": "2432 grand concourse, bronx",
+   "lat": 40.86056,
+   "lng": -73.89749,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Poe Building",
+   "neighborhood": "Fordham Heights",
    "source": "verified"
   },
   "poets house": {
@@ -12046,6 +13326,16 @@
    "neighborhood": "Fort George",
    "source": "osm"
   },
+  "pregones theater": {
+   "added": "2026-12-28",
+   "address": "575 walton ave, bronx",
+   "lat": 40.81958,
+   "lng": -73.92836,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Pregones Theater",
+   "neighborhood": "Concourse-Concourse Village",
+   "source": "verified"
+  },
   "prime astoria": {
    "added": "2026-12-28",
    "address": "40-06 astoria boulevard south, queens",
@@ -12064,6 +13354,26 @@
    "matched": "same name and address: restaurant inspections",
    "name": "PRIME Mēt Steakhouse",
    "neighborhood": "Flushing-Willets Point",
+   "source": "verified"
+  },
+  "prime produce": {
+   "added": "2026-12-28",
+   "address": "424 west 54th street, new york",
+   "lat": 40.76635,
+   "lng": -73.98841,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Prime Produce",
+   "neighborhood": "Hell's Kitchen",
+   "source": "verified"
+  },
+  "print center new york": {
+   "added": "2026-12-28",
+   "address": "535 w 24th st, new york",
+   "lat": 40.74926,
+   "lng": -74.00521,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Print Center New York",
+   "neighborhood": "Chelsea-Hudson Yards",
    "source": "verified"
   },
   "printed matter": {
@@ -12175,6 +13485,26 @@
    "name": "Pulitzer Fountain",
    "neighborhood": "Midtown West",
    "source": "nyc-geosearch"
+  },
+  "pullis farm cemetery historical landmark": {
+   "added": "2026-12-28",
+   "address": "",
+   "lat": 40.72148,
+   "lng": -73.8754,
+   "matched": "only place with this name: OpenStreetMap",
+   "name": "Pullis Farm Cemetery Historical Landmark",
+   "neighborhood": "Middle Village",
+   "source": "verified"
+  },
+  "purple kale kitchenworks, brooklyn": {
+   "added": "2026-12-28",
+   "address": "250 44th st, brooklyn",
+   "lat": 40.65153,
+   "lng": -74.01232,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Purple Kale Kitchenworks, Brooklyn",
+   "neighborhood": "Sunset Park",
+   "source": "verified"
   },
   "putnam armory": {
    "added": "2026-12-28",
@@ -12406,6 +13736,16 @@
    "neighborhood": "Spring Creek-Starrett City",
    "source": "verified"
   },
+  "red hook pinball museum": {
+   "added": "2026-12-28",
+   "address": "362 van brunt st, brooklyn",
+   "lat": 40.6777,
+   "lng": -74.01282,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Red Hook Pinball Museum",
+   "neighborhood": "Carroll Gardens-Cobble Hill-Gowanus-Red Hook",
+   "source": "verified"
+  },
   "refinery rooftop": {
    "added": "2026-12-28",
    "address": "63 west 38th street, new york",
@@ -12436,6 +13776,16 @@
    "neighborhood": "Williamsburg",
    "source": "verified"
   },
+  "regal ua kaufman astoria": {
+   "added": "2026-12-28",
+   "address": "35-30 38th st, long island city",
+   "lat": 40.75426,
+   "lng": -73.92416,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Regal UA Kaufman Astoria",
+   "neighborhood": "Astoria",
+   "source": "verified"
+  },
   "relax lounge": {
    "added": "2026-11-25",
    "address": "68-17, Forest Avenue, New York",
@@ -12445,6 +13795,16 @@
    "name": "Relax Lounge",
    "neighborhood": "Ridgewood",
    "source": "osm"
+  },
+  "rendezvous": {
+   "added": "2026-12-28",
+   "address": "817 metropolitan ave, brooklyn",
+   "lat": 40.71488,
+   "lng": -73.94159,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Rendezvous",
+   "neighborhood": "East Williamsburg",
+   "source": "verified"
   },
   "repertorio español": {
    "added": "2026-12-28",
@@ -12536,6 +13896,16 @@
    "neighborhood": "Midtown-Times Square",
    "source": "verified"
   },
+  "richard rodgers theatre-ny": {
+   "added": "2026-12-28",
+   "address": "226 w. 46th st, new york",
+   "lat": 40.75904,
+   "lng": -73.98675,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Richard Rodgers Theatre-NY",
+   "neighborhood": "Midtown-Times Square",
+   "source": "verified"
+  },
   "ridgewood presbyterian church, 70th avenue, queens, ny, usa": {
    "added": "2026-12-28",
    "address": "59-14 70th avenue, queens",
@@ -12613,6 +13983,16 @@
    "lng": -73.99493,
    "matched": "same address from allevents/eventbrite, boletos express, vibe hospitality group",
    "name": "Rocco's Sports & Rec",
+   "neighborhood": "Greenwich Village",
+   "source": "verified"
+  },
+  "rocco’s sports&rec.": {
+   "added": "2026-12-28",
+   "address": "1 west 3rd street, new york",
+   "lat": 40.72832,
+   "lng": -73.99493,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Rocco’s Sports&Rec.",
    "neighborhood": "Greenwich Village",
    "source": "verified"
   },
@@ -12713,6 +14093,16 @@
    "lng": -73.9506,
    "matched": "same name and address: city facilities",
    "name": "Roosevelt Island Library",
+   "neighborhood": "Upper East Side-Lenox Hill-Roosevelt Island",
+   "source": "verified"
+  },
+  "roosevelt island racquet club": {
+   "added": "2026-12-28",
+   "address": "281 main street, new york",
+   "lat": 40.75681,
+   "lng": -73.9547,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Roosevelt Island Racquet Club",
    "neighborhood": "Upper East Side-Lenox Hill-Roosevelt Island",
    "source": "verified"
   },
@@ -12896,6 +14286,16 @@
    "neighborhood": "Midtown-Times Square",
    "source": "verified"
   },
+  "rubulad": {
+   "added": "2026-12-28",
+   "address": "389 melrose st, brooklyn",
+   "lat": 40.70466,
+   "lng": -73.92746,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Rubulad",
+   "neighborhood": "Bushwick",
+   "source": "verified"
+  },
   "rugby library": {
    "added": "2026-12-28",
    "address": "1000 utica avenue, brooklyn",
@@ -13026,6 +14426,16 @@
    "neighborhood": "Midtown-Times Square",
    "source": "verified"
   },
+  "salsa salsa dance studio": {
+   "added": "2026-12-28",
+   "address": "55 4th avenue, brooklyn",
+   "lat": 40.68268,
+   "lng": -73.97912,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Salsa Salsa Dance Studio",
+   "neighborhood": "Park Slope",
+   "source": "verified"
+  },
   "salt marsh nature center (marine park)": {
    "added": "2026-11-25",
    "address": "SALT MARSH NATURE CENTER, Brooklyn, NY, USA",
@@ -13074,6 +14484,16 @@
    "matched": "same name and address: restaurant inspections",
    "name": "Samuel J. Friedman Theatre",
    "neighborhood": "Midtown-Times Square",
+   "source": "verified"
+  },
+  "san art framing": {
+   "added": "2026-12-28",
+   "address": "254 third ave, brooklyn",
+   "lat": 40.67827,
+   "lng": -73.98581,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "San Art Framing",
+   "neighborhood": "Carroll Gardens-Cobble Hill-Gowanus-Red Hook",
    "source": "verified"
   },
   "sands club": {
@@ -13136,6 +14556,16 @@
    "neighborhood": "Ocean Hill",
    "source": "verified"
   },
+  "sartiano's, new york": {
+   "added": "2026-12-28",
+   "address": "99 prince st, new york",
+   "lat": 40.72491,
+   "lng": -73.99868,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Sartiano's, New York",
+   "neighborhood": "SoHo-Little Italy-Hudson Square",
+   "source": "verified"
+  },
   "sathi": {
    "added": "2026-12-28",
    "address": "216 3rd ave, new york",
@@ -13185,6 +14615,16 @@
    "name": "Scarlet Lounge",
    "neighborhood": "Manhattan Community Board 7",
    "source": "osm"
+  },
+  "schnitzel haus": {
+   "added": "2026-12-28",
+   "address": "114 bay ridge ave, brooklyn",
+   "lat": 40.6373,
+   "lng": -74.0318,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Schnitzel Haus",
+   "neighborhood": "Bay Ridge",
+   "source": "verified"
   },
   "schomburg center for research in black culture": {
    "added": "2026-11-25",
@@ -13266,6 +14706,16 @@
    "neighborhood": "Breezy Point-Belle Harbor-Rockaway Park-Broad Channel",
    "source": "verified"
   },
+  "seed brklyn, brooklyn": {
+   "added": "2026-12-28",
+   "address": "1217 bedford ave, brooklyn",
+   "lat": 40.68167,
+   "lng": -73.95326,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "SEED Brklyn, Brooklyn",
+   "neighborhood": "Bedford-Stuyvesant",
+   "source": "verified"
+  },
   "sela v hotel": {
    "added": "2026-12-28",
    "address": "29 ryerson street, brooklyn",
@@ -13326,6 +14776,16 @@
    "neighborhood": "West Village",
    "source": "verified"
   },
+  "shantideva center": {
+   "added": "2026-12-28",
+   "address": "432 6th ave, brooklyn",
+   "lat": 40.66832,
+   "lng": -73.98392,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Shantideva Center",
+   "neighborhood": "Park Slope",
+   "source": "verified"
+  },
   "sheep meadow": {
    "added": "2026-11-13",
    "address": "New York",
@@ -13384,6 +14844,16 @@
    "matched": "same name and address: liquor licenses, restaurant inspections",
    "name": "Shinsen",
    "neighborhood": "Chinatown-Two Bridges",
+   "source": "verified"
+  },
+  "shirokuro": {
+   "added": "2026-12-28",
+   "address": "103 2nd avenue, new york",
+   "lat": 40.72765,
+   "lng": -73.98884,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Shirokuro",
+   "neighborhood": "East Village",
    "source": "verified"
   },
   "shopify ny, new york": {
@@ -13916,6 +15386,16 @@
    "neighborhood": "Downtown Brooklyn-DUMBO-Boerum Hill",
    "source": "verified"
   },
+  "spectacle": {
+   "added": "2026-12-28",
+   "address": "124 s 3rd st, brooklyn",
+   "lat": 40.71248,
+   "lng": -73.96285,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Spectacle",
+   "neighborhood": "Williamsburg",
+   "source": "verified"
+  },
   "spes": {
    "added": "2026-12-28",
    "address": "413 east 12th street, new york",
@@ -14126,6 +15606,16 @@
    "neighborhood": "Clifton",
    "source": "osm"
   },
+  "staten island mall": {
+   "added": "2026-12-28",
+   "address": "2655 richmond avenue, new york",
+   "lat": 40.58193,
+   "lng": -74.16587,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Staten Island Mall",
+   "neighborhood": "New Springville-Willowbrook-Bulls Head-Travis",
+   "source": "verified"
+  },
   "staten island workforce1 career center": {
    "added": "2026-12-28",
    "address": "120 stuyvesant pl, staten island",
@@ -14134,6 +15624,36 @@
    "matched": "same name and address: city facilities",
    "name": "Staten Island Workforce1 Career Center",
    "neighborhood": "St. George-New Brighton",
+   "source": "verified"
+  },
+  "stavros niarchos foundation library": {
+   "added": "2026-12-28",
+   "address": "455 5th ave, new york",
+   "lat": 40.75171,
+   "lng": -73.98148,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Stavros Niarchos Foundation Library",
+   "neighborhood": "Midtown-Times Square",
+   "source": "verified"
+  },
+  "steinberg wellness center": {
+   "added": "2026-12-28",
+   "address": "161 ashland pl, brooklyn",
+   "lat": 40.69059,
+   "lng": -73.97929,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Steinberg Wellness Center",
+   "neighborhood": "Fort Greene",
+   "source": "verified"
+  },
+  "stella 34 trattoria": {
+   "added": "2026-12-28",
+   "address": "151 w 34th st, new york",
+   "lat": 40.75082,
+   "lng": -73.98908,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Stella 34 Trattoria",
+   "neighborhood": "Midtown-Times Square",
    "source": "verified"
   },
   "stephen sondheim theatre": {
@@ -14296,6 +15816,16 @@
    "neighborhood": "Long Island City-Hunters Point",
    "source": "verified"
   },
+  "suite": {
+   "added": "2026-12-28",
+   "address": "992 amsterdam ave, new york",
+   "lat": 40.80265,
+   "lng": -73.96459,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Suite",
+   "neighborhood": "Upper West Side-Manhattan Valley",
+   "source": "verified"
+  },
   "suite 36 astoria": {
    "added": "2026-12-28",
    "address": "36-57 36th street, long island city",
@@ -14324,6 +15854,16 @@
    "matched": "same name and address: liquor licenses",
    "name": "Sungold",
    "neighborhood": "Williamsburg",
+   "source": "verified"
+  },
+  "sunnyside community services": {
+   "added": "2026-12-28",
+   "address": "43-31 39th Street, New York, NY 11104",
+   "lat": 40.7451,
+   "lng": -73.92561,
+   "matched": "only place with this name: OpenStreetMap",
+   "name": "Sunnyside Community Services",
+   "neighborhood": "Sunnyside",
    "source": "verified"
   },
   "sunset stoop": {
@@ -14406,6 +15946,16 @@
    "neighborhood": "Midtown South-Flatiron-Union Square",
    "source": "verified"
   },
+  "tagliente studio": {
+   "added": "2026-12-28",
+   "address": "667 5th ave, 11215",
+   "lat": 40.66202,
+   "lng": -73.99243,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Tagliente studio",
+   "neighborhood": "Sunset Park",
+   "source": "verified"
+  },
   "tai pan bakery": {
    "added": "2026-12-28",
    "address": "37-25 main street, queens",
@@ -14456,6 +16006,16 @@
    "neighborhood": "Midtown-Times Square",
    "source": "verified"
   },
+  "tao downtown": {
+   "added": "2026-12-28",
+   "address": "92 9th ave, new york",
+   "lat": 40.74244,
+   "lng": -74.00387,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Tao Downtown",
+   "neighborhood": "Chelsea-Hudson Yards",
+   "source": "verified"
+  },
   "tap haus 33": {
    "added": "2026-12-28",
    "address": "14 east 33rd street, new york",
@@ -14504,6 +16064,16 @@
    "matched": "same name and address: liquor licenses, restaurant inspections",
    "name": "Tavern On Reade",
    "neighborhood": "Tribeca-Civic Center",
+   "source": "verified"
+  },
+  "tavern on the green": {
+   "added": "2026-12-28",
+   "address": "",
+   "lat": 40.7722,
+   "lng": -73.9776,
+   "matched": "only place with this name: OpenStreetMap",
+   "name": "Tavern on the Green",
+   "neighborhood": "Central Park",
    "source": "verified"
   },
   "tawny": {
@@ -14566,6 +16136,16 @@
    "neighborhood": "East Village",
    "source": "verified"
   },
+  "the 8th floor": {
+   "added": "2026-12-28",
+   "address": "17 w 17th st, new york",
+   "lat": 40.73857,
+   "lng": -73.99322,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "The 8th Floor",
+   "neighborhood": "Midtown South-Flatiron-Union Square",
+   "source": "verified"
+  },
   "the abyssinian baptist church": {
    "added": "2026-12-28",
    "address": "132 west 138th street, new york",
@@ -14614,6 +16194,26 @@
    "matched": "same name and address: restaurant inspections",
    "name": "The Alchemist Cocktail Lounge",
    "neighborhood": "New Dorp-Midland Beach",
+   "source": "verified"
+  },
+  "the alvin public house": {
+   "added": "2026-12-28",
+   "address": "406 east 64th street, new york",
+   "lat": 40.76235,
+   "lng": -73.9592,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "The Alvin Public House",
+   "neighborhood": "Upper East Side-Lenox Hill-Roosevelt Island",
+   "source": "verified"
+  },
+  "the andrew freedman home": {
+   "added": "2026-12-28",
+   "address": "1125 grand concourse, bronx",
+   "lat": 40.83285,
+   "lng": -73.92029,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "The Andrew Freedman Home",
+   "neighborhood": "Concourse-Concourse Village",
    "source": "verified"
   },
   "the b spot event space": {
@@ -14916,6 +16516,26 @@
    "neighborhood": "Forest Hills",
    "source": "verified"
   },
+  "the city reliquary": {
+   "added": "2026-12-28",
+   "address": "370 metropolitan ave, brooklyn",
+   "lat": 40.7139,
+   "lng": -73.95572,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "The City Reliquary",
+   "neighborhood": "Williamsburg",
+   "source": "verified"
+  },
+  "the clemente": {
+   "added": "2026-12-28",
+   "address": "107 suffolk st, new york",
+   "lat": 40.71911,
+   "lng": -73.98628,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "The Clemente",
+   "neighborhood": "Lower East Side",
+   "source": "verified"
+  },
   "the clonard": {
    "added": "2026-12-28",
    "address": "506 grand st, brooklyn",
@@ -14994,6 +16614,16 @@
    "matched": "same name and address: restaurant inspections",
    "name": "The Commissioner",
    "neighborhood": "Park Slope",
+   "source": "verified"
+  },
+  "the compound cowork": {
+   "added": "2026-12-28",
+   "address": "1120 washington ave, brooklyn",
+   "lat": 40.66199,
+   "lng": -73.96115,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "The Compound Cowork",
+   "neighborhood": "Prospect Lefferts Gardens-Wingate",
    "source": "verified"
   },
   "the concord nyc": {
@@ -15094,6 +16724,16 @@
    "matched": "same name and address: liquor licenses, restaurant inspections",
    "name": "The Dickens",
    "neighborhood": "Hell's Kitchen",
+   "source": "verified"
+  },
+  "the django": {
+   "added": "2026-12-28",
+   "address": "2 6th ave, new york",
+   "lat": 40.71939,
+   "lng": -74.00479,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "The Django",
+   "neighborhood": "Tribeca-Civic Center",
    "source": "verified"
   },
   "the dram shop bar": {
@@ -15496,6 +17136,16 @@
    "neighborhood": "Bedford-Stuyvesant",
    "source": "verified"
   },
+  "the honey house at astor apiaries": {
+   "added": "2026-12-28",
+   "address": "33-22 23rd avenue, astoria",
+   "lat": 40.773,
+   "lng": -73.91141,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "The Honey House at Astor Apiaries",
+   "neighborhood": "Astoria-Ditmars-Steinway",
+   "source": "verified"
+  },
   "the honey well": {
    "added": "2026-12-28",
    "address": "3604 broadway, new york",
@@ -15504,6 +17154,16 @@
    "matched": "same name and address: restaurant inspections",
    "name": "The Honey Well",
    "neighborhood": "Hamilton Heights-Sugar Hill",
+   "source": "verified"
+  },
+  "the hugh, new york": {
+   "added": "2026-12-28",
+   "address": "157 e 53rd st, new york",
+   "lat": 40.75841,
+   "lng": -73.96994,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "The Hugh, New York",
+   "neighborhood": "East Midtown-Turtle Bay",
    "source": "verified"
   },
   "the hunterian": {
@@ -15554,6 +17214,16 @@
    "matched": "same name and address: liquor licenses, restaurant inspections",
    "name": "The Irish American Pub",
    "neighborhood": "Financial District-Battery Park City",
+   "source": "verified"
+  },
+  "the irish exit": {
+   "added": "2026-12-28",
+   "address": "421 8th ave, new york",
+   "lat": 40.75154,
+   "lng": -73.99585,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "The Irish Exit",
+   "neighborhood": "Chelsea-Hudson Yards",
    "source": "verified"
   },
   "the ivory on park": {
@@ -15673,6 +17343,16 @@
    "lng": -73.97388,
    "matched": "same name and address: liquor licenses",
    "name": "The Lucille",
+   "neighborhood": "Murray Hill-Kips Bay",
+   "source": "verified"
+  },
+  "the marmara park avenue, new york": {
+   "added": "2026-12-28",
+   "address": "114 e 32nd st, new york",
+   "lat": 40.74528,
+   "lng": -73.98162,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "The Marmara Park Avenue, New York",
    "neighborhood": "Murray Hill-Kips Bay",
    "source": "verified"
   },
@@ -16086,6 +17766,16 @@
    "neighborhood": "Elmhurst",
    "source": "verified"
   },
+  "the rock church queens": {
+   "added": "2026-12-28",
+   "address": "57-02 hoffman drive, elmhurst",
+   "lat": 40.7338,
+   "lng": -73.87415,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "The Rock Church Queens",
+   "neighborhood": "Elmhurst",
+   "source": "verified"
+  },
   "the roof + the room": {
    "added": "2026-12-28",
    "address": "74 wythe avenue, brooklyn",
@@ -16184,6 +17874,16 @@
    "matched": "same name and address: city facilities",
    "name": "The Skyscraper Museum",
    "neighborhood": "Financial District-Battery Park City",
+   "source": "verified"
+  },
+  "the snug": {
+   "added": "2026-12-28",
+   "address": "302 city island avenue, bronx",
+   "lat": 40.8472,
+   "lng": -73.78619,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "The Snug",
+   "neighborhood": "Pelham Bay-Country Club-City Island",
    "source": "verified"
   },
   "the stafford room": {
@@ -16366,6 +18066,16 @@
    "neighborhood": "Hell's Kitchen",
    "source": "verified"
   },
+  "the weekender": {
+   "added": "2026-12-28",
+   "address": "41-46 54th street, queens",
+   "lat": 40.74447,
+   "lng": -73.91077,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "The Weekender",
+   "neighborhood": "Woodside",
+   "source": "verified"
+  },
   "the westbury": {
    "added": "2026-12-28",
    "address": "20 west 38th street, new york",
@@ -16454,6 +18164,16 @@
    "matched": "same name and address: city facilities",
    "name": "The Woolworth Building",
    "neighborhood": "Tribeca-Civic Center",
+   "source": "verified"
+  },
+  "the world bar": {
+   "added": "2026-12-28",
+   "address": "845 united nations plaza, new york",
+   "lat": 40.75253,
+   "lng": -73.9677,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "THE WORLD BAR",
+   "neighborhood": "East Midtown-Turtle Bay",
    "source": "verified"
   },
   "the yoga loft": {
@@ -16626,6 +18346,16 @@
    "neighborhood": "Astoria-Ditmars-Steinway",
    "source": "verified"
   },
+  "tipsy village, new york": {
+   "added": "2026-12-28",
+   "address": "201 allen st, 10002",
+   "lat": 40.72254,
+   "lng": -73.98918,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Tipsy Village, New York",
+   "neighborhood": "Lower East Side",
+   "source": "verified"
+  },
   "tj byrnes bar and restaurant": {
    "added": "2026-12-28",
    "address": "77 fulton st, new york",
@@ -16764,6 +18494,16 @@
    "matched": "same name and address: city facilities",
    "name": "Trevor Day School – Lower School",
    "neighborhood": "Upper West Side",
+   "source": "verified"
+  },
+  "trinity church": {
+   "added": "2026-12-28",
+   "address": "89 broadway, new york",
+   "lat": 40.70806,
+   "lng": -74.01225,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Trinity Church",
+   "neighborhood": "Financial District-Battery Park City",
    "source": "verified"
   },
   "triona’s on third": {
@@ -17056,6 +18796,16 @@
    "neighborhood": "Bushwick",
    "source": "verified"
   },
+  "van alen institute, brooklyn": {
+   "added": "2026-12-28",
+   "address": "303 bond st, brooklyn",
+   "lat": 40.68006,
+   "lng": -73.98923,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Van Alen Institute, Brooklyn",
+   "neighborhood": "Carroll Gardens-Cobble Hill-Gowanus-Red Hook",
+   "source": "verified"
+  },
   "van cortlandt house museum (van cortlandt park)": {
    "added": "2026-11-25",
    "address": "VAN CORTLANDT HOUSE MUSEUM, Bronx, NY, USA",
@@ -17065,6 +18815,26 @@
    "name": "Van Cortlandt House Museum",
    "neighborhood": "Van Cortlandt Park",
    "source": "nyc-geosearch"
+  },
+  "van cortlandt library": {
+   "added": "2026-12-28",
+   "address": "3882 cannon place, bronx",
+   "lat": 40.88363,
+   "lng": -73.89449,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Van Cortlandt Library",
+   "neighborhood": "Kingsbridge Heights-Van Cortlandt Village",
+   "source": "verified"
+  },
+  "van cortlandt nature center": {
+   "added": "2026-12-28",
+   "address": "",
+   "lat": 40.8911,
+   "lng": -73.89393,
+   "matched": "only place with this name: OpenStreetMap",
+   "name": "Van Cortlandt Nature Center",
+   "neighborhood": "Van Cortlandt Park",
+   "source": "verified"
   },
   "van cortlandt nature center (van cortlandt park)": {
    "added": "2026-11-25",
@@ -17376,6 +19146,16 @@
    "neighborhood": "Springfield Gardens-Rochdale Village",
    "source": "verified"
   },
+  "walker hotel tribeca": {
+   "added": "2026-12-28",
+   "address": "77 walker street, new york",
+   "lat": 40.71836,
+   "lng": -74.00222,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Walker Hotel Tribeca",
+   "neighborhood": "Tribeca-Civic Center",
+   "source": "verified"
+  },
   "wall street hotel": {
    "added": "2026-12-28",
    "address": "88 wall st, new york",
@@ -17426,6 +19206,16 @@
    "neighborhood": "Midtown South-Flatiron-Union Square",
    "source": "verified"
   },
+  "warren weaver hall": {
+   "added": "2026-12-28",
+   "address": "251 mercer st, new york",
+   "lat": 40.72869,
+   "lng": -73.99567,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Warren Weaver Hall",
+   "neighborhood": "Greenwich Village",
+   "source": "verified"
+  },
   "washington commons": {
    "added": "2026-12-28",
    "address": "748 washington avenue, brooklyn",
@@ -17434,6 +19224,16 @@
    "matched": "same name and address: restaurant inspections",
    "name": "Washington Commons",
    "neighborhood": "Prospect Heights",
+   "source": "verified"
+  },
+  "washington irving campus": {
+   "added": "2026-12-28",
+   "address": "40 irving place, new york",
+   "lat": 40.73536,
+   "lng": -73.98706,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Washington Irving Campus",
+   "neighborhood": "Gramercy",
    "source": "verified"
   },
   "washington irving library": {
@@ -17474,6 +19274,16 @@
    "matched": "same name and address: city facilities",
    "name": "Wave Hill House",
    "neighborhood": "Riverdale-Spuyten Duyvil",
+   "source": "verified"
+  },
+  "wavertree": {
+   "added": "2026-12-28",
+   "address": "89 south street, new york",
+   "lat": 40.70552,
+   "lng": -74.00157,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Wavertree",
+   "neighborhood": "Financial District-Battery Park City",
    "source": "verified"
   },
   "weeksville heritage center": {
@@ -17554,6 +19364,16 @@
    "matched": "the venue's own calendar",
    "name": "White Rabbit's Books",
    "neighborhood": "Upper West Side",
+   "source": "verified"
+  },
+  "whitney museum of american art, new york": {
+   "added": "2026-12-28",
+   "address": "99 gansevoort st, new york",
+   "lat": 40.73964,
+   "lng": -74.00894,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "Whitney Museum of American Art, New York",
+   "neighborhood": "West Village",
    "source": "verified"
   },
   "whole foods market, new york": {
@@ -17706,6 +19526,26 @@
    "neighborhood": "Midtown-Times Square",
    "source": "verified"
   },
+  "winter village": {
+   "added": "2026-12-28",
+   "address": "",
+   "lat": 40.75407,
+   "lng": -73.98425,
+   "matched": "only place with this name: OpenStreetMap",
+   "name": "Winter Village",
+   "neighborhood": "Midtown-Times Square",
+   "source": "verified"
+  },
+  "world ice arena": {
+   "added": "2026-12-28",
+   "address": "131-04 meridian rd, flushing",
+   "lat": 40.75177,
+   "lng": -73.83737,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "World Ice Arena",
+   "neighborhood": "Flushing Meadows-Corona Park",
+   "source": "verified"
+  },
   "world trade center": {
    "added": "2026-12-28",
    "address": "7-Jan World Trade Center, New York, NY 10048",
@@ -17725,6 +19565,16 @@
    "name": "World Trade Center",
    "neighborhood": "Financial District",
    "source": "nyc-geosearch"
+  },
+  "wp theater": {
+   "added": "2026-12-28",
+   "address": "2162 broadway, new york",
+   "lat": 40.78181,
+   "lng": -73.98054,
+   "matched": "same name and address: OpenStreetMap",
+   "name": "WP Theater",
+   "neighborhood": "Upper West Side",
+   "source": "verified"
   },
   "x-golf brooklyn": {
    "added": "2026-12-28",

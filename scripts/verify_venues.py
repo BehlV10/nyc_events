@@ -270,7 +270,8 @@ def osm_places(name, sess):
             continue
         a = x.get("address") or {}
         street = " ".join(v for v in (a.get("house_number"), a.get("road")) if v)
-        out.append({"lat": lat, "lng": lng, "address": f"{street}, New York, NY {a.get('postcode') or ''}".strip(" ,"),
+        street = f"{street}, New York, NY {a.get('postcode') or ''}" if a.get("house_number") and a.get("road") else ""
+        out.append({"lat": lat, "lng": lng, "name": got, "address": street.strip(" ,"),
                     "register": "OpenStreetMap"})
     return places(out)
 
@@ -287,8 +288,8 @@ def second_look(name, row, where, found):
         here = listed_at[0]
         if venues_geo._km(r["lat"], r["lng"], here["lat"], here["lng"]) <= SAME_PLACE_KM:
             return "verified", "same name and address: OpenStreetMap", here
-        return "conflict", f"listed at {here['address']}, OpenStreetMap has {r['address']}", None
-    if row["addresses"] or len(distinctive(name)) < 2:
+        return "conflict", f"listed at {here['address']}, OpenStreetMap has {r['address'] or 'another place'}", None
+    if row["addresses"] or len(distinctive(name)) < 2 or set(words(r.get("name") or "")) != set(words(name)):
         return "unverified", "OpenStreetMap has one, but nothing to check it against", None
     if row["boroughs"] and nyc_geo.borough_at(r["lat"], r["lng"]) not in row["boroughs"]:
         return "unverified", "the only place with this name is in another borough", None
