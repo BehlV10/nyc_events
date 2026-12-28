@@ -3599,6 +3599,13 @@
    "name": "Amos Eno Gallery (Eventbrite)",
    "category": "art",
    "added": "2026-12-25"
+  },
+  {
+   "id": "8513706675",
+   "kind": "organizer",
+   "name": "Prospect Park Alliance (Eventbrite)",
+   "category": "outdoors",
+   "added": "2026-12-28"
   }
  ],
  "excluded": [
@@ -3630,12 +3637,6 @@
    "id": "91209759103",
    "kind": "organizer",
    "name": "Comedy Village",
-   "reason": "already read from its own calendar"
-  },
-  {
-   "id": "8513706675",
-   "kind": "organizer",
-   "name": "Prospect Park Alliance",
    "reason": "already read from its own calendar"
   },
   {
