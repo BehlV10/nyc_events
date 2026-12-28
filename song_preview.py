@@ -8,11 +8,10 @@ Not on iPhones: other developers report that Apple sends an iPhone's search to t
 details just open without a song. Asking for them from a Cloudflare Worker doesn't work (tried December 28, 2026): Apple answers
 "rate limit exceeded" to nearly everything from Cloudflare's shared addresses.
 """
-import os
-
-# Apple's own "Listen on Apple Music" badge, which its terms want beside a preview. Save the one from
-# https://tools.applemediaservices.com/apple-music under this name and it takes the place of the words.
-BADGE = "static/apple-music-badge.svg"
+# Apple's own "Listen on Apple Music" badge, which its terms want beside a preview. From section 1.1 of
+# https://marketing.services.apple/apple-music-identity-guidelines, which says not to change the picture: at least 30 pixels
+# high, with a tenth of its height clear around it. The credit line it asks for is on /terms/ (policy_pages.py).
+BADGE = "static/apple-music-badge.png"
 
 JS = r"""
     // ---- song_preview.py ----
@@ -111,5 +110,4 @@ JS = r"""
 
 """
 
-LINK = (f'<img src="/{BADGE}" alt="Listen on Apple Music">' if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), BADGE))
-        else "Listen on Apple Music ↗")
+LINK = f'<img src="/{BADGE}" width="96" height="32" alt="Listen on Apple Music">'

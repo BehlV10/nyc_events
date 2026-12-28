@@ -208,7 +208,8 @@ def _terms_main():
   stores to take copied listings down. Search engines may index the site as usual. If you'd like to use the
   data, write to {_mail()}.</p>
   <p>Event descriptions and images belong to their owners. Some film posters come from
-  <a href="https://www.themoviedb.org/" rel="noopener">TMDB</a>: this product uses the TMDB API but is not endorsed or certified by TMDB.</p>
+  <a href="https://www.themoviedb.org/" rel="noopener">TMDB</a>: this product uses the TMDB API but is not endorsed or certified by TMDB.
+  Apple and Apple Music are trademarks of Apple Inc., registered in the U.S. and other countries.</p>
 
   <h2>Liability</h2>
   <p>To the extent the law allows, {SITE_NAME} and its operator aren't liable for any loss or damage arising from
