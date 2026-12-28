@@ -99,7 +99,7 @@ async function lookup(name, ctx) {
   if (kept) return (await kept.json()).song;
   if (Date.now() < restUntil) throw new Error("resting");
   const r = await fetch(`${APPLE}?${new URLSearchParams({ term: name, media: "music", entity: "song", attribute: "artistTerm", limit: "25", country: "US" })}`,
-    { headers: { "User-Agent": "Mozilla/5.0 (compatible; nycfunevents.com)", Accept: "application/json" }, signal: AbortSignal.timeout(5000) });
+    { headers: { "User-Agent": "Mozilla/5.0", Accept: "application/json" }, signal: AbortSignal.timeout(5000) });
   if (r.status === 403 || r.status === 429) restUntil = Date.now() + 60000;
   if (!r.ok) throw new Error(`Apple ${r.status}`);
   const song = pick(JSON.parse(await r.text()).results, name);
