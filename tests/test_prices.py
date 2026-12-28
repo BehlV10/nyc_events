@@ -19,6 +19,13 @@ class PriceTextTest(unittest.TestCase):
             "🎟️: $10 CASH OR VENMO (RSVP NOW)": "$10",
             "Jackbox, Social Board Games & more? $5 Tickets.": "$5",
             "Tickets: $5 + fee": "$5",
+            "Tickets: $17.50 / $12 senior and students / $10 youth / free for MoMI members. "
+            "There is a $1.50 transaction fee per ticket for all online purchases.": "$17.50",
+            "$20 + $3 service fee": "$20",
+            "Tickets: $25 / $18 MoMI members": "$25",
+            "Tickets: $15 advance, $20 door": "$15–$20",
+            "Tickets $15, plus a $2 surcharge per ticket": "$15",
+            "$20 music fee": "$20",
             "Tickets $15 adv / $20 door": "$15–$20",
             "$40 & $30 + fee": "$30–$40",
             "Admission: $12.50": "$12.50",
@@ -36,6 +43,7 @@ class PriceTextTest(unittest.TestCase):
                      "$1 Oysters", "$10 Pizza Night", "Free admission",
                      "Prizes for Top 4: 1st Place — $40 Store Credit",
                      "Suggested donation of $5",
+                     "There is a $1.50 transaction fee per ticket for all online purchases.",
                      "there is a $15 minimum food/drink order per person."):
             self.assertIsNone(admission_price(text), text)
 
