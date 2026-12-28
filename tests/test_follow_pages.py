@@ -9,6 +9,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import threading
 import unittest
 from unittest import mock
@@ -100,10 +101,10 @@ class ListFeed(unittest.TestCase):
                 self.skipTest("needs node")
             script = """
               const { rssFile, upcoming, rss } = await import(process.argv[1]), { readFileSync } = await import('node:fs');
-              const list = { p: { 'v:bowery-ballroom': {}, 'a:lower-east-side': {} }, h: { 'v:mercury-lounge': {} } }, rows = {}, now = Date.now() / 1000;
+              const list = { p: { 'v:bowery-ballroom': {}, 'a:lower-east-side': {} }, h: { 'v:mercury-lounge': {} } }, rows = {}, now = +process.argv[3];
               for (const k of Object.keys(list.p)) rows[k] = JSON.parse(readFileSync(`${process.argv[2]}/feed/rss/${rssFile(k)}.json`, 'utf8'))[k];
               console.log(rss(list, upcoming(list, rows, now), now, 'https://x.test/'));"""
-            p = subprocess.run([node, "--input-type=module", "-e", script, "file://" + os.path.join(ROOT, "list-worker", "worker.js"), d], capture_output=True, text=True, timeout=60)
+            p = subprocess.run([node, "--input-type=module", "-e", script, "file://" + os.path.join(ROOT, "list-worker", "worker.js"), d, str(time.time())], capture_output=True, text=True, timeout=60)
             self.assertEqual(p.returncode, 0, p.stderr)
             titles = [i.findtext("title") for i in ET.fromstring(p.stdout.strip().encode()).findall("channel/item")]
         self.assertEqual([t.split(": ")[1] for t in titles], [f"Band {c}" for c in "ABCDE"], "in order, without the hidden Mercury Lounge")
