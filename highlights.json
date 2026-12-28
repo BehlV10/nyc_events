@@ -13087,5 +13087,113 @@
     "start_date": "2026-12-27",
     "expires": "2026-12-27",
     "note": "Catch a five-band indie bill featuring Cicada, Paper Town, Progidy, Katmoji, and Polybius at Ridgewood's DIY venue."
+  },
+  {
+    "id": "dec28-the-doll",
+    "match": {
+      "name_contains": "the doll",
+      "venue_contains": "film forum"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-28",
+    "expires": "2026-12-28",
+    "note": "Catch a screening of Ernst Lubitsch's classic silent comedy *The Doll* at Film Forum."
+  },
+  {
+    "id": "dec28-good-eggs-ft-mark-norman",
+    "match": {
+      "name_contains": "good eggs ft",
+      "venue_contains": "new york comedy club upper wes"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-28",
+    "expires": "2026-12-28",
+    "note": "Catch Mark Normand alongside Opeyemi Olagbaju, Gary Vider, Matt Ruby, and Rachel Williams for a Monday night stand-up showcase."
+  },
+  {
+    "id": "dec28-5th-annual-holidays-of-h",
+    "match": {
+      "name_contains": "5th annual holidays of hope",
+      "venue_contains": "feinstein's/54 below"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-28",
+    "expires": "2026-12-28",
+    "note": "A one-night holiday charity concert at Midtown's subterranean cabaret club."
+  },
+  {
+    "id": "dec28-club-wonder-holiday-read",
+    "match": {
+      "name_contains": "club wonder",
+      "venue_contains": "seventh heaven bar & karaoke"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-28",
+    "expires": "2026-12-28",
+    "note": "A free holiday literary reading hosted by Wonder Press."
+  },
+  {
+    "id": "dec28-listening-session-anita",
+    "match": {
+      "name_contains": "listening session",
+      "venue_contains": "kissa kissa"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-28",
+    "expires": "2026-12-28",
+    "note": "Settle into Crown Heights's vinyl listening bar for a dedicated playback of jazz vocalist Anita O'Day's *Incomparable!*."
+  },
+  {
+    "id": "dec28-marius-van-den-brink-qui",
+    "match": {
+      "name_contains": "marius van den brink quintet",
+      "venue_contains": "bar lunàtico"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-28",
+    "expires": "2026-12-28",
+    "note": "Catch an intimate $10 set of live jazz from the Marius Van Den Brink Quintet at Bed-Stuy's cozy music bar."
+  },
+  {
+    "id": "dec28-ujima-the-historic-hbcu",
+    "match": {
+      "name_contains": "ujima",
+      "venue_contains": "queens library langston hughes"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-28",
+    "expires": "2026-12-28",
+    "note": "A free community unveiling of a historic HBCU photograph at the Langston Hughes library branch."
+  },
+  {
+    "id": "dec28-astoria-horror-club",
+    "match": {
+      "name_contains": "astoria horror club",
+      "venue_contains": "the ditty"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-28",
+    "expires": "2026-12-28",
+    "note": "Join Astoria's local horror movie club for a free Monday night screening at The Ditty."
+  },
+  {
+    "id": "dec28-latino-outdoors-nyc-nybg",
+    "match": {
+      "name_contains": "latino outdoors nyc",
+      "venue_contains": "new york botanical garden"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-28",
+    "expires": "2026-12-28",
+    "note": "Visit the NYBG Holiday Train Show after dark with Latino Outdoors NYC at this free evening community gathering."
   }
 ]
