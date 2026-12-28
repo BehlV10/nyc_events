@@ -1,27 +1,14 @@
-// Headless-Chrome run of the song preview in the details panel (event_panel.py), with the real music-preview/worker.js behind it
-// and made-up answers from Apple.
+// Headless-Chrome run of the song preview in the details panel (event_panel.py, song_preview.py),
+// with made-up answers from Apple.
 //   node tests/browser/song_preview.mjs <chrome> <folder with index.html and panel.js> <http port> <cdp port> [screenshot folder]
 import { spawn } from "node:child_process";
 import { createServer } from "node:http";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import worker from "../../music-preview/worker.js";
 
 const [,, chromePath, folder, httpPort, port, shots] = process.argv;
-const root = `http://127.0.0.1:${httpPort}/`, sleep = ms => new Promise(r => setTimeout(r, ms)), real = globalThis.fetch;
-let down = false;
-globalThis.fetch = async (u, o) => {
-  if (!String(u).startsWith("https://itunes.apple.com/")) return real(u, o);
-  if (down) return new Response("", { status: 500 });
-  const name = new URL(u).searchParams.get("term");
-  return new Response(JSON.stringify({ results: [{ artistName: name, trackName: "A Rather Long Song Title That Goes On <b>and On</b> (Remastered 2009)", previewUrl: "https://audio-ssl.itunes.apple.com/a.m4a",
-    artworkUrl100: "https://is1-ssl.mzstatic.com/a.jpg", trackViewUrl: "https://music.apple.com/us/album/1" }] }));
-};
+const root = `http://127.0.0.1:${httpPort}/`, sleep = ms => new Promise(r => setTimeout(r, ms));
 createServer(async (req, res) => {
-  if (req.url.startsWith("/api/preview")) {
-    const r = await worker.fetch(new Request("https://nycfunevents.com" + req.url, { headers: { "User-Agent": "Mozilla/5.0 (iPhone)" } }), {}, { waitUntil() {} });
-    res.writeHead(r.status, Object.fromEntries(r.headers)); return res.end(await r.text());
-  }
   const file = join(folder, req.url === "/" ? "index.html" : req.url.split("?")[0]);
   if (!existsSync(file)) { res.writeHead(404); return res.end(); }
   res.writeHead(200, { "Content-Type": file.endsWith(".js") ? "text/javascript" : "text/html" }); res.end(readFileSync(file));
@@ -33,7 +20,7 @@ const out = { widths: {} }, pageErrors = [], pending = new Map();
 const done = (o, code = 0) => { console.log(JSON.stringify(o)); chrome.kill(); process.exit(code); };
 setTimeout(() => done({ error: "timeout", out, pageErrors }, 1), 50000);
 let targets;
-for (let i = 0; i < 80 && !targets; i++) { try { targets = await (await real(`http://127.0.0.1:${port}/json`)).json(); } catch { await sleep(250); } }
+for (let i = 0; i < 80 && !targets; i++) { try { targets = await (await fetch(`http://127.0.0.1:${port}/json`)).json(); } catch { await sleep(250); } }
 const ws = new WebSocket(targets.find(t => t.type === "page").webSocketDebuggerUrl);
 await new Promise(r => (ws.onopen = r));
 let id = 0;
@@ -55,7 +42,15 @@ const button = () => run("(b => b.textContent.replace('\\uFE0E', '') + ' ' + b.g
 
 await send("Page.enable"); await send("Runtime.enable");
 // The pictures and songs can't load here, so a player that only says whether it's playing
-await send("Page.addScriptToEvaluateOnNewDocument", { source: `window.playing = 0; const P = HTMLMediaElement.prototype;
+await send("Page.addScriptToEvaluateOnNewDocument", { source: `window.playing = 0; window.down = false; window.asked = []; const real = window.fetch;
+  window.fetch = async (u, o) => {
+    if (!String(u).startsWith('https://itunes.apple.com/search?')) return real(u, o);
+    const name = new URL(u).searchParams.get('term');
+    asked.push(name);
+    if (down) throw new TypeError('Load failed');   // what an iPhone gets
+    return new Response(JSON.stringify({ results: [{ artistName: name + ' Tribute' }, { artistName: name.toUpperCase(), trackName: 'A Rather Long Song Title That Goes On <b>and On</b> (Remastered 2009)', previewUrl: 'https://audio-ssl.itunes.apple.com/a.m4a',
+      artworkUrl100: 'https://is1-ssl.mzstatic.com/a.jpg', trackViewUrl: 'https://music.apple.com/us/album/1' }] }));
+  }; const P = HTMLMediaElement.prototype;
   Object.defineProperty(P, 'paused', { get() { return !this.on; } });
   P.play = async function () { if (!this.on) { this.on = 1; playing++; this.dispatchEvent(new Event('play')); } window.player = this; };
   P.pause = function () { if (this.on) { this.on = 0; playing--; this.dispatchEvent(new Event('pause')); } };` });
@@ -77,6 +72,7 @@ await run("document.querySelector('.ev-pv-btn').click()"); out.playing = [await 
 await shut(); out.playing.push(await run("playing"));
 await open(1); out.other = await hidden(); await shut();   // not a music event
 await open(2); out.tribute = await hidden(); await shut();
-down = true; await open(3); out.failed = await hidden(); await shut();
-down = false; await open(3); out.again = await hidden();
+await run("down = true"); await open(3); out.failed = await hidden(); await shut();
+await run("down = false"); await open(3); out.again = await hidden();
+out.asked = await run("asked");
 done({ ...out, pageErrors });

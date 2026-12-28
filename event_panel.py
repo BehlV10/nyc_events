@@ -14,11 +14,7 @@ eventPanel(host) wires the panel up; the page tells it how its cards look:
   dayWord(iso, epoch)   "Tonight"                 saved(li), save(li)   the card's own star
 """
 
-import os
-
-# Apple's own "Listen on Apple Music" badge, which its terms want beside a preview. Save the one from
-# https://tools.applemediaservices.com/apple-music under this name and it takes the place of the words.
-BADGE = "static/apple-music-badge.svg"
+import song_preview
 
 CSS = r"""
   .ev-panel { position:fixed; inset:0 0 0 auto; width:min(460px, 100vw); height:100dvh; max-width:none; max-height:none; margin:0; padding:0; border:0; border-left:1px solid var(--border); background:var(--card); color:var(--fg); overflow-y:auto; overscroll-behavior:contain; font-size:15px; line-height:1.55; }
@@ -129,7 +125,7 @@ SWIPE_JS = r"""
 
 CSS += SWIPE_CSS
 
-JS = SWIPE_JS + r"""
+JS = SWIPE_JS + song_preview.JS + r"""
     // ---- event_panel.py ----
     // The hour in the city (0-23), wherever the visitor is
     function evHour(ms, tz) { return +new Date(ms).toLocaleString('en-US', { timeZone: tz, hour: 'numeric', hourCycle: 'h23' }); }
@@ -210,19 +206,6 @@ JS = SWIPE_JS + r"""
       if (!evNightJs) evNightJs = new Promise((ok, no) => document.head.appendChild(Object.assign(document.createElement('script'), { src: new URL('night/night.js', root).href, onload: ok, onerror: no })));
       evNightJs.catch(() => { evNightJs = null; });
       return evNightJs;
-    }
-
-    // A 30-second song by who's playing, found by music-preview/worker.js. Only an answer is kept: after a failed try it asks again.
-    const evSongs = new Map();
-    async function evSong(title) {
-      if (evSongs.has(title)) return evSongs.get(title);
-      try {
-        const r = await fetch((location.hostname === 'staging.nyc-fun-events.pages.dev' ? 'https://nycfunevents.com' : '') + '/api/preview?title=' + encodeURIComponent(title));
-        if (!r.ok) return null;
-        const song = (await r.json()).song || null;
-        evSongs.set(title, song);
-        return song;
-      } catch (_) { return null; }
     }
 
     // The ticket link comes first. Cmd/Ctrl-click and middle-click still go straight to the event's own site.
@@ -416,8 +399,7 @@ JS = SWIPE_JS + r"""
 
 """
 
-JS = JS.replace("__APPLE__", f'<img src="/{BADGE}" alt="Listen on Apple Music">' if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), BADGE))
-                else "Listen on Apple Music ↗")
+JS = JS.replace("__APPLE__", song_preview.LINK)
 
 
 def script():
