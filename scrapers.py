@@ -79,8 +79,54 @@ MEETUP_GAP = 1.5
 MEETUP_TTL = 6 * 3600
 
 
+def _event_time(raw):
+    """A listing's timestamp in New York time, or None when it isn't one."""
+    try:
+        t = datetime.fromisoformat(str(raw or "").replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    return (t if t.tzinfo else t.replace(tzinfo=EASTERN)).astimezone(EASTERN)
+
+
+def _still_on_from_last_night(e, now=None):
+    """True for an event that began yesterday and may still be going: its end is ahead, or it has no believable
+    end and began under three hours ago (the page's rule too, template.over_at). Only ever true after midnight."""
+    now = now or datetime.now(EASTERN)
+    start = _event_time(e.get("date"))
+    if e.get("time_unknown") or not start or not (start.hour or start.minute) \
+            or start.date() != now.date() - timedelta(days=1):
+        return False
+    end = _event_time(e.get("end"))
+    if end and timedelta(minutes=15) <= end - start <= timedelta(hours=16) and (end.hour, end.minute) != (23, 59):
+        return end > now
+    return start + timedelta(hours=3) > now
+
+
+def _with_last_night(events, vname, src=None):
+    """`events` plus what the source's last saved copy had from last night that may still be going. Most sources
+    stop listing a show once its date has passed, so an update run after midnight would lose it."""
+    now = datetime.now(EASTERN)
+    if now.hour >= 12:  # the latest a night that began yesterday can end
+        return events
+    saved = _load_venue_cache(vname, max_age=None, src=src) or {}
+    have = {((e.get("name") or "").lower(), _event_time(e.get("date"))) for e in events}
+    return events + [e for e in saved.get("events") or [] if _still_on_from_last_night(e, now)
+                     and ((e.get("name") or "").lower(), _event_time(e.get("date"))) not in have
+                     and not is_placeholder_or_closed_event(e.get("name"))]
+
+
+def _drop_ended_last_night(results):
+    """Last night's events that ended while the update ran (over an hour): the page would list them as "On view now".
+    Runs and displays that opened yesterday stay."""
+    now = datetime.now(EASTERN)
+    for r in results:
+        r["events"] = [e for e in r.get("events") or [] if e.get("ends") or e.get("_exhibition")
+                       or not (t := _event_time(e.get("date"))) or t.date() != now.date() - timedelta(days=1)
+                       or (end := _event_time(e.get("end"))) and end > now or _still_on_from_last_night(e, now)]
+
+
 def _is_within_horizon(e, max_days=HORIZON_DAYS):
-    """Check if event start date is between today and max_days ahead."""
+    """Check if event start date is between today and max_days ahead, or last night and maybe still going."""
     raw = e.get("date")
     if not raw:
         return True
@@ -88,7 +134,7 @@ def _is_within_horizon(e, max_days=HORIZON_DAYS):
         dt = datetime.fromisoformat(raw.replace("Z", "+00:00")).astimezone(EASTERN)
         today = datetime.now(EASTERN).date()
         max_date = today + timedelta(days=max_days)
-        return today <= dt.date() <= max_date
+        return today <= dt.date() <= max_date or _still_on_from_last_night(e)
     except Exception:
         return True
 
@@ -14176,11 +14222,15 @@ def _fetch_many(urls, fn, workers=6):
 
 
 def _dedupe_future(events, grace_hours=3):
-    cutoff = (datetime.now(timezone.utc) - timedelta(hours=grace_hours)).isoformat()
+    now = datetime.now(timezone.utc)
+    cutoff = now - timedelta(hours=grace_hours)
     seen, out = set(), []
     for e in sorted(events, key=lambda x: x["date"]):
         key = (e["name"].lower(), e["date"])
-        if e["date"] < cutoff or key in seen:
+        # Compared as times: the dates carry New York's offset, so as text "14:00-05:00" sorts before "16:00+00:00"
+        start = _event_time(e["date"])
+        past = start < cutoff if start else e["date"] < cutoff.isoformat()
+        if past and not _still_on_from_last_night(e) or key in seen:
             continue
         seen.add(key)
         out.append(e)
@@ -23679,6 +23729,7 @@ def _scrape_one(v, force=False, allow_live=True):
                 }
 
         if events:
+            events = _with_last_night(events, vname, src=src)
             _last_known_good[vname] = events
             _save_venue_cache(vname, events, duration=dur, src=src, code=code)
         else:
@@ -24932,6 +24983,7 @@ def get_all_events(force=False, soft_deadline_secs=None, failures_path=None):
     if desk_hits:
         print(f"editor desk: {len(desk_hits)} rules, {sum(desk_hits.values())} listings matched")
         editor_desk.report_matches(desk_hits, desk)
+    _run_pass("ended_last_night", lambda: _drop_ended_last_night(results))
     _run_pass("pin_audit", lambda: _report_pin_disagreements(results))
 
     weather = _run_pass("weather", fetch_nyc_weather, default=None)
