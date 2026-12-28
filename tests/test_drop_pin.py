@@ -57,6 +57,11 @@ class DropPinTest(unittest.TestCase):
         self.assertIn("if (li.closest('.empty')) return;", self.html)
         self.assertIn("filter(ev => !ev.closest('.empty'))", self.html)
 
+    def test_picks_within_a_mile_lead_and_are_not_listed_twice(self):
+        self.assertIn("const NEAR_PICK_MILES = 1, NEAR_PICK_COUNT = 3;", self.html)
+        self.assertIn("!item.ev.dataset.highlight", self.html)
+        self.assertIn("eventDistances.filter(item => !picks.includes(item))", self.html)
+
     def test_page_css_braces_balance(self):
         """One unclosed rule nests everything after it, which silently dropped the light theme,
         the modals and every holiday style."""
