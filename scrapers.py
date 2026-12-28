@@ -14310,9 +14310,16 @@ def scrape_jsonld_months(url, ua, months=2):
     base = url.rstrip("/")
     urls = [base] + [f"{base}/{y}-{m:02d}" for (y, m) in _next_months(months)[1:]]
     events = _dedupe_future(_fetch_many(urls, lambda u: scrape_jsonld(u, ua), workers=3))
+    fee_note = "Note: ~$7 ticket fee + $20 food/drink minimum per person in showroom."
     for e in events:
         if e.get("price") == "Free":
             e["price"] = None
+        if "newyorkcomedyclub.com" in (e.get("url") or "").lower():
+            if e.get("price") and "fee" not in e["price"].lower():
+                e["price"] = f"{e['price']} (+ ~$7 fee & $20 min)"
+            desc = (e.get("description") or "").strip()
+            if "minimum" not in desc.lower():
+                e["description"] = f"{desc} {fee_note}".strip() if desc else fee_note
     return events
 
 
