@@ -8639,6 +8639,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     let timeFilter = 'today';
     let uxViewOnly = false;   // search inside the current view instead of every date
     let uxUnder20 = false;
+    let uxLastNightOpen = false;   // after midnight: last night's list unfolded (ux_home.py uxFoldLastNight)
     let uxByTime = false;     // one list in start-time order instead of borough and category
     const UX_PREFIX = '{storage_prefix}';
     const UX_TZ = '{site_tz}';
@@ -10391,6 +10392,8 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
           citiesDiv.style.display = 'block';
         }}
       }});
+
+      totalVisible -= uxFoldLastNight(yesterdayISO, !deferredHydrated && deferredChunks.some(c => c.state === 'loading'));
 
       // Update past events notice banner
       const pastBanner = document.getElementById('past-events-banner');
