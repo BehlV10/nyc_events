@@ -14,6 +14,12 @@ eventPanel(host) wires the panel up; the page tells it how its cards look:
   dayWord(iso, epoch)   "Tonight"                 saved(li), save(li)   the card's own star
 """
 
+import os
+
+# Apple's own "Listen on Apple Music" badge, which its terms want beside a preview. Save the one from
+# https://tools.applemediaservices.com/apple-music under this name and it takes the place of the words.
+BADGE = "static/apple-music-badge.svg"
+
 CSS = r"""
   .ev-panel { position:fixed; inset:0 0 0 auto; width:min(460px, 100vw); height:100dvh; max-width:none; max-height:none; margin:0; padding:0; border:0; border-left:1px solid var(--border); background:var(--card); color:var(--fg); overflow-y:auto; overscroll-behavior:contain; font-size:15px; line-height:1.55; }
   .ev-panel, .ev-panel * { box-sizing:border-box; }
@@ -43,18 +49,19 @@ CSS = r"""
   .ev-go { flex:1 0 100%; background:var(--accent); border-color:var(--accent); color:#0c0e14; }
   [data-theme="light"] .ev-go { color:#fff; }
   .ev-panel .ev-src { font-size:13px; color:var(--muted); margin-bottom:14px; }
-  .ev-preview { display:flex; align-items:center; gap:10px; padding:10px 12px; margin:0 0 14px; border:1px solid var(--border); border-radius:12px; background:var(--bg); }
+  .ev-preview { display:flex; flex-wrap:wrap; align-items:center; gap:10px; padding:10px 12px; margin:0 0 14px; border:1px solid var(--border); border-radius:12px; background:var(--bg); }
   .ev-preview[hidden] { display:none; }
-  .ev-pv-btn { flex:0 0 40px; width:40px; height:40px; border-radius:50%; border:0; background:var(--accent); color:#0c0e14; font-size:14px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; padding:0; }
+  .ev-pv-btn { flex:0 0 44px; height:44px; padding:0; border:0; border-radius:50%; background:var(--accent); color:#0c0e14; font-size:14px; cursor:pointer; }
   [data-theme="light"] .ev-pv-btn { color:#fff; }
-  .ev-pv-art { flex:0 0 40px; width:40px; height:40px; border-radius:6px; object-fit:cover; background:var(--border); }
-  .ev-pv-meta { flex:1 1 auto; min-width:0; }
-  .ev-pv-title { display:block; font-size:14px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .ev-pv-sub { display:flex; align-items:center; gap:6px; font-size:12px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .ev-pv-sub a { color:var(--accent); text-decoration:none; flex-shrink:0; }
-  .ev-pv-sub a:hover { text-decoration:underline; }
+  .ev-pv-art { flex:0 0 44px; width:44px; height:44px; border-radius:6px; object-fit:cover; background:var(--border); }
+  .ev-pv-meta { flex:1 1 0; min-width:0; }
+  .ev-pv-meta b, .ev-pv-meta span { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:14px; line-height:1.4; }
+  .ev-pv-meta span { font-size:13px; color:var(--muted); }
   .ev-pv-bar { height:3px; margin-top:6px; border-radius:2px; background:var(--border); overflow:hidden; }
-  .ev-pv-bar i { display:block; height:100%; width:0; background:var(--accent); transition:width .15s linear; }
+  .ev-pv-bar i { display:block; height:100%; width:0; background:var(--accent); }
+  .ev-panel .ev-pv-from { flex:1 0 100%; display:flex; flex-wrap:wrap; align-items:center; gap:2px 10px; margin:0; font-size:12px; color:var(--muted); }
+  .ev-pv-from a { display:inline-flex; align-items:center; min-height:32px; color:var(--accent); font-size:13px; font-weight:600; }
+  .ev-pv-from img { display:block; height:32px; }
   .ev-panel .ev-about { margin-top:12px; overflow-wrap:anywhere; }
   .ev-map { width:100%; height:180px; border-radius:10px; overflow:hidden; background:var(--bg); isolation:isolate; }
   .ev-pin { background:none; border:0; filter:drop-shadow(0 2px 3px rgba(0,0,0,.45)); }
@@ -205,58 +212,17 @@ JS = SWIPE_JS + r"""
       return evNightJs;
     }
 
-    // Music preview via Apple iTunes Search API (free, no auth, CORS-enabled). Only shown when the artist name matches closely.
-    const evPvCache = new Map();
-    const evPvSkip = /\b(karaoke|open\s+mic|house\s+band|trivia|bingo|brunch|jam\s+session|sing[-\s]?along|dance\s+party|listening\s+party|dj\s+night|dj\s+set|silent\s+disco|tribute|festival\s+of|night\s+of|battle\s+of\s+the\s+bands|vinyl\s+night|emo\s+night|goth\s+night|disco\s+ball|gospel\s+brunch)\b/i;
-    function evPvNorm(s) {
-      return String(s || '').normalize('NFKD').toLowerCase().replace(/[\u0300-\u036f]/g, '').replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, ' ').trim();
-    }
-    function evPvCandidates(title) {
-      let s = String(title || '').trim();
-      if (!s || evPvSkip.test(s)) return [];
-      s = s.replace(/^(?:free\s+|sold\s+out[:\s-]+)+/i, '');
-      s = s.replace(/^[^:|–—-]{1,40}\bpresents?[:\s]+/i, '');
-      s = s.replace(/\s*[\(\[][^\)\]]*[\)\]]/g, '');
-      s = s.split(/\s*(?::|\s[-–—|@]\s|\s+w\/\s*|\s+with\s+|\s+feat\.?\s+|\s+ft\.?\s+)/i)[0];
-      s = s.replace(/\s+(?:night|day|set|vol\.?)\s*\d+.*$/i, '');
-      s = s.replace(/\s+(?:live\s+in\s+\w+|north\s+american\s+tour|world\s+tour|us\s+tour|tour)$/i, '');
-      if (s.includes(',')) s = s.split(',')[0];
-      s = s.replace(/^[\s\-–—:|]+|[\s\-–—:|]+$/g, '');
-      if (s.length < 2) return [];
-      const out = [s];
-      const parts = s.split(/\s+(?:&|\+|and)\s+/i);
-      if (parts.length >= 2 && parts[0].trim().length >= 3 && !/^the\s+/i.test(parts[1])) out.push(parts[0].trim());
-      const bare = s.replace(/\s+(?:quartet|trio|quintet|sextet|octet|nonet|ensemble|band|orchestra)$/i, '').trim();
-      if (bare && bare !== s && bare.length >= 3) out.push(bare);
-      return out;
-    }
-    function evPvMatch(cand, artist) {
-      const c = evPvNorm(cand), a = evPvNorm(artist);
-      if (!c || !a) return false;
-      const cn = c.replace(/^the\s+/, ''), an = a.replace(/^the\s+/, '');
-      if (c === a || (cn && cn === an)) return true;
-      return a.length >= 4 && (c.startsWith(a + ' ') || (an.length >= 4 && cn.startsWith(an + ' ')));
-    }
-    async function evFetchPreview(title) {
-      const cands = evPvCandidates(title);
-      if (!cands.length) return null;
-      const cacheKey = evPvNorm(cands[0]);
-      if (evPvCache.has(cacheKey)) return evPvCache.get(cacheKey);
-      let hit = null;
-      for (const c of cands) {
-        try {
-          const r = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(c)}&entity=song&limit=8&country=US`);
-          if (!r.ok) break;
-          const data = await r.json();
-          const item = (data.results || []).find(x => x.previewUrl && evPvMatch(c, x.artistName));
-          if (item) {
-            hit = { track: item.trackName || '', artist: item.artistName || c, audio: item.previewUrl, art: item.artworkUrl100 || item.artworkUrl60 || '', link: item.trackViewUrl || item.artistViewUrl || '' };
-            break;
-          }
-        } catch (_) { break; }
-      }
-      evPvCache.set(cacheKey, hit);
-      return hit;
+    // A 30-second song by who's playing, found by music-preview/worker.js. Only an answer is kept: after a failed try it asks again.
+    const evSongs = new Map();
+    async function evSong(title) {
+      if (evSongs.has(title)) return evSongs.get(title);
+      try {
+        const r = await fetch((location.hostname === 'staging.nyc-fun-events.pages.dev' ? 'https://nycfunevents.com' : '') + '/api/preview?title=' + encodeURIComponent(title));
+        if (!r.ok) return null;
+        const song = (await r.json()).song || null;
+        evSongs.set(title, song);
+        return song;
+      } catch (_) { return null; }
     }
 
     // The ticket link comes first. Cmd/Ctrl-click and middle-click still go straight to the event's own site.
@@ -340,33 +306,28 @@ JS = SWIPE_JS + r"""
         if (ev.cat === 'music') preview(ev.title, key);
       }
       async function preview(title, forKey) {
-        const slot = box.querySelector('.ev-preview');
-        if (!slot) return;
-        const hit = await evFetchPreview(title);
-        if (!hit || forKey !== key || !box.open || !slot.isConnected) return;
-        slot.innerHTML = `<button type="button" class="ev-pv-btn" aria-label="Play 30 second preview of ${esc(hit.track)} by ${esc(hit.artist)}">▶</button>`
-          + (hit.art ? `<img class="ev-pv-art" src="${esc(hit.art)}" alt="" referrerpolicy="no-referrer">` : '')
-          + `<div class="ev-pv-meta"><span class="ev-pv-title">${esc(hit.track)}</span>`
-          + `<span class="ev-pv-sub"><span>${esc(hit.artist)} · 30s preview</span>${hit.link ? ` · <a href="${esc(hit.link)}" target="_blank" rel="noopener">Apple Music ↗</a>` : ''}</span>`
-          + `<div class="ev-pv-bar" aria-hidden="true"><i></i></div></div>`;
-        slot.hidden = false;
+        const slot = box.querySelector('.ev-preview'), song = slot && await evSong(title);
+        if (!song || forKey !== key || !box.open || !slot.isConnected) return;
+        slot.innerHTML = `<button type="button" class="ev-pv-btn"></button>`
+          + (song.art ? `<img class="ev-pv-art" src="${esc(song.art)}" alt="" referrerpolicy="no-referrer">` : '')
+          + `<div class="ev-pv-meta"><b>${esc(song.track)}</b><span>${esc(song.artist)}</span><div class="ev-pv-bar" aria-hidden="true"><i></i></div></div>`
+          + `<p class="ev-pv-from"><a href="${esc(song.link)}" target="_blank" rel="noopener">__APPLE__</a> <span>30-second preview provided courtesy of iTunes</span></p>`;
         const btn = slot.querySelector('.ev-pv-btn'), bar = slot.querySelector('.ev-pv-bar i');
+        // The button follows the player, which a phone's own controls or a call can stop too
+        const show = on => { btn.textContent = on ? '❚❚' : '▶\uFE0E'; btn.setAttribute('aria-label', `${on ? 'Pause' : 'Play'} 30-second preview of ${song.track} by ${song.artist}`); };
+        show(false);
+        slot.hidden = false;
+        let mine = null;
         btn.addEventListener('click', () => {
-          if (audio && audio.dataset.src === hit.audio) {
-            if (audio.paused) { audio.play().catch(() => {}); btn.textContent = '❚❚'; }
-            else { audio.pause(); btn.textContent = '▶'; }
-            return;
+          if (!mine) {
+            const a = mine = audio = new Audio(song.audio);
+            a.addEventListener('play', () => show(true));
+            a.addEventListener('pause', () => show(false));
+            a.addEventListener('timeupdate', () => { if (a.duration) bar.style.width = `${Math.min(100, a.currentTime / a.duration * 100)}%`; });
+            a.addEventListener('ended', () => { show(false); bar.style.width = '0'; });
+            a.addEventListener('error', () => { show(false); mine = null; });   // the next tap tries again
           }
-          stopAudio();
-          audio = new Audio(hit.audio);
-          audio.dataset.src = hit.audio;
-          audio.addEventListener('timeupdate', () => {
-            if (audio && audio.duration) bar.style.width = `${Math.min(100, (audio.currentTime / audio.duration) * 100)}%`;
-          });
-          audio.addEventListener('ended', () => { btn.textContent = '▶'; bar.style.width = '0'; });
-          audio.addEventListener('error', () => { btn.textContent = '▶'; bar.style.width = '0'; });
-          btn.textContent = '❚❚';
-          audio.play().catch(() => { btn.textContent = '▶'; });
+          if (mine.paused) mine.play().catch(() => show(false)); else mine.pause();
         });
       }
       // The picture and the full description come from the event's own page, fetched only when it's opened.
@@ -454,6 +415,9 @@ JS = SWIPE_JS + r"""
     }
 
 """
+
+JS = JS.replace("__APPLE__", f'<img src="/{BADGE}" alt="Listen on Apple Music">' if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), BADGE))
+                else "Listen on Apple Music ↗")
 
 
 def script():

@@ -1,0 +1,21 @@
+name = "music-preview"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+workers_dev = false
+
+routes = [
+  { pattern = "nycfunevents.com/api/preview*", zone_name = "nycfunevents.com" },
+  { pattern = "www.nycfunevents.com/api/preview*", zone_name = "nycfunevents.com" },
+]
+
+# 30 lookups a minute per visitor (approximate, per Cloudflare location, held in memory only).
+[[ratelimits]]
+name = "RATE"
+namespace_id = "3004"
+  [ratelimits.simple]
+  limit = 30
+  period = 60
+
+# Off, so no per-request log lines are kept.
+[observability]
+enabled = false

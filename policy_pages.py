@@ -27,7 +27,7 @@ SAVED_LISTS = True   # NYC saves the places people follow and the events they st
 SUBMISSION_LIMITS = True   # NYC's submission worker counts submissions per IP address for 48 hours
 # --- End of settings ---
 
-EFFECTIVE_DATE = "December 25, 2026"
+EFFECTIVE_DATE = "December 28, 2026"
 PAGES = ("privacy", "terms", "support")
 
 _CSS = """
@@ -135,6 +135,9 @@ def _privacy_main():
   open the map, so those services see your IP address.</li>
   <li><strong>Event pictures</strong> often load straight from the venue's, organizer's or ticket site's servers, so
   those servers see your IP address.</li>
+  <li><strong>Apple</strong> supplies the 30-second song previews and cover pictures in a music event's details. We look the
+  song up for you, so Apple doesn't see which event you opened, but the picture loads from Apple's servers when the details
+  open and the song when you press play, so those servers see your IP address (see <a href="https://www.apple.com/legal/privacy/" rel="noopener">Apple's privacy policy</a>).</li>
   <li><strong>HubSpot</strong> stores newsletter sign-ups (see <a href="https://legal.hubspot.com/privacy-policy" rel="noopener">HubSpot's privacy policy</a>).</li>
   {"<li><strong>Google</strong> reads uploaded flyers through the Gemini API (see <a href=\"https://policies.google.com/privacy\" rel=\"noopener\">Google's privacy policy</a>).</li>" if FLYER_UPLOAD else ""}
   </ul>
