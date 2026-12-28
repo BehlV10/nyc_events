@@ -145,7 +145,7 @@ class TestFeedScrapers(unittest.TestCase):
         self.assertEqual(events[0]["venue"], "Bossa Nova Civic Club")
         self.assertEqual(events[0]["lat"], 40.6980)
         self.assertEqual(events[0]["lng"], -73.9280)
-        self.assertEqual(events[0]["venue_url"], "http://bossanovacivicclub.com")
+        self.assertEqual(events[0]["venue_url"], "https://ra.co/clubs/71292")  # its old website is a gambling page now
         self.assertEqual(events[0]["price"], "Free")
         # Ensure venues_geo recognizes it
         geo = venues_geo.resolve_event_geo({"venue": "Bossa Nova Civic Club"})

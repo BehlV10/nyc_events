@@ -16,6 +16,7 @@ signature_theatre Signature Theatre (42nd Street): one month of performances per
 chocolate_factory The Chocolate Factory Theater (Long Island City): a season list, then each show's own dates.
 graham_studio     Martha Graham Studio Series.
 asia_society      Asia Society New York.
+new_museum        New Museum (Bowery): the events page carries its list as data.
 africa_center     The Africa Center (Harlem).
 hudson_river_park Hudson River Park, all piers.
 museum_of_the_dog AKC Museum of the Dog: its feed writes New York times as UTC.
@@ -1566,6 +1567,27 @@ def parse_asia_society(page, url):
                                "Asia Society", "725 Park Ave, New York, NY 10021", image=_card_image(card, url),
                                description=_text(card.select_one(".teaser-text"))))
     return list({(e["url"], e["date"]): e for e in events}.values())
+
+
+def parse_new_museum(page, url):
+    """New Museum: the page is drawn in the browser, from a list of its next dozen events that comes with it."""
+    data = BeautifulSoup(page, "html.parser").find("script", id="__NEXT_DATA__")
+    rows = json.loads(data.string)["props"]["pageProps"]["__TEMPLATE_QUERY_DATA__"]["events"]["nodes"] if data else None
+    if rows is None:
+        raise RuntimeError("New Museum: no event list in the page (layout changed?)")
+    events = []
+    for row in rows:
+        name = " ".join(BeautifulSoup(row.get("title") or "", "html.parser").get_text().split())
+        try:
+            start = datetime.strptime(row.get("startDate") or "", "%Y-%m-%d %H:%M:%S")
+        except ValueError:
+            continue
+        if not name or not row.get("link") or re.search(r"(?i)\b(?:online|virtual|members[- ]only)\b", name):
+            continue
+        image = ((row.get("featuredImage") or {}).get("node") or {}).get("sourceUrl")
+        events.append(_listing(name, start.date(), None if row.get("allDay") else (start.hour, start.minute), row["link"],
+                               "New Museum", "235 Bowery, New York, NY 10002", image=image))
+    return events
 
 
 def parse_africa_center(page, url):

@@ -5289,6 +5289,10 @@ def _ra_details(ev, start):
     return out
 
 
+# Club websites that lapsed and now belong to someone else (Resident Advisor still gives the old address).
+_LOST_SITES_RE = re.compile(r"//(?:www\.)?bossanovacivicclub\.com", re.I)   # a gambling page since December 2026
+
+
 def scrape_resident_advisor(url, ua):
     """Resident Advisor GraphQL API — underground electronic music, DJ sets & nightlife across NYC clubs."""
     now = datetime.now(timezone.utc)
@@ -5409,7 +5413,7 @@ def scrape_resident_advisor(url, ua):
                 if vlat and vlng and abs(vlat) > 1:
                     entry["lat"] = vlat
                     entry["lng"] = vlng
-                if vwebsite:
+                if vwebsite and not _LOST_SITES_RE.search(vwebsite):
                     entry["venue_url"] = vwebsite
                 elif vcurl:
                     entry["venue_url"] = f"https://ra.co{vcurl}" if vcurl.startswith("/") else vcurl
@@ -20201,6 +20205,40 @@ def scrape_center_for_architecture(url, ua, venue="Center for Architecture", add
     return events
 
 
+def scrape_society_library(url, ua, venue="New York Society Library", address="53 E 79th St, New York, NY 10075", max_pages=7):
+    """New York Society Library: eight events a page, each with its day above it. Its cards also print when the page
+    was last edited, which the shared card reader took for the day. Only what the public can go to: no members'
+    events, full seminars or closing notices."""
+    today = datetime.now(EASTERN).date()
+    last_day, events, read = today + timedelta(days=HORIZON_DAYS), [], 0
+    for n in range(max_pages):
+        if n:
+            time.sleep(1)
+        rows = [r for r in fetch_soup(f"{url}?page={n}" if n else url, ua).select(".views-row")
+                if r.select_one(".views-field-field-event-date")]
+        read += len(rows)
+        day = None
+        for row in rows:
+            part = lambda css: " ".join(el.get_text(" ", strip=True).split()) if (el := row.select_one(css)) else ""
+            when, name = part(".views-field-field-event-date"), part("h4")
+            day, clock = _card_date(when, today), _stage_clock(when)
+            link = row.select_one("h4 a[href]")
+            kind, price = part(".field--name-field-event-type"), part(".field--name-field-event-price")
+            if (not day or not clock or not link or not today <= day <= last_day or "members" in kind.lower() or not kind and not price
+                    or re.match(r"(?i)fully registered|sold out|closing\b|special hours", name)):
+                continue
+            paid = re.search(r"\$\d+(?:\.\d\d)?", price)   # "$15/$10" and "free for Library members; $15 for nonmembers"
+            events.append({"name": name, "date": _eastern_iso(day, clock), "url": urljoin(url, link["href"]), "venue": venue,
+                           "address": address, "description": part(".field--name-body") or None,
+                           "price": paid.group(0) if paid else "Free" if price.lower().startswith("free") else None,
+                           "category": "family" if "children" in part(".field--name-field-event-category").lower() else "books"})
+        if not rows or (day and day > last_day):
+            break
+    if not read:
+        raise RuntimeError("New York Society Library: no events on the calendar page (layout changed?)")
+    return events
+
+
 def scrape_classic_stage(url, ua, venue="Classic Stage Company", address="136 E 13th St, New York, NY 10003"):
     """Classic Stage Company: the menu lists the season's shows; each one's page opens with its current run
     (the season page keeps the dates from before an extension)."""
@@ -21413,7 +21451,7 @@ _ALL_VENUES = [
     {"name": "Big Onion Walking Tours", "url": "https://bigonion.com/the-schedule/", "ua": UA_CHROME, "scraper": scrape_jsonld, "default_category": "outdoors", "kwargs": {"drop_zero_price": True}},
     {"name": "The Explorers Club", "url": "https://www.explorers.org/wp-json/tribe/events/v1/events?per_page=50", "ua": UA_CHROME, "scraper": scrape_tribe_events_api, "default_category": "community"},
     {"name": "Municipal Art Society Tours & Talks", "url": "https://www.mas.org/events/", "ua": UA_CHROME, "scraper": scrape_html_cards, "default_category": "outdoors"},
-    {"name": "New York Society Library", "url": "https://www.nysoclib.org/events", "ua": UA_CHROME, "scraper": scrape_html_cards, "default_category": "books", "kwargs": {"link_re": "^/events/[^/]+$", "venue": "New York Society Library", "address": "53 E 79th St, New York, NY 10075"}},
+    {"name": "New York Society Library", "url": "https://www.nysoclib.org/events", "ua": UA_CHROME, "scraper": scrape_society_library, "default_category": "books"},
     {"name": "Cooper Union Public Programs", "url": "https://cooper.edu/events", "ua": UA_CHROME, "scraper": scrape_html_cards, "default_category": "community", "kwargs": {"link_re": "/events-and-exhibitions/events/", "venue": "The Cooper Union", "address": "7 E 7th St, New York, NY 10003"}},
     {"name": "Littlefield (own calendar)", "url": "https://littlefieldnyc.com/", "ua": UA_CHROME, "scraper": scrape_html_cards, "default_category": "comedy", "kwargs": {"link_re": "^/event/", "venue": "Littlefield", "address": "635 Sackett St, Brooklyn, NY 11217"}},
     {"name": "Greenwich Village Comedy Club (own calendar)", "url": "https://www.greenwichvillagecomedyclub.com/", "ua": UA_CHROME, "scraper": scrape_dated_show_links, "default_category": "comedy", "kwargs": {"venue": "Greenwich Village Comedy Club", "address": "99 MacDougal St, New York, NY 10012"}},
@@ -23175,6 +23213,7 @@ GENERIC_SCRAPERS = {
     "chocolate_factory": scrape_chocolate_factory,
     "graham_studio": _own_reader("parse_graham_studio"),
     "asia_society": _own_reader("parse_asia_society"),
+    "new_museum": _own_reader("parse_new_museum"),
     "africa_center": _own_reader("parse_africa_center"),
     "hudson_river_park": _own_reader("parse_hudson_river_park", dated=True),
     "museum_of_the_dog": _own_reader("parse_museum_of_the_dog", _month_pages("?yr={d:%Y}&month={d.month}")),
