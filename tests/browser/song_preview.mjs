@@ -41,7 +41,8 @@ const hidden = () => run("(e => e ? e.hidden : 'none')(document.querySelector('.
 const button = () => run("(b => b.textContent.replace('\\uFE0E', '') + ' ' + b.getAttribute('aria-label').split(' ')[0])(document.querySelector('.ev-pv-btn'))");
 
 await send("Page.enable"); await send("Runtime.enable");
-// The pictures and songs can't load here, so a player that only says whether it's playing
+// The pictures and songs can't load here, so a player that only says whether it's playing, and is never given the song's address:
+// Chrome would say a moment later that it can't be loaded, and the button would go back to Play before the test had read it
 await send("Page.addScriptToEvaluateOnNewDocument", { source: `window.playing = 0; window.down = false; window.asked = []; const real = window.fetch;
   window.fetch = async (u, o) => {
     if (!String(u).startsWith('https://itunes.apple.com/search?')) return real(u, o);
@@ -50,7 +51,8 @@ await send("Page.addScriptToEvaluateOnNewDocument", { source: `window.playing = 
     if (down) throw new TypeError('Load failed');   // what an iPhone gets
     return new Response(JSON.stringify({ results: [{ artistName: name + ' Tribute' }, { artistName: name.toUpperCase(), trackName: 'A Rather Long Song Title That Goes On <b>and On</b> (Remastered 2009)', previewUrl: 'https://audio-ssl.itunes.apple.com/a.m4a',
       artworkUrl100: 'https://is1-ssl.mzstatic.com/a.jpg', trackViewUrl: 'https://music.apple.com/us/album/1' }] }));
-  }; const P = HTMLMediaElement.prototype;
+  }; window.Audio = function () { return document.createElement('audio'); };
+  const P = HTMLMediaElement.prototype;
   Object.defineProperty(P, 'paused', { get() { return !this.on; } });
   P.play = async function () { if (!this.on) { this.on = 1; playing++; this.dispatchEvent(new Event('play')); } window.player = this; };
   P.pause = function () { if (this.on) { this.on = 0; playing--; this.dispatchEvent(new Event('pause')); } };` });
