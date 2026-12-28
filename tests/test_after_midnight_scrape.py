@@ -13,7 +13,6 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 import scrapers as S  # noqa: E402
-import template  # noqa: E402
 
 EARLY = {"name": "Early Show", "date": "2027-01-23T20:00:00-05:00"}
 LATE = {"name": "Late Set", "date": "2027-01-23T23:00:00-05:00"}
@@ -68,14 +67,15 @@ class AfterMidnightScrape(unittest.TestCase):
                     got = S._scrape_one(SOURCE, force=True)["events"]
                 self.assertEqual(_names(got), {"Sunday Concert"})
 
-    def test_an_event_that_ended_last_night_is_not_on_view_now(self):
-        run = {"name": "Ice Rink", "date": "2027-01-23T10:00:00-05:00", "ends": "2027-02-28"}
-        events = [{**e, "venue": "Test Club", "category": "music", "url": f"https://example.com/{i}"}
-                  for i, e in enumerate([EARLY, LATE, RAVE, SUNDAY, run])]
-        with _clock(template, 3):
-            days, _tba, on_view = template.group_by_date([{**SOURCE, "venue": "Test Club", "events": events}])
-        self.assertEqual(_names(on_view), {"Ice Rink"})
-        self.assertEqual({d.day: _names(evs) for d, evs in days}, {23: {"All Night Rave"}, 24: {"Sunday Concert"}})
+    def test_what_ended_while_the_update_ran_is_dropped(self):
+        rink = {"name": "Ice Rink", "date": "2027-01-23T10:00:00-05:00", "ends": "2027-02-28"}
+        market = {"name": "Market", "date": "2027-01-23T10:00:00-05:00", "end": "2027-01-30T18:00:00-05:00"}
+        undated = {"name": "Date TBA"}
+        results = [{**SOURCE, "events": [LATE, RAVE, SUNDAY, rink, market, undated]}]
+        with _clock(S, 3):
+            S._drop_ended_last_night(results)
+        self.assertEqual(_names(results[0]["events"]),
+                         {"All Night Rave", "Sunday Concert", "Ice Rink", "Market", "Date TBA"})
 
 
 if __name__ == "__main__":

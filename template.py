@@ -3892,16 +3892,6 @@ def _still_live_past_midnight(entry, now_local):
     return over_at(entry) > now_local
 
 
-def _ended_last_night(entry, now_local):
-    """True if a single-night event from yesterday is over. It isn't "on view", which is for runs."""
-    t = entry.get("_time")
-    if not isinstance(t, datetime) or entry.get("_time_unknown") or entry.get("ends") \
-            or t.date() != now_local.date() - timedelta(days=1):
-        return False
-    end = _run_end(entry)
-    return not (end and end > now_local) and over_at(entry) <= now_local
-
-
 def _run_end(e):
     """A listing's own end timestamp as published, in site local time, or None (also for a bare date)."""
     raw = str(e.get("end") or "")
@@ -4064,8 +4054,7 @@ def group_by_date(results, include_film_only=False):
                 if e.get("_time_guess") or _TRIP_RE.search(e.get("name") or ""):
                     span_end = None
                 if key < today and not (span_end and span_end >= today):
-                    if span_end or not _ended_last_night(entry, now_local):
-                        ongoing.append(entry)
+                    ongoing.append(entry)
                 elif span_end:   # one that started before today stays listed on the days it has left
                     run_end = _run_end(entry)
                     span_days = (span_end - key).days + 1

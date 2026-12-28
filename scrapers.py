@@ -115,6 +115,16 @@ def _with_last_night(events, vname, src=None):
                      and not is_placeholder_or_closed_event(e.get("name"))]
 
 
+def _drop_ended_last_night(results):
+    """Last night's events that ended while the update ran (over an hour): the page would list them as "On view now".
+    Runs and displays that opened yesterday stay."""
+    now = datetime.now(EASTERN)
+    for r in results:
+        r["events"] = [e for e in r.get("events") or [] if e.get("ends") or e.get("_exhibition")
+                       or not (t := _event_time(e.get("date"))) or t.date() != now.date() - timedelta(days=1)
+                       or (end := _event_time(e.get("end"))) and end > now or _still_on_from_last_night(e, now)]
+
+
 def _is_within_horizon(e, max_days=HORIZON_DAYS):
     """Check if event start date is between today and max_days ahead, or last night and maybe still going."""
     raw = e.get("date")
@@ -24973,6 +24983,7 @@ def get_all_events(force=False, soft_deadline_secs=None, failures_path=None):
     if desk_hits:
         print(f"editor desk: {len(desk_hits)} rules, {sum(desk_hits.values())} listings matched")
         editor_desk.report_matches(desk_hits, desk)
+    _run_pass("ended_last_night", lambda: _drop_ended_last_night(results))
     _run_pass("pin_audit", lambda: _report_pin_disagreements(results))
 
     weather = _run_pass("weather", fetch_nyc_weather, default=None)
