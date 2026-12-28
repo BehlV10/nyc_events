@@ -111,6 +111,8 @@ class OtherPages(unittest.TestCase):
         self.assertTrue(p.facts_from_page(self.page("", gone), "https://x.com/e", DAY.date())["sold_out"])
         stream = '[{"@type":"Offer","price":"20"},{"@type":"Offer","price":"12.19","url":"https://caveatnyc.vhx.tv/products/x"}]'
         self.assertEqual(p.facts_from_page(self.page("", stream), "https://x.com/e", DAY.date())["price"], "$20")
+        cents = '[{"@type":"Offer","price":"0.50"}]'   # JamBase's stand-in for a price it doesn't have
+        self.assertIsNone(p.facts_from_page(self.page("", cents), "https://x.com/e", DAY.date())["price"])
         self.assertFalse(p.facts_from_page("<p>hi</p>", "https://x.com/e", DAY.date())["off"])
 
     def test_copied_prices_are_replaced_and_a_venues_own_kept(self):

@@ -26,8 +26,8 @@ jobs:
     concurrency:
       group: pages
       queue: max
-    # Tests (~5m) + NYC (~60m) + studios (~1m) + SF (~15m) + HTML exports (~7m) + Cloudflare deploy (~1m) is about
-    # 90m. The limit only catches a run that hangs, so keep it well above that.
+    # Tests (~5m) + NYC (~65m) + studios (~1m) + SF (~15m) + HTML exports (~7m) + Cloudflare deploy (~1m) is about
+    # 95m. The limit only catches a run that hangs, so keep it well above that.
     timeout-minutes: 150
     outputs:
       has_failures: ${{ steps.run_failures.outputs.has_failures }}
@@ -127,9 +127,9 @@ jobs:
           # Eventbrite private token (eventbrite.com > Account settings > Developer links > API keys).
           # Without it, Eventbrite has refused the organizer feeds since Dec 15, 2026.
           EVENTBRITE_TOKEN: ${{ secrets.EVENTBRITE_TOKEN }}
-          # Soft budget (65m: the sources take 31, Eventbrite's lookups 12, then the ticket-page checks up to 15) so slow/stalled enrichment tracks still write events.json and deploy;
+          # Soft budget (75m: the sources take 31, Eventbrite's lookups 12, then the ticket-page checks up to 15) so slow/stalled enrichment tracks still write events.json and deploy;
           # any recorded failures are listed at the end by `log-failures` (the run still passes).
-          SCRAPE_SOFT_DEADLINE_SECS: "3900"
+          SCRAPE_SOFT_DEADLINE_SECS: "4500"
         run: python -u server.py export events.json
 
       # Workout studios' class schedules, a few minutes. Kept apart from the events; a studio that can't be read keeps its last list.

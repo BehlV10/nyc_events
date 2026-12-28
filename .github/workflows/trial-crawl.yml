@@ -49,7 +49,7 @@ jobs:
       - name: Crawl
         env:
           EVENTBRITE_TOKEN: ${{ secrets.EVENTBRITE_TOKEN }}
-          SCRAPE_SOFT_DEADLINE_SECS: "3900"   # as in scrape.yml
+          SCRAPE_SOFT_DEADLINE_SECS: "4500"   # as in scrape.yml
         run: python -u scripts/trial_crawl.py --events "$RUNNER_TEMP/events.json" --out "$RUNNER_TEMP/report.md"
       - name: Report
         if: always()

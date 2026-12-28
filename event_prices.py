@@ -5,7 +5,7 @@ A guide (DoNYC, AllEvents) keeps the price it was first told, and Partiful's lis
 page's price replaces ours, and a guide's start time gives way to the one on the event's own page. Everywhere else it only fills a gap. Eventbrite has its own check (eventbrite_check.py).
 
 Only a price the page states for that event is used: its schema.org offers, or VenuePilot's ticket types. A page with no
-price, or only a zero (sites use 0 for "not set"), leaves the listing without one. Answers are remembered, misses too.
+price, or only a zero or a few cents (sites use them for "not set"), leaves the listing without one. Answers are remembered, misses too.
 """
 import json
 import os
@@ -128,7 +128,7 @@ def facts_from_page(page, url, day):
                         amounts.append(float(str(o.get(k)).replace("$", "").replace(",", "")))
                     except ValueError:
                         pass
-    amounts = sorted({a for a in amounts if 0 < a < 5000})
+    amounts = sorted({a for a in amounts if 1 <= a < 5000})
     return {"price": S._format_price_range(amounts[0], amounts[-1]) if amounts else None,
             "off": bool(statuses) and all(statuses), "sold_out": stock == {"SoldOut"},
             **({"start": next(iter(starts)), "name": next(iter(starts.values()))} if len(starts) == 1 and "" not in starts else {})}
