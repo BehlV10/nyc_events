@@ -26,9 +26,10 @@ class CommunityReviewTest(unittest.TestCase):
         self.addCleanup(p.stop)
 
     def test_naive_time_is_new_york_time(self):
-        winter = ace.validate_and_normalize({"name": "Show", "venue": "Club", "date": "2027-01-09T19:30:00"})
+        year = datetime.now(timezone.utc).year + 1   # a past date is refused
+        winter = ace.validate_and_normalize({"name": "Show", "venue": "Club", "date": f"{year}-01-09T19:30:00"})
         self.assertTrue(winter["date"].endswith("-05:00"), winter["date"])
-        summer = ace.validate_and_normalize({"name": "Show", "venue": "Club", "date": "2027-07-09T19:30:00"})
+        summer = ace.validate_and_normalize({"name": "Show", "venue": "Club", "date": f"{year}-07-09T19:30:00"})
         self.assertTrue(summer["date"].endswith("-04:00"), summer["date"])
 
     def test_prepare_review_saves_and_writes_pr_files(self):

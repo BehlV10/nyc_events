@@ -1928,9 +1928,10 @@ def _strip_accents(t):
     return "".join(c for c in unicodedata.normalize("NFD", t) if not unicodedata.combining(c))
 
 
+@lru_cache(maxsize=None)   # asked for every pair of listings on a day: a third of the time a build took
 def _plain_venue_words(venue):
     words = {re.sub(r"s$", "", x) for x in re.findall(r"\w+", _mark_street_words((venue or "").lower())) if len(x) >= 2} - _VENUE_GENERIC_WORDS
-    return words - _WEAK_VENUE_WORDS or words
+    return frozenset(words - _WEAK_VENUE_WORDS or words)
 
 
 def _venue_words(e):
@@ -2760,6 +2761,11 @@ NEIGHBOR_VENUE_PAIRS = ({"small", "mezzrow"},)
 DISTINCT_PIN_DEG = 0.004
 
 
+@lru_cache(maxsize=None)
+def _squashed_venue(venue_low):
+    return re.sub(r"[^a-z0-9]", "", re.sub(r"\(.*?\)", "", venue_low))
+
+
 def _distinct_venues(v1_low, v2_low, e1, e2):
     """Two named venues that are plainly different places: no distinctive word in common,
     neither name contains the other, and either a known sister-room pair or both pinned far
@@ -2770,8 +2776,7 @@ def _distinct_venues(v1_low, v2_low, e1, e2):
         return False
     if ("chocolate" in v1_low and "70 scott" in v2_low) or ("chocolate" in v2_low and "70 scott" in v1_low):
         return False
-    sq = lambda t: re.sub(r"[^a-z0-9]", "", re.sub(r"\(.*?\)", "", t))
-    s1, s2 = sq(v1_low), sq(v2_low)
+    s1, s2 = _squashed_venue(v1_low), _squashed_venue(v2_low)
     if not s1 or not s2 or s1 in s2 or s2 in s1:
         return False
     for pair in NEIGHBOR_VENUE_PAIRS:
@@ -2801,22 +2806,34 @@ def _venue_from_address(e):
         e["venue"] = place
 
 
-def _occasion_words_in(e):
-    """A title's words with the holiday spelled one way ("NYE27", "New Years Eve") and the source's own name left out."""
-    words = set(re.findall(r"[a-z]+|[0-9]+", _fold(e.get("name")).replace("'", "").replace("\u2019", "")))
+@lru_cache(maxsize=None)
+def _occasion_words(name, source):
+    words = set(re.findall(r"[a-z]+|[0-9]+", _fold(name).replace("'", "").replace("\u2019", "")))
     if "nye" in words or "years" in words:
         words |= {"new", "year", "eve"}
-    return words - (set(re.findall(r"[a-z]{3,}", _fold(e.get("_source_venue")))) - _PARTY_PLACE_WORDS)
+    return frozenset(words - (set(re.findall(r"[a-z]{3,}", _fold(source))) - _PARTY_PLACE_WORDS))
+
+
+def _occasion_words_in(e):
+    """A title's words with the holiday spelled one way ("NYE27", "New Years Eve") and the source's own name left out."""
+    return _occasion_words(e.get("name"), e.get("_source_venue"))
+
+
+@lru_cache(maxsize=None)
+def _party_venue_words(venue):
+    """The words that name a venue, for _only_occasion_shared."""
+    words = _plain_venue_words(venue) - _PARTY_PLACE_WORDS
+    # "Q.E.D. Astoria" has no word left, but it is a name; "Brooklyn" or "TBA" is not one
+    if not words and set(re.findall(r"[a-z0-9]+", _fold(venue))) - _PARTY_PLACE_WORDS:
+        words = {re.sub(r"[^a-z0-9]", "", _fold(venue))}
+    return frozenset(words)
 
 
 def _only_occasion_shared(e1, e2):
     """Titles at two differently named venues that share only the occasion: "Le Bain NYE '27" and "Common Ground
     NYE 27 NYC" are two parties, however close the two bars are. So are two plain "New Years Eve Party"s, unless
     both are at one spot (a bar's name and its street address)."""
-    vw1, vw2 = (_venue_words(e) - _PARTY_PLACE_WORDS for e in (e1, e2))
-    # "Q.E.D. Astoria" has no word left, but it is a name; "Brooklyn" or "TBA" is not one
-    vw1, vw2 = (vw or {re.sub(r"[^a-z0-9]", "", _fold(e.get("venue")))} if set(re.findall(r"[a-z0-9]+", _fold(e.get("venue")))) - _PARTY_PLACE_WORDS else vw
-                for vw, e in ((vw1, e1), (vw2, e2)))
+    vw1, vw2 = _party_venue_words(e1.get("venue")), _party_venue_words(e2.get("venue"))
     if not vw1 or not vw2 or vw1 & vw2:
         return False
     w1, w2 = _occasion_words_in(e1), _occasion_words_in(e2)
@@ -2850,6 +2867,27 @@ def _fold_near_copies(cards):
         as_link=lambda e: {"venue": _source_display_label(e.get("_source_venue") or "source", e.get("url")), "source": e.get("_source_venue") or "source",
                            "url": e.get("url"), "price": e.get("price"), "name": e.get("name"), "event_venue": e.get("venue")},
     )
+
+
+_MATCH_GENERIC_WORDS = {
+    "the", "at", "in", "of", "and", "new", "york", "nyc", "manhattan", "brooklyn", "queens", "bronx",
+    "theatre", "theater", "tavern", "pub", "bar", "lounge", "brewery",
+    "brewing", "cafe", "café", "center", "hall", "club", "studio", "house", "room",
+    # every library shares these; branches are told apart by their own names
+    "public", "library", "branch", "main", "central", "square", "sq", "arena", "stadium",
+    # markets share these: "Artists & Fleas Williamsburg" is not the "Brooklyn Flea"
+    "flea", "market",
+    # Sour Mouse is not Sugar Mouse, "Old Man Hustle Comedy Club" not "Comedy in Harlem"
+    "mouse", "comedy",
+}
+
+
+@lru_cache(maxsize=None)   # _merge_duplicates asks for every pair of listings on a day
+def _match_words(venue_low):
+    """The words that tell one venue from another, for _merge_duplicates' _venue_match."""
+    # len >= 2: the "s" of "Rudy's" / "Lou's" is not a shared venue word
+    words = {re.sub(r"s$", "", w) for w in re.findall(r"\w+", _mark_street_words(venue_low)) if len(w) >= 2} - _MATCH_GENERIC_WORDS
+    return frozenset(words - _WEAK_VENUE_WORDS or words)
 
 
 def _merge_duplicates(events, word_freq=None):
@@ -2984,21 +3022,7 @@ def _merge_duplicates(events, word_freq=None):
             return True
         if v1_low == v2_low:
             return True
-        generic_vwords = {
-            "the", "at", "in", "of", "and", "new", "york", "nyc", "manhattan", "brooklyn", "queens", "bronx",
-            "theatre", "theater", "tavern", "pub", "bar", "lounge", "brewery",
-            "brewing", "cafe", "café", "center", "hall", "club", "studio", "house", "room",
-            # every library shares these; branches are told apart by their own names
-            "public", "library", "branch", "main", "central", "square", "sq", "arena", "stadium",
-            # markets share these: "Artists & Fleas Williamsburg" is not the "Brooklyn Flea"
-            "flea", "market",
-            # Sour Mouse is not Sugar Mouse, "Old Man Hustle Comedy Club" not "Comedy in Harlem"
-            "mouse", "comedy",
-        }
-        # len >= 2: the "s" of "Rudy's" / "Lou's" is not a shared venue word
-        w1 = {re.sub(r"s$", "", w) for w in re.findall(r"\w+", _mark_street_words(v1_low)) if len(w) >= 2} - generic_vwords
-        w2 = {re.sub(r"s$", "", w) for w in re.findall(r"\w+", _mark_street_words(v2_low)) if len(w) >= 2} - generic_vwords
-        w1, w2 = (w - _WEAK_VENUE_WORDS or w for w in (w1, w2))
+        w1, w2 = _match_words(v1_low), _match_words(v2_low)
         if w1 and w2 and (w1 & w2):
             return True
         if e1 and e2:
