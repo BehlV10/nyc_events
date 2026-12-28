@@ -117,6 +117,62 @@ class TestWeeksOfMonth(unittest.TestCase):
         self.assertFalse(typed & {"Phoenix Bar", "The Stonewall Inn"})
         self.assertTrue({"Phoenix Bar (own page)", "The Stonewall Inn (own weekly nights)"} <= {d["name"] for d in S.DIRECT_CALENDARS})
 
+    def test_threes_brewing_skips_cancelled_date_only(self):
+        from unittest import mock
+
+        class MockDec28(datetime):
+            @classmethod
+            def now(cls, tz=None):
+                return datetime(2026, 12, 28, 12, 0, tzinfo=tz)
+
+        html = """
+        <section class="day">
+          <h3>Monday, December 28</h3>
+          <a class="ev" href="/events/scott-free-trivia-in-the-main-bar-2026-12-28">
+            <span class="evname">&quot;Scott Free&quot; Trivia in the Main Bar</span>
+            <span class="evtime">7:30pm to 10pm &middot; Gowanus</span>
+          </a>
+        </section>
+        <section class="day">
+          <h3>Monday, January 4</h3>
+          <a class="ev" href="/events/scott-free-trivia-in-the-main-bar-2027-01-04">
+            <span class="evname">&quot;Scott Free&quot; Trivia in the Main Bar</span>
+            <span class="evtime">7:30pm to 10pm &middot; Gowanus</span>
+          </a>
+        </section>
+        """
+        orig_dt = S.datetime
+        try:
+            S.datetime = MockDec28
+            with mock.patch.object(S, "fetch_soup", return_value=S.BeautifulSoup(html, "html.parser")):
+                evs = S.scrape_threes_brewing("https://events.threesbrewing.com/events", S.UA_CHROME)
+        finally:
+            S.datetime = orig_dt
+        dates = [datetime.fromisoformat(e["date"]).astimezone(S.EASTERN).date() for e in evs]
+        self.assertNotIn(date(2026, 12, 28), dates)
+        self.assertIn(date(2027, 1, 4), dates)
+
+    def test_good_fork_pub_weekly_trivia_skips_jan_4(self):
+        class MockDec28(datetime):
+            @classmethod
+            def now(cls, tz=None):
+                return datetime(2026, 12, 28, 12, 0, tzinfo=tz)
+
+        orig_dt = S.datetime
+        try:
+            S.datetime = MockDec28
+            res = S._expand_manual_recurring(weeks=4)
+        finally:
+            S.datetime = orig_dt
+        good_fork = next((v for v in res if v["venue"] == "The Good Fork Pub"), None)
+        self.assertIsNotNone(good_fork)
+        dts = [datetime.fromisoformat(e["date"]).astimezone(S.EASTERN) for e in good_fork["events"]]
+        dates = {dt.date() for dt in dts}
+        self.assertIn(date(2026, 12, 28), dates)
+        self.assertNotIn(date(2027, 1, 4), dates)
+        self.assertIn(date(2027, 1, 11), dates)
+        self.assertTrue(all((dt.hour, dt.minute) == (19, 30) for dt in dts))
+
 
 if __name__ == "__main__":
     unittest.main()

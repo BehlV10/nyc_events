@@ -6872,6 +6872,7 @@ def scrape_threes_brewing(url, ua):
     soup = fetch_soup(url, ua=ua)
     origin = "{0.scheme}://{0.netloc}".format(urlparse(url))
     today = datetime.now(EASTERN).date()
+    rec_exc = {**_load_recurring_exceptions(), "us_holiday_blackout": False}
     events = []
     for sec in soup.select("section.day"):
         h3 = sec.find("h3")
@@ -6900,11 +6901,14 @@ def scrape_threes_brewing(url, ua):
             if loc_key not in _THREES_LOCATIONS:
                 continue
             venue_name, addr = _THREES_LOCATIONS[loc_key]
+            clean_title = html.unescape(title)
+            if _is_recurring_cancelled(d, venue_name, clean_title, exceptions=rec_exc):
+                continue
             hour, minute = _parse_12h_time(t_txt, default=(19, 0))
             dt = datetime(d.year, d.month, d.day, hour, minute, tzinfo=EASTERN).astimezone(timezone.utc)
             href = (a.get("href") or "").strip()
             ev_url = f"{origin}{href}" if href.startswith("/") else (href or url)
-            low = title.lower()
+            low = clean_title.lower()
             if "trivia" in low or "quiz" in low:
                 cat = "gaming"
             elif "comedy" in low or "stand-up" in low or "standup" in low:
@@ -6914,7 +6918,7 @@ def scrape_threes_brewing(url, ua):
             else:
                 cat = "community"
             events.append({
-                "name": html.unescape(title),
+                "name": clean_title,
                 "date": dt.isoformat(),
                 "url": ev_url,
                 "venue": venue_name,
@@ -18226,6 +18230,11 @@ MANUAL_RECURRING_EVENTS = [
     # Black Rabbit (91 Greenpoint Ave): weekly Nerd Alert! Trivia every Tuesday at 8 PM (no cover)
     ("Black Rabbit", "https://blackrabbitbar.com/", "gaming", [
         ("Nerd Alert! Trivia at Black Rabbit", "https://blackrabbitbar.com/", 1, 20, 0, "Free"),
+    ]),
+    # The Good Fork Pub (391 Van Brunt St, Red Hook): weekly Monday trivia at 7:30 PM
+    # (confirmed by phone 2026-12-28; goodfork.com has no events calendar; off Jan 4, 2027)
+    ("The Good Fork Pub", "https://www.goodfork.com/", "gaming", [
+        ("Monday Trivia Night at The Good Fork Pub", "https://www.goodfork.com/", 0, 19, 30, None, None, ["2027-01-04"]),
     ]),
 
     # theearinn.com/music-schedule. Its Wednesday bands play some weeks only, so they aren't typed in here.
