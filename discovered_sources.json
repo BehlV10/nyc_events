@@ -2504,6 +2504,16 @@
       "check": "Second look at the citywide sweep"
     },
     {
+      "name": "New Museum (own calendar)",
+      "venue": "New Museum",
+      "url": "https://www.newmuseum.org/events/",
+      "scraper": "new_museum",
+      "kwargs": {},
+      "default_category": "art",
+      "added": "2026-12-28",
+      "check": "Weekly source check: five January talks, screenings and a studio, dates and hours as on its page"
+    },
+    {
       "name": "The Africa Center (own calendar)",
       "venue": "The Africa Center",
       "url": "https://theafricacenter.org/programs",
@@ -3113,6 +3123,11 @@
     }
   ],
   "excluded": [
+    {
+      "url": "https://bossanovacivicclub.com/",
+      "from_website": "https://bossanovacivicclub.com/",
+      "reason": "the club's old address, a gambling page since December 2026"
+    },
     {
       "url": "https://www.metlifestadium.com/events",
       "from_website": "https://www.metlifestadium.com/",
