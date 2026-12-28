@@ -26,9 +26,11 @@ def ours(i, when=DAY, **kw):
     return {"name": "Show", "url": f"https://www.eventbrite.com/e/show-tickets-{i}?aff=x", "date": when.isoformat(), **kw}
 
 
-def run(events, answers, source="DoNYC Citywide"):
+def run(events, answers, source="DoNYC Citywide", editions=None):
     r = [{"venue": source, "events": events}]
-    n = c.apply(r, {a["id"]: c.facts(a) for a in answers})
+    if editions is None:   # looked up: the organizer has nothing that day
+        editions = {f"{a['id']}|{S._parse_iso(e['date']).astimezone(S.EASTERN).date()}": "" for a in answers for e in events}
+    n = c.apply(r, {a["id"]: c.facts(a) for a in answers}, editions)
     return r[0]["events"], n
 
 
@@ -53,6 +55,21 @@ class Apply(unittest.TestCase):
         self.assertEqual(([S._parse_iso(e["date"]) for e in kept], n["moved"], n["over"]), ([later], 1, 1))
         kept, _ = run([ours("100000001"), ours("100000001", later)], [eb("100000001", later)])
         self.assertEqual(len(kept), 1)   # its real day is listed already
+
+    def test_the_right_edition_of_a_weekly_night(self):
+        old, new, key = eb("100000001", DAY - timedelta(days=28)), eb("100000009", DAY + timedelta(hours=1), lo=10), f"100000001|{DAY.date()}"
+        (e,), n = run([ours("100000001")], [old, new], "AllEvents NYC", {key: "100000009"})
+        self.assertEqual((e["url"], e["price"], S._parse_iso(e["date"]), n["relinked"]), ("https://www.eventbrite.com/e/100000009", "$10", DAY + timedelta(hours=1), 1))
+        off = eb("100000009", DAY, code="event_cancelled", sale="sales_ended")
+        self.assertEqual(run([ours("100000001")], [old, off], "AllEvents NYC", {key: "100000009"})[0], [])
+        (e,), _ = run([ours("100000001")], [old], "AllEvents NYC", {})   # not looked up: untouched
+        self.assertEqual((S._parse_iso(e["date"]), "100000001" in e["url"]), (DAY, True))
+
+    def test_pick_edition(self):
+        def ev(i, text, day):
+            return {"id": i, "name": {"text": text}, "start": {"local": f"{day:%Y-%m-%d}T20:00:00"}}
+        evs = [ev("1", "Trivia Night", DAY), ev("2", "Karaoke Tremendous", DAY + timedelta(days=7)), ev("3", "KARAOKE TREMENDOUS", DAY)]
+        self.assertEqual((c.pick_edition(evs, "Karaoke Tremendous", DAY.date()), c.pick_edition(evs[:2], "Karaoke Tremendous", DAY.date())), ("3", ""))
 
     def test_a_series_link_says_nothing_about_one_date(self):
         (e,), _ = run([ours("100000001", price="$5")], [eb("100000001", DAY - timedelta(days=200), lo=9, series="100000001")])
