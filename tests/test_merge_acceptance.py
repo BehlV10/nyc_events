@@ -31,6 +31,64 @@ def _merge(events):
     return T._merge_duplicates(events, T.title_word_freq(events))
 
 
+class AnotherVenuesListing(unittest.TestCase):
+    """A Bay Ridge bar's party was posted as a Yorkville one: it had taken a comedy club's pin and price."""
+    COMIC_STRIP = dict(venue="The Comic Strip (Comic Strip Live) (New York)", price="$28.33", lat=40.774819, lng=-73.953569,
+                       address="1568 2nd Avenue, New York City, New York 10028, United States")
+
+    def _both_orders(self, a, b):
+        for pair in ((a, b), (b, a)):
+            yield {c["name"]: c for c in _merge([dict(x) for x in pair])}
+
+    def test_a_weekday_is_not_a_title(self):
+        comic = dict(self.COMIC_STRIP)
+        show = _ev("Thank Comedy It's Friday @ Comic Strip Live", "Dice.fm NYC", comic.pop("venue"), _day_at(4, 22), category="comedy", **comic)
+        # A bar nobody has pinned, so only the names can tell the two places apart
+        party = _ev("Friday Night Fever", "Posh NYC", "Molly Example's", _day_at(4, 21), category="party", price=None)
+        for cards in self._both_orders(party, show):
+            self.assertEqual(len(cards), 2)
+            self.assertIsNone(cards["Friday Night Fever"].get("lat"))
+            self.assertIsNone(cards["Friday Night Fever"].get("price"))
+
+    def test_date_heads(self):
+        for head in ("friday", "wednesday night", "saturdays", "january 1st", "december 31"):
+            self.assertTrue(T._is_generic_head(head), head)
+        for head in ("1776", "friday night fever", "thursday club", "hamilton"):
+            self.assertFalse(T._is_generic_head(head), head)
+
+    def test_the_start_of_a_title_at_two_named_venues(self):
+        a = _ev("Mulchfest", "Van Cortlandt Park Alliance", "Van Cortlandt Park", _day_at(3, 10), category="outdoors")
+        b = _ev("Mulchfest 2027 \u2013 Day 1", "DoNYC Citywide", "McGolrick Park", _day_at(3, 10), category="outdoors")
+        for cards in self._both_orders(a, b):
+            self.assertEqual(len(cards), 2)
+
+    def test_the_start_of_a_title_still_merges_when_one_side_names_no_venue(self):
+        a = _ev("Zarna Garg at Beacon Theatre", "Beacon Theatre", "Beacon Theatre", _day_at(3, 19), category="comedy")
+        b = _ev("Zarna Garg Tickets", "AllEvents NYC (by topic)", "New York, N.Y.", _day_at(3, 19), category="comedy")
+        for cards in self._both_orders(a, b):
+            self.assertEqual(len(cards), 1)
+
+    def test_one_title_at_two_named_venues_lends_no_pin_or_price(self):
+        a = _ev("Zebra Quartz Social", "Posh NYC", "Molly Example's", _day_at(3, 21), category="party", price=None)
+        b = _ev("Zebra Quartz Social", "Dice.fm NYC", "Quibble Annex", _day_at(3, 21), category="party", price="$28", lat=40.7748, lng=-73.9536)
+        for card in _merge([dict(a), dict(b)]):
+            if card["venue"] == "Molly Example's":
+                self.assertIsNone(card.get("lat"))
+                self.assertIsNone(card.get("price"))
+
+    def test_a_generic_title_at_two_named_venues(self):
+        a = _ev("New Years Eve Party", "The Ditty (own calendar)", "The Ditty", _day_at(3, 21), category="party", price=None)
+        b = _ev("NEW YEARS EVE PARTY", "Posh NYC", "Warehouse", _day_at(3, 21), category="party", price="$20+")
+        for order in ((a, b), (b, a)):
+            cards = {c["venue"]: c for c in _merge([dict(x) for x in order])}
+            self.assertEqual(set(cards), {"The Ditty", "Warehouse"})
+            self.assertIsNone(cards["The Ditty"].get("price"))
+
+    def test_kitty_kiernans_is_in_bay_ridge(self):
+        geo = T.resolve_event_geo({"venue": "Kitty Kiernans", "_source_venue": "Posh NYC"})
+        self.assertEqual(geo["neighborhood"], "Bay Ridge")
+
+
 class SameEventMerges(unittest.TestCase):
     def test_the_label_shows_the_time_the_card_is_sorted_by(self):
         """Le Poisson Rouge says 7:30; SeatGeek and Songkick say 6:30 (doors). The card sorted at

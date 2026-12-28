@@ -1037,6 +1037,8 @@ VENUE_COORDINATES: Dict[str, Tuple[float, float, str, str, str]] = {
     "buunni coffee haven plaza": (40.84276, -73.94261, "Washington Heights", "711 W 168th St, New York, NY 10032", "Buunni Coffee - Haven Plaza"),
     "lithos mediterranean cuisine": (40.70576, -74.00508, "Financial District", "151 Maiden Ln, New York, NY 10038", "Lithos Mediterranean Cuisine"),
     "noble maritime collection": (40.64405, -74.10176, "Staten Island", "1000 Richmond Terrace, Staten Island, NY 10301", "Noble Maritime Collection"),
+    "kitty kiernans": (40.61527, -74.03414, "Bay Ridge", "9715 3rd Ave, Brooklyn, NY 11209", "Kitty Kiernans"),
+    "kitty kiernan's": (40.61527, -74.03414, "Bay Ridge", "9715 3rd Ave, Brooklyn, NY 11209", "Kitty Kiernans"),
     "delia's lounge & restaurant": (40.61883, -74.03329, "Bay Ridge", "9224 3rd Ave, Brooklyn, NY 11209", "Delia's Lounge & Restaurant"),
     "delias lounge": (40.61883, -74.03329, "Bay Ridge", "9224 3rd Ave, Brooklyn, NY 11209", "Delia's Lounge & Restaurant"),
     "the red doors": (40.57582, -73.97995, "Coney Island", "1205 Surf Ave, Brooklyn, NY 11224", "The Red Doors"),

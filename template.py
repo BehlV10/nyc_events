@@ -1609,8 +1609,20 @@ _PARTY_PLACE_WORDS = _OCCASION_WORDS | {
     "venue", "warehouse"}
 
 
+# "Thank Comedy It's Friday @ Comic Strip Live" comes down to "friday", which is no event's name: it took in a
+# bar's "Friday Night Fever" in Brooklyn, and "Wednesday at Animal" eight other places' Wednesdays.
+_DATE_HEAD_RE = re.compile(
+    r"(?:(?:mon|tues|wednes|thurs|fri|satur|sun)days?|today|tonight|tomorrow|weekend|morning|afternoon|evening"
+    r"|january|february|march|april|may|june|july|august|september|october|november|december"
+    r"|jan|feb|mar|apr|jun|jul|aug|sept?|oct|nov|dec|\d{1,2}(?:st|nd|rd|th))")
+
+
 def _is_generic_head(head):
-    return head in GENERIC_HEADS or not (set(head.split()) - _OCCASION_WORDS)
+    words = set(head.split()) - _OCCASION_WORDS
+    dates = {w for w in words if _DATE_HEAD_RE.fullmatch(w)}
+    if dates:  # "january 1", but not the musical "1776"
+        words = {w for w in words - dates if not w.isdigit()}
+    return head in GENERIC_HEADS or not words
 
 
 GENERIC_DESCRIPTOR_PREFIXES = {
@@ -1959,6 +1971,24 @@ def _same_physical_venue(e1, e2):
     if g1 and g2:
         return abs(g1["lat"] - g2["lat"]) < 0.0015 and abs(g1["lng"] - g2["lng"]) < 0.0015
     return False
+
+
+_CITY_ONLY_RE = re.compile(r"(?:new|york|ny|nyc|n|y|city|usa|us|manhattan|brooklyn|queens|bronx|the|staten|island|tba|tbd|various|locations?|\W)*", re.I)
+
+
+def _venue_not_named(e):
+    """True when a listing doesn't name its place: hidden, "New York, N.Y.", or just a street address."""
+    v = (e.get("venue") or "").strip()
+    return bool(e.get("_venue_unknown") or re.match(r"\d", v) or _CITY_ONLY_RE.fullmatch(v))
+
+
+def _may_share_place(e1, e2):
+    """False for two listings that each name a venue, with nothing to say it is the same one. A citywide feed's
+    listing can still be merged on its title, but its pin and price then belong to somewhere else."""
+    if _venue_not_named(e1) or _venue_not_named(e2) or _same_physical_venue(e1, e2):
+        return True
+    s1, s2 = _squashed_venue((e1.get("venue") or "").lower()), _squashed_venue((e2.get("venue") or "").lower())
+    return bool(s1) and s1 == s2  # "St Marks Comedy Club" / "St. Marks Comedy Club (New York, NY)": no distinctive word
 
 
 _RSVP_HOSTS = ("lu.ma", "luma.com", "eventbrite.", "meetup.com", "partiful.com", "heylo.com",
@@ -3085,6 +3115,8 @@ def _merge_duplicates(events, word_freq=None):
             for cand in seen_exact[full]:
                 if _is_different_show(e, cand):
                     continue
+                if _is_generic_head(full) and not _may_share_place(e, cand):
+                    continue  # "New Years Eve Party" at The Ditty and at a warehouse are two parties
                 is_gen_c = _is_generic_feed(cand) or _is_aggregator_source(cand.get("_source_venue"))
                 if (is_gen_e and is_gen_c) or not _far_apart(e, cand):
                     match = cand
@@ -3110,7 +3142,9 @@ def _merge_duplicates(events, word_freq=None):
                 if _venue_match(venue, c_venue, e, cand) and not _is_different_show(e, cand):
                     cand_head = _cached_head(cand)
                     if cand_head and not _is_generic_head(cand_head):
-                        if (cand_head.startswith(head) or head.startswith(cand_head)) and min(len(head), len(cand_head)) >= 6:
+                        # Never between two named venues: "Trivia Night" at one bar, "Trivia Night at AVO TACO"
+                        if (cand_head.startswith(head) or head.startswith(cand_head)) and min(len(head), len(cand_head)) >= 6 \
+                                and _may_share_place(e, cand):
                             match = cand
                             break
                         # Looser containment / shared two-word prefix only at the same physical
@@ -3266,6 +3300,7 @@ def _merge_duplicates(events, word_freq=None):
                     break
 
         if match:
+            same_place = _may_share_place(e, match)  # before the card's venue can change below
             # Every start time the merged listings give; the card shows the others next to its own.
             seen = match.setdefault("_times_seen", [])
             for t in (_event_local_time(match), _event_local_time(e)):
@@ -3402,7 +3437,7 @@ def _merge_duplicates(events, word_freq=None):
                 take_price = e_rank > m_rank
             else:
                 take_price = bool(e.get("price")) and (not match.get("price") or new_prio > cur_prio)
-            if take_price:
+            if take_price and (same_place or new_prio > cur_prio):  # or the card is now that listing's
                 free_claim = bool(re.search(r"\bfree\b|^\$?0(\.00)?$", str(e["price"]).strip(), re.I))
                 # A free Meetup/RSVP listing for a group outing doesn't make a ticketed show free.
                 if not (free_claim and _TICKET_SELLER_RE.search(match.get("url") or "")):
@@ -3411,7 +3446,8 @@ def _merge_duplicates(events, word_freq=None):
                     _copy_availability(e, match)  # whether it's sold out comes with the price it belongs to
             if e.get("sold_out") and not match.get("sold_out") and not match.get("price"):
                 _copy_availability(e, match)
-            if (not match.get("lat") or not match.get("lng")) and e.get("lat") and e.get("lng"):
+            if (not match.get("lat") or not match.get("lng")) and e.get("lat") and e.get("lng") \
+                    and (same_place or match.get("venue") == e.get("venue")):
                 match["lat"] = e["lat"]
                 match["lng"] = e["lng"]
             if (not match.get("category") or match.get("category") in ("other", "community")) and e.get("category") and e.get("category") not in ("other", "community"):
