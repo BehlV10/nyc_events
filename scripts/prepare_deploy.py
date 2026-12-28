@@ -63,6 +63,7 @@ PRIVATE_FILES = [
     "featured_images.json",
     "market_images.json",
     "film_posters.json",
+    "song_previews.json",
     "camps.json",
     "canary_events.json",
     "venue_info.json",
