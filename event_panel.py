@@ -55,9 +55,9 @@ CSS = r"""
   .ev-pv-meta span { font-size:13px; color:var(--muted); }
   .ev-pv-bar { height:3px; margin-top:6px; border-radius:2px; background:var(--border); overflow:hidden; }
   .ev-pv-bar i { display:block; height:100%; width:0; background:var(--accent); }
-  .ev-panel .ev-pv-from { flex:1 0 100%; display:flex; flex-wrap:wrap; align-items:center; gap:2px 10px; margin:0; font-size:12px; color:var(--muted); }
+  .ev-panel .ev-pv-from { flex:1 0 100%; display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; margin:0; font-size:12px; color:var(--muted); }
   .ev-pv-from a { display:inline-flex; align-items:center; min-height:32px; color:var(--accent); font-size:13px; font-weight:600; }
-  .ev-pv-from img { display:block; height:32px; }
+  .ev-pv-from img { display:block; width:auto; height:32px; }
   .ev-panel .ev-about { margin-top:12px; overflow-wrap:anywhere; }
   .ev-map { width:100%; height:180px; border-radius:10px; overflow:hidden; background:var(--bg); isolation:isolate; }
   .ev-pin { background:none; border:0; filter:drop-shadow(0 2px 3px rgba(0,0,0,.45)); }

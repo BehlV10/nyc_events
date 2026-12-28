@@ -1,6 +1,7 @@
 """The 30-second song in a music event's details: song_preview.py finds it, event_panel.py shows and plays it."""
 import json
 import os
+import re
 import shutil
 import subprocess
 import tempfile
@@ -55,6 +56,17 @@ class SongPreviewTest(unittest.TestCase):
     def test_the_link_is_filled_in(self):
         self.assertIn(song_preview.LINK, event_panel.JS)
         self.assertNotIn("__APPLE__", event_panel.JS)
+
+    def test_apples_badge(self):
+        """Its own picture, at least 30 pixels high and not stretched, with the credit line on /terms/."""
+        with open(os.path.join(ROOT, song_preview.BADGE), "rb") as f:
+            head = f.read(24)
+        self.assertEqual(head[:8], b"\x89PNG\r\n\x1a\n")
+        wide, high = int.from_bytes(head[16:20], "big"), int.from_bytes(head[20:24], "big")
+        shown = [int(n) for n in re.findall(r'(?:width|height)="(\d+)"', song_preview.LINK)]
+        self.assertGreaterEqual(shown[1], 30)
+        self.assertAlmostEqual(shown[0] / shown[1], wide / high, delta=0.02)
+        self.assertIn("Apple and Apple Music are trademarks of Apple Inc.", policy_pages._terms_main())
 
     def run_js(self, code, *args):
         node = shutil.which("node")
