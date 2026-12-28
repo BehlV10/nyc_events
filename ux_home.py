@@ -1251,6 +1251,7 @@ HOME_JS = event_panel.JS + r"""
         paid: !!price && !li.dataset.free && !li.classList.contains('soldout'), cal: !!li.querySelector('.cal-btn'),
         slug: li.dataset.e || '', sharePage: !!li.dataset.sp, pic: !!li.dataset.pic, night: +li.dataset.night || 0, about: desc ? desc.textContent : '',
         altHTML: alt ? alt.innerHTML : '', whereHTML: (venue ? venue.outerHTML : '') + (hood ? ` ${hood.outerHTML}` : ''), noteHTML: note ? note.outerHTML : '', hosts: JSON.parse(li.dataset.h || '[]'),
+        cat: li.dataset.cat || '',
       };
     }
     eventPanel({
