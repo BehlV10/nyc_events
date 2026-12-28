@@ -1796,6 +1796,11 @@
   "tmdb": true,
   "url": "https://image.tmdb.org/t/p/w342/2w09J0KUnVtJvqPYu8N63XjAyCR.jpg"
  },
+ "film screening design for living": {
+  "checked": "2026-12-28",
+  "tmdb": true,
+  "url": "https://image.tmdb.org/t/p/w342/h0T4FHsY51IccSGqGfaoYsd7hyx.jpg"
+ },
  "film screening europa 51": {
   "checked": "2026-12-26",
   "tmdb": true,
@@ -1910,6 +1915,11 @@
   "tmdb": true,
   "url": "https://image.tmdb.org/t/p/w342/FBxuoLRD3Biyul14unT5m3PYNS.jpg"
  },
+ "film screening uzhmuri": {
+  "checked": "2026-12-28",
+  "tmdb": true,
+  "url": ""
+ },
  "film screening wildwood the new parkway theater": {
   "checked": "2026-12-23",
   "tmdb": true,
@@ -1969,6 +1979,11 @@
  },
  "film you can see everything now playing tech founder elizabeth holmes invites nathan fielder to film her before she s sent to prison": {
   "checked": "2026-12-22",
+  "tmdb": true,
+  "url": ""
+ },
+ "filmabend": {
+  "checked": "2026-12-28",
   "tmdb": true,
   "url": ""
  },
@@ -2543,6 +2558,11 @@
  },
  "interviewing for film tv bpl": {
   "checked": "2026-11-29",
+  "url": ""
+ },
+ "irl movie club the drug in our pocket": {
+  "checked": "2026-12-28",
+  "tmdb": true,
   "url": ""
  },
  "iron boy": {
