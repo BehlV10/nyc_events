@@ -14310,16 +14310,61 @@ def scrape_jsonld_months(url, ua, months=2):
     base = url.rstrip("/")
     urls = [base] + [f"{base}/{y}-{m:02d}" for (y, m) in _next_months(months)[1:]]
     events = _dedupe_future(_fetch_many(urls, lambda u: scrape_jsonld(u, ua), workers=3))
-    fee_note = "Note: ~$7 ticket fee + $20 food/drink minimum per person in showroom."
+    cutoff = datetime.now(timezone.utc) + timedelta(days=14)
+    nycc_near = []
     for e in events:
         if e.get("price") == "Free":
             e["price"] = None
         if "newyorkcomedyclub.com" in (e.get("url") or "").lower():
-            if e.get("price") and "fee" not in e["price"].lower():
-                e["price"] = f"{e['price']} (+ ~$7 fee & $20 min)"
-            desc = (e.get("description") or "").strip()
-            if "minimum" not in desc.lower():
-                e["description"] = f"{desc} {fee_note}".strip() if desc else fee_note
+            try:
+                dt = datetime.fromisoformat((e.get("date") or "").replace("Z", "+00:00"))
+                if dt <= cutoff:
+                    nycc_near.append(e)
+            except ValueError:
+                pass
+
+    def _enrich_nycc(ev):
+        try:
+            soup = fetch_soup(ev["url"], ua)
+            if not soup:
+                return
+            txt = " ".join(soup.get_text(" ", strip=True).split())
+            tiers = [
+                (float(tot), float(base), float(fee))
+                for tot, base, fee in re.findall(r"\$(\d+\.\d{2})\s+\$(\d+\.\d{2})\s*\+\s*\$(\d+\.\d{2})\s*fee", txt)
+            ]
+            if tiers:
+                tot, base, fee = min(tiers)
+                base_s = f"${base:.0f}" if base.is_integer() else f"${base:.2f}"
+                ev["price"] = f"${tot:.2f} + $20 min"
+                note = f"Tickets from ${tot:.2f} ({base_s} + ${fee:.2f} fee) + $20 food/drink minimum per person in showroom."
+                desc = (ev.get("description") or "").strip()
+                if "minimum" not in desc.lower():
+                    ev["description"] = f"{desc} {note}".strip() if desc else note
+                return
+            if re.search(r"\b(sold out|join waitlist|waitlist)\b", txt, re.I):
+                ev["sold_out"] = True
+        except Exception:
+            return
+
+    if nycc_near:
+        with ThreadPoolExecutor(max_workers=6) as pool:
+            list(pool.map(_enrich_nycc, nycc_near))
+
+    fallback_note = "Note: ~$7 ticket fee + $20 food/drink minimum per person in showroom."
+    for e in events:
+        if "newyorkcomedyclub.com" not in (e.get("url") or "").lower():
+            continue
+        p_str = e.get("price") or ""
+        if p_str and "min" not in p_str.lower():
+            m = re.search(r"\$(\d+(?:\.\d{2})?)", p_str)
+            if m:
+                base = float(m.group(1))
+                tot = round(base + 4.76 + 0.087 * base, 2)
+                e["price"] = f"${tot:.2f} + $20 min"
+        desc = (e.get("description") or "").strip()
+        if "minimum" not in desc.lower():
+            e["description"] = f"{desc} {fallback_note}".strip() if desc else fallback_note
     return events
 
 
