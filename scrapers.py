@@ -2685,19 +2685,26 @@ def _lookup_guide_organizers(results, ua=None, path=None, limit=None, details=No
 DISCOVERED_ORGANIZERS_PATH = os.path.join(CACHE_DIR, "_eventbrite_discovered_organizers.json")
 DISCOVER_NEW_PER_RUN = 25
 DISCOVER_MAX_TRACKED = 400
+DISCOVER_READS_PER_RUN = 60       # followed organizers read again per run, longest unread first; the rest keep their saved list
 DISCOVER_REJECT_TTL = 30 * 86400
 
 
 def _discover_eventbrite_organizers(results, details_path=None, path=None, scrape=None, max_new=None, max_total=None,
-                                    tracked=None, sleep=time.sleep, guide_path=None):
+                                    tracked=None, sleep=time.sleep, guide_path=None, saved=None, max_reads=None):
     """Follow the organizers behind Eventbrite events we saw through other sources (AllEvents, guides): once an
     organizer has 2+ upcoming NYC events it is read directly from then on, in this and later runs
     (the file lives in the cached venue folder), without anyone editing eventbrite_organizers.json.
     `scrape(v)` runs one source (default _scrape_one) and returns its result dict; results gain one
-    entry per tracked discovered organizer. Rejected organizers are not retried for 30 days."""
+    entry per tracked discovered organizer. Rejected organizers are not retried for 30 days.
+
+    At most `max_reads` followed organizers are read again per run, and none past the run's soft deadline;
+    `saved(v)` gives the others' last good copy. On Dec 27, 2026 reading all 225, one at a time, took 15 minutes
+    after the deadline had passed, and both of that day's scrapes hit the job's time limit before publishing."""
     details_path = details_path or EVENTBRITE_EVENTS_PATH
     path = path or DISCOVERED_ORGANIZERS_PATH
+    saved = saved or (lambda v: _scrape_one(v, allow_live=False))
     scrape = scrape or _scrape_one
+    max_reads = DISCOVER_READS_PER_RUN if max_reads is None else max_reads
     max_new = DISCOVER_NEW_PER_RUN if max_new is None else max_new
     max_total = DISCOVER_MAX_TRACKED if max_total is None else max_total
     now = time.time()
@@ -2773,12 +2780,23 @@ def _discover_eventbrite_organizers(results, details_path=None, path=None, scrap
         else:
             found[oid] = {"status": "rejected", "ts": now}
 
-    live = 0
-    for oid in kept:
+    def _last_read(oid):
+        name = _source(oid, found[oid].get("name"), None)["name"]
+        return max((_load_venue_cache(name, max_age=None) or {}).get("ts", 0), found[oid].get("tried", 0))
+
+    live = reads = 0
+    for oid in sorted(kept, key=_last_read):
         rec = found[oid]
-        res = scrape(_source(oid, rec.get("name"), rec.get("category")))
-        if not res.get("cached"):
-            sleep(EVENTBRITE_API_GAP)  # a live fetch: keep to the Eventbrite lane's pace
+        source = _source(oid, rec.get("name"), rec.get("category"))
+        if reads >= max_reads or _past_run_deadline():
+            res = saved(source)
+        else:
+            res = scrape(source)
+            if not res.get("cached") or res.get("error") or res.get("fallback"):
+                reads += 1
+                rec["tried"] = now  # an empty or failed read isn't saved: it goes to the back of the line all the same
+            if not res.get("cached"):
+                sleep(EVENTBRITE_API_GAP)  # a live fetch: keep to the Eventbrite lane's pace
         if res.get("events") and not _hold(oid, rec.get("name") or res.get("venue"), res["events"]):
             results.append(res)
             live += len(res["events"])
@@ -2788,7 +2806,7 @@ def _discover_eventbrite_organizers(results, details_path=None, path=None, scrap
     except OSError:
         pass
     tracked_now = sum(1 for oid in kept if found[oid].get("status") == "ok")
-    print(f"Eventbrite organizers followed from AllEvents: {added} new of {tried} tried; {tracked_now} tracked, {live} events")
+    print(f"Eventbrite organizers followed from AllEvents: {added} new of {tried} tried; {tracked_now} tracked, {reads} read again, {live} events")
     for line in held:
         print(f"  held for review (looks like a vendor): {line}")
     return added
