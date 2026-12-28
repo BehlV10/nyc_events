@@ -22250,7 +22250,7 @@ DIRECT_CALENDARS = [
     {"name": "Community Bookstore (own calendar)", "url": "https://www.communitybookstore.net/events", "ua": UA_CHROME, "scraper": scrape_bookmanager_events,
      "default_category": "books", "kwargs": {"san": "1210467", "venue": "Community Bookstore", "address": "143 7th Ave, Brooklyn, NY 11215"}},
     {"name": "Hive Mind Books (own calendar)", "url": "https://www.hivemindbooks.com/events", "ua": UA_CHROME, "scraper": scrape_bookmanager_events,
-     "default_category": "books", "kwargs": {"san": "9941495", "venue": "Hive Mind Books", "address": "1519 Decatur St, Ridgewood, NY 11385"}},
+     "default_category": "books", "kwargs": {"san": "9941495", "venue": "Hive Mind Books", "address": "219 Irving Ave, Brooklyn, NY 11237"}},
     {"name": "Book Club Bar (own calendar)", "url": "https://www.bookclubbar.com/events", "ua": UA_CHROME, "scraper": scrape_bookmanager_events,
      "default_category": "books", "kwargs": {"san": "9911545", "venue": "Book Club Bar", "address": "197 E 3rd St, New York, NY 10009"}},
     {"name": "The Mysterious Bookshop (own calendar)", "url": "https://www.mysteriousbookshop.com/events", "ua": UA_CHROME, "scraper": scrape_bookmanager_events,
@@ -24615,8 +24615,9 @@ def _apply_geocodes(results, limit=None, gap=None, cache_path=None):
                     own.append((e, addr))
                 continue
             v = (e.get("venue") or "").strip().lower()
-            if v in venues_geo.VENUE_COORDINATES or re.sub(r"[^\w\s]", "", v).strip() in venues_geo.VENUE_COORDINATES:
-                continue
+            known = venues_geo.VENUE_COORDINATES.get(v) or venues_geo.VENUE_COORDINATES.get(re.sub(r"[^\w\s]", "", v).strip())
+            if known and venues_geo._house_number(e.get("address")) in (None, venues_geo._house_number(known[3])):
+                continue  # another street number may be another branch: resolve_event_geo() compares the two
             addr = nyc_geo.extract_address(f"{e.get('address') or ''} {e.get('venue') or ''}")
             if not addr and not e.get("address"):
                 addr = nyc_geo.bare_street_address(e.get("venue"))

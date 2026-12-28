@@ -1991,6 +1991,120 @@ def _may_share_place(e1, e2):
     return bool(s1) and s1 == s2  # "St Marks Comedy Club" / "St. Marks Comedy Club (New York, NY)": no distinctive word
 
 
+# Two pins farther apart than this are two places, unless one listing has its venue's address wrong.
+ELSEWHERE_KM = 0.25
+# Within this, a campus or a park and a spot in it: "Rose Hill Gym" / "Fordham University"
+SAME_GROUNDS_KM = 0.8
+_ROUTINE_WORDS = frozenset("trivia karaoke yoga zumba bingo salsa bachata tango swing comedy open mic jazz jam dance fitness dj "
+                           "brunch happy hour run running game games board pilates group class stand live show new york musical theater theatre play".split())
+_CITY_WORDS = frozenset("the at in of and new york ny nyc n y city usa us united states county kings".split())
+_BOROUGH_WORDS = frozenset("manhattan brooklyn bklyn queens bronx staten".split())
+
+
+@lru_cache(maxsize=1)
+def _hood_words():
+    """Words that name one branch among several: "Book Club Bar - Bushwick", "Flushing YMCA"."""
+    words = {w for name in nyc_geo.neighborhood_boroughs() for w in re.findall(r"[a-z]{4,}", _fold(name))}
+    return frozenset(words | _BOROUGH_WORDS) - {"park", "hill", "hills", "heights", "island", "city", "side", "village", "square", "center",
+                                                "beach", "east", "west", "north", "south", "upper", "lower", "gardens", "yards", "point",
+                                                "garden", "bridge", "navy", "yard", "terrace", "slope", "place", "town", "bay", "green", "river"}
+
+
+@lru_cache(maxsize=None)
+def _room_words(venue):
+    """All the words of a venue's name but the city's: "Gymnasium (in Lost Battalion Hall)" is not
+    "Gymnasium (St. John's Recreation Center)", while "Hive Mind Books (Brooklyn, NY)" is Hive Mind Books."""
+    v = re.sub(r"\([^()]*\b(?:ny|nyc|new york|n\.y\.)\W*(?:\d{5})?\W*(?:usa)?\W*\)", " ", _fold(venue))
+    return frozenset(re.sub(r"(?<=\w\w)s$", "", w) for w in re.findall(r"[a-z0-9]+", v.replace("'", "").replace("\u2019", ""))) - _CITY_WORDS
+
+
+def _same_named_room(e1, e2):
+    """One venue name inside the other, and the extra words don't name a branch."""
+    r1, r2 = _room_words(e1.get("venue") or ""), _room_words(e2.get("venue") or "")
+    if not r1 or not r2:
+        return False
+    if not (r1 <= r2 or r2 <= r1):
+        s1, s2 = _squashed_venue(_fold(e1.get("venue"))), _squashed_venue(_fold(e2.get("venue")))
+        return s1 == s2 and "(" not in f"{e1.get('venue')}{e2.get('venue')}"
+    return not (r1 ^ r2) & _hood_words()
+
+
+def _own_words(e1, e2):
+    """Words both titles share that say which event it is, not where, when or what kind."""
+    venue = {w for e in (e1, e2) for w in re.findall(r"[a-z0-9]+", _fold(e.get("venue")))}
+    shared = {re.sub(r"s$", "", w) for w in _title_words((e1.get("name") or "").replace("'", "").replace("\u2019", ""))} \
+        & {re.sub(r"s$", "", w) for w in _title_words((e2.get("name") or "").replace("'", "").replace("\u2019", ""))}
+    return {w for w in shared if not _DATE_HEAD_RE.fullmatch(w)} - _OCCASION_WORDS - _SHARED_WORD_STOP - _hood_words() - venue
+
+
+def _more_exact_room(e, card):
+    """e names a branch or a spot the card's venue leaves out ("Book Club Bar - Bushwick" / "Book Club Bar")
+    and is pinned somewhere else, under the same title: e knows where the event is."""
+    r1, r2 = _room_words(card.get("venue") or ""), _room_words(e.get("venue") or "")
+    if not r1 or not r1 < r2 or not (e.get("lat") and e.get("lng")) or e.get("_venue_unknown"):
+        return False
+    g1, g2 = _cached_geo(card), _cached_geo(e)
+    apart = bool(g1 and g2) and max(abs(g1["lat"] - g2["lat"]), abs(g1["lng"] - g2["lng"])) > 0.003
+    return apart and (_one_title(e, card) or _title_key(e.get("name")) == _title_key(card.get("name")))
+
+
+def _one_title(e1, e2):
+    """The same title, or one inside the other, with at least two words of its own: not "Zumba", "Trivia Night"."""
+    if _is_generic_head(re.sub(r"[^a-z0-9]+", " ", _fold(e1.get("name"))).strip()) or _numbers_conflict(e1.get("name"), e2.get("name")):
+        return False
+    w1, w2 = _title_words(e1.get("name")), _title_words(e2.get("name"))
+    place = _hood_words()
+    at = {w for e in (e1, e2) for w in re.findall(r"[a-z]+", _fold(e.get("venue")))}
+    if (w1 ^ w2) & (place - at):
+        return False  # "Singles Night - Williamsburg" / "Singles Night - Astoria"
+    both = {w for w in w1 & w2 if not _DATE_HEAD_RE.fullmatch(w)} - _OCCASION_WORDS - _SHARED_WORD_STOP - place
+    return (w1 <= w2 or w2 <= w1) and len(both) >= 2
+
+
+def _elsewhere(e1, e2):
+    """True for listings in two different places, which no rule may merge: each card's place, price and link would be
+    wrong for the other's event, and that event would vanish. Two places means pins ELSEWHERE_KM apart, or two
+    venue names with nothing in common. A feed can have an address wrong, so the same show still merges when
+      - two sources give one title of its own (not "Yoga"), or one venue name and a telling word both titles share; or
+      - one source gives both one title and one venue name."""
+    g1, g2 = _cached_geo(e1), _cached_geo(e2)
+    if g1 and g2:
+        dlat, dlng = (g1["lat"] - g2["lat"]) * 111.2, (g1["lng"] - g2["lng"]) * 84.3
+        km = (dlat * dlat + dlng * dlng) ** 0.5
+        if km <= ELSEWHERE_KM:
+            # Next-door theaters: "MJ - The Musical" at the Neil Simon, "The Great Gatsby - The Musical" at the Broadway
+            n1, n2 = (_street_number(e.get("address")) or _street_number(g.get("address")) for e, g in ((e1, g1), (e2, g2)))
+            return bool(km > 0.04 and n1 and n2 and n1[0] != n2[0] and not _venue_not_named(e1) and not _venue_not_named(e2)
+                        and not _venue_words(e1) & _venue_words(e2) and not _same_named_room(e1, e2)
+                        and not _own_words(e1, e2) - _ROUTINE_WORDS and _title_key(e1.get("name")) != _title_key(e2.get("name")))
+        if km <= SAME_GROUNDS_KM and not _numbers_conflict(e1.get("name"), e2.get("name")):
+            own = _own_words(e1, e2)
+            if len(own - _ROUTINE_WORDS) >= 2 or _title_key(e1.get("name")) == _title_key(e2.get("name")) and own - _ROUTINE_WORDS:
+                return False
+    else:
+        host = lambda e: _fold(e.get("venue")) == _fold(e.get("_source_venue"))  # an organizer's own name, not a place
+        door1, door2 = (_street_number(e.get("address")) or _street_number(e.get("venue")) for e in (e1, e2))
+        if not (door1 and door2 and door1[0] != door2[0]) and (_may_share_place(e1, e2) or (host(e1) or host(e2))
+                                                                    and (_own_words(e1, e2) or _title_key(e1.get("name")) == _title_key(e2.get("name")))):
+            return False
+    source = lambda e: "nyc parks" if "nyc parks" in _fold(e.get("_source_venue")) else _fold(e.get("_source_venue"))
+    room, title = _same_named_room(e1, e2), _one_title(e1, e2)
+    if room and _title_key(e1.get("name")) == _title_key(e2.get("name")) and _own_words(e1, e2) - _ROUTINE_WORDS:
+        title = True
+    if source(e1) == source(e2) and title and (_more_exact_room(e1, e2) or _more_exact_room(e2, e1)):
+        room = True  # the shop's calendar says "Book Club Bar", its ticket page which one
+    if source(e1) == source(e2):
+        return not (title and (room or _venue_not_named(e1) or _venue_not_named(e2)))
+    if title or not (room and g1 and g2):
+        return not (title or room)
+    hoods = [{w for w in re.findall(r"[a-z]+", _fold(e.get("name"))) if w in _hood_words()} for e in (e1, e2)]
+    if all(hoods) and not hoods[0] & hoods[1]:
+        return True  # "Foodies + New Friends: Brooklyn" / "Foodies + New Friends: Manhattan"
+    said = _own_words(e1, e2)
+    same_room = _room_words(e1.get("venue") or "") == _room_words(e2.get("venue") or "")
+    return not (said - _ROUTINE_WORDS or same_room and said & _ROUTINE_WORDS - {"group", "class", "stand", "live", "show", "new", "york"})
+
+
 _RSVP_HOSTS = ("lu.ma", "luma.com", "eventbrite.", "meetup.com", "partiful.com", "heylo.com",
                "dice.fm", "posh.vip", "ticketmaster.", "seatgeek.com", "axs.com", "tixr.com")
 
@@ -2258,7 +2372,7 @@ def _fold_guide_copies(cards):
             continue
         near = {id(c): c for w in _plain_venue_words(g.get("venue")) for c in by_word.get(w, ())}
         found = [c for c in near.values() if abs((aware(c["_time"]) - aware(g["_time"])).total_seconds()) <= 3600
-                 and (_same_act(g["name"], c["name"]) or _placeholder_at(g, c))]
+                 and (_same_act(g["name"], c["name"]) or _placeholder_at(g, c)) and not _elsewhere(g, c)]
         if len(found) != 1:
             continue
         c = found[0]
@@ -2892,6 +3006,7 @@ def _fold_near_copies(cards):
         cards,
         venue_words=lambda e: _plain_venue_words(e.get("venue")),
         pin=_cached_geo,
+        elsewhere=_elsewhere,
         is_resale=lambda e: _is_resale_link({"venue": e.get("_source_venue"), "url": e.get("url")}),
         rank=lambda e: (tier(e), near_copies.own_listing(e), bool(e.get("price")), bool(e.get("image")), _url_priority(e.get("url"), e.get("_source_venue"))),
         as_link=lambda e: {"venue": _source_display_label(e.get("_source_venue") or "source", e.get("url")), "source": e.get("_source_venue") or "source",
@@ -3105,6 +3220,8 @@ def _merge_duplicates(events, word_freq=None):
                 s_cand = (cand.get("_source_venue") or cand.get("source") or "").lower()
                 s_cur = (e.get("_source_venue") or e.get("source") or "").lower()
                 if s_cand != s_cur or not _is_different_show(e, cand):
+                    if _elsewhere(e, cand):
+                        continue
                     match = cand
                     break
 
@@ -3119,6 +3236,8 @@ def _merge_duplicates(events, word_freq=None):
                     continue  # "New Years Eve Party" at The Ditty and at a warehouse are two parties
                 is_gen_c = _is_generic_feed(cand) or _is_aggregator_source(cand.get("_source_venue"))
                 if (is_gen_e and is_gen_c) or not _far_apart(e, cand):
+                    if _elsewhere(e, cand):
+                        continue
                     match = cand
                     break
 
@@ -3130,6 +3249,8 @@ def _merge_duplicates(events, word_freq=None):
                     continue
                 if _venue_match(venue, c_venue, e, cand):
                     if not _is_different_show(e, cand):
+                        if _elsewhere(e, cand):
+                            continue
                         match = cand
                         break
 
@@ -3145,6 +3266,8 @@ def _merge_duplicates(events, word_freq=None):
                         # Never between two named venues: "Trivia Night" at one bar, "Trivia Night at AVO TACO"
                         if (cand_head.startswith(head) or head.startswith(cand_head)) and min(len(head), len(cand_head)) >= 6 \
                                 and _may_share_place(e, cand):
+                            if _elsewhere(e, cand):
+                                continue
                             match = cand
                             break
                         # Looser containment / shared two-word prefix only at the same physical
@@ -3153,6 +3276,8 @@ def _merge_duplicates(events, word_freq=None):
                         if not _same_physical_venue(e, cand):
                             continue
                         if (cand_head in head or head in cand_head) and min(len(head), len(cand_head)) >= 6:
+                            if _elsewhere(e, cand):
+                                continue
                             match = cand
                             break
                         h_words = head.split()
@@ -3160,6 +3285,8 @@ def _merge_duplicates(events, word_freq=None):
                         if len(h_words) >= 2 and len(c_words) >= 2 and h_words[:2] == c_words[:2]:
                             prefix2 = " ".join(h_words[:2])
                             if not _is_generic_head(prefix2) and len(prefix2) >= 6:
+                                if _elsewhere(e, cand):
+                                    continue
                                 match = cand
                                 break
 
@@ -3184,6 +3311,8 @@ def _merge_duplicates(events, word_freq=None):
                 words_e = {w for w in re.findall(r"\w+", raw_name.lower()) if len(w) >= 4} - stop
                 words_c = {w for w in re.findall(r"\w+", (cand.get("name") or "").lower()) if len(w) >= 4} - stop
                 if words_e & words_c:
+                    if _elsewhere(e, cand):
+                        continue
                     match = cand
                     break
 
@@ -3208,6 +3337,8 @@ def _merge_duplicates(events, word_freq=None):
                     # minute ("X" / "X (21 and Over)") or a citywide feed listing one show twice
                     continue
                 if _titles_equivalent(keys_e, keys_c):
+                    if _elsewhere(e, cand):
+                        continue
                     match = cand
                     break
 
@@ -3222,6 +3353,8 @@ def _merge_duplicates(events, word_freq=None):
                 if (t_e and cand.get("_time") == t_e and (cand.get("venue") or "").lower() == venue
                         and (cand.get("_source_venue") or "").lower() == s_e
                         and (cand.get("category") or "").lower() in ("clubbing", "party")):
+                    if _elsewhere(e, cand):
+                        continue
                     match = cand
                     break
 
@@ -3239,6 +3372,8 @@ def _merge_duplicates(events, word_freq=None):
                     w_c = _title_words(cand.get("name"))
                     if (len(w_c) >= 2 and len(w_e & w_c) >= 0.75 * len(w_e | w_c)
                             and not _numbers_conflict(raw_name, cand.get("name"))):
+                        if _elsewhere(e, cand):
+                            continue
                         match = cand
                         break
 
@@ -3246,6 +3381,8 @@ def _merge_duplicates(events, word_freq=None):
         if not match and word_freq:
             for cand in out:
                 if _same_event_retitled(e, cand, word_freq):
+                    if _elsewhere(e, cand):
+                        continue
                     match = cand
                     break
 
@@ -3277,6 +3414,8 @@ def _merge_duplicates(events, word_freq=None):
                         and abs((t_e - t_c).total_seconds()) > 4 * 3600:
                     continue
                 if nested or (len(w_c) >= 2 and len(w_e) >= 2 and len(w_e & w_c) >= max(2, 0.5 * min(len(w_e), len(w_c)))):
+                    if _elsewhere(e, cand):
+                        continue
                     match = cand
                     break
 
@@ -3296,6 +3435,8 @@ def _merge_duplicates(events, word_freq=None):
                 place = _venue_words(e) | _venue_words(cand)
                 a_w, c_w = w_e - place, _title_words(cand.get("name")) - place
                 if a_w and c_w and (a_w <= c_w or c_w <= a_w):
+                    if _elsewhere(e, cand):
+                        continue
                     match = cand
                     break
 
@@ -3380,6 +3521,12 @@ def _merge_duplicates(events, word_freq=None):
                 if (match.get("venue", "").lower() in generic_sources or _is_generic_feed(match) or (e.get("venue") and not _is_generic_feed(e))) \
                         and (not e.get("_venue_unknown") or match.get("_venue_unknown")):
                     match["venue"] = e.get("venue")  # never replace a real venue with a placeholder
+                    if e.get("lat") and e.get("lng"):  # the pin and street are that venue's, not the last one's
+                        match["lat"], match["lng"] = e["lat"], e["lng"]
+                        if e.get("address"):
+                            match["address"] = e["address"]
+                        elif not same_place:
+                            match.pop("address", None)
                 match["_source_venue"] = e.get("_source_venue") or e.get("source")
                 if e.get("venue_url"):
                     match["venue_url"] = e.get("venue_url")
@@ -3391,6 +3538,12 @@ def _merge_duplicates(events, word_freq=None):
                         match["date"] = e["date"]
                 # Clean up _alt_sources so match["url"] is not duplicated in its own alt list
                 match["_alt_sources"] = [a for a in match["_alt_sources"] if a.get("url") != match.get("url")]
+
+            if _more_exact_room(e, match):
+                match["venue"], match["lat"], match["lng"] = e["venue"], e["lat"], e["lng"]
+                match["address"] = e.get("address")
+                for k in _MEMO_KEYS:
+                    match.pop(k, None)
 
             # A venue feed may link only an organizer homepage or /events page; an RSVP page for
             # this specific event (Luma, Eventbrite, Meetup, ...) is the better primary link.

@@ -50,6 +50,32 @@ class AnotherVenuesListing(unittest.TestCase):
             self.assertIsNone(cards["Friday Night Fever"].get("lat"))
             self.assertIsNone(cards["Friday Night Fever"].get("price"))
 
+    def _count(self, a, b, n, **same):
+        for cards in ([a, b], [b, a]):
+            got = _merge([dict(_ev(name, source, venue, _day_at(4, 20)), **more) for name, source, venue, more in cards])
+            self.assertEqual(len(got), n, [c["name"] for c in got])
+
+    def test_two_places_are_two_events(self):
+        west, east = dict(lat=40.7850, lng=-73.9790), dict(lat=40.7350, lng=-73.9880)
+        self._count(("New Year's Eve at The Stand West", "The Stand West", "The Stand West", west),
+                    ("New Year's Eve at The Stand!", "The Stand NYC", "The Stand", east), 2)
+        self._count(("Foodies + New Friends: Brooklyn | After Office", "Example Feed", "Restaurant of the Week", dict(lat=40.70, lng=-73.99)),
+                    ("Foodies + New Friends: Queens | 50s Edition", "Other Feed", "Restaurant of the Week", dict(lat=40.75, lng=-73.93)), 2)
+        self._count(("NYC Trivia Night @ Example Tiki", "NYC Trivia League", "Example Tiki", dict(lat=40.70, lng=-73.90)),
+                    ("NYC Trivia Night @ Sample Public", "NYC Trivia League", "Sample Public", dict(lat=40.75, lng=-73.92)), 2)
+
+    def test_neighbors_on_one_block(self):
+        self._count(("MJ - The Musical - New York", "SeatGeek NYC", "Neil Simon Theatre (New York, NY)",
+                     dict(address="250 West 52nd Street, New York, NY 10019", lat=40.76302, lng=-73.98453, category="theater")),
+                    ("The Great Gatsby - The Musical - New York", "SeatGeek NYC", "Broadway Theatre - New York",
+                     dict(address="1681 Broadway, New York, NY 10019", lat=40.7633, lng=-73.98344, category="theater")), 2)
+
+    def test_one_event_two_addresses_is_still_one_card(self):
+        self._count(("Saint Example Hawks at Sample Rams", "Ticketmaster NYC", "Rose Hill Gym", dict(lat=40.8620, lng=-73.8850)),
+                    ("Saint Example Hawks at Sample Rams", "SeatGeek NYC", "Sample University (Rose Hill Gym)", dict(lat=40.8590, lng=-73.8880)), 1)
+        self._count(("Ada Example: A Novel w/ Bo Sample", "Example Books", "Example Books", dict(lat=40.6840, lng=-73.9920)),
+                    ("In-Store: Ada Example: A Novel w/ Bo Sample", "AllEvents NYC (All)", "Example Books Montague", dict(lat=40.6940, lng=-73.9930)), 1)
+
     def test_date_heads(self):
         for head in ("friday", "wednesday night", "saturdays", "january 1st", "december 31"):
             self.assertTrue(T._is_generic_head(head), head)

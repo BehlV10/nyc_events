@@ -49,7 +49,7 @@ class PruneTest(unittest.TestCase):
     def test_private_files_and_api_removed_page_data_kept(self):
         with tempfile.TemporaryDirectory() as d:
             for rel in ["events.json", "discovered_sources.json", "sf_eventbrite_organizers.json", "meetup_groups.json",
-                        "venue_pins.json", "canary_events.json", "api/v1/index.json", "sanfrancisco/api/v1/index.json",
+                        "venue_pins.json", "venue_checks.json", "canary_events.json", "api/v1/index.json", "sanfrancisco/api/v1/index.json",
                         "click-counter/worker.js", "highlights.json", "index.html", "comedy/shows.json", "neighborhoods/areas.json"]:
                 os.makedirs(os.path.dirname(os.path.join(d, rel)) or d, exist_ok=True)
                 with open(os.path.join(d, rel), "w") as f:

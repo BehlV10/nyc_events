@@ -45,6 +45,7 @@ PRIVATE_FILES = [
     "*eventbrite_organizers.json",
     "*meetup_groups.json",
     "*venue_pins.json",
+    "*venue_checks.json",
     "posh_snapshot.json",
     "studio_classes.json",
     "dj_genres.json",
