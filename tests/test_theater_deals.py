@@ -135,6 +135,22 @@ class Render(unittest.TestCase):
         closing_card = html.split("Closing Show", 1)[1].split("</article>", 1)[0]
         self.assertIn('<span class="td-dname">Mon 30</span>—', closing_card)
 
+    def test_next_week_never_copies_this_weeks_times(self):
+        """Dec 28, 2026: a holiday week's extra Monday shows were printed on the dark Monday after it."""
+        tz = dt.timezone(dt.timedelta(hours=-5))
+        show = {"title": "Chicago", "theater": "Ambassador Theatre", "link": "", "level": "broadway", "start": "1996-10-23",
+                "open": "", "end": None, "note": "", "week": [["19:00"], ["14:00", "19:00"], ["19:00"], [], ["20:00"], ["20:00"], ["19:00"]],
+                "rush": [], "lottery": [], "sro": [], "special": []}
+        snap = {"broadway": {"week_of": "2026-12-28", "shows": [show]}, "todaytix": []}
+        events = [{"name": "Chicago", "venue": "Alamo Drafthouse (Staten Island)", "_time": dt.datetime(2027, 1, 4, 18, 45, tzinfo=tz)},
+                  {"name": "Chicago", "venue": "Ambassador Theatre-NY (New York, NY)", "_time": dt.datetime(2027, 1, 5, 19, 30, tzinfo=tz)}]
+        html = T.render("nyc", dt.date(2026, 12, 30), snap=snap, events=events)
+        self.assertIn('Mon 4</span>TBA</div>', html)     # not 7pm (this Monday) and not the film's 6:45pm
+        self.assertIn('Tue 5</span>7:30pm</div>', html)
+        self.assertIn('Thu 31</span>—</div>', html)      # this week's schedule does say there is no show
+        self.assertIn("From Mon, Jan 4, times come from ticket listings", html)
+        self.assertNotIn("times come from ticket listings", T.render("nyc", dt.date(2026, 12, 28), snap=snap))
+
     def test_offer_digital_classification(self):
         self.assertTrue(T._is_digital_offer({"type": "digital", "link": ""}))
         self.assertTrue(T._is_digital_offer({"type": "mobile", "link": "https://todaytix.com/x"}))
