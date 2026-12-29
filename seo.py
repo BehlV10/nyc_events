@@ -1687,7 +1687,7 @@ def guide_paths(exclude=()):
     """The home page, every guide and the site's own pages, for the sitemap. exclude: hub slugs left out
     (thin pages, see is_thin). Venue, neighborhood and event pages are added by write_seo_files."""
     paths = [""] + [f"{s}/" for s in HUBS if s not in exclude and not HUBS[s].get("canonical")]
-    paths += [f"{newsletter.PAGE_SLUG}/", f"{GUIDE_SLUG}/", "free-museum-days/", "exhibitions/"]
+    paths += [f"{newsletter.PAGE_SLUG}/", f"{GUIDE_SLUG}/", "free-museum-days/", "exhibitions/", "michelin/"]
     if "new-years-eve" not in exclude:
         paths.append("new-years-eve/")
     return paths + [f"{p}/" for p in policy_pages.PAGES]
@@ -1943,7 +1943,7 @@ def write_seo_files(base_dir, dated, total_events, n_sources, site_url=None, ven
     except Exception as e:  # noqa: BLE001
         thin.add("new-years-eve")   # not written, so not in the sitemap
         print(f"Warning: failed to write the New Year's Eve page: {e}")
-    try:  # hand-kept list (michelin.json), not linked or in the sitemap; a bad edit there must not block the build
+    try:  # hand-kept list (michelin.json); a bad edit there must not block the build
         import michelin
         os.makedirs(os.path.join(base_dir, michelin.SLUG), exist_ok=True)
         path = os.path.join(base_dir, michelin.SLUG, "index.html")
