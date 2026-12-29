@@ -534,7 +534,8 @@ def _city_from_zip(hay):
 
 # A title that names a town outside the city outright: "Pottery Party! [Westfield, NJ]",
 # "Holiday Party at Stagehouse Tavern, Mountainside, NJ", "Long Island Speed Dating".
-_TITLE_OUTSIDE_RE = re.compile(r"(?i),\s*(?:nj|ct)\b|\bnew jersey\b(?!\s+devils)|^long\s+island\b(?!\s+(?:city|iced|university))")
+_TITLE_OUTSIDE_RE = re.compile(r"(?i),\s*(?:nj|ct)\b|\bnew jersey\b(?!\s+devils)|^long\s+island\b(?!\s+(?:city|iced|university))|"
+                               r"^(?:jersey city|hoboken|newark|paramus|white plains|yonkers|new rochelle)\b(?=.*\b(?:crawl|party|speed dating|singles)\b)")
 
 
 def _known_nyc_address(geo):
@@ -1941,9 +1942,19 @@ def _title_variants(title):
     for piece in pieces:
         toks = [w for w in re.findall(r"[^\W_]+", piece) if w not in _TITLE_FILLER]  # keeps "qué"
         c = "".join(toks)
-        if c and c not in _GENERIC_TITLE_VARIANTS:
+        if c and c not in _GENERIC_TITLE_VARIANTS and not (len(toks) <= 2 and _just_a_hood(" ".join(toks))):
             out.append(c)
     return out
+
+
+def _just_a_hood(text):
+    """"Trivia Night @ Talea Beer Co. - Williamsburg": the part after the dash is where, not what."""
+    return text in _hood_names()
+
+
+@lru_cache(maxsize=1)
+def _hood_names():
+    return frozenset(_fold(name) for name in nyc_geo.neighborhood_boroughs())
 
 
 # Per-event memo for the O(n^2) duplicate scan. Keys are dropped when a merge rewrites an
@@ -1996,6 +2007,65 @@ def _cached_head(e):
 
 def _cached_variants(e):
     return _memo(e, "_m_variants", lambda: _title_variants(e.get("name") or ""))
+
+
+# "Intro to Leatherwork" and "Intro to Soldering" share only how a class is titled
+_HOW_TO_RE = re.compile(r"(?:intro|introduction|learn|create|make|how|beginners?) ")
+_NOT_ADMISSION_RE = re.compile(r"(?i)\bnot (?:an? )?(?:event|concert|show|game) ticket")
+_OPPOSITES = (("mens", "womens"), ("boys", "girls"), ("princess", "majesty"))   # teams; two of one line's boats
+_BOAT_RE = re.compile(r"(?i)\b(?:cruise|yacht|boat)\b")
+_BOAT_WORDS = {"cruise", "cruises", "yacht", "yachts", "boat", "boats", "fireworks", "firework", "harbor", "hudson", "river", "sunset", "midnight", "dinner",
+               "newyearseve", "newyear", "skyport", "marina", "pier", "statue", "liberty", "tickets", "ticket", "hour", "drinks", "dancing", "open", "music", "best"}
+_SERIES_RE = re.compile(r"\s*:\s+|\s+[-|]\s+")
+_MONTH_RE = re.compile(r"\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)(?:uary|ruary|ch|il|e|y|ust|tember|ober|ember)?\b")
+_COMPASS = {"east", "west", "north", "south"}
+
+
+def _title_parts(title, with_guest):
+    """("ongoing museum exhibit", "voices of 1776"): the series a title names first, and which one of it this is."""
+    text = near_copies.fold(title)
+    m = _SERIES_RE.search(text) or (re.search(r"\s+with\s+", text) if with_guest else None)
+    return (_title_key(text[:m.start()]), text[m.end():]) if m and m.start() else (None, None)
+
+
+def _names_another(e1, e2):
+    """True when the two titles or places say outright that these are two events, however alike the rest is:
+      - "Women's Basketball" / "Men's Volleyball", the Cornucopia Princess / the Cornucopia Majesty;
+      - one series, two parts: "Ongoing Museum Exhibit: Voices of 1776" / "Ongoing Museum Exhibit: Alice's Terracotta Garden";
+      - "The Stand" / "The Stand West";
+      - one in the city and one whose address is outside it."""
+    n1, n2 = e1.get("name") or "", e2.get("name") or ""
+    if _title_key(n1) == _title_key(n2) or _NOT_ADMISSION_RE.search(n1) or _NOT_ADMISSION_RE.search(n2):
+        return False
+    w1, w2 = (set(re.findall(r"[a-z]+", near_copies.fold(n))) for n in (n1, n2))
+    if any((a in w1 and b in w2 and not (b in w1 or a in w2)) or (b in w1 and a in w2 and not (a in w1 or b in w2)) for a, b in _OPPOSITES):
+        return True
+    source = lambda e: "nyc parks" if "nyc parks" in _fold(e.get("_source_venue")) else _fold(e.get("_source_venue"))  # noqa: E731
+    same_source = source(e1) == source(e2)
+    (lead1, rest1), (lead2, rest2) = _title_parts(n1, same_source), _title_parts(n2, same_source)
+    # Two calendars often subtitle one night differently ("Machine Thirst: Fumi" / "Machine Thirst: Okult"), so
+    # across sources the start has to differ too
+    if lead1 and lead1 == lead2 and (same_source or e1.get("_time") != e2.get("_time")) and _distinctive_words(n1.split(":")[0]) - _OCCASION_WORDS:
+        venue = _venue_words(e1) | _venue_words(e2)
+        a, b = (_distinctive_words(_MONTH_RE.sub(" ", r), venue) - _OCCASION_WORDS - _STEP4_STOPWORDS for r in (rest1, rest2))
+        if a and b and not any(near_copies._close(x, y) for x in a for y in b):
+            return True
+    if all(_BOAT_RE.search(n) for n in (n1, n2)):   # one pier, several boats: "Sundancer Yacht" / "Harmony Yacht"
+        a, b = (_distinctive_words(near_copies.fold(re.sub(r"(?i)^.*?\bpresents?\b", "", n))) - _PARTY_PLACE_WORDS - _BOAT_WORDS for n in (n1, n2))
+        if a and b and not a & b:
+            return True
+    r1, r2 = _room_words(e1.get("venue") or ""), _room_words(e2.get("venue") or "")
+    if r1 & r2 and len(r1 ^ r2) == 1 and (r1 ^ r2) & _COMPASS and not any(re.search(r"\d", w) for w in r1 | r2):
+        return True
+    inside = [bool((g := _cached_geo(e)) and borough_at(g.get("lat"), g.get("lng"))) for e in (e1, e2)]
+    # A pin in the city beats the text: "13035 91st Avenue" in Queens is not ZIP 13035
+    outside = [not here and nyc_geo.outside_nyc_text(f"{e.get('venue') or ''} {e.get('address') or ''}") for here, e in zip(inside, (e1, e2))]
+    return inside[0] and outside[1] or inside[1] and outside[0]
+
+
+def _two_events(e1, e2):
+    """No rule may merge these: they are in two places, or their titles name two events."""
+    return _elsewhere(e1, e2) or _names_another(e1, e2)
 
 
 def _same_physical_venue(e1, e2):
@@ -2220,6 +2290,9 @@ _RSVP_HOST_RE = re.compile(r"meetup\.com|partiful\.com|lu\.ma|luma\.com", re.I)
 _STEP4_STOPWORDS = {
     "free", "night", "show", "shows", "live", "session", "comedy", "party", "dance", "dancing", "class",
     "social", "meetup", "open", "with", "presents", "featuring", "late", "early", "edition", "special",
+    # What kind of event it is: two mixers, classes or meditations at one hour are two events
+    "mixer", "networking", "singles", "classes", "workshop", "hands", "person", "group", "beginner", "beginners", "level",
+    "meditation", "tech",
 }
 
 
@@ -3046,7 +3119,7 @@ def _fold_near_copies(cards):
         cards,
         venue_words=lambda e: _plain_venue_words(e.get("venue")),
         pin=_cached_geo,
-        elsewhere=_elsewhere,
+        elsewhere=_two_events,
         is_resale=lambda e: _is_resale_link({"venue": e.get("_source_venue"), "url": e.get("url")}),
         rank=lambda e: (tier(e), near_copies.own_listing(e), bool(e.get("price")), bool(e.get("image")), _url_priority(e.get("url"), e.get("_source_venue"))),
         as_link=lambda e: {"venue": _source_display_label(e.get("_source_venue") or "source", e.get("url")), "source": e.get("_source_venue") or "source",
@@ -3260,7 +3333,7 @@ def _merge_duplicates(events, word_freq=None):
                 s_cand = (cand.get("_source_venue") or cand.get("source") or "").lower()
                 s_cur = (e.get("_source_venue") or e.get("source") or "").lower()
                 if s_cand != s_cur or not _is_different_show(e, cand):
-                    if _elsewhere(e, cand):
+                    if _two_events(e, cand):
                         continue
                     match = cand
                     break
@@ -3276,7 +3349,7 @@ def _merge_duplicates(events, word_freq=None):
                     continue  # "New Years Eve Party" at The Ditty and at a warehouse are two parties
                 is_gen_c = _is_generic_feed(cand) or _is_aggregator_source(cand.get("_source_venue"))
                 if (is_gen_e and is_gen_c) or not _far_apart(e, cand):
-                    if _elsewhere(e, cand):
+                    if _two_events(e, cand):
                         continue
                     match = cand
                     break
@@ -3289,7 +3362,7 @@ def _merge_duplicates(events, word_freq=None):
                     continue
                 if _venue_match(venue, c_venue, e, cand):
                     if not _is_different_show(e, cand):
-                        if _elsewhere(e, cand):
+                        if _two_events(e, cand):
                             continue
                         match = cand
                         break
@@ -3306,7 +3379,7 @@ def _merge_duplicates(events, word_freq=None):
                         # Never between two named venues: "Trivia Night" at one bar, "Trivia Night at AVO TACO"
                         if (cand_head.startswith(head) or head.startswith(cand_head)) and min(len(head), len(cand_head)) >= 6 \
                                 and _may_share_place(e, cand):
-                            if _elsewhere(e, cand):
+                            if _two_events(e, cand):
                                 continue
                             match = cand
                             break
@@ -3316,7 +3389,7 @@ def _merge_duplicates(events, word_freq=None):
                         if not _same_physical_venue(e, cand):
                             continue
                         if (cand_head in head or head in cand_head) and min(len(head), len(cand_head)) >= 6:
-                            if _elsewhere(e, cand):
+                            if _two_events(e, cand):
                                 continue
                             match = cand
                             break
@@ -3324,8 +3397,8 @@ def _merge_duplicates(events, word_freq=None):
                         c_words = cand_head.split()
                         if len(h_words) >= 2 and len(c_words) >= 2 and h_words[:2] == c_words[:2]:
                             prefix2 = " ".join(h_words[:2])
-                            if not _is_generic_head(prefix2) and len(prefix2) >= 6:
-                                if _elsewhere(e, cand):
+                            if not _is_generic_head(prefix2) and len(prefix2) >= 6 and not _HOW_TO_RE.match(prefix2):
+                                if _two_events(e, cand):
                                     continue
                                 match = cand
                                 break
@@ -3351,7 +3424,7 @@ def _merge_duplicates(events, word_freq=None):
                 words_e = {w for w in re.findall(r"\w+", raw_name.lower()) if len(w) >= 4} - stop
                 words_c = {w for w in re.findall(r"\w+", (cand.get("name") or "").lower()) if len(w) >= 4} - stop
                 if words_e & words_c:
-                    if _elsewhere(e, cand):
+                    if _two_events(e, cand):
                         continue
                     match = cand
                     break
@@ -3377,7 +3450,7 @@ def _merge_duplicates(events, word_freq=None):
                     # minute ("X" / "X (21 and Over)") or a citywide feed listing one show twice
                     continue
                 if _titles_equivalent(keys_e, keys_c):
-                    if _elsewhere(e, cand):
+                    if _two_events(e, cand):
                         continue
                     match = cand
                     break
@@ -3393,7 +3466,7 @@ def _merge_duplicates(events, word_freq=None):
                 if (t_e and cand.get("_time") == t_e and (cand.get("venue") or "").lower() == venue
                         and (cand.get("_source_venue") or "").lower() == s_e
                         and (cand.get("category") or "").lower() in ("clubbing", "party")):
-                    if _elsewhere(e, cand):
+                    if _two_events(e, cand):
                         continue
                     match = cand
                     break
@@ -3412,7 +3485,7 @@ def _merge_duplicates(events, word_freq=None):
                     w_c = _title_words(cand.get("name"))
                     if (len(w_c) >= 2 and len(w_e & w_c) >= 0.75 * len(w_e | w_c)
                             and not _numbers_conflict(raw_name, cand.get("name"))):
-                        if _elsewhere(e, cand):
+                        if _two_events(e, cand):
                             continue
                         match = cand
                         break
@@ -3421,7 +3494,7 @@ def _merge_duplicates(events, word_freq=None):
         if not match and word_freq:
             for cand in out:
                 if _same_event_retitled(e, cand, word_freq):
-                    if _elsewhere(e, cand):
+                    if _two_events(e, cand):
                         continue
                     match = cand
                     break
@@ -3454,7 +3527,7 @@ def _merge_duplicates(events, word_freq=None):
                         and abs((t_e - t_c).total_seconds()) > 4 * 3600:
                     continue
                 if nested or (len(w_c) >= 2 and len(w_e) >= 2 and len(w_e & w_c) >= max(2, 0.5 * min(len(w_e), len(w_c)))):
-                    if _elsewhere(e, cand):
+                    if _two_events(e, cand):
                         continue
                     match = cand
                     break
@@ -3475,7 +3548,7 @@ def _merge_duplicates(events, word_freq=None):
                 place = _venue_words(e) | _venue_words(cand)
                 a_w, c_w = w_e - place, _title_words(cand.get("name")) - place
                 if a_w and c_w and (a_w <= c_w or c_w <= a_w):
-                    if _elsewhere(e, cand):
+                    if _two_events(e, cand):
                         continue
                     match = cand
                     break
