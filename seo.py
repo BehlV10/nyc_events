@@ -1353,7 +1353,7 @@ def render_hub_page(slug, dated, site_url=None, max_events=120, info_out=None):
         # Broadway schedules + rush / lottery / SRO / TodayTix (theater_deals.json, refreshed by the build)
         try:
             import theater_deals
-            board = theater_deals.render("nyc", datetime.now(EASTERN).date())
+            board = theater_deals.render("nyc", datetime.now(EASTERN).date(), events=events)
         except Exception as e:  # noqa: BLE001 - the page still works without the board
             print(f"Warning: theater deals board failed: {e}")
             board = ""
