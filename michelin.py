@@ -1,7 +1,7 @@
-"""/michelin/: the city's Bib Gourmands (Michelin's good-value picks) and their other locations, on a map, closest first.
+"""/michelin/: NYC's Michelin Bib Gourmands, Michelin-starred restaurants, past Bibs, and iconic spots on an interactive map.
 
-Not linked from the site, left out of the sitemap and marked noindex, until it's wanted there. Michelin-starred places and
-famous spots are one tap away. The list is michelin.json, kept by hand; nothing is fetched when the site is built.
+Linked from the More menu and included in the sitemap. The list is michelin.json, enriched offline via
+scripts/enrich_michelin.py; nothing is fetched when the site is built.
 - "bib": "year" is the latest guide a place is known to be in. 2026 is from news coverage (Resy, Eater, PIX11), which names 42
   of the 78. 2025 is everyone else on the list of December 2, 2026 in github.com/ngshiheng/michelin-my-maps, the last before
   the new guide: when its CSV has the 2026 guide, use it for every place. Only facts are kept from it (name, food, address,
@@ -11,101 +11,352 @@ famous spots are one tap away. The list is michelin.json, kept by hand; nothing 
   we can tell. Ones that closed are left out. Places that lose it in a new guide move here from "bib".
 - "starred": Wikipedia's "List of Michelin-starred restaurants in New York City" (CC BY-SA), the five boroughs only.
 - "famous": restaurants whose own Wikipedia article had at least "min_readers" readers (not bots) in "readers_month", from
-  dumps.wikimedia.org/other/pageview_complete/monthly. Google and Yelp review counts can't be stored under their terms.
-Addresses are checked against the city's restaurant inspections (data.cityofnewyork.us, 43nn-pn8j) or OpenStreetMap.
+  dumps.wikimedia.org/other/pageview_complete/monthly. Google and Yelp review counts can't be stored under their terms,
+  so every card and map pin links straight to Google Maps for live ratings, reviews, photos, and directions.
+- Enriched open data: NYC DOHMH restaurant inspection grades (data.cityofnewyork.us, 43nn-pn8j) with phone numbers,
+  websites and founding years (Wikidata, a few websites from OpenStreetMap), Wikipedia 1-sentence summaries (CC BY-SA), MTA nearest subway stations
+  (nyc_subway.json), and NYC 2020 Neighborhood Tabulation Area polygons (nyc_neighborhoods.json).
 A new guide comes out once a year (the 2026 one on December 14, 2026): update "guide", "checked" and the lists.
 """
 import json
+import math
 import os
+import re
+from collections import Counter
 from datetime import date
+from functools import lru_cache
 from html import escape
+from urllib.parse import quote, quote_plus
+
 import near_words
-from urllib.parse import quote_plus
 
 SLUG = "michelin"
 FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "michelin.json")
+_HOODS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "nyc_neighborhoods.json")
 BOROUGHS = (("manhattan", "Manhattan"), ("brooklyn", "Brooklyn"), ("queens", "Queens"), ("bronx", "The Bronx"), ("staten_island", "Staten Island"))
 _STARS = {3: "Three stars", 2: "Two stars", 1: "One star"}
 
+_CUISINE_BUCKETS = (
+    ("american", "American", r"\b(american|diner|burger|barbecue|hot dog|tavern|bar)\b"),
+    ("chinese", "Chinese", r"\b(chinese|cantonese|sichuan|shanghai|dim sum|dry pot|taiwanese|dumpling)\b"),
+    ("contemporary", "Contemporary", r"\bcontemporary\b"),
+    ("french", "French", r"\b(french|alsatian)\b"),
+    ("indian", "Indian & South Asian", r"\b(indian|sri lankan)\b"),
+    ("italian", "Italian & Pizza", r"\b(italian|sicilian|pizza)\b"),
+    ("japanese", "Japanese", r"\b(japanese|sushi|ramen|soba|omakase|tempura|hand roll)\b"),
+    ("jewish", "Jewish & Deli", r"\b(jewish|deli|appetizing|bagel)\b"),
+    ("korean", "Korean", r"\bkorean\b"),
+    ("mediterranean", "Mediterranean & Middle Eastern", r"\b(mediterranean|lebanese|israeli|palestinian|middle eastern|yemeni|greek|georgian)\b"),
+    ("mexican", "Mexican & Latin", r"\b(mexican|tacos|tex-mex|peruvian|spanish|portuguese)\b"),
+    ("seafood", "Seafood", r"\bseafood\b"),
+    ("steakhouse", "Steakhouse", r"\bsteakhouse\b"),
+    ("thai", "Thai & Southeast Asian", r"\b(thai|vietnamese|burmese|cambodian|malaysian)\b"),
+    ("veg", "Vegetarian & Vegan", r"\b(vegetarian|vegan)\b"),
+)
+
 CSS = """
-body.ch-michelin { --r-bib:#0b7a45; --r-bib-t:#5fd39a; --r-past:#9a5200; --r-past-t:#f0b26a; --r-starred:#c8193c; --r-famous:#1b3fae; --r-starred-t:#ff8098; --r-famous-t:#7ab5ff; }
-html[data-theme="light"] body.ch-michelin { --r-bib-t:#08683a; --r-past-t:#854600; --r-starred-t:#b01533; --r-famous-t:#175eb3; }
-.ch-michelin .ch-hero { background:radial-gradient(ellipse 70% 90% at 50% 0%, rgba(11,122,69,.34) 0%, rgba(11,122,69,.10) 50%, #0c0e14 100%); }
-.ch-michelin .dp-map { height:480px; margin:4px 0 0; }
+body.ch-michelin { --r-bib:#0b7a45; --r-bib-t:#5fd39a; --r-past:#9a5200; --r-past-t:#f0b26a; --r-starred:#c8193c; --r-famous:#1b3fae; --r-starred-t:#ff8098; --r-famous-t:#7ab5ff; --r-area-stroke:#5fd39a; }
+html[data-theme="light"] body.ch-michelin { --r-bib-t:#08683a; --r-past-t:#854600; --r-starred-t:#b01533; --r-famous-t:#175eb3; --r-area-stroke:#0b7a45; }
+.ch-michelin .ch-hero { background:radial-gradient(ellipse 75% 95% at 50% 0%, rgba(11,122,69,.36) 0%, rgba(200,25,60,.12) 48%, #0c0e14 100%); }
+.ch-michelin .dp-map-shell { position:relative; margin:0; }
+.ch-michelin .dp-map { height:480px; margin:0; }
+.ch-michelin .r-split { margin-top:10px; }
+.ch-michelin .r-map-pane { margin-bottom:8px; }
+.ch-michelin .r-top-areas { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:6px 0 10px; }
+.ch-michelin .r-top-areas-lbl { font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; color:var(--c-muted); margin-right:4px; }
+.ch-michelin .r-area-pill { display:inline-flex; align-items:center; gap:5px; padding:5px 10px; border-radius:999px; border:1px solid var(--c-border); background:var(--c-surface); color:var(--c-fg); font:600 12.5px/1.2 inherit; cursor:pointer; transition:border-color .12s ease, background .12s ease; }
+.ch-michelin .r-area-pill span { font-size:11.5px; color:var(--c-muted); font-weight:600; }
+.ch-michelin .r-area-pill:hover { border-color:var(--r-bib-t); }
+.ch-michelin .r-area-pill[aria-pressed="true"] { background:var(--r-bib); border-color:var(--r-bib); color:#fff; }
+.ch-michelin .r-area-pill[aria-pressed="true"] span { color:rgba(255,255,255,.85); }
+.ch-michelin .r-area-hud { position:absolute; top:12px; right:12px; z-index:450; display:flex; align-items:center; flex-wrap:wrap; gap:8px; max-width:calc(100% - 70px);
+  padding:8px 12px; border-radius:10px; background:rgba(15,18,26,.92); color:#fff; border:1px solid rgba(255,255,255,.16); backdrop-filter:blur(8px);
+  font-size:13px; box-shadow:0 6px 20px rgba(0,0,0,.35); }
+html[data-theme="light"] .ch-michelin .r-area-hud { background:rgba(255,255,255,.95); color:#111; border-color:rgba(0,0,0,.14); box-shadow:0 6px 20px rgba(0,0,0,.12); }
+.ch-michelin .r-area-hud[hidden] { display:none; }
+.ch-michelin .r-area-hud b { font-size:13.5px; }
+.ch-michelin .r-area-hud .r-hud-cnt { opacity:.8; font-size:12.5px; }
+.ch-michelin .r-area-hud a, .ch-michelin .r-area-hud button { font:inherit; font-size:12.5px; font-weight:600; border:0; background:none; padding:2px 6px; border-radius:6px; cursor:pointer; color:var(--r-bib-t); text-decoration:none; }
+.ch-michelin .r-area-hud button.r-hud-x { color:inherit; opacity:.75; padding:2px 5px; }
+.ch-michelin .r-area-hud a:hover, .ch-michelin .r-area-hud button:hover { background:rgba(128,128,128,.18); }
+.ch-michelin .r-map-legend { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 16px; margin:8px 0 4px; font-size:12.5px; color:var(--c-muted); }
+.ch-michelin .r-map-legend-items { display:flex; flex-wrap:wrap; align-items:center; gap:6px 14px; }
+.ch-michelin .r-leg { display:inline-flex; align-items:center; gap:5px; }
+.ch-michelin .r-leg i { display:inline-grid; place-items:center; width:16px; height:16px; border-radius:50%; font:700 10px/1 Inter,system-ui,sans-serif; font-style:normal; color:#fff; border:1.5px solid #fff; }
+.ch-michelin .r-leg i.bib { background:var(--r-bib); }
+.ch-michelin .r-leg i.branch { background:#fff; color:var(--r-bib); border-color:var(--r-bib); }
+.ch-michelin .r-leg i.past { background:var(--r-past); }
+.ch-michelin .r-leg i.starred { background:var(--r-starred); }
+.ch-michelin .r-leg i.famous { background:var(--r-famous); }
 .ch-michelin .ch-qk[data-dk="kind"] { display:inline-flex; align-items:center; gap:7px; }
 .ch-michelin .ch-qk[data-dk="kind"]::before { content:""; width:11px; height:11px; border-radius:50%; background:var(--k); border:1.5px solid #fff; }
 .ch-michelin .ch-qk[data-v="bib"] { --k:var(--r-bib); } .ch-michelin .ch-qk[data-v="past"] { --k:var(--r-past); } .ch-michelin .ch-qk[data-v="starred"] { --k:var(--r-starred); } .ch-michelin .ch-qk[data-v="famous"] { --k:var(--r-famous); }
-.ch-michelin .ch-qk[data-dk="kind"][aria-pressed="true"] { background:var(--k); border-color:var(--k); }
+.ch-michelin .ch-qk[data-dk="kind"][aria-pressed="true"] { background:var(--k); border-color:var(--k); color:#fff; }
 html:not([data-theme="light"]) .ch-michelin #dp-map .leaflet-tile-pane { filter:invert(.92) hue-rotate(180deg) brightness(.95); }
-.r-chips { display:flex; flex-wrap:wrap; gap:0 22px; } .r-chips .dp-chips { flex:0 0 auto; }
-.r-pin { box-sizing:border-box; display:grid; place-items:center; border-radius:50%; border:2px solid #fff; background:var(--k); color:#fff; font:700 12px/1 Inter,system-ui,sans-serif; box-shadow:0 1px 4px rgba(0,0,0,.45); }
+.r-selects { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+.r-sel { min-height:40px; padding:6px 10px; border-radius:10px; border:1px solid var(--c-border); background:var(--c-surface); color:var(--c-fg); font:inherit; font-size:13.5px; cursor:pointer; max-width:100%; }
+.r-chips { display:flex; flex-wrap:wrap; gap:0 20px; } .r-chips .dp-chips { flex:0 0 auto; }
+.r-pin { box-sizing:border-box; display:grid; place-items:center; border-radius:50%; border:2px solid #fff; background:var(--k); color:#fff; font:700 11.5px/1 Inter,system-ui,sans-serif; box-shadow:0 2px 6px rgba(0,0,0,.45); transition:transform .12s ease, box-shadow .12s ease; }
+.r-pin:hover, .r-pin.r-pin-hi { transform:scale(1.32); box-shadow:0 0 0 4px rgba(255,255,255,.45), 0 4px 12px rgba(0,0,0,.6); }
 .r-pin.bib { --k:var(--r-bib); } .r-pin.branch { background:#fff; color:var(--r-bib); border-color:var(--r-bib); }
 .r-pin.past { --k:var(--r-past); }
 .r-pin.starred { --k:var(--r-starred); } .r-pin.famous { --k:var(--r-famous); }
 .r-you { box-sizing:border-box; border-radius:50%; border:3px solid #fff; background:#111; box-shadow:0 0 0 5px rgba(17,17,17,.28); }
-.r-list { list-style:none; margin:0; padding:0; display:grid; gap:10px; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); }
-.r-list li { display:flex; flex-direction:column; gap:3px; padding:12px 14px; background:var(--c-surface); color:var(--c-fg); border:1px solid var(--c-border); border-left:4px solid var(--k); border-radius:12px; }
+.r-area-tip { font:600 12px/1.25 Inter,system-ui,sans-serif; padding:4px 8px; border-radius:6px; border:1px solid rgba(0,0,0,.15); box-shadow:0 2px 8px rgba(0,0,0,.2); }
+.r-list { list-style:none; margin:0; padding:0; display:grid; gap:12px; grid-template-columns:repeat(auto-fill, minmax(300px, 1fr)); }
+.r-list li { display:flex; flex-direction:column; gap:5px; padding:14px 16px; background:var(--c-surface); color:var(--c-fg); border:1px solid var(--c-border); border-left:4px solid var(--k); border-radius:14px; transition:transform .14s ease, border-color .14s ease, box-shadow .14s ease; }
+.r-list li:hover { transform:translateY(-2px); box-shadow:0 6px 20px rgba(0,0,0,.16); border-color:var(--k); }
 .r-list li.bib { --k:var(--r-bib); --t:var(--r-bib-t); } .r-list li.branch { border-left-style:dashed; }
 .r-list li.past { --k:var(--r-past); --t:var(--r-past-t); }
 .r-list li.starred { --k:var(--r-starred); --t:var(--r-starred-t); } .r-list li.famous { --k:var(--r-famous); --t:var(--r-famous-t); }
-.r-list .r-top { display:flex; justify-content:space-between; gap:10px; font-size:12.5px; font-weight:700; color:var(--t); }
-.r-list .r-mi { color:var(--c-fg); white-space:nowrap; }
-.r-list h3 { margin:0; font-size:16.5px; line-height:1.25; }
-.r-list p { margin:0; font-size:13.5px; color:var(--c-muted); }
-.r-do { display:flex; flex-wrap:wrap; gap:0 18px; margin-top:2px; }
-.r-do a, .r-do button, .r-pop a { display:inline-flex; align-items:center; min-height:36px; padding:0; border:0; background:none; color:var(--c-fg); font:inherit; font-size:13.5px; font-weight:600; text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
-.r-pop a { color:#175eb3; } .r-pop b { display:block; font-size:15px; }
-.r-src { margin:28px 0 0; color:var(--c-muted); font-size:13.5px; line-height:1.55; max-width:78ch; } .r-src a { color:inherit; }
-@media (max-width:760px) { .ch-michelin .dp-map { height:380px; }
+.r-list .r-top { display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:12.5px; font-weight:700; color:var(--t); }
+.r-top-right { display:inline-flex; align-items:center; gap:6px; flex-shrink:0; }
+.r-grade { display:inline-flex; align-items:center; justify-content:center; padding:1px 6px; border-radius:5px; font-size:11px; font-weight:800; letter-spacing:.02em; border:1px solid currentColor; }
+.r-grade-A { color:#22c55e; background:rgba(34,197,94,.12); }
+.r-grade-B { color:#38bdf8; background:rgba(56,189,248,.12); }
+.r-grade-C { color:#f59e0b; background:rgba(245,158,11,.12); }
+html[data-theme="light"] .r-grade-A { color:#15803d; background:rgba(21,128,61,.10); }
+html[data-theme="light"] .r-grade-B { color:#0369a1; background:rgba(3,105,161,.10); }
+html[data-theme="light"] .r-grade-C { color:#b45309; background:rgba(180,83,9,.10); }
+.r-list .r-mi { color:var(--c-fg); white-space:nowrap; font-size:12px; }
+.r-list h3 { margin:0; font-size:17px; line-height:1.25; }
+.r-list p { margin:0; font-size:13.5px; color:var(--c-muted); line-height:1.4; }
+.r-list p.r-blurb { color:var(--c-fg); opacity:.88; font-size:13px; line-height:1.45; margin-top:2px; }
+.r-sub { display:flex; align-items:center; flex-wrap:wrap; gap:4px 6px; font-size:12.5px; color:var(--c-muted); margin-top:2px; }
+.r-mta { display:inline-grid; place-items:center; width:18px; height:18px; border-radius:50%; font:700 10.5px/1 Inter,system-ui,sans-serif; flex-shrink:0; }
+.r-details { font-size:12.5px; color:var(--c-muted); display:flex; flex-wrap:wrap; gap:4px 12px; }
+.r-do { display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; margin-top:auto; padding-top:7px; border-top:1px solid var(--c-border); }
+.r-do a, .r-do button { display:inline-flex; align-items:center; gap:4px; min-height:34px; padding:0; border:0; background:none; color:var(--c-fg); font:inherit; font-size:13px; font-weight:600; text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
+.r-do a.r-gmaps { padding:5px 10px; min-height:30px; border-radius:8px; text-decoration:none; background:rgba(23,94,179,.14); color:#7ab5ff; border:1px solid rgba(122,181,255,.28); }
+html[data-theme="light"] .r-do a.r-gmaps { background:rgba(23,94,179,.09); color:#175eb3; border-color:rgba(23,94,179,.24); }
+.r-do a.r-gmaps:hover { background:rgba(23,94,179,.24); }
+.r-do a.r-res { padding:5px 10px; min-height:30px; border-radius:8px; text-decoration:none; background:rgba(11,122,69,.16); color:var(--r-bib-t); border:1px solid rgba(95,211,154,.30); }
+html[data-theme="light"] .r-do a.r-res { background:rgba(11,122,69,.09); color:#08683a; border-color:rgba(11,122,69,.26); }
+.r-do a.r-res:hover { background:rgba(11,122,69,.26); }
+.r-do a.r-hood-lk { color:var(--t); text-decoration:none; font-size:12.5px; }
+.r-do a.r-hood-lk:hover { text-decoration:underline; }
+.r-pop { font-size:13px; line-height:1.4; color:#111; }
+.r-pop b { display:block; font-size:15px; margin-bottom:2px; }
+.r-pop .r-pop-k { font-size:12px; font-weight:700; color:#0b7a45; margin-bottom:3px; }
+.r-pop .r-pop-meta { color:#444; font-size:12.5px; margin:3px 0; }
+.r-pop .r-pop-sub { display:flex; align-items:center; flex-wrap:wrap; gap:4px; margin:4px 0; font-size:12px; color:#333; }
+.r-pop .r-pop-blurb { font-size:12px; color:#333; margin:4px 0; }
+.r-pop .r-pop-links { display:flex; flex-wrap:wrap; gap:8px; margin-top:6px; padding-top:5px; border-top:1px solid #e5e7eb; }
+.r-pop a { color:#175eb3; font-weight:600; text-decoration:underline; text-underline-offset:2px; }
+.r-src { margin:28px 0 0; color:var(--c-muted); font-size:13.5px; line-height:1.55; max-width:82ch; } .r-src a { color:inherit; }
+@media (min-width:1080px) {
+  .ch-michelin .dp-wrap { max-width:1440px; }
+  .ch-michelin .r-split { display:grid; grid-template-columns:minmax(0,1fr) minmax(420px,46%); gap:22px; align-items:start; }
+  .ch-michelin #r-lists { order:1; min-width:0; }
+  .ch-michelin #r-lists > .dp-sec:first-of-type h2, .ch-michelin #r-lists > .dp-sec:not([hidden]) ~ .dp-sec:first-of-type h2 { margin-top:4px; }
+  .ch-michelin .r-map-pane { order:2; position:sticky; top:72px; margin-bottom:0; }
+  .ch-michelin .dp-map { height:calc(100vh - 150px); min-height:480px; max-height:760px; }
+  .r-list { grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); }
+}
+@media (prefers-reduced-motion:reduce) { .r-list li, .r-list li:hover, .r-pin, .r-pin:hover, .r-pin.r-pin-hi { transition:none; transform:none; } }
+@media (max-width:760px) {
+  .ch-michelin .dp-map { height:380px; }
+  .ch-michelin .r-area-hud { top:8px; right:8px; left:52px; max-width:none; padding:6px 10px; font-size:12px; }
   /* one row to swipe, so the map isn't pushed off the screen */
-  .r-chips { flex-wrap:nowrap; gap:18px; overflow-x:auto; scrollbar-width:none; margin-right:-14px; } .r-chips .dp-chips { overflow:visible; margin-right:0; padding-right:0; } .r-chips .dp-chips:last-child { padding-right:14px; }
-  .ch-michelin .ch-hero-inner { padding-bottom:18px; } .r-list { grid-template-columns:minmax(0,1fr); } .r-do a, .r-do button { min-height:44px; } }
+  .r-chips { flex-wrap:nowrap; gap:18px; overflow-x:auto; scrollbar-width:none; margin-right:-14px; }
+  .r-chips .dp-chips { overflow:visible; margin-right:0; padding-right:0; }
+  .r-chips .dp-chips:last-child { padding-right:14px; }
+  .ch-michelin .r-top-areas { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; margin-right:-14px; padding-right:14px; }
+  .ch-michelin .r-area-pill { flex:0 0 auto; min-height:36px; }
+  .ch-michelin .r-selects { flex:1 1 100%; min-width:0; flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; margin-right:-14px; padding-right:14px; }
+  .r-sel { flex:0 0 auto; max-width:44vw; min-height:44px; font-size:16px; }   /* under 16px, iPhones zoom the page in on a tap */
+  .ch-michelin .ch-hero-inner { padding-bottom:18px; }
+  .r-list { grid-template-columns:minmax(0,1fr); }
+  .r-do a, .r-do button { min-height:42px; }
+  .r-do a.r-gmaps, .r-do a.r-res { min-height:38px; }
+}
 """
 
 JS = near_words.add_to(r"""<script>
 (function(){
 var root=document.getElementById('r-lists'), q=document.getElementById('r-find'), note=document.getElementById('dp-note'), here=document.getElementById('dp-near'), box=document.getElementById('dp-map');
-var items=[].slice.call(root.querySelectorAll('li')), secs=[].slice.call(root.querySelectorAll('.dp-sec')), pick={stars:'',city:''}, kinds={bib:true,past:true}, near=null, map=null, pins=null, you=null;
+var foodSel=document.getElementById('r-food'), areaSel=document.getElementById('r-area'), lineSel=document.getElementById('r-line'), sortSel=document.getElementById('r-sort'), areasBtn=document.getElementById('r-areas-btn');
+var hud=document.getElementById('r-area-hud'), topAreas=document.querySelectorAll('.r-area-pill');
+var areaDataEl=document.getElementById('r-areas-data'), AREAS=areaDataEl?JSON.parse(areaDataEl.textContent):{};
+var items=[].slice.call(root.querySelectorAll('li')), secs=[].slice.call(root.querySelectorAll('.dp-sec')), pick={stars:'',city:'',food:'',area:'',line:''}, kinds={bib:true,past:true}, near=null, map=null, pins=null, you=null, areasLayer=null, showAreas=true, activeArea='', areaPolys={}, hiLi=null;
+var KIND_COLOR={bib:'#0b7a45',past:'#9a5200',starred:'#c8193c',famous:'#1b3fae'};
 var nearSec=document.createElement('section'); nearSec.className='dp-sec'; nearSec.hidden=true; nearSec.innerHTML='<h2>Closest to you</h2><ul class="r-list"></ul>'; root.insertBefore(nearSec,root.firstChild);
+var flatSec=document.createElement('section'); flatSec.className='dp-sec'; flatSec.hidden=true; flatSec.innerHTML='<h2>Matching restaurants</h2><ul class="r-list"></ul>'; root.insertBefore(flatSec,nearSec.nextSibling);
 function plain(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f'’.]/g,'');}
-items.forEach(function(li){li._home=li.parentNode; li._t=plain(li.querySelector('h3').textContent+' '+li.querySelector('p').textContent+' '+li.querySelector('.r-top').textContent); li._ll=li.getAttribute('data-ll').split(',').map(Number);});
+items.forEach(function(li,idx){
+  li._idx=idx; li._home=li.parentNode;
+  li._name=li.querySelector('h3').textContent;
+  li._area=li.getAttribute('data-area')||'';
+  li._areaLabel=li.getAttribute('data-area-label')||li._area;
+  li._lines=(li.getAttribute('data-lines')||'').split(' ').filter(Boolean);
+  li._t=plain(li.textContent+' '+li._area);
+  li._ll=li.getAttribute('data-ll').split(',').map(Number);
+});
 function far(mi){return mi<.1?Math.max(50,Math.round(mi*5280/50)*50)+' ft':mi.toFixed(mi<10?1:0)+' mi';}
+function areaCount(nta){
+  var c=0; items.forEach(function(li){if(li._ok&&li._area===nta) c++;}); return c;
+}
+function updateHud(nta, color){
+  if(!hud) return;
+  if(!nta||!AREAS[nta]){hud.hidden=true; return;}
+  var info=AREAS[nta], c=areaCount(nta), filtered=pick.area===nta;
+  hud.innerHTML='';
+  var dot=document.createElement('span'); dot.style.cssText='width:10px;height:10px;border-radius:50%;flex-shrink:0;background:'+(color||'#0b7a45');
+  var nameEl=document.createElement('b'); nameEl.textContent=info.label||nta;
+  var cntEl=document.createElement('span'); cntEl.className='r-hud-cnt'; cntEl.textContent=c+(c===1?' spot':' spots');
+  var fBtn=document.createElement('button'); fBtn.type='button'; fBtn.textContent=filtered?'Show all areas':'Filter area';
+  fBtn.addEventListener('click',function(){ setAreaFilter(filtered?'':nta); });
+  hud.appendChild(dot); hud.appendChild(nameEl); hud.appendChild(cntEl); hud.appendChild(fBtn);
+  if(info.slug){
+    var ev=document.createElement('a'); ev.href='../neighborhoods/'+info.slug+'/'; ev.textContent='Events nearby →';
+    hud.appendChild(ev);
+  }
+  var xBtn=document.createElement('button'); xBtn.type='button'; xBtn.className='r-hud-x'; xBtn.setAttribute('aria-label','Dismiss area badge'); xBtn.textContent='✕';
+  xBtn.addEventListener('click',function(){ activeArea=''; if(pick.area) setAreaFilter(''); else {hud.hidden=true; styleAreas();} });
+  hud.appendChild(xBtn);
+  hud.hidden=false;
+}
+function syncAreaPills(){
+  topAreas.forEach(function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-area')===pick.area?'true':'false'); });
+}
+function setAreaFilter(nta){
+  pick.area=nta||'';
+  if(areaSel) areaSel.value=pick.area;
+  activeArea=pick.area;
+  syncAreaPills();
+  apply(true);
+}
+function styleAreas(){
+  if(!areasLayer) return;
+  var isLight=document.documentElement.getAttribute('data-theme')==='light';
+  var baseStroke=isLight?'#0b7a45':'#5fd39a';
+  Object.keys(areaPolys).forEach(function(nta){
+    var p=areaPolys[nta], c=areaCount(nta), on=showAreas&&(c>0||nta===activeArea||nta===pick.area);
+    if(!on){ if(areasLayer.hasLayer(p.layer)) areasLayer.removeLayer(p.layer); return; }
+    if(!areasLayer.hasLayer(p.layer)) areasLayer.addLayer(p.layer);
+    var hi=nta===activeArea||nta===pick.area;
+    var stroke=hi?(p.hiColor||baseStroke):baseStroke;
+    p.layer.setStyle({
+      color:stroke,
+      weight:hi?3:2,
+      opacity:hi?1:.85,
+      dashArray:hi?null:'6 4',
+      fillColor:stroke,
+      fillOpacity:hi?.26:.14
+    });
+    if(hi&&p.layer.bringToFront) p.layer.bringToFront();
+    var info=AREAS[nta];
+    p.layer.setTooltipContent((info.label||nta)+' · '+c+(c===1?' spot':' spots'));
+  });
+}
+function highlightArea(nta, color){
+  activeArea=nta||'';
+  if(nta&&areaPolys[nta]) areaPolys[nta].hiColor=color||'';
+  styleAreas();
+  updateHud(activeArea, color);
+}
+function setPinHi(li, on){
+  if(!li||!li._pin) return;
+  var el=li._pin.getElement&&li._pin.getElement();
+  if(!el) return;
+  var dot=el.querySelector('.r-pin');
+  if(dot) dot.classList.toggle('r-pin-hi', !!on);
+  li._pin.setZIndexOffset(on?1200:li._baseZ);
+}
 function apply(fit){
   var words=plain(q.value).split(/\s+/).filter(Boolean), n=0;
   var any=Object.keys(kinds).some(function(k){return kinds[k];});   // none on: every kind
+  var sortBy=sortSel?sortSel.value:'default';
   items.forEach(function(li){
     var kind=li.getAttribute('data-kind');
-    li._ok=words.every(function(w,i){return li._t.indexOf(w)>=0||nearWord(li._w=li._w||flatWords(li._t),w,i,words);})&&(!any||kinds[kind])&&(!pick.stars||kind!=='starred'||li.getAttribute('data-stars')===pick.stars)&&(!pick.city||li.getAttribute('data-city')===pick.city);
-    li.hidden=!li._ok; if(li._ok) n++; li.querySelector('.r-mi').textContent=near?far(li._mi)+' away':'';});
-  var order=near?items.slice().sort(function(a,b){return a._mi-b._mi;}):items;
-  order.forEach(function(li){(near?nearSec.lastChild:li._home).appendChild(li);});
-  nearSec.hidden=!near||!n; secs.forEach(function(s){s.hidden=!!near||![].some.call(s.querySelectorAll('li'),function(li){return li._ok;});});
-  note.textContent=!n?'No restaurant matches. Try fewer letters or turn off a button.':words.length||!kinds.bib||!kinds.past||kinds.starred||kinds.famous||pick.city||near?n+(n===1?' restaurant':' restaurants')+(near?', closest first':''):'';
+    var foods=(li.getAttribute('data-foods')||'').split(' ');
+    li._ok=words.every(function(w,i){return li._t.indexOf(w)>=0||nearWord(li._w=li._w||flatWords(li._t),w,i,words);})
+      &&(!any||kinds[kind])
+      &&(!pick.stars||kind!=='starred'||li.getAttribute('data-stars')===pick.stars)
+      &&(!pick.city||li.getAttribute('data-city')===pick.city)
+      &&(!pick.food||foods.indexOf(pick.food)>=0)
+      &&(!pick.area||li._area===pick.area)
+      &&(!pick.line||li._lines.indexOf(pick.line)>=0);
+    li.hidden=!li._ok; if(li._ok) n++;
+    li.querySelector('.r-mi').textContent=near?far(li._mi)+' away':'';
+  });
+  var useFlat=!near&&sortBy!=='default';
+  var order=near?items.slice().sort(function(a,b){return a._mi-b._mi;})
+    :sortBy==='az'?items.slice().sort(function(a,b){return a._name.toLowerCase().replace(/^the /,'').localeCompare(b._name.toLowerCase().replace(/^the /,''));})
+    :sortBy==='area'?items.slice().sort(function(a,b){return a._areaLabel.localeCompare(b._areaLabel)||a._name.localeCompare(b._name);})
+    :items;
+  order.forEach(function(li){(near?nearSec.lastChild:useFlat?flatSec.lastChild:li._home).appendChild(li);});
+  nearSec.hidden=!near||!n;
+  flatSec.hidden=!useFlat||!n;
+  if(useFlat) flatSec.firstChild.innerHTML=(sortBy==='az'?'A–Z':'By neighborhood')+' <span>'+n+(n===1?' place':' places')+'</span>';
+  secs.forEach(function(s){s.hidden=!!near||useFlat||![].some.call(s.querySelectorAll('li'),function(li){return li._ok;});});
+  var filtered=words.length||!kinds.bib||!kinds.past||kinds.starred||kinds.famous||pick.city||pick.food||pick.area||pick.line||near;
+  note.textContent=!n?'No restaurant matches. Try clearing a filter or fewer letters.':filtered?n+(n===1?' restaurant':' restaurants')+(pick.area&&AREAS[pick.area]?' in '+(AREAS[pick.area].label||pick.area):'')+(pick.line?' near the '+pick.line+' train':'')+(near?', closest first':''):'';
   draw(fit);
+  if(pick.area) updateHud(pick.area); else if(activeArea) updateHud(activeArea);
 }
 // The map is there from the start. Pins say B or their number of stars, so the kinds don't rely on color.
 function start(){
   if(!window.L){box.hidden=true; return;}
-  map=L.map(box,{scrollWheelZoom:false}).setView([40.735,-73.98],13);
+  map=L.map(box,{scrollWheelZoom:false}).setView([40.735,-73.98],12);
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',maxZoom:19}).addTo(map);
+  areasLayer=L.layerGroup().addTo(map);
+  Object.keys(AREAS).forEach(function(nta){
+    var info=AREAS[nta];
+    var poly=L.polygon(info.polys,{color:'#5fd39a',weight:2,opacity:.85,dashArray:'6 4',fillColor:'#5fd39a',fillOpacity:.14});
+    poly.bindTooltip(info.label||nta,{sticky:true,direction:'top',className:'r-area-tip'});
+    poly.on('click',function(){ setAreaFilter(pick.area===nta?'':nta); });
+    areaPolys[nta]={layer:poly,hiColor:''};
+  });
   pins=L.layerGroup().addTo(map);
   var at={};   // several in one building (Per Se and Masa): their pins stand side by side
   items.forEach(function(li){
-    var spot=li._ll.map(function(x){return x.toFixed(4);}).join(), n=at[spot]=(at[spot]||0)+1, kind=li.getAttribute('data-kind'), branch=li.classList.contains('branch'), s=kind==='bib'||kind==='past'?'B':li.getAttribute('data-stars'), w=kind==='famous'?18:24, d=document.createElement('div'), go=li.querySelector('a').cloneNode(true), b=document.createElement('b'), l1=document.createElement('div'), l2=document.createElement('div');
-    d.className='r-pop'; b.textContent=li.querySelector('h3').textContent; l1.textContent=li.querySelector('.r-top span').textContent; l2.textContent=[].map.call(li.querySelectorAll('p'),function(x){return x.textContent;}).join('. '); [b,l1,l2,go].forEach(function(x){d.appendChild(x);});
-    li._pin=L.marker(li._ll,{icon:L.divIcon({className:'',html:'<div class="r-pin '+kind+(branch?' branch':'')+'" style="width:'+w+'px;height:'+w+'px">'+s+'</div>',iconSize:[w,w],iconAnchor:[w/2-(n-1)*20,w/2],popupAnchor:[(n-1)*20,-w/2]}),title:b.textContent,alt:b.textContent+', '+l1.textContent,zIndexOffset:kind==='famous'?0:kind==='past'?300:branch?400:500}).bindPopup(d,{maxWidth:230,autoPanPaddingTopLeft:[56,12],autoPanPaddingBottomRight:[12,12]});
+    var spot=li._ll.map(function(x){return x.toFixed(4);}).join(), n=at[spot]=(at[spot]||0)+1, kind=li.getAttribute('data-kind'), branch=li.classList.contains('branch'), s=kind==='bib'||kind==='past'?'B':li.getAttribute('data-stars'), w=kind==='famous'?18:24;
+    var d=document.createElement('div'); d.className='r-pop';
+    var kEl=document.createElement('div'); kEl.className='r-pop-k'; kEl.style.color=KIND_COLOR[kind]||'#0b7a45';
+    var topTxt=li.querySelector('.r-top span').textContent;
+    var gr=li.querySelector('.r-grade');
+    kEl.textContent=topTxt+(gr?' · '+gr.textContent:'');
+    var b=document.createElement('b'); b.textContent=li._name;
+    var l2=document.createElement('div'); l2.className='r-pop-meta'; l2.textContent=li.querySelector('p').textContent;
+    d.appendChild(kEl); d.appendChild(b); d.appendChild(l2);
+    var sub=li.querySelector('.r-sub');
+    if(sub){var sCopy=sub.cloneNode(true); sCopy.className='r-pop-sub'; d.appendChild(sCopy);}
+    var bl=li.querySelector('.r-blurb');
+    if(bl){var bCopy=document.createElement('div'); bCopy.className='r-pop-blurb'; bCopy.textContent=bl.textContent; d.appendChild(bCopy);}
+    var links=document.createElement('div'); links.className='r-pop-links';
+    var gm=li.querySelector('a.r-gmaps'); if(gm){var g2=gm.cloneNode(true); g2.className=''; links.appendChild(g2);}
+    var rs=li.querySelector('a.r-res'); if(rs){var r2=rs.cloneNode(true); r2.className=''; links.appendChild(r2);}
+    var wb=li.querySelector('a.r-web'); if(wb){links.appendChild(wb.cloneNode(true));}
+    var hl=li.querySelector('a.r-hood-lk'); if(hl){links.appendChild(hl.cloneNode(true));}
+    d.appendChild(links);
+    li._baseZ=kind==='famous'?0:kind==='past'?300:branch?400:500;
+    var pin=L.marker(li._ll,{icon:L.divIcon({className:'',html:'<div class="r-pin '+kind+(branch?' branch':'')+'" style="width:'+w+'px;height:'+w+'px">'+s+'</div>',iconSize:[w,w],iconAnchor:[w/2-(n-1)*20,w/2],popupAnchor:[(n-1)*20,-w/2]}),title:li._name+' ('+li._areaLabel+')',alt:li._name+', '+topTxt,zIndexOffset:li._baseZ}).bindPopup(d,{maxWidth:270,autoPanPaddingTopLeft:[56,12],autoPanPaddingBottomRight:[12,12]});
+    pin.on('mouseover click popupopen',function(){ highlightArea(li._area, KIND_COLOR[kind]); });
+    li._pin=pin;
   });
+  var resizeTimer=null;
+  window.addEventListener('resize',function(){ clearTimeout(resizeTimer); resizeTimer=setTimeout(function(){ if(map) map.invalidateSize(); },160); });
 }
 function draw(fit){
   if(!map) return;
   pins.clearLayers(); var pts=[]; items.forEach(function(li){if(li._ok){pins.addLayer(li._pin); pts.push(li._ll);}});
+  styleAreas();
   if(you){you.remove(); you=null;}
   if(near) you=L.marker(near,{icon:L.divIcon({className:'',html:'<div class="r-you" style="width:20px;height:20px"></div>',iconSize:[20,20],iconAnchor:[10,10]}),zIndexOffset:1000,alt:'You',title:'You'}).bindPopup('You').addTo(map);
-  if(!fit||!pts.length) return;
+  if(!fit) return;
+  if(pick.area&&areaPolys[pick.area]){map.fitBounds(areaPolys[pick.area].layer.getBounds(),{padding:[32,32],maxZoom:15}); return;}
+  if(!pts.length) return;
   if(near){var c=items.filter(function(li){return li._ok;}).sort(function(a,b){return a._mi-b._mi;}).slice(0,6).map(function(li){return li._ll;}); map.fitBounds(c.concat([near]),{padding:[40,40],maxZoom:16});}
   else map.fitBounds(pts,{padding:[30,30],maxZoom:15});
 }
 q.addEventListener('input',function(){apply(true);});
+if(foodSel) foodSel.addEventListener('change',function(){pick.food=foodSel.value; apply(true);});
+if(areaSel) areaSel.addEventListener('change',function(){setAreaFilter(areaSel.value);});
+if(lineSel) lineSel.addEventListener('change',function(){pick.line=lineSel.value; apply(true);});
+if(sortSel) sortSel.addEventListener('change',function(){apply(false);});
+if(areasBtn) areasBtn.addEventListener('click',function(){showAreas=!showAreas; areasBtn.setAttribute('aria-pressed',showAreas?'true':'false'); styleAreas();});
+topAreas.forEach(function(b){ b.addEventListener('click',function(){ var a=b.getAttribute('data-area'); setAreaFilter(pick.area===a?'':a); }); });
 document.querySelectorAll('.dp-chips .ch-qk').forEach(function(b){b.addEventListener('click',function(){
   var k=b.getAttribute('data-dk'), v=b.getAttribute('data-v'); if(k==='kind') kinds[v]=!kinds[v]; else pick[k]=pick[k]===v?'':v;
   if(k==='stars'&&pick.stars) kinds={starred:true}; if(!kinds.starred) pick.stars='';
@@ -113,7 +364,21 @@ document.querySelectorAll('.dp-chips .ch-qk').forEach(function(b){b.addEventList
   apply(true);});});
 root.addEventListener('click',function(ev){
   var b=ev.target.closest('button[data-show]'); if(!b||!map) return; var li=b.closest('li');
-  map.setView(li._ll,16); li._pin.openPopup(); box.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});});
+  highlightArea(li._area, KIND_COLOR[li.getAttribute('data-kind')]);
+  map.setView(li._ll,15); li._pin.openPopup();
+  if(!matchMedia('(min-width:1080px)').matches) box.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+});
+root.addEventListener('mouseover',function(ev){
+  if(!map||!matchMedia('(min-width:1080px)').matches) return;
+  var li=ev.target.closest('#r-lists li');
+  if(li===hiLi) return;
+  if(hiLi) setPinHi(hiLi,false);
+  hiLi=li;
+  if(li&&li._ok){ setPinHi(li,true); highlightArea(li._area, KIND_COLOR[li.getAttribute('data-kind')]); }
+});
+root.addEventListener('mouseleave',function(){
+  if(hiLi){ setPinHi(hiLi,false); hiLi=null; }
+});
 here.addEventListener('click',function(){
   if(near){near=null; here.setAttribute('aria-pressed','false'); apply(true); return;}
   if(!navigator.geolocation){note.textContent='This browser can\'t share a location.'; return;}
@@ -139,12 +404,12 @@ def _top(r, guide, kind):
     if kind == "past":
         return f"Had a Bib Gourmand in {r['year']}"
     if r.get("stars"):
-        return f"{r['stars']} Michelin star{'' if r['stars'] == 1 else 's'}"
+        return f"{'★' * r['stars']} {r['stars']} Michelin star{'' if r['stars'] == 1 else 's'}"
     if r.get("of"):
         return "Another location"
     if r.get("year"):
         return f"Bib Gourmand {r['year']}" if r["year"] == guide else f"Bib Gourmand in the {r['year']} guide"
-    return "Famous spot"
+    return "Famous NYC spot"
 
 
 def with_branches(bib):
@@ -152,35 +417,208 @@ def with_branches(bib):
     out = []
     for r in bib:
         out.append(r)
-        out += [{**r, **b, "of": f"{r['addr']}, {r['area']}"} for b in r.get("branches", ())]
+        base = {k: v for k, v in r.items() if k not in ("branches", "grade", "grade_date", "phone")}
+        out += [{**base, **b, "of": f"{r['addr']}, {r['area']}"} for b in r.get("branches", ())]
     return out
 
 
 def maps_url(r):
-    """A Google Maps search for the place: directions, hours and today's reviews."""
+    """A Google Maps search for the place: live star rating, reviews, photos, hours and directions."""
     return "https://www.google.com/maps/search/?api=1&query=" + quote_plus(f"{r['name']}, {r['addr']}, New York")
 
 
-def _item(r, guide, kind):
+def _cuisine_keys(food):
+    f = (food or "").lower()
+    keys = [k for k, _lbl, rx in _CUISINE_BUCKETS if re.search(rx, f)]
+    return keys or ["other"]
+
+
+def _rdp(pts, eps=0.00025):
+    """Ramer-Douglas-Peucker simplification for compact Leaflet neighborhood polygons."""
+    if len(pts) <= 4:
+        return pts
+    x1, y1 = pts[0]
+    x2, y2 = pts[-1]
+    dx, dy = x2 - x1, y2 - y1
+    denom = math.hypot(dx, dy)
+    best_i, best_d = 0, -1.0
+    for i in range(1, len(pts) - 1):
+        px, py = pts[i]
+        d = math.hypot(px - x1, py - y1) if denom == 0 else abs(dy * px - dx * py + x2 * y1 - y2 * x1) / denom
+        if d > best_d:
+            best_d, best_i = d, i
+    if best_d > eps:
+        left = _rdp(pts[:best_i + 1], eps)
+        right = _rdp(pts[best_i:], eps)
+        return left[:-1] + right
+    return [pts[0], pts[-1]]
+
+
+@lru_cache(maxsize=1)
+def _nta_raw():
+    try:
+        with open(_HOODS_FILE, encoding="utf-8") as f:
+            return json.load(f).get("neighborhoods", {})
+    except (OSError, ValueError):
+        return {}
+
+
+@lru_cache(maxsize=1)
+def _hood_slug_map():
+    import neighborhood_pages
+    city = neighborhood_pages.city_areas()
+    by_name = {v["name"]: k for k, v in city.items()}
+    for k, v in neighborhood_pages.NEIGHBORHOODS.items():
+        by_name[v["short"]] = k
+        by_name[v["name"]] = k
+    return by_name
+
+
+def _area_shapes(places):
+    """Build {nta_name: {label, slug, polys}} for every NYC neighborhood that contains a listed restaurant."""
+    import nyc_geo
+    raw = _nta_raw()
+    slugs = _hood_slug_map()
+    # Pick the most common human area label per NTA (e.g. "Lower East Side" instead of raw NTA name when cleaner)
+    labels_by_nta = {}
+    for r in places:
+        nta = nyc_geo.neighborhood_at(*r["ll"])
+        if nta:
+            labels_by_nta.setdefault(nta, Counter())[r["area"]] += 1
+    out = {}
+    for nta, counts in sorted(labels_by_nta.items()):
+        entry = raw.get(nta)
+        if not entry:
+            continue
+        polys = []
+        for poly in entry["polygons"]:
+            ring = _rdp([(p[1], p[0]) for p in poly[0]])
+            if len(ring) >= 3:
+                polys.append([[round(lat, 4), round(lng, 4)] for lat, lng in ring])
+        if not polys:
+            continue
+        # If multiple distinct neighborhoods share an NTA (e.g. Carroll Gardens-Cobble Hill-Gowanus-Red Hook), keep the NTA name;
+        # otherwise use the cleaner common name.
+        label = nta if len(counts) > 1 and "-" in nta else counts.most_common(1)[0][0]
+        out[nta] = {"label": label, "slug": slugs.get(nta, ""), "polys": polys}
+    return out
+
+
+_NO_RESERVE_RE = re.compile(r"\b(hot dogs?|bakery|tacos|jewish deli|appetizing|diner)\b|^bar$", re.I)
+_LINE_ORDER = "1234567ACEBDFMGLJZNQRW"
+
+
+def reserve_url(r):
+    """Reservation search URL (surfaces Resy, Tock, OpenTable, SevenRooms), or None for walk-in counter spots."""
+    if not r.get("stars") and _NO_RESERVE_RE.search(r.get("food") or ""):
+        return None
+    return "https://www.google.com/search?q=" + quote_plus(f"reserve {r['name']} {r['area']} NYC")
+
+
+def _subway_info(ll):
+    """Return (html_snippet, list_of_nearby_routes) from the nearest MTA station complexes."""
+    import event_pages
+    import neighborhood_themes
+    near = event_pages.subway_near(tuple(ll), limit=2)
+    if not near:
+        return "", []
+    station, routes, mins = near[0]
+    all_routes = []
+    for _st, rts, _m in near:
+        for rt in rts:
+            if rt not in all_routes:
+                all_routes.append(rt)
+    bullets = "".join(
+        f'<span class="r-mta" style="background:{neighborhood_themes.MTA_BULLET_COLORS.get(rt, ("#555", "#fff"))[0]};'
+        f'color:{neighborhood_themes.MTA_BULLET_COLORS.get(rt, ("#555", "#fff"))[1]}">{escape(rt)}</span>'
+        for rt in routes[:5]
+    )
+    return f'<div class="r-sub">{bullets}<span>{escape(station)} · {mins} min walk</span></div>', all_routes
+
+
+def _item(r, guide, kind, nta, hood_slug, sub_html, lines):
     line = " · ".join(x for x in (r.get("food"), r["area"], r["addr"]) if x)
     award = f'<p>The Bib Gourmand is for the one at {escape(r["of"])}.</p>' if r.get("of") else ""
-    return (f'<li class="{kind}{" branch" if r.get("of") else ""}" data-kind="{kind}" data-stars="{r.get("stars") or ""}" data-city="{r["boro"]}" data-ll="{r["ll"][0]:.5f},{r["ll"][1]:.5f}">'
-            f'<div class="r-top"><span>{_top(r, guide, kind)}</span><span class="r-mi"></span></div><h3>{escape(r["name"])}</h3><p>{escape(line)}</p>{award}'
-            f'<div class="r-do"><button type="button" data-show aria-label="Show {escape(r["name"])}, {escape(r["addr"])}, on the map">Show on map</button>'
-            f'<a href="{escape(maps_url(r))}" target="_blank" rel="noopener" aria-label="{escape(r["name"])}, {escape(r["addr"])}, on Google Maps">Reviews and directions ↗</a></div></li>')
+    grade = r.get("grade")
+    grade_title = f'NYC Health Inspection Grade {grade}' + (f' ({r["grade_date"]})' if r.get("grade_date") else '')
+    grade_html = f'<span class="r-grade r-grade-{escape(grade)}" title="{escape(grade_title)}">Grade {escape(grade)}</span>' if grade in ("A", "B", "C") else ""
+    blurb_html = f'<p class="r-blurb">{escape(r["blurb"])}</p>' if r.get("blurb") else ""
+    details_parts = []
+    if r.get("founded"):
+        details_parts.append(f'<span>Est. {r["founded"]}</span>')
+    if r.get("phone"):
+        details_parts.append(f'<span>📞 {escape(r["phone"])}</span>')
+    details_html = f'<div class="r-details">{"".join(details_parts)}</div>' if details_parts else ""
+    res_u = reserve_url(r)
+    res_html = (f'<a class="r-res" href="{escape(res_u)}" target="_blank" rel="noopener" aria-label="Reserve a table at {escape(r["name"])}">Reserve ↗</a>'
+                if res_u else "")
+    web_html = f'<a class="r-web" href="{escape(r["website"])}" target="_blank" rel="noopener">Website ↗</a>' if r.get("website") else ""
+    wiki_html = (f'<a href="https://en.wikipedia.org/wiki/{quote(r["wiki"].replace(" ", "_"), safe="")}" target="_blank" rel="noopener">Wikipedia ↗</a>'
+                 if r.get("wiki") else "")
+    hood_html = f'<a class="r-hood-lk" href="../neighborhoods/{escape(hood_slug)}/">Events in {escape(r["area"])} →</a>' if hood_slug else ""
+    foods = " ".join(_cuisine_keys(r.get("food")))
+    return (f'<li class="{kind}{" branch" if r.get("of") else ""}" data-kind="{kind}" data-stars="{r.get("stars") or ""}" '
+            f'data-city="{r["boro"]}" data-foods="{foods}" data-area="{escape(nta or "")}" data-area-label="{escape(r["area"])}" '
+            f'data-lines="{escape(" ".join(lines))}" data-ll="{r["ll"][0]:.5f},{r["ll"][1]:.5f}">'
+            f'<div class="r-top"><span>{_top(r, guide, kind)}</span><span class="r-top-right">{grade_html}<span class="r-mi"></span></span></div>'
+            f'<h3>{escape(r["name"])}</h3><p>{escape(line)}</p>{award}{sub_html}{blurb_html}{details_html}'
+            f'<div class="r-do">'
+            f'<a class="r-gmaps" href="{escape(maps_url(r))}" target="_blank" rel="noopener" aria-label="{escape(r["name"])}, {escape(r["addr"])}, on Google Maps">Google Maps &amp; Reviews ↗</a>'
+            f'{res_html}'
+            f'<button type="button" data-show aria-label="Show {escape(r["name"])}, {escape(r["addr"])}, on the map">Show on map</button>'
+            f'{web_html}{wiki_html}{hood_html}</div></li>')
 
 
 def body_html(data):
+    import guide_hubs
+    import nyc_geo
+
     guide = data["guide"]
     bib, past, starred, famous = with_branches(data["bib"]), data["past"], data["starred"], data["famous"]
+    all_places = bib + past + starred + famous
+    areas = _area_shapes(all_places)
+    slugs = _hood_slug_map()
+
+    # Precompute subway info once per coordinate so both cards and the subway-line dropdown share it
+    sub_cache = {tuple(r["ll"]): _subway_info(r["ll"]) for r in all_places}
+    line_counts = Counter(rt for r in all_places for rt in sub_cache[tuple(r["ll"])][1])
+
     current, branches = sum(r["year"] == guide for r in data["bib"]), len(bib) - len(data["bib"])
     groups = [("bib", f"Bib Gourmand in {guide}", [r for r in bib if r["year"] == guide]), ("bib", f"Bib Gourmand in {guide - 1}", [r for r in bib if r["year"] != guide]),
               ("past", "Past Bib Gourmands", past)]
-    groups += [("starred", _STARS[n], [r for r in starred if r["stars"] == n]) for n in (3, 2, 1)] + [("famous", "Famous spots", famous)]
+    groups += [("starred", _STARS[n], [r for r in starred if r["stars"] == n]) for n in (3, 2, 1)] + [("famous", "Famous NYC spots", famous)]
+
+    def render_item(r, kind):
+        nta = nyc_geo.neighborhood_at(*r["ll"])
+        sub_html, lines = sub_cache[tuple(r["ll"])]
+        return _item(r, guide, kind, nta, slugs.get(nta, ""), sub_html, lines)
+
     sections = "".join(f'<section class="dp-sec"><h2>{label} <span>{len(rs)} place{"" if len(rs) == 1 else "s"}</span></h2>'
-                       f'<ul class="r-list">{"".join(_item(r, guide, kind) for r in sorted(rs, key=lambda r: r["name"].lower().removeprefix("the ")))}</ul></section>'
+                       f'<ul class="r-list">{"".join(render_item(r, kind) for r in sorted(rs, key=lambda r: r["name"].lower().removeprefix("the ")))}</ul></section>'
                        for kind, label, rs in groups if rs)
-    used = {r["boro"] for r in bib + past + starred + famous}
+    used = {r["boro"] for r in all_places}
+
+    # Build cuisine, neighborhood, and subway line dropdown options
+    food_counts = Counter(k for r in all_places for k in _cuisine_keys(r.get("food")))
+    food_opts = '<option value="">All cuisines</option>' + "".join(
+        f'<option value="{k}">{escape(lbl)} ({food_counts[k]})</option>'
+        for k, lbl, _rx in _CUISINE_BUCKETS if food_counts[k]
+    )
+    nta_counts = Counter(nyc_geo.neighborhood_at(*r["ll"]) for r in all_places)
+    area_opts = '<option value="">All neighborhoods</option>' + "".join(
+        f'<option value="{escape(nta)}">{escape(info["label"])} ({nta_counts[nta]})</option>'
+        for nta, info in sorted(areas.items(), key=lambda kv: kv[1]["label"].lower())
+    )
+    ordered_lines = sorted(line_counts, key=lambda rt: (_LINE_ORDER.index(rt) if rt in _LINE_ORDER else 99, rt))
+    line_opts = '<option value="">All subway lines</option>' + "".join(
+        f'<option value="{escape(rt)}">{escape(rt)} train ({line_counts[rt]})</option>'
+        for rt in ordered_lines
+    )
+    top_area_pills = "".join(
+        f'<button type="button" class="r-area-pill" data-area="{escape(nta)}" aria-pressed="false">'
+        f'{escape(areas[nta]["label"])} <span>{cnt}</span></button>'
+        for nta, cnt in nta_counts.most_common(10) if nta in areas
+    )
 
     def chips(key, pairs, label):
         return (f'<div class="dp-chips" role="group" aria-label="{label}">' + "".join(
@@ -188,25 +626,58 @@ def body_html(data):
 
     kinds = chips("kind", [("bib", "Bib Gourmand"), ("past", "Past Bib Gourmand"), ("starred", "Michelin stars"), ("famous", "Famous spots")], "Kind")
     month = date.fromisoformat(data["readers_month"] + "-01")
+    areas_json = json.dumps(areas, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     return f"""<section class="ch-hero"><div class="ch-hero-inner">
-  <div class="ch-hero-top"><h1>Bib Gourmands Near You in NYC</h1><p class="ch-sub">Michelin's picks for good food at a good price, past and present, with their other locations in the city. Tap Near me to see what's closest.</p>
-  <div class="ch-stats"><span><strong>{current}</strong> in the {guide} guide</span><span><strong>{len(data["bib"]) - current}</strong> from the {guide - 1} guide</span><span><strong>{branches}</strong> other locations</span></div></div>
+  <div class="ch-hero-top"><h1>Michelin &amp; Iconic NYC Eats</h1><p class="ch-sub">Bib Gourmands, Michelin-starred dining rooms, past picks, and iconic NYC institutions on one map—with neighborhood boundaries, subway-line filtering, NYC health grades, reservations, and Google Maps reviews.</p>
+  <div class="ch-stats"><span><strong>{len(data["bib"])}</strong> Bib Gourmands ({current} in {guide})</span><span><strong>{len(starred)}</strong> Michelin-starred</span><span><strong>{len(famous)}</strong> iconic spots</span><span><strong>{len(areas)}</strong> neighborhoods</span></div></div>
 </div></section>
 <div class="dp-wrap">
   <div class="dp-bar">
-    <input class="v-find" id="r-find" type="search" placeholder="Name, food or neighborhood" aria-label="Find a restaurant">
+    <input class="v-find" id="r-find" type="search" placeholder="Name, cuisine, neighborhood, subway…" aria-label="Find a restaurant">
     <button type="button" class="ch-qk" id="dp-near" aria-pressed="false">Near me</button>
+    <button type="button" class="ch-qk" id="r-areas-btn" aria-pressed="true">Show areas</button>
+    <div class="r-selects">
+      <select class="r-sel" id="r-food" aria-label="Filter by cuisine">{food_opts}</select>
+      <select class="r-sel" id="r-area" aria-label="Filter by neighborhood">{area_opts}</select>
+      <select class="r-sel" id="r-line" aria-label="Filter by subway line">{line_opts}</select>
+      <select class="r-sel" id="r-sort" aria-label="Sort restaurants">
+        <option value="default">Sort: By award</option>
+        <option value="az">Sort: A–Z</option>
+        <option value="area">Sort: Neighborhood</option>
+      </select>
+    </div>
   </div>
   <div class="r-chips">{kinds}
   {chips("stars", [("3", "3 stars"), ("2", "2 stars"), ("1", "1 star")], "Michelin stars")}
   {chips("city", [b for b in BOROUGHS if b[0] in used], "Borough")}</div>
+  <div class="r-top-areas" role="group" aria-label="Top neighborhoods"><span class="r-top-areas-lbl">Top areas</span>{top_area_pills}</div>
   <p class="dp-note" id="dp-note" role="status"></p>
-  <div class="dp-map" id="dp-map" role="region" aria-label="Map of the restaurants"></div>
-  <div id="r-lists">{sections}</div>
+  <div class="r-split">
+    <div class="r-map-pane">
+      <div class="dp-map-shell">
+        <div class="dp-map" id="dp-map" role="region" aria-label="Map of the restaurants and NYC neighborhoods"></div>
+        <div class="r-area-hud" id="r-area-hud" hidden></div>
+      </div>
+      <div class="r-map-legend">
+        <div class="r-map-legend-items">
+          <span class="r-leg"><i class="bib">B</i> Bib Gourmand</span>
+          <span class="r-leg"><i class="branch">B</i> Other location</span>
+          <span class="r-leg"><i class="past">B</i> Past Bib</span>
+          <span class="r-leg"><i class="starred">1</i> Michelin stars</span>
+          <span class="r-leg"><i class="famous"></i> Iconic spot</span>
+        </div>
+        <span>Click any neighborhood outline on the map to filter that area.</span>
+      </div>
+    </div>
+    <div id="r-lists">{sections}</div>
+  </div>
   <p class="r-src"><b>Bib Gourmand</b> places marked {guide} are in the newest guide, by news reports. The others were on the {guide - 1} list, by way of <a href="https://github.com/ngshiheng/michelin-my-maps">michelin-my-maps</a>; most still have the award, but a few lost it in {guide}. An outlined B is another location of the same restaurant, which doesn't hold the award itself. <b>Past Bib Gourmands</b> had the award in the year shown and have since lost it.
   <b>Stars</b> are from the {guide} guide, by way of Wikipedia's <a href="https://en.wikipedia.org/wiki/List_of_Michelin-starred_restaurants_in_New_York_City">list of starred restaurants</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA</a>). <b>Famous spots</b> are restaurants whose own Wikipedia page had {data["min_readers"]:,} or more readers in {month:%B %Y}.
+  <b>Health grades</b> are from NYC DOHMH restaurant inspections (<a href="https://data.cityofnewyork.us/Health/DOHMH-New-York-City-Restaurant-Inspection-Results/43nn-pn8j">NYC Open Data</a>), <b>neighborhood outlines</b> from NYC Dept. of City Planning, <b>subways</b> from MTA Open Data, descriptions from Wikipedia (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA</a>), and websites from Wikidata and <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors.
   Checked {date.fromisoformat(data["checked"]):%B %-d, %Y}. We aren't connected with Michelin. Places close and move, so check before a special trip.</p>
+  {guide_hubs.related_html(SLUG, "../")}
 </div>
+<script type="application/json" id="r-areas-data">{areas_json}</script>
 {JS}"""
 
 
@@ -216,8 +687,12 @@ def render(site_url=None, data=None):
 
     site_url = site_url or seo.get_site_url()
     data = data or load()
-    title = "Bib Gourmands Near You in NYC, on a Map"
-    meta = seo.build_seo_meta_tags(title, "Michelin Bib Gourmand restaurants in New York City and their other locations on one map, closest to you first.",
-                                   f"{SLUG}/", site_url=site_url, noindex=True)
-    page = venue_pages._shell(meta, [venue_pages._crumbs(site_url, ("Bib Gourmands", f"{SLUG}/"))], body_html(data), "", "../", directory=SLUG)
+    title = "Michelin Bib Gourmands, Starred & Iconic NYC Restaurants on a Map"
+    meta = seo.build_seo_meta_tags(
+        title,
+        "Explore NYC's Michelin Bib Gourmands, Michelin-starred restaurants, and iconic spots on an interactive neighborhood map with nearest subways, NYC health grades, and Google Maps reviews.",
+        f"{SLUG}/",
+        site_url=site_url,
+    )
+    page = venue_pages._shell(meta, [venue_pages._crumbs(site_url, ("Michelin & Iconic Eats", f"{SLUG}/"))], body_html(data), "", "../", directory=SLUG)
     return page.replace("</style>\n</head>", CSS + "</style>\n</head>", 1)
