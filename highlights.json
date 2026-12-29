@@ -13195,5 +13195,161 @@
     "start_date": "2026-12-28",
     "expires": "2026-12-28",
     "note": "Visit the NYBG Holiday Train Show after dark with Latino Outdoors NYC at this free evening community gathering."
+  },
+  {
+    "id": "dec29-new-years-eve-confetti-t",
+    "match": {
+      "name_contains": "new year’s eve confetti test",
+      "venue_contains": "times square, manhattan"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-29",
+    "expires": "2026-12-29",
+    "note": "Watch crews test-drop confetti over Times Square ahead of the New Year's Eve ball drop."
+  },
+  {
+    "id": "dec29-the-other-plans-queer-mo",
+    "match": {
+      "name_contains": "the other plans",
+      "venue_contains": "angelika film center & cafe - "
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-29",
+    "expires": "2026-12-29",
+    "note": "Catch a 35mm screening of *The Debut* hosted by The Other Plans for Queer Movie Night."
+  },
+  {
+    "id": "dec29-lectures-on-tap-dark-med",
+    "match": {
+      "name_contains": "lectures on tap-\"dark medical history",
+      "venue_contains": "the grisly pear midtown"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-29",
+    "expires": "2026-12-29",
+    "note": "Hear a live talk digging into the history of phrenology and skull-reading pseudoscience over drinks."
+  },
+  {
+    "id": "dec29-marc-rebillet",
+    "match": {
+      "name_contains": "marc rebillet",
+      "venue_contains": "bowery ballroom"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-29",
+    "expires": "2026-12-29",
+    "note": "Electronic improviser and loop-station performer Marc Rebillet brings his high-energy live show to the Bowery Ballroom."
+  },
+  {
+    "id": "dec29-j-stew-groove-songs-in-t",
+    "match": {
+      "name_contains": "j stew groove live music",
+      "venue_contains": "shrine"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-29",
+    "expires": "2026-12-29",
+    "note": "Live band J Stew Groove celebrates the 50th anniversary of Stevie Wonder's *Songs in the Key of Life* at Harlem's Shrine."
+  },
+  {
+    "id": "dec29-smalls-jazz-lucas-pino-n",
+    "match": {
+      "name_contains": "smalls jazz",
+      "venue_contains": "smalls jazz club"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-29",
+    "expires": "2026-12-29",
+    "note": "Saxophonist Lucas Pino leads a nine-piece jazz ensemble in the intimate West Village basement club."
+  },
+  {
+    "id": "dec29-celebrate-kwanzaa",
+    "match": {
+      "name_contains": "celebrate kwanzaa",
+      "venue_contains": "brooklyn children's museum"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-29",
+    "expires": "2026-12-29",
+    "note": "A family-friendly daytime celebration of Kwanzaa with cultural programming at the museum."
+  },
+  {
+    "id": "dec29-figure-drawing-x-discoba",
+    "match": {
+      "name_contains": "tu 12/29 figure drawing x discoball contortion at",
+      "venue_contains": "crystal lake brooklyn"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-29",
+    "expires": "2026-12-29",
+    "note": "Sketch a live discoball-themed contortionist at this offbeat evening figure-drawing session."
+  },
+  {
+    "id": "dec29-remi-a-remi-wolf-drag-tr",
+    "match": {
+      "name_contains": "remi • a remi wolf drag tribute",
+      "venue_contains": "c'mon everybody"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-29",
+    "expires": "2026-12-29",
+    "note": "A one-night drag tribute celebrating the colorful pop catalog of Remi Wolf."
+  },
+  {
+    "id": "dec29-tastes-of-flushing-culin",
+    "match": {
+      "name_contains": "\"tastes of flushing",
+      "venue_contains": "tai pan bakery"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-29",
+    "expires": "2026-12-29",
+    "note": "Explore Flushing's food scene and neighborhood history on a guided daytime walking tour starting at Tai Pan Bakery."
+  },
+  {
+    "id": "dec29-nye-cometry-nite",
+    "match": {
+      "name_contains": "nye cometry nite",
+      "venue_contains": "himalayan yak restaurant"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-29",
+    "expires": "2026-12-29",
+    "note": "A pre-New Year's evening mixing stand-up comedy and poetry at a local neighborhood favorite."
+  },
+  {
+    "id": "dec29-holiday-tea",
+    "match": {
+      "name_contains": "holiday tea",
+      "venue_contains": "wave hill"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-29",
+    "expires": "2026-12-29",
+    "note": "Spend a winter afternoon taking in the Hudson River garden grounds with a seasonal holiday tea service."
+  },
+  {
+    "id": "dec29-binx-the-reptile-guy-din",
+    "match": {
+      "name_contains": "binx the reptile guy",
+      "venue_contains": "staten island children's museu"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-29",
+    "expires": "2026-12-29",
+    "note": "An afternoon family show introducing kids up close to live reptiles at Snug Harbor."
   }
 ]
