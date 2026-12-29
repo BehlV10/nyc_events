@@ -163,8 +163,8 @@ html[data-theme="light"] .r-do a.r-res { background:rgba(11,122,69,.09); color:#
   .r-chips .dp-chips:last-child { padding-right:14px; }
   .ch-michelin .r-top-areas { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; margin-right:-14px; padding-right:14px; }
   .ch-michelin .r-area-pill { flex:0 0 auto; min-height:36px; }
-  .ch-michelin .r-selects { flex:1 1 100%; min-width:0; flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; margin-right:-14px; padding-right:14px; }
-  .r-sel { flex:0 0 auto; max-width:44vw; min-height:44px; font-size:16px; }   /* under 16px, iPhones zoom the page in on a tap */
+  .ch-michelin .r-selects { flex:1 1 100%; min-width:0; flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; margin-right:-14px; padding-right:28px; -webkit-mask-image:linear-gradient(to right,#000 88%,transparent); mask-image:linear-gradient(to right,#000 88%,transparent); }
+  .r-sel { flex:0 0 auto; max-width:39vw; min-height:44px; font-size:16px; }   /* under 16px, iPhones zoom the page in on a tap */
   .ch-michelin .ch-hero-inner { padding-bottom:18px; }
   .r-list { grid-template-columns:minmax(0,1fr); }
   .r-do a, .r-do button { min-height:42px; }
@@ -238,11 +238,11 @@ function styleAreas(){
     var stroke=hi?(p.hiColor||baseStroke):baseStroke;
     p.layer.setStyle({
       color:stroke,
-      weight:hi?3:2,
-      opacity:hi?1:.85,
+      weight:hi?3:1.8,
+      opacity:hi?1:.72,
       dashArray:hi?null:'6 4',
       fillColor:stroke,
-      fillOpacity:hi?.26:.14
+      fillOpacity:hi?.24:.07
     });
     if(hi&&p.layer.bringToFront) p.layer.bringToFront();
     var info=AREAS[nta];
@@ -303,7 +303,7 @@ function start(){
   areasLayer=L.layerGroup().addTo(map);
   Object.keys(AREAS).forEach(function(nta){
     var info=AREAS[nta];
-    var poly=L.polygon(info.polys,{color:'#5fd39a',weight:2,opacity:.85,dashArray:'6 4',fillColor:'#5fd39a',fillOpacity:.14});
+    var poly=L.polygon(info.polys,{color:'#5fd39a',weight:1.8,opacity:.72,dashArray:'6 4',fillColor:'#5fd39a',fillOpacity:.07});
     poly.bindTooltip(info.label||nta,{sticky:true,direction:'top',className:'r-area-tip'});
     poly.on('click',function(){ setAreaFilter(pick.area===nta?'':nta); });
     areaPolys[nta]={layer:poly,hiColor:''};

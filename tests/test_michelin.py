@@ -44,6 +44,15 @@ class Data(unittest.TestCase):
         places = [(r["name"], r["addr"]) for r in self.all]
         self.assertEqual(len(places), len(set(places)))
 
+    def test_enriched_fields_are_clean(self):
+        for r in self.all:
+            if "grade" in r:
+                self.assertIn(r["grade"], ("A", "B", "C"), r)
+            if "website" in r:
+                self.assertRegex(r["website"], r"^https?://", r)
+            self.assertNotIn("hours", r, r)
+            self.assertNotIn("tags", r, r)
+
 
 class Inspections(unittest.TestCase):
     """scripts/enrich_michelin.py: a health grade and phone number belong to the restaurant, not to one with the same building number."""
@@ -150,6 +159,7 @@ class InBrowser(unittest.TestCase):
         self.assertIn(r["near"]["first"], ("CheLi", "Jiang Nan", "Alley 41"), r)
         self.assertEqual(r["off"], [bibs, ""], r)
         self.assertLessEqual(r["overflow"], 0, r)
+        self.assertGreaterEqual(r["minInputFont"], 16, r)
 
 
 if __name__ == "__main__":
