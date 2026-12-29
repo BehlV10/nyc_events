@@ -13351,5 +13351,77 @@
     "start_date": "2026-12-29",
     "expires": "2026-12-29",
     "note": "An afternoon family show introducing kids up close to live reptiles at Snug Harbor."
+  },
+  {
+    "id": "dec29-snowpiercer-on-35mm",
+    "match": {
+      "name_contains": "snowpiercer [35mm]",
+      "venue_contains": "metrograph"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-29",
+    "expires": "2026-12-29",
+    "note": "Bong Joon Ho's frozen-train thriller, set on New Year's Eve, projected from a 35mm print."
+  },
+  {
+    "id": "dec29-aurora-nealand-the-end-f",
+    "match": {
+      "name_contains": "aurora nealand",
+      "venue_contains": "barbès"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-29",
+    "expires": "2026-12-29",
+    "note": "New Orleans reed player Aurora Nealand leads an acoustic jazz trio with bass and guitar."
+  },
+  {
+    "id": "dec29-summary-of-the-internet",
+    "match": {
+      "name_contains": "summary of the internet live",
+      "venue_contains": "1139 jefferson ave"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-29",
+    "expires": "2026-12-29",
+    "note": "Stand-ups take on the week's strangest headlines and viral posts, with headliner Liz Miele."
+  },
+  {
+    "id": "dec29-peru-flores-handle-with",
+    "match": {
+      "name_contains": "peru flores",
+      "venue_contains": "littlefield"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-29",
+    "expires": "2026-12-29",
+    "note": "A raunchy, heartfelt solo comedy show with storytelling, crowd work and some questionable singing (21+)."
+  },
+  {
+    "id": "dec29-orkhim-by-eleonore-weill",
+    "match": {
+      "name_contains": "orkhim by éléonore weill",
+      "venue_contains": "jalopy theatre"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-29",
+    "expires": "2026-12-29",
+    "note": "A work in progress mixing hurdy-gurdy, flutes, dance, poetry and film to explore ideas of home in Ashkenazi culture."
+  },
+  {
+    "id": "dec29-fredy-guzman-chacra-blue",
+    "match": {
+      "name_contains": "fredy guzmán & chacra blues",
+      "venue_contains": "terraza 7"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2026-12-29",
+    "expires": "2026-12-29",
+    "note": "A trio blends Peruvian folk with blues and rock."
   }
 ]
