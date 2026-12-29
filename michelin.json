@@ -215,12 +215,12 @@
         40.76427,
         -73.98695
       ],
-      "grade": "A",
-      "grade_date": "2025-03-06",
-      "phone": "(212) 586-2880",
       "wiki": "Danji",
       "blurb": "Danji is a Korean restaurant in New York City.",
-      "website": "http://danjinyc.com/"
+      "website": "http://danjinyc.com/",
+      "grade": "A",
+      "grade_date": "2025-03-06",
+      "phone": "(212) 586-2880"
     },
     {
       "year": 2026,
@@ -723,8 +723,8 @@
         -73.99257
       ],
       "grade": "A",
-      "grade_date": "2026-02-04",
-      "phone": "(929) 714-1622"
+      "grade_date": "2025-12-30",
+      "phone": "(929) 394-4004"
     },
     {
       "year": 2025,
@@ -969,8 +969,8 @@
         -73.98535
       ],
       "grade": "A",
-      "grade_date": "2025-07-22",
-      "phone": "(917) 399-7015"
+      "grade_date": "2025-02-13",
+      "phone": "(917) 475-1183"
     },
     {
       "year": 2025,
@@ -1335,10 +1335,7 @@
             -74.00064
           ]
         }
-      ],
-      "grade": "A",
-      "grade_date": "2025-01-25",
-      "phone": "(917) 618-6310"
+      ]
     },
     {
       "year": 2025,
@@ -1648,13 +1645,13 @@
         40.74152,
         -73.98649
       ],
-      "grade": "A",
-      "grade_date": "2025-05-22",
-      "phone": "(718) 249-7645",
       "wiki": "Eleven Madison Park",
       "blurb": "Eleven Madison Park is a fine dining restaurant located inside the Metropolitan Life North Building at 11 Madison Avenue in the Flatiron District of Manhattan, New…",
       "website": "http://www.elevenmadisonpark.com",
-      "founded": 1998
+      "founded": 1998,
+      "grade": "A",
+      "grade_date": "2024-05-22",
+      "phone": "(212) 889-0905"
     },
     {
       "name": "Jungsik",
@@ -1667,11 +1664,11 @@
         40.71887,
         -74.00912
       ],
+      "wiki": "Jungsik",
+      "blurb": "Jungsik is a fine dining restaurant brand, with locations in Seoul and New York City.",
       "grade": "A",
       "grade_date": "2026-06-02",
-      "phone": "(212) 219-0900",
-      "wiki": "Jungsik",
-      "blurb": "Jungsik is a fine dining restaurant brand, with locations in Seoul and New York City."
+      "phone": "(212) 219-0900"
     },
     {
       "name": "Le Bernardin",
@@ -1684,13 +1681,13 @@
         40.7617,
         -73.98179
       ],
-      "grade": "A",
-      "grade_date": "2026-10-19",
-      "phone": "(212) 554-1515",
       "wiki": "Le Bernardin",
       "blurb": "Le Bernardin is a three-Michelin star French seafood restaurant in Midtown Manhattan, New York City.",
       "website": "http://le-bernardin.com",
-      "founded": 1972
+      "founded": 1972,
+      "grade": "A",
+      "grade_date": "2026-10-19",
+      "phone": "(212) 554-1515"
     },
     {
       "name": "Per Se",
@@ -1703,13 +1700,13 @@
         40.76855,
         -73.98318
       ],
-      "grade": "A",
-      "grade_date": "2026-10-22",
-      "phone": "(212) 823-9335",
       "wiki": "Per Se (restaurant)",
       "blurb": "Per Se is a New American and French restaurant at The Shops at Columbus Circle, on the fourth floor of the Deutsche Bank Center at 10 Columbus Circle in Manhattan…",
       "website": "http://www.perseny.com/",
-      "founded": 2004
+      "founded": 2004,
+      "grade": "A",
+      "grade_date": "2026-10-22",
+      "phone": "(212) 823-9335"
     },
     {
       "name": "Sushi Sho",
@@ -1722,11 +1719,11 @@
         40.75288,
         -73.98102
       ],
+      "wiki": "Sushi Sho",
+      "blurb": "Sushi Sho is a Michelin-starred Japanese restaurant in Midtown East, New York City near Bryant Park by chef Keiji Nakazawa.",
       "grade": "A",
       "grade_date": "2026-07-30",
-      "phone": "(646) 863-2023",
-      "wiki": "Sushi Sho",
-      "blurb": "Sushi Sho is a Michelin-starred Japanese restaurant in Midtown East, New York City near Bryant Park by chef Keiji Nakazawa."
+      "phone": "(646) 863-2023"
     },
     {
       "name": "Aquavit",
@@ -1754,11 +1751,11 @@
         40.7124,
         -73.96647
       ],
+      "wiki": "Aska (restaurant)",
+      "blurb": "Aska is a two Michelin-starred, Scandinavian restaurant in Williamsburg, Brooklyn, founded by Swedish chef Fredrik Berselius.",
       "grade": "A",
       "grade_date": "2026-04-17",
-      "phone": "(917) 415-3265",
-      "wiki": "Aska (restaurant)",
-      "blurb": "Aska is a two Michelin-starred, Scandinavian restaurant in Williamsburg, Brooklyn, founded by Swedish chef Fredrik Berselius."
+      "phone": "(917) 415-3265"
     },
     {
       "name": "Atera",
@@ -1771,11 +1768,11 @@
         40.71706,
         -74.00566
       ],
+      "wiki": "Atera (restaurant)",
+      "blurb": "Atera is a restaurant in the Tribeca East Historic District of New York City.",
       "grade": "A",
       "grade_date": "2024-11-22",
-      "phone": "(847) 721-6605",
-      "wiki": "Atera (restaurant)",
-      "blurb": "Atera is a restaurant in the Tribeca East Historic District of New York City."
+      "phone": "(847) 721-6605"
     },
     {
       "name": "Atomix",
@@ -1788,11 +1785,11 @@
         40.74421,
         -73.98286
       ],
+      "wiki": "Atomix (restaurant)",
+      "blurb": "Atomix is a Korean fine dining restaurant in NoMad, New York City.",
       "grade": "A",
       "grade_date": "2026-01-15",
-      "phone": "(646) 696-8901",
-      "wiki": "Atomix (restaurant)",
-      "blurb": "Atomix is a Korean fine dining restaurant in NoMad, New York City."
+      "phone": "(646) 696-8901"
     },
     {
       "name": "Chef's Table at Brooklyn Fare",
@@ -1820,11 +1817,11 @@
         40.72714,
         -74.0077
       ],
+      "wiki": "César (restaurant)",
+      "blurb": "César is a Michelin-starred restaurant in the Hudson Square neighborhood of Manhattan, New York, serving primarily seafood.",
       "grade": "A",
       "grade_date": "2025-10-28",
-      "phone": "(212) 220-5152",
-      "wiki": "César (restaurant)",
-      "blurb": "César is a Michelin-starred restaurant in the Hudson Square neighborhood of Manhattan, New York, serving primarily seafood."
+      "phone": "(212) 220-5152"
     },
     {
       "name": "Frevo",
@@ -1837,11 +1834,11 @@
         40.73305,
         -73.99873
       ],
+      "wiki": "Frevo (restaurant)",
+      "blurb": "Frevo is a restaurant in the Greenwich Village neighborhood of New York City.",
       "grade": "A",
       "grade_date": "2026-01-20",
-      "phone": "(917) 434-7450",
-      "wiki": "Frevo (restaurant)",
-      "blurb": "Frevo is a restaurant in the Greenwich Village neighborhood of New York City."
+      "phone": "(917) 434-7450"
     },
     {
       "name": "Gabriel Kreuther",
@@ -1854,11 +1851,11 @@
         40.7547,
         -73.98268
       ],
+      "wiki": "Gabriel Kreuther",
+      "blurb": "Gabriel Kreuther is a professional chef and restaurateur who initially worked in restaurants across France, Switzerland, and Germany before moving to the United…",
       "grade": "A",
       "grade_date": "2026-10-21",
-      "phone": "(212) 257-5826",
-      "wiki": "Gabriel Kreuther",
-      "blurb": "Gabriel Kreuther is a professional chef and restaurateur who initially worked in restaurants across France, Switzerland, and Germany before moving to the United…"
+      "phone": "(212) 257-5826"
     },
     {
       "name": "Jean-Georges",
@@ -1871,13 +1868,13 @@
         40.76915,
         -73.98154
       ],
-      "grade": "A",
-      "grade_date": "2026-04-09",
-      "phone": "(212) 299-3900",
       "wiki": "Jean-Georges",
       "blurb": "Jean-Georges is a two-Michelin-star restaurant at 1 Central Park West, on the lobby level of the Trump International Hotel and Tower, on the Upper West Side of…",
       "website": "http://www.jean-georges.com/",
-      "founded": 1997
+      "founded": 1997,
+      "grade": "A",
+      "grade_date": "2026-04-09",
+      "phone": "(212) 299-3900"
     },
     {
       "name": "Joo Ok",
@@ -1890,11 +1887,11 @@
         40.74753,
         -73.98693
       ],
+      "wiki": "Joo Ok",
+      "blurb": "Joo Ok, also spelled Joo-Ok, is a Korean restaurant in Koreatown, Manhattan, New York City, United States.",
       "grade": "A",
       "grade_date": "2026-01-21",
-      "phone": "(646) 701-1556",
-      "wiki": "Joo Ok",
-      "blurb": "Joo Ok, also spelled Joo-Ok, is a Korean restaurant in Koreatown, Manhattan, New York City, United States."
+      "phone": "(646) 701-1556"
     },
     {
       "name": "Masa",
@@ -1907,13 +1904,13 @@
         40.76855,
         -73.98318
       ],
-      "grade": "A",
-      "grade_date": "2025-07-23",
-      "phone": "(212) 823-9828",
       "wiki": "Masa (restaurant)",
       "blurb": "Masa (雅) is a Japanese and sushi restaurant in the Shops at Columbus Circle, on the fourth floor of the Deutsche Bank Center at 10 Columbus Circle, in Manhattan…",
       "website": "http://masanyc.com",
-      "founded": 2004
+      "founded": 2004,
+      "grade": "A",
+      "grade_date": "2025-07-23",
+      "phone": "(212) 823-9828"
     },
     {
       "name": "Odo",
@@ -1926,12 +1923,12 @@
         40.74043,
         -73.99216
       ],
-      "grade": "A",
-      "grade_date": "2026-01-06",
-      "phone": "(917) 579-7290",
       "wiki": "Odo (restaurant)",
       "blurb": "Odo is a Japanese restaurant in the Flatiron District of Manhattan in New York City led by head chef Hiroki Odo.",
-      "website": "https://www.odo.nyc/"
+      "website": "https://www.odo.nyc/",
+      "grade": "A",
+      "grade_date": "2026-01-06",
+      "phone": "(917) 579-7290"
     },
     {
       "name": "Saga",
@@ -1944,11 +1941,11 @@
         40.70649,
         -74.00775
       ],
+      "wiki": "Saga (restaurant)",
+      "blurb": "Saga is a restaurant in New York City located on the 63rd floor at 70 Pine Street in the Financial District.",
       "grade": "A",
       "grade_date": "2024-10-24",
-      "phone": "(212) 339-3963",
-      "wiki": "Saga (restaurant)",
-      "blurb": "Saga is a restaurant in New York City located on the 63rd floor at 70 Pine Street in the Financial District."
+      "phone": "(212) 339-3963"
     },
     {
       "name": "Sushi Noz",
@@ -1961,12 +1958,12 @@
         40.77388,
         -73.95812
       ],
-      "grade": "A",
-      "grade_date": "2026-06-01",
-      "phone": "(917) 338-1792",
       "wiki": "Sushi Noz",
       "blurb": "Sushi Noz is a Japanese restaurant located in the Upper East Side neighborhood in New York City.",
-      "website": "https://www.sushinoz.com/"
+      "website": "https://www.sushinoz.com/",
+      "grade": "A",
+      "grade_date": "2026-06-01",
+      "phone": "(917) 338-1792"
     },
     {
       "name": "The Modern",
@@ -1979,11 +1976,11 @@
         40.76119,
         -73.97701
       ],
+      "wiki": "The Modern (restaurant)",
+      "blurb": "The Modern is a fine-dining restaurant owned and operated by Danny Meyer 's Union Square Hospitality Group.",
       "grade": "A",
       "grade_date": "2024-07-09",
-      "phone": "(212) 333-1220",
-      "wiki": "The Modern (restaurant)",
-      "blurb": "The Modern is a fine-dining restaurant owned and operated by Danny Meyer 's Union Square Hospitality Group."
+      "phone": "(212) 333-1220"
     },
     {
       "name": "63 Clinton",
@@ -1996,11 +1993,11 @@
         40.71951,
         -73.98512
       ],
+      "wiki": "63 Clinton",
+      "blurb": "63 Clinton is a restaurant in New York City on the Lower East Side.",
       "grade": "A",
       "grade_date": "2026-03-24",
-      "phone": "(520) 247-9894",
-      "wiki": "63 Clinton",
-      "blurb": "63 Clinton is a restaurant in New York City on the Lower East Side."
+      "phone": "(520) 247-9894"
     },
     {
       "name": "Arthur",
@@ -2027,11 +2024,11 @@
         40.72397,
         -73.98083
       ],
+      "wiki": "Bar Miller",
+      "blurb": "Bar Miller is a Michelin-starred Japanese restaurant located in the neighborhood of Alphabet City across from Tompkins Square Park in New York City.",
       "grade": "A",
       "grade_date": "2025-07-09",
-      "phone": "(347) 909-2698",
-      "wiki": "Bar Miller",
-      "blurb": "Bar Miller is a Michelin-starred Japanese restaurant located in the neighborhood of Alphabet City across from Tompkins Square Park in New York City."
+      "phone": "(347) 909-2698"
     },
     {
       "name": "Bridges",
@@ -2058,9 +2055,6 @@
         40.73984,
         -73.99225
       ],
-      "grade": "A",
-      "grade_date": "2026-11-24",
-      "phone": "(212) 625-2001",
       "wiki": "Bōm (restaurant)",
       "blurb": "Bōm is a Korean restaurant in the Flatiron District of Manhattan in New York City."
     },
@@ -2075,13 +2069,12 @@
         40.76502,
         -73.96751
       ],
-      "grade": "A",
-      "grade_date": "2026-10-27",
-      "phone": "(646) 519-7096",
       "wiki": "Café Boulud",
       "blurb": "Café Boulud, stylized as Café Boulud at Maison BARNES, is a French restaurant located at 100 East 63rd Street on the Upper East Side in Manhattan, in New York City.",
-      "website": "http://www.danielnyc.com/cafebouludNY.html#intro",
-      "founded": 1998
+      "founded": 1998,
+      "grade": "A",
+      "grade_date": "2026-10-27",
+      "phone": "(646) 519-7096"
     },
     {
       "name": "Casa Mono",
@@ -2094,11 +2087,11 @@
         40.73587,
         -73.98703
       ],
+      "wiki": "Casa Mono",
+      "blurb": "Casa Mono is a restaurant in New York City in Gramercy Park, Manhattan.",
       "grade": "A",
       "grade_date": "2026-02-25",
-      "phone": "(212) 253-2773",
-      "wiki": "Casa Mono",
-      "blurb": "Casa Mono is a restaurant in New York City in Gramercy Park, Manhattan."
+      "phone": "(212) 253-2773"
     },
     {
       "name": "Corima",
@@ -2111,11 +2104,11 @@
         40.71469,
         -73.99312
       ],
+      "wiki": "Corima (restaurant)",
+      "blurb": "Corima, or lit.'circle of giving' in Tarahumara, is a Michelin-starred restaurant in New York City, on the border between the Lower East Side and Chinatown serving…",
       "grade": "A",
       "grade_date": "2025-11-06",
-      "phone": "(915) 408-0578",
-      "wiki": "Corima (restaurant)",
-      "blurb": "Corima, or lit.'circle of giving' in Tarahumara, is a Michelin-starred restaurant in New York City, on the border between the Lower East Side and Chinatown serving…"
+      "phone": "(915) 408-0578"
     },
     {
       "name": "Cote",
@@ -2128,12 +2121,12 @@
         40.74099,
         -73.99143
       ],
-      "grade": "A",
-      "grade_date": "2025-11-26",
-      "phone": "(212) 401-7886",
       "wiki": "Cote (restaurant)",
       "blurb": "COTE Korean Steakhouse is a Korean barbecue restaurant owned and operated by Korean-American restaurateur Simon Kim.",
-      "website": "https://www.cotenyc.com"
+      "website": "https://www.cotenyc.com",
+      "grade": "A",
+      "grade_date": "2025-11-26",
+      "phone": "(212) 401-7886"
     },
     {
       "name": "Crown Shy",
@@ -2146,11 +2139,11 @@
         40.70649,
         -74.00775
       ],
+      "wiki": "Crown Shy",
+      "blurb": "Crown Shy is a restaurant in New York City, New York in the Financial District.",
       "grade": "A",
       "grade_date": "2026-10-27",
-      "phone": "(212) 517-1932",
-      "wiki": "Crown Shy",
-      "blurb": "Crown Shy is a restaurant in New York City, New York in the Financial District."
+      "phone": "(212) 517-1932"
     },
     {
       "name": "Cynthia",
@@ -2177,13 +2170,12 @@
         40.76669,
         -73.96767
       ],
-      "grade": "A",
-      "grade_date": "2026-08-20",
-      "phone": "(951) 310-2420",
       "wiki": "Daniel (restaurant)",
       "blurb": "Daniel is a New French restaurant located at 60 East 65th Street, on the Upper East Side in Manhattan, in New York City.",
-      "website": "http://www.danielnyc.com/daniel.html",
-      "founded": 1993
+      "founded": 1993,
+      "grade": "A",
+      "grade_date": "2025-05-06",
+      "phone": "(212) 288-0033"
     },
     {
       "name": "Dirt Candy",
@@ -2196,13 +2188,13 @@
         40.71784,
         -73.99062
       ],
-      "grade": "A",
-      "grade_date": "2025-11-12",
-      "phone": "(212) 228-7732",
       "wiki": "Dirt Candy",
       "blurb": "Dirt Candy is a vegetarian restaurant on the Lower East Side of Manhattan in New York City.",
       "website": "http://www.dirtcandynyc.com/",
-      "founded": 2008
+      "founded": 2008,
+      "grade": "A",
+      "grade_date": "2025-11-12",
+      "phone": "(212) 228-7732"
     },
     {
       "name": "Essential by Christophe",
@@ -2215,11 +2207,11 @@
         40.78093,
         -73.97663
       ],
+      "wiki": "Essential by Christophe",
+      "blurb": "Essential by Christophe is a French restaurant located in the Upper West Side neighborhood in New York City, United States.",
       "grade": "A",
       "grade_date": "2025-04-09",
-      "phone": "(646) 478-7928",
-      "wiki": "Essential by Christophe",
-      "blurb": "Essential by Christophe is a French restaurant located in the Upper West Side neighborhood in New York City, United States."
+      "phone": "(646) 478-7928"
     },
     {
       "name": "Estela",
@@ -2258,11 +2250,11 @@
         40.71006,
         -73.96411
       ],
+      "wiki": "Francie (restaurant)",
+      "blurb": "Francie is a French and Italian cuisine inspired Michelin-starred restaurant in Williamsburg, Brooklyn, New York.",
       "grade": "A",
       "grade_date": "2026-08-15",
-      "phone": "(718) 218-7572",
-      "wiki": "Francie (restaurant)",
-      "blurb": "Francie is a French and Italian cuisine inspired Michelin-starred restaurant in Williamsburg, Brooklyn, New York."
+      "phone": "(718) 218-7572"
     },
     {
       "name": "Gramercy Tavern",
@@ -2275,13 +2267,13 @@
         40.7384,
         -73.98842
       ],
-      "grade": "A",
-      "grade_date": "2026-02-18",
-      "phone": "(212) 477-0777",
       "wiki": "Gramercy Tavern",
       "blurb": "Gramercy Tavern is a New American restaurant located at 42 East 20th Street, in the Flatiron District in Manhattan, New York City.",
       "website": "http://www.gramercytavern.com/",
-      "founded": 1994
+      "founded": 1994,
+      "grade": "A",
+      "grade_date": "2026-02-18",
+      "phone": "(212) 477-0777"
     },
     {
       "name": "Huso",
@@ -2294,11 +2286,11 @@
         40.71732,
         -74.01044
       ],
+      "wiki": "Huso (restaurant)",
+      "blurb": "Huso is a Michelin-starred restaurant located on Greenwich Street in the TriBeCa neighborhood of Lower Manhattan in New York City.",
       "grade": "A",
       "grade_date": "2026-04-23",
-      "phone": "(561) 212-7799",
-      "wiki": "Huso (restaurant)",
-      "blurb": "Huso is a Michelin-starred restaurant located on Greenwich Street in the TriBeCa neighborhood of Lower Manhattan in New York City."
+      "phone": "(561) 212-7799"
     },
     {
       "name": "I Cavallini",
@@ -2311,11 +2303,11 @@
         40.71295,
         -73.95786
       ],
+      "wiki": "I Cavallini",
+      "blurb": "I Cavallini is a Michelin-starred Italian restaurant in New York City.",
       "grade": "A",
       "grade_date": "2026-09-24",
-      "phone": "(501) 804-2840",
-      "wiki": "I Cavallini",
-      "blurb": "I Cavallini is a Michelin-starred Italian restaurant in New York City."
+      "phone": "(501) 804-2840"
     },
     {
       "name": "Jeju Noodle Bar",
@@ -2328,11 +2320,11 @@
         40.73304,
         -74.00723
       ],
+      "wiki": "Jeju Noodle Bar",
+      "blurb": "Jeju Noodle Bar is a Korean restaurant in New York City.",
       "grade": "A",
       "grade_date": "2026-03-19",
-      "phone": "(646) 666-0947",
-      "wiki": "Jeju Noodle Bar",
-      "blurb": "Jeju Noodle Bar is a Korean restaurant in New York City."
+      "phone": "(646) 666-0947"
     },
     {
       "name": "Jua",
@@ -2345,11 +2337,11 @@
         40.7397,
         -73.98783
       ],
+      "wiki": "Jua (restaurant)",
+      "blurb": "Jua is a Korean restaurant in the Flatiron District of Manhattan in New York City.",
       "grade": "A",
       "grade_date": "2026-05-12",
-      "phone": "(646) 590-5982",
-      "wiki": "Jua (restaurant)",
-      "blurb": "Jua is a Korean restaurant in the Flatiron District of Manhattan in New York City."
+      "phone": "(646) 590-5982"
     },
     {
       "name": "Jōji",
@@ -2362,11 +2354,11 @@
         40.75297,
         -73.97855
       ],
-      "grade": "A",
-      "grade_date": "2026-10-26",
-      "phone": "(646) 677-4007",
       "wiki": "Jōji (restaurant)",
-      "blurb": "Jōji is a Michelin-starred Japanese restaurant in New York City."
+      "blurb": "Jōji is a Michelin-starred Japanese restaurant in New York City.",
+      "grade": "A",
+      "grade_date": "2025-06-18",
+      "phone": "(212) 597-9025"
     },
     {
       "name": "Kochi",
@@ -2393,12 +2385,12 @@
         40.73826,
         -74.00145
       ],
-      "grade": "A",
-      "grade_date": "2026-01-20",
-      "phone": "(212) 727-1709",
       "wiki": "Kosaka (restaurant)",
       "blurb": "Kosaka is a Japanese restaurant in New York City.",
-      "website": "https://www.kosakanyc.com/"
+      "website": "https://www.kosakanyc.com/",
+      "grade": "A",
+      "grade_date": "2026-01-20",
+      "phone": "(212) 727-1709"
     },
     {
       "name": "L'Abeille",
@@ -2411,12 +2403,12 @@
         40.7219,
         -74.01009
       ],
-      "grade": "A",
-      "grade_date": "2025-07-23",
-      "phone": "(212) 542-3898",
       "wiki": "L'Abeille",
       "blurb": "L'Abeille is a Michelin-starred restaurant in New York City.",
-      "website": "https://www.labeille.nyc/menus"
+      "website": "https://www.labeille.nyc/menus",
+      "grade": "A",
+      "grade_date": "2025-07-23",
+      "phone": "(212) 542-3898"
     },
     {
       "name": "Le Pavillon",
@@ -2429,12 +2421,12 @@
         40.75297,
         -73.97855
       ],
-      "grade": "A",
-      "grade_date": "2026-05-28",
-      "phone": "(646) 519-7096",
       "wiki": "Le Pavillon (Daniel Boulud restaurant)",
       "blurb": "Le Pavillon is a restaurant in Midtown Manhattan, New York City.",
-      "website": "https://lepavillonnyc.com/"
+      "website": "https://lepavillonnyc.com/",
+      "grade": "A",
+      "grade_date": "2026-05-28",
+      "phone": "(646) 519-7096"
     },
     {
       "name": "Manhatta",
@@ -2447,11 +2439,11 @@
         40.70786,
         -74.00898
       ],
+      "wiki": "Manhatta (restaurant)",
+      "blurb": "Manhatta is a Michelin-starred restaurant in New York City, located on the 60th floor of 28 Liberty Street in the Financial District of Manhattan.",
       "grade": "A",
       "grade_date": "2026-08-25",
-      "phone": "(212) 230-5788",
-      "wiki": "Manhatta (restaurant)",
-      "blurb": "Manhatta is a Michelin-starred restaurant in New York City, located on the 60th floor of 28 Liberty Street in the Financial District of Manhattan."
+      "phone": "(212) 230-5788"
     },
     {
       "name": "Mari",
@@ -2464,11 +2456,11 @@
         40.76156,
         -73.99067
       ],
+      "wiki": "Mari (restaurant)",
+      "blurb": "Mari is a Korean restaurant in New York City.",
       "grade": "A",
       "grade_date": "2024-10-09",
-      "phone": "(201) 674-1349",
-      "wiki": "Mari (restaurant)",
-      "blurb": "Mari is a Korean restaurant in New York City."
+      "phone": "(201) 674-1349"
     },
     {
       "name": "Meju",
@@ -2481,11 +2473,11 @@
         40.74334,
         -73.9553
       ],
+      "wiki": "Meju (restaurant)",
+      "blurb": "Meju is a Korean restaurant in Long Island City, Queens, New York.",
       "grade": "A",
       "grade_date": "2025-12-22",
-      "phone": "(718) 806-1636",
-      "wiki": "Meju (restaurant)",
-      "blurb": "Meju is a Korean restaurant in Long Island City, Queens, New York."
+      "phone": "(718) 806-1636"
     },
     {
       "name": "Muku",
@@ -2512,12 +2504,12 @@
         40.74081,
         -73.99311
       ],
-      "grade": "A",
-      "grade_date": "2025-01-30",
-      "phone": "(212) 481-2432",
       "wiki": "Noda (restaurant)",
       "blurb": "Noda is a Japanese restaurant in the Flatiron District of Manhattan in New York City.",
-      "website": "https://www.noda.nyc/"
+      "website": "https://www.noda.nyc/",
+      "grade": "A",
+      "grade_date": "2025-01-30",
+      "phone": "(212) 481-2432"
     },
     {
       "name": "Noksu",
@@ -2530,11 +2522,11 @@
         40.74846,
         -73.98779
       ],
+      "wiki": "Noksu (restaurant)",
+      "blurb": "Nōksu, or Noksu, is a Korean restaurant in New York City associated with the Martinique Hotel by Hilton.",
       "grade": "A",
       "grade_date": "2025-11-12",
-      "phone": "(646) 657-8420",
-      "wiki": "Noksu (restaurant)",
-      "blurb": "Nōksu, or Noksu, is a Korean restaurant in New York City associated with the Martinique Hotel by Hilton."
+      "phone": "(646) 657-8420"
     },
     {
       "name": "Noz 17",
@@ -2547,12 +2539,11 @@
         40.74384,
         -74.00657
       ],
-      "grade": "A",
-      "grade_date": "2025-12-02",
-      "phone": "(646) 549-0684",
       "wiki": "Noz 17",
       "blurb": "Noz 17 is a Japanese restaurant in New York City.",
-      "website": "https://www.noz17.com/"
+      "grade": "A",
+      "grade_date": "2025-12-02",
+      "phone": "(646) 549-0684"
     },
     {
       "name": "Oiji Mi",
@@ -2565,11 +2556,11 @@
         40.73984,
         -73.99225
       ],
+      "wiki": "Oiji Mi",
+      "blurb": "Oiji Mi is a Korean restaurant in the Flatiron District of Manhattan in New York City.",
       "grade": "A",
       "grade_date": "2026-07-22",
-      "phone": "(212) 256-1259",
-      "wiki": "Oiji Mi",
-      "blurb": "Oiji Mi is a Korean restaurant in the Flatiron District of Manhattan in New York City."
+      "phone": "(212) 256-1259"
     },
     {
       "name": "Or'esh",
@@ -2582,11 +2573,11 @@
         40.72613,
         -74.00098
       ],
+      "wiki": "Or'esh",
+      "blurb": "Or'esh is a Michelin-starred Mediterranean restaurant in Soho, Manhattan, New York City.",
       "grade": "A",
       "grade_date": "2026-06-30",
-      "phone": "(212) 292-8999",
-      "wiki": "Or'esh",
-      "blurb": "Or'esh is a Michelin-starred Mediterranean restaurant in Soho, Manhattan, New York City."
+      "phone": "(212) 292-8999"
     },
     {
       "name": "Oxomoco",
@@ -2599,11 +2590,11 @@
         40.72981,
         -73.95547
       ],
+      "wiki": "Oxomoco (restaurant)",
+      "blurb": "Oxomoco is a Mexican restaurant in New York City.",
       "grade": "A",
       "grade_date": "2026-12-16",
-      "phone": "(646) 688-4180",
-      "wiki": "Oxomoco (restaurant)",
-      "blurb": "Oxomoco is a Mexican restaurant in New York City."
+      "phone": "(646) 688-4180"
     },
     {
       "name": "Restaurant Yuu",
@@ -2616,11 +2607,11 @@
         40.72348,
         -73.9524
       ],
+      "wiki": "Restaurant Yuu",
+      "blurb": "Restaurant Yuu is a restaurant in Brooklyn, New York.",
       "grade": "A",
       "grade_date": "2025-11-01",
-      "phone": "(347) 422-0270",
-      "wiki": "Restaurant Yuu",
-      "blurb": "Restaurant Yuu is a restaurant in Brooklyn, New York."
+      "phone": "(347) 422-0270"
     },
     {
       "name": "Rezdôra",
@@ -2633,12 +2624,12 @@
         40.73911,
         -73.98903
       ],
-      "grade": "A",
-      "grade_date": "2026-11-10",
-      "phone": "(646) 692-9090",
       "wiki": "Rezdôra",
       "blurb": "Rezdôra is an Italian restaurant in the Flatiron District of Manhattan in New York City.",
-      "website": "https://www.rezdora.nyc/"
+      "website": "https://www.rezdora.nyc/",
+      "grade": "A",
+      "grade_date": "2026-11-10",
+      "phone": "(646) 692-9090"
     },
     {
       "name": "Semma",
@@ -2651,11 +2642,11 @@
         40.73604,
         -74.00052
       ],
+      "wiki": "Semma (restaurant)",
+      "blurb": "Semma is an Indian restaurant in New York City specializing in South Indian cuisine.",
       "grade": "B",
       "grade_date": "2024-02-20",
-      "phone": "(212) 373-8900",
-      "wiki": "Semma (restaurant)",
-      "blurb": "Semma is an Indian restaurant in New York City specializing in South Indian cuisine."
+      "phone": "(212) 373-8900"
     },
     {
       "name": "Shota Omakase",
@@ -2682,13 +2673,13 @@
         40.73186,
         -74.0045
       ],
-      "grade": "A",
-      "grade_date": "2025-11-07",
-      "phone": "(212) 924-2212",
       "wiki": "Sushi Nakazawa",
       "blurb": "Sushi Nakazawa is an upscale Japanese sushi restaurant located on Commerce Street in Manhattan.",
       "website": "https://www.sushinakazawa.com/new-york",
-      "founded": 2013
+      "founded": 2013,
+      "grade": "A",
+      "grade_date": "2025-11-07",
+      "phone": "(212) 924-2212"
     },
     {
       "name": "Tempura Matsui",
@@ -2701,12 +2692,12 @@
         40.74818,
         -73.97481
       ],
-      "grade": "A",
-      "grade_date": "2026-10-27",
-      "phone": "(212) 986-8885",
       "wiki": "Tempura Matsui",
       "blurb": "Tempura Matsui is a Japanese restaurant in New York City.",
-      "website": "https://www.tempuramatsui.com/"
+      "website": "https://www.tempuramatsui.com/",
+      "grade": "A",
+      "grade_date": "2026-10-27",
+      "phone": "(212) 986-8885"
     },
     {
       "name": "The Four Horsemen",
@@ -2719,11 +2710,11 @@
         40.71317,
         -73.95725
       ],
+      "wiki": "The Four Horsemen (restaurant)",
+      "blurb": "The Four Horsemen is a restaurant and wine bar in the Williamsburg neighborhood of Brooklyn.",
       "grade": "A",
       "grade_date": "2026-09-23",
-      "phone": "(718) 599-4900",
-      "wiki": "The Four Horsemen (restaurant)",
-      "blurb": "The Four Horsemen is a restaurant and wine bar in the Williamsburg neighborhood of Brooklyn."
+      "phone": "(718) 599-4900"
     },
     {
       "name": "Torien",
@@ -2736,12 +2727,12 @@
         40.72476,
         -73.99312
       ],
-      "grade": "A",
-      "grade_date": "2026-09-10",
-      "phone": "(646) 669-9946",
       "wiki": "Torien",
       "blurb": "Torien is a Japanese restaurant in the NoHo neighborhood of Manhattan in New York City.",
-      "website": "https://torien-nyc.com/"
+      "website": "https://torien-nyc.com/",
+      "grade": "A",
+      "grade_date": "2026-09-10",
+      "phone": "(646) 669-9946"
     },
     {
       "name": "Torrisi",
@@ -2754,11 +2745,11 @@
         40.72447,
         -73.99541
       ],
+      "wiki": "Torrisi (restaurant)",
+      "blurb": "Torrisi is an Italian restaurant located in the Puck Building in New York City in the neighborhood of Nolita opened by Major Food Group nearby their old first…",
       "grade": "A",
       "grade_date": "2025-07-09",
-      "phone": "(212) 254-3000",
-      "wiki": "Torrisi (restaurant)",
-      "blurb": "Torrisi is an Italian restaurant located in the Puck Building in New York City in the neighborhood of Nolita opened by Major Food Group nearby their old first…"
+      "phone": "(212) 254-3000"
     },
     {
       "name": "Tsukimi",
@@ -2771,11 +2762,11 @@
         40.72902,
         -73.98546
       ],
+      "wiki": "Tsukimi (restaurant)",
+      "blurb": "Tsukimi is a Michelin-starred Japanese restaurant in the East Village neighborhood of Manhattan in New York City.",
       "grade": "A",
       "grade_date": "2025-08-06",
-      "phone": "(646) 369-4464",
-      "wiki": "Tsukimi (restaurant)",
-      "blurb": "Tsukimi is a Michelin-starred Japanese restaurant in the East Village neighborhood of Manhattan in New York City."
+      "phone": "(646) 369-4464"
     },
     {
       "name": "Yamada",
@@ -2788,11 +2779,11 @@
         40.71588,
         -73.99737
       ],
+      "wiki": "Yamada (restaurant)",
+      "blurb": "Yamada is a Michelin-starred Japanese restaurant in the Chinatown neighborhood of Manhattan in New York City.",
       "grade": "A",
       "grade_date": "2025-12-10",
-      "phone": "(212) 941-8000",
-      "wiki": "Yamada (restaurant)",
-      "blurb": "Yamada is a Michelin-starred Japanese restaurant in the Chinatown neighborhood of Manhattan in New York City."
+      "phone": "(212) 941-8000"
     },
     {
       "name": "Yingtao",
@@ -2805,11 +2796,11 @@
         40.7657,
         -73.98767
       ],
+      "wiki": "Yingtao",
+      "blurb": "Yingtao is a Michelin-starred Chinese restaurant in New York City.",
       "grade": "A",
       "grade_date": "2025-03-12",
-      "phone": "(914) 496-5055",
-      "wiki": "Yingtao",
-      "blurb": "Yingtao is a Michelin-starred Chinese restaurant in New York City."
+      "phone": "(914) 496-5055"
     },
     {
       "name": "Yoshino",
@@ -2822,12 +2813,12 @@
         40.72624,
         -73.99217
       ],
-      "grade": "A",
-      "grade_date": "2024-06-18",
-      "phone": "(917) 444-1988",
       "wiki": "Yoshino (restaurant)",
       "blurb": "Yoshino is a Japanese restaurant on The Bowery in NoHo, Manhattan, New York serving omakase by head chef Tadashi Yoshida.",
-      "website": "https://www.yoshinonewyork.com/"
+      "website": "https://www.yoshinonewyork.com/",
+      "grade": "A",
+      "grade_date": "2024-06-18",
+      "phone": "(917) 444-1988"
     },
     {
       "name": "Yūgin",
@@ -2871,12 +2862,12 @@
       "boro": "manhattan",
       "readers": 8473,
       "wiki": "Delmonico's",
-      "grade": "A",
-      "grade_date": "2025-10-27",
-      "phone": "(917) 613-2058",
       "blurb": "Delmonico's is a series of restaurants that have operated in New York City, with the present version located at 56 Beaver Street in the Financial District of…",
       "website": "https://www.delmonicos.com",
-      "founded": 1827
+      "founded": 1827,
+      "grade": "A",
+      "grade_date": "2025-10-27",
+      "phone": "(917) 613-2058"
     },
     {
       "name": "Fraunces Tavern",
@@ -2890,10 +2881,10 @@
       "boro": "manhattan",
       "readers": 5797,
       "wiki": "Fraunces Tavern",
+      "blurb": "Fraunces Tavern is a museum, bar and restaurant in New York City, situated at 54 Pearl Street at the corner of Pearl and Broad Streets in the Financial District of…",
       "grade": "A",
       "grade_date": "2026-05-05",
-      "phone": "(212) 968-1776",
-      "blurb": "Fraunces Tavern is a museum, bar and restaurant in New York City, situated at 54 Pearl Street at the corner of Pearl and Broad Streets in the Financial District of…"
+      "phone": "(212) 968-1776"
     },
     {
       "name": "Rao's",
@@ -2907,12 +2898,12 @@
       "boro": "manhattan",
       "readers": 5197,
       "wiki": "Rao's",
-      "grade": "A",
-      "grade_date": "2026-06-22",
-      "phone": "(212) 722-6709",
       "blurb": "Rao's is an Italian-American restaurant founded in 1896.",
       "website": "http://raosrestaurants.com/",
-      "founded": 1896
+      "founded": 1896,
+      "grade": "A",
+      "grade_date": "2026-06-22",
+      "phone": "(212) 722-6709"
     },
     {
       "name": "Rainbow Room",
@@ -2926,12 +2917,12 @@
       "boro": "manhattan",
       "readers": 5116,
       "wiki": "Rainbow Room",
-      "grade": "B",
-      "grade_date": "2024-12-19",
-      "phone": "(212) 632-5005",
       "blurb": "The Rainbow Room is a private event space on the 65th floor of 30 Rockefeller Plaza at Rockefeller Center in Midtown Manhattan, New York City.",
       "website": "http://www.rainbowroom.com",
-      "founded": 1934
+      "founded": 1934,
+      "grade": "B",
+      "grade_date": "2024-12-19",
+      "phone": "(212) 632-5005"
     },
     {
       "name": "Tavern on the Green",
@@ -2961,12 +2952,12 @@
       "boro": "manhattan",
       "readers": 4571,
       "wiki": "McSorley's Old Ale House",
-      "grade": "A",
-      "grade_date": "2025-06-26",
-      "phone": "(212) 254-2570",
       "blurb": "McSorley's Old Ale House is the oldest Irish saloon in New York City.",
       "website": "http://mcsorleysoldalehouse.nyc/",
-      "founded": 1854
+      "founded": 1854,
+      "grade": "A",
+      "grade_date": "2025-06-26",
+      "phone": "(212) 254-2570"
     },
     {
       "name": "Nathan's Famous",
@@ -2980,12 +2971,12 @@
       "boro": "brooklyn",
       "readers": 3887,
       "wiki": "Nathan's Famous",
-      "grade": "A",
-      "grade_date": "2026-05-07",
-      "phone": "(718) 333-2202",
       "blurb": "Nathan's Famous, Inc., is an American company that operates a chain of fast-food restaurants specializing in hot dogs.",
       "website": "http://www.nathansfamous.com/",
-      "founded": 1916
+      "founded": 1916,
+      "grade": "A",
+      "grade_date": "2026-05-07",
+      "phone": "(718) 333-2202"
     },
     {
       "name": "Peter Luger Steak House",
@@ -2999,12 +2990,12 @@
       "boro": "brooklyn",
       "readers": 3670,
       "wiki": "Peter Luger Steak House",
-      "grade": "A",
-      "grade_date": "2026-04-06",
-      "phone": "(718) 387-7400",
       "blurb": "Peter Luger Steak House is a steakhouse located in the Williamsburg section of Brooklyn, New York City, with a second location in Great Neck, New York, in the…",
       "website": "http://www.peterluger.com",
-      "founded": 1887
+      "founded": 1887,
+      "grade": "A",
+      "grade_date": "2026-04-06",
+      "phone": "(718) 387-7400"
     },
     {
       "name": "Tom's Restaurant",
@@ -3018,11 +3009,11 @@
       "boro": "manhattan",
       "readers": 3492,
       "wiki": "Tom's Restaurant",
+      "blurb": "Tom's Restaurant is a diner located at 2880 Broadway in the Morningside Heights neighborhood of Manhattan in New York City.",
+      "website": "https://tomsrestaurant.net",
       "grade": "A",
       "grade_date": "2024-12-13",
-      "phone": "(212) 864-6137",
-      "blurb": "Tom's Restaurant is a diner located at 2880 Broadway in the Morningside Heights neighborhood of Manhattan in New York City.",
-      "website": "https://tomsrestaurant.net"
+      "phone": "(212) 864-6137"
     },
     {
       "name": "Sparks Steak House",
@@ -3036,11 +3027,11 @@
       "boro": "manhattan",
       "readers": 3464,
       "wiki": "Sparks Steak House",
+      "blurb": "Sparks Steak House is a steakhouse restaurant in New York City, located at 210 East 46th Street in Midtown Manhattan.",
+      "founded": 1966,
       "grade": "A",
       "grade_date": "2026-04-14",
-      "phone": "(212) 687-4855",
-      "blurb": "Sparks Steak House is a steakhouse restaurant in New York City, located at 210 East 46th Street in Midtown Manhattan.",
-      "founded": 1966
+      "phone": "(212) 687-4855"
     },
     {
       "name": "Gray's Papaya",
@@ -3054,12 +3045,12 @@
       "boro": "manhattan",
       "readers": 3365,
       "wiki": "Gray's Papaya",
-      "grade": "A",
-      "grade_date": "2026-03-31",
-      "phone": "(212) 799-0243",
       "blurb": "Gray's Papaya is a hot dog restaurant located at 2090 Broadway at 72nd Street in New York City.",
       "website": "http://grayspapaya.nyc",
-      "founded": 1973
+      "founded": 1973,
+      "grade": "A",
+      "grade_date": "2026-03-31",
+      "phone": "(212) 799-0243"
     },
     {
       "name": "Russian Tea Room",
@@ -3073,12 +3064,12 @@
       "boro": "manhattan",
       "readers": 3170,
       "wiki": "Russian Tea Room",
-      "grade": "A",
-      "grade_date": "2026-11-24",
-      "phone": "(212) 581-7100",
       "blurb": "The Russian Tea Room is an Art Deco Russo-Continental restaurant, located at 150 West 57th Street, between Carnegie Hall Tower and Metropolitan Tower, in the New…",
       "website": "http://www.russiantearoomnyc.com",
-      "founded": 1927
+      "founded": 1927,
+      "grade": "A",
+      "grade_date": "2026-11-24",
+      "phone": "(212) 581-7100"
     },
     {
       "name": "Carbone",
@@ -3092,10 +3083,10 @@
       "boro": "manhattan",
       "readers": 2539,
       "wiki": "Carbone (restaurant)",
+      "blurb": "Carbone is an Italian-American restaurant chain with locations in the Greenwich Village neighborhood of Manhattan and elsewhere.",
       "grade": "B",
       "grade_date": "2025-09-24",
-      "phone": "(914) 261-4113",
-      "blurb": "Carbone is an Italian-American restaurant chain with locations in the Greenwich Village neighborhood of Manhattan and elsewhere."
+      "phone": "(914) 261-4113"
     },
     {
       "name": "Sardi's",
@@ -3109,12 +3100,12 @@
       "boro": "manhattan",
       "readers": 2489,
       "wiki": "Sardi's",
-      "grade": "A",
-      "grade_date": "2026-03-25",
-      "phone": "(212) 221-8440",
       "blurb": "Sardi's is a continental restaurant located at 234 West 44th Street, between Broadway and Eighth Avenue, in the Theater District of Manhattan, New York City.",
       "website": "http://www.sardis.com/",
-      "founded": 1921
+      "founded": 1921,
+      "grade": "A",
+      "grade_date": "2026-03-25",
+      "phone": "(212) 221-8440"
     },
     {
       "name": "Balthazar",
@@ -3128,12 +3119,12 @@
       "boro": "manhattan",
       "readers": 2458,
       "wiki": "Balthazar (restaurant)",
-      "grade": "A",
-      "grade_date": "2026-11-10",
-      "phone": "(212) 965-1414",
       "blurb": "Balthazar is a French brasserie restaurant located at 80 Spring Street in SoHo in Manhattan, in New York City.",
       "website": "https://www.balthazarny.com/",
-      "founded": 1997
+      "founded": 1997,
+      "grade": "A",
+      "grade_date": "2026-11-10",
+      "phone": "(212) 965-1414"
     },
     {
       "name": "Keens Steakhouse",
@@ -3147,12 +3138,12 @@
       "boro": "manhattan",
       "readers": 2336,
       "wiki": "Keens Steakhouse",
-      "grade": "A",
-      "grade_date": "2026-12-03",
-      "phone": "(212) 947-3636",
       "blurb": "Keens Steakhouse is a steakhouse restaurant located at 72 West 36th Street in the Garment District in Manhattan, New York City.",
       "website": "https://www.keens.com/",
-      "founded": 1885
+      "founded": 1885,
+      "grade": "A",
+      "grade_date": "2026-12-03",
+      "phone": "(212) 947-3636"
     },
     {
       "name": "Serendipity 3",
@@ -3166,12 +3157,12 @@
       "boro": "manhattan",
       "readers": 2115,
       "wiki": "Serendipity 3",
-      "grade": "A",
-      "grade_date": "2026-03-24",
-      "phone": "(442) 400-4100",
       "blurb": "Serendipity 3, often written Serendipity III, is a restaurant located at 225 East 60th Street, between Second and Third avenues in New York City, founded by Calvin…",
       "website": "http://www.serendipity3.com/",
-      "founded": 1954
+      "founded": 1954,
+      "grade": "A",
+      "grade_date": "2026-03-24",
+      "phone": "(442) 400-4100"
     },
     {
       "name": "Joe's Pizza",
@@ -3185,12 +3176,12 @@
       "boro": "manhattan",
       "readers": 1875,
       "wiki": "Joe's Pizza",
-      "grade": "A",
-      "grade_date": "2026-02-11",
-      "phone": "(212) 366-1182",
       "blurb": "Joe's Pizza, also called Famous Joe's Pizza, is a pizzeria located in Greenwich Village, Manhattan, New York City on Carmine Street near Bleecker Street.",
       "website": "http://www.joespizzanyc.com/",
-      "founded": 1975
+      "founded": 1975,
+      "grade": "A",
+      "grade_date": "2026-02-11",
+      "phone": "(212) 366-1182"
     },
     {
       "name": "Hamburger America",
@@ -3204,10 +3195,10 @@
       "boro": "manhattan",
       "readers": 1757,
       "wiki": "Hamburger America",
+      "blurb": "Hamburger America is a luncheonette-style hamburger restaurant located at 51 MacDougal Street in SoHo, Manhattan, New York City.",
       "grade": "A",
       "grade_date": "2025-09-03",
-      "phone": "(646) 202-9330",
-      "blurb": "Hamburger America is a luncheonette-style hamburger restaurant located at 51 MacDougal Street in SoHo, Manhattan, New York City."
+      "phone": "(646) 202-9330"
     },
     {
       "name": "Levain Bakery",
@@ -3221,11 +3212,11 @@
       "boro": "manhattan",
       "readers": 1539,
       "wiki": "Levain Bakery",
+      "blurb": "Levain Bakery, pronounced as (luh-ven), is a retail bakery that opened in 1995 and is located at 167 West 74th Street, on the Upper West Side neighborhood of…",
+      "founded": 1995,
       "grade": "A",
       "grade_date": "2026-08-26",
-      "phone": "(917) 464-3769",
-      "blurb": "Levain Bakery, pronounced as (luh-ven), is a retail bakery that opened in 1995 and is located at 167 West 74th Street, on the Upper West Side neighborhood of…",
-      "founded": 1995
+      "phone": "(917) 464-3769"
     },
     {
       "name": "Lombardi's Pizza",
@@ -3239,12 +3230,12 @@
       "boro": "manhattan",
       "readers": 1354,
       "wiki": "Lombardi's Pizza",
-      "grade": "A",
-      "grade_date": "2026-04-02",
-      "phone": "(212) 941-7994",
       "blurb": "Lombardi's is a pizzeria at 32 Spring Street on the corner of Mott Street in the Nolita neighborhood of Manhattan in New York City.",
       "website": "http://www.firstpizza.com/",
-      "founded": 1905
+      "founded": 1905,
+      "grade": "A",
+      "grade_date": "2026-04-02",
+      "phone": "(212) 941-7994"
     },
     {
       "name": "Russ & Daughters",
@@ -3273,12 +3264,12 @@
       "boro": "manhattan",
       "readers": 1232,
       "wiki": "The Palm (restaurant)",
-      "grade": "A",
-      "grade_date": "2026-06-09",
-      "phone": "(212) 333-7256",
       "blurb": "The Palm is an international chain of American fine-dining steakhouses that began in 1926.",
       "website": "http://www.thepalm.com/",
-      "founded": 1926
+      "founded": 1926,
+      "grade": "A",
+      "grade_date": "2026-06-09",
+      "phone": "(212) 333-7256"
     },
     {
       "name": "J.G. Melon",
@@ -3292,13 +3283,12 @@
       "boro": "manhattan",
       "readers": 1229,
       "wiki": "J.G. Melon",
-      "grade": "A",
-      "grade_date": "2026-12-23",
-      "phone": "(212) 744-0585",
       "blurb": "J.G. Melon is an American restaurant established in 1972.",
       "website": "https://jgmelon-nyc.com",
-      "hours": "Mo-We 11:30-03:00; Th-Sa 11:30-04:00; Su 11:30-01:00",
-      "founded": 1972
+      "founded": 1972,
+      "grade": "A",
+      "grade_date": "2026-12-23",
+      "phone": "(212) 744-0585"
     },
     {
       "name": "Barney Greengrass",
@@ -3312,13 +3302,12 @@
       "boro": "manhattan",
       "readers": 1226,
       "wiki": "Barney Greengrass",
-      "grade": "A",
-      "grade_date": "2026-05-28",
-      "phone": "(212) 724-4707",
       "blurb": "Barney Greengrass is a restaurant, deli, and appetizing store at 541 Amsterdam Avenue on the Upper West Side of Manhattan, New York City, started in 1908.",
       "website": "https://www.barneygreengrass.com/",
-      "hours": "Tu-Su 08:00-17:00",
-      "founded": 1908
+      "founded": 1908,
+      "grade": "A",
+      "grade_date": "2026-05-28",
+      "phone": "(212) 724-4707"
     },
     {
       "name": "P.J. Clarke's",
@@ -3332,16 +3321,12 @@
       "boro": "manhattan",
       "readers": 1191,
       "wiki": "P. J. Clarke's",
-      "grade": "A",
-      "grade_date": "2026-05-14",
-      "phone": "(212) 317-1616",
       "blurb": "P. J. Clarke's is a saloon and gastropub, established in 1884 and is one of the oldest continuously operating restaurants in New York City.",
       "website": "https://pjclarkes.com/third-avenue/",
-      "hours": "Mo-Fr 11:30-02:00; Sa, Su 10:00-02:00",
-      "tags": [
-        "Wheelchair accessible"
-      ],
-      "founded": 1884
+      "founded": 1884,
+      "grade": "A",
+      "grade_date": "2026-05-14",
+      "phone": "(212) 317-1616"
     },
     {
       "name": "The Odeon",
@@ -3355,14 +3340,11 @@
       "boro": "manhattan",
       "readers": 1132,
       "wiki": "The Odeon",
-      "grade": "A",
-      "grade_date": "2026-07-24",
-      "phone": "(212) 233-0507",
       "blurb": "The Odeon is a restaurant in New York City.",
       "website": "https://theodeonrestaurant.com",
-      "tags": [
-        "Outdoor seating"
-      ]
+      "grade": "A",
+      "grade_date": "2026-07-24",
+      "phone": "(212) 233-0507"
     },
     {
       "name": "2nd Ave Deli",
@@ -3376,13 +3358,12 @@
       "boro": "manhattan",
       "readers": 1120,
       "wiki": "2nd Avenue Deli",
-      "grade": "A",
-      "grade_date": "2026-09-08",
-      "phone": "(212) 689-9000",
       "blurb": "The 2nd Ave Deli is a certified-kosher Jewish delicatessen in Manhattan, New York City.",
       "website": "https://2ndavedeli.com",
-      "hours": "Mo-Su 11:00-20:00",
-      "founded": 1954
+      "founded": 1954,
+      "grade": "A",
+      "grade_date": "2026-09-08",
+      "phone": "(212) 689-9000"
     },
     {
       "name": "Butter",
@@ -3396,10 +3377,10 @@
       "boro": "manhattan",
       "readers": 1115,
       "wiki": "Butter Restaurant",
+      "blurb": "Butter is a restaurant owned by Alex Guarnaschelli and is located in Midtown Manhattan.",
       "grade": "A",
       "grade_date": "2025-09-10",
-      "phone": "(646) 719-1364",
-      "blurb": "Butter is a restaurant owned by Alex Guarnaschelli and is located in Midtown Manhattan."
+      "phone": "(646) 719-1364"
     },
     {
       "name": "Junior's",
@@ -3413,16 +3394,12 @@
       "boro": "brooklyn",
       "readers": 1086,
       "wiki": "Junior's",
-      "grade": "A",
-      "grade_date": "2024-12-10",
-      "phone": "(718) 852-5257",
       "blurb": "Junior's is a restaurant chain with the original location at 386 Flatbush Avenue Extension at the corner of DeKalb Avenue in Downtown Brooklyn, New York City.",
       "website": "https://www.juniorscheesecake.com/blog/restaurants/brooklyn/",
-      "hours": "Mo-Th 06:30-24:00; Fr-Sa 06:30-01:00; Su 06:30-24:00",
-      "tags": [
-        "Wheelchair accessible"
-      ],
-      "founded": 1950
+      "founded": 1950,
+      "grade": "A",
+      "grade_date": "2024-12-10",
+      "phone": "(718) 852-5257"
     },
     {
       "name": "Dimes",
@@ -3436,15 +3413,11 @@
       "boro": "manhattan",
       "readers": 1066,
       "wiki": "Dimes (restaurant)",
-      "grade": "A",
-      "grade_date": "2026-11-24",
-      "phone": "(212) 925-1300",
       "blurb": "Dimes is a restaurant on the Lower East Side of Manhattan in New York City.",
       "website": "https://dimesnyc.com/",
-      "hours": "Sa, Su 21:00-23:00; Mo-Fr 20:00-23:00",
-      "tags": [
-        "Vegetarian-friendly"
-      ]
+      "grade": "A",
+      "grade_date": "2026-11-24",
+      "phone": "(212) 925-1300"
     }
   ]
 }

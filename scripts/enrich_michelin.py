@@ -1,19 +1,17 @@
 #!/usr/bin/env python3
 """Enrich michelin.json with verified open-data fields (no proprietary review scraping):
 - NYC DOHMH restaurant inspection grade (data.cityofnewyork.us, dataset 43nn-pn8j)
-- OpenStreetMap tags via Overpass API (website, phone, opening_hours, outdoor_seating,
-  diet:vegetarian/vegan, wheelchair)
+- Wikidata official website and founding year for places with a wiki article
 - Wikipedia 1-sentence summary & article URL (CC BY-SA, REST API) for places with a wiki
   article (all famous spots + matched starred/bib restaurants).
 
 Run manually when updating michelin.json; nothing is fetched at site build time.
 """
 import json
-import math
 import os
 import re
-import sys
 import time
+import unicodedata
 from urllib.parse import quote
 
 import requests
@@ -31,8 +29,11 @@ _BORO_DOHMH = {
 }
 
 
+_COMMON = {"the", "and", "bar", "nyc", "new", "york", "cafe", "restaurant"}
+
+
 def _norm(s):
-    s = (s or "").lower()
+    s = unicodedata.normalize("NFKD", s or "").encode("ascii", "ignore").decode().lower()   # Jōji is JOJI in the city's data
     s = re.sub(r"['’`]", "", s)
     s = re.sub(r"[^a-z0-9]+", " ", s).strip()
     return s
@@ -41,6 +42,38 @@ def _norm(s):
 def _addr_num(addr):
     m = re.match(r"^\s*([0-9]+(?:-[0-9]+)?[A-Za-z]?)\b", addr or "")
     return m.group(1).upper() if m else ""
+
+
+_ORDINALS = {w: str(n) for n, w in enumerate(
+    "first second third fourth fifth sixth seventh eighth ninth tenth eleventh twelfth".split(), 1)}
+_STREET_WORDS = {"st": "street", "ave": "avenue", "av": "avenue", "e": "east", "w": "west", "n": "north", "s": "south",
+                 "rd": "road", "pl": "place", "blvd": "boulevard", "ext": "extension"}
+
+
+def _street(s):
+    """A street name spelled one way: "East 7th Street" and "EAST    7 STREET" are both "east 7 street"."""
+    words = _norm(s).split()
+    out = []
+    for i, w in enumerate(words):
+        if w in ("st", "saint") and i < len(words) - 1:   # St. Marks Place, not Elizabeth St
+            w = "saint"
+        w = _ORDINALS.get(w, _STREET_WORDS.get(w, w))
+        out.append(re.sub(r"^(\d+)(?:st|nd|rd|th)$", r"\1", w))
+    return " ".join(out)
+
+
+def _same_place(name, addr, row):
+    """Is this inspection record the restaurant? The street has to match as well as the building number: 11 Madison
+    Avenue isn't 11 Avenue of the Americas. Then the name, since a building can hold several restaurants."""
+    if _street(re.sub(r"^\s*\S+\s+", "", addr or "")) != _street(row.get("street", "")):
+        return False
+    n, dba = _norm(name), _norm(row.get("dba", ""))
+    if not dba:
+        return False
+    if n.replace(" ", "") == dba.replace(" ", ""):
+        return True
+    tokens = [t for t in n.split() if len(t) >= 3 and t not in _COMMON] or n.split()
+    return tokens[0] in dba.split() or all(t in dba.split() for t in tokens)
 
 
 def _all_entries(data):
@@ -68,164 +101,34 @@ def fetch_dohmh_grades(data):
             "$select": "dba,building,street,boro,grade,grade_date,cuisine_description,phone",
             "$where": where,
             "$order": "grade_date DESC",
-            "$limit": 5000,
+            "$limit": 50000,
         }
-        try:
-            resp = requests.get(url, params=params, headers=UA, timeout=20)
-            resp.raise_for_status()
-            rows = resp.json()
-        except Exception as e:
-            print(f"[DOHMH] batch {i} failed: {e}")
-            continue
+        resp = requests.get(url, params=params, headers=UA, timeout=60)
+        resp.raise_for_status()   # stop here: michelin.json is only written at the end, so nothing is lost
+        rows = resp.json()
         for row in rows:
             key = (row.get("building", "").upper().strip(), row.get("boro", "").strip())
             by_bldg.setdefault(key, []).append(row)
 
     matched = 0
     for _, r, name in entries:
+        for k in ("grade", "grade_date", "phone"):   # all three come from here: an old match mustn't outlive a new run
+            r.pop(k, None)
         num = _addr_num(r.get("addr", ""))
         boro = _BORO_DOHMH.get(r.get("boro", ""), "")
         cands = by_bldg.get((num, boro), [])
         if not cands:
             continue
-        n_tokens = [t for t in _norm(name).split() if len(t) >= 3 and t not in ("the", "and", "bar", "nyc", "new", "york", "cafe", "restaurant")]
-        if not n_tokens:
-            n_tokens = _norm(name).split()
-        best = None
-        for row in cands:
-            dba = _norm(row.get("dba", ""))
-            if not dba:
-                continue
-            if _norm(name) == dba or all(t in dba for t in n_tokens):
-                best = row
-                break
-            # partial match on first distinctive word + street match
-            street_words = [w for w in _norm(r.get("addr", "")).split()[1:] if len(w) >= 3]
-            row_street = _norm(row.get("street", ""))
-            if n_tokens and n_tokens[0] in dba and any(sw in row_street for sw in street_words):
-                best = row
-                break
+        best = next((row for row in cands if _same_place(name, r["addr"], row)), None)   # newest first
         if best and best.get("grade") in ("A", "B", "C"):
             r["grade"] = best["grade"]
             if best.get("grade_date"):
                 r["grade_date"] = best["grade_date"][:10]
             ph = re.sub(r"\D+", "", best.get("phone") or "")
-            if len(ph) == 10 and not r.get("phone"):
+            if len(ph) == 10:
                 r["phone"] = f"({ph[:3]}) {ph[3:6]}-{ph[6:]}"
             matched += 1
     print(f"[DOHMH] Matched {matched}/{len(entries)} locations with official NYC health grades.")
-
-
-def _dist_m(lat1, lng1, lat2, lng2):
-    ky = 110540.0
-    kx = 111320.0 * math.cos(math.radians((lat1 + lat2) / 2))
-    return math.hypot((lat1 - lat2) * ky, (lng1 - lng2) * kx)
-
-
-def fetch_osm_tags(data):
-    """Query Overpass API in small batches around each restaurant's coordinates for OSM tags."""
-    entries = list(_all_entries(data))
-    print(f"[OSM] Querying Overpass for {len(entries)} locations...")
-    # Group into chunks of 35 locations per Overpass query
-    chunk_size = 10
-    all_elements = []
-    endpoints = [
-        "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
-    ]
-    for i in range(0, len(entries), chunk_size):
-        chunk = entries[i:i + chunk_size]
-        lines = []
-        for _, r, _ in chunk:
-            lat, lng = r["ll"]
-            lines.append(f'node(around:45,{lat:.5f},{lng:.5f})["name"];')
-        query = "[out:json][timeout:12];(\n" + "\n".join(lines) + "\n);out;"
-        ok = False
-        for ep in endpoints:
-            try:
-                resp = requests.post(ep, data={"data": query}, headers=UA, timeout=15)
-                if resp.status_code == 200:
-                    all_elements.extend(resp.json().get("elements", []))
-                    ok = True
-                    break
-                print(f"[OSM] {ep} returned {resp.status_code} for chunk {i}", flush=True)
-            except Exception as e:
-                print(f"[OSM] {ep} error for chunk {i}: {e}", flush=True)
-        if not ok:
-            print(f"[OSM] skipping chunk {i}", flush=True)
-        time.sleep(0.4)
-
-    print(f"[OSM] Fetched {len(all_elements)} nearby OSM elements.")
-    # Index elements with coordinates
-    parsed = []
-    for el in all_elements:
-        tags = el.get("tags") or {}
-        if not tags.get("name"):
-            continue
-        lat = el.get("lat") or (el.get("center") or {}).get("lat")
-        lng = el.get("lon") or (el.get("center") or {}).get("lon")
-        if lat is None or lng is None:
-            continue
-        parsed.append((lat, lng, _norm(tags["name"]), tags))
-
-    matched = 0
-    for _, r, name in entries:
-        lat, lng = r["ll"]
-        n_full = _norm(name)
-        n_tokens = [t for t in n_full.split() if len(t) >= 3 and t not in ("the", "and", "bar", "nyc", "cafe", "restaurant")]
-        if not n_tokens:
-            n_tokens = n_full.split()
-        best = None
-        best_score = 9999.0
-        for elat, elng, ename, tags in parsed:
-            d = _dist_m(lat, lng, elat, elng)
-            if d > 65:
-                continue
-            if ename == n_full:
-                score = d - 100
-            elif n_tokens and all(t in ename for t in n_tokens):
-                score = d - 50
-            elif n_tokens and n_tokens[0] in ename and d < 35:
-                score = d
-            else:
-                continue
-            if score < best_score:
-                best_score = score
-                best = tags
-        if not best:
-            continue
-        matched += 1
-        web = best.get("website") or best.get("contact:website") or ""
-        if web and re.match(r"^https?://", web):
-            r["website"] = web.strip()
-        elif web and "." in web and " " not in web:
-            r["website"] = "https://" + web.strip()
-        if best.get("opening_hours") and len(best["opening_hours"]) <= 90:
-            r["hours"] = best["opening_hours"].strip()
-        ph = best.get("phone") or best.get("contact:phone") or ""
-        if ph and not r.get("phone"):
-            digits = re.sub(r"\D+", "", ph)
-            if len(digits) == 11 and digits.startswith("1"):
-                digits = digits[1:]
-            if len(digits) == 10:
-                r["phone"] = f"({digits[:3]}) {digits[3:6]}-{digits[6:]}"
-        tags_out = []
-        if best.get("outdoor_seating") in ("yes", "terrace", "patio", "sidewalk", "garden"):
-            tags_out.append("Outdoor seating")
-        if best.get("diet:vegan") in ("yes", "only"):
-            tags_out.append("Vegan-friendly" if best["diet:vegan"] == "yes" else "Vegan")
-        elif best.get("diet:vegetarian") in ("yes", "only"):
-            tags_out.append("Vegetarian-friendly" if best["diet:vegetarian"] == "yes" else "Vegetarian")
-        if best.get("wheelchair") == "yes":
-            tags_out.append("Wheelchair accessible")
-        if best.get("reservation") in ("yes", "required", "recommended"):
-            tags_out.append("Reservations" + (" required" if best["reservation"] == "required" else ""))
-        if tags_out:
-            r["tags"] = tags_out
-        if best.get("wikipedia") and not r.get("wiki"):
-            w = best["wikipedia"]
-            if w.startswith("en:"):
-                r["wiki"] = w[3:].strip()
-    print(f"[OSM] Enriched {matched}/{len(entries)} locations from OpenStreetMap.")
 
 
 def _first_sentence(text, max_len=165):
@@ -310,6 +213,14 @@ def fetch_wikipedia_summaries(data):
     print(f"[Wiki] Added {ok} Wikipedia summaries.")
 
 
+def _gone(url):
+    """Does the site say the page no longer exists? One that refuses scripts or is slow gets the benefit of the doubt."""
+    try:
+        return requests.get(url, headers=UA, timeout=15).status_code in (404, 410)
+    except requests.RequestException as e:
+        return "resolve" in str(e)   # the domain itself is gone
+
+
 def fetch_wikidata_details(data):
     """Fetch official websites (P856) and founding years (P571) from Wikidata for places with Wikipedia articles."""
     wiki_entries = [r for sec in ("bib", "past", "starred", "famous") for r in data[sec] if r.get("wiki")]
@@ -366,7 +277,7 @@ def fetch_wikidata_details(data):
     for r in wiki_entries:
         qid = qids.get(r["wiki"]) or qids.get(r["wiki"].replace("_", " "))
         info = props.get(qid, {})
-        if info.get("website") and not r.get("website"):
+        if info.get("website") and not r.get("website") and not _gone(info["website"]):
             r["website"] = info["website"]
             added_w += 1
         if info.get("founded"):
@@ -385,7 +296,7 @@ def main():
 
     # Clean out any accidental forbidden characters (< or |) tested by test_michelin.py
     for _, r, _ in _all_entries(data):
-        for k in ("blurb", "hours", "website", "phone"):
+        for k in ("blurb", "website", "phone"):
             if k in r and isinstance(r[k], str):
                 r[k] = r[k].replace("<", "").replace("|", "/").strip()
                 if not r[k]:

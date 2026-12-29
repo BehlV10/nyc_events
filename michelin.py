@@ -13,8 +13,8 @@ scripts/enrich_michelin.py; nothing is fetched when the site is built.
 - "famous": restaurants whose own Wikipedia article had at least "min_readers" readers (not bots) in "readers_month", from
   dumps.wikimedia.org/other/pageview_complete/monthly. Google and Yelp review counts can't be stored under their terms,
   so every card and map pin links straight to Google Maps for live ratings, reviews, photos, and directions.
-- Enriched open data: NYC DOHMH restaurant inspection grades (data.cityofnewyork.us, 43nn-pn8j), OpenStreetMap tags
-  (website, hours, phone, amenities), Wikipedia 1-sentence summaries (CC BY-SA), MTA nearest subway stations
+- Enriched open data: NYC DOHMH restaurant inspection grades (data.cityofnewyork.us, 43nn-pn8j) with phone numbers,
+  websites and founding years (Wikidata, a few websites from OpenStreetMap), Wikipedia 1-sentence summaries (CC BY-SA), MTA nearest subway stations
   (nyc_subway.json), and NYC 2020 Neighborhood Tabulation Area polygons (nyc_neighborhoods.json).
 A new guide comes out once a year (the 2026 one on December 14, 2026): update "guide", "checked" and the lists.
 """
@@ -124,8 +124,6 @@ html[data-theme="light"] .r-grade-C { color:#b45309; background:rgba(180,83,9,.1
 .r-list p.r-blurb { color:var(--c-fg); opacity:.88; font-size:13px; line-height:1.45; margin-top:2px; }
 .r-sub { display:flex; align-items:center; flex-wrap:wrap; gap:4px 6px; font-size:12.5px; color:var(--c-muted); margin-top:2px; }
 .r-mta { display:inline-grid; place-items:center; width:18px; height:18px; border-radius:50%; font:700 10.5px/1 Inter,system-ui,sans-serif; flex-shrink:0; }
-.r-meta { display:flex; flex-wrap:wrap; gap:5px; margin-top:2px; }
-.r-tag { display:inline-flex; align-items:center; padding:2px 8px; border-radius:999px; font-size:11.5px; color:var(--c-muted); background:rgba(128,128,128,.12); border:1px solid var(--c-border); }
 .r-details { font-size:12.5px; color:var(--c-muted); display:flex; flex-wrap:wrap; gap:4px 12px; }
 .r-do { display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; margin-top:auto; padding-top:7px; border-top:1px solid var(--c-border); }
 .r-do a, .r-do button { display:inline-flex; align-items:center; gap:4px; min-height:34px; padding:0; border:0; background:none; color:var(--c-fg); font:inherit; font-size:13px; font-weight:600; text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
@@ -165,8 +163,8 @@ html[data-theme="light"] .r-do a.r-res { background:rgba(11,122,69,.09); color:#
   .r-chips .dp-chips:last-child { padding-right:14px; }
   .ch-michelin .r-top-areas { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; margin-right:-14px; padding-right:14px; }
   .ch-michelin .r-area-pill { flex:0 0 auto; min-height:36px; }
-  .r-selects { width:100%; }
-  .r-sel { flex:1 1 130px; min-height:44px; font-size:15px; }
+  .ch-michelin .r-selects { flex:1 1 100%; min-width:0; flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; margin-right:-14px; padding-right:14px; }
+  .r-sel { flex:0 0 auto; max-width:44vw; min-height:44px; font-size:16px; }   /* under 16px, iPhones zoom the page in on a tap */
   .ch-michelin .ch-hero-inner { padding-bottom:18px; }
   .r-list { grid-template-columns:minmax(0,1fr); }
   .r-do a, .r-do button { min-height:42px; }
@@ -240,11 +238,11 @@ function styleAreas(){
     var stroke=hi?(p.hiColor||baseStroke):baseStroke;
     p.layer.setStyle({
       color:stroke,
-      weight:hi?2.5:1.3,
-      opacity:hi?.9:.42,
-      dashArray:hi?null:'4 4',
+      weight:hi?3:2,
+      opacity:hi?1:.85,
+      dashArray:hi?null:'6 4',
       fillColor:stroke,
-      fillOpacity:hi?.20:.06
+      fillOpacity:hi?.26:.14
     });
     if(hi&&p.layer.bringToFront) p.layer.bringToFront();
     var info=AREAS[nta];
@@ -305,7 +303,7 @@ function start(){
   areasLayer=L.layerGroup().addTo(map);
   Object.keys(AREAS).forEach(function(nta){
     var info=AREAS[nta];
-    var poly=L.polygon(info.polys,{color:'#5fd39a',weight:1.3,opacity:.42,dashArray:'4 4',fillColor:'#5fd39a',fillOpacity:.06});
+    var poly=L.polygon(info.polys,{color:'#5fd39a',weight:2,opacity:.85,dashArray:'6 4',fillColor:'#5fd39a',fillOpacity:.14});
     poly.bindTooltip(info.label||nta,{sticky:true,direction:'top',className:'r-area-tip'});
     poly.on('click',function(){ setAreaFilter(pick.area===nta?'':nta); });
     areaPolys[nta]={layer:poly,hiColor:''};
@@ -419,7 +417,7 @@ def with_branches(bib):
     out = []
     for r in bib:
         out.append(r)
-        base = {k: v for k, v in r.items() if k not in ("branches", "grade", "grade_date", "phone", "hours", "tags")}
+        base = {k: v for k, v in r.items() if k not in ("branches", "grade", "grade_date", "phone")}
         out += [{**base, **b, "of": f"{r['addr']}, {r['area']}"} for b in r.get("branches", ())]
     return out
 
@@ -548,12 +546,9 @@ def _item(r, guide, kind, nta, hood_slug, sub_html, lines):
     details_parts = []
     if r.get("founded"):
         details_parts.append(f'<span>Est. {r["founded"]}</span>')
-    if r.get("hours"):
-        details_parts.append(f'<span>🕒 {escape(r["hours"])}</span>')
     if r.get("phone"):
         details_parts.append(f'<span>📞 {escape(r["phone"])}</span>')
     details_html = f'<div class="r-details">{"".join(details_parts)}</div>' if details_parts else ""
-    tags_html = ('<div class="r-meta">' + "".join(f'<span class="r-tag">{escape(t)}</span>' for t in r.get("tags", ())[:4]) + '</div>') if r.get("tags") else ""
     res_u = reserve_url(r)
     res_html = (f'<a class="r-res" href="{escape(res_u)}" target="_blank" rel="noopener" aria-label="Reserve a table at {escape(r["name"])}">Reserve ↗</a>'
                 if res_u else "")
@@ -566,7 +561,7 @@ def _item(r, guide, kind, nta, hood_slug, sub_html, lines):
             f'data-city="{r["boro"]}" data-foods="{foods}" data-area="{escape(nta or "")}" data-area-label="{escape(r["area"])}" '
             f'data-lines="{escape(" ".join(lines))}" data-ll="{r["ll"][0]:.5f},{r["ll"][1]:.5f}">'
             f'<div class="r-top"><span>{_top(r, guide, kind)}</span><span class="r-top-right">{grade_html}<span class="r-mi"></span></span></div>'
-            f'<h3>{escape(r["name"])}</h3><p>{escape(line)}</p>{award}{sub_html}{blurb_html}{details_html}{tags_html}'
+            f'<h3>{escape(r["name"])}</h3><p>{escape(line)}</p>{award}{sub_html}{blurb_html}{details_html}'
             f'<div class="r-do">'
             f'<a class="r-gmaps" href="{escape(maps_url(r))}" target="_blank" rel="noopener" aria-label="{escape(r["name"])}, {escape(r["addr"])}, on Google Maps">Google Maps &amp; Reviews ↗</a>'
             f'{res_html}'
@@ -678,7 +673,7 @@ def body_html(data):
   </div>
   <p class="r-src"><b>Bib Gourmand</b> places marked {guide} are in the newest guide, by news reports. The others were on the {guide - 1} list, by way of <a href="https://github.com/ngshiheng/michelin-my-maps">michelin-my-maps</a>; most still have the award, but a few lost it in {guide}. An outlined B is another location of the same restaurant, which doesn't hold the award itself. <b>Past Bib Gourmands</b> had the award in the year shown and have since lost it.
   <b>Stars</b> are from the {guide} guide, by way of Wikipedia's <a href="https://en.wikipedia.org/wiki/List_of_Michelin-starred_restaurants_in_New_York_City">list of starred restaurants</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA</a>). <b>Famous spots</b> are restaurants whose own Wikipedia page had {data["min_readers"]:,} or more readers in {month:%B %Y}.
-  <b>Health grades</b> are from NYC DOHMH restaurant inspections (<a href="https://data.cityofnewyork.us/Health/DOHMH-New-York-City-Restaurant-Inspection-Results/43nn-pn8j">NYC Open Data</a>), <b>neighborhood outlines</b> from NYC Dept. of City Planning, <b>subways</b> from MTA Open Data, and websites/hours/tags from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors.
+  <b>Health grades</b> are from NYC DOHMH restaurant inspections (<a href="https://data.cityofnewyork.us/Health/DOHMH-New-York-City-Restaurant-Inspection-Results/43nn-pn8j">NYC Open Data</a>), <b>neighborhood outlines</b> from NYC Dept. of City Planning, <b>subways</b> from MTA Open Data, descriptions from Wikipedia (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA</a>), and websites from Wikidata and <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors.
   Checked {date.fromisoformat(data["checked"]):%B %-d, %Y}. We aren't connected with Michelin. Places close and move, so check before a special trip.</p>
   {guide_hubs.related_html(SLUG, "../")}
 </div>
