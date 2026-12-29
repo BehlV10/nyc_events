@@ -1112,14 +1112,21 @@ _SOLD_OUT_PRICE_RE = re.compile(r"[\(\[]?\s*\bsold[\s-]*out\b!*\s*[\)\]]?", re.I
 _AVAILABILITY_KEYS = ("sold_out", "waitlist", "series")
 
 
+_NON_CLUB_SHOW_RE = re.compile(r"\b(lectures? on tap|magic|karaoke|trivia|open mic|workshop|class)\b", re.I)
+
+
 def _apply_club_minimum(e):
-    """Note mandatory drink/item minimums on NYC comedy club listings (unless the show says no minimum)."""
+    """Note mandatory drink/item minimums on NYC comedy club stand-up listings (skipping third-party
+    talks/magic/karaoke/open-mics or shows that say no minimum)."""
+    cat = (e.get("category") or "").lower()
+    if cat and cat != "comedy":
+        return e
     v_src = f"{e.get('venue') or ''} {e.get('_source_venue') or ''}".lower()
     min_label = next((lbl for club, lbl in _CLUB_MINIMUMS.items() if club in v_src), None)
     if not min_label:
         return e
     text = f"{e.get('name') or ''} {e.get('description') or ''}"
-    if _NO_MIN_RE.search(text):
+    if _NO_MIN_RE.search(text) or _NON_CLUB_SHOW_RE.search(e.get("name") or ""):
         return e
     price = (e.get("price") or "").strip()
     if price:
