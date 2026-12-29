@@ -605,7 +605,7 @@ def body_html(data):
         for k, lbl, _rx in _CUISINE_BUCKETS if food_counts[k]
     )
     nta_counts = Counter(nyc_geo.neighborhood_at(*r["ll"]) for r in all_places)
-    area_opts = '<option value="">All neighborhoods</option>' + "".join(
+    area_opts = '<option value="">All areas</option>' + "".join(
         f'<option value="{escape(nta)}">{escape(info["label"])} ({nta_counts[nta]})</option>'
         for nta, info in sorted(areas.items(), key=lambda kv: kv[1]["label"].lower())
     )
