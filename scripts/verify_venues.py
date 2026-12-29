@@ -47,6 +47,8 @@ REGISTERS = {
     "liquor licenses": ("sla.json", "https://data.ny.gov/resource/9s3h-dpkz.json", {"$limit": 80000}),
 }
 SAME_PLACE_KM = 0.2
+# Feeds that agree on an address can still have it geocoded wrong ("162 Bedford Ave, Long Island City" went to Staten Island)
+WRONG_GEOCODE_KM = 1
 # Words that don't tell one venue from another
 GENERIC = set("the a an of and at in on for by nyc new york ny city brooklyn queens bronx manhattan staten island bar cafe coffee restaurant "
               "lounge club grill pub kitchen house hall room studio studios center centre theater theatre church school park library gallery "
@@ -109,6 +111,7 @@ def load_registers(folder):
                 continue
             names = [x.get("dba") or x.get("facname")] if label != "liquor licenses" else [x.get("dba"), x.get("legalname")]
             addr = x.get("address") or x.get("actualaddressofpremises") or f"{x.get('building') or ''} {x.get('street') or ''}"
+            addr = re.sub(r"(?i)^\d+-(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\s+", "", addr)  # "1-7" that a spreadsheet made "7-Jan"
             pt = (x.get("georeference") or {}).get("coordinates")
             try:
                 lat, lng = (float(pt[1]), float(pt[0])) if pt else (float(x["latitude"]), float(x["longitude"]))
@@ -167,11 +170,13 @@ def listed(events_json):
             if not name or nyc_geo.outside_nyc_text(text.lower()):
                 continue
             k = key_of(name)
-            row = out.setdefault(k, {"name": gv.clean_name(name), "count": 0, "addresses": collections.defaultdict(set), "boroughs": set()})
+            row = out.setdefault(k, {"name": gv.clean_name(name), "count": 0, "addresses": collections.defaultdict(set), "boroughs": set(), "points": []})
             row["count"] += 1
             b = venues_geo._named_borough(text.lower())
             if b:
                 row["boroughs"].add(b)
+            if e.get("lat") and e.get("lng") and nyc_geo.in_nyc(e["lat"], e["lng"]) and not nyc_geo.is_placeholder(e["lat"], e["lng"]):
+                row["points"].append((float(e["lat"]), float(e["lng"])))
             a = nyc_geo.extract_address(e.get("address") or "") or nyc_geo.extract_address(name[len(name.split("(")[0]):])
             if a and not venues_geo.stale_address(k, a):
                 row["addresses"][a] |= set() if v["venue"] in ours else {family(v["venue"])}
@@ -240,6 +245,9 @@ def check(name, row, by_word, where):
         found = "the venue's own calendar"
     elif len(numbers[best]) >= 2:
         found = "same address from " + ", ".join(sorted(numbers[best]))
+        points = row.get("points") or []
+        if points and all(venues_geo._km(lat, lng, here["lat"], here["lng"]) > WRONG_GEOCODE_KM for lat, lng in points):
+            return "conflict", f"{here['address']} was looked up far from where the listings put it", None
     elif elsewhere:
         return "conflict", f"listed at {here['address']}, {elsewhere[0][0]['register']} has {elsewhere[0][0]['address'] or 'another place'}", None
     else:

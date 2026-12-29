@@ -48,6 +48,12 @@ class Evidence(unittest.TestCase):
         self.assertEqual(V.family("Meetup: Dance"), V.family("Meetup group: frenchies"))
         self.assertEqual(V.family("Luma NYC"), V.family("Luma Calendars"))
 
+    def test_an_address_looked_up_in_the_wrong_borough_is_no_pin(self):
+        """Qahwah House Williamsburg went to Staten Island, Urban Garden Center in East Harlem to Crown Heights (2026-12-28)."""
+        row = _row("x", at={HERE: ["posh", "resident advisor"]})
+        self.assertEqual(self._check("Molly Example's", dict(row, points=[(40.8, -73.94)]))[0], "conflict")
+        self.assertEqual(self._check("Molly Example's", dict(row, points=[(40.8, -73.94), (40.7001, -73.9501)]))[0], "verified")
+
     def test_the_venues_own_calendar_counts(self):
         self.assertEqual(self._check("Molly Example's", _row("x", at={HERE: ["molly example's"]}))[0], "verified")
 

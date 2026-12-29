@@ -4096,16 +4096,6 @@
    "neighborhood": "Mott Haven-Port Morris",
    "source": "verified"
   },
-  "bx truth lounge": {
-   "added": "2026-12-28",
-   "address": "8 willow ave, bronx",
-   "lat": 40.69338,
-   "lng": -73.99789,
-   "matched": "same address from allevents/eventbrite, posh",
-   "name": "Bx truth lounge",
-   "neighborhood": "Brooklyn Heights",
-   "source": "verified"
-  },
   "c'mon everybody, brooklyn": {
    "added": "2026-12-28",
    "address": "325 franklin ave, brooklyn",
@@ -13546,16 +13536,6 @@
    "neighborhood": "Astoria-Woodside",
    "source": "verified"
   },
-  "qahwah house williamsburg": {
-   "added": "2026-12-28",
-   "address": "162 bedford ave, long island city",
-   "lat": 40.5801,
-   "lng": -74.10487,
-   "matched": "same address from allevents/eventbrite, posh",
-   "name": "Qahwah House Williamsburg",
-   "neighborhood": "New Dorp-Midland Beach",
-   "source": "verified"
-  },
   "qbk sports": {
    "added": "2026-12-28",
    "address": "41-20 39th street, queens",
@@ -18716,16 +18696,6 @@
    "neighborhood": "Tribeca-Civic Center",
    "source": "verified"
   },
-  "urban garden center": {
-   "added": "2026-12-28",
-   "address": "1560 park ave, astoria",
-   "lat": 40.67195,
-   "lng": -73.92556,
-   "matched": "same address from allevents/eventbrite, posh",
-   "name": "Urban Garden Center",
-   "neighborhood": "Crown Heights",
-   "source": "verified"
-  },
   "urban stages": {
    "added": "2026-12-28",
    "address": "259 w 30th st, new york",
@@ -19548,7 +19518,7 @@
   },
   "world trade center": {
    "added": "2026-12-28",
-   "address": "7-Jan World Trade Center, New York, NY 10048",
+   "address": "World Trade Center, New York, NY 10048",
    "lat": 40.71164,
    "lng": -74.01234,
    "matched": "only place with this name: city facilities",

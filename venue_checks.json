@@ -9483,8 +9483,8 @@
    "8 willow ave, bronx"
   ],
   "checked": "2026-12-28",
-  "status": "verified",
-  "why": "same address from allevents/eventbrite, posh"
+  "status": "conflict",
+  "why": "8 willow ave, bronx was looked up far from where the listings put it"
  },
  "c'mon everybody": {
   "addresses": [
@@ -26918,8 +26918,8 @@
    "162 bedford ave, long island city"
   ],
   "checked": "2026-12-28",
-  "status": "verified",
-  "why": "same address from allevents/eventbrite, posh"
+  "status": "conflict",
+  "why": "162 bedford ave, long island city was looked up far from where the listings put it"
  },
  "qahwah valley 1st ave": {
   "addresses": [
@@ -37031,8 +37031,8 @@
    "1560 park ave, astoria"
   ],
   "checked": "2026-12-28",
-  "status": "verified",
-  "why": "same address from allevents/eventbrite, posh"
+  "status": "conflict",
+  "why": "1560 park ave, astoria was looked up far from where the listings put it"
  },
  "urban stages": {
   "addresses": [
