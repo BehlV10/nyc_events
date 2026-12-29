@@ -863,6 +863,10 @@
   ],
   "19th St & 23rd Ave, Queens, NY": null,
   "2 Ave of the Americas, New York, NY": null,
+  "2 Bruckner Blvd, Bronx, NY 10454": [
+    40.80751,
+    -73.93068
+  ],
   "2 East 91st Street, New York, NY": [
     40.784327,
     -73.957762
@@ -1000,6 +1004,10 @@
     -73.936492
   ],
   "218th St & Indian Rd, New York, NY": null,
+  "219 Irving Ave, Brooklyn, NY": [
+    40.70102,
+    -73.91748
+  ],
   "21A Clinton St, New York, NY": [
     40.720766,
     -73.984504
@@ -2007,6 +2015,10 @@
     40.742579,
     -73.933494
   ],
+  "47-22 30th Ave, Queens, NY": [
+    40.760852,
+    -73.908973
+  ],
   "471 5th Ave, Brooklyn, NY": [
     40.668103,
     -73.986879
@@ -2018,6 +2030,10 @@
   "476 5th Ave, New York, NY": [
     40.753202,
     -73.98225
+  ],
+  "48 Cypress Ave, Brooklyn, NY": [
+    40.708079,
+    -73.9205
   ],
   "48 W 21st St, New York, NY": [
     40.741052,
@@ -2086,6 +2102,10 @@
   "50 Bowery Street, Rooftop, New York, NY 10013, United States": [
     40.715969,
     -73.996746
+  ],
+  "50 Bowery, New York, NY": [
+    40.71592,
+    -73.99677
   ],
   "500 8th Ave, New York, NY": [
     40.753034,
@@ -2847,6 +2867,10 @@
   "97-14 Metropolitan Ave, Forest Hills, NY 11375": [
     40.710969,
     -73.855178
+  ],
+  "9715 3rd Ave, Brooklyn, NY 11209": [
+    40.615267,
+    -74.034143
   ],
   "972 5th Ave, New York, NY 10075": [
     40.776569,

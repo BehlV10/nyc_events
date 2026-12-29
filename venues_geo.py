@@ -53,7 +53,7 @@ VENUE_COORDINATES: Dict[str, Tuple[float, float, str, str, str]] = {
     "comedy village": (40.7593, -73.9905, "Hell's Kitchen", "352 W 44th St, New York, NY", "Comedy Village"),
     "barcade st. marks": (40.7290, -73.9895, "East Village", "6 St Marks Pl, New York, NY", "Barcade (St. Marks)"),
     "barcade st marks": (40.7290, -73.9895, "East Village", "6 St Marks Pl, New York, NY", "Barcade (St. Marks)"),
-    "os nyc": (40.71728, -73.99037, "Chinatown / LES", "324 Grand St, New York, NY", "OS NYC (Gaming & Smash)"),
+    "os nyc": (40.71592, -73.99677, "Chinatown / LES", "50 Bowery, New York, NY", "OS NYC (Gaming & Smash)"),
     "p&t knitwear": (40.72176, -73.98794, "Lower East Side", "180 Orchard St, New York, NY", "P&T Knitwear Books & Podcasts"),
     "bluestockings": (40.71892, -73.98585, "Lower East Side", "116 Suffolk St, New York, NY", "Bluestockings Cooperative"),
     "kgb bar": (40.7266, -73.9896, "East Village", "85 E 4th St, New York, NY", "KGB Bar"),
@@ -535,7 +535,7 @@ VENUE_COORDINATES: Dict[str, Tuple[float, float, str, str, str]] = {
     "threes brewing greenpoint": (40.7302, -73.9574, "Greenpoint", "113 Franklin St, Brooklyn, NY", "Threes Brewing Greenpoint"),
     "threes brewing (gowanus)": (40.67973, -73.98217, "Gowanus", "333 Douglass St, Brooklyn, NY", "Threes Brewing"),
     "threes brewing (moynihan)": (40.7513, -73.9958, "Midtown West", "421 8th Ave, New York, NY", "Threes Brewing Moynihan"),
-    "hive mind books": (40.6933, -73.9033, "Ridgewood", "1519 Decatur St, Queens, NY", "Hive Mind Books"),
+    "hive mind books": (40.70102, -73.91748, "Bushwick", "219 Irving Ave, Brooklyn, NY", "Hive Mind Books"),
     "book club bar": (40.72300, -73.98323, "East Village", "197 E 3rd St, New York, NY", "Book Club Bar"),
     "the mysterious bookshop": (40.7153, -74.0091, "TriBeCa", "58 Warren St, New York, NY", "The Mysterious Bookshop"),
     "mysterious bookshop": (40.7153, -74.0091, "TriBeCa", "58 Warren St, New York, NY", "The Mysterious Bookshop"),
@@ -573,7 +573,7 @@ VENUE_COORDINATES: Dict[str, Tuple[float, float, str, str, str]] = {
     "eastville comedy": (40.68592, -73.98162, "Boerum Hill", "487 Atlantic Ave, Brooklyn, NY", "EastVille Comedy Club"),
     "montague diner": (40.69432, -73.99341, "Brooklyn Heights", "148 Montague St, Brooklyn, NY", "Montague Diner"),
     "sweet catch bk": (40.65738, -73.95052, "Prospect Lefferts", "1222 Nostrand Ave, Brooklyn, NY", "Sweet Catch BK"),
-    "vacations bar": (40.7004, -73.9164, "Bushwick", "249 Irving Ave, Brooklyn, NY", "Vacations Bar & Rooftop"),
+    "vacations bar": (40.70808, -73.92050, "Bushwick", "48 Cypress Ave, Brooklyn, NY", "Vacations Bar & Rooftop"),
     "c'mon everybody": (40.68831, -73.95682, "Bed-Stuy", "325 Franklin Ave, Brooklyn, NY", "C'mon Everybody"),
     "lunatico": (40.68340, -73.93468, "Bed-Stuy", "486 Halsey St, Brooklyn, NY", "Bar LunÀtico"),
     "bar lunatico": (40.68340, -73.93468, "Bed-Stuy", "486 Halsey St, Brooklyn, NY", "Bar LunÀtico"),
@@ -617,7 +617,7 @@ VENUE_COORDINATES: Dict[str, Tuple[float, float, str, str, str]] = {
     "31st avenue open street": (40.7635, -73.9206, "Astoria", "31st Ave & 34th St, Queens, NY", "31st Avenue Open Street"),
     "the last word": (40.77532, -73.91003, "Astoria", "31-30 Ditmars Blvd, Queens, NY", "The Last Word"),
     "last word": (40.77532, -73.91003, "Astoria", "31-30 Ditmars Blvd, Queens, NY", "The Last Word"),
-    "the gaf astoria": (40.7638, -73.9143, "Astoria", "40-13 30th Ave, Queens, NY", "The Gaf Astoria"),
+    "the gaf astoria": (40.76085, -73.90897, "Astoria", "47-22 30th Ave, Queens, NY", "The Gaf Astoria"),
     "the ditty": (40.77491, -73.90853, "Astoria", "35-03 Ditmars Blvd, Queens, NY", "The Ditty"),
     "judy & punch": (40.7655, -73.9188, "Astoria", "34-08 30th Ave, Queens, NY", "Judy & Punch"),
     "judy and punch": (40.7655, -73.9188, "Astoria", "34-08 30th Ave, Queens, NY", "Judy & Punch"),
@@ -1037,6 +1037,8 @@ VENUE_COORDINATES: Dict[str, Tuple[float, float, str, str, str]] = {
     "buunni coffee haven plaza": (40.84276, -73.94261, "Washington Heights", "711 W 168th St, New York, NY 10032", "Buunni Coffee - Haven Plaza"),
     "lithos mediterranean cuisine": (40.70576, -74.00508, "Financial District", "151 Maiden Ln, New York, NY 10038", "Lithos Mediterranean Cuisine"),
     "noble maritime collection": (40.64405, -74.10176, "Staten Island", "1000 Richmond Terrace, Staten Island, NY 10301", "Noble Maritime Collection"),
+    "kitty kiernans": (40.61527, -74.03414, "Bay Ridge", "9715 3rd Ave, Brooklyn, NY 11209", "Kitty Kiernans"),
+    "kitty kiernan's": (40.61527, -74.03414, "Bay Ridge", "9715 3rd Ave, Brooklyn, NY 11209", "Kitty Kiernans"),
     "delia's lounge & restaurant": (40.61883, -74.03329, "Bay Ridge", "9224 3rd Ave, Brooklyn, NY 11209", "Delia's Lounge & Restaurant"),
     "delias lounge": (40.61883, -74.03329, "Bay Ridge", "9224 3rd Ave, Brooklyn, NY 11209", "Delia's Lounge & Restaurant"),
     "the red doors": (40.57582, -73.97995, "Coney Island", "1205 Surf Ave, Brooklyn, NY 11224", "The Red Doors"),
@@ -1153,7 +1155,7 @@ VENUE_COORDINATES: Dict[str, Tuple[float, float, str, str, str]] = {
     "gun hill brewing co.": (40.87213, -73.85593, "Williamsbridge", "3227 Laconia Ave, Bronx, NY 10469", "Gun Hill Brewing Co."),
     "casita maria": (40.8204, -73.89296, "Hunts Point", "928 Simpson St, Bronx, NY 10459", "Casita Maria Center for Arts & Education"),
     "the bronx beer hall": (40.85416, -73.8881, "Belmont", "2344 Arthur Ave, Bronx, NY 10458", "The Bronx Beer Hall"),
-    "bx eatery": (40.80346, -73.92063, "Mott Haven", "138 Bruckner Blvd, Bronx, NY 10454", "BX Eatery"),
+    "bx eatery": (40.80751, -73.93068, "Mott Haven", "2 Bruckner Blvd, Bronx, NY 10454", "BX Eatery"),
     "woodlawn conservancy": (40.88918, -73.87344, "Woodlawn", "Webster Ave & E 233rd St, Bronx, NY 10470", "Woodlawn Conservancy"),
     # Forest Hills & Kew Gardens
     "cinemart cinemas (forest hills)": (40.71008, -73.84677, "Forest Hills", "106-03 Metropolitan Ave, Forest Hills, NY 11375", "Cinemart Cinemas"),
@@ -1280,7 +1282,7 @@ VENUE_RULES = [
     ("housing works", (40.7243, -73.9967, "SoHo", "126 Crosby St, New York, NY", "Housing Works Bookstore Cafe")),
     ("mcnally jackson", (40.7231, -73.9954, "SoHo", "52 Prince St, New York, NY", "McNally Jackson")),
     ("bluestockings", (40.71892, -73.98585, "Lower East Side", "116 Suffolk St, New York, NY", "Bluestockings")),
-    ("os nyc", (40.71728, -73.99037, "Chinatown / LES", "324 Grand St, New York, NY", "OS NYC")),
+    ("os nyc", (40.71592, -73.99677, "Chinatown / LES", "50 Bowery, New York, NY", "OS NYC")),
     ("uncommons", (40.7293, -73.9987, "Greenwich Village", "230 Thompson St, New York, NY", "The Uncommons")),
     ("hex & company east", (40.77038, -73.95378, "Upper East Side", "1462 1st Ave, New York, NY 10075", "Hex & Company East Side")),
     ("hex and company - east", (40.77038, -73.95378, "Upper East Side", "1462 1st Ave, New York, NY 10075", "Hex & Company East Side")),
@@ -1406,7 +1408,7 @@ VENUE_RULES = [
     ("eastville", (40.68592, -73.98162, "Boerum Hill", "487 Atlantic Ave, Brooklyn, NY", "EastVille Comedy Club")),
     ("montague diner", (40.69432, -73.99341, "Brooklyn Heights", "148 Montague St, Brooklyn, NY", "Montague Diner")),
     ("sweet catch bk", (40.65738, -73.95052, "Prospect Lefferts", "1222 Nostrand Ave, Brooklyn, NY", "Sweet Catch BK")),
-    ("vacations bar", (40.7004, -73.9164, "Bushwick", "249 Irving Ave, Brooklyn, NY", "Vacations Bar & Rooftop")),
+    ("vacations bar", (40.70808, -73.92050, "Bushwick", "48 Cypress Ave, Brooklyn, NY", "Vacations Bar & Rooftop")),
     ("superior ingredients", (40.72230, -73.95785, "Williamsburg", "74 Wythe Ave, Brooklyn, NY", "Superior Ingredients")),
     ("bossa nova", (40.69795, -73.92793, "Bushwick", "1271 Myrtle Ave, Brooklyn, NY", "Bossa Nova Civic Club")),
     ("jupiter disco", (40.70823, -73.92359, "Bushwick", "1237 Flushing Ave, Brooklyn, NY", "Jupiter Disco")),
@@ -1432,7 +1434,7 @@ VENUE_RULES = [
     ("syndicated", (40.7049, -73.9333, "Bushwick", "40 Bogart St, Brooklyn, NY", "Syndicated Bar Theater Kitchen")),
     ("threes brewing greenpoint", (40.7302, -73.9574, "Greenpoint", "113 Franklin St, Brooklyn, NY", "Threes Brewing Greenpoint")),
     ("threes brewing (greenpoint)", (40.7302, -73.9574, "Greenpoint", "113 Franklin St, Brooklyn, NY", "Threes Brewing Greenpoint")),
-    ("hive mind books", (40.6933, -73.9033, "Ridgewood", "1519 Decatur St, Queens, NY", "Hive Mind Books")),
+    ("hive mind books", (40.70102, -73.91748, "Bushwick", "219 Irving Ave, Brooklyn, NY", "Hive Mind Books")),
     ("book club bar", (40.72300, -73.98323, "East Village", "197 E 3rd St, New York, NY", "Book Club Bar")),
     ("mysterious bookshop", (40.7153, -74.0091, "TriBeCa", "58 Warren St, New York, NY", "The Mysterious Bookshop")),
     ("anyone comics", (40.6688, -73.9511, "Crown Heights", "1216 Union St, Brooklyn, NY", "Anyone Comics")),
@@ -1717,8 +1719,9 @@ def _named_borough(text):
     return None
 
 
-def _load_venue_pins():
-    """Name-only venues pinned by scripts/geocode_venues.py (NYC GeoSearch / OpenStreetMap, name-checked)."""
+def _load_venue_pins(verified=False):
+    """Name-only venues pinned by scripts/geocode_venues.py (NYC GeoSearch / OpenStreetMap, name-checked), or the ones
+    scripts/verify_venues.py checked against public registers."""
     import json
     import os
     try:
@@ -1728,6 +1731,8 @@ def _load_venue_pins():
         return {}
     out = {}
     for key, p in pins.items():
+        if (p.get("source") == "verified") != verified:
+            continue
         try:
             address = re.sub(r"^(\d[\d-]*),\s+", r"\1 ", p.get("address") or "")  # OpenStreetMap: "34, West 37th Street"
             out[key] = (float(p["lat"]), float(p["lng"]), p.get("neighborhood") or "", address, p.get("name") or key)
@@ -1737,6 +1742,8 @@ def _load_venue_pins():
 
 
 VENUE_PINS = _load_venue_pins()
+# {name before any "(...)": pin}. These place a listing on the map; they don't name venues or make venue pages.
+VERIFIED_PINS = _load_venue_pins(verified=True)
 
 # One place listed under two names in the tables above (or in venue_pins.json) used to get two venue pages: an exact
 # match took one name and a needle or another spelling took the other. {other name: the name the place keeps}. Every
@@ -1818,6 +1825,44 @@ def _curated_exact(v_lower):
     return VENUE_COORDINATES.get(name) or VENUE_COORDINATES.get(re.sub(r"[^\w\s]", "", name).strip())
 
 
+# Addresses a feed still gives for a venue that isn't there: it moved, or the feed matched another place's name.
+# (start of the venue's name, house number)
+STALE_ADDRESSES = (("pacha", "618"), ("saint vitus", "1120"), ("signal", "260"), ("city winery", "155"),
+                   ("radio city music hall", "438"), ("joe's pub", "672"))
+OWN_ADDRESS_KM = 0.3
+
+
+def _house_number(text):
+    m = nyc_geo._ADDR_RE.search(text or "")
+    return m.group(1).replace("-", "") if m else None
+
+
+def stale_address(venue_low, address):
+    """True for an address in STALE_ADDRESSES: the venue's own pin is right and the listing's isn't."""
+    house = _house_number(address)
+    return bool(house) and any(venue_low.startswith(name) and house == number for name, number in STALE_ADDRESSES)
+
+
+def at_another_branch(event, curated):
+    """True when the listing gives a street address of its own, away from the pin we keep for that name: "Hex & Company
+    (Union Square)", 801 Broadway, is not the Hex & Company uptown, nor every "New York Public Library" the one on 5th Ave."""
+    address = event.get("address") or ""
+    house = _house_number(address)
+    if not curated or not house or house == _house_number(curated[3]) or not nyc_geo.extract_address(address):
+        return False
+    try:
+        lat, lng = float(event.get("lat")), float(event.get("lng"))
+    except (TypeError, ValueError):
+        return False
+    return nyc_geo.borough_at(lat, lng) is not None and not nyc_geo.is_placeholder(lat, lng) \
+        and _km(lat, lng, curated[0], curated[1]) > OWN_ADDRESS_KM
+
+
+def _verified(v_lower):
+    name = re.sub(r"\s+", " ", v_lower.split("(")[0]).strip(" ,-–|")
+    return VERIFIED_PINS.get(name) or VERIFIED_PINS.get(name.replace("’", "'"))
+
+
 def _zip_borough(text):
     """Borough of the first NYC ZIP code in text, else None."""
     m = re.search(r"\b(1\d{4})\b", text or "")
@@ -1856,9 +1901,18 @@ def resolve_event_geo(event: Dict[str, Any]) -> Optional[Dict[str, Any]]:
             or re.match(r"(online|virtual|zoom)\b", v_lower):
         return None
 
+    if stale_address(v_lower, event.get("address")):
+        event = dict(event, address="", lat=None, lng=None, latitude=None, longitude=None)
+
     # 1. Exact curated match, unless the event's own ZIP is in another borough: one "Alamo Drafthouse"
     # pin (Downtown Brooklyn) must not take "Alamo Drafthouse (Lower Manhattan)", 28 Liberty St 10005.
     curated = _curated(v_lower, event.get("address"))
+    checked = None if curated else _verified(v_lower)
+    if checked:
+        ours = _needle_pin(v_lower.split("(")[0].strip() or v_lower)
+        if ours and _km(ours[1][0], ours[1][1], checked[0], checked[1]) <= OWN_ADDRESS_KM:
+            curated, checked = ours[1], None  # the same place, under the name we give it
+    curated = curated or checked
     if curated:
         zb = _zip_borough(f"{v_lower} {event.get('address') or ''}")
         if zb and nyc_geo.borough_at(curated[0], curated[1]) not in (None, zb):
@@ -1867,8 +1921,12 @@ def resolve_event_geo(event: Dict[str, Any]) -> Optional[Dict[str, Any]]:
         said = _named_borough(v_lower[v_lower.index("("):])
         if said and not nyc_geo.near_borough(curated[0], curated[1], said):
             curated = None
+    if at_another_branch(event, curated):
+        curated = None
     if curated:
         lat, lng, neigh, addr, cname = curated
+        if checked:
+            cname, addr = venue_raw, event.get("address") or addr
         return {"lat": lat, "lng": lng, "venue": cname, "neighborhood": event.get("neighborhood") or neigh,
                 "address": addr}
 
@@ -1928,6 +1986,9 @@ def _pin_of(event):
         hit = (_needle_pin(v_lower.split('(')[0].strip() or v_lower, (event.get('_source_venue') or '').lower()) or (None, None))[1]
         if hit and named and nyc_geo.borough_at(hit[0], hit[1]) not in (None, named):
             return None
+        checked = _verified(v_lower)
+        if hit and checked and _km(hit[0], hit[1], checked[0], checked[1]) > OWN_ADDRESS_KM:
+            return None  # "Snug Harbor Cultural Center and Botanical Garden" is not the New York Botanical Garden
     return (hit[4], hit) if hit else None
 
 

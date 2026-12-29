@@ -52,9 +52,10 @@ class FeedNameIsNotAPlace(unittest.TestCase):
     def test_nothing_but_the_feed_name_is_location_tba(self):
         # "NYC" in the feed's name put a Williamsburg cover show and Bronx parties in Manhattan (2026-12-21)
         for venue, source, name in (("The Skint NYC (Ongoing)", "The Skint NYC (Ongoing)", "Free Jazz at Smalls"),
-                                    ("The Bush", "Posh NYC", "Ho Ho Hoes"), ("TBA", "Resident Advisor NYC", "Warehouse party"),
+                                    ("The Example", "Posh NYC", "Ho Ho Hoes"), ("TBA", "Resident Advisor NYC", "Warehouse party"),
                                     ("New York City", "The Skint NYC", "Cookie swap")):
             self.assertEqual(_city(venue, source, name), "citywide", venue)
+        self.assertEqual(_city("The Bush", "Posh NYC", "Ho Ho Hoes"), "brooklyn")  # its address is checked now
         self.assertEqual(_city("Rockbar NYC", "DoNYC Citywide", "Drag"), "manhattan")
         self.assertEqual(_city("ClampArt", "Artwrld (NYC gallery openings)", "Opening", neighborhood="Chelsea"), "manhattan")
 

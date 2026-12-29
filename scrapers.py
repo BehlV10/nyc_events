@@ -5654,6 +5654,10 @@ def scrape_tablelist(url, ua):
     return events
 
 
+# Sold next to the ticket, or a price only some people can use: "Instrument Rental", "25% off sibling discount"
+_NOT_A_TICKET_RE = re.compile(r"(?i)\b(?:rentals?|add[- ]?ons?|donat\w+|sibling|merch\w*|gift)\b")
+
+
 def scrape_viewcy(url, ua, venue=None, address=None, category="theater"):
     """Viewcy API scraper used by venues like The Red Pavilion, Barbès, and Close Up."""
     events = []
@@ -5675,7 +5679,7 @@ def scrape_viewcy(url, ua, venue=None, address=None, category="theater"):
                 min_price = None
                 for t in tickets:
                     p_str = t.get("price")
-                    if p_str:
+                    if p_str and not _NOT_A_TICKET_RE.search(t.get("name") or ""):
                         try:
                             val = float(p_str)
                             if min_price is None or val < min_price:
@@ -9407,7 +9411,8 @@ def _luma_entry_to_event(entry, now, default_category="community"):
         if cents == 0:
             price = "Free"
         elif cents is not None:
-            price = f"${cents / 100:.2f}".rstrip("0").rstrip(".")
+            top = (t_info.get("max_price") or {}).get("cents")
+            price = _format_price_range(cents / 100, top / 100 if top and top > cents else None)
 
     hosts = [h.get("name") for h in (entry.get("hosts") or []) if h.get("name")]
     cal_desc = cal.get("description_short")
@@ -9433,6 +9438,8 @@ def _luma_entry_to_event(entry, now, default_category="community"):
         "category": cat,
         "description": desc,
     }
+    if t_info.get("spots_remaining") == 0:   # Luma's page says "Sold Out" then; no limit is None
+        ev_dict["sold_out"] = True
     if lat is not None and lng is not None:
         ev_dict["lat"] = lat
         ev_dict["lng"] = lng
@@ -20883,15 +20890,18 @@ def scrape_caveat(url, ua, default_category="comedy"):
             continue
         if not name or dt < now - timedelta(hours=3):
             continue
-        prices = [f.get(k) for k in ("Tickets advance", "Tickets door", "Tickets Livestream") if isinstance(f.get(k), (int, float))]
-        low = min(prices) if prices else None
+        # What a seat costs, fees included; the livestream only when there is no seat to buy
+        prices = [next((f[x] for x in (f"{k} with fees", k) if isinstance(f.get(x), (int, float))), None)
+                  for k in ("Tickets advance", "Tickets Premium", "Tickets door", "Tickets Livestream")]
+        prices = sorted(p for p in prices[:3] if p is not None) or [p for p in prices[3:] if p is not None]
         e = {
             "name": name,
             "date": dt.astimezone(timezone.utc).isoformat(),
             "venue": CAVEAT[0],
             "address": CAVEAT[1],
             "url": f.get("Ticket URL") or f.get("Stellar URL") or "https://caveat.nyc/events",
-            "price": "Free" if low == 0 else (f"${low:g}" if low else None),
+            "price": None if not prices else "Free" if not prices[-1] else f"Free - {_format_price_range(prices[-1], None)}" if not prices[0]
+                     else _format_price_range(prices[0], prices[-1]),
             "category": guess_category(f"{name} {f.get('Short description') or ''}", default_category, venue=CAVEAT[0]),
             "description": (f.get("Short description") or "")[:300],
             "source": "Caveat",
@@ -22301,7 +22311,7 @@ DIRECT_CALENDARS = [
     {"name": "Community Bookstore (own calendar)", "url": "https://www.communitybookstore.net/events", "ua": UA_CHROME, "scraper": scrape_bookmanager_events,
      "default_category": "books", "kwargs": {"san": "1210467", "venue": "Community Bookstore", "address": "143 7th Ave, Brooklyn, NY 11215"}},
     {"name": "Hive Mind Books (own calendar)", "url": "https://www.hivemindbooks.com/events", "ua": UA_CHROME, "scraper": scrape_bookmanager_events,
-     "default_category": "books", "kwargs": {"san": "9941495", "venue": "Hive Mind Books", "address": "1519 Decatur St, Ridgewood, NY 11385"}},
+     "default_category": "books", "kwargs": {"san": "9941495", "venue": "Hive Mind Books", "address": "219 Irving Ave, Brooklyn, NY 11237"}},
     {"name": "Book Club Bar (own calendar)", "url": "https://www.bookclubbar.com/events", "ua": UA_CHROME, "scraper": scrape_bookmanager_events,
      "default_category": "books", "kwargs": {"san": "9911545", "venue": "Book Club Bar", "address": "197 E 3rd St, New York, NY 10009"}},
     {"name": "The Mysterious Bookshop (own calendar)", "url": "https://www.mysteriousbookshop.com/events", "ua": UA_CHROME, "scraper": scrape_bookmanager_events,
@@ -24667,8 +24677,9 @@ def _apply_geocodes(results, limit=None, gap=None, cache_path=None):
                     own.append((e, addr))
                 continue
             v = (e.get("venue") or "").strip().lower()
-            if v in venues_geo.VENUE_COORDINATES or re.sub(r"[^\w\s]", "", v).strip() in venues_geo.VENUE_COORDINATES:
-                continue
+            known = venues_geo.VENUE_COORDINATES.get(v) or venues_geo.VENUE_COORDINATES.get(re.sub(r"[^\w\s]", "", v).strip())
+            if known and venues_geo._house_number(e.get("address")) in (None, venues_geo._house_number(known[3])):
+                continue  # another street number may be another branch: resolve_event_geo() compares the two
             addr = nyc_geo.extract_address(f"{e.get('address') or ''} {e.get('venue') or ''}")
             if not addr and not e.get("address"):
                 addr = nyc_geo.bare_street_address(e.get("venue"))
@@ -25080,6 +25091,8 @@ def get_all_events(force=False, soft_deadline_secs=None, failures_path=None):
         # Last of the page reads: nice to have, so everything above gets the time first
         _run_pass("event_details", lambda: _fill_event_details(results))
         import event_prices
+        import eventbrite_check
+        _run_pass("eventbrite_check", lambda: eventbrite_check.check(results))
         _run_pass("non_prices", lambda: event_prices.drop_non_prices(results))
         _run_pass("stated_charges", lambda: event_prices.use_stated_charges(results))
         _run_pass("missing_prices", lambda: event_prices.fill_missing_prices(results))
