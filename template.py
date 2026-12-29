@@ -753,8 +753,20 @@ _ADMISSION_VENUES = ("children's museum", "childrens museum", "museum of natural
 _BRYANT_PARK_PAID_RE = re.compile(
     r"\b(?:le\s+carrousel|carousel|sofar\s+sounds|skate\s+rental|igloo|bumper\s+cars|curling)\b", re.I
 )
-# Comedy clubs whose "Free Comedy Show Tickets!" listings always carry a mandatory 2-drink/2-item minimum.
-_MIN_SPEND_CLUBS = ("broadway comedy club", "greenwich village comedy club", "grisly pear")
+# NYC comedy clubs with a mandatory showroom drink/item minimum on top of ticket prices.
+# Used both to flag "Free" listings as free-with-catch and to show the minimum on cards & feeds.
+_CLUB_MINIMUMS = {
+    "comedy cellar": "2-item min",
+    "gotham comedy club": "2-drink min",
+    "west side comedy club": "2-item min",
+    "broadway comedy club": "2-drink min",
+    "greenwich village comedy club": "2-drink min",
+    "grisly pear": "2-drink min",
+    "eastville comedy club": "2-drink min",
+    "comic strip live": "2-item min",
+    "st. marks comedy club": "2-drink min",
+}
+_MIN_SPEND_CLUBS = tuple(_CLUB_MINIMUMS)
 
 _FREE_DESC_PHRASES = [
     "admission: free",
@@ -1100,6 +1112,24 @@ _SOLD_OUT_PRICE_RE = re.compile(r"[\(\[]?\s*\bsold[\s-]*out\b!*\s*[\)\]]?", re.I
 _AVAILABILITY_KEYS = ("sold_out", "waitlist", "series")
 
 
+def _apply_club_minimum(e):
+    """Note mandatory drink/item minimums on NYC comedy club listings (unless the show says no minimum)."""
+    v_src = f"{e.get('venue') or ''} {e.get('_source_venue') or ''}".lower()
+    min_label = next((lbl for club, lbl in _CLUB_MINIMUMS.items() if club in v_src), None)
+    if not min_label:
+        return e
+    text = f"{e.get('name') or ''} {e.get('description') or ''}"
+    if _NO_MIN_RE.search(text):
+        return e
+    price = (e.get("price") or "").strip()
+    if price:
+        if not re.search(r"\b(min(?:imum)?|drink|item)\b", price, re.I):
+            e["price"] = f"{price} + {min_label}"
+    else:
+        e["price"] = min_label
+    return e
+
+
 def _normalize_sold_out_price(e):
     """Some sources (and older cached listings) put the sell-out in the price: "Sold Out",
     "$25 (sold out)". Move it to the sold_out flag so the price and free checks see a real price."""
@@ -1108,7 +1138,7 @@ def _normalize_sold_out_price(e):
         rest = re.sub(r"\s+", " ", _SOLD_OUT_PRICE_RE.sub(" ", price)).strip(" -–·,;:|")
         e["price"] = rest or None
         e["sold_out"] = True
-    return e
+    return _apply_club_minimum(e)
 
 
 def _copy_availability(src, dst):
