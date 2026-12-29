@@ -147,6 +147,10 @@
   "checked": "2026-11-30",
   "url": "https://upload.wikimedia.org/wikipedia/en/3/3b/A_Long_Winter_poster.jpeg"
  },
+ "a man vanishes": {
+  "checked": "2026-12-29",
+  "url": "https://upload.wikimedia.org/wikipedia/en/a/a3/A_Man_Vanishes_%281967%29_poster.jpg"
+ },
  "a man walks down the street": {
   "checked": "2026-11-29",
   "url": "https://upload.wikimedia.org/wikipedia/en/f/fd/A_man_walks_down_the_street_hebrew_poster.jpg"
@@ -798,6 +802,11 @@
   "checked": "2026-12-17",
   "url": "https://upload.wikimedia.org/wikipedia/en/e/e7/CharulataG.jpg"
  },
+ "chicago": {
+  "checked": "2026-12-29",
+  "tmdb": true,
+  "url": "https://image.tmdb.org/t/p/w342/3ED8cWCXY9zkx77Sd0N5qMbsdDP.jpg"
+ },
  "chieftain h vdingen": {
   "checked": "2026-12-22",
   "tmdb": true,
@@ -1425,6 +1434,10 @@
   "checked": "2026-12-22",
   "tmdb": true,
   "url": ""
+ },
+ "electric dragon": {
+  "checked": "2026-12-29",
+  "url": "https://upload.wikimedia.org/wikipedia/en/9/91/Electricdragon.jpg"
  },
  "elena": {
   "checked": "2026-12-22",
@@ -2121,6 +2134,11 @@
   "checked": "2026-11-29",
   "url": ""
  },
+ "funny games": {
+  "checked": "2026-12-29",
+  "tmdb": true,
+  "url": ""
+ },
  "further mis adventures of cliff booth": {
   "checked": "2026-11-29",
   "url": "https://upload.wikimedia.org/wikipedia/en/a/a2/The_Further_Mis-Adventures_of_Cliff_Booth_poster.jpeg"
@@ -2190,6 +2208,11 @@
  },
  "glue stick social half human film and junk journaling night|1955": {
   "checked": "2026-12-22",
+  "tmdb": true,
+  "url": ""
+ },
+ "glue stick social the last man on earth film and junk journaling night|1964": {
+  "checked": "2026-12-29",
   "tmdb": true,
   "url": ""
  },
@@ -2714,6 +2737,11 @@
   "checked": "2026-11-29",
   "url": "https://upload.wikimedia.org/wikipedia/en/2/26/Klaus_poster.jpeg"
  },
+ "kohlhiesel s daughters": {
+  "checked": "2026-12-29",
+  "tmdb": true,
+  "url": ""
+ },
  "korea away nyc screening event": {
   "checked": "2026-11-29",
   "url": ""
@@ -2766,6 +2794,11 @@
  },
  "la com die fran aise": {
   "checked": "2026-12-17",
+  "url": ""
+ },
+ "la fanciulla del west": {
+  "checked": "2026-12-29",
+  "tmdb": true,
   "url": ""
  },
  "la gradiva": {
@@ -2904,6 +2937,10 @@
  "liza double feature liza with a z the sterile cuckoo": {
   "checked": "2026-12-14",
   "url": ""
+ },
+ "long riders": {
+  "checked": "2026-12-29",
+  "url": "https://upload.wikimedia.org/wikipedia/en/e/e1/Long_riders_ver1.jpg"
  },
  "look back": {
   "checked": "2026-12-24",
@@ -4005,6 +4042,11 @@
   "checked": "2026-12-14",
   "url": ""
  },
+ "reindeerspotting escape from santaland": {
+  "checked": "2026-12-29",
+  "tmdb": true,
+  "url": "https://image.tmdb.org/t/p/w342/zEuWamAwTG75UcG3J16g08gp2bd.jpg"
+ },
  "remake": {
   "checked": "2026-12-24",
   "url": "https://upload.wikimedia.org/wikipedia/en/7/76/Remake_2025_poster.jpg"
@@ -4260,6 +4302,11 @@
  "shutter island": {
   "checked": "2026-12-28",
   "url": "https://upload.wikimedia.org/wikipedia/en/7/76/Shutterislandposter.jpg"
+ },
+ "silent clowns film series": {
+  "checked": "2026-12-29",
+  "tmdb": true,
+  "url": ""
  },
  "silent night deadly night": {
   "checked": "2026-12-09",
@@ -4641,6 +4688,10 @@
   "checked": "2026-12-10",
   "url": "https://upload.wikimedia.org/wikipedia/en/1/17/Tron_poster.jpg"
  },
+ "trouble every day": {
+  "checked": "2026-12-29",
+  "url": "https://upload.wikimedia.org/wikipedia/en/b/b5/Trouble_every_day_ver2.jpg"
+ },
  "true stories": {
   "checked": "2026-11-30",
   "url": "https://upload.wikimedia.org/wikipedia/en/d/dd/True_stories_poster.JPG"
@@ -4649,6 +4700,11 @@
   "checked": "2026-12-24",
   "tmdb": true,
   "url": "https://image.tmdb.org/t/p/w342/3Gkb6jm6962ADUPaCBqzz9CTbn9.jpg"
+ },
+ "two lovers": {
+  "checked": "2026-12-29",
+  "tmdb": true,
+  "url": ""
  },
  "ucb x abso lutely short film showcase block 1": {
   "checked": "2026-11-29",
@@ -4794,6 +4850,11 @@
  },
  "where you find me film screening and q a": {
   "checked": "2026-12-22",
+  "tmdb": true,
+  "url": ""
+ },
+ "whirlpool": {
+  "checked": "2026-12-29",
   "tmdb": true,
   "url": ""
  },
