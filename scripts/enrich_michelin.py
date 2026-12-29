@@ -286,13 +286,20 @@ def fetch_wikidata_details(data):
     print(f"[Wikidata] Added {added_w} official websites and {added_f} founding years.")
 
 
-def main():
+def main(argv=None):
+    import argparse
+
+    parser = argparse.ArgumentParser(description="Enrich michelin.json with NYC DOHMH grades, Wikipedia blurbs, and Wikidata links.")
+    parser.add_argument("--dohmh-only", action="store_true", help="Only refresh NYC DOHMH health grades and phone numbers.")
+    args = parser.parse_args(argv)
+
     with open(MICHELIN_PATH, encoding="utf-8") as f:
         data = json.load(f)
 
     fetch_dohmh_grades(data)
-    fetch_wikipedia_summaries(data)
-    fetch_wikidata_details(data)
+    if not args.dohmh_only:
+        fetch_wikipedia_summaries(data)
+        fetch_wikidata_details(data)
 
     # Clean out any accidental forbidden characters (< or |) tested by test_michelin.py
     for _, r, _ in _all_entries(data):
