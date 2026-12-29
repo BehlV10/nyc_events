@@ -1687,7 +1687,7 @@ def guide_paths(exclude=()):
     """The home page, every guide and the site's own pages, for the sitemap. exclude: hub slugs left out
     (thin pages, see is_thin). Venue, neighborhood and event pages are added by write_seo_files."""
     paths = [""] + [f"{s}/" for s in HUBS if s not in exclude and not HUBS[s].get("canonical")]
-    paths += [f"{newsletter.PAGE_SLUG}/", f"{GUIDE_SLUG}/", "free-museum-days/", "exhibitions/"]
+    paths += [f"{newsletter.PAGE_SLUG}/", f"{GUIDE_SLUG}/", "free-museum-days/", "exhibitions/", "michelin/"]
     if "new-years-eve" not in exclude:
         paths.append("new-years-eve/")
     return paths + [f"{p}/" for p in policy_pages.PAGES]

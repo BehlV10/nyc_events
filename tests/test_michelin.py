@@ -57,7 +57,7 @@ class Page(unittest.TestCase):
 
     def test_other_locations_say_where_the_award_is(self):
         html = R.render(SITE)
-        self.assertRegex(html, r"Another location</span>.{0,60}</div><h3>Jiang Nan</h3><p>Chinese · Chinatown · 103 Bowery</p>"
+        self.assertRegex(html, r"Another location</span>.{0,220}</div><h3>Jiang Nan</h3><p>Chinese · Chinatown · 103 Bowery</p>"
                                r"<p>The Bib Gourmand is for the one at 133-42 39th Avenue, Flushing.</p>")
 
     def test_names_are_escaped(self):
@@ -65,10 +65,20 @@ class Page(unittest.TestCase):
         data["bib"] = [dict(data["bib"][0], name="<b>x</b> & Co")]
         self.assertNotIn("<b>x</b>", R.render(SITE, data))
 
-    def test_not_linked_or_indexed(self):
-        self.assertIn('content="noindex, follow"', R.render(SITE))
-        self.assertNotIn("michelin/", seo.guide_paths())
-        self.assertNotIn("/michelin/", guide_hubs.more_menu_html("../") + seo.build_llms_txt(100, 10, SITE))
+    def test_linked_and_indexed(self):
+        html = R.render(SITE)
+        self.assertNotIn('content="noindex', html)
+        self.assertIn("michelin/", seo.guide_paths())
+        self.assertIn("/michelin/", guide_hubs.more_menu_html("../"))
+        self.assertIn('id="r-areas-data"', html)
+        self.assertIn("r-mta", html)
+        self.assertIn("Google Maps &amp; Reviews", html)
+        self.assertIn('id="r-line"', html)
+        self.assertIn('class="r-top-areas"', html)
+        self.assertIn('class="r-split"', html)
+        self.assertIn("Reserve ↗", html)
+        self.assertIsNone(R.reserve_url({"name": "Gray's Papaya", "food": "Hot dogs", "area": "Upper West Side"}))
+        self.assertIsNotNone(R.reserve_url({"name": "Bungalow", "food": "Indian", "area": "East Village"}))
 
 
 class InBrowser(unittest.TestCase):
