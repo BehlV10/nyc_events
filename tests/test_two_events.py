@@ -60,10 +60,10 @@ class TwoEvents(unittest.TestCase):
 
     def test_a_city_zip_beats_long_island(self):
         nye = dict(cat="clubbing", time="22:00")
-        self.assertOne(ev("Cabros Chicos - New Years Eve 2026 - #1 Multi-Level NYE Party NYC | 18+", "38-77 11th St (Queens, NY)", "a",
-                          address="38-77 11th Street, Queens, NY 11101", lat=40.7566, lng=-73.9430, **nye),
-                       ev("Cabros Chicos - New Years Eve 2026", "TBA - 38-77 11th St Long Island, NY 11101", "Resident Advisor NYC", **nye))
-        self.assertTrue(T._two_events(ev("Yoga", "Studio", "a", lat=40.7566, lng=-73.9430), ev("Yoga Flow", "1 Main St, Great Neck, NY 11021", "b")))
+        self.assertFalse(T._two_events(ev("Cabros Chicos - New Years Eve 2026 - #1 Multi-Level NYE Party NYC | 18+", "38-77 11th St (Queens, NY)", "a",
+                                          address="38-77 11th Street, Queens, NY 11101", lat=40.7566137, lng=-73.9430375, **nye),
+                                       ev("Cabros Chicos - New Years Eve 2026", "TBA - 38-77 11th St Long Island, NY 11101", "Resident Advisor NYC", **nye)))
+        self.assertTrue(T._two_events(ev("Yoga", "Studio", "a", lat=40.7566137, lng=-73.9430375), ev("Yoga Flow", "1 Main St, Great Neck, NY 11021", "b")))
 
     def test_a_guide_naming_the_wrong_club(self):
         # DoNYC lists the Upper East Side show at a Brooklyn club, with the show's own ticket link
