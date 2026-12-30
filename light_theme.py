@@ -15,6 +15,7 @@ LIGHT_THEME_CSS = """
   [data-theme="light"] .banner {
     background-color: #e9ecf3;
     background-image:
+      linear-gradient(90deg, rgba(245, 246, 250, 0.94) 0%, rgba(245, 246, 250, 0.78) 30%, rgba(245, 246, 250, 0) 62%),   /* behind the site's name */
       linear-gradient(180deg, rgba(245, 246, 250, 0.04) 0%, rgba(245, 246, 250, 0.38) 68%, rgba(245, 246, 250, 0.96) 100%),
       url('banner.jpg');
     background-size: cover;

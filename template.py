@@ -72,6 +72,7 @@ import area_pick
 import clean_layout
 import picks_strip
 from pro_games import is_pro_game
+import line_icons
 import ux_home
 from light_theme import LIGHT_THEME_CSS
 from static_art import art_url
@@ -2233,6 +2234,28 @@ def _is_event_specific_link(url):
         return False
     path = u.path.strip("/")
     return any(h in u.netloc.lower() for h in _RSVP_HOSTS) and len(path) >= 6 and bool(re.search(r"\d|/", path))
+
+
+_SLUG_SMALL_WORDS = {"a", "an", "and", "at", "for", "in", "of", "on", "or", "over", "the", "to", "with"}
+_SOURCE_SELLERS = "DICE|Eventbrite|TicketWeb|Withfriends|Heylo|Gathry|Luma|Humanitix|Eventim|RA"
+_SOURCE_NOTES_RE = re.compile(r"(?i)\s*\((?:own [a-z ]+|all|(?:official |jazz )?calendar|direct api|serpapi|events|nyc events|queens events)\)$")
+
+
+def source_label(name):
+    """A source's name as visitors should read it: "Meetup group: aces-nyc" -> "Aces Nyc (Meetup)", "7th Borough (own
+    Partiful)" -> "7th Borough", "AllEvents: Astoria (all)" -> "Astoria (AllEvents)". Display only: filters keep the raw name."""
+    name = " ".join((name or "").split())
+    m = re.match(r"Meetup group:\s*(\S+)$", name)
+    if m:
+        words = m.group(1).replace("-s-", "'s-").replace("_", "-").split("-")
+        words = [w if (i and w in _SLUG_SMALL_WORDS) else w[:1].upper() + w[1:] for i, w in enumerate(words) if w]
+        return f"{re.sub(r'\bNyc\b', 'NYC', ' '.join(words))} (Meetup)"
+    name = _SOURCE_NOTES_RE.sub("", name)
+    m = re.match(r"(AllEvents|DanceUS):\s*(.+)$", name)
+    if m:
+        return f"{m.group(2)} ({m.group(1)})"
+    name = re.sub(rf"\((?:{_SOURCE_SELLERS})\)$", lambda x: f"(via {x.group(0)[1:]}", name)
+    return re.sub(r"^\(\s*(\w+)\s*\)", r"\1", name)
 
 
 def _is_generic_link(url):
@@ -4646,7 +4669,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
         sub_url = f"{site_url.rstrip('/')}/{cfg.slug}/"
         desc_text = cfg.description_template.format(total=total) if cfg.description_template else f"Live calendar of {total:,} upcoming {cfg.short_name} events."
         seo_head = (
-            f'<title>{escape(cfg.title)} — Live Calendar of Things to Do</title>\n'
+            f'<title>{escape(cfg.title)}: Live Calendar of Things to Do</title>\n'
             f'<meta name="description" content="{escape(desc_text)}">\n'
             f'<link rel="canonical" href="{escape(sub_url)}">\n'
             f'<link rel="icon" href="/favicon.svg" type="image/svg+xml">\n'
@@ -4666,7 +4689,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
                 f'<meta property="og:image:type" content="image/jpeg">\n'
                 f'<meta property="og:image:width" content="1200">\n'
                 f'<meta property="og:image:height" content="630">\n'
-                f'<meta property="og:image:alt" content="{escape(cfg.title)} — live event calendar">\n'
+                f'<meta property="og:image:alt" content="{escape(cfg.title)}: live event calendar">\n'
                 f'<meta name="twitter:card" content="summary_large_image">\n'
                 f'<meta name="twitter:title" content="{escape(cfg.title)}">\n'
                 f'<meta name="twitter:description" content="{escape(desc_text)}">\n'
@@ -4879,7 +4902,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
         hl = _get_event_highlight(e, highlights)
         hl_class = (" highlighted spotlight" if hl.get("spotlight") else " highlighted") if hl else ""
         hl_attr = ' data-highlight="true"' if hl else ""
-        b_text = (hl.get("badge") or "Editor's Pick") if hl else ""
+        b_text = re.sub(r"(?i)editor's pick", "Our pick", hl.get("badge") or "Our pick") if hl else ""
         hl_badge = f'<span class="badge-highlight">{escape(b_text.replace("✨", "").strip())}</span>' if hl else ""
         hl_note = f'<div class="curator-note"><span class="note-label">Why we picked it:</span> {clean_layout.note_text(hl["note"])}</div>' if (hl and hl.get("note")) else ""
         body_desc = hl_note or desc_html
@@ -5005,7 +5028,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
             </div>
             <div class="past-banner-actions">
               <button type="button" class="past-banner-btn" id="btn-toggle-past">Show earlier today</button>
-              <button type="button" class="past-banner-btn btn-tomorrow" id="btn-banner-tomorrow" style="display: none;">See Tomorrow →</button>
+              <button type="button" class="past-banner-btn btn-tomorrow" id="btn-banner-tomorrow" style="display: none;">See tomorrow</button>
             </div>
           </div>''' if is_today else ""
         return f'''
@@ -5091,7 +5114,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
                 lucky_items = "".join(_lucky_li(s) for s in lucky_shows)
                 lucky_html = f'''
           <div class="deals-sub">
-            <div class="deals-sub-head"><a href="https://www.luckyseat.com/" target="_blank" rel="noopener">Ticket lotteries — LuckySeat (not free)</a></div>
+            <div class="deals-sub-head"><a href="https://www.luckyseat.com/" target="_blank" rel="noopener">LuckySeat ticket lotteries (not free)</a></div>
             <ul class="deals-list">{lucky_items}</ul>
           </div>'''
             others = [(n, u) for n, u in active_deal_links if not (lucky_shows and "luckyseat" in u.lower())]
@@ -5261,11 +5284,12 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
             venue_counts[pres] += 1
 
     venue_boxes = "\n".join(
-        f'''<label class="chk">
+        # A source with nothing coming up is there but not shown: a saved filter must still know it when it has events again
+        f'''<label class="chk"{"" if venue_counts.get(v) else " hidden data-empty"}>
             <input type="checkbox" class="venue-chk" value="{escape(v)}" checked>
-            <span>{escape(v)} <span class="count">{venue_counts.get(v, 0)}</span></span>
+            <span>{escape(source_label(v))} <span class="count">{venue_counts.get(v, 0)}</span></span>
           </label>'''
-        for v in sorted(all_venue_names, key=lambda name: name.lower())
+        for v in sorted(all_venue_names, key=lambda name: source_label(name).lower())
     )
 
     city_order = city_day_order_cfg
@@ -5441,10 +5465,8 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
     color: #ffd866;
     text-shadow: 0 1px 8px rgba(0,0,0,0.6);
   }}
@@ -5453,13 +5475,6 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     height: 8px;
     border-radius: 50%;
     background: #4ade80;
-    box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.7);
-    animation: livepulse 2s infinite;
-  }}
-  @keyframes livepulse {{
-    0% {{ box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.7); }}
-    70% {{ box-shadow: 0 0 0 8px rgba(74, 222, 128, 0); }}
-    100% {{ box-shadow: 0 0 0 0 rgba(74, 222, 128, 0); }}
   }}
   .banner-title {{
     margin: 0;
@@ -5476,9 +5491,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     flex-wrap: wrap;
     gap: 10px;
     align-self: flex-start;
-    background: rgba(18, 21, 31, 0.75);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
+    background: rgba(18, 21, 31, 0.9);
     border: 1px solid rgba(255, 255, 255, 0.14);
     border-radius: 999px;
     padding: 6px 16px;
@@ -5499,7 +5512,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     border: none;
     border-radius: 999px;
     padding: 3px 12px;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
     letter-spacing: 0.02em;
     cursor: pointer;
@@ -5550,17 +5563,17 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
   aside.useful .deals-list a {{ color: var(--accent); text-decoration: none; display: block; }}
   aside.useful .deals-list a:hover {{ text-decoration: underline; }}
   aside.useful .deal-name {{ display: block; font-weight: 500; }}
-  aside.useful .deal-meta {{ display: block; color: var(--muted); font-size: 11px; margin-top: 2px; }}
+  aside.useful .deal-meta {{ display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }}
   aside.useful .deals-sub {{ margin-top: 8px; }}
   aside.useful .deals-sub:first-child {{ margin-top: 0; }}
-  aside.useful .deals-sub-head {{ font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }}
+  aside.useful .deals-sub-head {{ font-size: 12px; color: var(--muted); margin-bottom: 4px; }}
   aside.useful .deals-sub-head a {{ color: var(--muted); text-decoration: none; }}
   aside.useful .deals-sub-head a:hover {{ color: var(--accent); }}
-  aside.useful h3 {{ margin: 0 0 4px; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }}
-  aside.useful p.hint {{ margin: 0 0 10px; color: var(--muted); font-size: 11px; }}
+  aside.useful h3 {{ margin: 0 0 4px; font-size: 12px; color: var(--muted); }}
+  aside.useful p.hint {{ margin: 0 0 10px; color: var(--muted); font-size: 12px; }}
   .useful-cat {{ margin-top: 10px; }}
   .useful-cat:first-of-type {{ margin-top: 4px; }}
-  .useful-cat-head {{ font-size: 11px; font-weight: 600; letter-spacing: 0.02em; margin-bottom: 4px; }}
+  .useful-cat-head {{ font-size: 12px; font-weight: 600; letter-spacing: 0.02em; margin-bottom: 4px; }}
   .useful-cat ul {{ list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 2px; }}
   .useful-cat li a {{ color: var(--accent); text-decoration: none; font-size: 12px; display: block; padding: 2px 0; }}
   .useful-cat li a:hover {{ text-decoration: underline; }}
@@ -5720,15 +5733,15 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     font-weight: 700;
     box-shadow: 0 2px 10px var(--accent-glow);
   }}
-  .when-alt {{ display: block; font-size: 10px; line-height: 1.25; font-weight: 500; color: var(--muted); cursor: help; overflow-wrap: anywhere; }}
-  .badge-special {{ display:inline-block; margin-left: 6px; font-size: 10px; padding: 1px 6px; border-radius: 5px; color: #c678dd; border: 1px solid rgba(198,120,221,.35); white-space: nowrap; }}
+  .when-alt {{ display: block; font-size: 12px; line-height: 1.25; font-weight: 500; color: var(--muted); cursor: help; overflow-wrap: anywhere; }}
+  .badge-special {{ display:inline-block; margin-left: 6px; font-size: 12px; padding: 1px 6px; border-radius: 5px; color: #c678dd; border: 1px solid rgba(198,120,221,.35); white-space: nowrap; }}
   .badge-guestlist {{
     display: inline-flex;
     align-items: center;
     gap: 4px;
     padding: 2px 8px;
     border-radius: 999px;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
     color: #ff76ac;
     background: rgba(255, 118, 172, 0.15);
@@ -5741,7 +5754,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
   /* Day Section */
   .day {{ background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 14px 18px 12px; content-visibility: auto; contain-intrinsic-size: auto 500px; }}
   .day h2 {{ margin: 0 0 12px; font-size: 17px; font-weight: 700; display:flex; align-items:center; gap:8px; color: var(--fg); position: sticky; top: 0; background: var(--card); padding: 4px 0 8px; z-index: 2; }}
-  .count {{ background: rgba(255, 255, 255, 0.06); color: var(--muted); font-size: 11px; padding: 2px 8px; border-radius: 999px; font-weight: 500; }}
+  .count {{ background: rgba(255, 255, 255, 0.06); color: var(--muted); font-size: 12px; padding: 2px 8px; border-radius: 999px; font-weight: 500; }}
   .cities {{ display: flex; flex-direction: column; gap: 14px; }}
   .city-section {{ --city-color: var(--accent); border-top: 1px solid var(--border); padding-top: 12px; padding-left: 10px; border-left: 3px solid var(--city-color); }}
   .city-section:first-child {{ border-top: none; padding-top: 0; }}
@@ -5802,17 +5815,15 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     border-radius: 999px;
     font-size: 12px;
     font-weight: 700;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
   }}
   .city-pill .city-dot {{ width: 8px; height: 8px; border-radius: 50%; display: inline-block; background: var(--city-color, var(--accent)); box-shadow: 0 0 8px var(--city-color, var(--accent)); }}
-  .city-head .count {{ margin-left: auto; background: rgba(127, 127, 127, 0.12); color: var(--muted); font-size: 11px; padding: 2px 8px; border-radius: 999px; font-weight: 600; }}
+  .city-head .count {{ margin-left: auto; background: rgba(127, 127, 127, 0.12); color: var(--muted); font-size: 12px; padding: 2px 8px; border-radius: 999px; font-weight: 600; }}
   .buckets {{ display: flex; flex-direction: column; gap: 10px; }}
   .bucket {{ border-left: 3px solid var(--accent, #444); padding: 2px 0 2px 12px; border-left-color: var(--accent); }}
-  .bucket-head {{ display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); font-weight: 600; cursor: pointer; user-select: none; }}
+  .bucket-head {{ display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 12px; color: var(--accent); font-weight: 600; cursor: pointer; user-select: none; }}
   .bucket-head:hover {{ opacity: 0.85; }}
   .bucket-head .count {{ background: transparent; color: var(--muted); }}
-  .bucket-chev {{ margin-left: auto; font-size: 11px; color: var(--muted); transition: transform 0.15s ease; }}
+  .bucket-chev {{ margin-left: auto; font-size: 12px; color: var(--muted); transition: transform 0.15s ease; }}
   .bucket.collapsed .bucket-chev {{ transform: rotate(-90deg); }}
   .bucket.collapsed > ul {{ display: none; }}
   .bucket ul {{ list-style: none; padding: 0; margin: 0; }}
@@ -5840,32 +5851,32 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
   .what {{ min-width: 0; overflow-wrap: break-word; word-break: break-word; }}
   .what a {{ color: #79aeff; text-decoration: none; font-weight: 500; }}
   .what a:hover {{ text-decoration: underline; color: #a5caff; }}
-  .venue-tag {{ color: var(--muted); font-size: 11px; margin-top: 4px; display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }}
+  .venue-tag {{ color: var(--muted); font-size: 12px; margin-top: 4px; display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }}
   .venue-link {{ color: var(--muted); text-decoration: none; border-bottom: 1px dotted rgba(154,163,178,0.4); }}
   .venue-link:hover {{ color: var(--fg); border-bottom-color: var(--fg); }}
-  .subarea-tag {{ color: var(--accent); font-weight: 500; font-size: 11px; }}
+  .subarea-tag {{ color: var(--accent); font-weight: 500; font-size: 12px; }}
   .subarea-tag i {{ font-style: normal; }}
   .vt1, .vt2 {{ display: contents; }}
-  .cat-pill {{ display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px; border-radius: 5px; font-size: 11px; font-weight: 600; line-height: 1.3; border: 1px solid; }}
-  .price {{ display:inline-block; margin-left: 8px; background: rgba(255,255,255,0.06); color: var(--muted); font-size: 11px; padding: 2px 7px; border-radius: 5px; font-weight: 500; }}
+  .cat-pill {{ display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px; border-radius: 5px; font-size: 12px; font-weight: 600; line-height: 1.3; border: 1px solid; }}
+  .price {{ display:inline-block; margin-left: 8px; background: rgba(255,255,255,0.06); color: var(--muted); font-size: 12px; padding: 2px 7px; border-radius: 5px; font-weight: 500; }}
   .price.free {{ background: var(--green-bg); color: var(--green); border: 1px solid var(--green-border); font-weight: 700; }}
   .price.free-catch {{ background: transparent; color: var(--green); border: 1px dashed var(--green-border); font-weight: 600; }}
   .price[title] {{ cursor: help; }}
-  .price.ticketed {{ background: rgba(139, 178, 255, 0.12); color: #8bb2ff; border: 1px solid rgba(139, 178, 255, 0.3); font-weight: 600; font-size: 10px; }}
-  .avail {{ display:inline-block; margin-left: 6px; font-size: 11px; padding: 1px 6px; border-radius: 5px; border: 1px dashed var(--border-hover); color: var(--muted); cursor: help; }}
+  .price.ticketed {{ background: rgba(139, 178, 255, 0.12); color: #8bb2ff; border: 1px solid rgba(139, 178, 255, 0.3); font-weight: 600; font-size: 12px; }}
+  .avail {{ display:inline-block; margin-left: 6px; font-size: 12px; padding: 1px 6px; border-radius: 5px; border: 1px dashed var(--border-hover); color: var(--muted); cursor: help; }}
   .avail-sold-out, .avail-waitlist {{ color: var(--warn); border-color: currentColor; font-weight: 600; }}
   .event.soldout .what > a {{ opacity: .7; }}
   .soldout-skip-toggle {{ display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 12px; font-weight: 600; cursor: pointer; color: var(--muted); user-select: none; }}
   .soldout-skip-toggle input {{ accent-color: var(--accent); width: 14px; height: 14px; cursor: pointer; margin: 0; }}
   .cal-links {{ display: inline-flex; align-items: center; gap: 4px; margin-left: 4px; }}
-  .cal-btn {{ background: rgba(255,255,255,0.04); border: 1px solid var(--border); color: var(--muted); padding: 2px 7px; border-radius: 5px; font-size: 10px; font-weight: 500; text-decoration: none; cursor: pointer; line-height: 1.3; display: inline-flex; align-items: center; gap: 3px; font-family: inherit; transition: all 0.15s ease; }}
+  .cal-btn {{ background: rgba(255,255,255,0.04); border: 1px solid var(--border); color: var(--muted); padding: 2px 7px; border-radius: 5px; font-size: 12px; font-weight: 500; text-decoration: none; cursor: pointer; line-height: 1.3; display: inline-flex; align-items: center; gap: 3px; font-family: inherit; transition: all 0.15s ease; }}
   .cal-btn:hover {{ color: #fff; border-color: var(--accent); background: rgba(93,155,255,0.15); }}
-  .recur {{ display:inline-block; margin-left: 8px; background: rgba(255,122,178,0.14); color: #ff7ab2; font-size: 10px; padding: 2px 6px; border-radius: 4px; letter-spacing: 0.02em; }}
-  .presenter-tag {{ display: inline-block; color: #ff9e64; font-size: 11px; font-weight: 600; background: rgba(255,158,100,0.12); padding: 1px 6px; border-radius: 4px; border: 1px solid rgba(255,158,100,0.25); }}
-  .alt-sources {{ color: var(--muted); font-size: 11px; }}
+  .recur {{ display:inline-block; margin-left: 8px; background: rgba(255,122,178,0.14); color: #ff7ab2; font-size: 12px; padding: 2px 6px; border-radius: 4px; letter-spacing: 0.02em; }}
+  .presenter-tag {{ display: inline-block; color: #ff9e64; font-size: 12px; font-weight: 600; background: rgba(255,158,100,0.12); padding: 1px 6px; border-radius: 4px; border: 1px solid rgba(255,158,100,0.25); }}
+  .alt-sources {{ color: var(--muted); font-size: 12px; }}
   .alt-sources a {{ color: var(--accent); text-decoration: none; }}
   .alt-sources a:hover {{ text-decoration: underline; }}
-  .also-listed {{ display: block; color: var(--muted); font-size: 11px; margin-top: 2px; }}
+  .also-listed {{ display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }}
   .also-listed a {{ color: var(--accent); text-decoration: none; }}
   .also-listed a:hover {{ text-decoration: underline; }}
   .desc {{
@@ -5885,18 +5896,18 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
 
   /* Filter Groups */
   .filter-group {{ background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 10px 12px; }}
-  .filter-group h3 {{ margin: 0 0 8px; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); display: flex; align-items:center; gap:8px; flex-wrap:wrap; }}
+  .filter-group h3 {{ margin: 0 0 8px; font-size: 12px; color: var(--muted); display: flex; align-items:center; gap:8px; flex-wrap:wrap; }}
   .filter-group h3 .spacer {{ flex:1; }}
-  .filter-group h3 button {{ background: none; border: 1px solid var(--border); color: var(--muted); font-size: 10px; padding: 1px 8px; border-radius: 999px; cursor: pointer; font-family: inherit; letter-spacing: 0; text-transform: none; }}
+  .filter-group h3 button {{ background: none; border: 1px solid var(--border); color: var(--muted); font-size: 12px; padding: 1px 8px; border-radius: 999px; cursor: pointer; font-family: inherit; letter-spacing: 0; text-transform: none; }}
   .filter-group h3 button:hover {{ color: var(--fg); border-color: var(--fg); }}
-  .filter-badge {{ background: var(--accent); color: #0d1117; font-size: 10px; font-weight: 700; padding: 1px 7px; border-radius: 999px; text-transform: none; letter-spacing: 0; }}
+  .filter-badge {{ background: var(--accent); color: #0d1117; font-size: 12px; font-weight: 700; padding: 1px 7px; border-radius: 999px; text-transform: none; letter-spacing: 0; }}
   .reset-filters-bar {{ margin-bottom: 8px; }}
   .btn-reset-filters {{
     width: 100%;
     background: rgba(224, 90, 107, 0.12);
     border: 1px solid rgba(224, 90, 107, 0.35);
     color: #ff7b72;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
     padding: 6px 12px;
     border-radius: var(--radius-sm);
@@ -5916,16 +5927,17 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
   .filter-group.venues .chk-grid {{ max-height: 280px; overflow-y: auto; }}
   .chk-grid {{ display:flex; flex-direction: column; gap:2px; }}
   .chk {{ display: flex; align-items: center; gap: 6px; font-size: 12px; cursor: pointer; padding: 3px 4px; border-radius: 6px; }}
+  .chk[hidden] {{ display: none; }}
   .chk:hover {{ background: rgba(255,255,255,0.03); }}
   .chk input {{ accent-color: var(--accent); margin: 0; flex-shrink: 0; }}
   .subgenre-container {{ margin: 2px 0 6px 14px; padding: 6px 8px 6px 10px; background: rgba(255,255,255,0.02); border-left: 2px solid rgba(255,255,255,0.12); border-radius: 0 6px 6px 0; transition: opacity 0.2s ease; }}
   .subgenre-container.disabled {{ opacity: 0.4; pointer-events: none; }}
-  .subgenre-header {{ display: flex; align-items: center; gap: 6px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); margin-bottom: 4px; }}
+  .subgenre-header {{ display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }}
   .subgenre-header .spacer {{ flex: 1; }}
-  .subgenre-btn {{ background: none; border: none; color: var(--muted); font-size: 10px; font-weight: 600; cursor: pointer; padding: 0 4px; border-radius: 3px; font-family: inherit; }}
+  .subgenre-btn {{ background: none; border: none; color: var(--muted); font-size: 12px; font-weight: 600; cursor: pointer; padding: 0 4px; border-radius: 3px; font-family: inherit; }}
   .subgenre-btn:hover {{ color: var(--fg); background: rgba(255,255,255,0.1); }}
   .subgenre-grid {{ display: flex; flex-direction: column; gap: 1px; }}
-  .chk-subgenre {{ font-size: 11.5px; padding: 2px 4px; }}
+  .chk-subgenre {{ font-size: 12px; padding: 2px 4px; }}
   .genre-swatch {{ display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }}
   button.genre-pill {{ font-family: inherit; cursor: pointer; }}
   button.genre-pill:hover {{ filter: brightness(1.2); }}
@@ -5942,10 +5954,10 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
   #search-input {{ width:100%; background:var(--bg); border:1px solid var(--border); color:var(--fg); padding:8px 36px 8px 10px; border-radius:var(--radius-sm); font-size:13px; font-family:inherit; transition: border-color 0.15s ease, box-shadow 0.15s ease; }}
   #search-input:focus {{ outline:none; border-color:var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); }}
   #search-input::placeholder {{ color:var(--muted); }}
-  .search-kbd {{ position: absolute; right: 10px; background: rgba(255, 255, 255, 0.08); color: var(--muted); font-size: 11px; padding: 1px 6px; border-radius: 4px; pointer-events: none; font-family: monospace; border: 1px solid rgba(255,255,255,0.06); }}
+  .search-kbd {{ position: absolute; right: 10px; background: rgba(255, 255, 255, 0.08); color: var(--muted); font-size: 12px; padding: 1px 6px; border-radius: 4px; pointer-events: none; font-family: monospace; border: 1px solid rgba(255,255,255,0.06); }}
   .search-clear-btn {{ position: absolute; right: 8px; background: none; border: none; color: var(--muted); font-size: 16px; cursor: pointer; padding: 2px 6px; line-height: 1; }}
   .search-clear-btn:hover {{ color: var(--fg); }}
-  .search-status {{ margin-top: 6px; font-size: 11px; color: var(--accent); font-weight: 500; }}
+  .search-status {{ margin-top: 6px; font-size: 12px; color: var(--accent); font-weight: 500; }}
 
   /* Week navigation */
   .week-nav {{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 8px 12px; }}
@@ -5961,8 +5973,8 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
   .mini-cal-head button {{ background: transparent; color: var(--fg); border: 1px solid var(--border); border-radius: 6px; padding: 2px 10px; font-size: 14px; cursor: pointer; font-family: inherit; line-height: 1; }}
   .mini-cal-head button:hover {{ border-color: var(--accent); color: var(--accent); }}
   #cal-month-label {{ flex: 1; text-align: center; font-size: 13px; font-weight: 600; }}
-  .mini-cal-grid {{ display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; font-size: 11px; }}
-  .mini-cal-grid .dow {{ text-align: center; color: var(--muted); font-size: 10px; padding: 2px 0; letter-spacing: 0.04em; }}
+  .mini-cal-grid {{ display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; font-size: 12px; }}
+  .mini-cal-grid .dow {{ text-align: center; color: var(--muted); font-size: 12px; padding: 2px 0; letter-spacing: 0.04em; }}
   .mini-cal-grid .d {{ text-align: center; padding: 5px 0; border-radius: 6px; cursor: pointer; color: var(--muted); background: transparent; border: 1px solid transparent; position: relative; }}
   .mini-cal-grid .d.has-events {{ color: var(--fg); }}
   .mini-cal-grid .d.has-events::after {{ content:''; position:absolute; bottom: 2px; left: 50%; transform: translateX(-50%); width: 4px; height: 4px; border-radius: 50%; background: var(--accent); }}
@@ -5975,7 +5987,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
   .mini-cal-grid .d.range-start.range-end {{ border-radius: 6px; }}
   .mini-cal-grid .d.range-start::after, .mini-cal-grid .d.range-end::after {{ background: #0c0e14; }}
   .mini-cal-grid .d.in-range {{ background: rgba(93,155,255,0.22); color: var(--fg); border-radius: 0; }}
-  .mini-cal-hint {{ font-size: 11px; color: var(--muted); text-align: center; margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--border); }}
+  .mini-cal-hint {{ font-size: 12px; color: var(--muted); text-align: center; margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--border); }}
   .mini-cal-grid .d.blank {{ cursor: default; }}
   .mini-cal-grid .d:not(.blank):hover {{ border-color: var(--accent); }}
   .event.hidden {{ display: none; }}
@@ -6030,7 +6042,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     border: 1px solid rgba(93, 155, 255, 0.3);
     padding: 2px 8px;
     border-radius: 999px;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
   }}
   .past-banner-badge.badge-all {{
@@ -6057,7 +6069,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     color: var(--fg);
     padding: 4px 12px;
     border-radius: 999px;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
     cursor: pointer;
     font-family: inherit;
@@ -6086,7 +6098,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
   }}
   .event.past-time .when::after {{
     content: " (earlier)";
-    font-size: 10px;
+    font-size: 12px;
     opacity: 0.7;
     font-weight: 400;
   }}
@@ -6175,7 +6187,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
      Boston site); the gold badge and the "Why we picked it" note are what mark a pick. */
   .badge-highlight {{
     display: inline-block;
-    font-size: 10.5px;
+    font-size: 12px;
     font-weight: 700;
     padding: 1px 7px;
     margin-left: 6px;
@@ -6204,7 +6216,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     display: inline-block;
     margin-left: 4px;
     font-weight: 700;
-    font-size: 11.5px;
+    font-size: 12px;
     color: #ffca47;
     white-space: nowrap;
   }}
@@ -6262,7 +6274,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     color: var(--muted);
     border-radius: 999px;
     padding: 2px 10px;
-    font-size: 11px;
+    font-size: 12px;
     cursor: pointer;
     font-family: inherit;
   }}
@@ -6278,7 +6290,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     background: transparent;
     border: 1px solid var(--border);
     color: var(--muted);
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
     padding: 4px 10px;
     border-radius: 999px;
@@ -6302,7 +6314,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     display: inline-flex;
     align-items: center;
     gap: 3px;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
     padding: 1px 7px;
     border-radius: 999px;
@@ -6406,7 +6418,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     color: var(--fg);
     border-radius: 999px;
     padding: 4px 10px;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
     cursor: pointer;
     transition: all 0.15s ease;
@@ -6435,10 +6447,8 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     gap: 3px;
   }}
   .time-input-wrap label {{
-    font-size: 10px;
+    font-size: 12px;
     color: var(--muted);
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
     font-weight: 600;
   }}
   .time-dropdown {{
@@ -6448,7 +6458,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     color: var(--fg);
     padding: 5px 6px;
     border-radius: var(--radius-sm);
-    font-size: 11.5px;
+    font-size: 12px;
     font-family: inherit;
     cursor: pointer;
     transition: border-color 0.15s ease;
@@ -6466,7 +6476,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
   }}
   .time-range-active-indicator {{
     margin-top: 6px;
-    font-size: 11px;
+    font-size: 12px;
     color: var(--accent);
     font-weight: 600;
     line-height: 1.3;
@@ -6522,7 +6532,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
   }}
   .map-hint {{
     color: var(--muted);
-    font-size: 11px;
+    font-size: 12px;
   }}
   .map-tool-btn {{
     background: rgba(255, 255, 255, 0.05);
@@ -6530,7 +6540,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     color: var(--fg);
     border-radius: var(--radius-sm);
     padding: 3px 10px;
-    font-size: 11px;
+    font-size: 12px;
     cursor: pointer;
     font-family: inherit;
     transition: all 0.15s ease;
@@ -6700,7 +6710,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     color: #fff;
   }}
   .popup-neighborhood {{
-    font-size: 11px;
+    font-size: 12px;
     color: var(--accent);
     font-weight: 500;
   }}
@@ -6721,7 +6731,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     background: rgba(255, 255, 255, 0.03);
   }}
   .popup-time {{
-    font-size: 10px;
+    font-size: 12px;
     color: var(--muted);
   }}
   .popup-title {{
@@ -6734,7 +6744,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     text-decoration: underline;
   }}
   .popup-price {{
-    font-size: 10px;
+    font-size: 12px;
     color: var(--muted);
   }}
   .popup-price.free {{
@@ -6742,7 +6752,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     font-weight: 600;
   }}
   .popup-more {{
-    font-size: 11px;
+    font-size: 12px;
     color: var(--muted);
     text-align: center;
     padding: 4px 0 2px;
@@ -6754,7 +6764,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     text-align: right;
   }}
   .popup-dir-link {{
-    font-size: 11px;
+    font-size: 12px;
     color: var(--accent);
     text-decoration: none;
   }}
@@ -6817,7 +6827,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
   .ongoing .event {{ padding: 8px 12px; }}
   footer {{ max-width: 1320px; margin: 0 auto; padding: 0 24px 32px; color: var(--muted); font-size: 12px; text-align: center; }}
   .seo-directory {{ margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border); line-height: 1.9; }}
-  .seo-directory h2 {{ font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; margin: 0 0 6px; color: var(--fg); }}
+  .seo-directory h2 {{ font-size: 12px; margin: 0 0 6px; color: var(--fg); }}
   .seo-directory p {{ margin: 0 auto; max-width: 980px; }}
   .seo-directory a {{ color: var(--muted); text-decoration: none; display: inline-block; max-width: 100%; }}
   .seo-directory a:hover {{ color: var(--accent); text-decoration: underline; }}
@@ -6850,7 +6860,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     }}
     .view-btn {{
       padding: 5px 10px;
-      font-size: 11.5px;
+      font-size: 12px;
       white-space: nowrap;
       flex: 1 1 auto;
       justify-content: center;
@@ -6930,7 +6940,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     }}
     .sub-chip {{
       padding: 3px 9px;
-      font-size: 11px;
+      font-size: 12px;
     }}
     .chip {{
       flex-shrink: 0;
@@ -6946,7 +6956,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     }}
     .week-nav button {{
       padding: 4px 7px;
-      font-size: 11px;
+      font-size: 12px;
       white-space: nowrap;
       flex-shrink: 0;
     }}
@@ -6980,7 +6990,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
       margin-bottom: 5px;
     }}
     .when {{
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 600;
       color: var(--accent);
       padding-top: 0;
@@ -6992,7 +7002,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     }}
     .when-alt {{
       display: inline;
-      font-size: 10.5px;
+      font-size: 12px;
     }}
     .what {{
       min-width: 0;
@@ -7007,11 +7017,11 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
       padding: 4px 6px;
     }}
     .cat-pill {{
-      font-size: 10px;
+      font-size: 12px;
       padding: 1px 5px;
     }}
     .venue-tag {{
-      font-size: 11px;
+      font-size: 12px;
       gap: 4px;
     }}
     .cal-links {{
@@ -7086,10 +7096,8 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     gap: 4px;
     padding: 2px 7px;
     border-radius: 999px;
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
     background: rgba(93, 155, 255, 0.15);
     border: 1px solid rgba(93, 155, 255, 0.3);
     color: #5d9bff;
@@ -7103,7 +7111,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     margin-left: 6px;
     padding: 1px 6px;
     border-radius: 999px;
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 700;
     letter-spacing: 0.03em;
     background: rgba(246, 64, 96, 0.14);
@@ -7194,8 +7202,6 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     right: 0;
     bottom: 0;
     background: rgba(6, 8, 12, 0.78);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
     z-index: 99999;
     display: flex;
     align-items: center;
@@ -7431,7 +7437,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     filter: brightness(1.08);
   }}
   .form-footer-note {{
-    font-size: 11px;
+    font-size: 12px;
     color: var(--muted);
     text-align: center;
     margin-top: 4px;
@@ -7450,9 +7456,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
   .theme-toggle-wrap {{
     display: inline-flex;
     align-items: center;
-    background: rgba(15, 18, 25, 0.7);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
+    background: rgba(15, 18, 25, 0.9);
     border: 1px solid rgba(255, 255, 255, 0.12);
     border-radius: 999px;
     padding: 2px;
@@ -7472,7 +7476,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     border: none;
     background: transparent;
     color: var(--muted);
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
     padding: 2px 7px;
     border-radius: 999px;
@@ -7481,6 +7485,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     font-family: inherit;
     line-height: 1.35;
   }}
+  .theme-pill-btn svg {{ display: block; }}
   .theme-pill-btn:hover {{
     color: #fff;
   }}
@@ -7492,7 +7497,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
   }}
   .theme-pill-holiday {{ display: inline-flex; align-items: center; gap: 5px; font-weight: 700; color: #fff; }}
   .theme-pill-holiday[hidden] {{ display: none !important; }}
-  .holiday-pill-label {{ font-size: 11px; letter-spacing: 0.01em; white-space: nowrap; }}
+  .holiday-pill-label {{ font-size: 12px; letter-spacing: 0.01em; white-space: nowrap; }}
   @media (max-width: 520px) {{
     .holiday-pill-label {{ display: none; }}
     /* 28x19 pills were too small to tap reliably; keep them near a 32px touch target. */
@@ -7619,7 +7624,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
   }}
   [data-theme="indie"] .banner-top-tag {{
     color: #cbd5e1;
-    font-size: 11px;
+    font-size: 12px;
     letter-spacing: 0.16em;
     font-weight: 650;
     text-shadow: none;
@@ -7724,10 +7729,8 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     text-decoration: underline;
   }}
   [data-theme="indie"] .cat-pill {{
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 600;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
     border-radius: 3px;
     padding: 2px 6px;
     background: rgba(255, 255, 255, 0.05) !important;
@@ -7736,7 +7739,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
   }}
   [data-theme="indie"] .cal-btn {{
     border-radius: 4px;
-    font-size: 11px;
+    font-size: 12px;
     padding: 1px 7px;
     border: 1px solid rgba(255, 255, 255, 0.12);
     background: transparent;
@@ -7780,7 +7783,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
   [data-theme="indie"] .past-banner-badge {{
     background: rgba(255, 255, 255, 0.08);
     color: #e2a85a;
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 700;
     letter-spacing: 0.06em;
     border-radius: 3px;
@@ -7798,10 +7801,8 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
   }}
   [data-theme="indie"] .indie-jump-label {{
     display: inline-block;
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 600;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
     color: var(--muted);
     border: 1px solid rgba(255, 255, 255, 0.12);
     border-radius: 3px;
@@ -8415,10 +8416,10 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
       <div class="theme-toggle-wrap">
         <div class="theme-toggle-pills" role="radiogroup" aria-label="Visual theme">
           {seasonal_btn_html}
-          <button type="button" class="theme-pill-btn{' active' if default_theme == 'classic' else ''}" data-theme="classic" role="radio" aria-checked="{'true' if default_theme == 'classic' else 'false'}" title="Classic dark theme">🌙</button>
-          <button type="button" class="theme-pill-btn" data-theme="light" role="radio" aria-checked="false" title="Light theme">☀️</button>
-          <button type="button" class="theme-pill-btn" data-theme="indie" role="radio" aria-checked="false" title="Indie guide theme">📰</button>
-          <button type="button" class="theme-pill-btn" data-theme="anime" role="radio" aria-checked="false" title="Anime theme">🌸</button>
+          <button type="button" class="theme-pill-btn{' active' if default_theme == 'classic' else ''}" data-theme="classic" role="radio" aria-checked="{'true' if default_theme == 'classic' else 'false'}" title="Classic dark theme" aria-label="Classic dark theme">{line_icons.svg("moon", 16)}</button>
+          <button type="button" class="theme-pill-btn" data-theme="light" role="radio" aria-checked="false" title="Light theme" aria-label="Light theme">{line_icons.svg("sun", 16)}</button>
+          <button type="button" class="theme-pill-btn" data-theme="indie" role="radio" aria-checked="false" title="Indie guide theme" aria-label="Indie guide theme">Indie</button>
+          <button type="button" class="theme-pill-btn" data-theme="anime" role="radio" aria-checked="false" title="Anime theme" aria-label="Anime theme">Anime</button>
         </div>
       </div>
       <button type="button" class="pill-submit-btn" id="btn-open-submit-modal" aria-haspopup="dialog" aria-expanded="false">
@@ -8633,9 +8634,9 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
   <footer>
     {newsletter_html}
     <p>{site_name} · Live local music, comedy, arts, outdoors &amp; community events across {escape(cfg.place_phrase) if cfg else "New York City"}.</p>
-    <p id="pwa-install-wrap" hidden style="margin-top:6px; font-size:11px;"><button type="button" class="footer-pwa-btn" id="pwa-install-btn">Add {site_name} to your home screen</button></p>
-    <p style="margin-top:6px; font-size:11px; opacity:0.85;">Data compiled directly from venue calendars and official local community feeds. Not affiliated with any commercial ticketing broker.</p>
-    <p class="footer-legal" style="margin-top:6px; font-size:11px;"><a href="{asset_prefix}privacy/">Privacy</a> · <a href="{asset_prefix}terms/">Terms</a> · <a href="{asset_prefix}support/">Help &amp; contact</a> · <a href="{asset_prefix}support/#assistant">Use in Claude or ChatGPT</a></p>
+    <p id="pwa-install-wrap" hidden style="margin-top:6px; font-size:12px;"><button type="button" class="footer-pwa-btn" id="pwa-install-btn">Add {site_name} to your home screen</button></p>
+    <p style="margin-top:6px; font-size:12px; opacity:0.85;">Data compiled directly from venue calendars and official local community feeds. Not affiliated with any commercial ticketing broker.</p>
+    <p class="footer-legal" style="margin-top:6px; font-size:12px;"><a href="{asset_prefix}privacy/">Privacy</a> · <a href="{asset_prefix}terms/">Terms</a> · <a href="{asset_prefix}support/">Help &amp; contact</a> · <a href="{asset_prefix}support/#assistant">Use in Claude or ChatGPT</a></p>
     {seo_directory_html}
   </footer>
 
@@ -9500,7 +9501,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
           </div>
           <div class="past-banner-actions">
             <button type="button" class="past-banner-btn" id="btn-toggle-past">Show earlier today</button>
-            <button type="button" class="past-banner-btn btn-tomorrow" id="btn-banner-tomorrow" style="display: none;">See Tomorrow →</button>
+            <button type="button" class="past-banner-btn btn-tomorrow" id="btn-banner-tomorrow" style="display: none;">See tomorrow</button>
           </div>
         `;
         h2.insertAdjacentElement('afterend', pastBanner);

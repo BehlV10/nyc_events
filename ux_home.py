@@ -16,6 +16,7 @@ from html import escape
 
 import event_panel
 import follow_pages
+import line_icons
 import near_words
 
 INDEX_NAME = "search_index.txt"
@@ -298,7 +299,7 @@ HOME_CSS = r"""
     /* Two lines that never wrap: price, type and venue; then the area, other times and the calendar button. */
     .event .vt1, .event .vt2 { display:flex; align-items:center; gap:5px; min-width:0; white-space:nowrap; }
     .event .vt1 > *, .event .vt2 > * { flex:0 0 auto; font-size:12.5px; }
-    .event .vt1 .cat-pill, .event .vt1 .price { font-size:11px; }
+    .event .vt1 .cat-pill, .event .vt1 .price { font-size:12px; }
     .event .vt1 .venue-link, .event .vt2 .subarea-tag, .event .vt2 .when-alt, .event .vt2 .also-listed { flex:0 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
     .event .vt1 { overflow:hidden; }
     .event .vt1 .venue-link { flex-shrink:20; min-width:44px; }
@@ -383,7 +384,7 @@ def top_bar_css():
     .home-nav { position:absolute; top:10px; right:12px; height:auto; padding:0; background:none; border:0; z-index:6; }
     .home-nav nav, .home-nav .home-nav-name, .home-nav > .hood-menu-btn { display:none !important; }
     .home-nav .hub-more-btn { min-height:44px; padding:0 18px; font-size:15px; color:#fff; background:rgba(12,14,20,.8); border-color:rgba(255,255,255,.28); box-shadow:none; }
-    .home-theme { display:grid; place-items:center; width:44px; height:44px; border-radius:50%; border:1px solid rgba(255,255,255,.28); background:rgba(12,14,20,.8); font-size:18px; line-height:1; cursor:pointer; }
+    .home-theme { display:grid; place-items:center; width:44px; height:44px; border-radius:50%; border:1px solid rgba(255,255,255,.28); background:rgba(12,14,20,.8); color:#fff; line-height:1; cursor:pointer; }
     .banner { padding-top:16px !important; }
     .banner-theme-slot { top:auto; bottom:12px; right:12px; }
     .banner .pill-submit-btn { position:relative; min-height:34px; padding:0 14px; font-size:13px; }
@@ -1167,7 +1168,7 @@ HOME_JS = event_panel.JS + r"""
     // Dark or light in one tap; the other looks are in the More menu
     if (uxEl('home-theme')) {
       const sw = uxEl('home-theme'), root = document.documentElement;
-      const face = () => { sw.textContent = root.getAttribute('data-theme') === 'light' ? '🌙' : '☀️'; };
+      const face = () => { sw.innerHTML = root.getAttribute('data-theme') === 'light' ? '""" + line_icons.svg("moon") + r"""' : '""" + line_icons.svg("sun") + r"""'; };
       sw.addEventListener('click', () => setTheme(root.getAttribute('data-theme') === 'light' ? 'classic' : 'light', true));
       new MutationObserver(face).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
       face();
