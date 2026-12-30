@@ -1362,7 +1362,7 @@ _CLUB_NAMED = [(re.compile(t, re.I), place) for t, place in (
      {"venue": "Upper East Side Comedy Club", "address": "206 E 67th St, New York, NY 10065", "lat": 40.76619, "lng": -73.9625,
       "borough": "manhattan", "neighborhood": "Upper East Side"}),
     (r"\bbedford ave comedy club\b",
-     {"venue": "Bedford Ave Comedy Club at Moxy Williamsburg", "address": "353 Bedford Ave, Brooklyn, NY 11211", "lat": 40.71169, "lng": -73.96287,
+     {"venue": "Bedford Ave Comedy Club at Moxy Williamsburg", "address": "353 Bedford Ave, Brooklyn, NY 11211", "lat": 40.71148, "lng": -73.9629,
       "borough": "brooklyn", "neighborhood": "Williamsburg / Greenpoint"}),
     (r"\bsunset park comedy club\b",
      {"venue": "Sunset Park Comedy Club at L'Wren", "address": "4004 5th Ave, Brooklyn, NY 11232", "borough": "brooklyn", "neighborhood": "Sunset Park"}),
