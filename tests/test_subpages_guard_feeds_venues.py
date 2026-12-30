@@ -78,9 +78,9 @@ class PageFeeds(unittest.TestCase):
             self.assertIn('href="https://nycfunevents.com/music/feed.xml"', html)
             self.assertFalse(os.path.exists(os.path.join(d, "summer-camps", "events.ics")), "camps aren't dated events")
 
-    def test_sitewide_feeds_unchanged(self):
+    def test_sitewide_feeds(self):
         rss = export_feeds.build_rss([], SITE)
-        self.assertIn("<title>NYC Fun Events · upcoming events</title>", rss)
+        self.assertIn("<title>NYC Fun Events · newly added events</title>", rss)
         self.assertIn('href="https://nycfunevents.com/feed.xml" rel="self"', rss)
         self.assertIn("X-WR-CALNAME:NYC Fun Events events", export_feeds.build_ics([], SITE))
 

@@ -25,6 +25,7 @@ import comedy_hub
 import dance_hub
 import genre_hubs
 import guide_hubs
+import feed_first_seen
 import film_hub
 import follow_pages
 import holiday_hub
@@ -272,6 +273,18 @@ def _weekday_dates(today):
     wd = today.weekday()
     mon = today - timedelta(days=wd) if wd <= 3 else today + timedelta(days=7 - wd)
     return {mon + timedelta(days=i) for i in range(4)}
+
+
+def _window_opened(hub):
+    """The day a today, weekend or weekday page moved on to the days it lists now. None for the other guides."""
+    today = datetime.now(EASTERN).date()
+    if hub.get("time") == "today":
+        return today
+    if hub.get("time") == "weekend":
+        return min(_weekend_dates(today)) - timedelta(days=4)   # the Monday
+    if hub.get("time") == "weekdays":
+        return min(_weekday_dates(today)) - timedelta(days=3)   # the Friday
+    return None
 
 
 HUBS = {
@@ -815,8 +828,8 @@ def matches_niche(niche, e):
     return False
 
 
-def hub_events(hub, dated, limit=None):
-    """Deduplicated upcoming events matching a hub's filters, in start order."""
+def hub_events(hub, dated, limit=None, now=None):
+    """Deduplicated upcoming events matching a hub's filters, in start order. now: as of another time (the RSS feeds)."""
     if hub.get("style") == "camps":
         return camps.load_camps()
     from template import (_event_city, _get_event_highlight, _is_event_free, _load_highlights, compute_runs,
@@ -835,7 +848,7 @@ def hub_events(hub, dated, limit=None):
     out = []
     is_film = hub.get("style") == "film"
     # A party stays until it ends: at 1 AM most of the night's started over two hours ago
-    for e in _upcoming(dated, include_tba=is_markets or is_holiday, live=hub.get("style") == dance_hub.SLUG):
+    for e in _upcoming(dated, include_tba=is_markets or is_holiday, live=hub.get("style") == dance_hub.SLUG, now=now):
         if e.get("film_only") and not is_film:  # regular movie showtimes live on /film/ only
             continue
         if listing_sold_out(e):  # guide pages list what you can still go to
@@ -1207,7 +1220,8 @@ def render_hub_page(slug, dated, site_url=None, max_events=120, info_out=None):
     is_camps = hub.get("style") == "camps"
     events = hub_events(hub, dated)
     city_of = lambda e: _event_city(e.get("venue"), e.get("_source_venue"), geo=resolve_event_geo(e), event=e)
-    if hub.get("style") in ("kids", dance_hub.SLUG, "markets", "holiday", "film", "theater", "highlights", *guide_hubs.SPECS):
+    by_borough = hub.get("style") in ("kids", dance_hub.SLUG, "markets", "holiday", "film", "theater", "highlights", *guide_hubs.SPECS)
+    if by_borough:
         events = [e for e in events if city_of(e) != "other"]  # the page is laid out by borough
     if is_camps:
         thin = is_thin(events["camps"])
@@ -1217,6 +1231,9 @@ def render_hub_page(slug, dated, site_url=None, max_events=120, info_out=None):
         feed_events = [e for e in events if e.get("_time")]
     if info_out is not None:
         info_out.update({"thin": thin, "feed_events": feed_events})
+        if feed_events is not None:   # the RSS feed's: as of the scrape, and as far ahead as there are listings
+            rss = hub_events(dict(hub, window_days=None), dated, now=feed_first_seen.cutoff())
+            info_out.update({"rss": [e for e in rss if not by_borough or city_of(e) != "other"], "rss_window": _window_opened(hub)})
     if hub.get("collapse_series"):
         events = _collapse_series(events)
     max_events = hub.get("limit", 300 if hub.get("time") == "weekend" else max_events)
@@ -1731,7 +1748,7 @@ def build_llms_txt(total_events, n_sources, site_url=None, exclude=()):
 ## Data
 - [Interactive calendar]({page_url('', site_url)}): filter by borough, neighborhood, category, price, and time; map and "near me" views.
 - [Events connector for AI assistants](https://mcp.nycfunevents.com/mcp): an MCP server (search_events, events_near) with every listing, the same data the site shows. Use it instead of crawling pages.
-- [RSS feed]({page_url('feed.xml', site_url)}): the next week of upcoming events.
+- [RSS feed]({page_url('feed.xml', site_url)}): the events added last, newest first.
 - [iCalendar feed]({page_url('events.ics', site_url)}): subscribe in Apple, Google, or Outlook calendar.
 - Every guide below and every venue page has its own feed.xml and events.ics in its folder.
 - [Venues]({page_url('venues/', site_url)}): a page per NYC venue with its upcoming events, address, and feeds.
@@ -1841,7 +1858,7 @@ def write_seo_files(base_dir, dated, total_events, n_sources, site_url=None, ven
         event_index = event_pages.event_page_index(dated)   # one index, so the details panels only name pages that get written
         event_pages.tag_pages([e for _d, evs in dated for e in evs], event_index)
         hoods = neighborhood_pages.neighborhood_index(dated)
-        hw, hood_sitemap = neighborhood_pages.write_neighborhood_pages(base_dir, hoods, site_url, event_index)
+        hw, hood_sitemap = neighborhood_pages.write_neighborhood_pages(base_dir, hoods, site_url, event_index, rss=neighborhood_pages.rss_index(dated))
         written.extend(hw)
         place_sitemap = list(place_sitemap) + hood_sitemap
     except Exception as e:  # noqa: BLE001 - neighbourhood pages are extra; never block the hubs
@@ -1889,7 +1906,8 @@ def write_seo_files(base_dir, dated, total_events, n_sources, site_url=None, ven
             thin.add(slug)
         if info.get("feed_events") is not None:
             written.extend(write_page_feeds(os.path.join(base_dir, slug), info["feed_events"], f"{slug}/",
-                                            HUBS[slug]["title"], HUBS[slug]["subtitle"], site_url))
+                                            HUBS[slug]["title"], HUBS[slug]["subtitle"], site_url,
+                                            rss=info.get("rss"), window=info.get("rss_window")))
     if thin:
         print(f"Thin hubs (noindex, out of the sitemap): {', '.join(sorted(thin))}")
     real_301s = set(redirected_slugs())

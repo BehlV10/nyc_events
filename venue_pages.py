@@ -30,6 +30,7 @@ from html import escape
 from urllib.parse import quote
 
 import auto_venues
+import feed_first_seen
 import follow_pages
 import hub_theme
 import nyc_geo
@@ -135,7 +136,7 @@ def venue_index(dated, known=None):
     A venue is {"slug", "name", "address", "neighborhood", "city", "lat", "lng", "events"}.
     Each event listed on a venue page is tagged e["_venue_slug"], so the calendar and the guides
     link a venue name to its page only when that page exists and lists the event."""
-    from template import CITY_LABELS, _event_city, listing_sold_out
+    from template import CITY_LABELS, _event_city, listing_sold_out, over_at
     from venues_geo import _pin_of
 
     def page(slug, name, lat, lng, neigh, addr):
@@ -165,6 +166,14 @@ def venue_index(dated, known=None):
         if v:
             v["events"].append(e)
             e["_venue_slug"] = v["slug"]
+    # Over since the scrape: the RSS feed keeps them until the next one, so a rebuild in between doesn't change it
+    now = datetime.now(seo.EASTERN)
+    for e in seo._upcoming(dated, live=True, now=feed_first_seen.cutoff()):
+        if over_at(e) > now or e.get("film_only") or (e.get("category") or "") in _SKIP_CATEGORIES or listing_sold_out(e):
+            continue
+        hit = _pin_of(e)
+        if hit and venue_slug(hit[0]) in out:
+            out[venue_slug(hit[0])].setdefault("just_over", []).append(e)
     for spot in auto_venues.find(unplaced, known):
         pin = spot.get("pin")
         if pin:
@@ -882,7 +891,8 @@ def write_venue_pages(base_dir, venues, site_url=None, keep=()):
         written.append(path)
         if not v.get("auto"):   # there are many of them, and a deploy has room for so many files
             written.extend(write_page_feeds(d, v["events"], f"venues/{slug}/", v["name"],
-                                            f"Upcoming events at {v['name']}, New York.", site_url))
+                                            f"Upcoming events at {v['name']}, New York.", site_url,
+                                            rss=v["events"] + v.get("just_over", []), rss_description=f"Events just added at {v['name']}, New York."))
         if not is_thin_venue(v):
             sitemap.append((f"venues/{slug}/", "daily", "0.6"))
     return written, sitemap

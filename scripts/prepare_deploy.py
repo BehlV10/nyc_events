@@ -48,6 +48,7 @@ PRIVATE_FILES = [
     "*venue_checks.json",
     "posh_snapshot.json",
     "studio_classes.json",
+    "feed_first_seen.json",
     "dj_genres.json",
     "sf_home_snapshot.json",
     "serpapi_showtimes.json",

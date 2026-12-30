@@ -12,6 +12,7 @@ __pycache__/
 # Generated on every export and deployed with the Pages artifact (not committed, so refreshed
 # OG images and landing pages don't pile up in git history). See seo.py / export_*.py.
 /feed.xml
+/feed_first_seen.json
 /events.ics
 /sitemap.xml
 /sitemap-*.xml

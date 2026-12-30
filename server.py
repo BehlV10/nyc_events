@@ -294,8 +294,17 @@ def export_html(dest="index.html", source_json="events.json"):
         data["weather"] = fetch_nyc_weather()
     if "luckyseat" not in data or not data.get("luckyseat"):
         data["luckyseat"] = fetch_luckyseat_nyc()
+    import feed_first_seen
+    seen_path = os.path.join(os.path.dirname(os.path.abspath(dest)), feed_first_seen.FILE)
+    feed_first_seen.begin(data.get("generated_at"), seen_path)
     ctx = {}
     html, deferred_files = render_page(data, split_deferred=True, context_out=ctx)
+    if os.environ.get("RECORD_FIRST_SEEN") == "1" and ctx.get("dated") is not None:   # after a scrape (scrape.yml)
+        try:
+            seen = feed_first_seen.record([e for _d, evs in ctx.get("dated_all") or ctx["dated"] for e in evs], seen_path)
+            print(f"wrote {feed_first_seen.FILE}: {len(seen):,} events")
+        except Exception as exc:  # noqa: BLE001 - only the feeds' dates
+            print(f"Warning: failed to save when events were first listed: {exc}")
     with open(dest, "w", encoding="utf-8") as f:
         f.write(html)
     print(f"wrote {dest}: {len(html.encode('utf-8')):,} bytes")

@@ -76,7 +76,11 @@ jobs:
         run: |
           echo "scrape=true" >> "$GITHUB_OUTPUT"
           echo "scrape_sf=true" >> "$GITHUB_OUTPUT"
-          if git fetch -q --depth=1 origin data; then
+          # When each event was first listed (feed_first_seen.py). If the branch can't be read, no dates are recorded: they'd all start over.
+          for i in 1 2 3; do git fetch -q --depth=1 origin data && fetched=1 && break; sleep $((i * 5)); done
+          if [ -n "${fetched:-}" ]; then
+            echo "record_first_seen=1" >> "$GITHUB_OUTPUT"
+            git show FETCH_HEAD:feed_first_seen.json > feed_first_seen.json 2>/dev/null || rm -f feed_first_seen.json
             git show FETCH_HEAD:geocode_cache.json > geocode_cache.json || true
             git show FETCH_HEAD:studio_classes.json > studio_classes.json 2>/dev/null || rm -f studio_classes.json
             if [ "${{ github.event_name }}" = "push" ] && git show FETCH_HEAD:events.json > events.json.snapshot \
@@ -188,6 +192,8 @@ jobs:
       # which ship in the Pages artifact below without being committed.
       - run: python server.py export html index.html
         env:
+          # The RSS feeds date each event by the scrape that first listed it; a rebuild adds none
+          RECORD_FIRST_SEEN: ${{ steps.restore.outputs.scrape == 'true' && steps.restore.outputs.record_first_seen || '' }}
           # Film posters Wikipedia doesn't have (film_posters.py; skipped while unset)
           TMDB_READ_TOKEN: ${{ secrets.TMDB_READ_TOKEN }}
       - run: cp index.html events.html
@@ -224,6 +230,11 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           rm -rf "$RUNNER_TEMP/data" && mkdir -p "$RUNNER_TEMP/data"
           cp events.json geocode_cache.json "$RUNNER_TEMP/data/"
+          # Not restored above (the branch couldn't be read then): keep the branch's copy, which this push would drop
+          if [ ! -s feed_first_seen.json ] && git fetch -q --depth=1 origin data; then
+            git show FETCH_HEAD:feed_first_seen.json > feed_first_seen.json 2>/dev/null || true
+          fi
+          if [ -s feed_first_seen.json ]; then cp feed_first_seen.json "$RUNNER_TEMP/data/"; fi
           if [ -s studio_classes.json ]; then cp studio_classes.json "$RUNNER_TEMP/data/"; fi
           if [ -s sf_events.json ]; then
             cp sf_events.json "$RUNNER_TEMP/data/"

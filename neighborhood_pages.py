@@ -46,6 +46,7 @@ import event_pages
 import event_panel
 import guide_hubs
 import event_rank
+import feed_first_seen
 import follow_pages
 import nyc_geo
 import seo
@@ -390,6 +391,20 @@ def neighborhood_index(dated, days=NEIGHBORHOOD_DAYS):
             for other in slugs:
                 if other != slug:
                     n["near"][other] = n["near"].get(other, 0) + 1
+    return out
+
+
+def rss_index(dated):
+    """{slug: events} for the RSS feeds: the page's kind of events, but every one ahead, not just this week's, so a show
+    comes up when it's announced. As of the last scrape (feed_first_seen.cutoff)."""
+    from template import listing_sold_out
+
+    out = {}
+    for e in seo._upcoming(dated, live=True, now=feed_first_seen.cutoff()):
+        if e.get("film_only") or (e.get("category") or "") in _SKIP_CATEGORIES or listing_sold_out(e):
+            continue
+        for slug in areas_of(e):
+            out.setdefault(slug, []).append(e)
     return out
 
 
@@ -886,9 +901,10 @@ def menu_payload(hoods):
     return sorted(by.items(), key=lambda kv: order.index(kv[0]) if kv[0] in order else len(order))
 
 
-def write_neighborhood_pages(base_dir, hoods, site_url=None, pages=None):
+def write_neighborhood_pages(base_dir, hoods, site_url=None, pages=None, rss=None):
     """Write /neighborhoods/ and every neighbourhood's page + feeds. Returns (files written, sitemap rows).
-    pages: event_pages.event_page_index, so each listing knows the event page its details come from."""
+    pages: event_pages.event_page_index, so each listing knows the event page its details come from.
+    rss: rss_index, what the RSS feeds pick from (else the page's own events)."""
     import neighborhood_themes
     import neighborhood_v2
     from export_feeds import write_page_feeds
@@ -952,7 +968,8 @@ def write_neighborhood_pages(base_dir, hoods, site_url=None, pages=None):
             json.dump(page_rows(n), f, ensure_ascii=False, separators=(",", ":"))
         written.append(path)
         written.extend(write_page_feeds(d, n["events"], f"neighborhoods/{slug}/", h["name"],
-                                        f"This week's events in {h['name']}, New York.", site_url))
+                                        f"This week's events in {h['name']}, New York.", site_url,
+                                        rss=(rss or {}).get(slug), rss_description=f"Events just added in {h['name']}, New York."))
         if not is_thin_neighborhood(n):
             sitemap.append((f"neighborhoods/{slug}/", "daily", "0.7"))
     return written, sitemap
