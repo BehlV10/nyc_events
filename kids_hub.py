@@ -113,11 +113,7 @@ def _kid_tags(e):
 
 _KID_AGE_PILL = {"baby": "Babies (0–1)", "toddler": "Toddlers (1–3)", "preschool": "Preschool (3–5)", "bigkid": "Kids (5–12)", "family": "All ages"}
 
-_KIDS_FONTS = (
-    '<link rel="preconnect" href="https://fonts.googleapis.com">'
-    '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
-    '<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">'
-)
+_KIDS_FONTS = ""   # these pages use the same type as the rest of the site
 
 _KIDS_HERO_ART = """<svg class="kids-hero-art" viewBox="0 0 900 220" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
   <defs><linearGradient id="kh-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe5fb"/><stop offset="1" stop-color="#e6f5fd"/></linearGradient></defs>
@@ -140,7 +136,7 @@ _KIDS_HERO_ART = """<svg class="kids-hero-art" viewBox="0 0 900 220" aria-hidden
   <g transform="translate(560,40) rotate(12)"><polygon points="0,-34 26,0 0,40 -26,0" fill="#ff8fab"/><line x1="0" y1="-34" x2="0" y2="40" stroke="#fff" stroke-width="3"/><line x1="-26" y1="0" x2="26" y2="0" stroke="#fff" stroke-width="3"/>
     <path d="M0,40 q-14,22 6,38 q18,16 -2,34" stroke="#7a6a9a" stroke-width="2.5" fill="none"/>
     <path d="M-4,66 l-10,-4 l4,10 z M2,96 l-10,-2 l6,9 z" fill="#ffd45c"/></g>
-  <g font-family="Baloo 2, Trebuchet MS, sans-serif" font-weight="800" font-size="34" text-anchor="middle">
+  <g font-family="Barlow Condensed, Trebuchet MS, sans-serif" font-weight="800" font-size="34" text-anchor="middle">
     <g transform="translate(150,172) rotate(-6)"><rect x="-27" y="-27" width="54" height="54" rx="9" fill="#ff9aa2"/><text y="12" fill="#fff">A</text></g>
     <g transform="translate(206,178) rotate(5)"><rect x="-27" y="-27" width="54" height="54" rx="9" fill="#7cc6f5"/><text y="12" fill="#fff">B</text></g>
     <g transform="translate(178,124) rotate(-2)"><rect x="-27" y="-27" width="54" height="54" rx="9" fill="#8fd6a8"/><text y="12" fill="#fff">C</text></g>
@@ -155,14 +151,12 @@ _KIDS_CSS = """
     --bg: #fbf6ec; --card: #ffffff; --card-hover: #ffffff; --fg: #3a3550; --muted: #7c7590;
     --accent: #2f86c8; --border: #efe4d2; --green: #2f9e5b; --sky: #d6eefc; --sky-deep: #8fcdf0;
     background: #fbf6ec radial-gradient(#efe2cc 1.2px, transparent 1.4px) 0 0 / 22px 22px;
-    font-family: "Nunito", "Avenir Next Rounded", "Avenir Next", "Trebuchet MS", system-ui, sans-serif;
   }
   .kids-hub h1, .kids-hub h2, .kids-hub h3, .kids-hub .logo, .kids-hub .kid-chip, .kids-hub .cta-btn {
-    font-family: "Baloo 2", "Avenir Next Rounded", "Trebuchet MS", system-ui, sans-serif;
+    font-family: var(--head);
   }
   .kids-hub header {
-    background: #ffffffd9;
-    backdrop-filter: blur(8px);
+    background: #ffffff;
     border-bottom: 2px dashed #e7d8bf;
     position: sticky;
     top: env(safe-area-inset-top, 0px);
@@ -243,8 +237,6 @@ _KIDS_CSS = """
     font-size: 15px;
     font-weight: 800;
     color: #2b5d86;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
     margin: 0;
   }
   .kid-reset-btn {
@@ -264,8 +256,6 @@ _KIDS_CSS = """
     font-size: 12px;
     font-weight: 800;
     color: #7c7590;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
   }
   .kid-select {
     appearance: none;
@@ -314,7 +304,6 @@ _KIDS_CSS = """
     margin-bottom: 18px;
     background: #ffffff;
     border: 1px solid #efe4d2;
-    border-left: 4px solid var(--city-color, #2f86c8);
     border-radius: 16px;
     padding: 14px 16px;
     box-shadow: 0 3px 0 #ede1cd;
@@ -340,8 +329,6 @@ _KIDS_CSS = """
     color: var(--city-color);
     font-size: 13px;
     font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
   }
   .kid-city-pill .city-dot {
     width: 9px;
@@ -385,7 +372,7 @@ _KIDS_CSS = """
   .kid-card-main { min-width: 0; flex: 1; }
   .hub-card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; }
   .kids-hub .hub-date { color: #2f86c8; font-size: 13px; font-weight: 800; letter-spacing: 0.02em; }
-  .kids-hub .hub-title { font-family: "Nunito", system-ui, sans-serif; font-weight: 800; font-size: 16px; margin: 0 0 6px; line-height: 1.3; }
+  .kids-hub .hub-title { font-weight: 800; font-size: 16px; margin: 0 0 6px; line-height: 1.3; }
   .kids-hub .hub-title a { color: #3a3550; text-decoration: none; }
   .kids-hub .hub-title a:hover { color: #2f86c8; text-decoration: underline; }
   .kids-hub .hub-meta { display: flex; gap: 6px; color: var(--muted); flex-wrap: wrap; font-size: 13px; }
@@ -393,12 +380,12 @@ _KIDS_CSS = """
   .kids-hub .hub-venue-link:hover { color: #2f86c8; border-bottom-color: #2f86c8; }
   .kids-hub .hub-desc { color: #6f6884; font-size: 13px; margin: 6px 0 0; overflow-wrap: anywhere; }
   .kid-ages { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
-  .kid-age { font-size: 11.5px; font-weight: 800; padding: 1px 9px; border-radius: 999px; background: #fff4dc; color: #9a6b24; border: 1px solid #f3dfb3; }
+  .kid-age { font-size: 12px; font-weight: 800; padding: 1px 9px; border-radius: 999px; background: #fff4dc; color: #9a6b24; border: 1px solid #f3dfb3; }
   .kids-hub .badge-free {
     display: inline-flex; align-items: center; background: #e8f5e9; color: #1b5e20;
-    border: 1.5px solid #66bb6a; border-radius: 999px; padding: 1px 9px; font-size: 11.5px; font-weight: 800;
+    border: 1.5px solid #66bb6a; border-radius: 999px; padding: 1px 9px; font-size: 12px; font-weight: 800;
   }
-  .kids-hub .badge-price { background: #f4efe6; color: #6f6884; font-size: 11.5px; padding: 1px 8px; border-radius: 999px; font-weight: 700; }
+  .kids-hub .badge-price { background: #f4efe6; color: #6f6884; font-size: 12px; padding: 1px 8px; border-radius: 999px; font-weight: 700; }
   .kid-k-story { --band: #fff1b8; } .kid-k-music { --band: #e7dcff; } .kid-k-nature { --band: #d4f3e1; }
   .kid-k-make { --band: #ffe0cf; } .kid-k-show { --band: #ffd6e6; } .kid-k-play { --band: #d6eefc; } .kid-k-other { --band: #f1e6d4; }
   .kids-hub .no-hub-events { text-align: center; color: var(--muted); font-size: 16px; padding: 30px 0; }
@@ -649,8 +636,8 @@ def render_body(events, city_of, is_free, query, title, subtitle, city_labels):
       <h1>{escape(title)} <small>Manhattan · Brooklyn · Queens · The Bronx · Staten Island</small></h1>
       <p>{escape(subtitle)}</p>
       <div class="kids-hero-bar">
-        <div class="kids-stats"><span class="kids-stat">{n_cards} activities in the next {len(by_day)} days</span><span class="kids-stat">{free} free</span><span class="kids-stat">{len(places)} places</span><a href="../summer-camps/" class="kids-stat" style="text-decoration:none;background:#e2f3e6;color:#14532d;">NYC Summer Camps →</a></div>
-        <a href="../{query}" class="cta-btn">Full calendar →</a>
+        <div class="kids-stats"><span class="kids-stat">{n_cards} activities in the next {len(by_day)} days</span><span class="kids-stat">{free} free</span><span class="kids-stat">{len(places)} places</span><a href="../summer-camps/" class="kids-stat" style="text-decoration:none;background:#e2f3e6;color:#14532d;">NYC Summer Camps</a></div>
+        <a href="../{query}" class="cta-btn">Full calendar</a>
       </div>
     </div>
   </div>"""

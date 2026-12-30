@@ -142,7 +142,7 @@ SF_HUBS = {
         "icon": "bag",
     },
     "dance": {
-        "title": "Social Dance in SF Bay Area — Salsa, Bachata, Swing & Tango",
+        "title": "Social Dance in SF Bay Area: Salsa, Bachata, Swing & Tango",
         "matcher": "dance",
         "subtitle": "Salsa, bachata, swing, lindy hop, tango, contra, and social dance nights across San Francisco, Oakland, Berkeley, and the South Bay.",
         "badge": "SOCIAL DANCE",
@@ -228,7 +228,7 @@ SF_HUBS = {
     "sf-city": {
         "title": "San Francisco Events Calendar",
         "region": "sf",
-        "subtitle": "Concerts, nightlife, comedy, film, museums, and neighborhood happenings across San Francisco — from the Mission and SoMa to North Beach and Golden Gate Park.",
+        "subtitle": "Concerts, nightlife, comedy, film, museums, and neighborhood happenings across San Francisco, from the Mission and SoMa to North Beach and Golden Gate Park.",
         "badge": "SAN FRANCISCO",
         "query": "#city=sf",
         "group": "region",
@@ -680,7 +680,7 @@ def build_sf_meta_tags(title, description, path, site_url=None):
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="{SF_SITE_NAME} — live San Francisco Bay Area event calendar">
+<meta property="og:image:alt" content="{SF_SITE_NAME}: live San Francisco Bay Area event calendar">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{t}">
 <meta name="twitter:description" content="{d}">
@@ -704,7 +704,7 @@ def _sf_event_schema(e, site_url):
     place = {"@type": "Place", "name": venue, "address": address}
     if e.get("lat") is not None and e.get("lng") is not None:
         place["geo"] = {"@type": "GeoCoordinates", "latitude": e["lat"], "longitude": e["lng"]}
-    url = e.get("url") or seo.page_url(f"{SF_PATH_PREFIX}/", site_url)
+    url = seo.schema_url(e.get("url") or e.get("link"), seo.page_url(f"{SF_PATH_PREFIX}/", site_url))
     item = {
         "@type": "Event",
         "name": name,
@@ -912,7 +912,7 @@ def render_sf_hub_page(slug, dated, site_url=None, max_events=120, files_out=Non
     if cards:
         sections.append(f'<div class="grid">{"".join(cards)}</div>')
 
-    body = "\n".join(sections) or "<p>No upcoming listings match right now — the full SF Bay Area calendar has everything.</p>"
+    body = "\n".join(sections) or "<p>No upcoming listings match right now. The full SF Bay Area calendar has everything.</p>"
     more = (
         f"Showing {len(shown):,} of {total_count:,} upcoming listings."
         if total_count > len(shown)
@@ -922,7 +922,7 @@ def render_sf_hub_page(slug, dated, site_url=None, max_events=120, files_out=Non
     hero = f"""<div class="hero sf-photo-hero">
     <h1>{escape(hub['title'])}</h1>
     <p>{escape(hub['subtitle'])}</p>
-    <a class="cta" href="/{SF_PATH_PREFIX}/{hub['query']}">Open the interactive SF calendar &amp; map →</a>
+    <a class="cta" href="/{SF_PATH_PREFIX}/{hub['query']}">Open the interactive SF calendar &amp; map</a>
   </div>"""
     if not hub.get("style"):
         import feature_carousel as fc

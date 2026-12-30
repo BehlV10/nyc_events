@@ -62,7 +62,7 @@ class OnSaleExtractionTests(unittest.TestCase):
             },
         ]
         html = ch._build_onsale_strip(rows, prof, now_utc=now_u)
-        self.assertIn("Going On Sale Soon (1)", html)
+        self.assertIn("Going on sale soon (1)", html)
         self.assertIn("Presale live", html)
         self.assertIn("calendar.google.com/calendar/render", html)
 

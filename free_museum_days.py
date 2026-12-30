@@ -399,7 +399,7 @@ def _any_item_html(name, url, text, links=None):
     if links:
         pills = "".join(
             f'<a class="fm-action{" fm-action-primary" if lk.get("primary") else ""}" '
-            f'href="{escape(lk["url"])}" target="_blank" rel="noopener">{escape(lk["label"])}</a>'
+            f'href="{escape(lk["url"])}" target="_blank" rel="noopener">{escape(lk["label"].removesuffix(" →"))}</a>'
             for lk in links
         )
         link_bar = f'<div class="fm-actions">{pills}</div>'
@@ -480,13 +480,13 @@ def body_html(today, data=None, city="nyc"):
     nxt = entries[0] if entries else None
     next_html = (f'{escape("Today" if nxt["date"] == today else "Tomorrow" if nxt["date"] == today + timedelta(days=1) else nxt["date"].strftime("%a %b %-d"))}'
                  f' · {escape(nxt["museum"])}') if nxt else "—"
-    always_stat = (f'<a class="fm-stat fm-stat-link" href="#any-day"><b>{n_always}</b><span>{"free / PWYW" if has_pwyw else "always free"} any day ↓</span></a>'
+    always_stat = (f'<a class="fm-stat fm-stat-link" href="#any-day"><b>{n_always}</b><span>{"free or pay what you wish, any day" if has_pwyw else "always free, any day"}</span></a>'
                    if n_always else "")
     return f"""<div class="fm-hero">
   <p class="fm-eyebrow">{escape(month_title(today))}</p>
   <h1>Free Museum Days in {escape(cfg["place"])}</h1>
   <p class="fm-lede">Every {kinds} museum day in {escape(cfg["place_long"])}, and who each one is free for.
-  Pick a day on the calendar or select one or more groups below — some need no ID at all, others use {escape(cfg["needs"])}.</p>
+  Pick a day on the calendar or select one or more groups below. Some need no ID at all, others use {escape(cfg["needs"])}.</p>
   <div class="fm-stats">
     <div class="fm-stat"><b class="fm-n-days">{n_days}</b><span>days with free hours</span></div>
     <div class="fm-stat"><b class="fm-n-places">{n_places}</b><span>dated places</span></div>
@@ -517,7 +517,7 @@ def body_html(today, data=None, city="nyc"):
   <section id="any-day" class="fm-anyday">
     <div class="fm-anyday-head">
       <h2>{"Free or pay-what-you-wish" if has_pwyw else "Free"} year-round, any open day</h2>
-      <p class="fm-lede">No special date to wait for — these museums are always {"free or pay-what-you-wish" if has_pwyw else "free"} whenever they're open.</p>
+      <p class="fm-lede">No special date to wait for: these museums are always {"free or pay-what-you-wish" if has_pwyw else "free"} whenever they're open.</p>
     </div>
     {any_day_html(any_groups, cfg["audiences"], program_links, has_pwyw)}
   </section>
@@ -541,42 +541,27 @@ def teaser_html(today, days=7, limit=6, data=None, city="nyc"):
                   for e in entries[:limit])
     return (f'<aside class="fm-teaser" data-foldbox="museums"><div class="fm-teaser-head fold-head"><h2>Free museum days this week</h2>'
             f'{hub_theme.fold_button("free museum days", shut=True)}</div><ul>{lis}</ul>'
-            f'<a class="fm-teaser-all" href="../{SLUG}/">All free museum days, by who gets in free →</a></aside>')
+            f'<a class="fm-teaser-all" href="../{SLUG}/">All free museum days, by who gets in free</a></aside>')
 
 
 CSS = """
   .fm-main { max-width: 1120px; margin: 0 auto; padding: 18px 18px 56px; }
-  .fm-hero { margin: 8px 0 10px; padding: 30px 30px 26px; border-radius: 24px; color: #fff; position: relative; overflow: hidden;
-             box-shadow: 0 18px 42px -18px rgba(38, 32, 88, .48);
-             background: radial-gradient(110% 130% at 100% 0%, rgba(246, 179, 101, .92) 0%, rgba(246, 179, 101, 0) 54%),
-                         radial-gradient(90% 120% at 0% 100%, rgba(56, 198, 160, .82) 0%, rgba(56, 198, 160, 0) 58%),
-                         linear-gradient(135deg, #1f2259 0%, #4b3286 52%, #6d3a97 100%); }
-  .fm-hero::before { content: ""; position: absolute; inset: 0; pointer-events: none;
-                     background-image: radial-gradient(rgba(255,255,255,.12) 1px, transparent 1px);
-                     background-size: 22px 22px; mask-image: linear-gradient(135deg, rgba(0,0,0,.35), transparent 65%); }
-  .fm-hero::after { content: ""; position: absolute; right: -48px; top: -48px; width: 240px; height: 240px; border-radius: 50%;
-                    border: 30px solid rgba(255,255,255,.08); pointer-events: none; }
-  .fm-eyebrow { margin: 0 0 8px; font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; opacity: .92;
-                display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px;
-                background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.2); }
-  .fm-hero h1 { font-size: clamp(1.8rem, 4.4vw, 2.75rem); line-height: 1.08; margin: 4px 0 10px; color: #fff; letter-spacing: -.02em; }
-  .fm-hero .fm-lede { color: rgba(255,255,255,.92); max-width: 660px; margin: 0; font-size: 1.02rem; }
+  .fm-hero { margin: 6px 0 12px; padding: 22px 22px 20px; border-radius: 14px; background: var(--card); }
+  .fm-eyebrow { margin: 0 0 4px; font-size: 13px; font-weight: 600; color: var(--muted); }
+  .fm-hero h1 { margin: 0 0 8px; }
+  .fm-hero .fm-lede { max-width: 660px; margin: 0; }
   .fm-lede { color: var(--muted); font-size: 1.01rem; line-height: 1.55; }
-  .fm-stats { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; position: relative; z-index: 1; }
-  .fm-stat { background: rgba(16, 18, 48, .28); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
-             border: 1px solid rgba(255,255,255,.26); border-radius: 16px; padding: 10px 15px; min-width: 104px;
-             color: #fff; text-decoration: none; transition: transform .15s, background .15s; }
-  a.fm-stat-link:hover { transform: translateY(-2px); background: rgba(16, 18, 48, .42); }
-  .fm-stat b { display: block; font-size: 22px; line-height: 1.1; font-weight: 800; }
-  .fm-stat-next b { font-size: 15px; padding-top: 4px; }
-  .fm-stat span { font-size: 12px; opacity: .88; display: block; margin-top: 2px; }
-  .fm-picker { position: sticky; top: 0; z-index: 8; background: color-mix(in srgb, var(--bg) 88%, transparent);
-               backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  .fm-stats { display: flex; flex-wrap: wrap; gap: 6px 28px; margin-top: 14px; }
+  .fm-stat { color: var(--fg); text-decoration: none; min-height: 44px; }
+  a.fm-stat-link:hover span { text-decoration: underline; }
+  .fm-stat b { display: block; font-size: 22px; line-height: 1.2; font-weight: 700; }
+  .fm-stat-next b { font-size: 16px; line-height: 26px; }
+  .fm-stat span { font-size: 13px; color: var(--muted); }
+  .fm-picker { position: sticky; top: 0; z-index: 8; background: var(--bg);
                border-bottom: 1px solid var(--border); padding: 11px 0 10px; margin: 6px 0 0;
                display: flex; align-items: flex-start; gap: 12px; }
-  .fm-picker-label { padding-top: 4px; font-weight: 800; font-size: 12px; white-space: nowrap; color: var(--muted);
-                     text-transform: uppercase; letter-spacing: .06em; line-height: 1.25; }
-  .fm-picker-label small { display: block; font-size: 10.5px; font-weight: 600; text-transform: none; letter-spacing: 0; opacity: .8; }
+  .fm-picker-label { padding-top: 4px; font-weight: 800; font-size: 12px; white-space: nowrap; color: var(--muted);line-height: 1.25; }
+  .fm-picker-label small { display: block; font-size: 12px; font-weight: 600; text-transform: none; letter-spacing: 0; opacity: .8; }
   .fm-chips { display: flex; flex-wrap: wrap; gap: 6px; }
   .fm-chip { display: inline-flex; align-items: center; gap: 6px; padding: 7px 13px 7px 10px; border-radius: 999px;
              border: 1px solid var(--border); background: var(--card); color: var(--fg); font: inherit; font-size: 13.5px;
@@ -593,16 +578,15 @@ CSS = """
   .fm-boro-btn:hover { border-color: var(--accent); }
   .fm-boro-btn.active { background: var(--fg); color: var(--bg); border-color: var(--fg); font-weight: 700; }
   .fm-lists { display: grid; gap: 12px; min-width: 0; }
-  .fm-boro-h { margin: 0 0 6px 2px; font-size: 11.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); }
-  .fm-every { padding: 9px 13px; border-left-width: 3px; }
+  .fm-boro-h { margin: 0 0 6px 2px; font-size: 12px; font-weight: 800; color: var(--muted); }
+  .fm-every { padding: 9px 13px; }
   .fm-every .fm-body h4 { font-size: 14.5px; }
   .fm-every-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-top: 3px; }
   .fm-every-row .fm-area { margin: 0; }
   .fm-layout { display: grid; grid-template-columns: 282px minmax(0, 1fr); gap: 30px; align-items: start; margin-top: 18px; }
   .fm-side { position: sticky; top: 68px; }
-  .fm-datebar { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 12px 13px; margin-bottom: 12px;
-                box-shadow: 0 4px 16px rgba(0,0,0,.04); }
-  .fm-datebar-label { display: block; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .05em;
+  .fm-datebar { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 12px 13px; margin-bottom: 12px; }
+  .fm-datebar-label { display: block; font-size: 12px; font-weight: 800; 
                       color: var(--muted); margin-bottom: 7px; }
   .fm-datebar-controls { display: flex; gap: 6px; align-items: center; }
   .fm-date-input { flex: 1; min-width: 0; font: inherit; font-size: 13.5px; font-weight: 600; padding: 6px 9px;
@@ -612,13 +596,12 @@ CSS = """
                    border: 1px solid var(--border); background: var(--bg); color: var(--fg); cursor: pointer; }
   .fm-date-clear:hover { border-color: var(--accent); }
   .fm-grids { display: grid; gap: 12px; }
-  .fm-gmonth { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 13px 13px 11px;
-               box-shadow: 0 4px 16px rgba(0,0,0,.04); }
+  .fm-gmonth { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 13px 13px 11px; }
   .fm-gmonth-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 9px; }
   .fm-gmonth h3 { margin: 0; font-size: 14.5px; font-weight: 800; letter-spacing: -.01em; }
-  .fm-gmonth-cnt { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+  .fm-gmonth-cnt { font-size: 12px; color: var(--muted); font-weight: 600; }
   .fm-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; font-size: 12.5px; }
-  .fm-g-dow { color: var(--muted); font-size: 10.5px; font-weight: 700; padding-bottom: 3px; }
+  .fm-g-dow { color: var(--muted); font-size: 12px; font-weight: 700; padding-bottom: 3px; }
   .fm-g { display: grid; place-items: center; aspect-ratio: 1; border-radius: 9px; color: var(--muted); text-decoration: none;
           border: 0; background: transparent; font: inherit; padding: 0; position: relative; }
   .fm-g-past { opacity: .35; }
@@ -631,16 +614,16 @@ CSS = """
   .fm-g-on.fm-g-today { color: #fff; box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent); }
   .fm-g-on.fm-g-off { background: transparent; color: var(--muted); font-weight: 400; box-shadow: none; }
   .fm-g-selected, a.fm-g-on.fm-g-selected, button.fm-g-any.fm-g-selected {
-    background: var(--accent, #5b46e8) !important; color: #fff !important; opacity: 1 !important; font-weight: 800;
-    box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--accent, #5b46e8) !important; transform: scale(1.06); }
-  .fm-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 11.5px; color: var(--muted); margin: 10px 4px 0; }
+    background: var(--accent) !important; color: #fff !important; opacity: 1 !important; font-weight: 800;
+    box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--accent) !important; transform: scale(1.06); }
+  .fm-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 12px; color: var(--muted); margin: 10px 4px 0; }
   .fm-legend span { display: inline-flex; align-items: center; gap: 5px; }
   .fm-dot { width: 11px; height: 11px; border-radius: 4px; display: inline-block; }
   .fm-dot-on { background: #1f8a4c; }
   .fm-dot-busy { background: #136f3a; box-shadow: inset 0 -2px 0 rgba(255,255,255,.4); }
-  .fm-dot-sel { background: var(--accent, #5b46e8); }
+  .fm-dot-sel { background: var(--accent); }
   .fm-always-top { margin-bottom: 16px; border-radius: 16px; background: var(--card); border: 1px solid var(--border);
-                   border-left: 4px solid #1f8a4c; box-shadow: 0 4px 16px rgba(0,0,0,.04); overflow: hidden; }
+             overflow: hidden; }
   .fm-always-top summary { list-style: none; cursor: pointer; padding: 12px 16px; display: flex; align-items: center;
                            justify-content: space-between; gap: 10px; font-size: 14.5px; }
   .fm-always-top summary::-webkit-details-marker { display: none; }
@@ -651,8 +634,8 @@ CSS = """
   .fm-always-top-list { border-top: 1px solid var(--border); columns: 2 260px; column-gap: 0; }
   .fm-always-top-list li { break-inside: avoid; }
   .fm-spotlight { margin-bottom: 18px; padding: 16px 18px; border-radius: 18px;
-                  background: color-mix(in srgb, var(--accent, #5b46e8) 8%, var(--card));
-                  border: 1px solid color-mix(in srgb, var(--accent, #5b46e8) 32%, var(--border)); }
+                  background: color-mix(in srgb, var(--accent) 8%, var(--card));
+                  border: 1px solid color-mix(in srgb, var(--accent) 32%, var(--border)); }
   .fm-spot-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
   .fm-spot-title { margin: 0; font-size: 18px; font-weight: 800; display: flex; align-items: center; gap: 7px; }
   .fm-spot-actions { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -663,8 +646,8 @@ CSS = """
   .fm-spot-cards { display: grid; gap: 12px; }
   .fm-spot-cards .fm-any { margin: 0; }
   .fm-day-banner { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px;
-                   margin-bottom: 14px; border-radius: 16px; background: color-mix(in srgb, var(--accent, #5b46e8) 12%, var(--card));
-                   border: 1px solid color-mix(in srgb, var(--accent, #5b46e8) 38%, var(--border)); }
+                   margin-bottom: 14px; border-radius: 16px; background: color-mix(in srgb, var(--accent) 12%, var(--card));
+                   border: 1px solid color-mix(in srgb, var(--accent) 38%, var(--border)); }
   .fm-day-banner-title { font-size: 15.5px; color: var(--fg); }
   .fm-day-banner-sub { font-size: 13.5px; color: var(--muted); margin-left: 6px; }
   .fm-day-banner-clear { flex: 0 0 auto; font: inherit; font-size: 13px; font-weight: 700; padding: 6px 12px; border-radius: 999px;
@@ -673,17 +656,16 @@ CSS = """
   .fm-empty { padding: 18px 20px; border-radius: 16px; background: var(--card); border: 1px dashed var(--border);
               color: var(--muted); font-size: 15px; line-height: 1.5; margin: 4px 0 18px; }
   .fm-empty a { font-weight: 700; }
-  .fm-mhead { font-size: 27px; margin: 4px 0 8px; letter-spacing: -.015em; }
-  .fm-mhead span { color: var(--muted); font-weight: 500; }
+  .fm-mhead { font-family: var(--head); font-size: 34px; margin: 4px 0 8px; letter-spacing: -.015em; }
+  .fm-mhead span { color: var(--muted); }
   .fm-month + .fm-month .fm-mhead { margin-top: 32px; }
   .fm-day { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 14px; padding: 14px 0; scroll-margin-top: 76px;
             border-top: 1px dashed var(--border); }
   .fm-month .fm-day:first-of-type { border-top: 0; }
   .fm-day:target .fm-lists { box-shadow: 0 0 0 3px var(--accent); }
   .fm-date { margin: 0; display: flex; flex-direction: column; align-items: center; padding: 9px 4px; border-radius: 15px;
-             background: var(--card); border: 1px solid var(--border); position: sticky; top: 74px; text-align: center; align-self: start;
-             box-shadow: 0 3px 10px rgba(0,0,0,.04); }
-  .fm-dow { font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+             background: var(--card); border: 1px solid var(--border); position: sticky; top: 74px; text-align: center; align-self: start; }
+  .fm-dow { font-size: 12px; font-weight: 800; color: var(--muted); }
   .fm-dnum { font-size: 28px; font-weight: 800; line-height: 1.05; }
   .fm-mon { font-size: 12px; color: var(--muted); }
   .fm-today .fm-date { background: var(--fg); border-color: var(--fg); }
@@ -691,10 +673,8 @@ CSS = """
   .fm-list, .fm-anylist { list-style: none; margin: 0; padding: 0; }
   .fm-list { display: grid; gap: 10px; border-radius: 16px; transition: box-shadow .2s; }
   .fm-card { display: flex; gap: 13px; padding: 13px 15px; background: var(--card); border: 1px solid var(--border);
-             border-left: 4px solid var(--green, #1f8a4c); border-radius: 15px;
+             border-radius: 15px;
              transition: transform .14s, box-shadow .14s, border-color .14s; }
-  .fm-card:hover { transform: translateY(-1px); box-shadow: 0 8px 22px rgba(0,0,0,.06); }
-  .fm-k-pwyw { border-left-color: #e09a24; }
   .fm-mono { flex: 0 0 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; font-weight: 800; font-size: 13.5px;
              color: hsl(var(--h) 58% 26%); background: hsl(var(--h) 72% 89%); letter-spacing: .02em; }
   .fm-body { min-width: 0; flex: 1; }
@@ -707,7 +687,7 @@ CSS = """
   .fm-area { display: block; color: var(--muted); font-size: 13px; margin-top: 2px; }
   .fm-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; font-size: 14px; }
   .fm-prog { font-weight: 700; margin-right: 2px; }
-  .fm-kind, .fm-who, .fm-any-tag { font-size: 11.5px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border); white-space: nowrap; }
+  .fm-kind, .fm-who, .fm-any-tag { font-size: 12px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border); white-space: nowrap; }
   .fm-free { background: #1c8047; color: #fff; border-color: transparent; font-weight: 700; }
   .fm-pwyw { background: var(--amber-bg, #fdecc8); color: var(--amber-fg, #7a4b00); border-color: transparent; font-weight: 700; }
   .fm-line { display: block; color: var(--muted); font-size: 13.8px; line-height: 1.48; margin: 5px 0 0; }
@@ -716,8 +696,7 @@ CSS = """
   .fm-anyday-head .fm-lede { margin: 0; }
   .fm-anygrid { columns: 2 340px; column-gap: 18px; margin-top: 18px; }
   .fm-any { break-inside: avoid; margin: 0 0 18px; background: var(--card); border: 1px solid var(--border); border-radius: 18px;
-            padding: 8px 0 4px; box-shadow: 0 4px 16px rgba(0,0,0,.04); }
-  .fm-any-everyone { border-top: 3px solid #1f8a4c; }
+            padding: 8px 0 4px; }
   .fm-any h3 { display: flex; align-items: center; gap: 8px; font-size: 16px; margin: 6px 16px 6px; }
   .fm-any-ico { font-size: 18px; }
   .fm-count { margin-left: auto; font-size: 12px; color: var(--muted); font-weight: 700; background: var(--bg);
@@ -744,14 +723,14 @@ CSS = """
   }
   @media (max-width: 560px) {
     .fm-main { padding: 12px 14px 44px; }
-    .fm-hero { padding: 20px 18px 18px; border-radius: 20px; }
+    .fm-hero { padding: 18px 16px 16px; }
     .fm-hero .fm-lede { font-size: .95rem; line-height: 1.45; }
     .fm-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 14px; }
     .fm-stat-next { grid-column: 1 / -1; }
     .fm-stat { padding: 8px 11px; min-width: 0; }
     .fm-stat b { font-size: 18px; }
     .fm-stat-next b { font-size: 14px; padding-top: 2px; }
-    .fm-stat span { font-size: 11px; }
+    .fm-stat span { font-size: 12px; }
     .fm-picker { margin-left: -14px; margin-right: -14px; padding: 9px 14px; }
     .fm-picker-label { display: none; }
     .fm-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
@@ -867,7 +846,7 @@ _JS_TEMPLATE = r"""<script>
     head.className = 'fm-spot-head';
     var h = document.createElement('h2');
     h.className = 'fm-spot-title';
-    h.textContent = labels.join(' + ') + ' — free every day';
+    h.textContent = labels.join(' + ') + ': free every day';
     head.appendChild(h);
     var actions = document.createElement('div');
     actions.className = 'fm-spot-actions';

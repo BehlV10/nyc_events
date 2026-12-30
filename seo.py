@@ -17,7 +17,7 @@ import os
 import re
 from datetime import datetime, timedelta, timezone
 from html import escape
-from urllib.parse import quote
+from urllib.parse import quote, urlsplit, urlunsplit
 
 import camps
 import camps_hub
@@ -25,6 +25,7 @@ import comedy_hub
 import dance_hub
 import genre_hubs
 import guide_hubs
+import guide_look
 import film_hub
 import follow_pages
 import holiday_hub
@@ -95,7 +96,7 @@ def build_seo_meta_tags(title=None, description=None, path="", image_path="og-im
 <meta name="description" content="{d}">
 <meta name="robots" content="{robots}">
 <link rel="canonical" href="{escape(canonical)}">
-<link rel="alternate" type="application/rss+xml" title="{escape(feed_title or f'{SITE_NAME} — upcoming events')}" href="{escape(page_url(feed_path, site_url))}">
+<link rel="alternate" type="application/rss+xml" title="{escape(feed_title or f'{SITE_NAME}: upcoming events')}" href="{escape(page_url(feed_path, site_url))}">
 <meta property="og:locale" content="en_US">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="{SITE_NAME}">
@@ -107,7 +108,7 @@ def build_seo_meta_tags(title=None, description=None, path="", image_path="og-im
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="{SITE_NAME} — live New York City event calendar">
+<meta property="og:image:alt" content="{SITE_NAME}: live New York City event calendar">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{t}">
 <meta name="twitter:description" content="{d}">
@@ -147,13 +148,50 @@ def price_and_currency(price):
     return low, m.group("cur") or "USD"
 
 
+_BAD_PCT_RE = re.compile(r"%(?![0-9A-Fa-f]{2})")
+_HOST_RE = re.compile(r"^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$")
+
+
+def schema_url(url, fallback=None):
+    """RFC 3986 ASCII http(s) URL for JSON-LD (`Event.url`, `Offer.url`, etc.), or `fallback`.
+    Percent-encodes non-ASCII, space and unsafe characters without double-encoding valid %XX escapes,
+    and punycode-encodes internationalized hostnames."""
+    if not isinstance(url, str):
+        return fallback
+    raw = url.strip()
+    if not raw or any(ord(c) < 32 or ord(c) == 127 for c in raw):
+        return fallback
+    try:
+        parts = urlsplit(raw)
+        port = parts.port
+    except ValueError:
+        return fallback
+    scheme = parts.scheme.lower()
+    if scheme not in ("http", "https") or not parts.hostname or parts.username or parts.password:
+        return fallback
+    try:
+        host = parts.hostname.rstrip(".").encode("idna").decode("ascii").lower()
+    except UnicodeError:
+        return fallback
+    if not _HOST_RE.match(host):
+        return fallback
+    netloc = f"{host}:{port}" if port else host
+    path = quote(_BAD_PCT_RE.sub("%25", parts.path), safe="/:@!$&'()*+,;=-._~%")
+    query = quote(_BAD_PCT_RE.sub("%25", parts.query), safe="=/?:@!$&'()*+,;=-._~%")
+    fragment = quote(_BAD_PCT_RE.sub("%25", parts.fragment), safe="/?:@!$&'()*+,;=-._~%")
+    return urlunsplit((scheme, netloc, path, query, fragment))
+
+
 def event_offer(e, url):
     """schema.org Offer. price and priceCurrency always go together: "0" for a free event, the cheapest ticket
     when the listing gives a price, and neither when it doesn't."""
     from template import _is_event_free, listing_sold_out
 
     availability = "SoldOut" if listing_sold_out(e) else "InStock"
-    offer = {"@type": "Offer", "url": url, "availability": f"https://schema.org/{availability}"}
+    offer = {"@type": "Offer", "availability": f"https://schema.org/{availability}"}
+    clean = schema_url(url)
+    if clean:
+        offer["url"] = clean
     known = ("0", "USD") if _is_event_free(e) else price_and_currency(e.get("price"))
     if known:
         offer["price"], offer["priceCurrency"] = known
@@ -181,7 +219,7 @@ def event_schema(e, site_url=None):
     place = {"@type": "Place", "name": venue, "address": address}
     if geo:
         place["geo"] = {"@type": "GeoCoordinates", "latitude": geo["lat"], "longitude": geo["lng"]}
-    url = e.get("url") or page_url("", site_url)
+    url = schema_url(e.get("url") or e.get("link"), page_url("", site_url))
     item = {
         "@type": "Event",
         "name": name,
@@ -308,7 +346,7 @@ HUBS = {
     },
     "summer-camps": {
         "title": "Summer Camps in NYC", "style": "camps", "limit": 200,
-        "subtitle": "NYC day and sleepaway camps across Manhattan, Brooklyn, Queens, the Bronx, Staten Island, and the Hudson Valley — with ages, prices, financial aid, and 2027 sign-up dates.",
+        "subtitle": "NYC day and sleepaway camps across Manhattan, Brooklyn, Queens, the Bronx, Staten Island, and the Hudson Valley, with ages, prices, financial aid, and 2027 sign-up dates.",
         "badge": "SUMMER CAMPS", "query": "#cat=Kids+%26+Family",
     },
     "markets-festivals": {
@@ -439,7 +477,7 @@ HUBS = {
         "badge": "MOVIES & FILM", "query": "#cat=Arts+%26+culture&q=film",
     },
     "dance": {
-        "title": "Social Dance in NYC — Salsa, Bachata, Swing & Tango", "niche": "dance",
+        "title": "Social Dance in NYC: Salsa, Bachata, Swing & Tango", "niche": "dance",
         "subtitle": "Salsa, bachata, swing, lindy hop, tango, contra, and social dance nights across New York City.",
         "badge": "SOCIAL DANCE", "query": "#cat=Music+%26+nightlife&q=dance",
     },
@@ -906,8 +944,6 @@ def hub_events(hub, dated, limit=None):
 
 
 _HUB_CSS = """
-  :root { --bg:#0c0e14; --card:#151822; --card-hover:#1c202e; --fg:#eef1f8; --muted:#8e96a8; --accent:#5d9bff;
-          --border:rgba(255,255,255,0.08); --green:#4ade80; --gold:#ffd866; }
   * { box-sizing: border-box; }
   body { margin:0; background:var(--bg); color:var(--fg); line-height:1.5;
          font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; }
@@ -946,7 +982,6 @@ _HUB_CSS = """
   .count { color:var(--muted); font-size:13px; margin-bottom:14px; }
   .cta { display:inline-block; background:var(--accent); color:#0c0e14; padding:10px 20px; border-radius:999px;
          font-weight:700; font-size:14px; text-decoration:none; }
-  h2.day { font-size:13px; text-transform:uppercase; letter-spacing:.08em; color:var(--accent); margin:26px 0 10px; }
   .grid { display:flex; flex-direction:column; gap:8px; }
   .card { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:10px 14px; min-width:0;
           display:grid; grid-template-columns:78px minmax(0,1fr); column-gap:12px; align-items:start; }
@@ -956,7 +991,7 @@ _HUB_CSS = """
   @media (max-width:520px) { .card { grid-template-columns:64px minmax(0,1fr); column-gap:10px; } }
   .card:hover { background:var(--card-hover); }
   .meta { display:flex; justify-content:space-between; gap:8px; font-size:12px; color:var(--muted); }
-  .badge { font-size:11px; padding:1px 8px; border-radius:999px; font-weight:600; white-space:nowrap; }
+  .badge { font-size:12px; padding:1px 8px; border-radius:999px; font-weight:600; white-space:nowrap; }
   .free { background:rgba(74,222,128,.16); color:var(--green); border:1.5px solid var(--green); }
   .price { background:rgba(255,255,255,.08); }
   .card h3 { font-size:15px; margin:0 0 3px; line-height:1.35; overflow-wrap:anywhere; }
@@ -1296,14 +1331,14 @@ def render_hub_page(slug, dated, site_url=None, max_events=120, info_out=None):
             )
         if cards:
             sections.append(f'<div class="grid">{"".join(cards)}</div>')
-    body = "\n".join(sections) or "<p>No upcoming listings match right now — the full calendar has everything.</p>"
+    body = "\n".join(sections) or "<p>No upcoming listings match right now. The full calendar has everything.</p>"
     more = f"Showing {len(shown):,} of {total_count:,} upcoming listings." if total_count > len(shown) else f"{total_count:,} upcoming listings."
 
     hero = f"""<div class="hero">
     <h1>{escape(hub['title'])}</h1>
     <p>{escape(hub['subtitle'])}</p>
-    <a class="cta" href="../{hub['query']}">Open the interactive calendar &amp; map →</a>
-    {f'<a class="cta" href="../{hub["also"][0]}">{escape(hub["also"][1])} →</a>' if hub.get("also") else ""}
+    <a class="cta" href="../{hub['query']}">Open the interactive calendar &amp; map</a>
+    {f'<a class="cta" href="../{hub["also"][0]}">{escape(hub["also"][1])}</a>' if hub.get("also") else ""}
   </div>"""
     extra_head, extra_css, body_tag, filters, foot_js = "", "", "<body>", "", ""
     present = set(re.findall(r'data-city="(\w+)"', "".join(sections)))
@@ -1319,7 +1354,7 @@ def render_hub_page(slug, dated, site_url=None, max_events=120, info_out=None):
         files_out = info_out.setdefault("files", {}) if info_out is not None else None
         hero, filters, body = dance_hub.render_body(events, city_of, _is_event_free, files_out=files_out, limit=max_events, scene=hub.get("scene"))
         extra_head, extra_css, foot_js = dance_hub.HEAD, dance_hub.CSS, dance_hub.JS
-        body_tag = f'<body class="comedy-hub ch-{dance_hub.SLUG}">'
+        body_tag = f'<body class="comedy-hub ch-{dance_hub.SLUG} look">'
     elif hub.get("style") in comedy_hub.PROFILES:  # comedy, music, edm, markets, kids, theater: one layout (comedy_hub.py)
         files_out = info_out.setdefault("files", {}) if info_out is not None else None
         kind = hub["style"]
@@ -1332,9 +1367,7 @@ def render_hub_page(slug, dated, site_url=None, max_events=120, info_out=None):
             events, city_of, _is_event_free, hub["query"], hub["title"], hub["subtitle"], CITY_LABELS,
             files_out=files_out, kind=kind, big_rooms=big_rooms, limit=max_events)
         extra_head, extra_css, foot_js = comedy_hub.COMEDY_HEAD, comedy_hub.COMEDY_CSS, comedy_hub.COMEDY_JS
-        if kind in guide_hubs.SPECS:
-            extra_css += guide_hubs.css(kind)
-        body_tag = f'<body class="comedy-hub ch-{kind}">'
+        body_tag = f'<body class="comedy-hub ch-{kind}{" look" if slug in guide_look.LOOKS else ""}">'
     elif hub.get("style") == "film":
         import film_posters
         try:
@@ -1343,12 +1376,13 @@ def render_hub_page(slug, dated, site_url=None, max_events=120, info_out=None):
             print(f"  Film posters skipped: {err}")
         hero, filters, body = film_hub.render_body(events, city_of, hub["query"], "Film, Indie Movies & 35mm", "", CITY_LABELS)
         extra_head, extra_css, foot_js = film_hub.FILM_FONTS, film_hub.FILM_CSS, film_hub.FILM_JS
-        body_tag = '<body class="film-hub">'
+        body_tag = '<body class="film-hub look">'
     elif hub.get("style") == "holiday":
         hero, filters, body = markets_hub.render_body(events, city_of, _is_event_free, hub["query"], hub["title"], hub["subtitle"], CITY_LABELS,
                                                       holiday=True)
         extra_css, foot_js = markets_hub._MARKETS_CSS, markets_hub._HUB_MARKET_JS
         body_tag = '<body class="markets-hub">'
+    extra_css += guide_look.css(slug, *((".film-hero", ("film-gold", "film-gold-ink", "muted")) if slug == "film" else ()))
     if slug == "theater":
         # Broadway schedules + rush / lottery / SRO / TodayTix (theater_deals.json, refreshed by the build)
         try:
@@ -1558,9 +1592,9 @@ def render_free_museum_days_page(site_url=None, today=None):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 {meta}
 {hub_theme.THEME_HEAD_JS}
-<style>{_HUB_CSS}{hub_theme.BASE_CSS}{fmd.CSS}</style>
+<style>{_HUB_CSS}{hub_theme.BASE_CSS}{fmd.CSS}{guide_look.css(fmd.SLUG, ".fm-hero", ("accent", "on-accent", "muted"))}</style>
 </head>
-<body>
+<body class="look">
 <header>
   <a href="../" class="logo"><span>NYC</span> Fun Events</a>
   <nav class="hub-nav">
@@ -1726,7 +1760,7 @@ def build_llms_txt(total_events, n_sources, site_url=None, exclude=()):
                      for s, h in HUBS.items() if s not in exclude)
     return f"""# {SITE_NAME}
 
-> Independent, ad-free live calendar of {_rounded_count(total_events)} upcoming New York City events — concerts, DJ nights, comedy, theater, run clubs, hikes, meetups, and free events across all five boroughs — aggregated from {n_sources}+ venue calendars and community feeds and refreshed twice a day. Listings link to the venue's or organizer's own page.
+> Independent, ad-free live calendar of {_rounded_count(total_events)} upcoming New York City events: concerts, DJ nights, comedy, theater, run clubs, hikes, meetups, and free events across all five boroughs — aggregated from {n_sources}+ venue calendars and community feeds and refreshed twice a day. Listings link to the venue's or organizer's own page.
 
 ## Data
 - [Interactive calendar]({page_url('', site_url)}): filter by borough, neighborhood, category, price, and time; map and "near me" views.

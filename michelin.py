@@ -57,20 +57,19 @@ _CUISINE_BUCKETS = (
 CSS = """
 body.ch-michelin { --r-bib:#0b7a45; --r-bib-t:#5fd39a; --r-past:#9a5200; --r-past-t:#f0b26a; --r-starred:#c8193c; --r-famous:#1b3fae; --r-starred-t:#ff8098; --r-famous-t:#7ab5ff; --r-area-stroke:#5fd39a; }
 html[data-theme="light"] body.ch-michelin { --r-bib-t:#08683a; --r-past-t:#854600; --r-starred-t:#b01533; --r-famous-t:#175eb3; --r-area-stroke:#0b7a45; }
-.ch-michelin .ch-hero { background:radial-gradient(ellipse 75% 95% at 50% 0%, rgba(11,122,69,.36) 0%, rgba(200,25,60,.12) 48%, #0c0e14 100%); }
 .ch-michelin .dp-map-shell { position:relative; margin:0; }
 .ch-michelin .dp-map { height:480px; margin:0; }
 .ch-michelin .r-split { margin-top:10px; }
 .ch-michelin .r-map-pane { margin-bottom:8px; }
 .ch-michelin .r-top-areas { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:6px 0 10px; }
-.ch-michelin .r-top-areas-lbl { font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; color:var(--c-muted); margin-right:4px; }
+.ch-michelin .r-top-areas-lbl { font-size:12px; font-weight:700; color:var(--c-muted); margin-right:4px; }
 .ch-michelin .r-area-pill { display:inline-flex; align-items:center; gap:5px; padding:5px 10px; border-radius:999px; border:1px solid var(--c-border); background:var(--c-surface); color:var(--c-fg); font:600 12.5px/1.2 inherit; cursor:pointer; transition:border-color .12s ease, background .12s ease; }
-.ch-michelin .r-area-pill span { font-size:11.5px; color:var(--c-muted); font-weight:600; }
+.ch-michelin .r-area-pill span { font-size:12px; color:var(--c-muted); font-weight:600; }
 .ch-michelin .r-area-pill:hover { border-color:var(--r-bib-t); }
 .ch-michelin .r-area-pill[aria-pressed="true"] { background:var(--r-bib); border-color:var(--r-bib); color:#fff; }
 .ch-michelin .r-area-pill[aria-pressed="true"] span { color:rgba(255,255,255,.85); }
 .ch-michelin .r-area-hud { position:absolute; top:12px; right:12px; z-index:450; display:flex; align-items:center; flex-wrap:wrap; gap:8px; max-width:calc(100% - 70px);
-  padding:8px 12px; border-radius:10px; background:rgba(15,18,26,.92); color:#fff; border:1px solid rgba(255,255,255,.16); backdrop-filter:blur(8px);
+  padding:8px 12px; border-radius:10px; background:rgba(15,18,26,.92); color:#fff; border:1px solid rgba(255,255,255,.16);
   font-size:13px; box-shadow:0 6px 20px rgba(0,0,0,.35); }
 html[data-theme="light"] .ch-michelin .r-area-hud { background:rgba(255,255,255,.95); color:#111; border-color:rgba(0,0,0,.14); box-shadow:0 6px 20px rgba(0,0,0,.12); }
 .ch-michelin .r-area-hud[hidden] { display:none; }
@@ -104,14 +103,14 @@ html:not([data-theme="light"]) .ch-michelin #dp-map .leaflet-tile-pane { filter:
 .r-you { box-sizing:border-box; border-radius:50%; border:3px solid #fff; background:#111; box-shadow:0 0 0 5px rgba(17,17,17,.28); }
 .r-area-tip { font:600 12px/1.25 Inter,system-ui,sans-serif; padding:4px 8px; border-radius:6px; border:1px solid rgba(0,0,0,.15); box-shadow:0 2px 8px rgba(0,0,0,.2); }
 .r-list { list-style:none; margin:0; padding:0; display:grid; gap:12px; grid-template-columns:repeat(auto-fill, minmax(300px, 1fr)); }
-.r-list li { display:flex; flex-direction:column; gap:5px; padding:14px 16px; background:var(--c-surface); color:var(--c-fg); border:1px solid var(--c-border); border-left:4px solid var(--k); border-radius:14px; transition:transform .14s ease, border-color .14s ease, box-shadow .14s ease; }
-.r-list li:hover { transform:translateY(-2px); box-shadow:0 6px 20px rgba(0,0,0,.16); border-color:var(--k); }
-.r-list li.bib { --k:var(--r-bib); --t:var(--r-bib-t); } .r-list li.branch { border-left-style:dashed; }
+.r-list li { display:flex; flex-direction:column; gap:5px; padding:14px 16px; background:var(--c-surface); color:var(--c-fg); border:1px solid var(--c-border); border-radius:14px; transition:transform .14s ease, border-color .14s ease, box-shadow .14s ease; }
+.r-list li:hover { border-color:var(--k); }
+.r-list li.bib { --k:var(--r-bib); --t:var(--r-bib-t); }
 .r-list li.past { --k:var(--r-past); --t:var(--r-past-t); }
 .r-list li.starred { --k:var(--r-starred); --t:var(--r-starred-t); } .r-list li.famous { --k:var(--r-famous); --t:var(--r-famous-t); }
 .r-list .r-top { display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:12.5px; font-weight:700; color:var(--t); }
 .r-top-right { display:inline-flex; align-items:center; gap:6px; flex-shrink:0; }
-.r-grade { display:inline-flex; align-items:center; justify-content:center; padding:1px 6px; border-radius:5px; font-size:11px; font-weight:800; letter-spacing:.02em; border:1px solid currentColor; }
+.r-grade { display:inline-flex; align-items:center; justify-content:center; padding:1px 6px; border-radius:5px; font-size:12px; font-weight:800; letter-spacing:.02em; border:1px solid currentColor; }
 .r-grade-A { color:#22c55e; background:rgba(34,197,94,.12); }
 .r-grade-B { color:#38bdf8; background:rgba(56,189,248,.12); }
 .r-grade-C { color:#f59e0b; background:rgba(245,158,11,.12); }
@@ -123,7 +122,7 @@ html[data-theme="light"] .r-grade-C { color:#b45309; background:rgba(180,83,9,.1
 .r-list p { margin:0; font-size:13.5px; color:var(--c-muted); line-height:1.4; }
 .r-list p.r-blurb { color:var(--c-fg); opacity:.88; font-size:13px; line-height:1.45; margin-top:2px; }
 .r-sub { display:flex; align-items:center; flex-wrap:wrap; gap:4px 6px; font-size:12.5px; color:var(--c-muted); margin-top:2px; }
-.r-mta { display:inline-grid; place-items:center; width:18px; height:18px; border-radius:50%; font:700 10.5px/1 Inter,system-ui,sans-serif; flex-shrink:0; }
+.r-mta { display:inline-grid; place-items:center; width:18px; height:18px; border-radius:50%; font:700 12px/1 Inter,system-ui,sans-serif; flex-shrink:0; }
 .r-details { font-size:12.5px; color:var(--c-muted); display:flex; flex-wrap:wrap; gap:4px 12px; }
 .r-do { display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; margin-top:auto; padding-top:7px; border-top:1px solid var(--c-border); }
 .r-do a, .r-do button { display:inline-flex; align-items:center; gap:4px; min-height:34px; padding:0; border:0; background:none; color:var(--c-fg); font:inherit; font-size:13px; font-weight:600; text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
@@ -208,7 +207,7 @@ function updateHud(nta, color){
   fBtn.addEventListener('click',function(){ setAreaFilter(filtered?'':nta); });
   hud.appendChild(dot); hud.appendChild(nameEl); hud.appendChild(cntEl); hud.appendChild(fBtn);
   if(info.slug){
-    var ev=document.createElement('a'); ev.href='../neighborhoods/'+info.slug+'/'; ev.textContent='Events nearby →';
+    var ev=document.createElement('a'); ev.href='../neighborhoods/'+info.slug+'/'; ev.textContent='Events nearby';
     hud.appendChild(ev);
   }
   var xBtn=document.createElement('button'); xBtn.type='button'; xBtn.className='r-hud-x'; xBtn.setAttribute('aria-label','Dismiss area badge'); xBtn.textContent='✕';
@@ -555,7 +554,7 @@ def _item(r, guide, kind, nta, hood_slug, sub_html, lines):
     web_html = f'<a class="r-web" href="{escape(r["website"])}" target="_blank" rel="noopener">Website ↗</a>' if r.get("website") else ""
     wiki_html = (f'<a href="https://en.wikipedia.org/wiki/{quote(r["wiki"].replace(" ", "_"), safe="")}" target="_blank" rel="noopener">Wikipedia ↗</a>'
                  if r.get("wiki") else "")
-    hood_html = f'<a class="r-hood-lk" href="../neighborhoods/{escape(hood_slug)}/">Events in {escape(r["area"])} →</a>' if hood_slug else ""
+    hood_html = f'<a class="r-hood-lk" href="../neighborhoods/{escape(hood_slug)}/">Events in {escape(r["area"])}</a>' if hood_slug else ""
     foods = " ".join(_cuisine_keys(r.get("food")))
     return (f'<li class="{kind}{" branch" if r.get("of") else ""}" data-kind="{kind}" data-stars="{r.get("stars") or ""}" '
             f'data-city="{r["boro"]}" data-foods="{foods}" data-area="{escape(nta or "")}" data-area-label="{escape(r["area"])}" '
@@ -628,7 +627,7 @@ def body_html(data):
     month = date.fromisoformat(data["readers_month"] + "-01")
     areas_json = json.dumps(areas, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     return f"""<section class="ch-hero"><div class="ch-hero-inner">
-  <div class="ch-hero-top"><h1>Michelin &amp; Iconic NYC Eats</h1><p class="ch-sub">Bib Gourmands, Michelin-starred dining rooms, past picks, and iconic NYC institutions on one map—with neighborhood boundaries, subway-line filtering, NYC health grades, reservations, and Google Maps reviews.</p>
+  <div class="ch-hero-top"><h1>Michelin &amp; Iconic NYC Eats</h1><p class="ch-sub">Bib Gourmands, starred dining rooms and famous NYC spots on one map. Filter by cuisine, neighborhood or subway line.</p>
   <div class="ch-stats"><span><strong>{len(data["bib"])}</strong> Bib Gourmands ({current} in {guide})</span><span><strong>{len(starred)}</strong> Michelin-starred</span><span><strong>{len(famous)}</strong> iconic spots</span><span><strong>{len(areas)}</strong> neighborhoods</span></div></div>
 </div></section>
 <div class="dp-wrap">

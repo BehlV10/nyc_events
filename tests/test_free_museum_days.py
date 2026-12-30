@@ -255,7 +255,7 @@ class SanFrancisco(unittest.TestCase):
             self.assertIn(f'href="{url}"', html)
         # SF has no pay-what-you-wish entries, so always-free copy should not say PWYW
         self.assertIn("Always free (Everyone)", html)
-        self.assertIn("always free any day", html)
+        self.assertIn("always free, any day", html)
         self.assertNotIn("Always free &amp; PWYW", html)
         self.assertNotIn("free or pay-what-you-wish every day", html)
 

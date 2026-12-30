@@ -16,7 +16,7 @@ PAGE_SLUG = "alerts"
 PAGE_TITLE = "Custom NYC Event Alerts by Neighborhood & Interest"
 PAGE_DESCRIPTION = (
     "Pick your NYC neighborhoods, boroughs, and favorite event types (concerts, comedy, art, free stuff) "
-    "and get one tailored weekly email — no spam, edit or unsubscribe in one click."
+    "and get one tailored weekly email. No spam, edit or unsubscribe in one click."
 )
 
 # Set ALERTS_WORKER_URL in the build environment once alerts-worker is deployed.
@@ -55,19 +55,19 @@ BOROUGHS = [
 ]
 
 CATEGORIES = [
-    ("music", "🎸 Live Music"),
-    ("comedy", "😂 Comedy"),
-    ("clubbing", "🪩 DJ & Nightlife"),
-    ("theater", "🎭 Theater"),
-    ("art", "🎨 Art & Galleries"),
-    ("film", "🎬 Film"),
-    ("dance", "💃 Social Dancing"),
-    ("food", "🍷 Food & Drink"),
-    ("markets", "🛍️ Markets & Pop-Ups"),
-    ("outdoors", "🌳 Outdoors"),
-    ("books", "📚 Books & Talks"),
-    ("gaming", "🎲 Trivia & Games"),
-    ("family", "🧸 Kids & Family"),
+    ("music", "Live Music"),
+    ("comedy", "Comedy"),
+    ("clubbing", "DJ & Nightlife"),
+    ("theater", "Theater"),
+    ("art", "Art & Galleries"),
+    ("film", "Film"),
+    ("dance", "Social Dancing"),
+    ("food", "Food & Drink"),
+    ("markets", "Markets & Pop-Ups"),
+    ("outdoors", "Outdoors"),
+    ("books", "Books & Talks"),
+    ("gaming", "Trivia & Games"),
+    ("family", "Kids & Family"),
 ]
 
 # Short preset keys for Reddit post footers: /alerts/?preset=<key>
@@ -100,7 +100,7 @@ PRESETS = {
 PAGE_CSS = """
   .al-page { max-width:680px; margin:0 auto; }
   .al-head { text-align:center; margin-bottom:20px; }
-  .al-badge { display:inline-block; font-size:12px; font-weight:700; letter-spacing:.06em; text-transform:uppercase;
+  .al-badge { display:inline-block; font-size:12px; font-weight:700; 
               color:var(--accent); background:rgba(93,155,255,.14); padding:4px 12px; border-radius:999px; margin-bottom:10px; }
   .al-head h1 { font-size:clamp(26px, 5vw, 36px); line-height:1.15; margin:0 0 8px; }
   .al-lede { color:var(--muted); font-size:15px; margin:0 auto; max-width:520px; }
@@ -126,7 +126,7 @@ PAGE_CSS = """
   .al-details > summary::after { content:"▾"; color:var(--muted); }
   .al-details[open] > summary::after { content:"▴"; }
   .al-sec { margin-top:16px; }
-  .al-sec h3 { margin:0 0 8px; font-size:13px; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); }
+  .al-sec h3 { margin:0 0 8px; font-size:13px; color:var(--muted); }
   .al-chips { display:flex; flex-wrap:wrap; gap:6px; }
   .al-chip { display:inline-flex; align-items:center; gap:5px; padding:6px 11px; border-radius:999px;
              border:1px solid var(--border); background:var(--bg); color:var(--fg); font:inherit; font-size:13px;
@@ -167,7 +167,7 @@ def alerts_page_main(worker_url=None):
   <div class="al-head">
     <span class="al-badge">Personalized NYC Alerts</span>
     <h1 id="al-title">Build your own NYC events email</h1>
-    <p class="al-lede" id="al-lede">Pick your neighborhoods or favorite event types and get one crisp weekly email — no noise from the rest of the city.</p>
+    <p class="al-lede" id="al-lede">Pick your neighborhoods or favorite event types and get one weekly email with just those.</p>
   </div>
   <form class="al-card" id="al-form" novalidate>
     <div class="al-summary" id="al-summary" aria-live="polite"></div>
@@ -192,7 +192,7 @@ def alerts_page_main(worker_url=None):
       </div>
 
       <div class="al-sec">
-        <h3>Categories <span style="font-weight:400;text-transform:none;">(optional — leave blank for all)</span></h3>
+        <h3>Categories <span style="font-weight:400;text-transform:none;">(optional, leave blank for all)</span></h3>
         <div class="al-chips">{cat_btns}</div>
         <div class="al-row">
           <label class="al-radio"><input type="checkbox" id="al-free"> Free events only</label>
@@ -337,7 +337,7 @@ def alerts_page_main(worker_url=None):
       return;
     }}
     if (!CFG.workerUrl) {{
-      showStatus('Alerts signups are being wired up right now — check back shortly or <a href="../newsletter/">join the main weekly email</a>.', false);
+      showStatus('Alert sign-ups aren\'t open yet. Check back soon or <a href="../newsletter/">join the main weekly email</a>.', false);
       return;
     }}
     submitBtn.disabled = true;
@@ -356,7 +356,7 @@ def alerts_page_main(worker_url=None):
         showStatus(msg, true);
       }}
     }} catch (_) {{
-      showStatus('Network error — please try again in a moment.', false);
+      showStatus('Network error. Please try again in a moment.', false);
     }} finally {{
       submitBtn.disabled = false;
       submitBtn.textContent = 'Subscribe free';
