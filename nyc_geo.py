@@ -304,6 +304,11 @@ _FAR_PLACE_RES = (
     re.compile(r"\b(?P<st>ON|QC|BC|AB|MB|SK|NS|NB|NL|PE)\s+[A-Z]\d[A-Z]\s?\d[A-Z]\d\b"),
     re.compile(rf",\s*(?P<st>{_FAR_COUNTRIES})(?=\s*(?:$|[,)|·]))"),
 )
+# "Westside Arts District, Atlanta": a big city closes the address with no state (a feed may add its own ", New York")
+_FAR_CITY_RE = re.compile(r",\s*(?P<st>Atlanta|Chicago|Los Angeles|San Francisco|San Diego|Miami|Orlando|Philadelphia|Boston|Austin|Dallas|Denver|"
+                          r"Seattle|Nashville|New Orleans|Las Vegas|Detroit|Baltimore)\s*$", re.I)
+# "Portland, OR, 97210, New York, NY": the state with its own ZIP is the address, what follows is the feed's page
+_FAR_THEN_HOME_RE = re.compile(rf",\s*(?P<st>{_STATE_ALT}),?\s+(?P<zip>\d{{5}}),\s*New York,\s*NY\s*$")
 _HOME_STATE_RE = re.compile(r",\s*(?:NY|N\.Y\.|NJ|N\.J\.|CT)(?![\w])|\b(?:NY|NJ|CT)\s+\d{5}\b")
 _HOME_ZIP_RE = re.compile(r"0(?:05|6\d|[78]\d)\d\d|1[0-4]\d{3}")  # New York, New Jersey and Connecticut
 
@@ -322,6 +327,11 @@ def far_away_place(event):
     ("New York City, NY / Alabama, AL") is not far, and neither is an outing (_OUTING_RE) or a bare country
     name: that is where a group is travelling ("Colombia New Year's Adventure" at "Colombia"), not an address."""
     fields = [f for f in (event.get("venue"), event.get("address"), event.get("location")) if isinstance(f, str)]
+    if not _TRIP_TO_RE.search(event.get("name") or ""):
+        for rx, field in ((_FAR_THEN_HOME_RE, event.get("address")), (_FAR_CITY_RE, event.get("address"))):
+            m = rx.search(field) if isinstance(field, str) else None
+            if m and not _HOME_ZIP_RE.fullmatch(m.groupdict().get("zip") or "") and not re.search(r"\b1[01]\d{3}\b", field):
+                return m.group("st")
     if any(_HOME_STATE_RE.search(f) for f in fields) or _TRIP_TO_RE.search(event.get("name") or ""):
         return None
     for field in fields:
