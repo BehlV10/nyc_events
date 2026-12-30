@@ -68,34 +68,27 @@ def newsletter_signup_html(prefix=""):
 # --- Sign-up page (/newsletter/) ---
 
 PAGE_CSS = """
-  .nl-page { max-width:980px; margin:0 auto; }
-  .nl-cols { display:grid; grid-template-columns:minmax(0,1fr) minmax(320px,400px); gap:28px 56px; align-items:start; padding:18px 0 0; }
-  main .nl-cols h1 { font-size:clamp(42px,6vw,68px); line-height:.98; margin:0 0 14px; }
-  .nl-lede { font-size:18px; line-height:1.5; max-width:46ch; margin:0 0 14px; }
-  .nl-in { color:var(--muted); font-size:16px; max-width:46ch; margin:0 0 14px; }
-  .nl-card { background:var(--card); color:var(--fg); border:1px solid var(--border); border-radius:12px; padding:20px 20px 10px; }
-  .nl-card h2 { margin:0 0 8px; font-size:20px; }
+  /* One job, so one centered column: what arrives, then the box. The small print waits under it. */
+  .nl-page { max-width:640px; margin:0 auto; padding-top:10px; text-align:center; }
+  main .nl-page h1 { font-size:clamp(40px,6vw,60px); line-height:1; margin:0 0 12px; text-wrap:balance; }
+  .nl-lede { font-size:18px; line-height:1.45; margin:0 auto 18px; text-wrap:balance; }
+  .nl-card { background:var(--card); color:var(--fg); border:1px solid var(--border); border-radius:12px; padding:0 0 6px; margin:0 0 20px; overflow:hidden; }
+  .nl-in { font-size:16px; margin:0 0 10px; }
   .nl-fallback { font-size:15px; padding:6px 0 14px; margin:0; }
   .nl-fallback a { color:var(--accent); font-weight:700; }
-  .nl-fine { color:var(--muted); font-size:14px; max-width:52ch; margin:0 0 10px; }
+  .nl-fine { color:var(--muted); font-size:14px; margin:0 0 10px; }
   .nl-fine a { color:var(--accent); font-weight:600; }
-  @media (max-width:820px) { .nl-cols { grid-template-columns:minmax(0,1fr); padding-top:4px; } }
+  @media (max-width:640px) { .nl-page { padding-top:0; } .nl-lede { font-size:17px; } }
 """
 
 
 def newsletter_page_main():
     """The <main> contents of /newsletter/."""
     return f"""<div class="nl-page">
-  <div class="nl-cols"><div>
   <h1>Your week in NYC, sorted</h1>
   <p class="nl-lede">The best things to do in New York City in one or two emails a week, picked from
   20,000+ events so you don't have to dig.</p>
-  <p class="nl-in">Concerts and DJ nights, comedy, markets and pop-ups, and plenty that's free.</p>
-  <p class="nl-fine">Want alerts for just your neighborhood or favorite category? <a href="../alerts/">Build a custom neighborhood alert</a></p>
-  <p class="nl-fine">We only use your email to send NYC Fun Events Weekly. No spam, no selling your info.</p>
-  </div>
-  <div class="nl-card">
-    <h2>Join the list</h2>
+  <section class="nl-card" aria-label="Sign up for the weekly email">
     <div class="hs-form-frame" data-region="{HUBSPOT_REGION}" data-form-id="{HUBSPOT_FORM_ID}"
          data-portal-id="{HUBSPOT_PORTAL_ID}"></div>
     <script>
@@ -108,7 +101,10 @@ def newsletter_page_main():
     <p class="nl-fallback" id="nl-fallback" hidden>The form didn't load.
       <a href="{HOSTED_FORM_URL}" rel="noopener">Sign up here instead</a></p>
     <noscript><p class="nl-fallback"><a href="{HOSTED_FORM_URL}" rel="noopener">Sign up here</a></p></noscript>
-  </div></div>
+  </section>
+  <p class="nl-in">Concerts and DJ nights, comedy, markets and pop-ups, and plenty that's free.</p>
+  <p class="nl-fine">Want alerts for just your neighborhood or favorite category? <a href="../alerts/">Build a custom neighborhood alert</a></p>
+  <p class="nl-fine">We only use your email to send NYC Fun Events Weekly. No spam, no selling your info.</p>
 </div>
 <script src="{EMBED_SCRIPT_URL}" defer onerror="document.getElementById('nl-fallback').hidden=false"></script>
 <script>
