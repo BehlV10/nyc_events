@@ -15,6 +15,7 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if BASE_DIR not in sys.path:
     sys.path.insert(0, BASE_DIR)
 
+import scrapers
 from scrapers import (
     _ALL_VENUES,
     UA_CHROME,
@@ -870,6 +871,36 @@ class TestNYCEvents(unittest.TestCase):
             {"name": "Masquerade", "date": when, "venue": "Masquerade NYC (New York, NY)", "category": "music",
              "url": "https://www.ticketmaster.com/masquerade/event/1"}]}])
         self.assertEqual([e["category"] for _day, evs in dated for e in evs], ["theater"])
+
+    def test_ticketmaster_calls_everything_music(self):
+        for name, cat in (("Disney On Ice presents Magic in the Stars", "family"), ("CZW Wrestling - No Escape From New York", "sports"),
+                          ("151st Westminster Kennel Club Dog Show - Monday Night Only", "community"), ("Holiday Stencil Classes", "art"),
+                          ("Screen Printing Workshop", "art"), ("$1 Book Sale, Vintage Gift Shop", "books"), ("Friday Night Magic", "gaming"), ("Mom's Momo Truck", "food"),
+                          ("New Year's Day Sideshow", "theater"), ("Chestnut: A Live Storytelling Hour", "theater")):
+            self.assertEqual(guess_category(name, "music"), cat, name)
+        for name in ("Black Magic Friday", "Stencil", "Magic in the Stars", "Metal Night", "The Wrestling Party"):
+            self.assertIn(guess_category(name, "music"), ("music", "clubbing"), name)
+
+    def test_page_moves_or_drops_what_a_saved_feed_calls_music(self):
+        when = (datetime.now(timezone.utc) + timedelta(days=3)).isoformat()
+
+        def listed(name, cat="music", source="Ticketmaster NYC"):
+            dated, _tba, _ongoing = group_by_date([{"venue": source, "url": "https://x.example/", "events": [
+                {"name": name, "date": when, "venue": "Some Hall (New York, NY)", "category": cat, "url": "https://x.example/1"}]}])
+            return [e["category"] for _day, evs in dated for e in evs]
+        for name in ("VIP Bowling Lane Add On - Slick Rick - Not a Concert Ticket", "MVP Court Pass (Check In By 1:30PM)",
+                     "Limited Edition Rivals Replica Game Ball From Spalding\u00ae"):
+            self.assertEqual(listed(name), [], name)
+        self.assertEqual(listed("Slick Rick"), ["music"])
+        self.assertEqual(listed("Candy Crafting at Cricket's Candy Creations"), ["services"])
+        self.assertEqual(listed("Beginning Banjo with Kyle Tigges - An Eight-Week Class"), ["services"])
+        self.assertEqual(set(listed("Westminster Kennel Club Dog Show - 2 Day Pass", "theater", "SeatGeek NYC")), {"community"})
+
+    def test_squarespace_calendar_is_music_only_when_it_says_so(self):
+        start = int((datetime.now(timezone.utc) + timedelta(days=3)).timestamp() * 1000)
+        got = scrapers._squarespace_events([{"title": t, "startDate": start} for t in (
+            "Doktor Kaboom", "Saturday Commander", "Tavern Concerts: Bob Wright", "DJs Rico and Miella")], "https://v.example/")
+        self.assertEqual([e.get("category") for e in got], [None, None, "music", "music"])
 
     def test_broadway_theatre_category_and_merge(self):
         """Events at James Earl Jones Theatre and other Broadway houses must classify as theater."""

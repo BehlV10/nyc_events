@@ -39,6 +39,9 @@ from scrapers import (
     fever_category,
     is_daily_attraction,
     is_commercial_trip,
+    is_dog_show,
+    is_music_course,
+    is_ticket_add_on,
     is_gallery_run,
     is_paid_class,
     is_santa_visit,
@@ -4276,7 +4279,7 @@ def group_by_date(results, include_film_only=False):
                 continue
             if re.search(r"\bmerch(?:andise)?\s+(?:bundle|pre-?order)\b", n_low):
                 continue
-            if is_commercial_trip(e.get("name"), r.get("venue")):
+            if is_ticket_add_on(e.get("name")) or is_commercial_trip(e.get("name"), r.get("venue")):
                 continue
             if _upstate_ny_address(e):
                 continue
@@ -4306,6 +4309,8 @@ def group_by_date(results, include_film_only=False):
             deal_src = f'{r.get("url") or ""} {e.get("url") or ""}'
             if existing_cat == "deals" and not is_deal_event(e.get("name"), deal_src):
                 existing_cat = None  # the feed filed a karaoke night under its drink specials
+            if existing_cat in ("theater", "art") and is_dog_show(e.get("name")):
+                existing_cat = None
             if existing_cat == "theater" and theater_only_by_lookalike(e.get("name")):
                 existing_cat = None  # stored when "Broadway Dance Center" or "Fort Hamilton" read as a show
             if existing_cat == "film" and film_only_by_health_screening(e.get("name"), e.get("description")):
@@ -4335,7 +4340,7 @@ def group_by_date(results, include_film_only=False):
                 entry["category"] = "experiences"
             elif is_santa_visit(e.get("name")):
                 entry["category"] = "family"
-            elif is_paid_class(e.get("name")):
+            elif is_paid_class(e.get("name")) or is_music_course(e.get("name"), entry["category"]):
                 entry["category"] = "services"
             elif (entry["category"] in _MARKET_OVERRIDABLE and is_market_or_festival(e.get("name"), r.get("venue"))) \
                     or re.fullmatch(r"(?i)(?:holiday|christmas|winter)\s+(?:market|bazaar)", (e.get("name") or "").strip()):
