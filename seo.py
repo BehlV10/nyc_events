@@ -1728,12 +1728,13 @@ def guide_paths(exclude=()):
 
 
 # Search & AI answer crawlers index pages to cite and link them: allowed.
-SEARCH_CRAWLERS = ("Googlebot", "Bingbot", "OAI-SearchBot", "ChatGPT-User", "PerplexityBot", "Perplexity-User",
-                   "Claude-SearchBot", "Claude-User", "Applebot")
+SEARCH_CRAWLERS = ("Googlebot", "Google-Extended", "Bingbot", "OAI-SearchBot", "ChatGPT-User", "PerplexityBot",
+                   "Perplexity-User", "Claude-SearchBot", "Claude-User", "Applebot")
 # Model-training crawlers: event listings are stale long before a model ships, so opt out. These are
-# also blocked at the Cloudflare firewall; Google-Extended and Applebot-Extended are robots.txt-only
-# opt-outs that don't affect Google Search or Apple search.
-TRAINING_CRAWLERS = ("GPTBot", "ClaudeBot", "anthropic-ai", "Google-Extended", "Applebot-Extended", "CCBot",
+# also blocked at the Cloudflare firewall; Applebot-Extended is a robots.txt-only opt-out that
+# doesn't affect Apple search. (Google-Extended is allowed above because Gemini uses it for live
+# grounding and URL reading as well as training.)
+TRAINING_CRAWLERS = ("GPTBot", "ClaudeBot", "anthropic-ai", "Applebot-Extended", "CCBot",
                      "Bytespider", "meta-externalagent", "cohere-ai", "cohere-training-data-crawler")
 # Allowed, but asked to wait this many seconds between pages. ShapBot (Parallel's search index for AI tools)
 # made about 18,800 requests on Dec 25, 2026; its operator says it honors Crawl-delay in its own group.
