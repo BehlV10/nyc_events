@@ -1,0 +1,11 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Design review frames</title>
+<style>body{margin:0;background:#fff;font-family:sans-serif} #f{display:flex;gap:0;align-items:flex-start} iframe{border:0;display:block;flex:none}</style></head>
+<body><p id="s" style="position:absolute;left:-999px">loading</p><div id="f" aria-hidden="true" inert></div><script>
+// ?p=comedy/,jazz/&w=500&h=992&g=0&t=light&s=0&find=text : staging pages side by side, for the review pictures
+var q=new URLSearchParams(location.search),f=document.getElementById('f'),n=0,ps=q.get('p').split(',');
+localStorage.setItem('nyc_events_theme',q.get('t')==='dark'?'classic':'light');f.style.gap=(q.get('g')||0)+'px';
+ps.forEach(function(p){var i=document.createElement('iframe');i.width=q.get('w')||500;i.height=q.get('h')||992;i.src='./'+p;f.appendChild(i);
+i.onload=function(){var d=i.contentDocument;[].forEach.call(d.querySelectorAll('details'),function(x){if(x.querySelector('summary')&&x.querySelector('summary').textContent.trim()==='Staging')x.remove();});
+if(q.get('bar')==='0'){var st=d.createElement('style');st.textContent='html{scrollbar-width:none}';d.head.appendChild(st);}
+setTimeout(function(){i.contentWindow.scrollTo(0,+(q.get('s')||0));if(++n===ps.length)document.getElementById('s').textContent='ready';},2500);};});
+</script></body></html>
