@@ -626,7 +626,11 @@ BROADWAY_THEATRES = {
     "james earl jones", "james earl jones theatre", "cort theatre",
     "lena horne", "lena horne theatre", "brooks atkinson",
     "helen hayes", "hayes theater", "helen hayes theatre",
-    "palace theatre", "the palace theatre"
+    "palace theatre", "the palace theatre",
+    # Off-Broadway houses whose plays the ticket feeds send with no theater label, so they read as concerts. The Public
+    # goes by its rooms: Joe's Pub, its cabaret, has concerts.
+    "masquerade nyc", "greenwich house theat", "laura pels", "claire tow", "shiva theat", "ruby theatre", "soho playhouse",
+    "tank theater",
 }
 
 COMEDY_VENUES = {
@@ -1026,6 +1030,12 @@ _FOLK_DANCE_RE = re.compile(
     r"\benglish country (?:dances?|dancing)\b|\bbarn dance\b|\bc[eé]ilidh?\b|\bcountry swing\b|\bswing (?:dance party|practice)\b|\bwest coast swing (?:party|social)\b", re.I)
 
 
+# The play, by its title: the Perelman Performing Arts Center, which has it, has concerts too. Not a carol concert, a film
+# of it, a reading of the book or a museum showing the manuscript ("Charles Dickens's A Christmas Carol at the Morgan").
+_CHRISTMAS_CAROL_RE = re.compile(
+    r"^\W*a (?:drunk )?christmas carol\b(?!.*\b(?:concerts?|sing\w*|services?|films?|movies?|screenings?|read\w*|books?|exhibit\w*)\b)", re.I)
+
+
 def guess_category(text, default="community", venue=None, source_url=None):
     if is_pro_game(text):
         return "sports"
@@ -1061,6 +1071,8 @@ def guess_category(text, default="community", venue=None, source_url=None):
         return default
     if default in ("dance", "community", "music", "clubbing", "party", "other") and _FOLK_DANCE_RE.search(text):
         return "dance"
+    if default in ("community", "music", "outdoors", "other") and _CHRISTMAS_CAROL_RE.search(text):
+        return "theater"
     t = _strip_non_film_screenings(_strip_theater_lookalikes(text.lower()))
     for cat, patterns in CATEGORY_KEYWORDS:
         for p in patterns:
