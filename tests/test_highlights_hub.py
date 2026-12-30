@@ -35,14 +35,14 @@ class HighlightsHub(unittest.TestCase):
             got = seo.hub_events(seo.HUBS["highlights"], [("d", evs)])
         self.assertEqual([e["name"] for e in got], ["Bonobo", "Museum Family Day"])
 
-    def test_page_has_the_carousel_and_editors_picks(self):
+    def test_page_has_the_carousel_and_our_picks(self):
         evs = [_ev("Bonobo", "Brooklyn Paramount", 2), _ev("Museum Family Day", "AMNH", 3, category="family")]
         with mock.patch("template._load_highlights", return_value=PICKS):
             hero, _f, body = ch.render_body(evs, lambda e: "brooklyn", lambda e: False, "", "", "", {},
                                             kind="highlights", big_rooms=("brooklyn paramount",))
-        self.assertIn("Top Editor&#x27;s Picks", hero.replace("'", "&#x27;"))
+        self.assertIn("Our picks, coming up", hero)
         self.assertIn("Bonobo", re.search(r'id="ch-carousel">(.*)', hero, re.S).group(1))
-        self.assertIn("Editor&#x27;s Pick", hero.replace("'", "&#x27;"))
+        self.assertIn("Our pick", hero)
 
     def test_nav_links_the_hub(self):
         nav = seo._hub_nav("highlights")

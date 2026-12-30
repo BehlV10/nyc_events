@@ -114,7 +114,7 @@ def render_main_card(path, count_label, picks, site_label):
     x = _pill(d, (70, 56), "● LIVE · UPDATED TWICE DAILY", "#34d399", "#06261f", "#10b981", f_pill)
     _pill(d, (x + 14, 56), f"{count_label} EVENTS", GOLD, "#1c1708", "#806600", f_pill)
     d.text((70, 120), "NYC Fun Events", fill="#ffffff", font=_font(78, bold=True))
-    sub = "Concerts, DJ nights, comedy, theater, run clubs, hikes & free things to do — all five boroughs."
+    sub = "Concerts, DJ nights, comedy, theater, run clubs, hikes & free things to do in all five boroughs."
     y = 216
     for line in _wrap(d, sub, _font(27), 1060, 2):
         d.text((70, y), line, fill=MUTED, font=_font(27))

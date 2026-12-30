@@ -107,7 +107,7 @@ class ProfileTest(unittest.TestCase):
         self.assertEqual(p["styles"][p["shows"][0]["s"]][0], "jazz_blues")
         self.assertEqual(p["styles"][p["shows"][1]["s"]][0], "other", "unknown styles fall into the last one")
         html, _n, _t = C.initial_list_html(p)
-        self.assertIn('<span class="ch-tag">Jazz &amp; Blues</span>', html)
+        self.assertIn(' · Jazz &amp; Blues', html)
 
     def test_edm_styles_unique(self):
         keys = [k for k, _l, _e in C._edm_styles()]
@@ -157,7 +157,7 @@ class SeoWiringTest(unittest.TestCase):
             if "ch-list" not in html:
                 continue  # thin page fallback
             self.assertIn(f"<h1>{h1}</h1>", html)
-            self.assertIn(f'class="comedy-hub ch-{slug}"', html)
+            self.assertIn(f'class="comedy-hub ch-{slug} look"', html)
             self.assertNotIn(seo.HUBS[slug]["subtitle"], html.split("<main", 1)[-1])
             self.assertNotIn("Full calendar", html)
 

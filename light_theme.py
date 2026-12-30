@@ -15,6 +15,7 @@ LIGHT_THEME_CSS = """
   [data-theme="light"] .banner {
     background-color: #e9ecf3;
     background-image:
+      linear-gradient(90deg, rgba(245, 246, 250, 0.94) 0%, rgba(245, 246, 250, 0.78) 30%, rgba(245, 246, 250, 0) 62%),   /* behind the site's name */
       linear-gradient(180deg, rgba(245, 246, 250, 0.04) 0%, rgba(245, 246, 250, 0.38) 68%, rgba(245, 246, 250, 0.96) 100%),
       url('banner.jpg');
     background-size: cover;
@@ -39,7 +40,8 @@ LIGHT_THEME_CSS = """
     background: rgba(255, 255, 255, 0.85);
     border-color: var(--border);
   }
-  [data-theme="light"] .theme-pill-btn:hover { color: var(--fg); }
+  [data-theme="light"] .theme-pill-btn:not(.active) { color: #475569; }
+  [data-theme="light"] .theme-pill-btn:not(.active):hover { color: var(--fg); }
   [data-theme="light"] .theme-pill-btn.active { background: var(--accent); color: #fff; box-shadow: 0 1px 4px rgba(37, 99, 235, 0.35); }
   [data-theme="light"] .theme-pill-holiday { color: var(--fg); }
   [data-theme="light"] .holiday-greeting { color: var(--fg); }

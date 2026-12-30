@@ -208,13 +208,13 @@ JS = """<script>(function () {
 
 def email_strip_html(prefix=""):
     return (f'<p class="pk-email"><span>Get the weekend picks by email every Thursday.</span>'
-            f'<a href="{prefix}newsletter/">Sign up free →</a></p>')
+            f'<a href="{prefix}newsletter/">Sign up free</a></p>')
 
 
 def section_html(title, events, prefix="", more_href=None, more_label="See all", with_day=False, sec_id=None):
     if not events:
         return ""
-    more = f'<a href="{escape(more_href)}">{escape(more_label)} →</a>' if more_href else ""
+    more = f'<a href="{escape(more_href)}">{escape(more_label)}</a>' if more_href else ""
     sid = f' id="{sec_id}"' if sec_id else ""
     return (f'<section class="pk-wrap"{sid} aria-label="{escape(title)}"><div class="pk-head"><h2>{escape(title)}</h2>{more}</div>'
             f'{cards_html(events, prefix, with_day)}</section>')
@@ -268,7 +268,7 @@ def render_page(dated, site_url=None, now=None):
         section_html(f"This weekend, {label}", w, prefix, f"{prefix}this-weekend/", "Everything this weekend",
                      with_day=True, sec_id="weekend"),
     ]
-    body = "".join(sections) or '<p class="pk-empty">No picks right now. <a href="../">See every event →</a></p>'
+    body = "".join(sections) or '<p class="pk-empty">No picks right now. <a href="../">See every event</a></p>'
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -304,7 +304,7 @@ def render_page(dated, site_url=None, now=None):
 <h1>Tonight's picks &amp; this weekend</h1>
 <p class="pk-intro">The listings we'd open first, out of the thousands on the calendar: one per venue, a mix of
 music, comedy, parties and free things. Check the organizer's page before you go.
-<a href="{prefix}widget/">Put these on your phone's home screen →</a></p>
+<a href="{prefix}widget/">Put these on your phone's home screen</a></p>
 {email_strip_html(prefix)}
 {body}
 </main>

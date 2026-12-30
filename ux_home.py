@@ -298,7 +298,7 @@ HOME_CSS = r"""
     /* Two lines that never wrap: price, type and venue; then the area, other times and the calendar button. */
     .event .vt1, .event .vt2 { display:flex; align-items:center; gap:5px; min-width:0; white-space:nowrap; }
     .event .vt1 > *, .event .vt2 > * { flex:0 0 auto; font-size:12.5px; }
-    .event .vt1 .cat-pill, .event .vt1 .price { font-size:11px; }
+    .event .vt1 .cat-pill, .event .vt1 .price { font-size:12px; }
     .event .vt1 .venue-link, .event .vt2 .subarea-tag, .event .vt2 .when-alt, .event .vt2 .also-listed { flex:0 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
     .event .vt1 { overflow:hidden; }
     .event .vt1 .venue-link { flex-shrink:20; min-width:44px; }

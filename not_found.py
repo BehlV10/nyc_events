@@ -86,7 +86,7 @@ def render(brand, slugs, links=(), sections=None):
   <h1 id="t">Page not found</h1>
   <p id="m">That address isn't on {escape(brand)}. Search every date, or open the calendar.</p>
   <form id="f" role="search"><input id="q" type="search" aria-label="Search events" placeholder="Events, venues, performers"><button>Search</button></form>
-  <a class="home" id="h" href="/">Open the calendar →</a>
+  <a class="home" id="h" href="/">Open the calendar</a>
 </main>
 <script>
 (function () {{
@@ -111,7 +111,7 @@ def render(brand, slugs, links=(), sections=None):
     }});
     if (!best) return;
     $('h').href = '/venues/' + best.v + '/';
-    $('h').textContent = "What's next at " + best.name + ' →';
+    $('h').textContent = "What's next at " + best.name + '';
   }}).catch(function () {{}});
 }})();
 </script>
