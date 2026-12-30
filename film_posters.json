@@ -380,6 +380,11 @@
   "checked": "2026-11-29",
   "url": ""
  },
+ "anna by the window": {
+  "checked": "2026-12-30",
+  "tmdb": true,
+  "url": ""
+ },
  "anna karenina movie night": {
   "checked": "2026-11-29",
   "url": ""
@@ -1505,6 +1510,11 @@
   "checked": "2026-12-02",
   "url": "https://upload.wikimedia.org/wikipedia/en/f/f4/Everybody_Digs_Bill_Evans_poster.jpg"
  },
+ "everyone can create let s make a movie poster": {
+  "checked": "2026-12-30",
+  "tmdb": true,
+  "url": ""
+ },
  "everytime": {
   "checked": "2026-11-29",
   "url": "https://upload.wikimedia.org/wikipedia/en/b/ba/Everytime_film_poster.jpeg"
@@ -1609,6 +1619,11 @@
  },
  "family movie snacks": {
   "checked": "2026-12-25",
+  "tmdb": true,
+  "url": ""
+ },
+ "family movie snacks dr seuss the cat in the hat": {
+  "checked": "2026-12-30",
   "tmdb": true,
   "url": ""
  },
@@ -2197,6 +2212,11 @@
   "tmdb": true,
   "url": ""
  },
+ "glenrothan": {
+  "checked": "2026-12-30",
+  "tmdb": true,
+  "url": ""
+ },
  "glitzmas holiday movie crafting": {
   "checked": "2026-11-29",
   "url": ""
@@ -2320,6 +2340,16 @@
  },
  "hans a young man in germany": {
   "checked": "2026-12-28",
+  "tmdb": true,
+  "url": ""
+ },
+ "hard times": {
+  "checked": "2026-12-30",
+  "tmdb": true,
+  "url": ""
+ },
+ "hateful eight": {
+  "checked": "2026-12-30",
   "tmdb": true,
   "url": ""
  },
@@ -2918,6 +2948,11 @@
   "tmdb": true,
   "url": ""
  },
+ "little miss sun sign": {
+  "checked": "2026-12-30",
+  "tmdb": true,
+  "url": ""
+ },
  "little mother": {
   "checked": "2026-11-29",
   "url": ""
@@ -2992,6 +3027,10 @@
  "loveless": {
   "checked": "2026-12-22",
   "url": "https://upload.wikimedia.org/wikipedia/en/8/8a/Loveless_%28film%29.png"
+ },
+ "lovers on the bridge": {
+  "checked": "2026-12-30",
+  "url": "https://upload.wikimedia.org/wikipedia/en/b/b7/Amantsdupontneuf.jpg"
  },
  "loving vincent": {
   "checked": "2026-12-10",
@@ -3342,6 +3381,15 @@
  "movie screening thunderbolts": {
   "checked": "2026-12-20",
   "url": "https://upload.wikimedia.org/wikipedia/en/9/90/Thunderbolts%2A_poster.jpg"
+ },
+ "movie snacks heart of the beast": {
+  "checked": "2026-12-30",
+  "url": "https://upload.wikimedia.org/wikipedia/en/4/49/Heart_of_the_Beast_film_poster.jpg"
+ },
+ "movie snacks spider man brand new day": {
+  "checked": "2026-12-30",
+  "tmdb": true,
+  "url": ""
  },
  "movie time abominable": {
   "checked": "2026-12-22",
@@ -3938,6 +3986,10 @@
   "checked": "2026-12-24",
   "url": "https://upload.wikimedia.org/wikipedia/en/d/db/Princess_bride.jpg"
  },
+ "princess diaries": {
+  "checked": "2026-12-30",
+  "url": "https://upload.wikimedia.org/wikipedia/en/5/58/Princess_diaries_ver1.jpg"
+ },
  "princess mononoke": {
   "checked": "2026-12-15",
   "url": "https://upload.wikimedia.org/wikipedia/en/8/8c/Princess_Mononoke_Japanese_poster.png"
@@ -4142,6 +4194,11 @@
  },
  "route one usa": {
   "checked": "2026-12-22",
+  "tmdb": true,
+  "url": ""
+ },
+ "roy del espacio": {
+  "checked": "2026-12-30",
   "tmdb": true,
   "url": ""
  },
