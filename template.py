@@ -5244,7 +5244,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     arts_boxes = "\n".join(
         f'''<label class="chk chk-subgenre">
               <input type="checkbox" class="artsub-chk" value="{escape(k)}" checked>
-              <span>{escape(lbl)} <span class="count">{arts_counts[k]}</span></span>
+              <span>{escape(re.sub(r"^[^\w(]+", "", lbl))} <span class="count">{arts_counts[k]}</span></span>
             </label>'''
         for k, lbl in ARTS_SUBCATEGORIES
     )
@@ -5271,7 +5271,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
         </label>
         <label class="chk">
           <input type="checkbox" class="recur-chk" value="weekly" checked>
-          <span>↻ Weekly recurring <span class="count">{recurring_count}</span></span>
+          <span>Weekly recurring <span class="count">{recurring_count}</span></span>
         </label>'''
 
     venue_counts = {v: 0 for v in all_venue_names}
