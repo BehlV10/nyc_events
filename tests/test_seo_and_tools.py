@@ -157,6 +157,38 @@ class TestStructuredData(unittest.TestCase):
         self.assertEqual(blocks[0]["itemListElement"][0]["item"]["name"], "Comedy Cellar Showcase")
         self.assertIn('href="https://nycevents.example/comedy/"', page)
 
+    def test_schema_url_sanitizes_event_offer_and_exhibition_urls(self):
+        import event_pages
+        import exhibitions
+        import sf_hubs
+
+        site = "https://nycevents.example"
+        raw = "https://www.nyctrivialist.com/venue/murphy’s-irish-pub-nyc"
+        want = "https://www.nyctrivialist.com/venue/murphy%E2%80%99s-irish-pub-nyc"
+        self.assertEqual(seo.schema_url(raw), want)
+        self.assertEqual(seo.schema_url("  https://example.com/a b?q=1%202&p=50%  "), "https://example.com/a%20b?q=1%202&p=50%25")
+        self.assertEqual(seo.schema_url("https://café.example/e"), "https://xn--caf-dma.example/e")
+
+        e = _ev("Trivia Night", _at(2, 20), venue="Murphy's", price="$10", url=raw)
+        sch = seo.event_schema(e, site)
+        self.assertEqual((sch["url"], sch["offers"]["url"], sch["organizer"]["url"]), (want, want, want))
+        sf_sch = sf_hubs._sf_event_schema(e, site)
+        self.assertEqual((sf_sch["url"], sf_sch["offers"]["url"]), (want, want))
+
+        for bad in (None, "", "/events/1", "www.example.com/show", "mailto:hi@example.com", "https://localhost/x", "https://a.com/x\ny"):
+            self.assertIsNone(seo.schema_url(bad), bad)
+            bad_ev = _ev("Show", _at(2, 20), venue="Bowery Ballroom", price="$20", url=bad)
+            s = seo.event_schema(bad_ev, site)
+            self.assertEqual((s["url"], s["offers"]["url"], s["organizer"]["url"]), (f"{site}/", f"{site}/", f"{site}/"), bad)
+            self.assertNotIn("url", seo.event_offer(bad_ev, bad), bad)
+            no_price = _ev("Open Mic", _at(2, 20), venue="Bowery Ballroom", price=None, url=bad)
+            ep = event_pages._ld_events({"slug": "open-mic", "events": [no_price]}, site, "e/open-mic/")[0]
+            self.assertEqual((ep["url"], ep["offers"]["url"]), (f"{site}/e/open-mic/", f"{site}/e/open-mic/"), bad)
+
+        ld_html = exhibitions.json_ld([{"title": "Café Show", "venue": "MoMA", "url": raw}], site)
+        data = json.loads(re.search(r"<script[^>]*>(.*?)</script>", ld_html, re.S).group(1))
+        self.assertEqual(data["itemListElement"][0]["item"]["url"], want)
+
 
 class TestFeeds(unittest.TestCase):
     def test_ics_uids_stable_and_lines_folded(self):
