@@ -635,7 +635,7 @@ BROADWAY_THEATRES = {
 
 COMEDY_VENUES = {
     "comedy cellar", "the stand", "gotham comedy", "broadway comedy", "eastville comedy",
-    "greenwich village comedy", "grisly pear", "st. marks comedy", "stand up ny", "west side comedy", "stand west", "brooklyn improv", "greenpoint comedy", "bushwick comedy", "comedy village", "tight pants comedy",
+    "greenwich village comedy", "grisly pear", "st. marks comedy", "st marks comedy", "stand up ny", "west side comedy", "stand west", "brooklyn improv", "greenpoint comedy", "bushwick comedy", "comedy village", "tight pants comedy",
     "new york comedy club", "magnet theater", "the pit", "peoples improv theater",
     "caveat", "flop house comedy", "brooklyn comedy collective", "tiny cupboard"
 }
@@ -663,7 +663,7 @@ CATEGORY_KEYWORDS = [
     ("comedy",    [r"\b(comedy|(?<!weekly )(?<!daily )(?<!labs )stand-?up(?!\s+(?:desks?|paddle|meeting))|improv|open mic comedy|comic|roast|laugh)\b"]),
     ("clubbing",  [r"\b(dj|rave|techno|house music|edm|club night|dance party|nightclub|party|afters|guestlist|free guestlist|rooftop party|clubbing|nightlife)\b"]),
     ("dance",     [r"\b(salsa|bachata|tango|swing dance|swing dancing|lindy hop|lindy|contra dance|ballroom|dance class|social dance|milonga|cumbia)\b"]),
-    ("music",     [r"\b(concert|band|orchestra|jazz|symphony|quartet|choir|acoustic|live music|dj set|indie rock|punk|metal|folk|hip-hop|r&b|brass band|honky-tonk|bar concert|live band)\b"]),
+    ("music",     [r"\b(concert|band|orchestra|jazz|symphony|quartet|choir|acoustic|live music|dj set|indie rock|punk|metal(?! fabrication)|folk|hip-hop|r&b|brass band|honky-tonk|bar concert|live band)\b"]),
     ("film",      [r"\b(screening|film|movie|cinema|documentary|35mm|q&a screening|indie film)\b"]),
     ("art",       [r"\b(exhibit|gallery|museum|reception|sculpture|painting|open studios?|installation)\b"]),
     ("books",     [r"\b(book launch|author talk|poetry|reading|bookstore|book signing|literary)\b"]),
@@ -1036,6 +1036,23 @@ _CHRISTMAS_CAROL_RE = re.compile(
     r"^\W*a (?:drunk )?christmas carol\b(?!.*\b(?:concerts?|sing\w*|services?|films?|movies?|screenings?|read\w*|books?|exhibit\w*)\b)", re.I)
 
 
+# What the title says plainly, for listings a source files as music or not at all: Ticketmaster and several calendars
+# call everything they carry music.
+_PLAIN_TITLE_KINDS = [
+    ("family",    r"\bdisney on ice\b"),
+    ("sports",    r"\bharlem globetrotters\b|\bwrestling\b(?!.*\b(?:trivia|party|watch)\b)"),
+    ("community", r"\bkennel club dog show\b"),
+    ("art",       r"\bstencil\w* (?:class|workshop)|\bscreen[- ]?print(?:s|ing)?\b|\bfigure drawing\b|\bpaint (?:&|and|n) sip\b"),
+    ("books",     r"\bbook sale\b(?! donation)"),
+    ("gaming",    r"\bfriday night magic\b"),
+]
+_PLAIN_TITLE_KINDS = [(cat, re.compile(p, re.I)) for cat, p in _PLAIN_TITLE_KINDS]
+# A bar's visiting kitchen ("Mom's Momo Truck" at a shuffleboard club)
+_FOOD_TRUCK_RE = re.compile(r"\b(?:pizza|taco|momo|food|kitchen) truck\b|\btaqueria\b.*\btruck\b|\bpop[- ]?up kitchen\b", re.I)
+# A variety show, a sideshow or a storytelling night in a bar is on stage. Elsewhere these words can mean other things.
+_BAR_STAGE_NIGHT_RE = re.compile(r"\b(?:variety show|sideshow|storytelling)\b", re.I)
+
+
 def guess_category(text, default="community", venue=None, source_url=None):
     if is_pro_game(text):
         return "sports"
@@ -1072,6 +1089,14 @@ def guess_category(text, default="community", venue=None, source_url=None):
     if default in ("dance", "community", "music", "clubbing", "party", "other") and _FOLK_DANCE_RE.search(text):
         return "dance"
     if default in ("community", "music", "outdoors", "other") and _CHRISTMAS_CAROL_RE.search(text):
+        return "theater"
+    if default in ("community", "music", "other", "gaming") and _FOOD_TRUCK_RE.search(text):
+        return "food"
+    if default in ("community", "music", "nightlife", "other"):
+        for cat, pattern in _PLAIN_TITLE_KINDS:
+            if pattern.search(text):
+                return cat
+    if default == "music" and _BAR_STAGE_NIGHT_RE.search(text):
         return "theater"
     t = _strip_non_film_screenings(_strip_theater_lookalikes(text.lower()))
     for cat, patterns in CATEGORY_KEYWORDS:
@@ -4308,7 +4333,16 @@ def scrape_sesh_comedy(url, ua):
 
 
 # Add-on products Ticketmaster lists as events.
-_TM_NON_EVENT_RE = re.compile(r"general admission|flex(i)?ticket|flex(ible)? (entry|admission)|\bparking\b|\bupgrade\b|vip package|hospitality package|suite rental|gift card|souvenir|merch(andise)? (pre-?order|bundle)|fast lane|premium seating add", re.I)
+_TM_NON_EVENT_RE = re.compile(r"general admission|not a concert ticket|\breplica game ball\b|\bcourt pass\b|\bon-?court access\b|flex(i)?ticket|flex(ible)? (entry|admission)|\bparking\b|\bupgrade\b|vip package|hospitality package|suite rental|gift card|souvenir|merch(andise)? (pre-?order|bundle)|fast lane|premium seating add", re.I)
+
+
+# The ones other sites copy or that sit in saved listings, so the page drops them too. Only words no real event has.
+_ADD_ON_RE = re.compile(r"(?i)\bnot a concert ticket\b|\breplica game ball\b|\bcourt pass\b|\bon-?court access\b")
+
+
+def is_ticket_add_on(name):
+    """A bowling lane, a souvenir ball or a photo pass sold beside a show, not an event."""
+    return bool(_ADD_ON_RE.search(name or ""))
 
 
 # Venues that sell through their own box office (La MaMa: OvationTix). Ticketmaster and SeatGeek list their
@@ -8000,6 +8034,9 @@ _CLOSURE_TITLE_RE = re.compile(
 )
 
 
+_MUSIC_NIGHT_TITLE_RE = re.compile(r"\b(?:music|concerts?|djs?|hiphop|karaoke|open decks)\b", re.I)
+
+
 def _squarespace_events(items, url, venue=None, address=None, title_strip_re=None, own_location=False, title_prefix=""):
     """Listings from Squarespace calendar items, the page's (squarespace_pages.py) or the JSON copy's: same fields.
     title_strip_re: a regex for text a club puts before every title ("WED 8 & 9:30 - Band"), removed so the title
@@ -8025,9 +8062,12 @@ def _squarespace_events(items, url, venue=None, address=None, title_strip_re=Non
             "url": urljoin(url, item["fullUrl"]) if item.get("fullUrl") else url,
             "venue": venue,
             "price": _squarespace_price(item),
-            "category": "music",
             **_squarespace_details(item, dt),
         }
+        # Music only when the listing says so. Otherwise the source's own category holds: a play, a card game and a park
+        # clean-up all read as concerts while every Squarespace calendar was filed under music.
+        if _MUSIC_EVIDENCE_RE.search(f"{entry['name']} {entry.get('about') or ''}") or _MUSIC_NIGHT_TITLE_RE.search(entry["name"]):
+            entry["category"] = "music"
         if address:
             entry["address"] = address
         img_url = _extract_image_url(item.get("assetUrl"))
@@ -15585,7 +15625,7 @@ def is_santa_visit(name):
 # Paid classes from studios and vendors that run the same session most days: Classes & Services.
 # One-off workshops (wreath making, fix-your-bike nights) keep their category.
 _PAID_CLASS_RE = re.compile(
-    r"\b(?:cocktail|sundae|ice\s+cream|wine(?:\s+tasting)?|cake\s+decorating|mosaic\s+pottery|dumplings?|pasta|sushi)\s+(?:class|workshop)\b|"
+    r"\b(?:cocktail|sundae|ice\s+cream|wine(?:\s+tasting)?|cake\s+decorating|mosaic\s+pottery|dumplings?|pasta|sushi)\s+(?:class|workshop)\b|\bcandy\s+(?:crafting|making)\b|"
     r"\btasting\s+class\b|\bin-person\s+class:|\brunway\s+walking\s+class\b|\bcomp\s+card\b|\bexam\s+prep\b|"
     r"\bcertification\s+program\b|\binfo(?:rmation)?\s+session\b", re.I)
 
@@ -15598,6 +15638,19 @@ def is_paid_class(name):
 # A Meetup or Partiful group's own trip ("DAY Trip to Philly!", a hiking weekend) is a real outing.
 _COMMERCIAL_TRIP_RE = re.compile(r"\b(?:bus|day)\s+trip\s+from\s+(?:nyc|new\s+york|brooklyn|manhattan|queens)\b", re.I)
 _TRIP_RE = re.compile(r"\btrip\b", re.I)
+
+
+# A course of lessons at a music venue ("Beginning Banjo - An Eight-Week Class") is not live music.
+_MUSIC_COURSE_RE = re.compile(r"\b\w+-(?:week|session)\s+(?:[\w'\u2019]+\s+){0,3}(?:class|course)\b", re.I)
+
+
+def is_music_course(name, category):
+    return category == "music" and bool(_MUSIC_COURSE_RE.search(name or ""))
+
+
+def is_dog_show(name):
+    """SeatGeek files the Westminster dog show under theater, AllEvents under art."""
+    return bool(re.search(r"(?i)\bkennel club dog show\b", name or ""))
 
 
 def is_commercial_trip(name, source=""):
@@ -22088,7 +22141,7 @@ DIRECT_CALENDARS = [
     {"name": "Friends and Lovers (own calendar)", "url": "https://www.fnlbk.com/upcoming", "ua": UA_CHROME, "scraper": scrape_squarespace_listing,
      "default_category": "music", "kwargs": {"venue": "Friends and Lovers", "address": "641 Classon Ave, Brooklyn, NY 11238"}},
     {"name": "3 Dollar Bill (own calendar)", "url": "https://www.3dollarbillbk.com/rsvp", "ua": UA_CHROME, "scraper": scrape_squarespace_listing,
-     "default_category": "theater", "kwargs": {"venue": "3 Dollar Bill", "address": "260 Meserole St, Brooklyn, NY 11206"}},
+     "default_category": "music", "kwargs": {"venue": "3 Dollar Bill", "address": "260 Meserole St, Brooklyn, NY 11206"}},
     {"name": "The Red Pavilion (own calendar)", "url": "https://www.viewcy.com/api/v1/schools/theredpavilion/courses", "ua": UA_CHROME, "scraper": scrape_viewcy,
      "default_category": "theater", "kwargs": {"venue": "The Red Pavilion", "address": "1241 Flushing Ave, Brooklyn, NY 11237"}},
     # The page draws its calendar with a script and names no events, so this one stays on the JSON copy.
