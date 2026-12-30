@@ -277,7 +277,7 @@ class Page(unittest.TestCase):
 
     def test_the_list_holds_the_parties(self):
         self.assertEqual([p["t"] for p in self.data["parties"]], ["Infra Techno Night", "Reggaeton Rooftop Party 21+", "Soca Day Party"])
-        self.assertIn('<body class="comedy-hub ch-dance-parties">', self.html)
+        self.assertIn('<body class="comedy-hub ch-dance-parties look">', self.html)
         self.assertIn("<h1>NYC Dance Parties</h1>", self.html)
         self.assertIn("Infra Techno Night</a></h4>", self.html)
         self.assertNotIn("Karaoke Night", self.html)

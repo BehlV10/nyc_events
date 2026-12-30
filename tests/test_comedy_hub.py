@@ -157,7 +157,7 @@ class SeoWiringTest(unittest.TestCase):
             if "ch-list" not in html:
                 continue  # thin page fallback
             self.assertIn(f"<h1>{h1}</h1>", html)
-            self.assertIn(f'class="comedy-hub ch-{slug}"', html)
+            self.assertIn(f'class="comedy-hub ch-{slug} look"', html)
             self.assertNotIn(seo.HUBS[slug]["subtitle"], html.split("<main", 1)[-1])
             self.assertNotIn("Full calendar", html)
 
