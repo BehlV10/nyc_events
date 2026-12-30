@@ -39,14 +39,14 @@
     "description": "Free entry. Arcade and board games, cyberpunk 80s dancing with DJ Alley Shiver until 2 AM."
   },
   {
-    "name": "New York Modular Society New Year",
-    "venue": "Sultan Room",
+    "name": "NYMS New Year 2027: New York Modular Society",
+    "venue": "The Sultan Room",
     "date": "2027-01-09T19:00:00-05:00",
     "url": "https://dice.fm/partner/tickets/event/2ow8kp-nyms-new-year-2027-9th-jan-the-sultan-room-new-york-tickets",
     "category": "music",
     "price": "$20",
     "city": "brooklyn",
-    "address": "234 Starr St, Brooklyn, NY",
+    "address": "234 Starr St, Brooklyn, NY 11237",
     "description": "New York Modular Society is kicking off 2027 with live performances by Titonton Duvante, Crew Called Self, Complex Messiah, and Nicky Bagels.",
     "_is_community": true,
     "_source_venue": "Community Submission",
