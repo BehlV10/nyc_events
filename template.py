@@ -39,6 +39,9 @@ from scrapers import (
     fever_category,
     is_daily_attraction,
     is_commercial_trip,
+    is_dog_show,
+    is_music_course,
+    is_ticket_add_on,
     is_gallery_run,
     is_paid_class,
     is_santa_visit,
@@ -69,6 +72,7 @@ import area_pick
 import clean_layout
 import picks_strip
 from pro_games import is_pro_game
+import line_icons
 import ux_home
 from light_theme import LIGHT_THEME_CSS
 from static_art import art_url
@@ -534,7 +538,8 @@ def _city_from_zip(hay):
 
 # A title that names a town outside the city outright: "Pottery Party! [Westfield, NJ]",
 # "Holiday Party at Stagehouse Tavern, Mountainside, NJ", "Long Island Speed Dating".
-_TITLE_OUTSIDE_RE = re.compile(r"(?i),\s*(?:nj|ct)\b|\bnew jersey\b(?!\s+devils)|^long\s+island\b(?!\s+(?:city|iced|university))")
+_TITLE_OUTSIDE_RE = re.compile(r"(?i),\s*(?:nj|ct)\b|\bnew jersey\b(?!\s+devils)|^long\s+island\b(?!\s+(?:city|iced|university))|"
+                               r"^(?:jersey city|hoboken|newark|paramus|white plains|yonkers|new rochelle)\b(?=.*\b(?:crawl|party|speed dating|singles)\b)")
 
 
 def _known_nyc_address(geo):
@@ -753,8 +758,20 @@ _ADMISSION_VENUES = ("children's museum", "childrens museum", "museum of natural
 _BRYANT_PARK_PAID_RE = re.compile(
     r"\b(?:le\s+carrousel|carousel|sofar\s+sounds|skate\s+rental|igloo|bumper\s+cars|curling)\b", re.I
 )
-# Comedy clubs whose "Free Comedy Show Tickets!" listings always carry a mandatory 2-drink/2-item minimum.
-_MIN_SPEND_CLUBS = ("broadway comedy club", "greenwich village comedy club", "grisly pear")
+# NYC comedy clubs with a mandatory showroom drink/item minimum on top of ticket prices.
+# Used both to flag "Free" listings as free-with-catch and to show the minimum on cards & feeds.
+_CLUB_MINIMUMS = {
+    "comedy cellar": "2-item min",
+    "gotham comedy club": "2-drink min",
+    "west side comedy club": "2-item min",
+    "broadway comedy club": "2-drink min",
+    "greenwich village comedy club": "2-drink min",
+    "grisly pear": "2-item min",
+    "eastville comedy club": "2-drink min",
+    "comic strip live": "2-item min",
+    "st. marks comedy club": "2-drink min",
+}
+_MIN_SPEND_CLUBS = tuple(_CLUB_MINIMUMS)
 
 _FREE_DESC_PHRASES = [
     "admission: free",
@@ -1098,6 +1115,34 @@ def _is_event_guestlist(e):
 
 _SOLD_OUT_PRICE_RE = re.compile(r"[\(\[]?\s*\bsold[\s-]*out\b!*\s*[\)\]]?", re.I)
 _AVAILABILITY_KEYS = ("sold_out", "waitlist", "series")
+
+
+_NON_CLUB_SHOW_RE = re.compile(r"\b(lectures? on tap|after5nyc|magic|karaoke|trivia|open mic|workshop|class|intensive|drink packages?|open bar|pitch night)\b", re.I)
+
+
+def _apply_club_minimum(e):
+    """Note mandatory drink/item minimums on a finished NYC comedy club stand-up card (skipping third-party
+    talks/magic/karaoke/open-mics/courses/drink packages or shows that say no minimum). Only after copies are
+    merged: written on a listing with no price, the note would count as one and keep out a copy's real price."""
+    cat = (e.get("category") or "").lower()
+    if cat and cat != "comedy":
+        return e
+    v_src = f"{e.get('venue') or ''} {e.get('_source_venue') or ''}".lower()
+    min_label = next((lbl for club, lbl in _CLUB_MINIMUMS.items() if club in v_src), None)
+    if not min_label:
+        return e
+    text = f"{e.get('name') or ''} {e.get('description') or ''}"
+    if _NO_MIN_RE.search(text) or _NON_CLUB_SHOW_RE.search(e.get("name") or ""):
+        return e
+    price = (e.get("price") or "").strip()
+    if re.search(r"\b(min(?:imum)?|drink|item)\b", price, re.I):
+        return e
+    if re.fullmatch(r"\$0(?:\.00)?", price):
+        price = "Free"
+    noted = {**e, "price": f"{price} + {min_label}" if price else min_label}
+    if _is_event_free(noted) == _is_event_free(e):   # the note never changes whether a show counts as free
+        e["price"] = noted["price"]
+    return e
 
 
 def _normalize_sold_out_price(e):
@@ -1609,8 +1654,20 @@ _PARTY_PLACE_WORDS = _OCCASION_WORDS | {
     "venue", "warehouse"}
 
 
+# "Thank Comedy It's Friday @ Comic Strip Live" comes down to "friday", which is no event's name: it took in a
+# bar's "Friday Night Fever" in Brooklyn, and "Wednesday at Animal" eight other places' Wednesdays.
+_DATE_HEAD_RE = re.compile(
+    r"(?:(?:mon|tues|wednes|thurs|fri|satur|sun)days?|today|tonight|tomorrow|weekend|morning|afternoon|evening"
+    r"|january|february|march|april|may|june|july|august|september|october|november|december"
+    r"|jan|feb|mar|apr|jun|jul|aug|sept?|oct|nov|dec|\d{1,2}(?:st|nd|rd|th))")
+
+
 def _is_generic_head(head):
-    return head in GENERIC_HEADS or not (set(head.split()) - _OCCASION_WORDS)
+    words = set(head.split()) - _OCCASION_WORDS
+    dates = {w for w in words if _DATE_HEAD_RE.fullmatch(w)}
+    if dates:  # "january 1", but not the musical "1776"
+        words = {w for w in words - dates if not w.isdigit()}
+    return head in GENERIC_HEADS or not words
 
 
 GENERIC_DESCRIPTOR_PREFIXES = {
@@ -1889,9 +1946,19 @@ def _title_variants(title):
     for piece in pieces:
         toks = [w for w in re.findall(r"[^\W_]+", piece) if w not in _TITLE_FILLER]  # keeps "qué"
         c = "".join(toks)
-        if c and c not in _GENERIC_TITLE_VARIANTS:
+        if c and c not in _GENERIC_TITLE_VARIANTS and not (len(toks) <= 2 and _just_a_hood(" ".join(toks))):
             out.append(c)
     return out
+
+
+def _just_a_hood(text):
+    """"Trivia Night @ Talea Beer Co. - Williamsburg": the part after the dash is where, not what."""
+    return text in _hood_names()
+
+
+@lru_cache(maxsize=1)
+def _hood_names():
+    return frozenset(_fold(name) for name in nyc_geo.neighborhood_boroughs())
 
 
 # Per-event memo for the O(n^2) duplicate scan. Keys are dropped when a merge rewrites an
@@ -1928,9 +1995,10 @@ def _strip_accents(t):
     return "".join(c for c in unicodedata.normalize("NFD", t) if not unicodedata.combining(c))
 
 
+@lru_cache(maxsize=None)   # asked for every pair of listings on a day: a third of the time a build took
 def _plain_venue_words(venue):
     words = {re.sub(r"s$", "", x) for x in re.findall(r"\w+", _mark_street_words((venue or "").lower())) if len(x) >= 2} - _VENUE_GENERIC_WORDS
-    return words - _WEAK_VENUE_WORDS or words
+    return frozenset(words - _WEAK_VENUE_WORDS or words)
 
 
 def _venue_words(e):
@@ -1943,6 +2011,68 @@ def _cached_head(e):
 
 def _cached_variants(e):
     return _memo(e, "_m_variants", lambda: _title_variants(e.get("name") or ""))
+
+
+# "Intro to Leatherwork" and "Intro to Soldering" share only how a class is titled
+_HOW_TO_RE = re.compile(r"(?:intro|introduction|learn|create|make|how|beginners?) ")
+_NOT_ADMISSION_RE = re.compile(r"(?i)\bnot (?:an? )?(?:event|concert|show|game) ticket")
+_OPPOSITES = (("mens", "womens"), ("boys", "girls"), ("princess", "majesty"))   # teams; two of one line's boats
+_BOAT_RE = re.compile(r"(?i)\b(?:cruise|yacht|boat)\b")
+_BOAT_WORDS = {"cruise", "cruises", "yacht", "yachts", "boat", "boats", "fireworks", "firework", "harbor", "hudson", "river", "sunset", "midnight", "dinner",
+               "newyearseve", "newyear", "skyport", "marina", "pier", "statue", "liberty", "tickets", "ticket", "hour", "drinks", "dancing", "open", "music", "best"}
+_SERIES_RE = re.compile(r"\s*:\s+|\s+[-|]\s+")
+_MONTH_RE = re.compile(r"\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)(?:uary|ruary|ch|il|e|y|ust|tember|ober|ember)?\b")
+_COMPASS = {"east", "west", "north", "south"}
+_CITY_ZIP_RE = re.compile(r"\bNY,?\s+1(?:0[0-4]|1[1-46])\d\d\b")   # not 110xx, which Queens shares with Nassau County
+
+
+def _title_parts(title, with_guest):
+    """("ongoing museum exhibit", "voices of 1776"): the series a title names first, and which one of it this is."""
+    text = near_copies.fold(title)
+    m = _SERIES_RE.search(text) or (re.search(r"\s+with\s+", text) if with_guest else None)
+    return (_title_key(text[:m.start()]), text[m.end():]) if m and m.start() else (None, None)
+
+
+def _names_another(e1, e2):
+    """True when the two titles or places say outright that these are two events, however alike the rest is:
+      - "Women's Basketball" / "Men's Volleyball", the Cornucopia Princess / the Cornucopia Majesty;
+      - one series, two parts: "Ongoing Museum Exhibit: Voices of 1776" / "Ongoing Museum Exhibit: Alice's Terracotta Garden";
+      - "The Stand" / "The Stand West";
+      - one in the city and one whose address is outside it."""
+    n1, n2 = e1.get("name") or "", e2.get("name") or ""
+    if _title_key(n1) == _title_key(n2) or _NOT_ADMISSION_RE.search(n1) or _NOT_ADMISSION_RE.search(n2):
+        return False
+    w1, w2 = (set(re.findall(r"[a-z]+", near_copies.fold(n))) for n in (n1, n2))
+    if any((a in w1 and b in w2 and not (b in w1 or a in w2)) or (b in w1 and a in w2 and not (a in w1 or b in w2)) for a, b in _OPPOSITES):
+        return True
+    source = lambda e: "nyc parks" if "nyc parks" in _fold(e.get("_source_venue")) else _fold(e.get("_source_venue"))  # noqa: E731
+    same_source = source(e1) == source(e2)
+    (lead1, rest1), (lead2, rest2) = _title_parts(n1, same_source), _title_parts(n2, same_source)
+    # Two calendars often subtitle one night differently ("Machine Thirst: Fumi" / "Machine Thirst: Okult"), so
+    # across sources the start has to differ too
+    if lead1 and lead1 == lead2 and (same_source or e1.get("_time") != e2.get("_time")) and _distinctive_words(n1.split(":")[0]) - _OCCASION_WORDS:
+        venue = _venue_words(e1) | _venue_words(e2)
+        a, b = (_distinctive_words(_MONTH_RE.sub(" ", r), venue) - _OCCASION_WORDS - _STEP4_STOPWORDS for r in (rest1, rest2))
+        if a and b and not any(near_copies._close(x, y) for x in a for y in b):
+            return True
+    if all(_BOAT_RE.search(n) for n in (n1, n2)):   # one pier, several boats: "Sundancer Yacht" / "Harmony Yacht"
+        a, b = (_distinctive_words(near_copies.fold(re.sub(r"(?i)^.*?\bpresents?\b", "", n))) - _PARTY_PLACE_WORDS - _BOAT_WORDS for n in (n1, n2))
+        if a and b and not a & b:
+            return True
+    r1, r2 = _room_words(e1.get("venue") or ""), _room_words(e2.get("venue") or "")
+    if r1 & r2 and len(r1 ^ r2) == 1 and (r1 ^ r2) & _COMPASS and not any(re.search(r"\d", w) for w in r1 | r2):
+        return True
+    inside = [bool((g := _cached_geo(e)) and borough_at(g.get("lat"), g.get("lng"))) for e in (e1, e2)]
+    # A pin in the city beats the text: "13035 91st Avenue" in Queens is not ZIP 13035
+    # So does a city ZIP: "38-77 11th St Long Island, NY 11101" is Long Island City
+    place = [f"{e.get('venue') or ''} {e.get('address') or ''}" for e in (e1, e2)]
+    outside = [not here and not _CITY_ZIP_RE.search(text) and nyc_geo.outside_nyc_text(text) for here, text in zip(inside, place)]
+    return inside[0] and outside[1] or inside[1] and outside[0]
+
+
+def _two_events(e1, e2):
+    """No rule may merge these: they are in two places, or their titles name two events."""
+    return _elsewhere(e1, e2) or _names_another(e1, e2)
 
 
 def _same_physical_venue(e1, e2):
@@ -1960,6 +2090,138 @@ def _same_physical_venue(e1, e2):
     return False
 
 
+_CITY_ONLY_RE = re.compile(r"(?:new|york|ny|nyc|n|y|city|usa|us|manhattan|brooklyn|queens|bronx|the|staten|island|tba|tbd|various|locations?|\W)*", re.I)
+
+
+def _venue_not_named(e):
+    """True when a listing doesn't name its place: hidden, "New York, N.Y.", or just a street address."""
+    v = (e.get("venue") or "").strip()
+    return bool(e.get("_venue_unknown") or re.match(r"\d", v) or _CITY_ONLY_RE.fullmatch(v))
+
+
+def _may_share_place(e1, e2):
+    """False for two listings that each name a venue, with nothing to say it is the same one. A citywide feed's
+    listing can still be merged on its title, but its pin and price then belong to somewhere else."""
+    if _venue_not_named(e1) or _venue_not_named(e2) or _same_physical_venue(e1, e2):
+        return True
+    s1, s2 = _squashed_venue((e1.get("venue") or "").lower()), _squashed_venue((e2.get("venue") or "").lower())
+    return bool(s1) and s1 == s2  # "St Marks Comedy Club" / "St. Marks Comedy Club (New York, NY)": no distinctive word
+
+
+# Two pins farther apart than this are two places, unless one listing has its venue's address wrong.
+ELSEWHERE_KM = 0.25
+# Within this, a campus or a park and a spot in it: "Rose Hill Gym" / "Fordham University"
+SAME_GROUNDS_KM = 0.8
+_ROUTINE_WORDS = frozenset("trivia karaoke yoga zumba bingo salsa bachata tango swing comedy open mic jazz jam dance fitness dj "
+                           "brunch happy hour run running game games board pilates group class stand live show new york musical theater theatre play".split())
+_CITY_WORDS = frozenset("the at in of and new york ny nyc n y city usa us united states county kings".split())
+_BOROUGH_WORDS = frozenset("manhattan brooklyn bklyn queens bronx staten".split())
+
+
+@lru_cache(maxsize=1)
+def _hood_words():
+    """Words that name one branch among several: "Book Club Bar - Bushwick", "Flushing YMCA"."""
+    words = {w for name in nyc_geo.neighborhood_boroughs() for w in re.findall(r"[a-z]{4,}", _fold(name))}
+    return frozenset(words | _BOROUGH_WORDS) - {"park", "hill", "hills", "heights", "island", "city", "side", "village", "square", "center",
+                                                "beach", "east", "west", "north", "south", "upper", "lower", "gardens", "yards", "point",
+                                                "garden", "bridge", "navy", "yard", "terrace", "slope", "place", "town", "bay", "green", "river"}
+
+
+@lru_cache(maxsize=None)
+def _room_words(venue):
+    """All the words of a venue's name but the city's: "Gymnasium (in Lost Battalion Hall)" is not
+    "Gymnasium (St. John's Recreation Center)", while "Hive Mind Books (Brooklyn, NY)" is Hive Mind Books."""
+    v = re.sub(r"\([^()]*\b(?:ny|nyc|new york|n\.y\.)\W*(?:\d{5})?\W*(?:usa)?\W*\)", " ", _fold(venue))
+    return frozenset(re.sub(r"(?<=\w\w)s$", "", w) for w in re.findall(r"[a-z0-9]+", v.replace("'", "").replace("\u2019", ""))) - _CITY_WORDS
+
+
+def _same_named_room(e1, e2):
+    """One venue name inside the other, and the extra words don't name a branch."""
+    r1, r2 = _room_words(e1.get("venue") or ""), _room_words(e2.get("venue") or "")
+    if not r1 or not r2:
+        return False
+    if not (r1 <= r2 or r2 <= r1):
+        s1, s2 = _squashed_venue(_fold(e1.get("venue"))), _squashed_venue(_fold(e2.get("venue")))
+        return s1 == s2 and "(" not in f"{e1.get('venue')}{e2.get('venue')}"
+    return not (r1 ^ r2) & _hood_words()
+
+
+def _own_words(e1, e2):
+    """Words both titles share that say which event it is, not where, when or what kind."""
+    venue = {w for e in (e1, e2) for w in re.findall(r"[a-z0-9]+", _fold(e.get("venue")))}
+    shared = {re.sub(r"s$", "", w) for w in _title_words((e1.get("name") or "").replace("'", "").replace("\u2019", ""))} \
+        & {re.sub(r"s$", "", w) for w in _title_words((e2.get("name") or "").replace("'", "").replace("\u2019", ""))}
+    return {w for w in shared if not _DATE_HEAD_RE.fullmatch(w)} - _OCCASION_WORDS - _SHARED_WORD_STOP - _hood_words() - venue
+
+
+def _more_exact_room(e, card):
+    """e names a branch or a spot the card's venue leaves out ("Book Club Bar - Bushwick" / "Book Club Bar")
+    and is pinned somewhere else, under the same title: e knows where the event is."""
+    r1, r2 = _room_words(card.get("venue") or ""), _room_words(e.get("venue") or "")
+    if not r1 or not r1 < r2 or not (e.get("lat") and e.get("lng")) or e.get("_venue_unknown"):
+        return False
+    g1, g2 = _cached_geo(card), _cached_geo(e)
+    apart = bool(g1 and g2) and max(abs(g1["lat"] - g2["lat"]), abs(g1["lng"] - g2["lng"])) > 0.003
+    return apart and (_one_title(e, card) or _title_key(e.get("name")) == _title_key(card.get("name")))
+
+
+def _one_title(e1, e2):
+    """The same title, or one inside the other, with at least two words of its own: not "Zumba", "Trivia Night"."""
+    if _is_generic_head(re.sub(r"[^a-z0-9]+", " ", _fold(e1.get("name"))).strip()) or _numbers_conflict(e1.get("name"), e2.get("name")):
+        return False
+    w1, w2 = _title_words(e1.get("name")), _title_words(e2.get("name"))
+    place = _hood_words()
+    at = {w for e in (e1, e2) for w in re.findall(r"[a-z]+", _fold(e.get("venue")))}
+    if (w1 ^ w2) & (place - at):
+        return False  # "Singles Night - Williamsburg" / "Singles Night - Astoria"
+    both = {w for w in w1 & w2 if not _DATE_HEAD_RE.fullmatch(w)} - _OCCASION_WORDS - _SHARED_WORD_STOP - place
+    return (w1 <= w2 or w2 <= w1) and len(both) >= 2
+
+
+def _elsewhere(e1, e2):
+    """True for listings in two different places, which no rule may merge: each card's place, price and link would be
+    wrong for the other's event, and that event would vanish. Two places means pins ELSEWHERE_KM apart, or two
+    venue names with nothing in common. A feed can have an address wrong, so the same show still merges when
+      - two sources give one title of its own (not "Yoga"), or one venue name and a telling word both titles share; or
+      - one source gives both one title and one venue name."""
+    g1, g2 = _cached_geo(e1), _cached_geo(e2)
+    if g1 and g2:
+        dlat, dlng = (g1["lat"] - g2["lat"]) * 111.2, (g1["lng"] - g2["lng"]) * 84.3
+        km = (dlat * dlat + dlng * dlng) ** 0.5
+        if km <= ELSEWHERE_KM:
+            # Next-door theaters: "MJ - The Musical" at the Neil Simon, "The Great Gatsby - The Musical" at the Broadway
+            n1, n2 = (_street_number(e.get("address")) or _street_number(g.get("address")) for e, g in ((e1, g1), (e2, g2)))
+            return bool(km > 0.04 and n1 and n2 and n1[0] != n2[0] and not _venue_not_named(e1) and not _venue_not_named(e2)
+                        and not _venue_words(e1) & _venue_words(e2) and not _same_named_room(e1, e2)
+                        and not _own_words(e1, e2) - _ROUTINE_WORDS and _title_key(e1.get("name")) != _title_key(e2.get("name")))
+        if km <= SAME_GROUNDS_KM and not _numbers_conflict(e1.get("name"), e2.get("name")):
+            own = _own_words(e1, e2)
+            if len(own - _ROUTINE_WORDS) >= 2 or _title_key(e1.get("name")) == _title_key(e2.get("name")) and own - _ROUTINE_WORDS:
+                return False
+    else:
+        host = lambda e: _fold(e.get("venue")) == _fold(e.get("_source_venue"))  # an organizer's own name, not a place
+        door1, door2 = (_street_number(e.get("address")) or _street_number(e.get("venue")) for e in (e1, e2))
+        if not (door1 and door2 and door1[0] != door2[0]) and (_may_share_place(e1, e2) or (host(e1) or host(e2))
+                                                                    and (_own_words(e1, e2) or _title_key(e1.get("name")) == _title_key(e2.get("name")))):
+            return False
+    source = lambda e: "nyc parks" if "nyc parks" in _fold(e.get("_source_venue")) else _fold(e.get("_source_venue"))
+    room, title = _same_named_room(e1, e2), _one_title(e1, e2)
+    if room and _title_key(e1.get("name")) == _title_key(e2.get("name")) and _own_words(e1, e2) - _ROUTINE_WORDS:
+        title = True
+    if source(e1) == source(e2) and title and (_more_exact_room(e1, e2) or _more_exact_room(e2, e1)):
+        room = True  # the shop's calendar says "Book Club Bar", its ticket page which one
+    if source(e1) == source(e2):
+        return not (title and (room or _venue_not_named(e1) or _venue_not_named(e2)))
+    if title or not (room and g1 and g2):
+        return not (title or room)
+    hoods = [{w for w in re.findall(r"[a-z]+", _fold(e.get("name"))) if w in _hood_words()} for e in (e1, e2)]
+    if all(hoods) and not hoods[0] & hoods[1]:
+        return True  # "Foodies + New Friends: Brooklyn" / "Foodies + New Friends: Manhattan"
+    said = _own_words(e1, e2)
+    same_room = _room_words(e1.get("venue") or "") == _room_words(e2.get("venue") or "")
+    return not (said - _ROUTINE_WORDS or same_room and said & _ROUTINE_WORDS - {"group", "class", "stand", "live", "show", "new", "york"})
+
+
 _RSVP_HOSTS = ("lu.ma", "luma.com", "eventbrite.", "meetup.com", "partiful.com", "heylo.com",
                "dice.fm", "posh.vip", "ticketmaster.", "seatgeek.com", "axs.com", "tixr.com")
 
@@ -1972,6 +2234,28 @@ def _is_event_specific_link(url):
         return False
     path = u.path.strip("/")
     return any(h in u.netloc.lower() for h in _RSVP_HOSTS) and len(path) >= 6 and bool(re.search(r"\d|/", path))
+
+
+_SLUG_SMALL_WORDS = {"a", "an", "and", "at", "for", "in", "of", "on", "or", "over", "the", "to", "with"}
+_SOURCE_SELLERS = "DICE|Eventbrite|TicketWeb|Withfriends|Heylo|Gathry|Luma|Humanitix|Eventim|RA"
+_SOURCE_NOTES_RE = re.compile(r"(?i)\s*\((?:own [a-z ]+|all|(?:official |jazz )?calendar|direct api|serpapi|events|nyc events|queens events)\)$")
+
+
+def source_label(name):
+    """A source's name as visitors should read it: "Meetup group: aces-nyc" -> "Aces Nyc (Meetup)", "7th Borough (own
+    Partiful)" -> "7th Borough", "AllEvents: Astoria (all)" -> "Astoria (AllEvents)". Display only: filters keep the raw name."""
+    name = " ".join((name or "").split())
+    m = re.match(r"Meetup group:\s*(\S+)$", name)
+    if m:
+        words = m.group(1).replace("-s-", "'s-").replace("_", "-").split("-")
+        words = [w if (i and w in _SLUG_SMALL_WORDS) else w[:1].upper() + w[1:] for i, w in enumerate(words) if w]
+        return f"{re.sub(r'\bNyc\b', 'NYC', ' '.join(words))} (Meetup)"
+    name = _SOURCE_NOTES_RE.sub("", name)
+    m = re.match(r"(AllEvents|DanceUS):\s*(.+)$", name)
+    if m:
+        return f"{m.group(2)} ({m.group(1)})"
+    name = re.sub(rf"\((?:{_SOURCE_SELLERS})\)$", lambda x: f"(via {x.group(0)[1:]}", name)
+    return re.sub(r"^\(\s*(\w+)\s*\)", r"\1", name)
 
 
 def _is_generic_link(url):
@@ -2035,6 +2319,9 @@ _RSVP_HOST_RE = re.compile(r"meetup\.com|partiful\.com|lu\.ma|luma\.com", re.I)
 _STEP4_STOPWORDS = {
     "free", "night", "show", "shows", "live", "session", "comedy", "party", "dance", "dancing", "class",
     "social", "meetup", "open", "with", "presents", "featuring", "late", "early", "edition", "special",
+    # What kind of event it is: two mixers, classes or meditations at one hour are two events
+    "mixer", "networking", "singles", "classes", "workshop", "hands", "person", "group", "beginner", "beginners", "level",
+    "meditation", "tech",
 }
 
 
@@ -2227,7 +2514,7 @@ def _fold_guide_copies(cards):
             continue
         near = {id(c): c for w in _plain_venue_words(g.get("venue")) for c in by_word.get(w, ())}
         found = [c for c in near.values() if abs((aware(c["_time"]) - aware(g["_time"])).total_seconds()) <= 3600
-                 and (_same_act(g["name"], c["name"]) or _placeholder_at(g, c))]
+                 and (_same_act(g["name"], c["name"]) or _placeholder_at(g, c)) and not _elsewhere(g, c)]
         if len(found) != 1:
             continue
         c = found[0]
@@ -2360,6 +2647,17 @@ def _fold_second_copies(cards, word_freq=None):
         a, b = _venue_key(venue), _venue_key(c.get("_source_venue"))
         return len(a) >= 5 and len(b) >= 5 and (a.startswith(b) or b.startswith(a))
 
+    def has_organizers_page(c, pg):
+        """c took in the organizer's own listing of page pg, at a place c's other listings name too: "UES Comedy Club
+        at Bedford Falls" on the card of the Upper East Side Comedy Club at Bedford Falls."""
+        alts = c.get("_alt_sources") or []
+        for a in alts:
+            if _page_id(a.get("url")) == pg and not _is_aggregator_source(a.get("source")):
+                others = _venue_words(c).union(*(_plain_venue_words(x.get("event_venue")) for x in alts if x is not a))
+                if _plain_venue_words(a.get("event_venue")) & others:
+                    return True
+        return False
+
     def copy_of(g, c):
         """Why g is a second copy of c: "twin", "elsewhere" (g has the wrong place), or None."""
         same_title = _title_key(g["name"]) == _title_key(c["name"])
@@ -2376,6 +2674,8 @@ def _fold_second_copies(cards, word_freq=None):
             return "twin" if first(c) or not first(g) else None
         if pg and pg == pc and guide(g) and not guide(c):
             return "elsewhere"  # the organizer's own listing of that page knows where it is
+        if pg and guide(g) and not guide(c) and not _venue_words(g) & _venue_words(c) and has_organizers_page(c, pg):
+            return "elsewhere"  # the organizer's listing merged into c
         if _venue_key(g.get("venue")) == _venue_key(c.get("venue")):
             return None
         if guide(g) and not guide(c):
@@ -2760,6 +3060,11 @@ NEIGHBOR_VENUE_PAIRS = ({"small", "mezzrow"},)
 DISTINCT_PIN_DEG = 0.004
 
 
+@lru_cache(maxsize=None)
+def _squashed_venue(venue_low):
+    return re.sub(r"[^a-z0-9]", "", re.sub(r"\(.*?\)", "", venue_low))
+
+
 def _distinct_venues(v1_low, v2_low, e1, e2):
     """Two named venues that are plainly different places: no distinctive word in common,
     neither name contains the other, and either a known sister-room pair or both pinned far
@@ -2770,8 +3075,7 @@ def _distinct_venues(v1_low, v2_low, e1, e2):
         return False
     if ("chocolate" in v1_low and "70 scott" in v2_low) or ("chocolate" in v2_low and "70 scott" in v1_low):
         return False
-    sq = lambda t: re.sub(r"[^a-z0-9]", "", re.sub(r"\(.*?\)", "", t))
-    s1, s2 = sq(v1_low), sq(v2_low)
+    s1, s2 = _squashed_venue(v1_low), _squashed_venue(v2_low)
     if not s1 or not s2 or s1 in s2 or s2 in s1:
         return False
     for pair in NEIGHBOR_VENUE_PAIRS:
@@ -2801,22 +3105,34 @@ def _venue_from_address(e):
         e["venue"] = place
 
 
-def _occasion_words_in(e):
-    """A title's words with the holiday spelled one way ("NYE27", "New Years Eve") and the source's own name left out."""
-    words = set(re.findall(r"[a-z]+|[0-9]+", _fold(e.get("name")).replace("'", "").replace("\u2019", "")))
+@lru_cache(maxsize=None)
+def _occasion_words(name, source):
+    words = set(re.findall(r"[a-z]+|[0-9]+", _fold(name).replace("'", "").replace("\u2019", "")))
     if "nye" in words or "years" in words:
         words |= {"new", "year", "eve"}
-    return words - (set(re.findall(r"[a-z]{3,}", _fold(e.get("_source_venue")))) - _PARTY_PLACE_WORDS)
+    return frozenset(words - (set(re.findall(r"[a-z]{3,}", _fold(source))) - _PARTY_PLACE_WORDS))
+
+
+def _occasion_words_in(e):
+    """A title's words with the holiday spelled one way ("NYE27", "New Years Eve") and the source's own name left out."""
+    return _occasion_words(e.get("name"), e.get("_source_venue"))
+
+
+@lru_cache(maxsize=None)
+def _party_venue_words(venue):
+    """The words that name a venue, for _only_occasion_shared."""
+    words = _plain_venue_words(venue) - _PARTY_PLACE_WORDS
+    # "Q.E.D. Astoria" has no word left, but it is a name; "Brooklyn" or "TBA" is not one
+    if not words and set(re.findall(r"[a-z0-9]+", _fold(venue))) - _PARTY_PLACE_WORDS:
+        words = {re.sub(r"[^a-z0-9]", "", _fold(venue))}
+    return frozenset(words)
 
 
 def _only_occasion_shared(e1, e2):
     """Titles at two differently named venues that share only the occasion: "Le Bain NYE '27" and "Common Ground
     NYE 27 NYC" are two parties, however close the two bars are. So are two plain "New Years Eve Party"s, unless
     both are at one spot (a bar's name and its street address)."""
-    vw1, vw2 = (_venue_words(e) - _PARTY_PLACE_WORDS for e in (e1, e2))
-    # "Q.E.D. Astoria" has no word left, but it is a name; "Brooklyn" or "TBA" is not one
-    vw1, vw2 = (vw or {re.sub(r"[^a-z0-9]", "", _fold(e.get("venue")))} if set(re.findall(r"[a-z0-9]+", _fold(e.get("venue")))) - _PARTY_PLACE_WORDS else vw
-                for vw, e in ((vw1, e1), (vw2, e2)))
+    vw1, vw2 = _party_venue_words(e1.get("venue")), _party_venue_words(e2.get("venue"))
     if not vw1 or not vw2 or vw1 & vw2:
         return False
     w1, w2 = _occasion_words_in(e1), _occasion_words_in(e2)
@@ -2845,11 +3161,33 @@ def _fold_near_copies(cards):
         cards,
         venue_words=lambda e: _plain_venue_words(e.get("venue")),
         pin=_cached_geo,
+        elsewhere=_two_events,
         is_resale=lambda e: _is_resale_link({"venue": e.get("_source_venue"), "url": e.get("url")}),
         rank=lambda e: (tier(e), near_copies.own_listing(e), bool(e.get("price")), bool(e.get("image")), _url_priority(e.get("url"), e.get("_source_venue"))),
         as_link=lambda e: {"venue": _source_display_label(e.get("_source_venue") or "source", e.get("url")), "source": e.get("_source_venue") or "source",
                            "url": e.get("url"), "price": e.get("price"), "name": e.get("name"), "event_venue": e.get("venue")},
     )
+
+
+_MATCH_GENERIC_WORDS = {
+    "the", "at", "in", "of", "and", "new", "york", "nyc", "manhattan", "brooklyn", "queens", "bronx",
+    "theatre", "theater", "tavern", "pub", "bar", "lounge", "brewery",
+    "brewing", "cafe", "café", "center", "hall", "club", "studio", "house", "room",
+    # every library shares these; branches are told apart by their own names
+    "public", "library", "branch", "main", "central", "square", "sq", "arena", "stadium",
+    # markets share these: "Artists & Fleas Williamsburg" is not the "Brooklyn Flea"
+    "flea", "market",
+    # Sour Mouse is not Sugar Mouse, "Old Man Hustle Comedy Club" not "Comedy in Harlem"
+    "mouse", "comedy",
+}
+
+
+@lru_cache(maxsize=None)   # _merge_duplicates asks for every pair of listings on a day
+def _match_words(venue_low):
+    """The words that tell one venue from another, for _merge_duplicates' _venue_match."""
+    # len >= 2: the "s" of "Rudy's" / "Lou's" is not a shared venue word
+    words = {re.sub(r"s$", "", w) for w in re.findall(r"\w+", _mark_street_words(venue_low)) if len(w) >= 2} - _MATCH_GENERIC_WORDS
+    return frozenset(words - _WEAK_VENUE_WORDS or words)
 
 
 def _merge_duplicates(events, word_freq=None):
@@ -2984,21 +3322,7 @@ def _merge_duplicates(events, word_freq=None):
             return True
         if v1_low == v2_low:
             return True
-        generic_vwords = {
-            "the", "at", "in", "of", "and", "new", "york", "nyc", "manhattan", "brooklyn", "queens", "bronx",
-            "theatre", "theater", "tavern", "pub", "bar", "lounge", "brewery",
-            "brewing", "cafe", "café", "center", "hall", "club", "studio", "house", "room",
-            # every library shares these; branches are told apart by their own names
-            "public", "library", "branch", "main", "central", "square", "sq", "arena", "stadium",
-            # markets share these: "Artists & Fleas Williamsburg" is not the "Brooklyn Flea"
-            "flea", "market",
-            # Sour Mouse is not Sugar Mouse, "Old Man Hustle Comedy Club" not "Comedy in Harlem"
-            "mouse", "comedy",
-        }
-        # len >= 2: the "s" of "Rudy's" / "Lou's" is not a shared venue word
-        w1 = {re.sub(r"s$", "", w) for w in re.findall(r"\w+", _mark_street_words(v1_low)) if len(w) >= 2} - generic_vwords
-        w2 = {re.sub(r"s$", "", w) for w in re.findall(r"\w+", _mark_street_words(v2_low)) if len(w) >= 2} - generic_vwords
-        w1, w2 = (w - _WEAK_VENUE_WORDS or w for w in (w1, w2))
+        w1, w2 = _match_words(v1_low), _match_words(v2_low)
         if w1 and w2 and (w1 & w2):
             return True
         if e1 and e2:
@@ -3051,6 +3375,8 @@ def _merge_duplicates(events, word_freq=None):
                 s_cand = (cand.get("_source_venue") or cand.get("source") or "").lower()
                 s_cur = (e.get("_source_venue") or e.get("source") or "").lower()
                 if s_cand != s_cur or not _is_different_show(e, cand):
+                    if _two_events(e, cand):
+                        continue
                     match = cand
                     break
 
@@ -3061,8 +3387,12 @@ def _merge_duplicates(events, word_freq=None):
             for cand in seen_exact[full]:
                 if _is_different_show(e, cand):
                     continue
+                if _is_generic_head(full) and not _may_share_place(e, cand):
+                    continue  # "New Years Eve Party" at The Ditty and at a warehouse are two parties
                 is_gen_c = _is_generic_feed(cand) or _is_aggregator_source(cand.get("_source_venue"))
                 if (is_gen_e and is_gen_c) or not _far_apart(e, cand):
+                    if _two_events(e, cand):
+                        continue
                     match = cand
                     break
 
@@ -3074,6 +3404,8 @@ def _merge_duplicates(events, word_freq=None):
                     continue
                 if _venue_match(venue, c_venue, e, cand):
                     if not _is_different_show(e, cand):
+                        if _two_events(e, cand):
+                            continue
                         match = cand
                         break
 
@@ -3086,7 +3418,11 @@ def _merge_duplicates(events, word_freq=None):
                 if _venue_match(venue, c_venue, e, cand) and not _is_different_show(e, cand):
                     cand_head = _cached_head(cand)
                     if cand_head and not _is_generic_head(cand_head):
-                        if (cand_head.startswith(head) or head.startswith(cand_head)) and min(len(head), len(cand_head)) >= 6:
+                        # Never between two named venues: "Trivia Night" at one bar, "Trivia Night at AVO TACO"
+                        if (cand_head.startswith(head) or head.startswith(cand_head)) and min(len(head), len(cand_head)) >= 6 \
+                                and _may_share_place(e, cand):
+                            if _two_events(e, cand):
+                                continue
                             match = cand
                             break
                         # Looser containment / shared two-word prefix only at the same physical
@@ -3095,13 +3431,17 @@ def _merge_duplicates(events, word_freq=None):
                         if not _same_physical_venue(e, cand):
                             continue
                         if (cand_head in head or head in cand_head) and min(len(head), len(cand_head)) >= 6:
+                            if _two_events(e, cand):
+                                continue
                             match = cand
                             break
                         h_words = head.split()
                         c_words = cand_head.split()
                         if len(h_words) >= 2 and len(c_words) >= 2 and h_words[:2] == c_words[:2]:
                             prefix2 = " ".join(h_words[:2])
-                            if not _is_generic_head(prefix2) and len(prefix2) >= 6:
+                            if not _is_generic_head(prefix2) and len(prefix2) >= 6 and not _HOW_TO_RE.match(prefix2):
+                                if _two_events(e, cand):
+                                    continue
                                 match = cand
                                 break
 
@@ -3126,6 +3466,8 @@ def _merge_duplicates(events, word_freq=None):
                 words_e = {w for w in re.findall(r"\w+", raw_name.lower()) if len(w) >= 4} - stop
                 words_c = {w for w in re.findall(r"\w+", (cand.get("name") or "").lower()) if len(w) >= 4} - stop
                 if words_e & words_c:
+                    if _two_events(e, cand):
+                        continue
                     match = cand
                     break
 
@@ -3150,6 +3492,8 @@ def _merge_duplicates(events, word_freq=None):
                     # minute ("X" / "X (21 and Over)") or a citywide feed listing one show twice
                     continue
                 if _titles_equivalent(keys_e, keys_c):
+                    if _two_events(e, cand):
+                        continue
                     match = cand
                     break
 
@@ -3164,6 +3508,8 @@ def _merge_duplicates(events, word_freq=None):
                 if (t_e and cand.get("_time") == t_e and (cand.get("venue") or "").lower() == venue
                         and (cand.get("_source_venue") or "").lower() == s_e
                         and (cand.get("category") or "").lower() in ("clubbing", "party")):
+                    if _two_events(e, cand):
+                        continue
                     match = cand
                     break
 
@@ -3181,6 +3527,8 @@ def _merge_duplicates(events, word_freq=None):
                     w_c = _title_words(cand.get("name"))
                     if (len(w_c) >= 2 and len(w_e & w_c) >= 0.75 * len(w_e | w_c)
                             and not _numbers_conflict(raw_name, cand.get("name"))):
+                        if _two_events(e, cand):
+                            continue
                         match = cand
                         break
 
@@ -3188,6 +3536,8 @@ def _merge_duplicates(events, word_freq=None):
         if not match and word_freq:
             for cand in out:
                 if _same_event_retitled(e, cand, word_freq):
+                    if _two_events(e, cand):
+                        continue
                     match = cand
                     break
 
@@ -3219,6 +3569,8 @@ def _merge_duplicates(events, word_freq=None):
                         and abs((t_e - t_c).total_seconds()) > 4 * 3600:
                     continue
                 if nested or (len(w_c) >= 2 and len(w_e) >= 2 and len(w_e & w_c) >= max(2, 0.5 * min(len(w_e), len(w_c)))):
+                    if _two_events(e, cand):
+                        continue
                     match = cand
                     break
 
@@ -3238,10 +3590,13 @@ def _merge_duplicates(events, word_freq=None):
                 place = _venue_words(e) | _venue_words(cand)
                 a_w, c_w = w_e - place, _title_words(cand.get("name")) - place
                 if a_w and c_w and (a_w <= c_w or c_w <= a_w):
+                    if _two_events(e, cand):
+                        continue
                     match = cand
                     break
 
         if match:
+            same_place = _may_share_place(e, match)  # before the card's venue can change below
             # Every start time the merged listings give; the card shows the others next to its own.
             seen = match.setdefault("_times_seen", [])
             for t in (_event_local_time(match), _event_local_time(e)):
@@ -3321,6 +3676,12 @@ def _merge_duplicates(events, word_freq=None):
                 if (match.get("venue", "").lower() in generic_sources or _is_generic_feed(match) or (e.get("venue") and not _is_generic_feed(e))) \
                         and (not e.get("_venue_unknown") or match.get("_venue_unknown")):
                     match["venue"] = e.get("venue")  # never replace a real venue with a placeholder
+                    if e.get("lat") and e.get("lng"):  # the pin and street are that venue's, not the last one's
+                        match["lat"], match["lng"] = e["lat"], e["lng"]
+                        if e.get("address"):
+                            match["address"] = e["address"]
+                        elif not same_place:
+                            match.pop("address", None)
                 match["_source_venue"] = e.get("_source_venue") or e.get("source")
                 if e.get("venue_url"):
                     match["venue_url"] = e.get("venue_url")
@@ -3332,6 +3693,12 @@ def _merge_duplicates(events, word_freq=None):
                         match["date"] = e["date"]
                 # Clean up _alt_sources so match["url"] is not duplicated in its own alt list
                 match["_alt_sources"] = [a for a in match["_alt_sources"] if a.get("url") != match.get("url")]
+
+            if _more_exact_room(e, match):
+                match["venue"], match["lat"], match["lng"] = e["venue"], e["lat"], e["lng"]
+                match["address"] = e.get("address")
+                for k in _MEMO_KEYS:
+                    match.pop(k, None)
 
             # A venue feed may link only an organizer homepage or /events page; an RSVP page for
             # this specific event (Luma, Eventbrite, Meetup, ...) is the better primary link.
@@ -3378,7 +3745,7 @@ def _merge_duplicates(events, word_freq=None):
                 take_price = e_rank > m_rank
             else:
                 take_price = bool(e.get("price")) and (not match.get("price") or new_prio > cur_prio)
-            if take_price:
+            if take_price and (same_place or new_prio > cur_prio):  # or the card is now that listing's
                 free_claim = bool(re.search(r"\bfree\b|^\$?0(\.00)?$", str(e["price"]).strip(), re.I))
                 # A free Meetup/RSVP listing for a group outing doesn't make a ticketed show free.
                 if not (free_claim and _TICKET_SELLER_RE.search(match.get("url") or "")):
@@ -3387,7 +3754,8 @@ def _merge_duplicates(events, word_freq=None):
                     _copy_availability(e, match)  # whether it's sold out comes with the price it belongs to
             if e.get("sold_out") and not match.get("sold_out") and not match.get("price"):
                 _copy_availability(e, match)
-            if (not match.get("lat") or not match.get("lng")) and e.get("lat") and e.get("lng"):
+            if (not match.get("lat") or not match.get("lng")) and e.get("lat") and e.get("lng") \
+                    and (same_place or match.get("venue") == e.get("venue")):
                 match["lat"] = e["lat"]
                 match["lng"] = e["lng"]
             if (not match.get("category") or match.get("category") in ("other", "community")) and e.get("category") and e.get("category") not in ("other", "community"):
@@ -3934,7 +4302,7 @@ def group_by_date(results, include_film_only=False):
                 continue
             if re.search(r"\bmerch(?:andise)?\s+(?:bundle|pre-?order)\b", n_low):
                 continue
-            if is_commercial_trip(e.get("name"), r.get("venue")):
+            if is_ticket_add_on(e.get("name")) or is_commercial_trip(e.get("name"), r.get("venue")):
                 continue
             if _upstate_ny_address(e):
                 continue
@@ -3964,6 +4332,8 @@ def group_by_date(results, include_film_only=False):
             deal_src = f'{r.get("url") or ""} {e.get("url") or ""}'
             if existing_cat == "deals" and not is_deal_event(e.get("name"), deal_src):
                 existing_cat = None  # the feed filed a karaoke night under its drink specials
+            if existing_cat in ("theater", "art") and is_dog_show(e.get("name")):
+                existing_cat = None
             if existing_cat == "theater" and theater_only_by_lookalike(e.get("name")):
                 existing_cat = None  # stored when "Broadway Dance Center" or "Fort Hamilton" read as a show
             if existing_cat == "film" and film_only_by_health_screening(e.get("name"), e.get("description")):
@@ -3993,7 +4363,7 @@ def group_by_date(results, include_film_only=False):
                 entry["category"] = "experiences"
             elif is_santa_visit(e.get("name")):
                 entry["category"] = "family"
-            elif is_paid_class(e.get("name")):
+            elif is_paid_class(e.get("name")) or is_music_course(e.get("name"), entry["category"]):
                 entry["category"] = "services"
             elif (entry["category"] in _MARKET_OVERRIDABLE and is_market_or_festival(e.get("name"), r.get("venue"))) \
                     or re.fullmatch(r"(?i)(?:holiday|christmas|winter)\s+(?:market|bazaar)", (e.get("name") or "").strip()):
@@ -4065,6 +4435,8 @@ def group_by_date(results, include_film_only=False):
     _drop_allevents_off_nights(buckets)
     _collapse_promoter_repeats(buckets)
     _mark_regular_cinema_runs(buckets)
+    for e in [e for evs in buckets.values() for e in evs] + tba:
+        _apply_club_minimum(e)
     if not include_film_only:
         for day in list(buckets):
             buckets[day] = [e for e in buckets[day] if not e.get("film_only")]
@@ -4297,7 +4669,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
         sub_url = f"{site_url.rstrip('/')}/{cfg.slug}/"
         desc_text = cfg.description_template.format(total=total) if cfg.description_template else f"Live calendar of {total:,} upcoming {cfg.short_name} events."
         seo_head = (
-            f'<title>{escape(cfg.title)} — Live Calendar of Things to Do</title>\n'
+            f'<title>{escape(cfg.title)}: Live Calendar of Things to Do</title>\n'
             f'<meta name="description" content="{escape(desc_text)}">\n'
             f'<link rel="canonical" href="{escape(sub_url)}">\n'
             f'<link rel="icon" href="/favicon.svg" type="image/svg+xml">\n'
@@ -4317,7 +4689,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
                 f'<meta property="og:image:type" content="image/jpeg">\n'
                 f'<meta property="og:image:width" content="1200">\n'
                 f'<meta property="og:image:height" content="630">\n'
-                f'<meta property="og:image:alt" content="{escape(cfg.title)} — live event calendar">\n'
+                f'<meta property="og:image:alt" content="{escape(cfg.title)}: live event calendar">\n'
                 f'<meta name="twitter:card" content="summary_large_image">\n'
                 f'<meta name="twitter:title" content="{escape(cfg.title)}">\n'
                 f'<meta name="twitter:description" content="{escape(desc_text)}">\n'
@@ -4530,7 +4902,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
         hl = _get_event_highlight(e, highlights)
         hl_class = (" highlighted spotlight" if hl.get("spotlight") else " highlighted") if hl else ""
         hl_attr = ' data-highlight="true"' if hl else ""
-        b_text = (hl.get("badge") or "Editor's Pick") if hl else ""
+        b_text = re.sub(r"(?i)editor's pick", "Our pick", hl.get("badge") or "Our pick") if hl else ""
         hl_badge = f'<span class="badge-highlight">{escape(b_text.replace("✨", "").strip())}</span>' if hl else ""
         hl_note = f'<div class="curator-note"><span class="note-label">Why we picked it:</span> {clean_layout.note_text(hl["note"])}</div>' if (hl and hl.get("note")) else ""
         body_desc = hl_note or desc_html
@@ -4656,7 +5028,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
             </div>
             <div class="past-banner-actions">
               <button type="button" class="past-banner-btn" id="btn-toggle-past">Show earlier today</button>
-              <button type="button" class="past-banner-btn btn-tomorrow" id="btn-banner-tomorrow" style="display: none;">See Tomorrow →</button>
+              <button type="button" class="past-banner-btn btn-tomorrow" id="btn-banner-tomorrow" style="display: none;">See tomorrow</button>
             </div>
           </div>''' if is_today else ""
         return f'''
@@ -4742,7 +5114,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
                 lucky_items = "".join(_lucky_li(s) for s in lucky_shows)
                 lucky_html = f'''
           <div class="deals-sub">
-            <div class="deals-sub-head"><a href="https://www.luckyseat.com/" target="_blank" rel="noopener">Ticket lotteries — LuckySeat (not free)</a></div>
+            <div class="deals-sub-head"><a href="https://www.luckyseat.com/" target="_blank" rel="noopener">LuckySeat ticket lotteries (not free)</a></div>
             <ul class="deals-list">{lucky_items}</ul>
           </div>'''
             others = [(n, u) for n, u in active_deal_links if not (lucky_shows and "luckyseat" in u.lower())]
@@ -4912,11 +5284,12 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
             venue_counts[pres] += 1
 
     venue_boxes = "\n".join(
-        f'''<label class="chk">
+        # A source with nothing coming up is there but not shown: a saved filter must still know it when it has events again
+        f'''<label class="chk"{"" if venue_counts.get(v) else " hidden data-empty"}>
             <input type="checkbox" class="venue-chk" value="{escape(v)}" checked>
-            <span>{escape(v)} <span class="count">{venue_counts.get(v, 0)}</span></span>
+            <span>{escape(source_label(v))} <span class="count">{venue_counts.get(v, 0)}</span></span>
           </label>'''
-        for v in sorted(all_venue_names, key=lambda name: name.lower())
+        for v in sorted(all_venue_names, key=lambda name: source_label(name).lower())
     )
 
     city_order = city_day_order_cfg
@@ -5092,10 +5465,8 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
     color: #ffd866;
     text-shadow: 0 1px 8px rgba(0,0,0,0.6);
   }}
@@ -5104,13 +5475,6 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     height: 8px;
     border-radius: 50%;
     background: #4ade80;
-    box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.7);
-    animation: livepulse 2s infinite;
-  }}
-  @keyframes livepulse {{
-    0% {{ box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.7); }}
-    70% {{ box-shadow: 0 0 0 8px rgba(74, 222, 128, 0); }}
-    100% {{ box-shadow: 0 0 0 0 rgba(74, 222, 128, 0); }}
   }}
   .banner-title {{
     margin: 0;
@@ -5127,9 +5491,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     flex-wrap: wrap;
     gap: 10px;
     align-self: flex-start;
-    background: rgba(18, 21, 31, 0.75);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
+    background: rgba(18, 21, 31, 0.9);
     border: 1px solid rgba(255, 255, 255, 0.14);
     border-radius: 999px;
     padding: 6px 16px;
@@ -5150,7 +5512,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     border: none;
     border-radius: 999px;
     padding: 3px 12px;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
     letter-spacing: 0.02em;
     cursor: pointer;
@@ -5201,17 +5563,17 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
   aside.useful .deals-list a {{ color: var(--accent); text-decoration: none; display: block; }}
   aside.useful .deals-list a:hover {{ text-decoration: underline; }}
   aside.useful .deal-name {{ display: block; font-weight: 500; }}
-  aside.useful .deal-meta {{ display: block; color: var(--muted); font-size: 11px; margin-top: 2px; }}
+  aside.useful .deal-meta {{ display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }}
   aside.useful .deals-sub {{ margin-top: 8px; }}
   aside.useful .deals-sub:first-child {{ margin-top: 0; }}
-  aside.useful .deals-sub-head {{ font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }}
+  aside.useful .deals-sub-head {{ font-size: 12px; color: var(--muted); margin-bottom: 4px; }}
   aside.useful .deals-sub-head a {{ color: var(--muted); text-decoration: none; }}
   aside.useful .deals-sub-head a:hover {{ color: var(--accent); }}
-  aside.useful h3 {{ margin: 0 0 4px; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }}
-  aside.useful p.hint {{ margin: 0 0 10px; color: var(--muted); font-size: 11px; }}
+  aside.useful h3 {{ margin: 0 0 4px; font-size: 12px; color: var(--muted); }}
+  aside.useful p.hint {{ margin: 0 0 10px; color: var(--muted); font-size: 12px; }}
   .useful-cat {{ margin-top: 10px; }}
   .useful-cat:first-of-type {{ margin-top: 4px; }}
-  .useful-cat-head {{ font-size: 11px; font-weight: 600; letter-spacing: 0.02em; margin-bottom: 4px; }}
+  .useful-cat-head {{ font-size: 12px; font-weight: 600; letter-spacing: 0.02em; margin-bottom: 4px; }}
   .useful-cat ul {{ list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 2px; }}
   .useful-cat li a {{ color: var(--accent); text-decoration: none; font-size: 12px; display: block; padding: 2px 0; }}
   .useful-cat li a:hover {{ text-decoration: underline; }}
@@ -5371,15 +5733,15 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     font-weight: 700;
     box-shadow: 0 2px 10px var(--accent-glow);
   }}
-  .when-alt {{ display: block; font-size: 10px; line-height: 1.25; font-weight: 500; color: var(--muted); cursor: help; overflow-wrap: anywhere; }}
-  .badge-special {{ display:inline-block; margin-left: 6px; font-size: 10px; padding: 1px 6px; border-radius: 5px; color: #c678dd; border: 1px solid rgba(198,120,221,.35); white-space: nowrap; }}
+  .when-alt {{ display: block; font-size: 12px; line-height: 1.25; font-weight: 500; color: var(--muted); cursor: help; overflow-wrap: anywhere; }}
+  .badge-special {{ display:inline-block; margin-left: 6px; font-size: 12px; padding: 1px 6px; border-radius: 5px; color: #c678dd; border: 1px solid rgba(198,120,221,.35); white-space: nowrap; }}
   .badge-guestlist {{
     display: inline-flex;
     align-items: center;
     gap: 4px;
     padding: 2px 8px;
     border-radius: 999px;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
     color: #ff76ac;
     background: rgba(255, 118, 172, 0.15);
@@ -5392,7 +5754,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
   /* Day Section */
   .day {{ background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 14px 18px 12px; content-visibility: auto; contain-intrinsic-size: auto 500px; }}
   .day h2 {{ margin: 0 0 12px; font-size: 17px; font-weight: 700; display:flex; align-items:center; gap:8px; color: var(--fg); position: sticky; top: 0; background: var(--card); padding: 4px 0 8px; z-index: 2; }}
-  .count {{ background: rgba(255, 255, 255, 0.06); color: var(--muted); font-size: 11px; padding: 2px 8px; border-radius: 999px; font-weight: 500; }}
+  .count {{ background: rgba(255, 255, 255, 0.06); color: var(--muted); font-size: 12px; padding: 2px 8px; border-radius: 999px; font-weight: 500; }}
   .cities {{ display: flex; flex-direction: column; gap: 14px; }}
   .city-section {{ --city-color: var(--accent); border-top: 1px solid var(--border); padding-top: 12px; padding-left: 10px; border-left: 3px solid var(--city-color); }}
   .city-section:first-child {{ border-top: none; padding-top: 0; }}
@@ -5453,17 +5815,15 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     border-radius: 999px;
     font-size: 12px;
     font-weight: 700;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
   }}
   .city-pill .city-dot {{ width: 8px; height: 8px; border-radius: 50%; display: inline-block; background: var(--city-color, var(--accent)); box-shadow: 0 0 8px var(--city-color, var(--accent)); }}
-  .city-head .count {{ margin-left: auto; background: rgba(127, 127, 127, 0.12); color: var(--muted); font-size: 11px; padding: 2px 8px; border-radius: 999px; font-weight: 600; }}
+  .city-head .count {{ margin-left: auto; background: rgba(127, 127, 127, 0.12); color: var(--muted); font-size: 12px; padding: 2px 8px; border-radius: 999px; font-weight: 600; }}
   .buckets {{ display: flex; flex-direction: column; gap: 10px; }}
   .bucket {{ border-left: 3px solid var(--accent, #444); padding: 2px 0 2px 12px; border-left-color: var(--accent); }}
-  .bucket-head {{ display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); font-weight: 600; cursor: pointer; user-select: none; }}
+  .bucket-head {{ display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 12px; color: var(--accent); font-weight: 600; cursor: pointer; user-select: none; }}
   .bucket-head:hover {{ opacity: 0.85; }}
   .bucket-head .count {{ background: transparent; color: var(--muted); }}
-  .bucket-chev {{ margin-left: auto; font-size: 11px; color: var(--muted); transition: transform 0.15s ease; }}
+  .bucket-chev {{ margin-left: auto; font-size: 12px; color: var(--muted); transition: transform 0.15s ease; }}
   .bucket.collapsed .bucket-chev {{ transform: rotate(-90deg); }}
   .bucket.collapsed > ul {{ display: none; }}
   .bucket ul {{ list-style: none; padding: 0; margin: 0; }}
@@ -5491,32 +5851,32 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
   .what {{ min-width: 0; overflow-wrap: break-word; word-break: break-word; }}
   .what a {{ color: #79aeff; text-decoration: none; font-weight: 500; }}
   .what a:hover {{ text-decoration: underline; color: #a5caff; }}
-  .venue-tag {{ color: var(--muted); font-size: 11px; margin-top: 4px; display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }}
+  .venue-tag {{ color: var(--muted); font-size: 12px; margin-top: 4px; display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }}
   .venue-link {{ color: var(--muted); text-decoration: none; border-bottom: 1px dotted rgba(154,163,178,0.4); }}
   .venue-link:hover {{ color: var(--fg); border-bottom-color: var(--fg); }}
-  .subarea-tag {{ color: var(--accent); font-weight: 500; font-size: 11px; }}
+  .subarea-tag {{ color: var(--accent); font-weight: 500; font-size: 12px; }}
   .subarea-tag i {{ font-style: normal; }}
   .vt1, .vt2 {{ display: contents; }}
-  .cat-pill {{ display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px; border-radius: 5px; font-size: 11px; font-weight: 600; line-height: 1.3; border: 1px solid; }}
-  .price {{ display:inline-block; margin-left: 8px; background: rgba(255,255,255,0.06); color: var(--muted); font-size: 11px; padding: 2px 7px; border-radius: 5px; font-weight: 500; }}
+  .cat-pill {{ display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px; border-radius: 5px; font-size: 12px; font-weight: 600; line-height: 1.3; border: 1px solid; }}
+  .price {{ display:inline-block; margin-left: 8px; background: rgba(255,255,255,0.06); color: var(--muted); font-size: 12px; padding: 2px 7px; border-radius: 5px; font-weight: 500; }}
   .price.free {{ background: var(--green-bg); color: var(--green); border: 1px solid var(--green-border); font-weight: 700; }}
   .price.free-catch {{ background: transparent; color: var(--green); border: 1px dashed var(--green-border); font-weight: 600; }}
   .price[title] {{ cursor: help; }}
-  .price.ticketed {{ background: rgba(139, 178, 255, 0.12); color: #8bb2ff; border: 1px solid rgba(139, 178, 255, 0.3); font-weight: 600; font-size: 10px; }}
-  .avail {{ display:inline-block; margin-left: 6px; font-size: 11px; padding: 1px 6px; border-radius: 5px; border: 1px dashed var(--border-hover); color: var(--muted); cursor: help; }}
+  .price.ticketed {{ background: rgba(139, 178, 255, 0.12); color: #8bb2ff; border: 1px solid rgba(139, 178, 255, 0.3); font-weight: 600; font-size: 12px; }}
+  .avail {{ display:inline-block; margin-left: 6px; font-size: 12px; padding: 1px 6px; border-radius: 5px; border: 1px dashed var(--border-hover); color: var(--muted); cursor: help; }}
   .avail-sold-out, .avail-waitlist {{ color: var(--warn); border-color: currentColor; font-weight: 600; }}
   .event.soldout .what > a {{ opacity: .7; }}
   .soldout-skip-toggle {{ display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 12px; font-weight: 600; cursor: pointer; color: var(--muted); user-select: none; }}
   .soldout-skip-toggle input {{ accent-color: var(--accent); width: 14px; height: 14px; cursor: pointer; margin: 0; }}
   .cal-links {{ display: inline-flex; align-items: center; gap: 4px; margin-left: 4px; }}
-  .cal-btn {{ background: rgba(255,255,255,0.04); border: 1px solid var(--border); color: var(--muted); padding: 2px 7px; border-radius: 5px; font-size: 10px; font-weight: 500; text-decoration: none; cursor: pointer; line-height: 1.3; display: inline-flex; align-items: center; gap: 3px; font-family: inherit; transition: all 0.15s ease; }}
+  .cal-btn {{ background: rgba(255,255,255,0.04); border: 1px solid var(--border); color: var(--muted); padding: 2px 7px; border-radius: 5px; font-size: 12px; font-weight: 500; text-decoration: none; cursor: pointer; line-height: 1.3; display: inline-flex; align-items: center; gap: 3px; font-family: inherit; transition: all 0.15s ease; }}
   .cal-btn:hover {{ color: #fff; border-color: var(--accent); background: rgba(93,155,255,0.15); }}
-  .recur {{ display:inline-block; margin-left: 8px; background: rgba(255,122,178,0.14); color: #ff7ab2; font-size: 10px; padding: 2px 6px; border-radius: 4px; letter-spacing: 0.02em; }}
-  .presenter-tag {{ display: inline-block; color: #ff9e64; font-size: 11px; font-weight: 600; background: rgba(255,158,100,0.12); padding: 1px 6px; border-radius: 4px; border: 1px solid rgba(255,158,100,0.25); }}
-  .alt-sources {{ color: var(--muted); font-size: 11px; }}
+  .recur {{ display:inline-block; margin-left: 8px; background: rgba(255,122,178,0.14); color: #ff7ab2; font-size: 12px; padding: 2px 6px; border-radius: 4px; letter-spacing: 0.02em; }}
+  .presenter-tag {{ display: inline-block; color: #ff9e64; font-size: 12px; font-weight: 600; background: rgba(255,158,100,0.12); padding: 1px 6px; border-radius: 4px; border: 1px solid rgba(255,158,100,0.25); }}
+  .alt-sources {{ color: var(--muted); font-size: 12px; }}
   .alt-sources a {{ color: var(--accent); text-decoration: none; }}
   .alt-sources a:hover {{ text-decoration: underline; }}
-  .also-listed {{ display: block; color: var(--muted); font-size: 11px; margin-top: 2px; }}
+  .also-listed {{ display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }}
   .also-listed a {{ color: var(--accent); text-decoration: none; }}
   .also-listed a:hover {{ text-decoration: underline; }}
   .desc {{
@@ -5536,18 +5896,18 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
 
   /* Filter Groups */
   .filter-group {{ background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 10px 12px; }}
-  .filter-group h3 {{ margin: 0 0 8px; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); display: flex; align-items:center; gap:8px; flex-wrap:wrap; }}
+  .filter-group h3 {{ margin: 0 0 8px; font-size: 12px; color: var(--muted); display: flex; align-items:center; gap:8px; flex-wrap:wrap; }}
   .filter-group h3 .spacer {{ flex:1; }}
-  .filter-group h3 button {{ background: none; border: 1px solid var(--border); color: var(--muted); font-size: 10px; padding: 1px 8px; border-radius: 999px; cursor: pointer; font-family: inherit; letter-spacing: 0; text-transform: none; }}
+  .filter-group h3 button {{ background: none; border: 1px solid var(--border); color: var(--muted); font-size: 12px; padding: 1px 8px; border-radius: 999px; cursor: pointer; font-family: inherit; letter-spacing: 0; text-transform: none; }}
   .filter-group h3 button:hover {{ color: var(--fg); border-color: var(--fg); }}
-  .filter-badge {{ background: var(--accent); color: #0d1117; font-size: 10px; font-weight: 700; padding: 1px 7px; border-radius: 999px; text-transform: none; letter-spacing: 0; }}
+  .filter-badge {{ background: var(--accent); color: #0d1117; font-size: 12px; font-weight: 700; padding: 1px 7px; border-radius: 999px; text-transform: none; letter-spacing: 0; }}
   .reset-filters-bar {{ margin-bottom: 8px; }}
   .btn-reset-filters {{
     width: 100%;
     background: rgba(224, 90, 107, 0.12);
     border: 1px solid rgba(224, 90, 107, 0.35);
     color: #ff7b72;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
     padding: 6px 12px;
     border-radius: var(--radius-sm);
@@ -5567,16 +5927,17 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
   .filter-group.venues .chk-grid {{ max-height: 280px; overflow-y: auto; }}
   .chk-grid {{ display:flex; flex-direction: column; gap:2px; }}
   .chk {{ display: flex; align-items: center; gap: 6px; font-size: 12px; cursor: pointer; padding: 3px 4px; border-radius: 6px; }}
+  .chk[hidden] {{ display: none; }}
   .chk:hover {{ background: rgba(255,255,255,0.03); }}
   .chk input {{ accent-color: var(--accent); margin: 0; flex-shrink: 0; }}
   .subgenre-container {{ margin: 2px 0 6px 14px; padding: 6px 8px 6px 10px; background: rgba(255,255,255,0.02); border-left: 2px solid rgba(255,255,255,0.12); border-radius: 0 6px 6px 0; transition: opacity 0.2s ease; }}
   .subgenre-container.disabled {{ opacity: 0.4; pointer-events: none; }}
-  .subgenre-header {{ display: flex; align-items: center; gap: 6px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); margin-bottom: 4px; }}
+  .subgenre-header {{ display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }}
   .subgenre-header .spacer {{ flex: 1; }}
-  .subgenre-btn {{ background: none; border: none; color: var(--muted); font-size: 10px; font-weight: 600; cursor: pointer; padding: 0 4px; border-radius: 3px; font-family: inherit; }}
+  .subgenre-btn {{ background: none; border: none; color: var(--muted); font-size: 12px; font-weight: 600; cursor: pointer; padding: 0 4px; border-radius: 3px; font-family: inherit; }}
   .subgenre-btn:hover {{ color: var(--fg); background: rgba(255,255,255,0.1); }}
   .subgenre-grid {{ display: flex; flex-direction: column; gap: 1px; }}
-  .chk-subgenre {{ font-size: 11.5px; padding: 2px 4px; }}
+  .chk-subgenre {{ font-size: 12px; padding: 2px 4px; }}
   .genre-swatch {{ display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }}
   button.genre-pill {{ font-family: inherit; cursor: pointer; }}
   button.genre-pill:hover {{ filter: brightness(1.2); }}
@@ -5593,10 +5954,10 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
   #search-input {{ width:100%; background:var(--bg); border:1px solid var(--border); color:var(--fg); padding:8px 36px 8px 10px; border-radius:var(--radius-sm); font-size:13px; font-family:inherit; transition: border-color 0.15s ease, box-shadow 0.15s ease; }}
   #search-input:focus {{ outline:none; border-color:var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); }}
   #search-input::placeholder {{ color:var(--muted); }}
-  .search-kbd {{ position: absolute; right: 10px; background: rgba(255, 255, 255, 0.08); color: var(--muted); font-size: 11px; padding: 1px 6px; border-radius: 4px; pointer-events: none; font-family: monospace; border: 1px solid rgba(255,255,255,0.06); }}
+  .search-kbd {{ position: absolute; right: 10px; background: rgba(255, 255, 255, 0.08); color: var(--muted); font-size: 12px; padding: 1px 6px; border-radius: 4px; pointer-events: none; font-family: monospace; border: 1px solid rgba(255,255,255,0.06); }}
   .search-clear-btn {{ position: absolute; right: 8px; background: none; border: none; color: var(--muted); font-size: 16px; cursor: pointer; padding: 2px 6px; line-height: 1; }}
   .search-clear-btn:hover {{ color: var(--fg); }}
-  .search-status {{ margin-top: 6px; font-size: 11px; color: var(--accent); font-weight: 500; }}
+  .search-status {{ margin-top: 6px; font-size: 12px; color: var(--accent); font-weight: 500; }}
 
   /* Week navigation */
   .week-nav {{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 8px 12px; }}
@@ -5612,8 +5973,8 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
   .mini-cal-head button {{ background: transparent; color: var(--fg); border: 1px solid var(--border); border-radius: 6px; padding: 2px 10px; font-size: 14px; cursor: pointer; font-family: inherit; line-height: 1; }}
   .mini-cal-head button:hover {{ border-color: var(--accent); color: var(--accent); }}
   #cal-month-label {{ flex: 1; text-align: center; font-size: 13px; font-weight: 600; }}
-  .mini-cal-grid {{ display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; font-size: 11px; }}
-  .mini-cal-grid .dow {{ text-align: center; color: var(--muted); font-size: 10px; padding: 2px 0; letter-spacing: 0.04em; }}
+  .mini-cal-grid {{ display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; font-size: 12px; }}
+  .mini-cal-grid .dow {{ text-align: center; color: var(--muted); font-size: 12px; padding: 2px 0; letter-spacing: 0.04em; }}
   .mini-cal-grid .d {{ text-align: center; padding: 5px 0; border-radius: 6px; cursor: pointer; color: var(--muted); background: transparent; border: 1px solid transparent; position: relative; }}
   .mini-cal-grid .d.has-events {{ color: var(--fg); }}
   .mini-cal-grid .d.has-events::after {{ content:''; position:absolute; bottom: 2px; left: 50%; transform: translateX(-50%); width: 4px; height: 4px; border-radius: 50%; background: var(--accent); }}
@@ -5626,7 +5987,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
   .mini-cal-grid .d.range-start.range-end {{ border-radius: 6px; }}
   .mini-cal-grid .d.range-start::after, .mini-cal-grid .d.range-end::after {{ background: #0c0e14; }}
   .mini-cal-grid .d.in-range {{ background: rgba(93,155,255,0.22); color: var(--fg); border-radius: 0; }}
-  .mini-cal-hint {{ font-size: 11px; color: var(--muted); text-align: center; margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--border); }}
+  .mini-cal-hint {{ font-size: 12px; color: var(--muted); text-align: center; margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--border); }}
   .mini-cal-grid .d.blank {{ cursor: default; }}
   .mini-cal-grid .d:not(.blank):hover {{ border-color: var(--accent); }}
   .event.hidden {{ display: none; }}
@@ -5681,7 +6042,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     border: 1px solid rgba(93, 155, 255, 0.3);
     padding: 2px 8px;
     border-radius: 999px;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
   }}
   .past-banner-badge.badge-all {{
@@ -5708,7 +6069,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     color: var(--fg);
     padding: 4px 12px;
     border-radius: 999px;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
     cursor: pointer;
     font-family: inherit;
@@ -5737,7 +6098,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
   }}
   .event.past-time .when::after {{
     content: " (earlier)";
-    font-size: 10px;
+    font-size: 12px;
     opacity: 0.7;
     font-weight: 400;
   }}
@@ -5826,7 +6187,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
      Boston site); the gold badge and the "Why we picked it" note are what mark a pick. */
   .badge-highlight {{
     display: inline-block;
-    font-size: 10.5px;
+    font-size: 12px;
     font-weight: 700;
     padding: 1px 7px;
     margin-left: 6px;
@@ -5855,7 +6216,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     display: inline-block;
     margin-left: 4px;
     font-weight: 700;
-    font-size: 11.5px;
+    font-size: 12px;
     color: #ffca47;
     white-space: nowrap;
   }}
@@ -5913,7 +6274,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     color: var(--muted);
     border-radius: 999px;
     padding: 2px 10px;
-    font-size: 11px;
+    font-size: 12px;
     cursor: pointer;
     font-family: inherit;
   }}
@@ -5929,7 +6290,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     background: transparent;
     border: 1px solid var(--border);
     color: var(--muted);
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
     padding: 4px 10px;
     border-radius: 999px;
@@ -5953,7 +6314,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     display: inline-flex;
     align-items: center;
     gap: 3px;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
     padding: 1px 7px;
     border-radius: 999px;
@@ -6057,7 +6418,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     color: var(--fg);
     border-radius: 999px;
     padding: 4px 10px;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
     cursor: pointer;
     transition: all 0.15s ease;
@@ -6086,10 +6447,8 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     gap: 3px;
   }}
   .time-input-wrap label {{
-    font-size: 10px;
+    font-size: 12px;
     color: var(--muted);
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
     font-weight: 600;
   }}
   .time-dropdown {{
@@ -6099,7 +6458,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     color: var(--fg);
     padding: 5px 6px;
     border-radius: var(--radius-sm);
-    font-size: 11.5px;
+    font-size: 12px;
     font-family: inherit;
     cursor: pointer;
     transition: border-color 0.15s ease;
@@ -6117,7 +6476,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
   }}
   .time-range-active-indicator {{
     margin-top: 6px;
-    font-size: 11px;
+    font-size: 12px;
     color: var(--accent);
     font-weight: 600;
     line-height: 1.3;
@@ -6173,7 +6532,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
   }}
   .map-hint {{
     color: var(--muted);
-    font-size: 11px;
+    font-size: 12px;
   }}
   .map-tool-btn {{
     background: rgba(255, 255, 255, 0.05);
@@ -6181,7 +6540,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     color: var(--fg);
     border-radius: var(--radius-sm);
     padding: 3px 10px;
-    font-size: 11px;
+    font-size: 12px;
     cursor: pointer;
     font-family: inherit;
     transition: all 0.15s ease;
@@ -6351,7 +6710,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     color: #fff;
   }}
   .popup-neighborhood {{
-    font-size: 11px;
+    font-size: 12px;
     color: var(--accent);
     font-weight: 500;
   }}
@@ -6372,7 +6731,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     background: rgba(255, 255, 255, 0.03);
   }}
   .popup-time {{
-    font-size: 10px;
+    font-size: 12px;
     color: var(--muted);
   }}
   .popup-title {{
@@ -6385,7 +6744,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     text-decoration: underline;
   }}
   .popup-price {{
-    font-size: 10px;
+    font-size: 12px;
     color: var(--muted);
   }}
   .popup-price.free {{
@@ -6393,7 +6752,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     font-weight: 600;
   }}
   .popup-more {{
-    font-size: 11px;
+    font-size: 12px;
     color: var(--muted);
     text-align: center;
     padding: 4px 0 2px;
@@ -6405,7 +6764,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     text-align: right;
   }}
   .popup-dir-link {{
-    font-size: 11px;
+    font-size: 12px;
     color: var(--accent);
     text-decoration: none;
   }}
@@ -6468,7 +6827,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
   .ongoing .event {{ padding: 8px 12px; }}
   footer {{ max-width: 1320px; margin: 0 auto; padding: 0 24px 32px; color: var(--muted); font-size: 12px; text-align: center; }}
   .seo-directory {{ margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border); line-height: 1.9; }}
-  .seo-directory h2 {{ font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; margin: 0 0 6px; color: var(--fg); }}
+  .seo-directory h2 {{ font-size: 12px; margin: 0 0 6px; color: var(--fg); }}
   .seo-directory p {{ margin: 0 auto; max-width: 980px; }}
   .seo-directory a {{ color: var(--muted); text-decoration: none; display: inline-block; max-width: 100%; }}
   .seo-directory a:hover {{ color: var(--accent); text-decoration: underline; }}
@@ -6501,7 +6860,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     }}
     .view-btn {{
       padding: 5px 10px;
-      font-size: 11.5px;
+      font-size: 12px;
       white-space: nowrap;
       flex: 1 1 auto;
       justify-content: center;
@@ -6581,7 +6940,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     }}
     .sub-chip {{
       padding: 3px 9px;
-      font-size: 11px;
+      font-size: 12px;
     }}
     .chip {{
       flex-shrink: 0;
@@ -6597,7 +6956,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     }}
     .week-nav button {{
       padding: 4px 7px;
-      font-size: 11px;
+      font-size: 12px;
       white-space: nowrap;
       flex-shrink: 0;
     }}
@@ -6631,7 +6990,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
       margin-bottom: 5px;
     }}
     .when {{
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 600;
       color: var(--accent);
       padding-top: 0;
@@ -6643,7 +7002,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     }}
     .when-alt {{
       display: inline;
-      font-size: 10.5px;
+      font-size: 12px;
     }}
     .what {{
       min-width: 0;
@@ -6658,11 +7017,11 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
       padding: 4px 6px;
     }}
     .cat-pill {{
-      font-size: 10px;
+      font-size: 12px;
       padding: 1px 5px;
     }}
     .venue-tag {{
-      font-size: 11px;
+      font-size: 12px;
       gap: 4px;
     }}
     .cal-links {{
@@ -6737,10 +7096,8 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     gap: 4px;
     padding: 2px 7px;
     border-radius: 999px;
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
     background: rgba(93, 155, 255, 0.15);
     border: 1px solid rgba(93, 155, 255, 0.3);
     color: #5d9bff;
@@ -6754,7 +7111,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     margin-left: 6px;
     padding: 1px 6px;
     border-radius: 999px;
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 700;
     letter-spacing: 0.03em;
     background: rgba(246, 64, 96, 0.14);
@@ -6845,8 +7202,6 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     right: 0;
     bottom: 0;
     background: rgba(6, 8, 12, 0.78);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
     z-index: 99999;
     display: flex;
     align-items: center;
@@ -7082,7 +7437,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     filter: brightness(1.08);
   }}
   .form-footer-note {{
-    font-size: 11px;
+    font-size: 12px;
     color: var(--muted);
     text-align: center;
     margin-top: 4px;
@@ -7101,9 +7456,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
   .theme-toggle-wrap {{
     display: inline-flex;
     align-items: center;
-    background: rgba(15, 18, 25, 0.7);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
+    background: rgba(15, 18, 25, 0.9);
     border: 1px solid rgba(255, 255, 255, 0.12);
     border-radius: 999px;
     padding: 2px;
@@ -7123,7 +7476,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     border: none;
     background: transparent;
     color: var(--muted);
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
     padding: 2px 7px;
     border-radius: 999px;
@@ -7132,6 +7485,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     font-family: inherit;
     line-height: 1.35;
   }}
+  .theme-pill-btn svg {{ display: block; }}
   .theme-pill-btn:hover {{
     color: #fff;
   }}
@@ -7143,7 +7497,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
   }}
   .theme-pill-holiday {{ display: inline-flex; align-items: center; gap: 5px; font-weight: 700; color: #fff; }}
   .theme-pill-holiday[hidden] {{ display: none !important; }}
-  .holiday-pill-label {{ font-size: 11px; letter-spacing: 0.01em; white-space: nowrap; }}
+  .holiday-pill-label {{ font-size: 12px; letter-spacing: 0.01em; white-space: nowrap; }}
   @media (max-width: 520px) {{
     .holiday-pill-label {{ display: none; }}
     /* 28x19 pills were too small to tap reliably; keep them near a 32px touch target. */
@@ -7270,7 +7624,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
   }}
   [data-theme="indie"] .banner-top-tag {{
     color: #cbd5e1;
-    font-size: 11px;
+    font-size: 12px;
     letter-spacing: 0.16em;
     font-weight: 650;
     text-shadow: none;
@@ -7375,10 +7729,8 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     text-decoration: underline;
   }}
   [data-theme="indie"] .cat-pill {{
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 600;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
     border-radius: 3px;
     padding: 2px 6px;
     background: rgba(255, 255, 255, 0.05) !important;
@@ -7387,7 +7739,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
   }}
   [data-theme="indie"] .cal-btn {{
     border-radius: 4px;
-    font-size: 11px;
+    font-size: 12px;
     padding: 1px 7px;
     border: 1px solid rgba(255, 255, 255, 0.12);
     background: transparent;
@@ -7431,7 +7783,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
   [data-theme="indie"] .past-banner-badge {{
     background: rgba(255, 255, 255, 0.08);
     color: #e2a85a;
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 700;
     letter-spacing: 0.06em;
     border-radius: 3px;
@@ -7449,10 +7801,8 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
   }}
   [data-theme="indie"] .indie-jump-label {{
     display: inline-block;
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 600;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
     color: var(--muted);
     border: 1px solid rgba(255, 255, 255, 0.12);
     border-radius: 3px;
@@ -8066,10 +8416,10 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
       <div class="theme-toggle-wrap">
         <div class="theme-toggle-pills" role="radiogroup" aria-label="Visual theme">
           {seasonal_btn_html}
-          <button type="button" class="theme-pill-btn{' active' if default_theme == 'classic' else ''}" data-theme="classic" role="radio" aria-checked="{'true' if default_theme == 'classic' else 'false'}" title="Classic dark theme">🌙</button>
-          <button type="button" class="theme-pill-btn" data-theme="light" role="radio" aria-checked="false" title="Light theme">☀️</button>
-          <button type="button" class="theme-pill-btn" data-theme="indie" role="radio" aria-checked="false" title="Indie guide theme">📰</button>
-          <button type="button" class="theme-pill-btn" data-theme="anime" role="radio" aria-checked="false" title="Anime theme">🌸</button>
+          <button type="button" class="theme-pill-btn{' active' if default_theme == 'classic' else ''}" data-theme="classic" role="radio" aria-checked="{'true' if default_theme == 'classic' else 'false'}" title="Classic dark theme" aria-label="Classic dark theme">{line_icons.svg("moon", 16)}</button>
+          <button type="button" class="theme-pill-btn" data-theme="light" role="radio" aria-checked="false" title="Light theme" aria-label="Light theme">{line_icons.svg("sun", 16)}</button>
+          <button type="button" class="theme-pill-btn" data-theme="indie" role="radio" aria-checked="false" title="Indie guide theme" aria-label="Indie guide theme">Indie</button>
+          <button type="button" class="theme-pill-btn" data-theme="anime" role="radio" aria-checked="false" title="Anime theme" aria-label="Anime theme">Anime</button>
         </div>
       </div>
       <button type="button" class="pill-submit-btn" id="btn-open-submit-modal" aria-haspopup="dialog" aria-expanded="false">
@@ -8284,9 +8634,9 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
   <footer>
     {newsletter_html}
     <p>{site_name} · Live local music, comedy, arts, outdoors &amp; community events across {escape(cfg.place_phrase) if cfg else "New York City"}.</p>
-    <p id="pwa-install-wrap" hidden style="margin-top:6px; font-size:11px;"><button type="button" class="footer-pwa-btn" id="pwa-install-btn">Add {site_name} to your home screen</button></p>
-    <p style="margin-top:6px; font-size:11px; opacity:0.85;">Data compiled directly from venue calendars and official local community feeds. Not affiliated with any commercial ticketing broker.</p>
-    <p class="footer-legal" style="margin-top:6px; font-size:11px;"><a href="{asset_prefix}privacy/">Privacy</a> · <a href="{asset_prefix}terms/">Terms</a> · <a href="{asset_prefix}support/">Help &amp; contact</a> · <a href="{asset_prefix}support/#assistant">Use in Claude or ChatGPT</a></p>
+    <p id="pwa-install-wrap" hidden style="margin-top:6px; font-size:12px;"><button type="button" class="footer-pwa-btn" id="pwa-install-btn">Add {site_name} to your home screen</button></p>
+    <p style="margin-top:6px; font-size:12px; opacity:0.85;">Data compiled directly from venue calendars and official local community feeds. Not affiliated with any commercial ticketing broker.</p>
+    <p class="footer-legal" style="margin-top:6px; font-size:12px;"><a href="{asset_prefix}privacy/">Privacy</a> · <a href="{asset_prefix}terms/">Terms</a> · <a href="{asset_prefix}support/">Help &amp; contact</a> · <a href="{asset_prefix}support/#assistant">Use in Claude or ChatGPT</a></p>
     {seo_directory_html}
   </footer>
 
@@ -8615,6 +8965,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     let timeFilter = 'today';
     let uxViewOnly = false;   // search inside the current view instead of every date
     let uxUnder20 = false;
+    let uxLastNightOpen = false;   // after midnight: last night's list unfolded (ux_home.py uxFoldLastNight)
     let uxByTime = false;     // one list in start-time order instead of borough and category
     const UX_PREFIX = '{storage_prefix}';
     const UX_TZ = '{site_tz}';
@@ -9151,7 +9502,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
           </div>
           <div class="past-banner-actions">
             <button type="button" class="past-banner-btn" id="btn-toggle-past">Show earlier today</button>
-            <button type="button" class="past-banner-btn btn-tomorrow" id="btn-banner-tomorrow" style="display: none;">See Tomorrow →</button>
+            <button type="button" class="past-banner-btn btn-tomorrow" id="btn-banner-tomorrow" style="display: none;">See tomorrow</button>
           </div>
         `;
         h2.insertAdjacentElement('afterend', pastBanner);
@@ -10392,6 +10743,8 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
           citiesDiv.style.display = 'block';
         }}
       }});
+
+      totalVisible -= uxFoldLastNight(yesterdayISO, !deferredHydrated && deferredChunks.some(c => c.state === 'loading'));
 
       // Update past events notice banner
       const pastBanner = document.getElementById('past-events-banner');

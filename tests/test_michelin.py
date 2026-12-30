@@ -17,6 +17,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import guide_hubs  # noqa: E402
 import nyc_geo  # noqa: E402
 import michelin as R  # noqa: E402
+from scripts import enrich_michelin as E  # noqa: E402
 import seo  # noqa: E402
 
 SITE = "https://nycfunevents.com"
@@ -43,6 +44,45 @@ class Data(unittest.TestCase):
         places = [(r["name"], r["addr"]) for r in self.all]
         self.assertEqual(len(places), len(set(places)))
 
+    def test_enriched_fields_are_clean(self):
+        for r in self.all:
+            if "grade" in r:
+                self.assertIn(r["grade"], ("A", "B", "C"), r)
+            if "website" in r:
+                self.assertRegex(r["website"], r"^https?://", r)
+            self.assertNotIn("hours", r, r)
+            self.assertNotIn("tags", r, r)
+
+
+class Inspections(unittest.TestCase):
+    """scripts/enrich_michelin.py: a health grade and phone number belong to the restaurant, not to one with the same building number."""
+
+    def same(self, name, addr, dba, street):
+        return E._same_place(name, addr, {"dba": dba, "street": street})
+
+    def test_another_street_is_another_place(self):
+        for name, addr, dba, street in (
+                ("Eleven Madison Park", "11 Madison Avenue", "GRAND ELEVEN", "AVENUE OF THE AMERICAS"),
+                ("Daniel", "60 East 65th Street", "DANIEL CORPUZ CHOCOLATIER", "MULBERRY STREET"),
+                ("Jōji", "1 Vanderbilt Avenue", "ANITTA JUICE BAR", "AUDUBON AVENUE"),
+                ("Jōji", "1 Vanderbilt Avenue", "LE PAVILLON", "VANDERBILT AVENUE"),
+                ("bōm", "17 West 19th Street", "OIJIMI", "WEST   19 STREET"),
+                ("C as in Charlie", "5 Bleecker Street", "CHARLIE BIRD", "KING STREET"),
+                ("Little Myanmar", "150 East 2nd Street", "THE LITTLE ONE", "EAST BROADWAY"),
+                ("Taqueria El Chato", "620 Manhattan Avenue", "NENE TAQUERIA / BROOKLYN CORNER STORE", "ATLANTIC AVENUE")):
+            self.assertFalse(self.same(name, addr, dba, street), name)
+
+    def test_the_same_place_spelled_the_citys_way(self):
+        for name, addr, dba, street in (
+                ("Jōji", "1 Vanderbilt Avenue", "JOJI", "VANDERBILT AVENUE"),
+                ("CheLi", "19 St. Marks Place", "CHELI", "ST MARKS PLACE"),
+                ("Gordo's Cantina", "140 St. Nicholas Avenue", "GORDOS CANTINA", "SAINT NICHOLAS AVENUE"),
+                ("Haenyeo", "239 Fifth Avenue", "HAENYEO", "5 AVENUE"),
+                ("Ruffian", "125 East 7th Street", "RUFFIAN WINE BAR", "EAST    7 STREET"),
+                ("Yamada", "16 Elizabeth Street", "YAMADA", "ELIZABETH ST"),
+                ("Oiji Mi", "17 West 19th Street", "OIJIMI", "WEST   19 STREET")):
+            self.assertTrue(self.same(name, addr, dba, street), name)
+
 
 class Page(unittest.TestCase):
     def test_page(self):
@@ -57,7 +97,7 @@ class Page(unittest.TestCase):
 
     def test_other_locations_say_where_the_award_is(self):
         html = R.render(SITE)
-        self.assertRegex(html, r"Another location</span>.{0,60}</div><h3>Jiang Nan</h3><p>Chinese · Chinatown · 103 Bowery</p>"
+        self.assertRegex(html, r"Another location</span>.{0,220}</div><h3>Jiang Nan</h3><p>Chinese · Chinatown · 103 Bowery</p>"
                                r"<p>The Bib Gourmand is for the one at 133-42 39th Avenue, Flushing.</p>")
 
     def test_names_are_escaped(self):
@@ -65,10 +105,20 @@ class Page(unittest.TestCase):
         data["bib"] = [dict(data["bib"][0], name="<b>x</b> & Co")]
         self.assertNotIn("<b>x</b>", R.render(SITE, data))
 
-    def test_not_linked_or_indexed(self):
-        self.assertIn('content="noindex, follow"', R.render(SITE))
-        self.assertNotIn("michelin/", seo.guide_paths())
-        self.assertNotIn("/michelin/", guide_hubs.more_menu_html("../") + seo.build_llms_txt(100, 10, SITE))
+    def test_linked_and_indexed(self):
+        html = R.render(SITE)
+        self.assertNotIn('content="noindex', html)
+        self.assertIn("michelin/", seo.guide_paths())
+        self.assertIn("/michelin/", guide_hubs.more_menu_html("../"))
+        self.assertIn('id="r-areas-data"', html)
+        self.assertIn("r-mta", html)
+        self.assertIn("Google Maps &amp; Reviews", html)
+        self.assertIn('id="r-line"', html)
+        self.assertIn('class="r-top-areas"', html)
+        self.assertIn('class="r-split"', html)
+        self.assertIn("Reserve ↗", html)
+        self.assertIsNone(R.reserve_url({"name": "Gray's Papaya", "food": "Hot dogs", "area": "Upper West Side"}))
+        self.assertIsNotNone(R.reserve_url({"name": "Bungalow", "food": "Indian", "area": "East Village"}))
 
 
 class InBrowser(unittest.TestCase):
@@ -109,6 +159,7 @@ class InBrowser(unittest.TestCase):
         self.assertIn(r["near"]["first"], ("CheLi", "Jiang Nan", "Alley 41"), r)
         self.assertEqual(r["off"], [bibs, ""], r)
         self.assertLessEqual(r["overflow"], 0, r)
+        self.assertGreaterEqual(r["minInputFont"], 16, r)
 
 
 if __name__ == "__main__":

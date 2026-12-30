@@ -1541,9 +1541,9 @@
       "venue_name": "P.I.T. Records and Books",
       "url": "https://www.propertyistheft.org/events",
       "scraper": "squarespace",
-      "default_category": "books",
+      "default_category": "music",
       "added": "2026-12-23",
-      "check": "Williamsburg, Brooklyn; zine releases, book talks, and workshops at 411 S 5th St"
+      "check": "Williamsburg, Brooklyn; bands, zine releases, book talks, and workshops at 411 S 5th St"
     },
     {
       "name": "HeightSites (Washington Heights & Inwood)",
@@ -2504,6 +2504,16 @@
       "check": "Second look at the citywide sweep"
     },
     {
+      "name": "New Museum (own calendar)",
+      "venue": "New Museum",
+      "url": "https://www.newmuseum.org/events/",
+      "scraper": "new_museum",
+      "kwargs": {},
+      "default_category": "art",
+      "added": "2026-12-28",
+      "check": "Weekly source check: five January talks, screenings and a studio, dates and hours as on its page"
+    },
+    {
       "name": "The Africa Center (own calendar)",
       "venue": "The Africa Center",
       "url": "https://theafricacenter.org/programs",
@@ -3100,6 +3110,25 @@
       "category": "community",
       "default_category": "community",
       "added": "2026-12-26"
+    },
+    {
+      "name": "New York Modular Society (nyms.love)",
+      "url": "https://nyms.love/calendar/",
+      "scraper": "modular_society",
+      "require_place": true,
+      "category": "music",
+      "default_category": "music",
+      "added": "2026-12-30",
+      "check": "Modular synth shows at several venues. Its Eventbrite page is in eventbrite_organizers.json, and shows sold on DICE come from the venue's DICE page"
+    },
+    {
+      "name": "Patchbay (New York Modular Society)",
+      "url": "https://www.patchbay.nyc/",
+      "scraper": "patchbay",
+      "category": "music",
+      "default_category": "music",
+      "added": "2026-12-30",
+      "check": "The society's free monthly show. One page for the next night only; kept up to date when the society's calendar isn't"
     }
   ],
   "pending": [
@@ -3113,6 +3142,11 @@
     }
   ],
   "excluded": [
+    {
+      "url": "https://bossanovacivicclub.com/",
+      "from_website": "https://bossanovacivicclub.com/",
+      "reason": "the club's old address, a gambling page since December 2026"
+    },
     {
       "url": "https://www.metlifestadium.com/events",
       "from_website": "https://www.metlifestadium.com/",

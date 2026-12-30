@@ -23,16 +23,9 @@ class NeighborhoodV2Test(unittest.TestCase):
         self.assertIn("N", T.subway_lines("astoria"))
         self.assertIn("2", T.subway_lines("prospect-heights"))
 
-    def test_archetypes_and_palettes(self):
-        ev = T.theme_for("east-village", N.area_info("east-village"), ())
-        ph = T.theme_for("prospect-heights", N.area_info("prospect-heights"), ())
-        ast = T.theme_for("astoria", N.area_info("astoria"), ())
-        bw = T.theme_for("bushwick", N.area_info("bushwick"), ())
-        self.assertEqual(ev["arch"], "stage")
-        self.assertEqual(ph["arch"], "broadsheet")
-        self.assertEqual(ast["arch"], "waterfront")
-        self.assertEqual(bw["arch"], "zine")
-        self.assertNotEqual(ev["accent"], ph["accent"])
+    def test_neighborhoods_have_their_own_accent(self):
+        accents = [T.theme_for(s, N.area_info(s), ())["accent"] for s in ("east-village", "prospect-heights", "astoria", "bushwick")]
+        self.assertEqual(len(set(accents)), 4)
 
     def test_pages_written_with_shapes_json(self):
         with tempfile.TemporaryDirectory() as d:
@@ -41,7 +34,6 @@ class NeighborhoodV2Test(unittest.TestCase):
             with open(os.path.join(d, "neighborhoods", "east-village", "index.html"), encoding="utf-8") as f:
                 ev_html = f.read()
             self.assertNotIn('noindex', ev_html)
-            self.assertIn('data-arch="stage"', ev_html)
             self.assertIn('class="hood-svg"', ev_html)
             self.assertIn('class="mta-row"', ev_html)
             self.assertIn('id="hood-pulse"', ev_html)

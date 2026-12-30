@@ -2763,6 +2763,46 @@ def scrape_bacds(url, ua):
     return events
 
 
+_MIDWAY_ELSEWHERE = [  # rooms on its calendar that are in other buildings
+    (re.compile(r"\bmint\b", re.I), "The San Francisco Mint", "88 5th St, San Francisco, CA 94103", 37.7829, -122.4070),
+    (re.compile(r"^pier 80\b", re.I), "Pier 80 Warehouse", "Pier 80, San Francisco, CA 94124", None, None),
+]
+
+
+def parse_midway(page, url):
+    """The Midway's events page: one row per event with its date, "RiDE / 9:00 PM / 21+" (the room, hour and age)
+    and the lowest price. The rows used to come with event data for search engines; since December 2026 they don't."""
+    soup, events = BeautifulSoup(page, "html.parser"), []
+    rows = soup.select("li[data-cr-event-id]")
+    for row in rows:
+        link, day, stamp = (row.select_one(s) for s in (".event-row__name a[href]", "time", ".event-row__stamp"))
+        room, clock, age = ([p.strip() for p in stamp.get_text(" ", strip=True).split("/")] + ["", "", ""])[:3] if stamp else ("", "", "")
+        try:
+            start = datetime.strptime(f"{day.get_text(' ', strip=True)} {clock}", "%b %d, %Y %I:%M %p").replace(tzinfo=PACIFIC)
+        except (AttributeError, ValueError):
+            continue
+        if not link:
+            continue
+        place = next((p[1:] for p in _MIDWAY_ELSEWHERE if p[0].search(room)), None)
+        name, address, lat, lng = place or ("The Midway", "900 Marin St, San Francisco, CA 94124", 37.7489, -122.3858)
+        price, img = row.select_one(".event-price"), row.select_one("img[src]")
+        cost = re.search(r"\$\d+(?:\.\d\d)?", price.get_text()) if price else None
+        event = {"name": link.get_text(" ", strip=True)[:120], "date": start.astimezone(timezone.utc).isoformat(),
+                 "url": urljoin(url, link["href"]), "venue": name, "address": address, "price": cost.group(0) if cost else None,
+                 "category": "nightlife", "description": ", ".join(x for x in (room if not place else "", age) if x) or None,
+                 "image": urljoin(url, img["src"]) if img else None}
+        if lat:
+            event.update(lat=lat, lng=lng)
+        events.append(event)
+    if not rows:
+        raise RuntimeError("The Midway: no event rows (layout changed?)")
+    return events
+
+
+def scrape_midway(url, ua):
+    return parse_midway(nyc_scrapers.fetch_text(url, headers={"User-Agent": ua or UA_CHROME}, timeout=30, max_seconds=60)[1], url)
+
+
 def scrape_verdi_club(url, ua, **kwargs):
     """The hall's calendar, without the Woodchopper's Ball: it repeats every Tuesday there, closed weeks
     included. The Ball's own band schedule is read in sf_weekly_nights."""
@@ -3307,7 +3347,7 @@ SF_VENUES = [
     {"name": "Freight & Salvage", "url": "https://secure.thefreight.org/events", "ua": UA_CHROME, "scraper": scrape_tnew_sf, "kwargs": {"venue": "Freight & Salvage", "address": "2020 Addison St, Berkeley, CA 94704", "lat": 37.8710, "lng": -122.2694, "category": "music"}},
     {"name": "San Francisco Performances", "url": "https://sfperformances.org/performances/performance-calendar.html", "ua": UA_CHROME, "scraper": scrape_sf_performances},
     {"name": "Public Works", "url": "https://publicsf.com/", "ua": UA_CHROME, "scraper": scrape_public_works},
-    {"name": "The Midway", "url": "https://themidwaysf.com/events/", "ua": UA_CHROME, "scraper": scrape_jsonld_sf, "kwargs": {"venue": "The Midway", "address": "900 Marin St, San Francisco, CA 94124", "lat": 37.7489, "lng": -122.3858, "category": "nightlife"}},
+    {"name": "The Midway", "url": "https://themidwaysf.com/events/", "ua": UA_CHROME, "scraper": scrape_midway},
     {"name": "Fox Theater Oakland", "url": "https://thefoxoakland.com/listing/", "ua": UA_CHROME, "scraper": scrape_fox_theater_oakland},
     {"name": "The UC Theatre (Berkeley)", "url": "https://theuctheatre.org/events", "ua": UA_CHROME, "scraper": scrape_uc_theatre},
     {"name": "SF Public Library", "url": "https://sfpl.org/events", "ua": UA_CHROME, "scraper": scrape_sfpl_events},

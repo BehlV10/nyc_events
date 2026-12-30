@@ -188,3 +188,38 @@ class RefusalsAndResale(unittest.TestCase):
             scrapers._resolve_allevents_links(results, links_path=os.path.join(tmp, "l.json"), details_path=os.path.join(tmp, "d.json"),
                                               fetch=lambda u: pages[u], details=lambda i, ua: {"status": "live"})
         self.assertEqual([e["url"] for e in results[0]["events"]], [EB])
+
+    def _follow(self, runs, **kw):
+        """Six followed organizers over several runs: (names read, names served from their saved copy) per run."""
+        out = []
+        with tempfile.TemporaryDirectory() as t:
+            dp, op = os.path.join(t, "d.json"), os.path.join(t, "o.json")
+            json.dump({}, open(dp, "w"))
+            json.dump({str(i): {"status": "ok", "name": f"Org {i}", "category": "community", "ts": 0} for i in range(200, 206)}, open(op, "w"))
+
+            def result(v, cached, seen):
+                seen.append(v["name"])
+                return {"venue": v["name"], "events": [{"name": "a"}, {"name": "b"}], "error": None, "cached": cached}
+
+            for run in range(runs):
+                read, kept, results = [], [], []
+                with mock.patch.object(scrapers.time, "time", return_value=1_800_000_000 + run * 43200), \
+                        mock.patch.object(scrapers, "_load_venue_cache", return_value=None):
+                    scrapers._discover_eventbrite_organizers(results, details_path=dp, path=op, tracked=set(), sleep=lambda s: None,
+                                                             scrape=lambda v: result(v, False, read), saved=lambda v: result(v, True, kept), **kw)
+                self.assertEqual(len(results), 6)  # every followed organizer is listed, read again or not
+                out.append((sorted(read), sorted(kept)))
+        return out
+
+    def test_followed_organizers_take_turns_being_read_again(self):
+        """Reading all 225 of them every run is what pushed both scrapes of Dec 27, 2026 past the job's time limit."""
+        first, second, third, fourth = self._follow(4, max_reads=2)
+        self.assertEqual(len(first[0]), 2)
+        self.assertEqual(len(first[1]), 4)
+        self.assertEqual(sorted(first[0] + second[0] + third[0]), [f"Org {i}" for i in range(200, 206)])
+        self.assertEqual(fourth[0], first[0])  # back to the longest unread
+
+    def test_no_followed_organizer_is_read_past_the_deadline(self):
+        with mock.patch.object(scrapers, "_past_run_deadline", return_value=True):
+            [(read, kept)] = self._follow(1)
+        self.assertEqual((read, len(kept)), ([], 6))

@@ -3,15 +3,23 @@
   {
    "name": "& Juliet",
    "venue": "Stephen Sondheim Theatre",
-   "price": 140,
+   "price": 231,
    "lottery": null,
    "category": "Musicals",
    "url": "https://www.todaytix.com/nyc/shows/25598-and-juliet-on-broadway"
   },
   {
+   "name": "2:22 - A Ghost Story",
+   "venue": "Lucille Lortel Theatre",
+   "price": 42,
+   "lottery": null,
+   "category": "Plays",
+   "url": "https://www.todaytix.com/nyc/shows/47218-2-22-a-ghost-story"
+  },
+  {
    "name": "A Few Good Men",
    "venue": "Vivian Beaumont Theater - Lincoln Center Theater",
-   "price": 223,
+   "price": 257,
    "lottery": null,
    "category": "Plays",
    "url": "https://www.todaytix.com/nyc/shows/47264-a-few-good-men"
@@ -35,7 +43,7 @@
   {
    "name": "Buena Vista Social Club",
    "venue": "Gerald Schoenfeld Theatre ",
-   "price": 82,
+   "price": 92,
    "lottery": null,
    "category": "Musicals",
    "url": "https://www.todaytix.com/nyc/shows/31351-buena-vista-social-club"
@@ -47,6 +55,14 @@
    "lottery": null,
    "category": "Musicals",
    "url": "https://www.todaytix.com/nyc/shows/22-chicago"
+  },
+  {
+   "name": "Clifford Odets' Awake and Sing!",
+   "venue": "Samuel J. Friedman Theatre",
+   "price": 72,
+   "lottery": null,
+   "category": "Plays",
+   "url": "https://www.todaytix.com/nyc/shows/45488-awake-and-sing"
   },
   {
    "name": "Dirty Dancing",
@@ -67,10 +83,18 @@
   {
    "name": "Downstate",
    "venue": "Booth Theatre",
-   "price": 77,
+   "price": 87,
    "lottery": null,
    "category": "Plays",
    "url": "https://www.todaytix.com/nyc/shows/47978-downstate-on-broadway"
+  },
+  {
+   "name": "Friends The Musical Parody",
+   "venue": "The Theater Center",
+   "price": 43,
+   "lottery": null,
+   "category": "Musicals",
+   "url": "https://www.todaytix.com/nyc/shows/25028-friends-the-musical-parody"
   },
   {
    "name": "Galileo",
@@ -107,7 +131,7 @@
   {
    "name": "Here There Are Blueberries",
    "venue": "Barrymore Theatre",
-   "price": 53,
+   "price": 92,
    "lottery": null,
    "category": "Plays",
    "url": "https://www.todaytix.com/nyc/shows/47840-here-there-are-blueberries"
@@ -137,20 +161,20 @@
    "url": "https://www.todaytix.com/nyc/shows/42905-just-in-time-on-broadway"
   },
   {
-   "name": "Masquerade",
-   "venue": "Masquerade",
-   "price": 199,
-   "lottery": null,
-   "category": "Musicals",
-   "url": "https://www.todaytix.com/nyc/shows/44745-masquerade"
-  },
-  {
    "name": "Maybe Happy Ending",
    "venue": "Belasco Theatre",
    "price": 59,
    "lottery": null,
    "category": "Musicals",
    "url": "https://www.todaytix.com/nyc/shows/41018-maybe-happy-ending-on-broadway"
+  },
+  {
+   "name": "Mix and Master",
+   "venue": "Todd Haimes Theatre",
+   "price": 53,
+   "lottery": null,
+   "category": "Plays",
+   "url": "https://www.todaytix.com/nyc/shows/46813-mix-and-master"
   },
   {
    "name": "MJ The Musical",
@@ -171,18 +195,10 @@
   {
    "name": "Now You See Me Live",
    "venue": "Al Hirschfeld Theatre",
-   "price": 52,
+   "price": 69,
    "lottery": null,
    "category": "Plays",
    "url": "https://www.todaytix.com/nyc/shows/48040-now-you-see-me-live"
-  },
-  {
-   "name": "Nutcracker Rouge by Company XIV",
-   "venue": "Théâtre XIV",
-   "price": 39,
-   "lottery": null,
-   "category": "Cabaret",
-   "url": "https://www.todaytix.com/nyc/shows/26672-nutcracker-rouge-by-company-xiv"
   },
   {
    "name": "Operation Mincemeat",
@@ -191,14 +207,6 @@
    "lottery": null,
    "category": "Musicals",
    "url": "https://www.todaytix.com/nyc/shows/42735-operation-mincemeat-on-broadway"
-  },
-  {
-   "name": "Other Desert Cities",
-   "venue": "Hudson Theatre",
-   "price": 201,
-   "lottery": null,
-   "category": "Plays",
-   "url": "https://www.todaytix.com/nyc/shows/47066-other-desert-cities"
   },
   {
    "name": "Paranormal Activity ",
@@ -215,14 +223,6 @@
    "lottery": null,
    "category": "Musicals",
    "url": "https://www.todaytix.com/nyc/shows/45429-schmigadoon-on-broadway"
-  },
-  {
-   "name": "SIX",
-   "venue": "Lena Horne Theatre",
-   "price": 166,
-   "lottery": null,
-   "category": "Musicals",
-   "url": "https://www.todaytix.com/nyc/shows/20737-six-on-broadway"
   },
   {
    "name": "Slam Frank",
@@ -243,7 +243,7 @@
   {
    "name": "Stranger Things: The First Shadow",
    "venue": "Marquis Theatre",
-   "price": 148,
+   "price": 201,
    "lottery": null,
    "category": "Plays",
    "url": "https://www.todaytix.com/nyc/shows/41967-stranger-things-the-first-shadow-on-broadway"
@@ -337,9 +337,9 @@
    "url": "https://www.todaytix.com/nyc/shows/1-wicked"
   }
  ],
- "fetched_at": "2026-12-26T23:57:55+00:00",
+ "fetched_at": "2026-12-29T19:19:11+00:00",
  "broadway": {
-  "week_of": "2026-12-21",
+  "week_of": "2026-12-28",
   "shows": [
    {
     "title": "& Juliet",
@@ -351,24 +351,27 @@
     "end": "2027-01-03",
     "note": "",
     "week": [
-     [],
      [
       "19:00"
      ],
      [
-      "14:00"
+      "14:00",
+      "19:30"
      ],
      [
-      "14:00"
+      "14:00",
+      "19:30"
      ],
      [],
+     [
+      "20:00"
+     ],
      [
       "14:00",
       "20:00"
      ],
      [
-      "13:00",
-      "18:30"
+      "15:00"
      ]
     ],
     "rush": [
@@ -432,7 +435,10 @@
     "end": "2027-02-28",
     "note": "",
     "week": [
-     [],
+     [
+      "14:00",
+      "20:00"
+     ],
      [
       "20:00"
      ],
@@ -440,16 +446,14 @@
       "14:00",
       "20:00"
      ],
-     [
-      "13:00"
-     ],
+     [],
      [],
      [
       "14:00",
       "20:00"
      ],
      [
-      "15:00"
+      "14:00"
      ]
     ],
     "rush": [
@@ -492,6 +496,15 @@
     "week": [
      [],
      [
+      "14:00",
+      "20:00"
+     ],
+     [
+      "14:00",
+      "20:00"
+     ],
+     [],
+     [
       "19:00"
      ],
      [
@@ -499,16 +512,7 @@
       "20:00"
      ],
      [
-      "14:00"
-     ],
-     [],
-     [
-      "14:00",
-      "20:00"
-     ],
-     [
-      "14:00",
-      "19:30"
+      "15:00"
      ]
     ],
     "rush": [
@@ -550,8 +554,11 @@
     "end": null,
     "note": "",
     "week": [
-     [],
      [
+      "14:00"
+     ],
+     [
+      "14:00",
       "19:00"
      ],
      [
@@ -567,8 +574,7 @@
       "19:30"
      ],
      [
-      "13:00",
-      "18:30"
+      "15:00"
      ]
     ],
     "rush": [],
@@ -640,7 +646,6 @@
     "end": "2027-02-07",
     "note": "",
     "week": [
-     [],
      [
       "19:00"
      ],
@@ -648,10 +653,14 @@
       "19:00"
      ],
      [
-      "13:00"
+      "19:00"
      ],
      [],
      [
+      "19:00"
+     ],
+     [
+      "14:00",
       "20:00"
      ],
      [
@@ -728,22 +737,23 @@
     "note": "",
     "week": [
      [
-      "19:00"
-     ],
-     [
+      "14:00",
       "19:00"
      ],
      [
       "14:00",
       "19:00"
      ],
+     [
+      "14:00"
+     ],
      [],
      [],
      [
       "15:00"
      ],
      [
-      "15:00"
+      "11:00"
      ]
     ],
     "rush": [
@@ -788,14 +798,15 @@
       "19:30"
      ],
      [],
-     [],
+     [
+      "19:00"
+     ],
      [
       "14:00",
       "19:30"
      ],
      [
-      "14:00",
-      "19:30"
+      "15:00"
      ]
     ],
     "rush": [
@@ -833,9 +844,11 @@
       "19:00"
      ],
      [
+      "14:00",
       "19:00"
      ],
      [
+      "14:00",
       "19:00"
      ],
      [],
@@ -843,10 +856,10 @@
       "20:00"
      ],
      [
+      "14:30",
       "20:00"
      ],
      [
-      "14:00",
       "19:00"
      ]
     ],
@@ -931,6 +944,7 @@
       "20:00"
      ],
      [
+      "14:00",
       "20:00"
      ],
      [
@@ -938,15 +952,14 @@
       "20:00"
      ],
      [],
-     [],
      [
-      "14:00",
-      "20:00"
+      "19:00"
      ],
      [
       "14:00",
       "20:00"
-     ]
+     ],
+     []
     ],
     "rush": [
      {
@@ -983,6 +996,7 @@
       "19:00"
      ],
      [
+      "14:00",
       "19:00"
      ],
      [
@@ -990,15 +1004,14 @@
       "19:00"
      ],
      [],
-     [],
+     [
+      "15:00"
+     ],
      [
       "14:00",
       "20:00"
      ],
-     [
-      "13:00",
-      "18:30"
-     ]
+     []
     ],
     "rush": [
      {
@@ -1095,14 +1108,15 @@
       "19:00"
      ],
      [],
-     [],
+     [
+      "19:00"
+     ],
      [
       "14:00",
       "20:00"
      ],
      [
-      "14:00",
-      "19:30"
+      "15:00"
      ]
     ],
     "rush": [
@@ -1183,6 +1197,16 @@
     "end": null,
     "note": "",
     "week": [
+     [
+      "19:00"
+     ],
+     [
+      "14:00",
+      "19:30"
+     ],
+     [
+      "14:00"
+     ],
      [],
      [
       "19:00"
@@ -1192,16 +1216,7 @@
       "19:30"
      ],
      [
-      "13:00"
-     ],
-     [],
-     [
-      "14:00",
-      "19:30"
-     ],
-     [
-      "14:00",
-      "19:30"
+      "15:00"
      ]
     ],
     "rush": [],
@@ -1246,14 +1261,15 @@
       "19:00"
      ],
      [],
-     [],
      [
-      "13:00",
       "19:00"
      ],
      [
       "13:00",
       "19:00"
+     ],
+     [
+      "13:00"
      ]
     ],
     "rush": [],
@@ -1305,8 +1321,7 @@
       "20:00"
      ],
      [
-      "14:00",
-      "20:00"
+      "15:00"
      ]
     ],
     "rush": [],
@@ -1333,6 +1348,7 @@
     "note": "",
     "week": [
      [
+      "14:00",
       "19:00"
      ],
      [],
@@ -1340,10 +1356,7 @@
       "14:00",
       "19:00"
      ],
-     [
-      "14:00",
-      "19:00"
-     ],
+     [],
      [],
      [
       "14:00",
@@ -1463,6 +1476,7 @@
       "19:00"
      ],
      [
+      "13:00",
       "19:00"
      ],
      [
@@ -1476,8 +1490,7 @@
       "19:00"
      ],
      [
-      "13:00",
-      "19:00"
+      "13:00"
      ]
     ],
     "rush": [
@@ -1522,7 +1535,8 @@
       "19:00"
      ],
      [
-      "19:00"
+      "14:00",
+      "20:00"
      ],
      [
       "14:00",
@@ -1535,8 +1549,7 @@
       "20:00"
      ],
      [
-      "14:00",
-      "19:30"
+      "14:00"
      ]
     ],
     "rush": [
@@ -1718,6 +1731,7 @@
       "19:00"
      ],
      [
+      "13:00",
       "19:00"
      ],
      [
@@ -1725,16 +1739,13 @@
       "19:00"
      ],
      [],
-     [
-      "19:00"
-     ],
+     [],
      [
       "14:00",
       "20:00"
      ],
      [
-      "13:00",
-      "19:00"
+      "15:00"
      ]
     ],
     "rush": [],
@@ -1813,7 +1824,6 @@
     "end": "2027-01-10",
     "note": "",
     "week": [
-     [],
      [
       "19:00"
      ],
@@ -1821,15 +1831,20 @@
       "14:00",
       "19:30"
      ],
+     [
+      "14:00",
+      "19:30"
+     ],
      [],
-     [],
+     [
+      "19:00"
+     ],
      [
       "14:00",
       "20:00"
      ],
      [
-      "13:00",
-      "19:00"
+      "15:00"
      ]
     ],
     "rush": [],
@@ -1872,26 +1887,28 @@
     "note": "",
     "week": [
      [
-      "19:00"
+      "15:00",
+      "19:30"
      ],
      [
-      "19:00"
+      "15:00",
+      "19:30"
      ],
+     [
+      "15:00",
+      "19:30"
+     ],
+     [],
      [
       "14:00",
       "19:00"
      ],
-     [],
-     [
-      "19:00"
-     ],
      [
       "15:00",
       "19:30"
      ],
      [
-      "15:00",
-      "19:30"
+      "15:00"
      ]
     ],
     "rush": [
@@ -2002,7 +2019,9 @@
       "19:30"
      ],
      [],
-     [],
+     [
+      "19:30"
+     ],
      [
       "14:00",
       "19:30"
@@ -2129,21 +2148,23 @@
       "19:00"
      ],
      [
-      "19:00"
+      "14:00",
+      "19:30"
      ],
      [
       "14:00",
       "19:30"
      ],
      [],
-     [],
+     [
+      "20:00"
+     ],
      [
       "14:00",
       "20:00"
      ],
      [
-      "14:00",
-      "19:30"
+      "14:00"
      ]
     ],
     "rush": [
@@ -2323,6 +2344,7 @@
       "19:00"
      ],
      [
+      "14:00",
       "19:00"
      ],
      [
@@ -2402,7 +2424,9 @@
     "end": "2027-01-03",
     "note": "",
     "week": [
-     [],
+     [
+      "19:00"
+     ],
      [
       "19:00"
      ],
@@ -2410,9 +2434,7 @@
       "13:00",
       "19:00"
      ],
-     [
-      "13:00"
-     ],
+     [],
      [],
      [
       "13:00",
@@ -2559,7 +2581,9 @@
     "end": "2027-02-07",
     "note": "",
     "week": [
-     [],
+     [
+      "19:00"
+     ],
      [
       "19:00"
      ],
@@ -2567,10 +2591,10 @@
       "14:00",
       "19:00"
      ],
-     [
-      "14:00"
-     ],
      [],
+     [
+      "19:00"
+     ],
      [
       "14:00",
       "19:00"
@@ -2629,20 +2653,23 @@
       "19:00"
      ],
      [
+      "13:00",
       "19:00"
      ],
      [
-      "14:00"
+      "19:00"
      ],
-     [],
      [],
      [
       "14:00",
       "20:00"
      ],
      [
-      "13:00",
-      "19:00"
+      "14:00",
+      "20:00"
+     ],
+     [
+      "15:00"
      ]
     ],
     "rush": [
@@ -2713,25 +2740,27 @@
     "end": null,
     "note": "",
     "week": [
-     [],
      [
-      "19:00"
+      "14:00"
      ],
      [
       "14:00",
       "19:00"
      ],
      [
-      "13:00"
+      "14:00",
+      "19:00"
      ],
      [],
+     [
+      "19:00"
+     ],
      [
       "14:00",
       "19:30"
      ],
      [
-      "13:00",
-      "18:30"
+      "15:00"
      ]
     ],
     "rush": [],
@@ -2757,6 +2786,16 @@
     "end": null,
     "note": "",
     "week": [
+     [
+      "19:00"
+     ],
+     [
+      "14:00",
+      "19:30"
+     ],
+     [
+      "14:00"
+     ],
      [],
      [
       "19:00"
@@ -2766,16 +2805,7 @@
       "19:30"
      ],
      [
-      "13:00"
-     ],
-     [],
-     [
-      "14:00",
-      "19:30"
-     ],
-     [
-      "14:00",
-      "19:30"
+      "15:00"
      ]
     ],
     "rush": [
@@ -2832,7 +2862,6 @@
     "end": null,
     "note": "",
     "week": [
-     [],
      [
       "19:00"
      ],
@@ -2840,15 +2869,20 @@
       "14:00",
       "19:30"
      ],
+     [
+      "14:00",
+      "19:30"
+     ],
      [],
-     [],
+     [
+      "19:00"
+     ],
      [
       "14:00",
       "20:00"
      ],
      [
-      "14:00",
-      "19:30"
+      "15:00"
      ]
     ],
     "rush": [
@@ -2912,17 +2946,17 @@
     "end": "2027-05-30",
     "note": "",
     "week": [
-     [],
      [
       "19:00"
+     ],
+     [
+      "20:00"
      ],
      [
       "15:00",
       "20:00"
      ],
-     [
-      "13:00"
-     ],
+     [],
      [],
      [
       "15:00",
@@ -3082,22 +3116,21 @@
       "19:00"
      ],
      [
-      "19:00"
-     ],
-     [
-      "14:00"
-     ],
-     [],
-     [
+      "14:00",
       "19:30"
      ],
+     [
+      "14:00",
+      "19:30"
+     ],
+     [],
+     [],
      [
       "14:00",
       "20:00"
      ],
      [
-      "13:00",
-      "19:00"
+      "15:00"
      ]
     ],
     "rush": [],
@@ -3176,19 +3209,17 @@
       "19:00"
      ],
      [
+      "14:00",
       "19:00"
      ],
      [],
-     [
-      "19:00"
-     ],
+     [],
      [
       "14:00",
       "20:00"
      ],
      [
-      "14:00",
-      "19:00"
+      "14:00"
      ]
     ],
     "rush": [

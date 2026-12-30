@@ -1,0 +1,56 @@
+name: Trial crawl (publishes nothing)
+
+# The full NYC crawl with a pull request's code, on the same kind of machine as the live one. It has no permission to
+# write anything and never deploys; the report is on the run's summary page.
+#
+#   Start it:  add the "trial crawl" label to a pull request (take it off and put it back to run again),
+#              or run it by hand from the Actions tab once this file is on main.
+#
+# It takes about an hour and asks the same sites as the live crawl, so don't start it near 10:00 or 19:00 UTC.
+# Ticketmaster and SerpApi are left without their keys: those sources keep their last list and no quota is used.
+on:
+  workflow_dispatch:
+  pull_request:
+    types: [labeled]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: trial-crawl
+  cancel-in-progress: false
+
+jobs:
+  crawl:
+    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'trial crawl'
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: The live crawl's saved answers (read only)
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            .cache/venues
+            .cache/venues_chicago
+            .cache/_do312_details.json
+          key: venue-cache-${{ runner.os }}-trial
+          restore-keys: |
+            venue-cache-${{ runner.os }}-
+      - name: Geocodes from the data branch
+        run: |
+          git fetch -q --depth=1 origin data
+          git show FETCH_HEAD:geocode_cache.json > geocode_cache.json || true
+      - name: Crawl
+        env:
+          EVENTBRITE_TOKEN: ${{ secrets.EVENTBRITE_TOKEN }}
+          SCRAPE_SOFT_DEADLINE_SECS: "4500"   # as in scrape.yml
+        run: python -u scripts/trial_crawl.py --events "$RUNNER_TEMP/events.json" --out "$RUNNER_TEMP/report.md"
+      - name: Report
+        if: always()
+        run: if [ -s "$RUNNER_TEMP/report.md" ]; then head -c 900000 "$RUNNER_TEMP/report.md" >> "$GITHUB_STEP_SUMMARY"; fi

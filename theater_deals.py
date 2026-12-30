@@ -322,15 +322,55 @@ def _quick_links(city):
     return "".join(f'<a class="td-quick" href="{u}" target="_blank" rel="noopener">{t}</a>' for t, u in links)
 
 
-def _week_grid(week, week_of, today):
+def _is_digital_offer(offer):
+    """True when a rush/lottery offer is entered online or in an app rather than at the box office."""
+    t = (offer.get("type") or "").strip().lower()
+    if "in-person" in t or "in person" in t or "box office" in t:
+        return False
+    if any(k in t for k in ("digital", "mobile", "online", "app")):
+        return True
+    return bool((offer.get("link") or "").strip())
+
+
+_ROOM_FILLER = {"theatre", "theater", "the", "new", "york", "nyc", "ny", "at", "in", "of"}
+
+
+def _same_room(a, b):
+    """"Ethel Barrymore Theatre" = "Barrymore Theatre-NY (New York, NY)", but not a cinema showing the film."""
+    x, y = (set(re.findall(r"[a-z0-9]+", (v or "").lower())) - _ROOM_FILLER for v in (a, b))
+    return bool(x & y)
+
+
+def _parse_iso_date(val):
+    try:
+        return _dt.date.fromisoformat(val) if val else None
+    except (TypeError, ValueError):
+        return None
+
+
+def _week_grid(week, week_of, today, next_days=None, start=None, end=None):
     cells = []
-    for i, times in enumerate(week[:7]):
-        day = week_of + _dt.timedelta(days=i) if week_of else None
-        past = bool(day and day < today)
-        cls = "td-day" + (" td-past" if past else "") + (" td-today" if day == today else "")
-        inner = "<br>".join(_time_label(t) for t in times) if times else "—"
-        name = f"{DAYS[i]} {day.day}" if day else DAYS[i]
-        cells.append(f'<div class="{cls}"><span class="td-dname">{name}</span>{inner}</div>')
+    if week_of:
+        grid_start = today if today >= week_of else week_of
+        start_d, end_d = _parse_iso_date(start), _parse_iso_date(end)
+        for i in range(7):
+            day = grid_start + _dt.timedelta(days=i)
+            off = (day - week_of).days
+            if 0 <= off < len(week):
+                times = week[off]
+            elif (start_d and day < start_d) or (end_d and day > end_d):
+                times = []
+            else:   # the source has no times for this day, and this week's needn't repeat (holiday Mondays)
+                times = (next_days or {}).get(day) or ["TBA"]
+            past = bool(day < today)
+            cls = "td-day" + (" td-past" if past else "") + (" td-today" if day == today else "")
+            inner = "<br>".join(_time_label(t) for t in times) if times else "—"
+            name = f"{DAYS[day.weekday()]} {day.day}"
+            cells.append(f'<div class="{cls}"><span class="td-dname">{name}</span>{inner}</div>')
+    else:
+        for i, times in enumerate(week[:7]):
+            inner = "<br>".join(_time_label(t) for t in times) if times else "—"
+            cells.append(f'<div class="td-day"><span class="td-dname">{DAYS[i]}</span>{inner}</div>')
     return f'<div class="td-week">{"".join(cells)}</div>'
 
 
@@ -356,21 +396,47 @@ def _card(title, link, theater, grid, chips, flags, note=""):
 
 
 def _filters(counts):
-    btn = [('all', 'All shows')] + [(k, lbl) for k, lbl in (("rush", "Rush"), ("lottery", "Lottery"),
-                                                           ("sro", "Standing room"), ("todaytix", "TodayTix"))
-                                    if counts.get(k)]
+    btn = [('all', 'All shows')] + [
+        (k, lbl) for k, lbl in (
+            ("rush-digital", "Digital rush"),
+            ("rush-physical", "Physical rush"),
+            ("lottery-digital", "Digital lottery"),
+            ("lottery-physical", "Physical lottery"),
+            ("sro", "Standing room"),
+            ("todaytix", "TodayTix"),
+        ) if counts.get(k)
+    ]
     return '<div class="td-filters" role="group" aria-label="Show only">' + "".join(
-        f'<button type="button" class="td-filter{" active" if k == "all" else ""}" data-f="{k}">{lbl}'
+        f'<button type="button" class="td-filter{" active" if k == "all" else ""}" '
+        f'data-f="{k}" aria-pressed="{"true" if k == "all" else "false"}">{lbl}'
         f'{f" <small>{counts[k]}</small>" if k != "all" else ""}</button>' for k, lbl in btn) + "</div>"
 
 
-def _nyc_board(snap, today):
+def _nyc_board(snap, today, events=None):
     bw = snap.get("broadway") or {}
     tt = list(snap.get("todaytix") or [])
     try:
         week_of = _dt.date.fromisoformat(bw.get("week_of"))
     except (TypeError, ValueError):
         week_of = None
+    cal_by_key = {}
+    if events and week_of:
+        grid_start = today if today >= week_of else week_of
+        grid_end = grid_start + _dt.timedelta(days=7)
+        bw_end = week_of + _dt.timedelta(days=7)
+        if grid_end > bw_end:
+            for e in events:
+                t = e.get("_time")
+                if not t:
+                    continue
+                d = t.date()
+                if d < bw_end or d >= grid_end:
+                    continue
+                if e.get("_time_unknown") or not (t.hour or t.minute):
+                    continue
+                for k in _keys(e.get("name")):
+                    if k:
+                        cal_by_key.setdefault(k, []).append((d, f"{t.hour:02d}:{t.minute:02d}", e.get("venue")))
     cards, counts, used, later = [], {}, set(), []
     for s in sorted(bw.get("shows") or [], key=lambda s: norm(s["title"])):
         if s.get("level") and s["level"] != "broadway":
@@ -380,7 +446,13 @@ def _nyc_board(snap, today):
             continue
         chips = (_offer_chips("Rush", s["rush"]) + _offer_chips("Lottery", s["lottery"]) +
                  _offer_chips("SRO", s["sro"]) + _offer_chips("Deal", s["special"]))
-        flags = {k for k, v in (("rush", s["rush"]), ("lottery", s["lottery"]), ("sro", s["sro"])) if v}
+        flags = set()
+        for o in s["rush"]:
+            flags.add("rush-digital" if _is_digital_offer(o) else "rush-physical")
+        for o in s["lottery"]:
+            flags.add("lottery-digital" if _is_digital_offer(o) else "lottery-physical")
+        if s["sro"]:
+            flags.add("sro")
         t = _match(s["title"], tt)
         if t:
             used.add(t["url"])
@@ -396,7 +468,15 @@ def _nyc_board(snap, today):
                 note = f' · <span class="td-tag">closes {_dt.date.fromisoformat(s["end"]):%b %-d}</span>'
         except ValueError:
             pass
-        cards.append(_card(s["title"], s["link"], s["theater"], _week_grid(s["week"], week_of, today), chips, flags, note))
+        next_days = {}
+        for k in _keys(s["title"]):
+            for d, tm, room in cal_by_key.get(k, ()):
+                if _same_room(s["theater"], room) and tm not in next_days.setdefault(d, []):
+                    next_days[d].append(tm)
+        for ts in next_days.values():
+            ts.sort()
+        grid = _week_grid(s["week"], week_of, today, next_days=next_days, start=s.get("start"), end=s.get("end"))
+        cards.append(_card(s["title"], s["link"], s["theater"], grid, chips, flags, note))
     for s in later:
         t = _match(s["title"], tt)
         if t:
@@ -444,7 +524,7 @@ def _boston_board(snap, today, events, lucky):
         chips, flags = [], set()
         l, t = v["lucky"], v["tt"]
         if l:
-            flags.add("lottery")
+            flags.add("lottery-digital")
             closes = ""
             try:
                 closes = f"· closes {_dt.datetime.fromisoformat(l['closes'].replace('Z', '+00:00')):%b %-d}"
@@ -454,7 +534,7 @@ def _boston_board(snap, today, events, lucky):
         if t:
             flags.add("todaytix")
             if t.get("lottery"):
-                flags.add("lottery")
+                flags.add("lottery-digital")
                 chips.append(_chip("Lottery", _money(t["lottery"]), "TodayTix", t["url"]))
             chips.append(_chip("TodayTix", f"from {_money(t['price'])}" if t.get("price") else "", "tickets", t["url"]))
         link = v["link"] or (t or {}).get("url") or (l or {}).get("url")
@@ -471,11 +551,20 @@ def _boston_board(snap, today, events, lucky):
 def render(city, today, snap=None, events=None, lucky=None):
     """The deals board's HTML ('' when there's nothing to show)."""
     snap = snap if snap is not None else load()
-    more_html = ""
+    more_html = note = ""
     if city == "nyc":
-        cards, counts, week_of, more, later = _nyc_board(snap, today)
+        cards, counts, week_of, more, later = _nyc_board(snap, today, events=events)
         title = "Broadway this week: showtimes &amp; every cheap way in"
-        when = f"Week of {week_of:%a, %b %-d}" if week_of else "This week"
+        if week_of:
+            grid_start = today if today >= week_of else week_of
+            grid_end = grid_start + _dt.timedelta(days=6)
+            when = f"{grid_start:%a, %b %-d} – {grid_end:%a, %b %-d}"
+            next_week = week_of + _dt.timedelta(days=7)
+            if grid_end >= next_week:
+                note = (f'<p class="td-sub">From {max(next_week, today):%a, %b %-d}, times come from ticket listings, which can leave '
+                        'out a second show that day. TBA: nothing listed yet, so check the show&#x27;s own site.</p>')
+        else:
+            when = "This week"
         credit = (f'Schedules, rush, lottery &amp; standing-room offers from <a href="{BWAYRUSH_URL}" target="_blank" '
                   f'rel="noopener">bwayrush.com</a>; prices from <a href="{TODAYTIX_URL["nyc"]}" target="_blank" '
                   f'rel="noopener">TodayTix</a>. Rules (ID, cash only, seats per person) are in '
@@ -522,7 +611,7 @@ def render(city, today, snap=None, events=None, lucky=None):
     return f"""<section class="td-board fold-peek" id="deals" data-foldbox="deals" aria-labelledby="td-title">
   <div class="td-top fold-head">
     <div><h2 id="td-title">{title}</h2>
-    <p class="td-sub">{when}{updated} · {len(cards)} shows</p></div>{hub_theme.fold_button("showtimes and deals", shut=True)}
+    <p class="td-sub">{when}{updated} · {len(cards)} shows</p>{note}</div>{hub_theme.fold_button("showtimes and deals", shut=True)}
   </div>
   <div class="td-quicks">{_quick_links(city)}</div>
   {_filters(counts)}
@@ -535,19 +624,41 @@ def render(city, today, snap=None, events=None, lucky=None):
 (function () {{
   var b = document.querySelector('.td-board'); if (!b) return;
   var grid = b.querySelector('.td-grid'), all = b.querySelector('.td-all');
+  var btns = Array.prototype.slice.call(b.querySelectorAll('.td-filter'));
+  var shows = Array.prototype.slice.call(b.querySelectorAll('.td-show'));
+  var active = {{}};
   function expand() {{ grid.classList.remove('td-collapsed'); }}
+  function apply() {{
+    var keys = Object.keys(active);
+    var showAll = !keys.length;
+    if (!showAll) expand();
+    btns.forEach(function (x) {{
+      var f = x.getAttribute('data-f');
+      var on = f === 'all' ? showAll : !!active[f];
+      x.classList.toggle('active', on);
+      x.setAttribute('aria-pressed', on ? 'true' : 'false');
+    }});
+    shows.forEach(function (s) {{
+      if (showAll) {{ s.hidden = false; return; }}
+      var flags = ' ' + (s.getAttribute('data-flags') || '') + ' ';
+      s.hidden = !keys.some(function (k) {{ return flags.indexOf(' ' + k + ' ') >= 0; }});
+    }});
+  }}
   all.addEventListener('click', function () {{
     expand();
     if (b.classList.contains('folded')) b.querySelector('.fold-btn').click();   // remembered, like any other section
   }});
-  b.querySelectorAll('.td-filter').forEach(function (btn) {{
+  btns.forEach(function (btn) {{
     btn.addEventListener('click', function () {{
       var f = btn.getAttribute('data-f');
-      if (f !== 'all') expand();
-      b.querySelectorAll('.td-filter').forEach(function (x) {{ x.classList.toggle('active', x === btn); }});
-      b.querySelectorAll('.td-show').forEach(function (s) {{
-        s.hidden = f !== 'all' && (' ' + s.getAttribute('data-flags') + ' ').indexOf(' ' + f + ' ') < 0;
-      }});
+      if (f === 'all') {{
+        active = {{}};
+      }} else if (active[f]) {{
+        delete active[f];
+      }} else {{
+        active[f] = true;
+      }}
+      apply();
     }});
   }});
 }})();
@@ -573,7 +684,7 @@ CSS = """
   .td-filter { padding:5px 12px; border-radius:999px; border:1px solid var(--border); background:transparent; color:var(--fg);
                font:inherit; font-size:13px; cursor:pointer; }
   .td-filter small { color:var(--muted); }
-  .td-filter.active { border-color:var(--accent); color:var(--accent); font-weight:700; }
+  .td-filter.active { border-color:var(--accent); color:var(--accent); font-weight:700; background:color-mix(in srgb, var(--accent) 12%, transparent); }
   .td-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(320px,1fr)); gap:12px; }
   .td-show { border:1px solid var(--border); border-radius:12px; padding:12px; background:var(--bg); display:flex; flex-direction:column; gap:9px; }
   .td-show[hidden], .td-collapsed .td-show:nth-child(n+13) { display:none; }
@@ -582,16 +693,16 @@ CSS = """
   .td-head h3 a:hover { color:var(--accent); }
   .td-theater { color:var(--muted); font-size:12.5px; }
   .td-tag { color:var(--accent); font-weight:600; }
-  .td-week { display:grid; grid-template-columns:repeat(7,1fr); gap:3px; font-size:11.5px; text-align:center; line-height:1.35; }
+  .td-week { display:grid; grid-template-columns:repeat(7,1fr); gap:3px; font-size:12px; text-align:center; line-height:1.35; }
   .td-day { padding:4px 2px; border-radius:6px; background:var(--card); color:var(--fg); }
-  .td-dname { display:block; color:var(--muted); font-size:10.5px; font-weight:700; text-transform:uppercase; letter-spacing:.03em; }
+  .td-dname { display:block; color:var(--muted); font-size:12px; font-weight:700; }
   .td-past { opacity:.45; }
   .td-today { outline:1.5px solid var(--accent); }
   .td-chips { display:flex; flex-wrap:wrap; gap:5px; }
   .td-chip { font-size:12.5px; padding:4px 9px; border-radius:8px; border:1px solid var(--border); color:var(--fg);
              text-decoration:none; background:var(--card); }
   a.td-chip:hover { border-color:var(--accent); }
-  .td-kind { font-size:10.5px; font-weight:800; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); }
+  .td-kind { font-size:12px; font-weight:800; color:var(--muted); }
   .td-rush .td-kind { color:#f59e0b; } .td-lottery .td-kind { color:#a78bfa; } .td-sro .td-kind { color:#34d399; }
   .td-todaytix .td-kind { color:#f472b6; } .td-deal .td-kind { color:#60a5fa; }
   [data-theme="light"] .td-rush .td-kind { color:#b45309; } [data-theme="light"] .td-lottery .td-kind { color:#6d28d9; } [data-theme="light"] .td-sro .td-kind { color:#047857; }

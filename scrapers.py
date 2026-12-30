@@ -79,8 +79,54 @@ MEETUP_GAP = 1.5
 MEETUP_TTL = 6 * 3600
 
 
+def _event_time(raw):
+    """A listing's timestamp in New York time, or None when it isn't one."""
+    try:
+        t = datetime.fromisoformat(str(raw or "").replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    return (t if t.tzinfo else t.replace(tzinfo=EASTERN)).astimezone(EASTERN)
+
+
+def _still_on_from_last_night(e, now=None):
+    """True for an event that began yesterday and may still be going: its end is ahead, or it has no believable
+    end and began under three hours ago (the page's rule too, template.over_at). Only ever true after midnight."""
+    now = now or datetime.now(EASTERN)
+    start = _event_time(e.get("date"))
+    if e.get("time_unknown") or not start or not (start.hour or start.minute) \
+            or start.date() != now.date() - timedelta(days=1):
+        return False
+    end = _event_time(e.get("end"))
+    if end and timedelta(minutes=15) <= end - start <= timedelta(hours=16) and (end.hour, end.minute) != (23, 59):
+        return end > now
+    return start + timedelta(hours=3) > now
+
+
+def _with_last_night(events, vname, src=None):
+    """`events` plus what the source's last saved copy had from last night that may still be going. Most sources
+    stop listing a show once its date has passed, so an update run after midnight would lose it."""
+    now = datetime.now(EASTERN)
+    if now.hour >= 12:  # the latest a night that began yesterday can end
+        return events
+    saved = _load_venue_cache(vname, max_age=None, src=src) or {}
+    have = {((e.get("name") or "").lower(), _event_time(e.get("date"))) for e in events}
+    return events + [e for e in saved.get("events") or [] if _still_on_from_last_night(e, now)
+                     and ((e.get("name") or "").lower(), _event_time(e.get("date"))) not in have
+                     and not is_placeholder_or_closed_event(e.get("name"))]
+
+
+def _drop_ended_last_night(results):
+    """Last night's events that ended while the update ran (over an hour): the page would list them as "On view now".
+    Runs and displays that opened yesterday stay."""
+    now = datetime.now(EASTERN)
+    for r in results:
+        r["events"] = [e for e in r.get("events") or [] if e.get("ends") or e.get("_exhibition")
+                       or not (t := _event_time(e.get("date"))) or t.date() != now.date() - timedelta(days=1)
+                       or (end := _event_time(e.get("end"))) and end > now or _still_on_from_last_night(e, now)]
+
+
 def _is_within_horizon(e, max_days=HORIZON_DAYS):
-    """Check if event start date is between today and max_days ahead."""
+    """Check if event start date is between today and max_days ahead, or last night and maybe still going."""
     raw = e.get("date")
     if not raw:
         return True
@@ -88,7 +134,7 @@ def _is_within_horizon(e, max_days=HORIZON_DAYS):
         dt = datetime.fromisoformat(raw.replace("Z", "+00:00")).astimezone(EASTERN)
         today = datetime.now(EASTERN).date()
         max_date = today + timedelta(days=max_days)
-        return today <= dt.date() <= max_date
+        return today <= dt.date() <= max_date or _still_on_from_last_night(e)
     except Exception:
         return True
 
@@ -513,9 +559,28 @@ _ADMISSION_PRICE_RE = re.compile(
 )
 
 
+# What a ticket seller adds on top, not a ticket price: "a $1.50 transaction fee per ticket for all online purchases"
+_FEE_KIND = r"(?:transaction|service|processing|booking|convenience|handling|ticketing)\s+(?:fees?|charges?|surcharges?)|surcharges?"
+_ADDED_FEE_RE = re.compile(
+    r"\$\s?\d{1,3}(?:\.\d{2})?\s+(?:" + _FEE_KIND + r")\b|\b(?:" + _FEE_KIND + r")\s+(?:of|is)\s+\$\s?\d{1,3}(?:\.\d{2})?", re.I)
+
+# A reduced rate listed after the regular one: "$17.50 / $12 senior and students / $10 youth"
+_REDUCED_RATE_RE = re.compile(
+    r"(\$\s?\d{1,3}(?:\.\d{2})?[^$.!?\n]{0,40}?)[/,;|]\s*\$\s?\d{1,3}(?:\.\d{2})?\s+(?:for\s+)?"
+    r"(?:(?:\w+\s+)?members|seniors?|students?|youth)\b(?!\s+(?:tickets?\s+)?(?:show|night|matinee|class))", re.I)
+
+
+def _regular_price_text(text):
+    """The text without added fees or reduced rates, leaving the price most people pay."""
+    text, n = _ADDED_FEE_RE.sub("fee", text or ""), 1
+    while n:
+        text, n = _REDUCED_RATE_RE.subn(r"\1", text)
+    return text
+
+
 def admission_price(text):
     """'$10 CASH ONLY cover' -> '$10'; 'Tickets $15 adv / $20 door' -> '$15–$20'; None if no admission price."""
-    amounts = sorted({float(a) for m in _ADMISSION_PRICE_RE.finditer(text or "")
+    amounts = sorted({float(a) for m in _ADMISSION_PRICE_RE.finditer(_regular_price_text(text))
                       for a in re.findall(r"\d{1,3}(?:\.\d{2})?", m.group(1) or m.group(2))} - {0.0})
     if not amounts:
         return None
@@ -561,12 +626,16 @@ BROADWAY_THEATRES = {
     "james earl jones", "james earl jones theatre", "cort theatre",
     "lena horne", "lena horne theatre", "brooks atkinson",
     "helen hayes", "hayes theater", "helen hayes theatre",
-    "palace theatre", "the palace theatre"
+    "palace theatre", "the palace theatre",
+    # Off-Broadway houses whose plays the ticket feeds send with no theater label, so they read as concerts. The Public
+    # goes by its rooms: Joe's Pub, its cabaret, has concerts.
+    "masquerade nyc", "greenwich house theat", "laura pels", "claire tow", "shiva theat", "ruby theatre", "soho playhouse",
+    "tank theater",
 }
 
 COMEDY_VENUES = {
     "comedy cellar", "the stand", "gotham comedy", "broadway comedy", "eastville comedy",
-    "greenwich village comedy", "grisly pear", "st. marks comedy", "stand up ny", "west side comedy", "stand west", "brooklyn improv", "greenpoint comedy", "bushwick comedy", "comedy village", "tight pants comedy",
+    "greenwich village comedy", "grisly pear", "st. marks comedy", "st marks comedy", "stand up ny", "west side comedy", "stand west", "brooklyn improv", "greenpoint comedy", "bushwick comedy", "comedy village", "tight pants comedy",
     "new york comedy club", "magnet theater", "the pit", "peoples improv theater",
     "caveat", "flop house comedy", "brooklyn comedy collective", "tiny cupboard"
 }
@@ -594,7 +663,7 @@ CATEGORY_KEYWORDS = [
     ("comedy",    [r"\b(comedy|(?<!weekly )(?<!daily )(?<!labs )stand-?up(?!\s+(?:desks?|paddle|meeting))|improv|open mic comedy|comic|roast|laugh)\b"]),
     ("clubbing",  [r"\b(dj|rave|techno|house music|edm|club night|dance party|nightclub|party|afters|guestlist|free guestlist|rooftop party|clubbing|nightlife)\b"]),
     ("dance",     [r"\b(salsa|bachata|tango|swing dance|swing dancing|lindy hop|lindy|contra dance|ballroom|dance class|social dance|milonga|cumbia)\b"]),
-    ("music",     [r"\b(concert|band|orchestra|jazz|symphony|quartet|choir|acoustic|live music|dj set|indie rock|punk|metal|folk|hip-hop|r&b|brass band|honky-tonk|bar concert|live band)\b"]),
+    ("music",     [r"\b(concert|band|orchestra|jazz|symphony|quartet|choir|acoustic|live music|dj set|indie rock|punk|metal(?! fabrication)|folk|hip-hop|r&b|brass band|honky-tonk|bar concert|live band)\b"]),
     ("film",      [r"\b(screening|film|movie|cinema|documentary|35mm|q&a screening|indie film)\b"]),
     ("art",       [r"\b(exhibit|gallery|museum|reception|sculpture|painting|open studios?|installation)\b"]),
     ("books",     [r"\b(book launch|author talk|poetry|reading|bookstore|book signing|literary)\b"]),
@@ -961,6 +1030,29 @@ _FOLK_DANCE_RE = re.compile(
     r"\benglish country (?:dances?|dancing)\b|\bbarn dance\b|\bc[eé]ilidh?\b|\bcountry swing\b|\bswing (?:dance party|practice)\b|\bwest coast swing (?:party|social)\b", re.I)
 
 
+# The play, by its title: the Perelman Performing Arts Center, which has it, has concerts too. Not a carol concert, a film
+# of it, a reading of the book or a museum showing the manuscript ("Charles Dickens's A Christmas Carol at the Morgan").
+_CHRISTMAS_CAROL_RE = re.compile(
+    r"^\W*a (?:drunk )?christmas carol\b(?!.*\b(?:concerts?|sing\w*|services?|films?|movies?|screenings?|read\w*|books?|exhibit\w*)\b)", re.I)
+
+
+# What the title says plainly, for listings a source files as music or not at all: Ticketmaster and several calendars
+# call everything they carry music.
+_PLAIN_TITLE_KINDS = [
+    ("family",    r"\bdisney on ice\b"),
+    ("sports",    r"\bharlem globetrotters\b|\bwrestling\b(?!.*\b(?:trivia|party|watch)\b)"),
+    ("community", r"\bkennel club dog show\b"),
+    ("art",       r"\bstencil\w* (?:class|workshop)|\bscreen[- ]?print(?:s|ing)?\b|\bfigure drawing\b|\bpaint (?:&|and|n) sip\b"),
+    ("books",     r"\bbook sale\b(?! donation)"),
+    ("gaming",    r"\bfriday night magic\b"),
+]
+_PLAIN_TITLE_KINDS = [(cat, re.compile(p, re.I)) for cat, p in _PLAIN_TITLE_KINDS]
+# A bar's visiting kitchen ("Mom's Momo Truck" at a shuffleboard club)
+_FOOD_TRUCK_RE = re.compile(r"\b(?:pizza|taco|momo|food|kitchen) truck\b|\btaqueria\b.*\btruck\b|\bpop[- ]?up kitchen\b", re.I)
+# A variety show, a sideshow or a storytelling night in a bar is on stage. Elsewhere these words can mean other things.
+_BAR_STAGE_NIGHT_RE = re.compile(r"\b(?:variety show|sideshow|storytelling)\b", re.I)
+
+
 def guess_category(text, default="community", venue=None, source_url=None):
     if is_pro_game(text):
         return "sports"
@@ -996,6 +1088,16 @@ def guess_category(text, default="community", venue=None, source_url=None):
         return default
     if default in ("dance", "community", "music", "clubbing", "party", "other") and _FOLK_DANCE_RE.search(text):
         return "dance"
+    if default in ("community", "music", "outdoors", "other") and _CHRISTMAS_CAROL_RE.search(text):
+        return "theater"
+    if default in ("community", "music", "other", "gaming") and _FOOD_TRUCK_RE.search(text):
+        return "food"
+    if default in ("community", "music", "nightlife", "other"):
+        for cat, pattern in _PLAIN_TITLE_KINDS:
+            if pattern.search(text):
+                return cat
+    if default == "music" and _BAR_STAGE_NIGHT_RE.search(text):
+        return "theater"
     t = _strip_non_film_screenings(_strip_theater_lookalikes(text.lower()))
     for cat, patterns in CATEGORY_KEYWORDS:
         for p in patterns:
@@ -2666,19 +2768,26 @@ def _lookup_guide_organizers(results, ua=None, path=None, limit=None, details=No
 DISCOVERED_ORGANIZERS_PATH = os.path.join(CACHE_DIR, "_eventbrite_discovered_organizers.json")
 DISCOVER_NEW_PER_RUN = 25
 DISCOVER_MAX_TRACKED = 400
+DISCOVER_READS_PER_RUN = 60       # followed organizers read again per run, longest unread first; the rest keep their saved list
 DISCOVER_REJECT_TTL = 30 * 86400
 
 
 def _discover_eventbrite_organizers(results, details_path=None, path=None, scrape=None, max_new=None, max_total=None,
-                                    tracked=None, sleep=time.sleep, guide_path=None):
+                                    tracked=None, sleep=time.sleep, guide_path=None, saved=None, max_reads=None):
     """Follow the organizers behind Eventbrite events we saw through other sources (AllEvents, guides): once an
     organizer has 2+ upcoming NYC events it is read directly from then on, in this and later runs
     (the file lives in the cached venue folder), without anyone editing eventbrite_organizers.json.
     `scrape(v)` runs one source (default _scrape_one) and returns its result dict; results gain one
-    entry per tracked discovered organizer. Rejected organizers are not retried for 30 days."""
+    entry per tracked discovered organizer. Rejected organizers are not retried for 30 days.
+
+    At most `max_reads` followed organizers are read again per run, and none past the run's soft deadline;
+    `saved(v)` gives the others' last good copy. On Dec 27, 2026 reading all 225, one at a time, took 15 minutes
+    after the deadline had passed, and both of that day's scrapes hit the job's time limit before publishing."""
     details_path = details_path or EVENTBRITE_EVENTS_PATH
     path = path or DISCOVERED_ORGANIZERS_PATH
+    saved = saved or (lambda v: _scrape_one(v, allow_live=False))
     scrape = scrape or _scrape_one
+    max_reads = DISCOVER_READS_PER_RUN if max_reads is None else max_reads
     max_new = DISCOVER_NEW_PER_RUN if max_new is None else max_new
     max_total = DISCOVER_MAX_TRACKED if max_total is None else max_total
     now = time.time()
@@ -2754,12 +2863,23 @@ def _discover_eventbrite_organizers(results, details_path=None, path=None, scrap
         else:
             found[oid] = {"status": "rejected", "ts": now}
 
-    live = 0
-    for oid in kept:
+    def _last_read(oid):
+        name = _source(oid, found[oid].get("name"), None)["name"]
+        return max((_load_venue_cache(name, max_age=None) or {}).get("ts", 0), found[oid].get("tried", 0))
+
+    live = reads = 0
+    for oid in sorted(kept, key=_last_read):
         rec = found[oid]
-        res = scrape(_source(oid, rec.get("name"), rec.get("category")))
-        if not res.get("cached"):
-            sleep(EVENTBRITE_API_GAP)  # a live fetch: keep to the Eventbrite lane's pace
+        source = _source(oid, rec.get("name"), rec.get("category"))
+        if reads >= max_reads or _past_run_deadline():
+            res = saved(source)
+        else:
+            res = scrape(source)
+            if not res.get("cached") or res.get("error") or res.get("fallback"):
+                reads += 1
+                rec["tried"] = now  # an empty or failed read isn't saved: it goes to the back of the line all the same
+            if not res.get("cached"):
+                sleep(EVENTBRITE_API_GAP)  # a live fetch: keep to the Eventbrite lane's pace
         if res.get("events") and not _hold(oid, rec.get("name") or res.get("venue"), res["events"]):
             results.append(res)
             live += len(res["events"])
@@ -2769,7 +2889,7 @@ def _discover_eventbrite_organizers(results, details_path=None, path=None, scrap
     except OSError:
         pass
     tracked_now = sum(1 for oid in kept if found[oid].get("status") == "ok")
-    print(f"Eventbrite organizers followed from AllEvents: {added} new of {tried} tried; {tracked_now} tracked, {live} events")
+    print(f"Eventbrite organizers followed from AllEvents: {added} new of {tried} tried; {tracked_now} tracked, {reads} read again, {live} events")
     for line in held:
         print(f"  held for review (looks like a vendor): {line}")
     return added
@@ -4213,7 +4333,16 @@ def scrape_sesh_comedy(url, ua):
 
 
 # Add-on products Ticketmaster lists as events.
-_TM_NON_EVENT_RE = re.compile(r"general admission|flex(i)?ticket|flex(ible)? (entry|admission)|\bparking\b|\bupgrade\b|vip package|hospitality package|suite rental|gift card|souvenir|merch(andise)? (pre-?order|bundle)|fast lane|premium seating add", re.I)
+_TM_NON_EVENT_RE = re.compile(r"general admission|not a concert ticket|\breplica game ball\b|\bcourt pass\b|\bon-?court access\b|flex(i)?ticket|flex(ible)? (entry|admission)|\bparking\b|\bupgrade\b|vip package|hospitality package|suite rental|gift card|souvenir|merch(andise)? (pre-?order|bundle)|fast lane|premium seating add", re.I)
+
+
+# The ones other sites copy or that sit in saved listings, so the page drops them too. Only words no real event has.
+_ADD_ON_RE = re.compile(r"(?i)\bnot a concert ticket\b|\breplica game ball\b|\bcourt pass\b|\bon-?court access\b")
+
+
+def is_ticket_add_on(name):
+    """A bowling lane, a souvenir ball or a photo pass sold beside a show, not an event."""
+    return bool(_ADD_ON_RE.search(name or ""))
 
 
 # Venues that sell through their own box office (La MaMa: OvationTix). Ticketmaster and SeatGeek list their
@@ -5206,6 +5335,10 @@ def _ra_details(ev, start):
     return out
 
 
+# Club websites that lapsed and now belong to someone else (Resident Advisor still gives the old address).
+_LOST_SITES_RE = re.compile(r"//(?:www\.)?bossanovacivicclub\.com", re.I)   # a gambling page since December 2026
+
+
 def scrape_resident_advisor(url, ua):
     """Resident Advisor GraphQL API — underground electronic music, DJ sets & nightlife across NYC clubs."""
     now = datetime.now(timezone.utc)
@@ -5326,7 +5459,7 @@ def scrape_resident_advisor(url, ua):
                 if vlat and vlng and abs(vlat) > 1:
                     entry["lat"] = vlat
                     entry["lng"] = vlng
-                if vwebsite:
+                if vwebsite and not _LOST_SITES_RE.search(vwebsite):
                     entry["venue_url"] = vwebsite
                 elif vcurl:
                     entry["venue_url"] = f"https://ra.co{vcurl}" if vcurl.startswith("/") else vcurl
@@ -5567,6 +5700,10 @@ def scrape_tablelist(url, ua):
     return events
 
 
+# Sold next to the ticket, or a price only some people can use: "Instrument Rental", "25% off sibling discount"
+_NOT_A_TICKET_RE = re.compile(r"(?i)\b(?:rentals?|add[- ]?ons?|donat\w+|sibling|merch\w*|gift)\b")
+
+
 def scrape_viewcy(url, ua, venue=None, address=None, category="theater"):
     """Viewcy API scraper used by venues like The Red Pavilion, Barbès, and Close Up."""
     events = []
@@ -5588,7 +5725,7 @@ def scrape_viewcy(url, ua, venue=None, address=None, category="theater"):
                 min_price = None
                 for t in tickets:
                     p_str = t.get("price")
-                    if p_str:
+                    if p_str and not _NOT_A_TICKET_RE.search(t.get("name") or ""):
                         try:
                             val = float(p_str)
                             if min_price is None or val < min_price:
@@ -6789,6 +6926,7 @@ def scrape_threes_brewing(url, ua):
     soup = fetch_soup(url, ua=ua)
     origin = "{0.scheme}://{0.netloc}".format(urlparse(url))
     today = datetime.now(EASTERN).date()
+    rec_exc = {**_load_recurring_exceptions(), "us_holiday_blackout": False}
     events = []
     for sec in soup.select("section.day"):
         h3 = sec.find("h3")
@@ -6817,11 +6955,14 @@ def scrape_threes_brewing(url, ua):
             if loc_key not in _THREES_LOCATIONS:
                 continue
             venue_name, addr = _THREES_LOCATIONS[loc_key]
+            clean_title = html.unescape(title)
+            if _is_recurring_cancelled(d, venue_name, clean_title, exceptions=rec_exc):
+                continue
             hour, minute = _parse_12h_time(t_txt, default=(19, 0))
             dt = datetime(d.year, d.month, d.day, hour, minute, tzinfo=EASTERN).astimezone(timezone.utc)
             href = (a.get("href") or "").strip()
             ev_url = f"{origin}{href}" if href.startswith("/") else (href or url)
-            low = title.lower()
+            low = clean_title.lower()
             if "trivia" in low or "quiz" in low:
                 cat = "gaming"
             elif "comedy" in low or "stand-up" in low or "standup" in low:
@@ -6831,7 +6972,7 @@ def scrape_threes_brewing(url, ua):
             else:
                 cat = "community"
             events.append({
-                "name": html.unescape(title),
+                "name": clean_title,
                 "date": dt.isoformat(),
                 "url": ev_url,
                 "venue": venue_name,
@@ -7893,6 +8034,9 @@ _CLOSURE_TITLE_RE = re.compile(
 )
 
 
+_MUSIC_NIGHT_TITLE_RE = re.compile(r"\b(?:music|concerts?|djs?|hiphop|karaoke|open decks)\b", re.I)
+
+
 def _squarespace_events(items, url, venue=None, address=None, title_strip_re=None, own_location=False, title_prefix=""):
     """Listings from Squarespace calendar items, the page's (squarespace_pages.py) or the JSON copy's: same fields.
     title_strip_re: a regex for text a club puts before every title ("WED 8 & 9:30 - Band"), removed so the title
@@ -7918,9 +8062,12 @@ def _squarespace_events(items, url, venue=None, address=None, title_strip_re=Non
             "url": urljoin(url, item["fullUrl"]) if item.get("fullUrl") else url,
             "venue": venue,
             "price": _squarespace_price(item),
-            "category": "music",
             **_squarespace_details(item, dt),
         }
+        # Music only when the listing says so. Otherwise the source's own category holds: a play, a card game and a park
+        # clean-up all read as concerts while every Squarespace calendar was filed under music.
+        if _MUSIC_EVIDENCE_RE.search(f"{entry['name']} {entry.get('about') or ''}") or _MUSIC_NIGHT_TITLE_RE.search(entry["name"]):
+            entry["category"] = "music"
         if address:
             entry["address"] = address
         img_url = _extract_image_url(item.get("assetUrl"))
@@ -9285,6 +9432,10 @@ def _luma_entry_to_event(entry, now, default_category="community"):
     geo = ev.get("geo_address_info") or {}
     cal = entry.get("calendar") or {}
 
+    # "zoom", "meet", "youtube"...: without this an online event takes its organizer's name as the venue
+    if not geo and (ev.get("location_type") or "offline") not in ("offline", "unknown", "missing", "tbd"):
+        return None
+
     if geo.get("mode") == "shown" and (geo.get("address") or geo.get("short_address")):
         addr = geo.get("address") or geo.get("short_address")
         city = geo.get("city") or "New York"
@@ -9312,7 +9463,8 @@ def _luma_entry_to_event(entry, now, default_category="community"):
         if cents == 0:
             price = "Free"
         elif cents is not None:
-            price = f"${cents / 100:.2f}".rstrip("0").rstrip(".")
+            top = (t_info.get("max_price") or {}).get("cents")
+            price = _format_price_range(cents / 100, top / 100 if top and top > cents else None)
 
     hosts = [h.get("name") for h in (entry.get("hosts") or []) if h.get("name")]
     cal_desc = cal.get("description_short")
@@ -9338,6 +9490,8 @@ def _luma_entry_to_event(entry, now, default_category="community"):
         "category": cat,
         "description": desc,
     }
+    if t_info.get("spots_remaining") == 0:   # Luma's page says "Sold Out" then; no limit is None
+        ev_dict["sold_out"] = True
     if lat is not None and lng is not None:
         ev_dict["lat"] = lat
         ev_dict["lng"] = lng
@@ -14139,11 +14293,15 @@ def _fetch_many(urls, fn, workers=6):
 
 
 def _dedupe_future(events, grace_hours=3):
-    cutoff = (datetime.now(timezone.utc) - timedelta(hours=grace_hours)).isoformat()
+    now = datetime.now(timezone.utc)
+    cutoff = now - timedelta(hours=grace_hours)
     seen, out = set(), []
     for e in sorted(events, key=lambda x: x["date"]):
         key = (e["name"].lower(), e["date"])
-        if e["date"] < cutoff or key in seen:
+        # Compared as times: the dates carry New York's offset, so as text "14:00-05:00" sorts before "16:00+00:00"
+        start = _event_time(e["date"])
+        past = start < cutoff if start else e["date"] < cutoff.isoformat()
+        if past and not _still_on_from_last_night(e) or key in seen:
             continue
         seen.add(key)
         out.append(e)
@@ -14223,9 +14381,61 @@ def scrape_jsonld_months(url, ua, months=2):
     base = url.rstrip("/")
     urls = [base] + [f"{base}/{y}-{m:02d}" for (y, m) in _next_months(months)[1:]]
     events = _dedupe_future(_fetch_many(urls, lambda u: scrape_jsonld(u, ua), workers=3))
+    cutoff = datetime.now(timezone.utc) + timedelta(days=14)
+    nycc_near = []
     for e in events:
         if e.get("price") == "Free":
             e["price"] = None
+        if "newyorkcomedyclub.com" in (e.get("url") or "").lower():
+            try:
+                dt = datetime.fromisoformat((e.get("date") or "").replace("Z", "+00:00"))
+                if dt <= cutoff:
+                    nycc_near.append(e)
+            except ValueError:
+                pass
+
+    def _enrich_nycc(ev):
+        try:
+            soup = fetch_soup(ev["url"], ua)
+            if not soup:
+                return
+            txt = " ".join(soup.get_text(" ", strip=True).split())
+            tiers = [
+                (float(tot), float(base), float(fee))
+                for tot, base, fee in re.findall(r"\$(\d+\.\d{2})\s+\$(\d+\.\d{2})\s*\+\s*\$(\d+\.\d{2})\s*fee", txt)
+            ]
+            if tiers:
+                tot, base, fee = min(tiers)
+                base_s = f"${base:.0f}" if base.is_integer() else f"${base:.2f}"
+                ev["price"] = f"${tot:.2f} + $20 min"
+                note = f"Tickets from ${tot:.2f} ({base_s} + ${fee:.2f} fee) + $20 food/drink minimum per person in showroom."
+                desc = (ev.get("description") or "").strip()
+                if "minimum" not in desc.lower():
+                    ev["description"] = f"{desc} {note}".strip() if desc else note
+                return
+            if re.search(r"\b(sold out|join waitlist|waitlist)\b", txt, re.I):
+                ev["sold_out"] = True
+        except Exception:
+            return
+
+    if nycc_near:
+        with ThreadPoolExecutor(max_workers=6) as pool:
+            list(pool.map(_enrich_nycc, nycc_near))
+
+    fallback_note = "Note: ~$7 ticket fee + $20 food/drink minimum per person in showroom."
+    for e in events:
+        if "newyorkcomedyclub.com" not in (e.get("url") or "").lower():
+            continue
+        p_str = e.get("price") or ""
+        if p_str and "min" not in p_str.lower():
+            m = re.search(r"\$(\d+(?:\.\d{2})?)", p_str)
+            if m:
+                base = float(m.group(1))
+                tot = round(base + 4.76 + 0.087 * base, 2)
+                e["price"] = f"${tot:.2f} + $20 min"
+        desc = (e.get("description") or "").strip()
+        if "minimum" not in desc.lower():
+            e["description"] = f"{desc} {fallback_note}".strip() if desc else fallback_note
     return events
 
 
@@ -15415,7 +15625,7 @@ def is_santa_visit(name):
 # Paid classes from studios and vendors that run the same session most days: Classes & Services.
 # One-off workshops (wreath making, fix-your-bike nights) keep their category.
 _PAID_CLASS_RE = re.compile(
-    r"\b(?:cocktail|sundae|ice\s+cream|wine(?:\s+tasting)?|cake\s+decorating|mosaic\s+pottery|dumplings?|pasta|sushi)\s+(?:class|workshop)\b|"
+    r"\b(?:cocktail|sundae|ice\s+cream|wine(?:\s+tasting)?|cake\s+decorating|mosaic\s+pottery|dumplings?|pasta|sushi)\s+(?:class|workshop)\b|\bcandy\s+(?:crafting|making)\b|"
     r"\btasting\s+class\b|\bin-person\s+class:|\brunway\s+walking\s+class\b|\bcomp\s+card\b|\bexam\s+prep\b|"
     r"\bcertification\s+program\b|\binfo(?:rmation)?\s+session\b", re.I)
 
@@ -15428,6 +15638,19 @@ def is_paid_class(name):
 # A Meetup or Partiful group's own trip ("DAY Trip to Philly!", a hiking weekend) is a real outing.
 _COMMERCIAL_TRIP_RE = re.compile(r"\b(?:bus|day)\s+trip\s+from\s+(?:nyc|new\s+york|brooklyn|manhattan|queens)\b", re.I)
 _TRIP_RE = re.compile(r"\btrip\b", re.I)
+
+
+# A course of lessons at a music venue ("Beginning Banjo - An Eight-Week Class") is not live music.
+_MUSIC_COURSE_RE = re.compile(r"\b\w+-(?:week|session)\s+(?:[\w'\u2019]+\s+){0,3}(?:class|course)\b", re.I)
+
+
+def is_music_course(name, category):
+    return category == "music" and bool(_MUSIC_COURSE_RE.search(name or ""))
+
+
+def is_dog_show(name):
+    """SeatGeek files the Westminster dog show under theater, AllEvents under art."""
+    return bool(re.search(r"(?i)\bkennel club dog show\b", name or ""))
 
 
 def is_commercial_trip(name, source=""):
@@ -18084,6 +18307,11 @@ MANUAL_RECURRING_EVENTS = [
     ("Black Rabbit", "https://blackrabbitbar.com/", "gaming", [
         ("Nerd Alert! Trivia at Black Rabbit", "https://blackrabbitbar.com/", 1, 20, 0, "Free"),
     ]),
+    # The Good Fork Pub (391 Van Brunt St, Red Hook): weekly Monday trivia at 7:30 PM
+    # (confirmed by phone 2026-12-28; goodfork.com has no events calendar; off Jan 4, 2027)
+    ("The Good Fork Pub", "https://www.goodfork.com/", "gaming", [
+        ("Monday Trivia Night at The Good Fork Pub", "https://www.goodfork.com/", 0, 19, 30, None, None, ["2027-01-04"]),
+    ]),
 
     # theearinn.com/music-schedule. Its Wednesday bands play some weeks only, so they aren't typed in here.
     ("The Ear Inn", "https://www.theearinn.com/music-schedule", "music", [
@@ -20049,6 +20277,40 @@ def scrape_center_for_architecture(url, ua, venue="Center for Architecture", add
     return events
 
 
+def scrape_society_library(url, ua, venue="New York Society Library", address="53 E 79th St, New York, NY 10075", max_pages=7):
+    """New York Society Library: eight events a page, each with its day above it. Its cards also print when the page
+    was last edited, which the shared card reader took for the day. Only what the public can go to: no members'
+    events, full seminars or closing notices."""
+    today = datetime.now(EASTERN).date()
+    last_day, events, read = today + timedelta(days=HORIZON_DAYS), [], 0
+    for n in range(max_pages):
+        if n:
+            time.sleep(1)
+        rows = [r for r in fetch_soup(f"{url}?page={n}" if n else url, ua).select(".views-row")
+                if r.select_one(".views-field-field-event-date")]
+        read += len(rows)
+        day = None
+        for row in rows:
+            part = lambda css: " ".join(el.get_text(" ", strip=True).split()) if (el := row.select_one(css)) else ""
+            when, name = part(".views-field-field-event-date"), part("h4")
+            day, clock = _card_date(when, today), _stage_clock(when)
+            link = row.select_one("h4 a[href]")
+            kind, price = part(".field--name-field-event-type"), part(".field--name-field-event-price")
+            if (not day or not clock or not link or not today <= day <= last_day or "members" in kind.lower() or not kind and not price
+                    or re.match(r"(?i)fully registered|sold out|closing\b|special hours", name)):
+                continue
+            paid = re.search(r"\$\d+(?:\.\d\d)?", price)   # "$15/$10" and "free for Library members; $15 for nonmembers"
+            events.append({"name": name, "date": _eastern_iso(day, clock), "url": urljoin(url, link["href"]), "venue": venue,
+                           "address": address, "description": part(".field--name-body") or None,
+                           "price": paid.group(0) if paid else "Free" if price.lower().startswith("free") else None,
+                           "category": "family" if "children" in part(".field--name-field-event-category").lower() else "books"})
+        if not rows or (day and day > last_day):
+            break
+    if not read:
+        raise RuntimeError("New York Society Library: no events on the calendar page (layout changed?)")
+    return events
+
+
 def scrape_classic_stage(url, ua, venue="Classic Stage Company", address="136 E 13th St, New York, NY 10003"):
     """Classic Stage Company: the menu lists the season's shows; each one's page opens with its current run
     (the season page keeps the dates from before an extension)."""
@@ -20693,15 +20955,18 @@ def scrape_caveat(url, ua, default_category="comedy"):
             continue
         if not name or dt < now - timedelta(hours=3):
             continue
-        prices = [f.get(k) for k in ("Tickets advance", "Tickets door", "Tickets Livestream") if isinstance(f.get(k), (int, float))]
-        low = min(prices) if prices else None
+        # What a seat costs, fees included; the livestream only when there is no seat to buy
+        prices = [next((f[x] for x in (f"{k} with fees", k) if isinstance(f.get(x), (int, float))), None)
+                  for k in ("Tickets advance", "Tickets Premium", "Tickets door", "Tickets Livestream")]
+        prices = sorted(p for p in prices[:3] if p is not None) or [p for p in prices[3:] if p is not None]
         e = {
             "name": name,
             "date": dt.astimezone(timezone.utc).isoformat(),
             "venue": CAVEAT[0],
             "address": CAVEAT[1],
             "url": f.get("Ticket URL") or f.get("Stellar URL") or "https://caveat.nyc/events",
-            "price": "Free" if low == 0 else (f"${low:g}" if low else None),
+            "price": None if not prices else "Free" if not prices[-1] else f"Free - {_format_price_range(prices[-1], None)}" if not prices[0]
+                     else _format_price_range(prices[0], prices[-1]),
             "category": guess_category(f"{name} {f.get('Short description') or ''}", default_category, venue=CAVEAT[0]),
             "description": (f.get("Short description") or "")[:300],
             "source": "Caveat",
@@ -21261,7 +21526,7 @@ _ALL_VENUES = [
     {"name": "Big Onion Walking Tours", "url": "https://bigonion.com/the-schedule/", "ua": UA_CHROME, "scraper": scrape_jsonld, "default_category": "outdoors", "kwargs": {"drop_zero_price": True}},
     {"name": "The Explorers Club", "url": "https://www.explorers.org/wp-json/tribe/events/v1/events?per_page=50", "ua": UA_CHROME, "scraper": scrape_tribe_events_api, "default_category": "community"},
     {"name": "Municipal Art Society Tours & Talks", "url": "https://www.mas.org/events/", "ua": UA_CHROME, "scraper": scrape_html_cards, "default_category": "outdoors"},
-    {"name": "New York Society Library", "url": "https://www.nysoclib.org/events", "ua": UA_CHROME, "scraper": scrape_html_cards, "default_category": "books", "kwargs": {"link_re": "^/events/[^/]+$", "venue": "New York Society Library", "address": "53 E 79th St, New York, NY 10075"}},
+    {"name": "New York Society Library", "url": "https://www.nysoclib.org/events", "ua": UA_CHROME, "scraper": scrape_society_library, "default_category": "books"},
     {"name": "Cooper Union Public Programs", "url": "https://cooper.edu/events", "ua": UA_CHROME, "scraper": scrape_html_cards, "default_category": "community", "kwargs": {"link_re": "/events-and-exhibitions/events/", "venue": "The Cooper Union", "address": "7 E 7th St, New York, NY 10003"}},
     {"name": "Littlefield (own calendar)", "url": "https://littlefieldnyc.com/", "ua": UA_CHROME, "scraper": scrape_html_cards, "default_category": "comedy", "kwargs": {"link_re": "^/event/", "venue": "Littlefield", "address": "635 Sackett St, Brooklyn, NY 11217"}},
     {"name": "Greenwich Village Comedy Club (own calendar)", "url": "https://www.greenwichvillagecomedyclub.com/", "ua": UA_CHROME, "scraper": scrape_dated_show_links, "default_category": "comedy", "kwargs": {"venue": "Greenwich Village Comedy Club", "address": "99 MacDougal St, New York, NY 10012"}},
@@ -21793,6 +22058,23 @@ _ALL_VENUES += [
     {"name": "Gerald W. Lynch Theater (John Jay)", "url": "https://geraldwlynchtheater.com/calendar-events/", "ua": UA_CHROME, "scraper": scrape_jsonld, "default_category": "theater"},
     {"name": "Medgar Evers College Events", "url": "https://www.mec.cuny.edu/wp-json/tribe/events/v1/events?per_page=50", "ua": UA_CHROME, "scraper": scrape_tribe_events_api, "default_category": "community"},
     {"name": "Urbane Arts Club", "url": "https://www.urbanebrooklyn.com/upcoming-events", "ua": UA_CHROME, "scraper": scrape_wix_events, "default_category": "art"},
+    {"name": "Bronx Zoo Holiday Lights", "url": "https://bronxzoo.com/holiday-lights", "ua": UA_CHROME, "scraper": scrape_seasonal_nights,
+     "default_category": "outdoors",
+     "kwargs": {
+         "name": "Bronx Zoo Holiday Lights",
+         "venue": "Bronx Zoo",
+         "address": "2300 Southern Blvd, Bronx, NY 10460",
+         "start": "2026-11-21",
+         "end": "2027-01-03",
+         "open_time": "13:00",
+         "close_time": "21:00",
+         "closed": ("2026-11-26", "2026-12-24", "2026-12-25", "2027-01-01"),
+         "price": "Timed tickets",
+         "category": "outdoors",
+         "lat": 40.8506,
+         "lng": -73.8770,
+         "description": "Lantern safaris and light displays across the Bronx Zoo. New this year, the Children's Zoo farmyard plus the reptile and darkness houses stay open after dark, with tickets letting you in at 1 PM for the animals before the lights.",
+     }},
 ]
 
 _ALL_VENUES += [
@@ -21859,7 +22141,7 @@ DIRECT_CALENDARS = [
     {"name": "Friends and Lovers (own calendar)", "url": "https://www.fnlbk.com/upcoming", "ua": UA_CHROME, "scraper": scrape_squarespace_listing,
      "default_category": "music", "kwargs": {"venue": "Friends and Lovers", "address": "641 Classon Ave, Brooklyn, NY 11238"}},
     {"name": "3 Dollar Bill (own calendar)", "url": "https://www.3dollarbillbk.com/rsvp", "ua": UA_CHROME, "scraper": scrape_squarespace_listing,
-     "default_category": "theater", "kwargs": {"venue": "3 Dollar Bill", "address": "260 Meserole St, Brooklyn, NY 11206"}},
+     "default_category": "music", "kwargs": {"venue": "3 Dollar Bill", "address": "260 Meserole St, Brooklyn, NY 11206"}},
     {"name": "The Red Pavilion (own calendar)", "url": "https://www.viewcy.com/api/v1/schools/theredpavilion/courses", "ua": UA_CHROME, "scraper": scrape_viewcy,
      "default_category": "theater", "kwargs": {"venue": "The Red Pavilion", "address": "1241 Flushing Ave, Brooklyn, NY 11237"}},
     # The page draws its calendar with a script and names no events, so this one stays on the JSON copy.
@@ -22094,7 +22376,7 @@ DIRECT_CALENDARS = [
     {"name": "Community Bookstore (own calendar)", "url": "https://www.communitybookstore.net/events", "ua": UA_CHROME, "scraper": scrape_bookmanager_events,
      "default_category": "books", "kwargs": {"san": "1210467", "venue": "Community Bookstore", "address": "143 7th Ave, Brooklyn, NY 11215"}},
     {"name": "Hive Mind Books (own calendar)", "url": "https://www.hivemindbooks.com/events", "ua": UA_CHROME, "scraper": scrape_bookmanager_events,
-     "default_category": "books", "kwargs": {"san": "9941495", "venue": "Hive Mind Books", "address": "1519 Decatur St, Ridgewood, NY 11385"}},
+     "default_category": "books", "kwargs": {"san": "9941495", "venue": "Hive Mind Books", "address": "219 Irving Ave, Brooklyn, NY 11237"}},
     {"name": "Book Club Bar (own calendar)", "url": "https://www.bookclubbar.com/events", "ua": UA_CHROME, "scraper": scrape_bookmanager_events,
      "default_category": "books", "kwargs": {"san": "9911545", "venue": "Book Club Bar", "address": "197 E 3rd St, New York, NY 10009"}},
     {"name": "The Mysterious Bookshop (own calendar)", "url": "https://www.mysteriousbookshop.com/events", "ua": UA_CHROME, "scraper": scrape_bookmanager_events,
@@ -22956,6 +23238,14 @@ def scrape_chocolate_factory(url, ua):
     return _dedupe_future(_fetch_many(rows, lambda r: calendar_readers.parse_chocolate_factory_show(get(r[0]), *r), workers=3))
 
 
+def scrape_modular_society(url, ua):
+    """New York Modular Society: the coming events on its calendar, each from its own page."""
+    import calendar_readers
+    get = lambda u: fetch_text(u, headers={"User-Agent": ua})[1]
+    return _dedupe_future([e for page in calendar_readers.parse_modular_society_links(get(url), url)[:12]
+                           for e in calendar_readers.parse_modular_society_event(get(page), page)])
+
+
 GENERIC_SCRAPERS = {
     "ticketweb_venue": scrape_ticketweb_venue,
     "tribe": scrape_tribe_events_api,
@@ -23006,10 +23296,13 @@ GENERIC_SCRAPERS = {
     "chocolate_factory": scrape_chocolate_factory,
     "graham_studio": _own_reader("parse_graham_studio"),
     "asia_society": _own_reader("parse_asia_society"),
+    "new_museum": _own_reader("parse_new_museum"),
     "africa_center": _own_reader("parse_africa_center"),
     "hudson_river_park": _own_reader("parse_hudson_river_park", dated=True),
     "museum_of_the_dog": _own_reader("parse_museum_of_the_dog", _month_pages("?yr={d:%Y}&month={d.month}")),
     "pools_org": scrape_pools_org,
+    "modular_society": scrape_modular_society,
+    "patchbay": _own_reader("parse_patchbay"),
 }
 _DISCOVERED_KWARGS = {"venue", "address", "widget_id", "link_re", "skip_text_re", "own_location",
                       "address_fallback", "drop_zero_price", "site_id", "skip_genres", "genre_venues",
@@ -23642,6 +23935,7 @@ def _scrape_one(v, force=False, allow_live=True):
                 }
 
         if events:
+            events = _with_last_night(events, vname, src=src)
             _last_known_good[vname] = events
             _save_venue_cache(vname, events, duration=dur, src=src, code=code)
         else:
@@ -24458,8 +24752,9 @@ def _apply_geocodes(results, limit=None, gap=None, cache_path=None):
                     own.append((e, addr))
                 continue
             v = (e.get("venue") or "").strip().lower()
-            if v in venues_geo.VENUE_COORDINATES or re.sub(r"[^\w\s]", "", v).strip() in venues_geo.VENUE_COORDINATES:
-                continue
+            known = venues_geo.VENUE_COORDINATES.get(v) or venues_geo.VENUE_COORDINATES.get(re.sub(r"[^\w\s]", "", v).strip())
+            if known and venues_geo._house_number(e.get("address")) in (None, venues_geo._house_number(known[3])):
+                continue  # another street number may be another branch: resolve_event_geo() compares the two
             addr = nyc_geo.extract_address(f"{e.get('address') or ''} {e.get('venue') or ''}")
             if not addr and not e.get("address"):
                 addr = nyc_geo.bare_street_address(e.get("venue"))
@@ -24871,6 +25166,8 @@ def get_all_events(force=False, soft_deadline_secs=None, failures_path=None):
         # Last of the page reads: nice to have, so everything above gets the time first
         _run_pass("event_details", lambda: _fill_event_details(results))
         import event_prices
+        import eventbrite_check
+        _run_pass("eventbrite_check", lambda: eventbrite_check.check(results))
         _run_pass("non_prices", lambda: event_prices.drop_non_prices(results))
         _run_pass("stated_charges", lambda: event_prices.use_stated_charges(results))
         _run_pass("missing_prices", lambda: event_prices.fill_missing_prices(results))
@@ -24895,6 +25192,7 @@ def get_all_events(force=False, soft_deadline_secs=None, failures_path=None):
     if desk_hits:
         print(f"editor desk: {len(desk_hits)} rules, {sum(desk_hits.values())} listings matched")
         editor_desk.report_matches(desk_hits, desk)
+    _run_pass("ended_last_night", lambda: _drop_ended_last_night(results))
     _run_pass("pin_audit", lambda: _report_pin_disagreements(results))
 
     weather = _run_pass("weather", fetch_nyc_weather, default=None)

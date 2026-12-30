@@ -16,9 +16,11 @@ signature_theatre Signature Theatre (42nd Street): one month of performances per
 chocolate_factory The Chocolate Factory Theater (Long Island City): a season list, then each show's own dates.
 graham_studio     Martha Graham Studio Series.
 asia_society      Asia Society New York.
+new_museum        New Museum (Bowery): the events page carries its list as data.
 africa_center     The Africa Center (Harlem).
 hudson_river_park Hudson River Park, all piers.
 museum_of_the_dog AKC Museum of the Dog: its feed writes New York times as UTC.
+modular_society   New York Modular Society: its own calendar, and the page of its monthly Patchbay.
 
 Each parse_* function takes the page's HTML, so the tests run on saved pages. Nothing here guesses a place: an event
 that names no hall is dropped unless the calendar belongs to one building.
@@ -28,7 +30,7 @@ import re
 import time
 from datetime import date, datetime, timedelta, timezone
 from html import unescape
-from urllib.parse import parse_qs, urljoin, urlparse
+from urllib.parse import parse_qs, unquote, urljoin, urlparse
 from zoneinfo import ZoneInfo
 
 from bs4 import BeautifulSoup
@@ -1568,6 +1570,27 @@ def parse_asia_society(page, url):
     return list({(e["url"], e["date"]): e for e in events}.values())
 
 
+def parse_new_museum(page, url):
+    """New Museum: the page is drawn in the browser, from a list of its next dozen events that comes with it."""
+    data = BeautifulSoup(page, "html.parser").find("script", id="__NEXT_DATA__")
+    rows = json.loads(data.string)["props"]["pageProps"]["__TEMPLATE_QUERY_DATA__"]["events"]["nodes"] if data else None
+    if rows is None:
+        raise RuntimeError("New Museum: no event list in the page (layout changed?)")
+    events = []
+    for row in rows:
+        name = " ".join(BeautifulSoup(row.get("title") or "", "html.parser").get_text().split())
+        try:
+            start = datetime.strptime(row.get("startDate") or "", "%Y-%m-%d %H:%M:%S")
+        except ValueError:
+            continue
+        if not name or not row.get("link") or re.search(r"(?i)\b(?:online|virtual|members[- ]only)\b", name):
+            continue
+        image = ((row.get("featuredImage") or {}).get("node") or {}).get("sourceUrl")
+        events.append(_listing(name, start.date(), None if row.get("allDay") else (start.hour, start.minute), row["link"],
+                               "New Museum", "235 Bowery, New York, NY 10002", image=image))
+    return events
+
+
 def parse_africa_center(page, url):
     """The Africa Center: the date and hour are attributes of each card."""
     events = []
@@ -1620,3 +1643,76 @@ def parse_museum_of_the_dog(page, url):
             events.append(_listing(unescape(row.get("name") or ""), start.date(), clock, row.get("url") or url, "AKC Museum of the Dog",
                                    "101 Park Ave, New York, NY 10178", image=image if isinstance(image, str) else None))
     return [e for e in events if e["name"]]
+
+
+MODULAR_SOCIETY = ("New York Modular Society", "https://nyms.love/")
+
+
+def parse_modular_society_links(page, url):
+    """New York Modular Society's calendar: the pages of the events under "Upcoming Events". The "Past Events" below
+    them give a day without a year, so they are not read."""
+    links, upcoming = [], None
+    for node in BeautifulSoup(page, "html.parser").select("h1, h2, h3, a[href]"):
+        if node.name != "a":
+            text = _text(node).lower()
+            if text == "upcoming events" and upcoming is None:
+                upcoming = True
+            elif text == "past events" and upcoming:
+                break
+        elif upcoming and re.search(r"/events/[^/?#]+/?$", node["href"]):
+            links.append(urljoin(url, node["href"]))
+    if upcoming is None:
+        raise RuntimeError("New York Modular Society: no \"Upcoming Events\" on the calendar (layout changed?)")
+    return list(dict.fromkeys(links))
+
+
+def parse_modular_society_event(page, url):
+    """One event's page. Its "Add to Calendar" link is a whole calendar entry, with the year, the end and the place
+    ("Transmitter Brewing 141 Flushing Ave Brooklyn 11205")."""
+    soup = BeautifulSoup(page, "html.parser")
+    link = soup.select_one('a[href^="data:text/calendar"]')
+    entry = unescape(unquote(link["href"])) if link else ""
+    field = lambda name, end=r"\r?\n": next((m.group(1).strip() for m in [re.search(rf"(?s)\n{name}:(.*?){end}", entry)] if m), "")
+    try:
+        start = datetime.strptime(field("DTSTART"), "%Y%m%dT%H%M%S")
+    except ValueError:
+        return []
+    m = re.match(r"(.+?),?\s+(\d.*)", field("LOCATION"))
+    venue, address = m.groups() if m else (field("LOCATION"), "")
+    name = field("SUMMARY")
+    if not name or not venue:
+        return []
+    price = next((t for t in soup.stripped_strings if re.fullmatch(r"(?i)free|\$\d+(?:\.\d\d)?(?:\s*[-–]\s*\$?\d+(?:\.\d\d)?)?", t)), None)
+    # Midnight is what its form fills in when nobody typed an hour
+    clock = (start.hour, start.minute) if (start.hour, start.minute) != (0, 0) else None
+    about = " ".join(field("DESCRIPTION", r"\r?\nLOCATION:").split())
+    e = _listing(name, start.date(), clock, url, venue, address, "Free" if (price or "").lower() == "free" else price, description=about)
+    e["host"], e["host_url"] = MODULAR_SOCIETY
+    try:
+        end = datetime.strptime(field("DTEND"), "%Y%m%dT%H%M%S")
+        if clock and timedelta(minutes=30) <= end - start <= timedelta(hours=14):
+            e["ends_at"] = _utc(end.date(), (end.hour, end.minute))
+    except ValueError:
+        pass
+    return [e]
+
+
+def parse_patchbay(page, url):
+    """Patchbay, the society's free monthly show and gear swap: one page that always describes the next one, as a list of
+    When, Where and Cost. Its day has the year, so last month's page is dropped as past until the next is announced."""
+    soup, facts = BeautifulSoup(page, "html.parser"), {}
+    for term in soup.select("dt"):
+        value = term.find_next_sibling("dd")
+        if value:
+            facts.setdefault(_text(term).lower(), list(value.stripped_strings))
+    when, where = facts.get("when") or [], facts.get("where") or []
+    day = _printed_day(" ".join(when))
+    if not day or not where:
+        raise RuntimeError("Patchbay: no When or Where on the page (layout changed?)")
+    acts = [t for t in (_text(h) for h in soup.select("#lineup h3")) if t and not re.search(r"(?i)\b(?:more performers|soon|tba)\b", t)]
+    clocks = _start_clocks(re.sub(r".*?20\d\d", "", " ".join(when), count=1))
+    e = _listing("Patchbay: live modular synths and gear swap", day, (clocks or [None])[0], url, where[0], " ".join(where[1:]),
+                 "Free" if re.match(r"(?i)free\b", " ".join(facts.get("cost") or [])) else None,
+                 description="Live modular synthesis" + (f" from {', '.join(acts)}" if acts else "") + ", with a buy, sell and trade floor for synths, pedals and art.")
+    e["host"], e["host_url"] = MODULAR_SOCIETY
+    return [e]

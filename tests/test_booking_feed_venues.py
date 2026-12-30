@@ -71,7 +71,7 @@ class CafeCarlyle(unittest.TestCase):
         b = a + timedelta(days=4)
         display = f"{_fmt(a)} - {(gap - timedelta(days=1)).day}, {a.year} and {_fmt(gap + timedelta(days=1))} - {b.day}, {b.year}"
         if gap.month != a.month or b.month != a.month:
-            display = f"{_fmt(a)} - {_fmt(gap - timedelta(days=1))}, {a.year} and {_fmt(gap + timedelta(days=1))} - {_fmt(b)}, {b.year}"
+            display = f"{_fmt(a)} - {_fmt(gap - timedelta(days=1))}, {(gap - timedelta(days=1)).year} and {_fmt(gap + timedelta(days=1))} - {_fmt(b)}, {b.year}"
         data = {"eventExperiences": [
             _carlyle(a, b, display),
             _carlyle(a, "9999-12-30", "Nightly", name="Live Music at Bemelmans Bar", location="Bemelmans Bar"),

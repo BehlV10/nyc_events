@@ -22,6 +22,8 @@ LAT, LNG = 40.6836, -73.9112
 _PAGE_TITLE = "Weekly Schedule | The Tiny Cupboard"
 _BUNDLE_RE = re.compile(r'<script[^>]+src="(/assets/[^"]+\.js)"')
 _ONE_OFFS_RE = re.compile(r'([\w$]+)=\{"20\d\d-\d\d-\d\d":\[\{')
+# The function that lists a day's events opens by returning nothing when it is given no day.
+_DAY_FUNCTION_RE = re.compile(r",([\w$]+)=\(?([\w$]+)\)?=>\{(?:var [^;{}]*;)?if\(!\2\)return\[\]")
 
 # On the comedy club's own calendar already, with a ticket page per show.
 _COMEDY_CLUB_RE = re.compile(r"(?i)^(?:stand[- ]?up comedy|open mic)$|romance is visually impaired")
@@ -48,35 +50,68 @@ _RUNNER = """
   return JSON.stringify(%(dates)s.map(([y, m, d]) => {
     const when = new Date(y, m - 1, d);
     const special = (oneOffs[iso(when)] || []).map(e => e.title);
-    return day(when).map(e => ({date: iso(when), title: e.title, time: e.time, description: e.description,
+    return day(%(argument)s).map(e => ({date: iso(when), title: e.title, time: e.time, description: e.description,
                                 link: e.rsvpLink, one_off: special.includes(e.title)}));
   }).flat());
 })()
 """
 
 
+def _closing_brace(source, start):
+    """Where the block opened by the { at `start` closes, or -1. Braces inside strings don't count, but the
+    ${...} parts of a template string do."""
+    stack, i = [], start
+    while i < len(source):
+        c, inside = source[i], stack[-1] if stack else ""
+        if inside in ('"', "'", "`"):
+            if c == "\\":
+                i += 1
+            elif c == inside:
+                stack.pop()
+            elif inside == "`" and source.startswith("${", i):
+                stack.append("{")
+                i += 1
+        elif c in "\"'`{":
+            stack.append(c)
+        elif c == "}":
+            stack.pop()
+            if not stack:
+                return i
+        i += 1
+    return -1
+
+
 def schedule_source(bundle):
-    """(JavaScript, one-offs name, day function name) of the schedule page's data, cut out of the bundle."""
+    """(JavaScript, one-offs name, day function name, whether it takes the day as "2026-12-28" text and not a
+    Date) of the schedule page's data, cut out of the bundle."""
     title = bundle.find(_PAGE_TITLE)
-    end = bundle.rfind("};return ", 0, title) if title > 0 else -1
-    starts = list(_ONE_OFFS_RE.finditer(bundle, 0, end)) if end > 0 else []
+    starts = list(_ONE_OFFS_RE.finditer(bundle, 0, title)) if title > 0 else []
     if not starts:
         raise ValueError("The Tiny Cupboard: schedule not found in the site's bundle")
-    source = bundle[starts[-1].start():end + 1]
-    switch = re.search(r"switch\(([\w$]+)\.getDay\(\)\)", source)
-    funcs = re.findall(r",([\w$]+)=\(?%s\)?=>\{" % re.escape(switch.group(1)), source[:switch.start()]) if switch else []
-    if not funcs:
+    source = bundle[starts[-1].start():title]
+    switch = re.search(r"switch\([\w$]+\.getDay\(\)\)", source)
+    funcs = list(_DAY_FUNCTION_RE.finditer(source, 0, switch.start())) if switch else []
+    end = _closing_brace(source, source.index("{", funcs[-1].start())) if funcs else -1
+    if end < 0 or end < switch.start():
         raise ValueError("The Tiny Cupboard: schedule function not found in the site's bundle")
-    return source, starts[-1].group(1), funcs[-1]
+    takes_text = f'{funcs[-1].group(2)}.split("-")' in source[funcs[-1].end():switch.start()]
+    source = source[:end + 1]
+    # Lists of dates the function looks days up in ("B4.includes(i)") sit above it and are needed as they are.
+    for name in sorted(set(re.findall(r"(?<![\w$.])([\w$]+)\.includes\(", source))):
+        dates = re.findall(r'(?<![\w$.])%s=(\["20\d\d-\d\d-\d\d"[^\]]*\])' % re.escape(name), bundle[:starts[-1].start()])
+        if dates:
+            source = f"{name}={dates[-1]},{source}"
+    return source, starts[-1].group(1), funcs[-1].group(1), takes_text
 
 
 def run_schedule(bundle, days):
     """The site's own list for each date in `days`: [{date, title, time, description, link, one_off}]."""
     from py_mini_racer import MiniRacer  # only this source needs it
 
-    source, one_offs, day = schedule_source(bundle)
+    source, one_offs, day, takes_text = schedule_source(bundle)
     # The source goes in as a JSON string body, so nothing in it can end the string early.
     script = _RUNNER % {"source": json.dumps(source)[1:-1], "one_offs": one_offs, "day": day,
+                        "argument": "iso(when)" if takes_text else "when",
                         "dates": json.dumps([[d.year, d.month, d.day] for d in days])}
     return json.loads(MiniRacer().eval(script, timeout_sec=10, max_memory=200_000_000))
 

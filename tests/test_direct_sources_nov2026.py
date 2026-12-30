@@ -159,7 +159,7 @@ class Batch1JsonSourcesTest(unittest.TestCase):
         with self._get(data):
             ev = S.scrape_caveat("https://caveat.nyc/api/events/listings", "ua")
         self.assertEqual(len(ev), 1)
-        self.assertEqual((ev[0]["price"], ev[0]["venue"], ev[0]["url"]), ("$15", "Caveat", "https://caveat.nyc/events/x"))
+        self.assertEqual((ev[0]["price"], ev[0]["venue"], ev[0]["url"]), ("$15–20", "Caveat", "https://caveat.nyc/events/x"))
 
     def test_plentyofparties_local_time_and_venue(self):
         data = [{"event_name_long": "Sapphic Speed Dating", "event_date": "2099-12-02T19:00:00", "event_cost": 20.0, "event_city": "NYC",

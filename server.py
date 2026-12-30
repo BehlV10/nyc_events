@@ -267,6 +267,15 @@ def _sf_geo(e, cfg):
     return out or None
 
 
+def _write_song_previews(base_dir, dated):
+    import song_preview
+    events = [e for _, evs in dated for e in evs]
+    song_preview.refresh(events)
+    out_path = os.path.join(base_dir, song_preview.PUBLIC_PATH)
+    song_preview.write_public(events, out_path=out_path)
+    return [out_path]
+
+
 def export_html(dest="index.html", source_json="events.json"):
     data = None
     if os.path.exists(source_json):
@@ -314,6 +323,7 @@ def export_html(dest="index.html", source_json="events.json"):
             # Not inside the step above: tests call that one with made-up events
             ("venue page addresses", lambda: __import__("auto_venues").remember(ctx.get("venue_index") or {}, seo.datetime.now(seo.EASTERN).date().isoformat())),
             ("carousel pictures", lambda: __import__("carousel_images").localize(base_dir)),
+            ("song previews", lambda: _write_song_previews(base_dir, ctx.get("dated_all") or ctx["dated"])),
             ("RSS & iCal feeds", lambda: write_feeds(base_dir, ctx["dated"], ctx["site_url"])),
             ("OpenGraph images", lambda: write_og_images(base_dir, ctx["dated"], ctx["total"], ctx["site_url"])),
             ("API data files", lambda: _write_api_files(base_dir, ctx)),

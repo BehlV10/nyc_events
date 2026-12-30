@@ -51,4 +51,5 @@ out.near = await run(`({ n: ${shown}.length, first: ${shown}[0].querySelector('h
 await run("document.getElementById('dp-near').click()");
 out.off = await run(`[${shown}.length, document.querySelector('.r-mi').textContent]`);
 out.overflow = await run("document.documentElement.scrollWidth - innerWidth");
+out.minInputFont = await run("Math.min(...[...document.querySelectorAll('input, select')].map(e => parseFloat(getComputedStyle(e).fontSize)))");
 done({ ...out, errors });

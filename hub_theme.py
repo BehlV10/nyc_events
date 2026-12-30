@@ -3,7 +3,7 @@
 The main calendar stores the visitor's theme in localStorage['nyc_events_theme'] ('light', 'classic'
 or a fun/holiday theme) and otherwise follows the device. Guide pages read the same value and pick
 light or dark: 'light' is light, any other stored theme is dark, nothing stored means the device's
-setting. The ☀️/🌙 button in the header flips it and saves it, so the main calendar follows too.
+setting. The sun and moon button in the header flips it and saves it, so the main calendar follows too.
 
 The theme lands on <html data-theme="light|dark"> before the page paints. Each page style
 (plain, kids, camps, markets, EDM, film, newsletter) carries overrides for the mode it wasn't
@@ -11,6 +11,7 @@ designed in, all scoped to [data-theme=...].
 """
 
 import follow_pages
+import design_tokens
 import line_icons
 
 THEME_HEAD_JS = """<script>
@@ -93,7 +94,7 @@ FOLD_CSS = """
 
 THEME_TOGGLE_HTML = ('<button type="button" class="hub-theme-toggle" id="hub-theme-toggle" '
                      'aria-label="Switch between light and dark mode" title="Light / dark mode">'
-                     '<span class="sun">☀️</span><span class="moon">🌙</span></button>')
+                     '<span class="li li-sun sun" aria-hidden="true"></span><span class="li li-moon moon" aria-hidden="true"></span></button>')
 
 # Runs on every page that shares the header: keeps the highlighted links in the bar in view, adds the skip link, and keeps
 # My Schedule. A star is <button class="ev-star" data-star='[title, epoch, venue, link, day]'> (comedy_hub.star_html);
@@ -290,7 +291,7 @@ SITE_CSS = MORE_CSS + FOLD_CSS + line_icons.CSS + follow_pages.CSS + """
   }
 """
 
-BASE_CSS = SITE_CSS + """
+BASE_CSS = SITE_CSS + "\n" + design_tokens.TYPE_CSS + design_tokens.PALETTE_CSS + """
   /* Tablets and up: one header row. The nav is centred on the logo and toggle (it used to stretch to the
      toggle's height with its text stuck at the top), the logo never wraps, and when the links don't fit
      they scroll sideways with the toggle pinned at the end instead of wrapping onto a second row. */
@@ -305,8 +306,6 @@ BASE_CSS = SITE_CSS + """
     body > header > .hub-theme-toggle { flex-shrink:0; }
   }
   [data-theme="dark"] { color-scheme: dark; }
-  [data-theme="light"] { color-scheme: light; --bg:#f5f6fa; --card:#ffffff; --card-hover:#f0f2f8; --fg:#161a24;
-    --muted:#5b6475; --accent:#2563eb; --border:rgba(15,23,42,0.12); --green:#15803d; --gold:#b45309; }
   [data-theme="light"] .price { background:rgba(15,23,42,.06); }
   [data-theme="light"] .free { background:rgba(22,163,74,.10); }
   [data-theme="light"] .cta, [data-theme="light"] .hub-city-chip.active { color:#ffffff; }
@@ -316,7 +315,8 @@ BASE_CSS = SITE_CSS + """
     justify-content:center; padding:0; }
   .hub-theme-toggle:hover { border-color:var(--accent); }
   .hub-theme-toggle .sun { display:none; }
-  [data-theme="dark"] .hub-theme-toggle .sun { display:inline; }
+  .hub-theme-toggle .li { width:18px; height:18px; vertical-align:0; }
+  [data-theme="dark"] .hub-theme-toggle .sun { display:inline-block; }
   [data-theme="dark"] .hub-theme-toggle .moon { display:none; }
   /* Newsletter box button: dark text is unreadable on the light palette's deeper blue */
   [data-theme="light"] .nl-signup-btn { color:#ffffff !important; }

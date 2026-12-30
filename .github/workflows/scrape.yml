@@ -14,15 +14,21 @@ permissions:
   contents: write
   issues: write
 
+# A newer run replaces a waiting one of its own kind only: the newest merged pull request holds the ones before
+# it. Different kinds queue for the job's "pages" group below, where one run at a time builds and publishes. With
+# one group for all, a pull request merged 10 seconds after a scheduled scrape queued cancelled it (Dec 26, 2026).
 concurrency:
-  group: pages
-  cancel-in-progress: false
+  group: scrape-${{ github.event_name }}
 
 jobs:
   scrape:
     runs-on: ubuntu-latest
-    # NYC (~38m) + SF (~15m) + HTML exports (~8m) + Cloudflare deploy (~1m) can exceed 60m.
-    timeout-minutes: 90
+    concurrency:
+      group: pages
+      queue: max
+    # Tests (~5m) + NYC (~65m) + studios (~1m) + SF (~15m) + HTML exports (~7m) + Cloudflare deploy (~1m) is about
+    # 95m. The limit only catches a run that hangs, so keep it well above that.
+    timeout-minutes: 150
     outputs:
       has_failures: ${{ steps.run_failures.outputs.has_failures }}
     steps:
@@ -111,6 +117,7 @@ jobs:
         run: python scripts/add_community_event.py --refresh-json
 
       - name: Scrape events
+        id: scrape
         if: steps.restore.outputs.scrape == 'true'
         env:
           # Ticketmaster Discovery API key. Without it the Ticketmaster sources keep their last good events.
@@ -120,9 +127,9 @@ jobs:
           # Eventbrite private token (eventbrite.com > Account settings > Developer links > API keys).
           # Without it, Eventbrite has refused the organizer feeds since Dec 15, 2026.
           EVENTBRITE_TOKEN: ${{ secrets.EVENTBRITE_TOKEN }}
-          # Soft budget (40m) so slow/stalled enrichment tracks still write events.json and deploy;
+          # Soft budget (75m: the sources take 31, Eventbrite's lookups 12, then the ticket-page checks up to 15) so slow/stalled enrichment tracks still write events.json and deploy;
           # any recorded failures are listed at the end by `log-failures` (the run still passes).
-          SCRAPE_SOFT_DEADLINE_SECS: "2400"
+          SCRAPE_SOFT_DEADLINE_SECS: "4500"
         run: python -u server.py export events.json
 
       # Workout studios' class schedules, a few minutes. Kept apart from the events; a studio that can't be read keeps its last list.
@@ -163,6 +170,19 @@ jobs:
       #   env:
       #     TICKETMASTER_API_KEY: ${{ secrets.TICKETMASTER_API_KEY }}
       #   run: python -u server.py export chicago json chi_events.json
+
+      # The cache step at the top keeps the sources' saved copies only when the whole run succeeds. Keep them as soon as they
+      # are read, so a run that fails later doesn't leave the next one to read every site again.
+      - name: Keep what was read, even if a later step fails
+        if: always() && steps.scrape.outcome != 'skipped'
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            .cache/venues
+            .cache/venues_chicago
+            .cache/_do312_details.json
+          key: venue-cache-${{ runner.os }}-${{ github.run_id }}-scraped
 
       # Also writes landing pages, sitemap/robots/llms.txt, RSS/iCal feeds, and OG images,
       # which ship in the Pages artifact below without being committed.
@@ -221,7 +241,7 @@ jobs:
       - name: Commit small state files to main if changed
         if: steps.restore.outputs.scrape == 'true'
         run: |
-          git add luckyseat_shows.json theater_deals.json $(ls serpapi_showtimes.json film_posters.json market_images.json 2>/dev/null)
+          git add luckyseat_shows.json theater_deals.json $(ls serpapi_showtimes.json film_posters.json market_images.json song_previews.json static/song_previews.json 2>/dev/null)
           if git diff --staged --quiet; then
             echo "no changes"
           else
@@ -305,6 +325,17 @@ jobs:
       - name: Ping IndexNow (scheduled runs)
         continue-on-error: true
         run: python scripts/ping_indexnow.py ${{ github.event_name == 'schedule' && '--force' || '' }}
+
+  # A run that hits its time limit counts as "cancelled", not failed, so nothing says that the site wasn't
+  # updated: on Dec 27, 2026 both of the day's scrapes were cut off that way. This makes such a run fail, which GitHub emails about.
+  cut-off:
+    needs: scrape
+    if: ${{ always() && needs.scrape.result == 'cancelled' }}
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          echo "::error::The site was not updated: the scrape was cancelled or hit its time limit (timeout-minutes in scrape.yml)."
+          exit 1
 
   # Failures no longer fail the workflow: the site still deploys, and the failing sources are listed
   # in the job log (the Mac's daily.sh keeps the to-do CSVs in ~/sites-ops/logs).

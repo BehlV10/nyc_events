@@ -102,7 +102,7 @@ class RegistrationAndGeoTest(unittest.TestCase):
             ("The Astoria Bookshop", "Astoria"),
             ("Books Are Magic", "Cobble Hill"),
             ("Community Bookstore", "Park Slope"),
-            ("Hive Mind Books", "Ridgewood"),
+            ("Hive Mind Books", "Bushwick"),
             ("Book Club Bar", "East Village"),
             ("The Mysterious Bookshop", "TriBeCa"),
             ("Anyone Comics", "Crown Heights"),

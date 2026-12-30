@@ -86,6 +86,78 @@ class Render(unittest.TestCase):
         self.assertIn("Off-Broadway &amp; more on TodayTix (1)", html)
         self.assertIn("bwayrush.com", html)
         self.assertIn(T.PLAYBILL_POLICIES_URL, html)
+        self.assertIn("Digital lottery", html)
+        self.assertIn("Wed, Nov 25 – Tue, Dec 1", html)
+        # Later in the week: starts at Wed 25 and circles back to Mon 30 / Tue 1 instead of past dates
+        self.assertNotIn("td-past", html)
+        self.assertLess(html.index("Wed 25"), html.index("Sun 29"))
+        self.assertLess(html.index("Sun 29"), html.index("Mon 30"))
+        self.assertLess(html.index("Mon 30"), html.index("Tue 1"))
+
+    def test_nyc_week_wrap_uses_calendar_and_respects_closing_date(self):
+        tz = dt.timezone(dt.timedelta(hours=-5))
+        snap = {
+            "broadway": {
+                "week_of": "2026-11-23",
+                "shows": [
+                    {
+                        "title": "Aladdin", "theater": "New Amsterdam", "link": "", "level": "broadway",
+                        "start": "2014-02-26", "open": "2014-03-20", "end": None, "note": "",
+                        "week": [[], ["19:00"], ["13:00", "19:00"], [], ["14:00", "19:30"], ["14:00", "19:30"], ["15:00"]],
+                        "rush": [{"price": "$45", "type": "in-person", "fee": "", "note": "", "link": ""}],
+                        "lottery": [{"price": "$35", "type": "digital", "fee": "", "note": "", "link": "https://x/lotto"}],
+                        "sro": [], "special": [],
+                    },
+                    {
+                        "title": "Closing Show", "theater": "Booth", "link": "", "level": "broadway",
+                        "start": "2026-10-01", "open": "2026-10-15", "end": "2026-11-29", "note": "",
+                        "week": [["19:00"], ["19:00"], ["19:00"], ["19:00"], ["19:00"], ["19:00"], ["15:00"]],
+                        "rush": [{"price": "$49", "type": "mobile", "fee": "", "note": "", "link": "https://todaytix.com/x"}],
+                        "lottery": [{"price": "$10", "type": "in-person", "fee": "", "note": "", "link": "https://instagram.com/p/x"}],
+                        "sro": [], "special": [],
+                    },
+                ],
+            },
+            "todaytix": [],
+        }
+        events = [{"name": "Aladdin", "venue": "New Amsterdam", "url": "https://x/a",
+                   "_time": dt.datetime(2026, 12, 1, 20, 0, tzinfo=tz)}]  # shifted to 8pm next Tue
+        html = T.render("nyc", dt.date(2026, 11, 27), snap=snap, events=events)
+        # Fri 27 .. Thu 3
+        self.assertIn("Fri, Nov 27 – Thu, Dec 3", html)
+        self.assertIn("8pm", html)  # calendar override for Tue Dec 1
+        # Split filter buttons present
+        for label in ("Digital rush", "Physical rush", "Digital lottery", "Physical lottery"):
+            self.assertIn(label, html)
+        self.assertIn('data-flags="lottery-digital rush-physical"', html)
+        self.assertIn('data-flags="lottery-physical rush-digital"', html)
+        # Closing Show ends Sun Nov 29 so Mon 30..Thu 3 must be empty ("—")
+        closing_card = html.split("Closing Show", 1)[1].split("</article>", 1)[0]
+        self.assertIn('<span class="td-dname">Mon 30</span>—', closing_card)
+
+    def test_next_week_never_copies_this_weeks_times(self):
+        """Dec 28, 2026: a holiday week's extra Monday shows were printed on the dark Monday after it."""
+        tz = dt.timezone(dt.timedelta(hours=-5))
+        show = {"title": "Chicago", "theater": "Ambassador Theatre", "link": "", "level": "broadway", "start": "1996-10-23",
+                "open": "", "end": None, "note": "", "week": [["19:00"], ["14:00", "19:00"], ["19:00"], [], ["20:00"], ["20:00"], ["19:00"]],
+                "rush": [], "lottery": [], "sro": [], "special": []}
+        snap = {"broadway": {"week_of": "2026-12-28", "shows": [show]}, "todaytix": []}
+        events = [{"name": "Chicago", "venue": "Alamo Drafthouse (Staten Island)", "_time": dt.datetime(2027, 1, 4, 18, 45, tzinfo=tz)},
+                  {"name": "Chicago", "venue": "Ambassador Theatre-NY (New York, NY)", "_time": dt.datetime(2027, 1, 5, 19, 30, tzinfo=tz)}]
+        html = T.render("nyc", dt.date(2026, 12, 30), snap=snap, events=events)
+        self.assertIn('Mon 4</span>TBA</div>', html)     # not 7pm (this Monday) and not the film's 6:45pm
+        self.assertIn('Tue 5</span>7:30pm</div>', html)
+        self.assertIn('Thu 31</span>—</div>', html)      # this week's schedule does say there is no show
+        self.assertIn("From Mon, Jan 4, times come from ticket listings", html)
+        self.assertNotIn("times come from ticket listings", T.render("nyc", dt.date(2026, 12, 28), snap=snap))
+
+    def test_offer_digital_classification(self):
+        self.assertTrue(T._is_digital_offer({"type": "digital", "link": ""}))
+        self.assertTrue(T._is_digital_offer({"type": "mobile", "link": "https://todaytix.com/x"}))
+        self.assertTrue(T._is_digital_offer({"type": "club 2064", "link": "https://socialtoaster.com/x"}))
+        self.assertFalse(T._is_digital_offer({"type": "in-person", "link": "https://instagram.com/p/x"}))
+        self.assertFalse(T._is_digital_offer({"type": "student", "link": ""}))
+        self.assertFalse(T._is_digital_offer({"type": "30 under 30", "link": ""}))
 
     def test_boston_board_uses_calendar_and_lucky_seat(self):
         tz = dt.timezone(dt.timedelta(hours=-5))
