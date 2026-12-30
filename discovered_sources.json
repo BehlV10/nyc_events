@@ -1541,9 +1541,9 @@
       "venue_name": "P.I.T. Records and Books",
       "url": "https://www.propertyistheft.org/events",
       "scraper": "squarespace",
-      "default_category": "books",
+      "default_category": "music",
       "added": "2026-12-23",
-      "check": "Williamsburg, Brooklyn; zine releases, book talks, and workshops at 411 S 5th St"
+      "check": "Williamsburg, Brooklyn; bands, zine releases, book talks, and workshops at 411 S 5th St"
     },
     {
       "name": "HeightSites (Washington Heights & Inwood)",
