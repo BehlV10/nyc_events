@@ -73,7 +73,6 @@ import area_pick
 import clean_layout
 import picks_strip
 from pro_games import is_pro_game
-import line_icons
 import ux_home
 from light_theme import LIGHT_THEME_CSS
 from static_art import art_url
@@ -7487,7 +7486,6 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     font-family: inherit;
     line-height: 1.35;
   }}
-  .theme-pill-btn svg {{ display: block; }}
   .theme-pill-btn:hover {{
     color: #fff;
   }}
@@ -8418,10 +8416,10 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
       <div class="theme-toggle-wrap">
         <div class="theme-toggle-pills" role="radiogroup" aria-label="Visual theme">
           {seasonal_btn_html}
-          <button type="button" class="theme-pill-btn{' active' if default_theme == 'classic' else ''}" data-theme="classic" role="radio" aria-checked="{'true' if default_theme == 'classic' else 'false'}" title="Classic dark theme" aria-label="Classic dark theme">{line_icons.svg("moon", 16)}</button>
-          <button type="button" class="theme-pill-btn" data-theme="light" role="radio" aria-checked="false" title="Light theme" aria-label="Light theme">{line_icons.svg("sun", 16)}</button>
-          <button type="button" class="theme-pill-btn" data-theme="indie" role="radio" aria-checked="false" title="Indie guide theme" aria-label="Indie guide theme">Indie</button>
-          <button type="button" class="theme-pill-btn" data-theme="anime" role="radio" aria-checked="false" title="Anime theme" aria-label="Anime theme">Anime</button>
+          <button type="button" class="theme-pill-btn{' active' if default_theme == 'classic' else ''}" data-theme="classic" role="radio" aria-checked="{'true' if default_theme == 'classic' else 'false'}" title="Classic dark theme" aria-label="Classic dark theme">🌙</button>
+          <button type="button" class="theme-pill-btn" data-theme="light" role="radio" aria-checked="false" title="Light theme" aria-label="Light theme">☀️</button>
+          <button type="button" class="theme-pill-btn" data-theme="indie" role="radio" aria-checked="false" title="Indie guide theme" aria-label="Indie guide theme">📰</button>
+          <button type="button" class="theme-pill-btn" data-theme="anime" role="radio" aria-checked="false" title="Anime theme" aria-label="Anime theme">🌸</button>
         </div>
       </div>
       <button type="button" class="pill-submit-btn" id="btn-open-submit-modal" aria-haspopup="dialog" aria-expanded="false">
