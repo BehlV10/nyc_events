@@ -844,6 +844,33 @@ class TestNYCEvents(unittest.TestCase):
         self.assertEqual(_url_priority("https://lu.ma/nyc-ai-summit-2026"), 7)
         self.assertEqual(_ticket_source_name("https://lu.ma/nyc-ai-summit-2026"), "Luma")
 
+    def test_plays_the_ticket_feeds_send_without_a_theater_label(self):
+        for name, venue in (("Masquerade", "Masquerade NYC (New York, NY)"), ("OHIO", "Greenwich House Theater (New York, NY)"),
+                            ("Pretend it's Pretend", "Lincoln Center - Claire Tow Theater (New York, NY)"),
+                            ("Are The Bennet Girls OK?", "Public Theater-Shiva Theater (New York, NY)"),
+                            ("A Drunk Christmas Carol", "The Ruby Theatre (New York, NY)"), ("Doktor Kaboom", "SoHo Playhouse"),
+                            ("A Christmas Carol", "Perelman Performing Arts Center (New York, NY)")):
+            self.assertEqual(guess_category(name, "music", venue=venue), "theater", name)
+        self.assertEqual(guess_category("A Christmas Carol at the Merchant's House", "outdoors", venue="Merchant's House Museum"), "theater")
+
+    def test_concerts_and_parties_near_those_plays_stay_put(self):
+        for name, venue, cat in (("Some Quartet", "Perelman Performing Arts Center (New York, NY)", "music"),
+                                 ("John Mulaney", "Joe's Pub, Public Theater", "music"),
+                                 ("A Christmas Carol Sing-Along", "Grace Church", "music"),
+                                 ("New Year's Eve Masquerade Ball", "Sony Hall", "music"),
+                                 ("NYE Masquerade Party", "Slate NYC", "clubbing"),
+                                 ("Charles Dickens\u2019s a Christmas Carol at the Morgan", "The Morgan Library + Museum", "art"),
+                                 ("A Christmas Carol", "Mid-Manhattan Library", "film")):
+            self.assertEqual(guess_category(name, cat, venue=venue), cat, name)
+
+    def test_a_listing_kept_from_an_earlier_read_moves_to_stage(self):
+        """The page sorts saved listings again, so a feed that is down still gets the right section."""
+        when = (datetime.now(timezone.utc) + timedelta(days=3)).isoformat()
+        dated, _tba, _ongoing = group_by_date([{"venue": "Ticketmaster NYC", "url": "https://www.ticketmaster.com/", "events": [
+            {"name": "Masquerade", "date": when, "venue": "Masquerade NYC (New York, NY)", "category": "music",
+             "url": "https://www.ticketmaster.com/masquerade/event/1"}]}])
+        self.assertEqual([e["category"] for _day, evs in dated for e in evs], ["theater"])
+
     def test_broadway_theatre_category_and_merge(self):
         """Events at James Earl Jones Theatre and other Broadway houses must classify as theater."""
         # 1. Verification of BROADWAY_THEATRES membership
