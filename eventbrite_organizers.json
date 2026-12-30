@@ -3606,6 +3606,13 @@
    "name": "Prospect Park Alliance (Eventbrite)",
    "category": "outdoors",
    "added": "2026-12-28"
+  },
+  {
+   "id": "121847775390",
+   "kind": "organizer",
+   "name": "New York Modular Society",
+   "category": "music",
+   "added": "2026-12-30"
   }
  ],
  "excluded": [
