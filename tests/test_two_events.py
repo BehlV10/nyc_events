@@ -58,6 +58,26 @@ class TwoEvents(unittest.TestCase):
         self.assertSeparate(ev("MON Meditation Class", "Kadampa Center", "Meetup: Meditation", lat=40.7419, lng=-73.9967),
                             ev("Bayonne Silent Meditation Community", "Bayonne, NJ 07002", "Meetup: Meditation", address="Bayonne, NJ 07002"))
 
+    def test_a_city_zip_beats_long_island(self):
+        nye = dict(cat="clubbing", time="22:00")
+        self.assertOne(ev("Cabros Chicos - New Years Eve 2026 - #1 Multi-Level NYE Party NYC | 18+", "38-77 11th St (Queens, NY)", "a",
+                          address="38-77 11th Street, Queens, NY 11101", lat=40.7566, lng=-73.9430, **nye),
+                       ev("Cabros Chicos - New Years Eve 2026", "TBA - 38-77 11th St Long Island, NY 11101", "Resident Advisor NYC", **nye))
+        self.assertTrue(T._two_events(ev("Yoga", "Studio", "a", lat=40.7566, lng=-73.9430), ev("Yoga Flow", "1 Main St, Great Neck, NY 11021", "b")))
+
+    def test_a_guide_naming_the_wrong_club(self):
+        # DoNYC lists the Upper East Side show at a Brooklyn club, with the show's own ticket link
+        page = "https://www.eventbrite.com/e/funny-people-saturday-stand-up-at-ues-comedy-club-tickets-2006076718467"
+        club = dict(cat="comedy", time="20:00", address="206 E 67th St, New York, NY 10065")
+        ues = (ev("Funny People Live Presents: Stand-Up Comedy NYC | Top Comedians on the Upper East Side", "Upper East Side Comedy Club",
+                  "Upper East Side Comedy Club (own calendar)", **club),
+               ev("Funny People Live Presents: Caroline Hanes, Soo Ra & More at Upper East Side Comedy Club",
+                  "Upper East Side Comedy Club at Bedford Falls NYC", "DoNYC Citywide", **club),
+               {**ev("FUNNY PEOPLE | Saturday Stand-Up at UES Comedy Club", "UES Comedy Club at Bedford Falls, NYC (New York, NY)", "Funny People At", **club), "url": page})
+        wrong = {**ev("Funny People", "Old Man Hustle BKLYN COMEDY Club", "DoNYC Citywide", "20:00", "comedy"), "url": page + "?aff=donyc"}
+        self.assertNotIn("Funny People", cards(*ues, wrong))
+        self.assertIn("Funny People", cards(wrong))
+
     def test_one_event_still_merges(self):
         self.assertOne(ev("Machine Thirst: FUMI", "SILO Brooklyn", "Dice.fm NYC", "22:00", "clubbing"),
                        ev("Machine Thirst: OKULT", "SILO Brooklyn", "Resident Advisor NYC", "22:00", "clubbing"))

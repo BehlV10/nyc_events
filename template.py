@@ -2019,6 +2019,7 @@ _BOAT_WORDS = {"cruise", "cruises", "yacht", "yachts", "boat", "boats", "firewor
 _SERIES_RE = re.compile(r"\s*:\s+|\s+[-|]\s+")
 _MONTH_RE = re.compile(r"\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)(?:uary|ruary|ch|il|e|y|ust|tember|ober|ember)?\b")
 _COMPASS = {"east", "west", "north", "south"}
+_CITY_ZIP_RE = re.compile(r"\bNY,?\s+1(?:0[0-4]|1[1-46])\d\d\b")   # not 110xx, which Queens shares with Nassau County
 
 
 def _title_parts(title, with_guest):
@@ -2059,7 +2060,9 @@ def _names_another(e1, e2):
         return True
     inside = [bool((g := _cached_geo(e)) and borough_at(g.get("lat"), g.get("lng"))) for e in (e1, e2)]
     # A pin in the city beats the text: "13035 91st Avenue" in Queens is not ZIP 13035
-    outside = [not here and nyc_geo.outside_nyc_text(f"{e.get('venue') or ''} {e.get('address') or ''}") for here, e in zip(inside, (e1, e2))]
+    # So does a city ZIP: "38-77 11th St Long Island, NY 11101" is Long Island City
+    place = [f"{e.get('venue') or ''} {e.get('address') or ''}" for e in (e1, e2)]
+    outside = [not here and not _CITY_ZIP_RE.search(text) and nyc_geo.outside_nyc_text(text) for here, text in zip(inside, place)]
     return inside[0] and outside[1] or inside[1] and outside[0]
 
 
@@ -2618,6 +2621,17 @@ def _fold_second_copies(cards, word_freq=None):
         a, b = _venue_key(venue), _venue_key(c.get("_source_venue"))
         return len(a) >= 5 and len(b) >= 5 and (a.startswith(b) or b.startswith(a))
 
+    def has_organizers_page(c, pg):
+        """c took in the organizer's own listing of page pg, at a place c's other listings name too: "UES Comedy Club
+        at Bedford Falls" on the card of the Upper East Side Comedy Club at Bedford Falls."""
+        alts = c.get("_alt_sources") or []
+        for a in alts:
+            if _page_id(a.get("url")) == pg and not _is_aggregator_source(a.get("source")):
+                others = _venue_words(c).union(*(_plain_venue_words(x.get("event_venue")) for x in alts if x is not a))
+                if _plain_venue_words(a.get("event_venue")) & others:
+                    return True
+        return False
+
     def copy_of(g, c):
         """Why g is a second copy of c: "twin", "elsewhere" (g has the wrong place), or None."""
         same_title = _title_key(g["name"]) == _title_key(c["name"])
@@ -2634,6 +2648,8 @@ def _fold_second_copies(cards, word_freq=None):
             return "twin" if first(c) or not first(g) else None
         if pg and pg == pc and guide(g) and not guide(c):
             return "elsewhere"  # the organizer's own listing of that page knows where it is
+        if pg and guide(g) and not guide(c) and not _venue_words(g) & _venue_words(c) and has_organizers_page(c, pg):
+            return "elsewhere"  # the organizer's listing merged into c
         if _venue_key(g.get("venue")) == _venue_key(c.get("venue")):
             return None
         if guide(g) and not guide(c):
