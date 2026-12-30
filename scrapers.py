@@ -1354,6 +1354,33 @@ def is_wrong_listing(e):
     return any(t.search((e.get("name") or "").strip()) and p.search(place) for t, p in _WRONG_LISTING_RES)
 
 
+# Old Man Hustle in Williamsburg has closed, but DoNYC still puts this promoter's shows there, wherever they are: the
+# title or the ticket link names the club. Midnight Madness is at the Upper East Side one on that club's own calendar.
+_CLOSED_CLUB_RE = re.compile(r"\bold man hustle\b", re.I)
+_CLUB_NAMED = [(re.compile(t, re.I), place) for t, place in (
+    (r"\b(?:ues|upper east side) comedy club\b|^midnight madness at funny people\b",
+     {"venue": "Upper East Side Comedy Club", "address": "206 E 67th St, New York, NY 10065", "lat": 40.76619, "lng": -73.9625,
+      "borough": "manhattan", "neighborhood": "Upper East Side"}),
+    (r"\bbedford ave comedy club\b",
+     {"venue": "Bedford Ave Comedy Club at Moxy Williamsburg", "address": "353 Bedford Ave, Brooklyn, NY 11211", "lat": 40.71169, "lng": -73.96287,
+      "borough": "brooklyn", "neighborhood": "Williamsburg / Greenpoint"}),
+    (r"\bsunset park comedy club\b",
+     {"venue": "Sunset Park Comedy Club at L'Wren", "address": "4004 5th Ave, Brooklyn, NY 11232", "borough": "brooklyn", "neighborhood": "Sunset Park"}),
+)]
+
+
+def put_at_named_club(e):
+    """Moves a listing at the closed club to the one its title or ticket link names; any other stays as it is."""
+    if not _CLOSED_CLUB_RE.search(e.get("venue") or ""):
+        return e
+    link = re.sub(r"[-_+]+", " ", urlparse(e.get("url") or "").path)
+    for named, place in _CLUB_NAMED:
+        if named.search((e.get("name") or "").strip()) or named.search(link):
+            e.update(place)
+            break
+    return e
+
+
 def sanitize_event_url(url, fallback=None):
     """Return a usable absolute event URL, or `fallback` when the scraped link is broken:
     Cloudflare email-obfuscation paths, relative paths, or known-dead domains."""
@@ -23688,6 +23715,7 @@ def _clean_scraped_events(events):
             continue
         name = _tidy_sold_out(e, _repair_mojibake(name))
         e["name"] = name
+        put_at_named_club(e)
         v_low = (e.get("venue") or "").strip().lower()
         n_low = name.lower()
         if is_wrong_listing(e) or listing_checks.broken_title(name) or (not e.get("_cancelled") and listing_checks.called_off(e.get("description"))):
