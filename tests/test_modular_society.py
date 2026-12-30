@@ -78,23 +78,23 @@ class ModularSociety(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             cr.parse_patchbay("<h1>Patchbay</h1>", PATCHBAY)
 
-    def test_one_patchbay_when_both_pages_have_it(self):
+    def test_each_source_reads_its_own_pages(self):
         day = datetime.now(cr.EASTERN) + timedelta(days=20)
         night = "https://nyms.love/events/patchbay-9/"
         pages = {CAL: calendar(night), night: event_page(f"{day:%Y%m%d}T170000", f"{day:%Y%m%d}T200000"),
                  PATCHBAY: patchbay(f"{day:%A, %B} {day.day}, {day.year}")}
         with mock.patch.object(scrapers, "fetch_text", lambda u, headers=None: (200, pages[u])):
-            self.assertEqual([e["url"] for e in scrapers.scrape_modular_society(CAL, "ua")], [PATCHBAY])
-            pages[PATCHBAY] = "<h1>Moved</h1>"
-            self.assertEqual([e["url"] for e in scrapers.scrape_modular_society(CAL, "ua")], [night])
-            pages[PATCHBAY], pages[CAL] = patchbay(), calendar()
-            self.assertEqual(scrapers.scrape_modular_society(CAL, "ua"), [])   # last month's page is over
-            pages[PATCHBAY] = "<h1>Moved</h1>"
-            with self.assertRaises(RuntimeError):
-                scrapers.scrape_modular_society(CAL, "ua")
+            [a], [b] = (scrapers.GENERIC_SCRAPERS[k](u, "ua") for k, u in (("modular_society", CAL), ("patchbay", PATCHBAY)))
+            self.assertEqual((a["url"], b["url"]), (night, PATCHBAY))
+            pages[PATCHBAY], pages[CAL] = patchbay(), calendar()   # last month's page, and nothing announced
+            self.assertEqual(scrapers.GENERIC_SCRAPERS["patchbay"](PATCHBAY, "ua"), [])
+            self.assertEqual(scrapers.GENERIC_SCRAPERS["modular_society"](CAL, "ua"), [])
+        both = [dict(e, _source_venue=src, _time=datetime.fromisoformat(e["date"]).astimezone(cr.EASTERN)) for e, src in ((a, "nyms"), (b, "patchbay"))]
+        self.assertEqual(len(template._merge_duplicates(both)), 1)
 
     def test_sources_are_registered(self):
-        self.assertIn("New York Modular Society (own calendar)", {s["name"] for s in scrapers.load_discovered_sources()})
+        names = {s["name"] for s in scrapers.load_discovered_sources()}
+        self.assertLessEqual({"New York Modular Society (nyms.love)", "Patchbay (New York Modular Society)"}, names)
         self.assertIn(("organizer", "121847775390", "New York Modular Society", "music"), scrapers._load_eventbrite_organizers())
 
     def test_submitted_show_is_one_card_with_the_venues_listing(self):
