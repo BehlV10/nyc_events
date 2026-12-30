@@ -51,5 +51,19 @@
     "_is_community": true,
     "_source_venue": "Community Submission",
     "submitted_at": "2026-12-28T17:52:21.865976+00:00"
+  },
+  {
+    "name": "NYC Speed Dating & Karaoke in Bushwick",
+    "venue": "KEYBAR",
+    "date": "2027-01-19T19:00:00-05:00",
+    "url": "https://www.eventbrite.com/e/2006637706397/",
+    "category": "community",
+    "price": "$39.19 including fees",
+    "city": "brooklyn",
+    "address": "143 Troutman St., Brooklyn, NY",
+    "description": "Tue Jan. 19, 7–8:45 PM. Singles ages 21–39, short seated dates, private mutual matching, optional public karaoke afterward.",
+    "_is_community": true,
+    "_source_venue": "Community Submission",
+    "submitted_at": "2026-12-30T20:17:33.259918+00:00"
   }
 ]
