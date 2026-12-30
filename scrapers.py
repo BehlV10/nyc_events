@@ -23239,24 +23239,11 @@ def scrape_chocolate_factory(url, ua):
 
 
 def scrape_modular_society(url, ua):
-    """New York Modular Society: the coming events on its calendar, and the next Patchbay from that show's own page, which
-    is kept up to date when the calendar isn't."""
+    """New York Modular Society: the coming events on its calendar, each from its own page."""
     import calendar_readers
     get = lambda u: fetch_text(u, headers={"User-Agent": ua})[1]
-    events = [e for page in calendar_readers.parse_modular_society_links(get(url), url)[:12]
-              for e in calendar_readers.parse_modular_society_event(get(page), page)]
-    patchbay = "https://www.patchbay.nyc/"
-    try:
-        nights = calendar_readers.parse_patchbay(get(patchbay), patchbay)
-    except Exception as err:
-        if not events:
-            raise   # nothing read at all: the last good list stays
-        print(f"  Patchbay not read: {err}")
-        nights = []
-    for e in nights:
-        same = [x for x in events if x["name"].lower().startswith("patchbay") and _event_time(x["date"]).date() == _event_time(e["date"]).date()]
-        events = [x for x in events if x not in same] + [e]
-    return _dedupe_future(events)
+    return _dedupe_future([e for page in calendar_readers.parse_modular_society_links(get(url), url)[:12]
+                           for e in calendar_readers.parse_modular_society_event(get(page), page)])
 
 
 GENERIC_SCRAPERS = {
@@ -23315,6 +23302,7 @@ GENERIC_SCRAPERS = {
     "museum_of_the_dog": _own_reader("parse_museum_of_the_dog", _month_pages("?yr={d:%Y}&month={d.month}")),
     "pools_org": scrape_pools_org,
     "modular_society": scrape_modular_society,
+    "patchbay": _own_reader("parse_patchbay"),
 }
 _DISCOVERED_KWARGS = {"venue", "address", "widget_id", "link_re", "skip_text_re", "own_location",
                       "address_fallback", "drop_zero_price", "site_id", "skip_genres", "genre_venues",

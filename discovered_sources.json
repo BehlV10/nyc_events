@@ -3112,14 +3112,23 @@
       "added": "2026-12-26"
     },
     {
-      "name": "New York Modular Society (own calendar)",
+      "name": "New York Modular Society (nyms.love)",
       "url": "https://nyms.love/calendar/",
       "scraper": "modular_society",
       "require_place": true,
       "category": "music",
       "default_category": "music",
       "added": "2026-12-30",
-      "check": "Modular synth shows at several venues. Also reads patchbay.nyc, its free monthly show, and its Eventbrite page is in eventbrite_organizers.json. Shows it sells on DICE come from the venue's DICE page"
+      "check": "Modular synth shows at several venues. Its Eventbrite page is in eventbrite_organizers.json, and shows sold on DICE come from the venue's DICE page"
+    },
+    {
+      "name": "Patchbay (New York Modular Society)",
+      "url": "https://www.patchbay.nyc/",
+      "scraper": "patchbay",
+      "category": "music",
+      "default_category": "music",
+      "added": "2026-12-30",
+      "check": "The society's free monthly show. One page for the next night only; kept up to date when the society's calendar isn't"
     }
   ],
   "pending": [
