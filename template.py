@@ -39,6 +39,9 @@ from scrapers import (
     fever_category,
     is_daily_attraction,
     is_commercial_trip,
+    is_dog_show,
+    is_music_course,
+    is_ticket_add_on,
     is_gallery_run,
     is_paid_class,
     is_santa_visit,
@@ -761,7 +764,7 @@ _CLUB_MINIMUMS = {
     "west side comedy club": "2-item min",
     "broadway comedy club": "2-drink min",
     "greenwich village comedy club": "2-drink min",
-    "grisly pear": "2-drink min",
+    "grisly pear": "2-item min",
     "eastville comedy club": "2-drink min",
     "comic strip live": "2-item min",
     "st. marks comedy club": "2-drink min",
@@ -1112,21 +1115,31 @@ _SOLD_OUT_PRICE_RE = re.compile(r"[\(\[]?\s*\bsold[\s-]*out\b!*\s*[\)\]]?", re.I
 _AVAILABILITY_KEYS = ("sold_out", "waitlist", "series")
 
 
+_NON_CLUB_SHOW_RE = re.compile(r"\b(lectures? on tap|after5nyc|magic|karaoke|trivia|open mic|workshop|class|intensive|drink packages?|open bar|pitch night)\b", re.I)
+
+
 def _apply_club_minimum(e):
-    """Note mandatory drink/item minimums on NYC comedy club listings (unless the show says no minimum)."""
+    """Note mandatory drink/item minimums on a finished NYC comedy club stand-up card (skipping third-party
+    talks/magic/karaoke/open-mics/courses/drink packages or shows that say no minimum). Only after copies are
+    merged: written on a listing with no price, the note would count as one and keep out a copy's real price."""
+    cat = (e.get("category") or "").lower()
+    if cat and cat != "comedy":
+        return e
     v_src = f"{e.get('venue') or ''} {e.get('_source_venue') or ''}".lower()
     min_label = next((lbl for club, lbl in _CLUB_MINIMUMS.items() if club in v_src), None)
     if not min_label:
         return e
     text = f"{e.get('name') or ''} {e.get('description') or ''}"
-    if _NO_MIN_RE.search(text):
+    if _NO_MIN_RE.search(text) or _NON_CLUB_SHOW_RE.search(e.get("name") or ""):
         return e
     price = (e.get("price") or "").strip()
-    if price:
-        if not re.search(r"\b(min(?:imum)?|drink|item)\b", price, re.I):
-            e["price"] = f"{price} + {min_label}"
-    else:
-        e["price"] = min_label
+    if re.search(r"\b(min(?:imum)?|drink|item)\b", price, re.I):
+        return e
+    if re.fullmatch(r"\$0(?:\.00)?", price):
+        price = "Free"
+    noted = {**e, "price": f"{price} + {min_label}" if price else min_label}
+    if _is_event_free(noted) == _is_event_free(e):   # the note never changes whether a show counts as free
+        e["price"] = noted["price"]
     return e
 
 
@@ -1138,7 +1151,7 @@ def _normalize_sold_out_price(e):
         rest = re.sub(r"\s+", " ", _SOLD_OUT_PRICE_RE.sub(" ", price)).strip(" -–·,;:|")
         e["price"] = rest or None
         e["sold_out"] = True
-    return _apply_club_minimum(e)
+    return e
 
 
 def _copy_availability(src, dst):
@@ -4177,7 +4190,7 @@ def group_by_date(results, include_film_only=False):
                 continue
             if re.search(r"\bmerch(?:andise)?\s+(?:bundle|pre-?order)\b", n_low):
                 continue
-            if is_commercial_trip(e.get("name"), r.get("venue")):
+            if is_ticket_add_on(e.get("name")) or is_commercial_trip(e.get("name"), r.get("venue")):
                 continue
             if _upstate_ny_address(e):
                 continue
@@ -4207,6 +4220,8 @@ def group_by_date(results, include_film_only=False):
             deal_src = f'{r.get("url") or ""} {e.get("url") or ""}'
             if existing_cat == "deals" and not is_deal_event(e.get("name"), deal_src):
                 existing_cat = None  # the feed filed a karaoke night under its drink specials
+            if existing_cat in ("theater", "art") and is_dog_show(e.get("name")):
+                existing_cat = None
             if existing_cat == "theater" and theater_only_by_lookalike(e.get("name")):
                 existing_cat = None  # stored when "Broadway Dance Center" or "Fort Hamilton" read as a show
             if existing_cat == "film" and film_only_by_health_screening(e.get("name"), e.get("description")):
@@ -4236,7 +4251,7 @@ def group_by_date(results, include_film_only=False):
                 entry["category"] = "experiences"
             elif is_santa_visit(e.get("name")):
                 entry["category"] = "family"
-            elif is_paid_class(e.get("name")):
+            elif is_paid_class(e.get("name")) or is_music_course(e.get("name"), entry["category"]):
                 entry["category"] = "services"
             elif (entry["category"] in _MARKET_OVERRIDABLE and is_market_or_festival(e.get("name"), r.get("venue"))) \
                     or re.fullmatch(r"(?i)(?:holiday|christmas|winter)\s+(?:market|bazaar)", (e.get("name") or "").strip()):
@@ -4308,6 +4323,8 @@ def group_by_date(results, include_film_only=False):
     _drop_allevents_off_nights(buckets)
     _collapse_promoter_repeats(buckets)
     _mark_regular_cinema_runs(buckets)
+    for e in [e for evs in buckets.values() for e in evs] + tba:
+        _apply_club_minimum(e)
     if not include_film_only:
         for day in list(buckets):
             buckets[day] = [e for e in buckets[day] if not e.get("film_only")]

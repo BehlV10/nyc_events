@@ -332,6 +332,15 @@ def _is_digital_offer(offer):
     return bool((offer.get("link") or "").strip())
 
 
+_ROOM_FILLER = {"theatre", "theater", "the", "new", "york", "nyc", "ny", "at", "in", "of"}
+
+
+def _same_room(a, b):
+    """"Ethel Barrymore Theatre" = "Barrymore Theatre-NY (New York, NY)", but not a cinema showing the film."""
+    x, y = (set(re.findall(r"[a-z0-9]+", (v or "").lower())) - _ROOM_FILLER for v in (a, b))
+    return bool(x & y)
+
+
 def _parse_iso_date(val):
     try:
         return _dt.date.fromisoformat(val) if val else None
@@ -351,8 +360,8 @@ def _week_grid(week, week_of, today, next_days=None, start=None, end=None):
                 times = week[off]
             elif (start_d and day < start_d) or (end_d and day > end_d):
                 times = []
-            else:
-                times = (next_days or {}).get(day) or week[day.weekday()]
+            else:   # the source has no times for this day, and this week's needn't repeat (holiday Mondays)
+                times = (next_days or {}).get(day) or ["TBA"]
             past = bool(day < today)
             cls = "td-day" + (" td-past" if past else "") + (" td-today" if day == today else "")
             inner = "<br>".join(_time_label(t) for t in times) if times else "—"
@@ -423,14 +432,11 @@ def _nyc_board(snap, today, events=None):
                 d = t.date()
                 if d < bw_end or d >= grid_end:
                     continue
-                lbl = f"{t.hour}:{t.minute:02d}" if (t.hour or t.minute) else ""
-                if not lbl:
+                if e.get("_time_unknown") or not (t.hour or t.minute):
                     continue
                 for k in _keys(e.get("name")):
                     if k:
-                        slot = cal_by_key.setdefault(k, {}).setdefault(d, [])
-                        if lbl not in slot:
-                            slot.append(lbl)
+                        cal_by_key.setdefault(k, []).append((d, f"{t.hour:02d}:{t.minute:02d}", e.get("venue")))
     cards, counts, used, later = [], {}, set(), []
     for s in sorted(bw.get("shows") or [], key=lambda s: norm(s["title"])):
         if s.get("level") and s["level"] != "broadway":
@@ -464,12 +470,9 @@ def _nyc_board(snap, today, events=None):
             pass
         next_days = {}
         for k in _keys(s["title"]):
-            if k and k in cal_by_key:
-                for d, ts in cal_by_key[k].items():
-                    slot = next_days.setdefault(d, [])
-                    for tm in ts:
-                        if tm not in slot:
-                            slot.append(tm)
+            for d, tm, room in cal_by_key.get(k, ()):
+                if _same_room(s["theater"], room) and tm not in next_days.setdefault(d, []):
+                    next_days[d].append(tm)
         for ts in next_days.values():
             ts.sort()
         grid = _week_grid(s["week"], week_of, today, next_days=next_days, start=s.get("start"), end=s.get("end"))
@@ -548,7 +551,7 @@ def _boston_board(snap, today, events, lucky):
 def render(city, today, snap=None, events=None, lucky=None):
     """The deals board's HTML ('' when there's nothing to show)."""
     snap = snap if snap is not None else load()
-    more_html = ""
+    more_html = note = ""
     if city == "nyc":
         cards, counts, week_of, more, later = _nyc_board(snap, today, events=events)
         title = "Broadway this week: showtimes &amp; every cheap way in"
@@ -556,6 +559,10 @@ def render(city, today, snap=None, events=None, lucky=None):
             grid_start = today if today >= week_of else week_of
             grid_end = grid_start + _dt.timedelta(days=6)
             when = f"{grid_start:%a, %b %-d} – {grid_end:%a, %b %-d}"
+            next_week = week_of + _dt.timedelta(days=7)
+            if grid_end >= next_week:
+                note = (f'<p class="td-sub">From {max(next_week, today):%a, %b %-d}, times come from ticket listings, which can leave '
+                        'out a second show that day. TBA: nothing listed yet, so check the show&#x27;s own site.</p>')
         else:
             when = "This week"
         credit = (f'Schedules, rush, lottery &amp; standing-room offers from <a href="{BWAYRUSH_URL}" target="_blank" '
@@ -604,7 +611,7 @@ def render(city, today, snap=None, events=None, lucky=None):
     return f"""<section class="td-board fold-peek" id="deals" data-foldbox="deals" aria-labelledby="td-title">
   <div class="td-top fold-head">
     <div><h2 id="td-title">{title}</h2>
-    <p class="td-sub">{when}{updated} · {len(cards)} shows</p></div>{hub_theme.fold_button("showtimes and deals", shut=True)}
+    <p class="td-sub">{when}{updated} · {len(cards)} shows</p>{note}</div>{hub_theme.fold_button("showtimes and deals", shut=True)}
   </div>
   <div class="td-quicks">{_quick_links(city)}</div>
   {_filters(counts)}

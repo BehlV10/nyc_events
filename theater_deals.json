@@ -3,7 +3,7 @@
   {
    "name": "& Juliet",
    "venue": "Stephen Sondheim Theatre",
-   "price": 154,
+   "price": 231,
    "lottery": null,
    "category": "Musicals",
    "url": "https://www.todaytix.com/nyc/shows/25598-and-juliet-on-broadway"
@@ -19,7 +19,7 @@
   {
    "name": "A Few Good Men",
    "venue": "Vivian Beaumont Theater - Lincoln Center Theater",
-   "price": 201,
+   "price": 257,
    "lottery": null,
    "category": "Plays",
    "url": "https://www.todaytix.com/nyc/shows/47264-a-few-good-men"
@@ -43,7 +43,7 @@
   {
    "name": "Buena Vista Social Club",
    "venue": "Gerald Schoenfeld Theatre ",
-   "price": 82,
+   "price": 92,
    "lottery": null,
    "category": "Musicals",
    "url": "https://www.todaytix.com/nyc/shows/31351-buena-vista-social-club"
@@ -55,6 +55,14 @@
    "lottery": null,
    "category": "Musicals",
    "url": "https://www.todaytix.com/nyc/shows/22-chicago"
+  },
+  {
+   "name": "Clifford Odets' Awake and Sing!",
+   "venue": "Samuel J. Friedman Theatre",
+   "price": 72,
+   "lottery": null,
+   "category": "Plays",
+   "url": "https://www.todaytix.com/nyc/shows/45488-awake-and-sing"
   },
   {
    "name": "Dirty Dancing",
@@ -145,12 +153,12 @@
    "url": "https://www.todaytix.com/nyc/shows/48284-its-a-wonderful-life-the-live-radio-play"
   },
   {
-   "name": "Masquerade",
-   "venue": "Masquerade",
-   "price": 199,
+   "name": "Just in Time",
+   "venue": "Circle In The Square Theater",
+   "price": 97,
    "lottery": null,
    "category": "Musicals",
-   "url": "https://www.todaytix.com/nyc/shows/44745-masquerade"
+   "url": "https://www.todaytix.com/nyc/shows/42905-just-in-time-on-broadway"
   },
   {
    "name": "Maybe Happy Ending",
@@ -159,6 +167,14 @@
    "lottery": null,
    "category": "Musicals",
    "url": "https://www.todaytix.com/nyc/shows/41018-maybe-happy-ending-on-broadway"
+  },
+  {
+   "name": "Mix and Master",
+   "venue": "Todd Haimes Theatre",
+   "price": 53,
+   "lottery": null,
+   "category": "Plays",
+   "url": "https://www.todaytix.com/nyc/shows/46813-mix-and-master"
   },
   {
    "name": "MJ The Musical",
@@ -171,7 +187,7 @@
   {
    "name": "Much Ado About Nothing",
    "venue": "Winter Garden Theatre",
-   "price": 117,
+   "price": 109,
    "lottery": null,
    "category": "Plays",
    "url": "https://www.todaytix.com/nyc/shows/46347-much-ado-about-nothing-on-broadway"
@@ -179,7 +195,7 @@
   {
    "name": "Now You See Me Live",
    "venue": "Al Hirschfeld Theatre",
-   "price": 59,
+   "price": 69,
    "lottery": null,
    "category": "Plays",
    "url": "https://www.todaytix.com/nyc/shows/48040-now-you-see-me-live"
@@ -191,14 +207,6 @@
    "lottery": null,
    "category": "Musicals",
    "url": "https://www.todaytix.com/nyc/shows/42735-operation-mincemeat-on-broadway"
-  },
-  {
-   "name": "Other Desert Cities",
-   "venue": "Hudson Theatre",
-   "price": 223,
-   "lottery": null,
-   "category": "Plays",
-   "url": "https://www.todaytix.com/nyc/shows/47066-other-desert-cities"
   },
   {
    "name": "Paranormal Activity ",
@@ -217,14 +225,6 @@
    "url": "https://www.todaytix.com/nyc/shows/45429-schmigadoon-on-broadway"
   },
   {
-   "name": "SIX",
-   "venue": "Lena Horne Theatre",
-   "price": 179,
-   "lottery": null,
-   "category": "Musicals",
-   "url": "https://www.todaytix.com/nyc/shows/20737-six-on-broadway"
-  },
-  {
    "name": "Slam Frank",
    "venue": "Orpheum Theatre",
    "price": 72,
@@ -235,7 +235,7 @@
   {
    "name": "Spring Awakening",
    "venue": "Studio Seaview",
-   "price": 50,
+   "price": 84,
    "lottery": 40,
    "category": "Musicals",
    "url": "https://www.todaytix.com/nyc/shows/14428-spring-awakening"
@@ -337,7 +337,7 @@
    "url": "https://www.todaytix.com/nyc/shows/1-wicked"
   }
  ],
- "fetched_at": "2026-12-28T21:55:07+00:00",
+ "fetched_at": "2026-12-29T19:19:11+00:00",
  "broadway": {
   "week_of": "2026-12-28",
   "shows": [

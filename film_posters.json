@@ -147,6 +147,10 @@
   "checked": "2026-11-30",
   "url": "https://upload.wikimedia.org/wikipedia/en/3/3b/A_Long_Winter_poster.jpeg"
  },
+ "a man vanishes": {
+  "checked": "2026-12-29",
+  "url": "https://upload.wikimedia.org/wikipedia/en/a/a3/A_Man_Vanishes_%281967%29_poster.jpg"
+ },
  "a man walks down the street": {
   "checked": "2026-11-29",
   "url": "https://upload.wikimedia.org/wikipedia/en/f/fd/A_man_walks_down_the_street_hebrew_poster.jpg"
@@ -374,6 +378,11 @@
  },
  "anitomo nye anime rewind 2026": {
   "checked": "2026-11-29",
+  "url": ""
+ },
+ "anna by the window": {
+  "checked": "2026-12-30",
+  "tmdb": true,
   "url": ""
  },
  "anna karenina movie night": {
@@ -797,6 +806,11 @@
  "charulata": {
   "checked": "2026-12-17",
   "url": "https://upload.wikimedia.org/wikipedia/en/e/e7/CharulataG.jpg"
+ },
+ "chicago": {
+  "checked": "2026-12-29",
+  "tmdb": true,
+  "url": "https://image.tmdb.org/t/p/w342/3ED8cWCXY9zkx77Sd0N5qMbsdDP.jpg"
  },
  "chieftain h vdingen": {
   "checked": "2026-12-22",
@@ -1426,6 +1440,10 @@
   "tmdb": true,
   "url": ""
  },
+ "electric dragon": {
+  "checked": "2026-12-29",
+  "url": "https://upload.wikimedia.org/wikipedia/en/9/91/Electricdragon.jpg"
+ },
  "elena": {
   "checked": "2026-12-22",
   "tmdb": true,
@@ -1491,6 +1509,11 @@
  "everybody digs bill evans": {
   "checked": "2026-12-02",
   "url": "https://upload.wikimedia.org/wikipedia/en/f/f4/Everybody_Digs_Bill_Evans_poster.jpg"
+ },
+ "everyone can create let s make a movie poster": {
+  "checked": "2026-12-30",
+  "tmdb": true,
+  "url": ""
  },
  "everytime": {
   "checked": "2026-11-29",
@@ -1596,6 +1619,11 @@
  },
  "family movie snacks": {
   "checked": "2026-12-25",
+  "tmdb": true,
+  "url": ""
+ },
+ "family movie snacks dr seuss the cat in the hat": {
+  "checked": "2026-12-30",
   "tmdb": true,
   "url": ""
  },
@@ -2121,6 +2149,11 @@
   "checked": "2026-11-29",
   "url": ""
  },
+ "funny games": {
+  "checked": "2026-12-29",
+  "tmdb": true,
+  "url": ""
+ },
  "further mis adventures of cliff booth": {
   "checked": "2026-11-29",
   "url": "https://upload.wikimedia.org/wikipedia/en/a/a2/The_Further_Mis-Adventures_of_Cliff_Booth_poster.jpeg"
@@ -2179,6 +2212,11 @@
   "tmdb": true,
   "url": ""
  },
+ "glenrothan": {
+  "checked": "2026-12-30",
+  "tmdb": true,
+  "url": ""
+ },
  "glitzmas holiday movie crafting": {
   "checked": "2026-11-29",
   "url": ""
@@ -2190,6 +2228,11 @@
  },
  "glue stick social half human film and junk journaling night|1955": {
   "checked": "2026-12-22",
+  "tmdb": true,
+  "url": ""
+ },
+ "glue stick social the last man on earth film and junk journaling night|1964": {
+  "checked": "2026-12-29",
   "tmdb": true,
   "url": ""
  },
@@ -2297,6 +2340,16 @@
  },
  "hans a young man in germany": {
   "checked": "2026-12-28",
+  "tmdb": true,
+  "url": ""
+ },
+ "hard times": {
+  "checked": "2026-12-30",
+  "tmdb": true,
+  "url": ""
+ },
+ "hateful eight": {
+  "checked": "2026-12-30",
   "tmdb": true,
   "url": ""
  },
@@ -2714,6 +2767,11 @@
   "checked": "2026-11-29",
   "url": "https://upload.wikimedia.org/wikipedia/en/2/26/Klaus_poster.jpeg"
  },
+ "kohlhiesel s daughters": {
+  "checked": "2026-12-29",
+  "tmdb": true,
+  "url": ""
+ },
  "korea away nyc screening event": {
   "checked": "2026-11-29",
   "url": ""
@@ -2766,6 +2824,11 @@
  },
  "la com die fran aise": {
   "checked": "2026-12-17",
+  "url": ""
+ },
+ "la fanciulla del west": {
+  "checked": "2026-12-29",
+  "tmdb": true,
   "url": ""
  },
  "la gradiva": {
@@ -2885,6 +2948,11 @@
   "tmdb": true,
   "url": ""
  },
+ "little miss sun sign": {
+  "checked": "2026-12-30",
+  "tmdb": true,
+  "url": ""
+ },
  "little mother": {
   "checked": "2026-11-29",
   "url": ""
@@ -2904,6 +2972,10 @@
  "liza double feature liza with a z the sterile cuckoo": {
   "checked": "2026-12-14",
   "url": ""
+ },
+ "long riders": {
+  "checked": "2026-12-29",
+  "url": "https://upload.wikimedia.org/wikipedia/en/e/e1/Long_riders_ver1.jpg"
  },
  "look back": {
   "checked": "2026-12-24",
@@ -2955,6 +3027,10 @@
  "loveless": {
   "checked": "2026-12-22",
   "url": "https://upload.wikimedia.org/wikipedia/en/8/8a/Loveless_%28film%29.png"
+ },
+ "lovers on the bridge": {
+  "checked": "2026-12-30",
+  "url": "https://upload.wikimedia.org/wikipedia/en/b/b7/Amantsdupontneuf.jpg"
  },
  "loving vincent": {
   "checked": "2026-12-10",
@@ -3305,6 +3381,15 @@
  "movie screening thunderbolts": {
   "checked": "2026-12-20",
   "url": "https://upload.wikimedia.org/wikipedia/en/9/90/Thunderbolts%2A_poster.jpg"
+ },
+ "movie snacks heart of the beast": {
+  "checked": "2026-12-30",
+  "url": "https://upload.wikimedia.org/wikipedia/en/4/49/Heart_of_the_Beast_film_poster.jpg"
+ },
+ "movie snacks spider man brand new day": {
+  "checked": "2026-12-30",
+  "tmdb": true,
+  "url": ""
  },
  "movie time abominable": {
   "checked": "2026-12-22",
@@ -3901,6 +3986,10 @@
   "checked": "2026-12-24",
   "url": "https://upload.wikimedia.org/wikipedia/en/d/db/Princess_bride.jpg"
  },
+ "princess diaries": {
+  "checked": "2026-12-30",
+  "url": "https://upload.wikimedia.org/wikipedia/en/5/58/Princess_diaries_ver1.jpg"
+ },
  "princess mononoke": {
   "checked": "2026-12-15",
   "url": "https://upload.wikimedia.org/wikipedia/en/8/8c/Princess_Mononoke_Japanese_poster.png"
@@ -4005,6 +4094,11 @@
   "checked": "2026-12-14",
   "url": ""
  },
+ "reindeerspotting escape from santaland": {
+  "checked": "2026-12-29",
+  "tmdb": true,
+  "url": "https://image.tmdb.org/t/p/w342/zEuWamAwTG75UcG3J16g08gp2bd.jpg"
+ },
  "remake": {
   "checked": "2026-12-24",
   "url": "https://upload.wikimedia.org/wikipedia/en/7/76/Remake_2025_poster.jpg"
@@ -4100,6 +4194,11 @@
  },
  "route one usa": {
   "checked": "2026-12-22",
+  "tmdb": true,
+  "url": ""
+ },
+ "roy del espacio": {
+  "checked": "2026-12-30",
   "tmdb": true,
   "url": ""
  },
@@ -4260,6 +4359,11 @@
  "shutter island": {
   "checked": "2026-12-28",
   "url": "https://upload.wikimedia.org/wikipedia/en/7/76/Shutterislandposter.jpg"
+ },
+ "silent clowns film series": {
+  "checked": "2026-12-29",
+  "tmdb": true,
+  "url": ""
  },
  "silent night deadly night": {
   "checked": "2026-12-09",
@@ -4641,6 +4745,10 @@
   "checked": "2026-12-10",
   "url": "https://upload.wikimedia.org/wikipedia/en/1/17/Tron_poster.jpg"
  },
+ "trouble every day": {
+  "checked": "2026-12-29",
+  "url": "https://upload.wikimedia.org/wikipedia/en/b/b5/Trouble_every_day_ver2.jpg"
+ },
  "true stories": {
   "checked": "2026-11-30",
   "url": "https://upload.wikimedia.org/wikipedia/en/d/dd/True_stories_poster.JPG"
@@ -4649,6 +4757,11 @@
   "checked": "2026-12-24",
   "tmdb": true,
   "url": "https://image.tmdb.org/t/p/w342/3Gkb6jm6962ADUPaCBqzz9CTbn9.jpg"
+ },
+ "two lovers": {
+  "checked": "2026-12-29",
+  "tmdb": true,
+  "url": ""
  },
  "ucb x abso lutely short film showcase block 1": {
   "checked": "2026-11-29",
@@ -4794,6 +4907,11 @@
  },
  "where you find me film screening and q a": {
   "checked": "2026-12-22",
+  "tmdb": true,
+  "url": ""
+ },
+ "whirlpool": {
+  "checked": "2026-12-29",
   "tmdb": true,
   "url": ""
  },
