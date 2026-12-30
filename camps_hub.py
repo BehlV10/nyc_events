@@ -151,8 +151,6 @@ _CAMPS_CSS = """
     font-size: 14px;
     font-weight: 800;
     color: #14532d;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
     margin: 0;
   }
   .camp-reset-btn {
@@ -171,10 +169,8 @@ _CAMPS_CSS = """
     gap: 4px;
   }
   .camp-filter-label {
-    font-size: 11.5px;
+    font-size: 12px;
     font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.03em;
     color: var(--muted);
   }
   .camps-sidebar .camp-select {
@@ -205,7 +201,7 @@ _CAMPS_CSS = """
     border-color: #166534;
   }
   .camp-near-info {
-    font-size: 11.5px;
+    font-size: 12px;
     color: #15803d;
     font-weight: 600;
     margin-top: 4px;
@@ -298,11 +294,11 @@ _CAMPS_CSS = """
   .camp-site { font-weight: 700; color: var(--accent); font-size: 13px; }
   .camp-sources { font-size: 12px; color: var(--muted); width: 100%; }
   .camp-top-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .camp-badge { font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 999px; white-space: nowrap; }
+  .camp-badge { font-size: 12px; font-weight: 700; padding: 1px 7px; border-radius: 999px; white-space: nowrap; }
   .camp-badge-day { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
   .camp-badge-overnight { background: #ede9fe; color: #5b21b6; border: 1px solid #ddd6fe; }
   .camp-dist-badge {
-    font-size: 11.5px; font-weight: 700; padding: 1px 8px; border-radius: 999px;
+    font-size: 12px; font-weight: 700; padding: 1px 8px; border-radius: 999px;
     background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; white-space: nowrap;
   }
   .camp-loc-header {
@@ -334,7 +330,7 @@ _CAMPS_CSS = """
   }
   .camp-map-close-btn {
     background: none; border: 1px solid var(--border); border-radius: 999px; padding: 2px 8px;
-    font: inherit; font-size: 11px; cursor: pointer; color: var(--muted);
+    font: inherit; font-size: 12px; cursor: pointer; color: var(--muted);
   }
   .camps-hub .leaflet-map, .camps-hub .camp-leaflet-map { width: 100%; height: 440px; }
   .camp-after { margin-top: 24px; }
@@ -461,7 +457,7 @@ _CAMPS_FILTER_JS = """<script>
       var popupHtml = '<div style="font-family:sans-serif;font-size:13px;line-height:1.4;">' +
                       '<strong style="font-size:14px;"><a href="' + url + '" target="_blank" rel="noopener" style="color:#166534;text-decoration:none;">' + title + '</a></strong><br>' +
                       (where ? '<a href="' + gmaps + '" target="_blank" rel="noopener" style="color:#4a5a4f;text-decoration:underline;">' + where + '</a><br>' : '') +
-                      '<a href="' + url + '" target="_blank" rel="noopener" style="display:inline-block;margin-top:4px;color:#166534;font-size:12px;font-weight:700;">Camp Website →</a>' +
+                      '<a href="' + url + '" target="_blank" rel="noopener" style="display:inline-block;margin-top:4px;color:#166534;font-size:12px;font-weight:700;">Camp Website</a>' +
                       '</div>';
       marker.bindPopup(popupHtml);
       markersLayer.addLayer(marker);
@@ -782,7 +778,7 @@ def _camp_card(c):
   </div>
   <dl class="camp-facts">{''.join(facts)}</dl>
   {note}
-  <div class="camp-foot">{season}<a class="camp-site" href="{url}" target="_blank" rel="noopener">Camp site →</a>
+  <div class="camp-foot">{season}<a class="camp-site" href="{url}" target="_blank" rel="noopener">Camp site</a>
     <span class="camp-sources">Checked {checked.strftime('%b')} {checked.day}, {checked.year}: {sources}</span></div>
 </article>"""
 
@@ -856,7 +852,7 @@ def render_body(today=None):
 
     dates_html = f"""<section class="camp-panel" aria-labelledby="camp-dates-h" data-foldbox="camp-dates">
     <div class="camp-dates-head fold-head"><h2 id="camp-dates-h">Next sign-up &amp; lottery dates ({len(rows)})</h2>{hub_theme.fold_button("sign-up dates", shut=True)}</div>
-    <p>NYC Parks lotteries, Summer Rising, and popular museum/botanic garden camps fill quickly — add these to your calendar.</p>
+    <p>NYC Parks lotteries, Summer Rising, and popular museum/botanic garden camps fill quickly, so add these to your calendar.</p>
     <ol class="camp-date-list">{''.join(rows)}</ol>
     {later_html}
   </section>"""
@@ -982,7 +978,7 @@ def render_body(today=None):
     <details><summary>Free NYC citywide summer programs</summary><ul>{towns_html}</ul></details>
     <details><summary>Drop-in summer reading &amp; library programs</summary><ul>{not_camps}</ul></details>
   </section>
-  <p><a href="../kids-family/">See year-round NYC kids and family events →</a></p>
+  <p><a href="../kids-family/">See year-round NYC kids and family events</a></p>
 </div>"""
 
     return hero_html, "", body_html

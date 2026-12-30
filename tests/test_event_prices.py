@@ -58,5 +58,5 @@ class StatedCharges(unittest.TestCase):
 
     def test_free_range_is_not_a_starting_price(self):
         import comedy_hub
-        self.assertEqual(comedy_hub._cta_label("Free - $251.81", False, False), "Get Tickets →")
+        self.assertEqual(comedy_hub._cta_label("Free - $251.81", False, False), "Tickets")
 

@@ -730,7 +730,7 @@ _MARKETS_CSS = """
     border-radius: 999px;
     padding: 2px 8px;
     font: inherit;
-    font-size: 11px;
+    font-size: 12px;
     cursor: pointer;
     color: var(--muted);
   }
@@ -779,7 +779,7 @@ _MARKETS_CSS = """
   .mk-time-col { display: flex; flex-direction: column; gap: 2px; }
   .mk-when { display: flex; flex-direction: column; gap: 2px; font-size: 13px; }
   .mk-hours { font-weight: 800; color: #b23a26; font-variant-numeric: tabular-nums; font-size: 13px; line-height: 1.25; }
-  .mk-span { font-weight: 700; color: #2f6f4f; font-size: 11.5px; line-height: 1.25; }
+  .mk-span { font-weight: 700; color: #2f6f4f; font-size: 12px; line-height: 1.25; }
   .mk-content-col { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
   .mk-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex-wrap: nowrap; }
   .markets-hub .mk-card .hub-title { margin: 0; font-size: 15.5px; font-weight: 700; line-height: 1.3; min-width: 0; }
@@ -787,13 +787,13 @@ _MARKETS_CSS = """
   .markets-hub .mk-card .hub-title a:hover { color: var(--accent); text-decoration: underline; }
   .mk-badges { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; white-space: nowrap; }
   .markets-hub .hub-desc { overflow-wrap: anywhere; } @media (max-width: 600px) { .mk-badges { flex-wrap: wrap; white-space: normal; } }
-  .mk-kind { font-size: 11.5px; font-weight: 700; color: #7a3a1c; background: #fdf0e3; border-radius: 999px; padding: 2px 8px; }
+  .mk-kind { font-size: 12px; font-weight: 700; color: #7a3a1c; background: #fdf0e3; border-radius: 999px; padding: 2px 8px; }
   .mk-k-farmers { background: #e8f3e6; color: #2f6f4f; } .mk-k-holiday { background: #fbe6e2; color: #a8321f; }
   .mk-k-flea { background: #efe7f6; color: #5d3f8a; } .mk-k-craft { background: #fdf0d8; color: #8a5a10; }
   .mk-k-festival { background: #e3eef8; color: #2d5d8a; }
   .mk-dist-badge[hidden] { display: none; }
   .markets-hub .badge-price { max-width: 180px; overflow: hidden; text-overflow: ellipsis; }
-  .mk-dist-badge:not([hidden]) { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 999px; background: #e8f3e6; color: #2f6f4f; border: 1px solid #c2e2be; }
+  .mk-dist-badge:not([hidden]) { display: inline-flex; align-items: center; gap: 3px; font-size: 12px; font-weight: 700; padding: 1px 6px; border-radius: 999px; background: #e8f3e6; color: #2f6f4f; border: 1px solid #c2e2be; }
   .markets-hub .badge-free {
     display: inline-flex;
     align-items: center;
@@ -804,7 +804,7 @@ _MARKETS_CSS = """
     border-radius: 999px;
     padding: 2px 10px;
     font-weight: 800;
-    font-size: 11.5px;
+    font-size: 12px;
     line-height: 1.2;
   }
   .markets-hub .badge-price {
@@ -817,7 +817,7 @@ _MARKETS_CSS = """
     border-radius: 999px;
     padding: 2px 9px;
     font-weight: 700;
-    font-size: 11.5px;
+    font-size: 12px;
     line-height: 1.2;
   }
   .markets-hub .mk-card .hub-meta { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); flex-wrap: wrap; }
@@ -939,7 +939,7 @@ _HUB_MARKET_JS = """<script>
                       '<strong style="font-size:14px;"><a href="' + url + '" target="_blank" rel="noopener" style="color:#b23a26;text-decoration:none;">' + title + '</a></strong><br>' +
                       (venue ? '<a href="' + gmaps + '" target="_blank" rel="noopener" style="color:#6b5a4e;text-decoration:underline;"><span class="li li-pin"></span> ' + venue + '</a><br>' : '') +
                       (timeText ? '<span style="color:#2f6f4f;font-weight:700;">' + timeText + '</span><br>' : '') +
-                      '<a href="' + url + '" target="_blank" rel="noopener" style="display:inline-block;margin-top:4px;color:#b23a26;font-size:12px;font-weight:600;">Event Info →</a>' +
+                      '<a href="' + url + '" target="_blank" rel="noopener" style="display:inline-block;margin-top:4px;color:#b23a26;font-size:12px;font-weight:600;">Event Info</a>' +
                       '</div>';
       marker.bindPopup(popupHtml);
       markersLayer.addLayer(marker);
@@ -1301,7 +1301,7 @@ def render_body(events, city_of, is_free, query, title, subtitle, city_labels, t
       <p>{escape(subtitle)}</p>
       <div class="mk-hero-bar">
         <div class="mk-stats"><span class="mk-stat">{this_week} this week</span>{f'<span class="mk-stat">{open_today} open today</span>' if open_today else ''}<span class="mk-stat">{len(places)} neighborhoods &amp; boroughs</span></div>
-        <a href="../{query}" class="cta-btn">Full calendar →</a>
+        <a href="../{query}" class="cta-btn">Full calendar</a>
       </div>
     </div>
   </div>"""
