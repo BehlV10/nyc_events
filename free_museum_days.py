@@ -480,7 +480,7 @@ def body_html(today, data=None, city="nyc"):
     nxt = entries[0] if entries else None
     next_html = (f'{escape("Today" if nxt["date"] == today else "Tomorrow" if nxt["date"] == today + timedelta(days=1) else nxt["date"].strftime("%a %b %-d"))}'
                  f' · {escape(nxt["museum"])}') if nxt else "—"
-    always_stat = (f'<a class="fm-stat fm-stat-link" href="#any-day"><b>{n_always}</b><span>{"free / PWYW" if has_pwyw else "always free"} any day ↓</span></a>'
+    always_stat = (f'<a class="fm-stat fm-stat-link" href="#any-day"><b>{n_always}</b><span>{"free or pay what you wish, any day" if has_pwyw else "always free, any day"}</span></a>'
                    if n_always else "")
     return f"""<div class="fm-hero">
   <p class="fm-eyebrow">{escape(month_title(today))}</p>
