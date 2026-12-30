@@ -75,9 +75,9 @@ class TestSiteUrl(unittest.TestCase):
         site = "https://nycevents.example"
         rp = RobotFileParser()
         rp.parse(seo.build_robots(site).splitlines())
-        for bot in ("Googlebot", "Bingbot", "OAI-SearchBot", "ChatGPT-User", "PerplexityBot", "Claude-User", "SomeBrowser"):
+        for bot in ("Googlebot", "Google-Extended", "Bingbot", "OAI-SearchBot", "ChatGPT-User", "PerplexityBot", "Claude-User", "SomeBrowser"):
             self.assertTrue(rp.can_fetch(bot, f"{site}/comedy/"), bot)
-        for bot in ("GPTBot", "ClaudeBot", "CCBot", "Google-Extended", "Applebot-Extended", "Bytespider"):
+        for bot in ("GPTBot", "ClaudeBot", "CCBot", "Applebot-Extended", "Bytespider"):
             self.assertFalse(rp.can_fetch(bot, f"{site}/comedy/"), bot)
 
     def test_robots_slows_shapbot_and_no_one_else(self):
