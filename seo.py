@@ -25,6 +25,7 @@ import comedy_hub
 import dance_hub
 import genre_hubs
 import guide_hubs
+import guide_look
 import film_hub
 import follow_pages
 import holiday_hub
@@ -1316,7 +1317,7 @@ def render_hub_page(slug, dated, site_url=None, max_events=120, info_out=None):
         files_out = info_out.setdefault("files", {}) if info_out is not None else None
         hero, filters, body = dance_hub.render_body(events, city_of, _is_event_free, files_out=files_out, limit=max_events, scene=hub.get("scene"))
         extra_head, extra_css, foot_js = dance_hub.HEAD, dance_hub.CSS, dance_hub.JS
-        body_tag = f'<body class="comedy-hub ch-{dance_hub.SLUG}">'
+        body_tag = f'<body class="comedy-hub ch-{dance_hub.SLUG} look">'
     elif hub.get("style") in comedy_hub.PROFILES:  # comedy, music, edm, markets, kids, theater: one layout (comedy_hub.py)
         files_out = info_out.setdefault("files", {}) if info_out is not None else None
         kind = hub["style"]
@@ -1329,7 +1330,7 @@ def render_hub_page(slug, dated, site_url=None, max_events=120, info_out=None):
             events, city_of, _is_event_free, hub["query"], hub["title"], hub["subtitle"], CITY_LABELS,
             files_out=files_out, kind=kind, big_rooms=big_rooms, limit=max_events)
         extra_head, extra_css, foot_js = comedy_hub.COMEDY_HEAD, comedy_hub.COMEDY_CSS, comedy_hub.COMEDY_JS
-        body_tag = f'<body class="comedy-hub ch-{kind}">'
+        body_tag = f'<body class="comedy-hub ch-{kind}{" look" if slug in guide_look.LOOKS else ""}">'
     elif hub.get("style") == "film":
         import film_posters
         try:
@@ -1338,12 +1339,13 @@ def render_hub_page(slug, dated, site_url=None, max_events=120, info_out=None):
             print(f"  Film posters skipped: {err}")
         hero, filters, body = film_hub.render_body(events, city_of, hub["query"], "Film, Indie Movies & 35mm", "", CITY_LABELS)
         extra_head, extra_css, foot_js = film_hub.FILM_FONTS, film_hub.FILM_CSS, film_hub.FILM_JS
-        body_tag = '<body class="film-hub">'
+        body_tag = '<body class="film-hub look">'
     elif hub.get("style") == "holiday":
         hero, filters, body = markets_hub.render_body(events, city_of, _is_event_free, hub["query"], hub["title"], hub["subtitle"], CITY_LABELS,
                                                       holiday=True)
         extra_css, foot_js = markets_hub._MARKETS_CSS, markets_hub._HUB_MARKET_JS
         body_tag = '<body class="markets-hub">'
+    extra_css += guide_look.css(slug, *((".film-hero", ("film-gold", "film-gold-ink", "muted")) if slug == "film" else ()))
     if slug == "theater":
         # Broadway schedules + rush / lottery / SRO / TodayTix (theater_deals.json, refreshed by the build)
         try:
@@ -1553,7 +1555,7 @@ def render_free_museum_days_page(site_url=None, today=None):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 {meta}
 {hub_theme.THEME_HEAD_JS}
-<style>{_HUB_CSS}{hub_theme.BASE_CSS}{fmd.CSS}</style>
+<style>{_HUB_CSS}{hub_theme.BASE_CSS}{fmd.CSS}{guide_look.css(fmd.SLUG, ".fm-hero", ("accent", "on-accent", "muted"))}</style>
 </head>
 <body>
 <header>
