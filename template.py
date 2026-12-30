@@ -53,6 +53,7 @@ from scrapers import (
     is_service_ad,
     fix_doubled_url,
     is_wrong_listing,
+    put_at_named_club,
     live_link,
     sanitize_event_url,
     BROADWAY_THEATRES,
@@ -4263,6 +4264,7 @@ def group_by_date(results, include_film_only=False):
         for e in raw_events:
             if is_placeholder_or_closed_event(e.get("name")) or is_closed_show(e.get("venue")) or is_standing_exhibit(e):
                 continue
+            put_at_named_club(e)   # here too, for listings saved before this was known
             if is_early_nye_promo(e.get("name"), e.get("date")):
                 continue
             if "fever" in (r.get("venue") or "").lower() and (_FEVER_ATTRACTION_RE.search(e.get("name") or "") or ("T05:00:00" in (e.get("date") or "") and "candlelight" not in (e.get("name") or "").lower())):
