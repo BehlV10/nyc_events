@@ -399,7 +399,7 @@ def _any_item_html(name, url, text, links=None):
     if links:
         pills = "".join(
             f'<a class="fm-action{" fm-action-primary" if lk.get("primary") else ""}" '
-            f'href="{escape(lk["url"])}" target="_blank" rel="noopener">{escape(lk["label"])}</a>'
+            f'href="{escape(lk["url"])}" target="_blank" rel="noopener">{escape(lk["label"].removesuffix(" →"))}</a>'
             for lk in links
         )
         link_bar = f'<div class="fm-actions">{pills}</div>'
@@ -656,8 +656,8 @@ CSS = """
   .fm-empty { padding: 18px 20px; border-radius: 16px; background: var(--card); border: 1px dashed var(--border);
               color: var(--muted); font-size: 15px; line-height: 1.5; margin: 4px 0 18px; }
   .fm-empty a { font-weight: 700; }
-  .fm-mhead { font-size: 27px; margin: 4px 0 8px; letter-spacing: -.015em; }
-  .fm-mhead span { color: var(--muted); font-weight: 500; }
+  .fm-mhead { font-family: var(--head); font-size: 34px; margin: 4px 0 8px; letter-spacing: -.015em; }
+  .fm-mhead span { color: var(--muted); }
   .fm-month + .fm-month .fm-mhead { margin-top: 32px; }
   .fm-day { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 14px; padding: 14px 0; scroll-margin-top: 76px;
             border-top: 1px dashed var(--border); }
