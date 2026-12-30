@@ -4,8 +4,9 @@ Gives every neighborhood page its own look and feel without hand-designing 240+ 
 - Real polygon outlines (from neighborhood_pages.NEIGHBORHOODS + nyc_neighborhoods.json) rendered
   as inline SVG stamps in the hero with live event pins plotted on top.
 - Auto-matched MTA subway lines from nyc_subway.json.
-- Four curated editorial archetypes (broadsheet, stage, waterfront, zine) + subway-trunk accent
-  palettes, with bespoke overrides for flagship neighborhoods.
+- An accent color per neighborhood, from its main subway line unless OVERRIDES gives one. It is how
+  areas are told apart on the map and in a combined list, so it stays even though the rest of the site
+  has one accent (DESIGN.md).
 - A compact shapes.json payload so combined pages (/neighborhoods/a+b/ and /neighborhoods/mix/)
   can stitch adjacent polygons together or show a cross-city NYC corridor map live in the browser.
 """
@@ -22,100 +23,81 @@ import venue_pages
 
 _ROOT = os.path.dirname(os.path.abspath(__file__))
 
-# Curated overrides for flagship neighborhoods: archetype, (light_accent, dark_accent), and local deck.
+# Written by hand for the best-known neighborhoods: (accent on light, accent on dark) and an intro.
 OVERRIDES = {
     "east-village": {
-        "arch": "stage",
         "accent": ("#D9381E", "#FF6347"),
-        "deck": "St. Mark's to Ave D — 4th St theaters, basement comedy, late-night vinyl & community gardens.",
+        "deck": "St. Mark's to Ave D: 4th St theaters, basement comedy, late-night vinyl & community gardens.",
     },
     "prospect-heights": {
-        "arch": "broadsheet",
         "accent": ("#2D6A4F", "#52B788"),
         "deck": "Vanderbilt & Washington Aves, Grand Army Plaza, the Brooklyn Museum, Botanic Garden & Prospect Park.",
     },
     "crown-heights": {
-        "arch": "broadsheet",
         "accent": ("#C85A32", "#F07B52"),
         "deck": "Franklin, Nostrand & Rogers Aves, Eastern Parkway, Weeksville Heritage Center & late-night listening bars.",
     },
     "astoria": {
-        "arch": "waterfront",
         "accent": ("#B87D14", "#F0B429"),
-        "deck": "Ditmars to 36th Ave — Museum of the Moving Image, Noguchi, Socrates Sculpture Park & Steinway nights.",
+        "deck": "Ditmars to 36th Ave: Museum of the Moving Image, Noguchi, Socrates Sculpture Park & Steinway nights.",
     },
     "bushwick": {
-        "arch": "zine",
         "accent": ("#4D7C0F", "#A3E635"),
-        "deck": "Jefferson to Myrtle-Wyckoff — warehouse club nights, DIY music rooms, open studios & late sets.",
+        "deck": "Jefferson to Myrtle-Wyckoff: warehouse club nights, DIY music rooms, open studios & late sets.",
     },
     "lower-east-side": {
-        "arch": "zine",
         "accent": ("#DC2626", "#F87171"),
-        "deck": "Houston to Canal — indie rock rooms, Orchard St galleries, basement comedy & late-night lounges.",
+        "deck": "Houston to Canal: indie rock rooms, Orchard St galleries, basement comedy & late-night lounges.",
     },
     "williamsburg": {
-        "arch": "zine",
         "accent": ("#4F46E5", "#818CF8"),
-        "deck": "Bedford Ave to the East River — concert halls, rooftop listening bars, indie cinemas & waterfront markets.",
+        "deck": "Bedford Ave to the East River: concert halls, rooftop listening bars, indie cinemas & waterfront markets.",
     },
     "greenpoint": {
-        "arch": "waterfront",
         "accent": ("#0F766E", "#2DD4BF"),
-        "deck": "Franklin & Manhattan Aves — vinyl bars, warehouses, indie bookstores & East River galleries.",
+        "deck": "Franklin & Manhattan Aves: vinyl bars, warehouses, indie bookstores & East River galleries.",
     },
     "bedford-stuyvesant": {
-        "arch": "broadsheet",
         "accent": ("#1D4ED8", "#60A5FA"),
-        "deck": "Tompkins & Lewis Aves — brownstone jazz parlors, indie bookstores & Fulton Street stages.",
+        "deck": "Tompkins & Lewis Aves: brownstone jazz parlors, indie bookstores & Fulton Street stages.",
     },
     "park-slope": {
-        "arch": "broadsheet",
         "accent": ("#15803D", "#4ADE80"),
-        "deck": "5th & 7th Aves along Prospect Park — neighborhood jazz rooms, author talks, trivia & family matinees.",
+        "deck": "5th & 7th Aves along Prospect Park: neighborhood jazz rooms, author talks, trivia & family matinees.",
     },
     "west-village": {
-        "arch": "stage",
         "accent": ("#9D174D", "#F472B6"),
-        "deck": "Bleecker to Hudson — legendary jazz cellars, off-Broadway stages, comedy clubs & quiet side-street bars.",
+        "deck": "Bleecker to Hudson: legendary jazz cellars, off-Broadway stages, comedy clubs & quiet side-street bars.",
     },
     "greenwich-village": {
-        "arch": "stage",
         "accent": ("#B45309", "#FBBF24"),
-        "deck": "Washington Square to MacDougal — late-night stand-up, folk rooms, talks & repertory film.",
+        "deck": "Washington Square to MacDougal: late-night stand-up, folk rooms, talks & repertory film.",
     },
     "midtown-times-square": {
-        "arch": "stage",
         "accent": ("#B91C1C", "#F87171"),
         "deck": "Broadway marquees, comedy clubs, concert halls & theater-district stages.",
     },
     "harlem": {
-        "arch": "broadsheet",
         "accent": ("#9A3412", "#FB923C"),
         "deck": "Historic jazz rooms, uptown stages, literary salons & neighborhood dance nights.",
     },
     "chinatown-two-bridges": {
-        "arch": "zine",
         "accent": ("#BE123C", "#FB7185"),
-        "deck": "Doyers to East Broadway — underground art spaces, indie screenings & DIY shows.",
+        "deck": "Doyers to East Broadway: underground art spaces, indie screenings & DIY shows.",
     },
     "long-island-city-hunters-point": {
-        "arch": "waterfront",
         "accent": ("#7E22CE", "#C084FC"),
         "deck": "MoMA PS1, Gantry Plaza waterfront, brewery taprooms & Queens studio openings.",
     },
     "carroll-gardens-cobble-hill-gowanus-red-hook": {
-        "arch": "waterfront",
         "accent": ("#0369A1", "#38BDF8"),
         "deck": "Gowanus music venues, Red Hook piers & breweries, and Carroll Gardens neighborhood bars.",
     },
     "ridgewood": {
-        "arch": "zine",
         "accent": ("#65A30D", "#A3E635"),
-        "deck": "Queens-Brooklyn border — DIY venues, listening bars, print shops & late-night dancefloors.",
+        "deck": "Queens-Brooklyn border: DIY venues, listening bars, print shops & late-night dancefloors.",
     },
     "soho-little-italy-hudson-square": {
-        "arch": "stage",
         "accent": ("#0F766E", "#2DD4BF"),
         "deck": "Cast-iron galleries, indie cinemas, downtown jazz rooms & Crosby Street pop-ups.",
     },
@@ -153,25 +135,7 @@ BOROUGH_FALLBACK_ACCENT = {
     "staten_island": ("#0369A1", "#38BDF8"),
 }
 
-PAPER_TINTS = {
-    "broadsheet": ("#FAF7F2", "#121412"),
-    "stage": ("#FBF9F6", "#111010"),
-    "waterfront": ("#F7F9F8", "#101415"),
-    "zine": ("#F6F7F3", "#0D0E0C"),
-}
-
 _LINE_ORDER = "1234567ACEBDFMGLJZNQRW"
-_WATERFRONT_WORDS = (
-    "beach", "bay", "harbor", "hook", "point", "island", "port", "pier",
-    "park", "astoria", "greenpoint", "dumbo", "rockaway", "soundview", "river",
-)
-
-FONTS_HEAD = (
-    '<link rel="preconnect" href="https://fonts.googleapis.com">\n'
-    '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n'
-    '<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700'
-    '&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">\n'
-)
 
 
 def _round(ring):
@@ -335,16 +299,6 @@ def subway_bullets_html(lines):
     return f'<span class="mta-row" role="img" aria-label="Subway lines {", ".join(lines)}">{spans}</span>' if spans else ""
 
 
-def coords_label(slug):
-    polys = polys_for(slug)
-    if not polys:
-        return ""
-    pts = [p for r in polys for p in r]
-    cx = sum(p[0] for p in pts) / len(pts)
-    cy = sum(p[1] for p in pts) / len(pts)
-    return f"{cy:.3f}°N · {abs(cx):.3f}°W"
-
-
 def short_label(slug, name):
     if slug == "bedford-stuyvesant":
         return "Bed-Stuy"
@@ -373,25 +327,9 @@ def nickname(slug, name):
 
 
 def theme_for(slug, info, rows=()):
-    """Visual identity dict for one neighborhood: arch, accent, accent_dark, paper_light, paper_dark, subway, deck, coords."""
+    """One neighborhood's look: accent, accent_dark, subway, deck, short."""
     ov = OVERRIDES.get(slug, {})
     lines = subway_lines(slug)
-
-    if "arch" in ov:
-        arch = ov["arch"]
-    else:
-        n_low = (info.get("name") or "").lower()
-        total = max(1, len(rows))
-        night = sum(1 for r in rows if r.get("c") in ("nightlife", "clubbing", "party", "music", "dance")) / total
-        stage = sum(1 for r in rows if r.get("c") in ("theater", "comedy", "film")) / total
-        if any(w in n_low for w in _WATERFRONT_WORDS):
-            arch = "waterfront"
-        elif night >= 0.55 and len(rows) >= 4:
-            arch = "zine"
-        elif stage >= 0.35 and len(rows) >= 4:
-            arch = "stage"
-        else:
-            arch = "broadsheet"
 
     if "accent" in ov:
         acc_l, acc_d = ov["accent"]
@@ -400,7 +338,6 @@ def theme_for(slug, info, rows=()):
     else:
         acc_l, acc_d = BOROUGH_FALLBACK_ACCENT.get(info.get("borough", ""), ("#2D6A4F", "#52B788"))
 
-    paper_l, paper_d = PAPER_TINTS[arch]
     deck = ov.get("deck") or ""
     if not deck and rows:
         cats = Counter(r.get("c") for r in rows if r.get("c") and r.get("c") != "other")
@@ -409,14 +346,10 @@ def theme_for(slug, info, rows=()):
             deck = f"This week's listings lean {', '.join(c.lower() for c in top)}."
 
     return {
-        "arch": arch,
         "accent": acc_l,
         "accent_dark": acc_d,
-        "paper_light": paper_l,
-        "paper_dark": paper_d,
         "subway": lines,
         "deck": deck,
-        "coords": coords_label(slug),
         "short": short_label(slug, info.get("name") or slug),
     }
 
