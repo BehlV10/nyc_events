@@ -1207,7 +1207,7 @@ def render_hub_page(slug, dated, site_url=None, max_events=120, info_out=None):
     is_camps = hub.get("style") == "camps"
     events = hub_events(hub, dated)
     city_of = lambda e: _event_city(e.get("venue"), e.get("_source_venue"), geo=resolve_event_geo(e), event=e)
-    if hub.get("style") in ("kids", dance_hub.SLUG, "markets", "holiday", "film", "theater", "highlights", *guide_hubs.SPECS):
+    if hub.get("style") in ("music", "comedy", "kids", dance_hub.SLUG, "markets", "holiday", "film", "theater", "highlights", *guide_hubs.SPECS):
         events = [e for e in events if city_of(e) != "other"]  # the page is laid out by borough
     if is_camps:
         thin = is_thin(events["camps"])
