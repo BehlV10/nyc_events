@@ -1,18 +1,5 @@
 [
   {
-    "name": "Fifth Avenue Holiday Open Streets",
-    "venue": "Fifth Avenue (48th to 57th St)",
-    "date": "2026-12-13T17:00:00+00:00",
-    "url": "https://fifthavenue.nyc/",
-    "category": "community",
-    "price": "Free",
-    "city": "manhattan",
-    "address": "5th Ave between 48th St and 57th St, New York, NY 10022",
-    "description": "Car-free pedestrian holiday promenade on Fifth Avenue from 48th to 57th Street (12:00 PM – 6:00 PM) with live entertainment, pop-ups, food, and holiday window viewing.",
-    "_is_community": true,
-    "_source_venue": "Community Submission"
-  },
-  {
     "venue": "Medusa Art Studios",
     "url": "https://www.medusaartstudios.com/about-1-1",
     "price": "Free",
@@ -37,6 +24,20 @@
     "date": "2026-12-31T00:00:00+00:00",
     "category": "film",
     "description": "Screenings at 7 PM and 9 PM, from the venue's December calendar."
+  },
+  {
+    "name": "New-Year-at-Hesham-Halal-Food-outside-MSG-free-meal-for-promoters-and-news",
+    "venue": "Hesham-Halal-Food-red-cart-outside-Madison-Square-Garden",
+    "date": "2026-12-31T10:00:00-05:00",
+    "url": "https://muse.ai/s/halal-food-kxb6xcbc2ixm2a/Xt_CEBrhCzE3BWUahvCYB8ncy3eELfffn7iYgoOG65E",
+    "category": "food",
+    "price": "Free for promoters/news; menu $3.99-$9.99",
+    "city": "manhattan",
+    "address": "W33rd St & 8th Ave, Midtown, New York, NY 10001",
+    "description": "Dec 31, 2026-Jan 1, 2027, 10am-11pm. 15 years serving halal food at W33rd & 8th outside MSG. Son Gamal invites promoters/news/creators to cover/rate the cart for a free meal covered by him; honest coverage welcome. Public menu: chicken over rice $8.99, gyro $7.99, Philly $9.99, cheeseburger $6.99, falafel $5.99, fries $3.99, combos $9.99. Call/text 347-636-6292, Gamal snipergamer835@gmail.com. Map",
+    "_is_community": true,
+    "_source_venue": "Community Submission",
+    "submitted_at": "2026-12-30T02:39:54.416661+00:00"
   },
   {
     "venue": "Medusa Art Studios",
