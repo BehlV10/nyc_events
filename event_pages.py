@@ -366,20 +366,25 @@ def _price_line(e):
 
 def _ld_events(page, site_url, path):
     items = []
+    canonical = seo.page_url(path, site_url)
     for e in page["events"]:
         item = seo.event_schema(e, site_url)
         if not item:
             continue
         item["@context"] = "https://schema.org"
-        item["url"] = seo.page_url(path, site_url)
-        if e.get("image") or e.get("page_image"):
-            item["image"] = [e.get("image") or e["page_image"]]
+        item["url"] = canonical
+        img = seo.schema_url(e.get("image") or e.get("page_image"))
+        if img:
+            item["image"] = [img]
         if _end_time(e):
             item["endDate"] = _end_time(e).isoformat()
         if not e.get("description") and e.get("about"):
             item["description"] = e["about"][:300]
+        src = seo.schema_url(e.get("url") or e.get("link"))
         if "offers" not in item:  # still say where tickets and details are, without inventing a price
-            item["offers"] = seo.event_offer(e, e.get("url"))
+            item["offers"] = seo.event_offer(e, src or canonical)
+        elif not src:
+            item["offers"]["url"] = canonical
         items.append(item)
     return items
 
