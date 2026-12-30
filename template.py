@@ -53,6 +53,7 @@ from scrapers import (
     is_service_ad,
     fix_doubled_url,
     is_wrong_listing,
+    put_at_named_club,
     live_link,
     sanitize_event_url,
     BROADWAY_THEATRES,
@@ -72,7 +73,6 @@ import area_pick
 import clean_layout
 import picks_strip
 from pro_games import is_pro_game
-import line_icons
 import ux_home
 from light_theme import LIGHT_THEME_CSS
 from static_art import art_url
@@ -4286,6 +4286,7 @@ def group_by_date(results, include_film_only=False):
         for e in raw_events:
             if is_placeholder_or_closed_event(e.get("name")) or is_closed_show(e.get("venue")) or is_standing_exhibit(e):
                 continue
+            put_at_named_club(e)   # here too, for listings saved before this was known
             if is_early_nye_promo(e.get("name"), e.get("date")):
                 continue
             if "fever" in (r.get("venue") or "").lower() and (_FEVER_ATTRACTION_RE.search(e.get("name") or "") or ("T05:00:00" in (e.get("date") or "") and "candlelight" not in (e.get("name") or "").lower())):
@@ -7485,7 +7486,6 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     font-family: inherit;
     line-height: 1.35;
   }}
-  .theme-pill-btn svg {{ display: block; }}
   .theme-pill-btn:hover {{
     color: #fff;
   }}
@@ -8416,10 +8416,10 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
       <div class="theme-toggle-wrap">
         <div class="theme-toggle-pills" role="radiogroup" aria-label="Visual theme">
           {seasonal_btn_html}
-          <button type="button" class="theme-pill-btn{' active' if default_theme == 'classic' else ''}" data-theme="classic" role="radio" aria-checked="{'true' if default_theme == 'classic' else 'false'}" title="Classic dark theme" aria-label="Classic dark theme">{line_icons.svg("moon", 16)}</button>
-          <button type="button" class="theme-pill-btn" data-theme="light" role="radio" aria-checked="false" title="Light theme" aria-label="Light theme">{line_icons.svg("sun", 16)}</button>
-          <button type="button" class="theme-pill-btn" data-theme="indie" role="radio" aria-checked="false" title="Indie guide theme" aria-label="Indie guide theme">Indie</button>
-          <button type="button" class="theme-pill-btn" data-theme="anime" role="radio" aria-checked="false" title="Anime theme" aria-label="Anime theme">Anime</button>
+          <button type="button" class="theme-pill-btn{' active' if default_theme == 'classic' else ''}" data-theme="classic" role="radio" aria-checked="{'true' if default_theme == 'classic' else 'false'}" title="Classic dark theme" aria-label="Classic dark theme">🌙</button>
+          <button type="button" class="theme-pill-btn" data-theme="light" role="radio" aria-checked="false" title="Light theme" aria-label="Light theme">☀️</button>
+          <button type="button" class="theme-pill-btn" data-theme="indie" role="radio" aria-checked="false" title="Indie guide theme" aria-label="Indie guide theme">📰</button>
+          <button type="button" class="theme-pill-btn" data-theme="anime" role="radio" aria-checked="false" title="Anime theme" aria-label="Anime theme">🌸</button>
         </div>
       </div>
       <button type="button" class="pill-submit-btn" id="btn-open-submit-modal" aria-haspopup="dialog" aria-expanded="false">

@@ -19,7 +19,7 @@ EMBED_SCRIPT_URL = f"https://js.hsforms.net/forms/embed/{HUBSPOT_PORTAL_ID}.js"
 PAGE_SLUG = "newsletter"
 PAGE_TITLE = "Get the NYC Fun Events Weekly email"
 PAGE_DESCRIPTION = ("A free weekly email with the best things to do in New York City: concerts, comedy, "
-                    "markets, free events and more. One or two emails a week, unsubscribe anytime.")
+                    "markets, free events and more. Pick weekdays, weekends or both, and unsubscribe anytime.")
 
 # --- Footer box (every page) ---
 
@@ -70,6 +70,7 @@ def newsletter_signup_html(prefix=""):
 PAGE_CSS = """
   /* One job, so one centered column: what arrives, then the box. The small print waits under it. */
   .nl-page { max-width:640px; margin:0 auto; padding-top:10px; text-align:center; }
+  .nl-stamp { font-size:56px; line-height:1; margin:0 0 8px; }
   main .nl-page h1 { font-size:clamp(40px,6vw,60px); line-height:1; margin:0 0 12px; text-wrap:balance; }
   .nl-lede { font-size:18px; line-height:1.45; margin:0 auto 18px; text-wrap:balance; }
   .nl-card { background:var(--card); color:var(--fg); border:1px solid var(--border); border-radius:12px; padding:0 0 6px; margin:0 0 20px; overflow:hidden; }
@@ -85,9 +86,10 @@ PAGE_CSS = """
 def newsletter_page_main():
     """The <main> contents of /newsletter/."""
     return f"""<div class="nl-page">
+  <div class="nl-stamp" aria-hidden="true">🗽</div>
   <h1>Your week in NYC, sorted</h1>
-  <p class="nl-lede">The best things to do in New York City in one or two emails a week, picked from
-  20,000+ events so you don't have to dig.</p>
+  <p class="nl-lede">The best things to do in New York City every week, picked from 20,000+ events so you
+  don't have to dig. Choose weekdays, weekends or both.</p>
   <section class="nl-card" aria-label="Sign up for the weekly email">
     <div class="hs-form-frame" data-region="{HUBSPOT_REGION}" data-form-id="{HUBSPOT_FORM_ID}"
          data-portal-id="{HUBSPOT_PORTAL_ID}"></div>
