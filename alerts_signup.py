@@ -55,19 +55,19 @@ BOROUGHS = [
 ]
 
 CATEGORIES = [
-    ("music", "🎸 Live Music"),
-    ("comedy", "😂 Comedy"),
-    ("clubbing", "🪩 DJ & Nightlife"),
-    ("theater", "🎭 Theater"),
-    ("art", "🎨 Art & Galleries"),
-    ("film", "🎬 Film"),
-    ("dance", "💃 Social Dancing"),
-    ("food", "🍷 Food & Drink"),
-    ("markets", "🛍️ Markets & Pop-Ups"),
-    ("outdoors", "🌳 Outdoors"),
-    ("books", "📚 Books & Talks"),
-    ("gaming", "🎲 Trivia & Games"),
-    ("family", "🧸 Kids & Family"),
+    ("music", "Live Music"),
+    ("comedy", "Comedy"),
+    ("clubbing", "DJ & Nightlife"),
+    ("theater", "Theater"),
+    ("art", "Art & Galleries"),
+    ("film", "Film"),
+    ("dance", "Social Dancing"),
+    ("food", "Food & Drink"),
+    ("markets", "Markets & Pop-Ups"),
+    ("outdoors", "Outdoors"),
+    ("books", "Books & Talks"),
+    ("gaming", "Trivia & Games"),
+    ("family", "Kids & Family"),
 ]
 
 # Short preset keys for Reddit post footers: /alerts/?preset=<key>

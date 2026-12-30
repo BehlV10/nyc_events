@@ -19,7 +19,7 @@ EMBED_SCRIPT_URL = f"https://js.hsforms.net/forms/embed/{HUBSPOT_PORTAL_ID}.js"
 PAGE_SLUG = "newsletter"
 PAGE_TITLE = "Get the NYC Fun Events Weekly email"
 PAGE_DESCRIPTION = ("A free weekly email with the best things to do in New York City: concerts, comedy, "
-                    "markets, free events and more. One email a week, unsubscribe anytime.")
+                    "markets, free events and more. One or two emails a week, unsubscribe anytime.")
 
 # --- Footer box (every page) ---
 
@@ -88,7 +88,7 @@ def newsletter_page_main():
     return f"""<div class="nl-page">
   <div class="nl-cols"><div>
   <h1>Your week in NYC, sorted</h1>
-  <p class="nl-lede">One email a week with the best things to do in New York City, picked from
+  <p class="nl-lede">The best things to do in New York City in one or two emails a week, picked from
   20,000+ events so you don't have to dig.</p>
   <p class="nl-in">Concerts and DJ nights, comedy, markets and pop-ups, and plenty that's free.</p>
   <p class="nl-fine">Want alerts for just your neighborhood or favorite category? <a href="../alerts/">Build a custom neighborhood alert</a></p>
