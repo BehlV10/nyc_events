@@ -1557,7 +1557,7 @@ def render_free_museum_days_page(site_url=None, today=None):
 {hub_theme.THEME_HEAD_JS}
 <style>{_HUB_CSS}{hub_theme.BASE_CSS}{fmd.CSS}{guide_look.css(fmd.SLUG, ".fm-hero", ("accent", "on-accent", "muted"))}</style>
 </head>
-<body>
+<body class="look">
 <header>
   <a href="../" class="logo"><span>NYC</span> Fun Events</a>
   <nav class="hub-nav">
