@@ -66,7 +66,9 @@ class TestReader(unittest.TestCase):
     def test_committed_copy_has_every_source(self):
         with open(W.SF_HOME_SNAPSHOT_FILE, encoding="utf-8") as fh:
             snap = json.load(fh)
-        self.assertEqual(set(snap), set(W.HOME_READ_SOURCES))
+        # The New York sources are extra copies: a live fetch covers one the Mac couldn't read, so it may be missing.
+        self.assertEqual(set(W.HOME_READ_SOURCES) - set(snap), set())
+        self.assertEqual(set(snap) - set(W.HOME_READ_SOURCES) - set(W.NYC_HOME_SNAPSHOT_NAMES), set())
         for s in snap.values():
             self.assertTrue(all(e["url"].startswith("https://") and e["venue"] for e in s["events"]))
 
