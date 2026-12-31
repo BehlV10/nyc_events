@@ -4,7 +4,6 @@ import http.server
 import json
 import os
 import shutil
-import subprocess
 import sys
 import tempfile
 import threading
@@ -19,6 +18,7 @@ import nyc_geo  # noqa: E402
 import michelin as R  # noqa: E402
 from scripts import enrich_michelin as E  # noqa: E402
 import seo  # noqa: E402
+from tests.browser_run import run_page  # noqa: E402
 
 SITE = "https://nycfunevents.com"
 
@@ -151,7 +151,7 @@ class InBrowser(unittest.TestCase):
             httpd = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(handler, directory=d))
             threading.Thread(target=httpd.serve_forever, daemon=True).start()
             try:
-                proc = subprocess.run([node, os.path.join(ROOT, "tests", "browser", "michelin.mjs"), chrome,
+                proc = run_page([node, os.path.join(ROOT, "tests", "browser", "michelin.mjs"), chrome,
                                        f"http://127.0.0.1:{httpd.server_address[1]}/michelin/", str(_free_port())],
                                       capture_output=True, text=True, timeout=60)
             finally:

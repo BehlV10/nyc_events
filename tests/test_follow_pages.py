@@ -26,6 +26,7 @@ import neighborhood_pages as N  # noqa: E402
 import template  # noqa: E402
 import venue_pages as V  # noqa: E402
 from scrapers import EASTERN  # noqa: E402
+from tests.browser_run import run_page  # noqa: E402
 
 SITE = "https://nycfunevents.com"
 
@@ -343,7 +344,7 @@ class InBrowser(unittest.TestCase):
             httpd = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(handler, directory=d))
             threading.Thread(target=httpd.serve_forever, daemon=True).start()
             try:
-                proc = subprocess.run([node, os.path.join(ROOT, "tests", "browser", "follow_page.mjs"), chrome, f"http://127.0.0.1:{httpd.server_address[1]}/",
+                proc = run_page([node, os.path.join(ROOT, "tests", "browser", "follow_page.mjs"), chrome, f"http://127.0.0.1:{httpd.server_address[1]}/",
                                        str(_free_port()), "bowery-ballroom", "mercury-lounge", "lower-east-side"], capture_output=True, text=True, timeout=120)
             finally:
                 httpd.shutdown()
@@ -458,7 +459,7 @@ class InBrowser(unittest.TestCase):
             self.skipTest("needs Chrome and node 22.13 or later")
         with tempfile.TemporaryDirectory() as d:
             build(d, more() + jazz()[-1:])
-            proc = subprocess.run([node, os.path.join(ROOT, "tests", "browser", "feed_page.mjs"), chrome, d, str(_free_port()), str(_free_port()), json.dumps({**CITY, "origin": SITE}),
+            proc = run_page([node, os.path.join(ROOT, "tests", "browser", "feed_page.mjs"), chrome, d, str(_free_port()), str(_free_port()), json.dumps({**CITY, "origin": SITE}),
                                    *filter(None, [os.environ.get("SHOTS")])], capture_output=True, text=True, timeout=100)
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
         r = json.loads(proc.stdout.strip().splitlines()[-1])
@@ -509,7 +510,7 @@ class InBrowser(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             with mock.patch.object(F, "GENRE_SMALL", 2):
                 build(d, more() + jazz()[-1:])
-            proc = subprocess.run([node, os.path.join(ROOT, "tests", "browser", "saved_list.mjs"), chrome, d, str(_free_port()), str(_free_port())],
+            proc = run_page([node, os.path.join(ROOT, "tests", "browser", "saved_list.mjs"), chrome, d, str(_free_port()), str(_free_port())],
                                   capture_output=True, text=True, timeout=120)
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
         r = json.loads(proc.stdout.strip().splitlines()[-1])
