@@ -6,6 +6,7 @@ pieces          Pieces Bar: the events page is one flyer per weekly night. The n
 weekly_notice   One sentence on a venue's or host's page ("Live traditional Irish music every Monday at 8pm"). The day
                 and the hour come from the sentence, so the night goes when the sentence does.
 yu_and_me       Yu & Me Books: the events page, and the book club dates.
+comedy_cellar   The Comedy Cellar's line-ups, one answer per day: every room's shows and who is on them.
 snug_harbor     Snug Harbor's calendar data, at most ten rows a request.
 
 Each parse_* function takes the page (or its data), so the tests run on saved copies. Hours and prices nobody states
@@ -86,6 +87,62 @@ def parse_pieces(page, url, today=None, cancelled=None):
         for day in _weekly_days(WEEKDAYS.index(m.group(2).lower()), today, cancelled):
             events.append(_event(f"{m.group(1)} @ Pieces", day, clock, url, PIECES_VENUE, PIECES_ADDRESS, price=price,
                                  description=f"{day_name}s at Pieces, the West Village drag bar."))
+    return events
+
+
+# --- Comedy Cellar ------------------------------------------------------------------------------
+CELLAR_VENUE = "Comedy Cellar"
+CELLAR_ADDRESS = "117 MacDougal St, New York, NY 10012"
+CELLAR_PAGE = "https://www.comedycellar.com/new-york-line-up/"
+# The rooms around the corner are billed under their own names. Any other heading is the show's title.
+_CELLAR_ROOMS = (
+    (re.compile(r"^macdougal\b", re.I), CELLAR_VENUE, CELLAR_ADDRESS),   # also typed "MacDougal Stree"
+    (re.compile(r"^village underground$", re.I), "Comedy Cellar at the Village Underground", "130 W 3rd St, New York, NY 10012"),
+    (re.compile(r"^fat black pussycat\b.*\bbar\b", re.I), "Comedy Cellar at Fat Black Pussycat (Bar)", "130 W 3rd St, New York, NY 10012"),
+    (re.compile(r"^fat black pussycat\b", re.I), "Comedy Cellar at Fat Black Pussycat (Lounge)", "130 W 3rd St, New York, NY 10012"),
+)
+_CELLAR_NAMED = 3
+
+
+def _cellar_day(text):
+    try:
+        return datetime.strptime(" ".join((text or "").split()), "%A %B %d, %Y").date()
+    except ValueError:
+        return None
+
+
+def parse_comedy_cellar(data, day):
+    """One day's answer: {"show": {"html", "date": "Saturday January 2, 2027"}}. An answer for another day is dropped.
+    A 12:30 am show belongs to the night before it, so it is dated the next morning. Two rooms that start together are
+    entered a minute apart ("8:00", "8:01"): the odd minute is the club's bookkeeping, not a start time."""
+    show = (data or {}).get("show") or {}
+    if _cellar_day(show.get("date")) != day:
+        return []
+    events = []
+    for head in BeautifulSoup(show.get("html") or "", "html.parser").select(".set-header"):
+        clock, title = _clock(_text(head.select_one(".bold"))), _text(head.select_one(".title"))
+        if not clock or not title:
+            continue
+        hour, minute = clock
+        minute -= minute % 5 == 1
+        lineup = head.find_next_sibling(class_="lineup")
+        acts = [_text(n) for n in lineup.select(".name")] if lineup else []
+        acts = [a for a in acts if a]
+        room = next(((venue, address) for pattern, venue, address in _CELLAR_ROOMS if pattern.search(title)), None)
+        if room:
+            if not acts:
+                name = "Comedy Cellar Showcase"
+            else:
+                more = len(acts) - _CELLAR_NAMED
+                name = ", ".join(acts[:_CELLAR_NAMED]) + (f" + {more} more" if more > 0 else "")
+        else:
+            name = title
+        venue, address = room or (CELLAR_VENUE, CELLAR_ADDRESS)
+        # Each show gets its own link: rooms start together, and shows sharing one link would be merged as duplicates
+        toggle = head.select_one("[data-lineup-id]")
+        link = f"{CELLAR_PAGE}?event_id={toggle['data-lineup-id']}" if toggle else CELLAR_PAGE
+        events.append(_event(name, day + timedelta(days=hour < 5), (hour, minute), link, venue, address,
+                             description=f"On the line-up: {', '.join(acts)}." if acts else None))
     return events
 
 
