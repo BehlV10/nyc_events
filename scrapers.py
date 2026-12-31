@@ -7746,14 +7746,14 @@ def _eb_price(ev):
     return lo_s
 
 
-def scrape_eventbrite_organizer(url, ua, max_pages=4):
+def scrape_eventbrite_organizer(url, ua, max_pages=4, only_nyc=True):
     """Upcoming events for one Eventbrite organizer or venue via the public v3 JSON endpoints
     (/organizers/{id}/events/ or /venues/{id}/events/).
 
     One request per 50 events instead of a search-page crawl: Eventbrite 405s search pages
     from CI runners but serves these. The request asks only for our horizon window
     (start_date.range_*), and pages are spaced EVENTBRITE_API_GAP seconds apart so a run
-    never bursts. Online-only events and events outside the five boroughs are dropped."""
+    never bursts. Online-only events and (unless only_nyc=False) events outside the five boroughs are dropped."""
     m = _EB_API_RE.search(url or "")
     if not m:
         return []
@@ -7787,7 +7787,7 @@ def scrape_eventbrite_organizer(url, ua, max_pages=4):
             if dt < now or ev.get("online_event"):
                 continue
             vobj = ev.get("venue") if isinstance(ev.get("venue"), dict) else None
-            if vobj and not _eb_venue_in_nyc(vobj):
+            if only_nyc and vobj and not _eb_venue_in_nyc(vobj):
                 continue
             key = (name.lower(), dt.date().isoformat())
             if key in seen:
@@ -21289,20 +21289,6 @@ def scrape_art_house_jc(url, ua):
     return _dedupe_future(calendar_readers.parse_art_house_jc(page, url))
 
 
-def scrape_sound_calendar_jc(url, ua):
-    """The Sound Calendar Jersey City: server-rendered live music calendar."""
-    import calendar_readers
-    page = fetch_text(url, headers={"User-Agent": ua})[1]
-    return _dedupe_future(calendar_readers.parse_sound_calendar_jc(page, url))
-
-
-def scrape_hudson_happens_jc(url, ua):
-    """Hudson Happens (Jersey City): day-grouped local Jersey City events."""
-    import calendar_readers
-    page = fetch_text(url, headers={"User-Agent": ua})[1]
-    return _dedupe_future(calendar_readers.parse_hudson_happens_jc(page, url))
-
-
 def scrape_jclibrary_libcal(url, ua, days=14):
     """Jersey City Free Public Library: public LibCal JSON calendar for the next `days` days."""
     import calendar_readers
@@ -21512,12 +21498,19 @@ _ALL_VENUES = [
     {"name": "Art House Productions (Jersey City)", "url": "https://www.arthouseproductions.org/collections/upcomingevents/products.json", "ua": UA_CHROME, "scraper": scrape_art_house_jc, "default_category": "theater"},
     {"name": "SMUSH Gallery (Jersey City)", "url": "https://www.smushgallery.com/calendar", "ua": UA_CHROME, "scraper": scrape_squarespace_listing, "default_category": "art",
      "kwargs": {"venue": "SMUSH Gallery", "address": "340 Summit Ave, Jersey City, NJ 07306"}},
-    {"name": "The Sound Calendar (Jersey City Live Music)", "url": "https://soundcalendarjc.com/calendar", "ua": UA_CHROME, "scraper": scrape_sound_calendar_jc, "default_category": "music"},
-    {"name": "Hudson Happens (Jersey City)", "url": "https://hudsonhappens.com/jersey-city/", "ua": UA_CHROME, "scraper": scrape_hudson_happens_jc, "default_category": "community"},
     {"name": "Jersey City Free Public Library", "url": "https://jclibrary.libcal.com/ajax/calendar/list", "ua": UA_CHROME, "scraper": scrape_jclibrary_libcal, "default_category": "community"},
-    {"name": "JC Ward A Hub (Jersey City)", "url": "https://jcwardahub.com/wp-json/tribe/events/v1/events?per_page=50", "ua": UA_CHROME, "scraper": scrape_tribe_events_api, "default_category": "community"},
     {"name": "The Hutton (Jersey City)", "url": "https://www.thehuttonjc.com/events", "ua": UA_CHROME, "scraper": scrape_wix_events, "default_category": "music",
      "kwargs": {"venue": "The Hutton", "address": "225 Hutton St, Jersey City, NJ 07307"}},
+    {"name": "Saint Peter's Peacocks Home Games", "url": "https://saintpeterspeacocks.com/calendar.ashx/calendar.ics?sport_id=0", "ua": UA_CHROME, "scraper": scrape_sidearm_home_games, "default_category": "sports",
+     "kwargs": {"home_re": "Jersey City", "school": "Saint Peter's University", "borough": "Jersey City"}},
+    {"name": "IKOS NJ (Jersey City)", "url": "https://ikosnj.com/calendar", "ua": UA_CHROME, "scraper": scrape_jsonld, "default_category": "food_drink",
+     "kwargs": {"venue": "IKOS", "address": "100 Greene St, Jersey City, NJ 07302"}},
+    {"name": "902 Brewing Co (Jersey City)", "url": "https://www.eventbrite.com/api/v3/organizers/54651369283/events/", "ua": UA_CHROME, "scraper": scrape_eventbrite_organizer, "default_category": "food_drink", "kwargs": {"only_nyc": False}},
+    {"name": "Hyatt Regency Jersey City / The Exchange", "url": "https://www.eventbrite.com/api/v3/organizers/115899812071/events/", "ua": UA_CHROME, "scraper": scrape_eventbrite_organizer, "default_category": "music", "kwargs": {"only_nyc": False}},
+    {"name": "The Ashford & Six26 (Jersey City)", "url": "https://www.eventbrite.com/api/v3/organizers/76386920503/events/", "ua": UA_CHROME, "scraper": scrape_eventbrite_organizer, "default_category": "nightlife", "kwargs": {"only_nyc": False}},
+    {"name": "Crockpot Comedy (Jersey City)", "url": "https://www.eventbrite.com/api/v3/organizers/18149471156/events/", "ua": UA_CHROME, "scraper": scrape_eventbrite_organizer, "default_category": "comedy", "kwargs": {"only_nyc": False}},
+    {"name": "Fluid Arts Studio (Jersey City)", "url": "https://www.eventbrite.com/api/v3/organizers/121604800388/events/", "ua": UA_CHROME, "scraper": scrape_eventbrite_organizer, "default_category": "dance", "kwargs": {"only_nyc": False}},
+    {"name": "Blue Anchor (Jersey City)", "url": "https://www.eventbrite.com/api/v3/organizers/103855679201/events/", "ua": UA_CHROME, "scraper": scrape_eventbrite_organizer, "default_category": "nightlife", "kwargs": {"only_nyc": False}},
     {"name": "Metrograph", "url": "https://metrograph.com/nyc/", "ua": UA_CHROME, "scraper": scrape_metrograph, "default_category": "film"},
     {"name": "IFC Center (own calendar)", "url": "https://www.ifccenter.com/", "ua": UA_CHROME, "scraper": scrape_ifc_center, "default_category": "film"},
     {"name": "Anthology Film Archives", "url": "https://www.anthologyfilmarchives.org/film_screenings/calendar", "ua": UA_CHROME, "scraper": scrape_anthology_calendar, "default_category": "film"},

@@ -154,36 +154,6 @@ class TestJerseyCityAndTinyCupboard(unittest.TestCase):
         src, one_offs, day_fn, takes_text = tiny_cupboard.schedule_source(bundle)
         self.assertEqual((one_offs, day_fn, takes_text), ("mb", "Ku", True))
 
-    def test_sound_calendar_jc_parser(self):
-        html = """
-        <a href="/events/new-year-s-eve-live-jazz-2026-12-31">
-          <span class="font-mono">7:00 PM</span>
-          <div class="font-display">New Year's Eve: Live Jazz</div>
-          <div class="text-primary">The Brightside Tavern</div>
-        </a>
-        """
-        evs = calendar_readers.parse_sound_calendar_jc(html, "https://soundcalendarjc.com/calendar")
-        self.assertEqual(len(evs), 1)
-        self.assertEqual((evs[0]["name"], evs[0]["venue"], evs[0]["date"]),
-                         ("New Year's Eve: Live Jazz", "The Brightside Tavern", "2027-01-01T00:00:00+00:00"))
-
-    def test_hudson_happens_jc_parser(self):
-        from datetime import date
-        html = """
-        <section class="day"><h2 class="day-h">Saturday, January 2</h2>
-          <ul class="rows"><li class="row">
-            <a class="row-main" href="/events/test-1/">
-              <span class="row-title">Glitter Glow Gala<span class="badge-free">FREE</span></span>
-              <span class="row-sub">7:00 PM · Hyatt Regency<span class="city-tag jc">Jersey City</span></span>
-            </a>
-          </li></ul>
-        </section>
-        """
-        evs = calendar_readers.parse_hudson_happens_jc(html, "https://hudsonhappens.com/jersey-city/", today=date(2026, 12, 31))
-        self.assertEqual(len(evs), 1)
-        self.assertEqual((evs[0]["name"], evs[0]["venue"], evs[0]["price"], evs[0]["date"]),
-                         ("Glitter Glow Gala", "Hyatt Regency", "Free", "2027-01-03T00:00:00+00:00"))
-
     def test_jclibrary_libcal_parser(self):
         payload = json.dumps({"results": [
             {"title": "CLOSED", "startdt": "2026-12-31 00:00:00", "all_day": True, "online_event": False},

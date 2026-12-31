@@ -1192,6 +1192,14 @@ VENUE_COORDINATES: Dict[str, Tuple[float, float, str, str, str]] = {
     "boots & bones": (40.72047, -74.04474, "Jersey City", "116 Newark Ave, Jersey City, NJ 07302", "Boots & Bones"),
     "liberty state park": (40.70360, -74.05180, "Jersey City", "200 Morris Pesin Dr, Jersey City, NJ 07305", "Liberty State Park"),
     "smush gallery": (40.72722, -74.06361, "Jersey City", "340 Summit Ave, Jersey City, NJ 07306", "SMUSH Gallery"),
+    "the hutton": (40.74532, -74.04889, "Jersey City", "225 Hutton St, Jersey City, NJ 07307", "The Hutton"),
+    "902 brewing co": (40.71360, -74.06040, "Jersey City", "101 Pacific Ave, Jersey City, NJ 07304", "902 Brewing Co."),
+    "902 brewing co.": (40.71360, -74.06040, "Jersey City", "101 Pacific Ave, Jersey City, NJ 07304", "902 Brewing Co."),
+    "hyatt regency jersey city": (40.71602, -74.03227, "Jersey City", "2 Exchange Pl, Jersey City, NJ 07302", "Hyatt Regency Jersey City"),
+    "the ashford": (40.72031, -74.04579, "Jersey City", "145 Newark Ave, Jersey City, NJ 07302", "The Ashford"),
+    "six26": (40.71915, -74.04427, "Jersey City", "128 Christopher Columbus Dr, Jersey City, NJ 07302", "Six26"),
+    "ikos": (40.71550, -74.03520, "Jersey City", "100 Greene St, Jersey City, NJ 07302", "IKOS"),
+    "saint peter's university": (40.72692, -74.07139, "Jersey City", "2641 John F. Kennedy Blvd, Jersey City, NJ 07306", "Saint Peter's University (Yanitelli Center)"),
 }
 
 # Substring needle rules for matching venues in event or source titles
