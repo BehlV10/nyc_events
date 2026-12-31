@@ -21482,6 +21482,8 @@ _ALL_VENUES = [
     {"name": "Feinstein's/54 Below", "url": "https://54below.org/calendar/", "ua": UA_CHROME, "scraper": scrape_54_below, "default_category": "music"},
     {"name": "Harbor NYC & The Stafford Room (own calendar)", "url": "https://www.harbornewyorkcity.com/events", "ua": UA_CHROME, "scraper": scrape_harbor_nyc, "default_category": "nightlife"},
     {"name": "Art House Productions (Jersey City)", "url": "https://www.arthouseproductions.org/collections/upcomingevents/products.json", "ua": UA_CHROME, "scraper": scrape_art_house_jc, "default_category": "theater"},
+    {"name": "SMUSH Gallery (Jersey City)", "url": "https://www.smushgallery.com/calendar", "ua": UA_CHROME, "scraper": scrape_squarespace_listing, "default_category": "art",
+     "kwargs": {"venue": "SMUSH Gallery", "address": "340 Summit Ave, Jersey City, NJ 07306"}},
     {"name": "Metrograph", "url": "https://metrograph.com/nyc/", "ua": UA_CHROME, "scraper": scrape_metrograph, "default_category": "film"},
     {"name": "IFC Center (own calendar)", "url": "https://www.ifccenter.com/", "ua": UA_CHROME, "scraper": scrape_ifc_center, "default_category": "film"},
     {"name": "Anthology Film Archives", "url": "https://www.anthologyfilmarchives.org/film_screenings/calendar", "ua": UA_CHROME, "scraper": scrape_anthology_calendar, "default_category": "film"},
@@ -23944,16 +23946,27 @@ def _scrape_one(v, force=False, allow_live=True):
                 **({} if events else _next_later(cached["events"])),
             }
 
-    # 2. Scrape live from external endpoint
+    # 2. Scrape live from external endpoint (or use a fresh MacBook home snapshot for GitHub-blocked sources)
     t0 = time.time()
     try:
         incomplete = None
+        raw = None
         try:
-            raw = _run_scraper(v)
-        except IncompleteListing as exc:
-            if not exc.events:
-                raise
-            raw, incomplete = exc.events, exc
+            import sf_weekly_nights as _swn
+            if vname in _swn.NYC_HOME_SNAPSHOT_NAMES:
+                try:
+                    raw = _swn.scrape_home_snapshot(v["url"], v["ua"], source=vname)
+                except (OSError, ValueError, RuntimeError):
+                    raw = None
+        except ImportError:
+            pass
+        if raw is None:
+            try:
+                raw = _run_scraper(v)
+            except IncompleteListing as exc:
+                if not exc.events:
+                    raise
+                raw, incomplete = exc.events, exc
         events = _clean_scraped_events(raw)
         for e in events:
             if not e.get("venue"):

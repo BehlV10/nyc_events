@@ -71,6 +71,21 @@ def commit_and_push():
             time.sleep(10)
 
 
+def all_sources():
+    """HOME_READ_SOURCES plus the GitHub-blocked NYC sources from scrapers.VENUES."""
+    sources = dict(nights.HOME_READ_SOURCES)
+    if nights.NYC_HOME_SNAPSHOT_NAMES:
+        import scrapers
+        by_name = {v["name"]: v for v in scrapers.VENUES}
+        for name in nights.NYC_HOME_SNAPSHOT_NAMES:
+            v = by_name.get(name)
+            if not v:
+                continue
+            fn, kw = v["scraper"], dict(v.get("kwargs") or {})
+            sources[name] = (v["url"], lambda url, ua, _fn=fn, _kw=kw: _fn(url, ua, **_kw))
+    return sources
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--commit", action="store_true", help=f"commit and push {NAME} to main")
@@ -80,8 +95,9 @@ def main():
             old = json.load(fh)
     except FileNotFoundError:
         old = {}
-    snap, failed = take(old, nights.HOME_READ_SOURCES)
-    if len(failed) == len(nights.HOME_READ_SOURCES):
+    sources = all_sources()
+    snap, failed = take(old, sources)
+    if len(failed) == len(sources):
         return 1
     with open(nights.SF_HOME_SNAPSHOT_FILE, "w", encoding="utf-8") as fh:
         json.dump(snap, fh, ensure_ascii=False, indent=1)
