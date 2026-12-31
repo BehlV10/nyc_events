@@ -1326,6 +1326,16 @@
    "neighborhood": "Long Island City-Hunters Point",
    "source": "verified"
   },
+  "agency of record": {
+   "added": "2026-12-31",
+   "address": "118 East 40th Street, New York",
+   "lat": 40.75018,
+   "lng": -73.9776,
+   "matched": "118 EAST 40 STREET, New York, NY, USA",
+   "name": "Agency of Record",
+   "neighborhood": "Murray Hill",
+   "source": "geosearch"
+  },
   "agenda": {
    "added": "2026-12-28",
    "address": "28-18 31st street, astoria",

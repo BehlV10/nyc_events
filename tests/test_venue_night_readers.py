@@ -172,10 +172,57 @@ class Calendars(unittest.TestCase):
         self.assertIsNone(venues_geo._curated("midnight runners nyc"))  # each run starts somewhere else
 
 
+class ComedyCellar(unittest.TestCase):
+    """Saved on 2026-12-31: a full Saturday, a Thursday with a one-off show, and a night with no line-up yet."""
+    @classmethod
+    def setUpClass(cls):
+        cls.days = json.loads(page("comedy_cellar.json"))
+
+    def read(self, day):
+        return v.parse_comedy_cellar(self.days[day], date.fromisoformat(day))
+
+    def test_every_room_and_who_is_on(self):
+        events = self.read("2027-01-02")
+        self.assertEqual(len(events), 15)
+        first = events[0]
+        self.assertEqual((local(first), first["name"], first["venue"]),
+                         ("Sat 01-02 17:30", "Rich Aronovitch, Marina Franklin, Phil Hanley + 3 more", "Comedy Cellar at Fat Black Pussycat (Bar)"))
+        self.assertIn("Lenny Marcus", first["description"])
+        self.assertEqual(len({e["venue"] for e in events}), 4)
+
+    def test_a_show_after_midnight_is_dated_the_next_day(self):
+        self.assertEqual(local(self.read("2027-01-02")[-1]), "Sun 01-03 00:30")
+
+    def test_the_odd_minute_is_dropped(self):
+        self.assertFalse([e for e in self.read("2027-01-02") if datetime.fromisoformat(e["date"]).minute % 5])
+
+    def test_a_one_off_keeps_its_title_and_a_misspelled_room_is_still_a_room(self):
+        events = self.read("2027-01-07")
+        self.assertIn(("Thu 01-07 19:00", "Sam Morril - Work in Progress"), [(local(e), e["name"]) for e in events])
+        self.assertEqual(events[0]["venue"], "Comedy Cellar")   # typed "MacDougal Stree"
+        self.assertNotIn("Stree", events[0]["name"])
+
+    def test_no_line_up_yet_and_an_answer_for_another_day(self):
+        self.assertEqual(self.read("2027-01-08"), [])
+        self.assertEqual(v.parse_comedy_cellar(self.days["2027-01-02"], date(2027, 1, 3)), [])
+        self.assertEqual(v.parse_comedy_cellar({}, date(2027, 1, 3)), [])
+
+    def test_rooms_that_start_together_are_not_merged(self):
+        import template
+        rows = [dict(e, _time=datetime.fromisoformat(e["date"]).astimezone(S.EASTERN), category="comedy", _source_venue="Comedy Cellar")
+                for day in ("2027-01-02", "2027-01-07") for e in self.read(day)]
+        self.assertEqual(len(template._merge_duplicates(rows)), 25)
+
+    def test_the_source_is_broken_only_when_every_day_fails(self):
+        d = source("Comedy Cellar")
+        with mock.patch.object(S.time, "sleep"), mock.patch.object(S._SESSION, "post", side_effect=S.requests.ConnectionError("down")):
+            self.assertRaises(S.requests.ConnectionError, d["scraper"], d["url"], d["ua"])
+
+
 class TypedRows(unittest.TestCase):
     def test_nights_with_a_source_are_not_typed_as_well(self):
         typed = {row[0] for row in S.MANUAL_RECURRING_EVENTS}
-        for name in ("Pieces Bar", "Mona's", "Prohibition", "The 11th St Bar", "Hartley's", "Sanger Hall", "Gonzalez y Gonzalez", "Jackbar",
+        for name in ("Comedy Cellar", "Pieces Bar", "Mona's", "Prohibition", "The 11th St Bar", "Hartley's", "Sanger Hall", "Gonzalez y Gonzalez", "Jackbar",
                      "Greenlight Bookstore", "Yu & Me Books", "The Brooklyn Strategist", "Midnight Runners NYC", "City Girls Who Walk NYC",
                      "34th Avenue Open Street"):
             self.assertNotIn(name, typed)

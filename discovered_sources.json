@@ -3129,6 +3129,43 @@
       "default_category": "music",
       "added": "2026-12-30",
       "check": "The society's free monthly show. One page for the next night only; kept up to date when the society's calendar isn't"
+    },
+    {
+      "name": "Agency of Record (own calendar)",
+      "venue": "Agency of Record",
+      "url": "https://www.agency-of-record.com/dj-schedule",
+      "scraper": "squarespace_page",
+      "kwargs": {
+        "venue": "Agency of Record",
+        "address": "118 E 40th St, New York, NY 10016",
+        "skip_text_re": "\\bprivate event\\b"
+      },
+      "default_category": "music",
+      "added": "2026-12-31",
+      "check": "DJ nights at a Murray Hill bar. Private events are skipped"
+    },
+    {
+      "name": "Guttenberg Arts (own calendar)",
+      "venue": "Guttenberg Arts",
+      "url": "https://www.guttenbergarts.org/eventscalendar",
+      "scraper": "squarespace_page",
+      "kwargs": {
+        "venue": "Guttenberg Arts",
+        "address": "6903 Jackson St, Guttenberg, NJ 07093"
+      },
+      "default_category": "art",
+      "added": "2026-12-31",
+      "check": "Ceramics and printmaking classes and open studios"
+    },
+    {
+      "name": "Scrappleland (own calendar)",
+      "venue": "Scrappleland",
+      "url": "https://scrappleland.com/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "default_category": "gaming",
+      "added": "2026-12-31",
+      "check": "Backgammon club and pinball league. Its trivia and bingo come from NYC Trivia League",
+      "venue_name": "Scrappleland"
     }
   ],
   "pending": [
@@ -3239,6 +3276,11 @@
       "url": "https://www.poetshouse.org/wp-json/tribe/events/v1/events",
       "from_website": "https://www.poetshouse.org/wp-json/tribe/events/v1/events",
       "reason": "403 to scripts on every run (retired Dec 21, 2026)"
+    },
+    {
+      "url": "https://doubledownsaloon.com/wp-json/tribe/events/v1/events",
+      "from_website": "https://doubledownsaloon.com/",
+      "reason": "the Las Vegas bar's calendar, not the Avenue A one's"
     }
   ]
 }
