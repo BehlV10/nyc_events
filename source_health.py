@@ -28,8 +28,6 @@ KNOWN_UNSCRAPABLE = [
      "next_step": "Ask for a calendar feed"},
     {"venue": "The Morgan Library", "url": "https://www.themorgan.org/exhibitions/current", "reason": "403 to scripts",
      "next_step": "Ask for a calendar feed"},
-    {"venue": "The Frick Collection", "url": "https://www.frick.org/exhibitions", "reason": "418 to scripts",
-     "next_step": "Ask for a calendar feed"},
     {"venue": "El Museo del Barrio", "url": "https://www.elmuseo.org/exhibitions/", "reason": "403 to scripts",
      "next_step": "Public programs now covered via official Eventbrite organizer (16028691897)"},
     {"venue": "New York Public Library", "url": "https://www.nypl.org/events/calendar", "reason": "Incapsula bot check",
@@ -52,9 +50,6 @@ KNOWN_UNSCRAPABLE = [
      "next_step": "Thirdwing productions at The Wild Project now covered via Ticket Tailor; ask venues for full feeds"},
     {"venue": "Fort Tryon Park Trust", "url": "https://www.forttryonparktrust.org/events/", "reason": "403 to scripts",
      "next_step": "None needed: its events come through the NYC Parks sources"},
-    # Its calendar page is drawn from a JSON feed that answers scripts with a Cloudflare block (Dec 2026)
-    {"venue": "Snug Harbor Cultural Center", "url": "https://snug-harbor.org/events-calendar/", "reason": "Calendar feed 403s scripts",
-     "next_step": "Ask for a calendar feed; NYC Parks and AllEvents carry some of its events"},
     {"venue": "St. Marks Comedy Club", "url": "https://www.stmarkscomedyclub.com/", "reason": "Site now forwards to Tixr, which 403s scripts",
      "next_step": "None needed: its Eventbrite source and DoNYC cover it"},
     # Live Nation rooms whose own sites 429 scripts; Ticketmaster, SeatGeek and DoNYC carry their full calendars.

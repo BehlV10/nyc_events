@@ -19237,6 +19237,37 @@ def scrape_museum_exhibitions(url, ua):
     return events
 
 
+def scrape_frick(url, ua):
+    """The Frick Collection's calendar, from the public feed its own page loads (Trumba). Left out: members' events,
+    online ones, and the 15-minute gallery talks given most days with admission."""
+    resp = _SESSION.get(url, headers={"User-Agent": ua}, timeout=20)
+    resp.raise_for_status()
+    now, events = datetime.now(EASTERN), []
+    for item in resp.json():
+        name = " ".join(html.unescape(html.unescape(item.get("title") or "")).split())
+        if not name or item.get("canceled") or "member" in f"{item.get('template')} {item.get('categoryCalendar')} {name}".lower() \
+                or "online" in f"{item.get('locationType')} {item.get('location')} {item.get('template')}".lower() \
+                or re.fullmatch(r"(?i)gallery talks?", name):
+            continue
+        start = datetime.fromisoformat(item["startDateTime"]).replace(tzinfo=EASTERN)
+        if start < now:
+            continue
+        end = datetime.fromisoformat(item["endDateTime"]).replace(tzinfo=EASTERN) if item.get("endDateTime") else None
+        about = BeautifulSoup(item.get("description") or "", "html.parser").get_text(" ", strip=True)
+        kind = item.get("template") or ""
+        event = {"name": name, "date": start.astimezone(timezone.utc).isoformat(), "url": item.get("permaLinkUrl") or url,
+                 "venue": "The Frick Collection", "address": "1 E 70th St, New York, NY 10021", "price": None,
+                 "category": "music" if kind == "Concerts" else "art", "description": about[:300] or None}
+        if end and end > start:
+            event["end"] = end.astimezone(timezone.utc).isoformat()
+        if kind == "Free Nights":
+            event["price"] = "Free"
+        if item.get("reservationFull"):
+            event["description"] = "Full. " + (event["description"] or "")
+        events.append(event)
+    return events
+
+
 def scrape_bbg_lightscape(url, ua):
     """Lightscape at Brooklyn Botanic Garden, from BBG's own page. The page gives the run ("November 20,
     2026-January 3, 2027") and the ticket prices; entry is timed through the ticketing widget, so the
@@ -21430,6 +21461,7 @@ _ALL_VENUES = [
      "kwargs": {"name": "Christmas Tree and Neapolitan Baroque Cr\u00e8che", "venue": "The Metropolitan Museum of Art", "address": "1000 5th Ave, New York, NY 10028",
                 "start": "2026-11-24", "end": "2027-01-06", "price": "With museum admission",
                 "description": "The Met's annual tree and 18th-century Neapolitan Nativity scene in the Medieval Sculpture Hall (Gallery 305), in front of the Valladolid Cathedral choir screen. Included with Museum admission."}},
+    {"name": "The Frick Collection (own calendar)", "url": "https://www.trumba.com/calendars/frick2.json", "ua": UA_CHROME, "scraper": scrape_frick, "default_category": "art"},
     # Holiday attractions, dates from their own pages (checked Dec 31, 2026); each needs new dates next season
     {"name": "The Elf Experience", "url": "https://elftheexperience.com/", "ua": UA_CHROME, "scraper": scrape_holiday_display, "default_category": "family",
      "kwargs": {"name": "The Elf Experience at Rockefeller Center", "venue": "HERO NYC", "address": "19 W 49th St, New York, NY 10020",
