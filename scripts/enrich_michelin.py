@@ -205,7 +205,7 @@ def fetch_wikipedia_summaries(data):
                 if r.get("wiki") and not r.get("readers"):
                     del r["wiki"]  # false positive link (e.g. "Daniel" -> Book of Daniel)
                 continue
-            blurb = _first_sentence(extract)
+            blurb = "" if r.get("blurb") else _first_sentence(extract)   # the hand-written ones stay
             if blurb and "<" not in blurb and "|" not in blurb:
                 r["blurb"] = blurb
                 ok += 1

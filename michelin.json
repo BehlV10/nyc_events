@@ -18,7 +18,12 @@
       "grade": "A",
       "grade_date": "2025-07-09",
       "phone": "(201) 724-7511",
-      "book": "https://resy.com/cities/new-york-ny/venues/8282"
+      "book": "https://resy.com/cities/new-york-ny/venues/8282",
+      "blurb": "Playful modern Korean. Share the clams with sweet potato noodles in peppery butter broth, then the grilled Iberico pork.",
+      "good": [
+        "group"
+      ],
+      "price": 2
     },
     {
       "year": 2026,
@@ -34,7 +39,12 @@
       "grade": "A",
       "grade_date": "2026-09-28",
       "phone": "(718) 622-1111",
-      "book": "https://resy.com/cities/new-york-ny/venues/alta-calidad"
+      "book": "https://resy.com/cities/new-york-ny/venues/alta-calidad",
+      "blurb": "Bright, roomy Mexican with a long shared table. Try the tempura shrimp taco and the crisp, cheesy carne asada.",
+      "good": [
+        "group"
+      ],
+      "price": 2
     },
     {
       "year": 2026,
@@ -50,7 +60,13 @@
       "grade": "A",
       "grade_date": "2026-05-01",
       "phone": "(347) 384-2188",
-      "book": "https://resy.com/cities/new-york-ny/venues/balera"
+      "book": "https://resy.com/cities/new-york-ny/venues/balera",
+      "blurb": "Thin, crackly pizza under a disco ball, with vinyl playing. The Diavola with hot honey is the one to get.",
+      "good": [
+        "date",
+        "group"
+      ],
+      "price": 1
     },
     {
       "year": 2026,
@@ -63,7 +79,13 @@
         40.67285,
         -73.95489
       ],
-      "book": "https://resy.com/cities/new-york-ny/venues/bong"
+      "book": "https://resy.com/cities/new-york-ny/venues/bong",
+      "blurb": "Tiny, loud Cambodian room. Order the spicy beef salad and the whole fried fish with green mango. Tables go fast.",
+      "good": [
+        "group",
+        "solo"
+      ],
+      "price": 4
     },
     {
       "year": 2026,
@@ -79,7 +101,13 @@
       "grade": "A",
       "grade_date": "2025-09-24",
       "phone": "(347) 482-6738",
-      "book": "https://resy.com/cities/new-york-ny/venues/bonnies"
+      "book": "https://resy.com/cities/new-york-ny/venues/bonnies",
+      "blurb": "Cantonese American cooking in a retro Hong Kong diner. Get the stuffed whole fish and the salt and pepper shrimp.",
+      "good": [
+        "date",
+        "group"
+      ],
+      "price": 3
     },
     {
       "year": 2026,
@@ -91,7 +119,13 @@
       "ll": [
         40.72551,
         -73.94549
-      ]
+      ],
+      "blurb": "Sonoran-style flour tortillas made in house. Shredded beef tacos are the start; the ribs in salsa verde feed a bigger appetite. Walk-ins only.",
+      "good": [
+        "quick",
+        "solo"
+      ],
+      "price": 2
     },
     {
       "year": 2026,
@@ -104,7 +138,13 @@
         40.72375,
         -73.98807
       ],
-      "book": "https://resy.com/cities/new-york-ny/venues/bungalow-ny"
+      "book": "https://resy.com/cities/new-york-ny/venues/bungalow-ny",
+      "blurb": "Vikas Khanna's lively Indian dining room. Five-cheese kulcha, shrimp curry and yogurt kebabs. Book well ahead.",
+      "good": [
+        "date",
+        "group"
+      ],
+      "price": 3
     },
     {
       "year": 2026,
@@ -120,7 +160,13 @@
       "grade": "B",
       "grade_date": "2025-11-25",
       "phone": "(212) 226-2545",
-      "book": "https://resy.com/cities/new-york-ny/venues/cervos"
+      "book": "https://resy.com/cities/new-york-ny/venues/cervos",
+      "blurb": "Packed Spanish and Portuguese seafood bar. Clams in vinho verde, fried squid, the lamb burger and a vermouth.",
+      "good": [
+        "date",
+        "group"
+      ],
+      "price": 3
     },
     {
       "year": 2026,
@@ -136,7 +182,12 @@
       "grade": "A",
       "grade_date": "2026-05-13",
       "phone": "(718) 622-3100",
-      "book": "https://resy.com/cities/new-york-ny/venues/chavelas"
+      "book": "https://resy.com/cities/new-york-ny/venues/chavelas",
+      "blurb": "Tiled, colorful Mexican room. The smoked trout guacamole and anything with mole are the draws.",
+      "good": [
+        "group"
+      ],
+      "price": 2
     },
     {
       "year": 2026,
@@ -166,7 +217,12 @@
       "grade": "A",
       "grade_date": "2025-07-09",
       "phone": "(646) 858-1866",
-      "book": "https://resy.com/cities/new-york-ny/venues/cheli-manhattan"
+      "book": "https://resy.com/cities/new-york-ny/venues/cheli-manhattan",
+      "blurb": "Shanghai-area cooking under red lanterns. Go for the soup dumplings, the big Yangzhou meatballs and the beef over silken tofu.",
+      "good": [
+        "group"
+      ],
+      "price": 2
     },
     {
       "year": 2026,
@@ -182,7 +238,12 @@
       "grade": "A",
       "grade_date": "2025-12-13",
       "phone": "(929) 295-0128",
-      "book": "https://resy.com/cities/new-york-ny/venues/chuan-tian-xia"
+      "book": "https://resy.com/cities/new-york-ny/venues/chuan-tian-xia",
+      "blurb": "Sichuan classics that lean on flavor more than fire. Whole fish with peppers and pork in garlic sauce; expect a line.",
+      "good": [
+        "group"
+      ],
+      "price": 2
     },
     {
       "year": 2026,
@@ -198,7 +259,13 @@
       "grade": "A",
       "grade_date": "2026-08-17",
       "phone": "(646) 490-5099",
-      "book": "https://resy.com/cities/new-york-ny/venues/coqodaq"
+      "book": "https://resy.com/cities/new-york-ny/venues/coqodaq",
+      "blurb": "Fried chicken as a night out: the bucket set runs from chicken broth to frozen yogurt. A long Champagne list to go with it.",
+      "good": [
+        "date",
+        "group"
+      ],
+      "price": 2
     },
     {
       "year": 2026,
@@ -214,7 +281,12 @@
       "grade": "A",
       "grade_date": "2026-08-20",
       "phone": "(212) 712-2929",
-      "book": "https://resy.com/cities/new-york-ny/venues/covacha"
+      "book": "https://resy.com/cities/new-york-ny/venues/covacha",
+      "blurb": "Western Mexican cooking with big portions. Chicken quesabirrias for dipping, then slow-roasted beef shank to build your own tacos.",
+      "good": [
+        "group"
+      ],
+      "price": 2
     },
     {
       "year": 2026,
@@ -228,12 +300,16 @@
         -73.98695
       ],
       "wiki": "Danji",
-      "blurb": "Danji is a Korean restaurant in New York City.",
+      "blurb": "Korean small plates from Hooni Kim, the chef who also runs starred Meju. Good before a Broadway show.",
       "website": "http://danjinyc.com/",
       "grade": "A",
       "grade_date": "2025-03-06",
       "phone": "(212) 586-2880",
-      "book": "https://resy.com/cities/new-york-ny/venues/danji"
+      "book": "https://resy.com/cities/new-york-ny/venues/danji",
+      "good": [
+        "date",
+        "solo"
+      ]
     },
     {
       "year": 2026,
@@ -249,7 +325,13 @@
       "grade": "A",
       "grade_date": "2025-03-18",
       "phone": "(917) 947-9208",
-      "book": "https://resy.com/cities/new-york-ny/venues/gordos-cantina"
+      "book": "https://resy.com/cities/new-york-ny/venues/gordos-cantina",
+      "blurb": "Family-run and generous. Chorizo tacos, the cheese-and-bean chile relleno and chicken enchiladas in mole.",
+      "good": [
+        "group",
+        "quick"
+      ],
+      "price": 2
     },
     {
       "year": 2026,
@@ -265,7 +347,13 @@
       "grade": "A",
       "grade_date": "2026-04-29",
       "phone": "(347) 294-4159",
-      "book": "https://resy.com/cities/new-york-ny/venues/haenyeo"
+      "book": "https://resy.com/cities/new-york-ny/venues/haenyeo",
+      "blurb": "Neighborhood Korean with surprises. Rice cakes with chorizo and Oaxacan cheese, braised cod, and beignets to finish.",
+      "good": [
+        "date",
+        "group"
+      ],
+      "price": 2
     },
     {
       "year": 2026,
@@ -278,7 +366,13 @@
         40.74682,
         -73.98475
       ],
-      "book": "https://resy.com/cities/new-york-ny/venues/hangawi"
+      "book": "https://resy.com/cities/new-york-ny/venues/hangawi",
+      "blurb": "Shoes off, voices low. A calm, all-vegetarian Korean room; get the lettuce wraps with three kinds of rice and a pot of tea.",
+      "good": [
+        "date",
+        "veg"
+      ],
+      "price": 2
     },
     {
       "year": 2026,
@@ -294,7 +388,13 @@
       "grade": "A",
       "grade_date": "2026-11-04",
       "phone": "(646) 559-4747",
-      "book": "https://resy.com/cities/new-york-ny/venues/ishq"
+      "book": "https://resy.com/cities/new-york-ny/venues/ishq",
+      "blurb": "Modern Indian with a long pink bar. Chickpea and beet chaat, butter chicken, and a lamb shank biryani made for sharing.",
+      "good": [
+        "date",
+        "group"
+      ],
+      "price": 3
     },
     {
       "year": 2026,
@@ -334,7 +434,12 @@
       "grade": "A",
       "grade_date": "2024-10-16",
       "phone": "(718) 353-8855",
-      "book": "https://resy.com/cities/new-york-ny/venues/jiang-nan-flushing"
+      "book": "https://resy.com/cities/new-york-ny/venues/jiang-nan-flushing",
+      "blurb": "Dishes from all over China in a grand room. Beijing duck is the reason to come, with soup dumplings and mapo tofu.",
+      "good": [
+        "group"
+      ],
+      "price": 2
     },
     {
       "year": 2026,
@@ -350,7 +455,13 @@
       "grade": "A",
       "grade_date": "2026-03-12",
       "phone": "(917) 388-3166",
-      "book": "https://resy.com/cities/new-york-ny/venues/laliko"
+      "book": "https://resy.com/cities/new-york-ny/venues/laliko",
+      "blurb": "Georgian comfort food. Cheese-filled khachapuri is a must, then rounds of brothy khinkali dumplings and Georgian wine.",
+      "good": [
+        "date",
+        "group"
+      ],
+      "price": 2
     },
     {
       "year": 2026,
@@ -363,7 +474,13 @@
         40.73886,
         -73.98906
       ],
-      "book": "https://resy.com/cities/new-york-ny/venues/lenlen"
+      "book": "https://resy.com/cities/new-york-ny/venues/lenlen",
+      "blurb": "A 1970s Bangkok look and strong cocktails. Beef tartare larb and a rich crab curry. Open late.",
+      "good": [
+        "date",
+        "group"
+      ],
+      "price": 2
     },
     {
       "year": 2026,
@@ -379,7 +496,12 @@
       "grade": "B",
       "grade_date": "2024-05-16",
       "phone": "(347) 334-3130",
-      "book": "https://resy.com/cities/new-york-ny/venues/lore-brooklyn"
+      "book": "https://resy.com/cities/new-york-ny/venues/lore-brooklyn",
+      "blurb": "Indian-leaning neighborhood spot with clever cocktails. The fermented dosa with chutneys is the signature; duck confit is close behind.",
+      "good": [
+        "date"
+      ],
+      "price": 2
     },
     {
       "year": 2026,
@@ -395,7 +517,12 @@
       "grade": "A",
       "grade_date": "2025-09-09",
       "phone": "(212) 256-0073",
-      "book": "https://resy.com/cities/new-york-ny/venues/lungi-bar-and-restaurant"
+      "book": "https://resy.com/cities/new-york-ny/venues/lungi-bar-and-restaurant",
+      "blurb": "South Indian and Sri Lankan. Lacy hoppers for scooping up curry, and a peppery chicken Chettinad.",
+      "good": [
+        "group"
+      ],
+      "price": 2
     },
     {
       "year": 2026,
@@ -411,7 +538,14 @@
       "grade": "A",
       "grade_date": "2026-08-21",
       "phone": "(917) 909-1023",
-      "book": "https://resy.com/cities/new-york-ny/venues/miss-ada"
+      "book": "https://resy.com/cities/new-york-ny/venues/miss-ada",
+      "blurb": "Dips, skewers and a backyard garden. Get the hummus with lamb shawarma and plenty of warm bread.",
+      "good": [
+        "date",
+        "group",
+        "veg"
+      ],
+      "price": 2
     },
     {
       "year": 2026,
@@ -427,7 +561,13 @@
       "grade": "A",
       "grade_date": "2026-06-11",
       "phone": "(646) 892-3050",
-      "book": "https://resy.com/cities/new-york-ny/venues/noreetuh"
+      "book": "https://resy.com/cities/new-york-ny/venues/noreetuh",
+      "blurb": "Easygoing Hawaiian. Spicy Spam musubi and mochiko fried chicken, with a surprisingly deep list of German riesling.",
+      "good": [
+        "date",
+        "group"
+      ],
+      "price": 2
     },
     {
       "year": 2026,
@@ -440,7 +580,13 @@
         40.68319,
         -73.91723
       ],
-      "book": "https://resy.com/cities/new-york-ny/venues/olmo"
+      "book": "https://resy.com/cities/new-york-ny/venues/olmo",
+      "blurb": "Mexico City flavors at shared tables. Grilled branzino over beans, or steak with smoky chipotle bearnaise. Save room for the flan pop.",
+      "good": [
+        "date",
+        "group"
+      ],
+      "price": 3
     },
     {
       "year": 2026,
@@ -453,7 +599,13 @@
         40.7524,
         -73.98426
       ],
-      "book": "https://resy.com/cities/new-york-ny/venues/peppercorn-station"
+      "book": "https://resy.com/cities/new-york-ny/venues/peppercorn-station",
+      "blurb": "Dependable Sichuan with measured heat. Fish with pickled cabbage in golden broth, and an extra-savory mapo tofu.",
+      "good": [
+        "group",
+        "quick"
+      ],
+      "price": 2
     },
     {
       "year": 2026,
@@ -469,7 +621,13 @@
       "grade": "A",
       "grade_date": "2026-05-14",
       "phone": "(716) 908-1689",
-      "book": "https://resy.com/cities/new-york-ny/venues/pinch-chinese"
+      "book": "https://resy.com/cities/new-york-ny/venues/pinch-chinese",
+      "blurb": "Crab soup dumplings and wontons in hot chili oil, in a room that feels like a night out. Good wine list.",
+      "good": [
+        "date",
+        "group"
+      ],
+      "price": 2
     },
     {
       "year": 2026,
@@ -485,7 +643,13 @@
       "grade": "A",
       "grade_date": "2025-11-22",
       "phone": "(917) 808-6817",
-      "book": "https://resy.com/cities/new-york-ny/venues/rolos"
+      "book": "https://resy.com/cities/new-york-ny/venues/rolos",
+      "blurb": "Wood-fired cooking and good cocktails. Start with polenta bread and chili butter, then the green lasagna or pork chop.",
+      "good": [
+        "date",
+        "group"
+      ],
+      "price": 2
     },
     {
       "year": 2026,
@@ -501,7 +665,13 @@
       "grade": "A",
       "grade_date": "2025-03-04",
       "phone": "(212) 777-0855",
-      "book": "https://resy.com/cities/new-york-ny/venues/ruffian"
+      "book": "https://resy.com/cities/new-york-ny/venues/ruffian",
+      "blurb": "Snug wine bar with a taste for Eastern Europe. A short menu that changes often, and staff who love to talk bottles.",
+      "good": [
+        "date",
+        "solo"
+      ],
+      "price": 2
     },
     {
       "year": 2026,
@@ -514,7 +684,12 @@
         40.66563,
         -73.9822
       ],
-      "book": "https://resy.com/cities/new-york-ny/venues/runner-up"
+      "book": "https://resy.com/cities/new-york-ny/venues/runner-up",
+      "blurb": "Small, sunny spot next to its bakery sibling. Seasonal vegetables, great bread and one or two hearty mains.",
+      "good": [
+        "date"
+      ],
+      "price": 2
     },
     {
       "year": 2026,
@@ -544,7 +719,14 @@
       "grade": "A",
       "grade_date": "2025-12-29",
       "phone": "(212) 475-4881",
-      "book": "https://resy.com/cities/new-york-ny/venues/russ-and-daughters-cafe"
+      "book": "https://resy.com/cities/new-york-ny/venues/russ-and-daughters-cafe",
+      "blurb": "Smoked salmon, bagels and egg creams at a proper table. Brunch means eggs Benny on challah or babka French toast.",
+      "good": [
+        "group",
+        "solo",
+        "quick"
+      ],
+      "price": 2
     },
     {
       "year": 2026,
@@ -560,7 +742,13 @@
       "grade": "A",
       "grade_date": "2025-10-16",
       "phone": "(917) 400-6182",
-      "book": "https://resy.com/cities/new-york-ny/venues/sawa"
+      "book": "https://resy.com/cities/new-york-ny/venues/sawa",
+      "blurb": "Lebanese with a line before the doors open. Hot pita and mezze, fried cheese rolls, and smoky lamb chops.",
+      "good": [
+        "date",
+        "group"
+      ],
+      "price": 2
     },
     {
       "year": 2026,
@@ -576,7 +764,12 @@
       "grade": "A",
       "grade_date": "2025-12-17",
       "phone": "(718) 388-4012",
-      "book": "https://resy.com/cities/new-york-ny/venues/shalom-japan"
+      "book": "https://resy.com/cities/new-york-ny/venues/shalom-japan",
+      "blurb": "Jewish and Japanese cooking under one roof. Matzoh ball ramen, the lox bowl, and a wagyu pastrami sandwich.",
+      "good": [
+        "date"
+      ],
+      "price": 2
     },
     {
       "year": 2026,
@@ -592,7 +785,14 @@
       "grade": "A",
       "grade_date": "2025-04-01",
       "phone": "(212) 777-2017",
-      "book": "https://resy.com/cities/new-york-ny/venues/soda-club"
+      "book": "https://resy.com/cities/new-york-ny/venues/soda-club",
+      "blurb": "All-vegan pasta and Roman-style pizza in a velvet-chair room. The nori butter tagliatelle is the favorite.",
+      "good": [
+        "date",
+        "group",
+        "veg"
+      ],
+      "price": 2
     },
     {
       "year": 2026,
@@ -608,7 +808,13 @@
       "grade": "A",
       "grade_date": "2026-02-20",
       "phone": "(646) 542-1848",
-      "book": "https://resy.com/cities/new-york-ny/venues/speedy-romeo-bk"
+      "book": "https://resy.com/cities/new-york-ny/venues/speedy-romeo-bk",
+      "blurb": "Wood-fired pizza in an old auto shop. The St. Louis, with meats, pickled peppers and provel, is the one people talk about.",
+      "good": [
+        "group",
+        "quick"
+      ],
+      "price": 2
     },
     {
       "year": 2026,
@@ -624,7 +830,14 @@
       "grade": "A",
       "grade_date": "2025-11-07",
       "phone": "(781) 308-3287",
-      "book": "https://resy.com/cities/new-york-ny/venues/superiority-burger"
+      "book": "https://resy.com/cities/new-york-ny/venues/superiority-burger",
+      "blurb": "All-vegetarian diner. The burger made its name, but the beans with escarole and the ice cream are just as good a reason.",
+      "good": [
+        "quick",
+        "solo",
+        "veg"
+      ],
+      "price": 2
     },
     {
       "year": 2026,
@@ -640,7 +853,14 @@
       "grade": "A",
       "grade_date": "2025-12-03",
       "phone": "(631) 219-3324",
-      "book": "https://resy.com/cities/new-york-ny/venues/thai-diner"
+      "book": "https://resy.com/cities/new-york-ny/venues/thai-diner",
+      "blurb": "Thai food with a diner's soul. Khao soi, drunken dumplings, and Thai tea French toast at any hour of the day.",
+      "good": [
+        "group",
+        "quick",
+        "solo"
+      ],
+      "price": 2
     },
     {
       "year": 2026,
@@ -671,7 +891,13 @@
       "grade": "A",
       "grade_date": "2025-08-04",
       "phone": "(646) 692-9912",
-      "book": "https://resy.com/cities/new-york-ny/venues/tonchin-new-york"
+      "book": "https://resy.com/cities/new-york-ny/venues/tonchin-new-york",
+      "blurb": "Pork ramen with a rich but clean broth and springy house-made noodles. Add the ginger gyoza.",
+      "good": [
+        "quick",
+        "solo"
+      ],
+      "price": 1
     },
     {
       "year": 2026,
@@ -686,7 +912,13 @@
       ],
       "grade": "A",
       "grade_date": "2025-12-06",
-      "phone": "(915) 408-0578"
+      "phone": "(915) 408-0578",
+      "blurb": "Daytime counter for flour-tortilla burritos, from the team behind starred Corima. Get the burnt ends one and a cinnamon roll.",
+      "good": [
+        "quick",
+        "solo"
+      ],
+      "price": 2
     },
     {
       "year": 2026,
@@ -699,7 +931,13 @@
         40.73245,
         -73.9878
       ],
-      "book": "https://resy.com/cities/new-york-ny/venues/yellow-rose"
+      "book": "https://resy.com/cities/new-york-ny/venues/yellow-rose",
+      "blurb": "Tex-Mex on flour tortillas made daily. Barbacoa tacos, a skirt steak quesadilla and Texas sheet cake.",
+      "good": [
+        "group",
+        "quick"
+      ],
+      "price": 2
     },
     {
       "year": 2026,
@@ -712,7 +950,12 @@
         40.62775,
         -74.02333
       ],
-      "book": "https://resy.com/cities/new-york-ny/venues/yemenat"
+      "book": "https://resy.com/cities/new-york-ny/venues/yemenat",
+      "blurb": "Family-style Yemeni with huge plates. Braised lamb shoulder over golden rice is the one to share.",
+      "good": [
+        "group"
+      ],
+      "price": 1
     },
     {
       "year": 2026,
@@ -724,7 +967,12 @@
       "ll": [
         40.75867,
         -73.82907
-      ]
+      ],
+      "blurb": "Big Sichuan menu, fast kitchen. Dumplings in red chili sauce, numbing mapo tofu and fiery braised beef.",
+      "good": [
+        "group"
+      ],
+      "price": 2
     },
     {
       "year": 2026,
@@ -740,7 +988,12 @@
       "grade": "A",
       "grade_date": "2024-12-19",
       "phone": "(212) 861-1038",
-      "book": "https://tableagent.com/new-york-city/bohemian-spirit-restaurant/"
+      "book": "https://tableagent.com/new-york-city/bohemian-spirit-restaurant/",
+      "blurb": "Czech beer hall inside the old national hall. Grilled kielbasa, borscht with dill and a cold pilsner.",
+      "good": [
+        "group"
+      ],
+      "price": 2
     },
     {
       "year": 2026,
@@ -752,7 +1005,13 @@
       "ll": [
         40.73235,
         -73.98785
-      ]
+      ],
+      "blurb": "Vietnamese with fresh-baked banh mi and pho on homemade noodles. No reservations, so get in line before it opens.",
+      "good": [
+        "group",
+        "quick"
+      ],
+      "price": 2
     },
     {
       "year": 2026,
@@ -768,7 +1027,13 @@
       "grade": "A",
       "grade_date": "2024-10-26",
       "phone": "(347) 987-4225",
-      "book": "https://www.opentable.com/r/cafe-mars-bk-brooklyn"
+      "book": "https://www.opentable.com/r/cafe-mars-bk-brooklyn",
+      "blurb": "Offbeat Italian that's fun on purpose: negroni Jell-O, garlic knot monkey bread, and good pasta to follow.",
+      "good": [
+        "date",
+        "group"
+      ],
+      "price": 3
     },
     {
       "year": 2026,
@@ -780,7 +1045,13 @@
       "ll": [
         40.69704,
         -73.83692
-      ]
+      ],
+      "blurb": "Peruvian ceviche under the train tracks. Order the leche de tigre, served in a giant martini glass, and the pork tamal.",
+      "good": [
+        "quick",
+        "group"
+      ],
+      "price": 2
     },
     {
       "year": 2026,
@@ -793,7 +1064,12 @@
         40.74408,
         -73.92135
       ],
-      "book": "https://www.cardamomny.com/reservation.php"
+      "book": "https://www.cardamomny.com/reservation.php",
+      "blurb": "Quiet Indian spot with a Goan chef. The lamb vindaloo is sharp and vinegary rather than just hot.",
+      "good": [
+        "group"
+      ],
+      "price": 2
     },
     {
       "year": 2026,
@@ -809,7 +1085,12 @@
       "grade": "A",
       "grade_date": "2026-04-22",
       "phone": "(929) 693-6414",
-      "book": "https://www.opentable.com/restref/client/?rid=1308475&restref=1308475"
+      "book": "https://www.opentable.com/restref/client/?rid=1308475&restref=1308475",
+      "blurb": "Southern Thai, handy before a show. Grilled shrimp in coconut curry, garlic ribs and mango sticky rice.",
+      "good": [
+        "group"
+      ],
+      "price": 3
     },
     {
       "year": 2026,
@@ -825,7 +1106,12 @@
       "grade": "A",
       "grade_date": "2025-04-15",
       "phone": "(973) 727-7160",
-      "book": "https://www.sevenrooms.com/explore/dhamakanyc/reservations/create/search/"
+      "book": "https://www.sevenrooms.com/explore/dhamakanyc/reservations/create/search/",
+      "blurb": "Regional Indian cooking that doesn't hold back on heat. Goat belly, clay-pot mutton with whole garlic, and butter garlic crab.",
+      "good": [
+        "group"
+      ],
+      "price": 2
     },
     {
       "year": 2026,
@@ -840,7 +1126,13 @@
       ],
       "grade": "A",
       "grade_date": "2025-03-10",
-      "phone": "(212) 732-0796"
+      "phone": "(212) 732-0796",
+      "blurb": "Made-to-order dim sum, so no carts. Roast duck rice rolls and pan-fried pork dumplings. Book for weekends.",
+      "good": [
+        "group",
+        "quick"
+      ],
+      "price": 2
     },
     {
       "year": 2026,
@@ -869,7 +1161,13 @@
       ],
       "grade": "A",
       "grade_date": "2026-02-20",
-      "phone": "(347) 294-4644"
+      "phone": "(347) 294-4644",
+      "blurb": "Line up, order by weight, sit down. Brisket, pulled pork and enormous beef ribs.",
+      "good": [
+        "group",
+        "quick"
+      ],
+      "price": 2
     },
     {
       "year": 2026,
@@ -884,7 +1182,13 @@
       ],
       "grade": "A",
       "grade_date": "2025-04-17",
-      "phone": "(718) 255-6722"
+      "phone": "(718) 255-6722",
+      "blurb": "Gentle, everyday Sichuan. Wontons in sweet-spicy sauce and mapo tofu made with house tofu.",
+      "good": [
+        "group",
+        "quick"
+      ],
+      "price": 2
     },
     {
       "year": 2026,
@@ -913,7 +1217,14 @@
       ],
       "grade": "A",
       "grade_date": "2026-11-20",
-      "phone": "(212) 254-2246"
+      "phone": "(212) 254-2246",
+      "blurb": "Take a ticket, tip the cutter, get the pastrami on rye. Matzo ball soup and latkes if you have room. Don't lose the ticket.",
+      "good": [
+        "group",
+        "solo",
+        "quick"
+      ],
+      "price": 2
     },
     {
       "year": 2026,
@@ -942,7 +1253,13 @@
       ],
       "grade": "B",
       "grade_date": "2025-12-08",
-      "phone": "(917) 388-2555"
+      "phone": "(917) 388-2555",
+      "blurb": "Hand-pulled noodles and dumplings of every kind. Fast, cheap and always full.",
+      "good": [
+        "quick",
+        "solo"
+      ],
+      "price": 1
     },
     {
       "year": 2026,
@@ -958,7 +1275,13 @@
       "grade": "A",
       "grade_date": "2026-07-15",
       "phone": "(929) 800-7325",
-      "book": "https://www.opentable.com/r/la-dong-reservations-new-york"
+      "book": "https://www.opentable.com/r/la-dong-reservations-new-york",
+      "blurb": "Handsome Vietnamese from the Pranakhon team. The turmeric crepe with shrimp, and wagyu pho poured at the table.",
+      "good": [
+        "date",
+        "group"
+      ],
+      "price": 2
     },
     {
       "year": 2026,
@@ -973,7 +1296,12 @@
       ],
       "grade": "A",
       "grade_date": "2025-08-14",
-      "phone": "(917) 842-2955"
+      "phone": "(917) 842-2955",
+      "blurb": "Strip-mall Sichuan worth the trip. Wontons in red oil, crispy eggplant and beef in hot chili sauce.",
+      "good": [
+        "group"
+      ],
+      "price": 2
     },
     {
       "year": 2026,
@@ -988,7 +1316,12 @@
       ],
       "grade": "A",
       "grade_date": "2025-02-13",
-      "phone": "(917) 475-1183"
+      "phone": "(917) 475-1183",
+      "blurb": "Tiny, family-run Burmese. Flaky roti with potato curry and the chicken noodle salad.",
+      "good": [
+        "group"
+      ],
+      "price": 2
     },
     {
       "year": 2026,
@@ -1019,7 +1352,13 @@
       "grade": "A",
       "grade_date": "2026-04-27",
       "phone": "(212) 777-7773",
-      "book": "https://www.opentable.com/r/momofuku-noodle-bar-east-village-new-york-2"
+      "book": "https://www.opentable.com/r/momofuku-noodle-bar-east-village-new-york-2",
+      "blurb": "David Chang's noodle bar. Pork buns and springy noodles in ginger-scallion sauce, at a counter facing the kitchen.",
+      "good": [
+        "quick",
+        "solo"
+      ],
+      "price": 2
     },
     {
       "year": 2026,
@@ -1050,7 +1389,14 @@
       "grade": "A",
       "grade_date": "2026-04-29",
       "phone": "(917) 771-3180",
-      "book": "https://www.opentable.com/r/nami-nori-west-village-new-york"
+      "book": "https://www.opentable.com/r/nami-nori-west-village-new-york",
+      "blurb": "Open-style hand rolls made in front of you. The chef's set is the easy order, and there's a full vegan one too.",
+      "good": [
+        "date",
+        "solo",
+        "quick"
+      ],
+      "price": 1
     },
     {
       "year": 2026,
@@ -1065,7 +1411,13 @@
       ],
       "grade": "A",
       "grade_date": "2026-09-15",
-      "phone": "(212) 334-6701"
+      "phone": "(212) 334-6701",
+      "blurb": "Malaysian staples at fair prices. Coconut rice with curried chicken, wok-fried flat noodles, and sour, spicy laksa.",
+      "good": [
+        "group",
+        "quick"
+      ],
+      "price": 1
     },
     {
       "year": 2026,
@@ -1091,7 +1443,13 @@
       ],
       "grade": "A",
       "grade_date": "2026-12-22",
-      "phone": "(718) 433-9688"
+      "phone": "(718) 433-9688",
+      "blurb": "Tibetan beef momos, big and juicy, with hand-pulled noodles and a seriously hot sauce on the table.",
+      "good": [
+        "group",
+        "quick"
+      ],
+      "price": 2
     },
     {
       "year": 2026,
@@ -1106,7 +1464,13 @@
       ],
       "grade": "A",
       "grade_date": "2026-05-05",
-      "phone": "(718) 576-3866"
+      "phone": "(718) 576-3866",
+      "blurb": "Pierogi with classic and offbeat fillings, plus borscht and stuffed cabbage. Finish with the sweet cheese and raspberry ones.",
+      "good": [
+        "group",
+        "quick"
+      ],
+      "price": 2
     },
     {
       "year": 2026,
@@ -1119,7 +1483,13 @@
         40.71942,
         -73.99319
       ],
-      "book": "https://www.opentable.com/r/potluck-club-new-york"
+      "book": "https://www.opentable.com/r/potluck-club-new-york",
+      "blurb": "Cantonese American with a Hong Kong movie theme. Salt and pepper chicken with scallion biscuits, and XO fried rice.",
+      "good": [
+        "date",
+        "group"
+      ],
+      "price": 2
     },
     {
       "year": 2026,
@@ -1135,7 +1505,12 @@
       "grade": "A",
       "grade_date": "2024-10-31",
       "phone": "(212) 786-6789",
-      "book": "https://www.opentable.com/restref/client/?rid=1275997&restref=1275997"
+      "book": "https://www.opentable.com/restref/client/?rid=1275997&restref=1275997",
+      "blurb": "Loud two-story Thai hall. Crab fried rice, mussels in curry custard and lime-dressed pork jowl.",
+      "good": [
+        "group"
+      ],
+      "price": 3
     },
     {
       "year": 2026,
@@ -1171,7 +1546,13 @@
           ]
         }
       ],
-      "book": "https://www.opentable.com/r/robertas-pizza-reservations-brooklyn"
+      "book": "https://www.opentable.com/r/robertas-pizza-reservations-brooklyn",
+      "blurb": "The Brooklyn pizza that started a wave. The Original is the safe bet, but look at the vegetables and pasta too.",
+      "good": [
+        "group",
+        "quick"
+      ],
+      "price": 2
     },
     {
       "year": 2026,
@@ -1183,7 +1564,12 @@
       "ll": [
         40.74327,
         -73.88365
-      ]
+      ],
+      "blurb": "Long Thai menu in a cozy wood-paneled room. Go for the crispy catfish salad with mango and the leaf-wrapped starters.",
+      "good": [
+        "group"
+      ],
+      "price": 2
     },
     {
       "year": 2026,
@@ -1198,7 +1584,13 @@
       ],
       "grade": "B",
       "grade_date": "2026-05-11",
-      "phone": "(212) 533-6966"
+      "phone": "(212) 533-6966",
+      "blurb": "Buckwheat noodles, hot or cold, since 1996. Calm, quick, and a good bet when you don't have a reservation.",
+      "good": [
+        "quick",
+        "solo"
+      ],
+      "price": 1
     },
     {
       "year": 2026,
@@ -1213,7 +1605,13 @@
       ],
       "grade": "A",
       "grade_date": "2025-11-21",
-      "phone": "(914) 364-3624"
+      "phone": "(914) 364-3624",
+      "blurb": "Corn tortillas ground and pressed in house. Try the lamb belly barbacoa and every salsa they offer.",
+      "good": [
+        "date",
+        "group"
+      ],
+      "price": 2
     },
     {
       "year": 2026,
@@ -1236,7 +1634,13 @@
             -74.00064
           ]
         }
-      ]
+      ],
+      "blurb": "A few seats and very good tacos. Al pastor with pineapple, and the vampiro on a crisp, cheesy tortilla.",
+      "good": [
+        "quick",
+        "solo"
+      ],
+      "price": 1
     },
     {
       "year": 2026,
@@ -1252,7 +1656,13 @@
       "grade": "A",
       "grade_date": "2026-03-03",
       "phone": "(512) 947-2912",
-      "book": "https://www.opentable.com/r/tolo-reservations-new-york"
+      "book": "https://www.opentable.com/r/tolo-reservations-new-york",
+      "blurb": "Small Chinese spot with a big wine list. Beef shank with herbs, salt and pepper tofu, and a Sichuan \"carbonara\".",
+      "good": [
+        "date",
+        "group"
+      ],
+      "price": 2
     },
     {
       "year": 2026,
@@ -1267,7 +1677,12 @@
       ],
       "grade": "A",
       "grade_date": "2025-03-04",
-      "phone": "(718) 359-4583"
+      "phone": "(718) 359-4583",
+      "blurb": "No-frills Korean barbecue. Marinated short ribs on the table grill, then fried rice crisped in the same pan.",
+      "good": [
+        "group"
+      ],
+      "price": 2
     },
     {
       "year": 2026,
@@ -1283,7 +1698,13 @@
       "grade": "A",
       "grade_date": "2026-10-23",
       "phone": "(646) 476-4457",
-      "book": "https://resy.com/cities/new-york-ny/venues/una-pizza-napoletana"
+      "book": "https://resy.com/cities/new-york-ny/venues/una-pizza-napoletana",
+      "blurb": "Anthony Mangieri's Neapolitan pies, and little else. Airy crust, few toppings. Hard to book; go early to walk in.",
+      "good": [
+        "date",
+        "group"
+      ],
+      "price": 2
     },
     {
       "year": 2026,
@@ -1299,7 +1720,13 @@
       "grade": "A",
       "grade_date": "2024-05-17",
       "phone": "(347) 529-4974",
-      "book": "https://tables.toasttab.com/restaurants/658a4e41-40c0-4746-8959-4204f0c7d2ba/findTime"
+      "book": "https://tables.toasttab.com/restaurants/658a4e41-40c0-4746-8959-4204f0c7d2ba/findTime",
+      "blurb": "Thai with a sense of humor and a fried rice rated 12 chilies. The dry beef khao soi is the gentler choice.",
+      "good": [
+        "date",
+        "group"
+      ],
+      "price": 2
     },
     {
       "year": 2026,
@@ -1315,7 +1742,13 @@
       "grade": "A",
       "grade_date": "2025-02-06",
       "phone": "(347) 457-6010",
-      "book": "https://www.opentable.com/r/win-son-brooklyn"
+      "book": "https://www.opentable.com/r/win-son-brooklyn",
+      "blurb": "Taiwanese American. Clams in rice wine, lamb noodles with Sichuan pepper, and scallion pancakes with nearly everything.",
+      "good": [
+        "date",
+        "group"
+      ],
+      "price": 3
     },
     {
       "year": 2026,
@@ -1356,7 +1789,12 @@
       ],
       "grade": "B",
       "grade_date": "2025-11-24",
-      "phone": "(631) 526-1664"
+      "phone": "(631) 526-1664",
+      "blurb": "Fierce Isan Thai in a candy-colored room. Duck larb with fried skin, whole fried fish and hot pots.",
+      "good": [
+        "group"
+      ],
+      "price": 2
     }
   ],
   "past": [
@@ -1381,7 +1819,12 @@
         2024,
         2025
       ],
-      "book": "https://www.opentable.com/restref/client/?rid=488713&restref=488713"
+      "book": "https://www.opentable.com/restref/client/?rid=488713&restref=488713",
+      "blurb": "Shanghai cooking with strong starters. Pork and crab soup dumplings, juicy pan-fried buns and sausage fried rice.",
+      "good": [
+        "group"
+      ],
+      "price": 2
     },
     {
       "year": 2025,
@@ -1396,7 +1839,12 @@
       ],
       "years": [
         2025
-      ]
+      ],
+      "blurb": "Old-school Chinese American done with care. The egg roll, wonton soup, and beef and broccoli.",
+      "good": [
+        "group"
+      ],
+      "price": 2
     },
     {
       "year": 2025,
@@ -1415,7 +1863,13 @@
       "years": [
         2024,
         2025
-      ]
+      ],
+      "blurb": "Quiet, polished Cambodian. Chive dumplings, red curry noodles and a stuffed golden crepe to wrap in lettuce.",
+      "good": [
+        "date",
+        "group"
+      ],
+      "price": 1
     },
     {
       "year": 2023,
@@ -1434,7 +1888,12 @@
       "years": [
         2023
       ],
-      "book": "https://resy.com/cities/new-york-ny/venues/flora-nyc"
+      "book": "https://resy.com/cities/new-york-ny/venues/flora-nyc",
+      "blurb": "Sunny neighborhood Italian. Ricotta ravioli with bottarga and lemon, and a lemon cake from the Amalfi Coast.",
+      "good": [
+        "date"
+      ],
+      "price": 2
     },
     {
       "year": 2023,
@@ -1453,7 +1912,13 @@
       "years": [
         2023
       ],
-      "book": "https://resy.com/cities/new-york-ny/venues/kru"
+      "book": "https://resy.com/cities/new-york-ny/venues/kru",
+      "blurb": "Old Thai recipes with a modern hand. Sour, spicy beef shank soup and curry-rubbed fish in banana leaf.",
+      "good": [
+        "date",
+        "group"
+      ],
+      "price": 3
     },
     {
       "year": 2022,
@@ -1472,7 +1937,14 @@
       "years": [
         2021,
         2022
-      ]
+      ],
+      "blurb": "All-vegetarian Indian with no frills. The pastry-topped biryani, and paneer in a dark tomato and pepper curry.",
+      "good": [
+        "group",
+        "quick",
+        "veg"
+      ],
+      "price": 1
     },
     {
       "year": 2022,
@@ -1491,7 +1963,12 @@
       "years": [
         2021,
         2022
-      ]
+      ],
+      "blurb": "Homey corner taverna for Greek small plates and grilled seafood. Come with people to share.",
+      "good": [
+        "group"
+      ],
+      "price": 3
     },
     {
       "year": 2021,
@@ -1509,7 +1986,12 @@
       "phone": "(718) 460-9289",
       "years": [
         2021
-      ]
+      ],
+      "blurb": "Korean barbecue that Queens swears by. Pork belly grilled at your table, with a bubbling pot of steamed egg.",
+      "good": [
+        "group"
+      ],
+      "price": 2
     },
     {
       "year": 2021,
@@ -1528,7 +2010,12 @@
       "years": [
         2021
       ],
-      "book": "https://resy.com/cities/new-york-ny/venues/mars"
+      "book": "https://resy.com/cities/new-york-ny/venues/mars",
+      "blurb": "An oyster bar that feels like an old seaside tavern. Raw shellfish, steak frites and mussels on griddled toast.",
+      "good": [
+        "date"
+      ],
+      "price": 2
     },
     {
       "year": 2022,
@@ -1547,7 +2034,12 @@
       "years": [
         2021,
         2022
-      ]
+      ],
+      "blurb": "Easy to miss, worth finding. Cumin lamb, fish in black bean sauce and cold cucumbers with a numbing dressing.",
+      "good": [
+        "group"
+      ],
+      "price": 2
     },
     {
       "year": 2021,
@@ -1565,7 +2057,13 @@
       "phone": "(718) 878-6603",
       "years": [
         2021
-      ]
+      ],
+      "blurb": "Tiny room, serious spice, plus Taiwanese dishes. Cold chicken in chili sauce and cabbage two ways.",
+      "good": [
+        "group",
+        "quick"
+      ],
+      "price": 1
     },
     {
       "year": 2024,
@@ -1587,7 +2085,13 @@
       "grade": "A",
       "grade_date": "2026-09-03",
       "phone": "(929) 250-2875",
-      "book": "https://www.sevenrooms.com/explore/ammazzacaffe/reservations/create/search/"
+      "book": "https://www.sevenrooms.com/explore/ammazzacaffe/reservations/create/search/",
+      "blurb": "Roomy Italian with a garden. House-made pasta that changes with the season, and tiramisu.",
+      "good": [
+        "date",
+        "group"
+      ],
+      "price": 3
     },
     {
       "year": 2024,
@@ -1607,7 +2111,13 @@
       ],
       "grade": "B",
       "grade_date": "2024-09-27",
-      "phone": "(917) 673-1406"
+      "phone": "(917) 673-1406",
+      "blurb": "Korean fried chicken with a thin, crisp shell. Get the soy pepper glaze and the kimchi fried rice with an egg.",
+      "good": [
+        "group",
+        "quick"
+      ],
+      "price": 2
     },
     {
       "year": 2021,
@@ -1625,7 +2135,13 @@
       ],
       "grade": "A",
       "grade_date": "2025-12-23",
-      "phone": "(646) 719-1043"
+      "phone": "(646) 719-1043",
+      "blurb": "Neapolitan pizza near Broadway. The signature Montanara is lightly fried, then finished in the wood oven.",
+      "good": [
+        "group",
+        "quick"
+      ],
+      "price": 2
     },
     {
       "year": 2021,
@@ -1644,7 +2160,12 @@
       "grade": "B",
       "grade_date": "2025-11-05",
       "phone": "(718) 765-0098",
-      "book": "https://east-harbor-seafood-palace.com/reservations"
+      "book": "https://east-harbor-seafood-palace.com/reservations",
+      "blurb": "Big weekend dim sum hall with rolling carts. Shrimp dumplings, rice noodles and black bean ribs. Expect a wait.",
+      "good": [
+        "group"
+      ],
+      "price": 2
     },
     {
       "year": 2024,
@@ -1662,7 +2183,13 @@
       "ll": [
         40.64187,
         -74.07725
-      ]
+      ],
+      "blurb": "Grandmothers from around the world take turns cooking here, a short walk from the Staten Island Ferry. Check who's on tonight.",
+      "good": [
+        "date",
+        "group"
+      ],
+      "price": 2
     },
     {
       "year": 2022,
@@ -1682,7 +2209,12 @@
       "grade": "A",
       "grade_date": "2025-08-19",
       "phone": "(646) 450-5406",
-      "book": "https://resy.com/cities/new-york-ny/venues/forsythia"
+      "book": "https://resy.com/cities/new-york-ny/venues/forsythia",
+      "blurb": "Intimate, all about pasta. Short rib agnolotti, a proper carbonara, and fried cacio e pepe rice balls. They teach classes too.",
+      "good": [
+        "date"
+      ],
+      "price": 4
     },
     {
       "year": 2021,
@@ -1700,12 +2232,17 @@
       ],
       "readers": 1229,
       "wiki": "J.G. Melon",
-      "blurb": "J.G. Melon is an American restaurant established in 1972.",
+      "blurb": "The green-checked tablecloth burger bar. Burger, cottage fries, a cold beer. Go early.",
       "website": "https://jgmelon-nyc.com",
       "founded": 1972,
       "grade": "A",
       "grade_date": "2026-12-23",
-      "phone": "(212) 744-0585"
+      "phone": "(212) 744-0585",
+      "good": [
+        "quick",
+        "solo"
+      ],
+      "price": 1
     },
     {
       "year": 2022,
@@ -1722,7 +2259,14 @@
         40.73553,
         -73.99812
       ],
-      "book": "https://resy.com/cities/new-york-ny/venues/kubeh"
+      "book": "https://resy.com/cities/new-york-ny/venues/kubeh",
+      "blurb": "Middle Eastern dumplings rolled by hand, with meat or mushrooms. Try the Persian herb frittata and roasted eggplant too.",
+      "good": [
+        "date",
+        "group",
+        "veg"
+      ],
+      "price": 2
     },
     {
       "year": 2023,
@@ -1742,7 +2286,13 @@
       ],
       "grade": "A",
       "grade_date": "2026-08-01",
-      "phone": "(718) 852-7510"
+      "phone": "(718) 852-7510",
+      "blurb": "Montreal-style deli. House-smoked meat on rye with mustard, and poutine on the side.",
+      "good": [
+        "quick",
+        "solo"
+      ],
+      "price": 1
     },
     {
       "year": 2023,
@@ -1760,7 +2310,13 @@
         40.80156,
         -73.96071
       ],
-      "book": "https://tmt.spotapps.co/reservations?spot_id=10201"
+      "book": "https://tmt.spotapps.co/reservations?spot_id=10201",
+      "blurb": "Southern plates near Central Park's north end. Fried chicken, short ribs, candied yams and peach cobbler.",
+      "good": [
+        "group",
+        "quick"
+      ],
+      "price": 2
     },
     {
       "year": 2021,
@@ -1779,7 +2335,13 @@
       "grade": "A",
       "grade_date": "2026-01-16",
       "phone": "(718) 576-3360",
-      "book": "https://www.yelp.com/reservations/runner-and-stone-brooklyn"
+      "book": "https://www.yelp.com/reservations/runner-and-stone-brooklyn",
+      "blurb": "A bakery first, so the sandwiches win. Tuna melt on semolina, or cheddar on whole wheat milk bread.",
+      "good": [
+        "quick",
+        "solo"
+      ],
+      "price": 2
     },
     {
       "year": 2024,
@@ -1801,7 +2363,12 @@
       "grade": "A",
       "grade_date": "2026-01-16",
       "phone": "(347) 987-3710",
-      "book": "https://resy.com/cities/new-york-ny/venues/saint-julivert-fisherie"
+      "book": "https://resy.com/cities/new-york-ny/venues/saint-julivert-fisherie",
+      "blurb": "Small seafood room from the La Vara chefs. Tempura squash, fried hamachi, and wines from little-known growers.",
+      "good": [
+        "date"
+      ],
+      "price": 3
     },
     {
       "year": 2023,
@@ -1817,7 +2384,12 @@
       "ll": [
         40.80057,
         -73.96759
-      ]
+      ],
+      "blurb": "Long-running Sichuan favorite. Dumplings in chili oil, hot and sour noodles, and salt and pepper prawns.",
+      "good": [
+        "group"
+      ],
+      "price": 2
     },
     {
       "year": 2023,
@@ -1837,7 +2409,13 @@
       ],
       "grade": "A",
       "grade_date": "2025-02-25",
-      "phone": "(718) 295-1784"
+      "phone": "(718) 295-1784",
+      "blurb": "Red-checked tablecloths off Arthur Avenue. Read the blackboard, but the spaghetti with meatballs rarely misses.",
+      "good": [
+        "date",
+        "group"
+      ],
+      "price": 2
     },
     {
       "year": 2023,
@@ -1857,7 +2435,14 @@
       ],
       "grade": "A",
       "grade_date": "2026-03-28",
-      "phone": "(718) 383-8833"
+      "phone": "(718) 383-8833",
+      "blurb": "Wood-fired pizza, bread and vegetables. The menu changes daily and is kind to vegans.",
+      "good": [
+        "date",
+        "group",
+        "veg"
+      ],
+      "price": 2
     },
     {
       "year": 2023,
@@ -1878,7 +2463,12 @@
       "grade": "B",
       "grade_date": "2026-02-05",
       "phone": "(646) 422-7167",
-      "book": "https://resy.com/cities/new-york-ny/venues/amelie-upper-west-side"
+      "book": "https://resy.com/cities/new-york-ny/venues/amelie-upper-west-side",
+      "blurb": "The French bistro and wine bar you hope to find around the corner. Pistachio goat cheese, mussels, good-value wine.",
+      "good": [
+        "date"
+      ],
+      "price": 2
     },
     {
       "year": 2022,
@@ -1894,7 +2484,12 @@
         40.74804,
         -73.98721
       ],
-      "book": "https://www.opentable.com/r/antoya-reservations-new-york"
+      "book": "https://www.opentable.com/r/antoya-reservations-new-york",
+      "blurb": "Three floors of Korean barbecue with K-pop on. Order the house galbi, the egg soufflé and mung bean pancakes.",
+      "good": [
+        "group"
+      ],
+      "price": 2
     },
     {
       "year": 2022,
@@ -1914,7 +2509,13 @@
       "grade": "A",
       "grade_date": "2026-10-19",
       "phone": "(718) 489-9397",
-      "book": "https://www.opentable.com/restref/client/?rid=1185652&restref=1185652"
+      "book": "https://www.opentable.com/restref/client/?rid=1185652&restref=1185652",
+      "blurb": "A hip-hop restaurant that celebrates the Bronx, with vinyl on the walls. Fried green tomatoes and mojo chicken.",
+      "good": [
+        "date",
+        "group"
+      ],
+      "price": 2
     },
     {
       "year": 2022,
@@ -1933,7 +2534,13 @@
       ],
       "grade": "A",
       "grade_date": "2026-09-23",
-      "phone": "(718) 884-7378"
+      "phone": "(718) 884-7378",
+      "blurb": "Little Peruvian kitchen by Van Cortlandt Park. Get a mix of empanadas, yucca fries and a slice of flan.",
+      "good": [
+        "quick",
+        "solo"
+      ],
+      "price": 2
     },
     {
       "year": 2021,
@@ -1951,7 +2558,12 @@
       ],
       "grade": "B",
       "grade_date": "2025-01-16",
-      "phone": "(212) 941-1818"
+      "phone": "(212) 941-1818",
+      "blurb": "Nearly 30 kinds of congee in clay pots, from roast duck to crab. Get fried crullers for dipping, and bring everyone.",
+      "good": [
+        "group"
+      ],
+      "price": 2
     },
     {
       "year": 2022,
@@ -1970,7 +2582,12 @@
       ],
       "grade": "A",
       "grade_date": "2026-03-07",
-      "phone": "(718) 857-1833"
+      "phone": "(718) 857-1833",
+      "blurb": "Copper pots, candlelight and Sardinian cooking. Braised artichokes and pistachio-crusted lamb.",
+      "good": [
+        "date"
+      ],
+      "price": 2
     },
     {
       "year": 2023,
@@ -1988,7 +2605,13 @@
         40.72792,
         -74.00166
       ],
-      "book": "https://resy.com/cities/new-york-ny/venues/domodomo-new-york"
+      "book": "https://resy.com/cities/new-york-ny/venues/domodomo-new-york",
+      "blurb": "Sleek hand roll counter. A set of rolls is the way to go, with sweet-chili shrimp on Korean pear to start.",
+      "good": [
+        "date",
+        "solo"
+      ],
+      "price": 2
     },
     {
       "year": 2021,
@@ -2003,7 +2626,13 @@
       "ll": [
         40.82861,
         -73.87974
-      ]
+      ],
+      "blurb": "Cheerful Bronx taqueria. Tacos, cemitas and a thick pork gordita; egg sandwiches in the morning.",
+      "good": [
+        "quick",
+        "solo"
+      ],
+      "price": 1
     },
     {
       "year": 2023,
@@ -2024,7 +2653,12 @@
       "grade": "A",
       "grade_date": "2025-07-02",
       "phone": "(718) 409-3828",
-      "book": "https://www.enzosbronxrestaurant.com/reservations"
+      "book": "https://www.enzosbronxrestaurant.com/reservations",
+      "blurb": "Bronx Italian American for big tables. Spicy penne alla vodka and chicken scarpariello.",
+      "good": [
+        "group"
+      ],
+      "price": 2
     },
     {
       "year": 2023,
@@ -2045,7 +2679,13 @@
       "grade": "A",
       "grade_date": "2026-12-23",
       "phone": "(718) 389-0640",
-      "book": "https://resy.com/cities/new-york-ny/venues/glasserie"
+      "book": "https://resy.com/cities/new-york-ny/venues/glasserie",
+      "blurb": "Middle Eastern cooking in an old glass factory. The mezze feast covers the table and suits a group best.",
+      "good": [
+        "date",
+        "group"
+      ],
+      "price": 2
     },
     {
       "year": 2023,
@@ -2065,7 +2705,13 @@
       ],
       "grade": "B",
       "grade_date": "2025-05-08",
-      "phone": "(347) 406-5585"
+      "phone": "(347) 406-5585",
+      "blurb": "Warm Mexican kitchen with a patio. Chicken pozole, chilaquiles with pork, and a deep mole poblano.",
+      "good": [
+        "group",
+        "quick"
+      ],
+      "price": 2
     },
     {
       "year": 2022,
@@ -2084,7 +2730,13 @@
       ],
       "grade": "A",
       "grade_date": "2026-02-17",
-      "phone": "(718) 292-0235"
+      "phone": "(718) 292-0235",
+      "blurb": "Family-run Oaxacan known for its moles. Try the pumpkin seed one with ribs, then borrow a book from the shelf.",
+      "good": [
+        "quick",
+        "group"
+      ],
+      "price": 2
     },
     {
       "year": 2023,
@@ -2104,7 +2756,13 @@
       "grade": "A",
       "grade_date": "2026-05-02",
       "phone": "(347) 987-4244",
-      "book": "https://www.sevenrooms.com/explore/lefanfare/reservations/create/search/"
+      "book": "https://www.sevenrooms.com/explore/lefanfare/reservations/create/search/",
+      "blurb": "A jazz musician's Italian spot. Fresh pasta, carbonara especially, meatballs with lemon, and communal tables.",
+      "good": [
+        "date",
+        "group"
+      ],
+      "price": 2
     },
     {
       "year": 2022,
@@ -2123,7 +2781,12 @@
       ],
       "grade": "A",
       "grade_date": "2024-06-18",
-      "phone": "(929) 600-5965"
+      "phone": "(929) 600-5965",
+      "blurb": "Thai food in a mock movie theater, with action films on the wall. It's loud, and the spice is real.",
+      "good": [
+        "group"
+      ],
+      "price": 2
     },
     {
       "year": 2023,
@@ -2143,7 +2806,13 @@
       ],
       "grade": "A",
       "grade_date": "2026-12-10",
-      "phone": "(347) 498-1055"
+      "phone": "(347) 498-1055",
+      "blurb": "Bright Bronx corner spot. The crunchy tlayuda if they have it, lamb barbacoa tacos, and the fresh aguas frescas.",
+      "good": [
+        "group",
+        "quick"
+      ],
+      "price": 2
     },
     {
       "year": 2022,
@@ -2162,7 +2831,13 @@
       ],
       "grade": "A",
       "grade_date": "2026-04-08",
-      "phone": "(212) 965-0500"
+      "phone": "(212) 965-0500",
+      "blurb": "Paper-thin pizza from an old Staten Island family recipe. Order the classic or the vodka pie, plus a half portion of pasta.",
+      "good": [
+        "date",
+        "group"
+      ],
+      "price": 2
     },
     {
       "year": 2023,
@@ -2182,7 +2857,13 @@
       ],
       "grade": "A",
       "grade_date": "2026-02-10",
-      "phone": "(212) 933-4763"
+      "phone": "(212) 933-4763",
+      "blurb": "Tapas from Galicia, in Spain's northwest. Crisp croquetas, pork and greens soup, and something from the sea.",
+      "good": [
+        "date",
+        "group"
+      ],
+      "price": 2
     },
     {
       "year": 2025,
@@ -2203,7 +2884,13 @@
         2024,
         2025
       ],
-      "book": "https://resy.com/cities/new-york-ny/venues/c-as-in-charlie"
+      "book": "https://resy.com/cities/new-york-ny/venues/c-as-in-charlie",
+      "blurb": "Korean and Southern flavors on small plates. \"Seoul'sbury\" steak with gruyere grits, and banana pudding.",
+      "good": [
+        "date",
+        "group"
+      ],
+      "price": 2
     },
     {
       "year": 2025,
@@ -2225,7 +2912,13 @@
         2023,
         2024,
         2025
-      ]
+      ],
+      "blurb": "The tofu specialist of Koreatown. Bubbling soft tofu stew, or the tofu and pork belly stir-fry.",
+      "good": [
+        "group",
+        "quick"
+      ],
+      "price": 2
     },
     {
       "year": 2025,
@@ -2248,7 +2941,12 @@
         2024,
         2025
       ],
-      "book": "https://www.malaproject.com/reserve"
+      "book": "https://www.malaproject.com/reserve",
+      "blurb": "Build your own Sichuan dry pot: pick the meat, vegetables and heat. The dan dan noodles are a safe side.",
+      "good": [
+        "group"
+      ],
+      "price": 2
     },
     {
       "year": 2025,
@@ -2271,7 +2969,13 @@
         2024,
         2025
       ],
-      "book": "https://resy.com/cities/new-york-ny/venues/norma-murray-hill"
+      "book": "https://resy.com/cities/new-york-ny/venues/norma-murray-hill",
+      "blurb": "Sicilian specialties. Huge crisp arancini, baked ring pasta and a Trapani-style pizza.",
+      "good": [
+        "group",
+        "quick"
+      ],
+      "price": 2
     },
     {
       "year": 2025,
@@ -2293,7 +2997,12 @@
         2024,
         2025
       ],
-      "book": "https://resy.com/cities/new-york-ny/venues/sami-and-susu"
+      "book": "https://resy.com/cities/new-york-ny/venues/sami-and-susu",
+      "blurb": "Tiny Mediterranean spot with natural wine. Anything with lamb, especially the ragu over spätzle.",
+      "good": [
+        "date"
+      ],
+      "price": 2
     },
     {
       "year": 2025,
@@ -2316,7 +3025,12 @@
         2024,
         2025
       ],
-      "book": "https://resy.com/cities/new-york-ny/venues/tanoreen"
+      "book": "https://resy.com/cities/new-york-ny/venues/tanoreen",
+      "blurb": "Rawia Bishara's Palestinian home cooking in big portions. Lamb mansaf with yogurt, stuffed grape leaves, and the spreads.",
+      "good": [
+        "group"
+      ],
+      "price": 2
     },
     {
       "year": 2025,
@@ -2336,7 +3050,13 @@
         2024,
         2025
       ],
-      "book": "https://www.opentable.com/restref/client/?rid=1364308&restref=1364308"
+      "book": "https://www.opentable.com/restref/client/?rid=1364308&restref=1364308",
+      "blurb": "Regional Thai beyond the usual. Northern sausage spring rolls, khao soi and Phuket-style curry.",
+      "good": [
+        "date",
+        "group"
+      ],
+      "price": 2
     }
   ],
   "starred": [
@@ -2352,13 +3072,18 @@
         -73.98649
       ],
       "wiki": "Eleven Madison Park",
-      "blurb": "Eleven Madison Park is a fine dining restaurant located inside the Metropolitan Life North Building at 11 Madison Avenue in the Flatiron District of Manhattan, New…",
+      "blurb": "A grand, landmark room and a long tasting menu. Largely plant-based, with the honey-lavender duck back as an option.",
       "website": "http://www.elevenmadisonpark.com",
       "founded": 1998,
       "grade": "A",
       "grade_date": "2024-05-22",
       "phone": "(212) 889-0905",
-      "book": "https://resy.com/cities/new-york-ny/venues/eleven-madison-park"
+      "book": "https://resy.com/cities/new-york-ny/venues/eleven-madison-park",
+      "good": [
+        "date",
+        "veg"
+      ],
+      "price": 4
     },
     {
       "name": "Jungsik",
@@ -2372,11 +3097,15 @@
         -74.00912
       ],
       "wiki": "Jungsik",
-      "blurb": "Jungsik is a fine dining restaurant brand, with locations in Seoul and New York City.",
+      "blurb": "Korean fine dining with a French accent, and three stars. Luxurious sauces and a famous take on bibimbap.",
       "grade": "A",
       "grade_date": "2026-06-02",
       "phone": "(212) 219-0900",
-      "book": "https://www.exploretock.com/jungsik"
+      "book": "https://www.exploretock.com/jungsik",
+      "good": [
+        "date"
+      ],
+      "price": 4
     },
     {
       "name": "Le Bernardin",
@@ -2390,13 +3119,17 @@
         -73.98179
       ],
       "wiki": "Le Bernardin",
-      "blurb": "Le Bernardin is a three-Michelin star French seafood restaurant in Midtown Manhattan, New York City.",
+      "blurb": "Eric Ripert's temple to seafood, with three stars. The pounded tuna over foie gras toast is the classic. You don't have to do the long menu.",
       "website": "http://le-bernardin.com",
       "founded": 1972,
       "grade": "A",
       "grade_date": "2026-10-19",
       "phone": "(212) 554-1515",
-      "book": "https://resy.com/cities/new-york-ny/venues/le-bernardin"
+      "book": "https://resy.com/cities/new-york-ny/venues/le-bernardin",
+      "good": [
+        "date"
+      ],
+      "price": 4
     },
     {
       "name": "Per Se",
@@ -2410,13 +3143,17 @@
         -73.98318
       ],
       "wiki": "Per Se (restaurant)",
-      "blurb": "Per Se is a New American and French restaurant at The Shops at Columbus Circle, on the fourth floor of the Deutsche Bank Center at 10 Columbus Circle in Manhattan…",
+      "blurb": "Thomas Keller's special-occasion marathon above Central Park. \"Oysters and Pearls\" always opens the show.",
       "website": "http://www.perseny.com/",
       "founded": 2004,
       "grade": "A",
       "grade_date": "2026-10-22",
       "phone": "(212) 823-9335",
-      "book": "https://www.exploretock.com/perse"
+      "book": "https://www.exploretock.com/perse",
+      "good": [
+        "date"
+      ],
+      "price": 4
     },
     {
       "name": "Sushi Sho",
@@ -2430,11 +3167,15 @@
         -73.98102
       ],
       "wiki": "Sushi Sho",
-      "blurb": "Sushi Sho is a Michelin-starred Japanese restaurant in Midtown East, New York City near Bryant Park by chef Keiji Nakazawa.",
+      "blurb": "Three-star counter near the public library. Keiji Nakazawa's omakase leans on aged and fermented fish.",
       "grade": "A",
       "grade_date": "2026-07-30",
       "phone": "(646) 863-2023",
-      "book": "https://www.exploretock.com/sushi-sho-nyc"
+      "book": "https://www.exploretock.com/sushi-sho-nyc",
+      "good": [
+        "solo"
+      ],
+      "price": 4
     },
     {
       "name": "Aquavit",
@@ -2450,7 +3191,12 @@
       "grade": "A",
       "grade_date": "2025-11-13",
       "phone": "(212) 307-7311",
-      "book": "https://www.exploretock.com/aquavit"
+      "book": "https://www.exploretock.com/aquavit",
+      "blurb": "Refined Nordic tasting menus from Emma Bengtsson. Langoustine, halibut and desserts that are never too sweet.",
+      "good": [
+        "date"
+      ],
+      "price": 4
     },
     {
       "name": "Aska",
@@ -2464,11 +3210,15 @@
         -73.96647
       ],
       "wiki": "Aska (restaurant)",
-      "blurb": "Aska is a two Michelin-starred, Scandinavian restaurant in Williamsburg, Brooklyn, founded by Swedish chef Fredrik Berselius.",
+      "blurb": "Dark, moody Nordic tasting menu in Williamsburg. Foraged herbs, smoke, shellfish and an open kitchen to watch.",
       "grade": "A",
       "grade_date": "2026-04-17",
       "phone": "(917) 415-3265",
-      "book": "https://www.askanyc.com/reserve"
+      "book": "https://www.askanyc.com/reserve",
+      "good": [
+        "date"
+      ],
+      "price": 4
     },
     {
       "name": "Atera",
@@ -2482,11 +3232,16 @@
         -74.00566
       ],
       "wiki": "Atera (restaurant)",
-      "blurb": "Atera is a restaurant in the Tribeca East Historic District of New York City.",
+      "blurb": "Tasting menu at a roomy U-shaped counter, with a good soundtrack. Scallop, halibut and crab in precise, global dishes.",
       "grade": "A",
       "grade_date": "2024-11-22",
       "phone": "(847) 721-6605",
-      "book": "https://www.exploretock.com/atera"
+      "book": "https://www.exploretock.com/atera",
+      "good": [
+        "date",
+        "solo"
+      ],
+      "price": 4
     },
     {
       "name": "Atomix",
@@ -2500,11 +3255,16 @@
         -73.98286
       ],
       "wiki": "Atomix (restaurant)",
-      "blurb": "Atomix is a Korean fine dining restaurant in NoMad, New York City.",
+      "blurb": "Modern Korean at a downstairs counter, one of the hardest seats in the city. The menu changes; the storytelling doesn't.",
       "grade": "A",
       "grade_date": "2026-01-15",
       "phone": "(646) 696-8901",
-      "book": "https://www.exploretock.com/atomixnyc"
+      "book": "https://www.exploretock.com/atomixnyc",
+      "good": [
+        "date",
+        "solo"
+      ],
+      "price": 4
     },
     {
       "name": "Chef's Table at Brooklyn Fare",
@@ -2518,9 +3278,14 @@
         -73.99636
       ],
       "wiki": "Chef's Table at Brooklyn Fare",
-      "blurb": "Chef's Table at Brooklyn Fare is a restaurant in New York City.",
+      "blurb": "A walnut counter hidden at the back of a grocery store. A quick run of luxury bites, then big flavors like crisped duck.",
       "founded": 2009,
-      "book": "https://resy.com/cities/new-york-ny/venues/chefs-table-at-brooklyn-fare"
+      "book": "https://resy.com/cities/new-york-ny/venues/chefs-table-at-brooklyn-fare",
+      "good": [
+        "date",
+        "solo"
+      ],
+      "price": 4
     },
     {
       "name": "César",
@@ -2534,11 +3299,16 @@
         -74.0077
       ],
       "wiki": "César (restaurant)",
-      "blurb": "César is a Michelin-starred restaurant in the Hudson Square neighborhood of Manhattan, New York, serving primarily seafood.",
+      "blurb": "César Ramirez's downtown room for pristine seafood and sauces. Pick the counter if you like to watch.",
       "grade": "A",
       "grade_date": "2025-10-28",
       "phone": "(212) 220-5152",
-      "book": "https://resy.com/cities/new-york-ny/venues/cesar"
+      "book": "https://resy.com/cities/new-york-ny/venues/cesar",
+      "good": [
+        "date",
+        "solo"
+      ],
+      "price": 4
     },
     {
       "name": "Frevo",
@@ -2552,11 +3322,16 @@
         -73.99873
       ],
       "wiki": "Frevo (restaurant)",
-      "blurb": "Frevo is a restaurant in the Greenwich Village neighborhood of New York City.",
+      "blurb": "Behind an art gallery, an intimate chef's counter. Bold plates such as sea bass with yuzu kosho, and Comté with honey ice cream.",
       "grade": "A",
       "grade_date": "2026-01-20",
       "phone": "(917) 434-7450",
-      "book": "https://www.exploretock.com/frevo"
+      "book": "https://www.exploretock.com/frevo",
+      "good": [
+        "date",
+        "solo"
+      ],
+      "price": 4
     },
     {
       "name": "Gabriel Kreuther",
@@ -2570,11 +3345,15 @@
         -73.98268
       ],
       "wiki": "Gabriel Kreuther",
-      "blurb": "Gabriel Kreuther is a professional chef and restaurateur who initially worked in restaurants across France, Switzerland, and Germany before moving to the United…",
+      "blurb": "Alsatian luxury by Bryant Park. Warm kugelhopf, the smoked sturgeon and sauerkraut tart, and a cheese trolley.",
       "grade": "A",
       "grade_date": "2026-10-21",
       "phone": "(212) 257-5826",
-      "book": "https://resy.com/cities/new-york-ny/venues/gabriel-kreuther"
+      "book": "https://resy.com/cities/new-york-ny/venues/gabriel-kreuther",
+      "good": [
+        "date"
+      ],
+      "price": 4
     },
     {
       "name": "Jean-Georges",
@@ -2588,13 +3367,18 @@
         -73.98154
       ],
       "wiki": "Jean-Georges",
-      "blurb": "Jean-Georges is a two-Michelin-star restaurant at 1 Central Park West, on the lobby level of the Trump International Hotel and Tower, on the Upper West Side of…",
+      "blurb": "French technique, global flavors and park views. Choose the seasonal menu, the classics or a full vegetarian one.",
       "website": "http://www.jean-georges.com/",
       "founded": 1997,
       "grade": "A",
       "grade_date": "2026-04-09",
       "phone": "(212) 299-3900",
-      "book": "https://resy.com/cities/new-york-ny/venues/jean-georges"
+      "book": "https://resy.com/cities/new-york-ny/venues/jean-georges",
+      "good": [
+        "date",
+        "veg"
+      ],
+      "price": 4
     },
     {
       "name": "Joo Ok",
@@ -2608,11 +3392,15 @@
         -73.98693
       ],
       "wiki": "Joo Ok",
-      "blurb": "Joo Ok, also spelled Joo-Ok, is a Korean restaurant in Koreatown, Manhattan, New York City, United States.",
+      "blurb": "Take the freight elevator 16 floors up for a serene Korean tasting menu with skyline views. The perilla oil is made in house.",
       "grade": "A",
       "grade_date": "2026-01-21",
       "phone": "(646) 701-1556",
-      "book": "https://www.sevenrooms.com/explore/joook/reservations/create/search/"
+      "book": "https://www.sevenrooms.com/explore/joook/reservations/create/search/",
+      "good": [
+        "date"
+      ],
+      "price": 4
     },
     {
       "name": "Masa",
@@ -2626,13 +3414,17 @@
         -73.98318
       ],
       "wiki": "Masa (restaurant)",
-      "blurb": "Masa (雅) is a Japanese and sushi restaurant in the Shops at Columbus Circle, on the fourth floor of the Deutsche Bank Center at 10 Columbus Circle, in Manhattan…",
+      "blurb": "The city's most famous sushi splurge. Truffles, caviar and foie gras alongside flawless fish at a hinoki counter.",
       "website": "http://masanyc.com",
       "founded": 2004,
       "grade": "A",
       "grade_date": "2025-07-23",
       "phone": "(212) 823-9828",
-      "book": "https://www.exploretock.com/masa"
+      "book": "https://www.exploretock.com/masa",
+      "good": [
+        "solo"
+      ],
+      "price": 4
     },
     {
       "name": "Odo",
@@ -2646,12 +3438,17 @@
         -73.99216
       ],
       "wiki": "Odo (restaurant)",
-      "blurb": "Odo is a Japanese restaurant in the Flatiron District of Manhattan in New York City led by head chef Hiroki Odo.",
+      "blurb": "Kaiseki at a hidden counter behind a cocktail bar. Seasonal soups, house-made soba and a warm mood.",
       "website": "https://www.odo.nyc/",
       "grade": "A",
       "grade_date": "2026-01-06",
       "phone": "(917) 579-7290",
-      "book": "https://www.exploretock.com/odo-new-york"
+      "book": "https://www.exploretock.com/odo-new-york",
+      "good": [
+        "date",
+        "solo"
+      ],
+      "price": 4
     },
     {
       "name": "Saga",
@@ -2665,11 +3462,15 @@
         -74.00775
       ],
       "wiki": "Saga (restaurant)",
-      "blurb": "Saga is a restaurant in New York City located on the 63rd floor at 70 Pine Street in the Financial District.",
+      "blurb": "Sweeping views from a Financial District tower. A French-rooted menu strong on seafood, ending with Moroccan tea.",
       "grade": "A",
       "grade_date": "2024-10-24",
       "phone": "(212) 339-3963",
-      "book": "https://resy.com/cities/new-york-ny/venues/saga-ny"
+      "book": "https://resy.com/cities/new-york-ny/venues/saga-ny",
+      "good": [
+        "date"
+      ],
+      "price": 4
     },
     {
       "name": "Sushi Noz",
@@ -2683,12 +3484,16 @@
         -73.95812
       ],
       "wiki": "Sushi Noz",
-      "blurb": "Sushi Noz is a Japanese restaurant located in the Upper East Side neighborhood in New York City.",
+      "blurb": "Edo-style sushi at a 200-year-old wood counter. Much of the fish is aged in house. Ask for Chef Noz's own seats.",
       "website": "https://www.sushinoz.com/",
       "grade": "A",
       "grade_date": "2026-06-01",
       "phone": "(917) 338-1792",
-      "book": "https://www.sevenrooms.com/explore/sushinoznyc/reservations/create/search/"
+      "book": "https://www.sevenrooms.com/explore/sushinoznyc/reservations/create/search/",
+      "good": [
+        "solo"
+      ],
+      "price": 4
     },
     {
       "name": "The Modern",
@@ -2702,11 +3507,15 @@
         -73.97701
       ],
       "wiki": "The Modern (restaurant)",
-      "blurb": "The Modern is a fine-dining restaurant owned and operated by Danny Meyer 's Union Square Hospitality Group.",
+      "blurb": "Looking onto MoMA's sculpture garden. The caviar-topped \"eggs on eggs on eggs\" is the dish to know.",
       "grade": "A",
       "grade_date": "2024-07-09",
       "phone": "(212) 333-1220",
-      "book": "https://www.opentable.com/r/the-modern-dining-room"
+      "book": "https://www.opentable.com/r/the-modern-dining-room",
+      "good": [
+        "date"
+      ],
+      "price": 4
     },
     {
       "name": "63 Clinton",
@@ -2720,11 +3529,15 @@
         -73.98512
       ],
       "wiki": "63 Clinton",
-      "blurb": "63 Clinton is a restaurant in New York City on the Lower East Side.",
+      "blurb": "A relaxed tasting menu with a sense of fun. The breakfast taco with trout roe is the hit.",
       "grade": "A",
       "grade_date": "2026-03-24",
       "phone": "(520) 247-9894",
-      "book": "https://resy.com/cities/new-york-ny/venues/sixty-three-clinton"
+      "book": "https://resy.com/cities/new-york-ny/venues/sixty-three-clinton",
+      "good": [
+        "date"
+      ],
+      "price": 4
     },
     {
       "name": "Arthur",
@@ -2738,8 +3551,12 @@
         -73.95732
       ],
       "wiki": "Arthur (restaurant)",
-      "blurb": "Arthur, stylized as arthur, is a Michelin-starred French restaurant in Greenpoint, Brooklyn, New York.",
-      "book": "https://resy.com/cities/new-york-ny/venues/arthur-ny"
+      "blurb": "French bistro behind an old laundromat sign. Escargot and tuna to share, then strip steak or tilefish.",
+      "book": "https://resy.com/cities/new-york-ny/venues/arthur-ny",
+      "good": [
+        "date"
+      ],
+      "price": 3
     },
     {
       "name": "Bar Miller",
@@ -2753,11 +3570,15 @@
         -73.98083
       ],
       "wiki": "Bar Miller",
-      "blurb": "Bar Miller is a Michelin-starred Japanese restaurant located in the neighborhood of Alphabet City across from Tompkins Square Park in New York City.",
+      "blurb": "A few seats, bright colors, and sushi made with North American fish and New York rice. Fun, and serious about sourcing.",
       "grade": "A",
       "grade_date": "2025-07-09",
       "phone": "(347) 909-2698",
-      "book": "https://www.opentable.com/restref/client/?rid=1363933&restref=1363933"
+      "book": "https://www.opentable.com/restref/client/?rid=1363933&restref=1363933",
+      "good": [
+        "solo"
+      ],
+      "price": 4
     },
     {
       "name": "Bridges",
@@ -2771,8 +3592,12 @@
         -73.99807
       ],
       "wiki": "Bridges (restaurant)",
-      "blurb": "Bridges is a Michelin-starred restaurant located at Chatham Square in the Chinatown neighborhood of Manhattan in New York City.",
-      "book": "https://resy.com/cities/new-york-ny/venues/bridges"
+      "blurb": "Relaxed Chinatown room with daring food. Cured tuna with mushrooms and dates, and a Comté custard tart with morels.",
+      "book": "https://resy.com/cities/new-york-ny/venues/bridges",
+      "good": [
+        "date"
+      ],
+      "price": 3
     },
     {
       "name": "bōm",
@@ -2786,8 +3611,13 @@
         -73.99225
       ],
       "wiki": "Bōm (restaurant)",
-      "blurb": "Bōm is a Korean restaurant in the Flatiron District of Manhattan in New York City.",
-      "book": "https://www.opentable.com/r/bom-new-york"
+      "blurb": "Korean beef tasting menu cooked on grills in the marble counter. It ends with rice, soup and banchan.",
+      "book": "https://www.opentable.com/r/bom-new-york",
+      "good": [
+        "date",
+        "solo"
+      ],
+      "price": 4
     },
     {
       "name": "Café Boulud",
@@ -2801,12 +3631,17 @@
         -73.96751
       ],
       "wiki": "Café Boulud",
-      "blurb": "Café Boulud, stylized as Café Boulud at Maison BARNES, is a French restaurant located at 100 East 63rd Street on the Upper East Side in Manhattan, in New York City.",
+      "blurb": "Daniel Boulud's Art Deco room. Pick from classic French, seasonal, vegetarian or travel-inspired menus.",
       "founded": 1998,
       "grade": "A",
       "grade_date": "2026-10-27",
       "phone": "(646) 519-7096",
-      "book": "https://resy.com/cities/new-york-ny/venues/cafe-boulud-at-maison-barnes"
+      "book": "https://resy.com/cities/new-york-ny/venues/cafe-boulud-at-maison-barnes",
+      "good": [
+        "date",
+        "veg"
+      ],
+      "price": 4
     },
     {
       "name": "Casa Mono",
@@ -2820,11 +3655,16 @@
         -73.98703
       ],
       "wiki": "Casa Mono",
-      "blurb": "Casa Mono is a restaurant in New York City in Gramercy Park, Manhattan.",
+      "blurb": "Close-set Spanish tapas bar. Creamy eggs with uni, confit goat, and a long list of Spanish wine.",
       "grade": "A",
       "grade_date": "2026-02-25",
       "phone": "(212) 253-2773",
-      "book": "https://www.opentable.com/r/casa-mono-new-york"
+      "book": "https://www.opentable.com/r/casa-mono-new-york",
+      "good": [
+        "date",
+        "solo"
+      ],
+      "price": 3
     },
     {
       "name": "Corima",
@@ -2838,11 +3678,16 @@
         -73.99312
       ],
       "wiki": "Corima (restaurant)",
-      "blurb": "Corima, or lit.'circle of giving' in Tarahumara, is a Michelin-starred restaurant in New York City, on the border between the Lower East Side and Chinatown serving…",
+      "blurb": "Bold modern Mexican. Order the sourdough tortilla with recado negro butter, at the counter or à la carte in the dining room.",
       "grade": "A",
       "grade_date": "2025-11-06",
       "phone": "(915) 408-0578",
-      "book": "https://resy.com/cities/new-york-ny/venues/corima"
+      "book": "https://resy.com/cities/new-york-ny/venues/corima",
+      "good": [
+        "date",
+        "solo"
+      ],
+      "price": 4
     },
     {
       "name": "Cote",
@@ -2856,12 +3701,17 @@
         -73.99143
       ],
       "wiki": "Cote (restaurant)",
-      "blurb": "COTE Korean Steakhouse is a Korean barbecue restaurant owned and operated by Korean-American restaurateur Simon Kim.",
+      "blurb": "Korean barbecue meets American steakhouse. First time? Get the Butcher's Feast, grilled at your table.",
       "website": "https://www.cotenyc.com",
       "grade": "A",
       "grade_date": "2025-11-26",
       "phone": "(212) 401-7886",
-      "book": "https://resy.com/cities/new-york-ny/venues/cote-nyc"
+      "book": "https://resy.com/cities/new-york-ny/venues/cote-nyc",
+      "good": [
+        "date",
+        "group"
+      ],
+      "price": 4
     },
     {
       "name": "Crown Shy",
@@ -2875,11 +3725,16 @@
         -74.00775
       ],
       "wiki": "Crown Shy",
-      "blurb": "Crown Shy is a restaurant in New York City, New York in the Financial District.",
+      "blurb": "Soaring Art Deco room, easy mood. Gruyère fritters, short rib and sticky toffee pudding. One of the simpler starred places to enjoy.",
       "grade": "A",
       "grade_date": "2026-10-27",
       "phone": "(212) 517-1932",
-      "book": "https://resy.com/cities/new-york-ny/venues/crown-shy"
+      "book": "https://resy.com/cities/new-york-ny/venues/crown-shy",
+      "good": [
+        "date",
+        "group"
+      ],
+      "price": 3
     },
     {
       "name": "Cynthia",
@@ -2893,8 +3748,12 @@
         -74.00304
       ],
       "wiki": "Cynthia (restaurant)",
-      "blurb": "Cynthia is a Michelin-starred restaurant in the West Village in Manhattan, New York City.",
-      "book": "https://resy.com/cities/new-york-ny/venues/cynthia"
+      "blurb": "Small, personal West Village restaurant with a no-waste kitchen. The menu follows the farms.",
+      "book": "https://resy.com/cities/new-york-ny/venues/cynthia",
+      "good": [
+        "date"
+      ],
+      "price": 4
     },
     {
       "name": "Daniel",
@@ -2908,12 +3767,16 @@
         -73.96767
       ],
       "wiki": "Daniel (restaurant)",
-      "blurb": "Daniel is a New French restaurant located at 60 East 65th Street, on the Upper East Side in Manhattan, in New York City.",
+      "blurb": "The classic dress-up French dinner, going for more than 30 years. Polished service, tasting menus, big celebrations.",
       "founded": 1993,
       "grade": "A",
       "grade_date": "2025-05-06",
       "phone": "(212) 288-0033",
-      "book": "https://resy.com/cities/new-york-ny/venues/daniel"
+      "book": "https://resy.com/cities/new-york-ny/venues/daniel",
+      "good": [
+        "date"
+      ],
+      "price": 4
     },
     {
       "name": "Dirt Candy",
@@ -2927,13 +3790,18 @@
         -73.99062
       ],
       "wiki": "Dirt Candy",
-      "blurb": "Dirt Candy is a vegetarian restaurant on the Lower East Side of Manhattan in New York City.",
+      "blurb": "All vegetables, all invention. One tasting menu that turns familiar plants into something new.",
       "website": "http://www.dirtcandynyc.com/",
       "founded": 2008,
       "grade": "A",
       "grade_date": "2025-11-12",
       "phone": "(212) 228-7732",
-      "book": "https://resy.com/cities/new-york-ny/venues/dirt-candy"
+      "book": "https://resy.com/cities/new-york-ny/venues/dirt-candy",
+      "good": [
+        "date",
+        "veg"
+      ],
+      "price": 4
     },
     {
       "name": "Essential by Christophe",
@@ -2947,11 +3815,15 @@
         -73.97663
       ],
       "wiki": "Essential by Christophe",
-      "blurb": "Essential by Christophe is a French restaurant located in the Upper West Side neighborhood in New York City, United States.",
+      "blurb": "Quiet, elegant French on the Upper West Side. Prawns, black sea bass and a bright orange soufflé.",
       "grade": "A",
       "grade_date": "2025-04-09",
       "phone": "(646) 478-7928",
-      "book": "https://www.opentable.com/restref/client/?rid=1296886&restref=1296886"
+      "book": "https://www.opentable.com/restref/client/?rid=1296886&restref=1296886",
+      "good": [
+        "date"
+      ],
+      "price": 4
     },
     {
       "name": "Estela",
@@ -2965,8 +3837,12 @@
         -73.99478
       ],
       "wiki": "Estela (restaurant)",
-      "blurb": "Estela is a restaurant located in Lower Manhattan, New York City.",
-      "book": "https://www.opentable.com/r/estela"
+      "blurb": "Small plates that chefs copy. Ricotta dumplings with mushrooms and black rice with squid are the ones to get.",
+      "book": "https://www.opentable.com/r/estela",
+      "good": [
+        "date"
+      ],
+      "price": 4
     },
     {
       "name": "Family Meal at Blue Hill",
@@ -2979,7 +3855,13 @@
         40.73212,
         -73.99961
       ],
-      "book": "https://resy.com/cities/new-york-ny/venues/family-meal-at-blue-hill"
+      "book": "https://resy.com/cities/new-york-ny/venues/family-meal-at-blue-hill",
+      "blurb": "Dan Barber's farm cooking, served family-style. One set menu, mostly vegetables from upstate.",
+      "good": [
+        "date",
+        "group"
+      ],
+      "price": 4
     },
     {
       "name": "Francie",
@@ -2993,11 +3875,16 @@
         -73.96411
       ],
       "wiki": "Francie (restaurant)",
-      "blurb": "Francie is a French and Italian cuisine inspired Michelin-starred restaurant in Williamsburg, Brooklyn, New York.",
+      "blurb": "Brooklyn brasserie in a handsome limestone building. Pasta first, then the whole roast duck carved for the table.",
       "grade": "A",
       "grade_date": "2026-08-15",
       "phone": "(718) 218-7572",
-      "book": "https://resy.com/cities/new-york-ny/venues/francie"
+      "book": "https://resy.com/cities/new-york-ny/venues/francie",
+      "good": [
+        "date",
+        "group"
+      ],
+      "price": 4
     },
     {
       "name": "Gramercy Tavern",
@@ -3011,13 +3898,19 @@
         -73.98842
       ],
       "wiki": "Gramercy Tavern",
-      "blurb": "Gramercy Tavern is a New American restaurant located at 42 East 20th Street, in the Flatiron District in Manhattan, New York City.",
+      "blurb": "A New York standard. The front Tavern is relaxed and takes walk-ins; the back dining room is the full event.",
       "website": "http://www.gramercytavern.com/",
       "founded": 1994,
       "grade": "A",
       "grade_date": "2026-02-18",
       "phone": "(212) 477-0777",
-      "book": "https://www.opentable.com/r/gramercy-tavern-reservations-new-york"
+      "book": "https://www.opentable.com/r/gramercy-tavern-reservations-new-york",
+      "good": [
+        "date",
+        "group",
+        "solo"
+      ],
+      "price": 4
     },
     {
       "name": "Huso",
@@ -3031,11 +3924,15 @@
         -74.01044
       ],
       "wiki": "Huso (restaurant)",
-      "blurb": "Huso is a Michelin-starred restaurant located on Greenwich Street in the TriBeCa neighborhood of Lower Manhattan in New York City.",
+      "blurb": "A tasting menu hidden behind a Tribeca caviar shop. Careful sauces, and caviar used with purpose.",
       "grade": "A",
       "grade_date": "2026-04-23",
       "phone": "(561) 212-7799",
-      "book": "https://resy.com/cities/new-york-ny/venues/huso-nyc"
+      "book": "https://resy.com/cities/new-york-ny/venues/huso-nyc",
+      "good": [
+        "date"
+      ],
+      "price": 4
     },
     {
       "name": "I Cavallini",
@@ -3049,11 +3946,16 @@
         -73.95786
       ],
       "wiki": "I Cavallini",
-      "blurb": "I Cavallini is a Michelin-starred Italian restaurant in New York City.",
+      "blurb": "Italian from the Four Horsemen team, across the street from it. Handmade pasta and a feather-light tiramisu. Bar seats for early birds.",
       "grade": "A",
       "grade_date": "2026-09-24",
       "phone": "(501) 804-2840",
-      "book": "https://resy.com/cities/new-york-ny/venues/i-cavallini"
+      "book": "https://resy.com/cities/new-york-ny/venues/i-cavallini",
+      "good": [
+        "date",
+        "group"
+      ],
+      "price": 3
     },
     {
       "name": "Jeju Noodle Bar",
@@ -3067,11 +3969,16 @@
         -74.00723
       ],
       "wiki": "Jeju Noodle Bar",
-      "blurb": "Jeju Noodle Bar is a Korean restaurant in New York City.",
+      "blurb": "Starred Korean ramyun. The spicy pork broth bowl, the amberjack salad and the fatty tuna wraps. Sit at the counter.",
       "grade": "A",
       "grade_date": "2026-03-19",
       "phone": "(646) 666-0947",
-      "book": "https://resy.com/cities/new-york-ny/venues/jeju-noodle-bar"
+      "book": "https://resy.com/cities/new-york-ny/venues/jeju-noodle-bar",
+      "good": [
+        "date",
+        "solo"
+      ],
+      "price": 3
     },
     {
       "name": "Jua",
@@ -3085,11 +3992,15 @@
         -73.98783
       ],
       "wiki": "Jua (restaurant)",
-      "blurb": "Jua is a Korean restaurant in the Flatiron District of Manhattan in New York City.",
+      "blurb": "Korean tasting menu cooked over wood. Spicy chilled fish, dry-aged meats and a room that smells of the fire.",
       "grade": "A",
       "grade_date": "2026-05-12",
       "phone": "(646) 590-5982",
-      "book": "https://resy.com/cities/new-york-ny/venues/jua"
+      "book": "https://resy.com/cities/new-york-ny/venues/jua",
+      "good": [
+        "date"
+      ],
+      "price": 4
     },
     {
       "name": "Jōji",
@@ -3103,11 +4014,15 @@
         -73.97855
       ],
       "wiki": "Jōji (restaurant)",
-      "blurb": "Jōji is a Michelin-starred Japanese restaurant in New York City.",
+      "blurb": "Relaxed but lavish sushi by Grand Central. Lots of tuna, uni and caviar, and a perfect slice of melon to finish.",
       "grade": "A",
       "grade_date": "2025-06-18",
       "phone": "(212) 597-9025",
-      "book": "https://resy.com/cities/new-york-ny/venues/joji"
+      "book": "https://resy.com/cities/new-york-ny/venues/joji",
+      "good": [
+        "solo"
+      ],
+      "price": 4
     },
     {
       "name": "Kochi",
@@ -3121,8 +4036,13 @@
         -73.99343
       ],
       "wiki": "Kochi (restaurant)",
-      "blurb": "Kochi (Korean: 꼬치) is a Korean restaurant in New York City located in Hell's Kitchen.",
-      "book": "https://www.opentable.com/r/kochi-reservations-new-york"
+      "blurb": "A brisk Korean tasting menu built around skewers. Less formal than most starred menus.",
+      "book": "https://www.opentable.com/r/kochi-reservations-new-york",
+      "good": [
+        "date",
+        "solo"
+      ],
+      "price": 4
     },
     {
       "name": "Kosaka",
@@ -3136,12 +4056,17 @@
         -74.00145
       ],
       "wiki": "Kosaka (restaurant)",
-      "blurb": "Kosaka is a Japanese restaurant in New York City.",
+      "blurb": "Calm 12-seat sushi counter with quiet flourishes, like a shiso leaf tucked under the fish. There are tables too.",
       "website": "https://www.kosakanyc.com/",
       "grade": "A",
       "grade_date": "2026-01-20",
       "phone": "(212) 727-1709",
-      "book": "https://www.opentable.com/r/kosaka-reservations-new-york-city"
+      "book": "https://www.opentable.com/r/kosaka-reservations-new-york-city",
+      "good": [
+        "date",
+        "solo"
+      ],
+      "price": 4
     },
     {
       "name": "L'Abeille",
@@ -3155,12 +4080,16 @@
         -74.01009
       ],
       "wiki": "L'Abeille",
-      "blurb": "L'Abeille is a Michelin-starred restaurant in New York City.",
+      "blurb": "French cooking with a Japanese touch in velvet booths. Dover sole in seaweed butter is typical of the style.",
       "website": "https://www.labeille.nyc/menus",
       "grade": "A",
       "grade_date": "2025-07-23",
       "phone": "(212) 542-3898",
-      "book": "https://www.opentable.com/restref/client/?rid=1238458&restref=1238458"
+      "book": "https://www.opentable.com/restref/client/?rid=1238458&restref=1238458",
+      "good": [
+        "date"
+      ],
+      "price": 4
     },
     {
       "name": "Le Pavillon",
@@ -3174,12 +4103,17 @@
         -73.97855
       ],
       "wiki": "Le Pavillon (Daniel Boulud restaurant)",
-      "blurb": "Le Pavillon is a restaurant in Midtown Manhattan, New York City.",
+      "blurb": "Daniel Boulud next to Grand Central, all glass and greenery. Seafood and vegetables lead; the bar is a good way in.",
       "website": "https://lepavillonnyc.com/",
       "grade": "A",
       "grade_date": "2026-05-28",
       "phone": "(646) 519-7096",
-      "book": "https://resy.com/cities/new-york-ny/venues/le-pavillon"
+      "book": "https://resy.com/cities/new-york-ny/venues/le-pavillon",
+      "good": [
+        "date",
+        "veg"
+      ],
+      "price": 4
     },
     {
       "name": "Manhatta",
@@ -3193,11 +4127,16 @@
         -74.00898
       ],
       "wiki": "Manhatta (restaurant)",
-      "blurb": "Manhatta is a Michelin-starred restaurant in New York City, located on the 60th floor of 28 Liberty Street in the Financial District of Manhattan.",
+      "blurb": "Sixty floors up in the Financial District. A choose-your-own tasting menu, with the view doing half the work.",
       "grade": "A",
       "grade_date": "2026-08-25",
       "phone": "(212) 230-5788",
-      "book": "https://www.opentable.com/r/manhatta-new-york"
+      "book": "https://www.opentable.com/r/manhatta-new-york",
+      "good": [
+        "date",
+        "group"
+      ],
+      "price": 4
     },
     {
       "name": "Mari",
@@ -3211,11 +4150,16 @@
         -73.99067
       ],
       "wiki": "Mari (restaurant)",
-      "blurb": "Mari is a Korean restaurant in New York City.",
+      "blurb": "A tasting menu of Korean hand rolls, made in front of you. Salmon, mackerel, mushrooms and more.",
       "grade": "A",
       "grade_date": "2024-10-09",
       "phone": "(201) 674-1349",
-      "book": "https://www.opentable.com/r/mari-reservations-new-york"
+      "book": "https://www.opentable.com/r/mari-reservations-new-york",
+      "good": [
+        "date",
+        "solo"
+      ],
+      "price": 4
     },
     {
       "name": "Meju",
@@ -3229,11 +4173,15 @@
         -73.9553
       ],
       "wiki": "Meju (restaurant)",
-      "blurb": "Meju is a Korean restaurant in Long Island City, Queens, New York.",
+      "blurb": "Hooni Kim's little counter behind a banchan shop, all about fermentation. You'll taste soy sauces aged for years.",
       "grade": "A",
       "grade_date": "2025-12-22",
       "phone": "(718) 806-1636",
-      "book": "https://resy.com/cities/new-york-ny/venues/meju"
+      "book": "https://resy.com/cities/new-york-ny/venues/meju",
+      "good": [
+        "solo"
+      ],
+      "price": 4
     },
     {
       "name": "Muku",
@@ -3247,8 +4195,12 @@
         -74.01009
       ],
       "wiki": "Muku (restaurant)",
-      "blurb": "Muku is a Michelin-starred restaurant located on Greenwich Street in the TriBeCa neighborhood of Lower Manhattan in New York City.",
-      "book": "https://www.opentable.com/restref/client/?rid=1311958&restref=1311958"
+      "blurb": "Tight counter, seasonal kaiseki. Soba from the chef's home region is always on, and the sake list is excellent.",
+      "book": "https://www.opentable.com/restref/client/?rid=1311958&restref=1311958",
+      "good": [
+        "solo"
+      ],
+      "price": 4
     },
     {
       "name": "Noda",
@@ -3262,12 +4214,17 @@
         -73.99311
       ],
       "wiki": "Noda (restaurant)",
-      "blurb": "Noda is a Japanese restaurant in the Flatiron District of Manhattan in New York City.",
+      "blurb": "Eight seats behind a cocktail bar. Measured, precise sushi with vintage Champagne and sake.",
       "website": "https://www.noda.nyc/",
       "grade": "A",
       "grade_date": "2025-01-30",
       "phone": "(212) 481-2432",
-      "book": "https://www.exploretock.com/noda-nyc"
+      "book": "https://www.exploretock.com/noda-nyc",
+      "good": [
+        "date",
+        "solo"
+      ],
+      "price": 4
     },
     {
       "name": "Noksu",
@@ -3281,11 +4238,15 @@
         -73.98779
       ],
       "wiki": "Noksu (restaurant)",
-      "blurb": "Nōksu, or Noksu, is a Korean restaurant in New York City associated with the Martinique Hotel by Hilton.",
+      "blurb": "A black stone counter behind a code-locked door in Koreatown. Seafood-heavy, Korean with a Nordic streak.",
       "grade": "A",
       "grade_date": "2025-11-12",
       "phone": "(646) 657-8420",
-      "book": "https://resy.com/cities/new-york-ny/venues/noksu"
+      "book": "https://resy.com/cities/new-york-ny/venues/noksu",
+      "good": [
+        "solo"
+      ],
+      "price": 4
     },
     {
       "name": "Noz 17",
@@ -3299,11 +4260,15 @@
         -74.00657
       ],
       "wiki": "Noz 17",
-      "blurb": "Noz 17 is a Japanese restaurant in New York City.",
+      "blurb": "Seven seats at Sushi Noz's Chelsea sibling. A quiet, disciplined omakase.",
       "grade": "A",
       "grade_date": "2025-12-02",
       "phone": "(646) 549-0684",
-      "book": "https://www.sevenrooms.com/explore/noz17/reservations/create/search/"
+      "book": "https://www.sevenrooms.com/explore/noz17/reservations/create/search/",
+      "good": [
+        "solo"
+      ],
+      "price": 4
     },
     {
       "name": "Oiji Mi",
@@ -3317,11 +4282,15 @@
         -73.99225
       ],
       "wiki": "Oiji Mi",
-      "blurb": "Oiji Mi is a Korean restaurant in the Flatiron District of Manhattan in New York City.",
+      "blurb": "Polished modern Korean, by set menu. Beef tartare with caviar and chilled lobster noodles.",
       "grade": "A",
       "grade_date": "2026-07-22",
       "phone": "(212) 256-1259",
-      "book": "https://resy.com/cities/new-york-ny/venues/oiji-mi"
+      "book": "https://resy.com/cities/new-york-ny/venues/oiji-mi",
+      "good": [
+        "date"
+      ],
+      "price": 4
     },
     {
       "name": "Or'esh",
@@ -3335,11 +4304,16 @@
         -74.00098
       ],
       "wiki": "Or'esh",
-      "blurb": "Or'esh is a Michelin-starred Mediterranean restaurant in Soho, Manhattan, New York City.",
+      "blurb": "Live-fire Israeli cooking and one of SoHo's tougher tables. Jerusalem bagel, wagyu steak and grilled branzino.",
       "grade": "A",
       "grade_date": "2026-06-30",
       "phone": "(212) 292-8999",
-      "book": "https://www.sevenrooms.com/explore/450wbroadway/reservations/create/search/"
+      "book": "https://www.sevenrooms.com/explore/450wbroadway/reservations/create/search/",
+      "good": [
+        "date",
+        "group"
+      ],
+      "price": 4
     },
     {
       "name": "Oxomoco",
@@ -3353,11 +4327,16 @@
         -73.95547
       ],
       "wiki": "Oxomoco (restaurant)",
-      "blurb": "Oxomoco is a Mexican restaurant in New York City.",
+      "blurb": "Wood-fired Mexican with a big airy room and patio. Tacos and tostadas, a proper mezcal list, and a star without the fuss.",
       "grade": "A",
       "grade_date": "2026-12-16",
       "phone": "(646) 688-4180",
-      "book": "https://resy.com/cities/new-york-ny/venues/oxomoco"
+      "book": "https://resy.com/cities/new-york-ny/venues/oxomoco",
+      "good": [
+        "date",
+        "group"
+      ],
+      "price": 3
     },
     {
       "name": "Restaurant Yuu",
@@ -3371,11 +4350,16 @@
         -73.9524
       ],
       "wiki": "Restaurant Yuu",
-      "blurb": "Restaurant Yuu is a restaurant in Brooklyn, New York.",
+      "blurb": "Dinner as theater: curtains open on the kitchen. French with a Japanese touch, and a duck and foie gras pastry to remember.",
       "grade": "A",
       "grade_date": "2025-11-01",
       "phone": "(347) 422-0270",
-      "book": "https://www.exploretock.com/restaurant-yuu-brooklyn"
+      "book": "https://www.exploretock.com/restaurant-yuu-brooklyn",
+      "good": [
+        "date",
+        "solo"
+      ],
+      "price": 4
     },
     {
       "name": "Rezdôra",
@@ -3389,12 +4373,16 @@
         -73.98903
       ],
       "wiki": "Rezdôra",
-      "blurb": "Rezdôra is an Italian restaurant in the Flatiron District of Manhattan in New York City.",
+      "blurb": "The pasta of Emilia-Romagna, made by hand. Start with fried dough and cured meats, then order at least two pastas.",
       "website": "https://www.rezdora.nyc/",
       "grade": "A",
       "grade_date": "2026-11-10",
       "phone": "(646) 692-9090",
-      "book": "https://www.rezdora.nyc/"
+      "book": "https://www.rezdora.nyc/",
+      "good": [
+        "date"
+      ],
+      "price": 4
     },
     {
       "name": "Semma",
@@ -3408,11 +4396,16 @@
         -74.00052
       ],
       "wiki": "Semma (restaurant)",
-      "blurb": "Semma is an Indian restaurant in New York City specializing in South Indian cuisine.",
+      "blurb": "South Indian with real heat. The gunpowder dosa is on every table; add the goat biryani. Book far ahead.",
       "grade": "B",
       "grade_date": "2024-02-20",
       "phone": "(212) 373-8900",
-      "book": "https://www.sevenrooms.com/explore/semma/reservations/create/search/"
+      "book": "https://www.sevenrooms.com/explore/semma/reservations/create/search/",
+      "good": [
+        "date",
+        "group"
+      ],
+      "price": 3
     },
     {
       "name": "Shota Omakase",
@@ -3426,8 +4419,12 @@
         -73.96662
       ],
       "wiki": "Shota Omakase",
-      "blurb": "Shota Omakase is a Michelin-starred Japanese restaurant in Brooklyn, New York, United States.",
-      "book": "https://resy.com/cities/new-york-ny/venues/shota-omakase"
+      "blurb": "Edo-style sushi near Domino Park. Aged vinegars, prized rice and seasonal fish, with a second counter for a longer menu.",
+      "book": "https://resy.com/cities/new-york-ny/venues/shota-omakase",
+      "good": [
+        "solo"
+      ],
+      "price": 4
     },
     {
       "name": "Sushi Nakazawa",
@@ -3441,13 +4438,18 @@
         -74.0045
       ],
       "wiki": "Sushi Nakazawa",
-      "blurb": "Sushi Nakazawa is an upscale Japanese sushi restaurant located on Commerce Street in Manhattan.",
+      "blurb": "Omakase from Daisuke Nakazawa, who trained under Jiro Ono. More affordable than most top counters.",
       "website": "https://www.sushinakazawa.com/new-york",
       "founded": 2013,
       "grade": "A",
       "grade_date": "2025-11-07",
       "phone": "(212) 924-2212",
-      "book": "https://resy.com/cities/new-york-ny/venues/sushi-nakazawa"
+      "book": "https://resy.com/cities/new-york-ny/venues/sushi-nakazawa",
+      "good": [
+        "date",
+        "solo"
+      ],
+      "price": 4
     },
     {
       "name": "Tempura Matsui",
@@ -3461,12 +4463,16 @@
         -73.97481
       ],
       "wiki": "Tempura Matsui",
-      "blurb": "Tempura Matsui is a Japanese restaurant in New York City.",
+      "blurb": "Tempura as an art, fried a piece at a time. Shrimp, squid, scallop, and snow crab in shiso leaf. Sit at the counter.",
       "website": "https://www.tempuramatsui.com/",
       "grade": "A",
       "grade_date": "2026-10-27",
       "phone": "(212) 986-8885",
-      "book": "https://www.opentable.com/restref/client/?rid=172303&restref=172303"
+      "book": "https://www.opentable.com/restref/client/?rid=172303&restref=172303",
+      "good": [
+        "solo"
+      ],
+      "price": 4
     },
     {
       "name": "The Four Horsemen",
@@ -3480,11 +4486,16 @@
         -73.95725
       ],
       "wiki": "The Four Horsemen (restaurant)",
-      "blurb": "The Four Horsemen is a restaurant and wine bar in the Williamsburg neighborhood of Brooklyn.",
+      "blurb": "A wine bar with a star, part-owned by LCD Soundsystem's James Murphy. Natural wine and a short seasonal menu.",
       "grade": "A",
       "grade_date": "2026-09-23",
       "phone": "(718) 599-4900",
-      "book": "https://resy.com/cities/new-york-ny/venues/the-four-horsemen"
+      "book": "https://resy.com/cities/new-york-ny/venues/the-four-horsemen",
+      "good": [
+        "date",
+        "solo"
+      ],
+      "price": 4
     },
     {
       "name": "Torien",
@@ -3498,12 +4509,16 @@
         -73.99312
       ],
       "wiki": "Torien",
-      "blurb": "Torien is a Japanese restaurant in the NoHo neighborhood of Manhattan in New York City.",
+      "blurb": "Yakitori over charcoal, one chicken skewer at a time. A quiet, focused counter behind blacked-out windows.",
       "website": "https://torien-nyc.com/",
       "grade": "A",
       "grade_date": "2026-09-10",
       "phone": "(646) 669-9946",
-      "book": "https://resy.com/cities/new-york-ny/venues/torien"
+      "book": "https://resy.com/cities/new-york-ny/venues/torien",
+      "good": [
+        "solo"
+      ],
+      "price": 4
     },
     {
       "name": "Torrisi",
@@ -3517,11 +4532,16 @@
         -73.99541
       ],
       "wiki": "Torrisi (restaurant)",
-      "blurb": "Torrisi is an Italian restaurant located in the Puck Building in New York City in the neighborhood of Nolita opened by Major Food Group nearby their old first…",
+      "blurb": "New York Italian with dinner jackets and a great deal of charm. Tuna with caponata, playful pastas and affogato in a martini glass.",
       "grade": "A",
       "grade_date": "2025-07-09",
       "phone": "(212) 254-3000",
-      "book": "https://resy.com/cities/new-york-ny/venues/torrisi"
+      "book": "https://resy.com/cities/new-york-ny/venues/torrisi",
+      "good": [
+        "date",
+        "group"
+      ],
+      "price": 4
     },
     {
       "name": "Tsukimi",
@@ -3535,11 +4555,16 @@
         -73.98546
       ],
       "wiki": "Tsukimi (restaurant)",
-      "blurb": "Tsukimi is a Michelin-starred Japanese restaurant in the East Village neighborhood of Manhattan in New York City.",
+      "blurb": "Gentle, modern kaiseki in a glowing little East Village room. The meaty shiitake is the signature.",
       "grade": "A",
       "grade_date": "2025-08-06",
       "phone": "(646) 369-4464",
-      "book": "https://www.exploretock.com/tsukimi"
+      "book": "https://www.exploretock.com/tsukimi",
+      "good": [
+        "date",
+        "solo"
+      ],
+      "price": 4
     },
     {
       "name": "Yamada",
@@ -3553,11 +4578,16 @@
         -73.99737
       ],
       "wiki": "Yamada (restaurant)",
-      "blurb": "Yamada is a Michelin-starred Japanese restaurant in the Chinatown neighborhood of Manhattan in New York City.",
+      "blurb": "Kaiseki from a master, looking onto a dry garden. Each course shows a different technique, ending with seasonal rice.",
       "grade": "A",
       "grade_date": "2025-12-10",
       "phone": "(212) 941-8000",
-      "book": "https://resy.com/cities/new-york-ny/venues/yamada"
+      "book": "https://resy.com/cities/new-york-ny/venues/yamada",
+      "good": [
+        "date",
+        "solo"
+      ],
+      "price": 4
     },
     {
       "name": "Yingtao",
@@ -3571,11 +4601,16 @@
         -73.98767
       ],
       "wiki": "Yingtao",
-      "blurb": "Yingtao is a Michelin-starred Chinese restaurant in New York City.",
+      "blurb": "Fine-dining Chinese in Hell's Kitchen. Pork and prawn wontons and black cod in numbing mala sauce.",
       "grade": "A",
       "grade_date": "2025-03-12",
       "phone": "(914) 496-5055",
-      "book": "https://resy.com/cities/new-york-ny/venues/yingtao"
+      "book": "https://resy.com/cities/new-york-ny/venues/yingtao",
+      "good": [
+        "date",
+        "solo"
+      ],
+      "price": 4
     },
     {
       "name": "Yoshino",
@@ -3589,12 +4624,16 @@
         -73.99217
       ],
       "wiki": "Yoshino (restaurant)",
-      "blurb": "Yoshino is a Japanese restaurant on The Bowery in NoHo, Manhattan, New York serving omakase by head chef Tadashi Yoshida.",
+      "blurb": "Theater at a 300-year-old hinoki counter. Warm dishes and superb sushi, with a sizzling mackerel roll as the finale.",
       "website": "https://www.yoshinonewyork.com/",
       "grade": "A",
       "grade_date": "2024-06-18",
       "phone": "(917) 444-1988",
-      "book": "https://www.exploretock.com/yoshinonewyork"
+      "book": "https://www.exploretock.com/yoshinonewyork",
+      "good": [
+        "solo"
+      ],
+      "price": 4
     },
     {
       "name": "Yūgin",
@@ -3607,7 +4646,13 @@
         40.76354,
         -73.97225
       ],
-      "book": "https://www.exploretock.com/yugin"
+      "book": "https://www.exploretock.com/yugin",
+      "blurb": "Twelve seats high above Central Park. Classic sushi with small European touches and a huge view.",
+      "good": [
+        "date",
+        "solo"
+      ],
+      "price": 4
     }
   ],
   "past_starred": [
@@ -3630,8 +4675,12 @@
       "grade_date": "2026-06-30",
       "phone": "(212) 613-8660",
       "wiki": "Ai Fiori",
-      "blurb": "Ai Fiori is a restaurant in New York City.",
-      "book": "https://www.sevenrooms.com/explore/aifiori/reservations/create/search/"
+      "blurb": "Grown-up hotel Italian over Fifth Avenue. Good for a business lunch or a quiet drink, with pasta such as braised rabbit sagne.",
+      "book": "https://www.sevenrooms.com/explore/aifiori/reservations/create/search/",
+      "good": [
+        "date"
+      ],
+      "price": 4
     },
     {
       "year": 2021,
@@ -3649,12 +4698,17 @@
       ],
       "readers": 2539,
       "wiki": "Carbone (restaurant)",
-      "blurb": "Carbone is an Italian-American restaurant chain with locations in the Greenwich Village neighborhood of Manhattan and elsewhere.",
+      "blurb": "Red-sauce glamour. Spicy rigatoni, meatballs and captains in tuxedos. Very hard to book, and not cheap.",
       "stars": 1,
       "grade": "B",
       "grade_date": "2025-09-24",
       "phone": "(914) 261-4113",
-      "book": "https://resy.com/cities/new-york-ny/venues/carbone"
+      "book": "https://resy.com/cities/new-york-ny/venues/carbone",
+      "good": [
+        "date",
+        "group"
+      ],
+      "price": 4
     },
     {
       "year": 2022,
@@ -3676,8 +4730,13 @@
       "grade_date": "2026-04-23",
       "phone": "(347) 448-6040",
       "wiki": "Casa Enrique",
-      "blurb": "Casa Enrique is a Mexican restaurant in New York City, New York.",
-      "book": "https://resy.com/cities/new-york-ny/venues/casa-enrique"
+      "blurb": "Long Island City favorite for Mexican family recipes. The mole is the thing, and the lamb shank is close behind.",
+      "book": "https://resy.com/cities/new-york-ny/venues/casa-enrique",
+      "good": [
+        "date",
+        "group"
+      ],
+      "price": 2
     },
     {
       "year": 2023,
@@ -3700,8 +4759,12 @@
       "grade_date": "2026-05-21",
       "phone": "(212) 980-5908",
       "wiki": "Caviar Russe",
-      "blurb": "Caviar Russe is a restaurant in New York City.",
-      "book": "https://www.opentable.com/r/caviar-russe-new-york"
+      "blurb": "Caviar up a marble staircase on Madison Avenue. The egg topped with caviar is the signature.",
+      "book": "https://www.opentable.com/r/caviar-russe-new-york",
+      "good": [
+        "date"
+      ],
+      "price": 4
     },
     {
       "year": 2022,
@@ -3723,8 +4786,13 @@
       "grade_date": "2026-10-15",
       "phone": "(212) 889-8884",
       "wiki": "Don Angie",
-      "blurb": "Don Angie is a restaurant in New York City's West Village, in the U.S. state of New York.",
-      "book": "https://www.opentable.com/r/don-angie-reservations-new-york"
+      "blurb": "Italian American with a twist, in a room made for dates. Order the pinwheel lasagna for two.",
+      "book": "https://www.opentable.com/r/don-angie-reservations-new-york",
+      "good": [
+        "date",
+        "group"
+      ],
+      "price": 3
     },
     {
       "year": 2025,
@@ -3748,8 +4816,12 @@
       "grade_date": "2025-11-20",
       "phone": "(646) 649-3415",
       "wiki": "Icca",
-      "blurb": "Icca is a Japanese restaurant in New York City.",
-      "book": "https://www.exploretock.com/icca"
+      "blurb": "Traditional sushi hidden behind a bar, with all the fish from Japan. Friendly, unhurried chef.",
+      "book": "https://www.exploretock.com/icca",
+      "good": [
+        "solo"
+      ],
+      "price": 4
     },
     {
       "year": 2022,
@@ -3771,8 +4843,14 @@
       "grade_date": "2026-06-09",
       "phone": "(212) 777-5266",
       "wiki": "Kanoyama",
-      "blurb": "Kanoyama is a Japanese restaurant in New York City's East Village, in the U.S. state of New York.",
-      "book": "https://resy.com/cities/new-york-ny/venues/kanoyama"
+      "blurb": "East Village sushi veteran. Rolls, tempura and nigiri at tables, or a serious omakase at the counter.",
+      "book": "https://resy.com/cities/new-york-ny/venues/kanoyama",
+      "good": [
+        "date",
+        "solo",
+        "group"
+      ],
+      "price": 4
     },
     {
       "year": 2025,
@@ -3794,8 +4872,12 @@
       ],
       "stars": 1,
       "wiki": "Le Coucou",
-      "blurb": "Le Coucou is a French restaurant in the 11 Howard hotel in New York City.",
-      "book": "https://resy.com/cities/new-york-ny/venues/le-coucou"
+      "blurb": "One of the prettiest rooms in town, with unapologetic French classics. Pike quenelles in lobster sauce, or all of the rabbit.",
+      "book": "https://resy.com/cities/new-york-ny/venues/le-coucou",
+      "good": [
+        "date"
+      ],
+      "price": 4
     },
     {
       "year": 2023,
@@ -3815,8 +4897,12 @@
       ],
       "stars": 1,
       "wiki": "Le Jardinier",
-      "blurb": "Le Jardinier is a French nouvelle cuisine restaurant in Midtown Manhattan, New York City.",
-      "book": "https://www.sevenrooms.com/explore/lejardiniernyc/reservations/create/search/"
+      "blurb": "Green, light-filled and vegetable-led French. Grilled octopus, salmon, and a fine lemon tart.",
+      "book": "https://www.sevenrooms.com/explore/lejardiniernyc/reservations/create/search/",
+      "good": [
+        "date"
+      ],
+      "price": 4
     },
     {
       "year": 2021,
@@ -3837,8 +4923,12 @@
       "grade_date": "2025-12-23",
       "phone": "(212) 582-5100",
       "wiki": "Marea (restaurant)",
-      "blurb": "Marea is an Italian and seafood restaurant at 240 Central Park South, on Columbus Circle in Manhattan, New York City, which opened in May 2009.",
-      "book": "https://www.sevenrooms.com/explore/marea/reservations/create/search/"
+      "blurb": "Elegant seafood Italian on Central Park South. Raw fish to start, then pasta with crab or the octopus and bone marrow fusilli.",
+      "book": "https://www.sevenrooms.com/explore/marea/reservations/create/search/",
+      "good": [
+        "date"
+      ],
+      "price": 4
     },
     {
       "year": 2021,
@@ -3859,8 +4949,12 @@
       "grade_date": "2025-11-01",
       "phone": "(718) 384-0673",
       "wiki": "Meadowsweet (restaurant)",
-      "blurb": "Meadowsweet is a restaurant in the Williamsburg neighborhood of Brooklyn in New York City.",
-      "book": "https://resy.com/cities/new-york-ny/venues/meadowsweet"
+      "blurb": "Mediterranean cooking by the Williamsburg Bridge. Crispy baby artichokes, crab pasta and spiced duck.",
+      "book": "https://resy.com/cities/new-york-ny/venues/meadowsweet",
+      "good": [
+        "date"
+      ],
+      "price": 4
     },
     {
       "year": 2024,
@@ -3883,8 +4977,12 @@
       "grade_date": "2024-10-24",
       "phone": "(646) 398-7679",
       "wiki": "One White Street",
-      "blurb": "One White Street is a restaurant in New York City.",
-      "book": "https://resy.com/cities/new-york-ny/venues/one-white-street"
+      "blurb": "Tribeca townhouse with its own farm upstate. Order à la carte or do the tasting menu.",
+      "book": "https://resy.com/cities/new-york-ny/venues/one-white-street",
+      "good": [
+        "date"
+      ],
+      "price": 4
     },
     {
       "year": 2021,
@@ -3902,14 +5000,18 @@
       ],
       "readers": 3670,
       "wiki": "Peter Luger Steak House",
-      "blurb": "Peter Luger Steak House is a steakhouse located in the Williamsburg section of Brooklyn, New York City, with a second location in Great Neck, New York, in the…",
+      "blurb": "The old Brooklyn steakhouse. Porterhouse for the table, thick bacon first, cheesecake after. Bring cash; they're picky about cards.",
       "website": "http://www.peterluger.com",
       "founded": 1887,
       "stars": 1,
       "grade": "A",
       "grade_date": "2026-04-06",
       "phone": "(718) 387-7400",
-      "book": "https://resy.com/cities/new-york-ny/venues/peter-luger-steak-house"
+      "book": "https://resy.com/cities/new-york-ny/venues/peter-luger-steak-house",
+      "good": [
+        "group"
+      ],
+      "price": 4
     },
     {
       "year": 2024,
@@ -3929,8 +5031,13 @@
       ],
       "stars": 1,
       "wiki": "Red Paper Clip",
-      "blurb": "Red Paper Clip is a Michelin-rated restaurant in New York City in the West Village.",
-      "book": "https://resy.com/cities/new-york-ny/venues/red-paper-clip"
+      "blurb": "Inventive cooking that draws on Taiwan and Queens. Seasonal plates in a small, plain room.",
+      "book": "https://resy.com/cities/new-york-ny/venues/red-paper-clip",
+      "good": [
+        "date",
+        "solo"
+      ],
+      "price": 4
     },
     {
       "year": 2025,
@@ -3953,8 +5060,13 @@
       "grade_date": "2023-06-28",
       "phone": "(646) 438-9815",
       "wiki": "Shmoné",
-      "blurb": "Shmoné, meaning 8 in Hebrew, is a fine dining Israeli and Middle Eastern restaurant in the Greenwich Village neighborhood of New York City.",
-      "book": "https://resy.com/cities/new-york-ny/venues/shmone"
+      "blurb": "Eyal Shani's tight little kitchen counter. Tomatoes, a hot Jerusalem bagel and tender short rib.",
+      "book": "https://resy.com/cities/new-york-ny/venues/shmone",
+      "good": [
+        "date",
+        "solo"
+      ],
+      "price": 4
     },
     {
       "year": 2024,
@@ -3978,8 +5090,12 @@
       "grade_date": "2026-01-21",
       "phone": "(212) 986-2800",
       "wiki": "Sushi Amane",
-      "blurb": "Sushi Amane is a Japanese restaurant in New York City.",
-      "book": "https://resy.com/cities/new-york-ny/venues/sushi-amane-fly"
+      "blurb": "Small basement sushi counter. Fish straight from Japan, with sharply seasoned rice.",
+      "book": "https://resy.com/cities/new-york-ny/venues/sushi-amane-fly",
+      "good": [
+        "solo"
+      ],
+      "price": 4
     },
     {
       "year": 2023,
@@ -4002,8 +5118,12 @@
       "grade_date": "2025-07-10",
       "phone": "(212) 972-1001",
       "wiki": "Sushi Yasuda",
-      "blurb": "Sushi Yasuda is a Japanese sushi restaurant located at 204 East 43rd Street (between Second Avenue and Third Avenue) in the Midtown East area of Manhattan, New…",
-      "book": "https://resy.com/cities/new-york-ny/venues/sushi-yasuda"
+      "blurb": "Classic sushi, no gimmicks, near Grand Central. Sit at the counter and let the chef lead. Be on time.",
+      "book": "https://resy.com/cities/new-york-ny/venues/sushi-yasuda",
+      "good": [
+        "solo"
+      ],
+      "price": 4
     },
     {
       "year": 2021,
@@ -4024,8 +5144,13 @@
       "grade_date": "2026-01-09",
       "phone": "(212) 413-4300",
       "wiki": "The Clocktower (restaurant)",
-      "blurb": "The Clocktower is an English cuisine restaurant at the Metropolitan Life Insurance Company Tower in the Flatiron District of Manhattan, New York City, United States.",
-      "book": "https://resy.com/cities/new-york-ny/venues/the-clocktower"
+      "blurb": "British-leaning hotel dining in a clubby old tower, with a billiards room. Fish and chips, dressed up.",
+      "book": "https://resy.com/cities/new-york-ny/venues/the-clocktower",
+      "good": [
+        "date",
+        "group"
+      ],
+      "price": 4
     },
     {
       "year": 2024,
@@ -4049,8 +5174,13 @@
       "grade_date": "2025-11-05",
       "phone": "(212) 219-0764",
       "wiki": "The Musket Room",
-      "blurb": "The Musket Room is a restaurant in New York City.",
-      "book": "https://resy.com/cities/new-york-ny/venues/the-musket-room"
+      "blurb": "Relaxed and warm, with Louisiana touches. Sourdough, oysters three ways and frog legs.",
+      "book": "https://resy.com/cities/new-york-ny/venues/the-musket-room",
+      "good": [
+        "date",
+        "group"
+      ],
+      "price": 4
     },
     {
       "year": 2022,
@@ -4072,8 +5202,12 @@
       "grade": "A",
       "grade_date": "2026-09-19",
       "phone": "(718) 522-5200",
-      "blurb": "The River Café is an American cuisine restaurant located on a former coffee barge in the East River under the Brooklyn Bridge in Brooklyn, New York, United States.",
-      "book": "https://www.opentable.com/restref/client/?rid=820&restref=820"
+      "blurb": "Under the Brooklyn Bridge, facing the skyline. The city's classic proposal dinner. Dress up.",
+      "book": "https://www.opentable.com/restref/client/?rid=820&restref=820",
+      "good": [
+        "date"
+      ],
+      "price": 4
     },
     {
       "year": 2025,
@@ -4098,8 +5232,13 @@
       "grade_date": "2025-11-05",
       "phone": "(646) 833-7811",
       "wiki": "Tuome (restaurant)",
-      "blurb": "Tuome is a restaurant in the East Village neighborhood of Manhattan within Alphabet City in New York City.",
-      "book": "https://resy.com/cities/new-york-ny/venues/tuome"
+      "blurb": "Asian-influenced cooking in an easygoing room. Octopus with pork XO sauce and the fried bun dessert.",
+      "book": "https://resy.com/cities/new-york-ny/venues/tuome",
+      "good": [
+        "date",
+        "group"
+      ],
+      "price": 3
     },
     {
       "year": 2021,
@@ -4117,8 +5256,12 @@
       ],
       "stars": 1,
       "wiki": "Wallsé",
-      "blurb": "Wallsé is a restaurant in New York City.",
-      "book": "https://resy.com/cities/new-york-ny/venues/wallse"
+      "blurb": "Austrian cooking with a light touch, drawing on everywhere from Italy to the Balkans. More than schnitzel and strudel.",
+      "book": "https://resy.com/cities/new-york-ny/venues/wallse",
+      "good": [
+        "date"
+      ],
+      "price": 4
     }
   ],
   "famous": [
@@ -4134,9 +5277,14 @@
       "boro": "manhattan",
       "readers": 9212,
       "wiki": "Zabar's",
-      "blurb": "Zabar's is an appetizing store at 2245 Broadway and 80th Street, on the Upper West Side of Manhattan in New York City, founded by Louis and Lillian Zabar.",
+      "blurb": "The Upper West Side's great food shop. Smoked fish, bagels, cheese and a small cafe next door.",
       "website": "http://www.zabars.com/",
-      "founded": 1934
+      "founded": 1934,
+      "good": [
+        "quick",
+        "solo"
+      ],
+      "price": 1
     },
     {
       "name": "Delmonico's",
@@ -4150,12 +5298,17 @@
       "boro": "manhattan",
       "readers": 8473,
       "wiki": "Delmonico's",
-      "blurb": "Delmonico's is a series of restaurants that have operated in New York City, with the present version located at 56 Beaver Street in the Financial District of…",
+      "blurb": "The steakhouse whose name goes back to the 1830s. The Delmonico steak and baked Alaska are the history lesson.",
       "website": "https://www.delmonicos.com",
       "founded": 1827,
       "grade": "A",
       "grade_date": "2025-10-27",
-      "phone": "(917) 613-2058"
+      "phone": "(917) 613-2058",
+      "good": [
+        "date",
+        "group"
+      ],
+      "price": 4
     },
     {
       "name": "Fraunces Tavern",
@@ -4169,11 +5322,15 @@
       "boro": "manhattan",
       "readers": 5797,
       "wiki": "Fraunces Tavern",
-      "blurb": "Fraunces Tavern is a museum, bar and restaurant in New York City, situated at 54 Pearl Street at the corner of Pearl and Broad Streets in the Financial District of…",
+      "blurb": "Washington said farewell to his officers here in 1783. A museum upstairs, a pub below.",
       "grade": "A",
       "grade_date": "2026-05-05",
       "phone": "(212) 968-1776",
-      "book": "https://www.opentable.com/restref/client/?rid=45523&restref=45523"
+      "book": "https://www.opentable.com/restref/client/?rid=45523&restref=45523",
+      "good": [
+        "group"
+      ],
+      "price": 2
     },
     {
       "name": "Rao's",
@@ -4187,12 +5344,16 @@
       "boro": "manhattan",
       "readers": 5197,
       "wiki": "Rao's",
-      "blurb": "Rao's is an Italian-American restaurant founded in 1896.",
+      "blurb": "Ten or so tables in East Harlem that regulars hold for life. Know someone, or buy the sauce.",
       "website": "http://raosrestaurants.com/",
       "founded": 1896,
       "grade": "A",
       "grade_date": "2026-06-22",
-      "phone": "(212) 722-6709"
+      "phone": "(212) 722-6709",
+      "good": [
+        "group"
+      ],
+      "price": 3
     },
     {
       "name": "Rainbow Room",
@@ -4206,12 +5367,16 @@
       "boro": "manhattan",
       "readers": 5116,
       "wiki": "Rainbow Room",
-      "blurb": "The Rainbow Room is a private event space on the 65th floor of 30 Rockefeller Plaza at Rockefeller Center in Midtown Manhattan, New York City.",
+      "blurb": "The 65th floor of 30 Rock. Mostly private events now, so check for public dinners and brunches.",
       "website": "http://www.rainbowroom.com",
       "founded": 1934,
       "grade": "B",
       "grade_date": "2024-12-19",
-      "phone": "(212) 632-5005"
+      "phone": "(212) 632-5005",
+      "good": [
+        "date"
+      ],
+      "price": 4
     },
     {
       "name": "Tavern on the Green",
@@ -4225,10 +5390,15 @@
       "boro": "manhattan",
       "readers": 4835,
       "wiki": "Tavern on the Green",
-      "blurb": "Tavern on the Green is an American cuisine restaurant in Central Park in Manhattan, New York City, near the intersection of Central Park West and West 66th Street…",
+      "blurb": "Inside Central Park, with a garden courtyard. Come for the setting.",
       "website": "https://www.tavernonthegreen.com/",
       "founded": 1934,
-      "book": "https://www.opentable.com/restref/client/?rid=118102&restref=118102"
+      "book": "https://www.opentable.com/restref/client/?rid=118102&restref=118102",
+      "good": [
+        "date",
+        "group"
+      ],
+      "price": 3
     },
     {
       "name": "McSorley's Old Ale House",
@@ -4242,12 +5412,16 @@
       "boro": "manhattan",
       "readers": 4571,
       "wiki": "McSorley's Old Ale House",
-      "blurb": "McSorley's Old Ale House is the oldest Irish saloon in New York City.",
+      "blurb": "Sawdust floor, two beers: light or dark. They come in pairs. Order the cheese plate.",
       "website": "http://mcsorleysoldalehouse.nyc/",
       "founded": 1854,
       "grade": "A",
       "grade_date": "2025-06-26",
-      "phone": "(212) 254-2570"
+      "phone": "(212) 254-2570",
+      "good": [
+        "group"
+      ],
+      "price": 1
     },
     {
       "name": "Nathan's Famous",
@@ -4261,12 +5435,16 @@
       "boro": "brooklyn",
       "readers": 3887,
       "wiki": "Nathan's Famous",
-      "blurb": "Nathan's Famous, Inc., is an American company that operates a chain of fast-food restaurants specializing in hot dogs.",
+      "blurb": "The Coney Island hot dog stand, and home of the July 4 eating contest. Get crinkle fries.",
       "website": "http://www.nathansfamous.com/",
       "founded": 1916,
       "grade": "A",
       "grade_date": "2026-05-07",
-      "phone": "(718) 333-2202"
+      "phone": "(718) 333-2202",
+      "good": [
+        "quick"
+      ],
+      "price": 1
     },
     {
       "name": "Tom's Restaurant",
@@ -4280,11 +5458,16 @@
       "boro": "manhattan",
       "readers": 3492,
       "wiki": "Tom's Restaurant",
-      "blurb": "Tom's Restaurant is a diner located at 2880 Broadway in the Morningside Heights neighborhood of Manhattan in New York City.",
+      "blurb": "The diner from the outside shots on \"Seinfeld\". Eggs, burgers and milkshakes near Columbia.",
       "website": "https://tomsrestaurant.net",
       "grade": "A",
       "grade_date": "2024-12-13",
-      "phone": "(212) 864-6137"
+      "phone": "(212) 864-6137",
+      "good": [
+        "quick",
+        "solo"
+      ],
+      "price": 1
     },
     {
       "name": "Sparks Steak House",
@@ -4298,12 +5481,16 @@
       "boro": "manhattan",
       "readers": 3464,
       "wiki": "Sparks Steak House",
-      "blurb": "Sparks Steak House is a steakhouse restaurant in New York City, located at 210 East 46th Street in Midtown Manhattan.",
+      "blurb": "Old-school Midtown steakhouse with a famous wine list.",
       "founded": 1966,
       "grade": "A",
       "grade_date": "2026-04-14",
       "phone": "(212) 687-4855",
-      "book": "https://www.opentable.com/sparks-steak-house"
+      "book": "https://www.opentable.com/sparks-steak-house",
+      "good": [
+        "group"
+      ],
+      "price": 4
     },
     {
       "name": "Gray's Papaya",
@@ -4317,12 +5504,17 @@
       "boro": "manhattan",
       "readers": 3365,
       "wiki": "Gray's Papaya",
-      "blurb": "Gray's Papaya is a hot dog restaurant located at 2090 Broadway at 72nd Street in New York City.",
+      "blurb": "Two hot dogs and a papaya drink, standing up. One of the city's best cheap meals.",
       "website": "http://grayspapaya.nyc",
       "founded": 1973,
       "grade": "A",
       "grade_date": "2026-03-31",
-      "phone": "(212) 799-0243"
+      "phone": "(212) 799-0243",
+      "good": [
+        "quick",
+        "solo"
+      ],
+      "price": 1
     },
     {
       "name": "Russian Tea Room",
@@ -4336,13 +5528,18 @@
       "boro": "manhattan",
       "readers": 3170,
       "wiki": "Russian Tea Room",
-      "blurb": "The Russian Tea Room is an Art Deco Russo-Continental restaurant, located at 150 West 57th Street, between Carnegie Hall Tower and Metropolitan Tower, in the New…",
+      "blurb": "Red leather, gold ceilings, blini and caviar, next to Carnegie Hall.",
       "website": "http://www.russiantearoomnyc.com",
       "founded": 1927,
       "grade": "A",
       "grade_date": "2026-11-24",
       "phone": "(212) 581-7100",
-      "book": "https://www.opentable.com/restref/client/?rid=7626&restref=7626"
+      "book": "https://www.opentable.com/restref/client/?rid=7626&restref=7626",
+      "good": [
+        "date",
+        "group"
+      ],
+      "price": 3
     },
     {
       "name": "Sardi's",
@@ -4356,12 +5553,16 @@
       "boro": "manhattan",
       "readers": 2489,
       "wiki": "Sardi's",
-      "blurb": "Sardi's is a continental restaurant located at 234 West 44th Street, between Broadway and Eighth Avenue, in the Theater District of Manhattan, New York City.",
+      "blurb": "Broadway's clubhouse, with caricatures of the stars on every wall. Go before a show, or for a drink upstairs.",
       "website": "http://www.sardis.com/",
       "founded": 1921,
       "grade": "A",
       "grade_date": "2026-03-25",
-      "phone": "(212) 221-8440"
+      "phone": "(212) 221-8440",
+      "good": [
+        "group"
+      ],
+      "price": 3
     },
     {
       "name": "Balthazar",
@@ -4375,13 +5576,18 @@
       "boro": "manhattan",
       "readers": 2458,
       "wiki": "Balthazar (restaurant)",
-      "blurb": "Balthazar is a French brasserie restaurant located at 80 Spring Street in SoHo in Manhattan, in New York City.",
+      "blurb": "The SoHo brasserie that feels like Paris. Oysters, steak frites, and bread from its own bakery.",
       "website": "https://www.balthazarny.com/",
       "founded": 1997,
       "grade": "A",
       "grade_date": "2026-11-10",
       "phone": "(212) 965-1414",
-      "book": "https://resy.com/cities/new-york-ny/venues/balthazar-nyc"
+      "book": "https://resy.com/cities/new-york-ny/venues/balthazar-nyc",
+      "good": [
+        "date",
+        "group"
+      ],
+      "price": 3
     },
     {
       "name": "Keens Steakhouse",
@@ -4395,12 +5601,17 @@
       "boro": "manhattan",
       "readers": 2336,
       "wiki": "Keens Steakhouse",
-      "blurb": "Keens Steakhouse is a steakhouse restaurant located at 72 West 36th Street in the Garment District in Manhattan, New York City.",
+      "blurb": "Thousands of clay pipes on the ceiling since 1885. Everyone tells you to get the mutton chop, and they're right.",
       "website": "https://www.keens.com/",
       "founded": 1885,
       "grade": "A",
       "grade_date": "2026-12-03",
-      "phone": "(212) 947-3636"
+      "phone": "(212) 947-3636",
+      "good": [
+        "date",
+        "group"
+      ],
+      "price": 4
     },
     {
       "name": "Serendipity 3",
@@ -4414,13 +5625,18 @@
       "boro": "manhattan",
       "readers": 2115,
       "wiki": "Serendipity 3",
-      "blurb": "Serendipity 3, often written Serendipity III, is a restaurant located at 225 East 60th Street, between Second and Third avenues in New York City, founded by Calvin…",
+      "blurb": "Whimsical dessert parlor. The Frrrozen Hot Chocolate is big enough for two.",
       "website": "http://www.serendipity3.com/",
       "founded": 1954,
       "grade": "A",
       "grade_date": "2026-03-24",
       "phone": "(442) 400-4100",
-      "book": "https://resy.com/cities/new-york-ny/venues/serendipity-3"
+      "book": "https://resy.com/cities/new-york-ny/venues/serendipity-3",
+      "good": [
+        "date",
+        "group"
+      ],
+      "price": 2
     },
     {
       "name": "Joe's Pizza",
@@ -4434,12 +5650,17 @@
       "boro": "manhattan",
       "readers": 1875,
       "wiki": "Joe's Pizza",
-      "blurb": "Joe's Pizza, also called Famous Joe's Pizza, is a pizzeria located in Greenwich Village, Manhattan, New York City on Carmine Street near Bleecker Street.",
+      "blurb": "The classic New York slice. Plain cheese, folded, eaten on the sidewalk.",
       "website": "http://www.joespizzanyc.com/",
       "founded": 1975,
       "grade": "A",
       "grade_date": "2026-02-11",
-      "phone": "(212) 366-1182"
+      "phone": "(212) 366-1182",
+      "good": [
+        "quick",
+        "solo"
+      ],
+      "price": 1
     },
     {
       "name": "Hamburger America",
@@ -4453,10 +5674,15 @@
       "boro": "manhattan",
       "readers": 1757,
       "wiki": "Hamburger America",
-      "blurb": "Hamburger America is a luncheonette-style hamburger restaurant located at 51 MacDougal Street in SoHo, Manhattan, New York City.",
+      "blurb": "A burger scholar's lunch counter. The fried onion burger is the order, on a stool if you can get one.",
       "grade": "A",
       "grade_date": "2025-09-03",
-      "phone": "(646) 202-9330"
+      "phone": "(646) 202-9330",
+      "good": [
+        "quick",
+        "solo"
+      ],
+      "price": 1
     },
     {
       "name": "Levain Bakery",
@@ -4470,11 +5696,16 @@
       "boro": "manhattan",
       "readers": 1539,
       "wiki": "Levain Bakery",
-      "blurb": "Levain Bakery, pronounced as (luh-ven), is a retail bakery that opened in 1995 and is located at 167 West 74th Street, on the Upper West Side neighborhood of…",
+      "blurb": "Giant cookies, still gooey in the middle. Chocolate chip walnut is the original.",
       "founded": 1995,
       "grade": "A",
       "grade_date": "2026-08-26",
-      "phone": "(917) 464-3769"
+      "phone": "(917) 464-3769",
+      "good": [
+        "quick",
+        "solo"
+      ],
+      "price": 1
     },
     {
       "name": "Lombardi's Pizza",
@@ -4488,12 +5719,17 @@
       "boro": "manhattan",
       "readers": 1354,
       "wiki": "Lombardi's Pizza",
-      "blurb": "Lombardi's is a pizzeria at 32 Spring Street on the corner of Mott Street in the Nolita neighborhood of Manhattan in New York City.",
+      "blurb": "Often called America's first pizzeria. Coal-oven pies only, no slices.",
       "website": "http://www.firstpizza.com/",
       "founded": 1905,
       "grade": "A",
       "grade_date": "2026-04-02",
-      "phone": "(212) 941-7994"
+      "phone": "(212) 941-7994",
+      "good": [
+        "group",
+        "quick"
+      ],
+      "price": 2
     },
     {
       "name": "Russ & Daughters",
@@ -4507,8 +5743,13 @@
       "boro": "manhattan",
       "readers": 1353,
       "wiki": "Russ & Daughters",
-      "blurb": "Russ & Daughters is an appetizing store that opened in 1914.",
-      "founded": 1914
+      "blurb": "Smoked fish and bagels over the counter since 1914. Take a number and ask for a taste.",
+      "founded": 1914,
+      "good": [
+        "quick",
+        "solo"
+      ],
+      "price": 2
     },
     {
       "name": "The Palm",
@@ -4522,12 +5763,16 @@
       "boro": "manhattan",
       "readers": 1232,
       "wiki": "The Palm (restaurant)",
-      "blurb": "The Palm is an international chain of American fine-dining steakhouses that began in 1926.",
+      "blurb": "Steaks and big lobsters under walls of cartoons. Good for a group before a Midtown show.",
       "website": "http://www.thepalm.com/",
       "founded": 1926,
       "grade": "A",
       "grade_date": "2026-06-09",
-      "phone": "(212) 333-7256"
+      "phone": "(212) 333-7256",
+      "good": [
+        "group"
+      ],
+      "price": 4
     },
     {
       "name": "Barney Greengrass",
@@ -4541,12 +5786,18 @@
       "boro": "manhattan",
       "readers": 1226,
       "wiki": "Barney Greengrass",
-      "blurb": "Barney Greengrass is a restaurant, deli, and appetizing store at 541 Amsterdam Avenue on the Upper West Side of Manhattan, New York City, started in 1908.",
+      "blurb": "The Sturgeon King, since 1908. Eggs scrambled with sturgeon and onions, in a room that hasn't changed.",
       "website": "https://www.barneygreengrass.com/",
       "founded": 1908,
       "grade": "A",
       "grade_date": "2026-05-28",
-      "phone": "(212) 724-4707"
+      "phone": "(212) 724-4707",
+      "good": [
+        "quick",
+        "solo",
+        "group"
+      ],
+      "price": 2
     },
     {
       "name": "P.J. Clarke's",
@@ -4560,13 +5811,19 @@
       "boro": "manhattan",
       "readers": 1191,
       "wiki": "P. J. Clarke's",
-      "blurb": "P. J. Clarke's is a saloon and gastropub, established in 1884 and is one of the oldest continuously operating restaurants in New York City.",
+      "blurb": "An 1880s saloon with a very good burger. Easy, late and full of regulars.",
       "website": "https://pjclarkes.com/third-avenue/",
       "founded": 1884,
       "grade": "A",
       "grade_date": "2026-05-14",
       "phone": "(212) 317-1616",
-      "book": "https://resy.com/cities/new-york-ny/venues/p-j-clarkes-third-avenue"
+      "book": "https://resy.com/cities/new-york-ny/venues/p-j-clarkes-third-avenue",
+      "good": [
+        "group",
+        "quick",
+        "solo"
+      ],
+      "price": 2
     },
     {
       "name": "The Odeon",
@@ -4580,12 +5837,18 @@
       "boro": "manhattan",
       "readers": 1132,
       "wiki": "The Odeon",
-      "blurb": "The Odeon is a restaurant in New York City.",
+      "blurb": "The Tribeca bistro that made the neighborhood. Steak frites, a martini, any hour.",
       "website": "https://theodeonrestaurant.com",
       "grade": "A",
       "grade_date": "2026-07-24",
       "phone": "(212) 233-0507",
-      "book": "https://www.opentable.com/restref/client/?rid=2221&restref=2221"
+      "book": "https://www.opentable.com/restref/client/?rid=2221&restref=2221",
+      "good": [
+        "date",
+        "group",
+        "solo"
+      ],
+      "price": 3
     },
     {
       "name": "2nd Ave Deli",
@@ -4599,12 +5862,18 @@
       "boro": "manhattan",
       "readers": 1120,
       "wiki": "2nd Avenue Deli",
-      "blurb": "The 2nd Ave Deli is a certified-kosher Jewish delicatessen in Manhattan, New York City.",
+      "blurb": "Kosher deli with matzo ball soup, pastrami and free gribenes on the table.",
       "website": "https://2ndavedeli.com",
       "founded": 1954,
       "grade": "A",
       "grade_date": "2026-09-08",
-      "phone": "(212) 689-9000"
+      "phone": "(212) 689-9000",
+      "good": [
+        "group",
+        "quick",
+        "solo"
+      ],
+      "price": 2
     },
     {
       "name": "Butter",
@@ -4618,11 +5887,16 @@
       "boro": "manhattan",
       "readers": 1115,
       "wiki": "Butter Restaurant",
-      "blurb": "Butter is a restaurant owned by Alex Guarnaschelli and is located in Midtown Manhattan.",
+      "blurb": "Alex Guarnaschelli's Midtown American restaurant. Seasonal cooking, and very good bread and butter.",
       "grade": "A",
       "grade_date": "2025-09-10",
       "phone": "(646) 719-1364",
-      "book": "https://www.opentable.com/restref/client/?rid=112261&restref=112261"
+      "book": "https://www.opentable.com/restref/client/?rid=112261&restref=112261",
+      "good": [
+        "date",
+        "group"
+      ],
+      "price": 3
     },
     {
       "name": "Junior's",
@@ -4636,12 +5910,17 @@
       "boro": "brooklyn",
       "readers": 1086,
       "wiki": "Junior's",
-      "blurb": "Junior's is a restaurant chain with the original location at 386 Flatbush Avenue Extension at the corner of DeKalb Avenue in Downtown Brooklyn, New York City.",
+      "blurb": "Cheesecake, first and last. A big menu of diner food in between.",
       "website": "https://www.juniorscheesecake.com/blog/restaurants/brooklyn/",
       "founded": 1950,
       "grade": "A",
       "grade_date": "2024-12-10",
-      "phone": "(718) 852-5257"
+      "phone": "(718) 852-5257",
+      "good": [
+        "group",
+        "quick"
+      ],
+      "price": 2
     },
     {
       "name": "Dimes",
@@ -4655,12 +5934,18 @@
       "boro": "manhattan",
       "readers": 1066,
       "wiki": "Dimes (restaurant)",
-      "blurb": "Dimes is a restaurant on the Lower East Side of Manhattan in New York City.",
+      "blurb": "Bright all-day cafe for grain bowls, salads and breakfast, with a downtown crowd.",
       "website": "https://dimesnyc.com/",
       "grade": "A",
       "grade_date": "2026-11-24",
       "phone": "(212) 925-1300",
-      "book": "https://www.opentable.com/r/dimes-reservations-new-york-2"
+      "book": "https://www.opentable.com/r/dimes-reservations-new-york-2",
+      "good": [
+        "date",
+        "quick",
+        "solo"
+      ],
+      "price": 2
     }
   ]
 }

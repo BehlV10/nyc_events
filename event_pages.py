@@ -14,7 +14,7 @@ date, place and price, and goes on to the organizer's page with one button.
 - Past dates drop off at the next build, and a series with no dates left in the window loses its page
   (and its sitemap entry), so Google stops showing it.
 - What the organizer's page doesn't have: the nearest subway stations, a map, and what else is on around it that
-  night (class Around), plus the act's other dates. A page without a photo opens with the map, and one without a
+  night (class Around), the closest Michelin-listed restaurants (michelin.py), plus the act's other dates. A page without a photo opens with the map, and one without a
   description with what we know about the venue (venue_info.json).
 - Share sends the organizer's own link: it has the tickets and stays right when a time changes. Only when that link
   isn't about this one event (a venue's calendar, a search) does it send this page (own_link).
@@ -451,6 +451,8 @@ _PAGE_CSS = """
   .v-about { margin:0 0 6px; } .v-links { margin:0 0 22px; font-size:14px; color:var(--muted); } .v-links a { color:var(--accent); }
   .rows li:first-child a { border-top:0; } .rows a:hover b { color:var(--accent); }
   .rows div span { display:block; font-size:14px; color:var(--muted); }
+  .eat li { display:flex; align-items:center; gap:12px; border-top:1px solid var(--border); } .eat li:first-child { border-top:0; }
+  .eat li > a:first-child { flex:1; min-width:0; border-top:0; } .eat .act { flex:none; font-size:14px; padding:0 14px; }
   .rows-t { font-size:14px; color:var(--muted); margin:14px 0 0; }
   .check { font-size:14px; color:var(--muted); margin:0 0 22px; }
   .about { white-space:pre-line; margin:0 0 22px; }
@@ -719,6 +721,16 @@ def _map_html(pin, venue, link, top=False):
             '<small>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors</small></div>')
 
 
+def _eat_html(pin):
+    """The closest Bib Gourmands and starred restaurants (michelin.py). A bad edit in that list mustn't stop every event's page."""
+    try:
+        import michelin
+        return michelin.eat_near_html(pin, NEARBY_MILES)
+    except Exception as e:  # noqa: BLE001
+        print(f"Warning: no restaurants near an event: {e}")
+        return ""
+
+
 def render_event_page(page, site_url=None, around=None, hoods=None):
     import comedy_hub
     import venue_info
@@ -791,6 +803,8 @@ def render_event_page(page, site_url=None, around=None, hoods=None):
         rest = f'<div data-after><p class="rows-t">After, close by</p>{_rows_html(after)}</div>' if after else ""
         extra += (f'<h2>Make a night of it</h2><p class="rows-t">Before, close by</p>{_rows_html(before)}{rest}' if before
                   else f'<div data-after><h2>Make a night of it</h2>{rest}</div>')
+    if shows_pin:
+        extra += _eat_html(pin)
     if more_act:
         extra += f"<h2>More dates for {escape(act_name(first))}</h2>{_rows_html(more_act, day=True, where=True)}"
     if more_here:

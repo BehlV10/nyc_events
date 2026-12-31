@@ -52,6 +52,22 @@ await run("document.getElementById('dp-near').click()"); await sleep(800);
 out.near = await run(`({ n: ${shown}.length, first: ${shown}[0].querySelector('h3').textContent, miles: ${shown}.map(e => e._mi) })`);
 await run("document.getElementById('dp-near').click()");
 out.off = await run(`[${shown}.length, document.querySelector('.r-mi').textContent]`);
+const pickPrice = v => run(`(() => { const f = document.getElementById('r-price'); f.value = '${v}'; f.dispatchEvent(new Event('change')); })()`);
+await pickPrice("12"); out.cheap = await run(`${shown}.length`); await pickPrice("");
+out.events = await run(`(() => { const b = [...document.querySelectorAll('#r-lists .r-ev')]; return [b.map(e => e.closest('li').querySelector('h3').textContent), b[0].textContent]; })()`);
+// The list: a starred place shows under "Want to go" though stars are off; been and want last through a reload; a shared link leaves them alone
+const mark = (id, k) => run(`document.querySelector('#${id} [data-mark="${k}"]').click()`);
+const names = `${shown}.map(e => e.querySelector('h3').textContent).sort()`, says = "document.querySelector('#r-mine p').textContent";
+const open = async hash => { await send("Page.navigate", { url: "about:blank" }); await send("Page.navigate", { url: url + hash }); await sleep(300);
+  for (let i = 0; i < 60 && !(await run("document.readyState === 'complete' && !!document.querySelector('[data-mark]')")); i++) await sleep(250); };
+await mark("eat-semma", "want"); await mark("eat-8282", "want"); await mark("eat-8282", "been");
+await run(`document.querySelector('[data-list="want"]').click()`); out.saved = await run(`[${names}, ${says}]`);
+await open(""); out.reloaded = await run(`['#eat-semma [data-mark="want"]', '#eat-8282 [data-mark="been"]'].map(s => document.querySelector(s).getAttribute('aria-pressed'))`);
+const code = id => run(`document.getElementById('${id}').dataset.code`);
+await open(`#been=${await code("eat-semma")}&want=${await code("eat-bungalow")}`); out.shared = await run(`[${names}, ${says}]`);
+await run("document.getElementById('r-add').click()");
+out.added = await run(`[Object.keys(JSON.parse(localStorage.getItem('nyc_michelin')).been).length, ${shown}.length, location.hash]`);
+await open("#eat-le-bernardin"); out.linked = await run(`!!document.getElementById('eat-le-bernardin').offsetWidth`);   // starred, so off until linked to
 out.overflow = await run("document.documentElement.scrollWidth - innerWidth");
 out.minInputFont = await run("Math.min(...[...document.querySelectorAll('input, select')].map(e => parseFloat(getComputedStyle(e).fontSize)))");
 done({ ...out, errors });
