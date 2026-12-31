@@ -162,9 +162,3 @@ feeds, IndexNow) comes from `seo.get_site_url()`: the `CNAME` file if present, e
 GitHub Pages URL.
 
 Optional: `edge-og/` is a Cloudflare Worker that renders per-event SVG preview cards (see its README for limits).
-
----
-
-## 📄 License
-
-MIT License. See [LICENSE](LICENSE) for details.
