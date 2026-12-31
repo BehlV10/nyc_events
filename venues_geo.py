@@ -1210,6 +1210,17 @@ VENUE_COORDINATES: Dict[str, Tuple[float, float, str, str, str]] = {
     "the laugh tour comedy club at dorrian's": (40.72740, -74.03550, "Jersey City", "555 Washington Blvd, Jersey City, NJ 07310", "The Laugh Tour Comedy Club at Dorrian's"),
     "dorrian's red hand": (40.72740, -74.03550, "Jersey City", "555 Washington Blvd, Jersey City, NJ 07310", "Dorrian's Red Hand"),
     "battello": (40.72630, -74.03320, "Jersey City", "502 Washington Blvd, Jersey City, NJ 07310", "Battello"),
+    "brooklyn poets": (40.69435, -73.99352, "Brooklyn Heights", "144 Montague St, Brooklyn, NY 11201", "Brooklyn Poets"),
+    "atelier jolie": (40.72665, -73.99212, "NoHo", "57 Great Jones St, New York, NY 10012", "Atelier Jolie"),
+    "laughing buddha comedy": (40.75018, -73.99493, "Midtown", "410 8th Ave, New York, NY 10001", "Laughing Buddha Comedy (The Buddha Room)"),
+    "laughing buddha comedy (the buddha room)": (40.75018, -73.99493, "Midtown", "410 8th Ave, New York, NY 10001", "Laughing Buddha Comedy (The Buddha Room)"),
+    "the buddha room": (40.75018, -73.99493, "Midtown", "410 8th Ave, New York, NY 10001", "Laughing Buddha Comedy (The Buddha Room)"),
+    "monte's trattoria": (40.72940, -74.00051, "Greenwich Village", "97 MacDougal St, New York, NY 10012", "Monte's Trattoria"),
+    "instituto cervantes": (40.75498, -73.97082, "Midtown East", "211 E 49th St, New York, NY 10017", "Instituto Cervantes New York"),
+    "instituto cervantes new york": (40.75498, -73.97082, "Midtown East", "211 E 49th St, New York, NY 10017", "Instituto Cervantes New York"),
+    "bronx river art center": (40.84070, -73.87774, "West Farms", "1087 E Tremont Ave, Bronx, NY 10460", "Bronx River Art Center"),
+    "lehman college art gallery": (40.87320, -73.89440, "Bedford Park", "250 Bedford Park Blvd W, Bronx, NY 10468", "Lehman College Art Gallery"),
+    "bronx council on the arts": (40.84145, -73.84520, "Westchester Square", "2700 E Tremont Ave, Bronx, NY 10461", "Bronx Council on the Arts"),
 }
 
 # Substring needle rules for matching venues in event or source titles
