@@ -5,7 +5,6 @@ import json
 import os
 import re
 import shutil
-import subprocess
 import sys
 import tempfile
 import threading
@@ -19,6 +18,7 @@ import scrapers  # noqa: E402
 import seo  # noqa: E402
 import template  # noqa: E402
 from scrapers import EASTERN  # noqa: E402
+from tests.browser_run import run_page  # noqa: E402
 
 
 def at(days, hour, minute=0):
@@ -417,7 +417,7 @@ class PageInBrowser(unittest.TestCase):
             httpd = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(handler, directory=d))
             threading.Thread(target=httpd.serve_forever, daemon=True).start()
             try:
-                proc = subprocess.run([node, os.path.join(ROOT, "tests", "browser", "dance_page.mjs"), chrome,
+                proc = run_page([node, os.path.join(ROOT, "tests", "browser", "dance_page.mjs"), chrome,
                                        f"http://127.0.0.1:{httpd.server_address[1]}/dance-parties/", str(_free_port())],
                                       capture_output=True, text=True, timeout=90)
             finally:

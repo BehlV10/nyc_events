@@ -11,7 +11,6 @@ import os
 import re
 import shutil
 import socket
-import subprocess
 import sys
 import tempfile
 import unittest
@@ -22,6 +21,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 import template as T  # noqa: E402
+from tests.browser_run import run_page  # noqa: E402
 
 EASTERN = ZoneInfo("America/New_York")
 HERE = (40.7290, -73.9965)   # Near Me spot: Washington Square
@@ -69,7 +69,7 @@ def _run(html, mode):
         page = os.path.join(d, "index.html")
         with open(page, "w") as f:
             f.write(html)
-        proc = subprocess.run([node, os.path.join(ROOT, "tests", "browser", "map_view.mjs"), chrome, page,
+        proc = run_page([node, os.path.join(ROOT, "tests", "browser", "map_view.mjs"), chrome, page,
                                str(port), mode, TARGET[0], f"{HERE[0]},{HERE[1]}"],
                               capture_output=True, text=True, timeout=120)
     if proc.returncode != 0:
