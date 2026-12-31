@@ -201,8 +201,15 @@ def neighborhood_at(lat, lng):
 # Out-of-city places that NYC feeds list (text markers; matched as substrings, lowercase).
 # Out-of-city places that NYC feeds list, by area (text markers; lowercase substrings).
 OUTSIDE_AREAS = {
+    "jersey_city": (
+        "jersey city", "white eagle hall", "liberty science center", "mana contemporary",
+        "loew's jersey", "loews jersey", "art house productions", "jersey city theater center",
+        "pet shop bar", "departed soles", "zeppelin hall", "paulus hook", "journal square",
+        "exchange place", "liberty state park", "smush gallery", "monty hall",
+        "07302", "07304", "07305", "07306", "07307", "07310", "07311",
+    ),
     "nj": (
-        "new jersey", ", nj", " nj ", " nj,", "hoboken", "jersey city", "newark", "asbury park",
+        "new jersey", ", nj", " nj ", " nj,", "hoboken", "newark", "asbury park",
         "montclair", "paramus", "hackensack", "westwood", "maywood", "weehawken", "secaucus",
         "englewood", "fort lee", "edgewater", "morristown", "lyndhurst", "wanaque", "loch arbour",
         "wyckoff, nj", "wyckoff nj", "ridgewood, nj", "ridgewood nj",
@@ -231,9 +238,9 @@ TRISTATE_NEEDLES = tuple(n for needles in OUTSIDE_AREAS.values() for n in needle
 
 
 def outside_area(text, lat=None, lng=None):
-    """Which out-of-city area an event is in: 'nj' | 'long_island' | 'westchester_hv' | 'ct',
+    """Which out-of-city area an event is in: 'jersey_city' | 'nj' | 'long_island' | 'westchester_hv' | 'ct',
     or 'outside_other'. Text markers first, then a coarse read of the pin (west of the Hudson
-    is New Jersey, north of the Bronx is Westchester, east of Queens is Long Island)."""
+    is Jersey City / New Jersey, north of the Bronx is Westchester, east of Queens is Long Island)."""
     h = f" {(text or '').lower()} ".replace("long island city", "")
     for area, needles in OUTSIDE_AREAS.items():
         if any(n in h for n in needles):
@@ -244,6 +251,8 @@ def outside_area(text, lat=None, lng=None):
         return "outside_other"
     if not (39.0 <= y <= 42.2 and -75.6 <= x <= -71.8):
         return "outside_other"
+    if 40.665 <= y <= 40.7365 and -74.115 <= x <= -74.025:
+        return "jersey_city"
     if x < -74.05 or (x < -73.93 and y < 41.0 and y > 40.6):
         return "nj"
     if y > 40.98 and x > -73.66:

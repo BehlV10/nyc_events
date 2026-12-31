@@ -408,6 +408,19 @@ HOME_READ_SOURCES = {
     "Cigar Bar & Grill": ("https://www.cigarbarandgrill.com/index.php/entertainment", scrape_cigar_bar),
     "Signature Theatre": ("https://signaturetheatre.org/calendar/", scrape_signature_theatre),  # New York
 }
+# NYC sources in scrapers.VENUES that answer GitHub Actions (datacenter IPs) with 403/405/406
+# but can be fetched from a home connection. scripts/snapshot_sf_home.py snapshots these alongside
+# HOME_READ_SOURCES into sf_home_snapshot.json, and scrapers._scrape_one uses the fresh home copy
+# before falling back to a live fetch.
+NYC_HOME_SNAPSHOT_NAMES = (
+    "The Pocket Jazz Club (own calendar)",
+    "Anime NYC",
+    "NYC Parks Hikes, Rangers & Outdoor Programs",
+    "Juilliard Performance Calendar",
+    "Brooklyn Public Library (own calendar)",
+    "Printed Matter",
+    "Songkick NYC Concerts",
+)
 SF_HOME_SNAPSHOT_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sf_home_snapshot.json")
 SF_HOME_SNAPSHOT_MAX_AGE_DAYS = 7
 

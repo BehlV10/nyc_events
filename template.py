@@ -379,7 +379,8 @@ SUBAREAS_BY_CITY = {
         ("citywide_all", "Location TBA", "📍"),
     ],
     "other": [
-        ("nj", "New Jersey", "🌉"),
+        ("jersey_city", "Jersey City", "🗽"),
+        ("nj", "Other New Jersey", "🌉"),
         ("long_island", "Long Island", "🏖️"),
         ("westchester_hv", "Westchester & Hudson Valley", "🍂"),
         ("ct", "Connecticut", "⛵"),

@@ -23,7 +23,7 @@ _PAGE_TITLE = "Weekly Schedule | The Tiny Cupboard"
 _BUNDLE_RE = re.compile(r'<script[^>]+src="(/assets/[^"]+\.js)"')
 _ONE_OFFS_RE = re.compile(r'([\w$]+)=\{"20\d\d-\d\d-\d\d":\[\{')
 # The function that lists a day's events opens by returning nothing when it is given no day.
-_DAY_FUNCTION_RE = re.compile(r",([\w$]+)=\(?([\w$]+)\)?=>\{(?:var [^;{}]*;)?if\(!\2\)return\[\]")
+_DAY_FUNCTION_RE = re.compile(r",([\w$]+)=\(?([\w$]+)(?:,[\w$]+)*\)?=>\{(?:var [^;{}]*;)?if\(!\2\)return\[\]")
 
 # On the comedy club's own calendar already, with a ticket page per show.
 _COMEDY_CLUB_RE = re.compile(r"(?i)^(?:stand[- ]?up comedy|open mic)$|romance is visually impaired")
