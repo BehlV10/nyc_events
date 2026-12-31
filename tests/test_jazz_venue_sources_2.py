@@ -75,10 +75,9 @@ class FiveSpotJazz(unittest.TestCase):
         today = datetime.now(S.EASTERN).date()
         monday = today + timedelta(days=(7 - today.weekday()) % 7 or 7)
         tue, wed = monday + timedelta(days=8), monday + timedelta(days=9)
-        v = _source("Five Spot Jazz (own calendar)")
         soup = BeautifulSoup(_five_spot_page(monday, tue, wed), "html.parser")
         with mock.patch.object(S, "fetch_soup", return_value=soup):
-            evs = v["scraper"](v["url"], v["ua"], **v["kwargs"])
+            evs = S.scrape_five_spot("https://www.fivespotjazz.com/upcomingshows", S.UA_CHROME, venue="Five Spot Jazz", address="231 E 9th St, New York, NY 10003")
         return monday, tue, wed, evs
 
     def test_dated_shows(self):
@@ -125,9 +124,10 @@ class CellarDog(unittest.TestCase):
 class Registration(unittest.TestCase):
     def test_sources_registered(self):
         for name, fn in (("Winnie's Jazz Club (own calendar)", S.scrape_winnies_jazz),
-                         ("Five Spot Jazz (own calendar)", S.scrape_five_spot),
                          ("Cellar Dog (jazz calendar)", S.scrape_squarespace_listing)):
             self.assertIs(_source(name)["scraper"], fn)
+        # Dec 31, 2026: taken off, its calendar moved to one that refuses scripts (source_health.py)
+        self.assertFalse([v["name"] for v in S.VENUES if v["name"].startswith("Five Spot")])
 
     def test_pins(self):
         for name in ("winnie's jazz bar", "winnie's jazz club"):
