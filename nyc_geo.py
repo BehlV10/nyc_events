@@ -205,7 +205,7 @@ OUTSIDE_AREAS = {
         "jersey city", "white eagle hall", "liberty science center", "mana contemporary",
         "loew's jersey", "loews jersey", "art house productions", "jersey city theater center",
         "pet shop bar", "departed soles", "zeppelin hall", "paulus hook", "journal square",
-        "exchange place", "liberty state park", "smush gallery",
+        "exchange place", "liberty state park", "smush gallery", "monty hall",
         "07302", "07304", "07305", "07306", "07307", "07310", "07311",
     ),
     "nj": (
