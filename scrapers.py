@@ -21305,6 +21305,25 @@ def scrape_jclibrary_libcal(url, ua, days=14):
     return _dedupe_future(events)
 
 
+def scrape_tickettailor_select_date(url, ua, title="", venue="", address="", category="comedy"):
+    """Ticket Tailor recurring-event /select-date page (e.g. The Laugh Tour Comedy Club)."""
+    import calendar_readers
+    page = fetch_text(url, headers={"User-Agent": ua})[1]
+    return _dedupe_future(calendar_readers.parse_tickettailor_select_date(
+        page, url, title=title, venue=venue, address=address, category=category,
+    ))
+
+
+def scrape_smithmade_events(url, ua, venue="Porta Jersey City", address="135 Newark Ave, Jersey City, NJ 07302",
+                            category="nightlife"):
+    """Smith hospitality events page (smithmade.org/events/location/...)."""
+    import calendar_readers
+    page = fetch_text(url, headers={"User-Agent": ua})[1]
+    return _dedupe_future(calendar_readers.parse_smithmade_events(
+        page, url, venue=venue, address=address, category=category,
+    ))
+
+
 _ALL_VENUES = [
     # Megasites & Aggregators
     {"name": "DoNYC Citywide", "url": "https://donyc.com/events", "ua": UA_CHROME, "scraper": scrape_donyc_calendar, "default_category": None},
@@ -21526,6 +21545,20 @@ _ALL_VENUES = [
     {"name": "Liberty Science Center (Jersey City)", "url": "https://www.eventbrite.com/api/v3/organizers/11053882301/events/", "ua": UA_CHROME, "scraper": scrape_eventbrite_organizer, "default_category": "family", "kwargs": {"only_nyc": False}},
     {"name": "WORD Jersey City (Withfriends)", "url": "https://withfriends.co/word/events", "ua": UA_CHROME, "scraper": scrape_withfriends, "default_category": "books",
      "kwargs": {"venue": "WORD Jersey City", "address": "29 McWilliams Pl, Jersey City, NJ 07302", "skip_text_re": "Brooklyn"}},
+    {"name": "Loew's Jersey Theatre (Jersey City)", "url": "https://loewsjersey.com/events", "ua": UA_CHROME, "scraper": scrape_jsonld_crawl, "default_category": "theater",
+     "kwargs": {"link_re": r"^/event/[^/]+/?$", "max_pages": 30, "venue": "Loew's Jersey Theatre", "address": "54 Journal Square Plaza, Jersey City, NJ 07306"}},
+    {"name": "The Laugh Tour Comedy Club (Jersey City)", "url": "https://www.tickettailor.com/events/thelaughtourcomedyclub/1037240/select-date", "ua": UA_CHROME, "scraper": scrape_tickettailor_select_date, "default_category": "comedy",
+     "kwargs": {"title": "Live Stand-Up Comedy at The Laugh Tour", "venue": "The Laugh Tour Comedy Club at Dorrian's", "address": "555 Washington Blvd, Jersey City, NJ 07310", "category": "comedy"}},
+    {"name": "Boots & Bones (Jersey City)", "url": "https://bootsandbonesjc.com/jersey-city-boots-and-bones-events", "ua": UA_CHROME, "scraper": scrape_spothopper_events, "default_category": "nightlife",
+     "kwargs": {"spot_id": "121442", "venue": "Boots & Bones", "address": "116 Newark Ave, Jersey City, NJ 07302"}},
+    {"name": "Porta Jersey City (own calendar)", "url": "https://www.smithmade.org/events/location/porta-jersey-city", "ua": UA_CHROME, "scraper": scrape_smithmade_events, "default_category": "nightlife",
+     "kwargs": {"venue": "Porta Jersey City", "address": "135 Newark Ave, Jersey City, NJ 07302", "category": "nightlife"}},
+    {"name": "Battello (Jersey City)", "url": "https://www.battellojc.com/events/", "ua": UA_CHROME, "scraper": scrape_bentobox_events, "default_category": "music",
+     "kwargs": {"venue": "Battello", "address": "502 Washington Blvd, Jersey City, NJ 07310"}},
+    {"name": "Six26 (Jersey City)", "url": "https://www.tickettailor.com/events/six26", "ua": UA_CHROME, "scraper": scrape_jsonld_crawl, "default_category": "nightlife",
+     "kwargs": {"link_re": r"/events/six26/\d+", "max_pages": 20, "venue": "Six26", "address": "128 Christopher Columbus Dr, Jersey City, NJ 07302"}},
+    {"name": "The Ashford (Jersey City)", "url": "https://www.tickettailor.com/events/theashfordjc", "ua": UA_CHROME, "scraper": scrape_jsonld_crawl, "default_category": "nightlife",
+     "kwargs": {"link_re": r"/events/theashfordjc/\d+", "max_pages": 20, "venue": "The Ashford", "address": "145 Newark Ave, Jersey City, NJ 07302"}},
     {"name": "Metrograph", "url": "https://metrograph.com/nyc/", "ua": UA_CHROME, "scraper": scrape_metrograph, "default_category": "film"},
     {"name": "IFC Center (own calendar)", "url": "https://www.ifccenter.com/", "ua": UA_CHROME, "scraper": scrape_ifc_center, "default_category": "film"},
     {"name": "Anthology Film Archives", "url": "https://www.anthologyfilmarchives.org/film_screenings/calendar", "ua": UA_CHROME, "scraper": scrape_anthology_calendar, "default_category": "film"},

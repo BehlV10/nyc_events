@@ -1914,4 +1914,113 @@ def parse_jclibrary_libcal(raw_json, url):
     return events
 
 
+def _unescape_js_hex(text):
+    return re.sub(r"\\x([0-9a-fA-F]{2})", lambda m: chr(int(m.group(1), 16)), text or "")
+
+
+_TT_OCCURRENCE_RE = re.compile(
+    r"sold_out:\s*(true|false).*?occurrence_(\d{4})(?:\\x2D|-)(\d{2})(?:\\x2D|-)(\d{2})(.*?)thisDate\.times\s*=\s*times",
+    re.S,
+)
+_TT_TIME_BLOCK_RE = re.compile(
+    r'url:\s*"([^"]*)".*?date_string:\s*"([^"]*)"',
+    re.S,
+)
+
+
+def parse_tickettailor_select_date(page, url, title, venue, address, category="comedy"):
+    """Ticket Tailor recurring-event /select-date page (e.g. The Laugh Tour Comedy Club).
+
+    The HTML embeds a JS block with one `thisDate` per date (`occurrence_YYYY-MM-DD`) and
+    an array of `times` objects holding each showtime's `date_string` and checkout `url`.
+    """
+    events = []
+    for m in _TT_OCCURRENCE_RE.finditer(page or ""):
+        if m.group(1) == "true":
+            continue
+        try:
+            day = date(int(m.group(2)), int(m.group(3)), int(m.group(4)))
+        except ValueError:
+            continue
+        body = m.group(5)
+        for tm in _TT_TIME_BLOCK_RE.finditer(body):
+            rel_url = _unescape_js_hex(tm.group(1)).strip()
+            raw_time = _text(BeautifulSoup(_unescape_js_hex(tm.group(2)), "html.parser"))
+            clocks = _start_clocks(raw_time)
+            clock = clocks[0] if clocks else None
+            ev_url = urljoin("https://www.tickettailor.com", rel_url) if rel_url else url
+            e = _listing(title, day, clock, ev_url, venue, address)
+            e["category"] = category
+            events.append(e)
+    return events
+
+
+_SMITH_MONTH_RE = re.compile(
+    r"\b(January|February|March|April|May|June|July|August|September|October|November|December)\s+(20\d{2})\b"
+)
+_SMITH_TIME_RANGE_RE = re.compile(
+    r"(\d{1,2})(?::(\d{2}))?\s*(AM|PM)?\s*(?:to|[-–])\s*(\d{1,2})(?::(\d{2}))?\s*(AM|PM)",
+    re.I,
+)
+
+
+def parse_smithmade_events(page, url, venue="Porta Jersey City", address="135 Newark Ave, Jersey City, NJ 07302",
+                           category="nightlife"):
+    """Smith hospitality events page (smithmade.org/events/location/porta-jersey-city)."""
+    soup = BeautifulSoup(page or "", "html.parser")
+    sec = soup.select_one("section.events-listing") or soup
+    sec_text = _text(sec)
+    mm = _SMITH_MONTH_RE.search(sec_text)
+    if not mm:
+        return []
+    month_num = _54_BELOW_MONTHS.get(mm.group(1).lower()[:3])
+    year_num = int(mm.group(2))
+    if not month_num:
+        return []
+    events = []
+    for row in sec.select("div.results > div"):
+        day_num = None
+        date_box = row.select_one(".date") or row
+        for el in date_box.find_all(["p", "span"], limit=10):
+            txt = _text(el)
+            if re.fullmatch(r"\d{1,2}", txt):
+                day_num = int(txt)
+                break
+        if not day_num:
+            continue
+        try:
+            day = date(year_num, month_num, day_num)
+        except ValueError:
+            continue
+        for blk in row.select(".event-listing-block"):
+            h2 = blk.find(["h2", "h3"])
+            title = _text(h2) if h2 else ""
+            if not title:
+                continue
+            meta = _text(blk.select_one(".event-meta") or blk)
+            clock = None
+            tm = _SMITH_TIME_RANGE_RE.search(meta)
+            if tm:
+                hr, mn = int(tm.group(1)), int(tm.group(2) or 0)
+                ampm = (tm.group(3) or "").lower()
+                end_ampm = (tm.group(6) or "").lower()
+                if not ampm:
+                    # "9:00 to 2:00 AM" -> 9:00 PM; "11:00 to 3:00 PM" -> 11:00 AM
+                    ampm = "pm" if (end_ampm == "am" and hr >= 6) else end_ampm
+                if 1 <= hr <= 12:
+                    hr24 = (hr % 12) + (12 if ampm == "pm" else 0)
+                    clock = (hr24, mn)
+            else:
+                clocks = _start_clocks(meta)
+                clock = clocks[0] if clocks else None
+            img = blk.find("img", src=True)
+            e = _listing(title, day, clock, url, venue, address)
+            e["category"] = category
+            if img and img["src"].startswith("http"):
+                e["image"] = img["src"]
+            events.append(e)
+    return events
+
+
+
 

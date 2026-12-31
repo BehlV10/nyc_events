@@ -166,6 +166,63 @@ class TestJerseyCityAndTinyCupboard(unittest.TestCase):
         self.assertEqual((evs[0]["name"], evs[0]["venue"], evs[0]["price"], evs[0]["date"]),
                          ("Story Time", "Miller Branch", "Free", "2027-01-04T16:30:00+00:00"))
 
+    def test_tickettailor_select_date_parser(self):
+        page = r"""
+            var thisDate = { available: true, sold_out: false, low_availability: false };
+            thisDate.availability_note = $("#occurrence_2027\x2D01\x2D02 .time_portion").text();
+            var times = [];
+            var time = {
+                id: "7080023",
+                url: "\x2Fcheckout\x2Fview\x2Devent\x2Fid\x2F7080023\x2Fchk\x2F8da1\x2F",
+                date_string: "\x20\x3Cvar\x3E6\x3A30\x20PM\x3C\x2Fvar\x3E\x20\x2D\x20\x3Cvar\x3E8\x3A10\x20PM\x3C\x2Fvar\x3E\x20EST",
+            }
+            times.push(time);
+            var time = {
+                id: "7080024",
+                url: "\x2Fcheckout\x2Fview\x2Devent\x2Fid\x2F7080024\x2Fchk\x2F12be\x2F",
+                date_string: "\x20\x3Cvar\x3E9\x3A00\x20PM\x3C\x2Fvar\x3E\x20\x2D\x20\x3Cvar\x3E10\x3A40\x20PM\x3C\x2Fvar\x3E\x20EST",
+            }
+            times.push(time);
+            thisDate.times = times;
+            var thisDate = { available: false, sold_out: true, low_availability: false };
+            thisDate.availability_note = $("#occurrence_2027\x2D01\x2D03 .time_portion").text();
+            var times = [];
+            var time = { url: "\x2Fcheckout\x2Fview\x2Devent\x2Fid\x2F999\x2F", date_string: "8:00 PM EST" }
+            thisDate.times = times;
+        """
+        evs = calendar_readers.parse_tickettailor_select_date(
+            page,
+            "https://www.tickettailor.com/events/thelaughtourcomedyclub/1037240/select-date",
+            title="Live Stand-Up Comedy at The Laugh Tour",
+            venue="The Laugh Tour Comedy Club at Dorrian's",
+            address="555 Washington Blvd, Jersey City, NJ 07310",
+        )
+        self.assertEqual(len(evs), 2)
+        self.assertEqual(evs[0]["date"], "2027-01-02T23:30:00+00:00")
+        self.assertEqual(evs[0]["url"], "https://www.tickettailor.com/checkout/view-event/id/7080023/chk/8da1/")
+        self.assertEqual(evs[1]["date"], "2027-01-03T02:00:00+00:00")
+
+    def test_smithmade_events_parser(self):
+        html = """
+        <section class="events-listing">
+          <div>January 2027</div>
+          <div class="results">
+            <div class="border-b">
+              <div class="grid"><div class="date"><p>Friday</p><p class="type--h2">1</p></div>
+              <div class="event-listing-block">
+                <h2>New Year's Eve with Guilty Pleasure</h2>
+                <div class="event-meta">Porta Jersey City (Main Floor) 9:00 to 2:00 AM</div>
+              </div></div>
+            </div>
+          </div>
+        </section>
+        """
+        evs = calendar_readers.parse_smithmade_events(html, "https://www.smithmade.org/events/location/porta-jersey-city")
+        self.assertEqual(len(evs), 1)
+        self.assertEqual((evs[0]["name"], evs[0]["venue"], evs[0]["date"]),
+                         ("New Year's Eve with Guilty Pleasure", "Porta Jersey City", "2027-01-02T02:00:00+00:00"))
+
 
 if __name__ == "__main__":
     unittest.main()
+
