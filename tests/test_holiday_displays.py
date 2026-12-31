@@ -40,14 +40,17 @@ class HolidayDisplayTests(unittest.TestCase):
     def test_registered_sources_are_valid_and_pinned(self):
         srcs = {v["name"]: v for v in scrapers.VENUES if v["scraper"] is scrapers.scrape_holiday_display}
         self.assertEqual(set(srcs), {"AMNH Origami Holiday Tree", "Met Christmas Tree and Neapolitan Baroque Creche",
-                                     "Brooklyn Museum: Art of Manga"})
+                                     "Brooklyn Museum: Art of Manga", "The Elf Experience",
+                                     "Museum of Ice Cream: Pinkmas", "PaleyLand"})
+        lats = {"1000 5th": 40.78, "200 Central": 40.78, "200 Eastern": 40.67, "19 W 49th": 40.76, "558 Broadway": 40.72, "25 W 52nd": 40.76}
         for v in srcs.values():
             kw = v["kwargs"]
             self.assertLess(kw["start"], kw["end"])
             event = {"name": kw["name"], "venue": kw["venue"], "address": kw["address"]}
             geo = venues_geo.resolve_event_geo(event)
             self.assertIsNotNone(geo, f"{kw['venue']} must resolve to coordinates")
-            self.assertAlmostEqual(geo["lat"], 40.67 if "Brooklyn" in kw["address"] else 40.78, delta=0.01)
+            lat, = (v for k, v in lats.items() if kw["address"].startswith(k))
+            self.assertAlmostEqual(geo["lat"], lat, delta=0.01)
 
 
 if __name__ == "__main__":

@@ -322,6 +322,8 @@ VENUE_COORDINATES: Dict[str, Tuple[float, float, str, str, str]] = {
     "new york public library": (40.7532, -73.9822, "Midtown", "476 5th Ave, New York, NY", "New York Public Library (Schwarzman)"),
     "dont tell mama": (40.7607, -73.9897, "Midtown / Hell's Kitchen", "343 W 46th St, New York, NY", "Don't Tell Mama"),
     "don't tell mama": (40.7607, -73.9897, "Midtown / Hell's Kitchen", "343 W 46th St, New York, NY", "Don't Tell Mama"),
+    "hero nyc": (40.75859, -73.97911, "Midtown", "19 W 49th St, New York, NY", "HERO NYC"),
+    "museum of ice cream": (40.72391, -73.99797, "SoHo", "558 Broadway, New York, NY", "Museum of Ice Cream"),
     "the paley center for media": (40.76060, -73.97758, "Midtown", "25 W 52nd St, New York, NY", "The Paley Center for Media"),
     "paley center": (40.76060, -73.97758, "Midtown", "25 W 52nd St, New York, NY", "The Paley Center for Media"),
 
