@@ -402,7 +402,7 @@ def scrape_brainstormer(url, ua):
 
 
 # These answer GitHub's servers with a 403 but open normally on a home connection, so CI reads a copy
-# taken on the Mac by scripts/snapshot_sf_home.py (Mondays and Thursdays, launchd). name -> (page, reader).
+# taken on the Mac by scripts/snapshot_sf_home.py (every 3 days, run by scripts/home_job.py). name -> (page, reader).
 HOME_READ_SOURCES = {
     "Mission City Swing": ("https://missioncityswing.com/classes/upcoming-class-and-event-schedule/", scrape_mission_city_swing),
     "Cigar Bar & Grill": ("https://www.cigarbarandgrill.com/index.php/entertainment", scrape_cigar_bar),
@@ -420,6 +420,8 @@ NYC_HOME_SNAPSHOT_NAMES = (
     "Brooklyn Public Library (own calendar)",
     "Printed Matter",
     "Songkick NYC Concerts",
+    "Noguchi Museum (own calendar)",
+    "Yu & Me Books (own events page)",
 )
 SF_HOME_SNAPSHOT_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sf_home_snapshot.json")
 SF_HOME_SNAPSHOT_MAX_AGE_DAYS = 7

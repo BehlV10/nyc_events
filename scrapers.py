@@ -24073,11 +24073,13 @@ def _scrape_one(v, force=False, allow_live=True):
     try:
         incomplete = None
         raw = None
+        from_home = False   # the Mac's full copy: this server being refused says nothing about it
         try:
             import sf_weekly_nights as _swn
             if vname in _swn.NYC_HOME_SNAPSHOT_NAMES:
                 try:
                     raw = _swn.scrape_home_snapshot(v["url"], v["ua"], source=vname)
+                    from_home = True
                 except (OSError, ValueError, RuntimeError):
                     raw = None
         except ImportError:
@@ -24113,7 +24115,7 @@ def _scrape_one(v, force=False, allow_live=True):
 
         # The site refused us partway (403/429), or a page of the listing never loaded: keep what we
         # had rather than saving a short list.
-        if incomplete or _refusal_key(v["url"], _host_of(v["url"])) in HOST_GATE.refused:
+        if not from_home and (incomplete or _refusal_key(v["url"], _host_of(v["url"])) in HOST_GATE.refused):
             stale_cache = _load_venue_cache(vname, max_age=None, src=src)
             old = (stale_cache.get("events") if stale_cache else None) or _last_known_good.get(vname, [])
             have = {((e.get("name") or "").lower(), e.get("date")) for e in events}

@@ -16,7 +16,7 @@ This file is the only copy. boston_events/scripts/home_lock.py finds and loads i
 nyc_events clone, so both repos share the same lock files.
 
 Sites in use: posh, eventbrite, nominatim (OpenStreetMap geocoder, 1 request/s per IP),
-overpass (OpenStreetMap Overpass API).
+overpass (OpenStreetMap Overpass API), sf_home_snapshot and home_snapshot (home_reader.py, by copy).
 """
 import contextlib
 import fcntl
