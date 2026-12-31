@@ -1,14 +1,19 @@
-"""/michelin/: NYC's Michelin Bib Gourmands, Michelin-starred restaurants, past Bibs, and iconic spots on an interactive map.
+"""/michelin/: NYC's Michelin Bib Gourmands, Michelin-starred restaurants, past Bibs and stars, and iconic spots on an interactive map.
 
 Linked from the More menu and included in the sitemap. The list is michelin.json, enriched offline via
 scripts/enrich_michelin.py; nothing is fetched when the site is built.
-- "bib": "year" is the latest guide a place is known to be in. 2026 is from news coverage (Resy, Eater, PIX11), which names 42
-  of the 78. 2025 is everyone else on the list of December 2, 2026 in github.com/ngshiheng/michelin-my-maps, the last before
-  the new guide: when its CSV has the 2026 guide, use it for every place. Only facts are kept from it (name, food, address,
-  award), no text or photos. It's gathered from guide.michelin.com, whose terms forbid copying; the site's owner chose to use it.
+- "bib": "year" is the latest guide a place is known to be in. For 2026 that's the list of 76 in the five boroughs at
+  aroundtheglass.com/world/michelin-star-restaurants-new-york (December 20, 2026), which has all 42 that Resy, Eater and PIX11
+  named. Michelin counts 78 for New York, which may include Westchester. Names, food and addresses are from
+  github.com/ngshiheng/michelin-my-maps, whose last list (December 2, 2026) is from before the new guide: check against its
+  next one. Only facts are kept from it, no text or photos. It's gathered from guide.michelin.com, whose terms forbid
+  copying; the site's owner chose to use it.
   "branches" are the same restaurant's other addresses in the city, which don't hold the award themselves.
-- "past": had a Bib Gourmand in "year" (Resy, Gothamist, Time Out, QNS) and had lost it by December 2026, still open as far as
-  we can tell. Ones that closed are left out. Places that lose it in a new guide move here from "bib".
+- "past": had a Bib Gourmand in the guides in "years" (2021 on; "year" is the last) and had lost it by December 2026. The
+  years are from the monthly snapshots in michelin-my-maps' git history. Places that lose it in a new guide move here from "bib".
+- "past_starred": the same for stars, with the years from the Wikipedia list below. "stars" is what they had.
+  Both keep only places that look open: Michelin still listed them on December 2, 2026, or the city inspected them under
+  the same name in 2026. A famous spot that once had an award is here, not in "famous", and keeps its "readers".
 - "starred": Wikipedia's "List of Michelin-starred restaurants in New York City" (CC BY-SA), the five boroughs only.
 - "famous": restaurants whose own Wikipedia article had at least "min_readers" readers (not bots) in "readers_month", from
   dumps.wikimedia.org/other/pageview_complete/monthly. Google and Yelp review counts can't be stored under their terms,
@@ -55,8 +60,8 @@ _CUISINE_BUCKETS = (
 )
 
 CSS = """
-body.ch-michelin { --r-bib:#0b7a45; --r-bib-t:#5fd39a; --r-past:#9a5200; --r-past-t:#f0b26a; --r-starred:#c8193c; --r-famous:#1b3fae; --r-starred-t:#ff8098; --r-famous-t:#7ab5ff; --r-area-stroke:#5fd39a; }
-html[data-theme="light"] body.ch-michelin { --r-bib-t:#08683a; --r-past-t:#854600; --r-starred-t:#b01533; --r-famous-t:#175eb3; --r-area-stroke:#0b7a45; }
+body.ch-michelin { --r-bib:#0b7a45; --r-bib-t:#5fd39a; --r-past:#9a5200; --r-past-t:#f0b26a; --r-paststar:#7b3fa0; --r-paststar-t:#d3a4f0; --r-starred:#c8193c; --r-famous:#1b3fae; --r-starred-t:#ff8098; --r-famous-t:#7ab5ff; --r-area-stroke:#5fd39a; }
+html[data-theme="light"] body.ch-michelin { --r-bib-t:#08683a; --r-past-t:#854600; --r-paststar-t:#6a2f8c; --r-starred-t:#b01533; --r-famous-t:#175eb3; --r-area-stroke:#0b7a45; }
 .ch-michelin .dp-map-shell { position:relative; margin:0; }
 .ch-michelin .dp-map { height:480px; margin:0; }
 .ch-michelin .r-split { margin-top:10px; }
@@ -86,10 +91,11 @@ html[data-theme="light"] .ch-michelin .r-area-hud { background:rgba(255,255,255,
 .ch-michelin .r-leg i.branch { background:#fff; color:var(--r-bib); border-color:var(--r-bib); }
 .ch-michelin .r-leg i.past { background:var(--r-past); }
 .ch-michelin .r-leg i.starred { background:var(--r-starred); }
+.ch-michelin .r-leg i.paststar { background:var(--r-paststar); }
 .ch-michelin .r-leg i.famous { background:var(--r-famous); }
 .ch-michelin .ch-qk[data-dk="kind"] { display:inline-flex; align-items:center; gap:7px; }
 .ch-michelin .ch-qk[data-dk="kind"]::before { content:""; width:11px; height:11px; border-radius:50%; background:var(--k); border:1.5px solid #fff; }
-.ch-michelin .ch-qk[data-v="bib"] { --k:var(--r-bib); } .ch-michelin .ch-qk[data-v="past"] { --k:var(--r-past); } .ch-michelin .ch-qk[data-v="starred"] { --k:var(--r-starred); } .ch-michelin .ch-qk[data-v="famous"] { --k:var(--r-famous); }
+.ch-michelin .ch-qk[data-v="bib"] { --k:var(--r-bib); } .ch-michelin .ch-qk[data-v="past"] { --k:var(--r-past); } .ch-michelin .ch-qk[data-v="starred"] { --k:var(--r-starred); } .ch-michelin .ch-qk[data-v="paststar"] { --k:var(--r-paststar); } .ch-michelin .ch-qk[data-v="famous"] { --k:var(--r-famous); }
 .ch-michelin .ch-qk[data-dk="kind"][aria-pressed="true"] { background:var(--k); border-color:var(--k); color:#fff; }
 html:not([data-theme="light"]) .ch-michelin #dp-map .leaflet-tile-pane { filter:invert(.92) hue-rotate(180deg) brightness(.95); }
 .r-selects { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
@@ -98,7 +104,7 @@ html:not([data-theme="light"]) .ch-michelin #dp-map .leaflet-tile-pane { filter:
 .r-pin { box-sizing:border-box; display:grid; place-items:center; border-radius:50%; border:2px solid #fff; background:var(--k); color:#fff; font:700 11.5px/1 Inter,system-ui,sans-serif; box-shadow:0 2px 6px rgba(0,0,0,.45); transition:transform .12s ease, box-shadow .12s ease; }
 .r-pin:hover, .r-pin.r-pin-hi { transform:scale(1.32); box-shadow:0 0 0 4px rgba(255,255,255,.45), 0 4px 12px rgba(0,0,0,.6); }
 .r-pin.bib { --k:var(--r-bib); } .r-pin.branch { background:#fff; color:var(--r-bib); border-color:var(--r-bib); }
-.r-pin.past { --k:var(--r-past); }
+.r-pin.past { --k:var(--r-past); } .r-pin.paststar { --k:var(--r-paststar); }
 .r-pin.starred { --k:var(--r-starred); } .r-pin.famous { --k:var(--r-famous); }
 .r-you { box-sizing:border-box; border-radius:50%; border:3px solid #fff; background:#111; box-shadow:0 0 0 5px rgba(17,17,17,.28); }
 .r-area-tip { font:600 12px/1.25 Inter,system-ui,sans-serif; padding:4px 8px; border-radius:6px; border:1px solid rgba(0,0,0,.15); box-shadow:0 2px 8px rgba(0,0,0,.2); }
@@ -107,6 +113,7 @@ html:not([data-theme="light"]) .ch-michelin #dp-map .leaflet-tile-pane { filter:
 .r-list li:hover { border-color:var(--k); }
 .r-list li.bib { --k:var(--r-bib); --t:var(--r-bib-t); }
 .r-list li.past { --k:var(--r-past); --t:var(--r-past-t); }
+.r-list li.paststar { --k:var(--r-paststar); --t:var(--r-paststar-t); }
 .r-list li.starred { --k:var(--r-starred); --t:var(--r-starred-t); } .r-list li.famous { --k:var(--r-famous); --t:var(--r-famous-t); }
 .r-list .r-top { display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:12.5px; font-weight:700; color:var(--t); }
 .r-top-right { display:inline-flex; align-items:center; gap:6px; flex-shrink:0; }
@@ -178,7 +185,7 @@ var foodSel=document.getElementById('r-food'), areaSel=document.getElementById('
 var hud=document.getElementById('r-area-hud'), topAreas=document.querySelectorAll('.r-area-pill');
 var areaDataEl=document.getElementById('r-areas-data'), AREAS=areaDataEl?JSON.parse(areaDataEl.textContent):{};
 var items=[].slice.call(root.querySelectorAll('li')), secs=[].slice.call(root.querySelectorAll('.dp-sec')), pick={stars:'',city:'',food:'',area:'',line:''}, kinds={bib:true,past:true}, near=null, map=null, pins=null, you=null, areasLayer=null, showAreas=true, activeArea='', areaPolys={}, hiLi=null;
-var KIND_COLOR={bib:'#0b7a45',past:'#9a5200',starred:'#c8193c',famous:'#1b3fae'};
+var KIND_COLOR={bib:'#0b7a45',past:'#9a5200',starred:'#c8193c',paststar:'#7b3fa0',famous:'#1b3fae'};
 var nearSec=document.createElement('section'); nearSec.className='dp-sec'; nearSec.hidden=true; nearSec.innerHTML='<h2>Closest to you</h2><ul class="r-list"></ul>'; root.insertBefore(nearSec,root.firstChild);
 var flatSec=document.createElement('section'); flatSec.className='dp-sec'; flatSec.hidden=true; flatSec.innerHTML='<h2>Matching restaurants</h2><ul class="r-list"></ul>'; root.insertBefore(flatSec,nearSec.nextSibling);
 function plain(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f'’.]/g,'');}
@@ -270,7 +277,7 @@ function apply(fit){
     var kind=li.getAttribute('data-kind');
     var foods=(li.getAttribute('data-foods')||'').split(' ');
     li._ok=words.every(function(w,i){return li._t.indexOf(w)>=0||nearWord(li._w=li._w||flatWords(li._t),w,i,words);})
-      &&(!any||kinds[kind])
+      &&(!any||kinds[kind]||(kinds.famous&&li.hasAttribute('data-famous')))
       &&(!pick.stars||kind!=='starred'||li.getAttribute('data-stars')===pick.stars)
       &&(!pick.city||li.getAttribute('data-city')===pick.city)
       &&(!pick.food||foods.indexOf(pick.food)>=0)
@@ -289,7 +296,7 @@ function apply(fit){
   flatSec.hidden=!useFlat||!n;
   if(useFlat) flatSec.firstChild.innerHTML=(sortBy==='az'?'A–Z':'By neighborhood')+' <span>'+n+(n===1?' place':' places')+'</span>';
   secs.forEach(function(s){s.hidden=!!near||useFlat||![].some.call(s.querySelectorAll('li'),function(li){return li._ok;});});
-  var filtered=words.length||!kinds.bib||!kinds.past||kinds.starred||kinds.famous||pick.city||pick.food||pick.area||pick.line||near;
+  var filtered=words.length||!kinds.bib||!kinds.past||kinds.starred||kinds.paststar||kinds.famous||pick.city||pick.food||pick.area||pick.line||near;
   note.textContent=!n?'No restaurant matches. Try clearing a filter or fewer letters.':filtered?n+(n===1?' restaurant':' restaurants')+(pick.area&&AREAS[pick.area]?' in '+(AREAS[pick.area].label||pick.area):'')+(pick.line?' near the '+pick.line+' train':'')+(near?', closest first':''):'';
   draw(fit);
   if(pick.area) updateHud(pick.area); else if(activeArea) updateHud(activeArea);
@@ -329,7 +336,7 @@ function start(){
     var wb=li.querySelector('a.r-web'); if(wb){links.appendChild(wb.cloneNode(true));}
     var hl=li.querySelector('a.r-hood-lk'); if(hl){links.appendChild(hl.cloneNode(true));}
     d.appendChild(links);
-    li._baseZ=kind==='famous'?0:kind==='past'?300:branch?400:500;
+    li._baseZ=kind==='famous'?0:kind==='past'||kind==='paststar'?300:branch?400:500;
     var pin=L.marker(li._ll,{icon:L.divIcon({className:'',html:'<div class="r-pin '+kind+(branch?' branch':'')+'" style="width:'+w+'px;height:'+w+'px">'+s+'</div>',iconSize:[w,w],iconAnchor:[w/2-(n-1)*20,w/2],popupAnchor:[(n-1)*20,-w/2]}),title:li._name+' ('+li._areaLabel+')',alt:li._name+', '+topTxt,zIndexOffset:li._baseZ}).bindPopup(d,{maxWidth:270,autoPanPaddingTopLeft:[56,12],autoPanPaddingBottomRight:[12,12]});
     pin.on('mouseover click popupopen',function(){ highlightArea(li._area, KIND_COLOR[kind]); });
     li._pin=pin;
@@ -399,9 +406,22 @@ def load(path=FILE):
         return json.load(f)
 
 
+def _years(years):
+    """[2021, 2022, 2024] is "2021–2022, 2024"."""
+    runs = []
+    for y in sorted(years):
+        if runs and y == runs[-1][1] + 1:
+            runs[-1][1] = y
+        else:
+            runs.append([y, y])
+    return ", ".join(str(a) if a == b else f"{a}–{b}" for a, b in runs)
+
+
 def _top(r, guide, kind):
     if kind == "past":
-        return f"Had a Bib Gourmand in {r['year']}"
+        return f"Had a Bib Gourmand, {_years(r['years'])}"
+    if kind == "paststar":
+        return f"Had {r['stars']} star{'' if r['stars'] == 1 else 's'}, {_years(r['years'])}"
     if r.get("stars"):
         return f"{'★' * r['stars']} {r['stars']} Michelin star{'' if r['stars'] == 1 else 's'}"
     if r.get("of"):
@@ -556,7 +576,7 @@ def _item(r, guide, kind, nta, hood_slug, sub_html, lines):
                  if r.get("wiki") else "")
     hood_html = f'<a class="r-hood-lk" href="../neighborhoods/{escape(hood_slug)}/">Events in {escape(r["area"])}</a>' if hood_slug else ""
     foods = " ".join(_cuisine_keys(r.get("food")))
-    return (f'<li class="{kind}{" branch" if r.get("of") else ""}" data-kind="{kind}" data-stars="{r.get("stars") or ""}" '
+    return (f'<li class="{kind}{" branch" if r.get("of") else ""}" data-kind="{kind}"{" data-famous" if r.get("readers") else ""} data-stars="{r.get("stars") or ""}" '
             f'data-city="{r["boro"]}" data-foods="{foods}" data-area="{escape(nta or "")}" data-area-label="{escape(r["area"])}" '
             f'data-lines="{escape(" ".join(lines))}" data-ll="{r["ll"][0]:.5f},{r["ll"][1]:.5f}">'
             f'<div class="r-top"><span>{_top(r, guide, kind)}</span><span class="r-top-right">{grade_html}<span class="r-mi"></span></span></div>'
@@ -573,8 +593,8 @@ def body_html(data):
     import nyc_geo
 
     guide = data["guide"]
-    bib, past, starred, famous = with_branches(data["bib"]), data["past"], data["starred"], data["famous"]
-    all_places = bib + past + starred + famous
+    bib, past, starred, past_starred, famous = with_branches(data["bib"]), data["past"], data["starred"], data["past_starred"], data["famous"]
+    all_places = bib + past + starred + past_starred + famous
     areas = _area_shapes(all_places)
     slugs = _hood_slug_map()
 
@@ -585,7 +605,7 @@ def body_html(data):
     current, branches = sum(r["year"] == guide for r in data["bib"]), len(bib) - len(data["bib"])
     groups = [("bib", f"Bib Gourmand in {guide}", [r for r in bib if r["year"] == guide]), ("bib", f"Bib Gourmand in {guide - 1}", [r for r in bib if r["year"] != guide]),
               ("past", "Past Bib Gourmands", past)]
-    groups += [("starred", _STARS[n], [r for r in starred if r["stars"] == n]) for n in (3, 2, 1)] + [("famous", "Famous NYC spots", famous)]
+    groups += [("starred", _STARS[n], [r for r in starred if r["stars"] == n]) for n in (3, 2, 1)] + [("paststar", "Past Michelin stars", past_starred), ("famous", "Famous NYC spots", famous)]
 
     def render_item(r, kind):
         nta = nyc_geo.neighborhood_at(*r["ll"])
@@ -623,12 +643,12 @@ def body_html(data):
         return (f'<div class="dp-chips" role="group" aria-label="{label}">' + "".join(
             f'<button type="button" class="ch-qk" data-dk="{key}" data-v="{k}" aria-pressed="{str(k in ("bib", "past")).lower()}">{escape(lbl)}</button>' for k, lbl in pairs) + "</div>")
 
-    kinds = chips("kind", [("bib", "Bib Gourmand"), ("past", "Past Bib Gourmand"), ("starred", "Michelin stars"), ("famous", "Famous spots")], "Kind")
+    kinds = chips("kind", [("bib", "Bib Gourmand"), ("past", "Past Bib Gourmand"), ("starred", "Michelin stars"), ("paststar", "Past stars"), ("famous", "Famous spots")], "Kind")
     month = date.fromisoformat(data["readers_month"] + "-01")
     areas_json = json.dumps(areas, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     return f"""<section class="ch-hero"><div class="ch-hero-inner">
-  <div class="ch-hero-top"><h1>Michelin &amp; Iconic NYC Eats</h1><p class="ch-sub">Bib Gourmands, starred dining rooms and famous NYC spots on one map. Filter by cuisine, neighborhood or subway line.</p>
-  <div class="ch-stats"><span><strong>{len(data["bib"])}</strong> Bib Gourmands ({current} in {guide})</span><span><strong>{len(starred)}</strong> Michelin-starred</span><span><strong>{len(famous)}</strong> iconic spots</span><span><strong>{len(areas)}</strong> neighborhoods</span></div></div>
+  <div class="ch-hero-top"><h1>Michelin &amp; Iconic NYC Eats</h1><p class="ch-sub">Bib Gourmands, starred dining rooms, past winners and famous NYC spots on one map. Filter by cuisine, neighborhood or subway line.</p>
+  <div class="ch-stats"><span><strong>{len(data["bib"])}</strong> Bib Gourmands{"" if current == len(data["bib"]) else f" ({current} in {guide})"}</span><span><strong>{len(starred)}</strong> Michelin-starred</span><span><strong>{len(past) + len(past_starred)}</strong> past winners</span><span><strong>{len(famous)}</strong> iconic spots</span><span><strong>{len(areas)}</strong> neighborhoods</span></div></div>
 </div></section>
 <div class="dp-wrap">
   <div class="dp-bar">
@@ -663,6 +683,7 @@ def body_html(data):
           <span class="r-leg"><i class="branch">B</i> Other location</span>
           <span class="r-leg"><i class="past">B</i> Past Bib</span>
           <span class="r-leg"><i class="starred">1</i> Michelin stars</span>
+          <span class="r-leg"><i class="paststar">1</i> Past star</span>
           <span class="r-leg"><i class="famous"></i> Iconic spot</span>
         </div>
         <span>Click any neighborhood outline on the map to filter that area.</span>
@@ -670,8 +691,8 @@ def body_html(data):
     </div>
     <div id="r-lists">{sections}</div>
   </div>
-  <p class="r-src"><b>Bib Gourmand</b> places marked {guide} are in the newest guide, by news reports. The others were on the {guide - 1} list, by way of <a href="https://github.com/ngshiheng/michelin-my-maps">michelin-my-maps</a>; most still have the award, but a few lost it in {guide}. An outlined B is another location of the same restaurant, which doesn't hold the award itself. <b>Past Bib Gourmands</b> had the award in the year shown and have since lost it.
-  <b>Stars</b> are from the {guide} guide, by way of Wikipedia's <a href="https://en.wikipedia.org/wiki/List_of_Michelin-starred_restaurants_in_New_York_City">list of starred restaurants</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA</a>). <b>Famous spots</b> are restaurants whose own Wikipedia page had {data["min_readers"]:,} or more readers in {month:%B %Y}.
+  <p class="r-src"><b>Bib Gourmands</b> are from the {guide} guide, by way of <a href="https://www.aroundtheglass.com/world/michelin-star-restaurants-new-york">Around the Glass</a> and news reports, with details and past years from <a href="https://github.com/ngshiheng/michelin-my-maps">michelin-my-maps</a>. An outlined B is another location of the same restaurant, which doesn't hold the award itself. <b>Past Bib Gourmands</b> had the award in the guides shown, from 2021 on, and have since lost it. We leave out ones that look closed.
+  <b>Stars</b> are from the {guide} guide, by way of Wikipedia's <a href="https://en.wikipedia.org/wiki/List_of_Michelin-starred_restaurants_in_New_York_City">list of starred restaurants</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA</a>). <b>Past stars</b> are from the same list: places that had one in the guides shown, from 2021 on, but not in {guide}. <b>Famous spots</b> are restaurants whose own Wikipedia page had {data["min_readers"]:,} or more readers in {month:%B %Y}.
   <b>Health grades</b> are from NYC DOHMH restaurant inspections (<a href="https://data.cityofnewyork.us/Health/DOHMH-New-York-City-Restaurant-Inspection-Results/43nn-pn8j">NYC Open Data</a>), <b>neighborhood outlines</b> from NYC Dept. of City Planning, <b>subways</b> from MTA Open Data, descriptions from Wikipedia (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA</a>), and websites from Wikidata and <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors.
   Checked {date.fromisoformat(data["checked"]):%B %-d, %Y}. We aren't connected with Michelin. Places close and move, so check before a special trip.</p>
   {guide_hubs.related_html(SLUG, "../")}
