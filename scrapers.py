@@ -7746,14 +7746,14 @@ def _eb_price(ev):
     return lo_s
 
 
-def scrape_eventbrite_organizer(url, ua, max_pages=4):
+def scrape_eventbrite_organizer(url, ua, max_pages=4, only_nyc=True):
     """Upcoming events for one Eventbrite organizer or venue via the public v3 JSON endpoints
     (/organizers/{id}/events/ or /venues/{id}/events/).
 
     One request per 50 events instead of a search-page crawl: Eventbrite 405s search pages
     from CI runners but serves these. The request asks only for our horizon window
     (start_date.range_*), and pages are spaced EVENTBRITE_API_GAP seconds apart so a run
-    never bursts. Online-only events and events outside the five boroughs are dropped."""
+    never bursts. Online-only events and (unless only_nyc=False) events outside the five boroughs are dropped."""
     m = _EB_API_RE.search(url or "")
     if not m:
         return []
@@ -7787,7 +7787,7 @@ def scrape_eventbrite_organizer(url, ua, max_pages=4):
             if dt < now or ev.get("online_event"):
                 continue
             vobj = ev.get("venue") if isinstance(ev.get("venue"), dict) else None
-            if vobj and not _eb_venue_in_nyc(vobj):
+            if only_nyc and vobj and not _eb_venue_in_nyc(vobj):
                 continue
             key = (name.lower(), dt.date().isoformat())
             if key in seen:
@@ -21257,6 +21257,73 @@ def scrape_knickerbocker_jazz(url, ua, default_category="music"):
     return events
 
 
+def scrape_54_below(url, ua, months=3):
+    """Feinstein's/54 Below: monthly calendar pages (/calendar/?month=January+2027) up to `months` ahead."""
+    import calendar
+    import calendar_readers
+    base = url.split("?")[0].rstrip("/") + "/"
+    today = datetime.now(EASTERN).date()
+    events = []
+    for offset in range(months):
+        m = ((today.month - 1 + offset) % 12) + 1
+        y = today.year + ((today.month - 1 + offset) // 12)
+        month_url = f"{base}?month={calendar.month_name[m]}+{y}"
+        if offset > 0:
+            time.sleep(0.3)
+        page = fetch_text(month_url, headers={"User-Agent": ua})[1]
+        events.extend(calendar_readers.parse_54_below(page, month_url, year=y))
+    return _dedupe_future(events)
+
+
+def scrape_harbor_nyc(url, ua):
+    """Harbor NYC Rooftop & The Stafford Room: inline Speakeasy EVENTS array on /events."""
+    import calendar_readers
+    page = fetch_text(url, headers={"User-Agent": ua})[1]
+    return _dedupe_future(calendar_readers.parse_harbor_nyc(page, url))
+
+
+def scrape_art_house_jc(url, ua):
+    """Art House Productions (Jersey City): Shopify upcomingevents products.json."""
+    import calendar_readers
+    page = fetch_text(url, headers={"User-Agent": ua})[1]
+    return _dedupe_future(calendar_readers.parse_art_house_jc(page, url))
+
+
+def scrape_jclibrary_libcal(url, ua, days=14):
+    """Jersey City Free Public Library: public LibCal JSON calendar for the next `days` days."""
+    import calendar_readers
+    base = url.split("?")[0]
+    today = datetime.now(EASTERN).date()
+    events = []
+    for offset in range(days):
+        day = today + timedelta(days=offset)
+        day_url = f"{base}?c=-1&date={day.isoformat()}&perpage=100&page=1"
+        if offset > 0:
+            time.sleep(0.2)
+        page = fetch_text(day_url, headers={"User-Agent": ua})[1]
+        events.extend(calendar_readers.parse_jclibrary_libcal(page, "https://jclibrary.libcal.com/"))
+    return _dedupe_future(events)
+
+
+def scrape_tickettailor_select_date(url, ua, title="", venue="", address="", category="comedy"):
+    """Ticket Tailor recurring-event /select-date page (e.g. The Laugh Tour Comedy Club)."""
+    import calendar_readers
+    page = fetch_text(url, headers={"User-Agent": ua})[1]
+    return _dedupe_future(calendar_readers.parse_tickettailor_select_date(
+        page, url, title=title, venue=venue, address=address, category=category,
+    ))
+
+
+def scrape_smithmade_events(url, ua, venue="Porta Jersey City", address="135 Newark Ave, Jersey City, NJ 07302",
+                            category="nightlife"):
+    """Smith hospitality events page (smithmade.org/events/location/...)."""
+    import calendar_readers
+    page = fetch_text(url, headers={"User-Agent": ua})[1]
+    return _dedupe_future(calendar_readers.parse_smithmade_events(
+        page, url, venue=venue, address=address, category=category,
+    ))
+
+
 _ALL_VENUES = [
     # Megasites & Aggregators
     {"name": "DoNYC Citywide", "url": "https://donyc.com/events", "ua": UA_CHROME, "scraper": scrape_donyc_calendar, "default_category": None},
@@ -21298,8 +21365,6 @@ _ALL_VENUES = [
     {"name": "The PIT (People's Improv Theater)", "url": "https://thepit-nyc.com/calendar/", "ua": UA_CHROME, "scraper": scrape_pit_calendar, "default_category": "comedy"},
     {"name": "Brooklyn Improv", "url": "https://improv.com/brooklyn/calendar/", "ua": UA_CHROME, "scraper": scrape_improv_calendar, "default_category": "comedy"},
     {"name": "Greenpoint Comedy Club", "url": "https://punchup.live/venue/greenpointcomedyclub", "ua": UA_CHROME, "scraper": scrape_punchup_venue, "default_category": "comedy"},
-    {"name": "Muse Paintbar Tribeca", "url": "https://www.musepaintbar.com/events/tribeca/", "ua": UA_CHROME, "scraper": scrape_jsonld, "default_category": "art",
-     "kwargs": {"venue": "Muse Paintbar Tribeca", "address": "329 Greenwich St, New York, NY 10013"}},
     {"name": "Bushwick Comedy Club", "url": "https://www.bushwickcomedy.com/shows", "ua": UA_CHROME, "scraper": scrape_wix_events, "default_category": "comedy"},
     {"name": "Bushwick Comedy Club Open Mics", "url": "https://www.bushwickcomedy.com/open-mics", "ua": UA_CHROME, "scraper": scrape_wix_events, "default_category": "comedy"},
     {"name": "Comedy Village (Hell's Kitchen)", "url": "https://comedyvillage.com/wp-json/tribe/events/v1/events?per_page=50", "ua": UA_CHROME, "scraper": scrape_tribe_events_api, "default_category": "comedy"},
@@ -21447,7 +21512,65 @@ _ALL_VENUES = [
     {"name": "Bartow-Pell Mansion Museum", "url": "https://www.bartowpellmansionmuseum.org/events.ics", "ua": UA_CURL, "scraper": scrape_ical, "default_category": "outdoors", "kwargs": {"page": "https://www.bartowpellmansionmuseum.org/events/"}},
     {"name": "Museum Exhibitions", "url": "https://whitney.org/exhibitions", "ua": UA_CHROME, "scraper": scrape_museum_exhibitions, "default_category": "art"},
     {"name": "Sid Gold's Request Room (Piano Karaoke)", "url": "https://www.sidgolds.com/wp-json/tribe/events/v1/events?per_page=50", "ua": UA_CHROME, "scraper": scrape_tribe_events_api, "default_category": "music", "kwargs": {"only_nyc": True}},
-    {"name": "Feinstein's/54 Below", "url": "https://54below.org/", "ua": UA_CHROME, "scraper": scrape_html_cards, "default_category": "music", "kwargs": {"link_re": "^/events/(?!livestream)[^/]+/?$", "venue": "Feinstein's/54 Below", "address": "254 W 54th St, New York, NY 10019"}},
+    {"name": "Feinstein's/54 Below", "url": "https://54below.org/calendar/", "ua": UA_CHROME, "scraper": scrape_54_below, "default_category": "music"},
+    {"name": "Harbor NYC & The Stafford Room (own calendar)", "url": "https://www.harbornewyorkcity.com/events", "ua": UA_CHROME, "scraper": scrape_harbor_nyc, "default_category": "nightlife"},
+    {"name": "Art House Productions (Jersey City)", "url": "https://www.arthouseproductions.org/collections/upcomingevents/products.json", "ua": UA_CHROME, "scraper": scrape_art_house_jc, "default_category": "theater"},
+    {"name": "SMUSH Gallery (Jersey City)", "url": "https://www.smushgallery.com/calendar", "ua": UA_CHROME, "scraper": scrape_squarespace_listing, "default_category": "art",
+     "kwargs": {"venue": "SMUSH Gallery", "address": "340 Summit Ave, Jersey City, NJ 07306"}},
+    {"name": "Jersey City Free Public Library", "url": "https://jclibrary.libcal.com/ajax/calendar/list", "ua": UA_CHROME, "scraper": scrape_jclibrary_libcal, "default_category": "community"},
+    {"name": "The Hutton (Jersey City)", "url": "https://www.thehuttonjc.com/events", "ua": UA_CHROME, "scraper": scrape_wix_events, "default_category": "music",
+     "kwargs": {"venue": "The Hutton", "address": "225 Hutton St, Jersey City, NJ 07307"}},
+    {"name": "Saint Peter's Peacocks Home Games", "url": "https://saintpeterspeacocks.com/calendar.ashx/calendar.ics?sport_id=0", "ua": UA_CHROME, "scraper": scrape_sidearm_home_games, "default_category": "sports",
+     "kwargs": {"home_re": "Jersey City", "school": "Saint Peter's University", "borough": "Jersey City"}},
+    {"name": "IKOS NJ (Jersey City)", "url": "https://ikosnj.com/calendar", "ua": UA_CHROME, "scraper": scrape_jsonld, "default_category": "food_drink",
+     "kwargs": {"venue": "IKOS", "address": "100 Greene St, Jersey City, NJ 07302"}},
+    {"name": "902 Brewing Co (Jersey City)", "url": "https://www.eventbrite.com/api/v3/organizers/54651369283/events/", "ua": UA_CHROME, "scraper": scrape_eventbrite_organizer, "default_category": "food_drink", "kwargs": {"only_nyc": False}},
+    {"name": "Hyatt Regency Jersey City / The Exchange", "url": "https://www.eventbrite.com/api/v3/organizers/115899812071/events/", "ua": UA_CHROME, "scraper": scrape_eventbrite_organizer, "default_category": "music", "kwargs": {"only_nyc": False}},
+    {"name": "The Ashford & Six26 (Jersey City)", "url": "https://www.eventbrite.com/api/v3/organizers/76386920503/events/", "ua": UA_CHROME, "scraper": scrape_eventbrite_organizer, "default_category": "nightlife", "kwargs": {"only_nyc": False}},
+    {"name": "Crockpot Comedy (Jersey City)", "url": "https://www.eventbrite.com/api/v3/organizers/18149471156/events/", "ua": UA_CHROME, "scraper": scrape_eventbrite_organizer, "default_category": "comedy", "kwargs": {"only_nyc": False}},
+    {"name": "Fluid Arts Studio (Jersey City)", "url": "https://www.eventbrite.com/api/v3/organizers/121604800388/events/", "ua": UA_CHROME, "scraper": scrape_eventbrite_organizer, "default_category": "dance", "kwargs": {"only_nyc": False}},
+    {"name": "Blue Anchor (Jersey City)", "url": "https://www.eventbrite.com/api/v3/organizers/103855679201/events/", "ua": UA_CHROME, "scraper": scrape_eventbrite_organizer, "default_category": "nightlife", "kwargs": {"only_nyc": False}},
+    {"name": "Jersey City Connects", "url": "https://www.eventbrite.com/api/v3/organizers/37990403233/events/", "ua": UA_CHROME, "scraper": scrape_eventbrite_organizer, "default_category": "community", "kwargs": {"only_nyc": False}},
+    {"name": "WFMU / Monty Hall (Jersey City)", "url": "https://www.eventbrite.com/api/v3/organizers/20054583239/events/", "ua": UA_CHROME, "scraper": scrape_eventbrite_organizer, "default_category": "music", "kwargs": {"only_nyc": False}},
+    {"name": "Jersey City Office of Cultural Affairs", "url": "https://www.eventbrite.com/api/v3/organizers/17911436496/events/", "ua": UA_CHROME, "scraper": scrape_eventbrite_organizer, "default_category": "art", "kwargs": {"only_nyc": False}},
+    {"name": "Jersey Creative Lab (Jersey City)", "url": "https://www.eventbrite.com/api/v3/organizers/120944653482/events/", "ua": UA_CHROME, "scraper": scrape_eventbrite_organizer, "default_category": "comedy", "kwargs": {"only_nyc": False}},
+    {"name": "Jersey City Bitcoin Meetup", "url": "https://www.eventbrite.com/api/v3/organizers/47502152643/events/", "ua": UA_CHROME, "scraper": scrape_eventbrite_organizer, "default_category": "community", "kwargs": {"only_nyc": False}},
+    {"name": "Lissa Sarno Welles (Jersey City)", "url": "https://www.eventbrite.com/api/v3/organizers/20248855693/events/", "ua": UA_CHROME, "scraper": scrape_eventbrite_organizer, "default_category": "community", "kwargs": {"only_nyc": False}},
+    {"name": "South House (Jersey City)", "url": "https://www.southhousejc.com/wp-json/tribe/events/v1/events?per_page=50", "ua": UA_CHROME, "scraper": scrape_tribe_events_api, "default_category": "music",
+     "kwargs": {"venue": "South House", "address": "149 Newark Ave, Jersey City, NJ 07302"}},
+    {"name": "143 Social (Jersey City)", "url": "https://www.143social.com/events-143-social-jersey-city-nj/", "ua": UA_CHROME, "scraper": scrape_html_cards, "default_category": "nightlife",
+     "kwargs": {"venue": "143 Social", "address": "143 Newark Ave, Jersey City, NJ 07302"}},
+    {"name": "Mana Contemporary (Jersey City)", "url": "https://www.eventbrite.com/api/v3/organizers/20140079553/events/", "ua": UA_CHROME, "scraper": scrape_eventbrite_organizer, "default_category": "art", "kwargs": {"only_nyc": False}},
+    {"name": "Jersey City Landmarks Conservancy", "url": "https://www.eventbrite.com/api/v3/organizers/27704365481/events/", "ua": UA_CHROME, "scraper": scrape_eventbrite_organizer, "default_category": "community", "kwargs": {"only_nyc": False}},
+    {"name": "Liberty Science Center (Jersey City)", "url": "https://www.eventbrite.com/api/v3/organizers/11053882301/events/", "ua": UA_CHROME, "scraper": scrape_eventbrite_organizer, "default_category": "family", "kwargs": {"only_nyc": False}},
+    {"name": "WORD Jersey City (Withfriends)", "url": "https://withfriends.co/word/events#jerseycity", "ua": UA_CHROME, "scraper": scrape_withfriends, "default_category": "books",
+     "kwargs": {"venue": "WORD Jersey City", "address": "29 McWilliams Pl, Jersey City, NJ 07302", "skip_text_re": "Brooklyn"}},
+    {"name": "Loew's Jersey Theatre (Jersey City)", "url": "https://loewsjersey.com/events", "ua": UA_CHROME, "scraper": scrape_jsonld_crawl, "default_category": "theater",
+     "kwargs": {"link_re": r"^/event/[^/]+/?$", "max_pages": 30, "venue": "Loew's Jersey Theatre", "address": "54 Journal Square Plaza, Jersey City, NJ 07306"}},
+    {"name": "The Laugh Tour Comedy Club (Jersey City)", "url": "https://www.tickettailor.com/events/thelaughtourcomedyclub/1037240/select-date", "ua": UA_CHROME, "scraper": scrape_tickettailor_select_date, "default_category": "comedy",
+     "kwargs": {"title": "Live Stand-Up Comedy at The Laugh Tour", "venue": "The Laugh Tour Comedy Club at Dorrian's", "address": "555 Washington Blvd, Jersey City, NJ 07310", "category": "comedy"}},
+    {"name": "Boots & Bones (Jersey City)", "url": "https://bootsandbonesjc.com/jersey-city-boots-and-bones-events", "ua": UA_CHROME, "scraper": scrape_spothopper_events, "default_category": "nightlife",
+     "kwargs": {"spot_id": "121442", "venue": "Boots & Bones", "address": "116 Newark Ave, Jersey City, NJ 07302"}},
+    {"name": "Porta Jersey City (own calendar)", "url": "https://www.smithmade.org/events/location/porta-jersey-city", "ua": UA_CHROME, "scraper": scrape_smithmade_events, "default_category": "nightlife",
+     "kwargs": {"venue": "Porta Jersey City", "address": "135 Newark Ave, Jersey City, NJ 07302", "category": "nightlife"}},
+    {"name": "Battello (Jersey City)", "url": "https://www.battellojc.com/events/", "ua": UA_CHROME, "scraper": scrape_bentobox_events, "default_category": "music",
+     "kwargs": {"venue": "Battello", "address": "502 Washington Blvd, Jersey City, NJ 07310"}},
+    {"name": "Six26 (Jersey City)", "url": "https://www.tickettailor.com/events/six26", "ua": UA_CHROME, "scraper": scrape_jsonld_crawl, "default_category": "nightlife",
+     "kwargs": {"link_re": r"/events/six26/\d+", "max_pages": 20, "venue": "Six26", "address": "128 Christopher Columbus Dr, Jersey City, NJ 07302"}},
+    {"name": "The Ashford (Jersey City)", "url": "https://www.tickettailor.com/events/theashfordjc", "ua": UA_CHROME, "scraper": scrape_jsonld_crawl, "default_category": "nightlife",
+     "kwargs": {"link_re": r"/events/theashfordjc/\d+", "max_pages": 20, "venue": "The Ashford", "address": "145 Newark Ave, Jersey City, NJ 07302"}},
+    # Direct NYC box offices (Eventbrite & Ticket Tailor) unlocked across NYC
+    {"name": "American Folk Art Museum", "url": "https://www.eventbrite.com/api/v3/organizers/81453449673/events/", "ua": UA_CHROME, "scraper": scrape_eventbrite_organizer, "default_category": "art"},
+    {"name": "Brooklyn Poets", "url": "https://www.tickettailor.com/events/brooklynpoets", "ua": UA_CHROME, "scraper": scrape_jsonld_crawl, "default_category": "books",
+     "kwargs": {"link_re": r"/events/brooklynpoets/\d+", "max_pages": 25, "venue": "Brooklyn Poets", "address": "144 Montague St, Brooklyn, NY 11201"}},
+    {"name": "Monday Night Magic", "url": "https://www.tickettailor.com/events/mondaynightmagic", "ua": UA_CHROME, "scraper": scrape_jsonld_crawl, "default_category": "theater",
+     "kwargs": {"link_re": r"/events/mondaynightmagic/\d+", "max_pages": 25}},
+    {"name": "Thirdwing at The Wild Project", "url": "https://www.tickettailor.com/events/thirdwing", "ua": UA_CHROME, "scraper": scrape_jsonld_crawl, "default_category": "theater",
+     "kwargs": {"link_re": r"/events/thirdwing/\d+", "max_pages": 20, "venue": "The Wild Project", "address": "195 E 3rd St, New York, NY 10009"}},
+    {"name": "Laughing Buddha Comedy (The Buddha Room)", "url": "https://www.tickettailor.com/events/laughingbuddhacomedy", "ua": UA_CHROME, "scraper": scrape_jsonld_crawl, "default_category": "comedy",
+     "kwargs": {"link_re": r"/events/laughingbuddhacomedy/\d+", "max_pages": 25, "venue": "Laughing Buddha Comedy (The Buddha Room)", "address": "410 8th Ave, New York, NY 10001"}},
+    {"name": "Atelier Jolie", "url": "https://www.tickettailor.com/events/atelierjolie", "ua": UA_CHROME, "scraper": scrape_jsonld_crawl, "default_category": "art",
+     "kwargs": {"link_re": r"/events/atelierjolie/\d+", "max_pages": 20, "venue": "Atelier Jolie", "address": "57 Great Jones St, New York, NY 10012"}},
     {"name": "Metrograph", "url": "https://metrograph.com/nyc/", "ua": UA_CHROME, "scraper": scrape_metrograph, "default_category": "film"},
     {"name": "IFC Center (own calendar)", "url": "https://www.ifccenter.com/", "ua": UA_CHROME, "scraper": scrape_ifc_center, "default_category": "film"},
     {"name": "Anthology Film Archives", "url": "https://www.anthologyfilmarchives.org/film_screenings/calendar", "ua": UA_CHROME, "scraper": scrape_anthology_calendar, "default_category": "film"},
@@ -22211,8 +22334,7 @@ DIRECT_CALENDARS = [
      "default_category": "music", "kwargs": {"venue": "Winnie's Jazz Club", "address": "63 W 38th St, New York, NY 10018"}},
     {"name": "Winnie's Jazz Club (Turntable tickets)", "url": "https://winnies-jazz.turntabletickets.com/", "ua": UA_CHROME, "scraper": scrape_turntable,
      "default_category": "music", "kwargs": {"venue": "Winnie's Jazz Club", "address": "63 W 38th St, New York, NY 10018"}},
-    {"name": "Five Spot Jazz (own calendar)", "url": "https://www.fivespotjazz.com/upcomingshows", "ua": UA_CHROME, "scraper": scrape_five_spot,
-     "default_category": "music", "kwargs": {"venue": "Five Spot Jazz", "address": "231 E 9th St, New York, NY 10003"}},
+    # Retired Dec 2026: /upcomingshows 404s; /calendar now loads via SquadUP API which returns Cloudflare 403 to scripts (covered by jazz-nyc.com; see source_health.KNOWN_UNSCRAPABLE).
     {"name": "Cellar Dog (jazz calendar)", "url": "https://www.cellardog.net/calendar-link", "ua": UA_CHROME, "scraper": scrape_squarespace_listing,
      "default_category": "music", "kwargs": {"venue": "Cellar Dog", "address": "75 Christopher St, New York, NY 10014"}},
     {"name": "Barbès (own calendar)", "url": "https://www.viewcy.com/api/v1/schools/barbes/courses", "ua": UA_CHROME, "scraper": scrape_viewcy,
@@ -23911,16 +24033,27 @@ def _scrape_one(v, force=False, allow_live=True):
                 **({} if events else _next_later(cached["events"])),
             }
 
-    # 2. Scrape live from external endpoint
+    # 2. Scrape live from external endpoint (or use a fresh MacBook home snapshot for GitHub-blocked sources)
     t0 = time.time()
     try:
         incomplete = None
+        raw = None
         try:
-            raw = _run_scraper(v)
-        except IncompleteListing as exc:
-            if not exc.events:
-                raise
-            raw, incomplete = exc.events, exc
+            import sf_weekly_nights as _swn
+            if vname in _swn.NYC_HOME_SNAPSHOT_NAMES:
+                try:
+                    raw = _swn.scrape_home_snapshot(v["url"], v["ua"], source=vname)
+                except (OSError, ValueError, RuntimeError):
+                    raw = None
+        except ImportError:
+            pass
+        if raw is None:
+            try:
+                raw = _run_scraper(v)
+            except IncompleteListing as exc:
+                if not exc.events:
+                    raise
+                raw, incomplete = exc.events, exc
         events = _clean_scraped_events(raw)
         for e in events:
             if not e.get("venue"):

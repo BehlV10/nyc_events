@@ -704,7 +704,7 @@ def _sf_event_schema(e, site_url):
     place = {"@type": "Place", "name": venue, "address": address}
     if e.get("lat") is not None and e.get("lng") is not None:
         place["geo"] = {"@type": "GeoCoordinates", "latitude": e["lat"], "longitude": e["lng"]}
-    url = e.get("url") or seo.page_url(f"{SF_PATH_PREFIX}/", site_url)
+    url = seo.schema_url(e.get("url") or e.get("link"), seo.page_url(f"{SF_PATH_PREFIX}/", site_url))
     item = {
         "@type": "Event",
         "name": name,

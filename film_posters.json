@@ -397,6 +397,11 @@
   "checked": "2026-11-29",
   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8b/The_Apartment_%281960_poster%29.jpg/500px-The_Apartment_%281960_poster%29.jpg"
  },
+ "apocalypse now redux": {
+  "checked": "2026-12-31",
+  "tmdb": true,
+  "url": ""
+ },
  "art cinema for tots tales from the forest": {
   "checked": "2026-12-24",
   "tmdb": true,
@@ -608,6 +613,10 @@
  "big apple film festival 2026": {
   "checked": "2026-11-29",
   "url": ""
+ },
+ "big combo": {
+  "checked": "2026-12-31",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bc/The_Big_Combo_poster.jpg/500px-The_Big_Combo_poster.jpg"
  },
  "big lebowski": {
   "checked": "2026-12-15",
@@ -923,6 +932,11 @@
   "checked": "2026-11-29",
   "url": ""
  },
+ "cloud girl": {
+  "checked": "2026-12-30",
+  "tmdb": true,
+  "url": "https://image.tmdb.org/t/p/w342/5cyVbwgVNFzCEfqxQ0ZikyUTCUR.jpg"
+ },
  "club kid": {
   "checked": "2026-11-29",
   "url": "https://upload.wikimedia.org/wikipedia/en/8/8f/Club_Kid_poster.jpeg"
@@ -934,6 +948,16 @@
  },
  "clue the movie": {
   "checked": "2026-12-14",
+  "url": ""
+ },
+ "cocaine cowboys": {
+  "checked": "2026-12-30",
+  "tmdb": true,
+  "url": ""
+ },
+ "cocktail": {
+  "checked": "2026-12-31",
+  "tmdb": true,
   "url": ""
  },
  "columbia dsl fall semester student showcase storytelling emerging tech": {
@@ -1017,6 +1041,10 @@
  "curious case of benjamin button": {
   "checked": "2026-12-15",
   "url": "https://upload.wikimedia.org/wikipedia/en/7/7c/The_Curious_Case_of_Benjamin_Button_%28film%29.png"
+ },
+ "curse of the golden flower": {
+  "checked": "2026-12-31",
+  "url": "https://upload.wikimedia.org/wikipedia/en/f/fd/Curseofgoldenflower.jpg"
  },
  "cyber ninja": {
   "checked": "2026-12-23",
@@ -1546,6 +1574,10 @@
  "eyeworks short film pgm 2": {
   "checked": "2026-12-14",
   "url": ""
+ },
+ "face off": {
+  "checked": "2026-12-31",
+  "url": "https://upload.wikimedia.org/wikipedia/en/1/1c/FaceOff_poster.jpg"
  },
  "fall yoga with the yoga room": {
   "checked": "2026-11-29",
@@ -2197,6 +2229,10 @@
   "checked": "2026-11-29",
   "url": ""
  },
+ "giant": {
+  "checked": "2026-12-31",
+  "url": "https://upload.wikimedia.org/wikipedia/en/5/52/Giant_2025_poster.jpg"
+ },
  "gimme shelter": {
   "checked": "2026-12-22",
   "tmdb": true,
@@ -2391,6 +2427,10 @@
  "history of concrete": {
   "checked": "2026-11-29",
   "url": "https://upload.wikimedia.org/wikipedia/en/8/89/The_History_of_Concrete_poster.jpg"
+ },
+ "history of postwar japan as told by a bar hostess": {
+  "checked": "2026-12-30",
+  "url": "https://upload.wikimedia.org/wikipedia/en/0/04/History_of_Postwar_Japan_as_Told_by_a_Bar_Hostess_film_Theatrical_release_poster_%281970-2%29.jpg"
  },
  "hole": {
   "checked": "2026-12-22",
@@ -2622,6 +2662,10 @@
   "checked": "2026-11-29",
   "url": "https://upload.wikimedia.org/wikipedia/en/b/b7/Iron_Boy_film_poster.png"
  },
+ "ishtar": {
+  "checked": "2026-12-31",
+  "url": "https://upload.wikimedia.org/wikipedia/en/5/58/Ishtar_poster.jpg"
+ },
  "it follows": {
   "checked": "2026-12-22",
   "url": "https://upload.wikimedia.org/wikipedia/en/9/9e/It_Follows_%28poster%29.jpg"
@@ -2643,10 +2687,19 @@
   "checked": "2026-11-29",
   "url": ""
  },
+ "jam n jam n": {
+  "checked": "2026-12-30",
+  "url": "https://upload.wikimedia.org/wikipedia/en/a/a1/Jamon%2C_jamon.jpg"
+ },
  "jane elliott against the world": {
   "checked": "2026-12-22",
   "tmdb": true,
   "url": "https://image.tmdb.org/t/p/w342/c08mBqkNPZKtZ5H9Y5KH8UxDD9U.jpg"
+ },
+ "javier acevedo selects carrie": {
+  "checked": "2026-12-31",
+  "tmdb": true,
+  "url": ""
  },
  "jean michel basquiat": {
   "checked": "2026-12-05",
@@ -2703,12 +2756,21 @@
   "checked": "2026-11-29",
   "url": ""
  },
+ "kafka": {
+  "checked": "2026-12-31",
+  "url": "https://upload.wikimedia.org/wikipedia/en/6/6e/Kafka_film.jpg"
+ },
  "kaili blues": {
   "checked": "2026-11-29",
   "url": "https://upload.wikimedia.org/wikipedia/en/f/f1/Kaili_Blues_poster.jpg"
  },
  "kamilla l perjenten": {
   "checked": "2026-12-22",
+  "tmdb": true,
+  "url": ""
+ },
+ "karayuki san the making of a prostitute": {
+  "checked": "2026-12-30",
   "tmdb": true,
   "url": ""
  },
@@ -2846,6 +2908,11 @@
  "la notte": {
   "checked": "2026-12-17",
   "url": "https://upload.wikimedia.org/wikipedia/en/6/68/Lanotteposter.jpg"
+ },
+ "la religieuse": {
+  "checked": "2026-12-31",
+  "tmdb": true,
+  "url": ""
  },
  "land before time": {
   "checked": "2026-12-22",
@@ -3068,6 +3135,10 @@
   "checked": "2026-12-17",
   "url": ""
  },
+ "maddie s secret": {
+  "checked": "2026-12-31",
+  "url": "https://upload.wikimedia.org/wikipedia/en/7/73/Maddie%27s_Secret_poster.jpeg"
+ },
  "magic hour": {
   "checked": "2026-12-13",
   "url": "https://upload.wikimedia.org/wikipedia/en/0/0d/Magic_Hour_poster.jpg"
@@ -3168,6 +3239,11 @@
  "marty supreme 3 pm 7 pm": {
   "checked": "2026-12-20",
   "url": ""
+ },
+ "masayume": {
+  "checked": "2026-12-31",
+  "tmdb": true,
+  "url": "https://image.tmdb.org/t/p/w342/6eMAlEUz2SwIoJsIyuG2UnOG8iW.jpg"
  },
  "matchmaker matchmaker make me a movie": {
   "checked": "2026-11-29",
@@ -3725,6 +3801,10 @@
   "checked": "2026-12-22",
   "url": "https://upload.wikimedia.org/wikipedia/en/a/a2/Once_upon_a_Time_in_the_West.jpg"
  },
+ "one from the heart": {
+  "checked": "2026-12-31",
+  "url": "https://upload.wikimedia.org/wikipedia/en/7/7d/One_from_the_Heart_poster.jpg"
+ },
  "one in a million documentary screening and discussion": {
   "checked": "2026-12-22",
   "tmdb": true,
@@ -3973,6 +4053,11 @@
   "checked": "2026-11-29",
   "url": ""
  },
+ "pride prejudice": {
+  "checked": "2026-12-30",
+  "tmdb": true,
+  "url": "https://image.tmdb.org/t/p/w342/o8UhmEbWPHmTUxP0lMuCoqNkbB3.jpg"
+ },
  "prince 3121 las vegas live": {
   "checked": "2026-11-29",
   "url": ""
@@ -4085,6 +4170,10 @@
   "checked": "2026-12-24",
   "tmdb": true,
   "url": "https://image.tmdb.org/t/p/w342/1VrFikUySGShzuUauSqn3Y2yNQK.jpg"
+ },
+ "rebels of the neon god": {
+  "checked": "2026-12-31",
+  "url": "https://upload.wikimedia.org/wikipedia/en/9/9b/Rebels_of_the_neon_god.jpg"
  },
  "red rocket": {
   "checked": "2026-11-29",
@@ -4499,6 +4588,10 @@
   "checked": "2026-11-29",
   "url": "https://upload.wikimedia.org/wikipedia/en/7/74/Stand_By_Me_1986_American_Theatrical_Release_Poster.jpg"
  },
+ "steal this story please": {
+  "checked": "2026-12-31",
+  "url": "https://upload.wikimedia.org/wikipedia/en/4/4f/Steal_This_Story%2C_Please%21_poster.jpg"
+ },
  "steve o donnell on writing top ten lists and other outrageous comedy for tv": {
   "checked": "2026-11-29",
   "url": ""
@@ -4526,6 +4619,10 @@
   "checked": "2026-12-22",
   "tmdb": true,
   "url": "https://image.tmdb.org/t/p/w342/aFrrPS7RJHkY0l36P1gXir4bP6D.jpg"
+ },
+ "strange days": {
+  "checked": "2026-12-31",
+  "url": "https://upload.wikimedia.org/wikipedia/en/0/0c/Strangedays.jpeg"
  },
  "stridulum": {
   "checked": "2026-12-27",
@@ -4733,6 +4830,15 @@
  },
  "tree of life": {
   "checked": "2026-12-22",
+  "tmdb": true,
+  "url": ""
+ },
+ "trespass|1992": {
+  "checked": "2026-12-30",
+  "url": "https://upload.wikimedia.org/wikipedia/en/3/30/TrespassMovie.jpg"
+ },
+ "trial": {
+  "checked": "2026-12-31",
   "tmdb": true,
   "url": ""
  },

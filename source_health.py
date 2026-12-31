@@ -31,9 +31,9 @@ KNOWN_UNSCRAPABLE = [
     {"venue": "The Frick Collection", "url": "https://www.frick.org/exhibitions", "reason": "418 to scripts",
      "next_step": "Ask for a calendar feed"},
     {"venue": "El Museo del Barrio", "url": "https://www.elmuseo.org/exhibitions/", "reason": "403 to scripts",
-     "next_step": "Ask for a calendar feed"},
+     "next_step": "Public programs now covered via official Eventbrite organizer (16028691897)"},
     {"venue": "New York Public Library", "url": "https://www.nypl.org/events/calendar", "reason": "Incapsula bot check",
-     "next_step": "Ask NYPL for a calendar feed"},
+     "next_step": "Performing Arts branch now covered via Eventbrite (5993389089); ask NYPL for a system-wide feed"},
     {"venue": "92NY", "url": "https://www.92ny.org/", "reason": "Incapsula bot check",
      "next_step": "Ask for a calendar feed"},
     {"venue": "Queens Public Library", "url": "https://www.queenslibrary.org/calendar", "reason": "Captcha",
@@ -49,7 +49,7 @@ KNOWN_UNSCRAPABLE = [
      "next_step": "Ask for a calendar feed"},
     {"venue": "OvationTix calendars (Theater for the New City, Performance Space New York, The Wild Project)",
      "url": "https://web.ovationtix.com/trs/cal/35441", "reason": "403 to scripts",
-     "next_step": "Ask the theaters for a calendar feed"},
+     "next_step": "Thirdwing productions at The Wild Project now covered via Ticket Tailor; ask venues for full feeds"},
     {"venue": "Fort Tryon Park Trust", "url": "https://www.forttryonparktrust.org/events/", "reason": "403 to scripts",
      "next_step": "None needed: its events come through the NYC Parks sources"},
     # Its calendar page is drawn from a JSON feed that answers scripts with a Cloudflare block (Dec 2026)
@@ -68,6 +68,8 @@ KNOWN_UNSCRAPABLE = [
     # own nights reach the site through DoNYC.
     {"venue": "KGB Bar", "url": "https://kgbbar.com/", "reason": "Calendar shows only Red Room shows",
      "next_step": "None needed: Red Room source and DoNYC cover it"},
+    {"venue": "Five Spot Jazz", "url": "https://www.fivespotjazz.com/calendar", "reason": "Calendar moved to SquadUP API (Cloudflare 403 to scripts)",
+     "next_step": "None needed: jazz-nyc.com carries its lineup"},
     {"venue": "Reddit r/nycevents", "url": "https://www.reddit.com/r/nycevents/", "reason": "403 without API credentials",
      "next_step": "Needs a Reddit OAuth app"},
 ]
@@ -148,6 +150,8 @@ HISTORY_RUNS = 20        # crawls remembered per source (ten days at two a day)
 SHRINK_MIN_RUNS = 5      # history needed before a drop means anything
 SHRINK_MIN_MEDIAN = 8    # small calendars swing too much to judge
 SHRINK_RATIO = 0.5       # at or under half the usual count
+DROP_ZERO_MIN_RUNS = 2   # consecutive non-zero crawls before a drop to 0 triggers an immediate alert
+DROP_ZERO_MIN_PREV = 2   # ignore 1-event calendars/meetups that naturally flip 1 -> 0
 BLANK_DAYS = 21          # a source that used to have events and has had none for this long gets reported
 
 
@@ -167,16 +171,12 @@ def long_blank(entry, today, days=BLANK_DAYS):
 
 
 def track_history(rows, path=HISTORY_PATH, now=None):
-    """Compare each source's event count with its own recent crawls and mark the ones that
-    shrank to half or less (row["shrunk_from"] = usual count). A scraper that half-breaks keeps
-    returning *something*, so it never shows up as an error or as empty: the Town Hall parser
-    once lost two-thirds of its calendar, and Birdland returned one page of eighteen. Returns
-    the rows that shrank since the previous crawl (already-flagged ones are not repeated).
-
-    It also remembers the last day each source returned events ("last_events") and its most at once
-    ("most_events"), and marks a source blank for BLANK_DAYS as row["blank_since"], returned once too:
-    small calendars never shrink enough to be flagged, they just go quiet. An error or a refusal counts
-    as blank there, since that is one of the ways a source goes quiet for good."""
+    """Compare each source's event count with its own recent crawls and mark:
+    - sources that suddenly dropped from events to 0 (row["dropped_to_zero"] = previous count),
+      meaning the scraper likely failed or the site layout changed;
+    - sources that shrank to half or less (row["shrunk_from"] = usual count);
+    - sources that have been blank for BLANK_DAYS (row["blank_since"] = last date with events).
+    Already-flagged sources are not repeated until they recover."""
     today = (now or datetime.now(timezone.utc)).date()
     try:
         with open(path, "r", encoding="utf-8") as f:
@@ -205,12 +205,28 @@ def track_history(rows, path=HISTORY_PATH, now=None):
         h = history.get(key) or {}
         if h and not h.get("last_events") and any(h["counts"]):
             h["last_events"], h["most_events"] = today.isoformat(), max(h["counts"])  # kept before we noted dates
+        counts = h.get("counts") or []
+        had_steady_events = (
+            len(counts) >= DROP_ZERO_MIN_RUNS
+            and all(c >= DROP_ZERO_MIN_PREV for c in counts[-DROP_ZERO_MIN_RUNS:])
+        )
+        dropped_zero = False
         if (r["events"] or r["next_event"]) and not r.get("kept_last_good") and r["status"] in ("ok", "empty"):
             h = history.setdefault(key, {"counts": [], "flagged": False})
             h["last_events"] = today.isoformat()
             h["most_events"] = max(h.get("most_events") or 0, r["events"])
             h.pop("blank_flagged", None)
-        elif not r["events"] and long_blank(h, today):
+            h.pop("zero_flagged", None)
+        elif not r["events"] and not r.get("next_event") and r["status"] != "skipped" and had_steady_events:
+            # Dropped directly from steady events to 0 (either cleanly via layout change or via error/refusal)
+            if r["status"] in ("error", "refused") or (not r.get("from_cache") and not r.get("kept_last_good")):
+                h = history.setdefault(key, {"counts": [], "flagged": False})
+                r["dropped_to_zero"] = counts[-1]
+                dropped_zero = True
+                if not h.get("zero_flagged"):
+                    fresh.append(r)
+                h["zero_flagged"] = True
+        if not dropped_zero and not r["events"] and long_blank(h, today):
             r["blank_since"], r["most_events"] = h["last_events"], h.get("most_events")
             if not h.get("blank_flagged"):
                 fresh.append(r)
@@ -220,12 +236,12 @@ def track_history(rows, path=HISTORY_PATH, now=None):
         h = history.setdefault(key, {"counts": [], "flagged": False})
         past = sorted(h["counts"])
         usual = past[len(past) // 2] if past else 0
-        if len(past) >= SHRINK_MIN_RUNS and usual >= SHRINK_MIN_MEDIAN and r["events"] <= SHRINK_RATIO * usual:
+        if not dropped_zero and len(past) >= SHRINK_MIN_RUNS and usual >= SHRINK_MIN_MEDIAN and r["events"] <= SHRINK_RATIO * usual:
             r["shrunk_from"] = usual
             if not h["flagged"]:
                 fresh.append(r)
             h["flagged"] = True
-        else:
+        elif not dropped_zero:
             h["flagged"] = False
         h["counts"] = (h["counts"] + [r["events"]])[-HISTORY_RUNS:]
     seen = {_history_key(r) for r in rows}
@@ -284,6 +300,12 @@ def _markdown(rows):
             note = r["error"] or ("kept last good data" if r["kept_last_good"] else "")
             out.append(f"| [{r['source']}]({r['url']}) | {r['status']} | {r['events']} | {r['next_event'] or '—'} | {note} |")
         out.append("")
+    dropped = [r for r in rows if r.get("dropped_to_zero")]
+    if dropped:
+        out += ["### Sources that dropped to 0 events", "", "Previously returning events and now returning 0. The scraper likely failed or the page changed.", "",
+                "| Source | Previously | Status / Error |", "|---|---|---|"]
+        out += [f"| [{r['source']}]({r['url']}) | {r['dropped_to_zero']} | {r['error'] or r['status']} |" for r in dropped]
+        out.append("")
     shrunk = [r for r in rows if r.get("shrunk_from")]
     if shrunk:
         out += ["### Sources that shrank", "", "Returning half or less of their usual number of events. Check the scraper.", "",
@@ -299,29 +321,41 @@ def write_report(venues, refused=None, path=os.path.join(".cache", "source_statu
                  alerts_path=ALERTS_PATH, problems_path=PROBLEMS_PATH):
     rows = source_status(venues, refused)
     fresh = track_history(rows, history_path)
-    # Newly shrunk and long-blank sources go in a file the scrape workflow turns into a GitHub issue.
+    # Dropped-to-zero, newly shrunk, and long-blank sources go in a file the scrape workflow turns into a GitHub issue.
+    dropped = [r for r in fresh if r.get("dropped_to_zero")]
     blank = [r for r in fresh if r.get("blank_since")]
-    fresh = [r for r in fresh if not r.get("blank_since")]
+    fresh = [r for r in fresh if not r.get("blank_since") and not r.get("dropped_to_zero")]
+    cell = lambda x: str(x or "").replace("|", "/")
+    dropped_table = ("These sources previously had events and dropped to 0 in the last crawl. "
+                     "The scraper may have failed or the site layout changed.\n\n"
+                     "| Source | Previously | Status / Error |\n|---|---|---|\n"
+                     + "".join(f"| [{cell(r['source'])}]({r['url']}) | {r['dropped_to_zero']} | {cell(r['error'] or r['status'])} |\n" for r in dropped))
     blank_table = (f"These sources used to have events and have had none for {BLANK_DAYS} days or more. Check whether the venue is "
                    "between seasons, closed, or has a new page.\n\n| Source | Last had events | Most at once |\n|---|---|---|\n"
                    + "".join(f"| [{r['source']}]({r['url']}) | {r['blank_since']} | {r['most_events'] or ''} |\n" for r in blank))
     odd = new_problems(venues, problems_path)
     try:
-        if fresh or blank or odd:
-            os.makedirs(os.path.dirname(alerts_path) or ".", exist_ok=True)
-            with open(alerts_path, "w", encoding="utf-8") as f:
-                if blank:
-                    f.write(blank_table + ("\n" if fresh else ""))
-                if fresh:
-                    f.write("These sources returned half or less of their usual number of events in the last crawl. "
+        sections = []
+        if dropped:
+            sections.append(dropped_table)
+        if blank:
+            sections.append(blank_table)
+        if fresh:
+            sections.append("These sources returned half or less of their usual number of events in the last crawl. "
                             "The scraper may be partly broken.\n\n| Source | Events now | Usually |\n|---|---|---|\n"
                             + "".join(f"| [{r['source']}]({r['url']}) | {r['events']} | {r['shrunk_from']} |\n" for r in fresh))
-                if odd:
-                    f.write(("\n" if fresh or blank else "") + problems_table(odd))
+        if odd:
+            sections.append(problems_table(odd))
+        if sections:
+            os.makedirs(os.path.dirname(alerts_path) or ".", exist_ok=True)
+            with open(alerts_path, "w", encoding="utf-8") as f:
+                f.write("\n".join(sections))
         elif os.path.exists(alerts_path):
             os.remove(alerts_path)
     except OSError:
         pass
+    for r in dropped:
+        print(f"source dropped {r['source']}: 0 events (was {r['dropped_to_zero']})" + (f" ({r['error']})" if r["error"] else ""))
     for r in blank:
         print(f"source blank   {r['source']}: no events since {r['blank_since']}")
     for r in fresh:

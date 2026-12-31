@@ -17,7 +17,7 @@ import os
 import re
 from datetime import datetime, timedelta, timezone
 from html import escape
-from urllib.parse import quote
+from urllib.parse import quote, urlsplit, urlunsplit
 
 import camps
 import camps_hub
@@ -148,13 +148,50 @@ def price_and_currency(price):
     return low, m.group("cur") or "USD"
 
 
+_BAD_PCT_RE = re.compile(r"%(?![0-9A-Fa-f]{2})")
+_HOST_RE = re.compile(r"^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$")
+
+
+def schema_url(url, fallback=None):
+    """RFC 3986 ASCII http(s) URL for JSON-LD (`Event.url`, `Offer.url`, etc.), or `fallback`.
+    Percent-encodes non-ASCII, space and unsafe characters without double-encoding valid %XX escapes,
+    and punycode-encodes internationalized hostnames."""
+    if not isinstance(url, str):
+        return fallback
+    raw = url.strip()
+    if not raw or any(ord(c) < 32 or ord(c) == 127 for c in raw):
+        return fallback
+    try:
+        parts = urlsplit(raw)
+        port = parts.port
+    except ValueError:
+        return fallback
+    scheme = parts.scheme.lower()
+    if scheme not in ("http", "https") or not parts.hostname or parts.username or parts.password:
+        return fallback
+    try:
+        host = parts.hostname.rstrip(".").encode("idna").decode("ascii").lower()
+    except UnicodeError:
+        return fallback
+    if not _HOST_RE.match(host):
+        return fallback
+    netloc = f"{host}:{port}" if port else host
+    path = quote(_BAD_PCT_RE.sub("%25", parts.path), safe="/:@!$&'()*+,;=-._~%")
+    query = quote(_BAD_PCT_RE.sub("%25", parts.query), safe="=/?:@!$&'()*+,;=-._~%")
+    fragment = quote(_BAD_PCT_RE.sub("%25", parts.fragment), safe="/?:@!$&'()*+,;=-._~%")
+    return urlunsplit((scheme, netloc, path, query, fragment))
+
+
 def event_offer(e, url):
     """schema.org Offer. price and priceCurrency always go together: "0" for a free event, the cheapest ticket
     when the listing gives a price, and neither when it doesn't."""
     from template import _is_event_free, listing_sold_out
 
     availability = "SoldOut" if listing_sold_out(e) else "InStock"
-    offer = {"@type": "Offer", "url": url, "availability": f"https://schema.org/{availability}"}
+    offer = {"@type": "Offer", "availability": f"https://schema.org/{availability}"}
+    clean = schema_url(url)
+    if clean:
+        offer["url"] = clean
     known = ("0", "USD") if _is_event_free(e) else price_and_currency(e.get("price"))
     if known:
         offer["price"], offer["priceCurrency"] = known
@@ -182,7 +219,7 @@ def event_schema(e, site_url=None):
     place = {"@type": "Place", "name": venue, "address": address}
     if geo:
         place["geo"] = {"@type": "GeoCoordinates", "latitude": geo["lat"], "longitude": geo["lng"]}
-    url = e.get("url") or page_url("", site_url)
+    url = schema_url(e.get("url") or e.get("link"), page_url("", site_url))
     item = {
         "@type": "Event",
         "name": name,
@@ -1691,12 +1728,13 @@ def guide_paths(exclude=()):
 
 
 # Search & AI answer crawlers index pages to cite and link them: allowed.
-SEARCH_CRAWLERS = ("Googlebot", "Bingbot", "OAI-SearchBot", "ChatGPT-User", "PerplexityBot", "Perplexity-User",
-                   "Claude-SearchBot", "Claude-User", "Applebot")
+SEARCH_CRAWLERS = ("Googlebot", "Google-Extended", "Bingbot", "OAI-SearchBot", "ChatGPT-User", "PerplexityBot",
+                   "Perplexity-User", "Claude-SearchBot", "Claude-User", "Applebot")
 # Model-training crawlers: event listings are stale long before a model ships, so opt out. These are
-# also blocked at the Cloudflare firewall; Google-Extended and Applebot-Extended are robots.txt-only
-# opt-outs that don't affect Google Search or Apple search.
-TRAINING_CRAWLERS = ("GPTBot", "ClaudeBot", "anthropic-ai", "Google-Extended", "Applebot-Extended", "CCBot",
+# also blocked at the Cloudflare firewall; Applebot-Extended is a robots.txt-only opt-out that
+# doesn't affect Apple search. (Google-Extended is allowed above because Gemini uses it for live
+# grounding and URL reading as well as training.)
+TRAINING_CRAWLERS = ("GPTBot", "ClaudeBot", "anthropic-ai", "Applebot-Extended", "CCBot",
                      "Bytespider", "meta-externalagent", "cohere-ai", "cohere-training-data-crawler")
 # Allowed, but asked to wait this many seconds between pages. ShapBot (Parallel's search index for AI tools)
 # made about 18,800 requests on Dec 25, 2026; its operator says it honors Crawl-delay in its own group.
