@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  The one Mac job for nycfunevents.com and wickedbostonevents.com: reads what refuses GitHub's servers (Posh for
+  both cities, and the calendars in snapshot_sf_home.py and boston_events' snapshot_home.py). See scripts/home_job.py.
+  Install:   scripts/launchd/install_home_read.sh
+  Run now:   launchctl kickstart gui/$(id -u)/com.nycfunevents.home-read
+  Log:       /tmp/nycfunevents-home-read.out and .err
+  Turn off:  launchctl bootout gui/$(id -u)/com.nycfunevents.home-read; launchctl disable gui/$(id -u)/com.nycfunevents.home-read
+-->
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.nycfunevents.home-read</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/sh</string>
+    <string>-c</string>
+    <string>cd "$HOME/Library/Application Support/home-read/nyc_events" &amp;&amp; exec /usr/bin/python3 scripts/home_job.py</string>
+  </array>
+  <!-- Daily at 13:15 local, after the three older jobs (12:30 and 12:45), so what they just read is not read
+       again. Asleep then: runs on wake. Shut down then: runs at the next login (RunAtLoad). -->
+  <key>StartCalendarInterval</key>
+  <dict><key>Hour</key><integer>13</integer><key>Minute</key><integer>15</integer></dict>
+  <key>RunAtLoad</key><true/>
+  <key>StandardOutPath</key><string>/tmp/nycfunevents-home-read.out</string>
+  <key>StandardErrorPath</key><string>/tmp/nycfunevents-home-read.err</string>
+  <key>LowPriorityIO</key><true/>
+  <key>Nice</key><integer>10</integer>
+</dict>
+</plist>
