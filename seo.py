@@ -1988,6 +1988,11 @@ def write_seo_files(base_dir, dated, total_events, n_sources, site_url=None, ven
         written.append(path)
     except Exception as e:  # noqa: BLE001
         print(f"Warning: failed to write the michelin page: {e}")
+    try:  # what's on near each restaurant, which the page reads
+        import michelin
+        written.append(michelin.write_near(base_dir, event_index or {}))
+    except Exception as e:  # noqa: BLE001
+        print(f"Warning: failed to write the events near restaurants: {e}")
     try:  # museum and gallery pages, read at most every 20 hours (exhibitions.json keeps each venue's last good list)
         import exhibitions
         exhibitions.refresh()
