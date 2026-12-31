@@ -18267,15 +18267,6 @@ MANUAL_RECURRING_EVENTS = [
         ("Smorgasburg Williamsburg", "https://www.smorgasburg.com/", 5, 11, 0, "Free entry", (4, 10)),
         ("Smorgasburg Prospect Park", "https://www.smorgasburg.com/", 6, 11, 0, "Free entry", (4, 10)),
     ]),
-    ("Comedy Cellar", "https://www.comedycellar.com/new-york-line-up/", "comedy", [
-        ("Comedy Cellar Showcase", "https://www.comedycellar.com/new-york-line-up/", 0, 20, 0),
-        ("Comedy Cellar Showcase", "https://www.comedycellar.com/new-york-line-up/", 1, 20, 0),
-        ("Comedy Cellar Showcase", "https://www.comedycellar.com/new-york-line-up/", 2, 20, 0),
-        ("Comedy Cellar Showcase", "https://www.comedycellar.com/new-york-line-up/", 3, 20, 0),
-        ("Comedy Cellar Showcase", "https://www.comedycellar.com/new-york-line-up/", 4, 20, 0),
-        ("Comedy Cellar Showcase", "https://www.comedycellar.com/new-york-line-up/", 5, 20, 0),
-        ("Comedy Cellar Showcase", "https://www.comedycellar.com/new-york-line-up/", 6, 20, 0),
-    ]),
     ("Gotham Comedy Club", "https://www.gothamcomedyclub.com/", "comedy", [
         ("Gotham Comedy Live Showcase", "https://www.gothamcomedyclub.com/", 3, 20, 0),
         ("Gotham All-Stars Showcase", "https://www.gothamcomedyclub.com/", 4, 20, 0),
@@ -18832,6 +18823,30 @@ def scrape_pieces(url, ua):
     """Pieces Bar: its weekly nights, one flyer each (venue_night_readers.py)."""
     import venue_night_readers as v
     return _upcoming_nights(v.parse_pieces(fetch_text(url, headers={"User-Agent": ua})[1], url, cancelled=_recurring_cancelled(v.PIECES_VENUE)))
+
+
+COMEDY_CELLAR_DAYS = 14   # line-ups go up about a week ahead, one-off shows a little earlier
+
+
+def scrape_comedy_cellar(url, ua):
+    """Comedy Cellar: the data behind its line-up page, one request a day of shows (venue_night_readers.py).
+    A day that fails is skipped; if every day fails the error is raised, so the source shows as broken."""
+    import venue_night_readers as v
+    today, events, error, read = datetime.now(EASTERN).date(), [], None, 0
+    for n in range(-1, COMEDY_CELLAR_DAYS):   # from yesterday: its last show starts after midnight
+        day = today + timedelta(days=n)
+        try:
+            r = _SESSION.post(url, headers={"User-Agent": ua}, timeout=15, data={
+                "action": "cc_get_shows", "json": json.dumps({"date": day.isoformat(), "venue": "newyork", "type": "lineup"})})
+            r.raise_for_status()
+            events += v.parse_comedy_cellar(r.json(), day)
+            read += 1
+        except (requests.RequestException, ValueError) as e:
+            error = e
+        time.sleep(0.5)
+    if not read and error:
+        raise error
+    return _dedupe_future(events)
 
 
 def scrape_nbk_parks(url, ua):
@@ -22587,6 +22602,7 @@ DIRECT_CALENDARS = [
      "default_category": "music", "kwargs": {"spot_id": 119902, "venue": "Prohibition", "address": "503 Columbus Ave, New York, NY 10024"}},
     {"name": "Gonzalez y Gonzalez (own calendar)", "url": "https://www.gygnyc.com/new-york-city-soho-greenwich-village-nyc-gonzalez-y-gonzalez-live-salsa", "ua": UA_CHROME, "scraper": scrape_spothopper_events,
      "default_category": "dance", "kwargs": {"spot_id": 10420, "venue": "Gonzalez y Gonzalez", "address": "192 Mercer St, New York, NY 10012"}},
+    {"name": "Comedy Cellar", "url": "https://www.comedycellar.com/lineup/api/", "ua": UA_CHROME, "scraper": scrape_comedy_cellar, "default_category": "comedy"},
     {"name": "Pieces Bar (own events page)", "url": "https://www.piecesbar.com/events", "ua": UA_CHROME, "scraper": scrape_pieces, "default_category": "theater"},
     {"name": "The Eagle NYC (own calendar)", "url": "https://eagle-ny.com/wp-json/tribe/events/v1/events?per_page=50", "ua": UA_CHROME, "scraper": scrape_eagle, "default_category": "clubbing"},
     {"name": "Animal (own page)", "url": "https://animal.nyc/", "ua": UA_CHROME, "scraper": scrape_nightlife_page, "default_category": "clubbing",
