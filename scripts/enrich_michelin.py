@@ -20,6 +20,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MICHELIN_PATH = os.path.join(ROOT, "michelin.json")
 UA = {"User-Agent": "nycfunevents.com/1.0 (https://nycfunevents.com; michelin enrichment)"}
 
+SECTIONS = ("bib", "past", "starred", "past_starred", "famous")
+
 _BORO_DOHMH = {
     "manhattan": "Manhattan",
     "brooklyn": "Brooklyn",
@@ -78,7 +80,7 @@ def _same_place(name, addr, row):
 
 def _all_entries(data):
     """Yield (section, dict_obj, parent_name) for every restaurant and branch in michelin.json."""
-    for sec in ("bib", "past", "starred", "famous"):
+    for sec in SECTIONS:
         for r in data[sec]:
             yield sec, r, r["name"]
             for b in r.get("branches", ()):
@@ -168,7 +170,7 @@ def discover_starred_wikis(data):
             by_norm[_norm(title)] = title
             by_norm.setdefault(_norm(base), title)
     matched = 0
-    for sec in ("starred", "bib"):
+    for sec in ("starred", "past_starred", "bib", "past"):
         for r in data[sec]:
             if r.get("wiki"):
                 continue
@@ -176,14 +178,14 @@ def discover_starred_wikis(data):
             if n in by_norm:
                 r["wiki"] = by_norm[n]
                 matched += 1
-    print(f"[Wiki] Discovered {matched} Wikipedia links for starred/bib restaurants.")
+    print(f"[Wiki] Discovered {matched} Wikipedia links for starred, bib and past restaurants.")
 
 
 def fetch_wikipedia_summaries(data):
     """Fetch 1-sentence summaries from Wikipedia REST API (CC BY-SA) for places with a wiki title."""
     discover_starred_wikis(data)
     targets = []
-    for sec in ("bib", "past", "starred", "famous"):
+    for sec in SECTIONS:
         for r in data[sec]:
             if r.get("wiki"):
                 targets.append(r)
@@ -223,7 +225,7 @@ def _gone(url):
 
 def fetch_wikidata_details(data):
     """Fetch official websites (P856) and founding years (P571) from Wikidata for places with Wikipedia articles."""
-    wiki_entries = [r for sec in ("bib", "past", "starred", "famous") for r in data[sec] if r.get("wiki")]
+    wiki_entries = [r for sec in SECTIONS for r in data[sec] if r.get("wiki")]
     titles = [r["wiki"] for r in wiki_entries]
     qids = {}
     for i in range(0, len(titles), 50):

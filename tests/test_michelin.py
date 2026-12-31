@@ -26,7 +26,7 @@ SITE = "https://nycfunevents.com"
 class Data(unittest.TestCase):
     def setUp(self):
         self.data = R.load()
-        self.all = R.with_branches(self.data["bib"]) + self.data["past"] + self.data["starred"] + self.data["famous"]
+        self.all = R.with_branches(self.data["bib"]) + self.data["past"] + self.data["starred"] + self.data["past_starred"] + self.data["famous"]
 
     def test_every_place_is_whole_and_in_its_borough(self):
         for r in self.all:
@@ -36,9 +36,16 @@ class Data(unittest.TestCase):
 
     def test_kinds(self):
         self.assertTrue(all(2020 < r["year"] <= self.data["guide"] for r in self.data["bib"]))
-        self.assertTrue(all(r["year"] < self.data["guide"] for r in self.data["past"]))
+        for r in self.data["past"] + self.data["past_starred"]:
+            self.assertEqual(r["years"], sorted(set(r["years"])), r)
+            self.assertTrue(2020 < r["years"][0] and r["year"] == r["years"][-1] < self.data["guide"], r)
+        self.assertTrue(all(r["stars"] in (1, 2, 3) for r in self.data["past_starred"]))
         self.assertTrue(all(r["stars"] in (1, 2, 3) for r in self.data["starred"]))
         self.assertTrue(all(r["readers"] >= self.data["min_readers"] for r in self.data["famous"]))
+
+    def test_a_past_award_isnt_a_current_one(self):
+        for past, now in (("past", "bib"), ("past_starred", "starred")):
+            self.assertFalse({r["name"] for r in self.data[past]} & {r["name"] for r in self.data[now]})
 
     def test_no_place_twice(self):
         places = [(r["name"], r["addr"]) for r in self.all]
@@ -91,6 +98,7 @@ class Page(unittest.TestCase):
         self.assertEqual(html.count('data-kind="bib"'), len(R.with_branches(data["bib"])))
         self.assertEqual(html.count('data-kind="past"'), len(data["past"]))
         self.assertEqual(html.count('data-kind="starred"'), len(data["starred"]))
+        self.assertEqual(html.count('data-kind="paststar"'), len(data["past_starred"]))
         self.assertEqual(html.count('data-kind="famous"'), len(data["famous"]))
         self.assertIn("List_of_Michelin-starred_restaurants_in_New_York_City", html)
         self.assertIn("We aren't connected with Michelin", html)
@@ -99,6 +107,12 @@ class Page(unittest.TestCase):
         html = R.render(SITE)
         self.assertRegex(html, r"Another location</span>.{0,220}</div><h3>Jiang Nan</h3><p>Chinese · Chinatown · 103 Bowery</p>"
                                r"<p>The Bib Gourmand is for the one at 133-42 39th Avenue, Flushing.</p>")
+
+    def test_past_awards_say_which_guides(self):
+        self.assertEqual(R._years([2021, 2022, 2024]), "2021–2022, 2024")
+        html = R.render(SITE)
+        self.assertRegex(html, r"<span>Had 1 star, 2021–2025</span>.{0,200}<h3>Le Coucou</h3>")
+        self.assertRegex(html, r"<span>Had a Bib Gourmand, 2021–2022</span>.{0,200}<h3>Rubirosa</h3>")
 
     def test_names_are_escaped(self):
         data = R.load()
@@ -149,9 +163,11 @@ class InBrowser(unittest.TestCase):
         bibs = len(R.with_branches(data["bib"])) + len(data["past"])   # both are on when it opens
         self.assertEqual(r["errors"], [], r)
         self.assertEqual(r["start"], bibs, r)
-        self.assertEqual(r["all"], bibs + len(data["starred"]) + len(data["famous"]), r)
+        self.assertEqual(r["all"], bibs + len(data["starred"]) + len(data["past_starred"]) + len(data["famous"]), r)
         self.assertEqual(r["past"], len(data["past"]), r)
         self.assertEqual(r["starred"], len(data["starred"]), r)
+        self.assertEqual(r["paststar"], len(data["past_starred"]), r)
+        self.assertEqual(r["famous"], len(data["famous"]) + sum("readers" in x for x in data["past"] + data["past_starred"]), r)
         self.assertEqual(r["three"], sum(x["stars"] == 3 for x in data["starred"]), r)
         self.assertEqual(r["found"], ["103 Bowery", "133-42 39th Avenue", "Thomson Avenue"], r)
         self.assertEqual(r["near"]["n"], bibs, r)
