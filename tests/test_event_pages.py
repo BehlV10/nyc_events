@@ -197,6 +197,10 @@ class PageContentTest(unittest.TestCase):
         self.assertIn("Acoustic Set", self._section("Also at Terra Blues"))
         self.assertIn("Same Time Trio", self._section("Similar that night", "</ul>"))
 
+    def test_eat_nearby(self):
+        self.assertIn("<h2>Eat nearby</h2>", self.html)
+        self.assertIn('href="../../michelin/#eat-', self.html)
+
     def test_share_sends_the_organizers_link(self):
         self.assertIn('data-share="https://terra.example/events/one"', self.html)
         trio = event_pages.render_event_page(self._named("Same Time Trio"), SITE, self.around)

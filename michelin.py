@@ -18,20 +18,31 @@ scripts/enrich_michelin.py; nothing is fetched when the site is built.
 - "famous": restaurants whose own Wikipedia article had at least "min_readers" readers (not bots) in "readers_month", from
   dumps.wikimedia.org/other/pageview_complete/monthly. Google and Yelp review counts can't be stored under their terms,
   so every card and map pin links straight to Google Maps for live ratings, reviews, photos, and directions.
+- "book": the booking page for that address, kept by hand (December 31, 2026) from the restaurants' own websites, Resy's guide to
+  the 2026 awards (blog.resy.com/2026/12/nyc-michelin-2026) and the booking sites. A branch has its own. A place without one gets a
+  web search. Resy, OpenTable and Tock block scripts, so check these by hand when a place changes its booking site.
+- "blurb", "good" and "price" are kept by hand. The blurb is our own line on what to order. "good" is who it suits (_GOOD), our
+  judgment. "price" is 1 to 4: Michelin's $ to $$$$, or our estimate for "famous". Danji has none.
+- near.json (write_near) is what's on within a short walk of each place in the evening, for the cards and map pins. event_pages.py
+  shows the reverse, "Eat nearby", from eat_near.
+- "Been" and "Want to go" are kept in the browser (localStorage 'nyc_michelin') by code(r), which must stay the same for a place, so
+  renaming one drops it from people's lists. A shared link holds the codes after the #, which browsers don't send.
 - Enriched open data: NYC DOHMH restaurant inspection grades (data.cityofnewyork.us, 43nn-pn8j) with phone numbers,
-  websites and founding years (Wikidata, a few websites from OpenStreetMap), Wikipedia 1-sentence summaries (CC BY-SA), MTA nearest subway stations
+  websites and founding years (Wikidata, a few websites from OpenStreetMap), MTA nearest subway stations
   (nyc_subway.json), and NYC 2020 Neighborhood Tabulation Area polygons (nyc_neighborhoods.json).
 A new guide comes out once a year (the 2026 one on December 14, 2026): update "guide", "checked" and the lists.
 """
+import hashlib
 import json
 import math
 import os
 import re
+import unicodedata
 from collections import Counter
-from datetime import date
+from datetime import date, datetime, timedelta
 from functools import lru_cache
 from html import escape
-from urllib.parse import quote, quote_plus
+from urllib.parse import quote, quote_plus, urlparse
 
 import near_words
 
@@ -40,6 +51,9 @@ FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "michelin.json")
 _HOODS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "nyc_neighborhoods.json")
 BOROUGHS = (("manhattan", "Manhattan"), ("brooklyn", "Brooklyn"), ("queens", "Queens"), ("bronx", "The Bronx"), ("staten_island", "Staten Island"))
 _STARS = {3: "Three stars", 2: "Two stars", 1: "One star"}
+
+_GOOD = {"date": "a date", "group": "a group", "solo": "eating alone", "quick": "a quick bite", "veg": "vegetarians"}
+NEAR_MILES = 0.5   # an event this close to a restaurant is "a short walk"
 
 _CUISINE_BUCKETS = (
     ("american", "American", r"\b(american|diner|burger|barbecue|hot dog|tavern|bar)\b"),
@@ -141,6 +155,20 @@ html[data-theme="light"] .r-do a.r-res { background:rgba(11,122,69,.09); color:#
 .r-do a.r-res:hover { background:rgba(11,122,69,.26); }
 .r-do a.r-hood-lk { color:var(--t); text-decoration:none; font-size:12.5px; }
 .r-do a.r-hood-lk:hover { text-decoration:underline; }
+.r-good b { color:var(--c-fg); }
+.r-mark { display:flex; flex-wrap:wrap; gap:8px; margin-top:6px; }
+.r-mark button, .r-mine button { display:inline-flex; align-items:center; gap:6px; min-height:36px; padding:0 13px; border:1px solid var(--c-border); border-radius:999px; background:none; color:var(--c-fg); font:inherit; font-size:13px; font-weight:600; cursor:pointer; }
+.r-mark button[aria-pressed="true"], .r-mine button[aria-pressed="true"] { border-color:var(--gold,#ffd866); color:var(--gold,#ffd866); }
+html[data-theme="light"] .r-mark button[aria-pressed="true"], html[data-theme="light"] .r-mine button[aria-pressed="true"] { border-color:#92400e; color:#92400e; }
+.r-mine { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:10px 0; } .r-mine p { margin:0 6px 0 0; font-size:14px; } .r-mine [hidden] { display:none; }
+.r-ev { margin-top:6px; font-size:13px; } .r-ev b { display:block; font-size:12.5px; color:var(--c-muted); }
+.r-ev a { display:block; padding:5px 0; color:var(--c-fg); text-decoration:none; line-height:1.35; overflow-wrap:anywhere; } .r-ev a:hover { text-decoration:underline; }
+.r-ev small { display:block; font-size:12px; color:var(--c-muted); }
+.r-pop .r-ev b, .r-pop .r-ev small { color:#444; } .r-pop .r-ev b { font-size:12.5px; margin:0; } .r-pop .r-ev a { text-decoration:none; } .r-pop .r-ev a { color:#175eb3; }
+.r-pop .r-mark button { min-height:32px; color:#111; border-color:#c9ced8; } .r-pop .r-mark button[aria-pressed="true"], html[data-theme="light"] .r-pop .r-mark button[aria-pressed="true"] { color:#92400e; border-color:#92400e; }
+.r-pop .r-ev a { padding:2px 0; } .r-pop .r-mark button { padding:0 11px; }
+.r-pin.r-want { box-shadow:0 0 0 3px #ffd866; } .r-pin.r-been { opacity:.6; }
+.r-list li:target { outline:2px solid var(--k); outline-offset:2px; }
 .r-pop { font-size:13px; line-height:1.4; color:#111; }
 .r-pop b { display:block; font-size:15px; margin-bottom:2px; }
 .r-pop .r-pop-k { font-size:12px; font-weight:700; color:#0b7a45; margin-bottom:3px; }
@@ -162,6 +190,7 @@ html[data-theme="light"] .r-do a.r-res { background:rgba(11,122,69,.09); color:#
 @media (prefers-reduced-motion:reduce) { .r-list li, .r-list li:hover, .r-pin, .r-pin:hover, .r-pin.r-pin-hi { transition:none; transform:none; } }
 @media (max-width:760px) {
   .ch-michelin .dp-map { height:380px; }
+  .r-open .r-area-hud { display:none; }   /* a pin's box needs the room */
   .ch-michelin .r-area-hud { top:8px; right:8px; left:52px; max-width:none; padding:6px 10px; font-size:12px; }
   /* one row to swipe, so the map isn't pushed off the screen */
   .r-chips { flex-wrap:nowrap; gap:18px; overflow-x:auto; scrollbar-width:none; margin-right:-14px; }
@@ -173,7 +202,8 @@ html[data-theme="light"] .r-do a.r-res { background:rgba(11,122,69,.09); color:#
   .r-sel { flex:0 0 auto; max-width:39vw; min-height:44px; font-size:16px; }   /* under 16px, iPhones zoom the page in on a tap */
   .ch-michelin .ch-hero-inner { padding-bottom:18px; }
   .r-list { grid-template-columns:minmax(0,1fr); }
-  .r-do a, .r-do button { min-height:42px; }
+  .r-do a, .r-do button, .r-mark button, .r-mine button { min-height:42px; }
+  .r-ev a { padding:8px 0; }
   .r-do a.r-gmaps, .r-do a.r-res { min-height:38px; }
 }
 """
@@ -184,10 +214,40 @@ var root=document.getElementById('r-lists'), q=document.getElementById('r-find')
 var foodSel=document.getElementById('r-food'), areaSel=document.getElementById('r-area'), lineSel=document.getElementById('r-line'), sortSel=document.getElementById('r-sort'), areasBtn=document.getElementById('r-areas-btn');
 var hud=document.getElementById('r-area-hud'), topAreas=document.querySelectorAll('.r-area-pill');
 var areaDataEl=document.getElementById('r-areas-data'), AREAS=areaDataEl?JSON.parse(areaDataEl.textContent):{};
-var items=[].slice.call(root.querySelectorAll('li')), secs=[].slice.call(root.querySelectorAll('.dp-sec')), pick={stars:'',city:'',food:'',area:'',line:''}, kinds={bib:true,past:true}, near=null, map=null, pins=null, you=null, areasLayer=null, showAreas=true, activeArea='', areaPolys={}, hiLi=null;
+var items=[].slice.call(root.querySelectorAll('li')), secs=[].slice.call(root.querySelectorAll('.dp-sec')), pick={stars:'',city:'',food:'',area:'',line:'',price:'',good:'',list:''}, kinds={bib:true,past:true}, near=null, map=null, pins=null, you=null, areasLayer=null, showAreas=true, activeArea='', areaPolys={}, hiLi=null;
 var KIND_COLOR={bib:'#0b7a45',past:'#9a5200',starred:'#c8193c',paststar:'#7b3fa0',famous:'#1b3fae'};
 var nearSec=document.createElement('section'); nearSec.className='dp-sec'; nearSec.hidden=true; nearSec.innerHTML='<h2>Closest to you</h2><ul class="r-list"></ul>'; root.insertBefore(nearSec,root.firstChild);
 var flatSec=document.createElement('section'); flatSec.className='dp-sec'; flatSec.hidden=true; flatSec.innerHTML='<h2>Matching restaurants</h2><ul class="r-list"></ul>'; root.insertBefore(flatSec,nearSec.nextSibling);
+var KEY='nyc_michelin', mine=read(), shared=null, evs=null;
+var priceSel=document.getElementById('r-price'), goodSel=document.getElementById('r-good'), panel=document.getElementById('r-mine'), shareBtn=document.getElementById('r-share'), addBtn=document.getElementById('r-add'), allBtn=document.getElementById('r-all');
+function read(){var d=null; try{d=JSON.parse(localStorage.getItem(KEY));}catch(e){} d=d||{}; return {been:d.been||{},want:d.want||{}};}
+function keep(){try{localStorage.setItem(KEY,JSON.stringify(mine));}catch(e){}}
+function markRow(li){
+  var row=document.createElement('div'); row.className='r-mark';
+  [['want','Want to go'],['been','Been']].forEach(function(m){
+    var b=document.createElement('button'); b.type='button'; b.textContent=m[1]; b.setAttribute('data-mark',m[0]); b.setAttribute('aria-label',m[1]+': '+li._name); b.setAttribute('aria-pressed','false');
+    b.addEventListener('click',function(){   // on the button: Leaflet keeps clicks in a pin's box from the page
+      mine=read(); var c=li._code; if(mine[m[0]][c]) delete mine[m[0]][c]; else {mine[m[0]][c]=1; if(m[0]==='been') delete mine.want[c];}
+      keep(); if(pick.list&&!shared) apply(false); else marks();
+    });
+    row.appendChild(b); li._marks.push(b);
+  });
+  return row;
+}
+function size(o){return items.filter(function(li){return o[li._code];}).length;}
+function marks(){
+  var v=shared||mine, nb=size(v.been), nw=size(v.want);
+  items.forEach(function(li){
+    li._marks.forEach(function(b){b.setAttribute('aria-pressed',mine[b.getAttribute('data-mark')][li._code]?'true':'false');});
+    var el=li._pin&&li._pin.getElement&&li._pin.getElement(), dot=el&&el.querySelector('.r-pin');
+    if(dot){var been=!!mine.been[li._code]; dot.classList.toggle('r-want',!!mine.want[li._code]); dot.classList.toggle('r-been',been); dot.textContent=been?'✓':li._sign;}
+  });
+  function of(kind,label){var all=items.filter(function(li){return li.getAttribute('data-kind')===kind&&!li.classList.contains('branch');}); return all.filter(function(li){return v.been[li._code];}).length+' of '+all.length+' '+label;}
+  var score=of('bib','Bib Gourmands')+' and '+of('starred','starred restaurants');
+  panel.querySelector('p').textContent=shared?'A shared list: been to '+score+'.':nb?'You’ve been to '+score+'.':nw?'Your list. Tap “Been” once you’ve gone.':'Tap “Want to go” or “Been” on any place to start your list.';
+  panel.querySelectorAll('[data-list]').forEach(function(b){var k=b.getAttribute('data-list'), n=k==='been'?nb:nw; b.hidden=!n&&pick.list!==k; b.querySelector('span').textContent=n; b.setAttribute('aria-pressed',pick.list===k?'true':'false');});
+  shareBtn.hidden=!!shared||!(nb+nw); addBtn.hidden=allBtn.hidden=!shared;
+}
 function plain(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f'’.]/g,'');}
 items.forEach(function(li,idx){
   li._idx=idx; li._home=li.parentNode;
@@ -197,6 +257,7 @@ items.forEach(function(li,idx){
   li._lines=(li.getAttribute('data-lines')||'').split(' ').filter(Boolean);
   li._t=plain(li.textContent+' '+li._area);
   li._ll=li.getAttribute('data-ll').split(',').map(Number);
+  li._code=li.getAttribute('data-code'); li._marks=[]; li.appendChild(markRow(li));   // after _t, so a search doesn't find the buttons' words
 });
 function far(mi){return mi<.1?Math.max(50,Math.round(mi*5280/50)*50)+' ft':mi.toFixed(mi<10?1:0)+' mi';}
 function areaCount(nta){
@@ -277,8 +338,10 @@ function apply(fit){
     var kind=li.getAttribute('data-kind');
     var foods=(li.getAttribute('data-foods')||'').split(' ');
     li._ok=words.every(function(w,i){return li._t.indexOf(w)>=0||nearWord(li._w=li._w||flatWords(li._t),w,i,words);})
-      &&(!any||kinds[kind]||(kinds.famous&&li.hasAttribute('data-famous')))
-      &&(!pick.stars||kind!=='starred'||li.getAttribute('data-stars')===pick.stars)
+      &&(pick.list?!!(shared||mine)[pick.list==='any'?(shared.been[li._code]?'been':'want'):pick.list][li._code]:!any||kinds[kind]||(kinds.famous&&li.hasAttribute('data-famous')))   // a list shows every kind
+      &&(!pick.price||pick.price.indexOf(li.getAttribute('data-price')||'x')>=0)
+      &&(!pick.good||(' '+li.getAttribute('data-good')+' ').indexOf(' '+pick.good+' ')>=0)
+      &&(!pick.stars||pick.list||kind!=='starred'||li.getAttribute('data-stars')===pick.stars)
       &&(!pick.city||li.getAttribute('data-city')===pick.city)
       &&(!pick.food||foods.indexOf(pick.food)>=0)
       &&(!pick.area||li._area===pick.area)
@@ -296,10 +359,11 @@ function apply(fit){
   flatSec.hidden=!useFlat||!n;
   if(useFlat) flatSec.firstChild.innerHTML=(sortBy==='az'?'A–Z':'By neighborhood')+' <span>'+n+(n===1?' place':' places')+'</span>';
   secs.forEach(function(s){s.hidden=!!near||useFlat||![].some.call(s.querySelectorAll('li'),function(li){return li._ok;});});
-  var filtered=words.length||!kinds.bib||!kinds.past||kinds.starred||kinds.paststar||kinds.famous||pick.city||pick.food||pick.area||pick.line||near;
+  var filtered=words.length||!kinds.bib||!kinds.past||kinds.starred||kinds.paststar||kinds.famous||pick.city||pick.food||pick.area||pick.line||pick.price||pick.good||pick.list||near;
   note.textContent=!n?'No restaurant matches. Try clearing a filter or fewer letters.':filtered?n+(n===1?' restaurant':' restaurants')+(pick.area&&AREAS[pick.area]?' in '+(AREAS[pick.area].label||pick.area):'')+(pick.line?' near the '+pick.line+' train':'')+(near?', closest first':''):'';
   draw(fit);
   if(pick.area) updateHud(pick.area); else if(activeArea) updateHud(activeArea);
+  marks();
 }
 // The map is there from the start. Pins say B or their number of stars, so the kinds don't rely on color.
 function start(){
@@ -315,6 +379,7 @@ function start(){
     areaPolys[nta]={layer:poly,hiColor:''};
   });
   pins=L.layerGroup().addTo(map);
+  map.on('popupopen popupclose',function(e){box.parentNode.classList.toggle('r-open',e.type==='popupopen');});
   var at={};   // several in one building (Per Se and Masa): their pins stand side by side
   items.forEach(function(li){
     var spot=li._ll.map(function(x){return x.toFixed(4);}).join(), n=at[spot]=(at[spot]||0)+1, kind=li.getAttribute('data-kind'), branch=li.classList.contains('branch'), s=kind==='bib'||kind==='past'?'B':li.getAttribute('data-stars'), w=kind==='famous'?18:24;
@@ -335,14 +400,18 @@ function start(){
     var rs=li.querySelector('a.r-res'); if(rs){var r2=rs.cloneNode(true); r2.className=''; links.appendChild(r2);}
     var wb=li.querySelector('a.r-web'); if(wb){links.appendChild(wb.cloneNode(true));}
     var hl=li.querySelector('a.r-hood-lk'); if(hl){links.appendChild(hl.cloneNode(true));}
-    d.appendChild(links);
+    var gd=li.querySelector('.r-good'); if(gd){var gCopy=document.createElement('div'); gCopy.className='r-pop-meta'; gCopy.textContent=gd.textContent; d.appendChild(gCopy);}
+    d.appendChild(links); d.appendChild(markRow(li)); li._pop=d; li._sign=s||'';
     li._baseZ=kind==='famous'?0:kind==='past'||kind==='paststar'?300:branch?400:500;
-    var pin=L.marker(li._ll,{icon:L.divIcon({className:'',html:'<div class="r-pin '+kind+(branch?' branch':'')+'" style="width:'+w+'px;height:'+w+'px">'+s+'</div>',iconSize:[w,w],iconAnchor:[w/2-(n-1)*20,w/2],popupAnchor:[(n-1)*20,-w/2]}),title:li._name+' ('+li._areaLabel+')',alt:li._name+', '+topTxt,zIndexOffset:li._baseZ}).bindPopup(d,{maxWidth:270,autoPanPaddingTopLeft:[56,12],autoPanPaddingBottomRight:[12,12]});
+    var pin=L.marker(li._ll,{icon:L.divIcon({className:'',html:'<div class="r-pin '+kind+(branch?' branch':'')+'" style="width:'+w+'px;height:'+w+'px">'+s+'</div>',iconSize:[w,w],iconAnchor:[w/2-(n-1)*20,w/2],popupAnchor:[(n-1)*20,-w/2]}),title:li._name+' ('+li._areaLabel+')',alt:li._name+', '+topTxt,zIndexOffset:li._baseZ}).bindPopup(d,{maxWidth:270,maxHeight:Math.max(200,box.clientHeight-(box.clientHeight<420?110:170)),autoPanPaddingTopLeft:[box.clientHeight<420?46:56,box.clientHeight<420?8:64],autoPanPaddingBottomRight:[12,12]});
     pin.on('mouseover click popupopen',function(){ highlightArea(li._area, KIND_COLOR[kind]); });
     li._pin=pin;
   });
   var resizeTimer=null;
   window.addEventListener('resize',function(){ clearTimeout(resizeTimer); resizeTimer=setTimeout(function(){ if(map) map.invalidateSize(); },160); });
+}
+function openPin(li){   // the pin near the bottom, so its box fits above it
+  map.setView(map.unproject(map.project(li._ll,15).subtract([0,box.clientHeight/2-44]),15),15,{animate:false}); li._pin.openPopup();
 }
 function draw(fit){
   if(!map) return;
@@ -366,12 +435,56 @@ topAreas.forEach(function(b){ b.addEventListener('click',function(){ var a=b.get
 document.querySelectorAll('.dp-chips .ch-qk').forEach(function(b){b.addEventListener('click',function(){
   var k=b.getAttribute('data-dk'), v=b.getAttribute('data-v'); if(k==='kind') kinds[v]=!kinds[v]; else pick[k]=pick[k]===v?'':v;
   if(k==='stars'&&pick.stars) kinds={starred:true}; if(!kinds.starred) pick.stars='';
-  document.querySelectorAll('.dp-chips .ch-qk').forEach(function(x){var xk=x.getAttribute('data-dk'), xv=x.getAttribute('data-v'); x.setAttribute('aria-pressed',(xk==='kind'?kinds[xv]:pick[xk]===xv)?'true':'false');});
-  apply(true);});});
+  syncChips(); apply(true);});});
+function syncChips(){document.querySelectorAll('.dp-chips .ch-qk').forEach(function(x){var xk=x.getAttribute('data-dk'), xv=x.getAttribute('data-v'); x.setAttribute('aria-pressed',(xk==='kind'?kinds[xv]:pick[xk]===xv)?'true':'false');});}
+if(priceSel) priceSel.addEventListener('change',function(){pick.price=priceSel.value; apply(true);});
+if(goodSel) goodSel.addEventListener('change',function(){pick.good=goodSel.value; apply(true);});
+panel.querySelectorAll('[data-list]').forEach(function(b){b.addEventListener('click',function(){var k=b.getAttribute('data-list'); pick.list=pick.list===k?(shared?'any':''):k; apply(true);});});
+window.addEventListener('storage',function(e){if(e.key===KEY){mine=read(); apply(false);}});
+shareBtn.addEventListener('click',function(){
+  function codes(k){return items.filter(function(li){return mine[k][li._code];}).map(function(li){return li._code;}).join('');}
+  var url=location.origin+location.pathname+'#been='+codes('been')+'&want='+codes('want'), text=size(mine.been)?panel.querySelector('p').textContent.replace('You’ve','I’ve'):'Where I want to eat in NYC';
+  function said(t){shareBtn.textContent=t; setTimeout(function(){shareBtn.textContent='Share your list';},2500);}
+  if(navigator.share) navigator.share({title:'My NYC restaurant list',text:text,url:url}).catch(function(){});
+  else if(navigator.clipboard) navigator.clipboard.writeText(url).then(function(){said('Link copied');},function(){prompt('Copy this link',url);});
+  else prompt('Copy this link',url);
+});
+addBtn.addEventListener('click',function(){mine=read(); ['been','want'].forEach(function(k){Object.keys(shared[k]).forEach(function(c){mine[k][c]=1;});}); Object.keys(mine.been).forEach(function(c){delete mine.want[c];}); keep(); leave();});
+allBtn.addEventListener('click',leave);
+function leave(){shared=null; pick.list=''; history.replaceState(null,'',location.pathname+location.search); apply(true);}
+// #been=…&want=… is someone's list; #eat-… is one place, linked from an event's page
+function fromHash(){
+  var m=/^#been=([a-z0-9]*)&want=([a-z0-9]*)$/.exec(location.hash);
+  if(m){shared={been:{},want:{}}; ['been','want'].forEach(function(k,i){(m[i+1].match(/.{4}/g)||[]).forEach(function(c){shared[k][c]=1;});}); pick.list='any'; apply(true); return;}
+  var li=items.filter(function(x){return '#'+x.id===location.hash;})[0]; if(!li) return;
+  kinds[li.getAttribute('data-kind')]=true; syncChips(); apply(false);
+  if(map){openPin(li);}
+  li.scrollIntoView({block:'center'});
+}
+// near.json: the evening's events within a short walk of each place. Tonight's that haven't started, or the next day's.
+function showEvents(){
+  var today=new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()), now=Date.now()/1000;
+  items.forEach(function(li){
+    var rows=(evs.r[li._code]||[]).map(function(x){return {e:evs.e[x[0]],walk:x[1]};}).filter(function(x){return x.e[3]>now;});
+    if(!rows.length) return;
+    var day=rows[0].e[5]; rows=rows.filter(function(x){return x.e[5]===day;}).slice(0,2).sort(function(a,b){return a.e[3]-b.e[3];});
+    [li,li._pop].forEach(function(at){
+      if(!at) return;
+      var box=document.createElement('div'); box.className='r-ev';
+      var h=document.createElement('b'); h.textContent=(day===today?'Tonight':new Date(day+'T12:00:00Z').toLocaleDateString('en-US',{weekday:'long',timeZone:'UTC'}))+', a short walk away'; box.appendChild(h);
+      rows.slice(0,at===li?2:1).forEach(function(x){   // one on a pin, where there's less room
+        var a=document.createElement('a'), sm=document.createElement('small'); a.href='../e/'+x.e[0]+'/'; a.textContent=x.e[4]+' · '+x.e[1];
+        sm.textContent=x.e[2]+' · '+x.walk+' min walk'; a.appendChild(sm); box.appendChild(a);
+      });
+      at.insertBefore(box,at===li?at.querySelector('.r-mark'):null);   // last on a pin, so its buttons show without scrolling
+    });
+    if(li._pin&&li._pin.isPopupOpen()) li._pin.getPopup().update();
+  });
+}
 root.addEventListener('click',function(ev){
   var b=ev.target.closest('button[data-show]'); if(!b||!map) return; var li=b.closest('li');
   highlightArea(li._area, KIND_COLOR[li.getAttribute('data-kind')]);
-  map.setView(li._ll,15); li._pin.openPopup();
+  openPin(li);
   if(!matchMedia('(min-width:1080px)').matches) box.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
 });
 root.addEventListener('mouseover',function(ev){
@@ -396,7 +509,8 @@ here.addEventListener('click',function(){
     near=[la,lo]; here.setAttribute('aria-pressed','true'); apply(true);
   },function(){note.textContent='No location. Type a neighborhood in the box instead.';},{maximumAge:600000,timeout:10000});
 });
-start(); apply(false);
+start(); apply(false); fromHash(); window.addEventListener('hashchange',fromHash);
+if(window.fetch) fetch('near.json').then(function(r){return r.ok?r.json():null;}).then(function(d){if(d){evs=d; showEvents();}}).catch(function(){});
 })();
 </script>""")
 
@@ -436,9 +550,115 @@ def with_branches(bib):
     out = []
     for r in bib:
         out.append(r)
-        base = {k: v for k, v in r.items() if k not in ("branches", "grade", "grade_date", "phone")}
+        base = {k: v for k, v in r.items() if k not in ("branches", "book", "grade", "grade_date", "phone")}
         out += [{**base, **b, "of": f"{r['addr']}, {r['area']}"} for b in r.get("branches", ())]
     return out
+
+
+def _slug(text):
+    return re.sub(r"[^a-z0-9]+", "-", re.sub(r"['’.]", "", unicodedata.normalize("NFKD", text.lower()).encode("ascii", "ignore").decode())).strip("-")
+
+
+def place_id(r):
+    """The card's id on the page: "eat-semma", and "eat-tonchin-109-n-3rd-street" for another location."""
+    return "eat-" + _slug(f"{r['name']} {r['addr']}" if r.get("of") else r["name"])
+
+
+def code(r):
+    """Four letters or digits for the place in people's lists and shared links."""
+    n, out = int(hashlib.sha1(place_id(r).encode()).hexdigest(), 16), ""
+    for _ in range(4):
+        n, d = divmod(n, 36)
+        out += "0123456789abcdefghijklmnopqrstuvwxyz"[d]
+    return out
+
+
+def every_place(data):
+    return with_branches(data["bib"]) + data["past"] + data["starred"] + data["past_starred"] + data["famous"]
+
+
+@lru_cache(maxsize=1)
+def _awarded():
+    data = load()
+    return tuple(data["bib"] + data["starred"])
+
+
+def eat_near(pin, miles, limit=4):
+    """[(place, miles)] the closest Bib Gourmands and starred restaurants, at most half of them starred when there are Bibs."""
+    from event_pages import _miles
+
+    near = sorted(((r, _miles(pin, r["ll"])) for r in _awarded()), key=lambda x: (x[1], x[0]["name"]))
+    near = [x for x in near if x[1] <= miles]
+    bibs, stars = [x for x in near if not x[0].get("stars")], [x for x in near if x[0].get("stars")]
+    n = max(limit // 2, limit - len(bibs))
+    return sorted(bibs[:limit - min(n, len(stars))] + stars[:n], key=lambda x: (x[1], x[0]["name"]))
+
+
+def eat_near_html(pin, miles, prefix="../../"):
+    """"Eat nearby" for an event's page, or "" when nothing is close."""
+    from event_pages import _walk_min
+
+    rows = []
+    for r, mi in eat_near(pin, miles):
+        award = f"{r['stars']} Michelin star{'' if r['stars'] == 1 else 's'}" if r.get("stars") else "Bib Gourmand"
+        bits = [award, r["food"], "$" * r.get("price", 0), f"{_walk_min(mi)} min walk"]
+        book = (f'<a class="act" href="{escape(r["book"])}" target="_blank" rel="noopener" aria-label="Reserve: {escape(r["name"])}">Reserve</a>' if r.get("book") else "")
+        rows.append(f'<li><a href="{prefix}{SLUG}/#{place_id(r)}"><div><b>{escape(r["name"])}</b><span>{escape(" · ".join(b for b in bits if b))}</span></div></a>{book}</li>')
+    return f'<h2>Eat nearby</h2><ul class="rows eat">{"".join(rows)}</ul>' if rows else ""
+
+
+def near_events(pages, now=None, data=None, per_day=4):
+    """{"e": [[page slug, name, venue, start, "8 PM", date]], "r": {code: [[index in e, minutes on foot]]}}: the evening's events a
+    short walk from each place, strongest first, for today, tomorrow and Friday to Sunday. One per venue and day."""
+    from event_pages import _clock, _miles, _pin, _timed, _walk_min
+    from scrapers import EASTERN
+    from venue_pages import display_venue
+
+    now = now or datetime.now(EASTERN)
+    week = [now.date() + timedelta(days=i) for i in range(7)]
+    days = [d for i, d in enumerate(week) if i < 2 or d.weekday() >= 4]
+    by_day = {d: [] for d in days}
+    for slug, p in pages.items():
+        for e in p["events"]:
+            t = e["_time"]
+            venue = display_venue(e.get("venue") or e.get("_source_venue") or "")
+            if t.date() not in by_day or t <= now or not _timed(e) or not 17 <= t.hour <= 22 or not venue:
+                continue
+            if e.get("category") in ("family", "kids", "tech") or e.get("venue_unknown") or e.get("_venue_unknown"):
+                continue
+            pin = _pin(e)
+            if pin:
+                by_day[t.date()].append((pin, e.get("_rank", 50), venue, slug, e))
+    events, index, out = [], {}, {}
+    for r in every_place(data or load()):
+        rows = []
+        for d in days:
+            close = [(_miles(r["ll"], x[0]), x) for x in by_day[d]]
+            close = sorted(((mi, x) for mi, x in close if mi <= NEAR_MILES), key=lambda c: (-c[1][1] + 20 * c[0], c[1][3]))
+            seen = set()
+            for mi, (_pin_, _rank, venue, slug, e) in close:
+                name = (e.get("name") or "").strip()
+                if venue.lower() in seen or name.lower() in seen:
+                    continue
+                seen |= {venue.lower(), name.lower()}
+                key = (slug, e["_time"])
+                if key not in index:
+                    index[key] = len(events)
+                    events.append([slug, name, venue, int(e["_time"].timestamp()), _clock(e["_time"]), d.isoformat()])
+                rows.append([index[key], _walk_min(mi)])
+                if len(seen) >= 2 * per_day:
+                    break
+        if rows:
+            out[code(r)] = rows
+    return {"e": events, "r": out}
+
+
+def write_near(base_dir, pages, now=None):
+    path = os.path.join(base_dir, SLUG, "near.json")
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8", errors="replace") as f:
+        json.dump(near_events(pages, now), f, ensure_ascii=False, separators=(",", ":"))
+    return path
 
 
 def maps_url(r):
@@ -527,11 +747,23 @@ _NO_RESERVE_RE = re.compile(r"\b(hot dogs?|bakery|tacos|jewish deli|appetizing|d
 _LINE_ORDER = "1234567ACEBDFMGLJZNQRW"
 
 
+_BOOKERS = (("resy.com", "Resy"), ("opentable.com", "OpenTable"), ("exploretock.com", "Tock"), ("sevenrooms.com", "SevenRooms"), ("yelp.com", "Yelp"))
+
+
 def reserve_url(r):
-    """Reservation search URL (surfaces Resy, Tock, OpenTable, SevenRooms), or None for walk-in counter spots."""
+    """The place's own booking page ("book"), else a web search for one, or None for walk-in counter spots."""
+    if r.get("book"):
+        return r["book"]
     if not r.get("stars") and _NO_RESERVE_RE.search(r.get("food") or ""):
         return None
     return "https://www.google.com/search?q=" + quote_plus(f"reserve {r['name']} {r['area']} NYC")
+
+
+def _reserve_label(r):
+    if not r.get("book"):
+        return "Booking info ↗"
+    host = urlparse(r["book"]).hostname or ""
+    return next((f"Reserve on {name} ↗" for d, name in _BOOKERS if host == d or host.endswith("." + d)), "Reserve ↗")
 
 
 def _subway_info(ll):
@@ -563,20 +795,24 @@ def _item(r, guide, kind, nta, hood_slug, sub_html, lines):
     grade_html = f'<span class="r-grade r-grade-{escape(grade)}" title="{escape(grade_title)}">Grade {escape(grade)}</span>' if grade in ("A", "B", "C") else ""
     blurb_html = f'<p class="r-blurb">{escape(r["blurb"])}</p>' if r.get("blurb") else ""
     details_parts = []
+    good = [_GOOD[g] for g in r.get("good", ())]
+    if r.get("price") or good:
+        price = f'<b>{"$" * r["price"]}</b>' if r.get("price") else ""
+        details_parts.append(f'<span class="r-good">{" · ".join(x for x in (price, "Good for " + ", ".join(good) if good else "") if x)}</span>')
     if r.get("founded"):
         details_parts.append(f'<span>Est. {r["founded"]}</span>')
     if r.get("phone"):
         details_parts.append(f'<span>📞 {escape(r["phone"])}</span>')
     details_html = f'<div class="r-details">{"".join(details_parts)}</div>' if details_parts else ""
     res_u = reserve_url(r)
-    res_html = (f'<a class="r-res" href="{escape(res_u)}" target="_blank" rel="noopener" aria-label="Reserve a table at {escape(r["name"])}">Reserve ↗</a>'
+    res_html = (f'<a class="r-res" href="{escape(res_u)}" target="_blank" rel="noopener" aria-label="{_reserve_label(r).removesuffix(" ↗")}: {escape(r["name"])}">{_reserve_label(r)}</a>'
                 if res_u else "")
     web_html = f'<a class="r-web" href="{escape(r["website"])}" target="_blank" rel="noopener">Website ↗</a>' if r.get("website") else ""
     wiki_html = (f'<a href="https://en.wikipedia.org/wiki/{quote(r["wiki"].replace(" ", "_"), safe="")}" target="_blank" rel="noopener">Wikipedia ↗</a>'
                  if r.get("wiki") else "")
     hood_html = f'<a class="r-hood-lk" href="../neighborhoods/{escape(hood_slug)}/">Events in {escape(r["area"])}</a>' if hood_slug else ""
     foods = " ".join(_cuisine_keys(r.get("food")))
-    return (f'<li class="{kind}{" branch" if r.get("of") else ""}" data-kind="{kind}"{" data-famous" if r.get("readers") else ""} data-stars="{r.get("stars") or ""}" '
+    return (f'<li class="{kind}{" branch" if r.get("of") else ""}" data-kind="{kind}"{" data-famous" if r.get("readers") else ""} data-stars="{r.get("stars") or ""}" id="{place_id(r)}" data-code="{code(r)}" data-price="{r.get("price", "")}" data-good="{" ".join(r.get("good", ()))}" '
             f'data-city="{r["boro"]}" data-foods="{foods}" data-area="{escape(nta or "")}" data-area-label="{escape(r["area"])}" '
             f'data-lines="{escape(" ".join(lines))}" data-ll="{r["ll"][0]:.5f},{r["ll"][1]:.5f}">'
             f'<div class="r-top"><span>{_top(r, guide, kind)}</span><span class="r-top-right">{grade_html}<span class="r-mi"></span></span></div>'
@@ -659,6 +895,10 @@ def body_html(data):
       <select class="r-sel" id="r-food" aria-label="Filter by cuisine">{food_opts}</select>
       <select class="r-sel" id="r-area" aria-label="Filter by neighborhood">{area_opts}</select>
       <select class="r-sel" id="r-line" aria-label="Filter by subway line">{line_opts}</select>
+      <select class="r-sel" id="r-price" aria-label="Filter by price">
+        <option value="">Any price</option><option value="1">$</option><option value="12">$ and $$</option><option value="3">$$$</option><option value="4">$$$$</option>
+      </select>
+      <select class="r-sel" id="r-good" aria-label="Filter by what it's good for"><option value="">Good for…</option>{"".join(f'<option value="{k}">Good for {v}</option>' for k, v in _GOOD.items())}</select>
       <select class="r-sel" id="r-sort" aria-label="Sort restaurants">
         <option value="default">Sort: By award</option>
         <option value="az">Sort: A–Z</option>
@@ -670,6 +910,9 @@ def body_html(data):
   {chips("stars", [("3", "3 stars"), ("2", "2 stars"), ("1", "1 star")], "Michelin stars")}
   {chips("city", [b for b in BOROUGHS if b[0] in used], "Borough")}</div>
   <div class="r-top-areas" role="group" aria-label="Top neighborhoods"><span class="r-top-areas-lbl">Top areas</span>{top_area_pills}</div>
+  <div class="r-mine" id="r-mine"><p role="status"></p>
+    <button type="button" data-list="want" hidden>Want to go <span></span></button><button type="button" data-list="been" hidden>Been <span></span></button>
+    <button type="button" id="r-share" hidden>Share your list</button><button type="button" id="r-add" hidden>Add these to my list</button><button type="button" id="r-all" hidden>Show every place</button></div>
   <p class="dp-note" id="dp-note" role="status"></p>
   <div class="r-split">
     <div class="r-map-pane">
@@ -693,7 +936,8 @@ def body_html(data):
   </div>
   <p class="r-src"><b>Bib Gourmands</b> are from the {guide} guide, by way of <a href="https://www.aroundtheglass.com/world/michelin-star-restaurants-new-york">Around the Glass</a> and news reports, with details and past years from <a href="https://github.com/ngshiheng/michelin-my-maps">michelin-my-maps</a>. An outlined B is another location of the same restaurant, which doesn't hold the award itself. <b>Past Bib Gourmands</b> had the award in the guides shown, from 2021 on, and have since lost it. We leave out ones that look closed.
   <b>Stars</b> are from the {guide} guide, by way of Wikipedia's <a href="https://en.wikipedia.org/wiki/List_of_Michelin-starred_restaurants_in_New_York_City">list of starred restaurants</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA</a>). <b>Past stars</b> are from the same list: places that had one in the guides shown, from 2021 on, but not in {guide}. <b>Famous spots</b> are restaurants whose own Wikipedia page had {data["min_readers"]:,} or more readers in {month:%B %Y}.
-  <b>Health grades</b> are from NYC DOHMH restaurant inspections (<a href="https://data.cityofnewyork.us/Health/DOHMH-New-York-City-Restaurant-Inspection-Results/43nn-pn8j">NYC Open Data</a>), <b>neighborhood outlines</b> from NYC Dept. of City Planning, <b>subways</b> from MTA Open Data, descriptions from Wikipedia (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA</a>), and websites from Wikidata and <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors.
+  <b>Health grades</b> are from NYC DOHMH restaurant inspections (<a href="https://data.cityofnewyork.us/Health/DOHMH-New-York-City-Restaurant-Inspection-Results/43nn-pn8j">NYC Open Data</a>), <b>neighborhood outlines</b> from NYC Dept. of City Planning, <b>subways</b> from MTA Open Data, and websites from Wikidata and <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors.
+  The descriptions and "good for" notes are ours. <b>Prices</b> run from $ to $$$$ as Michelin gives them, with our own estimate for famous spots. Menus change, so a dish we name may be gone.
   Checked {date.fromisoformat(data["checked"]):%B %-d, %Y}. We aren't connected with Michelin. Places close and move, so check before a special trip.</p>
   {guide_hubs.related_html(SLUG, "../")}
 </div>

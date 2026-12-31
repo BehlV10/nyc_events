@@ -358,6 +358,9 @@ class InBrowser(unittest.TestCase):
         self.assertEqual(r["saved"], three, r)
         self.assertEqual(r["mine"]["places"], ["Lower East Side", "Bowery Ballroom", "Mercury Lounge"], r)
         self.assertIn("9 events coming up from 1 neighborhood and 2 venues", r["mine"]["sub"], r)
+        self.assertRegex(r["mine"]["lede"], r"^(\d+ things?|Nothing) today across .+, .+ and .+\. Next up: .+ at \d+(:\d\d)? [AP]M\.$", r)
+        self.assertEqual(len(r["mine"]["serif"]), 1, "only the neighborhood is in the serif")
+        self.assertLessEqual(r["mine"]["photos"], 1, "one photo a day, the top pick's")
         self.assertIn("Following", r["mypanel"], r)
         # Dragging the map
         g = r["drag"]

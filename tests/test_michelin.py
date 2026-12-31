@@ -8,6 +8,7 @@ import sys
 import tempfile
 import threading
 import unittest
+from datetime import datetime, timedelta
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
@@ -16,6 +17,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import guide_hubs  # noqa: E402
 import nyc_geo  # noqa: E402
 import michelin as R  # noqa: E402
+from scrapers import EASTERN  # noqa: E402
 from scripts import enrich_michelin as E  # noqa: E402
 import seo  # noqa: E402
 from tests.browser_run import run_page  # noqa: E402
@@ -59,6 +61,63 @@ class Data(unittest.TestCase):
                 self.assertRegex(r["website"], r"^https?://", r)
             self.assertNotIn("hours", r, r)
             self.assertNotIn("tags", r, r)
+
+
+    def test_booking_pages(self):
+        book = [r["book"] for r in self.all if "book" in r]
+        self.assertEqual(len(book), len(set(book)))   # one address, one page: a branch never gets the main one's
+        for u in book:
+            self.assertRegex(u, r"^https://[^\s?]+(\?(rid=\d+&restref=\d+|spot_id=\d+))?$")   # no dates or tracking
+            if "resy.com" in u:
+                self.assertRegex(u, r"^https://resy\.com/cities/new-york-ny/venues/[a-z0-9-]+$")
+        self.assertEqual([r["name"] for r in self.data["starred"] + self.data["past_starred"] if "book" not in r], [])
+
+
+    def test_every_place_says_what_to_order_and_who_it_suits(self):
+        for r in self.all:
+            self.assertTrue(30 < len(r["blurb"]) <= 160, r)
+            self.assertTrue(r["good"] and set(r["good"]) <= set(R._GOOD), r)
+            self.assertIn(r.get("price", 1), (1, 2, 3, 4), r)
+        self.assertEqual([r["name"] for r in self.all if "price" not in r], ["Danji"])
+
+    def test_codes_for_lists_and_links(self):
+        self.assertEqual(len({R.code(r) for r in self.all}), len(self.all))
+        self.assertEqual(len({R.place_id(r) for r in self.all}), len(self.all))
+        semma = next(r for r in self.all if r["name"] == "Semma")
+        self.assertEqual((R.place_id(semma), R.code(semma)), ("eat-semma", "m2zy"))   # people's saved lists hold these
+
+
+class NearEvents(unittest.TestCase):
+    """What's on near a restaurant, and where to eat near an event."""
+
+    @classmethod
+    def setUpClass(cls):
+        now = datetime(2026, 12, 29, 15, tzinfo=EASTERN)   # a Tuesday
+        spot = {"lat": 40.7284, "lng": -73.99928, "venue": "Terra Blues", "category": "music"}
+        other = dict(spot, venue="The Bitter End", lat=40.72836, lng=-73.99912)
+
+        def page(name, day, hour, base=spot, **more):
+            return {"events": [dict(base, name=name, url="https://x.example/" + name, _time=datetime(2026, 12, day, hour, tzinfo=EASTERN), **more)]}
+        cls.pages = {"strong": page("Strong", 29, 20, _rank=80), "same-room": page("Same Room", 29, 22, _rank=60), "other": page("Other", 29, 19, other),
+                     "matinee": page("Matinee", 29, 16), "midweek": page("Midweek", 31, 20), "kids": page("Kids", 29, 18, dict(other, category="kids")),
+                     "bronx": page("Bronx", 29, 20, {"lat": 40.8501, "lng": -73.8662, "venue": "Far Hall"})}
+        cls.out = R.near_events(cls.pages, now)
+
+    def test_tonights_shows_a_short_walk_away(self):
+        near = {r["name"]: self.out["r"].get(R.code(r), []) for r in R.every_place(R.load())}
+        names = [self.out["e"][i][1] for i, _walk in near["Or'esh"]]
+        self.assertEqual(names, ["Strong", "Other"])   # strongest first, one per venue; no matinee, kids' show or Thursday
+        self.assertEqual(near["Meju"], [])
+        self.assertEqual(self.out["e"][0][:3] + self.out["e"][0][4:], ["strong", "Strong", "Terra Blues", "8 PM", "2026-12-29"])
+
+    def test_eat_nearby(self):
+        near = R.eat_near((40.7284, -73.99928), 0.6)
+        self.assertEqual([mi for _r, mi in near], sorted(mi for _r, mi in near))
+        self.assertEqual((len(near), sum(bool(r.get("stars")) for r, _mi in near)), (4, 2))
+        html = R.eat_near_html((40.7284, -73.99928), 0.6)
+        self.assertIn('href="../../michelin/#eat-', html)
+        self.assertIn(">Reserve</a>", html)
+        self.assertEqual(R.eat_near_html((40.55, -74.2), 0.6), "")
 
 
 class Inspections(unittest.TestCase):
@@ -130,7 +189,9 @@ class Page(unittest.TestCase):
         self.assertIn('id="r-line"', html)
         self.assertIn('class="r-top-areas"', html)
         self.assertIn('class="r-split"', html)
-        self.assertIn("Reserve ↗", html)
+        self.assertIn("Reserve on Resy ↗", html)
+        self.assertIn("Booking info ↗", html)
+        self.assertEqual(R._reserve_label({"book": "https://www.askanyc.com/reserve"}), "Reserve ↗")
         self.assertIsNone(R.reserve_url({"name": "Gray's Papaya", "food": "Hot dogs", "area": "Upper West Side"}))
         self.assertIsNotNone(R.reserve_url({"name": "Bungalow", "food": "Indian", "area": "East Village"}))
 
@@ -147,6 +208,12 @@ class InBrowser(unittest.TestCase):
             os.makedirs(os.path.join(d, "michelin"))
             with open(os.path.join(d, "michelin", "index.html"), "w", encoding="utf-8") as f:
                 f.write(R.render(SITE))
+            by = {r["name"]: R.code(r) for r in R.every_place(R.load())}
+            soon = datetime.now(EASTERN) + timedelta(hours=1)
+            with open(os.path.join(d, "michelin", "near.json"), "w", encoding="utf-8") as f:
+                json.dump({"e": [["old-show", "Old Show", "Hall", int(soon.timestamp()) - 7200, "8 PM", "2026-01-01"],
+                                 ["late-set", "Late <b>Set", "Terra Blues", int(soon.timestamp()), "9 PM", soon.date().isoformat()]],
+                           "r": {by["Bungalow"]: [[0, 4], [1, 6]]}}, f)
             handler = type("Quiet", (http.server.SimpleHTTPRequestHandler,), {"log_message": lambda *a: None})
             httpd = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(handler, directory=d))
             threading.Thread(target=httpd.serve_forever, daemon=True).start()
@@ -174,6 +241,15 @@ class InBrowser(unittest.TestCase):
         self.assertEqual(r["near"]["miles"], sorted(r["near"]["miles"]), r)
         self.assertIn(r["near"]["first"], ("CheLi", "Jiang Nan", "Alley 41"), r)
         self.assertEqual(r["off"], [bibs, ""], r)
+        self.assertEqual(r["cheap"], sum(x.get("price") in (1, 2) for x in R.with_branches(data["bib"]) + data["past"]), r)
+        self.assertEqual(r["events"][0], ["Bungalow"], r)
+        self.assertRegex(r["events"][1], r"a short walk away9 PM · Late <b>SetTerra Blues · 6 min walk$", r)   # not the one that's over
+        self.assertEqual(r["saved"], [["Semma"], f"You’ve been to 1 of {len(data['bib'])} Bib Gourmands and 0 of {len(data['starred'])} starred restaurants."], r)
+        self.assertEqual(r["reloaded"], ["true", "true"], r)
+        self.assertEqual(r["shared"][0], ["Bungalow", "Semma"], r)
+        self.assertTrue(r["shared"][1].startswith("A shared list: been to 0 of"), r)
+        self.assertEqual(r["added"], [2, bibs, ""], r)
+        self.assertEqual(r["linked"], True, r)
         self.assertLessEqual(r["overflow"], 0, r)
         self.assertGreaterEqual(r["minInputFont"], 16, r)
 
