@@ -187,6 +187,10 @@
     "checked": "2026-12-28",
     "image": "https://filmforum.org/do-not-enter-or-modify-or-erase/client-uploads/THE_DOLL_thumbnail.png"
   },
+  "https://filmlinc.org/films/fatherland": {
+    "checked": "2026-12-31",
+    "image": "https://wp.filmlinc.org/wp-content/uploads/2026/07/Fatherland_NYFF64_03.jpg"
+  },
   "https://foodwise.org/markets/alemany-farmers-market/": {
     "checked": "2026-12-22",
     "image": "https://foodwise.org/wp-content/uploads/2022/08/Foodwise_1500x1000.png"
@@ -587,6 +591,10 @@
     "checked": "2026-12-30",
     "image": ""
   },
+  "https://seatgeek.com/les-ballets-trockadero-de-monte-carlo-1-tickets/dance/2027-01-03-3-pm/18884526": {
+    "checked": "2026-12-31",
+    "image": ""
+  },
   "https://seatgeek.com/stand-up-comedy-show-tickets/comedy/2026-12-23-9-45-pm/18888093": {
     "checked": "2026-12-24",
     "image": ""
@@ -631,12 +639,20 @@
     "checked": "2026-12-21",
     "image": ""
   },
+  "https://thecomedybureau.com/show/no-static-in-nyc-2/2027-01-06/": {
+    "checked": "2026-12-31",
+    "image": ""
+  },
   "https://thecomedybureau.com/show/no-static-in-nyc/2026-12-14/": {
     "checked": "2026-12-14",
     "image": ""
   },
   "https://thecomedybureau.com/show/no-static-in-nyc/2026-12-21/": {
     "checked": "2026-12-21",
+    "image": ""
+  },
+  "https://thecomedybureau.com/show/sandy-spectacular-20-years-of-sandra-bernhard-in-nyc/2026-12-31/1/": {
+    "checked": "2026-12-31",
     "image": ""
   },
   "https://thedittybar.com/astoria-the-ditty-monthly-events": {
@@ -719,6 +735,10 @@
     "checked": "2026-12-28",
     "image": "https://s3.eu-central-1.amazonaws.com/yt-s3/76623433-669a-433a-9dbb-15522dd65fbc.jpg"
   },
+  "https://tickets.citywinery.com/event/fab-faux-the-new-years-eve-rock-and-roll-dance-p-9imqjj": {
+    "checked": "2026-12-31",
+    "image": "https://s3.eu-central-1.amazonaws.com/yt-s3/5479ab81-483f-4d19-b9e3-538a47f58595.jpg"
+  },
   "https://tickets.citywinery.com/event/james-maddock-mt1ewx": {
     "checked": "2026-12-22",
     "image": "https://s3.eu-central-1.amazonaws.com/yt-s3/7f0ae181-ac33-4f20-97ef-bb282e4dfe28.jpg"
@@ -730,6 +750,10 @@
   "https://tickets.citywinery.com/event/mamma-mia-an-abbafabulous-brunch-holiday-edition-0q6gca": {
     "checked": "2026-12-22",
     "image": "https://s3.eu-central-1.amazonaws.com/yt-s3/25ebc1c3-f2c9-4ce8-ad48-f78854b0ecdd.jpg"
+  },
+  "https://tickets.citywinery.com/event/oz-noy-trio-ft-brian-charette-dennis-chambers-ghenr3": {
+    "checked": "2026-12-31",
+    "image": "https://s3.eu-central-1.amazonaws.com/yt-s3/8533a1a8-3af7-4d79-8b4a-530e3199b266.jpg"
   },
   "https://tickets.citywinery.com/event/raheem-devaughn-n7rizr": {
     "checked": "2026-12-22",
@@ -745,6 +769,10 @@
   },
   "https://tickets.paristheaternyc.com/order/showtimes/2001-3130/seats": {
     "checked": "2026-12-20",
+    "image": ""
+  },
+  "https://tickets.paristheaternyc.com/order/showtimes/2001-3370/seats": {
+    "checked": "2026-12-31",
     "image": ""
   },
   "https://tickets.smokejazz.com/shows/13826/2026-12-31": {
@@ -995,6 +1023,10 @@
     "checked": "2026-12-31",
     "image": ""
   },
+  "https://www.brooklynkids.org/programs/ti-atis/": {
+    "checked": "2026-12-31",
+    "image": ""
+  },
   "https://www.brooklynsymphonyorchestra.org/events/2026/12/20": {
     "checked": "2026-12-19",
     "image": ""
@@ -1119,6 +1151,10 @@
     "checked": "2026-12-28",
     "image": ""
   },
+  "https://www.carnegiehall.org/Calendar/2027/01/11/SongStudio-Sondra-Radvanovsky-Master-Class-0600PM": {
+    "checked": "2026-12-31",
+    "image": ""
+  },
   "https://www.carnegiehall.org/calendar": {
     "checked": "2026-12-10",
     "image": "https://carnegiehall.imgix.net:443/-/media/CarnegieHall/Images/Visit/Neighborhood-Guide/Carnegie-Hall-night-exterior-Updated-21-22.jpg?fit=crop&crop=faces&w=1200&h=630"
@@ -1209,6 +1245,10 @@
   },
   "https://www.kaufmanmusiccenter.org/mch/event/marc-andre-hamelin": {
     "checked": "2026-12-15",
+    "image": ""
+  },
+  "https://www.kaufmanmusiccenter.org/mch/event/special-music-school-winter-concert": {
+    "checked": "2026-12-31",
     "image": ""
   },
   "https://www.kaufmanmusiccenter.org/mch/event/the-westerlies-improvisation-for-everyone": {
@@ -1419,6 +1459,10 @@
     "checked": "2026-12-17",
     "image": "https://www.queensfarm.org/wp-content/uploads/2026/11/IMG_6556.jpeg"
   },
+  "https://www.roxycinemanewyork.com/screenings/belly-2/": {
+    "checked": "2026-12-31",
+    "image": "https://djmzubtjl6upi.cloudfront.net/wp-content/uploads/sites/9/2023/02/belly-1500x900-1.jpg"
+  },
   "https://www.roxycinemanewyork.com/screenings/spirited-away-35mm/": {
     "checked": "2026-12-28",
     "image": "https://djmzubtjl6upi.cloudfront.net/wp-content/uploads/sites/9/2026/11/spirited-away-1500x900-1.jpg"
@@ -1437,6 +1481,10 @@
   },
   "https://www.sapcenter.com/events/detail/sharks-vs-kings-34": {
     "checked": "2026-12-28",
+    "image": ""
+  },
+  "https://www.sapcenter.com/events/detail/sharks-vs-kings-35": {
+    "checked": "2026-12-31",
     "image": ""
   },
   "https://www.scandinaviahouse.org/event/christmas-eve-julbord-2026-at-bjork/2026-12-24/1/": {
