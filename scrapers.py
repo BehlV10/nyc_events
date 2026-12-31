@@ -21257,6 +21257,38 @@ def scrape_knickerbocker_jazz(url, ua, default_category="music"):
     return events
 
 
+def scrape_54_below(url, ua, months=3):
+    """Feinstein's/54 Below: monthly calendar pages (/calendar/?month=January+2027) up to `months` ahead."""
+    import calendar
+    import calendar_readers
+    base = url.split("?")[0].rstrip("/") + "/"
+    today = datetime.now(EASTERN).date()
+    events = []
+    for offset in range(months):
+        m = ((today.month - 1 + offset) % 12) + 1
+        y = today.year + ((today.month - 1 + offset) // 12)
+        month_url = f"{base}?month={calendar.month_name[m]}+{y}"
+        if offset > 0:
+            time.sleep(0.3)
+        page = fetch_text(month_url, headers={"User-Agent": ua})[1]
+        events.extend(calendar_readers.parse_54_below(page, month_url, year=y))
+    return _dedupe_future(events)
+
+
+def scrape_harbor_nyc(url, ua):
+    """Harbor NYC Rooftop & The Stafford Room: inline Speakeasy EVENTS array on /events."""
+    import calendar_readers
+    page = fetch_text(url, headers={"User-Agent": ua})[1]
+    return _dedupe_future(calendar_readers.parse_harbor_nyc(page, url))
+
+
+def scrape_art_house_jc(url, ua):
+    """Art House Productions (Jersey City): Shopify upcomingevents products.json."""
+    import calendar_readers
+    page = fetch_text(url, headers={"User-Agent": ua})[1]
+    return _dedupe_future(calendar_readers.parse_art_house_jc(page, url))
+
+
 _ALL_VENUES = [
     # Megasites & Aggregators
     {"name": "DoNYC Citywide", "url": "https://donyc.com/events", "ua": UA_CHROME, "scraper": scrape_donyc_calendar, "default_category": None},
@@ -21447,7 +21479,9 @@ _ALL_VENUES = [
     {"name": "Bartow-Pell Mansion Museum", "url": "https://www.bartowpellmansionmuseum.org/events.ics", "ua": UA_CURL, "scraper": scrape_ical, "default_category": "outdoors", "kwargs": {"page": "https://www.bartowpellmansionmuseum.org/events/"}},
     {"name": "Museum Exhibitions", "url": "https://whitney.org/exhibitions", "ua": UA_CHROME, "scraper": scrape_museum_exhibitions, "default_category": "art"},
     {"name": "Sid Gold's Request Room (Piano Karaoke)", "url": "https://www.sidgolds.com/wp-json/tribe/events/v1/events?per_page=50", "ua": UA_CHROME, "scraper": scrape_tribe_events_api, "default_category": "music", "kwargs": {"only_nyc": True}},
-    {"name": "Feinstein's/54 Below", "url": "https://54below.org/", "ua": UA_CHROME, "scraper": scrape_html_cards, "default_category": "music", "kwargs": {"link_re": "^/events/(?!livestream)[^/]+/?$", "venue": "Feinstein's/54 Below", "address": "254 W 54th St, New York, NY 10019"}},
+    {"name": "Feinstein's/54 Below", "url": "https://54below.org/calendar/", "ua": UA_CHROME, "scraper": scrape_54_below, "default_category": "music"},
+    {"name": "Harbor NYC & The Stafford Room (own calendar)", "url": "https://www.harbornewyorkcity.com/events", "ua": UA_CHROME, "scraper": scrape_harbor_nyc, "default_category": "nightlife"},
+    {"name": "Art House Productions (Jersey City)", "url": "https://www.arthouseproductions.org/collections/upcomingevents/products.json", "ua": UA_CHROME, "scraper": scrape_art_house_jc, "default_category": "theater"},
     {"name": "Metrograph", "url": "https://metrograph.com/nyc/", "ua": UA_CHROME, "scraper": scrape_metrograph, "default_category": "film"},
     {"name": "IFC Center (own calendar)", "url": "https://www.ifccenter.com/", "ua": UA_CHROME, "scraper": scrape_ifc_center, "default_category": "film"},
     {"name": "Anthology Film Archives", "url": "https://www.anthologyfilmarchives.org/film_screenings/calendar", "ua": UA_CHROME, "scraper": scrape_anthology_calendar, "default_category": "film"},
@@ -22211,8 +22245,7 @@ DIRECT_CALENDARS = [
      "default_category": "music", "kwargs": {"venue": "Winnie's Jazz Club", "address": "63 W 38th St, New York, NY 10018"}},
     {"name": "Winnie's Jazz Club (Turntable tickets)", "url": "https://winnies-jazz.turntabletickets.com/", "ua": UA_CHROME, "scraper": scrape_turntable,
      "default_category": "music", "kwargs": {"venue": "Winnie's Jazz Club", "address": "63 W 38th St, New York, NY 10018"}},
-    {"name": "Five Spot Jazz (own calendar)", "url": "https://www.fivespotjazz.com/upcomingshows", "ua": UA_CHROME, "scraper": scrape_five_spot,
-     "default_category": "music", "kwargs": {"venue": "Five Spot Jazz", "address": "231 E 9th St, New York, NY 10003"}},
+    # Retired Dec 2026: /upcomingshows 404s; /calendar now loads via SquadUP API which returns Cloudflare 403 to scripts (covered by jazz-nyc.com; see source_health.KNOWN_UNSCRAPABLE).
     {"name": "Cellar Dog (jazz calendar)", "url": "https://www.cellardog.net/calendar-link", "ua": UA_CHROME, "scraper": scrape_squarespace_listing,
      "default_category": "music", "kwargs": {"venue": "Cellar Dog", "address": "75 Christopher St, New York, NY 10014"}},
     {"name": "Barbès (own calendar)", "url": "https://www.viewcy.com/api/v1/schools/barbes/courses", "ua": UA_CHROME, "scraper": scrape_viewcy,

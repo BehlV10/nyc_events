@@ -1716,3 +1716,171 @@ def parse_patchbay(page, url):
                  description="Live modular synthesis" + (f" from {', '.join(acts)}" if acts else "") + ", with a buy, sell and trade floor for synths, pedals and art.")
     e["host"], e["host_url"] = MODULAR_SOCIETY
     return [e]
+
+
+_54_BELOW_MONTHS = {
+    "jan": 1, "feb": 2, "mar": 3, "apr": 4, "may": 5, "jun": 6,
+    "jul": 7, "aug": 8, "sep": 9, "oct": 10, "nov": 11, "dec": 12,
+}
+
+
+def parse_54_below(page, url, year=None):
+    """Feinstein's/54 Below monthly calendar (/calendar/?month=January+2027).
+
+    Each day cell carries its month abbreviation and day number, and each <li> under ul.events has
+    the canonical /events/... link and showtime(s). Overflow days from adjacent months (adj-month)
+    and livestreams (class 'live' or /events/livestream...) are skipped."""
+    soup = BeautifulSoup(page, "html.parser")
+    if year is None:
+        m = re.search(r"month=[A-Za-z]+\+(\d{4})", url or "")
+        year = int(m.group(1)) if m else datetime.now(EASTERN).year
+    cells = soup.select("div.date.day.has_perfs")
+    if not cells:
+        raise RuntimeError("54 Below: no calendar day cells found (layout changed?)")
+    events = []
+    for cell in cells:
+        classes = set(cell.get("class") or [])
+        if "adj-month" in classes or "day--pad" in classes:
+            continue
+        m_el = cell.select_one(".day__month")
+        d_el = cell.select_one(".day__number")
+        if not m_el or not d_el:
+            continue
+        month_num = _54_BELOW_MONTHS.get(_text(m_el).lower()[:3])
+        day_m = re.search(r"\d+", _text(d_el))
+        if not month_num or not day_m:
+            continue
+        try:
+            day = date(year, month_num, int(day_m.group(0)))
+        except ValueError:
+            continue
+        for li in cell.select("ul.events > li"):
+            li_classes = set(li.get("class") or [])
+            if "live" in li_classes:
+                continue
+            links = [a for a in li.find_all("a", href=True) if "/events/" in a["href"]]
+            if not links:
+                continue
+            chosen = next((a for a in links if _text(a)), links[0])
+            href = urljoin(url, chosen["href"].strip())
+            if "/events/livestream" in href.lower():
+                continue
+            title = _text(chosen)
+            if not title or title.upper().startswith("LIVESTREAM"):
+                continue
+            li_text = _text(li)
+            times = re.findall(r"\b(\d{1,2}:\d{2}\s*[ap]m)\b", li_text, re.I)
+            clocks = [c for c in (_clock(t) for t in dict.fromkeys(t.lower().replace(" ", "") for t in times)) if c]
+            for clock in (clocks or [None]):
+                e = _listing(
+                    title, day, clock, href,
+                    "Feinstein's/54 Below", "254 W 54th St, New York, NY 10019",
+                )
+                e["category"] = "music"
+                events.append(e)
+    return events
+
+
+def parse_harbor_nyc(page, url):
+    """Harbor NYC Rooftop & The Stafford Room (/events): inline Speakeasy EVENTS JS array."""
+    import ast
+    m = re.search(r"var\s+EVENTS\s*=\s*\[(.*?)\]\s*;", page, re.S)
+    if not m:
+        raise RuntimeError("Harbor NYC: EVENTS array not found on page (layout changed?)")
+    body = m.group(1)
+    events = []
+    seen_ts = set()
+    for obj_m in re.finditer(r"\{[^{}]*\}", body):
+        raw = obj_m.group(0)
+        # Quote unquoted JS object keys (e.g. id:, t:, room:, start:, f:, tk:, n:, p:)
+        py_src = re.sub(r"([\{,]\s*)([A-Za-z_]\w*)\s*:", r'\1"\2":', raw)
+        try:
+            item = ast.literal_eval(py_src)
+        except (SyntaxError, ValueError):
+            continue
+        if not isinstance(item, dict):
+            continue
+        ev_id = str(item.get("id") or "").strip()
+        title = str(item.get("t") or "").strip()
+        start_str = str(item.get("start") or "").strip()
+        if not ev_id or not title or not start_str:
+            continue
+        try:
+            start_dt = datetime.fromisoformat(start_str)
+        except ValueError:
+            continue
+        room = str(item.get("room") or "harbor").lower()
+        venue = "The Stafford Room" if room == "stafford" else "Harbor NYC Rooftop"
+        ts_key = (title.lower(), start_dt.astimezone(timezone.utc).isoformat())
+        if ts_key in seen_ts and venue.lower() not in title.lower():
+            title = f"{title} ({venue})"
+        seen_ts.add(ts_key)
+        tk = str(item.get("tk") or "").strip()
+        ev_url = f"https://spkeasy.com/event/{ev_id}?t={tk}" if tk else f"https://speakeasygo.com/event/{ev_id}"
+        price = None
+        if item.get("p"):
+            amounts = [float(x) for x in re.findall(r"\$(\d+(?:\.\d{1,2})?)", str(item["p"]))]
+            if amounts:
+                lo = min(amounts)
+                fmt = f"${int(lo)}" if lo == int(lo) else f"${lo:.2f}"
+                price = f"From {fmt}" if len(amounts) > 1 else fmt
+        desc = str(item.get("n") or "").strip() or None
+        e = {
+            "name": title,
+            "date": start_dt.astimezone(timezone.utc).isoformat(),
+            "url": ev_url,
+            "venue": venue,
+            "address": "621 W 46th St, New York, NY 10036",
+            "category": "nightlife",
+            "price": price,
+        }
+        if desc:
+            e["description"] = desc
+        if item.get("f"):
+            e["image"] = f"https://media.speakeasygo.com/prod/{item['f']}"
+        if item.get("end"):
+            try:
+                e["ends_at"] = datetime.fromisoformat(str(item["end"])).astimezone(timezone.utc).isoformat()
+            except ValueError:
+                pass
+        events.append(e)
+    return events
+
+
+def parse_art_house_jc(raw_json, url):
+    """Art House Productions (Jersey City): Shopify /collections/upcomingevents/products.json."""
+    data = json.loads(raw_json) if isinstance(raw_json, str) else raw_json
+    products = (data or {}).get("products")
+    if not isinstance(products, list):
+        raise RuntimeError("Art House Productions: products list not found (layout changed?)")
+    events = []
+    for p in products:
+        raw_title = (p.get("title") or "").strip()
+        handle = (p.get("handle") or "").strip()
+        if not raw_title or not handle:
+            continue
+        parts = [s.strip() for s in raw_title.split("|")]
+        title = parts[0]
+        date_text = parts[1] if len(parts) > 1 else raw_title
+        day = _printed_day(date_text)
+        if not day:
+            continue
+        body = _text(BeautifulSoup(p.get("body_html") or "", "html.parser"))
+        clocks = _start_clocks(body)
+        clock = clocks[0] if clocks else None
+        prices = [float(v["price"]) for v in (p.get("variants") or []) if v.get("price") and float(v["price"]) > 0]
+        price = None
+        if prices:
+            lo = min(prices)
+            fmt = f"${int(lo)}" if lo == int(lo) else f"${lo:.2f}"
+            price = f"From {fmt}" if len(set(prices)) > 1 else fmt
+        ev_url = f"https://www.arthouseproductions.org/products/{handle}"
+        e = _listing(title, day, clock, ev_url, "Art House Productions", "345 Marin Blvd, Jersey City, NJ 07302", price=price, description=body[:300] or None)
+        e["category"] = "theater"
+        imgs = p.get("images") or []
+        if imgs and imgs[0].get("src"):
+            e["image"] = imgs[0]["src"]
+        events.append(e)
+    return events
+
+

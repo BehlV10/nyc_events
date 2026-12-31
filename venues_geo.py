@@ -1176,6 +1176,21 @@ VENUE_COORDINATES: Dict[str, Tuple[float, float, str, str, str]] = {
     "cobblestones pub": (40.71498, -73.83274, "Forest Hills", "117-18 Queens Blvd, Forest Hills, NY 11375", "Cobblestones Pub"),
     "dirty pierre's": (40.71933, -73.84556, "Forest Hills", "13 Station Sq, Forest Hills, NY 11375", "Dirty Pierre's"),
     "banter irish bar & kitchen": (40.72047, -73.84358, "Forest Hills", "108-22 Queens Blvd, Forest Hills, NY 11375", "Banter Irish Bar & Kitchen"),
+    # Jersey City, NJ
+    "white eagle hall": (40.72410, -74.05105, "Jersey City", "337 Newark Ave, Jersey City, NJ 07302", "White Eagle Hall"),
+    "art house productions": (40.72035, -74.04178, "Jersey City", "345 Marin Blvd, Jersey City, NJ 07302", "Art House Productions"),
+    "liberty science center": (40.70826, -74.05445, "Jersey City", "222 Jersey City Blvd, Jersey City, NJ 07305", "Liberty Science Center"),
+    "mana contemporary": (40.73612, -74.06954, "Jersey City", "888 Newark Ave, Jersey City, NJ 07306", "Mana Contemporary"),
+    "landmark loew's jersey theatre": (40.73270, -74.06441, "Jersey City", "54 Journal Square Plaza, Jersey City, NJ 07306", "Landmark Loew's Jersey Theatre"),
+    "loew's jersey theatre": (40.73270, -74.06441, "Jersey City", "54 Journal Square Plaza, Jersey City, NJ 07306", "Landmark Loew's Jersey Theatre"),
+    "pet shop": (40.72197, -74.04623, "Jersey City", "193 Newark Ave, Jersey City, NJ 07302", "Pet Shop Bar"),
+    "pet shop bar": (40.72197, -74.04623, "Jersey City", "193 Newark Ave, Jersey City, NJ 07302", "Pet Shop Bar"),
+    "jersey city theater center": (40.72125, -74.04493, "Jersey City", "165 Newark Ave, Jersey City, NJ 07302", "Jersey City Theater Center"),
+    "departed soles brewing company": (40.72116, -74.03981, "Jersey City", "150 Bay St, Jersey City, NJ 07302", "Departed Soles Brewing Company"),
+    "zeppelin hall": (40.71451, -74.04721, "Jersey City", "88 Liberty View Dr, Jersey City, NJ 07302", "Zeppelin Hall"),
+    "grassroots community space": (40.71950, -74.04698, "Jersey City", "54 Coles St, Jersey City, NJ 07302", "Grassroots Community Space"),
+    "boots & bones": (40.72047, -74.04474, "Jersey City", "116 Newark Ave, Jersey City, NJ 07302", "Boots & Bones"),
+    "liberty state park": (40.70360, -74.05180, "Jersey City", "200 Morris Pesin Dr, Jersey City, NJ 07305", "Liberty State Park"),
 }
 
 # Substring needle rules for matching venues in event or source titles
