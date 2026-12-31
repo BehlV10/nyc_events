@@ -4655,7 +4655,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
         event_rank.tag(dated)   # which picks go in the strip on top (picks_strip.py)
         _picks = _load_highlights()
         if clean and _picks:
-            picks_strip.mark(dated, lambda e: _get_event_highlight(e, _picks), lambda e: run_key(e) in show_runs)
+            picks_strip.mark(dated, lambda e: _get_event_highlight(e, _picks))
     except Exception as ex:  # noqa: BLE001 - only the order of the strip; never stop the page
         print(f"Warning: ranking the picks failed: {ex}")
     total = sum(len(v) for _, v in dated) + len(tba)
