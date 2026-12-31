@@ -30,12 +30,6 @@
     "url": "https://www.luckyseat.com/shows/hadestown-newyork"
   },
   {
-    "name": "New Year's Rockin' Eve",
-    "venue": "Volume NYC",
-    "price": 149.0,
-    "url": "https://www.luckyseat.com/shows/newyearsrockineve-newyork-2026Dec"
-  },
-  {
     "name": "Now You See Me Live",
     "venue": "Al Hirschfeld Theatre",
     "price": 42.0,
@@ -58,12 +52,6 @@
     "venue": "The Theater Center",
     "price": 39.0,
     "url": "https://www.luckyseat.com/shows/perfectcrime-newyork-2025Apr"
-  },
-  {
-    "name": "Pre-Existing Condition",
-    "venue": "Greenwich House Theater",
-    "price": 39.0,
-    "url": "https://www.luckyseat.com/shows/pre-existingcondition-newyork-2026Oct"
   },
   {
     "name": "Shake Rattle & Roll Dueling Pianos",
