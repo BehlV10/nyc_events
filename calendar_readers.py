@@ -1884,3 +1884,126 @@ def parse_art_house_jc(raw_json, url):
     return events
 
 
+def parse_sound_calendar_jc(page, url):
+    """The Sound Calendar Jersey City (/calendar): server-rendered list of live music shows."""
+    soup = BeautifulSoup(page, "html.parser")
+    cards = soup.select("a[href^='/events/']")
+    if not cards:
+        raise RuntimeError("Sound Calendar JC: no event links found (layout changed?)")
+    events = []
+    for a in cards:
+        href = a.get("href") or ""
+        m = re.search(r"(20\d\d-\d\d-\d\d)", href)
+        if not m:
+            continue
+        try:
+            day = date.fromisoformat(m.group(1))
+        except ValueError:
+            continue
+        title_el = a.select_one(".font-display")
+        venue_el = a.select_one("div.text-primary")
+        time_el = a.select_one("span.font-mono")
+        title = _text(title_el) if title_el else ""
+        venue = _text(venue_el) if venue_el else "Jersey City"
+        if not title:
+            continue
+        clock = _clock(_text(time_el)) if time_el else None
+        ev_url = urljoin(url, href)
+        e = _listing(title, day, clock, ev_url, venue, f"{venue}, Jersey City, NJ")
+        e["category"] = "music"
+        img = a.find("img", src=True)
+        if img and img["src"].startswith("http"):
+            e["image"] = img["src"]
+        events.append(e)
+    return events
+
+
+def parse_hudson_happens_jc(page, url, today=None):
+    """Hudson Happens (/jersey-city/): day-grouped local Jersey City events."""
+    soup = BeautifulSoup(page, "html.parser")
+    sections = soup.select("section.day")
+    if not sections:
+        raise RuntimeError("Hudson Happens JC: no day sections found (layout changed?)")
+    today = today or datetime.now(EASTERN).date()
+    events = []
+    for sec in sections:
+        h = sec.select_one("h2.day-h")
+        if not h:
+            continue
+        hm = re.search(r"\b([A-Za-z]{3,9})\s+(\d{1,2})\b", _text(h))
+        month_num = _54_BELOW_MONTHS.get(hm.group(1).lower()[:3]) if hm else None
+        if not month_num:
+            continue
+        day = None
+        for yr in (today.year - 1, today.year, today.year + 1):
+            try:
+                cand = date(yr, month_num, int(hm.group(2)))
+            except ValueError:
+                continue
+            if -45 <= (cand - today).days <= 200:
+                day = cand
+                break
+        if not day:
+            continue
+        for a in sec.select("li.row a.row-main[href]"):
+            t_el = a.select_one(".row-title")
+            s_el = a.select_one(".row-sub")
+            if not t_el:
+                continue
+            free = bool(t_el.select_one(".badge-free"))
+            # Copy text without badge-free / city-tag
+            title = " ".join(s for s in t_el.strings if s.strip() and s.strip().upper() != "FREE").strip()
+            if not title:
+                continue
+            sub_parts = [s.strip() for s in s_el.strings if s.strip() and s.strip().lower() != "jersey city"] if s_el else []
+            sub_text = " ".join(sub_parts).replace("Â·", "·")
+            clock = None
+            venue = "Jersey City"
+            if "·" in sub_text:
+                left, right = sub_text.split("·", 1)
+                clock = _clock(left.strip())
+                venue = right.strip() or "Jersey City"
+            elif sub_text:
+                clock = _clock(sub_text)
+                if not clock:
+                    venue = sub_text
+            ev_url = urljoin(url, a["href"])
+            e = _listing(title, day, clock, ev_url, venue, f"{venue}, Jersey City, NJ", price="Free" if free else None)
+            img = a.select_one(".thumb img[src]")
+            if img and img["src"].startswith("http"):
+                e["image"] = img["src"]
+            events.append(e)
+    return events
+
+
+def parse_jclibrary_libcal(raw_json, url):
+    """Jersey City Free Public Library (jclibrary.libcal.com/ajax/calendar/list)."""
+    data = json.loads(raw_json) if isinstance(raw_json, str) else raw_json
+    results = (data or {}).get("results")
+    if not isinstance(results, list):
+        raise RuntimeError("JC Library LibCal: results list not found (API changed?)")
+    events = []
+    for item in results:
+        title = (item.get("title") or "").strip()
+        if not title or title.upper() == "CLOSED" or item.get("online_event"):
+            continue
+        startdt = (item.get("startdt") or "").strip()
+        if not startdt:
+            continue
+        try:
+            dt = datetime.strptime(startdt[:19], "%Y-%m-%d %H:%M:%S")
+        except ValueError:
+            continue
+        clock = None if item.get("all_day") else (dt.hour, dt.minute)
+        branch = (item.get("location") or item.get("campus") or "Jersey City Free Public Library").strip()
+        if "library" not in branch.lower() and "branch" not in branch.lower():
+            branch = f"{branch} (JC Library)"
+        ev_url = (item.get("url") or url).strip()
+        desc = _text(BeautifulSoup(item.get("shortdesc") or "", "html.parser"))[:300] or None
+        e = _listing(title, dt.date(), clock, ev_url, branch, f"{branch}, Jersey City, NJ", price="Free", description=desc)
+        e["category"] = "community"
+        events.append(e)
+    return events
+
+
+

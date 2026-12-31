@@ -21289,6 +21289,36 @@ def scrape_art_house_jc(url, ua):
     return _dedupe_future(calendar_readers.parse_art_house_jc(page, url))
 
 
+def scrape_sound_calendar_jc(url, ua):
+    """The Sound Calendar Jersey City: server-rendered live music calendar."""
+    import calendar_readers
+    page = fetch_text(url, headers={"User-Agent": ua})[1]
+    return _dedupe_future(calendar_readers.parse_sound_calendar_jc(page, url))
+
+
+def scrape_hudson_happens_jc(url, ua):
+    """Hudson Happens (Jersey City): day-grouped local Jersey City events."""
+    import calendar_readers
+    page = fetch_text(url, headers={"User-Agent": ua})[1]
+    return _dedupe_future(calendar_readers.parse_hudson_happens_jc(page, url))
+
+
+def scrape_jclibrary_libcal(url, ua, days=14):
+    """Jersey City Free Public Library: public LibCal JSON calendar for the next `days` days."""
+    import calendar_readers
+    base = url.split("?")[0]
+    today = datetime.now(EASTERN).date()
+    events = []
+    for offset in range(days):
+        day = today + timedelta(days=offset)
+        day_url = f"{base}?c=-1&date={day.isoformat()}&perpage=100&page=1"
+        if offset > 0:
+            time.sleep(0.2)
+        page = fetch_text(day_url, headers={"User-Agent": ua})[1]
+        events.extend(calendar_readers.parse_jclibrary_libcal(page, "https://jclibrary.libcal.com/"))
+    return _dedupe_future(events)
+
+
 _ALL_VENUES = [
     # Megasites & Aggregators
     {"name": "DoNYC Citywide", "url": "https://donyc.com/events", "ua": UA_CHROME, "scraper": scrape_donyc_calendar, "default_category": None},
@@ -21482,6 +21512,12 @@ _ALL_VENUES = [
     {"name": "Art House Productions (Jersey City)", "url": "https://www.arthouseproductions.org/collections/upcomingevents/products.json", "ua": UA_CHROME, "scraper": scrape_art_house_jc, "default_category": "theater"},
     {"name": "SMUSH Gallery (Jersey City)", "url": "https://www.smushgallery.com/calendar", "ua": UA_CHROME, "scraper": scrape_squarespace_listing, "default_category": "art",
      "kwargs": {"venue": "SMUSH Gallery", "address": "340 Summit Ave, Jersey City, NJ 07306"}},
+    {"name": "The Sound Calendar (Jersey City Live Music)", "url": "https://soundcalendarjc.com/calendar", "ua": UA_CHROME, "scraper": scrape_sound_calendar_jc, "default_category": "music"},
+    {"name": "Hudson Happens (Jersey City)", "url": "https://hudsonhappens.com/jersey-city/", "ua": UA_CHROME, "scraper": scrape_hudson_happens_jc, "default_category": "community"},
+    {"name": "Jersey City Free Public Library", "url": "https://jclibrary.libcal.com/ajax/calendar/list", "ua": UA_CHROME, "scraper": scrape_jclibrary_libcal, "default_category": "community"},
+    {"name": "JC Ward A Hub (Jersey City)", "url": "https://jcwardahub.com/wp-json/tribe/events/v1/events?per_page=50", "ua": UA_CHROME, "scraper": scrape_tribe_events_api, "default_category": "community"},
+    {"name": "The Hutton (Jersey City)", "url": "https://www.thehuttonjc.com/events", "ua": UA_CHROME, "scraper": scrape_wix_events, "default_category": "music",
+     "kwargs": {"venue": "The Hutton", "address": "225 Hutton St, Jersey City, NJ 07307"}},
     {"name": "Metrograph", "url": "https://metrograph.com/nyc/", "ua": UA_CHROME, "scraper": scrape_metrograph, "default_category": "film"},
     {"name": "IFC Center (own calendar)", "url": "https://www.ifccenter.com/", "ua": UA_CHROME, "scraper": scrape_ifc_center, "default_category": "film"},
     {"name": "Anthology Film Archives", "url": "https://www.anthologyfilmarchives.org/film_screenings/calendar", "ua": UA_CHROME, "scraper": scrape_anthology_calendar, "default_category": "film"},

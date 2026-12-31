@@ -154,6 +154,48 @@ class TestJerseyCityAndTinyCupboard(unittest.TestCase):
         src, one_offs, day_fn, takes_text = tiny_cupboard.schedule_source(bundle)
         self.assertEqual((one_offs, day_fn, takes_text), ("mb", "Ku", True))
 
+    def test_sound_calendar_jc_parser(self):
+        html = """
+        <a href="/events/new-year-s-eve-live-jazz-2026-12-31">
+          <span class="font-mono">7:00 PM</span>
+          <div class="font-display">New Year's Eve: Live Jazz</div>
+          <div class="text-primary">The Brightside Tavern</div>
+        </a>
+        """
+        evs = calendar_readers.parse_sound_calendar_jc(html, "https://soundcalendarjc.com/calendar")
+        self.assertEqual(len(evs), 1)
+        self.assertEqual((evs[0]["name"], evs[0]["venue"], evs[0]["date"]),
+                         ("New Year's Eve: Live Jazz", "The Brightside Tavern", "2027-01-01T00:00:00+00:00"))
+
+    def test_hudson_happens_jc_parser(self):
+        from datetime import date
+        html = """
+        <section class="day"><h2 class="day-h">Saturday, January 2</h2>
+          <ul class="rows"><li class="row">
+            <a class="row-main" href="/events/test-1/">
+              <span class="row-title">Glitter Glow Gala<span class="badge-free">FREE</span></span>
+              <span class="row-sub">7:00 PM · Hyatt Regency<span class="city-tag jc">Jersey City</span></span>
+            </a>
+          </li></ul>
+        </section>
+        """
+        evs = calendar_readers.parse_hudson_happens_jc(html, "https://hudsonhappens.com/jersey-city/", today=date(2026, 12, 31))
+        self.assertEqual(len(evs), 1)
+        self.assertEqual((evs[0]["name"], evs[0]["venue"], evs[0]["price"], evs[0]["date"]),
+                         ("Glitter Glow Gala", "Hyatt Regency", "Free", "2027-01-03T00:00:00+00:00"))
+
+    def test_jclibrary_libcal_parser(self):
+        payload = json.dumps({"results": [
+            {"title": "CLOSED", "startdt": "2026-12-31 00:00:00", "all_day": True, "online_event": False},
+            {"title": "Online Workshop", "startdt": "2027-01-04 14:00:00", "all_day": False, "online_event": True},
+            {"title": "Story Time", "startdt": "2027-01-04 11:30:00", "all_day": False, "online_event": False,
+             "location": "Miller Branch", "url": "https://jclibrary.libcal.com/event/123", "shortdesc": "<p>Books and songs.</p>"},
+        ]})
+        evs = calendar_readers.parse_jclibrary_libcal(payload, "https://jclibrary.libcal.com/")
+        self.assertEqual(len(evs), 1)
+        self.assertEqual((evs[0]["name"], evs[0]["venue"], evs[0]["price"], evs[0]["date"]),
+                         ("Story Time", "Miller Branch", "Free", "2027-01-04T16:30:00+00:00"))
+
 
 if __name__ == "__main__":
     unittest.main()
