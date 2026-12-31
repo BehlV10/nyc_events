@@ -67,6 +67,9 @@ PRIVATE_FILES = [
     "song_previews.json",
     "camps.json",
     "canary_events.json",
+    "checked_sites.json",
+    "README.md",
+    "DESIGN.md",
     "venue_info.json",
     "editor_desk.json",
 ]
