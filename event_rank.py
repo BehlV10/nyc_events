@@ -18,6 +18,8 @@ BASE = 50
 _CATEGORY = {"experiences": -8, "cruises": -8, "tech": -8, "dance class": -15}
 _REPEAT = {"one-off": 0, "repeats": -6, "weekly": -15, "run": -20}
 
+_CITY_RE = re.compile(r"(?i)\b(?:first night|fireworks|parade|procession|marathon)\b")
+
 
 def venue_key(name):
     """"The Bell House, Brooklyn" and "Bell House" as one place."""
@@ -48,16 +50,24 @@ def _repeats(dated, weekly, runs):
     return {k: "run" if k in runs else "weekly" if k in weekly else "repeats" for k, ds in dates.items() if len(ds) > 1}
 
 
+def new_venue(e):
+    """True for a named place that no roundup has picked from yet. A list of picks keeps one spot for these."""
+    key = venue_key(e.get("venue"))
+    return bool(key) and key not in _venue_posts()
+
+
 def score(e, repeat, highlight):
     import template
 
     s = BASE + _REPEAT[repeat] + _CATEGORY.get((e.get("category") or "").lower(), 0)
     if highlight:
         s += 30 if highlight.get("spotlight") else 25
+        if repeat == "one-off" and _CITY_RE.search(e.get("name") or ""):
+            s += 8   # the whole city is out for it, so it goes before a good night at one bar
     if not template._is_aggregator_source(e.get("_source_venue")):
         s += 5   # from the venue's or organizer's own calendar
     posts = _venue_posts().get(venue_key(e.get("venue")), 0)
-    s += min(20, round(8 * math.log2(1 + posts)))   # 1 post: 8, 3: 16, 5 or more: 20
+    s += min(10, round(4 * math.log2(1 + posts)))   # 1 post: 4, 3: 8, 5 or more: 10. It was twice that: old favorites kept winning
     t = e["_time"]
     if e.get("_time_unknown") or not 11 <= t.hour <= 22:
         s -= 6
@@ -77,4 +87,5 @@ def tag(dated):
     for _, events in dated:
         for e in events:
             if e.get("_time"):
-                e["_rank"] = score(e, repeats.get(template.run_key(e), "one-off"), template._get_event_highlight(e, highlights))
+                e["_repeat"] = repeats.get(template.run_key(e), "one-off")
+                e["_rank"] = score(e, e["_repeat"], template._get_event_highlight(e, highlights))
