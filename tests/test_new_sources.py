@@ -244,10 +244,9 @@ class TwelveHourJsonLdTimes(unittest.TestCase):
         self.assertEqual(scrapers._local_iso_to_utc("2026-11-21T12:15 AM").isoformat(), "2026-11-21T05:15:00+00:00")
         self.assertIsNone(scrapers._local_iso_to_utc("next Tuesday"))
 
-    def test_muse_paintbar_source_names_the_place(self):
-        src = next(v for v in scrapers.VENUES if v["name"] == "Muse Paintbar Tribeca")
-        self.assertEqual(src["kwargs"]["venue"], "Muse Paintbar Tribeca")
-        self.assertIn("329 Greenwich", src["kwargs"]["address"])
+    def test_muse_paintbar_was_taken_off(self):
+        """Dec 31, 2026: removed on purpose. The clock it wrote is still read, above."""
+        self.assertFalse([v["name"] for v in scrapers._ALL_VENUES if "Muse Paintbar" in v["name"]])
 
 
 if __name__ == "__main__":

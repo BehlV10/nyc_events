@@ -21543,7 +21543,7 @@ _ALL_VENUES = [
     {"name": "Mana Contemporary (Jersey City)", "url": "https://www.eventbrite.com/api/v3/organizers/20140079553/events/", "ua": UA_CHROME, "scraper": scrape_eventbrite_organizer, "default_category": "art", "kwargs": {"only_nyc": False}},
     {"name": "Jersey City Landmarks Conservancy", "url": "https://www.eventbrite.com/api/v3/organizers/27704365481/events/", "ua": UA_CHROME, "scraper": scrape_eventbrite_organizer, "default_category": "community", "kwargs": {"only_nyc": False}},
     {"name": "Liberty Science Center (Jersey City)", "url": "https://www.eventbrite.com/api/v3/organizers/11053882301/events/", "ua": UA_CHROME, "scraper": scrape_eventbrite_organizer, "default_category": "family", "kwargs": {"only_nyc": False}},
-    {"name": "WORD Jersey City (Withfriends)", "url": "https://withfriends.co/word/events", "ua": UA_CHROME, "scraper": scrape_withfriends, "default_category": "books",
+    {"name": "WORD Jersey City (Withfriends)", "url": "https://withfriends.co/word/events#jerseycity", "ua": UA_CHROME, "scraper": scrape_withfriends, "default_category": "books",
      "kwargs": {"venue": "WORD Jersey City", "address": "29 McWilliams Pl, Jersey City, NJ 07302", "skip_text_re": "Brooklyn"}},
     {"name": "Loew's Jersey Theatre (Jersey City)", "url": "https://loewsjersey.com/events", "ua": UA_CHROME, "scraper": scrape_jsonld_crawl, "default_category": "theater",
      "kwargs": {"link_re": r"^/event/[^/]+/?$", "max_pages": 30, "venue": "Loew's Jersey Theatre", "address": "54 Journal Square Plaza, Jersey City, NJ 07306"}},

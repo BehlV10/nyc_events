@@ -59,6 +59,7 @@
     40.74759,
     -73.950663
   ],
+  "100 Greene St, Jersey City, NJ 07302": null,
   "100 Hinsdale Street, Brooklyn, NY": [
     40.67279,
     -73.90121
@@ -95,6 +96,7 @@
     40.660263,
     -73.962367
   ],
+  "101 Pacific Ave, Jersey City, NJ 07304": null,
   "1011 Manhattan Ave, Brooklyn, NY": [
     40.733471,
     -73.955036
@@ -179,6 +181,10 @@
     40.783697,
     -73.958205
   ],
+  "1087 E Tremont Ave, Bronx, NY 10460": [
+    40.84036,
+    -73.878311
+  ],
   "1090 Wyckoff Ave, Queens, NY": [
     40.694228,
     -73.902251
@@ -251,6 +257,7 @@
     40.73533,
     -73.98847
   ],
+  "116 Newark Ave, Jersey City, NJ 07302": null,
   "116 Pierrepont St., Brooklyn, NY 11201": [
     40.695015,
     -73.992988
@@ -411,6 +418,7 @@
     40.690903,
     -73.924947
   ],
+  "128 Christopher Columbus Dr, Jersey City, NJ 07302": null,
   "128 Pierrepont St, Brooklyn, NY 11201": [
     40.694798,
     -73.992413
@@ -461,6 +469,7 @@
     40.75791,
     -73.830698
   ],
+  "135 Newark Ave, Jersey City, NJ 07302": null,
   "135 W 41st St, New York, NY": [
     40.754987,
     -73.985635
@@ -525,14 +534,20 @@
     40.711834,
     -73.957183
   ],
+  "143 Newark Ave, Jersey City, NJ 07302": null,
   "143 Troutman St, Brooklyn, NY 11206": [
     40.70008,
     -73.929547
+  ],
+  "144 Montague St, Brooklyn, NY 11201": [
+    40.69437,
+    -73.993582
   ],
   "144 W 125th St, New York, NY": [
     40.80823,
     -73.94768
   ],
+  "145 Newark Ave, Jersey City, NJ 07302": null,
   "145 W 46th St, New York, NY": [
     40.758259,
     -73.983617
@@ -585,6 +600,7 @@
     40.72847,
     -73.99923
   ],
+  "149 Newark Ave, Jersey City, NJ 07302": null,
   "149 Westchester Ave, Port Chester, NY": null,
   "15 Gramercy Park South, New York, NY": [
     40.737632,
@@ -603,6 +619,7 @@
     40.726549,
     -74.004364
   ],
+  "150 Bay St, Jersey City, NJ 07302": null,
   "150 First Avenue, East Village, New York, USA": [
     40.728197,
     -73.984416
@@ -709,6 +726,7 @@
     40.697919,
     -73.905335
   ],
+  "165 Newark Ave, Jersey City, NJ 07302": null,
   "165 W 26th St, New York, NY": [
     40.745956,
     -73.993589
@@ -833,6 +851,7 @@
     40.726172,
     -73.996787
   ],
+  "193 Newark Ave, Jersey City, NJ 07302": null,
   "1941 Broadway, New York, NY": [
     40.773823,
     -73.98315
@@ -871,6 +890,7 @@
     40.784327,
     -73.957762
   ],
+  "2 Exchange Pl, Jersey City, NJ 07302": null,
   "2 Lincoln Square, New York, NY": [
     40.773148,
     -73.98139
@@ -906,6 +926,7 @@
     -73.963321
   ],
   "200 Hurd Rd, Bethel, NY": null,
+  "200 Morris Pesin Dr, Jersey City, NJ 07305": null,
   "200 N 14th St, Brooklyn, NY, 11211": [
     40.722696,
     -73.955605
@@ -963,6 +984,10 @@
     -74.010777
   ],
   "21 Meadow Street, Brooklyn, NY": null,
+  "211 E 49th St, New York, NY 10017": [
+    40.755029,
+    -73.970398
+  ],
   "211 Elizabeth St, New York, NY": [
     40.72258,
     -73.994388
@@ -1040,6 +1065,7 @@
     40.727675,
     -73.989767
   ],
+  "222 Jersey City Blvd, Jersey City, NJ 07305": null,
   "222 W Houston St, New York, NY": [
     40.7288,
     -74.00474
@@ -1060,6 +1086,7 @@
     40.751779,
     -73.9722
   ],
+  "225 Hutton St, Jersey City, NJ 07307": null,
   "225 Madison Ave, New York, NY": [
     40.749302,
     -73.981311
@@ -1241,6 +1268,10 @@
     40.87088,
     -73.886688
   ],
+  "250 Bedford Park Blvd W, Bronx, NY 10468": [
+    40.87088,
+    -73.886688
+  ],
   "250 W 26TH ST": null,
   "251 Bushwick Ave, Brooklyn, NY": [
     40.707337,
@@ -1302,6 +1333,7 @@
     40.566575,
     -74.109672
   ],
+  "2641 John F. Kennedy Blvd, Jersey City, NJ 07306": null,
   "265 4th Ave, Brooklyn, NY": [
     40.675485,
     -73.983921
@@ -1321,6 +1353,10 @@
   "270 Meserole St, Brooklyn, NY 11206": [
     40.708294,
     -73.937971
+  ],
+  "2700 E Tremont Ave, Bronx, NY 10461": [
+    40.842537,
+    -73.845967
   ],
   "28 Liberty St, New York, NY": [
     40.707858,
@@ -1347,6 +1383,7 @@
     40.69949,
     -73.937636
   ],
+  "29 McWilliams Pl, Jersey City, NJ 07302": null,
   "29 W 25th St, New York, NY 10001": [
     40.743738,
     -73.990508
@@ -1592,6 +1629,7 @@
     40.685898,
     -73.938458
   ],
+  "337 Newark Ave, Jersey City, NJ 07302": null,
   "339 8th St, Brooklyn, NY 11215": [
     40.669078,
     -73.98377
@@ -1616,6 +1654,7 @@
     40.754578,
     -73.861545
   ],
+  "340 Summit Ave, Jersey City, NJ 07306": null,
   "340 W 50th St, New York, NY": [
     40.762768,
     -73.987563
@@ -1632,6 +1671,7 @@
     40.712601,
     -73.955827
   ],
+  "345 Marin Blvd, Jersey City, NJ 07302": null,
   "346 West 40th Street, NY, 10018, USA": [
     40.756697,
     -73.993076
@@ -1845,6 +1885,10 @@
     40.749887,
     -73.994737
   ],
+  "410 8th Ave, New York, NY 10001": [
+    40.749887,
+    -73.994737
+  ],
   "411 S 5th St, Brooklyn, NY 11211": [
     40.70735,
     -73.951842
@@ -1891,6 +1935,7 @@
   ],
   "42nd St & 6th Ave, New York, NY 10018": null,
   "43 51st St, Brooklyn, NY 11232": null,
+  "43 Montgomery St, Jersey City, NJ 07302": null,
   "43-02 43rd Ave, Sunnyside, NY 11104": [
     40.744993,
     -73.920685
@@ -2115,6 +2160,7 @@
     40.753034,
     -73.992424
   ],
+  "502 Washington Blvd, Jersey City, NJ 07310": null,
   "503 Columbus Ave, New York, NY": [
     40.785225,
     -73.972737
@@ -2188,6 +2234,8 @@
     40.744426,
     -73.910884
   ],
+  "54 Coles St, Jersey City, NJ 07302": null,
+  "54 Journal Square Plaza, Jersey City, NJ 07306": null,
   "54 Mercer St, New York, NY": [
     40.721712,
     -74.00053
@@ -2244,6 +2292,7 @@
     40.709075,
     -73.907053
   ],
+  "555 Washington Blvd, Jersey City, NJ 07310": null,
   "559 Lorimer St, Brooklyn, NY 11211": [
     40.713629,
     -73.949497
@@ -2255,6 +2304,10 @@
   "56-58 Bleecker St, New York, NY": [
     40.725897,
     -73.995094
+  ],
+  "57 Great Jones St, New York, NY 10012": [
+    40.726386,
+    -73.992375
   ],
   "57 Grove St, New York, NY": [
     40.733208,
@@ -2746,6 +2799,7 @@
     40.717928,
     -73.988044
   ],
+  "88 Liberty View Dr, Jersey City, NJ 07302": null,
   "881 7th Ave, New York, NY": [
     40.765007,
     -73.979914
@@ -2754,6 +2808,7 @@
     40.800483,
     -73.910529
   ],
+  "888 Newark Ave, Jersey City, NJ 07306": null,
   "89 E 42nd St, New York, NY 10017": [
     40.752732,
     -73.977218
@@ -2859,6 +2914,10 @@
   "966 Fulton St, Brooklyn, NY 11238": [
     40.682252,
     -73.962218
+  ],
+  "97 MacDougal St, New York, NY 10012": [
+    40.72959,
+    -74.001097
   ],
   "97 N 10th St, Brooklyn, NY 11249": [
     40.721023,
