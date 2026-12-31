@@ -5086,52 +5086,47 @@ def scrape_bell_house(url, ua):
 
 
 def scrape_tiny_cupboard(url, ua):
-    """The Tiny Cupboard — Bushwick indie comedy club & board game bar via Schema.org JSON-LD."""
-    events = []
+    """The Tiny Cupboard's comedy club: the shows in the page's own data. /calendar holds one month, and the others are at
+    /calendar/2027-01, so every month up to the horizon is read: on Dec 31 the first page had only shows that were over."""
+    base = (url or "https://www.thetinycupboard.com/calendar").rstrip("/")
     now = datetime.now(timezone.utc)
-    seen = set()
-    try:
-        resp = _SESSION.get(url or "https://www.thetinycupboard.com/calendar", headers={"User-Agent": ua or UA_CHROME}, timeout=12)
-        resp.raise_for_status()
-        soup = BeautifulSoup(resp.text, "html.parser")
-        for s in soup.find_all("script", type="application/ld+json"):
-            if not s.string:
-                continue
+    first = now.astimezone(EASTERN).date()
+    last, month, pages = first + timedelta(days=HORIZON_DAYS), first.replace(day=1), []
+    while month <= last:
+        pages.append(base if not pages else f"{base}/{month:%Y-%m}")
+        month = (month + timedelta(days=32)).replace(day=1)
+    events, seen = [], set()
+    for n, page in enumerate(pages):
+        try:
+            resp = _SESSION.get(page, headers={"User-Agent": ua or UA_CHROME}, timeout=12)
+            resp.raise_for_status()
+        except requests.RequestException:
+            if not n:
+                raise   # so the last good list is kept
+            break
+        for s in BeautifulSoup(resp.text, "html.parser").find_all("script", type="application/ld+json"):
             try:
-                data = json.loads(s.string)
-                items = data if isinstance(data, list) else [data] if isinstance(data, dict) else []
-                for it in items:
-                    if it.get("@type") in ("ComedyEvent", "Event", "MusicEvent"):
-                        name = it.get("name")
-                        start = it.get("startDate")
-                        event_url = it.get("url") or "https://www.thetinycupboard.com/calendar"
-                        if not name or not start:
-                            continue
-                        dt = datetime.fromisoformat(start.replace("Z", "+00:00")).astimezone(timezone.utc)
-                        if dt < now:
-                            continue
-                        key = (name.lower(), dt.isoformat())
-                        if key in seen:
-                            continue
-                        seen.add(key)
-                        ev_dict = {
-                            "name": name,
-                            "date": dt.isoformat(),
-                            "url": event_url,
-                            "venue": "The Tiny Cupboard",
-                            "lat": 40.6865,
-                            "lng": -73.9098,
-                            "price": None,
-                            "category": "comedy",
-                        }
-                        img_url = _extract_image_url(it.get("image"))
-                        if img_url:
-                            ev_dict["image"] = img_url
-                        events.append(ev_dict)
-            except Exception:
+                data = json.loads(s.string or "")
+            except ValueError:
                 continue
-    except Exception:
-        pass
+            for it in data if isinstance(data, list) else [data]:
+                if not isinstance(it, dict) or it.get("@type") not in ("ComedyEvent", "Event", "MusicEvent"):
+                    continue
+                name, start = it.get("name"), it.get("startDate")
+                try:
+                    dt = datetime.fromisoformat(start.replace("Z", "+00:00")).astimezone(timezone.utc)
+                except (AttributeError, ValueError):
+                    continue
+                key = (str(name).lower(), dt.isoformat())
+                if not name or dt < now or key in seen:
+                    continue
+                seen.add(key)
+                e = {"name": name, "date": dt.isoformat(), "url": it.get("url") or base, "venue": "The Tiny Cupboard",
+                     "lat": 40.6865, "lng": -73.9098, "price": None, "category": "comedy"}
+                img = _extract_image_url(it.get("image"))
+                if img:
+                    e["image"] = img
+                events.append(e)
     return events
 
 
@@ -13348,6 +13343,7 @@ def scrape_qed_astoria(url, ua):
 
 
 _TRIBE_VENUE_DEFAULTS = {
+    "southhousejc.com": ("South House", "149 Newark Ave, Jersey City, NJ 07302", None, 40.72042, -74.04591, "music"),
     "green-wood.com": ("Green-Wood Cemetery", "500 25th St, Brooklyn, NY", "Greenwood Heights", 40.6584, -73.9944, "outdoors"),
     "bargemusic.org": ("Bargemusic", "Fulton Ferry Landing, Brooklyn, NY", "DUMBO", 40.7036, -73.9945, "music"),
     "statenislandmuseum.org": ("Staten Island Museum", "1000 Richmond Terrace, Staten Island, NY", "Snug Harbor", 40.6437, -74.1027, "art"),
@@ -13528,11 +13524,12 @@ def _next_paper_url(req_url, rows):
     return req_url.replace(m.group(0), f"start_date={max(last, asked + timedelta(days=1)).isoformat()}")
 
 
-def scrape_tribe_events_api(url, ua, only_nyc=False, max_pages=4, tz=None, add_start_date=True):
+def scrape_tribe_events_api(url, ua, only_nyc=False, max_pages=4, tz=None, add_start_date=True, skip_re=None):
     """Scrape WordPress Tribe Events v1 REST API endpoints (/wp-json/tribe/events/v1/events).
 
     only_nyc: multi-city chains (e.g. Sid Gold's) -- keep events whose venue address is in NYC.
-    tz: the feed's home timezone (default Eastern), used when an item names none of its own."""
+    tz: the feed's home timezone (default Eastern), used when an item names none of its own.
+    skip_re: leaves out items by title (a bar's daily deals)."""
     events = []
     seen = set()
     feed_tz = tz or EASTERN
@@ -13580,7 +13577,7 @@ def scrape_tribe_events_api(url, ua, only_nyc=False, max_pages=4, tz=None, add_s
             raw_title = item.get("title") or ""
             title = BeautifulSoup(html.unescape(raw_title), "html.parser").get_text(" ", strip=True)
             title = re.sub(r"\s*\(in (NYC|LA|New York)\)\s*$", "", title)  # Comedy Bureau suffixes
-            if not title or is_placeholder_or_closed_event(title):
+            if not title or is_placeholder_or_closed_event(title) or (skip_re and re.search(skip_re, title)):
                 continue
 
             if not (item.get("start_date") or ""):
@@ -15305,6 +15302,28 @@ def scrape_volo_daily(url, ua):
                 event["end"] = end.isoformat()
         events.append(event)
     return events
+
+
+def scrape_merkin_hall(url, ua):
+    """Merkin Hall at Kaufman Music Center: a month's grid at /mch/calendar/2027/01/, a box per day with each concert's
+    time and title. (Its ticket page, read until Dec 2026, is gone.)"""
+    first = datetime.now(EASTERN).date()
+    last, month, events = first + timedelta(days=HORIZON_DAYS), first.replace(day=1), []
+    while month <= last:
+        for box in fetch_soup(f"{url.rstrip('/')}/{month:%Y/%m}/", ua).select(".day"):
+            number = box.select_one(".date")
+            if not number or not number.get_text(strip=True).isdigit():
+                continue
+            for a in box.select("a.entry[href]"):
+                title, clock = a.select_one("span"), _parse_clock(a.get_text(" ", strip=True))
+                if not title or not clock:
+                    continue
+                start = datetime(month.year, month.month, int(number.get_text(strip=True)), *clock, tzinfo=EASTERN)
+                events.append({"name": title.get_text(" ", strip=True), "date": start.astimezone(timezone.utc).isoformat(),
+                               "url": urljoin(url, a["href"]), "venue": "Kaufman Music Center (Merkin Hall)",
+                               "address": "129 W 67th St, New York, NY 10023", "price": None})
+        month = (month + timedelta(days=32)).replace(day=1)
+    return _dedupe_future(events)
 
 
 def scrape_html_cards(url, ua, link_re=None, max_up=5, require_time=False, venue=None, address=None,
@@ -21552,7 +21571,7 @@ _ALL_VENUES = [
     {"name": "Jersey City Bitcoin Meetup", "url": "https://www.eventbrite.com/api/v3/organizers/47502152643/events/", "ua": UA_CHROME, "scraper": scrape_eventbrite_organizer, "default_category": "community", "kwargs": {"only_nyc": False}},
     {"name": "Lissa Sarno Welles (Jersey City)", "url": "https://www.eventbrite.com/api/v3/organizers/20248855693/events/", "ua": UA_CHROME, "scraper": scrape_eventbrite_organizer, "default_category": "community", "kwargs": {"only_nyc": False}},
     {"name": "South House (Jersey City)", "url": "https://www.southhousejc.com/wp-json/tribe/events/v1/events?per_page=50", "ua": UA_CHROME, "scraper": scrape_tribe_events_api, "default_category": "music",
-     "kwargs": {"venue": "South House", "address": "149 Newark Ave, Jersey City, NJ 07302"}},
+     "kwargs": {"skip_re": r"(?i)happy hour|^taco tuesday$"}},   # bar deals, listed every week for years
     {"name": "143 Social (Jersey City)", "url": "https://www.143social.com/events-143-social-jersey-city-nj/", "ua": UA_CHROME, "scraper": scrape_html_cards, "default_category": "nightlife",
      "kwargs": {"venue": "143 Social", "address": "143 Newark Ave, Jersey City, NJ 07302"}},
     {"name": "Mana Contemporary (Jersey City)", "url": "https://www.eventbrite.com/api/v3/organizers/20140079553/events/", "ua": UA_CHROME, "scraper": scrape_eventbrite_organizer, "default_category": "art", "kwargs": {"only_nyc": False}},
@@ -22386,8 +22405,8 @@ DIRECT_CALENDARS = [
      "default_category": "music", "kwargs": {}},
     {"name": "SoHo Playhouse (own calendar)", "url": "https://www.sohoplayhouse.com/calendar", "ua": UA_CHROME, "scraper": scrape_squarespace_listing,
      "default_category": "theater", "kwargs": {"venue": "SoHo Playhouse", "address": "15 Vandam St, New York, NY 10013"}},
-    {"name": "Kaufman Music Center (own calendar)", "url": "https://www.kaufmanmusiccenter.org/mch/buy-tickets/", "ua": UA_CHROME, "scraper": scrape_html_cards,
-     "default_category": "music", "kwargs": {"link_re": "^/mch/event/", "venue": "Kaufman Music Center (Merkin Hall)", "address": "129 W 67th St, New York, NY 10023"}},
+    {"name": "Kaufman Music Center (own calendar)", "url": "https://www.kaufmanmusiccenter.org/mch/calendar/", "ua": UA_CHROME, "scraper": scrape_merkin_hall,
+     "default_category": "music", "kwargs": {}},
     {"name": "The Red Room at KGB Bar (own calendar)", "url": "https://redroomnyc.com/", "ua": UA_CHROME, "scraper": scrape_html_cards,
      "default_category": "music", "kwargs": {"link_re": "^/(?:event)/", "venue": "The Red Room at KGB Bar", "address": "85 E 4th St, New York, NY 10003"}},
     {"name": "MoMA PS1 (own calendar)", "url": "https://www.momaps1.org/en/programs/category/37-events?timeframe=upcoming", "ua": UA_CHROME, "scraper": scrape_html_cards,
