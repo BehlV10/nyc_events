@@ -42,7 +42,9 @@ await press("bib"); out.past = await run(`${shown}.length`);
 await press("past"); out.all = await run(`${shown}.length`);   // none on: everything
 await press("starred"); out.starred = await run(`${shown}.length`);
 await press("3"); out.three = await run(`${shown}.length`);
-await press("starred"); await press("bib"); await press("past");   // back to how it opens; clears the stars
+await press("starred"); await press("paststar"); out.paststar = await run(`${shown}.length`);
+await press("paststar"); await press("famous"); out.famous = await run(`${shown}.length`);   // with the famous ones that had an award
+await press("famous"); await press("bib"); await press("past");   // back to how it opens; clears the stars
 const type = t => run(`(() => { const f = document.getElementById('r-find'); f.value = '${t}'; f.dispatchEvent(new Event('input')); })()`);
 await type("jiang nan"); out.found = await run(`${shown}.map(e => e.querySelector('p').textContent.split(" · ").pop()).sort()`);
 await type("");
