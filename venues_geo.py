@@ -1204,6 +1204,7 @@ VENUE_COORDINATES: Dict[str, Tuple[float, float, str, str, str]] = {
     "wfmu's monty hall": (40.71984, -74.04195, "Jersey City", "43 Montgomery St, Jersey City, NJ 07302", "WFMU's Monty Hall"),
     "south house": (40.72042, -74.04591, "Jersey City", "149 Newark Ave, Jersey City, NJ 07302", "South House"),
     "143 social": (40.72035, -74.04574, "Jersey City", "143 Newark Ave, Jersey City, NJ 07302", "143 Social"),
+    "word jersey city": (40.72770, -74.04396, "Jersey City", "29 McWilliams Pl, Jersey City, NJ 07302", "WORD Jersey City"),
 }
 
 # Substring needle rules for matching venues in event or source titles
