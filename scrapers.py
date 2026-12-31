@@ -21330,8 +21330,6 @@ _ALL_VENUES = [
     {"name": "The PIT (People's Improv Theater)", "url": "https://thepit-nyc.com/calendar/", "ua": UA_CHROME, "scraper": scrape_pit_calendar, "default_category": "comedy"},
     {"name": "Brooklyn Improv", "url": "https://improv.com/brooklyn/calendar/", "ua": UA_CHROME, "scraper": scrape_improv_calendar, "default_category": "comedy"},
     {"name": "Greenpoint Comedy Club", "url": "https://punchup.live/venue/greenpointcomedyclub", "ua": UA_CHROME, "scraper": scrape_punchup_venue, "default_category": "comedy"},
-    {"name": "Muse Paintbar Tribeca", "url": "https://www.musepaintbar.com/events/tribeca/", "ua": UA_CHROME, "scraper": scrape_jsonld, "default_category": "art",
-     "kwargs": {"venue": "Muse Paintbar Tribeca", "address": "329 Greenwich St, New York, NY 10013"}},
     {"name": "Bushwick Comedy Club", "url": "https://www.bushwickcomedy.com/shows", "ua": UA_CHROME, "scraper": scrape_wix_events, "default_category": "comedy"},
     {"name": "Bushwick Comedy Club Open Mics", "url": "https://www.bushwickcomedy.com/open-mics", "ua": UA_CHROME, "scraper": scrape_wix_events, "default_category": "comedy"},
     {"name": "Comedy Village (Hell's Kitchen)", "url": "https://comedyvillage.com/wp-json/tribe/events/v1/events?per_page=50", "ua": UA_CHROME, "scraper": scrape_tribe_events_api, "default_category": "comedy"},

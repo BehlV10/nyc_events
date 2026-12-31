@@ -413,7 +413,6 @@ HOME_READ_SOURCES = {
 # HOME_READ_SOURCES into sf_home_snapshot.json, and scrapers._scrape_one uses the fresh home copy
 # before falling back to a live fetch.
 NYC_HOME_SNAPSHOT_NAMES = (
-    "Muse Paintbar Tribeca",
     "The Pocket Jazz Club (own calendar)",
     "Anime NYC",
     "NYC Parks Hikes, Rangers & Outdoor Programs",
