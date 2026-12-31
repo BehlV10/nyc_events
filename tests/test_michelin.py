@@ -61,6 +61,16 @@ class Data(unittest.TestCase):
             self.assertNotIn("tags", r, r)
 
 
+    def test_booking_pages(self):
+        book = [r["book"] for r in self.all if "book" in r]
+        self.assertEqual(len(book), len(set(book)))   # one address, one page: a branch never gets the main one's
+        for u in book:
+            self.assertRegex(u, r"^https://[^\s?]+(\?(rid=\d+&restref=\d+|spot_id=\d+))?$")   # no dates or tracking
+            if "resy.com" in u:
+                self.assertRegex(u, r"^https://resy\.com/cities/new-york-ny/venues/[a-z0-9-]+$")
+        self.assertEqual([r["name"] for r in self.data["starred"] + self.data["past_starred"] if "book" not in r], [])
+
+
 class Inspections(unittest.TestCase):
     """scripts/enrich_michelin.py: a health grade and phone number belong to the restaurant, not to one with the same building number."""
 
@@ -130,7 +140,9 @@ class Page(unittest.TestCase):
         self.assertIn('id="r-line"', html)
         self.assertIn('class="r-top-areas"', html)
         self.assertIn('class="r-split"', html)
-        self.assertIn("Reserve ↗", html)
+        self.assertIn("Reserve on Resy ↗", html)
+        self.assertIn("Booking info ↗", html)
+        self.assertEqual(R._reserve_label({"book": "https://www.askanyc.com/reserve"}), "Reserve ↗")
         self.assertIsNone(R.reserve_url({"name": "Gray's Papaya", "food": "Hot dogs", "area": "Upper West Side"}))
         self.assertIsNotNone(R.reserve_url({"name": "Bungalow", "food": "Indian", "area": "East Village"}))
 

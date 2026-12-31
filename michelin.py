@@ -18,6 +18,9 @@ scripts/enrich_michelin.py; nothing is fetched when the site is built.
 - "famous": restaurants whose own Wikipedia article had at least "min_readers" readers (not bots) in "readers_month", from
   dumps.wikimedia.org/other/pageview_complete/monthly. Google and Yelp review counts can't be stored under their terms,
   so every card and map pin links straight to Google Maps for live ratings, reviews, photos, and directions.
+- "book": the booking page for that address, kept by hand (December 31, 2026) from the restaurants' own websites, Resy's guide to
+  the 2026 awards (blog.resy.com/2026/12/nyc-michelin-2026) and the booking sites. A branch has its own. A place without one gets a
+  web search. Resy, OpenTable and Tock block scripts, so check these by hand when a place changes its booking site.
 - Enriched open data: NYC DOHMH restaurant inspection grades (data.cityofnewyork.us, 43nn-pn8j) with phone numbers,
   websites and founding years (Wikidata, a few websites from OpenStreetMap), Wikipedia 1-sentence summaries (CC BY-SA), MTA nearest subway stations
   (nyc_subway.json), and NYC 2020 Neighborhood Tabulation Area polygons (nyc_neighborhoods.json).
@@ -31,7 +34,7 @@ from collections import Counter
 from datetime import date
 from functools import lru_cache
 from html import escape
-from urllib.parse import quote, quote_plus
+from urllib.parse import quote, quote_plus, urlparse
 
 import near_words
 
@@ -436,7 +439,7 @@ def with_branches(bib):
     out = []
     for r in bib:
         out.append(r)
-        base = {k: v for k, v in r.items() if k not in ("branches", "grade", "grade_date", "phone")}
+        base = {k: v for k, v in r.items() if k not in ("branches", "book", "grade", "grade_date", "phone")}
         out += [{**base, **b, "of": f"{r['addr']}, {r['area']}"} for b in r.get("branches", ())]
     return out
 
@@ -527,11 +530,23 @@ _NO_RESERVE_RE = re.compile(r"\b(hot dogs?|bakery|tacos|jewish deli|appetizing|d
 _LINE_ORDER = "1234567ACEBDFMGLJZNQRW"
 
 
+_BOOKERS = (("resy.com", "Resy"), ("opentable.com", "OpenTable"), ("exploretock.com", "Tock"), ("sevenrooms.com", "SevenRooms"), ("yelp.com", "Yelp"))
+
+
 def reserve_url(r):
-    """Reservation search URL (surfaces Resy, Tock, OpenTable, SevenRooms), or None for walk-in counter spots."""
+    """The place's own booking page ("book"), else a web search for one, or None for walk-in counter spots."""
+    if r.get("book"):
+        return r["book"]
     if not r.get("stars") and _NO_RESERVE_RE.search(r.get("food") or ""):
         return None
     return "https://www.google.com/search?q=" + quote_plus(f"reserve {r['name']} {r['area']} NYC")
+
+
+def _reserve_label(r):
+    if not r.get("book"):
+        return "Booking info ↗"
+    host = urlparse(r["book"]).hostname or ""
+    return next((f"Reserve on {name} ↗" for d, name in _BOOKERS if host == d or host.endswith("." + d)), "Reserve ↗")
 
 
 def _subway_info(ll):
@@ -569,7 +584,7 @@ def _item(r, guide, kind, nta, hood_slug, sub_html, lines):
         details_parts.append(f'<span>📞 {escape(r["phone"])}</span>')
     details_html = f'<div class="r-details">{"".join(details_parts)}</div>' if details_parts else ""
     res_u = reserve_url(r)
-    res_html = (f'<a class="r-res" href="{escape(res_u)}" target="_blank" rel="noopener" aria-label="Reserve a table at {escape(r["name"])}">Reserve ↗</a>'
+    res_html = (f'<a class="r-res" href="{escape(res_u)}" target="_blank" rel="noopener" aria-label="{_reserve_label(r).removesuffix(" ↗")}: {escape(r["name"])}">{_reserve_label(r)}</a>'
                 if res_u else "")
     web_html = f'<a class="r-web" href="{escape(r["website"])}" target="_blank" rel="noopener">Website ↗</a>' if r.get("website") else ""
     wiki_html = (f'<a href="https://en.wikipedia.org/wiki/{quote(r["wiki"].replace(" ", "_"), safe="")}" target="_blank" rel="noopener">Wikipedia ↗</a>'

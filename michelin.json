@@ -17,7 +17,8 @@
       ],
       "grade": "A",
       "grade_date": "2025-07-09",
-      "phone": "(201) 724-7511"
+      "phone": "(201) 724-7511",
+      "book": "https://resy.com/cities/new-york-ny/venues/8282"
     },
     {
       "year": 2026,
@@ -32,7 +33,8 @@
       ],
       "grade": "A",
       "grade_date": "2026-09-28",
-      "phone": "(718) 622-1111"
+      "phone": "(718) 622-1111",
+      "book": "https://resy.com/cities/new-york-ny/venues/alta-calidad"
     },
     {
       "year": 2026,
@@ -47,7 +49,8 @@
       ],
       "grade": "A",
       "grade_date": "2026-05-01",
-      "phone": "(347) 384-2188"
+      "phone": "(347) 384-2188",
+      "book": "https://resy.com/cities/new-york-ny/venues/balera"
     },
     {
       "year": 2026,
@@ -59,7 +62,8 @@
       "ll": [
         40.67285,
         -73.95489
-      ]
+      ],
+      "book": "https://resy.com/cities/new-york-ny/venues/bong"
     },
     {
       "year": 2026,
@@ -74,7 +78,8 @@
       ],
       "grade": "A",
       "grade_date": "2025-09-24",
-      "phone": "(347) 482-6738"
+      "phone": "(347) 482-6738",
+      "book": "https://resy.com/cities/new-york-ny/venues/bonnies"
     },
     {
       "year": 2026,
@@ -98,7 +103,8 @@
       "ll": [
         40.72375,
         -73.98807
-      ]
+      ],
+      "book": "https://resy.com/cities/new-york-ny/venues/bungalow-ny"
     },
     {
       "year": 2026,
@@ -113,7 +119,8 @@
       ],
       "grade": "B",
       "grade_date": "2025-11-25",
-      "phone": "(212) 226-2545"
+      "phone": "(212) 226-2545",
+      "book": "https://resy.com/cities/new-york-ny/venues/cervos"
     },
     {
       "year": 2026,
@@ -128,7 +135,8 @@
       ],
       "grade": "A",
       "grade_date": "2026-05-13",
-      "phone": "(718) 622-3100"
+      "phone": "(718) 622-3100",
+      "book": "https://resy.com/cities/new-york-ny/venues/chavelas"
     },
     {
       "year": 2026,
@@ -157,7 +165,8 @@
       ],
       "grade": "A",
       "grade_date": "2025-07-09",
-      "phone": "(646) 858-1866"
+      "phone": "(646) 858-1866",
+      "book": "https://resy.com/cities/new-york-ny/venues/cheli-manhattan"
     },
     {
       "year": 2026,
@@ -172,7 +181,8 @@
       ],
       "grade": "A",
       "grade_date": "2025-12-13",
-      "phone": "(929) 295-0128"
+      "phone": "(929) 295-0128",
+      "book": "https://resy.com/cities/new-york-ny/venues/chuan-tian-xia"
     },
     {
       "year": 2026,
@@ -187,7 +197,8 @@
       ],
       "grade": "A",
       "grade_date": "2026-08-17",
-      "phone": "(646) 490-5099"
+      "phone": "(646) 490-5099",
+      "book": "https://resy.com/cities/new-york-ny/venues/coqodaq"
     },
     {
       "year": 2026,
@@ -202,7 +213,8 @@
       ],
       "grade": "A",
       "grade_date": "2026-08-20",
-      "phone": "(212) 712-2929"
+      "phone": "(212) 712-2929",
+      "book": "https://resy.com/cities/new-york-ny/venues/covacha"
     },
     {
       "year": 2026,
@@ -220,7 +232,8 @@
       "website": "http://danjinyc.com/",
       "grade": "A",
       "grade_date": "2025-03-06",
-      "phone": "(212) 586-2880"
+      "phone": "(212) 586-2880",
+      "book": "https://resy.com/cities/new-york-ny/venues/danji"
     },
     {
       "year": 2026,
@@ -235,7 +248,8 @@
       ],
       "grade": "A",
       "grade_date": "2025-03-18",
-      "phone": "(917) 947-9208"
+      "phone": "(917) 947-9208",
+      "book": "https://resy.com/cities/new-york-ny/venues/gordos-cantina"
     },
     {
       "year": 2026,
@@ -250,7 +264,8 @@
       ],
       "grade": "A",
       "grade_date": "2026-04-29",
-      "phone": "(347) 294-4159"
+      "phone": "(347) 294-4159",
+      "book": "https://resy.com/cities/new-york-ny/venues/haenyeo"
     },
     {
       "year": 2026,
@@ -262,7 +277,8 @@
       "ll": [
         40.74682,
         -73.98475
-      ]
+      ],
+      "book": "https://resy.com/cities/new-york-ny/venues/hangawi"
     },
     {
       "year": 2026,
@@ -277,7 +293,8 @@
       ],
       "grade": "A",
       "grade_date": "2026-11-04",
-      "phone": "(646) 559-4747"
+      "phone": "(646) 559-4747",
+      "book": "https://resy.com/cities/new-york-ny/venues/ishq"
     },
     {
       "year": 2026,
@@ -301,7 +318,8 @@
           ],
           "grade": "A",
           "grade_date": "2024-09-19",
-          "phone": "(212) 775-8998"
+          "phone": "(212) 775-8998",
+          "book": "https://resy.com/cities/new-york-ny/venues/jiang-nan-manhattan"
         },
         {
           "area": "Long Island City",
@@ -315,7 +333,8 @@
       ],
       "grade": "A",
       "grade_date": "2024-10-16",
-      "phone": "(718) 353-8855"
+      "phone": "(718) 353-8855",
+      "book": "https://resy.com/cities/new-york-ny/venues/jiang-nan-flushing"
     },
     {
       "year": 2026,
@@ -330,7 +349,8 @@
       ],
       "grade": "A",
       "grade_date": "2026-03-12",
-      "phone": "(917) 388-3166"
+      "phone": "(917) 388-3166",
+      "book": "https://resy.com/cities/new-york-ny/venues/laliko"
     },
     {
       "year": 2026,
@@ -342,7 +362,8 @@
       "ll": [
         40.73886,
         -73.98906
-      ]
+      ],
+      "book": "https://resy.com/cities/new-york-ny/venues/lenlen"
     },
     {
       "year": 2026,
@@ -357,7 +378,8 @@
       ],
       "grade": "B",
       "grade_date": "2024-05-16",
-      "phone": "(347) 334-3130"
+      "phone": "(347) 334-3130",
+      "book": "https://resy.com/cities/new-york-ny/venues/lore-brooklyn"
     },
     {
       "year": 2026,
@@ -372,7 +394,8 @@
       ],
       "grade": "A",
       "grade_date": "2025-09-09",
-      "phone": "(212) 256-0073"
+      "phone": "(212) 256-0073",
+      "book": "https://resy.com/cities/new-york-ny/venues/lungi-bar-and-restaurant"
     },
     {
       "year": 2026,
@@ -387,7 +410,8 @@
       ],
       "grade": "A",
       "grade_date": "2026-08-21",
-      "phone": "(917) 909-1023"
+      "phone": "(917) 909-1023",
+      "book": "https://resy.com/cities/new-york-ny/venues/miss-ada"
     },
     {
       "year": 2026,
@@ -402,7 +426,8 @@
       ],
       "grade": "A",
       "grade_date": "2026-06-11",
-      "phone": "(646) 892-3050"
+      "phone": "(646) 892-3050",
+      "book": "https://resy.com/cities/new-york-ny/venues/noreetuh"
     },
     {
       "year": 2026,
@@ -414,7 +439,8 @@
       "ll": [
         40.68319,
         -73.91723
-      ]
+      ],
+      "book": "https://resy.com/cities/new-york-ny/venues/olmo"
     },
     {
       "year": 2026,
@@ -426,7 +452,8 @@
       "ll": [
         40.7524,
         -73.98426
-      ]
+      ],
+      "book": "https://resy.com/cities/new-york-ny/venues/peppercorn-station"
     },
     {
       "year": 2026,
@@ -441,7 +468,8 @@
       ],
       "grade": "A",
       "grade_date": "2026-05-14",
-      "phone": "(716) 908-1689"
+      "phone": "(716) 908-1689",
+      "book": "https://resy.com/cities/new-york-ny/venues/pinch-chinese"
     },
     {
       "year": 2026,
@@ -456,7 +484,8 @@
       ],
       "grade": "A",
       "grade_date": "2025-11-22",
-      "phone": "(917) 808-6817"
+      "phone": "(917) 808-6817",
+      "book": "https://resy.com/cities/new-york-ny/venues/rolos"
     },
     {
       "year": 2026,
@@ -471,7 +500,8 @@
       ],
       "grade": "A",
       "grade_date": "2025-03-04",
-      "phone": "(212) 777-0855"
+      "phone": "(212) 777-0855",
+      "book": "https://resy.com/cities/new-york-ny/venues/ruffian"
     },
     {
       "year": 2026,
@@ -483,7 +513,8 @@
       "ll": [
         40.66563,
         -73.9822
-      ]
+      ],
+      "book": "https://resy.com/cities/new-york-ny/venues/runner-up"
     },
     {
       "year": 2026,
@@ -512,7 +543,8 @@
       ],
       "grade": "A",
       "grade_date": "2025-12-29",
-      "phone": "(212) 475-4881"
+      "phone": "(212) 475-4881",
+      "book": "https://resy.com/cities/new-york-ny/venues/russ-and-daughters-cafe"
     },
     {
       "year": 2026,
@@ -527,7 +559,8 @@
       ],
       "grade": "A",
       "grade_date": "2025-10-16",
-      "phone": "(917) 400-6182"
+      "phone": "(917) 400-6182",
+      "book": "https://resy.com/cities/new-york-ny/venues/sawa"
     },
     {
       "year": 2026,
@@ -542,7 +575,8 @@
       ],
       "grade": "A",
       "grade_date": "2025-12-17",
-      "phone": "(718) 388-4012"
+      "phone": "(718) 388-4012",
+      "book": "https://resy.com/cities/new-york-ny/venues/shalom-japan"
     },
     {
       "year": 2026,
@@ -557,7 +591,8 @@
       ],
       "grade": "A",
       "grade_date": "2025-04-01",
-      "phone": "(212) 777-2017"
+      "phone": "(212) 777-2017",
+      "book": "https://resy.com/cities/new-york-ny/venues/soda-club"
     },
     {
       "year": 2026,
@@ -572,7 +607,8 @@
       ],
       "grade": "A",
       "grade_date": "2026-02-20",
-      "phone": "(646) 542-1848"
+      "phone": "(646) 542-1848",
+      "book": "https://resy.com/cities/new-york-ny/venues/speedy-romeo-bk"
     },
     {
       "year": 2026,
@@ -587,7 +623,8 @@
       ],
       "grade": "A",
       "grade_date": "2025-11-07",
-      "phone": "(781) 308-3287"
+      "phone": "(781) 308-3287",
+      "book": "https://resy.com/cities/new-york-ny/venues/superiority-burger"
     },
     {
       "year": 2026,
@@ -602,7 +639,8 @@
       ],
       "grade": "A",
       "grade_date": "2025-12-03",
-      "phone": "(631) 219-3324"
+      "phone": "(631) 219-3324",
+      "book": "https://resy.com/cities/new-york-ny/venues/thai-diner"
     },
     {
       "year": 2026,
@@ -626,12 +664,14 @@
           ],
           "grade": "A",
           "grade_date": "2026-07-08",
-          "phone": "(347) 457-5528"
+          "phone": "(347) 457-5528",
+          "book": "https://resy.com/cities/new-york-ny/venues/tonchin-brooklyn"
         }
       ],
       "grade": "A",
       "grade_date": "2025-08-04",
-      "phone": "(646) 692-9912"
+      "phone": "(646) 692-9912",
+      "book": "https://resy.com/cities/new-york-ny/venues/tonchin-new-york"
     },
     {
       "year": 2026,
@@ -658,7 +698,8 @@
       "ll": [
         40.73245,
         -73.9878
-      ]
+      ],
+      "book": "https://resy.com/cities/new-york-ny/venues/yellow-rose"
     },
     {
       "year": 2026,
@@ -670,7 +711,8 @@
       "ll": [
         40.62775,
         -74.02333
-      ]
+      ],
+      "book": "https://resy.com/cities/new-york-ny/venues/yemenat"
     },
     {
       "year": 2026,
@@ -697,7 +739,8 @@
       ],
       "grade": "A",
       "grade_date": "2024-12-19",
-      "phone": "(212) 861-1038"
+      "phone": "(212) 861-1038",
+      "book": "https://tableagent.com/new-york-city/bohemian-spirit-restaurant/"
     },
     {
       "year": 2026,
@@ -724,7 +767,8 @@
       ],
       "grade": "A",
       "grade_date": "2024-10-26",
-      "phone": "(347) 987-4225"
+      "phone": "(347) 987-4225",
+      "book": "https://www.opentable.com/r/cafe-mars-bk-brooklyn"
     },
     {
       "year": 2026,
@@ -748,7 +792,8 @@
       "ll": [
         40.74408,
         -73.92135
-      ]
+      ],
+      "book": "https://www.cardamomny.com/reservation.php"
     },
     {
       "year": 2026,
@@ -763,7 +808,8 @@
       ],
       "grade": "A",
       "grade_date": "2026-04-22",
-      "phone": "(929) 693-6414"
+      "phone": "(929) 693-6414",
+      "book": "https://www.opentable.com/restref/client/?rid=1308475&restref=1308475"
     },
     {
       "year": 2026,
@@ -778,7 +824,8 @@
       ],
       "grade": "A",
       "grade_date": "2025-04-15",
-      "phone": "(973) 727-7160"
+      "phone": "(973) 727-7160",
+      "book": "https://www.sevenrooms.com/explore/dhamakanyc/reservations/create/search/"
     },
     {
       "year": 2026,
@@ -910,7 +957,8 @@
       ],
       "grade": "A",
       "grade_date": "2026-07-15",
-      "phone": "(929) 800-7325"
+      "phone": "(929) 800-7325",
+      "book": "https://www.opentable.com/r/la-dong-reservations-new-york"
     },
     {
       "year": 2026,
@@ -964,12 +1012,14 @@
           ],
           "grade": "A",
           "grade_date": "2025-07-07",
-          "phone": "(646) 918-8752"
+          "phone": "(646) 918-8752",
+          "book": "https://www.opentable.com/r/momofuku-noodle-bar-new-york"
         }
       ],
       "grade": "A",
       "grade_date": "2026-04-27",
-      "phone": "(212) 777-7773"
+      "phone": "(212) 777-7773",
+      "book": "https://www.opentable.com/r/momofuku-noodle-bar-east-village-new-york-2"
     },
     {
       "year": 2026,
@@ -993,12 +1043,14 @@
           ],
           "grade": "A",
           "grade_date": "2026-10-24",
-          "phone": "(917) 909-1299"
+          "phone": "(917) 909-1299",
+          "book": "https://www.opentable.com/r/nami-nori-williamsburg-new-york"
         }
       ],
       "grade": "A",
       "grade_date": "2026-04-29",
-      "phone": "(917) 771-3180"
+      "phone": "(917) 771-3180",
+      "book": "https://www.opentable.com/r/nami-nori-west-village-new-york"
     },
     {
       "year": 2026,
@@ -1066,7 +1118,8 @@
       "ll": [
         40.71942,
         -73.99319
-      ]
+      ],
+      "book": "https://www.opentable.com/r/potluck-club-new-york"
     },
     {
       "year": 2026,
@@ -1081,7 +1134,8 @@
       ],
       "grade": "A",
       "grade_date": "2024-10-31",
-      "phone": "(212) 786-6789"
+      "phone": "(212) 786-6789",
+      "book": "https://www.opentable.com/restref/client/?rid=1275997&restref=1275997"
     },
     {
       "year": 2026,
@@ -1116,7 +1170,8 @@
             -73.99293
           ]
         }
-      ]
+      ],
+      "book": "https://www.opentable.com/r/robertas-pizza-reservations-brooklyn"
     },
     {
       "year": 2026,
@@ -1196,7 +1251,8 @@
       ],
       "grade": "A",
       "grade_date": "2026-03-03",
-      "phone": "(512) 947-2912"
+      "phone": "(512) 947-2912",
+      "book": "https://www.opentable.com/r/tolo-reservations-new-york"
     },
     {
       "year": 2026,
@@ -1226,7 +1282,8 @@
       ],
       "grade": "A",
       "grade_date": "2026-10-23",
-      "phone": "(646) 476-4457"
+      "phone": "(646) 476-4457",
+      "book": "https://resy.com/cities/new-york-ny/venues/una-pizza-napoletana"
     },
     {
       "year": 2026,
@@ -1241,7 +1298,8 @@
       ],
       "grade": "A",
       "grade_date": "2024-05-17",
-      "phone": "(347) 529-4974"
+      "phone": "(347) 529-4974",
+      "book": "https://tables.toasttab.com/restaurants/658a4e41-40c0-4746-8959-4204f0c7d2ba/findTime"
     },
     {
       "year": 2026,
@@ -1256,7 +1314,8 @@
       ],
       "grade": "A",
       "grade_date": "2025-02-06",
-      "phone": "(347) 457-6010"
+      "phone": "(347) 457-6010",
+      "book": "https://www.opentable.com/r/win-son-brooklyn"
     },
     {
       "year": 2026,
@@ -1321,7 +1380,8 @@
         2023,
         2024,
         2025
-      ]
+      ],
+      "book": "https://www.opentable.com/restref/client/?rid=488713&restref=488713"
     },
     {
       "year": 2025,
@@ -1373,7 +1433,8 @@
       "phone": "(347) 844-9480",
       "years": [
         2023
-      ]
+      ],
+      "book": "https://resy.com/cities/new-york-ny/venues/flora-nyc"
     },
     {
       "year": 2023,
@@ -1391,7 +1452,8 @@
       "phone": "(561) 271-8866",
       "years": [
         2023
-      ]
+      ],
+      "book": "https://resy.com/cities/new-york-ny/venues/kru"
     },
     {
       "year": 2022,
@@ -1465,7 +1527,8 @@
       "phone": "(718) 685-2480",
       "years": [
         2021
-      ]
+      ],
+      "book": "https://resy.com/cities/new-york-ny/venues/mars"
     },
     {
       "year": 2022,
@@ -1523,7 +1586,8 @@
       ],
       "grade": "A",
       "grade_date": "2026-09-03",
-      "phone": "(929) 250-2875"
+      "phone": "(929) 250-2875",
+      "book": "https://www.sevenrooms.com/explore/ammazzacaffe/reservations/create/search/"
     },
     {
       "year": 2024,
@@ -1579,7 +1643,8 @@
       ],
       "grade": "B",
       "grade_date": "2025-11-05",
-      "phone": "(718) 765-0098"
+      "phone": "(718) 765-0098",
+      "book": "https://east-harbor-seafood-palace.com/reservations"
     },
     {
       "year": 2024,
@@ -1616,7 +1681,8 @@
       ],
       "grade": "A",
       "grade_date": "2025-08-19",
-      "phone": "(646) 450-5406"
+      "phone": "(646) 450-5406",
+      "book": "https://resy.com/cities/new-york-ny/venues/forsythia"
     },
     {
       "year": 2021,
@@ -1655,7 +1721,8 @@
       "ll": [
         40.73553,
         -73.99812
-      ]
+      ],
+      "book": "https://resy.com/cities/new-york-ny/venues/kubeh"
     },
     {
       "year": 2023,
@@ -1692,7 +1759,8 @@
       "ll": [
         40.80156,
         -73.96071
-      ]
+      ],
+      "book": "https://tmt.spotapps.co/reservations?spot_id=10201"
     },
     {
       "year": 2021,
@@ -1710,7 +1778,8 @@
       ],
       "grade": "A",
       "grade_date": "2026-01-16",
-      "phone": "(718) 576-3360"
+      "phone": "(718) 576-3360",
+      "book": "https://www.yelp.com/reservations/runner-and-stone-brooklyn"
     },
     {
       "year": 2024,
@@ -1731,7 +1800,8 @@
       ],
       "grade": "A",
       "grade_date": "2026-01-16",
-      "phone": "(347) 987-3710"
+      "phone": "(347) 987-3710",
+      "book": "https://resy.com/cities/new-york-ny/venues/saint-julivert-fisherie"
     },
     {
       "year": 2023,
@@ -1807,7 +1877,8 @@
       ],
       "grade": "B",
       "grade_date": "2026-02-05",
-      "phone": "(646) 422-7167"
+      "phone": "(646) 422-7167",
+      "book": "https://resy.com/cities/new-york-ny/venues/amelie-upper-west-side"
     },
     {
       "year": 2022,
@@ -1822,7 +1893,8 @@
       "ll": [
         40.74804,
         -73.98721
-      ]
+      ],
+      "book": "https://www.opentable.com/r/antoya-reservations-new-york"
     },
     {
       "year": 2022,
@@ -1841,7 +1913,8 @@
       ],
       "grade": "A",
       "grade_date": "2026-10-19",
-      "phone": "(718) 489-9397"
+      "phone": "(718) 489-9397",
+      "book": "https://www.opentable.com/restref/client/?rid=1185652&restref=1185652"
     },
     {
       "year": 2022,
@@ -1914,7 +1987,8 @@
       "ll": [
         40.72792,
         -74.00166
-      ]
+      ],
+      "book": "https://resy.com/cities/new-york-ny/venues/domodomo-new-york"
     },
     {
       "year": 2021,
@@ -1949,7 +2023,8 @@
       ],
       "grade": "A",
       "grade_date": "2025-07-02",
-      "phone": "(718) 409-3828"
+      "phone": "(718) 409-3828",
+      "book": "https://www.enzosbronxrestaurant.com/reservations"
     },
     {
       "year": 2023,
@@ -1969,7 +2044,8 @@
       ],
       "grade": "A",
       "grade_date": "2026-12-23",
-      "phone": "(718) 389-0640"
+      "phone": "(718) 389-0640",
+      "book": "https://resy.com/cities/new-york-ny/venues/glasserie"
     },
     {
       "year": 2023,
@@ -2027,7 +2103,8 @@
       ],
       "grade": "A",
       "grade_date": "2026-05-02",
-      "phone": "(347) 987-4244"
+      "phone": "(347) 987-4244",
+      "book": "https://www.sevenrooms.com/explore/lefanfare/reservations/create/search/"
     },
     {
       "year": 2022,
@@ -2125,7 +2202,8 @@
         2023,
         2024,
         2025
-      ]
+      ],
+      "book": "https://resy.com/cities/new-york-ny/venues/c-as-in-charlie"
     },
     {
       "year": 2025,
@@ -2169,7 +2247,8 @@
         2023,
         2024,
         2025
-      ]
+      ],
+      "book": "https://www.malaproject.com/reserve"
     },
     {
       "year": 2025,
@@ -2191,7 +2270,8 @@
         2023,
         2024,
         2025
-      ]
+      ],
+      "book": "https://resy.com/cities/new-york-ny/venues/norma-murray-hill"
     },
     {
       "year": 2025,
@@ -2212,7 +2292,8 @@
         2023,
         2024,
         2025
-      ]
+      ],
+      "book": "https://resy.com/cities/new-york-ny/venues/sami-and-susu"
     },
     {
       "year": 2025,
@@ -2234,7 +2315,8 @@
         2023,
         2024,
         2025
-      ]
+      ],
+      "book": "https://resy.com/cities/new-york-ny/venues/tanoreen"
     },
     {
       "year": 2025,
@@ -2253,7 +2335,8 @@
       "years": [
         2024,
         2025
-      ]
+      ],
+      "book": "https://www.opentable.com/restref/client/?rid=1364308&restref=1364308"
     }
   ],
   "starred": [
@@ -2274,7 +2357,8 @@
       "founded": 1998,
       "grade": "A",
       "grade_date": "2024-05-22",
-      "phone": "(212) 889-0905"
+      "phone": "(212) 889-0905",
+      "book": "https://resy.com/cities/new-york-ny/venues/eleven-madison-park"
     },
     {
       "name": "Jungsik",
@@ -2291,7 +2375,8 @@
       "blurb": "Jungsik is a fine dining restaurant brand, with locations in Seoul and New York City.",
       "grade": "A",
       "grade_date": "2026-06-02",
-      "phone": "(212) 219-0900"
+      "phone": "(212) 219-0900",
+      "book": "https://www.exploretock.com/jungsik"
     },
     {
       "name": "Le Bernardin",
@@ -2310,7 +2395,8 @@
       "founded": 1972,
       "grade": "A",
       "grade_date": "2026-10-19",
-      "phone": "(212) 554-1515"
+      "phone": "(212) 554-1515",
+      "book": "https://resy.com/cities/new-york-ny/venues/le-bernardin"
     },
     {
       "name": "Per Se",
@@ -2329,7 +2415,8 @@
       "founded": 2004,
       "grade": "A",
       "grade_date": "2026-10-22",
-      "phone": "(212) 823-9335"
+      "phone": "(212) 823-9335",
+      "book": "https://www.exploretock.com/perse"
     },
     {
       "name": "Sushi Sho",
@@ -2346,7 +2433,8 @@
       "blurb": "Sushi Sho is a Michelin-starred Japanese restaurant in Midtown East, New York City near Bryant Park by chef Keiji Nakazawa.",
       "grade": "A",
       "grade_date": "2026-07-30",
-      "phone": "(646) 863-2023"
+      "phone": "(646) 863-2023",
+      "book": "https://www.exploretock.com/sushi-sho-nyc"
     },
     {
       "name": "Aquavit",
@@ -2361,7 +2449,8 @@
       ],
       "grade": "A",
       "grade_date": "2025-11-13",
-      "phone": "(212) 307-7311"
+      "phone": "(212) 307-7311",
+      "book": "https://www.exploretock.com/aquavit"
     },
     {
       "name": "Aska",
@@ -2378,7 +2467,8 @@
       "blurb": "Aska is a two Michelin-starred, Scandinavian restaurant in Williamsburg, Brooklyn, founded by Swedish chef Fredrik Berselius.",
       "grade": "A",
       "grade_date": "2026-04-17",
-      "phone": "(917) 415-3265"
+      "phone": "(917) 415-3265",
+      "book": "https://www.askanyc.com/reserve"
     },
     {
       "name": "Atera",
@@ -2395,7 +2485,8 @@
       "blurb": "Atera is a restaurant in the Tribeca East Historic District of New York City.",
       "grade": "A",
       "grade_date": "2024-11-22",
-      "phone": "(847) 721-6605"
+      "phone": "(847) 721-6605",
+      "book": "https://www.exploretock.com/atera"
     },
     {
       "name": "Atomix",
@@ -2412,7 +2503,8 @@
       "blurb": "Atomix is a Korean fine dining restaurant in NoMad, New York City.",
       "grade": "A",
       "grade_date": "2026-01-15",
-      "phone": "(646) 696-8901"
+      "phone": "(646) 696-8901",
+      "book": "https://www.exploretock.com/atomixnyc"
     },
     {
       "name": "Chef's Table at Brooklyn Fare",
@@ -2427,7 +2519,8 @@
       ],
       "wiki": "Chef's Table at Brooklyn Fare",
       "blurb": "Chef's Table at Brooklyn Fare is a restaurant in New York City.",
-      "founded": 2009
+      "founded": 2009,
+      "book": "https://resy.com/cities/new-york-ny/venues/chefs-table-at-brooklyn-fare"
     },
     {
       "name": "César",
@@ -2444,7 +2537,8 @@
       "blurb": "César is a Michelin-starred restaurant in the Hudson Square neighborhood of Manhattan, New York, serving primarily seafood.",
       "grade": "A",
       "grade_date": "2025-10-28",
-      "phone": "(212) 220-5152"
+      "phone": "(212) 220-5152",
+      "book": "https://resy.com/cities/new-york-ny/venues/cesar"
     },
     {
       "name": "Frevo",
@@ -2461,7 +2555,8 @@
       "blurb": "Frevo is a restaurant in the Greenwich Village neighborhood of New York City.",
       "grade": "A",
       "grade_date": "2026-01-20",
-      "phone": "(917) 434-7450"
+      "phone": "(917) 434-7450",
+      "book": "https://www.exploretock.com/frevo"
     },
     {
       "name": "Gabriel Kreuther",
@@ -2478,7 +2573,8 @@
       "blurb": "Gabriel Kreuther is a professional chef and restaurateur who initially worked in restaurants across France, Switzerland, and Germany before moving to the United…",
       "grade": "A",
       "grade_date": "2026-10-21",
-      "phone": "(212) 257-5826"
+      "phone": "(212) 257-5826",
+      "book": "https://resy.com/cities/new-york-ny/venues/gabriel-kreuther"
     },
     {
       "name": "Jean-Georges",
@@ -2497,7 +2593,8 @@
       "founded": 1997,
       "grade": "A",
       "grade_date": "2026-04-09",
-      "phone": "(212) 299-3900"
+      "phone": "(212) 299-3900",
+      "book": "https://resy.com/cities/new-york-ny/venues/jean-georges"
     },
     {
       "name": "Joo Ok",
@@ -2514,7 +2611,8 @@
       "blurb": "Joo Ok, also spelled Joo-Ok, is a Korean restaurant in Koreatown, Manhattan, New York City, United States.",
       "grade": "A",
       "grade_date": "2026-01-21",
-      "phone": "(646) 701-1556"
+      "phone": "(646) 701-1556",
+      "book": "https://www.sevenrooms.com/explore/joook/reservations/create/search/"
     },
     {
       "name": "Masa",
@@ -2533,7 +2631,8 @@
       "founded": 2004,
       "grade": "A",
       "grade_date": "2025-07-23",
-      "phone": "(212) 823-9828"
+      "phone": "(212) 823-9828",
+      "book": "https://www.exploretock.com/masa"
     },
     {
       "name": "Odo",
@@ -2551,7 +2650,8 @@
       "website": "https://www.odo.nyc/",
       "grade": "A",
       "grade_date": "2026-01-06",
-      "phone": "(917) 579-7290"
+      "phone": "(917) 579-7290",
+      "book": "https://www.exploretock.com/odo-new-york"
     },
     {
       "name": "Saga",
@@ -2568,7 +2668,8 @@
       "blurb": "Saga is a restaurant in New York City located on the 63rd floor at 70 Pine Street in the Financial District.",
       "grade": "A",
       "grade_date": "2024-10-24",
-      "phone": "(212) 339-3963"
+      "phone": "(212) 339-3963",
+      "book": "https://resy.com/cities/new-york-ny/venues/saga-ny"
     },
     {
       "name": "Sushi Noz",
@@ -2586,7 +2687,8 @@
       "website": "https://www.sushinoz.com/",
       "grade": "A",
       "grade_date": "2026-06-01",
-      "phone": "(917) 338-1792"
+      "phone": "(917) 338-1792",
+      "book": "https://www.sevenrooms.com/explore/sushinoznyc/reservations/create/search/"
     },
     {
       "name": "The Modern",
@@ -2603,7 +2705,8 @@
       "blurb": "The Modern is a fine-dining restaurant owned and operated by Danny Meyer 's Union Square Hospitality Group.",
       "grade": "A",
       "grade_date": "2024-07-09",
-      "phone": "(212) 333-1220"
+      "phone": "(212) 333-1220",
+      "book": "https://www.opentable.com/r/the-modern-dining-room"
     },
     {
       "name": "63 Clinton",
@@ -2620,7 +2723,8 @@
       "blurb": "63 Clinton is a restaurant in New York City on the Lower East Side.",
       "grade": "A",
       "grade_date": "2026-03-24",
-      "phone": "(520) 247-9894"
+      "phone": "(520) 247-9894",
+      "book": "https://resy.com/cities/new-york-ny/venues/sixty-three-clinton"
     },
     {
       "name": "Arthur",
@@ -2634,7 +2738,8 @@
         -73.95732
       ],
       "wiki": "Arthur (restaurant)",
-      "blurb": "Arthur, stylized as arthur, is a Michelin-starred French restaurant in Greenpoint, Brooklyn, New York."
+      "blurb": "Arthur, stylized as arthur, is a Michelin-starred French restaurant in Greenpoint, Brooklyn, New York.",
+      "book": "https://resy.com/cities/new-york-ny/venues/arthur-ny"
     },
     {
       "name": "Bar Miller",
@@ -2651,7 +2756,8 @@
       "blurb": "Bar Miller is a Michelin-starred Japanese restaurant located in the neighborhood of Alphabet City across from Tompkins Square Park in New York City.",
       "grade": "A",
       "grade_date": "2025-07-09",
-      "phone": "(347) 909-2698"
+      "phone": "(347) 909-2698",
+      "book": "https://www.opentable.com/restref/client/?rid=1363933&restref=1363933"
     },
     {
       "name": "Bridges",
@@ -2665,7 +2771,8 @@
         -73.99807
       ],
       "wiki": "Bridges (restaurant)",
-      "blurb": "Bridges is a Michelin-starred restaurant located at Chatham Square in the Chinatown neighborhood of Manhattan in New York City."
+      "blurb": "Bridges is a Michelin-starred restaurant located at Chatham Square in the Chinatown neighborhood of Manhattan in New York City.",
+      "book": "https://resy.com/cities/new-york-ny/venues/bridges"
     },
     {
       "name": "bōm",
@@ -2679,7 +2786,8 @@
         -73.99225
       ],
       "wiki": "Bōm (restaurant)",
-      "blurb": "Bōm is a Korean restaurant in the Flatiron District of Manhattan in New York City."
+      "blurb": "Bōm is a Korean restaurant in the Flatiron District of Manhattan in New York City.",
+      "book": "https://www.opentable.com/r/bom-new-york"
     },
     {
       "name": "Café Boulud",
@@ -2697,7 +2805,8 @@
       "founded": 1998,
       "grade": "A",
       "grade_date": "2026-10-27",
-      "phone": "(646) 519-7096"
+      "phone": "(646) 519-7096",
+      "book": "https://resy.com/cities/new-york-ny/venues/cafe-boulud-at-maison-barnes"
     },
     {
       "name": "Casa Mono",
@@ -2714,7 +2823,8 @@
       "blurb": "Casa Mono is a restaurant in New York City in Gramercy Park, Manhattan.",
       "grade": "A",
       "grade_date": "2026-02-25",
-      "phone": "(212) 253-2773"
+      "phone": "(212) 253-2773",
+      "book": "https://www.opentable.com/r/casa-mono-new-york"
     },
     {
       "name": "Corima",
@@ -2731,7 +2841,8 @@
       "blurb": "Corima, or lit.'circle of giving' in Tarahumara, is a Michelin-starred restaurant in New York City, on the border between the Lower East Side and Chinatown serving…",
       "grade": "A",
       "grade_date": "2025-11-06",
-      "phone": "(915) 408-0578"
+      "phone": "(915) 408-0578",
+      "book": "https://resy.com/cities/new-york-ny/venues/corima"
     },
     {
       "name": "Cote",
@@ -2749,7 +2860,8 @@
       "website": "https://www.cotenyc.com",
       "grade": "A",
       "grade_date": "2025-11-26",
-      "phone": "(212) 401-7886"
+      "phone": "(212) 401-7886",
+      "book": "https://resy.com/cities/new-york-ny/venues/cote-nyc"
     },
     {
       "name": "Crown Shy",
@@ -2766,7 +2878,8 @@
       "blurb": "Crown Shy is a restaurant in New York City, New York in the Financial District.",
       "grade": "A",
       "grade_date": "2026-10-27",
-      "phone": "(212) 517-1932"
+      "phone": "(212) 517-1932",
+      "book": "https://resy.com/cities/new-york-ny/venues/crown-shy"
     },
     {
       "name": "Cynthia",
@@ -2780,7 +2893,8 @@
         -74.00304
       ],
       "wiki": "Cynthia (restaurant)",
-      "blurb": "Cynthia is a Michelin-starred restaurant in the West Village in Manhattan, New York City."
+      "blurb": "Cynthia is a Michelin-starred restaurant in the West Village in Manhattan, New York City.",
+      "book": "https://resy.com/cities/new-york-ny/venues/cynthia"
     },
     {
       "name": "Daniel",
@@ -2798,7 +2912,8 @@
       "founded": 1993,
       "grade": "A",
       "grade_date": "2025-05-06",
-      "phone": "(212) 288-0033"
+      "phone": "(212) 288-0033",
+      "book": "https://resy.com/cities/new-york-ny/venues/daniel"
     },
     {
       "name": "Dirt Candy",
@@ -2817,7 +2932,8 @@
       "founded": 2008,
       "grade": "A",
       "grade_date": "2025-11-12",
-      "phone": "(212) 228-7732"
+      "phone": "(212) 228-7732",
+      "book": "https://resy.com/cities/new-york-ny/venues/dirt-candy"
     },
     {
       "name": "Essential by Christophe",
@@ -2834,7 +2950,8 @@
       "blurb": "Essential by Christophe is a French restaurant located in the Upper West Side neighborhood in New York City, United States.",
       "grade": "A",
       "grade_date": "2025-04-09",
-      "phone": "(646) 478-7928"
+      "phone": "(646) 478-7928",
+      "book": "https://www.opentable.com/restref/client/?rid=1296886&restref=1296886"
     },
     {
       "name": "Estela",
@@ -2848,7 +2965,8 @@
         -73.99478
       ],
       "wiki": "Estela (restaurant)",
-      "blurb": "Estela is a restaurant located in Lower Manhattan, New York City."
+      "blurb": "Estela is a restaurant located in Lower Manhattan, New York City.",
+      "book": "https://www.opentable.com/r/estela"
     },
     {
       "name": "Family Meal at Blue Hill",
@@ -2860,7 +2978,8 @@
       "ll": [
         40.73212,
         -73.99961
-      ]
+      ],
+      "book": "https://resy.com/cities/new-york-ny/venues/family-meal-at-blue-hill"
     },
     {
       "name": "Francie",
@@ -2877,7 +2996,8 @@
       "blurb": "Francie is a French and Italian cuisine inspired Michelin-starred restaurant in Williamsburg, Brooklyn, New York.",
       "grade": "A",
       "grade_date": "2026-08-15",
-      "phone": "(718) 218-7572"
+      "phone": "(718) 218-7572",
+      "book": "https://resy.com/cities/new-york-ny/venues/francie"
     },
     {
       "name": "Gramercy Tavern",
@@ -2896,7 +3016,8 @@
       "founded": 1994,
       "grade": "A",
       "grade_date": "2026-02-18",
-      "phone": "(212) 477-0777"
+      "phone": "(212) 477-0777",
+      "book": "https://www.opentable.com/r/gramercy-tavern-reservations-new-york"
     },
     {
       "name": "Huso",
@@ -2913,7 +3034,8 @@
       "blurb": "Huso is a Michelin-starred restaurant located on Greenwich Street in the TriBeCa neighborhood of Lower Manhattan in New York City.",
       "grade": "A",
       "grade_date": "2026-04-23",
-      "phone": "(561) 212-7799"
+      "phone": "(561) 212-7799",
+      "book": "https://resy.com/cities/new-york-ny/venues/huso-nyc"
     },
     {
       "name": "I Cavallini",
@@ -2930,7 +3052,8 @@
       "blurb": "I Cavallini is a Michelin-starred Italian restaurant in New York City.",
       "grade": "A",
       "grade_date": "2026-09-24",
-      "phone": "(501) 804-2840"
+      "phone": "(501) 804-2840",
+      "book": "https://resy.com/cities/new-york-ny/venues/i-cavallini"
     },
     {
       "name": "Jeju Noodle Bar",
@@ -2947,7 +3070,8 @@
       "blurb": "Jeju Noodle Bar is a Korean restaurant in New York City.",
       "grade": "A",
       "grade_date": "2026-03-19",
-      "phone": "(646) 666-0947"
+      "phone": "(646) 666-0947",
+      "book": "https://resy.com/cities/new-york-ny/venues/jeju-noodle-bar"
     },
     {
       "name": "Jua",
@@ -2964,7 +3088,8 @@
       "blurb": "Jua is a Korean restaurant in the Flatiron District of Manhattan in New York City.",
       "grade": "A",
       "grade_date": "2026-05-12",
-      "phone": "(646) 590-5982"
+      "phone": "(646) 590-5982",
+      "book": "https://resy.com/cities/new-york-ny/venues/jua"
     },
     {
       "name": "Jōji",
@@ -2981,7 +3106,8 @@
       "blurb": "Jōji is a Michelin-starred Japanese restaurant in New York City.",
       "grade": "A",
       "grade_date": "2025-06-18",
-      "phone": "(212) 597-9025"
+      "phone": "(212) 597-9025",
+      "book": "https://resy.com/cities/new-york-ny/venues/joji"
     },
     {
       "name": "Kochi",
@@ -2995,7 +3121,8 @@
         -73.99343
       ],
       "wiki": "Kochi (restaurant)",
-      "blurb": "Kochi (Korean: 꼬치) is a Korean restaurant in New York City located in Hell's Kitchen."
+      "blurb": "Kochi (Korean: 꼬치) is a Korean restaurant in New York City located in Hell's Kitchen.",
+      "book": "https://www.opentable.com/r/kochi-reservations-new-york"
     },
     {
       "name": "Kosaka",
@@ -3013,7 +3140,8 @@
       "website": "https://www.kosakanyc.com/",
       "grade": "A",
       "grade_date": "2026-01-20",
-      "phone": "(212) 727-1709"
+      "phone": "(212) 727-1709",
+      "book": "https://www.opentable.com/r/kosaka-reservations-new-york-city"
     },
     {
       "name": "L'Abeille",
@@ -3031,7 +3159,8 @@
       "website": "https://www.labeille.nyc/menus",
       "grade": "A",
       "grade_date": "2025-07-23",
-      "phone": "(212) 542-3898"
+      "phone": "(212) 542-3898",
+      "book": "https://www.opentable.com/restref/client/?rid=1238458&restref=1238458"
     },
     {
       "name": "Le Pavillon",
@@ -3049,7 +3178,8 @@
       "website": "https://lepavillonnyc.com/",
       "grade": "A",
       "grade_date": "2026-05-28",
-      "phone": "(646) 519-7096"
+      "phone": "(646) 519-7096",
+      "book": "https://resy.com/cities/new-york-ny/venues/le-pavillon"
     },
     {
       "name": "Manhatta",
@@ -3066,7 +3196,8 @@
       "blurb": "Manhatta is a Michelin-starred restaurant in New York City, located on the 60th floor of 28 Liberty Street in the Financial District of Manhattan.",
       "grade": "A",
       "grade_date": "2026-08-25",
-      "phone": "(212) 230-5788"
+      "phone": "(212) 230-5788",
+      "book": "https://www.opentable.com/r/manhatta-new-york"
     },
     {
       "name": "Mari",
@@ -3083,7 +3214,8 @@
       "blurb": "Mari is a Korean restaurant in New York City.",
       "grade": "A",
       "grade_date": "2024-10-09",
-      "phone": "(201) 674-1349"
+      "phone": "(201) 674-1349",
+      "book": "https://www.opentable.com/r/mari-reservations-new-york"
     },
     {
       "name": "Meju",
@@ -3100,7 +3232,8 @@
       "blurb": "Meju is a Korean restaurant in Long Island City, Queens, New York.",
       "grade": "A",
       "grade_date": "2025-12-22",
-      "phone": "(718) 806-1636"
+      "phone": "(718) 806-1636",
+      "book": "https://resy.com/cities/new-york-ny/venues/meju"
     },
     {
       "name": "Muku",
@@ -3114,7 +3247,8 @@
         -74.01009
       ],
       "wiki": "Muku (restaurant)",
-      "blurb": "Muku is a Michelin-starred restaurant located on Greenwich Street in the TriBeCa neighborhood of Lower Manhattan in New York City."
+      "blurb": "Muku is a Michelin-starred restaurant located on Greenwich Street in the TriBeCa neighborhood of Lower Manhattan in New York City.",
+      "book": "https://www.opentable.com/restref/client/?rid=1311958&restref=1311958"
     },
     {
       "name": "Noda",
@@ -3132,7 +3266,8 @@
       "website": "https://www.noda.nyc/",
       "grade": "A",
       "grade_date": "2025-01-30",
-      "phone": "(212) 481-2432"
+      "phone": "(212) 481-2432",
+      "book": "https://www.exploretock.com/noda-nyc"
     },
     {
       "name": "Noksu",
@@ -3149,7 +3284,8 @@
       "blurb": "Nōksu, or Noksu, is a Korean restaurant in New York City associated with the Martinique Hotel by Hilton.",
       "grade": "A",
       "grade_date": "2025-11-12",
-      "phone": "(646) 657-8420"
+      "phone": "(646) 657-8420",
+      "book": "https://resy.com/cities/new-york-ny/venues/noksu"
     },
     {
       "name": "Noz 17",
@@ -3166,7 +3302,8 @@
       "blurb": "Noz 17 is a Japanese restaurant in New York City.",
       "grade": "A",
       "grade_date": "2025-12-02",
-      "phone": "(646) 549-0684"
+      "phone": "(646) 549-0684",
+      "book": "https://www.sevenrooms.com/explore/noz17/reservations/create/search/"
     },
     {
       "name": "Oiji Mi",
@@ -3183,7 +3320,8 @@
       "blurb": "Oiji Mi is a Korean restaurant in the Flatiron District of Manhattan in New York City.",
       "grade": "A",
       "grade_date": "2026-07-22",
-      "phone": "(212) 256-1259"
+      "phone": "(212) 256-1259",
+      "book": "https://resy.com/cities/new-york-ny/venues/oiji-mi"
     },
     {
       "name": "Or'esh",
@@ -3200,7 +3338,8 @@
       "blurb": "Or'esh is a Michelin-starred Mediterranean restaurant in Soho, Manhattan, New York City.",
       "grade": "A",
       "grade_date": "2026-06-30",
-      "phone": "(212) 292-8999"
+      "phone": "(212) 292-8999",
+      "book": "https://www.sevenrooms.com/explore/450wbroadway/reservations/create/search/"
     },
     {
       "name": "Oxomoco",
@@ -3217,7 +3356,8 @@
       "blurb": "Oxomoco is a Mexican restaurant in New York City.",
       "grade": "A",
       "grade_date": "2026-12-16",
-      "phone": "(646) 688-4180"
+      "phone": "(646) 688-4180",
+      "book": "https://resy.com/cities/new-york-ny/venues/oxomoco"
     },
     {
       "name": "Restaurant Yuu",
@@ -3234,7 +3374,8 @@
       "blurb": "Restaurant Yuu is a restaurant in Brooklyn, New York.",
       "grade": "A",
       "grade_date": "2025-11-01",
-      "phone": "(347) 422-0270"
+      "phone": "(347) 422-0270",
+      "book": "https://www.exploretock.com/restaurant-yuu-brooklyn"
     },
     {
       "name": "Rezdôra",
@@ -3252,7 +3393,8 @@
       "website": "https://www.rezdora.nyc/",
       "grade": "A",
       "grade_date": "2026-11-10",
-      "phone": "(646) 692-9090"
+      "phone": "(646) 692-9090",
+      "book": "https://www.rezdora.nyc/"
     },
     {
       "name": "Semma",
@@ -3269,7 +3411,8 @@
       "blurb": "Semma is an Indian restaurant in New York City specializing in South Indian cuisine.",
       "grade": "B",
       "grade_date": "2024-02-20",
-      "phone": "(212) 373-8900"
+      "phone": "(212) 373-8900",
+      "book": "https://www.sevenrooms.com/explore/semma/reservations/create/search/"
     },
     {
       "name": "Shota Omakase",
@@ -3283,7 +3426,8 @@
         -73.96662
       ],
       "wiki": "Shota Omakase",
-      "blurb": "Shota Omakase is a Michelin-starred Japanese restaurant in Brooklyn, New York, United States."
+      "blurb": "Shota Omakase is a Michelin-starred Japanese restaurant in Brooklyn, New York, United States.",
+      "book": "https://resy.com/cities/new-york-ny/venues/shota-omakase"
     },
     {
       "name": "Sushi Nakazawa",
@@ -3302,7 +3446,8 @@
       "founded": 2013,
       "grade": "A",
       "grade_date": "2025-11-07",
-      "phone": "(212) 924-2212"
+      "phone": "(212) 924-2212",
+      "book": "https://resy.com/cities/new-york-ny/venues/sushi-nakazawa"
     },
     {
       "name": "Tempura Matsui",
@@ -3320,7 +3465,8 @@
       "website": "https://www.tempuramatsui.com/",
       "grade": "A",
       "grade_date": "2026-10-27",
-      "phone": "(212) 986-8885"
+      "phone": "(212) 986-8885",
+      "book": "https://www.opentable.com/restref/client/?rid=172303&restref=172303"
     },
     {
       "name": "The Four Horsemen",
@@ -3337,7 +3483,8 @@
       "blurb": "The Four Horsemen is a restaurant and wine bar in the Williamsburg neighborhood of Brooklyn.",
       "grade": "A",
       "grade_date": "2026-09-23",
-      "phone": "(718) 599-4900"
+      "phone": "(718) 599-4900",
+      "book": "https://resy.com/cities/new-york-ny/venues/the-four-horsemen"
     },
     {
       "name": "Torien",
@@ -3355,7 +3502,8 @@
       "website": "https://torien-nyc.com/",
       "grade": "A",
       "grade_date": "2026-09-10",
-      "phone": "(646) 669-9946"
+      "phone": "(646) 669-9946",
+      "book": "https://resy.com/cities/new-york-ny/venues/torien"
     },
     {
       "name": "Torrisi",
@@ -3372,7 +3520,8 @@
       "blurb": "Torrisi is an Italian restaurant located in the Puck Building in New York City in the neighborhood of Nolita opened by Major Food Group nearby their old first…",
       "grade": "A",
       "grade_date": "2025-07-09",
-      "phone": "(212) 254-3000"
+      "phone": "(212) 254-3000",
+      "book": "https://resy.com/cities/new-york-ny/venues/torrisi"
     },
     {
       "name": "Tsukimi",
@@ -3389,7 +3538,8 @@
       "blurb": "Tsukimi is a Michelin-starred Japanese restaurant in the East Village neighborhood of Manhattan in New York City.",
       "grade": "A",
       "grade_date": "2025-08-06",
-      "phone": "(646) 369-4464"
+      "phone": "(646) 369-4464",
+      "book": "https://www.exploretock.com/tsukimi"
     },
     {
       "name": "Yamada",
@@ -3406,7 +3556,8 @@
       "blurb": "Yamada is a Michelin-starred Japanese restaurant in the Chinatown neighborhood of Manhattan in New York City.",
       "grade": "A",
       "grade_date": "2025-12-10",
-      "phone": "(212) 941-8000"
+      "phone": "(212) 941-8000",
+      "book": "https://resy.com/cities/new-york-ny/venues/yamada"
     },
     {
       "name": "Yingtao",
@@ -3423,7 +3574,8 @@
       "blurb": "Yingtao is a Michelin-starred Chinese restaurant in New York City.",
       "grade": "A",
       "grade_date": "2025-03-12",
-      "phone": "(914) 496-5055"
+      "phone": "(914) 496-5055",
+      "book": "https://resy.com/cities/new-york-ny/venues/yingtao"
     },
     {
       "name": "Yoshino",
@@ -3441,7 +3593,8 @@
       "website": "https://www.yoshinonewyork.com/",
       "grade": "A",
       "grade_date": "2024-06-18",
-      "phone": "(917) 444-1988"
+      "phone": "(917) 444-1988",
+      "book": "https://www.exploretock.com/yoshinonewyork"
     },
     {
       "name": "Yūgin",
@@ -3453,7 +3606,8 @@
       "ll": [
         40.76354,
         -73.97225
-      ]
+      ],
+      "book": "https://www.exploretock.com/yugin"
     }
   ],
   "past_starred": [
@@ -3476,7 +3630,8 @@
       "grade_date": "2026-06-30",
       "phone": "(212) 613-8660",
       "wiki": "Ai Fiori",
-      "blurb": "Ai Fiori is a restaurant in New York City."
+      "blurb": "Ai Fiori is a restaurant in New York City.",
+      "book": "https://www.sevenrooms.com/explore/aifiori/reservations/create/search/"
     },
     {
       "year": 2021,
@@ -3498,7 +3653,8 @@
       "stars": 1,
       "grade": "B",
       "grade_date": "2025-09-24",
-      "phone": "(914) 261-4113"
+      "phone": "(914) 261-4113",
+      "book": "https://resy.com/cities/new-york-ny/venues/carbone"
     },
     {
       "year": 2022,
@@ -3520,7 +3676,8 @@
       "grade_date": "2026-04-23",
       "phone": "(347) 448-6040",
       "wiki": "Casa Enrique",
-      "blurb": "Casa Enrique is a Mexican restaurant in New York City, New York."
+      "blurb": "Casa Enrique is a Mexican restaurant in New York City, New York.",
+      "book": "https://resy.com/cities/new-york-ny/venues/casa-enrique"
     },
     {
       "year": 2023,
@@ -3543,7 +3700,8 @@
       "grade_date": "2026-05-21",
       "phone": "(212) 980-5908",
       "wiki": "Caviar Russe",
-      "blurb": "Caviar Russe is a restaurant in New York City."
+      "blurb": "Caviar Russe is a restaurant in New York City.",
+      "book": "https://www.opentable.com/r/caviar-russe-new-york"
     },
     {
       "year": 2022,
@@ -3565,7 +3723,8 @@
       "grade_date": "2026-10-15",
       "phone": "(212) 889-8884",
       "wiki": "Don Angie",
-      "blurb": "Don Angie is a restaurant in New York City's West Village, in the U.S. state of New York."
+      "blurb": "Don Angie is a restaurant in New York City's West Village, in the U.S. state of New York.",
+      "book": "https://www.opentable.com/r/don-angie-reservations-new-york"
     },
     {
       "year": 2025,
@@ -3589,7 +3748,8 @@
       "grade_date": "2025-11-20",
       "phone": "(646) 649-3415",
       "wiki": "Icca",
-      "blurb": "Icca is a Japanese restaurant in New York City."
+      "blurb": "Icca is a Japanese restaurant in New York City.",
+      "book": "https://www.exploretock.com/icca"
     },
     {
       "year": 2022,
@@ -3611,7 +3771,8 @@
       "grade_date": "2026-06-09",
       "phone": "(212) 777-5266",
       "wiki": "Kanoyama",
-      "blurb": "Kanoyama is a Japanese restaurant in New York City's East Village, in the U.S. state of New York."
+      "blurb": "Kanoyama is a Japanese restaurant in New York City's East Village, in the U.S. state of New York.",
+      "book": "https://resy.com/cities/new-york-ny/venues/kanoyama"
     },
     {
       "year": 2025,
@@ -3633,7 +3794,8 @@
       ],
       "stars": 1,
       "wiki": "Le Coucou",
-      "blurb": "Le Coucou is a French restaurant in the 11 Howard hotel in New York City."
+      "blurb": "Le Coucou is a French restaurant in the 11 Howard hotel in New York City.",
+      "book": "https://resy.com/cities/new-york-ny/venues/le-coucou"
     },
     {
       "year": 2023,
@@ -3653,7 +3815,8 @@
       ],
       "stars": 1,
       "wiki": "Le Jardinier",
-      "blurb": "Le Jardinier is a French nouvelle cuisine restaurant in Midtown Manhattan, New York City."
+      "blurb": "Le Jardinier is a French nouvelle cuisine restaurant in Midtown Manhattan, New York City.",
+      "book": "https://www.sevenrooms.com/explore/lejardiniernyc/reservations/create/search/"
     },
     {
       "year": 2021,
@@ -3674,7 +3837,8 @@
       "grade_date": "2025-12-23",
       "phone": "(212) 582-5100",
       "wiki": "Marea (restaurant)",
-      "blurb": "Marea is an Italian and seafood restaurant at 240 Central Park South, on Columbus Circle in Manhattan, New York City, which opened in May 2009."
+      "blurb": "Marea is an Italian and seafood restaurant at 240 Central Park South, on Columbus Circle in Manhattan, New York City, which opened in May 2009.",
+      "book": "https://www.sevenrooms.com/explore/marea/reservations/create/search/"
     },
     {
       "year": 2021,
@@ -3695,7 +3859,8 @@
       "grade_date": "2025-11-01",
       "phone": "(718) 384-0673",
       "wiki": "Meadowsweet (restaurant)",
-      "blurb": "Meadowsweet is a restaurant in the Williamsburg neighborhood of Brooklyn in New York City."
+      "blurb": "Meadowsweet is a restaurant in the Williamsburg neighborhood of Brooklyn in New York City.",
+      "book": "https://resy.com/cities/new-york-ny/venues/meadowsweet"
     },
     {
       "year": 2024,
@@ -3718,7 +3883,8 @@
       "grade_date": "2024-10-24",
       "phone": "(646) 398-7679",
       "wiki": "One White Street",
-      "blurb": "One White Street is a restaurant in New York City."
+      "blurb": "One White Street is a restaurant in New York City.",
+      "book": "https://resy.com/cities/new-york-ny/venues/one-white-street"
     },
     {
       "year": 2021,
@@ -3742,7 +3908,8 @@
       "stars": 1,
       "grade": "A",
       "grade_date": "2026-04-06",
-      "phone": "(718) 387-7400"
+      "phone": "(718) 387-7400",
+      "book": "https://resy.com/cities/new-york-ny/venues/peter-luger-steak-house"
     },
     {
       "year": 2024,
@@ -3762,7 +3929,8 @@
       ],
       "stars": 1,
       "wiki": "Red Paper Clip",
-      "blurb": "Red Paper Clip is a Michelin-rated restaurant in New York City in the West Village."
+      "blurb": "Red Paper Clip is a Michelin-rated restaurant in New York City in the West Village.",
+      "book": "https://resy.com/cities/new-york-ny/venues/red-paper-clip"
     },
     {
       "year": 2025,
@@ -3785,7 +3953,8 @@
       "grade_date": "2023-06-28",
       "phone": "(646) 438-9815",
       "wiki": "Shmoné",
-      "blurb": "Shmoné, meaning 8 in Hebrew, is a fine dining Israeli and Middle Eastern restaurant in the Greenwich Village neighborhood of New York City."
+      "blurb": "Shmoné, meaning 8 in Hebrew, is a fine dining Israeli and Middle Eastern restaurant in the Greenwich Village neighborhood of New York City.",
+      "book": "https://resy.com/cities/new-york-ny/venues/shmone"
     },
     {
       "year": 2024,
@@ -3809,7 +3978,8 @@
       "grade_date": "2026-01-21",
       "phone": "(212) 986-2800",
       "wiki": "Sushi Amane",
-      "blurb": "Sushi Amane is a Japanese restaurant in New York City."
+      "blurb": "Sushi Amane is a Japanese restaurant in New York City.",
+      "book": "https://resy.com/cities/new-york-ny/venues/sushi-amane-fly"
     },
     {
       "year": 2023,
@@ -3832,7 +4002,8 @@
       "grade_date": "2025-07-10",
       "phone": "(212) 972-1001",
       "wiki": "Sushi Yasuda",
-      "blurb": "Sushi Yasuda is a Japanese sushi restaurant located at 204 East 43rd Street (between Second Avenue and Third Avenue) in the Midtown East area of Manhattan, New…"
+      "blurb": "Sushi Yasuda is a Japanese sushi restaurant located at 204 East 43rd Street (between Second Avenue and Third Avenue) in the Midtown East area of Manhattan, New…",
+      "book": "https://resy.com/cities/new-york-ny/venues/sushi-yasuda"
     },
     {
       "year": 2021,
@@ -3853,7 +4024,8 @@
       "grade_date": "2026-01-09",
       "phone": "(212) 413-4300",
       "wiki": "The Clocktower (restaurant)",
-      "blurb": "The Clocktower is an English cuisine restaurant at the Metropolitan Life Insurance Company Tower in the Flatiron District of Manhattan, New York City, United States."
+      "blurb": "The Clocktower is an English cuisine restaurant at the Metropolitan Life Insurance Company Tower in the Flatiron District of Manhattan, New York City, United States.",
+      "book": "https://resy.com/cities/new-york-ny/venues/the-clocktower"
     },
     {
       "year": 2024,
@@ -3877,7 +4049,8 @@
       "grade_date": "2025-11-05",
       "phone": "(212) 219-0764",
       "wiki": "The Musket Room",
-      "blurb": "The Musket Room is a restaurant in New York City."
+      "blurb": "The Musket Room is a restaurant in New York City.",
+      "book": "https://resy.com/cities/new-york-ny/venues/the-musket-room"
     },
     {
       "year": 2022,
@@ -3899,7 +4072,8 @@
       "grade": "A",
       "grade_date": "2026-09-19",
       "phone": "(718) 522-5200",
-      "blurb": "The River Café is an American cuisine restaurant located on a former coffee barge in the East River under the Brooklyn Bridge in Brooklyn, New York, United States."
+      "blurb": "The River Café is an American cuisine restaurant located on a former coffee barge in the East River under the Brooklyn Bridge in Brooklyn, New York, United States.",
+      "book": "https://www.opentable.com/restref/client/?rid=820&restref=820"
     },
     {
       "year": 2025,
@@ -3924,7 +4098,8 @@
       "grade_date": "2025-11-05",
       "phone": "(646) 833-7811",
       "wiki": "Tuome (restaurant)",
-      "blurb": "Tuome is a restaurant in the East Village neighborhood of Manhattan within Alphabet City in New York City."
+      "blurb": "Tuome is a restaurant in the East Village neighborhood of Manhattan within Alphabet City in New York City.",
+      "book": "https://resy.com/cities/new-york-ny/venues/tuome"
     },
     {
       "year": 2021,
@@ -3942,7 +4117,8 @@
       ],
       "stars": 1,
       "wiki": "Wallsé",
-      "blurb": "Wallsé is a restaurant in New York City."
+      "blurb": "Wallsé is a restaurant in New York City.",
+      "book": "https://resy.com/cities/new-york-ny/venues/wallse"
     }
   ],
   "famous": [
@@ -3996,7 +4172,8 @@
       "blurb": "Fraunces Tavern is a museum, bar and restaurant in New York City, situated at 54 Pearl Street at the corner of Pearl and Broad Streets in the Financial District of…",
       "grade": "A",
       "grade_date": "2026-05-05",
-      "phone": "(212) 968-1776"
+      "phone": "(212) 968-1776",
+      "book": "https://www.opentable.com/restref/client/?rid=45523&restref=45523"
     },
     {
       "name": "Rao's",
@@ -4050,7 +4227,8 @@
       "wiki": "Tavern on the Green",
       "blurb": "Tavern on the Green is an American cuisine restaurant in Central Park in Manhattan, New York City, near the intersection of Central Park West and West 66th Street…",
       "website": "https://www.tavernonthegreen.com/",
-      "founded": 1934
+      "founded": 1934,
+      "book": "https://www.opentable.com/restref/client/?rid=118102&restref=118102"
     },
     {
       "name": "McSorley's Old Ale House",
@@ -4124,7 +4302,8 @@
       "founded": 1966,
       "grade": "A",
       "grade_date": "2026-04-14",
-      "phone": "(212) 687-4855"
+      "phone": "(212) 687-4855",
+      "book": "https://www.opentable.com/sparks-steak-house"
     },
     {
       "name": "Gray's Papaya",
@@ -4162,7 +4341,8 @@
       "founded": 1927,
       "grade": "A",
       "grade_date": "2026-11-24",
-      "phone": "(212) 581-7100"
+      "phone": "(212) 581-7100",
+      "book": "https://www.opentable.com/restref/client/?rid=7626&restref=7626"
     },
     {
       "name": "Sardi's",
@@ -4200,7 +4380,8 @@
       "founded": 1997,
       "grade": "A",
       "grade_date": "2026-11-10",
-      "phone": "(212) 965-1414"
+      "phone": "(212) 965-1414",
+      "book": "https://resy.com/cities/new-york-ny/venues/balthazar-nyc"
     },
     {
       "name": "Keens Steakhouse",
@@ -4238,7 +4419,8 @@
       "founded": 1954,
       "grade": "A",
       "grade_date": "2026-03-24",
-      "phone": "(442) 400-4100"
+      "phone": "(442) 400-4100",
+      "book": "https://resy.com/cities/new-york-ny/venues/serendipity-3"
     },
     {
       "name": "Joe's Pizza",
@@ -4383,7 +4565,8 @@
       "founded": 1884,
       "grade": "A",
       "grade_date": "2026-05-14",
-      "phone": "(212) 317-1616"
+      "phone": "(212) 317-1616",
+      "book": "https://resy.com/cities/new-york-ny/venues/p-j-clarkes-third-avenue"
     },
     {
       "name": "The Odeon",
@@ -4401,7 +4584,8 @@
       "website": "https://theodeonrestaurant.com",
       "grade": "A",
       "grade_date": "2026-07-24",
-      "phone": "(212) 233-0507"
+      "phone": "(212) 233-0507",
+      "book": "https://www.opentable.com/restref/client/?rid=2221&restref=2221"
     },
     {
       "name": "2nd Ave Deli",
@@ -4437,7 +4621,8 @@
       "blurb": "Butter is a restaurant owned by Alex Guarnaschelli and is located in Midtown Manhattan.",
       "grade": "A",
       "grade_date": "2025-09-10",
-      "phone": "(646) 719-1364"
+      "phone": "(646) 719-1364",
+      "book": "https://www.opentable.com/restref/client/?rid=112261&restref=112261"
     },
     {
       "name": "Junior's",
@@ -4474,7 +4659,8 @@
       "website": "https://dimesnyc.com/",
       "grade": "A",
       "grade_date": "2026-11-24",
-      "phone": "(212) 925-1300"
+      "phone": "(212) 925-1300",
+      "book": "https://www.opentable.com/r/dimes-reservations-new-york-2"
     }
   ]
 }
