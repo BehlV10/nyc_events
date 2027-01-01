@@ -39,6 +39,10 @@
     "checked": "2026-12-30",
     "image": ""
   },
+  "https://brooklyn.brooklynbowl.com/events/detail/open-for-bowling-75": {
+    "checked": "2027-01-01",
+    "image": ""
+  },
   "https://brooklynflea.com/": {
     "checked": "2026-12-04",
     "image": "http://static1.squarespace.com/static/678036e38743f46943278731/t/67a93c4a2028860f5448a639/1739144266145/BK+Logo.png?format=1500w"
@@ -266,6 +270,10 @@
   "https://kyd.to/86ZZ4gyQ": {
     "checked": "2026-12-18",
     "image": "https://kydlabs.imgix.net/s/EVbea189aa-ee3f-4fbc-bc3e-e2347353f654/5e175e11-a1fd-4f0f-a2ba-54ef8e32b12b.jpeg?auto=format,compress&q=40&h=1080"
+  },
+  "https://kyd.to/EQbxTtGd": {
+    "checked": "2027-01-01",
+    "image": "https://kydlabs.imgix.net/s/EV97b98fde-4fe4-447a-99ee-882eb54431aa/85d7dbec-4666-485e-900b-0160a4a9c663.png?auto=format,compress&q=40&h=1080"
   },
   "https://kyd.to/h6c1m2TB": {
     "checked": "2026-12-13",
@@ -1175,6 +1183,18 @@
     "checked": "2027-01-01",
     "image": ""
   },
+  "https://www.carnegiehall.org/Calendar/2027/01/12/On-the-Town-in-Concert-0700PM": {
+    "checked": "2027-01-01",
+    "image": ""
+  },
+  "https://www.carnegiehall.org/Calendar/2027/01/12/SongStudio-Mary-Testa-Master-Class-0600PM": {
+    "checked": "2027-01-01",
+    "image": ""
+  },
+  "https://www.carnegiehall.org/Calendar/2027/01/21/The-Met-Orchestra-Chamber-Ensemble-0730PM": {
+    "checked": "2027-01-01",
+    "image": ""
+  },
   "https://www.carnegiehall.org/calendar": {
     "checked": "2026-12-10",
     "image": "https://carnegiehall.imgix.net:443/-/media/CarnegieHall/Images/Visit/Neighborhood-Guide/Carnegie-Hall-night-exterior-Updated-21-22.jpg?fit=crop&crop=faces&w=1200&h=630"
@@ -1221,6 +1241,30 @@
   },
   "https://www.freddysbar.com/events/a-celebration-of-james-browns-legacy-featuring-fred-thomas-a-freddys-christmas-special": {
     "checked": "2026-12-25",
+    "image": ""
+  },
+  "https://www.frick.org/calendar?trumbaEmbed=view%3Devent%26eventid%3D206958402": {
+    "checked": "2027-01-01",
+    "image": ""
+  },
+  "https://www.frick.org/calendar?trumbaEmbed=view%3Devent%26eventid%3D207226707": {
+    "checked": "2027-01-01",
+    "image": ""
+  },
+  "https://www.frick.org/calendar?trumbaEmbed=view%3Devent%26eventid%3D208957206": {
+    "checked": "2027-01-01",
+    "image": ""
+  },
+  "https://www.frick.org/calendar?trumbaEmbed=view%3Devent%26eventid%3D208965726": {
+    "checked": "2027-01-01",
+    "image": ""
+  },
+  "https://www.frick.org/calendar?trumbaEmbed=view%3Devent%26eventid%3D209421860": {
+    "checked": "2027-01-01",
+    "image": ""
+  },
+  "https://www.frick.org/calendar?trumbaEmbed=view%3Devent%26eventid%3D215328630": {
+    "checked": "2027-01-01",
     "image": ""
   },
   "https://www.google.com/search?q=Fatherland+Film+Society+of+Lincoln+Center+NYC": {
@@ -1658,6 +1702,10 @@
   "https://www.viewcy.com/event/the_5th_annual_medre": {
     "checked": "2026-12-26",
     "image": "https://www.viewcy.com/api/og/event/the_5th_annual_medre?v=snkmqp"
+  },
+  "https://www.viewcy.com/event/the_cody_sisters": {
+    "checked": "2027-01-01",
+    "image": "https://www.viewcy.com/api/og/event/the_cody_sisters?v=dphd07"
   },
   "https://www.viewcy.com/event/the_end_fxs": {
     "checked": "2026-12-29",
