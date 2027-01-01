@@ -1,4 +1,4 @@
-"""Check ticket availability for the top 20 featured candidates of the next few days.
+"""Check ticket availability for the top 60 featured candidates of the next few days.
 
 Runs near the end of scrape_all() (after eventbrite_check and price enrichment) so that any top
 candidate whose ticket page says sold out is marked `sold_out = True` before the HTML is built:
@@ -17,11 +17,11 @@ from datetime import datetime
 from urllib.parse import urlparse
 
 DAYS = 3            # check today + next 2 days
-TOP = 20            # top candidates per day
+TOP = 60            # top candidates per day (matches best.MARK)
 TTL = 3 * 3600      # re-check a URL after 3 hours
 WORKERS = 6
 TIMEOUT = 10
-BUDGET_SECS = 45
+BUDGET_SECS = 60
 
 _SKIP_HOSTS = (
     "eventbrite.com",   # already checked via Eventbrite's batch API in eventbrite_check.py
