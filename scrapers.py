@@ -22328,6 +22328,9 @@ _ALL_VENUES += [
     {"name": "Gerald W. Lynch Theater (John Jay)", "url": "https://geraldwlynchtheater.com/calendar-events/", "ua": UA_CHROME, "scraper": scrape_jsonld, "default_category": "theater"},
     {"name": "Medgar Evers College Events", "url": "https://www.mec.cuny.edu/wp-json/tribe/events/v1/events?per_page=50", "ua": UA_CHROME, "scraper": scrape_tribe_events_api, "default_category": "community"},
     {"name": "Urbane Arts Club", "url": "https://www.urbanebrooklyn.com/upcoming-events", "ua": UA_CHROME, "scraper": scrape_wix_events, "default_category": "art"},
+    {"name": "Negative Space Cinema", "url": "https://www.negativespacecinema.com", "ua": UA_CHROME, "scraper": scrape_wix_events, "default_category": "film"},
+    {"name": "Jazz WaHi (Washington Heights)", "url": "https://www.jazzwahi.org/events", "ua": UA_CHROME, "scraper": scrape_squarespace_listing, "default_category": "music"},
+    {"name": "The Orchestra Now (Bard)", "url": "https://ton.bard.edu/events/", "ua": UA_CHROME, "scraper": scrape_jsonld, "default_category": "music"},
     {"name": "Bronx Zoo Holiday Lights", "url": "https://bronxzoo.com/holiday-lights", "ua": UA_CHROME, "scraper": scrape_seasonal_nights,
      "default_category": "outdoors",
      "kwargs": {
