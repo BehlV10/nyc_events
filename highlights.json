@@ -13423,5 +13423,581 @@
     "start_date": "2026-12-29",
     "expires": "2026-12-29",
     "note": "A trio blends Peruvian folk with blues and rock."
+  },
+  {
+    "id": "jan04-christmas-spectacular-st",
+    "match": {
+      "name_contains": "christmas spectacular starring the radio city rock",
+      "venue_contains": "radio city music hall"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2027-01-04",
+    "expires": "2027-01-04",
+    "note": "Catch the final day of the 2026–2027 holiday run before the Rockettes hang up their tap shoes until next winter."
+  },
+  {
+    "id": "jan04-the-arctic-in-three-myst",
+    "match": {
+      "name_contains": "the arctic in three mysteries",
+      "venue_contains": "the explorers club"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2027-01-04",
+    "expires": "2027-01-04",
+    "note": "*National Geographic* contributor Neil Shea draws on a decade of northern fieldwork to unpack vanished Greenland Vikings, shifting caribou migrations, and polar wolves inside the storied headquarters."
+  },
+  {
+    "id": "jan04-possible-love-35mm-q-a",
+    "match": {
+      "name_contains": "possible love (35mm, q&a)",
+      "venue_contains": "paris theater"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2027-01-04",
+    "expires": "2027-01-04",
+    "note": "Filmmaker Lee Chang-dong appears in person for a live Q&A alongside a 35mm screening as part of the theater's retrospective of his work."
+  },
+  {
+    "id": "jan04-american-doctor-screenin",
+    "match": {
+      "name_contains": "american doctor",
+      "venue_contains": "scandinavia house"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2027-01-04",
+    "expires": "2027-01-04",
+    "note": "Catch a screening and post-film conversation from the Nordic & Baltic Oscar Contenders series in Murray Hill."
+  },
+  {
+    "id": "jan04-david-yazbek",
+    "match": {
+      "name_contains": "david yazbek",
+      "venue_contains": "feinstein's/54 below"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2027-01-04",
+    "expires": "2027-01-04",
+    "note": "The Tony-winning Broadway composer (*The Band's Visit*, *Dirty Rotten Scoundrels*) takes over the intimate subterranean supper club for a one-night cabaret set."
+  },
+  {
+    "id": "jan04-matthew-broussard-hari-k",
+    "match": {
+      "name_contains": "matthew broussard, hari kondabolu, reg thomas, jes",
+      "venue_contains": "new york comedy club on 4th st"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2027-01-04",
+    "expires": "2027-01-04",
+    "note": "A stacked Monday stand-up bill featuring Hari Kondabolu and Matthew Broussard alongside three sharp NYC club regulars."
+  },
+  {
+    "id": "jan04-meetup-mondays-indie-gam",
+    "match": {
+      "name_contains": "meetup mondays",
+      "venue_contains": "dave & buster's brooklyn - atl"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2027-01-04",
+    "expires": "2027-01-04",
+    "note": "Test unreleased projects from local independent game developers and trade feedback with Brooklyn's gaming community."
+  },
+  {
+    "id": "jan04-biology-on-tap",
+    "match": {
+      "name_contains": "biology on tap",
+      "venue_contains": "pete's candy store"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2027-01-04",
+    "expires": "2027-01-04",
+    "note": "Grab a drink in the back room of Williamsburg's train-car bar for an informal, accessible night of science talks."
+  },
+  {
+    "id": "jan04-yacouba-sissoko-siya",
+    "match": {
+      "name_contains": "yacouba sissoko & siya",
+      "venue_contains": "lunatico"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2027-01-04",
+    "expires": "2027-01-04",
+    "note": "Master Malian kora player Yacouba Sissoko brings West African acoustic grooves to one of Brooklyn's coziest listening rooms."
+  },
+  {
+    "id": "jan04-nyc-ferments-january-mee",
+    "match": {
+      "name_contains": "nyc ferments",
+      "venue_contains": "rockaway brewing company"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2027-01-04",
+    "expires": "2027-01-04",
+    "note": "Swap homemade ferments, cultures, and tips with fellow picklers and brewers over pints in LIC."
+  },
+  {
+    "id": "jan05-chamberfest-2027-master",
+    "match": {
+      "name_contains": "chamberfest 2027 master class",
+      "venue_contains": "the juilliard school"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2027-01-05",
+    "expires": "2027-01-05",
+    "note": "Watch Grammy-winning pianist Emanuel Ax coach Juilliard's top chamber ensembles up close during the school's winter festival."
+  },
+  {
+    "id": "jan05-chasing-antarctica-new-y",
+    "match": {
+      "name_contains": "chasing antarctica",
+      "venue_contains": "the explorers club"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2027-01-05",
+    "expires": "2027-01-05",
+    "note": "See a New York screening of the polar documentary inside the landmark Explorers Club townhouse."
+  },
+  {
+    "id": "jan05-the-new-york-groove-live",
+    "match": {
+      "name_contains": "the new york groove live!",
+      "venue_contains": "caveat"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2027-01-05",
+    "expires": "2027-01-05",
+    "note": "The local newsletter celebrates its one-year anniversary with host Tim Donnelly and panelists Lindsey Adler, Kate Mooney, and David Meyer forecasting NYC news for 2027."
+  },
+  {
+    "id": "jan05-olga-koch-fat-tom-cruise",
+    "match": {
+      "name_contains": "olga koch",
+      "venue_contains": "soho playhouse"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2027-01-05",
+    "expires": "2027-01-05",
+    "note": "The Edinburgh Fringe favorite brings her sharp, high-energy solo comedy show to SoHo for an intimate Tuesday set."
+  },
+  {
+    "id": "jan05-book-of-spells-1-ken-liu",
+    "match": {
+      "name_contains": "book of spells #1",
+      "venue_contains": "house of spells, times square"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2027-01-05",
+    "expires": "2027-01-05",
+    "note": "Three acclaimed speculative fiction writers gather for an evening of readings and conversation in Midtown."
+  },
+  {
+    "id": "jan05-cory-henry-live",
+    "match": {
+      "name_contains": "cory henry",
+      "venue_contains": "the blue note"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2027-01-05",
+    "expires": "2027-01-05",
+    "note": "The virtuoso organist, vocalist, and former Snarky Puppy standout brings his gospel- and funk-infused jazz to the Village."
+  },
+  {
+    "id": "jan05-maris-kreizman-and-rache",
+    "match": {
+      "name_contains": "maris kreizman and rachel syme on lovely me",
+      "venue_contains": "liz's book bar"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2027-01-05",
+    "expires": "2027-01-05",
+    "note": "Cultural critics Maris Kreizman and Rachel Syme dig into the updated biography of *Valley of the Dolls* author Jacqueline Susann at Carroll Gardens' literary wine bar."
+  },
+  {
+    "id": "jan05-mateo-askaripour-pure-ox",
+    "match": {
+      "name_contains": "mateo askaripour",
+      "venue_contains": "books are magic"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2027-01-05",
+    "expires": "2027-01-05",
+    "note": "Bestselling novelist Mateo Askaripour (*Black Buck*) launches his new novel about a Brooklyn sanitation worker chasing a book deal in conversation with Jordan Hernandez."
+  },
+  {
+    "id": "jan05-free-tuesday-yellow-eyes",
+    "match": {
+      "name_contains": "free tuesday",
+      "venue_contains": "union pool"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2027-01-05",
+    "expires": "2027-01-05",
+    "note": "New York black metal mainstays Yellow Eyes headline a free Tuesday night bill in Union Pool's back room."
+  },
+  {
+    "id": "jan05-dungeons-dolls-a-live-d",
+    "match": {
+      "name_contains": "dungeons & dolls",
+      "venue_contains": "the bell house"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2027-01-05",
+    "expires": "2027-01-05",
+    "note": "A comedy cast rolls dice onstage as a misfit group of dolls forced to complete community service in this chaotic live Dungeons & Dragons campaign."
+  },
+  {
+    "id": "jan06-49th-annual-three-kings",
+    "match": {
+      "name_contains": "49th annual three kings day parade and community c",
+      "venue_contains": "el museo del barrio"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2027-01-06",
+    "expires": "2027-01-06",
+    "note": "Celebrate Epiphany with giant puppets, live samba reggae and bomba, real camels marching through El Barrio, and post-parade festivities at the museum."
+  },
+  {
+    "id": "jan06-math-encounters-off-to-t",
+    "match": {
+      "name_contains": "math encounters",
+      "venue_contains": "national museum of mathematics"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2027-01-06",
+    "expires": "2027-01-06",
+    "note": "Math writer Dana Mackenzie breaks down an ancient mathematical puzzle in a free, general-audience afternoon talk."
+  },
+  {
+    "id": "jan06-oscar-shortlisted-nordic",
+    "match": {
+      "name_contains": "oscar shortlisted nordic shorts",
+      "venue_contains": "scandinavia house"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2027-01-06",
+    "expires": "2027-01-06",
+    "note": "Get an early look at this year's Academy Award-shortlisted short films from across the Nordic countries in one evening program."
+  },
+  {
+    "id": "jan06-clement-ghys-narrates-th",
+    "match": {
+      "name_contains": "clément ghys narrates the wild history of 222 bowe",
+      "venue_contains": "new museum"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2027-01-06",
+    "expires": "2027-01-06",
+    "note": "French journalist Clément Ghys recounts the eccentric avant-garde history of the building across the street—once home to Mark Rothko, William Burroughs, and John Giorno."
+  },
+  {
+    "id": "jan06-st-john-s-red-storm-men",
+    "match": {
+      "name_contains": "st. john's red storm men's basketball v. georgetow",
+      "venue_contains": "madison square garden"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2027-01-06",
+    "expires": "2027-01-06",
+    "note": "Rick Pitino's Red Storm renew their classic Big East rivalry against Georgetown on the Garden floor."
+  },
+  {
+    "id": "jan06-phoebe-robinson-monroe-m",
+    "match": {
+      "name_contains": "phoebe robinson, monroe martin, laura sogar",
+      "venue_contains": "new york comedy club upper wes"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2027-01-06",
+    "expires": "2027-01-06",
+    "note": "*2 Dope Queens* co-creator Phoebe Robinson tops a Wednesday night stand-up lineup uptown."
+  },
+  {
+    "id": "jan06-brooklyn-nets-v-utah-jaz",
+    "match": {
+      "name_contains": "brooklyn nets v. utah jazz (noche latina)",
+      "venue_contains": "barclays center"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2027-01-06",
+    "expires": "2027-01-06",
+    "note": "The Nets host the Utah Jazz for a midweek Noche Latina theme night in Brooklyn."
+  },
+  {
+    "id": "jan06-cold-plunge-with-kurt-br",
+    "match": {
+      "name_contains": "cold plunge",
+      "venue_contains": "union hall"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2027-01-06",
+    "expires": "2027-01-06",
+    "note": "Comedian Kurt Braunohler brings his offbeat, absurd stand-up to Park Slope's cozy basement stage."
+  },
+  {
+    "id": "jan06-the-andy-statman-trio",
+    "match": {
+      "name_contains": "the andy statman trio",
+      "venue_contains": "barbès"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2027-01-06",
+    "expires": "2027-01-06",
+    "note": "NEA National Heritage Fellow Andy Statman blends bluegrass mandolin and soulful klezmer clarinet in Barbès's intimate back room."
+  },
+  {
+    "id": "jan06-too-soon-too-late-music",
+    "match": {
+      "name_contains": "too soon/too late",
+      "venue_contains": "the red pavilion"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2027-01-06",
+    "expires": "2027-01-06",
+    "note": "A moody late-night live tribute to the lush, romantic soundtracks of *In the Mood for Love* and *Chungking Express* at Bushwick's neo-noir jazz teahouse."
+  },
+  {
+    "id": "jan06-coyote-vs-acme-with-dave",
+    "match": {
+      "name_contains": "coyote vs. acme",
+      "venue_contains": "museum of the moving image"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2027-01-06",
+    "expires": "2027-01-06",
+    "note": "Catch the live-action/animation hybrid in MoMI's Curators' Choice series, followed by an in-person Q&A with director Dave Green and producer Chris DeFaria."
+  },
+  {
+    "id": "jan06-la-befana-a-celebration",
+    "match": {
+      "name_contains": "la befana",
+      "venue_contains": "casa belvedere"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2027-01-06",
+    "expires": "2027-01-06",
+    "note": "Mark Epiphany with Italian folklore, cultural traditions, and community festivities at Staten Island's historic Italian cultural foundation."
+  },
+  {
+    "id": "jan07-wren-boy-parranda",
+    "match": {
+      "name_contains": "wren boy parranda",
+      "venue_contains": "hispanic society museum & libr"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2027-01-07",
+    "expires": "2027-01-07",
+    "note": "Irish traditional musicians and Puerto Rican parranda performers join forces for a free winter concert blending two house-to-house holiday music traditions."
+  },
+  {
+    "id": "jan07-lecture-blood-art-the-ma",
+    "match": {
+      "name_contains": "lecture",
+      "venue_contains": "the grolier club"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2027-01-07",
+    "expires": "2027-01-07",
+    "note": "Explore the cultural and artistic history of wine in the Middle Ages inside America's oldest bibliophile society."
+  },
+  {
+    "id": "jan07-sara-driver-and-lee-quin",
+    "match": {
+      "name_contains": "sara driver and lee quiñones on the bowery",
+      "venue_contains": "new museum"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2027-01-07",
+    "expires": "2027-01-07",
+    "note": "Filmmaker Sara Driver screens her 1994 short documentary *The Bowery* before joining graffiti legend Lee Quiñones to reflect on downtown life since the 1970s."
+  },
+  {
+    "id": "jan07-new-york-rangers-vs-chic",
+    "match": {
+      "name_contains": "new york rangers vs. chicago blackhawks",
+      "venue_contains": "madison square garden"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2027-01-07",
+    "expires": "2027-01-07",
+    "note": "An Original Six hockey matchup hits the ice at MSG as the Rangers host the Blackhawks."
+  },
+  {
+    "id": "jan07-wynton-marsalis-quintet",
+    "match": {
+      "name_contains": "wynton marsalis quintet",
+      "venue_contains": "rose theater at lincoln center"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2027-01-07",
+    "expires": "2027-01-07",
+    "note": "Wynton Marsalis leads an all-star quintet featuring special guest Branford Marsalis, Marcus Roberts, Reginald Veal, and Jason Marsalis on night one of a three-night run."
+  },
+  {
+    "id": "jan07-mulaney-takes-manhattan",
+    "match": {
+      "name_contains": "mulaney takes manhattan",
+      "venue_contains": "comedy cellar"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2027-01-07",
+    "expires": "2027-01-07",
+    "note": "John Mulaney kicks off his nine-night, nine-venue NYC residency in the tightest room on the itinerary; advance tickets are gone, so brave the standby line early if you want a shot."
+  },
+  {
+    "id": "jan07-roy-wood-jr-cleans-out-h",
+    "match": {
+      "name_contains": "roy wood jr. cleans out his notes app.",
+      "venue_contains": "west side comedy club"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2027-01-07",
+    "expires": "2027-01-07",
+    "note": "The former *Daily Show* correspondent tests fresh, unpolished material straight from his phone in an intimate uptown club set."
+  },
+  {
+    "id": "jan07-emo-revival-twiabp-oso-o",
+    "match": {
+      "name_contains": "emo revival",
+      "venue_contains": "saint vitus"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2027-01-07",
+    "expires": "2027-01-07",
+    "note": "The World Is a Beautiful Place & I Am No Longer Afraid to Die and an acoustic Oso Oso set anchor an emo-revival night with film screenings at the reopened Bushwick space."
+  },
+  {
+    "id": "jan07-new-moon-night-hike",
+    "match": {
+      "name_contains": "new moon night hike",
+      "venue_contains": "shirley chisholm state park - "
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2027-01-07",
+    "expires": "2027-01-07",
+    "note": "Bundle up for a guided after-dark walk under the new moon along Jamaica Bay's waterfront trails."
+  },
+  {
+    "id": "jan07-breakdancers-vs-comedian",
+    "match": {
+      "name_contains": "breakdancers vs comedians",
+      "venue_contains": "littlefield"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2027-01-07",
+    "expires": "2027-01-07",
+    "note": "B-boys and b-girls attempt stand-up while comedians try their hand at dance battles in a delightfully chaotic crossover competition."
+  },
+  {
+    "id": "jan07-mitu-presents-jawa-at-ut",
+    "match": {
+      "name_contains": "mitu presents jawa at utr",
+      "venue_contains": "mitu580"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2027-01-07",
+    "expires": "2027-01-07",
+    "note": "Polish duo Janek Turkowski and Iwona Nowacka bring the U.S. premiere of their documentary-performance installation to Brooklyn for the Under the Radar Festival."
+  },
+  {
+    "id": "jan07-grand-theft-auto-a-conve",
+    "match": {
+      "name_contains": "grand theft auto",
+      "venue_contains": "museum of the moving image"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2027-01-07",
+    "expires": "2027-01-07",
+    "note": "Cinematic director Navid Khonsari reflects on shaping the storytelling of *Grand Theft Auto*, *Max Payne*, and *The Warriors* in a career retrospective talk."
+  },
+  {
+    "id": "jan05-holiday-train-show",
+    "match": {
+      "name_contains": "holiday train show ®",
+      "venue_contains": "new york botanical garden"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2027-01-05",
+    "expires": "2027-01-07",
+    "note": "Model trains run past miniature New York landmarks made from bark, leaves and other plant parts."
+  },
+  {
+    "id": "jan04-winter-lantern-festival",
+    "match": {
+      "name_contains": "winter lantern festival",
+      "venue_contains": "snug harbor"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2027-01-04",
+    "expires": "2027-01-07",
+    "note": "Giant illuminated lantern displays across the grounds."
+  },
+  {
+    "id": "jan05-sekou-mcmiller-friends-p",
+    "match": {
+      "name_contains": "sekou mcmiller & friends",
+      "venue_contains": "the joyce theater"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2027-01-05",
+    "expires": "2027-01-07",
+    "note": "Making its world premiere this opening week, this high-energy dance and live-music show celebrates NYC's legendary Palladium Ballroom and ends with an onstage audience jam session."
+  },
+  {
+    "id": "jan04-44th-annual-wreath-inter",
+    "match": {
+      "name_contains": "44th annual wreath interpretations at the arsenal",
+      "venue_contains": "arsenal"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2027-01-04",
+    "expires": "2027-01-07",
+    "note": "NYC Parks' quirky annual tradition opens its latest run with fine artists and designers reimagining the holiday wreath out of unexpected materials."
   }
 ]
