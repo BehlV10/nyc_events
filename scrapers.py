@@ -20654,7 +20654,7 @@ def scrape_holiday_display(url, ua, name, venue, address, start, end, descriptio
 def scrape_sewing_clubhouse(url, ua):
     """The Sewing Clubhouse (LIC & Brooklyn): Squarespace store JSON where each workshop item
     lists upcoming session dates in its variant attributes (e.g. "Jan 3rd Sun (LIC): 10am-1pm")."""
-    r = requests.get(url, headers={"User-Agent": ua}, timeout=15)
+    r = _SESSION.get(url, headers={"User-Agent": ua}, timeout=15)
     r.raise_for_status()
     data = r.json()
     zone = ZoneInfo("America/New_York")
@@ -20714,7 +20714,7 @@ def scrape_lalalu_nyc(url, ua):
     """LaLaLu NYC (Hamilton Heights / Harlem): WooCommerce Store API events & creative workshops
     with dates embedded in titles (e.g. "Bird in Hand 1.20" or "Dec. 30")."""
     import html as _html
-    r = requests.get(url, headers={"User-Agent": ua}, timeout=15)
+    r = _SESSION.get(url, headers={"User-Agent": ua}, timeout=15)
     r.raise_for_status()
     prods = r.json()
     zone = ZoneInfo("America/New_York")
