@@ -20646,6 +20646,121 @@ def scrape_holiday_display(url, ua, name, venue, address, start, end, descriptio
     return [event]
 
 
+def scrape_sewing_clubhouse(url, ua):
+    """The Sewing Clubhouse (LIC & Brooklyn): Squarespace store JSON where each workshop item
+    lists upcoming session dates in its variant attributes (e.g. "Jan 3rd Sun (LIC): 10am-1pm")."""
+    r = requests.get(url, headers={"User-Agent": ua}, timeout=15)
+    r.raise_for_status()
+    data = r.json()
+    zone = ZoneInfo("America/New_York")
+    today = datetime.now(zone).date()
+    months = {"jan": 1, "feb": 2, "mar": 3, "apr": 4, "may": 5, "jun": 6,
+              "jul": 7, "aug": 8, "sep": 9, "oct": 10, "nov": 11, "dec": 12}
+    out = []
+    for item in (data.get("items") or []):
+        title = (item.get("title") or "").strip()
+        if not title or "gift card" in title.lower() or "certificate" in title.lower():
+            continue
+        full_url = item.get("fullUrl") or ""
+        ev_url = full_url if full_url.startswith("http") else f"https://www.thesewingclubhouse.com{full_url}"
+        sc = item.get("structuredContent") or {}
+        for var in (sc.get("variants") or []):
+            attrs = var.get("attributes") or {}
+            dtext = " ".join(str(v) for v in attrs.values()).strip()
+            if not dtext:
+                continue
+            m = re.search(r"\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+(\d{1,2})", dtext, re.I)
+            if not m:
+                continue
+            mon = months[m.group(1)[:3].lower()]
+            day_num = int(m.group(2))
+            yr = today.year + (1 if mon < today.month - 2 else 0)
+            try:
+                d = date(yr, mon, day_num)
+            except ValueError:
+                continue
+            if d < today or d > today + timedelta(days=90):
+                continue
+            tm = re.search(r"(\d{1,2})(?::(\d{2}))?\s*(am|pm)", dtext, re.I)
+            hr, mn = (10, 0)
+            if tm:
+                hr = int(tm.group(1)) % 12 + (12 if tm.group(3).lower() == "pm" else 0)
+                mn = int(tm.group(2) or 0)
+            is_bk = "brooklyn" in dtext.lower()
+            venue = "The Sewing Clubhouse (Brooklyn)" if is_bk else "The Sewing Clubhouse (LIC)"
+            addr = "Brooklyn, NY" if is_bk else "44-02 23rd St, Long Island City, NY 11101"
+            pm = (var.get("priceMoney") or {}).get("value")
+            price = f"${float(pm):.0f}" if pm else None
+            begin = datetime(d.year, d.month, d.day, hr, mn, tzinfo=zone)
+            out.append({
+                "name": title,
+                "url": ev_url,
+                "venue": venue,
+                "address": addr,
+                "category": "community",
+                "price": price,
+                "description": dtext,
+                "date": begin.astimezone(timezone.utc).isoformat(),
+            })
+    return out
+
+
+def scrape_lalalu_nyc(url, ua):
+    """LaLaLu NYC (Hamilton Heights / Harlem): WooCommerce Store API events & creative workshops
+    with dates embedded in titles (e.g. "Bird in Hand 1.20" or "Dec. 30")."""
+    import html as _html
+    r = requests.get(url, headers={"User-Agent": ua}, timeout=15)
+    r.raise_for_status()
+    prods = r.json()
+    zone = ZoneInfo("America/New_York")
+    today = datetime.now(zone).date()
+    months = {"jan": 1, "feb": 2, "mar": 3, "apr": 4, "may": 5, "jun": 6,
+              "jul": 7, "aug": 8, "sep": 9, "oct": 10, "nov": 11, "dec": 12}
+    out = []
+    for p in prods if isinstance(prods, list) else []:
+        name = _html.unescape((p.get("name") or "").strip())
+        if not name:
+            continue
+        mon = day_num = None
+        m1 = re.search(r"\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+(\d{1,2})\b", name, re.I)
+        m2 = re.search(r"\b(\d{1,2})\.(\d{1,2})\b", name)
+        if m1:
+            mon, day_num = months[m1.group(1)[:3].lower()], int(m1.group(2))
+        elif m2 and 1 <= int(m2.group(1)) <= 12 and 1 <= int(m2.group(2)) <= 31:
+            mon, day_num = int(m2.group(1)), int(m2.group(2))
+        if not (mon and day_num):
+            continue
+        yr = today.year + (1 if mon < today.month - 2 else 0)
+        try:
+            d = date(yr, mon, day_num)
+        except ValueError:
+            continue
+        if d < today or d > today + timedelta(days=90):
+            continue
+        nl = name.lower()
+        if "bird in hand" in nl:
+            venue, addr = "Bird in Hand", "3511 Broadway, New York, NY 10031"
+        elif "buunni" in nl:
+            venue, addr = "Buunni Coffee", "4961 Broadway, New York, NY 10034"
+        else:
+            venue, addr = "LaLaLu NYC", "Hamilton Heights, New York, NY"
+        cents = (p.get("prices") or {}).get("price")
+        price = "Free" if cents == "0" else (f"${int(cents)/100:.0f}" if str(cents or "").isdigit() else None)
+        begin = datetime(d.year, d.month, d.day, 18, 0, tzinfo=zone)
+        out.append({
+            "name": name,
+            "url": p.get("permalink") or url,
+            "venue": venue,
+            "address": addr,
+            "category": "art",
+            "price": price,
+            "description": "Creative workshop hosted by LaLaLu NYC.",
+            "date": begin.astimezone(timezone.utc).isoformat(),
+            "_time_unknown": True,
+        })
+    return out
+
+
 def scrape_seasonal_nights(url, ua, name, venue, address, start, end, description, open_time=None,
                            close_time=None, closed=(), weekdays=None, price=None, category="outdoors",
                            lat=None, lng=None, tz="America/New_York", days=45):
@@ -22331,6 +22446,37 @@ _ALL_VENUES += [
     {"name": "Negative Space Cinema", "url": "https://www.negativespacecinema.com", "ua": UA_CHROME, "scraper": scrape_wix_events, "default_category": "film"},
     {"name": "Jazz WaHi (Washington Heights)", "url": "https://www.jazzwahi.org/events", "ua": UA_CHROME, "scraper": scrape_squarespace_listing, "default_category": "music"},
     {"name": "The Orchestra Now (Bard)", "url": "https://ton.bard.edu/events/", "ua": UA_CHROME, "scraper": scrape_jsonld, "default_category": "music"},
+    {"name": "The Sewing Clubhouse (LIC & Brooklyn)", "url": "https://www.thesewingclubhouse.com/adult-classesworkshops?format=json", "ua": UA_CHROME, "scraper": scrape_sewing_clubhouse, "default_category": "community"},
+    {"name": "LaLaLu NYC (Hamilton Heights)", "url": "https://lalalunyc.com/wp-json/wc/store/v1/products?category=432&per_page=30", "ua": UA_CHROME, "scraper": scrape_lalalu_nyc, "default_category": "art"},
+    {"name": "Arcadia Weekly Mario Kart Tournament", "url": "https://www.instagram.com/arcadiabarnyc/", "ua": UA_CHROME, "scraper": scrape_seasonal_nights,
+     "default_category": "community",
+     "kwargs": {
+         "name": "Weekly Mario Kart Tournament",
+         "venue": "Arcadia Bar & Kitchen",
+         "address": "31-01 31st St, Astoria, NY 11106",
+         "start": "2027-01-01",
+         "end": "2027-12-31",
+         "open_time": "21:00",
+         "weekdays": (1,),
+         "price": "Free",
+         "category": "community",
+         "description": "Weekly Tuesday night Mario Kart tournament in Astoria with a gift card prize for the winner. Check @arcadiabarnyc on Instagram for latest schedule.",
+     }},
+    {"name": "Brooklyn Kung Fu Free Saturday Class", "url": "https://brooklynkungfu.com/", "ua": UA_CHROME, "scraper": scrape_seasonal_nights,
+     "default_category": "community",
+     "kwargs": {
+         "name": "Free Beginner Kung Fu Class",
+         "venue": "Brooklyn Kung Fu",
+         "address": "Melrose St & Broadway, Bushwick, Brooklyn, NY",
+         "start": "2027-01-01",
+         "end": "2027-12-31",
+         "open_time": "12:00",
+         "close_time": "13:00",
+         "weekdays": (5,),
+         "price": "Free",
+         "category": "community",
+         "description": "Free weekly beginner Ving Tsun (Wing Chun) Kung Fu class in Bushwick. Check brooklynkungfu.com to RSVP ahead.",
+     }},
     {"name": "Bronx Zoo Holiday Lights", "url": "https://bronxzoo.com/holiday-lights", "ua": UA_CHROME, "scraper": scrape_seasonal_nights,
      "default_category": "outdoors",
      "kwargs": {
