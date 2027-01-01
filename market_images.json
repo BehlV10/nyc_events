@@ -91,6 +91,10 @@
     "checked": "2026-12-25",
     "image": "https://cityislandsplash.com/images/sports/walking.png"
   },
+  "https://cityislandsplash.com/events/456": {
+    "checked": "2027-01-01",
+    "image": "https://cityislandsplash.com/images/sports/walking.png"
+  },
   "https://cityislandsplash.com/events/509": {
     "checked": "2026-12-25",
     "image": "https://cityislandsplash.com/images/sports/walking.png"
@@ -121,6 +125,10 @@
   },
   "https://cmom.org/event/puppet-play-singalong-and-games-with-chickenshed-nyc/2027-01-02/1/": {
     "checked": "2026-12-22",
+    "image": ""
+  },
+  "https://cmom.org/event/sewing-shapes-artwork/2027-01-12/": {
+    "checked": "2027-01-01",
     "image": ""
   },
   "https://cmom.org/event/snowy-habitat-sensory-bin/2027-01-07/": {
@@ -499,6 +507,10 @@
     "checked": "2026-12-22",
     "image": ""
   },
+  "https://posh.vip/e/lpr-new-years-eve-2027?t=venue": {
+    "checked": "2027-01-01",
+    "image": ""
+  },
   "https://posterhouse.org/event/third-sunday-always-free-16/": {
     "checked": "2026-12-19",
     "image": "https://posterhouse.org/wp-content/uploads/2025/08/ThirdSunday_2025.jpg"
@@ -620,7 +632,7 @@
     "image": "http://static1.squarespace.com/static/66ec8f7d82756a1642371080/68cdb8533c07432c4869d9fe/6b102b8b614aef704190314b/1796221887873/IMG_1307.png?format=1500w"
   },
   "https://thecomedybureau.com/show/15th-annual-50-first-jokes-in-nyc-2/2027-01-08/": {
-    "checked": "2026-12-17",
+    "checked": "2027-01-01",
     "image": ""
   },
   "https://thecomedybureau.com/show/christmas-eve-the-stand-in-nyc/2026-12-24/2/": {
@@ -742,6 +754,10 @@
   "https://tickets.citywinery.com/event/james-maddock-mt1ewx": {
     "checked": "2026-12-22",
     "image": "https://s3.eu-central-1.amazonaws.com/yt-s3/7f0ae181-ac33-4f20-97ef-bb282e4dfe28.jpg"
+  },
+  "https://tickets.citywinery.com/event/kanpai-at-midnight-new-years-eve-rooftop-party-f0xgws": {
+    "checked": "2027-01-01",
+    "image": "https://s3.eu-central-1.amazonaws.com/yt-s3/2f808af0-b68d-433d-a588-a2a1fbfcbcee.jpg"
   },
   "https://tickets.citywinery.com/event/magic-in-a-bottle-at-city-winery-h0pz1a": {
     "checked": "2026-12-30",
@@ -1155,6 +1171,10 @@
     "checked": "2026-12-31",
     "image": ""
   },
+  "https://www.carnegiehall.org/Calendar/2027/01/11/The-Royal-Gala-Concert-2027-0730PM": {
+    "checked": "2027-01-01",
+    "image": ""
+  },
   "https://www.carnegiehall.org/calendar": {
     "checked": "2026-12-10",
     "image": "https://carnegiehall.imgix.net:443/-/media/CarnegieHall/Images/Visit/Neighborhood-Guide/Carnegie-Hall-night-exterior-Updated-21-22.jpg?fit=crop&crop=faces&w=1200&h=630"
@@ -1472,8 +1492,8 @@
     "image": "https://www.sapcenter.com/assets/img/20261109_SAP_Exterior-Slide-bcb7b72d47.jpg"
   },
   "https://www.sapcenter.com/events/detail/sharks-vs-kings-30": {
-    "checked": "2026-12-17",
-    "image": ""
+    "checked": "2027-01-01",
+    "image": "https://www.sapcenter.com/assets/img/SJS_26-27_WebGraphics_AllGames_1.1-d03748c714.png"
   },
   "https://www.sapcenter.com/events/detail/sharks-vs-kings-33": {
     "checked": "2026-12-28",
@@ -1530,6 +1550,10 @@
   "https://www.thetownhall.org/events": {
     "checked": "2026-12-15",
     "image": "https://townhall-assets.nyc3.digitaloceanspaces.com/wp-content/uploads/2023/12/192b_TTH_Header_UpcomingEvents.jpg"
+  },
+  "https://www.thewarfieldtheatre.com/events/detail/1608390": {
+    "checked": "2027-01-01",
+    "image": ""
   },
   "https://www.ticketmaster.com/demetri-martin-standup-comedy-for-christmas-brooklyn-new-york-12-05-2026/event/300065590AF51614": {
     "checked": "2026-12-05",
