@@ -1044,9 +1044,12 @@ _PLAIN_TITLE_KINDS = [
     ("community", r"\bkennel club dog show\b"),
     ("art",       r"\bstencil\w* (?:class|workshop)|\bscreen[- ]?print(?:s|ing)?\b|\bfigure drawing\b|\bpaint (?:&|and|n) sip\b"),
     ("books",     r"\bbook sale\b(?! donation)"),
-    ("gaming",    r"\bfriday night magic\b"),
+    # "Sunday Night Gaming at Hex & Co.", not "gaming + skate all night"
+    ("gaming",    r"\bfriday night magic\b|\b(?:mon|tues|wednes|thurs|fri|satur|sun)day (?:night )?gaming\b|\bboard gaming\b|\bword games\b"),
 ]
 _PLAIN_TITLE_KINDS = [(cat, re.compile(p, re.I)) for cat, p in _PLAIN_TITLE_KINDS]
+# A social deduction game. "Blood on the Clocktower Lying Party" is a game night too, so this is checked before the party words.
+_CLOCKTOWER_GAME_RE = re.compile(r"\bblood on the clock ?tower\b|\bclocktower for all\b", re.I)
 # A bar's visiting kitchen ("Mom's Momo Truck" at a shuffleboard club)
 _FOOD_TRUCK_RE = re.compile(r"\b(?:pizza|taco|momo|food|kitchen) truck\b|\btaqueria\b.*\btruck\b|\bpop[- ]?up kitchen\b", re.I)
 # A variety show, a sideshow or a storytelling night in a bar is on stage. Elsewhere these words can mean other things.
@@ -1086,6 +1089,8 @@ def guess_category(text, default="community", venue=None, source_url=None):
         return default
     if default == "dance class":
         return default
+    if _CLOCKTOWER_GAME_RE.search(text):
+        return "gaming"
     if default in ("dance", "community", "music", "clubbing", "party", "other") and _FOLK_DANCE_RE.search(text):
         return "dance"
     if default in ("community", "music", "outdoors", "other") and _CHRISTMAS_CAROL_RE.search(text):
