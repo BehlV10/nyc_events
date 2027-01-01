@@ -6190,6 +6190,39 @@ def _aeg_sales_info(ev, now=None):
     return out
 
 
+def _alamo_effectively_sold_out(cinema_id, session_id, ua):
+    """True when an Alamo session has no regular (non-ADA/companion) seats left.
+    Fails open (False) on network or schema errors so we never hide a live screening by mistake."""
+    if not cinema_id or not session_id:
+        return False
+    try:
+        r = _SESSION.get(
+            f"https://drafthouse.com/s/mother/v1/app/seats/{cinema_id}/{session_id}",
+            headers={"User-Agent": ua},
+            timeout=8,
+        )
+        if r.status_code != 200:
+            return False
+        areas = (((r.json() or {}).get("data") or {}).get("seatingData") or {}).get("areas") or []
+        seats = [
+            seat
+            for area in areas
+            for row in (area.get("rows") or [])
+            for seat in (row.get("seats") or [])
+            if seat.get("seatNumber")
+        ]
+        if not seats:
+            return False
+        regular_open = sum(
+            1 for seat in seats
+            if (seat.get("seatStatus") or "").upper() == "EMPTY"
+            and (seat.get("seatStyle") or "").upper() not in ("HANDICAP", "COMPANION", "WHEELCHAIR", "ADA")
+        )
+        return regular_open == 0
+    except Exception:
+        return False
+
+
 def scrape_alamo_drafthouse(url, ua):
     """Alamo Drafthouse NYC: Movie Parties, Q&As, special events and repertory showings as
     calendar events; normal first-run showtimes folded per film/cinema/day as `film_only`."""
@@ -6197,6 +6230,7 @@ def scrape_alamo_drafthouse(url, ua):
     events = []
     seen = set()
     now = datetime.now(timezone.utc)
+    seat_check_horizon = now + timedelta(days=7)
     try:
         resp = _SESSION.get(u, headers={"User-Agent": ua}, timeout=15)
         if resp.status_code != 200:
@@ -6231,11 +6265,14 @@ def scrape_alamo_drafthouse(url, ua):
             p_slug = s.get("presentationSlug")
             c_id = s.get("cinemaId")
             show_time = s.get("showTimeClt")
-            if not p_slug or not c_id or not show_time or p_slug not in p_map:
+            status = (s.get("status") or "").upper()
+            if not p_slug or not c_id or not show_time or p_slug not in p_map or status in ("PAST", "CANCELLED"):
                 continue
             title, is_special, image = p_map[p_slug]
             c_info = c_map.get(c_id) or ("Alamo Drafthouse NYC", "New York, NY")
             if not is_special:
+                if status in ("SOLDOUT", "SOLD_OUT"):
+                    continue
                 try:
                     local = datetime.fromisoformat(show_time).replace(tzinfo=EASTERN)
                 except ValueError:
@@ -6250,6 +6287,9 @@ def scrape_alamo_drafthouse(url, ua):
                 continue
             if dt < now:
                 continue
+            sold_out = status in ("SOLDOUT", "SOLD_OUT")
+            if not sold_out and dt <= seat_check_horizon:
+                sold_out = _alamo_effectively_sold_out(c_id, s.get("sessionId"), ua)
             t_url = f"https://drafthouse.com/nyc/show/{p_slug}?cinemaId={c_id}"
             k = (title.lower(), dt.isoformat(), c_id)
             if k not in seen:
@@ -6262,6 +6302,7 @@ def scrape_alamo_drafthouse(url, ua):
                     "address": c_info[1],
                     "price": None,
                     "category": "film",
+                    **({"sold_out": True} if sold_out else {}),
                     **({"image": image} if image else {}),
                 })
         for (c_name, c_addr), rows in regular_rows.items():
@@ -25371,6 +25412,8 @@ def get_all_events(force=False, soft_deadline_secs=None, failures_path=None):
         _run_pass("missing_prices", lambda: event_prices.fill_missing_prices(results))
         _run_pass("free_claims", lambda: free_claims.clean(results))
         _run_pass("free_claim_pages", lambda: free_claims.check_pages(results))
+        import featured_check
+        _run_pass("featured_availability", lambda: featured_check.check(results))
     finally:
         _RUN_DEADLINE = None
     if deadline is not None and time.monotonic() >= deadline:
