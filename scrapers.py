@@ -20686,11 +20686,14 @@ def scrape_sewing_clubhouse(url, ua):
                 continue
             if d < today or d > today + timedelta(days=90):
                 continue
-            tm = re.search(r"(\d{1,2})(?::(\d{2}))?\s*(am|pm)", dtext, re.I)
-            hr, mn = (10, 0)
-            if tm:
-                hr = int(tm.group(1)) % 12 + (12 if tm.group(3).lower() == "pm" else 0)
-                mn = int(tm.group(2) or 0)
+            # "10am-1pm", or "6:30-9:30pm" where the start borrows the end's am/pm
+            tm = re.search(r"\b(\d{1,2})(?::(\d{2}))?\s*(am|pm)?\s*(?:(?:-|–|to)\s*(\d{1,2})(?::\d{2})?\s*(am|pm))?", dtext[m.end():].split(":", 1)[-1], re.I)
+            hr, mn, known = 0, 0, False
+            if tm and (tm.group(3) or tm.group(5)):
+                half = (tm.group(3) or tm.group(5)).lower()
+                if not tm.group(3) and half == "pm" and int(tm.group(1)) % 12 > int(tm.group(4)) % 12:
+                    half = "am"   # "10-1pm"
+                hr, mn, known = int(tm.group(1)) % 12 + (12 if half == "pm" else 0), int(tm.group(2) or 0), True
             is_bk = "brooklyn" in dtext.lower()
             venue = "The Sewing Clubhouse (Brooklyn)" if is_bk else "The Sewing Clubhouse (LIC)"
             addr = "Brooklyn, NY" if is_bk else "44-02 23rd St, Long Island City, NY 11101"
@@ -20706,6 +20709,7 @@ def scrape_sewing_clubhouse(url, ua):
                 "price": price,
                 "description": dtext,
                 "date": begin.astimezone(timezone.utc).isoformat(),
+                **({} if known else {"_time_unknown": True}),
             })
     return out
 
