@@ -150,6 +150,9 @@ class DisplaysAndSuggestionsTests(unittest.TestCase):
     def test_desk_replaces_hand_kept_displays_only_when_loaded(self):
         hand_kept = [v for v in scrapers.VENUES if v["scraper"] is scrapers.scrape_holiday_display]
         self.assertTrue(hand_kept, "the built-in fallback displays must stay in VENUES")
+        # The live build reads the desk file, so a display kept only in VENUES would never show
+        on_desk = {r["Link"] for r in D.load()["displays"]}
+        self.assertEqual({v["url"] for v in hand_kept} - on_desk, set())
 
 
 if __name__ == "__main__":
