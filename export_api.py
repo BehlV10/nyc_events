@@ -122,6 +122,7 @@ def event_record(e, city, area_fn=None, geo_fn=None, tz=EASTERN):
         "price": _clean(e.get("price"), 40),
         "free": _is_free(e),
         "category": _clean(e.get("category"), 40),
+        "description": _clean(e.get("description"), 240),
         "url": url,
         "source": _clean(e.get("_source_venue") or e.get("source"), 80),
     }
