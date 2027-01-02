@@ -33,6 +33,10 @@
   "checked": "2026-12-05",
   "url": ""
  },
+ "2010 the year we make contact": {
+  "checked": "2027-01-02",
+  "url": "https://upload.wikimedia.org/wikipedia/en/4/4a/2010-poster01.jpg"
+ },
  "2026 silicon valley ai film festival new york ai film awards ceremony ai idol first frame": {
   "checked": "2026-12-09",
   "url": ""
@@ -865,6 +869,11 @@
   "checked": "2026-12-15",
   "url": "https://upload.wikimedia.org/wikipedia/en/2/2a/The_Childhood_of_a_Leader_poster.png"
  },
+ "chinatown": {
+  "checked": "2027-01-02",
+  "tmdb": true,
+  "url": "https://image.tmdb.org/t/p/w342/kZRSP3FmOcq0xnBulqpUQngJUXY.jpg"
+ },
  "christmas carols": {
   "checked": "2026-11-30",
   "url": ""
@@ -994,6 +1003,10 @@
   "checked": "2026-12-31",
   "tmdb": true,
   "url": ""
+ },
+ "color of money": {
+  "checked": "2027-01-02",
+  "url": "https://upload.wikimedia.org/wikipedia/en/a/a9/The_Color_Of_Money.jpg"
  },
  "columbia dsl fall semester student showcase storytelling emerging tech": {
   "checked": "2026-12-14",
@@ -2217,6 +2230,11 @@
   "checked": "2026-12-10",
   "url": ""
  },
+ "freeway": {
+  "checked": "2027-01-02",
+  "tmdb": true,
+  "url": "https://image.tmdb.org/t/p/w342/m0pAARUq3foDWFsrUmlYDHtNPE9.jpg"
+ },
  "french jewish directors film noir the nazi occupation": {
   "checked": "2026-12-17",
   "url": ""
@@ -2375,6 +2393,11 @@
   "checked": "2026-11-29",
   "url": "https://upload.wikimedia.org/wikipedia/en/0/09/Godzilla_Minus_Zero_poster.jpg"
  },
+ "gold diggers of 1933": {
+  "checked": "2027-01-02",
+  "tmdb": true,
+  "url": "https://image.tmdb.org/t/p/w342/sXsUJsW9fcVT15hfBu9LyU22qmG.jpg"
+ },
  "gold greed and genocide with the international indian treaty council": {
   "checked": "2026-12-27",
   "tmdb": true,
@@ -2496,6 +2519,10 @@
  "hexed": {
   "checked": "2026-11-29",
   "url": "https://upload.wikimedia.org/wikipedia/en/7/72/Hexed_poster.jpg"
+ },
+ "hey arnold the movie": {
+  "checked": "2027-01-02",
+  "url": "https://upload.wikimedia.org/wikipedia/en/6/68/Hey_arnold_the_movie_poster.jpg"
  },
  "high life screening and discussion": {
   "checked": "2026-12-22",
@@ -2639,6 +2666,10 @@
  "hurricanna": {
   "checked": "2026-12-31",
   "url": "https://upload.wikimedia.org/wikipedia/en/f/f3/Hurricanna_poster.jpg"
+ },
+ "hustler": {
+  "checked": "2027-01-02",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e0/The_Hustler_%281961_film_poster%29.jpg/500px-The_Hustler_%281961_film_poster%29.jpg"
  },
  "i can no longer hear the guitar": {
   "checked": "2026-12-20",
@@ -3030,6 +3061,10 @@
   "checked": "2026-12-25",
   "tmdb": true,
   "url": ""
+ },
+ "last picture show": {
+  "checked": "2027-01-02",
+  "url": "https://upload.wikimedia.org/wikipedia/en/8/8f/The_Last_Picture_Show_%28movie_poster%29.jpg"
  },
  "last tango in paris": {
   "checked": "2026-12-02",
@@ -4376,6 +4411,11 @@
   "checked": "2026-12-22",
   "url": "https://upload.wikimedia.org/wikipedia/en/2/21/Rex_-_A_Dinosaur%27s_Story_%281993%29_poster.jpg"
  },
+ "richard pryor live on the sunset strip": {
+  "checked": "2027-01-02",
+  "tmdb": true,
+  "url": "https://image.tmdb.org/t/p/w342/rK9eAYCr68dwv1mw4weaJu6Lx3W.jpg"
+ },
  "rinconada library s holiday movie night polar express": {
   "checked": "2026-12-10",
   "url": "https://upload.wikimedia.org/wikipedia/en/2/24/The_Polar_Express_%282004%29_poster.jpg"
@@ -4796,6 +4836,10 @@
   "tmdb": true,
   "url": ""
  },
+ "spookies": {
+  "checked": "2027-01-02",
+  "url": "https://upload.wikimedia.org/wikipedia/en/8/8d/Poster_of_the_movie_Spookies.jpg"
+ },
  "spoons toons booze": {
   "checked": "2026-12-14",
   "url": ""
@@ -4870,6 +4914,11 @@
  "strange days": {
   "checked": "2026-12-31",
   "url": "https://upload.wikimedia.org/wikipedia/en/0/0c/Strangedays.jpeg"
+ },
+ "stranger": {
+  "checked": "2027-01-02",
+  "tmdb": true,
+  "url": ""
  },
  "stridulum": {
   "checked": "2026-12-27",
@@ -5115,6 +5164,10 @@
   "checked": "2026-12-24",
   "tmdb": true,
   "url": "https://image.tmdb.org/t/p/w342/3Gkb6jm6962ADUPaCBqzz9CTbn9.jpg"
+ },
+ "two jakes": {
+  "checked": "2027-01-02",
+  "url": "https://upload.wikimedia.org/wikipedia/en/f/f8/Two_jakes_poster.jpg"
  },
  "two lovers": {
   "checked": "2026-12-29",
