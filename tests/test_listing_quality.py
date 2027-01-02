@@ -127,6 +127,12 @@ class OneNight(unittest.TestCase):
         self.assertIn("also 9:30 PM, 11:00 PM", template._other_times_html(card))
         self.assertEqual(template.over_at(card).date(), DAY + timedelta(days=1))   # listed until the 11 PM show is over
 
+    def test_merged_card_is_not_named_for_a_later_show(self):
+        club = {"venue": "Grisly Pear", "category": "comedy"}
+        got = names(feed("The Grisly Pear Comedy Club", ev("8PM Comedy Show at The Grisly Pear Greenwich Village", at(20), **club),
+                         ev("Midnight Comedy Show at Grisly Pear Classic", at(23, 59), **club), category="comedy"))
+        self.assertEqual(got, ["Comedy Show at The Grisly Pear Greenwich Village"])
+
     def test_free_ticket_promo_joins_the_show_it_sells(self):
         club = {"venue": "Broadway Comedy Club", "category": "comedy"}
         own = feed("Broadway Comedy Club (own)", ev("Stand Up In The Heart Of NYC", at(19), **club), category="comedy")

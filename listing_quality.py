@@ -58,7 +58,7 @@ _STREET_RE = re.compile(
     r"(\d+)\s+((?:(?:west|east|north|south|w|e|n|s)\.?\s+)?[a-z0-9]+)\s+(?:street|st|avenue|ave|road|rd|blvd|boulevard|broadway)\b", re.I)
 _FREE_TICKETS_RE = re.compile(r"\bfree\b.*\b(?:tickets?|stand[- ]?up|comedy)\b", re.I)
 _HOUSE_SHOW_RE = re.compile(r"\bcomedy shows?\b|\bstand[- ]?up comedy\b|\ba good laugh\b|\bbar vibe\b", re.I)
-_LEADING_TIME_RE = re.compile(r"^\d{1,2}(?::\d\d)?\s*[ap]m\s+", re.I)
+_LEADING_TIME_RE = re.compile(r"^(?:(?:\d{1,2}(?::\d\d)?\s*[ap]m|midnight|primetime)\s+)+", re.I)
 _MERGED_CLUBS = ("grisly pear",)   # clubs that list each hour of the same showcase as its own event
 
 
@@ -162,7 +162,7 @@ def merge_club_shows(events):
             continue
         card = own[0]
         times = sorted({e["_time"] for e in own})
-        card["name"] = min((_LEADING_TIME_RE.sub("", e.get("name") or "") for e in own), key=len)
+        card["name"] = _LEADING_TIME_RE.sub("", card.get("name") or "")   # its own, not a later show's "Midnight ..."
         card["price"] = _price_range(own) or card.get("price")
         card["_set_times"] = times[1:]
         if times[1:]:   # on the page until the last show is over, not the first
