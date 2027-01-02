@@ -84,6 +84,7 @@ from scrapers import (  # noqa: E402
     drop_overlapping_shifted_ends,
 )
 from scrapers import _TRIP_RE, _MARKET_OVERRIDABLE, admission_price, is_mario_film, is_mario_game, is_market_or_festival, keep_music_venue_category, meetup_paid_elsewhere, mentions_free
+import sys
 import place_guard
 from venues_geo import _named_borough, resolve_event_geo, ticket_town
 from markets_hub import (
@@ -4451,7 +4452,7 @@ def group_by_date(results, include_film_only=False):
         before = place_guard.places_before(events, resolve_event_geo)
         merged = _merge_duplicates(events, word_freq)
         for name, venue in place_guard.keep_own_places(merged, before, resolve_event_geo, _MEMO_KEYS):
-            print(f"  place kept: {name} stays at {venue}")
+            print(f"  place kept: {name} stays at {venue}", file=sys.stderr)
         buckets[date_key] = sorted(merged + showings, key=_day_order)
     _drop_allevents_off_nights(buckets)
     _collapse_promoter_repeats(buckets)
