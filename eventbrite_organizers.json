@@ -600,7 +600,7 @@
   {
    "id": "83466825333",
    "kind": "organizer",
-   "name": "Liz\u2019s Book Bar",
+   "name": "Liz’s Book Bar",
    "category": "books",
    "added": "2026-11-05",
    "upcoming_when_added": 6
@@ -608,7 +608,7 @@
   {
    "id": "2617805256",
    "kind": "organizer",
-   "name": "The Hidden Jewel Box Theater \u2013 The Love Show NYC",
+   "name": "The Hidden Jewel Box Theater – The Love Show NYC",
    "category": "theater",
    "added": "2026-11-05",
    "upcoming_when_added": 17
@@ -1088,7 +1088,7 @@
   {
    "id": "71776965133",
    "kind": "organizer",
-   "name": "Matin\u00e9e Social Club",
+   "name": "Matinée Social Club",
    "category": "music",
    "added": "2026-11-05",
    "upcoming_when_added": 12
@@ -1440,7 +1440,7 @@
   {
    "id": "34466069388",
    "kind": "organizer",
-   "name": "La Maison Fran\u00e7aise of NYU",
+   "name": "La Maison Française of NYU",
    "category": "film",
    "added": "2026-11-05",
    "upcoming_when_added": 12
@@ -1648,7 +1648,7 @@
   {
    "id": "17386711957",
    "kind": "organizer",
-   "name": "Whiskey Stories\u00ae Luxury Events",
+   "name": "Whiskey Stories® Luxury Events",
    "category": "food",
    "added": "2026-11-05",
    "upcoming_when_added": 3
@@ -1864,7 +1864,7 @@
   {
    "id": "8017453047",
    "kind": "organizer",
-   "name": "Marta Hern\u00e1ndez",
+   "name": "Marta Hernández",
    "category": "sports",
    "added": "2026-11-05",
    "upcoming_when_added": 15
@@ -2423,7 +2423,7 @@
   {
    "id": "115705219391",
    "kind": "organizer",
-   "name": "Tin Mar\u00edn Tapas",
+   "name": "Tin Marín Tapas",
    "category": "music",
    "added": "2026-11-16",
    "upcoming_when_added": 2
@@ -3015,7 +3015,7 @@
   {
    "id": "120411192211",
    "kind": "organizer",
-   "name": "\u7ebd\u7ea6\u559c\u5267\u6f14\u51fa",
+   "name": "纽约喜剧演出",
    "category": "comedy",
    "added": "2026-11-25",
    "upcoming_when_added": 5
@@ -3332,7 +3332,7 @@
   {
    "id": "121499531629",
    "kind": "organizer",
-   "name": "The Spotlight Comedy (NYC) \u2014 Secret Comedy Show LIC",
+   "name": "The Spotlight Comedy (NYC) — Secret Comedy Show LIC",
    "category": "comedy",
    "added": "2026-12-23",
    "upcoming_when_added": 1
@@ -3798,7 +3798,7 @@
    "id": "78986883733",
    "kind": "organizer",
    "name": "Ovono Agency",
-   "category": "wellness",
+   "category": "community",
    "added": "2026-12-25",
    "upcoming_when_added": 8
   },
@@ -3966,7 +3966,7 @@
   {
    "id": "10750596055",
    "kind": "organizer",
-   "name": "Cultural Center of the Lyc\u00e9e Fran\u00e7ais de NY",
+   "name": "Cultural Center of the Lycée Français de NY",
    "category": "film",
    "added": "2026-12-26"
   },
@@ -4071,7 +4071,7 @@
   {
    "id": "119652760091",
    "kind": "organizer",
-   "name": "Devoci\u00f3n Coffee",
+   "name": "Devoción Coffee",
    "category": "food",
    "added": "2026-12-26"
   },
@@ -4121,7 +4121,7 @@
    "id": "122045663981",
    "kind": "organizer",
    "name": "Notai",
-   "category": "games",
+   "category": "gaming",
    "added": "2026-12-26"
   },
   {
@@ -4191,14 +4191,14 @@
    "id": "121971074484",
    "kind": "organizer",
    "name": "Arielle Dawn",
-   "category": "arts",
+   "category": "art",
    "added": "2026-12-26"
   },
   {
    "id": "52900669573",
    "kind": "organizer",
    "name": "Casa Wellness NYC",
-   "category": "wellness",
+   "category": "community",
    "added": "2026-12-26"
   },
   {
@@ -4212,14 +4212,14 @@
    "id": "86666285873",
    "kind": "organizer",
    "name": "Contact Improv NYC",
-   "category": "arts",
+   "category": "art",
    "added": "2026-12-26"
   },
   {
    "id": "25272895505",
    "kind": "organizer",
    "name": "SHEBA Belly Dance NYC",
-   "category": "wellness",
+   "category": "community",
    "added": "2026-12-26"
   },
   {
@@ -4239,92 +4239,128 @@
   {
    "id": "122053891171",
    "name": "420 Bar & Lounge",
-   "category": "nightlife"
+   "category": "nightlife",
+   "kind": "organizer"
   },
   {
    "id": "12005295901",
    "name": "Gotham Chorus",
-   "category": "music"
+   "category": "music",
+   "kind": "organizer"
   },
   {
    "id": "8172404165",
    "name": "Murray's Cheese",
-   "category": "food"
+   "category": "food",
+   "kind": "organizer"
   },
   {
    "id": "122049986025",
    "name": "Bedford Ave Comedy Club",
-   "category": "comedy"
+   "category": "comedy",
+   "kind": "organizer"
   },
   {
    "id": "121899733569",
    "name": "S.Q.U.A.B.",
-   "category": "arts"
+   "category": "art",
+   "kind": "organizer"
   },
   {
    "id": "121429543115",
    "name": "Davidoo Productions & Friends",
-   "category": "nightlife"
+   "category": "nightlife",
+   "kind": "organizer"
   },
   {
    "id": "2339390903",
    "name": "Brooklyn Greenway Initiative",
-   "category": "outdoors"
+   "category": "outdoors",
+   "kind": "organizer"
   },
   {
    "id": "33048729979",
    "name": "DJ TM.8",
-   "category": "nightlife"
+   "category": "nightlife",
+   "kind": "organizer"
   },
   {
    "id": "12173392397",
    "name": "Cesar Cabrera Entertainment",
-   "category": "nightlife"
+   "category": "nightlife",
+   "kind": "organizer"
   },
   {
    "id": "7964402273",
    "name": "Queens Economic Development Corporation",
-   "category": "community"
+   "category": "community",
+   "kind": "organizer"
   },
   {
    "id": "56767640203",
    "name": "Find Community Connection Project",
-   "category": "community"
+   "category": "community",
+   "kind": "organizer"
   },
   {
    "id": "10628899098",
    "name": "Greenbelt Conservancy",
-   "category": "outdoors"
+   "category": "outdoors",
+   "kind": "organizer"
   },
   {
    "id": "13458159249",
    "name": "Upper Class Promo",
-   "category": "nightlife"
+   "category": "nightlife",
+   "kind": "organizer"
   },
   {
    "id": "107654314811",
    "name": "The MES Group",
-   "category": "nightlife"
+   "category": "nightlife",
+   "kind": "organizer"
   },
   {
    "id": "17225007897",
    "name": "Threes Brewing",
-   "category": "nightlife"
+   "category": "nightlife",
+   "kind": "organizer"
   },
   {
    "id": "120713528856",
    "name": "The Velvet Society NYC",
-   "category": "wellness"
+   "category": "community",
+   "kind": "organizer"
   },
   {
    "id": "72372212903",
    "name": "Lofty Heights Movement",
-   "category": "wellness"
+   "category": "community",
+   "kind": "organizer"
   },
   {
-   "id": "16973488500",
-   "name": "Jouvay Nightclub",
-   "category": "nightlife"
+   "id": "50770643033",
+   "name": "ALL CITY PRODUCTIONS",
+   "category": "nightlife",
+   "kind": "organizer"
+  },
+  {
+   "id": "106512638631",
+   "name": "Greenwich House Pottery",
+   "category": "art",
+   "kind": "organizer"
+  },
+  {
+   "id": "31362395695",
+   "name": "Amos Eno Gallery",
+   "category": "art",
+   "kind": "organizer"
+  },
+  {
+   "id": "8767688187",
+   "name": "Asia Art Archive in America",
+   "category": "art",
+   "kind": "organizer"
   }
  ],
  "excluded": [
@@ -4373,7 +4409,7 @@
   {
    "id": "121210947583",
    "kind": "organizer",
-   "name": "Sugar Daddy\u2019s NYC",
+   "name": "Sugar Daddy’s NYC",
    "reason": "adults-only male revue"
   },
   {
@@ -4397,7 +4433,7 @@
   {
    "id": "120673398899",
    "kind": "organizer",
-   "name": "Lyc\u00e9e Fran\u00e7ais de New York",
+   "name": "Lycée Français de New York",
    "reason": "school admissions events, not public events"
   },
   {

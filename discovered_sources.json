@@ -202,12 +202,12 @@
       "added": "2026-12-06"
     },
     {
-      "name": "Centro Espa\u00f1ol de Queens (own calendar)",
-      "venue": "Centro Espa\u00f1ol de Queens",
+      "name": "Centro Español de Queens (own calendar)",
+      "venue": "Centro Español de Queens",
       "url": "https://centroespanoldequeens.org/en/events",
       "scraper": "squarespace",
       "kwargs": {
-        "venue": "Centro Espa\u00f1ol de Queens",
+        "venue": "Centro Español de Queens",
         "address": "41-01 Broadway, Astoria, NY 11103"
       },
       "default_category": "community",
@@ -1474,7 +1474,7 @@
       "check": "Corona / Flushing Meadows card shop weekly schedule (MTG Draft, Yu-Gi-Oh!, Weiss Schwarz, Vanguard, Digimon)"
     },
     {
-      "name": "Niantic Campfire (Pok\u00e9mon GO NYC)",
+      "name": "Niantic Campfire (Pokémon GO NYC)",
       "venue": "Niantic Campfire",
       "url": "https://campfire.scopely.com/discover",
       "scraper": "campfire",
@@ -2266,7 +2266,7 @@
       "name": "Lower Manhattan Cultural Council",
       "url": "https://lmcc.net/wp-json/tribe/events/v1/events",
       "scraper": "tribe",
-      "category": "arts"
+      "category": "art"
     },
     {
       "name": "Southern Blvd BID",
@@ -2296,25 +2296,25 @@
       "name": "West Harlem Arts Alliance",
       "url": "https://whaanyc.org/wp-json/tribe/events/v1/events",
       "scraper": "tribe",
-      "category": "arts"
+      "category": "art"
     },
     {
       "name": "Potluck Asian America",
       "url": "https://potluckasianamerica.org/wp-json/tribe/events/v1/events",
       "scraper": "tribe",
-      "category": "arts"
+      "category": "art"
     },
     {
       "name": "Glow Cultural Center",
       "url": "https://glownyc.org/wp-json/tribe/events/v1/events",
       "scraper": "tribe",
-      "category": "arts"
+      "category": "art"
     },
     {
       "name": "Alison Cook Beatty Dance",
       "url": "https://www.alisoncookbeattydance.org/wp-json/tribe/events/v1/events",
       "scraper": "tribe",
-      "category": "arts"
+      "category": "art"
     },
     {
       "name": "Wagner Society of New York",
@@ -2380,13 +2380,13 @@
       "name": "Brooklyn Ceramic Arts Tour",
       "url": "https://brooklynceramicartstour.com/events",
       "scraper": "squarespace",
-      "category": "arts"
+      "category": "art"
     },
     {
       "name": "Urban Bush Women",
       "url": "https://urbanbushwomen.org/calendar",
       "scraper": "squarespace",
-      "category": "arts"
+      "category": "art"
     },
     {
       "name": "Fort Hamilton Distillery",
@@ -2404,25 +2404,25 @@
       "name": "YogaSole",
       "url": "https://yogasole.com/events",
       "scraper": "squarespace",
-      "category": "wellness"
+      "category": "community"
     },
     {
       "name": "Milton Resnick and Pat Passlof Foundation",
       "url": "https://www.resnickpasslof.org/events",
       "scraper": "squarespace",
-      "category": "arts"
+      "category": "art"
     },
     {
       "name": "GALLIM",
       "url": "https://www.gallim.org/upcoming-events",
       "scraper": "squarespace",
-      "category": "arts"
+      "category": "art"
     },
     {
       "name": "Macy Art Gallery",
       "url": "https://www.macyartgallery.com/gallery-schedule",
       "scraper": "squarespace",
-      "category": "arts"
+      "category": "art"
     },
     {
       "name": "Sanitation Foundation",
@@ -2446,7 +2446,7 @@
       "name": "The Gowanus Studio Space",
       "url": "https://www.gowanusstudio.org/member-events",
       "scraper": "squarespace",
-      "category": "arts"
+      "category": "art"
     },
     {
       "name": "Open Hearts Initiative",
@@ -2470,7 +2470,7 @@
       "name": "Arise Yoga Brooklyn",
       "url": "https://www.arise.yoga/brooklyn-events-list",
       "scraper": "squarespace",
-      "category": "wellness"
+      "category": "community"
     },
     {
       "name": "Blues Dance New York",
@@ -2506,7 +2506,7 @@
       "name": "Hunter College Art Galleries",
       "url": "https://huntercollegeartgalleries.org/calendar",
       "scraper": "html_cards",
-      "category": "arts"
+      "category": "art"
     },
     {
       "name": "Lower East Side Ecology Center",
@@ -2548,7 +2548,7 @@
       "name": "Yoga Space NYC",
       "url": "https://www.yogaspace.nyc/events",
       "scraper": "squarespace",
-      "category": "wellness"
+      "category": "community"
     },
     {
       "name": "The National Institute of Social Sciences",
@@ -2566,13 +2566,13 @@
       "name": "Green Space LIC",
       "url": "https://www.greenspacestudio.org/performances-1",
       "scraper": "squarespace",
-      "category": "arts"
+      "category": "art"
     },
     {
       "name": "Brooklyn Taxidermy",
       "url": "https://www.brooklyntaxidermy.com/events/classes",
       "scraper": "squarespace",
-      "category": "workshops"
+      "category": "art"
     },
     {
       "name": "Salt Marsh Alliance",
@@ -2602,7 +2602,7 @@
       "name": "Haiti Cultural Exchange",
       "url": "https://haiticulturalx.org/wp-json/tribe/events/v1/events",
       "scraper": "tribe",
-      "category": "arts"
+      "category": "art"
     },
     {
       "name": "The Women's Club of Forest Hills",
@@ -2620,7 +2620,7 @@
       "name": "Clay Space Ceramic Center",
       "url": "https://www.clayspacebk.com/events",
       "scraper": "html_cards",
-      "category": "workshops"
+      "category": "art"
     },
     {
       "name": "GO Latin Dance NYC",
@@ -2632,7 +2632,7 @@
       "name": "Awita New York",
       "url": "https://awomaninthearts.com/applications",
       "scraper": "squarespace",
-      "category": "arts"
+      "category": "art"
     },
     {
       "name": "Melanin & Mimosas NYC",
@@ -2650,25 +2650,25 @@
       "name": "Kingsland Editions",
       "url": "https://www.kingslandeditions.com/events",
       "scraper": "squarespace",
-      "category": "arts"
+      "category": "art"
     },
     {
       "name": "Brooklyn Art Garden",
       "url": "https://www.brooklynartgarden.com/events-calendar",
       "scraper": "squarespace",
-      "category": "arts"
+      "category": "art"
     },
     {
       "name": "Tea Arts and Culture",
       "url": "https://teaartsculture.org/events",
       "scraper": "squarespace",
-      "category": "arts"
+      "category": "art"
     },
     {
       "name": "Brooklyn Artery",
       "url": "https://www.brooklynartery.com/happenings",
       "scraper": "squarespace",
-      "category": "arts"
+      "category": "art"
     },
     {
       "name": "The Fear City Comedy Club",
@@ -2692,13 +2692,13 @@
       "name": "National Society of Colonial Dames NY",
       "url": "https://www.nscdny.org/events",
       "scraper": "squarespace",
-      "category": "arts"
+      "category": "art"
     },
     {
       "name": "Ideal Glass Studios",
       "url": "https://idealglassstudios.com/events-1",
       "scraper": "squarespace",
-      "category": "arts"
+      "category": "art"
     },
     {
       "name": "New York Session Symphony",
@@ -2746,7 +2746,7 @@
       "name": "Beam Center",
       "url": "https://www.beamcenter.org/events",
       "scraper": "squarespace",
-      "category": "workshops"
+      "category": "art"
     },
     {
       "name": "Pressoir Wine",
@@ -2761,10 +2761,10 @@
       "category": "books"
     },
     {
-      "name": "Alliance Fran\u00e7aise New York",
+      "name": "Alliance Française New York",
       "url": "https://lallianceny.org/events/",
       "scraper": "html_cards",
-      "category": "arts"
+      "category": "art"
     },
     {
       "name": "Center for Jewish History",
@@ -2776,7 +2776,7 @@
       "name": "Merchant's House Museum",
       "url": "https://merchantshouse.org/calendar/",
       "scraper": "html_cards",
-      "category": "arts"
+      "category": "art"
     },
     {
       "name": "The Skyscraper Museum",
@@ -2788,19 +2788,19 @@
       "name": "Vander Ende-Onderdonk House",
       "url": "https://onderdonkhouse.org/events",
       "scraper": "html_cards",
-      "category": "arts"
+      "category": "art"
     },
     {
       "name": "Amant Brooklyn",
       "url": "https://www.amant.org/programs",
       "scraper": "html_cards",
-      "category": "arts"
+      "category": "art"
     },
     {
       "name": "Chashama",
       "url": "https://chashama.org/events/",
       "scraper": "html_cards",
-      "category": "arts"
+      "category": "art"
     },
     {
       "name": "Movement Research",
@@ -2818,37 +2818,37 @@
       "name": "Longwood Art Gallery @ Hostos",
       "url": "https://www.bronxarts.org/programs",
       "scraper": "html_cards",
-      "category": "arts"
+      "category": "art"
     },
     {
       "name": "Brooklyn Arts Council",
       "url": "https://www.brooklynartscouncil.org/events",
       "scraper": "html_cards",
-      "category": "arts"
+      "category": "art"
     },
     {
       "name": "Robert Blackburn Printmaking Workshop",
       "url": "https://www.rbpmw-efanyc.org/events",
       "scraper": "html_cards",
-      "category": "workshops"
+      "category": "art"
     },
     {
       "name": "Center for Book Arts",
       "url": "https://shop.centerforbookarts.org/collections/events",
       "scraper": "html_cards",
-      "category": "workshops"
+      "category": "art"
     },
     {
       "name": "Greenwich House",
       "url": "https://www.greenwichhouse.org/wp-json/tribe/events/v1/events",
       "scraper": "tribe",
-      "category": "workshops"
+      "category": "art"
     },
     {
       "name": "Makeville Studio",
       "url": "https://makeville.com/events",
       "scraper": "squarespace",
-      "category": "workshops"
+      "category": "art"
     },
     {
       "name": "Light Industry",
@@ -2944,19 +2944,19 @@
       "name": "International Center of Photography",
       "url": "https://www.icp.org/events",
       "scraper": "html_cards",
-      "category": "arts"
+      "category": "art"
     },
     {
       "name": "Baxter St at the Camera Club of New York",
       "url": "https://www.baxterst.org/calendar/",
       "scraper": "html_cards",
-      "category": "arts"
+      "category": "art"
     },
     {
       "name": "Magnum Foundation",
       "url": "https://www.magnumfoundation.org/events",
       "scraper": "html_cards",
-      "category": "arts"
+      "category": "art"
     },
     {
       "name": "The Chocolate Factory Theater",
@@ -2980,13 +2980,13 @@
       "name": "PLG Arts",
       "url": "https://plgarts.org/programs/",
       "scraper": "html_cards",
-      "category": "arts"
+      "category": "art"
     },
     {
       "name": "Red Hook Art Project",
       "url": "https://www.redhookartproject.org/events",
       "scraper": "html_cards",
-      "category": "arts"
+      "category": "art"
     },
     {
       "name": "Flamenco Vivo Carlota Santana",
@@ -3046,7 +3046,7 @@
       "name": "Judson Memorial Church",
       "url": "https://www.eventbrite.com/api/v3/organizers/32986072425/events/",
       "scraper": "eventbrite_org",
-      "category": "performing_arts"
+      "category": "theater"
     },
     {
       "name": "Church of St. Paul the Apostle",
@@ -3088,7 +3088,7 @@
       "name": "Sundog Theatre",
       "url": "https://sundogtheatre.org/events/",
       "scraper": "html_cards",
-      "category": "performing_arts"
+      "category": "theater"
     },
     {
       "name": "New York Mycological Society",
@@ -3124,13 +3124,13 @@
       "name": "Perelman Performing Arts Center (PAC NYC)",
       "url": "https://pacnyc.org/whats-on-all/",
       "scraper": "html_cards",
-      "category": "performing_arts"
+      "category": "theater"
     },
     {
       "name": "Bindlestiff Family Cirkus",
       "url": "https://www.bindlestiff.org/wp-json/tribe/events/v1/events",
       "scraper": "tribe",
-      "category": "performing_arts"
+      "category": "theater"
     },
     {
       "name": "New York Academy of Medicine",
@@ -3172,25 +3172,85 @@
       "name": "Integral Yoga Institute New York",
       "url": "https://iyiny.org/wp-json/tribe/events/v1/events",
       "scraper": "tribe",
-      "category": "wellness"
+      "category": "community"
     },
     {
       "name": "New York Insight Meditation Center",
       "url": "https://www.nyimc.org/events",
       "scraper": "jsonld",
-      "category": "wellness"
+      "category": "community"
     },
     {
       "name": "Brooklyn Zen Center",
       "url": "https://brooklynzen.org/events/",
       "scraper": "html_cards",
-      "category": "wellness"
+      "category": "community"
     },
     {
       "name": "Maha Rose Center for Healing",
       "url": "https://www.maharose.com/events",
       "scraper": "html_cards",
-      "category": "wellness"
+      "category": "community"
+    },
+    {
+      "name": "Mezzrow",
+      "url": "https://www.ticketweb.com/venue/mezzrow-new-york-ny/802974",
+      "scraper": "ticketweb_venue",
+      "category": "music"
+    },
+    {
+      "name": "Main Drag Music",
+      "url": "https://www.ticketweb.com/venue/main-drag-music-brooklyn-ny/747583",
+      "scraper": "ticketweb_venue",
+      "category": "music"
+    },
+    {
+      "name": "Interference Archive",
+      "url": "https://interferencearchive.org/what-we-do/events/",
+      "scraper": "html_cards",
+      "category": "art"
+    },
+    {
+      "name": "The 8th Floor",
+      "url": "https://www.the8thfloor.org/events",
+      "scraper": "html_cards",
+      "category": "art"
+    },
+    {
+      "name": "American Jewish Historical Society",
+      "url": "https://ajhs.org/exhibitions-programs/program-events/",
+      "scraper": "html_cards",
+      "category": "art"
+    },
+    {
+      "name": "New York School of Interior Design",
+      "url": "https://www.nysid.edu/upcoming-events-summary",
+      "scraper": "html_cards",
+      "category": "art"
+    },
+    {
+      "name": "Galleries at ISAW, NYU",
+      "url": "https://isaw.nyu.edu/events",
+      "scraper": "html_cards",
+      "category": "art"
+    },
+    {
+      "name": "Print Center New York",
+      "url": "https://www.printcenternewyork.org/public-programs",
+      "scraper": "squarespace",
+      "category": "art"
+    },
+    {
+      "name": "Harkawik",
+      "url": "https://www.harkawik.com/events",
+      "scraper": "html_cards",
+      "category": "art"
+    },
+    {
+      "name": "9/11 Memorial Museum",
+      "url": "https://www.911memorial.org/calendar",
+      "scraper": "html_cards",
+      "category": "art"
     }
   ],
   "pending": [
